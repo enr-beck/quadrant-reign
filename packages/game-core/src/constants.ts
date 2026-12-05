@@ -321,8 +321,8 @@ export const MIN_SHIP_BUILD_TICKS = 1;
 // Sonstiges
 // ---------------------------------------------------------------------------
 
-/** Maximale Anzahl gespeicherter Ereignisse im GameState (älteste fallen raus). */
-export const MAX_EVENT_LOG = 200;
+/** Maximale Anzahl gespeicherter Ereignisse je Imperium (älteste fallen raus). */
+export const MAX_EVENTS_PER_EMPIRE = 100;
 
 export const BUILDING_IDS = Object.keys(BUILDINGS) as BuildingId[];
 export const RESEARCH_IDS = Object.keys(RESEARCH) as ResearchId[];

@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { applyAction } from '../src/actions';
-import { MAX_EVENT_LOG, RESEARCH_DURATION_TICKS, STARTING_CREDITS, STARTING_TITANIUM } from '../src/constants';
+import { MAX_EVENTS_PER_EMPIRE, RESEARCH_DURATION_TICKS, STARTING_CREDITS, STARTING_TITANIUM } from '../src/constants';
 import { getCreditsPerTick, getResearchCost } from '../src/modifiers';
 import { createInitialState, updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
+import { getEmpireEvents } from '../src/events';
 import type { GameState } from '../src/types';
 
 const P = 'empire-01';
@@ -100,16 +101,27 @@ describe('advanceTick – Forschung', () => {
 });
 
 describe('advanceTick – Ereignis-Log', () => {
-  it('vergibt fortlaufende IDs und kappt das Log auf MAX_EVENT_LOG', () => {
+  it('vergibt fortlaufende IDs und kappt das Log je Imperium auf MAX_EVENTS_PER_EMPIRE', () => {
     let s = updateEmpire(newGame(), P, (e) => ({ ...e, resources: { credits: 1e12, titanium: 1e12 }, quadrants: 10_000 }));
-    for (let i = 0; i < MAX_EVENT_LOG + 50; i++) {
+    for (let i = 0; i < MAX_EVENTS_PER_EMPIRE + 50; i++) {
       s = applyAction(s, { type: 'BUILD', empireId: P, building: 'dock', count: 1 });
       s = applyAction(s, { type: 'BUILD', empireId: P, building: 'dock', count: 1 });
       s = advanceTick(s);
     }
-    expect(s.events).toHaveLength(MAX_EVENT_LOG);
+    expect(s.events).toHaveLength(MAX_EVENTS_PER_EMPIRE);
     const ids = s.events.map((e) => e.id);
     expect(ids).toEqual([...ids].sort((a, b) => a - b));
     expect(s.events.at(-1)!.id).toBe(s.nextEventId - 1);
+  });
+  it('Ereignisse anderer Imperien verdrängen die eigenen nicht', () => {
+    // empire-02 erzeugt viele Ereignisse, empire-01 nur eines
+    let s = applyAction(newGame(), { type: 'DEMOLISH', empireId: P, building: 'spaceport', count: 1 });
+    s = updateEmpire(s, 'empire-02', (e) => ({ ...e, resources: { credits: 1e12, titanium: 1e12 }, quadrants: 10_000 }));
+    for (let i = 0; i < MAX_EVENTS_PER_EMPIRE * 2; i++) {
+      s = applyAction(s, { type: 'BUILD', empireId: 'empire-02', building: 'dock', count: 1 });
+      s = advanceTick(s);
+    }
+    expect(getEmpireEvents(s, P)).toHaveLength(1);
+    expect(getEmpireEvents(s, 'empire-02')).toHaveLength(MAX_EVENTS_PER_EMPIRE);
   });
 });
