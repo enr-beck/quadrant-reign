@@ -208,6 +208,7 @@ export const de = {
       galaxy: 'Galaxie',
       ranking: 'Rangliste',
       help: 'Hilfe',
+      news: 'Neuigkeiten',
       reports: 'Berichte',
     },
     tabsLabel: 'Ansichten',
@@ -545,6 +546,94 @@ export const de = {
     attackNote: (ticks: N, variance: string) =>
       `Flugzeit ${ticks} Ticks je Richtung. Beide Seiten schwanken im Kampf um bis zu ±${variance}. Spionageschiffe kämpfen nicht.`,
     launch: 'Flotte entsenden',
+  },
+
+  news: {
+    intro: 'Was sich im Spiel geändert hat, neueste Version zuerst.',
+    newBadge: 'neu',
+    newHint: 'Es gibt ungelesene Neuigkeiten',
+    version: (version: string, date: string) => `Version ${version} · ${date}`,
+    latest: 'aktuell',
+    entries: {
+      '0.11.0': {
+        title: 'Neuigkeiten',
+        items: [
+          'Dieser Reiter: Hier steht, was sich im Spiel geändert hat. Ein „neu“ am Reiter zeigt ungelesene Einträge.',
+        ],
+      },
+      '0.10.0': {
+        title: 'Markt',
+        items: [
+          'Neuer Reiter „Markt“: Titanium gegen Credits kaufen und verkaufen.',
+          'Der Kurs gilt für alle Imperien. Kaufen hebt ihn, Verkaufen senkt ihn, und jeden Tick kehrt er ein Stück zum Grundkurs zurück.',
+          'Auch die KI handelt, wenn ihr Titanium fehlt oder sie zu viel davon hat.',
+        ],
+      },
+      '0.9.0': {
+        title: 'Aufträge, Tutorial und Hilfe',
+        items: [
+          'Eine Kette aus Aufträgen mit Belohnungen. Die ersten acht führen als Tutorial durch das Spiel.',
+          'Neuer Reiter „Hilfe“ mit allen Regeln und einer Suche.',
+          'Wer einer laufenden Online-Partie beitritt, bekommt Startkapital und einen längeren Anfängerschutz.',
+        ],
+      },
+      '0.8.0': {
+        title: 'Forschungsbaum',
+        items: [
+          'Forschung in drei Ebenen mit Voraussetzungen und Höchststufen.',
+          'Neu: Tarnfelder, Abwehrnetz, Hyperraumantrieb und Kolonialverwaltung.',
+          'Rassennamen in Galaxie und Rangliste in der Farbe ihrer Fraktion.',
+        ],
+      },
+      '0.7.0': {
+        title: 'Stärkere KI, längere Bauzeiten',
+        items: [
+          'Die KI wächst schneller und forscht gezielter.',
+          'Bau-, Schiffs- und Forschungszeiten sind doppelt so lang.',
+          'Die Werft trennt Kampf- und Spionageschiffe.',
+        ],
+      },
+      '0.6.0': {
+        title: 'Rangliste, „Max“ und Smartphone',
+        items: [
+          'Neuer Reiter „Rangliste“ mit allen Imperien nach Punkten.',
+          '„Max“ wählt beim Bauen und Annektieren die größte mögliche Anzahl.',
+          'Die Galaxie zeigt zuerst die Ziele, die du gerade angreifen kannst.',
+          'Das Spiel lässt sich bequem auf dem Smartphone spielen.',
+          'Online-Partien sind besser gegen Missbrauch geschützt.',
+        ],
+      },
+      '0.5.0': {
+        title: 'Sprachen und Themes',
+        items: ['Das Spiel gibt es auf Deutsch und Englisch.', 'Vier Farbthemes zur Auswahl.', 'Das Spiel heißt jetzt Quadrant Reign.'],
+      },
+      '0.4.0': {
+        title: 'Online spielen',
+        items: [
+          'Online-Partien mit anderen Spielern auf einem gemeinsamen Server.',
+          'Nach dem Neuladen geht es automatisch in deiner Partie weiter.',
+        ],
+      },
+      '0.3.0': {
+        title: 'Die Oberfläche',
+        items: [
+          'Alle Ansichten zum Spielen: Kommandozentrale, Quadranten, Werft, Forschung, Galaxie und Berichte.',
+          'Auto-Tick, und der Spielstand wird im Browser gespeichert.',
+        ],
+      },
+      '0.2.0': {
+        title: 'Kampf, Spionage und KI',
+        items: [
+          'Flotten angreifen lassen und Quadranten erobern.',
+          'Aufklärung, Diebstahl und Sabotage durch Spionage.',
+          'KI-Gegner mit eigener Strategie je Rasse und Schutzregeln für schwächere Imperien.',
+        ],
+      },
+      '0.1.0': {
+        title: 'Der Anfang',
+        items: ['Vier Rassen, Einrichtungen, Schiffe und Forschung – das Fundament des Spiels.'],
+      },
+    },
   },
 
   reports: {

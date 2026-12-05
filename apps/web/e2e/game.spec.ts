@@ -220,6 +220,25 @@ test('Markt: kaufen, verkaufen, Kursgrenze und Bericht', async ({ page }) => {
   await expect(page.getByText('1.000 Titanium für 4.211 Credits gekauft – Kurs jetzt 4,02')).toBeVisible();
 });
 
+test('Neuigkeiten: Hinweis bis zum Öffnen, Versionen neueste zuerst', async ({ page }) => {
+  await startGame(page);
+  const newsTab = tab(page, 'Neuigkeiten');
+  await expect(newsTab.locator('.badge')).toHaveText('neu');
+
+  await newsTab.click();
+  const entries = page.locator('.news-entry');
+  expect(await entries.count()).toBeGreaterThan(5);
+  await expect(entries.first()).toContainText('aktuell');
+  await expect(entries.first()).toContainText(/Version \d+\.\d+\.\d+ · \d{1,2}\.\d{1,2}\.\d{4}/);
+  await expect(entries.last()).toContainText('Version 0.1.0');
+  await expect(newsTab.locator('.badge')).toHaveCount(0);
+  await page.screenshot({ path: 'e2e-screenshots/10-neuigkeiten.png', fullPage: true });
+
+  // Gelesen bleibt gelesen
+  await page.reload();
+  await expect(tab(page, 'Neuigkeiten').locator('.badge')).toHaveCount(0);
+});
+
 test('Spielstand übersteht einen Reload', async ({ page }) => {
   await startGame(page);
   await ticks(page, 4);

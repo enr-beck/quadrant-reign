@@ -237,3 +237,12 @@ mark { background: var(--highlight-row); color: var(--accent-strong); border-rad
   table.data td.rank { display: inline-block; border-bottom: none; margin: 0; padding-right: 0.5rem; }
   table.data td.rank + td { display: inline-block; color: var(--accent-strong); font-weight: 600; }
 }
+
+/* Neuigkeiten */
+.badge {
+  display: inline-block; margin-left: 0.4rem; padding: 0 0.35rem; border-radius: 3px;
+  font-size: 0.75em; line-height: 1.5; text-transform: uppercase; letter-spacing: 0.05em;
+  background: var(--accent); color: var(--bg); vertical-align: middle;
+}
+.news-entry ul { margin: 0; padding-left: 1.2rem; }
+.news-entry li + li { margin-top: 0.3rem; }

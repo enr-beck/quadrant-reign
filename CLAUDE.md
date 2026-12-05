@@ -37,3 +37,10 @@ Den vollständigen Fahrplan und alle Spielmechaniken findest du in `planning/pla
    - **Neue UI = Browser-Test:** Neue Ansichten oder Bedienabläufe in `apps/web` bekommen einen Playwright-Test in `apps/web/e2e/`. Bei neuen oder umgebauten Ansichten zusätzlich Screenshots nach `apps/web/e2e-screenshots/` schreiben (gitignored) und sie auf Darstellungsfehler prüfen.
    - **Smartphone mitprüfen:** Neue oder umgebaute Ansichten auch in `apps/web/e2e/mobile.spec.ts` aufnehmen (Projekte `mobile` = Chromium/Pixel 7 mit 412 und 360 px und `iphone` = WebKit/iPhone 13 mit 390 und 375 px: kein seitliches Scrollen, kein überlappender Inhalt, Bedienelemente ≥ 40 px, Eingabefelder ≥ 16 px Schrift, selbst gestaltete Auswahlfelder). Zellen in `table.data` bekommen `data-label` mit der Spaltenüberschrift, damit die Kartenansicht auf schmalen Bildschirmen beschriftet ist.
 4. **Kleine Schritte:** Halte Änderungen fokussiert, erkläre kurz den Plan vor größeren Umbauten und halte `planning/plan.md` sowie die Phasen-Datei bei abgeschlossenen Meilensteinen aktuell.
+   - **Version & Changelog:** Jede abgeschlossene Phase ist eine Version `0.<Phase>.0`. Dazu gehören:
+     - die Versionsnummer in allen `package.json`-Dateien (danach `npm install`, damit `package-lock.json` folgt)
+     - ein Eintrag in `CHANGELOG.md`
+     - eine Kurzfassung für Spieler im Reiter „Neuigkeiten“ (`apps/web/src/news.ts` sowie `news.entries` in `de.ts`/`en.ts`)
+
+     `news.test.ts` prüft, dass alle Stellen übereinstimmen.
+   - **Sprache der Projektdokumente:** `README.md`, `CHANGELOG.md` und Commit-Messages sind auf Englisch. Die Planungsdateien unter `planning/` bleiben auf Deutsch.

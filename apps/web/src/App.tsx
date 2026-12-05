@@ -1,17 +1,19 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { SettingsMenu } from './components/SettingsMenu';
 import { StatusBar } from './components/StatusBar';
 import { defaultServerUrl } from './game/online';
-import { useLocalGame, type GameApi } from './game/useGame';
+import { browserStorage, useLocalGame, type GameApi } from './game/useGame';
 import { useOnlineGame } from './game/useOnlineGame';
 import { I18nContext, useI18n } from './i18n/I18nContext';
 import { createI18n } from './i18n/i18n';
+import { hasUnseenNews, LATEST_VERSION, loadSeenVersion, markNewsSeen } from './news';
 import { useSettings } from './useSettings';
 import { TAB_IDS, type Navigate, type TabId } from './tabs';
 import { Galaxy } from './views/Galaxy';
 import { Help } from './views/Help';
 import { Market } from './views/Market';
 import { NewGame } from './views/NewGame';
+import { News } from './views/News';
 import { Overview } from './views/Overview';
 import { Quadrants } from './views/Quadrants';
 import { Ranking } from './views/Ranking';
@@ -31,6 +33,7 @@ const VIEWS: Record<TabId, ViewComponent> = {
   ranking: Ranking,
   reports: Reports,
   help: Help,
+  news: News,
 };
 const TABS = TAB_IDS.map((id) => ({ id, View: VIEWS[id] }));
 
@@ -55,6 +58,14 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
   const local = useLocalGame();
   const online = useOnlineGame();
   const [tab, setTab] = useState<TabId>('overview');
+  const [newsSeen, setNewsSeen] = useState(() => loadSeenVersion(browserStorage()));
+
+  // Wer die Neuigkeiten öffnet, hat sie gelesen
+  useEffect(() => {
+    if (tab !== 'news' || !hasUnseenNews(newsSeen)) return;
+    markNewsSeen(browserStorage());
+    setNewsSeen(LATEST_VERSION);
+  }, [tab, newsSeen]);
 
   // Eine laufende Online-Partie hat Vorrang; der lokale Spielstand bleibt dabei erhalten.
   const game = online.game ?? (online.state.phase === 'connecting' ? null : local.game);
@@ -109,6 +120,11 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
               }}
             >
               {m.app.tabs[t.id]}
+              {t.id === 'news' && hasUnseenNews(newsSeen) && (
+                <span className="badge" title={m.news.newHint} aria-hidden="true">
+                  {m.news.newBadge}
+                </span>
+              )}
             </button>
           ))}
         </div>

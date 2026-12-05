@@ -1,0 +1,72 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import type { StorageLike } from '../src/game/persistence';
+import { de } from '../src/i18n/de';
+import { en } from '../src/i18n/en';
+import { hasUnseenNews, LATEST_VERSION, loadSeenVersion, markNewsSeen, NEWS, NEWS_SEEN_KEY } from '../src/news';
+
+function memoryStorage(): StorageLike & { data: Map<string, string> } {
+  const data = new Map<string, string>();
+  return {
+    data,
+    getItem: (k) => data.get(k) ?? null,
+    setItem: (k, v) => void data.set(k, v),
+    removeItem: (k) => void data.delete(k),
+  };
+}
+
+/** "0.10.0" → [0, 10, 0] zum Vergleichen */
+const parts = (v: string) => v.split('.').map(Number);
+const newer = (a: string, b: string) => {
+  const [x, y] = [parts(a), parts(b)];
+  for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i]! > y[i]!;
+  return false;
+};
+
+describe('Neuigkeiten', () => {
+  it('Versionen eindeutig, neueste zuerst', () => {
+    expect(new Set(NEWS.map((n) => n.version)).size).toBe(NEWS.length);
+    for (let i = 1; i < NEWS.length; i++) expect(newer(NEWS[i - 1]!.version, NEWS[i]!.version)).toBe(true);
+    expect(LATEST_VERSION).toBe(NEWS[0]!.version);
+    for (const n of NEWS) expect(n.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+
+  it('jede Version hat Titel und Punkte in beiden Sprachen – und nur diese', () => {
+    const versions = NEWS.map((n) => n.version).sort();
+    for (const messages of [de, en]) {
+      expect(Object.keys(messages.news.entries).sort()).toEqual(versions);
+      for (const v of versions) {
+        expect(messages.news.entries[v].title.length).toBeGreaterThan(0);
+        expect(messages.news.entries[v].items.length).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('CHANGELOG.md enthält jede Version mit Datum', () => {
+    const changelog = readFileSync(new URL('../../../CHANGELOG.md', import.meta.url), 'utf8');
+    const headings = [...changelog.matchAll(/^## \[(\d+\.\d+\.\d+)\] - (\d{4}-\d{2}-\d{2})$/gm)].map((m) => ({ version: m[1], date: m[2] }));
+    expect(headings).toEqual(NEWS.map(({ version, date }) => ({ version, date })));
+  });
+
+  it('alle package.json tragen die neueste Version', () => {
+    for (const file of ['../../../package.json', '../../../packages/game-core/package.json', '../../server/package.json', '../package.json']) {
+      const pkg = JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8')) as { name: string; version: string };
+      expect({ name: pkg.name, version: pkg.version }).toEqual({ name: pkg.name, version: LATEST_VERSION });
+    }
+  });
+
+  it('ungelesen bis zum Öffnen, auch beim ersten Start', () => {
+    const storage = memoryStorage();
+    expect(hasUnseenNews(loadSeenVersion(storage))).toBe(true);
+    markNewsSeen(storage);
+    expect(storage.data.get(NEWS_SEEN_KEY)).toBe(LATEST_VERSION);
+    expect(hasUnseenNews(loadSeenVersion(storage))).toBe(false);
+    storage.setItem(NEWS_SEEN_KEY, '0.1.0');
+    expect(hasUnseenNews(loadSeenVersion(storage))).toBe(true);
+  });
+
+  it('ohne Speicher kein Fehler', () => {
+    expect(loadSeenVersion(null)).toBeNull();
+    expect(() => markNewsSeen(null)).not.toThrow();
+  });
+});

@@ -155,8 +155,14 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 - Der Kurs reagiert auf Angebot und Nachfrage, hat Grenzen und kehrt jeden Tick ein Stück zum Grundkurs zurück. Auf jeden Handel kommt eine Gebühr.
 - Die KI kauft bei Titanium-Mangel und verkauft großen Überschuss.
 
-### Phase 11: Benutzerkonten ⏳ (geplant, Voraussetzung für Phase 12)
-> Detailplan wird bei Beginn als `phase-11-accounts.md` angelegt.
+### Phase 11: Dokumentation & Neuigkeiten ✅ (abgeschlossen 2026-12-05)
+> Detailplan & Stand: [phase-11-docs-news.md](phase-11-docs-news.md)
+
+- `README.md` und `CHANGELOG.md` im Projektwurzelverzeichnis; der Changelog fasst die bisherigen Commits je Phase zusammen.
+- Reiter „Neuigkeiten“ im Spiel mit denselben Versionen, mit Hinweis auf ungelesene Einträge.
+
+### Phase 12: Benutzerkonten ⏳ (geplant, Voraussetzung für Phase 13)
+> Detailplan wird bei Beginn als `phase-12-accounts.md` angelegt.
 
 - Registrierung und Anmeldung (E-Mail + Passwort, Passwort-Hash mit scrypt/argon2), E-Mail-Bestätigung, Passwort vergessen.
 - Imperien gehören einem Konto statt einem Token; bestehende Token-Imperien lassen sich mit einem Konto verknüpfen. Anmeldung auf mehreren Geräten.
@@ -164,8 +170,8 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 - Datenschutz von Anfang an: Datensparsamkeit, Konto löschen, Datenexport (DSGVO).
 - Persistenz voraussichtlich mit einer Datenbank statt JSON-Datei (Konten, Sitzungen, später Zahlungen).
 
-### Phase 12: Premium-Account (Monetarisierung) ⏳ (geplant)
-> Detailplan wird bei Beginn als `phase-12-premium.md` angelegt.
+### Phase 13: Premium-Account (Monetarisierung) ⏳ (geplant)
+> Detailplan wird bei Beginn als `phase-13-premium.md` angelegt.
 
 **Ziel:** Ein kostenpflichtiger Premium-Status pro Konto, der zusätzliche Funktionen freischaltet. Bezahlt wird wahlweise als **Monatsabo** oder **tageweise** (z. B. Pässe für 1, 7 oder 30 Tage).
 
@@ -211,7 +217,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 ---
 
 ### Ideen-Backlog (Stand 2026-12-05, noch keine Phasen)
-Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer und eine eigene Plan-Datei. E setzt Phase 11 (Konten) voraus, ebenso der Handel zwischen Spielern in D.
+Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer und eine eigene Plan-Datei. E setzt Phase 12 (Konten) voraus, ebenso der Handel zwischen Spielern in D.
 
 **A. Balancing & KI** – umgesetzt als Phase 7.
 
@@ -223,7 +229,7 @@ Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer
 - Kursverlauf als Graph im Markt-Reiter. Dafür braucht der Kern eine begrenzte Kurshistorie, etwa einen Wert je Tick für die letzten N Ticks im `MarketState`.
 - Später vielleicht Aktien bzw. Anteile an Imperien. Spieler handeln dabei untereinander, das braucht einen Online-Betrieb und Schutz gegen Missbrauch (Ressourcen an Zweitkonten verschieben).
 
-**E. Soziales (nach Phase 11)**
+**E. Soziales (nach Phase 12)**
 - Allianzen/Gilden: gründen, einladen, verlassen, Rollen. Allianzmitglieder sind gegenseitig nicht angreifbar.
 - Racherecht:
   - Wer angegriffen wurde, darf den Angreifer für eine begrenzte Zeit auch außerhalb des Punktekorridors angreifen.
@@ -243,16 +249,16 @@ Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer
 - Die Tickzeit ist schon heute Serverkonfiguration (`TICK_SECONDS`). Dazu kommen:
   - eine Serverauswahl im Web, mit Name, Tempo und Spielerzahl je Welt
   - eventuell je Welt eigene Werte wie Anfängerschutz oder Bauzeiten in Ticks. Dafür müsste ein Teil des Balancings je Welt konfigurierbar werden und nicht nur in `constants.ts` stehen.
-- Mit Konten (Phase 11) kann ein Konto in mehreren Welten je ein Imperium haben.
+- Mit Konten (Phase 12) kann ein Konto in mehreren Welten je ein Imperium haben.
 
-**G. Dokumentation & Changelog**
+**G. Dokumentation & Changelog** – umgesetzt als Phase 11.
 - `README.md` im Projektwurzelverzeichnis: Spielidee, Aufbau des Monorepos, Installation, Start (Einzelspiel, Server), Tests.
 - `CHANGELOG.md` im Projektwurzelverzeichnis mit den Änderungen je Version bzw. Phase.
 - Changelog im Spiel: eine Ansicht „Neuigkeiten“ mit den Änderungen, eventuell mit Hinweis nach einem Update. Die Texte kommen wie alle Anzeigetexte über die Sprachdateien.
 
 **Bereits woanders eingeplant**
-- Datenbank: Sie kommt mit Phase 11 (Konten, Sitzungen), voraussichtlich zuerst SQLite und später bei Bedarf PostgreSQL. Den Spielstand dorthin zu übernehmen, entscheidet sich dann.
-- Bau-/Annex-Warteschlange als Premium-Funktion: Sie steht in Phase 12.
+- Datenbank: Sie kommt mit Phase 12 (Konten, Sitzungen), voraussichtlich zuerst SQLite und später bei Bedarf PostgreSQL. Den Spielstand dorthin zu übernehmen, entscheidet sich dann.
+- Bau-/Annex-Warteschlange als Premium-Funktion: Sie steht in Phase 13.
 
 ---
 

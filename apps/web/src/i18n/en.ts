@@ -177,6 +177,7 @@ export const en: Messages = {
       galaxy: 'Galaxy',
       ranking: 'Ranking',
       help: 'Help',
+      news: 'News',
       reports: 'Reports',
     },
     tabsLabel: 'Views',
@@ -514,6 +515,89 @@ export const en: Messages = {
     attackNote: (ticks: N, variance: string) =>
       `Travel time ${ticks} ticks each way. Both sides vary by up to ±${variance} in combat. Spy ships do not fight.`,
     launch: 'Launch fleet',
+  },
+
+  news: {
+    intro: 'What has changed in the game, newest version first.',
+    newBadge: 'new',
+    newHint: 'There is unread news',
+    version: (version: string, date: string) => `Version ${version} · ${date}`,
+    latest: 'current',
+    entries: {
+      '0.11.0': {
+        title: 'News',
+        items: ['This tab: it lists what has changed in the game. A “new” on the tab marks unread entries.'],
+      },
+      '0.10.0': {
+        title: 'Market',
+        items: [
+          'New “Market” tab: buy and sell titanium for credits.',
+          'All empires share one price. Buying raises it, selling lowers it, and every tick it moves a little back towards the base price.',
+          'The AI trades too when it is short of titanium or has far too much.',
+        ],
+      },
+      '0.9.0': {
+        title: 'Missions, tutorial and help',
+        items: [
+          'A chain of missions with rewards. The first eight guide you through the game as a tutorial.',
+          'New “Help” tab with all the rules and a search.',
+          'Players joining a running online game get starting capital and longer newbie protection.',
+        ],
+      },
+      '0.8.0': {
+        title: 'Research tree',
+        items: [
+          'Research in three tiers with prerequisites and maximum levels.',
+          'New: cloaking fields, defense grid, hyperdrive and colonial administration.',
+          'Race names in the galaxy and ranking shown in their faction colour.',
+        ],
+      },
+      '0.7.0': {
+        title: 'Stronger AI, longer build times',
+        items: [
+          'The AI grows faster and researches more purposefully.',
+          'Building, ship and research times are twice as long.',
+          'The shipyard lists combat and spy ships separately.',
+        ],
+      },
+      '0.6.0': {
+        title: 'Ranking, “Max” and smartphones',
+        items: [
+          'New “Ranking” tab with all empires by score.',
+          '“Max” picks the largest possible amount when building or annexing.',
+          'The galaxy shows the targets you can attack right now first.',
+          'The game is easy to play on a smartphone.',
+          'Online games are better protected against abuse.',
+        ],
+      },
+      '0.5.0': {
+        title: 'Languages and themes',
+        items: ['The game is available in German and English.', 'Four colour themes to choose from.', 'The game is now called Quadrant Reign.'],
+      },
+      '0.4.0': {
+        title: 'Play online',
+        items: ['Online games with other players on a shared server.', 'After reloading the page you continue right in your game.'],
+      },
+      '0.3.0': {
+        title: 'The interface',
+        items: [
+          'All views to play: command center, quadrants, shipyard, research, galaxy and reports.',
+          'Auto-tick, and the game is saved in the browser.',
+        ],
+      },
+      '0.2.0': {
+        title: 'Combat, espionage and AI',
+        items: [
+          'Send fleets to attack and conquer quadrants.',
+          'Recon, theft and sabotage through espionage.',
+          'AI opponents with their own strategy per race, and protection rules for weaker empires.',
+        ],
+      },
+      '0.1.0': {
+        title: 'The beginning',
+        items: ['Four races, facilities, ships and research – the foundation of the game.'],
+      },
+    },
   },
 
   reports: {

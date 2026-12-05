@@ -1,0 +1,133 @@
+# Changelog
+
+All notable changes to Quadrant Reign. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+Every completed phase from [planning/plan.md](planning/plan.md) is a version `0.<phase>.0`. Smaller changes between two phases belong to the previous version. Players see the same versions in short form, in German and English, in the in-game “News” tab.
+
+## [0.11.0] - 2026-12-05
+
+### Added
+- `README.md` and this changelog.
+- In-game “News” tab listing the versions in short form, in German and English. While there are unread entries, the tab shows a “new” badge.
+- Package versions follow the changelog; a test keeps them in sync.
+
+## [0.10.0] - 2026-12-05
+
+### Added
+- **Market:** buy and sell titanium for credits at one price shared by all empires.
+  - Buying raises the price and selling lowers it.
+  - The price stays between 1 and 16 credits and moves back towards the base price a little every tick.
+  - Every trade carries a 5% fee.
+- Quote preview with the price afterwards, “Max”, trade events in the reports, help topic “Market”.
+- The AI buys when it is short of titanium and sells large surpluses.
+
+### Technical
+- `TRADE` action, `MarketState` in the game state, `STATE_VERSION` 5 with migration of older saves.
+
+## [0.9.0] - 2026-12-05
+
+### Added
+- **Missions:** a fixed chain of 13 missions with rewards. The first eight form the tutorial.
+  - The command center shows the current mission with progress and a link to the matching view.
+  - Missions apply to players only, not to the AI.
+- **Help:** its own tab with ten topics and full-text search. All numbers come from the game constants.
+- **Late joiners:** players joining a running game get extra quadrants, capital to build on them and longer newbie protection.
+
+### Technical
+- `STATE_VERSION` 4. Saves of versions 2 and 3 are migrated on load.
+
+## [0.8.0] - 2026-12-05
+
+### Added
+- **Research tree** with three tiers, each with its own base cost and duration, plus prerequisites and maximum levels.
+  - Each level reached only raises the cost of the next level of the same research.
+- Four new technologies: cloaking fields, defense grid, hyperdrive, colonial administration.
+- Race names in the galaxy and ranking views use a faction colour.
+
+### Technical
+- `STATE_VERSION` 3. Older saves are migrated in the browser and on the server.
+
+## [0.7.0] - 2026-12-05
+
+### Changed
+- **AI:** It annexes before all quadrants are built on, builds in larger orders and saves up for research.
+- Building, ship and research times doubled.
+- The shipyard shows combat and spy ships in separate tables.
+
+## [0.6.0] - 2026-12-05
+
+### Added
+- **Server hardening:**
+  - origin check
+  - connection limits in total and per IP
+  - message rate limit per connection
+  - limit on new empires per IP and hour
+  - join timeout and heartbeat
+  - optional TLS and support for running behind a reverse proxy
+- Tokens are stored only as SHA-256 hashes (snapshot format 2). Old files are converted on load.
+- The web client uses `wss://` on HTTPS pages.
+- **“Max” button** for facilities, ships and quadrants. It picks the largest allowed amount.
+- **Ranking** of all empires by score, with your own empire highlighted.
+- **Smartphone layout:**
+  - tables turn into cards on narrow screens, and the tabs can be swiped
+  - larger controls
+  - no zoom into input fields on the iPhone
+
+### Changed
+- The galaxy lists reachable targets first and shows the others separately with the reason.
+- The ranking uses rounded scores, as they are displayed.
+
+### Technical
+- Browser tests also on Android (Chromium) and iPhone (WebKit).
+
+## [0.5.0] - 2026-12-05
+
+### Added
+- German and English, with browser language detection.
+- Four colour themes: Retro Sci-Fi Blue, Terminal Green, Imperial Red/Gold, Light.
+
+### Changed
+- The project is now called **Quadrant Reign**. Saves under the old storage keys are carried over.
+- The game core no longer contains display texts. AI empires have language-neutral names.
+
+## [0.4.0] - 2026-12-05
+
+### Added
+- **Online multiplayer:** a game server (Node.js, WebSocket) running the same game core.
+  - join and rejoin by token
+  - ticks on the server
+  - saved game state
+- Each player receives only their own view of the game.
+- Online mode in the web client:
+  - automatic resume after reload
+  - reconnect
+  - countdown to the next tick
+
+## [0.3.0] - 2026-12-05
+
+### Added
+- **Playable web interface:**
+  - start screen with race selection
+  - command center, quadrants, shipyard & fleet, research
+  - galaxy with espionage and attacks
+  - reports with filters
+- Auto-tick and saving in the browser. Disabled buttons show the reason.
+
+### Changed
+- Several orders of the same kind that finish in the same tick appear as one row.
+- The event log is capped per empire, so AI messages no longer push out the player's own reports.
+
+## [0.2.0] - 2026-12-05
+
+### Added
+- **Combat:** fleets travel out and back, battles on arrival with bonuses and random variance, losses and conquered quadrants.
+- **Espionage:** recon, theft and sabotage, with a limited number of actions per tick.
+- **Protection rules:** newbie protection, score corridor, cooldown between attacks.
+- **AI opponents** with a profile per race, fully deterministic.
+
+## [0.1.0] - 2026-12-05
+
+### Added
+- Monorepo with a pure, deterministic game core (`packages/game-core`) and a first web interface.
+- Four races, five facilities, 20 race-specific ships and seven research topics.
+- Annex quadrants, build and demolish; build queues and production every tick.

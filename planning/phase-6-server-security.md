@@ -116,7 +116,7 @@ Dazu wie bisher `TICK_SECONDS`, `DATA_FILE`, `AI_OPPONENTS`, `MAX_PLAYERS`, `SEE
 - Die Zähler (Verbindungen, Beitritte) liegen nur im Speicher; ein Neustart setzt sie zurück.
 
 ## 6. Offene Punkte / Für spätere Phasen vorgemerkt
-- Accounts mit Passwort (Imperium auf mehreren Geräten, Wiederherstellung bei verlorenem Token) → geplant als Phase 11 in [plan.md](plan.md), Voraussetzung für den Premium-Account (Phase 12)
+- Accounts mit Passwort (Imperium auf mehreren Geräten, Wiederherstellung bei verlorenem Token) → geplant als Phase 12 in [plan.md](plan.md), Voraussetzung für den Premium-Account (Phase 13)
 - Das Token liegt im `localStorage` des Spielers; wer Zugriff auf den Browser hat (oder per XSS), kann das Imperium übernehmen
 - Sicherheits-Header / Content-Security-Policy beim Ausliefern des Web-Clients (Aufgabe des Webservers im Deployment)
 - Bei jeder Aktion bekommen alle Spieler eine neue Sicht; die Ratenbegrenzung deckelt das, bei vielen Spielern auf Betroffene beschränken

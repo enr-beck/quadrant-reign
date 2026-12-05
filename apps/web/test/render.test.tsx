@@ -20,6 +20,7 @@ import { Quadrants } from '../src/views/Quadrants';
 import { Reports } from '../src/views/Reports';
 import { Help } from '../src/views/Help';
 import { Market } from '../src/views/Market';
+import { News } from '../src/views/News';
 import { Research } from '../src/views/Research';
 import { Shipyard } from '../src/views/Shipyard';
 import { StatusBar } from '../src/components/StatusBar';
@@ -97,6 +98,7 @@ describe('Ansichten rendern ohne Fehler', () => {
     ['Ranking', Ranking],
     ['Reports', Reports],
     ['Help', Help],
+    ['News', News],
   ] as const)('%s', (_name, View) => {
     const html = renderToStaticMarkup(<View game={game} navigate={() => {}} />);
     expect(html.length).toBeGreaterThan(100);
@@ -189,6 +191,7 @@ describe('Ansichten auf Englisch', () => {
     ['Ranking', Ranking],
     ['Reports', Reports],
     ['Help', Help],
+    ['News', News],
   ] as const)('%s enthält keine deutschen Texte', (_name, View) => {
     const html = renderEn(<View game={game} navigate={() => {}} />);
     expect(html).not.toMatch(/[äöüÄÖÜß]/);
