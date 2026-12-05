@@ -1,0 +1,143 @@
+import { describe, expect, it } from 'vitest';
+import { validateAction, validateActionInView } from '../src/actions';
+import { NEWBIE_PROTECTION_TICKS, STARTING_QUADRANTS } from '../src/constants';
+import { appendEvents } from '../src/events';
+import { checkCanAttack, checkCanAttackInView, checkCanSpy, checkCanSpyInView, getEmpireScore } from '../src/protection';
+import { REASONS } from '../src/reasons';
+import { addEmpire, createInitialState, updateEmpire } from '../src/state';
+import type { GameState, PlayerAction } from '../src/types';
+import { getPlayerView, getViewEmpireIds } from '../src/view';
+import { deepFreeze } from './helpers';
+
+const A = 'empire-01';
+const B = 'empire-02';
+const C = 'empire-03';
+
+function game(): GameState {
+  const s = createInitialState({
+    seed: 7,
+    players: [
+      { name: 'A', race: 'terran', isAI: false },
+      { name: 'B', race: 'drakonid', isAI: true },
+      { name: 'C', race: 'elonid', isAI: false },
+    ],
+  });
+  return { ...s, tick: NEWBIE_PROTECTION_TICKS };
+}
+
+describe('getPlayerView', () => {
+  it('enthält das eigene Imperium vollständig und von anderen nur öffentliche Daten', () => {
+    const s = updateEmpire(game(), B, (e) => ({ ...e, ships: { drakonidMistStalker: 5 } }));
+    const view = getPlayerView(s, A);
+    expect(view.playerId).toBe(A);
+    expect(view.tick).toBe(s.tick);
+    expect(view.self).toBe(s.empires[A]);
+    expect(Object.keys(view.empires).sort()).toEqual([A, B, C]);
+    expect(view.empires[B]).toEqual({
+      id: B,
+      name: 'B',
+      race: 'drakonid',
+      isAI: true,
+      score: getEmpireScore(s.empires[B]!),
+      protectedUntilTick: NEWBIE_PROTECTION_TICKS,
+    });
+    expect(view.empires[B]).not.toHaveProperty('resources');
+    expect(view.empires[B]).not.toHaveProperty('ships');
+    expect(view).not.toHaveProperty('rng');
+  });
+
+  it('enthält nur die eigenen Ereignisse', () => {
+    const s = appendEvents(game(), [
+      { empireId: A, payload: { type: 'QUADRANTS_ANNEXED', count: 1, cost: 10 } },
+      { empireId: B, payload: { type: 'QUADRANTS_ANNEXED', count: 2, cost: 20 } },
+    ]);
+    const view = getPlayerView(s, A);
+    expect(view.events).toHaveLength(1);
+    expect(view.events[0]!.empireId).toBe(A);
+  });
+
+  it('verrät gegnerische Werte auch nicht in der Serialisierung', () => {
+    const s = updateEmpire(game(), B, (e) => ({ ...e, resources: { credits: 987_654_321, titanium: 1 } }));
+    const json = JSON.stringify(getPlayerView(s, A));
+    expect(json).not.toContain('987654321');
+    expect(JSON.parse(json)).toEqual(getPlayerView(s, A));
+  });
+
+  it('wirft bei unbekanntem Imperium und ändert den Stand nicht', () => {
+    const s = deepFreeze(game());
+    expect(() => getPlayerView(s, 'empire-99')).toThrow();
+    expect(() => getPlayerView(s, 'toString')).toThrow();
+    expect(() => getPlayerView(s, A)).not.toThrow();
+  });
+
+  it('getViewEmpireIds liefert sortierte IDs', () => {
+    expect(getViewEmpireIds(getPlayerView(game(), B))).toEqual([A, B, C]);
+  });
+});
+
+describe('Prüfung aus der Spielersicht', () => {
+  /** Situationen, in denen sich die Schutzregeln unterscheiden. */
+  const scenarios: Record<string, (s: GameState) => GameState> = {
+    normal: (s) => s,
+    'Anfängerschutz aktiv': (s) => ({ ...s, tick: 0 }),
+    'Ziel zu groß': (s) => updateEmpire(s, B, (e) => ({ ...e, quadrants: STARTING_QUADRANTS * 5 })),
+    'Ziel zu klein': (s) => updateEmpire(s, B, (e) => ({ ...e, quadrants: 1 })),
+    Cooldown: (s) => updateEmpire(s, A, (e) => ({ ...e, lastAttackTickByTarget: { [B]: s.tick - 1 } })),
+    'mit Flotte und Spionen': (s) => updateEmpire(s, A, (e) => ({ ...e, ships: { terranFrigate: 4, terranShadowRunner: 3 } })),
+  };
+
+  const actions: PlayerAction[] = [
+    { type: 'BUILD', empireId: A, building: 'spaceport', count: 1 },
+    { type: 'ANNEX_QUADRANTS', empireId: A, count: 1_000 },
+    { type: 'BUILD_SHIPS', empireId: A, shipType: 'terranFrigate', count: 2 },
+    { type: 'START_RESEARCH', empireId: A, research: 'weaponTech' },
+    { type: 'LAUNCH_ATTACK', empireId: A, targetId: B, ships: { terranFrigate: 2 } },
+    { type: 'LAUNCH_ATTACK', empireId: A, targetId: A, ships: { terranFrigate: 2 } },
+    { type: 'LAUNCH_ATTACK', empireId: A, targetId: 'empire-99', ships: { terranFrigate: 2 } },
+    { type: 'SPY', empireId: A, targetId: B, mission: 'recon', spies: 2 },
+    { type: 'SPY', empireId: A, targetId: C, mission: 'theft', spies: 9 },
+  ];
+
+  for (const [name, setup] of Object.entries(scenarios)) {
+    it(`liefert dasselbe Ergebnis wie validateAction: ${name}`, () => {
+      const s = setup(game());
+      const view = getPlayerView(s, A);
+      for (const action of actions) {
+        expect(validateActionInView(view, action), `${action.type}`).toEqual(validateAction(s, action));
+      }
+      for (const target of [B, C, A, 'empire-99']) {
+        expect(checkCanAttackInView(view, target)).toEqual(checkCanAttack(s, A, target));
+        expect(checkCanSpyInView(view, target)).toEqual(checkCanSpy(s, A, target));
+      }
+    });
+  }
+
+  it('lehnt Aktionen im Namen anderer Imperien ab', () => {
+    const view = getPlayerView(game(), A);
+    expect(validateActionInView(view, { type: 'BUILD', empireId: B, building: 'spaceport', count: 1 })).toEqual({
+      ok: false,
+      reason: REASONS.UNKNOWN_EMPIRE,
+    });
+  });
+});
+
+describe('addEmpire', () => {
+  it('legt ein neues Imperium mit Anfängerschutz ab dem aktuellen Tick an', () => {
+    const before = deepFreeze({ ...game(), tick: 100 });
+    const { state, empireId } = addEmpire(before, { name: 'Neu', race: 'collective', isAI: false });
+    expect(empireId).toBe('empire-04');
+    expect(state.empires[empireId]!.protectedUntilTick).toBe(100 + NEWBIE_PROTECTION_TICKS);
+    expect(state.empires[empireId]!.name).toBe('Neu');
+    expect(state.empires[A]).toBe(before.empires[A]);
+    expect(Object.keys(before.empires)).toHaveLength(3);
+  });
+
+  it('vergibt keine bereits benutzte ID', () => {
+    const s = game();
+    const { [B]: _removed, ...rest } = s.empires;
+    void _removed;
+    const gap = { ...s, empires: rest }; // empire-01, empire-03
+    const { empireId } = addEmpire(gap, { name: 'Neu', race: 'terran', isAI: false });
+    expect(empireId).toBe('empire-04');
+  });
+});

@@ -19,10 +19,10 @@ import {
   getShipCost,
   getUsedCapacity,
 } from './modifiers';
-import { checkCanAttack, checkCanSpy } from './protection';
+import { checkAttackRules, checkSpyRules, contextFromState, contextFromView, type RuleContext } from './protection';
 import { fail, hasOwn, isPositiveInteger, OK, REASONS } from './reasons';
 import { updateEmpire } from './state';
-import type { Empire, GameState, PlayerAction, Resources, ShipCounts, ValidationResult } from './types';
+import type { Empire, GameState, PlayerAction, PlayerView, Resources, ShipCounts, ValidationResult } from './types';
 
 /** Prüft die Schiffsauswahl einer Angriffsflotte gegen den Heimatbestand. */
 function checkFleetShips(empire: Empire, ships: ShipCounts): ValidationResult {
@@ -78,9 +78,21 @@ function pay(empire: Empire, cost: Resources): Resources {
 
 /** Prüft, ob eine Aktion im aktuellen Zustand erlaubt ist. Ändert nichts. */
 export function validateAction(state: GameState, action: PlayerAction): ValidationResult {
-  const empire = hasOwn(state.empires, action.empireId) ? state.empires[action.empireId] : undefined;
-  if (!empire) return fail(REASONS.UNKNOWN_EMPIRE);
+  const ctx = contextFromState(state, action.empireId);
+  return ctx ? validateInContext(ctx, action) : fail(REASONS.UNKNOWN_EMPIRE);
+}
 
+/**
+ * Prüft eine Aktion anhand der Spielersicht (Client). Gleicher Regelcode wie validateAction;
+ * maßgeblich bleibt die Prüfung auf dem vollen Stand (Server bzw. lokaler Spielstand).
+ */
+export function validateActionInView(view: PlayerView, action: PlayerAction): ValidationResult {
+  if (action.empireId !== view.playerId) return fail(REASONS.UNKNOWN_EMPIRE);
+  return validateInContext(contextFromView(view), action);
+}
+
+function validateInContext(ctx: RuleContext, action: PlayerAction): ValidationResult {
+  const empire = ctx.actor;
   switch (action.type) {
     case 'ANNEX_QUADRANTS': {
       if (!isPositiveInteger(action.count)) return fail(REASONS.INVALID_COUNT);
@@ -113,14 +125,14 @@ export function validateAction(state: GameState, action: PlayerAction): Validati
       return checkAffordable(empire, { credits: getResearchCost(empire), titanium: 0 });
     }
     case 'LAUNCH_ATTACK': {
-      const allowed = checkCanAttack(state, action.empireId, action.targetId);
+      const allowed = checkAttackRules(ctx, action.targetId);
       if (!allowed.ok) return allowed;
       return checkFleetShips(empire, action.ships);
     }
     case 'SPY': {
       if (!hasOwn(SPY_MISSION_FACTORS, action.mission)) return fail(REASONS.UNKNOWN_SPY_MISSION);
       if (!isPositiveInteger(action.spies)) return fail(REASONS.INVALID_COUNT);
-      const allowed = checkCanSpy(state, action.empireId, action.targetId);
+      const allowed = checkSpyRules(ctx, action.targetId);
       if (!allowed.ok) return allowed;
       if (empire.spyActionsUsed >= getSpyActionsPerTick(empire)) return fail(REASONS.NO_SPY_ACTIONS_LEFT);
       if (action.spies > getAvailableSpies(empire)) return fail(REASONS.NOT_ENOUGH_SPIES);

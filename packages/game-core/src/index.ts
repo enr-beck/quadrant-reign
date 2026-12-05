@@ -12,3 +12,5 @@ export * from './protection';
 export * from './combat';
 export * from './espionage';
 export * from './ai';
+export * from './view';
+export * from './protocol';

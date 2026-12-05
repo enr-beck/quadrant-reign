@@ -69,6 +69,18 @@ export function createInitialState(setup: GameSetup): GameState {
   };
 }
 
+/**
+ * Fügt einer laufenden Partie ein neues Imperium hinzu (Beitritt im Multiplayer).
+ * Der Anfängerschutz gilt ab dem aktuellen Tick.
+ */
+export function addEmpire(state: GameState, setup: PlayerSetup): { state: GameState; empireId: EmpireId } {
+  let index = Object.keys(state.empires).length;
+  while (Object.prototype.hasOwnProperty.call(state.empires, empireIdForIndex(index))) index++;
+  const empireId = empireIdForIndex(index);
+  const empire = { ...createEmpire(empireId, setup), protectedUntilTick: state.tick + NEWBIE_PROTECTION_TICKS };
+  return { state: { ...state, empires: { ...state.empires, [empireId]: empire } }, empireId };
+}
+
 /** Sortierte Imperiums-IDs für eine deterministische Verarbeitungsreihenfolge. */
 export function getSortedEmpireIds(state: GameState): EmpireId[] {
   return Object.keys(state.empires).sort();

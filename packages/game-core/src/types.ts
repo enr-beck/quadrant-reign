@@ -203,6 +203,34 @@ export interface GameState {
 }
 
 // ---------------------------------------------------------------------------
+// Spielersicht (was ein einzelner Spieler sehen darf)
+// ---------------------------------------------------------------------------
+
+/** Öffentliche Daten eines Imperiums – für alle Spieler sichtbar. */
+export interface PublicEmpire {
+  id: EmpireId;
+  name: string;
+  race: RaceId;
+  isAI: boolean;
+  /** Punkte für den Größenkorridor */
+  score: number;
+  protectedUntilTick: number;
+}
+
+/**
+ * Gefilterte Sicht eines Spielers: eigenes Imperium vollständig, andere nur öffentlich,
+ * nur eigene Ereignisse. Enthält keinen PRNG-Zustand.
+ */
+export interface PlayerView {
+  tick: number;
+  playerId: EmpireId;
+  self: Empire;
+  /** alle Imperien inkl. des eigenen */
+  empires: Record<EmpireId, PublicEmpire>;
+  events: GameEvent[];
+}
+
+// ---------------------------------------------------------------------------
 // Aktionen
 // ---------------------------------------------------------------------------
 

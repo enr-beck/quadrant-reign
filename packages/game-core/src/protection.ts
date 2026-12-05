@@ -13,7 +13,7 @@ import {
   SIZE_CORRIDOR_MIN,
 } from './constants';
 import { fail, hasOwn, OK, REASONS } from './reasons';
-import type { Empire, EmpireId, GameState, ShipCounts, ValidationResult } from './types';
+import type { Empire, EmpireId, GameState, PlayerView, PublicEmpire, ShipCounts, ValidationResult } from './types';
 
 function shipPoints(ships: ShipCounts): number {
   let points = 0;
@@ -39,48 +39,111 @@ export function getEmpireScore(empire: Empire): number {
   );
 }
 
-export function isNewbieProtected(state: GameState, empire: Empire): boolean {
+/** Öffentliche Daten eines Imperiums (für alle Spieler sichtbar). */
+export function toPublicEmpire(empire: Empire): PublicEmpire {
+  return {
+    id: empire.id,
+    name: empire.name,
+    race: empire.race,
+    isAI: empire.isAI,
+    score: getEmpireScore(empire),
+    protectedUntilTick: empire.protectedUntilTick,
+  };
+}
+
+/** Akzeptiert den vollen Spielstand wie auch eine Spielersicht (beide haben `tick`). */
+export function isNewbieProtected(state: { tick: number }, empire: { protectedUntilTick: number }): boolean {
   return state.tick < empire.protectedUntilTick;
+}
+
+/** Liegen die Zielpunkte im erlaubten Bereich relativ zu den eigenen Punkten? */
+export function checkScoreCorridor(ownScore: number, targetScore: number): ValidationResult {
+  if (targetScore < ownScore * SIZE_CORRIDOR_MIN) return fail(REASONS.TARGET_TOO_SMALL);
+  if (targetScore > ownScore * SIZE_CORRIDOR_MAX) return fail(REASONS.TARGET_TOO_LARGE);
+  return OK;
 }
 
 /** Liegt das Ziel im erlaubten Punktebereich relativ zum Angreifer? */
 export function checkSizeCorridor(attacker: Empire, target: Empire): ValidationResult {
-  const own = getEmpireScore(attacker);
-  const other = getEmpireScore(target);
-  if (other < own * SIZE_CORRIDOR_MIN) return fail(REASONS.TARGET_TOO_SMALL);
-  if (other > own * SIZE_CORRIDOR_MAX) return fail(REASONS.TARGET_TOO_LARGE);
-  return OK;
+  return checkScoreCorridor(getEmpireScore(attacker), getEmpireScore(target));
+}
+
+/**
+ * Was die Regeln über eine Aktion wissen müssen: das handelnde Imperium vollständig,
+ * alle anderen nur öffentlich. Lässt sich aus dem vollen Stand wie aus einer Spielersicht bauen,
+ * damit Server und Client mit demselben Code prüfen.
+ */
+export interface RuleContext {
+  tick: number;
+  actor: Empire;
+  target: (id: EmpireId) => PublicEmpire | undefined;
+}
+
+export function contextFromState(state: GameState, actorId: EmpireId): RuleContext | undefined {
+  const actor = hasOwn(state.empires, actorId) ? state.empires[actorId] : undefined;
+  if (!actor) return undefined;
+  return {
+    tick: state.tick,
+    actor,
+    target: (id) => (hasOwn(state.empires, id) ? toPublicEmpire(state.empires[id]!) : undefined),
+  };
+}
+
+export function contextFromView(view: PlayerView): RuleContext {
+  return {
+    tick: view.tick,
+    actor: view.self,
+    target: (id) => (hasOwn(view.empires, id) ? view.empires[id] : undefined),
+  };
 }
 
 /** Gemeinsame Prüfungen für Angriff und Spionage. */
-function checkTarget(state: GameState, attackerId: EmpireId, targetId: EmpireId): ValidationResult {
-  const attacker = hasOwn(state.empires, attackerId) ? state.empires[attackerId] : undefined;
-  if (!attacker) return fail(REASONS.UNKNOWN_EMPIRE);
-  const target = hasOwn(state.empires, targetId) ? state.empires[targetId] : undefined;
+function checkTarget(ctx: RuleContext, targetId: EmpireId): ValidationResult {
+  const target = ctx.target(targetId);
   if (!target) return fail(REASONS.UNKNOWN_TARGET);
-  if (attackerId === targetId) return fail(REASONS.SELF_TARGET);
-  if (isNewbieProtected(state, attacker)) return fail(REASONS.ATTACKER_PROTECTED);
-  if (isNewbieProtected(state, target)) return fail(REASONS.TARGET_PROTECTED);
-  return checkSizeCorridor(attacker, target);
+  if (ctx.actor.id === targetId) return fail(REASONS.SELF_TARGET);
+  if (isNewbieProtected(ctx, ctx.actor)) return fail(REASONS.ATTACKER_PROTECTED);
+  if (isNewbieProtected(ctx, target)) return fail(REASONS.TARGET_PROTECTED);
+  return checkScoreCorridor(getEmpireScore(ctx.actor), target.score);
 }
 
-export function getAttackCooldownRemaining(state: GameState, attacker: Empire, targetId: EmpireId): number {
+export function getAttackCooldownRemaining(state: { tick: number }, attacker: Empire, targetId: EmpireId): number {
   const last = attacker.lastAttackTickByTarget[targetId];
   if (last === undefined) return 0;
   return Math.max(0, last + ATTACK_COOLDOWN_TICKS - state.tick);
 }
 
-/** Darf `attackerId` das Ziel angreifen? (ohne Prüfung der Flotte selbst) */
-export function checkCanAttack(state: GameState, attackerId: EmpireId, targetId: EmpireId): ValidationResult {
-  const base = checkTarget(state, attackerId, targetId);
+/** Darf das handelnde Imperium das Ziel angreifen? (ohne Prüfung der Flotte selbst) */
+export function checkAttackRules(ctx: RuleContext, targetId: EmpireId): ValidationResult {
+  const base = checkTarget(ctx, targetId);
   if (!base.ok) return base;
-  if (getAttackCooldownRemaining(state, state.empires[attackerId]!, targetId) > 0) {
-    return fail(REASONS.ATTACK_COOLDOWN);
-  }
+  if (getAttackCooldownRemaining(ctx, ctx.actor, targetId) > 0) return fail(REASONS.ATTACK_COOLDOWN);
   return OK;
 }
 
-/** Darf `attackerId` das Ziel ausspionieren? (ohne Prüfung der Spione selbst) */
+/** Darf das handelnde Imperium das Ziel ausspionieren? (ohne Prüfung der Spione selbst) */
+export function checkSpyRules(ctx: RuleContext, targetId: EmpireId): ValidationResult {
+  return checkTarget(ctx, targetId);
+}
+
+/** Darf `attackerId` das Ziel angreifen? (voller Spielstand) */
+export function checkCanAttack(state: GameState, attackerId: EmpireId, targetId: EmpireId): ValidationResult {
+  const ctx = contextFromState(state, attackerId);
+  return ctx ? checkAttackRules(ctx, targetId) : fail(REASONS.UNKNOWN_EMPIRE);
+}
+
+/** Darf `attackerId` das Ziel ausspionieren? (voller Spielstand) */
 export function checkCanSpy(state: GameState, attackerId: EmpireId, targetId: EmpireId): ValidationResult {
-  return checkTarget(state, attackerId, targetId);
+  const ctx = contextFromState(state, attackerId);
+  return ctx ? checkSpyRules(ctx, targetId) : fail(REASONS.UNKNOWN_EMPIRE);
+}
+
+/** Angriffsprüfung aus Sicht des Spielers (Client). */
+export function checkCanAttackInView(view: PlayerView, targetId: EmpireId): ValidationResult {
+  return checkAttackRules(contextFromView(view), targetId);
+}
+
+/** Spionageprüfung aus Sicht des Spielers (Client). */
+export function checkCanSpyInView(view: PlayerView, targetId: EmpireId): ValidationResult {
+  return checkSpyRules(contextFromView(view), targetId);
 }

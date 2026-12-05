@@ -465,3 +465,10 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
     fleetPowerPerQuadrant: 15,
   },
 };
+
+// ---------------------------------------------------------------------------
+// Multiplayer
+// ---------------------------------------------------------------------------
+
+/** Maximale Länge eines Imperiumsnamens (nach Bereinigung) */
+export const MAX_EMPIRE_NAME_LENGTH = 40;
