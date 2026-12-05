@@ -39,6 +39,7 @@ Aus dem Prototyp wird ein lokal spielbares Spiel: Der Spieler wählt Rasse und G
 | E7 | Verteidigungsschätzung im Angriffsdialog = `getDefensePower` angewendet auf den Aufklärungsbericht | Wiederverwendung der Kernformel statt eigener Rechnung im Frontend |
 | E8 | Übersetzung von `REASONS` und Ereignistexten in einer Datei `text.ts` | Texte sind Darstellung, keine Spielregeln |
 | E9 | Web-Tests mit Vitest nur für reine Funktionen (Speichern/Laden, Texte) | Kein DOM-Testsetup nötig; Logik liegt ohnehin im Kern |
+| E10 | Aufträge gleichen Typs mit gleicher Restlaufzeit werden **im Kern** zusammengefasst, nicht nur in der Anzeige | Sie werden ohnehin im selben Tick fertig; hält die Warteschlange im Spielstand klein. Greift bei Schiffen auch über Ticks hinweg (Modulare Werften verkürzen neue Aufträge) |
 
 ---
 
@@ -82,6 +83,7 @@ Aus dem Prototyp wird ein lokal spielbares Spiel: Der Spieler wählt Rasse und G
 | 2026-12-05 | AP3–AP6 | Ansichten: Neues Spiel, Kommandozentrale, Quadranten, Werft, Forschung, Galaxie (Spionage-/Angriffsdialog), Berichte; `intel.ts` | ✅ | ✅ Web 16/16 |
 | 2026-12-05 | AP7 | Render-Smoke-Tests aller Ansichten mit Spielstand mitten in der Partie; Dev-Server liefert App aus; Build 276 kB (84 kB gzip) | ✅ | ✅ 132 + 25 |
 | 2026-12-05 | AP8 | Playwright + Chromium; 6 E2E-Tests (Bauen, Sperrgründe, Reload-Persistenz, Auto-Tick, Neues Spiel, Spionage → Angriff → Kampfbericht); Sichtprüfung per Screenshots → 2 Darstellungsfehler behoben | ✅ | ✅ 132 + 25 + 6 E2E |
+| 2026-12-05 | Nacharbeit | Feedback aus Spieltest: Aufträge desselben Typs mit gleicher Restlaufzeit werden beim Einreihen zusammengefasst (`enqueue` in `actions.ts`, Gebäude und Schiffe) | ✅ | ✅ 135 + 25 + 7 E2E |
 
 ---
 

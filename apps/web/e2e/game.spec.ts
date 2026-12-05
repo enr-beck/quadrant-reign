@@ -38,6 +38,20 @@ test('Gebäude bauen: Auftrag, Kosten, Fertigstellung', async ({ page }) => {
   await expect(page.getByText('2× Weltraumhafen fertiggestellt')).toBeVisible();
 });
 
+test('mehrere Aufträge desselben Gebäudes im selben Tick erscheinen als eine Zeile', async ({ page }) => {
+  await startGame(page);
+  await tab(page, 'Quadranten').click();
+  const build = page.getByRole('row', { name: /Weltraumhafen/ }).getByRole('button', { name: 'Bauen' });
+  for (let i = 0; i < 3; i++) await build.click();
+  await nextTick(page);
+  await build.click(); // neuer Tick → eigener Auftrag
+
+  await tab(page, 'Kommandozentrale').click();
+  const orders = page.locator('.panel', { hasText: 'Laufende Aufträge' }).getByRole('listitem');
+  await expect(orders).toHaveText(['3× Weltraumhafen – noch 2 Tick(s)', '1× Weltraumhafen – noch 3 Tick(s)']);
+  await page.locator('.panel', { hasText: 'Laufende Aufträge' }).screenshot({ path: 'e2e-screenshots/30-auftraege.png' });
+});
+
 test('gesperrte Aktionen zeigen den Grund', async ({ page }) => {
   await startGame(page);
   await tab(page, 'Forschung').click();

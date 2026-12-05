@@ -39,6 +39,20 @@ function checkFleetShips(empire: Empire, ships: ShipCounts): ValidationResult {
   return OK;
 }
 
+/**
+ * Reiht einen Auftrag ein. Gibt es schon einen Auftrag desselben Typs mit gleicher Restlaufzeit
+ * (wird also im selben Tick fertig), wird die Anzahl dort addiert statt einen neuen Eintrag anzulegen.
+ */
+function enqueue<T extends { count: number; ticksLeft: number }>(
+  queue: readonly T[],
+  order: T,
+  sameType: (o: T) => boolean,
+): T[] {
+  const index = queue.findIndex((o) => sameType(o) && o.ticksLeft === order.ticksLeft);
+  if (index < 0) return [...queue, order];
+  return queue.map((o, i) => (i === index ? { ...o, count: o.count + order.count } : o));
+}
+
 /** Normalisierte Kopie einer Schiffsliste (feste Reihenfolge, nur positive Einträge). */
 function normalizeShips(ships: ShipCounts): ShipCounts {
   const result: ShipCounts = {};
@@ -146,10 +160,11 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
       return updateEmpire(state, action.empireId, (e) => ({
         ...e,
         resources: pay(e, getBuildingCost(action.building, action.count)),
-        buildQueue: [
-          ...e.buildQueue,
+        buildQueue: enqueue(
+          e.buildQueue,
           { building: action.building, count: action.count, ticksLeft: BUILDINGS[action.building].buildTicks },
-        ],
+          (o) => o.building === action.building,
+        ),
       }));
     }
     case 'DEMOLISH': {
@@ -168,10 +183,11 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
       return updateEmpire(state, action.empireId, (e) => ({
         ...e,
         resources: pay(e, getShipCost(e, action.shipType, action.count)),
-        shipQueue: [
-          ...e.shipQueue,
+        shipQueue: enqueue(
+          e.shipQueue,
           { shipType: action.shipType, count: action.count, ticksLeft: getShipBuildTicks(e, action.shipType) },
-        ],
+          (o) => o.shipType === action.shipType,
+        ),
       }));
     }
     case 'START_RESEARCH': {
