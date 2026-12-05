@@ -73,7 +73,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 ## 4. Umsetzungsphasen (Schritt für Schritt)
 
 ### Phase 1: Projekt-Setup & `game-core` Fundament ✅ (abgeschlossen 2026-12-05)
-> Detailplan & Stand: [phase-1-game-core.md](phase-1-game-core.md)
+> Detailplan & Stand: [phase-01-game-core.md](phase-01-game-core.md)
 
 - Monorepo/Workspace einrichten (`packages/game-core`, `apps/web`, Vitest).
 - Deterministischen PRNG (Seed im `GameState`) anlegen, damit Simulationen reproduzierbar sind.
@@ -83,7 +83,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 - Unit-Tests für Produktion, Kostenmodifikatoren, Bauschleifen und Validierung schreiben.
 
 ### Phase 2: Kampf, Spionage & KI-Gegner ✅ (abgeschlossen 2026-12-05)
-> Detailplan & Stand: [phase-2-combat-ai.md](phase-2-combat-ai.md)
+> Detailplan & Stand: [phase-02-combat-ai.md](phase-02-combat-ai.md)
 
 - Flottenbewegungen (Anflug-Ticks), Kampfauflösung (`combat.ts`) und Spionageaktionen (`espionage.ts`) in `game-core` implementieren.
 - Schutzmechaniken (Größenkorridor, Anfängerschutz, Angriffs-Cooldown) ergänzen.
@@ -91,7 +91,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 - Unit-Tests für Kampfformeln, Spionage-Wahrscheinlichkeiten und Schutzregeln schreiben.
 
 ### Phase 3: Spielbares Web-Frontend (`apps/web`) ✅ (abgeschlossen 2026-12-05)
-> Detailplan & Stand: [phase-3-web-ui.md](phase-3-web-ui.md)
+> Detailplan & Stand: [phase-03-web-ui.md](phase-03-web-ui.md)
 
 - Klassisches, übersichtliches Strategie-UI im Retro-Sci-Fi-Stil (dunkles Theme, klare Tabellen, kompakte Statusleiste).
 - Ansichten:
@@ -106,7 +106,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 - Steuerung: Manueller Button „Nächster Tick“ + optionaler Auto-Tick-Timer (z. B. 5s / 15s / 60s) + `localStorage`-Savegame + Reset/Neues Spiel.
 
 ### Phase 4: Backend & WebSockets (Multiplayer) ✅ (abgeschlossen 2026-12-05)
-> Detailplan & Stand: [phase-4-multiplayer-server.md](phase-4-multiplayer-server.md)
+> Detailplan & Stand: [phase-04-multiplayer-server.md](phase-04-multiplayer-server.md)
 
 - `apps/server` mit Node.js/Bun + TypeScript + `ws` aufsetzen.
 - Gemeinsames Nachrichtenprotokoll (`ClientMessage` / `ServerEvent`) definieren.
@@ -114,27 +114,27 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 - Umgesetzt mit gefilterter Spielersicht (`PlayerView`) und Online-Modus im Web-Frontend.
 
 ### Phase 5: Mehrsprachigkeit & Themes ✅ (abgeschlossen 2026-12-05)
-> Detailplan & Stand: [phase-5-i18n-themes.md](phase-5-i18n-themes.md)
+> Detailplan & Stand: [phase-05-i18n-themes.md](phase-05-i18n-themes.md)
 
 - Deutsch und Englisch (Standard nach Browsersprache), umschaltbar.
 - Vier Farbthemes: Retro-Sci-Fi Blau (Standard), Terminal Grün, Imperial Rot/Gold, Hell.
 - Auswahl auf dem Startbildschirm und im Spiel, gespeichert im Browser.
 
 ### Phase 6: Absicherung des Online-Modus ✅ (abgeschlossen 2026-12-05)
-> Detailplan & Stand: [phase-6-server-security.md](phase-6-server-security.md)
+> Detailplan & Stand: [phase-06-server-security.md](phase-06-server-security.md)
 
 - Origin-Prüfung, Verbindungs- und Nachrichtenlimits, Beitrittslimit pro IP, Heartbeat.
 - Tokens nur gehasht gespeichert; TLS direkt im Server oder hinter einem Reverse-Proxy.
 
 ### Phase 7: Balancing & KI ✅ (abgeschlossen 2026-12-05)
-> Detailplan & Stand: [phase-7-balancing-ai.md](phase-7-balancing-ai.md)
+> Detailplan & Stand: [phase-07-balancing-ai.md](phase-07-balancing-ai.md)
 
 - KI expandiert schneller: annektiert, bevor alle Quadranten bebaut sind, und baut Gebäude in größeren Aufträgen.
 - Längere Bauzeiten: Gebäude, Schiffe und Forschung brauchen doppelt so viele Ticks.
 - Werft zeigt Kampf- und Spionageschiffe in getrennten Tabellen.
 
 ### Phase 8: Forschungsbaum ✅ (abgeschlossen 2026-12-05)
-> Detailplan & Stand: [phase-8-research-tree.md](phase-8-research-tree.md)
+> Detailplan & Stand: [phase-08-research-tree.md](phase-08-research-tree.md)
 
 - 11 Technologien auf 3 Ebenen mit Voraussetzungen und Höchststufen. Kosten und Dauer hängen von der Ebene ab, jede Stufe verteuert nur dieselbe Forschung.
 - Neu: Tarnfelder, Abwehrnetz, Hyperraumantrieb, Kolonialverwaltung.
@@ -142,7 +142,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 - Nebenbei: Rassennamen in Galaxie und Rangliste in einer Fraktionsfarbe.
 
 ### Phase 9: Einstieg – Aufträge, Tutorial, Hilfe, Späteinsteiger ✅ (abgeschlossen 2026-12-05)
-> Detailplan & Stand: [phase-9-onboarding.md](phase-9-onboarding.md)
+> Detailplan & Stand: [phase-09-onboarding.md](phase-09-onboarding.md)
 
 - Feste Auftragskette mit Belohnungen (13 Aufträge); die ersten 8 sind das Tutorial. Aufträge gelten nur für Spieler, nicht für die KI.
 - Reiter „Hilfe“ mit Themen und Suche; alle Zahlen kommen aus den Konstanten.
@@ -293,4 +293,4 @@ Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer
 2. **Kleine, verifizierbare Schritte:** Nach jeder Teilfunktion Tests (`vitest`) und Typecheck (`tsc --noEmit`) ausführen.
 3. **Konstanten & Balancing zentral halten:** Keine magischen Zahlen quer im Code verteilen, sondern in `constants.ts` pflegen.
 4. **Erst MVP fertigstellen:** Keine vorzeitige Komplexität (kein Auth-System, keine Datenbank-Migrationen, kein WebSocket-Server) bevor Phase 1–3 lokal stabil spielbar sind.
-5. **Eigene Plan-Datei pro Phase:** Vor Beginn jeder Phase wird in `planning/` eine eigene Datei nach dem Schema `phase-<nr>-<kurzname>.md` angelegt (z. B. `phase-1-game-core.md`). Sie enthält den detaillierten Plan der Phase (Scope, Entscheidungen, Arbeitspakete) und wird während der Umsetzung fortlaufend gepflegt: aktueller Stand, Statuslog (inkl. Typecheck-/Testergebnis), Implementierungsnotizen und offene Punkte. Diese `plan.md` verweist bei der jeweiligen Phase auf die Datei.
+5. **Eigene Plan-Datei pro Phase:** Vor Beginn jeder Phase wird in `planning/` eine eigene Datei nach dem Schema `phase-<nr>-<kurzname>.md` angelegt mit zweistelliger Phasennummer (z. B. `phase-01-game-core.md`, `phase-14-accounts.md`). Sie enthält den detaillierten Plan der Phase (Scope, Entscheidungen, Arbeitspakete) und wird während der Umsetzung fortlaufend gepflegt: aktueller Stand, Statuslog (inkl. Typecheck-/Testergebnis), Implementierungsnotizen und offene Punkte. Diese `plan.md` verweist bei der jeweiligen Phase auf die Datei.

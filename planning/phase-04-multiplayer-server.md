@@ -2,7 +2,7 @@
 
 > Lebendes Dokument: Plan, aktueller Stand und Implementierungsnotizen für Phase 4.
 > Nach jedem abgeschlossenen Arbeitspaket (AP) aktualisieren: Checkliste, Statuslog, Notizen.
-> Übergeordneter Fahrplan: [plan.md](plan.md) · Vorphasen: [phase-1-game-core.md](phase-1-game-core.md), [phase-2-combat-ai.md](phase-2-combat-ai.md), [phase-3-web-ui.md](phase-3-web-ui.md) · Regeln: [../CLAUDE.md](../CLAUDE.md)
+> Übergeordneter Fahrplan: [plan.md](plan.md) · Vorphasen: [phase-01-game-core.md](phase-01-game-core.md), [phase-02-combat-ai.md](phase-02-combat-ai.md), [phase-03-web-ui.md](phase-03-web-ui.md) · Regeln: [../CLAUDE.md](../CLAUDE.md)
 
 **Status:** ✅ Abgeschlossen (2026-12-05) – 183 Kern-, 23 Server-, 45 Web-Tests, 10 Browser-Tests (Playwright) grün; Typecheck und Build grün
 **Aktuelles AP:** – (nächster Schritt: Balancing, offene Punkte unten)
@@ -154,7 +154,7 @@ TICK_SECONDS=5 PORT=9000 npm run server   # Beispiel mit Umgebungsvariablen
 - `tickNow()` am Server dient nur den Tests.
 
 ## 6. Offene Punkte / Für spätere Phasen vorgemerkt
-- ~~Rate-Limiting, Origin-Prüfung, TLS~~ → erledigt in [Phase 6](phase-6-server-security.md); Accounts weiterhin offen
+- ~~Rate-Limiting, Origin-Prüfung, TLS~~ → erledigt in [Phase 6](phase-06-server-security.md); Accounts weiterhin offen
 - Mehrere Partien / Lobby
 - Spätstarter beginnen mit Startwerten (evtl. Aufholbonus)
 - ~~Token im Klartext in der Speicherdatei~~ → in Phase 6 nur noch als Hash gespeichert; im `localStorage` des Spielers liegt es weiterhin (nötig zum Wiederverbinden)

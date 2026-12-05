@@ -2,10 +2,10 @@
 
 > Lebendes Dokument: Plan, aktueller Stand und Implementierungsnotizen für Phase 2.
 > Nach jedem abgeschlossenen Arbeitspaket (AP) aktualisieren: Checkliste, Statuslog, Notizen.
-> Übergeordneter Fahrplan: [plan.md](plan.md) · Vorphase: [phase-1-game-core.md](phase-1-game-core.md) · Regeln: [../CLAUDE.md](../CLAUDE.md)
+> Übergeordneter Fahrplan: [plan.md](plan.md) · Vorphase: [phase-01-game-core.md](phase-01-game-core.md) · Regeln: [../CLAUDE.md](../CLAUDE.md)
 
 **Status:** ✅ Abgeschlossen (2026-12-05) – 131 Tests grün, Typecheck grün, Web-Build grün
-**Aktuelles AP:** – (nächster Schritt: Phase 3 mit eigener Datei `phase-3-<kurzname>.md`)
+**Aktuelles AP:** – (nächster Schritt: Phase 3 mit eigener Datei `phase-03-<kurzname>.md`)
 
 ---
 
@@ -77,7 +77,7 @@ Den Spielkern um Interaktion zwischen Imperien erweitern: Flotten fliegen Angrif
   Tests: Simulation mit 4 KI-Imperien über 300 Ticks ohne Fehler, Wachstum, Determinismus, mindestens eine Spionage und ein Kampf.
 
 - [x] **AP7 – Abschluss**
-  Web-Scaffold an neue Events anpassen und KI-Gegner hinzufügen; Immutability-/Determinismus-Tests auf neue Mechaniken erweitern; Grep-Check; `phase-2-combat-ai.md` + `plan.md` aktualisieren.
+  Web-Scaffold an neue Events anpassen und KI-Gegner hinzufügen; Immutability-/Determinismus-Tests auf neue Mechaniken erweitern; Grep-Check; `phase-02-combat-ai.md` + `plan.md` aktualisieren.
 
 **Pflicht nach jedem AP:** `npm run typecheck` + `npm test` → Ergebnis ins Statuslog.
 

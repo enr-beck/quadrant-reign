@@ -2,10 +2,10 @@
 
 > Lebendes Dokument: Plan, aktueller Stand und Implementierungsnotizen für Phase 3.
 > Nach jedem abgeschlossenen Arbeitspaket (AP) aktualisieren: Checkliste, Statuslog, Notizen.
-> Übergeordneter Fahrplan: [plan.md](plan.md) · Vorphasen: [phase-1-game-core.md](phase-1-game-core.md), [phase-2-combat-ai.md](phase-2-combat-ai.md) · Regeln: [../CLAUDE.md](../CLAUDE.md)
+> Übergeordneter Fahrplan: [plan.md](plan.md) · Vorphasen: [phase-01-game-core.md](phase-01-game-core.md), [phase-02-combat-ai.md](phase-02-combat-ai.md) · Regeln: [../CLAUDE.md](../CLAUDE.md)
 
 **Status:** ✅ Abgeschlossen (2026-12-05) – 132 Kern-Tests, 25 Web-Tests, 6 Browser-Tests (Playwright) grün; Typecheck und Build grün
-**Aktuelles AP:** – (nächster Schritt: Balancing oder Phase 4 mit eigener Datei `phase-4-<kurzname>.md`)
+**Aktuelles AP:** – (nächster Schritt: Balancing oder Phase 4 mit eigener Datei `phase-04-<kurzname>.md`)
 
 ---
 

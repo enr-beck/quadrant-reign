@@ -2,7 +2,7 @@
 
 > Lebendes Dokument: Plan, aktueller Stand und Implementierungsnotizen für Phase 5.
 > Nach jedem abgeschlossenen Arbeitspaket (AP) aktualisieren: Checkliste, Statuslog, Notizen.
-> Übergeordneter Fahrplan: [plan.md](plan.md) · Vorphase: [phase-4-multiplayer-server.md](phase-4-multiplayer-server.md) · Regeln: [../CLAUDE.md](../CLAUDE.md)
+> Übergeordneter Fahrplan: [plan.md](plan.md) · Vorphase: [phase-04-multiplayer-server.md](phase-04-multiplayer-server.md) · Regeln: [../CLAUDE.md](../CLAUDE.md)
 
 **Status:** ✅ Abgeschlossen (2026-12-05) – 185 Kern-, 23 Server-, 69 Web-Tests, 15 Browser-Tests grün; Typecheck und Build grün
 **Aktuelles AP:** – (nächster Schritt: Balancing oder weitere Sprachen)
