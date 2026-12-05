@@ -1,0 +1,127 @@
+import { expect, test, type Page } from '@playwright/test';
+
+/** Startet ein neues Spiel mit festem Seed (reproduzierbar). */
+async function startGame(page: Page, race = 'Drakoniden', seed = '7') {
+  await page.goto('/');
+  await page.evaluate(() => window.localStorage.clear());
+  await page.reload();
+  await page.getByLabel('Name deines Imperiums').fill('E2E-Imperium');
+  await page.getByText(race, { exact: true }).click();
+  await page.getByPlaceholder('zufällig').fill(seed);
+  await page.getByRole('button', { name: 'Spiel starten' }).click();
+  await expect(page.getByRole('button', { name: /Nächster Tick/ })).toBeVisible();
+}
+
+const stat = (page: Page, label: string) =>
+  page.locator('.stat').filter({ has: page.locator('.label', { hasText: new RegExp('^' + label + '$') }) }).locator('.value');
+const tab = (page: Page, name: string) => page.getByRole('navigation').getByRole('button', { name, exact: true });
+const nextTick = (page: Page) => page.getByRole('button', { name: /Nächster Tick/ }).click();
+
+async function ticks(page: Page, n: number) {
+  for (let i = 0; i < n; i++) await nextTick(page);
+}
+
+test('Gebäude bauen: Auftrag, Kosten, Fertigstellung', async ({ page }) => {
+  await startGame(page);
+  await expect(stat(page, 'Credits')).toHaveText('50.000');
+
+  await tab(page, 'Quadranten').click();
+  const row = page.getByRole('row', { name: /Weltraumhafen/ });
+  await row.getByLabel('Anzahl Weltraumhafen').fill('2');
+  await row.getByRole('button', { name: 'Bauen' }).click();
+  await expect(stat(page, 'Credits')).toHaveText('46.000');
+  await expect(row.getByRole('cell').nth(3)).toHaveText('2'); // Im Bau
+
+  await ticks(page, 3);
+  await expect(row.getByRole('cell').nth(2)).toHaveText('12'); // Bestand
+  await tab(page, 'Kommandozentrale').click();
+  await expect(page.getByText('2× Weltraumhafen fertiggestellt')).toBeVisible();
+});
+
+test('gesperrte Aktionen zeigen den Grund', async ({ page }) => {
+  await startGame(page);
+  await tab(page, 'Forschung').click();
+  const button = page.getByRole('row', { name: /Waffentechnologie/ }).getByRole('button', { name: 'Erforschen' });
+  await expect(button).toBeDisabled();
+  await expect(button).toHaveAttribute('title', 'Nicht genug Credits');
+
+  await tab(page, 'Quadranten').click();
+  await page.getByLabel('Anzahl Quadranten').fill('500');
+  await expect(page.getByText('Nicht genug Credits')).toBeVisible();
+});
+
+test('Spielstand übersteht einen Reload', async ({ page }) => {
+  await startGame(page);
+  await ticks(page, 4);
+  await expect(stat(page, 'Tick')).toHaveText('4');
+  await page.reload();
+  await expect(stat(page, 'Tick')).toHaveText('4');
+  await expect(page.getByText('E2E-Imperium · Drakoniden')).toBeVisible();
+});
+
+test('Auto-Tick rückt das Spiel selbstständig vor', async ({ page }) => {
+  await page.clock.install();
+  await startGame(page);
+  await page.getByLabel('Auto').selectOption('5');
+  await page.clock.runFor(10_500);
+  await expect(stat(page, 'Tick')).toHaveText('2');
+  await page.getByLabel('Auto').selectOption('0');
+  await page.clock.runFor(10_000);
+  await expect(stat(page, 'Tick')).toHaveText('2');
+});
+
+test('Neues Spiel verwirft den Stand nach Bestätigung', async ({ page }) => {
+  await startGame(page);
+  page.once('dialog', (d) => d.accept());
+  await page.getByRole('button', { name: 'Neues Spiel' }).click();
+  await expect(page.getByRole('button', { name: 'Spiel starten' })).toBeVisible();
+});
+
+test('Spionage, Angriff und Kampfbericht', async ({ page }) => {
+  await startGame(page);
+
+  // Aufrüsten: Spione und Jäger
+  await tab(page, 'Werft & Flotte').click();
+  const spyRow = page.getByRole('row', { name: /Nebelpirscher/ });
+  await spyRow.getByLabel('Anzahl Nebelpirscher').fill('5');
+  await spyRow.getByRole('button', { name: 'Bauen' }).click();
+  const fighterRow = page.getByRole('row', { name: /Klauenjäger/ });
+  await fighterRow.getByLabel('Anzahl Klauenjäger').fill('15');
+  await fighterRow.getByRole('button', { name: 'Bauen' }).click();
+
+  // Anfängerschutz abwarten
+  await ticks(page, 48);
+  await tab(page, 'Galaxie').click();
+  const target = page.getByRole('row').filter({ hasText: 'angreifbar' }).first();
+  await expect(target).toBeVisible();
+  const targetName = (await target.getByRole('cell').first().textContent())!;
+
+  // Aufklärung
+  await target.getByRole('button', { name: 'Spionage' }).click();
+  await page.getByLabel('Anzahl Spione').fill('3');
+  await page.getByRole('button', { name: 'Mission starten' }).click();
+  await page.screenshot({ path: 'e2e-screenshots/10-spionage.png', fullPage: true });
+
+  // Angriff mit allen Jägern
+  await page.getByRole('row').filter({ hasText: targetName }).getByRole('button', { name: 'Angriff' }).click();
+  await page.getByRole('row', { name: /Klauenjäger/ }).getByRole('button', { name: 'Alle' }).click();
+  await page.screenshot({ path: 'e2e-screenshots/11-angriff.png', fullPage: true });
+  await page.getByRole('button', { name: 'Flotte entsenden' }).click();
+
+  await tab(page, 'Kommandozentrale').click();
+  await expect(page.getByText(new RegExp(`→ ${targetName}`))).toBeVisible();
+  await page.screenshot({ path: 'e2e-screenshots/12-flotte.png', fullPage: true });
+
+  // Ankunft und Kampf nach 3 Ticks
+  await ticks(page, 3);
+  await tab(page, 'Berichte').click();
+  await page.getByRole('button', { name: 'Kampf', exact: true }).click();
+  const combat = page.getByRole('button', { name: new RegExp(`Angriff auf ${targetName}`) });
+  await expect(combat).toBeVisible();
+  await combat.click();
+  await expect(page.getByText('Kampfkraft')).toBeVisible();
+  await page.getByRole('button', { name: 'Spionage', exact: true }).click();
+  await expect(page.getByText(new RegExp(`Aufklärung bei ${targetName}`))).toBeVisible();
+  await page.getByRole('button', { name: 'Alle', exact: true }).click();
+  await page.screenshot({ path: 'e2e-screenshots/13-berichte.png', fullPage: true });
+});

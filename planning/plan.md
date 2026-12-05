@@ -85,7 +85,9 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 - Einfache KI-Strategien (`ai.ts`) für 3–5 Computer-Imperien (Ausbau, Forschung, gelegentliche Spionage und Angriffe) bauen.
 - Unit-Tests für Kampfformeln, Spionage-Wahrscheinlichkeiten und Schutzregeln schreiben.
 
-### Phase 3: Spielbares Web-Frontend (`apps/web`)
+### Phase 3: Spielbares Web-Frontend (`apps/web`) ✅ (abgeschlossen 2026-12-05)
+> Detailplan & Stand: [phase-3-web-ui.md](phase-3-web-ui.md)
+
 - Klassisches, übersichtliches Strategie-UI im Retro-Sci-Fi-Stil (dunkles Theme, klare Tabellen, kompakte Statusleiste).
 - Ansichten:
   1. **Kommandozentrale / Übersicht** (Ressourcen, Einnahmen/Tick, laufende Bau-/Forschungsaufträge, Flottenbewegungen)
