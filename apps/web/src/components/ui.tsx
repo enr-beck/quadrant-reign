@@ -4,9 +4,9 @@ import type { GameApi } from '../game/useGame';
 import { reasonText } from '../game/text';
 import { useI18n } from '../i18n/I18nContext';
 
-export function Panel({ title, children, aside }: { title: string; children: ReactNode; aside?: ReactNode }) {
+export function Panel({ title, children, aside, wide }: { title: string; children: ReactNode; aside?: ReactNode; wide?: boolean }) {
   return (
-    <section className="panel">
+    <section className={wide ? 'panel wide' : 'panel'}>
       <header className="panel-head">
         <h2>{title}</h2>
         {aside}

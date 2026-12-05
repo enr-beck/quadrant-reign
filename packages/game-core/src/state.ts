@@ -12,6 +12,7 @@ import {
   STARTING_TITANIUM,
   STATE_VERSION,
 } from './constants';
+import { getEmpireSamples, startEmpireHistory } from './history';
 import { initialMarket } from './market';
 import { createRng } from './rng';
 import type { Empire, EmpireId, GameState, RaceId, ResearchId } from './types';
@@ -54,6 +55,8 @@ export function createEmpire(id: EmpireId, setup: PlayerSetup): Empire {
     spyActionsUsed: 0,
     missionIndex: 0,
     stats: { spyMissions: 0, attacks: 0 },
+    // Der erste Messpunkt braucht den Platz unter allen Imperien; ihn setzen createInitialState und addEmpire.
+    history: [],
   };
 }
 
@@ -70,7 +73,7 @@ export function createInitialState(setup: GameSetup): GameState {
     version: STATE_VERSION,
     tick: 0,
     rng: createRng(setup.seed),
-    empires,
+    empires: startEmpireHistory(empires),
     events: [],
     nextEventId: 1,
     nextFleetId: 1,
@@ -123,7 +126,9 @@ export function addEmpire(state: GameState, setup: PlayerSetup): { state: GameSt
     },
     protectedUntilTick: state.tick + NEWBIE_PROTECTION_TICKS + bonus.protectionTicks,
   };
-  return { state: { ...state, empires: { ...state.empires, [empireId]: empire } }, empireId };
+  const empires = { ...state.empires, [empireId]: empire };
+  empires[empireId] = { ...empire, history: [getEmpireSamples(empires)[empireId]!] };
+  return { state: { ...state, empires }, empireId };
 }
 
 /** Sortierte Imperiums-IDs für eine deterministische Verarbeitungsreihenfolge. */
@@ -149,10 +154,11 @@ export function updateEmpire(
  * - 3 → 4: Aufträge – Kette beginnt von vorn; bereits erfüllte Aufträge werden in den nächsten Ticks gutgeschrieben
  * - 4 → 5: Markt mit Grundkurs
  * - 5 → 6: Kursverlauf, beginnend mit dem aktuellen Kurs
+ * - 6 → 7: Verlauf je Imperium, beginnend mit dem aktuellen Stand
  */
 export function migrateState(state: { version?: unknown; empires?: unknown }): GameState | null {
   if (state.version === STATE_VERSION) return state as GameState;
-  const known = state.version === 2 || state.version === 3 || state.version === 4 || state.version === 5;
+  const known = state.version === 2 || state.version === 3 || state.version === 4 || state.version === 5 || state.version === 6;
   if (!known || typeof state.empires !== 'object' || state.empires === null) return null;
   const empires: Record<EmpireId, Empire> = {};
   for (const [id, empire] of Object.entries(state.empires as Record<EmpireId, Empire>)) {
@@ -168,5 +174,5 @@ export function migrateState(state: { version?: unknown; empires?: unknown }): G
   // Version 4: kein Markt; Version 5: Markt ohne Verlauf
   const old = (state as { market?: { price: number; history?: number[] } }).market;
   const market = old ? { price: old.price, history: old.history ?? [old.price] } : initialMarket();
-  return { ...(state as GameState), version: STATE_VERSION, empires, market };
+  return { ...(state as GameState), version: STATE_VERSION, empires: startEmpireHistory(empires), market };
 }

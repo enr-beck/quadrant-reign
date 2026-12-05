@@ -21,7 +21,7 @@ import type {
   SpyMission,
 } from './types';
 
-export const STATE_VERSION = 6;
+export const STATE_VERSION = 7;
 
 // ---------------------------------------------------------------------------
 // Start-Werte
@@ -547,3 +547,10 @@ export const AI_EMPIRE_NAMES: Readonly<Record<RaceId, readonly string[]>> = {
   elonid: ['Elonis Umbra', 'Velathen'],
   collective: ['Nexus Septem', 'Synthex'],
 };
+
+// ---------------------------------------------------------------------------
+// Verlauf des eigenen Imperiums
+// ---------------------------------------------------------------------------
+
+/** Anzahl Ticks, für die je Imperium ein Messpunkt (Punkte, Platz, Quadranten, Ressourcen) gespeichert wird. */
+export const EMPIRE_HISTORY_TICKS = 100;

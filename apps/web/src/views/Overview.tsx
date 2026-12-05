@@ -7,7 +7,11 @@ import {
   MISSIONS,
   TUTORIAL_MISSION_COUNT,
   type Empire,
+  type EmpireSample,
 } from '@quadrant-reign/game-core';
+import { useState } from 'react';
+import { LineChart } from '../components/LineChart';
+import type { ScaleOptions } from '../components/chartScale';
 import { Meter, Panel } from '../components/ui';
 import { questTab } from '../game/quests';
 import type { GameApi } from '../game/useGame';
@@ -49,6 +53,68 @@ function QuestPanel({ empire, navigate }: { empire: Empire; navigate: Navigate }
         </p>
         <button onClick={() => navigate(questTab(mission.goal))}>{t.open}</button>
       </div>
+    </Panel>
+  );
+}
+
+type Metric = keyof EmpireSample;
+const METRICS: readonly Metric[] = ['points', 'rank', 'quadrants', 'credits', 'titanium'];
+/**
+ * Mengen nie unter 0, Plätze ab 1; alle Kennzahlen sind ganzzahlig.
+ * Bei Mengen umfasst die Achse mindestens diesen Anteil des größten Werts, damit kleine Änderungen klein aussehen.
+ */
+const MIN_SPAN_SHARE = 0.1;
+const SCALES: Record<Metric, ScaleOptions> = {
+  points: { integer: true, floor: 0 },
+  rank: { integer: true, floor: 1 },
+  quadrants: { integer: true, floor: 0 },
+  credits: { integer: true, floor: 0 },
+  titanium: { integer: true, floor: 0 },
+};
+
+/** Verlauf des eigenen Imperiums je Kennzahl; beim Platz steht Platz 1 oben. */
+function HistoryPanel({ empire, tick }: { empire: Empire; tick: number }) {
+  const { m, fmt } = useI18n();
+  const t = m.overview.history;
+  const [metric, setMetric] = useState<Metric>('points');
+  const values = empire.history.map((s) => s[metric]);
+  const n = values.length;
+  if (n === 0) return null;
+  const format = metric === 'rank' ? (v: number) => t.rankValue(fmt(v)) : fmt;
+  const name = t.metrics[metric];
+  return (
+    <Panel
+      title={t.title}
+      wide
+      aside={
+        <span className="filters metric-switch" role="group" aria-label={t.metricLabel}>
+          {METRICS.map((id) => (
+            <button key={id} className={id === metric ? 'active' : undefined} aria-pressed={id === metric} onClick={() => setMetric(id)}>
+              {t.metrics[id]}
+            </button>
+          ))}
+        </span>
+      }
+    >
+      <LineChart
+        className="history-chart"
+        values={values}
+        lastTick={tick}
+        format={format}
+        caption={t.caption(name, fmt(n))}
+        summary={t.summary(
+          name,
+          fmt(tick - (n - 1)),
+          fmt(tick),
+          format(values[0]!),
+          format(values[n - 1]!),
+          format(Math.min(...values)),
+          format(Math.max(...values)),
+        )}
+        valueHeader={name}
+        invert={metric === 'rank'}
+        scale={metric === 'rank' ? SCALES.rank : { ...SCALES[metric], minSpan: Math.max(...values) * MIN_SPAN_SHARE }}
+      />
     </Panel>
   );
 }
@@ -119,6 +185,8 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
           {recent.length === 0 && <li className="dim">{t.noEvents}</li>}
         </ul>
       </Panel>
+
+      <HistoryPanel empire={e} tick={view.tick} />
     </div>
   );
 }

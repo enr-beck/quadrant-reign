@@ -71,7 +71,7 @@ test('Sichtprüfung: alle Themes auf Startbildschirm, Kommandozentrale und Galax
   await fresh(page);
   await startLocal(page);
   // etwas Spielgeschehen für Ereignisse und Aufträge
-  await page.getByRole('button', { name: 'Quadranten', exact: true }).click();
+  await page.getByRole('navigation').getByRole('button', { name: 'Quadranten', exact: true }).click();
   await page.getByRole('row', { name: /Weltraumhafen/ }).getByRole('button', { name: 'Bauen' }).click();
   await page.getByRole('button', { name: /Nächster Tick/ }).click();
   // Anfängerschutz ablaufen lassen, damit die Galaxie erreichbare Ziele mit Angriffsformular zeigt
@@ -79,9 +79,9 @@ test('Sichtprüfung: alle Themes auf Startbildschirm, Kommandozentrale und Galax
 
   for (const theme of ['blue', 'terminal', 'imperial', 'light']) {
     await page.getByLabel('Theme').selectOption(theme);
-    await page.getByRole('button', { name: 'Kommandozentrale', exact: true }).click();
+    await page.getByRole('navigation').getByRole('button', { name: 'Kommandozentrale', exact: true }).click();
     await page.screenshot({ path: `e2e-screenshots/60-${theme}-uebersicht.png`, fullPage: true });
-    await page.getByRole('button', { name: 'Galaxie', exact: true }).click();
+    await page.getByRole('navigation').getByRole('button', { name: 'Galaxie', exact: true }).click();
     await page.getByRole('button', { name: 'Angriff' }).first().click();
     await page.screenshot({ path: `e2e-screenshots/61-${theme}-galaxie.png`, fullPage: true });
   }

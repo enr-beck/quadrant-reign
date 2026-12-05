@@ -395,7 +395,29 @@ export const de = {
     },
   },
 
+  chart: {
+    tick: (tick: N) => `Tick ${tick}`,
+    startsNextTick: 'Der Verlauf füllt sich ab dem nächsten Tick.',
+    showTable: 'Werte als Tabelle',
+    tickHeader: 'Tick',
+  },
+
   overview: {
+    history: {
+      title: 'Verlauf',
+      metricLabel: 'Kennzahl',
+      metrics: {
+        points: 'Punkte',
+        rank: 'Platz',
+        quadrants: 'Quadranten',
+        credits: 'Credits',
+        titanium: 'Titanium',
+      },
+      caption: (metric: N, ticks: N) => `${metric} am Ende jedes Ticks, letzte ${ticks} Ticks`,
+      summary: (metric: N, from: N, to: N, first: N, last: N, low: N, high: N) =>
+        `${metric} von Tick ${from} bis ${to}: von ${first} auf ${last}, zwischen ${low} und ${high}`,
+      rankValue: (rank: N) => `${rank}.`,
+    },
     queue: 'In Arbeit',
     researchItem: 'Forschung:',
     noQueue: 'Nichts in Arbeit.',
@@ -468,10 +490,6 @@ export const de = {
       summary: (from: N, to: N, low: N, high: N, last: N) =>
         `Kursverlauf von Tick ${from} bis ${to}: zwischen ${low} und ${high} Credits, zuletzt ${last}`,
       base: 'Grundkurs',
-      tick: (tick: N) => `Tick ${tick}`,
-      startsNextTick: 'Der Verlauf füllt sich ab dem nächsten Tick.',
-      showTable: 'Werte als Tabelle',
-      tickHeader: 'Tick',
       priceHeader: 'Schlusskurs',
     },
     note: (fee: N, recovery: N, min: N, max: N) =>
@@ -574,6 +592,13 @@ export const de = {
     version: (version: string, date: string) => `Version ${version} · ${date}`,
     latest: 'aktuell',
     entries: {
+      '0.14.0': {
+        title: 'Verlauf deines Imperiums',
+        items: [
+          'Die Kommandozentrale zeigt, wie sich dein Imperium über die letzten 100 Ticks entwickelt hat: Punkte, Platz in der Rangliste, Quadranten, Credits und Titanium.',
+          'Wähle die Kennzahl über die Knöpfe. Zeig oder tippe auf das Diagramm für den Wert eines Ticks, oder öffne die Werte als Tabelle.',
+        ],
+      },
       '0.13.0': {
         title: 'Imperien als Treemap',
         items: [

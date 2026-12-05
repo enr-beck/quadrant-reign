@@ -364,7 +364,29 @@ export const en: Messages = {
     },
   },
 
+  chart: {
+    tick: (tick: N) => `Tick ${tick}`,
+    startsNextTick: 'The history fills up from the next tick.',
+    showTable: 'Values as a table',
+    tickHeader: 'Tick',
+  },
+
   overview: {
+    history: {
+      title: 'History',
+      metricLabel: 'Metric',
+      metrics: {
+        points: 'Points',
+        rank: 'Rank',
+        quadrants: 'Quadrants',
+        credits: 'Credits',
+        titanium: 'Titanium',
+      },
+      caption: (metric: N, ticks: N) => `${metric} at the end of each tick, last ${ticks} ticks`,
+      summary: (metric: N, from: N, to: N, first: N, last: N, low: N, high: N) =>
+        `${metric} from tick ${from} to ${to}: from ${first} to ${last}, between ${low} and ${high}`,
+      rankValue: (rank: N) => `#${rank}`,
+    },
     queue: 'In progress',
     researchItem: 'Research:',
     noQueue: 'Nothing in progress.',
@@ -437,10 +459,6 @@ export const en: Messages = {
       summary: (from: N, to: N, low: N, high: N, last: N) =>
         `Price history from tick ${from} to ${to}: between ${low} and ${high} credits, last ${last}`,
       base: 'Base',
-      tick: (tick: N) => `Tick ${tick}`,
-      startsNextTick: 'The history fills up from the next tick.',
-      showTable: 'Values as a table',
-      tickHeader: 'Tick',
       priceHeader: 'Closing price',
     },
     note: (fee: N, recovery: N, min: N, max: N) =>
@@ -543,6 +561,13 @@ export const en: Messages = {
     version: (version: string, date: string) => `Version ${version} · ${date}`,
     latest: 'current',
     entries: {
+      '0.14.0': {
+        title: 'History of your empire',
+        items: [
+          'The command center shows how your empire developed over the last 100 ticks: points, rank, quadrants, credits and titanium.',
+          'Pick the metric with the buttons. Point at or tap the chart for the value of a tick, or open the values as a table.',
+        ],
+      },
       '0.13.0': {
         title: 'Empires as a treemap',
         items: [

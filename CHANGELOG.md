@@ -4,6 +4,24 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Every completed phase from [planning/plan.md](planning/plan.md) is a version `0.<phase>.0`. Smaller changes between two phases belong to the previous version. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.14.0] - 2026-12-05
+
+### Added
+- **Empire history** in the command center: a line chart of your own empire over the last 100 ticks.
+  - Metrics: points, rank, quadrants, credits and titanium, chosen with toggle buttons.
+  - For the rank, rank 1 is at the top.
+  - Crosshair with tooltip, an accessible summary (range, first and last value, low, high) and a table view.
+
+- **Documentation:** [docs/gameplay.md](docs/gameplay.md) explains the game view by view with screenshots; the README shows three of them.
+  - `npm run screenshots` regenerates the screenshots from a simulated game at tick 100 (English interface, desktop and smartphone).
+
+### Changed
+- The price chart and the history share one line chart component. The axis scale adapts to small prices and large credit amounts.
+
+### Technical
+- `Empire.history` holds one `EmpireSample` per tick (`EMPIRE_HISTORY_TICKS`), recorded at the end of every tick by `recordEmpireHistory`. It belongs to the empire and reaches only its owner through the player view.
+- `STATE_VERSION` 7. Older saves start the history with the current state.
+
 ## [0.13.0] - 2026-12-05
 
 ### Added

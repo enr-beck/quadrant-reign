@@ -15,7 +15,9 @@
     "src",
     "test",
     "e2e",
+    "screenshots",
     "vite.config.ts",
-    "playwright.config.ts"
+    "playwright.config.ts",
+    "playwright.screenshots.config.ts"
   ]
 }

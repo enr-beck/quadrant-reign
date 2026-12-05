@@ -19,3 +19,4 @@ export * from './ranking';
 export * from './research';
 export * from './missions';
 export * from './market';
+export * from './history';

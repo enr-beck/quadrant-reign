@@ -1,6 +1,7 @@
 import { resolveBattle } from './combat';
 import { SHIP_TYPE_IDS } from './constants';
 import { appendEvents, type EventEntry } from './events';
+import { recordEmpireHistory } from './history';
 import { closeMarketTick } from './market';
 import { completeMissions } from './missions';
 import { countShips, getCreditsPerTick, getFleetTravelTicks, getTitaniumPerTick } from './modifiers';
@@ -123,7 +124,8 @@ function advanceFleets(state: GameState, ownerId: EmpireId, pending: EventEntry[
 
 /**
  * Rückt das Spiel um einen Tick vor und gibt einen neuen State zurück (Eingabe bleibt unverändert).
- * Reihenfolge: 1. Wirtschaft aller Imperien und Markterholung  2. Flotten aller Imperien  3. erfüllte Aufträge (sortierte IDs).
+ * Reihenfolge: 1. Wirtschaft aller Imperien und Markterholung  2. Flotten aller Imperien  3. erfüllte Aufträge (sortierte IDs)
+ * 4. Messpunkt für den Verlauf jedes Imperiums.
  */
 export function advanceTick(state: GameState): GameState {
   const empires = { ...state.empires };
@@ -141,6 +143,7 @@ export function advanceTick(state: GameState): GameState {
     if (next.empires[id]!.fleets.length > 0) next = advanceFleets(next, id, pending);
   }
   for (const id of ids) next = completeMissions(next, id, pending);
+  next = recordEmpireHistory(next);
 
   return appendEvents(next, pending);
 }

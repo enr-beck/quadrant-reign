@@ -213,6 +213,19 @@ export interface Empire {
   missionIndex: number;
   /** Zähler für Aufträge, die sich nicht aus dem Bestand ablesen lassen */
   stats: EmpireStats;
+  /** Messpunkte der letzten Ticks (höchstens EMPIRE_HISTORY_TICKS), ältester zuerst; der letzte gehört zum aktuellen Tick */
+  history: EmpireSample[];
+}
+
+/** Stand eines Imperiums am Ende eines Ticks – für die Verlaufsdiagramme. */
+export interface EmpireSample {
+  /** Ranglistenpunkte (gerundet wie in der Rangliste) */
+  points: number;
+  /** Platz in der Rangliste, ab 1 */
+  rank: number;
+  quadrants: number;
+  credits: number;
+  titanium: number;
 }
 
 export interface EmpireStats {
@@ -272,7 +285,7 @@ export interface MarketState {
 export type TradeSide = 'buy' | 'sell';
 
 export interface GameState {
-  version: 6;
+  version: 7;
   tick: number;
   rng: RngState;
   empires: Record<EmpireId, Empire>;

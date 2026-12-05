@@ -237,6 +237,45 @@ test('Markt: kaufen, verkaufen, Kursgrenze und Bericht', async ({ page }) => {
   await expect(page.getByText('1.000 Titanium für 4.211 Credits gekauft – Kurs jetzt 4,02')).toBeVisible();
 });
 
+test('Verlauf: Kennzahl wählen, Tooltip, Platz mit Platz 1 oben, Tabelle', async ({ page }) => {
+  await startGame(page);
+  const panel = page.locator('.panel').filter({ has: page.getByRole('heading', { name: 'Verlauf' }) });
+  const chart = panel.locator('.history-chart');
+  await expect(chart).toContainText('Der Verlauf füllt sich ab dem nächsten Tick.');
+  await expect(panel.getByRole('button', { name: 'Punkte' })).toHaveAttribute('aria-pressed', 'true');
+
+  await ticks(page, 4);
+  await expect(chart.locator('path.series')).toHaveCount(1);
+  await expect(chart.getByRole('img')).toHaveAttribute('aria-label', /^Punkte von Tick 0 bis 4: von [\d.]+ auf [\d.]+, zwischen [\d.]+ und [\d.]+$/);
+
+  // Credits steigen durch die Produktion
+  await panel.getByRole('button', { name: 'Credits' }).click();
+  await expect(panel.getByRole('button', { name: 'Credits' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(panel.getByRole('button', { name: 'Punkte' })).toHaveAttribute('aria-pressed', 'false');
+  await expect(chart.getByRole('img')).toHaveAttribute('aria-label', /^Credits von Tick 0 bis 4: von 50\.000 auf [\d.]+/);
+  const svg = chart.locator('svg');
+  const box = (await svg.boundingBox())!;
+  await page.mouse.move(box.x + box.width * 0.5, box.y + box.height / 2);
+  await expect(chart.locator('.chart-tooltip')).toHaveText(/^Tick \d [\d.]+$/);
+  await panel.screenshot({ path: 'e2e-screenshots/12-verlauf-credits.png' });
+  await page.mouse.move(0, 0);
+
+  // Platz: Achse mit „1.“ oben
+  await panel.getByRole('button', { name: 'Platz' }).click();
+  await expect(chart.getByRole('img')).toHaveAttribute('aria-label', /^Platz von Tick 0 bis 4: von \d+\. auf \d+\./);
+  const labels = chart.locator('.grid text');
+  const first = labels.first();
+  await expect(first).toHaveText('1.');
+  const yFirst = Number(await first.getAttribute('y'));
+  const yLast = Number(await labels.last().getAttribute('y'));
+  expect(yFirst).toBeLessThan(yLast);
+
+  await chart.getByText('Werte als Tabelle').click();
+  await expect(chart.locator('table tbody tr')).toHaveCount(5);
+  await expect(chart.locator('table thead')).toContainText('Platz');
+  await panel.screenshot({ path: 'e2e-screenshots/13-verlauf-platz.png' });
+});
+
 test('Neuigkeiten: Hinweis bis zum Öffnen, Versionen neueste zuerst', async ({ page }) => {
   await startGame(page);
   const newsTab = tab(page, 'Neuigkeiten');

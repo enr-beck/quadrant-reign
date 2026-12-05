@@ -117,6 +117,19 @@ describe('Ansichten rendern ohne Fehler', () => {
     expect(html.match(/<td class="num" data-label="Schlusskurs">/g)).toHaveLength(history.length);
   });
 
+  it('Kommandozentrale: Verlauf mit Kennzahl-Auswahl, Punkte zuerst, Tabelle', () => {
+    const html = renderToStaticMarkup(<Overview game={game} navigate={() => {}} />);
+    const { history } = game.view.self;
+    expect(history.length).toBeGreaterThan(1);
+    expect(html).toContain('<section class="panel wide">');
+    expect(html).toMatch(/role="group" aria-label="Kennzahl"/);
+    expect(html.match(/aria-pressed="(true|false)"/g)).toHaveLength(5);
+    expect(html).toMatch(/<button class="active" aria-pressed="true">Punkte<\/button>/);
+    expect(html.match(/<figure class="line-chart history-chart">[\s\S]*?<path class="series" d="([^"]+)"/)![1]!.split(' ')).toHaveLength(history.length);
+    expect(html).toMatch(/role="img" aria-label="Punkte von Tick \d+ bis \d+: von [\d.]+ auf [\d.]+, zwischen/);
+    expect(html.match(/<td class="num" data-label="Punkte">/g)).toHaveLength(history.length);
+  });
+
   it('Rangliste: Treemap mit einer Kachel je Imperium, eigenes umrandet, Legende', () => {
     const html = renderToStaticMarkup(<Ranking game={game} />);
     const n = Object.keys(game.view.empires).length;
