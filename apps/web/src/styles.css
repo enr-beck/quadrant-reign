@@ -52,6 +52,17 @@ button, select, input {
   padding: 0.25rem 0.6rem;
 }
 button { cursor: pointer; }
+/* Auswahlfelder selbst gestalten: Safari (v. a. iOS) zeichnet sie sonst im eigenen grauen Stil.
+   Pfeil aus zwei Verläufen in Theme-Farbe statt Grafik. */
+select {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 1.9rem;
+  background-image: linear-gradient(45deg, transparent 50%, var(--dim) 50%), linear-gradient(135deg, var(--dim) 50%, transparent 50%);
+  background-position: calc(100% - 0.95rem) 55%, calc(100% - 0.6rem) 55%;
+  background-size: 0.35rem 0.35rem;
+  background-repeat: no-repeat;
+}
 button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-strong); }
 button:disabled { opacity: 0.4; cursor: not-allowed; }
 button.primary { background: var(--primary-bg); border-color: var(--accent); color: var(--primary-text); }
@@ -154,6 +165,12 @@ tr.highlight { background: var(--highlight-row); }
 /* Touch-Geräte: Bedienelemente groß genug für Finger */
 @media (pointer: coarse) {
   button, select, input:not([type='radio']):not([type='checkbox']) { min-height: 40px; }
+  /* iOS-Safari zoomt beim Antippen in Eingabefelder mit weniger als 16 px Schrift */
+  select, textarea, input:not([type='radio']):not([type='checkbox']) { font-size: 16px; }
+  /* Pfeiltasten in Zahlenfeldern sind auf Touch-Geräten nutzlos und kosten Platz */
+  input[type='number'] { -moz-appearance: textfield; appearance: textfield; }
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 }
 
 /* Schmale Bildschirme (Smartphones) */

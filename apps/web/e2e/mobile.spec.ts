@@ -10,7 +10,10 @@ import { expect, test, type Page } from '@playwright/test';
  * Dazu Screenshots für die Sichtprüfung und ein Spielablauf nur mit Tippen.
  */
 
-const WIDTHS = [412, 360] as const;
+/** Breiten je Engine: Android (Chromium) Pixel 7 / kleine Geräte, iPhone (WebKit) 13–15 / SE */
+const WIDTHS = { chromium: [412, 360], webkit: [390, 375] } as const;
+/** Kleinere Schrift in Eingabefeldern lässt iOS-Safari beim Antippen hineinzoomen */
+const MIN_INPUT_FONT_PX = 16;
 const MIN_TAP_PX = 40;
 const TABS = ['Kommandozentrale', 'Quadranten', 'Werft & Flotte', 'Forschung', 'Galaxie', 'Rangliste', 'Berichte'] as const;
 
@@ -32,15 +35,19 @@ interface LayoutReport {
   scrollers: string[];
   overflowing: string[];
   smallTargets: string[];
+  zoomingInputs: string[];
+  nativeSelects: string[];
 }
 
 async function layoutReport(page: Page): Promise<LayoutReport> {
-  return page.evaluate((minTap) => {
+  return page.evaluate(([minTap, minFont]) => {
     const describe = (el: Element) =>
       `${el.tagName.toLowerCase()}${el.className ? '.' + String(el.className).replace(/\s+/g, '.') : ''} "${(el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 30)}"`;
     const scrollers: string[] = [];
     const smallTargets: string[] = [];
     const overflowing: string[] = [];
+    const zoomingInputs: string[] = [];
+    const nativeSelects: string[] = [];
     for (const el of Array.from(document.querySelectorAll<HTMLElement>('body *'))) {
       const style = getComputedStyle(el);
       if ((style.overflowX === 'auto' || style.overflowX === 'scroll') && el.scrollWidth > el.clientWidth + 1 && !el.classList.contains('tab-list')) {
@@ -49,6 +56,14 @@ async function layoutReport(page: Page): Promise<LayoutReport> {
       // Inhalt, der über seinen Kasten hinausragt und Nachbarn überdeckt (z. B. Statuswerte)
       if (el.matches('.stat, .stat > *, td, th, button') && el.scrollWidth > el.clientWidth + 1) {
         overflowing.push(`${describe(el)} ${el.scrollWidth}>${el.clientWidth}`);
+      }
+      if (el.matches('select, input, textarea') && parseFloat(style.fontSize) < minFont) {
+        const r = el.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0 && style.opacity !== '0') zoomingInputs.push(`${describe(el)} ${style.fontSize}`);
+      }
+      // Ohne appearance: none zeichnet Safari Auswahlfelder im eigenen (grauen) Stil statt im Theme
+      if (el.matches('select') && style.appearance !== 'none' && style.getPropertyValue('-webkit-appearance') !== 'none') {
+        nativeSelects.push(describe(el));
       }
       if (el.matches('button, select, input') && style.opacity !== '0' && !el.closest('.sr-only')) {
         const r = el.getBoundingClientRect();
@@ -61,18 +76,21 @@ async function layoutReport(page: Page): Promise<LayoutReport> {
       scrollers: scrollers.slice(0, 5),
       overflowing: overflowing.slice(0, 5),
       smallTargets: smallTargets.slice(0, 5),
+      zoomingInputs: zoomingInputs.slice(0, 5),
+      nativeSelects: nativeSelects.slice(0, 5),
     };
-  }, MIN_TAP_PX);
+  }, [MIN_TAP_PX, MIN_INPUT_FONT_PX] as const);
 }
 
 async function expectMobileLayout(page: Page, width: number, where: string) {
   const report = await layoutReport(page);
-  expect(report, where).toEqual({ innerWidth: width, pageWidth: width, scrollers: [], overflowing: [], smallTargets: [] });
+  expect(report, where).toEqual({ innerWidth: width, pageWidth: width, scrollers: [], overflowing: [], smallTargets: [], zoomingInputs: [], nativeSelects: [] });
 }
 
-for (const width of WIDTHS) {
+for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
   test.describe(`Smartphone ${width} px`, () => {
     test.use({ viewport: { width, height: 800 } });
+    test.skip(({ browserName }) => !(WIDTHS[browserName as keyof typeof WIDTHS] as readonly number[] | undefined)?.includes(width), 'andere Engine');
 
     test('Startbildschirm passt auf den Bildschirm', async ({ page }) => {
       await page.goto('/');
@@ -80,7 +98,7 @@ for (const width of WIDTHS) {
       await page.reload();
       await expect(page.getByRole('button', { name: 'Spiel starten' })).toBeVisible();
       await expectMobileLayout(page, width, 'Startbildschirm');
-      await page.screenshot({ path: `e2e-screenshots/mobile-${width}-00-start.png`, fullPage: true });
+      await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-00-start.png`, fullPage: true });
       await page.getByRole('button', { name: 'Online', exact: true }).tap();
       await expectMobileLayout(page, width, 'Startbildschirm Online');
     });
@@ -95,7 +113,7 @@ for (const width of WIDTHS) {
         await expect(tab(page, name)).toBeInViewport();
         if (name === 'Galaxie') await page.getByRole('button', { name: 'Angriff' }).first().tap();
         await expectMobileLayout(page, width, name);
-        await page.screenshot({ path: `e2e-screenshots/mobile-${width}-${i + 1}-${name.replace(/\W+/g, '_')}.png`, fullPage: true });
+        await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-${i + 1}-${name.replace(/\W+/g, '_')}.png`, fullPage: true });
       }
     });
   });
@@ -122,5 +140,5 @@ test('Spielablauf nur mit Tippen: bauen, Max, Rangliste', async ({ page }) => {
   // Rangliste: eigene Karte hervorgehoben
   await tab(page, 'Rangliste').tap();
   await expect(page.locator('tbody tr[aria-current="true"]')).toContainText('Du');
-  await page.screenshot({ path: 'e2e-screenshots/mobile-412-20-rangliste.png', fullPage: true });
+  await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-20-rangliste.png`, fullPage: true });
 });

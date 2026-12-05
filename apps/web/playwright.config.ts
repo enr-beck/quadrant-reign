@@ -32,6 +32,13 @@ export default defineConfig({
       testMatch: /mobile\.spec\.ts/,
       use: { ...devices['Pixel 7'], locale: 'de-DE' },
     },
+    {
+      // iPhone: WebKit (Engine von Safari) mit iPhone-13-Profil. Kein echtes iOS-Safari –
+      // iOS-Eigenheiten wie das Zoomen in kleine Eingabefelder prüft mobile.spec.ts eigens.
+      name: 'iphone',
+      testMatch: /mobile\.spec\.ts/,
+      use: { ...devices['iPhone 13'], locale: 'de-DE' },
+    },
   ],
   webServer: [
     {
