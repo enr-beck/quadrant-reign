@@ -159,7 +159,9 @@ tr.locked > td:not(.actions) { opacity: 0.6; }
 .newgame form { text-align: left; margin-top: 2rem; }
 .tagline { color: var(--dim); }
 .notice { color: var(--warn); }
-.field { display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 1rem; }
+.field { display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 1rem; min-width: 0; max-width: 100%; }
+/* size= gibt die Wunschbreite in Zeichen; mit breiten Schriften (Linux, Android) nie breiter als der Platz */
+.field input, .field select { max-width: 100%; min-width: 0; }
 .field span { color: var(--dim); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; }
 .row { display: flex; gap: 1.5rem; flex-wrap: wrap; }
 .races { border: none; padding: 0; margin: 0 0 1rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.75rem; }

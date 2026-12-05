@@ -17,6 +17,9 @@ Every completed phase from [planning/plan.md](planning/plan.md) is a version `0.
 - “Back to the game” in the guide returns to the tab that was open before, instead of the command center.
 - Starting a new game or leaving an online game removes the tab from the address, so the next game starts in the command center.
 
+### Fixed
+- On narrow phones with wide system fonts (Linux, many Android devices) the server field on the online start screen no longer makes the page a few pixels too wide.
+
 ### Technical
 - `route.ts`: `parseRoute` and `routeHash` (pure, unit-tested) and the `useRoute` hook. The hash is the only source of the current tab; `App.tsx` no longer keeps its own tab state.
 - New workflow `.github/workflows/e2e.yml` runs the Playwright browser tests (desktop and smartphones) on pushes to `master` that change the app. In CI a failing test is retried once and reported as flaky, and `test.only` fails the run.
