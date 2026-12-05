@@ -1,8 +1,6 @@
 import {
   BUILDINGS,
-  FLEET_TRAVEL_TICKS,
   RESEARCH,
-  RESEARCH_DURATION_TICKS,
   SHIP_TYPE_IDS,
   SHIPS,
   SPY_MISSION_FACTORS,
@@ -12,8 +10,8 @@ import { appendEvents } from './events';
 import {
   getAnnexCost,
   getBuildingCost,
+  getFleetTravelTicks,
   getFreeQuadrants,
-  getResearchCost,
   getShipBuildTicks,
   getShipCapacity,
   getShipCost,
@@ -21,6 +19,7 @@ import {
 } from './modifiers';
 import { checkAttackRules, checkSpyRules, contextFromState, contextFromView, type RuleContext } from './protection';
 import { fail, hasOwn, isPositiveInteger, OK, REASONS } from './reasons';
+import { checkCanResearch, getResearchCost, getResearchDuration } from './research';
 import { updateEmpire } from './state';
 import type { Empire, GameState, PlayerAction, PlayerView, Resources, ShipCounts, ValidationResult } from './types';
 
@@ -121,8 +120,7 @@ function validateInContext(ctx: RuleContext, action: PlayerAction): ValidationRe
     }
     case 'START_RESEARCH': {
       if (!hasOwn(RESEARCH, action.research)) return fail(REASONS.UNKNOWN_RESEARCH);
-      if (empire.activeResearch) return fail(REASONS.RESEARCH_IN_PROGRESS);
-      return checkAffordable(empire, { credits: getResearchCost(empire), titanium: 0 });
+      return checkCanResearch(empire, action.research);
     }
     case 'LAUNCH_ATTACK': {
       const allowed = checkAttackRules(ctx, action.targetId);
@@ -205,12 +203,13 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
     case 'START_RESEARCH': {
       return updateEmpire(state, action.empireId, (e) => ({
         ...e,
-        resources: pay(e, { credits: getResearchCost(e), titanium: 0 }),
-        activeResearch: { research: action.research, ticksLeft: RESEARCH_DURATION_TICKS },
+        resources: pay(e, { credits: getResearchCost(e, action.research), titanium: 0 }),
+        activeResearch: { research: action.research, ticksLeft: getResearchDuration(action.research) },
       }));
     }
     case 'LAUNCH_ATTACK': {
       const ships = normalizeShips(action.ships);
+      const travelTicks = getFleetTravelTicks(state.empires[action.empireId]!);
       const fleetId = state.nextFleetId;
       const next = updateEmpire({ ...state, nextFleetId: fleetId + 1 }, action.empireId, (e) => {
         const home: ShipCounts = { ...e.ships };
@@ -226,7 +225,7 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
           ships: home,
           fleets: [
             ...e.fleets,
-            { id: fleetId, targetId: action.targetId, ships, phase: 'outbound', ticksLeft: FLEET_TRAVEL_TICKS },
+            { id: fleetId, targetId: action.targetId, ships, phase: 'outbound', ticksLeft: travelTicks },
           ],
           lastAttackTickByTarget: { ...e.lastAttackTickByTarget, [action.targetId]: state.tick },
         };
@@ -239,7 +238,7 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
             fleetId,
             targetId: action.targetId,
             ships,
-            arrivalTick: state.tick + FLEET_TRAVEL_TICKS,
+            arrivalTick: state.tick + travelTicks,
           },
         },
       ]);

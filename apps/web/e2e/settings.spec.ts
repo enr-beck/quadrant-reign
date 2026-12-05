@@ -41,7 +41,7 @@ test('Sprache umschalten: Texte und Zahlenformat wechseln sofort und bleiben nac
   await page.getByRole('button', { name: 'Shipyard & Fleet', exact: true }).click();
   await expect(page.getByRole('row', { name: /Patrol Fighter/ })).toBeVisible();
   await page.getByRole('button', { name: 'Research', exact: true }).click();
-  await expect(page.getByRole('row', { name: /Weapons Technology/ })).toContainText('+4% attack per level');
+  await expect(page.getByRole('row').filter({ has: page.getByRole('cell', { name: 'Weapons Technology', exact: true }) })).toContainText('+4% attack per level');
   await page.screenshot({ path: 'e2e-screenshots/50-englisch-forschung.png', fullPage: true });
 
   await page.reload();

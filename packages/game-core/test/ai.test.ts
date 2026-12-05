@@ -7,9 +7,12 @@ import {
   AI_RESEARCH_SAVING_TICKS,
   BUILDING_IDS,
   RACE_IDS,
+  RESEARCH,
+  RESEARCH_IDS,
   STARTING_QUADRANTS,
 } from '../src/constants';
-import { getAnnexCost, getCreditsPerTick, getFreeQuadrants, getResearchCost } from '../src/modifiers';
+import { getAnnexCost, getCreditsPerTick, getFreeQuadrants } from '../src/modifiers';
+import { getResearchCost } from '../src/research';
 import { createInitialState, updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
 import type { GameState } from '../src/types';
@@ -100,19 +103,21 @@ describe('KI-Einzelentscheidungen', () => {
 
   it('spart auf Forschung erst, wenn sie im Verhältnis zu den Einnahmen bezahlbar ist', () => {
     const start = createInitialState({ seed: 1, players: [{ name: 'KI', race: 'terran', isAI: true }] }).empires[P]!;
-    expect(getResearchCost(start)).toBeGreaterThan(getCreditsPerTick(start) * AI_RESEARCH_SAVING_TICKS);
-    expect(isSavingForResearch(start)).toBe(false);
+    const next = chooseResearch(start, profile)!;
+    expect(getResearchCost(start, next)).toBeGreaterThan(getCreditsPerTick(start) * AI_RESEARCH_SAVING_TICKS);
+    expect(isSavingForResearch(start, profile)).toBe(false);
     const rich = { ...start, buildings: { ...start.buildings, spaceport: 200 }, quadrants: 300 };
-    expect(isSavingForResearch(rich)).toBe(true);
-    expect(isSavingForResearch({ ...rich, activeResearch: { research: 'weaponTech', ticksLeft: 1 } })).toBe(false);
+    expect(isSavingForResearch(rich, profile)).toBe(true);
+    expect(isSavingForResearch({ ...rich, activeResearch: { research: 'weaponTech', ticksLeft: 1 } }, profile)).toBe(false);
   });
 
   it('aiAnnex lässt beim Sparen die Forschungskosten unangetastet', () => {
     const base = withFree(0, 0);
     const s = updateEmpire(base, P, (e) => ({ ...e, quadrants: 300, buildings: { ...e.buildings, spaceport: 300 - e.buildings.titaniumMine } }));
     const e = s.empires[P]!;
-    expect(isSavingForResearch(e)).toBe(true);
-    const justResearch = updateEmpire(s, P, (x) => ({ ...x, resources: { ...x.resources, credits: profile.reserveCredits + getResearchCost(e) } }));
+    expect(isSavingForResearch(e, profile)).toBe(true);
+    const cost = getResearchCost(e, chooseResearch(e, profile)!);
+    const justResearch = updateEmpire(s, P, (x) => ({ ...x, resources: { ...x.resources, credits: profile.reserveCredits + cost } }));
     expect(aiAnnex(justResearch, P, profile)).toBe(justResearch);
   });
 
@@ -121,6 +126,22 @@ describe('KI-Einzelentscheidungen', () => {
     expect(chooseResearch(e, profile)).toBe(profile.researchPriority[0]);
     e.research = { ...e.research, [profile.researchPriority[0]!]: 1 };
     expect(chooseResearch(e, profile)).toBe(profile.researchPriority[1]);
+  });
+
+  it('chooseResearch überspringt gesperrte und ausgereizte Forschungen', () => {
+    const e = makeEmpire('terran');
+    // Zu Beginn sind nur Forschungen der Ebene 1 möglich
+    expect(RESEARCH[chooseResearch(e, profile)!].tier).toBe(1);
+    for (const r of RESEARCH_IDS) e.research = { ...e.research, [r]: RESEARCH[r].maxLevel };
+    expect(chooseResearch(e, profile)).toBeNull();
+    e.research = { ...e.research, hyperdrive: 0 };
+    expect(chooseResearch(e, profile)).toBe('hyperdrive');
+  });
+
+  it('jedes Profil kennt jede Forschung genau einmal', () => {
+    for (const race of RACE_IDS) {
+      expect([...AI_PROFILES[race].researchPriority].sort()).toEqual([...RESEARCH_IDS].sort());
+    }
   });
 
   it('chooseAttackFleet schickt einen Anteil der Kampfschiffe, keine Spione', () => {

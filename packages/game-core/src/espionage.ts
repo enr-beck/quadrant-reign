@@ -3,6 +3,7 @@
  * Zufall ausschließlich über den PRNG im GameState.
  */
 import {
+  RESEARCH,
   BASE_SPY_ACTIONS_PER_TICK,
   RACES,
   SABOTAGE_MAX_SHIPS_PER_SPY,
@@ -54,13 +55,19 @@ export function getSpyActionsPerTick(empire: Empire): number {
 
 export function getSpyAttackPower(empire: Empire, spies: number, mission: SpyMission): number {
   const def = SHIPS[getSpyShipType(empire.race)];
-  return spies * def.spyAttack * (1 + RACES[empire.race].modifiers.spyAttack) * SPY_MISSION_FACTORS[mission];
+  return (
+    spies *
+    def.spyAttack *
+    (1 + RACES[empire.race].modifiers.spyAttack) *
+    (1 + RESEARCH.cloakingFields.effectPerLevel * empire.research.cloakingFields) *
+    SPY_MISSION_FACTORS[mission]
+  );
 }
 
 export function getSpyDefensePower(empire: Empire): number {
   let raw = empire.quadrants * SPY_BASE_DEFENSE_PER_QUADRANT;
   for (const id of SHIP_TYPE_IDS) raw += (empire.ships[id] ?? 0) * SHIPS[id].spyDefense;
-  return raw * (1 + RACES[empire.race].modifiers.spyDefense);
+  return raw * (1 + RACES[empire.race].modifiers.spyDefense) * (1 + RESEARCH.defenseGrid.effectPerLevel * empire.research.defenseGrid);
 }
 
 /** Erfolgschance = A / (A + D), begrenzt auf [SPY_MIN_SUCCESS_CHANCE, SPY_MAX_SUCCESS_CHANCE]. */

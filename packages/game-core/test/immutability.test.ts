@@ -24,7 +24,7 @@ const SCRIPT: PlayerAction[] = [
   { type: 'BUILD', empireId: P, building: 'constructionHall', count: 5 },
   { type: 'BUILD', empireId: P, building: 'dock', count: 3 },
   { type: 'BUILD_SHIPS', empireId: P, shipType: 'collectiveDrone', count: 20 },
-  { type: 'START_RESEARCH', empireId: P, research: 'modularShipyards' },
+  { type: 'START_RESEARCH', empireId: P, research: 'deepDrilling' },
   { type: 'DEMOLISH', empireId: P, building: 'titaniumMine', count: 1 },
 ];
 

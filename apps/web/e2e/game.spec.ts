@@ -52,6 +52,11 @@ test('mehrere Aufträge desselben Gebäudes im selben Tick erscheinen als eine Z
   await page.locator('.panel', { hasText: 'Laufende Aufträge' }).screenshot({ path: 'e2e-screenshots/30-auftraege.png' });
 });
 
+/** Zeile einer Forschung: über die erste Zelle, weil andere Zeilen den Namen als Voraussetzung nennen. */
+function researchRow(page: Page, name: string): Locator {
+  return page.getByRole('row').filter({ has: page.getByRole('cell', { name, exact: true }) });
+}
+
 /** Klickt „Max“ in einer Zeile und prüft, dass das Feld den im Tooltip genannten Höchstwert übernimmt. */
 async function pickMax(scope: Locator, field: string): Promise<number> {
   const max = scope.getByRole('button', { name: `Höchstwert für ${field}` });
@@ -102,13 +107,37 @@ test('Max wählt die höchstmögliche Anzahl für Schiffe, Gebäude und Quadrant
 test('gesperrte Aktionen zeigen den Grund', async ({ page }) => {
   await startGame(page);
   await tab(page, 'Forschung').click();
-  const button = page.getByRole('row', { name: /Waffentechnologie/ }).getByRole('button', { name: 'Erforschen' });
+  const button = researchRow(page, 'Waffentechnologie').getByRole('button', { name: 'Erforschen' });
   await expect(button).toBeDisabled();
   await expect(button).toHaveAttribute('title', 'Nicht genug Credits');
 
   await tab(page, 'Quadranten').click();
   await page.getByLabel('Anzahl Quadranten', { exact: true }).fill('500');
   await expect(page.getByText('Nicht genug Credits')).toBeVisible();
+});
+
+test('Forschungsbaum: Ebenen, Voraussetzungen und Start einer Forschung', async ({ page }) => {
+  await startGame(page);
+  await tab(page, 'Forschung').click();
+  for (const tier of ['Ebene 1', 'Ebene 2', 'Ebene 3']) {
+    await expect(page.locator('.panel h2', { hasText: tier })).toBeVisible();
+  }
+  await expect(page.getByText('Gerade läuft keine Forschung.')).toBeVisible();
+
+  // Ebene 2 ist gesperrt und nennt die fehlende Vorstufe
+  const shields = researchRow(page, 'Verstärkte Schilde');
+  await expect(shields).toHaveClass(/locked/);
+  await expect(shields.locator('td[data-label="Voraussetzung"]')).toHaveText('Verteidigungsgürtel 2');
+  await expect(shields.getByRole('button', { name: 'Erforschen' })).toHaveAttribute('title', 'Voraussetzungen noch nicht erfüllt');
+  await expect(shields.locator('td[data-label="Stufe"]')).toHaveText('0 / 8');
+
+  // Nach ein paar Ticks reichen die Credits für eine Forschung der Ebene 1
+  await ticks(page, 5);
+  const drilling = researchRow(page, 'Tiefenbohrer');
+  await drilling.getByRole('button', { name: 'Erforschen' }).click();
+  await expect(page.getByText(/Läuft: Tiefenbohrer – noch 16 Tick/)).toBeVisible();
+  await expect(drilling).toHaveClass(/highlight/);
+  await page.screenshot({ path: 'e2e-screenshots/06-forschung.png', fullPage: true });
 });
 
 test('Spielstand übersteht einen Reload', async ({ page }) => {
@@ -216,6 +245,17 @@ test('Rangliste: alle Imperien nach Punkten, eigenes hervorgehoben', async ({ pa
   const scores = (await rows.locator('td:nth-child(4)').allTextContents()).map((s) => Number(s.replace(/\D/g, '')));
   expect(scores).toEqual([...scores].sort((a, b) => b - a));
   await expect(rows.first().locator('td').first()).toHaveText('1.');
+
+  // Rassen in ihrer Fraktionsfarbe: jede Rasse eine eigene Farbe
+  const colors = new Map<string, string>();
+  for (const race of await rows.locator('td[data-label="Rasse"] span').all()) {
+    const name = (await race.textContent())!;
+    const color = await race.evaluate((el) => getComputedStyle(el).color);
+    expect(colors.get(name) ?? color).toBe(color);
+    colors.set(name, color);
+  }
+  expect(new Set(colors.values()).size).toBe(colors.size);
+  await expect(panel.locator('.race-drakonid').first()).toHaveCSS('color', 'rgb(255, 143, 90)');
 
   // Eigenes Imperium hervorgehoben und in der Kopfzeile
   const own = panel.locator('tbody tr[aria-current="true"]');

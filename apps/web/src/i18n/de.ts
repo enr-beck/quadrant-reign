@@ -85,6 +85,10 @@ export const de = {
     deepDrilling: { name: 'Tiefenbohrer', effect: (v: N) => `+${v} Minen-Einnahmen pro Stufe` },
     modularShipyards: { name: 'Modulare Werften', effect: (v: N) => `−${v} Tick Schiffsbauzeit pro Stufe` },
     extendedCapacity: { name: 'Erweiterte Planetenkapazität', effect: (v: N) => `+${v} Schiffskapazität pro Quadrant und Stufe` },
+    cloakingFields: { name: 'Tarnfelder', effect: (v: N) => `+${v} Spionageangriff pro Stufe` },
+    defenseGrid: { name: 'Abwehrnetz', effect: (v: N) => `+${v} Spionageabwehr pro Stufe` },
+    hyperdrive: { name: 'Hyperraumantrieb', effect: (v: N) => `−${v} Tick Flugzeit je Richtung pro Stufe` },
+    colonialAdministration: { name: 'Kolonialverwaltung', effect: (v: N) => `−${v} Quadrantenkosten pro Stufe` },
   } satisfies Record<ResearchId, { name: string; effect: (v: N) => string }>,
 
   modifiers: {
@@ -117,6 +121,8 @@ export const de = {
     NOT_ENOUGH_BUILDINGS: 'Nicht genug Einrichtungen vorhanden',
     INSUFFICIENT_CAPACITY: 'Schiffskapazität reicht nicht',
     RESEARCH_IN_PROGRESS: 'Es läuft bereits eine Forschung',
+    RESEARCH_MAX_LEVEL: 'Höchststufe bereits erreicht',
+    RESEARCH_LOCKED: 'Voraussetzungen noch nicht erfüllt',
     UNKNOWN_TARGET: 'Unbekanntes Ziel',
     SELF_TARGET: 'Eigenes Imperium kann nicht Ziel sein',
     ATTACKER_PROTECTED: 'Während des Anfängerschutzes nicht möglich',
@@ -301,16 +307,21 @@ export const de = {
   },
 
   researchView: {
-    title: 'Forschung',
-    next: 'Nächste Forschung:',
-    duration: (n: N) => `${n} Ticks`,
+    tier: (n: N) => `Ebene ${n}`,
+    tierInfo: (ticks: N) => `Dauer je Stufe: ${ticks} Ticks`,
     running: 'Läuft:',
+    idle: 'Gerade läuft keine Forschung.',
     progressLabel: 'Forschungsfortschritt',
     technology: 'Technologie',
     effect: 'Wirkung',
     level: 'Stufe',
+    levelOf: (level: N, max: N) => `${level} / ${max}`,
+    cost: 'Kosten',
+    requires: 'Voraussetzung',
+    requirement: (research: string, level: N) => `${research} ${level}`,
+    maxed: 'Höchststufe',
     start: 'Erforschen',
-    note: 'Jede abgeschlossene Stufe verteuert alle weiteren Forschungen. Es läuft immer nur eine Forschung gleichzeitig.',
+    note: 'Jede Stufe verteuert nur die nächste Stufe derselben Forschung. Höhere Ebenen kosten mehr, dauern länger und brauchen Vorstufen. Es läuft immer nur eine Forschung gleichzeitig.',
   },
 
   ranking: {

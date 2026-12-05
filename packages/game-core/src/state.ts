@@ -96,3 +96,20 @@ export function updateEmpire(
   if (!empire) throw new Error(`updateEmpire: unbekanntes Imperium ${empireId}`);
   return { ...state, empires: { ...state.empires, [empireId]: update(empire) } };
 }
+
+/**
+ * Hebt einen gelesenen Spielstand auf STATE_VERSION an (z. B. aus localStorage oder Serverdatei).
+ * Gibt null zurück, wenn die Version unbekannt ist. Prüft nicht die übrige Struktur.
+ * - 2 → 3: neue Forschungen (Forschungsbaum) mit Stufe 0 ergänzen
+ */
+export function migrateState(state: { version?: unknown; empires?: unknown }): GameState | null {
+  if (state.version === STATE_VERSION) return state as GameState;
+  if (state.version !== 2 || typeof state.empires !== 'object' || state.empires === null) return null;
+  const empires: Record<EmpireId, Empire> = {};
+  for (const [id, empire] of Object.entries(state.empires as Record<EmpireId, Empire>)) {
+    const research = { ...empire.research };
+    for (const r of RESEARCH_IDS) research[r] ??= 0;
+    empires[id] = { ...empire, research };
+  }
+  return { ...(state as GameState), version: STATE_VERSION, empires };
+}

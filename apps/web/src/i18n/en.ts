@@ -70,6 +70,10 @@ export const en: Messages = {
     deepDrilling: { name: 'Deep Drilling', effect: (v: N) => `+${v} mine output per level` },
     modularShipyards: { name: 'Modular Shipyards', effect: (v: N) => `−${v} tick ship build time per level` },
     extendedCapacity: { name: 'Extended Planetary Capacity', effect: (v: N) => `+${v} ship capacity per quadrant and level` },
+    cloakingFields: { name: 'Cloaking Fields', effect: (v: N) => `+${v} spy attack per level` },
+    defenseGrid: { name: 'Defense Grid', effect: (v: N) => `+${v} spy defense per level` },
+    hyperdrive: { name: 'Hyperdrive', effect: (v: N) => `−${v} tick travel time each way per level` },
+    colonialAdministration: { name: 'Colonial Administration', effect: (v: N) => `−${v} quadrant cost per level` },
   },
 
   modifiers: {
@@ -102,6 +106,8 @@ export const en: Messages = {
     NOT_ENOUGH_BUILDINGS: 'Not enough facilities',
     INSUFFICIENT_CAPACITY: 'Not enough ship capacity',
     RESEARCH_IN_PROGRESS: 'Research already in progress',
+    RESEARCH_MAX_LEVEL: 'Maximum level already reached',
+    RESEARCH_LOCKED: 'Requirements not met yet',
     UNKNOWN_TARGET: 'Unknown target',
     SELF_TARGET: 'You cannot target your own empire',
     ATTACKER_PROTECTED: 'Not possible during newcomer protection',
@@ -286,16 +292,21 @@ export const en: Messages = {
   },
 
   researchView: {
-    title: 'Research',
-    next: 'Next research:',
-    duration: (n: N) => `${n} ticks`,
+    tier: (n: N) => `Tier ${n}`,
+    tierInfo: (ticks: N) => `Duration per level: ${ticks} ticks`,
     running: 'In progress:',
+    idle: 'No research is running.',
     progressLabel: 'Research progress',
     technology: 'Technology',
     effect: 'Effect',
     level: 'Level',
+    levelOf: (level: N, max: N) => `${level} / ${max}`,
+    cost: 'Cost',
+    requires: 'Requires',
+    requirement: (research: string, level: N) => `${research} ${level}`,
+    maxed: 'Max level',
     start: 'Research',
-    note: 'Every completed level makes all further research more expensive. Only one research runs at a time.',
+    note: 'Each level only makes the next level of the same research more expensive. Higher tiers cost more, take longer and need prerequisites. Only one research runs at a time.',
   },
 
   ranking: {

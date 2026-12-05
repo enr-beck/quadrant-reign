@@ -4,7 +4,6 @@ import {
   getConstructionHallDiscount,
   getCreditsPerTick,
   getFreeQuadrants,
-  getResearchCost,
   getScoutStationBonus,
   getShipBuildTicks,
   getShipCapacity,
@@ -135,11 +134,3 @@ describe('Schiffe', () => {
   });
 });
 
-describe('Forschung', () => {
-  it('Basiskosten 150.000, +10 % je abgeschlossener Stufe', () => {
-    const e = makeEmpire('terran');
-    expect(getResearchCost(e)).toBe(150_000);
-    e.research = { ...e.research, weaponTech: 1, deepDrilling: 2 };
-    expect(getResearchCost(e)).toBe(195_000);
-  });
-});

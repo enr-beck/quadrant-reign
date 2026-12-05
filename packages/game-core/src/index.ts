@@ -16,3 +16,4 @@ export * from './view';
 export * from './protocol';
 export * from './maxCount';
 export * from './ranking';
+export * from './research';

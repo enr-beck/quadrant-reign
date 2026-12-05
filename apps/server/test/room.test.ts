@@ -158,6 +158,24 @@ describe('Speichern und Laden', () => {
     expect(loadSnapshot(file).status).toBe('incompatible');
   });
 
+  it('hebt Spielstände der Version 2 an (Forschungsbaum)', () => {
+    const file = tempFile();
+    const snap = room().snapshot();
+    saveSnapshot(file, snap); // legt das Verzeichnis an
+    const empires = Object.fromEntries(
+      Object.entries(snap.state.empires).map(([id, e]) => {
+        const { cloakingFields: _c, ...research } = e.research;
+        return [id, { ...e, research }];
+      }),
+    );
+    writeFileSync(file, JSON.stringify({ ...snap, state: { ...snap.state, version: 2, empires } }));
+    const loaded = loadSnapshot(file);
+    expect(loaded.status).toBe('ok');
+    if (loaded.status !== 'ok') return;
+    expect(loaded.snapshot.state.version).toBe(STATE_VERSION);
+    for (const e of Object.values(loaded.snapshot.state.empires)) expect(e.research.cloakingFields).toBe(0);
+  });
+
   it('setAsideSnapshot verschiebt die alte Datei', () => {
     const file = tempFile();
     saveSnapshot(file, room().snapshot());

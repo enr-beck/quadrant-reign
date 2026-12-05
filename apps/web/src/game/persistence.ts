@@ -1,4 +1,4 @@
-import { STATE_VERSION, type EmpireId, type GameState } from '@quadrant-reign/game-core';
+import { migrateState, type EmpireId, type GameState } from '@quadrant-reign/game-core';
 
 /** Minimale Storage-Schnittstelle (localStorage oder Test-Attrappe). */
 export interface StorageLike {
@@ -63,8 +63,8 @@ function isObject(value: unknown): value is Record<string, unknown> {
 }
 
 /**
- * Lädt den Spielstand. Stände mit anderer STATE_VERSION werden als inkompatibel gemeldet
- * (kein Migrationscode im MVP), defekte Daten als corrupt.
+ * Lädt den Spielstand. Ältere Stände werden mit migrateState angehoben; unbekannte Versionen
+ * werden als inkompatibel gemeldet, defekte Daten als corrupt.
  */
 export function loadSession(storage: StorageLike): LoadResult {
   const raw = storage.getItem(SAVE_KEY);
@@ -78,14 +78,15 @@ export function loadSession(storage: StorageLike): LoadResult {
   if (!isObject(parsed) || parsed.format !== 1 || !isObject(parsed.session)) return { status: 'corrupt' };
   const session = parsed.session;
   if (!isObject(session.state) || typeof session.playerId !== 'string') return { status: 'corrupt' };
-  if (session.state.version !== STATE_VERSION) return { status: 'incompatible', version: session.state.version };
-  if (!isObject(session.state.empires) || !(session.playerId in session.state.empires)) return { status: 'corrupt' };
+  const state = migrateState(session.state);
+  if (!state) return { status: 'incompatible', version: session.state.version };
+  if (!isObject(state.empires) || !(session.playerId in state.empires)) return { status: 'corrupt' };
 
   const autoTick = (AUTO_TICK_OPTIONS as readonly unknown[]).includes(session.autoTickSeconds)
     ? (session.autoTickSeconds as AutoTickSeconds)
     : 0;
   return {
     status: 'ok',
-    session: { state: session.state as unknown as GameState, playerId: session.playerId, autoTickSeconds: autoTick },
+    session: { state, playerId: session.playerId, autoTickSeconds: autoTick },
   };
 }

@@ -15,14 +15,13 @@ import {
   MINE_TITANIUM_PER_TICK,
   RACES,
   RESEARCH,
-  RESEARCH_BASE_COST,
-  RESEARCH_COST_GROWTH_PER_LEVEL,
-  RESEARCH_IDS,
   SCOUT_STATION_BONUS_MAX,
   SCOUT_STATION_BONUS_PER_PERCENT,
   SHIP_TYPE_IDS,
   SHIPS,
   SPACEPORT_CREDITS_PER_TICK,
+  FLEET_TRAVEL_TICKS,
+  MIN_FLEET_TRAVEL_TICKS,
 } from './constants';
 import { ceilSafe, floorSafe } from './math';
 import type { BuildingId, Empire, Resources, ShipCounts, ShipTypeId } from './types';
@@ -94,7 +93,14 @@ export function getAnnexCost(empire: Empire, count: number): number {
   const q = empire.quadrants;
   // Σ_{i=0}^{count-1} (BASE + PER × (q + i))
   const base = count * ANNEX_BASE_COST + ANNEX_COST_PER_QUADRANT * (count * q + (count * (count - 1)) / 2);
-  return ceilSafe(base * (1 + RACES[empire.race].modifiers.annexCost));
+  const research = 1 - RESEARCH.colonialAdministration.effectPerLevel * empire.research.colonialAdministration;
+  return ceilSafe(base * (1 + RACES[empire.race].modifiers.annexCost) * research);
+}
+
+/** Flugzeit einer Angriffsflotte je Richtung; der Hyperraumantrieb verkürzt sie. */
+export function getFleetTravelTicks(empire: Empire): number {
+  const reduction = RESEARCH.hyperdrive.effectPerLevel * empire.research.hyperdrive;
+  return Math.max(MIN_FLEET_TRAVEL_TICKS, FLEET_TRAVEL_TICKS - reduction);
 }
 
 // ---------------------------------------------------------------------------
@@ -145,17 +151,3 @@ export function getShipBuildTicks(empire: Empire, shipType: ShipTypeId): number 
 
 // ---------------------------------------------------------------------------
 // Forschung
-// ---------------------------------------------------------------------------
-
-export function getTotalResearchLevels(empire: Empire): number {
-  let total = 0;
-  for (const id of RESEARCH_IDS) total += empire.research[id];
-  return total;
-}
-
-/** Credits-Kosten der nächsten Forschung; steigen mit jeder abgeschlossenen Stufe. */
-export function getResearchCost(empire: Empire): number {
-  return ceilSafe(
-    RESEARCH_BASE_COST * (1 + RESEARCH_COST_GROWTH_PER_LEVEL * getTotalResearchLevels(empire)),
-  );
-}

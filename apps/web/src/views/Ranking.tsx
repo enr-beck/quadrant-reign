@@ -39,7 +39,7 @@ export function Ranking({ game }: { game: GameApi }) {
                     {isOwn && <span className="tag">{t.you}</span>}
                     {e.isAI && <span className="tag">{t.ai}</span>}
                   </td>
-                  <td data-label={t.race}>{m.races[e.race].name}</td>
+                  <td data-label={t.race}><span className={`race-${e.race}`}>{m.races[e.race].name}</span></td>
                   <td className="num" data-label={t.score}>{fmt(points)}</td>
                   <td className="num dim" data-label={t.behind}>{behind > 0 ? `−${fmt(behind)}` : '–'}</td>
                   <td className="dim" data-label={t.status}>{isNewbieProtected(view, e) ? t.protectedUntil(fmt(e.protectedUntilTick)) : ''}</td>

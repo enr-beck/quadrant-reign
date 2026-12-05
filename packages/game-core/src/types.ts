@@ -20,7 +20,14 @@ export type ResearchId =
   | 'economicDevelopment'
   | 'deepDrilling'
   | 'modularShipyards'
-  | 'extendedCapacity';
+  | 'extendedCapacity'
+  | 'cloakingFields'
+  | 'defenseGrid'
+  | 'hyperdrive'
+  | 'colonialAdministration';
+
+/** Ebene im Forschungsbaum; höhere Ebenen sind teurer, dauern länger und haben Voraussetzungen. */
+export type ResearchTier = 1 | 2 | 3;
 
 export type ShipTypeId =
   // Terraner
@@ -114,10 +121,28 @@ export interface ShipDef {
   buildTicks: number;
 }
 
+export interface ResearchRequirement {
+  research: ResearchId;
+  /** Mindestens erreichte Stufe */
+  level: number;
+}
+
 export interface ResearchDef {
   id: ResearchId;
+  tier: ResearchTier;
   /** Wirkung pro Level (Bedeutung je Forschung; Anzeigetexte liegen im Frontend) */
   effectPerLevel: number;
+  /** Höchste erreichbare Stufe */
+  maxLevel: number;
+  /** Alle müssen erfüllt sein, bevor die Forschung starten kann */
+  requires: readonly ResearchRequirement[];
+}
+
+export interface ResearchTierDef {
+  /** Credits-Kosten der ersten Stufe */
+  baseCost: number;
+  /** Forschungsdauer jeder Stufe in Ticks */
+  durationTicks: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -187,7 +212,7 @@ export interface Empire {
 }
 
 export interface GameState {
-  version: 2;
+  version: 3;
   tick: number;
   rng: RngState;
   empires: Record<EmpireId, Empire>;

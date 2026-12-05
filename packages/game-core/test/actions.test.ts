@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { applyAction, validateAction } from '../src/actions';
 import { REASONS } from '../src/reasons';
-import { BUILDINGS, RESEARCH_DURATION_TICKS, SHIPS, STARTING_CREDITS, STARTING_TITANIUM } from '../src/constants';
+import { BUILDINGS, RESEARCH_TIERS, SHIPS, STARTING_CREDITS, STARTING_TITANIUM } from '../src/constants';
 import { getShipCapacity } from '../src/modifiers';
 import { createInitialState, updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
@@ -161,8 +161,8 @@ describe('START_RESEARCH', () => {
   it('startet Forschung und zieht Kosten ab', () => {
     const s = applyAction(withCredits(newGame(), 200_000), { type: 'START_RESEARCH', empireId: P, research: 'weaponTech' });
     const e = s.empires[P]!;
-    expect(e.activeResearch).toEqual({ research: 'weaponTech', ticksLeft: RESEARCH_DURATION_TICKS });
-    expect(e.resources.credits).toBe(50_000);
+    expect(e.activeResearch).toEqual({ research: 'weaponTech', ticksLeft: RESEARCH_TIERS[1].durationTicks });
+    expect(e.resources.credits).toBe(200_000 - RESEARCH_TIERS[1].baseCost);
   });
 
   it('erlaubt nur eine aktive Forschung', () => {
@@ -171,7 +171,7 @@ describe('START_RESEARCH', () => {
   });
 
   it('lehnt ab bei zu wenig Credits', () => {
-    expect(reasonOf(newGame(), { type: 'START_RESEARCH', empireId: P, research: 'weaponTech' })).toBe(
+    expect(reasonOf(withCredits(newGame(), 1_000), { type: 'START_RESEARCH', empireId: P, research: 'weaponTech' })).toBe(
       REASONS.INSUFFICIENT_CREDITS,
     );
   });

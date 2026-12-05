@@ -31,6 +31,11 @@ export const THEME_VARIABLES = [
   'glow-soft',
   'panel-ring',
   'shadow',
+  // Fraktionsfarben: je Rasse ein fester Farbton, in jedem Theme lesbar abgestimmt
+  'race-terran',
+  'race-drakonid',
+  'race-elonid',
+  'race-collective',
 ] as const;
 
 export type ThemeVariable = (typeof THEME_VARIABLES)[number];
@@ -69,6 +74,10 @@ export const THEMES: Record<ThemeId, Theme> = {
       'glow-soft': 'rgba(95, 212, 255, 0.25)',
       'panel-ring': 'rgba(95, 212, 255, 0.03)',
       shadow: 'rgba(0, 0, 0, 0.35)',
+      'race-terran': '#7fb2ff',
+      'race-drakonid': '#ff8f5a',
+      'race-elonid': '#c79bff',
+      'race-collective': '#e6c84f',
     },
   },
   terminal: {
@@ -98,6 +107,10 @@ export const THEMES: Record<ThemeId, Theme> = {
       'glow-soft': 'rgba(57, 255, 106, 0.25)',
       'panel-ring': 'rgba(57, 255, 106, 0.04)',
       shadow: 'rgba(0, 0, 0, 0.5)',
+      'race-terran': '#7fb2ff',
+      'race-drakonid': '#ff8f5a',
+      'race-elonid': '#d0a3ff',
+      'race-collective': '#e6c84f',
     },
   },
   imperial: {
@@ -127,6 +140,10 @@ export const THEMES: Record<ThemeId, Theme> = {
       'glow-soft': 'rgba(224, 176, 76, 0.25)',
       'panel-ring': 'rgba(224, 176, 76, 0.04)',
       shadow: 'rgba(0, 0, 0, 0.45)',
+      'race-terran': '#8fbcff',
+      'race-drakonid': '#ff8a4c',
+      'race-elonid': '#cfa3ff',
+      'race-collective': '#f2dc7a',
     },
   },
   light: {
@@ -156,6 +173,10 @@ export const THEMES: Record<ThemeId, Theme> = {
       'glow-soft': 'rgba(11, 111, 168, 0.2)',
       'panel-ring': 'rgba(11, 111, 168, 0.05)',
       shadow: 'rgba(20, 40, 80, 0.08)',
+      'race-terran': '#1f5fbf',
+      'race-drakonid': '#c2410c',
+      'race-elonid': '#7b3fc4',
+      'race-collective': '#a16207',
     },
   },
 };

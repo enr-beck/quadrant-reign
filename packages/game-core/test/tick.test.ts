@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { applyAction } from '../src/actions';
-import { BUILDINGS, MAX_EVENTS_PER_EMPIRE, RESEARCH_DURATION_TICKS, SHIPS, STARTING_CREDITS, STARTING_TITANIUM } from '../src/constants';
-import { getCreditsPerTick, getResearchCost } from '../src/modifiers';
+import { BUILDINGS, MAX_EVENTS_PER_EMPIRE, RESEARCH_TIERS, SHIPS, STARTING_CREDITS, STARTING_TITANIUM } from '../src/constants';
+import { getCreditsPerTick } from '../src/modifiers';
+import { getResearchCost } from '../src/research';
 import { createInitialState, updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
 import { getEmpireEvents } from '../src/events';
@@ -87,16 +88,17 @@ describe('advanceTick – Schiffs-Bauschleife', () => {
 });
 
 describe('advanceTick – Forschung', () => {
-  it('schließt Forschung nach RESEARCH_DURATION_TICKS ab und erhöht Folgekosten', () => {
+  it('schließt Forschung nach der Dauer ihrer Ebene ab und erhöht die Kosten der nächsten Stufe', () => {
     let s = updateEmpire(newGame(), P, (e) => ({ ...e, resources: { credits: 1_000_000, titanium: 0 } }));
     s = applyAction(s, { type: 'START_RESEARCH', empireId: P, research: 'economicDevelopment' });
-    s = ticks(s, RESEARCH_DURATION_TICKS - 1);
+    s = ticks(s, RESEARCH_TIERS[1].durationTicks - 1);
     expect(s.empires[P]!.research.economicDevelopment).toBe(0);
     s = advanceTick(s);
     const e = s.empires[P]!;
     expect(e.research.economicDevelopment).toBe(1);
     expect(e.activeResearch).toBeNull();
-    expect(getResearchCost(e)).toBe(165_000);
+    expect(getResearchCost(e, 'economicDevelopment')).toBe(75_000); // 60.000 × 1,25
+    expect(getResearchCost(e, 'deepDrilling')).toBe(60_000); // andere Forschungen bleiben gleich
     expect(getCreditsPerTick(e)).toBe(2500); // 10 × 200 × (1 + 0,2 + 0,05)
     expect(s.events.at(-1)).toMatchObject({ type: 'RESEARCH_COMPLETED', research: 'economicDevelopment', level: 1 });
   });

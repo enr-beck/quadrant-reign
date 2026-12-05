@@ -26,13 +26,13 @@ import {
   getBuildingCost,
   getCreditsPerTick,
   getFreeQuadrants,
-  getResearchCost,
   getShipCapacity,
   getShipCost,
   getUsedCapacity,
 } from './modifiers';
 import { checkCanAttack, checkCanSpy } from './protection';
 import { REASONS } from './reasons';
+import { getResearchCost, isResearchAvailable } from './research';
 import { nextFloat } from './rng';
 import { getSortedEmpireIds } from './state';
 import type {
@@ -160,34 +160,43 @@ export function aiAnnex(state: GameState, id: EmpireId, profile: AiProfile): Gam
   if (getFreeQuadrants(e) >= e.quadrants * AI_ANNEX_FREE_SHARE) return state;
   const action = { type: 'ANNEX_QUADRANTS', empireId: id, count: 1 } as const;
   const limit = Math.max(1, floorSafe(e.quadrants * AI_ANNEX_MAX_GROWTH_PER_TURN));
-  const researchSavings = isSavingForResearch(e) ? getResearchCost(e) : 0;
+  const next = chooseResearch(e, profile);
+  const researchSavings = next && isSavingForResearch(e, profile) ? getResearchCost(e, next) : 0;
   const budget = Math.max(0, spendable(e, profile) - researchSavings) * profile.annexBudgetShare;
   const count = affordableCount(state, action, limit, budget, (n) => getAnnexCost(e, n));
   return count > 0 ? applyAction(state, { ...action, count }) : state;
 }
 
 /**
- * Die KI spart auf eine Forschung, wenn keine läuft und die Kosten höchstens
- * AI_RESEARCH_SAVING_TICKS Ticks an Credits-Einnahmen entsprechen. Früh im Spiel ist Forschung
- * im Verhältnis teuer; dann geht Expansion vor.
+ * Die KI spart auf ihre nächste Forschung, wenn keine läuft und deren Kosten höchstens
+ * AI_RESEARCH_SAVING_TICKS Ticks an Credits-Einnahmen entsprechen. Ist Forschung im Verhältnis
+ * zu den Einnahmen teuer, geht Expansion vor.
  */
-export function isSavingForResearch(empire: Empire): boolean {
-  return !empire.activeResearch && getResearchCost(empire) <= getCreditsPerTick(empire) * AI_RESEARCH_SAVING_TICKS;
+export function isSavingForResearch(empire: Empire, profile: AiProfile): boolean {
+  if (empire.activeResearch) return false;
+  const next = chooseResearch(empire, profile);
+  return next !== null && getResearchCost(empire, next) <= getCreditsPerTick(empire) * AI_RESEARCH_SAVING_TICKS;
 }
 
-/** Wählt die Forschung mit dem niedrigsten Level (bei Gleichstand nach Profil-Priorität). */
-export function chooseResearch(empire: Empire, profile: AiProfile): ResearchId {
-  let best = profile.researchPriority[0]!;
+/**
+ * Wählt unter den freigeschalteten Forschungen unterhalb der Höchststufe die mit dem niedrigsten
+ * Level (bei Gleichstand nach Profil-Priorität); null, wenn keine mehr möglich ist.
+ */
+export function chooseResearch(empire: Empire, profile: AiProfile): ResearchId | null {
+  let best: ResearchId | null = null;
   for (const r of profile.researchPriority) {
-    if (empire.research[r] < empire.research[best]) best = r;
+    if (!isResearchAvailable(empire, r)) continue;
+    if (best === null || empire.research[r] < empire.research[best]) best = r;
   }
   return best;
 }
 
 export function aiResearch(state: GameState, id: EmpireId, profile: AiProfile): GameState {
   const e = empireOf(state, id);
-  if (e.activeResearch || spendable(e, profile) < getResearchCost(e)) return state;
-  return tryApply(state, { type: 'START_RESEARCH', empireId: id, research: chooseResearch(e, profile) });
+  if (e.activeResearch) return state;
+  const research = chooseResearch(e, profile);
+  if (!research || spendable(e, profile) < getResearchCost(e, research)) return state;
+  return tryApply(state, { type: 'START_RESEARCH', empireId: id, research });
 }
 
 /** Kauft so viele Schiffe des Typs wie Budget und Kapazität erlauben. */

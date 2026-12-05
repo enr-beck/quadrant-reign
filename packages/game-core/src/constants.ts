@@ -12,12 +12,15 @@ import type {
   RaceModifiers,
   ResearchDef,
   ResearchId,
+  ResearchRequirement,
+  ResearchTier,
+  ResearchTierDef,
   ShipDef,
   ShipTypeId,
   SpyMission,
 } from './types';
 
-export const STATE_VERSION = 2;
+export const STATE_VERSION = 3;
 
 // ---------------------------------------------------------------------------
 // Start-Werte
@@ -251,39 +254,35 @@ export const SHIPS: Readonly<Record<ShipTypeId, ShipDef>> = {
 // Forschung
 // ---------------------------------------------------------------------------
 
-export const RESEARCH_BASE_COST = 150_000;
-/** Jede abgeschlossene Forschungsstufe erhöht die Kosten aller Forschungen um diesen Anteil der Basis. */
-export const RESEARCH_COST_GROWTH_PER_LEVEL = 0.1;
-export const RESEARCH_DURATION_TICKS = 24;
+/** Grundkosten und Dauer je Ebene des Forschungsbaums. */
+export const RESEARCH_TIERS: Readonly<Record<ResearchTier, ResearchTierDef>> = {
+  1: { baseCost: 60_000, durationTicks: 16 },
+  2: { baseCost: 150_000, durationTicks: 24 },
+  3: { baseCost: 300_000, durationTicks: 36 },
+};
+/** Jede erreichte Stufe einer Forschung verteuert die nächste Stufe dieser Forschung um diesen Anteil der Grundkosten. */
+export const RESEARCH_COST_GROWTH_PER_LEVEL = 0.25;
+
+const req = (research: ResearchId, level: number): ResearchRequirement => ({ research, level });
 
 export const RESEARCH: Readonly<Record<ResearchId, ResearchDef>> = {
-  weaponTech: {
-    id: 'weaponTech',
-    effectPerLevel: 0.04,
-  },
-  defenseBelt: {
-    id: 'defenseBelt',
-    effectPerLevel: 0.04,
-  },
-  reinforcedShields: {
-    id: 'reinforcedShields',
-    effectPerLevel: 0.04,
-  },
-  economicDevelopment: {
-    id: 'economicDevelopment',
-    effectPerLevel: 0.05,
-  },
-  deepDrilling: {
-    id: 'deepDrilling',
-    effectPerLevel: 0.05,
-  },
-  modularShipyards: {
-    id: 'modularShipyards',
-    effectPerLevel: 1,
-  },
-  extendedCapacity: {
-    id: 'extendedCapacity',
-    effectPerLevel: 1,
+  // Ebene 1 – ohne Voraussetzungen
+  economicDevelopment: { id: 'economicDevelopment', tier: 1, effectPerLevel: 0.05, maxLevel: 10, requires: [] },
+  deepDrilling: { id: 'deepDrilling', tier: 1, effectPerLevel: 0.05, maxLevel: 10, requires: [] },
+  weaponTech: { id: 'weaponTech', tier: 1, effectPerLevel: 0.04, maxLevel: 10, requires: [] },
+  defenseBelt: { id: 'defenseBelt', tier: 1, effectPerLevel: 0.04, maxLevel: 10, requires: [] },
+
+  // Ebene 2
+  reinforcedShields: { id: 'reinforcedShields', tier: 2, effectPerLevel: 0.04, maxLevel: 8, requires: [req('defenseBelt', 2)] },
+  modularShipyards: { id: 'modularShipyards', tier: 2, effectPerLevel: 1, maxLevel: 5, requires: [req('deepDrilling', 2)] },
+  extendedCapacity: { id: 'extendedCapacity', tier: 2, effectPerLevel: 1, maxLevel: 8, requires: [req('deepDrilling', 2)] },
+  cloakingFields: { id: 'cloakingFields', tier: 2, effectPerLevel: 0.05, maxLevel: 8, requires: [req('weaponTech', 2)] },
+  defenseGrid: { id: 'defenseGrid', tier: 2, effectPerLevel: 0.05, maxLevel: 8, requires: [req('defenseBelt', 2)] },
+
+  // Ebene 3
+  hyperdrive: { id: 'hyperdrive', tier: 3, effectPerLevel: 1, maxLevel: 2, requires: [req('modularShipyards', 3)] },
+  colonialAdministration: {
+    id: 'colonialAdministration', tier: 3, effectPerLevel: 0.05, maxLevel: 5, requires: [req('economicDevelopment', 3)],
   },
 };
 
@@ -309,8 +308,10 @@ export const ROUNDING_EPSILON = 1e-9;
 // Kampf & Flotten (Phase 2)
 // ---------------------------------------------------------------------------
 
-/** Flugzeit einer Angriffsflotte zum Ziel und zurück (je Richtung). */
+/** Flugzeit einer Angriffsflotte zum Ziel und zurück (je Richtung), ohne Hyperraumantrieb. */
 export const FLEET_TRAVEL_TICKS = 3;
+/** Kürzeste Flugzeit, auch mit Hyperraumantrieb. */
+export const MIN_FLEET_TRAVEL_TICKS = 1;
 
 /** Grundverteidigung pro Quadrant (Planetare Abwehr), unabhängig von Schiffen. */
 export const QUADRANT_BASE_DEFENSE = 5;
@@ -407,9 +408,13 @@ const BASE_AI_PROFILE: AiProfile = {
     'weaponTech',
     'defenseBelt',
     'deepDrilling',
+    'colonialAdministration',
     'extendedCapacity',
     'reinforcedShields',
     'modularShipyards',
+    'defenseGrid',
+    'cloakingFields',
+    'hyperdrive',
   ],
   reserveCredits: 5_000,
   fleetPowerPerQuadrant: 10,
@@ -426,7 +431,10 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
   drakonid: {
     ...BASE_AI_PROFILE,
     buildingMix: { spaceport: 0.4, titaniumMine: 0.2, dock: 0.1, scoutStation: 0.2, constructionHall: 0.1 },
-    researchPriority: ['weaponTech', 'economicDevelopment', 'reinforcedShields', 'defenseBelt', 'deepDrilling', 'extendedCapacity', 'modularShipyards'],
+    researchPriority: [
+      'weaponTech', 'economicDevelopment', 'reinforcedShields', 'defenseBelt', 'deepDrilling',
+      'hyperdrive', 'modularShipyards', 'extendedCapacity', 'colonialAdministration', 'defenseGrid', 'cloakingFields',
+    ],
     fleetPowerPerQuadrant: 20,
     spiesPerQuadrant: 0.05,
     shipBudgetShare: 0.6,
@@ -435,6 +443,10 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
   },
   elonid: {
     ...BASE_AI_PROFILE,
+    researchPriority: [
+      'economicDevelopment', 'weaponTech', 'cloakingFields', 'defenseBelt', 'defenseGrid', 'deepDrilling',
+      'colonialAdministration', 'extendedCapacity', 'reinforcedShields', 'modularShipyards', 'hyperdrive',
+    ],
     fleetPowerPerQuadrant: 6,
     spiesPerQuadrant: 0.6,
     spyChancePerTick: 0.4,

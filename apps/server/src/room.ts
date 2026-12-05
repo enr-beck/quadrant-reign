@@ -9,11 +9,11 @@ import {
   applyAction,
   createInitialState,
   getPlayerView,
+  migrateState,
   normalizeEmpireName,
   RACE_IDS,
   RACES,
   runAiTurns,
-  STATE_VERSION,
   validateAction,
   type EmpireId,
   type GameState,
@@ -152,8 +152,9 @@ export function checkSnapshot(value: unknown): { ok: true; snapshot: RoomSnapsho
   if ((format !== 1 && format !== SNAPSHOT_FORMAT) || typeof v.state !== 'object' || v.state === null || !Array.isArray(v.players)) {
     return { ok: false, reason: 'corrupt' };
   }
-  const state = v.state;
-  if (state.version !== STATE_VERSION) return { ok: false, reason: 'incompatible' };
+  if (typeof v.state.empires !== 'object' || v.state.empires === null) return { ok: false, reason: 'corrupt' };
+  const state = migrateState(v.state);
+  if (!state) return { ok: false, reason: 'incompatible' };
   const players: PlayerRecord[] = [];
   for (const raw of v.players as unknown[]) {
     const p = (typeof raw === 'object' && raw !== null ? raw : {}) as { token?: unknown; tokenHash?: unknown; empireId?: unknown };

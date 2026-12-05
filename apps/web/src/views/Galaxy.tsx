@@ -102,7 +102,7 @@ export function Galaxy({ game }: { game: GameApi }) {
                 return (
                   <tr key={id} className={selected?.target === id ? 'highlight' : undefined}>
                     {nameCell(id)}
-                    <td data-label={t.race}>{m.races[e.race].name}</td>
+                    <td data-label={t.race}><span className={`race-${e.race}`}>{m.races[e.race].name}</span></td>
                     <td className="num" data-label={t.score}>{fmt(e.score)}</td>
                     <td className={attack.ok ? 'good' : 'dim'} data-label={t.status}>
                       {attack.ok ? t.attackable : reasonText(i18n, attack)}
@@ -145,7 +145,7 @@ export function Galaxy({ game }: { game: GameApi }) {
                 return (
                   <tr key={id}>
                     {nameCell(id)}
-                    <td data-label={t.race}>{m.races[e.race].name}</td>
+                    <td data-label={t.race}><span className={`race-${e.race}`}>{m.races[e.race].name}</span></td>
                     <td className="num" data-label={t.score}>{fmt(e.score)}</td>
                     <td className="dim" data-label={t.reason}>{blockedReason(id)}</td>
                     {lastRecon(id)}

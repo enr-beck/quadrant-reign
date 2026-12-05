@@ -1,11 +1,23 @@
-import { getResearchCost, RESEARCH, RESEARCH_DURATION_TICKS, RESEARCH_IDS, type ResearchId } from '@quadrant-reign/game-core';
+import {
+  getMissingRequirements,
+  getResearchCost,
+  getResearchDuration,
+  isResearchMaxed,
+  RESEARCH,
+  RESEARCH_IDS,
+  RESEARCH_TIERS,
+  type ResearchId,
+  type ResearchTier,
+} from '@quadrant-reign/game-core';
 import { ActionButton, Cost, Meter, Panel } from '../components/ui';
 import type { GameApi } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
 import type { I18n } from '../i18n/i18n';
 
 /** Prozentwerte als Prozent, absolute Werte (Ticks, Kapazität) als Zahl. */
-const ABSOLUTE_EFFECT: ReadonlySet<ResearchId> = new Set(['modularShipyards', 'extendedCapacity']);
+const ABSOLUTE_EFFECT: ReadonlySet<ResearchId> = new Set(['modularShipyards', 'extendedCapacity', 'hyperdrive']);
+
+const TIERS = Object.keys(RESEARCH_TIERS).map(Number) as ResearchTier[];
 
 function effectText({ m, fmt, fmtPct }: I18n, id: ResearchId): string {
   const v = RESEARCH[id].effectPerLevel;
@@ -17,51 +29,77 @@ export function Research({ game }: { game: GameApi }) {
   const { m, fmt } = i18n;
   const t = m.researchView;
   const { playerId, self: e } = game.view;
-  const cost = getResearchCost(e);
   const active = e.activeResearch;
 
   return (
     <div className="grid">
-      <Panel
-        title={t.title}
-        aside={
-          <span className="dim">
-            {t.next} <Cost cost={{ credits: cost, titanium: 0 }} available={e.resources} /> · {t.duration(fmt(RESEARCH_DURATION_TICKS))}
-          </span>
-        }
-      >
-        {active && (
+      <Panel title={m.app.tabs.research}>
+        {active ? (
           <p className="active-research">
             {t.running} <strong>{m.research[active.research].name}</strong> – {m.common.ticksLeft(fmt(active.ticksLeft))}{' '}
-            <Meter value={RESEARCH_DURATION_TICKS - active.ticksLeft} max={RESEARCH_DURATION_TICKS} label={t.progressLabel} />
+            <Meter
+              value={getResearchDuration(active.research) - active.ticksLeft}
+              max={getResearchDuration(active.research)}
+              label={t.progressLabel}
+            />
           </p>
+        ) : (
+          <p className="dim">{t.idle}</p>
         )}
-        <table className="data">
-          <thead>
-            <tr>
-              <th>{t.technology}</th>
-              <th>{t.effect}</th>
-              <th className="num">{t.level}</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {RESEARCH_IDS.map((id) => (
-              <tr key={id} className={active?.research === id ? 'highlight' : undefined}>
-                <td>{m.research[id].name}</td>
-                <td className="dim" data-label={t.effect}>{effectText(i18n, id)}</td>
-                <td className="num" data-label={t.level}>{fmt(e.research[id])}</td>
-                <td className="actions">
-                  <ActionButton game={game} action={{ type: 'START_RESEARCH', empireId: playerId, research: id }}>
-                    {t.start}
-                  </ActionButton>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
         <p className="dim small">{t.note}</p>
       </Panel>
+      {TIERS.map((tier) => (
+        <Panel key={tier} title={t.tier(fmt(tier))} aside={<span className="dim">{t.tierInfo(fmt(RESEARCH_TIERS[tier].durationTicks))}</span>}>
+          <table className="data">
+            <thead>
+              <tr>
+                <th>{t.technology}</th>
+                <th>{t.effect}</th>
+                <th className="num">{t.level}</th>
+                <th>{t.cost}</th>
+                <th>{t.requires}</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {RESEARCH_IDS.filter((id) => RESEARCH[id].tier === tier).map((id) => {
+                const def = RESEARCH[id];
+                const missing = getMissingRequirements(e, id);
+                const className = active?.research === id ? 'highlight' : missing.length > 0 ? 'locked' : undefined;
+                return (
+                  <tr key={id} className={className}>
+                    <td>{m.research[id].name}</td>
+                    <td className="dim" data-label={t.effect}>{effectText(i18n, id)}</td>
+                    <td className="num" data-label={t.level}>{t.levelOf(fmt(e.research[id]), fmt(def.maxLevel))}</td>
+                    <td data-label={t.cost}>
+                      {isResearchMaxed(e, id) ? (
+                        <span className="dim">{t.maxed}</span>
+                      ) : (
+                        <Cost cost={{ credits: getResearchCost(e, id), titanium: 0 }} available={e.resources} />
+                      )}
+                    </td>
+                    <td data-label={t.requires}>
+                      {def.requires.length === 0
+                        ? '–'
+                        : def.requires.map((r, i) => (
+                            <span key={r.research} className={missing.includes(r) ? 'bad' : 'dim'}>
+                              {i > 0 && ', '}
+                              {t.requirement(m.research[r.research].name, fmt(r.level))}
+                            </span>
+                          ))}
+                    </td>
+                    <td className="actions">
+                      <ActionButton game={game} action={{ type: 'START_RESEARCH', empireId: playerId, research: id }}>
+                        {t.start}
+                      </ActionButton>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </Panel>
+      ))}
     </div>
   );
 }

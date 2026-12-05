@@ -1,7 +1,7 @@
 import { resolveBattle } from './combat';
-import { FLEET_TRAVEL_TICKS, SHIP_TYPE_IDS } from './constants';
+import { SHIP_TYPE_IDS } from './constants';
 import { appendEvents, type EventEntry } from './events';
-import { countShips, getCreditsPerTick, getTitaniumPerTick } from './modifiers';
+import { countShips, getCreditsPerTick, getFleetTravelTicks, getTitaniumPerTick } from './modifiers';
 import { getSortedEmpireIds, updateEmpire } from './state';
 import type { Empire, EmpireId, Fleet, GameEventPayload, GameState, ShipCounts } from './types';
 
@@ -108,7 +108,7 @@ function advanceFleets(state: GameState, ownerId: EmpireId, pending: EventEntry[
         { empireId: fleet.targetId, payload: { type: 'COMBAT', role: 'defender', report: battle.report } },
       );
       if (countShips(battle.survivors) > 0) {
-        remaining.push({ ...fleet, ships: battle.survivors, phase: 'returning', ticksLeft: FLEET_TRAVEL_TICKS });
+        remaining.push({ ...fleet, ships: battle.survivors, phase: 'returning', ticksLeft: getFleetTravelTicks(state.empires[ownerId]!) });
       }
     } else {
       returned = addShips(returned, fleet.ships);

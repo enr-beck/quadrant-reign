@@ -49,16 +49,20 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
   - *Ressourcenraub* (Anteil an Credits/Titanium stehlen),
   - *Sabotage* (gegnerische Schiffe beschädigen/zerstören).
 
-### 3.5 Forschung (Kern-Technologien)
-- Basiskosten z. B. 150.000 Credits; jede abgeschlossene Forschung erhöht die Kosten verbleibender Forschungen.
-- Erste Technologien:
-  - Waffentechnologie (+4 % Angriff/Level)
-  - Verteidigungsgürtel (+4 % Verteidigung/Level)
-  - Verstärkte Schilde (−4 % Kampfverluste/Level)
-  - Wirtschaftsentwicklung (+5 % Hafen-Einnahmen/Level)
-  - Tiefenbohrer (+5 % Minen-Einnahmen/Level)
-  - Modulare Werften (−1 Tick Schiffsbauzeit/Level)
-  - Erweiterte Planetenkapazität (+1 Schiffskapazität pro Quadrant/Level)
+### 3.5 Forschung (Forschungsbaum, seit Phase 8)
+- Drei Ebenen mit eigenen Grundkosten und eigener Dauer je Stufe: Ebene 1 60.000 Credits / 16 Ticks, Ebene 2 150.000 / 24, Ebene 3 300.000 / 36.
+- Jede erreichte Stufe verteuert nur die nächste Stufe derselben Forschung (+25 % der Grundkosten). Jede Forschung hat eine Höchststufe.
+- **Ebene 1** (ohne Voraussetzung): Wirtschaftsentwicklung (+5 % Hafen-Einnahmen), Tiefenbohrer (+5 % Minen-Einnahmen), Waffentechnologie (+4 % Angriff), Verteidigungsgürtel (+4 % Verteidigung), je bis Stufe 10
+- **Ebene 2:**
+  - Verstärkte Schilde (−4 % Kampfverluste, braucht Verteidigungsgürtel 2)
+  - Modulare Werften (−1 Tick Schiffsbauzeit, bis Stufe 5, braucht Tiefenbohrer 2)
+  - Erweiterte Planetenkapazität (+1 Schiffskapazität pro Quadrant, braucht Tiefenbohrer 2)
+  - Tarnfelder (+5 % Spionageangriff, braucht Waffentechnologie 2)
+  - Abwehrnetz (+5 % Spionageabwehr, braucht Verteidigungsgürtel 2)
+- **Ebene 3:**
+  - Hyperraumantrieb (−1 Tick Flugzeit je Richtung, bis Stufe 2, braucht Modulare Werften 3)
+  - Kolonialverwaltung (−5 % Quadrantenkosten, bis Stufe 5, braucht Wirtschaftsentwicklung 3)
+- Werte pro Stufe; die genauen Zahlen stehen in `constants.ts`.
 
 ### 3.6 Kampf-, Spionage- & Schutzregeln
 - **Angriff:** Flottenbewegung über mehrere Ticks (verkürzt durch Rassenboni). Sieg, wenn Gesamtrangriff > Gesamtverteidigung (inkl. Gebäude-, Rassen- und Forschungsboni). Bei Sieg werden ein Anteil der gegnerischen Raumquadranten erobert und Verluste auf beiden Seiten berechnet.
@@ -128,8 +132,16 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 - Längere Bauzeiten: Gebäude, Schiffe und Forschung brauchen doppelt so viele Ticks.
 - Werft zeigt Kampf- und Spionageschiffe in getrennten Tabellen.
 
-### Phase 8: Benutzerkonten ⏳ (geplant, Voraussetzung für Phase 9)
-> Detailplan wird bei Beginn als `phase-8-accounts.md` angelegt.
+### Phase 8: Forschungsbaum ✅ (abgeschlossen 2026-12-05)
+> Detailplan & Stand: [phase-8-research-tree.md](phase-8-research-tree.md)
+
+- 11 Technologien auf 3 Ebenen mit Voraussetzungen und Höchststufen. Kosten und Dauer hängen von der Ebene ab, jede Stufe verteuert nur dieselbe Forschung.
+- Neu: Tarnfelder, Abwehrnetz, Hyperraumantrieb, Kolonialverwaltung.
+- Ältere Spielstände werden beim Laden angehoben (`migrateState`).
+- Nebenbei: Rassennamen in Galaxie und Rangliste in einer Fraktionsfarbe.
+
+### Phase 9: Benutzerkonten ⏳ (geplant, Voraussetzung für Phase 10)
+> Detailplan wird bei Beginn als `phase-9-accounts.md` angelegt.
 
 - Registrierung und Anmeldung (E-Mail + Passwort, Passwort-Hash mit scrypt/argon2), E-Mail-Bestätigung, Passwort vergessen.
 - Imperien gehören einem Konto statt einem Token; bestehende Token-Imperien lassen sich mit einem Konto verknüpfen. Anmeldung auf mehreren Geräten.
@@ -137,8 +149,8 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 - Datenschutz von Anfang an: Datensparsamkeit, Konto löschen, Datenexport (DSGVO).
 - Persistenz voraussichtlich mit einer Datenbank statt JSON-Datei (Konten, Sitzungen, später Zahlungen).
 
-### Phase 9: Premium-Account (Monetarisierung) ⏳ (geplant)
-> Detailplan wird bei Beginn als `phase-9-premium.md` angelegt.
+### Phase 10: Premium-Account (Monetarisierung) ⏳ (geplant)
+> Detailplan wird bei Beginn als `phase-10-premium.md` angelegt.
 
 **Ziel:** Ein kostenpflichtiger Premium-Status pro Konto, der zusätzliche Funktionen freischaltet. Bezahlt wird wahlweise als **Monatsabo** oder **tageweise** (z. B. Pässe für 1, 7 oder 30 Tage).
 
@@ -184,14 +196,11 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 ---
 
 ### Ideen-Backlog (Stand 2026-12-05, noch keine Phasen)
-Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer und eine eigene Plan-Datei. Die Gruppen B–D brauchen keine Konten und können auch vor Phase 8 kommen. E setzt Phase 8 (Konten) voraus, ebenso der Handel zwischen Spielern in D.
+Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer und eine eigene Plan-Datei. Die Gruppen C und D brauchen keine Konten und können auch vor Phase 9 kommen. E setzt Phase 9 (Konten) voraus, ebenso der Handel zwischen Spielern in D.
 
 **A. Balancing & KI** – umgesetzt als Phase 7.
 
-**B. Forschung ausbauen**
-- Forschungsbaum mit Voraussetzungen: Eine Technologie wird erst nach anderen freigeschaltet. Die Prüfung gehört in `validateAction`.
-- „Tiers“ (Stufen) mit unterschiedlicher Forschungsdauer und unterschiedlichen Kosten je Stufe.
-- Die Ansicht zeigt den Baum: gesperrt, verfügbar, in Arbeit, erforscht.
+**B. Forschung ausbauen** – umgesetzt als Phase 8.
 
 **C. Einstieg & Orientierung**
 - Hilfebereich mit Suche. Die Texte stehen in den Sprachdateien, die Suche läuft im Browser.
@@ -203,7 +212,7 @@ Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer
 - Tausch Credits ↔ Titanium. Die erste Stufe nutzt einen festen oder vom Angebot abhängigen Kurs gegen das System, deterministisch in `game-core`.
 - Später vielleicht Aktien bzw. Anteile an Imperien. Spieler handeln dabei untereinander, das braucht einen Online-Betrieb und Schutz gegen Missbrauch (Ressourcen an Zweitkonten verschieben).
 
-**E. Soziales (nach Phase 8)**
+**E. Soziales (nach Phase 9)**
 - Allianzen/Gilden: gründen, einladen, verlassen, Rollen. Allianzmitglieder sind gegenseitig nicht angreifbar.
 - Racherecht:
   - Wer angegriffen wurde, darf den Angreifer für eine begrenzte Zeit auch außerhalb des Punktekorridors angreifen.
@@ -215,9 +224,19 @@ Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer
   - Meldungen brauchen eine Moderationsansicht.
   - Chat ist erst mit Konten sinnvoll, damit Blockieren und Melden an Personen hängen und nicht an Tokens.
 
+**F. Mehrere Server mit unterschiedlichem Tempo (Online)**
+- Verschiedene Server bzw. Spielwelten mit eigener Tickzeit:
+  - **Hardcore:** sehr schnelle Ticks
+  - **Normal**
+  - **Easy:** langsame Ticks für Gelegenheitsspieler
+- Die Tickzeit ist schon heute Serverkonfiguration (`TICK_SECONDS`). Dazu kommen:
+  - eine Serverauswahl im Web, mit Name, Tempo und Spielerzahl je Welt
+  - eventuell je Welt eigene Werte wie Anfängerschutz oder Bauzeiten in Ticks. Dafür müsste ein Teil des Balancings je Welt konfigurierbar werden und nicht nur in `constants.ts` stehen.
+- Mit Konten (Phase 9) kann ein Konto in mehreren Welten je ein Imperium haben.
+
 **Bereits woanders eingeplant**
-- Datenbank: Sie kommt mit Phase 8 (Konten, Sitzungen), voraussichtlich zuerst SQLite und später bei Bedarf PostgreSQL. Den Spielstand dorthin zu übernehmen, entscheidet sich dann.
-- Bau-/Annex-Warteschlange als Premium-Funktion: Sie steht in Phase 9.
+- Datenbank: Sie kommt mit Phase 9 (Konten, Sitzungen), voraussichtlich zuerst SQLite und später bei Bedarf PostgreSQL. Den Spielstand dorthin zu übernehmen, entscheidet sich dann.
+- Bau-/Annex-Warteschlange als Premium-Funktion: Sie steht in Phase 10.
 
 ---
 

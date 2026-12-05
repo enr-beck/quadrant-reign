@@ -24,6 +24,10 @@
   --glow-soft: rgba(95, 212, 255, 0.25);
   --panel-ring: rgba(95, 212, 255, 0.03);
   --shadow: rgba(0, 0, 0, 0.35);
+  --race-terran: #7fb2ff;
+  --race-drakonid: #ff8f5a;
+  --race-elonid: #c79bff;
+  --race-collective: #e6c84f;
   color-scheme: dark;
   font-family: ui-monospace, 'Cascadia Mono', 'JetBrains Mono', Consolas, monospace;
   font-size: 14px;
@@ -107,6 +111,12 @@ th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
 td.actions { white-space: nowrap; }
 td.actions > * + * { margin-left: 0.35rem; }
 tr.highlight { background: var(--highlight-row); }
+/* Fraktionsname in der Farbe seiner Rasse (Galaxie, Rangliste) */
+.race-terran { color: var(--race-terran); }
+.race-drakonid { color: var(--race-drakonid); }
+.race-elonid { color: var(--race-elonid); }
+.race-collective { color: var(--race-collective); }
+tr.locked > td:not(.actions) { opacity: 0.6; }
 
 /* Listen & Status */
 .list { list-style: none; margin: 0; padding: 0; }
