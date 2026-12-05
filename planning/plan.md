@@ -276,6 +276,12 @@ Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer
   - Layout (z. B. squarified) und SVG-Schattierung nur in `apps/web`. Die Daten kommen aus der Spielersicht: Punkte und Rasse sind öffentlich (`PublicEmpire`). Die Quadrantenzahl fremder Imperien gehört nicht zur Spielersicht. Sie öffentlich zu machen, wäre eine Entscheidung über die Spielregeln.
   - Es braucht eine Tabellenansicht als Alternative und Beschriftungen, damit Größe und Rasse nicht nur über Fläche und Farbe erkennbar sind.
 
+**Wartung & Betrieb (offen, Stand 2026-12-05)**
+- **GitHub Actions anheben:** `.github/workflows/pages.yml` nutzt `actions/checkout@v4`, `actions/setup-node@v4`, `actions/configure-pages@v5` und `actions/upload-pages-artifact@v3`. Diese Versionen laufen noch auf Node 20, GitHub meldet sie als veraltet. Auf die aktuellen Hauptversionen umstellen.
+- **Sicherungszweig aufräumen:** Der lokale Zweig `backup-before-email-rewrite` enthält die Historie vor dem Umschreiben der Commit-Adresse. Er ist nicht gepusht und kann gelöscht werden, sobald die neue Historie geprüft ist. Dazu gehört auch `refs/original/`, das `git filter-branch` hinterlassen hat.
+- **Dauerhafter Online-Betrieb:** Bisher läuft der Spielserver nur lokal per Cloudflare-Quick-Tunnel, mit wechselnder Adresse und nur, solange der PC an ist. Für Partien rund um die Uhr: kleiner VPS mit Caddy oder ein benannter Cloudflare-Tunnel. Danach die Repo-Variable `VITE_GAME_SERVER_URL` setzen.
+- **Browser-Tests in CI:** Der Pages-Workflow führt nur Typecheck und Unit-Tests aus. Die Playwright-Tests (Chromium, WebKit) könnten als eigener Workflow folgen.
+
 **Bereits woanders eingeplant**
 - Datenbank: Sie kommt mit Phase 14 (Konten, Sitzungen), voraussichtlich zuerst SQLite und später bei Bedarf PostgreSQL. Den Spielstand dorthin zu übernehmen, entscheidet sich dann.
 - Bau-/Annex-Warteschlange als Premium-Funktion: Sie steht in Phase 15.
