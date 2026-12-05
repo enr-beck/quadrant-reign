@@ -148,6 +148,7 @@ npm run typecheck    # TypeScript in all packages
 npm test             # unit tests (Vitest) in all packages
 npm run e2e          # browser tests (Playwright): desktop, Android (Chromium) and iPhone (WebKit)
 npm run screenshots  # regenerate the screenshots in docs/screenshots/{en,de} from a simulated game
+npm run docs         # regenerate the race and ship tables in docs/gameplay*.md after balancing changes
 ```
 
 Playwright needs its browsers once: `npx playwright install chromium webkit`. The browser tests start their own web and game servers, so stop `npm run dev` before running them.

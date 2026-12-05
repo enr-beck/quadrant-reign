@@ -3,8 +3,11 @@
  * Reine Darstellung – keine Spielregeln. Die einzelnen Texte liegen in i18n/de.ts und i18n/en.ts.
  */
 import {
+  getRaceShipStats,
+  getRaceShipTypes,
   MISSIONS,
   RACES,
+  SHIPS,
   SHIP_TYPE_IDS,
   type GameEvent,
   type MissionGoal,
@@ -12,6 +15,7 @@ import {
   type RaceId,
   type RaceModifiers,
   type ShipCounts,
+  type ShipTypeId,
   type ValidationResult,
 } from '@quadrant-reign/game-core';
 import type { I18n } from '../i18n/i18n';
@@ -42,6 +46,42 @@ export function raceBonusLines(i18n: I18n, race: RaceId): string[] {
     .map((k) =>
       k === 'extraSpyActionsPerTick' ? `+${mods[k]} ${labels[k]}` : `${i18n.fmtSignedPct(mods[k])} ${labels[k]}`,
     );
+}
+
+/** Tabelle der Schiffe einer Rasse für Hilfe und Spielanleitung: Spaltenköpfe und je Schiff eine Zeile Text. */
+export interface RaceShipTable {
+  columns: string[];
+  /** Spalten mit Zahlen (rechtsbündig) */
+  numeric: boolean[];
+  rows: { id: ShipTypeId; cells: string[] }[];
+}
+
+export function raceShipTable(i18n: I18n, race: RaceId): RaceShipTable {
+  const t = i18n.m.raceGuide;
+  /** Wert mit Rassenbonus, dahinter der Grundwert, wenn er abweicht */
+  const value = (withBonus: number, base: number, format: (n: number) => string) =>
+    withBonus === base ? format(withBonus) : t.withBase(format(withBonus), format(base));
+  return {
+    columns: [t.ship, t.kind, t.attack, t.defense, t.credits, t.titanium, t.buildTime],
+    numeric: [false, false, true, true, true, true, true],
+    rows: getRaceShipTypes(race).map((id) => {
+      const def = SHIPS[id];
+      const stats = getRaceShipStats(id);
+      const spy = def.kind === 'spy';
+      return {
+        id,
+        cells: [
+          i18n.m.ships[id],
+          t.kinds[def.kind],
+          spy ? value(stats.spyAttack, def.spyAttack, i18n.fmtDecimal) : value(stats.attack, def.attack, i18n.fmtDecimal),
+          spy ? value(stats.spyDefense, def.spyDefense, i18n.fmtDecimal) : value(stats.defense, def.defense, i18n.fmtDecimal),
+          value(stats.costCredits, def.costCredits, i18n.fmt),
+          value(stats.costTitanium, def.costTitanium, i18n.fmt),
+          t.ticks(i18n.fmt(stats.buildTicks)),
+        ],
+      };
+    }),
+  };
 }
 
 export function shipList(i18n: I18n, ships: ShipCounts): string {

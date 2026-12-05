@@ -22,6 +22,7 @@ import {
   MIN_EMPIRE_QUADRANTS,
   MINE_TITANIUM_PER_TICK,
   MISSIONS,
+  RACE_IDS,
   NEWBIE_PROTECTION_TICKS,
   RESEARCH_COST_GROWTH_PER_LEVEL,
   RESEARCH_TIERS,
@@ -36,6 +37,7 @@ import {
   TUTORIAL_MISSION_COUNT,
 } from '@quadrant-reign/game-core';
 import { Panel } from '../components/ui';
+import { raceBonusLines, raceShipTable } from '../game/text';
 import type { GameApi } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
 import type { HelpValues, Messages } from '../i18n/de';
@@ -47,6 +49,7 @@ type TopicId = keyof Messages['help']['topics'];
 
 const TOPIC_IDS: readonly TopicId[] = [
   'basics',
+  'races',
   'quadrants',
   'buildings',
   'ships',
@@ -104,6 +107,56 @@ function helpValues({ fmt, fmtPct, fmtPrice }: I18n): HelpValues {
   };
 }
 
+type RaceGuideEntry = ReturnType<typeof raceGuide>[number];
+
+/** Je Rasse: Name, Beschreibung, Boni und Schiffstabelle (Zahlen aus game-core). */
+function raceGuide(i18n: I18n) {
+  return RACE_IDS.map((id) => ({
+    id,
+    name: i18n.m.races[id].name,
+    description: i18n.m.races[id].description,
+    bonuses: `${i18n.m.raceGuide.bonuses}: ${raceBonusLines(i18n, id).join(', ')}`,
+    table: raceShipTable(i18n, id),
+  }));
+}
+
+function raceTexts(race: RaceGuideEntry): string[] {
+  return [race.name, race.description, race.bonuses, ...race.table.rows.flatMap((r) => r.cells)];
+}
+
+function RaceDetails({ race, query }: { race: RaceGuideEntry; query: string }) {
+  const { columns, numeric, rows } = race.table;
+  return (
+    <section className="race-guide" aria-labelledby={`race-${race.id}`}>
+      <h3 id={`race-${race.id}`}>{highlight(race.name, query)}</h3>
+      <p className="dim">{highlight(race.description, query)}</p>
+      <p>{highlight(race.bonuses, query)}</p>
+      <table className="data race-ships">
+        <thead>
+          <tr>
+            {columns.map((c, i) => (
+              <th key={c} className={numeric[i] ? 'num' : undefined}>
+                {c}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.id}>
+              {row.cells.map((cell, i) => (
+                <td key={i} className={numeric[i] ? 'num' : undefined} data-label={i > 0 ? columns[i] : undefined}>
+                  {highlight(cell, query)}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  );
+}
+
 /** Hebt alle Vorkommen des Suchbegriffs hervor (ohne Groß-/Kleinschreibung zu beachten). */
 function highlight(text: string, query: string): ReactNode {
   if (!query) return text;
@@ -127,8 +180,15 @@ export function Help(_props: { game: GameApi; navigate: Navigate }) {
   const q = query.trim().toLowerCase();
 
   const values = helpValues(i18n);
-  const topics = TOPIC_IDS.map((id) => ({ id, title: t.topics[id].title, body: t.topics[id].body(values) }));
-  const visible = q ? topics.filter((topic) => [topic.title, ...topic.body].some((s) => s.toLowerCase().includes(q))) : topics;
+  const races = raceGuide(i18n);
+  const topics = TOPIC_IDS.map((id) => ({
+    id,
+    title: t.topics[id].title,
+    body: t.topics[id].body(values),
+    // Rassen: auch Namen, Boni und Schiffe sind durchsuchbar
+    extra: id === 'races' ? races.flatMap(raceTexts) : [],
+  }));
+  const visible = q ? topics.filter((topic) => [topic.title, ...topic.body, ...topic.extra].some((s) => s.toLowerCase().includes(q))) : topics;
 
   return (
     <div className="grid help">
@@ -169,6 +229,7 @@ export function Help(_props: { game: GameApi; navigate: Navigate }) {
           {topic.body.map((paragraph, i) => (
             <p key={i}>{highlight(paragraph, q)}</p>
           ))}
+          {topic.id === 'races' && races.map((race) => <RaceDetails key={race.id} race={race} query={q} />)}
         </section>
       ))}
     </div>

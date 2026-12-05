@@ -23,7 +23,7 @@ Den vollständigen Fahrplan und alle Spielmechaniken findest du in `planning/pla
 
 ## Code-Konventionen
 - **TypeScript:** `strict: true`, kein `any` ohne explizite Begründung.
-- **Zentrales Balancing:** Alle Kosten, Bauzeiten, Produktionsraten, Rassenboni und Formelfaktoren gehören in `packages/game-core/src/constants.ts` – keine Magic Numbers in Reducer-, Tick- oder UI-Dateien.
+- **Zentrales Balancing:** Alle Kosten, Bauzeiten, Produktionsraten, Rassenboni und Formelfaktoren gehören in `packages/game-core/src/constants.ts` – keine Magic Numbers in Reducer-, Tick- oder UI-Dateien. Nach Änderungen an Rassen oder Schiffen `npm run docs` ausführen (Tabellen in `docs/gameplay*.md`, ein Unit-Test prüft das).
 - **Validierung:** Jede Spieleraktion muss zuerst `validateAction(state, action)` durchlaufen (liefert `{ ok: true } | { ok: false, reason: string }`), bevor `applyAction()` den State ändert.
 
 ## Verifikation & Arbeitsweise

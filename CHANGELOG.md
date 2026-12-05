@@ -4,6 +4,17 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Every completed phase from [planning/plan.md](planning/plan.md) is a version `0.<phase>.0`. Smaller changes between two phases belong to the previous version. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [Unreleased]
+
+### Added
+- **Races and their ships:** a new Help topic and a new section in the gameplay guide list each race's bonuses and all five of its ships with attack, defense, cost and build time.
+  - Values include the race bonus, with the base value in brackets where it differs; research, scout stations and construction halls are not included.
+  - The Help search finds ship names and bonuses; the tables line up across races and become cards on narrow screens.
+
+### Technical
+- `getRaceShipTypes` and `getRaceShipStats` in game-core give the values with race bonuses by the same formulas as combat, espionage and the shipyard (unit-tested against them).
+- The tables in `docs/gameplay*.md` are generated between `<!-- races:start -->` and `<!-- races:end -->` by `npm run docs`; a unit test fails if they are out of date.
+
 ## [0.17.0] - 2026-12-05
 
 ### Added

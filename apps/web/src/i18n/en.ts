@@ -76,6 +76,20 @@ export const en: Messages = {
     colonialAdministration: { name: 'Colonial Administration', effect: (v: N) => `−${v} quadrant cost per level` },
   },
 
+  raceGuide: {
+    bonuses: 'Bonuses',
+    ship: 'Ship',
+    kind: 'Type',
+    attack: 'Attack',
+    defense: 'Defense',
+    credits: 'Credits',
+    titanium: 'Titanium',
+    buildTime: 'Build time',
+    kinds: { combat: 'Combat', spy: 'Espionage' },
+    ticks: (n: N) => `${n} ticks`,
+    withBase: (value: N, base: N) => `${value} (${base})`,
+  },
+
   modifiers: {
     attack: 'attack',
     defense: 'defense',
@@ -280,6 +294,16 @@ export const en: Messages = {
           'The game runs in ticks. Every tick your facilities produce credits and titanium, and construction, research and fleets advance one step.',
           `You start with ${v.startQuadrants} quadrants, ${v.startCredits} credits and ${v.startTitanium} titanium. The goal is to grow your empire and climb the ranking.`,
           'In a local game you trigger ticks with "Next tick" or turn on auto tick. Online, ticks run on the server.',
+        ],
+      },
+      races: {
+        title: 'Races & their ships',
+        body: () => [
+          'You choose your race at the start, and it stays for the whole game. Each race has fixed bonuses, four combat ships of its own and one spy ship. You cannot build the ships of other races.',
+          'Attack and defense apply to all combat ships and add to research and scout stations. Lower combat losses mean you lose fewer of your own ships in every battle; more conquered quadrants mean a successful attack wins more land.',
+          'Espionage attack strengthens your missions, espionage defense protects you from those of others. Lower espionage losses cost you fewer spies per mission, and an extra espionage action allows one more mission per tick.',
+          'Cost bonuses lower the price of ships and new quadrants, on top of the construction hall discount. Credits production applies to all spaceports, ship capacity to your whole capacity.',
+          'The tables show the values with the race bonus, and the base value in brackets where it differs. Research, scout stations and construction halls add to them in the game. For the spy ship, attack and defense are its espionage attack and espionage defense.',
         ],
       },
       quadrants: {

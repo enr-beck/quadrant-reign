@@ -211,6 +211,11 @@ describe('Ansichten rendern ohne Fehler', () => {
     expect(start).toContain('<a class="button" href="#gameplay">Spielanleitung</a>');
     const help = renderToStaticMarkup(<Help game={api(midGame())} navigate={() => {}} />);
     expect(help).toContain('href="#gameplay">Spielanleitung mit Bildern</a>');
+    // Rassen mit Boni und Schiffstabelle (Werte aus game-core)
+    expect(help).toContain('Rassen &amp; ihre Schiffe');
+    expect(help).toContain('Boni: +40 % Angriff, +20 % Verteidigung, −30 % Kampfverluste, +20 % eroberte Quadranten');
+    expect(help).toContain('<td class="num" data-label="Angriff">8,4 (6)</td>');
+    expect(help).toContain('<td class="num" data-label="Credits">975 (1.500)</td>');
   });
 
   it('Spielanleitung je Sprache, mit Rückweg ins Spiel oder zum Start', () => {

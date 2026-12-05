@@ -134,7 +134,9 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
         await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
       }
       await expectMobileLayout(page, width, 'Spielanleitung');
-      await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-32-spielanleitung.png`, fullPage: true });
+      // Ganze Seite ist für WebKit zu hoch (> 32.767 px): Ausschnitt mit den Rassentabellen als Karten
+      await doc.getByRole('heading', { name: 'Drakoniden' }).scrollIntoViewIfNeeded();
+      await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-32-spielanleitung.png` });
       await page.getByRole('link', { name: 'Zurück zum Start' }).first().tap();
       await expect(page.getByRole('button', { name: 'Spiel starten' })).toBeVisible();
     });

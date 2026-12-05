@@ -189,6 +189,12 @@ tr.locked > td:not(.actions) { opacity: 0.6; }
 .help-contents { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; list-style: none; padding: 0; margin: 0.6rem 0 0; }
 .help-contents a { color: var(--accent); }
 .help-topic p { margin: 0.4rem 0; line-height: 1.5; }
+.race-guide { margin-top: 1.2rem; padding-top: 0.8rem; border-top: 1px solid var(--line); }
+.race-guide h3 { font-size: 0.95rem; color: var(--accent-strong); }
+.race-guide table { margin-top: 0.4rem; }
+/* Gleiche Spaltenbreiten in allen Rassentabellen (Hilfe und Spielanleitung), damit sie sich vergleichen lassen */
+table.data.race-ships { table-layout: fixed; width: 100%; }
+table.data.race-ships th:first-child { width: 26%; }
 mark { background: var(--highlight-row); color: var(--accent-strong); border-radius: 2px; }
 
 /* Spielanleitung (docs/gameplay*.md) */

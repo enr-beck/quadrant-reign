@@ -48,4 +48,11 @@ Eine Seite „Spielanleitung“ zeigt den Inhalt von `docs/gameplay.md` im Spiel
 - Rückweg: Link `href="#"` (oben und unten). Die Zurück-Taste des Browsers funktioniert ebenso.
 - Styles `.gameplay-doc` u. a.: Bilder `max-width: 100%`, Tabelle `width: auto`.
 
+## Nachtrag: Rassen und Schiffe (nach 0.17.0)
+- Hilfe-Thema „Rassen & ihre Schiffe“ und Abschnitt „Rassen und ihre Schiffe“ in beiden Anleitungen: Boni und Schiffstabellen mit Werten inkl. Rassenbonus (Grundwert in Klammern).
+- game-core `races.ts`: `getRaceShipTypes`, `getRaceShipStats` (Tests gegen Kampf-, Spionage- und Werftformeln).
+- Tabellen in den Markdown-Dateien erzeugt `npm run docs` (`apps/web/build/raceDocs.ts`, `updateDocs.ts`); `gameplayDocs.test.ts` prüft, dass sie aktuell sind. HTML-Tabellen mit `class="data race-ships"` und `data-label` → im Spiel auf dem Smartphone Karten.
+- Smartphone-Screenshot der Anleitung nur als Ausschnitt: die ganze Seite ist für WebKit zu hoch (> 32.767 px).
+- Kein neuer Versionsstand; im CHANGELOG unter „Unreleased“.
+
 ## Offene Punkte

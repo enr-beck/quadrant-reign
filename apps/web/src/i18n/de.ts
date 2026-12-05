@@ -10,6 +10,7 @@ import type {
   Reason,
   ResearchId,
   MissionId,
+  ShipKind,
   ShipTypeId,
   SpyMission,
   TradeSide,
@@ -106,6 +107,20 @@ export const de = {
     hyperdrive: { name: 'Hyperraumantrieb', effect: (v: N) => `−${v} Tick Flugzeit je Richtung pro Stufe` },
     colonialAdministration: { name: 'Kolonialverwaltung', effect: (v: N) => `−${v} Quadrantenkosten pro Stufe` },
   } satisfies Record<ResearchId, { name: string; effect: (v: N) => string }>,
+
+  raceGuide: {
+    bonuses: 'Boni',
+    ship: 'Schiff',
+    kind: 'Art',
+    attack: 'Angriff',
+    defense: 'Verteidigung',
+    credits: 'Credits',
+    titanium: 'Titanium',
+    buildTime: 'Bauzeit',
+    kinds: { combat: 'Kampf', spy: 'Spionage' } satisfies Record<ShipKind, string>,
+    ticks: (n: N) => `${n} Ticks`,
+    withBase: (value: N, base: N) => `${value} (${base})`,
+  },
 
   modifiers: {
     attack: 'Angriff',
@@ -311,6 +326,16 @@ export const de = {
           `Das Spiel läuft in Ticks. In jedem Tick produzieren deine Einrichtungen Credits und Titanium, und laufende Bauvorhaben, Forschungen und Flotten kommen einen Schritt voran.`,
           `Du startest mit ${v.startQuadrants} Quadranten, ${v.startCredits} Credits und ${v.startTitanium} Titanium. Ziel ist, dein Imperium auszubauen und in der Rangliste aufzusteigen.`,
           'Im Einzelspiel löst du Ticks mit „Nächster Tick“ aus oder schaltest den Auto-Tick ein. Online laufen die Ticks auf dem Server.',
+        ],
+      },
+      races: {
+        title: 'Rassen & ihre Schiffe',
+        body: () => [
+          'Die Rasse wählst du beim Start, sie gilt für die ganze Partie. Jede Rasse hat feste Boni, vier eigene Kampfschiffe und ein Spionageschiff. Schiffe anderer Rassen kannst du nicht bauen.',
+          'Angriff und Verteidigung wirken auf alle Kampfschiffe und kommen zu Forschung und Späher-Stationen hinzu. Mit geringeren Kampfverlusten verlierst du in jedem Kampf weniger eigene Schiffe, mit mehr eroberten Quadranten gewinnst du bei einem erfolgreichen Angriff mehr Land.',
+          'Spionageangriff stärkt deine Missionen, Spionageabwehr schützt dich vor fremden. Geringere Spionageverluste kosten dich weniger Spione je Mission, und eine zusätzliche Spionageaktion erlaubt eine Mission mehr je Tick.',
+          'Kostenboni senken den Preis von Schiffen und neuen Quadranten, zusätzlich zum Rabatt der Konstruktionshallen. Die Credits-Produktion gilt für alle Weltraumhäfen, die Schiffskapazität für deine gesamte Kapazität.',
+          'Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn er abweicht. Forschung, Späher-Stationen und Konstruktionshallen kommen im Spiel noch hinzu. Beim Spionageschiff stehen unter Angriff und Verteidigung sein Spionageangriff und seine Spionageabwehr.',
         ],
       },
       quadrants: {

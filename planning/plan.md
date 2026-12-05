@@ -214,6 +214,9 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 **Mögliche Premium-Funktionen (Komfort, kein Spielvorteil)**
 - Längeres Berichtsarchiv, Such- und Filterfunktionen, Statistiken und Verlaufsdiagramme des eigenen Imperiums
 - Bau- und Annexions-Warteschlange: mehrere Bau-, Schiffs- und Quadrantenaufträge vorausplanen, die nacheinander starten, sobald Ressourcen und Platz reichen. Die Warteschlange spart nur Klicks, nicht Zeit oder Kosten. Kostenlose Spieler können dasselbe von Hand erreichen.
+  - Begrenzt auf eine Höchstzahl an Einträgen (z. B. `PREMIUM_BUILD_QUEUE_MAX`), damit niemand die Partie über Tage vorausplant und Server und Speicher geschont werden. Die Zahl ist Serverkonfiguration bzw. Konstante; ein weiterer Eintrag über der Grenze wird mit Begründung abgelehnt (Test dafür).
+- Forschungs-Warteschlange: mehrere Forschungen (auch weitere Stufen derselben) vormerken. Die nächste startet automatisch, sobald die laufende fertig ist und die Credits reichen. Es läuft weiterhin nur eine Forschung gleichzeitig; Kosten, Dauer und Voraussetzungen bleiben gleich, die Warteschlange spart nur das Warten auf den richtigen Moment.
+  - Ebenfalls mit eigener Höchstzahl an Einträgen (z. B. `PREMIUM_RESEARCH_QUEUE_MAX`), getrennt von der Bau-Warteschlange; über der Grenze abgelehnt (Test dafür).
 - Benachrichtigungen (E-Mail/Push) bei Angriffen, Spionage oder fertigen Aufträgen
 - Notizen zu gegnerischen Imperien, Vergleich mehrerer Spionageberichte
 - Zusätzliche Themes und kosmetische Elemente (Imperiumswappen, Namensfarbe)
@@ -295,6 +298,17 @@ Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer
   - Layout (z. B. squarified) und SVG-Schattierung nur in `apps/web`. Die Daten kommen aus der Spielersicht: Punkte und Rasse sind öffentlich (`PublicEmpire`). Die Quadrantenzahl fremder Imperien gehört nicht zur Spielersicht. Sie öffentlich zu machen, wäre eine Entscheidung über die Spielregeln.
   - Es braucht eine Tabellenansicht als Alternative und Beschriftungen, damit Größe und Rasse nicht nur über Fläche und Farbe erkennbar sind.
 
+**I. Bedienung & Neuigkeiten (Stand 2026-12-05)**
+- **Art der Änderung in den Neuigkeiten:** Jeder Punkt im Reiter „Neuigkeiten“ bekommt ein Präfix bzw. Etikett: *Neu*, *Geändert*, *Behoben* (EN: Added, Changed, Fixed). „Aktualisiert“ und „Geändert“ sind dasselbe und werden als *Geändert* geführt, passend zum CHANGELOG.
+  - Die Art steht als Feld an jedem Punkt in `news.entries` (`de.ts`/`en.ts`), die Bezeichnungen in den Sprachdateien. Anzeige als farbiges Etikett über Theme-Variablen.
+  - `news.test.ts` prüft, dass jeder Punkt eine Art hat und DE/EN je Version dieselben Arten in derselben Reihenfolge haben.
+  - Die bisherigen Einträge (0.1.0–0.17.0) werden nachträglich eingeordnet und bekommen ebenfalls eine Art; Grundlage sind die Abschnitte Added/Changed/Fixed im CHANGELOG. Rein technische Punkte erscheinen weiterhin nicht in den Neuigkeiten.
+- **Ansichten über die Adresse erreichbar:** Jeder Reiter und jede eigenständige Seite hat einen eigenen Hash, z. B. `#market`, `#galaxy`, `#help`, wie schon `#gameplay`.
+  - Damit gehen Lesezeichen, Links von außen (z. B. aus der Anleitung oder den Neuigkeiten), die Zurück-Taste des Browsers zwischen Reitern, und ein Neuladen bleibt im selben Reiter.
+  - Später auch Unterziele, etwa ein Hilfe-Thema (`#help/combat`) oder ein Bericht. Die heutigen Sprungmarken der Hilfe (`#help-<thema>`) müssen dazu passen.
+  - Ohne Spiel (Startbildschirm) führt ein Reiter-Hash zuerst zum Start und nach dem Spielstart in den gewünschten Reiter. Unbekannte Hashes landen in der Kommandozentrale.
+  - Umsetzung nur in `apps/web` (Routing ist keine Spielregel), Browser-Tests für Direktaufruf, Zurück-Taste und Neuladen.
+
 **Wartung & Betrieb (offen, Stand 2026-12-05)**
 - ~~**GitHub Actions anheben**~~ → erledigt 2026-12-05: checkout@v7, setup-node@v7, configure-pages@v6, upload-pages-artifact@v5, deploy-pages@v5 (jeweils neueste Hauptversion laut GitHub-Releases).
 - **Veröffentlichung nur per Versions-Tag** (2026-12-05): Der Pages-Workflow läuft nur bei Tags `v*` (und manuell). Ein Schritt prüft, dass der Tag zur Version in `package.json` passt. In der Umgebung `github-pages` sind Tags `v*` zum Veröffentlichen freigegeben.
@@ -304,7 +318,7 @@ Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer
 
 **Bereits woanders eingeplant**
 - Datenbank: Sie kommt mit Phase 18 (Konten, Sitzungen), voraussichtlich zuerst SQLite und später bei Bedarf PostgreSQL. Den Spielstand dorthin zu übernehmen, entscheidet sich dann.
-- Bau-/Annex-Warteschlange als Premium-Funktion: Sie steht in Phase 19.
+- Bau-/Annex- und Forschungs-Warteschlange als Premium-Funktionen: Sie stehen in Phase 19.
 
 ---
 

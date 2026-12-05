@@ -180,6 +180,15 @@ test('Hilfe: Themen und Suche', async ({ page }) => {
   await expect(page.locator('#help-espionage mark').first()).toHaveText('Sabotage');
   await page.screenshot({ path: 'e2e-screenshots/08-hilfe-suche.png', fullPage: true });
 
+  // Rassen: auch Schiffsnamen in den Tabellen sind durchsuchbar
+  await search.fill('Klauenjäger');
+  const races = page.locator('#help-races');
+  await expect(races).toBeVisible();
+  await expect(races.getByRole('row', { name: /Klauenjäger/ })).toContainText('8,4 (6)');
+  await expect(races.locator('mark').first()).toHaveText('Klauenjäger');
+  await search.fill('');
+  await races.screenshot({ path: 'e2e-screenshots/17-hilfe-rassen.png' });
+
   await search.fill('xyz-gibt-es-nicht');
   await expect(page.getByRole('status')).toHaveText('Nichts gefunden für „xyz-gibt-es-nicht“.');
   await expect(topics).toHaveCount(0);

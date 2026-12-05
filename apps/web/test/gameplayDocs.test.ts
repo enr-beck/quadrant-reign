@@ -11,6 +11,7 @@ import {
   screenshotRefs,
   stripAppSkip,
 } from '../build/gameplayDocs';
+import { renderRaceDocs, replaceRaceDocs } from '../build/raceDocs';
 
 const source = (lang: keyof typeof GAMEPLAY_FILES) => readFileSync(join(DOCS_DIR, GAMEPLAY_FILES[lang]), 'utf8');
 const headings = (md: string) => [...md.matchAll(/^#{1,6} /gm)].length;
@@ -53,5 +54,26 @@ describe('Spielanleitung im Spiel', () => {
       expect(html).not.toContain('npm run screenshots');
       expect(html).toContain(`src="${SCREENSHOT_URL}`);
     }
+  });
+
+  it('Rassen und Schiffe sind auf dem Stand der Konstanten (sonst: npm run docs)', () => {
+    for (const lang of ['de', 'en'] as const) {
+      const md = source(lang);
+      expect(md, GAMEPLAY_FILES[lang]).toContain(renderRaceDocs(lang));
+      expect(replaceRaceDocs(md, lang)).toBe(md);
+    }
+    expect(() => replaceRaceDocs('ohne Markierungen', 'de')).toThrow();
+  });
+
+  it('Rassen-Abschnitt: je Rasse fünf Schiffe als Kartentabelle, Werte mit Rassenbonus', () => {
+    const de = renderRaceDocs('de');
+    expect(de.match(/^### /gm)).toHaveLength(4);
+    expect(de.match(/<table class="data race-ships">/g)).toHaveLength(4);
+    expect(de.match(/<tr><td>/g)).toHaveLength(20);
+    expect(de).toContain('**Boni:** +40 % Angriff, +20 % Verteidigung, −30 % Kampfverluste, +20 % eroberte Quadranten');
+    // Klauenjäger: Angriff 6 × 1,4; Tech-Kollektiv: Drohne 1.500 Credits − 35 %
+    expect(de).toContain('<td>Klauenjäger</td><td data-label="Art">Kampf</td><td class="num" data-label="Angriff">8,4 (6)</td>');
+    expect(de).toContain('<td class="num" data-label="Credits">975 (1.500)</td>');
+    expect(docs.de).toContain('<table class="data race-ships">');
   });
 });
