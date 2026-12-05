@@ -38,10 +38,12 @@ interface LayoutReport {
   smallTargets: string[];
   zoomingInputs: string[];
   nativeSelects: string[];
+  /** Elemente, die rechts über die eingestellte Breite hinausragen (nennt den Schuldigen, wenn pageWidth zu groß ist) */
+  beyondEdge: string[];
 }
 
-async function layoutReport(page: Page): Promise<LayoutReport> {
-  return page.evaluate(([minTap, minFont]) => {
+async function layoutReport(page: Page, width: number): Promise<LayoutReport> {
+  return page.evaluate(([minTap, minFont, edge]) => {
     const describe = (el: Element) =>
       `${el.tagName.toLowerCase()}${el.className ? '.' + String(el.className).replace(/\s+/g, '.') : ''} "${(el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 30)}"`;
     const scrollers: string[] = [];
@@ -49,8 +51,14 @@ async function layoutReport(page: Page): Promise<LayoutReport> {
     const overflowing: string[] = [];
     const zoomingInputs: string[] = [];
     const nativeSelects: string[] = [];
+    const beyondEdge: string[] = [];
     for (const el of Array.from(document.querySelectorAll<HTMLElement>('body *'))) {
       const style = getComputedStyle(el);
+      const box = el.getBoundingClientRect();
+      // Innerhalb einer seitlich scrollenden Leiste (Tab-Leiste) ist das gewollt
+      if (box.width > 0 && box.right + window.scrollX > edge + 0.5 && !el.closest('.tab-list')) {
+        beyondEdge.push(`${describe(el)} ${Math.round(box.left)}–${Math.round(box.right)}`);
+      }
       if ((style.overflowX === 'auto' || style.overflowX === 'scroll') && el.scrollWidth > el.clientWidth + 1 && !el.classList.contains('tab-list')) {
         scrollers.push(`${describe(el)} ${el.scrollWidth}>${el.clientWidth}`);
       }
@@ -79,13 +87,14 @@ async function layoutReport(page: Page): Promise<LayoutReport> {
       smallTargets: smallTargets.slice(0, 5),
       zoomingInputs: zoomingInputs.slice(0, 5),
       nativeSelects: nativeSelects.slice(0, 5),
+      beyondEdge: beyondEdge.slice(-5),
     };
-  }, [MIN_TAP_PX, MIN_INPUT_FONT_PX] as const);
+  }, [MIN_TAP_PX, MIN_INPUT_FONT_PX, width] as const);
 }
 
 async function expectMobileLayout(page: Page, width: number, where: string) {
-  const report = await layoutReport(page);
-  expect(report, where).toEqual({ innerWidth: width, pageWidth: width, scrollers: [], overflowing: [], smallTargets: [], zoomingInputs: [], nativeSelects: [] });
+  const report = await layoutReport(page, width);
+  expect(report, where).toEqual({ innerWidth: width, pageWidth: width, scrollers: [], overflowing: [], smallTargets: [], zoomingInputs: [], nativeSelects: [], beyondEdge: [] });
 }
 
 for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
