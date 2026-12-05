@@ -7,13 +7,16 @@ import {
   NEWBIE_PROTECTION_TICKS,
   updateEmpire,
   validateAction,
+  getAdminView,
+  type AdminAction,
   type ChatMessage,
   type PlayerAction,
 } from '@quadrant-reign/game-core';
 import { createSession } from '../src/game/setup';
 import { eventTone } from '../src/game/text';
 import { EMPTY_CHAT_PREFS, type ChatPrefs } from '../src/game/chat';
-import { nextTurnState, type ChatApi, type GameApi } from '../src/game/useGame';
+import { nextTurnState, type AdminApi, type ChatApi, type GameApi } from '../src/game/useGame';
+import { Admin, adminChanges } from '../src/views/Admin';
 import { Chat } from '../src/views/Chat';
 import type { Session } from '../src/game/persistence';
 import { Galaxy } from '../src/views/Galaxy';
@@ -57,7 +60,7 @@ function chatApi(messages: ChatMessage[] = [], prefs: ChatPrefs = EMPTY_CHAT_PRE
   return { messages, prefs, unread: 0, send: () => true, block: () => {}, unblock: () => {}, markSeen: () => {} };
 }
 
-function api(session: Session, mode: 'local' | 'online' = 'local', chat: ChatApi = chatApi()): GameApi {
+function api(session: Session, mode: 'local' | 'online' = 'local', chat: ChatApi = chatApi(), admin: AdminApi | null = null): GameApi {
   return {
     view: getPlayerView(session.state, session.playerId),
     check: (a) => validateAction(session.state, a),
@@ -73,6 +76,7 @@ function api(session: Session, mode: 'local' | 'online' = 'local', chat: ChatApi
             notice: 'INSUFFICIENT_CREDITS',
             dismissNotice: () => {},
             chat,
+            admin,
           }
         : null,
   };
@@ -339,6 +343,45 @@ describe('Ansichten rendern ohne Fehler', () => {
     expect(html).toContain('Keine Verbindung zum Server – Senden ist gerade nicht möglich.');
     expect(html).toMatch(/<button type="submit" class="primary" disabled="">Senden<\/button>/);
     expect(html).toContain('0/300');
+  });
+
+  it('Admin: Tabelle aller Imperien mit Links und Kartenbeschriftung', () => {
+    const s = midGame();
+    const admin: AdminApi = { view: getAdminView(s.state), lastResult: null, send: () => 1 };
+    const html = renderToStaticMarkup(<Admin game={api(s, 'online', chatApi(), admin)} navigate={() => {}} />);
+    for (const e of Object.values(s.state.empires)) expect(html).toContain(`href="#admin/${e.id}"`);
+    expect(html).toContain('data-label="Quadranten"');
+    expect(html).toMatch(/\(\d+ frei\)/);
+    // unbekanntes Imperium: Hinweis und Tabelle
+    const missing = renderToStaticMarkup(<Admin game={api(s, 'online', chatApi(), admin)} navigate={() => {}} sub="empire-99" />);
+    expect(missing).toContain('Dieses Imperium gibt es nicht.');
+    expect(missing).toContain('href="#admin/');
+  });
+
+  it('Admin: Editor mit aktuellen Werten; ohne Recht nur Hinweis', () => {
+    const s = midGame();
+    const view = getAdminView(s.state);
+    const own = view.empires.find((e) => e.id === s.playerId)!;
+    const admin: AdminApi = { view, lastResult: null, send: () => 1 };
+    const html = renderToStaticMarkup(<Admin game={api(s, 'online', chatApi(), admin)} navigate={() => {}} sub={s.playerId} />);
+    expect(html).toContain(`Admin: ${own.name}`);
+    expect(html).toContain(`value="${own.quadrants}"`);
+    expect(html).toContain('Schiffe im Heimatsektor');
+    expect(html).toMatch(/<button type="submit" class="primary" disabled="">Änderungen speichern<\/button>/);
+    expect(renderToStaticMarkup(<Admin game={api(s, 'online')} navigate={() => {}} />)).toContain('Für diese Ansicht fehlen die Admin-Rechte.');
+  });
+
+  it('Admin: nur geänderte Felder werden gesendet', () => {
+    const own = getAdminView(midGame().state).empires[0]!;
+    const changes: AdminAction['changes'] | null = adminChanges(own, {
+      quadrants: String(own.quadrants + 1000),
+      credits: String(own.resources.credits),
+      'building:dock': ' 7 ',
+    });
+    expect(changes).toEqual({ quadrants: own.quadrants + 1000, buildings: { dock: 7 } });
+    expect(adminChanges(own, { credits: '-1' })).toBeNull();
+    expect(adminChanges(own, { credits: '1.5' })).toBeNull();
+    expect(adminChanges(own, { titanium: '' })).toBeNull();
   });
 
   it('Chat ohne Nachrichten', () => {

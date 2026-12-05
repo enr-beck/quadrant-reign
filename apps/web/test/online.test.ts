@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CLOSE_CODE_REPLACED, createInitialState, getPlayerView, PROTOCOL_VERSION, type PlayerView } from '@quadrant-reign/game-core';
+import { CLOSE_CODE_REPLACED, createInitialState, getPlayerView, PROTOCOL_VERSION, type AdminView, type PlayerView, type ServerMessage } from '@quadrant-reign/game-core';
 import {
   clearOnlineRecord,
   defaultServerUrl,
@@ -41,7 +41,7 @@ const connect: OnlineEvent = { type: 'connect', request: { url: URL, name: 'Ich'
 const welcome: OnlineEvent = {
   type: 'message',
   receivedAt: 1_000,
-  message: { type: 'WELCOME', playerId: 'empire-01', token: 'geheim', view, tickIntervalMs: 30_000, msUntilNextTick: 12_000 },
+  message: { type: 'WELCOME', playerId: 'empire-01', token: 'geheim', view, tickIntervalMs: 30_000, msUntilNextTick: 12_000, admin: false },
 };
 
 describe('onlineReducer', () => {
@@ -106,7 +106,7 @@ describe('onlineReducer', () => {
     expect(s).toMatchObject({ phase: 'reconnecting', retries: 0, view });
     s = onlineReducer(s, { type: 'socketClosed', code: 1006 });
     expect(s.retries).toBe(1);
-    s = onlineReducer(s, { ...welcome, message: { ...welcome.message, view: laterView } as never });
+    s = onlineReducer(s, { ...welcome, message: { ...(welcome as Extract<OnlineEvent, { type: 'message' }>).message, view: laterView } as never });
     expect(s).toMatchObject({ phase: 'joined', retries: 0, view: laterView });
   });
 
@@ -180,4 +180,28 @@ describe('Hilfsfunktionen', () => {
     expect(defaultServerUrl({}, 'spiel.example', 'http:')).toBe('ws://spiel.example:8787');
   });
 
+});
+
+describe('onlineReducer – Admin', () => {
+  const adminView: AdminView = { tick: 3, empires: [] };
+  const msg = (message: ServerMessage): OnlineEvent => ({ type: 'message', message, receivedAt: 2_000 });
+  const adminWelcome = msg({ ...(welcome as Extract<OnlineEvent, { type: 'message' }>).message, admin: true } as ServerMessage);
+
+  it('Admin-Recht kommt aus WELCOME, Übersicht und Ergebnis aus eigenen Nachrichten', () => {
+    let s = run([connect, adminWelcome]);
+    expect(s).toMatchObject({ admin: true, adminView: null, adminResult: null });
+    s = onlineReducer(s, msg({ type: 'ADMIN_STATE', admin: adminView }));
+    expect(s.adminView).toBe(adminView);
+    s = onlineReducer(s, msg({ type: 'ADMIN_RESULT', requestId: 4, result: { ok: false, reason: 'NO_CHANGES' } }));
+    expect(s.adminResult).toEqual({ requestId: 4, result: { ok: false, reason: 'NO_CHANGES' } });
+    // Wiederverbinden behält die Übersicht bis zur neuen
+    expect(onlineReducer(s, adminWelcome).adminView).toBe(adminView);
+  });
+
+  it('ohne Admin-Recht wird eine Übersicht ignoriert und beim Wiederverbinden verworfen', () => {
+    let s = run([connect, welcome, msg({ type: 'ADMIN_STATE', admin: adminView })]);
+    expect(s).toMatchObject({ admin: false, adminView: null });
+    s = run([adminWelcome, msg({ type: 'ADMIN_STATE', admin: adminView }), welcome], s);
+    expect(s).toMatchObject({ admin: false, adminView: null });
+  });
 });

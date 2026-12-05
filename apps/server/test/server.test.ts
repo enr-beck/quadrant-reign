@@ -401,3 +401,80 @@ describe('Chat', () => {
     expect(c.closeCode).toBeNull();
   });
 });
+
+describe('Admin', () => {
+  const setQuadrants = (requestId: number, targetId: string, quadrants: number) => ({
+    type: 'ADMIN_ACTION',
+    requestId,
+    action: { type: 'ADMIN_SET_EMPIRE', targetId, changes: { quadrants } },
+  });
+
+  it('nur konfigurierte Imperien sind Admin und bekommen die Übersicht', async () => {
+    await start(60_000, {}, { adminEmpires: ['empire-04'] });
+    const admin = await connect();
+    const adminState = admin.next('ADMIN_STATE');
+    expect((await admin.join('Cap', 'collective')).admin).toBe(true);
+    expect((await adminState).admin.empires.map((e) => e.id)).toContain('empire-04');
+
+    const player = await connect();
+    const newEmpire = admin.next('ADMIN_STATE');
+    expect((await player.join('Test')).admin).toBe(false);
+    expect((await newEmpire).admin.empires.map((e) => e.id)).toContain('empire-05');
+
+    // Spieler ohne Recht: Fehler, nichts geändert
+    const error = player.next('ERROR');
+    player.send(setQuadrants(1, 'empire-05', 9999));
+    expect((await error).code).toBe('NOT_ADMIN');
+    expect(player.messages.some((m) => m.type === 'ADMIN_STATE' || m.type === 'ADMIN_RESULT')).toBe(false);
+
+    // Tick: Übersicht nur an den Admin
+    const tickState = admin.next('ADMIN_STATE');
+    const playerTick = player.next('TICK_UPDATE');
+    server!.tickNow();
+    await playerTick;
+    expect((await tickState).admin.tick).toBe(1);
+    expect(player.messages.some((m) => m.type === 'ADMIN_STATE')).toBe(false);
+  });
+
+  it('Admin ändert ein Imperium: Ergebnis, Speichern, neue Sicht für alle', async () => {
+    const logs: string[] = [];
+    await start(60_000, {}, { adminEmpires: ['empire-04'], log: (m) => logs.push(m) });
+    const admin = await connect();
+    const first = admin.next('ADMIN_STATE');
+    await admin.join('Cap', 'collective');
+    await first;
+    const player = await connect();
+    const joined = admin.next('ADMIN_STATE');
+    const before = (await player.join('Test')).view.self.quadrants;
+    await joined;
+    const savesBefore = saves;
+
+    const result = admin.next('ADMIN_RESULT');
+    const adminState = admin.next('ADMIN_STATE');
+    const update = player.next('STATE_UPDATE');
+    admin.send(setQuadrants(3, 'empire-05', before + 1000));
+    expect(await result).toEqual({ type: 'ADMIN_RESULT', requestId: 3, result: { ok: true } });
+    expect((await update).view.self.quadrants).toBe(before + 1000);
+    expect((await adminState).admin.empires.find((e) => e.id === 'empire-05')?.quadrants).toBe(before + 1000);
+    expect(saves).toBe(savesBefore + 1);
+    expect(logs.some((l) => l.includes('Admin empire-04 ändert empire-05'))).toBe(true);
+
+    // ungültig: nur Ergebnis
+    const rejected = admin.next('ADMIN_RESULT');
+    admin.send(setQuadrants(4, 'empire-05', 0));
+    expect((await rejected).result).toEqual({ ok: false, reason: 'INVALID_VALUE' });
+    expect(saves).toBe(savesBefore + 1);
+  });
+
+  it('ohne Konfiguration ist niemand Admin; vor dem Beitritt NOT_JOINED', async () => {
+    await start();
+    const a = await connect();
+    const early = a.next('ERROR');
+    a.send(setQuadrants(1, 'empire-01', 5));
+    expect((await early).code).toBe('NOT_JOINED');
+    expect((await a.join('Cap')).admin).toBe(false);
+    const error = a.next('ERROR');
+    a.send(setQuadrants(2, 'empire-04', 5));
+    expect((await error).code).toBe('NOT_ADMIN');
+  });
+});

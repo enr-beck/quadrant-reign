@@ -539,6 +539,9 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
 // Multiplayer
 // ---------------------------------------------------------------------------
 
+/** Höchster Wert, den die Spielleitung für Ressourcen, Quadranten, Einrichtungen oder Schiffe setzen kann */
+export const ADMIN_MAX_VALUE = 1_000_000_000_000;
+
 /** Maximale Länge eines Imperiumsnamens (nach Bereinigung) */
 export const MAX_EMPIRE_NAME_LENGTH = 40;
 

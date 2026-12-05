@@ -408,9 +408,51 @@ export type GameEventPayload =
   /** Auftrag erfüllt, Belohnung gutgeschrieben */
   | { type: 'MISSION_COMPLETED'; mission: MissionId; reward: Resources }
   /** Handel am Markt: titanium gekauft/verkauft für credits (inkl. Gebühr); price = Kurs danach */
-  | { type: 'TRADE'; side: TradeSide; titanium: number; credits: number; price: number };
+  | { type: 'TRADE'; side: TradeSide; titanium: number; credits: number; price: number }
+  /** Die Spielleitung (Admin) hat Werte des Imperiums gesetzt; changes = neue Werte */
+  | { type: 'ADMIN_ADJUSTED'; changes: AdminEmpireChanges };
 
 export type GameEvent = EventBase & GameEventPayload;
+
+// ---------------------------------------------------------------------------
+// Admin (nur Online, Recht vergibt der Server)
+// ---------------------------------------------------------------------------
+
+/** Neue absolute Werte eines Imperiums; nur angegebene Felder ändern sich. */
+export interface AdminEmpireChanges {
+  credits?: number;
+  titanium?: number;
+  quadrants?: number;
+  buildings?: Partial<Record<BuildingId, number>>;
+  /** Schiffe im Heimatsektor */
+  ships?: ShipCounts;
+}
+
+/** Eingriffe der Spielleitung – bewusst getrennt von PlayerAction, damit Spieler sie nie senden können. */
+export type AdminAction = { type: 'ADMIN_SET_EMPIRE'; targetId: EmpireId; changes: AdminEmpireChanges };
+
+/** Übersicht eines Imperiums für die Admin-Ansicht. */
+export interface AdminEmpire {
+  id: EmpireId;
+  name: string;
+  race: RaceId;
+  isAI: boolean;
+  points: number;
+  resources: Resources;
+  quadrants: number;
+  freeQuadrants: number;
+  buildings: Record<BuildingId, number>;
+  ships: ShipCounts;
+  /** Schiffe in Flotten unterwegs (Summe) */
+  shipsAway: number;
+  usedCapacity: number;
+  shipCapacity: number;
+}
+
+export interface AdminView {
+  tick: number;
+  empires: AdminEmpire[];
+}
 
 // ---------------------------------------------------------------------------
 // KI

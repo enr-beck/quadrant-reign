@@ -23,6 +23,7 @@ The idea comes from classic browser games of the early 2000s. Names, texts and g
 - **Combat and espionage:** fleets travel out and back; recon, theft and sabotage
 - **Protection rules:** newbie protection, score corridor, cooldown between attacks, right of revenge
 - **AI opponents** with a profile per race
+- **Online games** on your own server, with chat and an admin view for the game admin
 - **Charts:** history of your own empire (points, rank, quadrants, resources), market price history and an empire treemap in the ranking
 - **Onboarding:**
   - mission chain with a tutorial
@@ -84,6 +85,7 @@ The server is configured through environment variables. The full list is in [`ap
 | `TRUST_PROXY` | `false` | take the client IP from `X-Forwarded-For` behind a reverse proxy |
 | `CHAT_HISTORY` | `100` | chat messages kept per game (sent to players when they join) |
 | `CHAT_MESSAGES_PER_MINUTE` / `CHAT_BURST` | `12` / `4` | chat rate per connection |
+| `ADMIN_EMPIRES` | none | comma-separated empire ids (e.g. `empire-04`) whose players see the “Admin” tab and may change any empire |
 
 Connection and message limits can also be set. They are described in `config.ts` and `security.ts`.
 

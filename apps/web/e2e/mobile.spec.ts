@@ -147,6 +147,26 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-33-chat.png` });
     });
 
+    test('Admin-Übersicht und Editor passen auf den Bildschirm', async ({ page }) => {
+      await page.goto('/');
+      await page.evaluate(() => window.localStorage.clear());
+      await page.reload();
+      await page.getByRole('button', { name: 'Online', exact: true }).tap();
+      await page.getByLabel('Name deines Imperiums').fill(`Admin ${width}`);
+      // Admin-Testserver aus playwright.config.ts
+      await page.getByLabel('Server').fill('ws://localhost:8789');
+      await page.getByRole('button', { name: 'Partie beitreten' }).tap();
+      await expect(page.getByText('● online')).toBeVisible();
+      await tab(page, 'Admin').tap();
+      await expect(page.locator('table.admin-table')).toBeVisible();
+      await expectMobileLayout(page, width, 'Admin-Übersicht');
+      await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-34-admin.png`, fullPage: true });
+      await page.getByRole('link', { name: `Admin ${width}` }).tap();
+      await expect(page.getByRole('button', { name: 'Änderungen speichern' })).toBeVisible();
+      await expectMobileLayout(page, width, 'Admin-Editor');
+      await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-35-admin-editor.png`, fullPage: true });
+    });
+
     test('Spielanleitung passt auf den Bildschirm', async ({ page }) => {
       await page.goto('/');
       await page.evaluate(() => window.localStorage.clear());

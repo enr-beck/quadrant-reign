@@ -6,8 +6,13 @@ const PORT = 5180;
 /** Spielserver nur für die Browser-Tests: kurzer Tick, eigene temporäre Spielstanddatei */
 export const GAME_SERVER_PORT = 8788;
 export const GAME_SERVER_TICK_SECONDS = 2;
+/** Zweiter Spielserver für die Admin-Tests: jedes beitretende Imperium ist dort Admin */
+export const ADMIN_SERVER_PORT = 8789;
+const ADMIN_EMPIRES = Array.from({ length: 16 }, (_, i) => `empire-${String(i + 4).padStart(2, '0')}`).join(',');
 const CI = !!process.env.CI;
-const DATA_FILE =join(tmpdir(), 'quadrant-reign-e2e', `game-${Date.now()}.json`);
+const DATA_DIR = join(tmpdir(), 'quadrant-reign-e2e');
+const DATA_FILE = join(DATA_DIR, `game-${Date.now()}.json`);
+const ADMIN_DATA_FILE = join(DATA_DIR, `admin-${Date.now()}.json`);
 
 export default defineConfig({
   testDir: './e2e',
@@ -66,6 +71,23 @@ export default defineConfig({
         SEED: '5',
         // Alle Browser-Tests treten von derselben Adresse bei
         NEW_EMPIRES_PER_IP_PER_HOUR: '100',
+      },
+      reuseExistingServer: false,
+      timeout: 60_000,
+    },
+    {
+      command: 'npx tsx src/main.ts',
+      cwd: '../server',
+      port: ADMIN_SERVER_PORT,
+      env: {
+        PORT: String(ADMIN_SERVER_PORT),
+        TICK_SECONDS: '30',
+        DATA_FILE: ADMIN_DATA_FILE,
+        AI_OPPONENTS: '3',
+        MAX_PLAYERS: '16',
+        SEED: '6',
+        NEW_EMPIRES_PER_IP_PER_HOUR: '100',
+        ADMIN_EMPIRES,
       },
       reuseExistingServer: false,
       timeout: 60_000,

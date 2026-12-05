@@ -3,6 +3,7 @@
  *   npm run server            (aus dem Wurzelverzeichnis)
  * Umgebungsvariablen (Übersicht in planning/phase-06-server-security.md):
  *   Spiel:      PORT, HOST, TICK_SECONDS, DATA_FILE, AI_OPPONENTS, MAX_PLAYERS, SEED, CHAT_HISTORY
+ *   Admin:      ADMIN_EMPIRES (kommagetrennte Imperiums-IDs, z. B. empire-04)
  *   Sicherheit: ALLOWED_ORIGINS, TRUST_PROXY, MAX_CONNECTIONS, MAX_CONNECTIONS_PER_IP, MESSAGES_PER_SECOND,
  *               MESSAGE_BURST, NEW_EMPIRES_PER_IP_PER_HOUR, CHAT_MESSAGES_PER_MINUTE, CHAT_BURST,
  *               JOIN_TIMEOUT_SECONDS, HEARTBEAT_SECONDS,
@@ -55,11 +56,16 @@ async function main(): Promise<void> {
     ...(config.host ? { host: config.host } : {}),
     ...(tls ? { tls } : {}),
     security,
+    adminEmpires: config.adminEmpires,
     tickIntervalMs: config.tickSeconds * 1000,
     room,
     onChange: (r) => saveSnapshot(dataFile, r.snapshot()),
     log,
   });
+  if (config.adminEmpires.length > 0) {
+    const unknown = config.adminEmpires.filter((id) => !Object.prototype.hasOwnProperty.call(room.state.empires, id));
+    log(`Admin: ${config.adminEmpires.join(', ')}${unknown.length > 0 ? ` (noch nicht in der Partie: ${unknown.join(', ')})` : ''}`);
+  }
   const scheme = tls ? 'wss' : 'ws';
   const origins = Array.isArray(security.allowedOrigins) ? security.allowedOrigins.join(', ') : security.allowedOrigins;
   log(`Spielserver läuft auf ${scheme}://${config.host ?? 'localhost'}:${server.port} (Tick alle ${config.tickSeconds} s, erlaubte Origins: ${origins})`);

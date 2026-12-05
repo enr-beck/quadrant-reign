@@ -35,6 +35,9 @@ export const REASONS = {
   // Markt
   UNKNOWN_TRADE_SIDE: 'UNKNOWN_TRADE_SIDE',
   MARKET_PRICE_LIMIT: 'MARKET_PRICE_LIMIT',
+  // Admin
+  INVALID_VALUE: 'INVALID_VALUE',
+  NO_CHANGES: 'NO_CHANGES',
 } as const;
 
 export type Reason = (typeof REASONS)[keyof typeof REASONS];

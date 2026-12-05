@@ -18,6 +18,8 @@ export interface ServerConfig {
   chatHistory: number;
   /** Seed für eine neue Partie; ohne Angabe zufällig */
   seed: number | null;
+  /** Imperien mit Admin-Rechten (z. B. empire-04); leer = kein Admin */
+  adminEmpires: string[];
   /** null = unverschlüsselt (ws://), z. B. hinter einem Reverse-Proxy mit TLS */
   tls: TlsFiles | null;
   security: SecurityOptions;
@@ -32,6 +34,7 @@ export const DEFAULT_CONFIG: ServerConfig = {
   maxPlayers: 8,
   chatHistory: 100,
   seed: null,
+  adminEmpires: [],
   tls: null,
   security: DEFAULT_SECURITY,
 };
@@ -76,6 +79,18 @@ function originsFrom(value: string | undefined): OriginPolicy {
   return list;
 }
 
+/** Kommagetrennte Imperiums-IDs wie `empire-04,empire-07`. */
+function adminEmpiresFrom(value: string | undefined): string[] {
+  const list = (value ?? '')
+    .split(',')
+    .map((id) => id.trim())
+    .filter((id) => id !== '');
+  for (const id of list) {
+    if (!/^empire-\d+$/.test(id)) throw new Error(`Ungültiger Eintrag in ADMIN_EMPIRES: "${id}" (erwartet z. B. empire-04)`);
+  }
+  return [...new Set(list)];
+}
+
 function tlsFrom(env: Record<string, string | undefined>): TlsFiles | null {
   const certFile = env.TLS_CERT_FILE?.trim();
   const keyFile = env.TLS_KEY_FILE?.trim();
@@ -95,6 +110,7 @@ export function readConfig(env: Record<string, string | undefined>): ServerConfi
     maxPlayers: intFrom(env.MAX_PLAYERS, DEFAULT_CONFIG.maxPlayers, 1, 64, 'MAX_PLAYERS'),
     chatHistory: intFrom(env.CHAT_HISTORY, DEFAULT_CONFIG.chatHistory, 0, 10_000, 'CHAT_HISTORY'),
     seed: env.SEED?.trim() ? intFrom(env.SEED, 0, 0, 2 ** 32 - 1, 'SEED') : null,
+    adminEmpires: adminEmpiresFrom(env.ADMIN_EMPIRES),
     tls: tlsFrom(env),
     security: {
       allowedOrigins: originsFrom(env.ALLOWED_ORIGINS),

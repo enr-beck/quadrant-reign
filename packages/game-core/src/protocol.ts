@@ -3,10 +3,10 @@
  * Reine Typen und Strukturprüfung – keine Netzwerkbibliothek.
  */
 import { MAX_EMPIRE_NAME_LENGTH } from './constants';
-import type { EmpireId, PlayerAction, PlayerView, RaceId, ShipCounts, ValidationResult } from './types';
+import type { AdminAction, AdminEmpireChanges, AdminView, EmpireId, PlayerAction, PlayerView, RaceId, ShipCounts, ValidationResult } from './types';
 
 /** Wird bei inkompatiblen Änderungen am Protokoll oder an der PlayerView erhöht. */
-export const PROTOCOL_VERSION = 2;
+export const PROTOCOL_VERSION = 3;
 
 /** Längste Chatnachricht in Zeichen (nach dem Bereinigen). */
 export const MAX_CHAT_MESSAGE_LENGTH = 300;
@@ -35,7 +35,9 @@ export type ClientMessage =
   /** `action.empireId` wird vom Server durch das Imperium der Verbindung ersetzt. */
   | { type: 'ACTION'; requestId: number; action: PlayerAction }
   /** Chatnachricht an alle Spieler der Partie; der Server bereinigt den Text. */
-  | { type: 'CHAT_SEND'; text: string };
+  | { type: 'CHAT_SEND'; text: string }
+  /** Eingriff der Spielleitung; der Server prüft, ob die Verbindung Admin-Rechte hat. */
+  | { type: 'ADMIN_ACTION'; requestId: number; action: AdminAction };
 
 // ---------------------------------------------------------------------------
 // Server → Client
@@ -56,7 +58,9 @@ export type ProtocolErrorCode =
   /** zu viele Chatnachrichten in kurzer Zeit; die Nachricht wurde verworfen */
   | 'CHAT_RATE_LIMITED'
   /** Chatnachricht leer oder zu lang */
-  | 'INVALID_CHAT';
+  | 'INVALID_CHAT'
+  /** Admin-Nachricht ohne Admin-Recht */
+  | 'NOT_ADMIN';
 
 export type ServerMessage =
   | {
@@ -68,6 +72,8 @@ export type ServerMessage =
       tickIntervalMs: number;
       /** Millisekunden bis zum nächsten Tick (relativ, damit Uhrabweichungen keine Rolle spielen) */
       msUntilNextTick: number;
+      /** Verbindung hat Admin-Rechte (Serverkonfiguration ADMIN_EMPIRES) */
+      admin: boolean;
     }
   | { type: 'TICK_UPDATE'; view: PlayerView; msUntilNextTick: number }
   | { type: 'STATE_UPDATE'; view: PlayerView }
@@ -75,7 +81,10 @@ export type ServerMessage =
   | { type: 'ERROR'; code: ProtocolErrorCode }
   /** die letzten Nachrichten, direkt nach WELCOME (auch beim Wiederverbinden) */
   | { type: 'CHAT_HISTORY'; messages: ChatMessage[] }
-  | { type: 'CHAT_MESSAGE'; message: ChatMessage };
+  | { type: 'CHAT_MESSAGE'; message: ChatMessage }
+  /** nur an Admins: alle Imperien mit ihren Werten (nach dem Beitritt, jedem Tick und jeder Änderung) */
+  | { type: 'ADMIN_STATE'; admin: AdminView }
+  | { type: 'ADMIN_RESULT'; requestId: number; result: ValidationResult };
 
 // ---------------------------------------------------------------------------
 // Prüfung eingehender Nachrichten
@@ -95,7 +104,7 @@ function isFiniteNumber(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value);
 }
 
-/** Schiffsliste: Objekt aus Zahlen. Ob Typen und Anzahlen gültig sind, prüft validateAction. */
+/** Zählliste (Schiffe, bei Admin-Aktionen auch Einrichtungen): Objekt aus Zahlen. Ob Schlüssel und Anzahlen gültig sind, prüfen validateAction bzw. validateAdminAction. */
 function parseShips(value: unknown): ShipCounts | null {
   if (!isRecord(value)) return null;
   const ships: Record<string, number> = {};
@@ -146,6 +155,34 @@ export function parseAction(value: unknown): PlayerAction | null {
   }
 }
 
+/** Optionale Zahl: fehlt (undefined) oder ist eine endliche Zahl; sonst ungültig. */
+function optionalNumber(value: unknown): { ok: true; value: number | undefined } | { ok: false } {
+  if (value === undefined) return { ok: true, value: undefined };
+  return isFiniteNumber(value) ? { ok: true, value } : { ok: false };
+}
+
+/**
+ * Prüft die Struktur einer Admin-Aktion und baut sie neu auf; unbekannte Felder fallen weg.
+ * Ob die Werte erlaubt sind, prüft validateAdminAction, ob die Verbindung Admin ist, der Server.
+ */
+export function parseAdminAction(value: unknown): AdminAction | null {
+  if (!isRecord(value) || value.type !== 'ADMIN_SET_EMPIRE' || !isString(value.targetId) || !isRecord(value.changes)) return null;
+  const raw = value.changes;
+  const changes: AdminEmpireChanges = {};
+  for (const key of ['credits', 'titanium', 'quadrants'] as const) {
+    const parsed = optionalNumber(raw[key]);
+    if (!parsed.ok) return null;
+    if (parsed.value !== undefined) changes[key] = parsed.value;
+  }
+  for (const key of ['buildings', 'ships'] as const) {
+    if (raw[key] === undefined) continue;
+    const counts = parseShips(raw[key]);
+    if (!counts) return null;
+    changes[key] = counts as never;
+  }
+  return { type: 'ADMIN_SET_EMPIRE', targetId: value.targetId, changes };
+}
+
 /** Bereinigt einen Imperiumsnamen; null, wenn er leer oder zu lang ist. */
 export function normalizeEmpireName(name: string): string | null {
   // Steuerzeichen entfernen, Leerraum zusammenfassen
@@ -189,6 +226,11 @@ export function parseClientMessage(value: unknown): ClientMessage | null {
     }
     case 'CHAT_SEND':
       return isString(value.text) ? { type: 'CHAT_SEND', text: value.text } : null;
+    case 'ADMIN_ACTION': {
+      if (!isFiniteNumber(value.requestId)) return null;
+      const action = parseAdminAction(value.action);
+      return action ? { type: 'ADMIN_ACTION', requestId: value.requestId, action } : null;
+    }
     default:
       return null;
   }
@@ -197,6 +239,6 @@ export function parseClientMessage(value: unknown): ClientMessage | null {
 /** Liest eine Server-Nachricht (Client-Seite); prüft nur den Typ, der Server gilt als vertrauenswürdig. */
 export function parseServerMessage(value: unknown): ServerMessage | null {
   if (!isRecord(value) || !isString(value.type)) return null;
-  const known = ['WELCOME', 'TICK_UPDATE', 'STATE_UPDATE', 'ACTION_RESULT', 'ERROR', 'CHAT_HISTORY', 'CHAT_MESSAGE'];
+  const known = ['WELCOME', 'TICK_UPDATE', 'STATE_UPDATE', 'ACTION_RESULT', 'ERROR', 'CHAT_HISTORY', 'CHAT_MESSAGE', 'ADMIN_STATE', 'ADMIN_RESULT'];
   return known.includes(value.type) ? (value as unknown as ServerMessage) : null;
 }

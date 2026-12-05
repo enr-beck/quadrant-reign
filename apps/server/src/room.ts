@@ -4,10 +4,12 @@
  */
 import {
   addEmpire,
+  applyAdminAction,
   AI_EMPIRE_NAMES,
   advanceTick,
   applyAction,
   createInitialState,
+  getAdminView,
   getPlayerView,
   migrateState,
   normalizeChatText,
@@ -16,6 +18,9 @@ import {
   RACES,
   runAiTurns,
   validateAction,
+  validateAdminAction,
+  type AdminAction,
+  type AdminView,
   type ChatMessage,
   type EmpireId,
   type GameState,
@@ -146,6 +151,17 @@ export class GameRoom {
     const result = validateAction(this.gameState, own);
     if (result.ok) this.gameState = applyAction(this.gameState, own);
     return result;
+  }
+
+  /** Eingriff der Spielleitung; ob der Absender Admin ist, prüft der Server. */
+  adminAct(action: AdminAction): ValidationResult {
+    const result = validateAdminAction(this.gameState, action);
+    if (result.ok) this.gameState = applyAdminAction(this.gameState, action);
+    return result;
+  }
+
+  adminView(): AdminView {
+    return getAdminView(this.gameState);
   }
 
   /** Ein Spielzug: erst ziehen die KI-Imperien, dann wird der Tick berechnet. */

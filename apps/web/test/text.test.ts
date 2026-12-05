@@ -120,6 +120,7 @@ describe('zusammengesetzte Texte', () => {
       TOO_MANY_EMPIRES: true,
       CHAT_RATE_LIMITED: true,
       INVALID_CHAT: true,
+      NOT_ADMIN: true,
     };
     for (const code of Object.keys(codes)) {
       expect(codeText(DE, code)).not.toBe(code);

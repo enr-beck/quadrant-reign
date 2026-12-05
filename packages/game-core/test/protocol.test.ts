@@ -6,6 +6,7 @@ import {
   normalizeChatText,
   normalizeEmpireName,
   parseAction,
+  parseAdminAction,
   parseClientMessage,
   parseServerMessage,
   PROTOCOL_VERSION,
@@ -159,5 +160,52 @@ describe('Chat', () => {
     expect(normalizeChatText('x'.repeat(MAX_CHAT_MESSAGE_LENGTH))).toHaveLength(MAX_CHAT_MESSAGE_LENGTH);
     expect(normalizeChatText('x'.repeat(MAX_CHAT_MESSAGE_LENGTH + 1))).toBeNull();
     expect(normalizeChatText('👋'.repeat(MAX_CHAT_MESSAGE_LENGTH))).not.toBeNull();
+  });
+});
+
+describe('Admin-Nachrichten', () => {
+  const action = { type: 'ADMIN_SET_EMPIRE', targetId: 'empire-05', changes: { quadrants: 1597 } };
+
+  it('ADMIN_ACTION mit Admin-Aktion; unbekannte Felder fallen weg', () => {
+    expect(parseClientMessage({ type: 'ADMIN_ACTION', requestId: 3, action: { ...action, extra: 1 } })).toEqual({
+      type: 'ADMIN_ACTION',
+      requestId: 3,
+      action,
+    });
+    const full = parseAdminAction({
+      type: 'ADMIN_SET_EMPIRE',
+      targetId: 'empire-05',
+      changes: { credits: 1, titanium: 2, quadrants: 3, buildings: { dock: 4 }, ships: { terranFrigate: 5 }, research: { x: 1 } },
+    });
+    expect(full).toEqual({
+      type: 'ADMIN_SET_EMPIRE',
+      targetId: 'empire-05',
+      changes: { credits: 1, titanium: 2, quadrants: 3, buildings: { dock: 4 }, ships: { terranFrigate: 5 } },
+    });
+  });
+
+  it('lehnt falsche Struktur ab (Werte selbst prüft validateAdminAction)', () => {
+    expect(parseClientMessage({ type: 'ADMIN_ACTION', action })).toBeNull();
+    expect(parseAdminAction({ ...action, type: 'BUILD' })).toBeNull();
+    expect(parseAdminAction({ ...action, targetId: 5 })).toBeNull();
+    expect(parseAdminAction({ ...action, changes: null })).toBeNull();
+    expect(parseAdminAction({ ...action, changes: { credits: '5' } })).toBeNull();
+    expect(parseAdminAction({ ...action, changes: { buildings: { dock: 'x' } } })).toBeNull();
+    expect(parseAdminAction({ ...action, changes: { ships: [1] } })).toBeNull();
+    // negative oder krumme Zahlen sind Struktur-gültig, validateAdminAction lehnt sie ab
+    expect(parseAdminAction({ ...action, changes: { credits: -1 } })).not.toBeNull();
+  });
+
+  it('Schlüssel "__proto__" in Zähllisten bleibt eine eigene Eigenschaft', () => {
+    const parsed = parseAdminAction(JSON.parse('{"type":"ADMIN_SET_EMPIRE","targetId":"e","changes":{"buildings":{"__proto__":{"x":1}}}}'));
+    expect(parsed).toBeNull();
+    const counted = parseAdminAction(JSON.parse('{"type":"ADMIN_SET_EMPIRE","targetId":"e","changes":{"buildings":{"__proto__":1}}}'));
+    expect(Object.prototype.hasOwnProperty.call(counted!.changes.buildings, '__proto__')).toBe(true);
+    expect(Object.getPrototypeOf(counted!.changes.buildings)).toBe(Object.prototype);
+  });
+
+  it('Server-Nachrichten ADMIN_STATE und ADMIN_RESULT sind bekannt', () => {
+    expect(parseServerMessage({ type: 'ADMIN_STATE', admin: { tick: 1, empires: [] } })).not.toBeNull();
+    expect(parseServerMessage({ type: 'ADMIN_RESULT', requestId: 1, result: { ok: true } })).not.toBeNull();
   });
 });

@@ -49,6 +49,8 @@ export interface GameServerOptions {
   tickIntervalMs: number;
   room: GameRoom;
   security?: Partial<SecurityOptions>;
+  /** Imperien mit Admin-Rechten; ohne Angabe keine */
+  adminEmpires?: Iterable<EmpireId>;
   /** Wird nach jeder Änderung am Spielstand aufgerufen (Speichern) */
   onChange?: (room: GameRoom) => void;
   now?: () => number;
@@ -91,6 +93,8 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
   const now = options.now ?? Date.now;
   const log = options.log ?? (() => {});
   const onChange = options.onChange ?? (() => {});
+  const adminEmpires = new Set(options.adminEmpires ?? []);
+  const isAdmin = (empireId: EmpireId | null): empireId is EmpireId => empireId !== null && adminEmpires.has(empireId);
 
   const clients = new Map<WebSocket, Connection>();
   const connections = new ConnectionCounter();
@@ -141,6 +145,17 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     }
   }
 
+  /** Schickt allen verbundenen Admins die aktuelle Übersicht. */
+  function broadcastAdmin(): void {
+    if (adminEmpires.size === 0) return;
+    let admin: ReturnType<GameRoom['adminView']> | null = null;
+    for (const [socket, conn] of clients) {
+      if (!isAdmin(conn.empireId)) continue;
+      admin ??= room.adminView();
+      send(socket, { type: 'ADMIN_STATE', admin });
+    }
+  }
+
   function runTick(): void {
     try {
       room.tick();
@@ -150,6 +165,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     }
     nextTickAt = now() + tickIntervalMs;
     broadcast((id) => ({ type: 'TICK_UPDATE', view: room.view(id), msUntilNextTick: tickIntervalMs }));
+    broadcastAdmin();
   }
 
   function schedule(): void {
@@ -192,13 +208,16 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
       view: room.view(result.empireId),
       tickIntervalMs,
       msUntilNextTick: Math.max(0, nextTickAt - now()),
+      admin: isAdmin(result.empireId),
     });
     send(socket, { type: 'CHAT_HISTORY', messages: room.chatHistory() });
+    if (isAdmin(result.empireId)) send(socket, { type: 'ADMIN_STATE', admin: room.adminView() });
     if (!result.rejoined) {
       log(`Beitritt: ${result.empireId}`);
       onChange(room);
       // Das neue Imperium erscheint bei allen anderen in der Galaxie.
       broadcast((id) => ({ type: 'STATE_UPDATE', view: room.view(id) }), socket);
+      broadcastAdmin();
     }
   }
 
@@ -216,6 +235,30 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     if (result.ok) {
       onChange(room);
       broadcast((id) => ({ type: 'STATE_UPDATE', view: room.view(id) }));
+      broadcastAdmin();
+    }
+  }
+
+  function handleAdmin(socket: WebSocket, conn: Connection, msg: Extract<ClientMessage, { type: 'ADMIN_ACTION' }>): void {
+    const empireId = conn.empireId;
+    if (empireId === null) return sendError(socket, 'NOT_JOINED');
+    if (!isAdmin(empireId)) {
+      log(`Admin-Aktion abgelehnt (kein Admin): ${empireId} (${conn.ip})`);
+      return sendError(socket, 'NOT_ADMIN');
+    }
+    let result;
+    try {
+      result = room.adminAct(msg.action);
+    } catch (error) {
+      log(`Fehler bei Admin-Aktion ${msg.action.type}: ${String(error)}`);
+      result = { ok: false as const, reason: 'UNKNOWN_ACTION' };
+    }
+    send(socket, { type: 'ADMIN_RESULT', requestId: msg.requestId, result });
+    if (result.ok) {
+      log(`Admin ${empireId} ändert ${msg.action.targetId}: ${JSON.stringify(msg.action.changes)}`);
+      onChange(room);
+      broadcast((id) => ({ type: 'STATE_UPDATE', view: room.view(id) }));
+      broadcastAdmin();
     }
   }
 
@@ -272,6 +315,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
       if (!msg) return sendError(socket, 'INVALID_MESSAGE');
       if (msg.type === 'JOIN') handleJoin(socket, conn, msg);
       else if (msg.type === 'CHAT_SEND') handleChat(socket, conn, msg);
+      else if (msg.type === 'ADMIN_ACTION') handleAdmin(socket, conn, msg);
       else handleAction(socket, conn, msg);
     });
     socket.on('close', () => {

@@ -138,6 +138,8 @@ export const en: Messages = {
     MARKET_PRICE_LIMIT: 'Amount too large – the price would exceed its limit',
     NOT_ENOUGH_SPIES: 'Not enough spy ships',
     NO_SPY_ACTIONS_LEFT: 'No spy actions left this tick',
+    INVALID_VALUE: 'Whole numbers from 0 (quadrants from 1) up to 1 trillion only',
+    NO_CHANGES: 'No changes',
   },
 
   online: {
@@ -155,6 +157,7 @@ export const en: Messages = {
     TOO_MANY_EMPIRES: 'Too many empires were founded from your address recently – please try again later',
     CHAT_RATE_LIMITED: 'Too many chat messages in a short time – please wait a moment',
     INVALID_CHAT: 'The chat message is empty or too long',
+    NOT_ADMIN: 'No admin rights',
   },
 
   missions: {
@@ -183,6 +186,7 @@ export const en: Messages = {
     spyIncidentUnknown: (mission: string) => `Hostile ${mission.toLowerCase()} detected – culprit unknown`,
     spyIncidentRepelled: (mission: string, attacker: string | null) =>
       attacker ? `${mission} by ${attacker} repelled` : `${mission} repelled`,
+    adminAdjusted: 'The game admin has adjusted your empire',
   },
 
   app: {
@@ -198,6 +202,7 @@ export const en: Messages = {
       news: 'News',
       reports: 'Reports',
       chat: 'Chat',
+      admin: 'Admin',
     },
     tabsLabel: 'Views',
     leave: 'Leave game',
@@ -624,6 +629,34 @@ export const en: Messages = {
     unreadHint: (n: N) => `${n} unread chat message(s)`,
   },
 
+  admin: {
+    intro: 'Every empire in this game. Choose an empire to change its values. Every change is logged on the server and reported to the empire as an event.',
+    noAccess: 'You do not have admin rights for this view.',
+    loading: 'Loading the overview …',
+    missing: 'This empire does not exist.',
+    tick: (tick: N) => `Tick ${tick}`,
+    empire: 'Empire',
+    race: 'Race',
+    points: 'Points',
+    quadrants: 'Quadrants',
+    ships: 'Ships',
+    ai: 'AI',
+    quadrantsValue: (total: N, free: N) => `${total} (${free} free)`,
+    shipsValue: (home: N, away: N) => `${home} + ${away} away`,
+    editTitle: (name: string) => `Admin: ${name}`,
+    back: 'All empires',
+    summary: (race: string, id: string, free: N, used: N, capacity: N, away: N) =>
+      `${race} · ${id} · ${free} free quadrants · capacity ${used}/${capacity} · ${away} ships away`,
+    resources: 'Resources & quadrants',
+    buildings: 'Facilities',
+    homeShips: 'Ships in the home sector',
+    hint: 'The fields show the current values. Only changed fields are set, as the new value (not as an addition). Facilities need free quadrants; ship capacity may be exceeded.',
+    save: 'Save changes',
+    saving: 'Saving …',
+    reset: 'Reset',
+    saved: 'Saved.',
+  },
+
   update: {
     label: 'New version',
     title: 'A new version is available.',
@@ -641,6 +674,14 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.22.0': {
+        title: 'Admin view for online games',
+        items: [
+          added('New “Admin” tab for the game admin of an online game: every empire with its points, resources, quadrants and ships at a glance.'),
+          added('The game admin can set the credits, titanium, quadrants, facilities and ships of an empire. The server decides who is admin; everyone else does not see the tab.'),
+          added('If the game admin changes your empire, it appears in your events.'),
+        ],
+      },
       '0.21.0': {
         title: 'Links to reports and news',
         items: [

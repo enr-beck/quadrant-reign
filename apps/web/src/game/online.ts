@@ -5,6 +5,7 @@
 import {
   CLOSE_CODE_REPLACED,
   PROTOCOL_VERSION,
+  type AdminView,
   type ChatMessage,
   type ClientMessage,
   type EmpireId,
@@ -12,6 +13,7 @@ import {
   type ProtocolErrorCode,
   type RaceId,
   type ServerMessage,
+  type ValidationResult,
 } from '@quadrant-reign/game-core';
 import { mergeChat } from './chat';
 import type { StorageLike } from './persistence';
@@ -96,6 +98,12 @@ export interface OnlineState {
   retries: number;
   /** Chat der Partie, älteste zuerst */
   chat: ChatMessage[];
+  /** Verbindung hat Admin-Rechte (vom Server bestimmt) */
+  admin: boolean;
+  /** Übersicht aller Imperien, nur für Admins */
+  adminView: AdminView | null;
+  /** Ergebnis der letzten Admin-Aktion */
+  adminResult: { requestId: number; result: ValidationResult } | null;
 }
 
 export const INITIAL_ONLINE_STATE: OnlineState = {
@@ -110,6 +118,9 @@ export const INITIAL_ONLINE_STATE: OnlineState = {
   notice: null,
   retries: 0,
   chat: [],
+  admin: false,
+  adminView: null,
+  adminResult: null,
 };
 
 export type OnlineEvent =
@@ -152,6 +163,8 @@ export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineSta
             nextTickAt: event.receivedAt + msg.msUntilNextTick,
             error: null,
             retries: 0,
+            admin: msg.admin,
+            adminView: msg.admin ? state.adminView : null,
           };
         case 'TICK_UPDATE':
           return { ...state, view: msg.view, nextTickAt: event.receivedAt + msg.msUntilNextTick };
@@ -167,6 +180,10 @@ export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineSta
           return { ...state, chat: mergeChat(state.chat, msg.messages, true) };
         case 'CHAT_MESSAGE':
           return { ...state, chat: mergeChat(state.chat, [msg.message], false) };
+        case 'ADMIN_STATE':
+          return state.admin ? { ...state, adminView: msg.admin } : state;
+        case 'ADMIN_RESULT':
+          return { ...state, adminResult: { requestId: msg.requestId, result: msg.result } };
       }
     }
   }

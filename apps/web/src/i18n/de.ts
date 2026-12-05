@@ -170,6 +170,8 @@ export const de = {
     MARKET_PRICE_LIMIT: 'Zu große Menge – der Kurs würde seine Grenze überschreiten',
     NOT_ENOUGH_SPIES: 'Nicht genug Spionageschiffe',
     NO_SPY_ACTIONS_LEFT: 'Keine Spionageaktion mehr in diesem Tick',
+    INVALID_VALUE: 'Nur ganze Zahlen ab 0 (Quadranten ab 1) bis 1 Billion',
+    NO_CHANGES: 'Keine Änderungen',
   } satisfies Record<Reason, string>,
 
   online: {
@@ -187,6 +189,7 @@ export const de = {
     TOO_MANY_EMPIRES: 'Von deiner Adresse wurden zuletzt zu viele Imperien gegründet – bitte später erneut versuchen',
     CHAT_RATE_LIMITED: 'Zu viele Chatnachrichten in kurzer Zeit – bitte kurz warten',
     INVALID_CHAT: 'Die Chatnachricht ist leer oder zu lang',
+    NOT_ADMIN: 'Keine Admin-Rechte',
   } satisfies Record<OnlineError | 'NOT_CONNECTED', string>,
 
   missions: {
@@ -215,6 +218,7 @@ export const de = {
     spyIncidentUnknown: (mission: string) => `Feindliche ${mission} bemerkt – Täter unbekannt`,
     spyIncidentRepelled: (mission: string, attacker: string | null) =>
       attacker ? `${mission} von ${attacker} abgewehrt` : `${mission} abgewehrt`,
+    adminAdjusted: 'Die Spielleitung hat dein Imperium angepasst',
   },
 
   app: {
@@ -230,6 +234,7 @@ export const de = {
       news: 'Neuigkeiten',
       reports: 'Berichte',
       chat: 'Chat',
+      admin: 'Admin',
     },
     tabsLabel: 'Ansichten',
     leave: 'Partie verlassen',
@@ -656,6 +661,34 @@ export const de = {
     unreadHint: (n: N) => `${n} ungelesene Chatnachricht(en)`,
   },
 
+  admin: {
+    intro: 'Alle Imperien der Partie. Wähle ein Imperium, um seine Werte zu ändern. Jede Änderung wird auf dem Server protokolliert und dem Imperium als Ereignis gemeldet.',
+    noAccess: 'Für diese Ansicht fehlen die Admin-Rechte.',
+    loading: 'Übersicht wird geladen …',
+    missing: 'Dieses Imperium gibt es nicht.',
+    tick: (tick: N) => `Tick ${tick}`,
+    empire: 'Imperium',
+    race: 'Rasse',
+    points: 'Punkte',
+    quadrants: 'Quadranten',
+    ships: 'Schiffe',
+    ai: 'KI',
+    quadrantsValue: (total: N, free: N) => `${total} (${free} frei)`,
+    shipsValue: (home: N, away: N) => `${home} + ${away} unterwegs`,
+    editTitle: (name: string) => `Admin: ${name}`,
+    back: 'Alle Imperien',
+    summary: (race: string, id: string, free: N, used: N, capacity: N, away: N) =>
+      `${race} · ${id} · ${free} freie Quadranten · Kapazität ${used}/${capacity} · ${away} Schiffe unterwegs`,
+    resources: 'Ressourcen & Quadranten',
+    buildings: 'Einrichtungen',
+    homeShips: 'Schiffe im Heimatsektor',
+    hint: 'Die Felder zeigen die aktuellen Werte. Gesetzt werden nur geänderte Felder, als neuer Wert (nicht als Zuschlag). Einrichtungen brauchen freie Quadranten; die Schiffskapazität darf überschritten werden.',
+    save: 'Änderungen speichern',
+    saving: 'Wird gespeichert …',
+    reset: 'Zurücksetzen',
+    saved: 'Gespeichert.',
+  },
+
   update: {
     label: 'Neue Version',
     title: 'Eine neue Version ist verfügbar.',
@@ -673,6 +706,14 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.22.0': {
+        title: 'Admin-Ansicht für Online-Partien',
+        items: [
+          added('Neuer Reiter „Admin“ für die Spielleitung einer Online-Partie: alle Imperien mit Punkten, Ressourcen, Quadranten und Schiffen auf einen Blick.'),
+          added('Die Spielleitung kann Credits, Titanium, Quadranten, Einrichtungen und Schiffe eines Imperiums setzen. Wer Admin ist, legt der Server fest; für alle anderen gibt es den Reiter nicht.'),
+          added('Ändert die Spielleitung dein Imperium, steht das unter deinen Ereignissen.'),
+        ],
+      },
       '0.21.0': {
         title: 'Links zu Berichten und Neuigkeiten',
         items: [

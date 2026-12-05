@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { parseServerMessage, validateActionInView, type PlayerAction, type ValidationResult } from '@quadrant-reign/game-core';
+import { parseServerMessage, validateActionInView, type AdminAction, type PlayerAction, type ValidationResult } from '@quadrant-reign/game-core';
 import {
   clearOnlineRecord,
   INITIAL_ONLINE_STATE,
@@ -22,7 +22,7 @@ import {
   unreadChat,
   type ChatPrefs,
 } from './chat';
-import { browserStorage, type ChatApi, type GameApi } from './useGame';
+import { browserStorage, type AdminApi, type ChatApi, type GameApi } from './useGame';
 
 /** Ablehnungsgrund, wenn gerade keine Verbindung besteht (nur im Frontend). */
 export const NOT_CONNECTED = 'NOT_CONNECTED';
@@ -204,6 +204,20 @@ export function useOnlineGame(): OnlineController {
     return true;
   }, []);
 
+  const sendAdmin = useCallback((action: AdminAction): number | null => {
+    const socket = socketRef.current;
+    if (stateRef.current.phase !== 'joined' || !socket || socket.readyState !== WebSocket.OPEN) return null;
+    requestIdRef.current += 1;
+    socket.send(JSON.stringify({ type: 'ADMIN_ACTION', requestId: requestIdRef.current, action }));
+    return requestIdRef.current;
+  }, []);
+
+  const { admin: isAdmin, adminView, adminResult } = state;
+  const admin = useMemo<AdminApi | null>(
+    () => (isAdmin ? { view: adminView, lastResult: adminResult, send: sendAdmin } : null),
+    [isAdmin, adminView, adminResult, sendAdmin],
+  );
+
   const chatMessages = state.chat;
   const chatSelf = state.playerId;
   const chat = useMemo<ChatApi>(
@@ -236,10 +250,11 @@ export function useOnlineGame(): OnlineController {
               notice: state.notice,
               dismissNotice,
               chat,
+              admin,
             },
           }
         : null,
-    [live, state, check, dispatch, dismissNotice, chat],
+    [live, state, check, dispatch, dismissNotice, chat, admin],
   );
 
   return { game, state, savedRecord, join, resume, leave, forget };

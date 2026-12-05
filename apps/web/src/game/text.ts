@@ -167,6 +167,8 @@ export function describeEvent(i18n: I18n, names: NameSource, event: GameEvent): 
       const target = def ? missionTarget(def.goal) : 0;
       return t.questCompleted(m.quests.items[event.mission].title(fmt(target)), resourcesText(i18n, event.reward));
     }
+    case 'ADMIN_ADJUSTED':
+      return t.adminAdjusted;
   }
 }
 

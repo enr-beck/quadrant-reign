@@ -286,3 +286,29 @@ describe('readConfig', () => {
     expect(() => readConfig({ TLS_CERT_FILE: 'c.pem' })).toThrow(/TLS/);
   });
 });
+
+describe('GameRoom – Admin', () => {
+  it('wendet gültige Admin-Aktionen an und lehnt ungültige ab', () => {
+    const r = room();
+    const { empireId } = r.join('Test', 'collective') as { empireId: string };
+    const quadrants = r.state.empires[empireId]!.quadrants;
+    expect(r.adminAct({ type: 'ADMIN_SET_EMPIRE', targetId: empireId, changes: { quadrants: quadrants + 1000 } })).toEqual({ ok: true });
+    expect(r.state.empires[empireId]!.quadrants).toBe(quadrants + 1000);
+    expect(r.adminAct({ type: 'ADMIN_SET_EMPIRE', targetId: empireId, changes: { credits: -1 } })).toEqual({ ok: false, reason: 'INVALID_VALUE' });
+    expect(r.state.empires[empireId]!.resources.credits).toBeGreaterThanOrEqual(0);
+  });
+
+  it('Übersicht enthält alle Imperien', () => {
+    const r = room();
+    r.join('Test', 'terran');
+    expect(r.adminView().empires.map((e) => e.id).sort()).toEqual(['empire-01', 'empire-02', 'empire-03', 'empire-04']);
+  });
+});
+
+describe('readConfig – Admin', () => {
+  it('liest ADMIN_EMPIRES als Liste ohne Doppelte', () => {
+    expect(readConfig({}).adminEmpires).toEqual([]);
+    expect(readConfig({ ADMIN_EMPIRES: ' empire-04, empire-07 ,empire-04,' }).adminEmpires).toEqual(['empire-04', 'empire-07']);
+    expect(() => readConfig({ ADMIN_EMPIRES: 'Cap' })).toThrow(/ADMIN_EMPIRES/);
+  });
+});

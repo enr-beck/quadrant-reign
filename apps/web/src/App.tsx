@@ -11,7 +11,8 @@ import { hasUnseenNews, LATEST_VERSION, loadSeenVersion, markNewsSeen } from './
 import { routeHash, useRoute } from './route';
 import { useUpdateCheck } from './update';
 import { useSettings } from './useSettings';
-import { ONLINE_ONLY_TABS, TAB_IDS, type Navigate, type TabId } from './tabs';
+import { ADMIN_ONLY_TABS, ONLINE_ONLY_TABS, TAB_IDS, type Navigate, type TabId } from './tabs';
+import { Admin } from './views/Admin';
 import { Chat } from './views/Chat';
 import { Galaxy } from './views/Galaxy';
 import { Help } from './views/Help';
@@ -43,6 +44,7 @@ const VIEWS: Record<TabId, ViewComponent> = {
   help: Help,
   news: News,
   chat: Chat,
+  admin: Admin,
 };
 const TABS = TAB_IDS.map((id) => ({ id, View: VIEWS[id] }));
 
@@ -142,8 +144,11 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
     );
   }
 
-  // Reiter nur für Online-Partien (Chat) fehlen im Einzelspiel; ein solcher Reiter fällt dann auf die Übersicht zurück
-  const tabs = game.online ? TABS : TABS.filter((t) => !ONLINE_ONLY_TABS.includes(t.id));
+  // Reiter nur für Online-Partien (Chat) fehlen im Einzelspiel, der Admin-Reiter fehlt ohne Admin-Recht;
+  // ein solcher Reiter fällt dann auf die Übersicht zurück
+  const tabs = TABS.filter(
+    (t) => (game.online || !ONLINE_ONLY_TABS.includes(t.id)) && (game.online?.admin || !ADMIN_ONLY_TABS.includes(t.id)),
+  );
   const { View } = tabs.find((t) => t.id === tab) ?? tabs[0]!;
   const current = tabs.some((t) => t.id === tab) ? tab : tabs[0]!.id;
   const chatUnread = game.online?.chat.unread ?? 0;

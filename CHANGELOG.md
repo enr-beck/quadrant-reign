@@ -4,6 +4,23 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Every completed phase from [planning/plan.md](planning/plan.md) is a version `0.<phase>.0`. Smaller changes between two phases belong to the previous version. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.22.0] - 2026-12-06
+
+### Added
+- **Admin view for online games:** a new tab “Admin” (`#admin`) for admin connections only.
+  - A table of every empire with race, AI or player, points, credits, titanium, quadrants (with free ones) and ships (home and away).
+  - Each empire opens an editor at `#admin/<empire id>`. It is prefilled with the current values; only changed fields are sent, as absolute values.
+  - Credits, titanium, quadrants, facilities and ships in the home sector can be set. Values are whole numbers from 0 to 10¹² (quadrants from 1). Quadrants must cover built and queued facilities; ship capacity may be exceeded.
+  - The changed empire gets an event “The game admin has adjusted your empire”.
+- **Server:** `ADMIN_EMPIRES` (comma-separated empire ids, e.g. `empire-04`; default none) names the admin empires. The server checks every admin message, logs each change with admin, target and values, saves, and sends the new view to everyone.
+
+### Changed
+- **Protocol version 3:** `WELCOME` carries `admin`; new messages `ADMIN_ACTION`, `ADMIN_RESULT`, `ADMIN_STATE` and the error `NOT_ADMIN`. Server and web interface must be updated together.
+
+### Technical
+- game-core: `AdminAction` is separate from `PlayerAction`, with `validateAdminAction`, `applyAdminAction` and `getAdminView` in `admin.ts`; the limit is `ADMIN_MAX_VALUE` in `constants.ts`.
+- The browser tests start a second game server (port 8789) on which every joining empire is admin.
+
 ## [0.21.0] - 2026-12-06
 
 ### Added

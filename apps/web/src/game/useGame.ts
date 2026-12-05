@@ -5,6 +5,8 @@ import {
   getPlayerView,
   runAiTurns,
   validateAction,
+  type AdminAction,
+  type AdminView,
   type ChatMessage,
   type EmpireId,
   type PlayerAction,
@@ -39,6 +41,18 @@ export interface OnlineInfo {
   notice: string | null;
   dismissNotice: () => void;
   chat: ChatApi;
+  /** nur gesetzt, wenn der Server diese Verbindung als Admin führt */
+  admin: AdminApi | null;
+}
+
+/** Admin-Zugang einer Online-Partie; Rechte prüft allein der Server. */
+export interface AdminApi {
+  /** Übersicht aller Imperien (null, bis der Server sie geschickt hat) */
+  view: AdminView | null;
+  /** Ergebnis der letzten Admin-Aktion */
+  lastResult: { requestId: number; result: ValidationResult } | null;
+  /** Schickt eine Aktion; liefert die Anfrage-Nummer oder null ohne Verbindung */
+  send: (action: AdminAction) => number | null;
 }
 
 /** Chat der Online-Partie; Blockieren und Gelesen gelten nur in diesem Browser. */
