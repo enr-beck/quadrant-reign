@@ -14,7 +14,6 @@ import {
   type OnlineState,
 } from '../src/game/online';
 import type { StorageLike } from '../src/game/persistence';
-import { codeText } from '../src/game/text';
 
 function memoryStorage(): StorageLike & { data: Map<string, string> } {
   const data = new Map<string, string>();
@@ -175,11 +174,4 @@ describe('Hilfsfunktionen', () => {
     expect(defaultServerUrl({}, undefined)).toBe('ws://localhost:8787');
   });
 
-  it('codeText übersetzt Spiel- und Verbindungscodes', () => {
-    expect(codeText('INSUFFICIENT_CREDITS')).toBe('Nicht genug Credits');
-    expect(codeText('NOT_CONNECTED')).toBe('Keine Verbindung zum Server');
-    expect(codeText('GAME_FULL')).toBe('Die Partie ist voll');
-    expect(codeText('XYZ')).toBe('XYZ');
-    expect(codeText('toString')).toBe('toString');
-  });
 });

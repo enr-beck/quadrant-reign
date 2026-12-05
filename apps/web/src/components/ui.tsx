@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import type { PlayerAction, Resources } from '@quadrant-reign/game-core';
 import type { GameApi } from '../game/useGame';
-import { fmt, reasonText } from '../game/text';
+import { reasonText } from '../game/text';
+import { useI18n } from '../i18n/I18nContext';
 
 export function Panel({ title, children, aside }: { title: string; children: ReactNode; aside?: ReactNode }) {
   return (
@@ -29,8 +30,9 @@ export function ActionButton({
   showReason?: boolean;
   onDone?: () => void;
 }) {
+  const i18n = useI18n();
   const result = game.check(action);
-  const reason = reasonText(result);
+  const reason = reasonText(i18n, result);
   return (
     <span className="action">
       <button
@@ -79,11 +81,17 @@ export function NumberInput({
 
 /** Kostenanzeige; nicht bezahlbare Teile werden hervorgehoben. */
 export function Cost({ cost, available }: { cost: Resources; available: Resources }) {
+  const { fmt, m } = useI18n();
   return (
     <span className="cost">
-      <span className={cost.credits > available.credits ? 'short' : undefined}>{fmt(cost.credits)} Cr</span>
+      <span className={cost.credits > available.credits ? 'short' : undefined}>
+        {fmt(cost.credits)} {m.common.creditsShort}
+      </span>
       {cost.titanium > 0 && (
-        <span className={cost.titanium > available.titanium ? 'short' : undefined}> · {fmt(cost.titanium)} Ti</span>
+        <span className={cost.titanium > available.titanium ? 'short' : undefined}>
+          {' '}
+          · {fmt(cost.titanium)} {m.common.titaniumShort}
+        </span>
       )}
     </span>
   );

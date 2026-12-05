@@ -10,9 +10,11 @@ import {
 } from '@quadrant-reign/game-core';
 import { ActionButton, Cost, Meter, NumberInput, Panel } from '../components/ui';
 import type { GameApi } from '../game/useGame';
-import { fmt } from '../game/text';
+import { useI18n } from '../i18n/I18nContext';
 
 export function Shipyard({ game }: { game: GameApi }) {
+  const { m, fmt } = useI18n();
+  const t = m.shipyard;
   const { playerId, self: e } = game.view;
   const ownShips = SHIP_TYPE_IDS.filter((id) => SHIPS[id].race === e.race);
   const [counts, setCounts] = useState<Partial<Record<ShipTypeId, number>>>({});
@@ -21,32 +23,33 @@ export function Shipyard({ game }: { game: GameApi }) {
   const capacity = getShipCapacity(e);
   const inFleets = (id: ShipTypeId) => e.fleets.reduce((s, f) => s + (f.ships[id] ?? 0), 0);
   const inQueue = (id: ShipTypeId) => e.shipQueue.filter((o) => o.shipType === id).reduce((s, o) => s + o.count, 0);
+  const stat = (v: number) => (v ? fmt(v) : '–');
 
   return (
     <div className="grid">
       <Panel
-        title="Werft"
+        title={t.title}
         aside={
           <span className="capacity">
-            Kapazität {fmt(used)} / {fmt(capacity)} <Meter value={used} max={capacity} label="Schiffskapazität" />
+            {t.capacity(fmt(used), fmt(capacity))} <Meter value={used} max={capacity} label={t.capacityLabel} />
           </span>
         }
       >
         <table className="data">
           <thead>
             <tr>
-              <th>Schiff</th>
-              <th>Typ</th>
-              <th className="num">Angr.</th>
-              <th className="num">Vert.</th>
-              <th className="num">Spio-A.</th>
-              <th className="num">Spio-V.</th>
-              <th>Kosten je Stück</th>
-              <th className="num">Bauzeit</th>
-              <th className="num">Heimat</th>
-              <th className="num">Unterwegs</th>
-              <th className="num">Im Bau</th>
-              <th>Anzahl</th>
+              <th>{t.ship}</th>
+              <th>{t.type}</th>
+              <th className="num">{t.attack}</th>
+              <th className="num">{t.defense}</th>
+              <th className="num">{t.spyAttack}</th>
+              <th className="num">{t.spyDefense}</th>
+              <th>{t.costEach}</th>
+              <th className="num">{t.buildTime}</th>
+              <th className="num">{t.home}</th>
+              <th className="num">{t.away}</th>
+              <th className="num">{t.queued}</th>
+              <th>{t.count}</th>
               <th />
             </tr>
           </thead>
@@ -56,23 +59,23 @@ export function Shipyard({ game }: { game: GameApi }) {
               const n = counts[id] ?? 1;
               return (
                 <tr key={id}>
-                  <td>{def.name}</td>
-                  <td className="dim">{def.kind === 'combat' ? 'Kampf' : 'Spionage'}</td>
-                  <td className="num">{def.attack || '–'}</td>
-                  <td className="num">{def.defense || '–'}</td>
-                  <td className="num">{def.spyAttack || '–'}</td>
-                  <td className="num">{def.spyDefense || '–'}</td>
+                  <td>{m.ships[id]}</td>
+                  <td className="dim">{def.kind === 'combat' ? t.combat : t.spy}</td>
+                  <td className="num">{stat(def.attack)}</td>
+                  <td className="num">{stat(def.defense)}</td>
+                  <td className="num">{stat(def.spyAttack)}</td>
+                  <td className="num">{stat(def.spyDefense)}</td>
                   <td><Cost cost={getShipCost(e, id, 1)} available={e.resources} /></td>
-                  <td className="num">{getShipBuildTicks(e, id)} T</td>
+                  <td className="num">{m.common.ticksShort(fmt(getShipBuildTicks(e, id)))}</td>
                   <td className="num">{fmt(e.ships[id] ?? 0)}</td>
                   <td className="num">{inFleets(id) ? fmt(inFleets(id)) : '–'}</td>
                   <td className="num">{inQueue(id) ? fmt(inQueue(id)) : '–'}</td>
                   <td>
-                    <NumberInput label={`Anzahl ${def.name}`} value={n} min={1} onChange={(v) => setCounts((c) => ({ ...c, [id]: v }))} />
+                    <NumberInput label={m.common.count(m.ships[id])} value={n} min={1} onChange={(v) => setCounts((c) => ({ ...c, [id]: v }))} />
                   </td>
                   <td className="actions">
                     <ActionButton game={game} action={{ type: 'BUILD_SHIPS', empireId: playerId, shipType: id, count: n }}>
-                      Bauen
+                      {m.common.build}
                     </ActionButton>
                   </td>
                 </tr>
@@ -80,9 +83,7 @@ export function Shipyard({ game }: { game: GameApi }) {
             })}
           </tbody>
         </table>
-        <p className="dim small">
-          Kosten enthalten Rassen- und Konstruktionshallen-Rabatte. Schiffe in Flotten und im Bau belegen ebenfalls Kapazität.
-        </p>
+        <p className="dim small">{t.note}</p>
       </Panel>
     </div>
   );

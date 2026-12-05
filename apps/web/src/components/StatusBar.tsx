@@ -9,43 +9,46 @@ import {
 } from '@quadrant-reign/game-core';
 import { AUTO_TICK_OPTIONS, type AutoTickSeconds } from '../game/persistence';
 import type { GameApi, LocalControls, OnlineInfo } from '../game/useGame';
-import { codeText, fmt } from '../game/text';
+import { codeText } from '../game/text';
+import { useI18n } from '../i18n/I18nContext';
 
 export function StatusBar({ game }: { game: GameApi }) {
+  const { m, fmt } = useI18n();
+  const t = m.status;
   const { view } = game;
   const e = view.self;
   const protectedNow = isNewbieProtected(view, e);
   return (
     <div className="statusbar">
       <div className="stat">
-        <span className="label">Tick</span>
+        <span className="label">{t.tick}</span>
         <span className="value">{fmt(view.tick)}</span>
       </div>
       <div className="stat">
-        <span className="label">Credits</span>
+        <span className="label">{m.common.credits}</span>
         <span className="value">{fmt(e.resources.credits)}</span>
         <span className="delta">+{fmt(getCreditsPerTick(e))}</span>
       </div>
       <div className="stat">
-        <span className="label">Titanium</span>
+        <span className="label">{m.common.titanium}</span>
         <span className="value">{fmt(e.resources.titanium)}</span>
         <span className="delta">+{fmt(getTitaniumPerTick(e))}</span>
       </div>
       <div className="stat">
-        <span className="label">Quadranten</span>
+        <span className="label">{t.quadrants}</span>
         <span className="value">{fmt(e.quadrants)}</span>
-        <span className="delta">{fmt(getFreeQuadrants(e))} frei</span>
+        <span className="delta">{t.free(fmt(getFreeQuadrants(e)))}</span>
       </div>
       <div className="stat">
-        <span className="label">Kapazität</span>
+        <span className="label">{t.capacity}</span>
         <span className="value">
           {fmt(getUsedCapacity(e))} / {fmt(getShipCapacity(e))}
         </span>
       </div>
       <div className="stat">
-        <span className="label">Schutz</span>
+        <span className="label">{t.protection}</span>
         <span className={protectedNow ? 'value good' : 'value'}>
-          {protectedNow ? `bis Tick ${e.protectedUntilTick}` : 'keiner'}
+          {protectedNow ? t.protectedUntil(fmt(e.protectedUntilTick)) : t.unprotected}
         </span>
       </div>
       {game.local && <LocalTickControls local={game.local} />}
@@ -55,17 +58,19 @@ export function StatusBar({ game }: { game: GameApi }) {
 }
 
 function LocalTickControls({ local }: { local: LocalControls }) {
+  const { m } = useI18n();
+  const t = m.status;
   return (
     <div className="controls">
       <button className="primary" onClick={local.nextTurn}>
-        Nächster Tick ▸
+        {t.nextTickButton}
       </button>
       <label className="autotick">
-        Auto
+        {t.auto}
         <select value={local.autoTickSeconds} onChange={(ev) => local.setAutoTick(Number(ev.target.value) as AutoTickSeconds)}>
           {AUTO_TICK_OPTIONS.map((s) => (
             <option key={s} value={s}>
-              {s === 0 ? 'aus' : `${s} s`}
+              {s === 0 ? t.autoOff : t.seconds(String(s))}
             </option>
           ))}
         </select>
@@ -85,23 +90,26 @@ function useSecondsUntil(target: number | null): number | null {
 }
 
 function OnlineTickInfo({ online }: { online: OnlineInfo }) {
+  const i18n = useI18n();
+  const { m, fmt } = i18n;
+  const t = m.status;
   const seconds = useSecondsUntil(online.nextTickAt);
   return (
     <div className="controls online">
       <div className="stat">
-        <span className="label">Nächster Tick</span>
-        <span className="value" aria-label="Sekunden bis zum nächsten Tick">
-          {seconds === null ? '–' : `${seconds} s`}
+        <span className="label">{t.nextTick}</span>
+        <span className="value" aria-label={t.secondsLabel}>
+          {seconds === null ? '–' : t.seconds(fmt(seconds))}
         </span>
-        <span className="delta">alle {fmt(online.tickIntervalMs / 1000)} s</span>
+        <span className="delta">{t.every(fmt(online.tickIntervalMs / 1000))}</span>
       </div>
       <span className={online.connected ? 'connection good' : 'connection bad'} title={online.serverUrl}>
-        {online.connected ? '● online' : '○ Verbindung wird wiederhergestellt …'}
+        {online.connected ? t.online : t.reconnecting}
       </span>
       {online.notice && (
         <span className="notice-inline" role="alert">
-          {codeText(online.notice)}{' '}
-          <button className="link" onClick={online.dismissNotice} aria-label="Hinweis schließen">
+          {codeText(i18n, online.notice)}{' '}
+          <button className="link" onClick={online.dismissNotice} aria-label={t.dismiss}>
             ✕
           </button>
         </span>

@@ -1,6 +1,7 @@
 :root {
-  color-scheme: dark;
+  /* Standard-Theme „Retro-Sci-Fi Blau“ – muss mit THEMES.blue in theme/themes.ts übereinstimmen (Test) */
   --bg: #070b14;
+  --bg-top: #0f1b33;
   --bg-panel: #0d1424;
   --bg-row: #101a2e;
   --line: #1d2b45;
@@ -11,10 +12,23 @@
   --good: #6fe3a1;
   --bad: #ff7a7a;
   --warn: #ffc46b;
+  --control-bg: #12203a;
+  --control-border: #2a4266;
+  --primary-bg: #134a6b;
+  --primary-text: #e6f8ff;
+  --active-bg: #16304f;
+  --highlight-row: #10253f;
+  --meter-bg: #0a1120;
+  --meter-from: #2a8fc0;
+  --glow: rgba(95, 212, 255, 0.5);
+  --glow-soft: rgba(95, 212, 255, 0.25);
+  --panel-ring: rgba(95, 212, 255, 0.03);
+  --shadow: rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
   font-family: ui-monospace, 'Cascadia Mono', 'JetBrains Mono', Consolas, monospace;
   font-size: 14px;
   line-height: 1.45;
-  background: radial-gradient(ellipse at top, #0f1b33 0%, var(--bg) 60%) fixed;
+  background: radial-gradient(ellipse at top, var(--bg-top) 0%, var(--bg) 60%) fixed;
   color: var(--text);
 }
 
@@ -25,25 +39,25 @@ h2 { font-size: 0.95rem; text-transform: uppercase; color: var(--accent); }
 h3 { font-size: 0.9rem; color: var(--accent-strong); margin: 0.75rem 0 0.25rem; }
 p { margin: 0.5rem 0; }
 
-.logo { font-size: 2.4rem; letter-spacing: 0.3em; color: var(--accent); text-shadow: 0 0 12px rgba(95, 212, 255, 0.5); }
+.logo { font-size: 2.4rem; letter-spacing: 0.3em; color: var(--accent); text-shadow: 0 0 12px var(--glow); }
 .logo.small { font-size: 1rem; letter-spacing: 0.25em; white-space: nowrap; }
 
 /* Buttons & Inputs */
 button, select, input {
   font: inherit;
   color: var(--text);
-  background: #12203a;
-  border: 1px solid #2a4266;
+  background: var(--control-bg);
+  border: 1px solid var(--control-border);
   border-radius: 3px;
   padding: 0.25rem 0.6rem;
 }
 button { cursor: pointer; }
 button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-strong); }
 button:disabled { opacity: 0.4; cursor: not-allowed; }
-button.primary { background: #134a6b; border-color: var(--accent); color: #e6f8ff; }
+button.primary { background: var(--primary-bg); border-color: var(--accent); color: var(--primary-text); }
 button.primary.big { padding: 0.6rem 1.6rem; font-size: 1.05rem; margin-top: 1rem; }
 button.danger:hover:not(:disabled) { border-color: var(--bad); color: var(--bad); }
-button.active { border-color: var(--accent); color: var(--accent-strong); background: #16304f; }
+button.active { border-color: var(--accent); color: var(--accent-strong); background: var(--active-bg); }
 button.link { background: none; border: none; padding: 0; text-align: left; color: inherit; }
 input.num { width: 5.5rem; text-align: right; }
 input:focus, select:focus, button:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
@@ -66,7 +80,7 @@ input:focus, select:focus, button:focus-visible { outline: 1px solid var(--accen
 .grid { display: grid; gap: 1rem; }
 .grid.two { grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); }
 
-.panel { background: var(--bg-panel); border: 1px solid var(--line); border-radius: 4px; padding: 0.9rem 1rem; box-shadow: 0 0 0 1px rgba(95, 212, 255, 0.03), 0 8px 24px rgba(0, 0, 0, 0.35); overflow-x: auto; }
+.panel { background: var(--bg-panel); border: 1px solid var(--line); border-radius: 4px; padding: 0.9rem 1rem; box-shadow: 0 0 0 1px var(--panel-ring), 0 8px 24px var(--shadow); overflow-x: auto; }
 .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 0.6rem; flex-wrap: wrap; }
 
 /* Tabellen */
@@ -78,7 +92,7 @@ table.kv th { color: var(--dim); font-weight: 400; width: 40%; }
 th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
 td.actions { white-space: nowrap; }
 td.actions > * + * { margin-left: 0.35rem; }
-tr.highlight { background: #10253f; }
+tr.highlight { background: var(--highlight-row); }
 
 /* Listen & Status */
 .list { list-style: none; margin: 0; padding: 0; }
@@ -100,8 +114,8 @@ tr.highlight { background: #10253f; }
 .filters { display: flex; gap: 0.25rem; }
 .intel { border-top: 1px solid var(--line); margin-top: 0.75rem; }
 
-.meter { display: inline-block; width: 8rem; height: 0.55rem; background: #0a1120; border: 1px solid var(--line); vertical-align: middle; margin-left: 0.4rem; }
-.meter-fill { display: block; height: 100%; background: linear-gradient(90deg, #2a8fc0, var(--accent)); }
+.meter { display: inline-block; width: 8rem; height: 0.55rem; background: var(--meter-bg); border: 1px solid var(--line); vertical-align: middle; margin-left: 0.4rem; }
+.meter-fill { display: block; height: 100%; background: linear-gradient(90deg, var(--meter-from), var(--accent)); }
 
 /* Neues Spiel */
 .newgame { max-width: 980px; margin: 0 auto; padding: 3rem 1rem; text-align: center; }
@@ -114,7 +128,7 @@ tr.highlight { background: #10253f; }
 .races { border: none; padding: 0; margin: 0 0 1rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.75rem; }
 .races legend { color: var(--dim); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.4rem; }
 .race { background: var(--bg-panel); border: 1px solid var(--line); border-radius: 4px; padding: 0.8rem; cursor: pointer; display: flex; flex-direction: column; gap: 0.3rem; }
-.race.selected { border-color: var(--accent); box-shadow: 0 0 12px rgba(95, 212, 255, 0.25); }
+.race.selected { border-color: var(--accent); box-shadow: 0 0 12px var(--glow-soft); }
 .race input { position: absolute; opacity: 0; pointer-events: none; }
 .race strong { color: var(--accent-strong); }
 .race em { color: var(--dim); font-style: normal; font-size: 0.85rem; }
@@ -128,3 +142,8 @@ tr.highlight { background: #10253f; }
 .mode-tabs { display: flex; justify-content: center; gap: 0.25rem; margin-top: 2rem; }
 .resume { margin: 1rem 0; padding: 0.8rem 1rem; background: var(--bg-panel); border: 1px solid var(--line); border-radius: 4px; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
 .tag { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); border: 1px solid var(--accent); border-radius: 3px; padding: 0 0.3rem; margin-left: 0.4rem; }
+
+/* Einstellungen (Sprache, Theme) */
+.settings-menu { display: flex; gap: 0.35rem; align-items: center; }
+.newgame-settings { display: flex; justify-content: flex-end; margin-bottom: 1rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }

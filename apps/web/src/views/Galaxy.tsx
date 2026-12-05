@@ -7,16 +7,16 @@ import {
   getAttackCooldownRemaining,
   getAvailableSpies,
   getFleetAttackPower,
-  getViewEmpireIds,
   getSpyActionsPerTick,
   getSpyAttackPower,
   getSpySuccessChance,
+  getViewEmpireIds,
   isNewbieProtected,
-  RACES,
   SHIP_TYPE_IDS,
   SHIPS,
   SIZE_CORRIDOR_MAX,
   SIZE_CORRIDOR_MIN,
+  SPY_MISSION_FACTORS,
   type EmpireId,
   type ShipCounts,
   type ShipTypeId,
@@ -25,11 +25,17 @@ import {
 import { ActionButton, NumberInput, Panel } from '../components/ui';
 import { estimateDefense, estimateSpyDefense, latestIntel } from '../game/intel';
 import type { GameApi } from '../game/useGame';
-import { fmt, fmtPct, MISSION_TEXT, reasonText, shipList } from '../game/text';
+import { reasonText, shipList } from '../game/text';
+import { useI18n } from '../i18n/I18nContext';
 
 type Mode = 'spy' | 'attack';
 
+const MISSIONS = Object.keys(SPY_MISSION_FACTORS) as SpyMission[];
+
 export function Galaxy({ game }: { game: GameApi }) {
+  const i18n = useI18n();
+  const { m, fmt, fmtPct } = i18n;
+  const t = m.galaxy;
   const { view } = game;
   const { playerId, self: me } = view;
   const [selected, setSelected] = useState<{ target: EmpireId; mode: Mode } | null>(null);
@@ -37,21 +43,21 @@ export function Galaxy({ game }: { game: GameApi }) {
 
   return (
     <div className="grid">
-      <Panel title="Galaxie" aside={<span className="dim">Eigene Punkte: {fmt(view.empires[playerId]?.score ?? 0)}</span>}>
+      <Panel title={t.title} aside={<span className="dim">{t.ownScore(fmt(view.empires[playerId]?.score ?? 0))}</span>}>
         <table className="data">
           <thead>
             <tr>
-              <th>Imperium</th>
-              <th>Rasse</th>
-              <th className="num">Punkte</th>
-              <th>Status</th>
-              <th>Letzte Aufklärung</th>
+              <th>{t.empire}</th>
+              <th>{t.race}</th>
+              <th className="num">{t.score}</th>
+              <th>{t.status}</th>
+              <th>{t.lastRecon}</th>
               <th />
             </tr>
           </thead>
           <tbody>
             {others.map((id) => {
-              const t = view.empires[id]!;
+              const e = view.empires[id]!;
               const attack = checkCanAttackInView(view, id);
               const cooldown = getAttackCooldownRemaining(view, me, id);
               const intel = latestIntel(view, id);
@@ -59,28 +65,30 @@ export function Galaxy({ game }: { game: GameApi }) {
               return (
                 <tr key={id} className={isSel ? 'highlight' : undefined}>
                   <td>
-                    {t.name}
-                    {game.online && !t.isAI && <span className="tag">Spieler</span>}
+                    {e.name}
+                    {game.online && !e.isAI && <span className="tag">{t.player}</span>}
                   </td>
-                  <td>{RACES[t.race].name}</td>
-                  <td className="num">{fmt(t.score)}</td>
+                  <td>{m.races[e.race].name}</td>
+                  <td className="num">{fmt(e.score)}</td>
                   <td className={attack.ok ? 'good' : 'dim'}>
-                    {isNewbieProtected(view, t) ? `Anfängerschutz bis Tick ${t.protectedUntilTick}` : attack.ok ? 'angreifbar' : reasonText(attack)}
-                    {cooldown > 0 && ` (${cooldown} T)`}
+                    {isNewbieProtected(view, e)
+                      ? t.protectedUntil(fmt(e.protectedUntilTick))
+                      : attack.ok
+                        ? t.attackable
+                        : reasonText(i18n, attack)}
+                    {cooldown > 0 && t.cooldown(fmt(cooldown))}
                   </td>
-                  <td className="dim">{intel ? `Tick ${intel.tick}` : '–'}</td>
+                  <td className="dim">{intel ? m.common.tick(fmt(intel.tick)) : '–'}</td>
                   <td className="actions">
-                    <button onClick={() => setSelected({ target: id, mode: 'spy' })}>Spionage</button>
-                    <button onClick={() => setSelected({ target: id, mode: 'attack' })}>Angriff</button>
+                    <button onClick={() => setSelected({ target: id, mode: 'spy' })}>{t.spy}</button>
+                    <button onClick={() => setSelected({ target: id, mode: 'attack' })}>{t.attack}</button>
                   </td>
                 </tr>
               );
             })}
           </tbody>
         </table>
-        <p className="dim small">
-          Punkte bestimmen den Größenkorridor: Angriffe und Spionage sind nur gegen Imperien mit {fmtPct(SIZE_CORRIDOR_MIN)} bis {fmtPct(SIZE_CORRIDOR_MAX)} der eigenen Punkte erlaubt.
-        </p>
+        <p className="dim small">{t.corridorNote(fmtPct(SIZE_CORRIDOR_MIN), fmtPct(SIZE_CORRIDOR_MAX))}</p>
       </Panel>
 
       {selected && selected.mode === 'spy' && <SpyPanel game={game} targetId={selected.target} onClose={() => setSelected(null)} />}
@@ -92,6 +100,9 @@ export function Galaxy({ game }: { game: GameApi }) {
 }
 
 function SpyPanel({ game, targetId, onClose }: { game: GameApi; targetId: EmpireId; onClose: () => void }) {
+  const i18n = useI18n();
+  const { m, fmt, fmtPct } = i18n;
+  const t = m.galaxy;
   const { view } = game;
   const { playerId, self: me } = view;
   const target = view.empires[targetId]!;
@@ -106,39 +117,38 @@ function SpyPanel({ game, targetId, onClose }: { game: GameApi; targetId: Empire
     : null;
 
   return (
-    <Panel title={`Spionage: ${target.name}`} aside={<button onClick={onClose}>Schließen</button>}>
-      {!allowed.ok && <p className="reason">{reasonText(allowed)}</p>}
+    <Panel title={t.spyTitle(target.name)} aside={<button onClick={onClose}>{m.common.close}</button>}>
+      {!allowed.ok && <p className="reason">{reasonText(i18n, allowed)}</p>}
       <div className="inline">
         <label>
-          Mission{' '}
+          {t.mission}{' '}
           <select value={mission} onChange={(e) => setMission(e.target.value as SpyMission)}>
-            {(Object.keys(MISSION_TEXT) as SpyMission[]).map((m) => (
-              <option key={m} value={m}>{MISSION_TEXT[m]}</option>
+            {MISSIONS.map((id) => (
+              <option key={id} value={id}>
+                {m.missions[id]}
+              </option>
             ))}
           </select>
         </label>
         <label>
-          Spione <NumberInput label="Anzahl Spione" value={spies} min={1} max={Math.max(1, available)} onChange={setSpies} />
-          <span className="dim"> von {fmt(available)}</span>
+          {t.spies} <NumberInput label={t.spiesLabel} value={spies} min={1} max={Math.max(1, available)} onChange={setSpies} />
+          <span className="dim">{t.of(fmt(available))}</span>
         </label>
         <ActionButton game={game} showReason action={{ type: 'SPY', empireId: playerId, targetId, mission, spies }}>
-          Mission starten
+          {t.startMission}
         </ActionButton>
       </div>
       <p className="dim small">
-        Aktionen pro Tick: {me.spyActionsUsed} / {getSpyActionsPerTick(me)} ·{' '}
-        {chance !== null
-          ? `geschätzte Erfolgschance ${fmtPct(chance)} (laut Aufklärung von Tick ${intel!.tick})`
-          : 'Erfolgschance unbekannt – zuerst aufklären.'}
+        {t.actionsPerTick(fmt(me.spyActionsUsed), fmt(getSpyActionsPerTick(me)))} ·{' '}
+        {chance !== null ? t.chance(fmtPct(chance), fmt(intel!.tick)) : t.chanceUnknown}
       </p>
       {intel && (
         <div className="intel">
-          <h3>Aufklärungsbericht (Tick {intel.tick})</h3>
+          <h3>{t.reconReport(fmt(intel.tick))}</h3>
+          <p>{t.reconSummary(fmt(intel.intel.quadrants), fmt(intel.intel.resources.credits), fmt(intel.intel.resources.titanium))}</p>
           <p>
-            {fmt(intel.intel.quadrants)} Quadranten · {fmt(intel.intel.resources.credits)} Credits ·{' '}
-            {fmt(intel.intel.resources.titanium)} Titanium
+            {t.shipsLabel} {shipList(i18n, intel.intel.ships)}
           </p>
-          <p>Schiffe: {shipList(intel.intel.ships)}</p>
         </div>
       )}
     </Panel>
@@ -146,6 +156,8 @@ function SpyPanel({ game, targetId, onClose }: { game: GameApi; targetId: Empire
 }
 
 function AttackPanel({ game, targetId, onClose }: { game: GameApi; targetId: EmpireId; onClose: () => void }) {
+  const { m, fmt, fmtPct } = useI18n();
+  const t = m.galaxy;
   const { view } = game;
   const { playerId, self: me } = view;
   const target = view.empires[targetId]!;
@@ -162,14 +174,14 @@ function AttackPanel({ game, targetId, onClose }: { game: GameApi; targetId: Emp
   const defense = intel ? estimateDefense(target, intel) : null;
 
   return (
-    <Panel title={`Angriff: ${target.name}`} aside={<button onClick={onClose}>Schließen</button>}>
+    <Panel title={t.attackTitle(target.name)} aside={<button onClick={onClose}>{m.common.close}</button>}>
       <table className="data">
         <thead>
           <tr>
-            <th>Schiff</th>
-            <th className="num">Angriff</th>
-            <th className="num">Verfügbar</th>
-            <th>Entsenden</th>
+            <th>{t.ship}</th>
+            <th className="num">{t.attackValue}</th>
+            <th className="num">{t.available}</th>
+            <th>{t.send}</th>
           </tr>
         </thead>
         <tbody>
@@ -177,18 +189,18 @@ function AttackPanel({ game, targetId, onClose }: { game: GameApi; targetId: Emp
             const have = me.ships[id] ?? 0;
             return (
               <tr key={id}>
-                <td>{SHIPS[id].name}</td>
-                <td className="num">{SHIPS[id].attack}</td>
+                <td>{m.ships[id]}</td>
+                <td className="num">{fmt(SHIPS[id].attack)}</td>
                 <td className="num">{fmt(have)}</td>
                 <td className="actions">
                   <NumberInput
-                    label={`Anzahl ${SHIPS[id].name}`}
+                    label={m.common.count(m.ships[id])}
                     value={Math.min(selection[id] ?? 0, have)}
                     max={have}
                     onChange={(v) => setSelection((s) => ({ ...s, [id]: v }))}
                   />
                   <button onClick={() => setSelection((s) => ({ ...s, [id]: have }))} disabled={have === 0}>
-                    Alle
+                    {t.all}
                   </button>
                 </td>
               </tr>
@@ -197,25 +209,23 @@ function AttackPanel({ game, targetId, onClose }: { game: GameApi; targetId: Emp
         </tbody>
       </table>
       <p>
-        Angriffskraft: <strong>{fmt(power)}</strong> · Verteidigung des Ziels:{' '}
+        {t.attackPower} <strong>{fmt(power)}</strong> · {t.targetDefense}{' '}
         {defense !== null ? (
           <strong className={power > defense ? 'good' : 'bad'}>
-            ≈ {fmt(defense)} <span className="dim">(Aufklärung Tick {intel!.tick})</span>
+            ≈ {fmt(defense)} <span className="dim">{t.reconTick(fmt(intel!.tick))}</span>
           </strong>
         ) : (
-          <span className="dim">unbekannt – zuerst aufklären</span>
+          <span className="dim">{t.defenseUnknown}</span>
         )}
       </p>
-      <p className="dim small">
-        Flugzeit {FLEET_TRAVEL_TICKS} Ticks je Richtung. Beide Seiten schwanken im Kampf um bis zu ±{fmtPct(COMBAT_RANDOM_VARIANCE)}. Spionageschiffe kämpfen nicht.
-      </p>
+      <p className="dim small">{t.attackNote(fmt(FLEET_TRAVEL_TICKS), fmtPct(COMBAT_RANDOM_VARIANCE))}</p>
       <ActionButton
         game={game}
         showReason
         action={{ type: 'LAUNCH_ATTACK', empireId: playerId, targetId, ships }}
         onDone={() => setSelection({})}
       >
-        Flotte entsenden
+        {t.launch}
       </ActionButton>
     </Panel>
   );

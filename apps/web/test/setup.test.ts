@@ -16,8 +16,10 @@ describe('setup', () => {
     expect(players[1]!.name).not.toBe(players[5]!.name);
   });
 
-  it('leerer Name wird ersetzt', () => {
-    expect(buildPlayers({ playerName: '  ', race: 'terran', opponents: 3, seed: 1 })[0]!.name).toBe('Kommandant');
+  it('Name wird um Leerraum bereinigt; KI-Imperien tragen sprachneutrale Namen', () => {
+    const players = buildPlayers({ playerName: '  Ich ', race: 'terran', opponents: 3, seed: 1 });
+    expect(players[0]!.name).toBe('Ich');
+    expect(players[1]!.name).toBe('Draconis Ignis');
   });
 
   it('createSession begrenzt die Gegnerzahl auf 3–5 und setzt den Spieler', () => {

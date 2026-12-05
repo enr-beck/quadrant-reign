@@ -1,30 +1,129 @@
 import { describe, expect, it } from 'vitest';
-import { REASONS } from '@quadrant-reign/game-core';
-import { fmtSignedPct, raceBonusLines, REASON_TEXT, reasonText } from '../src/game/text';
+import {
+  BUILDING_IDS,
+  RACE_IDS,
+  REASONS,
+  RESEARCH_IDS,
+  SHIP_TYPE_IDS,
+  type GameEvent,
+} from '@quadrant-reign/game-core';
+import { codeText, describeEvent, raceBonusLines, reasonText, shipList } from '../src/game/text';
+import { de } from '../src/i18n/de';
+import { en } from '../src/i18n/en';
+import { createI18n, detectLanguage, LANGUAGES } from '../src/i18n/i18n';
 
-describe('text', () => {
-  it('jeder Ablehnungsgrund hat einen Text', () => {
-    for (const r of Object.values(REASONS)) expect(REASON_TEXT[r]).toBeTruthy();
+const DE = createI18n('de');
+const EN = createI18n('en');
+
+/** Alle Blätter eines Wörterbuchs als Pfad → Wert (Funktionen werden mit Platzhaltern aufgerufen). */
+function leaves(obj: unknown, path = ''): [string, string][] {
+  if (typeof obj === 'string') return [[path, obj]];
+  if (typeof obj === 'function') {
+    const args = Array.from({ length: (obj as (...a: unknown[]) => string).length }, (_, i) => `#${i}`);
+    return [[path, String((obj as (...a: unknown[]) => string)(...args))]];
+  }
+  if (typeof obj === 'object' && obj !== null) {
+    return Object.entries(obj).flatMap(([k, v]) => leaves(v, path ? `${path}.${k}` : k));
+  }
+  return [];
+}
+
+describe('Wörterbücher', () => {
+  it('Deutsch und Englisch haben dieselben Schlüssel und keine leeren Texte', () => {
+    const deKeys = leaves(de).map(([k]) => k);
+    const enKeys = leaves(en).map(([k]) => k);
+    expect(enKeys).toEqual(deKeys);
+    for (const [key, value] of [...leaves(de), ...leaves(en)]) expect(value.trim(), key).not.toBe('');
   });
 
-  it('reasonText übersetzt und reicht unbekannte Codes durch', () => {
-    expect(reasonText({ ok: false, reason: 'INSUFFICIENT_CREDITS' })).toBe('Nicht genug Credits');
-    expect(reasonText({ ok: false, reason: 'NEU' })).toBe('NEU');
-    expect(reasonText({ ok: true })).toBe('');
+  it('decken alle IDs aus dem Kern ab', () => {
+    for (const m of [de, en]) {
+      for (const r of RACE_IDS) expect(m.races[r].name).toBeTruthy();
+      for (const b of BUILDING_IDS) expect(m.buildings[b]).toBeTruthy();
+      for (const s of SHIP_TYPE_IDS) expect(m.ships[s]).toBeTruthy();
+      for (const r of RESEARCH_IDS) expect(m.research[r].name).toBeTruthy();
+      for (const r of Object.values(REASONS)) expect(m.reasons[r]).toBeTruthy();
+    }
   });
 
-  it('formatiert Prozent mit Vorzeichen', () => {
-    expect(fmtSignedPct(0.4)).toBe('+40 %');
-    expect(fmtSignedPct(-0.25)).toBe('−25 %');
+  it('englische Texte enthalten keine deutschen Umlaute', () => {
+    for (const [key, value] of leaves(en)) expect(value, key).not.toMatch(/[äöüÄÖÜß]/);
+  });
+});
+
+describe('Zahlenformat', () => {
+  it('folgt der Sprache', () => {
+    expect(DE.fmt(1234567)).toBe('1.234.567');
+    expect(EN.fmt(1234567)).toBe('1,234,567');
+    expect(DE.fmtPct(0.25)).toBe('25 %');
+    expect(EN.fmtPct(0.25)).toBe('25%');
+  });
+
+  it('Prozent mit Vorzeichen', () => {
+    expect(DE.fmtSignedPct(0.4)).toBe('+40 %');
+    expect(DE.fmtSignedPct(-0.25)).toBe('−25 %');
+    expect(EN.fmtSignedPct(0)).toBe('±0%');
+  });
+});
+
+describe('detectLanguage', () => {
+  it('nimmt die erste unterstützte Browsersprache, sonst Englisch', () => {
+    expect(detectLanguage(['de-AT', 'en'])).toBe('de');
+    expect(detectLanguage(['en-GB', 'de'])).toBe('en');
+    expect(detectLanguage(['fr-FR', 'de-DE'])).toBe('de');
+    expect(detectLanguage(['fr-FR'])).toBe('en');
+    expect(detectLanguage([])).toBe('en');
+  });
+
+  it('kennt genau Deutsch und Englisch', () => {
+    expect(LANGUAGES).toEqual(['de', 'en']);
+  });
+});
+
+describe('zusammengesetzte Texte', () => {
+  it('reasonText und codeText übersetzen Spiel- und Verbindungscodes', () => {
+    expect(reasonText(DE, { ok: false, reason: 'INSUFFICIENT_CREDITS' })).toBe('Nicht genug Credits');
+    expect(reasonText(EN, { ok: false, reason: 'INSUFFICIENT_CREDITS' })).toBe('Not enough credits');
+    expect(reasonText(DE, { ok: true })).toBe('');
+    expect(codeText(EN, 'GAME_FULL')).toBe('The game is full');
+    expect(codeText(DE, 'NOT_CONNECTED')).toBe('Keine Verbindung zum Server');
+    expect(codeText(DE, 'NEU')).toBe('NEU');
+    expect(codeText(DE, 'toString')).toBe('toString');
   });
 
   it('listet nur vorhandene Rassenboni', () => {
-    expect(raceBonusLines('elonid')).toEqual([
+    expect(raceBonusLines(DE, 'elonid')).toEqual([
       '−20 % Spionageschiff-Kosten',
       '+25 % Spionageangriff',
       '+15 % Spionageabwehr',
       '−50 % Spionageverluste',
       '+1 Spionageaktion/Tick',
     ]);
+    expect(raceBonusLines(EN, 'drakonid')).toEqual(['+40% attack', '+20% defense', '−30% combat losses', '+20% conquered quadrants']);
+  });
+
+  it('Schiffslisten und Ereignisse in beiden Sprachen', () => {
+    expect(shipList(EN, { terranFrigate: 1200 })).toBe('1,200× Escort Frigate');
+    expect(shipList(DE, {})).toBe('keine');
+    const names = { empires: { 'empire-02': { name: 'Sol Concordia' } } };
+    const event: GameEvent = {
+      id: 1,
+      tick: 3,
+      empireId: 'empire-01',
+      type: 'COMBAT',
+      role: 'attacker',
+      report: {
+        attackerId: 'empire-01',
+        defenderId: 'empire-02',
+        attackPower: 10,
+        defensePower: 5,
+        attackerWon: true,
+        attackerLosses: {},
+        defenderLosses: {},
+        quadrantsConquered: 4,
+      },
+    };
+    expect(describeEvent(DE, names, event)).toBe('Angriff auf Sol Concordia erfolgreich – 4 Quadranten erobert');
+    expect(describeEvent(EN, names, event)).toBe('Attack on Sol Concordia succeeded – 4 quadrants conquered');
   });
 });

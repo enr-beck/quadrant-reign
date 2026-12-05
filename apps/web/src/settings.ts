@@ -1,0 +1,33 @@
+/**
+ * Anzeige-Einstellungen (Sprache, Theme) – unabhängig vom Spielstand gespeichert.
+ */
+import type { StorageLike } from './game/persistence';
+import { detectLanguage, isLanguage, type Language } from './i18n/i18n';
+import { DEFAULT_THEME, isThemeId, type ThemeId } from './theme/themes';
+
+export const SETTINGS_KEY = 'quadrant-reign.settings';
+
+export interface Settings {
+  language: Language;
+  theme: ThemeId;
+}
+
+/** Gespeicherte Einstellungen; fehlende oder ungültige Werte → Browsersprache bzw. Standard-Theme. */
+export function loadSettings(storage: StorageLike | null, preferredLanguages: readonly string[]): Settings {
+  let stored: Record<string, unknown> = {};
+  try {
+    const raw = storage?.getItem(SETTINGS_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : null;
+    if (typeof parsed === 'object' && parsed !== null) stored = parsed as Record<string, unknown>;
+  } catch {
+    // defekt → Standardwerte
+  }
+  return {
+    language: isLanguage(stored.language) ? stored.language : detectLanguage(preferredLanguages),
+    theme: isThemeId(stored.theme) ? stored.theme : DEFAULT_THEME,
+  };
+}
+
+export function saveSettings(storage: StorageLike, settings: Settings): void {
+  storage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+}

@@ -1,30 +1,29 @@
 import { useState } from 'react';
-import { BUILDING_IDS, BUILDINGS, type GameEvent, type PlayerView } from '@quadrant-reign/game-core';
+import { BUILDING_IDS, type GameEvent, type PlayerView } from '@quadrant-reign/game-core';
 import { Panel } from '../components/ui';
 import type { GameApi } from '../game/useGame';
-import { describeEvent, empireName, eventCategory, eventTone, fmt, shipList, type EventCategory } from '../game/text';
+import { describeEvent, empireName, eventCategory, eventTone, shipList, type EventCategory } from '../game/text';
+import { useI18n } from '../i18n/I18nContext';
 
 type Filter = 'all' | EventCategory;
 
-const FILTERS: { id: Filter; label: string }[] = [
-  { id: 'all', label: 'Alle' },
-  { id: 'combat', label: 'Kampf' },
-  { id: 'espionage', label: 'Spionage' },
-  { id: 'economy', label: 'Wirtschaft' },
-];
+const FILTERS: Filter[] = ['all', 'combat', 'espionage', 'economy'];
 
 function Details({ view, event }: { view: PlayerView; event: GameEvent }) {
+  const i18n = useI18n();
+  const { m, fmt } = i18n;
+  const t = m.reports;
   if (event.type === 'COMBAT') {
     const r = event.report;
     return (
       <table className="kv">
         <tbody>
-          <tr><th>Angreifer</th><td>{empireName(view, r.attackerId)}</td></tr>
-          <tr><th>Verteidiger</th><td>{empireName(view, r.defenderId)}</td></tr>
-          <tr><th>Kampfkraft</th><td>{fmt(r.attackPower)} gegen {fmt(r.defensePower)}</td></tr>
-          <tr><th>Verluste Angreifer</th><td>{shipList(r.attackerLosses)}</td></tr>
-          <tr><th>Verluste Verteidiger</th><td>{shipList(r.defenderLosses)}</td></tr>
-          <tr><th>Eroberte Quadranten</th><td>{fmt(r.quadrantsConquered)}</td></tr>
+          <tr><th>{t.attacker}</th><td>{empireName(view, r.attackerId)}</td></tr>
+          <tr><th>{t.defender}</th><td>{empireName(view, r.defenderId)}</td></tr>
+          <tr><th>{t.power}</th><td>{t.powerVs(fmt(r.attackPower), fmt(r.defensePower))}</td></tr>
+          <tr><th>{t.attackerLosses}</th><td>{shipList(i18n, r.attackerLosses)}</td></tr>
+          <tr><th>{t.defenderLosses}</th><td>{shipList(i18n, r.defenderLosses)}</td></tr>
+          <tr><th>{t.conquered}</th><td>{fmt(r.quadrantsConquered)}</td></tr>
         </tbody>
       </table>
     );
@@ -34,18 +33,18 @@ function Details({ view, event }: { view: PlayerView; event: GameEvent }) {
     return (
       <table className="kv">
         <tbody>
-          <tr><th>Spione</th><td>{fmt(r.spiesSent)} entsandt, {fmt(r.spiesLost)} verloren</td></tr>
-          {r.stolen && <tr><th>Erbeutet</th><td>{fmt(r.stolen.credits)} Credits, {fmt(r.stolen.titanium)} Titanium</td></tr>}
-          {r.destroyed && <tr><th>Zerstört</th><td>{shipList(r.destroyed)}</td></tr>}
+          <tr><th>{t.spies}</th><td>{t.spiesSentLost(fmt(r.spiesSent), fmt(r.spiesLost))}</td></tr>
+          {r.stolen && <tr><th>{t.loot}</th><td>{t.resourcesValue(fmt(r.stolen.credits), fmt(r.stolen.titanium))}</td></tr>}
+          {r.destroyed && <tr><th>{t.destroyed}</th><td>{shipList(i18n, r.destroyed)}</td></tr>}
           {r.intel && (
             <>
-              <tr><th>Ressourcen</th><td>{fmt(r.intel.resources.credits)} Credits, {fmt(r.intel.resources.titanium)} Titanium</td></tr>
-              <tr><th>Quadranten</th><td>{fmt(r.intel.quadrants)}</td></tr>
+              <tr><th>{t.resources}</th><td>{t.resourcesValue(fmt(r.intel.resources.credits), fmt(r.intel.resources.titanium))}</td></tr>
+              <tr><th>{t.quadrants}</th><td>{fmt(r.intel.quadrants)}</td></tr>
               <tr>
-                <th>Einrichtungen</th>
-                <td>{BUILDING_IDS.map((b) => `${fmt(r.intel!.buildings[b])}× ${BUILDINGS[b].name}`).join(', ')}</td>
+                <th>{t.buildings}</th>
+                <td>{BUILDING_IDS.map((b) => m.common.countOf(fmt(r.intel!.buildings[b]), m.buildings[b])).join(', ')}</td>
               </tr>
-              <tr><th>Schiffe</th><td>{shipList(r.intel.ships)}</td></tr>
+              <tr><th>{t.ships}</th><td>{shipList(i18n, r.intel.ships)}</td></tr>
             </>
           )}
         </tbody>
@@ -56,8 +55,8 @@ function Details({ view, event }: { view: PlayerView; event: GameEvent }) {
     return (
       <table className="kv">
         <tbody>
-          {event.stolen && <tr><th>Gestohlen</th><td>{fmt(event.stolen.credits)} Credits, {fmt(event.stolen.titanium)} Titanium</td></tr>}
-          {event.destroyed && <tr><th>Zerstört</th><td>{shipList(event.destroyed)}</td></tr>}
+          {event.stolen && <tr><th>{t.stolen}</th><td>{t.resourcesValue(fmt(event.stolen.credits), fmt(event.stolen.titanium))}</td></tr>}
+          {event.destroyed && <tr><th>{t.destroyed}</th><td>{shipList(i18n, event.destroyed)}</td></tr>}
         </tbody>
       </table>
     );
@@ -70,22 +69,22 @@ function hasDetails(event: GameEvent): boolean {
 }
 
 export function Reports({ game }: { game: GameApi }) {
+  const i18n = useI18n();
+  const t = i18n.m.reports;
   const { view } = game;
   const [filter, setFilter] = useState<Filter>('all');
   const [open, setOpen] = useState<number | null>(null);
-  const events = view.events
-    .filter((e) => filter === 'all' || eventCategory(e) === filter)
-    .reverse();
+  const events = view.events.filter((e) => filter === 'all' || eventCategory(e) === filter).reverse();
 
   return (
     <div className="grid">
       <Panel
-        title="Berichte"
+        title={t.title}
         aside={
           <span className="filters">
             {FILTERS.map((f) => (
-              <button key={f.id} className={f.id === filter ? 'active' : undefined} onClick={() => setFilter(f.id)}>
-                {f.label}
+              <button key={f} className={f === filter ? 'active' : undefined} onClick={() => setFilter(f)}>
+                {t.filters[f]}
               </button>
             ))}
           </span>
@@ -96,17 +95,17 @@ export function Reports({ game }: { game: GameApi }) {
             <li key={ev.id} className={eventTone(ev)}>
               {hasDetails(ev) ? (
                 <button className="link" onClick={() => setOpen(open === ev.id ? null : ev.id)} aria-expanded={open === ev.id}>
-                  <span className="tick">T{ev.tick}</span> {describeEvent(view, ev)} {open === ev.id ? '▾' : '▸'}
+                  <span className="tick">T{ev.tick}</span> {describeEvent(i18n, view, ev)} {open === ev.id ? '▾' : '▸'}
                 </button>
               ) : (
                 <>
-                  <span className="tick">T{ev.tick}</span> {describeEvent(view, ev)}
+                  <span className="tick">T{ev.tick}</span> {describeEvent(i18n, view, ev)}
                 </>
               )}
               {open === ev.id && <Details view={view} event={ev} />}
             </li>
           ))}
-          {events.length === 0 && <li className="dim">Keine Berichte.</li>}
+          {events.length === 0 && <li className="dim">{t.empty}</li>}
         </ul>
       </Panel>
     </div>

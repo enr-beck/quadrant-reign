@@ -1,0 +1,33 @@
+import { useCallback, useEffect, useState } from 'react';
+import { browserStorage } from './game/useGame';
+import { loadSettings, saveSettings, type Settings } from './settings';
+import { applyTheme } from './theme/themes';
+
+function preferredLanguages(): readonly string[] {
+  return typeof navigator === 'undefined' ? [] : navigator.languages ?? [navigator.language];
+}
+
+/** Gespeicherte Einstellungen bzw. Standardwerte aus der Browsersprache. */
+export function initialSettings(): Settings {
+  return loadSettings(browserStorage(), preferredLanguages());
+}
+
+/** Wendet Sprache (lang-Attribut) und Theme auf das Dokument an. */
+export function applySettings(settings: Settings): void {
+  const root = document.documentElement;
+  root.lang = settings.language;
+  applyTheme(root, settings.theme);
+}
+
+export function useSettings(): [Settings, (s: Settings) => void] {
+  const [settings, setSettingsState] = useState<Settings>(initialSettings);
+
+  useEffect(() => {
+    applySettings(settings);
+    const storage = browserStorage();
+    if (storage) saveSettings(storage, settings);
+  }, [settings]);
+
+  const setSettings = useCallback((s: Settings) => setSettingsState(s), []);
+  return [settings, setSettings];
+}

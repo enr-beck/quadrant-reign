@@ -16,9 +16,11 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
     viewport: { width: 1400, height: 900 },
+    // Bestehende Tests prüfen deutsche Texte; Sprachwechsel testet settings.spec.ts
+    locale: 'de-DE',
     trace: 'retain-on-failure',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1400, height: 900 } } }],
+  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1400, height: 900 }, locale: 'de-DE' } }],
   webServer: [
     {
       command: `npx vite --port ${PORT} --strictPort`,

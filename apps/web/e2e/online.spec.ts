@@ -83,3 +83,19 @@ test('Online: Server nicht erreichbar', async ({ page }) => {
   await page.getByRole('button', { name: 'Partie beitreten' }).click();
   await expect(page.getByRole('alert')).toHaveText('Server nicht erreichbar');
 });
+
+test('Online: auf Englisch spielen', async ({ browser }) => {
+  const context = await browser.newContext({ locale: 'en-US' });
+  const page = await context.newPage();
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Online' }).click();
+  await page.getByLabel('Name of your empire').fill('Delta');
+  await page.getByText('Tech Collective', { exact: true }).click();
+  await page.getByRole('button', { name: 'Join game' }).click();
+  await expect(page.getByText('● online')).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Delta · Tech Collective/ })).toBeVisible();
+  await expect(page.locator('.stat .label', { hasText: 'Next tick' })).toBeVisible();
+  await page.getByRole('navigation', { name: 'Views' }).getByRole('button', { name: 'Galaxy' }).click();
+  await expect(page.getByRole('row', { name: /Sol Concordia/ })).toContainText('Terrans');
+  await page.screenshot({ path: 'e2e-screenshots/43-online-englisch.png', fullPage: true });
+});

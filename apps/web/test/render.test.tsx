@@ -20,6 +20,8 @@ import { Reports } from '../src/views/Reports';
 import { Research } from '../src/views/Research';
 import { Shipyard } from '../src/views/Shipyard';
 import { StatusBar } from '../src/components/StatusBar';
+import { I18nContext } from '../src/i18n/I18nContext';
+import { createI18n } from '../src/i18n/i18n';
 
 /** Spielstand mitten in der Partie: Spieler hat gebaut, spioniert und angegriffen. */
 function midGame(): Session {
@@ -135,3 +137,35 @@ describe('Ansichten rendern ohne Fehler', () => {
     }
   });
 });
+
+describe('Ansichten auf Englisch', () => {
+  const session = midGame();
+  const game = api(session);
+  const renderEn = (node: React.ReactNode) =>
+    renderToStaticMarkup(<I18nContext.Provider value={createI18n('en')}>{node}</I18nContext.Provider>);
+
+  it.each([
+    ['StatusBar', StatusBar],
+    ['Overview', Overview],
+    ['Quadrants', Quadrants],
+    ['Shipyard', Shipyard],
+    ['Research', Research],
+    ['Galaxy', Galaxy],
+    ['Reports', Reports],
+  ] as const)('%s enthält keine deutschen Texte', (_name, View) => {
+    const html = renderEn(<View game={game} />);
+    expect(html).not.toMatch(/[äöüÄÖÜß]/);
+    expect(html).not.toMatch(/Quadranten|Einrichtung|Forschung|Angriff|Schiffe|noch d/);
+    expect(html).not.toContain('undefined');
+    expect(html).not.toContain('NaN');
+  });
+
+  it('NewGame auf Englisch', () => {
+    const html = renderEn(<NewGame onStart={() => {}} loadStatus="corrupt" online={onlineProps()} />);
+    expect(html).toContain('Start game');
+    expect(html).toContain('Terrans');
+    expect(html).toContain('damaged');
+    expect(html).not.toMatch(/[äöüÄÖÜß]/);
+  });
+});
+

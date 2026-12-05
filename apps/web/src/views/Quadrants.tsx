@@ -16,25 +16,30 @@ import {
 } from '@quadrant-reign/game-core';
 import { ActionButton, Cost, NumberInput, Panel } from '../components/ui';
 import type { GameApi } from '../game/useGame';
-import { fmt, fmtPct, fmtSignedPct } from '../game/text';
+import { useI18n } from '../i18n/I18nContext';
+import type { I18n } from '../i18n/i18n';
 
 /** Wirkungsbeschreibung je Einrichtung (Werte aus game-core, nur Darstellung). */
-function effectText(id: BuildingId, e: Empire): string {
+function effectText({ m, fmt, fmtSignedPct }: I18n, id: BuildingId, e: Empire): string {
+  const t = m.quadrants.effects;
   switch (id) {
     case 'spaceport':
-      return `+${fmt(SPACEPORT_CREDITS_PER_TICK)} Credits/Tick (vor Boni)`;
+      return t.spaceport(fmt(SPACEPORT_CREDITS_PER_TICK));
     case 'titaniumMine':
-      return `+${fmt(MINE_TITANIUM_PER_TICK)} Titanium/Tick (vor Boni)`;
+      return t.titaniumMine(fmt(MINE_TITANIUM_PER_TICK));
     case 'dock':
-      return `+${fmt(DOCK_SHIP_CAPACITY)} Schiffskapazität`;
+      return t.dock(fmt(DOCK_SHIP_CAPACITY));
     case 'scoutStation':
-      return `Angriff/Verteidigung: aktuell ${fmtSignedPct(getScoutStationBonus(e))}`;
+      return t.scoutStation(fmtSignedPct(getScoutStationBonus(e)));
     case 'constructionHall':
-      return `Schiffskosten: aktuell ${fmtSignedPct(-getConstructionHallDiscount(e))}`;
+      return t.constructionHall(fmtSignedPct(-getConstructionHallDiscount(e)));
   }
 }
 
 export function Quadrants({ game }: { game: GameApi }) {
+  const i18n = useI18n();
+  const { m, fmt, fmtPct } = i18n;
+  const t = m.quadrants;
   const { playerId, self: e } = game.view;
   const [counts, setCounts] = useState<Record<BuildingId, number>>(() =>
     Object.fromEntries(BUILDING_IDS.map((b) => [b, 1])) as Record<BuildingId, number>,
@@ -45,18 +50,18 @@ export function Quadrants({ game }: { game: GameApi }) {
 
   return (
     <div className="grid">
-      <Panel title="Einrichtungen" aside={<span className="dim">{fmt(getFreeQuadrants(e))} von {fmt(e.quadrants)} Quadranten frei</span>}>
+      <Panel title={t.title} aside={<span className="dim">{t.free(fmt(getFreeQuadrants(e)), fmt(e.quadrants))}</span>}>
         <table className="data">
           <thead>
             <tr>
-              <th>Einrichtung</th>
-              <th>Wirkung</th>
-              <th className="num">Bestand</th>
-              <th className="num">Im Bau</th>
-              <th className="num">Anteil</th>
-              <th>Kosten je Stück</th>
-              <th className="num">Bauzeit</th>
-              <th>Anzahl</th>
+              <th>{t.building}</th>
+              <th>{t.effect}</th>
+              <th className="num">{t.stock}</th>
+              <th className="num">{t.queued}</th>
+              <th className="num">{t.share}</th>
+              <th>{t.costEach}</th>
+              <th className="num">{t.buildTime}</th>
+              <th>{t.count}</th>
               <th />
             </tr>
           </thead>
@@ -66,20 +71,20 @@ export function Quadrants({ game }: { game: GameApi }) {
               const setN = (v: number) => setCounts((c) => ({ ...c, [b]: v }));
               return (
                 <tr key={b}>
-                  <td>{BUILDINGS[b].name}</td>
-                  <td className="dim">{effectText(b, e)}</td>
+                  <td>{m.buildings[b]}</td>
+                  <td className="dim">{effectText(i18n, b, e)}</td>
                   <td className="num">{fmt(e.buildings[b])}</td>
                   <td className="num">{queued(b) > 0 ? fmt(queued(b)) : '–'}</td>
                   <td className="num">{fmtPct(getBuildingPercent(e, b) / 100)}</td>
                   <td><Cost cost={getBuildingCost(b, 1)} available={e.resources} /></td>
-                  <td className="num">{BUILDINGS[b].buildTicks} T</td>
-                  <td><NumberInput label={`Anzahl ${BUILDINGS[b].name}`} value={n} min={1} onChange={setN} /></td>
+                  <td className="num">{m.common.ticksShort(fmt(BUILDINGS[b].buildTicks))}</td>
+                  <td><NumberInput label={m.common.count(m.buildings[b])} value={n} min={1} onChange={setN} /></td>
                   <td className="actions">
                     <ActionButton game={game} action={{ type: 'BUILD', empireId: playerId, building: b, count: n }}>
-                      Bauen
+                      {m.common.build}
                     </ActionButton>
                     <ActionButton game={game} action={{ type: 'DEMOLISH', empireId: playerId, building: b, count: n }}>
-                      Abreißen
+                      {t.demolish}
                     </ActionButton>
                   </td>
                 </tr>
@@ -87,20 +92,20 @@ export function Quadrants({ game }: { game: GameApi }) {
             })}
           </tbody>
         </table>
-        <p className="dim small">Pro Quadrant ist eine Einrichtung möglich. Kosten werden beim Auftrag sofort abgezogen; Abriss erstattet nichts.</p>
+        <p className="dim small">{t.note}</p>
       </Panel>
 
-      <Panel title="Quadranten annektieren">
+      <Panel title={t.annexTitle}>
         <div className="inline">
-          <NumberInput label="Anzahl Quadranten" value={annexCount} min={1} onChange={setAnnexCount} />
+          <NumberInput label={t.annexCount} value={annexCount} min={1} onChange={setAnnexCount} />
           <span>
-            Kosten: <Cost cost={{ credits: getAnnexCost(e, annexCount), titanium: 0 }} available={e.resources} />
+            {t.cost} <Cost cost={{ credits: getAnnexCost(e, annexCount), titanium: 0 }} available={e.resources} />
           </span>
           <ActionButton game={game} showReason action={{ type: 'ANNEX_QUADRANTS', empireId: playerId, count: annexCount }}>
-            Annektieren
+            {t.annex}
           </ActionButton>
         </div>
-        <p className="dim small">Jeder weitere Quadrant wird etwas teurer.</p>
+        <p className="dim small">{t.annexNote}</p>
       </Panel>
     </div>
   );

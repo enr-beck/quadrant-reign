@@ -1,8 +1,12 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { SettingsMenu } from './components/SettingsMenu';
 import { StatusBar } from './components/StatusBar';
 import { defaultServerUrl } from './game/online';
 import { useLocalGame, type GameApi } from './game/useGame';
 import { useOnlineGame } from './game/useOnlineGame';
+import { I18nContext, useI18n } from './i18n/I18nContext';
+import { createI18n } from './i18n/i18n';
+import { useSettings } from './useSettings';
 import { Galaxy } from './views/Galaxy';
 import { NewGame } from './views/NewGame';
 import { Overview } from './views/Overview';
@@ -12,19 +16,30 @@ import { Research } from './views/Research';
 import { Shipyard } from './views/Shipyard';
 
 const TABS = [
-  { id: 'overview', label: 'Kommandozentrale', View: Overview },
-  { id: 'quadrants', label: 'Quadranten', View: Quadrants },
-  { id: 'shipyard', label: 'Werft & Flotte', View: Shipyard },
-  { id: 'research', label: 'Forschung', View: Research },
-  { id: 'galaxy', label: 'Galaxie', View: Galaxy },
-  { id: 'reports', label: 'Berichte', View: Reports },
-] as const satisfies readonly { id: string; label: string; View: (p: { game: GameApi }) => React.JSX.Element }[];
+  { id: 'overview', View: Overview },
+  { id: 'quadrants', View: Quadrants },
+  { id: 'shipyard', View: Shipyard },
+  { id: 'research', View: Research },
+  { id: 'galaxy', View: Galaxy },
+  { id: 'reports', View: Reports },
+] as const satisfies readonly { id: string; View: (p: { game: GameApi }) => React.JSX.Element }[];
 
 type TabId = (typeof TABS)[number]['id'];
 
 const DEFAULT_SERVER_URL = defaultServerUrl(import.meta.env, typeof location === 'undefined' ? undefined : location.hostname);
 
 export function App() {
+  const [settings, setSettings] = useSettings();
+  const i18n = useMemo(() => createI18n(settings.language), [settings.language]);
+  return (
+    <I18nContext.Provider value={i18n}>
+      <Game settingsMenu={<SettingsMenu settings={settings} onChange={setSettings} />} />
+    </I18nContext.Provider>
+  );
+}
+
+function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
+  const { m } = useI18n();
   const local = useLocalGame();
   const online = useOnlineGame();
   const [tab, setTab] = useState<TabId>('overview');
@@ -35,6 +50,7 @@ export function App() {
   if (!game) {
     return (
       <NewGame
+        settingsMenu={settingsMenu}
         loadStatus={local.initialLoad.status}
         onStart={(options) => {
           setTab('overview');
@@ -67,25 +83,26 @@ export function App() {
         <span className="logo small">QUADRANT REIGN</span>
         <StatusBar game={game} />
       </header>
-      <nav className="tabs" aria-label="Ansichten">
+      <nav className="tabs" aria-label={m.app.tabsLabel}>
         {TABS.map((t) => (
           <button key={t.id} className={t.id === tab ? 'active' : undefined} aria-current={t.id === tab ? 'page' : undefined} onClick={() => setTab(t.id)}>
-            {t.label}
+            {m.app.tabs[t.id]}
           </button>
         ))}
         <span className="spacer" />
+        {settingsMenu}
         {game.online ? (
           <button className="danger" onClick={online.leave}>
-            Partie verlassen
+            {m.app.leave}
           </button>
         ) : (
           <button
             className="danger"
             onClick={() => {
-              if (window.confirm('Aktuelles Spiel verwerfen und ein neues beginnen?')) local.abandonGame();
+              if (window.confirm(m.app.confirmNewGame)) local.abandonGame();
             }}
           >
-            Neues Spiel
+            {m.app.newGame}
           </button>
         )}
       </nav>
