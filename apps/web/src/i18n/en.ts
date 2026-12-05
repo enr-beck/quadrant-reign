@@ -153,6 +153,8 @@ export const en: Messages = {
     GAME_FULL: 'The game is full',
     RATE_LIMITED: 'Too many commands in a short time – please wait a moment',
     TOO_MANY_EMPIRES: 'Too many empires were founded from your address recently – please try again later',
+    CHAT_RATE_LIMITED: 'Too many chat messages in a short time – please wait a moment',
+    INVALID_CHAT: 'The chat message is empty or too long',
   },
 
   missions: {
@@ -195,6 +197,7 @@ export const en: Messages = {
       help: 'Help',
       news: 'News',
       reports: 'Reports',
+      chat: 'Chat',
     },
     tabsLabel: 'Views',
     leave: 'Leave game',
@@ -385,6 +388,7 @@ export const en: Messages = {
         title: 'Online games & late joiners',
         body: (v: HelpValues) => [
           'Online, everyone plays in the same galaxy. Ticks keep running on the server while you are disconnected. Your saved access brings you back to your empire.',
+          'In the “Chat” tab you write to every player in the game. The server keeps the latest messages and limits how fast you can write. “Block” hides an empire in your browser only.',
           `Joining a running game gives you a head start: quadrants up to ${v.lateShare} of the average empire, capital to build on them, and longer newbie protection: ${v.lateProtectionShare} of the elapsed game time on top, at most ${v.lateMaxProtection} ticks.`,
         ],
       },
@@ -592,6 +596,25 @@ export const en: Messages = {
     backToStart: 'Back to the start',
   },
 
+  chat: {
+    intro: 'Messages to every player in this game. The server keeps the latest messages.',
+    logLabel: 'Chat messages',
+    empty: 'No messages yet. Write the first one!',
+    you: 'you',
+    messageLabel: 'Message',
+    placeholder: 'Message to everyone …',
+    send: 'Send',
+    counter: (n: N, max: N) => `${n}/${max}`,
+    offline: 'No connection to the server – sending is not possible right now.',
+    block: 'Block',
+    blockTitle: (name: string) => `Hide messages from ${name} in this browser`,
+    hidden: (n: N) => `${n} message(s) from blocked empires hidden.`,
+    blockedTitle: 'Blocked',
+    blockedIntro: 'You do not see messages from these empires. This applies to this browser only.',
+    unblock: 'Unblock',
+    unreadHint: (n: N) => `${n} unread chat message(s)`,
+  },
+
   update: {
     label: 'New version',
     title: 'A new version is available.',
@@ -609,6 +632,13 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.19.0': {
+        title: 'Chat',
+        items: [
+          added('Online games have a chat: in the “Chat” tab you write to every player in the game. After joining you see the latest messages.'),
+          added('A counter on the tab shows unread messages. “Block” hides an empire in your browser and can be undone.'),
+        ],
+      },
       '0.18.0': {
         title: 'Races in detail, labels in the news',
         items: [

@@ -197,8 +197,13 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 - Jeder Punkt im Reiter „Neuigkeiten“ trägt ein Etikett Neu, Geändert oder Behoben, auch die älteren Versionen. Jede Version zeigt Datum und Uhrzeit ihres Commits.
 - Dazu veröffentlicht: Rassen und Schiffe in Hilfe und Spielanleitung (Nachtrag zu Phase 17).
 
-### Phase 19: Benutzerkonten ⏳ (geplant, Voraussetzung für Phase 20)
-> Detailplan wird bei Beginn als `phase-19-accounts.md` angelegt.
+### Phase 19: Chat (kleine Fassung) ✅ (abgeschlossen 2026-12-05)
+> Detailplan & Stand: [phase-19-chat.md](phase-19-chat.md)
+
+- Globaler Chat je Online-Partie über die bestehende WebSocket-Verbindung, mit Verlauf der letzten Nachrichten, Ratenbegrenzung und Blockieren im eigenen Browser. Allianz-/Direktnachrichten, Melden und Moderation folgen mit den Konten.
+
+### Phase 20: Benutzerkonten ⏳ (geplant, Voraussetzung für Phase 21)
+> Detailplan wird bei Beginn als `phase-20-accounts.md` angelegt.
 
 - Registrierung und Anmeldung (E-Mail + Passwort, Passwort-Hash mit scrypt/argon2), E-Mail-Bestätigung, Passwort vergessen.
 - Imperien gehören einem Konto statt einem Token; bestehende Token-Imperien lassen sich mit einem Konto verknüpfen. Anmeldung auf mehreren Geräten.
@@ -206,8 +211,8 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 - Datenschutz von Anfang an: Datensparsamkeit, Konto löschen, Datenexport (DSGVO).
 - Persistenz voraussichtlich mit einer Datenbank statt JSON-Datei (Konten, Sitzungen, später Zahlungen).
 
-### Phase 20: Premium-Account (Monetarisierung) ⏳ (geplant)
-> Detailplan wird bei Beginn als `phase-20-premium.md` angelegt.
+### Phase 21: Premium-Account (Monetarisierung) ⏳ (geplant)
+> Detailplan wird bei Beginn als `phase-21-premium.md` angelegt.
 
 **Ziel:** Ein kostenpflichtiger Premium-Status pro Konto, der zusätzliche Funktionen freischaltet. Bezahlt wird wahlweise als **Monatsabo** oder **tageweise** (z. B. Pässe für 1, 7 oder 30 Tage).
 
@@ -256,7 +261,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 ---
 
 ### Ideen-Backlog (Stand 2026-12-05, noch keine Phasen)
-Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer und eine eigene Plan-Datei. E setzt Phase 19 (Konten) voraus, ebenso der Handel zwischen Spielern in D.
+Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer und eine eigene Plan-Datei. E setzt Phase 20 (Konten) voraus, ebenso der Handel zwischen Spielern in D.
 
 **A. Balancing & KI** – umgesetzt als Phase 7.
 
@@ -268,12 +273,12 @@ Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer
 - Kursverlauf als Graph im Markt-Reiter – umgesetzt als Phase 12.
 - Später vielleicht Aktien bzw. Anteile an Imperien. Spieler handeln dabei untereinander, das braucht einen Online-Betrieb und Schutz gegen Missbrauch (Ressourcen an Zweitkonten verschieben).
 
-**E. Soziales (nach Phase 19)**
+**E. Soziales (nach Phase 20)**
 - Allianzen/Gilden: gründen, einladen, verlassen, Rollen. Allianzmitglieder sind gegenseitig nicht angreifbar.
 - Racherecht: Der Teil für das Opfer selbst ist umgesetzt als Phase 15. Offen:
   - Für Allianzmitglieder des Opfers gilt in dieser Zeit ein erweiterter Korridor gegen den Angreifer.
   - Das ist eine Schutzregel in `protection.ts` und braucht Tests.
-- Chat: global, Allianz, Direktnachrichten, eigene Kanäle, Blockierliste, Meldefunktion.
+- Chat: globaler Chat je Partie umgesetzt als Phase 19 (kleine Fassung). Offen: Allianz, Direktnachrichten, eigene Kanäle, Blockierliste, Meldefunktion.
   - Technik: Der Chat läuft über die bestehende WebSocket-Verbindung als eigene Nachrichtentypen im Protokoll. Er gehört nicht zum `GameState`, weil er keine Spielregel ist.
   - Die Nachrichten speichert der Server, mit Limits gegen Spam (wie in Phase 6).
   - Meldungen brauchen eine Moderationsansicht.
@@ -287,7 +292,7 @@ Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer
 - Die Tickzeit ist schon heute Serverkonfiguration (`TICK_SECONDS`). Dazu kommen:
   - eine Serverauswahl im Web, mit Name, Tempo und Spielerzahl je Welt
   - eventuell je Welt eigene Werte wie Anfängerschutz oder Bauzeiten in Ticks. Dafür müsste ein Teil des Balancings je Welt konfigurierbar werden und nicht nur in `constants.ts` stehen.
-- Mit Konten (Phase 19) kann ein Konto in mehreren Welten je ein Imperium haben.
+- Mit Konten (Phase 20) kann ein Konto in mehreren Welten je ein Imperium haben.
 
 **G. Dokumentation & Changelog** – umgesetzt als Phase 11.
 - `README.md` im Projektwurzelverzeichnis: Spielidee, Aufbau des Monorepos, Installation, Start (Einzelspiel, Server), Tests.
@@ -323,8 +328,8 @@ Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer
 - **Browser-Tests in CI:** Der Pages-Workflow führt nur Typecheck und Unit-Tests aus. Die Playwright-Tests (Chromium, WebKit) könnten als eigener Workflow folgen.
 
 **Bereits woanders eingeplant**
-- Datenbank: Sie kommt mit Phase 19 (Konten, Sitzungen), voraussichtlich zuerst SQLite und später bei Bedarf PostgreSQL. Den Spielstand dorthin zu übernehmen, entscheidet sich dann.
-- Bau-/Annex- und Forschungs-Warteschlange als Premium-Funktionen: Sie stehen in Phase 20.
+- Datenbank: Sie kommt mit Phase 20 (Konten, Sitzungen), voraussichtlich zuerst SQLite und später bei Bedarf PostgreSQL. Den Spielstand dorthin zu übernehmen, entscheidet sich dann.
+- Bau-/Annex- und Forschungs-Warteschlange als Premium-Funktionen: Sie stehen in Phase 21.
 
 ---
 
@@ -333,4 +338,4 @@ Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer
 2. **Kleine, verifizierbare Schritte:** Nach jeder Teilfunktion Tests (`vitest`) und Typecheck (`tsc --noEmit`) ausführen.
 3. **Konstanten & Balancing zentral halten:** Keine magischen Zahlen quer im Code verteilen, sondern in `constants.ts` pflegen.
 4. **Erst MVP fertigstellen:** Keine vorzeitige Komplexität (kein Auth-System, keine Datenbank-Migrationen, kein WebSocket-Server) bevor Phase 1–3 lokal stabil spielbar sind.
-5. **Eigene Plan-Datei pro Phase:** Vor Beginn jeder Phase wird in `planning/` eine eigene Datei nach dem Schema `phase-<nr>-<kurzname>.md` angelegt mit zweistelliger Phasennummer (z. B. `phase-01-game-core.md`, `phase-19-accounts.md`). Sie enthält den detaillierten Plan der Phase (Scope, Entscheidungen, Arbeitspakete) und wird während der Umsetzung fortlaufend gepflegt: aktueller Stand, Statuslog (inkl. Typecheck-/Testergebnis), Implementierungsnotizen und offene Punkte. Diese `plan.md` verweist bei der jeweiligen Phase auf die Datei.
+5. **Eigene Plan-Datei pro Phase:** Vor Beginn jeder Phase wird in `planning/` eine eigene Datei nach dem Schema `phase-<nr>-<kurzname>.md` angelegt mit zweistelliger Phasennummer (z. B. `phase-01-game-core.md`, `phase-20-accounts.md`). Sie enthält den detaillierten Plan der Phase (Scope, Entscheidungen, Arbeitspakete) und wird während der Umsetzung fortlaufend gepflegt: aktueller Stand, Statuslog (inkl. Typecheck-/Testergebnis), Implementierungsnotizen und offene Punkte. Diese `plan.md` verweist bei der jeweiligen Phase auf die Datei.

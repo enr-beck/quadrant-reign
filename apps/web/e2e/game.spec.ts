@@ -289,6 +289,8 @@ test('Neuigkeiten: Hinweis bis zum Öffnen, Versionen neueste zuerst', async ({ 
   await startGame(page);
   const newsTab = tab(page, 'Neuigkeiten');
   await expect(newsTab.locator('.badge')).toHaveText('neu');
+  // Chat gibt es nur online
+  await expect(tab(page, 'Chat')).toHaveCount(0);
 
   await newsTab.click();
   const entries = page.locator('.news-entry');

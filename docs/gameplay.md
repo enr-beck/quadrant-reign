@@ -21,7 +21,7 @@ Name your empire and pick one of four races. Each race has its own bonuses and i
 
 All bonuses and ships are listed further down, in the section “Races and their ships”.
 
-In single-player you also choose the number of AI opponents and, if you like, a seed for a reproducible game. *Online* joins a shared game server instead.
+In single-player you also choose the number of AI opponents and, if you like, a seed for a reproducible game. *Online* joins a shared game server instead, where a *Chat* tab lets you write to every player in the game.
 
 ## Command center
 

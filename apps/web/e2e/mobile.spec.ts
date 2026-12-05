@@ -121,6 +121,23 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await expectMobileLayout(page, width, 'Startbildschirm Online');
     });
 
+    test('Chat passt auf den Bildschirm', async ({ page }) => {
+      await page.goto('/');
+      await page.evaluate(() => window.localStorage.clear());
+      await page.reload();
+      await page.getByRole('button', { name: 'Online', exact: true }).tap();
+      await page.getByLabel('Name deines Imperiums').fill(`Funk ${width}`);
+      await page.getByRole('button', { name: 'Partie beitreten' }).tap();
+      await expect(page.getByText('● online')).toBeVisible();
+      await tab(page, 'Chat').tap();
+      const input = page.getByLabel('Nachricht', { exact: true });
+      await input.fill(`Grüße vom Smartphone mit ${width} px – eine etwas längere Nachricht, die umbrechen muss.`);
+      await page.getByRole('button', { name: 'Senden' }).tap();
+      await expect(page.getByRole('log', { name: 'Chatnachrichten' })).toContainText(`mit ${width} px`);
+      await expectMobileLayout(page, width, 'Chat');
+      await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-33-chat.png` });
+    });
+
     test('Spielanleitung passt auf den Bildschirm', async ({ page }) => {
       await page.goto('/');
       await page.evaluate(() => window.localStorage.clear());

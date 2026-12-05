@@ -82,6 +82,8 @@ The server is configured through environment variables. The full list is in [`ap
 | `ALLOWED_ORIGINS` | localhost only | allowed origins of the web page |
 | `TLS_CERT_FILE` / `TLS_KEY_FILE` | – | TLS in the server itself (`wss://`) |
 | `TRUST_PROXY` | `false` | take the client IP from `X-Forwarded-For` behind a reverse proxy |
+| `CHAT_HISTORY` | `100` | chat messages kept per game (sent to players when they join) |
+| `CHAT_MESSAGES_PER_MINUTE` / `CHAT_BURST` | `12` / `4` | chat rate per connection |
 
 Connection and message limits can also be set. They are described in `config.ts` and `security.ts`.
 

@@ -7,10 +7,13 @@ import {
   NEWBIE_PROTECTION_TICKS,
   updateEmpire,
   validateAction,
+  type ChatMessage,
   type PlayerAction,
 } from '@quadrant-reign/game-core';
 import { createSession } from '../src/game/setup';
-import { nextTurnState, type GameApi } from '../src/game/useGame';
+import { EMPTY_CHAT_PREFS, type ChatPrefs } from '../src/game/chat';
+import { nextTurnState, type ChatApi, type GameApi } from '../src/game/useGame';
+import { Chat } from '../src/views/Chat';
 import type { Session } from '../src/game/persistence';
 import { Galaxy } from '../src/views/Galaxy';
 import { Ranking } from '../src/views/Ranking';
@@ -48,7 +51,12 @@ function midGame(): Session {
   return s;
 }
 
-function api(session: Session, mode: 'local' | 'online' = 'local'): GameApi {
+/** Chat einer Online-Partie für Render-Tests */
+function chatApi(messages: ChatMessage[] = [], prefs: ChatPrefs = EMPTY_CHAT_PREFS): ChatApi {
+  return { messages, prefs, unread: 0, send: () => true, block: () => {}, unblock: () => {}, markSeen: () => {} };
+}
+
+function api(session: Session, mode: 'local' | 'online' = 'local', chat: ChatApi = chatApi()): GameApi {
   return {
     view: getPlayerView(session.state, session.playerId),
     check: (a) => validateAction(session.state, a),
@@ -63,6 +71,7 @@ function api(session: Session, mode: 'local' | 'online' = 'local'): GameApi {
             tickIntervalMs: 30_000,
             notice: 'INSUFFICIENT_CREDITS',
             dismissNotice: () => {},
+            chat,
           }
         : null,
   };
@@ -244,6 +253,37 @@ describe('Ansichten rendern ohne Fehler', () => {
       </I18nContext.Provider>,
     );
     expect(en).toContain('<span class="news-kind changed">Changed</span> The game is now called Quadrant Reign.');
+  });
+
+  it('Chat: Nachrichten als Text, eigene markiert, Blockierte ausgeblendet, Blockierliste', () => {
+    const s = midGame();
+    const others = Object.keys(s.state.empires).filter((id) => id !== s.playerId);
+    const messages: ChatMessage[] = [
+      { id: 1, empireId: others[0]!, name: 'Liga', text: '<b>Hallo</b> & willkommen', sentAt: Date.UTC(2026, 11, 5, 20, 0) },
+      { id: 2, empireId: s.playerId, name: 'Testimperium', text: 'Danke!', sentAt: Date.UTC(2026, 11, 5, 20, 1) },
+      { id: 3, empireId: others[1]!, name: 'Störer', text: 'Spam', sentAt: Date.UTC(2026, 11, 5, 20, 2) },
+    ];
+    const prefs: ChatPrefs = { blocked: { [others[1]!]: 'Störer' }, seenId: 0 };
+    const html = renderToStaticMarkup(<Chat game={api(s, 'online', chatApi(messages, prefs))} navigate={() => {}} />);
+    // Text, kein HTML
+    expect(html).toContain('&lt;b&gt;Hallo&lt;/b&gt; &amp; willkommen');
+    expect(html).not.toContain('<b>Hallo</b>');
+    expect(html).toContain('role="log"');
+    expect(html).toContain('(du)');
+    expect(html).not.toContain('>Spam<');
+    expect(html).toContain('1 Nachricht(en) blockierter Imperien ausgeblendet.');
+    // Blockieren nur bei fremden Nachrichten, Liste mit „Aufheben“
+    expect(html.match(/>Blockieren</g)).toHaveLength(1);
+    expect(html).toContain('<span>Störer</span><button type="button">Aufheben</button>');
+    // Ohne Verbindung: Hinweis, Senden gesperrt
+    expect(html).toContain('Keine Verbindung zum Server – Senden ist gerade nicht möglich.');
+    expect(html).toMatch(/<button type="submit" class="primary" disabled="">Senden<\/button>/);
+    expect(html).toContain('0/300');
+  });
+
+  it('Chat ohne Nachrichten', () => {
+    const html = renderToStaticMarkup(<Chat game={api(midGame(), 'online')} navigate={() => {}} />);
+    expect(html).toContain('Noch keine Nachrichten. Schreib die erste!');
   });
 
   it('NewGame im Online-Modus mit gespeichertem Imperium und Fehler', () => {

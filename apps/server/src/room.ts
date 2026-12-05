@@ -10,11 +10,13 @@ import {
   createInitialState,
   getPlayerView,
   migrateState,
+  normalizeChatText,
   normalizeEmpireName,
   RACE_IDS,
   RACES,
   runAiTurns,
   validateAction,
+  type ChatMessage,
   type EmpireId,
   type GameState,
   type PlayerAction,
@@ -24,6 +26,7 @@ import {
   type RaceId,
   type ValidationResult,
 } from '@quadrant-reign/game-core';
+import { ChatLog, checkChat, DEFAULT_CHAT_HISTORY } from './chat';
 import { hashesEqual, hashToken } from './security';
 
 /** Zuordnung Token → Imperium eines menschlichen Spielers. Gespeichert wird nur der Hash des Tokens. */
@@ -39,6 +42,8 @@ export interface RoomSnapshot {
   format: typeof SNAPSHOT_FORMAT;
   state: GameState;
   players: PlayerRecord[];
+  /** letzte Chatnachrichten; fehlt in Dateien vor Phase 19 */
+  chat?: ChatMessage[];
 }
 
 export interface RoomOptions {
@@ -46,7 +51,11 @@ export interface RoomOptions {
   maxPlayers: number;
   /** Erzeugt ein neues, schwer zu ratendes Token */
   createToken: () => string;
+  /** gespeicherte Chatnachrichten (Standard DEFAULT_CHAT_HISTORY) */
+  chatHistory?: number;
 }
+
+export type ChatResult = { ok: true; message: ChatMessage } | { ok: false; code: ProtocolErrorCode };
 
 export type JoinResult =
   | { ok: true; empireId: EmpireId; token: string; rejoined: boolean }
@@ -69,14 +78,17 @@ export function aiPlayers(count: number): PlayerSetup[] {
 export class GameRoom {
   private gameState: GameState;
   private readonly players: PlayerRecord[];
+  private readonly chatLog: ChatLog;
 
   constructor(
     state: GameState,
     players: readonly PlayerRecord[],
     private readonly options: RoomOptions,
+    chat: readonly ChatMessage[] = [],
   ) {
     this.gameState = state;
     this.players = [...players];
+    this.chatLog = new ChatLog(options.chatHistory ?? DEFAULT_CHAT_HISTORY, chat);
   }
 
   /** Neue Partie nur mit KI-Imperien; Menschen treten später bei. */
@@ -86,7 +98,7 @@ export class GameRoom {
   }
 
   static fromSnapshot(snapshot: RoomSnapshot, options: RoomOptions): GameRoom {
-    return new GameRoom(snapshot.state, snapshot.players, options);
+    return new GameRoom(snapshot.state, snapshot.players, options, snapshot.chat ?? []);
   }
 
   get state(): GameState {
@@ -94,7 +106,12 @@ export class GameRoom {
   }
 
   snapshot(): RoomSnapshot {
-    return { format: SNAPSHOT_FORMAT, state: this.gameState, players: this.players.map((p) => ({ ...p })) };
+    return {
+      format: SNAPSHOT_FORMAT,
+      state: this.gameState,
+      players: this.players.map((p) => ({ ...p })),
+      chat: this.chatLog.messages(),
+    };
   }
 
   /** IDs aller menschlichen Imperien. */
@@ -136,6 +153,18 @@ export class GameRoom {
     this.gameState = advanceTick(runAiTurns(this.gameState));
   }
 
+  /** Chatnachricht eines Spielers; Text bereinigt, Name aus dem Spielstand. */
+  chat(empireId: EmpireId, text: string, sentAt: number): ChatResult {
+    const clean = normalizeChatText(text);
+    const empire = this.gameState.empires[empireId];
+    if (!clean || !empire) return { ok: false, code: 'INVALID_CHAT' };
+    return { ok: true, message: this.chatLog.add(empireId, empire.name, clean, sentAt) };
+  }
+
+  chatHistory(): ChatMessage[] {
+    return this.chatLog.messages();
+  }
+
   view(empireId: EmpireId): PlayerView {
     return getPlayerView(this.gameState, empireId);
   }
@@ -165,5 +194,6 @@ export function checkSnapshot(value: unknown): { ok: true; snapshot: RoomSnapsho
     else if (format === SNAPSHOT_FORMAT && typeof p.tokenHash === 'string') players.push({ tokenHash: p.tokenHash, empireId: p.empireId });
     else return { ok: false, reason: 'corrupt' };
   }
-  return { ok: true, snapshot: { format: SNAPSHOT_FORMAT, state, players } };
+  const chat = checkChat((value as { chat?: unknown }).chat);
+  return { ok: true, snapshot: { format: SNAPSHOT_FORMAT, state, players, chat } };
 }

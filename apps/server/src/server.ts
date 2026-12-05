@@ -70,6 +70,8 @@ interface Connection {
   empireId: EmpireId | null;
   ip: string;
   bucket: TokenBucket;
+  /** eigene, strengere Grenze für Chatnachrichten */
+  chatBucket: TokenBucket;
   /** verworfene Nachrichten in Folge */
   dropped: number;
   /** hat seit dem letzten Ping geantwortet */
@@ -191,6 +193,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
       tickIntervalMs,
       msUntilNextTick: Math.max(0, nextTickAt - now()),
     });
+    send(socket, { type: 'CHAT_HISTORY', messages: room.chatHistory() });
     if (!result.rejoined) {
       log(`Beitritt: ${result.empireId}`);
       onChange(room);
@@ -216,11 +219,22 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     }
   }
 
+  function handleChat(socket: WebSocket, conn: Connection, msg: Extract<ClientMessage, { type: 'CHAT_SEND' }>): void {
+    const empireId = conn.empireId;
+    if (empireId === null) return sendError(socket, 'NOT_JOINED');
+    if (!conn.chatBucket.take(now())) return sendError(socket, 'CHAT_RATE_LIMITED');
+    const result = room.chat(empireId, msg.text, now());
+    if (!result.ok) return sendError(socket, result.code);
+    onChange(room);
+    broadcast(() => ({ type: 'CHAT_MESSAGE', message: result.message }));
+  }
+
   function onConnection(socket: WebSocket, ip: string): void {
     const conn: Connection = {
       empireId: null,
       ip,
       bucket: new TokenBucket(security.messagesPerSecond, security.messageBurst, now()),
+      chatBucket: new TokenBucket(security.chatMessagesPerMinute / 60, security.chatBurst, now()),
       dropped: 0,
       alive: true,
       joinTimer: null,
@@ -257,6 +271,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
       const msg = parseClientMessage(parsed);
       if (!msg) return sendError(socket, 'INVALID_MESSAGE');
       if (msg.type === 'JOIN') handleJoin(socket, conn, msg);
+      else if (msg.type === 'CHAT_SEND') handleChat(socket, conn, msg);
       else handleAction(socket, conn, msg);
     });
     socket.on('close', () => {

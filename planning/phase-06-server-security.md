@@ -96,6 +96,8 @@ Der Spielserver kann öffentlich erreichbar betrieben werden, ohne dass einzelne
 | `MAX_CONNECTIONS_PER_IP` | 10 | Verbindungen pro IP (darüber HTTP 429) |
 | `MESSAGES_PER_SECOND` / `MESSAGE_BURST` | 10 / 20 | Nachrichtenrate pro Verbindung |
 | `NEW_EMPIRES_PER_IP_PER_HOUR` | 5 | Neue Imperien pro IP und Stunde |
+| `CHAT_MESSAGES_PER_MINUTE` / `CHAT_BURST` | 12 / 4 | Chatnachrichten pro Verbindung (seit Phase 19) |
+| `CHAT_HISTORY` | 100 | Gespeicherte Chatnachrichten je Partie (seit Phase 19) |
 | `JOIN_TIMEOUT_SECONDS` | 10 | Zeit bis zum Beitritt |
 | `HEARTBEAT_SECONDS` | 30 | Ping-Abstand; ohne Pong bis zum nächsten Ping wird getrennt |
 | `TLS_CERT_FILE` / `TLS_KEY_FILE` | – | Beide gesetzt → `wss://` direkt im Server |

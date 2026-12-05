@@ -5,6 +5,7 @@
 import {
   CLOSE_CODE_REPLACED,
   PROTOCOL_VERSION,
+  type ChatMessage,
   type ClientMessage,
   type EmpireId,
   type PlayerView,
@@ -12,6 +13,7 @@ import {
   type RaceId,
   type ServerMessage,
 } from '@quadrant-reign/game-core';
+import { mergeChat } from './chat';
 import type { StorageLike } from './persistence';
 
 // ---------------------------------------------------------------------------
@@ -92,6 +94,8 @@ export interface OnlineState {
   notice: string | null;
   /** Fehlgeschlagene Wiederverbindungsversuche in Folge */
   retries: number;
+  /** Chat der Partie, älteste zuerst */
+  chat: ChatMessage[];
 }
 
 export const INITIAL_ONLINE_STATE: OnlineState = {
@@ -105,6 +109,7 @@ export const INITIAL_ONLINE_STATE: OnlineState = {
   error: null,
   notice: null,
   retries: 0,
+  chat: [],
 };
 
 export type OnlineEvent =
@@ -158,6 +163,10 @@ export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineSta
           // Fehler beim Beitritt beenden den Versuch; im laufenden Spiel nur ein Hinweis
           if (state.phase === 'joined') return { ...state, notice: msg.code };
           return { ...state, phase: 'failed', error: msg.code };
+        case 'CHAT_HISTORY':
+          return { ...state, chat: mergeChat(state.chat, msg.messages, true) };
+        case 'CHAT_MESSAGE':
+          return { ...state, chat: mergeChat(state.chat, [msg.message], false) };
       }
     }
   }

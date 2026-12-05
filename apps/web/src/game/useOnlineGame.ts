@@ -12,7 +12,17 @@ import {
   type OnlineRecord,
   type OnlineState,
 } from './online';
-import { browserStorage, type GameApi } from './useGame';
+import {
+  blockEmpire,
+  EMPTY_CHAT_PREFS,
+  loadChatPrefs,
+  markChatSeen,
+  saveChatPrefs,
+  unblockEmpire,
+  unreadChat,
+  type ChatPrefs,
+} from './chat';
+import { browserStorage, type ChatApi, type GameApi } from './useGame';
 
 /** Ablehnungsgrund, wenn gerade keine Verbindung besteht (nur im Frontend). */
 export const NOT_CONNECTED = 'NOT_CONNECTED';
@@ -168,6 +178,47 @@ export function useOnlineGame(): OnlineController {
 
   const dismissNotice = useCallback(() => dispatchEvent({ type: 'dismissNotice' }), []);
 
+  // Chat: Blockierliste und Lesemarke je Server, im localStorage dieses Browsers
+  const serverUrl = state.request?.url ?? null;
+  const [chatPrefs, setChatPrefs] = useState<ChatPrefs>(EMPTY_CHAT_PREFS);
+  useEffect(() => {
+    const s = browserStorage();
+    setChatPrefs(serverUrl && s ? loadChatPrefs(s, serverUrl) : EMPTY_CHAT_PREFS);
+  }, [serverUrl]);
+  const updateChatPrefs = useCallback(
+    (change: (prefs: ChatPrefs) => ChatPrefs) => {
+      setChatPrefs((prefs) => {
+        const next = change(prefs);
+        const s = browserStorage();
+        if (next !== prefs && serverUrl && s) saveChatPrefs(s, serverUrl, next);
+        return next;
+      });
+    },
+    [serverUrl],
+  );
+
+  const sendChat = useCallback((text: string): boolean => {
+    const socket = socketRef.current;
+    if (stateRef.current.phase !== 'joined' || !socket || socket.readyState !== WebSocket.OPEN) return false;
+    socket.send(JSON.stringify({ type: 'CHAT_SEND', text }));
+    return true;
+  }, []);
+
+  const chatMessages = state.chat;
+  const chatSelf = state.playerId;
+  const chat = useMemo<ChatApi>(
+    () => ({
+      messages: chatMessages,
+      prefs: chatPrefs,
+      unread: chatSelf ? unreadChat(chatMessages, chatPrefs, chatSelf) : 0,
+      send: sendChat,
+      block: (empireId, name) => updateChatPrefs((p) => blockEmpire(p, empireId, name)),
+      unblock: (empireId) => updateChatPrefs((p) => unblockEmpire(p, empireId)),
+      markSeen: () => updateChatPrefs((p) => markChatSeen(p, chatMessages)),
+    }),
+    [chatMessages, chatPrefs, chatSelf, sendChat, updateChatPrefs],
+  );
+
   const live = state.phase === 'joined' || state.phase === 'reconnecting';
   const game = useMemo<GameApi | null>(
     () =>
@@ -184,10 +235,11 @@ export function useOnlineGame(): OnlineController {
               tickIntervalMs: state.tickIntervalMs,
               notice: state.notice,
               dismissNotice,
+              chat,
             },
           }
         : null,
-    [live, state, check, dispatch, dismissNotice],
+    [live, state, check, dispatch, dismissNotice, chat],
   );
 
   return { game, state, savedRecord, join, resume, leave, forget };

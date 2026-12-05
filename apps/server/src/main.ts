@@ -2,9 +2,10 @@
  * Startpunkt des Spielservers: Konfiguration lesen, Partie laden oder neu anlegen, Server starten.
  *   npm run server            (aus dem Wurzelverzeichnis)
  * Umgebungsvariablen (Übersicht in planning/phase-06-server-security.md):
- *   Spiel:      PORT, HOST, TICK_SECONDS, DATA_FILE, AI_OPPONENTS, MAX_PLAYERS, SEED
+ *   Spiel:      PORT, HOST, TICK_SECONDS, DATA_FILE, AI_OPPONENTS, MAX_PLAYERS, SEED, CHAT_HISTORY
  *   Sicherheit: ALLOWED_ORIGINS, TRUST_PROXY, MAX_CONNECTIONS, MAX_CONNECTIONS_PER_IP, MESSAGES_PER_SECOND,
- *               MESSAGE_BURST, NEW_EMPIRES_PER_IP_PER_HOUR, JOIN_TIMEOUT_SECONDS, HEARTBEAT_SECONDS,
+ *               MESSAGE_BURST, NEW_EMPIRES_PER_IP_PER_HOUR, CHAT_MESSAGES_PER_MINUTE, CHAT_BURST,
+ *               JOIN_TIMEOUT_SECONDS, HEARTBEAT_SECONDS,
  *               TLS_CERT_FILE, TLS_KEY_FILE
  */
 import { randomBytes } from 'node:crypto';
@@ -25,6 +26,7 @@ async function main(): Promise<void> {
   const roomOptions: RoomOptions = {
     maxPlayers: config.maxPlayers,
     createToken: () => randomBytes(24).toString('base64url'),
+    chatHistory: config.chatHistory,
   };
 
   let room: GameRoom;

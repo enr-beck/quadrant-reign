@@ -348,3 +348,56 @@ describe('Schutzmaßnahmen', () => {
     expect((await c.join('Alpha')).view.self.name).toBe('Alpha');
   });
 });
+
+describe('Chat', () => {
+  it('Verlauf nach dem Beitritt, neue Nachrichten an alle, Name vom Server', async () => {
+    await start();
+    const alpha = await connect();
+    const alphaHistory = alpha.next('CHAT_HISTORY');
+    const { playerId } = await alpha.join('Alpha');
+    expect((await alphaHistory).messages).toEqual([]);
+    const beta = await connect();
+    await beta.join('Beta');
+
+    const toAlpha = alpha.next('CHAT_MESSAGE');
+    const toBeta = beta.next('CHAT_MESSAGE');
+    saves = 0;
+    alpha.send({ type: 'CHAT_SEND', text: '  Hallo\nGalaxis  ', empireId: 'empire-99', name: 'Fake' });
+    const { message } = await toBeta;
+    expect(message).toMatchObject({ id: 1, empireId: playerId, name: 'Alpha', text: 'Hallo Galaxis' });
+    expect((await toAlpha).message).toEqual(message);
+    expect(saves).toBe(1);
+
+    // Wer später kommt oder neu verbindet, bekommt den Verlauf
+    const gamma = await connect();
+    const history = gamma.next('CHAT_HISTORY');
+    await gamma.join('Gamma');
+    expect((await history).messages).toEqual([message]);
+  });
+
+  it('lehnt leere und zu lange Nachrichten und Chat vor dem Beitritt ab', async () => {
+    await start();
+    const c = await connect();
+    c.send({ type: 'CHAT_SEND', text: 'Hi' });
+    expect((await c.next('ERROR')).code).toBe('NOT_JOINED');
+    await c.join('Alpha');
+    c.send({ type: 'CHAT_SEND', text: '   ' });
+    expect((await c.next('ERROR')).code).toBe('INVALID_CHAT');
+    c.send({ type: 'CHAT_SEND', text: 'x'.repeat(301) });
+    expect((await c.next('ERROR')).code).toBe('INVALID_CHAT');
+    expect(c.messages.some((m) => m.type === 'CHAT_MESSAGE')).toBe(false);
+  });
+
+  it('begrenzt Chatnachrichten je Verbindung, ohne zu trennen', async () => {
+    await start(60_000, { chatBurst: 2, chatMessagesPerMinute: 1 });
+    const c = await connect();
+    await c.join('Alpha');
+    for (const text of ['eins', 'zwei', 'drei']) c.send({ type: 'CHAT_SEND', text });
+    expect((await c.next('ERROR')).code).toBe('CHAT_RATE_LIMITED');
+    // Aktionen laufen weiter
+    c.send({ type: 'ACTION', requestId: 1, action: { type: 'ANNEX_QUADRANTS', empireId: 'x', count: 1 } });
+    expect((await c.next('ACTION_RESULT')).result.ok).toBe(true);
+    expect(c.messages.filter((m) => m.type === 'CHAT_MESSAGE')).toHaveLength(2);
+    expect(c.closeCode).toBeNull();
+  });
+});

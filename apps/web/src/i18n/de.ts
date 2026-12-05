@@ -185,6 +185,8 @@ export const de = {
     GAME_FULL: 'Die Partie ist voll',
     RATE_LIMITED: 'Zu viele Befehle in kurzer Zeit – bitte kurz warten',
     TOO_MANY_EMPIRES: 'Von deiner Adresse wurden zuletzt zu viele Imperien gegründet – bitte später erneut versuchen',
+    CHAT_RATE_LIMITED: 'Zu viele Chatnachrichten in kurzer Zeit – bitte kurz warten',
+    INVALID_CHAT: 'Die Chatnachricht ist leer oder zu lang',
   } satisfies Record<OnlineError | 'NOT_CONNECTED', string>,
 
   missions: {
@@ -227,6 +229,7 @@ export const de = {
       help: 'Hilfe',
       news: 'Neuigkeiten',
       reports: 'Berichte',
+      chat: 'Chat',
     },
     tabsLabel: 'Ansichten',
     leave: 'Partie verlassen',
@@ -417,6 +420,7 @@ export const de = {
         title: 'Online-Partien & Späteinsteiger',
         body: (v: HelpValues) => [
           'Online spielen alle in derselben Galaxie. Ticks laufen auf dem Server weiter, auch wenn du nicht verbunden bist. Mit deinem gespeicherten Zugang kehrst du zu deinem Imperium zurück.',
+          'Im Reiter „Chat“ schreibst du allen Spielern der Partie. Der Server bewahrt die letzten Nachrichten auf und begrenzt, wie schnell du schreiben kannst. „Blockieren“ blendet ein Imperium nur in deinem Browser aus.',
           `Wer einer laufenden Partie beitritt, bekommt einen Ausgleich: Quadranten bis zu ${v.lateShare} des Durchschnitts aller Imperien, Kapital zum Bebauen und einen längeren Anfängerschutz. Dazu kommen ${v.lateProtectionShare} der bisherigen Spieldauer, höchstens ${v.lateMaxProtection} Ticks.`,
         ],
       },
@@ -624,6 +628,25 @@ export const de = {
     backToStart: 'Zurück zum Start',
   },
 
+  chat: {
+    intro: 'Nachrichten an alle Spieler dieser Partie. Der Server bewahrt die letzten Nachrichten auf.',
+    logLabel: 'Chatnachrichten',
+    empty: 'Noch keine Nachrichten. Schreib die erste!',
+    you: 'du',
+    messageLabel: 'Nachricht',
+    placeholder: 'Nachricht an alle …',
+    send: 'Senden',
+    counter: (n: N, max: N) => `${n}/${max}`,
+    offline: 'Keine Verbindung zum Server – Senden ist gerade nicht möglich.',
+    block: 'Blockieren',
+    blockTitle: (name: string) => `Nachrichten von ${name} in diesem Browser ausblenden`,
+    hidden: (n: N) => `${n} Nachricht(en) blockierter Imperien ausgeblendet.`,
+    blockedTitle: 'Blockiert',
+    blockedIntro: 'Nachrichten dieser Imperien siehst du nicht. Das gilt nur in diesem Browser.',
+    unblock: 'Aufheben',
+    unreadHint: (n: N) => `${n} ungelesene Chatnachricht(en)`,
+  },
+
   update: {
     label: 'Neue Version',
     title: 'Eine neue Version ist verfügbar.',
@@ -641,6 +664,13 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.19.0': {
+        title: 'Chat',
+        items: [
+          added('Online-Partien haben einen Chat: Im Reiter „Chat“ schreibst du allen Spielern der Partie. Nach dem Beitritt siehst du die letzten Nachrichten.'),
+          added('Ein Zähler am Reiter zeigt ungelesene Nachrichten. „Blockieren“ blendet ein Imperium in deinem Browser aus und lässt sich wieder aufheben.'),
+        ],
+      },
       '0.18.0': {
         title: 'Rassen im Detail, Etiketten in den Neuigkeiten',
         items: [

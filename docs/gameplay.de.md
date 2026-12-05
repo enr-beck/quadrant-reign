@@ -21,7 +21,7 @@ Gib deinem Imperium einen Namen und wähle eine von vier Rassen. Jede Rasse hat 
 
 Alle Boni und Schiffe stehen weiter unten im Abschnitt „Rassen und ihre Schiffe“.
 
-Im Einzelspiel wählst du außerdem die Zahl der KI-Gegner und auf Wunsch einen Seed für eine wiederholbare Partie. *Online* tritt stattdessen einem gemeinsamen Spielserver bei.
+Im Einzelspiel wählst du außerdem die Zahl der KI-Gegner und auf Wunsch einen Seed für eine wiederholbare Partie. *Online* tritt stattdessen einem gemeinsamen Spielserver bei; dort schreibst du im Reiter *Chat* allen Spielern der Partie.
 
 ## Kommandozentrale
 

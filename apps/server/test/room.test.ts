@@ -240,6 +240,7 @@ describe('readConfig', () => {
     expect(() => readConfig({ AI_OPPONENTS: '1.5' })).toThrow(/AI_OPPONENTS/);
     expect(() => readConfig({ MESSAGES_PER_SECOND: '0' })).toThrow(/MESSAGES_PER_SECOND/);
     expect(() => readConfig({ TRUST_PROXY: 'vielleicht' })).toThrow(/TRUST_PROXY/);
+    expect(() => readConfig({ CHAT_BURST: '0' })).toThrow(/CHAT_BURST/);
   });
 
   it('liest die Sicherheitseinstellungen', () => {
@@ -252,10 +253,14 @@ describe('readConfig', () => {
       MESSAGES_PER_SECOND: '5',
       MESSAGE_BURST: '8',
       NEW_EMPIRES_PER_IP_PER_HOUR: '2',
+      CHAT_MESSAGES_PER_MINUTE: '30',
+      CHAT_BURST: '6',
+      CHAT_HISTORY: '50',
       JOIN_TIMEOUT_SECONDS: '4',
       HEARTBEAT_SECONDS: '15',
     });
     expect(c.host).toBe('127.0.0.1');
+    expect(c.chatHistory).toBe(50);
     expect(c.security).toEqual({
       allowedOrigins: ['https://game.example', 'http://localhost:5173'],
       trustProxy: true,
@@ -264,6 +269,8 @@ describe('readConfig', () => {
       messagesPerSecond: 5,
       messageBurst: 8,
       newEmpiresPerIpPerHour: 2,
+      chatMessagesPerMinute: 30,
+      chatBurst: 6,
       joinTimeoutMs: 4000,
       heartbeatMs: 15_000,
     });

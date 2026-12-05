@@ -99,3 +99,46 @@ test('Online: auf Englisch spielen', async ({ browser }) => {
   await expect(page.getByRole('row', { name: /Sol Concordia/ })).toContainText('Terrans');
   await page.screenshot({ path: 'e2e-screenshots/43-online-englisch.png', fullPage: true });
 });
+
+test('Online: Chat zwischen zwei Spielern, ungelesen, Blockieren, Verlauf nach Neuladen', async ({ browser }) => {
+  const alpha = await joinOnline(browser, 'Funkturm', 'Terraner');
+  const beta = await joinOnline(browser, 'Nachtwache', 'Drakoniden');
+
+  // Alpha schreibt; HTML bleibt Text
+  await tab(alpha, 'Chat').click();
+  const alphaLog = alpha.getByRole('log', { name: 'Chatnachrichten' });
+  await alpha.getByLabel('Nachricht', { exact: true }).fill('Hallo <b>Nachtwache</b>!');
+  await expect(alpha.getByText('24/300')).toBeVisible();
+  await alpha.getByLabel('Nachricht', { exact: true }).press('Enter');
+  await expect(alphaLog.getByRole('listitem').last()).toContainText('Hallo <b>Nachtwache</b>!');
+  await expect(alphaLog.getByRole('listitem').last()).toContainText('Funkturm (du)');
+  await expect(alpha.getByLabel('Nachricht', { exact: true })).toHaveValue('');
+
+  // Beta sieht den Zähler am Reiter, nach dem Öffnen ist er weg
+  const betaTab = tab(beta, 'Chat');
+  await expect(betaTab.locator('.badge')).toHaveText(/^\d+$/);
+  await betaTab.click();
+  const betaLog = beta.getByRole('log', { name: 'Chatnachrichten' });
+  await expect(betaLog).toContainText('Hallo <b>Nachtwache</b>!');
+  await expect(betaTab.locator('.badge')).toHaveCount(0);
+  await beta.getByLabel('Nachricht', { exact: true }).fill('Grüße zurück');
+  await beta.getByRole('button', { name: 'Senden' }).click();
+  await expect(alphaLog.getByRole('listitem').last()).toContainText('Grüße zurück');
+  await alpha.screenshot({ path: 'e2e-screenshots/44-online-chat.png', fullPage: true });
+
+  // Alpha blockiert Beta: nur in Alphas Browser ausgeblendet, wieder aufhebbar
+  await alphaLog.getByRole('listitem').filter({ hasText: 'Grüße zurück' }).getByRole('button', { name: 'Blockieren' }).click();
+  await expect(alphaLog).not.toContainText('Grüße zurück');
+  await expect(alpha.getByText(/Nachricht\(en\) blockierter Imperien ausgeblendet/)).toBeVisible();
+  const blockedPanel = alpha.locator('.panel').filter({ has: alpha.getByRole('heading', { name: 'Blockiert' }) });
+  await expect(blockedPanel).toContainText('Nachtwache');
+  await expect(betaLog).toContainText('Grüße zurück');
+  await blockedPanel.getByRole('button', { name: 'Aufheben' }).click();
+  await expect(alphaLog).toContainText('Grüße zurück');
+
+  // Neuladen: Verlauf kommt vom Server
+  await beta.reload();
+  await expect(beta.getByText('● online')).toBeVisible();
+  await tab(beta, 'Chat').click();
+  await expect(beta.getByRole('log', { name: 'Chatnachrichten' })).toContainText('Hallo <b>Nachtwache</b>!');
+});

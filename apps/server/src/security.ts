@@ -22,6 +22,10 @@ export interface SecurityOptions {
   messageBurst: number;
   /** neue Imperien pro IP innerhalb einer Stunde */
   newEmpiresPerIpPerHour: number;
+  /** Chatnachrichten pro Minute und Verbindung im Mittel */
+  chatMessagesPerMinute: number;
+  /** kurzfristig erlaubte Chatnachrichten auf einmal */
+  chatBurst: number;
   /** Zeit bis zum Beitritt, danach wird die Verbindung getrennt */
   joinTimeoutMs: number;
   /** Abstand der Pings; wer bis zum nächsten nicht antwortet, wird getrennt */
@@ -36,6 +40,8 @@ export const DEFAULT_SECURITY: SecurityOptions = {
   messagesPerSecond: 10,
   messageBurst: 20,
   newEmpiresPerIpPerHour: 5,
+  chatMessagesPerMinute: 12,
+  chatBurst: 4,
   joinTimeoutMs: 10_000,
   heartbeatMs: 30_000,
 };

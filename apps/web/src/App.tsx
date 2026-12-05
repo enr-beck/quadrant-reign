@@ -11,7 +11,8 @@ import { hasUnseenNews, LATEST_VERSION, loadSeenVersion, markNewsSeen } from './
 import { useGameplayRoute } from './route';
 import { useUpdateCheck } from './update';
 import { useSettings } from './useSettings';
-import { TAB_IDS, type Navigate, type TabId } from './tabs';
+import { ONLINE_ONLY_TABS, TAB_IDS, type Navigate, type TabId } from './tabs';
+import { Chat } from './views/Chat';
 import { Galaxy } from './views/Galaxy';
 import { Help } from './views/Help';
 import { Market } from './views/Market';
@@ -40,6 +41,7 @@ const VIEWS: Record<TabId, ViewComponent> = {
   reports: Reports,
   help: Help,
   news: News,
+  chat: Chat,
 };
 const TABS = TAB_IDS.map((id) => ({ id, View: VIEWS[id] }));
 
@@ -62,7 +64,7 @@ export function App() {
 }
 
 function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
-  const { m } = useI18n();
+  const { m, fmt } = useI18n();
   const local = useLocalGame();
   const online = useOnlineGame();
   const [tab, setTab] = useState<TabId>('overview');
@@ -116,7 +118,11 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
     );
   }
 
-  const { View } = TABS.find((t) => t.id === tab)!;
+  // Reiter nur für Online-Partien (Chat) fehlen im Einzelspiel; ein solcher Reiter fällt dann auf die Übersicht zurück
+  const tabs = game.online ? TABS : TABS.filter((t) => !ONLINE_ONLY_TABS.includes(t.id));
+  const { View } = tabs.find((t) => t.id === tab) ?? tabs[0]!;
+  const current = tabs.some((t) => t.id === tab) ? tab : tabs[0]!.id;
+  const chatUnread = game.online?.chat.unread ?? 0;
 
   return (
     <div className="app">
@@ -126,11 +132,12 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
       </header>
       <nav className="tabs" aria-label={m.app.tabsLabel}>
         <div className="tab-list">
-          {TABS.map((t) => (
+          {tabs.map((t) => (
             <button
               key={t.id}
-              className={t.id === tab ? 'active' : undefined}
-              aria-current={t.id === tab ? 'page' : undefined}
+              className={t.id === current ? 'active' : undefined}
+              aria-current={t.id === current ? 'page' : undefined}
+              title={t.id === 'chat' && chatUnread > 0 ? m.chat.unreadHint(fmt(chatUnread)) : undefined}
               onClick={(e) => {
                 setTab(t.id);
                 // Auf schmalen Bildschirmen scrollt die Tab-Leiste seitlich: gewählten Tab sichtbar halten
@@ -141,6 +148,11 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
               {t.id === 'news' && hasUnseenNews(newsSeen) && (
                 <span className="badge" title={m.news.newHint} aria-hidden="true">
                   {m.news.newBadge}
+                </span>
+              )}
+              {t.id === 'chat' && chatUnread > 0 && current !== 'chat' && (
+                <span className="badge" aria-hidden="true">
+                  {fmt(chatUnread)}
                 </span>
               )}
             </button>

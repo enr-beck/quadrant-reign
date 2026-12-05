@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { validateAction } from '../src/actions';
 import { MAX_EMPIRE_NAME_LENGTH } from '../src/constants';
-import { normalizeEmpireName, parseAction, parseClientMessage, parseServerMessage, PROTOCOL_VERSION } from '../src/protocol';
+import {
+  MAX_CHAT_MESSAGE_LENGTH,
+  normalizeChatText,
+  normalizeEmpireName,
+  parseAction,
+  parseClientMessage,
+  parseServerMessage,
+  PROTOCOL_VERSION,
+} from '../src/protocol';
 import { createInitialState } from '../src/state';
 import type { PlayerAction } from '../src/types';
 
@@ -124,5 +132,32 @@ describe('normalizeEmpireName', () => {
     expect(normalizeEmpireName('   ')).toBeNull();
     expect(normalizeEmpireName('x'.repeat(MAX_EMPIRE_NAME_LENGTH))).toHaveLength(MAX_EMPIRE_NAME_LENGTH);
     expect(normalizeEmpireName('x'.repeat(MAX_EMPIRE_NAME_LENGTH + 1))).toBeNull();
+  });
+});
+
+describe('Chat', () => {
+  it('CHAT_SEND: nur der Text, unbekannte Felder fallen weg', () => {
+    expect(parseClientMessage({ type: 'CHAT_SEND', text: 'Hallo', empireId: 'empire-02' })).toEqual({ type: 'CHAT_SEND', text: 'Hallo' });
+    expect(parseClientMessage({ type: 'CHAT_SEND', text: 42 })).toBeNull();
+    expect(parseClientMessage({ type: 'CHAT_SEND' })).toBeNull();
+  });
+
+  it('Server-Nachrichten des Chats werden erkannt', () => {
+    const message = { id: 1, empireId: 'empire-01', name: 'Alpha', text: 'Hi', sentAt: 0 };
+    expect(parseServerMessage({ type: 'CHAT_MESSAGE', message })).toEqual({ type: 'CHAT_MESSAGE', message });
+    expect(parseServerMessage({ type: 'CHAT_HISTORY', messages: [message] })?.type).toBe('CHAT_HISTORY');
+  });
+
+  it('bereinigt Text: eine Zeile, ohne Steuerzeichen und Schreibrichtungs-Tricks', () => {
+    expect(normalizeChatText('  Hallo \n\n  Welt\t! ')).toBe('Hallo Welt !');
+    expect(normalizeChatText('a‮b⁦c‏d\u0007e')).toBe('a b c d e');
+    expect(normalizeChatText('Grüße 👋 aus Sol')).toBe('Grüße 👋 aus Sol');
+  });
+
+  it('lehnt leere und zu lange Nachrichten ab, zählt Zeichen statt UTF-16-Einheiten', () => {
+    expect(normalizeChatText(' \n\t ')).toBeNull();
+    expect(normalizeChatText('x'.repeat(MAX_CHAT_MESSAGE_LENGTH))).toHaveLength(MAX_CHAT_MESSAGE_LENGTH);
+    expect(normalizeChatText('x'.repeat(MAX_CHAT_MESSAGE_LENGTH + 1))).toBeNull();
+    expect(normalizeChatText('👋'.repeat(MAX_CHAT_MESSAGE_LENGTH))).not.toBeNull();
   });
 });

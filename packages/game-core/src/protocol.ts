@@ -6,7 +6,21 @@ import { MAX_EMPIRE_NAME_LENGTH } from './constants';
 import type { EmpireId, PlayerAction, PlayerView, RaceId, ShipCounts, ValidationResult } from './types';
 
 /** Wird bei inkompatiblen Änderungen am Protokoll oder an der PlayerView erhöht. */
-export const PROTOCOL_VERSION = 1;
+export const PROTOCOL_VERSION = 2;
+
+/** Längste Chatnachricht in Zeichen (nach dem Bereinigen). */
+export const MAX_CHAT_MESSAGE_LENGTH = 300;
+
+/** Eine Chatnachricht der Partie. Der Name kommt vom Server aus dem Spielstand. */
+export interface ChatMessage {
+  /** fortlaufend steigend je Partie */
+  id: number;
+  empireId: EmpireId;
+  name: string;
+  text: string;
+  /** Serverzeit in ms seit Epoche */
+  sentAt: number;
+}
 
 /** WebSocket-Close-Code: dasselbe Imperium wurde in einer anderen Verbindung übernommen. */
 export const CLOSE_CODE_REPLACED = 4000;
@@ -19,7 +33,9 @@ export type ClientMessage =
   /** Beitreten; mit `token` wird ein bestehendes Imperium übernommen (Name/Rasse werden dann ignoriert). */
   | { type: 'JOIN'; protocol: number; name: string; race: RaceId; token?: string }
   /** `action.empireId` wird vom Server durch das Imperium der Verbindung ersetzt. */
-  | { type: 'ACTION'; requestId: number; action: PlayerAction };
+  | { type: 'ACTION'; requestId: number; action: PlayerAction }
+  /** Chatnachricht an alle Spieler der Partie; der Server bereinigt den Text. */
+  | { type: 'CHAT_SEND'; text: string };
 
 // ---------------------------------------------------------------------------
 // Server → Client
@@ -36,7 +52,11 @@ export type ProtocolErrorCode =
   /** zu viele Nachrichten in kurzer Zeit; die Nachricht wurde verworfen */
   | 'RATE_LIMITED'
   /** von dieser Adresse wurden zuletzt zu viele neue Imperien angelegt */
-  | 'TOO_MANY_EMPIRES';
+  | 'TOO_MANY_EMPIRES'
+  /** zu viele Chatnachrichten in kurzer Zeit; die Nachricht wurde verworfen */
+  | 'CHAT_RATE_LIMITED'
+  /** Chatnachricht leer oder zu lang */
+  | 'INVALID_CHAT';
 
 export type ServerMessage =
   | {
@@ -52,7 +72,10 @@ export type ServerMessage =
   | { type: 'TICK_UPDATE'; view: PlayerView; msUntilNextTick: number }
   | { type: 'STATE_UPDATE'; view: PlayerView }
   | { type: 'ACTION_RESULT'; requestId: number; result: ValidationResult }
-  | { type: 'ERROR'; code: ProtocolErrorCode };
+  | { type: 'ERROR'; code: ProtocolErrorCode }
+  /** die letzten Nachrichten, direkt nach WELCOME (auch beim Wiederverbinden) */
+  | { type: 'CHAT_HISTORY'; messages: ChatMessage[] }
+  | { type: 'CHAT_MESSAGE'; message: ChatMessage };
 
 // ---------------------------------------------------------------------------
 // Prüfung eingehender Nachrichten
@@ -132,6 +155,19 @@ export function normalizeEmpireName(name: string): string | null {
 }
 
 /**
+ * Bereinigt eine Chatnachricht: ohne Steuerzeichen und Steuerzeichen der Schreibrichtung (die sonst
+ * folgenden Text umdrehen könnten), Leerraum zusammengefasst, eine Zeile. null, wenn leer oder zu lang.
+ */
+export function normalizeChatText(text: string): string | null {
+  const cleaned = text
+    .replace(/[\u0000-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (cleaned.length === 0 || [...cleaned].length > MAX_CHAT_MESSAGE_LENGTH) return null;
+  return cleaned;
+}
+
+/**
  * Prüft eine eingehende Client-Nachricht (bereits per JSON.parse gelesen).
  * Gibt eine sauber aufgebaute Nachricht zurück oder null bei ungültiger Struktur.
  * Ob Rasse oder Name gültig sind, entscheidet der Server (eigene Fehlercodes).
@@ -151,6 +187,8 @@ export function parseClientMessage(value: unknown): ClientMessage | null {
       const action = parseAction(value.action);
       return action ? { type: 'ACTION', requestId: value.requestId, action } : null;
     }
+    case 'CHAT_SEND':
+      return isString(value.text) ? { type: 'CHAT_SEND', text: value.text } : null;
     default:
       return null;
   }
@@ -159,6 +197,6 @@ export function parseClientMessage(value: unknown): ClientMessage | null {
 /** Liest eine Server-Nachricht (Client-Seite); prüft nur den Typ, der Server gilt als vertrauenswürdig. */
 export function parseServerMessage(value: unknown): ServerMessage | null {
   if (!isRecord(value) || !isString(value.type)) return null;
-  const known = ['WELCOME', 'TICK_UPDATE', 'STATE_UPDATE', 'ACTION_RESULT', 'ERROR'];
+  const known = ['WELCOME', 'TICK_UPDATE', 'STATE_UPDATE', 'ACTION_RESULT', 'ERROR', 'CHAT_HISTORY', 'CHAT_MESSAGE'];
   return known.includes(value.type) ? (value as unknown as ServerMessage) : null;
 }

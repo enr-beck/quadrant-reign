@@ -14,6 +14,8 @@ export interface ServerConfig {
   dataFile: string;
   aiOpponents: number;
   maxPlayers: number;
+  /** gespeicherte Chatnachrichten je Partie */
+  chatHistory: number;
   /** Seed für eine neue Partie; ohne Angabe zufällig */
   seed: number | null;
   /** null = unverschlüsselt (ws://), z. B. hinter einem Reverse-Proxy mit TLS */
@@ -28,6 +30,7 @@ export const DEFAULT_CONFIG: ServerConfig = {
   dataFile: 'data/game.json',
   aiOpponents: 3,
   maxPlayers: 8,
+  chatHistory: 100,
   seed: null,
   tls: null,
   security: DEFAULT_SECURITY,
@@ -90,6 +93,7 @@ export function readConfig(env: Record<string, string | undefined>): ServerConfi
     dataFile: env.DATA_FILE?.trim() || DEFAULT_CONFIG.dataFile,
     aiOpponents: intFrom(env.AI_OPPONENTS, DEFAULT_CONFIG.aiOpponents, 1, 12, 'AI_OPPONENTS'),
     maxPlayers: intFrom(env.MAX_PLAYERS, DEFAULT_CONFIG.maxPlayers, 1, 64, 'MAX_PLAYERS'),
+    chatHistory: intFrom(env.CHAT_HISTORY, DEFAULT_CONFIG.chatHistory, 0, 10_000, 'CHAT_HISTORY'),
     seed: env.SEED?.trim() ? intFrom(env.SEED, 0, 0, 2 ** 32 - 1, 'SEED') : null,
     tls: tlsFrom(env),
     security: {
@@ -100,6 +104,8 @@ export function readConfig(env: Record<string, string | undefined>): ServerConfi
       messagesPerSecond: intFrom(env.MESSAGES_PER_SECOND, d.messagesPerSecond, 1, 1000, 'MESSAGES_PER_SECOND'),
       messageBurst: intFrom(env.MESSAGE_BURST, d.messageBurst, 1, 10_000, 'MESSAGE_BURST'),
       newEmpiresPerIpPerHour: intFrom(env.NEW_EMPIRES_PER_IP_PER_HOUR, d.newEmpiresPerIpPerHour, 1, 10_000, 'NEW_EMPIRES_PER_IP_PER_HOUR'),
+      chatMessagesPerMinute: intFrom(env.CHAT_MESSAGES_PER_MINUTE, d.chatMessagesPerMinute, 1, 6_000, 'CHAT_MESSAGES_PER_MINUTE'),
+      chatBurst: intFrom(env.CHAT_BURST, d.chatBurst, 1, 1_000, 'CHAT_BURST'),
       joinTimeoutMs: intFrom(env.JOIN_TIMEOUT_SECONDS, d.joinTimeoutMs / 1000, 1, 3600, 'JOIN_TIMEOUT_SECONDS') * 1000,
       heartbeatMs: intFrom(env.HEARTBEAT_SECONDS, d.heartbeatMs / 1000, 1, 3600, 'HEARTBEAT_SECONDS') * 1000,
     },

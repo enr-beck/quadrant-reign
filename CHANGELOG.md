@@ -4,6 +4,20 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Every completed phase from [planning/plan.md](planning/plan.md) is a version `0.<phase>.0`. Smaller changes between two phases belong to the previous version. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.19.0] - 2026-12-05
+
+### Added
+- **Chat (online):** a global chat per online game in a new “Chat” tab, shown only in online games.
+  - Messages carry the empire's name (taken from the game state by the server), its race colour and the time. Players see the latest messages when they join or reconnect.
+  - A counter on the tab shows unread messages from other players.
+  - “Block” hides an empire's messages in this browser only (stored per server); a list lets you unblock it again.
+  - Alliance and direct messages, reporting and moderation will follow with accounts.
+
+### Technical
+- Protocol version 2: `CHAT_SEND` from the client, `CHAT_HISTORY` (after `WELCOME`) and `CHAT_MESSAGE` from the server, new error codes `CHAT_RATE_LIMITED` and `INVALID_CHAT`. Older clients get `PROTOCOL_MISMATCH`.
+- `normalizeChatText` in game-core removes control and bidirectional override characters, keeps one line and allows up to 300 characters. The web shows messages as text only.
+- The server keeps the last `CHAT_HISTORY` messages (default 100) in the save file (`chat`, optional for older files) and limits chat per connection (`CHAT_MESSAGES_PER_MINUTE` 12, `CHAT_BURST` 4) on top of the general message limit.
+
 ## [0.18.0] - 2026-12-05
 
 ### Added

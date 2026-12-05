@@ -5,10 +5,13 @@ import {
   getPlayerView,
   runAiTurns,
   validateAction,
+  type ChatMessage,
+  type EmpireId,
   type PlayerAction,
   type PlayerView,
   type ValidationResult,
 } from '@quadrant-reign/game-core';
+import type { ChatPrefs } from './chat';
 import { clearSession, loadSession, migrateLegacyKeys, saveSession, type AutoTickSeconds, type LoadResult, type Session } from './persistence';
 import { createSession, type NewGameOptions } from './setup';
 
@@ -35,6 +38,21 @@ export interface OnlineInfo {
   /** Hinweis, z. B. vom Server abgelehnte Aktion */
   notice: string | null;
   dismissNotice: () => void;
+  chat: ChatApi;
+}
+
+/** Chat der Online-Partie; Blockieren und Gelesen gelten nur in diesem Browser. */
+export interface ChatApi {
+  messages: ChatMessage[];
+  prefs: ChatPrefs;
+  /** Anzahl ungelesener Nachrichten anderer, nicht blockierter Imperien */
+  unread: number;
+  /** Schickt eine Nachricht; false ohne Verbindung */
+  send: (text: string) => boolean;
+  block: (empireId: EmpireId, name: string) => void;
+  unblock: (empireId: EmpireId) => void;
+  /** Alle bisherigen Nachrichten als gelesen merken */
+  markSeen: () => void;
 }
 
 /**
