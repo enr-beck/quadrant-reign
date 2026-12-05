@@ -54,3 +54,15 @@ describe('getRanking', () => {
     expect(getRanking(getPlayerView(state, 'empire-01').empires)).toEqual(getRanking(full));
   });
 });
+
+describe('getRanking mit Bruchteilen', () => {
+  it('wertet gerundete Punkte: gleich angezeigte Punkte teilen sich den Platz, kein Rückstand von 0', () => {
+    const ranking = getRanking(byId([empire('a', 1076), empire('b', 1076.25), empire('c', 1200.5), empire('d', 1075.5)]));
+    expect(ranking.map((r) => [r.empire.id, r.rank, r.points, r.behind])).toEqual([
+      ['c', 1, 1201, 0],
+      ['a', 2, 1076, 125],
+      ['b', 2, 1076, 125],
+      ['d', 2, 1076, 125],
+    ]);
+  });
+});

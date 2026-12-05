@@ -8,21 +8,33 @@ export interface RankingEntry {
   /** Platz ab 1; gleiche Punkte teilen sich den Platz (1, 2, 2, 4) */
   rank: number;
   empire: PublicEmpire;
+  /**
+   * Ganze Punkte für die Rangliste. Punkte können Bruchteile haben (Schiffe); gewertet wird
+   * gerundet, damit gleich angezeigte Punkte auch denselben Platz ergeben.
+   */
+  points: number;
   /** Punkte Rückstand auf das nächstbessere Imperium mit mehr Punkten; 0 für die Spitze */
   behind: number;
 }
 
+export function getRankingPoints(score: number): number {
+  return Math.round(score);
+}
+
 /** Sortiert nach Punkten absteigend; bei Gleichstand nach ID, damit die Reihenfolge stabil bleibt. */
 export function getRanking(empires: Readonly<Record<EmpireId, PublicEmpire>>): RankingEntry[] {
-  const sorted = Object.values(empires).sort((a, b) => b.score - a.score || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const sorted = Object.values(empires)
+    .map((empire) => ({ empire, points: getRankingPoints(empire.score) }))
+    .sort((a, b) => b.points - a.points || (a.empire.id < b.empire.id ? -1 : a.empire.id > b.empire.id ? 1 : 0));
   const entries: RankingEntry[] = [];
-  sorted.forEach((empire, index) => {
+  sorted.forEach(({ empire, points }, index) => {
     const prev = entries[index - 1];
-    const tied = prev !== undefined && prev.empire.score === empire.score;
+    const tied = prev !== undefined && prev.points === points;
     entries.push({
       empire,
+      points,
       rank: tied ? prev.rank : index + 1,
-      behind: tied ? prev.behind : prev === undefined ? 0 : prev.empire.score - empire.score,
+      behind: tied ? prev.behind : prev === undefined ? 0 : prev.points - points,
     });
   });
   return entries;
