@@ -143,7 +143,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 
 **Mögliche Premium-Funktionen (Komfort, kein Spielvorteil)**
 - Längeres Berichtsarchiv, Such- und Filterfunktionen, Statistiken und Verlaufsdiagramme des eigenen Imperiums
-- Auftragsvorlagen bzw. vorausgeplante Bauschleifen („nach Fertigstellung automatisch X bauen“)
+- Bau- und Annexions-Warteschlange: mehrere Bau-, Schiffs- und Quadrantenaufträge vorausplanen, die nacheinander starten, sobald Ressourcen und Platz reichen. Die Warteschlange spart nur Klicks, nicht Zeit oder Kosten. Kostenlose Spieler können dasselbe von Hand erreichen.
 - Benachrichtigungen (E-Mail/Push) bei Angriffen, Spionage oder fertigen Aufträgen
 - Notizen zu gegnerischen Imperien, Vergleich mehrerer Spionageberichte
 - Zusätzliche Themes und kosmetische Elemente (Imperiumswappen, Namensfarbe)
@@ -173,6 +173,47 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 - Unit-Tests für Ablauflogik (Verlängern, Ablauf, Abo plus Tagespass zusammen) mit eingespeister Zeit
 - Webhook-Tests: gültige und gefälschte Signatur, doppelte Zustellung, Rückbuchung
 - Browser-Tests mit der Testumgebung (Sandbox) des Zahlungsanbieters
+
+---
+
+### Ideen-Backlog (Stand 2026-12-05, noch keine Phasen)
+Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer und eine eigene Plan-Datei. Die Gruppen A–C brauchen keine Konten und können auch vor Phase 7 kommen. D und E setzen Phase 7 (Konten) voraus.
+
+**A. Balancing & KI (klein, zuerst)**
+- KI ist zu langsam: Sie soll früher und mehr Quadranten kaufen. Werte gehören in `constants.ts`, mit Tests für das Wachstum der KI über N Ticks.
+- Längere Bauzeiten für Gebäude, Schiffe und Forschung. Nur ein Balancing-Schritt, aber die Tests mit festen Tickzahlen müssen mitgezogen werden.
+- Werft: Kampf- und Spionageschiffe getrennt darstellen (eigene Tabellen oder Unterreiter).
+
+**B. Forschung ausbauen**
+- Forschungsbaum mit Voraussetzungen: Eine Technologie wird erst nach anderen freigeschaltet. Die Prüfung gehört in `validateAction`.
+- „Tiers“ (Stufen) mit unterschiedlicher Forschungsdauer und unterschiedlichen Kosten je Stufe.
+- Die Ansicht zeigt den Baum: gesperrt, verfügbar, in Arbeit, erforscht.
+
+**C. Einstieg & Orientierung**
+- Hilfebereich mit Suche. Die Texte stehen in den Sprachdateien, die Suche läuft im Browser.
+- Tutorial in Schritten: Quadranten → Gebäude → Schiffe → Forschung → Markt → Spionage/Sabotage/Angriff. Es lässt sich überspringen und erneut starten.
+- Aufträge (Missionen) mit Belohnung, zum Beispiel „Baue 10 Minen“. Sie können das Tutorial tragen. Die Bedingungen und Belohnungen gehören als Regel in `game-core`.
+- Boni für Späteinsteiger, damit sie in laufenden Online-Partien aufholen können. Zum Beispiel ein Startkapital, das mit dem Spieldurchschnitt wächst, oder ein längerer Anfängerschutz.
+
+**D. Markt**
+- Tausch Credits ↔ Titanium. Die erste Stufe nutzt einen festen oder vom Angebot abhängigen Kurs gegen das System, deterministisch in `game-core`.
+- Später vielleicht Aktien bzw. Anteile an Imperien. Spieler handeln dabei untereinander, das braucht einen Online-Betrieb und Schutz gegen Missbrauch (Ressourcen an Zweitkonten verschieben).
+
+**E. Soziales (nach Phase 7)**
+- Allianzen/Gilden: gründen, einladen, verlassen, Rollen. Allianzmitglieder sind gegenseitig nicht angreifbar.
+- Racherecht:
+  - Wer angegriffen wurde, darf den Angreifer für eine begrenzte Zeit auch außerhalb des Punktekorridors angreifen.
+  - Für Allianzmitglieder des Opfers gilt in dieser Zeit ein erweiterter Korridor gegen den Angreifer.
+  - Das ist eine Schutzregel in `protection.ts` und braucht Tests.
+- Chat: global, Allianz, Direktnachrichten, eigene Kanäle, Blockierliste, Meldefunktion.
+  - Technik: Der Chat läuft über die bestehende WebSocket-Verbindung als eigene Nachrichtentypen im Protokoll. Er gehört nicht zum `GameState`, weil er keine Spielregel ist.
+  - Die Nachrichten speichert der Server, mit Limits gegen Spam (wie in Phase 6).
+  - Meldungen brauchen eine Moderationsansicht.
+  - Chat ist erst mit Konten sinnvoll, damit Blockieren und Melden an Personen hängen und nicht an Tokens.
+
+**Bereits woanders eingeplant**
+- Datenbank: Sie kommt mit Phase 7 (Konten, Sitzungen), voraussichtlich zuerst SQLite und später bei Bedarf PostgreSQL. Den Spielstand dorthin zu übernehmen, entscheidet sich dann.
+- Bau-/Annex-Warteschlange als Premium-Funktion: Sie steht in Phase 8.
 
 ---
 
