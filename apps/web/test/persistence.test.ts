@@ -48,7 +48,7 @@ describe('persistence', () => {
   it('verwirft Stände mit anderer STATE_VERSION', () => {
     const storage = memoryStorage();
     const s = session();
-    saveSession(storage, { ...s, state: { ...s.state, version: 1 as unknown as 5 } }, 0);
+    saveSession(storage, { ...s, state: { ...s.state, version: 1 as unknown as typeof STATE_VERSION } }, 0);
     expect(loadSession(storage)).toEqual({ status: 'incompatible', version: 1 });
   });
 
@@ -61,7 +61,7 @@ describe('persistence', () => {
         return [id, { ...e, research }];
       }),
     );
-    saveSession(storage, { ...s, state: { ...s.state, version: 2 as unknown as 5, empires: empires as typeof s.state.empires } }, 0);
+    saveSession(storage, { ...s, state: { ...s.state, version: 2 as unknown as typeof STATE_VERSION, empires: empires as typeof s.state.empires } }, 0);
     const r = loadSession(storage);
     expect(r.status).toBe('ok');
     if (r.status !== 'ok') return;

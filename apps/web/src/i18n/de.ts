@@ -463,6 +463,17 @@ export const de = {
     pay: 'Du zahlst',
     receive: 'Du erhältst',
     priceAfter: (price: N) => `Kurs danach ${price}`,
+    chart: {
+      caption: (ticks: N) => `Kursverlauf: Schlusskurs je Tick, letzte ${ticks} Ticks`,
+      summary: (from: N, to: N, low: N, high: N, last: N) =>
+        `Kursverlauf von Tick ${from} bis ${to}: zwischen ${low} und ${high} Credits, zuletzt ${last}`,
+      base: 'Grundkurs',
+      tick: (tick: N) => `Tick ${tick}`,
+      startsNextTick: 'Der Verlauf füllt sich ab dem nächsten Tick.',
+      showTable: 'Werte als Tabelle',
+      tickHeader: 'Tick',
+      priceHeader: 'Schlusskurs',
+    },
     note: (fee: N, recovery: N, min: N, max: N) =>
       `Preise enthalten die Gebühr von ${fee}. Große Mengen bewegen den Kurs stärker. Der Kurs bleibt zwischen ${min} und ${max} Credits und nähert sich jeden Tick um ${recovery} des Abstands wieder dem Grundkurs.`,
   },
@@ -555,6 +566,13 @@ export const de = {
     version: (version: string, date: string) => `Version ${version} · ${date}`,
     latest: 'aktuell',
     entries: {
+      '0.12.0': {
+        title: 'Kursgraph',
+        items: [
+          'Der Markt zeigt den Kursverlauf der letzten 100 Ticks als Graphen, mit dem Grundkurs zum Vergleich.',
+          'Zeig oder tippe auf den Graphen, um den Kurs eines Ticks zu sehen. Alle Werte gibt es auch als Tabelle.',
+        ],
+      },
       '0.11.0': {
         title: 'Neuigkeiten',
         items: [

@@ -19,7 +19,7 @@ import {
 } from './modifiers';
 import { checkAttackRules, checkSpyRules, contextFromState, contextFromView, type RuleContext } from './protection';
 import { fail, hasOwn, isPositiveInteger, OK, REASONS } from './reasons';
-import { checkTrade, getTradeQuote } from './market';
+import { checkTrade, getTradeQuote, withPrice } from './market';
 import { checkCanResearch, getResearchCost, getResearchDuration } from './research';
 import { updateEmpire } from './state';
 import type { Empire, GameState, PlayerAction, PlayerView, Resources, ShipCounts, ValidationResult } from './types';
@@ -254,7 +254,7 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
     case 'TRADE': {
       const quote = getTradeQuote(state.market, action.side, action.count)!;
       const buy = action.side === 'buy';
-      const next = updateEmpire({ ...state, market: { price: quote.priceAfter } }, action.empireId, (e) => ({
+      const next = updateEmpire({ ...state, market: withPrice(state.market, quote.priceAfter) }, action.empireId, (e) => ({
         ...e,
         resources: {
           credits: e.resources.credits + (buy ? -quote.credits : quote.credits),

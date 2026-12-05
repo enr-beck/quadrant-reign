@@ -44,6 +44,6 @@ Entscheidungen des Users:
 
 ## Offene Punkte
 - In der Simulation kauft die KI nie, weil ihre Minen genug liefern. Der Kauf ist nur über Unit-Tests abgedeckt.
-- Handel zwischen Spielern und Anteile an Imperien kommen erst nach den Konten (Phase 12).
-- Ein Graph des Kursverlaufs ist als Todo im Backlog (Gruppe D) eingetragen.
+- Handel zwischen Spielern und Anteile an Imperien kommen erst nach den Konten (Phase 13).
+- Der Graph des Kursverlaufs kam mit Phase 12 ([phase-12-price-chart.md](phase-12-price-chart.md)).
 - Kurswerte und Gebühr sind erste Werte und sollten nach Spieltests justiert werden.

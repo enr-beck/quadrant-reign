@@ -8,6 +8,7 @@ import {
   MARKET_RECOVERY_PER_TICK,
   type TradeSide,
 } from '@quadrant-reign/game-core';
+import { PriceChart } from '../components/PriceChart';
 import { ActionButton, Cost, CountInput, Panel } from '../components/ui';
 import type { GameApi } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
@@ -51,7 +52,7 @@ function TradePanel({ game, side }: { game: GameApi; side: TradeSide }) {
 export function Market({ game }: { game: GameApi }) {
   const { m, fmtPrice, fmtPct, fmtSignedPct } = useI18n();
   const t = m.market;
-  const { price } = game.view.market;
+  const { price, history } = game.view.market;
   const deviation = (price - MARKET_BASE_PRICE) / MARKET_BASE_PRICE;
 
   return (
@@ -64,6 +65,7 @@ export function Market({ game }: { game: GameApi }) {
             ({t.deviation(fmtSignedPct(deviation), fmtPrice(MARKET_BASE_PRICE))})
           </span>
         </p>
+        <PriceChart history={history} lastTick={game.view.tick} basePrice={MARKET_BASE_PRICE} />
         <p className="dim small">
           {t.note(fmtPct(MARKET_FEE), fmtPct(MARKET_RECOVERY_PER_TICK), fmtPrice(MARKET_MIN_PRICE), fmtPrice(MARKET_MAX_PRICE))}
         </p>

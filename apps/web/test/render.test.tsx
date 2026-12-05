@@ -106,6 +106,17 @@ describe('Ansichten rendern ohne Fehler', () => {
     expect(html).not.toContain('NaN');
   });
 
+  it('Markt: Kursgraph mit Linie, Grundkurs, Beschreibung und Tabelle', () => {
+    const html = renderToStaticMarkup(<Market game={game} />);
+    const { history } = game.view.market;
+    expect(history.length).toBeGreaterThan(1);
+    expect(html).toMatch(/<path class="series" d="M[^"]+"/);
+    expect(html.match(/<path class="series" d="([^"]+)"/)![1]!.split(' ')).toHaveLength(history.length);
+    expect(html).toContain('class="base"');
+    expect(html).toMatch(/role="img" aria-label="Kursverlauf von Tick \d+ bis \d+: zwischen/);
+    expect(html.match(/<td class="num" data-label="Schlusskurs">/g)).toHaveLength(history.length);
+  });
+
   it('Rangliste: alle Imperien, eigenes hervorgehoben, Plätze aufsteigend', () => {
     const html = renderToStaticMarkup(<Ranking game={game} />);
     const rows = html.match(/<tr[ >]/g)!.length - 1; // ohne Kopfzeile

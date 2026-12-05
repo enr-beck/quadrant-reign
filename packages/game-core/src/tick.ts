@@ -1,7 +1,7 @@
 import { resolveBattle } from './combat';
 import { SHIP_TYPE_IDS } from './constants';
 import { appendEvents, type EventEntry } from './events';
-import { recoverMarket } from './market';
+import { closeMarketTick } from './market';
 import { completeMissions } from './missions';
 import { countShips, getCreditsPerTick, getFleetTravelTicks, getTitaniumPerTick } from './modifiers';
 import { getSortedEmpireIds, updateEmpire } from './state';
@@ -136,7 +136,7 @@ export function advanceTick(state: GameState): GameState {
     for (const payload of result.events) pending.push({ empireId: id, payload });
   }
 
-  let next: GameState = { ...state, tick: state.tick + 1, empires, market: recoverMarket(state.market) };
+  let next: GameState = { ...state, tick: state.tick + 1, empires, market: closeMarketTick(state.market) };
   for (const id of ids) {
     if (next.empires[id]!.fleets.length > 0) next = advanceFleets(next, id, pending);
   }

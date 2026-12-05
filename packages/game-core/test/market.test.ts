@@ -10,13 +10,14 @@ import {
   AI_TITANIUM_TARGET_PER_QUADRANT,
   MARKET_BASE_PRICE,
   MARKET_FEE,
+  MARKET_HISTORY_TICKS,
   MARKET_MAX_PRICE,
   MARKET_MIN_PRICE,
   MARKET_PRICE_IMPACT_PER_TITANIUM,
   MARKET_RECOVERY_PER_TICK,
   STATE_VERSION,
 } from '../src/constants';
-import { checkTrade, getTradeQuote, recoverMarket } from '../src/market';
+import { checkTrade, closeMarketTick, getTradeQuote, recoverMarket } from '../src/market';
 import { getMaxCount } from '../src/maxCount';
 import { parseAction } from '../src/protocol';
 import { REASONS } from '../src/reasons';
@@ -35,7 +36,7 @@ function game(): GameState {
 
 describe('Kurs und Preis', () => {
   it('neue Partien starten beim Grundkurs', () => {
-    expect(game().market).toEqual(base);
+    expect(game().market).toEqual({ price: MARKET_BASE_PRICE, history: [MARKET_BASE_PRICE] });
   });
 
   it('Kaufen: Durchschnittskurs über die Menge plus Gebühr, Kurs steigt', () => {
@@ -123,7 +124,8 @@ describe('Aktion TRADE', () => {
 
   it('Tick: Kurs erholt sich', () => {
     const s = applyAction(game(), { type: 'TRADE', empireId: P, side: 'buy', count: 10_000 });
-    expect(advanceTick(s).market).toEqual(recoverMarket(s.market));
+    expect(advanceTick(s).market).toEqual(closeMarketTick(s.market));
+    expect(advanceTick(s).market.price).toBeCloseTo(recoverMarket(s.market).price);
   });
 
   it('Protokoll: TRADE wird gelesen, falsche Felder abgelehnt', () => {
@@ -137,7 +139,7 @@ describe('KI am Markt', () => {
   const profile = AI_PROFILES.terran;
   const ai = (credits: number, titanium: number, price = MARKET_BASE_PRICE): GameState => {
     const s = createInitialState({ seed: 2, players: [{ name: 'KI', race: 'terran', isAI: true }] });
-    return updateEmpire({ ...s, market: { price } }, P, (e) => ({ ...e, resources: { credits, titanium } }));
+    return updateEmpire({ ...s, market: { price, history: [price] } }, P, (e) => ({ ...e, resources: { credits, titanium } }));
   };
   const target = (s: GameState) => s.empires[P]!.quadrants * AI_TITANIUM_TARGET_PER_QUADRANT;
 
@@ -171,11 +173,47 @@ describe('KI am Markt', () => {
   });
 });
 
-describe('migrateState 4 → 5', () => {
+describe('migrateState 4 → 6', () => {
   it('ergänzt den Markt mit Grundkurs', () => {
     const { market: _m, ...old } = game();
     const migrated = migrateState({ ...old, version: 4 })!;
     expect(migrated.version).toBe(STATE_VERSION);
-    expect(migrated.market).toEqual(base);
+    expect(migrated.market).toEqual({ price: MARKET_BASE_PRICE, history: [MARKET_BASE_PRICE] });
+  });
+});
+
+describe('Kursverlauf', () => {
+  it('jeder Tick hängt den Schlusskurs an, ein Handel ändert nur den aktuellen Kurs', () => {
+    const s = applyAction(game(), { type: 'TRADE', empireId: P, side: 'buy', count: 10_000 });
+    expect(s.market.history).toEqual([MARKET_BASE_PRICE]);
+    const next = advanceTick(s);
+    expect(next.market.history).toEqual([MARKET_BASE_PRICE, next.market.price]);
+    expect(next.market.price).toBeLessThan(s.market.price);
+  });
+
+  it('hält höchstens MARKET_HISTORY_TICKS Werte, die ältesten fallen weg', () => {
+    let m = { price: 6, history: Array.from({ length: MARKET_HISTORY_TICKS }, (_, i) => i) };
+    m = closeMarketTick(m);
+    expect(m.history).toHaveLength(MARKET_HISTORY_TICKS);
+    expect(m.history[0]).toBe(1);
+    expect(m.history.at(-1)).toBe(m.price);
+  });
+
+  it('verändert den Eingabe-Markt nicht', () => {
+    const m = Object.freeze({ price: 5, history: Object.freeze([5]) as number[] });
+    expect(() => closeMarketTick(m)).not.toThrow();
+    expect(m.history).toEqual([5]);
+  });
+
+  it('steht in der Spielersicht', () => {
+    const s = advanceTick(advanceTick(game()));
+    expect(getPlayerView(s, P).market.history).toHaveLength(3);
+  });
+
+  it('migrateState 5 → 6: Verlauf beginnt mit dem gespeicherten Kurs', () => {
+    const { market: _m, ...old } = game();
+    const migrated = migrateState({ ...old, version: 5, market: { price: 5.5 } } as never)!;
+    expect(migrated.version).toBe(STATE_VERSION);
+    expect(migrated.market).toEqual({ price: 5.5, history: [5.5] });
   });
 });

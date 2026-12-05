@@ -21,7 +21,7 @@ import type {
   SpyMission,
 } from './types';
 
-export const STATE_VERSION = 5;
+export const STATE_VERSION = 6;
 
 // ---------------------------------------------------------------------------
 // Start-Werte
@@ -403,6 +403,8 @@ export const MARKET_PRICE_IMPACT_PER_TITANIUM = 0.00002;
 export const MARKET_FEE = 0.05;
 /** Anteil der Abweichung vom Grundkurs, der sich jeden Tick abbaut. */
 export const MARKET_RECOVERY_PER_TICK = 0.02;
+/** Anzahl Ticks, deren Schlusskurs für den Kursverlauf gespeichert wird. */
+export const MARKET_HISTORY_TICKS = 100;
 
 // ---------------------------------------------------------------------------
 // Späteinsteiger (Beitritt in eine laufende Partie)

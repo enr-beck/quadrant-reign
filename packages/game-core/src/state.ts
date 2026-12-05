@@ -4,7 +4,6 @@ import {
   LATE_JOIN_PROTECTION_PER_TICK,
   LATE_JOIN_QUADRANT_SHARE,
   LATE_JOIN_TITANIUM_PER_QUADRANT,
-  MARKET_BASE_PRICE,
   RESEARCH_IDS,
   NEWBIE_PROTECTION_TICKS,
   STARTING_BUILDINGS,
@@ -13,6 +12,7 @@ import {
   STARTING_TITANIUM,
   STATE_VERSION,
 } from './constants';
+import { initialMarket } from './market';
 import { createRng } from './rng';
 import type { Empire, EmpireId, GameState, RaceId, ResearchId } from './types';
 
@@ -74,7 +74,7 @@ export function createInitialState(setup: GameSetup): GameState {
     events: [],
     nextEventId: 1,
     nextFleetId: 1,
-    market: { price: MARKET_BASE_PRICE },
+    market: initialMarket(),
   };
 }
 
@@ -148,10 +148,11 @@ export function updateEmpire(
  * - 2 → 3: neue Forschungen (Forschungsbaum) mit Stufe 0 ergänzen
  * - 3 → 4: Aufträge – Kette beginnt von vorn; bereits erfüllte Aufträge werden in den nächsten Ticks gutgeschrieben
  * - 4 → 5: Markt mit Grundkurs
+ * - 5 → 6: Kursverlauf, beginnend mit dem aktuellen Kurs
  */
 export function migrateState(state: { version?: unknown; empires?: unknown }): GameState | null {
   if (state.version === STATE_VERSION) return state as GameState;
-  const known = state.version === 2 || state.version === 3 || state.version === 4;
+  const known = state.version === 2 || state.version === 3 || state.version === 4 || state.version === 5;
   if (!known || typeof state.empires !== 'object' || state.empires === null) return null;
   const empires: Record<EmpireId, Empire> = {};
   for (const [id, empire] of Object.entries(state.empires as Record<EmpireId, Empire>)) {
@@ -164,6 +165,8 @@ export function migrateState(state: { version?: unknown; empires?: unknown }): G
       stats: empire.stats ?? { spyMissions: 0, attacks: 0 },
     };
   }
-  const market = (state as Partial<GameState>).market ?? { price: MARKET_BASE_PRICE };
+  // Version 4: kein Markt; Version 5: Markt ohne Verlauf
+  const old = (state as { market?: { price: number; history?: number[] } }).market;
+  const market = old ? { price: old.price, history: old.history ?? [old.price] } : initialMarket();
   return { ...(state as GameState), version: STATE_VERSION, empires, market };
 }

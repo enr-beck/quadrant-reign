@@ -432,6 +432,17 @@ export const en: Messages = {
     pay: 'You pay',
     receive: 'You receive',
     priceAfter: (price: N) => `price afterwards ${price}`,
+    chart: {
+      caption: (ticks: N) => `Price history: closing price per tick, last ${ticks} ticks`,
+      summary: (from: N, to: N, low: N, high: N, last: N) =>
+        `Price history from tick ${from} to ${to}: between ${low} and ${high} credits, last ${last}`,
+      base: 'Base',
+      tick: (tick: N) => `Tick ${tick}`,
+      startsNextTick: 'The history fills up from the next tick.',
+      showTable: 'Values as a table',
+      tickHeader: 'Tick',
+      priceHeader: 'Closing price',
+    },
     note: (fee: N, recovery: N, min: N, max: N) =>
       `Prices include the ${fee} fee. Large amounts move the price more. The price stays between ${min} and ${max} credits and moves ${recovery} of the way back to the base price every tick.`,
   },
@@ -524,6 +535,13 @@ export const en: Messages = {
     version: (version: string, date: string) => `Version ${version} · ${date}`,
     latest: 'current',
     entries: {
+      '0.12.0': {
+        title: 'Price chart',
+        items: [
+          'The market shows the price history of the last 100 ticks as a chart, with the base price for comparison.',
+          'Point at or tap the chart to see the price of a tick. All values are also available as a table.',
+        ],
+      },
       '0.11.0': {
         title: 'News',
         items: ['This tab: it lists what has changed in the game. A “new” on the tab marks unread entries.'],

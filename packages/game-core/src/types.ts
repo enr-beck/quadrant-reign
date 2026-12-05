@@ -264,13 +264,15 @@ export interface MissionDef {
 export interface MarketState {
   /** Aktueller Mittelkurs: Credits je Titanium (vor Gebühr) */
   price: number;
+  /** Schlusskurse der letzten Ticks (höchstens MARKET_HISTORY_TICKS), ältester zuerst; der letzte gehört zum aktuellen Tick */
+  history: number[];
 }
 
 /** buy = Titanium gegen Credits kaufen, sell = Titanium gegen Credits verkaufen */
 export type TradeSide = 'buy' | 'sell';
 
 export interface GameState {
-  version: 5;
+  version: 6;
   tick: number;
   rng: RngState;
   empires: Record<EmpireId, Empire>;

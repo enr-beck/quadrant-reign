@@ -215,6 +215,23 @@ test('Markt: kaufen, verkaufen, Kursgrenze und Bericht', async ({ page }) => {
   await expect(buy.getByRole('button', { name: 'Kaufen', exact: true })).toBeDisabled();
   await page.screenshot({ path: 'e2e-screenshots/09-markt.png', fullPage: true });
 
+  // Kursgraph: vor dem ersten Tick nur der Startpunkt, danach eine Linie mit Fadenkreuz und Tabelle
+  const chart = page.locator('.price-chart');
+  await expect(chart).toContainText('Der Verlauf füllt sich ab dem nächsten Tick.');
+  await ticks(page, 3);
+  await expect(chart.locator('path.series')).toHaveCount(1);
+  await expect(chart.getByRole('img')).toHaveAttribute('aria-label', /^Kursverlauf von Tick 0 bis 3: zwischen [\d,]+ und [\d,]+ Credits, zuletzt [\d,]+$/);
+  const svg = chart.locator('svg');
+  const box = (await svg.boundingBox())!;
+  await page.mouse.move(box.x + box.width * 0.4, box.y + box.height / 2);
+  await expect(chart.locator('.chart-tooltip')).toHaveText(/^Tick \d \d,\d\d Cr$/);
+  await page.screenshot({ path: 'e2e-screenshots/11-kursgraph.png' });
+  await page.mouse.move(0, 0);
+  await expect(chart.locator('.chart-tooltip')).toHaveCount(0);
+  await chart.getByText('Werte als Tabelle').click();
+  await expect(chart.locator('table tbody tr')).toHaveCount(4);
+  await expect(chart.locator('table tbody tr').first()).toContainText('3');
+
   // Der Handel steht in den Berichten
   await tab(page, 'Berichte').click();
   await expect(page.getByText('1.000 Titanium für 4.211 Credits gekauft – Kurs jetzt 4,02')).toBeVisible();

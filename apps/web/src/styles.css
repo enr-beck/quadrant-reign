@@ -246,3 +246,22 @@ mark { background: var(--highlight-row); color: var(--accent-strong); border-rad
 }
 .news-entry ul { margin: 0; padding-left: 1.2rem; }
 .news-entry li + li { margin-top: 0.3rem; }
+
+/* Kursverlauf am Markt */
+.price-chart { margin: 0.8rem 0; }
+.price-chart figcaption { margin-bottom: 0.3rem; }
+.chart-box { position: relative; width: 100%; overflow: hidden; touch-action: pan-y; }
+.chart-box svg { display: block; font-size: 11px; }
+.chart-box .grid line { stroke: var(--line); stroke-width: 1; }
+.chart-box text { fill: var(--dim); }
+.chart-box .base { stroke: var(--dim); stroke-width: 1; stroke-dasharray: 4 4; }
+.chart-box .series { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart-box .marker { fill: var(--accent); stroke: var(--bg-panel); stroke-width: 2; }
+.chart-box .value-label { fill: var(--text); }
+.chart-box .crosshair line { stroke: var(--dim); stroke-width: 1; }
+.chart-tooltip {
+  position: absolute; pointer-events: none; white-space: nowrap; padding: 0.2rem 0.5rem;
+  background: var(--bg-row); border: 1px solid var(--line); border-radius: 3px; box-shadow: 0 2px 6px var(--shadow);
+}
+.chart-table summary { cursor: pointer; color: var(--dim); min-height: 40px; display: flex; align-items: center; }
+.chart-table table { max-width: 20rem; }

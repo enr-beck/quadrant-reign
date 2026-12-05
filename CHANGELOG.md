@@ -4,6 +4,16 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Every completed phase from [planning/plan.md](planning/plan.md) is a version `0.<phase>.0`. Smaller changes between two phases belong to the previous version. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.12.0] - 2026-12-05
+
+### Added
+- **Price chart** on the market tab: closing price per tick for the last 100 ticks, with the base price as a dashed reference line.
+- Crosshair with tooltip on hover or tap, an accessible summary (range, low, high, last price) and a table view of all values.
+
+### Technical
+- `MarketState.history` holds the closing prices (`MARKET_HISTORY_TICKS`). It is filled at the end of every tick by `closeMarketTick` and is part of the player view.
+- `STATE_VERSION` 6. Older saves start their history with the stored price.
+
 ## [0.11.0] - 2026-12-05
 
 ### Added

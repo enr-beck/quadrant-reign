@@ -7,6 +7,7 @@
 import {
   MARKET_BASE_PRICE,
   MARKET_FEE,
+  MARKET_HISTORY_TICKS,
   MARKET_MAX_PRICE,
   MARKET_MIN_PRICE,
   MARKET_PRICE_IMPACT_PER_TITANIUM,
@@ -25,7 +26,7 @@ export interface TradeQuote {
 }
 
 /** Preis für `titanium` Einheiten; null, wenn der Kurs dabei die Grenzen verlassen würde. */
-export function getTradeQuote(market: MarketState, side: TradeSide, titanium: number): TradeQuote | null {
+export function getTradeQuote(market: Pick<MarketState, 'price'>, side: TradeSide, titanium: number): TradeQuote | null {
   const shift = MARKET_PRICE_IMPACT_PER_TITANIUM * titanium;
   if (side === 'buy') {
     // Gleitkomma-Toleranz an den Grenzen (z. B. 16.000000000000004)
@@ -39,7 +40,7 @@ export function getTradeQuote(market: MarketState, side: TradeSide, titanium: nu
 }
 
 /** Regeln für TRADE. */
-export function checkTrade(empire: Empire, market: MarketState, side: string, count: number): ValidationResult {
+export function checkTrade(empire: Empire, market: Pick<MarketState, 'price'>, side: string, count: number): ValidationResult {
   if (side !== 'buy' && side !== 'sell') return fail(REASONS.UNKNOWN_TRADE_SIDE);
   if (!isPositiveInteger(count)) return fail(REASONS.INVALID_COUNT);
   const quote = getTradeQuote(market, side, count);
@@ -50,6 +51,22 @@ export function checkTrade(empire: Empire, market: MarketState, side: string, co
 }
 
 /** Kurs nach einem Tick: die Abweichung vom Grundkurs baut sich um MARKET_RECOVERY_PER_TICK ab. */
-export function recoverMarket(market: MarketState): MarketState {
-  return { price: market.price + (MARKET_BASE_PRICE - market.price) * MARKET_RECOVERY_PER_TICK };
+export function recoverMarket<M extends Pick<MarketState, 'price'>>(market: M): M {
+  return { ...market, price: market.price + (MARKET_BASE_PRICE - market.price) * MARKET_RECOVERY_PER_TICK };
+}
+
+/** Markt zu Spielbeginn: Grundkurs, Verlauf mit dem Startkurs. */
+export function initialMarket(): MarketState {
+  return { price: MARKET_BASE_PRICE, history: [MARKET_BASE_PRICE] };
+}
+
+/** Kurs nach einem Handel; der Verlauf bleibt, bis der Tick abgeschlossen wird. */
+export function withPrice(market: MarketState, price: number): MarketState {
+  return { ...market, price };
+}
+
+/** Tickende: Kurs erholt sich, der Schlusskurs kommt in den Verlauf (höchstens MARKET_HISTORY_TICKS Werte). */
+export function closeMarketTick(market: MarketState): MarketState {
+  const recovered = recoverMarket(market);
+  return { ...recovered, history: [...market.history, recovered.price].slice(-MARKET_HISTORY_TICKS) };
 }
