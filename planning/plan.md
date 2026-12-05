@@ -67,7 +67,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 
 ## 4. Umsetzungsphasen (Schritt für Schritt)
 
-### Phase 1: Projekt-Setup & `game-core` Fundament
+### Phase 1: Projekt-Setup & `game-core` Fundament ✅ (abgeschlossen 2026-12-05)
 > Detailplan & Stand: [phase-1-game-core.md](phase-1-game-core.md)
 
 - Monorepo/Workspace einrichten (`packages/game-core`, `apps/web`, Vitest).

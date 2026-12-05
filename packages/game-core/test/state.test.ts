@@ -1,0 +1,47 @@
+import { describe, expect, it } from 'vitest';
+import { STARTING_CREDITS, STARTING_QUADRANTS, STARTING_TITANIUM } from '../src/constants';
+import { createInitialState, getSortedEmpireIds, updateEmpire } from '../src/state';
+
+describe('createInitialState', () => {
+  const state = createInitialState({
+    seed: 1,
+    players: [
+      { name: 'Spieler', race: 'terran', isAI: false },
+      { name: 'KI', race: 'drakonid', isAI: true },
+    ],
+  });
+
+  it('legt Imperien mit Startwerten an', () => {
+    expect(getSortedEmpireIds(state)).toEqual(['empire-01', 'empire-02']);
+    const e = state.empires['empire-01']!;
+    expect(e.quadrants).toBe(STARTING_QUADRANTS);
+    expect(e.resources).toEqual({ credits: STARTING_CREDITS, titanium: STARTING_TITANIUM });
+    expect(e.research.weaponTech).toBe(0);
+    expect(e.activeResearch).toBeNull();
+    expect(state.empires['empire-02']!.race).toBe('drakonid');
+    expect(state.empires['empire-02']!.isAI).toBe(true);
+  });
+
+  it('startet bei Tick 0 ohne Ereignisse', () => {
+    expect(state.tick).toBe(0);
+    expect(state.events).toEqual([]);
+  });
+
+  it('wirft ohne Spieler', () => {
+    expect(() => createInitialState({ seed: 1, players: [] })).toThrow();
+  });
+
+  it('Imperien teilen keine Objektreferenzen', () => {
+    const a = state.empires['empire-01']!;
+    const b = state.empires['empire-02']!;
+    expect(a.buildings).not.toBe(b.buildings);
+    expect(a.research).not.toBe(b.research);
+  });
+
+  it('updateEmpire ersetzt nur das betroffene Imperium', () => {
+    const next = updateEmpire(state, 'empire-01', (e) => ({ ...e, quadrants: 99 }));
+    expect(next.empires['empire-01']!.quadrants).toBe(99);
+    expect(state.empires['empire-01']!.quadrants).toBe(STARTING_QUADRANTS);
+    expect(next.empires['empire-02']).toBe(state.empires['empire-02']);
+  });
+});

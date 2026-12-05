@@ -1,0 +1,13 @@
+:root {
+  color-scheme: dark;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  background: #0b0f1a;
+  color: #cfd8e3;
+}
+main { max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
+h1 { font-size: 1.3rem; color: #7fd1ff; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 0.25rem 0.5rem; border-bottom: 1px solid #1e2a3d; }
+.controls { display: flex; gap: 0.5rem; margin: 1rem 0; }
+button { background: #16324f; color: #e6f2ff; border: 1px solid #2d5a85; padding: 0.4rem 0.9rem; cursor: pointer; }
+button:hover { background: #1d4166; }

@@ -1,0 +1,80 @@
+import {
+  RESEARCH_IDS,
+  STARTING_BUILDINGS,
+  STARTING_CREDITS,
+  STARTING_QUADRANTS,
+  STARTING_TITANIUM,
+  STATE_VERSION,
+} from './constants';
+import { createRng } from './rng';
+import type { Empire, EmpireId, GameState, RaceId, ResearchId } from './types';
+
+export interface PlayerSetup {
+  name: string;
+  race: RaceId;
+  isAI: boolean;
+}
+
+export interface GameSetup {
+  seed: number;
+  players: PlayerSetup[];
+}
+
+/** Erzeugt die ID des n-ten Imperiums (0-basiert), z. B. "empire-01". */
+export function empireIdForIndex(index: number): EmpireId {
+  return `empire-${String(index + 1).padStart(2, '0')}`;
+}
+
+export function createEmpire(id: EmpireId, setup: PlayerSetup): Empire {
+  const research = {} as Record<ResearchId, number>;
+  for (const r of RESEARCH_IDS) research[r] = 0;
+  return {
+    id,
+    name: setup.name,
+    race: setup.race,
+    isAI: setup.isAI,
+    resources: { credits: STARTING_CREDITS, titanium: STARTING_TITANIUM },
+    quadrants: STARTING_QUADRANTS,
+    buildings: { ...STARTING_BUILDINGS },
+    ships: {},
+    research,
+    buildQueue: [],
+    shipQueue: [],
+    activeResearch: null,
+  };
+}
+
+export function createInitialState(setup: GameSetup): GameState {
+  if (setup.players.length === 0) {
+    throw new Error('createInitialState: mindestens ein Spieler erforderlich');
+  }
+  const empires: Record<EmpireId, Empire> = {};
+  setup.players.forEach((player, index) => {
+    const id = empireIdForIndex(index);
+    empires[id] = createEmpire(id, player);
+  });
+  return {
+    version: STATE_VERSION,
+    tick: 0,
+    rng: createRng(setup.seed),
+    empires,
+    events: [],
+    nextEventId: 1,
+  };
+}
+
+/** Sortierte Imperiums-IDs für eine deterministische Verarbeitungsreihenfolge. */
+export function getSortedEmpireIds(state: GameState): EmpireId[] {
+  return Object.keys(state.empires).sort();
+}
+
+/** Gibt einen neuen State zurück, in dem das Imperium durch `update(empire)` ersetzt ist. */
+export function updateEmpire(
+  state: GameState,
+  empireId: EmpireId,
+  update: (empire: Empire) => Empire,
+): GameState {
+  const empire = state.empires[empireId];
+  if (!empire) throw new Error(`updateEmpire: unbekanntes Imperium ${empireId}`);
+  return { ...state, empires: { ...state.empires, [empireId]: update(empire) } };
+}

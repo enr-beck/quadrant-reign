@@ -1,0 +1,115 @@
+import { describe, expect, it } from 'vitest';
+import { applyAction } from '../src/actions';
+import { MAX_EVENT_LOG, RESEARCH_DURATION_TICKS, STARTING_CREDITS, STARTING_TITANIUM } from '../src/constants';
+import { getCreditsPerTick, getResearchCost } from '../src/modifiers';
+import { createInitialState, updateEmpire } from '../src/state';
+import { advanceTick } from '../src/tick';
+import type { GameState } from '../src/types';
+
+const P = 'empire-01';
+
+function newGame(): GameState {
+  return createInitialState({
+    seed: 1,
+    players: [
+      { name: 'Spieler', race: 'terran', isAI: false },
+      { name: 'KI', race: 'drakonid', isAI: true },
+    ],
+  });
+}
+
+function ticks(state: GameState, n: number): GameState {
+  let s = state;
+  for (let i = 0; i < n; i++) s = advanceTick(s);
+  return s;
+}
+
+describe('advanceTick – Produktion', () => {
+  it('erhöht den Tick und schreibt Produktion für alle Imperien gut', () => {
+    const s = advanceTick(newGame());
+    expect(s.tick).toBe(1);
+    // Terraner: 10 Häfen × 200 × 1,2; 5 Minen × 50
+    expect(s.empires[P]!.resources).toEqual({ credits: STARTING_CREDITS + 2400, titanium: STARTING_TITANIUM + 250 });
+    expect(s.empires['empire-02']!.resources.credits).toBe(STARTING_CREDITS + 2000);
+  });
+
+  it('akkumuliert über mehrere Ticks', () => {
+    expect(ticks(newGame(), 5).empires[P]!.resources.credits).toBe(STARTING_CREDITS + 5 * 2400);
+  });
+});
+
+describe('advanceTick – Gebäude-Bauschleife', () => {
+  it('stellt Gebäude nach genau buildTicks fertig und loggt das', () => {
+    let s = applyAction(newGame(), { type: 'BUILD', empireId: P, building: 'spaceport', count: 2 });
+    s = ticks(s, 2);
+    expect(s.empires[P]!.buildings.spaceport).toBe(10);
+    expect(s.empires[P]!.buildQueue[0]!.ticksLeft).toBe(1);
+    s = advanceTick(s);
+    expect(s.empires[P]!.buildings.spaceport).toBe(12);
+    expect(s.empires[P]!.buildQueue).toEqual([]);
+    expect(s.events.at(-1)).toMatchObject({ type: 'BUILDING_COMPLETED', building: 'spaceport', count: 2, tick: 3, empireId: P });
+  });
+
+  it('neue Gebäude produzieren erst ab dem Folgetick', () => {
+    let s = applyAction(newGame(), { type: 'BUILD', empireId: P, building: 'spaceport', count: 2 });
+    s = ticks(s, 3);
+    const before = s.empires[P]!.resources.credits;
+    s = advanceTick(s);
+    expect(s.empires[P]!.resources.credits - before).toBe(getCreditsPerTick(s.empires[P]!));
+    expect(getCreditsPerTick(s.empires[P]!)).toBe(12 * 240);
+  });
+
+  it('mehrere Aufträge laufen parallel', () => {
+    let s = applyAction(newGame(), { type: 'BUILD', empireId: P, building: 'dock', count: 1 });
+    s = applyAction(s, { type: 'BUILD', empireId: P, building: 'scoutStation', count: 1 });
+    s = ticks(s, 2);
+    expect(s.empires[P]!.buildings.dock).toBe(1);
+    expect(s.empires[P]!.buildings.scoutStation).toBe(0);
+    s = ticks(s, 2);
+    expect(s.empires[P]!.buildings.scoutStation).toBe(1);
+  });
+});
+
+describe('advanceTick – Schiffs-Bauschleife', () => {
+  it('stellt Schiffe fertig und addiert zu vorhandenen', () => {
+    let s = updateEmpire(newGame(), P, (e) => ({ ...e, ships: { terranPatrolFighter: 3 } }));
+    s = applyAction(s, { type: 'BUILD_SHIPS', empireId: P, shipType: 'terranPatrolFighter', count: 5 });
+    s = advanceTick(s);
+    expect(s.empires[P]!.ships.terranPatrolFighter).toBe(3);
+    s = advanceTick(s);
+    expect(s.empires[P]!.ships.terranPatrolFighter).toBe(8);
+    expect(s.empires[P]!.shipQueue).toEqual([]);
+    expect(s.events.at(-1)).toMatchObject({ type: 'SHIPS_COMPLETED', shipType: 'terranPatrolFighter', count: 5 });
+  });
+});
+
+describe('advanceTick – Forschung', () => {
+  it('schließt Forschung nach RESEARCH_DURATION_TICKS ab und erhöht Folgekosten', () => {
+    let s = updateEmpire(newGame(), P, (e) => ({ ...e, resources: { credits: 1_000_000, titanium: 0 } }));
+    s = applyAction(s, { type: 'START_RESEARCH', empireId: P, research: 'economicDevelopment' });
+    s = ticks(s, RESEARCH_DURATION_TICKS - 1);
+    expect(s.empires[P]!.research.economicDevelopment).toBe(0);
+    s = advanceTick(s);
+    const e = s.empires[P]!;
+    expect(e.research.economicDevelopment).toBe(1);
+    expect(e.activeResearch).toBeNull();
+    expect(getResearchCost(e)).toBe(165_000);
+    expect(getCreditsPerTick(e)).toBe(2500); // 10 × 200 × (1 + 0,2 + 0,05)
+    expect(s.events.at(-1)).toMatchObject({ type: 'RESEARCH_COMPLETED', research: 'economicDevelopment', level: 1 });
+  });
+});
+
+describe('advanceTick – Ereignis-Log', () => {
+  it('vergibt fortlaufende IDs und kappt das Log auf MAX_EVENT_LOG', () => {
+    let s = updateEmpire(newGame(), P, (e) => ({ ...e, resources: { credits: 1e12, titanium: 1e12 }, quadrants: 10_000 }));
+    for (let i = 0; i < MAX_EVENT_LOG + 50; i++) {
+      s = applyAction(s, { type: 'BUILD', empireId: P, building: 'dock', count: 1 });
+      s = applyAction(s, { type: 'BUILD', empireId: P, building: 'dock', count: 1 });
+      s = advanceTick(s);
+    }
+    expect(s.events).toHaveLength(MAX_EVENT_LOG);
+    const ids = s.events.map((e) => e.id);
+    expect(ids).toEqual([...ids].sort((a, b) => a - b));
+    expect(s.events.at(-1)!.id).toBe(s.nextEventId - 1);
+  });
+});

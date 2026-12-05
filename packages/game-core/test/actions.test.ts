@@ -1,0 +1,181 @@
+import { describe, expect, it } from 'vitest';
+import { applyAction, REASONS, validateAction } from '../src/actions';
+import { RESEARCH_DURATION_TICKS, STARTING_CREDITS, STARTING_TITANIUM } from '../src/constants';
+import { getShipCapacity } from '../src/modifiers';
+import { createInitialState, updateEmpire } from '../src/state';
+import type { GameState, PlayerAction } from '../src/types';
+
+const P = 'empire-01';
+
+function newGame(race: 'terran' | 'collective' = 'terran'): GameState {
+  return createInitialState({ seed: 1, players: [{ name: 'Test', race, isAI: false }] });
+}
+
+function withCredits(state: GameState, credits: number, titanium = STARTING_TITANIUM): GameState {
+  return updateEmpire(state, P, (e) => ({ ...e, resources: { credits, titanium } }));
+}
+
+function reasonOf(state: GameState, action: PlayerAction): string | undefined {
+  const r = validateAction(state, action);
+  return r.ok ? undefined : r.reason;
+}
+
+describe('validateAction – allgemein', () => {
+  it('lehnt unbekannte Imperien ab', () => {
+    expect(reasonOf(newGame(), { type: 'ANNEX_QUADRANTS', empireId: 'nope', count: 1 })).toBe(REASONS.UNKNOWN_EMPIRE);
+  });
+
+  it('lehnt Prototyp-Schlüssel als Imperium ab', () => {
+    expect(reasonOf(newGame(), { type: 'ANNEX_QUADRANTS', empireId: 'toString', count: 1 })).toBe(REASONS.UNKNOWN_EMPIRE);
+  });
+
+  it.each([0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY])('lehnt count=%s ab', (count) => {
+    expect(reasonOf(newGame(), { type: 'ANNEX_QUADRANTS', empireId: P, count })).toBe(REASONS.INVALID_COUNT);
+    expect(reasonOf(newGame(), { type: 'BUILD', empireId: P, building: 'dock', count })).toBe(REASONS.INVALID_COUNT);
+  });
+
+  it('applyAction wirft bei ungültiger Aktion', () => {
+    expect(() => applyAction(newGame(), { type: 'ANNEX_QUADRANTS', empireId: P, count: 0 })).toThrow(/INVALID_COUNT/);
+  });
+});
+
+describe('ANNEX_QUADRANTS', () => {
+  it('zieht Credits ab, erhöht Quadranten und loggt ein Ereignis', () => {
+    const s = applyAction(newGame(), { type: 'ANNEX_QUADRANTS', empireId: P, count: 2 });
+    const e = s.empires[P]!;
+    // Terraner: (2000 + 2020) × 0,75 = 3015
+    expect(e.quadrants).toBe(52);
+    expect(e.resources.credits).toBe(STARTING_CREDITS - 3015);
+    expect(s.events).toHaveLength(1);
+    expect(s.events[0]).toMatchObject({ type: 'QUADRANTS_ANNEXED', count: 2, cost: 3015, empireId: P, id: 1, tick: 0 });
+    expect(s.nextEventId).toBe(2);
+  });
+
+  it('lehnt ab bei zu wenig Credits', () => {
+    expect(reasonOf(withCredits(newGame(), 100), { type: 'ANNEX_QUADRANTS', empireId: P, count: 1 })).toBe(
+      REASONS.INSUFFICIENT_CREDITS,
+    );
+  });
+});
+
+describe('BUILD', () => {
+  it('reiht Auftrag ein und zieht Kosten sofort ab', () => {
+    const s = applyAction(newGame(), { type: 'BUILD', empireId: P, building: 'dock', count: 3 });
+    const e = s.empires[P]!;
+    expect(e.buildQueue).toEqual([{ building: 'dock', count: 3, ticksLeft: 2 }]);
+    expect(e.resources).toEqual({ credits: STARTING_CREDITS - 4500, titanium: STARTING_TITANIUM - 900 });
+    expect(e.buildings.dock).toBe(0);
+  });
+
+  it('lehnt ab, wenn nicht genug freie Quadranten (inkl. laufender Aufträge)', () => {
+    // 50 Quadranten − 15 Startgebäude = 35 frei
+    const rich = withCredits(newGame(), 10_000_000, 10_000_000);
+    expect(reasonOf(rich, { type: 'BUILD', empireId: P, building: 'dock', count: 36 })).toBe(REASONS.NO_FREE_QUADRANTS);
+    const s = applyAction(rich, { type: 'BUILD', empireId: P, building: 'dock', count: 30 });
+    expect(reasonOf(s, { type: 'BUILD', empireId: P, building: 'dock', count: 6 })).toBe(REASONS.NO_FREE_QUADRANTS);
+    expect(validateAction(s, { type: 'BUILD', empireId: P, building: 'dock', count: 5 }).ok).toBe(true);
+  });
+
+  it('lehnt ab bei zu wenig Credits oder Titanium', () => {
+    expect(reasonOf(withCredits(newGame(), 1000), { type: 'BUILD', empireId: P, building: 'dock', count: 1 })).toBe(
+      REASONS.INSUFFICIENT_CREDITS,
+    );
+    expect(reasonOf(withCredits(newGame(), 100_000, 0), { type: 'BUILD', empireId: P, building: 'dock', count: 1 })).toBe(
+      REASONS.INSUFFICIENT_TITANIUM,
+    );
+  });
+
+  it('lehnt unbekannte Gebäude ab', () => {
+    const action = { type: 'BUILD', empireId: P, building: 'castle', count: 1 } as unknown as PlayerAction;
+    expect(reasonOf(newGame(), action)).toBe(REASONS.UNKNOWN_BUILDING);
+  });
+});
+
+describe('DEMOLISH', () => {
+  it('entfernt Gebäude sofort und loggt ein Ereignis', () => {
+    const s = applyAction(newGame(), { type: 'DEMOLISH', empireId: P, building: 'spaceport', count: 4 });
+    expect(s.empires[P]!.buildings.spaceport).toBe(6);
+    expect(s.empires[P]!.resources.credits).toBe(STARTING_CREDITS);
+    expect(s.events[0]).toMatchObject({ type: 'BUILDINGS_DEMOLISHED', building: 'spaceport', count: 4 });
+  });
+
+  it('lehnt ab, wenn nicht genug fertige Gebäude existieren', () => {
+    expect(reasonOf(newGame(), { type: 'DEMOLISH', empireId: P, building: 'spaceport', count: 11 })).toBe(
+      REASONS.NOT_ENOUGH_BUILDINGS,
+    );
+    expect(reasonOf(newGame(), { type: 'DEMOLISH', empireId: P, building: 'dock', count: 1 })).toBe(
+      REASONS.NOT_ENOUGH_BUILDINGS,
+    );
+  });
+});
+
+describe('BUILD_SHIPS', () => {
+  it('reiht Schiffe ein und zieht rabattierte Kosten ab', () => {
+    const s = applyAction(newGame('collective'), {
+      type: 'BUILD_SHIPS', empireId: P, shipType: 'collectiveSwarmFighter', count: 2,
+    });
+    const e = s.empires[P]!;
+    expect(e.shipQueue).toEqual([{ shipType: 'collectiveSwarmFighter', count: 2, ticksLeft: 4 }]);
+    expect(e.resources).toEqual({ credits: STARTING_CREDITS - 5200, titanium: STARTING_TITANIUM - 520 });
+  });
+
+  it('nutzt die verkürzte Bauzeit durch Modulare Werften', () => {
+    const base = updateEmpire(newGame(), P, (e) => ({ ...e, research: { ...e.research, modularShipyards: 2 } }));
+    const s = applyAction(base, { type: 'BUILD_SHIPS', empireId: P, shipType: 'terranDestroyer', count: 1 });
+    expect(s.empires[P]!.shipQueue[0]!.ticksLeft).toBe(4);
+  });
+
+  it('lehnt Schiffe einer fremden Rasse ab', () => {
+    expect(reasonOf(newGame(), { type: 'BUILD_SHIPS', empireId: P, shipType: 'drakonidClawFighter', count: 1 })).toBe(
+      REASONS.WRONG_RACE,
+    );
+  });
+
+  it('lehnt ab, wenn die Kapazität überschritten wird (inkl. Bauschleife)', () => {
+    const rich = withCredits(newGame(), 1e12, 1e12);
+    const cap = getShipCapacity(rich.empires[P]!);
+    expect(reasonOf(rich, { type: 'BUILD_SHIPS', empireId: P, shipType: 'terranPatrolFighter', count: cap + 1 })).toBe(
+      REASONS.INSUFFICIENT_CAPACITY,
+    );
+    const s = applyAction(rich, { type: 'BUILD_SHIPS', empireId: P, shipType: 'terranPatrolFighter', count: cap });
+    expect(reasonOf(s, { type: 'BUILD_SHIPS', empireId: P, shipType: 'terranShadowRunner', count: 1 })).toBe(
+      REASONS.INSUFFICIENT_CAPACITY,
+    );
+  });
+
+  it('lehnt ab bei zu wenig Ressourcen', () => {
+    expect(reasonOf(withCredits(newGame(), 100), { type: 'BUILD_SHIPS', empireId: P, shipType: 'terranFrigate', count: 1 })).toBe(
+      REASONS.INSUFFICIENT_CREDITS,
+    );
+  });
+
+  it('lehnt unbekannte Schiffstypen ab', () => {
+    const action = { type: 'BUILD_SHIPS', empireId: P, shipType: 'ufo', count: 1 } as unknown as PlayerAction;
+    expect(reasonOf(newGame(), action)).toBe(REASONS.UNKNOWN_SHIP_TYPE);
+  });
+});
+
+describe('START_RESEARCH', () => {
+  it('startet Forschung und zieht Kosten ab', () => {
+    const s = applyAction(withCredits(newGame(), 200_000), { type: 'START_RESEARCH', empireId: P, research: 'weaponTech' });
+    const e = s.empires[P]!;
+    expect(e.activeResearch).toEqual({ research: 'weaponTech', ticksLeft: RESEARCH_DURATION_TICKS });
+    expect(e.resources.credits).toBe(50_000);
+  });
+
+  it('erlaubt nur eine aktive Forschung', () => {
+    const s = applyAction(withCredits(newGame(), 1_000_000), { type: 'START_RESEARCH', empireId: P, research: 'weaponTech' });
+    expect(reasonOf(s, { type: 'START_RESEARCH', empireId: P, research: 'deepDrilling' })).toBe(REASONS.RESEARCH_IN_PROGRESS);
+  });
+
+  it('lehnt ab bei zu wenig Credits', () => {
+    expect(reasonOf(newGame(), { type: 'START_RESEARCH', empireId: P, research: 'weaponTech' })).toBe(
+      REASONS.INSUFFICIENT_CREDITS,
+    );
+  });
+
+  it('lehnt unbekannte Forschung ab', () => {
+    const action = { type: 'START_RESEARCH', empireId: P, research: 'warp' } as unknown as PlayerAction;
+    expect(reasonOf(withCredits(newGame(), 1_000_000), action)).toBe(REASONS.UNKNOWN_RESEARCH);
+  });
+});
