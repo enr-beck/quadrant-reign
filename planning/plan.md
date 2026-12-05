@@ -227,6 +227,21 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 - Abwicklung über einen Zahlungsanbieter. Geprüft werden sollte ein „Merchant of Record“ (z. B. Paddle, Lemon Squeezy), der Umsatzsteuer und Rechnungen übernimmt, gegenüber Stripe/PayPal mit eigener Steuerabwicklung.
 - Der Server erfährt Zahlungen nur über signierte Webhooks des Anbieters. Diese werden geprüft und idempotent verarbeitet, damit eine doppelt zugestellte Zahlung nicht doppelt verlängert. Zahlungsdaten selbst (Karten, Konten) speichert das Spiel nie.
 
+**Einladungscodes (Idee, Stand 2026-12-05)**
+Codes, die Premium ohne Zahlung freischalten oder verlängern. Alle Formen sind vorerst nur gesammelt; welche davon kommen, wird bei Beginn der Phase entschieden (siehe offene Entscheidungen). Sie lassen sich kombinieren:
+- **Gutscheincodes:** Der Betreiber erzeugt Codes für eine feste Laufzeit (z. B. 7 oder 30 Tage), etwa für Tester, Gewinnspiele oder Streamer. Einlösen verlängert `premiumUntil` wie ein Tagespass.
+- **Spieler werben Spieler:** Premium-Konten bekommen eine begrenzte Zahl eigener Einladungscodes. Wer sich damit registriert, erhält einige Probetage; der Einladende eventuell Bonustage, aber erst, wenn der Eingeladene selbst etwas zahlt oder eine Weile aktiv war (sonst lohnen sich Zweitkonten).
+- **Geschlossener Zugang:** Registrierung zunächst nur mit Code, z. B. für eine Beta.
+
+Regeln und Technik:
+- Ein Code hat eine Laufzeit, ein Ablaufdatum und eine Höchstzahl an Einlösungen (meist 1). Jedes Konto kann denselben Code nur einmal einlösen; eingelöst wird idempotent.
+- Codes sind zufällig und lang genug, dass Raten aussichtslos ist (z. B. 128 Bit, gut lesbar gruppiert). Der Server speichert sie nur als Hash, wie die Zugangs-Tokens. Fehlversuche je Konto und IP sind begrenzt (Serverkonfiguration in `security.ts`).
+- Premium bleibt Kontostatus auf dem Server; `game-core` kennt keine Codes.
+- Verwaltung: Codes erzeugen, sperren und Einlösungen einsehen, zunächst per Kommandozeile auf dem Server, später in einer Admin-Ansicht.
+- Ansicht „Premium“: Feld „Code einlösen“ mit Ergebnis (verlängert bis …, abgelaufen, schon eingelöst).
+- Tests: Einlösen, Ablauf, Höchstzahl, doppeltes Einlösen, gesperrte Codes, Ratenbegrenzung, Verlängerung zusammen mit Abo und Tagespass.
+- Rechtliches: Verschenkte Codes sind unproblematisch. Werden Codes verkauft (Geschenkgutscheine), gelten Gutscheinregeln (Einlösefrist mindestens drei Jahre, Umsatzsteuer beim Verkauf) – vorher prüfen.
+
 **Mögliche Premium-Funktionen (Komfort, kein Spielvorteil)**
 - Längeres Berichtsarchiv, Such- und Filterfunktionen, Statistiken und Verlaufsdiagramme des eigenen Imperiums
 - Bau- und Annexions-Warteschlange: mehrere Bau-, Schiffs- und Quadrantenaufträge vorausplanen, die nacheinander starten, sobald Ressourcen und Platz reichen. Die Warteschlange spart nur Klicks, nicht Zeit oder Kosten. Kostenlose Spieler können dasselbe von Hand erreichen.
@@ -244,6 +259,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 - Preise und Laufzeiten der Tagespässe, Probezeitraum, Rabatt beim Monatsabo
 - Ob es zusätzlich Werbung für kostenlose Spieler geben soll
 - Zahlungsanbieter (siehe oben)
+- Welche Form der Einladungscodes (Gutscheine, Spieler werben Spieler, geschlossener Zugang) und wie viele Codes bzw. Tage je Form
 
 **Architektur**
 - Premium ist Kontostatus auf dem Server, **keine Spielregel**. `game-core` kennt weder Zahlungen noch Premium; die Spielmechanik ist für alle gleich.
