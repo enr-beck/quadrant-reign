@@ -120,6 +120,59 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 - Origin-Prüfung, Verbindungs- und Nachrichtenlimits, Beitrittslimit pro IP, Heartbeat.
 - Tokens nur gehasht gespeichert; TLS direkt im Server oder hinter einem Reverse-Proxy.
 
+### Phase 7: Benutzerkonten ⏳ (geplant, Voraussetzung für Phase 8)
+> Detailplan wird bei Beginn als `phase-7-accounts.md` angelegt.
+
+- Registrierung und Anmeldung (E-Mail + Passwort, Passwort-Hash mit scrypt/argon2), E-Mail-Bestätigung, Passwort vergessen.
+- Imperien gehören einem Konto statt einem Token; bestehende Token-Imperien lassen sich mit einem Konto verknüpfen. Anmeldung auf mehreren Geräten.
+- Sitzungen: kurzlebige Sitzungs-Tokens statt dauerhaftem Geheimnis im `localStorage`.
+- Datenschutz von Anfang an: Datensparsamkeit, Konto löschen, Datenexport (DSGVO).
+- Persistenz voraussichtlich mit einer Datenbank statt JSON-Datei (Konten, Sitzungen, später Zahlungen).
+
+### Phase 8: Premium-Account (Monetarisierung) ⏳ (geplant)
+> Detailplan wird bei Beginn als `phase-8-premium.md` angelegt.
+
+**Ziel:** Ein kostenpflichtiger Premium-Status pro Konto, der zusätzliche Funktionen freischaltet. Bezahlt wird wahlweise als **Monatsabo** oder **tageweise** (z. B. Pässe für 1, 7 oder 30 Tage).
+
+**Bezahlmodell**
+- Ein Konto hat ein Ablaufdatum `premiumUntil`. Jeder Kauf verlängert es: ein Tagespass um seine Laufzeit, das Abo bei jeder erfolgreichen Monatszahlung um einen Monat.
+- Läuft Premium ab, fallen nur die Zusatzfunktionen weg. Spielstand, Imperium und bereits Erspieltes bleiben vollständig erhalten.
+- Abwicklung über einen Zahlungsanbieter. Geprüft werden sollte ein „Merchant of Record“ (z. B. Paddle, Lemon Squeezy), der Umsatzsteuer und Rechnungen übernimmt, gegenüber Stripe/PayPal mit eigener Steuerabwicklung.
+- Der Server erfährt Zahlungen nur über signierte Webhooks des Anbieters. Diese werden geprüft und idempotent verarbeitet, damit eine doppelt zugestellte Zahlung nicht doppelt verlängert. Zahlungsdaten selbst (Karten, Konten) speichert das Spiel nie.
+
+**Mögliche Premium-Funktionen (Komfort, kein Spielvorteil)**
+- Längeres Berichtsarchiv, Such- und Filterfunktionen, Statistiken und Verlaufsdiagramme des eigenen Imperiums
+- Auftragsvorlagen bzw. vorausgeplante Bauschleifen („nach Fertigstellung automatisch X bauen“)
+- Benachrichtigungen (E-Mail/Push) bei Angriffen, Spionage oder fertigen Aufträgen
+- Notizen zu gegnerischen Imperien, Vergleich mehrerer Spionageberichte
+- Zusätzliche Themes und kosmetische Elemente (Imperiumswappen, Namensfarbe)
+- Teilnahme an mehreren Partien gleichzeitig
+- Werbefreiheit, falls es für kostenlose Spieler Werbung gibt
+
+**Offene Entscheidungen (vor Beginn klären)**
+- **Fairness:** Empfehlung: nur Komfort und Kosmetik, **kein Pay-to-win**. Keine Ressourcen, keine kürzeren Bauzeiten, keine stärkeren Schiffe oder Schutzvorteile gegen Geld. Bei einem Spiel, in dem Spieler sich gegenseitig angreifen, vertreibt ein kaufbarer Vorteil die kostenlosen Spieler, die das Spiel erst belebt halten.
+- Preise und Laufzeiten der Tagespässe, Probezeitraum, Rabatt beim Monatsabo
+- Ob es zusätzlich Werbung für kostenlose Spieler geben soll
+- Zahlungsanbieter (siehe oben)
+
+**Architektur**
+- Premium ist Kontostatus auf dem Server, **keine Spielregel**. `game-core` kennt weder Zahlungen noch Premium; die Spielmechanik ist für alle gleich.
+- Der Server prüft vor jeder Premium-Funktion selbst, ob `premiumUntil` in der Zukunft liegt. Dem Client wird der Status nur zur Anzeige mitgeschickt (z. B. im `WELCOME`), nie als Grundlage für Freischaltungen.
+- Der lokale Einzelspielermodus bleibt kostenlos und ohne Konto; Premium gilt nur online, weil es sich im Browser nicht durchsetzen lässt.
+- Ansicht „Premium“ im Web: Status, Ablaufdatum, Kaufen/Verlängern, Abo kündigen, Rechnungen (Link zum Anbieter). Alle Texte über die Sprachdateien.
+
+**Rechtliches (Deutschland/EU, vor dem Start fachlich prüfen lassen – keine Rechtsberatung)**
+- Impressum, AGB, Datenschutzerklärung (inkl. Zahlungsanbieter als Empfänger)
+- Bestellbutton „zahlungspflichtig bestellen“; Widerrufsbelehrung, bei sofort freigeschalteten digitalen Inhalten mit ausdrücklicher Zustimmung zum vorzeitigen Erlöschen des Widerrufsrechts
+- Bei Abos ein gut sichtbarer **Kündigungsbutton** (§ 312k BGB) und Hinweis auf Laufzeit und Verlängerung
+- Umsatzsteuer nach dem Land des Käufers (OSS-Verfahren), entfällt weitgehend mit einem Merchant of Record
+- Jugendschutz: Käufe Minderjähriger berücksichtigen
+
+**Tests (wie in jeder Phase)**
+- Unit-Tests für Ablauflogik (Verlängern, Ablauf, Abo plus Tagespass zusammen) mit eingespeister Zeit
+- Webhook-Tests: gültige und gefälschte Signatur, doppelte Zustellung, Rückbuchung
+- Browser-Tests mit der Testumgebung (Sandbox) des Zahlungsanbieters
+
 ---
 
 ## 5. Arbeitsregeln für Claude Code
