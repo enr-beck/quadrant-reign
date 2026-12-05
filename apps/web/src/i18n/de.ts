@@ -462,6 +462,16 @@ export const de = {
     noEvents: 'Noch keine Ereignisse.',
   },
 
+  inProgress: {
+    buildingsTitle: 'Im Bau',
+    noBuildings: 'Keine Einrichtungen im Bau.',
+    shipsTitle: 'Schiffe im Bau',
+    noShips: 'Keine Schiffe im Bau.',
+    researchLevel: (name: string, level: N) => `${name}, Stufe ${level}`,
+    progress: (what: string) => `Fortschritt: ${what}`,
+    finishAt: (time: string) => `fertig gegen ${time}`,
+  },
+
   quadrants: {
     title: 'Einrichtungen',
     free: (free: N, total: N) => `${free} von ${total} Quadranten frei`,
@@ -531,9 +541,7 @@ export const de = {
   researchView: {
     tier: (n: N) => `Ebene ${n}`,
     tierInfo: (ticks: N) => `Dauer je Stufe: ${ticks} Ticks`,
-    running: 'Läuft:',
     idle: 'Gerade läuft keine Forschung.',
-    progressLabel: 'Forschungsfortschritt',
     technology: 'Technologie',
     effect: 'Wirkung',
     level: 'Stufe',
@@ -665,10 +673,11 @@ export const de = {
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
       '0.19.0': {
-        title: 'Chat',
+        title: 'Chat und Baufortschritt',
         items: [
           added('Online-Partien haben einen Chat: Im Reiter „Chat“ schreibst du allen Spielern der Partie. Nach dem Beitritt siehst du die letzten Nachrichten.'),
           added('Ein Zähler am Reiter zeigt ungelesene Nachrichten. „Blockieren“ blendet ein Imperium in deinem Browser aus und lässt sich wieder aufheben.'),
+          added('Quadranten, Werft & Flotte und Forschung zeigen, was gerade gebaut oder erforscht wird, mit Restdauer und Fortschrittsbalken. Online steht dazu die voraussichtliche Uhrzeit.'),
         ],
       },
       '0.18.0': {

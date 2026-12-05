@@ -52,6 +52,42 @@ test('mehrere Aufträge desselben Gebäudes im selben Tick erscheinen als eine Z
   await page.locator('.panel', { hasText: 'In Arbeit' }).screenshot({ path: 'e2e-screenshots/30-auftraege.png' });
 });
 
+const panel = (page: Page, title: string) => page.locator('.panel', { has: page.getByRole('heading', { name: title, exact: true }) });
+
+test('Quadranten, Werft und Forschung zeigen laufende Aufträge mit Restdauer', async ({ page }) => {
+  await startGame(page);
+
+  await tab(page, 'Quadranten').click();
+  const buildings = panel(page, 'Im Bau');
+  await expect(buildings).toContainText('Keine Einrichtungen im Bau.');
+  await page.getByRole('row', { name: /Dock/ }).getByRole('button', { name: 'Bauen' }).click();
+  await page.getByRole('row', { name: /Weltraumhafen/ }).getByLabel('Anzahl Weltraumhafen', { exact: true }).fill('2');
+  await page.getByRole('row', { name: /Weltraumhafen/ }).getByRole('button', { name: 'Bauen' }).click();
+  await nextTick(page);
+  // Was zuerst fertig wird, steht oben; Balken zeigt den Fortschritt
+  await expect(buildings.getByRole('listitem')).toHaveText(['1× Dock noch 3 Tick(s)', '2× Weltraumhafen noch 5 Tick(s)']);
+  await expect(buildings.getByRole('meter', { name: 'Fortschritt: 1× Dock' })).toHaveAttribute('aria-valuenow', '1');
+  await buildings.screenshot({ path: 'e2e-screenshots/34-im-bau-quadranten.png' });
+
+  await tab(page, 'Werft & Flotte').click();
+  const ships = panel(page, 'Schiffe im Bau');
+  await expect(ships).toContainText('Keine Schiffe im Bau.');
+  await page.getByRole('row', { name: /Klauenjäger/ }).getByRole('button', { name: 'Bauen' }).click();
+  await expect(ships.getByRole('listitem')).toHaveText([/^1× Klauenjäger noch \d+ Tick\(s\)$/]);
+  await page.screenshot({ path: 'e2e-screenshots/35-im-bau-werft.png', fullPage: true });
+
+  await ticks(page, 8); // alle Bauaufträge fertig, genug Credits für die Forschung
+  await tab(page, 'Forschung').click();
+  await researchRow(page, 'Tiefenbohrer').getByRole('button', { name: 'Erforschen' }).click();
+  await nextTick(page);
+  await expect(page.locator('.in-progress li')).toHaveText(['Tiefenbohrer, Stufe 1 noch 15 Tick(s)']);
+  await page.locator('.panel').first().screenshot({ path: 'e2e-screenshots/36-in-arbeit-forschung.png' });
+
+  // Fertige Aufträge verschwinden aus der Liste
+  await tab(page, 'Quadranten').click();
+  await expect(buildings).toContainText('Keine Einrichtungen im Bau.');
+});
+
 /** Zeile einer Forschung: über die erste Zelle, weil andere Zeilen den Namen als Voraussetzung nennen. */
 function researchRow(page: Page, name: string): Locator {
   return page.getByRole('row').filter({ has: page.getByRole('cell', { name, exact: true }) });
@@ -135,7 +171,7 @@ test('Forschungsbaum: Ebenen, Voraussetzungen und Start einer Forschung', async 
   await ticks(page, 5);
   const drilling = researchRow(page, 'Tiefenbohrer');
   await drilling.getByRole('button', { name: 'Erforschen' }).click();
-  await expect(page.getByText(/Läuft: Tiefenbohrer – noch 16 Tick/)).toBeVisible();
+  await expect(page.locator('.in-progress li')).toHaveText('Tiefenbohrer, Stufe 1 noch 16 Tick(s)');
   await expect(drilling).toHaveClass(/highlight/);
   await page.screenshot({ path: 'e2e-screenshots/06-forschung.png', fullPage: true });
 });

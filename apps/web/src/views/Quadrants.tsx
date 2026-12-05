@@ -14,6 +14,7 @@ import {
   type BuildingId,
   type Empire,
 } from '@quadrant-reign/game-core';
+import { InProgress } from '../components/InProgress';
 import { ActionButton, CountInput, Cost, Panel } from '../components/ui';
 import type { GameApi } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
@@ -48,8 +49,19 @@ export function Quadrants({ game }: { game: GameApi }) {
 
   const queued = (b: BuildingId) => e.buildQueue.filter((o) => o.building === b).reduce((s, o) => s + o.count, 0);
 
+  const building = e.buildQueue.map((o, i) => ({
+    key: `${o.building}-${i}`,
+    label: m.common.countOf(fmt(o.count), m.buildings[o.building]),
+    ticksLeft: o.ticksLeft,
+    totalTicks: BUILDINGS[o.building].buildTicks,
+  }));
+
   return (
     <div className="grid">
+      <Panel title={m.inProgress.buildingsTitle}>
+        <InProgress game={game} items={building} empty={m.inProgress.noBuildings} />
+      </Panel>
+
       <Panel title={t.title} aside={<span className="dim">{t.free(fmt(getFreeQuadrants(e)), fmt(e.quadrants))}</span>}>
         <table className="data">
           <thead>

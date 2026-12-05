@@ -192,6 +192,15 @@ test('Spielablauf nur mit Tippen: bauen, Max, Rangliste', async ({ page }) => {
   await mine.getByRole('button', { name: 'Bauen' }).tap();
   await expect(mine.locator('td[data-label="Im Bau"]')).not.toHaveText('–');
 
+  // Laufende Aufträge mit Restdauer passen auf den Bildschirm
+  const width = page.viewportSize()!.width;
+  await expect(page.locator('.in-progress li')).toHaveText([/Titanium-Mine noch 6 Tick/]);
+  await expectMobileLayout(page, width, 'Im Bau: Quadranten');
+  await page.locator('.panel').first().screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-21-im-bau.png` });
+  await tab(page, 'Werft & Flotte').tap();
+  await expect(page.locator('.in-progress li')).toHaveText([/Patrouillenjäger noch \d+ Tick/]);
+  await expectMobileLayout(page, width, 'Im Bau: Werft');
+
   // Rangliste: eigene Karte hervorgehoben
   await tab(page, 'Rangliste').tap();
   await expect(page.locator('tbody tr[aria-current="true"]')).toContainText('Du');

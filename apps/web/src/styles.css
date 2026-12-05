@@ -131,6 +131,10 @@ tr.locked > td:not(.actions) { opacity: 0.6; }
 .list { list-style: none; margin: 0; padding: 0; }
 .list li { padding: 0.3rem 0; border-bottom: 1px dashed var(--line); }
 .list li:last-child { border-bottom: none; }
+.in-progress li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.8rem; }
+.in-progress-name { flex: 1 1 12rem; }
+.in-progress-time { white-space: nowrap; }
+.in-progress .meter { margin-left: 0; }
 .events .tick { color: var(--dim); display: inline-block; min-width: 3.2rem; }
 .events li.good { color: var(--good); }
 .events li.bad { color: var(--bad); }

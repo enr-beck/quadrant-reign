@@ -9,7 +9,8 @@ import {
   type ResearchId,
   type ResearchTier,
 } from '@quadrant-reign/game-core';
-import { ActionButton, Cost, Meter, Panel } from '../components/ui';
+import { InProgress } from '../components/InProgress';
+import { ActionButton, Cost, Panel } from '../components/ui';
 import type { GameApi } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
 import type { I18n } from '../i18n/i18n';
@@ -34,18 +35,22 @@ export function Research({ game }: { game: GameApi }) {
   return (
     <div className="grid">
       <Panel title={m.app.tabs.research}>
-        {active ? (
-          <p className="active-research">
-            {t.running} <strong>{m.research[active.research].name}</strong> – {m.common.ticksLeft(fmt(active.ticksLeft))}{' '}
-            <Meter
-              value={getResearchDuration(active.research) - active.ticksLeft}
-              max={getResearchDuration(active.research)}
-              label={t.progressLabel}
-            />
-          </p>
-        ) : (
-          <p className="dim">{t.idle}</p>
-        )}
+        <InProgress
+          game={game}
+          items={
+            active
+              ? [
+                  {
+                    key: active.research,
+                    label: m.inProgress.researchLevel(m.research[active.research].name, fmt(e.research[active.research] + 1)),
+                    ticksLeft: active.ticksLeft,
+                    totalTicks: getResearchDuration(active.research),
+                  },
+                ]
+              : []
+          }
+          empty={t.idle}
+        />
         <p className="dim small">{t.note}</p>
       </Panel>
       {TIERS.map((tier) => (

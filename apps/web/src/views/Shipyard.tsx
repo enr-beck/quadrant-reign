@@ -9,6 +9,7 @@ import {
   type ShipKind,
   type ShipTypeId,
 } from '@quadrant-reign/game-core';
+import { InProgress } from '../components/InProgress';
 import { ActionButton, CountInput, Cost, Meter, Panel } from '../components/ui';
 import type { GameApi } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
@@ -29,6 +30,13 @@ export function Shipyard({ game }: { game: GameApi }) {
   const capacity = getShipCapacity(e);
   const inFleets = (id: ShipTypeId) => e.fleets.reduce((s, f) => s + (f.ships[id] ?? 0), 0);
   const inQueue = (id: ShipTypeId) => e.shipQueue.filter((o) => o.shipType === id).reduce((s, o) => s + o.count, 0);
+  const building = e.shipQueue.map((o, i) => ({
+    key: `${o.shipType}-${i}`,
+    label: m.common.countOf(fmt(o.count), m.ships[o.shipType]),
+    ticksLeft: o.ticksLeft,
+    // Aufträge behalten ihre Bauzeit; baut der Typ inzwischen schneller, zählt der längere Wert
+    totalTicks: Math.max(getShipBuildTicks(e, o.shipType), o.ticksLeft),
+  }));
   const capacityInfo = (
     <span className="capacity">
       {t.capacity(fmt(used), fmt(capacity))} <Meter value={used} max={capacity} label={t.capacityLabel} />
@@ -96,6 +104,9 @@ export function Shipyard({ game }: { game: GameApi }) {
 
   return (
     <div className="grid">
+      <Panel title={m.inProgress.shipsTitle}>
+        <InProgress game={game} items={building} empty={m.inProgress.noShips} />
+      </Panel>
       <Panel title={t.combatTitle} aside={capacityInfo}>
         {table('combat')}
       </Panel>

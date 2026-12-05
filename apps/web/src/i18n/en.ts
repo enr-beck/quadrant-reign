@@ -430,6 +430,16 @@ export const en: Messages = {
     noEvents: 'No events yet.',
   },
 
+  inProgress: {
+    buildingsTitle: 'Under construction',
+    noBuildings: 'No facilities under construction.',
+    shipsTitle: 'Ships under construction',
+    noShips: 'No ships under construction.',
+    researchLevel: (name: string, level: N) => `${name}, level ${level}`,
+    progress: (what: string) => `Progress: ${what}`,
+    finishAt: (time: string) => `done around ${time}`,
+  },
+
   quadrants: {
     title: 'Facilities',
     free: (free: N, total: N) => `${free} of ${total} quadrants free`,
@@ -499,9 +509,7 @@ export const en: Messages = {
   researchView: {
     tier: (n: N) => `Tier ${n}`,
     tierInfo: (ticks: N) => `Duration per level: ${ticks} ticks`,
-    running: 'In progress:',
     idle: 'No research is running.',
-    progressLabel: 'Research progress',
     technology: 'Technology',
     effect: 'Effect',
     level: 'Level',
@@ -633,10 +641,11 @@ export const en: Messages = {
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
       '0.19.0': {
-        title: 'Chat',
+        title: 'Chat and build progress',
         items: [
           added('Online games have a chat: in the “Chat” tab you write to every player in the game. After joining you see the latest messages.'),
           added('A counter on the tab shows unread messages. “Block” hides an empire in your browser and can be undone.'),
+          added('Quadrants, Shipyard & Fleet and Research show what is being built or researched, with the remaining time and a progress bar. Online games also show the expected finishing time.'),
         ],
       },
       '0.18.0': {

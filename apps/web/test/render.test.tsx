@@ -242,6 +242,36 @@ describe('Ansichten rendern ohne Fehler', () => {
     expect(en).not.toContain('Zurück');
   });
 
+  it('Quadranten, Werft und Forschung zeigen laufende Aufträge mit Restdauer', () => {
+    const s = createSession({ playerName: 'Bauherr', race: 'drakonid', opponents: 1, seed: 3 });
+    const empty = api(s);
+    expect(renderToStaticMarkup(<Quadrants game={empty} />)).toContain('Keine Einrichtungen im Bau.');
+    expect(renderToStaticMarkup(<Shipyard game={empty} />)).toContain('Keine Schiffe im Bau.');
+    expect(renderToStaticMarkup(<Research game={empty} />)).toContain('Gerade läuft keine Forschung.');
+
+    const busy: Session = {
+      ...s,
+      state: updateEmpire(s.state, s.playerId, (e) => ({
+        ...e,
+        buildQueue: [
+          { building: 'dock', count: 2, ticksLeft: 3 },
+          { building: 'titaniumMine', count: 3, ticksLeft: 1 },
+        ],
+        shipQueue: [{ shipType: 'drakonidFlameCruiser', count: 4, ticksLeft: 7 }],
+        activeResearch: { research: 'deepDrilling', ticksLeft: 9 },
+      })),
+    };
+    const quadrants = renderToStaticMarkup(<Quadrants game={api(busy)} />);
+    // Was zuerst fertig wird, steht oben
+    expect(quadrants).toMatch(/3× Titanium-Mine.*noch 1 Tick\(s\).*2× Dock.*noch 3 Tick\(s\)/s);
+    expect(quadrants).toContain('aria-label="Fortschritt: 3× Titanium-Mine"');
+    expect(quadrants).not.toContain('fertig gegen');
+    expect(renderToStaticMarkup(<Shipyard game={api(busy)} />)).toMatch(/4× Flammenkreuzer.*noch 7 Tick\(s\)/s);
+    expect(renderToStaticMarkup(<Research game={api(busy)} />)).toMatch(/Tiefenbohrer, Stufe 1.*noch 9 Tick\(s\)/s);
+    // Online mit voraussichtlicher Uhrzeit
+    expect(renderToStaticMarkup(<Research game={api(busy, 'online')} />)).toMatch(/noch 9 Tick\(s\).*fertig gegen \d{1,2}:\d{2}/s);
+  });
+
   it('Neuigkeiten: Art jedes Punkts und Zeitpunkt der Veröffentlichung', () => {
     const html = renderToStaticMarkup(<News game={api(midGame())} navigate={() => {}} />);
     expect(html).toContain('<time dateTime="2026-12-05T21:21:49+01:00">');

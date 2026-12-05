@@ -10,6 +10,7 @@ Every completed phase from [planning/plan.md](planning/plan.md) is a version `0.
 - **Chat (online):** a global chat per online game in a new “Chat” tab, shown only in online games.
   - Messages carry the empire's name (taken from the game state by the server), its race colour and the time. Players see the latest messages when they join or reconnect.
   - A counter on the tab shows unread messages from other players.
+- **Work in progress:** the Quadrants, Shipyard & Fleet and Research views list what is currently being built or researched, with the remaining ticks and a progress bar. Orders that finish first come first; in online games the expected finishing time is shown as well.
   - “Block” hides an empire's messages in this browser only (stored per server); a list lets you unblock it again.
   - Alliance and direct messages, reporting and moderation will follow with accounts.
 
