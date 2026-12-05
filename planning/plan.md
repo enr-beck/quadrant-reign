@@ -68,6 +68,8 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 ## 4. Umsetzungsphasen (Schritt für Schritt)
 
 ### Phase 1: Projekt-Setup & `game-core` Fundament
+> Detailplan & Stand: [phase-1-game-core.md](phase-1-game-core.md)
+
 - Monorepo/Workspace einrichten (`packages/game-core`, `apps/web`, Vitest).
 - Deterministischen PRNG (Seed im `GameState`) anlegen, damit Simulationen reproduzierbar sind.
 - `types.ts` und `constants.ts` für Rassen, Gebäude, Schiffe, Forschungen und GameState implementieren.
@@ -104,3 +106,4 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 2. **Kleine, verifizierbare Schritte:** Nach jeder Teilfunktion Tests (`vitest`) und Typecheck (`tsc --noEmit`) ausführen.
 3. **Konstanten & Balancing zentral halten:** Keine magischen Zahlen quer im Code verteilen, sondern in `constants.ts` pflegen.
 4. **Erst MVP fertigstellen:** Keine vorzeitige Komplexität (kein Auth-System, keine Datenbank-Migrationen, kein WebSocket-Server) bevor Phase 1–3 lokal stabil spielbar sind.
+5. **Eigene Plan-Datei pro Phase:** Vor Beginn jeder Phase wird in `planning/` eine eigene Datei nach dem Schema `phase-<nr>-<kurzname>.md` angelegt (z. B. `phase-1-game-core.md`). Sie enthält den detaillierten Plan der Phase (Scope, Entscheidungen, Arbeitspakete) und wird während der Umsetzung fortlaufend gepflegt: aktueller Stand, Statuslog (inkl. Typecheck-/Testergebnis), Implementierungsnotizen und offene Punkte. Diese `plan.md` verweist bei der jeweiligen Phase auf die Datei.
