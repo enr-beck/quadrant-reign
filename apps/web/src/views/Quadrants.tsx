@@ -14,7 +14,7 @@ import {
   type BuildingId,
   type Empire,
 } from '@quadrant-reign/game-core';
-import { ActionButton, Cost, NumberInput, Panel } from '../components/ui';
+import { ActionButton, CountInput, Cost, Panel } from '../components/ui';
 import type { GameApi } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
 import type { I18n } from '../i18n/i18n';
@@ -78,7 +78,15 @@ export function Quadrants({ game }: { game: GameApi }) {
                   <td className="num">{fmtPct(getBuildingPercent(e, b) / 100)}</td>
                   <td><Cost cost={getBuildingCost(b, 1)} available={e.resources} /></td>
                   <td className="num">{m.common.ticksShort(fmt(BUILDINGS[b].buildTicks))}</td>
-                  <td><NumberInput label={m.common.count(m.buildings[b])} value={n} min={1} onChange={setN} /></td>
+                  <td>
+                    <CountInput
+                      game={game}
+                      action={{ type: 'BUILD', empireId: playerId, building: b, count: n }}
+                      label={m.common.count(m.buildings[b])}
+                      value={n}
+                      onChange={setN}
+                    />
+                  </td>
                   <td className="actions">
                     <ActionButton game={game} action={{ type: 'BUILD', empireId: playerId, building: b, count: n }}>
                       {m.common.build}
@@ -97,7 +105,13 @@ export function Quadrants({ game }: { game: GameApi }) {
 
       <Panel title={t.annexTitle}>
         <div className="inline">
-          <NumberInput label={t.annexCount} value={annexCount} min={1} onChange={setAnnexCount} />
+          <CountInput
+            game={game}
+            action={{ type: 'ANNEX_QUADRANTS', empireId: playerId, count: annexCount }}
+            label={t.annexCount}
+            value={annexCount}
+            onChange={setAnnexCount}
+          />
           <span>
             {t.cost} <Cost cost={{ credits: getAnnexCost(e, annexCount), titanium: 0 }} available={e.resources} />
           </span>

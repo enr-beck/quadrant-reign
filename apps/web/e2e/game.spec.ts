@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 /** Startet ein neues Spiel mit festem Seed (reproduzierbar). */
 async function startGame(page: Page, race = 'Drakoniden', seed = '7') {
@@ -27,7 +27,7 @@ test('Gebäude bauen: Auftrag, Kosten, Fertigstellung', async ({ page }) => {
 
   await tab(page, 'Quadranten').click();
   const row = page.getByRole('row', { name: /Weltraumhafen/ });
-  await row.getByLabel('Anzahl Weltraumhafen').fill('2');
+  await row.getByLabel('Anzahl Weltraumhafen', { exact: true }).fill('2');
   await row.getByRole('button', { name: 'Bauen' }).click();
   await expect(stat(page, 'Credits')).toHaveText('46.000');
   await expect(row.getByRole('cell').nth(3)).toHaveText('2'); // Im Bau
@@ -52,6 +52,53 @@ test('mehrere Aufträge desselben Gebäudes im selben Tick erscheinen als eine Z
   await page.locator('.panel', { hasText: 'Laufende Aufträge' }).screenshot({ path: 'e2e-screenshots/30-auftraege.png' });
 });
 
+/** Klickt „Max“ in einer Zeile und prüft, dass das Feld den im Tooltip genannten Höchstwert übernimmt. */
+async function pickMax(scope: Locator, field: string): Promise<number> {
+  const max = scope.getByRole('button', { name: `Höchstwert für ${field}` });
+  await expect(max).toHaveAttribute('title', /^Höchstens [\d.]+ möglich$/);
+  const possible = Number((await max.getAttribute('title'))!.replace(/\D/g, ''));
+  await max.click();
+  await expect(scope.getByLabel(field, { exact: true })).toHaveValue(String(possible));
+  return possible;
+}
+
+async function expectNoMax(scope: Locator, field: string) {
+  const max = scope.getByRole('button', { name: `Höchstwert für ${field}` });
+  await expect(max).toBeDisabled();
+  await expect(max).toHaveAttribute('title', 'Derzeit nicht möglich');
+}
+
+test('Max wählt die höchstmögliche Anzahl für Schiffe, Gebäude und Quadranten', async ({ page }) => {
+  await startGame(page);
+
+  // Schiffe: Max bauen – danach ist das Limit (Kapazität oder Ressourcen) erreicht
+  await tab(page, 'Werft & Flotte').click();
+  const shipRow = page.getByRole('row', { name: /Klauenjäger/ });
+  expect(await pickMax(shipRow, 'Anzahl Klauenjäger')).toBeGreaterThan(1);
+  await page.screenshot({ path: 'e2e-screenshots/41-max-werft.png', fullPage: true });
+  await shipRow.getByRole('button', { name: 'Bauen' }).click();
+  await expectNoMax(shipRow, 'Anzahl Klauenjäger');
+
+  // Gebäude (neues Spiel, da Max alle Ressourcen nutzt): Max setzen, bauen – danach geht keines mehr
+  await startGame(page);
+  await tab(page, 'Quadranten').click();
+  const row = page.getByRole('row', { name: /Titanium-Mine/ });
+  const built = await pickMax(row, 'Anzahl Titanium-Mine');
+  expect(built).toBeGreaterThan(0);
+  await page.screenshot({ path: 'e2e-screenshots/40-max-quadranten.png', fullPage: true });
+  await row.getByRole('button', { name: 'Bauen' }).click();
+  await expect(row.getByRole('cell').nth(3)).toHaveText(String(built)); // Im Bau
+  await expectNoMax(row, 'Anzahl Titanium-Mine');
+
+  // Quadranten (neues Spiel): Max kaufen – danach reicht es für keinen weiteren
+  await startGame(page);
+  await tab(page, 'Quadranten').click();
+  const annexPanel = page.locator('.panel', { hasText: 'Quadranten annektieren' });
+  expect(await pickMax(annexPanel, 'Anzahl Quadranten')).toBeGreaterThan(0);
+  await annexPanel.getByRole('button', { name: 'Annektieren' }).click();
+  await expectNoMax(annexPanel, 'Anzahl Quadranten');
+});
+
 test('gesperrte Aktionen zeigen den Grund', async ({ page }) => {
   await startGame(page);
   await tab(page, 'Forschung').click();
@@ -60,7 +107,7 @@ test('gesperrte Aktionen zeigen den Grund', async ({ page }) => {
   await expect(button).toHaveAttribute('title', 'Nicht genug Credits');
 
   await tab(page, 'Quadranten').click();
-  await page.getByLabel('Anzahl Quadranten').fill('500');
+  await page.getByLabel('Anzahl Quadranten', { exact: true }).fill('500');
   await expect(page.getByText('Nicht genug Credits')).toBeVisible();
 });
 
@@ -97,10 +144,10 @@ test('Spionage, Angriff und Kampfbericht', async ({ page }) => {
   // Aufrüsten: Spione und Jäger
   await tab(page, 'Werft & Flotte').click();
   const spyRow = page.getByRole('row', { name: /Nebelpirscher/ });
-  await spyRow.getByLabel('Anzahl Nebelpirscher').fill('5');
+  await spyRow.getByLabel('Anzahl Nebelpirscher', { exact: true }).fill('5');
   await spyRow.getByRole('button', { name: 'Bauen' }).click();
   const fighterRow = page.getByRole('row', { name: /Klauenjäger/ });
-  await fighterRow.getByLabel('Anzahl Klauenjäger').fill('15');
+  await fighterRow.getByLabel('Anzahl Klauenjäger', { exact: true }).fill('15');
   await fighterRow.getByRole('button', { name: 'Bauen' }).click();
 
   // Anfängerschutz abwarten

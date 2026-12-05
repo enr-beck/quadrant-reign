@@ -84,6 +84,7 @@ Aus dem Prototyp wird ein lokal spielbares Spiel: Der Spieler wählt Rasse und G
 | 2026-12-05 | AP7 | Render-Smoke-Tests aller Ansichten mit Spielstand mitten in der Partie; Dev-Server liefert App aus; Build 276 kB (84 kB gzip) | ✅ | ✅ 132 + 25 |
 | 2026-12-05 | AP8 | Playwright + Chromium; 6 E2E-Tests (Bauen, Sperrgründe, Reload-Persistenz, Auto-Tick, Neues Spiel, Spionage → Angriff → Kampfbericht); Sichtprüfung per Screenshots → 2 Darstellungsfehler behoben | ✅ | ✅ 132 + 25 + 6 E2E |
 | 2026-12-05 | Nacharbeit | Feedback aus Spieltest: Aufträge desselben Typs mit gleicher Restlaufzeit werden beim Einreihen zusammengefasst (`enqueue` in `actions.ts`, Gebäude und Schiffe) | ✅ | ✅ 135 + 25 + 7 E2E |
+| 2026-12-05 | Nacharbeit | Button „Max“ neben den Anzahlfeldern (Gebäude, Schiffe, Quadranten): `getMaxCount` in `game-core/maxCount.ts` sucht die größte Anzahl über die Validierung (keine eigene Formel, gleiches Ergebnis für Spielstand und Spielersicht); Komponente `CountInput` | ✅ | ✅ 193 + 46 + 70, 16 E2E |
 
 ---
 

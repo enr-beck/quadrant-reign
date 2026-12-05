@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { PlayerAction, Resources } from '@quadrant-reign/game-core';
+import { getMaxCount, type CountedAction, type PlayerAction, type Resources } from '@quadrant-reign/game-core';
 import type { GameApi } from '../game/useGame';
 import { reasonText } from '../game/text';
 import { useI18n } from '../i18n/I18nContext';
@@ -76,6 +76,43 @@ export function NumberInput({
         onChange(Number.isFinite(n) ? Math.max(min, max === undefined ? n : Math.min(max, n)) : min);
       }}
     />
+  );
+}
+
+/**
+ * Zahlenfeld mit Button „Max“: setzt die höchste Anzahl, die für die Aktion gerade erlaubt ist.
+ * Der Höchstwert kommt aus game-core (Suche über die Validierung), nicht aus eigener Rechnung.
+ */
+export function CountInput({
+  game,
+  action,
+  value,
+  onChange,
+  label,
+}: {
+  game: GameApi;
+  /** Aktion, deren Höchstanzahl gesucht wird (ihre count wird ignoriert) */
+  action: CountedAction;
+  value: number;
+  onChange: (value: number) => void;
+  label: string;
+}) {
+  const { m, fmt } = useI18n();
+  const max = getMaxCount(game.check, action);
+  return (
+    <span className="count-input">
+      <NumberInput label={label} value={value} min={1} onChange={onChange} />
+      <button
+        type="button"
+        className="max"
+        aria-label={m.common.maxLabel(label)}
+        title={max > 0 ? m.common.maxTitle(fmt(max)) : m.common.maxNone}
+        disabled={max < 1}
+        onClick={() => onChange(max)}
+      >
+        {m.common.max}
+      </button>
+    </span>
   );
 }
 

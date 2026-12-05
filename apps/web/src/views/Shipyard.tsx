@@ -8,7 +8,7 @@ import {
   SHIPS,
   type ShipTypeId,
 } from '@quadrant-reign/game-core';
-import { ActionButton, Cost, Meter, NumberInput, Panel } from '../components/ui';
+import { ActionButton, CountInput, Cost, Meter, Panel } from '../components/ui';
 import type { GameApi } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
 
@@ -71,7 +71,13 @@ export function Shipyard({ game }: { game: GameApi }) {
                   <td className="num">{inFleets(id) ? fmt(inFleets(id)) : '–'}</td>
                   <td className="num">{inQueue(id) ? fmt(inQueue(id)) : '–'}</td>
                   <td>
-                    <NumberInput label={m.common.count(m.ships[id])} value={n} min={1} onChange={(v) => setCounts((c) => ({ ...c, [id]: v }))} />
+                    <CountInput
+                      game={game}
+                      action={{ type: 'BUILD_SHIPS', empireId: playerId, shipType: id, count: n }}
+                      label={m.common.count(m.ships[id])}
+                      value={n}
+                      onChange={(v) => setCounts((c) => ({ ...c, [id]: v }))}
+                    />
                   </td>
                   <td className="actions">
                     <ActionButton game={game} action={{ type: 'BUILD_SHIPS', empireId: playerId, shipType: id, count: n }}>
