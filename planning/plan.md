@@ -95,8 +95,9 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
   2. **Quadranten & Einrichtungen** (Bebauungsübersicht, Bauen/Abreißen, Quadranten annektieren)
   3. **Werft & Flotte** (Kampf- und Spionageschiffe bauen, Kapazitätsanzeige)
   4. **Forschung** (Forschungsbaum mit aktuellen Kosten und Boni)
-  5. **Galaxie / Gegner** (Liste der Imperien, Schutzstatus, Spionage- & Angriffsbefehle)
+  5. **Galaxie / Gegner** (erreichbare Ziele im eigenen Punktebereich mit Spionage- & Angriffsbefehlen, darunter nicht erreichbare Imperien mit Grund)
   6. **Berichte / Log** (Kampfberichte, Spionageberichte, Tick-Ereignisse)
+  7. **Rangliste** (alle Imperien nach Punkten, eigener Platz hervorgehoben) – nachträglich ergänzt
 - Steuerung: Manueller Button „Nächster Tick“ + optionaler Auto-Tick-Timer (z. B. 5s / 15s / 60s) + `localStorage`-Savegame + Reset/Neues Spiel.
 
 ### Phase 4: Backend & WebSockets (Multiplayer) ✅ (abgeschlossen 2026-12-05)

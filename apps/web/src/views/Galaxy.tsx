@@ -2,11 +2,13 @@ import { useState } from 'react';
 import {
   checkCanAttackInView,
   checkCanSpyInView,
+  checkScoreCorridor,
   COMBAT_RANDOM_VARIANCE,
   FLEET_TRAVEL_TICKS,
   getAttackCooldownRemaining,
   getAvailableSpies,
   getFleetAttackPower,
+  getScoreCorridor,
   getSpyActionsPerTick,
   getSpyAttackPower,
   getSpySuccessChance,
@@ -39,61 +41,120 @@ export function Galaxy({ game }: { game: GameApi }) {
   const { view } = game;
   const { playerId, self: me } = view;
   const [selected, setSelected] = useState<{ target: EmpireId; mode: Mode } | null>(null);
+
+  const ownScore = view.empires[playerId]?.score ?? 0;
+  const corridor = getScoreCorridor(ownScore);
+  const byScore = (a: EmpireId, b: EmpireId) => view.empires[b]!.score - view.empires[a]!.score;
   const others = getViewEmpireIds(view).filter((id) => id !== playerId);
+  // Erreichbar = Spionage erlaubt (Schutz und Punktebereich passen); ein Angriff kann zusätzlich in der Wartezeit sein.
+  const targets = others.filter((id) => checkCanSpyInView(view, id).ok).sort(byScore);
+  const blocked = others.filter((id) => !checkCanSpyInView(view, id).ok).sort(byScore);
+  const ownProtected = isNewbieProtected(view, me);
+
+  /** Warum ein Imperium gerade nicht erreichbar ist – aus Sicht des Ziels, nicht des eigenen Schutzes. */
+  const blockedReason = (id: EmpireId): string => {
+    const e = view.empires[id]!;
+    if (isNewbieProtected(view, e)) return t.protectedUntil(fmt(e.protectedUntilTick));
+    const corridorCheck = checkScoreCorridor(ownScore, e.score);
+    if (!corridorCheck.ok) return reasonText(i18n, corridorCheck);
+    return ownProtected ? t.afterOwnProtection : reasonText(i18n, checkCanSpyInView(view, id));
+  };
+
+  const nameCell = (id: EmpireId) => {
+    const e = view.empires[id]!;
+    return (
+      <td>
+        {e.name}
+        {game.online && !e.isAI && <span className="tag">{t.player}</span>}
+      </td>
+    );
+  };
+  const lastRecon = (id: EmpireId) => {
+    const intel = latestIntel(view, id);
+    return <td className="dim">{intel ? m.common.tick(fmt(intel.tick)) : '–'}</td>;
+  };
 
   return (
     <div className="grid">
-      <Panel title={t.title} aside={<span className="dim">{t.ownScore(fmt(view.empires[playerId]?.score ?? 0))}</span>}>
-        <table className="data">
-          <thead>
-            <tr>
-              <th>{t.empire}</th>
-              <th>{t.race}</th>
-              <th className="num">{t.score}</th>
-              <th>{t.status}</th>
-              <th>{t.lastRecon}</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {others.map((id) => {
-              const e = view.empires[id]!;
-              const attack = checkCanAttackInView(view, id);
-              const cooldown = getAttackCooldownRemaining(view, me, id);
-              const intel = latestIntel(view, id);
-              const isSel = selected?.target === id;
-              return (
-                <tr key={id} className={isSel ? 'highlight' : undefined}>
-                  <td>
-                    {e.name}
-                    {game.online && !e.isAI && <span className="tag">{t.player}</span>}
-                  </td>
-                  <td>{m.races[e.race].name}</td>
-                  <td className="num">{fmt(e.score)}</td>
-                  <td className={attack.ok ? 'good' : 'dim'}>
-                    {isNewbieProtected(view, e)
-                      ? t.protectedUntil(fmt(e.protectedUntilTick))
-                      : attack.ok
-                        ? t.attackable
-                        : reasonText(i18n, attack)}
-                    {cooldown > 0 && t.cooldown(fmt(cooldown))}
-                  </td>
-                  <td className="dim">{intel ? m.common.tick(fmt(intel.tick)) : '–'}</td>
-                  <td className="actions">
-                    <button onClick={() => setSelected({ target: id, mode: 'spy' })}>{t.spy}</button>
-                    <button onClick={() => setSelected({ target: id, mode: 'attack' })}>{t.attack}</button>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+      <Panel
+        title={t.targetsTitle}
+        aside={<span className="dim">{t.corridorRange(fmt(ownScore), fmt(corridor.min), fmt(corridor.max))}</span>}
+      >
+        {targets.length === 0 ? (
+          <p className="dim">{ownProtected ? t.ownProtected(fmt(me.protectedUntilTick)) : t.noTargets}</p>
+        ) : (
+          <table className="data targets">
+            <thead>
+              <tr>
+                <th>{t.empire}</th>
+                <th>{t.race}</th>
+                <th className="num">{t.score}</th>
+                <th>{t.status}</th>
+                <th>{t.lastRecon}</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {targets.map((id) => {
+                const e = view.empires[id]!;
+                const attack = checkCanAttackInView(view, id);
+                const cooldown = getAttackCooldownRemaining(view, me, id);
+                return (
+                  <tr key={id} className={selected?.target === id ? 'highlight' : undefined}>
+                    {nameCell(id)}
+                    <td>{m.races[e.race].name}</td>
+                    <td className="num">{fmt(e.score)}</td>
+                    <td className={attack.ok ? 'good' : 'dim'}>
+                      {attack.ok ? t.attackable : reasonText(i18n, attack)}
+                      {cooldown > 0 && t.cooldown(fmt(cooldown))}
+                    </td>
+                    {lastRecon(id)}
+                    <td className="actions">
+                      <button onClick={() => setSelected({ target: id, mode: 'spy' })}>{t.spy}</button>
+                      <button onClick={() => setSelected({ target: id, mode: 'attack' })}>{t.attack}</button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
         <p className="dim small">{t.corridorNote(fmtPct(SIZE_CORRIDOR_MIN), fmtPct(SIZE_CORRIDOR_MAX))}</p>
       </Panel>
 
       {selected && selected.mode === 'spy' && <SpyPanel game={game} targetId={selected.target} onClose={() => setSelected(null)} />}
       {selected && selected.mode === 'attack' && (
         <AttackPanel game={game} targetId={selected.target} onClose={() => setSelected(null)} />
+      )}
+
+      {blocked.length > 0 && (
+        <Panel title={t.blockedTitle} aside={<span className="dim">{fmt(blocked.length)}</span>}>
+          <table className="data blocked">
+            <thead>
+              <tr>
+                <th>{t.empire}</th>
+                <th>{t.race}</th>
+                <th className="num">{t.score}</th>
+                <th>{t.reason}</th>
+                <th>{t.lastRecon}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {blocked.map((id) => {
+                const e = view.empires[id]!;
+                return (
+                  <tr key={id}>
+                    {nameCell(id)}
+                    <td>{m.races[e.race].name}</td>
+                    <td className="num">{fmt(e.score)}</td>
+                    <td className="dim">{blockedReason(id)}</td>
+                    {lastRecon(id)}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </Panel>
       )}
     </div>
   );

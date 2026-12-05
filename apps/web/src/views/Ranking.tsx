@@ -1,0 +1,55 @@
+import { getRanking, isNewbieProtected } from '@quadrant-reign/game-core';
+import { Panel } from '../components/ui';
+import type { GameApi } from '../game/useGame';
+import { useI18n } from '../i18n/I18nContext';
+
+/** Rangliste aller Imperien nach Punkten; das eigene ist hervorgehoben. */
+export function Ranking({ game }: { game: GameApi }) {
+  const { m, fmt } = useI18n();
+  const t = m.ranking;
+  const { view } = game;
+  const ranking = getRanking(view.empires);
+  const own = ranking.find((r) => r.empire.id === view.playerId);
+
+  return (
+    <div className="grid">
+      <Panel
+        title={t.title}
+        aside={own && <span className="dim">{t.ownRank(fmt(own.rank), fmt(ranking.length))}</span>}
+      >
+        <table className="data ranking">
+          <thead>
+            <tr>
+              <th className="num">{t.rank}</th>
+              <th>{t.empire}</th>
+              <th>{t.race}</th>
+              <th className="num">{t.score}</th>
+              <th className="num">{t.behind}</th>
+              <th>{t.status}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ranking.map(({ rank, empire: e, behind }) => {
+              const isOwn = e.id === view.playerId;
+              return (
+                <tr key={e.id} className={isOwn ? 'highlight' : undefined} aria-current={isOwn ? 'true' : undefined}>
+                  <td className="num">{fmt(rank)}.</td>
+                  <td>
+                    {e.name}
+                    {isOwn && <span className="tag">{t.you}</span>}
+                    {e.isAI && <span className="tag">{t.ai}</span>}
+                  </td>
+                  <td>{m.races[e.race].name}</td>
+                  <td className="num">{fmt(e.score)}</td>
+                  <td className="num dim">{behind > 0 ? `−${fmt(behind)}` : '–'}</td>
+                  <td className="dim">{isNewbieProtected(view, e) ? t.protectedUntil(fmt(e.protectedUntilTick)) : ''}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        <p className="dim small">{t.note}</p>
+      </Panel>
+    </div>
+  );
+}

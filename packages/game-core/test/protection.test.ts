@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ATTACK_COOLDOWN_TICKS, NEWBIE_PROTECTION_TICKS } from '../src/constants';
-import { checkCanAttack, checkCanSpy, getAttackCooldownRemaining, getEmpireScore } from '../src/protection';
+import { ATTACK_COOLDOWN_TICKS, NEWBIE_PROTECTION_TICKS, SIZE_CORRIDOR_MAX, SIZE_CORRIDOR_MIN } from '../src/constants';
+import { checkCanAttack, checkCanSpy, checkScoreCorridor, getAttackCooldownRemaining, getEmpireScore, getScoreCorridor } from '../src/protection';
 import { REASONS } from '../src/reasons';
 import { createInitialState, updateEmpire } from '../src/state';
 import type { GameState } from '../src/types';
@@ -86,5 +86,18 @@ describe('checkCanSpy', () => {
     expect(checkCanSpy(after, A, B)).toEqual({ ok: true });
     const early = { ...s, tick: 0 };
     expect(reason(checkCanSpy(early, A, B))).toBe(REASONS.ATTACKER_PROTECTED);
+  });
+});
+
+describe('getScoreCorridor', () => {
+  it('liefert die Grenzen, die checkScoreCorridor einschließlich anwendet', () => {
+    const own = 1000;
+    const { min, max } = getScoreCorridor(own);
+    expect(min).toBe(own * SIZE_CORRIDOR_MIN);
+    expect(max).toBe(own * SIZE_CORRIDOR_MAX);
+    expect(checkScoreCorridor(own, min).ok).toBe(true);
+    expect(checkScoreCorridor(own, max).ok).toBe(true);
+    expect(checkScoreCorridor(own, min - 0.25)).toEqual({ ok: false, reason: REASONS.TARGET_TOO_SMALL });
+    expect(checkScoreCorridor(own, max + 0.25)).toEqual({ ok: false, reason: REASONS.TARGET_TOO_LARGE });
   });
 });

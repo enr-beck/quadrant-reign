@@ -56,10 +56,16 @@ export function isNewbieProtected(state: { tick: number }, empire: { protectedUn
   return state.tick < empire.protectedUntilTick;
 }
 
+/** Punktebereich (einschließlich der Grenzen), in dem Ziele für Angriff und Spionage liegen dürfen. */
+export function getScoreCorridor(ownScore: number): { min: number; max: number } {
+  return { min: ownScore * SIZE_CORRIDOR_MIN, max: ownScore * SIZE_CORRIDOR_MAX };
+}
+
 /** Liegen die Zielpunkte im erlaubten Bereich relativ zu den eigenen Punkten? */
 export function checkScoreCorridor(ownScore: number, targetScore: number): ValidationResult {
-  if (targetScore < ownScore * SIZE_CORRIDOR_MIN) return fail(REASONS.TARGET_TOO_SMALL);
-  if (targetScore > ownScore * SIZE_CORRIDOR_MAX) return fail(REASONS.TARGET_TOO_LARGE);
+  const { min, max } = getScoreCorridor(ownScore);
+  if (targetScore < min) return fail(REASONS.TARGET_TOO_SMALL);
+  if (targetScore > max) return fail(REASONS.TARGET_TOO_LARGE);
   return OK;
 }
 

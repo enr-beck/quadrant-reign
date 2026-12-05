@@ -85,6 +85,8 @@ Aus dem Prototyp wird ein lokal spielbares Spiel: Der Spieler wählt Rasse und G
 | 2026-12-05 | AP8 | Playwright + Chromium; 6 E2E-Tests (Bauen, Sperrgründe, Reload-Persistenz, Auto-Tick, Neues Spiel, Spionage → Angriff → Kampfbericht); Sichtprüfung per Screenshots → 2 Darstellungsfehler behoben | ✅ | ✅ 132 + 25 + 6 E2E |
 | 2026-12-05 | Nacharbeit | Feedback aus Spieltest: Aufträge desselben Typs mit gleicher Restlaufzeit werden beim Einreihen zusammengefasst (`enqueue` in `actions.ts`, Gebäude und Schiffe) | ✅ | ✅ 135 + 25 + 7 E2E |
 | 2026-12-05 | Nacharbeit | Button „Max“ neben den Anzahlfeldern (Gebäude, Schiffe, Quadranten): `getMaxCount` in `game-core/maxCount.ts` sucht die größte Anzahl über die Validierung (keine eigene Formel, gleiches Ergebnis für Spielstand und Spielersicht); Komponente `CountInput` | ✅ | ✅ 193 + 46 + 70, 16 E2E |
+| 2026-12-05 | Nacharbeit | Neue Ansicht „Rangliste“ (Tab nach Galaxie): alle Imperien nach Punkten, gemeinsame Plätze bei Gleichstand, Rückstand zum Vorplatzierten, eigenes Imperium hervorgehoben; `getRanking` in `game-core/ranking.ts` (nur öffentliche Daten → gleich in Einzelspieler und Online) | ✅ | ✅ 198 + 46 + 74, 17 E2E |
+| 2026-12-05 | Nacharbeit | Galaxie als Zielauswahl geschärft (Abgrenzung zur Rangliste): oben „Erreichbare Ziele“ (Spionage erlaubt, nach Punkten sortiert, mit Aktionen) samt eigenem Punktebereich, darunter „Derzeit nicht erreichbar“ mit Grund und ohne Aktionen; Hinweis bei eigenem Anfängerschutz. `getScoreCorridor` im Kern als einzige Quelle der Korridorgrenzen | ✅ | ✅ 199 + 46 + 76, 17 E2E |
 
 ---
 

@@ -74,6 +74,8 @@ test('Sichtprüfung: alle Themes auf Startbildschirm, Kommandozentrale und Galax
   await page.getByRole('button', { name: 'Quadranten', exact: true }).click();
   await page.getByRole('row', { name: /Weltraumhafen/ }).getByRole('button', { name: 'Bauen' }).click();
   await page.getByRole('button', { name: /Nächster Tick/ }).click();
+  // Anfängerschutz ablaufen lassen, damit die Galaxie erreichbare Ziele mit Angriffsformular zeigt
+  for (let i = 0; i < 48; i++) await page.getByRole('button', { name: /Nächster Tick/ }).click();
 
   for (const theme of ['blue', 'terminal', 'imperial', 'light']) {
     await page.getByLabel('Theme').selectOption(theme);

@@ -150,11 +150,21 @@ test('Spionage, Angriff und Kampfbericht', async ({ page }) => {
   await fighterRow.getByLabel('Anzahl Klauenjäger', { exact: true }).fill('15');
   await fighterRow.getByRole('button', { name: 'Bauen' }).click();
 
-  // Anfängerschutz abwarten
-  await ticks(page, 48);
+  // Während des eigenen Anfängerschutzes: keine Ziele, alle Gegner gesammelt unter „nicht erreichbar“
   await tab(page, 'Galaxie').click();
-  const target = page.getByRole('row').filter({ hasText: 'angreifbar' }).first();
+  const targetsPanel = page.locator('.panel', { hasText: 'Erreichbare Ziele' });
+  const blockedPanel = page.locator('.panel', { hasText: 'Derzeit nicht erreichbar' });
+  await expect(targetsPanel).toContainText('Du stehst bis Tick 48 unter Anfängerschutz');
+  await expect(targetsPanel).toContainText(/Eigene Punkte: [\d.,]+ · erreichbar: [\d.,]+ – [\d.,]+/);
+  await expect(blockedPanel.locator('tbody tr')).toHaveCount(3);
+  await expect(blockedPanel.getByRole('button')).toHaveCount(0);
+  await page.screenshot({ path: 'e2e-screenshots/12-galaxie-schutz.png', fullPage: true });
+
+  // Anfängerschutz abwarten: jetzt stehen Gegner unter den erreichbaren Zielen
+  await ticks(page, 48);
+  const target = targetsPanel.getByRole('row').filter({ hasText: 'angreifbar' }).first();
   await expect(target).toBeVisible();
+  await page.screenshot({ path: 'e2e-screenshots/13-galaxie-ziele.png', fullPage: true });
   const targetName = (await target.getByRole('cell').first().textContent())!;
 
   // Aufklärung
@@ -185,4 +195,36 @@ test('Spionage, Angriff und Kampfbericht', async ({ page }) => {
   await expect(page.getByText(new RegExp(`Aufklärung bei ${targetName}`))).toBeVisible();
   await page.getByRole('button', { name: 'Alle', exact: true }).click();
   await page.screenshot({ path: 'e2e-screenshots/13-berichte.png', fullPage: true });
+});
+
+test('Rangliste: alle Imperien nach Punkten, eigenes hervorgehoben', async ({ page }) => {
+  await startGame(page);
+  await tab(page, 'Rangliste').click();
+  const panel = page.locator('.panel', { hasText: 'Rangliste' });
+  const rows = panel.locator('tbody tr');
+  await expect(rows).toHaveCount(4); // eigenes Imperium + 3 KI-Gegner (Standard)
+
+  // Punkte absteigend, Plätze passend
+  const scores = (await rows.locator('td:nth-child(4)').allTextContents()).map((s) => Number(s.replace(/\D/g, '')));
+  expect(scores).toEqual([...scores].sort((a, b) => b - a));
+  await expect(rows.first().locator('td').first()).toHaveText('1.');
+
+  // Eigenes Imperium hervorgehoben und in der Kopfzeile
+  const own = panel.locator('tbody tr[aria-current="true"]');
+  await expect(own).toHaveCount(1);
+  await expect(own).toContainText('E2E-Imperium');
+  await expect(own).toContainText('Du');
+  const ownRank = (await own.locator('td').first().textContent())!.replace('.', '');
+  await expect(panel.getByText(`Dein Platz: ${ownRank} von 4`)).toBeVisible();
+  await expect(rows.filter({ hasText: 'KI' })).toHaveCount(3);
+  await page.screenshot({ path: 'e2e-screenshots/50-rangliste.png', fullPage: true });
+
+  // Punkte ändern sich mit dem Spiel: Quadranten kaufen erhöht die eigenen Punkte
+  const before = Number((await own.locator('td:nth-child(4)').textContent())!.replace(/\D/g, ''));
+  await tab(page, 'Quadranten').click();
+  await page.locator('.panel', { hasText: 'Quadranten annektieren' }).getByRole('button', { name: 'Annektieren' }).click();
+  await tab(page, 'Rangliste').click();
+  await expect
+    .poll(async () => Number((await own.locator('td:nth-child(4)').textContent())!.replace(/\D/g, '')))
+    .toBeGreaterThan(before);
 });

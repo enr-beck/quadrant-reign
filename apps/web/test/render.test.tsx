@@ -13,6 +13,7 @@ import { createSession } from '../src/game/setup';
 import { nextTurnState, type GameApi } from '../src/game/useGame';
 import type { Session } from '../src/game/persistence';
 import { Galaxy } from '../src/views/Galaxy';
+import { Ranking } from '../src/views/Ranking';
 import { NewGame, type OnlineJoinProps } from '../src/views/NewGame';
 import { Overview } from '../src/views/Overview';
 import { Quadrants } from '../src/views/Quadrants';
@@ -90,12 +91,40 @@ describe('Ansichten rendern ohne Fehler', () => {
     ['Shipyard', Shipyard],
     ['Research', Research],
     ['Galaxy', Galaxy],
+    ['Ranking', Ranking],
     ['Reports', Reports],
   ] as const)('%s', (_name, View) => {
     const html = renderToStaticMarkup(<View game={game} />);
     expect(html.length).toBeGreaterThan(100);
     expect(html).not.toContain('undefined');
     expect(html).not.toContain('NaN');
+  });
+
+  it('Rangliste: alle Imperien, eigenes hervorgehoben, Plätze aufsteigend', () => {
+    const html = renderToStaticMarkup(<Ranking game={game} />);
+    const rows = html.match(/<tr[ >]/g)!.length - 1; // ohne Kopfzeile
+    expect(rows).toBe(Object.keys(game.view.empires).length);
+    expect(html).toMatch(/<tr class="highlight" aria-current="true">/);
+    expect(html).toContain('>Du</span>');
+    expect(html).toMatch(/Dein Platz: \d+ von \d+/);
+  });
+
+  it('Galaxie: erreichbare Ziele mit Aktionen, gesperrte gesammelt mit Grund', () => {
+    const html = renderToStaticMarkup(<Galaxy game={game} />);
+    expect(html).toContain('Erreichbare Ziele');
+    expect(html).toMatch(/Eigene Punkte: [\d.,]+ · erreichbar: [\d.,]+ – [\d.,]+/);
+    const [targets, blocked = ''] = html.split('Derzeit nicht erreichbar');
+    expect(targets).toContain('>Angriff</button>');
+    expect(blocked).not.toContain('<button');
+  });
+
+  it('Galaxie: spät beigetretenes, noch geschütztes Imperium sieht, wen es danach erreichen kann', () => {
+    const s = midGame();
+    const late = { ...s, state: updateEmpire(s.state, s.playerId, (e) => ({ ...e, protectedUntilTick: s.state.tick + 10 })) };
+    const html = renderToStaticMarkup(<Galaxy game={api(late)} />);
+    expect(html).toContain(`Du stehst bis Tick ${late.state.tick + 10} unter Anfängerschutz`);
+    expect(html).not.toContain('>Angriff</button>');
+    expect(html).toContain('erreichbar nach Ende deines Anfängerschutzes');
   });
 
   it('NewGame', () => {
@@ -126,6 +155,7 @@ describe('Ansichten rendern ohne Fehler', () => {
   it.each([
     ['StatusBar', StatusBar],
     ['Galaxy', Galaxy],
+    ['Ranking', Ranking],
   ] as const)('%s im Online-Modus', (_name, View) => {
     const html = renderToStaticMarkup(<View game={api(session, 'online')} />);
     expect(html).not.toContain('undefined');
@@ -151,6 +181,7 @@ describe('Ansichten auf Englisch', () => {
     ['Shipyard', Shipyard],
     ['Research', Research],
     ['Galaxy', Galaxy],
+    ['Ranking', Ranking],
     ['Reports', Reports],
   ] as const)('%s enthält keine deutschen Texte', (_name, View) => {
     const html = renderEn(<View game={game} />);

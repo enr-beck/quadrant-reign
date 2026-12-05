@@ -11,6 +11,7 @@ import { Galaxy } from './views/Galaxy';
 import { NewGame } from './views/NewGame';
 import { Overview } from './views/Overview';
 import { Quadrants } from './views/Quadrants';
+import { Ranking } from './views/Ranking';
 import { Reports } from './views/Reports';
 import { Research } from './views/Research';
 import { Shipyard } from './views/Shipyard';
@@ -21,6 +22,7 @@ const TABS = [
   { id: 'shipyard', View: Shipyard },
   { id: 'research', View: Research },
   { id: 'galaxy', View: Galaxy },
+  { id: 'ranking', View: Ranking },
   { id: 'reports', View: Reports },
 ] as const satisfies readonly { id: string; View: (p: { game: GameApi }) => React.JSX.Element }[];
 
