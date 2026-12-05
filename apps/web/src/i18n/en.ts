@@ -119,6 +119,8 @@ export const en: Messages = {
     NOT_A_COMBAT_SHIP: 'Only combat ships can attack',
     NOT_ENOUGH_SHIPS: 'Not enough ships in the home sector',
     UNKNOWN_SPY_MISSION: 'Unknown mission',
+    UNKNOWN_TRADE_SIDE: 'Unknown trade type',
+    MARKET_PRICE_LIMIT: 'Amount too large – the price would exceed its limit',
     NOT_ENOUGH_SPIES: 'Not enough spy ships',
     NO_SPY_ACTIONS_LEFT: 'No spy actions left this tick',
   },
@@ -150,6 +152,8 @@ export const en: Messages = {
     demolished: (n: N, building: string) => `Demolished ${n}× ${building}`,
     completed: (n: N, what: string) => `${n}× ${what} completed`,
     researchCompleted: (research: string, level: N) => `${research} reached level ${level}`,
+    tradeBought: (titanium: N, credits: N, price: N) => `Bought ${titanium} titanium for ${credits} credits – price now ${price}`,
+    tradeSold: (titanium: N, credits: N, price: N) => `Sold ${titanium} titanium for ${credits} credits – price now ${price}`,
     fleetLaunched: (id: N, target: string, tick: N) => `Fleet #${id} launched against ${target} – arrives on tick ${tick}`,
     fleetReturned: (id: N, ships: string) => `Fleet #${id} returned: ${ships}`,
     attackWon: (target: string, n: N) => `Attack on ${target} succeeded – ${n} quadrants conquered`,
@@ -169,6 +173,7 @@ export const en: Messages = {
       quadrants: 'Quadrants',
       shipyard: 'Shipyard & Fleet',
       research: 'Research',
+      market: 'Market',
       galaxy: 'Galaxy',
       ranking: 'Ranking',
       help: 'Help',
@@ -340,6 +345,14 @@ export const en: Messages = {
           'A completed mission is rewarded automatically at the end of the tick, then the next one appears. "Go there" opens the matching view.',
         ],
       },
+      market: {
+        title: 'Market',
+        body: (v: HelpValues) => [
+          'At the market you trade titanium for credits and vice versa. All empires trade at the same price, including the AI.',
+          `The base price is ${v.marketBase} credits per titanium. Buying raises the price, selling lowers it – the bigger the trade, the stronger the effect. You pay the average price across the whole amount.`,
+          `Every trade carries a ${v.marketFee} fee. The price stays between ${v.marketMin} and ${v.marketMax} credits and moves ${v.marketRecovery} of the way back to the base price every tick.`,
+        ],
+      },
       online: {
         title: 'Online games & late joiners',
         body: (v: HelpValues) => [
@@ -407,6 +420,19 @@ export const en: Messages = {
     queued: 'Queued',
     count: 'Number',
     note: 'Costs include race and construction hall discounts. Ships in fleets and under construction also use capacity.',
+  },
+
+  market: {
+    price: 'Current price per titanium:',
+    deviation: (pct: N, base: N) => `${pct} vs. base price ${base}`,
+    sideTitle: { buy: 'Buy titanium', sell: 'Sell titanium' },
+    amount: { buy: 'Titanium to buy', sell: 'Titanium to sell' },
+    submit: { buy: 'Buy', sell: 'Sell' },
+    pay: 'You pay',
+    receive: 'You receive',
+    priceAfter: (price: N) => `price afterwards ${price}`,
+    note: (fee: N, recovery: N, min: N, max: N) =>
+      `Prices include the ${fee} fee. Large amounts move the price more. The price stays between ${min} and ${max} credits and moves ${recovery} of the way back to the base price every tick.`,
   },
 
   researchView: {

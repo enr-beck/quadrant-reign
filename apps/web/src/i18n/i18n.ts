@@ -18,6 +18,8 @@ export interface I18n {
   m: Messages;
   /** Ganzzahl im Format der Sprache (1.000 bzw. 1,000) */
   fmt: (value: number) => string;
+  /** Kurs mit zwei Nachkommastellen: "4,00" bzw. "4.00" */
+  fmtPrice: (value: number) => string;
   /** Anteil (0.25) als Prozent: "25 %" bzw. "25%" */
   fmtPct: (share: number) => string;
   /** Anteil mit Vorzeichen: "+25 %", "−25 %", "±0 %" */
@@ -34,13 +36,15 @@ export function createI18n(lang: Language): I18n {
   const cached = cache.get(lang);
   if (cached) return cached;
   const intFormat = new Intl.NumberFormat(LOCALES[lang], { maximumFractionDigits: 0 });
-  const pctFormat = new Intl.NumberFormat(LOCALES[lang], { maximumFractionDigits: 1 });
+  const priceFormat = new Intl.NumberFormat(LOCALES[lang], { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const pctFormat =new Intl.NumberFormat(LOCALES[lang], { maximumFractionDigits: 1 });
   const pctSuffix = lang === 'de' ? ' %' : '%';
   const fmtPct = (share: number) => `${pctFormat.format(share * 100)}${pctSuffix}`;
   const i18n: I18n = {
     lang,
     m: MESSAGES[lang],
     fmt: (value) => intFormat.format(value),
+    fmtPrice: (value) => priceFormat.format(value),
     fmtPct,
     fmtSignedPct: (share) => `${share > 0 ? '+' : share < 0 ? '−' : '±'}${fmtPct(Math.abs(share))}`,
   };

@@ -10,6 +10,7 @@ import { useSettings } from './useSettings';
 import { TAB_IDS, type Navigate, type TabId } from './tabs';
 import { Galaxy } from './views/Galaxy';
 import { Help } from './views/Help';
+import { Market } from './views/Market';
 import { NewGame } from './views/NewGame';
 import { Overview } from './views/Overview';
 import { Quadrants } from './views/Quadrants';
@@ -25,6 +26,7 @@ const VIEWS: Record<TabId, ViewComponent> = {
   quadrants: Quadrants,
   shipyard: Shipyard,
   research: Research,
+  market: Market,
   galaxy: Galaxy,
   ranking: Ranking,
   reports: Reports,

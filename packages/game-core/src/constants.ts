@@ -21,7 +21,7 @@ import type {
   SpyMission,
 } from './types';
 
-export const STATE_VERSION = 4;
+export const STATE_VERSION = 5;
 
 // ---------------------------------------------------------------------------
 // Start-Werte
@@ -389,6 +389,22 @@ export const MISSIONS: readonly MissionDef[] = [
 export const TUTORIAL_MISSION_COUNT = 8;
 
 // ---------------------------------------------------------------------------
+// Markt (Credits ↔ Titanium)
+// ---------------------------------------------------------------------------
+
+/** Grundkurs: Credits je Titanium. Zu ihm kehrt der Kurs jeden Tick ein Stück zurück. */
+export const MARKET_BASE_PRICE = 4;
+/** Kursgrenzen; Handel, der den Kurs darüber hinaus schieben würde, ist nicht möglich. */
+export const MARKET_MIN_PRICE = 1;
+export const MARKET_MAX_PRICE = 16;
+/** Kursänderung je gehandeltem Titanium (in Credits): Kaufen hebt, Verkaufen senkt den Kurs. */
+export const MARKET_PRICE_IMPACT_PER_TITANIUM = 0.00002;
+/** Handelsgebühr: Käufe kosten so viel mehr, Verkäufe bringen so viel weniger. */
+export const MARKET_FEE = 0.05;
+/** Anteil der Abweichung vom Grundkurs, der sich jeden Tick abbaut. */
+export const MARKET_RECOVERY_PER_TICK = 0.02;
+
+// ---------------------------------------------------------------------------
 // Späteinsteiger (Beitritt in eine laufende Partie)
 // ---------------------------------------------------------------------------
 
@@ -433,6 +449,22 @@ export const AI_RESEARCH_SAVING_TICKS = 10;
 export const AI_MAX_BUILD_ORDERS_PER_TURN = 5;
 /** Anteil der eigenen Kampfschiffe, die die KI auf einen Angriff schickt. */
 export const AI_ATTACK_FLEET_SHARE = 0.8;
+/** KI-Handel: angestrebter Titanium-Vorrat je Quadrant. Unter der Hälfte davon kauft sie Titanium. */
+export const AI_TITANIUM_TARGET_PER_QUADRANT = 100;
+/**
+ * Über diesem Vielfachen des Ziels verkauft die KI Titanium, bis zum zweiten Vielfachen hinunter.
+ * Bewusst hoch: Mehr Verkäufe fließen in Expansion und lassen die KI kaum noch angreifen.
+ */
+export const AI_TITANIUM_SELL_ABOVE = 5;
+export const AI_TITANIUM_SELL_DOWN_TO = 4;
+/** Anteil der verfügbaren Credits, den die KI höchstens für Titanium ausgibt. */
+export const AI_MARKET_BUDGET_SHARE = 0.3;
+/**
+ * Die KI handelt nur in der Nähe des Grundkurses: Sie kauft höchstens bis MAX × Grundkurs und
+ * verkauft nur bis hinunter zu MIN × Grundkurs, damit sie den Markt nicht leer- oder hochtreibt.
+ */
+export const AI_MARKET_MAX_BUY_FACTOR = 1.25;
+export const AI_MARKET_MIN_SELL_FACTOR = 0.9;
 /** Anteil der eigenen Spionageschiffe, die die KI auf eine Mission schickt. */
 export const AI_SPY_SHARE_PER_MISSION = 0.5;
 /** Wahrscheinlichkeitsgrenzen für die Missionswahl der KI: < recon → Aufklärung, < theft → Raub, sonst Sabotage. */

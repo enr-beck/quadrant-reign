@@ -4,6 +4,7 @@ import {
   LATE_JOIN_PROTECTION_PER_TICK,
   LATE_JOIN_QUADRANT_SHARE,
   LATE_JOIN_TITANIUM_PER_QUADRANT,
+  MARKET_BASE_PRICE,
   RESEARCH_IDS,
   NEWBIE_PROTECTION_TICKS,
   STARTING_BUILDINGS,
@@ -73,6 +74,7 @@ export function createInitialState(setup: GameSetup): GameState {
     events: [],
     nextEventId: 1,
     nextFleetId: 1,
+    market: { price: MARKET_BASE_PRICE },
   };
 }
 
@@ -145,10 +147,12 @@ export function updateEmpire(
  * Gibt null zurück, wenn die Version unbekannt ist. Prüft nicht die übrige Struktur.
  * - 2 → 3: neue Forschungen (Forschungsbaum) mit Stufe 0 ergänzen
  * - 3 → 4: Aufträge – Kette beginnt von vorn; bereits erfüllte Aufträge werden in den nächsten Ticks gutgeschrieben
+ * - 4 → 5: Markt mit Grundkurs
  */
 export function migrateState(state: { version?: unknown; empires?: unknown }): GameState | null {
   if (state.version === STATE_VERSION) return state as GameState;
-  if ((state.version !== 2 && state.version !== 3) || typeof state.empires !== 'object' || state.empires === null) return null;
+  const known = state.version === 2 || state.version === 3 || state.version === 4;
+  if (!known || typeof state.empires !== 'object' || state.empires === null) return null;
   const empires: Record<EmpireId, Empire> = {};
   for (const [id, empire] of Object.entries(state.empires as Record<EmpireId, Empire>)) {
     const research = { ...empire.research };
@@ -160,5 +164,6 @@ export function migrateState(state: { version?: unknown; empires?: unknown }): G
       stats: empire.stats ?? { spyMissions: 0, attacks: 0 },
     };
   }
-  return { ...(state as GameState), version: STATE_VERSION, empires };
+  const market = (state as Partial<GameState>).market ?? { price: MARKET_BASE_PRICE };
+  return { ...(state as GameState), version: STATE_VERSION, empires, market };
 }

@@ -114,6 +114,8 @@ export function describeEvent(i18n: I18n, names: NameSource, event: GameEvent): 
       return event.success
         ? t.spyIncidentUnknown(m.missions[event.mission])
         : t.spyIncidentRepelled(m.missions[event.mission], event.attackerId ? empireName(names, event.attackerId) : null);
+    case 'TRADE':
+      return (event.side === 'buy' ? t.tradeBought : t.tradeSold)(fmt(event.titanium), fmt(event.credits), i18n.fmtPrice(event.price));
     case 'MISSION_COMPLETED': {
       const def = MISSIONS.find((q) => q.id === event.mission);
       const target = def ? missionTarget(def.goal) : 0;

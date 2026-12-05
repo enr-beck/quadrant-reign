@@ -19,6 +19,7 @@ import {
 } from './modifiers';
 import { checkAttackRules, checkSpyRules, contextFromState, contextFromView, type RuleContext } from './protection';
 import { fail, hasOwn, isPositiveInteger, OK, REASONS } from './reasons';
+import { checkTrade, getTradeQuote } from './market';
 import { checkCanResearch, getResearchCost, getResearchDuration } from './research';
 import { updateEmpire } from './state';
 import type { Empire, GameState, PlayerAction, PlayerView, Resources, ShipCounts, ValidationResult } from './types';
@@ -136,6 +137,8 @@ function validateInContext(ctx: RuleContext, action: PlayerAction): ValidationRe
       if (action.spies > getAvailableSpies(empire)) return fail(REASONS.NOT_ENOUGH_SPIES);
       return OK;
     }
+    case 'TRADE':
+      return checkTrade(empire, ctx.market, action.side, action.count);
     default: {
       const unknown: never = action;
       void unknown;
@@ -247,6 +250,23 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
     case 'SPY': {
       const counted = updateEmpire(state, action.empireId, (e) => ({ ...e, stats: { ...e.stats, spyMissions: e.stats.spyMissions + 1 } }));
       return resolveSpyMission(counted, action.empireId, action.targetId, action.mission, action.spies);
+    }
+    case 'TRADE': {
+      const quote = getTradeQuote(state.market, action.side, action.count)!;
+      const buy = action.side === 'buy';
+      const next = updateEmpire({ ...state, market: { price: quote.priceAfter } }, action.empireId, (e) => ({
+        ...e,
+        resources: {
+          credits: e.resources.credits + (buy ? -quote.credits : quote.credits),
+          titanium: e.resources.titanium + (buy ? action.count : -action.count),
+        },
+      }));
+      return appendEvents(next, [
+        {
+          empireId: action.empireId,
+          payload: { type: 'TRADE', side: action.side, titanium: action.count, credits: quote.credits, price: quote.priceAfter },
+        },
+      ]);
     }
   }
 }

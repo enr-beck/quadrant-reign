@@ -19,6 +19,7 @@ import { Overview } from '../src/views/Overview';
 import { Quadrants } from '../src/views/Quadrants';
 import { Reports } from '../src/views/Reports';
 import { Help } from '../src/views/Help';
+import { Market } from '../src/views/Market';
 import { Research } from '../src/views/Research';
 import { Shipyard } from '../src/views/Shipyard';
 import { StatusBar } from '../src/components/StatusBar';
@@ -91,6 +92,7 @@ describe('Ansichten rendern ohne Fehler', () => {
     ['Quadrants', Quadrants],
     ['Shipyard', Shipyard],
     ['Research', Research],
+    ['Market', Market],
     ['Galaxy', Galaxy],
     ['Ranking', Ranking],
     ['Reports', Reports],
@@ -182,6 +184,7 @@ describe('Ansichten auf Englisch', () => {
     ['Quadrants', Quadrants],
     ['Shipyard', Shipyard],
     ['Research', Research],
+    ['Market', Market],
     ['Galaxy', Galaxy],
     ['Ranking', Ranking],
     ['Reports', Reports],

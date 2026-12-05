@@ -9,12 +9,19 @@ import {
   AI_ANNEX_FREE_SHARE,
   AI_ANNEX_MAX_GROWTH_PER_TURN,
   AI_ATTACK_FLEET_SHARE,
+  AI_MARKET_BUDGET_SHARE,
+  AI_MARKET_MAX_BUY_FACTOR,
+  AI_MARKET_MIN_SELL_FACTOR,
   AI_MAX_BUILD_ORDERS_PER_TURN,
   AI_PROFILES,
   AI_RESEARCH_SAVING_TICKS,
   AI_SPY_MISSION_THRESHOLDS,
   AI_SPY_SHARE_PER_MISSION,
+  AI_TITANIUM_SELL_ABOVE,
+  AI_TITANIUM_SELL_DOWN_TO,
+  AI_TITANIUM_TARGET_PER_QUADRANT,
   BUILDING_IDS,
+  MARKET_BASE_PRICE,
   SHIP_TYPE_IDS,
   SHIPS,
 } from './constants';
@@ -31,6 +38,7 @@ import {
   getUsedCapacity,
 } from './modifiers';
 import { checkCanAttack, checkCanSpy } from './protection';
+import { getTradeQuote } from './market';
 import { REASONS } from './reasons';
 import { getResearchCost, isResearchAvailable } from './research';
 import { nextFloat } from './rng';
@@ -165,6 +173,37 @@ export function aiAnnex(state: GameState, id: EmpireId, profile: AiProfile): Gam
   const budget = Math.max(0, spendable(e, profile) - researchSavings) * profile.annexBudgetShare;
   const count = affordableCount(state, action, limit, budget, (n) => getAnnexCost(e, n));
   return count > 0 ? applyAction(state, { ...action, count }) : state;
+}
+
+/**
+ * Handelt am Markt bei Mangel oder Überschuss an Titanium (Ziel: AI_TITANIUM_TARGET_PER_QUADRANT je Quadrant).
+ * Unter der Hälfte des Ziels kauft sie mit höchstens AI_MARKET_BUDGET_SHARE der verfügbaren Credits;
+ * über AI_TITANIUM_SELL_ABOVE × Ziel verkauft sie bis auf AI_TITANIUM_SELL_DOWN_TO × Ziel. Dabei bewegt sie den Kurs höchstens bis
+ * AI_MARKET_MAX_BUY_FACTOR bzw. AI_MARKET_MIN_SELL_FACTOR × Grundkurs.
+ */
+export function aiTrade(state: GameState, id: EmpireId, profile: AiProfile): GameState {
+  const e = empireOf(state, id);
+  const target = e.quadrants * AI_TITANIUM_TARGET_PER_QUADRANT;
+  const titanium = e.resources.titanium;
+  if (titanium < target / 2) {
+    const action = { type: 'TRADE', empireId: id, side: 'buy', count: 1 } as const;
+    const budget = spendable(e, profile) * AI_MARKET_BUDGET_SHARE;
+    const quoteCredits = (n: number) => {
+      const quote = getTradeQuote(state.market, 'buy', n);
+      return quote && quote.priceAfter <= MARKET_BASE_PRICE * AI_MARKET_MAX_BUY_FACTOR ? quote.credits : Number.POSITIVE_INFINITY;
+    };
+    const count = affordableCount(state, action, floorSafe(target - titanium), budget, quoteCredits);
+    return count > 0 ? applyAction(state, { ...action, count }) : state;
+  }
+  if (titanium > target * AI_TITANIUM_SELL_ABOVE) {
+    const action = { type: 'TRADE', empireId: id, side: 'sell', count: 1 } as const;
+    // Verkäufe nur, solange der Kurs nicht unter die Grenze fällt (sonst „kostet“ die Menge unendlich)
+    const belowLimit = (n: number) =>
+      (getTradeQuote(state.market, 'sell', n)?.priceAfter ?? 0) < MARKET_BASE_PRICE * AI_MARKET_MIN_SELL_FACTOR ? 1 : 0;
+    const count = affordableCount(state, action, floorSafe(titanium - target * AI_TITANIUM_SELL_DOWN_TO), 0, belowLimit);
+    return count > 0 ? applyAction(state, { ...action, count }) : state;
+  }
+  return state;
 }
 
 /**
@@ -304,13 +343,14 @@ export function aiAttack(state: GameState, id: EmpireId, profile: AiProfile): Ga
 // ---------------------------------------------------------------------------
 
 /**
- * Ein vollständiger KI-Zug für ein Imperium. Reihenfolge: Ausbau → Forschung → Schiffe → Expansion
+ * Ein vollständiger KI-Zug für ein Imperium. Reihenfolge: Ausbau → Handel → Forschung → Schiffe → Expansion
  * → Spionage → Angriff. Expansion kommt nach Forschung und Flotte, damit sie nicht alles aufbraucht.
  */
 export function runAiTurn(state: GameState, id: EmpireId): GameState {
   const profile = AI_PROFILES[empireOf(state, id).race];
   let s = state;
   s = aiBuild(s, id, profile);
+  s = aiTrade(s, id, profile);
   s = aiResearch(s, id, profile);
   s = aiBuildShips(s, id, profile);
   s = aiAnnex(s, id, profile);

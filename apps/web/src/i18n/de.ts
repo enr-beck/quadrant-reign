@@ -12,6 +12,7 @@ import type {
   MissionId,
   ShipTypeId,
   SpyMission,
+  TradeSide,
 } from '@quadrant-reign/game-core';
 import type { OnlineError } from '../game/online';
 import type { ThemeId } from '../theme/themes';
@@ -29,6 +30,7 @@ export interface HelpValues {
   spyActions: N; newbieTicks: N; corridorMin: N; corridorMax: N; cooldown: N;
   lateShare: N; lateProtectionShare: N; lateMaxProtection: N;
   tutorialCount: N; missionCount: N;
+  marketBase: N; marketFee: N; marketMin: N; marketMax: N; marketRecovery: N;
 }
 
 export const de = {
@@ -148,6 +150,8 @@ export const de = {
     NOT_A_COMBAT_SHIP: 'Nur Kampfschiffe können angreifen',
     NOT_ENOUGH_SHIPS: 'Nicht genug Schiffe im Heimatsektor',
     UNKNOWN_SPY_MISSION: 'Unbekannte Mission',
+    UNKNOWN_TRADE_SIDE: 'Unbekannte Handelsart',
+    MARKET_PRICE_LIMIT: 'Zu große Menge – der Kurs würde seine Grenze überschreiten',
     NOT_ENOUGH_SPIES: 'Nicht genug Spionageschiffe',
     NO_SPY_ACTIONS_LEFT: 'Keine Spionageaktion mehr in diesem Tick',
   } satisfies Record<Reason, string>,
@@ -179,6 +183,8 @@ export const de = {
     demolished: (n: N, building: string) => `${n}× ${building} abgerissen`,
     completed: (n: N, what: string) => `${n}× ${what} fertiggestellt`,
     researchCompleted: (research: string, level: N) => `${research} erreicht Stufe ${level}`,
+    tradeBought: (titanium: N, credits: N, price: N) => `${titanium} Titanium für ${credits} Credits gekauft – Kurs jetzt ${price}`,
+    tradeSold: (titanium: N, credits: N, price: N) => `${titanium} Titanium für ${credits} Credits verkauft – Kurs jetzt ${price}`,
     fleetLaunched: (id: N, target: string, tick: N) => `Flotte #${id} gegen ${target} gestartet – Ankunft Tick ${tick}`,
     fleetReturned: (id: N, ships: string) => `Flotte #${id} zurückgekehrt: ${ships}`,
     attackWon: (target: string, n: N) => `Angriff auf ${target} erfolgreich – ${n} Quadranten erobert`,
@@ -198,6 +204,7 @@ export const de = {
       quadrants: 'Quadranten',
       shipyard: 'Werft & Flotte',
       research: 'Forschung',
+      market: 'Markt',
       galaxy: 'Galaxie',
       ranking: 'Rangliste',
       help: 'Hilfe',
@@ -369,6 +376,14 @@ export const de = {
           'Ein erfüllter Auftrag wird am Ende des Ticks automatisch belohnt, danach erscheint der nächste. „Hingehen“ öffnet die passende Ansicht.',
         ],
       },
+      market: {
+        title: 'Markt',
+        body: (v: HelpValues) => [
+          'Am Markt tauschst du Titanium gegen Credits und umgekehrt. Alle Imperien handeln mit demselben Kurs, auch die KI.',
+          `Der Grundkurs liegt bei ${v.marketBase} Credits je Titanium. Kaufen hebt den Kurs, Verkaufen senkt ihn – je größer der Handel, desto stärker. Du zahlst den Durchschnittskurs über die ganze Menge.`,
+          `Auf jeden Handel kommt eine Gebühr von ${v.marketFee}. Der Kurs bleibt zwischen ${v.marketMin} und ${v.marketMax} Credits und nähert sich jeden Tick um ${v.marketRecovery} des Abstands wieder dem Grundkurs.`,
+        ],
+      },
       online: {
         title: 'Online-Partien & Späteinsteiger',
         body: (v: HelpValues) => [
@@ -436,6 +451,19 @@ export const de = {
     queued: 'Im Bau',
     count: 'Anzahl',
     note: 'Kosten enthalten Rassen- und Konstruktionshallen-Rabatte. Schiffe in Flotten und im Bau belegen ebenfalls Kapazität.',
+  },
+
+  market: {
+    price: 'Aktueller Kurs je Titanium:',
+    deviation: (pct: N, base: N) => `${pct} zum Grundkurs ${base}`,
+    sideTitle: { buy: 'Titanium kaufen', sell: 'Titanium verkaufen' } satisfies Record<TradeSide, string>,
+    amount: { buy: 'Titanium zum Kaufen', sell: 'Titanium zum Verkaufen' } satisfies Record<TradeSide, string>,
+    submit: { buy: 'Kaufen', sell: 'Verkaufen' } satisfies Record<TradeSide, string>,
+    pay: 'Du zahlst',
+    receive: 'Du erhältst',
+    priceAfter: (price: N) => `Kurs danach ${price}`,
+    note: (fee: N, recovery: N, min: N, max: N) =>
+      `Preise enthalten die Gebühr von ${fee}. Große Mengen bewegen den Kurs stärker. Der Kurs bleibt zwischen ${min} und ${max} Credits und nähert sich jeden Tick um ${recovery} des Abstands wieder dem Grundkurs.`,
   },
 
   researchView: {

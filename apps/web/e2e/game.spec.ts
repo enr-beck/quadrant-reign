@@ -185,6 +185,41 @@ test('Hilfe: Themen und Suche', async ({ page }) => {
   await expect(topics).toHaveCount(0);
 });
 
+test('Markt: kaufen, verkaufen, Kursgrenze und Bericht', async ({ page }) => {
+  await startGame(page);
+  await tab(page, 'Markt').click();
+  const price = page.getByTestId('market-price');
+  await expect(price).toHaveText('4,00 Cr');
+  const num = async (label: string) => Number((await stat(page, label).innerText()).replace(/\D/g, ''));
+
+  // Kaufen: Vorschau mit Gebühr und Kurs danach (1.000 × 4,01 × 1,05 = 4.210,5 → 4.211)
+  const buy = page.locator('.panel').filter({ hasText: 'Titanium kaufen' });
+  await expect(page.getByTestId('quote-buy')).toHaveText('Du zahlst 4.211 Cr · Kurs danach 4,02');
+  const credits = await num('Credits');
+  const titanium = await num('Titanium');
+  await buy.getByRole('button', { name: 'Kaufen', exact: true }).click();
+  await expect(price).toHaveText('4,02 Cr');
+  await expect.poll(() => num('Credits')).toBe(credits - 4211);
+  await expect.poll(() => num('Titanium')).toBe(titanium + 1000);
+
+  // Verkaufen: Max = gesamter Vorrat
+  const sell = page.locator('.panel').filter({ hasText: 'Titanium verkaufen' });
+  const all = await pickMax(sell, 'Titanium zum Verkaufen');
+  expect(all).toBe(titanium + 1000);
+  await expect(page.getByTestId('quote-sell')).toContainText('Du erhältst');
+
+  // Zu große Menge: Grund statt Preis, Knopf gesperrt
+  await buy.getByLabel('Titanium zum Kaufen', { exact: true }).fill('10000000');
+  await expect(page.getByTestId('quote-buy')).toHaveText('–');
+  await expect(buy.locator('.reason')).toContainText('Kurs würde seine Grenze');
+  await expect(buy.getByRole('button', { name: 'Kaufen', exact: true })).toBeDisabled();
+  await page.screenshot({ path: 'e2e-screenshots/09-markt.png', fullPage: true });
+
+  // Der Handel steht in den Berichten
+  await tab(page, 'Berichte').click();
+  await expect(page.getByText('1.000 Titanium für 4.211 Credits gekauft – Kurs jetzt 4,02')).toBeVisible();
+});
+
 test('Spielstand übersteht einen Reload', async ({ page }) => {
   await startGame(page);
   await ticks(page, 4);

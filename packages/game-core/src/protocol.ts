@@ -114,6 +114,10 @@ export function parseAction(value: unknown): PlayerAction | null {
       return isString(value.targetId) && isString(value.mission) && isFiniteNumber(value.spies)
         ? { type: 'SPY', empireId, targetId: value.targetId, mission: value.mission as never, spies: value.spies }
         : null;
+    case 'TRADE':
+      return isString(value.side) && isFiniteNumber(value.count)
+        ? { type: 'TRADE', empireId, side: value.side as never, count: value.count }
+        : null;
     default:
       return null;
   }

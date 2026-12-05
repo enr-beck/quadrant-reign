@@ -13,6 +13,11 @@ import {
   LATE_JOIN_MAX_EXTRA_PROTECTION_TICKS,
   LATE_JOIN_PROTECTION_PER_TICK,
   LATE_JOIN_QUADRANT_SHARE,
+  MARKET_BASE_PRICE,
+  MARKET_FEE,
+  MARKET_MAX_PRICE,
+  MARKET_MIN_PRICE,
+  MARKET_RECOVERY_PER_TICK,
   MIN_EMPIRE_QUADRANTS,
   MINE_TITANIUM_PER_TICK,
   MISSIONS,
@@ -47,12 +52,13 @@ const TOPIC_IDS: readonly TopicId[] = [
   'espionage',
   'combat',
   'protection',
+  'market',
   'quests',
   'online',
 ];
 
 /** Alle Zahlen der Hilfe kommen aus den Konstanten – so bleibt sie beim Balancing aktuell. */
-function helpValues({ fmt, fmtPct }: I18n): HelpValues {
+function helpValues({ fmt, fmtPct, fmtPrice }: I18n): HelpValues {
   return {
     startQuadrants: fmt(STARTING_QUADRANTS),
     startCredits: fmt(STARTING_CREDITS),
@@ -87,6 +93,11 @@ function helpValues({ fmt, fmtPct }: I18n): HelpValues {
     lateMaxProtection: fmt(LATE_JOIN_MAX_EXTRA_PROTECTION_TICKS),
     tutorialCount: fmt(TUTORIAL_MISSION_COUNT),
     missionCount: fmt(MISSIONS.length),
+    marketBase: fmtPrice(MARKET_BASE_PRICE),
+    marketFee: fmtPct(MARKET_FEE),
+    marketMin: fmtPrice(MARKET_MIN_PRICE),
+    marketMax: fmtPrice(MARKET_MAX_PRICE),
+    marketRecovery: fmtPct(MARKET_RECOVERY_PER_TICK),
   };
 }
 

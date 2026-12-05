@@ -11,7 +11,7 @@ export function getPlayerView(state: GameState, playerId: EmpireId): PlayerView 
   if (!self) throw new Error(`getPlayerView: unbekanntes Imperium ${playerId}`);
   const empires: Record<EmpireId, PublicEmpire> = {};
   for (const id of getSortedEmpireIds(state)) empires[id] = toPublicEmpire(state.empires[id]!);
-  return { tick: state.tick, playerId, self, empires, events: getEmpireEvents(state, playerId) };
+  return { tick: state.tick, playerId, self, empires, events: getEmpireEvents(state, playerId), market: state.market };
 }
 
 /** Sortierte Imperiums-IDs der Sicht. */

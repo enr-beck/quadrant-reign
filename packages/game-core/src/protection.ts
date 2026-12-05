@@ -13,7 +13,7 @@ import {
   SIZE_CORRIDOR_MIN,
 } from './constants';
 import { fail, hasOwn, OK, REASONS } from './reasons';
-import type { Empire, EmpireId, GameState, PlayerView, PublicEmpire, ShipCounts, ValidationResult } from './types';
+import type { Empire, EmpireId, GameState, PlayerView, PublicEmpire, ShipCounts, ValidationResult, MarketState } from './types';
 
 function shipPoints(ships: ShipCounts): number {
   let points = 0;
@@ -81,6 +81,7 @@ export function checkSizeCorridor(attacker: Empire, target: Empire): ValidationR
  */
 export interface RuleContext {
   tick: number;
+  market: MarketState;
   actor: Empire;
   target: (id: EmpireId) => PublicEmpire | undefined;
 }
@@ -90,6 +91,7 @@ export function contextFromState(state: GameState, actorId: EmpireId): RuleConte
   if (!actor) return undefined;
   return {
     tick: state.tick,
+    market: state.market,
     actor,
     target: (id) => (hasOwn(state.empires, id) ? toPublicEmpire(state.empires[id]!) : undefined),
   };
@@ -98,6 +100,7 @@ export function contextFromState(state: GameState, actorId: EmpireId): RuleConte
 export function contextFromView(view: PlayerView): RuleContext {
   return {
     tick: view.tick,
+    market: view.market,
     actor: view.self,
     target: (id) => (hasOwn(view.empires, id) ? view.empires[id] : undefined),
   };

@@ -260,14 +260,24 @@ export interface MissionDef {
   reward: Resources;
 }
 
+/** Markt für Credits ↔ Titanium, gemeinsam für alle Imperien. */
+export interface MarketState {
+  /** Aktueller Mittelkurs: Credits je Titanium (vor Gebühr) */
+  price: number;
+}
+
+/** buy = Titanium gegen Credits kaufen, sell = Titanium gegen Credits verkaufen */
+export type TradeSide = 'buy' | 'sell';
+
 export interface GameState {
-  version: 4;
+  version: 5;
   tick: number;
   rng: RngState;
   empires: Record<EmpireId, Empire>;
   events: GameEvent[];
   nextEventId: number;
   nextFleetId: number;
+  market: MarketState;
 }
 
 // ---------------------------------------------------------------------------
@@ -296,6 +306,7 @@ export interface PlayerView {
   /** alle Imperien inkl. des eigenen */
   empires: Record<EmpireId, PublicEmpire>;
   events: GameEvent[];
+  market: MarketState;
 }
 
 // ---------------------------------------------------------------------------
@@ -309,7 +320,9 @@ export type PlayerAction =
   | { type: 'BUILD_SHIPS'; empireId: EmpireId; shipType: ShipTypeId; count: number }
   | { type: 'START_RESEARCH'; empireId: EmpireId; research: ResearchId }
   | { type: 'LAUNCH_ATTACK'; empireId: EmpireId; targetId: EmpireId; ships: ShipCounts }
-  | { type: 'SPY'; empireId: EmpireId; targetId: EmpireId; mission: SpyMission; spies: number };
+  | { type: 'SPY'; empireId: EmpireId; targetId: EmpireId; mission: SpyMission; spies: number }
+  /** count = Menge Titanium */
+  | { type: 'TRADE'; empireId: EmpireId; side: TradeSide; count: number };
 
 export type SpyMission = 'recon' | 'theft' | 'sabotage';
 
@@ -376,7 +389,9 @@ export type GameEventPayload =
   /** Meldung für das Ziel: bemerkte Spionage (attackerId nur bei Misserfolg bekannt) */
   | { type: 'SPY_INCIDENT'; mission: SpyMission; success: boolean; attackerId: EmpireId | null; stolen?: Resources; destroyed?: ShipCounts }
   /** Auftrag erfüllt, Belohnung gutgeschrieben */
-  | { type: 'MISSION_COMPLETED'; mission: MissionId; reward: Resources };
+  | { type: 'MISSION_COMPLETED'; mission: MissionId; reward: Resources }
+  /** Handel am Markt: titanium gekauft/verkauft für credits (inkl. Gebühr); price = Kurs danach */
+  | { type: 'TRADE'; side: TradeSide; titanium: number; credits: number; price: number };
 
 export type GameEvent = EventBase & GameEventPayload;
 
