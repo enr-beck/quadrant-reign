@@ -32,7 +32,11 @@ export type ProtocolErrorCode =
   | 'ALREADY_JOINED'
   | 'UNKNOWN_TOKEN'
   | 'INVALID_NAME'
-  | 'GAME_FULL';
+  | 'GAME_FULL'
+  /** zu viele Nachrichten in kurzer Zeit; die Nachricht wurde verworfen */
+  | 'RATE_LIMITED'
+  /** von dieser Adresse wurden zuletzt zu viele neue Imperien angelegt */
+  | 'TOO_MANY_EMPIRES';
 
 export type ServerMessage =
   | {

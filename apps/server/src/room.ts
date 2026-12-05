@@ -24,16 +24,19 @@ import {
   type RaceId,
   type ValidationResult,
 } from '@quadrant-reign/game-core';
+import { hashesEqual, hashToken } from './security';
 
-/** Zuordnung Token → Imperium eines menschlichen Spielers. */
+/** Zuordnung Token → Imperium eines menschlichen Spielers. Gespeichert wird nur der Hash des Tokens. */
 export interface PlayerRecord {
-  token: string;
+  tokenHash: string;
   empireId: EmpireId;
 }
 
+export const SNAPSHOT_FORMAT = 2;
+
 /** Inhalt der Speicherdatei. */
 export interface RoomSnapshot {
-  format: 1;
+  format: typeof SNAPSHOT_FORMAT;
   state: GameState;
   players: PlayerRecord[];
 }
@@ -91,7 +94,7 @@ export class GameRoom {
   }
 
   snapshot(): RoomSnapshot {
-    return { format: 1, state: this.gameState, players: this.players.map((p) => ({ ...p })) };
+    return { format: SNAPSHOT_FORMAT, state: this.gameState, players: this.players.map((p) => ({ ...p })) };
   }
 
   /** IDs aller menschlichen Imperien. */
@@ -105,18 +108,19 @@ export class GameRoom {
    */
   join(name: string, race: string, token?: string): JoinResult {
     if (token !== undefined) {
-      const known = this.players.find((p) => p.token === token);
-      return known ? { ok: true, empireId: known.empireId, token: known.token, rejoined: true } : { ok: false, code: 'UNKNOWN_TOKEN' };
+      const hash = hashToken(token);
+      const known = this.players.find((p) => hashesEqual(p.tokenHash, hash));
+      return known ? { ok: true, empireId: known.empireId, token, rejoined: true } : { ok: false, code: 'UNKNOWN_TOKEN' };
     }
     const cleanName = normalizeEmpireName(name);
     if (!cleanName || !Object.prototype.hasOwnProperty.call(RACES, race)) return { ok: false, code: 'INVALID_NAME' };
     if (this.players.length >= this.options.maxPlayers) return { ok: false, code: 'GAME_FULL' };
 
     const { state, empireId } = addEmpire(this.gameState, { name: cleanName, race: race as RaceId, isAI: false });
-    const record = { token: this.options.createToken(), empireId };
+    const newToken = this.options.createToken();
     this.gameState = state;
-    this.players.push(record);
-    return { ok: true, empireId, token: record.token, rejoined: false };
+    this.players.push({ tokenHash: hashToken(newToken), empireId });
+    return { ok: true, empireId, token: newToken, rejoined: false };
   }
 
   /** Prüft und wendet eine Aktion an; das Imperium kommt immer aus der Verbindung. */
@@ -137,18 +141,28 @@ export class GameRoom {
   }
 }
 
-/** Prüft grob, ob eine gelesene Datei ein passender Spielstand ist. */
+/**
+ * Prüft grob, ob eine gelesene Datei ein passender Spielstand ist.
+ * Format 1 (bis Phase 5, Tokens im Klartext) wird dabei auf Format 2 (nur Hashes) umgestellt.
+ */
 export function checkSnapshot(value: unknown): { ok: true; snapshot: RoomSnapshot } | { ok: false; reason: 'corrupt' | 'incompatible' } {
   if (typeof value !== 'object' || value === null) return { ok: false, reason: 'corrupt' };
-  const v = value as Partial<RoomSnapshot>;
-  if (v.format !== 1 || typeof v.state !== 'object' || v.state === null || !Array.isArray(v.players)) {
+  const v = value as { format?: unknown; state?: GameState | null; players?: unknown };
+  const format = v.format;
+  if ((format !== 1 && format !== SNAPSHOT_FORMAT) || typeof v.state !== 'object' || v.state === null || !Array.isArray(v.players)) {
     return { ok: false, reason: 'corrupt' };
   }
-  if (v.state.version !== STATE_VERSION) return { ok: false, reason: 'incompatible' };
-  for (const p of v.players) {
-    if (typeof p?.token !== 'string' || typeof p?.empireId !== 'string' || !(p.empireId in v.state.empires)) {
+  const state = v.state;
+  if (state.version !== STATE_VERSION) return { ok: false, reason: 'incompatible' };
+  const players: PlayerRecord[] = [];
+  for (const raw of v.players as unknown[]) {
+    const p = (typeof raw === 'object' && raw !== null ? raw : {}) as { token?: unknown; tokenHash?: unknown; empireId?: unknown };
+    if (typeof p.empireId !== 'string' || !Object.prototype.hasOwnProperty.call(state.empires, p.empireId)) {
       return { ok: false, reason: 'corrupt' };
     }
+    if (format === 1 && typeof p.token === 'string') players.push({ tokenHash: hashToken(p.token), empireId: p.empireId });
+    else if (format === SNAPSHOT_FORMAT && typeof p.tokenHash === 'string') players.push({ tokenHash: p.tokenHash, empireId: p.empireId });
+    else return { ok: false, reason: 'corrupt' };
   }
-  return { ok: true, snapshot: v as RoomSnapshot };
+  return { ok: true, snapshot: { format: SNAPSHOT_FORMAT, state, players } };
 }

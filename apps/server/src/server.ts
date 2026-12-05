@@ -1,6 +1,11 @@
 /**
  * WebSocket-Transport: verbindet Clients mit dem GameRoom, taktet die Ticks und verteilt Sichten.
+ * Schutzmaßnahmen (Origin, Verbindungs- und Nachrichtenlimits, Beitrittslimit, Heartbeat) greifen hier;
+ * die Bausteine dafür liegen in security.ts.
  */
+import { createServer as createHttpServer, type IncomingMessage, type Server as HttpServer } from 'node:http';
+import { createServer as createHttpsServer } from 'node:https';
+import type { Duplex } from 'node:stream';
 import { WebSocketServer, type WebSocket } from 'ws';
 import {
   CLOSE_CODE_REPLACED,
@@ -12,15 +17,38 @@ import {
   type ServerMessage,
 } from '@quadrant-reign/game-core';
 import type { GameRoom } from './room';
+import {
+  clientIp,
+  ConnectionCounter,
+  DEFAULT_SECURITY,
+  HOUR_MS,
+  isOriginAllowed,
+  SlidingWindowLimiter,
+  TokenBucket,
+  type SecurityOptions,
+} from './security';
 
 /** Größte erlaubte Nachricht eines Clients (Aktionen sind klein) */
 export const MAX_MESSAGE_BYTES = 16 * 1024;
 
+/** WebSocket-Close-Code „Policy Violation“: Flut von Nachrichten, kein Beitritt, keine Antwort auf Ping */
+export const CLOSE_CODE_POLICY = 1008;
+
+export interface TlsCredentials {
+  cert: string | Buffer;
+  key: string | Buffer;
+}
+
 export interface GameServerOptions {
   /** 0 = freien Port wählen */
   port: number;
+  /** Adresse zum Binden; ohne Angabe alle */
+  host?: string;
+  /** Mit Zertifikat läuft der Server als wss:// */
+  tls?: TlsCredentials;
   tickIntervalMs: number;
   room: GameRoom;
+  security?: Partial<SecurityOptions>;
   /** Wird nach jeder Änderung am Spielstand aufgerufen (Speichern) */
   onChange?: (room: GameRoom) => void;
   now?: () => number;
@@ -36,18 +64,65 @@ export interface GameServer {
   close: () => Promise<void>;
 }
 
+/** Zustand einer Verbindung. */
+interface Connection {
+  /** null = noch nicht beigetreten */
+  empireId: EmpireId | null;
+  ip: string;
+  bucket: TokenBucket;
+  /** verworfene Nachrichten in Folge */
+  dropped: number;
+  /** hat seit dem letzten Ping geantwortet */
+  alive: boolean;
+  joinTimer: ReturnType<typeof setTimeout> | null;
+}
+
+/** Lehnt ein Upgrade mit einer schlichten HTTP-Antwort ab. */
+function rejectUpgrade(socket: Duplex, status: number, text: string): void {
+  socket.end(`HTTP/1.1 ${status} ${text}\r\nConnection: close\r\nContent-Length: 0\r\n\r\n`);
+  socket.destroy();
+}
+
 export function startGameServer(options: GameServerOptions): Promise<GameServer> {
   const { room, tickIntervalMs } = options;
+  const security: SecurityOptions = { ...DEFAULT_SECURITY, ...options.security };
   const now = options.now ?? Date.now;
   const log = options.log ?? (() => {});
   const onChange = options.onChange ?? (() => {});
 
-  /** Verbundene Sockets → Imperium (null = noch nicht beigetreten) */
-  const clients = new Map<WebSocket, EmpireId | null>();
+  const clients = new Map<WebSocket, Connection>();
+  const connections = new ConnectionCounter();
+  const newEmpires = new SlidingWindowLimiter(security.newEmpiresPerIpPerHour, HOUR_MS);
   let nextTickAt = now() + tickIntervalMs;
   let timer: ReturnType<typeof setTimeout> | null = null;
+  let heartbeat: ReturnType<typeof setInterval> | null = null;
 
-  const wss = new WebSocketServer({ port: options.port, maxPayload: MAX_MESSAGE_BYTES });
+  const httpServer: HttpServer = options.tls
+    ? createHttpsServer({ cert: options.tls.cert, key: options.tls.key })
+    : createHttpServer();
+  // Nur WebSocket; normale HTTP-Anfragen bekommen keine Inhalte.
+  httpServer.on('request', (_req, res) => {
+    res.writeHead(426, { 'Content-Type': 'text/plain', Upgrade: 'websocket' });
+    res.end('WebSocket only\n');
+  });
+
+  const wss = new WebSocketServer({ noServer: true, maxPayload: MAX_MESSAGE_BYTES });
+
+  httpServer.on('upgrade', (request: IncomingMessage, socket: Duplex, head: Buffer) => {
+    const ip = clientIp(request, security.trustProxy);
+    const origin = request.headers.origin;
+    if (!isOriginAllowed(origin, security.allowedOrigins)) {
+      log(`Abgelehnt (Origin ${origin ?? '-'}): ${ip}`);
+      return rejectUpgrade(socket, 403, 'Forbidden');
+    }
+    if (connections.total >= security.maxConnections) return rejectUpgrade(socket, 503, 'Service Unavailable');
+    if (connections.count(ip) >= security.maxConnectionsPerIp) {
+      log(`Abgelehnt (zu viele Verbindungen): ${ip}`);
+      return rejectUpgrade(socket, 429, 'Too Many Requests');
+    }
+    // ws ruft den Callback nur bei erfolgreichem Handshake auf (synchron); erst dann wird gezählt.
+    wss.handleUpgrade(request, socket, head, (ws) => onConnection(ws, ip));
+  });
 
   function send(socket: WebSocket, message: ServerMessage): void {
     if (socket.readyState === socket.OPEN) socket.send(JSON.stringify(message));
@@ -59,8 +134,8 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
 
   /** Schickt jedem beigetretenen Client seine eigene Sicht. */
   function broadcast(make: (empireId: EmpireId) => ServerMessage, except?: WebSocket): void {
-    for (const [socket, empireId] of clients) {
-      if (empireId !== null && socket !== except) send(socket, make(empireId));
+    for (const [socket, conn] of clients) {
+      if (conn.empireId !== null && socket !== except) send(socket, make(conn.empireId));
     }
   }
 
@@ -86,20 +161,28 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     );
   }
 
-  function handleJoin(socket: WebSocket, msg: Extract<ClientMessage, { type: 'JOIN' }>): void {
-    if (clients.get(socket) != null) return sendError(socket, 'ALREADY_JOINED');
+  function handleJoin(socket: WebSocket, conn: Connection, msg: Extract<ClientMessage, { type: 'JOIN' }>): void {
+    if (conn.empireId !== null) return sendError(socket, 'ALREADY_JOINED');
     if (msg.protocol !== PROTOCOL_VERSION) return sendError(socket, 'PROTOCOL_MISMATCH');
+    // Neue Imperien sind pro Adresse begrenzt; Wiederverbinden mit Token nicht.
+    if (msg.token === undefined && !newEmpires.allows(conn.ip, now())) {
+      log(`Beitritt abgelehnt (zu viele neue Imperien): ${conn.ip}`);
+      return sendError(socket, 'TOO_MANY_EMPIRES');
+    }
     const result = room.join(msg.name, msg.race, msg.token);
     if (!result.ok) return sendError(socket, result.code);
+    if (!result.rejoined) newEmpires.record(conn.ip, now());
 
     // Dieselbe Person an anderer Stelle (z. B. zweiter Tab) wird abgemeldet.
-    for (const [other, id] of clients) {
-      if (other !== socket && id === result.empireId) {
-        clients.set(other, null);
+    for (const [other, otherConn] of clients) {
+      if (other !== socket && otherConn.empireId === result.empireId) {
+        otherConn.empireId = null;
         other.close(CLOSE_CODE_REPLACED, 'replaced');
       }
     }
-    clients.set(socket, result.empireId);
+    conn.empireId = result.empireId;
+    if (conn.joinTimer) clearTimeout(conn.joinTimer);
+    conn.joinTimer = null;
     send(socket, {
       type: 'WELCOME',
       playerId: result.empireId,
@@ -116,9 +199,9 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     }
   }
 
-  function handleAction(socket: WebSocket, msg: Extract<ClientMessage, { type: 'ACTION' }>): void {
-    const empireId = clients.get(socket);
-    if (empireId == null) return sendError(socket, 'NOT_JOINED');
+  function handleAction(socket: WebSocket, conn: Connection, msg: Extract<ClientMessage, { type: 'ACTION' }>): void {
+    const empireId = conn.empireId;
+    if (empireId === null) return sendError(socket, 'NOT_JOINED');
     let result;
     try {
       result = room.act(empireId, msg.action);
@@ -133,9 +216,37 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     }
   }
 
-  wss.on('connection', (socket) => {
-    clients.set(socket, null);
+  function onConnection(socket: WebSocket, ip: string): void {
+    const conn: Connection = {
+      empireId: null,
+      ip,
+      bucket: new TokenBucket(security.messagesPerSecond, security.messageBurst, now()),
+      dropped: 0,
+      alive: true,
+      joinTimer: null,
+    };
+    clients.set(socket, conn);
+    connections.add(ip);
+    conn.joinTimer = setTimeout(() => {
+      if (conn.empireId === null) socket.close(CLOSE_CODE_POLICY, 'join timeout');
+    }, security.joinTimeoutMs);
+
+    socket.on('pong', () => {
+      conn.alive = true;
+    });
     socket.on('message', (data, isBinary) => {
+      if (!conn.bucket.take(now())) {
+        conn.dropped++;
+        // Wer trotz Hinweis weiter flutet, wird getrennt.
+        if (conn.dropped > security.messageBurst) {
+          log(`Getrennt (Nachrichtenflut): ${ip}`);
+          socket.close(CLOSE_CODE_POLICY, 'rate limit');
+        } else if (conn.dropped === 1) {
+          sendError(socket, 'RATE_LIMITED');
+        }
+        return;
+      }
+      conn.dropped = 0;
       if (isBinary) return sendError(socket, 'INVALID_MESSAGE');
       let parsed: unknown;
       try {
@@ -145,22 +256,38 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
       }
       const msg = parseClientMessage(parsed);
       if (!msg) return sendError(socket, 'INVALID_MESSAGE');
-      if (msg.type === 'JOIN') handleJoin(socket, msg);
-      else handleAction(socket, msg);
+      if (msg.type === 'JOIN') handleJoin(socket, conn, msg);
+      else handleAction(socket, conn, msg);
     });
-    socket.on('close', () => clients.delete(socket));
+    socket.on('close', () => {
+      if (conn.joinTimer) clearTimeout(conn.joinTimer);
+      if (clients.delete(socket)) connections.remove(ip);
+    });
     socket.on('error', (error) => log(`Socket-Fehler: ${String(error)}`));
-  });
+  }
+
+  /** Wer auf den letzten Ping nicht geantwortet hat, ist weg. */
+  function checkHeartbeat(): void {
+    for (const [socket, conn] of clients) {
+      if (!conn.alive) {
+        socket.terminate();
+        continue;
+      }
+      conn.alive = false;
+      socket.ping();
+    }
+  }
 
   return new Promise((resolve, reject) => {
-    wss.once('error', reject);
-    wss.once('listening', () => {
-      wss.off('error', reject);
-      wss.on('error', (error) => log(`Serverfehler: ${String(error)}`));
-      const address = wss.address();
+    httpServer.once('error', reject);
+    httpServer.listen(options.port, options.host, () => {
+      httpServer.off('error', reject);
+      httpServer.on('error', (error) => log(`Serverfehler: ${String(error)}`));
+      const address = httpServer.address();
       const port = typeof address === 'object' && address ? address.port : options.port;
       nextTickAt = now() + tickIntervalMs;
       schedule();
+      heartbeat = setInterval(checkHeartbeat, security.heartbeatMs);
       resolve({
         port,
         nextTickAt: () => nextTickAt,
@@ -172,8 +299,15 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
           new Promise<void>((done) => {
             if (timer) clearTimeout(timer);
             timer = null;
-            for (const socket of clients.keys()) socket.terminate();
-            wss.close(() => done());
+            if (heartbeat) clearInterval(heartbeat);
+            heartbeat = null;
+            for (const [socket, conn] of clients) {
+              if (conn.joinTimer) clearTimeout(conn.joinTimer);
+              socket.terminate();
+            }
+            wss.close();
+            httpServer.closeAllConnections();
+            httpServer.close(() => done());
           }),
       });
     });

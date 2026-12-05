@@ -1,8 +1,12 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { WebSocket } from 'ws';
+import { readFileSync } from 'node:fs';
+import { request } from 'node:http';
+import { join } from 'node:path';
+import { WebSocket, type ClientOptions } from 'ws';
 import { CLOSE_CODE_REPLACED, PROTOCOL_VERSION, type ServerMessage } from '@quadrant-reign/game-core';
 import { GameRoom } from '../src/room';
-import { MAX_MESSAGE_BYTES, startGameServer, type GameServer } from '../src/server';
+import type { SecurityOptions } from '../src/security';
+import { CLOSE_CODE_POLICY, MAX_MESSAGE_BYTES, startGameServer, type GameServer, type GameServerOptions } from '../src/server';
 
 /** Testclient: sammelt Nachrichten und wartet gezielt auf bestimmte Typen. */
 class Client {
@@ -25,9 +29,9 @@ class Client {
     });
   }
 
-  static connect(port: number): Promise<Client> {
+  static connect(port: number, options: ClientOptions = {}, scheme = 'ws'): Promise<Client> {
     return new Promise((resolve, reject) => {
-      const socket = new WebSocket(`ws://127.0.0.1:${port}`);
+      const socket = new WebSocket(`${scheme}://127.0.0.1:${port}`, options);
       const client = new Client(socket);
       socket.once('open', () => resolve(client));
       socket.once('error', reject);
@@ -61,22 +65,60 @@ class Client {
   close(): void {
     this.socket.close();
   }
+
+  /** Wartet auf das Ende der Verbindung und liefert den Close-Code. */
+  closed(): Promise<number> {
+    if (this.closeCode !== null) return Promise.resolve(this.closeCode);
+    return new Promise((resolve) => this.socket.once('close', (code) => resolve(code)));
+  }
+}
+
+/** Versucht zu verbinden und liefert den HTTP-Status, mit dem der Server ablehnt (oder 101 bei Erfolg). */
+function upgradeStatus(port: number, options: ClientOptions = {}): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const socket = new WebSocket(`ws://127.0.0.1:${port}`, options);
+    socket.once('unexpected-response', (_req, res) => {
+      resolve(res.statusCode ?? 0);
+      socket.terminate();
+    });
+    socket.once('open', () => {
+      resolve(101);
+      socket.terminate();
+    });
+    socket.once('error', (error) => {
+      if (!String(error).includes('Unexpected server response')) reject(error);
+    });
+  });
 }
 
 let server: GameServer | null = null;
 const clients: Client[] = [];
 let saves = 0;
 
-async function start(tickIntervalMs = 60_000): Promise<GameServer> {
+/** Großzügige Limits, damit die Funktionstests nicht an Schutzmaßnahmen scheitern. */
+const RELAXED: Partial<SecurityOptions> = { newEmpiresPerIpPerHour: 100 };
+
+async function start(
+  tickIntervalMs = 60_000,
+  security: Partial<SecurityOptions> = {},
+  extra: Partial<GameServerOptions> = {},
+): Promise<GameServer> {
   let n = 0;
   saves = 0;
   const room = GameRoom.create(1, 3, { maxPlayers: 4, createToken: () => `token-${++n}` });
-  server = await startGameServer({ port: 0, tickIntervalMs, room, onChange: () => saves++ });
+  server = await startGameServer({
+    port: 0,
+    tickIntervalMs,
+    room,
+    onChange: () => saves++,
+    security: { ...RELAXED, ...security },
+    ...extra,
+  });
   return server;
 }
 
-async function connect(): Promise<Client> {
-  const c = await Client.connect(server!.port);
+async function connect(options: ClientOptions = {}): Promise<Client> {
+  const c = await Client.connect(server!.port, options);
   clients.push(c);
   return c;
 }
@@ -195,5 +237,114 @@ describe('Spielserver über WebSocket', () => {
     const closed = new Promise<number>((resolve) => c.socket.once('close', (code) => resolve(code)));
     c.send('x'.repeat(MAX_MESSAGE_BYTES + 1));
     expect(await closed).toBe(1009);
+  });
+});
+
+describe('Schutzmaßnahmen', () => {
+  it('lehnt fremde Origins ab und erlaubt lokale sowie Clients ohne Origin', async () => {
+    const s = await start();
+    expect(await upgradeStatus(s.port, { origin: 'https://evil.example' })).toBe(403);
+    expect(await upgradeStatus(s.port, { origin: 'http://localhost:5173' })).toBe(101);
+    expect(await upgradeStatus(s.port)).toBe(101);
+  });
+
+  it('erlaubt konfigurierte Origins', async () => {
+    const s = await start(60_000, { allowedOrigins: ['https://game.example'] });
+    expect(await upgradeStatus(s.port, { origin: 'https://game.example' })).toBe(101);
+    expect(await upgradeStatus(s.port, { origin: 'http://localhost:5173' })).toBe(403);
+  });
+
+  it('begrenzt Verbindungen pro IP und gesamt', async () => {
+    let s = await start(60_000, { maxConnectionsPerIp: 2 });
+    const a = await connect();
+    await connect();
+    expect(await upgradeStatus(s.port)).toBe(429);
+    a.close();
+    await a.closed();
+    expect(await upgradeStatus(s.port)).toBe(101);
+    for (const c of clients.splice(0)) c.close();
+    await s.close();
+
+    s = await start(60_000, { maxConnections: 1 });
+    await connect();
+    expect(await upgradeStatus(s.port)).toBe(503);
+  });
+
+  it('nutzt X-Forwarded-For nur mit TRUST_PROXY', async () => {
+    let s = await start(60_000, { maxConnectionsPerIp: 1 });
+    await connect({ headers: { 'X-Forwarded-For': '203.0.113.1' } });
+    expect(await upgradeStatus(s.port, { headers: { 'X-Forwarded-For': '203.0.113.2' } })).toBe(429);
+    for (const c of clients.splice(0)) c.close();
+    await s.close();
+
+    s = await start(60_000, { maxConnectionsPerIp: 1, trustProxy: true });
+    await connect({ headers: { 'X-Forwarded-For': '203.0.113.1' } });
+    expect(await upgradeStatus(s.port, { headers: { 'X-Forwarded-For': '203.0.113.2' } })).toBe(101);
+    expect(await upgradeStatus(s.port, { headers: { 'X-Forwarded-For': '203.0.113.1' } })).toBe(429);
+  });
+
+  it('verwirft zu viele Nachrichten und trennt bei anhaltender Flut', async () => {
+    await start(60_000, { messagesPerSecond: 1, messageBurst: 3 });
+    const c = await connect();
+    const errors = () => c.messages.flatMap((m) => (m.type === 'ERROR' ? [m.code] : []));
+    for (let i = 0; i < 4; i++) c.send('kein json');
+    await c.next('ERROR'); // RATE_LIMITED kommt nach den drei INVALID_MESSAGE
+    await new Promise((r) => setTimeout(r, 50));
+    expect(errors()).toEqual(['INVALID_MESSAGE', 'INVALID_MESSAGE', 'INVALID_MESSAGE', 'RATE_LIMITED']);
+    for (let i = 0; i < 10; i++) c.send('kein json');
+    expect(await c.closed()).toBe(CLOSE_CODE_POLICY);
+    expect(errors().filter((e) => e === 'RATE_LIMITED')).toHaveLength(1);
+  });
+
+  it('begrenzt neue Imperien pro IP, Wiederverbinden bleibt möglich', async () => {
+    await start(60_000, { newEmpiresPerIpPerHour: 1 });
+    const a = await connect();
+    const w = await a.join('Alpha');
+    const b = await connect();
+    const err = b.next('ERROR');
+    b.send({ type: 'JOIN', protocol: PROTOCOL_VERSION, name: 'Beta', race: 'terran' });
+    expect((await err).code).toBe('TOO_MANY_EMPIRES');
+    expect((await b.join('egal', 'terran', w.token)).playerId).toBe(w.playerId);
+  });
+
+  it('trennt Verbindungen, die nicht rechtzeitig beitreten', async () => {
+    await start(60_000, { joinTimeoutMs: 50 });
+    const idle = await connect();
+    const joined = await connect();
+    await joined.join('Alpha');
+    expect(await idle.closed()).toBe(CLOSE_CODE_POLICY);
+    await new Promise((r) => setTimeout(r, 100));
+    expect(joined.closeCode).toBeNull();
+  });
+
+  it('trennt Clients, die nicht auf Pings antworten', async () => {
+    await start(60_000, { heartbeatMs: 40 });
+    const silent = await connect({ autoPong: false });
+    const healthy = await connect();
+    expect(await silent.closed()).toBe(1006);
+    await new Promise((r) => setTimeout(r, 120));
+    expect(healthy.closeCode).toBeNull();
+  });
+
+  it('beantwortet normale HTTP-Anfragen mit 426', async () => {
+    const s = await start();
+    const status = await new Promise<number>((resolve, reject) => {
+      request({ host: '127.0.0.1', port: s.port, path: '/' }, (res) => {
+        res.resume();
+        resolve(res.statusCode ?? 0);
+      })
+        .on('error', reject)
+        .end();
+    });
+    expect(status).toBe(426);
+  });
+
+  it('läuft mit Zertifikat als wss://', async () => {
+    const fixture = (name: string) => readFileSync(join(import.meta.dirname, 'fixtures', name));
+    const cert = fixture('test-cert.pem');
+    const s = await start(60_000, {}, { tls: { cert, key: fixture('test-key.pem') } });
+    const c = await Client.connect(s.port, { ca: cert }, 'wss');
+    clients.push(c);
+    expect((await c.join('Alpha')).view.self.name).toBe('Alpha');
   });
 });

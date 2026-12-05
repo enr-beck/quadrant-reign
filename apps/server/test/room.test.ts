@@ -4,7 +4,8 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { getBuildingCost, NEWBIE_PROTECTION_TICKS, STATE_VERSION } from '@quadrant-reign/game-core';
 import { readConfig, DEFAULT_CONFIG } from '../src/config';
-import { aiPlayers, checkSnapshot, GameRoom, type RoomOptions } from '../src/room';
+import { aiPlayers, checkSnapshot, GameRoom, SNAPSHOT_FORMAT, type RoomOptions } from '../src/room';
+import { hashToken } from '../src/security';
 import { loadSnapshot, saveSnapshot, setAsideSnapshot } from '../src/storage';
 
 function options(maxPlayers = 4): RoomOptions {
@@ -163,14 +164,43 @@ describe('Speichern und Laden', () => {
     const backup = setAsideSnapshot(file, 123);
     expect(backup).toBe(`${file}.123.bak`);
     expect(loadSnapshot(file).status).toBe('none');
-    expect(JSON.parse(readFileSync(backup, 'utf8')).format).toBe(1);
+    expect(JSON.parse(readFileSync(backup, 'utf8')).format).toBe(SNAPSHOT_FORMAT);
   });
 
-  it('checkSnapshot erkennt Spieler, deren Imperium fehlt', () => {
+  it('checkSnapshot erkennt Spieler, deren Imperium fehlt oder deren Token fehlt', () => {
     const snap = room().snapshot();
-    expect(checkSnapshot({ ...snap, players: [{ token: 't', empireId: 'empire-99' }] })).toEqual({ ok: false, reason: 'corrupt' });
+    expect(checkSnapshot({ ...snap, players: [{ tokenHash: 't', empireId: 'empire-99' }] })).toEqual({ ok: false, reason: 'corrupt' });
+    expect(checkSnapshot({ ...snap, players: [{ empireId: 'empire-01' }] })).toEqual({ ok: false, reason: 'corrupt' });
+    expect(checkSnapshot({ ...snap, players: [null] })).toEqual({ ok: false, reason: 'corrupt' });
     expect(checkSnapshot(null)).toEqual({ ok: false, reason: 'corrupt' });
     expect(checkSnapshot(snap).ok).toBe(true);
+  });
+
+  it('speichert Tokens nur als Hash', () => {
+    const file = tempFile();
+    const r = room();
+    r.join('A', 'terran');
+    saveSnapshot(file, r.snapshot());
+    const text = readFileSync(file, 'utf8');
+    expect(text).not.toContain('token-1');
+    expect(text).toContain(hashToken('token-1'));
+  });
+
+  it('stellt Spielstände im alten Format 1 (Klartext-Token) um', () => {
+    const r = room();
+    const join = r.join('A', 'terran');
+    const snap = r.snapshot();
+    const legacy = { format: 1, state: snap.state, players: [{ token: 'token-1', empireId: 'empire-04' }] };
+    const checked = checkSnapshot(JSON.parse(JSON.stringify(legacy)));
+    expect(checked.ok).toBe(true);
+    if (!checked.ok) return;
+    expect(checked.snapshot.format).toBe(SNAPSHOT_FORMAT);
+    expect(checked.snapshot.players).toEqual([{ tokenHash: hashToken('token-1'), empireId: 'empire-04' }]);
+    const again = GameRoom.fromSnapshot(checked.snapshot, options());
+    expect(again.join('egal', 'terran', 'token-1')).toEqual({ ...join, rejoined: true });
+    // Format 1 mit Hash bzw. Format 2 mit Klartext ist ungültig
+    expect(checkSnapshot({ ...legacy, players: [{ tokenHash: 'x', empireId: 'empire-04' }] }).ok).toBe(false);
+    expect(checkSnapshot({ ...snap, players: [{ token: 'x', empireId: 'empire-04' }] }).ok).toBe(false);
   });
 });
 
@@ -189,5 +219,44 @@ describe('readConfig', () => {
     expect(() => readConfig({ PORT: 'abc' })).toThrow(/PORT/);
     expect(() => readConfig({ TICK_SECONDS: '0' })).toThrow(/TICK_SECONDS/);
     expect(() => readConfig({ AI_OPPONENTS: '1.5' })).toThrow(/AI_OPPONENTS/);
+    expect(() => readConfig({ MESSAGES_PER_SECOND: '0' })).toThrow(/MESSAGES_PER_SECOND/);
+    expect(() => readConfig({ TRUST_PROXY: 'vielleicht' })).toThrow(/TRUST_PROXY/);
+  });
+
+  it('liest die Sicherheitseinstellungen', () => {
+    const c = readConfig({
+      HOST: '127.0.0.1',
+      ALLOWED_ORIGINS: 'https://game.example, http://localhost:5173',
+      TRUST_PROXY: '1',
+      MAX_CONNECTIONS: '50',
+      MAX_CONNECTIONS_PER_IP: '3',
+      MESSAGES_PER_SECOND: '5',
+      MESSAGE_BURST: '8',
+      NEW_EMPIRES_PER_IP_PER_HOUR: '2',
+      JOIN_TIMEOUT_SECONDS: '4',
+      HEARTBEAT_SECONDS: '15',
+    });
+    expect(c.host).toBe('127.0.0.1');
+    expect(c.security).toEqual({
+      allowedOrigins: ['https://game.example', 'http://localhost:5173'],
+      trustProxy: true,
+      maxConnections: 50,
+      maxConnectionsPerIp: 3,
+      messagesPerSecond: 5,
+      messageBurst: 8,
+      newEmpiresPerIpPerHour: 2,
+      joinTimeoutMs: 4000,
+      heartbeatMs: 15_000,
+    });
+    expect(readConfig({}).security.allowedOrigins).toBe('localhost');
+    expect(readConfig({ ALLOWED_ORIGINS: '*' }).security.allowedOrigins).toBe('*');
+  });
+
+  it('prüft Origins und TLS-Dateien', () => {
+    expect(() => readConfig({ ALLOWED_ORIGINS: 'https://game.example/' })).toThrow(/ALLOWED_ORIGINS/);
+    expect(() => readConfig({ ALLOWED_ORIGINS: 'game.example' })).toThrow(/ALLOWED_ORIGINS/);
+    expect(readConfig({}).tls).toBeNull();
+    expect(readConfig({ TLS_CERT_FILE: 'c.pem', TLS_KEY_FILE: 'k.pem' }).tls).toEqual({ certFile: 'c.pem', keyFile: 'k.pem' });
+    expect(() => readConfig({ TLS_CERT_FILE: 'c.pem' })).toThrow(/TLS/);
   });
 });

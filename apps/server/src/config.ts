@@ -1,21 +1,36 @@
 /** Serverkonfiguration aus Umgebungsvariablen (mit Standardwerten). */
+import { DEFAULT_SECURITY, type OriginPolicy, type SecurityOptions } from './security';
+
+export interface TlsFiles {
+  certFile: string;
+  keyFile: string;
+}
+
 export interface ServerConfig {
   port: number;
+  /** Adresse, an die der Server bindet; null = alle */
+  host: string | null;
   tickSeconds: number;
   dataFile: string;
   aiOpponents: number;
   maxPlayers: number;
   /** Seed für eine neue Partie; ohne Angabe zufällig */
   seed: number | null;
+  /** null = unverschlüsselt (ws://), z. B. hinter einem Reverse-Proxy mit TLS */
+  tls: TlsFiles | null;
+  security: SecurityOptions;
 }
 
 export const DEFAULT_CONFIG: ServerConfig = {
   port: 8787,
+  host: null,
   tickSeconds: 30,
   dataFile: 'data/game.json',
   aiOpponents: 3,
   maxPlayers: 8,
   seed: null,
+  tls: null,
+  security: DEFAULT_SECURITY,
 };
 
 function intFrom(value: string | undefined, fallback: number, min: number, max: number, name: string): number {
@@ -27,13 +42,66 @@ function intFrom(value: string | undefined, fallback: number, min: number, max: 
   return n;
 }
 
+function boolFrom(value: string | undefined, fallback: boolean, name: string): boolean {
+  const v = value?.trim().toLowerCase();
+  if (!v) return fallback;
+  if (v === '1' || v === 'true' || v === 'yes') return true;
+  if (v === '0' || v === 'false' || v === 'no') return false;
+  throw new Error(`Ungültiger Wert für ${name}: "${value}" (erlaubt: 1/0, true/false)`);
+}
+
+/** Leer = nur localhost, `*` = alle, sonst kommagetrennte Liste wie `https://game.example`. */
+function originsFrom(value: string | undefined): OriginPolicy {
+  const v = value?.trim();
+  if (!v) return DEFAULT_SECURITY.allowedOrigins;
+  if (v === '*') return '*';
+  const list = v
+    .split(',')
+    .map((o) => o.trim())
+    .filter((o) => o !== '');
+  for (const o of list) {
+    let origin: string | null = null;
+    try {
+      origin = new URL(o).origin;
+    } catch {
+      // unten gemeldet
+    }
+    if (origin !== o) {
+      throw new Error(`Ungültiger Eintrag in ALLOWED_ORIGINS: "${o}" (erwartet z. B. https://game.example ohne Pfad und ohne / am Ende)`);
+    }
+  }
+  return list;
+}
+
+function tlsFrom(env: Record<string, string | undefined>): TlsFiles | null {
+  const certFile = env.TLS_CERT_FILE?.trim();
+  const keyFile = env.TLS_KEY_FILE?.trim();
+  if (!certFile && !keyFile) return null;
+  if (!certFile || !keyFile) throw new Error('TLS_CERT_FILE und TLS_KEY_FILE müssen zusammen gesetzt werden');
+  return { certFile, keyFile };
+}
+
 export function readConfig(env: Record<string, string | undefined>): ServerConfig {
+  const d = DEFAULT_SECURITY;
   return {
     port: intFrom(env.PORT, DEFAULT_CONFIG.port, 0, 65_535, 'PORT'),
+    host: env.HOST?.trim() || DEFAULT_CONFIG.host,
     tickSeconds: intFrom(env.TICK_SECONDS, DEFAULT_CONFIG.tickSeconds, 1, 86_400, 'TICK_SECONDS'),
     dataFile: env.DATA_FILE?.trim() || DEFAULT_CONFIG.dataFile,
     aiOpponents: intFrom(env.AI_OPPONENTS, DEFAULT_CONFIG.aiOpponents, 1, 12, 'AI_OPPONENTS'),
     maxPlayers: intFrom(env.MAX_PLAYERS, DEFAULT_CONFIG.maxPlayers, 1, 64, 'MAX_PLAYERS'),
     seed: env.SEED?.trim() ? intFrom(env.SEED, 0, 0, 2 ** 32 - 1, 'SEED') : null,
+    tls: tlsFrom(env),
+    security: {
+      allowedOrigins: originsFrom(env.ALLOWED_ORIGINS),
+      trustProxy: boolFrom(env.TRUST_PROXY, d.trustProxy, 'TRUST_PROXY'),
+      maxConnections: intFrom(env.MAX_CONNECTIONS, d.maxConnections, 1, 100_000, 'MAX_CONNECTIONS'),
+      maxConnectionsPerIp: intFrom(env.MAX_CONNECTIONS_PER_IP, d.maxConnectionsPerIp, 1, 10_000, 'MAX_CONNECTIONS_PER_IP'),
+      messagesPerSecond: intFrom(env.MESSAGES_PER_SECOND, d.messagesPerSecond, 1, 1000, 'MESSAGES_PER_SECOND'),
+      messageBurst: intFrom(env.MESSAGE_BURST, d.messageBurst, 1, 10_000, 'MESSAGE_BURST'),
+      newEmpiresPerIpPerHour: intFrom(env.NEW_EMPIRES_PER_IP_PER_HOUR, d.newEmpiresPerIpPerHour, 1, 10_000, 'NEW_EMPIRES_PER_IP_PER_HOUR'),
+      joinTimeoutMs: intFrom(env.JOIN_TIMEOUT_SECONDS, d.joinTimeoutMs / 1000, 1, 3600, 'JOIN_TIMEOUT_SECONDS') * 1000,
+      heartbeatMs: intFrom(env.HEARTBEAT_SECONDS, d.heartbeatMs / 1000, 1, 3600, 'HEARTBEAT_SECONDS') * 1000,
+    },
   };
 }

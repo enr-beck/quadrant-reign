@@ -1,9 +1,14 @@
 /**
  * Startpunkt des Spielservers: Konfiguration lesen, Partie laden oder neu anlegen, Server starten.
  *   npm run server            (aus dem Wurzelverzeichnis)
- * Umgebungsvariablen: PORT, TICK_SECONDS, DATA_FILE, AI_OPPONENTS, MAX_PLAYERS, SEED
+ * Umgebungsvariablen (Übersicht in planning/phase-6-server-security.md):
+ *   Spiel:      PORT, HOST, TICK_SECONDS, DATA_FILE, AI_OPPONENTS, MAX_PLAYERS, SEED
+ *   Sicherheit: ALLOWED_ORIGINS, TRUST_PROXY, MAX_CONNECTIONS, MAX_CONNECTIONS_PER_IP, MESSAGES_PER_SECOND,
+ *               MESSAGE_BURST, NEW_EMPIRES_PER_IP_PER_HOUR, JOIN_TIMEOUT_SECONDS, HEARTBEAT_SECONDS,
+ *               TLS_CERT_FILE, TLS_KEY_FILE
  */
 import { randomBytes } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { readConfig } from './config';
 import { GameRoom, type RoomOptions } from './room';
@@ -38,14 +43,24 @@ async function main(): Promise<void> {
     log(`Neue Partie angelegt (Seed ${seed}, ${config.aiOpponents} KI-Gegner)`);
   }
 
+  const { security } = config;
+  if (security.allowedOrigins === '*') log('WARNUNG: ALLOWED_ORIGINS=* – jede Webseite darf sich verbinden');
+  if (security.trustProxy) log('TRUST_PROXY aktiv: Client-IP aus X-Forwarded-For (nur hinter eigenem Proxy verwenden!)');
+  const tls = config.tls ? { cert: readFileSync(config.tls.certFile), key: readFileSync(config.tls.keyFile) } : undefined;
+
   const server = await startGameServer({
     port: config.port,
+    ...(config.host ? { host: config.host } : {}),
+    ...(tls ? { tls } : {}),
+    security,
     tickIntervalMs: config.tickSeconds * 1000,
     room,
     onChange: (r) => saveSnapshot(dataFile, r.snapshot()),
     log,
   });
-  log(`Spielserver läuft auf ws://localhost:${server.port} (Tick alle ${config.tickSeconds} s)`);
+  const scheme = tls ? 'wss' : 'ws';
+  const origins = Array.isArray(security.allowedOrigins) ? security.allowedOrigins.join(', ') : security.allowedOrigins;
+  log(`Spielserver läuft auf ${scheme}://${config.host ?? 'localhost'}:${server.port} (Tick alle ${config.tickSeconds} s, erlaubte Origins: ${origins})`);
 
   const shutdown = () => {
     log('Server wird beendet …');
