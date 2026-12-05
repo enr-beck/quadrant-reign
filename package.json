@@ -10,7 +10,8 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "dev": "npm run dev -w apps/web",
-    "e2e": "npm run e2e -w apps/web"
+    "e2e": "npm run e2e -w apps/web",
+    "server": "npm run start -w apps/server"
   },
   "devDependencies": {
     "typescript": "^7.0.2",

@@ -6,3 +6,6 @@ coverage/
 e2e-results/
 e2e-screenshots/
 playwright-report/
+
+# Spielstand des Servers
+apps/server/data/
