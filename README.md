@@ -103,6 +103,22 @@ ALLOWED_ORIGINS=https://<user>.github.io TRUST_PROXY=true npm run server
 cloudflared tunnel --url http://localhost:8787
 ```
 
+The `NAME=value command` form works in Linux/macOS shells and Git Bash. On Windows, set the variables first; they apply to the current terminal window only:
+
+```bat
+:: Command Prompt (cmd) – no spaces around "="
+set ALLOWED_ORIGINS=https://<user>.github.io
+set TRUST_PROXY=true
+npm run server
+```
+
+```powershell
+# PowerShell
+$env:ALLOWED_ORIGINS = "https://<user>.github.io"; $env:TRUST_PROXY = "true"; npm run server
+```
+
+To install `cloudflared` on Windows, run `winget install Cloudflare.cloudflared`.
+
 `cloudflared` prints an address like `https://<random>.trycloudflare.com`. Players use `wss://<random>.trycloudflare.com` as the server address. Quick tunnels get a new address on every start; a named Cloudflare tunnel keeps a fixed one. The game only runs while your PC and the server are running.
 
 For games that run around the clock, use a small VPS instead. Run the game server as a service there and put a reverse proxy such as Caddy in front of it; Caddy terminates TLS and forwards WebSocket connections. Use the same settings: `ALLOWED_ORIGINS`, `TRUST_PROXY=true` and the `wss://` address in `VITE_GAME_SERVER_URL`.
