@@ -2,7 +2,7 @@
 
 ## Projektübersicht
 Tick-basiertes Weltraum-Strategie-Browsergame in TypeScript (inspiriert von klassischen Browsergames der frühen 2000er wie *Star Attack*, jedoch mit eigenen Namen, Texten und Assets).
-Den vollständigen Fahrplan und alle Spielmechaniken findest du in `plan.md`.
+Den vollständigen Fahrplan und alle Spielmechaniken findest du in `planning/plan.md`; Detailpläne und Stand der einzelnen Phasen in `planning/phase-<nr>-<kurzname>.md`.
 
 ## Architektur & Strikte Grenzen
 - **`packages/game-core` (Reine Simulation):**
@@ -22,9 +22,12 @@ Den vollständigen Fahrplan und alle Spielmechaniken findest du in `plan.md`.
 - **Validierung:** Jede Spieleraktion muss zuerst `validateAction(state, action)` durchlaufen (liefert `{ ok: true } | { ok: false, reason: string }`), bevor `applyAction()` den State ändert.
 
 ## Verifikation & Arbeitsweise
-1. **Phasen einhalten:** Arbeite phasenweise gemäß `plan.md`. Beginne keine Backend-/WebSocket- oder Auth-Implementierung, bevor Phase 1–3 lokal stabil und getestet sind.
+1. **Phasen einhalten:** Arbeite phasenweise gemäß `planning/plan.md`. Beginne keine Backend-/WebSocket- oder Auth-Implementierung, bevor Phase 1–3 lokal stabil und getestet sind.
+   - **Eigene Plan-Datei pro Phase:** Vor Beginn einer Phase `planning/phase-<nr>-<kurzname>.md` anlegen (z. B. `phase-1-game-core.md`) und in `planning/plan.md` bei der Phase verlinken. Sie enthält Scope, Entscheidungen und Arbeitspakete und wird während der Umsetzung fortlaufend gepflegt: Stand, Statuslog mit Typecheck-/Testergebnis, Implementierungsnotizen, offene Punkte.
 2. **Pflicht-Checks nach jeder Änderung:**
    - Typecheck ausführen (`npm run typecheck` bzw. `tsc --noEmit`)
    - Unit-Tests ausführen (`npm test` / `vitest run`)
+   - Bei Änderungen an `apps/web` zusätzlich: Browser-Tests ausführen (`npm run e2e`, Playwright/Chromium) und `npm run build -w apps/web`
 3. **Neue Regel = Neuer Test:** Jede neue Spielmechanik in `packages/game-core` (Ressourcen, Boni, Bauschleifen, Kampf, Spionage, Schutzregeln) benötigt passende Vitest-Unit-Tests.
-4. **Kleine Schritte:** Halte Änderungen fokussiert, erkläre kurz den Plan vor größeren Umbauten und halte `plan.md` bei abgeschlossenen Meilensteinen aktuell.
+   - **Neue UI = Browser-Test:** Neue Ansichten oder Bedienabläufe in `apps/web` bekommen einen Playwright-Test in `apps/web/e2e/`. Bei neuen oder umgebauten Ansichten zusätzlich Screenshots nach `apps/web/e2e-screenshots/` schreiben (gitignored) und sie auf Darstellungsfehler prüfen.
+4. **Kleine Schritte:** Halte Änderungen fokussiert, erkläre kurz den Plan vor größeren Umbauten und halte `planning/plan.md` sowie die Phasen-Datei bei abgeschlossenen Meilensteinen aktuell.
