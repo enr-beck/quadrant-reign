@@ -84,10 +84,17 @@ npm run build -w apps/web   # output in apps/web/dist
 
 ### Web interface on GitHub Pages
 
-The workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) runs typecheck and unit tests on every push to `master`, builds the web interface and publishes it to GitHub Pages. The build uses relative paths, so it works under any repository name.
+The workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) publishes the web interface when a **version tag** is pushed. It runs typecheck and unit tests, builds and deploys to GitHub Pages. Ordinary pushes to `master` do not deploy. The build uses relative paths, so it works under any repository name.
+
+```sh
+git tag v0.13.0              # must match the version in package.json, otherwise the workflow fails
+git push origin v0.13.0      # deploys this version
+gh workflow run pages.yml    # manual deploy of master without a tag
+```
 
 1. In the repository go to *Settings → Pages* and set *Source* to “GitHub Actions”.
-2. Optional: set the repository variable `VITE_GAME_SERVER_URL` (*Settings → Secrets and variables → Actions → Variables*) to your server's `wss://` address. It prefills the online address on the start screen; players can also type it in.
+2. Under *Settings → Environments → github-pages*, allow tags matching `v*` to deploy (by default only the default branch may).
+3. Optional: set the repository variable `VITE_GAME_SERVER_URL` (*Settings → Secrets and variables → Actions → Variables*) to your server's `wss://` address. It prefills the online address on the start screen; players can also type it in.
 
 Single-player works on Pages straight away. Online games need the game server running somewhere else (see below).
 
@@ -140,3 +147,5 @@ Every completed phase is a version `0.<phase>.0`. The version appears in four pl
 - `CHANGELOG.md`
 - the in-game news list (`apps/web/src/news.ts`)
 - the news texts in both language files
+
+A completed version is published by pushing the tag `v0.<phase>.0` (see *Hosting*).

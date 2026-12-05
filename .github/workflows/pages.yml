@@ -1,10 +1,11 @@
-# Builds the web interface and publishes it to GitHub Pages on every push to master.
+# Builds the web interface and publishes it to GitHub Pages when a version tag (v0.13.0, …) is pushed.
+# Ordinary pushes to master do not deploy. Manual run: gh workflow run pages.yml (deploys the chosen branch).
 # Optional repository variable VITE_GAME_SERVER_URL (e.g. wss://game.example.com) prefills the online server address.
 name: Pages
 
 on:
   push:
-    branches: [master]
+    tags: ['v*']
   workflow_dispatch:
 
 permissions:
@@ -25,6 +26,14 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - name: Tag matches package version
+        if: github.ref_type == 'tag'
+        run: |
+          expected="v$(node -p "require('./package.json').version")"
+          if [ "$GITHUB_REF_NAME" != "$expected" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $expected"
+            exit 1
+          fi
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
