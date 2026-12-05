@@ -40,6 +40,8 @@ export default defineConfig({
         AI_OPPONENTS: '3',
         MAX_PLAYERS: '16',
         SEED: '5',
+        // Alle Browser-Tests treten von derselben Adresse bei
+        NEW_EMPIRES_PER_IP_PER_HOUR: '100',
       },
       reuseExistingServer: false,
       timeout: 60_000,

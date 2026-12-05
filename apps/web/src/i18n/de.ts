@@ -139,6 +139,8 @@ export const de = {
     UNKNOWN_TOKEN: 'Dein Imperium ist auf diesem Server nicht bekannt',
     INVALID_NAME: 'Ungültiger Name oder Rasse',
     GAME_FULL: 'Die Partie ist voll',
+    RATE_LIMITED: 'Zu viele Befehle in kurzer Zeit – bitte kurz warten',
+    TOO_MANY_EMPIRES: 'Von deiner Adresse wurden zuletzt zu viele Imperien gegründet – bitte später erneut versuchen',
   } satisfies Record<OnlineError | 'NOT_CONNECTED', string>,
 
   missions: {

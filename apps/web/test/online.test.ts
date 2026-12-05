@@ -82,6 +82,8 @@ describe('onlineReducer', () => {
     expect(onlineReducer(s, { type: 'dismissNotice' }).notice).toBeNull();
     s = onlineReducer(s, { type: 'message', receivedAt: 0, message: { type: 'ERROR', code: 'INVALID_MESSAGE' } });
     expect(s).toMatchObject({ phase: 'joined', notice: 'INVALID_MESSAGE' });
+    s = onlineReducer(s, { type: 'message', receivedAt: 0, message: { type: 'ERROR', code: 'RATE_LIMITED' } });
+    expect(s).toMatchObject({ phase: 'joined', notice: 'RATE_LIMITED' });
     const ok = onlineReducer(s, { type: 'message', receivedAt: 0, message: { type: 'ACTION_RESULT', requestId: 2, result: { ok: true } } });
     expect(ok).toBe(s);
   });
@@ -89,6 +91,8 @@ describe('onlineReducer', () => {
   it('Fehler beim Beitritt beenden den Versuch', () => {
     const s = run([connect, { type: 'message', receivedAt: 0, message: { type: 'ERROR', code: 'GAME_FULL' } }]);
     expect(s).toMatchObject({ phase: 'failed', error: 'GAME_FULL' });
+    const limited = run([connect, { type: 'message', receivedAt: 0, message: { type: 'ERROR', code: 'TOO_MANY_EMPIRES' } }]);
+    expect(limited).toMatchObject({ phase: 'failed', error: 'TOO_MANY_EMPIRES' });
     // das anschließende Schließen ändert nichts mehr
     expect(onlineReducer(s, { type: 'socketClosed', code: 1000 })).toBe(s);
   });
@@ -172,6 +176,8 @@ describe('Hilfsfunktionen', () => {
     expect(defaultServerUrl({ VITE_GAME_SERVER_URL: 'wss://spiel.example' }, 'x')).toBe('wss://spiel.example');
     expect(defaultServerUrl({}, '192.168.0.5')).toBe('ws://192.168.0.5:8787');
     expect(defaultServerUrl({}, undefined)).toBe('ws://localhost:8787');
+    expect(defaultServerUrl({}, 'spiel.example', 'https:')).toBe('wss://spiel.example:8787');
+    expect(defaultServerUrl({}, 'spiel.example', 'http:')).toBe('ws://spiel.example:8787');
   });
 
 });

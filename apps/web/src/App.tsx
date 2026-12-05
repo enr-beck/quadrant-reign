@@ -26,7 +26,11 @@ const TABS = [
 
 type TabId = (typeof TABS)[number]['id'];
 
-const DEFAULT_SERVER_URL = defaultServerUrl(import.meta.env, typeof location === 'undefined' ? undefined : location.hostname);
+const DEFAULT_SERVER_URL = defaultServerUrl(
+  import.meta.env,
+  typeof location === 'undefined' ? undefined : location.hostname,
+  typeof location === 'undefined' ? undefined : location.protocol,
+);
 
 export function App() {
   const [settings, setSettings] = useSettings();

@@ -6,6 +6,7 @@ import {
   RESEARCH_IDS,
   SHIP_TYPE_IDS,
   type GameEvent,
+  type ProtocolErrorCode,
 } from '@quadrant-reign/game-core';
 import { codeText, describeEvent, raceBonusLines, reasonText, shipList } from '../src/game/text';
 import { de } from '../src/i18n/de';
@@ -89,6 +90,25 @@ describe('zusammengesetzte Texte', () => {
     expect(codeText(DE, 'NOT_CONNECTED')).toBe('Keine Verbindung zum Server');
     expect(codeText(DE, 'NEU')).toBe('NEU');
     expect(codeText(DE, 'toString')).toBe('toString');
+  });
+
+  it('jeder Fehlercode des Servers hat einen Text in beiden Sprachen', () => {
+    // Record erzwingt per Typecheck, dass neue Codes hier ergänzt werden.
+    const codes: Record<ProtocolErrorCode, true> = {
+      INVALID_MESSAGE: true,
+      PROTOCOL_MISMATCH: true,
+      NOT_JOINED: true,
+      ALREADY_JOINED: true,
+      UNKNOWN_TOKEN: true,
+      INVALID_NAME: true,
+      GAME_FULL: true,
+      RATE_LIMITED: true,
+      TOO_MANY_EMPIRES: true,
+    };
+    for (const code of Object.keys(codes)) {
+      expect(codeText(DE, code)).not.toBe(code);
+      expect(codeText(EN, code)).not.toBe(code);
+    }
   });
 
   it('listet nur vorhandene Rassenboni', () => {

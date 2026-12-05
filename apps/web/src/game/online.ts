@@ -178,7 +178,15 @@ export function reconnectDelayMs(retries: number): number {
   return Math.min(10_000, 1_000 * 2 ** retries);
 }
 
-/** Standardadresse des Spielservers: Build-Variable oder gleicher Host, Port 8787. */
-export function defaultServerUrl(env: { VITE_GAME_SERVER_URL?: string }, hostname: string | undefined): string {
-  return env.VITE_GAME_SERVER_URL || `ws://${hostname || 'localhost'}:8787`;
+/**
+ * Standardadresse des Spielservers: Build-Variable oder gleicher Host, Port 8787.
+ * Von einer HTTPS-Seite aus verschlüsselt (wss://) – Browser blockieren ws:// dort ohnehin.
+ */
+export function defaultServerUrl(
+  env: { VITE_GAME_SERVER_URL?: string },
+  hostname: string | undefined,
+  pageProtocol?: string,
+): string {
+  const scheme = pageProtocol === 'https:' ? 'wss' : 'ws';
+  return env.VITE_GAME_SERVER_URL || `${scheme}://${hostname || 'localhost'}:8787`;
 }
