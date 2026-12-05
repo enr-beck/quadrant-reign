@@ -277,7 +277,7 @@ Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer
   - Es braucht eine Tabellenansicht als Alternative und Beschriftungen, damit Größe und Rasse nicht nur über Fläche und Farbe erkennbar sind.
 
 **Wartung & Betrieb (offen, Stand 2026-12-05)**
-- **GitHub Actions anheben:** `.github/workflows/pages.yml` nutzt `actions/checkout@v4`, `actions/setup-node@v4`, `actions/configure-pages@v5` und `actions/upload-pages-artifact@v3`. Diese Versionen laufen noch auf Node 20, GitHub meldet sie als veraltet. Auf die aktuellen Hauptversionen umstellen.
+- ~~**GitHub Actions anheben**~~ → erledigt 2026-12-05: checkout@v7, setup-node@v7, configure-pages@v6, upload-pages-artifact@v5, deploy-pages@v5 (jeweils neueste Hauptversion laut GitHub-Releases).
 - **Sicherungszweig aufräumen:** Der lokale Zweig `backup-before-email-rewrite` enthält die Historie vor dem Umschreiben der Commit-Adresse. Er ist nicht gepusht und kann gelöscht werden, sobald die neue Historie geprüft ist. Dazu gehört auch `refs/original/`, das `git filter-branch` hinterlassen hat.
 - **Dauerhafter Online-Betrieb:** Bisher läuft der Spielserver nur lokal per Cloudflare-Quick-Tunnel, mit wechselnder Adresse und nur, solange der PC an ist. Für Partien rund um die Uhr: kleiner VPS mit Caddy oder ein benannter Cloudflare-Tunnel. Danach die Repo-Variable `VITE_GAME_SERVER_URL` setzen.
 - **Browser-Tests in CI:** Der Pages-Workflow führt nur Typecheck und Unit-Tests aus. Die Playwright-Tests (Chromium, WebKit) könnten als eigener Workflow folgen.
