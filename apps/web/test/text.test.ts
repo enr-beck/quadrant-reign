@@ -7,6 +7,7 @@ import {
   SHIP_TYPE_IDS,
   type GameEvent,
   type ProtocolErrorCode,
+  MISSIONS,
 } from '@quadrant-reign/game-core';
 import { codeText, describeEvent, raceBonusLines, reasonText, shipList } from '../src/game/text';
 import { de } from '../src/i18n/de';
@@ -44,6 +45,10 @@ describe('Wörterbücher', () => {
       for (const s of SHIP_TYPE_IDS) expect(m.ships[s]).toBeTruthy();
       for (const r of RESEARCH_IDS) expect(m.research[r].name).toBeTruthy();
       for (const r of Object.values(REASONS)) expect(m.reasons[r]).toBeTruthy();
+      for (const q of MISSIONS) {
+        expect(m.quests.items[q.id].title('1')).toBeTruthy();
+        expect(m.quests.items[q.id].hint).toBeTruthy();
+      }
     }
   });
 

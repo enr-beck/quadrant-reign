@@ -66,7 +66,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 
 ### 3.6 Kampf-, Spionage- & Schutzregeln
 - **Angriff:** Flottenbewegung über mehrere Ticks (verkürzt durch Rassenboni). Sieg, wenn Gesamtrangriff > Gesamtverteidigung (inkl. Gebäude-, Rassen- und Forschungsboni). Bei Sieg werden ein Anteil der gegnerischen Raumquadranten erobert und Verluste auf beiden Seiten berechnet.
-- **Schutzregeln:** Anfängerschutz, Größen-/Punktekorridor (kein Angreifen deutlich kleinerer/größerer Imperien), optionaler Urlaubsmodus und Cooldown gegen Mehrfachangriffe.
+- **Schutzregeln:** Anfängerschutz, Größen-/Punktekorridor (kein Angreifen deutlich kleinerer/größerer Imperien), optionaler Urlaubsmodus und Cooldown gegen Mehrfachangriffe. Späteinsteiger in laufenden Partien bekommen einen längeren Anfängerschutz (seit Phase 9).
 
 ---
 
@@ -102,6 +102,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
   5. **Galaxie / Gegner** (erreichbare Ziele im eigenen Punktebereich mit Spionage- & Angriffsbefehlen, darunter nicht erreichbare Imperien mit Grund)
   6. **Berichte / Log** (Kampfberichte, Spionageberichte, Tick-Ereignisse)
   7. **Rangliste** (alle Imperien nach Punkten, eigener Platz hervorgehoben) – nachträglich ergänzt
+  8. **Hilfe** (Themen mit Suche) – Phase 9
 - Steuerung: Manueller Button „Nächster Tick“ + optionaler Auto-Tick-Timer (z. B. 5s / 15s / 60s) + `localStorage`-Savegame + Reset/Neues Spiel.
 
 ### Phase 4: Backend & WebSockets (Multiplayer) ✅ (abgeschlossen 2026-12-05)
@@ -140,8 +141,15 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 - Ältere Spielstände werden beim Laden angehoben (`migrateState`).
 - Nebenbei: Rassennamen in Galaxie und Rangliste in einer Fraktionsfarbe.
 
-### Phase 9: Benutzerkonten ⏳ (geplant, Voraussetzung für Phase 10)
-> Detailplan wird bei Beginn als `phase-9-accounts.md` angelegt.
+### Phase 9: Einstieg – Aufträge, Tutorial, Hilfe, Späteinsteiger ✅ (abgeschlossen 2026-12-05)
+> Detailplan & Stand: [phase-9-onboarding.md](phase-9-onboarding.md)
+
+- Feste Auftragskette mit Belohnungen (13 Aufträge); die ersten 8 sind das Tutorial. Aufträge gelten nur für Spieler, nicht für die KI.
+- Reiter „Hilfe“ mit Themen und Suche; alle Zahlen kommen aus den Konstanten.
+- Späteinsteiger in laufenden Partien bekommen Quadranten bis zur Hälfte des Durchschnitts, Kapital zum Bebauen und einen längeren Anfängerschutz.
+
+### Phase 10: Benutzerkonten ⏳ (geplant, Voraussetzung für Phase 11)
+> Detailplan wird bei Beginn als `phase-10-accounts.md` angelegt.
 
 - Registrierung und Anmeldung (E-Mail + Passwort, Passwort-Hash mit scrypt/argon2), E-Mail-Bestätigung, Passwort vergessen.
 - Imperien gehören einem Konto statt einem Token; bestehende Token-Imperien lassen sich mit einem Konto verknüpfen. Anmeldung auf mehreren Geräten.
@@ -149,8 +157,8 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 - Datenschutz von Anfang an: Datensparsamkeit, Konto löschen, Datenexport (DSGVO).
 - Persistenz voraussichtlich mit einer Datenbank statt JSON-Datei (Konten, Sitzungen, später Zahlungen).
 
-### Phase 10: Premium-Account (Monetarisierung) ⏳ (geplant)
-> Detailplan wird bei Beginn als `phase-10-premium.md` angelegt.
+### Phase 11: Premium-Account (Monetarisierung) ⏳ (geplant)
+> Detailplan wird bei Beginn als `phase-11-premium.md` angelegt.
 
 **Ziel:** Ein kostenpflichtiger Premium-Status pro Konto, der zusätzliche Funktionen freischaltet. Bezahlt wird wahlweise als **Monatsabo** oder **tageweise** (z. B. Pässe für 1, 7 oder 30 Tage).
 
@@ -196,23 +204,19 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 ---
 
 ### Ideen-Backlog (Stand 2026-12-05, noch keine Phasen)
-Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer und eine eigene Plan-Datei. Die Gruppen C und D brauchen keine Konten und können auch vor Phase 9 kommen. E setzt Phase 9 (Konten) voraus, ebenso der Handel zwischen Spielern in D.
+Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer und eine eigene Plan-Datei. Gruppe D braucht keine Konten und kann auch vor Phase 10 kommen. E setzt Phase 10 (Konten) voraus, ebenso der Handel zwischen Spielern in D.
 
 **A. Balancing & KI** – umgesetzt als Phase 7.
 
 **B. Forschung ausbauen** – umgesetzt als Phase 8.
 
-**C. Einstieg & Orientierung**
-- Hilfebereich mit Suche. Die Texte stehen in den Sprachdateien, die Suche läuft im Browser.
-- Tutorial in Schritten: Quadranten → Gebäude → Schiffe → Forschung → Markt → Spionage/Sabotage/Angriff. Es lässt sich überspringen und erneut starten.
-- Aufträge (Missionen) mit Belohnung, zum Beispiel „Baue 10 Minen“. Sie können das Tutorial tragen. Die Bedingungen und Belohnungen gehören als Regel in `game-core`.
-- Boni für Späteinsteiger, damit sie in laufenden Online-Partien aufholen können. Zum Beispiel ein Startkapital, das mit dem Spieldurchschnitt wächst, oder ein längerer Anfängerschutz.
+**C. Einstieg & Orientierung** – umgesetzt als Phase 9.
 
 **D. Markt**
 - Tausch Credits ↔ Titanium. Die erste Stufe nutzt einen festen oder vom Angebot abhängigen Kurs gegen das System, deterministisch in `game-core`.
 - Später vielleicht Aktien bzw. Anteile an Imperien. Spieler handeln dabei untereinander, das braucht einen Online-Betrieb und Schutz gegen Missbrauch (Ressourcen an Zweitkonten verschieben).
 
-**E. Soziales (nach Phase 9)**
+**E. Soziales (nach Phase 10)**
 - Allianzen/Gilden: gründen, einladen, verlassen, Rollen. Allianzmitglieder sind gegenseitig nicht angreifbar.
 - Racherecht:
   - Wer angegriffen wurde, darf den Angreifer für eine begrenzte Zeit auch außerhalb des Punktekorridors angreifen.
@@ -232,11 +236,11 @@ Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer
 - Die Tickzeit ist schon heute Serverkonfiguration (`TICK_SECONDS`). Dazu kommen:
   - eine Serverauswahl im Web, mit Name, Tempo und Spielerzahl je Welt
   - eventuell je Welt eigene Werte wie Anfängerschutz oder Bauzeiten in Ticks. Dafür müsste ein Teil des Balancings je Welt konfigurierbar werden und nicht nur in `constants.ts` stehen.
-- Mit Konten (Phase 9) kann ein Konto in mehreren Welten je ein Imperium haben.
+- Mit Konten (Phase 10) kann ein Konto in mehreren Welten je ein Imperium haben.
 
 **Bereits woanders eingeplant**
-- Datenbank: Sie kommt mit Phase 9 (Konten, Sitzungen), voraussichtlich zuerst SQLite und später bei Bedarf PostgreSQL. Den Spielstand dorthin zu übernehmen, entscheidet sich dann.
-- Bau-/Annex-Warteschlange als Premium-Funktion: Sie steht in Phase 10.
+- Datenbank: Sie kommt mit Phase 10 (Konten, Sitzungen), voraussichtlich zuerst SQLite und später bei Bedarf PostgreSQL. Den Spielstand dorthin zu übernehmen, entscheidet sich dann.
+- Bau-/Annex-Warteschlange als Premium-Funktion: Sie steht in Phase 11.
 
 ---
 

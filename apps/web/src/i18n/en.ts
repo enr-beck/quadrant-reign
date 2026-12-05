@@ -1,5 +1,5 @@
 /** English texts – must match the structure of de.ts (checked by the type checker). */
-import type { Messages } from './de';
+import type { HelpValues, Messages } from './de';
 
 type N = string;
 
@@ -145,6 +145,7 @@ export const en: Messages = {
   },
 
   events: {
+    questCompleted: (title: string, reward: string) => `Mission complete: ${title} – reward ${reward}`,
     annexed: (n: N, cost: N) => `Annexed ${n} quadrant(s) for ${cost} credits`,
     demolished: (n: N, building: string) => `Demolished ${n}× ${building}`,
     completed: (n: N, what: string) => `${n}× ${what} completed`,
@@ -170,6 +171,7 @@ export const en: Messages = {
       research: 'Research',
       galaxy: 'Galaxy',
       ranking: 'Ranking',
+      help: 'Help',
       reports: 'Reports',
     },
     tabsLabel: 'Views',
@@ -232,10 +234,126 @@ export const en: Messages = {
     join: 'Join game',
   },
 
+  quests: {
+    title: (n: N, total: N) => `Mission ${n} of ${total}`,
+    tutorial: 'Tutorial',
+    allDone: 'All missions complete. Keep it up!',
+    allDoneTitle: 'Missions',
+    progressLabel: 'Mission progress',
+    progress: (current: N, target: N) => `${current} / ${target}`,
+    reward: 'Reward:',
+    open: 'Go there',
+    items: {
+      buildSpaceports: { title: (n: N) => `Build ${n} spaceports`, hint: 'Spaceports earn credits every tick. Build them on free quadrants under "Quadrants".' },
+      buildMines: { title: (n: N) => `Build ${n} titanium mines`, hint: 'Ships and some facilities cost titanium. Mines produce it every tick.' },
+      annexQuadrants: { title: (n: N) => `Expand your empire to ${n} quadrants`, hint: 'Every facility needs its own quadrant. Annex new quadrants under "Quadrants".' },
+      buildFleet: { title: (n: N) => `Build ${n} combat ships`, hint: 'Combat ships defend your home sector and attack other empires. Build them in the shipyard.' },
+      firstResearch: { title: () => 'Complete a research', hint: 'Research improves your empire permanently. Start a tier 1 technology under "Research".' },
+      buildSpies: { title: (n: N) => `Build ${n} spy ships`, hint: 'Spy ships scout enemies, steal resources or sabotage fleets. They are at the bottom of the shipyard.' },
+      firstSpyMission: { title: () => 'Start a spy mission', hint: 'The galaxy lists reachable targets. A recon mission shows you how strong an enemy is.' },
+      firstAttack: { title: () => 'Attack another empire', hint: 'Pick a target in the galaxy and send combat ships. If you win, you conquer quadrants.' },
+      reach100Quadrants: { title: (n: N) => `Reach ${n} quadrants`, hint: 'A larger empire produces more. Keep annexing and build on the new quadrants.' },
+      researchTier2: { title: () => 'Research a tier 2 technology', hint: 'Tier 2 needs prerequisites from tier 1. The research view shows what is missing.' },
+      buildScoutStations: { title: (n: N) => `Build ${n} scout stations`, hint: 'Scout stations boost attack and defense, the more of your quadrants they cover.' },
+      reach200Quadrants: { title: (n: N) => `Reach ${n} quadrants`, hint: 'Colonial Administration from tier 3 makes new quadrants cheaper.' },
+      researchTier3: { title: () => 'Research a tier 3 technology', hint: 'Tier 3 offers Hyperdrive and Colonial Administration.' },
+    },
+  },
+
+  help: {
+    searchLabel: 'Search help',
+    searchPlaceholder: 'Search term, e.g. spy',
+    contents: 'Topics',
+    noResults: (q: string) => `Nothing found for "${q}".`,
+    results: (n: N) => `${n} topic(s) found`,
+    topics: {
+      basics: {
+        title: 'Basics',
+        body: (v: HelpValues) => [
+          'The game runs in ticks. Every tick your facilities produce credits and titanium, and construction, research and fleets advance one step.',
+          `You start with ${v.startQuadrants} quadrants, ${v.startCredits} credits and ${v.startTitanium} titanium. The goal is to grow your empire and climb the ranking.`,
+          'In a local game you trigger ticks with "Next tick" or turn on auto tick. Online, ticks run on the server.',
+        ],
+      },
+      quadrants: {
+        title: 'Quadrants',
+        body: (v: HelpValues) => [
+          'Each quadrant holds at most one facility. You need free quadrants for new facilities.',
+          `You annex new quadrants for credits. The next one costs ${v.annexBase} credits plus ${v.annexPerQuadrant} credits per quadrant you already own. Races and Colonial Administration lower the cost.`,
+          'Successful attacks conquer quadrants from other empires.',
+        ],
+      },
+      buildings: {
+        title: 'Facilities',
+        body: (v: HelpValues) => [
+          `Spaceport: +${v.spaceportCredits} credits per tick. Titanium mine: +${v.mineTitanium} titanium per tick.`,
+          `Dock: +${v.dockCapacity} ship capacity. Without docks you have ${v.capacityPerQuadrant} slots per quadrant.`,
+          `Scout station: +${v.scoutPerPercent} attack and defense per percent of your quadrants with scout stations, up to +${v.scoutMax}.`,
+          `Construction hall: −${v.hallPerPercent} ship cost per percent of your quadrants with construction halls, up to −${v.hallMax}.`,
+          'Demolishing frees the quadrant but refunds nothing.',
+        ],
+      },
+      ships: {
+        title: 'Ships & shipyard',
+        body: () => [
+          'Each race has four combat ships and one spy ship of its own. Combat ships have attack and defense, spy ships have spy attack and spy defense.',
+          'All ships use capacity, including those under construction and in fleets. Quadrants, docks and Extended Planetary Capacity add capacity.',
+          '"Max" picks the largest number your resources and capacity allow.',
+        ],
+      },
+      research: {
+        title: 'Research',
+        body: (v: HelpValues) => [
+          `The research tree has three tiers. Tier 1 costs ${v.tier1Cost} credits and takes ${v.tier1Ticks} ticks per level, tier 2 ${v.tier2Cost} credits and ${v.tier2Ticks} ticks, tier 3 ${v.tier3Cost} credits and ${v.tier3Ticks} ticks.`,
+          `Each level only makes the next level of the same research more expensive, by ${v.researchGrowth} of the base cost. Every research has a maximum level.`,
+          'From tier 2 on, research needs prerequisites. Only one research runs at a time.',
+        ],
+      },
+      espionage: {
+        title: 'Espionage & sabotage',
+        body: (v: HelpValues) => [
+          "Recon shows the target's resources, facilities, ships and research. Theft steals part of its credits and titanium. Sabotage destroys combat ships.",
+          "The success chance depends on your spy attack against the target's spy defense. Theft and sabotage are harder than recon. On failure you lose more spies and the target learns who it was.",
+          `You have ${v.spyActions} spy action(s) per tick. Elonids get one more.`,
+        ],
+      },
+      combat: {
+        title: 'Attack & combat',
+        body: (v: HelpValues) => [
+          `An attack fleet takes ${v.travelTicks} ticks to reach its target and as long to return. Hyperdrive shortens this.`,
+          "On arrival your fleet fights the ships in the target's home sector and its base defense. Both sides vary slightly at random.",
+          `A victory conquers ${v.conquestRate} of the target's quadrants. No empire drops below ${v.minQuadrants} quadrants. Both sides lose ships, the loser more.`,
+        ],
+      },
+      protection: {
+        title: 'Protection rules',
+        body: (v: HelpValues) => [
+          `Newbie protection: for the first ${v.newbieTicks} ticks nobody can attack or spy on you. You cannot attack anyone during that time either.`,
+          `Score corridor: you can only attack or spy on empires with ${v.corridorMin} to ${v.corridorMax} of your own score.`,
+          `You can attack the same target again only ${v.cooldown} ticks after your last attack on it.`,
+        ],
+      },
+      quests: {
+        title: 'Missions & tutorial',
+        body: (v: HelpValues) => [
+          `The command center shows your current mission. The first ${v.tutorialCount} of ${v.missionCount} missions guide you through the game as a tutorial.`,
+          'A completed mission is rewarded automatically at the end of the tick, then the next one appears. "Go there" opens the matching view.',
+        ],
+      },
+      online: {
+        title: 'Online games & late joiners',
+        body: (v: HelpValues) => [
+          'Online, everyone plays in the same galaxy. Ticks keep running on the server while you are disconnected. Your saved access brings you back to your empire.',
+          `Joining a running game gives you a head start: quadrants up to ${v.lateShare} of the average empire, capital to build on them, and longer newbie protection: ${v.lateProtectionShare} of the elapsed game time on top, at most ${v.lateMaxProtection} ticks.`,
+        ],
+      },
+    },
+  },
+
   overview: {
-    queue: 'Orders in progress',
+    queue: 'In progress',
     researchItem: 'Research:',
-    noQueue: 'No orders.',
+    noQueue: 'Nothing in progress.',
     fleets: 'Fleet movements',
     arrival: (n: N) => `arrives in ${n} tick(s)`,
     returning: (n: N) => `returns in ${n} tick(s)`,

@@ -209,10 +209,59 @@ export interface Empire {
   lastAttackTickByTarget: Partial<Record<EmpireId, number>>;
   /** In diesem Tick bereits verbrauchte Spionageaktionen */
   spyActionsUsed: number;
+  /** Index des aktuellen Auftrags in MISSIONS; alle davor sind erledigt (= MISSIONS.length: alle erledigt) */
+  missionIndex: number;
+  /** Zähler für Aufträge, die sich nicht aus dem Bestand ablesen lassen */
+  stats: EmpireStats;
+}
+
+export interface EmpireStats {
+  /** Gestartete Spionagemissionen */
+  spyMissions: number;
+  /** Gestartete Angriffe */
+  attacks: number;
+}
+
+// ---------------------------------------------------------------------------
+// Aufträge (feste Kette, zugleich Tutorial)
+// ---------------------------------------------------------------------------
+
+export type MissionId =
+  | 'buildSpaceports'
+  | 'buildMines'
+  | 'annexQuadrants'
+  | 'buildFleet'
+  | 'firstResearch'
+  | 'buildSpies'
+  | 'firstSpyMission'
+  | 'firstAttack'
+  | 'reach100Quadrants'
+  | 'researchTier2'
+  | 'buildScoutStations'
+  | 'reach200Quadrants'
+  | 'researchTier3';
+
+export type MissionGoal =
+  /** Fertige Einrichtungen eines Typs */
+  | { type: 'buildings'; building: BuildingId; count: number }
+  | { type: 'quadrants'; count: number }
+  /** Fertige Schiffe einer Art, im Heimatsektor und in Flotten */
+  | { type: 'ships'; kind: ShipKind; count: number }
+  /** Summe aller erreichten Forschungsstufen */
+  | { type: 'researchLevels'; count: number }
+  /** Mindestens eine Forschung dieser Ebene erforscht */
+  | { type: 'researchTier'; tier: ResearchTier }
+  | { type: 'spyMissions'; count: number }
+  | { type: 'attacks'; count: number };
+
+export interface MissionDef {
+  id: MissionId;
+  goal: MissionGoal;
+  reward: Resources;
 }
 
 export interface GameState {
-  version: 3;
+  version: 4;
   tick: number;
   rng: RngState;
   empires: Record<EmpireId, Empire>;
@@ -325,7 +374,9 @@ export type GameEventPayload =
   /** Bericht für den Spion */
   | { type: 'SPY_REPORT'; report: SpyReport }
   /** Meldung für das Ziel: bemerkte Spionage (attackerId nur bei Misserfolg bekannt) */
-  | { type: 'SPY_INCIDENT'; mission: SpyMission; success: boolean; attackerId: EmpireId | null; stolen?: Resources; destroyed?: ShipCounts };
+  | { type: 'SPY_INCIDENT'; mission: SpyMission; success: boolean; attackerId: EmpireId | null; stolen?: Resources; destroyed?: ShipCounts }
+  /** Auftrag erfüllt, Belohnung gutgeschrieben */
+  | { type: 'MISSION_COMPLETED'; mission: MissionId; reward: Resources };
 
 export type GameEvent = EventBase & GameEventPayload;
 

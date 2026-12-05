@@ -1,10 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { validateAction, validateActionInView } from '../src/actions';
-import { NEWBIE_PROTECTION_TICKS, STARTING_QUADRANTS } from '../src/constants';
+import {
+  LATE_JOIN_CREDITS_PER_QUADRANT,
+  LATE_JOIN_MAX_EXTRA_PROTECTION_TICKS,
+  LATE_JOIN_QUADRANT_SHARE,
+  LATE_JOIN_TITANIUM_PER_QUADRANT,
+  NEWBIE_PROTECTION_TICKS,
+  STARTING_CREDITS,
+  STARTING_QUADRANTS,
+  STARTING_TITANIUM,
+} from '../src/constants';
+import { getFreeQuadrants } from '../src/modifiers';
 import { appendEvents } from '../src/events';
 import { checkCanAttack, checkCanAttackInView, checkCanSpy, checkCanSpyInView, getEmpireScore } from '../src/protection';
 import { REASONS } from '../src/reasons';
-import { addEmpire, createInitialState, updateEmpire } from '../src/state';
+import { addEmpire, createInitialState, getLateJoinBonus, updateEmpire } from '../src/state';
 import type { GameState, PlayerAction } from '../src/types';
 import { getPlayerView, getViewEmpireIds } from '../src/view';
 import { deepFreeze } from './helpers';
@@ -126,10 +136,45 @@ describe('addEmpire', () => {
     const before = deepFreeze({ ...game(), tick: 100 });
     const { state, empireId } = addEmpire(before, { name: 'Neu', race: 'collective', isAI: false });
     expect(empireId).toBe('empire-04');
-    expect(state.empires[empireId]!.protectedUntilTick).toBe(100 + NEWBIE_PROTECTION_TICKS);
+    // Späteinsteiger: 25 % der vergangenen 100 Ticks zusätzlich
+    expect(state.empires[empireId]!.protectedUntilTick).toBe(100 + NEWBIE_PROTECTION_TICKS + 25);
     expect(state.empires[empireId]!.name).toBe('Neu');
     expect(state.empires[A]).toBe(before.empires[A]);
     expect(Object.keys(before.empires)).toHaveLength(3);
+  });
+
+  it('Beitritt bei Spielstart: kein Ausgleich', () => {
+    const start: GameState = { ...game(), tick: 0 };
+    const { state, empireId } = addEmpire(start, { name: 'Neu', race: 'terran', isAI: false });
+    const e = state.empires[empireId]!;
+    expect(getLateJoinBonus(start)).toEqual({ quadrants: 0, credits: 0, titanium: 0, protectionTicks: 0 });
+    expect(e.quadrants).toBe(STARTING_QUADRANTS);
+    expect(e.resources).toEqual({ credits: STARTING_CREDITS, titanium: STARTING_TITANIUM });
+    expect(e.protectedUntilTick).toBe(NEWBIE_PROTECTION_TICKS);
+  });
+
+  it('Späteinsteiger bekommen Quadranten bis zur Hälfte des Durchschnitts und Kapital zum Bebauen', () => {
+    let s: GameState = { ...game(), tick: 2_000 };
+    for (const id of Object.keys(s.empires)) s = updateEmpire(s, id, (e) => ({ ...e, quadrants: 400 }));
+    const bonus = getLateJoinBonus(s);
+    expect(bonus.quadrants).toBe(400 * LATE_JOIN_QUADRANT_SHARE - STARTING_QUADRANTS);
+    expect(bonus.credits).toBe(bonus.quadrants * LATE_JOIN_CREDITS_PER_QUADRANT);
+    expect(bonus.titanium).toBe(bonus.quadrants * LATE_JOIN_TITANIUM_PER_QUADRANT);
+    // Schutz wächst mit der Spieldauer, ist aber gedeckelt
+    expect(bonus.protectionTicks).toBe(LATE_JOIN_MAX_EXTRA_PROTECTION_TICKS);
+
+    const { state, empireId } = addEmpire(s, { name: 'Neu', race: 'terran', isAI: false });
+    const e = state.empires[empireId]!;
+    expect(e.quadrants).toBe(STARTING_QUADRANTS + bonus.quadrants);
+    expect(e.resources.credits).toBe(STARTING_CREDITS + bonus.credits);
+    expect(getFreeQuadrants(e)).toBeGreaterThanOrEqual(bonus.quadrants);
+    expect(e.protectedUntilTick).toBe(2_000 + NEWBIE_PROTECTION_TICKS + LATE_JOIN_MAX_EXTRA_PROTECTION_TICKS);
+  });
+
+  it('kleine Partien: nie weniger als die normalen Startwerte', () => {
+    let s = game();
+    for (const id of Object.keys(s.empires)) s = updateEmpire(s, id, (e) => ({ ...e, quadrants: 60 }));
+    expect(getLateJoinBonus(s).quadrants).toBe(0);
   });
 
   it('vergibt keine bereits benutzte ID', () => {

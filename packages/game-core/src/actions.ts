@@ -228,6 +228,7 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
             { id: fleetId, targetId: action.targetId, ships, phase: 'outbound', ticksLeft: travelTicks },
           ],
           lastAttackTickByTarget: { ...e.lastAttackTickByTarget, [action.targetId]: state.tick },
+          stats: { ...e.stats, attacks: e.stats.attacks + 1 },
         };
       });
       return appendEvents(next, [
@@ -244,7 +245,8 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
       ]);
     }
     case 'SPY': {
-      return resolveSpyMission(state, action.empireId, action.targetId, action.mission, action.spies);
+      const counted = updateEmpire(state, action.empireId, (e) => ({ ...e, stats: { ...e.stats, spyMissions: e.stats.spyMissions + 1 } }));
+      return resolveSpyMission(counted, action.empireId, action.targetId, action.mission, action.spies);
     }
   }
 }

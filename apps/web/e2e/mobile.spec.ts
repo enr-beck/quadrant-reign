@@ -15,7 +15,7 @@ const WIDTHS = { chromium: [412, 360], webkit: [390, 375] } as const;
 /** Kleinere Schrift in Eingabefeldern lässt iOS-Safari beim Antippen hineinzoomen */
 const MIN_INPUT_FONT_PX = 16;
 const MIN_TAP_PX = 40;
-const TABS = ['Kommandozentrale', 'Quadranten', 'Werft & Flotte', 'Forschung', 'Galaxie', 'Rangliste', 'Berichte'] as const;
+const TABS = ['Kommandozentrale', 'Quadranten', 'Werft & Flotte', 'Forschung', 'Galaxie', 'Rangliste', 'Berichte', 'Hilfe'] as const;
 
 const tab = (page: Page, name: string) => page.getByRole('navigation').getByRole('button', { name, exact: true });
 const nextTick = (page: Page) => page.getByRole('button', { name: /Nächster Tick/ }).tap();

@@ -1,0 +1,127 @@
+import { describe, expect, it } from 'vitest';
+import { applyAction } from '../src/actions';
+import { MISSIONS, STATE_VERSION, TUTORIAL_MISSION_COUNT } from '../src/constants';
+import { getCurrentMission, getMissionProgress } from '../src/missions';
+import { createInitialState, migrateState, updateEmpire } from '../src/state';
+import { advanceTick } from '../src/tick';
+import type { Empire, GameState, MissionId } from '../src/types';
+import { makeEmpire } from './helpers';
+
+const P = 'empire-01';
+const AI = 'empire-02';
+
+function game(): GameState {
+  return createInitialState({
+    seed: 4,
+    players: [
+      { name: 'Spieler', race: 'terran', isAI: false },
+      { name: 'KI', race: 'drakonid', isAI: true },
+    ],
+  });
+}
+
+const indexOf = (id: MissionId) => MISSIONS.findIndex((m) => m.id === id);
+
+describe('Auftragskette', () => {
+  it('IDs sind eindeutig, Ziele und Belohnungen positiv, das Tutorial liegt vorn', () => {
+    expect(new Set(MISSIONS.map((m) => m.id)).size).toBe(MISSIONS.length);
+    expect(TUTORIAL_MISSION_COUNT).toBeLessThanOrEqual(MISSIONS.length);
+    for (const m of MISSIONS) {
+      expect(m.reward.credits + m.reward.titanium).toBeGreaterThan(0);
+      if ('count' in m.goal) expect(m.goal.count).toBeGreaterThan(0);
+    }
+  });
+
+  it('beginnt beim ersten Auftrag, der am Start noch nicht erfüllt ist', () => {
+    const e = game().empires[P]!;
+    expect(getCurrentMission(e)).toBe(MISSIONS[0]);
+    expect(getMissionProgress(e, MISSIONS[0]!.goal).done).toBe(false);
+  });
+
+  it('liefert null, wenn alle Aufträge erledigt sind', () => {
+    expect(getCurrentMission(makeEmpire('terran', { missionIndex: MISSIONS.length }))).toBeNull();
+  });
+});
+
+describe('Fortschritt', () => {
+  const e = (overrides: Partial<Empire>) => makeEmpire('terran', overrides);
+
+  it('Einrichtungen, Quadranten und Forschungsstufen', () => {
+    const base = makeEmpire('terran');
+    expect(getMissionProgress(e({ buildings: { ...base.buildings, spaceport: 12 } }), { type: 'buildings', building: 'spaceport', count: 15 }))
+      .toEqual({ current: 12, target: 15, done: false });
+    expect(getMissionProgress(e({ quadrants: 130 }), { type: 'quadrants', count: 100 })).toEqual({ current: 100, target: 100, done: true });
+    expect(getMissionProgress(e({ research: { ...base.research, weaponTech: 1, deepDrilling: 2 } }), { type: 'researchLevels', count: 3 }).done).toBe(true);
+  });
+
+  it('Schiffe zählen im Heimatsektor und in Flotten, getrennt nach Art', () => {
+    const ships = e({
+      ships: { terranPatrolFighter: 4, terranShadowRunner: 2 },
+      fleets: [{ id: 1, targetId: AI, ships: { terranFrigate: 3 }, phase: 'outbound', ticksLeft: 2 }],
+    });
+    expect(getMissionProgress(ships, { type: 'ships', kind: 'combat', count: 10 }).current).toBe(7);
+    expect(getMissionProgress(ships, { type: 'ships', kind: 'spy', count: 5 }).current).toBe(2);
+  });
+
+  it('Forschungsebene: erst mit einer erforschten Forschung dieser Ebene', () => {
+    const base = makeEmpire('terran');
+    expect(getMissionProgress(e({ research: { ...base.research, weaponTech: 5 } }), { type: 'researchTier', tier: 2 }).done).toBe(false);
+    expect(getMissionProgress(e({ research: { ...base.research, defenseGrid: 1 } }), { type: 'researchTier', tier: 2 }).done).toBe(true);
+  });
+});
+
+describe('Gutschrift im Tick', () => {
+  it('schreibt die Belohnung gut, rückt weiter und meldet das Ereignis', () => {
+    let s = updateEmpire(game(), P, (e) => ({ ...e, buildings: { ...e.buildings, spaceport: 15 } }));
+    const before = s.empires[P]!.resources;
+    s = advanceTick(s);
+    const e = s.empires[P]!;
+    expect(e.missionIndex).toBe(1);
+    const reward = MISSIONS[0]!.reward;
+    // Produktion dieses Ticks + Belohnung
+    expect(e.resources.credits).toBeGreaterThanOrEqual(before.credits + reward.credits);
+    expect(s.events.filter((ev) => ev.empireId === P).at(-1)).toMatchObject({ type: 'MISSION_COMPLETED', mission: 'buildSpaceports', reward });
+  });
+
+  it('mehrere bereits erfüllte Aufträge werden im selben Tick nacheinander gutgeschrieben', () => {
+    let s = updateEmpire(game(), P, (e) => ({ ...e, buildings: { ...e.buildings, spaceport: 15, titaniumMine: 8 }, quadrants: 60 }));
+    s = advanceTick(s);
+    expect(s.empires[P]!.missionIndex).toBe(indexOf('buildFleet'));
+    expect(s.events.filter((ev) => ev.type === 'MISSION_COMPLETED')).toHaveLength(3);
+  });
+
+  it('ein nicht erfüllter Auftrag hält die Kette an, auch wenn spätere erfüllt wären', () => {
+    let s = updateEmpire(game(), P, (e) => ({ ...e, quadrants: 500 }));
+    s = advanceTick(s);
+    expect(s.empires[P]!.missionIndex).toBe(0);
+  });
+
+  it('KI-Imperien bekommen keine Aufträge', () => {
+    let s = updateEmpire(game(), AI, (e) => ({ ...e, buildings: { ...e.buildings, spaceport: 50 } }));
+    s = advanceTick(s);
+    expect(s.empires[AI]!.missionIndex).toBe(0);
+  });
+
+  it('Spionage und Angriffe werden gezählt', () => {
+    let s = updateEmpire(game(), P, (e) => ({ ...e, protectedUntilTick: 0, ships: { terranPatrolFighter: 5, terranShadowRunner: 3 } }));
+    s = updateEmpire(s, AI, (e) => ({ ...e, protectedUntilTick: 0 }));
+    s = applyAction(s, { type: 'SPY', empireId: P, targetId: AI, mission: 'recon', spies: 1 });
+    s = applyAction(s, { type: 'LAUNCH_ATTACK', empireId: P, targetId: AI, ships: { terranPatrolFighter: 5 } });
+    expect(s.empires[P]!.stats).toEqual({ spyMissions: 1, attacks: 1 });
+  });
+});
+
+describe('migrateState 3 → 4', () => {
+  it('ergänzt Auftragsstand und Zähler', () => {
+    const current = game();
+    const empires = Object.fromEntries(
+      Object.entries(current.empires).map(([id, e]) => {
+        const { missionIndex: _m, stats: _s, ...old } = e;
+        return [id, old];
+      }),
+    );
+    const migrated = migrateState({ ...current, version: 3, empires })!;
+    expect(migrated.version).toBe(STATE_VERSION);
+    expect(migrated.empires[P]).toMatchObject({ missionIndex: 0, stats: { spyMissions: 0, attacks: 0 } });
+  });
+});

@@ -47,9 +47,9 @@ test('mehrere Aufträge desselben Gebäudes im selben Tick erscheinen als eine Z
   await build.click(); // neuer Tick → eigener Auftrag
 
   await tab(page, 'Kommandozentrale').click();
-  const orders = page.locator('.panel', { hasText: 'Laufende Aufträge' }).getByRole('listitem');
+  const orders = page.locator('.panel', { hasText: 'In Arbeit' }).getByRole('listitem');
   await expect(orders).toHaveText(['3× Weltraumhafen – noch 5 Tick(s)', '1× Weltraumhafen – noch 6 Tick(s)']);
-  await page.locator('.panel', { hasText: 'Laufende Aufträge' }).screenshot({ path: 'e2e-screenshots/30-auftraege.png' });
+  await page.locator('.panel', { hasText: 'In Arbeit' }).screenshot({ path: 'e2e-screenshots/30-auftraege.png' });
 });
 
 /** Zeile einer Forschung: über die erste Zelle, weil andere Zeilen den Namen als Voraussetzung nennen. */
@@ -138,6 +138,51 @@ test('Forschungsbaum: Ebenen, Voraussetzungen und Start einer Forschung', async 
   await expect(page.getByText(/Läuft: Tiefenbohrer – noch 16 Tick/)).toBeVisible();
   await expect(drilling).toHaveClass(/highlight/);
   await page.screenshot({ path: 'e2e-screenshots/06-forschung.png', fullPage: true });
+});
+
+test('Aufträge: Tutorial-Auftrag erfüllen, Belohnung und nächster Auftrag', async ({ page }) => {
+  await startGame(page);
+  const quest = page.locator('.panel', { hasText: /Auftrag \d+ von \d+/ });
+  await expect(quest.getByRole('heading')).toHaveText(/Auftrag 1 von \d+/);
+  await expect(quest).toContainText('Tutorial');
+  await expect(quest).toContainText('Baue 15 Weltraumhäfen');
+  await expect(quest).toContainText('10 / 15');
+  await page.screenshot({ path: 'e2e-screenshots/07-auftrag.png', fullPage: true });
+
+  // „Hingehen“ öffnet die passende Ansicht
+  await quest.getByRole('button', { name: 'Hingehen' }).click();
+  await expect(tab(page, 'Quadranten')).toHaveAttribute('aria-current', 'page');
+  const row = page.getByRole('row', { name: /Weltraumhafen/ });
+  await row.getByLabel('Anzahl Weltraumhafen', { exact: true }).fill('5');
+  await row.getByRole('button', { name: 'Bauen' }).click();
+
+  await ticks(page, 6); // Bauzeit Weltraumhafen
+  await tab(page, 'Kommandozentrale').click();
+  await expect(quest.getByRole('heading')).toHaveText(/Auftrag 2 von \d+/);
+  await expect(quest).toContainText('Baue 8 Titanium-Minen');
+  await expect(page.getByText(/Auftrag erfüllt: Baue 15 Weltraumhäfen – Belohnung 10\.000 Cr/)).toBeVisible();
+});
+
+test('Hilfe: Themen und Suche', async ({ page }) => {
+  await startGame(page);
+  await tab(page, 'Hilfe').click();
+  const topics = page.locator('.help-topic');
+  const all = await topics.count();
+  expect(all).toBeGreaterThan(5);
+  // Zahlen kommen aus den Konstanten
+  await expect(page.locator('#help-protection')).toContainText('Die ersten 48 Ticks');
+
+  const search = page.getByLabel('Hilfe durchsuchen');
+  await search.fill('Sabotage');
+  await expect(page.getByRole('status')).toHaveText(/Thema\/Themen gefunden/);
+  expect(await topics.count()).toBeLessThan(all);
+  await expect(page.locator('#help-espionage')).toBeVisible();
+  await expect(page.locator('#help-espionage mark').first()).toHaveText('Sabotage');
+  await page.screenshot({ path: 'e2e-screenshots/08-hilfe-suche.png', fullPage: true });
+
+  await search.fill('xyz-gibt-es-nicht');
+  await expect(page.getByRole('status')).toHaveText('Nichts gefunden für „xyz-gibt-es-nicht“.');
+  await expect(topics).toHaveCount(0);
 });
 
 test('Spielstand übersteht einen Reload', async ({ page }) => {

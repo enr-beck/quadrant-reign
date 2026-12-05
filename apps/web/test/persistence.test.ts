@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTick } from '@quadrant-reign/game-core';
+import { advanceTick, STATE_VERSION } from '@quadrant-reign/game-core';
 import {
   clearSession,
   LEGACY_STORAGE_KEYS,
@@ -48,7 +48,7 @@ describe('persistence', () => {
   it('verwirft Stände mit anderer STATE_VERSION', () => {
     const storage = memoryStorage();
     const s = session();
-    saveSession(storage, { ...s, state: { ...s.state, version: 1 as unknown as 3 } }, 0);
+    saveSession(storage, { ...s, state: { ...s.state, version: 1 as unknown as 4 } }, 0);
     expect(loadSession(storage)).toEqual({ status: 'incompatible', version: 1 });
   });
 
@@ -61,11 +61,11 @@ describe('persistence', () => {
         return [id, { ...e, research }];
       }),
     );
-    saveSession(storage, { ...s, state: { ...s.state, version: 2 as unknown as 3, empires: empires as typeof s.state.empires } }, 0);
+    saveSession(storage, { ...s, state: { ...s.state, version: 2 as unknown as 4, empires: empires as typeof s.state.empires } }, 0);
     const r = loadSession(storage);
     expect(r.status).toBe('ok');
     if (r.status !== 'ok') return;
-    expect(r.session.state.version).toBe(3);
+    expect(r.session.state.version).toBe(STATE_VERSION);
     expect(r.session.state.empires[s.playerId]!.research.hyperdrive).toBe(0);
   });
 

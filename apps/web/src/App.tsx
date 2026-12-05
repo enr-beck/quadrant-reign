@@ -7,7 +7,9 @@ import { useOnlineGame } from './game/useOnlineGame';
 import { I18nContext, useI18n } from './i18n/I18nContext';
 import { createI18n } from './i18n/i18n';
 import { useSettings } from './useSettings';
+import { TAB_IDS, type Navigate, type TabId } from './tabs';
 import { Galaxy } from './views/Galaxy';
+import { Help } from './views/Help';
 import { NewGame } from './views/NewGame';
 import { Overview } from './views/Overview';
 import { Quadrants } from './views/Quadrants';
@@ -16,17 +18,19 @@ import { Reports } from './views/Reports';
 import { Research } from './views/Research';
 import { Shipyard } from './views/Shipyard';
 
-const TABS = [
-  { id: 'overview', View: Overview },
-  { id: 'quadrants', View: Quadrants },
-  { id: 'shipyard', View: Shipyard },
-  { id: 'research', View: Research },
-  { id: 'galaxy', View: Galaxy },
-  { id: 'ranking', View: Ranking },
-  { id: 'reports', View: Reports },
-] as const satisfies readonly { id: string; View: (p: { game: GameApi }) => React.JSX.Element }[];
+type ViewComponent = (p: { game: GameApi; navigate: Navigate }) => React.JSX.Element;
 
-type TabId = (typeof TABS)[number]['id'];
+const VIEWS: Record<TabId, ViewComponent> = {
+  overview: Overview,
+  quadrants: Quadrants,
+  shipyard: Shipyard,
+  research: Research,
+  galaxy: Galaxy,
+  ranking: Ranking,
+  reports: Reports,
+  help: Help,
+};
+const TABS = TAB_IDS.map((id) => ({ id, View: VIEWS[id] }));
 
 const DEFAULT_SERVER_URL = defaultServerUrl(
   import.meta.env,
@@ -124,7 +128,7 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
         )}
       </nav>
       <main className="content">
-        <View game={game} />
+        <View game={game} navigate={setTab} />
       </main>
     </div>
   );

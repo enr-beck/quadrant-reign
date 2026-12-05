@@ -18,6 +18,7 @@ import { NewGame, type OnlineJoinProps } from '../src/views/NewGame';
 import { Overview } from '../src/views/Overview';
 import { Quadrants } from '../src/views/Quadrants';
 import { Reports } from '../src/views/Reports';
+import { Help } from '../src/views/Help';
 import { Research } from '../src/views/Research';
 import { Shipyard } from '../src/views/Shipyard';
 import { StatusBar } from '../src/components/StatusBar';
@@ -93,8 +94,9 @@ describe('Ansichten rendern ohne Fehler', () => {
     ['Galaxy', Galaxy],
     ['Ranking', Ranking],
     ['Reports', Reports],
+    ['Help', Help],
   ] as const)('%s', (_name, View) => {
-    const html = renderToStaticMarkup(<View game={game} />);
+    const html = renderToStaticMarkup(<View game={game} navigate={() => {}} />);
     expect(html.length).toBeGreaterThan(100);
     expect(html).not.toContain('undefined');
     expect(html).not.toContain('NaN');
@@ -183,8 +185,9 @@ describe('Ansichten auf Englisch', () => {
     ['Galaxy', Galaxy],
     ['Ranking', Ranking],
     ['Reports', Reports],
+    ['Help', Help],
   ] as const)('%s enthält keine deutschen Texte', (_name, View) => {
-    const html = renderEn(<View game={game} />);
+    const html = renderEn(<View game={game} navigate={() => {}} />);
     expect(html).not.toMatch(/[äöüÄÖÜß]/);
     expect(html).not.toMatch(/Quadranten|Einrichtung|Forschung|Angriff|Schiffe|noch d/);
     expect(html).not.toContain('undefined');

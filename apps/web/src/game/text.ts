@@ -3,9 +3,12 @@
  * Reine Darstellung – keine Spielregeln. Die einzelnen Texte liegen in i18n/de.ts und i18n/en.ts.
  */
 import {
+  MISSIONS,
   RACES,
   SHIP_TYPE_IDS,
   type GameEvent,
+  type MissionGoal,
+  type Resources,
   type RaceId,
   type RaceModifiers,
   type ShipCounts,
@@ -111,7 +114,24 @@ export function describeEvent(i18n: I18n, names: NameSource, event: GameEvent): 
       return event.success
         ? t.spyIncidentUnknown(m.missions[event.mission])
         : t.spyIncidentRepelled(m.missions[event.mission], event.attackerId ? empireName(names, event.attackerId) : null);
+    case 'MISSION_COMPLETED': {
+      const def = MISSIONS.find((q) => q.id === event.mission);
+      const target = def ? missionTarget(def.goal) : 0;
+      return t.questCompleted(m.quests.items[event.mission].title(fmt(target)), resourcesText(i18n, event.reward));
+    }
   }
+}
+
+/** Zielwert eines Auftrags (für den Titel, z. B. „Baue 15 Weltraumhäfen“). */
+export function missionTarget(goal: MissionGoal): number {
+  return 'count' in goal ? goal.count : 1;
+}
+
+/** Credits und Titanium kurz, z. B. „10.000 Cr · 2.000 Ti“ (Titanium nur, wenn vorhanden). */
+export function resourcesText({ m, fmt }: I18n, r: Resources): string {
+  const parts = [`${fmt(r.credits)} ${m.common.creditsShort}`];
+  if (r.titanium > 0) parts.push(`${fmt(r.titanium)} ${m.common.titaniumShort}`);
+  return parts.join(' · ');
 }
 
 /** Einstufung für die farbliche Hervorhebung. */
@@ -121,6 +141,8 @@ export function eventTone(event: GameEvent): 'good' | 'bad' | 'neutral' {
       return (event.role === 'attacker') === event.report.attackerWon ? 'good' : 'bad';
     case 'SPY_REPORT':
       return event.report.success ? 'good' : 'bad';
+    case 'MISSION_COMPLETED':
+      return 'good';
     case 'SPY_INCIDENT':
       return event.success ? 'bad' : 'good';
     default:

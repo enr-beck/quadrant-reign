@@ -7,6 +7,7 @@ import type {
   AiProfile,
   BuildingDef,
   BuildingId,
+  MissionDef,
   RaceDef,
   RaceId,
   RaceModifiers,
@@ -20,7 +21,7 @@ import type {
   SpyMission,
 } from './types';
 
-export const STATE_VERSION = 3;
+export const STATE_VERSION = 4;
 
 // ---------------------------------------------------------------------------
 // Start-Werte
@@ -364,6 +365,42 @@ export const SABOTAGE_MAX_SHIPS_PER_SPY = 0.5;
 
 /** Anfängerschutz ab Spielstart in Ticks. */
 export const NEWBIE_PROTECTION_TICKS = 48;
+
+// ---------------------------------------------------------------------------
+// Aufträge – feste Kette; die ersten acht führen als Tutorial durch das Spiel
+// ---------------------------------------------------------------------------
+
+export const MISSIONS: readonly MissionDef[] = [
+  { id: 'buildSpaceports', goal: { type: 'buildings', building: 'spaceport', count: 15 }, reward: { credits: 10_000, titanium: 0 } },
+  { id: 'buildMines', goal: { type: 'buildings', building: 'titaniumMine', count: 8 }, reward: { credits: 5_000, titanium: 2_000 } },
+  { id: 'annexQuadrants', goal: { type: 'quadrants', count: 60 }, reward: { credits: 15_000, titanium: 0 } },
+  { id: 'buildFleet', goal: { type: 'ships', kind: 'combat', count: 10 }, reward: { credits: 10_000, titanium: 1_000 } },
+  { id: 'firstResearch', goal: { type: 'researchLevels', count: 1 }, reward: { credits: 20_000, titanium: 0 } },
+  { id: 'buildSpies', goal: { type: 'ships', kind: 'spy', count: 5 }, reward: { credits: 10_000, titanium: 1_000 } },
+  { id: 'firstSpyMission', goal: { type: 'spyMissions', count: 1 }, reward: { credits: 15_000, titanium: 0 } },
+  { id: 'firstAttack', goal: { type: 'attacks', count: 1 }, reward: { credits: 20_000, titanium: 2_000 } },
+  { id: 'reach100Quadrants', goal: { type: 'quadrants', count: 100 }, reward: { credits: 40_000, titanium: 4_000 } },
+  { id: 'researchTier2', goal: { type: 'researchTier', tier: 2 }, reward: { credits: 50_000, titanium: 5_000 } },
+  { id: 'buildScoutStations', goal: { type: 'buildings', building: 'scoutStation', count: 10 }, reward: { credits: 30_000, titanium: 5_000 } },
+  { id: 'reach200Quadrants', goal: { type: 'quadrants', count: 200 }, reward: { credits: 80_000, titanium: 8_000 } },
+  { id: 'researchTier3', goal: { type: 'researchTier', tier: 3 }, reward: { credits: 100_000, titanium: 10_000 } },
+];
+/** Anzahl der Aufträge, die zum Tutorial gehören (die ersten in MISSIONS). */
+export const TUTORIAL_MISSION_COUNT = 8;
+
+// ---------------------------------------------------------------------------
+// Späteinsteiger (Beitritt in eine laufende Partie)
+// ---------------------------------------------------------------------------
+
+/** Späteinsteiger starten mit diesem Anteil der durchschnittlichen Quadrantenzahl (mindestens STARTING_QUADRANTS). */
+export const LATE_JOIN_QUADRANT_SHARE = 0.5;
+/** Zusatzkapital je zusätzlichem Quadranten, damit er bebaut werden kann. */
+export const LATE_JOIN_CREDITS_PER_QUADRANT = 2_500;
+export const LATE_JOIN_TITANIUM_PER_QUADRANT = 300;
+/** Zusätzlicher Anfängerschutz: dieser Anteil der seit Spielstart vergangenen Ticks … */
+export const LATE_JOIN_PROTECTION_PER_TICK = 0.25;
+/** … höchstens so viele Ticks zusätzlich. */
+export const LATE_JOIN_MAX_EXTRA_PROTECTION_TICKS = 96;
 /** Größenkorridor: Ziel-Punkte müssen zwischen MIN und MAX × eigene Punkte liegen. */
 export const SIZE_CORRIDOR_MIN = 0.5;
 export const SIZE_CORRIDOR_MAX = 2;

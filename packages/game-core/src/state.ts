@@ -1,4 +1,9 @@
 import {
+  LATE_JOIN_CREDITS_PER_QUADRANT,
+  LATE_JOIN_MAX_EXTRA_PROTECTION_TICKS,
+  LATE_JOIN_PROTECTION_PER_TICK,
+  LATE_JOIN_QUADRANT_SHARE,
+  LATE_JOIN_TITANIUM_PER_QUADRANT,
   RESEARCH_IDS,
   NEWBIE_PROTECTION_TICKS,
   STARTING_BUILDINGS,
@@ -46,6 +51,8 @@ export function createEmpire(id: EmpireId, setup: PlayerSetup): Empire {
     protectedUntilTick: NEWBIE_PROTECTION_TICKS,
     lastAttackTickByTarget: {},
     spyActionsUsed: 0,
+    missionIndex: 0,
+    stats: { spyMissions: 0, attacks: 0 },
   };
 }
 
@@ -73,11 +80,47 @@ export function createInitialState(setup: GameSetup): GameState {
  * Fügt einer laufenden Partie ein neues Imperium hinzu (Beitritt im Multiplayer).
  * Der Anfängerschutz gilt ab dem aktuellen Tick.
  */
+export interface LateJoinBonus {
+  /** Zusätzliche (unbebaute) Quadranten über STARTING_QUADRANTS hinaus */
+  quadrants: number;
+  credits: number;
+  titanium: number;
+  /** Anfängerschutz über NEWBIE_PROTECTION_TICKS hinaus */
+  protectionTicks: number;
+}
+
+/**
+ * Ausgleich für Imperien, die einer laufenden Partie beitreten: Quadranten bis zu einem Anteil
+ * des Durchschnitts, Kapital zum Bebauen und ein längerer Anfängerschutz, der mit der Spieldauer wächst.
+ */
+export function getLateJoinBonus(state: GameState): LateJoinBonus {
+  const empires = Object.values(state.empires);
+  const average = empires.length > 0 ? empires.reduce((sum, e) => sum + e.quadrants, 0) / empires.length : 0;
+  const quadrants = Math.max(0, Math.floor(average * LATE_JOIN_QUADRANT_SHARE) - STARTING_QUADRANTS);
+  return {
+    quadrants,
+    credits: quadrants * LATE_JOIN_CREDITS_PER_QUADRANT,
+    titanium: quadrants * LATE_JOIN_TITANIUM_PER_QUADRANT,
+    protectionTicks: Math.min(LATE_JOIN_MAX_EXTRA_PROTECTION_TICKS, Math.floor(state.tick * LATE_JOIN_PROTECTION_PER_TICK)),
+  };
+}
+
+/** Fügt einer laufenden Partie ein neues Imperium hinzu – mit Ausgleich für den späten Einstieg. */
 export function addEmpire(state: GameState, setup: PlayerSetup): { state: GameState; empireId: EmpireId } {
   let index = Object.keys(state.empires).length;
   while (Object.prototype.hasOwnProperty.call(state.empires, empireIdForIndex(index))) index++;
   const empireId = empireIdForIndex(index);
-  const empire = { ...createEmpire(empireId, setup), protectedUntilTick: state.tick + NEWBIE_PROTECTION_TICKS };
+  const bonus = getLateJoinBonus(state);
+  const base = createEmpire(empireId, setup);
+  const empire: Empire = {
+    ...base,
+    quadrants: base.quadrants + bonus.quadrants,
+    resources: {
+      credits: base.resources.credits + bonus.credits,
+      titanium: base.resources.titanium + bonus.titanium,
+    },
+    protectedUntilTick: state.tick + NEWBIE_PROTECTION_TICKS + bonus.protectionTicks,
+  };
   return { state: { ...state, empires: { ...state.empires, [empireId]: empire } }, empireId };
 }
 
@@ -101,15 +144,21 @@ export function updateEmpire(
  * Hebt einen gelesenen Spielstand auf STATE_VERSION an (z. B. aus localStorage oder Serverdatei).
  * Gibt null zurück, wenn die Version unbekannt ist. Prüft nicht die übrige Struktur.
  * - 2 → 3: neue Forschungen (Forschungsbaum) mit Stufe 0 ergänzen
+ * - 3 → 4: Aufträge – Kette beginnt von vorn; bereits erfüllte Aufträge werden in den nächsten Ticks gutgeschrieben
  */
 export function migrateState(state: { version?: unknown; empires?: unknown }): GameState | null {
   if (state.version === STATE_VERSION) return state as GameState;
-  if (state.version !== 2 || typeof state.empires !== 'object' || state.empires === null) return null;
+  if ((state.version !== 2 && state.version !== 3) || typeof state.empires !== 'object' || state.empires === null) return null;
   const empires: Record<EmpireId, Empire> = {};
   for (const [id, empire] of Object.entries(state.empires as Record<EmpireId, Empire>)) {
     const research = { ...empire.research };
     for (const r of RESEARCH_IDS) research[r] ??= 0;
-    empires[id] = { ...empire, research };
+    empires[id] = {
+      ...empire,
+      research,
+      missionIndex: empire.missionIndex ?? 0,
+      stats: empire.stats ?? { spyMissions: 0, attacks: 0 },
+    };
   }
   return { ...(state as GameState), version: STATE_VERSION, empires };
 }

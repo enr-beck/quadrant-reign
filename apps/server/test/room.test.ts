@@ -32,7 +32,8 @@ describe('GameRoom – Beitritt', () => {
     expect(join).toEqual({ ok: true, empireId: 'empire-04', token: 'token-1', rejoined: false });
     const e = r.state.empires['empire-04']!;
     expect(e).toMatchObject({ name: 'Liga von Sol', race: 'elonid', isAI: false });
-    expect(e.protectedUntilTick).toBe(5 + NEWBIE_PROTECTION_TICKS);
+    // Späteinsteiger: zusätzlich ein Viertel der vergangenen Ticks (5 → 1)
+    expect(e.protectedUntilTick).toBe(5 + NEWBIE_PROTECTION_TICKS + 1);
   });
 
   it('übernimmt mit Token das bestehende Imperium (Name und Rasse werden ignoriert)', () => {

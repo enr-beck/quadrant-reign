@@ -170,6 +170,17 @@ tr.locked > td:not(.actions) { opacity: 0.6; }
 /* Einstellungen (Sprache, Theme) */
 .settings-menu { display: flex; gap: 0.35rem; align-items: center; }
 .newgame-settings { display: flex; justify-content: flex-end; margin-bottom: 1rem; }
+/* Aufträge (Kommandozentrale) */
+.quest p { margin: 0.3rem 0; }
+.quest button { margin-top: 0.4rem; }
+
+/* Hilfe */
+.help-search input { width: 100%; max-width: 32rem; }
+.help-contents { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; list-style: none; padding: 0; margin: 0.6rem 0 0; }
+.help-contents a { color: var(--accent); }
+.help-topic p { margin: 0.4rem 0; line-height: 1.5; }
+mark { background: var(--highlight-row); color: var(--accent-strong); border-radius: 2px; }
+
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
 /* Touch-Geräte: Bedienelemente groß genug für Finger */

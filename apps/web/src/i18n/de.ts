@@ -9,6 +9,7 @@ import type {
   RaceModifiers,
   Reason,
   ResearchId,
+  MissionId,
   ShipTypeId,
   SpyMission,
 } from '@quadrant-reign/game-core';
@@ -16,6 +17,19 @@ import type { OnlineError } from '../game/online';
 import type { ThemeId } from '../theme/themes';
 
 type N = string;
+
+/** Zahlenwerte für die Hilfe, bereits formatiert (kommen aus den Konstanten in game-core). */
+export interface HelpValues {
+  startQuadrants: N; startCredits: N; startTitanium: N;
+  spaceportCredits: N; mineTitanium: N; dockCapacity: N; capacityPerQuadrant: N;
+  scoutPerPercent: N; scoutMax: N; hallPerPercent: N; hallMax: N;
+  annexBase: N; annexPerQuadrant: N;
+  tier1Cost: N; tier1Ticks: N; tier2Cost: N; tier2Ticks: N; tier3Cost: N; tier3Ticks: N; researchGrowth: N;
+  travelTicks: N; conquestRate: N; minQuadrants: N;
+  spyActions: N; newbieTicks: N; corridorMin: N; corridorMax: N; cooldown: N;
+  lateShare: N; lateProtectionShare: N; lateMaxProtection: N;
+  tutorialCount: N; missionCount: N;
+}
 
 export const de = {
   common: {
@@ -160,6 +174,7 @@ export const de = {
   } satisfies Record<SpyMission, string>,
 
   events: {
+    questCompleted: (title: string, reward: string) => `Auftrag erfüllt: ${title} – Belohnung ${reward}`,
     annexed: (n: N, cost: N) => `${n} Quadrant(en) für ${cost} Credits annektiert`,
     demolished: (n: N, building: string) => `${n}× ${building} abgerissen`,
     completed: (n: N, what: string) => `${n}× ${what} fertiggestellt`,
@@ -185,6 +200,7 @@ export const de = {
       research: 'Forschung',
       galaxy: 'Galaxie',
       ranking: 'Rangliste',
+      help: 'Hilfe',
       reports: 'Berichte',
     },
     tabsLabel: 'Ansichten',
@@ -247,10 +263,126 @@ export const de = {
     join: 'Partie beitreten',
   },
 
+  quests: {
+    title: (n: N, total: N) => `Auftrag ${n} von ${total}`,
+    tutorial: 'Tutorial',
+    allDone: 'Alle Aufträge erledigt. Weiter so!',
+    allDoneTitle: 'Aufträge',
+    progressLabel: 'Auftragsfortschritt',
+    progress: (current: N, target: N) => `${current} / ${target}`,
+    reward: 'Belohnung:',
+    open: 'Hingehen',
+    items: {
+      buildSpaceports: { title: (n: N) => `Baue ${n} Weltraumhäfen`, hint: 'Weltraumhäfen bringen Credits in jedem Tick. Bau sie unter „Quadranten“ auf freien Quadranten.' },
+      buildMines: { title: (n: N) => `Baue ${n} Titanium-Minen`, hint: 'Schiffe und manche Einrichtungen kosten Titanium. Minen liefern es in jedem Tick.' },
+      annexQuadrants: { title: (n: N) => `Erweitere dein Imperium auf ${n} Quadranten`, hint: 'Jede Einrichtung braucht einen eigenen Quadranten. Neue Quadranten annektierst du unter „Quadranten“.' },
+      buildFleet: { title: (n: N) => `Baue ${n} Kampfschiffe`, hint: 'Kampfschiffe verteidigen deinen Heimatsektor und greifen andere Imperien an. Du baust sie in der Werft.' },
+      firstResearch: { title: () => 'Schließe eine Forschung ab', hint: 'Forschung verbessert dein Imperium dauerhaft. Starte unter „Forschung“ eine Technologie der Ebene 1.' },
+      buildSpies: { title: (n: N) => `Baue ${n} Spionageschiffe`, hint: 'Spionageschiffe klären Gegner auf, stehlen Ressourcen oder sabotieren Flotten. Sie stehen in der Werft unten.' },
+      firstSpyMission: { title: () => 'Starte eine Spionagemission', hint: 'In der Galaxie stehen erreichbare Ziele. Eine Aufklärung zeigt dir, wie stark ein Gegner ist.' },
+      firstAttack: { title: () => 'Greife ein anderes Imperium an', hint: 'Wähle in der Galaxie ein Ziel und schicke Kampfschiffe los. Gewinnst du, eroberst du Quadranten.' },
+      reach100Quadrants: { title: (n: N) => `Erreiche ${n} Quadranten`, hint: 'Ein größeres Imperium produziert mehr. Annektiere weiter und bebaue die neuen Quadranten.' },
+      researchTier2: { title: () => 'Erforsche eine Technologie der Ebene 2', hint: 'Ebene 2 braucht Vorstufen aus Ebene 1. Die Forschungsansicht zeigt, was noch fehlt.' },
+      buildScoutStations: { title: (n: N) => `Baue ${n} Späher-Stationen`, hint: 'Späher-Stationen stärken Angriff und Verteidigung, je größer ihr Anteil an deinen Quadranten ist.' },
+      reach200Quadrants: { title: (n: N) => `Erreiche ${n} Quadranten`, hint: 'Kolonialverwaltung aus Ebene 3 macht neue Quadranten günstiger.' },
+      researchTier3: { title: () => 'Erforsche eine Technologie der Ebene 3', hint: 'Ebene 3 bietet Hyperraumantrieb und Kolonialverwaltung.' },
+    } satisfies Record<MissionId, { title: (n: N) => string; hint: string }>,
+  },
+
+  help: {
+    searchLabel: 'Hilfe durchsuchen',
+    searchPlaceholder: 'Suchbegriff, z. B. Spionage',
+    contents: 'Themen',
+    noResults: (q: string) => `Nichts gefunden für „${q}“.`,
+    results: (n: N) => `${n} Thema/Themen gefunden`,
+    topics: {
+      basics: {
+        title: 'Grundlagen',
+        body: (v: HelpValues) => [
+          `Das Spiel läuft in Ticks. In jedem Tick produzieren deine Einrichtungen Credits und Titanium, und laufende Bauvorhaben, Forschungen und Flotten kommen einen Schritt voran.`,
+          `Du startest mit ${v.startQuadrants} Quadranten, ${v.startCredits} Credits und ${v.startTitanium} Titanium. Ziel ist, dein Imperium auszubauen und in der Rangliste aufzusteigen.`,
+          'Im Einzelspiel löst du Ticks mit „Nächster Tick“ aus oder schaltest den Auto-Tick ein. Online laufen die Ticks auf dem Server.',
+        ],
+      },
+      quadrants: {
+        title: 'Quadranten',
+        body: (v: HelpValues) => [
+          'Auf jedem Quadranten steht höchstens eine Einrichtung. Freie Quadranten brauchst du für neue Einrichtungen.',
+          `Neue Quadranten annektierst du gegen Credits. Der nächste kostet ${v.annexBase} Credits plus ${v.annexPerQuadrant} Credits je Quadrant, den du schon besitzt. Rassen und die Forschung Kolonialverwaltung senken die Kosten.`,
+          'Durch erfolgreiche Angriffe eroberst du Quadranten von anderen Imperien.',
+        ],
+      },
+      buildings: {
+        title: 'Einrichtungen',
+        body: (v: HelpValues) => [
+          `Weltraumhafen: +${v.spaceportCredits} Credits pro Tick. Titanium-Mine: +${v.mineTitanium} Titanium pro Tick.`,
+          `Dock: +${v.dockCapacity} Schiffskapazität. Ohne Docks hast du ${v.capacityPerQuadrant} Plätze je Quadrant.`,
+          `Späher-Station: +${v.scoutPerPercent} Angriff und Verteidigung je Prozent deiner Quadranten mit Späher-Stationen, höchstens +${v.scoutMax}.`,
+          `Konstruktionshalle: −${v.hallPerPercent} Schiffskosten je Prozent deiner Quadranten mit Konstruktionshallen, höchstens −${v.hallMax}.`,
+          'Abreißen gibt den Quadranten frei, erstattet aber keine Kosten.',
+        ],
+      },
+      ships: {
+        title: 'Schiffe & Werft',
+        body: () => [
+          'Jede Rasse hat vier eigene Kampfschiffe und ein Spionageschiff. Kampfschiffe haben Angriff und Verteidigung, Spionageschiffe Spionageangriff und -verteidigung.',
+          'Alle Schiffe belegen Kapazität, auch solche im Bau und in Flotten. Mehr Kapazität bringen Quadranten, Docks und Erweiterte Planetenkapazität.',
+          '„Max“ wählt die größte Anzahl, die Ressourcen und Kapazität erlauben.',
+        ],
+      },
+      research: {
+        title: 'Forschung',
+        body: (v: HelpValues) => [
+          `Der Forschungsbaum hat drei Ebenen. Ebene 1 kostet ${v.tier1Cost} Credits und dauert ${v.tier1Ticks} Ticks je Stufe, Ebene 2 ${v.tier2Cost} Credits und ${v.tier2Ticks} Ticks, Ebene 3 ${v.tier3Cost} Credits und ${v.tier3Ticks} Ticks.`,
+          `Jede erreichte Stufe verteuert nur die nächste Stufe derselben Forschung, um ${v.researchGrowth} der Grundkosten. Jede Forschung hat eine Höchststufe.`,
+          'Ab Ebene 2 brauchen Forschungen Vorstufen. Es läuft immer nur eine Forschung gleichzeitig.',
+        ],
+      },
+      espionage: {
+        title: 'Spionage & Sabotage',
+        body: (v: HelpValues) => [
+          'Aufklärung zeigt Ressourcen, Einrichtungen, Schiffe und Forschung des Ziels. Ressourcenraub stiehlt einen Teil der Credits und des Titaniums. Sabotage zerstört Kampfschiffe.',
+          'Die Erfolgschance hängt von deinem Spionageangriff gegen die Spionageabwehr des Ziels ab. Raub und Sabotage sind schwerer als Aufklärung. Bei Misserfolg gehen mehr Spione verloren, und das Ziel erfährt, wer es war.',
+          `Du hast ${v.spyActions} Spionageaktion(en) pro Tick. Die Eloniden haben eine zusätzliche.`,
+        ],
+      },
+      combat: {
+        title: 'Angriff & Kampf',
+        body: (v: HelpValues) => [
+          `Eine Angriffsflotte fliegt ${v.travelTicks} Ticks zum Ziel und genauso lange zurück. Der Hyperraumantrieb verkürzt das.`,
+          'Beim Eintreffen kämpft deine Flotte gegen die Schiffe im Heimatsektor des Ziels und dessen Grundverteidigung. Beide Seiten schwanken leicht zufällig.',
+          `Ein Sieg erobert ${v.conquestRate} der Quadranten des Ziels. Kein Imperium fällt unter ${v.minQuadrants} Quadranten. Beide Seiten verlieren Schiffe, der Verlierer mehr.`,
+        ],
+      },
+      protection: {
+        title: 'Schutzregeln',
+        body: (v: HelpValues) => [
+          `Anfängerschutz: Die ersten ${v.newbieTicks} Ticks kannst du weder angegriffen noch ausspioniert werden. Du selbst kannst in dieser Zeit auch niemanden angreifen.`,
+          `Punktekorridor: Du kannst nur Imperien mit ${v.corridorMin} bis ${v.corridorMax} deiner eigenen Punkte angreifen oder ausspionieren.`,
+          `Dasselbe Ziel kannst du erst ${v.cooldown} Ticks nach deinem letzten Angriff wieder angreifen.`,
+        ],
+      },
+      quests: {
+        title: 'Aufträge & Tutorial',
+        body: (v: HelpValues) => [
+          `Die Kommandozentrale zeigt deinen aktuellen Auftrag. Die ersten ${v.tutorialCount} der ${v.missionCount} Aufträge führen als Tutorial durch das Spiel.`,
+          'Ein erfüllter Auftrag wird am Ende des Ticks automatisch belohnt, danach erscheint der nächste. „Hingehen“ öffnet die passende Ansicht.',
+        ],
+      },
+      online: {
+        title: 'Online-Partien & Späteinsteiger',
+        body: (v: HelpValues) => [
+          'Online spielen alle in derselben Galaxie. Ticks laufen auf dem Server weiter, auch wenn du nicht verbunden bist. Mit deinem gespeicherten Zugang kehrst du zu deinem Imperium zurück.',
+          `Wer einer laufenden Partie beitritt, bekommt einen Ausgleich: Quadranten bis zu ${v.lateShare} des Durchschnitts aller Imperien, Kapital zum Bebauen und einen längeren Anfängerschutz. Dazu kommen ${v.lateProtectionShare} der bisherigen Spieldauer, höchstens ${v.lateMaxProtection} Ticks.`,
+        ],
+      },
+    },
+  },
+
   overview: {
-    queue: 'Laufende Aufträge',
+    queue: 'In Arbeit',
     researchItem: 'Forschung:',
-    noQueue: 'Keine Aufträge.',
+    noQueue: 'Nichts in Arbeit.',
     fleets: 'Flottenbewegungen',
     arrival: (n: N) => `Ankunft in ${n} Tick(s)`,
     returning: (n: N) => `Rückkehr in ${n} Tick(s)`,
