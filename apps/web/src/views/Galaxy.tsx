@@ -71,7 +71,7 @@ export function Galaxy({ game }: { game: GameApi }) {
   };
   const lastRecon = (id: EmpireId) => {
     const intel = latestIntel(view, id);
-    return <td className="dim">{intel ? m.common.tick(fmt(intel.tick)) : '–'}</td>;
+    return <td className="dim" data-label={t.lastRecon}>{intel ? m.common.tick(fmt(intel.tick)) : '–'}</td>;
   };
 
   return (
@@ -102,9 +102,9 @@ export function Galaxy({ game }: { game: GameApi }) {
                 return (
                   <tr key={id} className={selected?.target === id ? 'highlight' : undefined}>
                     {nameCell(id)}
-                    <td>{m.races[e.race].name}</td>
-                    <td className="num">{fmt(e.score)}</td>
-                    <td className={attack.ok ? 'good' : 'dim'}>
+                    <td data-label={t.race}>{m.races[e.race].name}</td>
+                    <td className="num" data-label={t.score}>{fmt(e.score)}</td>
+                    <td className={attack.ok ? 'good' : 'dim'} data-label={t.status}>
                       {attack.ok ? t.attackable : reasonText(i18n, attack)}
                       {cooldown > 0 && t.cooldown(fmt(cooldown))}
                     </td>
@@ -145,9 +145,9 @@ export function Galaxy({ game }: { game: GameApi }) {
                 return (
                   <tr key={id}>
                     {nameCell(id)}
-                    <td>{m.races[e.race].name}</td>
-                    <td className="num">{fmt(e.score)}</td>
-                    <td className="dim">{blockedReason(id)}</td>
+                    <td data-label={t.race}>{m.races[e.race].name}</td>
+                    <td className="num" data-label={t.score}>{fmt(e.score)}</td>
+                    <td className="dim" data-label={t.reason}>{blockedReason(id)}</td>
                     {lastRecon(id)}
                   </tr>
                 );
@@ -251,9 +251,9 @@ function AttackPanel({ game, targetId, onClose }: { game: GameApi; targetId: Emp
             return (
               <tr key={id}>
                 <td>{m.ships[id]}</td>
-                <td className="num">{fmt(SHIPS[id].attack)}</td>
-                <td className="num">{fmt(have)}</td>
-                <td className="actions">
+                <td className="num" data-label={t.attackValue}>{fmt(SHIPS[id].attack)}</td>
+                <td className="num" data-label={t.available}>{fmt(have)}</td>
+                <td className="actions" data-label={t.send}>
                   <NumberInput
                     label={m.common.count(m.ships[id])}
                     value={Math.min(selection[id] ?? 0, have)}

@@ -49,8 +49,8 @@ export function Research({ game }: { game: GameApi }) {
             {RESEARCH_IDS.map((id) => (
               <tr key={id} className={active?.research === id ? 'highlight' : undefined}>
                 <td>{m.research[id].name}</td>
-                <td className="dim">{effectText(i18n, id)}</td>
-                <td className="num">{fmt(e.research[id])}</td>
+                <td className="dim" data-label={t.effect}>{effectText(i18n, id)}</td>
+                <td className="num" data-label={t.level}>{fmt(e.research[id])}</td>
                 <td className="actions">
                   <ActionButton game={game} action={{ type: 'START_RESEARCH', empireId: playerId, research: id }}>
                     {t.start}

@@ -29,20 +29,20 @@ export function Ranking({ game }: { game: GameApi }) {
             </tr>
           </thead>
           <tbody>
-            {ranking.map(({ rank, empire: e, behind }) => {
+            {ranking.map(({ rank, empire: e, points, behind }) => {
               const isOwn = e.id === view.playerId;
               return (
                 <tr key={e.id} className={isOwn ? 'highlight' : undefined} aria-current={isOwn ? 'true' : undefined}>
-                  <td className="num">{fmt(rank)}.</td>
+                  <td className="num rank">{fmt(rank)}.</td>
                   <td>
                     {e.name}
                     {isOwn && <span className="tag">{t.you}</span>}
                     {e.isAI && <span className="tag">{t.ai}</span>}
                   </td>
-                  <td>{m.races[e.race].name}</td>
-                  <td className="num">{fmt(e.score)}</td>
-                  <td className="num dim">{behind > 0 ? `−${fmt(behind)}` : '–'}</td>
-                  <td className="dim">{isNewbieProtected(view, e) ? t.protectedUntil(fmt(e.protectedUntilTick)) : ''}</td>
+                  <td data-label={t.race}>{m.races[e.race].name}</td>
+                  <td className="num" data-label={t.score}>{fmt(points)}</td>
+                  <td className="num dim" data-label={t.behind}>{behind > 0 ? `−${fmt(behind)}` : '–'}</td>
+                  <td className="dim" data-label={t.status}>{isNewbieProtected(view, e) ? t.protectedUntil(fmt(e.protectedUntilTick)) : ''}</td>
                 </tr>
               );
             })}

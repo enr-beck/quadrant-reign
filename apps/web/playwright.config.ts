@@ -20,7 +20,19 @@ export default defineConfig({
     locale: 'de-DE',
     trace: 'retain-on-failure',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1400, height: 900 }, locale: 'de-DE' } }],
+  projects: [
+    {
+      name: 'chromium',
+      testIgnore: /mobile\.spec\.ts/,
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1400, height: 900 }, locale: 'de-DE' },
+    },
+    {
+      // Smartphone: Chromium mit Pixel-7-Profil (Touch, mobiler User-Agent, 412 px breit)
+      name: 'mobile',
+      testMatch: /mobile\.spec\.ts/,
+      use: { ...devices['Pixel 7'], locale: 'de-DE' },
+    },
+  ],
   webServer: [
     {
       command: `npx vite --port ${PORT} --strictPort`,

@@ -32,7 +32,8 @@ Den vollständigen Fahrplan und alle Spielmechaniken findest du in `planning/pla
 2. **Pflicht-Checks nach jeder Änderung:**
    - Typecheck ausführen (`npm run typecheck` bzw. `tsc --noEmit`)
    - Unit-Tests ausführen (`npm test` / `vitest run`)
-   - Bei Änderungen an `apps/web` zusätzlich: Browser-Tests ausführen (`npm run e2e`, Playwright/Chromium) und `npm run build -w apps/web`
+   - Bei Änderungen an `apps/web` zusätzlich: Browser-Tests ausführen (`npm run e2e`, Playwright/Chromium – Desktop und Smartphone) und `npm run build -w apps/web`
 3. **Neue Regel = Neuer Test:** Jede neue Spielmechanik in `packages/game-core` (Ressourcen, Boni, Bauschleifen, Kampf, Spionage, Schutzregeln) benötigt passende Vitest-Unit-Tests.
    - **Neue UI = Browser-Test:** Neue Ansichten oder Bedienabläufe in `apps/web` bekommen einen Playwright-Test in `apps/web/e2e/`. Bei neuen oder umgebauten Ansichten zusätzlich Screenshots nach `apps/web/e2e-screenshots/` schreiben (gitignored) und sie auf Darstellungsfehler prüfen.
+   - **Smartphone mitprüfen:** Neue oder umgebaute Ansichten auch in `apps/web/e2e/mobile.spec.ts` aufnehmen (Projekt `mobile`, 412 und 360 px: kein seitliches Scrollen, kein überlappender Inhalt, Bedienelemente ≥ 40 px). Zellen in `table.data` bekommen `data-label` mit der Spaltenüberschrift, damit die Kartenansicht auf schmalen Bildschirmen beschriftet ist.
 4. **Kleine Schritte:** Halte Änderungen fokussiert, erkläre kurz den Plan vor größeren Umbauten und halte `planning/plan.md` sowie die Phasen-Datei bei abgeschlossenen Meilensteinen aktuell.

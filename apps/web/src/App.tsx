@@ -90,11 +90,22 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
         <StatusBar game={game} />
       </header>
       <nav className="tabs" aria-label={m.app.tabsLabel}>
-        {TABS.map((t) => (
-          <button key={t.id} className={t.id === tab ? 'active' : undefined} aria-current={t.id === tab ? 'page' : undefined} onClick={() => setTab(t.id)}>
-            {m.app.tabs[t.id]}
-          </button>
-        ))}
+        <div className="tab-list">
+          {TABS.map((t) => (
+            <button
+              key={t.id}
+              className={t.id === tab ? 'active' : undefined}
+              aria-current={t.id === tab ? 'page' : undefined}
+              onClick={(e) => {
+                setTab(t.id);
+                // Auf schmalen Bildschirmen scrollt die Tab-Leiste seitlich: gewählten Tab sichtbar halten
+                e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+              }}
+            >
+              {m.app.tabs[t.id]}
+            </button>
+          ))}
+        </div>
         <span className="spacer" />
         {settingsMenu}
         {game.online ? (

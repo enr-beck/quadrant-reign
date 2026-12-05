@@ -60,17 +60,17 @@ export function Shipyard({ game }: { game: GameApi }) {
               return (
                 <tr key={id}>
                   <td>{m.ships[id]}</td>
-                  <td className="dim">{def.kind === 'combat' ? t.combat : t.spy}</td>
-                  <td className="num">{stat(def.attack)}</td>
-                  <td className="num">{stat(def.defense)}</td>
-                  <td className="num">{stat(def.spyAttack)}</td>
-                  <td className="num">{stat(def.spyDefense)}</td>
-                  <td><Cost cost={getShipCost(e, id, 1)} available={e.resources} /></td>
-                  <td className="num">{m.common.ticksShort(fmt(getShipBuildTicks(e, id)))}</td>
-                  <td className="num">{fmt(e.ships[id] ?? 0)}</td>
-                  <td className="num">{inFleets(id) ? fmt(inFleets(id)) : '–'}</td>
-                  <td className="num">{inQueue(id) ? fmt(inQueue(id)) : '–'}</td>
-                  <td>
+                  <td className="dim" data-label={t.type}>{def.kind === 'combat' ? t.combat : t.spy}</td>
+                  <td className="num" data-label={t.attack}>{stat(def.attack)}</td>
+                  <td className="num" data-label={t.defense}>{stat(def.defense)}</td>
+                  <td className="num" data-label={t.spyAttack}>{stat(def.spyAttack)}</td>
+                  <td className="num" data-label={t.spyDefense}>{stat(def.spyDefense)}</td>
+                  <td data-label={t.costEach}><Cost cost={getShipCost(e, id, 1)} available={e.resources} /></td>
+                  <td className="num" data-label={t.buildTime}>{m.common.ticksShort(fmt(getShipBuildTicks(e, id)))}</td>
+                  <td className="num" data-label={t.home}>{fmt(e.ships[id] ?? 0)}</td>
+                  <td className="num" data-label={t.away}>{inFleets(id) ? fmt(inFleets(id)) : '–'}</td>
+                  <td className="num" data-label={t.queued}>{inQueue(id) ? fmt(inQueue(id)) : '–'}</td>
+                  <td data-label={t.count}>
                     <CountInput
                       game={game}
                       action={{ type: 'BUILD_SHIPS', empireId: playerId, shipType: id, count: n }}

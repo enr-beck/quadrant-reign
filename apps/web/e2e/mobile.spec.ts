@@ -1,0 +1,126 @@
+import { expect, test, type Page } from '@playwright/test';
+
+/**
+ * Smartphone-Ansicht (Projekt „mobile“ in playwright.config.ts: Chromium mit Pixel-7-Profil, Touch).
+ * Geprüft wird je Ansicht und Bildschirmbreite:
+ *  - die Seite ist nicht breiter als der Bildschirm (mobiles Chromium vergrößert sonst den Viewport,
+ *    daher Vergleich mit der eingestellten Breite statt mit innerWidth),
+ *  - kein Bereich muss seitlich gescrollt werden (außer der Tab-Leiste, die dafür gedacht ist),
+ *  - alle sichtbaren Bedienelemente sind mindestens MIN_TAP_PX hoch.
+ * Dazu Screenshots für die Sichtprüfung und ein Spielablauf nur mit Tippen.
+ */
+
+const WIDTHS = [412, 360] as const;
+const MIN_TAP_PX = 40;
+const TABS = ['Kommandozentrale', 'Quadranten', 'Werft & Flotte', 'Forschung', 'Galaxie', 'Rangliste', 'Berichte'] as const;
+
+const tab = (page: Page, name: string) => page.getByRole('navigation').getByRole('button', { name, exact: true });
+const nextTick = (page: Page) => page.getByRole('button', { name: /Nächster Tick/ }).tap();
+
+async function startGame(page: Page) {
+  await page.goto('/');
+  await page.evaluate(() => window.localStorage.clear());
+  await page.reload();
+  await page.getByPlaceholder('zufällig').fill('7');
+  await page.getByRole('button', { name: 'Spiel starten' }).tap();
+  await expect(page.getByRole('button', { name: /Nächster Tick/ })).toBeVisible();
+}
+
+interface LayoutReport {
+  innerWidth: number;
+  pageWidth: number;
+  scrollers: string[];
+  overflowing: string[];
+  smallTargets: string[];
+}
+
+async function layoutReport(page: Page): Promise<LayoutReport> {
+  return page.evaluate((minTap) => {
+    const describe = (el: Element) =>
+      `${el.tagName.toLowerCase()}${el.className ? '.' + String(el.className).replace(/\s+/g, '.') : ''} "${(el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 30)}"`;
+    const scrollers: string[] = [];
+    const smallTargets: string[] = [];
+    const overflowing: string[] = [];
+    for (const el of Array.from(document.querySelectorAll<HTMLElement>('body *'))) {
+      const style = getComputedStyle(el);
+      if ((style.overflowX === 'auto' || style.overflowX === 'scroll') && el.scrollWidth > el.clientWidth + 1 && !el.classList.contains('tab-list')) {
+        scrollers.push(`${describe(el)} ${el.scrollWidth}>${el.clientWidth}`);
+      }
+      // Inhalt, der über seinen Kasten hinausragt und Nachbarn überdeckt (z. B. Statuswerte)
+      if (el.matches('.stat, .stat > *, td, th, button') && el.scrollWidth > el.clientWidth + 1) {
+        overflowing.push(`${describe(el)} ${el.scrollWidth}>${el.clientWidth}`);
+      }
+      if (el.matches('button, select, input') && style.opacity !== '0' && !el.closest('.sr-only')) {
+        const r = el.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0 && r.height < minTap) smallTargets.push(`${describe(el)} ${Math.round(r.width)}×${Math.round(r.height)}`);
+      }
+    }
+    return {
+      innerWidth: window.innerWidth,
+      pageWidth: document.documentElement.scrollWidth,
+      scrollers: scrollers.slice(0, 5),
+      overflowing: overflowing.slice(0, 5),
+      smallTargets: smallTargets.slice(0, 5),
+    };
+  }, MIN_TAP_PX);
+}
+
+async function expectMobileLayout(page: Page, width: number, where: string) {
+  const report = await layoutReport(page);
+  expect(report, where).toEqual({ innerWidth: width, pageWidth: width, scrollers: [], overflowing: [], smallTargets: [] });
+}
+
+for (const width of WIDTHS) {
+  test.describe(`Smartphone ${width} px`, () => {
+    test.use({ viewport: { width, height: 800 } });
+
+    test('Startbildschirm passt auf den Bildschirm', async ({ page }) => {
+      await page.goto('/');
+      await page.evaluate(() => window.localStorage.clear());
+      await page.reload();
+      await expect(page.getByRole('button', { name: 'Spiel starten' })).toBeVisible();
+      await expectMobileLayout(page, width, 'Startbildschirm');
+      await page.screenshot({ path: `e2e-screenshots/mobile-${width}-00-start.png`, fullPage: true });
+      await page.getByRole('button', { name: 'Online', exact: true }).tap();
+      await expectMobileLayout(page, width, 'Startbildschirm Online');
+    });
+
+    test('alle Ansichten passen auf den Bildschirm', async ({ page }) => {
+      await startGame(page);
+      // Anfängerschutz ablaufen lassen, damit die Galaxie Ziele und ein Angriffsformular zeigt
+      for (let i = 0; i < 48; i++) await nextTick(page);
+      for (const [i, name] of TABS.entries()) {
+        await tab(page, name).tap();
+        await expect(tab(page, name)).toHaveAttribute('aria-current', 'page');
+        await expect(tab(page, name)).toBeInViewport();
+        if (name === 'Galaxie') await page.getByRole('button', { name: 'Angriff' }).first().tap();
+        await expectMobileLayout(page, width, name);
+        await page.screenshot({ path: `e2e-screenshots/mobile-${width}-${i + 1}-${name.replace(/\W+/g, '_')}.png`, fullPage: true });
+      }
+    });
+  });
+}
+
+test('Spielablauf nur mit Tippen: bauen, Max, Rangliste', async ({ page }) => {
+  await startGame(page);
+
+  // Schiffe bauen
+  await tab(page, 'Werft & Flotte').tap();
+  const fighter = page.getByRole('row', { name: /Patrouillenjäger/ });
+  await fighter.getByLabel('Anzahl Patrouillenjäger', { exact: true }).fill('3');
+  await fighter.getByRole('button', { name: 'Bauen' }).tap();
+  await expect(fighter.locator('td[data-label="Im Bau"]')).toHaveText('3');
+
+  // Einrichtung bauen: Karte der Titanium-Mine, Max wählen (nutzt alle Credits), bauen
+  await tab(page, 'Quadranten').tap();
+  const mine = page.getByRole('row', { name: /Titanium-Mine/ });
+  await mine.getByRole('button', { name: 'Höchstwert für Anzahl Titanium-Mine' }).tap();
+  await expect(mine.getByLabel('Anzahl Titanium-Mine', { exact: true })).not.toHaveValue('1');
+  await mine.getByRole('button', { name: 'Bauen' }).tap();
+  await expect(mine.locator('td[data-label="Im Bau"]')).not.toHaveText('–');
+
+  // Rangliste: eigene Karte hervorgehoben
+  await tab(page, 'Rangliste').tap();
+  await expect(page.locator('tbody tr[aria-current="true"]')).toContainText('Du');
+  await page.screenshot({ path: 'e2e-screenshots/mobile-412-20-rangliste.png', fullPage: true });
+});
