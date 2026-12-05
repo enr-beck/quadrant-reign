@@ -6,13 +6,18 @@ const PORT = 5180;
 /** Spielserver nur für die Browser-Tests: kurzer Tick, eigene temporäre Spielstanddatei */
 export const GAME_SERVER_PORT = 8788;
 export const GAME_SERVER_TICK_SECONDS = 2;
-const DATA_FILE = join(tmpdir(), 'quadrant-reign-e2e', `game-${Date.now()}.json`);
+const CI = !!process.env.CI;
+const DATA_FILE =join(tmpdir(), 'quadrant-reign-e2e', `game-${Date.now()}.json`);
 
 export default defineConfig({
   testDir: './e2e',
   outputDir: './e2e-results',
   fullyParallel: false,
-  reporter: [['list']],
+  // CI (.github/workflows/e2e.yml): ein vergessenes test.only bricht ab; ein einmaliger Fehlschlag
+  // wird wiederholt und als „flaky“ gemeldet; HTML-Bericht zum Herunterladen
+  forbidOnly: CI,
+  retries: CI ? 1 : 0,
+  reporter: CI ? [['list'], ['github'], ['html', { open: 'never', outputFolder: 'playwright-report' }]] : [['list']],
   use: {
     baseURL: `http://localhost:${PORT}`,
     viewport: { width: 1400, height: 900 },

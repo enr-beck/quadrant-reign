@@ -19,6 +19,7 @@ Every completed phase from [planning/plan.md](planning/plan.md) is a version `0.
 
 ### Technical
 - `route.ts`: `parseRoute` and `routeHash` (pure, unit-tested) and the `useRoute` hook. The hash is the only source of the current tab; `App.tsx` no longer keeps its own tab state.
+- New workflow `.github/workflows/e2e.yml` runs the Playwright browser tests (desktop and smartphones) on pushes to `master` that change the app. In CI a failing test is retried once and reported as flaky, and `test.only` fails the run.
 
 ## [0.19.0] - 2026-12-05
 

@@ -155,6 +155,8 @@ npm run docs         # regenerate the race and ship tables in docs/gameplay*.md 
 
 Playwright needs its browsers once: `npx playwright install chromium webkit`. The browser tests start their own web and game servers, so stop `npm run dev` before running them.
 
+On GitHub, [`.github/workflows/e2e.yml`](.github/workflows/e2e.yml) runs the browser tests on every push to `master` that changes the app (`apps/`, `packages/`, the guide or the dependencies), and on demand with `gh workflow run e2e.yml`. A newer push cancels a run still in progress. If a run fails, the Playwright report and traces are attached to it as an artifact for 7 days.
+
 ## Versions
 
 Every completed phase is a version `0.<phase>.0`. The version appears in four places, which a test keeps in sync:
