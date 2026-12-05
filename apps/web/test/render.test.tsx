@@ -24,6 +24,7 @@ import { News } from '../src/views/News';
 import { Research } from '../src/views/Research';
 import { Shipyard } from '../src/views/Shipyard';
 import { StatusBar } from '../src/components/StatusBar';
+import { UpdateBanner } from '../src/components/UpdateBanner';
 import { I18nContext } from '../src/i18n/I18nContext';
 import { createI18n } from '../src/i18n/i18n';
 
@@ -183,6 +184,18 @@ describe('Ansichten rendern ohne Fehler', () => {
     expect(html).toContain(`Du stehst bis Tick ${late.state.tick + 10} unter Anfängerschutz`);
     expect(html).not.toContain('>Angriff</button>');
     expect(html).toContain('erreichbar nach Ende deines Anfängerschutzes');
+  });
+
+  it('Update-Hinweis: neue Version mit Link zum Neuladen und „Später“', () => {
+    const html = renderToStaticMarkup(<UpdateBanner update={{ version: '0.16.0', build: 'abc123' }} onDismiss={() => {}} />);
+    expect(html).toContain('role="status"');
+    expect(html).toContain('Version 0.16.0 ist verfügbar.');
+    expect(html).toContain('Dein Spielstand bleibt erhalten.');
+    expect(html).toContain('<a class="button primary" href="?v=abc123">Jetzt neu laden</a>');
+    expect(html).toContain('>Später</button>');
+    // Gleiche Versionsnummer, neuer Build: ohne Nummer
+    const same = renderToStaticMarkup(<UpdateBanner update={{ version: '0.0.0-test', build: 'other' }} onDismiss={() => {}} />);
+    expect(same).toContain('Eine neue Version ist verfügbar.');
   });
 
   it('NewGame', () => {

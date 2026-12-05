@@ -589,6 +589,15 @@ export const de = {
     launch: 'Flotte entsenden',
   },
 
+  update: {
+    label: 'Neue Version',
+    title: 'Eine neue Version ist verfügbar.',
+    titleVersion: (version: N) => `Version ${version} ist verfügbar.`,
+    body: 'Lade die Seite neu, um sie zu nutzen. Dein Spielstand bleibt erhalten.',
+    reload: 'Jetzt neu laden',
+    later: 'Später',
+  },
+
   news: {
     intro: 'Was sich im Spiel geändert hat, neueste Version zuerst.',
     newBadge: 'neu',
@@ -596,6 +605,13 @@ export const de = {
     version: (version: string, date: string) => `Version ${version} · ${date}`,
     latest: 'aktuell',
     entries: {
+      '0.16.0': {
+        title: 'Hinweis auf neue Versionen',
+        items: [
+          'Erscheint eine neue Version, während das Spiel offen ist, zeigt ein Hinweis oben auf der Seite einen Link zum Neuladen. Dein Spielstand bleibt dabei erhalten.',
+          '„Später“ blendet den Hinweis bis zur nächsten neuen Version aus.',
+        ],
+      },
       '0.15.0': {
         title: 'Racherecht',
         items: [

@@ -29,6 +29,7 @@ The idea comes from classic browser games of the early 2000s. Names, texts and g
   - help with search
   - catch-up bonus for late joiners
 - **Interface:**
+  - notice with a reload link when a new version is published
   - German and English, four colour themes
   - desktop and smartphone layouts
   - game saved in the browser
@@ -94,7 +95,7 @@ npm run build -w apps/web   # output in apps/web/dist
 
 ### Web interface on GitHub Pages
 
-The workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) publishes the web interface when a **version tag** is pushed. It runs typecheck and unit tests, builds and deploys to GitHub Pages. Ordinary pushes to `master` do not deploy. The build uses relative paths, so it works under any repository name.
+The workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) publishes the web interface when a **version tag** is pushed. It runs typecheck and unit tests, builds and deploys to GitHub Pages. Ordinary pushes to `master` do not deploy. The build uses relative paths, so it works under any repository name. Players who have the game open get a notice with a reload link a few minutes after a deploy (the build writes `version.json`, which the client checks).
 
 ```sh
 git tag v0.13.0              # must match the version in package.json, otherwise the workflow fails

@@ -93,6 +93,15 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
     test.use({ viewport: { width, height: 800 } });
     test.skip(({ browserName }) => !(WIDTHS[browserName as keyof typeof WIDTHS] as readonly number[] | undefined)?.includes(width), 'andere Engine');
 
+    test('Update-Hinweis passt auf den Bildschirm, Start und Spiel', async ({ page }) => {
+      await page.route('**/version.json*', (route) => route.fulfill({ json: { version: '9.9.9', build: 'e2e-new-build' } }));
+      await startGame(page);
+      const banner = page.getByRole('status', { name: 'Neue Version' });
+      await expect(banner).toBeVisible();
+      await expectMobileLayout(page, width, 'Update-Hinweis im Spiel');
+      await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-31-update.png` });
+    });
+
     test('Galaxie mit Racherecht passt auf den Bildschirm', async ({ page }) => {
       await loadSession(page, attackedSession().session);
       await tab(page, 'Galaxie').tap();

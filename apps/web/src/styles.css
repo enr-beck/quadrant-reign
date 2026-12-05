@@ -58,6 +58,13 @@ button, select, input {
   padding: 0.25rem 0.6rem;
 }
 button { cursor: pointer; }
+/* Links, die wie Knöpfe aussehen (z. B. „Jetzt neu laden“) */
+a.button { display: inline-flex; align-items: center; font: inherit; text-decoration: none; color: var(--text); background: var(--control-bg); border: 1px solid var(--control-border); border-radius: 3px; padding: 0.25rem 0.6rem; }
+a.button.primary { background: var(--primary-bg); border-color: var(--accent); color: var(--primary-text); }
+a.button:hover { border-color: var(--accent); }
+.update-banner { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding: 0.6rem 1rem; background: var(--bg-panel); border-bottom: 2px solid var(--warn); color: var(--text); }
+.update-banner strong { color: var(--warn); }
+.update-actions { display: flex; gap: 0.4rem; }
 /* Auswahlfelder selbst gestalten: Safari (v. a. iOS) zeichnet sie sonst im eigenen grauen Stil.
    Pfeil aus zwei Verläufen in Theme-Farbe statt Grafik. */
 select {
@@ -188,7 +195,7 @@ mark { background: var(--highlight-row); color: var(--accent-strong); border-rad
 
 /* Touch-Geräte: Bedienelemente groß genug für Finger */
 @media (pointer: coarse) {
-  button, select, input:not([type='radio']):not([type='checkbox']) { min-height: 40px; }
+  button, select, a.button, input:not([type='radio']):not([type='checkbox']) { min-height: 40px; }
   /* iOS-Safari zoomt beim Antippen in Eingabefelder mit weniger als 16 px Schrift */
   select, textarea, input:not([type='radio']):not([type='checkbox']) { font-size: 16px; }
   /* Pfeiltasten in Zahlenfeldern sind auf Touch-Geräten nutzlos und kosten Platz */

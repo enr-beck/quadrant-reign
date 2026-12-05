@@ -94,7 +94,7 @@ Reports collect everything that happened to your empire. Filter by combat, espio
 
 ![Help with topics and search](screenshots/11-help.png)
 
-The *Help* tab explains every rule with the game's current numbers and has a full-text search. *News* lists what changed in each version.
+The *Help* tab explains every rule with the game's current numbers and has a full-text search. *News* lists what changed in each version. If a new version is published while the game is open, a notice at the top of the page offers a link to reload; your game is kept.
 
 ## On a smartphone
 

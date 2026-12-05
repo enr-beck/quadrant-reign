@@ -1,8 +1,42 @@
+import { readFileSync } from 'node:fs';
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
+
+/**
+ * Kennung dieses Builds. Der Client kennt sie eingebaut (__APP_VERSION__, __APP_BUILD__) und vergleicht sie
+ * mit `version.json` auf dem Server, um neue Versionen zu bemerken. Im CI ist `build` der Commit, lokal ein
+ * Zeitstempel beim Start von Vite.
+ */
+const rootPackage = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as { version: string };
+const BUILD_INFO = {
+  version: rootPackage.version,
+  build: process.env.GITHUB_SHA?.slice(0, 12) ?? `local-${Date.now().toString(36)}`,
+};
+
+/** Legt `version.json` in den Build und liefert sie auch im Dev-Server aus. */
+function versionFile(): Plugin {
+  const body = JSON.stringify(BUILD_INFO);
+  return {
+    name: 'quadrant-reign-version-file',
+    configureServer(server) {
+      server.middlewares.use('/version.json', (_req, res) => {
+        res.setHeader('Content-Type', 'application/json');
+        res.setHeader('Cache-Control', 'no-store');
+        res.end(body);
+      });
+    },
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'version.json', source: body });
+    },
+  };
+}
 
 export default defineConfig({
   // Relative Pfade: Der Build läuft unter jedem Unterpfad, z. B. GitHub Pages (https://<name>.github.io/<repo>/)
   base: './',
-  plugins: [react()],
+  plugins: [react(), versionFile()],
+  define: {
+    __APP_VERSION__: JSON.stringify(BUILD_INFO.version),
+    __APP_BUILD__: JSON.stringify(BUILD_INFO.build),
+  },
 });

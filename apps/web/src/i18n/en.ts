@@ -558,6 +558,15 @@ export const en: Messages = {
     launch: 'Launch fleet',
   },
 
+  update: {
+    label: 'New version',
+    title: 'A new version is available.',
+    titleVersion: (version: N) => `Version ${version} is available.`,
+    body: 'Reload the page to use it. Your game is kept.',
+    reload: 'Reload now',
+    later: 'Later',
+  },
+
   news: {
     intro: 'What has changed in the game, newest version first.',
     newBadge: 'new',
@@ -565,6 +574,13 @@ export const en: Messages = {
     version: (version: string, date: string) => `Version ${version} · ${date}`,
     latest: 'current',
     entries: {
+      '0.16.0': {
+        title: 'Notice about new versions',
+        items: [
+          'If a new version comes out while the game is open, a notice at the top of the page offers a link to reload. Your game is kept.',
+          '“Later” hides the notice until the next new version.',
+        ],
+      },
       '0.15.0': {
         title: 'Right of revenge',
         items: [

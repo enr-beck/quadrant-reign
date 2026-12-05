@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { SettingsMenu } from './components/SettingsMenu';
 import { StatusBar } from './components/StatusBar';
+import { UpdateBanner } from './components/UpdateBanner';
 import { defaultServerUrl } from './game/online';
 import { browserStorage, useLocalGame, type GameApi } from './game/useGame';
 import { useOnlineGame } from './game/useOnlineGame';
 import { I18nContext, useI18n } from './i18n/I18nContext';
 import { createI18n } from './i18n/i18n';
 import { hasUnseenNews, LATEST_VERSION, loadSeenVersion, markNewsSeen } from './news';
+import { useUpdateCheck } from './update';
 import { useSettings } from './useSettings';
 import { TAB_IDS, type Navigate, type TabId } from './tabs';
 import { Galaxy } from './views/Galaxy';
@@ -46,8 +48,10 @@ const DEFAULT_SERVER_URL = defaultServerUrl(
 export function App() {
   const [settings, setSettings] = useSettings();
   const i18n = useMemo(() => createI18n(settings.language), [settings.language]);
+  const { update, dismiss } = useUpdateCheck();
   return (
     <I18nContext.Provider value={i18n}>
+      {update && <UpdateBanner update={update} onDismiss={dismiss} />}
       <Game settingsMenu={<SettingsMenu settings={settings} onChange={setSettings} />} />
     </I18nContext.Provider>
   );

@@ -4,6 +4,18 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Every completed phase from [planning/plan.md](planning/plan.md) is a version `0.<phase>.0`. Smaller changes between two phases belong to the previous version. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.16.0] - 2026-12-05
+
+### Added
+- **Update notice:** if a new version is published while the game is open, a bar at the top of the page says so and offers a “Reload now” link. The game is kept.
+  - The bar stays visible while scrolling and appears on the start screen and in the game.
+  - “Later” hides it until the next new version.
+  - The client checks on start, every 5 minutes, when the tab becomes visible again and when the browser comes back online.
+
+### Technical
+- The build writes `version.json` (`version` from `package.json`, `build` = commit in CI, timestamp locally) and embeds the same values as `__APP_VERSION__` / `__APP_BUILD__`. The Vite dev server serves the file too.
+- The client fetches it with `cache: 'no-store'` and a unique query. The reload link points to `?v=<build>`, which bypasses a cached `index.html` (GitHub Pages caches HTML for up to 10 minutes).
+
 ## [0.15.0] - 2026-12-05
 
 ### Added
