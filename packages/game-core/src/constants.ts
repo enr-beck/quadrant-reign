@@ -106,31 +106,31 @@ export const BUILDINGS: Readonly<Record<BuildingId, BuildingDef>> = {
     id: 'spaceport',
     costCredits: 2_000,
     costTitanium: 100,
-    buildTicks: 3,
+    buildTicks: 6,
   },
   titaniumMine: {
     id: 'titaniumMine',
     costCredits: 2_500,
     costTitanium: 0,
-    buildTicks: 3,
+    buildTicks: 6,
   },
   dock: {
     id: 'dock',
     costCredits: 1_500,
     costTitanium: 300,
-    buildTicks: 2,
+    buildTicks: 4,
   },
   scoutStation: {
     id: 'scoutStation',
     costCredits: 3_000,
     costTitanium: 400,
-    buildTicks: 4,
+    buildTicks: 8,
   },
   constructionHall: {
     id: 'constructionHall',
     costCredits: 3_000,
     costTitanium: 500,
-    buildTicks: 4,
+    buildTicks: 8,
   },
 };
 
@@ -180,70 +180,70 @@ const NO_COMBAT = { attack: 0, defense: 0 };
 export const SHIPS: Readonly<Record<ShipTypeId, ShipDef>> = {
   // Terraner – ausgewogen
   terranPatrolFighter: combat('terranPatrolFighter', 'terran', {
-    attack: 4, defense: 4, ...NO_SPY, costCredits: 1_500, costTitanium: 100, buildTicks: 2,
+    attack: 4, defense: 4, ...NO_SPY, costCredits: 1_500, costTitanium: 100, buildTicks: 4,
   }),
   terranFrigate: combat('terranFrigate', 'terran', {
-    attack: 9, defense: 10, ...NO_SPY, costCredits: 4_000, costTitanium: 400, buildTicks: 4,
+    attack: 9, defense: 10, ...NO_SPY, costCredits: 4_000, costTitanium: 400, buildTicks: 8,
   }),
   terranDestroyer: combat('terranDestroyer', 'terran', {
-    attack: 20, defense: 20, ...NO_SPY, costCredits: 9_000, costTitanium: 1_000, buildTicks: 6,
+    attack: 20, defense: 20, ...NO_SPY, costCredits: 9_000, costTitanium: 1_000, buildTicks: 12,
   }),
   terranBattlecruiser: combat('terranBattlecruiser', 'terran', {
-    attack: 45, defense: 45, ...NO_SPY, costCredits: 20_000, costTitanium: 2_500, buildTicks: 8,
+    attack: 45, defense: 45, ...NO_SPY, costCredits: 20_000, costTitanium: 2_500, buildTicks: 16,
   }),
   terranShadowRunner: spy('terranShadowRunner', 'terran', {
-    ...NO_COMBAT, spyAttack: 5, spyDefense: 5, costCredits: 2_500, costTitanium: 200, buildTicks: 3,
+    ...NO_COMBAT, spyAttack: 5, spyDefense: 5, costCredits: 2_500, costTitanium: 200, buildTicks: 6,
   }),
 
   // Drakoniden – angriffsstark
   drakonidClawFighter: combat('drakonidClawFighter', 'drakonid', {
-    attack: 6, defense: 3, ...NO_SPY, costCredits: 1_600, costTitanium: 120, buildTicks: 2,
+    attack: 6, defense: 3, ...NO_SPY, costCredits: 1_600, costTitanium: 120, buildTicks: 4,
   }),
   drakonidScaleFrigate: combat('drakonidScaleFrigate', 'drakonid', {
-    attack: 12, defense: 8, ...NO_SPY, costCredits: 4_200, costTitanium: 450, buildTicks: 4,
+    attack: 12, defense: 8, ...NO_SPY, costCredits: 4_200, costTitanium: 450, buildTicks: 8,
   }),
   drakonidFlameCruiser: combat('drakonidFlameCruiser', 'drakonid', {
-    attack: 26, defense: 16, ...NO_SPY, costCredits: 9_500, costTitanium: 1_100, buildTicks: 6,
+    attack: 26, defense: 16, ...NO_SPY, costCredits: 9_500, costTitanium: 1_100, buildTicks: 12,
   }),
   drakonidWyrmDreadnought: combat('drakonidWyrmDreadnought', 'drakonid', {
-    attack: 58, defense: 36, ...NO_SPY, costCredits: 21_000, costTitanium: 2_700, buildTicks: 8,
+    attack: 58, defense: 36, ...NO_SPY, costCredits: 21_000, costTitanium: 2_700, buildTicks: 16,
   }),
   drakonidMistStalker: spy('drakonidMistStalker', 'drakonid', {
-    ...NO_COMBAT, spyAttack: 4, spyDefense: 4, costCredits: 2_500, costTitanium: 200, buildTicks: 3,
+    ...NO_COMBAT, spyAttack: 4, spyDefense: 4, costCredits: 2_500, costTitanium: 200, buildTicks: 6,
   }),
 
   // Eloniden – leichte Kampfschiffe, starke Spionage
   elonidLightGlider: combat('elonidLightGlider', 'elonid', {
-    attack: 3, defense: 4, ...NO_SPY, costCredits: 1_400, costTitanium: 90, buildTicks: 2,
+    attack: 3, defense: 4, ...NO_SPY, costCredits: 1_400, costTitanium: 90, buildTicks: 4,
   }),
   elonidPrismFrigate: combat('elonidPrismFrigate', 'elonid', {
-    attack: 8, defense: 9, ...NO_SPY, costCredits: 3_800, costTitanium: 380, buildTicks: 4,
+    attack: 8, defense: 9, ...NO_SPY, costCredits: 3_800, costTitanium: 380, buildTicks: 8,
   }),
   elonidSpectralCruiser: combat('elonidSpectralCruiser', 'elonid', {
-    attack: 18, defense: 19, ...NO_SPY, costCredits: 8_600, costTitanium: 950, buildTicks: 6,
+    attack: 18, defense: 19, ...NO_SPY, costCredits: 8_600, costTitanium: 950, buildTicks: 12,
   }),
   elonidStarArk: combat('elonidStarArk', 'elonid', {
-    attack: 40, defense: 42, ...NO_SPY, costCredits: 19_000, costTitanium: 2_400, buildTicks: 8,
+    attack: 40, defense: 42, ...NO_SPY, costCredits: 19_000, costTitanium: 2_400, buildTicks: 16,
   }),
   elonidWhisperScout: spy('elonidWhisperScout', 'elonid', {
-    ...NO_COMBAT, spyAttack: 7, spyDefense: 6, costCredits: 2_500, costTitanium: 200, buildTicks: 3,
+    ...NO_COMBAT, spyAttack: 7, spyDefense: 6, costCredits: 2_500, costTitanium: 200, buildTicks: 6,
   }),
 
   // Tech-Kollektiv – schwächere Einzelschiffe, dafür billig (Rassenrabatt)
   collectiveDrone: combat('collectiveDrone', 'collective', {
-    attack: 3, defense: 3, ...NO_SPY, costCredits: 1_500, costTitanium: 100, buildTicks: 2,
+    attack: 3, defense: 3, ...NO_SPY, costCredits: 1_500, costTitanium: 100, buildTicks: 4,
   }),
   collectiveSwarmFighter: combat('collectiveSwarmFighter', 'collective', {
-    attack: 7, defense: 7, ...NO_SPY, costCredits: 4_000, costTitanium: 400, buildTicks: 4,
+    attack: 7, defense: 7, ...NO_SPY, costCredits: 4_000, costTitanium: 400, buildTicks: 8,
   }),
   collectiveMonolith: combat('collectiveMonolith', 'collective', {
-    attack: 15, defense: 17, ...NO_SPY, costCredits: 9_000, costTitanium: 1_000, buildTicks: 6,
+    attack: 15, defense: 17, ...NO_SPY, costCredits: 9_000, costTitanium: 1_000, buildTicks: 12,
   }),
   collectiveConstructColossus: combat('collectiveConstructColossus', 'collective', {
-    attack: 34, defense: 38, ...NO_SPY, costCredits: 20_000, costTitanium: 2_500, buildTicks: 8,
+    attack: 34, defense: 38, ...NO_SPY, costCredits: 20_000, costTitanium: 2_500, buildTicks: 16,
   }),
   collectiveProbeNode: spy('collectiveProbeNode', 'collective', {
-    ...NO_COMBAT, spyAttack: 4, spyDefense: 5, costCredits: 2_500, costTitanium: 200, buildTicks: 3,
+    ...NO_COMBAT, spyAttack: 4, spyDefense: 5, costCredits: 2_500, costTitanium: 200, buildTicks: 6,
   }),
 };
 
@@ -254,7 +254,7 @@ export const SHIPS: Readonly<Record<ShipTypeId, ShipDef>> = {
 export const RESEARCH_BASE_COST = 150_000;
 /** Jede abgeschlossene Forschungsstufe erhöht die Kosten aller Forschungen um diesen Anteil der Basis. */
 export const RESEARCH_COST_GROWTH_PER_LEVEL = 0.1;
-export const RESEARCH_DURATION_TICKS = 12;
+export const RESEARCH_DURATION_TICKS = 24;
 
 export const RESEARCH: Readonly<Record<ResearchId, ResearchDef>> = {
   weaponTech: {
@@ -382,10 +382,17 @@ export const SCORE_PER_SHIP_POINT = 0.25;
 // KI (Phase 2)
 // ---------------------------------------------------------------------------
 
-/** Anzahl Quadranten, die die KI auf einmal annektiert. */
-export const AI_ANNEX_BATCH = 5;
-/** Maximale Anzahl Gebäude, die die KI pro Zug in Auftrag gibt. */
-export const AI_MAX_BUILDINGS_PER_TURN = 10;
+/**
+ * Die KI annektiert, sobald weniger freie Quadranten übrig sind als dieser Anteil ihrer Quadranten
+ * (sie wartet nicht, bis alles bebaut ist).
+ */
+export const AI_ANNEX_FREE_SHARE = 0.05;
+/** Höchstens so viele neue Quadranten pro Zug, als Anteil der eigenen Quadranten. */
+export const AI_ANNEX_MAX_GROWTH_PER_TURN = 0.1;
+/** Die KI spart auf Forschung, sobald sie höchstens so viele Ticks an Credits-Einnahmen kostet. */
+export const AI_RESEARCH_SAVING_TICKS = 10;
+/** Höchstens so viele Bauaufträge (je einer pro Gebäudetyp) pro Zug. */
+export const AI_MAX_BUILD_ORDERS_PER_TURN = 5;
 /** Anteil der eigenen Kampfschiffe, die die KI auf einen Angriff schickt. */
 export const AI_ATTACK_FLEET_SHARE = 0.8;
 /** Anteil der eigenen Spionageschiffe, die die KI auf eine Mission schickt. */
@@ -408,6 +415,7 @@ const BASE_AI_PROFILE: AiProfile = {
   fleetPowerPerQuadrant: 10,
   spiesPerQuadrant: 0.2,
   shipBudgetShare: 0.5,
+  annexBudgetShare: 0.8,
   spyChancePerTick: 0.15,
   attackChancePerTick: 0.15,
   attackMargin: 1.3,

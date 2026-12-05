@@ -6,10 +6,12 @@
 import { applyAction, validateAction } from './actions';
 import { getDefensePower, getFleetAttackPower } from './combat';
 import {
-  AI_ANNEX_BATCH,
+  AI_ANNEX_FREE_SHARE,
+  AI_ANNEX_MAX_GROWTH_PER_TURN,
   AI_ATTACK_FLEET_SHARE,
-  AI_MAX_BUILDINGS_PER_TURN,
+  AI_MAX_BUILD_ORDERS_PER_TURN,
   AI_PROFILES,
+  AI_RESEARCH_SAVING_TICKS,
   AI_SPY_MISSION_THRESHOLDS,
   AI_SPY_SHARE_PER_MISSION,
   BUILDING_IDS,
@@ -17,10 +19,12 @@ import {
   SHIPS,
 } from './constants';
 import { getAvailableSpies, getSpyShipType } from './espionage';
-import { floorSafe } from './math';
+import { ceilSafe, floorSafe } from './math';
+import { getMaxCount, type CountedAction } from './maxCount';
 import {
   getAnnexCost,
   getBuildingCost,
+  getCreditsPerTick,
   getFreeQuadrants,
   getResearchCost,
   getShipCapacity,
@@ -28,6 +32,7 @@ import {
   getUsedCapacity,
 } from './modifiers';
 import { checkCanAttack, checkCanSpy } from './protection';
+import { REASONS } from './reasons';
 import { nextFloat } from './rng';
 import { getSortedEmpireIds } from './state';
 import type {
@@ -68,6 +73,25 @@ function spendable(empire: Empire, profile: AiProfile): number {
   return Math.max(0, empire.resources.credits - profile.reserveCredits);
 }
 
+/**
+ * Größte gültige Anzahl für die Aktion, höchstens `limit` und mit Credits-Kosten innerhalb von `budget`.
+ * Sucht über validateAction, damit die KI dieselben Regeln einhält wie Spieler.
+ */
+function affordableCount<A extends CountedAction>(
+  state: GameState,
+  action: A,
+  limit: number,
+  budget: number,
+  creditsFor: (count: number) => number,
+): number {
+  if (limit < 1) return 0;
+  return getMaxCount(
+    (a: A) =>
+      a.count > limit || creditsFor(a.count) > budget ? { ok: false, reason: REASONS.INVALID_COUNT } : validateAction(state, a),
+    action,
+  );
+}
+
 /** Kampfschiffe der eigenen Rasse, vom stärksten zum schwächsten. */
 function combatShipsByStrength(empire: Empire): ShipTypeId[] {
   return SHIP_TYPE_IDS.filter((id) => SHIPS[id].race === empire.race && SHIPS[id].kind === 'combat').sort(
@@ -94,10 +118,13 @@ function allCombatShips(empire: Empire): ShipCounts {
 // Einzelentscheidungen (je eine Funktion, gut testbar)
 // ---------------------------------------------------------------------------
 
-/** Baut Gebäude nach dem Ziel-Mix des Profils (größtes Defizit zuerst). */
+/**
+ * Baut Gebäude nach dem Ziel-Mix des Profils: je Auftrag den Typ mit dem größten Defizit,
+ * so viele wie Defizit, freie Quadranten und Budget erlauben.
+ */
 export function aiBuild(state: GameState, id: EmpireId, profile: AiProfile): GameState {
   let s = state;
-  for (let i = 0; i < AI_MAX_BUILDINGS_PER_TURN; i++) {
+  for (let i = 0; i < AI_MAX_BUILD_ORDERS_PER_TURN; i++) {
     const e = empireOf(s, id);
     if (getFreeQuadrants(e) <= 0) break;
 
@@ -113,21 +140,39 @@ export function aiBuild(state: GameState, id: EmpireId, profile: AiProfile): Gam
     }
     if (!best) break;
 
-    const cost = getBuildingCost(best, 1);
-    if (spendable(e, profile) < cost.credits) break;
-    const next = tryApply(s, { type: 'BUILD', empireId: id, building: best, count: 1 });
-    if (next === s) break;
-    s = next;
+    const building = best;
+    const action = { type: 'BUILD', empireId: id, building, count: 1 } as const;
+    const count = affordableCount(s, action, ceilSafe(bestDeficit), spendable(e, profile), (n) => getBuildingCost(building, n).credits);
+    if (count <= 0) break;
+    s = applyAction(s, { ...action, count });
   }
   return s;
 }
 
-/** Annektiert neue Quadranten, wenn alle bebaut sind und genug Credits vorhanden sind. */
+/**
+ * Annektiert neue Quadranten, sobald kaum noch freie übrig sind – auch während noch gebaut wird.
+ * Ausgegeben wird höchstens annexBudgetShare der verfügbaren Credits, und pro Zug wächst das
+ * Imperium um höchstens AI_ANNEX_MAX_GROWTH_PER_TURN. Spart die KI gerade auf eine Forschung
+ * (siehe researchSavings), bleiben deren Kosten unangetastet.
+ */
 export function aiAnnex(state: GameState, id: EmpireId, profile: AiProfile): GameState {
   const e = empireOf(state, id);
-  if (getFreeQuadrants(e) > 0 || e.buildQueue.length > 0) return state;
-  if (spendable(e, profile) < getAnnexCost(e, AI_ANNEX_BATCH)) return state;
-  return tryApply(state, { type: 'ANNEX_QUADRANTS', empireId: id, count: AI_ANNEX_BATCH });
+  if (getFreeQuadrants(e) >= e.quadrants * AI_ANNEX_FREE_SHARE) return state;
+  const action = { type: 'ANNEX_QUADRANTS', empireId: id, count: 1 } as const;
+  const limit = Math.max(1, floorSafe(e.quadrants * AI_ANNEX_MAX_GROWTH_PER_TURN));
+  const researchSavings = isSavingForResearch(e) ? getResearchCost(e) : 0;
+  const budget = Math.max(0, spendable(e, profile) - researchSavings) * profile.annexBudgetShare;
+  const count = affordableCount(state, action, limit, budget, (n) => getAnnexCost(e, n));
+  return count > 0 ? applyAction(state, { ...action, count }) : state;
+}
+
+/**
+ * Die KI spart auf eine Forschung, wenn keine läuft und die Kosten höchstens
+ * AI_RESEARCH_SAVING_TICKS Ticks an Credits-Einnahmen entsprechen. Früh im Spiel ist Forschung
+ * im Verhältnis teuer; dann geht Expansion vor.
+ */
+export function isSavingForResearch(empire: Empire): boolean {
+  return !empire.activeResearch && getResearchCost(empire) <= getCreditsPerTick(empire) * AI_RESEARCH_SAVING_TICKS;
 }
 
 /** Wählt die Forschung mit dem niedrigsten Level (bei Gleichstand nach Profil-Priorität). */
@@ -249,14 +294,17 @@ export function aiAttack(state: GameState, id: EmpireId, profile: AiProfile): Ga
 // Einstieg
 // ---------------------------------------------------------------------------
 
-/** Ein vollständiger KI-Zug für ein Imperium. Reihenfolge: Ausbau → Expansion → Forschung → Schiffe → Spionage → Angriff. */
+/**
+ * Ein vollständiger KI-Zug für ein Imperium. Reihenfolge: Ausbau → Forschung → Schiffe → Expansion
+ * → Spionage → Angriff. Expansion kommt nach Forschung und Flotte, damit sie nicht alles aufbraucht.
+ */
 export function runAiTurn(state: GameState, id: EmpireId): GameState {
   const profile = AI_PROFILES[empireOf(state, id).race];
   let s = state;
   s = aiBuild(s, id, profile);
-  s = aiAnnex(s, id, profile);
   s = aiResearch(s, id, profile);
   s = aiBuildShips(s, id, profile);
+  s = aiAnnex(s, id, profile);
   s = aiSpy(s, id, profile);
   s = aiAttack(s, id, profile);
   return s;

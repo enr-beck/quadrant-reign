@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { applyAction, validateAction } from '../src/actions';
 import { REASONS } from '../src/reasons';
-import { RESEARCH_DURATION_TICKS, STARTING_CREDITS, STARTING_TITANIUM } from '../src/constants';
+import { BUILDINGS, RESEARCH_DURATION_TICKS, SHIPS, STARTING_CREDITS, STARTING_TITANIUM } from '../src/constants';
 import { getShipCapacity } from '../src/modifiers';
 import { createInitialState, updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
@@ -64,7 +64,7 @@ describe('BUILD', () => {
   it('reiht Auftrag ein und zieht Kosten sofort ab', () => {
     const s = applyAction(newGame(), { type: 'BUILD', empireId: P, building: 'dock', count: 3 });
     const e = s.empires[P]!;
-    expect(e.buildQueue).toEqual([{ building: 'dock', count: 3, ticksLeft: 2 }]);
+    expect(e.buildQueue).toEqual([{ building: 'dock', count: 3, ticksLeft: BUILDINGS.dock.buildTicks }]);
     expect(e.resources).toEqual({ credits: STARTING_CREDITS - 4500, titanium: STARTING_TITANIUM - 900 });
     expect(e.buildings.dock).toBe(0);
   });
@@ -117,14 +117,14 @@ describe('BUILD_SHIPS', () => {
       type: 'BUILD_SHIPS', empireId: P, shipType: 'collectiveSwarmFighter', count: 2,
     });
     const e = s.empires[P]!;
-    expect(e.shipQueue).toEqual([{ shipType: 'collectiveSwarmFighter', count: 2, ticksLeft: 4 }]);
+    expect(e.shipQueue).toEqual([{ shipType: 'collectiveSwarmFighter', count: 2, ticksLeft: SHIPS.collectiveSwarmFighter.buildTicks }]);
     expect(e.resources).toEqual({ credits: STARTING_CREDITS - 5200, titanium: STARTING_TITANIUM - 520 });
   });
 
   it('nutzt die verkürzte Bauzeit durch Modulare Werften', () => {
     const base = updateEmpire(newGame(), P, (e) => ({ ...e, research: { ...e.research, modularShipyards: 2 } }));
     const s = applyAction(base, { type: 'BUILD_SHIPS', empireId: P, shipType: 'terranDestroyer', count: 1 });
-    expect(s.empires[P]!.shipQueue[0]!.ticksLeft).toBe(4);
+    expect(s.empires[P]!.shipQueue[0]!.ticksLeft).toBe(SHIPS.terranDestroyer.buildTicks - 2);
   });
 
   it('lehnt Schiffe einer fremden Rasse ab', () => {
@@ -188,8 +188,8 @@ describe('Bauschleifen – Zusammenfassen', () => {
     for (let i = 0; i < 3; i++) s = applyAction(s, { type: 'BUILD', empireId: P, building: 'spaceport', count: 1 });
     s = applyAction(s, { type: 'BUILD', empireId: P, building: 'dock', count: 2 });
     expect(s.empires[P]!.buildQueue).toEqual([
-      { building: 'spaceport', count: 3, ticksLeft: 3 },
-      { building: 'dock', count: 2, ticksLeft: 2 },
+      { building: 'spaceport', count: 3, ticksLeft: BUILDINGS.spaceport.buildTicks },
+      { building: 'dock', count: 2, ticksLeft: BUILDINGS.dock.buildTicks },
     ]);
   });
 
@@ -198,20 +198,21 @@ describe('Bauschleifen – Zusammenfassen', () => {
     s = advanceTick(s);
     s = applyAction(s, { type: 'BUILD', empireId: P, building: 'spaceport', count: 1 });
     expect(s.empires[P]!.buildQueue).toEqual([
-      { building: 'spaceport', count: 1, ticksLeft: 2 },
-      { building: 'spaceport', count: 1, ticksLeft: 3 },
+      { building: 'spaceport', count: 1, ticksLeft: BUILDINGS.spaceport.buildTicks - 1 },
+      { building: 'spaceport', count: 1, ticksLeft: BUILDINGS.spaceport.buildTicks },
     ]);
   });
 
   it('Schiffsaufträge mit gleicher Restlaufzeit werden zusammengefasst – auch über Ticks hinweg', () => {
-    // Zerstörer: 6 Ticks. Nach 2 Ticks verkürzen Modulare Werften (Stufe 2) neue Aufträge auf 4 Ticks.
+    // Nach 2 Ticks verkürzen Modulare Werften (Stufe 2) neue Aufträge um 2 Ticks: gleiche Restlaufzeit.
+    const full = SHIPS.terranDestroyer.buildTicks;
     let s = withCredits(newGame(), 1_000_000, 1_000_000);
     s = applyAction(s, { type: 'BUILD_SHIPS', empireId: P, shipType: 'terranDestroyer', count: 1 });
     s = applyAction(s, { type: 'BUILD_SHIPS', empireId: P, shipType: 'terranDestroyer', count: 2 });
-    expect(s.empires[P]!.shipQueue).toEqual([{ shipType: 'terranDestroyer', count: 3, ticksLeft: 6 }]);
+    expect(s.empires[P]!.shipQueue).toEqual([{ shipType: 'terranDestroyer', count: 3, ticksLeft: full }]);
     s = advanceTick(advanceTick(s));
     s = updateEmpire(s, P, (e) => ({ ...e, research: { ...e.research, modularShipyards: 2 } }));
     s = applyAction(s, { type: 'BUILD_SHIPS', empireId: P, shipType: 'terranDestroyer', count: 1 });
-    expect(s.empires[P]!.shipQueue).toEqual([{ shipType: 'terranDestroyer', count: 4, ticksLeft: 4 }]);
+    expect(s.empires[P]!.shipQueue).toEqual([{ shipType: 'terranDestroyer', count: 4, ticksLeft: full - 2 }]);
   });
 });

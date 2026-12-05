@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { aiAnnex, aiBuild, chooseAttackFleet, chooseResearch, runAiTurns } from '../src/ai';
-import { AI_ANNEX_BATCH, AI_PROFILES, BUILDING_IDS, RACE_IDS, STARTING_QUADRANTS } from '../src/constants';
+import { aiAnnex, aiBuild, chooseAttackFleet, chooseResearch, isSavingForResearch, runAiTurns } from '../src/ai';
+import {
+  AI_ANNEX_FREE_SHARE,
+  AI_ANNEX_MAX_GROWTH_PER_TURN,
+  AI_PROFILES,
+  AI_RESEARCH_SAVING_TICKS,
+  BUILDING_IDS,
+  RACE_IDS,
+  STARTING_QUADRANTS,
+} from '../src/constants';
+import { getAnnexCost, getCreditsPerTick, getFreeQuadrants, getResearchCost } from '../src/modifiers';
 import { createInitialState, updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
 import type { GameState } from '../src/types';
@@ -47,14 +56,64 @@ describe('KI-Einzelentscheidungen', () => {
     expect(queue[0]!.building).toBe('spaceport');
   });
 
-  it('aiAnnex annektiert nur bei vollständig bebauten Quadranten', () => {
+  it('aiBuild füllt das Defizit in einem Auftrag statt Stück für Stück', () => {
     const s = createInitialState({ seed: 1, players: [{ name: 'KI', race: 'terran', isAI: true }] });
-    expect(aiAnnex(s, P, profile)).toBe(s);
-    const full = updateEmpire(s, P, (e) => ({
+    const queue = aiBuild(s, P, profile).empires[P]!.buildQueue;
+    // Start: 10 Häfen, Soll 0,4 × 50 = 20 → ein Auftrag über 10 Häfen
+    expect(queue[0]).toMatchObject({ building: 'spaceport', count: 10 });
+  });
+
+  /** Imperium mit `free` freien Quadranten und viel Geld, ohne laufende Forschung. */
+  function withFree(free: number, credits = 10_000_000): GameState {
+    const s = createInitialState({ seed: 1, players: [{ name: 'KI', race: 'terran', isAI: true }] });
+    return updateEmpire(s, P, (e) => ({
       ...e,
-      buildings: { ...e.buildings, spaceport: 20, titaniumMine: 10, dock: 5, scoutStation: 5, constructionHall: 10 },
+      resources: { ...e.resources, credits },
+      buildings: { ...e.buildings, spaceport: e.quadrants - free - e.buildings.titaniumMine },
     }));
-    expect(aiAnnex(full, P, profile).empires[P]!.quadrants).toBe(STARTING_QUADRANTS + AI_ANNEX_BATCH);
+  }
+
+  it('aiAnnex wartet, solange genug Quadranten frei sind', () => {
+    const free = Math.ceil(STARTING_QUADRANTS * AI_ANNEX_FREE_SHARE);
+    const s = withFree(free);
+    expect(getFreeQuadrants(s.empires[P]!)).toBe(free);
+    expect(aiAnnex(s, P, profile)).toBe(s);
+  });
+
+  it('aiAnnex annektiert schon vor dem letzten freien Quadranten, höchstens um den Wachstumsdeckel', () => {
+    const s = withFree(1);
+    const after = aiAnnex(s, P, profile).empires[P]!.quadrants;
+    expect(after).toBe(STARTING_QUADRANTS + Math.floor(STARTING_QUADRANTS * AI_ANNEX_MAX_GROWTH_PER_TURN));
+  });
+
+  it('aiAnnex gibt höchstens annexBudgetShare der verfügbaren Credits aus', () => {
+    // Forschung läuft, damit nicht gespart wird
+    const base = withFree(0, profile.reserveCredits + 10_000);
+    const s = updateEmpire(base, P, (e) => ({ ...e, activeResearch: { research: 'weaponTech', ticksLeft: 5 } }));
+    const before = s.empires[P]!;
+    const after = aiAnnex(s, P, profile).empires[P]!;
+    const bought = after.quadrants - before.quadrants;
+    expect(bought).toBeGreaterThan(0);
+    expect(getAnnexCost(before, bought)).toBeLessThanOrEqual(10_000 * profile.annexBudgetShare);
+    expect(getAnnexCost(before, bought + 1)).toBeGreaterThan(10_000 * profile.annexBudgetShare);
+  });
+
+  it('spart auf Forschung erst, wenn sie im Verhältnis zu den Einnahmen bezahlbar ist', () => {
+    const start = createInitialState({ seed: 1, players: [{ name: 'KI', race: 'terran', isAI: true }] }).empires[P]!;
+    expect(getResearchCost(start)).toBeGreaterThan(getCreditsPerTick(start) * AI_RESEARCH_SAVING_TICKS);
+    expect(isSavingForResearch(start)).toBe(false);
+    const rich = { ...start, buildings: { ...start.buildings, spaceport: 200 }, quadrants: 300 };
+    expect(isSavingForResearch(rich)).toBe(true);
+    expect(isSavingForResearch({ ...rich, activeResearch: { research: 'weaponTech', ticksLeft: 1 } })).toBe(false);
+  });
+
+  it('aiAnnex lässt beim Sparen die Forschungskosten unangetastet', () => {
+    const base = withFree(0, 0);
+    const s = updateEmpire(base, P, (e) => ({ ...e, quadrants: 300, buildings: { ...e.buildings, spaceport: 300 - e.buildings.titaniumMine } }));
+    const e = s.empires[P]!;
+    expect(isSavingForResearch(e)).toBe(true);
+    const justResearch = updateEmpire(s, P, (x) => ({ ...x, resources: { ...x.resources, credits: profile.reserveCredits + getResearchCost(e) } }));
+    expect(aiAnnex(justResearch, P, profile)).toBe(justResearch);
   });
 
   it('chooseResearch wählt das niedrigste Level, bei Gleichstand nach Priorität', () => {
@@ -86,8 +145,11 @@ describe('KI-Simulation (4 KI-Imperien, 300 Ticks)', () => {
     for (const e of s.events) if (e.id > seen) { types.add(e.type); seen = e.id; }
   }
 
-  it('alle Imperien wachsen über die Startgröße hinaus', () => {
-    for (const e of Object.values(final.empires)) expect(e.quadrants).toBeGreaterThan(STARTING_QUADRANTS);
+  it('alle Imperien wachsen über die Startgröße hinaus, im Schnitt auf mindestens das Vierfache', () => {
+    const empires = Object.values(final.empires);
+    for (const e of empires) expect(e.quadrants).toBeGreaterThan(STARTING_QUADRANTS);
+    const average = empires.reduce((sum, e) => sum + e.quadrants, 0) / empires.length;
+    expect(average).toBeGreaterThanOrEqual(4 * STARTING_QUADRANTS);
   });
 
   it('KI forscht, spioniert und kämpft', () => {

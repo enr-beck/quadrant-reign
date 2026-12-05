@@ -103,7 +103,7 @@ describe('Immutability – Phase 2 (KI, Kampf, Spionage)', () => {
       ],
     });
     const seen = new Set<string>();
-    for (let t = 0; t < 200; t++) {
+    for (let t = 0; t < 300; t++) {
       const frozen = deepFreeze(s);
       const snapshot = JSON.stringify(frozen);
       s = advanceTick(runAiTurns(frozen));

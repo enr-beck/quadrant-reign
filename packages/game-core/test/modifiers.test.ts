@@ -12,7 +12,7 @@ import {
   getTitaniumPerTick,
   getUsedCapacity,
 } from '../src/modifiers';
-import { STARTING_BUILDINGS } from '../src/constants';
+import { STARTING_BUILDINGS, SHIPS } from '../src/constants';
 import { makeEmpire } from './helpers';
 
 const buildings = (b: Partial<typeof STARTING_BUILDINGS>) => ({
@@ -126,10 +126,11 @@ describe('Schiffe', () => {
 
   it('Modulare Werften: −1 Tick je Level, minimal 1 Tick', () => {
     const e = makeEmpire('terran');
-    expect(getShipBuildTicks(e, 'terranDestroyer')).toBe(6);
+    const full = SHIPS.terranDestroyer.buildTicks;
+    expect(getShipBuildTicks(e, 'terranDestroyer')).toBe(full);
     e.research = { ...e.research, modularShipyards: 2 };
-    expect(getShipBuildTicks(e, 'terranDestroyer')).toBe(4);
-    e.research = { ...e.research, modularShipyards: 10 };
+    expect(getShipBuildTicks(e, 'terranDestroyer')).toBe(full - 2);
+    e.research = { ...e.research, modularShipyards: full + 5 };
     expect(getShipBuildTicks(e, 'terranDestroyer')).toBe(1);
   });
 });

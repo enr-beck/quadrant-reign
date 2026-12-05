@@ -267,11 +267,11 @@ export const en: Messages = {
   },
 
   shipyard: {
-    title: 'Shipyard',
+    combatTitle: 'Combat ships',
+    spyTitle: 'Spy ships',
     capacity: (used: N, total: N) => `Capacity ${used} / ${total}`,
     capacityLabel: 'Ship capacity',
     ship: 'Ship',
-    type: 'Type',
     attack: 'Att.',
     defense: 'Def.',
     spyAttack: 'Spy A.',
@@ -282,8 +282,6 @@ export const en: Messages = {
     away: 'Away',
     queued: 'Queued',
     count: 'Number',
-    combat: 'Combat',
-    spy: 'Spy',
     note: 'Costs include race and construction hall discounts. Ships in fleets and under construction also use capacity.',
   },
 

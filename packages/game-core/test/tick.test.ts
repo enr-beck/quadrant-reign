@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { applyAction } from '../src/actions';
-import { MAX_EVENTS_PER_EMPIRE, RESEARCH_DURATION_TICKS, STARTING_CREDITS, STARTING_TITANIUM } from '../src/constants';
+import { BUILDINGS, MAX_EVENTS_PER_EMPIRE, RESEARCH_DURATION_TICKS, SHIPS, STARTING_CREDITS, STARTING_TITANIUM } from '../src/constants';
 import { getCreditsPerTick, getResearchCost } from '../src/modifiers';
 import { createInitialState, updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
@@ -41,19 +41,20 @@ describe('advanceTick – Produktion', () => {
 
 describe('advanceTick – Gebäude-Bauschleife', () => {
   it('stellt Gebäude nach genau buildTicks fertig und loggt das', () => {
+    const buildTicks = BUILDINGS.spaceport.buildTicks;
     let s = applyAction(newGame(), { type: 'BUILD', empireId: P, building: 'spaceport', count: 2 });
-    s = ticks(s, 2);
+    s = ticks(s, buildTicks - 1);
     expect(s.empires[P]!.buildings.spaceport).toBe(10);
     expect(s.empires[P]!.buildQueue[0]!.ticksLeft).toBe(1);
     s = advanceTick(s);
     expect(s.empires[P]!.buildings.spaceport).toBe(12);
     expect(s.empires[P]!.buildQueue).toEqual([]);
-    expect(s.events.at(-1)).toMatchObject({ type: 'BUILDING_COMPLETED', building: 'spaceport', count: 2, tick: 3, empireId: P });
+    expect(s.events.at(-1)).toMatchObject({ type: 'BUILDING_COMPLETED', building: 'spaceport', count: 2, tick: buildTicks, empireId: P });
   });
 
   it('neue Gebäude produzieren erst ab dem Folgetick', () => {
     let s = applyAction(newGame(), { type: 'BUILD', empireId: P, building: 'spaceport', count: 2 });
-    s = ticks(s, 3);
+    s = ticks(s, BUILDINGS.spaceport.buildTicks);
     const before = s.empires[P]!.resources.credits;
     s = advanceTick(s);
     expect(s.empires[P]!.resources.credits - before).toBe(getCreditsPerTick(s.empires[P]!));
@@ -63,10 +64,11 @@ describe('advanceTick – Gebäude-Bauschleife', () => {
   it('mehrere Aufträge laufen parallel', () => {
     let s = applyAction(newGame(), { type: 'BUILD', empireId: P, building: 'dock', count: 1 });
     s = applyAction(s, { type: 'BUILD', empireId: P, building: 'scoutStation', count: 1 });
-    s = ticks(s, 2);
+    expect(BUILDINGS.dock.buildTicks).toBeLessThan(BUILDINGS.scoutStation.buildTicks);
+    s = ticks(s, BUILDINGS.dock.buildTicks);
     expect(s.empires[P]!.buildings.dock).toBe(1);
     expect(s.empires[P]!.buildings.scoutStation).toBe(0);
-    s = ticks(s, 2);
+    s = ticks(s, BUILDINGS.scoutStation.buildTicks - BUILDINGS.dock.buildTicks);
     expect(s.empires[P]!.buildings.scoutStation).toBe(1);
   });
 });
@@ -75,7 +77,7 @@ describe('advanceTick – Schiffs-Bauschleife', () => {
   it('stellt Schiffe fertig und addiert zu vorhandenen', () => {
     let s = updateEmpire(newGame(), P, (e) => ({ ...e, ships: { terranPatrolFighter: 3 } }));
     s = applyAction(s, { type: 'BUILD_SHIPS', empireId: P, shipType: 'terranPatrolFighter', count: 5 });
-    s = advanceTick(s);
+    s = ticks(s, SHIPS.terranPatrolFighter.buildTicks - 1);
     expect(s.empires[P]!.ships.terranPatrolFighter).toBe(3);
     s = advanceTick(s);
     expect(s.empires[P]!.ships.terranPatrolFighter).toBe(8);

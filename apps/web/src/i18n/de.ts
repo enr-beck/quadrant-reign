@@ -282,11 +282,11 @@ export const de = {
   },
 
   shipyard: {
-    title: 'Werft',
+    combatTitle: 'Kampfschiffe',
+    spyTitle: 'Spionageschiffe',
     capacity: (used: N, total: N) => `Kapazität ${used} / ${total}`,
     capacityLabel: 'Schiffskapazität',
     ship: 'Schiff',
-    type: 'Typ',
     attack: 'Angr.',
     defense: 'Vert.',
     spyAttack: 'Spio-A.',
@@ -297,8 +297,6 @@ export const de = {
     away: 'Unterwegs',
     queued: 'Im Bau',
     count: 'Anzahl',
-    combat: 'Kampf',
-    spy: 'Spionage',
     note: 'Kosten enthalten Rassen- und Konstruktionshallen-Rabatte. Schiffe in Flotten und im Bau belegen ebenfalls Kapazität.',
   },
 

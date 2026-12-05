@@ -322,6 +322,8 @@ export interface AiProfile {
   spiesPerQuadrant: number;
   /** Anteil der frei verfügbaren Credits, der pro Zug in Schiffe fließt, solange ein Ziel unterschritten ist */
   shipBudgetShare: number;
+  /** Anteil der frei verfügbaren Credits, der pro Zug in neue Quadranten fließt */
+  annexBudgetShare: number;
   /** Wahrscheinlichkeit pro Tick, eine Spionagemission zu starten */
   spyChancePerTick: number;
   /** Wahrscheinlichkeit pro Tick, einen Angriff zu prüfen */

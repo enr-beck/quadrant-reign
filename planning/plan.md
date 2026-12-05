@@ -121,8 +121,15 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 - Origin-Prüfung, Verbindungs- und Nachrichtenlimits, Beitrittslimit pro IP, Heartbeat.
 - Tokens nur gehasht gespeichert; TLS direkt im Server oder hinter einem Reverse-Proxy.
 
-### Phase 7: Benutzerkonten ⏳ (geplant, Voraussetzung für Phase 8)
-> Detailplan wird bei Beginn als `phase-7-accounts.md` angelegt.
+### Phase 7: Balancing & KI ✅ (abgeschlossen 2026-12-05)
+> Detailplan & Stand: [phase-7-balancing-ai.md](phase-7-balancing-ai.md)
+
+- KI expandiert schneller: annektiert, bevor alle Quadranten bebaut sind, und baut Gebäude in größeren Aufträgen.
+- Längere Bauzeiten: Gebäude, Schiffe und Forschung brauchen doppelt so viele Ticks.
+- Werft zeigt Kampf- und Spionageschiffe in getrennten Tabellen.
+
+### Phase 8: Benutzerkonten ⏳ (geplant, Voraussetzung für Phase 9)
+> Detailplan wird bei Beginn als `phase-8-accounts.md` angelegt.
 
 - Registrierung und Anmeldung (E-Mail + Passwort, Passwort-Hash mit scrypt/argon2), E-Mail-Bestätigung, Passwort vergessen.
 - Imperien gehören einem Konto statt einem Token; bestehende Token-Imperien lassen sich mit einem Konto verknüpfen. Anmeldung auf mehreren Geräten.
@@ -130,8 +137,8 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 - Datenschutz von Anfang an: Datensparsamkeit, Konto löschen, Datenexport (DSGVO).
 - Persistenz voraussichtlich mit einer Datenbank statt JSON-Datei (Konten, Sitzungen, später Zahlungen).
 
-### Phase 8: Premium-Account (Monetarisierung) ⏳ (geplant)
-> Detailplan wird bei Beginn als `phase-8-premium.md` angelegt.
+### Phase 9: Premium-Account (Monetarisierung) ⏳ (geplant)
+> Detailplan wird bei Beginn als `phase-9-premium.md` angelegt.
 
 **Ziel:** Ein kostenpflichtiger Premium-Status pro Konto, der zusätzliche Funktionen freischaltet. Bezahlt wird wahlweise als **Monatsabo** oder **tageweise** (z. B. Pässe für 1, 7 oder 30 Tage).
 
@@ -177,12 +184,9 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 ---
 
 ### Ideen-Backlog (Stand 2026-12-05, noch keine Phasen)
-Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer und eine eigene Plan-Datei. Die Gruppen A–C brauchen keine Konten und können auch vor Phase 7 kommen. D und E setzen Phase 7 (Konten) voraus.
+Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer und eine eigene Plan-Datei. Die Gruppen B–D brauchen keine Konten und können auch vor Phase 8 kommen. E setzt Phase 8 (Konten) voraus, ebenso der Handel zwischen Spielern in D.
 
-**A. Balancing & KI (klein, zuerst)**
-- KI ist zu langsam: Sie soll früher und mehr Quadranten kaufen. Werte gehören in `constants.ts`, mit Tests für das Wachstum der KI über N Ticks.
-- Längere Bauzeiten für Gebäude, Schiffe und Forschung. Nur ein Balancing-Schritt, aber die Tests mit festen Tickzahlen müssen mitgezogen werden.
-- Werft: Kampf- und Spionageschiffe getrennt darstellen (eigene Tabellen oder Unterreiter).
+**A. Balancing & KI** – umgesetzt als Phase 7.
 
 **B. Forschung ausbauen**
 - Forschungsbaum mit Voraussetzungen: Eine Technologie wird erst nach anderen freigeschaltet. Die Prüfung gehört in `validateAction`.
@@ -199,7 +203,7 @@ Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer
 - Tausch Credits ↔ Titanium. Die erste Stufe nutzt einen festen oder vom Angebot abhängigen Kurs gegen das System, deterministisch in `game-core`.
 - Später vielleicht Aktien bzw. Anteile an Imperien. Spieler handeln dabei untereinander, das braucht einen Online-Betrieb und Schutz gegen Missbrauch (Ressourcen an Zweitkonten verschieben).
 
-**E. Soziales (nach Phase 7)**
+**E. Soziales (nach Phase 8)**
 - Allianzen/Gilden: gründen, einladen, verlassen, Rollen. Allianzmitglieder sind gegenseitig nicht angreifbar.
 - Racherecht:
   - Wer angegriffen wurde, darf den Angreifer für eine begrenzte Zeit auch außerhalb des Punktekorridors angreifen.
@@ -212,8 +216,8 @@ Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer
   - Chat ist erst mit Konten sinnvoll, damit Blockieren und Melden an Personen hängen und nicht an Tokens.
 
 **Bereits woanders eingeplant**
-- Datenbank: Sie kommt mit Phase 7 (Konten, Sitzungen), voraussichtlich zuerst SQLite und später bei Bedarf PostgreSQL. Den Spielstand dorthin zu übernehmen, entscheidet sich dann.
-- Bau-/Annex-Warteschlange als Premium-Funktion: Sie steht in Phase 8.
+- Datenbank: Sie kommt mit Phase 8 (Konten, Sitzungen), voraussichtlich zuerst SQLite und später bei Bedarf PostgreSQL. Den Spielstand dorthin zu übernehmen, entscheidet sich dann.
+- Bau-/Annex-Warteschlange als Premium-Funktion: Sie steht in Phase 9.
 
 ---
 

@@ -32,7 +32,7 @@ test('Gebäude bauen: Auftrag, Kosten, Fertigstellung', async ({ page }) => {
   await expect(stat(page, 'Credits')).toHaveText('46.000');
   await expect(row.getByRole('cell').nth(3)).toHaveText('2'); // Im Bau
 
-  await ticks(page, 3);
+  await ticks(page, 6); // Bauzeit Weltraumhafen (BUILDINGS.spaceport.buildTicks)
   await expect(row.getByRole('cell').nth(2)).toHaveText('12'); // Bestand
   await tab(page, 'Kommandozentrale').click();
   await expect(page.getByText('2× Weltraumhafen fertiggestellt')).toBeVisible();
@@ -48,7 +48,7 @@ test('mehrere Aufträge desselben Gebäudes im selben Tick erscheinen als eine Z
 
   await tab(page, 'Kommandozentrale').click();
   const orders = page.locator('.panel', { hasText: 'Laufende Aufträge' }).getByRole('listitem');
-  await expect(orders).toHaveText(['3× Weltraumhafen – noch 2 Tick(s)', '1× Weltraumhafen – noch 3 Tick(s)']);
+  await expect(orders).toHaveText(['3× Weltraumhafen – noch 5 Tick(s)', '1× Weltraumhafen – noch 6 Tick(s)']);
   await page.locator('.panel', { hasText: 'Laufende Aufträge' }).screenshot({ path: 'e2e-screenshots/30-auftraege.png' });
 });
 
@@ -141,9 +141,17 @@ test('Neues Spiel verwirft den Stand nach Bestätigung', async ({ page }) => {
 test('Spionage, Angriff und Kampfbericht', async ({ page }) => {
   await startGame(page);
 
-  // Aufrüsten: Spione und Jäger
+  // Aufrüsten: Spione und Jäger – Kampf- und Spionageschiffe stehen in getrennten Tabellen
   await tab(page, 'Werft & Flotte').click();
-  const spyRow = page.getByRole('row', { name: /Nebelpirscher/ });
+  const combatPanel = page.locator('.panel', { hasText: 'Kampfschiffe' });
+  const spyPanel = page.locator('.panel', { hasText: 'Spionageschiffe' });
+  await expect(combatPanel.locator('tbody tr')).toHaveCount(4);
+  await expect(combatPanel).not.toContainText('Nebelpirscher');
+  await expect(spyPanel.locator('tbody tr')).toHaveCount(1);
+  await expect(spyPanel.getByRole('columnheader')).toContainText(['Schiff', 'Spio-A.', 'Spio-V.']);
+  await expect(spyPanel.getByRole('columnheader', { name: 'Angr.' })).toHaveCount(0);
+  await page.screenshot({ path: 'e2e-screenshots/05-werft.png', fullPage: true });
+  const spyRow = spyPanel.getByRole('row', { name: /Nebelpirscher/ });
   await spyRow.getByLabel('Anzahl Nebelpirscher', { exact: true }).fill('5');
   await spyRow.getByRole('button', { name: 'Bauen' }).click();
   const fighterRow = page.getByRole('row', { name: /Klauenjäger/ });
