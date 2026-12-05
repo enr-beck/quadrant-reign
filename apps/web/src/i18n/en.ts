@@ -160,6 +160,7 @@ export const en: Messages = {
     attackRepelled: (target: string) => `Attack on ${target} was repelled`,
     defenseLost: (attacker: string, n: N) => `${attacker} defeated us – ${n} quadrants lost`,
     defenseWon: (attacker: string) => `Repelled an attack by ${attacker}`,
+    revengeUntil: (tick: N) => ` · right of revenge until tick ${tick}`,
     spyReport: (mission: string, target: string, success: boolean, lost: N, sent: N) =>
       `${mission} on ${target} ${success ? 'succeeded' : 'failed'} – ${lost} of ${sent} spies lost`,
     spyIncidentUnknown: (mission: string) => `Hostile ${mission.toLowerCase()} detected – culprit unknown`,
@@ -337,6 +338,7 @@ export const en: Messages = {
           `Newbie protection: for the first ${v.newbieTicks} ticks nobody can attack or spy on you. You cannot attack anyone during that time either.`,
           `Score corridor: you can only attack or spy on empires with ${v.corridorMin} to ${v.corridorMax} of your own score.`,
           `You can attack the same target again only ${v.cooldown} ticks after your last attack on it.`,
+          `Right of revenge: if you are attacked, you may attack and spy on the attacker for ${v.revengeTicks} ticks even outside the score corridor. Your first counter-attack uses up the right; newbie protection and the cooldown still apply.`,
         ],
       },
       quests: {
@@ -522,6 +524,8 @@ export const en: Messages = {
     protectedUntil: (n: N) => `Newcomer protection until tick ${n}`,
     attackable: 'attackable',
     cooldown: (n: N) => ` (${n} t)`,
+    revenge: (n: N) => `Revenge · ${n} t left`,
+    revengeTitle: 'This empire attacked you. You may attack and spy on it even outside the score corridor; your first counter-attack uses up the right.',
     spy: 'Spy',
     attack: 'Attack',
     player: 'Player',
@@ -561,6 +565,13 @@ export const en: Messages = {
     version: (version: string, date: string) => `Version ${version} · ${date}`,
     latest: 'current',
     entries: {
+      '0.15.0': {
+        title: 'Right of revenge',
+        items: [
+          'If you are attacked, you may attack and spy on the attacker for 48 ticks even outside the score corridor, even if it has grown much larger since.',
+          'Your first counter-attack uses up the right. The galaxy marks targets you may take revenge on, and the combat report says how long the right lasts.',
+        ],
+      },
       '0.14.0': {
         title: 'History of your empire',
         items: [

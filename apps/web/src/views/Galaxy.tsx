@@ -7,6 +7,7 @@ import {
   FLEET_TRAVEL_TICKS,
   getAttackCooldownRemaining,
   getAvailableSpies,
+  getRevengeTicksLeft,
   getFleetAttackPower,
   getScoreCorridor,
   getSpyActionsPerTick,
@@ -99,6 +100,7 @@ export function Galaxy({ game }: { game: GameApi }) {
                 const e = view.empires[id]!;
                 const attack = checkCanAttackInView(view, id);
                 const cooldown = getAttackCooldownRemaining(view, me, id);
+                const revenge = getRevengeTicksLeft(view, me, id);
                 return (
                   <tr key={id} className={selected?.target === id ? 'highlight' : undefined}>
                     {nameCell(id)}
@@ -107,6 +109,11 @@ export function Galaxy({ game }: { game: GameApi }) {
                     <td className={attack.ok ? 'good' : 'dim'} data-label={t.status}>
                       {attack.ok ? t.attackable : reasonText(i18n, attack)}
                       {cooldown > 0 && t.cooldown(fmt(cooldown))}
+                      {revenge > 0 && (
+                        <span className="tag revenge" title={t.revengeTitle}>
+                          {t.revenge(fmt(revenge))}
+                        </span>
+                      )}
                     </td>
                     {lastRecon(id)}
                     <td className="actions">

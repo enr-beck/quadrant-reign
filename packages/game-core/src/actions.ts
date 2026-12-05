@@ -17,7 +17,7 @@ import {
   getShipCost,
   getUsedCapacity,
 } from './modifiers';
-import { checkAttackRules, checkSpyRules, contextFromState, contextFromView, type RuleContext } from './protection';
+import { checkAttackRules, checkSpyRules, contextFromState, contextFromView, consumeRevenge, type RuleContext } from './protection';
 import { fail, hasOwn, isPositiveInteger, OK, REASONS } from './reasons';
 import { checkTrade, getTradeQuote, withPrice } from './market';
 import { checkCanResearch, getResearchCost, getResearchDuration } from './research';
@@ -224,7 +224,7 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
           else delete home[id];
         }
         return {
-          ...e,
+          ...consumeRevenge(e, action.targetId),
           ships: home,
           fleets: [
             ...e.fleets,

@@ -4,6 +4,20 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Every completed phase from [planning/plan.md](planning/plan.md) is a version `0.<phase>.0`. Smaller changes between two phases belong to the previous version. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.15.0] - 2026-12-05
+
+### Added
+- **Right of revenge:** an empire that was attacked may attack and spy on its attacker for 48 ticks (`REVENGE_TICKS`), even outside the score corridor.
+  - It starts with every battle at the defender, whether the attack succeeded or was repelled. A new attack by the same empire extends it.
+  - The first counter-attack uses it up; espionage does not. Newbie protection and the attack cooldown still apply.
+  - The defender's combat report says until which tick it lasts, and the galaxy marks the target with the ticks left.
+  - The AI prefers targets it may take revenge on when its fleet is strong enough.
+- The help topic “Protection rules” and `docs/gameplay.md` explain the rule.
+
+### Technical
+- `Empire.revengeUntilByTarget` is granted in the tick in which a fleet arrives; the defender's `COMBAT` event carries `revengeUntil`.
+- `STATE_VERSION` 8. Older saves start without any right of revenge.
+
 ## [0.14.0] - 2026-12-05
 
 ### Added

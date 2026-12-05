@@ -21,7 +21,7 @@ import type {
   SpyMission,
 } from './types';
 
-export const STATE_VERSION = 7;
+export const STATE_VERSION = 8;
 
 // ---------------------------------------------------------------------------
 // Start-Werte
@@ -424,6 +424,11 @@ export const SIZE_CORRIDOR_MIN = 0.5;
 export const SIZE_CORRIDOR_MAX = 2;
 /** Mindestabstand zwischen zwei Angriffsstarts auf dasselbe Ziel. */
 export const ATTACK_COOLDOWN_TICKS = 12;
+/**
+ * Racherecht: So viele Ticks nach einem Kampf darf das angegriffene Imperium den Angreifer auch außerhalb
+ * des Größenkorridors angreifen und ausspionieren. Ein Gegenangriff verbraucht das Recht.
+ */
+export const REVENGE_TICKS = 48;
 
 /** Punkte-Gewichte für den Größenkorridor. */
 export const SCORE_PER_QUADRANT = 10;

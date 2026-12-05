@@ -52,6 +52,7 @@ export function createEmpire(id: EmpireId, setup: PlayerSetup): Empire {
     fleets: [],
     protectedUntilTick: NEWBIE_PROTECTION_TICKS,
     lastAttackTickByTarget: {},
+    revengeUntilByTarget: {},
     spyActionsUsed: 0,
     missionIndex: 0,
     stats: { spyMissions: 0, attacks: 0 },
@@ -155,10 +156,11 @@ export function updateEmpire(
  * - 4 → 5: Markt mit Grundkurs
  * - 5 → 6: Kursverlauf, beginnend mit dem aktuellen Kurs
  * - 6 → 7: Verlauf je Imperium, beginnend mit dem aktuellen Stand
+ * - 7 → 8: Racherecht, noch keines vergeben
  */
 export function migrateState(state: { version?: unknown; empires?: unknown }): GameState | null {
   if (state.version === STATE_VERSION) return state as GameState;
-  const known = state.version === 2 || state.version === 3 || state.version === 4 || state.version === 5 || state.version === 6;
+  const known = state.version === 2 || state.version === 3 || state.version === 4 || state.version === 5 || state.version === 6 || state.version === 7;
   if (!known || typeof state.empires !== 'object' || state.empires === null) return null;
   const empires: Record<EmpireId, Empire> = {};
   for (const [id, empire] of Object.entries(state.empires as Record<EmpireId, Empire>)) {
@@ -169,6 +171,7 @@ export function migrateState(state: { version?: unknown; empires?: unknown }): G
       research,
       missionIndex: empire.missionIndex ?? 0,
       stats: empire.stats ?? { spyMissions: 0, attacks: 0 },
+      revengeUntilByTarget: empire.revengeUntilByTarget ?? {},
     };
   }
   // Version 4: kein Markt; Version 5: Markt ohne Verlauf

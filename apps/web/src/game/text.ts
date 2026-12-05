@@ -102,9 +102,10 @@ export function describeEvent(i18n: I18n, names: NameSource, event: GameEvent): 
           ? t.attackWon(empireName(names, r.defenderId), fmt(r.quadrantsConquered))
           : t.attackRepelled(empireName(names, r.defenderId));
       }
-      return r.attackerWon
+      const text = r.attackerWon
         ? t.defenseLost(empireName(names, r.attackerId), fmt(r.quadrantsConquered))
         : t.defenseWon(empireName(names, r.attackerId));
+      return event.revengeUntil === undefined ? text : text + t.revengeUntil(fmt(event.revengeUntil));
     }
     case 'SPY_REPORT': {
       const r = event.report;

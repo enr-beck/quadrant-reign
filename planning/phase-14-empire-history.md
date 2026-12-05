@@ -5,7 +5,7 @@
 ## Ziel & Scope
 Die Kommandozentrale zeigt, wie sich das eigene Imperium über die letzten Ticks entwickelt hat: Punkte, Platz in der Rangliste, Quadranten, Credits und Titanium.
 
-Nicht in dieser Phase: Verläufe fremder Imperien, Vergleich mehrerer Imperien in einem Diagramm, längere Archive (das wäre eine Premium-Funktion aus Phase 16).
+Nicht in dieser Phase: Verläufe fremder Imperien, Vergleich mehrerer Imperien in einem Diagramm, längere Archive (das wäre eine Premium-Funktion aus Phase 17).
 
 ## Entscheidungen
 - **Verlauf im Kern:**
@@ -22,7 +22,7 @@ Nicht in dieser Phase: Verläufe fremder Imperien, Vergleich mehrerer Imperien i
   - Bei Mengen umfasst die Achse mindestens 10 % des größten Werts. Sonst sähe ein Sprung von 575 auf 580 Punkte aus wie eine Verdopplung.
   - Das Panel „Verlauf“ in der Kommandozentrale hat eine Auswahl der Kennzahl (Umschaltknöpfe). Beim Platz zeigt die Achse Platz 1 oben.
   - Wie beim Kursgraphen: Fadenkreuz mit Tooltip, zugängliche Zusammenfassung, Tabellenansicht.
-- **Version:** 0.14.0. Die geplanten Phasen „Benutzerkonten“ und „Premium“ rücken auf 15 und 16.
+- **Version:** 0.14.0. Die geplanten Phasen „Benutzerkonten“ und „Premium“ rücken auf 15 und 16 (inzwischen 16 und 17, siehe [plan.md](plan.md)).
 
 ## Arbeitspakete
 - [x] AP1 – Kern: `EmpireSample`, `Empire.history`, Messung am Tickende, Start und Späteinsteiger, Migration 6 → 7, Tests

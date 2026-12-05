@@ -150,5 +150,16 @@ describe('zusammengesetzte Texte', () => {
     };
     expect(describeEvent(DE, names, event)).toBe('Angriff auf Sol Concordia erfolgreich – 4 Quadranten erobert');
     expect(describeEvent(EN, names, event)).toBe('Attack on Sol Concordia succeeded – 4 quadrants conquered');
+
+    // Verteidiger: Racherecht mit Ablauftick
+    const defense: GameEvent = {
+      ...event,
+      empireId: 'empire-02',
+      role: 'defender',
+      report: { ...event.report, attackerId: 'empire-02', defenderId: 'empire-01', attackerWon: false },
+      revengeUntil: 51,
+    };
+    expect(describeEvent(DE, names, defense)).toBe('Angriff von Sol Concordia abgewehrt · Racherecht bis Tick 51');
+    expect(describeEvent(EN, names, defense)).toBe('Repelled an attack by Sol Concordia · right of revenge until tick 51');
   });
 });

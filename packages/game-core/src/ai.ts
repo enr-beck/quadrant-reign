@@ -37,7 +37,7 @@ import {
   getShipCost,
   getUsedCapacity,
 } from './modifiers';
-import { checkCanAttack, checkCanSpy } from './protection';
+import { checkCanAttack, checkCanSpy, hasRevengeRight } from './protection';
 import { getTradeQuote } from './market';
 import { REASONS } from './reasons';
 import { getResearchCost, isResearchAvailable } from './research';
@@ -315,6 +315,7 @@ export function chooseAttackFleet(empire: Empire): ShipCounts {
 /**
  * Prüft mit Wahrscheinlichkeit attackChancePerTick einen Angriff und greift das Ziel mit dem
  * besten Kräfteverhältnis an, sofern es attackMargin erreicht. (Nutzt die echten Verteidigungswerte, s. E13.)
+ * Ziele mit Racherecht gehen vor, wenn eines von ihnen attackMargin erreicht.
  */
 export function aiAttack(state: GameState, id: EmpireId, profile: AiProfile): GameState {
   const [r, s] = roll(state);
@@ -325,15 +326,17 @@ export function aiAttack(state: GameState, id: EmpireId, profile: AiProfile): Ga
   const power = getFleetAttackPower(e, fleet);
   if (power <= 0) return s;
 
-  let bestTarget: EmpireId | null = null;
-  let bestRatio = profile.attackMargin;
+  const best = { revenge: null as EmpireId | null, other: null as EmpireId | null };
+  const bestRatio = { revenge: profile.attackMargin, other: profile.attackMargin };
   for (const t of validTargets(s, id, checkCanAttack)) {
     const ratio = power / getDefensePower(empireOf(s, t));
-    if (ratio >= bestRatio) {
-      bestTarget = t;
-      bestRatio = ratio;
+    const group = hasRevengeRight(s, e, t) ? 'revenge' : 'other';
+    if (ratio >= bestRatio[group]) {
+      best[group] = t;
+      bestRatio[group] = ratio;
     }
   }
+  const bestTarget = best.revenge ?? best.other;
   if (!bestTarget) return s;
   return tryApply(s, { type: 'LAUNCH_ATTACK', empireId: id, targetId: bestTarget, ships: fleet });
 }

@@ -207,6 +207,8 @@ export interface Empire {
   protectedUntilTick: number;
   /** Tick des letzten Angriffsstarts je Ziel (für den Cooldown) */
   lastAttackTickByTarget: Partial<Record<EmpireId, number>>;
+  /** Racherecht gegen Angreifer: gilt, solange state.tick < Wert (je Angreifer-ID) */
+  revengeUntilByTarget: Partial<Record<EmpireId, number>>;
   /** In diesem Tick bereits verbrauchte Spionageaktionen */
   spyActionsUsed: number;
   /** Index des aktuellen Auftrags in MISSIONS; alle davor sind erledigt (= MISSIONS.length: alle erledigt) */
@@ -285,7 +287,7 @@ export interface MarketState {
 export type TradeSide = 'buy' | 'sell';
 
 export interface GameState {
-  version: 7;
+  version: 8;
   tick: number;
   rng: RngState;
   empires: Record<EmpireId, Empire>;
@@ -398,7 +400,7 @@ export type GameEventPayload =
   | { type: 'FLEET_LAUNCHED'; fleetId: number; targetId: EmpireId; ships: ShipCounts; arrivalTick: number }
   | { type: 'FLEET_RETURNED'; fleetId: number; ships: ShipCounts }
   /** Kampfbericht – je ein Eintrag für Angreifer (role attacker) und Verteidiger (role defender) */
-  | { type: 'COMBAT'; role: 'attacker' | 'defender'; report: CombatReport }
+  | { type: 'COMBAT'; role: 'attacker' | 'defender'; report: CombatReport; /** nur Verteidiger: Racherecht bis zu diesem Tick (ausschließlich) */ revengeUntil?: number }
   /** Bericht für den Spion */
   | { type: 'SPY_REPORT'; report: SpyReport }
   /** Meldung für das Ziel: bemerkte Spionage (attackerId nur bei Misserfolg bekannt) */

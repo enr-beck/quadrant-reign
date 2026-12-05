@@ -3,6 +3,7 @@ import { SHIP_TYPE_IDS } from './constants';
 import { appendEvents, type EventEntry } from './events';
 import { recordEmpireHistory } from './history';
 import { closeMarketTick } from './market';
+import { grantRevenge } from './protection';
 import { completeMissions } from './missions';
 import { countShips, getCreditsPerTick, getFleetTravelTicks, getTitaniumPerTick } from './modifiers';
 import { getSortedEmpireIds, updateEmpire } from './state';
@@ -106,9 +107,12 @@ function advanceFleets(state: GameState, ownerId: EmpireId, pending: EventEntry[
     if (fleet.phase === 'outbound') {
       const battle = resolveBattle(next, ownerId, fleet.targetId, fleet.ships);
       next = battle.state;
+      // Der Verteidiger bekommt Racherecht gegen den Angreifer, ob der Angriff gelingt oder nicht.
+      next = updateEmpire(next, fleet.targetId, (d) => grantRevenge(d, ownerId, next.tick));
+      const revengeUntil = next.empires[fleet.targetId]!.revengeUntilByTarget[ownerId]!;
       pending.push(
         { empireId: ownerId, payload: { type: 'COMBAT', role: 'attacker', report: battle.report } },
-        { empireId: fleet.targetId, payload: { type: 'COMBAT', role: 'defender', report: battle.report } },
+        { empireId: fleet.targetId, payload: { type: 'COMBAT', role: 'defender', report: battle.report, revengeUntil } },
       );
       if (countShips(battle.survivors) > 0) {
         remaining.push({ ...fleet, ships: battle.survivors, phase: 'returning', ticksLeft: getFleetTravelTicks(state.empires[ownerId]!) });

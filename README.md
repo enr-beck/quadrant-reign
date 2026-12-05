@@ -21,7 +21,7 @@ The idea comes from classic browser games of the early 2000s. Names, texts and g
   - produce credits and titanium, and trade them on a market with a fluctuating price
 - **Research tree:** three tiers with prerequisites and maximum levels
 - **Combat and espionage:** fleets travel out and back; recon, theft and sabotage
-- **Protection rules:** newbie protection, score corridor, cooldown between attacks
+- **Protection rules:** newbie protection, score corridor, cooldown between attacks, right of revenge
 - **AI opponents** with a profile per race
 - **Charts:** history of your own empire (points, rank, quadrants, resources), market price history and an empire treemap in the ranking
 - **Onboarding:**

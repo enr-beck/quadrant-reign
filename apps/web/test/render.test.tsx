@@ -159,6 +159,23 @@ describe('Ansichten rendern ohne Fehler', () => {
     expect(blocked).not.toContain('<button');
   });
 
+  it('Galaxie: Racherecht macht ein zu großes Imperium erreichbar und ist markiert', () => {
+    const s = midGame();
+    const P = s.playerId;
+    const enemy = Object.keys(s.state.empires).find((id) => id !== P)!;
+    // Gegner weit außerhalb des Korridors
+    let state = updateEmpire(s.state, enemy, (e) => ({ ...e, quadrants: e.quadrants * 20, protectedUntilTick: 0 }));
+    const name = state.empires[enemy]!.name;
+    const blockedHtml = renderToStaticMarkup(<Galaxy game={api({ ...s, state })} />);
+    expect(blockedHtml.split('Derzeit nicht erreichbar')[1]).toContain(name);
+
+    state = updateEmpire(state, P, (e) => ({ ...e, revengeUntilByTarget: { [enemy]: state.tick + 7 }, lastAttackTickByTarget: {} }));
+    const html = renderToStaticMarkup(<Galaxy game={api({ ...s, state })} />);
+    const [targets] = html.split('Derzeit nicht erreichbar');
+    expect(targets).toContain(name);
+    expect(targets).toMatch(/<span class="tag revenge" title="[^"]+">Racherecht · noch 7 T<\/span>/);
+  });
+
   it('Galaxie: spät beigetretenes, noch geschütztes Imperium sieht, wen es danach erreichen kann', () => {
     const s = midGame();
     const late = { ...s, state: updateEmpire(s.state, s.playerId, (e) => ({ ...e, protectedUntilTick: s.state.tick + 10 })) };

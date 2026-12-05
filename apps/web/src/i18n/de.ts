@@ -27,7 +27,7 @@ export interface HelpValues {
   annexBase: N; annexPerQuadrant: N;
   tier1Cost: N; tier1Ticks: N; tier2Cost: N; tier2Ticks: N; tier3Cost: N; tier3Ticks: N; researchGrowth: N;
   travelTicks: N; conquestRate: N; minQuadrants: N;
-  spyActions: N; newbieTicks: N; corridorMin: N; corridorMax: N; cooldown: N;
+  spyActions: N; newbieTicks: N; corridorMin: N; corridorMax: N; cooldown: N; revengeTicks: N;
   lateShare: N; lateProtectionShare: N; lateMaxProtection: N;
   tutorialCount: N; missionCount: N;
   marketBase: N; marketFee: N; marketMin: N; marketMax: N; marketRecovery: N;
@@ -191,6 +191,7 @@ export const de = {
     attackRepelled: (target: string) => `Angriff auf ${target} abgewehrt`,
     defenseLost: (attacker: string, n: N) => `${attacker} hat uns besiegt – ${n} Quadranten verloren`,
     defenseWon: (attacker: string) => `Angriff von ${attacker} abgewehrt`,
+    revengeUntil: (tick: N) => ` · Racherecht bis Tick ${tick}`,
     spyReport: (mission: string, target: string, success: boolean, lost: N, sent: N) =>
       `${mission} bei ${target} ${success ? 'erfolgreich' : 'gescheitert'} – ${lost} von ${sent} Spionen verloren`,
     spyIncidentUnknown: (mission: string) => `Feindliche ${mission} bemerkt – Täter unbekannt`,
@@ -368,6 +369,7 @@ export const de = {
           `Anfängerschutz: Die ersten ${v.newbieTicks} Ticks kannst du weder angegriffen noch ausspioniert werden. Du selbst kannst in dieser Zeit auch niemanden angreifen.`,
           `Punktekorridor: Du kannst nur Imperien mit ${v.corridorMin} bis ${v.corridorMax} deiner eigenen Punkte angreifen oder ausspionieren.`,
           `Dasselbe Ziel kannst du erst ${v.cooldown} Ticks nach deinem letzten Angriff wieder angreifen.`,
+          `Racherecht: Wirst du angegriffen, darfst du den Angreifer ${v.revengeTicks} Ticks lang auch außerhalb des Punktekorridors angreifen und ausspionieren. Dein erster Gegenangriff verbraucht das Recht; Anfängerschutz und Wartezeit gelten weiter.`,
         ],
       },
       quests: {
@@ -553,6 +555,8 @@ export const de = {
     protectedUntil: (n: N) => `Anfängerschutz bis Tick ${n}`,
     attackable: 'angreifbar',
     cooldown: (n: N) => ` (${n} T)`,
+    revenge: (n: N) => `Racherecht · noch ${n} T`,
+    revengeTitle: 'Dieses Imperium hat dich angegriffen. Du darfst es auch außerhalb des Punktekorridors angreifen und ausspionieren; dein erster Gegenangriff verbraucht das Recht.',
     spy: 'Spionage',
     attack: 'Angriff',
     player: 'Spieler',
@@ -592,6 +596,13 @@ export const de = {
     version: (version: string, date: string) => `Version ${version} · ${date}`,
     latest: 'aktuell',
     entries: {
+      '0.15.0': {
+        title: 'Racherecht',
+        items: [
+          'Wirst du angegriffen, darfst du den Angreifer 48 Ticks lang auch außerhalb des Punktekorridors angreifen und ausspionieren, selbst wenn er inzwischen viel größer ist.',
+          'Dein erster Gegenangriff verbraucht das Recht. Die Galaxie markiert Ziele mit Racherecht, der Kampfbericht nennt, bis wann es gilt.',
+        ],
+      },
       '0.14.0': {
         title: 'Verlauf deines Imperiums',
         items: [

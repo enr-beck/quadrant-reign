@@ -3,6 +3,7 @@
  */
 import {
   ATTACK_COOLDOWN_TICKS,
+  REVENGE_TICKS,
   BUILDING_IDS,
   SCORE_PER_BUILDING,
   SCORE_PER_QUADRANT,
@@ -113,7 +114,31 @@ function checkTarget(ctx: RuleContext, targetId: EmpireId): ValidationResult {
   if (ctx.actor.id === targetId) return fail(REASONS.SELF_TARGET);
   if (isNewbieProtected(ctx, ctx.actor)) return fail(REASONS.ATTACKER_PROTECTED);
   if (isNewbieProtected(ctx, target)) return fail(REASONS.TARGET_PROTECTED);
+  // Racherecht hebt nur den Korridor auf; Anfängerschutz und Cooldown gelten weiter.
+  if (hasRevengeRight(ctx, ctx.actor, targetId)) return OK;
   return checkScoreCorridor(getEmpireScore(ctx.actor), target.score);
+}
+
+/** Restliche Ticks des Racherechts von `empire` gegen `targetId` (0 = keines). */
+export function getRevengeTicksLeft(state: { tick: number }, empire: Empire, targetId: EmpireId): number {
+  const until = hasOwn(empire.revengeUntilByTarget, targetId) ? empire.revengeUntilByTarget[targetId] : undefined;
+  return until === undefined ? 0 : Math.max(0, until - state.tick);
+}
+
+export function hasRevengeRight(state: { tick: number }, empire: Empire, targetId: EmpireId): boolean {
+  return getRevengeTicksLeft(state, empire, targetId) > 0;
+}
+
+/** Racherecht des Verteidigers gegen den Angreifer nach einem Kampf in Tick `tick`. */
+export function grantRevenge(defender: Empire, attackerId: EmpireId, tick: number): Empire {
+  return { ...defender, revengeUntilByTarget: { ...defender.revengeUntilByTarget, [attackerId]: tick + REVENGE_TICKS } };
+}
+
+/** Ein Gegenangriff verbraucht das Racherecht gegen dieses Ziel. */
+export function consumeRevenge(attacker: Empire, targetId: EmpireId): Empire {
+  if (!hasOwn(attacker.revengeUntilByTarget, targetId)) return attacker;
+  const { [targetId]: _used, ...rest } = attacker.revengeUntilByTarget;
+  return { ...attacker, revengeUntilByTarget: rest };
 }
 
 export function getAttackCooldownRemaining(state: { tick: number }, attacker: Empire, targetId: EmpireId): number {

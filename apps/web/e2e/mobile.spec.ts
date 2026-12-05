@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { attackedSession, loadSession } from './fixtures';
 
 /**
  * Smartphone-Ansicht (Projekt „mobile“ in playwright.config.ts: Chromium mit Pixel-7-Profil, Touch).
@@ -91,6 +92,14 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
   test.describe(`Smartphone ${width} px`, () => {
     test.use({ viewport: { width, height: 800 } });
     test.skip(({ browserName }) => !(WIDTHS[browserName as keyof typeof WIDTHS] as readonly number[] | undefined)?.includes(width), 'andere Engine');
+
+    test('Galaxie mit Racherecht passt auf den Bildschirm', async ({ page }) => {
+      await loadSession(page, attackedSession().session);
+      await tab(page, 'Galaxie').tap();
+      await expect(page.locator('.tag.revenge')).toBeVisible();
+      await expectMobileLayout(page, width, 'Galaxie mit Racherecht');
+      await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-30-racherecht.png`, fullPage: true });
+    });
 
     test('Startbildschirm passt auf den Bildschirm', async ({ page }) => {
       await page.goto('/');
