@@ -22,7 +22,7 @@ test('neue Version: Hinweis mit Link, „Später“ blendet aus, Neuladen holt d
   await expect(banner(page)).toContainText('Version 9.9.9 ist verfügbar.');
   await expect(banner(page)).toContainText('Dein Spielstand bleibt erhalten.');
   const reload = banner(page).getByRole('link', { name: 'Jetzt neu laden' });
-  await expect(reload).toHaveAttribute('href', '?v=e2e-new-build');
+  await expect(reload).toHaveAttribute('href', '?v=e2e-new-build#news/9.9.9');
   await page.screenshot({ path: 'e2e-screenshots/15-update-hinweis.png' });
 
   await banner(page).getByRole('button', { name: 'Später' }).click();

@@ -1,12 +1,18 @@
+import { useEffect } from 'react';
 import { Panel } from '../components/ui';
 import type { GameApi } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
 import { NEWS } from '../news';
+import { routeHash } from '../route';
 import type { Navigate } from '../tabs';
 
-export function News(_props: { game: GameApi; navigate: Navigate }) {
+/** Neuigkeiten; `sub` ist eine Version aus der Adresse (`#news/0.20.0`), zu der gesprungen wird. */
+export function News({ sub }: { game: GameApi; navigate: Navigate; sub?: string }) {
   const { m, fmtDateTime } = useI18n();
   const t = m.news;
+  useEffect(() => {
+    if (sub) document.getElementById(`news-${sub}`)?.scrollIntoView({ block: 'start' });
+  }, [sub]);
   return (
     <div className="grid news">
       <Panel title={m.app.tabs.news}>
@@ -19,7 +25,8 @@ export function News(_props: { game: GameApi; navigate: Navigate }) {
             <header className="panel-head">
               <h2 id={`news-${version}`}>{entry.title}</h2>
               <span className="dim">
-                {t.version(version)}
+                <a href={routeHash('news', version)}>{t.version(version)}</a>
+                {' · '}
                 <time dateTime={published}>{fmtDateTime(published)}</time>
                 {i === 0 && <span className="badge">{t.latest}</span>}
               </span>

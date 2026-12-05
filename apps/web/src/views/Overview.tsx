@@ -15,8 +15,9 @@ import type { ScaleOptions } from '../components/chartScale';
 import { Meter, Panel } from '../components/ui';
 import { questTab } from '../game/quests';
 import type { GameApi } from '../game/useGame';
-import { describeEvent, empireName, eventTone, missionTarget, resourcesText, shipList } from '../game/text';
+import { describeEvent, empireName, eventTone, hasReportDetails, missionTarget, resourcesText, shipList } from '../game/text';
 import { useI18n } from '../i18n/I18nContext';
+import { routeHash } from '../route';
 import type { Navigate } from '../tabs';
 
 /** Aktueller Auftrag mit Fortschritt, Belohnung und Sprung in die passende Ansicht. */
@@ -179,7 +180,12 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
         <ul className="list events">
           {recent.map((ev) => (
             <li key={ev.id} className={eventTone(ev)}>
-              <span className="tick">T{ev.tick}</span> {describeEvent(i18n, view, ev)}
+              <span className="tick">T{ev.tick}</span>{' '}
+              {hasReportDetails(ev) ? (
+                <a href={routeHash('reports', String(ev.id))}>{describeEvent(i18n, view, ev)}</a>
+              ) : (
+                describeEvent(i18n, view, ev)
+              )}
             </li>
           ))}
           {recent.length === 0 && <li className="dim">{t.noEvents}</li>}

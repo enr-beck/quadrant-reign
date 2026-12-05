@@ -100,6 +100,11 @@ export function empireName(names: NameSource, id: string): string {
   return hasOwn(names.empires, id) ? (names.empires[id]?.name ?? id) : id;
 }
 
+/** Ereignisse mit aufklappbarem Bericht (eigene Adresse #reports/<id>) */
+export function hasReportDetails(event: GameEvent): boolean {
+  return event.type === 'COMBAT' || event.type === 'SPY_REPORT' || (event.type === 'SPY_INCIDENT' && event.success);
+}
+
 export type EventCategory = 'economy' | 'combat' | 'espionage';
 
 export function eventCategory(event: GameEvent): EventCategory {

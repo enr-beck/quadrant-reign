@@ -17,7 +17,7 @@ import type {
 } from '@quadrant-reign/game-core';
 import type { OnlineError } from '../game/online';
 import type { ThemeId } from '../theme/themes';
-import { added, changed, type NewsKind } from './newsItems';
+import { added, changed, fixed, type NewsKind } from './newsItems';
 
 type N = string;
 
@@ -330,7 +330,7 @@ export const de = {
           `Das Spiel läuft in Ticks. In jedem Tick produzieren deine Einrichtungen Credits und Titanium, und laufende Bauvorhaben, Forschungen und Flotten kommen einen Schritt voran.`,
           `Du startest mit ${v.startQuadrants} Quadranten, ${v.startCredits} Credits und ${v.startTitanium} Titanium. Ziel ist, dein Imperium auszubauen und in der Rangliste aufzusteigen.`,
           'Im Einzelspiel löst du Ticks mit „Nächster Tick“ aus oder schaltest den Auto-Tick ein. Online laufen die Ticks auf dem Server.',
-          'Jeder Reiter hat eine eigene Adresse, z. B. #market für den Markt oder #help/combat für ein Hilfe-Thema. Lesezeichen und Links führen direkt dorthin, die Zurück-Taste des Browsers wechselt zum vorigen Reiter.',
+          'Jeder Reiter hat eine eigene Adresse, z. B. #market für den Markt oder #help/combat für ein Hilfe-Thema. Auch einzelne Berichte (#reports/…) und Versionen der Neuigkeiten (#news/…) haben eine. Lesezeichen und Links führen direkt dorthin, die Zurück-Taste des Browsers wechselt zum vorigen Reiter.',
         ],
       },
       races: {
@@ -669,10 +669,20 @@ export const de = {
     intro: 'Was sich im Spiel geändert hat, neueste Version zuerst.',
     newBadge: 'neu',
     newHint: 'Es gibt ungelesene Neuigkeiten',
-    version: (version: string) => `Version ${version} · `,
+    version: (version: string) => `Version ${version}`,
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.21.0': {
+        title: 'Links zu Berichten und Neuigkeiten',
+        items: [
+          added('Jeder Bericht hat eine eigene Adresse (#reports/…): Aufklappen setzt sie, die Zurück-Taste klappt wieder zu, nach dem Neuladen bleibt der Bericht offen.'),
+          added('In der Kommandozentrale führen Kämpfe und Spionage unter „Letzte Ereignisse“ direkt zum Bericht.'),
+          added('Jede Version in den Neuigkeiten hat einen Link (#news/…). „Jetzt neu laden“ zeigt nach einem Update gleich, was neu ist.'),
+          fixed('Auf dem Smartphone beginnt das Spiel nach dem Start oben statt auf Höhe des Startknopfs.'),
+          fixed('Auf schmalen Smartphones mit breiter Schrift ist das Server-Feld auf dem Startbildschirm nicht mehr breiter als der Bildschirm.'),
+        ],
+      },
       '0.20.0': {
         title: 'Adressen für alle Ansichten',
         items: [
@@ -829,6 +839,7 @@ export const de = {
   reports: {
     title: 'Berichte',
     filters: { all: 'Alle', combat: 'Kampf', espionage: 'Spionage', economy: 'Wirtschaft' },
+    missing: 'Dieser Bericht ist nicht mehr vorhanden. Es werden nur die letzten Ereignisse aufbewahrt.',
     attacker: 'Angreifer',
     defender: 'Verteidiger',
     power: 'Kampfkraft',

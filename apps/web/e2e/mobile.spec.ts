@@ -167,6 +167,19 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await expect(page.getByRole('button', { name: 'Spiel starten' })).toBeVisible();
     });
 
+    test('Spiel beginnt nach dem Start oben', async ({ page }) => {
+      await startGame(page);
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    });
+
+    test('verlinkter Bericht passt auf den Bildschirm', async ({ page }) => {
+      await loadSession(page, attackedSession().session);
+      await page.locator('.panel', { hasText: 'Letzte Ereignisse' }).getByRole('link').first().tap();
+      await expect(page.locator('.events li[aria-current="true"] [aria-expanded="true"]')).toBeVisible();
+      await expectMobileLayout(page, width, 'Bericht über die Adresse');
+      await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-34-bericht.png` });
+    });
+
     test('Direktaufruf und Zurück-Taste halten den offenen Reiter sichtbar', async ({ page }) => {
       await startGame(page);
       // Hinterer Reiter: die Tab-Leiste muss seitlich dorthin scrollen

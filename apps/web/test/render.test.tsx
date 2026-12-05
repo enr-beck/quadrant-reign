@@ -11,6 +11,7 @@ import {
   type PlayerAction,
 } from '@quadrant-reign/game-core';
 import { createSession } from '../src/game/setup';
+import { eventTone } from '../src/game/text';
 import { EMPTY_CHAT_PREFS, type ChatPrefs } from '../src/game/chat';
 import { nextTurnState, type ChatApi, type GameApi } from '../src/game/useGame';
 import { Chat } from '../src/views/Chat';
@@ -201,7 +202,7 @@ describe('Ansichten rendern ohne Fehler', () => {
     expect(html).toContain('role="status"');
     expect(html).toContain('Version 0.16.0 ist verfügbar.');
     expect(html).toContain('Dein Spielstand bleibt erhalten.');
-    expect(html).toContain('<a class="button primary" href="?v=abc123">Jetzt neu laden</a>');
+    expect(html).toContain('<a class="button primary" href="?v=abc123#news/0.16.0">Jetzt neu laden</a>');
     expect(html).toContain('>Später</button>');
     // Gleiche Versionsnummer, neuer Build: ohne Nummer
     const same = renderToStaticMarkup(<UpdateBanner update={{ version: '0.0.0-test', build: 'other' }} onDismiss={() => {}} />);
@@ -274,6 +275,31 @@ describe('Ansichten rendern ohne Fehler', () => {
     expect(renderToStaticMarkup(<Research game={api(busy)} />)).toMatch(/Tiefenbohrer, Stufe 1.*noch 9 Tick\(s\)/s);
     // Online mit voraussichtlicher Uhrzeit
     expect(renderToStaticMarkup(<Research game={api(busy, 'online')} />)).toMatch(/noch 9 Tick\(s\).*fertig gegen \d{1,2}:\d{2}/s);
+  });
+
+  it('Berichte über die Adresse: aufgeklappt, markiert, Hinweis bei fehlendem Bericht; Links aus der Kommandozentrale', () => {
+    const s = midGame();
+    const view = getPlayerView(s.state, s.playerId);
+    const combat = view.events.find((e) => e.type === 'COMBAT')!;
+    const html = renderToStaticMarkup(<Reports game={api(s)} navigate={() => {}} sub={String(combat.id)} />);
+    expect(html).toContain(`<li id="report-${combat.id}" class="${eventTone(combat)}" aria-current="true"><button class="link" aria-expanded="true">`);
+    expect(html).toContain('Verluste Angreifer');
+    expect(html).not.toContain('nicht mehr vorhanden');
+    // Nur ein Bericht ist offen
+    expect(html.match(/aria-expanded="true"/g)).toHaveLength(1);
+
+    const missing = renderToStaticMarkup(<Reports game={api(s)} navigate={() => {}} sub="999999" />);
+    expect(missing).toContain('Dieser Bericht ist nicht mehr vorhanden.');
+    expect(missing).not.toContain('aria-expanded="true"');
+    expect(renderToStaticMarkup(<Reports game={api(s)} navigate={() => {}} sub="abc" />)).toContain('nicht mehr vorhanden');
+
+    const overview = renderToStaticMarkup(<Overview game={api(s)} navigate={() => {}} />);
+    expect(overview).toMatch(/<a href="#reports\/\d+">/);
+  });
+
+  it('Neuigkeiten: jede Version mit eigener Adresse', () => {
+    const html = renderToStaticMarkup(<News game={api(midGame())} navigate={() => {}} />);
+    expect(html).toContain('<a href="#news/0.1.0">Version 0.1.0</a> · <time');
   });
 
   it('Neuigkeiten: Art jedes Punkts und Zeitpunkt der Veröffentlichung', () => {

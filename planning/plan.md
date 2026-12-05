@@ -207,8 +207,13 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 
 - Jeder Reiter hat einen eigenen Hash (`#market`, `#galaxy` …), Hilfe-Themen einen Unterpfad (`#help/combat`). Lesezeichen, Links von außen, Zurück-Taste und Neuladen führen in den richtigen Reiter.
 
-### Phase 21: Benutzerkonten ⏳ (geplant, Voraussetzung für Phase 22)
-> Detailplan wird bei Beginn als `phase-21-accounts.md` angelegt.
+### Phase 21: Direkte Links zu Berichten und Neuigkeiten ✅ (abgeschlossen 2026-12-06)
+> Detailplan & Stand: [phase-21-report-links.md](phase-21-report-links.md)
+
+- `#reports/<id>` öffnet einen Bericht, `#news/<version>` springt zu einer Version. Ereignisse in der Kommandozentrale führen zum Bericht, „Jetzt neu laden“ nach einem Update zu den Neuigkeiten der neuen Version. Auf dem Smartphone beginnt das Spiel nach dem Start oben.
+
+### Phase 22: Benutzerkonten ⏳ (geplant, Voraussetzung für Phase 23)
+> Detailplan wird bei Beginn als `phase-22-accounts.md` angelegt.
 
 - Registrierung und Anmeldung (E-Mail + Passwort, Passwort-Hash mit scrypt/argon2), E-Mail-Bestätigung, Passwort vergessen.
 - Imperien gehören einem Konto statt einem Token; bestehende Token-Imperien lassen sich mit einem Konto verknüpfen. Anmeldung auf mehreren Geräten.
@@ -216,8 +221,8 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 - Datenschutz von Anfang an: Datensparsamkeit, Konto löschen, Datenexport (DSGVO).
 - Persistenz voraussichtlich mit einer Datenbank statt JSON-Datei (Konten, Sitzungen, später Zahlungen).
 
-### Phase 22: Premium-Account (Monetarisierung) ⏳ (geplant)
-> Detailplan wird bei Beginn als `phase-22-premium.md` angelegt.
+### Phase 23: Premium-Account (Monetarisierung) ⏳ (geplant)
+> Detailplan wird bei Beginn als `phase-23-premium.md` angelegt.
 
 **Ziel:** Ein kostenpflichtiger Premium-Status pro Konto, der zusätzliche Funktionen freischaltet. Bezahlt wird wahlweise als **Monatsabo** oder **tageweise** (z. B. Pässe für 1, 7 oder 30 Tage).
 
@@ -282,7 +287,7 @@ Regeln und Technik:
 ---
 
 ### Ideen-Backlog (Stand 2026-12-05, noch keine Phasen)
-Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer und eine eigene Plan-Datei. E setzt Phase 21 (Konten) voraus, ebenso der Handel zwischen Spielern in D.
+Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer und eine eigene Plan-Datei. E setzt Phase 22 (Konten) voraus, ebenso der Handel zwischen Spielern in D.
 
 **A. Balancing & KI** – umgesetzt als Phase 7.
 
@@ -294,7 +299,7 @@ Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer
 - Kursverlauf als Graph im Markt-Reiter – umgesetzt als Phase 12.
 - Später vielleicht Aktien bzw. Anteile an Imperien. Spieler handeln dabei untereinander, das braucht einen Online-Betrieb und Schutz gegen Missbrauch (Ressourcen an Zweitkonten verschieben).
 
-**E. Soziales (nach Phase 21)**
+**E. Soziales (nach Phase 22)**
 - Allianzen/Gilden: gründen, einladen, verlassen, Rollen. Allianzmitglieder sind gegenseitig nicht angreifbar.
 - Racherecht: Der Teil für das Opfer selbst ist umgesetzt als Phase 15. Offen:
   - Für Allianzmitglieder des Opfers gilt in dieser Zeit ein erweiterter Korridor gegen den Angreifer.
@@ -313,7 +318,7 @@ Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer
 - Die Tickzeit ist schon heute Serverkonfiguration (`TICK_SECONDS`). Dazu kommen:
   - eine Serverauswahl im Web, mit Name, Tempo und Spielerzahl je Welt
   - eventuell je Welt eigene Werte wie Anfängerschutz oder Bauzeiten in Ticks. Dafür müsste ein Teil des Balancings je Welt konfigurierbar werden und nicht nur in `constants.ts` stehen.
-- Mit Konten (Phase 21) kann ein Konto in mehreren Welten je ein Imperium haben.
+- Mit Konten (Phase 22) kann ein Konto in mehreren Welten je ein Imperium haben.
 
 **G. Dokumentation & Changelog** – umgesetzt als Phase 11.
 - `README.md` im Projektwurzelverzeichnis: Spielidee, Aufbau des Monorepos, Installation, Start (Einzelspiel, Server), Tests.
@@ -337,7 +342,7 @@ Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer
   - Die bisherigen Einträge (0.1.0–0.17.0) werden nachträglich eingeordnet und bekommen ebenfalls eine Art; Grundlage sind die Abschnitte Added/Changed/Fixed im CHANGELOG. Rein technische Punkte erscheinen weiterhin nicht in den Neuigkeiten.
 - **Ansichten über die Adresse erreichbar** – umgesetzt als Phase 20. Jeder Reiter und jede eigenständige Seite hat einen eigenen Hash, z. B. `#market`, `#galaxy`, `#help`, wie schon `#gameplay`.
   - Damit gehen Lesezeichen, Links von außen (z. B. aus der Anleitung oder den Neuigkeiten), die Zurück-Taste des Browsers zwischen Reitern, und ein Neuladen bleibt im selben Reiter.
-  - Später auch Unterziele, etwa ein Hilfe-Thema (`#help/combat`) oder ein Bericht. Die heutigen Sprungmarken der Hilfe (`#help-<thema>`) müssen dazu passen.
+  - Später auch Unterziele, etwa ein Hilfe-Thema (`#help/combat`) oder ein Bericht. Hilfe-Themen kamen mit Phase 20, Berichte und Versionen der Neuigkeiten mit Phase 21. Die heutigen Sprungmarken der Hilfe (`#help-<thema>`) müssen dazu passen.
   - Ohne Spiel (Startbildschirm) führt ein Reiter-Hash zuerst zum Start und nach dem Spielstart in den gewünschten Reiter. Unbekannte Hashes landen in der Kommandozentrale.
   - Umsetzung nur in `apps/web` (Routing ist keine Spielregel), Browser-Tests für Direktaufruf, Zurück-Taste und Neuladen.
 
@@ -349,8 +354,8 @@ Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer
 - ~~**Browser-Tests in CI**~~ → erledigt 2026-12-05: eigener Workflow `.github/workflows/e2e.yml` bei Pushes auf master, die die App betreffen (und manuell). Linux-Runner mit Chromium und WebKit, Browser-Cache je Playwright-Version, veraltete Läufe werden abgebrochen, in CI eine Wiederholung bei Fehlschlag (als „flaky“ gemeldet), Bericht als Artefakt bei Fehlern. Für öffentliche Repositories kostenlos; würde das Repository privat, nur noch manuell oder bei Tags starten.
 
 **Bereits woanders eingeplant**
-- Datenbank: Sie kommt mit Phase 21 (Konten, Sitzungen), voraussichtlich zuerst SQLite und später bei Bedarf PostgreSQL. Den Spielstand dorthin zu übernehmen, entscheidet sich dann.
-- Bau-/Annex- und Forschungs-Warteschlange als Premium-Funktionen: Sie stehen in Phase 22.
+- Datenbank: Sie kommt mit Phase 22 (Konten, Sitzungen), voraussichtlich zuerst SQLite und später bei Bedarf PostgreSQL. Den Spielstand dorthin zu übernehmen, entscheidet sich dann.
+- Bau-/Annex- und Forschungs-Warteschlange als Premium-Funktionen: Sie stehen in Phase 23.
 
 ---
 
@@ -359,4 +364,4 @@ Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer
 2. **Kleine, verifizierbare Schritte:** Nach jeder Teilfunktion Tests (`vitest`) und Typecheck (`tsc --noEmit`) ausführen.
 3. **Konstanten & Balancing zentral halten:** Keine magischen Zahlen quer im Code verteilen, sondern in `constants.ts` pflegen.
 4. **Erst MVP fertigstellen:** Keine vorzeitige Komplexität (kein Auth-System, keine Datenbank-Migrationen, kein WebSocket-Server) bevor Phase 1–3 lokal stabil spielbar sind.
-5. **Eigene Plan-Datei pro Phase:** Vor Beginn jeder Phase wird in `planning/` eine eigene Datei nach dem Schema `phase-<nr>-<kurzname>.md` angelegt mit zweistelliger Phasennummer (z. B. `phase-01-game-core.md`, `phase-21-accounts.md`). Sie enthält den detaillierten Plan der Phase (Scope, Entscheidungen, Arbeitspakete) und wird während der Umsetzung fortlaufend gepflegt: aktueller Stand, Statuslog (inkl. Typecheck-/Testergebnis), Implementierungsnotizen und offene Punkte. Diese `plan.md` verweist bei der jeweiligen Phase auf die Datei.
+5. **Eigene Plan-Datei pro Phase:** Vor Beginn jeder Phase wird in `planning/` eine eigene Datei nach dem Schema `phase-<nr>-<kurzname>.md` angelegt mit zweistelliger Phasennummer (z. B. `phase-01-game-core.md`, `phase-22-accounts.md`). Sie enthält den detaillierten Plan der Phase (Scope, Entscheidungen, Arbeitspakete) und wird während der Umsetzung fortlaufend gepflegt: aktueller Stand, Statuslog (inkl. Typecheck-/Testergebnis), Implementierungsnotizen und offene Punkte. Diese `plan.md` verweist bei der jeweiligen Phase auf die Datei.

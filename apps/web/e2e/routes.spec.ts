@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { attackedSession, loadSession } from './fixtures';
 
 /** Ansichten über die Adresse: Reiter-Hash, Zurück-Taste, Neuladen, Direktaufruf. */
 
@@ -104,4 +105,46 @@ test('Anleitung: „Zurück zum Spiel“ führt in den zuletzt offenen Reiter', 
   await page.getByRole('link', { name: 'Zurück zum Spiel' }).first().click();
   await expect(page).toHaveURL(/#ranking$/);
   await expect(tab(page, 'Rangliste')).toHaveAttribute('aria-current', 'page');
+});
+
+test('Bericht über die Adresse: aus der Kommandozentrale, Zurück-Taste, Filter, fehlender Bericht', async ({ page }) => {
+  await loadSession(page, attackedSession().session);
+  // Ereignis mit Bericht in der Kommandozentrale führt zum aufgeklappten Bericht
+  await page.locator('.panel', { hasText: 'Letzte Ereignisse' }).getByRole('link').first().click();
+  await expect(page).toHaveURL(/#reports\/\d+$/);
+  await expect(tab(page, 'Berichte')).toHaveAttribute('aria-current', 'page');
+  const open = page.locator('.events li[aria-current="true"]');
+  await expect(open.getByRole('button')).toHaveAttribute('aria-expanded', 'true');
+  await expect(open).toContainText('Verluste Angreifer');
+  const url = page.url();
+
+  // Zuklappen ändert die Adresse, die Zurück-Taste klappt wieder auf
+  await open.getByRole('button').click();
+  await expect(page).toHaveURL(/#reports$/);
+  await expect(page.locator('.events [aria-expanded="true"]')).toHaveCount(0);
+  await page.goBack();
+  await expect(page).toHaveURL(url);
+  await expect(page.locator('.events [aria-expanded="true"]')).toHaveCount(1);
+
+  // Neuladen behält den offenen Bericht
+  await page.reload();
+  await expect(page.locator('.events [aria-expanded="true"]')).toHaveCount(1);
+  await page.screenshot({ path: 'e2e-screenshots/37-bericht-adresse.png', fullPage: true });
+
+  // Filter ohne den Bericht klappt ihn zu
+  await page.getByRole('button', { name: 'Wirtschaft', exact: true }).click();
+  await expect(page).toHaveURL(/#reports$/);
+
+  // Nicht (mehr) vorhandener Bericht
+  await page.goto('/#reports/999999');
+  await expect(page.getByRole('status').filter({ hasText: 'Dieser Bericht ist nicht mehr vorhanden.' })).toBeVisible();
+});
+
+test('Neuigkeiten: Sprung zu einer Version, Link je Version', async ({ page }) => {
+  await freshStart(page);
+  await startGame(page);
+  await page.goto('/#news/0.1.0');
+  await expect(tab(page, 'Neuigkeiten')).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('[id="news-0.1.0"]')).toBeInViewport();
+  await expect(page.getByRole('link', { name: 'Version 0.1.0', exact: true })).toHaveAttribute('href', '#news/0.1.0');
 });

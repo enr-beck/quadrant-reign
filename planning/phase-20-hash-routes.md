@@ -46,5 +46,5 @@ Jeder Reiter und jede eigenständige Seite hat eine eigene Adresse (Hash). Damit
 - Browser-Tests: Nach einem Klick auf einen Reiter vor der Zurück-Taste auf `aria-current` warten; sonst fasst React beide Wechsel zusammen und der Reiter wechselt scheinbar nie.
 
 ## Offene Punkte
-- Weitere Unterziele (einzelner Bericht, Version in den Neuigkeiten) bei Bedarf.
-- Nach dem Antippen von „Spiel starten“ auf dem Smartphone steht die Seite noch auf Höhe des Startknopfs (schon vor dieser Phase so).
+- ~~Weitere Unterziele (einzelner Bericht, Version in den Neuigkeiten)~~ → Phase 21.
+- ~~Nach dem Antippen von „Spiel starten“ steht die Seite auf dem Smartphone noch auf Höhe des Startknopfs~~ → behoben in Phase 21.

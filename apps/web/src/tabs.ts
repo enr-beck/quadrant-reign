@@ -6,5 +6,5 @@ export const ONLINE_ONLY_TABS: readonly TabId[] = ['chat'];
 
 export type TabId = (typeof TAB_IDS)[number];
 
-/** Wechselt den Reiter (z. B. „Hingehen“ beim Auftrag). */
-export type Navigate = (tab: TabId) => void;
+/** Wechselt den Reiter (z. B. „Hingehen“ beim Auftrag), optional mit Unterziel (Bericht, Version, Hilfe-Thema). */
+export type Navigate = (tab: TabId, sub?: string) => void;

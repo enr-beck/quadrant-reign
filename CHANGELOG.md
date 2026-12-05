@@ -4,6 +4,23 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Every completed phase from [planning/plan.md](planning/plan.md) is a version `0.<phase>.0`. Smaller changes between two phases belong to the previous version. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.21.0] - 2026-12-06
+
+### Added
+- **Report addresses:** each report has its own hash `#reports/<event id>`. Expanding a report sets it (a new history entry, so the back button collapses it again), collapsing returns to `#reports`, and reloading keeps it open.
+  - Opened by address, the report is expanded, marked and scrolled into view; if the current filter hides it, the filter switches to “All”. Choosing a filter that hides the open report collapses it.
+  - A report that no longer exists (the event log is limited) shows a notice.
+- **Command center:** battles and espionage under “Recent events” link to their report.
+- **News addresses:** each version has its own hash `#news/<version>`, and its version label links there. “Reload now” after an update opens the news of the new version (`?v=<build>#news/<version>`).
+
+### Fixed
+- On phones the game now starts at the top after starting, joining or resuming, instead of at the height of the start button (unless the address names a help topic, report or version).
+- On narrow phones with wide system fonts (Linux, many Android devices) the server field on the online start screen no longer makes the page a few pixels too wide.
+
+### Technical
+- `Navigate` takes an optional target: `navigate(tab, sub?)`. `hasReportDetails` moved to `game/text.ts`.
+- The mobile layout check names the elements that reach beyond the screen edge.
+
 ## [0.20.0] - 2026-12-05
 
 ### Added
@@ -16,9 +33,6 @@ Every completed phase from [planning/plan.md](planning/plan.md) is a version `0.
 ### Changed
 - “Back to the game” in the guide returns to the tab that was open before, instead of the command center.
 - Starting a new game or leaving an online game removes the tab from the address, so the next game starts in the command center.
-
-### Fixed
-- On narrow phones with wide system fonts (Linux, many Android devices) the server field on the online start screen no longer makes the page a few pixels too wide.
 
 ### Technical
 - `route.ts`: `parseRoute` and `routeHash` (pure, unit-tested) and the `useRoute` hook. The hash is the only source of the current tab; `App.tsx` no longer keeps its own tab state.

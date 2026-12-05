@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BUILDING_IDS, type GameEvent, type PlayerView } from '@quadrant-reign/game-core';
 import { Panel } from '../components/ui';
 import type { GameApi } from '../game/useGame';
-import { describeEvent, empireName, eventCategory, eventTone, shipList, type EventCategory } from '../game/text';
+import { describeEvent, empireName, eventCategory, eventTone, hasReportDetails, shipList, type EventCategory } from '../game/text';
 import { useI18n } from '../i18n/I18nContext';
+import type { Navigate } from '../tabs';
 
 type Filter = 'all' | EventCategory;
 
@@ -64,17 +65,36 @@ function Details({ view, event }: { view: PlayerView; event: GameEvent }) {
   return null;
 }
 
-function hasDetails(event: GameEvent): boolean {
-  return event.type === 'COMBAT' || event.type === 'SPY_REPORT' || (event.type === 'SPY_INCIDENT' && event.success);
-}
+const matches = (event: GameEvent, filter: Filter) => filter === 'all' || eventCategory(event) === filter;
 
-export function Reports({ game }: { game: GameApi }) {
+/**
+ * Berichte; `sub` ist die Ereignis-ID aus der Adresse (`#reports/<id>`): Der Bericht ist aufgeklappt und angesprungen.
+ * Auf- und Zuklappen ändert die Adresse, die Zurück-Taste klappt also wieder zu.
+ */
+export function Reports({ game, navigate, sub }: { game: GameApi; navigate: Navigate; sub?: string }) {
   const i18n = useI18n();
   const t = i18n.m.reports;
   const { view } = game;
   const [filter, setFilter] = useState<Filter>('all');
-  const [open, setOpen] = useState<number | null>(null);
-  const events = view.events.filter((e) => filter === 'all' || eventCategory(e) === filter).reverse();
+  const target = sub !== undefined && /^\d+$/.test(sub) ? view.events.find((e) => e.id === Number(sub)) : undefined;
+  const open = target && hasReportDetails(target) ? target.id : null;
+  const events = view.events.filter((e) => matches(e, filter)).reverse();
+
+  // Verlinkter Bericht passt nicht zum Filter: alle zeigen; dann hinspringen
+  const targetId = target?.id;
+  useEffect(() => {
+    if (target && !matches(target, filter)) setFilter('all');
+    // Nur beim Wechsel des Ziels, nicht bei jeder Filteränderung
+  }, [targetId]);
+  useEffect(() => {
+    if (targetId !== undefined) document.getElementById(`report-${targetId}`)?.scrollIntoView({ block: 'nearest' });
+  }, [targetId]);
+
+  const chooseFilter = (f: Filter) => {
+    setFilter(f);
+    // Ein offener Bericht, der im neuen Filter fehlt, wird zugeklappt
+    if (target && !matches(target, f)) navigate('reports');
+  };
 
   return (
     <div className="grid">
@@ -83,18 +103,27 @@ export function Reports({ game }: { game: GameApi }) {
         aside={
           <span className="filters">
             {FILTERS.map((f) => (
-              <button key={f} className={f === filter ? 'active' : undefined} onClick={() => setFilter(f)}>
+              <button key={f} className={f === filter ? 'active' : undefined} onClick={() => chooseFilter(f)}>
                 {t.filters[f]}
               </button>
             ))}
           </span>
         }
       >
+        {sub !== undefined && !target && (
+          <p className="notice" role="status">
+            {t.missing}
+          </p>
+        )}
         <ul className="list events">
           {events.map((ev) => (
-            <li key={ev.id} className={eventTone(ev)}>
-              {hasDetails(ev) ? (
-                <button className="link" onClick={() => setOpen(open === ev.id ? null : ev.id)} aria-expanded={open === ev.id}>
+            <li key={ev.id} id={`report-${ev.id}`} className={eventTone(ev)} aria-current={ev.id === targetId ? 'true' : undefined}>
+              {hasReportDetails(ev) ? (
+                <button
+                  className="link"
+                  onClick={() => (open === ev.id ? navigate('reports') : navigate('reports', String(ev.id)))}
+                  aria-expanded={open === ev.id}
+                >
                   <span className="tick">T{ev.tick}</span> {describeEvent(i18n, view, ev)} {open === ev.id ? '▾' : '▸'}
                 </button>
               ) : (

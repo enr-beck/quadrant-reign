@@ -3,6 +3,7 @@
  * eingebaute Build-Kennung (vite.config.ts).
  */
 import { useCallback, useEffect, useState } from 'react';
+import { routeHash } from './route';
 
 export interface BuildInfo {
   version: string;
@@ -43,10 +44,10 @@ export function newerBuild(current: BuildInfo, remote: BuildInfo | null): BuildI
 
 /**
  * Link zum Neuladen: eine neue Adresse je Build umgeht eine zwischengespeicherte index.html
- * (GitHub Pages hält HTML bis zu 10 Minuten im Cache).
+ * (GitHub Pages hält HTML bis zu 10 Minuten im Cache). Nach dem Laden zeigt sie gleich die Neuigkeiten der neuen Version.
  */
 export function reloadHref(update: BuildInfo): string {
-  return `?v=${encodeURIComponent(update.build)}`;
+  return `?v=${encodeURIComponent(update.build)}${routeHash('news', update.version)}`;
 }
 
 /**

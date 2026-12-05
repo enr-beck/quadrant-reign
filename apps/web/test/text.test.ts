@@ -9,7 +9,7 @@ import {
   type ProtocolErrorCode,
   MISSIONS,
 } from '@quadrant-reign/game-core';
-import { codeText, describeEvent, raceBonusLines, reasonText, shipList } from '../src/game/text';
+import { codeText, describeEvent, hasReportDetails, raceBonusLines, reasonText, shipList } from '../src/game/text';
 import { de } from '../src/i18n/de';
 import { en } from '../src/i18n/en';
 import { createI18n, detectLanguage, LANGUAGES } from '../src/i18n/i18n';
@@ -83,6 +83,15 @@ describe('detectLanguage', () => {
 
   it('kennt genau Deutsch und Englisch', () => {
     expect(LANGUAGES).toEqual(['de', 'en']);
+  });
+});
+
+describe('Berichte mit eigener Adresse', () => {
+  const base = { id: 1, tick: 3, empireId: 'p1' };
+  it('nur Kampf, Spionagebericht und erfolgreicher Spionagevorfall haben Details', () => {
+    expect(hasReportDetails({ ...base, type: 'SPY_INCIDENT', mission: 'sabotage', success: true, attackerId: null })).toBe(true);
+    expect(hasReportDetails({ ...base, type: 'SPY_INCIDENT', mission: 'sabotage', success: false, attackerId: null })).toBe(false);
+    expect(hasReportDetails({ ...base, type: 'TRADE', side: 'buy', titanium: 10, credits: 40, price: 4 })).toBe(false);
   });
 });
 

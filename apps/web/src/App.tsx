@@ -72,7 +72,7 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
   const { route, hash, go, clear } = useRoute();
   const tab: TabId = route.kind === 'tab' ? route.tab : 'overview';
   const sub = route.kind === 'tab' ? route.sub : undefined;
-  const navigate = useCallback<Navigate>((next) => go(routeHash(next)), [go]);
+  const navigate = useCallback<Navigate>((next, nextSub) => go(routeHash(next, nextSub)), [go]);
   // Rückweg aus der Anleitung: der zuletzt offene Reiter
   const [backHash, setBackHash] = useState('#');
   useEffect(() => {
@@ -96,6 +96,15 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
     if (a.left < l.left) list.scrollLeft -= l.left - a.left;
     else if (a.right > l.right) list.scrollLeft += a.right - l.right;
   }, [tab, inGame]);
+
+  // Spiel gestartet, beigetreten oder fortgesetzt: oben beginnen, statt auf Höhe des Startknopfs (Smartphone).
+  // Nennt die Adresse ein Unterziel (#help/…, #reports/…, #news/…), gilt der Sprung dorthin.
+  const hasGame = game !== null;
+  const hadGame = useRef(hasGame);
+  useEffect(() => {
+    if (hasGame && !hadGame.current && sub === undefined) window.scrollTo(0, 0);
+    hadGame.current = hasGame;
+  }, [hasGame, sub]);
 
   // Wer die Neuigkeiten öffnet, hat sie gelesen (nicht schon, wenn #news über dem Startbildschirm steht)
   useEffect(() => {

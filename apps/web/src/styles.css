@@ -136,6 +136,8 @@ tr.locked > td:not(.actions) { opacity: 0.6; }
 .in-progress-time { white-space: nowrap; }
 .in-progress .meter { margin-left: 0; }
 .events .tick { color: var(--dim); display: inline-block; min-width: 3.2rem; }
+/* Über die Adresse verlinktes Ereignis (#reports/<id>) */
+.events li[aria-current] { background: var(--highlight-row); }
 .events li.good { color: var(--good); }
 .events li.bad { color: var(--bad); }
 .events li table { margin: 0.4rem 0 0.2rem; color: var(--text); }

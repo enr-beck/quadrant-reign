@@ -1,6 +1,6 @@
 /** English texts – must match the structure of de.ts (checked by the type checker). */
 import type { HelpValues, Messages } from './de';
-import { added, changed, type NewsKind } from './newsItems';
+import { added, changed, fixed, type NewsKind } from './newsItems';
 
 type N = string;
 
@@ -298,7 +298,7 @@ export const en: Messages = {
           'The game runs in ticks. Every tick your facilities produce credits and titanium, and construction, research and fleets advance one step.',
           `You start with ${v.startQuadrants} quadrants, ${v.startCredits} credits and ${v.startTitanium} titanium. The goal is to grow your empire and climb the ranking.`,
           'In a local game you trigger ticks with "Next tick" or turn on auto tick. Online, ticks run on the server.',
-          'Every tab has its own address, for example #market for the market or #help/combat for a help topic. Bookmarks and links lead straight there, and the browser back button returns to the previous tab.',
+          'Every tab has its own address, for example #market for the market or #help/combat for a help topic. Single reports (#reports/…) and news versions (#news/…) have one too. Bookmarks and links lead straight there, and the browser back button returns to the previous tab.',
         ],
       },
       races: {
@@ -637,10 +637,20 @@ export const en: Messages = {
     intro: 'What has changed in the game, newest version first.',
     newBadge: 'new',
     newHint: 'There is unread news',
-    version: (version: string) => `Version ${version} · `,
+    version: (version: string) => `Version ${version}`,
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.21.0': {
+        title: 'Links to reports and news',
+        items: [
+          added('Every report has its own address (#reports/…): expanding it sets the address, the back button collapses it again, and reloading keeps the report open.'),
+          added('In the command center, battles and espionage under “Recent events” lead straight to the report.'),
+          added('Every version in the news has a link (#news/…). After an update, “Reload now” shows right away what is new.'),
+          fixed('On phones the game now starts at the top of the page instead of at the height of the start button.'),
+          fixed('On narrow phones with wide fonts the server field on the start screen is no longer wider than the screen.'),
+        ],
+      },
       '0.20.0': {
         title: 'Addresses for every view',
         items: [
@@ -797,6 +807,7 @@ export const en: Messages = {
   reports: {
     title: 'Reports',
     filters: { all: 'All', combat: 'Combat', espionage: 'Espionage', economy: 'Economy' },
+    missing: 'This report is no longer available. Only the latest events are kept.',
     attacker: 'Attacker',
     defender: 'Defender',
     power: 'Combat power',

@@ -41,8 +41,9 @@ describe('Update-Prüfung', () => {
     expect(newerBuild(current, { version: '0.15.0', build: 'ccc' })).toEqual({ version: '0.15.0', build: 'ccc' });
   });
 
-  it('reloadHref: relative Adresse mit dem Build, kodiert', () => {
-    expect(reloadHref({ version: '0.16.0', build: 'abc123' })).toBe('?v=abc123');
-    expect(reloadHref({ version: '0.16.0', build: 'a b&c' })).toBe('?v=a%20b%26c');
+  it('reloadHref: relative Adresse mit dem Build, kodiert, öffnet die Neuigkeiten der Version', () => {
+    expect(reloadHref({ version: '0.16.0', build: 'abc123' })).toBe('?v=abc123#news/0.16.0');
+    expect(reloadHref({ version: '0.16.0', build: 'a b&c' })).toBe('?v=a%20b%26c#news/0.16.0');
+    expect(reloadHref({ version: '1 2', build: 'x' })).toBe('?v=x#news/1%202');
   });
 });
