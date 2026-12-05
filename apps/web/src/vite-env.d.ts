@@ -8,3 +8,9 @@ interface ImportMetaEnv {
 /** Version und Build-Kennung dieses Clients (vite.config.ts) */
 declare const __APP_VERSION__: string;
 declare const __APP_BUILD__: string;
+
+/** Spielanleitung als HTML je Sprache (apps/web/build/gameplayDocs.ts) */
+declare module 'virtual:gameplay-docs' {
+  const docs: Record<'de' | 'en', string>;
+  export default docs;
+}

@@ -18,6 +18,7 @@ import { NewGame, type OnlineJoinProps } from '../src/views/NewGame';
 import { Overview } from '../src/views/Overview';
 import { Quadrants } from '../src/views/Quadrants';
 import { Reports } from '../src/views/Reports';
+import Gameplay from '../src/views/Gameplay';
 import { Help } from '../src/views/Help';
 import { Market } from '../src/views/Market';
 import { News } from '../src/views/News';
@@ -203,6 +204,28 @@ describe('Ansichten rendern ohne Fehler', () => {
     expect(html).toContain('Terraner');
     expect(html).toContain('älteren Version');
     expect(html).toContain('Spiel starten');
+  });
+
+  it('Startbildschirm und Hilfe verlinken die Spielanleitung', () => {
+    const start = renderToStaticMarkup(<NewGame onStart={() => {}} loadStatus="none" online={onlineProps()} />);
+    expect(start).toContain('<a class="button" href="#gameplay">Spielanleitung</a>');
+    const help = renderToStaticMarkup(<Help game={api(midGame())} navigate={() => {}} />);
+    expect(help).toContain('href="#gameplay">Spielanleitung mit Bildern</a>');
+  });
+
+  it('Spielanleitung je Sprache, mit Rückweg ins Spiel oder zum Start', () => {
+    const de = renderToStaticMarkup(<Gameplay inGame />);
+    expect(de).toContain('<h1>So spielt sich Quadrant Reign</h1>');
+    expect(de).toContain('src="./gameplay/screenshots/de/02-command-center.png"');
+    expect(de).toContain('<a class="button" href="#">Zurück zum Spiel</a>');
+    const en = renderToStaticMarkup(
+      <I18nContext.Provider value={createI18n('en')}>
+        <Gameplay inGame={false} />
+      </I18nContext.Provider>,
+    );
+    expect(en).toContain('src="./gameplay/screenshots/en/02-command-center.png"');
+    expect(en).toContain('Back to the start');
+    expect(en).not.toContain('Zurück');
   });
 
   it('NewGame im Online-Modus mit gespeichertem Imperium und Fehler', () => {

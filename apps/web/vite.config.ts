@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
+import { gameplayDocsPlugin } from './build/gameplayDocs.ts';
 
 /**
  * Kennung dieses Builds. Der Client kennt sie eingebaut (__APP_VERSION__, __APP_BUILD__) und vergleicht sie
@@ -34,7 +35,7 @@ function versionFile(): Plugin {
 export default defineConfig({
   // Relative Pfade: Der Build läuft unter jedem Unterpfad, z. B. GitHub Pages (https://<name>.github.io/<repo>/)
   base: './',
-  plugins: [react(), versionFile()],
+  plugins: [react(), versionFile(), gameplayDocsPlugin()],
   define: {
     __APP_VERSION__: JSON.stringify(BUILD_INFO.version),
     __APP_BUILD__: JSON.stringify(BUILD_INFO.build),

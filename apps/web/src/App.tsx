@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { SettingsMenu } from './components/SettingsMenu';
 import { StatusBar } from './components/StatusBar';
 import { UpdateBanner } from './components/UpdateBanner';
@@ -8,6 +8,7 @@ import { useOnlineGame } from './game/useOnlineGame';
 import { I18nContext, useI18n } from './i18n/I18nContext';
 import { createI18n } from './i18n/i18n';
 import { hasUnseenNews, LATEST_VERSION, loadSeenVersion, markNewsSeen } from './news';
+import { useGameplayRoute } from './route';
 import { useUpdateCheck } from './update';
 import { useSettings } from './useSettings';
 import { TAB_IDS, type Navigate, type TabId } from './tabs';
@@ -22,6 +23,9 @@ import { Ranking } from './views/Ranking';
 import { Reports } from './views/Reports';
 import { Research } from './views/Research';
 import { Shipyard } from './views/Shipyard';
+
+// Eigener Chunk: Die Anleitung lädt erst, wenn sie jemand öffnet
+const Gameplay = lazy(() => import('./views/Gameplay'));
 
 type ViewComponent = (p: { game: GameApi; navigate: Navigate }) => React.JSX.Element;
 
@@ -63,6 +67,7 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
   const online = useOnlineGame();
   const [tab, setTab] = useState<TabId>('overview');
   const [newsSeen, setNewsSeen] = useState(() => loadSeenVersion(browserStorage()));
+  const showGameplay = useGameplayRoute();
 
   // Wer die Neuigkeiten öffnet, hat sie gelesen
   useEffect(() => {
@@ -73,6 +78,15 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
 
   // Eine laufende Online-Partie hat Vorrang; der lokale Spielstand bleibt dabei erhalten.
   const game = online.game ?? (online.state.phase === 'connecting' ? null : local.game);
+
+  // Die Anleitung ersetzt nur die Anzeige: Spielstand, Verbindung und Auto-Tick laufen in diesem Component weiter
+  if (showGameplay) {
+    return (
+      <Suspense fallback={null}>
+        <Gameplay inGame={game !== null} settingsMenu={settingsMenu} />
+      </Suspense>
+    );
+  }
 
   if (!game) {
     return (

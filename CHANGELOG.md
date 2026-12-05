@@ -4,6 +4,21 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Every completed phase from [planning/plan.md](planning/plan.md) is a version `0.<phase>.0`. Smaller changes between two phases belong to the previous version. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.17.0] - 2026-12-05
+
+### Added
+- **How to play page:** the game shows the gameplay guide (`docs/gameplay.md`) as a page of its own, with all screenshots.
+  - Linked from the start screen (under the tagline) and from the top of the Help tab; address `#gameplay`, so the browser's back button works.
+  - German players get the new German guide `docs/gameplay.de.md` with German screenshots; English players get the English one.
+  - The game keeps running behind the page: state, online connection and auto-tick stay as they are, and “Back to the game” returns to the same tab.
+
+### Changed
+- `npm run screenshots` now writes both languages, to `docs/screenshots/en/` and `docs/screenshots/de/`.
+
+### Technical
+- A Vite plugin (`apps/web/build/gameplayDocs.ts`) converts the Markdown with `marked` at build time into the virtual module `virtual:gameplay-docs`, rewrites image paths and adds `loading="lazy"`. Sections between `<!-- app:skip -->` and `<!-- /app:skip -->` appear only on GitHub.
+- The build copies the screenshots to `gameplay/screenshots/<lang>/`; the dev server serves them straight from `docs/screenshots`. The page is a separate chunk that loads when opened.
+
 ## [0.16.0] - 2026-12-05
 
 ### Added

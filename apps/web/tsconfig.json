@@ -9,13 +9,15 @@
     "jsx": "react-jsx",
     "types": [
       "vite/client"
-    ]
+    ],
+    "allowImportingTsExtensions": true
   },
   "include": [
     "src",
     "test",
     "e2e",
     "screenshots",
+    "build",
     "vite.config.ts",
     "playwright.config.ts",
     "playwright.screenshots.config.ts"

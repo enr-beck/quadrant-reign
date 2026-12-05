@@ -558,6 +558,15 @@ export const en: Messages = {
     launch: 'Launch fleet',
   },
 
+  gameplay: {
+    title: 'How to play',
+    link: 'How to play',
+    helpLink: 'How to play, with pictures',
+    helpIntro: 'A tour of every view with screenshots:',
+    backToGame: 'Back to the game',
+    backToStart: 'Back to the start',
+  },
+
   update: {
     label: 'New version',
     title: 'A new version is available.',
@@ -574,6 +583,13 @@ export const en: Messages = {
     version: (version: string, date: string) => `Version ${version} · ${date}`,
     latest: 'current',
     entries: {
+      '0.17.0': {
+        title: 'How to play, in the game',
+        items: [
+          'New: a guide with screenshots that walks through every view. Open it with “How to play” on the start screen or at the top of the Help tab.',
+          'The guide appears in the language you chose. Your game keeps running while you read, and “Back to the game” returns you to the same tab.',
+        ],
+      },
       '0.16.0': {
         title: 'Notice about new versions',
         items: [

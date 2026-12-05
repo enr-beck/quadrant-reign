@@ -5,7 +5,7 @@
 ## Ziel & Scope
 Aus Gruppe E des Ideen-Backlogs: Wer angegriffen wurde, darf den Angreifer für eine begrenzte Zeit auch außerhalb des Punktekorridors angreifen.
 
-Nicht in dieser Phase: der erweiterte Korridor für Allianzmitglieder des Opfers. Er braucht Allianzen und damit Konten (inzwischen Phase 17).
+Nicht in dieser Phase: der erweiterte Korridor für Allianzmitglieder des Opfers. Er braucht Allianzen und damit Konten (inzwischen Phase 18).
 
 ## Entscheidungen
 - **Entstehung:** Ein Racherecht entsteht, wenn eine Angriffsflotte beim Verteidiger ankommt und kämpft, egal ob der Angriff gelingt oder abgewehrt wird.
@@ -39,5 +39,5 @@ Nicht in dieser Phase: der erweiterte Korridor für Allianzmitglieder des Opfers
 - Browser-Test mit vorbereitetem Spielstand (`apps/web/e2e/fixtures.ts`): Ein KI-Imperium greift an und wächst danach weit über den Korridor. Den Stand nutzen `revenge.spec.ts` und die Smartphone-Prüfung der Galaxie.
 
 ## Offene Punkte
-- Erweiterter Korridor für Allianzmitglieder des Opfers: kommt mit Allianzen (Backlog E, nach den Konten in Phase 17).
+- Erweiterter Korridor für Allianzmitglieder des Opfers: kommt mit Allianzen (Backlog E, nach den Konten in Phase 18).
 - Das Racherecht verfällt still; eine Meldung beim Ablauf gibt es nicht.

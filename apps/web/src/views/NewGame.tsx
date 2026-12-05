@@ -5,6 +5,7 @@ import type { LoadResult } from '../game/persistence';
 import { MAX_OPPONENTS, MIN_OPPONENTS, type NewGameOptions } from '../game/setup';
 import { raceBonusLines } from '../game/text';
 import { useI18n } from '../i18n/I18nContext';
+import { GAMEPLAY_HASH } from '../route';
 
 type Mode = 'local' | 'online';
 
@@ -47,6 +48,11 @@ export function NewGame({
       {settingsMenu && <div className="newgame-settings">{settingsMenu}</div>}
       <h1 className="logo">QUADRANT REIGN</h1>
       <p className="tagline">{t.tagline}</p>
+      <p className="guide-link">
+        <a className="button" href={GAMEPLAY_HASH}>
+          {i18n.m.gameplay.link}
+        </a>
+      </p>
       {hint && <p className="notice">{hint}</p>}
 
       <nav className="mode-tabs" aria-label={t.modeLabel}>

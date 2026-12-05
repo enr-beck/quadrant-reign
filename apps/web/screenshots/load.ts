@@ -1,28 +1,35 @@
 import { expect, type Page } from '@playwright/test';
 import { SAVE_KEY } from '../src/game/persistence';
+import { de } from '../src/i18n/de';
+import { en } from '../src/i18n/en';
+import type { Language } from '../src/i18n/i18n';
 import { LATEST_VERSION, NEWS_SEEN_KEY } from '../src/news';
 import { SETTINGS_KEY } from '../src/settings';
 import { createDemoSession } from './demoGame';
 
-/** Zielordner der Doku-Screenshots (relativ zu apps/web) */
-export const SHOTS = '../../docs/screenshots';
+/** Je Oberflächensprache ein Satz Screenshots */
+export const LANGS = ['en', 'de'] as const satisfies readonly Language[];
+export const MESSAGES = { de, en } as const;
+
+/** Zielordner der Doku-Screenshots einer Sprache (relativ zu apps/web) */
+export const shotsDir = (lang: Language) => `../../docs/screenshots/${lang}`;
 
 const save = JSON.stringify({ format: 1, savedAt: 0, session: createDemoSession() });
 
-/** Öffnet das Spiel mit der Demo-Partie, englischer Oberfläche, Standard-Theme und gelesenen Neuigkeiten. */
-export async function openDemo(page: Page) {
+/** Öffnet das Spiel mit der Demo-Partie in der gewählten Sprache, Standard-Theme und gelesenen Neuigkeiten. */
+export async function openDemo(page: Page, lang: Language) {
   await page.goto('/');
   await page.evaluate(
-    ([saveKey, saveValue, settingsKey, newsKey, version]) => {
+    ([saveKey, saveValue, settingsKey, newsKey, version, language]) => {
       localStorage.clear();
       localStorage.setItem(saveKey!, saveValue!);
-      localStorage.setItem(settingsKey!, JSON.stringify({ language: 'en', theme: 'blue' }));
+      localStorage.setItem(settingsKey!, JSON.stringify({ language, theme: 'blue' }));
       localStorage.setItem(newsKey!, version!);
     },
-    [SAVE_KEY, save, SETTINGS_KEY, NEWS_SEEN_KEY, LATEST_VERSION],
+    [SAVE_KEY, save, SETTINGS_KEY, NEWS_SEEN_KEY, LATEST_VERSION, lang],
   );
   await page.reload();
-  await expect(page.getByRole('button', { name: /Next tick/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: MESSAGES[lang].status.nextTickButton })).toBeVisible();
 }
 
 export const tab = (page: Page, name: string) => page.getByRole('navigation').getByRole('button', { name, exact: true });

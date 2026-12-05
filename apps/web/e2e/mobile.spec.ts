@@ -121,6 +121,24 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await expectMobileLayout(page, width, 'Startbildschirm Online');
     });
 
+    test('Spielanleitung passt auf den Bildschirm', async ({ page }) => {
+      await page.goto('/');
+      await page.evaluate(() => window.localStorage.clear());
+      await page.reload();
+      await page.getByRole('link', { name: 'Spielanleitung' }).tap();
+      const doc = page.locator('article.gameplay-doc');
+      await expect(doc).toBeVisible();
+      // Alle Bilder laden, damit ihre Breite in die Prüfung eingeht
+      for (const img of await doc.locator('img').all()) {
+        await img.scrollIntoViewIfNeeded();
+        await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+      }
+      await expectMobileLayout(page, width, 'Spielanleitung');
+      await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-32-spielanleitung.png`, fullPage: true });
+      await page.getByRole('link', { name: 'Zurück zum Start' }).first().tap();
+      await expect(page.getByRole('button', { name: 'Spiel starten' })).toBeVisible();
+    });
+
     test('alle Ansichten passen auf den Bildschirm', async ({ page }) => {
       await startGame(page);
       // Anfängerschutz ablaufen lassen, damit die Galaxie Ziele und ein Angriffsformular zeigt

@@ -4,14 +4,14 @@ A tick-based space strategy game for the browser. You grow an empire of space qu
 
 The idea comes from classic browser games of the early 2000s. Names, texts and graphics are original.
 
-![Command center at tick 100: mission, empire overview, events and the history chart](docs/screenshots/02-command-center.png)
+![Command center at tick 100: mission, empire overview, events and the history chart](docs/screenshots/en/02-command-center.png)
 
 <p>
-  <img src="docs/screenshots/07-market.png" alt="Market with price chart" width="49%">
-  <img src="docs/screenshots/09-ranking.png" alt="Ranking with the empire treemap" width="49%">
+  <img src="docs/screenshots/en/07-market.png" alt="Market with price chart" width="49%">
+  <img src="docs/screenshots/en/09-ranking.png" alt="Ranking with the empire treemap" width="49%">
 </p>
 
-[**How the game plays**](docs/gameplay.md): a tour of every view with screenshots.
+[**How the game plays**](docs/gameplay.md) ([Deutsch](docs/gameplay.de.md)): a tour of every view with screenshots. The game shows the same guide under “How to play”.
 
 ## Features
 
@@ -147,7 +147,7 @@ For games that run around the clock, use a small VPS instead. Run the game serve
 npm run typecheck    # TypeScript in all packages
 npm test             # unit tests (Vitest) in all packages
 npm run e2e          # browser tests (Playwright): desktop, Android (Chromium) and iPhone (WebKit)
-npm run screenshots  # regenerate the screenshots in docs/screenshots from a simulated game
+npm run screenshots  # regenerate the screenshots in docs/screenshots/{en,de} from a simulated game
 ```
 
 Playwright needs its browsers once: `npx playwright install chromium webkit`. The browser tests start their own web and game servers, so stop `npm run dev` before running them.

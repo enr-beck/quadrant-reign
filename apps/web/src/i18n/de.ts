@@ -589,6 +589,15 @@ export const de = {
     launch: 'Flotte entsenden',
   },
 
+  gameplay: {
+    title: 'Spielanleitung',
+    link: 'Spielanleitung',
+    helpLink: 'Spielanleitung mit Bildern',
+    helpIntro: 'Ein Rundgang durch alle Ansichten mit Screenshots:',
+    backToGame: 'Zurück zum Spiel',
+    backToStart: 'Zurück zum Start',
+  },
+
   update: {
     label: 'Neue Version',
     title: 'Eine neue Version ist verfügbar.',
@@ -605,6 +614,13 @@ export const de = {
     version: (version: string, date: string) => `Version ${version} · ${date}`,
     latest: 'aktuell',
     entries: {
+      '0.17.0': {
+        title: 'Spielanleitung im Spiel',
+        items: [
+          'Neu: eine Spielanleitung mit Screenshots, die alle Ansichten vorstellt. Du erreichst sie über „Spielanleitung“ auf dem Startbildschirm und oben im Reiter „Hilfe“.',
+          'Die Anleitung erscheint in der gewählten Sprache. Beim Lesen läuft dein Spiel weiter, „Zurück zum Spiel“ bringt dich in denselben Reiter.',
+        ],
+      },
       '0.16.0': {
         title: 'Hinweis auf neue Versionen',
         items: [

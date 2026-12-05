@@ -1,52 +1,65 @@
 import { expect, test } from '@playwright/test';
 import { SETTINGS_KEY } from '../src/settings';
-import { openDemo, shootPage, SHOTS, tab } from './load';
+import { LANGS, MESSAGES, openDemo, shootPage, shotsDir, tab } from './load';
 
-test('Startbildschirm', async ({ page }) => {
-  await page.goto('/');
-  await page.evaluate((key) => {
-    localStorage.clear();
-    localStorage.setItem(key, JSON.stringify({ language: 'en', theme: 'blue' }));
-  }, SETTINGS_KEY);
-  await page.reload();
-  await page.getByLabel(/name/i).first().fill('Nova Dominion');
-  await shootPage(page, `${SHOTS}/01-start.png`);
-});
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** Fester Textanfang einer Meldung, z. B. „Angriff auf “ aus attackRepelled(name) */
+const prefixOf = (text: (name: string) => string) => text('\u0000').split('\u0000')[0]!;
 
-test('Ansichten einer laufenden Partie', async ({ page }) => {
-  await openDemo(page);
+for (const lang of LANGS) {
+  const m = MESSAGES[lang];
+  const SHOTS = shotsDir(lang);
 
-  await shootPage(page, `${SHOTS}/02-command-center.png`);
-  const history = page.locator('.panel').filter({ has: page.getByRole('heading', { name: 'History' }) });
-  await history.getByRole('button', { name: 'Rank' }).click();
-  await history.screenshot({ path: `${SHOTS}/03-history-rank.png` });
+  test(`Startbildschirm (${lang})`, async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(
+      ([key, language]) => {
+        localStorage.clear();
+        localStorage.setItem(key!, JSON.stringify({ language, theme: 'blue' }));
+      },
+      [SETTINGS_KEY, lang],
+    );
+    await page.reload();
+    await page.getByLabel(m.newGame.name).fill('Nova Dominion');
+    await shootPage(page, `${SHOTS}/01-start.png`);
+  });
 
-  const views: [string, string][] = [
-    ['Quadrants', '04-quadrants'],
-    ['Shipyard & Fleet', '05-shipyard'],
-    ['Research', '06-research'],
-    ['Market', '07-market'],
-    ['Galaxy', '08-galaxy'],
-    ['Ranking', '09-ranking'],
-  ];
-  for (const [name, file] of views) {
-    await tab(page, name).click();
-    // Galaxie: Angriffsformular für das erste Ziel geöffnet
-    if (name === 'Galaxy') {
-      await page.getByRole('button', { name: 'Attack', exact: true }).first().click();
-      const all = page.getByRole('button', { name: 'All', exact: true });
-      for (let i = 0; i < (await all.count()); i++) await all.nth(i).click();
+  test(`Ansichten einer laufenden Partie (${lang})`, async ({ page }) => {
+    await openDemo(page, lang);
+
+    await shootPage(page, `${SHOTS}/02-command-center.png`);
+    const history = page.locator('.panel').filter({ has: page.getByRole('heading', { name: m.overview.history.title }) });
+    await history.getByRole('button', { name: m.overview.history.metrics.rank }).click();
+    await history.screenshot({ path: `${SHOTS}/03-history-rank.png` });
+
+    const views = [
+      ['quadrants', '04-quadrants'],
+      ['shipyard', '05-shipyard'],
+      ['research', '06-research'],
+      ['market', '07-market'],
+      ['galaxy', '08-galaxy'],
+      ['ranking', '09-ranking'],
+    ] as const;
+    for (const [id, file] of views) {
+      await tab(page, m.app.tabs[id]).click();
+      // Galaxie: Angriffsformular für das erste Ziel geöffnet, alle Schiffe gewählt
+      if (id === 'galaxy') {
+        await page.getByRole('button', { name: m.galaxy.attack, exact: true }).first().click();
+        const all = page.getByRole('button', { name: m.galaxy.all, exact: true });
+        for (let i = 0; i < (await all.count()); i++) await all.nth(i).click();
+      }
+      await shootPage(page, `${SHOTS}/${file}.png`);
     }
-    await shootPage(page, `${SHOTS}/${file}.png`);
-  }
 
-  // Berichte: nur Kämpfe, mit aufgeklapptem Kampfbericht
-  await tab(page, 'Reports').click();
-  await page.getByRole('button', { name: 'Combat', exact: true }).click();
-  await page.getByRole('button', { name: /^T\d+ Attack on / }).first().click();
-  await shootPage(page, `${SHOTS}/10-reports.png`);
+    // Berichte: nur Kämpfe, mit aufgeklapptem eigenen Kampfbericht
+    await tab(page, m.app.tabs.reports).click();
+    await page.getByRole('button', { name: m.reports.filters.combat, exact: true }).click();
+    const ownAttack = new RegExp(`^T\\d+ ${escape(prefixOf(m.events.attackRepelled))}`);
+    await page.getByRole('button', { name: ownAttack }).first().click();
+    await shootPage(page, `${SHOTS}/10-reports.png`);
 
-  await tab(page, 'Help').click();
-  await expect(page.getByRole('searchbox').or(page.getByRole('textbox')).first()).toBeVisible();
-  await page.screenshot({ path: `${SHOTS}/11-help.png` });
-});
+    await tab(page, m.app.tabs.help).click();
+    await expect(page.getByRole('searchbox').or(page.getByRole('textbox')).first()).toBeVisible();
+    await page.screenshot({ path: `${SHOTS}/11-help.png` });
+  });
+}

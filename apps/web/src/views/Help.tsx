@@ -40,6 +40,7 @@ import type { GameApi } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
 import type { HelpValues, Messages } from '../i18n/de';
 import type { I18n } from '../i18n/i18n';
+import { GAMEPLAY_HASH } from '../route';
 import type { Navigate } from '../tabs';
 
 type TopicId = keyof Messages['help']['topics'];
@@ -132,6 +133,12 @@ export function Help(_props: { game: GameApi; navigate: Navigate }) {
   return (
     <div className="grid help">
       <Panel title={m.app.tabs.help}>
+        <p className="help-guide">
+          {m.gameplay.helpIntro}{' '}
+          <a className="button" href={GAMEPLAY_HASH}>
+            {m.gameplay.helpLink}
+          </a>
+        </p>
         <div className="help-search">
           <input
             type="search"
