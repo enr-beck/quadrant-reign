@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SettingsMenu } from './components/SettingsMenu';
 import { StatusBar } from './components/StatusBar';
 import { UpdateBanner } from './components/UpdateBanner';
@@ -8,7 +8,7 @@ import { useOnlineGame } from './game/useOnlineGame';
 import { I18nContext, useI18n } from './i18n/I18nContext';
 import { createI18n } from './i18n/i18n';
 import { hasUnseenNews, LATEST_VERSION, loadSeenVersion, markNewsSeen } from './news';
-import { useGameplayRoute } from './route';
+import { routeHash, useRoute } from './route';
 import { useUpdateCheck } from './update';
 import { useSettings } from './useSettings';
 import { ONLINE_ONLY_TABS, TAB_IDS, type Navigate, type TabId } from './tabs';
@@ -28,7 +28,8 @@ import { Shipyard } from './views/Shipyard';
 // Eigener Chunk: Die Anleitung lädt erst, wenn sie jemand öffnet
 const Gameplay = lazy(() => import('./views/Gameplay'));
 
-type ViewComponent = (p: { game: GameApi; navigate: Navigate }) => React.JSX.Element;
+/** `sub`: Unterziel aus der Adresse, z. B. das Hilfe-Thema bei `#help/combat` */
+type ViewComponent = (p: { game: GameApi; navigate: Navigate; sub?: string }) => React.JSX.Element;
 
 const VIEWS: Record<TabId, ViewComponent> = {
   overview: Overview,
@@ -67,25 +68,47 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
   const { m, fmt } = useI18n();
   const local = useLocalGame();
   const online = useOnlineGame();
-  const [tab, setTab] = useState<TabId>('overview');
-  const [newsSeen, setNewsSeen] = useState(() => loadSeenVersion(browserStorage()));
-  const showGameplay = useGameplayRoute();
-
-  // Wer die Neuigkeiten öffnet, hat sie gelesen
+  // Der Reiter steht nur in der Adresse: Lesezeichen, Zurück-Taste und Neuladen führen in denselben Reiter
+  const { route, hash, go, clear } = useRoute();
+  const tab: TabId = route.kind === 'tab' ? route.tab : 'overview';
+  const sub = route.kind === 'tab' ? route.sub : undefined;
+  const navigate = useCallback<Navigate>((next) => go(routeHash(next)), [go]);
+  // Rückweg aus der Anleitung: der zuletzt offene Reiter
+  const [backHash, setBackHash] = useState('#');
   useEffect(() => {
-    if (tab !== 'news' || !hasUnseenNews(newsSeen)) return;
-    markNewsSeen(browserStorage());
-    setNewsSeen(LATEST_VERSION);
-  }, [tab, newsSeen]);
-
+    if (route.kind !== 'gameplay') setBackHash(hash || '#');
+  }, [route.kind, hash]);
+  const [newsSeen, setNewsSeen] = useState(() => loadSeenVersion(browserStorage()));
+  const showGameplay = route.kind === 'gameplay';
   // Eine laufende Online-Partie hat Vorrang; der lokale Spielstand bleibt dabei erhalten.
   const game = online.game ?? (online.state.phase === 'connecting' ? null : local.game);
+
+  // Auf schmalen Bildschirmen scrollt die Tab-Leiste seitlich: den offenen Reiter sichtbar halten,
+  // auch nach Direktaufruf oder Zurück-Taste. Nur die Leiste scrollt, nicht die Seite.
+  const tabListRef = useRef<HTMLDivElement>(null);
+  const inGame = game !== null && !showGameplay;
+  useEffect(() => {
+    const list = tabListRef.current;
+    const active = list?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!list || !active) return;
+    const l = list.getBoundingClientRect();
+    const a = active.getBoundingClientRect();
+    if (a.left < l.left) list.scrollLeft -= l.left - a.left;
+    else if (a.right > l.right) list.scrollLeft += a.right - l.right;
+  }, [tab, inGame]);
+
+  // Wer die Neuigkeiten öffnet, hat sie gelesen (nicht schon, wenn #news über dem Startbildschirm steht)
+  useEffect(() => {
+    if (!inGame || tab !== 'news' || !hasUnseenNews(newsSeen)) return;
+    markNewsSeen(browserStorage());
+    setNewsSeen(LATEST_VERSION);
+  }, [inGame, tab, newsSeen]);
 
   // Die Anleitung ersetzt nur die Anzeige: Spielstand, Verbindung und Auto-Tick laufen in diesem Component weiter
   if (showGameplay) {
     return (
       <Suspense fallback={null}>
-        <Gameplay inGame={game !== null} settingsMenu={settingsMenu} />
+        <Gameplay inGame={game !== null} backHref={backHash} settingsMenu={settingsMenu} />
       </Suspense>
     );
   }
@@ -95,23 +118,15 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
       <NewGame
         settingsMenu={settingsMenu}
         loadStatus={local.initialLoad.status}
-        onStart={(options) => {
-          setTab('overview');
-          local.startNewGame(options);
-        }}
+        // Ein Reiter-Hash bleibt stehen: nach dem Start öffnet sich der verlinkte Reiter
+        onStart={local.startNewGame}
         online={{
           phase: online.state.phase,
           error: online.state.error,
           savedRecord: online.savedRecord,
           defaultUrl: online.savedRecord?.url ?? DEFAULT_SERVER_URL,
-          onJoin: (request) => {
-            setTab('overview');
-            online.join(request);
-          },
-          onResume: () => {
-            setTab('overview');
-            online.resume();
-          },
+          onJoin: online.join,
+          onResume: online.resume,
           onForget: online.forget,
         }}
       />
@@ -131,18 +146,14 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
         <StatusBar game={game} />
       </header>
       <nav className="tabs" aria-label={m.app.tabsLabel}>
-        <div className="tab-list">
+        <div className="tab-list" ref={tabListRef}>
           {tabs.map((t) => (
             <button
               key={t.id}
               className={t.id === current ? 'active' : undefined}
               aria-current={t.id === current ? 'page' : undefined}
               title={t.id === 'chat' && chatUnread > 0 ? m.chat.unreadHint(fmt(chatUnread)) : undefined}
-              onClick={(e) => {
-                setTab(t.id);
-                // Auf schmalen Bildschirmen scrollt die Tab-Leiste seitlich: gewählten Tab sichtbar halten
-                e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-              }}
+              onClick={() => navigate(t.id)}
             >
               {m.app.tabs[t.id]}
               {t.id === 'news' && hasUnseenNews(newsSeen) && (
@@ -161,14 +172,22 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
         <span className="spacer" />
         {settingsMenu}
         {game.online ? (
-          <button className="danger" onClick={online.leave}>
+          <button
+            className="danger"
+            onClick={() => {
+              clear();
+              online.leave();
+            }}
+          >
             {m.app.leave}
           </button>
         ) : (
           <button
             className="danger"
             onClick={() => {
-              if (window.confirm(m.app.confirmNewGame)) local.abandonGame();
+              if (!window.confirm(m.app.confirmNewGame)) return;
+              clear();
+              local.abandonGame();
             }}
           >
             {m.app.newGame}
@@ -176,7 +195,7 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
         )}
       </nav>
       <main className="content">
-        <View game={game} navigate={setTab} />
+        <View game={game} navigate={navigate} sub={current === tab ? sub : undefined} />
       </main>
     </div>
   );

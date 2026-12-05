@@ -1,22 +1,87 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { TAB_IDS, type TabId } from './tabs';
 
 /** Adresse der Spielanleitung: eigene Seite über dem Spiel, das im Hintergrund weiterläuft. */
 export const GAMEPLAY_HASH = '#gameplay';
 
+/**
+ * Was die Adresse zeigt:
+ *  - `#gameplay` die Spielanleitung,
+ *  - `#<reiter>` einen Reiter, optional mit Unterziel (`#help/combat`),
+ *  - sonst nichts Bestimmtes (leerer oder unbekannter Hash → Kommandozentrale).
+ */
+export type Route = { kind: 'gameplay' } | { kind: 'tab'; tab: TabId; sub?: string } | { kind: 'none' };
+
+const isTab = (id: string): id is TabId => (TAB_IDS as readonly string[]).includes(id);
+
+function decode(part: string): string | null {
+  try {
+    return decodeURIComponent(part);
+  } catch {
+    return null;
+  }
+}
+
+/** Zerlegt einen Hash (mit oder ohne „#“). Rein, ohne Zugriff auf den Browser. */
+export function parseRoute(hash: string): Route {
+  const raw = hash.startsWith('#') ? hash.slice(1) : hash;
+  if (raw === GAMEPLAY_HASH.slice(1)) return { kind: 'gameplay' };
+  // Frühere Sprungmarken der Hilfe: #help-<thema>
+  const legacy = /^help-(.+)$/.exec(raw);
+  const [head = '', ...rest] = legacy ? ['help', legacy[1]!] : raw.split('/');
+  if (!isTab(head)) return { kind: 'none' };
+  const sub = rest.length > 0 ? decode(rest.join('/')) : null;
+  return sub ? { kind: 'tab', tab: head, sub } : { kind: 'tab', tab: head };
+}
+
+/** Hash eines Reiters, optional mit Unterziel: `#market`, `#help/combat`. */
+export function routeHash(tab: TabId, sub?: string): string {
+  return sub ? `#${tab}/${encodeURIComponent(sub)}` : `#${tab}`;
+}
+
 const currentHash = () => (typeof location === 'undefined' ? '' : location.hash);
 
-/** true, solange die Adresse auf die Spielanleitung zeigt (Link, Zurück-Taste des Browsers). */
-export function useGameplayRoute(): boolean {
+export interface RouteApi {
+  route: Route;
+  /** Aktueller Hash (für den Rückweg aus der Anleitung) */
+  hash: string;
+  /** Öffnet eine Adresse mit neuem Verlaufseintrag (Zurück-Taste führt zurück). */
+  go: (hash: string) => void;
+  /** Entfernt den Hash ohne neuen Verlaufseintrag (neues Spiel, Partie verlassen). */
+  clear: () => void;
+}
+
+/** Folgt dem Hash der Adresse: Links, Zurück-Taste, Neuladen. */
+export function useRoute(): RouteApi {
   const [hash, setHash] = useState(currentHash);
   useEffect(() => {
     const onChange = () => setHash(currentHash());
     window.addEventListener('hashchange', onChange);
     return () => window.removeEventListener('hashchange', onChange);
   }, []);
-  const open = hash === GAMEPLAY_HASH;
-  // Seitenwechsel: oben beginnen
+
+  const go = useCallback((next: string) => {
+    if (currentHash() === next) return;
+    // Legt einen Verlaufseintrag an; die Ansicht wechselt sofort, nicht erst mit dem hashchange-Ereignis
+    location.hash = next;
+    setHash(currentHash());
+  }, []);
+
+  const clear = useCallback(() => {
+    if (currentHash() === '') return;
+    history.replaceState(history.state, '', location.pathname + location.search);
+    setHash('');
+  }, []);
+
+  const route = parseRoute(hash);
+  // Wechsel zwischen Anleitung und Spiel: oben beginnen (nicht beim Laden, sonst ginge der Sprung zu #help/<thema> verloren)
+  const gameplay = route.kind === 'gameplay';
+  const shownGameplay = useRef(gameplay);
   useEffect(() => {
+    if (shownGameplay.current === gameplay) return;
+    shownGameplay.current = gameplay;
     window.scrollTo(0, 0);
-  }, [open]);
-  return open;
+  }, [gameplay]);
+
+  return { route, hash, go, clear };
 }

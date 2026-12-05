@@ -298,6 +298,7 @@ export const en: Messages = {
           'The game runs in ticks. Every tick your facilities produce credits and titanium, and construction, research and fleets advance one step.',
           `You start with ${v.startQuadrants} quadrants, ${v.startCredits} credits and ${v.startTitanium} titanium. The goal is to grow your empire and climb the ranking.`,
           'In a local game you trigger ticks with "Next tick" or turn on auto tick. Online, ticks run on the server.',
+          'Every tab has its own address, for example #market for the market or #help/combat for a help topic. Bookmarks and links lead straight there, and the browser back button returns to the previous tab.',
         ],
       },
       races: {
@@ -640,6 +641,15 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.20.0': {
+        title: 'Addresses for every view',
+        items: [
+          added('Every tab has its own address (for example #market, #galaxy). Bookmarks and links open it directly, and reloading keeps you in the same tab.'),
+          added('The browser back button returns to the previous tab.'),
+          added('Help topics have their own addresses such as #help/combat. Without a running game the linked tab opens once you start.'),
+          changed('“Back to the game” in the guide returns to the tab you were on before.'),
+        ],
+      },
       '0.19.0': {
         title: 'Chat and build progress',
         items: [

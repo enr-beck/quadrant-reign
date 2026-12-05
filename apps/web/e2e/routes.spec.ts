@@ -1,0 +1,107 @@
+import { expect, test, type Page } from '@playwright/test';
+
+/** Ansichten über die Adresse: Reiter-Hash, Zurück-Taste, Neuladen, Direktaufruf. */
+
+const tab = (page: Page, name: string) => page.getByRole('navigation').getByRole('button', { name, exact: true });
+const startButton = (page: Page) => page.getByRole('button', { name: 'Spiel starten' });
+
+async function freshStart(page: Page, hash = '') {
+  await page.goto('/');
+  await page.evaluate(() => window.localStorage.clear());
+  await page.goto(`/${hash}`);
+  await expect(startButton(page)).toBeVisible();
+}
+
+async function startGame(page: Page) {
+  await page.getByPlaceholder('zufällig').fill('7');
+  await startButton(page).click();
+  await expect(page.getByRole('button', { name: /Nächster Tick/ })).toBeVisible();
+}
+
+test('Reiter haben eine eigene Adresse: Zurück-Taste und Neuladen', async ({ page }) => {
+  await freshStart(page);
+  await startGame(page);
+  await expect(tab(page, 'Kommandozentrale')).toHaveAttribute('aria-current', 'page');
+
+  await tab(page, 'Markt').click();
+  await expect(page).toHaveURL(/#market$/);
+  await tab(page, 'Galaxie').click();
+  await expect(page).toHaveURL(/#galaxy$/);
+
+  // Zurück-Taste wechselt den Reiter, Vorwärts wieder hin
+  await page.goBack();
+  await expect(page).toHaveURL(/#market$/);
+  await expect(tab(page, 'Markt')).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByText('Aktueller Kurs je Titanium:')).toBeVisible();
+  await page.goForward();
+  await expect(tab(page, 'Galaxie')).toHaveAttribute('aria-current', 'page');
+
+  // Neuladen bleibt im selben Reiter
+  await page.reload();
+  await expect(tab(page, 'Galaxie')).toHaveAttribute('aria-current', 'page');
+
+  // „Hingehen“ beim Auftrag setzt ebenfalls die Adresse
+  await tab(page, 'Kommandozentrale').click();
+  await page.locator('.panel', { hasText: /Auftrag \d+ von \d+/ }).getByRole('button').first().click();
+  await expect(page).toHaveURL(/#quadrants$/);
+  await expect(tab(page, 'Quadranten')).toHaveAttribute('aria-current', 'page');
+});
+
+test('Direktaufruf ohne Spiel: erst der Start, danach der verlinkte Reiter', async ({ page }) => {
+  await freshStart(page, '#research');
+  await startGame(page);
+  await expect(page).toHaveURL(/#research$/);
+  await expect(tab(page, 'Forschung')).toHaveAttribute('aria-current', 'page');
+
+  // Neues Spiel beginnt wieder in der Kommandozentrale, die Adresse verliert den Reiter
+  page.once('dialog', (d) => d.accept());
+  await page.getByRole('button', { name: 'Neues Spiel' }).click();
+  await expect(startButton(page)).toBeVisible();
+  expect(new URL(page.url()).hash).toBe('');
+  await startGame(page);
+  await expect(tab(page, 'Kommandozentrale')).toHaveAttribute('aria-current', 'page');
+});
+
+test('unbekannter Hash und Chat im Einzelspiel zeigen die Kommandozentrale', async ({ page }) => {
+  await freshStart(page);
+  await startGame(page);
+  for (const hash of ['#gibtsnicht', '#chat']) {
+    await page.goto(`/${hash}`);
+    await expect(tab(page, 'Kommandozentrale')).toHaveAttribute('aria-current', 'page');
+  }
+  await expect(tab(page, 'Chat')).toHaveCount(0);
+});
+
+test('Hilfe-Thema über die Adresse, auch über die alte Sprungmarke', async ({ page }) => {
+  await freshStart(page);
+  await startGame(page);
+  await page.goto('/#help/protection');
+  await expect(tab(page, 'Hilfe')).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('#help-protection')).toBeInViewport();
+
+  // Inhaltsverzeichnis setzt die Adresse des Themas
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.getByRole('navigation', { name: 'Themen' }).getByRole('link').last().click();
+  await expect(page).toHaveURL(/#help\/[a-z]+$/);
+  const topic = new URL(page.url()).hash.split('/')[1];
+  await expect(page.locator(`#help-${topic}`)).toBeInViewport();
+
+  await page.goto('/#help-combat');
+  await expect(tab(page, 'Hilfe')).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('#help-combat')).toBeInViewport();
+});
+
+test('Anleitung: „Zurück zum Spiel“ führt in den zuletzt offenen Reiter', async ({ page }) => {
+  await freshStart(page);
+  await startGame(page);
+  await tab(page, 'Rangliste').click();
+  await expect(tab(page, 'Rangliste')).toHaveAttribute('aria-current', 'page');
+  // Link innerhalb der offenen Seite (ohne Neuladen), z. B. aus dem Chat
+  await page.evaluate(() => {
+    location.hash = '#gameplay';
+  });
+  await expect(page.locator('article.gameplay-doc')).toBeVisible();
+  await page.getByRole('link', { name: 'Zurück zum Spiel' }).first().click();
+  await expect(page).toHaveURL(/#ranking$/);
+  await expect(tab(page, 'Rangliste')).toHaveAttribute('aria-current', 'page');
+});

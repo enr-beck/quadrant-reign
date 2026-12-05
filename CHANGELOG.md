@@ -4,6 +4,22 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Every completed phase from [planning/plan.md](planning/plan.md) is a version `0.<phase>.0`. Smaller changes between two phases belong to the previous version. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.20.0] - 2026-12-05
+
+### Added
+- **Addresses for every view:** each tab has its own hash (`#overview`, `#quadrants`, `#shipyard`, `#research`, `#market`, `#galaxy`, `#ranking`, `#reports`, `#chat`, `#help`, `#news`).
+  - Bookmarks and external links open the tab directly, reloading stays in the same tab, and the browser back and forward buttons move between tabs.
+  - Help topics have their own address, e.g. `#help/combat`. The old anchors `#help-<topic>` still work.
+  - Opened without a game, a tab address waits on the start screen and opens once the game starts or the player joins. An empty or unknown hash shows the command center.
+  - On narrow screens the tab bar scrolls to the open tab, also after a direct link or the back button.
+
+### Changed
+- “Back to the game” in the guide returns to the tab that was open before, instead of the command center.
+- Starting a new game or leaving an online game removes the tab from the address, so the next game starts in the command center.
+
+### Technical
+- `route.ts`: `parseRoute` and `routeHash` (pure, unit-tested) and the `useRoute` hook. The hash is the only source of the current tab; `App.tsx` no longer keeps its own tab state.
+
 ## [0.19.0] - 2026-12-05
 
 ### Added

@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
   ANNEX_BASE_COST,
   ANNEX_COST_PER_QUADRANT,
@@ -42,7 +42,7 @@ import type { GameApi } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
 import type { HelpValues, Messages } from '../i18n/de';
 import type { I18n } from '../i18n/i18n';
-import { GAMEPLAY_HASH } from '../route';
+import { GAMEPLAY_HASH, routeHash } from '../route';
 import type { Navigate } from '../tabs';
 
 type TopicId = keyof Messages['help']['topics'];
@@ -172,12 +172,20 @@ function highlight(text: string, query: string): ReactNode {
   return parts;
 }
 
-export function Help(_props: { game: GameApi; navigate: Navigate }) {
+/** Springt zum Thema der Adresse (`#help/combat`), auch beim Direktaufruf. */
+function scrollToTopic(topic: string | undefined) {
+  if (topic) document.getElementById(`help-${topic}`)?.scrollIntoView({ block: 'start' });
+}
+
+export function Help({ sub }: { game: GameApi; navigate: Navigate; sub?: string }) {
   const i18n = useI18n();
   const { m, fmt } = i18n;
   const t = m.help;
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
+  useEffect(() => {
+    scrollToTopic(sub);
+  }, [sub]);
 
   const values = helpValues(i18n);
   const races = raceGuide(i18n);
@@ -214,7 +222,15 @@ export function Help(_props: { game: GameApi; navigate: Navigate }) {
             <ul className="help-contents">
               {visible.map((topic) => (
                 <li key={topic.id}>
-                  <a href={`#help-${topic.id}`}>{topic.title}</a>
+                  <a
+                    href={routeHash('help', topic.id)}
+                    onClick={() => {
+                      // Gleiche Adresse löst keinen Wechsel aus: dann selbst hinspringen
+                      if (location.hash === routeHash('help', topic.id)) scrollToTopic(topic.id);
+                    }}
+                  >
+                    {topic.title}
+                  </a>
                 </li>
               ))}
             </ul>

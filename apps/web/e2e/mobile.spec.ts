@@ -158,6 +158,25 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await expect(page.getByRole('button', { name: 'Spiel starten' })).toBeVisible();
     });
 
+    test('Direktaufruf und Zurück-Taste halten den offenen Reiter sichtbar', async ({ page }) => {
+      await startGame(page);
+      // Hinterer Reiter: die Tab-Leiste muss seitlich dorthin scrollen
+      await page.goto('/#news');
+      // Nach dem Start steht die Seite noch beim Startknopf: nach oben, geprüft wird die Tab-Leiste
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await expect(tab(page, 'Neuigkeiten')).toHaveAttribute('aria-current', 'page');
+      await expect(tab(page, 'Neuigkeiten')).toBeInViewport();
+      // Leiste zurück an den Anfang: Neuigkeiten ist dann nicht mehr zu sehen
+      await page.locator('.tab-list').evaluate((el) => (el.scrollLeft = 0));
+      await tab(page, 'Quadranten').tap();
+      await expect(tab(page, 'Quadranten')).toHaveAttribute('aria-current', 'page');
+      await page.goBack();
+      await expect(tab(page, 'Neuigkeiten')).toHaveAttribute('aria-current', 'page');
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await expect(tab(page, 'Neuigkeiten')).toBeInViewport();
+      await expectMobileLayout(page, width, 'Direktaufruf Neuigkeiten');
+    });
+
     test('alle Ansichten passen auf den Bildschirm', async ({ page }) => {
       await startGame(page);
       // Anfängerschutz ablaufen lassen, damit die Galaxie Ziele und ein Angriffsformular zeigt

@@ -330,6 +330,7 @@ export const de = {
           `Das Spiel läuft in Ticks. In jedem Tick produzieren deine Einrichtungen Credits und Titanium, und laufende Bauvorhaben, Forschungen und Flotten kommen einen Schritt voran.`,
           `Du startest mit ${v.startQuadrants} Quadranten, ${v.startCredits} Credits und ${v.startTitanium} Titanium. Ziel ist, dein Imperium auszubauen und in der Rangliste aufzusteigen.`,
           'Im Einzelspiel löst du Ticks mit „Nächster Tick“ aus oder schaltest den Auto-Tick ein. Online laufen die Ticks auf dem Server.',
+          'Jeder Reiter hat eine eigene Adresse, z. B. #market für den Markt oder #help/combat für ein Hilfe-Thema. Lesezeichen und Links führen direkt dorthin, die Zurück-Taste des Browsers wechselt zum vorigen Reiter.',
         ],
       },
       races: {
@@ -672,6 +673,15 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.20.0': {
+        title: 'Adressen für alle Ansichten',
+        items: [
+          added('Jeder Reiter hat eine eigene Adresse (z. B. #market, #galaxy). Lesezeichen und Links öffnen ihn direkt, nach dem Neuladen bleibst du im selben Reiter.'),
+          added('Die Zurück-Taste des Browsers wechselt zum vorigen Reiter.'),
+          added('Hilfe-Themen haben eigene Adressen wie #help/combat. Ohne laufendes Spiel öffnet sich der verlinkte Reiter nach dem Start.'),
+          changed('„Zurück zum Spiel“ in der Spielanleitung führt in den Reiter, in dem du vorher warst.'),
+        ],
+      },
       '0.19.0': {
         title: 'Chat und Baufortschritt',
         items: [
