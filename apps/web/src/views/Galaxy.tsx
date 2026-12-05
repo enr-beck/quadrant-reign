@@ -1,14 +1,13 @@
 import { useState } from 'react';
 import {
-  checkCanAttack,
-  checkCanSpy,
+  checkCanAttackInView,
+  checkCanSpyInView,
   COMBAT_RANDOM_VARIANCE,
   FLEET_TRAVEL_TICKS,
   getAttackCooldownRemaining,
   getAvailableSpies,
-  getEmpireScore,
   getFleetAttackPower,
-  getSortedEmpireIds,
+  getViewEmpireIds,
   getSpyActionsPerTick,
   getSpyAttackPower,
   getSpySuccessChance,
@@ -31,14 +30,14 @@ import { fmt, fmtPct, MISSION_TEXT, reasonText, shipList } from '../game/text';
 type Mode = 'spy' | 'attack';
 
 export function Galaxy({ game }: { game: GameApi }) {
-  const { state, playerId } = game.session;
-  const me = state.empires[playerId]!;
+  const { view } = game;
+  const { playerId, self: me } = view;
   const [selected, setSelected] = useState<{ target: EmpireId; mode: Mode } | null>(null);
-  const others = getSortedEmpireIds(state).filter((id) => id !== playerId);
+  const others = getViewEmpireIds(view).filter((id) => id !== playerId);
 
   return (
     <div className="grid">
-      <Panel title="Galaxie" aside={<span className="dim">Eigene Punkte: {fmt(getEmpireScore(me))}</span>}>
+      <Panel title="Galaxie" aside={<span className="dim">Eigene Punkte: {fmt(view.empires[playerId]?.score ?? 0)}</span>}>
         <table className="data">
           <thead>
             <tr>
@@ -52,18 +51,21 @@ export function Galaxy({ game }: { game: GameApi }) {
           </thead>
           <tbody>
             {others.map((id) => {
-              const t = state.empires[id]!;
-              const attack = checkCanAttack(state, playerId, id);
-              const cooldown = getAttackCooldownRemaining(state, me, id);
-              const intel = latestIntel(state, playerId, id);
+              const t = view.empires[id]!;
+              const attack = checkCanAttackInView(view, id);
+              const cooldown = getAttackCooldownRemaining(view, me, id);
+              const intel = latestIntel(view, id);
               const isSel = selected?.target === id;
               return (
                 <tr key={id} className={isSel ? 'highlight' : undefined}>
-                  <td>{t.name}</td>
+                  <td>
+                    {t.name}
+                    {game.online && !t.isAI && <span className="tag">Spieler</span>}
+                  </td>
                   <td>{RACES[t.race].name}</td>
-                  <td className="num">{fmt(getEmpireScore(t))}</td>
+                  <td className="num">{fmt(t.score)}</td>
                   <td className={attack.ok ? 'good' : 'dim'}>
-                    {isNewbieProtected(state, t) ? `Anfängerschutz bis Tick ${t.protectedUntilTick}` : attack.ok ? 'angreifbar' : reasonText(attack)}
+                    {isNewbieProtected(view, t) ? `Anfängerschutz bis Tick ${t.protectedUntilTick}` : attack.ok ? 'angreifbar' : reasonText(attack)}
                     {cooldown > 0 && ` (${cooldown} T)`}
                   </td>
                   <td className="dim">{intel ? `Tick ${intel.tick}` : '–'}</td>
@@ -90,14 +92,14 @@ export function Galaxy({ game }: { game: GameApi }) {
 }
 
 function SpyPanel({ game, targetId, onClose }: { game: GameApi; targetId: EmpireId; onClose: () => void }) {
-  const { state, playerId } = game.session;
-  const me = state.empires[playerId]!;
-  const target = state.empires[targetId]!;
+  const { view } = game;
+  const { playerId, self: me } = view;
+  const target = view.empires[targetId]!;
   const available = getAvailableSpies(me);
   const [mission, setMission] = useState<SpyMission>('recon');
   const [spies, setSpies] = useState(Math.max(1, Math.min(available, 10)));
-  const intel = latestIntel(state, playerId, targetId);
-  const allowed = checkCanSpy(state, playerId, targetId);
+  const intel = latestIntel(view, targetId);
+  const allowed = checkCanSpyInView(view, targetId);
 
   const chance = intel
     ? getSpySuccessChance(getSpyAttackPower(me, spies, mission), estimateSpyDefense(target, intel))
@@ -144,12 +146,12 @@ function SpyPanel({ game, targetId, onClose }: { game: GameApi; targetId: Empire
 }
 
 function AttackPanel({ game, targetId, onClose }: { game: GameApi; targetId: EmpireId; onClose: () => void }) {
-  const { state, playerId } = game.session;
-  const me = state.empires[playerId]!;
-  const target = state.empires[targetId]!;
+  const { view } = game;
+  const { playerId, self: me } = view;
+  const target = view.empires[targetId]!;
   const combatTypes = SHIP_TYPE_IDS.filter((id) => SHIPS[id].race === me.race && SHIPS[id].kind === 'combat');
   const [selection, setSelection] = useState<Partial<Record<ShipTypeId, number>>>({});
-  const intel = latestIntel(state, playerId, targetId);
+  const intel = latestIntel(view, targetId);
 
   const ships: ShipCounts = {};
   for (const id of combatTypes) {

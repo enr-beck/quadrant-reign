@@ -1,6 +1,12 @@
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 5180;
+/** Spielserver nur für die Browser-Tests: kurzer Tick, eigene temporäre Spielstanddatei */
+export const GAME_SERVER_PORT = 8788;
+export const GAME_SERVER_TICK_SECONDS = 2;
+const DATA_FILE = join(tmpdir(), 'star-attack2-e2e', `game-${Date.now()}.json`);
 
 export default defineConfig({
   testDir: './e2e',
@@ -13,10 +19,28 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1400, height: 900 } } }],
-  webServer: {
-    command: `npx vite --port ${PORT} --strictPort`,
-    url: `http://localhost:${PORT}`,
-    reuseExistingServer: false,
-    timeout: 60_000,
-  },
+  webServer: [
+    {
+      command: `npx vite --port ${PORT} --strictPort`,
+      url: `http://localhost:${PORT}`,
+      env: { VITE_GAME_SERVER_URL: `ws://localhost:${GAME_SERVER_PORT}` },
+      reuseExistingServer: false,
+      timeout: 60_000,
+    },
+    {
+      command: 'npx tsx src/main.ts',
+      cwd: '../server',
+      port: GAME_SERVER_PORT,
+      env: {
+        PORT: String(GAME_SERVER_PORT),
+        TICK_SECONDS: String(GAME_SERVER_TICK_SECONDS),
+        DATA_FILE,
+        AI_OPPONENTS: '3',
+        MAX_PLAYERS: '16',
+        SEED: '5',
+      },
+      reuseExistingServer: false,
+      timeout: 60_000,
+    },
+  ],
 });

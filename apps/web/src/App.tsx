@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { StatusBar } from './components/StatusBar';
-import { useGame, type GameApi } from './game/useGame';
+import { defaultServerUrl } from './game/online';
+import { useLocalGame, type GameApi } from './game/useGame';
+import { useOnlineGame } from './game/useOnlineGame';
 import { Galaxy } from './views/Galaxy';
 import { NewGame } from './views/NewGame';
 import { Overview } from './views/Overview';
@@ -20,17 +22,38 @@ const TABS = [
 
 type TabId = (typeof TABS)[number]['id'];
 
+const DEFAULT_SERVER_URL = defaultServerUrl(import.meta.env, typeof location === 'undefined' ? undefined : location.hostname);
+
 export function App() {
-  const { game, initialLoad, startNewGame, abandonGame } = useGame();
+  const local = useLocalGame();
+  const online = useOnlineGame();
   const [tab, setTab] = useState<TabId>('overview');
+
+  // Eine laufende Online-Partie hat Vorrang; der lokale Spielstand bleibt dabei erhalten.
+  const game = online.game ?? (online.state.phase === 'connecting' ? null : local.game);
 
   if (!game) {
     return (
       <NewGame
-        loadStatus={initialLoad.status}
+        loadStatus={local.initialLoad.status}
         onStart={(options) => {
           setTab('overview');
-          startNewGame(options);
+          local.startNewGame(options);
+        }}
+        online={{
+          phase: online.state.phase,
+          error: online.state.error,
+          savedRecord: online.savedRecord,
+          defaultUrl: online.savedRecord?.url ?? DEFAULT_SERVER_URL,
+          onJoin: (request) => {
+            setTab('overview');
+            online.join(request);
+          },
+          onResume: () => {
+            setTab('overview');
+            online.resume();
+          },
+          onForget: online.forget,
         }}
       />
     );
@@ -51,14 +74,20 @@ export function App() {
           </button>
         ))}
         <span className="spacer" />
-        <button
-          className="danger"
-          onClick={() => {
-            if (window.confirm('Aktuelles Spiel verwerfen und ein neues beginnen?')) abandonGame();
-          }}
-        >
-          Neues Spiel
-        </button>
+        {game.online ? (
+          <button className="danger" onClick={online.leave}>
+            Partie verlassen
+          </button>
+        ) : (
+          <button
+            className="danger"
+            onClick={() => {
+              if (window.confirm('Aktuelles Spiel verwerfen und ein neues beginnen?')) local.abandonGame();
+            }}
+          >
+            Neues Spiel
+          </button>
+        )}
       </nav>
       <main className="content">
         <View game={game} />

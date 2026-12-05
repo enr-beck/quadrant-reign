@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   advanceTick,
   applyAction,
+  getPlayerView,
   runAiTurns,
   validateAction,
   type PlayerAction,
+  type PlayerView,
   type ValidationResult,
 } from '@star-attack/game-core';
 import { clearSession, loadSession, saveSession, type AutoTickSeconds, type LoadResult, type Session } from './persistence';
@@ -15,17 +17,41 @@ export function nextTurnState(session: Session): Session {
   return { ...session, state: advanceTick(runAiTurns(session.state)) };
 }
 
-export interface GameApi {
-  session: Session;
-  /** Prüft eine Aktion gegen den aktuellen Stand, ohne etwas zu ändern. */
-  check: (action: PlayerAction) => ValidationResult;
-  /** Prüft und führt eine Aktion aus. */
-  dispatch: (action: PlayerAction) => ValidationResult;
+/** Steuerung, die es nur im Einzelspielermodus gibt. */
+export interface LocalControls {
   nextTurn: () => void;
+  autoTickSeconds: AutoTickSeconds;
   setAutoTick: (seconds: AutoTickSeconds) => void;
 }
 
-export interface GameController {
+/** Verbindungsdaten, die es nur im Online-Modus gibt. */
+export interface OnlineInfo {
+  serverUrl: string;
+  /** Verbindung steht (false = wird wiederhergestellt) */
+  connected: boolean;
+  /** Lokaler Zeitpunkt des nächsten Server-Ticks (ms) oder null */
+  nextTickAt: number | null;
+  tickIntervalMs: number;
+  /** Hinweis, z. B. vom Server abgelehnte Aktion */
+  notice: string | null;
+  dismissNotice: () => void;
+}
+
+/**
+ * Schnittstelle der Ansichten zum Spiel – gleich für beide Modi.
+ * Ansichten sehen nur die gefilterte Spielersicht.
+ */
+export interface GameApi {
+  view: PlayerView;
+  /** Prüft eine Aktion, ohne etwas zu ändern. */
+  check: (action: PlayerAction) => ValidationResult;
+  /** Prüft und führt eine Aktion aus (online: schickt sie an den Server). */
+  dispatch: (action: PlayerAction) => ValidationResult;
+  local: LocalControls | null;
+  online: OnlineInfo | null;
+}
+
+export interface LocalGameController {
   game: GameApi | null;
   /** Ergebnis des Ladeversuchs beim Start (für Hinweise auf verworfene Spielstände) */
   initialLoad: LoadResult;
@@ -33,7 +59,7 @@ export interface GameController {
   abandonGame: () => void;
 }
 
-function storage(): Storage | null {
+export function browserStorage(): Storage | null {
   try {
     return window.localStorage;
   } catch {
@@ -41,9 +67,10 @@ function storage(): Storage | null {
   }
 }
 
-export function useGame(): GameController {
+/** Einzelspielermodus: voller Spielstand im Browser, Ansichten bekommen die Spielersicht daraus. */
+export function useLocalGame(): LocalGameController {
   const [initialLoad] = useState<LoadResult>(() => {
-    const s = storage();
+    const s = browserStorage();
     return s ? loadSession(s) : { status: 'none' };
   });
   const [session, setSession] = useState<Session | null>(() => (initialLoad.status === 'ok' ? initialLoad.session : null));
@@ -54,7 +81,7 @@ export function useGame(): GameController {
 
   // Speichern nach jeder Änderung
   useEffect(() => {
-    const s = storage();
+    const s = browserStorage();
     if (s && session) saveSession(s, session, Date.now());
   }, [session]);
 
@@ -70,6 +97,7 @@ export function useGame(): GameController {
     return () => window.clearInterval(handle);
   }, [autoTick, nextTurn]);
 
+  // Im Einzelspielermodus wird gegen den vollen Stand geprüft (exakt wie beim Ausführen).
   const check = useCallback((action: PlayerAction): ValidationResult => {
     const current = sessionRef.current;
     if (!current) return { ok: false, reason: 'UNKNOWN_EMPIRE' };
@@ -96,15 +124,26 @@ export function useGame(): GameController {
   }, []);
 
   const abandonGame = useCallback(() => {
-    const s = storage();
+    const s = browserStorage();
     if (s) clearSession(s);
     setSession(null);
   }, []);
 
-  return {
-    game: session ? { session, check, dispatch, nextTurn, setAutoTick } : null,
-    initialLoad,
-    startNewGame,
-    abandonGame,
-  };
+  const view = useMemo(() => (session ? getPlayerView(session.state, session.playerId) : null), [session]);
+
+  const game = useMemo<GameApi | null>(
+    () =>
+      session && view
+        ? {
+            view,
+            check,
+            dispatch,
+            local: { nextTurn, autoTickSeconds: session.autoTickSeconds, setAutoTick },
+            online: null,
+          }
+        : null,
+    [session, view, check, dispatch, nextTurn, setAutoTick],
+  );
+
+  return { game, initialLoad, startNewGame, abandonGame };
 }

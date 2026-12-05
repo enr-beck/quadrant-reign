@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
   applyAction,
+  getPlayerView,
   getAvailableSpies,
   NEWBIE_PROTECTION_TICKS,
   updateEmpire,
@@ -12,7 +13,7 @@ import { createSession } from '../src/game/setup';
 import { nextTurnState, type GameApi } from '../src/game/useGame';
 import type { Session } from '../src/game/persistence';
 import { Galaxy } from '../src/views/Galaxy';
-import { NewGame } from '../src/views/NewGame';
+import { NewGame, type OnlineJoinProps } from '../src/views/NewGame';
 import { Overview } from '../src/views/Overview';
 import { Quadrants } from '../src/views/Quadrants';
 import { Reports } from '../src/views/Reports';
@@ -39,15 +40,36 @@ function midGame(): Session {
   return s;
 }
 
-function api(session: Session): GameApi {
+function api(session: Session, mode: 'local' | 'online' = 'local'): GameApi {
   return {
-    session,
+    view: getPlayerView(session.state, session.playerId),
     check: (a) => validateAction(session.state, a),
     dispatch: (a) => validateAction(session.state, a),
-    nextTurn: () => {},
-    setAutoTick: () => {},
+    local: mode === 'local' ? { nextTurn: () => {}, autoTickSeconds: 0, setAutoTick: () => {} } : null,
+    online:
+      mode === 'online'
+        ? {
+            serverUrl: 'ws://localhost:8787',
+            connected: false,
+            nextTickAt: Date.now() + 12_000,
+            tickIntervalMs: 30_000,
+            notice: 'INSUFFICIENT_CREDITS',
+            dismissNotice: () => {},
+          }
+        : null,
   };
 }
+
+const onlineProps = (overrides: Partial<OnlineJoinProps> = {}): OnlineJoinProps => ({
+  phase: 'idle',
+  error: null,
+  savedRecord: null,
+  defaultUrl: 'ws://localhost:8787',
+  onJoin: () => {},
+  onResume: () => {},
+  onForget: () => {},
+  ...overrides,
+});
 
 describe('Ansichten rendern ohne Fehler', () => {
   const session = midGame();
@@ -75,8 +97,41 @@ describe('Ansichten rendern ohne Fehler', () => {
   });
 
   it('NewGame', () => {
-    const html = renderToStaticMarkup(<NewGame onStart={() => {}} loadStatus="incompatible" />);
+    const html = renderToStaticMarkup(<NewGame onStart={() => {}} loadStatus="incompatible" online={onlineProps()} />);
     expect(html).toContain('Terraner');
     expect(html).toContain('älteren Version');
+    expect(html).toContain('Spiel starten');
+  });
+
+  it('NewGame im Online-Modus mit gespeichertem Imperium und Fehler', () => {
+    const html = renderToStaticMarkup(
+      <NewGame
+        onStart={() => {}}
+        loadStatus="none"
+        online={onlineProps({
+          error: 'GAME_FULL',
+          savedRecord: { url: 'ws://host:8787', token: 't', playerId: 'empire-05', name: 'Liga', active: false },
+        })}
+      />,
+    );
+    expect(html).toContain('Partie beitreten');
+    expect(html).toContain('Fortsetzen');
+    expect(html).toContain('Liga');
+    expect(html).toContain('Die Partie ist voll');
+    expect(html).not.toContain('Gegner (KI)');
+  });
+
+  it.each([
+    ['StatusBar', StatusBar],
+    ['Galaxy', Galaxy],
+  ] as const)('%s im Online-Modus', (_name, View) => {
+    const html = renderToStaticMarkup(<View game={api(session, 'online')} />);
+    expect(html).not.toContain('undefined');
+    expect(html).not.toContain('NaN');
+    if (View === StatusBar) {
+      expect(html).toContain('Verbindung wird wiederhergestellt');
+      expect(html).toContain('Nicht genug Credits');
+      expect(html).not.toContain('Nächster Tick ▸');
+    }
   });
 });

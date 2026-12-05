@@ -2,7 +2,6 @@ import {
   BUILDING_IDS,
   BUILDINGS,
   getCreditsPerTick,
-  getEmpireEvents,
   getTitaniumPerTick,
   RACES,
   RESEARCH,
@@ -15,9 +14,9 @@ import { describeEvent, empireName, eventTone, fmt, shipList } from '../game/tex
 const RECENT_EVENTS = 10;
 
 export function Overview({ game }: { game: GameApi }) {
-  const { state, playerId } = game.session;
-  const e = state.empires[playerId]!;
-  const recent = getEmpireEvents(state, playerId).slice(-RECENT_EVENTS).reverse();
+  const { view } = game;
+  const e = view.self;
+  const recent = view.events.slice(-RECENT_EVENTS).reverse();
 
   return (
     <div className="grid two">
@@ -53,7 +52,7 @@ export function Overview({ game }: { game: GameApi }) {
         <ul className="list">
           {e.fleets.map((f) => (
             <li key={f.id}>
-              #{f.id} {f.phase === 'outbound' ? '→' : '←'} {empireName(state, f.targetId)}{' '}
+              #{f.id} {f.phase === 'outbound' ? '→' : '←'} {empireName(view, f.targetId)}{' '}
               <span className="dim">
                 {f.phase === 'outbound' ? 'Ankunft' : 'Rückkehr'} in {f.ticksLeft} Tick(s) · {shipList(f.ships)}
               </span>
@@ -68,7 +67,7 @@ export function Overview({ game }: { game: GameApi }) {
         <ul className="list events">
           {recent.map((ev) => (
             <li key={ev.id} className={eventTone(ev)}>
-              <span className="tick">T{ev.tick}</span> {describeEvent(state, ev)}
+              <span className="tick">T{ev.tick}</span> {describeEvent(view, ev)}
             </li>
           ))}
           {recent.length === 0 && <li className="dim">Noch keine Ereignisse.</li>}

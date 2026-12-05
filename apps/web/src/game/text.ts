@@ -9,7 +9,6 @@ import {
   SHIP_TYPE_IDS,
   SHIPS,
   type GameEvent,
-  type GameState,
   type RaceId,
   type RaceModifiers,
   type Reason,
@@ -17,6 +16,7 @@ import {
   type SpyMission,
   type ValidationResult,
 } from '@star-attack/game-core';
+import type { OnlineError } from './online';
 
 // ---------------------------------------------------------------------------
 // Zahlen
@@ -72,10 +72,30 @@ export const REASON_TEXT: Record<Reason, string> = {
   NO_SPY_ACTIONS_LEFT: 'Keine Spionageaktion mehr in diesem Tick',
 };
 
-/** Lesbarer Grund für eine Ablehnung (unbekannte Codes werden unverändert angezeigt). */
+/** Online-Modus: Verbindungs- und Protokollfehler. */
+export const ONLINE_TEXT: Record<OnlineError | 'NOT_CONNECTED', string> = {
+  NOT_CONNECTED: 'Keine Verbindung zum Server',
+  CONNECTION_FAILED: 'Server nicht erreichbar',
+  REPLACED: 'Dein Imperium wurde in einem anderen Fenster geöffnet',
+  INVALID_MESSAGE: 'Der Server hat eine Nachricht nicht verstanden',
+  PROTOCOL_MISMATCH: 'Server und Spiel haben unterschiedliche Versionen',
+  NOT_JOINED: 'Noch nicht beigetreten',
+  ALREADY_JOINED: 'Bereits beigetreten',
+  UNKNOWN_TOKEN: 'Dein Imperium ist auf diesem Server nicht bekannt',
+  INVALID_NAME: 'Ungültiger Name oder Rasse',
+  GAME_FULL: 'Die Partie ist voll',
+};
+
+/** Text zu einem Ablehnungs- oder Fehlercode (unbekannte Codes werden unverändert angezeigt). */
+export function codeText(code: string): string {
+  if (Object.prototype.hasOwnProperty.call(REASON_TEXT, code)) return REASON_TEXT[code as Reason];
+  if (Object.prototype.hasOwnProperty.call(ONLINE_TEXT, code)) return ONLINE_TEXT[code as keyof typeof ONLINE_TEXT];
+  return code;
+}
+
+/** Lesbarer Grund für eine Ablehnung. */
 export function reasonText(result: ValidationResult): string {
-  if (result.ok) return '';
-  return (REASON_TEXT as Record<string, string>)[result.reason] ?? result.reason;
+  return result.ok ? '' : codeText(result.reason);
 }
 
 // ---------------------------------------------------------------------------
@@ -137,8 +157,13 @@ export function shipList(ships: ShipCounts): string {
   return parts.length > 0 ? parts.join(', ') : 'keine';
 }
 
-export function empireName(state: GameState, id: string): string {
-  return state.empires[id]?.name ?? id;
+/** Alles mit Imperiumsnamen: Spielersicht oder voller Spielstand. */
+export interface NameSource {
+  empires: Record<string, { name: string } | undefined>;
+}
+
+export function empireName(names: NameSource, id: string): string {
+  return Object.prototype.hasOwnProperty.call(names.empires, id) ? (names.empires[id]?.name ?? id) : id;
 }
 
 export type EventCategory = 'economy' | 'combat' | 'espionage';
@@ -158,7 +183,7 @@ export function eventCategory(event: GameEvent): EventCategory {
 }
 
 /** Einzeilige Zusammenfassung eines Ereignisses aus Sicht des betroffenen Imperiums. */
-export function describeEvent(state: GameState, event: GameEvent): string {
+export function describeEvent(names: NameSource, event: GameEvent): string {
   switch (event.type) {
     case 'QUADRANTS_ANNEXED':
       return `${fmt(event.count)} Quadrant(en) für ${fmt(event.cost)} Credits annektiert`;
@@ -171,26 +196,26 @@ export function describeEvent(state: GameState, event: GameEvent): string {
     case 'RESEARCH_COMPLETED':
       return `${RESEARCH[event.research].name} erreicht Stufe ${event.level}`;
     case 'FLEET_LAUNCHED':
-      return `Flotte #${event.fleetId} gegen ${empireName(state, event.targetId)} gestartet – Ankunft Tick ${event.arrivalTick}`;
+      return `Flotte #${event.fleetId} gegen ${empireName(names, event.targetId)} gestartet – Ankunft Tick ${event.arrivalTick}`;
     case 'FLEET_RETURNED':
       return `Flotte #${event.fleetId} zurückgekehrt: ${shipList(event.ships)}`;
     case 'COMBAT': {
       const r = event.report;
       if (event.role === 'attacker') {
         return r.attackerWon
-          ? `Angriff auf ${empireName(state, r.defenderId)} erfolgreich – ${fmt(r.quadrantsConquered)} Quadranten erobert`
-          : `Angriff auf ${empireName(state, r.defenderId)} abgewehrt`;
+          ? `Angriff auf ${empireName(names, r.defenderId)} erfolgreich – ${fmt(r.quadrantsConquered)} Quadranten erobert`
+          : `Angriff auf ${empireName(names, r.defenderId)} abgewehrt`;
       }
       return r.attackerWon
-        ? `${empireName(state, r.attackerId)} hat uns besiegt – ${fmt(r.quadrantsConquered)} Quadranten verloren`
-        : `Angriff von ${empireName(state, r.attackerId)} abgewehrt`;
+        ? `${empireName(names, r.attackerId)} hat uns besiegt – ${fmt(r.quadrantsConquered)} Quadranten verloren`
+        : `Angriff von ${empireName(names, r.attackerId)} abgewehrt`;
     }
     case 'SPY_REPORT': {
       const r = event.report;
-      return `${MISSION_TEXT[r.mission]} bei ${empireName(state, r.targetId)} ${r.success ? 'erfolgreich' : 'gescheitert'} – ${fmt(r.spiesLost)} von ${fmt(r.spiesSent)} Spionen verloren`;
+      return `${MISSION_TEXT[r.mission]} bei ${empireName(names, r.targetId)} ${r.success ? 'erfolgreich' : 'gescheitert'} – ${fmt(r.spiesLost)} von ${fmt(r.spiesSent)} Spionen verloren`;
     }
     case 'SPY_INCIDENT': {
-      const who = event.attackerId ? ` von ${empireName(state, event.attackerId)}` : '';
+      const who = event.attackerId ? ` von ${empireName(names, event.attackerId)}` : '';
       return event.success
         ? `Feindliche ${MISSION_TEXT[event.mission]} bemerkt – Täter unbekannt`
         : `${MISSION_TEXT[event.mission]}${who} abgewehrt`;

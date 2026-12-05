@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BUILDING_IDS, BUILDINGS, getEmpireEvents, type GameEvent, type GameState } from '@star-attack/game-core';
+import { BUILDING_IDS, BUILDINGS, type GameEvent, type PlayerView } from '@star-attack/game-core';
 import { Panel } from '../components/ui';
 import type { GameApi } from '../game/useGame';
 import { describeEvent, empireName, eventCategory, eventTone, fmt, shipList, type EventCategory } from '../game/text';
@@ -13,14 +13,14 @@ const FILTERS: { id: Filter; label: string }[] = [
   { id: 'economy', label: 'Wirtschaft' },
 ];
 
-function Details({ state, event }: { state: GameState; event: GameEvent }) {
+function Details({ view, event }: { view: PlayerView; event: GameEvent }) {
   if (event.type === 'COMBAT') {
     const r = event.report;
     return (
       <table className="kv">
         <tbody>
-          <tr><th>Angreifer</th><td>{empireName(state, r.attackerId)}</td></tr>
-          <tr><th>Verteidiger</th><td>{empireName(state, r.defenderId)}</td></tr>
+          <tr><th>Angreifer</th><td>{empireName(view, r.attackerId)}</td></tr>
+          <tr><th>Verteidiger</th><td>{empireName(view, r.defenderId)}</td></tr>
           <tr><th>Kampfkraft</th><td>{fmt(r.attackPower)} gegen {fmt(r.defensePower)}</td></tr>
           <tr><th>Verluste Angreifer</th><td>{shipList(r.attackerLosses)}</td></tr>
           <tr><th>Verluste Verteidiger</th><td>{shipList(r.defenderLosses)}</td></tr>
@@ -70,10 +70,10 @@ function hasDetails(event: GameEvent): boolean {
 }
 
 export function Reports({ game }: { game: GameApi }) {
-  const { state, playerId } = game.session;
+  const { view } = game;
   const [filter, setFilter] = useState<Filter>('all');
   const [open, setOpen] = useState<number | null>(null);
-  const events = getEmpireEvents(state, playerId)
+  const events = view.events
     .filter((e) => filter === 'all' || eventCategory(e) === filter)
     .reverse();
 
@@ -96,14 +96,14 @@ export function Reports({ game }: { game: GameApi }) {
             <li key={ev.id} className={eventTone(ev)}>
               {hasDetails(ev) ? (
                 <button className="link" onClick={() => setOpen(open === ev.id ? null : ev.id)} aria-expanded={open === ev.id}>
-                  <span className="tick">T{ev.tick}</span> {describeEvent(state, ev)} {open === ev.id ? '▾' : '▸'}
+                  <span className="tick">T{ev.tick}</span> {describeEvent(view, ev)} {open === ev.id ? '▾' : '▸'}
                 </button>
               ) : (
                 <>
-                  <span className="tick">T{ev.tick}</span> {describeEvent(state, ev)}
+                  <span className="tick">T{ev.tick}</span> {describeEvent(view, ev)}
                 </>
               )}
-              {open === ev.id && <Details state={state} event={ev} />}
+              {open === ev.id && <Details view={view} event={ev} />}
             </li>
           ))}
           {events.length === 0 && <li className="dim">Keine Berichte.</li>}

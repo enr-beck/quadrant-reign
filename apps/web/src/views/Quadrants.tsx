@@ -35,8 +35,7 @@ function effectText(id: BuildingId, e: Empire): string {
 }
 
 export function Quadrants({ game }: { game: GameApi }) {
-  const { state, playerId } = game.session;
-  const e = state.empires[playerId]!;
+  const { playerId, self: e } = game.view;
   const [counts, setCounts] = useState<Record<BuildingId, number>>(() =>
     Object.fromEntries(BUILDING_IDS.map((b) => [b, 1])) as Record<BuildingId, number>,
   );

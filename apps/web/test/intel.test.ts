@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { appendEvents, getDefensePower, updateEmpire, type SpyIntel } from '@star-attack/game-core';
+import { appendEvents, getDefensePower, getPlayerView, toPublicEmpire, updateEmpire, type SpyIntel } from '@star-attack/game-core';
 import { estimateDefense, latestIntel } from '../src/game/intel';
 import { createSession } from '../src/game/setup';
 
@@ -20,14 +20,14 @@ describe('intel', () => {
   });
 
   it('liefert null ohne Bericht', () => {
-    expect(latestIntel(base.state, P, T)).toBeNull();
+    expect(latestIntel(getPlayerView(base.state, P), T)).toBeNull();
   });
 
   it('nimmt den neuesten erfolgreichen Bericht', () => {
     let s = appendEvents(base.state, [report(50)]);
     s = { ...s, tick: 5 };
     s = appendEvents(s, [report(60), report(0, false)]);
-    expect(latestIntel(s, P, T)).toMatchObject({ tick: 5, intel: { quadrants: 60 } });
+    expect(latestIntel(getPlayerView(s, P), T)).toMatchObject({ tick: 5, intel: { quadrants: 60 } });
   });
 
   it('schätzt die Verteidigung aus dem Bericht, nicht aus den echten Daten', () => {
@@ -35,6 +35,6 @@ describe('intel', () => {
     // echte Flotte des Ziels ist viel größer als im Bericht
     const real = updateEmpire(base.state, T, (e) => ({ ...e, ships: { drakonidFlameCruiser: 999 } })).empires[T]!;
     const seen = { ...real, ships: { drakonidFlameCruiser: 3 } };
-    expect(estimateDefense(real, known)).toBe(getDefensePower(seen));
+    expect(estimateDefense(toPublicEmpire(real), known)).toBe(getDefensePower(seen));
   });
 });

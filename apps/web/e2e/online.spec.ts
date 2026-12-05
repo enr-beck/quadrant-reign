@@ -1,0 +1,85 @@
+import { expect, test, type Browser, type Page } from '@playwright/test';
+
+const stat = (page: Page, label: string) =>
+  page.locator('.stat').filter({ has: page.locator('.label', { hasText: new RegExp('^' + label + '$') }) }).locator('.value');
+const tab = (page: Page, name: string) => page.getByRole('navigation', { name: 'Ansichten' }).getByRole('button', { name, exact: true });
+const tickOf = async (page: Page) => Number((await stat(page, 'Tick').textContent())!.replace(/\./g, ''));
+
+/** Neuer Browser-Kontext (eigener localStorage = eigener Spieler), tritt der Online-Partie bei. */
+async function joinOnline(browser: Browser, name: string, race: string): Promise<Page> {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Online' }).click();
+  await page.getByLabel('Name deines Imperiums').fill(name);
+  await page.getByText(race, { exact: true }).click();
+  await expect(page.getByLabel('Server')).toHaveValue('ws://localhost:8788');
+  await page.getByRole('button', { name: 'Partie beitreten' }).click();
+  await expect(page.getByText('● online')).toBeVisible();
+  return page;
+}
+
+test('Online: zwei Spieler treten bei, sehen sich und spielen im Server-Takt', async ({ browser }) => {
+  const alpha = await joinOnline(browser, 'Alpha', 'Terraner');
+  await expect(alpha.getByRole('heading', { name: /Alpha · Terraner/ })).toBeVisible();
+  // Kein manueller Tick im Online-Modus, stattdessen Countdown
+  await expect(alpha.getByRole('button', { name: /Nächster Tick/ })).toHaveCount(0);
+  await expect(alpha.getByLabel('Sekunden bis zum nächsten Tick')).toHaveText(/\d+ s/);
+  await alpha.screenshot({ path: 'e2e-screenshots/40-online-uebersicht.png', fullPage: true });
+
+  const beta = await joinOnline(browser, 'Beta', 'Eloniden');
+
+  // Alpha sieht Beta als menschlichen Spieler – ohne dessen Ressourcen
+  await tab(alpha, 'Galaxie').click();
+  const betaRow = alpha.getByRole('row', { name: /Beta/ });
+  await expect(betaRow).toContainText('Spieler');
+  await expect(betaRow).toContainText('Eloniden');
+  await expect(betaRow).toContainText('Anfängerschutz');
+  await alpha.screenshot({ path: 'e2e-screenshots/41-online-galaxie.png', fullPage: true });
+
+  // Bauen: der Server bestätigt, Credits sinken
+  const creditsBefore = await stat(alpha, 'Credits').textContent();
+  await tab(alpha, 'Quadranten').click();
+  const row = alpha.getByRole('row', { name: /Weltraumhafen/ });
+  await row.getByRole('button', { name: 'Bauen' }).click();
+  await expect(stat(alpha, 'Credits')).not.toHaveText(creditsBefore!);
+  await expect(row.getByRole('cell').nth(3)).toHaveText('1'); // Im Bau
+
+  // Der Server tickt selbstständig, beide Spieler bekommen den neuen Tick
+  const tickBefore = await tickOf(alpha);
+  await expect.poll(() => tickOf(alpha), { timeout: 10_000 }).toBeGreaterThan(tickBefore);
+  await expect.poll(() => tickOf(beta), { timeout: 10_000 }).toBeGreaterThan(tickBefore);
+
+  // Reload: automatisch wieder verbunden, gleiches Imperium
+  await alpha.reload();
+  await expect(alpha.getByText('● online')).toBeVisible();
+  await tab(alpha, 'Kommandozentrale').click();
+  await expect(alpha.getByRole('heading', { name: /Alpha · Terraner/ })).toBeVisible();
+});
+
+test('Online: zweites Fenster übernimmt, Verlassen und Fortsetzen', async ({ browser }) => {
+  const first = await joinOnline(browser, 'Gamma', 'Drakoniden');
+
+  // Zweiter Tab im selben Browser (gleicher localStorage) setzt automatisch fort …
+  const second = await first.context().newPage();
+  await second.goto('/');
+  await expect(second.getByText('● online')).toBeVisible();
+  await expect(second.getByRole('heading', { name: /Gamma · Drakoniden/ })).toBeVisible();
+  // … und der erste Tab wird abgemeldet
+  await expect(first.getByRole('alert')).toHaveText('Dein Imperium wurde in einem anderen Fenster geöffnet');
+
+  // Verlassen: zurück zum Startbildschirm, das Imperium bleibt zum Fortsetzen gespeichert
+  await second.getByRole('button', { name: 'Partie verlassen' }).click();
+  await expect(second.getByText('Gespeichertes Imperium')).toContainText('Gamma');
+  await second.screenshot({ path: 'e2e-screenshots/42-online-start.png', fullPage: true });
+  await second.getByRole('button', { name: 'Fortsetzen' }).click();
+  await expect(second.getByRole('heading', { name: /Gamma · Drakoniden/ })).toBeVisible();
+});
+
+test('Online: Server nicht erreichbar', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Online' }).click();
+  await page.getByLabel('Server').fill('ws://localhost:1');
+  await page.getByRole('button', { name: 'Partie beitreten' }).click();
+  await expect(page.getByRole('alert')).toHaveText('Server nicht erreichbar');
+});

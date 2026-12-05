@@ -13,8 +13,7 @@ import type { GameApi } from '../game/useGame';
 import { fmt } from '../game/text';
 
 export function Shipyard({ game }: { game: GameApi }) {
-  const { state, playerId } = game.session;
-  const e = state.empires[playerId]!;
+  const { playerId, self: e } = game.view;
   const ownShips = SHIP_TYPE_IDS.filter((id) => SHIPS[id].race === e.race);
   const [counts, setCounts] = useState<Partial<Record<ShipTypeId, number>>>({});
 

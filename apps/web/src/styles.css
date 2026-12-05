@@ -120,3 +120,11 @@ tr.highlight { background: #10253f; }
 .race em { color: var(--dim); font-style: normal; font-size: 0.85rem; }
 .race ul { margin: 0.3rem 0 0; padding-left: 1rem; font-size: 0.85rem; }
 .race:has(input:focus-visible) { outline: 1px solid var(--accent); }
+
+/* Online-Modus */
+.controls.online { gap: 1rem; }
+.connection { font-size: 0.8rem; white-space: nowrap; }
+.notice-inline { color: var(--warn); font-size: 0.8rem; }
+.mode-tabs { display: flex; justify-content: center; gap: 0.25rem; margin-top: 2rem; }
+.resume { margin: 1rem 0; padding: 0.8rem 1rem; background: var(--bg-panel); border: 1px solid var(--line); border-radius: 4px; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+.tag { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); border: 1px solid var(--accent); border-radius: 3px; padding: 0 0.3rem; margin-left: 0.4rem; }

@@ -3,8 +3,7 @@ import { ActionButton, Cost, Meter, Panel } from '../components/ui';
 import type { GameApi } from '../game/useGame';
 
 export function Research({ game }: { game: GameApi }) {
-  const { state, playerId } = game.session;
-  const e = state.empires[playerId]!;
+  const { playerId, self: e } = game.view;
   const cost = getResearchCost(e);
   const active = e.activeResearch;
 
