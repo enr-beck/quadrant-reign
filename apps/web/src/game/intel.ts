@@ -7,7 +7,7 @@ import {
   type PlayerView,
   type PublicEmpire,
   type SpyIntel,
-} from '@star-attack/game-core';
+} from '@quadrant-reign/game-core';
 
 export interface KnownIntel {
   tick: number;

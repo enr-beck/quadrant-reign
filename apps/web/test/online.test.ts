@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CLOSE_CODE_REPLACED, createInitialState, getPlayerView, PROTOCOL_VERSION, type PlayerView } from '@star-attack/game-core';
+import { CLOSE_CODE_REPLACED, createInitialState, getPlayerView, PROTOCOL_VERSION, type PlayerView } from '@quadrant-reign/game-core';
 import {
   clearOnlineRecord,
   defaultServerUrl,

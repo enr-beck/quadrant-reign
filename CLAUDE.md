@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 ## Projektübersicht
-Tick-basiertes Weltraum-Strategie-Browsergame in TypeScript (inspiriert von klassischen Browsergames der frühen 2000er wie *Star Attack*, jedoch mit eigenen Namen, Texten und Assets).
+**Quadrant Reign** – tick-basiertes Weltraum-Strategie-Browsergame in TypeScript (inspiriert von klassischen Browsergames der frühen 2000er wie *Star Attack*, jedoch mit eigenen Namen, Texten und Assets). Der Name des Vorbilds wird im Spiel, in Paketnamen und Texten nicht verwendet.
 Den vollständigen Fahrplan und alle Spielmechaniken findest du in `planning/plan.md`; Detailpläne und Stand der einzelnen Phasen in `planning/phase-<nr>-<kurzname>.md`.
 
 ## Architektur & Strikte Grenzen

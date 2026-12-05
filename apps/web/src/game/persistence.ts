@@ -1,4 +1,4 @@
-import { STATE_VERSION, type EmpireId, type GameState } from '@star-attack/game-core';
+import { STATE_VERSION, type EmpireId, type GameState } from '@quadrant-reign/game-core';
 
 /** Minimale Storage-Schnittstelle (localStorage oder Test-Attrappe). */
 export interface StorageLike {
@@ -7,7 +7,25 @@ export interface StorageLike {
   removeItem(key: string): void;
 }
 
-export const SAVE_KEY = 'star-attack2.save';
+export const SAVE_KEY = 'quadrant-reign.save';
+
+/** Schlüssel früherer Projektnamen → aktueller Schlüssel */
+export const LEGACY_STORAGE_KEYS: Readonly<Record<string, string>> = {
+  'star-attack2.save': SAVE_KEY,
+  'star-attack2.online': 'quadrant-reign.online',
+  'void-dominion.save': SAVE_KEY,
+  'void-dominion.online': 'quadrant-reign.online',
+};
+
+/** Übernimmt Spielstände unter alten Schlüsseln, sofern unter dem neuen noch nichts liegt. */
+export function migrateLegacyKeys(storage: StorageLike): void {
+  for (const [oldKey, newKey] of Object.entries(LEGACY_STORAGE_KEYS)) {
+    const old = storage.getItem(oldKey);
+    if (old === null) continue;
+    if (storage.getItem(newKey) === null) storage.setItem(newKey, old);
+    storage.removeItem(oldKey);
+  }
+}
 
 /** Erlaubte Auto-Tick-Intervalle in Sekunden (0 = aus). */
 export const AUTO_TICK_OPTIONS = [0, 5, 15, 60] as const;

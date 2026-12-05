@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BUILDING_IDS, BUILDINGS, type GameEvent, type PlayerView } from '@star-attack/game-core';
+import { BUILDING_IDS, BUILDINGS, type GameEvent, type PlayerView } from '@quadrant-reign/game-core';
 import { Panel } from '../components/ui';
 import type { GameApi } from '../game/useGame';
 import { describeEvent, empireName, eventCategory, eventTone, fmt, shipList, type EventCategory } from '../game/text';

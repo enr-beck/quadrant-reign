@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { WebSocket } from 'ws';
-import { CLOSE_CODE_REPLACED, PROTOCOL_VERSION, type ServerMessage } from '@star-attack/game-core';
+import { CLOSE_CODE_REPLACED, PROTOCOL_VERSION, type ServerMessage } from '@quadrant-reign/game-core';
 import { GameRoom } from '../src/room';
 import { MAX_MESSAGE_BYTES, startGameServer, type GameServer } from '../src/server';
 

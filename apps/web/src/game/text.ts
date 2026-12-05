@@ -15,7 +15,7 @@ import {
   type ShipCounts,
   type SpyMission,
   type ValidationResult,
-} from '@star-attack/game-core';
+} from '@quadrant-reign/game-core';
 import type { OnlineError } from './online';
 
 // ---------------------------------------------------------------------------

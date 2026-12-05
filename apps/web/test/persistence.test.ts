@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTick } from '@star-attack/game-core';
-import { clearSession, loadSession, SAVE_KEY, saveSession, type StorageLike } from '../src/game/persistence';
+import { advanceTick } from '@quadrant-reign/game-core';
+import {
+  clearSession,
+  LEGACY_STORAGE_KEYS,
+  loadSession,
+  migrateLegacyKeys,
+  SAVE_KEY,
+  saveSession,
+  type StorageLike,
+} from '../src/game/persistence';
+import { ONLINE_KEY } from '../src/game/online';
 import { createSession } from '../src/game/setup';
 
 function memoryStorage(): StorageLike & { data: Map<string, string> } {
@@ -55,5 +64,37 @@ describe('persistence', () => {
     saveSession(storage, session(), 0);
     clearSession(storage);
     expect(storage.data.size).toBe(0);
+  });
+});
+
+describe('Übernahme alter Schlüssel (Arbeitstitel)', () => {
+  it('verschiebt Spielstand und Online-Zugang auf die neuen Schlüssel', () => {
+    const storage = memoryStorage();
+    const s = session();
+    saveSession(storage, s, 1);
+    const saved = storage.getItem(SAVE_KEY)!;
+    storage.removeItem(SAVE_KEY);
+    storage.setItem('star-attack2.save', saved);
+    storage.setItem('star-attack2.online', '{"x":1}');
+
+    migrateLegacyKeys(storage);
+    expect(loadSession(storage)).toEqual({ status: 'ok', session: s });
+    expect(storage.getItem(ONLINE_KEY)).toBe('{"x":1}');
+    expect(storage.getItem('star-attack2.save')).toBeNull();
+    expect(storage.getItem('star-attack2.online')).toBeNull();
+  });
+
+  it('überschreibt keine vorhandenen neuen Stände', () => {
+    const storage = memoryStorage();
+    storage.setItem(SAVE_KEY, 'neu');
+    storage.setItem('star-attack2.save', 'alt');
+    migrateLegacyKeys(storage);
+    expect(storage.getItem(SAVE_KEY)).toBe('neu');
+    expect(storage.getItem('star-attack2.save')).toBeNull();
+  });
+
+  it('zeigt auf die aktuell verwendeten Schlüssel', () => {
+    expect([...new Set(Object.values(LEGACY_STORAGE_KEYS))].sort()).toEqual([ONLINE_KEY, SAVE_KEY].sort());
+    expect(Object.keys(LEGACY_STORAGE_KEYS)).toContain('void-dominion.save');
   });
 });

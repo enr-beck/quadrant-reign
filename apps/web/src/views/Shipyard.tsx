@@ -7,7 +7,7 @@ import {
   SHIP_TYPE_IDS,
   SHIPS,
   type ShipTypeId,
-} from '@star-attack/game-core';
+} from '@quadrant-reign/game-core';
 import { ActionButton, Cost, Meter, NumberInput, Panel } from '../components/ui';
 import type { GameApi } from '../game/useGame';
 import { fmt } from '../game/text';

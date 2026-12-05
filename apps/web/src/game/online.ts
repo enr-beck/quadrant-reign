@@ -11,14 +11,14 @@ import {
   type ProtocolErrorCode,
   type RaceId,
   type ServerMessage,
-} from '@star-attack/game-core';
+} from '@quadrant-reign/game-core';
 import type { StorageLike } from './persistence';
 
 // ---------------------------------------------------------------------------
 // Gespeicherte Zugangsdaten
 // ---------------------------------------------------------------------------
 
-export const ONLINE_KEY = 'star-attack2.online';
+export const ONLINE_KEY = 'quadrant-reign.online';
 
 /** Zugang zu einem Imperium auf einem Server (Token = Geheimnis zum Wiederverbinden). */
 export interface OnlineRecord {

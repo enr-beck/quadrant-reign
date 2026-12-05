@@ -6,7 +6,7 @@ import {
   getTitaniumPerTick,
   getUsedCapacity,
   isNewbieProtected,
-} from '@star-attack/game-core';
+} from '@quadrant-reign/game-core';
 import { AUTO_TICK_OPTIONS, type AutoTickSeconds } from '../game/persistence';
 import type { GameApi, LocalControls, OnlineInfo } from '../game/useGame';
 import { codeText, fmt } from '../game/text';

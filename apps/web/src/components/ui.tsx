@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { PlayerAction, Resources } from '@star-attack/game-core';
+import type { PlayerAction, Resources } from '@quadrant-reign/game-core';
 import type { GameApi } from '../game/useGame';
 import { fmt, reasonText } from '../game/text';
 

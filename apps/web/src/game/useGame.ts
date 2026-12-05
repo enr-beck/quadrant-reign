@@ -8,8 +8,8 @@ import {
   type PlayerAction,
   type PlayerView,
   type ValidationResult,
-} from '@star-attack/game-core';
-import { clearSession, loadSession, saveSession, type AutoTickSeconds, type LoadResult, type Session } from './persistence';
+} from '@quadrant-reign/game-core';
+import { clearSession, loadSession, migrateLegacyKeys, saveSession, type AutoTickSeconds, type LoadResult, type Session } from './persistence';
 import { createSession, type NewGameOptions } from './setup';
 
 /** Ein Spielzug: erst ziehen die KI-Imperien, dann wird der Tick berechnet. */
@@ -59,9 +59,17 @@ export interface LocalGameController {
   abandonGame: () => void;
 }
 
+let migrated = false;
+
+/** localStorage (oder null, falls gesperrt); übernimmt beim ersten Zugriff Stände unter alten Schlüsseln. */
 export function browserStorage(): Storage | null {
   try {
-    return window.localStorage;
+    const storage = window.localStorage;
+    if (!migrated) {
+      migrated = true;
+      migrateLegacyKeys(storage);
+    }
+    return storage;
   } catch {
     return null;
   }

@@ -8,7 +8,7 @@ import {
   updateEmpire,
   validateAction,
   type PlayerAction,
-} from '@star-attack/game-core';
+} from '@quadrant-reign/game-core';
 import { createSession } from '../src/game/setup';
 import { nextTurnState, type GameApi } from '../src/game/useGame';
 import type { Session } from '../src/game/persistence';

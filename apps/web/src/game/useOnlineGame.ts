@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { parseServerMessage, validateActionInView, type PlayerAction, type ValidationResult } from '@star-attack/game-core';
+import { parseServerMessage, validateActionInView, type PlayerAction, type ValidationResult } from '@quadrant-reign/game-core';
 import {
   clearOnlineRecord,
   INITIAL_ONLINE_STATE,

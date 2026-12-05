@@ -64,7 +64,7 @@ export function App() {
   return (
     <div className="app">
       <header className="top">
-        <span className="logo small">STAR ATTACK 2</span>
+        <span className="logo small">QUADRANT REIGN</span>
         <StatusBar game={game} />
       </header>
       <nav className="tabs" aria-label="Ansichten">

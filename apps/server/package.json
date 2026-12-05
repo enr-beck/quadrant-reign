@@ -1,5 +1,5 @@
 {
-  "name": "@star-attack/server",
+  "name": "@quadrant-reign/server",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -10,7 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@star-attack/game-core": "*",
+    "@quadrant-reign/game-core": "*",
     "tsx": "^4.23.15",
     "ws": "^8.23.1"
   },

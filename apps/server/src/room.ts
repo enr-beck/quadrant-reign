@@ -22,7 +22,7 @@ import {
   type ProtocolErrorCode,
   type RaceId,
   type ValidationResult,
-} from '@star-attack/game-core';
+} from '@quadrant-reign/game-core';
 
 /** Zuordnung Token → Imperium eines menschlichen Spielers. */
 export interface PlayerRecord {

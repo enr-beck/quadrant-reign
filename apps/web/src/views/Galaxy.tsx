@@ -21,7 +21,7 @@ import {
   type ShipCounts,
   type ShipTypeId,
   type SpyMission,
-} from '@star-attack/game-core';
+} from '@quadrant-reign/game-core';
 import { ActionButton, NumberInput, Panel } from '../components/ui';
 import { estimateDefense, estimateSpyDefense, latestIntel } from '../game/intel';
 import type { GameApi } from '../game/useGame';

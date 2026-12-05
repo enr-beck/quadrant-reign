@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { RACE_IDS, RACES, type RaceId } from '@star-attack/game-core';
+import { RACE_IDS, RACES, type RaceId } from '@quadrant-reign/game-core';
 import type { OnlineError, OnlinePhase, OnlineRecord, JoinRequest } from '../game/online';
 import type { LoadResult } from '../game/persistence';
 import { MAX_OPPONENTS, MIN_OPPONENTS, type NewGameOptions } from '../game/setup';
@@ -43,7 +43,7 @@ export function NewGame({
 
   return (
     <main className="newgame">
-      <h1 className="logo">STAR ATTACK 2</h1>
+      <h1 className="logo">QUADRANT REIGN</h1>
       <p className="tagline">Ein tick-basiertes Weltraum-Strategiespiel</p>
       {hint && <p className="notice">{hint}</p>}
 

@@ -13,7 +13,7 @@ import {
   SPACEPORT_CREDITS_PER_TICK,
   type BuildingId,
   type Empire,
-} from '@star-attack/game-core';
+} from '@quadrant-reign/game-core';
 import { ActionButton, Cost, NumberInput, Panel } from '../components/ui';
 import type { GameApi } from '../game/useGame';
 import { fmt, fmtPct, fmtSignedPct } from '../game/text';

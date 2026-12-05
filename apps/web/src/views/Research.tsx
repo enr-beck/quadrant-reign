@@ -1,4 +1,4 @@
-import { getResearchCost, RESEARCH, RESEARCH_DURATION_TICKS, RESEARCH_IDS } from '@star-attack/game-core';
+import { getResearchCost, RESEARCH, RESEARCH_DURATION_TICKS, RESEARCH_IDS } from '@quadrant-reign/game-core';
 import { ActionButton, Cost, Meter, Panel } from '../components/ui';
 import type { GameApi } from '../game/useGame';
 

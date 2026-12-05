@@ -59,7 +59,7 @@ package.json              # workspaces: packages/*, apps/*; scripts: typecheck, 
 tsconfig.base.json        # strict, ES2022, moduleResolution bundler
 .gitignore                # node_modules, dist
 packages/game-core/
-  package.json            # @star-attack/game-core, "exports": "./src/index.ts"
+  package.json            # @quadrant-reign/game-core, "exports": "./src/index.ts"
   tsconfig.json           # lib: ["ES2022"], keine DOM/Node-Types (nur src)
   tsconfig.test.json      # wie oben, inkl. test/
   vitest.config.ts

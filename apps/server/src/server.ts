@@ -10,7 +10,7 @@ import {
   type EmpireId,
   type ProtocolErrorCode,
   type ServerMessage,
-} from '@star-attack/game-core';
+} from '@quadrant-reign/game-core';
 import type { GameRoom } from './room';
 
 /** Größte erlaubte Nachricht eines Clients (Aktionen sind klein) */

@@ -6,7 +6,7 @@ import {
   RACES,
   RESEARCH,
   SHIPS,
-} from '@star-attack/game-core';
+} from '@quadrant-reign/game-core';
 import { Panel } from '../components/ui';
 import type { GameApi } from '../game/useGame';
 import { describeEvent, empireName, eventTone, fmt, shipList } from '../game/text';

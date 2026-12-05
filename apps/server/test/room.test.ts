@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { getBuildingCost, NEWBIE_PROTECTION_TICKS, STATE_VERSION } from '@star-attack/game-core';
+import { getBuildingCost, NEWBIE_PROTECTION_TICKS, STATE_VERSION } from '@quadrant-reign/game-core';
 import { readConfig, DEFAULT_CONFIG } from '../src/config';
 import { aiPlayers, checkSnapshot, GameRoom, type RoomOptions } from '../src/room';
 import { loadSnapshot, saveSnapshot, setAsideSnapshot } from '../src/storage';
@@ -123,7 +123,7 @@ describe('aiPlayers', () => {
 describe('Speichern und Laden', () => {
   let dir: string | null = null;
   const tempFile = () => {
-    dir = mkdtempSync(join(tmpdir(), 'star-attack-'));
+    dir = mkdtempSync(join(tmpdir(), 'quadrant-reign-'));
     return join(dir, 'sub', 'game.json');
   };
   afterEach(() => {

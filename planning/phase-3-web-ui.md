@@ -106,7 +106,7 @@ views/              # NewGame, Overview, Quadrants, Shipyard, Research, Galaxy, 
 ---
 
 ### 5.3 Ist-Stand der Dateien
-- `game/persistence.ts`: Speichern/Laden (`star-attack2.save`), Versionsprüfung gegen `STATE_VERSION`, Auto-Tick-Einstellung im Spielstand
+- `game/persistence.ts`: Speichern/Laden (`quadrant-reign.save`), Versionsprüfung gegen `STATE_VERSION`, Auto-Tick-Einstellung im Spielstand
 - `game/setup.ts`: `buildPlayers` (Gegner reihum mit den anderen Rassen), `createSession` (3–5 Gegner)
 - `game/useGame.ts`: `check`/`dispatch` (immer `validateAction` zuerst), `nextTurn`, Auto-Tick per `setInterval`, Speichern per `useEffect`; `sessionRef` verhindert veraltete Prüfungen in Event-Handlern
 - `game/intel.ts`: letzter eigener Aufklärungsbericht; Schätzung von Verteidigung/Spionageabwehr über die Kernformeln auf Basis des Berichts

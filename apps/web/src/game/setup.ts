@@ -1,4 +1,4 @@
-import { createInitialState, RACE_IDS, type PlayerSetup, type RaceId } from '@star-attack/game-core';
+import { createInitialState, RACE_IDS, type PlayerSetup, type RaceId } from '@quadrant-reign/game-core';
 import type { Session } from './persistence';
 import { AI_EMPIRE_NAMES } from './text';
 

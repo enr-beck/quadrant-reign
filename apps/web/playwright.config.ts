@@ -6,7 +6,7 @@ const PORT = 5180;
 /** Spielserver nur für die Browser-Tests: kurzer Tick, eigene temporäre Spielstanddatei */
 export const GAME_SERVER_PORT = 8788;
 export const GAME_SERVER_TICK_SECONDS = 2;
-const DATA_FILE = join(tmpdir(), 'star-attack2-e2e', `game-${Date.now()}.json`);
+const DATA_FILE = join(tmpdir(), 'quadrant-reign-e2e', `game-${Date.now()}.json`);
 
 export default defineConfig({
   testDir: './e2e',

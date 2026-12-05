@@ -137,7 +137,7 @@ PublicEmpire { id, name, race, isAI, score, protectedUntilTick }
 
 **apps/web**
 - `game/useGame.ts`: `GameApi` (`view`, `check`, `dispatch`, `local`, `online`), `useLocalGame`
-- `game/online.ts`: `onlineReducer` (idle → connecting → joined ⇄ reconnecting, failed), Zugangsdaten unter `star-attack2.online`, `joinMessage`, `reconnectDelayMs` (1 s … 10 s), `defaultServerUrl` (`VITE_GAME_SERVER_URL` oder `ws://<host>:8787`)
+- `game/online.ts`: `onlineReducer` (idle → connecting → joined ⇄ reconnecting, failed), Zugangsdaten unter `quadrant-reign.online`, `joinMessage`, `reconnectDelayMs` (1 s … 10 s), `defaultServerUrl` (`VITE_GAME_SERVER_URL` oder `ws://<host>:8787`)
 - `game/useOnlineGame.ts`: WebSocket-Verdrahtung, Auto-Fortsetzen, Wiederverbinden; Client prüft mit `validateActionInView`, der Server entscheidet
 - `views/NewGame.tsx`: Modus Einzelspieler/Online, Fortsetzen/Vergessen; `StatusBar`: Countdown, Verbindungsstatus, Hinweise
 
@@ -150,7 +150,7 @@ TICK_SECONDS=5 PORT=9000 npm run server   # Beispiel mit Umgebungsvariablen
 
 ### 5.5 Notizen
 - React StrictMode baut Effekte im Dev-Modus einmal ab und wieder auf. Auto-Fortsetzen und Schließen der Verbindung liegen deshalb in **einem** Effekt; ein „nur einmal“-Ref hätte die Verbindung nach dem Neuaufbau fehlen lassen (im E2E-Test gefunden).
-- Die Browser-Tests legen pro Lauf eine Spielstanddatei unter `<tmp>/star-attack2-e2e/` an (klein, wird nicht aufgeräumt).
+- Die Browser-Tests legen pro Lauf eine Spielstanddatei unter `<tmp>/quadrant-reign-e2e/` an (klein, wird nicht aufgeräumt).
 - `tickNow()` am Server dient nur den Tests.
 
 ## 6. Offene Punkte / Für spätere Phasen vorgemerkt

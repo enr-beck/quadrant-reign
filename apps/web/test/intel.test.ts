@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { appendEvents, getDefensePower, getPlayerView, toPublicEmpire, updateEmpire, type SpyIntel } from '@star-attack/game-core';
+import { appendEvents, getDefensePower, getPlayerView, toPublicEmpire, updateEmpire, type SpyIntel } from '@quadrant-reign/game-core';
 import { estimateDefense, latestIntel } from '../src/game/intel';
 import { createSession } from '../src/game/setup';
 

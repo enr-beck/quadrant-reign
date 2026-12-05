@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { REASONS } from '@star-attack/game-core';
+import { REASONS } from '@quadrant-reign/game-core';
 import { fmtSignedPct, raceBonusLines, REASON_TEXT, reasonText } from '../src/game/text';
 
 describe('text', () => {
