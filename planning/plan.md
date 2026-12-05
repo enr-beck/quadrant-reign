@@ -77,7 +77,9 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 - `advanceTick()` für Ressourcenproduktion, laufende Bau-/Forschungsaufträge und Event-Logs umsetzen.
 - Unit-Tests für Produktion, Kostenmodifikatoren, Bauschleifen und Validierung schreiben.
 
-### Phase 2: Kampf, Spionage & KI-Gegner
+### Phase 2: Kampf, Spionage & KI-Gegner ✅ (abgeschlossen 2026-12-05)
+> Detailplan & Stand: [phase-2-combat-ai.md](phase-2-combat-ai.md)
+
 - Flottenbewegungen (Anflug-Ticks), Kampfauflösung (`combat.ts`) und Spionageaktionen (`espionage.ts`) in `game-core` implementieren.
 - Schutzmechaniken (Größenkorridor, Anfängerschutz, Angriffs-Cooldown) ergänzen.
 - Einfache KI-Strategien (`ai.ts`) für 3–5 Computer-Imperien (Ausbau, Forschung, gelegentliche Spionage und Angriffe) bauen.

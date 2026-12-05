@@ -1,0 +1,272 @@
+/**
+ * KI-Gegner: einfache, regelbasierte Strategien je Rassenprofil.
+ * Die KI erzeugt ausschließlich Aktionen, die validateAction akzeptiert, und nutzt
+ * für Zufallsentscheidungen den PRNG im GameState (deterministisch).
+ */
+import { applyAction, validateAction } from './actions';
+import { getDefensePower, getFleetAttackPower } from './combat';
+import {
+  AI_ANNEX_BATCH,
+  AI_ATTACK_FLEET_SHARE,
+  AI_MAX_BUILDINGS_PER_TURN,
+  AI_PROFILES,
+  AI_SPY_MISSION_THRESHOLDS,
+  AI_SPY_SHARE_PER_MISSION,
+  BUILDING_IDS,
+  SHIP_TYPE_IDS,
+  SHIPS,
+} from './constants';
+import { getAvailableSpies, getSpyShipType } from './espionage';
+import { floorSafe } from './math';
+import {
+  getAnnexCost,
+  getBuildingCost,
+  getFreeQuadrants,
+  getResearchCost,
+  getShipCapacity,
+  getShipCost,
+  getUsedCapacity,
+} from './modifiers';
+import { checkCanAttack, checkCanSpy } from './protection';
+import { nextFloat } from './rng';
+import { getSortedEmpireIds } from './state';
+import type {
+  AiProfile,
+  BuildingId,
+  Empire,
+  EmpireId,
+  GameState,
+  PlayerAction,
+  ResearchId,
+  ShipCounts,
+  ShipTypeId,
+  SpyMission,
+} from './types';
+
+// ---------------------------------------------------------------------------
+// Hilfsfunktionen
+// ---------------------------------------------------------------------------
+
+/** Wendet die Aktion nur an, wenn sie gültig ist; sonst bleibt der State unverändert. */
+function tryApply(state: GameState, action: PlayerAction): GameState {
+  return validateAction(state, action).ok ? applyAction(state, action) : state;
+}
+
+/** Zieht eine Zufallszahl aus dem PRNG des States. */
+function roll(state: GameState): [number, GameState] {
+  const [value, rng] = nextFloat(state.rng);
+  return [value, { ...state, rng }];
+}
+
+function empireOf(state: GameState, id: EmpireId): Empire {
+  const e = state.empires[id];
+  if (!e) throw new Error(`KI: unbekanntes Imperium ${id}`);
+  return e;
+}
+
+function spendable(empire: Empire, profile: AiProfile): number {
+  return Math.max(0, empire.resources.credits - profile.reserveCredits);
+}
+
+/** Kampfschiffe der eigenen Rasse, vom stärksten zum schwächsten. */
+function combatShipsByStrength(empire: Empire): ShipTypeId[] {
+  return SHIP_TYPE_IDS.filter((id) => SHIPS[id].race === empire.race && SHIPS[id].kind === 'combat').sort(
+    (a, b) => SHIPS[b].attack - SHIPS[a].attack,
+  );
+}
+
+/** Alle Kampfschiffe des Imperiums (Heimat + Flotten). */
+function allCombatShips(empire: Empire): ShipCounts {
+  const result: ShipCounts = {};
+  const add = (ships: ShipCounts) => {
+    for (const id of SHIP_TYPE_IDS) {
+      const n = ships[id] ?? 0;
+      if (n > 0 && SHIPS[id].kind === 'combat') result[id] = (result[id] ?? 0) + n;
+    }
+  };
+  add(empire.ships);
+  for (const fleet of empire.fleets) add(fleet.ships);
+  for (const order of empire.shipQueue) add({ [order.shipType]: order.count });
+  return result;
+}
+
+// ---------------------------------------------------------------------------
+// Einzelentscheidungen (je eine Funktion, gut testbar)
+// ---------------------------------------------------------------------------
+
+/** Baut Gebäude nach dem Ziel-Mix des Profils (größtes Defizit zuerst). */
+export function aiBuild(state: GameState, id: EmpireId, profile: AiProfile): GameState {
+  let s = state;
+  for (let i = 0; i < AI_MAX_BUILDINGS_PER_TURN; i++) {
+    const e = empireOf(s, id);
+    if (getFreeQuadrants(e) <= 0) break;
+
+    let best: BuildingId | null = null;
+    let bestDeficit = 0;
+    for (const b of BUILDING_IDS) {
+      const queued = e.buildQueue.filter((o) => o.building === b).reduce((sum, o) => sum + o.count, 0);
+      const deficit = profile.buildingMix[b] * e.quadrants - e.buildings[b] - queued;
+      if (deficit > bestDeficit) {
+        best = b;
+        bestDeficit = deficit;
+      }
+    }
+    if (!best) break;
+
+    const cost = getBuildingCost(best, 1);
+    if (spendable(e, profile) < cost.credits) break;
+    const next = tryApply(s, { type: 'BUILD', empireId: id, building: best, count: 1 });
+    if (next === s) break;
+    s = next;
+  }
+  return s;
+}
+
+/** Annektiert neue Quadranten, wenn alle bebaut sind und genug Credits vorhanden sind. */
+export function aiAnnex(state: GameState, id: EmpireId, profile: AiProfile): GameState {
+  const e = empireOf(state, id);
+  if (getFreeQuadrants(e) > 0 || e.buildQueue.length > 0) return state;
+  if (spendable(e, profile) < getAnnexCost(e, AI_ANNEX_BATCH)) return state;
+  return tryApply(state, { type: 'ANNEX_QUADRANTS', empireId: id, count: AI_ANNEX_BATCH });
+}
+
+/** Wählt die Forschung mit dem niedrigsten Level (bei Gleichstand nach Profil-Priorität). */
+export function chooseResearch(empire: Empire, profile: AiProfile): ResearchId {
+  let best = profile.researchPriority[0]!;
+  for (const r of profile.researchPriority) {
+    if (empire.research[r] < empire.research[best]) best = r;
+  }
+  return best;
+}
+
+export function aiResearch(state: GameState, id: EmpireId, profile: AiProfile): GameState {
+  const e = empireOf(state, id);
+  if (e.activeResearch || spendable(e, profile) < getResearchCost(e)) return state;
+  return tryApply(state, { type: 'START_RESEARCH', empireId: id, research: chooseResearch(e, profile) });
+}
+
+/** Kauft so viele Schiffe des Typs wie Budget und Kapazität erlauben. */
+function buyShips(state: GameState, id: EmpireId, shipType: ShipTypeId, budget: number, maxCount: number): GameState {
+  const e = empireOf(state, id);
+  const unit = getShipCost(e, shipType, 1);
+  const freeCapacity = getShipCapacity(e) - getUsedCapacity(e);
+  const byCredits = unit.credits > 0 ? floorSafe(budget / unit.credits) : 0;
+  const byTitanium = unit.titanium > 0 ? floorSafe(e.resources.titanium / unit.titanium) : Number.MAX_SAFE_INTEGER;
+  const count = Math.min(byCredits, byTitanium, freeCapacity, maxCount);
+  if (count <= 0) return state;
+  return tryApply(state, { type: 'BUILD_SHIPS', empireId: id, shipType, count });
+}
+
+/** Rüstet auf, solange Flottenstärke bzw. Spionageschiffe unter dem Profilziel liegen. */
+export function aiBuildShips(state: GameState, id: EmpireId, profile: AiProfile): GameState {
+  let s = state;
+  let e = empireOf(s, id);
+
+  const spyType = getSpyShipType(e.race);
+  const spiesQueued = e.shipQueue.filter((o) => o.shipType === spyType).reduce((sum, o) => sum + o.count, 0);
+  const spyTarget = floorSafe(e.quadrants * profile.spiesPerQuadrant);
+  const spyDeficit = spyTarget - getAvailableSpies(e) - spiesQueued;
+  if (spyDeficit > 0) {
+    s = buyShips(s, id, spyType, spendable(e, profile) * profile.shipBudgetShare, spyDeficit);
+    e = empireOf(s, id);
+  }
+
+  const targetPower = e.quadrants * profile.fleetPowerPerQuadrant;
+  if (getFleetAttackPower(e, allCombatShips(e)) >= targetPower) return s;
+
+  const budget = spendable(e, profile) * profile.shipBudgetShare;
+  for (const shipType of combatShipsByStrength(e)) {
+    const unit = getShipCost(e, shipType, 1);
+    if (unit.credits <= budget && unit.titanium <= e.resources.titanium) {
+      return buyShips(s, id, shipType, budget, Number.MAX_SAFE_INTEGER);
+    }
+  }
+  return s;
+}
+
+function validTargets(state: GameState, id: EmpireId, check: typeof checkCanAttack): EmpireId[] {
+  return getSortedEmpireIds(state).filter((t) => t !== id && check(state, id, t).ok);
+}
+
+/** Startet mit Wahrscheinlichkeit spyChancePerTick eine Spionagemission gegen ein zufälliges gültiges Ziel. */
+export function aiSpy(state: GameState, id: EmpireId, profile: AiProfile): GameState {
+  let [r, s] = roll(state);
+  if (r >= profile.spyChancePerTick) return s;
+
+  const e = empireOf(s, id);
+  const spies = Math.max(1, floorSafe(getAvailableSpies(e) * AI_SPY_SHARE_PER_MISSION));
+  if (getAvailableSpies(e) === 0) return s;
+  const targets = validTargets(s, id, checkCanSpy);
+  if (targets.length === 0) return s;
+
+  [r, s] = roll(s);
+  const targetId = targets[Math.min(targets.length - 1, Math.floor(r * targets.length))]!;
+  [r, s] = roll(s);
+  const mission: SpyMission =
+    r < AI_SPY_MISSION_THRESHOLDS.recon ? 'recon' : r < AI_SPY_MISSION_THRESHOLDS.theft ? 'theft' : 'sabotage';
+  return tryApply(s, { type: 'SPY', empireId: id, targetId, mission, spies });
+}
+
+/** Anteil der Heimat-Kampfschiffe, den die KI auf einen Angriff schickt. */
+export function chooseAttackFleet(empire: Empire): ShipCounts {
+  const fleet: ShipCounts = {};
+  for (const id of SHIP_TYPE_IDS) {
+    const n = empire.ships[id] ?? 0;
+    if (n === 0 || SHIPS[id].kind !== 'combat') continue;
+    const send = floorSafe(n * AI_ATTACK_FLEET_SHARE);
+    if (send > 0) fleet[id] = send;
+  }
+  return fleet;
+}
+
+/**
+ * Prüft mit Wahrscheinlichkeit attackChancePerTick einen Angriff und greift das Ziel mit dem
+ * besten Kräfteverhältnis an, sofern es attackMargin erreicht. (Nutzt die echten Verteidigungswerte, s. E13.)
+ */
+export function aiAttack(state: GameState, id: EmpireId, profile: AiProfile): GameState {
+  const [r, s] = roll(state);
+  if (r >= profile.attackChancePerTick) return s;
+
+  const e = empireOf(s, id);
+  const fleet = chooseAttackFleet(e);
+  const power = getFleetAttackPower(e, fleet);
+  if (power <= 0) return s;
+
+  let bestTarget: EmpireId | null = null;
+  let bestRatio = profile.attackMargin;
+  for (const t of validTargets(s, id, checkCanAttack)) {
+    const ratio = power / getDefensePower(empireOf(s, t));
+    if (ratio >= bestRatio) {
+      bestTarget = t;
+      bestRatio = ratio;
+    }
+  }
+  if (!bestTarget) return s;
+  return tryApply(s, { type: 'LAUNCH_ATTACK', empireId: id, targetId: bestTarget, ships: fleet });
+}
+
+// ---------------------------------------------------------------------------
+// Einstieg
+// ---------------------------------------------------------------------------
+
+/** Ein vollständiger KI-Zug für ein Imperium. Reihenfolge: Ausbau → Expansion → Forschung → Schiffe → Spionage → Angriff. */
+export function runAiTurn(state: GameState, id: EmpireId): GameState {
+  const profile = AI_PROFILES[empireOf(state, id).race];
+  let s = state;
+  s = aiBuild(s, id, profile);
+  s = aiAnnex(s, id, profile);
+  s = aiResearch(s, id, profile);
+  s = aiBuildShips(s, id, profile);
+  s = aiSpy(s, id, profile);
+  s = aiAttack(s, id, profile);
+  return s;
+}
+
+/** Lässt alle KI-Imperien (sortierte IDs) ziehen. Vor advanceTick aufzurufen. */
+export function runAiTurns(state: GameState): GameState {
+  let s = state;
+  for (const id of getSortedEmpireIds(state)) {
+    if (s.empires[id]?.isAI) s = runAiTurn(s, id);
+  }
+  return s;
+}

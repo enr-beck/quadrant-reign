@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { applyAction, REASONS, validateAction } from '../src/actions';
+import { applyAction, validateAction } from '../src/actions';
+import { REASONS } from '../src/reasons';
 import { RESEARCH_DURATION_TICKS, STARTING_CREDITS, STARTING_TITANIUM } from '../src/constants';
 import { getShipCapacity } from '../src/modifiers';
 import { createInitialState, updateEmpire } from '../src/state';

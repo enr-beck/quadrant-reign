@@ -1,5 +1,6 @@
 import {
   RESEARCH_IDS,
+  NEWBIE_PROTECTION_TICKS,
   STARTING_BUILDINGS,
   STARTING_CREDITS,
   STARTING_QUADRANTS,
@@ -41,6 +42,10 @@ export function createEmpire(id: EmpireId, setup: PlayerSetup): Empire {
     buildQueue: [],
     shipQueue: [],
     activeResearch: null,
+    fleets: [],
+    protectedUntilTick: NEWBIE_PROTECTION_TICKS,
+    lastAttackTickByTarget: {},
+    spyActionsUsed: 0,
   };
 }
 
@@ -60,6 +65,7 @@ export function createInitialState(setup: GameSetup): GameState {
     empires,
     events: [],
     nextEventId: 1,
+    nextFleetId: 1,
   };
 }
 

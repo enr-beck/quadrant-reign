@@ -152,6 +152,19 @@ export interface ResearchOrder {
   ticksLeft: number;
 }
 
+export type ShipCounts = Partial<Record<ShipTypeId, number>>;
+
+export type FleetPhase = 'outbound' | 'returning';
+
+/** Eine Angriffsflotte unterwegs. Gehört dem Angreifer und belegt weiter dessen Kapazität. */
+export interface Fleet {
+  id: number;
+  targetId: EmpireId;
+  ships: ShipCounts;
+  phase: FleetPhase;
+  ticksLeft: number;
+}
+
 export interface Empire {
   id: EmpireId;
   name: string;
@@ -162,22 +175,31 @@ export interface Empire {
   quadrants: number;
   /** Fertig gebaute Einrichtungen */
   buildings: Record<BuildingId, number>;
-  /** Fertige Schiffe; fehlende Einträge = 0 */
-  ships: Partial<Record<ShipTypeId, number>>;
+  /** Fertige Schiffe im Heimatsektor; fehlende Einträge = 0 */
+  ships: ShipCounts;
   /** Forschungslevel */
   research: Record<ResearchId, number>;
   buildQueue: BuildOrder[];
   shipQueue: ShipOrder[];
   activeResearch: ResearchOrder | null;
+  /** Ausgesandte Angriffsflotten (Hin- und Rückflug) */
+  fleets: Fleet[];
+  /** Anfängerschutz gilt, solange state.tick < protectedUntilTick */
+  protectedUntilTick: number;
+  /** Tick des letzten Angriffsstarts je Ziel (für den Cooldown) */
+  lastAttackTickByTarget: Partial<Record<EmpireId, number>>;
+  /** In diesem Tick bereits verbrauchte Spionageaktionen */
+  spyActionsUsed: number;
 }
 
 export interface GameState {
-  version: 1;
+  version: 2;
   tick: number;
   rng: RngState;
   empires: Record<EmpireId, Empire>;
   events: GameEvent[];
   nextEventId: number;
+  nextFleetId: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -189,7 +211,11 @@ export type PlayerAction =
   | { type: 'BUILD'; empireId: EmpireId; building: BuildingId; count: number }
   | { type: 'DEMOLISH'; empireId: EmpireId; building: BuildingId; count: number }
   | { type: 'BUILD_SHIPS'; empireId: EmpireId; shipType: ShipTypeId; count: number }
-  | { type: 'START_RESEARCH'; empireId: EmpireId; research: ResearchId };
+  | { type: 'START_RESEARCH'; empireId: EmpireId; research: ResearchId }
+  | { type: 'LAUNCH_ATTACK'; empireId: EmpireId; targetId: EmpireId; ships: ShipCounts }
+  | { type: 'SPY'; empireId: EmpireId; targetId: EmpireId; mission: SpyMission; spies: number };
+
+export type SpyMission = 'recon' | 'theft' | 'sabotage';
 
 export type ValidationResult = { ok: true } | { ok: false; reason: string };
 
@@ -203,11 +229,81 @@ interface EventBase {
   empireId: EmpireId;
 }
 
+/** Ergebnis eines Kampfes – identisch für Angreifer- und Verteidigerbericht. */
+export interface CombatReport {
+  attackerId: EmpireId;
+  defenderId: EmpireId;
+  attackPower: number;
+  defensePower: number;
+  attackerWon: boolean;
+  attackerLosses: ShipCounts;
+  defenderLosses: ShipCounts;
+  quadrantsConquered: number;
+}
+
+/** Aufklärungsdaten eines erfolgreichen Spionageberichts. */
+export interface SpyIntel {
+  resources: Resources;
+  quadrants: number;
+  buildings: Record<BuildingId, number>;
+  ships: ShipCounts;
+  research: Record<ResearchId, number>;
+}
+
+export interface SpyReport {
+  attackerId: EmpireId;
+  targetId: EmpireId;
+  mission: SpyMission;
+  success: boolean;
+  spiesSent: number;
+  spiesLost: number;
+  /** nur bei erfolgreicher Aufklärung */
+  intel?: SpyIntel;
+  /** nur bei erfolgreichem Raub */
+  stolen?: Resources;
+  /** nur bei erfolgreicher Sabotage */
+  destroyed?: ShipCounts;
+}
+
 export type GameEventPayload =
   | { type: 'QUADRANTS_ANNEXED'; count: number; cost: number }
   | { type: 'BUILDINGS_DEMOLISHED'; building: BuildingId; count: number }
   | { type: 'BUILDING_COMPLETED'; building: BuildingId; count: number }
   | { type: 'SHIPS_COMPLETED'; shipType: ShipTypeId; count: number }
-  | { type: 'RESEARCH_COMPLETED'; research: ResearchId; level: number };
+  | { type: 'RESEARCH_COMPLETED'; research: ResearchId; level: number }
+  | { type: 'FLEET_LAUNCHED'; fleetId: number; targetId: EmpireId; ships: ShipCounts; arrivalTick: number }
+  | { type: 'FLEET_RETURNED'; fleetId: number; ships: ShipCounts }
+  /** Kampfbericht – je ein Eintrag für Angreifer (role attacker) und Verteidiger (role defender) */
+  | { type: 'COMBAT'; role: 'attacker' | 'defender'; report: CombatReport }
+  /** Bericht für den Spion */
+  | { type: 'SPY_REPORT'; report: SpyReport }
+  /** Meldung für das Ziel: bemerkte Spionage (attackerId nur bei Misserfolg bekannt) */
+  | { type: 'SPY_INCIDENT'; mission: SpyMission; success: boolean; attackerId: EmpireId | null; stolen?: Resources; destroyed?: ShipCounts };
 
 export type GameEvent = EventBase & GameEventPayload;
+
+// ---------------------------------------------------------------------------
+// KI
+// ---------------------------------------------------------------------------
+
+/** Verhaltensprofil eines KI-Imperiums (Werte in constants.ts). */
+export interface AiProfile {
+  /** Angestrebter Anteil je Gebäudetyp an allen Quadranten (Summe ≤ 1) */
+  buildingMix: Record<BuildingId, number>;
+  /** Reihenfolge, in der geforscht wird (zyklisch) */
+  researchPriority: ResearchId[];
+  /** Credits, die die KI nie ausgibt (Notreserve) */
+  reserveCredits: number;
+  /** Angestrebte Angriffskraft der Kampfflotte pro Quadrant; darunter rüstet die KI auf */
+  fleetPowerPerQuadrant: number;
+  /** Angestrebte Zahl an Spionageschiffen pro Quadrant */
+  spiesPerQuadrant: number;
+  /** Anteil der frei verfügbaren Credits, der pro Zug in Schiffe fließt, solange ein Ziel unterschritten ist */
+  shipBudgetShare: number;
+  /** Wahrscheinlichkeit pro Tick, eine Spionagemission zu starten */
+  spyChancePerTick: number;
+  /** Wahrscheinlichkeit pro Tick, einen Angriff zu prüfen */
+  attackChancePerTick: number;
+  /** Angriff nur, wenn eigene Angriffskraft ≥ Verteidigung × attackMargin */
+  attackMargin: number;
+}

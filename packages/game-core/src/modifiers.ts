@@ -18,23 +18,20 @@ import {
   RESEARCH_BASE_COST,
   RESEARCH_COST_GROWTH_PER_LEVEL,
   RESEARCH_IDS,
-  ROUNDING_EPSILON,
   SCOUT_STATION_BONUS_MAX,
   SCOUT_STATION_BONUS_PER_PERCENT,
   SHIP_TYPE_IDS,
   SHIPS,
   SPACEPORT_CREDITS_PER_TICK,
 } from './constants';
-import type { BuildingId, Empire, Resources, ShipTypeId } from './types';
+import { ceilSafe, floorSafe } from './math';
+import type { BuildingId, Empire, Resources, ShipCounts, ShipTypeId } from './types';
 
-/** Rundet auf, toleriert aber Gleitkomma-Fehler knapp über einer Ganzzahl. */
-function ceilSafe(value: number): number {
-  return Math.ceil(value - ROUNDING_EPSILON);
-}
-
-/** Rundet ab, toleriert aber Gleitkomma-Fehler knapp unter einer Ganzzahl. */
-function floorSafe(value: number): number {
-  return Math.floor(value + ROUNDING_EPSILON);
+/** Gesamtzahl der Schiffe in einer Schiffsliste. */
+export function countShips(ships: ShipCounts): number {
+  let total = 0;
+  for (const id of SHIP_TYPE_IDS) total += ships[id] ?? 0;
+  return total;
 }
 
 /** Anteil eines Gebäudetyps an allen Quadranten in Prozent (0–100). */
@@ -121,11 +118,11 @@ export function getShipCapacity(empire: Empire): number {
   return floorSafe(raw * (1 + RACES[empire.race].modifiers.shipCapacity));
 }
 
-/** Belegte Kapazität: fertige Schiffe + Schiffe in der Bauschleife (Kampf und Spionage). */
+/** Belegte Kapazität: Heimatschiffe + Bauschleife + Schiffe in Flotten (Kampf und Spionage). */
 export function getUsedCapacity(empire: Empire): number {
-  let used = 0;
-  for (const id of SHIP_TYPE_IDS) used += empire.ships[id] ?? 0;
+  let used = countShips(empire.ships);
   for (const order of empire.shipQueue) used += order.count;
+  for (const fleet of empire.fleets) used += countShips(fleet.ships);
   return used;
 }
 

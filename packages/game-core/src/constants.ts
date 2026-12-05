@@ -4,6 +4,7 @@
  * Die Werte sind vorläufig (Phase 1) und werden später justiert.
  */
 import type {
+  AiProfile,
   BuildingDef,
   BuildingId,
   RaceDef,
@@ -13,9 +14,10 @@ import type {
   ResearchId,
   ShipDef,
   ShipTypeId,
+  SpyMission,
 } from './types';
 
-export const STATE_VERSION = 1;
+export const STATE_VERSION = 2;
 
 // ---------------------------------------------------------------------------
 // Start-Werte
@@ -329,3 +331,137 @@ export const RACE_IDS = Object.keys(RACES) as RaceId[];
 
 /** Toleranz beim Auf-/Abrunden von Kostenformeln (gleicht Gleitkomma-Fehler wie 1950.0000000000002 aus). */
 export const ROUNDING_EPSILON = 1e-9;
+
+// ---------------------------------------------------------------------------
+// Kampf & Flotten (Phase 2)
+// ---------------------------------------------------------------------------
+
+/** Flugzeit einer Angriffsflotte zum Ziel und zurück (je Richtung). */
+export const FLEET_TRAVEL_TICKS = 3;
+
+/** Grundverteidigung pro Quadrant (Planetare Abwehr), unabhängig von Schiffen. */
+export const QUADRANT_BASE_DEFENSE = 5;
+
+/** Zufallsschwankung der Kampfkraft je Seite: Faktor in [1 − v, 1 + v]. */
+export const COMBAT_RANDOM_VARIANCE = 0.1;
+
+/** Verlustrate des Siegers bei gleich starken Seiten; sinkt mit Überlegenheit. */
+export const WINNER_BASE_LOSS_RATE = 0.1;
+/** Verlustrate des Verlierers bei gleich starken Seiten; steigt mit Unterlegenheit. */
+export const LOSER_BASE_LOSS_RATE = 0.3;
+/** Obergrenze des Kräfteverhältnisses für die Verlierer-Verlustrate. */
+export const LOSER_LOSS_RATIO_CAP = 2;
+
+/** Anteil der Verteidiger-Quadranten, die bei einem Sieg erobert werden. */
+export const CONQUEST_RATE = 0.1;
+/** Kein Imperium fällt durch Eroberung unter diese Quadrantenzahl. */
+export const MIN_EMPIRE_QUADRANTS = 10;
+
+// ---------------------------------------------------------------------------
+// Spionage (Phase 2)
+// ---------------------------------------------------------------------------
+
+export const BASE_SPY_ACTIONS_PER_TICK = 1;
+/** Spionageabwehr pro Quadrant, auch ohne eigene Spionageschiffe. */
+export const SPY_BASE_DEFENSE_PER_QUADRANT = 0.5;
+export const SPY_MIN_SUCCESS_CHANCE = 0.05;
+export const SPY_MAX_SUCCESS_CHANCE = 0.95;
+/** Schwierigkeit je Mission als Faktor auf den Spionageangriff. */
+export const SPY_MISSION_FACTORS: Readonly<Record<SpyMission, number>> = {
+  recon: 1,
+  theft: 0.6,
+  sabotage: 0.4,
+};
+export const SPY_LOSS_RATE_ON_FAILURE = 0.3;
+export const SPY_LOSS_RATE_ON_SUCCESS = 0.05;
+
+/** Ressourcenraub: Anteil der Ziel-Ressourcen, gedeckelt pro eingesetztem Spion. */
+export const THEFT_RATE = 0.05;
+export const THEFT_CREDITS_CAP_PER_SPY = 1_000;
+export const THEFT_TITANIUM_CAP_PER_SPY = 250;
+
+/** Sabotage: Anteil zerstörter Kampfschiffe je Typ, gedeckelt pro eingesetztem Spion. */
+export const SABOTAGE_RATE = 0.05;
+export const SABOTAGE_MAX_SHIPS_PER_SPY = 0.5;
+
+// ---------------------------------------------------------------------------
+// Schutzregeln (Phase 2)
+// ---------------------------------------------------------------------------
+
+/** Anfängerschutz ab Spielstart in Ticks. */
+export const NEWBIE_PROTECTION_TICKS = 48;
+/** Größenkorridor: Ziel-Punkte müssen zwischen MIN und MAX × eigene Punkte liegen. */
+export const SIZE_CORRIDOR_MIN = 0.5;
+export const SIZE_CORRIDOR_MAX = 2;
+/** Mindestabstand zwischen zwei Angriffsstarts auf dasselbe Ziel. */
+export const ATTACK_COOLDOWN_TICKS = 12;
+
+/** Punkte-Gewichte für den Größenkorridor. */
+export const SCORE_PER_QUADRANT = 10;
+export const SCORE_PER_BUILDING = 5;
+/**
+ * Punkte je Kampf-/Spionagewert eines Schiffes (attack + defense + spyAttack + spyDefense).
+ * Bewusst niedrig: Der Korridor soll vor allem die Imperiumsgröße begrenzen, nicht jede Aufrüstung bestrafen.
+ */
+export const SCORE_PER_SHIP_POINT = 0.25;
+
+// ---------------------------------------------------------------------------
+// KI (Phase 2)
+// ---------------------------------------------------------------------------
+
+/** Anzahl Quadranten, die die KI auf einmal annektiert. */
+export const AI_ANNEX_BATCH = 5;
+/** Maximale Anzahl Gebäude, die die KI pro Zug in Auftrag gibt. */
+export const AI_MAX_BUILDINGS_PER_TURN = 10;
+/** Anteil der eigenen Kampfschiffe, die die KI auf einen Angriff schickt. */
+export const AI_ATTACK_FLEET_SHARE = 0.8;
+/** Anteil der eigenen Spionageschiffe, die die KI auf eine Mission schickt. */
+export const AI_SPY_SHARE_PER_MISSION = 0.5;
+/** Wahrscheinlichkeitsgrenzen für die Missionswahl der KI: < recon → Aufklärung, < theft → Raub, sonst Sabotage. */
+export const AI_SPY_MISSION_THRESHOLDS = { recon: 0.4, theft: 0.8 } as const;
+
+const BASE_AI_PROFILE: AiProfile = {
+  buildingMix: { spaceport: 0.4, titaniumMine: 0.2, dock: 0.1, scoutStation: 0.1, constructionHall: 0.2 },
+  researchPriority: [
+    'economicDevelopment',
+    'weaponTech',
+    'defenseBelt',
+    'deepDrilling',
+    'extendedCapacity',
+    'reinforcedShields',
+    'modularShipyards',
+  ],
+  reserveCredits: 5_000,
+  fleetPowerPerQuadrant: 10,
+  spiesPerQuadrant: 0.2,
+  shipBudgetShare: 0.5,
+  spyChancePerTick: 0.15,
+  attackChancePerTick: 0.15,
+  attackMargin: 1.3,
+};
+
+export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
+  terran: BASE_AI_PROFILE,
+  drakonid: {
+    ...BASE_AI_PROFILE,
+    buildingMix: { spaceport: 0.4, titaniumMine: 0.2, dock: 0.1, scoutStation: 0.2, constructionHall: 0.1 },
+    researchPriority: ['weaponTech', 'economicDevelopment', 'reinforcedShields', 'defenseBelt', 'deepDrilling', 'extendedCapacity', 'modularShipyards'],
+    fleetPowerPerQuadrant: 20,
+    spiesPerQuadrant: 0.05,
+    shipBudgetShare: 0.6,
+    attackChancePerTick: 0.3,
+    attackMargin: 1.15,
+  },
+  elonid: {
+    ...BASE_AI_PROFILE,
+    fleetPowerPerQuadrant: 6,
+    spiesPerQuadrant: 0.6,
+    spyChancePerTick: 0.4,
+    attackChancePerTick: 0.08,
+  },
+  collective: {
+    ...BASE_AI_PROFILE,
+    buildingMix: { spaceport: 0.4, titaniumMine: 0.2, dock: 0.15, scoutStation: 0.05, constructionHall: 0.2 },
+    fleetPowerPerQuadrant: 15,
+  },
+};

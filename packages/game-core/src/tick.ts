@@ -1,9 +1,9 @@
-import { appendEvents } from './events';
-import { getCreditsPerTick, getTitaniumPerTick } from './modifiers';
-import { getSortedEmpireIds } from './state';
-import type { Empire, EmpireId, GameEventPayload, GameState } from './types';
-
-type PendingEvent = { empireId: EmpireId; payload: GameEventPayload };
+import { resolveBattle } from './combat';
+import { FLEET_TRAVEL_TICKS, SHIP_TYPE_IDS } from './constants';
+import { appendEvents, type EventEntry } from './events';
+import { countShips, getCreditsPerTick, getTitaniumPerTick } from './modifiers';
+import { getSortedEmpireIds, updateEmpire } from './state';
+import type { Empire, EmpireId, Fleet, GameEventPayload, GameState, ShipCounts } from './types';
 
 /**
  * Berechnet einen Tick für ein Imperium. Reihenfolge:
@@ -61,21 +61,83 @@ function advanceEmpire(empire: Empire): { empire: Empire; events: GameEventPaylo
   }
 
   return {
-    empire: { ...empire, resources, buildings, buildQueue, ships, shipQueue, research, activeResearch },
+    empire: {
+      ...empire,
+      resources,
+      buildings,
+      buildQueue,
+      ships,
+      shipQueue,
+      research,
+      activeResearch,
+      spyActionsUsed: 0,
+    },
     events,
   };
 }
 
-/** Rückt das Spiel um einen Tick vor und gibt einen neuen State zurück (Eingabe bleibt unverändert). */
+function addShips(ships: ShipCounts, add: ShipCounts): ShipCounts {
+  const result: ShipCounts = { ...ships };
+  for (const id of SHIP_TYPE_IDS) {
+    const n = add[id] ?? 0;
+    if (n > 0) result[id] = (result[id] ?? 0) + n;
+  }
+  return result;
+}
+
+/**
+ * Bewegt alle Flotten eines Imperiums um einen Tick:
+ * Ankunft beim Ziel → Kampf, Überlebende fliegen zurück; Rückkehr → Schiffe wieder in den Heimatsektor.
+ */
+function advanceFleets(state: GameState, ownerId: EmpireId, pending: EventEntry[]): GameState {
+  let next = state;
+  const remaining: Fleet[] = [];
+  let returned: ShipCounts = {};
+
+  for (const fleet of state.empires[ownerId]!.fleets) {
+    const ticksLeft = fleet.ticksLeft - 1;
+    if (ticksLeft > 0) {
+      remaining.push({ ...fleet, ticksLeft });
+      continue;
+    }
+    if (fleet.phase === 'outbound') {
+      const battle = resolveBattle(next, ownerId, fleet.targetId, fleet.ships);
+      next = battle.state;
+      pending.push(
+        { empireId: ownerId, payload: { type: 'COMBAT', role: 'attacker', report: battle.report } },
+        { empireId: fleet.targetId, payload: { type: 'COMBAT', role: 'defender', report: battle.report } },
+      );
+      if (countShips(battle.survivors) > 0) {
+        remaining.push({ ...fleet, ships: battle.survivors, phase: 'returning', ticksLeft: FLEET_TRAVEL_TICKS });
+      }
+    } else {
+      returned = addShips(returned, fleet.ships);
+      pending.push({ empireId: ownerId, payload: { type: 'FLEET_RETURNED', fleetId: fleet.id, ships: fleet.ships } });
+    }
+  }
+
+  return updateEmpire(next, ownerId, (e) => ({ ...e, fleets: remaining, ships: addShips(e.ships, returned) }));
+}
+
+/**
+ * Rückt das Spiel um einen Tick vor und gibt einen neuen State zurück (Eingabe bleibt unverändert).
+ * Reihenfolge: 1. Wirtschaft aller Imperien  2. Flotten aller Imperien (sortierte IDs).
+ */
 export function advanceTick(state: GameState): GameState {
   const empires = { ...state.empires };
-  const pending: PendingEvent[] = [];
+  const pending: EventEntry[] = [];
+  const ids = getSortedEmpireIds(state);
 
-  for (const id of getSortedEmpireIds(state)) {
+  for (const id of ids) {
     const result = advanceEmpire(state.empires[id]!);
     empires[id] = result.empire;
     for (const payload of result.events) pending.push({ empireId: id, payload });
   }
 
-  return appendEvents({ ...state, tick: state.tick + 1, empires }, pending);
+  let next: GameState = { ...state, tick: state.tick + 1, empires };
+  for (const id of ids) {
+    if (next.empires[id]!.fleets.length > 0) next = advanceFleets(next, id, pending);
+  }
+
+  return appendEvents(next, pending);
 }

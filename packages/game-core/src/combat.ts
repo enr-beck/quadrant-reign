@@ -1,0 +1,226 @@
+/**
+ * Kampfauflösung: Angriffs-/Verteidigungskraft, Verluste und Eroberung.
+ * Rein funktional; Zufall ausschließlich über den PRNG im GameState.
+ */
+import {
+  BUILDING_IDS,
+  COMBAT_RANDOM_VARIANCE,
+  CONQUEST_RATE,
+  LOSER_BASE_LOSS_RATE,
+  LOSER_LOSS_RATIO_CAP,
+  MIN_EMPIRE_QUADRANTS,
+  QUADRANT_BASE_DEFENSE,
+  RACES,
+  RESEARCH,
+  SHIP_TYPE_IDS,
+  SHIPS,
+  WINNER_BASE_LOSS_RATE,
+} from './constants';
+import { ceilSafe, clamp, floorSafe, roundSafe } from './math';
+import { getFreeQuadrants, getScoutStationBonus } from './modifiers';
+import { nextFloat } from './rng';
+import { updateEmpire } from './state';
+import type { CombatReport, Empire, EmpireId, GameState, ShipCounts } from './types';
+
+// ---------------------------------------------------------------------------
+// Kampfkraft
+// ---------------------------------------------------------------------------
+
+/** Multiplikator auf den Angriff: Rasse × Waffentechnologie × Späher-Stationen. */
+export function getAttackMultiplier(empire: Empire): number {
+  return (
+    (1 + RACES[empire.race].modifiers.attack) *
+    (1 + RESEARCH.weaponTech.effectPerLevel * empire.research.weaponTech) *
+    (1 + getScoutStationBonus(empire))
+  );
+}
+
+/** Multiplikator auf die Verteidigung: Rasse × Verteidigungsgürtel × Späher-Stationen. */
+export function getDefenseMultiplier(empire: Empire): number {
+  return (
+    (1 + RACES[empire.race].modifiers.defense) *
+    (1 + RESEARCH.defenseBelt.effectPerLevel * empire.research.defenseBelt) *
+    (1 + getScoutStationBonus(empire))
+  );
+}
+
+/** Angriffskraft einer Schiffsauswahl des Imperiums (ohne Zufall). */
+export function getFleetAttackPower(empire: Empire, ships: ShipCounts): number {
+  let raw = 0;
+  for (const id of SHIP_TYPE_IDS) raw += (ships[id] ?? 0) * SHIPS[id].attack;
+  return raw * getAttackMultiplier(empire);
+}
+
+/** Verteidigungskraft des Heimatsektors (Heimatschiffe + Grundverteidigung, ohne Zufall). */
+export function getDefensePower(empire: Empire): number {
+  let raw = empire.quadrants * QUADRANT_BASE_DEFENSE;
+  for (const id of SHIP_TYPE_IDS) raw += (empire.ships[id] ?? 0) * SHIPS[id].defense;
+  return raw * getDefenseMultiplier(empire);
+}
+
+// ---------------------------------------------------------------------------
+// Verluste
+// ---------------------------------------------------------------------------
+
+/** Faktor auf eigene Kampfverluste: Rasse × Verstärkte Schilde (nie negativ). */
+export function getLossModifier(empire: Empire): number {
+  return Math.max(
+    0,
+    (1 + RACES[empire.race].modifiers.combatLosses) *
+      (1 - RESEARCH.reinforcedShields.effectPerLevel * empire.research.reinforcedShields),
+  );
+}
+
+/**
+ * Basis-Verlustraten aus dem Kräfteverhältnis (vor Modifikatoren).
+ * Sieger: sinkt mit Überlegenheit. Verlierer: steigt mit Unterlegenheit (gedeckelt).
+ */
+export function getBaseLossRates(winnerPower: number, loserPower: number): { winner: number; loser: number } {
+  if (winnerPower <= 0) return { winner: 0, loser: 0 };
+  const ratio = loserPower > 0 ? winnerPower / loserPower : LOSER_LOSS_RATIO_CAP;
+  return {
+    winner: WINNER_BASE_LOSS_RATE * (loserPower / winnerPower),
+    loser: LOSER_BASE_LOSS_RATE * Math.min(ratio, LOSER_LOSS_RATIO_CAP),
+  };
+}
+
+export type LossRounding = 'round' | 'ceil';
+
+/**
+ * Wendet eine Verlustrate auf die Kampfschiffe einer Liste an (Spionageschiffe bleiben unberührt).
+ * Der Verlierer rundet auf ('ceil'), damit auch Kleinstflotten nicht verlustfrei angreifen können.
+ */
+export function applyCombatLosses(
+  ships: ShipCounts,
+  rate: number,
+  rounding: LossRounding = 'round',
+): { survivors: ShipCounts; losses: ShipCounts } {
+  const roundFn = rounding === 'ceil' ? ceilSafe : roundSafe;
+  const r = clamp(rate, 0, 1);
+  const survivors: ShipCounts = {};
+  const losses: ShipCounts = {};
+  for (const id of SHIP_TYPE_IDS) {
+    const count = ships[id] ?? 0;
+    if (count === 0) continue;
+    const lost = SHIPS[id].kind === 'combat' ? Math.min(count, roundFn(count * r)) : 0;
+    if (lost > 0) losses[id] = lost;
+    if (count - lost > 0) survivors[id] = count - lost;
+  }
+  return { survivors, losses };
+}
+
+// ---------------------------------------------------------------------------
+// Eroberung
+// ---------------------------------------------------------------------------
+
+/** Anzahl eroberter Quadranten bei einem Sieg (Verteidiger behält mind. MIN_EMPIRE_QUADRANTS). */
+export function getConquestCount(attacker: Empire, defender: Empire): number {
+  const available = defender.quadrants - MIN_EMPIRE_QUADRANTS;
+  if (available <= 0) return 0;
+  const base = floorSafe(
+    defender.quadrants * CONQUEST_RATE * (1 + RACES[attacker.race].modifiers.conqueredQuadrants),
+  );
+  return Math.min(available, Math.max(1, base));
+}
+
+/**
+ * Entfernt `count` Quadranten: zuerst freie, dann laufende Bauaufträge (neueste zuerst),
+ * dann Gebäude (größter Bestand zuerst, bei Gleichstand in BUILDING_IDS-Reihenfolge).
+ */
+export function removeQuadrants(empire: Empire, count: number): Empire {
+  let remaining = Math.min(count, empire.quadrants);
+  const removedTotal = remaining;
+
+  remaining -= Math.min(Math.max(0, getFreeQuadrants(empire)), remaining);
+
+  const buildQueue = empire.buildQueue.map((o) => ({ ...o }));
+  for (let i = buildQueue.length - 1; i >= 0 && remaining > 0; i--) {
+    const order = buildQueue[i]!;
+    const cut = Math.min(order.count, remaining);
+    order.count -= cut;
+    remaining -= cut;
+  }
+
+  const buildings = { ...empire.buildings };
+  while (remaining > 0) {
+    let largest = BUILDING_IDS[0]!;
+    for (const id of BUILDING_IDS) if (buildings[id] > buildings[largest]) largest = id;
+    if (buildings[largest] === 0) break;
+    buildings[largest] -= 1;
+    remaining -= 1;
+  }
+
+  return {
+    ...empire,
+    quadrants: empire.quadrants - removedTotal,
+    buildQueue: buildQueue.filter((o) => o.count > 0),
+    buildings,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Kampf
+// ---------------------------------------------------------------------------
+
+export interface BattleOutcome {
+  state: GameState;
+  /** Überlebende Schiffe der Angriffsflotte (fliegen zurück) */
+  survivors: ShipCounts;
+  report: CombatReport;
+}
+
+/**
+ * Löst einen Kampf zwischen einer ankommenden Flotte und dem Heimatsektor des Ziels auf.
+ * Aktualisiert Verteidiger (Verluste, Quadranten), Angreifer (eroberte Quadranten) und den PRNG.
+ * Die Flotte selbst verwaltet der Aufrufer anhand von `survivors`.
+ */
+export function resolveBattle(
+  state: GameState,
+  attackerId: EmpireId,
+  defenderId: EmpireId,
+  fleetShips: ShipCounts,
+): BattleOutcome {
+  const attacker = state.empires[attackerId];
+  const defender = state.empires[defenderId];
+  if (!attacker || !defender) throw new Error('resolveBattle: unbekanntes Imperium');
+
+  const [rollA, rng1] = nextFloat(state.rng);
+  const [rollD, rng2] = nextFloat(rng1);
+  const variance = (roll: number) => 1 + (2 * roll - 1) * COMBAT_RANDOM_VARIANCE;
+  const attackPower = getFleetAttackPower(attacker, fleetShips) * variance(rollA);
+  const defensePower = getDefensePower(defender) * variance(rollD);
+  const attackerWon = attackPower > defensePower;
+
+  const base = attackerWon
+    ? getBaseLossRates(attackPower, defensePower)
+    : getBaseLossRates(defensePower, attackPower);
+  const attackerRate = (attackerWon ? base.winner : base.loser) * getLossModifier(attacker);
+  const defenderRate = (attackerWon ? base.loser : base.winner) * getLossModifier(defender);
+
+  const attackerResult = applyCombatLosses(fleetShips, attackerRate, attackerWon ? 'round' : 'ceil');
+  const defenderResult = applyCombatLosses(defender.ships, defenderRate, attackerWon ? 'ceil' : 'round');
+  const quadrantsConquered = attackerWon ? getConquestCount(attacker, defender) : 0;
+
+  let next: GameState = { ...state, rng: rng2 };
+  next = updateEmpire(next, defenderId, (e) =>
+    removeQuadrants({ ...e, ships: defenderResult.survivors }, quadrantsConquered),
+  );
+  if (quadrantsConquered > 0) {
+    next = updateEmpire(next, attackerId, (e) => ({ ...e, quadrants: e.quadrants + quadrantsConquered }));
+  }
+
+  return {
+    state: next,
+    survivors: attackerResult.survivors,
+    report: {
+      attackerId,
+      defenderId,
+      attackPower: Math.round(attackPower),
+      defensePower: Math.round(defensePower),
+      attackerWon,
+      attackerLosses: attackerResult.losses,
+      defenderLosses: defenderResult.losses,
+      quadrantsConquered,
+    },
+  };
+}

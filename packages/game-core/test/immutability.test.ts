@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { applyAction, validateAction } from '../src/actions';
+import { runAiTurns } from '../src/ai';
 import { createInitialState, updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
 import type { GameState, PlayerAction } from '../src/types';
@@ -87,5 +88,30 @@ describe('Serialisierbarkeit', () => {
     expect(roundtrip).toEqual(s);
     // Weiterspielen nach dem Laden ergibt denselben Verlauf
     expect(advanceTick(roundtrip)).toEqual(advanceTick(s));
+  });
+});
+
+describe('Immutability – Phase 2 (KI, Kampf, Spionage)', () => {
+  it('runAiTurns und advanceTick mutieren den State auch bei Kämpfen und Spionage nicht', () => {
+    let s = createInitialState({
+      seed: 11,
+      players: [
+        { name: 'T', race: 'terran', isAI: true },
+        { name: 'D', race: 'drakonid', isAI: true },
+        { name: 'E', race: 'elonid', isAI: true },
+        { name: 'C', race: 'collective', isAI: true },
+      ],
+    });
+    const seen = new Set<string>();
+    for (let t = 0; t < 200; t++) {
+      const frozen = deepFreeze(s);
+      const snapshot = JSON.stringify(frozen);
+      s = advanceTick(runAiTurns(frozen));
+      expect(JSON.stringify(frozen)).toBe(snapshot);
+      for (const e of s.events) seen.add(e.type);
+    }
+    // sicherstellen, dass die neuen Mechaniken tatsächlich durchlaufen wurden
+    expect(seen).toContain('COMBAT');
+    expect(seen).toContain('SPY_REPORT');
   });
 });

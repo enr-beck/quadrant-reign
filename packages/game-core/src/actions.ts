@@ -1,4 +1,13 @@
-import { BUILDINGS, RESEARCH, RESEARCH_DURATION_TICKS, SHIPS } from './constants';
+import {
+  BUILDINGS,
+  FLEET_TRAVEL_TICKS,
+  RESEARCH,
+  RESEARCH_DURATION_TICKS,
+  SHIP_TYPE_IDS,
+  SHIPS,
+  SPY_MISSION_FACTORS,
+} from './constants';
+import { getAvailableSpies, getSpyActionsPerTick, resolveSpyMission } from './espionage';
 import { appendEvents } from './events';
 import {
   getAnnexCost,
@@ -10,35 +19,34 @@ import {
   getShipCost,
   getUsedCapacity,
 } from './modifiers';
+import { checkCanAttack, checkCanSpy } from './protection';
+import { fail, hasOwn, isPositiveInteger, OK, REASONS } from './reasons';
 import { updateEmpire } from './state';
-import type { Empire, GameState, PlayerAction, Resources, ValidationResult } from './types';
+import type { Empire, GameState, PlayerAction, Resources, ShipCounts, ValidationResult } from './types';
 
-/** Stabile Ablehnungsgründe, damit UI und Server sie übersetzen können. */
-export const REASONS = {
-  UNKNOWN_EMPIRE: 'UNKNOWN_EMPIRE',
-  UNKNOWN_ACTION: 'UNKNOWN_ACTION',
-  INVALID_COUNT: 'INVALID_COUNT',
-  UNKNOWN_BUILDING: 'UNKNOWN_BUILDING',
-  UNKNOWN_SHIP_TYPE: 'UNKNOWN_SHIP_TYPE',
-  UNKNOWN_RESEARCH: 'UNKNOWN_RESEARCH',
-  WRONG_RACE: 'WRONG_RACE',
-  INSUFFICIENT_CREDITS: 'INSUFFICIENT_CREDITS',
-  INSUFFICIENT_TITANIUM: 'INSUFFICIENT_TITANIUM',
-  NO_FREE_QUADRANTS: 'NO_FREE_QUADRANTS',
-  NOT_ENOUGH_BUILDINGS: 'NOT_ENOUGH_BUILDINGS',
-  INSUFFICIENT_CAPACITY: 'INSUFFICIENT_CAPACITY',
-  RESEARCH_IN_PROGRESS: 'RESEARCH_IN_PROGRESS',
-} as const;
-
-const OK: ValidationResult = { ok: true };
-const fail = (reason: string): ValidationResult => ({ ok: false, reason });
-
-function isPositiveInteger(value: number): boolean {
-  return Number.isInteger(value) && value > 0;
+/** Prüft die Schiffsauswahl einer Angriffsflotte gegen den Heimatbestand. */
+function checkFleetShips(empire: Empire, ships: ShipCounts): ValidationResult {
+  const entries = Object.entries(ships);
+  if (entries.length === 0) return fail(REASONS.EMPTY_FLEET);
+  for (const [id, count] of entries) {
+    if (!hasOwn(SHIPS, id)) return fail(REASONS.UNKNOWN_SHIP_TYPE);
+    const def = SHIPS[id as keyof typeof SHIPS];
+    if (def.race !== empire.race) return fail(REASONS.WRONG_RACE);
+    if (def.kind !== 'combat') return fail(REASONS.NOT_A_COMBAT_SHIP);
+    if (count === undefined || !isPositiveInteger(count)) return fail(REASONS.INVALID_COUNT);
+    if (count > (empire.ships[def.id] ?? 0)) return fail(REASONS.NOT_ENOUGH_SHIPS);
+  }
+  return OK;
 }
 
-function hasOwn(record: object, key: string): boolean {
-  return Object.prototype.hasOwnProperty.call(record, key);
+/** Normalisierte Kopie einer Schiffsliste (feste Reihenfolge, nur positive Einträge). */
+function normalizeShips(ships: ShipCounts): ShipCounts {
+  const result: ShipCounts = {};
+  for (const id of SHIP_TYPE_IDS) {
+    const count = ships[id] ?? 0;
+    if (count > 0) result[id] = count;
+  }
+  return result;
 }
 
 function checkAffordable(empire: Empire, cost: Resources): ValidationResult {
@@ -89,6 +97,20 @@ export function validateAction(state: GameState, action: PlayerAction): Validati
       if (!hasOwn(RESEARCH, action.research)) return fail(REASONS.UNKNOWN_RESEARCH);
       if (empire.activeResearch) return fail(REASONS.RESEARCH_IN_PROGRESS);
       return checkAffordable(empire, { credits: getResearchCost(empire), titanium: 0 });
+    }
+    case 'LAUNCH_ATTACK': {
+      const allowed = checkCanAttack(state, action.empireId, action.targetId);
+      if (!allowed.ok) return allowed;
+      return checkFleetShips(empire, action.ships);
+    }
+    case 'SPY': {
+      if (!hasOwn(SPY_MISSION_FACTORS, action.mission)) return fail(REASONS.UNKNOWN_SPY_MISSION);
+      if (!isPositiveInteger(action.spies)) return fail(REASONS.INVALID_COUNT);
+      const allowed = checkCanSpy(state, action.empireId, action.targetId);
+      if (!allowed.ok) return allowed;
+      if (empire.spyActionsUsed >= getSpyActionsPerTick(empire)) return fail(REASONS.NO_SPY_ACTIONS_LEFT);
+      if (action.spies > getAvailableSpies(empire)) return fail(REASONS.NOT_ENOUGH_SPIES);
+      return OK;
     }
     default: {
       const unknown: never = action;
@@ -158,6 +180,44 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
         resources: pay(e, { credits: getResearchCost(e), titanium: 0 }),
         activeResearch: { research: action.research, ticksLeft: RESEARCH_DURATION_TICKS },
       }));
+    }
+    case 'LAUNCH_ATTACK': {
+      const ships = normalizeShips(action.ships);
+      const fleetId = state.nextFleetId;
+      const next = updateEmpire({ ...state, nextFleetId: fleetId + 1 }, action.empireId, (e) => {
+        const home: ShipCounts = { ...e.ships };
+        for (const id of SHIP_TYPE_IDS) {
+          const sent = ships[id] ?? 0;
+          if (sent === 0) continue;
+          const left = (home[id] ?? 0) - sent;
+          if (left > 0) home[id] = left;
+          else delete home[id];
+        }
+        return {
+          ...e,
+          ships: home,
+          fleets: [
+            ...e.fleets,
+            { id: fleetId, targetId: action.targetId, ships, phase: 'outbound', ticksLeft: FLEET_TRAVEL_TICKS },
+          ],
+          lastAttackTickByTarget: { ...e.lastAttackTickByTarget, [action.targetId]: state.tick },
+        };
+      });
+      return appendEvents(next, [
+        {
+          empireId: action.empireId,
+          payload: {
+            type: 'FLEET_LAUNCHED',
+            fleetId,
+            targetId: action.targetId,
+            ships,
+            arrivalTick: state.tick + FLEET_TRAVEL_TICKS,
+          },
+        },
+      ]);
+    }
+    case 'SPY': {
+      return resolveSpyMission(state, action.empireId, action.targetId, action.mission, action.spies);
     }
   }
 }
