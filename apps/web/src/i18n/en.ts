@@ -1,5 +1,6 @@
 /** English texts – must match the structure of de.ts (checked by the type checker). */
 import type { HelpValues, Messages } from './de';
+import { added, changed, type NewsKind } from './newsItems';
 
 type N = string;
 
@@ -604,123 +605,142 @@ export const en: Messages = {
     intro: 'What has changed in the game, newest version first.',
     newBadge: 'new',
     newHint: 'There is unread news',
-    version: (version: string, date: string) => `Version ${version} · ${date}`,
+    version: (version: string) => `Version ${version} · `,
     latest: 'current',
+    kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.18.0': {
+        title: 'Races in detail, labels in the news',
+        items: [
+          added('Help and the guide show every race’s bonuses and all of its ships with attack, defense, cost and build time.'),
+          added('Every point in the news shows whether something was added, changed or fixed – older versions included.'),
+        ],
+      },
       '0.17.0': {
         title: 'How to play, in the game',
         items: [
-          'New: a guide with screenshots that walks through every view. Open it with “How to play” on the start screen or at the top of the Help tab.',
-          'The guide appears in the language you chose. Your game keeps running while you read, and “Back to the game” returns you to the same tab.',
+          added('A guide with screenshots that walks through every view. Open it with “How to play” on the start screen or at the top of the Help tab.'),
+          added('The guide appears in the language you chose. Your game keeps running while you read, and “Back to the game” returns you to the same tab.'),
         ],
       },
       '0.16.0': {
         title: 'Notice about new versions',
         items: [
-          'If a new version comes out while the game is open, a notice at the top of the page offers a link to reload. Your game is kept.',
-          '“Later” hides the notice until the next new version.',
+          added('If a new version comes out while the game is open, a notice at the top of the page offers a link to reload. Your game is kept.'),
+          added('“Later” hides the notice until the next new version.'),
         ],
       },
       '0.15.0': {
         title: 'Right of revenge',
         items: [
-          'If you are attacked, you may attack and spy on the attacker for 48 ticks even outside the score corridor, even if it has grown much larger since.',
-          'Your first counter-attack uses up the right. The galaxy marks targets you may take revenge on, and the combat report says how long the right lasts.',
+          added('If you are attacked, you may attack and spy on the attacker for 48 ticks even outside the score corridor, even if it has grown much larger since.'),
+          added('Your first counter-attack uses up the right. The galaxy marks targets you may take revenge on, and the combat report says how long the right lasts.'),
         ],
       },
       '0.14.0': {
         title: 'History of your empire',
         items: [
-          'The command center shows how your empire developed over the last 100 ticks: points, rank, quadrants, credits and titanium.',
-          'Pick the metric with the buttons. Point at or tap the chart for the value of a tick, or open the values as a table.',
+          added('The command center shows how your empire developed over the last 100 ticks: points, rank, quadrants, credits and titanium.'),
+          added('Pick the metric with the buttons. Point at or tap the chart for the value of a tick, or open the values as a table.'),
         ],
       },
       '0.13.0': {
         title: 'Empires as a treemap',
         items: [
-          'The ranking shows all empires as tiles: the more points, the bigger the tile. The colour stands for the race.',
-          'Your empire is outlined. Point at or tap a tile to see its rank, race and share of points.',
+          added('The ranking shows all empires as tiles: the more points, the bigger the tile. The colour stands for the race.'),
+          added('Your empire is outlined. Point at or tap a tile to see its rank, race and share of points.'),
         ],
       },
       '0.12.0': {
         title: 'Price chart',
         items: [
-          'The market shows the price history of the last 100 ticks as a chart, with the base price for comparison.',
-          'Point at or tap the chart to see the price of a tick. All values are also available as a table.',
+          added('The market shows the price history of the last 100 ticks as a chart, with the base price for comparison.'),
+          added('Point at or tap the chart to see the price of a tick. All values are also available as a table.'),
         ],
       },
       '0.11.0': {
         title: 'News',
-        items: ['This tab: it lists what has changed in the game. A “new” on the tab marks unread entries.'],
+        items: [
+          added('This tab: it lists what has changed in the game. A “new” on the tab marks unread entries.'),
+        ],
       },
       '0.10.0': {
         title: 'Market',
         items: [
-          'New “Market” tab: buy and sell titanium for credits.',
-          'All empires share one price. Buying raises it, selling lowers it, and every tick it moves a little back towards the base price.',
-          'The AI trades too when it is short of titanium or has far too much.',
+          added('“Market” tab: buy and sell titanium for credits.'),
+          added('All empires share one price. Buying raises it, selling lowers it, and every tick it moves a little back towards the base price.'),
+          changed('The AI trades too when it is short of titanium or has far too much.'),
         ],
       },
       '0.9.0': {
         title: 'Missions, tutorial and help',
         items: [
-          'A chain of missions with rewards. The first eight guide you through the game as a tutorial.',
-          'New “Help” tab with all the rules and a search.',
-          'Players joining a running online game get starting capital and longer newbie protection.',
+          added('A chain of missions with rewards. The first eight guide you through the game as a tutorial.'),
+          added('“Help” tab with all the rules and a search.'),
+          added('Players joining a running online game get starting capital and longer newbie protection.'),
         ],
       },
       '0.8.0': {
         title: 'Research tree',
         items: [
-          'Research in three tiers with prerequisites and maximum levels.',
-          'New: cloaking fields, defense grid, hyperdrive and colonial administration.',
-          'Race names in the galaxy and ranking shown in their faction colour.',
+          added('New research: cloaking fields, defense grid, hyperdrive and colonial administration.'),
+          changed('Research in three tiers with prerequisites and maximum levels.'),
+          changed('Race names in the galaxy and ranking shown in their faction colour.'),
         ],
       },
       '0.7.0': {
         title: 'Stronger AI, longer build times',
         items: [
-          'The AI grows faster and researches more purposefully.',
-          'Building, ship and research times are twice as long.',
-          'The shipyard lists combat and spy ships separately.',
+          changed('The AI grows faster and researches more purposefully.'),
+          changed('Building, ship and research times are twice as long.'),
+          changed('The shipyard lists combat and spy ships separately.'),
         ],
       },
       '0.6.0': {
         title: 'Ranking, “Max” and smartphones',
         items: [
-          'New “Ranking” tab with all empires by score.',
-          '“Max” picks the largest possible amount when building or annexing.',
-          'The galaxy shows the targets you can attack right now first.',
-          'The game is easy to play on a smartphone.',
-          'Online games are better protected against abuse.',
+          added('“Ranking” tab with all empires by score.'),
+          added('“Max” picks the largest possible amount when building or annexing.'),
+          changed('The galaxy shows the targets you can attack right now first.'),
+          changed('The game is easy to play on a smartphone.'),
+          changed('Online games are better protected against abuse.'),
         ],
       },
       '0.5.0': {
         title: 'Languages and themes',
-        items: ['The game is available in German and English.', 'Four colour themes to choose from.', 'The game is now called Quadrant Reign.'],
+        items: [
+          added('The game is available in German and English.'),
+          added('Four colour themes to choose from.'),
+          changed('The game is now called Quadrant Reign.'),
+        ],
       },
       '0.4.0': {
         title: 'Play online',
-        items: ['Online games with other players on a shared server.', 'After reloading the page you continue right in your game.'],
+        items: [
+          added('Online games with other players on a shared server.'),
+          added('After reloading the page you continue right in your game.'),
+        ],
       },
       '0.3.0': {
         title: 'The interface',
         items: [
-          'All views to play: command center, quadrants, shipyard, research, galaxy and reports.',
-          'Auto-tick, and the game is saved in the browser.',
+          added('All views to play: command center, quadrants, shipyard, research, galaxy and reports.'),
+          added('Auto-tick, and the game is saved in the browser.'),
         ],
       },
       '0.2.0': {
         title: 'Combat, espionage and AI',
         items: [
-          'Send fleets to attack and conquer quadrants.',
-          'Recon, theft and sabotage through espionage.',
-          'AI opponents with their own strategy per race, and protection rules for weaker empires.',
+          added('Send fleets to attack and conquer quadrants.'),
+          added('Recon, theft and sabotage through espionage.'),
+          added('AI opponents with their own strategy per race, and protection rules for weaker empires.'),
         ],
       },
       '0.1.0': {
         title: 'The beginning',
-        items: ['Four races, facilities, ships and research – the foundation of the game.'],
+        items: [
+          added('Four races, facilities, ships and research – the foundation of the game.'),
+        ],
       },
     },
   },

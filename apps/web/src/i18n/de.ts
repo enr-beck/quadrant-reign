@@ -17,6 +17,7 @@ import type {
 } from '@quadrant-reign/game-core';
 import type { OnlineError } from '../game/online';
 import type { ThemeId } from '../theme/themes';
+import { added, changed, type NewsKind } from './newsItems';
 
 type N = string;
 
@@ -636,128 +637,142 @@ export const de = {
     intro: 'Was sich im Spiel geändert hat, neueste Version zuerst.',
     newBadge: 'neu',
     newHint: 'Es gibt ungelesene Neuigkeiten',
-    version: (version: string, date: string) => `Version ${version} · ${date}`,
+    version: (version: string) => `Version ${version} · `,
     latest: 'aktuell',
+    kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.18.0': {
+        title: 'Rassen im Detail, Etiketten in den Neuigkeiten',
+        items: [
+          added('Hilfe und Spielanleitung zeigen die Boni jeder Rasse und alle ihre Schiffe mit Angriff, Verteidigung, Kosten und Bauzeit.'),
+          added('Jeder Punkt in den Neuigkeiten zeigt, ob etwas neu ist, geändert oder behoben wurde – auch bei älteren Versionen.'),
+        ],
+      },
       '0.17.0': {
         title: 'Spielanleitung im Spiel',
         items: [
-          'Neu: eine Spielanleitung mit Screenshots, die alle Ansichten vorstellt. Du erreichst sie über „Spielanleitung“ auf dem Startbildschirm und oben im Reiter „Hilfe“.',
-          'Die Anleitung erscheint in der gewählten Sprache. Beim Lesen läuft dein Spiel weiter, „Zurück zum Spiel“ bringt dich in denselben Reiter.',
+          added('Eine Spielanleitung mit Screenshots, die alle Ansichten vorstellt. Du erreichst sie über „Spielanleitung“ auf dem Startbildschirm und oben im Reiter „Hilfe“.'),
+          added('Die Anleitung erscheint in der gewählten Sprache. Beim Lesen läuft dein Spiel weiter, „Zurück zum Spiel“ bringt dich in denselben Reiter.'),
         ],
       },
       '0.16.0': {
         title: 'Hinweis auf neue Versionen',
         items: [
-          'Erscheint eine neue Version, während das Spiel offen ist, zeigt ein Hinweis oben auf der Seite einen Link zum Neuladen. Dein Spielstand bleibt dabei erhalten.',
-          '„Später“ blendet den Hinweis bis zur nächsten neuen Version aus.',
+          added('Erscheint eine neue Version, während das Spiel offen ist, zeigt ein Hinweis oben auf der Seite einen Link zum Neuladen. Dein Spielstand bleibt dabei erhalten.'),
+          added('„Später“ blendet den Hinweis bis zur nächsten neuen Version aus.'),
         ],
       },
       '0.15.0': {
         title: 'Racherecht',
         items: [
-          'Wirst du angegriffen, darfst du den Angreifer 48 Ticks lang auch außerhalb des Punktekorridors angreifen und ausspionieren, selbst wenn er inzwischen viel größer ist.',
-          'Dein erster Gegenangriff verbraucht das Recht. Die Galaxie markiert Ziele mit Racherecht, der Kampfbericht nennt, bis wann es gilt.',
+          added('Wirst du angegriffen, darfst du den Angreifer 48 Ticks lang auch außerhalb des Punktekorridors angreifen und ausspionieren, selbst wenn er inzwischen viel größer ist.'),
+          added('Dein erster Gegenangriff verbraucht das Recht. Die Galaxie markiert Ziele mit Racherecht, der Kampfbericht nennt, bis wann es gilt.'),
         ],
       },
       '0.14.0': {
         title: 'Verlauf deines Imperiums',
         items: [
-          'Die Kommandozentrale zeigt, wie sich dein Imperium über die letzten 100 Ticks entwickelt hat: Punkte, Platz in der Rangliste, Quadranten, Credits und Titanium.',
-          'Wähle die Kennzahl über die Knöpfe. Zeig oder tippe auf das Diagramm für den Wert eines Ticks, oder öffne die Werte als Tabelle.',
+          added('Die Kommandozentrale zeigt, wie sich dein Imperium über die letzten 100 Ticks entwickelt hat: Punkte, Platz in der Rangliste, Quadranten, Credits und Titanium.'),
+          added('Wähle die Kennzahl über die Knöpfe. Zeig oder tippe auf das Diagramm für den Wert eines Ticks, oder öffne die Werte als Tabelle.'),
         ],
       },
       '0.13.0': {
         title: 'Imperien als Treemap',
         items: [
-          'Die Rangliste zeigt alle Imperien als Kacheln: Je mehr Punkte, desto größer die Kachel. Die Farbe steht für die Rasse.',
-          'Dein Imperium ist umrandet. Zeig oder tippe auf eine Kachel, um Platz, Rasse und Punkteanteil zu sehen.',
+          added('Die Rangliste zeigt alle Imperien als Kacheln: Je mehr Punkte, desto größer die Kachel. Die Farbe steht für die Rasse.'),
+          added('Dein Imperium ist umrandet. Zeig oder tippe auf eine Kachel, um Platz, Rasse und Punkteanteil zu sehen.'),
         ],
       },
       '0.12.0': {
         title: 'Kursgraph',
         items: [
-          'Der Markt zeigt den Kursverlauf der letzten 100 Ticks als Graphen, mit dem Grundkurs zum Vergleich.',
-          'Zeig oder tippe auf den Graphen, um den Kurs eines Ticks zu sehen. Alle Werte gibt es auch als Tabelle.',
+          added('Der Markt zeigt den Kursverlauf der letzten 100 Ticks als Graphen, mit dem Grundkurs zum Vergleich.'),
+          added('Zeig oder tippe auf den Graphen, um den Kurs eines Ticks zu sehen. Alle Werte gibt es auch als Tabelle.'),
         ],
       },
       '0.11.0': {
         title: 'Neuigkeiten',
         items: [
-          'Dieser Reiter: Hier steht, was sich im Spiel geändert hat. Ein „neu“ am Reiter zeigt ungelesene Einträge.',
+          added('Dieser Reiter: Hier steht, was sich im Spiel geändert hat. Ein „neu“ am Reiter zeigt ungelesene Einträge.'),
         ],
       },
       '0.10.0': {
         title: 'Markt',
         items: [
-          'Neuer Reiter „Markt“: Titanium gegen Credits kaufen und verkaufen.',
-          'Der Kurs gilt für alle Imperien. Kaufen hebt ihn, Verkaufen senkt ihn, und jeden Tick kehrt er ein Stück zum Grundkurs zurück.',
-          'Auch die KI handelt, wenn ihr Titanium fehlt oder sie zu viel davon hat.',
+          added('Reiter „Markt“: Titanium gegen Credits kaufen und verkaufen.'),
+          added('Der Kurs gilt für alle Imperien. Kaufen hebt ihn, Verkaufen senkt ihn, und jeden Tick kehrt er ein Stück zum Grundkurs zurück.'),
+          changed('Auch die KI handelt, wenn ihr Titanium fehlt oder sie zu viel davon hat.'),
         ],
       },
       '0.9.0': {
         title: 'Aufträge, Tutorial und Hilfe',
         items: [
-          'Eine Kette aus Aufträgen mit Belohnungen. Die ersten acht führen als Tutorial durch das Spiel.',
-          'Neuer Reiter „Hilfe“ mit allen Regeln und einer Suche.',
-          'Wer einer laufenden Online-Partie beitritt, bekommt Startkapital und einen längeren Anfängerschutz.',
+          added('Eine Kette aus Aufträgen mit Belohnungen. Die ersten acht führen als Tutorial durch das Spiel.'),
+          added('Reiter „Hilfe“ mit allen Regeln und einer Suche.'),
+          added('Wer einer laufenden Online-Partie beitritt, bekommt Startkapital und einen längeren Anfängerschutz.'),
         ],
       },
       '0.8.0': {
         title: 'Forschungsbaum',
         items: [
-          'Forschung in drei Ebenen mit Voraussetzungen und Höchststufen.',
-          'Neu: Tarnfelder, Abwehrnetz, Hyperraumantrieb und Kolonialverwaltung.',
-          'Rassennamen in Galaxie und Rangliste in der Farbe ihrer Fraktion.',
+          added('Neue Forschungen: Tarnfelder, Abwehrnetz, Hyperraumantrieb und Kolonialverwaltung.'),
+          changed('Forschung in drei Ebenen mit Voraussetzungen und Höchststufen.'),
+          changed('Rassennamen in Galaxie und Rangliste in der Farbe ihrer Fraktion.'),
         ],
       },
       '0.7.0': {
         title: 'Stärkere KI, längere Bauzeiten',
         items: [
-          'Die KI wächst schneller und forscht gezielter.',
-          'Bau-, Schiffs- und Forschungszeiten sind doppelt so lang.',
-          'Die Werft trennt Kampf- und Spionageschiffe.',
+          changed('Die KI wächst schneller und forscht gezielter.'),
+          changed('Bau-, Schiffs- und Forschungszeiten sind doppelt so lang.'),
+          changed('Die Werft trennt Kampf- und Spionageschiffe.'),
         ],
       },
       '0.6.0': {
         title: 'Rangliste, „Max“ und Smartphone',
         items: [
-          'Neuer Reiter „Rangliste“ mit allen Imperien nach Punkten.',
-          '„Max“ wählt beim Bauen und Annektieren die größte mögliche Anzahl.',
-          'Die Galaxie zeigt zuerst die Ziele, die du gerade angreifen kannst.',
-          'Das Spiel lässt sich bequem auf dem Smartphone spielen.',
-          'Online-Partien sind besser gegen Missbrauch geschützt.',
+          added('Reiter „Rangliste“ mit allen Imperien nach Punkten.'),
+          added('„Max“ wählt beim Bauen und Annektieren die größte mögliche Anzahl.'),
+          changed('Die Galaxie zeigt zuerst die Ziele, die du gerade angreifen kannst.'),
+          changed('Das Spiel lässt sich bequem auf dem Smartphone spielen.'),
+          changed('Online-Partien sind besser gegen Missbrauch geschützt.'),
         ],
       },
       '0.5.0': {
         title: 'Sprachen und Themes',
-        items: ['Das Spiel gibt es auf Deutsch und Englisch.', 'Vier Farbthemes zur Auswahl.', 'Das Spiel heißt jetzt Quadrant Reign.'],
+        items: [
+          added('Das Spiel gibt es auf Deutsch und Englisch.'),
+          added('Vier Farbthemes zur Auswahl.'),
+          changed('Das Spiel heißt jetzt Quadrant Reign.'),
+        ],
       },
       '0.4.0': {
         title: 'Online spielen',
         items: [
-          'Online-Partien mit anderen Spielern auf einem gemeinsamen Server.',
-          'Nach dem Neuladen geht es automatisch in deiner Partie weiter.',
+          added('Online-Partien mit anderen Spielern auf einem gemeinsamen Server.'),
+          added('Nach dem Neuladen geht es automatisch in deiner Partie weiter.'),
         ],
       },
       '0.3.0': {
         title: 'Die Oberfläche',
         items: [
-          'Alle Ansichten zum Spielen: Kommandozentrale, Quadranten, Werft, Forschung, Galaxie und Berichte.',
-          'Auto-Tick, und der Spielstand wird im Browser gespeichert.',
+          added('Alle Ansichten zum Spielen: Kommandozentrale, Quadranten, Werft, Forschung, Galaxie und Berichte.'),
+          added('Auto-Tick, und der Spielstand wird im Browser gespeichert.'),
         ],
       },
       '0.2.0': {
         title: 'Kampf, Spionage und KI',
         items: [
-          'Flotten angreifen lassen und Quadranten erobern.',
-          'Aufklärung, Diebstahl und Sabotage durch Spionage.',
-          'KI-Gegner mit eigener Strategie je Rasse und Schutzregeln für schwächere Imperien.',
+          added('Flotten angreifen lassen und Quadranten erobern.'),
+          added('Aufklärung, Diebstahl und Sabotage durch Spionage.'),
+          added('KI-Gegner mit eigener Strategie je Rasse und Schutzregeln für schwächere Imperien.'),
         ],
       },
       '0.1.0': {
         title: 'Der Anfang',
-        items: ['Vier Rassen, Einrichtungen, Schiffe und Forschung – das Fundament des Spiels.'],
+        items: [
+          added('Vier Rassen, Einrichtungen, Schiffe und Forschung – das Fundament des Spiels.'),
+        ],
       },
     },
   },

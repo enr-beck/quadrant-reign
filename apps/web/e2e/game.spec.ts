@@ -294,7 +294,12 @@ test('Neuigkeiten: Hinweis bis zum Öffnen, Versionen neueste zuerst', async ({ 
   const entries = page.locator('.news-entry');
   expect(await entries.count()).toBeGreaterThan(5);
   await expect(entries.first()).toContainText('aktuell');
-  await expect(entries.first()).toContainText(/Version \d+\.\d+\.\d+ · \d{1,2}\.\d{1,2}\.\d{4}/);
+  // Datum und Uhrzeit des Commits, in der Zeitzone des Browsers
+  await expect(entries.first()).toContainText(/Version \d+\.\d+\.\d+ · \d{1,2}\.\d{1,2}\.\d{4}, \d{1,2}:\d{2}/);
+  // Jeder Punkt mit Art; 0.8.0: erst „Neu“, dann „Geändert“
+  const v08 = entries.filter({ hasText: 'Version 0.8.0' });
+  await expect(v08.locator('.news-kind')).toHaveText(['Neu', 'Geändert', 'Geändert']);
+  expect(await page.locator('.news-item').count()).toBe(await page.locator('.news-kind').count());
   await expect(entries.last()).toContainText('Version 0.1.0');
   await expect(newsTab.locator('.badge')).toHaveCount(0);
   await page.screenshot({ path: 'e2e-screenshots/10-neuigkeiten.png', fullPage: true });

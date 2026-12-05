@@ -20,6 +20,11 @@ export interface I18n {
   fmt: (value: number) => string;
   /** ISO-Datum (JJJJ-MM-TT) im Format der Sprache: "5.12.2026" bzw. "12/5/2026" */
   fmtDate: (isoDate: string) => string;
+  /**
+   * ISO-Zeitpunkt mit Zeitzone als Datum und Uhrzeit in der Zeitzone des Spielers:
+   * "5.12.2026, 21:21" bzw. "12/5/2026, 9:21 PM". `timeZone` nur für Tests.
+   */
+  fmtDateTime: (iso: string, timeZone?: string) => string;
   /** Zahl mit höchstens zwei Nachkommastellen: "8,4" bzw. "8.4" */
   fmtDecimal: (value: number) => string;
   /** Kurs mit zwei Nachkommastellen: "4,00" bzw. "4.00" */
@@ -50,6 +55,8 @@ export function createI18n(lang: Language): I18n {
     lang,
     m: MESSAGES[lang],
     fmt: (value) => intFormat.format(value),
+    fmtDateTime: (iso, timeZone) =>
+      new Intl.DateTimeFormat(LOCALES[lang], { day: 'numeric', month: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone }).format(new Date(iso)),
     fmtDate: (isoDate) => dateFormat.format(new Date(`${isoDate}T00:00:00Z`)),
     fmtDecimal: (value) => decimalFormat.format(value),
     fmtPrice: (value) => priceFormat.format(value),

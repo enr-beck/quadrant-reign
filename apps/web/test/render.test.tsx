@@ -233,6 +233,19 @@ describe('Ansichten rendern ohne Fehler', () => {
     expect(en).not.toContain('Zurück');
   });
 
+  it('Neuigkeiten: Art jedes Punkts und Zeitpunkt der Veröffentlichung', () => {
+    const html = renderToStaticMarkup(<News game={api(midGame())} navigate={() => {}} />);
+    expect(html).toContain('<time dateTime="2026-12-05T21:21:49+01:00">');
+    expect(html).toContain('<span class="news-kind added">Neu</span> Eine Spielanleitung mit Screenshots');
+    expect(html).toContain('<span class="news-kind changed">Geändert</span> Das Spiel heißt jetzt Quadrant Reign.');
+    const en = renderToStaticMarkup(
+      <I18nContext.Provider value={createI18n('en')}>
+        <News game={api(midGame())} navigate={() => {}} />
+      </I18nContext.Provider>,
+    );
+    expect(en).toContain('<span class="news-kind changed">Changed</span> The game is now called Quadrant Reign.');
+  });
+
   it('NewGame im Online-Modus mit gespeichertem Imperium und Fehler', () => {
     const html = renderToStaticMarkup(
       <NewGame

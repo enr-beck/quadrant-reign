@@ -9,29 +9,38 @@ export type NewsVersion = keyof Messages['news']['entries'];
 
 export interface NewsRelease {
   version: NewsVersion;
-  /** ISO-Datum (JJJJ-MM-TT) */
-  date: string;
+  /**
+   * Zeitpunkt des Commits, mit dem die Version fertig wurde (`git log --format=%cI`), als ISO-Zeit mit
+   * Zeitzone. Daraus kommen Datum (CHANGELOG) und Uhrzeit (Anzeige in der Zeitzone des Spielers).
+   */
+  published: string;
 }
 
 export const NEWS: readonly NewsRelease[] = [
-  { version: '0.17.0', date: '2026-12-05' },
-  { version: '0.16.0', date: '2026-12-05' },
-  { version: '0.15.0', date: '2026-12-05' },
-  { version: '0.14.0', date: '2026-12-05' },
-  { version: '0.13.0', date: '2026-12-05' },
-  { version: '0.12.0', date: '2026-12-05' },
-  { version: '0.11.0', date: '2026-12-05' },
-  { version: '0.10.0', date: '2026-12-05' },
-  { version: '0.9.0', date: '2026-12-05' },
-  { version: '0.8.0', date: '2026-12-05' },
-  { version: '0.7.0', date: '2026-12-05' },
-  { version: '0.6.0', date: '2026-12-05' },
-  { version: '0.5.0', date: '2026-12-05' },
-  { version: '0.4.0', date: '2026-12-05' },
-  { version: '0.3.0', date: '2026-12-05' },
-  { version: '0.2.0', date: '2026-12-05' },
-  { version: '0.1.0', date: '2026-12-05' },
+  { version: '0.18.0', published: '2026-12-05T21:53:15+01:00' },
+  { version: '0.17.0', published: '2026-12-05T21:21:49+01:00' },
+  { version: '0.16.0', published: '2026-12-05T21:04:59+01:00' },
+  { version: '0.15.0', published: '2026-12-05T20:46:24+01:00' },
+  { version: '0.14.0', published: '2026-12-05T20:24:19+01:00' },
+  { version: '0.13.0', published: '2026-12-05T18:24:52+01:00' },
+  { version: '0.12.0', published: '2026-12-05T18:05:49+01:00' },
+  { version: '0.11.0', published: '2026-12-05T17:57:06+01:00' },
+  { version: '0.10.0', published: '2026-12-05T17:46:27+01:00' },
+  { version: '0.9.0', published: '2026-12-05T17:34:52+01:00' },
+  { version: '0.8.0', published: '2026-12-05T17:19:26+01:00' },
+  { version: '0.7.0', published: '2026-12-05T17:06:45+01:00' },
+  { version: '0.6.0', published: '2026-12-05T16:52:29+01:00' },
+  { version: '0.5.0', published: '2026-12-05T14:43:35+01:00' },
+  { version: '0.4.0', published: '2026-12-05T14:26:32+01:00' },
+  { version: '0.3.0', published: '2026-12-05T13:44:51+01:00' },
+  { version: '0.2.0', published: '2026-12-05T13:22:38+01:00' },
+  { version: '0.1.0', published: '2026-12-05T12:48:24+01:00' },
 ];
+
+/** Datum der Veröffentlichung (JJJJ-MM-TT) in der Zeitzone des Commits, wie im CHANGELOG */
+export function releaseDate(release: NewsRelease): string {
+  return release.published.slice(0, 10);
+}
 
 export const LATEST_VERSION: NewsVersion = NEWS[0]!.version;
 

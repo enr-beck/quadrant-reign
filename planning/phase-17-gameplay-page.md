@@ -53,6 +53,6 @@ Eine Seite „Spielanleitung“ zeigt den Inhalt von `docs/gameplay.md` im Spiel
 - game-core `races.ts`: `getRaceShipTypes`, `getRaceShipStats` (Tests gegen Kampf-, Spionage- und Werftformeln).
 - Tabellen in den Markdown-Dateien erzeugt `npm run docs` (`apps/web/build/raceDocs.ts`, `updateDocs.ts`); `gameplayDocs.test.ts` prüft, dass sie aktuell sind. HTML-Tabellen mit `class="data race-ships"` und `data-label` → im Spiel auf dem Smartphone Karten.
 - Smartphone-Screenshot der Anleitung nur als Ausschnitt: die ganze Seite ist für WebKit zu hoch (> 32.767 px).
-- Kein neuer Versionsstand; im CHANGELOG unter „Unreleased“.
+- Veröffentlicht mit 0.18.0 (siehe [phase-18-news-labels.md](phase-18-news-labels.md)).
 
 ## Offene Punkte

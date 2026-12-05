@@ -175,6 +175,13 @@ tr.locked > td:not(.actions) { opacity: 0.6; }
 .mode-tabs { display: flex; justify-content: center; gap: 0.25rem; margin-top: 2rem; }
 .resume { margin: 1rem 0; padding: 0.8rem 1rem; background: var(--bg-panel); border: 1px solid var(--line); border-radius: 4px; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
 .tag { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); border: 1px solid var(--accent); border-radius: 3px; padding: 0 0.3rem; margin-left: 0.4rem; }
+/* Art eines Punkts in den Neuigkeiten */
+.news-entry ul { list-style: none; padding-left: 0; }
+.news-item { margin: 0.35rem 0; }
+.news-kind { display: inline-block; min-width: 5.2rem; text-align: center; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; border: 1px solid currentColor; border-radius: 3px; padding: 0 0.3rem; margin-right: 0.3rem; vertical-align: 0.1em; }
+.news-kind.added { color: var(--good); }
+.news-kind.changed { color: var(--accent); }
+.news-kind.fixed { color: var(--warn); }
 .tag.revenge { color: var(--warn); border-color: var(--warn); white-space: nowrap; }
 
 /* Einstellungen (Sprache, Theme) */
@@ -277,7 +284,7 @@ mark { background: var(--highlight-row); color: var(--accent-strong); border-rad
   font-size: 0.75em; line-height: 1.5; text-transform: uppercase; letter-spacing: 0.05em;
   background: var(--accent); color: var(--bg); vertical-align: middle;
 }
-.news-entry ul { margin: 0; padding-left: 1.2rem; }
+.news-entry ul { margin: 0; }
 .news-entry li + li { margin-top: 0.3rem; }
 
 /* Kursverlauf am Markt */

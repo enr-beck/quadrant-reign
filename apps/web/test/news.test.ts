@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest';
 import type { StorageLike } from '../src/game/persistence';
 import { de } from '../src/i18n/de';
 import { en } from '../src/i18n/en';
-import { hasUnseenNews, LATEST_VERSION, loadSeenVersion, markNewsSeen, NEWS, NEWS_SEEN_KEY } from '../src/news';
+import { createI18n } from '../src/i18n/i18n';
+import { NEWS_KINDS } from '../src/i18n/newsItems';
+import { hasUnseenNews, LATEST_VERSION, loadSeenVersion, markNewsSeen, NEWS, NEWS_SEEN_KEY, releaseDate } from '../src/news';
 
 function memoryStorage(): StorageLike & { data: Map<string, string> } {
   const data = new Map<string, string>();
@@ -28,7 +30,33 @@ describe('Neuigkeiten', () => {
     expect(new Set(NEWS.map((n) => n.version)).size).toBe(NEWS.length);
     for (let i = 1; i < NEWS.length; i++) expect(newer(NEWS[i - 1]!.version, NEWS[i]!.version)).toBe(true);
     expect(LATEST_VERSION).toBe(NEWS[0]!.version);
-    for (const n of NEWS) expect(n.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    // Commit-Zeitpunkt mit Zeitzone, neueste zuerst
+    for (const n of NEWS) expect(n.published).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/);
+    for (let i = 1; i < NEWS.length; i++) {
+      expect(Date.parse(NEWS[i - 1]!.published)).toBeGreaterThan(Date.parse(NEWS[i]!.published));
+    }
+  });
+
+  it('jeder Punkt hat eine Art (Neu, Geändert, Behoben), in beiden Sprachen gleich und in dieser Reihenfolge', () => {
+    for (const { version } of NEWS) {
+      const kinds = de.news.entries[version].items.map((item) => item.kind);
+      expect(en.news.entries[version].items.map((item) => item.kind), version).toEqual(kinds);
+      expect(kinds.every((k) => NEWS_KINDS.includes(k)), version).toBe(true);
+      const order = kinds.map((k) => NEWS_KINDS.indexOf(k));
+      expect(order, version).toEqual([...order].sort((a, b) => a - b));
+      // Das Etikett nennt die Art: der Text wiederholt sie nicht
+      for (const item of [...de.news.entries[version].items, ...en.news.entries[version].items]) {
+        expect(item.text, version).not.toMatch(/^(Neu|New|Geändert|Changed|Behoben|Fixed):/);
+      }
+    }
+    for (const messages of [de, en]) expect(Object.keys(messages.news.kinds)).toEqual([...NEWS_KINDS]);
+  });
+
+  it('Datum und Uhrzeit der Veröffentlichung in der Zeitzone des Spielers', () => {
+    const release = NEWS.find((n) => n.version === '0.17.0')!;
+    expect(releaseDate(release)).toBe('2026-12-05');
+    expect(createI18n('de').fmtDateTime(release.published, 'Europe/Berlin')).toBe('5.12.2026, 21:21');
+    expect(createI18n('en').fmtDateTime(release.published, 'UTC')).toBe('12/5/2026, 8:21 PM');
   });
 
   it('jede Version hat Titel und Punkte in beiden Sprachen – und nur diese', () => {
@@ -45,7 +73,7 @@ describe('Neuigkeiten', () => {
   it('CHANGELOG.md enthält jede Version mit Datum', () => {
     const changelog = readFileSync(new URL('../../../CHANGELOG.md', import.meta.url), 'utf8');
     const headings = [...changelog.matchAll(/^## \[(\d+\.\d+\.\d+)\] - (\d{4}-\d{2}-\d{2})$/gm)].map((m) => ({ version: m[1], date: m[2] }));
-    expect(headings).toEqual(NEWS.map(({ version, date }) => ({ version, date })));
+    expect(headings).toEqual(NEWS.map((n) => ({ version: n.version, date: releaseDate(n) })));
   });
 
   it('alle package.json tragen die neueste Version', () => {
