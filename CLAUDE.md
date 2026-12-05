@@ -13,8 +13,10 @@ Den vollständigen Fahrplan und alle Spielmechaniken findest du in `planning/pla
 - **`apps/web` (React + Vite Frontend):**
   - Darf aus `packages/game-core` importieren, enthält aber selbst **keine** Spielregeln, Formeln oder Balancing-Werte.
   - Persistenz (`localStorage`), Tick-Timer und UI-State gehören ausschließlich in `apps/web`.
-- **`apps/server` (Spätere Multiplayer-/WebSocket-Phase):**
-  - Nutzt exakt dieselben Funktionen (`validateAction`, `applyAction`, `advanceTick`) aus `packages/game-core`.
+- **`apps/server` (Multiplayer, Node.js + `ws`, gestartet mit `tsx`):**
+  - Nutzt exakt dieselben Funktionen (`validateAction`, `applyAction`, `advanceTick`) aus `packages/game-core`; Nachrichtenprotokoll liegt in `game-core/src/protocol.ts`.
+  - Schickt Clients nur die gefilterte Spielersicht (`getPlayerView`), nie den vollen `GameState`.
+  - Start: `npm run server` (Konfiguration über Umgebungsvariablen, siehe `apps/server/src/config.ts`).
 
 ## Code-Konventionen
 - **TypeScript:** `strict: true`, kein `any` ohne explizite Begründung.

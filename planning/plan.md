@@ -15,7 +15,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 - **Monorepo / Struktur:**
   - `packages/game-core`: Reine TypeScript-Spiellogik (`GameState`, `PlayerAction`, `validateAction`, `applyAction`, `advanceTick`, Kampf, Spionage, KI). **Verboten:** Imports aus React, DOM, `window`, `localStorage` oder Netzwerkbibliotheken.
   - `apps/web`: Vite + React + TypeScript Frontend (HUD, Übersichten, Bau-/Forschungs-/Flottenmenüs, Kampf- & Spionageberichte, optional 2D-Sektorkarte).
-  - `apps/server` *(spätere Phase)*: Node.js/Bun + TypeScript + WebSockets (`ws`) + Persistenz für Multiplayer und serverseitige Ticks.
+  - `apps/server` *(Phase 4)*: Node.js + TypeScript + WebSockets (`ws`) + Persistenz für Multiplayer und serverseitige Ticks.
 - **Tests:** Vitest für `packages/game-core` (Tick-Berechnung, Rassenboni, Kampf, Spionage, Aktions-Validierung).
 
 ---
@@ -98,10 +98,13 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
   6. **Berichte / Log** (Kampfberichte, Spionageberichte, Tick-Ereignisse)
 - Steuerung: Manueller Button „Nächster Tick“ + optionaler Auto-Tick-Timer (z. B. 5s / 15s / 60s) + `localStorage`-Savegame + Reset/Neues Spiel.
 
-### Phase 4: Backend & WebSockets (Multiplayer-Vorbereitung)
+### Phase 4: Backend & WebSockets (Multiplayer) ✅ (abgeschlossen 2026-12-05)
+> Detailplan & Stand: [phase-4-multiplayer-server.md](phase-4-multiplayer-server.md)
+
 - `apps/server` mit Node.js/Bun + TypeScript + `ws` aufsetzen.
 - Gemeinsames Nachrichtenprotokoll (`ClientMessage` / `ServerEvent`) definieren.
 - Server hält autoritativen `GameState`, führt `advanceTick()` zeitgesteuert aus, validiert eingehende `PlayerAction`s und pusht `TICK_UPDATE`- und Report-Events per WebSocket an verbundene Clients.
+- Umgesetzt mit gefilterter Spielersicht (`PlayerView`) und Online-Modus im Web-Frontend.
 
 ---
 
