@@ -80,6 +80,33 @@ Connection and message limits can also be set. They are described in `config.ts`
 npm run build -w apps/web   # output in apps/web/dist
 ```
 
+## Hosting
+
+### Web interface on GitHub Pages
+
+The workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) runs typecheck and unit tests on every push to `master`, builds the web interface and publishes it to GitHub Pages. The build uses relative paths, so it works under any repository name.
+
+1. In the repository go to *Settings → Pages* and set *Source* to “GitHub Actions”.
+2. Optional: set the repository variable `VITE_GAME_SERVER_URL` (*Settings → Secrets and variables → Actions → Variables*) to your server's `wss://` address. It prefills the online address on the start screen; players can also type it in.
+
+Single-player works on Pages straight away. Online games need the game server running somewhere else (see below).
+
+### Game server reachable from the internet
+
+Pages is served over HTTPS, so browsers only allow encrypted WebSocket connections (`wss://`). The simplest free option is a Cloudflare quick tunnel from your own PC:
+
+```sh
+# Terminal 1: game server, accepting the Pages origin and trusting the tunnel's X-Forwarded-For
+ALLOWED_ORIGINS=https://<user>.github.io TRUST_PROXY=true npm run server
+
+# Terminal 2: public HTTPS/WSS address for port 8787 (install cloudflared first)
+cloudflared tunnel --url http://localhost:8787
+```
+
+`cloudflared` prints an address like `https://<random>.trycloudflare.com`. Players use `wss://<random>.trycloudflare.com` as the server address. Quick tunnels get a new address on every start; a named Cloudflare tunnel keeps a fixed one. The game only runs while your PC and the server are running.
+
+For games that run around the clock, use a small VPS instead. Run the game server as a service there and put a reverse proxy such as Caddy in front of it; Caddy terminates TLS and forwards WebSocket connections. Use the same settings: `ALLOWED_ORIGINS`, `TRUST_PROXY=true` and the `wss://` address in `VITE_GAME_SERVER_URL`.
+
 ## Tests
 
 ```sh
