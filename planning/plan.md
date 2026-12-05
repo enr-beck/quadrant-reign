@@ -261,6 +261,16 @@ Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer
 - `CHANGELOG.md` im Projektwurzelverzeichnis mit den Änderungen je Version bzw. Phase.
 - Changelog im Spiel: eine Ansicht „Neuigkeiten“ mit den Änderungen, eventuell mit Hinweis nach einem Update. Die Texte kommen wie alle Anzeigetexte über die Sprachdateien.
 
+**H. Visualisierung**
+- Größe der Imperien als Cushion-Treemap, etwa in der Galaxie oder der Rangliste:
+  - Jedes Imperium ist eine Kachel. Ihre Fläche entspricht seinen Punkten.
+  - Die Farbe zeigt die Rasse (Fraktionsfarben aus Phase 8).
+  - Die Kissen-Schattierung grenzt die Kacheln voneinander ab.
+  - Mögliche Ergänzungen: Hervorhebung des eigenen Imperiums, Tooltip mit Name, Rasse und Größe, Klick führt zu Spionage oder Angriff.
+- Technik:
+  - Layout (z. B. squarified) und SVG-Schattierung nur in `apps/web`. Die Daten kommen aus der Spielersicht: Punkte und Rasse sind öffentlich (`PublicEmpire`). Die Quadrantenzahl fremder Imperien gehört nicht zur Spielersicht. Sie öffentlich zu machen, wäre eine Entscheidung über die Spielregeln.
+  - Es braucht eine Tabellenansicht als Alternative und Beschriftungen, damit Größe und Rasse nicht nur über Fläche und Farbe erkennbar sind.
+
 **Bereits woanders eingeplant**
 - Datenbank: Sie kommt mit Phase 13 (Konten, Sitzungen), voraussichtlich zuerst SQLite und später bei Bedarf PostgreSQL. Den Spielstand dorthin zu übernehmen, entscheidet sich dann.
 - Bau-/Annex-Warteschlange als Premium-Funktion: Sie steht in Phase 14.
