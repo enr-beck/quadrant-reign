@@ -508,6 +508,14 @@ export const de = {
     you: 'Du',
     ai: 'KI',
     protectedUntil: (n: N) => `Anfängerschutz bis Tick ${n}`,
+    treemap: {
+      caption: 'Fläche = Punkte, Farbe = Rasse',
+      legend: 'Rassen',
+      summary: (n: N, top: string, topShare: N, ownShare: N) =>
+        `Größe der ${n} Imperien nach Punkten: ${top} hat den größten Anteil mit ${topShare}, dein Anteil beträgt ${ownShare}`,
+      rankPoints: (rank: N, points: N) => `${rank}. Platz · ${points} P.`,
+      pointsShare: (points: N, share: N) => `${points} Punkte (${share})`,
+    },
     note: 'Punkte ergeben sich aus Quadranten, Einrichtungen und Schiffen (auch unterwegs). Gleiche Punkte teilen sich einen Platz; der Rückstand bezieht sich auf das nächstbessere Imperium.',
   },
 
@@ -566,6 +574,13 @@ export const de = {
     version: (version: string, date: string) => `Version ${version} · ${date}`,
     latest: 'aktuell',
     entries: {
+      '0.13.0': {
+        title: 'Imperien als Treemap',
+        items: [
+          'Die Rangliste zeigt alle Imperien als Kacheln: Je mehr Punkte, desto größer die Kachel. Die Farbe steht für die Rasse.',
+          'Dein Imperium ist umrandet. Zeig oder tippe auf eine Kachel, um Platz, Rasse und Punkteanteil zu sehen.',
+        ],
+      },
       '0.12.0': {
         title: 'Kursgraph',
         items: [

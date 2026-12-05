@@ -350,6 +350,41 @@ test('Spionage, Angriff und Kampfbericht', async ({ page }) => {
   await page.screenshot({ path: 'e2e-screenshots/13-berichte.png', fullPage: true });
 });
 
+test('Rangliste: Treemap mit Kachel je Imperium, eigenes umrandet, Tooltip und Legende', async ({ page }) => {
+  await startGame(page);
+  await tab(page, 'Rangliste').click();
+  const map = page.locator('.empire-treemap');
+  const tiles = map.locator('g.tile');
+  await expect(tiles).toHaveCount(4);
+  await expect(map.getByRole('img')).toHaveAttribute('aria-label', /^Größe der 4 Imperien nach Punkten: .+ hat den größten Anteil mit [\d,]+ %, dein Anteil beträgt [\d,]+ %$/);
+
+  // Flächen absteigend wie die Tabelle; Kachelfarbe = Fraktionsfarbe
+  const areas = await tiles.locator('rect.fill').evaluateAll((rects) =>
+    rects.map((r) => Number(r.getAttribute('width')) * Number(r.getAttribute('height'))),
+  );
+  expect(areas).toEqual([...areas].sort((a, b) => b - a));
+  await expect(map.locator('rect.race-fill-drakonid').first()).toHaveCSS('fill', 'rgb(255, 143, 90)');
+
+  // Eigenes Imperium: Rahmen und Beschriftung
+  const own = map.locator('g.tile.own');
+  await expect(own).toHaveCount(1);
+  await expect(own.locator('rect.own-ring')).toHaveCount(1);
+  await expect(own.locator('text.label').first()).toContainText('E2E-Imperium · Du');
+
+  // Tooltip beim Zeigen
+  await own.locator('rect.fill').hover();
+  await expect(map.locator('.chart-tooltip')).toContainText('E2E-Imperium');
+  await expect(map.locator('.chart-tooltip')).toContainText(/Drakoniden · [\d.]+ Punkte \([\d,]+ %\)/);
+  await page.screenshot({ path: 'e2e-screenshots/51-rangliste-treemap.png' });
+  await page.mouse.move(0, 0);
+  await expect(map.locator('.chart-tooltip')).toHaveCount(0);
+
+  // Legende nennt jede vorkommende Rasse mit Farbfeld
+  const legend = map.getByRole('list', { name: 'Rassen' }).locator('li');
+  expect(await legend.count()).toBeGreaterThan(0);
+  await expect(legend.filter({ hasText: 'Drakoniden' }).locator('.swatch')).toHaveCSS('background-color', 'rgb(255, 143, 90)');
+});
+
 test('Rangliste: alle Imperien nach Punkten, eigenes hervorgehoben', async ({ page }) => {
   await startGame(page);
   await tab(page, 'Rangliste').click();

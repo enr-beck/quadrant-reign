@@ -4,6 +4,19 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Every completed phase from [planning/plan.md](planning/plan.md) is a version `0.<phase>.0`. Smaller changes between two phases belong to the previous version. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.13.0] - 2026-12-05
+
+### Added
+- **Empire treemap** above the ranking table: a cushion treemap with one tile per empire.
+  - The area is proportional to the score and the colour shows the race. Cushion shading separates the tiles.
+  - Your own empire is outlined and labelled.
+  - Pointing at or tapping a tile shows a tooltip with rank, race and share of points.
+  - A legend lists the races, and an accessible summary names the largest empire and your share. The ranking table below serves as the table view.
+
+### Technical
+- Squarified layout as a pure function (`apps/web/src/components/treemap.ts`). It uses public player view data only, so quadrant counts of other empires stay hidden.
+- New theme variables `--cushion-light` and `--cushion-shadow`. Width measurement for SVG charts is shared via `useElementWidth`.
+
 ## [0.12.0] - 2026-12-05
 
 ### Added

@@ -36,6 +36,8 @@ export const THEME_VARIABLES = [
   'race-drakonid',
   'race-elonid',
   'race-collective',
+  'cushion-light',
+  'cushion-shadow',
 ] as const;
 
 export type ThemeVariable = (typeof THEME_VARIABLES)[number];
@@ -78,6 +80,8 @@ export const THEMES: Record<ThemeId, Theme> = {
       'race-drakonid': '#ff8f5a',
       'race-elonid': '#c79bff',
       'race-collective': '#e6c84f',
+      'cushion-light': 'rgba(255, 255, 255, 0.45)',
+      'cushion-shadow': 'rgba(0, 0, 0, 0.55)',
     },
   },
   terminal: {
@@ -111,6 +115,8 @@ export const THEMES: Record<ThemeId, Theme> = {
       'race-drakonid': '#ff8f5a',
       'race-elonid': '#d0a3ff',
       'race-collective': '#e6c84f',
+      'cushion-light': 'rgba(255, 255, 255, 0.45)',
+      'cushion-shadow': 'rgba(0, 0, 0, 0.55)',
     },
   },
   imperial: {
@@ -144,6 +150,8 @@ export const THEMES: Record<ThemeId, Theme> = {
       'race-drakonid': '#ff8a4c',
       'race-elonid': '#cfa3ff',
       'race-collective': '#f2dc7a',
+      'cushion-light': 'rgba(255, 255, 255, 0.45)',
+      'cushion-shadow': 'rgba(0, 0, 0, 0.55)',
     },
   },
   light: {
@@ -177,6 +185,8 @@ export const THEMES: Record<ThemeId, Theme> = {
       'race-drakonid': '#c2410c',
       'race-elonid': '#7b3fc4',
       'race-collective': '#a16207',
+      'cushion-light': 'rgba(255, 255, 255, 0.4)',
+      'cushion-shadow': 'rgba(0, 0, 0, 0.4)',
     },
   },
 };

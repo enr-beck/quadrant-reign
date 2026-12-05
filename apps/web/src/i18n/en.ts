@@ -477,6 +477,14 @@ export const en: Messages = {
     you: 'You',
     ai: 'AI',
     protectedUntil: (n: N) => `Newbie protection until tick ${n}`,
+    treemap: {
+      caption: 'Area = score, colour = race',
+      legend: 'Races',
+      summary: (n: N, top: string, topShare: N, ownShare: N) =>
+        `Size of the ${n} empires by score: ${top} has the largest share with ${topShare}, your share is ${ownShare}`,
+      rankPoints: (rank: N, points: N) => `#${rank} · ${points} pts`,
+      pointsShare: (points: N, share: N) => `${points} points (${share})`,
+    },
     note: 'Score comes from quadrants, facilities and ships (including those under way). Equal scores share a rank; "behind" refers to the next better empire.',
   },
 
@@ -535,6 +543,13 @@ export const en: Messages = {
     version: (version: string, date: string) => `Version ${version} · ${date}`,
     latest: 'current',
     entries: {
+      '0.13.0': {
+        title: 'Empires as a treemap',
+        items: [
+          'The ranking shows all empires as tiles: the more points, the bigger the tile. The colour stands for the race.',
+          'Your empire is outlined. Point at or tap a tile to see its rank, race and share of points.',
+        ],
+      },
       '0.12.0': {
         title: 'Price chart',
         items: [

@@ -117,6 +117,17 @@ describe('Ansichten rendern ohne Fehler', () => {
     expect(html.match(/<td class="num" data-label="Schlusskurs">/g)).toHaveLength(history.length);
   });
 
+  it('Rangliste: Treemap mit einer Kachel je Imperium, eigenes umrandet, Legende', () => {
+    const html = renderToStaticMarkup(<Ranking game={game} />);
+    const n = Object.keys(game.view.empires).length;
+    expect(html.match(/<g class="tile[^"]*" data-empire=/g)).toHaveLength(n);
+    expect(html.match(/<g class="tile own" data-empire="([^"]+)"/)![1]).toBe(game.view.playerId);
+    expect(html).toContain('class="own-ring"');
+    expect(html).toMatch(/role="img" aria-label="Größe der \d+ Imperien nach Punkten: /);
+    expect(html).toContain('<ul aria-label="Rassen">');
+    expect(html).toContain('<radialGradient');
+  });
+
   it('Rangliste: alle Imperien, eigenes hervorgehoben, Plätze aufsteigend', () => {
     const html = renderToStaticMarkup(<Ranking game={game} />);
     const rows = html.match(/<tr[ >]/g)!.length - 1; // ohne Kopfzeile

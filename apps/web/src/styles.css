@@ -28,6 +28,8 @@
   --race-drakonid: #ff8f5a;
   --race-elonid: #c79bff;
   --race-collective: #e6c84f;
+  --cushion-light: rgba(255, 255, 255, 0.45);
+  --cushion-shadow: rgba(0, 0, 0, 0.55);
   color-scheme: dark;
   font-family: ui-monospace, 'Cascadia Mono', 'JetBrains Mono', Consolas, monospace;
   font-size: 14px;
@@ -265,3 +267,22 @@ mark { background: var(--highlight-row); color: var(--accent-strong); border-rad
 }
 .chart-table summary { cursor: pointer; color: var(--dim); min-height: 40px; display: flex; align-items: center; }
 .chart-table table { max-width: 20rem; }
+
+/* Imperien als Cushion-Treemap (Rangliste) */
+.empire-treemap { margin: 0 0 1rem; }
+.race-fill-terran { fill: var(--race-terran); background: var(--race-terran); }
+.race-fill-drakonid { fill: var(--race-drakonid); background: var(--race-drakonid); }
+.race-fill-elonid { fill: var(--race-elonid); background: var(--race-elonid); }
+.race-fill-collective { fill: var(--race-collective); background: var(--race-collective); }
+.cushion-light { stop-color: var(--cushion-light); }
+.cushion-clear { stop-color: var(--cushion-light); stop-opacity: 0; }
+.cushion-shadow { stop-color: var(--cushion-shadow); }
+.empire-treemap .cushion { pointer-events: none; }
+.empire-treemap .own-ring { fill: none; stroke: var(--text); stroke-width: 3; pointer-events: none; }
+.empire-treemap .tile.hovered .fill { filter: brightness(1.15); }
+.empire-treemap .label { fill: var(--bg); font-size: 12px; font-weight: 600; pointer-events: none; }
+.empire-treemap .label.points { font-weight: 400; }
+.treemap-legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; align-items: center; margin-top: 0.4rem; }
+.treemap-legend ul { display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; list-style: none; margin: 0; padding: 0; }
+.treemap-legend li { display: inline-flex; align-items: center; gap: 0.35rem; }
+.treemap-legend .swatch { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 2px; }

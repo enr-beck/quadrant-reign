@@ -166,8 +166,13 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 
 - Der Spielkern speichert den Schlusskurs der letzten Ticks; der Markt-Reiter zeigt ihn als Liniendiagramm.
 
-### Phase 13: Benutzerkonten ⏳ (geplant, Voraussetzung für Phase 14)
-> Detailplan wird bei Beginn als `phase-13-accounts.md` angelegt.
+### Phase 13: Imperien als Cushion-Treemap ✅ (abgeschlossen 2026-12-05)
+> Detailplan & Stand: [phase-13-treemap.md](phase-13-treemap.md)
+
+- Die Rangliste zeigt über der Tabelle alle Imperien als Cushion-Treemap: Die Fläche entspricht den Punkten, die Farbe der Rasse.
+
+### Phase 14: Benutzerkonten ⏳ (geplant, Voraussetzung für Phase 15)
+> Detailplan wird bei Beginn als `phase-14-accounts.md` angelegt.
 
 - Registrierung und Anmeldung (E-Mail + Passwort, Passwort-Hash mit scrypt/argon2), E-Mail-Bestätigung, Passwort vergessen.
 - Imperien gehören einem Konto statt einem Token; bestehende Token-Imperien lassen sich mit einem Konto verknüpfen. Anmeldung auf mehreren Geräten.
@@ -175,8 +180,8 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 - Datenschutz von Anfang an: Datensparsamkeit, Konto löschen, Datenexport (DSGVO).
 - Persistenz voraussichtlich mit einer Datenbank statt JSON-Datei (Konten, Sitzungen, später Zahlungen).
 
-### Phase 14: Premium-Account (Monetarisierung) ⏳ (geplant)
-> Detailplan wird bei Beginn als `phase-14-premium.md` angelegt.
+### Phase 15: Premium-Account (Monetarisierung) ⏳ (geplant)
+> Detailplan wird bei Beginn als `phase-15-premium.md` angelegt.
 
 **Ziel:** Ein kostenpflichtiger Premium-Status pro Konto, der zusätzliche Funktionen freischaltet. Bezahlt wird wahlweise als **Monatsabo** oder **tageweise** (z. B. Pässe für 1, 7 oder 30 Tage).
 
@@ -222,7 +227,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 ---
 
 ### Ideen-Backlog (Stand 2026-12-05, noch keine Phasen)
-Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer und eine eigene Plan-Datei. E setzt Phase 13 (Konten) voraus, ebenso der Handel zwischen Spielern in D.
+Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer und eine eigene Plan-Datei. E setzt Phase 14 (Konten) voraus, ebenso der Handel zwischen Spielern in D.
 
 **A. Balancing & KI** – umgesetzt als Phase 7.
 
@@ -234,7 +239,7 @@ Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer
 - Kursverlauf als Graph im Markt-Reiter – umgesetzt als Phase 12.
 - Später vielleicht Aktien bzw. Anteile an Imperien. Spieler handeln dabei untereinander, das braucht einen Online-Betrieb und Schutz gegen Missbrauch (Ressourcen an Zweitkonten verschieben).
 
-**E. Soziales (nach Phase 13)**
+**E. Soziales (nach Phase 14)**
 - Allianzen/Gilden: gründen, einladen, verlassen, Rollen. Allianzmitglieder sind gegenseitig nicht angreifbar.
 - Racherecht:
   - Wer angegriffen wurde, darf den Angreifer für eine begrenzte Zeit auch außerhalb des Punktekorridors angreifen.
@@ -254,14 +259,14 @@ Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer
 - Die Tickzeit ist schon heute Serverkonfiguration (`TICK_SECONDS`). Dazu kommen:
   - eine Serverauswahl im Web, mit Name, Tempo und Spielerzahl je Welt
   - eventuell je Welt eigene Werte wie Anfängerschutz oder Bauzeiten in Ticks. Dafür müsste ein Teil des Balancings je Welt konfigurierbar werden und nicht nur in `constants.ts` stehen.
-- Mit Konten (Phase 13) kann ein Konto in mehreren Welten je ein Imperium haben.
+- Mit Konten (Phase 14) kann ein Konto in mehreren Welten je ein Imperium haben.
 
 **G. Dokumentation & Changelog** – umgesetzt als Phase 11.
 - `README.md` im Projektwurzelverzeichnis: Spielidee, Aufbau des Monorepos, Installation, Start (Einzelspiel, Server), Tests.
 - `CHANGELOG.md` im Projektwurzelverzeichnis mit den Änderungen je Version bzw. Phase.
 - Changelog im Spiel: eine Ansicht „Neuigkeiten“ mit den Änderungen, eventuell mit Hinweis nach einem Update. Die Texte kommen wie alle Anzeigetexte über die Sprachdateien.
 
-**H. Visualisierung**
+**H. Visualisierung** – Cushion-Treemap umgesetzt als Phase 13 (in der Rangliste).
 - Größe der Imperien als Cushion-Treemap, etwa in der Galaxie oder der Rangliste:
   - Jedes Imperium ist eine Kachel. Ihre Fläche entspricht seinen Punkten.
   - Die Farbe zeigt die Rasse (Fraktionsfarben aus Phase 8).
@@ -272,8 +277,8 @@ Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer
   - Es braucht eine Tabellenansicht als Alternative und Beschriftungen, damit Größe und Rasse nicht nur über Fläche und Farbe erkennbar sind.
 
 **Bereits woanders eingeplant**
-- Datenbank: Sie kommt mit Phase 13 (Konten, Sitzungen), voraussichtlich zuerst SQLite und später bei Bedarf PostgreSQL. Den Spielstand dorthin zu übernehmen, entscheidet sich dann.
-- Bau-/Annex-Warteschlange als Premium-Funktion: Sie steht in Phase 14.
+- Datenbank: Sie kommt mit Phase 14 (Konten, Sitzungen), voraussichtlich zuerst SQLite und später bei Bedarf PostgreSQL. Den Spielstand dorthin zu übernehmen, entscheidet sich dann.
+- Bau-/Annex-Warteschlange als Premium-Funktion: Sie steht in Phase 15.
 
 ---
 

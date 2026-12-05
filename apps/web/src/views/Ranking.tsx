@@ -1,4 +1,5 @@
 import { getRanking, isNewbieProtected } from '@quadrant-reign/game-core';
+import { EmpireTreemap } from '../components/EmpireTreemap';
 import { Panel } from '../components/ui';
 import type { GameApi } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
@@ -17,6 +18,7 @@ export function Ranking({ game }: { game: GameApi }) {
         title={t.title}
         aside={own && <span className="dim">{t.ownRank(fmt(own.rank), fmt(ranking.length))}</span>}
       >
+        <EmpireTreemap ranking={ranking} playerId={view.playerId} />
         <table className="data ranking">
           <thead>
             <tr>

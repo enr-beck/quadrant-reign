@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { useState, type PointerEvent } from 'react';
 import { useI18n } from '../i18n/I18nContext';
+import { useElementWidth } from './useElementWidth';
 
 /** Darstellung des Diagramms – reine Layoutwerte, kein Balancing. */
 const HEIGHT = 200;
@@ -37,17 +38,8 @@ function yScale(values: readonly number[]) {
 export function PriceChart({ history, lastTick, basePrice }: Props) {
   const { m, fmt, fmtPrice } = useI18n();
   const t = m.market.chart;
-  const box = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(DEFAULT_WIDTH);
+  const [box, width] = useElementWidth<HTMLDivElement>(DEFAULT_WIDTH);
   const [hover, setHover] = useState<number | null>(null);
-
-  useEffect(() => {
-    const el = box.current;
-    if (!el || typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(([entry]) => entry && setWidth(Math.max(200, Math.round(entry.contentRect.width))));
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
 
   const n = history.length;
   const firstTick = lastTick - (n - 1);
