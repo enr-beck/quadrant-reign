@@ -13,6 +13,8 @@ Den vollständigen Fahrplan und alle Spielmechaniken findest du in `planning/pla
 - **`apps/web` (React + Vite Frontend):**
   - Darf aus `packages/game-core` importieren, enthält aber selbst **keine** Spielregeln, Formeln oder Balancing-Werte.
   - Persistenz (`localStorage`), Tick-Timer und UI-State gehören ausschließlich in `apps/web`.
+  - **Texte nur über die Sprachdateien:** Jeder sichtbare Text steht in `apps/web/src/i18n/de.ts` und `en.ts` (auch Namen von Rassen, Einrichtungen, Schiffen, Forschungen). `game-core` enthält keine Anzeigetexte, nur IDs und Zahlen.
+  - **Farben nur über Theme-Variablen:** keine festen Farbwerte in `styles.css` außerhalb von `:root`; neue Farben in `apps/web/src/theme/themes.ts` für alle Themes ergänzen.
 - **`apps/server` (Multiplayer, Node.js + `ws`, gestartet mit `tsx`):**
   - Nutzt exakt dieselben Funktionen (`validateAction`, `applyAction`, `advanceTick`) aus `packages/game-core`; Nachrichtenprotokoll liegt in `game-core/src/protocol.ts`.
   - Schickt Clients nur die gefilterte Spielersicht (`getPlayerView`), nie den vollen `GameState`.

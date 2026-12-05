@@ -107,6 +107,13 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 - Server hält autoritativen `GameState`, führt `advanceTick()` zeitgesteuert aus, validiert eingehende `PlayerAction`s und pusht `TICK_UPDATE`- und Report-Events per WebSocket an verbundene Clients.
 - Umgesetzt mit gefilterter Spielersicht (`PlayerView`) und Online-Modus im Web-Frontend.
 
+### Phase 5: Mehrsprachigkeit & Themes ✅ (abgeschlossen 2026-12-05)
+> Detailplan & Stand: [phase-5-i18n-themes.md](phase-5-i18n-themes.md)
+
+- Deutsch und Englisch (Standard nach Browsersprache), umschaltbar.
+- Vier Farbthemes: Retro-Sci-Fi Blau (Standard), Terminal Grün, Imperial Rot/Gold, Hell.
+- Auswahl auf dem Startbildschirm und im Spiel, gespeichert im Browser.
+
 ---
 
 ## 5. Arbeitsregeln für Claude Code
