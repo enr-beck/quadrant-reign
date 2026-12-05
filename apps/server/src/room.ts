@@ -4,6 +4,7 @@
  */
 import {
   addEmpire,
+  AI_EMPIRE_NAMES,
   advanceTick,
   applyAction,
   createInitialState,
@@ -48,20 +49,12 @@ export type JoinResult =
   | { ok: true; empireId: EmpireId; token: string; rejoined: boolean }
   | { ok: false; code: ProtocolErrorCode };
 
-/** Namen der KI-Imperien des Servers. */
-const AI_NAMES: Record<RaceId, string[]> = {
-  terran: ['Terranische Allianz', 'Liga von Sol'],
-  drakonid: ['Drakonisches Imperium', 'Klan der Glutschwingen'],
-  elonid: ['Elonidischer Bund', 'Rat der Schatten'],
-  collective: ['Das Kollektiv', 'Knoten Sieben'],
-};
-
 /** KI-Gegner reihum über alle Rassen. */
 export function aiPlayers(count: number): PlayerSetup[] {
   const players: PlayerSetup[] = [];
   for (let i = 0; i < count; i++) {
     const race = RACE_IDS[i % RACE_IDS.length]!;
-    const names = AI_NAMES[race];
+    const names = AI_EMPIRE_NAMES[race];
     const round = Math.floor(i / RACE_IDS.length);
     const base = names[round % names.length]!;
     const suffix = round >= names.length ? ` ${round + 1}` : '';

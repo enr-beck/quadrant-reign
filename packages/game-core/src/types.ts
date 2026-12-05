@@ -91,14 +91,11 @@ export interface RaceModifiers {
 
 export interface RaceDef {
   id: RaceId;
-  name: string;
-  description: string;
   modifiers: RaceModifiers;
 }
 
 export interface BuildingDef {
   id: BuildingId;
-  name: string;
   costCredits: number;
   costTitanium: number;
   buildTicks: number;
@@ -108,7 +105,6 @@ export interface ShipDef {
   id: ShipTypeId;
   race: RaceId;
   kind: ShipKind;
-  name: string;
   attack: number;
   defense: number;
   spyAttack: number;
@@ -120,9 +116,7 @@ export interface ShipDef {
 
 export interface ResearchDef {
   id: ResearchId;
-  name: string;
-  description: string;
-  /** Wirkung pro Level (Bedeutung je Forschung, siehe description) */
+  /** Wirkung pro Level (Bedeutung je Forschung; Anzeigetexte liegen im Frontend) */
   effectPerLevel: number;
 }
 

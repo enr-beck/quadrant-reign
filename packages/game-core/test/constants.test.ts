@@ -1,7 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { BUILDINGS, RACE_IDS, RACES, RESEARCH, SHIPS, SHIP_TYPE_IDS } from '../src/constants';
+import { AI_EMPIRE_NAMES, BUILDINGS, RACE_IDS, RACES, RESEARCH, SHIPS, SHIP_TYPE_IDS } from '../src/constants';
 
 describe('constants', () => {
+  it('enthält keine Anzeigetexte (Namen/Beschreibungen liegen im Frontend)', () => {
+    for (const defs of [RACES, BUILDINGS, SHIPS, RESEARCH]) {
+      for (const def of Object.values(defs)) {
+        expect(def).not.toHaveProperty('name');
+        expect(def).not.toHaveProperty('description');
+      }
+    }
+  });
+
+  it('jede Rasse hat mindestens einen KI-Namen, alle Namen sind eindeutig', () => {
+    const all = RACE_IDS.flatMap((r) => AI_EMPIRE_NAMES[r]);
+    expect(RACE_IDS.every((r) => AI_EMPIRE_NAMES[r].length > 0)).toBe(true);
+    expect(new Set(all).size).toBe(all.length);
+  });
+
   it('jede Rasse hat genau 4 Kampfschiffe und 1 Spionageschiff', () => {
     for (const race of RACE_IDS) {
       const ships = SHIP_TYPE_IDS.map((id) => SHIPS[id]).filter((s) => s.race === race);

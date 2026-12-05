@@ -57,8 +57,6 @@ const NO_MODIFIERS: RaceModifiers = {
 export const RACES: Readonly<Record<RaceId, RaceDef>> = {
   terran: {
     id: 'terran',
-    name: 'Terraner',
-    description: 'Ausgewogen mit starker Wirtschaft.',
     modifiers: {
       ...NO_MODIFIERS,
       defense: 0.25,
@@ -69,8 +67,6 @@ export const RACES: Readonly<Record<RaceId, RaceDef>> = {
   },
   drakonid: {
     id: 'drakonid',
-    name: 'Drakoniden',
-    description: 'Offensive Kriegerrasse.',
     modifiers: {
       ...NO_MODIFIERS,
       attack: 0.4,
@@ -81,8 +77,6 @@ export const RACES: Readonly<Record<RaceId, RaceDef>> = {
   },
   elonid: {
     id: 'elonid',
-    name: 'Eloniden',
-    description: 'Meister der Spionage.',
     modifiers: {
       ...NO_MODIFIERS,
       spyAttack: 0.25,
@@ -94,8 +88,6 @@ export const RACES: Readonly<Record<RaceId, RaceDef>> = {
   },
   collective: {
     id: 'collective',
-    name: 'Tech-Kollektiv',
-    description: 'Masse und günstiger Bau.',
     modifiers: {
       ...NO_MODIFIERS,
       combatShipCost: -0.35,
@@ -112,35 +104,30 @@ export const RACES: Readonly<Record<RaceId, RaceDef>> = {
 export const BUILDINGS: Readonly<Record<BuildingId, BuildingDef>> = {
   spaceport: {
     id: 'spaceport',
-    name: 'Weltraumhafen',
     costCredits: 2_000,
     costTitanium: 100,
     buildTicks: 3,
   },
   titaniumMine: {
     id: 'titaniumMine',
-    name: 'Titanium-Mine',
     costCredits: 2_500,
     costTitanium: 0,
     buildTicks: 3,
   },
   dock: {
     id: 'dock',
-    name: 'Dock',
     costCredits: 1_500,
     costTitanium: 300,
     buildTicks: 2,
   },
   scoutStation: {
     id: 'scoutStation',
-    name: 'Späher-Station',
     costCredits: 3_000,
     costTitanium: 400,
     buildTicks: 4,
   },
   constructionHall: {
     id: 'constructionHall',
-    name: 'Konstruktionshalle',
     costCredits: 3_000,
     costTitanium: 500,
     buildTicks: 4,
@@ -177,14 +164,14 @@ export const ANNEX_COST_PER_QUADRANT = 20;
 // Schiffe (je Rasse 4 Kampfschiffe + 1 Spionageschiff)
 // ---------------------------------------------------------------------------
 
-type ShipStats = Omit<ShipDef, 'id' | 'race' | 'kind' | 'name'>;
+type ShipStats = Omit<ShipDef, 'id' | 'race' | 'kind'>;
 
-function combat(id: ShipTypeId, race: RaceId, name: string, stats: ShipStats): ShipDef {
-  return { id, race, kind: 'combat', name, ...stats };
+function combat(id: ShipTypeId, race: RaceId, stats: ShipStats): ShipDef {
+  return { id, race, kind: 'combat', ...stats };
 }
 
-function spy(id: ShipTypeId, race: RaceId, name: string, stats: ShipStats): ShipDef {
-  return { id, race, kind: 'spy', name, ...stats };
+function spy(id: ShipTypeId, race: RaceId, stats: ShipStats): ShipDef {
+  return { id, race, kind: 'spy', ...stats };
 }
 
 const NO_SPY = { spyAttack: 0, spyDefense: 0 };
@@ -192,70 +179,70 @@ const NO_COMBAT = { attack: 0, defense: 0 };
 
 export const SHIPS: Readonly<Record<ShipTypeId, ShipDef>> = {
   // Terraner – ausgewogen
-  terranPatrolFighter: combat('terranPatrolFighter', 'terran', 'Patrouillenjäger', {
+  terranPatrolFighter: combat('terranPatrolFighter', 'terran', {
     attack: 4, defense: 4, ...NO_SPY, costCredits: 1_500, costTitanium: 100, buildTicks: 2,
   }),
-  terranFrigate: combat('terranFrigate', 'terran', 'Geleitfregatte', {
+  terranFrigate: combat('terranFrigate', 'terran', {
     attack: 9, defense: 10, ...NO_SPY, costCredits: 4_000, costTitanium: 400, buildTicks: 4,
   }),
-  terranDestroyer: combat('terranDestroyer', 'terran', 'Zerstörer', {
+  terranDestroyer: combat('terranDestroyer', 'terran', {
     attack: 20, defense: 20, ...NO_SPY, costCredits: 9_000, costTitanium: 1_000, buildTicks: 6,
   }),
-  terranBattlecruiser: combat('terranBattlecruiser', 'terran', 'Schlachtkreuzer', {
+  terranBattlecruiser: combat('terranBattlecruiser', 'terran', {
     attack: 45, defense: 45, ...NO_SPY, costCredits: 20_000, costTitanium: 2_500, buildTicks: 8,
   }),
-  terranShadowRunner: spy('terranShadowRunner', 'terran', 'Schattenläufer', {
+  terranShadowRunner: spy('terranShadowRunner', 'terran', {
     ...NO_COMBAT, spyAttack: 5, spyDefense: 5, costCredits: 2_500, costTitanium: 200, buildTicks: 3,
   }),
 
   // Drakoniden – angriffsstark
-  drakonidClawFighter: combat('drakonidClawFighter', 'drakonid', 'Klauenjäger', {
+  drakonidClawFighter: combat('drakonidClawFighter', 'drakonid', {
     attack: 6, defense: 3, ...NO_SPY, costCredits: 1_600, costTitanium: 120, buildTicks: 2,
   }),
-  drakonidScaleFrigate: combat('drakonidScaleFrigate', 'drakonid', 'Schuppenfregatte', {
+  drakonidScaleFrigate: combat('drakonidScaleFrigate', 'drakonid', {
     attack: 12, defense: 8, ...NO_SPY, costCredits: 4_200, costTitanium: 450, buildTicks: 4,
   }),
-  drakonidFlameCruiser: combat('drakonidFlameCruiser', 'drakonid', 'Flammenkreuzer', {
+  drakonidFlameCruiser: combat('drakonidFlameCruiser', 'drakonid', {
     attack: 26, defense: 16, ...NO_SPY, costCredits: 9_500, costTitanium: 1_100, buildTicks: 6,
   }),
-  drakonidWyrmDreadnought: combat('drakonidWyrmDreadnought', 'drakonid', 'Lindwurm-Schlachtschiff', {
+  drakonidWyrmDreadnought: combat('drakonidWyrmDreadnought', 'drakonid', {
     attack: 58, defense: 36, ...NO_SPY, costCredits: 21_000, costTitanium: 2_700, buildTicks: 8,
   }),
-  drakonidMistStalker: spy('drakonidMistStalker', 'drakonid', 'Nebelpirscher', {
+  drakonidMistStalker: spy('drakonidMistStalker', 'drakonid', {
     ...NO_COMBAT, spyAttack: 4, spyDefense: 4, costCredits: 2_500, costTitanium: 200, buildTicks: 3,
   }),
 
   // Eloniden – leichte Kampfschiffe, starke Spionage
-  elonidLightGlider: combat('elonidLightGlider', 'elonid', 'Lichtgleiter', {
+  elonidLightGlider: combat('elonidLightGlider', 'elonid', {
     attack: 3, defense: 4, ...NO_SPY, costCredits: 1_400, costTitanium: 90, buildTicks: 2,
   }),
-  elonidPrismFrigate: combat('elonidPrismFrigate', 'elonid', 'Prismafregatte', {
+  elonidPrismFrigate: combat('elonidPrismFrigate', 'elonid', {
     attack: 8, defense: 9, ...NO_SPY, costCredits: 3_800, costTitanium: 380, buildTicks: 4,
   }),
-  elonidSpectralCruiser: combat('elonidSpectralCruiser', 'elonid', 'Spektralkreuzer', {
+  elonidSpectralCruiser: combat('elonidSpectralCruiser', 'elonid', {
     attack: 18, defense: 19, ...NO_SPY, costCredits: 8_600, costTitanium: 950, buildTicks: 6,
   }),
-  elonidStarArk: combat('elonidStarArk', 'elonid', 'Sternenarche', {
+  elonidStarArk: combat('elonidStarArk', 'elonid', {
     attack: 40, defense: 42, ...NO_SPY, costCredits: 19_000, costTitanium: 2_400, buildTicks: 8,
   }),
-  elonidWhisperScout: spy('elonidWhisperScout', 'elonid', 'Flüsterkundschafter', {
+  elonidWhisperScout: spy('elonidWhisperScout', 'elonid', {
     ...NO_COMBAT, spyAttack: 7, spyDefense: 6, costCredits: 2_500, costTitanium: 200, buildTicks: 3,
   }),
 
   // Tech-Kollektiv – schwächere Einzelschiffe, dafür billig (Rassenrabatt)
-  collectiveDrone: combat('collectiveDrone', 'collective', 'Arbeitsdrohne', {
+  collectiveDrone: combat('collectiveDrone', 'collective', {
     attack: 3, defense: 3, ...NO_SPY, costCredits: 1_500, costTitanium: 100, buildTicks: 2,
   }),
-  collectiveSwarmFighter: combat('collectiveSwarmFighter', 'collective', 'Schwarmjäger', {
+  collectiveSwarmFighter: combat('collectiveSwarmFighter', 'collective', {
     attack: 7, defense: 7, ...NO_SPY, costCredits: 4_000, costTitanium: 400, buildTicks: 4,
   }),
-  collectiveMonolith: combat('collectiveMonolith', 'collective', 'Monolith', {
+  collectiveMonolith: combat('collectiveMonolith', 'collective', {
     attack: 15, defense: 17, ...NO_SPY, costCredits: 9_000, costTitanium: 1_000, buildTicks: 6,
   }),
-  collectiveConstructColossus: combat('collectiveConstructColossus', 'collective', 'Konstrukt-Koloss', {
+  collectiveConstructColossus: combat('collectiveConstructColossus', 'collective', {
     attack: 34, defense: 38, ...NO_SPY, costCredits: 20_000, costTitanium: 2_500, buildTicks: 8,
   }),
-  collectiveProbeNode: spy('collectiveProbeNode', 'collective', 'Sondenknoten', {
+  collectiveProbeNode: spy('collectiveProbeNode', 'collective', {
     ...NO_COMBAT, spyAttack: 4, spyDefense: 5, costCredits: 2_500, costTitanium: 200, buildTicks: 3,
   }),
 };
@@ -272,44 +259,30 @@ export const RESEARCH_DURATION_TICKS = 12;
 export const RESEARCH: Readonly<Record<ResearchId, ResearchDef>> = {
   weaponTech: {
     id: 'weaponTech',
-    name: 'Waffentechnologie',
-    description: '+4 % Angriff pro Level',
     effectPerLevel: 0.04,
   },
   defenseBelt: {
     id: 'defenseBelt',
-    name: 'Verteidigungsgürtel',
-    description: '+4 % Verteidigung pro Level',
     effectPerLevel: 0.04,
   },
   reinforcedShields: {
     id: 'reinforcedShields',
-    name: 'Verstärkte Schilde',
-    description: '−4 % Kampfverluste pro Level',
     effectPerLevel: 0.04,
   },
   economicDevelopment: {
     id: 'economicDevelopment',
-    name: 'Wirtschaftsentwicklung',
-    description: '+5 % Hafen-Einnahmen pro Level',
     effectPerLevel: 0.05,
   },
   deepDrilling: {
     id: 'deepDrilling',
-    name: 'Tiefenbohrer',
-    description: '+5 % Minen-Einnahmen pro Level',
     effectPerLevel: 0.05,
   },
   modularShipyards: {
     id: 'modularShipyards',
-    name: 'Modulare Werften',
-    description: '−1 Tick Schiffsbauzeit pro Level',
     effectPerLevel: 1,
   },
   extendedCapacity: {
     id: 'extendedCapacity',
-    name: 'Erweiterte Planetenkapazität',
-    description: '+1 Schiffskapazität pro Quadrant und Level',
     effectPerLevel: 1,
   },
 };
@@ -472,3 +445,14 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
 
 /** Maximale Länge eines Imperiumsnamens (nach Bereinigung) */
 export const MAX_EMPIRE_NAME_LENGTH = 40;
+
+/**
+ * Namen der KI-Imperien je Rasse. Sprachneutrale Eigennamen: Imperiumsnamen sind Spieldaten,
+ * die alle Spieler gleich sehen, und werden nicht übersetzt.
+ */
+export const AI_EMPIRE_NAMES: Readonly<Record<RaceId, readonly string[]>> = {
+  terran: ['Sol Concordia', 'Unio Terrae'],
+  drakonid: ['Draconis Ignis', 'Khar Vossrak'],
+  elonid: ['Elonis Umbra', 'Velathen'],
+  collective: ['Nexus Septem', 'Synthex'],
+};
