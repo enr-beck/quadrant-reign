@@ -114,6 +114,12 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 - Vier Farbthemes: Retro-Sci-Fi Blau (Standard), Terminal Grün, Imperial Rot/Gold, Hell.
 - Auswahl auf dem Startbildschirm und im Spiel, gespeichert im Browser.
 
+### Phase 6: Absicherung des Online-Modus ✅ (abgeschlossen 2026-12-05)
+> Detailplan & Stand: [phase-6-server-security.md](phase-6-server-security.md)
+
+- Origin-Prüfung, Verbindungs- und Nachrichtenlimits, Beitrittslimit pro IP, Heartbeat.
+- Tokens nur gehasht gespeichert; TLS direkt im Server oder hinter einem Reverse-Proxy.
+
 ---
 
 ## 5. Arbeitsregeln für Claude Code

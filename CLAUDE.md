@@ -19,6 +19,7 @@ Den vollständigen Fahrplan und alle Spielmechaniken findest du in `planning/pla
   - Nutzt exakt dieselben Funktionen (`validateAction`, `applyAction`, `advanceTick`) aus `packages/game-core`; Nachrichtenprotokoll liegt in `game-core/src/protocol.ts`.
   - Schickt Clients nur die gefilterte Spielersicht (`getPlayerView`), nie den vollen `GameState`.
   - Start: `npm run server` (Konfiguration über Umgebungsvariablen, siehe `apps/server/src/config.ts`).
+  - Schutzmaßnahmen (Origin-Prüfung, Verbindungs-/Nachrichten-/Beitrittslimits, Heartbeat) liegen in `apps/server/src/security.ts`; diese Betriebsgrenzen sind Serverkonfiguration, nicht Balancing in `constants.ts`. Tokens werden nur als Hash gespeichert.
 
 ## Code-Konventionen
 - **TypeScript:** `strict: true`, kein `any` ohne explizite Begründung.

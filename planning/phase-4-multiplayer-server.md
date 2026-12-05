@@ -154,9 +154,9 @@ TICK_SECONDS=5 PORT=9000 npm run server   # Beispiel mit Umgebungsvariablen
 - `tickNow()` am Server dient nur den Tests.
 
 ## 6. Offene Punkte / Für spätere Phasen vorgemerkt
-- Rate-Limiting, Origin-Prüfung, TLS, Accounts (vor einem öffentlichen Deployment nötig)
+- ~~Rate-Limiting, Origin-Prüfung, TLS~~ → erledigt in [Phase 6](phase-6-server-security.md); Accounts weiterhin offen
 - Mehrere Partien / Lobby
 - Spätstarter beginnen mit Startwerten (evtl. Aufholbonus)
-- Token liegt im Klartext in der Speicherdatei und im `localStorage` (für ein öffentliches Spiel gehasht speichern)
+- ~~Token im Klartext in der Speicherdatei~~ → in Phase 6 nur noch als Hash gespeichert; im `localStorage` des Spielers liegt es weiterhin (nötig zum Wiederverbinden)
 - Inaktive Spieler bleiben dauerhaft in der Partie
 - Bei jeder Aktion bekommen alle Spieler eine neue Sicht (E11) – bei vielen Spielern auf Betroffene beschränken
