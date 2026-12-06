@@ -282,7 +282,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 - Neue Bonusarten: kürzere Bau- und Flugzeiten, Recycling, mehr gegnerische Verluste, mehr Beute beim Diebstahl. Angriffe dauern 20 Ticks je Richtung.
 - Vorlage: alte Spieldokumentation in `planning/reference/` (nicht im Repo). Boni ohne passende Mechanik (z. B. getarnte Angriffe) folgen nach einem Brainstorming.
 
-### Phase 33: Admin – Angriffe und Spionage nachvollziehen 🚧 (in Arbeit, freigegeben 2026-12-06)
+### Phase 33: Admin – Angriffe und Spionage nachvollziehen ✅ (abgeschlossen 2026-12-06)
 > Detailplan & Stand: [phase-33-admin-hostility.md](phase-33-admin-hostility.md)
 
 - Dauerhaftes Protokoll aller Angriffe und Spionagemissionen auf dem Server (Täter, Ziel, Art, Ergebnis, Tick, Uhrzeit). Es wird aus den vorhandenen Ereignissen gespeist und ist nicht auf 100 Ereignisse je Imperium begrenzt.

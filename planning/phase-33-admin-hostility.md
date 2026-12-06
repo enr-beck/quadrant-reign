@@ -1,6 +1,6 @@
 # Phase 33: Admin – Angriffe und Spionage nachvollziehen
 
-> Übersicht: [plan.md](plan.md) · Stand: 🚧 in Arbeit (freigegeben 2026-12-06)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ abgeschlossen (0.33.0)
 
 ## Ziel & Scope
 Wunsch des Users vom 2026-12-06: In der Admin-Ansicht nachsehen können, **wer ein bestimmtes Imperium angegriffen, ausspioniert, bestohlen oder sabotiert hat**.
@@ -67,7 +67,7 @@ Heute geht das nur von Hand über `state.events` in `data/game.json`. Das hat dr
 - [x] AP2 – Server: `hostility.db` (Tabelle, Indizes, `HOSTILITY_FILE`, `HOSTILITY_KEEP_DAYS`), Erfassung nach Aktion und Tick, Abgleich mit dem Spielstand beim Start, stündliches Aufräumen, Sicherungen, Anfrage mit Filtern und Seiten, Admin-Prüfung; Tests (auch Abgleich nach simuliertem Absturz)
 - [x] AP3 – Web: Bereich „Angriffe & Spionage“, Filter, Nachladen, anfliegende Flotten, Abschnitt im Editor, Texte, Styles
 - [x] AP4 – Tests: Render- und Reducer-Tests, Playwright (Desktop und `mobile.spec.ts`), Screenshots prüfen
-- [ ] AP5 – Version 0.33.0, Changelog, Neuigkeiten, Plan (README schon in AP2)
+- [x] AP5 – Version 0.33.0, Changelog, Neuigkeiten, Plan (README schon in AP2)
 
 ## Statuslog
 | Datum | Schritt | Typecheck | Tests |
@@ -78,6 +78,7 @@ Heute geht das nur von Hand über `state.events` in `data/game.json`. Das hat dr
 | 2026-12-06 | AP1 – game-core: `getHostileActions`, `matchesHostileFilter`, `incomingFleets`, Protokoll 13 | ✅ | core 392, server 119, web 185; E2E 109 bestanden, Build ✅ |
 | 2026-12-06 | AP2 – Server: `hostility.db`, Erfassung, Abgleich, Aufräumen, Sicherungen, Abfrage; README | ✅ | core 392, server 133, web 185; E2E 109 bestanden, Build ✅ |
 | 2026-12-06 | AP3/AP4 – Web: Seite „Angriffe & Spionage“, Abschnitt im Editor, Einstieg in der Übersicht; Tests | ✅ | core 392, server 133, web 194; E2E 114 bestanden, Build ✅ |
+| 2026-12-06 | AP5 – Version 0.33.0, Changelog, Neuigkeiten, Plan | ✅ | alle grün, Build ✅ |
 
 ## Implementierungsnotizen
 - **AP1:** Neue Datei `game-core/src/hostility.ts`:
@@ -125,6 +126,13 @@ Heute geht das nur von Hand über `state.events` in `data/game.json`. Das hat dr
   - Der Admin-Testserver hat dafür jetzt 32 statt 16 Plätze (`ADMIN_SERVER_PLAYERS` in `playwright.config.ts`).
 
 ## Offene Punkte
+- **Nach dem Update:**
+  - Server neu starten. Mit Protokoll 13 müssen Server und Web beide 0.33.0 sein.
+  - Ein Spielstand aus der Zeit vor 0.32 (wie zuletzt in `apps/server/data/game.json`) wird ohnehin verworfen, und eine neue Partie beginnt. Das Protokoll beginnt dann leer.
+- **Backlog-Kandidaten:**
+  - Auswertungen über Zeiträume, Warnungen bei auffälligem Verhalten (z. B. Mehrfachkonten).
+  - Abfrage per Kommandozeile.
+  - Partie-Auswahl: auf Wunsch des Users nicht nötig.
 - ~~**Freigabe**~~ – erteilt am 2026-12-06: 90 Tage Aufbewahrung, kein voller Aufklärungsbericht, KI-Aktionen werden mitprotokolliert.
 - ~~**Nummer**~~ – Phase 33 (vorgezogen).
 - ~~**Datenschutz**~~ – geklärt am 2026-12-06: Das Protokoll enthält nur Imperium-IDs und -Namen, keine Konten oder IPs. Beim Löschen eines Kontos wird nichts anonymisiert. Erwähnung in der Datenschutzerklärung, sobald es eine gibt.

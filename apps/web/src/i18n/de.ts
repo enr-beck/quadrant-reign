@@ -1008,6 +1008,12 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.33.0': {
+        title: 'Angriffe und Spionage nachvollziehen',
+        items: [
+          added('Die Spielleitung sieht jetzt alle Angriffe und Spionagemissionen der Partie mit Täter und Ziel, auch bei gelungener Spionage. So lässt sich klären, wer dich bestohlen oder sabotiert hat, wenn du dich meldest. In deinen eigenen Berichten bleibt der Täter gelungener Spionage weiterhin unbekannt.'),
+        ],
+      },
       '0.32.0': {
         title: 'Zehn Rassen',
         items: [

@@ -972,6 +972,12 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.33.0': {
+        title: 'Tracing attacks and espionage',
+        items: [
+          added('The game admins now see every attack and spy mission of the game with attacker and target, including successful espionage. If you get in touch, they can find out who robbed or sabotaged you. Your own reports still do not name the attacker of successful espionage.'),
+        ],
+      },
       '0.32.0': {
         title: 'Ten races',
         items: [

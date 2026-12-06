@@ -4,6 +4,32 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Every completed phase from [planning/plan.md](planning/plan.md) is a version `0.<phase>.0`. Smaller changes between two phases belong to the previous version. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.33.0] - 2026-12-06
+
+### Added
+- **Attack and espionage log for admins:** the server records every attack and spy mission of the game, including AI empires, in its own SQLite database (`HOSTILITY_FILE`, default `data/hostility.db`). Each entry has attacker, target, kind, result, tick and time. Unlike the players' reports, it also names the attacker of successful espionage.
+  - It is fed from the attacker's events (`getHostileActions` in game-core), so every action is recorded exactly once and the 100-events-per-empire limit no longer loses anything.
+  - Spy reports are stored without the full intel. Only empire ids and names are kept, no accounts or IP addresses.
+- **Admin view "Attacks & espionage"** (`#admin/hostility`):
+  - filters by target, attacker and kind
+  - the fleets currently on their way to a target
+  - the log, updated every tick, with "load older"
+- The admin editor shows the latest entries of an empire as attacker or target and links to the filtered page (`#admin/hostility/<id>`). The overview has an entry box with the number of incoming fleets.
+- `AdminView.incomingFleets`: outbound fleets with owner, target, ships and remaining ticks.
+
+### Changed
+- **Retention:** entries are kept for `HOSTILITY_KEEP_DAYS` (default 90, `0` = forever) and pruned on start and every hour. `hostility.db` is part of the automatic backups and `npm run backup`.
+- **Match id:** the save file gets a `matchId` that separates the log of different matches. Saves from before 0.33.0 get one when loaded and are saved right away.
+- **On start the log is matched to the loaded game:** entries from ticks lost in a crash before saving are removed, and missing ones are added from the game's events.
+- **Protocol version 13** (`ADMIN_HOSTILE_QUERY`, `ADMIN_HOSTILE_LOG`): server and web interface must both be 0.33.0.
+
+### Fixed
+- Filter selects in the new view are labelled via `htmlFor`. A wrapping label would have put all options into the field's accessible name.
+
+### Technical
+- Phases renumbered: this was planned as Phase 35 and moved up. Abbreviating big numbers is now Phase 34, Premium Phase 35.
+- Browser tests use a temporary `HOSTILITY_FILE`. The admin test server has 32 slots.
+
 ## [0.32.0] - 2026-12-06
 
 ### Added
