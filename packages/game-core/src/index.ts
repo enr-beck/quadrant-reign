@@ -22,5 +22,6 @@ export * from './market';
 export * from './history';
 export * from './races';
 export * from './admin';
+export * from './hostility';
 export * from './queues';
 export * from './summary';

@@ -270,7 +270,7 @@ describe('Hilfsfunktionen', () => {
 });
 
 describe('onlineReducer – Admin', () => {
-  const adminView: AdminView = { tick: 3, empires: [] };
+  const adminView: AdminView = { tick: 3, empires: [], incomingFleets: [] };
   const msg = (message: ServerMessage): OnlineEvent => ({ type: 'message', message, receivedAt: 2_000 });
   const adminWelcome = msg({ ...(welcome as Extract<OnlineEvent, { type: 'message' }>).message, admin: true } as ServerMessage);
 

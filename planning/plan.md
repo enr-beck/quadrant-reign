@@ -222,7 +222,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 
 - Die Admin-Ansicht zeigt ein Protokoll aller Änderungen (wer, wann, welches Imperium, alter und neuer Wert). Felder nehmen auch Zuschläge wie `+1000` an; gerechnet wird auf dem Server.
 
-### Phase 24: Benutzerkonten ✅ (Stufe 1 abgeschlossen 2026-12-06; Voraussetzung für Phase 34)
+### Phase 24: Benutzerkonten ✅ (Stufe 1 abgeschlossen 2026-12-06; Voraussetzung für Phase 35)
 > Detailplan & Stand: [phase-24-accounts.md](phase-24-accounts.md)
 
 - **Stufe 1 (diese Phase):** Benutzername und Passwort (ohne E-Mail), Konten und Sitzungen in SQLite (`node:sqlite`), Imperien gehören Konten, bestehende Token-Imperien lassen sich übernehmen, Admin je Konto.
@@ -239,7 +239,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 > Detailplan & Stand: [phase-25-queues.md](phase-25-queues.md)
 
 - Je eine Warteschlange für Einrichtungen, Schiffe, Quadranten und Forschung mit höchstens 10 Einträgen. Einträge starten strikt der Reihe nach, sobald Ressourcen und Platz reichen; Kosten und Bauzeiten bleiben gleich. Entfernen und Verschieben möglich.
-- Vorerst für alle Spieler. Mit Phase 34 können sie zur Premium-Funktion werden (Prüfung auf dem Server, game-core bleibt gleich).
+- Vorerst für alle Spieler. Mit Phase 35 können sie zur Premium-Funktion werden (Prüfung auf dem Server, game-core bleibt gleich).
 
 ### Phase 26: Benutzerkonten – Stufe 2 ✅ (abgeschlossen 2026-12-06)
 > Detailplan & Stand: [phase-26-accounts-2.md](phase-26-accounts-2.md)
@@ -282,15 +282,22 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 - Neue Bonusarten: kürzere Bau- und Flugzeiten, Recycling, mehr gegnerische Verluste, mehr Beute beim Diebstahl. Angriffe dauern 20 Ticks je Richtung.
 - Vorlage: alte Spieldokumentation in `planning/reference/` (nicht im Repo). Boni ohne passende Mechanik (z. B. getarnte Angriffe) folgen nach einem Brainstorming.
 
-### Phase 33: Große Zahlen abkürzen ⏳ (geplant)
-> Detailplan wird bei Beginn als `phase-33-big-numbers.md` angelegt. Wunsch des Users vom 2026-12-06.
+### Phase 33: Admin – Angriffe und Spionage nachvollziehen 🚧 (in Arbeit, freigegeben 2026-12-06)
+> Detailplan & Stand: [phase-33-admin-hostility.md](phase-33-admin-hostility.md)
+
+- Dauerhaftes Protokoll aller Angriffe und Spionagemissionen auf dem Server (Täter, Ziel, Art, Ergebnis, Tick, Uhrzeit). Es wird aus den vorhandenen Ereignissen gespeist und ist nicht auf 100 Ereignisse je Imperium begrenzt.
+- Admin-Bereich „Angriffe & Spionage“ mit Filtern nach Ziel, Täter und Art sowie den anfliegenden Flotten; im Editor eines Imperiums die Angriffe auf dieses Imperium und von ihm aus.
+- Spieler sehen nichts Neues; Täter erfolgreicher Spionage bleiben für sie unbekannt.
+
+### Phase 34: Große Zahlen abkürzen ⏳ (geplant)
+> Detailplan wird bei Beginn als `phase-34-big-numbers.md` angelegt. Wunsch des Users vom 2026-12-06.
 
 - Zahlen, die zu viel Platz brauchen, werden mit k, M, B, T, Q … abgekürzt (z. B. 12,3 M).
 - Die genaue Zahl erscheint als Tooltip beim Darüberfahren.
 - Offen bei Beginn: ab wann abgekürzt wird (feste Schwelle oder je nach Platz), ob die Kürzel in DE gleich bleiben (statt Mio./Mrd.), und wie man die genaue Zahl auf dem Smartphone ohne Hover sieht (Antippen).
 
-### Phase 34: Premium-Account (Monetarisierung) ⏳ (geplant)
-> Detailplan wird bei Beginn als `phase-34-premium.md` angelegt. Erst angehen, wenn regelmäßig Spieler da sind.
+### Phase 35: Premium-Account (Monetarisierung) ⏳ (geplant)
+> Detailplan wird bei Beginn als `phase-35-premium.md` angelegt. Erst angehen, wenn regelmäßig Spieler da sind.
 
 **Ziel:** Ein kostenpflichtiger Premium-Status pro Konto, der zusätzliche Funktionen freischaltet. Bezahlt wird wahlweise als **Monatsabo** oder **tageweise** (z. B. Pässe für 1, 7 oder 30 Tage).
 
@@ -352,13 +359,6 @@ Regeln und Technik:
 - Unit-Tests für Ablauflogik (Verlängern, Ablauf, Abo plus Tagespass zusammen) mit eingespeister Zeit
 - Webhook-Tests: gültige und gefälschte Signatur, doppelte Zustellung, Rückbuchung
 - Browser-Tests mit der Testumgebung (Sandbox) des Zahlungsanbieters
-
-### Phase 35: Admin – Angriffe und Spionage nachvollziehen 📝 (Vorschlag, wartet auf Freigabe)
-> Detailplan & Stand: [phase-35-admin-hostility.md](phase-35-admin-hostility.md)
-
-- Dauerhaftes Protokoll aller Angriffe und Spionagemissionen auf dem Server (Täter, Ziel, Art, Ergebnis, Tick, Uhrzeit). Es wird aus den vorhandenen Ereignissen gespeist und ist nicht auf 100 Ereignisse je Imperium begrenzt.
-- Admin-Bereich „Angriffe & Spionage“ mit Filtern nach Ziel, Täter und Art sowie den anfliegenden Flotten; im Editor eines Imperiums die Angriffe auf dieses Imperium und von ihm aus.
-- Spieler sehen nichts Neues; Täter erfolgreicher Spionage bleiben für sie unbekannt. Kann vor Phase 34 umgesetzt werden.
 
 ---
 
@@ -435,7 +435,7 @@ Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer
 
 **Bereits woanders eingeplant**
 - Datenbank: Sie kommt mit Phase 24 (Konten, Sitzungen), voraussichtlich zuerst SQLite und später bei Bedarf PostgreSQL. Den Spielstand dorthin zu übernehmen, entscheidet sich dann.
-- Bau-/Annex- und Forschungs-Warteschlange: umgesetzt in Phase 25 für alle; ob sie Premium werden, entscheidet Phase 34.
+- Bau-/Annex- und Forschungs-Warteschlange: umgesetzt in Phase 25 für alle; ob sie Premium werden, entscheidet Phase 35.
 
 ---
 

@@ -267,6 +267,9 @@ export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineSta
           return { ...state, feedbackResult: { requestId: msg.requestId, result: msg.result } };
         case 'ADMIN_FEEDBACK':
           return state.admin ? { ...state, adminFeedback: msg.entries, adminFeedbackUnread: msg.unread } : state;
+        case 'ADMIN_HOSTILE_LOG':
+          // Anzeige folgt in Phase 33, AP3
+          return state;
       }
     }
   }

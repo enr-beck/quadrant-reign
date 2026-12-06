@@ -17,6 +17,7 @@ import {
   FEEDBACK_MAX_LENGTH,
   normalizeFeedbackText,
   parseFeedbackContext,
+  HOSTILE_QUERY_MAX_LIMIT,
 } from '../src/protocol';
 import { createInitialState } from '../src/state';
 import type { PlayerAction } from '../src/types';
@@ -333,5 +334,38 @@ describe('Feedback-Nachrichten', () => {
     expect(parseServerMessage({ type: 'FEEDBACK_RESULT', requestId: 1, result: { ok: true } })).not.toBeNull();
     expect(parseServerMessage({ type: 'ADMIN_FEEDBACK', entries: [], unread: 0 })).not.toBeNull();
     expect(FEEDBACK_KINDS).toEqual(['bug', 'idea', 'balance', 'other']);
+  });
+});
+
+describe('Protokoll der Angriffe und Spionage', () => {
+  const q = (over: Record<string, unknown> = {}) => parseClientMessage({ type: 'ADMIN_HOSTILE_QUERY', requestId: 1, filter: {}, ...over });
+
+  it('nimmt Filter, beforeId und limit an', () => {
+    expect(q({ filter: { targetId: 'empire-02', actorId: 'empire-01', involvedId: 'empire-03', kind: 'theft' }, beforeId: 40, limit: 20 })).toEqual({
+      type: 'ADMIN_HOSTILE_QUERY',
+      requestId: 1,
+      filter: { targetId: 'empire-02', actorId: 'empire-01', involvedId: 'empire-03', kind: 'theft' },
+      beforeId: 40,
+      limit: 20,
+    });
+    expect(q()).toEqual({ type: 'ADMIN_HOSTILE_QUERY', requestId: 1, filter: {} });
+    expect(q({ filter: undefined })).toEqual({ type: 'ADMIN_HOSTILE_QUERY', requestId: 1, filter: {} });
+  });
+
+  it('verwirft fremde Felder im Filter, ungültige Arten, IDs und Grenzen', () => {
+    expect(q({ filter: { targetId: 'empire-02', sql: '1=1' } })).toEqual({ type: 'ADMIN_HOSTILE_QUERY', requestId: 1, filter: { targetId: 'empire-02' } });
+    expect(q({ filter: { kind: 'toString' } })).toBeNull();
+    expect(q({ filter: { targetId: 2 } })).toBeNull();
+    expect(q({ filter: [] })).toBeNull();
+    expect(q({ requestId: 'x' })).toBeNull();
+    expect(q({ beforeId: 0 })).toBeNull();
+    expect(q({ beforeId: 1.5 })).toBeNull();
+    expect(q({ limit: 0 })).toBeNull();
+    expect(q({ limit: HOSTILE_QUERY_MAX_LIMIT })).not.toBeNull();
+    expect(q({ limit: HOSTILE_QUERY_MAX_LIMIT + 1 })).toBeNull();
+  });
+
+  it('die Antwort des Servers ist bekannt', () => {
+    expect(parseServerMessage({ type: 'ADMIN_HOSTILE_LOG', requestId: 1, entries: [], hasMore: false })).not.toBeNull();
   });
 });

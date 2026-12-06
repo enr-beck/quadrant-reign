@@ -600,9 +600,62 @@ export interface AdminEmpire {
   shipCapacity: number;
 }
 
+/** Eine Angriffsflotte auf dem Hinflug (Admin-Ansicht). */
+export interface AdminFleet {
+  fleetId: number;
+  ownerId: EmpireId;
+  targetId: EmpireId;
+  ships: ShipCounts;
+  /** Ticks bis zur Ankunft beim Ziel */
+  ticksLeft: number;
+}
+
 export interface AdminView {
   tick: number;
   empires: AdminEmpire[];
+  /** Flotten auf dem Hinflug, die zuerst ankommenden zuerst */
+  incomingFleets: AdminFleet[];
+}
+
+/** Art einer feindlichen Aktion: Angriff oder eine Spionagemission. */
+export type HostileKind = 'attack' | SpyMission;
+
+/** Ergebnis je Art: beim Angriff die Verluste, bei Spionage Spione, Beute und zerstörte Schiffe. */
+export type HostileOutcome =
+  | { kind: 'attack'; attackerLosses: ShipCounts; defenderLosses: ShipCounts; quadrantsConquered: number }
+  | { kind: SpyMission; spiesSent: number; spiesLost: number; stolen?: Resources; destroyed?: ShipCounts };
+
+/**
+ * Ein Angriff oder eine Spionagemission, gewonnen aus den Ereignissen des Täters
+ * (Grundlage des Protokolls, das der Server führt). Namen zum Zeitpunkt der Aktion.
+ */
+export type HostileAction = HostileOutcome & {
+  /** ID des Ereignisses beim Täter (COMBAT bzw. SPY_REPORT) */
+  eventId: number;
+  tick: number;
+  actorId: EmpireId;
+  actorName: string;
+  targetId: EmpireId;
+  targetName: string;
+  /** Angriff: Angreifer hat gewonnen; Spionage: Mission gelungen */
+  success: boolean;
+};
+
+/** Eintrag im Protokoll der Angriffe und Spionage (führt der Server, nicht der GameState). */
+export type HostileLogEntry = HostileAction & {
+  /** laufende Nummer, über Partien hinweg eindeutig */
+  id: number;
+  /** Zeitpunkt der Erfassung (ms seit Epoche, Serverzeit) */
+  at: number;
+};
+
+/** Filter für die Abfrage des Protokolls; alle Angaben optional und kombinierbar. */
+export interface HostileFilter {
+  targetId?: EmpireId;
+  actorId?: EmpireId;
+  /** Imperium ist Täter oder Ziel */
+  involvedId?: EmpireId;
+  kind?: HostileKind;
 }
 
 // ---------------------------------------------------------------------------

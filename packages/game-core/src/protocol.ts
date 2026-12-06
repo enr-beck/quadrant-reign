@@ -3,10 +3,14 @@
  * Reine Typen und Strukturprüfung – keine Netzwerkbibliothek.
  */
 import { MAX_EMPIRE_NAME_LENGTH } from './constants';
-import type { AdminAction, AdminEmpireChanges, AdminLogEntry, AdminView, EmpireId, PlayerAction, PlayerView, QueuedOrder, RaceId, ShipCounts, ValidationResult } from './types';
+import { isHostileKind } from './hostility';
+import type { AdminAction, AdminEmpireChanges, AdminLogEntry, AdminView, EmpireId, HostileFilter, HostileLogEntry, PlayerAction, PlayerView, QueuedOrder, RaceId, ShipCounts, ValidationResult } from './types';
 
 /** Wird bei inkompatiblen Änderungen am Protokoll oder an der PlayerView erhöht. */
-export const PROTOCOL_VERSION = 12;
+export const PROTOCOL_VERSION = 13;
+
+/** Höchstens so viele Einträge liefert eine Abfrage des Protokolls der Angriffe und Spionage (auch der Standard). */
+export const HOSTILE_QUERY_MAX_LIMIT = 100;
 
 /** Längste Chatnachricht in Zeichen (nach dem Bereinigen). */
 export const MAX_CHAT_MESSAGE_LENGTH = 300;
@@ -204,7 +208,12 @@ export type ClientMessage =
   /** Feedback an den Betreiber; auch vor Anmeldung und Beitritt (Einzelspiel). Antwort FEEDBACK_RESULT. */
   | { type: 'FEEDBACK'; requestId: number; kind: FeedbackKind; text: string; context: FeedbackContext }
   /** Admin: Feedback bis einschließlich dieser ID als gelesen markieren */
-  | { type: 'ADMIN_FEEDBACK_READ'; upToId: number };
+  | { type: 'ADMIN_FEEDBACK_READ'; upToId: number }
+  /**
+   * Admin: Protokoll der Angriffe und Spionage abfragen, neueste zuerst. `beforeId` lädt ältere Einträge
+   * (nur Einträge mit kleinerer ID), `limit` höchstens HOSTILE_QUERY_MAX_LIMIT. Antwort ADMIN_HOSTILE_LOG.
+   */
+  | { type: 'ADMIN_HOSTILE_QUERY'; requestId: number; filter: HostileFilter; beforeId?: number; limit?: number };
 
 // ---------------------------------------------------------------------------
 // Server → Client
@@ -293,7 +302,9 @@ export type ServerMessage =
     }
   | { type: 'FEEDBACK_RESULT'; requestId: number; result: { ok: true } | { ok: false; code: ProtocolErrorCode } }
   /** nur an Admins: das neueste Feedback (neueste zuerst) und die Zahl ungelesener Einträge (nach dem Beitritt und jeder Änderung) */
-  | { type: 'ADMIN_FEEDBACK'; entries: FeedbackEntry[]; unread: number };
+  | { type: 'ADMIN_FEEDBACK'; entries: FeedbackEntry[]; unread: number }
+  /** nur an Admins: Antwort auf ADMIN_HOSTILE_QUERY, neueste zuerst; `hasMore`: es gibt ältere passende Einträge */
+  | { type: 'ADMIN_HOSTILE_LOG'; requestId: number; entries: HostileLogEntry[]; hasMore: boolean };
 
 // ---------------------------------------------------------------------------
 // Prüfung eingehender Nachrichten
@@ -449,6 +460,28 @@ export function normalizeChatText(text: string): string | null {
   return cleaned;
 }
 
+function isPositiveInt(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value > 0;
+}
+
+/** Filter der Protokollabfrage: nur bekannte Felder, IDs als Text, Art aus HOSTILE_KINDS. */
+function parseHostileFilter(value: unknown): HostileFilter | null {
+  if (value === undefined) return {};
+  if (!isRecord(value)) return null;
+  const filter: HostileFilter = {};
+  for (const key of ['targetId', 'actorId', 'involvedId'] as const) {
+    const id = value[key];
+    if (id === undefined) continue;
+    if (!isString(id)) return null;
+    filter[key] = id;
+  }
+  if (value.kind !== undefined) {
+    if (!isHostileKind(value.kind)) return null;
+    filter.kind = value.kind;
+  }
+  return filter;
+}
+
 /**
  * Prüft eine eingehende Client-Nachricht (bereits per JSON.parse gelesen).
  * Gibt eine sauber aufgebaute Nachricht zurück oder null bei ungültiger Struktur.
@@ -504,6 +537,20 @@ export function parseClientMessage(value: unknown): ClientMessage | null {
     }
     case 'ADMIN_FEEDBACK_READ':
       return isFiniteNumber(value.upToId) ? { type: 'ADMIN_FEEDBACK_READ', upToId: value.upToId } : null;
+    case 'ADMIN_HOSTILE_QUERY': {
+      const filter = parseHostileFilter(value.filter);
+      if (!isFiniteNumber(value.requestId) || !filter) return null;
+      const msg: ClientMessage = { type: 'ADMIN_HOSTILE_QUERY', requestId: value.requestId, filter };
+      if (value.beforeId !== undefined) {
+        if (!isPositiveInt(value.beforeId)) return null;
+        msg.beforeId = value.beforeId;
+      }
+      if (value.limit !== undefined) {
+        if (!isPositiveInt(value.limit) || value.limit > HOSTILE_QUERY_MAX_LIMIT) return null;
+        msg.limit = value.limit;
+      }
+      return msg;
+    }
     default:
       return null;
   }
@@ -512,6 +559,6 @@ export function parseClientMessage(value: unknown): ClientMessage | null {
 /** Liest eine Server-Nachricht (Client-Seite); prüft nur den Typ, der Server gilt als vertrauenswürdig. */
 export function parseServerMessage(value: unknown): ServerMessage | null {
   if (!isRecord(value) || !isString(value.type)) return null;
-  const known = ['AUTH_OK', 'WELCOME', 'TICK_UPDATE', 'STATE_UPDATE', 'ACTION_RESULT', 'ERROR', 'CHAT_HISTORY', 'CHAT_MESSAGE', 'ADMIN_STATE', 'ADMIN_RESULT', 'ACCOUNT_RESULT', 'FEEDBACK_RESULT', 'ADMIN_FEEDBACK'];
+  const known = ['AUTH_OK', 'WELCOME', 'TICK_UPDATE', 'STATE_UPDATE', 'ACTION_RESULT', 'ERROR', 'CHAT_HISTORY', 'CHAT_MESSAGE', 'ADMIN_STATE', 'ADMIN_RESULT', 'ACCOUNT_RESULT', 'FEEDBACK_RESULT', 'ADMIN_FEEDBACK', 'ADMIN_HOSTILE_LOG'];
   return known.includes(value.type) ? (value as unknown as ServerMessage) : null;
 }

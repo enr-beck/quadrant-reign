@@ -602,6 +602,13 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     if (feedback && feedback.markRead(msg.upToId, now()) > 0) broadcastAdminFeedback();
   }
 
+  /** Protokoll der Angriffe und Spionage (Phase 33). Bis zur Datenbank (AP2) noch leer. */
+  function handleHostileQuery(socket: WebSocket, conn: Connection, msg: Extract<ClientMessage, { type: 'ADMIN_HOSTILE_QUERY' }>): void {
+    if (conn.empireId === null) return sendError(socket, 'NOT_JOINED');
+    if (!isAdmin(conn)) return sendError(socket, 'NOT_ADMIN');
+    send(socket, { type: 'ADMIN_HOSTILE_LOG', requestId: msg.requestId, entries: [], hasMore: false });
+  }
+
   function onConnection(socket: WebSocket, ip: string): void {
     const conn: Connection = {
       empireId: null,
@@ -656,6 +663,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
       else if (msg.type === 'EXPORT_DATA') handleExport(socket, conn, msg);
       else if (msg.type === 'FEEDBACK') handleFeedback(socket, conn, msg);
       else if (msg.type === 'ADMIN_FEEDBACK_READ') handleFeedbackRead(socket, conn, msg);
+      else if (msg.type === 'ADMIN_HOSTILE_QUERY') handleHostileQuery(socket, conn, msg);
       else handleAction(socket, conn, msg);
     });
     socket.on('close', () => {

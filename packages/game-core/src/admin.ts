@@ -14,6 +14,7 @@ import type {
   AdminEmpire,
   AdminEmpireChanges,
   AdminFieldChange,
+  AdminFleet,
   AdminView,
   BuildingId,
   Empire,
@@ -179,5 +180,17 @@ function adminEmpire(empire: Empire): AdminEmpire {
 export function getAdminView(state: GameState): AdminView {
   const empires = getSortedEmpireIds(state).map((id) => adminEmpire(state.empires[id]!));
   empires.sort((a, b) => b.points - a.points || (a.id < b.id ? -1 : 1));
-  return { tick: state.tick, empires };
+  return { tick: state.tick, empires, incomingFleets: getIncomingFleets(state) };
+}
+
+/** Alle Flotten auf dem Hinflug, die zuerst ankommenden zuerst (bei Gleichstand nach Flotten-ID). */
+export function getIncomingFleets(state: GameState): AdminFleet[] {
+  const fleets: AdminFleet[] = [];
+  for (const id of getSortedEmpireIds(state)) {
+    for (const fleet of state.empires[id]!.fleets) {
+      if (fleet.phase !== 'outbound') continue;
+      fleets.push({ fleetId: fleet.id, ownerId: id, targetId: fleet.targetId, ships: { ...fleet.ships }, ticksLeft: fleet.ticksLeft });
+    }
+  }
+  return fleets.sort((a, b) => a.ticksLeft - b.ticksLeft || a.fleetId - b.fleetId);
 }
