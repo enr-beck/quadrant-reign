@@ -28,10 +28,10 @@ describe('GameRoom – Beitritt', () => {
   it('legt beim Beitritt ein neues Imperium mit Anfängerschutz ab dem aktuellen Tick an', () => {
     const r = room();
     for (let i = 0; i < 5; i++) r.tick();
-    const join = r.join('  Liga  von Sol ', 'elonid');
+    const join = r.join('  Liga  von Sol ', 'nyxari');
     expect(join).toEqual({ ok: true, empireId: 'empire-04', token: 'token-1', rejoined: false });
     const e = r.state.empires['empire-04']!;
-    expect(e).toMatchObject({ name: 'Liga von Sol', race: 'elonid', isAI: false });
+    expect(e).toMatchObject({ name: 'Liga von Sol', race: 'nyxari', isAI: false });
     // Späteinsteiger: zusätzlich ein Viertel der vergangenen Ticks (5 → 1)
     expect(e.protectedUntilTick).toBe(5 + NEWBIE_PROTECTION_TICKS + 1);
   });
@@ -116,7 +116,7 @@ describe('GameRoom – Aktionen und Ticks', () => {
 describe('aiPlayers', () => {
   it('verteilt Rassen reihum und vergibt eindeutige Namen', () => {
     const players = aiPlayers(12);
-    expect(players.slice(0, 4).map((p) => p.race)).toEqual(['terran', 'drakonid', 'elonid', 'collective']);
+    expect(players.slice(0, 4).map((p) => p.race)).toEqual(['terran', 'drakonid', 'nyxari', 'collective']);
     expect(new Set(players.map((p) => p.name)).size).toBe(12);
     expect(players.every((p) => p.isAI)).toBe(true);
   });
@@ -138,21 +138,33 @@ describe('GameRoom – KI je Rasse ergänzen', () => {
     expect(added.map((a) => [a.race, a.name])).toEqual([
       ['terran', 'Unio Terrae'],
       ['drakonid', 'Khar Vossrak'],
-      ['elonid', 'Velathen'],
+      ['nyxari', 'Velathen'],
       ['collective', 'Nexus Septem'],
       ['collective', 'Synthex'],
       ['korund', 'Korund Altheim'],
       ['korund', 'Basaltis'],
       ['lumen', 'Lumen Aeterna'],
       ['lumen', 'Ordo Lucis'],
+      ['sylph', 'Aeria Vent'],
+      ['sylph', 'Zephyrion'],
+      ['chitari', "Chi'tar Prime"],
+      ['chitari', 'Vexkara'],
+      ['pyrarch', 'Pyra Ignara'],
+      ['pyrarch', 'Cindral'],
+      ['umbrite', 'Umbra Noctis'],
+      ['umbrite', 'Vespera'],
     ]);
     expect(aiByRace(r)).toEqual({
       terran: ['Sol Concordia', 'Unio Terrae'],
       drakonid: ['Draconis Ignis', 'Khar Vossrak'],
-      elonid: ['Elonis Umbra', 'Velathen'],
+      nyxari: ['Nyxara Prime', 'Velathen'],
       collective: ['Nexus Septem', 'Synthex'],
       korund: ['Korund Altheim', 'Basaltis'],
       lumen: ['Lumen Aeterna', 'Ordo Lucis'],
+      sylph: ['Aeria Vent', 'Zephyrion'],
+      chitari: ["Chi'tar Prime", 'Vexkara'],
+      pyrarch: ['Pyra Ignara', 'Cindral'],
+      umbrite: ['Umbra Noctis', 'Vespera'],
     });
     const newcomer = r.state.empires[added[0]!.empireId]!;
     expect(newcomer.protectedUntilTick).toBeGreaterThan(r.state.tick);
@@ -164,16 +176,16 @@ describe('GameRoom – KI je Rasse ergänzen', () => {
   it('ändert nichts, wenn genug KI da ist; 0 ist aus', () => {
     const r = room();
     expect(r.ensureAiPerRace(0)).toEqual([]);
-    expect(r.ensureAiPerRace(1)).toHaveLength(3); // Kollektiv, Korund und Lumen fehlten
+    expect(r.ensureAiPerRace(1)).toHaveLength(7); // alle Rassen außer den drei vorhandenen fehlten
     expect(r.ensureAiPerRace(1)).toEqual([]);
-    expect(Object.keys(r.state.empires)).toHaveLength(6);
+    expect(Object.keys(r.state.empires)).toHaveLength(10);
   });
 
   it('bleibt nach Speichern und Laden erhalten', () => {
     const r = room();
     r.ensureAiPerRace(2);
     const loaded = GameRoom.fromSnapshot(JSON.parse(JSON.stringify(r.snapshot())), options());
-    expect(Object.keys(loaded.state.empires)).toHaveLength(12);
+    expect(Object.keys(loaded.state.empires)).toHaveLength(20);
     expect(loaded.ensureAiPerRace(2)).toEqual([]);
   });
 });
@@ -215,22 +227,12 @@ describe('Speichern und Laden', () => {
     expect(loadSnapshot(file).status).toBe('incompatible');
   });
 
-  it('hebt Spielstände der Version 2 an (Forschungsbaum)', () => {
+  it('verwirft Spielstände älterer Versionen (seit Phase 32 kein Anheben mehr)', () => {
     const file = tempFile();
     const snap = room().snapshot();
     saveSnapshot(file, snap); // legt das Verzeichnis an
-    const empires = Object.fromEntries(
-      Object.entries(snap.state.empires).map(([id, e]) => {
-        const { cloakingFields: _c, ...research } = e.research;
-        return [id, { ...e, research }];
-      }),
-    );
-    writeFileSync(file, JSON.stringify({ ...snap, state: { ...snap.state, version: 2, empires } }));
-    const loaded = loadSnapshot(file);
-    expect(loaded.status).toBe('ok');
-    if (loaded.status !== 'ok') return;
-    expect(loaded.snapshot.state.version).toBe(STATE_VERSION);
-    for (const e of Object.values(loaded.snapshot.state.empires)) expect(e.research.cloakingFields).toBe(0);
+    writeFileSync(file, JSON.stringify({ ...snap, state: { ...snap.state, version: STATE_VERSION - 1 } }));
+    expect(loadSnapshot(file).status).toBe('incompatible');
   });
 
   it('setAsideSnapshot verschiebt die alte Datei', () => {
@@ -441,7 +443,7 @@ describe('GameRoom – Konten', () => {
     const first = r.joinAccount(7, 'Reich', 'terran');
     expect(first).toEqual({ ok: true, empireId: 'empire-04', rejoined: false });
     expect(r.accountEmpire(7)).toBe('empire-04');
-    expect(r.joinAccount(7, 'Anderes', 'elonid')).toEqual({ ok: true, empireId: 'empire-04', rejoined: true });
+    expect(r.joinAccount(7, 'Anderes', 'nyxari')).toEqual({ ok: true, empireId: 'empire-04', rejoined: true });
     expect(r.joinAccount(8, '', 'terran')).toEqual({ ok: false, code: 'INVALID_NAME' });
     expect(r.accountEmpire(8)).toBeNull();
   });
@@ -474,7 +476,7 @@ describe('GameRoom – Konto löschen', () => {
   it('gibt das Imperium an die KI, entfernt Chat und anonymisiert das Änderungsprotokoll', () => {
     const r = room();
     const own = r.joinAccount(5, 'Mein Reich', 'terran');
-    const other = r.joinAccount(6, 'Nachbar', 'elonid');
+    const other = r.joinAccount(6, 'Nachbar', 'nyxari');
     if (!own.ok || !other.ok) throw new Error('join');
     r.chat(own.empireId, 'Hallo', 1);
     r.chat(other.empireId, 'Servus', 2);

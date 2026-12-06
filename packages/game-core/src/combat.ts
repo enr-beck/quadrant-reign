@@ -8,6 +8,7 @@ import {
   CONQUEST_RATE,
   LOSER_BASE_LOSS_RATE,
   LOSER_LOSS_RATIO_CAP,
+  MARKET_BASE_PRICE,
   MIN_EMPIRE_QUADRANTS,
   QUADRANT_BASE_DEFENSE,
   RACES,
@@ -82,6 +83,21 @@ export function getBaseLossRates(winnerPower: number, loserPower: number): { win
     winner: WINNER_BASE_LOSS_RATE * (loserPower / winnerPower),
     loser: LOSER_BASE_LOSS_RATE * Math.min(ratio, LOSER_LOSS_RATIO_CAP),
   };
+}
+
+/** Wert der Schiffe einer Liste für das Recycling: Credits + Titanium × Grundkurs des Markts (Grundkosten). */
+export function getShipsValue(ships: ShipCounts): number {
+  let value = 0;
+  for (const id of SHIP_TYPE_IDS) {
+    const n = ships[id] ?? 0;
+    if (n > 0) value += n * (SHIPS[id].costCredits + SHIPS[id].costTitanium * MARKET_BASE_PRICE);
+  }
+  return value;
+}
+
+/** Credits aus Recycling für ein Imperium: Anteil am Wert aller zerstörten Schiffe (abgerundet). */
+export function getRecycledCredits(empire: Empire, destroyedValue: number): number {
+  return floorSafe(destroyedValue * RACES[empire.race].modifiers.recycling);
 }
 
 export type LossRounding = 'round' | 'ceil';
@@ -194,19 +210,28 @@ export function resolveBattle(
   const base = attackerWon
     ? getBaseLossRates(attackPower, defensePower)
     : getBaseLossRates(defensePower, attackPower);
-  const attackerRate = (attackerWon ? base.winner : base.loser) * getLossModifier(attacker);
-  const defenderRate = (attackerWon ? base.loser : base.winner) * getLossModifier(defender);
+  // Eigene Verluste: Rasse und Schilde; dazu der Bonus des Gegners auf gegnerische Verluste
+  const attackerRate =
+    (attackerWon ? base.winner : base.loser) * getLossModifier(attacker) * (1 + RACES[defender.race].modifiers.enemyLosses);
+  const defenderRate =
+    (attackerWon ? base.loser : base.winner) * getLossModifier(defender) * (1 + RACES[attacker.race].modifiers.enemyLosses);
 
   const attackerResult = applyCombatLosses(fleetShips, attackerRate, attackerWon ? 'round' : 'ceil');
   const defenderResult = applyCombatLosses(defender.ships, defenderRate, attackerWon ? 'ceil' : 'round');
   const quadrantsConquered = attackerWon ? getConquestCount(attacker, defender) : 0;
 
+  const destroyedValue = getShipsValue(attackerResult.losses) + getShipsValue(defenderResult.losses);
+  const attackerRecycled = getRecycledCredits(attacker, destroyedValue);
+  const defenderRecycled = getRecycledCredits(defender, destroyedValue);
+  const credit = (e: Empire, credits: number): Empire =>
+    credits > 0 ? { ...e, resources: { ...e.resources, credits: e.resources.credits + credits } } : e;
+
   let next: GameState = { ...state, rng: rng2 };
   next = updateEmpire(next, defenderId, (e) =>
-    removeQuadrants({ ...e, ships: defenderResult.survivors }, quadrantsConquered),
+    credit(removeQuadrants({ ...e, ships: defenderResult.survivors }, quadrantsConquered), defenderRecycled),
   );
-  if (quadrantsConquered > 0) {
-    next = updateEmpire(next, attackerId, (e) => ({ ...e, quadrants: e.quadrants + quadrantsConquered }));
+  if (quadrantsConquered > 0 || attackerRecycled > 0) {
+    next = updateEmpire(next, attackerId, (e) => credit({ ...e, quadrants: e.quadrants + quadrantsConquered }, attackerRecycled));
   }
 
   return {
@@ -221,6 +246,8 @@ export function resolveBattle(
       attackerLosses: attackerResult.losses,
       defenderLosses: defenderResult.losses,
       quadrantsConquered,
+      ...(attackerRecycled > 0 ? { attackerRecycled } : {}),
+      ...(defenderRecycled > 0 ? { defenderRecycled } : {}),
     },
   };
 }

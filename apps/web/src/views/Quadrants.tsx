@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  ANNEX_TICKS,
   BUILDING_IDS,
   BUILDINGS,
   DOCK_SHIP_CAPACITY,
@@ -55,6 +56,13 @@ export function Quadrants({ game }: { game: GameApi }) {
     label: m.common.countOf(fmt(o.count), m.buildings[o.building]),
     ticksLeft: o.ticksLeft,
     totalTicks: BUILDINGS[o.building].buildTicks,
+  }));
+
+  const annexing = e.annexQueue.map((o, i) => ({
+    key: `annex-${i}`,
+    label: m.queue.annexEntry(fmt(o.count)),
+    ticksLeft: o.ticksLeft,
+    totalTicks: ANNEX_TICKS,
   }));
 
   return (
@@ -139,7 +147,10 @@ export function Quadrants({ game }: { game: GameApi }) {
             {m.queue.add}
           </ActionButton>
         </div>
-        <p className="dim small">{t.annexNote}</p>
+        <p className="dim small">{t.annexNote(fmt(ANNEX_TICKS))}</p>
+      </Panel>
+      <Panel title={m.inProgress.annexTitle}>
+        <InProgress game={game} items={annexing} empty={m.inProgress.noAnnex} />
       </Panel>
       <QueuePanel game={game} kind="annex" />
     </div>

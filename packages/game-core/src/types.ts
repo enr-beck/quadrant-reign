@@ -4,7 +4,17 @@ import type { RngState } from './rng';
 // IDs
 // ---------------------------------------------------------------------------
 
-export type RaceId = 'terran' | 'drakonid' | 'elonid' | 'collective' | 'korund' | 'lumen';
+export type RaceId =
+  | 'terran'
+  | 'drakonid'
+  | 'nyxari'
+  | 'collective'
+  | 'korund'
+  | 'lumen'
+  | 'sylph'
+  | 'chitari'
+  | 'pyrarch'
+  | 'umbrite';
 
 export type BuildingId =
   | 'spaceport'
@@ -32,28 +42,32 @@ export type ResearchTier = 1 | 2 | 3;
 export type ShipTypeId =
   // Terraner
   | 'terranPatrolFighter'
-  | 'terranFrigate'
-  | 'terranDestroyer'
+  | 'terranEscortFrigate'
+  | 'terranLineCruiser'
   | 'terranBattlecruiser'
-  | 'terranShadowRunner'
+  | 'terranNightjar'
+  | 'terranSignalWarden'
   // Drakoniden
   | 'drakonidClawFighter'
   | 'drakonidScaleFrigate'
   | 'drakonidFlameCruiser'
   | 'drakonidWyrmDreadnought'
   | 'drakonidMistStalker'
-  // Eloniden
-  | 'elonidLightGlider'
-  | 'elonidPrismFrigate'
-  | 'elonidSpectralCruiser'
-  | 'elonidStarArk'
-  | 'elonidWhisperScout'
+  | 'drakonidHoardWard'
+  // Nyxari
+  | 'nyxariLightGlider'
+  | 'nyxariPrismFrigate'
+  | 'nyxariSpectralCruiser'
+  | 'nyxariStarArk'
+  | 'nyxariWhisperScout'
+  | 'nyxariVeilKeeper'
   // Tech-Kollektiv
-  | 'collectiveDrone'
-  | 'collectiveSwarmFighter'
+  | 'collectiveBlastDrone'
+  | 'collectiveGuardDrone'
   | 'collectiveMonolith'
   | 'collectiveConstructColossus'
   | 'collectiveProbeNode'
+  | 'collectiveCloakNode'
   // Korund-Clans
   | 'korundDrillCutter'
   | 'korundBastionFrigate'
@@ -65,7 +79,35 @@ export type ShipTypeId =
   | 'lumenArchivistFrigate'
   | 'lumenRefractorCruiser'
   | 'lumenLightCathedral'
-  | 'lumenGlimmerProbe';
+  | 'lumenGlimmerProbe'
+  // Sylphen
+  | 'sylphGustFighter'
+  | 'sylphWindShield'
+  | 'sylphCycloneFrigate'
+  | 'sylphHurricaneDreadnought'
+  | 'sylphWhisperwing'
+  | 'sylphCalmWarden'
+  // Chitari
+  | 'chitariCarapaceDrone'
+  | 'chitariBladewing'
+  | 'chitariBroodCruiser'
+  | 'chitariHiveQueen'
+  | 'chitariFeeler'
+  | 'chitariNestGuard'
+  // Pyrarchen
+  | 'pyrarchHeatShield'
+  | 'pyrarchSparkFighter'
+  | 'pyrarchEmberBreaker'
+  | 'pyrarchFireColossus'
+  | 'pyrarchSmoketongue'
+  | 'pyrarchAshWatch'
+  // Umbriten
+  | 'umbriteDuskBlade'
+  | 'umbriteTwilightScreen'
+  | 'umbriteNightReaver'
+  | 'umbriteDarkThrone'
+  | 'umbriteListener'
+  | 'umbriteMirage';
 
 export type EmpireId = string;
 
@@ -114,6 +156,20 @@ export interface RaceModifiers {
   researchCost: number;
   /** Dauer jeder Forschungsstufe (Phase 27) */
   researchDuration: number;
+  /** Bauzeit von Einrichtungen und Quadrantenkäufen in Ticks, absolut (negativ = schneller; Phase 32) */
+  buildingTicks: number;
+  /** Bauzeit von Schiffen in Ticks, absolut (negativ = schneller; Phase 32) */
+  shipTicks: number;
+  /** Flugzeit von Angriffsflotten je Richtung in Ticks, absolut (negativ = schneller; Phase 32) */
+  travelTicks: number;
+  /** Anteil des Werts aller im Kampf zerstörten Schiffe, der als Credits gutgeschrieben wird (Phase 32) */
+  recycling: number;
+  /** Verlustrate des Gegners im Kampf (Phase 32) */
+  enemyLosses: number;
+  /** Beute beim Diebstahl, auch die Obergrenzen je Agent (Phase 32) */
+  theftAmount: number;
+  /** Verluste fremder Spione bei misslungenen Missionen gegen diese Rasse (Phase 32) */
+  enemySpyLosses: number;
 }
 
 export interface RaceDef {
@@ -186,6 +242,12 @@ export interface ShipOrder {
   ticksLeft: number;
 }
 
+/** Laufender Quadrantenkauf: bezahlt, die Quadranten kommen nach ticksLeft Ticks dazu */
+export interface AnnexOrder {
+  count: number;
+  ticksLeft: number;
+}
+
 export interface ResearchOrder {
   research: ResearchId;
   ticksLeft: number;
@@ -237,6 +299,8 @@ export interface Empire {
   research: Record<ResearchId, number>;
   buildQueue: BuildOrder[];
   shipQueue: ShipOrder[];
+  /** Laufende Quadrantenkäufe (noch nicht in quadrants enthalten) */
+  annexQueue: AnnexOrder[];
   activeResearch: ResearchOrder | null;
   /** Geplante Aufträge, die der Reihe nach starten, sobald es geht */
   queues: EmpireQueues;
@@ -328,7 +392,7 @@ export interface MarketState {
 export type TradeSide = 'buy' | 'sell';
 
 export interface GameState {
-  version: 9;
+  version: 11;
   tick: number;
   rng: RngState;
   empires: Record<EmpireId, Empire>;
@@ -413,6 +477,9 @@ export interface CombatReport {
   attackerLosses: ShipCounts;
   defenderLosses: ShipCounts;
   quadrantsConquered: number;
+  /** Credits aus Recycling (Rassenbonus), nur wenn > 0 */
+  attackerRecycled?: number;
+  defenderRecycled?: number;
 }
 
 /** Aufklärungsdaten eines erfolgreichen Spionageberichts. */
@@ -440,7 +507,10 @@ export interface SpyReport {
 }
 
 export type GameEventPayload =
+  /** Quadrantenkauf bezahlt; die Quadranten kommen nach ANNEX_TICKS (QUADRANTS_ARRIVED) */
   | { type: 'QUADRANTS_ANNEXED'; count: number; cost: number }
+  /** Gekaufte Quadranten sind angekommen und gehören jetzt zum Imperium */
+  | { type: 'QUADRANTS_ARRIVED'; count: number }
   | { type: 'BUILDINGS_DEMOLISHED'; building: BuildingId; count: number }
   | { type: 'BUILDING_COMPLETED'; building: BuildingId; count: number }
   | { type: 'SHIPS_COMPLETED'; shipType: ShipTypeId; count: number }

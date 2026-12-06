@@ -4,7 +4,7 @@
  * für Zufallsentscheidungen den PRNG im GameState (deterministisch).
  */
 import { applyAction, validateAction } from './actions';
-import { getDefensePower, getFleetAttackPower } from './combat';
+import { getDefenseMultiplier, getDefensePower, getFleetAttackPower } from './combat';
 import {
   AI_ANNEX_FREE_SHARE,
   AI_ANNEX_MAX_GROWTH_PER_TURN,
@@ -33,6 +33,7 @@ import {
   getBuildingCost,
   getCreditsPerTick,
   getFreeQuadrants,
+  getPendingQuadrants,
   getShipCapacity,
   getShipCost,
   getUsedCapacity,
@@ -100,11 +101,19 @@ function affordableCount<A extends CountedAction>(
   );
 }
 
-/** Kampfschiffe der eigenen Rasse, vom stärksten zum schwächsten. */
-function combatShipsByStrength(empire: Empire): ShipTypeId[] {
-  return SHIP_TYPE_IDS.filter((id) => SHIPS[id].race === empire.race && SHIPS[id].kind === 'combat').sort(
-    (a, b) => SHIPS[b].attack - SHIPS[a].attack,
+/** Kampfschiffe der eigenen Rasse mit dem Wert stat > 0, vom stärksten zum schwächsten. */
+function combatShipsByStrength(empire: Empire, stat: 'attack' | 'defense'): ShipTypeId[] {
+  return SHIP_TYPE_IDS.filter((id) => SHIPS[id].race === empire.race && SHIPS[id].kind === 'combat' && SHIPS[id][stat] > 0).sort(
+    (a, b) => SHIPS[b][stat] - SHIPS[a][stat],
   );
+}
+
+/** Verteidigungskraft der eigenen Schiffe daheim und im Bau (ohne Grundverteidigung der Quadranten). */
+function shipDefensePower(empire: Empire): number {
+  let raw = 0;
+  for (const id of SHIP_TYPE_IDS) raw += (empire.ships[id] ?? 0) * SHIPS[id].defense;
+  for (const order of empire.shipQueue) raw += order.count * SHIPS[order.shipType].defense;
+  return raw * getDefenseMultiplier(empire);
 }
 
 /** Alle Kampfschiffe des Imperiums (Heimat + Flotten). */
@@ -159,13 +168,15 @@ export function aiBuild(state: GameState, id: EmpireId, profile: AiProfile): Gam
 
 /**
  * Annektiert neue Quadranten, sobald kaum noch freie übrig sind – auch während noch gebaut wird.
+ * Laufende Käufe zählen als frei, damit die KI während der Wartezeit nicht immer weiter kauft.
  * Ausgegeben wird höchstens annexBudgetShare der verfügbaren Credits, und pro Zug wächst das
  * Imperium um höchstens AI_ANNEX_MAX_GROWTH_PER_TURN. Spart die KI gerade auf eine Forschung
  * (siehe researchSavings), bleiben deren Kosten unangetastet.
  */
 export function aiAnnex(state: GameState, id: EmpireId, profile: AiProfile): GameState {
   const e = empireOf(state, id);
-  if (getFreeQuadrants(e) >= e.quadrants * AI_ANNEX_FREE_SHARE) return state;
+  const pending = getPendingQuadrants(e);
+  if (getFreeQuadrants(e) + pending >= (e.quadrants + pending) * AI_ANNEX_FREE_SHARE) return state;
   const action = { type: 'ANNEX_QUADRANTS', empireId: id, count: 1 } as const;
   const limit = Math.max(1, floorSafe(e.quadrants * AI_ANNEX_MAX_GROWTH_PER_TURN));
   const next = chooseResearch(e, profile);
@@ -243,14 +254,17 @@ function buyShips(state: GameState, id: EmpireId, shipType: ShipTypeId, budget: 
   const e = empireOf(state, id);
   const unit = getShipCost(e, shipType, 1);
   const freeCapacity = getShipCapacity(e) - getUsedCapacity(e);
-  const byCredits = unit.credits > 0 ? floorSafe(budget / unit.credits) : 0;
+  const byCredits = unit.credits > 0 ? floorSafe(budget / unit.credits) : Number.MAX_SAFE_INTEGER;
   const byTitanium = unit.titanium > 0 ? floorSafe(e.resources.titanium / unit.titanium) : Number.MAX_SAFE_INTEGER;
   const count = Math.min(byCredits, byTitanium, freeCapacity, maxCount);
   if (count <= 0) return state;
   return tryApply(state, { type: 'BUILD_SHIPS', empireId: id, shipType, count });
 }
 
-/** Rüstet auf, solange Flottenstärke bzw. Spionageschiffe unter dem Profilziel liegen. */
+/**
+ * Rüstet auf, solange Spionageschiffe, Angriffskraft oder Verteidigungskraft der Schiffe unter dem Profilziel liegen.
+ * Zuerst Angriff (stärkstes bezahlbares Angriffsschiff), dann Abwehr (stärkstes bezahlbares Verteidigungsschiff).
+ */
 export function aiBuildShips(state: GameState, id: EmpireId, profile: AiProfile): GameState {
   let s = state;
   let e = empireOf(s, id);
@@ -265,10 +279,13 @@ export function aiBuildShips(state: GameState, id: EmpireId, profile: AiProfile)
   }
 
   const targetPower = e.quadrants * profile.fleetPowerPerQuadrant;
-  if (getFleetAttackPower(e, allCombatShips(e)) >= targetPower) return s;
+  let stat: 'attack' | 'defense';
+  if (getFleetAttackPower(e, allCombatShips(e)) < targetPower) stat = 'attack';
+  else if (shipDefensePower(e) < targetPower) stat = 'defense';
+  else return s;
 
   const budget = spendable(e, profile) * profile.shipBudgetShare;
-  for (const shipType of combatShipsByStrength(e)) {
+  for (const shipType of combatShipsByStrength(e, stat)) {
     const unit = getShipCost(e, shipType, 1);
     if (unit.credits <= budget && unit.titanium <= e.resources.titanium) {
       return buyShips(s, id, shipType, budget, Number.MAX_SAFE_INTEGER);
@@ -305,7 +322,8 @@ export function chooseAttackFleet(empire: Empire): ShipCounts {
   const fleet: ShipCounts = {};
   for (const id of SHIP_TYPE_IDS) {
     const n = empire.ships[id] ?? 0;
-    if (n === 0 || SHIPS[id].kind !== 'combat') continue;
+    // Reine Verteidiger (Angriff 0) bleiben daheim
+    if (n === 0 || SHIPS[id].kind !== 'combat' || SHIPS[id].attack === 0) continue;
     const send = floorSafe(n * AI_ATTACK_FLEET_SHARE);
     if (send > 0) fleet[id] = send;
   }

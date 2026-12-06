@@ -9,6 +9,8 @@ import { getAvailableSpies, getSpyActionsPerTick, resolveSpyMission } from './es
 import { appendEvents } from './events';
 import {
   getAnnexCost,
+  getAnnexTicks,
+  getBuildingTicks,
   getBuildingCost,
   getFleetTravelTicks,
   getFreeQuadrants,
@@ -172,7 +174,7 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
       const next = updateEmpire(state, action.empireId, (e) => ({
         ...e,
         resources: pay(e, { credits: cost, titanium: 0 }),
-        quadrants: e.quadrants + action.count,
+        annexQueue: enqueue(e.annexQueue, { count: action.count, ticksLeft: getAnnexTicks(e) }, () => true),
       }));
       return appendEvents(next, [
         { empireId: action.empireId, payload: { type: 'QUADRANTS_ANNEXED', count: action.count, cost } },
@@ -184,7 +186,7 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
         resources: pay(e, getBuildingCost(e, action.building, action.count)),
         buildQueue: enqueue(
           e.buildQueue,
-          { building: action.building, count: action.count, ticksLeft: BUILDINGS[action.building].buildTicks },
+          { building: action.building, count: action.count, ticksLeft: getBuildingTicks(e, action.building) },
           (o) => o.building === action.building,
         ),
       }));

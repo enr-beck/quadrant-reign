@@ -16,7 +16,7 @@ function newGame(): GameState {
     players: [
       { name: 'A', race: 'terran', isAI: false },
       { name: 'B', race: 'drakonid', isAI: false },
-      { name: 'C', race: 'elonid', isAI: false },
+      { name: 'C', race: 'nyxari', isAI: false },
     ],
   });
 }
@@ -107,14 +107,4 @@ describe('Verlauf je Imperium', () => {
     for (const e of Object.values(view.empires)) expect(e).not.toHaveProperty('history');
   });
 
-  it('migrateState 6 → 7: Verlauf beginnt mit dem aktuellen Stand', () => {
-    const current = ticks(newGame(), 2);
-    const empires = Object.fromEntries(
-      Object.entries(current.empires).map(([id, { history: _history, ...rest }]) => [id, rest]),
-    );
-    const migrated = migrateState({ ...current, version: 6, empires } as never)!;
-    expect(migrated.version).toBe(STATE_VERSION);
-    const a = migrated.empires['empire-01']!;
-    expect(a.history).toEqual([getEmpireSamples(current.empires)['empire-01']]);
-  });
 });

@@ -27,7 +27,7 @@ export interface HelpValues {
   startQuadrants: N; startCredits: N; startTitanium: N;
   spaceportCredits: N; mineTitanium: N; dockCapacity: N; capacityPerQuadrant: N;
   scoutPerPercent: N; scoutMax: N; hallPerPercent: N; hallMax: N;
-  annexBase: N; annexPerQuadrant: N;
+  annexBase: N; annexPerQuadrant: N; buildTicks: N;
   tier1Cost: N; tier1Ticks: N; tier2Cost: N; tier2Ticks: N; tier3Cost: N; tier3Ticks: N; researchGrowth: N;
   travelTicks: N; conquestRate: N; minQuadrants: N;
   spyActions: N; newbieTicks: N; corridorMin: N; corridorMax: N; cooldown: N; revengeTicks: N;
@@ -59,12 +59,16 @@ export const de = {
   },
 
   races: {
-    terran: { name: 'Terraner', description: 'Ausgewogen mit starker Wirtschaft.' },
-    drakonid: { name: 'Drakoniden', description: 'Offensive Kriegerrasse.' },
-    elonid: { name: 'Eloniden', description: 'Meister der Spionage.' },
-    collective: { name: 'Tech-Kollektiv', description: 'Masse und günstiger Bau.' },
-    korund: { name: 'Korund-Clans', description: 'Bergleute und Festungsbauer.' },
-    lumen: { name: 'Lumen-Orden', description: 'Gelehrte mit schneller Forschung.' },
+    terran: { name: 'Terraner', description: 'Ausgewogen, baut schnell und verwertet Wracks.' },
+    drakonid: { name: 'Drakoniden', description: 'Offensive Kriegerrasse mit schnellen Flotten.' },
+    nyxari: { name: 'Nyxari', description: 'Meister der Spionage und des Diebstahls.' },
+    collective: { name: 'Tech-Kollektiv', description: 'Masse: riesige Flotten aus billigen Schiffen.' },
+    korund: { name: 'Korund-Clans', description: 'Harte Kämpfer mit Schiffen aus reinem Titanium.' },
+    lumen: { name: 'Lumen-Orden', description: 'Gelehrte mit billigen Einrichtungen und schneller Forschung.' },
+    sylph: { name: 'Sylphen', description: 'Schnell in allem: Bau, Flug und Spionage.' },
+    chitari: { name: 'Chitari', description: 'Schwarmkrieger mit kaum Verlusten und großer Beute an Land.' },
+    pyrarch: { name: 'Pyrarchen', description: 'Feuerkrieger, die dem Gegner schwere Verluste zufügen.' },
+    umbrite: { name: 'Umbriten', description: 'Schnelle Flotten und eine kaum zu durchdringende Spionageabwehr.' },
   } satisfies Record<RaceId, { name: string; description: string }>,
 
   buildings: {
@@ -77,35 +81,63 @@ export const de = {
 
   ships: {
     terranPatrolFighter: 'Patrouillenjäger',
-    terranFrigate: 'Geleitfregatte',
-    terranDestroyer: 'Zerstörer',
+    terranEscortFrigate: 'Geleitfregatte',
+    terranLineCruiser: 'Linienkreuzer',
     terranBattlecruiser: 'Schlachtkreuzer',
-    terranShadowRunner: 'Schattenläufer',
+    terranNightjar: 'Nachtfalke',
+    terranSignalWarden: 'Signalwacht',
     drakonidClawFighter: 'Klauenjäger',
     drakonidScaleFrigate: 'Schuppenfregatte',
     drakonidFlameCruiser: 'Flammenkreuzer',
     drakonidWyrmDreadnought: 'Lindwurm-Schlachtschiff',
     drakonidMistStalker: 'Nebelpirscher',
-    elonidLightGlider: 'Lichtgleiter',
-    elonidPrismFrigate: 'Prismafregatte',
-    elonidSpectralCruiser: 'Spektralkreuzer',
-    elonidStarArk: 'Sternenarche',
-    elonidWhisperScout: 'Flüsterkundschafter',
-    collectiveDrone: 'Arbeitsdrohne',
-    collectiveSwarmFighter: 'Schwarmjäger',
+    drakonidHoardWard: 'Hortwache',
+    nyxariLightGlider: 'Lichtgleiter',
+    nyxariPrismFrigate: 'Prismafregatte',
+    nyxariSpectralCruiser: 'Spektralkreuzer',
+    nyxariStarArk: 'Sternenarche',
+    nyxariWhisperScout: 'Flüsterkundschafter',
+    nyxariVeilKeeper: 'Schleierwahrer',
+    collectiveBlastDrone: 'Sprengdrohne',
+    collectiveGuardDrone: 'Schutzdrohne',
     collectiveMonolith: 'Monolith',
     collectiveConstructColossus: 'Konstrukt-Koloss',
     collectiveProbeNode: 'Sondenknoten',
+    collectiveCloakNode: 'Tarnknoten',
     korundDrillCutter: 'Bohrkutter',
     korundBastionFrigate: 'Bollwerk-Fregatte',
     korundCrystalCruiser: 'Kristallkreuzer',
-    korundMountainFortress: 'Bergfeste',
+    korundMountainFortress: 'Bergfestung',
     korundTremorProbe: 'Bebensonde',
     lumenLightSeeker: 'Lichtsucher',
     lumenArchivistFrigate: 'Archivar-Fregatte',
     lumenRefractorCruiser: 'Refraktor-Kreuzer',
-    lumenLightCathedral: 'Lichtdom',
-    lumenGlimmerProbe: 'Schimmersonde',
+    lumenLightCathedral: 'Lichtkathedrale',
+    lumenGlimmerProbe: 'Glimmersonde',
+    sylphGustFighter: 'Böenjäger',
+    sylphWindShield: 'Windschild',
+    sylphCycloneFrigate: 'Zyklonfregatte',
+    sylphHurricaneDreadnought: 'Orkan-Schlachtschiff',
+    sylphWhisperwing: 'Wisperschwinge',
+    sylphCalmWarden: 'Stillwacht',
+    chitariCarapaceDrone: 'Panzerling',
+    chitariBladewing: 'Klingenflügler',
+    chitariBroodCruiser: 'Brutkreuzer',
+    chitariHiveQueen: 'Schwarmkönigin',
+    chitariFeeler: 'Fühler',
+    chitariNestGuard: 'Nestwache',
+    pyrarchHeatShield: 'Hitzeschild',
+    pyrarchSparkFighter: 'Funkenjäger',
+    pyrarchEmberBreaker: 'Glutbrecher',
+    pyrarchFireColossus: 'Feuerkoloss',
+    pyrarchSmoketongue: 'Rauchzunge',
+    pyrarchAshWatch: 'Aschewacht',
+    umbriteDuskBlade: 'Dämmerklinge',
+    umbriteTwilightScreen: 'Zwielichtschirm',
+    umbriteNightReaver: 'Nachtreißer',
+    umbriteDarkThrone: 'Finsterthron',
+    umbriteListener: 'Lauscher',
+    umbriteMirage: 'Trugbild',
   } satisfies Record<ShipTypeId, string>,
 
   /** `effect` bekommt die Wirkung pro Stufe (Prozent bereits formatiert bzw. Anzahl) */
@@ -156,6 +188,13 @@ export const de = {
     buildingCost: 'Einrichtungskosten',
     researchCost: 'Forschungskosten',
     researchDuration: 'Forschungsdauer',
+    buildingTicks: 'Bauzeit Einrichtungen und Quadranten',
+    shipTicks: 'Bauzeit Schiffe',
+    travelTicks: 'Flugzeit',
+    recycling: 'Recycling zerstörter Schiffe',
+    enemyLosses: 'gegnerische Kampfverluste',
+    theftAmount: 'Beute beim Diebstahl',
+    enemySpyLosses: 'Verluste fremder Spione',
   } satisfies Record<keyof RaceModifiers, string>,
 
   reasons: {
@@ -238,7 +277,8 @@ export const de = {
 
   events: {
     questCompleted: (title: string, reward: string) => `Auftrag erfüllt: ${title} – Belohnung ${reward}`,
-    annexed: (n: N, cost: N) => `${n} Quadrant(en) für ${cost} Credits annektiert`,
+    annexed: (n: N, cost: N) => `Kauf von ${n} Quadrant(en) für ${cost} Credits gestartet`,
+    quadrantsArrived: (n: N) => `${n} neue(r) Quadrant(en) gehören jetzt zu deinem Imperium`,
     demolished: (n: N, building: string) => `${n}× ${building} abgerissen`,
     completed: (n: N, what: string) => `${n}× ${what} fertiggestellt`,
     researchCompleted: (research: string, level: N) => `${research} erreicht Stufe ${level}`,
@@ -276,6 +316,7 @@ export const de = {
     spyDestroyed: (ships: N) => `Durch Sabotage zerstört: ${ships} Schiffe`,
     spyReports: (n: N, successful: N) => `${n} eigene Spionageberichte, ${successful} erfolgreich`,
     completed: 'Fertig geworden',
+    completedQuadrants: (n: N) => `${n} Quadranten`,
     completedBuildings: (n: N) => `${n} Einrichtungen`,
     completedShips: (n: N) => `${n} Schiffe`,
     completedResearch: (n: N) => `${n} Forschungsstufen`,
@@ -487,13 +528,13 @@ export const de = {
       races: {
         title: 'Rassen & ihre Schiffe',
         body: () => [
-          'Die Rasse wählst du beim Start, sie gilt für die ganze Partie. Jede Rasse hat feste Boni, vier eigene Kampfschiffe und ein Spionageschiff. Schiffe anderer Rassen kannst du nicht bauen.',
-          'Angriff und Verteidigung wirken auf alle Kampfschiffe und kommen zu Forschung und Späher-Stationen hinzu. Mit geringeren Kampfverlusten verlierst du in jedem Kampf weniger eigene Schiffe, mit mehr eroberten Quadranten gewinnst du bei einem erfolgreichen Angriff mehr Land.',
-          'Spionageangriff stärkt deine Missionen, Spionageabwehr schützt dich vor fremden. Geringere Spionageverluste kosten dich weniger Spione je Mission, und eine zusätzliche Spionageaktion erlaubt eine Mission mehr je Tick.',
+          'Die Rasse wählst du beim Start, sie gilt für die ganze Partie. Jede Rasse hat feste Boni, vier eigene Kampfschiffe und ein oder zwei Spionageschiffe. Schiffe anderer Rassen kannst du nicht bauen.',
+          'Angriff und Verteidigung wirken auf alle Kampfschiffe und kommen zu Forschung und Späher-Stationen hinzu. Mit geringeren Kampfverlusten verlierst du in jedem Kampf weniger eigene Schiffe, mit mehr eroberten Quadranten gewinnst du bei einem erfolgreichen Angriff mehr Land. Höhere gegnerische Kampfverluste kosten deinen Gegner in jedem Kampf mehr Schiffe. Mit Recycling bekommst du nach jedem Kampf einen Anteil am Wert aller zerstörten Schiffe – eigener und fremder – als Credits, auch als Verteidiger.',
+          'Spionageangriff stärkt deine Missionen, Spionageabwehr schützt dich vor fremden. Geringere Spionageverluste kosten dich weniger Spione je Mission, und eine zusätzliche Spionageaktion erlaubt eine Mission mehr je Tick. Mehr Beute beim Diebstahl erhöht, was ein Raub erbeutet, auch über die Obergrenze je Spion hinaus. Höhere Verluste fremder Spione machen gescheiterte Missionen gegen dich teurer.',
           'Kostenboni senken den Preis von Schiffen und neuen Quadranten, zusätzlich zum Rabatt der Konstruktionshallen. Die Credits-Produktion gilt für alle Weltraumhäfen, die Schiffskapazität für deine gesamte Kapazität.',
           'Die Titanium-Produktion gilt für alle Titanium-Minen und kommt zum Bonus der Tiefenbohrer hinzu. Günstigere Einrichtungskosten senken Credits und Titanium jeder Einrichtung. Geringere Forschungskosten und kürzere Forschungsdauer gelten für jede Stufe jeder Forschung.',
-          'Manche Rassen haben auch Nachteile, z. B. weniger Angriff oder Schiffskapazität. Sie sind als „Nachteil“ markiert und stehen am Ende der Boni.',
-          'Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn er abweicht. Forschung, Späher-Stationen und Konstruktionshallen kommen im Spiel noch hinzu. Beim Spionageschiff stehen unter Angriff und Verteidigung sein Spionageangriff und seine Spionageabwehr.',
+          'Boni in Ticks gelten fest: −5 Ticks Bauzeit Einrichtungen und Quadranten verkürzt jeden Bauauftrag und jeden Quadrantenkauf um 5 Ticks, die Bauzeit Schiffe jeden Schiffsauftrag, die Flugzeit jeden Hin- und Rückflug. Mindestens 1 Tick bleibt immer.',
+          'Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn er abweicht. Forschung, Späher-Stationen und Konstruktionshallen kommen im Spiel noch hinzu. Bei Spionageschiffen stehen unter Angriff und Verteidigung ihr Spionageangriff und ihre Spionageabwehr. Auf Missionen geht immer das Spionageschiff mit dem höchsten Spionageangriff, der Agent; alle Spionageschiffe stärken deine Spionageabwehr.',
         ],
       },
       quadrants: {
@@ -501,6 +542,7 @@ export const de = {
         body: (v: HelpValues) => [
           'Auf jedem Quadranten steht höchstens eine Einrichtung. Freie Quadranten brauchst du für neue Einrichtungen.',
           `Neue Quadranten annektierst du gegen Credits. Der nächste kostet ${v.annexBase} Credits plus ${v.annexPerQuadrant} Credits je Quadrant, den du schon besitzt. Rassen und die Forschung Kolonialverwaltung senken die Kosten.`,
+          `Ein Kauf dauert ${v.buildTicks} Ticks: Du bezahlst sofort, die Quadranten kommen danach dazu. Bis dahin kannst du sie weder bebauen noch verlieren. Laufende Käufe zählen beim Preis schon mit, als besäßest du sie bereits.`,
           'Durch erfolgreiche Angriffe eroberst du Quadranten von anderen Imperien.',
         ],
       },
@@ -511,13 +553,14 @@ export const de = {
           `Dock: +${v.dockCapacity} Schiffskapazität. Ohne Docks hast du ${v.capacityPerQuadrant} Plätze je Quadrant.`,
           `Späher-Station: +${v.scoutPerPercent} Angriff und Verteidigung je Prozent deiner Quadranten mit Späher-Stationen, höchstens +${v.scoutMax}.`,
           `Konstruktionshalle: −${v.hallPerPercent} Schiffskosten je Prozent deiner Quadranten mit Konstruktionshallen, höchstens −${v.hallMax}.`,
+          `Jede Einrichtung braucht ${v.buildTicks} Ticks Bauzeit. Kosten werden beim Auftrag abgezogen, der Quadrant ist ab dann belegt.`,
           'Abreißen gibt den Quadranten frei, erstattet aber keine Kosten.',
         ],
       },
       ships: {
         title: 'Schiffe & Werft',
         body: () => [
-          'Jede Rasse hat vier eigene Kampfschiffe und ein Spionageschiff. Kampfschiffe haben Angriff und Verteidigung, Spionageschiffe Spionageangriff und -verteidigung.',
+          'Jede Rasse hat vier eigene Kampfschiffe und ein oder zwei Spionageschiffe. Kampfschiffe haben Angriff und Verteidigung, Spionageschiffe Spionageangriff und -verteidigung. Kampfschiffe ohne Angriff schützen nur deinen Heimatsektor.',
           'Alle Schiffe belegen Kapazität, auch solche im Bau und in Flotten. Mehr Kapazität bringen Quadranten, Docks und Erweiterte Planetenkapazität.',
           '„Max“ wählt die größte Anzahl, die Ressourcen und Kapazität erlauben.',
         ],
@@ -544,15 +587,15 @@ export const de = {
         body: (v: HelpValues) => [
           'Aufklärung zeigt Ressourcen, Einrichtungen, Schiffe und Forschung des Ziels. Ressourcenraub stiehlt einen Teil der Credits und des Titaniums. Sabotage zerstört Kampfschiffe.',
           'Die Erfolgschance hängt von deinem Spionageangriff gegen die Spionageabwehr des Ziels ab. Raub und Sabotage sind schwerer als Aufklärung. Bei Misserfolg gehen mehr Spione verloren, und das Ziel erfährt, wer es war.',
-          `Du hast ${v.spyActions} Spionageaktion(en) pro Tick. Die Eloniden haben eine zusätzliche.`,
+          `Du hast ${v.spyActions} Spionageaktion(en) pro Tick, manche Rassen eine mehr. Auf Missionen gehen nur Schiffe deines Agenten, des Spionageschiffs mit dem höchsten Spionageangriff.`,
         ],
       },
       combat: {
         title: 'Angriff & Kampf',
         body: (v: HelpValues) => [
-          `Eine Angriffsflotte fliegt ${v.travelTicks} Ticks zum Ziel und genauso lange zurück. Der Hyperraumantrieb verkürzt das.`,
+          `Eine Angriffsflotte fliegt ${v.travelTicks} Ticks zum Ziel und genauso lange zurück. Manche Rassen fliegen schneller, der Hyperraumantrieb verkürzt das zusätzlich.`,
           'Beim Eintreffen kämpft deine Flotte gegen die Schiffe im Heimatsektor des Ziels und dessen Grundverteidigung. Beide Seiten schwanken leicht zufällig.',
-          `Ein Sieg erobert ${v.conquestRate} der Quadranten des Ziels. Kein Imperium fällt unter ${v.minQuadrants} Quadranten. Beide Seiten verlieren Schiffe, der Verlierer mehr.`,
+          `Ein Sieg erobert ${v.conquestRate} der Quadranten des Ziels. Kein Imperium fällt unter ${v.minQuadrants} Quadranten. Beide Seiten verlieren Schiffe, der Verlierer mehr. Rassen mit Recycling bekommen danach Credits aus den Trümmern.`,
         ],
       },
       protection: {
@@ -649,6 +692,8 @@ export const de = {
     noBuildings: 'Keine Einrichtungen im Bau.',
     shipsTitle: 'Schiffe im Bau',
     noShips: 'Keine Schiffe im Bau.',
+    annexTitle: 'Laufende Quadrantenkäufe',
+    noAnnex: 'Keine Quadrantenkäufe unterwegs.',
     researchLevel: (name: string, level: N) => `${name}, Stufe ${level}`,
     progress: (what: string) => `Fortschritt: ${what}`,
     finishAt: (time: string) => `fertig gegen ${time}`,
@@ -678,7 +723,7 @@ export const de = {
     annexCount: 'Anzahl Quadranten',
     cost: 'Kosten:',
     annex: 'Annektieren',
-    annexNote: 'Jeder weitere Quadrant wird etwas teurer.',
+    annexNote: (ticks: N) => `Jeder weitere Quadrant wird etwas teurer. Bezahlt wird sofort, die Quadranten kommen nach ${ticks} Ticks dazu. Laufende Käufe zählen beim Preis schon mit.`,
   },
 
   shipyard: {
@@ -790,7 +835,7 @@ export const de = {
     mission: 'Mission',
     spies: 'Spione',
     spiesLabel: 'Anzahl Spione',
-    of: (n: N) => ` von ${n}`,
+    of: (n: N, ship: string) => ` von ${n} (${ship})`,
     startMission: 'Mission starten',
     actionsPerTick: (used: N, max: N) => `Aktionen pro Tick: ${used} / ${max}`,
     chance: (pct: string, tick: N) => `geschätzte Erfolgschance ${pct} (laut Aufklärung von Tick ${tick})`,
@@ -911,6 +956,23 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.32.0': {
+        title: 'Zehn Rassen',
+        items: [
+          added('Vier neue Rassen: Sylphen, Chitari, Pyrarchen und Umbriten. Aus den Eloniden werden die Nyxari.'),
+          added('Neue Boni: kürzere Bau- und Flugzeiten, Recycling zerstörter Schiffe, mehr gegnerische Verluste, mehr Beute beim Diebstahl und höhere Verluste fremder Spione.'),
+          changed('Alle Rassen haben neue Schiffe mit neuen Werten und Kosten: vier Kampfschiffe und ein oder zwei Spionageschiffe. Auf Missionen geht das Spionageschiff mit dem höchsten Spionageangriff.'),
+          changed('Flotten fliegen jetzt 20 Ticks je Richtung.'),
+          changed('Dafür beginnt ein neues Spiel: Alte Spielstände lassen sich nicht übernehmen.'),
+        ],
+      },
+      '0.31.0': {
+        title: 'Bauen braucht Zeit',
+        items: [
+          changed('Einrichtungen, Schiffe und neue Quadranten brauchen jetzt einheitlich 20 Ticks.'),
+          changed('Gekaufte Quadranten kommen erst nach 20 Ticks dazu. Bezahlt wird sofort, und laufende Käufe zählen beim Preis schon mit. Unter „Quadranten“ und in der Kommandozentrale siehst du, wann sie ankommen.'),
+        ],
+      },
       '0.30.0': {
         title: 'Schutz vorzeitig beenden',
         items: [
@@ -1156,6 +1218,9 @@ export const de = {
     attackerLosses: 'Verluste Angreifer',
     defenderLosses: 'Verluste Verteidiger',
     conquered: 'Eroberte Quadranten',
+    attackerRecycled: 'Recycling Angreifer',
+    defenderRecycled: 'Recycling Verteidiger',
+    creditsValue: (cr: N) => `${cr} Credits`,
     spies: 'Spione',
     spiesSentLost: (sent: N, lost: N) => `${sent} entsandt, ${lost} verloren`,
     loot: 'Erbeutet',

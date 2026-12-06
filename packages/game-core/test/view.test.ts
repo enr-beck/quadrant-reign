@@ -29,7 +29,7 @@ function game(): GameState {
     players: [
       { name: 'A', race: 'terran', isAI: false },
       { name: 'B', race: 'drakonid', isAI: true },
-      { name: 'C', race: 'elonid', isAI: false },
+      { name: 'C', race: 'nyxari', isAI: false },
     ],
   });
   return { ...s, tick: NEWBIE_PROTECTION_TICKS };
@@ -93,17 +93,17 @@ describe('Prüfung aus der Spielersicht', () => {
     'Ziel zu groß': (s) => updateEmpire(s, B, (e) => ({ ...e, quadrants: STARTING_QUADRANTS * 5 })),
     'Ziel zu klein': (s) => updateEmpire(s, B, (e) => ({ ...e, quadrants: 1 })),
     Cooldown: (s) => updateEmpire(s, A, (e) => ({ ...e, lastAttackTickByTarget: { [B]: s.tick - 1 } })),
-    'mit Flotte und Spionen': (s) => updateEmpire(s, A, (e) => ({ ...e, ships: { terranFrigate: 4, terranShadowRunner: 3 } })),
+    'mit Flotte und Spionen': (s) => updateEmpire(s, A, (e) => ({ ...e, ships: { terranEscortFrigate: 4, terranNightjar: 3 } })),
   };
 
   const actions: PlayerAction[] = [
     { type: 'BUILD', empireId: A, building: 'spaceport', count: 1 },
     { type: 'ANNEX_QUADRANTS', empireId: A, count: 1_000 },
-    { type: 'BUILD_SHIPS', empireId: A, shipType: 'terranFrigate', count: 2 },
+    { type: 'BUILD_SHIPS', empireId: A, shipType: 'terranEscortFrigate', count: 2 },
     { type: 'START_RESEARCH', empireId: A, research: 'weaponTech' },
-    { type: 'LAUNCH_ATTACK', empireId: A, targetId: B, ships: { terranFrigate: 2 } },
-    { type: 'LAUNCH_ATTACK', empireId: A, targetId: A, ships: { terranFrigate: 2 } },
-    { type: 'LAUNCH_ATTACK', empireId: A, targetId: 'empire-99', ships: { terranFrigate: 2 } },
+    { type: 'LAUNCH_ATTACK', empireId: A, targetId: B, ships: { terranEscortFrigate: 2 } },
+    { type: 'LAUNCH_ATTACK', empireId: A, targetId: A, ships: { terranEscortFrigate: 2 } },
+    { type: 'LAUNCH_ATTACK', empireId: A, targetId: 'empire-99', ships: { terranEscortFrigate: 2 } },
     { type: 'SPY', empireId: A, targetId: B, mission: 'recon', spies: 2 },
     { type: 'SPY', empireId: A, targetId: C, mission: 'theft', spies: 9 },
   ];

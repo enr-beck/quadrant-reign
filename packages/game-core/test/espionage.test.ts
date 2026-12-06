@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { applyAction, validateAction } from '../src/actions';
-import { NEWBIE_PROTECTION_TICKS, SPY_MAX_SUCCESS_CHANCE, SPY_MIN_SUCCESS_CHANCE } from '../src/constants';
+import { NEWBIE_PROTECTION_TICKS, RACE_IDS, SHIPS, SPY_MAX_SUCCESS_CHANCE, SPY_MIN_SUCCESS_CHANCE } from '../src/constants';
 import {
   getSabotageDamage,
   getSpyActionsPerTick,
@@ -20,7 +20,7 @@ import { makeEmpire } from './helpers';
 const A = 'empire-01';
 const B = 'empire-02';
 
-function game(attackerRace: RaceId = 'elonid', spies = 100, seed = 1): GameState {
+function game(attackerRace: RaceId = 'nyxari', spies = 100, seed = 1): GameState {
   let s = createInitialState({
     seed,
     players: [
@@ -40,15 +40,15 @@ function reasonOf(state: GameState, action: PlayerAction): string | undefined {
 }
 
 describe('Spionage – Formeln', () => {
-  it('Spionageangriff: Eloniden +25 %, Missionsfaktor', () => {
-    const e = makeEmpire('elonid');
-    expect(getSpyAttackPower(e, 10, 'recon')).toBeCloseTo(10 * 7 * 1.25);
-    expect(getSpyAttackPower(e, 10, 'sabotage')).toBeCloseTo(10 * 7 * 1.25 * 0.4);
+  it('Spionageangriff: Spionageangriff der Schiffe × Missionsfaktor', () => {
+    const e = makeEmpire('nyxari');
+    expect(getSpyAttackPower(e, 10, 'recon')).toBeCloseTo(10 * 4);
+    expect(getSpyAttackPower(e, 10, 'sabotage')).toBeCloseTo(10 * 4 * 0.4);
   });
 
-  it('Spionageabwehr: Grundabwehr je Quadrant + Spionageschiffe, Eloniden +15 %', () => {
-    const e = makeEmpire('elonid', { quadrants: 50, ships: { elonidWhisperScout: 10 } });
-    expect(getSpyDefensePower(e)).toBeCloseTo((25 + 60) * 1.15);
+  it('Spionageabwehr: Grundabwehr je Quadrant + Spionageabwehr der Schiffe', () => {
+    const e = makeEmpire('nyxari', { quadrants: 50, ships: { nyxariWhisperScout: 10, nyxariVeilKeeper: 10 } });
+    expect(getSpyDefensePower(e)).toBeCloseTo(25 + 20);
   });
 
   it('Erfolgschance A/(A+D), begrenzt auf 5–95 %', () => {
@@ -57,29 +57,51 @@ describe('Spionage – Formeln', () => {
     expect(getSpySuccessChance(0, 100)).toBe(SPY_MIN_SUCCESS_CHANCE);
   });
 
-  it('Verluste: Eloniden −50 %', () => {
+  it('Verluste: Nyxari −50 %', () => {
     expect(getSpyLosses(makeEmpire('terran'), 10, false)).toBe(3);
-    expect(getSpyLosses(makeEmpire('elonid'), 10, false)).toBe(2); // 1,5 → aufgerundet
-    expect(getSpyLosses(makeEmpire('elonid'), 1, false)).toBe(1);
+    expect(getSpyLosses(makeEmpire('nyxari'), 10, false)).toBe(2); // 1,5 → aufgerundet
+    expect(getSpyLosses(makeEmpire('nyxari'), 1, false)).toBe(1);
     expect(getSpyLosses(makeEmpire('terran'), 10, true)).toBe(1); // 0,5 → kaufmännisch
     expect(getSpyLosses(makeEmpire('terran'), 4, true)).toBe(0);
   });
 
-  it('Eloniden haben eine Spionageaktion mehr pro Tick', () => {
+  it('Nyxari haben eine Spionageaktion mehr pro Tick', () => {
     expect(getSpyActionsPerTick(makeEmpire('terran'))).toBe(1);
-    expect(getSpyActionsPerTick(makeEmpire('elonid'))).toBe(2);
+    expect(getSpyActionsPerTick(makeEmpire('nyxari'))).toBe(2);
   });
 
   it('Raub: Anteil der Ressourcen, gedeckelt pro Spion', () => {
     const t = makeEmpire('terran', { resources: { credits: 100_000, titanium: 10_000 } });
-    expect(getTheftAmount(t, 100)).toEqual({ credits: 5_000, titanium: 500 });
-    expect(getTheftAmount(t, 1)).toEqual({ credits: 1_000, titanium: 250 });
+    const thief = makeEmpire('terran');
+    expect(getTheftAmount(thief, t, 100)).toEqual({ credits: 5_000, titanium: 500 });
+    expect(getTheftAmount(thief, t, 1)).toEqual({ credits: 1_000, titanium: 250 });
+  });
+
+  it('Nyxari erbeuten 50 % mehr, auch über die Obergrenze je Spion', () => {
+    const t = makeEmpire('terran', { resources: { credits: 100_000, titanium: 10_000 } });
+    const thief = makeEmpire('nyxari');
+    expect(getTheftAmount(thief, t, 100)).toEqual({ credits: 7_500, titanium: 750 });
+    expect(getTheftAmount(thief, t, 1)).toEqual({ credits: 1_500, titanium: 375 });
+  });
+
+  it('Umbriten: fremde Spione verlieren bei Misserfolg 50 % mehr, bei Erfolg nicht', () => {
+    const spy = makeEmpire('terran');
+    expect(getSpyLosses(spy, 10, false, makeEmpire('terran'))).toBe(3);
+    expect(getSpyLosses(spy, 10, false, makeEmpire('umbrite'))).toBe(5); // 0,3 × 1,5 = 0,45 → aufgerundet
+    expect(getSpyLosses(spy, 10, true, makeEmpire('umbrite'))).toBe(1);
+  });
+
+  it('auf Missionen geht das Spionageschiff mit dem höchsten Spionageangriff', () => {
+    expect(getSpyShipType('nyxari')).toBe('nyxariWhisperScout'); // 4/0 vor 2/2
+    expect(getSpyShipType('terran')).toBe('terranNightjar'); // 2/1 vor 1/2
+    expect(getSpyShipType('korund')).toBe('korundTremorProbe'); // einziges Spionageschiff
+    for (const race of RACE_IDS) expect(SHIPS[getSpyShipType(race)].race).toBe(race);
   });
 
   it('Sabotage: nur Kampfschiffe, gedeckelt pro Spion', () => {
-    const t = makeEmpire('terran', { ships: { terranFrigate: 100, terranDestroyer: 40, terranShadowRunner: 50 } });
-    expect(getSabotageDamage(t, 100)).toEqual({ terranFrigate: 5, terranDestroyer: 2 });
-    expect(getSabotageDamage(t, 4)).toEqual({ terranFrigate: 2 });
+    const t = makeEmpire('terran', { ships: { terranEscortFrigate: 100, terranLineCruiser: 40, terranNightjar: 50 } });
+    expect(getSabotageDamage(t, 100)).toEqual({ terranEscortFrigate: 5, terranLineCruiser: 2 });
+    expect(getSabotageDamage(t, 4)).toEqual({ terranEscortFrigate: 2 });
   });
 });
 
@@ -103,8 +125,8 @@ describe('SPY – Validierung', () => {
     expect(validateAction(s, spy('recon', 1)).ok).toBe(true);
   });
 
-  it('Eloniden dürfen zweimal pro Tick spionieren', () => {
-    let s = game('elonid');
+  it('Nyxari dürfen zweimal pro Tick spionieren', () => {
+    let s = game('nyxari');
     s = applyAction(s, spy('recon', 1));
     expect(validateAction(s, spy('recon', 1)).ok).toBe(true);
     s = applyAction(s, spy('recon', 1));
@@ -116,7 +138,7 @@ describe('SPY – Ausführung', () => {
   /** Sucht einen Seed, der zum gewünschten Ergebnis führt. */
   function run(mission: SpyMission, spies: number, wantSuccess: boolean, prepare?: (s: GameState) => GameState) {
     for (let seed = 0; seed < 200; seed++) {
-      let s = { ...game('elonid', 100), rng: seed };
+      let s = { ...game('nyxari', 100), rng: seed };
       if (prepare) s = prepare(s);
       const next = applyAction(s, spy(mission, spies));
       const report = next.events.find((e) => e.type === 'SPY_REPORT');
@@ -134,15 +156,15 @@ describe('SPY – Ausführung', () => {
 
   it('erfolgreicher Raub überträgt Ressourcen und wird bemerkt (anonym)', () => {
     const { before, after } = run('theft', 50, true);
-    const stolen = { credits: 2_500, titanium: 500 };
+    const stolen = { credits: 3_750, titanium: 750 }; // Nyxari: 5 % × 1,5
     expect(after.empires[A]!.resources.credits).toBe(before.empires[A]!.resources.credits + stolen.credits);
     expect(after.empires[B]!.resources.titanium).toBe(before.empires[B]!.resources.titanium - stolen.titanium);
     expect(after.events.find((e) => e.type === 'SPY_INCIDENT')).toMatchObject({ empireId: B, success: true, attackerId: null, stolen });
   });
 
   it('erfolgreiche Sabotage zerstört Kampfschiffe des Ziels', () => {
-    const { after } = run('sabotage', 100, true, (s) => updateEmpire(s, B, (e) => ({ ...e, ships: { terranFrigate: 100 } })));
-    expect(after.empires[B]!.ships.terranFrigate).toBe(95);
+    const { after } = run('sabotage', 100, true, (s) => updateEmpire(s, B, (e) => ({ ...e, ships: { terranEscortFrigate: 100 } })));
+    expect(after.empires[B]!.ships.terranEscortFrigate).toBe(95);
   });
 
   it('Misserfolg kostet Spione und enttarnt den Angreifer', () => {

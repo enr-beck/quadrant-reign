@@ -26,13 +26,13 @@ test('Online: zwei Spieler treten bei, sehen sich und spielen im Server-Takt', a
   await expect(alpha.getByLabel('Sekunden bis zum nächsten Tick')).toHaveText(/\d+ s/);
   await alpha.screenshot({ path: 'e2e-screenshots/40-online-uebersicht.png', fullPage: true });
 
-  const beta = await joinOnline(browser, 'Beta', 'Eloniden');
+  const beta = await joinOnline(browser, 'Beta', 'Nyxari');
 
   // Alpha sieht Beta als menschlichen Spieler – ohne dessen Ressourcen
   await tab(alpha, 'Galaxie').click();
   const betaRow = alpha.getByRole('row', { name: /Beta/ });
   await expect(betaRow).toContainText('Spieler');
-  await expect(betaRow).toContainText('Eloniden');
+  await expect(betaRow).toContainText('Nyxari');
   await expect(betaRow).toContainText('Anfängerschutz');
   await alpha.screenshot({ path: 'e2e-screenshots/41-online-galaxie.png', fullPage: true });
 
@@ -153,7 +153,7 @@ test('Online: Chat zwischen zwei Spielern, ungelesen, Blockieren, Verlauf nach N
 test('Konten: Anmelden auf einem zweiten Gerät, Abmelden, falsches Passwort', async ({ browser }) => {
   const first = await (await browser.newContext()).newPage();
   await first.goto('/');
-  const username = await registerOnline(first, { empire: 'Wanderer', race: 'Eloniden' });
+  const username = await registerOnline(first, { empire: 'Wanderer', race: 'Nyxari' });
   await first.screenshot({ path: 'e2e-screenshots/45-konto-registriert.png', fullPage: true });
 
   // Anderes Gerät (eigener localStorage): falsches Passwort, dann richtig – gleiches Imperium
@@ -169,13 +169,13 @@ test('Konten: Anmelden auf einem zweiten Gerät, Abmelden, falsches Passwort', a
   await second.getByLabel('Passwort').fill(E2E_PASSWORD);
   await second.locator('button[type="submit"]', { hasText: 'Anmelden' }).click();
   await expect(second.getByText('● online')).toBeVisible();
-  await expect(second.getByRole('heading', { name: /Wanderer · Eloniden/ })).toBeVisible();
+  await expect(second.getByRole('heading', { name: /Wanderer · Nyxari/ })).toBeVisible();
   // Das erste Gerät wird abgemeldet (anderes Fenster)
   await expect(first.getByRole('alert')).toHaveText('Dein Imperium wurde in einem anderen Fenster geöffnet');
 
   // Neuladen setzt mit der Sitzung fort, ohne Passwort
   await second.reload();
-  await expect(second.getByRole('heading', { name: /Wanderer · Eloniden/ })).toBeVisible();
+  await expect(second.getByRole('heading', { name: /Wanderer · Nyxari/ })).toBeVisible();
 
   // Abmelden: zurück zum Anmeldeformular, kein automatisches Fortsetzen mehr
   await second.getByRole('button', { name: 'Abmelden' }).click();

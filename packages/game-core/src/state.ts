@@ -49,6 +49,7 @@ export function createEmpire(id: EmpireId, setup: PlayerSetup): Empire {
     research,
     buildQueue: [],
     shipQueue: [],
+    annexQueue: [],
     activeResearch: null,
     queues: emptyQueues(),
     nextQueueEntryId: 1,
@@ -186,36 +187,10 @@ export function updateEmpire(
 }
 
 /**
- * Hebt einen gelesenen Spielstand auf STATE_VERSION an (z. B. aus localStorage oder Serverdatei).
- * Gibt null zurück, wenn die Version unbekannt ist. Prüft nicht die übrige Struktur.
- * - 2 → 3: neue Forschungen (Forschungsbaum) mit Stufe 0 ergänzen
- * - 3 → 4: Aufträge – Kette beginnt von vorn; bereits erfüllte Aufträge werden in den nächsten Ticks gutgeschrieben
- * - 4 → 5: Markt mit Grundkurs
- * - 5 → 6: Kursverlauf, beginnend mit dem aktuellen Kurs
- * - 6 → 7: Verlauf je Imperium, beginnend mit dem aktuellen Stand
- * - 7 → 8: Racherecht, noch keines vergeben
- * - 8 → 9: leere Warteschlangen
+ * Prüft die Version eines gelesenen Spielstands (z. B. aus localStorage oder Serverdatei).
+ * Seit Version 11 (Phase 32: neue Rassen- und Schiffs-IDs) werden ältere Stände nicht mehr angehoben,
+ * sondern verworfen; gibt dann null zurück. Prüft nicht die übrige Struktur.
  */
 export function migrateState(state: { version?: unknown; empires?: unknown }): GameState | null {
-  if (state.version === STATE_VERSION) return state as GameState;
-  const known = state.version === 2 || state.version === 3 || state.version === 4 || state.version === 5 || state.version === 6 || state.version === 7 || state.version === 8;
-  if (!known || typeof state.empires !== 'object' || state.empires === null) return null;
-  const empires: Record<EmpireId, Empire> = {};
-  for (const [id, empire] of Object.entries(state.empires as Record<EmpireId, Empire>)) {
-    const research = { ...empire.research };
-    for (const r of RESEARCH_IDS) research[r] ??= 0;
-    empires[id] = {
-      ...empire,
-      research,
-      missionIndex: empire.missionIndex ?? 0,
-      stats: empire.stats ?? { spyMissions: 0, attacks: 0 },
-      revengeUntilByTarget: empire.revengeUntilByTarget ?? {},
-      queues: empire.queues ?? emptyQueues(),
-      nextQueueEntryId: empire.nextQueueEntryId ?? 1,
-    };
-  }
-  // Version 4: kein Markt; Version 5: Markt ohne Verlauf
-  const old = (state as { market?: { price: number; history?: number[] } }).market;
-  const market = old ? { price: old.price, history: old.history ?? [old.price] } : initialMarket();
-  return { ...(state as GameState), version: STATE_VERSION, empires: startEmpireHistory(empires), market };
+  return state.version === STATE_VERSION ? (state as GameState) : null;
 }

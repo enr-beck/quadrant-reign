@@ -14,7 +14,7 @@ import type { Empire, EmpireId, Fleet, GameEventPayload, GameState, ShipCounts }
 /**
  * Berechnet einen Tick für ein Imperium. Reihenfolge:
  * 1. Produktion (mit dem Stand vor den Fertigstellungen dieses Ticks)
- * 2. Gebäude-Bauschleife  3. Schiffs-Bauschleife  4. Forschung
+ * 2. Ankunft gekaufter Quadranten  3. Gebäude-Bauschleife  4. Schiffs-Bauschleife  5. Forschung
  */
 function advanceEmpire(empire: Empire): { empire: Empire; events: GameEventPayload[] } {
   const events: GameEventPayload[] = [];
@@ -25,7 +25,20 @@ function advanceEmpire(empire: Empire): { empire: Empire; events: GameEventPaylo
     titanium: empire.resources.titanium + getTitaniumPerTick(empire),
   };
 
-  // 2. Gebäude
+  // 2. Gekaufte Quadranten kommen an (vor den Gebäuden, damit der Platz sofort nutzbar ist)
+  let quadrants = empire.quadrants;
+  const annexQueue: Empire['annexQueue'] = [];
+  for (const order of empire.annexQueue) {
+    const ticksLeft = order.ticksLeft - 1;
+    if (ticksLeft <= 0) {
+      quadrants += order.count;
+      events.push({ type: 'QUADRANTS_ARRIVED', count: order.count });
+    } else {
+      annexQueue.push({ ...order, ticksLeft });
+    }
+  }
+
+  // 3. Gebäude
   const buildings = { ...empire.buildings };
   const buildQueue: Empire['buildQueue'] = [];
   for (const order of empire.buildQueue) {
@@ -38,7 +51,7 @@ function advanceEmpire(empire: Empire): { empire: Empire; events: GameEventPaylo
     }
   }
 
-  // 3. Schiffe
+  // 4. Schiffe
   const ships = { ...empire.ships };
   const shipQueue: Empire['shipQueue'] = [];
   for (const order of empire.shipQueue) {
@@ -51,7 +64,7 @@ function advanceEmpire(empire: Empire): { empire: Empire; events: GameEventPaylo
     }
   }
 
-  // 4. Forschung
+  // 5. Forschung
   let research = empire.research;
   let activeResearch = empire.activeResearch;
   if (activeResearch) {
@@ -70,6 +83,8 @@ function advanceEmpire(empire: Empire): { empire: Empire; events: GameEventPaylo
     empire: {
       ...empire,
       resources,
+      quadrants,
+      annexQueue,
       buildings,
       buildQueue,
       ships,

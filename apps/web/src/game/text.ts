@@ -48,7 +48,13 @@ const LOWER_IS_BETTER: ReadonlySet<keyof RaceModifiers> = new Set([
   'buildingCost',
   'researchCost',
   'researchDuration',
+  'buildingTicks',
+  'shipTicks',
+  'travelTicks',
 ]);
+
+/** Modifikatoren in Ticks (absolut) statt in Prozent. */
+const TICK_MODIFIERS: ReadonlySet<keyof RaceModifiers> = new Set(['buildingTicks', 'shipTicks', 'travelTicks']);
 
 export interface RaceBonus {
   key: keyof RaceModifiers;
@@ -56,6 +62,16 @@ export interface RaceBonus {
   text: string;
   /** Der Wert verschlechtert die Rasse (z. B. −15 % Angriff). */
   drawback: boolean;
+}
+
+/** Ein Modifikator als Text, z. B. "+40 % Angriff", "+1 Spionageaktion/Tick" oder "−5 Ticks Flugzeit". */
+function modifierText(i18n: I18n, key: keyof RaceModifiers, value: number, label: string): string {
+  if (key === 'extraSpyActionsPerTick') return `+${value} ${label}`;
+  if (TICK_MODIFIERS.has(key)) {
+    const signed = `${value > 0 ? '+' : '−'}${i18n.fmt(Math.abs(value))}`;
+    return `${i18n.m.raceGuide.ticks(signed)} ${label}`;
+  }
+  return `${i18n.fmtSignedPct(value)} ${label}`;
 }
 
 /** Alle von 0 verschiedenen Rassenmodifikatoren, Nachteile markiert und zuletzt. */
@@ -66,7 +82,7 @@ export function raceBonuses(i18n: I18n, race: RaceId): RaceBonus[] {
     .filter((k) => mods[k] !== 0)
     .map((k) => ({
       key: k,
-      text: k === 'extraSpyActionsPerTick' ? `+${mods[k]} ${labels[k]}` : `${i18n.fmtSignedPct(mods[k])} ${labels[k]}`,
+      text: modifierText(i18n, k, mods[k], labels[k]),
       drawback: LOWER_IS_BETTER.has(k) ? mods[k] > 0 : mods[k] < 0,
     }))
     .sort((a, b) => Number(a.drawback) - Number(b.drawback));
@@ -157,6 +173,8 @@ export function describeEvent(i18n: I18n, names: NameSource, event: GameEvent): 
   switch (event.type) {
     case 'QUADRANTS_ANNEXED':
       return t.annexed(fmt(event.count), fmt(event.cost));
+    case 'QUADRANTS_ARRIVED':
+      return t.quadrantsArrived(fmt(event.count));
     case 'BUILDINGS_DEMOLISHED':
       return t.demolished(fmt(event.count), m.buildings[event.building]);
     case 'BUILDING_COMPLETED':

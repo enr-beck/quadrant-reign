@@ -7,6 +7,7 @@ import {
   FLEET_TRAVEL_TICKS,
   getAttackCooldownRemaining,
   getAvailableSpies,
+  getSpyShipType,
   getRevengeTicksLeft,
   getFleetAttackPower,
   getScoreCorridor,
@@ -234,7 +235,7 @@ function SpyPanel({ game, targetId, onClose }: { game: GameApi; targetId: Empire
         </label>
         <label>
           {t.spies} <NumberInput label={t.spiesLabel} value={spies} min={1} max={Math.max(1, available)} onChange={setSpies} />
-          <span className="dim">{t.of(fmt(available))}</span>
+          <span className="dim">{t.of(fmt(available), m.ships[getSpyShipType(me.race)])}</span>
         </label>
         <ActionButton game={game} showReason action={{ type: 'SPY', empireId: playerId, targetId, mission, spies }}>
           {t.startMission}

@@ -3,19 +3,22 @@ import { buildPlayers, createSession } from '../src/game/setup';
 
 describe('setup', () => {
   it('Spieler zuerst, Gegner reihum mit den anderen Rassen', () => {
-    const players = buildPlayers({ playerName: 'Ich', race: 'elonid', opponents: 7, seed: 1 });
+    const players = buildPlayers({ playerName: 'Ich', race: 'nyxari', opponents: 7, seed: 1 });
     expect(players.map((p) => [p.race, p.isAI])).toEqual([
-      ['elonid', false],
+      ['nyxari', false],
       ['collective', true],
       ['korund', true],
       ['lumen', true],
-      ['terran', true],
-      ['drakonid', true],
-      ['elonid', true],
-      ['collective', true],
+      ['sylph', true],
+      ['chitari', true],
+      ['pyrarch', true],
+      ['umbrite', true],
     ]);
-    // doppelte Rassen bekommen unterschiedliche Namen
-    expect(players[1]!.name).not.toBe(players[7]!.name);
+    // mehr Gegner als Rassen: doppelte Rassen bekommen unterschiedliche Namen
+    const many = buildPlayers({ playerName: 'Ich', race: 'nyxari', opponents: 12, seed: 1 });
+    const twin = many.findIndex((p, i) => i > 1 && p.race === many[1]!.race);
+    expect(twin).toBeGreaterThan(1);
+    expect(many[1]!.name).not.toBe(many[twin]!.name);
   });
 
   it('Name wird um Leerraum bereinigt; KI-Imperien tragen sprachneutrale Namen', () => {

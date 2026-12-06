@@ -13,6 +13,7 @@ export function AwayPanel({ summary: s, view, navigate, onDismiss }: { summary: 
   const { m, fmt } = i18n;
   const t = m.away;
   const completed = [
+    s.completed.quadrants > 0 ? t.completedQuadrants(fmt(s.completed.quadrants)) : null,
     s.completed.buildings > 0 ? t.completedBuildings(fmt(s.completed.buildings)) : null,
     s.completed.ships > 0 ? t.completedShips(fmt(s.completed.ships)) : null,
     s.completed.researchLevels > 0 ? t.completedResearch(fmt(s.completed.researchLevels)) : null,

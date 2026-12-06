@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import {
   ANNEX_BASE_COST,
   ANNEX_COST_PER_QUADRANT,
+  STANDARD_BUILD_TICKS,
   ATTACK_COOLDOWN_TICKS,
   REVENGE_TICKS,
   BASE_SHIP_CAPACITY_PER_QUADRANT,
@@ -80,6 +81,7 @@ function helpValues({ fmt, fmtPct, fmtPrice }: I18n): HelpValues {
     hallMax: fmtPct(CONSTRUCTION_HALL_DISCOUNT_MAX),
     annexBase: fmt(ANNEX_BASE_COST),
     annexPerQuadrant: fmt(ANNEX_COST_PER_QUADRANT),
+    buildTicks: fmt(STANDARD_BUILD_TICKS),
     tier1Cost: fmt(RESEARCH_TIERS[1].baseCost),
     tier1Ticks: fmt(RESEARCH_TIERS[1].durationTicks),
     tier2Cost: fmt(RESEARCH_TIERS[2].baseCost),

@@ -19,19 +19,19 @@ const buildings = (b: Partial<typeof STARTING_BUILDINGS>) => ({
 });
 
 describe('Produktion', () => {
-  it('Credits: 200 pro Hafen, Terraner +20 %', () => {
+  it('Credits: 200 pro Hafen (keine Rasse hat seit Phase 32 einen Produktionsbonus)', () => {
     expect(getCreditsPerTick(makeEmpire('drakonid', { buildings: buildings({ spaceport: 10 }) }))).toBe(2000);
-    expect(getCreditsPerTick(makeEmpire('terran', { buildings: buildings({ spaceport: 10 }) }))).toBe(2400);
+    expect(getCreditsPerTick(makeEmpire('terran', { buildings: buildings({ spaceport: 10 }) }))).toBe(2000);
   });
 
-  it('Credits: Wirtschaftsentwicklung +5 %/Level, additiv zum Rassenbonus', () => {
+  it('Credits: Wirtschaftsentwicklung +5 %/Level', () => {
     const e = makeEmpire('terran', { buildings: buildings({ spaceport: 10 }) });
     e.research = { ...e.research, economicDevelopment: 2 };
-    expect(getCreditsPerTick(e)).toBe(2000 * 1.3);
+    expect(getCreditsPerTick(e)).toBe(2000 * 1.1);
   });
 
   it('Titanium: 50 pro Mine, Tiefenbohrer +5 %/Level', () => {
-    const e = makeEmpire('elonid', { buildings: buildings({ titaniumMine: 4 }) });
+    const e = makeEmpire('nyxari', { buildings: buildings({ titaniumMine: 4 }) });
     expect(getTitaniumPerTick(e)).toBe(200);
     e.research = { ...e.research, deepDrilling: 4 };
     expect(getTitaniumPerTick(e)).toBe(240);
@@ -73,9 +73,10 @@ describe('Quadranten', () => {
     expect(getAnnexCost(e, 2)).toBe(1000 + 20 * 50 + 1000 + 20 * 51);
   });
 
-  it('Annex-Kosten: Terraner −25 %, Kollektiv −40 %', () => {
-    expect(getAnnexCost(makeEmpire('terran', { quadrants: 50 }), 1)).toBe(1500);
-    expect(getAnnexCost(makeEmpire('collective', { quadrants: 50 }), 1)).toBe(1200);
+  it('Annex-Kosten: Terraner −15 %, Nyxari −20 %, Kollektiv −10 %', () => {
+    expect(getAnnexCost(makeEmpire('terran', { quadrants: 50 }), 1)).toBe(1700);
+    expect(getAnnexCost(makeEmpire('nyxari', { quadrants: 50 }), 1)).toBe(1600);
+    expect(getAnnexCost(makeEmpire('collective', { quadrants: 50 }), 1)).toBe(1800);
   });
 });
 
@@ -85,52 +86,47 @@ describe('Schiffe', () => {
     expect(getShipCapacity(e)).toBe(600);
   });
 
-  it('Kapazität: Terraner +10 %, Erweiterte Planetenkapazität +1/Quadrant/Level', () => {
+  it('Kapazität: Terraner +15 %, Erweiterte Planetenkapazität +1/Quadrant/Level', () => {
     const e = makeEmpire('terran', { quadrants: 50, buildings: buildings({}) });
-    expect(getShipCapacity(e)).toBe(550);
+    expect(getShipCapacity(e)).toBe(575);
     e.research = { ...e.research, extendedCapacity: 2 };
-    expect(getShipCapacity(e)).toBe(660);
+    expect(getShipCapacity(e)).toBe(690);
   });
 
   it('belegte Kapazität zählt fertige Schiffe und Bauschleife', () => {
     const e = makeEmpire('terran', {
-      ships: { terranFrigate: 5, terranShadowRunner: 3 },
-      shipQueue: [{ shipType: 'terranDestroyer', count: 2, ticksLeft: 4 }],
+      ships: { terranEscortFrigate: 5, terranNightjar: 3 },
+      shipQueue: [{ shipType: 'terranLineCruiser', count: 2, ticksLeft: 4 }],
     });
     expect(getUsedCapacity(e)).toBe(10);
   });
 
   it('Schiffskosten ohne Rabatte', () => {
     const e = makeEmpire('terran', { buildings: buildings({}) });
-    expect(getShipCost(e, 'terranFrigate', 3)).toEqual({ credits: 12000, titanium: 1200 });
+    expect(getShipCost(e, 'terranEscortFrigate', 3)).toEqual({ credits: 120, titanium: 420 });
   });
 
-  it('Kollektiv: −35 % Kampfschiffe, −40 % Spionageschiffe', () => {
+  it('Kollektiv: −15 % Kampfschiffe, Spionageschiffe ohne Rabatt', () => {
     const e = makeEmpire('collective', { buildings: buildings({}) });
-    expect(getShipCost(e, 'collectiveSwarmFighter', 1)).toEqual({ credits: 2600, titanium: 260 });
-    expect(getShipCost(e, 'collectiveProbeNode', 1)).toEqual({ credits: 1500, titanium: 120 });
-  });
-
-  it('Eloniden: −20 % Spionageschiffe, Kampfschiffe unverändert', () => {
-    const e = makeEmpire('elonid', { buildings: buildings({}) });
-    expect(getShipCost(e, 'elonidWhisperScout', 1)).toEqual({ credits: 2000, titanium: 160 });
-    expect(getShipCost(e, 'elonidPrismFrigate', 1)).toEqual({ credits: 3800, titanium: 380 });
+    // 2700 × 0,85 = 2295; 900 × 0,85 = 765
+    expect(getShipCost(e, 'collectiveConstructColossus', 1)).toEqual({ credits: 2295, titanium: 765 });
+    expect(getShipCost(e, 'collectiveProbeNode', 1)).toEqual({ credits: 0, titanium: 200 });
   });
 
   it('Konstruktionshallen und Rassenrabatt wirken multiplikativ', () => {
     const e = makeEmpire('collective', { quadrants: 100, buildings: buildings({ constructionHall: 10 }) });
-    // 4000 × 0,75 × 0,65 = 1950
-    expect(getShipCost(e, 'collectiveSwarmFighter', 1).credits).toBe(1950);
+    // 2700 × 0,75 × 0,85 = 1721,25 → 1722
+    expect(getShipCost(e, 'collectiveConstructColossus', 1).credits).toBe(1722);
   });
 
   it('Modulare Werften: −1 Tick je Level, minimal 1 Tick', () => {
     const e = makeEmpire('terran');
-    const full = SHIPS.terranDestroyer.buildTicks;
-    expect(getShipBuildTicks(e, 'terranDestroyer')).toBe(full);
+    const full = SHIPS.terranLineCruiser.buildTicks;
+    expect(getShipBuildTicks(e, 'terranLineCruiser')).toBe(full);
     e.research = { ...e.research, modularShipyards: 2 };
-    expect(getShipBuildTicks(e, 'terranDestroyer')).toBe(full - 2);
+    expect(getShipBuildTicks(e, 'terranLineCruiser')).toBe(full - 2);
     e.research = { ...e.research, modularShipyards: full + 5 };
-    expect(getShipBuildTicks(e, 'terranDestroyer')).toBe(1);
+    expect(getShipBuildTicks(e, 'terranLineCruiser')).toBe(1);
   });
 });
 

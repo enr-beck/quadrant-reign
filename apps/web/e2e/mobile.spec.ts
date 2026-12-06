@@ -144,8 +144,8 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await page.evaluate(() => window.localStorage.clear());
       await page.reload();
       await expect(page.getByRole('button', { name: 'Spiel starten' })).toBeVisible();
-      await expect(page.locator('fieldset.races label.race')).toHaveCount(6);
-      await expect(page.locator('li.drawback')).toHaveCount(2);
+      await expect(page.locator('fieldset.races label.race')).toHaveCount(10);
+      await expect(page.locator('li.drawback')).toHaveCount(0);
       await expectMobileLayout(page, width, 'Startbildschirm');
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-00-start.png`, fullPage: true });
       await page.getByRole('button', { name: 'Online', exact: true }).tap();
@@ -331,8 +331,11 @@ test('Spielablauf nur mit Tippen: bauen, Max, Rangliste', async ({ page }) => {
   await fighter.getByRole('button', { name: 'Bauen' }).tap();
   await expect(fighter.locator('td[data-label="Im Bau"]')).toHaveText('3');
 
-  // Einrichtung bauen: Karte der Titanium-Mine, Max wählen (nutzt alle Credits), bauen
+  // Quadrant kaufen (kommt bei den Terranern nach 20 − 5 Ticks)
   await tab(page, 'Quadranten').tap();
+  await page.locator('.panel', { hasText: 'Quadranten annektieren' }).getByRole('button', { name: 'Annektieren' }).tap();
+
+  // Einrichtung bauen: Karte der Titanium-Mine, Max wählen (nutzt alle Credits), bauen
   const mine = page.getByRole('row', { name: /Titanium-Mine/ });
   await mine.getByRole('button', { name: 'Höchstwert für Anzahl Titanium-Mine' }).tap();
   await expect(mine.getByLabel('Anzahl Titanium-Mine', { exact: true })).not.toHaveValue('1');
@@ -341,9 +344,10 @@ test('Spielablauf nur mit Tippen: bauen, Max, Rangliste', async ({ page }) => {
 
   // Laufende Aufträge mit Restdauer passen auf den Bildschirm
   const width = page.viewportSize()!.width;
-  await expect(page.locator('.in-progress li')).toHaveText([/Titanium-Mine noch 6 Tick/]);
+  await expect(page.locator('.in-progress li')).toHaveText([/Titanium-Mine noch 15 Tick/, /1 Quadrant\(en\) noch 15 Tick/]);
   await expectMobileLayout(page, width, 'Im Bau: Quadranten');
   await page.locator('.panel').first().screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-21-im-bau.png` });
+  await page.locator('.panel', { hasText: 'Laufende Quadrantenkäufe' }).screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-22-quadrantenkauf.png` });
   await tab(page, 'Werft & Flotte').tap();
   await expect(page.locator('.in-progress li')).toHaveText([/Patrouillenjäger noch \d+ Tick/]);
   await expectMobileLayout(page, width, 'Im Bau: Werft');

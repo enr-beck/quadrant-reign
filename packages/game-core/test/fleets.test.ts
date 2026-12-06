@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { applyAction, validateAction } from '../src/actions';
-import { FLEET_TRAVEL_TICKS, NEWBIE_PROTECTION_TICKS } from '../src/constants';
+import { FLEET_TRAVEL_TICKS, NEWBIE_PROTECTION_TICKS, RACES } from '../src/constants';
 import { getUsedCapacity } from '../src/modifiers';
 import { REASONS } from '../src/reasons';
 import { createInitialState, updateEmpire } from '../src/state';
@@ -9,6 +9,8 @@ import type { GameState, PlayerAction, ShipCounts } from '../src/types';
 
 const A = 'empire-01';
 const B = 'empire-02';
+/** Flugzeit der Drakoniden (Rassenbonus). */
+const TRAVEL = FLEET_TRAVEL_TICKS + RACES.drakonid.modifiers.travelTicks;
 
 /** Zwei Imperien nach Ablauf des Anfängerschutzes; A hat eine starke Flotte. */
 function game(): GameState {
@@ -45,7 +47,7 @@ describe('LAUNCH_ATTACK – Validierung', () => {
   it('lehnt leere Flotten, fremde Rassen, Spionageschiffe und zu viele Schiffe ab', () => {
     const s = game();
     expect(reasonOf(s, attack({}))).toBe(REASONS.EMPTY_FLEET);
-    expect(reasonOf(s, attack({ terranFrigate: 1 }))).toBe(REASONS.WRONG_RACE);
+    expect(reasonOf(s, attack({ terranEscortFrigate: 1 }))).toBe(REASONS.WRONG_RACE);
     expect(reasonOf(s, attack({ drakonidMistStalker: 1 }))).toBe(REASONS.NOT_A_COMBAT_SHIP);
     expect(reasonOf(s, attack({ drakonidClawFighter: 11 }))).toBe(REASONS.NOT_ENOUGH_SHIPS);
     expect(reasonOf(s, attack({ drakonidClawFighter: 0 }))).toBe(REASONS.INVALID_COUNT);
@@ -67,12 +69,12 @@ describe('LAUNCH_ATTACK – Ablauf', () => {
     const e = s.empires[A]!;
     expect(e.ships.drakonidWyrmDreadnought).toBeUndefined();
     expect(e.fleets).toEqual([
-      { id: 1, targetId: B, ships: { drakonidWyrmDreadnought: 20 }, phase: 'outbound', ticksLeft: FLEET_TRAVEL_TICKS },
+      { id: 1, targetId: B, ships: { drakonidWyrmDreadnought: 20 }, phase: 'outbound', ticksLeft: TRAVEL },
     ]);
     expect(getUsedCapacity(e)).toBe(getUsedCapacity(before.empires[A]!));
     expect(e.lastAttackTickByTarget[B]).toBe(before.tick);
     expect(s.nextFleetId).toBe(2);
-    expect(s.events.at(-1)).toMatchObject({ type: 'FLEET_LAUNCHED', fleetId: 1, arrivalTick: before.tick + FLEET_TRAVEL_TICKS });
+    expect(s.events.at(-1)).toMatchObject({ type: 'FLEET_LAUNCHED', fleetId: 1, arrivalTick: before.tick + TRAVEL });
   });
 
   it('Cooldown verhindert einen zweiten Angriff auf dasselbe Ziel', () => {
@@ -80,9 +82,9 @@ describe('LAUNCH_ATTACK – Ablauf', () => {
     expect(reasonOf(s, attack({ drakonidWyrmDreadnought: 10 }))).toBe(REASONS.ATTACK_COOLDOWN);
   });
 
-  it('Kampf bei Ankunft, Rückkehr nach weiteren FLEET_TRAVEL_TICKS', () => {
+  it('Kampf bei Ankunft, Rückkehr nach weiteren Flugticks', () => {
     let s = applyAction(game(), attack({ drakonidWyrmDreadnought: 20 }));
-    s = ticks(s, FLEET_TRAVEL_TICKS - 1);
+    s = ticks(s, TRAVEL - 1);
     expect(s.events.some((e) => e.type === 'COMBAT')).toBe(false);
 
     s = advanceTick(s);
@@ -94,9 +96,9 @@ describe('LAUNCH_ATTACK – Ablauf', () => {
     const report = combat[0]!.type === 'COMBAT' ? combat[0]!.report : undefined;
     expect(report?.attackerWon).toBe(true);
     expect(s.empires[A]!.quadrants).toBe(50 + report!.quadrantsConquered);
-    expect(s.empires[A]!.fleets[0]).toMatchObject({ phase: 'returning', ticksLeft: FLEET_TRAVEL_TICKS });
+    expect(s.empires[A]!.fleets[0]).toMatchObject({ phase: 'returning', ticksLeft: TRAVEL });
 
-    s = ticks(s, FLEET_TRAVEL_TICKS);
+    s = ticks(s, TRAVEL);
     expect(s.empires[A]!.fleets).toEqual([]);
     expect(s.empires[A]!.ships.drakonidWyrmDreadnought).toBe(20 - (report!.attackerLosses.drakonidWyrmDreadnought ?? 0));
     expect(s.events.at(-1)).toMatchObject({ type: 'FLEET_RETURNED', fleetId: 1 });
@@ -106,7 +108,7 @@ describe('LAUNCH_ATTACK – Ablauf', () => {
     let s = updateEmpire(game(), B, (e) => ({ ...e, ships: { terranBattlecruiser: 200 } }));
     s = updateEmpire(s, A, (e) => ({ ...e, quadrants: 200 })); // Korridor einhalten
     s = applyAction(s, attack({ drakonidClawFighter: 1 }));
-    s = ticks(s, FLEET_TRAVEL_TICKS);
+    s = ticks(s, TRAVEL);
     expect(s.empires[A]!.fleets).toEqual([]);
     expect(s.empires[A]!.ships.drakonidClawFighter).toBe(9);
   });

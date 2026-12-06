@@ -85,15 +85,15 @@ describe('Kosten und Dauer', () => {
     expect(getResearchDuration(e, 'colonialAdministration')).toBe(RESEARCH_TIERS[3].durationTicks);
   });
 
-  it('Lumen-Orden: −25 % Kosten und −20 % Dauer (aufgerundet)', () => {
+  it('Lumen-Orden: −25 % Kosten und −25 % Dauer (aufgerundet)', () => {
     const e = makeEmpire('lumen');
     expect(getResearchCost(e, 'weaponTech')).toBe(45_000);
     e.research = { ...e.research, weaponTech: 2 };
     expect(getResearchCost(e, 'weaponTech')).toBe(67_500);
-    // 16 / 24 / 36 Ticks × 0,8 → 12,8 / 19,2 / 28,8 → aufgerundet
-    expect(getResearchDuration(e, 'deepDrilling')).toBe(13);
-    expect(getResearchDuration(e, 'defenseGrid')).toBe(20);
-    expect(getResearchDuration(e, 'colonialAdministration')).toBe(29);
+    // 16 / 24 / 36 Ticks × 0,75 → 12 / 18 / 27
+    expect(getResearchDuration(e, 'deepDrilling')).toBe(12);
+    expect(getResearchDuration(e, 'defenseGrid')).toBe(18);
+    expect(getResearchDuration(e, 'colonialAdministration')).toBe(27);
   });
 
   it('Lumen-Orden: eine gestartete Forschung läuft entsprechend kürzer', () => {
@@ -101,7 +101,7 @@ describe('Kosten und Dauer', () => {
     s = updateEmpire(s, P, (e) => ({ ...e, resources: { credits: 1_000_000, titanium: 0 } }));
     s = applyAction(s, { type: 'START_RESEARCH', empireId: P, research: 'weaponTech' });
     expect(s.empires[P]!.resources.credits).toBe(1_000_000 - 45_000);
-    for (let i = 0; i < 12; i++) s = advanceTick(s);
+    for (let i = 0; i < 11; i++) s = advanceTick(s);
     expect(s.empires[P]!.research.weaponTech).toBe(0);
     s = advanceTick(s);
     expect(s.empires[P]!.research.weaponTech).toBe(1);
@@ -158,7 +158,7 @@ describe('Wirkung der neuen Forschungen', () => {
   });
 
   it('Abwehrnetz erhöht die Spionageabwehr', () => {
-    const e = makeEmpire('terran', { ships: { terranShadowRunner: 10 } });
+    const e = makeEmpire('terran', { ships: { terranNightjar: 10 } });
     const base = getSpyDefensePower(e);
     e.research = { ...e.research, defenseGrid: 3 };
     expect(getSpyDefensePower(e)).toBeCloseTo(base * (1 + 3 * RESEARCH.defenseGrid.effectPerLevel));
@@ -175,9 +175,9 @@ describe('Wirkung der neuen Forschungen', () => {
     const e = makeEmpire('terran');
     expect(getFleetTravelTicks(e)).toBe(FLEET_TRAVEL_TICKS);
     e.research = { ...e.research, hyperdrive: 1 };
-    expect(getFleetTravelTicks(e)).toBe(FLEET_TRAVEL_TICKS - 1);
-    e.research = { ...e.research, hyperdrive: RESEARCH.hyperdrive.maxLevel + 5 };
-    expect(getFleetTravelTicks(e)).toBe(MIN_FLEET_TRAVEL_TICKS);
+    expect(getFleetTravelTicks(e)).toBe(FLEET_TRAVEL_TICKS - RESEARCH.hyperdrive.effectPerLevel);
+    e.research = { ...e.research, hyperdrive: RESEARCH.hyperdrive.maxLevel };
+    expect(getFleetTravelTicks(e)).toBe(Math.max(MIN_FLEET_TRAVEL_TICKS, FLEET_TRAVEL_TICKS - RESEARCH.hyperdrive.maxLevel * RESEARCH.hyperdrive.effectPerLevel));
   });
 
   it('Flotten mit Hyperraumantrieb kommen früher an', () => {
@@ -185,30 +185,16 @@ describe('Wirkung der neuen Forschungen', () => {
     s = updateEmpire(s, P, (e) => ({ ...e, ships: { terranPatrolFighter: 10 }, protectedUntilTick: 0 }));
     s = updateEmpire(s, 'empire-02', (e) => ({ ...e, protectedUntilTick: 0 }));
     s = applyAction(s, { type: 'LAUNCH_ATTACK', empireId: P, targetId: 'empire-02', ships: { terranPatrolFighter: 10 } });
-    expect(s.empires[P]!.fleets[0]!.ticksLeft).toBe(FLEET_TRAVEL_TICKS - 1);
+    expect(s.empires[P]!.fleets[0]!.ticksLeft).toBe(FLEET_TRAVEL_TICKS - RESEARCH.hyperdrive.effectPerLevel);
   });
 });
 
 describe('migrateState', () => {
-  it('ergänzt neue Forschungen in Spielständen der Version 2', () => {
-    const current = createInitialState({ seed: 1, players: [{ name: 'A', race: 'terran', isAI: false }] });
-    const { cloakingFields: _c, defenseGrid: _d, hyperdrive: _h, colonialAdministration: _a, ...oldResearch } =
-      current.empires[P]!.research;
-    const old = {
-      ...current,
-      version: 2,
-      empires: { [P]: { ...current.empires[P]!, research: { ...oldResearch, weaponTech: 3 } } },
-    };
-    const migrated = migrateState(old)!;
-    expect(migrated.version).toBe(STATE_VERSION);
-    expect(migrated.empires[P]!.research).toMatchObject({ weaponTech: 3, cloakingFields: 0, hyperdrive: 0 });
-    for (const r of RESEARCH_IDS) expect(migrated.empires[P]!.research[r]).toBeTypeOf('number');
-  });
-
-  it('lässt aktuelle Stände unverändert und lehnt unbekannte Versionen ab', () => {
+  it('lässt aktuelle Stände unverändert und verwirft ältere (neue Rassen- und Schiffs-IDs seit Version 11)', () => {
     const current = createInitialState({ seed: 1, players: [{ name: 'A', race: 'terran', isAI: false }] });
     expect(migrateState(current)).toBe(current);
     expect(migrateState({ ...current, version: 1 })).toBeNull();
+    expect(migrateState({ ...current, version: 10 })).toBeNull();
     expect(migrateState({ ...current, version: 99 })).toBeNull();
   });
 });

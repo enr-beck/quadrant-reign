@@ -56,8 +56,8 @@ describe('Fortschritt', () => {
 
   it('Schiffe zählen im Heimatsektor und in Flotten, getrennt nach Art', () => {
     const ships = e({
-      ships: { terranPatrolFighter: 4, terranShadowRunner: 2 },
-      fleets: [{ id: 1, targetId: AI, ships: { terranFrigate: 3 }, phase: 'outbound', ticksLeft: 2 }],
+      ships: { terranPatrolFighter: 4, terranNightjar: 2 },
+      fleets: [{ id: 1, targetId: AI, ships: { terranEscortFrigate: 3 }, phase: 'outbound', ticksLeft: 2 }],
     });
     expect(getMissionProgress(ships, { type: 'ships', kind: 'combat', count: 10 }).current).toBe(7);
     expect(getMissionProgress(ships, { type: 'ships', kind: 'spy', count: 5 }).current).toBe(2);
@@ -103,25 +103,10 @@ describe('Gutschrift im Tick', () => {
   });
 
   it('Spionage und Angriffe werden gezählt', () => {
-    let s = updateEmpire(game(), P, (e) => ({ ...e, protectedUntilTick: 0, ships: { terranPatrolFighter: 5, terranShadowRunner: 3 } }));
+    let s = updateEmpire(game(), P, (e) => ({ ...e, protectedUntilTick: 0, ships: { terranPatrolFighter: 5, terranNightjar: 3 } }));
     s = updateEmpire(s, AI, (e) => ({ ...e, protectedUntilTick: 0 }));
     s = applyAction(s, { type: 'SPY', empireId: P, targetId: AI, mission: 'recon', spies: 1 });
     s = applyAction(s, { type: 'LAUNCH_ATTACK', empireId: P, targetId: AI, ships: { terranPatrolFighter: 5 } });
     expect(s.empires[P]!.stats).toEqual({ spyMissions: 1, attacks: 1 });
-  });
-});
-
-describe('migrateState 3 → 4', () => {
-  it('ergänzt Auftragsstand und Zähler', () => {
-    const current = game();
-    const empires = Object.fromEntries(
-      Object.entries(current.empires).map(([id, e]) => {
-        const { missionIndex: _m, stats: _s, ...old } = e;
-        return [id, old];
-      }),
-    );
-    const migrated = migrateState({ ...current, version: 3, empires })!;
-    expect(migrated.version).toBe(STATE_VERSION);
-    expect(migrated.empires[P]).toMatchObject({ missionIndex: 0, stats: { spyMissions: 0, attacks: 0 } });
   });
 });

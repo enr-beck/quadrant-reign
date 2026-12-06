@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { applyAction, validateAction } from '../src/actions';
-import { BUILDINGS, QUEUE_MAX_ENTRIES, RESEARCH, STATE_VERSION } from '../src/constants';
+import { BUILDINGS, QUEUE_MAX_ENTRIES, RACES, RESEARCH, STANDARD_BUILD_TICKS, STATE_VERSION } from '../src/constants';
 import { getAnnexCost, getCreditsPerTick, getFreeQuadrants, getShipCapacity, getUsedCapacity } from '../src/modifiers';
 import { getResearchQueueLevels } from '../src/queues';
 import { getResearchCost } from '../src/research';
@@ -11,6 +11,8 @@ import type { Empire, GameState, PlayerAction, QueuedOrder } from '../src/types'
 import { deepFreeze } from './helpers';
 
 const P = 'empire-01';
+/** Bau- und Kaufzeit der Terraner (Rassenbonus). */
+const TERRAN_BUILD_TICKS = STANDARD_BUILD_TICKS + RACES.terran.modifiers.buildingTicks;
 
 function newGame(): GameState {
   return createInitialState({ seed: 1, players: [{ name: 'Test', race: 'terran', isAI: false }] });
@@ -54,14 +56,14 @@ describe('Warteschlangen – Einreihen', () => {
     const s = withEmpire(broke(newGame()), (e) => ({ quadrants: e.quadrants }));
     expect(reasonOf(s, queueAdd({ kind: 'building', building: 'dock', count: getFreeQuadrants(empire(s)) + 50 }))).toBeUndefined();
     expect(reasonOf(s, queueAdd({ kind: 'annex', count: 1000 }))).toBeUndefined();
-    expect(reasonOf(s, queueAdd({ kind: 'ship', shipType: 'terranFrigate', count: 1_000_000 }))).toBeUndefined();
+    expect(reasonOf(s, queueAdd({ kind: 'ship', shipType: 'terranEscortFrigate', count: 1_000_000 }))).toBeUndefined();
   });
 
   it.each([0, -2, 1.5, Number.NaN, 2 ** 60])('lehnt Anzahl %s ab', (count) => {
     const s = newGame();
     expect(reasonOf(s, queueAdd({ kind: 'building', building: 'dock', count }))).toBe(REASONS.INVALID_COUNT);
     expect(reasonOf(s, queueAdd({ kind: 'annex', count }))).toBe(REASONS.INVALID_COUNT);
-    expect(reasonOf(s, queueAdd({ kind: 'ship', shipType: 'terranFrigate', count }))).toBe(REASONS.INVALID_COUNT);
+    expect(reasonOf(s, queueAdd({ kind: 'ship', shipType: 'terranEscortFrigate', count }))).toBe(REASONS.INVALID_COUNT);
   });
 
   it('lehnt unbekannte IDs, fremde Rassen und unbekannte Arten ab', () => {
@@ -148,8 +150,8 @@ describe('Warteschlangen – Abarbeiten im Tick', () => {
     const next = advanceTick(s);
     expect(empire(next).queues.building).toEqual([]);
     expect(empire(next).buildQueue.map((o) => [o.building, o.count, o.ticksLeft])).toEqual([
-      ['dock', 2, BUILDINGS.dock.buildTicks],
-      ['spaceport', 1, BUILDINGS.spaceport.buildTicks],
+      ['dock', 2, TERRAN_BUILD_TICKS],
+      ['spaceport', 1, TERRAN_BUILD_TICKS],
     ]);
     const paid = 2 * BUILDINGS.dock.costCredits + BUILDINGS.spaceport.costCredits;
     expect(empire(next).resources.credits).toBe(credits + getCreditsPerTick(empire(s)) - paid);
@@ -179,18 +181,24 @@ describe('Warteschlangen – Abarbeiten im Tick', () => {
     expect(empire(next).buildQueue.map((o) => o.building)).toEqual(['dock', 'titaniumMine']);
   });
 
-  it('Quadranten zuerst: neue Quadranten stehen den Einrichtungen im selben Tick zur Verfügung', () => {
+  it('Quadranten-Eintrag startet einen Kauf; die Einrichtung wartet, bis die Quadranten angekommen sind', () => {
     let s = rich(newGame());
     const free = getFreeQuadrants(empire(s));
     s = add(s, { kind: 'building', building: 'titaniumMine', count: free + 5 });
     s = add(s, { kind: 'annex', count: 5 });
     const quadrants = empire(s).quadrants;
     const cost = getAnnexCost(empire(s), 5);
-    const next = advanceTick(s);
-    expect(empire(next).quadrants).toBe(quadrants + 5);
-    expect(empire(next).buildQueue.map((o) => [o.building, o.count])).toEqual([['titaniumMine', free + 5]]);
+    let next = advanceTick(s);
+    expect(empire(next).quadrants).toBe(quadrants);
+    expect(empire(next).annexQueue).toEqual([{ count: 5, ticksLeft: TERRAN_BUILD_TICKS }]);
+    expect(empire(next).queues.building).toHaveLength(1);
     expect(next.events.find((e) => e.type === 'QUADRANTS_ANNEXED')).toMatchObject({ count: 5, cost });
-    expect(next.events.filter((e) => e.type === 'QUEUE_STARTED')).toHaveLength(1);
+    expect(next.events.filter((e) => e.type === 'QUEUE_STARTED')).toHaveLength(0);
+    for (let i = 0; i < TERRAN_BUILD_TICKS; i++) next = advanceTick(next);
+    // Ankunft vor den Warteschlangen: die Einrichtungen starten im selben Tick
+    expect(empire(next).quadrants).toBe(quadrants + 5);
+    expect(empire(next).queues.building).toHaveLength(0);
+    expect(empire(next).buildQueue.map((o) => [o.building, o.count])).toEqual([['titaniumMine', free + 5]]);
   });
 
   it('ohne freie Quadranten wartet der Bau-Eintrag', () => {
@@ -203,8 +211,8 @@ describe('Warteschlangen – Abarbeiten im Tick', () => {
   it('Schiffe warten auf Kapazität', () => {
     let s = rich(newGame());
     const room = getShipCapacity(empire(s)) - getUsedCapacity(empire(s));
-    s = add(s, { kind: 'ship', shipType: 'terranFrigate', count: room + 1 });
-    s = add(s, { kind: 'ship', shipType: 'terranFrigate', count: 1 });
+    s = add(s, { kind: 'ship', shipType: 'terranEscortFrigate', count: room + 1 });
+    s = add(s, { kind: 'ship', shipType: 'terranEscortFrigate', count: 1 });
     let next = advanceTick(s);
     expect(empire(next).queues.ship).toHaveLength(2);
     next = withEmpire(next, (e) => ({ buildings: { ...e.buildings, dock: e.buildings.dock + 100 } }));
@@ -257,21 +265,5 @@ describe('Warteschlangen – Abarbeiten im Tick', () => {
     const a = run();
     expect(a).toEqual(run());
     expect(JSON.parse(JSON.stringify(a))).toEqual(a);
-  });
-});
-
-describe('migrateState 8 → 9', () => {
-  it('ergänzt leere Warteschlangen', () => {
-    const current = newGame();
-    const empires = Object.fromEntries(
-      Object.entries(current.empires).map(([id, e]) => {
-        const { queues: _q, nextQueueEntryId: _n, ...old } = e;
-        return [id, old];
-      }),
-    );
-    const migrated = migrateState({ ...current, version: 8, empires } as never)!;
-    expect(migrated.version).toBe(STATE_VERSION);
-    expect(migrated.empires[P]!.queues).toEqual({ building: [], ship: [], annex: [], research: [] });
-    expect(migrated.empires[P]!.nextQueueEntryId).toBe(1);
   });
 });

@@ -4,6 +4,34 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Every completed phase from [planning/plan.md](planning/plan.md) is a version `0.<phase>.0`. Smaller changes between two phases belong to the previous version. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.32.0] - 2026-12-06
+
+### Added
+- **Ten races:** four new races – Sylphs, Chitari, Pyrarchs and Umbrites – join Terrans, Drakonids, Nyxari (formerly Elonids), Tech Collective, Korund Clans and Lumen Order. Each has a colour in every theme, AI empire names and an AI profile.
+- **New ships:** every race has four combat ships and one or two spy ships (58 ships in total), with new names. Some combat ships have no attack and only defend. Missions always use the race's spy ship with the highest spy attack (the agent); all spy ships add to spy defense.
+- **New bonus types:** shorter build time of facilities and quadrant purchases (`buildingTicks`), shorter ship build time (`shipTicks`), shorter flight time (`travelTicks`), recycling of destroyed ships into credits (`recycling`), higher enemy combat losses (`enemyLosses`), more loot from theft (`theftAmount`) and higher losses of enemy spies (`enemySpyLosses`). Tick bonuses are absolute; at least 1 tick remains.
+- Combat reports show recycled credits for each side.
+
+### Changed
+- **Ship values, costs and race bonuses** follow a new reference table; bonuses without a matching mechanic are left out for now.
+- **Flight time** is 20 ticks each way (was 3); Hyperdrive shortens it by 2 ticks per level.
+- AI builds attack ships first, then defense ships up to its fleet target, and now buys ships that cost titanium only. AI empires buy quadrants earlier (`AI_ANNEX_FREE_SHARE` 0.15 → 0.2); the Drakonid AI spends a little less on its fleet.
+- Race selection shows the ten races in at most two columns; the spy form names the agent ship.
+- Help and gameplay guide describe the new races, ships and bonuses.
+- **New game required:** race and ship IDs changed. Save game version 11 and protocol version 12; older saves are no longer upgraded. The server sets an old save aside and starts a new game, the web interface reports an old local game as incompatible.
+
+## [0.31.0] - 2026-12-06
+
+### Changed
+- **Uniform build times:** every facility, every ship and every quadrant purchase now takes 20 ticks (`STANDARD_BUILD_TICKS`). Before, facilities took 4–8 ticks and ships 4–16. Modular Shipyards still shorten ships by 1 tick per level.
+- **Quadrant purchases take time:** annexing is paid right away, and the quadrants arrive after `ANNEX_TICKS` (20). Purchases in progress count towards the price as if already owned. Until they arrive they are not free for building, do not add capacity or points and cannot be conquered. New report entry `QUADRANTS_ARRIVED`; arrivals also show up in the away summary. Conquered quadrants still arrive immediately.
+- Quadrants view and command center list purchases in progress with their remaining ticks; help and gameplay guide explain the new times.
+- AI empires buy quadrants earlier (`AI_ANNEX_FREE_SHARE` 0.05 → 0.15) and count purchases in progress as free, so they keep growing with the waiting time.
+- Save game version 10 (empires get an empty list of quadrant purchases), protocol version 11: server and web interface must both be 0.31.0.
+
+### Technical
+- Reworking races, ships and bonuses is Phase 32; abbreviating big numbers is now Phase 33, Premium Phase 34.
+
 ## [0.30.0] - 2026-12-06
 
 ### Added

@@ -28,12 +28,12 @@ describe('parseAction', () => {
     { type: 'ANNEX_QUADRANTS', empireId: A, count: 2 },
     { type: 'BUILD', empireId: A, building: 'spaceport', count: 1 },
     { type: 'DEMOLISH', empireId: A, building: 'dock', count: 1 },
-    { type: 'BUILD_SHIPS', empireId: A, shipType: 'terranFrigate', count: 3 },
+    { type: 'BUILD_SHIPS', empireId: A, shipType: 'terranEscortFrigate', count: 3 },
     { type: 'START_RESEARCH', empireId: A, research: 'weaponTech' },
-    { type: 'LAUNCH_ATTACK', empireId: A, targetId: 'empire-02', ships: { terranFrigate: 1 } },
+    { type: 'LAUNCH_ATTACK', empireId: A, targetId: 'empire-02', ships: { terranEscortFrigate: 1 } },
     { type: 'SPY', empireId: A, targetId: 'empire-02', mission: 'recon', spies: 1 },
     { type: 'QUEUE_ADD', empireId: A, order: { kind: 'building', building: 'dock', count: 4 } },
-    { type: 'QUEUE_ADD', empireId: A, order: { kind: 'ship', shipType: 'terranFrigate', count: 2 } },
+    { type: 'QUEUE_ADD', empireId: A, order: { kind: 'ship', shipType: 'terranEscortFrigate', count: 2 } },
     { type: 'QUEUE_ADD', empireId: A, order: { kind: 'annex', count: 10 } },
     { type: 'QUEUE_ADD', empireId: A, order: { kind: 'research', research: 'weaponTech' } },
     { type: 'QUEUE_REMOVE', empireId: A, entryId: 3 },
@@ -68,8 +68,8 @@ describe('parseAction', () => {
     { type: 'START_RESEARCH', empireId: A, research: null },
     { type: 'LAUNCH_ATTACK', empireId: A, targetId: 'empire-02', ships: null },
     { type: 'LAUNCH_ATTACK', empireId: A, targetId: 'empire-02', ships: [1] },
-    { type: 'LAUNCH_ATTACK', empireId: A, targetId: 'empire-02', ships: { terranFrigate: '1' } },
-    { type: 'LAUNCH_ATTACK', empireId: A, ships: { terranFrigate: 1 } },
+    { type: 'LAUNCH_ATTACK', empireId: A, targetId: 'empire-02', ships: { terranEscortFrigate: '1' } },
+    { type: 'LAUNCH_ATTACK', empireId: A, ships: { terranEscortFrigate: 1 } },
     { type: 'SPY', empireId: A, targetId: 'empire-02', mission: 'recon' },
     { type: 'QUEUE_ADD', empireId: A },
     { type: 'QUEUE_ADD', empireId: A, order: { kind: 'nuke', count: 1 } },
@@ -83,7 +83,7 @@ describe('parseAction', () => {
 
   it('Schlüssel wie "__proto__" bleiben harmlos und werden von validateAction abgelehnt', () => {
     const raw = JSON.parse(
-      `{"type":"LAUNCH_ATTACK","empireId":"${A}","targetId":"empire-02","ships":{"__proto__":{"x":1},"terranFrigate":1}}`,
+      `{"type":"LAUNCH_ATTACK","empireId":"${A}","targetId":"empire-02","ships":{"__proto__":{"x":1},"terranEscortFrigate":1}}`,
     );
     // Objekt als Wert → Strukturfehler
     expect(parseAction(raw)).toBeNull();
@@ -194,12 +194,12 @@ describe('Admin-Nachrichten', () => {
     const full = parseAdminAction({
       type: 'ADMIN_SET_EMPIRE',
       targetId: 'empire-05',
-      changes: { credits: 1, titanium: 2, quadrants: 3, buildings: { dock: 4 }, ships: { terranFrigate: 5 }, research: { x: 1 } },
+      changes: { credits: 1, titanium: 2, quadrants: 3, buildings: { dock: 4 }, ships: { terranEscortFrigate: 5 }, research: { x: 1 } },
     });
     expect(full).toEqual({
       type: 'ADMIN_SET_EMPIRE',
       targetId: 'empire-05',
-      changes: { credits: 1, titanium: 2, quadrants: 3, buildings: { dock: 4 }, ships: { terranFrigate: 5 } },
+      changes: { credits: 1, titanium: 2, quadrants: 3, buildings: { dock: 4 }, ships: { terranEscortFrigate: 5 } },
     });
   });
 
@@ -220,7 +220,7 @@ describe('Admin-Nachrichten', () => {
     expect(parseAdminAction({ ...action, deltas: { ...deltas, extra: 1 } })).toEqual({ ...action, deltas });
     expect(parseAdminAction({ ...action, deltas: null })).toBeNull();
     expect(parseAdminAction({ ...action, deltas: { credits: '+5' } })).toBeNull();
-    expect(parseAdminAction({ ...action, deltas: { ships: { terranFrigate: 'x' } } })).toBeNull();
+    expect(parseAdminAction({ ...action, deltas: { ships: { terranEscortFrigate: 'x' } } })).toBeNull();
   });
 
   it('Schlüssel "__proto__" in Zähllisten bleibt eine eigene Eigenschaft', () => {

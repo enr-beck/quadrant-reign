@@ -52,21 +52,12 @@ describe('persistence', () => {
     expect(loadSession(storage)).toEqual({ status: 'incompatible', version: 1 });
   });
 
-  it('hebt Stände der Version 2 an (Forschungsbaum: neue Forschungen mit Stufe 0)', () => {
+  it('verwirft Stände älterer Versionen (seit Phase 32 kein Anheben mehr)', () => {
     const storage = memoryStorage();
     const s = session();
-    const empires = Object.fromEntries(
-      Object.entries(s.state.empires).map(([id, e]) => {
-        const { hyperdrive: _h, ...research } = e.research;
-        return [id, { ...e, research }];
-      }),
-    );
-    saveSession(storage, { ...s, state: { ...s.state, version: 2 as unknown as typeof STATE_VERSION, empires: empires as typeof s.state.empires } }, 0);
-    const r = loadSession(storage);
-    expect(r.status).toBe('ok');
-    if (r.status !== 'ok') return;
-    expect(r.session.state.version).toBe(STATE_VERSION);
-    expect(r.session.state.empires[s.playerId]!.research.hyperdrive).toBe(0);
+    const old = STATE_VERSION - 1;
+    saveSession(storage, { ...s, state: { ...s.state, version: old as unknown as typeof STATE_VERSION } }, 0);
+    expect(loadSession(storage)).toEqual({ status: 'incompatible', version: old });
   });
 
   it('setzt ungültige Auto-Tick-Werte auf 0 zurück', () => {

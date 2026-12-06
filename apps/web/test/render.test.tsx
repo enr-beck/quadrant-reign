@@ -56,7 +56,7 @@ function midGame(): Session {
     act({ type: 'LAUNCH_ATTACK', empireId: P, targetId: t, ships: { drakonidFlameCruiser: 10 } });
   }
   act({ type: 'BUILD', empireId: P, building: 'dock', count: 1 });
-  for (let t = 0; t < 8; t++) s = nextTurnState(s);
+  for (let t = 0; t < 12; t++) s = nextTurnState(s); // Drakoniden fliegen 10 Ticks
   return s;
 }
 
@@ -250,9 +250,9 @@ describe('Ansichten rendern ohne Fehler', () => {
     expect(help).toContain('id="help-combat"');
     // Rassen mit Boni und Schiffstabelle (Werte aus game-core)
     expect(help).toContain('Rassen &amp; ihre Schiffe');
-    expect(help).toContain('Boni: +40 % Angriff, +20 % Verteidigung, −30 % Kampfverluste, +20 % eroberte Quadranten');
-    expect(help).toContain('<td class="num" data-label="Angriff">8,4 (6)</td>');
-    expect(help).toContain('<td class="num" data-label="Credits">975 (1.500)</td>');
+    expect(help).toContain('Boni: +35 % Angriff, +10 % Verteidigung, −30 % Kampfverluste, +20 % eroberte Quadranten, −10 Ticks Flugzeit');
+    expect(help).toContain('<td class="num" data-label="Angriff">5,4 (4)</td>');
+    expect(help).toContain('<td class="num" data-label="Credits">850 (1.000)</td>');
   });
 
   it('Spielanleitung je Sprache, mit Rückweg ins Spiel oder zum Start', () => {
@@ -362,6 +362,19 @@ describe('Ansichten rendern ohne Fehler', () => {
 
     const overview = renderToStaticMarkup(<Overview game={api(s)} navigate={() => {}} />);
     expect(overview).toMatch(/<a href="#reports\/\d+">/);
+  });
+
+  it('Kampfbericht zeigt Recycling nur, wenn eine Seite Credits bekommen hat', () => {
+    const s = midGame();
+    const combat = s.state.events.find((e) => e.empireId === s.playerId && e.type === 'COMBAT')!;
+    const plain = renderToStaticMarkup(<Reports game={api(s)} navigate={() => {}} sub={String(combat.id)} />);
+    expect(plain).not.toContain('Recycling');
+    if (combat.type !== 'COMBAT') throw new Error('kein Kampf');
+    const recycled = { ...combat, report: { ...combat.report, defenderRecycled: 1234 } };
+    const state = { ...s.state, events: s.state.events.map((e) => (e === combat ? recycled : e)) };
+    const html = renderToStaticMarkup(<Reports game={api({ ...s, state })} navigate={() => {}} sub={String(combat.id)} />);
+    expect(html).toContain('<tr><th>Recycling Verteidiger</th><td>1.234 Credits</td></tr>');
+    expect(html).not.toContain('Recycling Angreifer');
   });
 
   it('Neuigkeiten: jede Version mit eigener Adresse', () => {

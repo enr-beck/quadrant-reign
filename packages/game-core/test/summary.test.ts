@@ -44,16 +44,16 @@ describe('summarizeSince', () => {
     s = tickWith(s, [{ type: 'BUILDING_COMPLETED', building: 'spaceport', count: 9 }]);
     const marker = seenMarker(getPlayerView(s, P));
     s = tickWith(s, [
-      { type: 'COMBAT', role: 'defender', report: report({ defenderLosses: { terranFrigate: 3 }, quadrantsConquered: 4 }), revengeUntil: 40 },
+      { type: 'COMBAT', role: 'defender', report: report({ defenderLosses: { terranEscortFrigate: 3 }, quadrantsConquered: 4 }), revengeUntil: 40 },
       { type: 'COMBAT', role: 'defender', report: report({ attackerWon: false, defenderLosses: { terranPatrolFighter: 2 } }) },
       { type: 'BUILDING_COMPLETED', building: 'titaniumMine', count: 2 },
     ]);
     s = tickWith(s, [
-      { type: 'COMBAT', role: 'attacker', report: report({ attackerId: P, defenderId: E, attackerLosses: { terranFrigate: 1 }, quadrantsConquered: 5 }) },
+      { type: 'COMBAT', role: 'attacker', report: report({ attackerId: P, defenderId: E, attackerLosses: { terranEscortFrigate: 1 }, quadrantsConquered: 5 }) },
       { type: 'SPY_INCIDENT', mission: 'theft', success: true, attackerId: null, stolen: { credits: 1000, titanium: 20 } },
-      { type: 'SPY_INCIDENT', mission: 'sabotage', success: true, attackerId: null, destroyed: { terranFrigate: 2 } },
+      { type: 'SPY_INCIDENT', mission: 'sabotage', success: true, attackerId: null, destroyed: { terranEscortFrigate: 2 } },
       { type: 'SPY_REPORT', report: { attackerId: P, targetId: E, mission: 'recon', success: true, spiesSent: 3, spiesLost: 0 } },
-      { type: 'SHIPS_COMPLETED', shipType: 'terranFrigate', count: 5 },
+      { type: 'SHIPS_COMPLETED', shipType: 'terranEscortFrigate', count: 5 },
       { type: 'RESEARCH_COMPLETED', research: 'weaponTech', level: 1 },
       { type: 'MISSION_COMPLETED', mission: 'buildSpaceports', reward: { credits: 1, titanium: 0 } },
       { type: 'QUEUE_DROPPED', order: { kind: 'annex', count: 1 }, reason: 'X' },
@@ -68,7 +68,7 @@ describe('summarizeSince', () => {
     expect(sum.offense).toEqual({ battles: 1, won: 1, shipsLost: 1, quadrantsConquered: 5 });
     expect(sum.spyIncidents).toEqual({ count: 2, stolen: { credits: 1000, titanium: 20 }, shipsDestroyed: 2 });
     expect(sum.spyReports).toEqual({ count: 1, successful: 1 });
-    expect(sum.completed).toEqual({ buildings: 2, ships: 5, researchLevels: 1, missions: 1 });
+    expect(sum.completed).toEqual({ quadrants: 0, buildings: 2, ships: 5, researchLevels: 1, missions: 1 });
     expect(sum.queueDropped).toBe(1);
     // Berichte: Kämpfe und Spionage, neueste zuerst
     expect(sum.reports.map((e) => e.type)).toEqual(['SPY_REPORT', 'SPY_INCIDENT', 'SPY_INCIDENT', 'COMBAT', 'COMBAT', 'COMBAT']);
@@ -118,5 +118,16 @@ describe('summarizeSince', () => {
   it('Lesemarke ohne Ereignisse', () => {
     const view = getPlayerView(game(), P);
     expect(seenMarker({ ...view, events: [] })).toEqual({ tick: view.tick, eventId: -1 });
+  });
+});
+
+describe('angekommene Quadrantenkäufe', () => {
+  it('zählen als fertige Aufträge und als Neuigkeit', () => {
+    const s0 = game();
+    const marker = seenMarker(getPlayerView(s0, P));
+    const s = tickWith(s0, [{ type: 'QUADRANTS_ARRIVED', count: 7 }]);
+    const sum = summarizeSince(getPlayerView(s, P), marker);
+    expect(sum.completed.quadrants).toBe(7);
+    expect(hasAwayNews({ ...sum, rank: null, points: null })).toBe(true);
   });
 });

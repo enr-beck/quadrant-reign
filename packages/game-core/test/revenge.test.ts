@@ -9,6 +9,7 @@ import {
   getRevengeTicksLeft,
   hasRevengeRight,
 } from '../src/protection';
+import { getFleetTravelTicks } from '../src/modifiers';
 import { REASONS } from '../src/reasons';
 import { createInitialState, migrateState, updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
@@ -26,12 +27,12 @@ function game(): GameState {
     players: [
       { name: 'A', race: 'drakonid', isAI: false },
       { name: 'B', race: 'terran', isAI: false },
-      { name: 'C', race: 'elonid', isAI: false },
+      { name: 'C', race: 'nyxari', isAI: false },
     ],
   });
   s = { ...s, tick: NEWBIE_PROTECTION_TICKS };
-  s = updateEmpire(s, A, (e) => ({ ...e, ships: { drakonidWyrmDreadnought: 20, drakonidClawFighter: 10 } }));
-  return updateEmpire(s, B, (e) => ({ ...e, ships: { terranFrigate: 10, terranShadowRunner: 5 } }));
+  s = updateEmpire(s, A, (e) => ({ ...e, ships: { drakonidWyrmDreadnought: 40, drakonidClawFighter: 10 } }));
+  return updateEmpire(s, B, (e) => ({ ...e, ships: { terranEscortFrigate: 10, terranNightjar: 5 } }));
 }
 
 function ticks(state: GameState, n: number): GameState {
@@ -47,7 +48,7 @@ function reason(r: { ok: boolean; reason?: string }): string | undefined {
 /** A greift B an; Rückgabe nach der Ankunft (Kampf im letzten Tick). */
 function afterAttack(state = game()): GameState {
   const s = applyAction(state, { type: 'LAUNCH_ATTACK', empireId: A, targetId: B, ships: { drakonidClawFighter: 5 } });
-  return ticks(s, FLEET_TRAVEL_TICKS);
+  return ticks(s, getFleetTravelTicks(state.empires[A]!));
 }
 
 /** A wächst so stark, dass B ihn normalerweise nicht mehr erreicht. */
@@ -112,7 +113,7 @@ describe('Racherecht', () => {
     s = applyAction(s, { type: 'SPY', empireId: B, targetId: A, mission: 'recon', spies: 1 });
     expect(hasRevengeRight(s, s.empires[B]!, A)).toBe(true);
 
-    const counter: PlayerAction = { type: 'LAUNCH_ATTACK', empireId: B, targetId: A, ships: { terranFrigate: 5 } };
+    const counter: PlayerAction = { type: 'LAUNCH_ATTACK', empireId: B, targetId: A, ships: { terranEscortFrigate: 5 } };
     expect(validateAction(s, counter).ok).toBe(true);
     s = applyAction(s, counter);
     expect(s.empires[B]!.revengeUntilByTarget).not.toHaveProperty(A);
@@ -129,15 +130,6 @@ describe('Racherecht', () => {
     expect(s.empires[B]!.revengeUntilByTarget[A]).toBeGreaterThan(first);
   });
 
-  it('migrateState 7 → 8: kein Racherecht', () => {
-    const current = game();
-    const empires = Object.fromEntries(
-      Object.entries(current.empires).map(([id, { revengeUntilByTarget: _r, ...rest }]) => [id, rest]),
-    );
-    const migrated = migrateState({ ...current, version: 7, empires } as never)!;
-    expect(migrated.version).toBe(STATE_VERSION);
-    expect(migrated.empires[A]!.revengeUntilByTarget).toEqual({});
-  });
 });
 
 describe('KI und Racherecht', () => {
@@ -147,7 +139,7 @@ describe('KI und Racherecht', () => {
   function aiGame(): GameState {
     let s = game();
     s = updateEmpire(s, A, (e) => ({ ...e, isAI: true }));
-    s = updateEmpire(s, B, (e) => ({ ...e, ships: { terranFrigate: 30 } }));
+    s = updateEmpire(s, B, (e) => ({ ...e, ships: { terranEscortFrigate: 30 } }));
     return updateEmpire(s, C, (e) => ({ ...e, ships: {} }));
   }
 

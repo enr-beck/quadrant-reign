@@ -224,7 +224,7 @@ describe('openingMessage und joinMessage', () => {
 
   it('Beitritt: übernehmen, gründen oder per Token', () => {
     expect(joinMessage({})).toEqual({ type: 'JOIN', protocol: PROTOCOL_VERSION, name: '', race: 'terran' });
-    expect(joinMessage({ name: 'Reich', race: 'elonid' })).toEqual({ type: 'JOIN', protocol: PROTOCOL_VERSION, name: 'Reich', race: 'elonid' });
+    expect(joinMessage({ name: 'Reich', race: 'nyxari' })).toEqual({ type: 'JOIN', protocol: PROTOCOL_VERSION, name: 'Reich', race: 'nyxari' });
     expect(joinMessage({ token: 't' })).toMatchObject({ token: 't' });
   });
 });

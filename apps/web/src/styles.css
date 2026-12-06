@@ -27,10 +27,14 @@
   --backdrop: rgba(0, 0, 0, 0.6);
   --race-terran: #7fb2ff;
   --race-drakonid: #ff8f5a;
-  --race-elonid: #c79bff;
+  --race-nyxari: #c79bff;
   --race-collective: #e6c84f;
   --race-korund: #e86a8a;
   --race-lumen: #59d8c8;
+  --race-sylph: #9be37a;
+  --race-chitari: #c9b27a;
+  --race-pyrarch: #ff5d4a;
+  --race-umbrite: #a3aed0;
   --cushion-light: rgba(255, 255, 255, 0.45);
   --cushion-shadow: rgba(0, 0, 0, 0.55);
   color-scheme: dark;
@@ -126,10 +130,14 @@ tr.highlight { background: var(--highlight-row); }
 /* Fraktionsname in der Farbe seiner Rasse (Galaxie, Rangliste) */
 .race-terran { color: var(--race-terran); }
 .race-drakonid { color: var(--race-drakonid); }
-.race-elonid { color: var(--race-elonid); }
+.race-nyxari { color: var(--race-nyxari); }
 .race-collective { color: var(--race-collective); }
 .race-korund { color: var(--race-korund); }
 .race-lumen { color: var(--race-lumen); }
+.race-sylph { color: var(--race-sylph); }
+.race-chitari { color: var(--race-chitari); }
+.race-pyrarch { color: var(--race-pyrarch); }
+.race-umbrite { color: var(--race-umbrite); }
 tr.locked > td:not(.actions) { opacity: 0.6; }
 
 /* Listen & Status */
@@ -177,7 +185,7 @@ button.icon { min-width: 2.2rem; padding-left: 0.4rem; padding-right: 0.4rem; }
 .field input, .field select { max-width: 100%; min-width: 0; }
 .field span { color: var(--dim); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; }
 .row { display: flex; gap: 1.5rem; flex-wrap: wrap; }
-.races { border: none; padding: 0; margin: 0 0 1rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(max(210px, calc((100% - 1.5rem) / 3)), 1fr)); gap: 0.75rem; } /* höchstens drei Spalten: sechs Rassen als 3 + 3 */
+.races { border: none; padding: 0; margin: 0 0 1rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(max(240px, calc((100% - 0.75rem) / 2)), 1fr)); gap: 0.75rem; } /* höchstens zwei Spalten: zehn Rassen als 5 × 2 */
 .races legend { color: var(--dim); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.4rem; }
 .race { background: var(--bg-panel); border: 1px solid var(--line); border-radius: 4px; padding: 0.8rem; cursor: pointer; display: flex; flex-direction: column; gap: 0.3rem; }
 .race.selected { border-color: var(--accent); box-shadow: 0 0 12px var(--glow-soft); }
@@ -366,10 +374,14 @@ mark { background: var(--highlight-row); color: var(--accent-strong); border-rad
 .empire-treemap { margin: 0 0 1rem; }
 .race-fill-terran { fill: var(--race-terran); background: var(--race-terran); }
 .race-fill-drakonid { fill: var(--race-drakonid); background: var(--race-drakonid); }
-.race-fill-elonid { fill: var(--race-elonid); background: var(--race-elonid); }
+.race-fill-nyxari { fill: var(--race-nyxari); background: var(--race-nyxari); }
 .race-fill-collective { fill: var(--race-collective); background: var(--race-collective); }
 .race-fill-korund { fill: var(--race-korund); background: var(--race-korund); }
 .race-fill-lumen { fill: var(--race-lumen); background: var(--race-lumen); }
+.race-fill-sylph { fill: var(--race-sylph); background: var(--race-sylph); }
+.race-fill-chitari { fill: var(--race-chitari); background: var(--race-chitari); }
+.race-fill-pyrarch { fill: var(--race-pyrarch); background: var(--race-pyrarch); }
+.race-fill-umbrite { fill: var(--race-umbrite); background: var(--race-umbrite); }
 .cushion-light { stop-color: var(--cushion-light); }
 .cushion-clear { stop-color: var(--cushion-light); stop-opacity: 0; }
 .cushion-shadow { stop-color: var(--cushion-shadow); }

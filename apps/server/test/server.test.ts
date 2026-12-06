@@ -263,7 +263,7 @@ describe('Spielserver über WebSocket', () => {
 
   it('Imperien ohne Konto (Altbestand) verbinden weiter mit Token', async () => {
     await start();
-    const legacy = room.join('Altreich', 'elonid');
+    const legacy = room.join('Altreich', 'nyxari');
     if (!legacy.ok) throw new Error('join');
     const c = await connect();
     const w = await c.joinOnly('egal', 'terran', legacy.token);
@@ -710,7 +710,7 @@ describe('Konten', () => {
   it('Token-Imperium mit Konto verknüpfen: danach gilt nur noch das Konto', async () => {
     const logs: string[] = [];
     await start(60_000, {}, { log: (m) => logs.push(m) });
-    const legacy = room.join('Altreich', 'elonid');
+    const legacy = room.join('Altreich', 'nyxari');
     if (!legacy.ok || !legacy.token) throw new Error('join');
     const a = await connect();
     await a.auth('Alt');

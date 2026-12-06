@@ -1,27 +1,40 @@
 import { describe, expect, it } from 'vitest';
 import { getDefensePower, getFleetAttackPower } from '../src/combat';
 import { applyAction } from '../src/actions';
-import { BUILDINGS, MINE_TITANIUM_PER_TICK, RACE_IDS, SHIPS, SHIP_TYPE_IDS } from '../src/constants';
-import { getSpyAttackPower, getSpyDefensePower } from '../src/espionage';
-import { getBuildingCost, getShipBuildTicks, getShipCapacity, getShipCost, getTitaniumPerTick } from '../src/modifiers';
+import { BUILDINGS, FLEET_TRAVEL_TICKS, RACE_IDS, SHIPS, SHIP_TYPE_IDS, STANDARD_BUILD_TICKS } from '../src/constants';
+import { getSpyAttackPower, getSpyDefensePower, getSpyShipType } from '../src/espionage';
+import {
+  getAnnexTicks,
+  getBuildingCost,
+  getBuildingTicks,
+  getFleetTravelTicks,
+  getShipBuildTicks,
+  getShipCapacity,
+  getShipCost,
+} from '../src/modifiers';
 import { createInitialState } from '../src/state';
 import { getRaceShipStats, getRaceShipTypes } from '../src/races';
 import { makeEmpire } from './helpers';
 
 describe('Schiffe je Rasse', () => {
-  it('jede Rasse hat vier Kampfschiffe und zuletzt ein Spionageschiff', () => {
+  it('jede Rasse hat vier Kampfschiffe und zuletzt ihre Spionageschiffe', () => {
     for (const race of RACE_IDS) {
       const ids = getRaceShipTypes(race);
-      expect(ids.map((id) => SHIPS[id].kind)).toEqual(['combat', 'combat', 'combat', 'combat', 'spy']);
+      const kinds = ids.map((id) => SHIPS[id].kind);
+      expect(kinds.slice(0, 4)).toEqual(['combat', 'combat', 'combat', 'combat']);
+      expect(kinds.slice(4).every((k) => k === 'spy')).toBe(true);
       expect(ids.every((id) => SHIPS[id].race === race)).toBe(true);
     }
     expect(RACE_IDS.flatMap(getRaceShipTypes).sort()).toEqual([...SHIP_TYPE_IDS].sort());
   });
 
   it('Werte mit Rassenbonus: Drakoniden-Angriff, Tech-Kollektiv-Kosten', () => {
-    expect(getRaceShipStats('drakonidClawFighter')).toMatchObject({ attack: 6 * 1.4, defense: 3 * 1.2, costCredits: 1_600 });
-    expect(getRaceShipStats('collectiveDrone')).toMatchObject({ attack: 3, costCredits: 975, costTitanium: 65 });
-    expect(getRaceShipStats('collectiveProbeNode')).toMatchObject({ costCredits: 1_500, costTitanium: 120 });
+    expect(getRaceShipStats('drakonidFlameCruiser')).toMatchObject({ attack: 6 * 1.35, defense: 4 * 1.1, costCredits: 2_000 });
+    // Kollektiv: −15 % Kampfschiffe (aufgerundet), Spionageschiffe ohne Rabatt
+    expect(getRaceShipStats('collectiveBlastDrone')).toMatchObject({ attack: 3, costCredits: 850, costTitanium: 26 });
+    expect(getRaceShipStats('collectiveProbeNode')).toMatchObject({ costCredits: 0, costTitanium: 200 });
+    // Sylphen: Schiffe 9 Ticks schneller
+    expect(getRaceShipStats('sylphGustFighter').buildTicks).toBe(STANDARD_BUILD_TICKS - 9);
   });
 
   it('stimmt mit Kampf, Spionage und Werft überein (ohne Forschung und Einrichtungen)', () => {
@@ -34,49 +47,59 @@ describe('Schiffe je Rasse', () => {
       expect(getFleetAttackPower(e, { [id]: 1 })).toBeCloseTo(stats.attack);
       expect(getDefensePower({ ...e, ships: { [id]: 1 } })).toBeCloseTo(stats.defense);
       expect(getSpyDefensePower({ ...e, ships: { [id]: 1 } })).toBeCloseTo(stats.spyDefense);
-      if (def.kind === 'spy') expect(getSpyAttackPower(e, 1, 'recon')).toBeCloseTo(stats.spyAttack);
+      if (id === getSpyShipType(def.race)) expect(getSpyAttackPower(e, 1, 'recon')).toBeCloseTo(stats.spyAttack);
     }
   });
 });
 
-describe('Korund-Clans und Lumen-Orden (Phase 27)', () => {
-  it('Korund: +30 % Titanium, −20 % Einrichtungskosten, auch in der Bauaktion', () => {
-    const korund = makeEmpire('korund');
-    const terran = makeEmpire('terran');
-    expect(getTitaniumPerTick(korund)).toBe(Math.floor(getTitaniumPerTick(terran) * 1.3));
-    // Tiefenbohrer addieren sich zum Rassenbonus
-    const drilled = { ...korund, research: { ...korund.research, deepDrilling: 2 } };
-    expect(getTitaniumPerTick(drilled)).toBe(Math.floor(korund.buildings.titaniumMine * MINE_TITANIUM_PER_TICK * 1.4));
-    expect(getBuildingCost(korund, 'dock', 3)).toEqual({
-      credits: Math.ceil(BUILDINGS.dock.costCredits * 0.8) * 3,
-      titanium: Math.ceil(BUILDINGS.dock.costTitanium * 0.8) * 3,
-    });
-    expect(getBuildingCost(terran, 'dock', 3)).toEqual({ credits: BUILDINGS.dock.costCredits * 3, titanium: BUILDINGS.dock.costTitanium * 3 });
+describe('Rassenboni seit Phase 32', () => {
+  it('Bauzeit: Terraner −5 Ticks, Sylphen −10 Ticks für Einrichtungen und Quadrantenkäufe', () => {
+    expect(getBuildingTicks(makeEmpire('drakonid'), 'dock')).toBe(STANDARD_BUILD_TICKS);
+    expect(getBuildingTicks(makeEmpire('terran'), 'dock')).toBe(STANDARD_BUILD_TICKS - 5);
+    expect(getAnnexTicks(makeEmpire('terran'))).toBe(STANDARD_BUILD_TICKS - 5);
+    expect(getBuildingTicks(makeEmpire('sylph'), 'spaceport')).toBe(STANDARD_BUILD_TICKS - 10);
+    expect(getAnnexTicks(makeEmpire('sylph'))).toBe(STANDARD_BUILD_TICKS - 10);
 
-    let s = createInitialState({ seed: 1, players: [{ name: 'Clan', race: 'korund', isAI: false }] });
-    const before = s.empires['empire-01']!.resources;
-    s = applyAction(s, { type: 'BUILD', empireId: 'empire-01', building: 'spaceport', count: 2 });
-    expect(s.empires['empire-01']!.resources).toEqual({
-      credits: before.credits - BUILDINGS.spaceport.costCredits * 0.8 * 2,
-      titanium: before.titanium - BUILDINGS.spaceport.costTitanium * 0.8 * 2,
-    });
+    let s = createInitialState({ seed: 1, players: [{ name: 'Sylph', race: 'sylph', isAI: false }] });
+    s = applyAction(s, { type: 'BUILD', empireId: 'empire-01', building: 'dock', count: 1 });
+    s = applyAction(s, { type: 'ANNEX_QUADRANTS', empireId: 'empire-01', count: 1 });
+    expect(s.empires['empire-01']!.buildQueue[0]!.ticksLeft).toBe(10);
+    expect(s.empires['empire-01']!.annexQueue[0]!.ticksLeft).toBe(10);
   });
 
-  it('Korund: Nachteil im Angriff, Vorteil in der Verteidigung', () => {
-    const stats = getRaceShipStats('korundBastionFrigate');
-    expect(stats.attack).toBeCloseTo(7 * 0.85);
-    expect(stats.defense).toBeCloseTo(12 * 1.15);
-    const e = makeEmpire('korund', { ships: { korundBastionFrigate: 10 } });
-    expect(getFleetAttackPower(e, { korundBastionFrigate: 10 })).toBeCloseTo(10 * 7 * 0.85);
+  it('Schiffsbauzeit: Korund −5, Sylphen −9 Ticks, Modulare Werften zusätzlich', () => {
+    expect(getShipBuildTicks(makeEmpire('korund'), 'korundDrillCutter')).toBe(STANDARD_BUILD_TICKS - 5);
+    const sylph = makeEmpire('sylph');
+    expect(getShipBuildTicks(sylph, 'sylphGustFighter')).toBe(STANDARD_BUILD_TICKS - 9);
+    const yards = { ...sylph, research: { ...sylph.research, modularShipyards: 5 } };
+    expect(getShipBuildTicks(yards, 'sylphGustFighter')).toBe(STANDARD_BUILD_TICKS - 14);
   });
 
-  it('Lumen: −10 % Schiffskapazität, +10 % Spionageabwehr', () => {
-    const lumen = makeEmpire('lumen');
-    const terran = makeEmpire('terran');
-    // Terraner haben selbst +10 % Kapazität: Grundwert über eine Rasse ohne Kapazitätsbonus
+  it('Flugzeit: Drakoniden −10, Umbriten −8, Pyrarchen −5 Ticks; Hyperraumantrieb zusätzlich', () => {
+    expect(getFleetTravelTicks(makeEmpire('terran'))).toBe(FLEET_TRAVEL_TICKS);
+    expect(getFleetTravelTicks(makeEmpire('drakonid'))).toBe(FLEET_TRAVEL_TICKS - 10);
+    expect(getFleetTravelTicks(makeEmpire('umbrite'))).toBe(FLEET_TRAVEL_TICKS - 8);
+    expect(getFleetTravelTicks(makeEmpire('pyrarch'))).toBe(FLEET_TRAVEL_TICKS - 5);
+    const d = makeEmpire('drakonid');
+    expect(getFleetTravelTicks({ ...d, research: { ...d.research, hyperdrive: 2 } })).toBe(FLEET_TRAVEL_TICKS - 14);
+  });
+
+  it('Kapazität: Kollektiv +70 %, Terraner +15 %, Chitari und Pyrarchen +10 %', () => {
     const base = getShipCapacity(makeEmpire('drakonid'));
-    expect(getShipCapacity(lumen)).toBe(Math.floor(base * 0.9));
-    expect(getShipCapacity(terran)).toBe(Math.floor(base * 1.1));
-    expect(getRaceShipStats('lumenGlimmerProbe').spyDefense).toBeCloseTo(6 * 1.1);
+    expect(getShipCapacity(makeEmpire('collective'))).toBe(Math.floor(base * 1.7));
+    expect(getShipCapacity(makeEmpire('terran'))).toBe(Math.floor(base * 1.15));
+    expect(getShipCapacity(makeEmpire('chitari'))).toBe(Math.floor(base * 1.1));
+    expect(getShipCapacity(makeEmpire('pyrarch'))).toBe(Math.floor(base * 1.1));
+  });
+
+  it('Einrichtungskosten: Lumen −50 %, Kollektiv −15 %', () => {
+    expect(getBuildingCost(makeEmpire('lumen'), 'dock', 1)).toEqual({
+      credits: Math.ceil(BUILDINGS.dock.costCredits * 0.5),
+      titanium: Math.ceil(BUILDINGS.dock.costTitanium * 0.5),
+    });
+    expect(getBuildingCost(makeEmpire('collective'), 'dock', 1)).toEqual({
+      credits: Math.ceil(BUILDINGS.dock.costCredits * 0.85),
+      titanium: Math.ceil(BUILDINGS.dock.costTitanium * 0.85),
+    });
   });
 });

@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import {
   advanceTick,
   applyAction,
-  FLEET_TRAVEL_TICKS,
+  getFleetTravelTicks,
   NEWBIE_PROTECTION_TICKS,
   SHIP_TYPE_IDS,
   SHIPS,
@@ -21,14 +21,15 @@ export function attackedSession() {
   const me = s.playerId;
   const enemy = Object.keys(s.state.empires).find((id) => id !== me)!;
   let state = { ...s.state, tick: NEWBIE_PROTECTION_TICKS };
-  state = updateEmpire(state, me, (e) => ({ ...e, ships: { terranFrigate: 20 } }));
+  state = updateEmpire(state, me, (e) => ({ ...e, ships: { terranEscortFrigate: 20 } }));
   // Erster Kampfschifftyp der gegnerischen Rasse
   const race = state.empires[enemy]!.race;
   const shipType = SHIP_TYPE_IDS.find((id) => SHIPS[id].race === race && SHIPS[id].kind === 'combat')!;
   const ships = { [shipType]: 10 };
   state = updateEmpire(state, enemy, (e) => ({ ...e, ships }));
   state = applyAction(state, { type: 'LAUNCH_ATTACK', empireId: enemy, targetId: me, ships });
-  for (let i = 0; i < FLEET_TRAVEL_TICKS; i++) state = advanceTick(state);
+  const travel = getFleetTravelTicks(state.empires[enemy]!);
+  for (let i = 0; i < travel; i++) state = advanceTick(state);
   state = updateEmpire(state, enemy, (e) => ({ ...e, quadrants: e.quadrants * 10 }));
   return { session: { ...s, state }, enemyName: state.empires[enemy]!.name, combatTick: state.tick };
 }

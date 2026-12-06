@@ -13,7 +13,7 @@ function richGame(seed = 42): GameState {
     seed,
     players: [
       { name: 'Spieler', race: 'collective', isAI: false },
-      { name: 'KI', race: 'elonid', isAI: true },
+      { name: 'KI', race: 'nyxari', isAI: true },
     ],
   });
   return updateEmpire(s, P, (e) => ({ ...e, resources: { credits: 10_000_000, titanium: 1_000_000 } }));
@@ -23,7 +23,7 @@ const SCRIPT: PlayerAction[] = [
   { type: 'ANNEX_QUADRANTS', empireId: P, count: 5 },
   { type: 'BUILD', empireId: P, building: 'constructionHall', count: 5 },
   { type: 'BUILD', empireId: P, building: 'dock', count: 3 },
-  { type: 'BUILD_SHIPS', empireId: P, shipType: 'collectiveDrone', count: 20 },
+  { type: 'BUILD_SHIPS', empireId: P, shipType: 'collectiveBlastDrone', count: 20 },
   { type: 'START_RESEARCH', empireId: P, research: 'deepDrilling' },
   { type: 'DEMOLISH', empireId: P, building: 'titaniumMine', count: 1 },
 ];
@@ -98,7 +98,7 @@ describe('Immutability – Phase 2 (KI, Kampf, Spionage)', () => {
       players: [
         { name: 'T', race: 'terran', isAI: true },
         { name: 'D', race: 'drakonid', isAI: true },
-        { name: 'E', race: 'elonid', isAI: true },
+        { name: 'E', race: 'nyxari', isAI: true },
         { name: 'C', race: 'collective', isAI: true },
       ],
     });

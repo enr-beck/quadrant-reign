@@ -141,38 +141,37 @@ describe('zusammengesetzte Texte', () => {
     }
   });
 
-  it('listet nur vorhandene Rassenboni', () => {
-    expect(raceBonusLines(DE, 'elonid')).toEqual([
-      '−20 % Spionageschiff-Kosten',
-      '+25 % Spionageangriff',
-      '+15 % Spionageabwehr',
+  it('listet nur vorhandene Rassenboni, Tick-Boni als absolute Ticks', () => {
+    expect(raceBonusLines(DE, 'nyxari')).toEqual([
+      '−20 % Quadranten-Kosten',
       '−50 % Spionageverluste',
       '+1 Spionageaktion/Tick',
+      '+50 % Beute beim Diebstahl',
     ]);
-    expect(raceBonusLines(EN, 'drakonid')).toEqual(['+40% attack', '+20% defense', '−30% combat losses', '+20% conquered quadrants']);
+    expect(raceBonusLines(EN, 'drakonid')).toEqual([
+      '+35% attack',
+      '+10% defense',
+      '−30% combat losses',
+      '+20% conquered quadrants',
+      '−10 ticks flight time',
+    ]);
+    expect(raceBonusLines(DE, 'terran')).toContain('−5 Ticks Bauzeit Einrichtungen und Quadranten');
+    expect(raceBonusLines(DE, 'pyrarch')).toContain('+30 % gegnerische Kampfverluste');
+    expect(raceBonusLines(EN, 'umbrite')).toContain('+50% losses of enemy spies');
   });
 
-  it('markiert Nachteile und stellt sie ans Ende (bei Kosten und Dauer ist ein Minus gut)', () => {
-    expect(raceBonusLines(DE, 'lumen')).toEqual([
-      '+10 % Spionageabwehr',
-      '−25 % Forschungskosten',
-      '−20 % Forschungsdauer',
-      '−10 % Schiffskapazität (Nachteil)',
+  it('bei Kosten, Dauer und Ticks ist ein Minus gut: keine Rasse hat derzeit Nachteile', () => {
+    expect(raceBonuses(EN, 'sylph').map((b) => [b.text, b.drawback])).toEqual([
+      ['+1 spy action/tick', false],
+      ['−10 ticks build time of facilities and quadrants', false],
+      ['−9 ticks ship build time', false],
+      ['−5 ticks flight time', false],
     ]);
-    expect(raceBonuses(EN, 'korund').map((b) => [b.text, b.drawback])).toEqual([
-      ['+15% defense', false],
-      ['+30% titanium production', false],
-      ['−20% facility cost', false],
-      ['−15% attack', true],
-    ]);
-    // Die bisherigen Rassen haben keine Nachteile
-    for (const race of ['terran', 'drakonid', 'elonid', 'collective'] as const) {
-      expect(raceBonuses(DE, race).some((b) => b.drawback)).toBe(false);
-    }
+    for (const race of RACE_IDS) expect(raceBonuses(DE, race).some((b) => b.drawback)).toBe(false);
   });
 
   it('Schiffslisten und Ereignisse in beiden Sprachen', () => {
-    expect(shipList(EN, { terranFrigate: 1200 })).toBe('1,200× Escort Frigate');
+    expect(shipList(EN, { terranEscortFrigate: 1200 })).toBe('1,200× Escort Frigate');
     expect(shipList(DE, {})).toBe('keine');
     const names = { empires: { 'empire-02': { name: 'Sol Concordia' } } };
     const event: GameEvent = {

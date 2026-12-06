@@ -2,7 +2,8 @@ import { ROUNDING_EPSILON } from './constants';
 
 /** Rundet auf, toleriert aber Gleitkomma-Fehler knapp über einer Ganzzahl. */
 export function ceilSafe(value: number): number {
-  return Math.ceil(value - ROUNDING_EPSILON);
+  // "+ 0" macht aus -0 (z. B. bei Kosten 0) eine normale 0
+  return Math.ceil(value - ROUNDING_EPSILON) + 0;
 }
 
 /** Rundet ab, toleriert aber Gleitkomma-Fehler knapp unter einer Ganzzahl. */

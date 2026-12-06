@@ -11,6 +11,7 @@ import {
   screenshotRefs,
   stripAppSkip,
 } from '../build/gameplayDocs';
+import { RACE_IDS, SHIP_TYPE_IDS } from '@quadrant-reign/game-core';
 import { renderRaceDocs, replaceRaceDocs } from '../build/raceDocs';
 
 const source = (lang: keyof typeof GAMEPLAY_FILES) => readFileSync(join(DOCS_DIR, GAMEPLAY_FILES[lang]), 'utf8');
@@ -65,16 +66,17 @@ describe('Spielanleitung im Spiel', () => {
     expect(() => replaceRaceDocs('ohne Markierungen', 'de')).toThrow();
   });
 
-  it('Rassen-Abschnitt: je Rasse fünf Schiffe als Kartentabelle, Werte mit Rassenbonus', () => {
+  it('Rassen-Abschnitt: je Rasse ihre Schiffe als Kartentabelle, Werte mit Rassenbonus', () => {
     const de = renderRaceDocs('de');
-    expect(de.match(/^### /gm)).toHaveLength(6);
-    expect(de.match(/<table class="data race-ships">/g)).toHaveLength(6);
-    expect(de.match(/<tr><td>/g)).toHaveLength(30);
-    expect(de).toContain('**Boni:** +15 % Verteidigung, +30 % Titanium-Produktion, −20 % Einrichtungskosten, −15 % Angriff (Nachteil)');
-    expect(de).toContain('**Boni:** +40 % Angriff, +20 % Verteidigung, −30 % Kampfverluste, +20 % eroberte Quadranten');
-    // Klauenjäger: Angriff 6 × 1,4; Tech-Kollektiv: Drohne 1.500 Credits − 35 %
-    expect(de).toContain('<td>Klauenjäger</td><td data-label="Art">Kampf</td><td class="num" data-label="Angriff">8,4 (6)</td>');
-    expect(de).toContain('<td class="num" data-label="Credits">975 (1.500)</td>');
+    expect(de.match(/^### /gm)).toHaveLength(RACE_IDS.length);
+    expect(de.match(/<table class="data race-ships">/g)).toHaveLength(RACE_IDS.length);
+    expect(de.match(/<tr><td>/g)).toHaveLength(SHIP_TYPE_IDS.length);
+    expect(de).toContain('**Boni:** +15 % Verteidigung, −15 % Quadranten-Kosten, +15 % Schiffskapazität, −5 Ticks Bauzeit Einrichtungen und Quadranten, +15 % Recycling zerstörter Schiffe');
+    expect(de).toContain('**Boni:** +35 % Angriff, +10 % Verteidigung, −30 % Kampfverluste, +20 % eroberte Quadranten, −10 Ticks Flugzeit');
+    // Klauenjäger: Angriff 4 × 1,35; Tech-Kollektiv: Sprengdrohne 1.000 Credits − 15 %; Sylphen: Schiffe 20 − 9 Ticks
+    expect(de).toContain('<td>Klauenjäger</td><td data-label="Art">Kampf</td><td class="num" data-label="Angriff">5,4 (4)</td>');
+    expect(de).toContain('<tr><td>Sprengdrohne</td><td data-label="Art">Kampf</td><td class="num" data-label="Angriff">3</td><td class="num" data-label="Verteidigung">0</td><td class="num" data-label="Credits">850 (1.000)</td>');
+    expect(de).toMatch(/<tr><td>Böenjäger<\/td>.*data-label="Bauzeit">11 Ticks/);
     expect(docs.de).toContain('<table class="data race-ships">');
   });
 });

@@ -30,15 +30,15 @@ describe('getEmpireScore', () => {
     const e = makeEmpire('terran', {
       quadrants: 50,
       buildings: { spaceport: 10, titaniumMine: 5, dock: 0, scoutStation: 0, constructionHall: 0 },
-      ships: { terranFrigate: 2 }, // je 9 + 10
+      ships: { terranEscortFrigate: 2 }, // je 0 + 3
     });
-    expect(getEmpireScore(e)).toBe(500 + 75 + 38 * 0.25);
+    expect(getEmpireScore(e)).toBe(500 + 75 + 6 * 0.25);
   });
 
   it('zählt Schiffe in Flotten mit', () => {
-    const home = makeEmpire('terran', { ships: { terranFrigate: 2 } });
+    const home = makeEmpire('terran', { ships: { terranEscortFrigate: 2 } });
     const away = makeEmpire('terran', {
-      fleets: [{ id: 1, targetId: B, ships: { terranFrigate: 2 }, phase: 'outbound', ticksLeft: 1 }],
+      fleets: [{ id: 1, targetId: B, ships: { terranEscortFrigate: 2 }, phase: 'outbound', ticksLeft: 1 }],
     });
     expect(getEmpireScore(away)).toBe(getEmpireScore(home));
   });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getPlayerView, seenMarker } from '@quadrant-reign/game-core';
+import { getPlayerView, seenMarker, STANDARD_BUILD_TICKS } from '@quadrant-reign/game-core';
 import { alertTitle, AWAY_KEY, AWAY_MIN_TICKS, awayGameKey, awaySummaryFor, loadMarker, saveMarker } from '../src/game/away';
 import type { StorageLike } from '../src/game/persistence';
 import { createSession } from '../src/game/setup';
@@ -56,7 +56,8 @@ describe('Lesemarke', () => {
 describe('Zusammenfassung beim Zurückkehren', () => {
   let s = createSession({ playerName: 'Test', race: 'terran', opponents: 1, seed: 3 });
   const start = seenMarker(getPlayerView(s.state, s.playerId));
-  for (let t = 0; t < 10; t++) s = nextTurnState(s);
+  // länger als eine Bauzeit, damit die KI-Gegner fertig werden und sich die Rangliste bewegt
+  for (let t = 0; t < STANDARD_BUILD_TICKS + 10; t++) s = nextTurnState(s);
   const view = getPlayerView(s.state, s.playerId);
 
   it('erst ab AWAY_MIN_TICKS und mit Neuigkeiten', () => {

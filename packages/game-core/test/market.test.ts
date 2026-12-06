@@ -173,15 +173,6 @@ describe('KI am Markt', () => {
   });
 });
 
-describe('migrateState 4 → 6', () => {
-  it('ergänzt den Markt mit Grundkurs', () => {
-    const { market: _m, ...old } = game();
-    const migrated = migrateState({ ...old, version: 4 })!;
-    expect(migrated.version).toBe(STATE_VERSION);
-    expect(migrated.market).toEqual({ price: MARKET_BASE_PRICE, history: [MARKET_BASE_PRICE] });
-  });
-});
-
 describe('Kursverlauf', () => {
   it('jeder Tick hängt den Schlusskurs an, ein Handel ändert nur den aktuellen Kurs', () => {
     const s = applyAction(game(), { type: 'TRADE', empireId: P, side: 'buy', count: 10_000 });
@@ -210,10 +201,4 @@ describe('Kursverlauf', () => {
     expect(getPlayerView(s, P).market.history).toHaveLength(3);
   });
 
-  it('migrateState 5 → 6: Verlauf beginnt mit dem gespeicherten Kurs', () => {
-    const { market: _m, ...old } = game();
-    const migrated = migrateState({ ...old, version: 5, market: { price: 5.5 } } as never)!;
-    expect(migrated.version).toBe(STATE_VERSION);
-    expect(migrated.market).toEqual({ price: 5.5, history: [5.5] });
-  });
 });

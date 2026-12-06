@@ -148,6 +148,9 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
 
       <Panel title={t.queue}>
         <ul className="list">
+          {e.annexQueue.map((o, i) => (
+            <li key={`a${i}`}>{m.queue.annexEntry(fmt(o.count))} <span className="dim">– {m.common.ticksLeft(fmt(o.ticksLeft))}</span></li>
+          ))}
           {e.buildQueue.map((o, i) => (
             <li key={`b${i}`}>{m.common.countOf(fmt(o.count), m.buildings[o.building])} <span className="dim">– {m.common.ticksLeft(fmt(o.ticksLeft))}</span></li>
           ))}
@@ -157,7 +160,7 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
           {e.activeResearch && (
             <li>{t.researchItem} {m.research[e.activeResearch.research].name} <span className="dim">– {m.common.ticksLeft(fmt(e.activeResearch.ticksLeft))}</span></li>
           )}
-          {e.buildQueue.length === 0 && e.shipQueue.length === 0 && !e.activeResearch && <li className="dim">{t.noQueue}</li>}
+          {e.annexQueue.length === 0 && e.buildQueue.length === 0 && e.shipQueue.length === 0 && !e.activeResearch && <li className="dim">{t.noQueue}</li>}
         </ul>
       </Panel>
 

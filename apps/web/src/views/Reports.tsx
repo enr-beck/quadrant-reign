@@ -25,6 +25,8 @@ function Details({ view, event }: { view: PlayerView; event: GameEvent }) {
           <tr><th>{t.attackerLosses}</th><td>{shipList(i18n, r.attackerLosses)}</td></tr>
           <tr><th>{t.defenderLosses}</th><td>{shipList(i18n, r.defenderLosses)}</td></tr>
           <tr><th>{t.conquered}</th><td>{fmt(r.quadrantsConquered)}</td></tr>
+          {r.attackerRecycled !== undefined && <tr><th>{t.attackerRecycled}</th><td>{t.creditsValue(fmt(r.attackerRecycled))}</td></tr>}
+          {r.defenderRecycled !== undefined && <tr><th>{t.defenderRecycled}</th><td>{t.creditsValue(fmt(r.defenderRecycled))}</td></tr>}
         </tbody>
       </table>
     );

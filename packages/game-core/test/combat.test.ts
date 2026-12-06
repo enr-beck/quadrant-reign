@@ -8,12 +8,14 @@ import {
   getDefensePower,
   getFleetAttackPower,
   getLossModifier,
+  getRecycledCredits,
+  getShipsValue,
   removeQuadrants,
   resolveBattle,
 } from '../src/combat';
-import { MIN_EMPIRE_QUADRANTS, QUADRANT_BASE_DEFENSE } from '../src/constants';
+import { MARKET_BASE_PRICE, MIN_EMPIRE_QUADRANTS, QUADRANT_BASE_DEFENSE } from '../src/constants';
 import { createInitialState, updateEmpire } from '../src/state';
-import type { BuildingId, GameState } from '../src/types';
+import type { BuildingId, GameState, RaceId } from '../src/types';
 import { makeEmpire } from './helpers';
 
 const noBuildings = (b: Partial<Record<BuildingId, number>> = {}) => ({
@@ -21,31 +23,31 @@ const noBuildings = (b: Partial<Record<BuildingId, number>> = {}) => ({
 });
 
 describe('Kampfkraft-Multiplikatoren', () => {
-  it('Drakoniden +40 % Angriff, Terraner +25 % Verteidigung', () => {
-    expect(getAttackMultiplier(makeEmpire('drakonid', { buildings: noBuildings() }))).toBeCloseTo(1.4);
-    expect(getDefenseMultiplier(makeEmpire('terran', { buildings: noBuildings() }))).toBeCloseTo(1.25);
+  it('Drakoniden +35 % Angriff, Terraner +15 % Verteidigung', () => {
+    expect(getAttackMultiplier(makeEmpire('drakonid', { buildings: noBuildings() }))).toBeCloseTo(1.35);
+    expect(getDefenseMultiplier(makeEmpire('terran', { buildings: noBuildings() }))).toBeCloseTo(1.15);
   });
 
   it('Rasse, Forschung und Späher-Stationen wirken multiplikativ', () => {
     const e = makeEmpire('drakonid', { quadrants: 100, buildings: noBuildings({ scoutStation: 10 }) });
     e.research = { ...e.research, weaponTech: 5 };
-    // 1,4 × 1,2 × 1,1
-    expect(getAttackMultiplier(e)).toBeCloseTo(1.848);
+    // 1,35 × 1,2 × 1,1
+    expect(getAttackMultiplier(e)).toBeCloseTo(1.782);
   });
 
   it('Angriffskraft summiert Angriffswerte der gewählten Schiffe', () => {
-    const e = makeEmpire('elonid', { buildings: noBuildings() });
-    expect(getFleetAttackPower(e, { elonidLightGlider: 10, elonidPrismFrigate: 2 })).toBe(46);
+    const e = makeEmpire('nyxari', { buildings: noBuildings() });
+    expect(getFleetAttackPower(e, { nyxariLightGlider: 10, nyxariSpectralCruiser: 2 })).toBe(28);
   });
 
   it('Verteidigung = Heimatschiffe + Grundverteidigung je Quadrant', () => {
-    const e = makeEmpire('elonid', { quadrants: 50, buildings: noBuildings(), ships: { elonidPrismFrigate: 10 } });
-    expect(getDefensePower(e)).toBe(50 * QUADRANT_BASE_DEFENSE + 90);
+    const e = makeEmpire('nyxari', { quadrants: 50, buildings: noBuildings(), ships: { nyxariPrismFrigate: 10 } });
+    expect(getDefensePower(e)).toBe(50 * QUADRANT_BASE_DEFENSE + 30);
   });
 
   it('Spionageschiffe tragen nicht zur Verteidigung bei', () => {
-    const a = makeEmpire('elonid', { buildings: noBuildings() });
-    const b = makeEmpire('elonid', { buildings: noBuildings(), ships: { elonidWhisperScout: 100 } });
+    const a = makeEmpire('nyxari', { buildings: noBuildings() });
+    const b = makeEmpire('nyxari', { buildings: noBuildings(), ships: { nyxariWhisperScout: 100 } });
     expect(getDefensePower(b)).toBe(getDefensePower(a));
   });
 });
@@ -65,18 +67,18 @@ describe('Verluste', () => {
   });
 
   it('applyCombatLosses rundet je Typ und lässt Spionageschiffe unberührt', () => {
-    const r = applyCombatLosses({ terranFrigate: 10, terranPatrolFighter: 3, terranShadowRunner: 5 }, 0.25);
-    expect(r.losses).toEqual({ terranFrigate: 3, terranPatrolFighter: 1 });
-    expect(r.survivors).toEqual({ terranFrigate: 7, terranPatrolFighter: 2, terranShadowRunner: 5 });
+    const r = applyCombatLosses({ terranEscortFrigate: 10, terranPatrolFighter: 3, terranNightjar: 5 }, 0.25);
+    expect(r.losses).toEqual({ terranEscortFrigate: 3, terranPatrolFighter: 1 });
+    expect(r.survivors).toEqual({ terranEscortFrigate: 7, terranPatrolFighter: 2, terranNightjar: 5 });
   });
 
   it('Rundung "ceil" (Verlierer) kostet auch Kleinstflotten mindestens ein Schiff', () => {
-    expect(applyCombatLosses({ terranFrigate: 1 }, 0.3).losses).toEqual({});
-    expect(applyCombatLosses({ terranFrigate: 1 }, 0.3, 'ceil').losses).toEqual({ terranFrigate: 1 });
+    expect(applyCombatLosses({ terranEscortFrigate: 1 }, 0.3).losses).toEqual({});
+    expect(applyCombatLosses({ terranEscortFrigate: 1 }, 0.3, 'ceil').losses).toEqual({ terranEscortFrigate: 1 });
   });
 
   it('Rate wird auf [0, 1] begrenzt', () => {
-    expect(applyCombatLosses({ terranFrigate: 4 }, 1.7).survivors).toEqual({});
+    expect(applyCombatLosses({ terranEscortFrigate: 4 }, 1.7).survivors).toEqual({});
   });
 });
 
@@ -129,13 +131,13 @@ describe('resolveBattle', () => {
   }
 
   it('übermächtiger Angreifer siegt, erobert Quadranten und verliert wenig', () => {
-    const s = updateEmpire(game(), B, (e) => ({ ...e, ships: { terranFrigate: 10 } }));
+    const s = updateEmpire(game(), B, (e) => ({ ...e, ships: { terranEscortFrigate: 10 } }));
     const out = resolveBattle(s, A, B, { drakonidWyrmDreadnought: 50 });
     expect(out.report.attackerWon).toBe(true);
     expect(out.report.quadrantsConquered).toBe(6); // 50 × 0,1 × 1,2
     expect(out.state.empires[A]!.quadrants).toBe(56);
     expect(out.state.empires[B]!.quadrants).toBe(44);
-    expect(out.report.defenderLosses.terranFrigate).toBeGreaterThan(0);
+    expect(out.report.defenderLosses.terranEscortFrigate).toBeGreaterThan(0);
     expect(out.survivors.drakonidWyrmDreadnought).toBeGreaterThanOrEqual(49);
   });
 
@@ -163,5 +165,49 @@ describe('resolveBattle', () => {
       expect(out.report.attackPower).toBeGreaterThanOrEqual(Math.floor(base * 0.9));
       expect(out.report.attackPower).toBeLessThanOrEqual(Math.ceil(base * 1.1));
     }
+  });
+});
+
+describe('Recycling und gegnerische Verluste (Rassenboni seit Phase 32)', () => {
+  const A = 'empire-01';
+  const B = 'empire-02';
+
+  /** Angreifer der Rasse, Verteidiger Terraner mit 100 Geleitfregatten. */
+  function game(attackerRace: RaceId): GameState {
+    const s = createInitialState({
+      seed: 1,
+      players: [
+        { name: 'A', race: attackerRace, isAI: false },
+        { name: 'B', race: 'terran', isAI: true },
+      ],
+    });
+    return updateEmpire(s, B, (e) => ({ ...e, ships: { terranEscortFrigate: 100 } }));
+  }
+
+  it('Schiffswert = Credits + Titanium zum Grundkurs; Terraner recyceln 15 %', () => {
+    const value = getShipsValue({ terranEscortFrigate: 2, terranNightjar: 1 });
+    expect(value).toBe(2 * (40 + 140 * MARKET_BASE_PRICE) + getShipsValue({ terranNightjar: 1 }));
+    expect(getRecycledCredits(makeEmpire('terran'), 1000)).toBe(150);
+    expect(getRecycledCredits(makeEmpire('drakonid'), 1000)).toBe(0);
+  });
+
+  it('der terranische Verteidiger bekommt Credits aus allen zerstörten Schiffen, der Angreifer ohne Bonus nicht', () => {
+    const s = game('drakonid');
+    const out = resolveBattle(s, A, B, { drakonidWyrmDreadnought: 500 });
+    const destroyed = getShipsValue(out.report.attackerLosses) + getShipsValue(out.report.defenderLosses);
+    expect(destroyed).toBeGreaterThan(0);
+    const recycled = Math.floor(destroyed * 0.15);
+    expect(out.report.defenderRecycled).toBe(recycled);
+    expect(out.report).not.toHaveProperty('attackerRecycled');
+    expect(out.state.empires[B]!.resources.credits).toBe(s.empires[B]!.resources.credits + recycled);
+    expect(out.state.empires[A]!.resources.credits).toBe(s.empires[A]!.resources.credits);
+  });
+
+  it('Pyrarchen fügen dem Gegner 30 % mehr Verluste zu', () => {
+    // Bei großer Übermacht ist die Verlustrate des Verlierers gedeckelt (60 %), unabhängig von der Angriffskraft
+    const normal = resolveBattle(game('drakonid'), A, B, { drakonidWyrmDreadnought: 500 });
+    const fire = resolveBattle(game('pyrarch'), A, B, { pyrarchFireColossus: 500 });
+    expect(normal.report.defenderLosses.terranEscortFrigate).toBe(60);
+    expect(fire.report.defenderLosses.terranEscortFrigate).toBe(78); // 60 % × 1,3
   });
 });

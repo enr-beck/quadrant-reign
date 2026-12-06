@@ -4,6 +4,7 @@
  */
 import {
   ANNEX_BASE_COST,
+  ANNEX_TICKS,
   ANNEX_COST_PER_QUADRANT,
   BASE_SHIP_CAPACITY_PER_QUADRANT,
   BUILDINGS,
@@ -11,6 +12,7 @@ import {
   CONSTRUCTION_HALL_DISCOUNT_MAX,
   CONSTRUCTION_HALL_DISCOUNT_PER_PERCENT,
   DOCK_SHIP_CAPACITY,
+  MIN_BUILD_TICKS,
   MIN_SHIP_BUILD_TICKS,
   MINE_TITANIUM_PER_TICK,
   RACES,
@@ -91,19 +93,36 @@ export function getFreeQuadrants(empire: Empire): number {
   return empire.quadrants * BUILDINGS_PER_QUADRANT - used;
 }
 
-/** Credits-Kosten, um `count` weitere Quadranten zu annektieren. */
+/** Quadranten aus laufenden Käufen, die noch nicht angekommen sind. */
+export function getPendingQuadrants(empire: Empire): number {
+  let pending = 0;
+  for (const order of empire.annexQueue) pending += order.count;
+  return pending;
+}
+
+/** Credits-Kosten, um `count` weitere Quadranten zu annektieren (laufende Käufe zählen schon mit). */
 export function getAnnexCost(empire: Empire, count: number): number {
-  const q = empire.quadrants;
+  const q = empire.quadrants + getPendingQuadrants(empire);
   // Σ_{i=0}^{count-1} (BASE + PER × (q + i))
   const base = count * ANNEX_BASE_COST + ANNEX_COST_PER_QUADRANT * (count * q + (count * (count - 1)) / 2);
   const research = 1 - RESEARCH.colonialAdministration.effectPerLevel * empire.research.colonialAdministration;
   return ceilSafe(base * (1 + RACES[empire.race].modifiers.annexCost) * research);
 }
 
-/** Flugzeit einer Angriffsflotte je Richtung; der Hyperraumantrieb verkürzt sie. */
+/** Flugzeit einer Angriffsflotte je Richtung; Rasse und Hyperraumantrieb verkürzen sie. */
 export function getFleetTravelTicks(empire: Empire): number {
   const reduction = RESEARCH.hyperdrive.effectPerLevel * empire.research.hyperdrive;
-  return Math.max(MIN_FLEET_TRAVEL_TICKS, FLEET_TRAVEL_TICKS - reduction);
+  return Math.max(MIN_FLEET_TRAVEL_TICKS, FLEET_TRAVEL_TICKS + RACES[empire.race].modifiers.travelTicks - reduction);
+}
+
+/** Bauzeit einer Einrichtung für das Imperium (Rassenbonus). */
+export function getBuildingTicks(empire: Empire, building: BuildingId): number {
+  return Math.max(MIN_BUILD_TICKS, BUILDINGS[building].buildTicks + RACES[empire.race].modifiers.buildingTicks);
+}
+
+/** Dauer eines Quadrantenkaufs für das Imperium (Rassenbonus wie bei Einrichtungen). */
+export function getAnnexTicks(empire: Empire): number {
+  return Math.max(MIN_BUILD_TICKS, ANNEX_TICKS + RACES[empire.race].modifiers.buildingTicks);
 }
 
 // ---------------------------------------------------------------------------
@@ -151,7 +170,7 @@ export function getShipCost(empire: Empire, shipType: ShipTypeId, count: number)
 
 export function getShipBuildTicks(empire: Empire, shipType: ShipTypeId): number {
   const reduction = RESEARCH.modularShipyards.effectPerLevel * empire.research.modularShipyards;
-  return Math.max(MIN_SHIP_BUILD_TICKS, SHIPS[shipType].buildTicks - reduction);
+  return Math.max(MIN_SHIP_BUILD_TICKS, SHIPS[shipType].buildTicks + RACES[empire.race].modifiers.shipTicks - reduction);
 }
 
 // ---------------------------------------------------------------------------

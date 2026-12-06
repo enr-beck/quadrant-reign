@@ -25,7 +25,7 @@ export interface AwaySummary {
   spyIncidents: { count: number; stolen: Resources; shipsDestroyed: number };
   /** eigene Spionageberichte */
   spyReports: { count: number; successful: number };
-  completed: { buildings: number; ships: number; researchLevels: number; missions: number };
+  completed: { quadrants: number; buildings: number; ships: number; researchLevels: number; missions: number };
   /** verworfene Einträge der Warteschlangen */
   queueDropped: number;
   /** Platz und Punkte bei der Lesemarke (bzw. ältester Messpunkt) und jetzt; null ohne Verlauf */
@@ -63,7 +63,7 @@ export function summarizeSince(view: PlayerView, since: SeenMarker): AwaySummary
     offense: { battles: 0, won: 0, shipsLost: 0, quadrantsConquered: 0 },
     spyIncidents: { count: 0, stolen: NO_RESOURCES, shipsDestroyed: 0 },
     spyReports: { count: 0, successful: 0 },
-    completed: { buildings: 0, ships: 0, researchLevels: 0, missions: 0 },
+    completed: { quadrants: 0, buildings: 0, ships: 0, researchLevels: 0, missions: 0 },
     queueDropped: 0,
     rank: null,
     points: null,
@@ -101,6 +101,9 @@ export function summarizeSince(view: PlayerView, since: SeenMarker): AwaySummary
         summary.spyReports.count++;
         if (e.report.success) summary.spyReports.successful++;
         summary.reports.push(e);
+        break;
+      case 'QUADRANTS_ARRIVED':
+        summary.completed.quadrants += e.count;
         break;
       case 'BUILDING_COMPLETED':
         summary.completed.buildings += e.count;
@@ -149,7 +152,7 @@ export function hasAwayNews(s: AwaySummary): boolean {
     s.offense.battles > 0 ||
     s.spyIncidents.count > 0 ||
     s.spyReports.count > 0 ||
-    s.completed.buildings + s.completed.ships + s.completed.researchLevels + s.completed.missions > 0 ||
+    s.completed.quadrants + s.completed.buildings + s.completed.ships + s.completed.researchLevels + s.completed.missions > 0 ||
     s.queueDropped > 0 ||
     (s.rank !== null && s.rank.before !== s.rank.after) ||
     (s.points !== null && s.points.before !== s.points.after)

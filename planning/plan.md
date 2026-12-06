@@ -222,7 +222,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 
 - Die Admin-Ansicht zeigt ein Protokoll aller Änderungen (wer, wann, welches Imperium, alter und neuer Wert). Felder nehmen auch Zuschläge wie `+1000` an; gerechnet wird auf dem Server.
 
-### Phase 24: Benutzerkonten ✅ (Stufe 1 abgeschlossen 2026-12-06; Voraussetzung für Phase 32)
+### Phase 24: Benutzerkonten ✅ (Stufe 1 abgeschlossen 2026-12-06; Voraussetzung für Phase 34)
 > Detailplan & Stand: [phase-24-accounts.md](phase-24-accounts.md)
 
 - **Stufe 1 (diese Phase):** Benutzername und Passwort (ohne E-Mail), Konten und Sitzungen in SQLite (`node:sqlite`), Imperien gehören Konten, bestehende Token-Imperien lassen sich übernehmen, Admin je Konto.
@@ -239,7 +239,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 > Detailplan & Stand: [phase-25-queues.md](phase-25-queues.md)
 
 - Je eine Warteschlange für Einrichtungen, Schiffe, Quadranten und Forschung mit höchstens 10 Einträgen. Einträge starten strikt der Reihe nach, sobald Ressourcen und Platz reichen; Kosten und Bauzeiten bleiben gleich. Entfernen und Verschieben möglich.
-- Vorerst für alle Spieler. Mit Phase 32 können sie zur Premium-Funktion werden (Prüfung auf dem Server, game-core bleibt gleich).
+- Vorerst für alle Spieler. Mit Phase 34 können sie zur Premium-Funktion werden (Prüfung auf dem Server, game-core bleibt gleich).
 
 ### Phase 26: Benutzerkonten – Stufe 2 ✅ (abgeschlossen 2026-12-06)
 > Detailplan & Stand: [phase-26-accounts-2.md](phase-26-accounts-2.md)
@@ -269,15 +269,28 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 
 - Spieler können ihren eigenen Anfängerschutz in der Galaxie mit Rückfrage vorzeitig beenden; danach sofort angreifbar und angriffsfähig, nicht umkehrbar.
 
-### Phase 31: Große Zahlen abkürzen ⏳ (geplant)
-> Detailplan wird bei Beginn als `phase-31-big-numbers.md` angelegt. Wunsch des Users vom 2026-12-06.
+### Phase 31: Einheitliche Bauzeiten und Quadrantenkauf mit Dauer ✅ (abgeschlossen 2026-12-06)
+> Detailplan & Stand: [phase-31-build-times.md](phase-31-build-times.md)
+
+- Einrichtungen, Schiffe und Quadrantenkäufe dauern einheitlich 20 Ticks; gekaufte Quadranten kommen erst danach dazu.
+- Überarbeitung der Rassen, Schiffe und Boni folgt als Phase 32.
+
+### Phase 32: Rassen, Schiffe und Boni überarbeiten ✅ (abgeschlossen 2026-12-06)
+> Detailplan & Stand: [phase-32-races.md](phase-32-races.md)
+
+- 10 Rassen (6 bisherige, 4 neue); Schiffswerte, Schiffskosten und Rassenboni genau wie in der Vorlage, Namen und Texte eigene. Neue IDs, alte Spielstände werden verworfen (neues Spiel).
+- Neue Bonusarten: kürzere Bau- und Flugzeiten, Recycling, mehr gegnerische Verluste, mehr Beute beim Diebstahl. Angriffe dauern 20 Ticks je Richtung.
+- Vorlage: alte Spieldokumentation in `planning/reference/` (nicht im Repo). Boni ohne passende Mechanik (z. B. getarnte Angriffe) folgen nach einem Brainstorming.
+
+### Phase 33: Große Zahlen abkürzen ⏳ (geplant)
+> Detailplan wird bei Beginn als `phase-33-big-numbers.md` angelegt. Wunsch des Users vom 2026-12-06.
 
 - Zahlen, die zu viel Platz brauchen, werden mit k, M, B, T, Q … abgekürzt (z. B. 12,3 M).
 - Die genaue Zahl erscheint als Tooltip beim Darüberfahren.
 - Offen bei Beginn: ab wann abgekürzt wird (feste Schwelle oder je nach Platz), ob die Kürzel in DE gleich bleiben (statt Mio./Mrd.), und wie man die genaue Zahl auf dem Smartphone ohne Hover sieht (Antippen).
 
-### Phase 32: Premium-Account (Monetarisierung) ⏳ (geplant)
-> Detailplan wird bei Beginn als `phase-32-premium.md` angelegt. Erst angehen, wenn regelmäßig Spieler da sind.
+### Phase 34: Premium-Account (Monetarisierung) ⏳ (geplant)
+> Detailplan wird bei Beginn als `phase-34-premium.md` angelegt. Erst angehen, wenn regelmäßig Spieler da sind.
 
 **Ziel:** Ein kostenpflichtiger Premium-Status pro Konto, der zusätzliche Funktionen freischaltet. Bezahlt wird wahlweise als **Monatsabo** oder **tageweise** (z. B. Pässe für 1, 7 oder 30 Tage).
 
@@ -402,6 +415,10 @@ Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer
   - Ohne Spiel (Startbildschirm) führt ein Reiter-Hash zuerst zum Start und nach dem Spielstart in den gewünschten Reiter. Unbekannte Hashes landen in der Kommandozentrale.
   - Umsetzung nur in `apps/web` (Routing ist keine Spielregel), Browser-Tests für Direktaufruf, Zurück-Taste und Neuladen.
 
+**J. Rassen & Gebäude (Stand 2026-12-06)**
+- **Brainstorming Sonderboni:** Der User möchte nach Phase 32 weitere besondere Rassenboni sammeln (Ideen aus der Vorlage, die bewusst noch fehlen: getarnte Angriffe, Schiffe, die mit der Zeit von selbst entstehen, gespeicherte Spionageaktionen).
+- **Neue Gebäude und Forschung** nach der Vorlage in `planning/reference/`: ein Gebäude, das Einrichtungen günstiger und schneller macht, ein Bunker, der Ressourcen vor Diebstahl und Sonden schützt, ein Hangar, der Kampfverluste senkt; die Forschungsliste der Vorlage mit unserer vergleichen (z. B. vergrößerte Docks, Quadranten durch Pioniere je Tick).
+
 **Wartung & Betrieb (offen, Stand 2026-12-05)**
 - ~~**GitHub Actions anheben**~~ → erledigt 2026-12-05: checkout@v7, setup-node@v7, configure-pages@v6, upload-pages-artifact@v5, deploy-pages@v5 (jeweils neueste Hauptversion laut GitHub-Releases).
 - **Veröffentlichung nur per Versions-Tag** (2026-12-05): Der Pages-Workflow läuft nur bei Tags `v*` (und manuell). Ein Schritt prüft, dass der Tag zur Version in `package.json` passt. In der Umgebung `github-pages` sind Tags `v*` zum Veröffentlichen freigegeben.
@@ -411,7 +428,7 @@ Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer
 
 **Bereits woanders eingeplant**
 - Datenbank: Sie kommt mit Phase 24 (Konten, Sitzungen), voraussichtlich zuerst SQLite und später bei Bedarf PostgreSQL. Den Spielstand dorthin zu übernehmen, entscheidet sich dann.
-- Bau-/Annex- und Forschungs-Warteschlange: umgesetzt in Phase 25 für alle; ob sie Premium werden, entscheidet Phase 32.
+- Bau-/Annex- und Forschungs-Warteschlange: umgesetzt in Phase 25 für alle; ob sie Premium werden, entscheidet Phase 34.
 
 ---
 

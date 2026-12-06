@@ -9,3 +9,6 @@ playwright-report/
 
 # Spielstand des Servers
 apps/server/data/
+
+# Vorlage (alte Spieldokumentation), nicht veröffentlichen
+planning/reference/

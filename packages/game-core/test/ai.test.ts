@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aiAnnex, aiBuild, chooseAttackFleet, chooseResearch, isSavingForResearch, runAiTurns } from '../src/ai';
+import { aiAnnex, aiBuild, aiBuildShips, chooseAttackFleet, chooseResearch, isSavingForResearch, runAiTurns } from '../src/ai';
 import {
   AI_ANNEX_FREE_SHARE,
   AI_ANNEX_MAX_GROWTH_PER_TURN,
@@ -11,7 +11,7 @@ import {
   RESEARCH_IDS,
   STARTING_QUADRANTS,
 } from '../src/constants';
-import { getAnnexCost, getCreditsPerTick, getFreeQuadrants } from '../src/modifiers';
+import { getAnnexCost, getCreditsPerTick, getFreeQuadrants, getPendingQuadrants } from '../src/modifiers';
 import { getResearchCost } from '../src/research';
 import { createInitialState, updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
@@ -26,7 +26,7 @@ function aiGame(seed: number): GameState {
     players: [
       { name: 'Terraner-KI', race: 'terran', isAI: true },
       { name: 'Drakoniden-KI', race: 'drakonid', isAI: true },
-      { name: 'Eloniden-KI', race: 'elonid', isAI: true },
+      { name: 'Nyxari-KI', race: 'nyxari', isAI: true },
       { name: 'Kollektiv-KI', race: 'collective', isAI: true },
     ],
   });
@@ -85,8 +85,23 @@ describe('KI-Einzelentscheidungen', () => {
 
   it('aiAnnex annektiert schon vor dem letzten freien Quadranten, höchstens um den Wachstumsdeckel', () => {
     const s = withFree(1);
-    const after = aiAnnex(s, P, profile).empires[P]!.quadrants;
-    expect(after).toBe(STARTING_QUADRANTS + Math.floor(STARTING_QUADRANTS * AI_ANNEX_MAX_GROWTH_PER_TURN));
+    const after = getPendingQuadrants(aiAnnex(s, P, profile).empires[P]!);
+    expect(after).toBe(Math.floor(STARTING_QUADRANTS * AI_ANNEX_MAX_GROWTH_PER_TURN));
+  });
+
+  it('aiAnnex kauft nicht weiter, solange ein laufender Kauf genug Platz bringt', () => {
+    let s = withFree(1, 10_000_000);
+    for (let turn = 0; turn < 20; turn++) {
+      const next = aiAnnex(s, P, profile);
+      if (next === s) break;
+      s = next;
+    }
+    const e = s.empires[P]!;
+    const pending = getPendingQuadrants(e);
+    expect(pending).toBeGreaterThan(0);
+    expect(e.quadrants).toBe(STARTING_QUADRANTS);
+    expect(getFreeQuadrants(e) + pending).toBeGreaterThanOrEqual((e.quadrants + pending) * AI_ANNEX_FREE_SHARE);
+    expect(aiAnnex(s, P, profile)).toBe(s);
   });
 
   it('aiAnnex gibt höchstens annexBudgetShare der verfügbaren Credits aus', () => {
@@ -95,7 +110,7 @@ describe('KI-Einzelentscheidungen', () => {
     const s = updateEmpire(base, P, (e) => ({ ...e, activeResearch: { research: 'weaponTech', ticksLeft: 5 } }));
     const before = s.empires[P]!;
     const after = aiAnnex(s, P, profile).empires[P]!;
-    const bought = after.quadrants - before.quadrants;
+    const bought = getPendingQuadrants(after);
     expect(bought).toBeGreaterThan(0);
     expect(getAnnexCost(before, bought)).toBeLessThanOrEqual(10_000 * profile.annexBudgetShare);
     expect(getAnnexCost(before, bought + 1)).toBeGreaterThan(10_000 * profile.annexBudgetShare);
@@ -147,6 +162,27 @@ describe('KI-Einzelentscheidungen', () => {
   it('chooseAttackFleet schickt einen Anteil der Kampfschiffe, keine Spione', () => {
     const e = makeEmpire('drakonid', { ships: { drakonidClawFighter: 10, drakonidFlameCruiser: 1, drakonidMistStalker: 5 } });
     expect(chooseAttackFleet(e)).toEqual({ drakonidClawFighter: 8 });
+  });
+
+  /** Ein KI-Imperium der Rasse mit viel Geld und Titanium und den angegebenen Schiffen. */
+  function shipGame(race: 'drakonid' | 'korund', ships: GameState['empires'][string]['ships']): GameState {
+    const s = createInitialState({ seed: 1, players: [{ name: 'KI', race, isAI: true }] });
+    return updateEmpire(s, P, (e) => ({ ...e, ships, resources: { credits: 1_000_000, titanium: 1_000_000 } }));
+  }
+
+  it('aiBuildShips baut Verteidiger, sobald die Angriffskraft das Ziel erreicht', () => {
+    // Ziel 50 × 2 = 100; 20 Klauenjäger × 4 × 1,35 = 108 Angriff, aber keine Verteidigung
+    const drakonid = { ...AI_PROFILES.drakonid, fleetPowerPerQuadrant: 2 };
+    const s = shipGame('drakonid', { drakonidClawFighter: 20, drakonidMistStalker: 10 });
+    const order = aiBuildShips(s, P, drakonid).empires[P]!.shipQueue[0];
+    expect(order?.shipType).toBe('drakonidWyrmDreadnought'); // stärkste Verteidigung (8)
+  });
+
+  it('aiBuildShips baut zuerst Angriffsschiffe, auch wenn sie nur Titanium kosten', () => {
+    const s = shipGame('korund', { korundTremorProbe: 50 });
+    const order = aiBuildShips(s, P, AI_PROFILES.korund).empires[P]!.shipQueue[0];
+    expect(order?.shipType).toBe('korundMountainFortress'); // stärkster Angriff (8), 0 Credits
+    expect(order?.count).toBeGreaterThan(0);
   });
 
   it('runAiTurns lässt menschliche Spieler unangetastet', () => {

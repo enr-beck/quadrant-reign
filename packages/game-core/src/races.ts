@@ -1,8 +1,8 @@
-import { RACES, SHIP_TYPE_IDS, SHIPS } from './constants';
+import { MIN_SHIP_BUILD_TICKS, RACES, SHIP_TYPE_IDS, SHIPS } from './constants';
 import { ceilSafe } from './math';
 import type { RaceId, ShipTypeId } from './types';
 
-/** Werte eines Schiffs mit Rassenboni, ohne Forschung, Späher-Stationen und Konstruktionshallen. */
+/** Werte eines Schiffs mit Rassenboni (auch Bauzeit), ohne Forschung, Späher-Stationen und Konstruktionshallen. */
 export interface RaceShipStats {
   attack: number;
   defense: number;
@@ -13,7 +13,7 @@ export interface RaceShipStats {
   buildTicks: number;
 }
 
-/** Schiffe einer Rasse in der Reihenfolge der Konstanten: Kampfschiffe, dann das Spionageschiff. */
+/** Schiffe einer Rasse in der Reihenfolge der Konstanten: Kampfschiffe, dann die Spionageschiffe. */
 export function getRaceShipTypes(race: RaceId): ShipTypeId[] {
   const own = SHIP_TYPE_IDS.filter((id) => SHIPS[id].race === race);
   return [...own.filter((id) => SHIPS[id].kind === 'combat'), ...own.filter((id) => SHIPS[id].kind === 'spy')];
@@ -34,6 +34,6 @@ export function getRaceShipStats(shipType: ShipTypeId): RaceShipStats {
     spyDefense: def.spyDefense * (1 + mods.spyDefense),
     costCredits: ceilSafe(def.costCredits * costFactor),
     costTitanium: ceilSafe(def.costTitanium * costFactor),
-    buildTicks: def.buildTicks,
+    buildTicks: Math.max(MIN_SHIP_BUILD_TICKS, def.buildTicks + mods.shipTicks),
   };
 }

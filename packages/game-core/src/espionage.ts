@@ -37,11 +37,19 @@ import type {
   SpyReport,
 } from './types';
 
-/** Das Spionageschiff einer Rasse (je Rasse genau eines). */
+/**
+ * Das Spionageschiff einer Rasse, das auf Missionen geht (Agent): das mit dem höchsten Spionageangriff,
+ * bei Gleichstand das erste. Ein zweites Spionageschiff bleibt immer daheim und zählt nur zur Abwehr.
+ */
 export function getSpyShipType(race: RaceId): ShipTypeId {
-  const id = SHIP_TYPE_IDS.find((s) => SHIPS[s].race === race && SHIPS[s].kind === 'spy');
-  if (!id) throw new Error(`getSpyShipType: kein Spionageschiff für ${race}`);
-  return id;
+  let agent: ShipTypeId | undefined;
+  for (const id of SHIP_TYPE_IDS) {
+    const def = SHIPS[id];
+    if (def.race !== race || def.kind !== 'spy') continue;
+    if (agent === undefined || def.spyAttack > SHIPS[agent].spyAttack) agent = id;
+  }
+  if (!agent) throw new Error(`getSpyShipType: kein Spionageschiff für ${race}`);
+  return agent;
 }
 
 /** Verfügbare Spionageschiffe im Heimatsektor. */
@@ -77,17 +85,23 @@ export function getSpySuccessChance(attackPower: number, defensePower: number): 
   return clamp(raw, SPY_MIN_SUCCESS_CHANCE, SPY_MAX_SUCCESS_CHANCE);
 }
 
-export function getSpyLosses(empire: Empire, spies: number, success: boolean): number {
+/**
+ * Verlorene Spione einer Mission. Bei Misserfolg erhöht der Bonus des Ziels (enemySpyLosses) die Verluste.
+ */
+export function getSpyLosses(empire: Empire, spies: number, success: boolean, target?: Empire): number {
   const base = success ? SPY_LOSS_RATE_ON_SUCCESS : SPY_LOSS_RATE_ON_FAILURE;
-  const rate = clamp(base * (1 + RACES[empire.race].modifiers.spyLosses), 0, 1);
+  const targetFactor = !success && target ? 1 + RACES[target.race].modifiers.enemySpyLosses : 1;
+  const rate = clamp(base * (1 + RACES[empire.race].modifiers.spyLosses) * targetFactor, 0, 1);
   // Misserfolg rundet auf: auch kleine gescheiterte Missionen kosten mindestens einen Spion.
   return Math.min(spies, success ? roundSafe(spies * rate) : ceilSafe(spies * rate));
 }
 
-export function getTheftAmount(target: Empire, spies: number): Resources {
+/** Beute eines erfolgreichen Diebstahls; der Rassenbonus des Diebs (theftAmount) erhöht Anteil und Obergrenzen. */
+export function getTheftAmount(thief: Empire, target: Empire, spies: number): Resources {
+  const factor = 1 + RACES[thief.race].modifiers.theftAmount;
   return {
-    credits: Math.min(floorSafe(target.resources.credits * THEFT_RATE), spies * THEFT_CREDITS_CAP_PER_SPY),
-    titanium: Math.min(floorSafe(target.resources.titanium * THEFT_RATE), spies * THEFT_TITANIUM_CAP_PER_SPY),
+    credits: Math.min(floorSafe(target.resources.credits * THEFT_RATE * factor), floorSafe(spies * THEFT_CREDITS_CAP_PER_SPY * factor)),
+    titanium: Math.min(floorSafe(target.resources.titanium * THEFT_RATE * factor), floorSafe(spies * THEFT_TITANIUM_CAP_PER_SPY * factor)),
   };
 }
 
@@ -148,7 +162,7 @@ export function resolveSpyMission(
   const chance = getSpySuccessChance(getSpyAttackPower(attacker, spies, mission), getSpyDefensePower(target));
   const [roll, rng] = nextFloat(state.rng);
   const success = roll < chance;
-  const spiesLost = getSpyLosses(attacker, spies, success);
+  const spiesLost = getSpyLosses(attacker, spies, success, target);
   const spyType = getSpyShipType(attacker.race);
 
   const report: SpyReport = { attackerId, targetId, mission, success, spiesSent: spies, spiesLost };
@@ -156,7 +170,7 @@ export function resolveSpyMission(
   let destroyed: ShipCounts | undefined;
   if (success) {
     if (mission === 'recon') report.intel = snapshot(target);
-    if (mission === 'theft') report.stolen = stolen = getTheftAmount(target, spies);
+    if (mission === 'theft') report.stolen = stolen = getTheftAmount(attacker, target, spies);
     if (mission === 'sabotage') report.destroyed = destroyed = getSabotageDamage(target, spies);
   }
 

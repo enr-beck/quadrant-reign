@@ -12,14 +12,18 @@ The screenshots show a single-player game at tick 100, as the Terran empire *Nov
 
 ![Start screen with race selection](screenshots/en/01-start.png)
 
-Name your empire and pick one of six races. Each race has its own bonuses and its own ships:
+Name your empire and pick one of ten races. Each race has its own bonuses and its own ships:
 
-- **Terrans:** balanced, with a strong economy
-- **Drakonids:** strong in attack
-- **Elonids:** masters of espionage
-- **Tech Collective:** cheap mass production
-- **Korund Clans:** plenty of titanium, cheap facilities and strong defense, but weaker in attack
-- **Lumen Order:** fast and cheap research, but less ship capacity
+- **Terrans:** balanced, build fast and salvage wrecks
+- **Drakonids:** offensive warriors with fast fleets
+- **Nyxari:** masters of espionage and theft
+- **Tech Collective:** huge fleets of cheap ships
+- **Korund Clans:** tough fighters with ships of pure titanium
+- **Lumen Order:** cheap facilities and fast research
+- **Sylphs:** fast at everything – building, flying and spying
+- **Chitari:** few losses and large land gains
+- **Pyrarchs:** inflict heavy enemy losses
+- **Umbrites:** fast fleets and a strong espionage defense
 
 All bonuses and ships are listed further down, in the section “Races and their ships”.
 
@@ -57,128 +61,204 @@ Your empire consists of space **quadrants**. Each quadrant holds one facility:
 | Scout station | raises attack and defense |
 | Construction hall | makes ships cheaper |
 
-When all quadrants are built on, annex new ones. Every annexed quadrant costs a little more than the last. *Max* fills in the largest amount you can afford. Disabled buttons always tell you why.
+Every facility takes 20 ticks to build. When all quadrants are built on, annex new ones. Every annexed quadrant costs a little more than the last. You pay right away and the quadrants arrive after 20 ticks, so plan ahead. *Max* fills in the largest amount you can afford. Disabled buttons always tell you why.
 
 ## Shipyard and fleet
 
 ![Shipyard with combat ships and spy ships](screenshots/en/05-shipyard.png)
 
-Every race has four combat ships and one spy ship. Ships cost credits and titanium, take several ticks to build and use up **capacity**, which comes from quadrants and docks.
+Every race has four combat ships and one or two spy ships. Ships cost credits and titanium, take 20 ticks to build (fewer for some races) and use up **capacity**, which comes from quadrants and docks.
 
 ## Races and their ships
 
-Each race has fixed bonuses, four combat ships of its own and one spy ship. What the bonuses do:
+Each race has fixed bonuses, four combat ships of its own and one or two spy ships. What the bonuses do:
 
-- **Attack** and **defense** apply to all combat ships and add to research and scout stations. Lower **combat losses** mean you lose fewer of your own ships in every battle; more **conquered quadrants** mean a successful attack wins more land.
-- **Espionage attack** strengthens your missions, **espionage defense** protects you from those of others. Lower **espionage losses** cost you fewer spies per mission, and an extra **espionage action** allows one more mission per tick.
+- **Attack** and **defense** apply to all combat ships and add to research and scout stations. Lower **combat losses** mean you lose fewer of your own ships in every battle; more **conquered quadrants** mean a successful attack wins more land. Higher **enemy combat losses** cost your opponent more ships in every battle. With **recycling** you receive a share of the value of all ships destroyed in a battle – yours and theirs – as credits, also as the defender.
+- **Espionage attack** strengthens your missions, **espionage defense** protects you from those of others. Lower **espionage losses** cost you fewer spies per mission, and an extra **espionage action** allows one more mission per tick. More **loot from theft** raises what a theft takes, and higher **losses of enemy spies** make failed missions against you more costly.
 - **Cost bonuses** lower the price of ships and new quadrants, on top of the construction hall discount. Lower **facility cost** applies to the credits and titanium of every facility.
 - More **titanium production** adds to the deep drilling bonus. Lower **research cost** and shorter **research time** apply to every level of every research.
-- **Drawbacks** are marked as such. So far only the Korund Clans and the Lumen Order have any.
+- Bonuses in **ticks** are fixed: **build time of facilities and quadrants** shortens every build order and quadrant purchase, **ship build time** every ship order, **flight time** every outbound and return flight. At least 1 tick always remains.
 
-The tables show the values with the race bonus, and the base value in brackets where it differs. Research, scout stations and construction halls add to them in the game. For the spy ship, attack and defense are its espionage attack and espionage defense. The in-game Help has the same details under “Races & their ships”.
+The tables show the values with the race bonus, and the base value in brackets where it differs. Research, scout stations and construction halls add to them in the game. For spy ships, attack and defense are their espionage attack and espionage defense. Missions always use the spy ship with the highest espionage attack, the agent; all spy ships add to your espionage defense. The in-game Help has the same details under “Races & their ships”.
 
 <!-- races:start -->
 <!-- Generated by `npm run docs` from the game constants. Do not edit by hand. -->
 
 ### Terrans
 
-*Balanced, with a strong economy.*
+*Balanced, builds fast and salvages wrecks.*
 
-**Bonuses:** +25% defense, +20% credit production, −25% quadrant cost, +10% ship capacity
+**Bonuses:** +15% defense, −15% quadrant cost, +15% ship capacity, −5 ticks build time of facilities and quadrants, +15% recycling of destroyed ships
 
 <table class="data race-ships">
 <thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Build time</th></tr></thead>
 <tbody>
-<tr><td>Patrol Fighter</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">4</td><td class="num" data-label="Defense">5 (4)</td><td class="num" data-label="Credits">1,500</td><td class="num" data-label="Titanium">100</td><td class="num" data-label="Build time">4 ticks</td></tr>
-<tr><td>Escort Frigate</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">9</td><td class="num" data-label="Defense">12.5 (10)</td><td class="num" data-label="Credits">4,000</td><td class="num" data-label="Titanium">400</td><td class="num" data-label="Build time">8 ticks</td></tr>
-<tr><td>Destroyer</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">20</td><td class="num" data-label="Defense">25 (20)</td><td class="num" data-label="Credits">9,000</td><td class="num" data-label="Titanium">1,000</td><td class="num" data-label="Build time">12 ticks</td></tr>
-<tr><td>Battlecruiser</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">45</td><td class="num" data-label="Defense">56.25 (45)</td><td class="num" data-label="Credits">20,000</td><td class="num" data-label="Titanium">2,500</td><td class="num" data-label="Build time">16 ticks</td></tr>
-<tr><td>Shadow Runner</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">5</td><td class="num" data-label="Defense">5</td><td class="num" data-label="Credits">2,500</td><td class="num" data-label="Titanium">200</td><td class="num" data-label="Build time">6 ticks</td></tr>
+<tr><td>Patrol Fighter</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">2</td><td class="num" data-label="Defense">2.3 (2)</td><td class="num" data-label="Credits">600</td><td class="num" data-label="Titanium">0</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Escort Frigate</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">0</td><td class="num" data-label="Defense">3.45 (3)</td><td class="num" data-label="Credits">40</td><td class="num" data-label="Titanium">140</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Line Cruiser</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">5</td><td class="num" data-label="Defense">6.9 (6)</td><td class="num" data-label="Credits">3,485</td><td class="num" data-label="Titanium">272</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Battlecruiser</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">10</td><td class="num" data-label="Defense">11.5 (10)</td><td class="num" data-label="Credits">7,480</td><td class="num" data-label="Titanium">1,062</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Nightjar</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">2</td><td class="num" data-label="Defense">1</td><td class="num" data-label="Credits">400</td><td class="num" data-label="Titanium">125</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Signal Warden</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">1</td><td class="num" data-label="Defense">2</td><td class="num" data-label="Credits">600</td><td class="num" data-label="Titanium">75</td><td class="num" data-label="Build time">20 ticks</td></tr>
 </tbody>
 </table>
 
 ### Drakonids
 
-*An offensive warrior race.*
+*An offensive warrior race with fast fleets.*
 
-**Bonuses:** +40% attack, +20% defense, −30% combat losses, +20% conquered quadrants
+**Bonuses:** +35% attack, +10% defense, −30% combat losses, +20% conquered quadrants, −10 ticks flight time
 
 <table class="data race-ships">
 <thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Build time</th></tr></thead>
 <tbody>
-<tr><td>Claw Fighter</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">8.4 (6)</td><td class="num" data-label="Defense">3.6 (3)</td><td class="num" data-label="Credits">1,600</td><td class="num" data-label="Titanium">120</td><td class="num" data-label="Build time">4 ticks</td></tr>
-<tr><td>Scale Frigate</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">16.8 (12)</td><td class="num" data-label="Defense">9.6 (8)</td><td class="num" data-label="Credits">4,200</td><td class="num" data-label="Titanium">450</td><td class="num" data-label="Build time">8 ticks</td></tr>
-<tr><td>Flame Cruiser</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">36.4 (26)</td><td class="num" data-label="Defense">19.2 (16)</td><td class="num" data-label="Credits">9,500</td><td class="num" data-label="Titanium">1,100</td><td class="num" data-label="Build time">12 ticks</td></tr>
-<tr><td>Wyrm Dreadnought</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">81.2 (58)</td><td class="num" data-label="Defense">43.2 (36)</td><td class="num" data-label="Credits">21,000</td><td class="num" data-label="Titanium">2,700</td><td class="num" data-label="Build time">16 ticks</td></tr>
-<tr><td>Mist Stalker</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">4</td><td class="num" data-label="Defense">4</td><td class="num" data-label="Credits">2,500</td><td class="num" data-label="Titanium">200</td><td class="num" data-label="Build time">6 ticks</td></tr>
+<tr><td>Claw Fighter</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">5.4 (4)</td><td class="num" data-label="Defense">0</td><td class="num" data-label="Credits">600</td><td class="num" data-label="Titanium">270</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Scale Frigate</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">0</td><td class="num" data-label="Defense">3.3 (3)</td><td class="num" data-label="Credits">200</td><td class="num" data-label="Titanium">150</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Flame Cruiser</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">8.1 (6)</td><td class="num" data-label="Defense">4.4 (4)</td><td class="num" data-label="Credits">2,000</td><td class="num" data-label="Titanium">560</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Wyrm Dreadnought</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">13.5 (10)</td><td class="num" data-label="Defense">8.8 (8)</td><td class="num" data-label="Credits">4,720</td><td class="num" data-label="Titanium">1,344</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Mist Stalker</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">2</td><td class="num" data-label="Defense">0</td><td class="num" data-label="Credits">500</td><td class="num" data-label="Titanium">25</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Hoard Ward</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">1</td><td class="num" data-label="Defense">2</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">225</td><td class="num" data-label="Build time">20 ticks</td></tr>
 </tbody>
 </table>
 
-### Elonids
+### Nyxari
 
-*Masters of espionage.*
+*Masters of espionage and theft.*
 
-**Bonuses:** −20% spy ship cost, +25% spy attack, +15% spy defense, −50% spy losses, +1 spy action/tick
+**Bonuses:** −20% quadrant cost, −50% spy losses, +1 spy action/tick, +50% loot from theft
 
 <table class="data race-ships">
 <thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Build time</th></tr></thead>
 <tbody>
-<tr><td>Light Glider</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">3</td><td class="num" data-label="Defense">4</td><td class="num" data-label="Credits">1,400</td><td class="num" data-label="Titanium">90</td><td class="num" data-label="Build time">4 ticks</td></tr>
-<tr><td>Prism Frigate</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">8</td><td class="num" data-label="Defense">9</td><td class="num" data-label="Credits">3,800</td><td class="num" data-label="Titanium">380</td><td class="num" data-label="Build time">8 ticks</td></tr>
-<tr><td>Spectral Cruiser</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">18</td><td class="num" data-label="Defense">19</td><td class="num" data-label="Credits">8,600</td><td class="num" data-label="Titanium">950</td><td class="num" data-label="Build time">12 ticks</td></tr>
-<tr><td>Star Ark</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">40</td><td class="num" data-label="Defense">42</td><td class="num" data-label="Credits">19,000</td><td class="num" data-label="Titanium">2,400</td><td class="num" data-label="Build time">16 ticks</td></tr>
-<tr><td>Whisper Scout</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">8.75 (7)</td><td class="num" data-label="Defense">6.9 (6)</td><td class="num" data-label="Credits">2,000 (2,500)</td><td class="num" data-label="Titanium">160 (200)</td><td class="num" data-label="Build time">6 ticks</td></tr>
+<tr><td>Light Glider</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">2</td><td class="num" data-label="Defense">2</td><td class="num" data-label="Credits">600</td><td class="num" data-label="Titanium">40</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Prism Frigate</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">0</td><td class="num" data-label="Defense">3</td><td class="num" data-label="Credits">280</td><td class="num" data-label="Titanium">80</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Spectral Cruiser</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">4</td><td class="num" data-label="Defense">6</td><td class="num" data-label="Credits">2,080</td><td class="num" data-label="Titanium">560</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Star Ark</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">7</td><td class="num" data-label="Defense">7</td><td class="num" data-label="Credits">3,360</td><td class="num" data-label="Titanium">1,320</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Whisper Scout</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">4</td><td class="num" data-label="Defense">0</td><td class="num" data-label="Credits">400</td><td class="num" data-label="Titanium">200</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Veil Keeper</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">2</td><td class="num" data-label="Defense">2</td><td class="num" data-label="Credits">1,000</td><td class="num" data-label="Titanium">0</td><td class="num" data-label="Build time">20 ticks</td></tr>
 </tbody>
 </table>
 
 ### Tech Collective
 
-*Mass production and cheap construction.*
+*Mass: huge fleets of cheap ships.*
 
-**Bonuses:** −40% quadrant cost, −35% combat ship cost, −40% spy ship cost
+**Bonuses:** −10% quadrant cost, +70% ship capacity, −15% combat ship cost, −15% facility cost
 
 <table class="data race-ships">
 <thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Build time</th></tr></thead>
 <tbody>
-<tr><td>Worker Drone</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">3</td><td class="num" data-label="Defense">3</td><td class="num" data-label="Credits">975 (1,500)</td><td class="num" data-label="Titanium">65 (100)</td><td class="num" data-label="Build time">4 ticks</td></tr>
-<tr><td>Swarm Fighter</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">7</td><td class="num" data-label="Defense">7</td><td class="num" data-label="Credits">2,600 (4,000)</td><td class="num" data-label="Titanium">260 (400)</td><td class="num" data-label="Build time">8 ticks</td></tr>
-<tr><td>Monolith</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">15</td><td class="num" data-label="Defense">17</td><td class="num" data-label="Credits">5,850 (9,000)</td><td class="num" data-label="Titanium">650 (1,000)</td><td class="num" data-label="Build time">12 ticks</td></tr>
-<tr><td>Construct Colossus</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">34</td><td class="num" data-label="Defense">38</td><td class="num" data-label="Credits">13,000 (20,000)</td><td class="num" data-label="Titanium">1,625 (2,500)</td><td class="num" data-label="Build time">16 ticks</td></tr>
-<tr><td>Probe Node</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">4</td><td class="num" data-label="Defense">5</td><td class="num" data-label="Credits">1,500 (2,500)</td><td class="num" data-label="Titanium">120 (200)</td><td class="num" data-label="Build time">6 ticks</td></tr>
+<tr><td>Blast Drone</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">3</td><td class="num" data-label="Defense">0</td><td class="num" data-label="Credits">850 (1,000)</td><td class="num" data-label="Titanium">26 (30)</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Guard Drone</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">0</td><td class="num" data-label="Defense">1</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">26 (30)</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Monolith</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">4</td><td class="num" data-label="Defense">3</td><td class="num" data-label="Credits">319 (375)</td><td class="num" data-label="Titanium">383 (450)</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Construct Colossus</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">6</td><td class="num" data-label="Defense">5</td><td class="num" data-label="Credits">2,295 (2,700)</td><td class="num" data-label="Titanium">765 (900)</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Probe Node</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">2</td><td class="num" data-label="Defense">1</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">200</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Cloak Node</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">1</td><td class="num" data-label="Defense">2</td><td class="num" data-label="Credits">800</td><td class="num" data-label="Titanium">0</td><td class="num" data-label="Build time">20 ticks</td></tr>
 </tbody>
 </table>
 
 ### Korund Clans
 
-*Miners and fortress builders.*
+*Tough fighters with ships of pure titanium.*
 
-**Bonuses:** +15% defense, +30% titanium production, −20% facility cost, −15% attack (drawback)
+**Bonuses:** +50% attack, −40% combat losses, −25% research time, −5 ticks ship build time
 
 <table class="data race-ships">
 <thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Build time</th></tr></thead>
 <tbody>
-<tr><td>Drill Cutter</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">2.55 (3)</td><td class="num" data-label="Defense">5.75 (5)</td><td class="num" data-label="Credits">1,400</td><td class="num" data-label="Titanium">160</td><td class="num" data-label="Build time">4 ticks</td></tr>
-<tr><td>Bastion Frigate</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">5.95 (7)</td><td class="num" data-label="Defense">13.8 (12)</td><td class="num" data-label="Credits">3,700</td><td class="num" data-label="Titanium">550</td><td class="num" data-label="Build time">8 ticks</td></tr>
-<tr><td>Crystal Cruiser</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">13.6 (16)</td><td class="num" data-label="Defense">29.9 (26)</td><td class="num" data-label="Credits">8,400</td><td class="num" data-label="Titanium">1,400</td><td class="num" data-label="Build time">12 ticks</td></tr>
-<tr><td>Mountain Fortress</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">30.6 (36)</td><td class="num" data-label="Defense">64.4 (56)</td><td class="num" data-label="Credits">19,000</td><td class="num" data-label="Titanium">3,400</td><td class="num" data-label="Build time">16 ticks</td></tr>
-<tr><td>Tremor Probe</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">3</td><td class="num" data-label="Defense">7</td><td class="num" data-label="Credits">2,400</td><td class="num" data-label="Titanium">260</td><td class="num" data-label="Build time">6 ticks</td></tr>
+<tr><td>Drill Cutter</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">3 (2)</td><td class="num" data-label="Defense">2</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">200</td><td class="num" data-label="Build time">15 ticks</td></tr>
+<tr><td>Bastion Frigate</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">0</td><td class="num" data-label="Defense">4</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">270</td><td class="num" data-label="Build time">15 ticks</td></tr>
+<tr><td>Crystal Cruiser</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">6 (4)</td><td class="num" data-label="Defense">6</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">960</td><td class="num" data-label="Build time">15 ticks</td></tr>
+<tr><td>Mountain Fortress</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">12 (8)</td><td class="num" data-label="Defense">10</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">2,560</td><td class="num" data-label="Build time">15 ticks</td></tr>
+<tr><td>Tremor Probe</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">1</td><td class="num" data-label="Defense">3</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">450</td><td class="num" data-label="Build time">15 ticks</td></tr>
 </tbody>
 </table>
 
 ### Lumen Order
 
-*Scholars with fast research.*
+*Scholars with cheap facilities and fast research.*
 
-**Bonuses:** +10% spy defense, −25% research cost, −20% research time, −10% ship capacity (drawback)
+**Bonuses:** −50% facility cost, −25% research cost, −25% research time
 
 <table class="data race-ships">
 <thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Build time</th></tr></thead>
 <tbody>
-<tr><td>Light Seeker</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">4</td><td class="num" data-label="Defense">3</td><td class="num" data-label="Credits">1,400</td><td class="num" data-label="Titanium">100</td><td class="num" data-label="Build time">4 ticks</td></tr>
-<tr><td>Archivist Frigate</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">9</td><td class="num" data-label="Defense">9</td><td class="num" data-label="Credits">3,900</td><td class="num" data-label="Titanium">400</td><td class="num" data-label="Build time">8 ticks</td></tr>
-<tr><td>Refractor Cruiser</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">21</td><td class="num" data-label="Defense">18</td><td class="num" data-label="Credits">9,000</td><td class="num" data-label="Titanium">1,000</td><td class="num" data-label="Build time">12 ticks</td></tr>
-<tr><td>Light Cathedral</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">46</td><td class="num" data-label="Defense">42</td><td class="num" data-label="Credits">20,000</td><td class="num" data-label="Titanium">2,500</td><td class="num" data-label="Build time">16 ticks</td></tr>
-<tr><td>Glimmer Probe</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">5</td><td class="num" data-label="Defense">6.6 (6)</td><td class="num" data-label="Credits">2,500</td><td class="num" data-label="Titanium">200</td><td class="num" data-label="Build time">6 ticks</td></tr>
+<tr><td>Light Seeker</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">4</td><td class="num" data-label="Defense">0</td><td class="num" data-label="Credits">900</td><td class="num" data-label="Titanium">0</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Archivist Frigate</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">0</td><td class="num" data-label="Defense">3</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">140</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Refractor Cruiser</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">6</td><td class="num" data-label="Defense">5</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">850</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Light Cathedral</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">8</td><td class="num" data-label="Defense">10</td><td class="num" data-label="Credits">3,876</td><td class="num" data-label="Titanium">1,751</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Glimmer Probe</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">2</td><td class="num" data-label="Defense">2</td><td class="num" data-label="Credits">1,200</td><td class="num" data-label="Titanium">100</td><td class="num" data-label="Build time">20 ticks</td></tr>
+</tbody>
+</table>
+
+### Sylphs
+
+*Fast at everything: building, flying and spying.*
+
+**Bonuses:** +1 spy action/tick, −10 ticks build time of facilities and quadrants, −9 ticks ship build time, −5 ticks flight time
+
+<table class="data race-ships">
+<thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Build time</th></tr></thead>
+<tbody>
+<tr><td>Gust Fighter</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">3</td><td class="num" data-label="Defense">0</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">120</td><td class="num" data-label="Build time">11 ticks</td></tr>
+<tr><td>Wind Shield</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">0</td><td class="num" data-label="Defense">3</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">150</td><td class="num" data-label="Build time">11 ticks</td></tr>
+<tr><td>Cyclone Frigate</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">5</td><td class="num" data-label="Defense">5</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">935</td><td class="num" data-label="Build time">11 ticks</td></tr>
+<tr><td>Hurricane Dreadnought</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">9</td><td class="num" data-label="Defense">9</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">2,465</td><td class="num" data-label="Build time">11 ticks</td></tr>
+<tr><td>Whisperwing</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">3</td><td class="num" data-label="Defense">1</td><td class="num" data-label="Credits">800</td><td class="num" data-label="Titanium">150</td><td class="num" data-label="Build time">11 ticks</td></tr>
+<tr><td>Calm Warden</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">0</td><td class="num" data-label="Defense">3</td><td class="num" data-label="Credits">150</td><td class="num" data-label="Titanium">300</td><td class="num" data-label="Build time">11 ticks</td></tr>
+</tbody>
+</table>
+
+### Chitari
+
+*Swarm warriors with few losses and large land gains.*
+
+**Bonuses:** −60% combat losses, +40% conquered quadrants, +10% ship capacity
+
+<table class="data race-ships">
+<thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Build time</th></tr></thead>
+<tbody>
+<tr><td>Carapace Drone</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">1</td><td class="num" data-label="Defense">3</td><td class="num" data-label="Credits">100</td><td class="num" data-label="Titanium">200</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Bladewing</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">4</td><td class="num" data-label="Defense">0</td><td class="num" data-label="Credits">400</td><td class="num" data-label="Titanium">160</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Brood Cruiser</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">6</td><td class="num" data-label="Defense">5</td><td class="num" data-label="Credits">4,880</td><td class="num" data-label="Titanium">0</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Hive Queen</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">10</td><td class="num" data-label="Defense">9</td><td class="num" data-label="Credits">4,920</td><td class="num" data-label="Titanium">1,728</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Feeler</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">2</td><td class="num" data-label="Defense">0</td><td class="num" data-label="Credits">300</td><td class="num" data-label="Titanium">50</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Nest Guard</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">0</td><td class="num" data-label="Defense">2</td><td class="num" data-label="Credits">200</td><td class="num" data-label="Titanium">100</td><td class="num" data-label="Build time">20 ticks</td></tr>
+</tbody>
+</table>
+
+### Pyrarchs
+
+*Fire warriors who inflict heavy enemy losses.*
+
+**Bonuses:** +20% attack, +10% ship capacity, −5 ticks flight time, +30% enemy combat losses
+
+<table class="data race-ships">
+<thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Build time</th></tr></thead>
+<tbody>
+<tr><td>Heat Shield</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">0</td><td class="num" data-label="Defense">2</td><td class="num" data-label="Credits">300</td><td class="num" data-label="Titanium">0</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Spark Fighter</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">4.8 (4)</td><td class="num" data-label="Defense">0</td><td class="num" data-label="Credits">400</td><td class="num" data-label="Titanium">150</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Ember Breaker</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">3.6 (3)</td><td class="num" data-label="Defense">7</td><td class="num" data-label="Credits">1,575</td><td class="num" data-label="Titanium">825</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Fire Colossus</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">14.4 (12)</td><td class="num" data-label="Defense">6</td><td class="num" data-label="Credits">4,640</td><td class="num" data-label="Titanium">1,000</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Smoketongue</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">2</td><td class="num" data-label="Defense">0</td><td class="num" data-label="Credits">660</td><td class="num" data-label="Titanium">0</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Ash Watch</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">0</td><td class="num" data-label="Defense">3</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">330</td><td class="num" data-label="Build time">20 ticks</td></tr>
+</tbody>
+</table>
+
+### Umbrites
+
+*Fast fleets and an espionage defense that is hard to break.*
+
+**Bonuses:** +50% spy defense, −8 ticks flight time, +50% losses of enemy spies
+
+<table class="data race-ships">
+<thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Build time</th></tr></thead>
+<tbody>
+<tr><td>Dusk Blade</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">3</td><td class="num" data-label="Defense">1</td><td class="num" data-label="Credits">650</td><td class="num" data-label="Titanium">80</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Twilight Screen</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">0</td><td class="num" data-label="Defense">3</td><td class="num" data-label="Credits">500</td><td class="num" data-label="Titanium">50</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Night Reaver</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">7</td><td class="num" data-label="Defense">3</td><td class="num" data-label="Credits">1,050</td><td class="num" data-label="Titanium">412</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Dark Throne</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">10</td><td class="num" data-label="Defense">8</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">1,955</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Listener</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">2</td><td class="num" data-label="Defense">0</td><td class="num" data-label="Credits">800</td><td class="num" data-label="Titanium">40</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Mirage</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">0</td><td class="num" data-label="Defense">4.5 (3)</td><td class="num" data-label="Credits">150</td><td class="num" data-label="Titanium">500</td><td class="num" data-label="Build time">20 ticks</td></tr>
 </tbody>
 </table>
 
@@ -206,7 +286,7 @@ On the market you trade titanium for credits at one price shared by all empires.
 
 The galaxy lists the other empires. You may only spy on or attack empires inside your **score corridor**, from half to twice your own score. Newly started empires are protected for a while (you can end your own protection early in the galaxy, but not switch it back on), and after an attack the same target is on cooldown. If someone attacks you, you get a **right of revenge**: for a while you may attack and spy on the attacker even outside the corridor. The galaxy marks such targets, and your first counter-attack uses the right up.
 
-- **Espionage:** recon reveals a target's strength; theft and sabotage hurt it. Success depends on your spy attack against the target's spy defense; a failed mission costs spies and reveals who sent them.
+- **Espionage:** recon reveals a target's strength; theft and sabotage hurt it. Success depends on your spy attack against the target's spy defense; a failed mission costs spies and reveals who sent them. Missions only use your agent ships.
 - **Attack:** choose ships and launch a fleet. It travels to the target, fights on arrival and the survivors return home. A won battle conquers quadrants.
 
 ## Ranking
