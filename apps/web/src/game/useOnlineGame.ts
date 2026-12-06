@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { parseServerMessage, validateActionInView, type AdminAction, type PlayerAction, type RaceId, type ValidationResult } from '@quadrant-reign/game-core';
+import { CLOSE_CODE_ACCOUNT_DELETED, parseServerMessage, validateActionInView, type AdminAction, type PlayerAction, type RaceId, type ValidationResult } from '@quadrant-reign/game-core';
+import { downloadJson } from './download';
 import {
   clearOnlineRecord,
+  exportFileName,
   INITIAL_ONLINE_STATE,
   joinMessage,
   loadOnlineRecord,
@@ -23,7 +25,7 @@ import {
   unreadChat,
   type ChatPrefs,
 } from './chat';
-import { browserStorage, type AdminApi, type ChatApi, type GameApi } from './useGame';
+import { browserStorage, type AccountApi, type AdminApi, type ChatApi, type GameApi } from './useGame';
 
 /** Ablehnungsgrund, wenn gerade keine Verbindung besteht (nur im Frontend). */
 export const NOT_CONNECTED = 'NOT_CONNECTED';
@@ -86,6 +88,15 @@ export function useOnlineGame(): OnlineController {
     return true;
   };
 
+  /** Konto gelöscht (hier oder auf einem anderen Gerät): Zugang vergessen, zurück zum Startbildschirm. */
+  const accountGone = useCallback(() => {
+    const record = savedRef.current;
+    // Ein Imperium ohne Konto im selben Browser bleibt zum Fortsetzen gespeichert
+    storeRecord(record?.token ? { ...record, session: null, username: null, active: false } : null);
+    dispatchEvent({ type: 'leave', error: 'ACCOUNT_DELETED' });
+    stateRef.current = onlineReducer(stateRef.current, { type: 'leave', error: 'ACCOUNT_DELETED' });
+  }, [storeRecord]);
+
   /** Öffnet eine Verbindung und tritt mit der aktuellen Beitrittsnachricht bei. */
   const openSocket = useCallback(
     (url: string) => {
@@ -114,6 +125,17 @@ export function useOnlineGame(): OnlineController {
         }
         const message = parseServerMessage(raw);
         if (!message) return;
+        if (message.type === 'ACCOUNT_RESULT' && message.result.ok) {
+          if (message.request === 'exportData' && message.export) {
+            downloadJson(exportFileName(message.export.account.username, message.export.exportedAt), message.export);
+          }
+          if (message.request === 'deleteAccount') {
+            socketRef.current = null; // der Server schließt; kein Wiederverbinden
+            socket.close();
+            accountGone();
+            return;
+          }
+        }
         if (message.type === 'AUTH_OK') {
           const record = recordFor(url);
           storeRecord({ ...record, session: message.session, username: message.username, name: message.empireName ?? record.name });
@@ -148,10 +170,11 @@ export function useOnlineGame(): OnlineController {
       socket.onclose = (ev) => {
         if (socketRef.current !== socket) return;
         socketRef.current = null;
+        if (ev.code === CLOSE_CODE_ACCOUNT_DELETED) return accountGone();
         dispatchEvent({ type: 'socketClosed', code: ev.code });
       };
     },
-    [storeRecord],
+    [storeRecord, accountGone],
   );
 
   const join = useCallback(
@@ -298,6 +321,31 @@ export function useOnlineGame(): OnlineController {
     return requestIdRef.current;
   }, []);
 
+  /** Kontoverwaltung: nur angemeldet und mit offener Verbindung. */
+  const sendAccount = useCallback((make: (requestId: number) => object): number | null => {
+    const socket = socketRef.current;
+    if (!stateRef.current.session || !socket || socket.readyState !== WebSocket.OPEN) return null;
+    requestIdRef.current += 1;
+    socket.send(JSON.stringify(make(requestIdRef.current)));
+    return requestIdRef.current;
+  }, []);
+
+  const { username, accountResult } = state;
+  const account = useMemo<AccountApi | null>(
+    () =>
+      username && state.session
+        ? {
+            username,
+            lastResult: accountResult,
+            changePassword: (currentPassword, newPassword) =>
+              sendAccount((requestId) => ({ type: 'CHANGE_PASSWORD', requestId, currentPassword, newPassword })),
+            exportData: () => sendAccount((requestId) => ({ type: 'EXPORT_DATA', requestId })),
+            deleteAccount: (password) => sendAccount((requestId) => ({ type: 'DELETE_ACCOUNT', requestId, password })),
+          }
+        : null,
+    [username, state.session, accountResult, sendAccount],
+  );
+
   const { admin: isAdmin, adminView, adminLog, adminResult } = state;
   const admin = useMemo<AdminApi | null>(
     () => (isAdmin ? { view: adminView, log: adminLog, lastResult: adminResult, send: sendAdmin } : null),
@@ -337,10 +385,11 @@ export function useOnlineGame(): OnlineController {
               dismissNotice,
               chat,
               admin,
+              account,
             },
           }
         : null,
-    [live, state, check, dispatch, dismissNotice, chat, admin],
+    [live, state, check, dispatch, dismissNotice, chat, admin, account],
   );
 
   return { game, state, savedRecord, join, resume, createEmpire, linkEmpire, leave, logout, forget };

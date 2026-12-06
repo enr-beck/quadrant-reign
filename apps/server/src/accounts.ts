@@ -7,7 +7,7 @@ import { randomBytes } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { isValidPassword, normalizeUsername, usernameKey, type ProtocolErrorCode } from '@quadrant-reign/game-core';
+import { isValidPassword, normalizeUsername, usernameKey, type AccountExport, type ProtocolErrorCode } from '@quadrant-reign/game-core';
 import { DEFAULT_SCRYPT, hashPassword, verifyPassword, type ScryptParams } from './passwords';
 import { hashToken } from './security';
 
@@ -100,7 +100,46 @@ export class AccountStore {
   sessionCount(accountId: number): number {
     return (this.db.prepare('SELECT COUNT(*) AS n FROM sessions WHERE account_id = ?').get(accountId) as { n: number }).n;
   }
+
+  passwordHash(accountId: number): string | null {
+    const row = this.db.prepare('SELECT password_hash FROM accounts WHERE id = ?').get(accountId) as { password_hash: string } | undefined;
+    return row?.password_hash ?? null;
+  }
+
+  setPasswordHash(accountId: number, passwordHash: string): void {
+    this.db.prepare('UPDATE accounts SET password_hash = ? WHERE id = ?').run(passwordHash, accountId);
+  }
+
+  /** Beendet alle Sitzungen des Kontos außer `keepTokenHash` (null = alle). */
+  deleteSessions(accountId: number, keepTokenHash: string | null): void {
+    if (keepTokenHash === null) this.db.prepare('DELETE FROM sessions WHERE account_id = ?').run(accountId);
+    else this.db.prepare('DELETE FROM sessions WHERE account_id = ? AND token_hash <> ?').run(accountId, keepTokenHash);
+  }
+
+  /** Löscht das Konto samt Sitzungen (ON DELETE CASCADE). */
+  deleteAccount(accountId: number): void {
+    this.db.prepare('DELETE FROM accounts WHERE id = ?').run(accountId);
+  }
+
+  createdAt(accountId: number): number | null {
+    const row = this.db.prepare('SELECT created_at FROM accounts WHERE id = ?').get(accountId) as { created_at: number } | undefined;
+    return row?.created_at ?? null;
+  }
+
+  /** Sitzungen eines Kontos, älteste zuerst. */
+  sessions(accountId: number): { tokenHash: string; createdAt: number; expiresAt: number }[] {
+    const rows = this.db
+      .prepare('SELECT token_hash, created_at, expires_at FROM sessions WHERE account_id = ? ORDER BY created_at, token_hash')
+      .all(accountId) as { token_hash: string; created_at: number; expires_at: number }[];
+    return rows.map((r) => ({ tokenHash: r.token_hash, createdAt: r.created_at, expiresAt: r.expires_at }));
+  }
 }
+
+/** Ergebnis der Kontoverwaltung (Passwort ändern, Konto löschen). */
+export type AccountChangeResult = { ok: true } | { ok: false; code: ProtocolErrorCode };
+
+/** Länge eines vom Betreiber vergebenen Übergangspassworts in Zufallsbytes (base64url: 16 Zeichen). */
+const RESET_PASSWORD_BYTES = 12;
 
 export type AuthResult = { ok: true; account: Account; session: string } | { ok: false; code: ProtocolErrorCode };
 
@@ -167,5 +206,65 @@ export class AuthService {
 
   account(id: number): Account | null {
     return this.store.account(id);
+  }
+
+  private get scrypt(): ScryptParams {
+    return this.options.scrypt ?? DEFAULT_SCRYPT;
+  }
+
+  /** Prüft das Passwort eines Kontos (für Änderungen am Konto). */
+  async checkPassword(accountId: number, password: string): Promise<boolean> {
+    const hash = this.store.passwordHash(accountId);
+    if (hash === null || !isValidPassword(password)) return false;
+    return verifyPassword(password, hash);
+  }
+
+  /**
+   * Neues Passwort nach Prüfung des alten. Alle anderen Sitzungen des Kontos enden;
+   * `session` (die Verbindung, die ändert) bleibt angemeldet.
+   */
+  async changePassword(accountId: number, currentPassword: string, newPassword: string, session: string | null): Promise<AccountChangeResult> {
+    if (!(await this.checkPassword(accountId, currentPassword))) return { ok: false, code: 'BAD_CREDENTIALS' };
+    if (!isValidPassword(newPassword)) return { ok: false, code: 'INVALID_PASSWORD' };
+    this.store.setPasswordHash(accountId, await hashPassword(newPassword, this.scrypt));
+    this.store.deleteSessions(accountId, session === null ? null : hashToken(session));
+    return { ok: true };
+  }
+
+  /**
+   * Zurücksetzen durch den Betreiber (Kommandozeile): zufälliges Übergangspasswort, alle Sitzungen enden.
+   * null, wenn es den Benutzernamen nicht gibt.
+   */
+  async resetPassword(username: string): Promise<{ username: string; password: string } | null> {
+    const clean = normalizeUsername(username);
+    const found = clean ? this.store.findByUsername(clean) : null;
+    if (!found) return null;
+    const password = randomBytes(RESET_PASSWORD_BYTES).toString('base64url');
+    this.store.setPasswordHash(found.id, await hashPassword(password, this.scrypt));
+    this.store.deleteSessions(found.id, null);
+    return { username: found.username, password };
+  }
+
+  /**
+   * Löscht ein Konto samt Sitzungen nach Prüfung des Passworts. `beforeDelete` läuft nach der Prüfung
+   * und vor dem Löschen (der Server gibt dort das Imperium frei).
+   */
+  async deleteAccount(accountId: number, password: string, beforeDelete?: () => void): Promise<AccountChangeResult> {
+    if (!(await this.checkPassword(accountId, password))) return { ok: false, code: 'BAD_CREDENTIALS' };
+    beforeDelete?.();
+    this.store.deleteAccount(accountId);
+    return { ok: true };
+  }
+
+  /** Kontodaten für den Export (ohne Hashes); `session` markiert die eigene Sitzung. */
+  exportAccount(accountId: number, session: string | null): { account: { username: string; createdAt: number }; sessions: AccountExport['sessions'] } | null {
+    const account = this.store.account(accountId);
+    const createdAt = this.store.createdAt(accountId);
+    if (!account || createdAt === null) return null;
+    const own = session === null ? null : hashToken(session);
+    return {
+      account: { username: account.username, createdAt },
+      sessions: this.store.sessions(accountId).map((s) => ({ createdAt: s.createdAt, expiresAt: s.expiresAt, current: s.tokenHash === own })),
+    };
   }
 }

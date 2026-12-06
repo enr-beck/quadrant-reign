@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { CLOSE_CODE_REPLACED, createInitialState, getPlayerView, PROTOCOL_VERSION, type AdminLogEntry, type AdminView, type PlayerView, type ServerMessage } from '@quadrant-reign/game-core';
+import { CLOSE_CODE_ACCOUNT_DELETED, CLOSE_CODE_REPLACED, createInitialState, getPlayerView, PROTOCOL_VERSION, type AdminLogEntry, type AdminView, type PlayerView, type ServerMessage } from '@quadrant-reign/game-core';
 import {
   clearOnlineRecord,
   defaultServerUrl,
+  exportFileName,
   INITIAL_ONLINE_STATE,
   joinMessage,
   loadOnlineRecord,
@@ -181,6 +182,28 @@ describe('onlineReducer – Konten', () => {
     expect(s.phase).toBe('reconnecting');
     // Wiederverbinden: AUTH_OK hält „reconnecting“, bis WELCOME kommt
     expect(onlineReducer(s, authOk('empire-01')).phase).toBe('reconnecting');
+  });
+});
+
+describe('onlineReducer – Kontoverwaltung', () => {
+  it('merkt sich das Ergebnis der letzten Anfrage, ohne die Partie zu stören', () => {
+    const s = run([login, authOk('empire-01'), accountWelcome]);
+    const next = onlineReducer(s, {
+      type: 'message',
+      receivedAt: 0,
+      message: { type: 'ACCOUNT_RESULT', requestId: 4, request: 'changePassword', result: { ok: false, code: 'BAD_CREDENTIALS' } },
+    });
+    expect(next).toMatchObject({ phase: 'joined', notice: null, accountResult: { requestId: 4, request: 'changePassword', result: { ok: false, code: 'BAD_CREDENTIALS' } } });
+  });
+
+  it('Konto gelöscht (hier oder auf anderem Gerät): zurück zum Start mit Hinweis, kein Wiederverbinden', () => {
+    const s = run([login, authOk('empire-01'), accountWelcome]);
+    expect(onlineReducer(s, { type: 'leave', error: 'ACCOUNT_DELETED' })).toEqual({ ...INITIAL_ONLINE_STATE, error: 'ACCOUNT_DELETED' });
+    expect(onlineReducer(s, { type: 'socketClosed', code: CLOSE_CODE_ACCOUNT_DELETED })).toEqual({ ...INITIAL_ONLINE_STATE, error: 'ACCOUNT_DELETED' });
+  });
+
+  it('Dateiname des Datenexports', () => {
+    expect(exportFileName('Cap', Date.UTC(2026, 11, 6, 23, 59))).toBe('quadrant-reign-Cap-2026-12-06.json');
   });
 });
 

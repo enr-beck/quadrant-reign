@@ -9,16 +9,18 @@ import { createServer as createHttpsServer } from 'node:https';
 import type { Duplex } from 'node:stream';
 import { WebSocketServer, type WebSocket } from 'ws';
 import {
+  CLOSE_CODE_ACCOUNT_DELETED,
   CLOSE_CODE_REPLACED,
   parseClientMessage,
   PROTOCOL_VERSION,
   usernameKey,
+  type AccountRequestKind,
   type ClientMessage,
   type EmpireId,
   type ProtocolErrorCode,
   type ServerMessage,
 } from '@quadrant-reign/game-core';
-import type { Account, AuthResult, AuthService } from './accounts';
+import type { Account, AccountChangeResult, AuthResult, AuthService } from './accounts';
 import type { GameRoom } from './room';
 import {
   clientIp,
@@ -346,6 +348,111 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     socket.close(1000, 'logout');
   }
 
+  function sendAccountResult(socket: WebSocket, requestId: number, request: AccountRequestKind, result: AccountChangeResult): void {
+    send(socket, { type: 'ACCOUNT_RESULT', requestId, request, result });
+  }
+
+  /** Andere Verbindungen desselben Kontos (weitere Geräte oder Tabs) trennen. */
+  function closeOtherConnections(socket: WebSocket, accountId: number, code: number, reason: string): void {
+    for (const [other, otherConn] of clients) {
+      if (other === socket || otherConn.account?.id !== accountId) continue;
+      otherConn.account = null;
+      otherConn.session = null;
+      otherConn.empireId = null;
+      other.close(code, reason);
+    }
+  }
+
+  /**
+   * Gemeinsamer Ablauf für Änderungen mit Passwort: angemeldet, keine laufende Prüfung, Limit für Fehlversuche
+   * (zählt wie falsche Anmeldungen). `run` prüft das Passwort und ändert das Konto.
+   */
+  async function withPassword(
+    socket: WebSocket,
+    conn: Connection,
+    requestId: number,
+    request: AccountRequestKind,
+    run: (account: Account) => Promise<AccountChangeResult>,
+  ): Promise<{ account: Account; result: AccountChangeResult } | null> {
+    const account = conn.account;
+    if (!account) {
+      sendAccountResult(socket, requestId, request, { ok: false, code: 'NOT_AUTHENTICATED' });
+      return null;
+    }
+    if (conn.authPending) {
+      sendAccountResult(socket, requestId, request, { ok: false, code: 'AUTH_PENDING' });
+      return null;
+    }
+    if (!failedLogins.allows(conn.ip, now())) {
+      log(`Kontoänderung abgelehnt (zu viele Fehlversuche): ${conn.ip}`);
+      sendAccountResult(socket, requestId, request, { ok: false, code: 'AUTH_RATE_LIMITED' });
+      return null;
+    }
+    conn.authPending = true;
+    let result: AccountChangeResult;
+    try {
+      result = await run(account);
+    } catch (error) {
+      log(`Fehler bei der Kontoänderung: ${String(error)}`);
+      result = { ok: false, code: 'BAD_CREDENTIALS' };
+    } finally {
+      conn.authPending = false;
+    }
+    if (!result.ok && result.code === 'BAD_CREDENTIALS') failedLogins.record(conn.ip, now());
+    return { account, result };
+  }
+
+  async function handleChangePassword(socket: WebSocket, conn: Connection, msg: Extract<ClientMessage, { type: 'CHANGE_PASSWORD' }>): Promise<void> {
+    const done = await withPassword(socket, conn, msg.requestId, 'changePassword', (account) =>
+      auth.changePassword(account.id, msg.currentPassword, msg.newPassword, conn.session),
+    );
+    if (!done) return;
+    if (done.result.ok) {
+      log(`Passwort geändert: ${done.account.username} (${conn.ip})`);
+      // Die übrigen Sitzungen sind gelöscht; offene Verbindungen damit enden auch
+      closeOtherConnections(socket, done.account.id, 1000, 'password changed');
+    }
+    sendAccountResult(socket, msg.requestId, 'changePassword', done.result);
+  }
+
+  async function handleDeleteAccount(socket: WebSocket, conn: Connection, msg: Extract<ClientMessage, { type: 'DELETE_ACCOUNT' }>): Promise<void> {
+    let released: EmpireId | null = null;
+    const done = await withPassword(socket, conn, msg.requestId, 'deleteAccount', (account) =>
+      // Erst das Imperium freigeben, dann das Konto löschen
+      auth.deleteAccount(account.id, msg.password, () => {
+        released = room.releaseAccount(account.id);
+      }),
+    );
+    if (!done) return;
+    if (!done.result.ok) return sendAccountResult(socket, msg.requestId, 'deleteAccount', done.result);
+    log(`Konto gelöscht: ${done.account.username}${released ? ` (Imperium ${released} an die KI)` : ''} (${conn.ip})`);
+    closeOtherConnections(socket, done.account.id, CLOSE_CODE_ACCOUNT_DELETED, 'account deleted');
+    sendAccountResult(socket, msg.requestId, 'deleteAccount', done.result);
+    conn.account = null;
+    conn.session = null;
+    conn.empireId = null;
+    socket.close(1000, 'account deleted');
+    if (released !== null) {
+      onChange(room);
+      broadcast((id) => ({ type: 'STATE_UPDATE', view: room.view(id) }));
+      broadcastAdmin();
+    }
+  }
+
+  function handleExport(socket: WebSocket, conn: Connection, msg: Extract<ClientMessage, { type: 'EXPORT_DATA' }>): void {
+    const data = conn.account ? auth.exportAccount(conn.account.id, conn.session) : null;
+    if (!conn.account || !data) return sendAccountResult(socket, msg.requestId, 'exportData', { ok: false, code: 'NOT_AUTHENTICATED' });
+    const empireId = room.accountEmpire(conn.account.id);
+    const game = empireId === null ? { empire: null, chat: [], adminLog: [] } : room.exportEmpire(empireId);
+    send(socket, {
+      type: 'ACCOUNT_RESULT',
+      requestId: msg.requestId,
+      request: 'exportData',
+      result: { ok: true },
+      export: { format: 1, exportedAt: now(), ...data, ...game },
+    });
+  }
+
   function handleChat(socket: WebSocket, conn: Connection, msg: Extract<ClientMessage, { type: 'CHAT_SEND' }>): void {
     const empireId = conn.empireId;
     if (empireId === null) return sendError(socket, 'NOT_JOINED');
@@ -405,6 +512,9 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
       else if (msg.type === 'JOIN') handleJoin(socket, conn, msg);
       else if (msg.type === 'CHAT_SEND') handleChat(socket, conn, msg);
       else if (msg.type === 'ADMIN_ACTION') handleAdmin(socket, conn, msg);
+      else if (msg.type === 'CHANGE_PASSWORD') void handleChangePassword(socket, conn, msg);
+      else if (msg.type === 'DELETE_ACCOUNT') void handleDeleteAccount(socket, conn, msg);
+      else if (msg.type === 'EXPORT_DATA') handleExport(socket, conn, msg);
       else handleAction(socket, conn, msg);
     });
     socket.on('close', () => {

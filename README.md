@@ -94,6 +94,16 @@ The server is configured through environment variables. The full list is in [`ap
 
 Connection and message limits can also be set. They are described in `config.ts` and `security.ts`.
 
+#### Accounts
+
+Players change their password, download their data and delete their account in the in-game “Account” tab. There is no e-mail, so a forgotten password is reset by the operator:
+
+```sh
+npm run accounts -- reset-password <username>   # prints a temporary password, ends all sessions
+```
+
+The command uses the same `ACCOUNTS_FILE` as the server and also works while the server is running. When an account is deleted, the AI takes over its empire under an AI name.
+
 ### Production build
 
 ```sh

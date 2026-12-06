@@ -194,6 +194,7 @@ button.icon { min-width: 2.2rem; padding-left: 0.4rem; padding-right: 0.4rem; }
 .link-empire p { margin-top: 0; }
 .resume .legacy-hint { flex-basis: 100%; margin: 0; }
 .field small { display: block; margin-top: 0.2rem; }
+.field-hint { display: block; margin: -0.7rem 0 1rem; }
 .tag { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); border: 1px solid var(--accent); border-radius: 3px; padding: 0 0.3rem; margin-left: 0.4rem; }
 /* Art eines Punkts in den Neuigkeiten */
 .news-entry ul { list-style: none; padding-left: 0; }

@@ -11,7 +11,8 @@ import { hasUnseenNews, LATEST_VERSION, loadSeenVersion, markNewsSeen } from './
 import { routeHash, useRoute } from './route';
 import { useUpdateCheck } from './update';
 import { useSettings } from './useSettings';
-import { ADMIN_ONLY_TABS, ONLINE_ONLY_TABS, TAB_IDS, type Navigate, type TabId } from './tabs';
+import { ACCOUNT_ONLY_TABS, ADMIN_ONLY_TABS, ONLINE_ONLY_TABS, TAB_IDS, type Navigate, type TabId } from './tabs';
+import { Account } from './views/Account';
 import { Admin } from './views/Admin';
 import { Chat } from './views/Chat';
 import { Galaxy } from './views/Galaxy';
@@ -44,6 +45,7 @@ const VIEWS: Record<TabId, ViewComponent> = {
   help: Help,
   news: News,
   chat: Chat,
+  account: Account,
   admin: Admin,
 };
 const TABS = TAB_IDS.map((id) => ({ id, View: VIEWS[id] }));
@@ -117,6 +119,12 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
     setNewsSeen(LATEST_VERSION);
   }, [inGame, tab, newsSeen]);
 
+  // Konto gelöscht: Der Startbildschirm erklärt es; die Adresse des Konto-Reiters gilt nicht mehr
+  const accountDeleted = online.state.error === 'ACCOUNT_DELETED';
+  useEffect(() => {
+    if (accountDeleted) clear();
+  }, [accountDeleted, clear]);
+
   // Die Anleitung ersetzt nur die Anzeige: Spielstand, Verbindung und Auto-Tick laufen in diesem Component weiter
   if (showGameplay) {
     return (
@@ -130,7 +138,7 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
     return (
       <NewGame
         settingsMenu={settingsMenu}
-        startOnline={loggedOut}
+        startOnline={loggedOut || accountDeleted}
         loadStatus={local.initialLoad.status}
         // Ein Reiter-Hash bleibt stehen: nach dem Start öffnet sich der verlinkte Reiter
         onStart={local.startNewGame}
@@ -151,10 +159,13 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
     );
   }
 
-  // Reiter nur für Online-Partien (Chat) fehlen im Einzelspiel, der Admin-Reiter fehlt ohne Admin-Recht;
+  // Reiter nur für Online-Partien (Chat) fehlen im Einzelspiel, der Admin-Reiter fehlt ohne Admin-Recht, der Konto-Reiter ohne Konto;
   // ein solcher Reiter fällt dann auf die Übersicht zurück
   const tabs = TABS.filter(
-    (t) => (game.online || !ONLINE_ONLY_TABS.includes(t.id)) && (game.online?.admin || !ADMIN_ONLY_TABS.includes(t.id)),
+    (t) =>
+      (game.online || !ONLINE_ONLY_TABS.includes(t.id)) &&
+      (game.online?.admin || !ADMIN_ONLY_TABS.includes(t.id)) &&
+      (game.online?.account || !ACCOUNT_ONLY_TABS.includes(t.id)),
   );
   const { View } = tabs.find((t) => t.id === tab) ?? tabs[0]!;
   const current = tabs.some((t) => t.id === tab) ? tab : tabs[0]!.id;

@@ -10,7 +10,7 @@ Spieler planen Aufträge voraus, statt auf den richtigen Moment zu warten. Jede 
 - Einreihen, Entfernen, Verschieben (nach oben/unten).
 - Für alle Spieler, online und im Einzelspiel.
 
-**Nicht in dieser Phase:** Beschränkung auf Premium (kommt mit Phase 26; der Server prüft dann vor `QUEUE_ADD`, game-core bleibt gleich), Warteschlangen für die KI, Reservieren von Ressourcen.
+**Nicht in dieser Phase:** Beschränkung auf Premium (kommt mit Phase 27; der Server prüft dann vor `QUEUE_ADD`, game-core bleibt gleich), Warteschlangen für die KI, Reservieren von Ressourcen.
 
 ## Entscheidungen (mit dem User abgestimmt am 2026-12-06)
 - **Vier getrennte Warteschlangen** (Einrichtungen, Schiffe, Quadranten, Forschung) mit je höchstens `QUEUE_MAX_ENTRIES = 10` Einträgen (`constants.ts`). Ein Eintrag hat eine Anzahl (z. B. 20 Minen); die Forschung je Eintrag eine Stufe.
@@ -47,4 +47,4 @@ Spieler planen Aufträge voraus, statt auf den richtigen Moment zu warten. Jede 
 
 ## Offene Punkte
 - Nach dem Update: Server neu starten (Protokoll 6, Spielstand wird beim Laden auf Version 9 angehoben) und Web neu veröffentlichen.
-- Phase 26 (Premium): entscheiden, ob Nicht-Premium-Spieler eine kleinere Warteschlange (z. B. 1–2 Einträge) behalten.
+- Phase 27 (Premium): entscheiden, ob Nicht-Premium-Spieler eine kleinere Warteschlange (z. B. 1–2 Einträge) behalten.

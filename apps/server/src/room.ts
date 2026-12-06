@@ -3,6 +3,7 @@
  * Alle Spielregeln kommen aus game-core; hier wird nur verwaltet, wer welches Imperium steuert.
  */
 import {
+  abandonEmpire,
   addEmpire,
   adminFieldChanges,
   applyAdminAction,
@@ -205,6 +206,31 @@ export class GameRoom {
       return { ok: true, empireId: player.empireId, rejoined: true, linked: true };
     }
     return this.createEmpire(name, race, { accountId });
+  }
+
+  /**
+   * Konto gelöscht: Das Imperium gehört niemandem mehr, die KI übernimmt es unter einem KI-Namen.
+   * Seine Chatnachrichten verschwinden, im Änderungsprotokoll steht der neue Name.
+   * Gibt das freigegebene Imperium zurück (null, wenn das Konto keins hat).
+   */
+  releaseAccount(accountId: number): EmpireId | null {
+    const index = this.players.findIndex((p) => p.accountId === accountId);
+    if (index < 0) return null;
+    const { empireId } = this.players[index]!;
+    this.players.splice(index, 1);
+    this.gameState = abandonEmpire(this.gameState, empireId);
+    this.chatLog.removeFrom(empireId);
+    this.adminLogBook.rename(empireId, this.gameState.empires[empireId]!.name);
+    return empireId;
+  }
+
+  /** Spieldaten eines Imperiums für den Datenexport des Kontos. */
+  exportEmpire(empireId: EmpireId): { empire: PlayerView; chat: ChatMessage[]; adminLog: AdminLogEntry[] } {
+    return {
+      empire: this.view(empireId),
+      chat: this.chatLog.messages().filter((m) => m.empireId === empireId),
+      adminLog: this.adminLogBook.entries().filter((e) => e.adminId === empireId || e.targetId === empireId),
+    };
   }
 
   /** Prüft und wendet eine Aktion an; das Imperium kommt immer aus der Verbindung. */
