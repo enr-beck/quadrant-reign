@@ -93,6 +93,19 @@ async function layoutReport(page: Page, width: number): Promise<LayoutReport> {
   }, [MIN_TAP_PX, MIN_INPUT_FONT_PX, width] as const);
 }
 
+/** Browser-Grenze für Screenshots in Gerätepixeln */
+const MAX_SCREENSHOT_PX = 32_767;
+
+/**
+ * Ganzseitiger Screenshot, solange er in die Grenze der Browser passt, sonst nur der sichtbare Ausschnitt.
+ * Lange Ansichten (z. B. Forschung als Karten auf dem iPhone mit dreifacher Pixeldichte) brächen sonst ab;
+ * das Layout prüft expectMobileLayout ohnehin über die ganze Seite.
+ */
+async function screenshot(page: Page, path: string) {
+  const height = await page.evaluate(() => document.documentElement.scrollHeight * window.devicePixelRatio);
+  await page.screenshot({ path, fullPage: height < MAX_SCREENSHOT_PX });
+}
+
 async function expectMobileLayout(page: Page, width: number, where: string) {
   const report = await layoutReport(page, width);
   expect(report, where).toEqual({ innerWidth: width, pageWidth: width, scrollers: [], overflowing: [], smallTargets: [], zoomingInputs: [], nativeSelects: [], beyondEdge: [] });
@@ -249,7 +262,7 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
         await expect(tab(page, name)).toBeInViewport();
         if (name === 'Galaxie') await page.getByRole('button', { name: 'Angriff' }).first().tap();
         await expectMobileLayout(page, width, name);
-        await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-${i + 1}-${name.replace(/\W+/g, '_')}.png`, fullPage: true });
+        await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-${i + 1}-${name.replace(/\W+/g, '_')}.png`);
       }
     });
   });
