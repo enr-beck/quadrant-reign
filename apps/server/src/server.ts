@@ -18,12 +18,14 @@ import {
   type AccountRequestKind,
   type ClientMessage,
   type EmpireId,
+  type HostileLogEntry,
   type ProtocolErrorCode,
   type ServerMessage,
 } from '@quadrant-reign/game-core';
 import type { Account, AccountChangeResult, AuthResult, AuthService } from './accounts';
 import type { BackupStatus } from './backup';
 import type { FeedbackStore } from './feedback';
+import type { HostilityStore } from './hostility';
 import type { GameRoom } from './room';
 import {
   clientIp,
@@ -93,6 +95,8 @@ export interface GameServerOptions {
   auth: AuthService;
   /** Feedback der Spieler; ohne Angabe lehnt der Server Feedback ab */
   feedback?: FeedbackStore;
+  /** Protokoll der Angriffe und Spionage; ohne Angabe bleibt die Abfrage leer */
+  hostility?: HostilityStore;
   /** Imperien mit Admin-Rechten; ohne Angabe keine */
   adminEmpires?: Iterable<EmpireId>;
   /** Konten (Benutzernamen) mit Admin-Rechten; ohne Angabe keine */
@@ -150,6 +154,21 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
   const now = options.now ?? Date.now;
   const log = options.log ?? (() => {});
   const onChange = options.onChange ?? (() => {});
+  const hostility = options.hostility ?? null;
+  /** Neue Angriffe und Spionage ins Protokoll; ein Fehler dort darf Tick und Aktionen nicht aufhalten. */
+  function recordHostility(): void {
+    if (!hostility) return;
+    try {
+      hostility.record(room.matchId, room.state, now());
+    } catch (error) {
+      log(`Fehler im Protokoll der Angriffe: ${String(error)}`);
+    }
+  }
+  /** Nach jeder Änderung am Spielstand: protokollieren, dann speichern. */
+  function changed(): void {
+    recordHostility();
+    onChange(room);
+  }
   const { auth } = options;
   const adminEmpires = new Set(options.adminEmpires ?? []);
   const adminAccounts = new Set([...(options.adminAccounts ?? [])].map(usernameKey));
@@ -281,7 +300,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     try {
       room.tick();
       lastTickAt = now();
-      onChange(room);
+      changed();
     } catch (error) {
       log(`Fehler im Tick: ${String(error)}`);
     }
@@ -346,11 +365,11 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     }
     if (result.linked) {
       log(`Verknüpft: ${result.empireId} mit Konto ${account?.username ?? '?'}`);
-      onChange(room);
+      changed();
     }
     if (!result.rejoined) {
       log(`Beitritt: ${result.empireId}${account ? ` (Konto ${account.username})` : ''}`);
-      onChange(room);
+      changed();
       // Das neue Imperium erscheint bei allen anderen in der Galaxie.
       broadcast((id) => ({ type: 'STATE_UPDATE', view: room.view(id) }), socket);
       broadcastAdmin();
@@ -369,7 +388,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     }
     send(socket, { type: 'ACTION_RESULT', requestId: msg.requestId, result });
     if (result.ok) {
-      onChange(room);
+      changed();
       broadcast((id) => ({ type: 'STATE_UPDATE', view: room.view(id) }));
       broadcastAdmin();
     }
@@ -393,7 +412,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     if (result.ok) {
       const fields = result.entry.fields.map((f) => `${'id' in f ? `${f.field}:${f.id}` : f.field} ${f.before} → ${f.after}`);
       log(`Admin ${empireId} ändert ${msg.action.targetId} (#${result.entry.id}): ${fields.join(', ') || 'keine Änderung'}`);
-      onChange(room);
+      changed();
       broadcast((id) => ({ type: 'STATE_UPDATE', view: room.view(id) }));
       broadcastAdmin();
     }
@@ -538,7 +557,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     conn.empireId = null;
     socket.close(1000, 'account deleted');
     if (released !== null) {
-      onChange(room);
+      changed();
       broadcast((id) => ({ type: 'STATE_UPDATE', view: room.view(id) }));
       broadcastAdmin();
     }
@@ -564,7 +583,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     if (!conn.chatBucket.take(now())) return sendError(socket, 'CHAT_RATE_LIMITED');
     const result = room.chat(empireId, msg.text, now());
     if (!result.ok) return sendError(socket, result.code);
-    onChange(room);
+    changed();
     broadcast(() => ({ type: 'CHAT_MESSAGE', message: result.message }));
   }
 
@@ -602,11 +621,19 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     if (feedback && feedback.markRead(msg.upToId, now()) > 0) broadcastAdminFeedback();
   }
 
-  /** Protokoll der Angriffe und Spionage (Phase 33). Bis zur Datenbank (AP2) noch leer. */
+  /** Protokoll der Angriffe und Spionage: nur für Admins, gefiltert und seitenweise aus der Datenbank. */
   function handleHostileQuery(socket: WebSocket, conn: Connection, msg: Extract<ClientMessage, { type: 'ADMIN_HOSTILE_QUERY' }>): void {
     if (conn.empireId === null) return sendError(socket, 'NOT_JOINED');
     if (!isAdmin(conn)) return sendError(socket, 'NOT_ADMIN');
-    send(socket, { type: 'ADMIN_HOSTILE_LOG', requestId: msg.requestId, entries: [], hasMore: false });
+    let page: { entries: HostileLogEntry[]; hasMore: boolean } = { entries: [], hasMore: false };
+    if (hostility) {
+      try {
+        page = hostility.query(room.matchId, { filter: msg.filter, ...(msg.beforeId !== undefined ? { beforeId: msg.beforeId } : {}), ...(msg.limit !== undefined ? { limit: msg.limit } : {}) });
+      } catch (error) {
+        log(`Fehler beim Lesen des Protokolls der Angriffe: ${String(error)}`);
+      }
+    }
+    send(socket, { type: 'ADMIN_HOSTILE_LOG', requestId: msg.requestId, ...page });
   }
 
   function onConnection(socket: WebSocket, ip: string): void {

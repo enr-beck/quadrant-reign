@@ -97,6 +97,8 @@ The server is configured through environment variables. The full list is in [`ap
 | `ACCOUNTS_PER_IP_PER_HOUR` / `LOGIN_ATTEMPTS_PER_IP_PER_HOUR` | `5` / `20` | new accounts and failed logins per IP address |
 | `FEEDBACK_FILE` | `data/feedback.db` | SQLite database with player feedback |
 | `FEEDBACK_PER_IP_PER_HOUR` / `FEEDBACK_PER_HOUR` | `5` / `30` | feedback messages per IP address and in total |
+| `HOSTILITY_FILE` | `data/hostility.db` | SQLite database with the log of attacks and espionage for admins |
+| `HOSTILITY_KEEP_DAYS` | `90` | days entries stay in the attack and espionage log; `0` keeps them forever |
 | `BACKUP_DIR` | `backups` next to `DATA_FILE` | folder for backup sets |
 | `BACKUP_INTERVAL_MINUTES` | `60` | minutes between automatic backups; `0` turns them off (also the one on start) |
 | `BACKUP_KEEP` | `48` | newest backup sets to keep |
@@ -127,11 +129,19 @@ npm run feedback -- read <id|all>   # mark as read up to id, or everything
 
 Feedback keeps the username and empire for online players. When an account is deleted, its feedback stays without a name and is part of the account's data download.
 
+#### Attack and espionage log
+
+The server records every attack and spy mission in `HOSTILITY_FILE`, including those of AI empires. Each entry has the attacker, target, kind, result, tick and time. Unlike the players' reports, the log also names the attacker of successful espionage.
+
+- **Contents:** only empire ids and names, no accounts or IP addresses.
+- **Retention:** entries older than `HOSTILITY_KEEP_DAYS` are deleted once an hour. At about three entries per 30-second tick, 90 days take roughly 150 MB.
+- **On start:** the log is matched to the loaded game. Entries from ticks that were lost (a crash before saving) are removed, and missing ones are added from the game's events.
+
 #### Backups
 
 The server backs up on start and then every `BACKUP_INTERVAL_MINUTES`. Each backup is a folder in `BACKUP_DIR` named after the time (UTC) and tick, e.g. `2026-12-06T04-30-00Z-tick1234`. It contains:
 - `game.json`: the game from memory
-- `accounts.db`, `feedback.db`: consistent copies of the databases
+- `accounts.db`, `feedback.db`, `hostility.db`: consistent copies of the databases
 
 The newest `BACKUP_KEEP` sets are kept. Older sets are deleted, but only folders with this naming scheme: other files in the folder stay. Backups contain password and session hashes, so keep the folder as private as `data/`.
 
@@ -142,7 +152,7 @@ npm run backup -- list    # list backup sets, newest first
 
 To restore a set:
 1. Stop the server.
-2. Copy the files of the set over `DATA_FILE`, `ACCOUNTS_FILE` and `FEEDBACK_FILE`, and delete any `accounts.db-wal`/`-shm` and `feedback.db-wal`/`-shm` files next to them.
+2. Copy the files of the set over `DATA_FILE`, `ACCOUNTS_FILE`, `FEEDBACK_FILE` and `HOSTILITY_FILE`, and delete any `-wal`/`-shm` files of these databases next to them.
 3. Start the server.
 
 Players lose everything that happened after the backup.

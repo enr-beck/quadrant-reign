@@ -64,10 +64,10 @@ Heute geht das nur von Hand über `state.events` in `data/game.json`. Das hat dr
 
 ## Arbeitspakete
 - [x] AP1 – game-core: Typ `HostileLogEntry`, `getHostileActions`, anfliegende Flotten in `getAdminView`, Protokoll 13 (`ADMIN_HOSTILE_QUERY`, `ADMIN_HOSTILE_LOG`, Parser); Tests
-- [ ] AP2 – Server: `hostility.db` (Tabelle, Indizes, `HOSTILITY_FILE`, `HOSTILITY_KEEP_DAYS`), Erfassung nach Aktion und Tick, Abgleich mit dem Spielstand beim Start, stündliches Aufräumen, Sicherungen, Anfrage mit Filtern und Seiten, Admin-Prüfung; Tests (auch Abgleich nach simuliertem Absturz)
+- [x] AP2 – Server: `hostility.db` (Tabelle, Indizes, `HOSTILITY_FILE`, `HOSTILITY_KEEP_DAYS`), Erfassung nach Aktion und Tick, Abgleich mit dem Spielstand beim Start, stündliches Aufräumen, Sicherungen, Anfrage mit Filtern und Seiten, Admin-Prüfung; Tests (auch Abgleich nach simuliertem Absturz)
 - [ ] AP3 – Web: Bereich „Angriffe & Spionage“, Filter, Nachladen, anfliegende Flotten, Abschnitt im Editor, Texte, Styles
 - [ ] AP4 – Tests: Render- und Reducer-Tests, Playwright (Desktop und `mobile.spec.ts`), Screenshots prüfen
-- [ ] AP5 – Version 0.33.0, Changelog, Neuigkeiten, README (neue Umgebungsvariable), Plan
+- [ ] AP5 – Version 0.33.0, Changelog, Neuigkeiten, Plan (README schon in AP2)
 
 ## Statuslog
 | Datum | Schritt | Typecheck | Tests |
@@ -76,6 +76,7 @@ Heute geht das nur von Hand über `state.events` in `data/game.json`. Das hat dr
 | 2026-12-06 | Plan: SQLite statt Speicherdatei (gemessen ~3 Einträge/Tick), Datenschutz geklärt | – | – |
 | 2026-12-06 | Freigabe (90 Tage, KI mitprotokollieren), als Phase 33 vorgezogen | – | – |
 | 2026-12-06 | AP1 – game-core: `getHostileActions`, `matchesHostileFilter`, `incomingFleets`, Protokoll 13 | ✅ | core 392, server 119, web 185; E2E 109 bestanden, Build ✅ |
+| 2026-12-06 | AP2 – Server: `hostility.db`, Erfassung, Abgleich, Aufräumen, Sicherungen, Abfrage; README | ✅ | core 392, server 133, web 185; E2E 109 bestanden, Build ✅ |
 
 ## Implementierungsnotizen
 - **AP1:** Neue Datei `game-core/src/hostility.ts`:
@@ -87,7 +88,24 @@ Heute geht das nur von Hand über `state.events` in `data/game.json`. Das hat dr
   - `ADMIN_HOSTILE_QUERY`: fremde Filterfelder werden verworfen; `beforeId` und `limit` sind positive ganze Zahlen, `limit` ≤ `HOSTILE_QUERY_MAX_LIMIT` (100).
   - `ADMIN_HOSTILE_LOG` mit `hasMore`.
 - **Übergang bis AP2/AP3:** Der Server prüft das Admin-Recht und antwortet vorerst mit leerer Liste. Der Web-Reducer ignoriert `ADMIN_HOSTILE_LOG` noch.
-- **Für AP2:** Der `GameState` kennt seinen Seed nicht (nur den RNG-Zustand). Als Kennung der Partie eine zufällige `matchId` in der Speicherdatei des Servers (`RoomSnapshot`) anlegen, beim Anlegen einer neuen Partie neu.
+- **AP2 – `matchId`:** Der `GameState` kennt seinen Seed nicht (nur den RNG-Zustand). Deshalb hat `GameRoom` eine zufällige `matchId` (UUID) im `RoomSnapshot`, neu bei jeder neuen Partie. Ein Spielstand ohne `matchId` (vor Phase 33) bekommt beim Laden eine neue, und `main.ts` speichert sofort. Sonst entstünde bei einem Absturz vor dem ersten Tick eine zweite Kennung mit doppelten Einträgen.
+- **AP2 – `apps/server/src/hostility.ts` (`HostilityStore`):**
+  - Tabelle `hostility` mit `UNIQUE (match_id, event_id)` und Indizes auf (Partie, Ziel, ID), (Partie, Täter, ID) und `created_at`.
+  - Ergebnisdetails als JSON in `details`.
+  - Der Fortschritt (zuletzt erfasste Ereignis-ID je Partie) steht in einer eigenen Tabelle `hostility_progress`, nicht als `MAX(event_id)`. Sonst würden Ereignisse nach dem Aufräumen aller Einträge einer Partie beim nächsten Start mit neuem Datum erneut eingetragen.
+  - `record` schreibt in einer Transaktion. `reconcile` löscht Zeilen mit `event_id ≥ nextEventId`, setzt den Fortschritt zurück und trägt nach.
+- **AP2 – Server:**
+  - Nach jeder Änderung am Spielstand (alle bisherigen `onChange`-Stellen) läuft `changed()`: erst protokollieren, dann speichern.
+  - Ein Fehler der Datenbank wird geloggt und hält Tick und Aktionen nicht auf.
+  - Die Abfrage liest `limit + 1` Zeilen für `hasMore`.
+- **AP2 – Betrieb:**
+  - Neue Konfiguration `HOSTILITY_FILE` (Standard `data/hostility.db`) und `HOSTILITY_KEEP_DAYS` (90, `0` = unbegrenzt, höchstens 36.500).
+  - Aufräumen beim Start und stündlich.
+  - `hostility.db` ist Teil der automatischen Sicherungen und von `npm run backup`.
+  - `playwright.config.ts` setzt eine temporäre `HOSTILITY_FILE` für beide Testserver.
+- **AP2 – Start mit Kopie geprüft:**
+  - Der aktuelle `apps/server/data/game.json` stammt noch aus der Zeit vor 0.32 und gilt als inkompatibel (Rassen-IDs). Er wird wie vorgesehen beiseitegelegt; das ist nicht Folge dieser Phase.
+  - Mit einer neuen Partie startet der Server, und die `matchId` bleibt über einen Neustart erhalten.
 
 ## Offene Punkte
 - ~~**Freigabe**~~ – erteilt am 2026-12-06: 90 Tage Aufbewahrung, kein voller Aufklärungsbericht, KI-Aktionen werden mitprotokolliert.

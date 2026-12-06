@@ -1,0 +1,214 @@
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
+import { appendEvents, createInitialState, HOSTILE_QUERY_MAX_LIMIT, type EventEntry, type GameState, type SpyMission } from '@quadrant-reign/game-core';
+import { DAY_MS, HostilityStore } from '../src/hostility';
+
+const A = 'empire-01';
+const B = 'empire-02';
+const C = 'empire-03';
+const M = 'match-1';
+const T0 = Date.UTC(2026, 11, 6, 12, 0, 0);
+
+function game(): GameState {
+  return createInitialState({
+    seed: 3,
+    players: [
+      { name: 'Alpha', race: 'terran', isAI: false },
+      { name: 'Beta', race: 'drakonid', isAI: false },
+      { name: 'Gamma', race: 'nyxari', isAI: true },
+    ],
+  });
+}
+
+function spy(actor: string, target: string, mission: SpyMission, success = true): EventEntry {
+  return {
+    empireId: actor,
+    payload: {
+      type: 'SPY_REPORT',
+      report: {
+        attackerId: actor,
+        targetId: target,
+        mission,
+        success,
+        spiesSent: 10,
+        spiesLost: success ? 1 : 3,
+        ...(success && mission === 'theft' ? { stolen: { credits: 900, titanium: 40 } } : {}),
+        ...(success && mission === 'sabotage' ? { destroyed: { terranPatrolFighter: 2 } } : {}),
+      },
+    },
+  };
+}
+
+function attack(actor: string, target: string): EventEntry[] {
+  const report = {
+    attackerId: actor,
+    defenderId: target,
+    attackPower: 10,
+    defensePower: 5,
+    attackerWon: true,
+    attackerLosses: { drakonidClawFighter: 1 },
+    defenderLosses: { terranPatrolFighter: 3 },
+    quadrantsConquered: 2,
+  };
+  return [
+    { empireId: actor, payload: { type: 'COMBAT', role: 'attacker', report } },
+    { empireId: target, payload: { type: 'COMBAT', role: 'defender', report, revengeUntil: 50 } },
+  ];
+}
+
+let dir: string | null = null;
+afterEach(() => {
+  if (dir) rmSync(dir, { recursive: true, force: true });
+  dir = null;
+});
+
+describe('HostilityStore – erfassen', () => {
+  it('trägt neue Angriffe und Spionage ein, jede Aktion genau einmal, neueste zuerst', () => {
+    const store = HostilityStore.open(':memory:');
+    let s = appendEvents(game(), [spy(A, B, 'theft'), ...attack(B, A)]);
+    expect(store.record(M, s, T0)).toBe(2);
+    expect(store.record(M, s, T0 + 1)).toBe(0);
+    s = appendEvents(s, [spy(C, B, 'recon', false)]);
+    expect(store.record(M, s, T0 + 2)).toBe(1);
+
+    const page = store.query(M, { filter: {} });
+    expect(page.hasMore).toBe(false);
+    expect(page.entries.map((e) => [e.kind, e.actorId, e.targetId, e.at])).toEqual([
+      ['recon', C, B, T0 + 2],
+      ['attack', B, A, T0],
+      ['theft', A, B, T0],
+    ]);
+    expect(page.entries[2]).toEqual({
+      id: 1,
+      at: T0,
+      eventId: s.events[0]!.id,
+      tick: 0,
+      kind: 'theft',
+      actorId: A,
+      actorName: 'Alpha',
+      targetId: B,
+      targetName: 'Beta',
+      success: true,
+      spiesSent: 10,
+      spiesLost: 1,
+      stolen: { credits: 900, titanium: 40 },
+    });
+    expect(page.entries[1]).toMatchObject({
+      kind: 'attack',
+      success: true,
+      attackerLosses: { drakonidClawFighter: 1 },
+      defenderLosses: { terranPatrolFighter: 3 },
+      quadrantsConquered: 2,
+    });
+    expect(page.entries[0]).toMatchObject({ success: false, spiesLost: 3 });
+    expect(page.entries[0]).not.toHaveProperty('stolen');
+    expect(store.count()).toBe(3);
+  });
+
+  it('trennt Partien: andere matchId, eigene Zählung und eigene Abfrage', () => {
+    const store = HostilityStore.open(':memory:');
+    const s = appendEvents(game(), [spy(A, B, 'theft')]);
+    store.record(M, s, T0);
+    expect(store.record('match-2', s, T0)).toBe(1);
+    expect(store.query('match-2', { filter: {} }).entries).toHaveLength(1);
+    expect(store.query('andere', { filter: {} }).entries).toEqual([]);
+  });
+
+  it('merkt sich den Stand in der Datei über einen Neustart hinweg', () => {
+    dir = mkdtempSync(join(tmpdir(), 'qr-hostility-'));
+    const file = join(dir, 'sub', 'hostility.db');
+    const s = appendEvents(game(), [spy(A, B, 'theft'), spy(A, C, 'sabotage')]);
+    const first = HostilityStore.open(file);
+    expect(first.record(M, s, T0)).toBe(2);
+    first.close();
+    const second = HostilityStore.open(file);
+    expect(second.lastEventId(M)).toBe(s.events[1]!.id);
+    expect(second.record(M, s, T0)).toBe(0);
+    expect(second.query(M, { filter: { kind: 'sabotage' } }).entries[0]).toMatchObject({ destroyed: { terranPatrolFighter: 2 } });
+    second.close();
+  });
+});
+
+describe('HostilityStore – abfragen', () => {
+  function filled(): HostilityStore {
+    const store = HostilityStore.open(':memory:');
+    const s = appendEvents(game(), [spy(A, B, 'theft'), spy(C, B, 'sabotage'), ...attack(A, C), spy(B, A, 'recon'), spy(A, B, 'theft', false)]);
+    store.record(M, s, T0);
+    return store;
+  }
+  const pairs = (store: HostilityStore, filter: Parameters<HostilityStore['query']>[1]['filter']) =>
+    store.query(M, { filter }).entries.map((e) => `${e.kind}:${e.actorId}>${e.targetId}`);
+
+  it('filtert nach Ziel, Täter, Beteiligtem und Art, auch kombiniert', () => {
+    const store = filled();
+    expect(pairs(store, { targetId: B })).toEqual([`theft:${A}>${B}`, `sabotage:${C}>${B}`, `theft:${A}>${B}`]);
+    expect(pairs(store, { actorId: A })).toEqual([`theft:${A}>${B}`, `attack:${A}>${C}`, `theft:${A}>${B}`]);
+    expect(pairs(store, { involvedId: C })).toEqual([`attack:${A}>${C}`, `sabotage:${C}>${B}`]);
+    expect(pairs(store, { kind: 'recon' })).toEqual([`recon:${B}>${A}`]);
+    expect(pairs(store, { targetId: B, actorId: A, kind: 'theft' })).toHaveLength(2);
+    expect(pairs(store, { targetId: 'empire-99' })).toEqual([]);
+  });
+
+  it('lädt seitenweise mit beforeId; hasMore zeigt ältere Einträge an', () => {
+    const store = filled();
+    const first = store.query(M, { filter: {}, limit: 2 });
+    expect(first.entries.map((e) => e.id)).toEqual([5, 4]);
+    expect(first.hasMore).toBe(true);
+    const second = store.query(M, { filter: {}, limit: 2, beforeId: first.entries.at(-1)!.id });
+    expect(second.entries.map((e) => e.id)).toEqual([3, 2]);
+    expect(second.hasMore).toBe(true);
+    const last = store.query(M, { filter: {}, limit: 2, beforeId: 2 });
+    expect(last).toEqual({ entries: [expect.objectContaining({ id: 1 })], hasMore: false });
+  });
+
+  it('begrenzt die Seitengröße auf HOSTILE_QUERY_MAX_LIMIT', () => {
+    const store = HostilityStore.open(':memory:');
+    const events = Array.from({ length: HOSTILE_QUERY_MAX_LIMIT + 5 }, (_, i) => spy(i % 2 === 0 ? A : C, B, 'recon'));
+    store.record(M, appendEvents(game(), events), T0);
+    const page = store.query(M, { filter: {}, limit: 10_000 });
+    expect(page.entries).toHaveLength(HOSTILE_QUERY_MAX_LIMIT);
+    expect(page.hasMore).toBe(true);
+    expect(store.query(M, { filter: {} }).entries).toHaveLength(HOSTILE_QUERY_MAX_LIMIT);
+  });
+});
+
+describe('HostilityStore – Abgleich und Aufräumen', () => {
+  it('Absturz vor dem Speichern: Einträge aus verlorenen Ticks werden entfernt, die neuen Ereignisse danach erfasst', () => {
+    const store = HostilityStore.open(':memory:');
+    const saved = appendEvents(game(), [spy(A, B, 'theft')]);
+    store.record(M, saved, T0);
+    // Nach dem Speichern weitergelaufen und erfasst, dann abgestürzt
+    const lost = appendEvents(saved, [spy(C, B, 'sabotage'), ...attack(A, C)]);
+    store.record(M, lost, T0 + 1);
+    expect(store.count()).toBe(3);
+
+    // Neustart mit dem gespeicherten Stand: die verlorenen Aktionen hat es nie gegeben
+    expect(store.reconcile(M, saved, T0 + 2)).toEqual({ removed: 2, added: 0 });
+    expect(store.lastEventId(M)).toBe(saved.nextEventId - 1);
+    // Dieselben Ereignis-IDs werden neu vergeben, diesmal für etwas anderes
+    const replay = appendEvents(saved, [spy(B, A, 'recon')]);
+    expect(store.record(M, replay, T0 + 3)).toBe(1);
+    expect(store.query(M, { filter: {} }).entries.map((e) => `${e.kind}:${e.actorId}>${e.targetId}`)).toEqual([`recon:${B}>${A}`, `theft:${A}>${B}`]);
+  });
+
+  it('trägt beim ersten Start alles aus den vorhandenen Ereignissen nach', () => {
+    const store = HostilityStore.open(':memory:');
+    const s = appendEvents(game(), [spy(A, B, 'theft'), ...attack(B, C)]);
+    expect(store.reconcile(M, s, T0)).toEqual({ removed: 0, added: 2 });
+  });
+
+  it('löscht nach Alter; gelöschte Einträge kommen beim nächsten Erfassen nicht wieder', () => {
+    const store = HostilityStore.open(':memory:');
+    let s = appendEvents(game(), [spy(A, B, 'theft')]);
+    store.record(M, s, T0);
+    s = appendEvents(s, [spy(C, B, 'recon')]);
+    store.record(M, s, T0 + 10 * DAY_MS);
+    expect(store.prune(T0 + 5 * DAY_MS)).toBe(1);
+    expect(store.count()).toBe(1);
+    expect(store.record(M, s, T0 + 11 * DAY_MS)).toBe(0);
+    expect(store.reconcile(M, s, T0 + 11 * DAY_MS)).toEqual({ removed: 0, added: 0 });
+    expect(store.prune(T0 + 5 * DAY_MS)).toBe(0);
+  });
+});

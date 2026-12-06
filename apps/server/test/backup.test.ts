@@ -195,7 +195,7 @@ describe('npm run backup', () => {
     expect(listed).toHaveLength(2);
     expect(listed[0]).toMatch(/^2026-12-06T06-30-00Z-tick1 {2}2026-12-06T06:30:00\.000Z {2}Tick 1 {2}\d+ KB {2}\(accounts\.db, game\.json\)$/);
     expect(readdirSync(join(dir, 'backups'))).toHaveLength(2);
-    expect(fileSources(config).map((s) => s.name)).toEqual(['game.json', 'accounts.db', 'feedback.db']);
+    expect(fileSources(config).map((s) => s.name)).toEqual(['game.json', 'accounts.db', 'feedback.db', 'hostility.db']);
   });
 
   it('meldet Fehler und falsche Aufrufe', () => {

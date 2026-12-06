@@ -9,6 +9,7 @@
  *   Spiel:      PORT, HOST, TICK_SECONDS, DATA_FILE, AI_OPPONENTS, AI_PER_RACE, MAX_PLAYERS, SEED, CHAT_HISTORY
  *   Konten:     ACCOUNTS_FILE, SESSION_DAYS
  *   Feedback:   FEEDBACK_FILE, FEEDBACK_PER_IP_PER_HOUR, FEEDBACK_PER_HOUR
+ *   Protokoll:  HOSTILITY_FILE, HOSTILITY_KEEP_DAYS (Angriffe und Spionage für die Spielleitung)
  *   Betrieb:    BACKUP_DIR, BACKUP_INTERVAL_MINUTES, BACKUP_KEEP, HEALTH_STALL_TICKS, SAVE_WARN_MS
  *   Admin:      ADMIN_EMPIRES (kommagetrennte Imperiums-IDs, z. B. empire-04), ADMIN_ACCOUNTS (Benutzernamen), ADMIN_LOG_SIZE
  *   Sicherheit: ALLOWED_ORIGINS, TRUST_PROXY, MAX_CONNECTIONS, MAX_CONNECTIONS_PER_IP, MESSAGES_PER_SECOND,
@@ -23,6 +24,7 @@ import { AccountStore, AuthService } from './accounts';
 import { BackupService, snapshotSource, sqliteSource } from './backup';
 import { backupDirFor, readConfig } from './config';
 import { FeedbackStore } from './feedback';
+import { DAY_MS, HostilityStore } from './hostility';
 import { GameRoom, type RoomOptions } from './room';
 import { startGameServer, type SaveStats } from './server';
 import { loadSnapshot, saveSnapshot, setAsideSnapshot } from './storage';
@@ -67,6 +69,8 @@ async function main(): Promise<void> {
   if (loaded.status === 'ok') {
     room = GameRoom.fromSnapshot(loaded.snapshot, roomOptions);
     log(`Partie geladen: Tick ${room.state.tick}, ${room.playerIds().length} Spieler (${dataFile})`);
+    // Spielstand vor Phase 33: die neue Kennung der Partie gleich festhalten
+    if (loaded.snapshot.matchId === undefined) save(room);
   } else {
     if (loaded.status !== 'none') {
       const backup = setAsideSnapshot(dataFile, Date.now());
@@ -93,12 +97,33 @@ async function main(): Promise<void> {
   const feedback = FeedbackStore.open(feedbackFile);
   log(`Feedback-Datenbank: ${feedbackFile} (${feedback.unreadCount()} ungelesen)`);
 
+  // Protokoll der Angriffe und Spionage: an den geladenen Spielstand angleichen, alte Einträge löschen
+  const hostilityFile = resolve(config.hostilityFile);
+  const hostility = HostilityStore.open(hostilityFile);
+  const synced = hostility.reconcile(room.matchId, room.state, Date.now());
+  const pruneHostility = () => {
+    if (config.hostilityKeepDays === 0) return;
+    try {
+      const removed = hostility.prune(Date.now() - config.hostilityKeepDays * DAY_MS);
+      if (removed > 0) log(`Protokoll der Angriffe: ${removed} Einträge älter als ${config.hostilityKeepDays} Tage gelöscht`);
+    } catch (error) {
+      log(`FEHLER beim Aufräumen des Protokolls der Angriffe: ${String(error)}`);
+    }
+  };
+  pruneHostility();
+  const pruneTimer = setInterval(pruneHostility, 60 * 60_000);
+  log(
+    `Protokoll der Angriffe: ${hostilityFile} (${hostility.count()} Einträge` +
+      `${synced.added > 0 ? `, ${synced.added} nachgetragen` : ''}${synced.removed > 0 ? `, ${synced.removed} nach Rücksetzen des Spielstands entfernt` : ''}` +
+      `, Aufbewahrung ${config.hostilityKeepDays === 0 ? 'unbegrenzt' : `${config.hostilityKeepDays} Tage`})`,
+  );
+
   // Sicherungen: beim Start (vor jeder Änderung) und dann im Abstand von BACKUP_INTERVAL_MINUTES
   const backupDir = resolve(backupDirFor(config));
   const backups = new BackupService({
     dir: backupDir,
     keep: config.backupKeep,
-    sources: () => [snapshotSource(() => room.snapshot()), sqliteSource('accounts.db', accountsFile), sqliteSource('feedback.db', feedbackFile)],
+    sources: () => [snapshotSource(() => room.snapshot()), sqliteSource('accounts.db', accountsFile), sqliteSource('feedback.db', feedbackFile), sqliteSource('hostility.db', hostilityFile)],
     tick: () => room.state.tick,
     log,
   });
@@ -123,6 +148,7 @@ async function main(): Promise<void> {
     security,
     auth,
     feedback,
+    hostility,
     adminEmpires: config.adminEmpires,
     adminAccounts: config.adminAccounts,
     tickIntervalMs: config.tickSeconds * 1000,
@@ -145,9 +171,11 @@ async function main(): Promise<void> {
   const shutdown = () => {
     log('Server wird beendet …');
     if (backupTimer) clearInterval(backupTimer);
+    clearInterval(pruneTimer);
     void server.close().then(() => {
       accounts.close();
       feedback.close();
+      hostility.close();
       process.exit(0);
     });
   };

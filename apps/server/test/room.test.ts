@@ -190,6 +190,27 @@ describe('GameRoom – KI je Rasse ergänzen', () => {
   });
 });
 
+describe('GameRoom – Kennung der Partie', () => {
+  it('jede neue Partie bekommt eine eigene matchId; Speichern und Laden behalten sie', () => {
+    const a = room();
+    expect(a.matchId).toMatch(/^[0-9a-f-]{36}$/);
+    expect(room().matchId).not.toBe(a.matchId);
+    const checked = checkSnapshot(JSON.parse(JSON.stringify(a.snapshot())));
+    expect(checked.ok && checked.snapshot.matchId).toBe(a.matchId);
+    expect(GameRoom.fromSnapshot(a.snapshot(), options()).matchId).toBe(a.matchId);
+  });
+
+  it('Spielstand vor Phase 33 ohne matchId: wird geladen und bekommt eine neue', () => {
+    const { matchId: _old, ...legacy } = room().snapshot();
+    const checked = checkSnapshot(JSON.parse(JSON.stringify(legacy)));
+    expect(checked.ok).toBe(true);
+    if (!checked.ok) return;
+    expect(checked.snapshot).not.toHaveProperty('matchId');
+    expect(GameRoom.fromSnapshot(checked.snapshot, options()).matchId).toMatch(/^[0-9a-f-]{36}$/);
+    expect(checkSnapshot({ ...JSON.parse(JSON.stringify(legacy)), matchId: 7 }).ok).toBe(true);
+  });
+});
+
 describe('Speichern und Laden', () => {
   let dir: string | null = null;
   const tempFile = () => {

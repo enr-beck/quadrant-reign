@@ -35,6 +35,7 @@ import {
   type RaceId,
   type ValidationResult,
 } from '@quadrant-reign/game-core';
+import { randomUUID } from 'node:crypto';
 import { AdminLog, checkAdminLog, DEFAULT_ADMIN_LOG_SIZE } from './adminLog';
 import { ChatLog, checkChat, DEFAULT_CHAT_HISTORY } from './chat';
 import { hashesEqual, hashToken } from './security';
@@ -60,6 +61,8 @@ export interface RoomSnapshot {
   chat?: ChatMessage[];
   /** Änderungsprotokoll der Spielleitung; fehlt in Dateien vor Phase 23 */
   adminLog?: AdminLogEntry[];
+  /** Kennung der Partie (Protokoll der Angriffe und Spionage); fehlt in Dateien vor Phase 33 */
+  matchId?: string;
 }
 
 export interface RoomOptions {
@@ -109,6 +112,8 @@ export class GameRoom {
   private readonly players: PlayerRecord[];
   private readonly chatLog: ChatLog;
   private readonly adminLogBook: AdminLog;
+  /** Kennung der Partie; neu bei jeder neuen Partie, bleibt beim Laden erhalten */
+  readonly matchId: string;
 
   constructor(
     state: GameState,
@@ -116,7 +121,9 @@ export class GameRoom {
     private readonly options: RoomOptions,
     chat: readonly ChatMessage[] = [],
     adminLog: readonly AdminLogEntry[] = [],
+    matchId: string = randomUUID(),
   ) {
+    this.matchId = matchId;
     this.gameState = state;
     this.players = [...players];
     this.chatLog = new ChatLog(options.chatHistory ?? DEFAULT_CHAT_HISTORY, chat);
@@ -130,7 +137,7 @@ export class GameRoom {
   }
 
   static fromSnapshot(snapshot: RoomSnapshot, options: RoomOptions): GameRoom {
-    return new GameRoom(snapshot.state, snapshot.players, options, snapshot.chat ?? [], snapshot.adminLog ?? []);
+    return new GameRoom(snapshot.state, snapshot.players, options, snapshot.chat ?? [], snapshot.adminLog ?? [], snapshot.matchId);
   }
 
   get state(): GameState {
@@ -144,6 +151,7 @@ export class GameRoom {
       players: this.players.map((p) => ({ ...p })),
       chat: this.chatLog.messages(),
       adminLog: this.adminLogBook.entries(),
+      matchId: this.matchId,
     };
   }
 
@@ -350,5 +358,7 @@ export function checkSnapshot(value: unknown): { ok: true; snapshot: RoomSnapsho
   }
   const chat = checkChat((value as { chat?: unknown }).chat);
   const adminLog = checkAdminLog((value as { adminLog?: unknown }).adminLog);
-  return { ok: true, snapshot: { format: SNAPSHOT_FORMAT, state, players, chat, adminLog } };
+  const rawMatchId = (value as { matchId?: unknown }).matchId;
+  const matchId = typeof rawMatchId === 'string' && rawMatchId.length > 0 ? rawMatchId : undefined;
+  return { ok: true, snapshot: { format: SNAPSHOT_FORMAT, state, players, chat, adminLog, ...(matchId ? { matchId } : {}) } };
 }

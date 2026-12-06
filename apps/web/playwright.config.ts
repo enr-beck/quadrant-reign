@@ -19,6 +19,9 @@ const ADMIN_ACCOUNTS_FILE = join(DATA_DIR, `admin-accounts-${Date.now()}.db`);
 /** Feedback der Testserver: ebenfalls temporär, nie die echte data/feedback.db */
 const FEEDBACK_FILE = join(DATA_DIR, `feedback-${Date.now()}.db`);
 const ADMIN_FEEDBACK_FILE = join(DATA_DIR, `admin-feedback-${Date.now()}.db`);
+/** Protokoll der Angriffe und Spionage, ebenfalls nie in data/hostility.db */
+const HOSTILITY_FILE = join(DATA_DIR, `hostility-${Date.now()}.db`);
+const ADMIN_HOSTILITY_FILE = join(DATA_DIR, `admin-hostility-${Date.now()}.db`);
 /** Alle Browser-Tests registrieren sich von derselben Adresse */
 const RELAXED_ACCOUNT_LIMITS = { ACCOUNTS_PER_IP_PER_HOUR: '1000', LOGIN_ATTEMPTS_PER_IP_PER_HOUR: '1000', FEEDBACK_PER_IP_PER_HOUR: '1000' };
 /** Testserver legen keine Sicherungen an (ihre Daten liegen ohnehin im temporären Ordner) */
@@ -83,6 +86,7 @@ export default defineConfig({
         NEW_EMPIRES_PER_IP_PER_HOUR: '100',
         ACCOUNTS_FILE,
         FEEDBACK_FILE,
+        HOSTILITY_FILE,
         ...RELAXED_ACCOUNT_LIMITS,
         ...NO_BACKUPS,
       },
@@ -104,6 +108,7 @@ export default defineConfig({
         ADMIN_EMPIRES,
         ACCOUNTS_FILE: ADMIN_ACCOUNTS_FILE,
         FEEDBACK_FILE: ADMIN_FEEDBACK_FILE,
+        HOSTILITY_FILE: ADMIN_HOSTILITY_FILE,
         ...RELAXED_ACCOUNT_LIMITS,
         ...NO_BACKUPS,
       },

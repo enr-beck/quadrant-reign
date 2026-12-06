@@ -1,8 +1,8 @@
 /**
  * Sicherungen auf der Kommandozeile (auch während der Server läuft).
- *   npm run backup            jetzt ein Sicherungsset anlegen (Spielstand, Konten, Feedback), danach rotieren
+ *   npm run backup            jetzt ein Sicherungsset anlegen (Spielstand, Konten, Feedback, Protokoll der Angriffe), danach rotieren
  *   npm run backup -- list    vorhandene Sets, neueste zuerst
- * Dateien und Ordner kommen aus DATA_FILE, ACCOUNTS_FILE, FEEDBACK_FILE, BACKUP_DIR und BACKUP_KEEP, wie beim Server.
+ * Dateien und Ordner kommen aus DATA_FILE, ACCOUNTS_FILE, FEEDBACK_FILE, HOSTILITY_FILE, BACKUP_DIR und BACKUP_KEEP, wie beim Server.
  */
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -12,9 +12,14 @@ import { loadSnapshot } from './storage';
 
 const USAGE = 'Aufruf: npm run backup [-- list]';
 
-/** Die drei Dateien eines Sets aus den Dateien auf der Platte. */
-export function fileSources(config: Pick<ServerConfig, 'dataFile' | 'accountsFile' | 'feedbackFile'>): BackupSource[] {
-  return [snapshotFileSource(resolve(config.dataFile)), sqliteSource('accounts.db', resolve(config.accountsFile)), sqliteSource('feedback.db', resolve(config.feedbackFile))];
+/** Die Dateien eines Sets aus den Dateien auf der Platte. */
+export function fileSources(config: Pick<ServerConfig, 'dataFile' | 'accountsFile' | 'feedbackFile' | 'hostilityFile'>): BackupSource[] {
+  return [
+    snapshotFileSource(resolve(config.dataFile)),
+    sqliteSource('accounts.db', resolve(config.accountsFile)),
+    sqliteSource('feedback.db', resolve(config.feedbackFile)),
+    sqliteSource('hostility.db', resolve(config.hostilityFile)),
+  ];
 }
 
 /** Führt einen Befehl aus; gibt den Exit-Code zurück. Ausgaben über `out`/`err`, damit es testbar ist. */

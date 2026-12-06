@@ -30,6 +30,10 @@ export interface ServerConfig {
   accountsFile: string;
   /** Datei der Feedback-Datenbank (SQLite) */
   feedbackFile: string;
+  /** Datei des Protokolls der Angriffe und Spionage (SQLite) */
+  hostilityFile: string;
+  /** so viele Tage bleiben Einträge im Protokoll der Angriffe und Spionage; 0 = unbegrenzt */
+  hostilityKeepDays: number;
   /** Gültigkeit einer Sitzung in Tagen ab der letzten Nutzung */
   sessionDays: number;
   /** gespeicherte Einträge im Änderungsprotokoll der Spielleitung */
@@ -63,6 +67,8 @@ export const DEFAULT_CONFIG: ServerConfig = {
   adminAccounts: [],
   accountsFile: 'data/accounts.db',
   feedbackFile: 'data/feedback.db',
+  hostilityFile: 'data/hostility.db',
+  hostilityKeepDays: 90,
   sessionDays: 30,
   adminLogSize: 200,
   tls: null,
@@ -167,6 +173,8 @@ export function readConfig(env: Record<string, string | undefined>): ServerConfi
     adminAccounts: adminAccountsFrom(env.ADMIN_ACCOUNTS),
     accountsFile: env.ACCOUNTS_FILE?.trim() || DEFAULT_CONFIG.accountsFile,
     feedbackFile: env.FEEDBACK_FILE?.trim() || DEFAULT_CONFIG.feedbackFile,
+    hostilityFile: env.HOSTILITY_FILE?.trim() || DEFAULT_CONFIG.hostilityFile,
+    hostilityKeepDays: intFrom(env.HOSTILITY_KEEP_DAYS, DEFAULT_CONFIG.hostilityKeepDays, 0, 36_500, 'HOSTILITY_KEEP_DAYS'),
     sessionDays: intFrom(env.SESSION_DAYS, DEFAULT_CONFIG.sessionDays, 1, 3650, 'SESSION_DAYS'),
     adminLogSize: intFrom(env.ADMIN_LOG_SIZE, DEFAULT_CONFIG.adminLogSize, 0, 100_000, 'ADMIN_LOG_SIZE'),
     tls: tlsFrom(env),

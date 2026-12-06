@@ -1,11 +1,12 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { request } from 'node:http';
 import { join } from 'node:path';
 import { WebSocket, type ClientOptions } from 'ws';
-import { CLOSE_CODE_ACCOUNT_DELETED, CLOSE_CODE_REPLACED, PROTOCOL_VERSION, type ServerMessage } from '@quadrant-reign/game-core';
+import { appendEvents, CLOSE_CODE_ACCOUNT_DELETED, CLOSE_CODE_REPLACED, PROTOCOL_VERSION, type ServerMessage } from '@quadrant-reign/game-core';
 import { AccountStore, AuthService } from '../src/accounts';
 import { FeedbackStore } from '../src/feedback';
+import { HostilityStore } from '../src/hostility';
 import { GameRoom } from '../src/room';
 import type { SecurityOptions } from '../src/security';
 import { CLOSE_CODE_POLICY, MAX_MESSAGE_BYTES, startGameServer, type GameServer, type GameServerOptions } from '../src/server';
@@ -1007,5 +1008,73 @@ describe('Feedback', () => {
     const afterTick = admin.next('ADMIN_STATE');
     server!.tickNow();
     expect((await afterTick).admin.tick).toBe(1);
+  });
+});
+
+describe('Protokoll der Angriffe und Spionage', () => {
+  const spyReport = (attackerId: string, targetId: string) =>
+    ({ type: 'SPY_REPORT', report: { attackerId, targetId, mission: 'theft', success: true, spiesSent: 5, spiesLost: 0, stolen: { credits: 100, titanium: 0 } } }) as const;
+
+  it('erfasst nach jedem Tick und jeder Aktion; nur Admins fragen ab, gefiltert und seitenweise', async () => {
+    const store = HostilityStore.open(':memory:');
+    const record = vi.spyOn(store, 'record');
+    const s = await start(60_000, {}, { hostility: store, adminEmpires: ['empire-04'] });
+    const admin = await connect();
+    await admin.join('Cap', 'collective');
+    const player = await connect();
+    const w = await player.join('Test');
+    record.mockClear();
+
+    s.tickNow();
+    expect(record).toHaveBeenCalledWith(room.matchId, room.state, expect.any(Number));
+    const result = player.next('ACTION_RESULT');
+    player.send({ type: 'ACTION', requestId: 1, action: { type: 'BUILD', empireId: w.playerId, building: 'dock', count: 1 } });
+    await result;
+    expect(record).toHaveBeenCalledTimes(2);
+
+    // Einträge wie aus der laufenden Partie (Ereignisse kommen sonst aus Spionage und Kämpfen)
+    store.record(room.matchId, appendEvents(room.state, [{ empireId: 'empire-01', payload: spyReport('empire-01', 'empire-05') }, { empireId: 'empire-02', payload: spyReport('empire-02', 'empire-04') }]), 1_000);
+
+    const all = admin.next('ADMIN_HOSTILE_LOG');
+    admin.send({ type: 'ADMIN_HOSTILE_QUERY', requestId: 3, filter: {} });
+    const page = await all;
+    expect(page.requestId).toBe(3);
+    expect(page.hasMore).toBe(false);
+    expect(page.entries.map((e) => [e.actorId, e.targetId])).toEqual([['empire-02', 'empire-04'], ['empire-01', 'empire-05']]);
+
+    const filtered = admin.next('ADMIN_HOSTILE_LOG');
+    admin.send({ type: 'ADMIN_HOSTILE_QUERY', requestId: 4, filter: { targetId: 'empire-05' }, limit: 1 });
+    expect((await filtered).entries).toMatchObject([{ actorName: expect.any(String), targetName: 'Test', stolen: { credits: 100, titanium: 0 } }]);
+
+    const older = admin.next('ADMIN_HOSTILE_LOG');
+    admin.send({ type: 'ADMIN_HOSTILE_QUERY', requestId: 5, filter: {}, limit: 1, beforeId: page.entries[1]!.id });
+    expect(await older).toEqual({ type: 'ADMIN_HOSTILE_LOG', requestId: 5, entries: [], hasMore: false });
+
+    const denied = player.next('ERROR');
+    player.send({ type: 'ADMIN_HOSTILE_QUERY', requestId: 6, filter: {} });
+    expect((await denied).code).toBe('NOT_ADMIN');
+  });
+
+  it('ein Fehler im Protokoll hält den Tick nicht auf und wird geloggt', async () => {
+    const store = HostilityStore.open(':memory:');
+    vi.spyOn(store, 'record').mockImplementation(() => {
+      throw new Error('Platte voll');
+    });
+    const logs: string[] = [];
+    const s = await start(60_000, {}, { hostility: store, log: (m) => logs.push(m) });
+    const tick = room.state.tick;
+    s.tickNow();
+    expect(room.state.tick).toBe(tick + 1);
+    expect(saves).toBe(1);
+    expect(logs).toContain('Fehler im Protokoll der Angriffe: Error: Platte voll');
+  });
+
+  it('ohne Datenbank antwortet die Abfrage mit einer leeren Liste', async () => {
+    await start(60_000, {}, { adminEmpires: ['empire-04'] });
+    const admin = await connect();
+    await admin.join('Cap', 'collective');
+    const page = admin.next('ADMIN_HOSTILE_LOG');
+    admin.send({ type: 'ADMIN_HOSTILE_QUERY', requestId: 1, filter: {} });
+    expect(await page).toEqual({ type: 'ADMIN_HOSTILE_LOG', requestId: 1, entries: [], hasMore: false });
   });
 });
