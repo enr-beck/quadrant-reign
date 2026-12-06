@@ -15,6 +15,7 @@ Every completed phase from [planning/plan.md](planning/plan.md) is a version `0.
 - **Drawbacks** are marked as such in the race selection (highlighted), in the help and in the gameplay guide, and listed after the bonuses.
 - The race selection shows at most three races per row.
 - The research view shows the duration per tier including the race modifier.
+- Five AI empire names per race (three more each), so `AI_PER_RACE` up to 5 needs no numbered names.
 - **Protocol version 8:** player views can contain the new races and ships. Server and web interface must be updated together.
 
 ### Technical

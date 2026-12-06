@@ -74,12 +74,14 @@ describe('abandonEmpire', () => {
   });
 
   it('zählt weiter, wenn alle KI-Namen der Rasse vergeben sind', () => {
-    const [a, b] = AI_EMPIRE_NAMES.collective;
-    const full = updateEmpire(state, 'empire-03', (e) => ({ ...e, name: b! }));
-    expect(freeAiEmpireName(full, 'collective')).toBe(`${a} 2`);
+    const names = AI_EMPIRE_NAMES.collective;
+    const full = createInitialState({
+      seed: 3,
+      players: names.map((name) => ({ name, race: 'collective' as const, isAI: true })),
+    });
+    expect(freeAiEmpireName(full, 'collective')).toBe(`${names[0]} 2`);
     // der eigene Name gilt nicht als belegt
-    expect(freeAiEmpireName(full, 'collective', 'empire-02')).toBe(a);
-  });
+    expect(freeAiEmpireName(full, 'collective', 'empire-02')).toBe(names[1]);  });
 
   it('wirft bei unbekanntem Imperium', () => {
     expect(() => abandonEmpire(state, 'empire-99')).toThrow();

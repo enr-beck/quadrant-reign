@@ -13,7 +13,8 @@ describe('constants', () => {
 
   it('jede Rasse hat mindestens einen KI-Namen, alle Namen sind eindeutig', () => {
     const all = RACE_IDS.flatMap((r) => AI_EMPIRE_NAMES[r]);
-    expect(RACE_IDS.every((r) => AI_EMPIRE_NAMES[r].length > 0)).toBe(true);
+    // fünf Namen je Rasse, damit z. B. AI_PER_RACE=5 ohne Zählung („Synthex 2“) auskommt
+    expect(RACE_IDS.every((r) => AI_EMPIRE_NAMES[r].length >= 5)).toBe(true);
     expect(new Set(all).size).toBe(all.length);
   });
 

@@ -635,12 +635,12 @@ export const MAX_EMPIRE_NAME_LENGTH = 40;
  * die alle Spieler gleich sehen, und werden nicht übersetzt.
  */
 export const AI_EMPIRE_NAMES: Readonly<Record<RaceId, readonly string[]>> = {
-  terran: ['Sol Concordia', 'Unio Terrae'],
-  drakonid: ['Draconis Ignis', 'Khar Vossrak'],
-  elonid: ['Elonis Umbra', 'Velathen'],
-  collective: ['Nexus Septem', 'Synthex'],
-  korund: ['Korund Altheim', 'Basaltis'],
-  lumen: ['Lumen Aeterna', 'Ordo Lucis'],
+  terran: ['Sol Concordia', 'Unio Terrae', 'Nova Atlantica', 'Foedus Proxima', 'Res Publica Vega'],
+  drakonid: ['Draconis Ignis', 'Khar Vossrak', 'Azhkar', 'Skarnath', 'Vyrm Tholgar'],
+  elonid: ['Elonis Umbra', 'Velathen', 'Sylvaris', 'Iorin Vael', 'Thalenor'],
+  collective: ['Nexus Septem', 'Synthex', 'Omikron-12', 'Matrix Delta-9', 'Axiom Prime'],
+  korund: ['Korund Altheim', 'Basaltis', 'Durgan Petra', 'Ferrum Kaldor', 'Obsidian Thrain'],
+  lumen: ['Lumen Aeterna', 'Ordo Lucis', 'Codex Solaris', 'Lux Zenith', 'Aurelion'],
 };
 
 // ---------------------------------------------------------------------------
