@@ -283,6 +283,11 @@ mark { background: var(--highlight-row); color: var(--accent-strong); border-rad
 .admin-ok { color: var(--good); }
 .admin-preview { color: var(--dim); font-size: 0.8rem; }
 .admin-log-fields { list-style: none; margin: 0; padding: 0; }
+/* Protokoll der Angriffe und Spionage: Filter nebeneinander, auf schmalen Bildschirmen untereinander */
+.hostile-filters { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 0 1rem; }
+.hostile-filters .field { margin-bottom: 0.4rem; }
+.hostile-filters select { width: 100%; }
+table.hostile-log td { vertical-align: top; }
 
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 

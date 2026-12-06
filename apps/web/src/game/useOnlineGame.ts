@@ -4,7 +4,9 @@ import {
   parseServerMessage,
   validateActionInView,
   type AdminAction,
+  type ClientMessage,
   type FeedbackContext,
+  type HostileFilter,
   type PlayerAction,
   type RaceId,
   type ValidationResult,
@@ -282,6 +284,17 @@ export function useOnlineGame(): OnlineController {
     send(socketRef.current, { type: 'ADMIN_FEEDBACK_READ', upToId });
   }, []);
 
+  const queryHostile = useCallback((filter: HostileFilter, beforeId?: number, limit?: number): number | null => {
+    const socket = socketRef.current;
+    if (stateRef.current.phase !== 'joined' || !socket || socket.readyState !== WebSocket.OPEN) return null;
+    requestIdRef.current += 1;
+    const msg: ClientMessage = { type: 'ADMIN_HOSTILE_QUERY', requestId: requestIdRef.current, filter };
+    if (beforeId !== undefined) msg.beforeId = beforeId;
+    if (limit !== undefined) msg.limit = limit;
+    socket.send(JSON.stringify(msg));
+    return requestIdRef.current;
+  }, []);
+
   // Beim Laden der Seite automatisch fortsetzen, wenn die letzte Online-Partie aktiv war;
   // beim Abbau die Verbindung schließen. (StrictMode baut im Dev-Modus einmal ab und wieder auf –
   // deshalb beides in einem Effekt, damit nach dem Neuaufbau wieder verbunden wird.)
@@ -385,7 +398,7 @@ export function useOnlineGame(): OnlineController {
     [username, state.session, accountResult, sendAccount],
   );
 
-  const { admin: isAdmin, adminView, adminLog, adminResult, adminFeedback, adminFeedbackUnread } = state;
+  const { admin: isAdmin, adminView, adminLog, adminResult, adminFeedback, adminFeedbackUnread, adminHostile } = state;
   const admin = useMemo<AdminApi | null>(
     () =>
       isAdmin
@@ -395,9 +408,10 @@ export function useOnlineGame(): OnlineController {
             lastResult: adminResult,
             send: sendAdmin,
             feedback: { entries: adminFeedback, unread: adminFeedbackUnread, markRead: markFeedbackRead },
+            hostile: { last: adminHostile, query: queryHostile },
           }
         : null,
-    [isAdmin, adminView, adminLog, adminResult, sendAdmin, adminFeedback, adminFeedbackUnread, markFeedbackRead],
+    [isAdmin, adminView, adminLog, adminResult, sendAdmin, adminFeedback, adminFeedbackUnread, markFeedbackRead, adminHostile, queryHostile],
   );
 
   const chatMessages = state.chat;

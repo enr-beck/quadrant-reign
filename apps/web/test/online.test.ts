@@ -296,4 +296,13 @@ describe('onlineReducer – Admin', () => {
     s = run([adminWelcome, msg({ type: 'ADMIN_STATE', admin: adminView, log }), welcome], s);
     expect(s).toMatchObject({ admin: false, adminView: null, adminLog: [] });
   });
+
+  it('Antwort auf eine Abfrage des Protokolls der Angriffe: nur für Admins, beim Verlust des Rechts verworfen', () => {
+    const page = msg({ type: 'ADMIN_HOSTILE_LOG', requestId: 9, entries: [], hasMore: true });
+    let s = run([connect, adminWelcome, page]);
+    expect(s.adminHostile).toEqual({ requestId: 9, entries: [], hasMore: true });
+    s = onlineReducer(s, welcome);
+    expect(s.adminHostile).toBeNull();
+    expect(run([connect, welcome, page]).adminHostile).toBeNull();
+  });
 });

@@ -11,6 +11,7 @@ import {
   summarizeSince,
   type AdminAction,
   type FeedbackEntry,
+  type HostileLogEntry,
   type ChatMessage,
   type PlayerAction,
 } from '@quadrant-reign/game-core';
@@ -20,6 +21,7 @@ import { EMPTY_CHAT_PREFS, type ChatPrefs } from '../src/game/chat';
 import { nextTurnState, type AccountApi, type AdminApi, type ChatApi, type GameApi } from '../src/game/useGame';
 import { Account } from '../src/views/Account';
 import { Admin, adminChanges, parseAdminInput } from '../src/views/Admin';
+import { HostileTable, IncomingFleets, parseHostilitySub } from '../src/views/AdminHostility';
 import { Chat } from '../src/views/Chat';
 import type { Session } from '../src/game/persistence';
 import { Galaxy } from '../src/views/Galaxy';
@@ -61,6 +63,7 @@ function midGame(): Session {
 }
 
 const NO_FEEDBACK: AdminApi['feedback'] = { entries: [], unread: 0, markRead: () => {} };
+const NO_HOSTILE: AdminApi['hostile'] = { last: null, query: () => 1 };
 
 /** Chat einer Online-Partie für Render-Tests */
 function chatApi(messages: ChatMessage[] = [], prefs: ChatPrefs = EMPTY_CHAT_PREFS): ChatApi {
@@ -449,7 +452,7 @@ describe('Ansichten rendern ohne Fehler', () => {
 
   it('Admin: Tabelle aller Imperien mit Links und Kartenbeschriftung', () => {
     const s = midGame();
-    const admin: AdminApi = { view: getAdminView(s.state), log: [], lastResult: null, send: () => 1, feedback: NO_FEEDBACK };
+    const admin: AdminApi = { view: getAdminView(s.state), log: [], lastResult: null, send: () => 1, feedback: NO_FEEDBACK, hostile: NO_HOSTILE };
     const html = renderToStaticMarkup(<Admin game={api(s, 'online', chatApi(), admin)} navigate={() => {}} />);
     for (const e of Object.values(s.state.empires)) expect(html).toContain(`href="#admin/${e.id}"`);
     expect(html).toContain('data-label="Quadranten"');
@@ -468,7 +471,7 @@ describe('Ansichten rendern ohne Fehler', () => {
       { id: 1, at: Date.UTC(2026, 11, 6, 9), tick: 3, adminId: 'empire-04', adminName: 'Cap', targetId: own.id, targetName: own.name, fields: [{ field: 'quadrants' as const, before: 597, after: 1597 }, { field: 'building' as const, id: 'dock' as const, before: 0, after: 2 }] },
       { id: 2, at: Date.UTC(2026, 11, 6, 10), tick: 4, adminId: 'empire-04', adminName: 'Cap', targetId: 'empire-99', targetName: 'Fremd', fields: [] },
     ];
-    const admin: AdminApi = { view, log, lastResult: null, send: () => 1, feedback: NO_FEEDBACK };
+    const admin: AdminApi = { view, log, lastResult: null, send: () => 1, feedback: NO_FEEDBACK, hostile: NO_HOSTILE };
     const html = renderToStaticMarkup(<Admin game={api(s, 'online', chatApi(), admin)} navigate={() => {}} sub={s.playerId} />);
     expect(html).toContain(`Admin: ${own.name}`);
     expect(html).toContain(`value="${own.quadrants}"`);
@@ -485,6 +488,70 @@ describe('Ansichten rendern ohne Fehler', () => {
     expect(overview.indexOf('Fremd')).toBeLessThan(overview.indexOf('Quadranten: 597'));
     expect(overview).toContain('keine Wertänderung');
     expect(renderToStaticMarkup(<Admin game={api(s, 'online')} navigate={() => {}} />)).toContain('Für diese Ansicht fehlen die Admin-Rechte.');
+  });
+
+  it('Admin: Angriffe & Spionage – Einstieg in der Übersicht, Seite mit Filtern, Abschnitt im Editor', () => {
+    const s = midGame();
+    const view = getAdminView(s.state);
+    const admin: AdminApi = { view, log: [], lastResult: null, send: () => 1, feedback: NO_FEEDBACK, hostile: NO_HOSTILE };
+    const game = api(s, 'online', chatApi(), admin);
+    const overview = renderToStaticMarkup(<Admin game={game} navigate={() => {}} />);
+    expect(overview).toContain('href="#admin/hostility"');
+    expect(overview).toContain('Protokoll öffnen');
+
+    const page = renderToStaticMarkup(<Admin game={game} navigate={() => {}} sub="hostility" />);
+    expect(page).toContain('Anfliegende Flotten');
+    expect(page).toContain('Keine Flotte auf dem Hinflug.');
+    // Filter: Ziel und Täter mit allen Imperien, Art mit allen vier Arten
+    for (const e of view.empires) expect(page).toContain(`<option value="${e.id}">${e.name}</option>`);
+    for (const label of ['Angriff', 'Aufklärung', 'Ressourcenraub', 'Sabotage']) expect(page).toContain(`>${label}</option>`);
+    // bis zur ersten Antwort: Ladehinweis
+    expect(page).toContain('Wird geladen …');
+
+    // Ziel aus der Adresse vorbelegt
+    const filtered = renderToStaticMarkup(<Admin game={game} navigate={() => {}} sub={`hostility/${s.playerId}`} />);
+    expect(filtered).toMatch(new RegExp(`<option value="${s.playerId}" selected="">`));
+
+    const editor = renderToStaticMarkup(<Admin game={game} navigate={() => {}} sub={s.playerId} />);
+    const own = view.empires.find((e) => e.id === s.playerId)!;
+    expect(editor).toContain(`Angriffe &amp; Spionage: ${own.name}`);
+    expect(editor).toContain(`href="#admin/hostility/${s.playerId}"`);
+
+    expect(parseHostilitySub('hostility')).toEqual({});
+    expect(parseHostilitySub('hostility/empire-02')).toEqual({ targetId: 'empire-02' });
+    expect(parseHostilitySub('empire-02')).toBeNull();
+    expect(parseHostilitySub(undefined)).toBeNull();
+  });
+
+  it('Admin: Tabelle der Angriffe und Spionage und anfliegende Flotten mit Kartenbeschriftung', () => {
+    const at = Date.UTC(2026, 11, 6, 9);
+    const entries: HostileLogEntry[] = [
+      { id: 3, at, eventId: 9, tick: 40, actorId: 'empire-01', actorName: 'Velathen', targetId: 'empire-15', targetName: 'Pseudophobia', success: true, kind: 'theft', spiesSent: 1399, spiesLost: 35, stolen: { credits: 10519, titanium: 249136 } },
+      { id: 2, at, eventId: 8, tick: 39, actorId: 'empire-02', actorName: 'Basaltis', targetId: 'empire-15', targetName: 'Pseudophobia', success: false, kind: 'attack', attackerLosses: { terranPatrolFighter: 3 }, defenderLosses: {}, quadrantsConquered: 0 },
+      { id: 1, at, eventId: 7, tick: 38, actorId: 'empire-03', actorName: 'Elonis', targetId: 'empire-15', targetName: 'Pseudophobia', success: true, kind: 'sabotage', spiesSent: 10, spiesLost: 0, destroyed: { terranLineCruiser: 2 } },
+    ];
+    const html = renderToStaticMarkup(<HostileTable entries={entries} />);
+    expect(html.indexOf('Velathen')).toBeLessThan(html.indexOf('Basaltis'));
+    expect(html).toContain('href="#admin/empire-01"');
+    expect(html).toContain('Ressourcenraub');
+    expect(html).toContain('<strong>gelungen</strong>');
+    expect(html).toContain('Beute: 10.519 Credits, 249.136 Titanium');
+    expect(html).toContain('1.399 Spione geschickt, 35 verloren');
+    expect(html).toContain('abgewehrt');
+    expect(html).toContain('Verluste Angreifer: 3× Patrouillenjäger');
+    expect(html).toContain('Verluste Verteidiger: keine');
+    expect(html).toContain('Zerstört: 2× Linienkreuzer');
+    for (const label of ['Tick', 'Art', 'Täter', 'Ziel', 'Ergebnis', 'Details']) expect(html).toContain(`data-label="${label}"`);
+
+    const view = getAdminView(midGame().state);
+    const [a, b] = view.empires;
+    const fleets = renderToStaticMarkup(
+      <IncomingFleets fleets={[{ fleetId: 4, ownerId: a!.id, targetId: b!.id, ships: { terranPatrolFighter: 5 }, ticksLeft: 7 }]} view={view} />,
+    );
+    expect(fleets).toContain(a!.name);
+    expect(fleets).toContain(`href="#admin/${b!.id}"`);
+    expect(fleets).toContain('in 7 Ticks');
+    expect(fleets).toContain('data-label="Ankunft"');
   });
 
   it('Admin: nur geänderte Felder werden gesendet', () => {
@@ -641,7 +708,7 @@ describe('Phase 28: Rückkehr und Feedback', () => {
       { id: 1, at: Date.UTC(2026, 11, 5, 9), kind: 'idea', text: 'Mehr Karten', context: { version: '0.28.0', mode: 'single', language: 'en', tick: null, race: null, view: null, screen: 'wide' }, username: null, empireId: null, empireName: null, read: true },
     ];
     let marked = 0;
-    const admin: AdminApi = { view: getAdminView(session.state), log: [], lastResult: null, send: () => 1, feedback: { entries, unread: 1, markRead: (id) => void (marked = id) } };
+    const admin: AdminApi = { view: getAdminView(session.state), log: [], lastResult: null, send: () => 1, feedback: { entries, unread: 1, markRead: (id) => void (marked = id) }, hostile: NO_HOSTILE };
     const html = renderToStaticMarkup(<Admin game={api(session, 'online', chatApi(), admin)} navigate={() => {}} />);
     expect(html).toContain('1 ungelesen');
     expect(html).toContain('Knopf verschwindet');

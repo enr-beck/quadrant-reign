@@ -13,6 +13,7 @@ import {
   type ClientMessage,
   type EmpireId,
   type FeedbackEntry,
+  type HostileLogEntry,
   type PlayerView,
   type ProtocolErrorCode,
   type RaceId,
@@ -145,6 +146,15 @@ export interface OnlineState {
   adminFeedbackUnread: number;
   /** Antwort auf das zuletzt über diese Verbindung geschickte Feedback */
   feedbackResult: FeedbackResult | null;
+  /** letzte Antwort auf eine Abfrage des Protokolls der Angriffe und Spionage (nur für Admins) */
+  adminHostile: HostilePage | null;
+}
+
+/** Eine Seite aus dem Protokoll der Angriffe und Spionage, neueste zuerst. */
+export interface HostilePage {
+  requestId: number;
+  entries: HostileLogEntry[];
+  hasMore: boolean;
 }
 
 export interface FeedbackResult {
@@ -174,6 +184,7 @@ export const INITIAL_ONLINE_STATE: OnlineState = {
   adminFeedback: [],
   adminFeedbackUnread: 0,
   feedbackResult: null,
+  adminHostile: null,
 };
 
 export type OnlineEvent =
@@ -239,6 +250,7 @@ export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineSta
             adminLog: msg.admin ? state.adminLog : [],
             adminFeedback: msg.admin ? state.adminFeedback : [],
             adminFeedbackUnread: msg.admin ? state.adminFeedbackUnread : 0,
+            adminHostile: msg.admin ? state.adminHostile : null,
           };
         case 'TICK_UPDATE':
           return { ...state, view: msg.view, nextTickAt: event.receivedAt + msg.msUntilNextTick };
@@ -268,8 +280,7 @@ export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineSta
         case 'ADMIN_FEEDBACK':
           return state.admin ? { ...state, adminFeedback: msg.entries, adminFeedbackUnread: msg.unread } : state;
         case 'ADMIN_HOSTILE_LOG':
-          // Anzeige folgt in Phase 33, AP3
-          return state;
+          return state.admin ? { ...state, adminHostile: { requestId: msg.requestId, entries: msg.entries, hasMore: msg.hasMore } } : state;
       }
     }
   }

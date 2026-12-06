@@ -211,6 +211,53 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-35-admin-editor.png`, fullPage: true });
     });
 
+    test('Admin: Angriffe & Spionage mit Einträgen passt auf den Bildschirm', async ({ page }) => {
+      const suffix = `${width}${Date.now().toString(36).slice(-3)}`;
+      const join = async (empire: string) => {
+        await page.goto('/');
+        await page.evaluate(() => window.localStorage.clear());
+        await page.reload();
+        await registerOnline(page, { empire, server: 'ws://localhost:8789', touch: true });
+      };
+      const endProtection = async () => {
+        await tab(page, 'Galaxie').tap();
+        const targets = page.locator('.panel', { hasText: 'Erreichbare Ziele' });
+        await targets.getByRole('button', { name: 'Schutz jetzt beenden' }).tap();
+        await targets.getByRole('button', { name: 'Ja, Schutz endgültig beenden' }).tap();
+        await expect(targets.getByRole('button', { name: 'Schutz jetzt beenden' })).toHaveCount(0);
+      };
+      // Ziel ohne Schutz, dann ein Täter mit Spionen und Jägern (per Admin-Editor)
+      await join(`Ziel ${suffix}`);
+      await endProtection();
+      await page.getByRole('button', { name: 'Partie verlassen' }).tap();
+      await join(`Spion ${suffix}`);
+      await endProtection();
+      await tab(page, 'Admin').tap();
+      await page.locator('table.admin-table').getByRole('link', { name: `Spion ${suffix}` }).tap();
+      await page.getByLabel('Nachtfalke', { exact: true }).fill('60');
+      await page.getByLabel('Patrouillenjäger', { exact: true }).fill('20');
+      await page.getByRole('button', { name: 'Änderungen speichern' }).tap();
+      await expect(page.getByRole('status').filter({ hasText: 'Gespeichert.' })).toBeVisible();
+      await tab(page, 'Galaxie').tap();
+      const row = page.locator('table.targets').getByRole('row').filter({ hasText: `Ziel ${suffix}` });
+      await row.getByRole('button', { name: 'Spionage' }).tap();
+      await page.getByLabel('Mission').selectOption('theft');
+      await page.getByLabel('Anzahl Spione').fill('60');
+      await page.getByRole('button', { name: 'Mission starten' }).tap();
+      await row.getByRole('button', { name: 'Angriff' }).tap();
+      await page.getByRole('row', { name: /Patrouillenjäger/ }).getByRole('button', { name: 'Alle' }).tap();
+      await page.getByRole('button', { name: 'Flotte entsenden' }).tap();
+
+      // Protokoll mit Filtern, Flotten und Einträgen als Karten
+      await tab(page, 'Admin').tap();
+      await page.getByRole('link', { name: 'Protokoll öffnen' }).tap();
+      await page.getByLabel('Täter').selectOption({ label: `Spion ${suffix}` });
+      await expect(page.locator('table.hostile-log')).toContainText('Ressourcenraub');
+      await expect(page.locator('table.hostile-fleets')).toContainText(`Ziel ${suffix}`);
+      await expectMobileLayout(page, width, 'Admin: Angriffe & Spionage');
+      await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-37-admin-angriffe.png`, fullPage: true });
+    });
+
     test('Spielanleitung passt auf den Bildschirm', async ({ page }) => {
       await page.goto('/');
       await page.evaluate(() => window.localStorage.clear());

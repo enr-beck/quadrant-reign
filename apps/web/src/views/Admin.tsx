@@ -17,6 +17,7 @@ import type { AdminApi, GameApi } from '../game/useGame';
 import type { Messages } from '../i18n/de';
 import { useI18n } from '../i18n/I18nContext';
 import { routeHash } from '../route';
+import { AdminHostility, AdminHostilityForEmpire, AdminHostilityTeaser, parseHostilitySub } from './AdminHostility';
 import type { Navigate } from '../tabs';
 
 type Field = 'credits' | 'titanium' | 'quadrants' | `building:${BuildingId}` | `ship:${ShipTypeId}`;
@@ -206,6 +207,10 @@ export function Admin({ game, navigate, sub }: { game: GameApi; navigate: Naviga
       </div>
     );
   }
+  const hostility = parseHostilitySub(sub);
+  if (hostility) {
+    return <AdminHostility key={sub} admin={admin} view={admin.view} navigate={navigate} {...(hostility.targetId ? { initialTargetId: hostility.targetId } : {})} />;
+  }
   const target = sub ? admin.view.empires.find((e) => e.id === sub) : undefined;
   if (target) return <AdminEditor key={target.id} admin={admin} empire={target} navigate={navigate} />;
   return <AdminTable admin={admin} missing={sub !== undefined} />;
@@ -264,6 +269,7 @@ function AdminTable({ admin, missing }: { admin: AdminApi; missing: boolean }) {
           </tbody>
         </table>
       </Panel>
+      {admin.view && <AdminHostilityTeaser view={admin.view} />}
       <FeedbackPanel admin={admin} />
       <Panel title={t.logTitle} wide>
         <AdminLogTable entries={admin.log} showTarget />
@@ -391,6 +397,7 @@ function AdminEditor({ admin, empire: e, navigate }: { admin: AdminApi; empire: 
           )}
         </form>
       </Panel>
+      <AdminHostilityForEmpire admin={admin} empireId={e.id} name={e.name} />
       <Panel title={t.logTitleEmpire(e.name)} wide>
         <AdminLogTable entries={admin.log.filter((entry) => entry.targetId === e.id)} showTarget={false} />
       </Panel>

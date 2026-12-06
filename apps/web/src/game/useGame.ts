@@ -11,12 +11,13 @@ import {
   type ChatMessage,
   type EmpireId,
   type FeedbackEntry,
+  type HostileFilter,
   type PlayerAction,
   type PlayerView,
   type ValidationResult,
 } from '@quadrant-reign/game-core';
 import type { ChatPrefs } from './chat';
-import type { AccountResult } from './online';
+import type { AccountResult, HostilePage } from './online';
 import { clearSession, loadSession, migrateLegacyKeys, saveSession, type AutoTickSeconds, type LoadResult, type Session } from './persistence';
 import { createSession, type NewGameOptions } from './setup';
 
@@ -79,6 +80,12 @@ export interface AdminApi {
     unread: number;
     /** bis einschließlich dieser ID als gelesen markieren */
     markRead: (upToId: number) => void;
+  };
+  /** Protokoll der Angriffe und Spionage: Abfrage und letzte Antwort des Servers */
+  hostile: {
+    last: HostilePage | null;
+    /** Liefert die Anfrage-Nummer oder null ohne Verbindung */
+    query: (filter: HostileFilter, beforeId?: number, limit?: number) => number | null;
   };
 }
 

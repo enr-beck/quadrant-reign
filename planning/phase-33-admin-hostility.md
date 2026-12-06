@@ -65,8 +65,8 @@ Heute geht das nur von Hand über `state.events` in `data/game.json`. Das hat dr
 ## Arbeitspakete
 - [x] AP1 – game-core: Typ `HostileLogEntry`, `getHostileActions`, anfliegende Flotten in `getAdminView`, Protokoll 13 (`ADMIN_HOSTILE_QUERY`, `ADMIN_HOSTILE_LOG`, Parser); Tests
 - [x] AP2 – Server: `hostility.db` (Tabelle, Indizes, `HOSTILITY_FILE`, `HOSTILITY_KEEP_DAYS`), Erfassung nach Aktion und Tick, Abgleich mit dem Spielstand beim Start, stündliches Aufräumen, Sicherungen, Anfrage mit Filtern und Seiten, Admin-Prüfung; Tests (auch Abgleich nach simuliertem Absturz)
-- [ ] AP3 – Web: Bereich „Angriffe & Spionage“, Filter, Nachladen, anfliegende Flotten, Abschnitt im Editor, Texte, Styles
-- [ ] AP4 – Tests: Render- und Reducer-Tests, Playwright (Desktop und `mobile.spec.ts`), Screenshots prüfen
+- [x] AP3 – Web: Bereich „Angriffe & Spionage“, Filter, Nachladen, anfliegende Flotten, Abschnitt im Editor, Texte, Styles
+- [x] AP4 – Tests: Render- und Reducer-Tests, Playwright (Desktop und `mobile.spec.ts`), Screenshots prüfen
 - [ ] AP5 – Version 0.33.0, Changelog, Neuigkeiten, Plan (README schon in AP2)
 
 ## Statuslog
@@ -77,6 +77,7 @@ Heute geht das nur von Hand über `state.events` in `data/game.json`. Das hat dr
 | 2026-12-06 | Freigabe (90 Tage, KI mitprotokollieren), als Phase 33 vorgezogen | – | – |
 | 2026-12-06 | AP1 – game-core: `getHostileActions`, `matchesHostileFilter`, `incomingFleets`, Protokoll 13 | ✅ | core 392, server 119, web 185; E2E 109 bestanden, Build ✅ |
 | 2026-12-06 | AP2 – Server: `hostility.db`, Erfassung, Abgleich, Aufräumen, Sicherungen, Abfrage; README | ✅ | core 392, server 133, web 185; E2E 109 bestanden, Build ✅ |
+| 2026-12-06 | AP3/AP4 – Web: Seite „Angriffe & Spionage“, Abschnitt im Editor, Einstieg in der Übersicht; Tests | ✅ | core 392, server 133, web 194; E2E 114 bestanden, Build ✅ |
 
 ## Implementierungsnotizen
 - **AP1:** Neue Datei `game-core/src/hostility.ts`:
@@ -106,6 +107,22 @@ Heute geht das nur von Hand über `state.events` in `data/game.json`. Das hat dr
 - **AP2 – Start mit Kopie geprüft:**
   - Der aktuelle `apps/server/data/game.json` stammt noch aus der Zeit vor 0.32 und gilt als inkompatibel (Rassen-IDs). Er wird wie vorgesehen beiseitegelegt; das ist nicht Folge dieser Phase.
   - Mit einer neuen Partie startet der Server, und die `matchId` bleibt über einen Neustart erhalten.
+
+- **AP3 – Web:**
+  - `views/AdminHostility.tsx`: Seite unter `#admin/hostility`, mit vorbelegtem Ziel unter `#admin/hostility/<id>`.
+    - Filter Ziel, Täter und Art.
+    - Darüber die anfliegenden Flotten, nach dem Filter gefiltert.
+    - Darunter das Protokoll mit „Ältere laden“.
+  - Im Editor stehen die letzten 10 Einträge, in denen das Imperium Täter oder Ziel ist, mit Link zur Seite. In der Übersicht ist ein Einstiegskasten mit der Zahl der anfliegenden Flotten.
+  - `game/hostility.ts`:
+    - `applyHostilePage` führt Antworten zusammen: `reset`, `more`, `refresh`. Bei `refresh` kommt nur Neueres oben dazu. Bei einer Lücke (mehr als eine Seite neu) beginnt die Liste neu.
+    - `useHostileLog` fragt bei Filterwechsel und bei jedem Tick an, höchstens eine Anfrage gleichzeitig.
+    - Der Reducer hält nur die letzte Antwort (`adminHostile`); jede Liste erkennt ihre eigene an der Anfrage-Nummer.
+  - **Auswahlfelder:** Beschriftung über `htmlFor` statt umschließendem `label`. Sonst gehören alle Optionen zum Namen des Felds („ZielAlleDraconis…“), wie der Browser-Test zeigte.
+- **AP4 – Browser-Tests:**
+  - Ein Ziel beendet den Anfängerschutz und verlässt die Partie. Ein Täter beendet den Schutz, bekommt per Admin-Editor Spione und Jäger, stiehlt und greift an.
+  - Geprüft wird beides: auf dem Desktop mit Filtern und Editor-Link, auf dem Smartphone mit Layoutprüfung und Screenshot.
+  - Der Admin-Testserver hat dafür jetzt 32 statt 16 Plätze (`ADMIN_SERVER_PLAYERS` in `playwright.config.ts`).
 
 ## Offene Punkte
 - ~~**Freigabe**~~ – erteilt am 2026-12-06: 90 Tage Aufbewahrung, kein voller Aufklärungsbericht, KI-Aktionen werden mitprotokolliert.

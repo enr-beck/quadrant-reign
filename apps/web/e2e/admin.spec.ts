@@ -94,3 +94,71 @@ test('Admin-Reiter fehlt ohne Admin-Recht und im Einzelspiel', async ({ page }) 
   await expect(tab(page, 'Kommandozentrale')).toBeVisible();
   await expect(tab(page, 'Admin')).toHaveCount(0);
 });
+
+test('Admin: Angriffe & Spionage – Protokoll mit Täter und Ziel, anfliegende Flotten, Filter', async ({ page }) => {
+  // Ziel: beendet seinen Anfängerschutz und verlässt die Partie (das Imperium bleibt)
+  const targetName = `Ziel ${Date.now().toString(36).slice(-4)}`;
+  const actorName = `Spion ${Date.now().toString(36).slice(-4)}`;
+  await joinAdminServer(page, targetName);
+  const endProtection = async () => {
+    await tab(page, 'Galaxie').click();
+    const targets = page.locator('.panel', { hasText: 'Erreichbare Ziele' });
+    await targets.getByRole('button', { name: 'Schutz jetzt beenden' }).click();
+    await targets.getByRole('button', { name: 'Ja, Schutz endgültig beenden' }).click();
+    await expect(targets.getByRole('button', { name: 'Schutz jetzt beenden' })).toHaveCount(0);
+  };
+  await endProtection();
+  await page.getByRole('button', { name: 'Partie verlassen' }).click();
+
+  // Täter: Schutz beenden, per Admin-Editor Spione und Jäger geben
+  await joinAdminServer(page, actorName);
+  await endProtection();
+  await tab(page, 'Admin').click();
+  await page.locator('table.admin-table').getByRole('link', { name: actorName }).click();
+  await page.getByLabel('Nachtfalke', { exact: true }).fill('60');
+  await page.getByLabel('Patrouillenjäger', { exact: true }).fill('20');
+  await page.getByRole('button', { name: 'Änderungen speichern' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Gespeichert.' })).toBeVisible();
+
+  // Ressourcenraub und Angriff auf das Ziel
+  await tab(page, 'Galaxie').click();
+  const row = page.locator('table.targets').getByRole('row').filter({ hasText: targetName });
+  await row.getByRole('button', { name: 'Spionage' }).click();
+  await page.getByLabel('Mission').selectOption('theft');
+  await page.getByLabel('Anzahl Spione').fill('60');
+  await page.getByRole('button', { name: 'Mission starten' }).click();
+  await row.getByRole('button', { name: 'Angriff' }).click();
+  await page.getByRole('row', { name: /Patrouillenjäger/ }).getByRole('button', { name: 'Alle' }).click();
+  await page.getByRole('button', { name: 'Flotte entsenden' }).click();
+
+  // Übersicht → Protokoll: Raub mit Täter und Ziel, Flotte im Anflug
+  await tab(page, 'Admin').click();
+  await expect(page.getByText(/\d+ im Anflug/)).toBeVisible();
+  await page.getByRole('link', { name: 'Protokoll öffnen' }).click();
+  await expect(page).toHaveURL(/#admin\/hostility$/);
+  const log = page.locator('table.hostile-log');
+  const theft = log.getByRole('row').filter({ hasText: 'Ressourcenraub' }).filter({ hasText: actorName });
+  await expect(theft).toContainText(targetName);
+  await expect(theft).toContainText(/60 Spione geschickt/);
+  const fleets = page.locator('table.hostile-fleets');
+  await expect(fleets.getByRole('row').filter({ hasText: actorName })).toContainText(targetName);
+  await expect(fleets.getByRole('row').filter({ hasText: actorName })).toContainText('20× Patrouillenjäger');
+  await page.screenshot({ path: 'e2e-screenshots/63-admin-angriffe.png', fullPage: true });
+
+  // Filter: Ziel passt, Art „Angriff“ hat (noch) keinen Eintrag – der Kampf kommt erst bei Ankunft
+  await page.getByLabel('Ziel').selectOption({ label: targetName });
+  await expect(theft).toBeVisible();
+  await expect(fleets.getByRole('row')).toHaveCount(2);
+  await page.getByLabel('Art').selectOption('attack');
+  await expect(page.getByText('Keine passenden Einträge.')).toBeVisible();
+
+  // Editor des Ziels: Abschnitt mit dem Raub, Link zur gefilterten Seite
+  await page.getByRole('link', { name: 'Alle Imperien' }).click();
+  await page.locator('table.admin-table').getByRole('link', { name: targetName }).click();
+  await expect(page.getByRole('heading', { name: `Angriffe & Spionage: ${targetName}` })).toBeVisible();
+  await expect(page.locator('table.hostile-log').getByRole('row').filter({ hasText: actorName })).toContainText('Ressourcenraub');
+  await page.getByRole('link', { name: `Alle Angriffe und Spionage gegen ${targetName}` }).click();
+  await expect(page).toHaveURL(/#admin\/hostility\/empire-\d+$/);
+  await expect(page.getByLabel('Ziel')).toHaveValue(/empire-\d+/);
+  await expect(page.locator('table.hostile-log').getByRole('row').filter({ hasText: actorName })).toBeVisible();
+});
