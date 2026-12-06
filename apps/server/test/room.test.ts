@@ -122,6 +122,56 @@ describe('aiPlayers', () => {
   });
 });
 
+describe('GameRoom – KI je Rasse ergänzen', () => {
+  const aiByRace = (r: GameRoom) => {
+    const counts: Record<string, string[]> = {};
+    for (const e of Object.values(r.state.empires)) if (e.isAI) (counts[e.race] ??= []).push(e.name);
+    return counts;
+  };
+
+  it('ergänzt fehlende KI je Rasse mit freien Namen, als Späteinsteiger, ohne Spielerplätze zu belegen', () => {
+    const r = room(1);
+    for (let i = 0; i < 10; i++) r.tick();
+    // Ein Mensch der Rasse zählt nicht als KI
+    expect(r.join('Mensch', 'collective').ok).toBe(true);
+    const added = r.ensureAiPerRace(2);
+    expect(added.map((a) => [a.race, a.name])).toEqual([
+      ['terran', 'Unio Terrae'],
+      ['drakonid', 'Khar Vossrak'],
+      ['elonid', 'Velathen'],
+      ['collective', 'Nexus Septem'],
+      ['collective', 'Synthex'],
+    ]);
+    expect(aiByRace(r)).toEqual({
+      terran: ['Sol Concordia', 'Unio Terrae'],
+      drakonid: ['Draconis Ignis', 'Khar Vossrak'],
+      elonid: ['Elonis Umbra', 'Velathen'],
+      collective: ['Nexus Septem', 'Synthex'],
+    });
+    const newcomer = r.state.empires[added[0]!.empireId]!;
+    expect(newcomer.protectedUntilTick).toBeGreaterThan(r.state.tick);
+    expect(r.playerIds()).toHaveLength(1);
+    // Die neuen KI-Imperien spielen mit
+    expect(() => r.tick()).not.toThrow();
+  });
+
+  it('ändert nichts, wenn genug KI da ist; 0 ist aus', () => {
+    const r = room();
+    expect(r.ensureAiPerRace(0)).toEqual([]);
+    expect(r.ensureAiPerRace(1)).toHaveLength(1); // nur das Kollektiv fehlte
+    expect(r.ensureAiPerRace(1)).toEqual([]);
+    expect(Object.keys(r.state.empires)).toHaveLength(4);
+  });
+
+  it('bleibt nach Speichern und Laden erhalten', () => {
+    const r = room();
+    r.ensureAiPerRace(2);
+    const loaded = GameRoom.fromSnapshot(JSON.parse(JSON.stringify(r.snapshot())), options());
+    expect(Object.keys(loaded.state.empires)).toHaveLength(8);
+    expect(loaded.ensureAiPerRace(2)).toEqual([]);
+  });
+});
+
 describe('Speichern und Laden', () => {
   let dir: string | null = null;
   const tempFile = () => {
@@ -238,6 +288,8 @@ describe('readConfig', () => {
     expect(() => readConfig({ PORT: 'abc' })).toThrow(/PORT/);
     expect(() => readConfig({ TICK_SECONDS: '0' })).toThrow(/TICK_SECONDS/);
     expect(() => readConfig({ AI_OPPONENTS: '1.5' })).toThrow(/AI_OPPONENTS/);
+    expect(readConfig({ AI_PER_RACE: '2' }).aiPerRace).toBe(2);
+    expect(() => readConfig({ AI_PER_RACE: '6' })).toThrow(/AI_PER_RACE/);
     expect(() => readConfig({ MESSAGES_PER_SECOND: '0' })).toThrow(/MESSAGES_PER_SECOND/);
     expect(() => readConfig({ TRUST_PROXY: 'vielleicht' })).toThrow(/TRUST_PROXY/);
     expect(() => readConfig({ CHAT_BURST: '0' })).toThrow(/CHAT_BURST/);

@@ -78,7 +78,8 @@ The server is configured through environment variables. The full list is in [`ap
 | `PORT` / `HOST` | `8787` / all interfaces | server address |
 | `TICK_SECONDS` | `30` | seconds per tick |
 | `DATA_FILE` | `data/game.json` | save file |
-| `AI_OPPONENTS` / `MAX_PLAYERS` | `3` / `8` | AI opponents and player limit |
+| `AI_OPPONENTS` / `MAX_PLAYERS` | `3` / `8` | AI opponents in a new game and limit of human players |
+| `AI_PER_RACE` | `0` (off) | at least this many AI empires per race; missing ones are added on start, also to a running game |
 | `SEED` | random | seed for a reproducible game |
 | `ALLOWED_ORIGINS` | localhost only | allowed origins of the web page |
 | `TLS_CERT_FILE` / `TLS_KEY_FILE` | – | TLS in the server itself (`wss://`) |

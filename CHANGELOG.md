@@ -12,6 +12,7 @@ Every completed phase from [planning/plan.md](planning/plan.md) is a version `0.
   - **Download my data:** a JSON file with everything the server stores about the account (account, sign-ins, your empire as you see it, your chat messages, game master changes to your empire). No password or session hashes.
   - **Delete account** with password and a second confirmation. The account and all sessions are deleted and the username becomes free again. The AI takes over the empire under an AI name, the player's chat messages are removed, and the admin change log shows the new name. Other devices of the account are signed out and return to the start screen.
 - **Operator password reset:** `npm run accounts -- reset-password <username>` prints a random temporary password and ends all sessions of the account. It uses the same `ACCOUNTS_FILE` as the server and works while the server is running.
+- **Server: `AI_PER_RACE`** (0–5, default 0 = off): on start, the server adds AI empires until every race has at least that many, also to a running game. They join like late players (catch-up quadrants, capital, longer newbie protection), take free AI names and don't count towards `MAX_PLAYERS`.
 
 ### Changed
 - **Protocol version 7:** new client messages `CHANGE_PASSWORD`, `EXPORT_DATA` and `DELETE_ACCOUNT`, answered by `ACCOUNT_RESULT` (with `export` for the data export); new error code `NOT_AUTHENTICATED`; close code `4001` when the account was deleted on another device. Server and web interface must be updated together.

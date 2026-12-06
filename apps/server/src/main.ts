@@ -3,7 +3,7 @@
  *   npm run server            (aus dem Wurzelverzeichnis)
  *   npm run accounts -- reset-password <Name>   (Passwort zurücksetzen, siehe accountsCli.ts)
  * Umgebungsvariablen (Übersicht in planning/phase-06-server-security.md):
- *   Spiel:      PORT, HOST, TICK_SECONDS, DATA_FILE, AI_OPPONENTS, MAX_PLAYERS, SEED, CHAT_HISTORY
+ *   Spiel:      PORT, HOST, TICK_SECONDS, DATA_FILE, AI_OPPONENTS, AI_PER_RACE, MAX_PLAYERS, SEED, CHAT_HISTORY
  *   Konten:     ACCOUNTS_FILE, SESSION_DAYS
  *   Admin:      ADMIN_EMPIRES (kommagetrennte Imperiums-IDs, z. B. empire-04), ADMIN_ACCOUNTS (Benutzernamen), ADMIN_LOG_SIZE
  *   Sicherheit: ALLOWED_ORIGINS, TRUST_PROXY, MAX_CONNECTIONS, MAX_CONNECTIONS_PER_IP, MESSAGES_PER_SECOND,
@@ -48,6 +48,13 @@ async function main(): Promise<void> {
     room = GameRoom.create(seed, config.aiOpponents, roomOptions);
     saveSnapshot(dataFile, room.snapshot());
     log(`Neue Partie angelegt (Seed ${seed}, ${config.aiOpponents} KI-Gegner)`);
+  }
+  if (config.aiPerRace > 0) {
+    const added = room.ensureAiPerRace(config.aiPerRace);
+    if (added.length > 0) {
+      saveSnapshot(dataFile, room.snapshot());
+      log(`KI-Imperien ergänzt (${config.aiPerRace} je Rasse): ${added.map((a) => `${a.name} (${a.empireId}, ${a.race})`).join(', ')}`);
+    }
   }
 
   const accountsFile = resolve(config.accountsFile);

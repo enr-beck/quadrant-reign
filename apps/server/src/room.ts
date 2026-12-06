@@ -11,6 +11,7 @@ import {
   advanceTick,
   applyAction,
   createInitialState,
+  freeAiEmpireName,
   getAdminView,
   getPlayerView,
   migrateState,
@@ -149,6 +150,25 @@ export class GameRoom {
   /** IDs aller menschlichen Imperien. */
   playerIds(): EmpireId[] {
     return this.players.map((p) => p.empireId);
+  }
+
+  /**
+   * Ergänzt KI-Imperien, bis jede Rasse mindestens `perRace` davon hat (Reihenfolge RACE_IDS).
+   * Sie treten wie späte Spieler bei (Ausgleich aus addEmpire) und zählen nicht gegen maxPlayers.
+   * Gibt die neuen Imperien zurück; ohne fehlende KI ändert sich nichts.
+   */
+  ensureAiPerRace(perRace: number): { empireId: EmpireId; name: string; race: RaceId }[] {
+    const added: { empireId: EmpireId; name: string; race: RaceId }[] = [];
+    for (const race of RACE_IDS) {
+      const present = Object.values(this.gameState.empires).filter((e) => e.isAI && e.race === race).length;
+      for (let i = present; i < perRace; i++) {
+        const name = freeAiEmpireName(this.gameState, race);
+        const { state, empireId } = addEmpire(this.gameState, { name, race, isAI: true });
+        this.gameState = state;
+        added.push({ empireId, name, race });
+      }
+    }
+    return added;
   }
 
   /** Spieler zu einem Token (nur Imperien ohne Konto). */

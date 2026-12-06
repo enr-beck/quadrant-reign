@@ -14,6 +14,8 @@ export interface ServerConfig {
   tickSeconds: number;
   dataFile: string;
   aiOpponents: number;
+  /** Mindestzahl an KI-Imperien je Rasse; fehlende kommen beim Start dazu (0 = aus) */
+  aiPerRace: number;
   maxPlayers: number;
   /** gespeicherte Chatnachrichten je Partie */
   chatHistory: number;
@@ -40,6 +42,7 @@ export const DEFAULT_CONFIG: ServerConfig = {
   tickSeconds: 30,
   dataFile: 'data/game.json',
   aiOpponents: 3,
+  aiPerRace: 0,
   maxPlayers: 8,
   chatHistory: 100,
   seed: null,
@@ -132,6 +135,7 @@ export function readConfig(env: Record<string, string | undefined>): ServerConfi
     tickSeconds: intFrom(env.TICK_SECONDS, DEFAULT_CONFIG.tickSeconds, 1, 86_400, 'TICK_SECONDS'),
     dataFile: env.DATA_FILE?.trim() || DEFAULT_CONFIG.dataFile,
     aiOpponents: intFrom(env.AI_OPPONENTS, DEFAULT_CONFIG.aiOpponents, 1, 12, 'AI_OPPONENTS'),
+    aiPerRace: intFrom(env.AI_PER_RACE, DEFAULT_CONFIG.aiPerRace, 0, 5, 'AI_PER_RACE'),
     maxPlayers: intFrom(env.MAX_PLAYERS, DEFAULT_CONFIG.maxPlayers, 1, 64, 'MAX_PLAYERS'),
     chatHistory: intFrom(env.CHAT_HISTORY, DEFAULT_CONFIG.chatHistory, 0, 10_000, 'CHAT_HISTORY'),
     seed: env.SEED?.trim() ? intFrom(env.SEED, 0, 0, 2 ** 32 - 1, 'SEED') : null,
