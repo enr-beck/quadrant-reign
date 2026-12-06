@@ -56,6 +56,7 @@ Das Spiel ist online, aber noch ohne Tester. Diese Phase soll Spieler zum Wieder
 - **Server:** Konto und Imperium hängt der Server aus der Verbindung an, nie aus der Nachricht. Kontolöschung anonymisiert das Feedback; der Export (Format 2) enthält es.
 - **Fix:** `broadcastAdmin` brach ab, wenn nur `ADMIN_ACCOUNTS` (ohne `ADMIN_EMPIRES`) gesetzt war – Admins per Konto bekamen nach Ticks keine Admin-Sicht.
 - **Testserver:** `playwright.config.ts` setzt eigene temporäre `FEEDBACK_FILE`, damit Browser-Tests nie in `data/feedback.db` schreiben.
+- **Nach dem Release (CI rot auf WebKit):** `loadSession` schrieb den Spielstand, während die Startseite noch lud; diese startete die Partie und überschrieb die zurückgesetzte Lesemarke vor dem Reload. `loadSession` wartet jetzt, bis die Seite fertig ist. Zusätzlich übernimmt `useAway` beim Registrieren des `visibilitychange`-Listeners den aktuellen Sichtbarkeitsstand (Absicherung, falls die Seite zwischen Rendern und Effekt sichtbar wird). Der Layout-Check unter der Zusammenfassung wartet, bis das Diagramm seine Breite gemessen hat.
 - **Smartphone:** `textarea` steht jetzt in der Grundregel für Formularelemente; so gilt die 16-px-Regel für Touch-Geräte auch dort (iOS zoomt sonst hinein).
 
 ## Offene Punkte

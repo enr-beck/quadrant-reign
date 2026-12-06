@@ -1,15 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
-import { AWAY_KEY } from '../src/game/away';
-import { attackedSession, loadSession } from './fixtures';
+import { attackedSession, loadSession, REWOUND_SEEN_MARKER } from './fixtures';
 import { registerOnline } from './online-helpers';
 
 const tab = (page: Page, name: string) => page.getByRole('navigation', { name: 'Ansichten' }).getByRole('button', { name, exact: true });
-
-/** Lesemarke auf den Anfang der Partie zurücksetzen: beim Neuladen gilt alles als verpasst. */
-async function rewindSeenMarker(page: Page) {
-  await page.evaluate((key) => localStorage.setItem(key, JSON.stringify({ local: { tick: 0, eventId: -1 } })), AWAY_KEY);
-  await page.reload();
-}
 
 test('Während du weg warst: Zusammenfassung nach dem Zurückkehren, Bericht öffnen, schließen', async ({ page }) => {
   const { session, enemyName } = attackedSession();
@@ -18,7 +11,8 @@ test('Während du weg warst: Zusammenfassung nach dem Zurückkehren, Bericht öf
   await expect(tab(page, 'Berichte')).toBeVisible();
   await expect(page.locator('.away')).toHaveCount(0);
 
-  await rewindSeenMarker(page);
+  // Mit Lesemarke vom Anfang der Partie neu öffnen
+  await loadSession(page, session, REWOUND_SEEN_MARKER);
   const away = page.getByRole('region', { name: 'Während du weg warst' });
   await expect(away).toBeVisible();
   await expect(away).toContainText('1× angegriffen');

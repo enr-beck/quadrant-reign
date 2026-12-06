@@ -1,7 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { E2E_PASSWORD, registerOnline } from './online-helpers';
-import { AWAY_KEY } from '../src/game/away';
-import { attackedSession, loadSession } from './fixtures';
+import { attackedSession, loadSession, REWOUND_SEEN_MARKER } from './fixtures';
 
 /**
  * Smartphone-Ansicht (Projekt „mobile“ in playwright.config.ts: Chromium mit Pixel-7-Profil, Touch).
@@ -239,13 +238,10 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
     });
 
     test('Rückkehr-Zusammenfassung und Feedback-Dialog passen auf den Bildschirm', async ({ page }) => {
-      await loadSession(page, attackedSession().session);
-      await expect(tab(page, 'Berichte')).toBeVisible();
-      // Lesemarke auf den Anfang: beim Neuladen gilt alles als verpasst
-      await page.evaluate((key) => localStorage.setItem(key, JSON.stringify({ local: { tick: 0, eventId: -1 } })), AWAY_KEY);
-      await page.reload();
+      await loadSession(page, attackedSession().session, REWOUND_SEEN_MARKER);
       await expect(page.getByRole('region', { name: 'Während du weg warst' })).toBeVisible();
-      await expectMobileLayout(page, width, 'Während du weg warst');
+      // Das Diagramm darunter startet mit einer Standardbreite und misst sich erst danach (ResizeObserver)
+      await expect(() => expectMobileLayout(page, width, 'Während du weg warst')).toPass({ timeout: 5_000 });
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-38-weg.png` });
       await page.getByRole('button', { name: 'Feedback', exact: true }).tap();
       const dialog = page.getByRole('dialog', { name: 'Feedback an die Entwickler' });

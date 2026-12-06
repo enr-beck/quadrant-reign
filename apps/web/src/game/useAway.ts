@@ -35,6 +35,8 @@ export function useAway(game: GameApi | null): AwayController {
       setVisible(now);
     };
     document.addEventListener('visibilitychange', onChange);
+    // Zwischen erstem Rendern und diesem Effekt kann die Seite sichtbar geworden sein (WebKit beim Laden)
+    if (pageVisible()) setVisible(true);
     return () => document.removeEventListener('visibilitychange', onChange);
   }, []);
 

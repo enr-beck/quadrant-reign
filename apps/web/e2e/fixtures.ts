@@ -8,6 +8,7 @@ import {
   SHIPS,
   updateEmpire,
 } from '@quadrant-reign/game-core';
+import { AWAY_KEY } from '../src/game/away';
 import { SAVE_KEY } from '../src/game/persistence';
 import { createSession } from '../src/game/setup';
 
@@ -32,15 +33,24 @@ export function attackedSession() {
   return { session: { ...s, state }, enemyName: state.empires[enemy]!.name, combatTick: state.tick };
 }
 
-/** Lädt eine Sitzung als Spielstand und öffnet das Spiel damit. */
-export async function loadSession(page: Page, session: unknown) {
+/**
+ * Lädt eine Sitzung als Spielstand und öffnet das Spiel damit. `extra` legt weitere localStorage-Einträge
+ * vor dem Start der App ab (z. B. eine Lesemarke), damit die App sie nicht vorher überschreibt.
+ */
+export async function loadSession(page: Page, session: unknown, extra: Record<string, string> = {}) {
   await page.goto('/');
+  // Erst schreiben, wenn die Seite fertig geladen hat (Startbildschirm oder Spiel): sonst liest ihr noch laufender Ladevorgang den
+  // neuen Spielstand, startet ihn und überschreibt dabei die Einträge aus `extra` (z. B. die Lesemarke)
+  await page.getByRole('button', { name: 'Spiel starten' }).or(page.getByRole('navigation', { name: 'Ansichten' })).waitFor();
   await page.evaluate(
-    ([key, value]) => {
+    (entries) => {
       localStorage.clear();
-      localStorage.setItem(key!, value!);
+      for (const [key, value] of entries) localStorage.setItem(key!, value!);
     },
-    [SAVE_KEY, JSON.stringify({ format: 1, savedAt: 0, session })],
+    [[SAVE_KEY, JSON.stringify({ format: 1, savedAt: 0, session })], ...Object.entries(extra)],
   );
   await page.reload();
 }
+
+/** Lesemarke am Anfang der Partie: beim Öffnen gilt alles als verpasst („Während du weg warst“). */
+export const REWOUND_SEEN_MARKER = { [AWAY_KEY]: JSON.stringify({ local: { tick: 0, eventId: -1 } }) };
