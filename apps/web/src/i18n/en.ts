@@ -140,6 +140,10 @@ export const en: Messages = {
     NO_SPY_ACTIONS_LEFT: 'No spy actions left this tick',
     INVALID_VALUE: 'Whole numbers from 0 (quadrants from 1) up to 1 trillion only',
     NO_CHANGES: 'No changes',
+    UNKNOWN_QUEUE_ORDER: 'Unknown order',
+    QUEUE_FULL: 'The queue is full',
+    QUEUE_ENTRY_NOT_FOUND: 'This entry no longer exists',
+    QUEUE_CANNOT_MOVE: 'Cannot move further',
   },
 
   online: {
@@ -197,6 +201,8 @@ export const en: Messages = {
     spyIncidentRepelled: (mission: string, attacker: string | null) =>
       attacker ? `${mission} by ${attacker} repelled` : `${mission} repelled`,
     adminAdjusted: 'The game admin has adjusted your empire',
+    queueStarted: (what: string) => `Queue: ${what} started`,
+    queueDropped: (what: string, reason: string) => `Queue: ${what} dropped – ${reason}`,
   },
 
   app: {
@@ -381,6 +387,15 @@ export const en: Messages = {
           'From tier 2 on, research needs prerequisites. Only one research runs at a time.',
         ],
       },
+      queues: {
+        title: 'Queues',
+        body: (v: HelpValues) => [
+          `Facilities, ships, quadrants and research each have a queue with up to ${v.queueMax} entries. “Queue” adds an order at the end.`,
+          'At the end of each tick, the first entry starts as soon as resources, free quadrants and ship capacity allow. Only then is it paid; costs and build times are the same as when building directly. If there is enough for several entries, they start one after another in the same tick.',
+          'Entries start strictly in order: while the first one waits, all behind it wait too. The arrows change the order, ✕ removes an entry.',
+          'Quadrants come first, so new facilities have room right away. A research starts as soon as the running one is done. If a queued research can never start (maximum level reached or prerequisite missing), it is dropped; you see this in your events.',
+        ],
+      },
       espionage: {
         title: 'Espionage & sabotage',
         body: (v: HelpValues) => [
@@ -465,6 +480,25 @@ export const en: Messages = {
     home: 'In home sector:',
     recent: 'Recent events',
     noEvents: 'No events yet.',
+  },
+
+  queue: {
+    titles: {
+      building: 'Queue: facilities',
+      ship: 'Queue: ships',
+      annex: 'Queue: quadrants',
+      research: 'Queue: research',
+    },
+    add: 'Queue',
+    fill: (n: N, max: N) => `${n} of ${max}`,
+    empty: 'Nothing queued.',
+    annexEntry: (n: N) => `${n} quadrant(s)`,
+    waiting: (reason: string) => `waiting: ${reason}`,
+    next: 'starts with the next tick',
+    up: (what: string) => `Move ${what} up`,
+    down: (what: string) => `Move ${what} down`,
+    remove: (what: string) => `Remove ${what}`,
+    note: 'Entries start in order at the end of a tick, as soon as resources and room allow. They are paid only when they start.',
   },
 
   inProgress: {
@@ -716,6 +750,14 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.25.0': {
+        title: 'Queues',
+        items: [
+          added('Facilities, ships, quadrants and research each have a queue with up to 10 entries. “Queue” plans an order ahead.'),
+          added('Queued orders start in order as soon as resources and room allow, and are paid only then. The next research begins as soon as the running one is done.'),
+          added('Entries can be moved and removed; the first one shows what it is waiting for.'),
+        ],
+      },
       '0.24.0': {
         title: 'Accounts for online games',
         items: [

@@ -3,10 +3,10 @@
  * Reine Typen und Strukturprüfung – keine Netzwerkbibliothek.
  */
 import { MAX_EMPIRE_NAME_LENGTH } from './constants';
-import type { AdminAction, AdminEmpireChanges, AdminLogEntry, AdminView, EmpireId, PlayerAction, PlayerView, RaceId, ShipCounts, ValidationResult } from './types';
+import type { AdminAction, AdminEmpireChanges, AdminLogEntry, AdminView, EmpireId, PlayerAction, PlayerView, QueuedOrder, RaceId, ShipCounts, ValidationResult } from './types';
 
 /** Wird bei inkompatiblen Änderungen am Protokoll oder an der PlayerView erhöht. */
-export const PROTOCOL_VERSION = 5;
+export const PROTOCOL_VERSION = 6;
 
 /** Längste Chatnachricht in Zeichen (nach dem Bereinigen). */
 export const MAX_CHAT_MESSAGE_LENGTH = 300;
@@ -218,6 +218,33 @@ export function parseAction(value: unknown): PlayerAction | null {
       return isString(value.side) && isFiniteNumber(value.count)
         ? { type: 'TRADE', empireId, side: value.side as never, count: value.count }
         : null;
+    case 'QUEUE_ADD': {
+      const order = parseQueuedOrder(value.order);
+      return order ? { type: 'QUEUE_ADD', empireId, order } : null;
+    }
+    case 'QUEUE_REMOVE':
+      return isFiniteNumber(value.entryId) ? { type: 'QUEUE_REMOVE', empireId, entryId: value.entryId } : null;
+    case 'QUEUE_MOVE':
+      return isFiniteNumber(value.entryId) && isString(value.direction)
+        ? { type: 'QUEUE_MOVE', empireId, entryId: value.entryId, direction: value.direction as never }
+        : null;
+    default:
+      return null;
+  }
+}
+
+/** Struktur eines Warteschlangen-Auftrags; IDs und Anzahlen prüft validateAction. */
+function parseQueuedOrder(value: unknown): QueuedOrder | null {
+  if (!isRecord(value) || !isString(value.kind)) return null;
+  switch (value.kind) {
+    case 'building':
+      return isString(value.building) && isFiniteNumber(value.count) ? { kind: 'building', building: value.building as never, count: value.count } : null;
+    case 'ship':
+      return isString(value.shipType) && isFiniteNumber(value.count) ? { kind: 'ship', shipType: value.shipType as never, count: value.count } : null;
+    case 'annex':
+      return isFiniteNumber(value.count) ? { kind: 'annex', count: value.count } : null;
+    case 'research':
+      return isString(value.research) ? { kind: 'research', research: value.research as never } : null;
     default:
       return null;
   }

@@ -23,12 +23,17 @@ export function ActionButton({
   children,
   showReason = false,
   onDone,
+  label,
+  className,
 }: {
   game: GameApi;
   action: PlayerAction;
   children: ReactNode;
   showReason?: boolean;
   onDone?: () => void;
+  /** Zugänglicher Name, wenn der Knopf nur ein Symbol zeigt */
+  label?: string;
+  className?: string;
 }) {
   const i18n = useI18n();
   const result = game.check(action);
@@ -36,8 +41,10 @@ export function ActionButton({
   return (
     <span className="action">
       <button
+        className={className}
+        aria-label={label}
         disabled={!result.ok}
-        title={reason || undefined}
+        title={reason || label}
         onClick={() => {
           if (game.dispatch(action).ok) onDone?.();
         }}

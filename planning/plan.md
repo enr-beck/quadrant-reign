@@ -222,7 +222,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 
 - Die Admin-Ansicht zeigt ein Protokoll aller Änderungen (wer, wann, welches Imperium, alter und neuer Wert). Felder nehmen auch Zuschläge wie `+1000` an; gerechnet wird auf dem Server.
 
-### Phase 24: Benutzerkonten ✅ (Stufe 1 abgeschlossen 2026-12-06; Voraussetzung für Phase 25)
+### Phase 24: Benutzerkonten ✅ (Stufe 1 abgeschlossen 2026-12-06; Voraussetzung für Phase 26)
 > Detailplan & Stand: [phase-24-accounts.md](phase-24-accounts.md)
 
 - **Stufe 1 (diese Phase):** Benutzername und Passwort (ohne E-Mail), Konten und Sitzungen in SQLite (`node:sqlite`), Imperien gehören Konten, bestehende Token-Imperien lassen sich übernehmen, Admin je Konto.
@@ -234,8 +234,14 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 - Datenschutz von Anfang an: Datensparsamkeit, Konto löschen, Datenexport (DSGVO).
 - Persistenz voraussichtlich mit einer Datenbank statt JSON-Datei (Konten, Sitzungen, später Zahlungen).
 
-### Phase 25: Premium-Account (Monetarisierung) ⏳ (geplant)
-> Detailplan wird bei Beginn als `phase-25-premium.md` angelegt.
+### Phase 25: Warteschlangen ✅ (abgeschlossen 2026-12-06)
+> Detailplan & Stand: [phase-25-queues.md](phase-25-queues.md)
+
+- Je eine Warteschlange für Einrichtungen, Schiffe, Quadranten und Forschung mit höchstens 10 Einträgen. Einträge starten strikt der Reihe nach, sobald Ressourcen und Platz reichen; Kosten und Bauzeiten bleiben gleich. Entfernen und Verschieben möglich.
+- Vorerst für alle Spieler. Mit Phase 26 können sie zur Premium-Funktion werden (Prüfung auf dem Server, game-core bleibt gleich).
+
+### Phase 26: Premium-Account (Monetarisierung) ⏳ (geplant)
+> Detailplan wird bei Beginn als `phase-26-premium.md` angelegt.
 
 **Ziel:** Ein kostenpflichtiger Premium-Status pro Konto, der zusätzliche Funktionen freischaltet. Bezahlt wird wahlweise als **Monatsabo** oder **tageweise** (z. B. Pässe für 1, 7 oder 30 Tage).
 
@@ -262,6 +268,7 @@ Regeln und Technik:
 
 **Mögliche Premium-Funktionen (Komfort, kein Spielvorteil)**
 - Längeres Berichtsarchiv, Such- und Filterfunktionen, Statistiken und Verlaufsdiagramme des eigenen Imperiums
+- Warteschlangen (umgesetzt in Phase 25, vorerst für alle): Hier wäre zu entscheiden, ob sie Premium werden. Ursprüngliche Idee:
 - Bau- und Annexions-Warteschlange: mehrere Bau-, Schiffs- und Quadrantenaufträge vorausplanen, die nacheinander starten, sobald Ressourcen und Platz reichen. Die Warteschlange spart nur Klicks, nicht Zeit oder Kosten. Kostenlose Spieler können dasselbe von Hand erreichen.
   - Begrenzt auf eine Höchstzahl an Einträgen (z. B. `PREMIUM_BUILD_QUEUE_MAX`), damit niemand die Partie über Tage vorausplant und Server und Speicher geschont werden. Die Zahl ist Serverkonfiguration bzw. Konstante; ein weiterer Eintrag über der Grenze wird mit Begründung abgelehnt (Test dafür).
 - Forschungs-Warteschlange: mehrere Forschungen (auch weitere Stufen derselben) vormerken. Die nächste startet automatisch, sobald die laufende fertig ist und die Credits reichen. Es läuft weiterhin nur eine Forschung gleichzeitig; Kosten, Dauer und Voraussetzungen bleiben gleich, die Warteschlange spart nur das Warten auf den richtigen Moment.
@@ -368,7 +375,7 @@ Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer
 
 **Bereits woanders eingeplant**
 - Datenbank: Sie kommt mit Phase 24 (Konten, Sitzungen), voraussichtlich zuerst SQLite und später bei Bedarf PostgreSQL. Den Spielstand dorthin zu übernehmen, entscheidet sich dann.
-- Bau-/Annex- und Forschungs-Warteschlange als Premium-Funktionen: Sie stehen in Phase 25.
+- Bau-/Annex- und Forschungs-Warteschlange: umgesetzt in Phase 25 für alle; ob sie Premium werden, entscheidet Phase 26.
 
 ---
 

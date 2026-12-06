@@ -152,6 +152,10 @@ Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn e
 
 Der Forschungsbaum hat drei Ebenen. Höhere Ebenen kosten mehr, dauern länger und setzen frühere Forschungen voraus. Es läuft immer nur eine Forschung. Jede Stufe verteuert nur die nächste Stufe derselben Forschung.
 
+## Warteschlangen
+
+Für Einrichtungen, Schiffe, Quadranten und Forschung gibt es je eine Warteschlange mit bis zu 10 Einträgen. *Einreihen* neben *Bauen*, *Annektieren* oder *Starten* stellt einen Auftrag ans Ende, statt ihn sofort zu beginnen. Am Ende jedes Ticks startet der erste Eintrag, sobald Ressourcen, freie Quadranten und Schiffskapazität reichen; erst dann wird bezahlt, zu den üblichen Kosten und Bauzeiten. Die Einträge starten strikt der Reihe nach, mit den Pfeilen und ✕ änderst du die Reihenfolge oder entfernst sie. Eine eingereihte Forschung beginnt, sobald die laufende fertig ist.
+
 ## Markt
 
 ![Markt mit Kursgraph, Kauf und Verkauf](screenshots/de/07-market.png)

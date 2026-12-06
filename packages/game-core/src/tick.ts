@@ -1,3 +1,4 @@
+import { applyAction, validateAction } from './actions';
 import { resolveBattle } from './combat';
 import { SHIP_TYPE_IDS } from './constants';
 import { appendEvents, type EventEntry } from './events';
@@ -6,6 +7,7 @@ import { closeMarketTick } from './market';
 import { grantRevenge } from './protection';
 import { completeMissions } from './missions';
 import { countShips, getCreditsPerTick, getFleetTravelTicks, getTitaniumPerTick } from './modifiers';
+import { isQueueWaitingReason, orderOf, QUEUE_KINDS, queuedOrderAction } from './queues';
 import { getSortedEmpireIds, updateEmpire } from './state';
 import type { Empire, EmpireId, Fleet, GameEventPayload, GameState, ShipCounts } from './types';
 
@@ -127,9 +129,37 @@ function advanceFleets(state: GameState, ownerId: EmpireId, pending: EventEntry[
 }
 
 /**
+ * Arbeitet die Warteschlangen eines Imperiums ab (Reihenfolge QUEUE_KINDS: Quadranten, Einrichtungen, Schiffe, Forschung).
+ * Je Warteschlange startet der erste Eintrag, solange er startbar ist – so auch mehrere in einem Tick.
+ * Fehlt nur etwas, das noch kommen kann (Ressourcen, Platz, Ende der laufenden Forschung), wartet er;
+ * sonst wird er verworfen und der nächste ist an der Reihe.
+ */
+function processQueues(state: GameState, empireId: EmpireId, pending: EventEntry[]): GameState {
+  let next = state;
+  for (const kind of QUEUE_KINDS) {
+    for (;;) {
+      const entry = next.empires[empireId]!.queues[kind][0];
+      if (!entry) break;
+      const action = queuedOrderAction(empireId, entry);
+      const result = validateAction(next, action);
+      if (!result.ok && isQueueWaitingReason(result.reason)) break;
+      next = updateEmpire(next, empireId, (e) => ({ ...e, queues: { ...e.queues, [kind]: e.queues[kind].slice(1) } }));
+      if (result.ok) {
+        next = applyAction(next, action);
+        // Quadranten melden sich selbst (QUADRANTS_ANNEXED mit Kosten)
+        if (kind !== 'annex') pending.push({ empireId, payload: { type: 'QUEUE_STARTED', order: orderOf(entry) } });
+      } else {
+        pending.push({ empireId, payload: { type: 'QUEUE_DROPPED', order: orderOf(entry), reason: result.reason } });
+      }
+    }
+  }
+  return next;
+}
+
+/**
  * Rückt das Spiel um einen Tick vor und gibt einen neuen State zurück (Eingabe bleibt unverändert).
  * Reihenfolge: 1. Wirtschaft aller Imperien und Markterholung  2. Flotten aller Imperien  3. erfüllte Aufträge (sortierte IDs)
- * 4. Messpunkt für den Verlauf jedes Imperiums.
+ * 4. Warteschlangen (sortierte IDs)  5. Messpunkt für den Verlauf jedes Imperiums.
  */
 export function advanceTick(state: GameState): GameState {
   const empires = { ...state.empires };
@@ -147,7 +177,12 @@ export function advanceTick(state: GameState): GameState {
     if (next.empires[id]!.fleets.length > 0) next = advanceFleets(next, id, pending);
   }
   for (const id of ids) next = completeMissions(next, id, pending);
-  next = recordEmpireHistory(next);
-
-  return appendEvents(next, pending);
+  // Ereignisse dieses Ticks zuerst, damit gestartete Aufträge danach stehen (applyAction hängt eigene an)
+  next = appendEvents(next, pending);
+  const queueEvents: EventEntry[] = [];
+  for (const id of ids) {
+    if (QUEUE_KINDS.some((kind) => next.empires[id]!.queues[kind].length > 0)) next = processQueues(next, id, queueEvents);
+  }
+  next = appendEvents(next, queueEvents);
+  return recordEmpireHistory(next);
 }

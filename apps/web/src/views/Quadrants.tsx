@@ -15,6 +15,7 @@ import {
   type Empire,
 } from '@quadrant-reign/game-core';
 import { InProgress } from '../components/InProgress';
+import { QueuePanel } from '../components/QueuePanel';
 import { ActionButton, CountInput, Cost, Panel } from '../components/ui';
 import type { GameApi } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
@@ -61,6 +62,7 @@ export function Quadrants({ game }: { game: GameApi }) {
       <Panel title={m.inProgress.buildingsTitle}>
         <InProgress game={game} items={building} empty={m.inProgress.noBuildings} />
       </Panel>
+      <QueuePanel game={game} kind="building" />
 
       <Panel title={t.title} aside={<span className="dim">{t.free(fmt(getFreeQuadrants(e)), fmt(e.quadrants))}</span>}>
         <table className="data">
@@ -103,6 +105,9 @@ export function Quadrants({ game }: { game: GameApi }) {
                     <ActionButton game={game} action={{ type: 'BUILD', empireId: playerId, building: b, count: n }}>
                       {m.common.build}
                     </ActionButton>
+                    <ActionButton game={game} action={{ type: 'QUEUE_ADD', empireId: playerId, order: { kind: 'building', building: b, count: n } }}>
+                      {m.queue.add}
+                    </ActionButton>
                     <ActionButton game={game} action={{ type: 'DEMOLISH', empireId: playerId, building: b, count: n }}>
                       {t.demolish}
                     </ActionButton>
@@ -130,9 +135,13 @@ export function Quadrants({ game }: { game: GameApi }) {
           <ActionButton game={game} showReason action={{ type: 'ANNEX_QUADRANTS', empireId: playerId, count: annexCount }}>
             {t.annex}
           </ActionButton>
+          <ActionButton game={game} action={{ type: 'QUEUE_ADD', empireId: playerId, order: { kind: 'annex', count: annexCount } }}>
+            {m.queue.add}
+          </ActionButton>
         </div>
         <p className="dim small">{t.annexNote}</p>
       </Panel>
+      <QueuePanel game={game} kind="annex" />
     </div>
   );
 }

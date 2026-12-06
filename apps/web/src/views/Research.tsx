@@ -10,6 +10,7 @@ import {
   type ResearchTier,
 } from '@quadrant-reign/game-core';
 import { InProgress } from '../components/InProgress';
+import { QueuePanel } from '../components/QueuePanel';
 import { ActionButton, Cost, Panel } from '../components/ui';
 import type { GameApi } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
@@ -53,6 +54,7 @@ export function Research({ game }: { game: GameApi }) {
         />
         <p className="dim small">{t.note}</p>
       </Panel>
+      <QueuePanel game={game} kind="research" />
       {TIERS.map((tier) => (
         <Panel key={tier} title={t.tier(fmt(tier))} aside={<span className="dim">{t.tierInfo(fmt(RESEARCH_TIERS[tier].durationTicks))}</span>}>
           <table className="data">
@@ -96,6 +98,9 @@ export function Research({ game }: { game: GameApi }) {
                     <td className="actions">
                       <ActionButton game={game} action={{ type: 'START_RESEARCH', empireId: playerId, research: id }}>
                         {t.start}
+                      </ActionButton>
+                      <ActionButton game={game} action={{ type: 'QUEUE_ADD', empireId: playerId, order: { kind: 'research', research: id } }}>
+                        {m.queue.add}
                       </ActionButton>
                     </td>
                   </tr>

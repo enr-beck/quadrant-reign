@@ -11,6 +11,7 @@ import {
   SHIP_TYPE_IDS,
   type GameEvent,
   type MissionGoal,
+  type QueuedOrder,
   type Resources,
   type RaceId,
   type RaceModifiers,
@@ -169,6 +170,27 @@ export function describeEvent(i18n: I18n, names: NameSource, event: GameEvent): 
     }
     case 'ADMIN_ADJUSTED':
       return t.adminAdjusted;
+    case 'QUEUE_STARTED':
+      return t.queueStarted(queuedOrderText(i18n, event.order));
+    case 'QUEUE_DROPPED':
+      return t.queueDropped(queuedOrderText(i18n, event.order), codeText(i18n, event.reason));
+  }
+}
+
+/** Kurzbezeichnung eines Warteschlangen-Auftrags; bei Forschung mit Zielstufe, wenn bekannt. */
+export function queuedOrderText(i18n: I18n, order: QueuedOrder, researchLevel?: number): string {
+  const { m, fmt } = i18n;
+  switch (order.kind) {
+    case 'building':
+      return m.common.countOf(fmt(order.count), m.buildings[order.building]);
+    case 'ship':
+      return m.common.countOf(fmt(order.count), m.ships[order.shipType]);
+    case 'annex':
+      return m.queue.annexEntry(fmt(order.count));
+    case 'research':
+      return researchLevel === undefined
+        ? m.research[order.research].name
+        : m.inProgress.researchLevel(m.research[order.research].name, fmt(researchLevel));
   }
 }
 

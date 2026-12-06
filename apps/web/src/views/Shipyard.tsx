@@ -10,6 +10,7 @@ import {
   type ShipTypeId,
 } from '@quadrant-reign/game-core';
 import { InProgress } from '../components/InProgress';
+import { QueuePanel } from '../components/QueuePanel';
 import { ActionButton, CountInput, Cost, Meter, Panel } from '../components/ui';
 import type { GameApi } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
@@ -93,6 +94,9 @@ export function Shipyard({ game }: { game: GameApi }) {
                   <ActionButton game={game} action={{ type: 'BUILD_SHIPS', empireId: playerId, shipType: id, count: n }}>
                     {m.common.build}
                   </ActionButton>
+                  <ActionButton game={game} action={{ type: 'QUEUE_ADD', empireId: playerId, order: { kind: 'ship', shipType: id, count: n } }}>
+                    {m.queue.add}
+                  </ActionButton>
                 </td>
               </tr>
             );
@@ -107,6 +111,7 @@ export function Shipyard({ game }: { game: GameApi }) {
       <Panel title={m.inProgress.shipsTitle}>
         <InProgress game={game} items={building} empty={m.inProgress.noShips} />
       </Panel>
+      <QueuePanel game={game} kind="ship" />
       <Panel title={t.combatTitle} aside={capacityInfo}>
         {table('combat')}
       </Panel>

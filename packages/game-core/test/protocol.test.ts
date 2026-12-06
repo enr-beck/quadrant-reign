@@ -28,6 +28,12 @@ describe('parseAction', () => {
     { type: 'START_RESEARCH', empireId: A, research: 'weaponTech' },
     { type: 'LAUNCH_ATTACK', empireId: A, targetId: 'empire-02', ships: { terranFrigate: 1 } },
     { type: 'SPY', empireId: A, targetId: 'empire-02', mission: 'recon', spies: 1 },
+    { type: 'QUEUE_ADD', empireId: A, order: { kind: 'building', building: 'dock', count: 4 } },
+    { type: 'QUEUE_ADD', empireId: A, order: { kind: 'ship', shipType: 'terranFrigate', count: 2 } },
+    { type: 'QUEUE_ADD', empireId: A, order: { kind: 'annex', count: 10 } },
+    { type: 'QUEUE_ADD', empireId: A, order: { kind: 'research', research: 'weaponTech' } },
+    { type: 'QUEUE_REMOVE', empireId: A, entryId: 3 },
+    { type: 'QUEUE_MOVE', empireId: A, entryId: 3, direction: 'up' },
   ];
 
   it('übernimmt alle gültig aufgebauten Aktionen unverändert', () => {
@@ -61,6 +67,12 @@ describe('parseAction', () => {
     { type: 'LAUNCH_ATTACK', empireId: A, targetId: 'empire-02', ships: { terranFrigate: '1' } },
     { type: 'LAUNCH_ATTACK', empireId: A, ships: { terranFrigate: 1 } },
     { type: 'SPY', empireId: A, targetId: 'empire-02', mission: 'recon' },
+    { type: 'QUEUE_ADD', empireId: A },
+    { type: 'QUEUE_ADD', empireId: A, order: { kind: 'nuke', count: 1 } },
+    { type: 'QUEUE_ADD', empireId: A, order: { kind: 'building', building: 'dock' } },
+    { type: 'QUEUE_ADD', empireId: A, order: { kind: 'research', research: 5 } },
+    { type: 'QUEUE_REMOVE', empireId: A, entryId: '3' },
+    { type: 'QUEUE_MOVE', empireId: A, entryId: 3 },
   ])('lehnt Strukturfehler ab: %j', (value) => {
     expect(parseAction(value)).toBeNull();
   });

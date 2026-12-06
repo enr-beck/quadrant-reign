@@ -20,6 +20,7 @@ import {
 import { checkAttackRules, checkSpyRules, contextFromState, contextFromView, consumeRevenge, type RuleContext } from './protection';
 import { fail, hasOwn, isPositiveInteger, OK, REASONS } from './reasons';
 import { checkTrade, getTradeQuote, withPrice } from './market';
+import { addToQueue, checkQueueAdd, checkQueueMove, checkQueueRemove, moveInQueue, removeFromQueue } from './queues';
 import { checkCanResearch, getResearchCost, getResearchDuration } from './research';
 import { updateEmpire } from './state';
 import type { Empire, GameState, PlayerAction, PlayerView, Resources, ShipCounts, ValidationResult } from './types';
@@ -139,6 +140,12 @@ function validateInContext(ctx: RuleContext, action: PlayerAction): ValidationRe
     }
     case 'TRADE':
       return checkTrade(empire, ctx.market, action.side, action.count);
+    case 'QUEUE_ADD':
+      return checkQueueAdd(empire, action.order);
+    case 'QUEUE_REMOVE':
+      return checkQueueRemove(empire, action.entryId);
+    case 'QUEUE_MOVE':
+      return checkQueueMove(empire, action.entryId, action.direction);
     default: {
       const unknown: never = action;
       void unknown;
@@ -268,5 +275,11 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
         },
       ]);
     }
+    case 'QUEUE_ADD':
+      return updateEmpire(state, action.empireId, (e) => addToQueue(e, action.order));
+    case 'QUEUE_REMOVE':
+      return updateEmpire(state, action.empireId, (e) => removeFromQueue(e, action.entryId));
+    case 'QUEUE_MOVE':
+      return updateEmpire(state, action.empireId, (e) => moveInQueue(e, action.entryId, action.direction));
   }
 }

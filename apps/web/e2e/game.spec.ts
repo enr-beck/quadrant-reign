@@ -109,6 +109,55 @@ async function expectNoMax(scope: Locator, field: string) {
   await expect(max).toHaveAttribute('title', 'Derzeit nicht möglich');
 }
 
+test('Warteschlangen: einreihen, verschieben, entfernen, Start im nächsten Tick', async ({ page }) => {
+  await startGame(page);
+  await tab(page, 'Quadranten').click();
+  const queue = page.getByRole('list', { name: 'Warteschlange: Einrichtungen' });
+  await expect(page.getByText('Nichts eingereiht.').first()).toBeVisible();
+
+  const dock = page.getByRole('row', { name: /^Dock/ });
+  await dock.getByLabel('Anzahl Dock', { exact: true }).fill('2');
+  await dock.getByRole('button', { name: 'Einreihen' }).click();
+  const port = page.getByRole('row', { name: /Weltraumhafen/ });
+  await port.getByRole('button', { name: 'Einreihen' }).click();
+  await expect(queue.getByRole('listitem')).toHaveCount(2);
+  await expect(queue.getByRole('listitem').first()).toContainText('2× Dock');
+  await expect(queue.getByRole('listitem').first()).toContainText('startet mit dem nächsten Tick');
+  await expect(stat(page, 'Credits')).toHaveText('50.000'); // bezahlt wird erst beim Start
+
+  // Quadranten einreihen: eigene Warteschlange
+  await page.getByLabel('Anzahl Quadranten', { exact: true }).fill('3');
+  await page.locator('.panel').filter({ hasText: 'Quadranten annektieren' }).getByRole('button', { name: 'Einreihen' }).click();
+  await expect(page.getByRole('list', { name: 'Warteschlange: Quadranten' })).toContainText('3 Quadrant(en)');
+  await page.screenshot({ path: 'e2e-screenshots/14-warteschlangen.png', fullPage: true });
+
+  // Verschieben und Entfernen
+  await expect(page.getByRole('button', { name: '2× Dock nach oben' })).toBeDisabled();
+  await page.getByRole('button', { name: '1× Weltraumhafen nach oben' }).click();
+  await expect(queue.getByRole('listitem').first()).toContainText('1× Weltraumhafen');
+  await page.getByRole('button', { name: '2× Dock entfernen' }).click();
+  await expect(queue.getByRole('listitem')).toHaveCount(1);
+
+  // Nächster Tick: Eintrag startet und wird bezahlt
+  await nextTick(page);
+  await expect(queue).toHaveCount(0);
+  await expect(port.getByRole('cell').nth(3)).toHaveText('1'); // Im Bau
+  await tab(page, 'Kommandozentrale').click();
+  await expect(page.getByText('Warteschlange: 1× Weltraumhafen gestartet')).toBeVisible();
+
+  // Forschung: zwei Stufen vormerken, die erste wartet auf Credits
+  await tab(page, 'Forschung').click();
+  const weapons = page.getByRole('row', { name: /^Waffentechnologie/ });
+  await weapons.getByRole('button', { name: 'Einreihen' }).click();
+  await weapons.getByRole('button', { name: 'Einreihen' }).click();
+  const research = page.getByRole('list', { name: 'Warteschlange: Forschung' });
+  await expect(research.getByRole('listitem')).toHaveCount(2);
+  await expect(research.getByRole('listitem').first()).toContainText('Waffentechnologie, Stufe 1');
+  await expect(research.getByRole('listitem').first()).toContainText('wartet: Nicht genug Credits');
+  await expect(research.getByRole('listitem').last()).toContainText('Waffentechnologie, Stufe 2');
+  await page.screenshot({ path: 'e2e-screenshots/15-warteschlange-forschung.png', fullPage: true });
+});
+
 test('Max wählt die höchstmögliche Anzahl für Schiffe, Gebäude und Quadranten', async ({ page }) => {
   await startGame(page);
 

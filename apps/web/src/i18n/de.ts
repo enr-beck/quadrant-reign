@@ -33,6 +33,7 @@ export interface HelpValues {
   lateShare: N; lateProtectionShare: N; lateMaxProtection: N;
   tutorialCount: N; missionCount: N;
   marketBase: N; marketFee: N; marketMin: N; marketMax: N; marketRecovery: N;
+  queueMax: N;
 }
 
 export const de = {
@@ -172,6 +173,10 @@ export const de = {
     NO_SPY_ACTIONS_LEFT: 'Keine Spionageaktion mehr in diesem Tick',
     INVALID_VALUE: 'Nur ganze Zahlen ab 0 (Quadranten ab 1) bis 1 Billion',
     NO_CHANGES: 'Keine Änderungen',
+    UNKNOWN_QUEUE_ORDER: 'Unbekannter Auftrag',
+    QUEUE_FULL: 'Die Warteschlange ist voll',
+    QUEUE_ENTRY_NOT_FOUND: 'Diesen Eintrag gibt es nicht mehr',
+    QUEUE_CANNOT_MOVE: 'Weiter geht es nicht',
   } satisfies Record<Reason, string>,
 
   online: {
@@ -229,6 +234,8 @@ export const de = {
     spyIncidentRepelled: (mission: string, attacker: string | null) =>
       attacker ? `${mission} von ${attacker} abgewehrt` : `${mission} abgewehrt`,
     adminAdjusted: 'Die Spielleitung hat dein Imperium angepasst',
+    queueStarted: (what: string) => `Warteschlange: ${what} gestartet`,
+    queueDropped: (what: string, reason: string) => `Warteschlange: ${what} verworfen – ${reason}`,
   },
 
   app: {
@@ -413,6 +420,15 @@ export const de = {
           'Ab Ebene 2 brauchen Forschungen Vorstufen. Es läuft immer nur eine Forschung gleichzeitig.',
         ],
       },
+      queues: {
+        title: 'Warteschlangen',
+        body: (v: HelpValues) => [
+          `Für Einrichtungen, Schiffe, Quadranten und Forschung gibt es je eine Warteschlange mit bis zu ${v.queueMax} Einträgen. „Einreihen“ stellt einen Auftrag ans Ende.`,
+          'Am Ende jedes Ticks startet der erste Eintrag, sobald Ressourcen, freie Quadranten und Schiffskapazität reichen. Erst dann wird bezahlt; Kosten und Bauzeiten sind dieselben wie beim direkten Bauen. Reicht es für mehrere Einträge, starten sie im selben Tick nacheinander.',
+          'Die Einträge starten strikt der Reihe nach: Wartet der erste, warten auch alle dahinter. Mit den Pfeilen änderst du die Reihenfolge, ✕ entfernt einen Eintrag.',
+          'Quadranten kommen zuerst an die Reihe, damit neue Einrichtungen gleich Platz haben. Eine Forschung startet, sobald die laufende fertig ist. Kann eine eingereihte Forschung nie mehr starten (Höchststufe erreicht oder Vorstufe fehlt), wird sie verworfen; das steht unter deinen Ereignissen.',
+        ],
+      },
       espionage: {
         title: 'Spionage & Sabotage',
         body: (v: HelpValues) => [
@@ -497,6 +513,25 @@ export const de = {
     home: 'Im Heimatsektor:',
     recent: 'Letzte Ereignisse',
     noEvents: 'Noch keine Ereignisse.',
+  },
+
+  queue: {
+    titles: {
+      building: 'Warteschlange: Einrichtungen',
+      ship: 'Warteschlange: Schiffe',
+      annex: 'Warteschlange: Quadranten',
+      research: 'Warteschlange: Forschung',
+    },
+    add: 'Einreihen',
+    fill: (n: N, max: N) => `${n} von ${max}`,
+    empty: 'Nichts eingereiht.',
+    annexEntry: (n: N) => `${n} Quadrant(en)`,
+    waiting: (reason: string) => `wartet: ${reason}`,
+    next: 'startet mit dem nächsten Tick',
+    up: (what: string) => `${what} nach oben`,
+    down: (what: string) => `${what} nach unten`,
+    remove: (what: string) => `${what} entfernen`,
+    note: 'Einträge starten der Reihe nach am Ende eines Ticks, sobald Ressourcen und Platz reichen. Bezahlt wird erst beim Start.',
   },
 
   inProgress: {
@@ -748,6 +783,14 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.25.0': {
+        title: 'Warteschlangen',
+        items: [
+          added('Für Einrichtungen, Schiffe, Quadranten und Forschung gibt es je eine Warteschlange mit bis zu 10 Einträgen. „Einreihen“ plant einen Auftrag voraus.'),
+          added('Eingereihte Aufträge starten der Reihe nach, sobald Ressourcen und Platz reichen, und werden erst dann bezahlt. Die nächste Forschung beginnt, sobald die laufende fertig ist.'),
+          added('Einträge lassen sich verschieben und entfernen; beim ersten steht, worauf er wartet.'),
+        ],
+      },
       '0.24.0': {
         title: 'Konten für Online-Partien',
         items: [

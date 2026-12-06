@@ -285,6 +285,49 @@ describe('Ansichten rendern ohne Fehler', () => {
     expect(renderToStaticMarkup(<Research game={api(busy, 'online')} />)).toMatch(/noch 9 Tick\(s\).*fertig gegen \d{1,2}:\d{2}/s);
   });
 
+  it('Warteschlangen: Einträge mit Status, Verschieben, Entfernen; Ereignisse', () => {
+    const s = createSession({ playerName: 'Planer', race: 'drakonid', opponents: 1, seed: 3 });
+    const P = s.playerId;
+    const empty = api(s);
+    expect(renderToStaticMarkup(<Quadrants game={empty} />)).toContain('Warteschlange: Einrichtungen');
+    expect(renderToStaticMarkup(<Quadrants game={empty} />)).toContain('Nichts eingereiht.');
+
+    let state = updateEmpire(s.state, P, (e) => ({ ...e, resources: { credits: 0, titanium: 0 }, activeResearch: { research: 'weaponTech', ticksLeft: 4 } }));
+    const add = (order: PlayerAction & { type: 'QUEUE_ADD' }) => (state = applyAction(state, order));
+    add({ type: 'QUEUE_ADD', empireId: P, order: { kind: 'building', building: 'dock', count: 2 } });
+    add({ type: 'QUEUE_ADD', empireId: P, order: { kind: 'building', building: 'spaceport', count: 5 } });
+    add({ type: 'QUEUE_ADD', empireId: P, order: { kind: 'annex', count: 7 } });
+    add({ type: 'QUEUE_ADD', empireId: P, order: { kind: 'ship', shipType: 'drakonidFlameCruiser', count: 3 } });
+    add({ type: 'QUEUE_ADD', empireId: P, order: { kind: 'research', research: 'weaponTech' } });
+    add({ type: 'QUEUE_ADD', empireId: P, order: { kind: 'research', research: 'deepDrilling' } });
+    const game = api({ ...s, state });
+
+    const quadrants = renderToStaticMarkup(<Quadrants game={game} />);
+    expect(quadrants).toMatch(/2× Dock.*wartet: Nicht genug Credits.*5× Weltraumhafen/s);
+    expect(quadrants).toContain('2 von 10');
+    expect(quadrants).toContain('7 Quadrant(en)');
+    expect(quadrants).toContain('aria-label="5× Weltraumhafen nach oben"');
+    expect(quadrants).toContain('aria-label="2× Dock entfernen"');
+    // Der erste Eintrag kann nicht weiter nach oben
+    expect(quadrants).toMatch(/<button class="icon" aria-label="2× Dock nach oben" disabled=""/);
+    expect(quadrants).toContain('>Einreihen</button>');
+
+    expect(renderToStaticMarkup(<Shipyard game={game} />)).toMatch(/Warteschlange: Schiffe.*3× Flammenkreuzer.*wartet:/s);
+    // Forschung: Zielstufen nach laufender Forschung; wartet auf die laufende
+    const research = renderToStaticMarkup(<Research game={game} />);
+    expect(research).toMatch(/Waffentechnologie, Stufe 2.*wartet: .*Tiefenbohrer, Stufe 1/s);
+
+    // Ereignisse aus der Warteschlange
+    const started = renderToStaticMarkup(
+      <Overview game={api({ ...s, state: { ...state, events: [
+        { id: 900, tick: 1, empireId: P, type: 'QUEUE_STARTED', order: { kind: 'building', building: 'dock', count: 2 } },
+        { id: 901, tick: 1, empireId: P, type: 'QUEUE_DROPPED', order: { kind: 'research', research: 'reinforcedShields' }, reason: 'RESEARCH_LOCKED' },
+      ] } })} navigate={() => {}} />,
+    );
+    expect(started).toContain('Warteschlange: 2× Dock gestartet');
+    expect(started).toMatch(/Warteschlange: Verstärkte Schilde verworfen – /);
+  });
+
   it('Berichte über die Adresse: aufgeklappt, markiert, Hinweis bei fehlendem Bericht; Links aus der Kommandozentrale', () => {
     const s = midGame();
     const view = getPlayerView(s.state, s.playerId);

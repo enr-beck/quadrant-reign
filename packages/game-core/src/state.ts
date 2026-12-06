@@ -15,7 +15,7 @@ import {
 import { getEmpireSamples, startEmpireHistory } from './history';
 import { initialMarket } from './market';
 import { createRng } from './rng';
-import type { Empire, EmpireId, GameState, RaceId, ResearchId } from './types';
+import type { Empire, EmpireId, EmpireQueues, GameState, RaceId, ResearchId } from './types';
 
 export interface PlayerSetup {
   name: string;
@@ -49,6 +49,8 @@ export function createEmpire(id: EmpireId, setup: PlayerSetup): Empire {
     buildQueue: [],
     shipQueue: [],
     activeResearch: null,
+    queues: emptyQueues(),
+    nextQueueEntryId: 1,
     fleets: [],
     protectedUntilTick: NEWBIE_PROTECTION_TICKS,
     lastAttackTickByTarget: {},
@@ -59,6 +61,10 @@ export function createEmpire(id: EmpireId, setup: PlayerSetup): Empire {
     // Der erste Messpunkt braucht den Platz unter allen Imperien; ihn setzen createInitialState und addEmpire.
     history: [],
   };
+}
+
+export function emptyQueues(): EmpireQueues {
+  return { building: [], ship: [], annex: [], research: [] };
 }
 
 export function createInitialState(setup: GameSetup): GameState {
@@ -157,10 +163,11 @@ export function updateEmpire(
  * - 5 → 6: Kursverlauf, beginnend mit dem aktuellen Kurs
  * - 6 → 7: Verlauf je Imperium, beginnend mit dem aktuellen Stand
  * - 7 → 8: Racherecht, noch keines vergeben
+ * - 8 → 9: leere Warteschlangen
  */
 export function migrateState(state: { version?: unknown; empires?: unknown }): GameState | null {
   if (state.version === STATE_VERSION) return state as GameState;
-  const known = state.version === 2 || state.version === 3 || state.version === 4 || state.version === 5 || state.version === 6 || state.version === 7;
+  const known = state.version === 2 || state.version === 3 || state.version === 4 || state.version === 5 || state.version === 6 || state.version === 7 || state.version === 8;
   if (!known || typeof state.empires !== 'object' || state.empires === null) return null;
   const empires: Record<EmpireId, Empire> = {};
   for (const [id, empire] of Object.entries(state.empires as Record<EmpireId, Empire>)) {
@@ -172,6 +179,8 @@ export function migrateState(state: { version?: unknown; empires?: unknown }): G
       missionIndex: empire.missionIndex ?? 0,
       stats: empire.stats ?? { spyMissions: 0, attacks: 0 },
       revengeUntilByTarget: empire.revengeUntilByTarget ?? {},
+      queues: empire.queues ?? emptyQueues(),
+      nextQueueEntryId: empire.nextQueueEntryId ?? 1,
     };
   }
   // Version 4: kein Markt; Version 5: Markt ohne Verlauf

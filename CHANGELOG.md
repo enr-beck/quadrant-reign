@@ -4,6 +4,25 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Every completed phase from [planning/plan.md](planning/plan.md) is a version `0.<phase>.0`. Smaller changes between two phases belong to the previous version. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.25.0] - 2026-12-06
+
+### Added
+- **Queues:** facilities, ships, quadrants and research each have a queue with up to 10 entries (`QUEUE_MAX_ENTRIES`). Available to every player, online and in single-player.
+  - “Queue” next to Build, Annex and Start adds an order at the end. Nothing is paid when queuing.
+  - At the end of each tick the first entry of each queue starts as soon as resources, free quadrants and ship capacity allow, and is paid then at the usual cost and build time. Entries start strictly in order; several can start in the same tick.
+  - Quadrants are processed first, then facilities, ships and research, so new quadrants are available to queued facilities in the same tick. Queued research starts in the tick the running one finishes.
+  - Entries can be moved up or down and removed. The first entry shows what it is waiting for.
+  - A queued research that can never start (maximum level or missing prerequisite, e.g. after removing an earlier entry) is dropped with an event.
+- Help topic “Queues”; events for started and dropped entries.
+
+### Changed
+- **Save format version 9:** empires get empty queues when an older save is loaded.
+- **Protocol version 6:** new actions `QUEUE_ADD`, `QUEUE_REMOVE` and `QUEUE_MOVE`. Server and web interface must be updated together.
+
+### Technical
+- game-core: `queues.ts` (rules for adding, removing, moving, planned research levels); queue processing at the end of `advanceTick`, reusing `validateAction`/`applyAction`. Entries have ids so online removals and moves cannot hit the wrong entry after a tick.
+- Premium (now Phase 26) can restrict queues on the server later; game-core stays the same.
+
 ## [0.24.0] - 2026-12-06
 
 ### Added

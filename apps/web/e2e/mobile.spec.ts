@@ -221,6 +221,24 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await expectMobileLayout(page, width, 'Direktaufruf Neuigkeiten');
     });
 
+    test('Warteschlangen passen auf den Bildschirm', async ({ page }) => {
+      await startGame(page);
+      await tab(page, 'Quadranten').tap();
+      for (const name of [/^Dock/, /Weltraumhafen/, /Titanium-Mine/]) {
+        await page.getByRole('row', { name }).getByRole('button', { name: 'Einreihen' }).tap();
+      }
+      await page.locator('.panel').filter({ hasText: 'Quadranten annektieren' }).getByRole('button', { name: 'Einreihen' }).tap();
+      await expect(page.getByRole('list', { name: 'Warteschlange: Einrichtungen' }).getByRole('listitem')).toHaveCount(3);
+      await expectMobileLayout(page, width, 'Warteschlange Einrichtungen');
+      await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-36-warteschlange.png`, fullPage: true });
+      await page.getByRole('button', { name: '1× Titanium-Mine nach oben' }).tap();
+      await tab(page, 'Forschung').tap();
+      await page.getByRole('row', { name: /^Waffentechnologie/ }).getByRole('button', { name: 'Einreihen' }).tap();
+      await expect(page.getByRole('list', { name: 'Warteschlange: Forschung' })).toContainText('wartet:');
+      await expectMobileLayout(page, width, 'Warteschlange Forschung');
+      await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-37-warteschlange-forschung.png`, fullPage: true });
+    });
+
     test('alle Ansichten passen auf den Bildschirm', async ({ page }) => {
       await startGame(page);
       // Anfängerschutz ablaufen lassen, damit die Galaxie Ziele und ein Angriffsformular zeigt

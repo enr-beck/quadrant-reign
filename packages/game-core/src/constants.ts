@@ -21,7 +21,10 @@ import type {
   SpyMission,
 } from './types';
 
-export const STATE_VERSION = 8;
+export const STATE_VERSION = 9;
+
+/** Höchstzahl an Einträgen je Warteschlange (Einrichtungen, Schiffe, Quadranten, Forschung) */
+export const QUEUE_MAX_ENTRIES = 10;
 
 // ---------------------------------------------------------------------------
 // Start-Werte

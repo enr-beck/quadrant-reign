@@ -173,6 +173,23 @@ export interface ResearchOrder {
 
 export type ShipCounts = Partial<Record<ShipTypeId, number>>;
 
+/** Die vier Warteschlangen eines Imperiums */
+export type QueueKind = 'building' | 'ship' | 'annex' | 'research';
+
+/** Geplanter Auftrag: wird erst beim Start bezahlt (je Forschungseintrag eine Stufe). */
+export type QueuedOrder =
+  | { kind: 'building'; building: BuildingId; count: number }
+  | { kind: 'ship'; shipType: ShipTypeId; count: number }
+  | { kind: 'annex'; count: number }
+  | { kind: 'research'; research: ResearchId };
+
+export type QueueEntry = QueuedOrder & { id: number };
+
+/** Je Warteschlange die Einträge in Startreihenfolge; jede enthält nur Aufträge ihrer Art. */
+export type EmpireQueues = Record<QueueKind, QueueEntry[]>;
+
+export type QueueDirection = 'up' | 'down';
+
 export type FleetPhase = 'outbound' | 'returning';
 
 /** Eine Angriffsflotte unterwegs. Gehört dem Angreifer und belegt weiter dessen Kapazität. */
@@ -201,6 +218,10 @@ export interface Empire {
   buildQueue: BuildOrder[];
   shipQueue: ShipOrder[];
   activeResearch: ResearchOrder | null;
+  /** Geplante Aufträge, die der Reihe nach starten, sobald es geht */
+  queues: EmpireQueues;
+  /** ID für den nächsten Warteschlangen-Eintrag */
+  nextQueueEntryId: number;
   /** Ausgesandte Angriffsflotten (Hin- und Rückflug) */
   fleets: Fleet[];
   /** Anfängerschutz gilt, solange state.tick < protectedUntilTick */
@@ -287,7 +308,7 @@ export interface MarketState {
 export type TradeSide = 'buy' | 'sell';
 
 export interface GameState {
-  version: 8;
+  version: 9;
   tick: number;
   rng: RngState;
   empires: Record<EmpireId, Empire>;
@@ -339,7 +360,12 @@ export type PlayerAction =
   | { type: 'LAUNCH_ATTACK'; empireId: EmpireId; targetId: EmpireId; ships: ShipCounts }
   | { type: 'SPY'; empireId: EmpireId; targetId: EmpireId; mission: SpyMission; spies: number }
   /** count = Menge Titanium */
-  | { type: 'TRADE'; empireId: EmpireId; side: TradeSide; count: number };
+  | { type: 'TRADE'; empireId: EmpireId; side: TradeSide; count: number }
+  /** Auftrag ans Ende seiner Warteschlange stellen */
+  | { type: 'QUEUE_ADD'; empireId: EmpireId; order: QueuedOrder }
+  | { type: 'QUEUE_REMOVE'; empireId: EmpireId; entryId: number }
+  /** Eintrag um eine Position verschieben */
+  | { type: 'QUEUE_MOVE'; empireId: EmpireId; entryId: number; direction: QueueDirection };
 
 export type SpyMission = 'recon' | 'theft' | 'sabotage';
 
@@ -410,7 +436,11 @@ export type GameEventPayload =
   /** Handel am Markt: titanium gekauft/verkauft für credits (inkl. Gebühr); price = Kurs danach */
   | { type: 'TRADE'; side: TradeSide; titanium: number; credits: number; price: number }
   /** Die Spielleitung (Admin) hat Werte des Imperiums gesetzt; changes = neue Werte */
-  | { type: 'ADMIN_ADJUSTED'; changes: AdminEmpireChanges };
+  | { type: 'ADMIN_ADJUSTED'; changes: AdminEmpireChanges }
+  /** Warteschlange hat einen Auftrag gestartet und bezahlt (Quadranten melden QUADRANTS_ANNEXED) */
+  | { type: 'QUEUE_STARTED'; order: QueuedOrder }
+  /** Warteschlange hat einen Auftrag verworfen, der nicht mehr starten kann */
+  | { type: 'QUEUE_DROPPED'; order: QueuedOrder; reason: string };
 
 export type GameEvent = EventBase & GameEventPayload;
 

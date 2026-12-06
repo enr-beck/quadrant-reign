@@ -1,0 +1,54 @@
+import { getResearchQueueLevels, QUEUE_MAX_ENTRIES, queuedOrderAction, type QueueKind } from '@quadrant-reign/game-core';
+import { queuedOrderText, reasonText } from '../game/text';
+import type { GameApi } from '../game/useGame';
+import { useI18n } from '../i18n/I18nContext';
+import { ActionButton, Panel } from './ui';
+
+/**
+ * Eine Warteschlange: Einträge in Startreihenfolge mit Verschieben und Entfernen.
+ * Beim ersten Eintrag steht, worauf er wartet (gleiche Prüfung wie beim direkten Auftrag).
+ */
+export function QueuePanel({ game, kind }: { game: GameApi; kind: QueueKind }) {
+  const i18n = useI18n();
+  const { m, fmt } = i18n;
+  const t = m.queue;
+  const { playerId, self: e } = game.view;
+  const entries = e.queues[kind];
+  const levels = kind === 'research' ? getResearchQueueLevels(e) : [];
+  const title = t.titles[kind];
+
+  return (
+    <Panel title={title} aside={<span className="dim">{t.fill(fmt(entries.length), fmt(QUEUE_MAX_ENTRIES))}</span>}>
+      {entries.length === 0 ? (
+        <p className="dim">{t.empty}</p>
+      ) : (
+        <ol className="list queue" aria-label={title}>
+          {entries.map((entry, i) => {
+            const label = queuedOrderText(i18n, entry, levels[i]);
+            const head = i === 0 ? game.check(queuedOrderAction(playerId, entry)) : null;
+            return (
+              <li key={entry.id}>
+                <span className="queue-name">
+                  {label}
+                  {head && <span className={head.ok ? 'dim queue-status' : 'reason queue-status'}>{head.ok ? t.next : t.waiting(reasonText(i18n, head))}</span>}
+                </span>
+                <span className="queue-buttons">
+                  <ActionButton game={game} className="icon" label={t.up(label)} action={{ type: 'QUEUE_MOVE', empireId: playerId, entryId: entry.id, direction: 'up' }}>
+                    ↑
+                  </ActionButton>
+                  <ActionButton game={game} className="icon" label={t.down(label)} action={{ type: 'QUEUE_MOVE', empireId: playerId, entryId: entry.id, direction: 'down' }}>
+                    ↓
+                  </ActionButton>
+                  <ActionButton game={game} className="icon danger" label={t.remove(label)} action={{ type: 'QUEUE_REMOVE', empireId: playerId, entryId: entry.id }}>
+                    ✕
+                  </ActionButton>
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+      {kind !== 'annex' && <p className="dim small">{t.note}</p>}
+    </Panel>
+  );
+}
