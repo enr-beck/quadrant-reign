@@ -54,7 +54,7 @@ describe('getMaxCount', () => {
   });
 
   it('Gebäude: begrenzt durch Ressourcen', () => {
-    const one = getBuildingCost('titaniumMine', 1);
+    const one = getBuildingCost(game().empires[P]!, 'titaniumMine', 1);
     const s = game({ credits: one.credits * 3 + 1, titanium: one.titanium * 3 + 1 });
     const action: CountedAction = { type: 'BUILD', empireId: P, building: 'titaniumMine', count: 1 };
     expect(getMaxCount(validateIn(s), action)).toBe(3);

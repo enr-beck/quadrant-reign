@@ -52,7 +52,10 @@ export function getCreditsPerTick(empire: Empire): number {
 }
 
 export function getTitaniumPerTick(empire: Empire): number {
-  const multiplier = 1 + RESEARCH.deepDrilling.effectPerLevel * empire.research.deepDrilling;
+  const multiplier =
+    1 +
+    RACES[empire.race].modifiers.titaniumProduction +
+    RESEARCH.deepDrilling.effectPerLevel * empire.research.deepDrilling;
   return floorSafe(empire.buildings.titaniumMine * MINE_TITANIUM_PER_TICK * multiplier);
 }
 
@@ -107,9 +110,11 @@ export function getFleetTravelTicks(empire: Empire): number {
 // Gebäude
 // ---------------------------------------------------------------------------
 
-export function getBuildingCost(building: BuildingId, count: number): Resources {
+/** Kosten von `count` Einrichtungen: Stückpreis mit Rassenmodifikator (aufgerundet) × Anzahl. */
+export function getBuildingCost(empire: Empire, building: BuildingId, count: number): Resources {
   const def = BUILDINGS[building];
-  return { credits: def.costCredits * count, titanium: def.costTitanium * count };
+  const factor = 1 + RACES[empire.race].modifiers.buildingCost;
+  return { credits: ceilSafe(def.costCredits * factor) * count, titanium: ceilSafe(def.costTitanium * factor) * count };
 }
 
 // ---------------------------------------------------------------------------

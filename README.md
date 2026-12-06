@@ -15,7 +15,7 @@ The idea comes from classic browser games of the early 2000s. Names, texts and g
 
 ## Features
 
-- **Four races**, each with its own bonuses and its own ships (four combat ships, one spy ship)
+- **Six races**, each with its own bonuses (two of them also with drawbacks) and its own ships (four combat ships, one spy ship)
 - **Economy:**
   - annex quadrants and build five kinds of facilities
   - produce credits and titanium, and trade them on a market with a fluctuating price

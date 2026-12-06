@@ -67,9 +67,10 @@ describe('Spielanleitung im Spiel', () => {
 
   it('Rassen-Abschnitt: je Rasse fünf Schiffe als Kartentabelle, Werte mit Rassenbonus', () => {
     const de = renderRaceDocs('de');
-    expect(de.match(/^### /gm)).toHaveLength(4);
-    expect(de.match(/<table class="data race-ships">/g)).toHaveLength(4);
-    expect(de.match(/<tr><td>/g)).toHaveLength(20);
+    expect(de.match(/^### /gm)).toHaveLength(6);
+    expect(de.match(/<table class="data race-ships">/g)).toHaveLength(6);
+    expect(de.match(/<tr><td>/g)).toHaveLength(30);
+    expect(de).toContain('**Boni:** +15 % Verteidigung, +30 % Titanium-Produktion, −20 % Einrichtungskosten, −15 % Angriff (Nachteil)');
     expect(de).toContain('**Boni:** +40 % Angriff, +20 % Verteidigung, −30 % Kampfverluste, +20 % eroberte Quadranten');
     // Klauenjäger: Angriff 6 × 1,4; Tech-Kollektiv: Drohne 1.500 Credits − 35 %
     expect(de).toContain('<td>Klauenjäger</td><td data-label="Art">Kampf</td><td class="num" data-label="Angriff">8,4 (6)</td>');

@@ -12,12 +12,14 @@ The screenshots show a single-player game at tick 100, as the Terran empire *Nov
 
 ![Start screen with race selection](screenshots/en/01-start.png)
 
-Name your empire and pick one of four races. Each race has its own bonuses and its own ships:
+Name your empire and pick one of six races. Each race has its own bonuses and its own ships:
 
 - **Terrans:** balanced, with a strong economy
 - **Drakonids:** strong in attack
 - **Elonids:** masters of espionage
 - **Tech Collective:** cheap mass production
+- **Korund Clans:** plenty of titanium, cheap facilities and strong defense, but weaker in attack
+- **Lumen Order:** fast and cheap research, but less ship capacity
 
 All bonuses and ships are listed further down, in the section “Races and their ships”.
 
@@ -69,7 +71,9 @@ Each race has fixed bonuses, four combat ships of its own and one spy ship. What
 
 - **Attack** and **defense** apply to all combat ships and add to research and scout stations. Lower **combat losses** mean you lose fewer of your own ships in every battle; more **conquered quadrants** mean a successful attack wins more land.
 - **Espionage attack** strengthens your missions, **espionage defense** protects you from those of others. Lower **espionage losses** cost you fewer spies per mission, and an extra **espionage action** allows one more mission per tick.
-- **Cost bonuses** lower the price of ships and new quadrants, on top of the construction hall discount.
+- **Cost bonuses** lower the price of ships and new quadrants, on top of the construction hall discount. Lower **facility cost** applies to the credits and titanium of every facility.
+- More **titanium production** adds to the deep drilling bonus. Lower **research cost** and shorter **research time** apply to every level of every research.
+- **Drawbacks** are marked as such. So far only the Korund Clans and the Lumen Order have any.
 
 The tables show the values with the race bonus, and the base value in brackets where it differs. Research, scout stations and construction halls add to them in the game. For the spy ship, attack and defense are its espionage attack and espionage defense. The in-game Help has the same details under “Races & their ships”.
 
@@ -141,6 +145,40 @@ The tables show the values with the race bonus, and the base value in brackets w
 <tr><td>Monolith</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">15</td><td class="num" data-label="Defense">17</td><td class="num" data-label="Credits">5,850 (9,000)</td><td class="num" data-label="Titanium">650 (1,000)</td><td class="num" data-label="Build time">12 ticks</td></tr>
 <tr><td>Construct Colossus</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">34</td><td class="num" data-label="Defense">38</td><td class="num" data-label="Credits">13,000 (20,000)</td><td class="num" data-label="Titanium">1,625 (2,500)</td><td class="num" data-label="Build time">16 ticks</td></tr>
 <tr><td>Probe Node</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">4</td><td class="num" data-label="Defense">5</td><td class="num" data-label="Credits">1,500 (2,500)</td><td class="num" data-label="Titanium">120 (200)</td><td class="num" data-label="Build time">6 ticks</td></tr>
+</tbody>
+</table>
+
+### Korund Clans
+
+*Miners and fortress builders.*
+
+**Bonuses:** +15% defense, +30% titanium production, −20% facility cost, −15% attack (drawback)
+
+<table class="data race-ships">
+<thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Build time</th></tr></thead>
+<tbody>
+<tr><td>Drill Cutter</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">2.55 (3)</td><td class="num" data-label="Defense">5.75 (5)</td><td class="num" data-label="Credits">1,400</td><td class="num" data-label="Titanium">160</td><td class="num" data-label="Build time">4 ticks</td></tr>
+<tr><td>Bastion Frigate</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">5.95 (7)</td><td class="num" data-label="Defense">13.8 (12)</td><td class="num" data-label="Credits">3,700</td><td class="num" data-label="Titanium">550</td><td class="num" data-label="Build time">8 ticks</td></tr>
+<tr><td>Crystal Cruiser</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">13.6 (16)</td><td class="num" data-label="Defense">29.9 (26)</td><td class="num" data-label="Credits">8,400</td><td class="num" data-label="Titanium">1,400</td><td class="num" data-label="Build time">12 ticks</td></tr>
+<tr><td>Mountain Fortress</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">30.6 (36)</td><td class="num" data-label="Defense">64.4 (56)</td><td class="num" data-label="Credits">19,000</td><td class="num" data-label="Titanium">3,400</td><td class="num" data-label="Build time">16 ticks</td></tr>
+<tr><td>Tremor Probe</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">3</td><td class="num" data-label="Defense">7</td><td class="num" data-label="Credits">2,400</td><td class="num" data-label="Titanium">260</td><td class="num" data-label="Build time">6 ticks</td></tr>
+</tbody>
+</table>
+
+### Lumen Order
+
+*Scholars with fast research.*
+
+**Bonuses:** +10% spy defense, −25% research cost, −20% research time, −10% ship capacity (drawback)
+
+<table class="data race-ships">
+<thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Build time</th></tr></thead>
+<tbody>
+<tr><td>Light Seeker</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">4</td><td class="num" data-label="Defense">3</td><td class="num" data-label="Credits">1,400</td><td class="num" data-label="Titanium">100</td><td class="num" data-label="Build time">4 ticks</td></tr>
+<tr><td>Archivist Frigate</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">9</td><td class="num" data-label="Defense">9</td><td class="num" data-label="Credits">3,900</td><td class="num" data-label="Titanium">400</td><td class="num" data-label="Build time">8 ticks</td></tr>
+<tr><td>Refractor Cruiser</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">21</td><td class="num" data-label="Defense">18</td><td class="num" data-label="Credits">9,000</td><td class="num" data-label="Titanium">1,000</td><td class="num" data-label="Build time">12 ticks</td></tr>
+<tr><td>Light Cathedral</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">46</td><td class="num" data-label="Defense">42</td><td class="num" data-label="Credits">20,000</td><td class="num" data-label="Titanium">2,500</td><td class="num" data-label="Build time">16 ticks</td></tr>
+<tr><td>Glimmer Probe</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">5</td><td class="num" data-label="Defense">6.6 (6)</td><td class="num" data-label="Credits">2,500</td><td class="num" data-label="Titanium">200</td><td class="num" data-label="Build time">6 ticks</td></tr>
 </tbody>
 </table>
 

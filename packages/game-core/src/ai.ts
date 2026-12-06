@@ -150,7 +150,7 @@ export function aiBuild(state: GameState, id: EmpireId, profile: AiProfile): Gam
 
     const building = best;
     const action = { type: 'BUILD', empireId: id, building, count: 1 } as const;
-    const count = affordableCount(s, action, ceilSafe(bestDeficit), spendable(e, profile), (n) => getBuildingCost(building, n).credits);
+    const count = affordableCount(s, action, ceilSafe(bestDeficit), spendable(e, profile), (n) => getBuildingCost(e, building, n).credits);
     if (count <= 0) break;
     s = applyAction(s, { ...action, count });
   }

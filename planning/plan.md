@@ -222,7 +222,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 
 - Die Admin-Ansicht zeigt ein Protokoll aller Änderungen (wer, wann, welches Imperium, alter und neuer Wert). Felder nehmen auch Zuschläge wie `+1000` an; gerechnet wird auf dem Server.
 
-### Phase 24: Benutzerkonten ✅ (Stufe 1 abgeschlossen 2026-12-06; Voraussetzung für Phase 27)
+### Phase 24: Benutzerkonten ✅ (Stufe 1 abgeschlossen 2026-12-06; Voraussetzung für Phase 28)
 > Detailplan & Stand: [phase-24-accounts.md](phase-24-accounts.md)
 
 - **Stufe 1 (diese Phase):** Benutzername und Passwort (ohne E-Mail), Konten und Sitzungen in SQLite (`node:sqlite`), Imperien gehören Konten, bestehende Token-Imperien lassen sich übernehmen, Admin je Konto.
@@ -239,15 +239,20 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 > Detailplan & Stand: [phase-25-queues.md](phase-25-queues.md)
 
 - Je eine Warteschlange für Einrichtungen, Schiffe, Quadranten und Forschung mit höchstens 10 Einträgen. Einträge starten strikt der Reihe nach, sobald Ressourcen und Platz reichen; Kosten und Bauzeiten bleiben gleich. Entfernen und Verschieben möglich.
-- Vorerst für alle Spieler. Mit Phase 27 können sie zur Premium-Funktion werden (Prüfung auf dem Server, game-core bleibt gleich).
+- Vorerst für alle Spieler. Mit Phase 28 können sie zur Premium-Funktion werden (Prüfung auf dem Server, game-core bleibt gleich).
 
 ### Phase 26: Benutzerkonten – Stufe 2 ✅ (abgeschlossen 2026-12-06)
 > Detailplan & Stand: [phase-26-accounts-2.md](phase-26-accounts-2.md)
 
 - Passwort ändern (andere Sitzungen enden), Zurücksetzen durch den Betreiber per Kommandozeile (`npm run accounts -- reset-password <Name>`), Datenexport als JSON und Konto löschen (die KI übernimmt das Imperium unter einem KI-Namen, Chatnachrichten werden entfernt). Neuer Reiter „Konto“.
 
-### Phase 27: Premium-Account (Monetarisierung) ⏳ (geplant)
-> Detailplan wird bei Beginn als `phase-27-premium.md` angelegt.
+### Phase 27: Neue Rassen – Korund-Clans und Lumen-Orden ✅ (abgeschlossen 2026-12-06)
+> Detailplan & Stand: [phase-27-races.md](phase-27-races.md)
+
+- Zwei neue Rassen mit neuen Hebeln: Korund-Clans (Titanium, günstigere Einrichtungen, Verteidigung; Nachteil Angriff) und Lumen-Orden (billigere und schnellere Forschung, Spionageabwehr; Nachteil Schiffskapazität). Je vier Kampfschiffe und ein Spionageschiff, KI-Profile, Fraktionsfarben.
+
+### Phase 28: Premium-Account (Monetarisierung) ⏳ (geplant)
+> Detailplan wird bei Beginn als `phase-28-premium.md` angelegt.
 
 **Ziel:** Ein kostenpflichtiger Premium-Status pro Konto, der zusätzliche Funktionen freischaltet. Bezahlt wird wahlweise als **Monatsabo** oder **tageweise** (z. B. Pässe für 1, 7 oder 30 Tage).
 
@@ -381,7 +386,7 @@ Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer
 
 **Bereits woanders eingeplant**
 - Datenbank: Sie kommt mit Phase 24 (Konten, Sitzungen), voraussichtlich zuerst SQLite und später bei Bedarf PostgreSQL. Den Spielstand dorthin zu übernehmen, entscheidet sich dann.
-- Bau-/Annex- und Forschungs-Warteschlange: umgesetzt in Phase 25 für alle; ob sie Premium werden, entscheidet Phase 27.
+- Bau-/Annex- und Forschungs-Warteschlange: umgesetzt in Phase 25 für alle; ob sie Premium werden, entscheidet Phase 28.
 
 ---
 

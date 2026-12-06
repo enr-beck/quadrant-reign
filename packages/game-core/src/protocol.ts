@@ -6,7 +6,7 @@ import { MAX_EMPIRE_NAME_LENGTH } from './constants';
 import type { AdminAction, AdminEmpireChanges, AdminLogEntry, AdminView, EmpireId, PlayerAction, PlayerView, QueuedOrder, RaceId, ShipCounts, ValidationResult } from './types';
 
 /** Wird bei inkompatiblen Änderungen am Protokoll oder an der PlayerView erhöht. */
-export const PROTOCOL_VERSION = 7;
+export const PROTOCOL_VERSION = 8;
 
 /** Längste Chatnachricht in Zeichen (nach dem Bereinigen). */
 export const MAX_CHAT_MESSAGE_LENGTH = 300;

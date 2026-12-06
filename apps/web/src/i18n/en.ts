@@ -30,6 +30,8 @@ export const en: Messages = {
     drakonid: { name: 'Drakonids', description: 'An offensive warrior race.' },
     elonid: { name: 'Elonids', description: 'Masters of espionage.' },
     collective: { name: 'Tech Collective', description: 'Mass production and cheap construction.' },
+    korund: { name: 'Korund Clans', description: 'Miners and fortress builders.' },
+    lumen: { name: 'Lumen Order', description: 'Scholars with fast research.' },
   },
 
   buildings: {
@@ -61,6 +63,16 @@ export const en: Messages = {
     collectiveMonolith: 'Monolith',
     collectiveConstructColossus: 'Construct Colossus',
     collectiveProbeNode: 'Probe Node',
+    korundDrillCutter: 'Drill Cutter',
+    korundBastionFrigate: 'Bastion Frigate',
+    korundCrystalCruiser: 'Crystal Cruiser',
+    korundMountainFortress: 'Mountain Fortress',
+    korundTremorProbe: 'Tremor Probe',
+    lumenLightSeeker: 'Light Seeker',
+    lumenArchivistFrigate: 'Archivist Frigate',
+    lumenRefractorCruiser: 'Refractor Cruiser',
+    lumenLightCathedral: 'Light Cathedral',
+    lumenGlimmerProbe: 'Glimmer Probe',
   },
 
   research: {
@@ -89,6 +101,7 @@ export const en: Messages = {
     kinds: { combat: 'Combat', spy: 'Espionage' },
     ticks: (n: N) => `${n} ticks`,
     withBase: (value: N, base: N) => `${value} (${base})`,
+    drawback: (text: string) => `${text} (drawback)`,
   },
 
   modifiers: {
@@ -105,6 +118,10 @@ export const en: Messages = {
     spyDefense: 'spy defense',
     spyLosses: 'spy losses',
     extraSpyActionsPerTick: 'spy action/tick',
+    titaniumProduction: 'titanium production',
+    buildingCost: 'facility cost',
+    researchCost: 'research cost',
+    researchDuration: 'research time',
   },
 
   reasons: {
@@ -378,6 +395,8 @@ export const en: Messages = {
           'Attack and defense apply to all combat ships and add to research and scout stations. Lower combat losses mean you lose fewer of your own ships in every battle; more conquered quadrants mean a successful attack wins more land.',
           'Espionage attack strengthens your missions, espionage defense protects you from those of others. Lower espionage losses cost you fewer spies per mission, and an extra espionage action allows one more mission per tick.',
           'Cost bonuses lower the price of ships and new quadrants, on top of the construction hall discount. Credits production applies to all spaceports, ship capacity to your whole capacity.',
+          'Titanium production applies to all titanium mines and adds to the deep drilling bonus. Lower facility cost reduces the credits and titanium of every facility. Lower research cost and shorter research time apply to every level of every research.',
+          'Some races also have drawbacks, such as less attack or ship capacity. They are marked as “drawback” and listed after the bonuses.',
           'The tables show the values with the race bonus, and the base value in brackets where it differs. Research, scout stations and construction halls add to them in the game. For the spy ship, attack and defense are its espionage attack and espionage defense.',
         ],
       },
@@ -778,6 +797,15 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.27.0': {
+        title: 'Two new races',
+        items: [
+          added('Korund Clans: miners and fortress builders with +30% titanium, 20% cheaper facilities and +15% defense, but −15% attack.'),
+          added('Lumen Order: scholars with 25% cheaper and 20% faster research and +10% spy defense, but −10% ship capacity.'),
+          added('Both races have four combat ships and one spy ship of their own. AI empires of these races also play on the server.'),
+          changed('A race’s drawbacks are marked as “drawback” in the race selection and in the help.'),
+        ],
+      },
       '0.26.0': {
         title: 'Manage your account',
         items: [

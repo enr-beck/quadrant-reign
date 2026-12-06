@@ -3,7 +3,7 @@
  * Jede Forschung gehört zu einer Ebene (RESEARCH_TIERS) mit eigenen Grundkosten und eigener Dauer;
  * jede erreichte Stufe verteuert nur die nächste Stufe derselben Forschung.
  */
-import { RESEARCH, RESEARCH_COST_GROWTH_PER_LEVEL, RESEARCH_TIERS } from './constants';
+import { RACES, RESEARCH, RESEARCH_COST_GROWTH_PER_LEVEL, RESEARCH_TIERS } from './constants';
 import { ceilSafe } from './math';
 import { fail, OK, REASONS } from './reasons';
 import type { Empire, ResearchId, ResearchRequirement, ValidationResult } from './types';
@@ -11,12 +11,14 @@ import type { Empire, ResearchId, ResearchRequirement, ValidationResult } from '
 /** Credits-Kosten der nächsten Stufe dieser Forschung. */
 export function getResearchCost(empire: Empire, id: ResearchId): number {
   const def = RESEARCH[id];
-  return ceilSafe(RESEARCH_TIERS[def.tier].baseCost * (1 + RESEARCH_COST_GROWTH_PER_LEVEL * empire.research[id]));
+  const raceFactor = 1 + RACES[empire.race].modifiers.researchCost;
+  return ceilSafe(RESEARCH_TIERS[def.tier].baseCost * (1 + RESEARCH_COST_GROWTH_PER_LEVEL * empire.research[id]) * raceFactor);
 }
 
-/** Dauer einer Stufe dieser Forschung in Ticks. */
-export function getResearchDuration(id: ResearchId): number {
-  return RESEARCH_TIERS[RESEARCH[id].tier].durationTicks;
+/** Dauer einer Stufe dieser Forschung in Ticks (mit Rassenmodifikator aufgerundet, mindestens 1). */
+export function getResearchDuration(empire: Empire, id: ResearchId): number {
+  const raceFactor = 1 + RACES[empire.race].modifiers.researchDuration;
+  return Math.max(1, ceilSafe(RESEARCH_TIERS[RESEARCH[id].tier].durationTicks * raceFactor));
 }
 
 /** Voraussetzungen, die das Imperium noch nicht erfüllt (leer = freigeschaltet). */

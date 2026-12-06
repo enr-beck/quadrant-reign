@@ -3,7 +3,7 @@ import { PASSWORD_MAX_LENGTH, RACE_IDS, USERNAME_MAX_LENGTH, type RaceId } from 
 import type { OnlineError, OnlinePhase, OnlineRecord, JoinRequest } from '../game/online';
 import type { LoadResult } from '../game/persistence';
 import { MAX_OPPONENTS, MIN_OPPONENTS, type NewGameOptions } from '../game/setup';
-import { raceBonusLines } from '../game/text';
+import { raceBonuses } from '../game/text';
 import { useI18n } from '../i18n/I18nContext';
 import { GAMEPLAY_HASH } from '../route';
 
@@ -37,8 +37,10 @@ function RacePicker({ race, onChange }: { race: RaceId; onChange: (race: RaceId)
           <strong>{i18n.m.races[id].name}</strong>
           <em>{i18n.m.races[id].description}</em>
           <ul>
-            {raceBonusLines(i18n, id).map((line) => (
-              <li key={line}>{line}</li>
+            {raceBonuses(i18n, id).map((b) => (
+              <li key={b.key} className={b.drawback ? 'drawback' : undefined}>
+                {b.drawback ? i18n.m.raceGuide.drawback(b.text) : b.text}
+              </li>
             ))}
           </ul>
         </label>

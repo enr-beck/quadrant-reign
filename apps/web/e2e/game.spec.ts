@@ -38,6 +38,32 @@ test('Gebäude bauen: Auftrag, Kosten, Fertigstellung', async ({ page }) => {
   await expect(page.getByText('2× Weltraumhafen fertiggestellt')).toBeVisible();
 });
 
+test('neue Rassen: Nachteile markiert, Korund baut günstiger, Lumen forscht schneller', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => window.localStorage.clear());
+  await page.reload();
+  const races = page.locator('fieldset.races label.race');
+  await expect(races).toHaveCount(6);
+  const korund = races.filter({ hasText: 'Korund-Clans' });
+  await expect(korund.locator('li.drawback')).toHaveText('−15 % Angriff (Nachteil)');
+  await expect(korund.locator('li').last()).toHaveClass('drawback');
+  await expect(races.filter({ hasText: 'Terraner' }).locator('li.drawback')).toHaveCount(0);
+  await page.locator('fieldset.races').screenshot({ path: 'e2e-screenshots/38-rassenwahl.png' });
+
+  await startGame(page, 'Korund-Clans');
+  await expect(page.getByText('E2E-Imperium · Korund-Clans')).toBeVisible();
+  await tab(page, 'Quadranten').click();
+  const row = page.getByRole('row', { name: /Weltraumhafen/ });
+  await expect(row.getByRole('cell').nth(5)).toContainText('1.600'); // 2.000 Credits − 20 %
+  await row.getByRole('button', { name: 'Bauen' }).click();
+  await expect(stat(page, 'Credits')).toHaveText('48.400');
+
+  await startGame(page, 'Lumen-Orden');
+  await tab(page, 'Forschung').click();
+  await expect(page.getByText('Dauer je Stufe: 13 Ticks')).toBeVisible(); // 16 Ticks − 20 %, aufgerundet
+  await expect(page.getByRole('row', { name: /^Waffentechnologie/ })).toContainText('45.000'); // 60.000 − 25 %
+});
+
 test('mehrere Aufträge desselben Gebäudes im selben Tick erscheinen als eine Zeile', async ({ page }) => {
   await startGame(page);
   await tab(page, 'Quadranten').click();

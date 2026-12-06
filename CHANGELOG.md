@@ -4,6 +4,24 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Every completed phase from [planning/plan.md](planning/plan.md) is a version `0.<phase>.0`. Smaller changes between two phases belong to the previous version. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.27.0] - 2026-12-06
+
+### Added
+- **Korund Clans** (miners and fortress builders): +30% titanium production, −20% facility cost (credits and titanium), +15% defense; drawback −15% attack. Ships: Drill Cutter, Bastion Frigate, Crystal Cruiser, Mountain Fortress, spy ship Tremor Probe (strong spy defense).
+- **Lumen Order** (scholars): −25% research cost, −20% research time (rounded up, at least 1 tick: tiers 1/2/3 take 13/20/29 ticks), +10% spy defense; drawback −10% ship capacity. Ships: Light Seeker, Archivist Frigate, Refractor Cruiser, Light Cathedral, spy ship Glimmer Probe.
+- AI profiles and AI empire names for both races. With `AI_PER_RACE`, the server adds AI empires of the new races on its next start.
+
+### Changed
+- **Drawbacks** are marked as such in the race selection (highlighted), in the help and in the gameplay guide, and listed after the bonuses.
+- The race selection shows at most three races per row.
+- The research view shows the duration per tier including the race modifier.
+- **Protocol version 8:** player views can contain the new races and ships. Server and web interface must be updated together.
+
+### Technical
+- game-core: new race modifiers `titaniumProduction`, `buildingCost`, `researchCost`, `researchDuration`. `getBuildingCost(empire, building, count)` and `getResearchDuration(empire, research)` now take the empire.
+- Web: `raceBonuses()` returns each modifier with a `drawback` flag.
+- Premium is now Phase 28.
+
 ## [0.26.0] - 2026-12-06
 
 ### Added

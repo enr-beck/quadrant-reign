@@ -138,6 +138,8 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await page.evaluate(() => window.localStorage.clear());
       await page.reload();
       await expect(page.getByRole('button', { name: 'Spiel starten' })).toBeVisible();
+      await expect(page.locator('fieldset.races label.race')).toHaveCount(6);
+      await expect(page.locator('li.drawback')).toHaveCount(2);
       await expectMobileLayout(page, width, 'Startbildschirm');
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-00-start.png`, fullPage: true });
       await page.getByRole('button', { name: 'Online', exact: true }).tap();

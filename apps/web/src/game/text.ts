@@ -38,15 +38,43 @@ export function reasonText(i18n: I18n, result: ValidationResult): string {
   return result.ok ? '' : codeText(i18n, result.reason);
 }
 
-/** Alle von 0 verschiedenen Rassenboni als Textzeilen, z. B. "+40 % Angriff". */
-export function raceBonusLines(i18n: I18n, race: RaceId): string[] {
+/** Modifikatoren, bei denen ein negativer Wert gut ist (Kosten, Verluste, Dauer). */
+const LOWER_IS_BETTER: ReadonlySet<keyof RaceModifiers> = new Set([
+  'combatLosses',
+  'annexCost',
+  'combatShipCost',
+  'spyShipCost',
+  'spyLosses',
+  'buildingCost',
+  'researchCost',
+  'researchDuration',
+]);
+
+export interface RaceBonus {
+  key: keyof RaceModifiers;
+  /** z. B. "+40 % Angriff" */
+  text: string;
+  /** Der Wert verschlechtert die Rasse (z. B. −15 % Angriff). */
+  drawback: boolean;
+}
+
+/** Alle von 0 verschiedenen Rassenmodifikatoren, Nachteile markiert und zuletzt. */
+export function raceBonuses(i18n: I18n, race: RaceId): RaceBonus[] {
   const mods = RACES[race].modifiers;
   const labels = i18n.m.modifiers;
   return (Object.keys(labels) as (keyof RaceModifiers)[])
     .filter((k) => mods[k] !== 0)
-    .map((k) =>
-      k === 'extraSpyActionsPerTick' ? `+${mods[k]} ${labels[k]}` : `${i18n.fmtSignedPct(mods[k])} ${labels[k]}`,
-    );
+    .map((k) => ({
+      key: k,
+      text: k === 'extraSpyActionsPerTick' ? `+${mods[k]} ${labels[k]}` : `${i18n.fmtSignedPct(mods[k])} ${labels[k]}`,
+      drawback: LOWER_IS_BETTER.has(k) ? mods[k] > 0 : mods[k] < 0,
+    }))
+    .sort((a, b) => Number(a.drawback) - Number(b.drawback));
+}
+
+/** Rassenboni als Textzeilen; Nachteile tragen den Zusatz „(Nachteil)“. */
+export function raceBonusLines(i18n: I18n, race: RaceId): string[] {
+  return raceBonuses(i18n, race).map((b) => (b.drawback ? i18n.m.raceGuide.drawback(b.text) : b.text));
 }
 
 /** Tabelle der Schiffe einer Rasse für Hilfe und Spielanleitung: Spaltenköpfe und je Schiff eine Zeile Text. */

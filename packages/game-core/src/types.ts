@@ -4,7 +4,7 @@ import type { RngState } from './rng';
 // IDs
 // ---------------------------------------------------------------------------
 
-export type RaceId = 'terran' | 'drakonid' | 'elonid' | 'collective';
+export type RaceId = 'terran' | 'drakonid' | 'elonid' | 'collective' | 'korund' | 'lumen';
 
 export type BuildingId =
   | 'spaceport'
@@ -53,7 +53,19 @@ export type ShipTypeId =
   | 'collectiveSwarmFighter'
   | 'collectiveMonolith'
   | 'collectiveConstructColossus'
-  | 'collectiveProbeNode';
+  | 'collectiveProbeNode'
+  // Korund-Clans
+  | 'korundDrillCutter'
+  | 'korundBastionFrigate'
+  | 'korundCrystalCruiser'
+  | 'korundMountainFortress'
+  | 'korundTremorProbe'
+  // Lumen-Orden
+  | 'lumenLightSeeker'
+  | 'lumenArchivistFrigate'
+  | 'lumenRefractorCruiser'
+  | 'lumenLightCathedral'
+  | 'lumenGlimmerProbe';
 
 export type EmpireId = string;
 
@@ -94,6 +106,14 @@ export interface RaceModifiers {
   spyLosses: number;
   /** Zusätzliche Spionageaktionen pro Tick, absolut (Phase 2) */
   extraSpyActionsPerTick: number;
+  /** Titanium-Produktion der Minen (Phase 27) */
+  titaniumProduction: number;
+  /** Baukosten von Einrichtungen, Credits und Titanium (Phase 27) */
+  buildingCost: number;
+  /** Kosten jeder Forschungsstufe (Phase 27) */
+  researchCost: number;
+  /** Dauer jeder Forschungsstufe (Phase 27) */
+  researchDuration: number;
 }
 
 export interface RaceDef {

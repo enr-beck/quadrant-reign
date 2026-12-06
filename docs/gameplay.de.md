@@ -12,12 +12,14 @@ Die Screenshots zeigen ein Einzelspiel bei Tick 100: das terranische Imperium *N
 
 ![Startbildschirm mit Rassenwahl](screenshots/de/01-start.png)
 
-Gib deinem Imperium einen Namen und wähle eine von vier Rassen. Jede Rasse hat eigene Boni und eigene Schiffe:
+Gib deinem Imperium einen Namen und wähle eine von sechs Rassen. Jede Rasse hat eigene Boni und eigene Schiffe:
 
 - **Terraner:** ausgewogen, mit starker Wirtschaft
 - **Drakoniden:** stark im Angriff
 - **Eloniden:** Meister der Spionage
 - **Tech-Kollektiv:** günstige Massenproduktion
+- **Korund-Clans:** viel Titanium, günstige Einrichtungen und starke Verteidigung, dafür schwächer im Angriff
+- **Lumen-Orden:** schnelle und günstige Forschung, dafür weniger Schiffskapazität
 
 Alle Boni und Schiffe stehen weiter unten im Abschnitt „Rassen und ihre Schiffe“.
 
@@ -69,7 +71,9 @@ Jede Rasse hat feste Boni, vier eigene Kampfschiffe und ein Spionageschiff. Was 
 
 - **Angriff** und **Verteidigung** gelten für alle Kampfschiffe und kommen zu Forschung und Späher-Stationen hinzu. Mit geringeren **Kampfverlusten** verlierst du in jedem Kampf weniger eigene Schiffe, mit mehr **eroberten Quadranten** gewinnst du bei einem erfolgreichen Angriff mehr Land.
 - **Spionageangriff** stärkt deine Missionen, **Spionageabwehr** schützt dich vor fremden. Geringere **Spionageverluste** kosten dich weniger Spione je Mission, eine zusätzliche **Spionageaktion** erlaubt eine Mission mehr je Tick.
-- **Kostenboni** senken den Preis von Schiffen und neuen Quadranten, zusätzlich zum Rabatt der Konstruktionshallen.
+- **Kostenboni** senken den Preis von Schiffen und neuen Quadranten, zusätzlich zum Rabatt der Konstruktionshallen. Günstigere **Einrichtungskosten** gelten für Credits und Titanium jeder Einrichtung.
+- Mehr **Titanium-Produktion** kommt zum Bonus der Tiefenbohrer hinzu. Geringere **Forschungskosten** und kürzere **Forschungsdauer** gelten für jede Stufe jeder Forschung.
+- **Nachteile** sind als solche markiert. Bisher haben nur die Korund-Clans und der Lumen-Orden welche.
 
 Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn er abweicht. Forschung, Späher-Stationen und Konstruktionshallen kommen im Spiel noch hinzu. Beim Spionageschiff stehen unter Angriff und Verteidigung sein Spionageangriff und seine Spionageabwehr. Dieselben Angaben findet die Hilfe im Spiel unter „Rassen & ihre Schiffe“.
 
@@ -141,6 +145,40 @@ Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn e
 <tr><td>Monolith</td><td data-label="Art">Kampf</td><td class="num" data-label="Angriff">15</td><td class="num" data-label="Verteidigung">17</td><td class="num" data-label="Credits">5.850 (9.000)</td><td class="num" data-label="Titanium">650 (1.000)</td><td class="num" data-label="Bauzeit">12 Ticks</td></tr>
 <tr><td>Konstrukt-Koloss</td><td data-label="Art">Kampf</td><td class="num" data-label="Angriff">34</td><td class="num" data-label="Verteidigung">38</td><td class="num" data-label="Credits">13.000 (20.000)</td><td class="num" data-label="Titanium">1.625 (2.500)</td><td class="num" data-label="Bauzeit">16 Ticks</td></tr>
 <tr><td>Sondenknoten</td><td data-label="Art">Spionage</td><td class="num" data-label="Angriff">4</td><td class="num" data-label="Verteidigung">5</td><td class="num" data-label="Credits">1.500 (2.500)</td><td class="num" data-label="Titanium">120 (200)</td><td class="num" data-label="Bauzeit">6 Ticks</td></tr>
+</tbody>
+</table>
+
+### Korund-Clans
+
+*Bergleute und Festungsbauer.*
+
+**Boni:** +15 % Verteidigung, +30 % Titanium-Produktion, −20 % Einrichtungskosten, −15 % Angriff (Nachteil)
+
+<table class="data race-ships">
+<thead><tr><th>Schiff</th><th>Art</th><th class="num">Angriff</th><th class="num">Verteidigung</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Bauzeit</th></tr></thead>
+<tbody>
+<tr><td>Bohrkutter</td><td data-label="Art">Kampf</td><td class="num" data-label="Angriff">2,55 (3)</td><td class="num" data-label="Verteidigung">5,75 (5)</td><td class="num" data-label="Credits">1.400</td><td class="num" data-label="Titanium">160</td><td class="num" data-label="Bauzeit">4 Ticks</td></tr>
+<tr><td>Bollwerk-Fregatte</td><td data-label="Art">Kampf</td><td class="num" data-label="Angriff">5,95 (7)</td><td class="num" data-label="Verteidigung">13,8 (12)</td><td class="num" data-label="Credits">3.700</td><td class="num" data-label="Titanium">550</td><td class="num" data-label="Bauzeit">8 Ticks</td></tr>
+<tr><td>Kristallkreuzer</td><td data-label="Art">Kampf</td><td class="num" data-label="Angriff">13,6 (16)</td><td class="num" data-label="Verteidigung">29,9 (26)</td><td class="num" data-label="Credits">8.400</td><td class="num" data-label="Titanium">1.400</td><td class="num" data-label="Bauzeit">12 Ticks</td></tr>
+<tr><td>Bergfeste</td><td data-label="Art">Kampf</td><td class="num" data-label="Angriff">30,6 (36)</td><td class="num" data-label="Verteidigung">64,4 (56)</td><td class="num" data-label="Credits">19.000</td><td class="num" data-label="Titanium">3.400</td><td class="num" data-label="Bauzeit">16 Ticks</td></tr>
+<tr><td>Bebensonde</td><td data-label="Art">Spionage</td><td class="num" data-label="Angriff">3</td><td class="num" data-label="Verteidigung">7</td><td class="num" data-label="Credits">2.400</td><td class="num" data-label="Titanium">260</td><td class="num" data-label="Bauzeit">6 Ticks</td></tr>
+</tbody>
+</table>
+
+### Lumen-Orden
+
+*Gelehrte mit schneller Forschung.*
+
+**Boni:** +10 % Spionageabwehr, −25 % Forschungskosten, −20 % Forschungsdauer, −10 % Schiffskapazität (Nachteil)
+
+<table class="data race-ships">
+<thead><tr><th>Schiff</th><th>Art</th><th class="num">Angriff</th><th class="num">Verteidigung</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Bauzeit</th></tr></thead>
+<tbody>
+<tr><td>Lichtsucher</td><td data-label="Art">Kampf</td><td class="num" data-label="Angriff">4</td><td class="num" data-label="Verteidigung">3</td><td class="num" data-label="Credits">1.400</td><td class="num" data-label="Titanium">100</td><td class="num" data-label="Bauzeit">4 Ticks</td></tr>
+<tr><td>Archivar-Fregatte</td><td data-label="Art">Kampf</td><td class="num" data-label="Angriff">9</td><td class="num" data-label="Verteidigung">9</td><td class="num" data-label="Credits">3.900</td><td class="num" data-label="Titanium">400</td><td class="num" data-label="Bauzeit">8 Ticks</td></tr>
+<tr><td>Refraktor-Kreuzer</td><td data-label="Art">Kampf</td><td class="num" data-label="Angriff">21</td><td class="num" data-label="Verteidigung">18</td><td class="num" data-label="Credits">9.000</td><td class="num" data-label="Titanium">1.000</td><td class="num" data-label="Bauzeit">12 Ticks</td></tr>
+<tr><td>Lichtdom</td><td data-label="Art">Kampf</td><td class="num" data-label="Angriff">46</td><td class="num" data-label="Verteidigung">42</td><td class="num" data-label="Credits">20.000</td><td class="num" data-label="Titanium">2.500</td><td class="num" data-label="Bauzeit">16 Ticks</td></tr>
+<tr><td>Schimmersonde</td><td data-label="Art">Spionage</td><td class="num" data-label="Angriff">5</td><td class="num" data-label="Verteidigung">6,6 (6)</td><td class="num" data-label="Credits">2.500</td><td class="num" data-label="Titanium">200</td><td class="num" data-label="Bauzeit">6 Ticks</td></tr>
 </tbody>
 </table>
 

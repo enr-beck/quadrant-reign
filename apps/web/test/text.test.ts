@@ -9,7 +9,7 @@ import {
   type ProtocolErrorCode,
   MISSIONS,
 } from '@quadrant-reign/game-core';
-import { codeText, describeEvent, hasReportDetails, raceBonusLines, reasonText, shipList } from '../src/game/text';
+import { codeText, describeEvent, hasReportDetails, raceBonuses, raceBonusLines, reasonText, shipList } from '../src/game/text';
 import { de } from '../src/i18n/de';
 import { en } from '../src/i18n/en';
 import { createI18n, detectLanguage, LANGUAGES } from '../src/i18n/i18n';
@@ -148,6 +148,25 @@ describe('zusammengesetzte Texte', () => {
       '+1 Spionageaktion/Tick',
     ]);
     expect(raceBonusLines(EN, 'drakonid')).toEqual(['+40% attack', '+20% defense', '−30% combat losses', '+20% conquered quadrants']);
+  });
+
+  it('markiert Nachteile und stellt sie ans Ende (bei Kosten und Dauer ist ein Minus gut)', () => {
+    expect(raceBonusLines(DE, 'lumen')).toEqual([
+      '+10 % Spionageabwehr',
+      '−25 % Forschungskosten',
+      '−20 % Forschungsdauer',
+      '−10 % Schiffskapazität (Nachteil)',
+    ]);
+    expect(raceBonuses(EN, 'korund').map((b) => [b.text, b.drawback])).toEqual([
+      ['+15% defense', false],
+      ['+30% titanium production', false],
+      ['−20% facility cost', false],
+      ['−15% attack', true],
+    ]);
+    // Die bisherigen Rassen haben keine Nachteile
+    for (const race of ['terran', 'drakonid', 'elonid', 'collective'] as const) {
+      expect(raceBonuses(DE, race).some((b) => b.drawback)).toBe(false);
+    }
   });
 
   it('Schiffslisten und Ereignisse in beiden Sprachen', () => {

@@ -62,6 +62,8 @@ export const de = {
     drakonid: { name: 'Drakoniden', description: 'Offensive Kriegerrasse.' },
     elonid: { name: 'Eloniden', description: 'Meister der Spionage.' },
     collective: { name: 'Tech-Kollektiv', description: 'Masse und günstiger Bau.' },
+    korund: { name: 'Korund-Clans', description: 'Bergleute und Festungsbauer.' },
+    lumen: { name: 'Lumen-Orden', description: 'Gelehrte mit schneller Forschung.' },
   } satisfies Record<RaceId, { name: string; description: string }>,
 
   buildings: {
@@ -93,6 +95,16 @@ export const de = {
     collectiveMonolith: 'Monolith',
     collectiveConstructColossus: 'Konstrukt-Koloss',
     collectiveProbeNode: 'Sondenknoten',
+    korundDrillCutter: 'Bohrkutter',
+    korundBastionFrigate: 'Bollwerk-Fregatte',
+    korundCrystalCruiser: 'Kristallkreuzer',
+    korundMountainFortress: 'Bergfeste',
+    korundTremorProbe: 'Bebensonde',
+    lumenLightSeeker: 'Lichtsucher',
+    lumenArchivistFrigate: 'Archivar-Fregatte',
+    lumenRefractorCruiser: 'Refraktor-Kreuzer',
+    lumenLightCathedral: 'Lichtdom',
+    lumenGlimmerProbe: 'Schimmersonde',
   } satisfies Record<ShipTypeId, string>,
 
   /** `effect` bekommt die Wirkung pro Stufe (Prozent bereits formatiert bzw. Anzahl) */
@@ -122,6 +134,7 @@ export const de = {
     kinds: { combat: 'Kampf', spy: 'Spionage' } satisfies Record<ShipKind, string>,
     ticks: (n: N) => `${n} Ticks`,
     withBase: (value: N, base: N) => `${value} (${base})`,
+    drawback: (text: string) => `${text} (Nachteil)`,
   },
 
   modifiers: {
@@ -138,6 +151,10 @@ export const de = {
     spyDefense: 'Spionageabwehr',
     spyLosses: 'Spionageverluste',
     extraSpyActionsPerTick: 'Spionageaktion/Tick',
+    titaniumProduction: 'Titanium-Produktion',
+    buildingCost: 'Einrichtungskosten',
+    researchCost: 'Forschungskosten',
+    researchDuration: 'Forschungsdauer',
   } satisfies Record<keyof RaceModifiers, string>,
 
   reasons: {
@@ -412,6 +429,8 @@ export const de = {
           'Angriff und Verteidigung wirken auf alle Kampfschiffe und kommen zu Forschung und Späher-Stationen hinzu. Mit geringeren Kampfverlusten verlierst du in jedem Kampf weniger eigene Schiffe, mit mehr eroberten Quadranten gewinnst du bei einem erfolgreichen Angriff mehr Land.',
           'Spionageangriff stärkt deine Missionen, Spionageabwehr schützt dich vor fremden. Geringere Spionageverluste kosten dich weniger Spione je Mission, und eine zusätzliche Spionageaktion erlaubt eine Mission mehr je Tick.',
           'Kostenboni senken den Preis von Schiffen und neuen Quadranten, zusätzlich zum Rabatt der Konstruktionshallen. Die Credits-Produktion gilt für alle Weltraumhäfen, die Schiffskapazität für deine gesamte Kapazität.',
+          'Die Titanium-Produktion gilt für alle Titanium-Minen und kommt zum Bonus der Tiefenbohrer hinzu. Günstigere Einrichtungskosten senken Credits und Titanium jeder Einrichtung. Geringere Forschungskosten und kürzere Forschungsdauer gelten für jede Stufe jeder Forschung.',
+          'Manche Rassen haben auch Nachteile, z. B. weniger Angriff oder Schiffskapazität. Sie sind als „Nachteil“ markiert und stehen am Ende der Boni.',
           'Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn er abweicht. Forschung, Späher-Stationen und Konstruktionshallen kommen im Spiel noch hinzu. Beim Spionageschiff stehen unter Angriff und Verteidigung sein Spionageangriff und seine Spionageabwehr.',
         ],
       },
@@ -812,6 +831,15 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.27.0': {
+        title: 'Zwei neue Rassen',
+        items: [
+          added('Korund-Clans: Bergleute und Festungsbauer mit +30 % Titanium, 20 % günstigeren Einrichtungen und +15 % Verteidigung, dafür −15 % Angriff.'),
+          added('Lumen-Orden: Gelehrte mit 25 % günstigerer und 20 % schnellerer Forschung und +10 % Spionageabwehr, dafür −10 % Schiffskapazität.'),
+          added('Beide Rassen haben je vier eigene Kampfschiffe und ein Spionageschiff. Auf dem Server spielen auch KI-Imperien dieser Rassen mit.'),
+          changed('Nachteile einer Rasse sind bei der Rassenwahl und in der Hilfe als „Nachteil“ markiert.'),
+        ],
+      },
       '0.26.0': {
         title: 'Konto verwalten',
         items: [

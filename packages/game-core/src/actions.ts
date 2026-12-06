@@ -103,7 +103,7 @@ function validateInContext(ctx: RuleContext, action: PlayerAction): ValidationRe
       if (!hasOwn(BUILDINGS, action.building)) return fail(REASONS.UNKNOWN_BUILDING);
       if (!isPositiveInteger(action.count)) return fail(REASONS.INVALID_COUNT);
       if (action.count > getFreeQuadrants(empire)) return fail(REASONS.NO_FREE_QUADRANTS);
-      return checkAffordable(empire, getBuildingCost(action.building, action.count));
+      return checkAffordable(empire, getBuildingCost(empire, action.building, action.count));
     }
     case 'DEMOLISH': {
       if (!hasOwn(BUILDINGS, action.building)) return fail(REASONS.UNKNOWN_BUILDING);
@@ -179,7 +179,7 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
     case 'BUILD': {
       return updateEmpire(state, action.empireId, (e) => ({
         ...e,
-        resources: pay(e, getBuildingCost(action.building, action.count)),
+        resources: pay(e, getBuildingCost(e, action.building, action.count)),
         buildQueue: enqueue(
           e.buildQueue,
           { building: action.building, count: action.count, ticksLeft: BUILDINGS[action.building].buildTicks },
@@ -214,7 +214,7 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
       return updateEmpire(state, action.empireId, (e) => ({
         ...e,
         resources: pay(e, { credits: getResearchCost(e, action.research), titanium: 0 }),
-        activeResearch: { research: action.research, ticksLeft: getResearchDuration(action.research) },
+        activeResearch: { research: action.research, ticksLeft: getResearchDuration(e, action.research) },
       }));
     }
     case 'LAUNCH_ATTACK': {

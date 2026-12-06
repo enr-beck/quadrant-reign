@@ -47,4 +47,4 @@ Spieler planen Aufträge voraus, statt auf den richtigen Moment zu warten. Jede 
 
 ## Offene Punkte
 - Nach dem Update: Server neu starten (Protokoll 6, Spielstand wird beim Laden auf Version 9 angehoben) und Web neu veröffentlichen.
-- Phase 27 (Premium): entscheiden, ob Nicht-Premium-Spieler eine kleinere Warteschlange (z. B. 1–2 Einträge) behalten.
+- Phase 28 (Premium): entscheiden, ob Nicht-Premium-Spieler eine kleinere Warteschlange (z. B. 1–2 Einträge) behalten.

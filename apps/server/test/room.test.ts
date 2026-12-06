@@ -69,7 +69,7 @@ describe('GameRoom – Aktionen und Ticks', () => {
     expect(r.state.empires[empireId]!.buildQueue).toHaveLength(1);
     expect(r.state.empires['empire-01']!.resources.credits).toBe(before);
     expect(r.state.empires[empireId]!.resources.credits).toBe(
-      r.state.empires['empire-01']!.resources.credits - getBuildingCost('spaceport', 1).credits,
+      r.state.empires['empire-01']!.resources.credits - getBuildingCost(r.state.empires[empireId]!, 'spaceport', 1).credits,
     );
   });
 
@@ -141,12 +141,18 @@ describe('GameRoom – KI je Rasse ergänzen', () => {
       ['elonid', 'Velathen'],
       ['collective', 'Nexus Septem'],
       ['collective', 'Synthex'],
+      ['korund', 'Korund Altheim'],
+      ['korund', 'Basaltis'],
+      ['lumen', 'Lumen Aeterna'],
+      ['lumen', 'Ordo Lucis'],
     ]);
     expect(aiByRace(r)).toEqual({
       terran: ['Sol Concordia', 'Unio Terrae'],
       drakonid: ['Draconis Ignis', 'Khar Vossrak'],
       elonid: ['Elonis Umbra', 'Velathen'],
       collective: ['Nexus Septem', 'Synthex'],
+      korund: ['Korund Altheim', 'Basaltis'],
+      lumen: ['Lumen Aeterna', 'Ordo Lucis'],
     });
     const newcomer = r.state.empires[added[0]!.empireId]!;
     expect(newcomer.protectedUntilTick).toBeGreaterThan(r.state.tick);
@@ -158,16 +164,16 @@ describe('GameRoom – KI je Rasse ergänzen', () => {
   it('ändert nichts, wenn genug KI da ist; 0 ist aus', () => {
     const r = room();
     expect(r.ensureAiPerRace(0)).toEqual([]);
-    expect(r.ensureAiPerRace(1)).toHaveLength(1); // nur das Kollektiv fehlte
+    expect(r.ensureAiPerRace(1)).toHaveLength(3); // Kollektiv, Korund und Lumen fehlten
     expect(r.ensureAiPerRace(1)).toEqual([]);
-    expect(Object.keys(r.state.empires)).toHaveLength(4);
+    expect(Object.keys(r.state.empires)).toHaveLength(6);
   });
 
   it('bleibt nach Speichern und Laden erhalten', () => {
     const r = room();
     r.ensureAiPerRace(2);
     const loaded = GameRoom.fromSnapshot(JSON.parse(JSON.stringify(r.snapshot())), options());
-    expect(Object.keys(loaded.state.empires)).toHaveLength(8);
+    expect(Object.keys(loaded.state.empires)).toHaveLength(12);
     expect(loaded.ensureAiPerRace(2)).toEqual([]);
   });
 });

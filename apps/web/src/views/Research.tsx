@@ -21,6 +21,12 @@ const ABSOLUTE_EFFECT: ReadonlySet<ResearchId> = new Set(['modularShipyards', 'e
 
 const TIERS = Object.keys(RESEARCH_TIERS).map(Number) as ResearchTier[];
 
+/** Eine Forschung je Ebene, um die (rassenabhängige) Dauer der Ebene anzuzeigen. */
+const TIER_SAMPLE = Object.fromEntries(TIERS.map((tier) => [tier, RESEARCH_IDS.find((id) => RESEARCH[id].tier === tier)!])) as Record<
+  ResearchTier,
+  ResearchId
+>;
+
 function effectText({ m, fmt, fmtPct }: I18n, id: ResearchId): string {
   const v = RESEARCH[id].effectPerLevel;
   return m.research[id].effect(ABSOLUTE_EFFECT.has(id) ? fmt(v) : fmtPct(v));
@@ -45,7 +51,7 @@ export function Research({ game }: { game: GameApi }) {
                     key: active.research,
                     label: m.inProgress.researchLevel(m.research[active.research].name, fmt(e.research[active.research] + 1)),
                     ticksLeft: active.ticksLeft,
-                    totalTicks: getResearchDuration(active.research),
+                    totalTicks: getResearchDuration(e, active.research),
                   },
                 ]
               : []
@@ -56,7 +62,7 @@ export function Research({ game }: { game: GameApi }) {
       </Panel>
       <QueuePanel game={game} kind="research" />
       {TIERS.map((tier) => (
-        <Panel key={tier} title={t.tier(fmt(tier))} aside={<span className="dim">{t.tierInfo(fmt(RESEARCH_TIERS[tier].durationTicks))}</span>}>
+        <Panel key={tier} title={t.tier(fmt(tier))} aside={<span className="dim">{t.tierInfo(fmt(getResearchDuration(e, TIER_SAMPLE[tier])))}</span>}>
           <table className="data">
             <thead>
               <tr>

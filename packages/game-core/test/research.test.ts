@@ -79,9 +79,32 @@ describe('Kosten und Dauer', () => {
   });
 
   it('Dauer hängt von der Ebene ab', () => {
-    expect(getResearchDuration('deepDrilling')).toBe(RESEARCH_TIERS[1].durationTicks);
-    expect(getResearchDuration('defenseGrid')).toBe(RESEARCH_TIERS[2].durationTicks);
-    expect(getResearchDuration('colonialAdministration')).toBe(RESEARCH_TIERS[3].durationTicks);
+    const e = makeEmpire('terran');
+    expect(getResearchDuration(e, 'deepDrilling')).toBe(RESEARCH_TIERS[1].durationTicks);
+    expect(getResearchDuration(e, 'defenseGrid')).toBe(RESEARCH_TIERS[2].durationTicks);
+    expect(getResearchDuration(e, 'colonialAdministration')).toBe(RESEARCH_TIERS[3].durationTicks);
+  });
+
+  it('Lumen-Orden: −25 % Kosten und −20 % Dauer (aufgerundet)', () => {
+    const e = makeEmpire('lumen');
+    expect(getResearchCost(e, 'weaponTech')).toBe(45_000);
+    e.research = { ...e.research, weaponTech: 2 };
+    expect(getResearchCost(e, 'weaponTech')).toBe(67_500);
+    // 16 / 24 / 36 Ticks × 0,8 → 12,8 / 19,2 / 28,8 → aufgerundet
+    expect(getResearchDuration(e, 'deepDrilling')).toBe(13);
+    expect(getResearchDuration(e, 'defenseGrid')).toBe(20);
+    expect(getResearchDuration(e, 'colonialAdministration')).toBe(29);
+  });
+
+  it('Lumen-Orden: eine gestartete Forschung läuft entsprechend kürzer', () => {
+    let s = createInitialState({ seed: 1, players: [{ name: 'Orden', race: 'lumen', isAI: false }] });
+    s = updateEmpire(s, P, (e) => ({ ...e, resources: { credits: 1_000_000, titanium: 0 } }));
+    s = applyAction(s, { type: 'START_RESEARCH', empireId: P, research: 'weaponTech' });
+    expect(s.empires[P]!.resources.credits).toBe(1_000_000 - 45_000);
+    for (let i = 0; i < 12; i++) s = advanceTick(s);
+    expect(s.empires[P]!.research.weaponTech).toBe(0);
+    s = advanceTick(s);
+    expect(s.empires[P]!.research.weaponTech).toBe(1);
   });
 
   it('Forschung der Ebene 3 läuft entsprechend lange', () => {

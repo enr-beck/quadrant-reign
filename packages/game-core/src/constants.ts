@@ -59,6 +59,10 @@ const NO_MODIFIERS: RaceModifiers = {
   spyDefense: 0,
   spyLosses: 0,
   extraSpyActionsPerTick: 0,
+  titaniumProduction: 0,
+  buildingCost: 0,
+  researchCost: 0,
+  researchDuration: 0,
 };
 
 export const RACES: Readonly<Record<RaceId, RaceDef>> = {
@@ -100,6 +104,27 @@ export const RACES: Readonly<Record<RaceId, RaceDef>> = {
       combatShipCost: -0.35,
       spyShipCost: -0.4,
       annexCost: -0.4,
+    },
+  },
+  // Erste Rassen mit einem Nachteil (Phase 27)
+  korund: {
+    id: 'korund',
+    modifiers: {
+      ...NO_MODIFIERS,
+      titaniumProduction: 0.3,
+      buildingCost: -0.2,
+      defense: 0.15,
+      attack: -0.15,
+    },
+  },
+  lumen: {
+    id: 'lumen',
+    modifiers: {
+      ...NO_MODIFIERS,
+      researchCost: -0.25,
+      researchDuration: -0.2,
+      spyDefense: 0.1,
+      shipCapacity: -0.1,
     },
   },
 };
@@ -251,6 +276,40 @@ export const SHIPS: Readonly<Record<ShipTypeId, ShipDef>> = {
   }),
   collectiveProbeNode: spy('collectiveProbeNode', 'collective', {
     ...NO_COMBAT, spyAttack: 4, spyDefense: 5, costCredits: 2_500, costTitanium: 200, buildTicks: 6,
+  }),
+
+  // Korund-Clans – verteidigungsstark, titaniumlastig
+  korundDrillCutter: combat('korundDrillCutter', 'korund', {
+    attack: 3, defense: 5, ...NO_SPY, costCredits: 1_400, costTitanium: 160, buildTicks: 4,
+  }),
+  korundBastionFrigate: combat('korundBastionFrigate', 'korund', {
+    attack: 7, defense: 12, ...NO_SPY, costCredits: 3_700, costTitanium: 550, buildTicks: 8,
+  }),
+  korundCrystalCruiser: combat('korundCrystalCruiser', 'korund', {
+    attack: 16, defense: 26, ...NO_SPY, costCredits: 8_400, costTitanium: 1_400, buildTicks: 12,
+  }),
+  korundMountainFortress: combat('korundMountainFortress', 'korund', {
+    attack: 36, defense: 56, ...NO_SPY, costCredits: 19_000, costTitanium: 3_400, buildTicks: 16,
+  }),
+  korundTremorProbe: spy('korundTremorProbe', 'korund', {
+    ...NO_COMBAT, spyAttack: 3, spyDefense: 7, costCredits: 2_400, costTitanium: 260, buildTicks: 6,
+  }),
+
+  // Lumen-Orden – ausgewogen, etwas schwächer; die Forschung gleicht es aus
+  lumenLightSeeker: combat('lumenLightSeeker', 'lumen', {
+    attack: 4, defense: 3, ...NO_SPY, costCredits: 1_400, costTitanium: 100, buildTicks: 4,
+  }),
+  lumenArchivistFrigate: combat('lumenArchivistFrigate', 'lumen', {
+    attack: 9, defense: 9, ...NO_SPY, costCredits: 3_900, costTitanium: 400, buildTicks: 8,
+  }),
+  lumenRefractorCruiser: combat('lumenRefractorCruiser', 'lumen', {
+    attack: 21, defense: 18, ...NO_SPY, costCredits: 9_000, costTitanium: 1_000, buildTicks: 12,
+  }),
+  lumenLightCathedral: combat('lumenLightCathedral', 'lumen', {
+    attack: 46, defense: 42, ...NO_SPY, costCredits: 20_000, costTitanium: 2_500, buildTicks: 16,
+  }),
+  lumenGlimmerProbe: spy('lumenGlimmerProbe', 'lumen', {
+    ...NO_COMBAT, spyAttack: 5, spyDefense: 6, costCredits: 2_500, costTitanium: 200, buildTicks: 6,
   }),
 };
 
@@ -536,6 +595,29 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
     buildingMix: { spaceport: 0.4, titaniumMine: 0.2, dock: 0.15, scoutStation: 0.05, constructionHall: 0.2 },
     fleetPowerPerQuadrant: 15,
   },
+  // Festungsbauer: mehr Minen und Späher-Stationen, greifen selten und nur mit klarem Vorteil an
+  korund: {
+    ...BASE_AI_PROFILE,
+    buildingMix: { spaceport: 0.35, titaniumMine: 0.3, dock: 0.1, scoutStation: 0.15, constructionHall: 0.1 },
+    researchPriority: [
+      'deepDrilling', 'defenseBelt', 'economicDevelopment', 'defenseGrid', 'reinforcedShields', 'colonialAdministration',
+      'extendedCapacity', 'weaponTech', 'modularShipyards', 'cloakingFields', 'hyperdrive',
+    ],
+    fleetPowerPerQuadrant: 12,
+    attackChancePerTick: 0.08,
+    attackMargin: 1.4,
+  },
+  // Gelehrte: forschen zuerst die Wirtschaft und die Kapazität aus, bauen die Flotte langsamer auf
+  lumen: {
+    ...BASE_AI_PROFILE,
+    researchPriority: [
+      'economicDevelopment', 'deepDrilling', 'extendedCapacity', 'colonialAdministration', 'weaponTech', 'defenseBelt',
+      'modularShipyards', 'reinforcedShields', 'defenseGrid', 'cloakingFields', 'hyperdrive',
+    ],
+    fleetPowerPerQuadrant: 8,
+    shipBudgetShare: 0.4,
+    attackChancePerTick: 0.1,
+  },
 };
 
 // ---------------------------------------------------------------------------
@@ -557,6 +639,8 @@ export const AI_EMPIRE_NAMES: Readonly<Record<RaceId, readonly string[]>> = {
   drakonid: ['Draconis Ignis', 'Khar Vossrak'],
   elonid: ['Elonis Umbra', 'Velathen'],
   collective: ['Nexus Septem', 'Synthex'],
+  korund: ['Korund Altheim', 'Basaltis'],
+  lumen: ['Lumen Aeterna', 'Ordo Lucis'],
 };
 
 // ---------------------------------------------------------------------------

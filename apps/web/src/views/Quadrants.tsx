@@ -90,7 +90,7 @@ export function Quadrants({ game }: { game: GameApi }) {
                   <td className="num" data-label={t.stock}>{fmt(e.buildings[b])}</td>
                   <td className="num" data-label={t.queued}>{queued(b) > 0 ? fmt(queued(b)) : '–'}</td>
                   <td className="num" data-label={t.share}>{fmtPct(getBuildingPercent(e, b) / 100)}</td>
-                  <td data-label={t.costEach}><Cost cost={getBuildingCost(b, 1)} available={e.resources} /></td>
+                  <td data-label={t.costEach}><Cost cost={getBuildingCost(e, b, 1)} available={e.resources} /></td>
                   <td className="num" data-label={t.buildTime}>{m.common.ticksShort(fmt(BUILDINGS[b].buildTicks))}</td>
                   <td data-label={t.count}>
                     <CountInput
