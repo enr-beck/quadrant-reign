@@ -353,6 +353,13 @@ Regeln und Technik:
 - Webhook-Tests: gültige und gefälschte Signatur, doppelte Zustellung, Rückbuchung
 - Browser-Tests mit der Testumgebung (Sandbox) des Zahlungsanbieters
 
+### Phase 35: Admin – Angriffe und Spionage nachvollziehen 📝 (Vorschlag, wartet auf Freigabe)
+> Detailplan & Stand: [phase-35-admin-hostility.md](phase-35-admin-hostility.md)
+
+- Dauerhaftes Protokoll aller Angriffe und Spionagemissionen auf dem Server (Täter, Ziel, Art, Ergebnis, Tick, Uhrzeit). Es wird aus den vorhandenen Ereignissen gespeist und ist nicht auf 100 Ereignisse je Imperium begrenzt.
+- Admin-Bereich „Angriffe & Spionage“ mit Filtern nach Ziel, Täter und Art sowie den anfliegenden Flotten; im Editor eines Imperiums die Angriffe auf dieses Imperium und von ihm aus.
+- Spieler sehen nichts Neues; Täter erfolgreicher Spionage bleiben für sie unbekannt. Kann vor Phase 34 umgesetzt werden.
+
 ---
 
 ### Ideen-Backlog (Stand 2026-12-05, noch keine Phasen)
