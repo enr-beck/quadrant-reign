@@ -385,7 +385,9 @@ export type PlayerAction =
   | { type: 'QUEUE_ADD'; empireId: EmpireId; order: QueuedOrder }
   | { type: 'QUEUE_REMOVE'; empireId: EmpireId; entryId: number }
   /** Eintrag um eine Position verschieben */
-  | { type: 'QUEUE_MOVE'; empireId: EmpireId; entryId: number; direction: QueueDirection };
+  | { type: 'QUEUE_MOVE'; empireId: EmpireId; entryId: number; direction: QueueDirection }
+  /** Eigenen Anfängerschutz sofort und endgültig beenden */
+  | { type: 'END_PROTECTION'; empireId: EmpireId };
 
 export type SpyMission = 'recon' | 'theft' | 'sabotage';
 
@@ -460,7 +462,9 @@ export type GameEventPayload =
   /** Warteschlange hat einen Auftrag gestartet und bezahlt (Quadranten melden QUADRANTS_ANNEXED) */
   | { type: 'QUEUE_STARTED'; order: QueuedOrder }
   /** Warteschlange hat einen Auftrag verworfen, der nicht mehr starten kann */
-  | { type: 'QUEUE_DROPPED'; order: QueuedOrder; reason: string };
+  | { type: 'QUEUE_DROPPED'; order: QueuedOrder; reason: string }
+  /** Der Spieler hat seinen Anfängerschutz vorzeitig beendet */
+  | { type: 'PROTECTION_ENDED' };
 
 export type GameEvent = EventBase & GameEventPayload;
 

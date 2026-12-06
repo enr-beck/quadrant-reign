@@ -82,7 +82,10 @@ export function Galaxy({ game }: { game: GameApi }) {
         aside={<span className="dim">{t.corridorRange(fmt(ownScore), fmt(corridor.min), fmt(corridor.max))}</span>}
       >
         {targets.length === 0 ? (
-          <p className="dim">{ownProtected ? t.ownProtected(fmt(me.protectedUntilTick)) : t.noTargets}</p>
+          <>
+            <p className="dim">{ownProtected ? t.ownProtected(fmt(me.protectedUntilTick)) : t.noTargets}</p>
+            {ownProtected && <EndProtection game={game} />}
+          </>
         ) : (
           <table className="data targets">
             <thead>
@@ -163,6 +166,37 @@ export function Galaxy({ game }: { game: GameApi }) {
           </table>
         </Panel>
       )}
+    </div>
+  );
+}
+
+/** Eigenen Anfängerschutz vorzeitig beenden – mit Rückfrage, weil es endgültig ist. */
+function EndProtection({ game }: { game: GameApi }) {
+  const t = useI18n().m.galaxy;
+  const [confirming, setConfirming] = useState(false);
+  const action = { type: 'END_PROTECTION', empireId: game.view.playerId } as const;
+  if (!confirming) {
+    return (
+      <div className="row end-protection">
+        <button type="button" className="danger" onClick={() => setConfirming(true)}>
+          {t.endProtection}
+        </button>
+      </div>
+    );
+  }
+  return (
+    <div className="end-protection">
+      <p className="notice" role="alert">
+        {t.endProtectionConfirm}
+      </p>
+      <div className="row">
+        <ActionButton game={game} action={action} className="danger" onDone={() => setConfirming(false)}>
+          {t.endProtectionFinal}
+        </ActionButton>
+        <button type="button" onClick={() => setConfirming(false)}>
+          {t.cancel}
+        </button>
+      </div>
     </div>
   );
 }

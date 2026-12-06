@@ -516,6 +516,32 @@ test('Spionage, Angriff und Kampfbericht', async ({ page }) => {
   await page.screenshot({ path: 'e2e-screenshots/13-berichte.png', fullPage: true });
 });
 
+test('Anfängerschutz vorzeitig beenden: Rückfrage, dann sofort Ziele', async ({ page }) => {
+  await startGame(page);
+  await tab(page, 'Galaxie').click();
+  const targetsPanel = page.locator('.panel', { hasText: 'Erreichbare Ziele' });
+  await expect(stat(page, 'Schutz')).toContainText('bis Tick 48');
+
+  // Abbrechen lässt den Schutz bestehen
+  await targetsPanel.getByRole('button', { name: 'Schutz jetzt beenden' }).click();
+  await expect(targetsPanel.getByRole('alert')).toContainText('lässt sich nicht wieder einschalten');
+  await page.screenshot({ path: 'e2e-screenshots/14-schutz-beenden.png', fullPage: true });
+  await targetsPanel.getByRole('button', { name: 'Abbrechen' }).click();
+  await expect(targetsPanel.getByRole('alert')).toHaveCount(0);
+  await expect(stat(page, 'Schutz')).toContainText('bis Tick 48');
+
+  // Bestätigen beendet ihn sofort
+  await targetsPanel.getByRole('button', { name: 'Schutz jetzt beenden' }).click();
+  await targetsPanel.getByRole('button', { name: 'Ja, Schutz endgültig beenden' }).click();
+  await expect(stat(page, 'Schutz')).not.toContainText('bis Tick');
+  await expect(targetsPanel).not.toContainText('unter Anfängerschutz');
+  await expect(targetsPanel.getByRole('button', { name: 'Schutz jetzt beenden' })).toHaveCount(0);
+
+  // Die KI-Gegner sind noch geschützt; Meldung in den Berichten
+  await tab(page, 'Berichte').click();
+  await expect(page.getByText('Du hast deinen Anfängerschutz vorzeitig beendet')).toBeVisible();
+});
+
 test('Rangliste: Treemap mit Kachel je Imperium, eigenes umrandet, Tooltip und Legende', async ({ page }) => {
   await startGame(page);
   await tab(page, 'Rangliste').click();

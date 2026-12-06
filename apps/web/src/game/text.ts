@@ -202,6 +202,8 @@ export function describeEvent(i18n: I18n, names: NameSource, event: GameEvent): 
       return t.queueStarted(queuedOrderText(i18n, event.order));
     case 'QUEUE_DROPPED':
       return t.queueDropped(queuedOrderText(i18n, event.order), codeText(i18n, event.reason));
+    case 'PROTECTION_ENDED':
+      return t.protectionEnded;
   }
 }
 

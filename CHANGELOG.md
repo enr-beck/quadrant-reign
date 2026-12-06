@@ -4,6 +4,17 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Every completed phase from [planning/plan.md](planning/plan.md) is a version `0.<phase>.0`. Smaller changes between two phases belong to the previous version. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.30.0] - 2026-12-06
+
+### Added
+- **End newbie protection early:** in the galaxy, a protected player can end their own newbie protection with a confirmation step. From that tick on they can attack and spy and can be attacked and spied on; the protection cannot be switched back on. New action `END_PROTECTION`, rejected with `NOT_PROTECTED` when no protection is active, and a report entry `PROTECTION_ENDED`. AI empires never use it.
+
+### Changed
+- Protocol version 10 (new action): server and web interface must both be 0.30.0.
+
+### Technical
+- Abbreviating big numbers is now Phase 31, Premium Phase 32.
+
 ## [0.29.0] - 2026-12-06
 
 ### Added

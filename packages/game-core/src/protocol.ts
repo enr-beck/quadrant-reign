@@ -6,7 +6,7 @@ import { MAX_EMPIRE_NAME_LENGTH } from './constants';
 import type { AdminAction, AdminEmpireChanges, AdminLogEntry, AdminView, EmpireId, PlayerAction, PlayerView, QueuedOrder, RaceId, ShipCounts, ValidationResult } from './types';
 
 /** Wird bei inkompatiblen Änderungen am Protokoll oder an der PlayerView erhöht. */
-export const PROTOCOL_VERSION = 9;
+export const PROTOCOL_VERSION = 10;
 
 /** Längste Chatnachricht in Zeichen (nach dem Bereinigen). */
 export const MAX_CHAT_MESSAGE_LENGTH = 300;
@@ -369,6 +369,8 @@ export function parseAction(value: unknown): PlayerAction | null {
       return isFiniteNumber(value.entryId) && isString(value.direction)
         ? { type: 'QUEUE_MOVE', empireId, entryId: value.entryId, direction: value.direction as never }
         : null;
+    case 'END_PROTECTION':
+      return { type: 'END_PROTECTION', empireId };
     default:
       return null;
   }

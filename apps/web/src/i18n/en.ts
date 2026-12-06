@@ -147,6 +147,7 @@ export const en: Messages = {
     TARGET_TOO_SMALL: 'Target is too small (size corridor)',
     TARGET_TOO_LARGE: 'Target is too large (size corridor)',
     ATTACK_COOLDOWN: 'Target was attacked recently (cooldown)',
+    NOT_PROTECTED: 'No newbie protection active',
     EMPTY_FLEET: 'No ships selected',
     NOT_A_COMBAT_SHIP: 'Only combat ships can attack',
     NOT_ENOUGH_SHIPS: 'Not enough ships in the home sector',
@@ -222,6 +223,7 @@ export const en: Messages = {
     spyIncidentRepelled: (mission: string, attacker: string | null) =>
       attacker ? `${mission} by ${attacker} repelled` : `${mission} repelled`,
     adminAdjusted: 'The game admin has adjusted your empire',
+    protectionEnded: 'You ended your newbie protection early',
     queueStarted: (what: string) => `Queue: ${what} started`,
     queueDropped: (what: string, reason: string) => `Queue: ${what} dropped – ${reason}`,
   },
@@ -521,7 +523,7 @@ export const en: Messages = {
       protection: {
         title: 'Protection rules',
         body: (v: HelpValues) => [
-          `Newbie protection: for the first ${v.newbieTicks} ticks nobody can attack or spy on you. You cannot attack anyone during that time either.`,
+          `Newbie protection: for the first ${v.newbieTicks} ticks nobody can attack or spy on you. You cannot attack anyone during that time either. You can end the protection early in the galaxy; this cannot be undone.`,
           `Score corridor: you can only attack or spy on empires with ${v.corridorMin} to ${v.corridorMax} of your own score.`,
           `You can attack the same target again only ${v.cooldown} ticks after your last attack on it.`,
           `Right of revenge: if you are attacked, you may attack and spy on the attacker for ${v.revengeTicks} ticks even outside the score corridor. Your first counter-attack uses up the right; newbie protection and the cooldown still apply.`,
@@ -729,6 +731,10 @@ export const en: Messages = {
     noTargets: 'No empire without newbie protection is currently within your score range.',
     ownProtected: (n: N) => `You are under newbie protection until tick ${n}: until then you can neither attack nor spy, and you cannot be attacked.`,
     afterOwnProtection: 'reachable once your newbie protection ends',
+    endProtection: 'End protection now',
+    endProtectionConfirm: 'You can then attack and spy right away, but others can attack and spy on you too. The protection cannot be switched back on.',
+    endProtectionFinal: 'Yes, end protection for good',
+    cancel: 'Cancel',
     reason: 'Reason',
     empire: 'Empire',
     race: 'Race',
@@ -870,6 +876,12 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.30.0': {
+        title: 'End protection early',
+        items: [
+          added('If you do not want to wait, you can end your newbie protection early in the galaxy and attack and spy right away – but others can then attack you too. This cannot be undone.'),
+        ],
+      },
       '0.29.0': {
         title: 'A safer game server',
         items: [

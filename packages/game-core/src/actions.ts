@@ -17,7 +17,7 @@ import {
   getShipCost,
   getUsedCapacity,
 } from './modifiers';
-import { checkAttackRules, checkSpyRules, contextFromState, contextFromView, consumeRevenge, type RuleContext } from './protection';
+import { checkAttackRules, checkSpyRules, contextFromState, contextFromView, consumeRevenge, isNewbieProtected, type RuleContext } from './protection';
 import { fail, hasOwn, isPositiveInteger, OK, REASONS } from './reasons';
 import { checkTrade, getTradeQuote, withPrice } from './market';
 import { addToQueue, checkQueueAdd, checkQueueMove, checkQueueRemove, moveInQueue, removeFromQueue } from './queues';
@@ -146,6 +146,8 @@ function validateInContext(ctx: RuleContext, action: PlayerAction): ValidationRe
       return checkQueueRemove(empire, action.entryId);
     case 'QUEUE_MOVE':
       return checkQueueMove(empire, action.entryId, action.direction);
+    case 'END_PROTECTION':
+      return isNewbieProtected(ctx, empire) ? OK : fail(REASONS.NOT_PROTECTED);
     default: {
       const unknown: never = action;
       void unknown;
@@ -281,5 +283,10 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
       return updateEmpire(state, action.empireId, (e) => removeFromQueue(e, action.entryId));
     case 'QUEUE_MOVE':
       return updateEmpire(state, action.empireId, (e) => moveInQueue(e, action.entryId, action.direction));
+    case 'END_PROTECTION': {
+      // Ab diesem Tick ungeschützt (isNewbieProtected: tick < protectedUntilTick).
+      const next = updateEmpire(state, action.empireId, (e) => ({ ...e, protectedUntilTick: state.tick }));
+      return appendEvents(next, [{ empireId: action.empireId, payload: { type: 'PROTECTION_ENDED' } }]);
+    }
   }
 }

@@ -222,7 +222,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 
 - Die Admin-Ansicht zeigt ein Protokoll aller Änderungen (wer, wann, welches Imperium, alter und neuer Wert). Felder nehmen auch Zuschläge wie `+1000` an; gerechnet wird auf dem Server.
 
-### Phase 24: Benutzerkonten ✅ (Stufe 1 abgeschlossen 2026-12-06; Voraussetzung für Phase 31)
+### Phase 24: Benutzerkonten ✅ (Stufe 1 abgeschlossen 2026-12-06; Voraussetzung für Phase 32)
 > Detailplan & Stand: [phase-24-accounts.md](phase-24-accounts.md)
 
 - **Stufe 1 (diese Phase):** Benutzername und Passwort (ohne E-Mail), Konten und Sitzungen in SQLite (`node:sqlite`), Imperien gehören Konten, bestehende Token-Imperien lassen sich übernehmen, Admin je Konto.
@@ -239,7 +239,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 > Detailplan & Stand: [phase-25-queues.md](phase-25-queues.md)
 
 - Je eine Warteschlange für Einrichtungen, Schiffe, Quadranten und Forschung mit höchstens 10 Einträgen. Einträge starten strikt der Reihe nach, sobald Ressourcen und Platz reichen; Kosten und Bauzeiten bleiben gleich. Entfernen und Verschieben möglich.
-- Vorerst für alle Spieler. Mit Phase 31 können sie zur Premium-Funktion werden (Prüfung auf dem Server, game-core bleibt gleich).
+- Vorerst für alle Spieler. Mit Phase 32 können sie zur Premium-Funktion werden (Prüfung auf dem Server, game-core bleibt gleich).
 
 ### Phase 26: Benutzerkonten – Stufe 2 ✅ (abgeschlossen 2026-12-06)
 > Detailplan & Stand: [phase-26-accounts-2.md](phase-26-accounts-2.md)
@@ -264,15 +264,20 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 - Statusabfrage `GET /health` für eine Überwachung von außen (Tick hängt → 503).
 - Speicherdauer und -größe messen; Warnung bei langsamem Speichern.
 
-### Phase 30: Große Zahlen abkürzen ⏳ (geplant)
-> Detailplan wird bei Beginn als `phase-30-big-numbers.md` angelegt. Wunsch des Users vom 2026-12-06.
+### Phase 30: Anfängerschutz vorzeitig beenden ✅ (abgeschlossen 2026-12-06)
+> Detailplan & Stand: [phase-30-end-protection.md](phase-30-end-protection.md)
+
+- Spieler können ihren eigenen Anfängerschutz in der Galaxie mit Rückfrage vorzeitig beenden; danach sofort angreifbar und angriffsfähig, nicht umkehrbar.
+
+### Phase 31: Große Zahlen abkürzen ⏳ (geplant)
+> Detailplan wird bei Beginn als `phase-31-big-numbers.md` angelegt. Wunsch des Users vom 2026-12-06.
 
 - Zahlen, die zu viel Platz brauchen, werden mit k, M, B, T, Q … abgekürzt (z. B. 12,3 M).
 - Die genaue Zahl erscheint als Tooltip beim Darüberfahren.
 - Offen bei Beginn: ab wann abgekürzt wird (feste Schwelle oder je nach Platz), ob die Kürzel in DE gleich bleiben (statt Mio./Mrd.), und wie man die genaue Zahl auf dem Smartphone ohne Hover sieht (Antippen).
 
-### Phase 31: Premium-Account (Monetarisierung) ⏳ (geplant)
-> Detailplan wird bei Beginn als `phase-31-premium.md` angelegt. Erst angehen, wenn regelmäßig Spieler da sind.
+### Phase 32: Premium-Account (Monetarisierung) ⏳ (geplant)
+> Detailplan wird bei Beginn als `phase-32-premium.md` angelegt. Erst angehen, wenn regelmäßig Spieler da sind.
 
 **Ziel:** Ein kostenpflichtiger Premium-Status pro Konto, der zusätzliche Funktionen freischaltet. Bezahlt wird wahlweise als **Monatsabo** oder **tageweise** (z. B. Pässe für 1, 7 oder 30 Tage).
 
@@ -406,7 +411,7 @@ Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer
 
 **Bereits woanders eingeplant**
 - Datenbank: Sie kommt mit Phase 24 (Konten, Sitzungen), voraussichtlich zuerst SQLite und später bei Bedarf PostgreSQL. Den Spielstand dorthin zu übernehmen, entscheidet sich dann.
-- Bau-/Annex- und Forschungs-Warteschlange: umgesetzt in Phase 25 für alle; ob sie Premium werden, entscheidet Phase 31.
+- Bau-/Annex- und Forschungs-Warteschlange: umgesetzt in Phase 25 für alle; ob sie Premium werden, entscheidet Phase 32.
 
 ---
 

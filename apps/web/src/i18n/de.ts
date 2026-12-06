@@ -181,6 +181,7 @@ export const de = {
     TARGET_TOO_SMALL: 'Ziel ist zu klein (Größenkorridor)',
     TARGET_TOO_LARGE: 'Ziel ist zu groß (Größenkorridor)',
     ATTACK_COOLDOWN: 'Ziel wurde kürzlich angegriffen (Cooldown)',
+    NOT_PROTECTED: 'Kein Anfängerschutz aktiv',
     EMPTY_FLEET: 'Keine Schiffe ausgewählt',
     NOT_A_COMBAT_SHIP: 'Nur Kampfschiffe können angreifen',
     NOT_ENOUGH_SHIPS: 'Nicht genug Schiffe im Heimatsektor',
@@ -256,6 +257,7 @@ export const de = {
     spyIncidentRepelled: (mission: string, attacker: string | null) =>
       attacker ? `${mission} von ${attacker} abgewehrt` : `${mission} abgewehrt`,
     adminAdjusted: 'Die Spielleitung hat dein Imperium angepasst',
+    protectionEnded: 'Du hast deinen Anfängerschutz vorzeitig beendet',
     queueStarted: (what: string) => `Warteschlange: ${what} gestartet`,
     queueDropped: (what: string, reason: string) => `Warteschlange: ${what} verworfen – ${reason}`,
   },
@@ -556,7 +558,7 @@ export const de = {
       protection: {
         title: 'Schutzregeln',
         body: (v: HelpValues) => [
-          `Anfängerschutz: Die ersten ${v.newbieTicks} Ticks kannst du weder angegriffen noch ausspioniert werden. Du selbst kannst in dieser Zeit auch niemanden angreifen.`,
+          `Anfängerschutz: Die ersten ${v.newbieTicks} Ticks kannst du weder angegriffen noch ausspioniert werden. Du selbst kannst in dieser Zeit auch niemanden angreifen. In der Galaxie kannst du den Schutz vorzeitig beenden; das lässt sich nicht rückgängig machen.`,
           `Punktekorridor: Du kannst nur Imperien mit ${v.corridorMin} bis ${v.corridorMax} deiner eigenen Punkte angreifen oder ausspionieren.`,
           `Dasselbe Ziel kannst du erst ${v.cooldown} Ticks nach deinem letzten Angriff wieder angreifen.`,
           `Racherecht: Wirst du angegriffen, darfst du den Angreifer ${v.revengeTicks} Ticks lang auch außerhalb des Punktekorridors angreifen und ausspionieren. Dein erster Gegenangriff verbraucht das Recht; Anfängerschutz und Wartezeit gelten weiter.`,
@@ -764,6 +766,10 @@ export const de = {
     noTargets: 'Derzeit liegt kein Imperium ohne Anfängerschutz in deinem Punktebereich.',
     ownProtected: (n: N) => `Du stehst bis Tick ${n} unter Anfängerschutz: Bis dahin kannst du weder angreifen noch spionieren und wirst selbst nicht angegriffen.`,
     afterOwnProtection: 'erreichbar nach Ende deines Anfängerschutzes',
+    endProtection: 'Schutz jetzt beenden',
+    endProtectionConfirm: 'Danach kannst du sofort angreifen und spionieren, aber auch selbst angegriffen und ausspioniert werden. Der Schutz lässt sich nicht wieder einschalten.',
+    endProtectionFinal: 'Ja, Schutz endgültig beenden',
+    cancel: 'Abbrechen',
     reason: 'Grund',
     empire: 'Imperium',
     race: 'Rasse',
@@ -905,6 +911,12 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.30.0': {
+        title: 'Schutz vorzeitig beenden',
+        items: [
+          added('Wer nicht warten will, kann den Anfängerschutz in der Galaxie vorzeitig beenden und sofort angreifen und spionieren – dann aber auch selbst angegriffen werden. Das lässt sich nicht rückgängig machen.'),
+        ],
+      },
       '0.29.0': {
         title: 'Sicherer Spielserver',
         items: [

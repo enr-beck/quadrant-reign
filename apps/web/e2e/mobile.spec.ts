@@ -293,6 +293,18 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-37-warteschlange-forschung.png`, fullPage: true });
     });
 
+    test('Rückfrage zum Beenden des Anfängerschutzes passt auf den Bildschirm', async ({ page }) => {
+      await startGame(page);
+      await tab(page, 'Galaxie').tap();
+      await expectMobileLayout(page, width, 'Galaxie im Anfängerschutz');
+      await page.getByRole('button', { name: 'Schutz jetzt beenden' }).tap();
+      await expect(page.getByRole('button', { name: 'Ja, Schutz endgültig beenden' })).toBeVisible();
+      await expectMobileLayout(page, width, 'Schutz beenden: Rückfrage');
+      await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-40-schutz-beenden.png`, fullPage: true });
+      await page.getByRole('button', { name: 'Ja, Schutz endgültig beenden' }).tap();
+      await expect(page.getByRole('button', { name: 'Schutz jetzt beenden' })).toHaveCount(0);
+    });
+
     test('alle Ansichten passen auf den Bildschirm', async ({ page }) => {
       await startGame(page);
       // Anfängerschutz ablaufen lassen, damit die Galaxie Ziele und ein Angriffsformular zeigt
