@@ -15,7 +15,8 @@ import {
 import { createSession } from '../src/game/setup';
 import { eventTone } from '../src/game/text';
 import { EMPTY_CHAT_PREFS, type ChatPrefs } from '../src/game/chat';
-import { nextTurnState, type AdminApi, type ChatApi, type GameApi } from '../src/game/useGame';
+import { nextTurnState, type AccountApi, type AdminApi, type ChatApi, type GameApi } from '../src/game/useGame';
+import { Account } from '../src/views/Account';
 import { Admin, adminChanges, parseAdminInput } from '../src/views/Admin';
 import { Chat } from '../src/views/Chat';
 import type { Session } from '../src/game/persistence';
@@ -60,7 +61,13 @@ function chatApi(messages: ChatMessage[] = [], prefs: ChatPrefs = EMPTY_CHAT_PRE
   return { messages, prefs, unread: 0, send: () => true, block: () => {}, unblock: () => {}, markSeen: () => {} };
 }
 
-function api(session: Session, mode: 'local' | 'online' = 'local', chat: ChatApi = chatApi(), admin: AdminApi | null = null): GameApi {
+function api(
+  session: Session,
+  mode: 'local' | 'online' = 'local',
+  chat: ChatApi = chatApi(),
+  admin: AdminApi | null = null,
+  account: AccountApi | null = null,
+): GameApi {
   return {
     view: getPlayerView(session.state, session.playerId),
     check: (a) => validateAction(session.state, a),
@@ -77,6 +84,7 @@ function api(session: Session, mode: 'local' | 'online' = 'local', chat: ChatApi
             dismissNotice: () => {},
             chat,
             admin,
+            account,
           }
         : null,
   };
@@ -390,6 +398,30 @@ describe('Ansichten rendern ohne Fehler', () => {
     expect(html).toContain('Keine Verbindung zum Server – Senden ist gerade nicht möglich.');
     expect(html).toMatch(/<button type="submit" class="primary" disabled="">Senden<\/button>/);
     expect(html).toContain('0/300');
+  });
+
+  it('Konto: Passwort ändern, Daten herunterladen, Konto löschen; Ergebnis der eigenen Anfrage', () => {
+    const s = midGame();
+    const account: AccountApi = {
+      username: 'Cap',
+      lastResult: null,
+      changePassword: () => 1,
+      exportData: () => 2,
+      deleteAccount: () => 3,
+    };
+    const online = api(s, 'online', chatApi(), null, account);
+    const html = renderToStaticMarkup(<Account game={{ ...online, online: { ...online.online!, connected: true } }} navigate={() => {}} />);
+    expect(html).toContain('Angemeldet als Cap.');
+    expect(html).toContain('Passwort ändern');
+    expect(html).toContain('autoComplete="current-password"');
+    expect(html).toContain('<button class="primary" type="submit" disabled="">Passwort ändern</button>');
+    expect(html).toContain('>Daten herunterladen</button>');
+    expect(html).toContain('von der KI weitergespielt');
+    expect(html).toContain('<button class="danger" type="submit" disabled="">Konto löschen …</button>');
+    // ohne Verbindung ist auch der Export gesperrt
+    expect(renderToStaticMarkup(<Account game={online} navigate={() => {}} />)).toContain('<button disabled="">Daten herunterladen</button>');
+    // ohne Konto (Imperium ohne Konto) leer
+    expect(renderToStaticMarkup(<Account game={api(s, 'online')} navigate={() => {}} />)).toBe('');
   });
 
   it('Admin: Tabelle aller Imperien mit Links und Kartenbeschriftung', () => {

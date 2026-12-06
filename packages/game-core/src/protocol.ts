@@ -6,7 +6,7 @@ import { MAX_EMPIRE_NAME_LENGTH } from './constants';
 import type { AdminAction, AdminEmpireChanges, AdminLogEntry, AdminView, EmpireId, PlayerAction, PlayerView, QueuedOrder, RaceId, ShipCounts, ValidationResult } from './types';
 
 /** Wird bei inkompatiblen Änderungen am Protokoll oder an der PlayerView erhöht. */
-export const PROTOCOL_VERSION = 6;
+export const PROTOCOL_VERSION = 7;
 
 /** Längste Chatnachricht in Zeichen (nach dem Bereinigen). */
 export const MAX_CHAT_MESSAGE_LENGTH = 300;
@@ -55,6 +55,31 @@ export function isValidPassword(password: string): boolean {
 /** WebSocket-Close-Code: dasselbe Imperium wurde in einer anderen Verbindung übernommen. */
 export const CLOSE_CODE_REPLACED = 4000;
 
+/** WebSocket-Close-Code: das Konto der Verbindung wurde gelöscht (auf einem anderen Gerät). */
+export const CLOSE_CODE_ACCOUNT_DELETED = 4001;
+
+/** Kontoverwaltung eines angemeldeten Kontos (Antwort ACCOUNT_RESULT). */
+export type AccountRequestKind = 'changePassword' | 'exportData' | 'deleteAccount';
+
+/**
+ * Datenexport eines Kontos (Auskunft nach DSGVO): alles, was der Server zu einem Konto speichert,
+ * ohne Geheimnisse (keine Passwort- und Sitzungs-Hashes).
+ */
+export interface AccountExport {
+  format: 1;
+  /** Serverzeit in ms seit Epoche */
+  exportedAt: number;
+  account: { username: string; createdAt: number };
+  /** angemeldete Geräte; `current` = diese Verbindung */
+  sessions: { createdAt: number; expiresAt: number; current: boolean }[];
+  /** Imperium des Kontos in dieser Partie, so wie der Spieler es sieht */
+  empire: PlayerView | null;
+  /** eigene Nachrichten im gespeicherten Chatverlauf */
+  chat: ChatMessage[];
+  /** Einträge im Änderungsprotokoll der Spielleitung, die das Imperium betreffen oder von ihm stammen */
+  adminLog: AdminLogEntry[];
+}
+
 // ---------------------------------------------------------------------------
 // Client → Server
 // ---------------------------------------------------------------------------
@@ -80,7 +105,13 @@ export type ClientMessage =
   /** Chatnachricht an alle Spieler der Partie; der Server bereinigt den Text. */
   | { type: 'CHAT_SEND'; text: string }
   /** Eingriff der Spielleitung; der Server prüft, ob die Verbindung Admin-Rechte hat. */
-  | { type: 'ADMIN_ACTION'; requestId: number; action: AdminAction };
+  | { type: 'ADMIN_ACTION'; requestId: number; action: AdminAction }
+  /** Passwort ändern (angemeldet); alle anderen Sitzungen des Kontos enden. */
+  | { type: 'CHANGE_PASSWORD'; requestId: number; currentPassword: string; newPassword: string }
+  /** Datenexport des Kontos anfordern (angemeldet); Antwort ACCOUNT_RESULT mit `export`. */
+  | { type: 'EXPORT_DATA'; requestId: number }
+  /** Konto löschen (angemeldet, mit Passwort); die KI übernimmt das Imperium, der Server schließt die Verbindung. */
+  | { type: 'DELETE_ACCOUNT'; requestId: number; password: string };
 
 // ---------------------------------------------------------------------------
 // Server → Client
@@ -121,7 +152,9 @@ export type ProtocolErrorCode =
   | 'ALREADY_LINKED'
   | 'ALREADY_AUTHENTICATED'
   /** eine Anmeldung dieser Verbindung wird noch geprüft */
-  | 'AUTH_PENDING';
+  | 'AUTH_PENDING'
+  /** Kontoverwaltung ohne Anmeldung (z. B. Imperium ohne Konto) */
+  | 'NOT_AUTHENTICATED';
 
 export type ServerMessage =
   | {
@@ -152,7 +185,15 @@ export type ServerMessage =
   | { type: 'CHAT_MESSAGE'; message: ChatMessage }
   /** nur an Admins: alle Imperien mit ihren Werten und das Änderungsprotokoll, älteste zuerst (nach dem Beitritt, jedem Tick und jeder Änderung) */
   | { type: 'ADMIN_STATE'; admin: AdminView; log: AdminLogEntry[] }
-  | { type: 'ADMIN_RESULT'; requestId: number; result: ValidationResult };
+  | { type: 'ADMIN_RESULT'; requestId: number; result: ValidationResult }
+  /** Antwort auf CHANGE_PASSWORD, EXPORT_DATA und DELETE_ACCOUNT; der Export nur bei Erfolg von EXPORT_DATA */
+  | {
+      type: 'ACCOUNT_RESULT';
+      requestId: number;
+      request: AccountRequestKind;
+      result: { ok: true } | { ok: false; code: ProtocolErrorCode };
+      export?: AccountExport;
+    };
 
 // ---------------------------------------------------------------------------
 // Prüfung eingehender Nachrichten
@@ -338,6 +379,14 @@ export function parseClientMessage(value: unknown): ClientMessage | null {
     }
     case 'LOGOUT':
       return { type: 'LOGOUT' };
+    case 'CHANGE_PASSWORD':
+      return isFiniteNumber(value.requestId) && isString(value.currentPassword) && isString(value.newPassword)
+        ? { type: 'CHANGE_PASSWORD', requestId: value.requestId, currentPassword: value.currentPassword, newPassword: value.newPassword }
+        : null;
+    case 'EXPORT_DATA':
+      return isFiniteNumber(value.requestId) ? { type: 'EXPORT_DATA', requestId: value.requestId } : null;
+    case 'DELETE_ACCOUNT':
+      return isFiniteNumber(value.requestId) && isString(value.password) ? { type: 'DELETE_ACCOUNT', requestId: value.requestId, password: value.password } : null;
     case 'CHAT_SEND':
       return isString(value.text) ? { type: 'CHAT_SEND', text: value.text } : null;
     case 'ADMIN_ACTION': {
@@ -353,6 +402,6 @@ export function parseClientMessage(value: unknown): ClientMessage | null {
 /** Liest eine Server-Nachricht (Client-Seite); prüft nur den Typ, der Server gilt als vertrauenswürdig. */
 export function parseServerMessage(value: unknown): ServerMessage | null {
   if (!isRecord(value) || !isString(value.type)) return null;
-  const known = ['AUTH_OK', 'WELCOME', 'TICK_UPDATE', 'STATE_UPDATE', 'ACTION_RESULT', 'ERROR', 'CHAT_HISTORY', 'CHAT_MESSAGE', 'ADMIN_STATE', 'ADMIN_RESULT'];
+  const known = ['AUTH_OK', 'WELCOME', 'TICK_UPDATE', 'STATE_UPDATE', 'ACTION_RESULT', 'ERROR', 'CHAT_HISTORY', 'CHAT_MESSAGE', 'ADMIN_STATE', 'ADMIN_RESULT', 'ACCOUNT_RESULT'];
   return known.includes(value.type) ? (value as unknown as ServerMessage) : null;
 }

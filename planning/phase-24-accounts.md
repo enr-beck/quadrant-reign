@@ -90,4 +90,4 @@ Online-Imperien gehören einem Konto statt einem Token im Browser. Wer sich mit 
 ## Offene Punkte
 - `node:sqlite` gibt in Node 24 noch eine ExperimentalWarning aus; harmlos.
 - Nach dem Update: Server neu starten (Protokoll 5). „Cap“ und „Test“ registrieren je ein Konto und übernehmen ihr Imperium im selben Browser. Admin dann mit `ADMIN_ACCOUNTS=<Benutzername von Cap>` (oder weiter `ADMIN_EMPIRES=empire-04`).
-- Stufe 2: Passwort ändern, Zurücksetzen durch den Betreiber (Kommandozeile), Konto löschen, Datenexport.
+- ~~Stufe 2: Passwort ändern, Zurücksetzen durch den Betreiber (Kommandozeile), Konto löschen, Datenexport.~~ Erledigt in [Phase 26](phase-26-accounts-2.md).

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { registerOnline } from './online-helpers';
+import { E2E_PASSWORD, registerOnline } from './online-helpers';
 import { attackedSession, loadSession } from './fixtures';
 
 /**
@@ -159,6 +159,26 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await expect(page.getByRole('log', { name: 'Chatnachrichten' })).toContainText(`mit ${width} px`);
       await expectMobileLayout(page, width, 'Chat');
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-33-chat.png` });
+    });
+
+    test('Konto passt auf den Bildschirm', async ({ page }) => {
+      await page.goto('/');
+      await page.evaluate(() => window.localStorage.clear());
+      await page.reload();
+      await registerOnline(page, { empire: `Konto ${width}`, touch: true });
+      await tab(page, 'Konto').tap();
+      await expect(page.getByRole('heading', { name: 'Passwort ändern' })).toBeVisible();
+      await expectMobileLayout(page, width, 'Konto');
+      await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-36-konto.png`, fullPage: true });
+      // Rückfrage beim Löschen; danach Startbildschirm (gibt den Platz auf dem Testserver wieder frei)
+      const deleteForm = page.getByRole('form', { name: 'Konto löschen' });
+      await deleteForm.getByLabel('Aktuelles Passwort').fill(E2E_PASSWORD);
+      await deleteForm.getByRole('button', { name: 'Konto löschen …' }).tap();
+      await expect(deleteForm.getByRole('button', { name: 'Endgültig löschen' })).toBeVisible();
+      await expectMobileLayout(page, width, 'Konto löschen');
+      await deleteForm.getByRole('button', { name: 'Endgültig löschen' }).tap();
+      await expect(page.getByRole('alert')).toContainText('Das Konto wurde gelöscht.');
+      await expectMobileLayout(page, width, 'Konto gelöscht');
     });
 
     test('Admin-Übersicht und Editor passen auf den Bildschirm', async ({ page }) => {

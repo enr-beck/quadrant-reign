@@ -205,6 +205,8 @@ export const de = {
     ALREADY_LINKED: 'Dieses Imperium gehört schon einem Konto',
     ALREADY_AUTHENTICATED: 'Bereits angemeldet',
     AUTH_PENDING: 'Die Anmeldung wird noch geprüft',
+    NOT_AUTHENTICATED: 'Dafür musst du mit einem Konto angemeldet sein',
+    ACCOUNT_DELETED: 'Das Konto wurde gelöscht. Dein Imperium spielt jetzt die KI weiter.',
   } satisfies Record<OnlineError | 'NOT_CONNECTED', string>,
 
   missions: {
@@ -251,6 +253,7 @@ export const de = {
       news: 'Neuigkeiten',
       reports: 'Berichte',
       chat: 'Chat',
+      account: 'Konto',
       admin: 'Admin',
     },
     tabsLabel: 'Ansichten',
@@ -261,6 +264,32 @@ export const de = {
     confirmNewGame: 'Aktuelles Spiel verwerfen und ein neues beginnen?',
   },
 
+
+  account: {
+    title: 'Konto',
+    signedInAs: (name: string) => `Angemeldet als ${name}.`,
+    storedData:
+      'Gespeichert werden nur Benutzername, Passwort-Hash, Anmeldungen (Sitzungen) und die Zuordnung zu deinem Imperium – keine E-Mail-Adresse und keine Kontaktdaten.',
+    passwordTitle: 'Passwort ändern',
+    currentPassword: 'Aktuelles Passwort',
+    newPassword: 'Neues Passwort',
+    repeatPassword: 'Neues Passwort wiederholen',
+    mismatch: 'Die Passwörter stimmen nicht überein',
+    passwordNote: 'Alle anderen Geräte werden dabei abgemeldet.',
+    changePassword: 'Passwort ändern',
+    passwordChanged: 'Passwort geändert. Andere Geräte sind abgemeldet.',
+    exportTitle: 'Meine Daten',
+    exportText: 'Lade alles herunter, was der Server zu deinem Konto speichert: Konto, Anmeldungen, dein Imperium, deine Chatnachrichten und Eingriffe der Spielleitung (JSON-Datei).',
+    exportButton: 'Daten herunterladen',
+    exported: 'Download gestartet.',
+    deleteTitle: 'Konto löschen',
+    deleteText:
+      'Löscht dein Konto und alle Anmeldungen. Dein Imperium bleibt in der Galaxie, wird aber unter einem KI-Namen von der KI weitergespielt; deine Chatnachrichten werden entfernt. Das lässt sich nicht rückgängig machen.',
+    deleteButton: 'Konto löschen …',
+    confirmDelete: 'Wirklich löschen? Das Imperium geht an die KI und das Konto ist endgültig weg.',
+    deleteFinal: 'Endgültig löschen',
+    cancel: 'Abbrechen',
+  },
   settings: {
     language: 'Sprache',
     theme: 'Theme',
@@ -783,6 +812,15 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.26.0': {
+        title: 'Konto verwalten',
+        items: [
+          added('Neuer Reiter „Konto“: Dort änderst du dein Passwort. Alle anderen Geräte werden dabei abgemeldet.'),
+          added('Unter „Meine Daten“ lädst du alles herunter, was der Server zu deinem Konto speichert.'),
+          added('Du kannst dein Konto löschen. Dein Imperium spielt dann die KI unter einem KI-Namen weiter, deine Chatnachrichten werden entfernt.'),
+          added('Passwort vergessen? Der Betreiber des Servers kann es zurücksetzen und dir ein Übergangspasswort geben.'),
+        ],
+      },
       '0.25.0': {
         title: 'Warteschlangen',
         items: [

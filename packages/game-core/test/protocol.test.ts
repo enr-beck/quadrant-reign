@@ -247,6 +247,20 @@ describe('Konten: Anmeldenachrichten und Regeln', () => {
     expect(parseClientMessage({ type: 'LOGOUT', extra: 1 })).toEqual({ type: 'LOGOUT' });
   });
 
+  it('Kontoverwaltung: CHANGE_PASSWORD, EXPORT_DATA, DELETE_ACCOUNT', () => {
+    const change = { type: 'CHANGE_PASSWORD', requestId: 1, currentPassword: 'alt12345', newPassword: 'neu12345' };
+    expect(parseClientMessage({ ...change, extra: 1 })).toEqual(change);
+    expect(parseClientMessage({ ...change, newPassword: 5 })).toBeNull();
+    expect(parseClientMessage({ ...change, requestId: '1' })).toBeNull();
+    expect(parseClientMessage({ type: 'EXPORT_DATA', requestId: 2, x: 1 })).toEqual({ type: 'EXPORT_DATA', requestId: 2 });
+    expect(parseClientMessage({ type: 'EXPORT_DATA' })).toBeNull();
+    const del = { type: 'DELETE_ACCOUNT', requestId: 3, password: 'geheim123' };
+    expect(parseClientMessage(del)).toEqual(del);
+    expect(parseClientMessage({ ...del, password: undefined })).toBeNull();
+    const result = { type: 'ACCOUNT_RESULT', requestId: 3, request: 'deleteAccount', result: { ok: true } };
+    expect(parseServerMessage(result)).toEqual(result);
+  });
+
   it('AUTH_OK ist eine bekannte Server-Nachricht', () => {
     const msg = { type: 'AUTH_OK', username: 'Cap', session: 's', empireId: null, empireName: null };
     expect(parseServerMessage(msg)).toEqual(msg);
