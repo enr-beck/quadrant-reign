@@ -35,6 +35,16 @@ export class AdminLog {
   entries(): AdminLogEntry[] {
     return this.log.map(copy);
   }
+
+  /** Ersetzt den Namen eines Imperiums in allen Einträgen (Konto gelöscht, die KI übernimmt). */
+  rename(empireId: string, name: string): void {
+    for (let i = 0; i < this.log.length; i++) {
+      const e = this.log[i]!;
+      if (e.adminId === empireId || e.targetId === empireId) {
+        this.log[i] = { ...e, adminName: e.adminId === empireId ? name : e.adminName, targetName: e.targetId === empireId ? name : e.targetName };
+      }
+    }
+  }
 }
 
 const isInt = (v: unknown): v is number => typeof v === 'number' && Number.isSafeInteger(v);

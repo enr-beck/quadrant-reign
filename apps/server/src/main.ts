@@ -1,6 +1,7 @@
 /**
  * Startpunkt des Spielservers: Konfiguration lesen, Partie laden oder neu anlegen, Server starten.
  *   npm run server            (aus dem Wurzelverzeichnis)
+ *   npm run accounts -- reset-password <Name>   (Passwort zurücksetzen, siehe accountsCli.ts)
  * Umgebungsvariablen (Übersicht in planning/phase-06-server-security.md):
  *   Spiel:      PORT, HOST, TICK_SECONDS, DATA_FILE, AI_OPPONENTS, MAX_PLAYERS, SEED, CHAT_HISTORY
  *   Konten:     ACCOUNTS_FILE, SESSION_DAYS

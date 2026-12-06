@@ -4,6 +4,24 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Every completed phase from [planning/plan.md](planning/plan.md) is a version `0.<phase>.0`. Smaller changes between two phases belong to the previous version. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.26.0] - 2026-12-06
+
+### Added
+- **Account tab** in online games (accounts only):
+  - **Change password** with the current password. All other devices are signed out.
+  - **Download my data:** a JSON file with everything the server stores about the account (account, sign-ins, your empire as you see it, your chat messages, game master changes to your empire). No password or session hashes.
+  - **Delete account** with password and a second confirmation. The account and all sessions are deleted and the username becomes free again. The AI takes over the empire under an AI name, the player's chat messages are removed, and the admin change log shows the new name. Other devices of the account are signed out and return to the start screen.
+- **Operator password reset:** `npm run accounts -- reset-password <username>` prints a random temporary password and ends all sessions of the account. It uses the same `ACCOUNTS_FILE` as the server and works while the server is running.
+
+### Changed
+- **Protocol version 7:** new client messages `CHANGE_PASSWORD`, `EXPORT_DATA` and `DELETE_ACCOUNT`, answered by `ACCOUNT_RESULT` (with `export` for the data export); new error code `NOT_AUTHENTICATED`; close code `4001` when the account was deleted on another device. Server and web interface must be updated together.
+- Wrong passwords when changing the password or deleting the account count as failed logins (`LOGIN_ATTEMPTS_PER_IP_PER_HOUR`).
+
+### Technical
+- game-core: `abandonEmpire()` and `freeAiEmpireName()` hand an empire to the AI under the first free AI name of its race.
+- Server: `AuthService.changePassword`, `resetPassword`, `deleteAccount`, `exportAccount`; `GameRoom.releaseAccount` and `exportEmpire`; command line in `accountsCli.ts`.
+- Premium is now Phase 27.
+
 ## [0.25.0] - 2026-12-06
 
 ### Added

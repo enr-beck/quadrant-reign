@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { E2E_PASSWORD, registerOnline, uniqueUsername } from './online-helpers';
 
@@ -202,3 +203,68 @@ test('Konten: vergebener Name und zu kurzes Passwort', async ({ page }) => {
   await other.getByRole('button', { name: 'Konto anlegen' }).click();
   await expect(other.getByRole('alert')).toContainText('vergeben');
 });
+
+test('Konten: Passwort ändern, Daten herunterladen, Konto löschen', async ({ browser }) => {
+  const first = await (await browser.newContext()).newPage();
+  await first.goto('/');
+  const username = await registerOnline(first, { empire: 'Kontoreich', race: 'Terraner' });
+
+  // Zweites Gerät meldet sich an; das erste behält seine (alte) Sitzung im Browser
+  const second = await (await browser.newContext({ acceptDownloads: true })).newPage();
+  await second.goto('/');
+  await second.getByRole('button', { name: 'Online' }).click();
+  await second.getByLabel('Benutzername').fill(username);
+  await second.getByLabel('Passwort').fill(E2E_PASSWORD);
+  await second.locator('button[type="submit"]', { hasText: 'Anmelden' }).click();
+  await expect(second.getByText('● online')).toBeVisible();
+
+  await tab(second, 'Konto').click();
+  await expect(second).toHaveURL(/#account$/);
+  await expect(second.getByText(`Angemeldet als ${username}.`)).toBeVisible();
+  await second.screenshot({ path: 'e2e-screenshots/48-konto.png', fullPage: true });
+
+  // Passwort ändern: erst falsch, dann richtig
+  const passwordForm = second.getByRole('form', { name: 'Passwort ändern' });
+  const change = async (current: string, next: string) => {
+    await passwordForm.getByLabel('Aktuelles Passwort').fill(current);
+    await passwordForm.getByLabel('Neues Passwort', { exact: true }).fill(next);
+    await passwordForm.getByLabel('Neues Passwort wiederholen').fill(next);
+    await passwordForm.getByRole('button', { name: 'Passwort ändern' }).click();
+  };
+  await change('falsch-123', 'neues-pw-1');
+  await expect(passwordForm.getByRole('alert')).toHaveText('Benutzername oder Passwort falsch');
+  await change(E2E_PASSWORD, 'neues-pw-1');
+  await expect(passwordForm.getByRole('status')).toHaveText('Passwort geändert. Andere Geräte sind abgemeldet.');
+  await expect(passwordForm.getByLabel('Aktuelles Passwort')).toHaveValue('');
+
+  // Die Sitzung des ersten Geräts gilt nicht mehr
+  await first.reload();
+  await expect(first.getByRole('alert')).toHaveText('Deine Anmeldung ist abgelaufen – bitte melde dich neu an');
+
+  // Datenexport als JSON-Datei
+  const downloading = second.waitForEvent('download');
+  await second.getByRole('button', { name: 'Daten herunterladen' }).click();
+  const download = await downloading;
+  expect(download.suggestedFilename()).toMatch(new RegExp(`^quadrant-reign-${username}-\\d{4}-\\d{2}-\\d{2}\\.json$`));
+  const data = JSON.parse(readFileSync((await download.path())!, 'utf8')) as { account: { username: string }; empire: { self: { name: string } } };
+  expect(data.account.username).toBe(username);
+  expect(data.empire.self.name).toBe('Kontoreich');
+
+  // Konto löschen mit Rückfrage
+  const deleteForm = second.getByRole('form', { name: 'Konto löschen' });
+  await deleteForm.getByLabel('Aktuelles Passwort').fill('neues-pw-1');
+  await deleteForm.getByRole('button', { name: 'Konto löschen …' }).click();
+  await expect(deleteForm.getByRole('alert')).toContainText('Wirklich löschen?');
+  await second.screenshot({ path: 'e2e-screenshots/49-konto-loeschen.png', fullPage: true });
+  await deleteForm.getByRole('button', { name: 'Endgültig löschen' }).click();
+  await expect(second.getByRole('alert')).toHaveText('Das Konto wurde gelöscht. Dein Imperium spielt jetzt die KI weiter.');
+  await expect(second).not.toHaveURL(/#account/);
+  await expect(second.getByText('Gespeicherte Anmeldung')).toHaveCount(0);
+
+  // Anmelden geht nicht mehr
+  await second.getByLabel('Benutzername').fill(username);
+  await second.getByLabel('Passwort').fill('neues-pw-1');
+  await second.locator('button[type="submit"]', { hasText: 'Anmelden' }).click();
+  await expect(second.getByRole('alert')).toHaveText('Benutzername oder Passwort falsch');
+});
+

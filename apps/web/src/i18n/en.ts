@@ -172,6 +172,8 @@ export const en: Messages = {
     ALREADY_LINKED: 'This empire already belongs to an account',
     ALREADY_AUTHENTICATED: 'Already logged in',
     AUTH_PENDING: 'The login is still being checked',
+    NOT_AUTHENTICATED: 'You need to be signed in with an account for this',
+    ACCOUNT_DELETED: 'The account was deleted. The AI now plays your empire.',
   },
 
   missions: {
@@ -218,6 +220,7 @@ export const en: Messages = {
       news: 'News',
       reports: 'Reports',
       chat: 'Chat',
+      account: 'Account',
       admin: 'Admin',
     },
     tabsLabel: 'Views',
@@ -228,6 +231,31 @@ export const en: Messages = {
     confirmNewGame: 'Discard the current game and start a new one?',
   },
 
+
+  account: {
+    title: 'Account',
+    signedInAs: (name: string) => `Signed in as ${name}.`,
+    storedData: 'Only your username, a password hash, your sign-ins (sessions) and the link to your empire are stored – no email address and no contact details.',
+    passwordTitle: 'Change password',
+    currentPassword: 'Current password',
+    newPassword: 'New password',
+    repeatPassword: 'Repeat new password',
+    mismatch: 'The passwords do not match',
+    passwordNote: 'All other devices will be signed out.',
+    changePassword: 'Change password',
+    passwordChanged: 'Password changed. Other devices are signed out.',
+    exportTitle: 'My data',
+    exportText: 'Download everything the server stores about your account: account, sign-ins, your empire, your chat messages and game master changes (JSON file).',
+    exportButton: 'Download data',
+    exported: 'Download started.',
+    deleteTitle: 'Delete account',
+    deleteText:
+      'Deletes your account and all sign-ins. Your empire stays in the galaxy but is played on by the AI under an AI name; your chat messages are removed. This cannot be undone.',
+    deleteButton: 'Delete account …',
+    confirmDelete: 'Really delete? The empire goes to the AI and the account is gone for good.',
+    deleteFinal: 'Delete for good',
+    cancel: 'Cancel',
+  },
   settings: {
     language: 'Language',
     theme: 'Theme',
@@ -750,6 +778,15 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.26.0': {
+        title: 'Manage your account',
+        items: [
+          added('New “Account” tab: change your password there. All other devices are signed out.'),
+          added('Under “My data” you download everything the server stores about your account.'),
+          added('You can delete your account. The AI then plays on your empire under an AI name, and your chat messages are removed.'),
+          added('Forgot your password? The server operator can reset it and give you a temporary password.'),
+        ],
+      },
       '0.25.0': {
         title: 'Queues',
         items: [

@@ -123,6 +123,7 @@ describe('zusammengesetzte Texte', () => {
       NOT_ADMIN: true,
       INVALID_USERNAME: true,
       INVALID_PASSWORD: true,
+      NOT_AUTHENTICATED: true,
       USERNAME_TAKEN: true,
       BAD_CREDENTIALS: true,
       SESSION_EXPIRED: true,

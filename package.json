@@ -1,6 +1,6 @@
 {
   "name": "quadrant-reign",
-  "version": "0.25.0",
+  "version": "0.26.0",
   "private": true,
   "type": "module",
   "workspaces": [
@@ -14,6 +14,7 @@
     "e2e": "npm run e2e -w apps/web",
     "screenshots": "npm run screenshots -w apps/web",
     "server": "npm run start -w apps/server",
+    "accounts": "npm run accounts -w apps/server --",
     "docs": "npm run docs -w apps/web"
   },
   "devDependencies": {

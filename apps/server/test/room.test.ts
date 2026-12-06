@@ -391,6 +391,40 @@ describe('GameRoom – Konten', () => {
   });
 });
 
+describe('GameRoom – Konto löschen', () => {
+  it('gibt das Imperium an die KI, entfernt Chat und anonymisiert das Änderungsprotokoll', () => {
+    const r = room();
+    const own = r.joinAccount(5, 'Mein Reich', 'terran');
+    const other = r.joinAccount(6, 'Nachbar', 'elonid');
+    if (!own.ok || !other.ok) throw new Error('join');
+    r.chat(own.empireId, 'Hallo', 1);
+    r.chat(other.empireId, 'Servus', 2);
+    r.adminAct(own.empireId, { type: 'ADMIN_SET_EMPIRE', targetId: other.empireId, changes: {}, deltas: { quadrants: 1 } }, 3);
+    r.adminAct(other.empireId, { type: 'ADMIN_SET_EMPIRE', targetId: own.empireId, changes: {}, deltas: { quadrants: 1 } }, 4);
+
+    const exported = r.exportEmpire(own.empireId);
+    expect(exported.empire.self.name).toBe('Mein Reich');
+    expect(exported.chat.map((m) => m.text)).toEqual(['Hallo']);
+    expect(exported.adminLog).toHaveLength(2);
+
+    expect(r.releaseAccount(5)).toBe(own.empireId);
+    const empire = r.state.empires[own.empireId]!;
+    expect(empire.isAI).toBe(true);
+    expect(empire.name).not.toBe('Mein Reich');
+    expect(r.accountEmpire(5)).toBeNull();
+    expect(r.playerIds()).toEqual([other.empireId]);
+    expect(r.chatHistory().map((m) => m.text)).toEqual(['Servus']);
+    expect(JSON.stringify(r.snapshot())).not.toContain('Mein Reich');
+    expect(r.adminLog().map((e) => [e.adminName, e.targetName])).toEqual([
+      [empire.name, 'Nachbar'],
+      ['Nachbar', empire.name],
+    ]);
+    // Die KI spielt das Imperium weiter; der Platz ist frei
+    r.tick();
+    expect(r.releaseAccount(5)).toBeNull();
+  });
+});
+
 describe('readConfig – Konten', () => {
   it('Kontendatei, Sitzungsdauer, Admin-Konten und Anmeldelimits', () => {
     expect(readConfig({})).toMatchObject({ accountsFile: 'data/accounts.db', sessionDays: 30, adminAccounts: [] });

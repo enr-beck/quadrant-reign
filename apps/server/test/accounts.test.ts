@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { AccountStore, AuthService } from '../src/accounts';
+import { runAccountsCommand } from '../src/accountsCli';
 import { hashPassword, verifyPassword } from '../src/passwords';
 import { hashToken } from '../src/security';
 
@@ -93,6 +94,78 @@ describe('Konten', () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe('Kontoverwaltung', () => {
+  async function registered() {
+    const ctx = service();
+    const reg = await ctx.auth.register('Cap', 'geheim123', 1000);
+    if (!reg.ok) throw new Error('register');
+    const other = await ctx.auth.login('Cap', 'geheim123', 2000);
+    if (!other.ok) throw new Error('login');
+    return { ...ctx, id: reg.account.id, session: reg.session, other: other.session };
+  }
+
+  it('Passwort ändern: prüft das alte, beendet die anderen Sitzungen', async () => {
+    const { auth, id, session, other } = await registered();
+    expect(await auth.changePassword(id, 'falsch123', 'neues-pw-1', session)).toEqual({ ok: false, code: 'BAD_CREDENTIALS' });
+    expect(await auth.changePassword(id, 'geheim123', 'kurz', session)).toEqual({ ok: false, code: 'INVALID_PASSWORD' });
+    expect(auth.resume(other, 3000).ok).toBe(true);
+    expect(await auth.changePassword(id, 'geheim123', 'neues-pw-1', session)).toEqual({ ok: true });
+    expect(auth.resume(session, 3000).ok).toBe(true);
+    expect(auth.resume(other, 3000).ok).toBe(false);
+    expect((await auth.login('Cap', 'geheim123', 4000)).ok).toBe(false);
+    expect((await auth.login('Cap', 'neues-pw-1', 4000)).ok).toBe(true);
+  });
+
+  it('Zurücksetzen durch den Betreiber: Übergangspasswort, alle Sitzungen enden', async () => {
+    const { auth, session, other } = await registered();
+    expect(await auth.resetPassword('niemand')).toBeNull();
+    const reset = await auth.resetPassword('cap');
+    expect(reset?.username).toBe('Cap');
+    expect(reset?.password).toMatch(/^[\w-]{16}$/);
+    expect(auth.resume(session, 3000).ok).toBe(false);
+    expect(auth.resume(other, 3000).ok).toBe(false);
+    expect((await auth.login('Cap', 'geheim123', 4000)).ok).toBe(false);
+    expect((await auth.login('Cap', reset!.password, 4000)).ok).toBe(true);
+  });
+
+  it('Konto löschen: nur mit Passwort, Sitzungen gehen mit', async () => {
+    const { auth, store, id, session } = await registered();
+    let released = 0;
+    expect(await auth.deleteAccount(id, 'falsch123', () => released++)).toEqual({ ok: false, code: 'BAD_CREDENTIALS' });
+    expect(released).toBe(0);
+    expect(await auth.deleteAccount(id, 'geheim123', () => released++)).toEqual({ ok: true });
+    expect(released).toBe(1);
+    expect(auth.account(id)).toBeNull();
+    expect(store.sessionCount(id)).toBe(0);
+    expect(auth.resume(session, 3000).ok).toBe(false);
+    expect((await auth.register('Cap', 'anderes-pw', 5000)).ok).toBe(true);
+  });
+
+  it('Export: Konto und Sitzungen ohne Hashes, die eigene markiert', async () => {
+    const { auth, id, session } = await registered();
+    expect(auth.exportAccount(id, session)).toEqual({
+      account: { username: 'Cap', createdAt: 1000 },
+      sessions: [
+        { createdAt: 1000, expiresAt: 1000 + 30 * DAY, current: true },
+        { createdAt: 2000, expiresAt: 2000 + 30 * DAY, current: false },
+      ],
+    });
+    expect(auth.exportAccount(999, null)).toBeNull();
+  });
+
+  it('Kommandozeile: reset-password', async () => {
+    const { auth } = await registered();
+    const out: string[] = [];
+    const err: string[] = [];
+    expect(await runAccountsCommand(['reset-password', 'Cap'], auth, (l) => out.push(l), (l) => err.push(l))).toBe(0);
+    const password = /: (\S+)$/.exec(out[0]!)![1]!;
+    expect((await auth.login('Cap', password, 5000)).ok).toBe(true);
+    expect(await runAccountsCommand(['reset-password', 'Niemand'], auth, (l) => out.push(l), (l) => err.push(l))).toBe(1);
+    expect(await runAccountsCommand([], auth, (l) => out.push(l), (l) => err.push(l))).toBe(2);
+    expect(err).toHaveLength(2);
   });
 });
 

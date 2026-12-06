@@ -30,6 +30,11 @@ export class ChatLog {
   messages(): ChatMessage[] {
     return this.log.map((m) => ({ ...m }));
   }
+
+  /** Entfernt alle Nachrichten eines Imperiums (Konto gelöscht); die Nummerierung läuft weiter. */
+  removeFrom(empireId: EmpireId): void {
+    for (let i = this.log.length - 1; i >= 0; i--) if (this.log[i]!.empireId === empireId) this.log.splice(i, 1);
+  }
 }
 
 /** Liest den Chat aus einer Speicherdatei; ungültige Einträge fallen weg (fehlend = leer). */

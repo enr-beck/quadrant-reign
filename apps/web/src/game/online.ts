@@ -3,8 +3,10 @@
  * gespeicherte Zugangsdaten und Hilfsfunktionen. Der Hook useOnlineGame verdrahtet das mit dem WebSocket.
  */
 import {
+  CLOSE_CODE_ACCOUNT_DELETED,
   CLOSE_CODE_REPLACED,
   PROTOCOL_VERSION,
+  type AccountRequestKind,
   type AdminLogEntry,
   type AdminView,
   type ChatMessage,
@@ -84,7 +86,15 @@ export type JoinRequest =
   | { url: string; session: string }
   | { url: string; token: string };
 
-export type OnlineError = ProtocolErrorCode | 'CONNECTION_FAILED' | 'REPLACED';
+/** `ACCOUNT_DELETED`: das Konto wurde gelöscht (hier oder auf einem anderen Gerät) */
+export type OnlineError = ProtocolErrorCode | 'CONNECTION_FAILED' | 'REPLACED' | 'ACCOUNT_DELETED';
+
+/** Antwort des Servers auf eine Kontoverwaltung (ohne den Datenexport selbst). */
+export interface AccountResult {
+  requestId: number;
+  request: AccountRequestKind;
+  result: { ok: true } | { ok: false; code: ProtocolErrorCode };
+}
 
 export type OnlinePhase =
   /** keine Verbindung gewünscht */
@@ -127,6 +137,8 @@ export interface OnlineState {
   adminLog: AdminLogEntry[];
   /** Ergebnis der letzten Admin-Aktion */
   adminResult: { requestId: number; result: ValidationResult } | null;
+  /** Ergebnis der letzten Kontoverwaltung (Passwort, Export, Löschen) */
+  accountResult: AccountResult | null;
 }
 
 export const INITIAL_ONLINE_STATE: OnlineState = {
@@ -147,13 +159,15 @@ export const INITIAL_ONLINE_STATE: OnlineState = {
   adminView: null,
   adminLog: [],
   adminResult: null,
+  accountResult: null,
 };
 
 export type OnlineEvent =
   | { type: 'connect'; request: JoinRequest }
   | { type: 'message'; message: ServerMessage; receivedAt: number }
   | { type: 'socketClosed'; code: number }
-  | { type: 'leave' }
+  /** Verbindung beenden; `error` erklärt auf dem Startbildschirm, warum (z. B. Konto gelöscht) */
+  | { type: 'leave'; error?: OnlineError }
   | { type: 'dismissNotice' };
 
 export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineState {
@@ -162,7 +176,7 @@ export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineSta
       return { ...INITIAL_ONLINE_STATE, phase: 'connecting', request: event.request };
 
     case 'leave':
-      return INITIAL_ONLINE_STATE;
+      return event.error ? { ...INITIAL_ONLINE_STATE, error: event.error } : INITIAL_ONLINE_STATE;
 
     case 'dismissNotice':
       return { ...state, notice: null };
@@ -170,6 +184,8 @@ export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineSta
     case 'socketClosed': {
       if (state.phase === 'idle' || state.phase === 'failed') return state;
       if (event.code === CLOSE_CODE_REPLACED) return { ...state, phase: 'failed', error: 'REPLACED' };
+      // Konto auf einem anderen Gerät gelöscht: nicht wiederverbinden
+      if (event.code === CLOSE_CODE_ACCOUNT_DELETED) return { ...INITIAL_ONLINE_STATE, error: 'ACCOUNT_DELETED' };
       // Abbruch vor der ersten Anmeldung bzw. dem ersten Beitritt: aufgeben; danach mit Sitzung/Token neu versuchen
       if (state.phase === 'connecting' && state.session === null) return { ...state, phase: 'failed', error: state.error ?? 'CONNECTION_FAILED' };
       // joined, angemeldet oder reconnecting: mit Sitzung bzw. Token erneut versuchen, Sicht bleibt stehen
@@ -229,6 +245,8 @@ export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineSta
           return state.admin ? { ...state, adminView: msg.admin, adminLog: msg.log ?? [] } : state;
         case 'ADMIN_RESULT':
           return { ...state, adminResult: { requestId: msg.requestId, result: msg.result } };
+        case 'ACCOUNT_RESULT':
+          return { ...state, accountResult: { requestId: msg.requestId, request: msg.request, result: msg.result } };
       }
     }
   }
@@ -273,4 +291,10 @@ export function defaultServerUrl(
 ): string {
   const scheme = pageProtocol === 'https:' ? 'wss' : 'ws';
   return env.VITE_GAME_SERVER_URL || `${scheme}://${hostname || 'localhost'}:8787`;
+}
+
+/** Dateiname des Datenexports, z. B. `quadrant-reign-Cap-2026-12-06.json` (Datum in UTC). */
+export function exportFileName(username: string, exportedAt: number): string {
+  const day = new Date(exportedAt).toISOString().slice(0, 10);
+  return `quadrant-reign-${username}-${day}.json`;
 }

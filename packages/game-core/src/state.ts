@@ -1,4 +1,5 @@
 import {
+  AI_EMPIRE_NAMES,
   LATE_JOIN_CREDITS_PER_QUADRANT,
   LATE_JOIN_MAX_EXTRA_PROTECTION_TICKS,
   LATE_JOIN_PROTECTION_PER_TICK,
@@ -141,6 +142,36 @@ export function addEmpire(state: GameState, setup: PlayerSetup): { state: GameSt
 /** Sortierte Imperiums-IDs für eine deterministische Verarbeitungsreihenfolge. */
 export function getSortedEmpireIds(state: GameState): EmpireId[] {
   return Object.keys(state.empires).sort();
+}
+
+/**
+ * Erster freier KI-Name der Rasse: erst die Namen aus AI_EMPIRE_NAMES, dann mit Zählung („Synthex 2“).
+ * `except` ist ein Imperium, dessen eigener Name nicht als belegt gilt.
+ */
+export function freeAiEmpireName(state: GameState, race: RaceId, except?: EmpireId): string {
+  const used = new Set(
+    Object.values(state.empires)
+      .filter((e) => e.id !== except)
+      .map((e) => e.name),
+  );
+  const names = AI_EMPIRE_NAMES[race];
+  for (let round = 0; ; round++) {
+    for (const base of names) {
+      const name = round === 0 ? base : `${base} ${round + 1}`;
+      if (!used.has(name)) return name;
+    }
+  }
+}
+
+/**
+ * Ein Mensch gibt sein Imperium auf (Konto gelöscht): Die KI übernimmt es unter einem freien KI-Namen,
+ * damit der gewählte Name aus der Partie verschwindet. Alles andere (Flotten, Gebäude, Ereignisse) bleibt.
+ */
+export function abandonEmpire(state: GameState, empireId: EmpireId): GameState {
+  const empire = state.empires[empireId];
+  if (!empire) throw new Error(`abandonEmpire: unbekanntes Imperium ${empireId}`);
+  const name = freeAiEmpireName(state, empire.race, empireId);
+  return updateEmpire(state, empireId, (e) => ({ ...e, isAI: true, name }));
 }
 
 /** Gibt einen neuen State zurück, in dem das Imperium durch `update(empire)` ersetzt ist. */

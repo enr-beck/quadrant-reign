@@ -21,7 +21,7 @@ Name your empire and pick one of four races. Each race has its own bonuses and i
 
 All bonuses and ships are listed further down, in the section “Races and their ships”.
 
-In single-player you also choose the number of AI opponents and, if you like, a seed for a reproducible game. *Online* joins a shared game server instead. There you log in with an account (username and password, no e-mail address), so you can play your empire on any device; a *Chat* tab lets you write to every player in the game.
+In single-player you also choose the number of AI opponents and, if you like, a seed for a reproducible game. *Online* joins a shared game server instead. There you log in with an account (username and password, no e-mail address), so you can play your empire on any device; a *Chat* tab lets you write to every player in the game. In the *Account* tab you change your password, download everything the server stores about you, or delete your account. The AI then takes over your empire under an AI name, and your chat messages are removed.
 
 ## Command center
 

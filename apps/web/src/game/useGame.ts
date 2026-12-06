@@ -15,6 +15,7 @@ import {
   type ValidationResult,
 } from '@quadrant-reign/game-core';
 import type { ChatPrefs } from './chat';
+import type { AccountResult } from './online';
 import { clearSession, loadSession, migrateLegacyKeys, saveSession, type AutoTickSeconds, type LoadResult, type Session } from './persistence';
 import { createSession, type NewGameOptions } from './setup';
 
@@ -44,6 +45,21 @@ export interface OnlineInfo {
   chat: ChatApi;
   /** nur gesetzt, wenn der Server diese Verbindung als Admin führt */
   admin: AdminApi | null;
+  /** nur mit Konto (Imperien ohne Konto haben keine Kontoverwaltung) */
+  account: AccountApi | null;
+}
+
+/** Kontoverwaltung; die Ergebnisse kommen asynchron vom Server. */
+export interface AccountApi {
+  username: string;
+  /** Ergebnis der letzten Anfrage */
+  lastResult: AccountResult | null;
+  /** Die Funktionen liefern die Anfrage-Nummer oder null ohne Verbindung. */
+  changePassword: (currentPassword: string, newPassword: string) => number | null;
+  /** Der Export wird als JSON-Datei heruntergeladen. */
+  exportData: () => number | null;
+  /** Bei Erfolg endet die Partie und der Startbildschirm erscheint. */
+  deleteAccount: (password: string) => number | null;
 }
 
 /** Admin-Zugang einer Online-Partie; Rechte prüft allein der Server. */
