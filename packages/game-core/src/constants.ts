@@ -466,7 +466,7 @@ export const MARKET_FEE = 0.05;
 /** Anteil der Abweichung vom Grundkurs, der sich jeden Tick abbaut. */
 export const MARKET_RECOVERY_PER_TICK = 0.02;
 /** Anzahl Ticks, deren Schlusskurs für den Kursverlauf gespeichert wird. */
-export const MARKET_HISTORY_TICKS = 100;
+export const MARKET_HISTORY_TICKS = 1000;
 
 // ---------------------------------------------------------------------------
 // Späteinsteiger (Beitritt in eine laufende Partie)
@@ -648,4 +648,4 @@ export const AI_EMPIRE_NAMES: Readonly<Record<RaceId, readonly string[]>> = {
 // ---------------------------------------------------------------------------
 
 /** Anzahl Ticks, für die je Imperium ein Messpunkt (Punkte, Platz, Quadranten, Ressourcen) gespeichert wird. */
-export const EMPIRE_HISTORY_TICKS = 100;
+export const EMPIRE_HISTORY_TICKS = 1000;

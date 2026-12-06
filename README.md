@@ -24,6 +24,8 @@ The idea comes from classic browser games of the early 2000s. Names, texts and g
 - **Protection rules:** newbie protection, score corridor, cooldown between attacks, right of revenge
 - **AI opponents** with a profile per race
 - **Online games** on your own server, with chat and an admin view for the game admin
+- **Coming back:** a "While you were away" summary after a few ticks, and the number of new attacks in the browser tab title
+- **In-game feedback:** players send bugs and ideas from single-player or online; the admin view and `npm run feedback` list them
 - **Charts:** history of your own empire (points, rank, quadrants, resources), market price history and an empire treemap in the ranking
 - **Onboarding:**
   - mission chain with a tutorial
@@ -92,6 +94,8 @@ The server is configured through environment variables. The full list is in [`ap
 | `SESSION_DAYS` | `30` | days a login stays valid without use |
 | `ADMIN_ACCOUNTS` | none | comma-separated usernames with admin rights (in addition to `ADMIN_EMPIRES`) |
 | `ACCOUNTS_PER_IP_PER_HOUR` / `LOGIN_ATTEMPTS_PER_IP_PER_HOUR` | `5` / `20` | new accounts and failed logins per IP address |
+| `FEEDBACK_FILE` | `data/feedback.db` | SQLite database with player feedback |
+| `FEEDBACK_PER_IP_PER_HOUR` / `FEEDBACK_PER_HOUR` | `5` / `30` | feedback messages per IP address and in total |
 
 Connection and message limits can also be set. They are described in `config.ts` and `security.ts`.
 
@@ -104,6 +108,18 @@ npm run accounts -- reset-password <username>   # prints a temporary password, e
 ```
 
 The command uses the same `ACCOUNTS_FILE` as the server and also works while the server is running. When an account is deleted, the AI takes over its empire under an AI name.
+
+#### Feedback
+
+Feedback from players (also from single-player, which connects briefly to the default server) is stored in `FEEDBACK_FILE`. Admins see the newest entries live in the “Admin” tab. On the server machine:
+
+```sh
+npm run feedback                # unread feedback
+npm run feedback -- all [n]     # the newest n entries (default 50)
+npm run feedback -- read <id|all>   # mark as read up to id, or everything
+```
+
+Feedback keeps the username and empire for online players. When an account is deleted, its feedback stays without a name and is part of the account's data download.
 
 ### Production build
 

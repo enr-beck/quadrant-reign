@@ -13,6 +13,10 @@ import {
   parseClientMessage,
   parseServerMessage,
   PROTOCOL_VERSION,
+  FEEDBACK_KINDS,
+  FEEDBACK_MAX_LENGTH,
+  normalizeFeedbackText,
+  parseFeedbackContext,
 } from '../src/protocol';
 import { createInitialState } from '../src/state';
 import type { PlayerAction } from '../src/types';
@@ -281,5 +285,53 @@ describe('Konten: Anmeldenachrichten und Regeln', () => {
     expect(isValidPassword('12345678')).toBe(true);
     expect(isValidPassword('x'.repeat(200))).toBe(true);
     expect(isValidPassword('x'.repeat(201))).toBe(false);
+  });
+});
+
+describe('Feedback-Nachrichten', () => {
+  const context = { version: '0.28.0', mode: 'single', language: 'de', tick: 12, race: 'terran', view: 'market', screen: 'narrow' };
+
+  it('liest FEEDBACK mit Art, Text und Kontext; unbekannte Felder fallen weg', () => {
+    expect(parseClientMessage({ type: 'FEEDBACK', requestId: 1, kind: 'bug', text: 'Hallo', context: { ...context, extra: 'x' }, admin: true })).toEqual({
+      type: 'FEEDBACK',
+      requestId: 1,
+      kind: 'bug',
+      text: 'Hallo',
+      context,
+    });
+  });
+
+  it('lehnt unbekannte Arten und fehlenden oder kaputten Kontext ab', () => {
+    expect(parseClientMessage({ type: 'FEEDBACK', requestId: 1, kind: 'spam', text: 'x', context })).toBeNull();
+    expect(parseClientMessage({ type: 'FEEDBACK', requestId: 1, kind: 'bug', text: 'x' })).toBeNull();
+    expect(parseClientMessage({ type: 'FEEDBACK', requestId: 1, kind: 'bug', text: 'x', context: { ...context, mode: 'admin' } })).toBeNull();
+    expect(parseClientMessage({ type: 'FEEDBACK', requestId: 1, kind: 'bug', text: 7, context })).toBeNull();
+  });
+
+  it('Kontext: ungültige Angaben werden zu null, lange Angaben gekürzt', () => {
+    expect(parseFeedbackContext({ ...context, tick: -3, race: 5, view: '', screen: 'huge' })).toEqual({
+      ...context,
+      tick: null,
+      race: null,
+      view: null,
+      screen: 'wide',
+    });
+    expect(parseFeedbackContext({ ...context, version: 'v'.repeat(100) })!.version).toHaveLength(40);
+    expect(parseFeedbackContext({ ...context, version: '' })).toBeNull();
+  });
+
+  it('bereinigt den Text: Zeilen bleiben, Steuerzeichen und viele Leerzeilen nicht', () => {
+    expect(normalizeFeedbackText('  Zeile 1\r\n\r\n\r\n\r\nZeile\t2 ‮ \n')).toBe('Zeile 1\n\nZeile 2');
+    expect(normalizeFeedbackText(' \n ')).toBeNull();
+    expect(normalizeFeedbackText('x'.repeat(FEEDBACK_MAX_LENGTH))).toHaveLength(FEEDBACK_MAX_LENGTH);
+    expect(normalizeFeedbackText('x'.repeat(FEEDBACK_MAX_LENGTH + 1))).toBeNull();
+  });
+
+  it('Admin markiert als gelesen; Antworten des Servers sind bekannt', () => {
+    expect(parseClientMessage({ type: 'ADMIN_FEEDBACK_READ', upToId: 4 })).toEqual({ type: 'ADMIN_FEEDBACK_READ', upToId: 4 });
+    expect(parseClientMessage({ type: 'ADMIN_FEEDBACK_READ', upToId: 'alle' })).toBeNull();
+    expect(parseServerMessage({ type: 'FEEDBACK_RESULT', requestId: 1, result: { ok: true } })).not.toBeNull();
+    expect(parseServerMessage({ type: 'ADMIN_FEEDBACK', entries: [], unread: 0 })).not.toBeNull();
+    expect(FEEDBACK_KINDS).toEqual(['bug', 'idea', 'balance', 'other']);
   });
 });

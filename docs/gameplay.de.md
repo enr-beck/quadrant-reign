@@ -35,7 +35,7 @@ Die Kommandozentrale ist deine Startansicht:
 - **Auftrag:** die aktuelle Aufgabe einer Kette aus 13 Aufträgen. Die ersten acht sind das Tutorial. Jeder Auftrag bringt eine Belohnung, und *Hingehen* öffnet die passende Ansicht.
 - **Imperium, Aufträge in Arbeit und Flottenbewegungen**
 - **Letzte Ereignisse:** fertige Gebäude und Schiffe, Handel, Kämpfe, Spionage
-- **Verlauf:** ein Liniendiagramm deines Imperiums über die letzten 100 Ticks
+- **Verlauf:** ein Liniendiagramm deines Imperiums über bis zu 1.000 Ticks
 
 Der Verlauf wechselt zwischen Punkten, Platz, Quadranten, Credits und Titanium. Beim Platz steht Platz 1 oben:
 
@@ -198,7 +198,7 @@ Für Einrichtungen, Schiffe, Quadranten und Forschung gibt es je eine Warteschla
 
 ![Markt mit Kursgraph, Kauf und Verkauf](screenshots/de/07-market.png)
 
-Auf dem Markt tauschst du Titanium gegen Credits, zu einem Kurs, der für alle Imperien gilt. Kaufen hebt den Kurs, Verkaufen senkt ihn. Jeden Tick bewegt er sich ein Stück zurück zum Grundkurs. Das Diagramm zeigt den Schlusskurs der letzten 100 Ticks, und die Vorschau sagt dir vor dem Handel, was er kostet.
+Auf dem Markt tauschst du Titanium gegen Credits, zu einem Kurs, der für alle Imperien gilt. Kaufen hebt den Kurs, Verkaufen senkt ihn. Jeden Tick bewegt er sich ein Stück zurück zum Grundkurs. Das Diagramm zeigt den Schlusskurs der letzten bis zu 1.000 Ticks, und die Vorschau sagt dir vor dem Handel, was er kostet.
 
 ## Galaxie: Spionage und Angriffe
 
@@ -220,6 +220,16 @@ Die Rangliste ordnet alle Imperien nach Punkten aus Quadranten, Einrichtungen un
 ![Berichte, gefiltert auf Kämpfe, mit geöffnetem Kampfbericht](screenshots/de/10-reports.png)
 
 Die Berichte sammeln alles, was deinem Imperium passiert ist. Filtere nach Kampf, Spionage oder Wirtschaft und öffne einen Kampf- oder Spionagebericht für die Einzelheiten.
+
+## Während du weg warst
+
+Kommst du nach mindestens drei Ticks zurück – nach dem Neuladen, beim Öffnen der Online-Partie oder wenn du zum Tab zurückwechselst –, steht über dem Reiter eine Zusammenfassung: wie oft du angegriffen wurdest und wie viele Angriffe du abgewehrt hast, ein neues Racherecht, deine eigenen Angriffe, Spionage gegen dich und deine Spionageberichte, fertige Einrichtungen, Schiffe und Forschungsstufen, Platz und Punkte vorher und nachher sowie die neuesten Berichte als Links. Steht der Bau oder die Forschung still, führt ein Knopf direkt dorthin. *Verstanden* schließt die Zusammenfassung.
+
+Läuft das Spiel in einem Tab im Hintergrund, zählt der Tab-Titel neue Angriffe auf dich und bemerkte Spionage, z. B. „(2) Quadrant Reign“.
+
+## Feedback
+
+*Feedback* oben in der Leiste (auch auf dem Startbildschirm) öffnet einen Dialog für Fehler, Ideen, Balancing und Sonstiges. Der Dialog zeigt, was mitgeschickt wird: Version, Einzelspiel oder online, Sprache, Tick, Rasse, offener Reiter und ob der Bildschirm schmal ist. Online kennt der Server zusätzlich deinen Benutzernamen und dein Imperium; im Einzelspiel geht das Feedback ohne Anmeldung an den voreingestellten Spielserver.
 
 ## Hilfe und Neuigkeiten
 

@@ -2,9 +2,11 @@
  * Startpunkt des Spielservers: Konfiguration lesen, Partie laden oder neu anlegen, Server starten.
  *   npm run server            (aus dem Wurzelverzeichnis)
  *   npm run accounts -- reset-password <Name>   (Passwort zurücksetzen, siehe accountsCli.ts)
+ *   npm run feedback                            (Feedback lesen, siehe feedbackCli.ts)
  * Umgebungsvariablen (Übersicht in planning/phase-06-server-security.md):
  *   Spiel:      PORT, HOST, TICK_SECONDS, DATA_FILE, AI_OPPONENTS, AI_PER_RACE, MAX_PLAYERS, SEED, CHAT_HISTORY
  *   Konten:     ACCOUNTS_FILE, SESSION_DAYS
+ *   Feedback:   FEEDBACK_FILE, FEEDBACK_PER_IP_PER_HOUR, FEEDBACK_PER_HOUR
  *   Admin:      ADMIN_EMPIRES (kommagetrennte Imperiums-IDs, z. B. empire-04), ADMIN_ACCOUNTS (Benutzernamen), ADMIN_LOG_SIZE
  *   Sicherheit: ALLOWED_ORIGINS, TRUST_PROXY, MAX_CONNECTIONS, MAX_CONNECTIONS_PER_IP, MESSAGES_PER_SECOND,
  *               MESSAGE_BURST, NEW_EMPIRES_PER_IP_PER_HOUR, LOGIN_ATTEMPTS_PER_IP_PER_HOUR, ACCOUNTS_PER_IP_PER_HOUR, CHAT_MESSAGES_PER_MINUTE, CHAT_BURST,
@@ -16,6 +18,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { AccountStore, AuthService } from './accounts';
 import { readConfig } from './config';
+import { FeedbackStore } from './feedback';
 import { GameRoom, type RoomOptions } from './room';
 import { startGameServer } from './server';
 import { loadSnapshot, saveSnapshot, setAsideSnapshot } from './storage';
@@ -61,6 +64,9 @@ async function main(): Promise<void> {
   const accounts = AccountStore.open(accountsFile);
   const auth = new AuthService(accounts, { sessionTtlMs: config.sessionDays * 24 * 60 * 60 * 1000 });
   log(`Kontendatenbank: ${accountsFile}`);
+  const feedbackFile = resolve(config.feedbackFile);
+  const feedback = FeedbackStore.open(feedbackFile);
+  log(`Feedback-Datenbank: ${feedbackFile} (${feedback.unreadCount()} ungelesen)`);
 
   const { security } = config;
   if (security.allowedOrigins === '*') log('WARNUNG: ALLOWED_ORIGINS=* – jede Webseite darf sich verbinden');
@@ -73,6 +79,7 @@ async function main(): Promise<void> {
     ...(tls ? { tls } : {}),
     security,
     auth,
+    feedback,
     adminEmpires: config.adminEmpires,
     adminAccounts: config.adminAccounts,
     tickIntervalMs: config.tickSeconds * 1000,
@@ -93,6 +100,7 @@ async function main(): Promise<void> {
     log('Server wird beendet …');
     void server.close().then(() => {
       accounts.close();
+      feedback.close();
       process.exit(0);
     });
   };

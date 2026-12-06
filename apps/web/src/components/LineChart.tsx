@@ -42,6 +42,8 @@ export function LineChart({ values, lastTick, format, caption, summary, valueHea
   const t = m.chart;
   const [box, width] = useElementWidth<HTMLDivElement>(DEFAULT_WIDTH);
   const [hover, setHover] = useState<number | null>(null);
+  // Bis zu tausend Zeilen: erst bauen, wenn jemand die Tabelle aufklappt
+  const [tableOpen, setTableOpen] = useState(false);
 
   const n = values.length;
   const firstTick = lastTick - (n - 1);
@@ -132,7 +134,7 @@ export function LineChart({ values, lastTick, format, caption, summary, valueHea
         )}
       </div>
       {n < 2 && <p className="dim small">{t.startsNextTick}</p>}
-      <details className="chart-table">
+      <details className="chart-table" onToggle={(ev) => setTableOpen(ev.currentTarget.open)}>
         <summary>{t.showTable}</summary>
         <table className="data">
           <thead>
@@ -142,7 +144,8 @@ export function LineChart({ values, lastTick, format, caption, summary, valueHea
             </tr>
           </thead>
           <tbody>
-            {values
+            {tableOpen &&
+              values
               .map((v, i) => ({ v, tick: firstTick + i }))
               .reverse()
               .map(({ v, tick }) => (

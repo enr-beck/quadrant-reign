@@ -30,6 +30,10 @@ export interface SecurityOptions {
   chatMessagesPerMinute: number;
   /** kurzfristig erlaubte Chatnachrichten auf einmal */
   chatBurst: number;
+  /** Feedback-Nachrichten pro IP innerhalb einer Stunde */
+  feedbackPerIpPerHour: number;
+  /** Feedback-Nachrichten aller Verbindungen zusammen innerhalb einer Stunde (begrenzt das Wachstum der Datenbank) */
+  feedbackPerHour: number;
   /** Zeit bis zum Beitritt, danach wird die Verbindung getrennt */
   joinTimeoutMs: number;
   /** Abstand der Pings; wer bis zum nächsten nicht antwortet, wird getrennt */
@@ -48,6 +52,8 @@ export const DEFAULT_SECURITY: SecurityOptions = {
   accountsPerIpPerHour: 5,
   chatMessagesPerMinute: 12,
   chatBurst: 4,
+  feedbackPerIpPerHour: 5,
+  feedbackPerHour: 30,
   joinTimeoutMs: 10_000,
   heartbeatMs: 30_000,
 };

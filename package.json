@@ -1,6 +1,6 @@
 {
   "name": "quadrant-reign",
-  "version": "0.27.0",
+  "version": "0.28.0",
   "private": true,
   "type": "module",
   "workspaces": [
@@ -15,6 +15,7 @@
     "screenshots": "npm run screenshots -w apps/web",
     "server": "npm run start -w apps/server",
     "accounts": "npm run accounts -w apps/server --",
+    "feedback": "npm run feedback -w apps/server --",
     "docs": "npm run docs -w apps/web"
   },
   "devDependencies": {

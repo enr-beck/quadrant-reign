@@ -1,12 +1,13 @@
 {
   "name": "@quadrant-reign/server",
-  "version": "0.27.0",
+  "version": "0.28.0",
   "private": true,
   "type": "module",
   "scripts": {
     "start": "tsx src/main.ts",
     "dev": "tsx watch src/main.ts",
     "accounts": "tsx src/accountsCli.ts",
+    "feedback": "tsx src/feedbackCli.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run"
   },

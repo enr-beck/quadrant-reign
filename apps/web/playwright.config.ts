@@ -16,8 +16,11 @@ const ADMIN_DATA_FILE = join(DATA_DIR, `admin-${Date.now()}.json`);
 /** Konten der Testserver: eigene temporäre Datenbanken, nie die echte data/accounts.db */
 const ACCOUNTS_FILE = join(DATA_DIR, `accounts-${Date.now()}.db`);
 const ADMIN_ACCOUNTS_FILE = join(DATA_DIR, `admin-accounts-${Date.now()}.db`);
+/** Feedback der Testserver: ebenfalls temporär, nie die echte data/feedback.db */
+const FEEDBACK_FILE = join(DATA_DIR, `feedback-${Date.now()}.db`);
+const ADMIN_FEEDBACK_FILE = join(DATA_DIR, `admin-feedback-${Date.now()}.db`);
 /** Alle Browser-Tests registrieren sich von derselben Adresse */
-const RELAXED_ACCOUNT_LIMITS = { ACCOUNTS_PER_IP_PER_HOUR: '1000', LOGIN_ATTEMPTS_PER_IP_PER_HOUR: '1000' };
+const RELAXED_ACCOUNT_LIMITS = { ACCOUNTS_PER_IP_PER_HOUR: '1000', LOGIN_ATTEMPTS_PER_IP_PER_HOUR: '1000', FEEDBACK_PER_IP_PER_HOUR: '1000' };
 
 export default defineConfig({
   testDir: './e2e',
@@ -77,6 +80,7 @@ export default defineConfig({
         // Alle Browser-Tests treten von derselben Adresse bei
         NEW_EMPIRES_PER_IP_PER_HOUR: '100',
         ACCOUNTS_FILE,
+        FEEDBACK_FILE,
         ...RELAXED_ACCOUNT_LIMITS,
       },
       reuseExistingServer: false,
@@ -96,6 +100,7 @@ export default defineConfig({
         NEW_EMPIRES_PER_IP_PER_HOUR: '100',
         ADMIN_EMPIRES,
         ACCOUNTS_FILE: ADMIN_ACCOUNTS_FILE,
+        FEEDBACK_FILE: ADMIN_FEEDBACK_FILE,
         ...RELAXED_ACCOUNT_LIMITS,
       },
       reuseExistingServer: false,

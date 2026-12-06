@@ -8,7 +8,9 @@ import {
   updateEmpire,
   validateAction,
   getAdminView,
+  summarizeSince,
   type AdminAction,
+  type FeedbackEntry,
   type ChatMessage,
   type PlayerAction,
 } from '@quadrant-reign/game-core';
@@ -33,6 +35,8 @@ import { News } from '../src/views/News';
 import { Research } from '../src/views/Research';
 import { Shipyard } from '../src/views/Shipyard';
 import { StatusBar } from '../src/components/StatusBar';
+import { AwayPanel } from '../src/components/AwayPanel';
+import { FeedbackButton } from '../src/components/FeedbackDialog';
 import { UpdateBanner } from '../src/components/UpdateBanner';
 import { I18nContext } from '../src/i18n/I18nContext';
 import { createI18n } from '../src/i18n/i18n';
@@ -55,6 +59,8 @@ function midGame(): Session {
   for (let t = 0; t < 8; t++) s = nextTurnState(s);
   return s;
 }
+
+const NO_FEEDBACK: AdminApi['feedback'] = { entries: [], unread: 0, markRead: () => {} };
 
 /** Chat einer Online-Partie für Render-Tests */
 function chatApi(messages: ChatMessage[] = [], prefs: ChatPrefs = EMPTY_CHAT_PREFS): ChatApi {
@@ -142,7 +148,9 @@ describe('Ansichten rendern ohne Fehler', () => {
     expect(html.match(/<path class="series" d="([^"]+)"/)![1]!.split(' ')).toHaveLength(history.length);
     expect(html).toContain('class="base"');
     expect(html).toMatch(/role="img" aria-label="Kursverlauf von Tick \d+ bis \d+: zwischen/);
-    expect(html.match(/<td class="num" data-label="Schlusskurs">/g)).toHaveLength(history.length);
+    // Tabellenzeilen erst beim Aufklappen (bis zu 1.000 Werte)
+    expect(html).toContain('<details class="chart-table"><summary>Werte als Tabelle</summary>');
+    expect(html).not.toContain('data-label="Schlusskurs"');
   });
 
   it('Kommandozentrale: Verlauf mit Kennzahl-Auswahl, Punkte zuerst, Tabelle', () => {
@@ -155,7 +163,7 @@ describe('Ansichten rendern ohne Fehler', () => {
     expect(html).toMatch(/<button class="active" aria-pressed="true">Punkte<\/button>/);
     expect(html.match(/<figure class="line-chart history-chart">[\s\S]*?<path class="series" d="([^"]+)"/)![1]!.split(' ')).toHaveLength(history.length);
     expect(html).toMatch(/role="img" aria-label="Punkte von Tick \d+ bis \d+: von [\d.]+ auf [\d.]+, zwischen/);
-    expect(html.match(/<td class="num" data-label="Punkte">/g)).toHaveLength(history.length);
+    expect(html).not.toContain('<td class="num" data-label="Punkte">');
   });
 
   it('Rangliste: Treemap mit einer Kachel je Imperium, eigenes umrandet, Legende', () => {
@@ -426,7 +434,7 @@ describe('Ansichten rendern ohne Fehler', () => {
 
   it('Admin: Tabelle aller Imperien mit Links und Kartenbeschriftung', () => {
     const s = midGame();
-    const admin: AdminApi = { view: getAdminView(s.state), log: [], lastResult: null, send: () => 1 };
+    const admin: AdminApi = { view: getAdminView(s.state), log: [], lastResult: null, send: () => 1, feedback: NO_FEEDBACK };
     const html = renderToStaticMarkup(<Admin game={api(s, 'online', chatApi(), admin)} navigate={() => {}} />);
     for (const e of Object.values(s.state.empires)) expect(html).toContain(`href="#admin/${e.id}"`);
     expect(html).toContain('data-label="Quadranten"');
@@ -445,7 +453,7 @@ describe('Ansichten rendern ohne Fehler', () => {
       { id: 1, at: Date.UTC(2026, 11, 6, 9), tick: 3, adminId: 'empire-04', adminName: 'Cap', targetId: own.id, targetName: own.name, fields: [{ field: 'quadrants' as const, before: 597, after: 1597 }, { field: 'building' as const, id: 'dock' as const, before: 0, after: 2 }] },
       { id: 2, at: Date.UTC(2026, 11, 6, 10), tick: 4, adminId: 'empire-04', adminName: 'Cap', targetId: 'empire-99', targetName: 'Fremd', fields: [] },
     ];
-    const admin: AdminApi = { view, log, lastResult: null, send: () => 1 };
+    const admin: AdminApi = { view, log, lastResult: null, send: () => 1, feedback: NO_FEEDBACK };
     const html = renderToStaticMarkup(<Admin game={api(s, 'online', chatApi(), admin)} navigate={() => {}} sub={s.playerId} />);
     expect(html).toContain(`Admin: ${own.name}`);
     expect(html).toContain(`value="${own.quadrants}"`);
@@ -588,3 +596,46 @@ describe('Ansichten auf Englisch', () => {
   });
 });
 
+
+describe('Phase 28: Rückkehr und Feedback', () => {
+  const session = midGame();
+  const view = getPlayerView(session.state, session.playerId);
+
+  it('Zusammenfassung „Während du weg warst“ mit Berichten und Knöpfen', () => {
+    const summary = summarizeSince(view, { tick: 0, eventId: -1 });
+    const html = renderToStaticMarkup(<AwayPanel summary={summary} view={view} navigate={() => {}} onDismiss={() => {}} />);
+    expect(html).toContain('Während du weg warst');
+    expect(html).toContain(`Tick 0 bis ${view.tick}`);
+    expect(html).toContain('eigene Angriffe');
+    expect(html).toContain('eigene Spionageberichte');
+    expect(html).toContain('href="#reports/');
+    expect(html).toContain('Verstanden');
+  });
+
+  it('Feedback-Knopf: geschlossener Dialog', () => {
+    const context = () => ({ version: '0.28.0', mode: 'single' as const, language: 'de', tick: 3, race: 'lumen' as const, view: 'market', screen: 'wide' as const });
+    const html = renderToStaticMarkup(<FeedbackButton context={context} send={async () => ({ ok: true })} serverUrl="ws://localhost:8787" />);
+    expect(html).toContain('class="feedback-open"');
+    // Inhalt erst nach dem Öffnen (prüft der Browser-Test)
+    expect(html).toContain('<dialog class="feedback-dialog" aria-labelledby="feedback-title"></dialog>');
+  });
+
+  it('Admin: Feedback-Liste mit ungelesenen Einträgen', () => {
+    const entries: FeedbackEntry[] = [
+      { id: 2, at: Date.UTC(2026, 11, 6, 9), kind: 'bug', text: 'Knopf verschwindet', context: { version: '0.28.0', mode: 'online', language: 'de', tick: 12, race: 'korund', view: 'market', screen: 'narrow' }, username: 'anna', empireId: 'empire-02', empireName: 'Nordreich', read: false },
+      { id: 1, at: Date.UTC(2026, 11, 5, 9), kind: 'idea', text: 'Mehr Karten', context: { version: '0.28.0', mode: 'single', language: 'en', tick: null, race: null, view: null, screen: 'wide' }, username: null, empireId: null, empireName: null, read: true },
+    ];
+    let marked = 0;
+    const admin: AdminApi = { view: getAdminView(session.state), log: [], lastResult: null, send: () => 1, feedback: { entries, unread: 1, markRead: (id) => void (marked = id) } };
+    const html = renderToStaticMarkup(<Admin game={api(session, 'online', chatApi(), admin)} navigate={() => {}} />);
+    expect(html).toContain('1 ungelesen');
+    expect(html).toContain('Knopf verschwindet');
+    expect(html).toContain('Nordreich');
+    expect(html).toContain('ohne Konto');
+    expect(html).toContain('Alle als gelesen markieren');
+    expect(html.indexOf('Knopf verschwindet')).toBeLessThan(html.indexOf('Mehr Karten'));
+    expect(marked).toBe(0);
+    const empty = renderToStaticMarkup(<Admin game={api(session, 'online', chatApi(), { ...admin, feedback: NO_FEEDBACK })} navigate={() => {}} />);
+    expect(empty).toContain('Noch kein Feedback.');
+  });
+});

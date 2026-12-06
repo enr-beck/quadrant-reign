@@ -4,6 +4,36 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Every completed phase from [planning/plan.md](planning/plan.md) is a version `0.<phase>.0`. Smaller changes between two phases belong to the previous version. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.28.0] - 2026-12-06
+
+### Added
+- **"While you were away" summary:** when a player returns after at least 3 ticks (page load, joining the online game, or switching back to the tab), a panel above the current tab sums up the time since the last visit:
+  - attacks suffered and repelled, ships and quadrants lost, new revenge rights
+  - own attacks, won battles, conquered quadrants, ships lost
+  - detected espionage (stolen resources, sabotaged ships) and own spy reports
+  - finished facilities, ships, research levels and missions; dropped queue entries
+  - rank and points before and after; links to the five newest reports
+  - a hint with a button when construction or research has stalled
+  The last-seen marker is stored per game in the browser (`quadrant-reign.seen`). The summary notes when older events were already dropped from the event log.
+- **Tab title alert:** while the page is hidden, the title shows the number of new attacks on the player and detected spy incidents, e.g. "(2) Quadrant Reign".
+- **In-game feedback:** a "Feedback" button in the top bar and on the start screen opens a dialog with kind (bug, idea, balance, other), up to 2,000 characters, and the context sent along (version, mode, language, tick, race, tab, narrow or wide screen). Online games send it over their connection; single-player and the start screen open a short connection to the default game server.
+- **Server feedback storage:** feedback goes into its own SQLite database (`FEEDBACK_FILE`, default `data/feedback.db`) with username and empire for online players. Limits: `FEEDBACK_PER_IP_PER_HOUR` (5) and `FEEDBACK_PER_HOUR` (30) in total.
+- **Admin view:** new "Feedback" panel with the newest 100 entries, live updates, unread highlighting and "Mark all as read"; the Admin tab shows the unread count.
+- **`npm run feedback`:** lists unread feedback; `-- all [n]` lists the newest entries; `-- read <id|all>` marks them as read. Works while the server is running.
+
+### Changed
+- **History length:** the empire history and the market price history keep up to 1,000 ticks (was 100). The value table below each chart is only rendered when opened.
+- **Account deletion** keeps the account's feedback without name, account or empire. The data download (format 2) includes the account's feedback.
+- **Protocol version 9:** new client messages `FEEDBACK` (also before joining) and `ADMIN_FEEDBACK_READ`, server messages `FEEDBACK_RESULT` and `ADMIN_FEEDBACK`, error codes `INVALID_FEEDBACK` and `FEEDBACK_RATE_LIMITED`. Server and web interface must be updated together.
+
+### Fixed
+- Admins configured only via `ADMIN_ACCOUNTS` (without `ADMIN_EMPIRES`) now receive the live admin view after each tick.
+
+### Technical
+- game-core: `summarizeSince(view, since)`, `seenMarker(view)`, `countAlertsSince(view, since)` and `hasAwayNews(summary)` in `summary.ts`; feedback types and `normalizeFeedbackText` in `protocol.ts`.
+- Web: new theme color `backdrop` for modal dialogs.
+- Premium is now Phase 29.
+
 ## [0.27.0] - 2026-12-06
 
 ### Added

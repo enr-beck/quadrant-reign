@@ -314,11 +314,15 @@ describe('readConfig', () => {
       CHAT_MESSAGES_PER_MINUTE: '30',
       CHAT_BURST: '6',
       CHAT_HISTORY: '50',
+      FEEDBACK_PER_IP_PER_HOUR: '3',
+      FEEDBACK_FILE: 'x/feedback.db',
       JOIN_TIMEOUT_SECONDS: '4',
       HEARTBEAT_SECONDS: '15',
     });
     expect(c.host).toBe('127.0.0.1');
     expect(c.chatHistory).toBe(50);
+    expect(c.feedbackFile).toBe('x/feedback.db');
+    expect(readConfig({}).feedbackFile).toBe('data/feedback.db');
     expect(c.security).toEqual({
       allowedOrigins: ['https://game.example', 'http://localhost:5173'],
       trustProxy: true,
@@ -331,6 +335,8 @@ describe('readConfig', () => {
       accountsPerIpPerHour: 5,
       chatMessagesPerMinute: 30,
       chatBurst: 6,
+      feedbackPerIpPerHour: 3,
+      feedbackPerHour: 30,
       joinTimeoutMs: 4000,
       heartbeatMs: 15_000,
     });

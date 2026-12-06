@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { E2E_PASSWORD, registerOnline } from './online-helpers';
+import { AWAY_KEY } from '../src/game/away';
 import { attackedSession, loadSession } from './fixtures';
 
 /**
@@ -235,6 +236,23 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await expect(page.locator('.events li[aria-current="true"] [aria-expanded="true"]')).toBeVisible();
       await expectMobileLayout(page, width, 'Bericht über die Adresse');
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-34-bericht.png` });
+    });
+
+    test('Rückkehr-Zusammenfassung und Feedback-Dialog passen auf den Bildschirm', async ({ page }) => {
+      await loadSession(page, attackedSession().session);
+      await expect(tab(page, 'Berichte')).toBeVisible();
+      // Lesemarke auf den Anfang: beim Neuladen gilt alles als verpasst
+      await page.evaluate((key) => localStorage.setItem(key, JSON.stringify({ local: { tick: 0, eventId: -1 } })), AWAY_KEY);
+      await page.reload();
+      await expect(page.getByRole('region', { name: 'Während du weg warst' })).toBeVisible();
+      await expectMobileLayout(page, width, 'Während du weg warst');
+      await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-38-weg.png` });
+      await page.getByRole('button', { name: 'Feedback', exact: true }).tap();
+      const dialog = page.getByRole('dialog', { name: 'Feedback an die Entwickler' });
+      await expect(dialog).toBeVisible();
+      await dialog.getByLabel('Deine Nachricht').fill('Vom Smartphone');
+      await expectMobileLayout(page, width, 'Feedback-Dialog');
+      await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-39-feedback.png` });
     });
 
     test('Direktaufruf und Zurück-Taste halten den offenen Reiter sichtbar', async ({ page }) => {

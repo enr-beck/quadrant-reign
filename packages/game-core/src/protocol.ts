@@ -6,7 +6,7 @@ import { MAX_EMPIRE_NAME_LENGTH } from './constants';
 import type { AdminAction, AdminEmpireChanges, AdminLogEntry, AdminView, EmpireId, PlayerAction, PlayerView, QueuedOrder, RaceId, ShipCounts, ValidationResult } from './types';
 
 /** Wird bei inkompatiblen Änderungen am Protokoll oder an der PlayerView erhöht. */
-export const PROTOCOL_VERSION = 8;
+export const PROTOCOL_VERSION = 9;
 
 /** Längste Chatnachricht in Zeichen (nach dem Bereinigen). */
 export const MAX_CHAT_MESSAGE_LENGTH = 300;
@@ -20,6 +20,92 @@ export interface ChatMessage {
   text: string;
   /** Serverzeit in ms seit Epoche */
   sentAt: number;
+}
+
+// ---------------------------------------------------------------------------
+// Feedback (Grenzen teilen sich Web und Server; keine Spielregel)
+// ---------------------------------------------------------------------------
+
+export const FEEDBACK_KINDS = ['bug', 'idea', 'balance', 'other'] as const;
+export type FeedbackKind = (typeof FEEDBACK_KINDS)[number];
+
+/** Längster Feedback-Text in Zeichen (nach dem Bereinigen). */
+export const FEEDBACK_MAX_LENGTH = 2000;
+/** Längste Angabe im Kontext (Version, Reiter …) in Zeichen */
+const FEEDBACK_CONTEXT_FIELD_LENGTH = 40;
+
+/** Was der Client zum Feedback mitschickt; der Dialog zeigt es vorher an. */
+export interface FeedbackContext {
+  version: string;
+  mode: 'single' | 'online';
+  language: string;
+  /** Tick der Partie oder null (Startbildschirm) */
+  tick: number | null;
+  race: RaceId | null;
+  /** offener Reiter oder null */
+  view: string | null;
+  screen: 'narrow' | 'wide';
+}
+
+/** Gespeichertes Feedback, wie es Admins sehen. Konto und Imperium setzt der Server aus der Verbindung. */
+export interface FeedbackEntry {
+  id: number;
+  /** Serverzeit in ms seit Epoche */
+  at: number;
+  kind: FeedbackKind;
+  text: string;
+  context: FeedbackContext;
+  username: string | null;
+  empireId: EmpireId | null;
+  empireName: string | null;
+  read: boolean;
+}
+
+/**
+ * Bereinigt einen Feedback-Text: Zeilenumbrüche bleiben (höchstens eine Leerzeile in Folge), andere
+ * Steuerzeichen und Richtungszeichen fallen weg, Leerraum am Rand wird entfernt. null, wenn leer oder zu lang.
+ */
+export function normalizeFeedbackText(text: string): string | null {
+  const cleaned = text
+    .replace(/\r\n?/g, '\n')
+    .replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f‎‏‪-‮⁦-⁩]/g, ' ')
+    .split('\n')
+    .map((line) => line.replace(/\s+/g, ' ').trim())
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+  if (cleaned.length === 0 || [...cleaned].length > FEEDBACK_MAX_LENGTH) return null;
+  return cleaned;
+}
+
+function isFeedbackKind(value: unknown): value is FeedbackKind {
+  return typeof value === 'string' && (FEEDBACK_KINDS as readonly string[]).includes(value);
+}
+
+/** Kurze Textangabe im Kontext: ohne Steuerzeichen, gekürzt. */
+function contextText(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const cleaned = value.replace(/[\u0000-\u001f\u007f-\u009f]/g, '').trim().slice(0, FEEDBACK_CONTEXT_FIELD_LENGTH);
+  return cleaned === '' ? null : cleaned;
+}
+
+/** Prüft den Kontext eines Feedbacks; unbekannte Felder fallen weg, ungültige Angaben werden zu null. */
+export function parseFeedbackContext(value: unknown): FeedbackContext | null {
+  if (!isRecord(value)) return null;
+  const version = contextText(value.version);
+  const language = contextText(value.language);
+  if (!version || !language || (value.mode !== 'single' && value.mode !== 'online')) return null;
+  const tick = isFiniteNumber(value.tick) && value.tick >= 0 ? Math.floor(value.tick) : null;
+  return {
+    version,
+    mode: value.mode,
+    language,
+    tick,
+    // Die Rasse wird nur angezeigt; eine unbekannte ID schadet nicht, bleibt aber kurz
+    race: contextText(value.race) as RaceId | null,
+    view: contextText(value.view),
+    screen: value.screen === 'narrow' ? 'narrow' : 'wide',
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -66,7 +152,8 @@ export type AccountRequestKind = 'changePassword' | 'exportData' | 'deleteAccoun
  * ohne Geheimnisse (keine Passwort- und Sitzungs-Hashes).
  */
 export interface AccountExport {
-  format: 1;
+  /** 2: mit Feedback (Phase 28) */
+  format: 2;
   /** Serverzeit in ms seit Epoche */
   exportedAt: number;
   account: { username: string; createdAt: number };
@@ -78,6 +165,8 @@ export interface AccountExport {
   chat: ChatMessage[];
   /** Einträge im Änderungsprotokoll der Spielleitung, die das Imperium betreffen oder von ihm stammen */
   adminLog: AdminLogEntry[];
+  /** Feedback, das mit diesem Konto geschickt wurde */
+  feedback: { at: number; kind: FeedbackKind; text: string; context: FeedbackContext }[];
 }
 
 // ---------------------------------------------------------------------------
@@ -111,7 +200,11 @@ export type ClientMessage =
   /** Datenexport des Kontos anfordern (angemeldet); Antwort ACCOUNT_RESULT mit `export`. */
   | { type: 'EXPORT_DATA'; requestId: number }
   /** Konto löschen (angemeldet, mit Passwort); die KI übernimmt das Imperium, der Server schließt die Verbindung. */
-  | { type: 'DELETE_ACCOUNT'; requestId: number; password: string };
+  | { type: 'DELETE_ACCOUNT'; requestId: number; password: string }
+  /** Feedback an den Betreiber; auch vor Anmeldung und Beitritt (Einzelspiel). Antwort FEEDBACK_RESULT. */
+  | { type: 'FEEDBACK'; requestId: number; kind: FeedbackKind; text: string; context: FeedbackContext }
+  /** Admin: Feedback bis einschließlich dieser ID als gelesen markieren */
+  | { type: 'ADMIN_FEEDBACK_READ'; upToId: number };
 
 // ---------------------------------------------------------------------------
 // Server → Client
@@ -154,7 +247,11 @@ export type ProtocolErrorCode =
   /** eine Anmeldung dieser Verbindung wird noch geprüft */
   | 'AUTH_PENDING'
   /** Kontoverwaltung ohne Anmeldung (z. B. Imperium ohne Konto) */
-  | 'NOT_AUTHENTICATED';
+  | 'NOT_AUTHENTICATED'
+  /** Feedback leer, zu lang oder ohne gültige Art */
+  | 'INVALID_FEEDBACK'
+  /** zu viel Feedback von dieser Adresse oder insgesamt in der letzten Stunde */
+  | 'FEEDBACK_RATE_LIMITED';
 
 export type ServerMessage =
   | {
@@ -193,7 +290,10 @@ export type ServerMessage =
       request: AccountRequestKind;
       result: { ok: true } | { ok: false; code: ProtocolErrorCode };
       export?: AccountExport;
-    };
+    }
+  | { type: 'FEEDBACK_RESULT'; requestId: number; result: { ok: true } | { ok: false; code: ProtocolErrorCode } }
+  /** nur an Admins: das neueste Feedback (neueste zuerst) und die Zahl ungelesener Einträge (nach dem Beitritt und jeder Änderung) */
+  | { type: 'ADMIN_FEEDBACK'; entries: FeedbackEntry[]; unread: number };
 
 // ---------------------------------------------------------------------------
 // Prüfung eingehender Nachrichten
@@ -394,6 +494,14 @@ export function parseClientMessage(value: unknown): ClientMessage | null {
       const action = parseAdminAction(value.action);
       return action ? { type: 'ADMIN_ACTION', requestId: value.requestId, action } : null;
     }
+    case 'FEEDBACK': {
+      // Den Text (leer, zu lang) prüft der Server und antwortet mit INVALID_FEEDBACK
+      const context = parseFeedbackContext(value.context);
+      if (!isFiniteNumber(value.requestId) || !isString(value.text) || !isFeedbackKind(value.kind) || !context) return null;
+      return { type: 'FEEDBACK', requestId: value.requestId, kind: value.kind, text: value.text, context };
+    }
+    case 'ADMIN_FEEDBACK_READ':
+      return isFiniteNumber(value.upToId) ? { type: 'ADMIN_FEEDBACK_READ', upToId: value.upToId } : null;
     default:
       return null;
   }
@@ -402,6 +510,6 @@ export function parseClientMessage(value: unknown): ClientMessage | null {
 /** Liest eine Server-Nachricht (Client-Seite); prüft nur den Typ, der Server gilt als vertrauenswürdig. */
 export function parseServerMessage(value: unknown): ServerMessage | null {
   if (!isRecord(value) || !isString(value.type)) return null;
-  const known = ['AUTH_OK', 'WELCOME', 'TICK_UPDATE', 'STATE_UPDATE', 'ACTION_RESULT', 'ERROR', 'CHAT_HISTORY', 'CHAT_MESSAGE', 'ADMIN_STATE', 'ADMIN_RESULT', 'ACCOUNT_RESULT'];
+  const known = ['AUTH_OK', 'WELCOME', 'TICK_UPDATE', 'STATE_UPDATE', 'ACTION_RESULT', 'ERROR', 'CHAT_HISTORY', 'CHAT_MESSAGE', 'ADMIN_STATE', 'ADMIN_RESULT', 'ACCOUNT_RESULT', 'FEEDBACK_RESULT', 'ADMIN_FEEDBACK'];
   return known.includes(value.type) ? (value as unknown as ServerMessage) : null;
 }

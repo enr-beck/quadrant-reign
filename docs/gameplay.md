@@ -35,7 +35,7 @@ The command center is your home screen:
 - **Mission:** the current task of a 13-step mission chain. The first eight steps are the tutorial. Every mission pays a reward, and *Go there* opens the matching view.
 - **Empire overview, orders in progress and fleet movements**
 - **Recent events:** finished buildings and ships, trades, battles, espionage
-- **History:** a line chart of your empire over the last 100 ticks
+- **History:** a line chart of your empire over up to 1,000 ticks
 
 The history switches between points, rank, quadrants, credits and titanium. For the rank, rank 1 is at the top:
 
@@ -198,7 +198,7 @@ Facilities, ships, quadrants and research each have a queue with up to 10 entrie
 
 ![Market with price chart, buy and sell panels](screenshots/en/07-market.png)
 
-On the market you trade titanium for credits at one price shared by all empires. Buying raises the price and selling lowers it. Every tick the price drifts back towards the base price. The chart shows the closing price of the last 100 ticks, and the quote tells you what a trade costs before you make it.
+On the market you trade titanium for credits at one price shared by all empires. Buying raises the price and selling lowers it. Every tick the price drifts back towards the base price. The chart shows the closing price of up to the last 1,000 ticks, and the quote tells you what a trade costs before you make it.
 
 ## Galaxy: espionage and attacks
 
@@ -220,6 +220,16 @@ The ranking orders all empires by score: quadrants, facilities and ships. The tr
 ![Reports filtered to combat, with an opened combat report](screenshots/en/10-reports.png)
 
 Reports collect everything that happened to your empire. Filter by combat, espionage or economy, and open a combat or spy report for the details.
+
+## While you were away
+
+When you come back after at least three ticks – after reloading, when opening the online game or when switching back to the tab – a summary appears above the tab: how often you were attacked and how many attacks you repelled, a new revenge right, your own attacks, espionage against you and your spy reports, finished facilities, ships and research levels, rank and points before and after, and the latest reports as links. If construction or research has stalled, a button leads straight there. *Got it* closes the summary.
+
+While the game runs in a background tab, the tab title counts new attacks on you and detected espionage, for example "(2) Quadrant Reign".
+
+## Feedback
+
+*Feedback* in the top bar (also on the start screen) opens a dialog for bugs, ideas, balance and other notes. The dialog shows what is sent along: version, single-player or online, language, tick, race, the open tab and whether the screen is narrow. Online, the server also knows your username and your empire; in single-player the feedback goes to the default game server without logging in.
 
 ## Help and news
 

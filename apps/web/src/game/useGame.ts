@@ -10,6 +10,7 @@ import {
   type AdminView,
   type ChatMessage,
   type EmpireId,
+  type FeedbackEntry,
   type PlayerAction,
   type PlayerView,
   type ValidationResult,
@@ -72,6 +73,13 @@ export interface AdminApi {
   lastResult: { requestId: number; result: ValidationResult } | null;
   /** Schickt eine Aktion; liefert die Anfrage-Nummer oder null ohne Verbindung */
   send: (action: AdminAction) => number | null;
+  feedback: {
+    /** neueste zuerst */
+    entries: FeedbackEntry[];
+    unread: number;
+    /** bis einschließlich dieser ID als gelesen markieren */
+    markRead: (upToId: number) => void;
+  };
 }
 
 /** Chat der Online-Partie; Blockieren und Gelesen gelten nur in diesem Browser. */

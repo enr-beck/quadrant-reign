@@ -27,6 +27,8 @@ export interface ServerConfig {
   adminAccounts: string[];
   /** Datei der Kontendatenbank (SQLite) */
   accountsFile: string;
+  /** Datei der Feedback-Datenbank (SQLite) */
+  feedbackFile: string;
   /** Gültigkeit einer Sitzung in Tagen ab der letzten Nutzung */
   sessionDays: number;
   /** gespeicherte Einträge im Änderungsprotokoll der Spielleitung */
@@ -49,6 +51,7 @@ export const DEFAULT_CONFIG: ServerConfig = {
   adminEmpires: [],
   adminAccounts: [],
   accountsFile: 'data/accounts.db',
+  feedbackFile: 'data/feedback.db',
   sessionDays: 30,
   adminLogSize: 200,
   tls: null,
@@ -142,6 +145,7 @@ export function readConfig(env: Record<string, string | undefined>): ServerConfi
     adminEmpires: adminEmpiresFrom(env.ADMIN_EMPIRES),
     adminAccounts: adminAccountsFrom(env.ADMIN_ACCOUNTS),
     accountsFile: env.ACCOUNTS_FILE?.trim() || DEFAULT_CONFIG.accountsFile,
+    feedbackFile: env.FEEDBACK_FILE?.trim() || DEFAULT_CONFIG.feedbackFile,
     sessionDays: intFrom(env.SESSION_DAYS, DEFAULT_CONFIG.sessionDays, 1, 3650, 'SESSION_DAYS'),
     adminLogSize: intFrom(env.ADMIN_LOG_SIZE, DEFAULT_CONFIG.adminLogSize, 0, 100_000, 'ADMIN_LOG_SIZE'),
     tls: tlsFrom(env),
@@ -157,6 +161,8 @@ export function readConfig(env: Record<string, string | undefined>): ServerConfi
       accountsPerIpPerHour: intFrom(env.ACCOUNTS_PER_IP_PER_HOUR, d.accountsPerIpPerHour, 1, 10_000, 'ACCOUNTS_PER_IP_PER_HOUR'),
       chatMessagesPerMinute: intFrom(env.CHAT_MESSAGES_PER_MINUTE, d.chatMessagesPerMinute, 1, 6_000, 'CHAT_MESSAGES_PER_MINUTE'),
       chatBurst: intFrom(env.CHAT_BURST, d.chatBurst, 1, 1_000, 'CHAT_BURST'),
+      feedbackPerIpPerHour: intFrom(env.FEEDBACK_PER_IP_PER_HOUR, d.feedbackPerIpPerHour, 1, 1_000, 'FEEDBACK_PER_IP_PER_HOUR'),
+      feedbackPerHour: intFrom(env.FEEDBACK_PER_HOUR, d.feedbackPerHour, 1, 100_000, 'FEEDBACK_PER_HOUR'),
       joinTimeoutMs: intFrom(env.JOIN_TIMEOUT_SECONDS, d.joinTimeoutMs / 1000, 1, 3600, 'JOIN_TIMEOUT_SECONDS') * 1000,
       heartbeatMs: intFrom(env.HEARTBEAT_SECONDS, d.heartbeatMs / 1000, 1, 3600, 'HEARTBEAT_SECONDS') * 1000,
     },

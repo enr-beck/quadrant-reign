@@ -11,6 +11,7 @@ import { WebSocketServer, type WebSocket } from 'ws';
 import {
   CLOSE_CODE_ACCOUNT_DELETED,
   CLOSE_CODE_REPLACED,
+  normalizeFeedbackText,
   parseClientMessage,
   PROTOCOL_VERSION,
   usernameKey,
@@ -21,6 +22,7 @@ import {
   type ServerMessage,
 } from '@quadrant-reign/game-core';
 import type { Account, AccountChangeResult, AuthResult, AuthService } from './accounts';
+import type { FeedbackStore } from './feedback';
 import type { GameRoom } from './room';
 import {
   clientIp,
@@ -39,6 +41,9 @@ export const MAX_MESSAGE_BYTES = 16 * 1024;
 /** WebSocket-Close-Code „Policy Violation“: Flut von Nachrichten, kein Beitritt, keine Antwort auf Ping */
 export const CLOSE_CODE_POLICY = 1008;
 
+/** So viele neueste Feedback-Einträge bekommt die Admin-Ansicht */
+export const ADMIN_FEEDBACK_LIMIT = 100;
+
 export interface TlsCredentials {
   cert: string | Buffer;
   key: string | Buffer;
@@ -56,6 +61,8 @@ export interface GameServerOptions {
   security?: Partial<SecurityOptions>;
   /** Konten und Sitzungen */
   auth: AuthService;
+  /** Feedback der Spieler; ohne Angabe lehnt der Server Feedback ab */
+  feedback?: FeedbackStore;
   /** Imperien mit Admin-Rechten; ohne Angabe keine */
   adminEmpires?: Iterable<EmpireId>;
   /** Konten (Benutzernamen) mit Admin-Rechten; ohne Angabe keine */
@@ -119,6 +126,10 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
   const newEmpires = new SlidingWindowLimiter(security.newEmpiresPerIpPerHour, HOUR_MS);
   const failedLogins = new SlidingWindowLimiter(security.loginAttemptsPerIpPerHour, HOUR_MS);
   const newAccounts = new SlidingWindowLimiter(security.accountsPerIpPerHour, HOUR_MS);
+  const feedbackPerIp = new SlidingWindowLimiter(security.feedbackPerIpPerHour, HOUR_MS);
+  /** alle Verbindungen zusammen: ein Schlüssel für alle */
+  const feedbackTotal = new SlidingWindowLimiter(security.feedbackPerHour, HOUR_MS);
+  const feedback = options.feedback ?? null;
   let nextTickAt = now() + tickIntervalMs;
   let timer: ReturnType<typeof setTimeout> | null = null;
   let heartbeat: ReturnType<typeof setInterval> | null = null;
@@ -167,7 +178,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
 
   /** Schickt allen verbundenen Admins die aktuelle Übersicht. */
   function broadcastAdmin(): void {
-    if (adminEmpires.size === 0) return;
+    if (adminEmpires.size === 0 && adminAccounts.size === 0) return;
     let admin: ReturnType<GameRoom['adminView']> | null = null;
     let log: ReturnType<GameRoom['adminLog']> | null = null;
     for (const [socket, conn] of clients) {
@@ -175,6 +186,20 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
       admin ??= room.adminView();
       log ??= room.adminLog();
       send(socket, { type: 'ADMIN_STATE', admin, log });
+    }
+  }
+
+  function adminFeedbackMessage(): ServerMessage | null {
+    return feedback ? { type: 'ADMIN_FEEDBACK', entries: feedback.list(ADMIN_FEEDBACK_LIMIT), unread: feedback.unreadCount() } : null;
+  }
+
+  /** Schickt allen verbundenen Admins das neueste Feedback. */
+  function broadcastAdminFeedback(): void {
+    let message: ServerMessage | null = null;
+    for (const [socket, conn] of clients) {
+      if (!isAdmin(conn)) continue;
+      message ??= adminFeedbackMessage();
+      if (message) send(socket, message);
     }
   }
 
@@ -239,7 +264,11 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
       admin: isAdmin(conn),
     });
     send(socket, { type: 'CHAT_HISTORY', messages: room.chatHistory() });
-    if (isAdmin(conn)) send(socket, { type: 'ADMIN_STATE', admin: room.adminView(), log: room.adminLog() });
+    if (isAdmin(conn)) {
+      send(socket, { type: 'ADMIN_STATE', admin: room.adminView(), log: room.adminLog() });
+      const feedbackMessage = adminFeedbackMessage();
+      if (feedbackMessage) send(socket, feedbackMessage);
+    }
     if (result.linked) {
       log(`Verknüpft: ${result.empireId} mit Konto ${account?.username ?? '?'}`);
       onChange(room);
@@ -421,6 +450,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
       // Erst das Imperium freigeben, dann das Konto löschen
       auth.deleteAccount(account.id, msg.password, () => {
         released = room.releaseAccount(account.id);
+        feedback?.anonymizeAccount(account.id);
       }),
     );
     if (!done) return;
@@ -449,7 +479,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
       requestId: msg.requestId,
       request: 'exportData',
       result: { ok: true },
-      export: { format: 1, exportedAt: now(), ...data, ...game },
+      export: { format: 2, exportedAt: now(), ...data, ...game, feedback: feedback?.forAccount(conn.account.id) ?? [] },
     });
   }
 
@@ -461,6 +491,40 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     if (!result.ok) return sendError(socket, result.code);
     onChange(room);
     broadcast(() => ({ type: 'CHAT_MESSAGE', message: result.message }));
+  }
+
+  /** Feedback: auch vor Anmeldung und Beitritt (Einzelspiel); Konto und Imperium kommen aus der Verbindung. */
+  function handleFeedback(socket: WebSocket, conn: Connection, msg: Extract<ClientMessage, { type: 'FEEDBACK' }>): void {
+    const reply = (result: { ok: true } | { ok: false; code: ProtocolErrorCode }) => send(socket, { type: 'FEEDBACK_RESULT', requestId: msg.requestId, result });
+    const text = normalizeFeedbackText(msg.text);
+    if (!feedback || text === null) return reply({ ok: false, code: 'INVALID_FEEDBACK' });
+    const at = now();
+    if (!feedbackPerIp.allows(conn.ip, at) || !feedbackTotal.allows('*', at)) {
+      log(`Feedback abgelehnt (zu viele): ${conn.ip}`);
+      return reply({ ok: false, code: 'FEEDBACK_RATE_LIMITED' });
+    }
+    feedbackPerIp.record(conn.ip, at);
+    feedbackTotal.record('*', at);
+    const empire = conn.empireId === null ? undefined : room.state.empires[conn.empireId];
+    const entry = feedback.add({
+      at,
+      kind: msg.kind,
+      text,
+      context: msg.context,
+      accountId: conn.account?.id ?? null,
+      username: conn.account?.username ?? null,
+      empireId: conn.empireId,
+      empireName: empire?.name ?? null,
+    });
+    log(`Feedback #${entry.id} (${entry.kind}, ${msg.context.mode}${conn.account ? `, Konto ${conn.account.username}` : ''}): ${text.length} Zeichen`);
+    reply({ ok: true });
+    broadcastAdminFeedback();
+  }
+
+  function handleFeedbackRead(socket: WebSocket, conn: Connection, msg: Extract<ClientMessage, { type: 'ADMIN_FEEDBACK_READ' }>): void {
+    if (conn.empireId === null) return sendError(socket, 'NOT_JOINED');
+    if (!isAdmin(conn)) return sendError(socket, 'NOT_ADMIN');
+    if (feedback && feedback.markRead(msg.upToId, now()) > 0) broadcastAdminFeedback();
   }
 
   function onConnection(socket: WebSocket, ip: string): void {
@@ -515,6 +579,8 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
       else if (msg.type === 'CHANGE_PASSWORD') void handleChangePassword(socket, conn, msg);
       else if (msg.type === 'DELETE_ACCOUNT') void handleDeleteAccount(socket, conn, msg);
       else if (msg.type === 'EXPORT_DATA') handleExport(socket, conn, msg);
+      else if (msg.type === 'FEEDBACK') handleFeedback(socket, conn, msg);
+      else if (msg.type === 'ADMIN_FEEDBACK_READ') handleFeedbackRead(socket, conn, msg);
       else handleAction(socket, conn, msg);
     });
     socket.on('close', () => {

@@ -1,6 +1,16 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { CLOSE_CODE_ACCOUNT_DELETED, parseServerMessage, validateActionInView, type AdminAction, type PlayerAction, type RaceId, type ValidationResult } from '@quadrant-reign/game-core';
+import {
+  CLOSE_CODE_ACCOUNT_DELETED,
+  parseServerMessage,
+  validateActionInView,
+  type AdminAction,
+  type FeedbackContext,
+  type PlayerAction,
+  type RaceId,
+  type ValidationResult,
+} from '@quadrant-reign/game-core';
 import { downloadJson } from './download';
+import { FEEDBACK_TIMEOUT_MS, feedbackMessage, type FeedbackDraft, type FeedbackOutcome } from './feedback';
 import {
   clearOnlineRecord,
   exportFileName,
@@ -50,6 +60,8 @@ export interface OnlineController {
   logout: () => void;
   /** Gespeicherten Zugang löschen */
   forget: () => void;
+  /** Feedback über die laufende Verbindung (mit Konto und Imperium); null ohne Partie oder Verbindung */
+  sendFeedback: (draft: FeedbackDraft, context: FeedbackContext) => Promise<FeedbackOutcome> | null;
 }
 
 export function useOnlineGame(): OnlineController {
@@ -63,6 +75,8 @@ export function useOnlineGame(): OnlineController {
   const stateRef = useRef(state);
   stateRef.current = state;
   const requestIdRef = useRef(0);
+  /** offene Feedback-Anfragen dieser Verbindung */
+  const feedbackWaiters = useRef(new Map<number, (outcome: FeedbackOutcome) => void>());
 
   const savedRef = useRef(savedRecord);
   const storeRecord = useCallback((record: OnlineRecord | null) => {
@@ -125,6 +139,9 @@ export function useOnlineGame(): OnlineController {
         }
         const message = parseServerMessage(raw);
         if (!message) return;
+        if (message.type === 'FEEDBACK_RESULT') {
+          feedbackWaiters.current.get(message.requestId)?.(message.result.ok ? { ok: true } : message.result);
+        }
         if (message.type === 'ACCOUNT_RESULT' && message.result.ok) {
           if (message.request === 'exportData' && message.export) {
             downloadJson(exportFileName(message.export.account.username, message.export.exportedAt), message.export);
@@ -243,6 +260,28 @@ export function useOnlineGame(): OnlineController {
 
   const forget = useCallback(() => storeRecord(null), [storeRecord]);
 
+  const sendFeedback = useCallback((draft: FeedbackDraft, context: FeedbackContext): Promise<FeedbackOutcome> | null => {
+    const socket = socketRef.current;
+    if (stateRef.current.phase !== 'joined' || !socket || socket.readyState !== WebSocket.OPEN) return null;
+    requestIdRef.current += 1;
+    const requestId = requestIdRef.current;
+    return new Promise((resolve) => {
+      const waiters = feedbackWaiters.current;
+      const timer = window.setTimeout(() => settle({ ok: false, code: 'CONNECTION_FAILED' }), FEEDBACK_TIMEOUT_MS);
+      function settle(outcome: FeedbackOutcome) {
+        window.clearTimeout(timer);
+        waiters.delete(requestId);
+        resolve(outcome);
+      }
+      waiters.set(requestId, settle);
+      socket.send(JSON.stringify(feedbackMessage(requestId, draft, context)));
+    });
+  }, []);
+
+  const markFeedbackRead = useCallback((upToId: number) => {
+    send(socketRef.current, { type: 'ADMIN_FEEDBACK_READ', upToId });
+  }, []);
+
   // Beim Laden der Seite automatisch fortsetzen, wenn die letzte Online-Partie aktiv war;
   // beim Abbau die Verbindung schließen. (StrictMode baut im Dev-Modus einmal ab und wieder auf –
   // deshalb beides in einem Effekt, damit nach dem Neuaufbau wieder verbunden wird.)
@@ -346,10 +385,19 @@ export function useOnlineGame(): OnlineController {
     [username, state.session, accountResult, sendAccount],
   );
 
-  const { admin: isAdmin, adminView, adminLog, adminResult } = state;
+  const { admin: isAdmin, adminView, adminLog, adminResult, adminFeedback, adminFeedbackUnread } = state;
   const admin = useMemo<AdminApi | null>(
-    () => (isAdmin ? { view: adminView, log: adminLog, lastResult: adminResult, send: sendAdmin } : null),
-    [isAdmin, adminView, adminLog, adminResult, sendAdmin],
+    () =>
+      isAdmin
+        ? {
+            view: adminView,
+            log: adminLog,
+            lastResult: adminResult,
+            send: sendAdmin,
+            feedback: { entries: adminFeedback, unread: adminFeedbackUnread, markRead: markFeedbackRead },
+          }
+        : null,
+    [isAdmin, adminView, adminLog, adminResult, sendAdmin, adminFeedback, adminFeedbackUnread, markFeedbackRead],
   );
 
   const chatMessages = state.chat;
@@ -392,5 +440,5 @@ export function useOnlineGame(): OnlineController {
     [live, state, check, dispatch, dismissNotice, chat, admin, account],
   );
 
-  return { game, state, savedRecord, join, resume, createEmpire, linkEmpire, leave, logout, forget };
+  return { game, state, savedRecord, join, resume, createEmpire, linkEmpire, leave, logout, forget, sendFeedback };
 }

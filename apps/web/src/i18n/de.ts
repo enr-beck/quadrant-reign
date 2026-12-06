@@ -5,6 +5,7 @@
  */
 import type {
   BuildingId,
+  FeedbackKind,
   RaceId,
   RaceModifiers,
   Reason,
@@ -223,6 +224,8 @@ export const de = {
     ALREADY_AUTHENTICATED: 'Bereits angemeldet',
     AUTH_PENDING: 'Die Anmeldung wird noch geprüft',
     NOT_AUTHENTICATED: 'Dafür musst du mit einem Konto angemeldet sein',
+    INVALID_FEEDBACK: 'Das Feedback ist leer oder zu lang',
+    FEEDBACK_RATE_LIMITED: 'Gerade kam sehr viel Feedback an – bitte später erneut versuchen',
     ACCOUNT_DELETED: 'Das Konto wurde gelöscht. Dein Imperium spielt jetzt die KI weiter.',
   } satisfies Record<OnlineError | 'NOT_CONNECTED', string>,
 
@@ -255,6 +258,61 @@ export const de = {
     adminAdjusted: 'Die Spielleitung hat dein Imperium angepasst',
     queueStarted: (what: string) => `Warteschlange: ${what} gestartet`,
     queueDropped: (what: string, reason: string) => `Warteschlange: ${what} verworfen – ${reason}`,
+  },
+
+  away: {
+    title: 'Während du weg warst',
+    range: (from: N, to: N) => `Tick ${from} bis ${to}`,
+    incomplete: 'Du warst länger weg, als das Spiel Ereignisse aufhebt – ältere fehlen hier.',
+    defense: (battles: N, repelled: N) => `${battles}× angegriffen, davon ${repelled}× abgewehrt`,
+    defenseLosses: (ships: N, quadrants: N) => `Verloren: ${ships} Schiffe und ${quadrants} Quadranten`,
+    revenge: (attacker: string, tick: N) => `Racherecht gegen ${attacker} bis Tick ${tick}`,
+    offense: (battles: N, won: N, quadrants: N) => `${battles} eigene Angriffe, ${won} gewonnen – ${quadrants} Quadranten erobert`,
+    offenseLosses: (ships: N) => `Dabei ${ships} eigene Schiffe verloren`,
+    spyIncidents: (n: N) => `${n}× Spionage gegen dich bemerkt`,
+    spyStolen: (what: string) => `Gestohlen: ${what}`,
+    spyDestroyed: (ships: N) => `Durch Sabotage zerstört: ${ships} Schiffe`,
+    spyReports: (n: N, successful: N) => `${n} eigene Spionageberichte, ${successful} erfolgreich`,
+    completed: 'Fertig geworden',
+    completedBuildings: (n: N) => `${n} Einrichtungen`,
+    completedShips: (n: N) => `${n} Schiffe`,
+    completedResearch: (n: N) => `${n} Forschungsstufen`,
+    completedMissions: (n: N) => `${n} Aufträge`,
+    queueDropped: (n: N) => `${n} Einträge der Warteschlange verworfen`,
+    rank: (before: N, after: N) => `Platz ${before} → ${after}`,
+    points: (before: N, after: N) => `Punkte ${before} → ${after}`,
+    idleBuilding: 'Gerade wird nichts gebaut, und die Warteschlange für Einrichtungen ist leer.',
+    idleResearch: 'Gerade läuft keine Forschung, und die Warteschlange dafür ist leer.',
+    openQuadrants: 'Zu den Quadranten',
+    openResearch: 'Zur Forschung',
+    latestReports: 'Neueste Berichte',
+    allReports: 'Alle Berichte',
+    dismiss: 'Verstanden',
+  },
+
+  feedback: {
+    open: 'Feedback',
+    title: 'Feedback an die Entwickler',
+    intro: 'Fehler gefunden, eine Idee oder etwas zu stark? Schreib es uns – jede Rückmeldung hilft gerade sehr.',
+    kind: 'Art',
+    kinds: { bug: 'Fehler', idea: 'Idee', balance: 'Balancing', other: 'Sonstiges' } satisfies Record<FeedbackKind, string>,
+    text: 'Deine Nachricht',
+    placeholder: 'Was ist passiert, was hast du erwartet?',
+    chars: (n: N, max: N) => `${n} / ${max} Zeichen`,
+    contextTitle: 'Mitgeschickt wird',
+    contextLine: (version: string, mode: string, language: string) => `Version ${version} · ${mode} · Sprache ${language}`,
+    contextGame: (tick: N, race: string, view: string) => `Tick ${tick} · ${race} · Reiter ${view}`,
+    modes: { single: 'Einzelspiel', online: 'Online' },
+    screens: { narrow: 'schmaler Bildschirm', wide: 'breiter Bildschirm' },
+    privacyOnline: 'Online schickt der Server auch deinen Benutzernamen und dein Imperium mit. Löschst du dein Konto, bleibt das Feedback ohne Namen erhalten.',
+    privacySingle: 'Ohne Anmeldung, über den voreingestellten Spielserver. Bitte keine persönlichen Daten hineinschreiben.',
+    server: (url: string) => `Server: ${url}`,
+    send: 'Senden',
+    sending: 'Wird gesendet …',
+    cancel: 'Abbrechen',
+    close: 'Schließen',
+    sent: 'Danke! Dein Feedback ist angekommen.',
+    unreachable: 'Der Spielserver ist gerade nicht erreichbar. Versuch es später noch einmal.',
   },
 
   app: {
@@ -420,6 +478,8 @@ export const de = {
           `Du startest mit ${v.startQuadrants} Quadranten, ${v.startCredits} Credits und ${v.startTitanium} Titanium. Ziel ist, dein Imperium auszubauen und in der Rangliste aufzusteigen.`,
           'Im Einzelspiel löst du Ticks mit „Nächster Tick“ aus oder schaltest den Auto-Tick ein. Online laufen die Ticks auf dem Server.',
           'Jeder Reiter hat eine eigene Adresse, z. B. #market für den Markt oder #help/combat für ein Hilfe-Thema. Auch einzelne Berichte (#reports/…) und Versionen der Neuigkeiten (#news/…) haben eine. Lesezeichen und Links führen direkt dorthin, die Zurück-Taste des Browsers wechselt zum vorigen Reiter.',
+          'Kommst du nach einigen Ticks zurück, fasst „Während du weg warst“ über dem Reiter zusammen, was passiert ist: Angriffe, Spionage, fertige Aufträge, Platz und Punkte – mit Links zu den Berichten. Läuft das Spiel in einem Tab im Hintergrund, zeigt der Tab-Titel die Zahl neuer Angriffe und Spionagefälle, z. B. „(2) Quadrant Reign“.',
+          'Mit „Feedback“ oben in der Leiste schickst du Fehler, Ideen oder Balancing-Hinweise direkt an die Entwickler – auch aus dem Einzelspiel. Mitgeschickt werden nur Version, Spielmodus, Sprache, Tick, Rasse, Reiter und Bildschirmbreite; der Dialog zeigt sie vorher an.',
         ],
       },
       races: {
@@ -775,6 +835,20 @@ export const de = {
     unreadHint: (n: N) => `${n} ungelesene Chatnachricht(en)`,
   },
 
+  adminFeedback: {
+    title: 'Feedback',
+    unread: (n: N) => `${n} ungelesen`,
+    empty: 'Noch kein Feedback.',
+    from: 'Von',
+    anonymous: 'ohne Konto',
+    markRead: 'Alle als gelesen markieren',
+    newTag: 'neu',
+    context: (version: string, mode: string, tick: string, race: string, view: string, screen: string) =>
+      [`v${version}`, mode, tick, race, view, screen].filter((x) => x !== '').join(' · '),
+    tick: (n: N) => `Tick ${n}`,
+    limitNote: (n: N) => `Gezeigt werden die neuesten ${n}. Alles: npm run feedback -- all`,
+  },
+
   admin: {
     intro: 'Alle Imperien der Partie. Wähle ein Imperium, um seine Werte zu ändern. Jede Änderung wird auf dem Server protokolliert und dem Imperium als Ereignis gemeldet.',
     noAccess: 'Für diese Ansicht fehlen die Admin-Rechte.',
@@ -831,6 +905,15 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.28.0': {
+        title: 'Zurückkommen und Feedback',
+        items: [
+          added('„Während du weg warst“: Nach einigen Ticks Abwesenheit fasst eine Übersicht zusammen, was passiert ist – Angriffe, Spionage, fertige Aufträge, Platz und Punkte, mit Links zu den Berichten.'),
+          added('Läuft das Spiel im Hintergrund, zeigt der Tab-Titel neue Angriffe und Spionagefälle an, z. B. „(2) Quadrant Reign“.'),
+          added('Neuer Knopf „Feedback“: Fehler, Ideen und Balancing-Hinweise gehen direkt an die Entwickler – auch aus dem Einzelspiel.'),
+          changed('Verlauf und Kursverlauf reichen jetzt bis zu 1.000 Ticks zurück. Die Wertetabelle unter den Diagrammen baut sich erst beim Aufklappen auf.'),
+        ],
+      },
       '0.27.0': {
         title: 'Zwei neue Rassen',
         items: [

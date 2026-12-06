@@ -132,6 +132,8 @@ describe('zusammengesetzte Texte', () => {
       ALREADY_LINKED: true,
       ALREADY_AUTHENTICATED: true,
       AUTH_PENDING: true,
+      INVALID_FEEDBACK: true,
+      FEEDBACK_RATE_LIMITED: true,
     };
     for (const code of Object.keys(codes)) {
       expect(codeText(DE, code)).not.toBe(code);

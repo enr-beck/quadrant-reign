@@ -12,6 +12,7 @@ import {
   type ChatMessage,
   type ClientMessage,
   type EmpireId,
+  type FeedbackEntry,
   type PlayerView,
   type ProtocolErrorCode,
   type RaceId,
@@ -139,6 +140,16 @@ export interface OnlineState {
   adminResult: { requestId: number; result: ValidationResult } | null;
   /** Ergebnis der letzten Kontoverwaltung (Passwort, Export, Löschen) */
   accountResult: AccountResult | null;
+  /** neuestes Feedback, neueste zuerst (nur für Admins) */
+  adminFeedback: FeedbackEntry[];
+  adminFeedbackUnread: number;
+  /** Antwort auf das zuletzt über diese Verbindung geschickte Feedback */
+  feedbackResult: FeedbackResult | null;
+}
+
+export interface FeedbackResult {
+  requestId: number;
+  result: { ok: true } | { ok: false; code: ProtocolErrorCode };
 }
 
 export const INITIAL_ONLINE_STATE: OnlineState = {
@@ -160,6 +171,9 @@ export const INITIAL_ONLINE_STATE: OnlineState = {
   adminLog: [],
   adminResult: null,
   accountResult: null,
+  adminFeedback: [],
+  adminFeedbackUnread: 0,
+  feedbackResult: null,
 };
 
 export type OnlineEvent =
@@ -223,6 +237,8 @@ export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineSta
             admin: msg.admin,
             adminView: msg.admin ? state.adminView : null,
             adminLog: msg.admin ? state.adminLog : [],
+            adminFeedback: msg.admin ? state.adminFeedback : [],
+            adminFeedbackUnread: msg.admin ? state.adminFeedbackUnread : 0,
           };
         case 'TICK_UPDATE':
           return { ...state, view: msg.view, nextTickAt: event.receivedAt + msg.msUntilNextTick };
@@ -247,6 +263,10 @@ export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineSta
           return { ...state, adminResult: { requestId: msg.requestId, result: msg.result } };
         case 'ACCOUNT_RESULT':
           return { ...state, accountResult: { requestId: msg.requestId, request: msg.request, result: msg.result } };
+        case 'FEEDBACK_RESULT':
+          return { ...state, feedbackResult: { requestId: msg.requestId, result: msg.result } };
+        case 'ADMIN_FEEDBACK':
+          return state.admin ? { ...state, adminFeedback: msg.entries, adminFeedbackUnread: msg.unread } : state;
       }
     }
   }

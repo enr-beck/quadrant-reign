@@ -190,6 +190,8 @@ export const en: Messages = {
     ALREADY_AUTHENTICATED: 'Already logged in',
     AUTH_PENDING: 'The login is still being checked',
     NOT_AUTHENTICATED: 'You need to be signed in with an account for this',
+    INVALID_FEEDBACK: 'The feedback is empty or too long',
+    FEEDBACK_RATE_LIMITED: 'A lot of feedback arrived just now – please try again later',
     ACCOUNT_DELETED: 'The account was deleted. The AI now plays your empire.',
   },
 
@@ -222,6 +224,61 @@ export const en: Messages = {
     adminAdjusted: 'The game admin has adjusted your empire',
     queueStarted: (what: string) => `Queue: ${what} started`,
     queueDropped: (what: string, reason: string) => `Queue: ${what} dropped – ${reason}`,
+  },
+
+  away: {
+    title: 'While you were away',
+    range: (from: N, to: N) => `Tick ${from} to ${to}`,
+    incomplete: 'You were away longer than the game keeps events – older ones are missing here.',
+    defense: (battles: N, repelled: N) => `Attacked ${battles}×, repelled ${repelled}×`,
+    defenseLosses: (ships: N, quadrants: N) => `Lost: ${ships} ships and ${quadrants} quadrants`,
+    revenge: (attacker: string, tick: N) => `Right of revenge against ${attacker} until tick ${tick}`,
+    offense: (battles: N, won: N, quadrants: N) => `${battles} attacks of your own, ${won} won – ${quadrants} quadrants conquered`,
+    offenseLosses: (ships: N) => `You lost ${ships} ships doing so`,
+    spyIncidents: (n: N) => `Spying against you noticed ${n}×`,
+    spyStolen: (what: string) => `Stolen: ${what}`,
+    spyDestroyed: (ships: N) => `Destroyed by sabotage: ${ships} ships`,
+    spyReports: (n: N, successful: N) => `${n} spy reports of your own, ${successful} successful`,
+    completed: 'Completed',
+    completedBuildings: (n: N) => `${n} facilities`,
+    completedShips: (n: N) => `${n} ships`,
+    completedResearch: (n: N) => `${n} research levels`,
+    completedMissions: (n: N) => `${n} missions`,
+    queueDropped: (n: N) => `${n} queue entries dropped`,
+    rank: (before: N, after: N) => `Rank ${before} → ${after}`,
+    points: (before: N, after: N) => `Points ${before} → ${after}`,
+    idleBuilding: 'Nothing is being built right now, and the facility queue is empty.',
+    idleResearch: 'No research is running right now, and its queue is empty.',
+    openQuadrants: 'Go to quadrants',
+    openResearch: 'Go to research',
+    latestReports: 'Latest reports',
+    allReports: 'All reports',
+    dismiss: 'Got it',
+  },
+
+  feedback: {
+    open: 'Feedback',
+    title: 'Feedback for the developers',
+    intro: 'Found a bug, have an idea or think something is too strong? Tell us – every bit of feedback helps a lot right now.',
+    kind: 'Type',
+    kinds: { bug: 'Bug', idea: 'Idea', balance: 'Balancing', other: 'Other' },
+    text: 'Your message',
+    placeholder: 'What happened, and what did you expect?',
+    chars: (n: N, max: N) => `${n} / ${max} characters`,
+    contextTitle: 'Sent along',
+    contextLine: (version: string, mode: string, language: string) => `Version ${version} · ${mode} · language ${language}`,
+    contextGame: (tick: N, race: string, view: string) => `Tick ${tick} · ${race} · tab ${view}`,
+    modes: { single: 'Single-player', online: 'Online' },
+    screens: { narrow: 'narrow screen', wide: 'wide screen' },
+    privacyOnline: 'Online, the server also adds your username and your empire. If you delete your account, the feedback stays without your name.',
+    privacySingle: 'Without signing in, through the default game server. Please don’t include personal data.',
+    server: (url: string) => `Server: ${url}`,
+    send: 'Send',
+    sending: 'Sending …',
+    cancel: 'Cancel',
+    close: 'Close',
+    sent: 'Thank you! Your feedback has arrived.',
+    unreachable: 'The game server can’t be reached right now. Please try again later.',
   },
 
   app: {
@@ -386,6 +443,8 @@ export const en: Messages = {
           `You start with ${v.startQuadrants} quadrants, ${v.startCredits} credits and ${v.startTitanium} titanium. The goal is to grow your empire and climb the ranking.`,
           'In a local game you trigger ticks with "Next tick" or turn on auto tick. Online, ticks run on the server.',
           'Every tab has its own address, for example #market for the market or #help/combat for a help topic. Single reports (#reports/…) and news versions (#news/…) have one too. Bookmarks and links lead straight there, and the browser back button returns to the previous tab.',
+          'When you come back after a few ticks, "While you were away" sums up above the tab what happened: attacks, espionage, finished orders, rank and points – with links to the reports. While the game runs in a background tab, the tab title shows the number of new attacks and spy incidents, for example "(2) Quadrant Reign".',
+          'With "Feedback" in the top bar you send bugs, ideas or balance notes straight to the developers – from single-player too. Only version, game mode, language, tick, race, tab and screen width are sent along; the dialog shows them first.',
         ],
       },
       races: {
@@ -741,6 +800,20 @@ export const en: Messages = {
     unreadHint: (n: N) => `${n} unread chat message(s)`,
   },
 
+  adminFeedback: {
+    title: 'Feedback',
+    unread: (n: N) => `${n} unread`,
+    empty: 'No feedback yet.',
+    from: 'From',
+    anonymous: 'no account',
+    markRead: 'Mark all as read',
+    newTag: 'new',
+    context: (version: string, mode: string, tick: string, race: string, view: string, screen: string) =>
+      [`v${version}`, mode, tick, race, view, screen].filter((x) => x !== '').join(' · '),
+    tick: (n: N) => `tick ${n}`,
+    limitNote: (n: N) => `Showing the newest ${n}. Everything: npm run feedback -- all`,
+  },
+
   admin: {
     intro: 'Every empire in this game. Choose an empire to change its values. Every change is logged on the server and reported to the empire as an event.',
     noAccess: 'You do not have admin rights for this view.',
@@ -797,6 +870,15 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.28.0': {
+        title: 'Coming back and feedback',
+        items: [
+          added('"While you were away": after a few ticks away, a summary shows what happened – attacks, espionage, finished orders, rank and points, with links to the reports.'),
+          added('While the game runs in the background, the tab title shows new attacks and spy incidents, for example "(2) Quadrant Reign".'),
+          added('New "Feedback" button: bugs, ideas and balance notes go straight to the developers – from single-player too.'),
+          changed('The history and the market price history now go back up to 1,000 ticks. The value table below the charts is only built when you open it.'),
+        ],
+      },
       '0.27.0': {
         title: 'Two new races',
         items: [

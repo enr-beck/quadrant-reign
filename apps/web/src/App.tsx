@@ -1,15 +1,20 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AwayPanel } from './components/AwayPanel';
+import { FeedbackButton } from './components/FeedbackDialog';
 import { SettingsMenu } from './components/SettingsMenu';
 import { StatusBar } from './components/StatusBar';
 import { UpdateBanner } from './components/UpdateBanner';
+import { feedbackContext, sendFeedbackOnce, type FeedbackDraft } from './game/feedback';
 import { defaultServerUrl } from './game/online';
+import { useAway } from './game/useAway';
 import { browserStorage, useLocalGame, type GameApi } from './game/useGame';
 import { useOnlineGame } from './game/useOnlineGame';
+import type { FeedbackContext } from '@quadrant-reign/game-core';
 import { I18nContext, useI18n } from './i18n/I18nContext';
 import { createI18n } from './i18n/i18n';
 import { hasUnseenNews, LATEST_VERSION, loadSeenVersion, markNewsSeen } from './news';
 import { routeHash, useRoute } from './route';
-import { useUpdateCheck } from './update';
+import { CURRENT_BUILD, useUpdateCheck } from './update';
 import { useSettings } from './useSettings';
 import { ACCOUNT_ONLY_TABS, ADMIN_ONLY_TABS, ONLINE_ONLY_TABS, TAB_IDS, type Navigate, type TabId } from './tabs';
 import { Account } from './views/Account';
@@ -69,7 +74,7 @@ export function App() {
 }
 
 function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
-  const { m, fmt } = useI18n();
+  const { m, fmt, lang } = useI18n();
   const local = useLocalGame();
   const online = useOnlineGame();
   // Der Reiter steht nur in der Adresse: Lesezeichen, Zurück-Taste und Neuladen führen in denselben Reiter
@@ -88,6 +93,32 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
   const showGameplay = route.kind === 'gameplay';
   // Eine laufende Online-Partie hat Vorrang; der lokale Spielstand bleibt dabei erhalten.
   const game = online.game ?? (online.state.phase === 'connecting' ? null : local.game);
+  const away = useAway(game);
+
+  // Feedback: in einer Online-Partie über deren Verbindung, sonst über eine kurze eigene Verbindung
+  const feedbackServer = game?.online ? null : (online.savedRecord?.url ?? DEFAULT_SERVER_URL);
+  const { sendFeedback: sendOnlineFeedback } = online;
+  const sendFeedback = useCallback(
+    (draft: FeedbackDraft, context: FeedbackContext) =>
+      sendOnlineFeedback(draft, context) ?? sendFeedbackOnce(online.savedRecord?.url ?? DEFAULT_SERVER_URL, draft, context),
+    [sendOnlineFeedback, online.savedRecord?.url],
+  );
+  const routeTab = route.kind === 'tab' ? route.tab : null;
+  const gameView = game?.view ?? null;
+  const gameOnline = game?.online != null;
+  const currentFeedbackContext = useCallback(
+    () =>
+      feedbackContext({
+        version: CURRENT_BUILD.version,
+        online: gameOnline,
+        language: lang,
+        view: gameView,
+        tab: gameView ? (routeTab ?? 'overview') : null,
+        width: window.innerWidth,
+      }),
+    [gameOnline, lang, gameView, routeTab],
+  );
+  const feedbackButton = <FeedbackButton context={currentFeedbackContext} send={sendFeedback} serverUrl={feedbackServer} />;
 
   // Auf schmalen Bildschirmen scrollt die Tab-Leiste seitlich: den offenen Reiter sichtbar halten,
   // auch nach Direktaufruf oder Zurück-Taste. Nur die Leiste scrollt, nicht die Seite.
@@ -137,7 +168,12 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
   if (!game) {
     return (
       <NewGame
-        settingsMenu={settingsMenu}
+        settingsMenu={
+          <>
+            {feedbackButton}
+            {settingsMenu}
+          </>
+        }
         startOnline={loggedOut || accountDeleted}
         loadStatus={local.initialLoad.status}
         // Ein Reiter-Hash bleibt stehen: nach dem Start öffnet sich der verlinkte Reiter
@@ -170,6 +206,7 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
   const { View } = tabs.find((t) => t.id === tab) ?? tabs[0]!;
   const current = tabs.some((t) => t.id === tab) ? tab : tabs[0]!.id;
   const chatUnread = game.online?.chat.unread ?? 0;
+  const feedbackUnread = game.online?.admin?.feedback.unread ?? 0;
 
   return (
     <div className="app">
@@ -193,6 +230,11 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
                   {m.news.newBadge}
                 </span>
               )}
+              {t.id === 'admin' && feedbackUnread > 0 && (
+                <span className="badge" title={m.adminFeedback.unread(fmt(feedbackUnread))} aria-hidden="true">
+                  {fmt(feedbackUnread)}
+                </span>
+              )}
               {t.id === 'chat' && chatUnread > 0 && current !== 'chat' && (
                 <span className="badge" aria-hidden="true">
                   {fmt(chatUnread)}
@@ -203,6 +245,7 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
         </div>
         <span className="spacer" />
         {settingsMenu}
+        {feedbackButton}
         {game.online ? (
           <>
             <button
@@ -242,6 +285,7 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
         )}
       </nav>
       <main className="content">
+        {away.summary && <AwayPanel summary={away.summary} view={game.view} navigate={navigate} onDismiss={away.dismiss} />}
         <View game={game} navigate={navigate} sub={current === tab ? sub : undefined} />
       </main>
     </div>
