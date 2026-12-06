@@ -38,7 +38,12 @@ test('Admin: Übersicht aller Imperien, Quadranten setzen, Ereignis beim Imperiu
   expect(num(await stat(page, 'Quadranten').textContent())).toBe(before);
   const save = page.getByRole('button', { name: 'Änderungen speichern' });
   await expect(save).toBeDisabled();
-  await quadrants.fill(String(before + 1000));
+  // Zuschlag mit Vorschau; ungültige Eingabe wird angezeigt
+  await page.getByLabel('Titanium', { exact: true }).fill('12x');
+  await expect(page.getByText('Zahl, +Zahl oder -Zahl')).toBeVisible();
+  await page.getByLabel('Titanium', { exact: true }).fill('-1000');
+  await quadrants.fill('+1000');
+  await expect(page.getByText(`→ ${(before + 1000).toLocaleString('de-DE')}`)).toBeVisible();
   await expect(save).toBeEnabled();
   await page.screenshot({ path: 'e2e-screenshots/61-admin-editor.png', fullPage: true });
   await save.click();
@@ -47,6 +52,11 @@ test('Admin: Übersicht aller Imperien, Quadranten setzen, Ereignis beim Imperiu
   // Das Feld zeigt nun den neuen Wert als aktuellen
   await expect(quadrants).toHaveValue(String(before + 1000));
   await expect(save).toBeDisabled();
+  // Protokoll dieses Imperiums mit altem und neuem Wert
+  const log = page.locator('table.admin-log');
+  await expect(log).toContainText(`Quadranten: ${before.toLocaleString('de-DE')} → ${(before + 1000).toLocaleString('de-DE')}`);
+  await expect(log).toContainText('Titanium: 10.000 → 9.000');
+  await page.screenshot({ path: 'e2e-screenshots/62-admin-protokoll.png', fullPage: true });
 
   // Abgelehnt vom Server: zu viele Einrichtungen für die Quadranten
   await page.getByLabel('Dock', { exact: true }).fill('999999999');
@@ -59,6 +69,9 @@ test('Admin: Übersicht aller Imperien, Quadranten setzen, Ereignis beim Imperiu
   await page.getByRole('link', { name: 'Alle Imperien' }).click();
   await expect(page).toHaveURL(/#admin$/);
   await expect(table.getByRole('row', { name: /Spielleitung/ })).toContainText((before + 1000).toLocaleString('de-DE'));
+  // Gesamtprotokoll mit Link zum Imperium
+  await expect(page.getByRole('heading', { name: 'Änderungsprotokoll' })).toBeVisible();
+  await expect(page.locator('table.admin-log').getByRole('link', { name: 'Spielleitung' })).toBeVisible();
   await tab(page, 'Kommandozentrale').click();
   await expect(page.getByText('Die Spielleitung hat dein Imperium angepasst').first()).toBeVisible();
 

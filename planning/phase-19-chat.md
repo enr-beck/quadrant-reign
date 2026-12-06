@@ -5,7 +5,7 @@
 ## Ziel & Scope
 Ein globaler Chat je Online-Partie. Spieler schreiben unter dem Namen ihres Imperiums, sehen die letzten Nachrichten nach dem Beitritt und können andere Imperien im eigenen Browser ausblenden.
 
-**Nicht in dieser Phase** (kommt mit Konten, Phase 23): Allianz- und Direktnachrichten, eigene Kanäle, Melden und Moderation, Blockieren auf dem Server.
+**Nicht in dieser Phase** (kommt mit Konten, Phase 24): Allianz- und Direktnachrichten, eigene Kanäle, Melden und Moderation, Blockieren auf dem Server.
 
 ## Entscheidungen
 - **Kein Teil des Spielstands:** Der Chat ist keine Spielregel. Er läuft als eigene Nachrichtentypen über die bestehende WebSocket-Verbindung; `game-core` enthält nur die Protokolltypen und die Textprüfung (`protocol.ts`).
@@ -56,4 +56,4 @@ Ein globaler Chat je Online-Partie. Spieler schreiben unter dem Namen ihres Impe
 
 ## Offene Punkte
 - Nach dem Update muss ein laufender Spielserver neu gestartet werden (Protokoll 2); bis dahin meldet das Web „Server und Spiel haben unterschiedliche Versionen“.
-- Mit Konten (Phase 23): Blockieren und Melden auf dem Server, Moderation, Allianz- und Direktnachrichten.
+- Mit Konten (Phase 24): Blockieren und Melden auf dem Server, Moderation, Allianz- und Direktnachrichten.

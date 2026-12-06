@@ -3,7 +3,7 @@
  *   npm run server            (aus dem Wurzelverzeichnis)
  * Umgebungsvariablen (Übersicht in planning/phase-06-server-security.md):
  *   Spiel:      PORT, HOST, TICK_SECONDS, DATA_FILE, AI_OPPONENTS, MAX_PLAYERS, SEED, CHAT_HISTORY
- *   Admin:      ADMIN_EMPIRES (kommagetrennte Imperiums-IDs, z. B. empire-04)
+ *   Admin:      ADMIN_EMPIRES (kommagetrennte Imperiums-IDs, z. B. empire-04), ADMIN_LOG_SIZE
  *   Sicherheit: ALLOWED_ORIGINS, TRUST_PROXY, MAX_CONNECTIONS, MAX_CONNECTIONS_PER_IP, MESSAGES_PER_SECOND,
  *               MESSAGE_BURST, NEW_EMPIRES_PER_IP_PER_HOUR, CHAT_MESSAGES_PER_MINUTE, CHAT_BURST,
  *               JOIN_TIMEOUT_SECONDS, HEARTBEAT_SECONDS,
@@ -28,6 +28,7 @@ async function main(): Promise<void> {
     maxPlayers: config.maxPlayers,
     createToken: () => randomBytes(24).toString('base64url'),
     chatHistory: config.chatHistory,
+    adminLogSize: config.adminLogSize,
   };
 
   let room: GameRoom;

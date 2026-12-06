@@ -428,8 +428,35 @@ export interface AdminEmpireChanges {
   ships?: ShipCounts;
 }
 
-/** Eingriffe der Spielleitung – bewusst getrennt von PlayerAction, damit Spieler sie nie senden können. */
-export type AdminAction = { type: 'ADMIN_SET_EMPIRE'; targetId: EmpireId; changes: AdminEmpireChanges };
+/**
+ * Eingriffe der Spielleitung – bewusst getrennt von PlayerAction, damit Spieler sie nie senden können.
+ * changes: neue absolute Werte; deltas: Zu- oder Abschläge auf den Wert beim Anwenden (negativ erlaubt).
+ * Ein Feld darf nur in einem der beiden stehen.
+ */
+export type AdminAction = { type: 'ADMIN_SET_EMPIRE'; targetId: EmpireId; changes: AdminEmpireChanges; deltas?: AdminEmpireChanges };
+
+/** Ein Feld, das die Spielleitung ändern kann. */
+export type AdminField =
+  | { field: 'credits' | 'titanium' | 'quadrants' }
+  | { field: 'building'; id: BuildingId }
+  | { field: 'ship'; id: ShipTypeId };
+
+/** Änderung eines Felds mit altem und neuem Wert. */
+export type AdminFieldChange = AdminField & { before: number; after: number };
+
+/** Eintrag im Änderungsprotokoll (führt der Server, nicht der GameState). */
+export interface AdminLogEntry {
+  /** laufende Nummer */
+  id: number;
+  /** Zeitpunkt (ms seit Epoche, Serverzeit) */
+  at: number;
+  tick: number;
+  adminId: EmpireId;
+  adminName: string;
+  targetId: EmpireId;
+  targetName: string;
+  fields: AdminFieldChange[];
+}
 
 /** Übersicht eines Imperiums für die Admin-Ansicht. */
 export interface AdminEmpire {

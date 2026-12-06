@@ -4,6 +4,21 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Every completed phase from [planning/plan.md](planning/plan.md) is a version `0.<phase>.0`. Smaller changes between two phases belong to the previous version. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.23.0] - 2026-12-06
+
+### Added
+- **Admin change log:** every admin change is recorded with time, tick, admin, target empire and the old and new value of each changed field.
+  - The admin overview lists the whole log, newest first, with links to the empires. An empire’s editor lists only its own changes.
+  - The server keeps the log in the save file (`adminLog`, limit `ADMIN_LOG_SIZE`, default 200) and sends it to admins only. Its console log now shows old and new values too.
+- **Adding instead of setting:** fields in the admin editor accept `1597` (set), `+1000` or `-50` (change by). The server resolves the change against the value at the moment it applies it, so a tick in between cannot distort it. A preview under the field shows the result; invalid input is marked.
+
+### Changed
+- **Protocol version 4:** `ADMIN_SET_EMPIRE` takes optional `deltas` next to `changes` (a field may only be in one of them), and `ADMIN_STATE` carries `log`. Server and web interface must be updated together.
+
+### Technical
+- game-core: `resolveAdminChanges` and `adminFieldChanges` in `admin.ts`; types `AdminField`, `AdminFieldChange`, `AdminLogEntry`. The `ADMIN_ADJUSTED` event carries the resolved absolute values.
+- Server: `AdminLog` in `adminLog.ts`; `GameRoom.adminAct` takes the admin and the time and returns the log entry.
+
 ## [0.22.0] - 2026-12-06
 
 ### Added

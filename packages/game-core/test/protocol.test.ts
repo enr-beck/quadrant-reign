@@ -196,6 +196,14 @@ describe('Admin-Nachrichten', () => {
     expect(parseAdminAction({ ...action, changes: { credits: -1 } })).not.toBeNull();
   });
 
+  it('optionale Zuschläge (deltas) mit gleicher Struktur, negativ erlaubt', () => {
+    const deltas = { quadrants: 1000, credits: -50, buildings: { dock: 2 } };
+    expect(parseAdminAction({ ...action, deltas: { ...deltas, extra: 1 } })).toEqual({ ...action, deltas });
+    expect(parseAdminAction({ ...action, deltas: null })).toBeNull();
+    expect(parseAdminAction({ ...action, deltas: { credits: '+5' } })).toBeNull();
+    expect(parseAdminAction({ ...action, deltas: { ships: { terranFrigate: 'x' } } })).toBeNull();
+  });
+
   it('Schlüssel "__proto__" in Zähllisten bleibt eine eigene Eigenschaft', () => {
     const parsed = parseAdminAction(JSON.parse('{"type":"ADMIN_SET_EMPIRE","targetId":"e","changes":{"buildings":{"__proto__":{"x":1}}}}'));
     expect(parsed).toBeNull();

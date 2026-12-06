@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CLOSE_CODE_REPLACED, createInitialState, getPlayerView, PROTOCOL_VERSION, type AdminView, type PlayerView, type ServerMessage } from '@quadrant-reign/game-core';
+import { CLOSE_CODE_REPLACED, createInitialState, getPlayerView, PROTOCOL_VERSION, type AdminLogEntry, type AdminView, type PlayerView, type ServerMessage } from '@quadrant-reign/game-core';
 import {
   clearOnlineRecord,
   defaultServerUrl,
@@ -187,11 +187,16 @@ describe('onlineReducer – Admin', () => {
   const msg = (message: ServerMessage): OnlineEvent => ({ type: 'message', message, receivedAt: 2_000 });
   const adminWelcome = msg({ ...(welcome as Extract<OnlineEvent, { type: 'message' }>).message, admin: true } as ServerMessage);
 
-  it('Admin-Recht kommt aus WELCOME, Übersicht und Ergebnis aus eigenen Nachrichten', () => {
+  const log: AdminLogEntry[] = [
+    { id: 1, at: 5, tick: 2, adminId: 'empire-04', adminName: 'Cap', targetId: 'empire-05', targetName: 'Test', fields: [{ field: 'quadrants', before: 597, after: 1597 }] },
+  ];
+
+  it('Admin-Recht kommt aus WELCOME, Übersicht, Protokoll und Ergebnis aus eigenen Nachrichten', () => {
     let s = run([connect, adminWelcome]);
-    expect(s).toMatchObject({ admin: true, adminView: null, adminResult: null });
-    s = onlineReducer(s, msg({ type: 'ADMIN_STATE', admin: adminView }));
+    expect(s).toMatchObject({ admin: true, adminView: null, adminLog: [], adminResult: null });
+    s = onlineReducer(s, msg({ type: 'ADMIN_STATE', admin: adminView, log }));
     expect(s.adminView).toBe(adminView);
+    expect(s.adminLog).toBe(log);
     s = onlineReducer(s, msg({ type: 'ADMIN_RESULT', requestId: 4, result: { ok: false, reason: 'NO_CHANGES' } }));
     expect(s.adminResult).toEqual({ requestId: 4, result: { ok: false, reason: 'NO_CHANGES' } });
     // Wiederverbinden behält die Übersicht bis zur neuen
@@ -199,9 +204,9 @@ describe('onlineReducer – Admin', () => {
   });
 
   it('ohne Admin-Recht wird eine Übersicht ignoriert und beim Wiederverbinden verworfen', () => {
-    let s = run([connect, welcome, msg({ type: 'ADMIN_STATE', admin: adminView })]);
-    expect(s).toMatchObject({ admin: false, adminView: null });
-    s = run([adminWelcome, msg({ type: 'ADMIN_STATE', admin: adminView }), welcome], s);
-    expect(s).toMatchObject({ admin: false, adminView: null });
+    let s = run([connect, welcome, msg({ type: 'ADMIN_STATE', admin: adminView, log })]);
+    expect(s).toMatchObject({ admin: false, adminView: null, adminLog: [] });
+    s = run([adminWelcome, msg({ type: 'ADMIN_STATE', admin: adminView, log }), welcome], s);
+    expect(s).toMatchObject({ admin: false, adminView: null, adminLog: [] });
   });
 });

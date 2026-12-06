@@ -650,7 +650,18 @@ export const en: Messages = {
     resources: 'Resources & quadrants',
     buildings: 'Facilities',
     homeShips: 'Ships in the home sector',
-    hint: 'The fields show the current values. Only changed fields are set, as the new value (not as an addition). Facilities need free quadrants; ship capacity may be exceeded.',
+    hint: 'The fields show the current values. A number sets the new value; +1000 or -50 changes the value by that amount when saving. Only changed fields are sent. Facilities need free quadrants; ship capacity may be exceeded.',
+    preview: (value: N) => `→ ${value}`,
+    invalidInput: 'Number, +number or -number',
+    logTitle: 'Change log',
+    logTitleEmpire: (name: string) => `Changes to ${name}`,
+    logEmpty: 'No changes yet.',
+    logTime: 'Time',
+    logTick: 'Tick',
+    logAdmin: 'Admin',
+    logChanges: 'Changes',
+    logNoChange: 'no value changed',
+    logField: (field: string, before: N, after: N) => `${field}: ${before} → ${after}`,
     save: 'Save changes',
     saving: 'Saving …',
     reset: 'Reset',
@@ -674,6 +685,13 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.23.0': {
+        title: 'Admin: change log and additions',
+        items: [
+          added('The admin view shows a change log: who changed what in which empire and when, with the old and new value. An empire’s editor lists only its own changes.'),
+          added('Fields in the admin editor also accept +1000 or -50. The server calculates with the value at the time of saving; a preview shows the result.'),
+        ],
+      },
       '0.22.0': {
         title: 'Admin view for online games',
         items: [

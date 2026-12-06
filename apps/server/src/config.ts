@@ -20,6 +20,8 @@ export interface ServerConfig {
   seed: number | null;
   /** Imperien mit Admin-Rechten (z. B. empire-04); leer = kein Admin */
   adminEmpires: string[];
+  /** gespeicherte Einträge im Änderungsprotokoll der Spielleitung */
+  adminLogSize: number;
   /** null = unverschlüsselt (ws://), z. B. hinter einem Reverse-Proxy mit TLS */
   tls: TlsFiles | null;
   security: SecurityOptions;
@@ -35,6 +37,7 @@ export const DEFAULT_CONFIG: ServerConfig = {
   chatHistory: 100,
   seed: null,
   adminEmpires: [],
+  adminLogSize: 200,
   tls: null,
   security: DEFAULT_SECURITY,
 };
@@ -111,6 +114,7 @@ export function readConfig(env: Record<string, string | undefined>): ServerConfi
     chatHistory: intFrom(env.CHAT_HISTORY, DEFAULT_CONFIG.chatHistory, 0, 10_000, 'CHAT_HISTORY'),
     seed: env.SEED?.trim() ? intFrom(env.SEED, 0, 0, 2 ** 32 - 1, 'SEED') : null,
     adminEmpires: adminEmpiresFrom(env.ADMIN_EMPIRES),
+    adminLogSize: intFrom(env.ADMIN_LOG_SIZE, DEFAULT_CONFIG.adminLogSize, 0, 100_000, 'ADMIN_LOG_SIZE'),
     tls: tlsFrom(env),
     security: {
       allowedOrigins: originsFrom(env.ALLOWED_ORIGINS),

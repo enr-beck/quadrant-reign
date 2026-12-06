@@ -7,7 +7,7 @@ Eine Admin-Ansicht für Online-Partien: alle Imperien mit ihren Werten sehen und
 
 Admin ist zunächst nur das Imperium „Cap“ (`empire-04`) der laufenden Partie.
 
-**Nicht in dieser Phase:** Partie steuern (Pause, Tick-Abstand), Chat moderieren, Spieler trennen oder entfernen, Forschung und Flotten bearbeiten, Admin im Einzelspiel. Admin-Rechte an Konten statt an Imperien kommen mit den Benutzerkonten (Phase 23).
+**Nicht in dieser Phase:** Partie steuern (Pause, Tick-Abstand), Chat moderieren, Spieler trennen oder entfernen, Forschung und Flotten bearbeiten, Admin im Einzelspiel. Admin-Rechte an Konten statt an Imperien kommen mit den Benutzerkonten (Phase 24).
 
 ## Entscheidungen
 - **Wer Admin ist, legt der Server fest:** Umgebungsvariable `ADMIN_EMPIRES` (kommagetrennte Imperiums-IDs, z. B. `empire-04`). Standard: leer, also kein Admin. Admin ist, wer mit dem Token eines dieser Imperien verbunden ist; im Spiel kann man sich das Recht nicht geben. Der Server prüft jede Admin-Nachricht selbst.
@@ -61,4 +61,4 @@ Admin ist zunächst nur das Imperium „Cap“ (`empire-04`) der laufenden Parti
 - Browser-Tests: zweiter Spielserver auf Port 8789 mit `ADMIN_EMPIRES=empire-04…empire-19` (jedes beitretende Imperium ist dort Admin).
 
 ## Offene Punkte
-- Nach dem Update: Server mit `ADMIN_EMPIRES=empire-04` neu starten (Protokoll 3), danach „Test“ über die Admin-Ansicht +1.000 Quadranten geben.
+- ~~Nach dem Update: Server mit `ADMIN_EMPIRES=empire-04` neu starten (Protokoll 3), danach „Test“ über die Admin-Ansicht +1.000 Quadranten geben.~~ Erledigt am 2026-12-06.

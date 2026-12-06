@@ -28,7 +28,7 @@ Den vollständigen Fahrplan und alle Spielmechaniken findest du in `planning/pla
 
 ## Verifikation & Arbeitsweise
 1. **Phasen einhalten:** Arbeite phasenweise gemäß `planning/plan.md`. Beginne keine Backend-/WebSocket- oder Auth-Implementierung, bevor Phase 1–3 lokal stabil und getestet sind.
-   - **Eigene Plan-Datei pro Phase:** Vor Beginn einer Phase `planning/phase-<nr>-<kurzname>.md` anlegen mit zweistelliger Nummer (z. B. `phase-01-game-core.md`, `phase-23-accounts.md`) und in `planning/plan.md` bei der Phase verlinken. Sie enthält Scope, Entscheidungen und Arbeitspakete und wird während der Umsetzung fortlaufend gepflegt: Stand, Statuslog mit Typecheck-/Testergebnis, Implementierungsnotizen, offene Punkte.
+   - **Eigene Plan-Datei pro Phase:** Vor Beginn einer Phase `planning/phase-<nr>-<kurzname>.md` anlegen mit zweistelliger Nummer (z. B. `phase-01-game-core.md`, `phase-24-accounts.md`) und in `planning/plan.md` bei der Phase verlinken. Sie enthält Scope, Entscheidungen und Arbeitspakete und wird während der Umsetzung fortlaufend gepflegt: Stand, Statuslog mit Typecheck-/Testergebnis, Implementierungsnotizen, offene Punkte.
 2. **Pflicht-Checks nach jeder Änderung:**
    - Typecheck ausführen (`npm run typecheck` bzw. `tsc --noEmit`)
    - Unit-Tests ausführen (`npm test` / `vitest run`)

@@ -5,12 +5,15 @@ import {
   SHIPS,
   type AdminEmpire,
   type AdminEmpireChanges,
+  type AdminField,
+  type AdminLogEntry,
   type BuildingId,
   type ShipTypeId,
 } from '@quadrant-reign/game-core';
 import { Panel } from '../components/ui';
 import { reasonText } from '../game/text';
 import type { AdminApi, GameApi } from '../game/useGame';
+import type { Messages } from '../i18n/de';
 import { useI18n } from '../i18n/I18nContext';
 import { routeHash } from '../route';
 import type { Navigate } from '../tabs';
@@ -25,22 +28,97 @@ function currentValue(e: AdminEmpire, field: Field): number {
   return kind === 'building' ? (e.buildings[id as BuildingId] ?? 0) : (e.ships[id as ShipTypeId] ?? 0);
 }
 
-/** Geänderte Felder als Admin-Änderung; null, wenn eine Eingabe keine ganze Zahl ≥ 0 ist. */
-export function adminChanges(e: AdminEmpire, draft: Partial<Record<Field, string>>): AdminEmpireChanges | null {
-  const changes: AdminEmpireChanges = {};
-  for (const [field, text] of Object.entries(draft) as [Field, string][]) {
-    const trimmed = text.trim();
-    if (!/^\d+$/.test(trimmed)) return null;
-    const value = Number(trimmed);
-    if (value === currentValue(e, field)) continue;
-    if (field === 'credits' || field === 'titanium' || field === 'quadrants') changes[field] = value;
-    else {
-      const [kind, id] = field.split(':') as ['building' | 'ship', string];
-      if (kind === 'building') changes.buildings = { ...changes.buildings, [id]: value };
-      else changes.ships = { ...changes.ships, [id]: value };
-    }
+/** Eingabe eines Felds: `1597` setzt den Wert, `+1000` oder `-50` ändert ihn; null bei anderer Eingabe. */
+export function parseAdminInput(text: string): { kind: 'set' | 'add'; value: number } | null {
+  const match = /^([+\-\u2212])?\s*(\d+)$/.exec(text.trim());
+  if (!match) return null;
+  const n = Number(match[2]);
+  if (!match[1]) return { kind: 'set', value: n };
+  return { kind: 'add', value: match[1] === '+' ? n : -n };
+}
+
+/** Gesetzte Werte und Zuschläge für ADMIN_SET_EMPIRE. */
+export interface AdminDraftChanges {
+  changes: AdminEmpireChanges;
+  deltas: AdminEmpireChanges;
+}
+
+function put(target: AdminEmpireChanges, field: Field, value: number): void {
+  if (field === 'credits' || field === 'titanium' || field === 'quadrants') target[field] = value;
+  else {
+    const [kind, id] = field.split(':') as ['building' | 'ship', string];
+    if (kind === 'building') target.buildings = { ...target.buildings, [id]: value };
+    else target.ships = { ...target.ships, [id]: value };
   }
-  return changes;
+}
+
+/**
+ * Geänderte Felder: neue Werte als changes, Zuschläge als deltas (rechnet der Server mit dem Wert beim Anwenden).
+ * Unveränderte Werte und Zuschläge von 0 fallen weg; null, wenn eine Eingabe ungültig ist.
+ */
+export function adminChanges(e: AdminEmpire, draft: Partial<Record<Field, string>>): AdminDraftChanges | null {
+  const result: AdminDraftChanges = { changes: {}, deltas: {} };
+  for (const [field, text] of Object.entries(draft) as [Field, string][]) {
+    const parsed = parseAdminInput(text);
+    if (!parsed) return null;
+    if (parsed.kind === 'set' ? parsed.value === currentValue(e, field) : parsed.value === 0) continue;
+    put(parsed.kind === 'set' ? result.changes : result.deltas, field, parsed.value);
+  }
+  return result;
+}
+
+const isEmpty = (c: AdminEmpireChanges) => Object.keys(c).length === 0;
+
+/** Name eines Felds im Protokoll (unbekannte IDs aus alten Einträgen bleiben als ID stehen). */
+function fieldLabel(m: Messages, f: AdminField): string {
+  if (!('id' in f)) return f.field === 'quadrants' ? m.admin.quadrants : m.common[f.field];
+  const names: Partial<Record<string, string>> = f.field === 'building' ? m.buildings : m.ships;
+  return Object.prototype.hasOwnProperty.call(names, f.id) ? names[f.id]! : f.id;
+}
+
+/** Änderungsprotokoll, neueste zuerst; ohne Zielspalte, wenn nur ein Imperium gezeigt wird. */
+function AdminLogTable({ entries, showTarget }: { entries: readonly AdminLogEntry[]; showTarget: boolean }) {
+  const { m, fmt, fmtDateTime } = useI18n();
+  const t = m.admin;
+  if (entries.length === 0) return <p className="dim">{t.logEmpty}</p>;
+  return (
+    <table className="data admin-log">
+      <thead>
+        <tr>
+          <th>{t.logTime}</th>
+          <th className="num">{t.logTick}</th>
+          <th>{t.logAdmin}</th>
+          {showTarget && <th>{t.empire}</th>}
+          <th>{t.logChanges}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {[...entries].reverse().map((entry) => (
+          <tr key={entry.id}>
+            <td>{fmtDateTime(new Date(entry.at).toISOString())}</td>
+            <td className="num" data-label={t.logTick}>{fmt(entry.tick)}</td>
+            <td data-label={t.logAdmin}>{entry.adminName}</td>
+            {showTarget && (
+              <td data-label={t.empire}>
+                <a href={routeHash('admin', entry.targetId)}>{entry.targetName}</a>
+              </td>
+            )}
+            <td data-label={t.logChanges}>
+              {entry.fields.length === 0 ? (
+                <span className="dim">{t.logNoChange}</span>
+              ) : (
+                <ul className="admin-log-fields">
+                  {entry.fields.map((f, i) => (
+                    <li key={i}>{t.logField(fieldLabel(m, f), fmt(f.before), fmt(f.after))}</li>
+                  ))}
+                </ul>
+              )}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
 }
 
 /** Spielleitung: alle Imperien ansehen und Werte setzen. Rechte prüft der Server. */
@@ -123,6 +201,9 @@ function AdminTable({ admin, missing }: { admin: AdminApi; missing: boolean }) {
           </tbody>
         </table>
       </Panel>
+      <Panel title={t.logTitle} wide>
+        <AdminLogTable entries={admin.log} showTarget />
+      </Panel>
     </div>
   );
 }
@@ -150,33 +231,54 @@ function AdminEditor({ admin, empire: e, navigate }: { admin: AdminApi; empire: 
 
   const ships = SHIP_TYPE_IDS.filter((id) => SHIPS[id].race === e.race);
   const value = (field: Field) => draft[field] ?? String(currentValue(e, field));
-  const changes = adminChanges(e, draft);
-  const changed = changes !== null && Object.keys(changes).length > 0;
+  const draftChanges = adminChanges(e, draft);
+  const changed = draftChanges !== null && !(isEmpty(draftChanges.changes) && isEmpty(draftChanges.deltas));
 
   const submit = (ev: FormEvent) => {
     ev.preventDefault();
-    if (changes === null) return setMessage({ ok: false, text: m.reasons.INVALID_VALUE });
+    if (draftChanges === null) return setMessage({ ok: false, text: m.reasons.INVALID_VALUE });
     if (!changed) return setMessage({ ok: false, text: m.reasons.NO_CHANGES });
-    const requestId = admin.send({ type: 'ADMIN_SET_EMPIRE', targetId: e.id, changes });
+    const { changes, deltas } = draftChanges;
+    const requestId = admin.send(
+      isEmpty(deltas) ? { type: 'ADMIN_SET_EMPIRE', targetId: e.id, changes } : { type: 'ADMIN_SET_EMPIRE', targetId: e.id, changes, deltas },
+    );
     if (requestId === null) return setMessage({ ok: false, text: m.online.NOT_CONNECTED });
     setPending(requestId);
     setMessage(null);
   };
 
-  const input = (field: Field, label: string) => (
-    <label className="field" key={field}>
-      <span>{label}</span>
-      <input
-        type="text"
-        inputMode="numeric"
-        pattern="[0-9]*"
-        autoComplete="off"
-        className={draft[field] !== undefined && draft[field] !== String(currentValue(e, field)) ? 'num changed' : 'num'}
-        value={value(field)}
-        onChange={(ev) => setDraft((d) => ({ ...d, [field]: ev.target.value }))}
-      />
-    </label>
-  );
+  const input = (field: Field, label: string) => {
+    const text = draft[field];
+    const parsed = text === undefined ? null : parseAdminInput(text);
+    const current = currentValue(e, field);
+    let preview: string | null = null;
+    if (text !== undefined && text.trim() !== '' && !parsed) preview = t.invalidInput;
+    else if (parsed?.kind === 'add') preview = t.preview(fmt(current + parsed.value));
+    const id = `admin-${e.id}-${field}`;
+    // Vorschau außerhalb des label, damit sie nicht zum Namen des Felds gehört
+    return (
+      <div className="field" key={field}>
+        <label htmlFor={id}>
+          <span>{label}</span>
+        </label>
+        <input
+          id={id}
+          aria-describedby={preview ? `${id}-preview` : undefined}
+          type="text"
+          autoComplete="off"
+          spellCheck={false}
+          className={text !== undefined && text !== String(current) ? 'num changed' : 'num'}
+          value={value(field)}
+          onChange={(ev) => setDraft((d) => ({ ...d, [field]: ev.target.value }))}
+        />
+        {preview && (
+          <small id={`${id}-preview`} className={parsed ? 'admin-preview' : 'admin-preview notice'}>
+            {preview}
+          </small>
+        )}
+      </div>
+    );
+  };
 
   return (
     <div className="grid">
@@ -224,6 +326,9 @@ function AdminEditor({ admin, empire: e, navigate }: { admin: AdminApi; empire: 
             </p>
           )}
         </form>
+      </Panel>
+      <Panel title={t.logTitleEmpire(e.name)} wide>
+        <AdminLogTable entries={admin.log.filter((entry) => entry.targetId === e.id)} showTarget={false} />
       </Panel>
     </div>
   );

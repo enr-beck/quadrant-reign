@@ -4,6 +4,7 @@
  */
 import {
   addEmpire,
+  adminFieldChanges,
   applyAdminAction,
   AI_EMPIRE_NAMES,
   advanceTick,
@@ -20,6 +21,7 @@ import {
   validateAction,
   validateAdminAction,
   type AdminAction,
+  type AdminLogEntry,
   type AdminView,
   type ChatMessage,
   type EmpireId,
@@ -31,6 +33,7 @@ import {
   type RaceId,
   type ValidationResult,
 } from '@quadrant-reign/game-core';
+import { AdminLog, checkAdminLog, DEFAULT_ADMIN_LOG_SIZE } from './adminLog';
 import { ChatLog, checkChat, DEFAULT_CHAT_HISTORY } from './chat';
 import { hashesEqual, hashToken } from './security';
 
@@ -49,6 +52,8 @@ export interface RoomSnapshot {
   players: PlayerRecord[];
   /** letzte Chatnachrichten; fehlt in Dateien vor Phase 19 */
   chat?: ChatMessage[];
+  /** Änderungsprotokoll der Spielleitung; fehlt in Dateien vor Phase 23 */
+  adminLog?: AdminLogEntry[];
 }
 
 export interface RoomOptions {
@@ -58,7 +63,11 @@ export interface RoomOptions {
   createToken: () => string;
   /** gespeicherte Chatnachrichten (Standard DEFAULT_CHAT_HISTORY) */
   chatHistory?: number;
+  /** gespeicherte Einträge im Änderungsprotokoll (Standard DEFAULT_ADMIN_LOG_SIZE) */
+  adminLogSize?: number;
 }
+
+export type AdminResult = { ok: true; entry: AdminLogEntry } | { ok: false; reason: string };
 
 export type ChatResult = { ok: true; message: ChatMessage } | { ok: false; code: ProtocolErrorCode };
 
@@ -84,16 +93,19 @@ export class GameRoom {
   private gameState: GameState;
   private readonly players: PlayerRecord[];
   private readonly chatLog: ChatLog;
+  private readonly adminLogBook: AdminLog;
 
   constructor(
     state: GameState,
     players: readonly PlayerRecord[],
     private readonly options: RoomOptions,
     chat: readonly ChatMessage[] = [],
+    adminLog: readonly AdminLogEntry[] = [],
   ) {
     this.gameState = state;
     this.players = [...players];
     this.chatLog = new ChatLog(options.chatHistory ?? DEFAULT_CHAT_HISTORY, chat);
+    this.adminLogBook = new AdminLog(options.adminLogSize ?? DEFAULT_ADMIN_LOG_SIZE, adminLog);
   }
 
   /** Neue Partie nur mit KI-Imperien; Menschen treten später bei. */
@@ -103,7 +115,7 @@ export class GameRoom {
   }
 
   static fromSnapshot(snapshot: RoomSnapshot, options: RoomOptions): GameRoom {
-    return new GameRoom(snapshot.state, snapshot.players, options, snapshot.chat ?? []);
+    return new GameRoom(snapshot.state, snapshot.players, options, snapshot.chat ?? [], snapshot.adminLog ?? []);
   }
 
   get state(): GameState {
@@ -116,6 +128,7 @@ export class GameRoom {
       state: this.gameState,
       players: this.players.map((p) => ({ ...p })),
       chat: this.chatLog.messages(),
+      adminLog: this.adminLogBook.entries(),
     };
   }
 
@@ -153,11 +166,31 @@ export class GameRoom {
     return result;
   }
 
-  /** Eingriff der Spielleitung; ob der Absender Admin ist, prüft der Server. */
-  adminAct(action: AdminAction): ValidationResult {
+  /**
+   * Eingriff der Spielleitung; ob der Absender Admin ist, prüft der Server.
+   * Gültige Eingriffe kommen mit altem und neuem Wert je Feld ins Änderungsprotokoll.
+   */
+  adminAct(adminId: EmpireId, action: AdminAction, at: number): AdminResult {
     const result = validateAdminAction(this.gameState, action);
-    if (result.ok) this.gameState = applyAdminAction(this.gameState, action);
-    return result;
+    if (!result.ok) return result;
+    const before = this.gameState;
+    const fields = adminFieldChanges(before, action);
+    this.gameState = applyAdminAction(before, action);
+    const entry = this.adminLogBook.add({
+      at,
+      tick: before.tick,
+      adminId,
+      adminName: before.empires[adminId]?.name ?? adminId,
+      targetId: action.targetId,
+      targetName: before.empires[action.targetId]!.name,
+      fields,
+    });
+    return { ok: true, entry };
+  }
+
+  /** Änderungsprotokoll, älteste zuerst. */
+  adminLog(): AdminLogEntry[] {
+    return this.adminLogBook.entries();
   }
 
   adminView(): AdminView {
@@ -211,5 +244,6 @@ export function checkSnapshot(value: unknown): { ok: true; snapshot: RoomSnapsho
     else return { ok: false, reason: 'corrupt' };
   }
   const chat = checkChat((value as { chat?: unknown }).chat);
-  return { ok: true, snapshot: { format: SNAPSHOT_FORMAT, state, players, chat } };
+  const adminLog = checkAdminLog((value as { adminLog?: unknown }).adminLog);
+  return { ok: true, snapshot: { format: SNAPSHOT_FORMAT, state, players, chat, adminLog } };
 }

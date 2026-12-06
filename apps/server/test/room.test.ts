@@ -288,14 +288,53 @@ describe('readConfig', () => {
 });
 
 describe('GameRoom – Admin', () => {
-  it('wendet gültige Admin-Aktionen an und lehnt ungültige ab', () => {
+  it('wendet gültige Admin-Aktionen an, protokolliert sie und lehnt ungültige ab', () => {
     const r = room();
+    const { empireId: cap } = r.join('Cap', 'collective') as { empireId: string };
     const { empireId } = r.join('Test', 'collective') as { empireId: string };
+    r.tick();
     const quadrants = r.state.empires[empireId]!.quadrants;
-    expect(r.adminAct({ type: 'ADMIN_SET_EMPIRE', targetId: empireId, changes: { quadrants: quadrants + 1000 } })).toEqual({ ok: true });
+    const result = r.adminAct(cap, { type: 'ADMIN_SET_EMPIRE', targetId: empireId, changes: {}, deltas: { quadrants: 1000 } }, 5000);
+    expect(result).toEqual({
+      ok: true,
+      entry: {
+        id: 1,
+        at: 5000,
+        tick: 1,
+        adminId: cap,
+        adminName: 'Cap',
+        targetId: empireId,
+        targetName: 'Test',
+        fields: [{ field: 'quadrants', before: quadrants, after: quadrants + 1000 }],
+      },
+    });
     expect(r.state.empires[empireId]!.quadrants).toBe(quadrants + 1000);
-    expect(r.adminAct({ type: 'ADMIN_SET_EMPIRE', targetId: empireId, changes: { credits: -1 } })).toEqual({ ok: false, reason: 'INVALID_VALUE' });
+    expect(r.adminAct(cap, { type: 'ADMIN_SET_EMPIRE', targetId: empireId, changes: { credits: -1 } }, 6000)).toEqual({ ok: false, reason: 'INVALID_VALUE' });
     expect(r.state.empires[empireId]!.resources.credits).toBeGreaterThanOrEqual(0);
+    expect(r.adminLog().map((e) => e.id)).toEqual([1]);
+  });
+
+  it('Protokoll ist begrenzt und übersteht Speichern und Laden', () => {
+    const r = GameRoom.create(42, 3, { ...options(), adminLogSize: 2 });
+    for (let i = 1; i <= 3; i++) r.adminAct('empire-01', { type: 'ADMIN_SET_EMPIRE', targetId: 'empire-02', changes: { credits: i } }, i);
+    expect(r.adminLog().map((e) => e.id)).toEqual([2, 3]);
+    const checked = checkSnapshot(JSON.parse(JSON.stringify(r.snapshot())));
+    expect(checked.ok).toBe(true);
+    if (!checked.ok) return;
+    const loaded = GameRoom.fromSnapshot(checked.snapshot, { ...options(), adminLogSize: 2 });
+    expect(loaded.adminLog()).toEqual(r.adminLog());
+    // neue Einträge zählen weiter
+    expect(loaded.adminAct('empire-01', { type: 'ADMIN_SET_EMPIRE', targetId: 'empire-02', changes: { credits: 9 } }, 9)).toMatchObject({ entry: { id: 4 } });
+  });
+
+  it('ungültige Protokolleinträge in der Speicherdatei fallen weg, fehlendes Protokoll ist leer', () => {
+    const snap = room().snapshot();
+    const good = { id: 1, at: 1, tick: 0, adminId: 'a', adminName: 'A', targetId: 'b', targetName: 'B', fields: [{ field: 'ship', id: 'x', before: 0, after: 1 }] };
+    const checked = checkSnapshot({ ...snap, adminLog: [good, { ...good, id: 'x' }, { ...good, fields: [{ field: 'research', before: 0, after: 1 }] }, null] });
+    expect(checked.ok && checked.snapshot.adminLog).toEqual([good]);
+    const { adminLog: _, ...old } = snap;
+    const legacy = checkSnapshot(old);
+    expect(legacy.ok && legacy.snapshot.adminLog).toEqual([]);
   });
 
   it('Übersicht enthält alle Imperien', () => {
@@ -308,6 +347,8 @@ describe('GameRoom – Admin', () => {
 describe('readConfig – Admin', () => {
   it('liest ADMIN_EMPIRES als Liste ohne Doppelte', () => {
     expect(readConfig({}).adminEmpires).toEqual([]);
+    expect(readConfig({ ADMIN_LOG_SIZE: '50' }).adminLogSize).toBe(50);
+    expect(() => readConfig({ ADMIN_LOG_SIZE: '-1' })).toThrow(/ADMIN_LOG_SIZE/);
     expect(readConfig({ ADMIN_EMPIRES: ' empire-04, empire-07 ,empire-04,' }).adminEmpires).toEqual(['empire-04', 'empire-07']);
     expect(() => readConfig({ ADMIN_EMPIRES: 'Cap' })).toThrow(/ADMIN_EMPIRES/);
   });

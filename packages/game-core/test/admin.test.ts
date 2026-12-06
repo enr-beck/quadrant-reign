@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyAdminAction, getAdminView, validateAdminAction } from '../src/admin';
+import { adminFieldChanges, applyAdminAction, getAdminView, resolveAdminChanges, validateAdminAction } from '../src/admin';
 import { ADMIN_MAX_VALUE, SHIP_TYPE_IDS, SHIPS } from '../src/constants';
 import { getFreeQuadrants } from '../src/modifiers';
 import { createInitialState, updateEmpire } from '../src/state';
@@ -101,6 +101,74 @@ describe('Admin: Imperium ändern', () => {
 
   it('applyAdminAction wirft bei ungültiger Aktion', () => {
     expect(() => applyAdminAction(newGame(), set({ quadrants: -5 }))).toThrow(/INVALID_VALUE/);
+  });
+});
+
+describe('Admin: Zuschläge (deltas)', () => {
+  const add = (deltas: AdminEmpireChanges, changes: AdminEmpireChanges = {}, targetId = P): AdminAction => ({
+    type: 'ADMIN_SET_EMPIRE',
+    targetId,
+    changes,
+    deltas,
+  });
+
+  it('rechnet mit den Werten beim Anwenden, auch zusammen mit gesetzten Werten', () => {
+    const state = newGame();
+    const e = state.empires[P]!;
+    const ship = shipOf('terran');
+    const next = applyAdminAction(state, add({ quadrants: 1000, credits: -500, buildings: { dock: 2 }, ships: { [ship]: 3 } }, { titanium: 7 }));
+    const n = next.empires[P]!;
+    expect(n.quadrants).toBe(e.quadrants + 1000);
+    expect(n.resources).toEqual({ credits: e.resources.credits - 500, titanium: 7 });
+    expect(n.buildings.dock).toBe(e.buildings.dock + 2);
+    expect(n.ships[ship]).toBe(3);
+    // Ereignis mit aufgelösten absoluten Werten
+    expect(next.events.at(-1)).toMatchObject({
+      type: 'ADMIN_ADJUSTED',
+      changes: { quadrants: e.quadrants + 1000, credits: e.resources.credits - 500, titanium: 7 },
+    });
+  });
+
+  it('ein Tick zwischen Senden und Anwenden verfälscht den Zuschlag nicht', () => {
+    const state = updateEmpire(newGame(), P, (e) => ({ ...e, resources: { ...e.resources, credits: 1234 } }));
+    expect(resolveAdminChanges(state.empires[P]!, add({ credits: 100 })).credits).toBe(1334);
+  });
+
+  it('Ergebnis muss gültig sein; Zuschläge ganzzahlig; Feld nicht zugleich setzen und ändern', () => {
+    const state = newGame();
+    const e = state.empires[P]!;
+    expect(reasonOf(state, add({ credits: -(e.resources.credits + 1) }))).toBe('INVALID_VALUE');
+    expect(reasonOf(state, add({ credits: -e.resources.credits }))).toBeUndefined();
+    expect(reasonOf(state, add({ quadrants: -e.quadrants }))).toBe('INVALID_VALUE');
+    expect(reasonOf(state, add({ titanium: 0.5 }))).toBe('INVALID_VALUE');
+    expect(reasonOf(state, add({ titanium: ADMIN_MAX_VALUE + 1 }))).toBe('INVALID_VALUE');
+    expect(reasonOf(state, add({ credits: 5 }, { credits: 5 }))).toBe('INVALID_VALUE');
+    expect(reasonOf(state, add({ buildings: { dock: 1 } }, { buildings: { dock: 1 } }))).toBe('INVALID_VALUE');
+    expect(reasonOf(state, add({ buildings: { castle: 1 } as never }))).toBe('UNKNOWN_BUILDING');
+    expect(reasonOf(state, add({ buildings: { toString: 1 } as never }))).toBe('UNKNOWN_BUILDING');
+    expect(reasonOf(state, add({ ships: { [shipOf('collective')]: 1 } }))).toBe('WRONG_RACE');
+    expect(reasonOf(state, add({ buildings: { spaceport: e.quadrants * 10 } }))).toBe('NO_FREE_QUADRANTS');
+    expect(reasonOf(state, add({}))).toBe('NO_CHANGES');
+  });
+});
+
+describe('Admin: Feldänderungen für das Protokoll', () => {
+  it('alter und neuer Wert nur der Felder, die sich ändern', () => {
+    const state = newGame();
+    const e = state.empires[P]!;
+    const ship = shipOf('terran');
+    const action: AdminAction = {
+      type: 'ADMIN_SET_EMPIRE',
+      targetId: P,
+      changes: { credits: e.resources.credits, buildings: { spaceport: e.buildings.spaceport + 1 } },
+      deltas: { quadrants: 1000, ships: { [ship]: 2 } },
+    };
+    expect(adminFieldChanges(state, action)).toEqual([
+      { field: 'quadrants', before: e.quadrants, after: e.quadrants + 1000 },
+      { field: 'building', id: 'spaceport', before: e.buildings.spaceport, after: e.buildings.spaceport + 1 },
+      { field: 'ship', id: ship, before: 0, after: 2 },
+    ]);
+    expect(adminFieldChanges(state, { ...action, targetId: 'nope' })).toEqual([]);
   });
 });
 

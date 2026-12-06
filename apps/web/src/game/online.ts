@@ -5,6 +5,7 @@
 import {
   CLOSE_CODE_REPLACED,
   PROTOCOL_VERSION,
+  type AdminLogEntry,
   type AdminView,
   type ChatMessage,
   type ClientMessage,
@@ -102,6 +103,8 @@ export interface OnlineState {
   admin: boolean;
   /** Übersicht aller Imperien, nur für Admins */
   adminView: AdminView | null;
+  /** Änderungsprotokoll der Spielleitung, älteste zuerst (nur für Admins) */
+  adminLog: AdminLogEntry[];
   /** Ergebnis der letzten Admin-Aktion */
   adminResult: { requestId: number; result: ValidationResult } | null;
 }
@@ -120,6 +123,7 @@ export const INITIAL_ONLINE_STATE: OnlineState = {
   chat: [],
   admin: false,
   adminView: null,
+  adminLog: [],
   adminResult: null,
 };
 
@@ -165,6 +169,7 @@ export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineSta
             retries: 0,
             admin: msg.admin,
             adminView: msg.admin ? state.adminView : null,
+            adminLog: msg.admin ? state.adminLog : [],
           };
         case 'TICK_UPDATE':
           return { ...state, view: msg.view, nextTickAt: event.receivedAt + msg.msUntilNextTick };
@@ -181,7 +186,7 @@ export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineSta
         case 'CHAT_MESSAGE':
           return { ...state, chat: mergeChat(state.chat, [msg.message], false) };
         case 'ADMIN_STATE':
-          return state.admin ? { ...state, adminView: msg.admin } : state;
+          return state.admin ? { ...state, adminView: msg.admin, adminLog: msg.log ?? [] } : state;
         case 'ADMIN_RESULT':
           return { ...state, adminResult: { requestId: msg.requestId, result: msg.result } };
       }

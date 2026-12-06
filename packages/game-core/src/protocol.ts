@@ -3,10 +3,10 @@
  * Reine Typen und Strukturprüfung – keine Netzwerkbibliothek.
  */
 import { MAX_EMPIRE_NAME_LENGTH } from './constants';
-import type { AdminAction, AdminEmpireChanges, AdminView, EmpireId, PlayerAction, PlayerView, RaceId, ShipCounts, ValidationResult } from './types';
+import type { AdminAction, AdminEmpireChanges, AdminLogEntry, AdminView, EmpireId, PlayerAction, PlayerView, RaceId, ShipCounts, ValidationResult } from './types';
 
 /** Wird bei inkompatiblen Änderungen am Protokoll oder an der PlayerView erhöht. */
-export const PROTOCOL_VERSION = 3;
+export const PROTOCOL_VERSION = 4;
 
 /** Längste Chatnachricht in Zeichen (nach dem Bereinigen). */
 export const MAX_CHAT_MESSAGE_LENGTH = 300;
@@ -82,8 +82,8 @@ export type ServerMessage =
   /** die letzten Nachrichten, direkt nach WELCOME (auch beim Wiederverbinden) */
   | { type: 'CHAT_HISTORY'; messages: ChatMessage[] }
   | { type: 'CHAT_MESSAGE'; message: ChatMessage }
-  /** nur an Admins: alle Imperien mit ihren Werten (nach dem Beitritt, jedem Tick und jeder Änderung) */
-  | { type: 'ADMIN_STATE'; admin: AdminView }
+  /** nur an Admins: alle Imperien mit ihren Werten und das Änderungsprotokoll, älteste zuerst (nach dem Beitritt, jedem Tick und jeder Änderung) */
+  | { type: 'ADMIN_STATE'; admin: AdminView; log: AdminLogEntry[] }
   | { type: 'ADMIN_RESULT'; requestId: number; result: ValidationResult };
 
 // ---------------------------------------------------------------------------
@@ -167,7 +167,14 @@ function optionalNumber(value: unknown): { ok: true; value: number | undefined }
  */
 export function parseAdminAction(value: unknown): AdminAction | null {
   if (!isRecord(value) || value.type !== 'ADMIN_SET_EMPIRE' || !isString(value.targetId) || !isRecord(value.changes)) return null;
-  const raw = value.changes;
+  const changes = parseAdminChanges(value.changes);
+  if (!changes) return null;
+  if (value.deltas === undefined) return { type: 'ADMIN_SET_EMPIRE', targetId: value.targetId, changes };
+  const deltas = isRecord(value.deltas) ? parseAdminChanges(value.deltas) : null;
+  return deltas ? { type: 'ADMIN_SET_EMPIRE', targetId: value.targetId, changes, deltas } : null;
+}
+
+function parseAdminChanges(raw: Record<string, unknown>): AdminEmpireChanges | null {
   const changes: AdminEmpireChanges = {};
   for (const key of ['credits', 'titanium', 'quadrants'] as const) {
     const parsed = optionalNumber(raw[key]);
@@ -180,7 +187,7 @@ export function parseAdminAction(value: unknown): AdminAction | null {
     if (!counts) return null;
     changes[key] = counts as never;
   }
-  return { type: 'ADMIN_SET_EMPIRE', targetId: value.targetId, changes };
+  return changes;
 }
 
 /** Bereinigt einen Imperiumsnamen; null, wenn er leer oder zu lang ist. */

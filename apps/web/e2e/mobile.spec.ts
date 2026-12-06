@@ -163,7 +163,12 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-34-admin.png`, fullPage: true });
       await page.getByRole('link', { name: `Admin ${width}` }).tap();
       await expect(page.getByRole('button', { name: 'Änderungen speichern' })).toBeVisible();
-      await expectMobileLayout(page, width, 'Admin-Editor');
+      // Zuschlag speichern, damit das Protokoll einen Eintrag hat
+      await page.getByLabel('Quadranten', { exact: true }).fill('+1000');
+      await expect(page.getByText(/^→ /)).toBeVisible();
+      await page.getByRole('button', { name: 'Änderungen speichern' }).tap();
+      await expect(page.locator('table.admin-log')).toContainText(/Quadranten: [\d.]+ → [\d.]+/);
+      await expectMobileLayout(page, width, 'Admin-Editor mit Protokoll');
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-35-admin-editor.png`, fullPage: true });
     });
 

@@ -455,9 +455,13 @@ describe('Admin', () => {
     admin.send(setQuadrants(3, 'empire-05', before + 1000));
     expect(await result).toEqual({ type: 'ADMIN_RESULT', requestId: 3, result: { ok: true } });
     expect((await update).view.self.quadrants).toBe(before + 1000);
-    expect((await adminState).admin.empires.find((e) => e.id === 'empire-05')?.quadrants).toBe(before + 1000);
+    const state = await adminState;
+    expect(state.admin.empires.find((e) => e.id === 'empire-05')?.quadrants).toBe(before + 1000);
+    expect(state.log).toMatchObject([{ id: 1, adminName: 'Cap', targetName: 'Test', fields: [{ field: 'quadrants', after: before + 1000 }] }]);
+    // Ergebnis an den Client ohne Protokolleintrag
+    expect(admin.messages.find((m) => m.type === 'ADMIN_RESULT')).toEqual({ type: 'ADMIN_RESULT', requestId: 3, result: { ok: true } });
     expect(saves).toBe(savesBefore + 1);
-    expect(logs.some((l) => l.includes('Admin empire-04 ändert empire-05'))).toBe(true);
+    expect(logs.some((l) => l.includes(`Admin empire-04 ändert empire-05 (#1): quadrants ${before} → ${before + 1000}`))).toBe(true);
 
     // ungültig: nur Ergebnis
     const rejected = admin.next('ADMIN_RESULT');

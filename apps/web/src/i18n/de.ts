@@ -682,7 +682,18 @@ export const de = {
     resources: 'Ressourcen & Quadranten',
     buildings: 'Einrichtungen',
     homeShips: 'Schiffe im Heimatsektor',
-    hint: 'Die Felder zeigen die aktuellen Werte. Gesetzt werden nur geänderte Felder, als neuer Wert (nicht als Zuschlag). Einrichtungen brauchen freie Quadranten; die Schiffskapazität darf überschritten werden.',
+    hint: 'Die Felder zeigen die aktuellen Werte. Eine Zahl setzt den neuen Wert, +1000 oder -50 ändert den Wert beim Speichern um diesen Betrag. Gesendet werden nur geänderte Felder. Einrichtungen brauchen freie Quadranten; die Schiffskapazität darf überschritten werden.',
+    preview: (value: N) => `→ ${value}`,
+    invalidInput: 'Zahl, +Zahl oder -Zahl',
+    logTitle: 'Änderungsprotokoll',
+    logTitleEmpire: (name: string) => `Änderungen an ${name}`,
+    logEmpty: 'Noch keine Änderungen.',
+    logTime: 'Zeit',
+    logTick: 'Tick',
+    logAdmin: 'Admin',
+    logChanges: 'Änderungen',
+    logNoChange: 'keine Wertänderung',
+    logField: (field: string, before: N, after: N) => `${field}: ${before} → ${after}`,
     save: 'Änderungen speichern',
     saving: 'Wird gespeichert …',
     reset: 'Zurücksetzen',
@@ -706,6 +717,13 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.23.0': {
+        title: 'Admin: Änderungsprotokoll und Zuschläge',
+        items: [
+          added('Die Admin-Ansicht zeigt ein Änderungsprotokoll: wer wann was an welchem Imperium geändert hat, mit altem und neuem Wert. Im Editor eines Imperiums stehen nur dessen Änderungen.'),
+          added('Felder im Admin-Editor nehmen auch +1000 oder -50 an. Der Server rechnet mit dem Wert beim Speichern; eine Vorschau zeigt das Ergebnis.'),
+        ],
+      },
       '0.22.0': {
         title: 'Admin-Ansicht für Online-Partien',
         items: [

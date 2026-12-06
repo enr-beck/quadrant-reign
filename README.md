@@ -86,6 +86,7 @@ The server is configured through environment variables. The full list is in [`ap
 | `CHAT_HISTORY` | `100` | chat messages kept per game (sent to players when they join) |
 | `CHAT_MESSAGES_PER_MINUTE` / `CHAT_BURST` | `12` / `4` | chat rate per connection |
 | `ADMIN_EMPIRES` | none | comma-separated empire ids (e.g. `empire-04`) whose players see the “Admin” tab and may change any empire |
+| `ADMIN_LOG_SIZE` | `200` | admin changes kept in the change log (saved with the game) |
 
 Connection and message limits can also be set. They are described in `config.ts` and `security.ts`.
 

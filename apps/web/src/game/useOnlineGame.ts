@@ -212,10 +212,10 @@ export function useOnlineGame(): OnlineController {
     return requestIdRef.current;
   }, []);
 
-  const { admin: isAdmin, adminView, adminResult } = state;
+  const { admin: isAdmin, adminView, adminLog, adminResult } = state;
   const admin = useMemo<AdminApi | null>(
-    () => (isAdmin ? { view: adminView, lastResult: adminResult, send: sendAdmin } : null),
-    [isAdmin, adminView, adminResult, sendAdmin],
+    () => (isAdmin ? { view: adminView, log: adminLog, lastResult: adminResult, send: sendAdmin } : null),
+    [isAdmin, adminView, adminLog, adminResult, sendAdmin],
   );
 
   const chatMessages = state.chat;

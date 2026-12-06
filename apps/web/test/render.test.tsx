@@ -16,7 +16,7 @@ import { createSession } from '../src/game/setup';
 import { eventTone } from '../src/game/text';
 import { EMPTY_CHAT_PREFS, type ChatPrefs } from '../src/game/chat';
 import { nextTurnState, type AdminApi, type ChatApi, type GameApi } from '../src/game/useGame';
-import { Admin, adminChanges } from '../src/views/Admin';
+import { Admin, adminChanges, parseAdminInput } from '../src/views/Admin';
 import { Chat } from '../src/views/Chat';
 import type { Session } from '../src/game/persistence';
 import { Galaxy } from '../src/views/Galaxy';
@@ -347,7 +347,7 @@ describe('Ansichten rendern ohne Fehler', () => {
 
   it('Admin: Tabelle aller Imperien mit Links und Kartenbeschriftung', () => {
     const s = midGame();
-    const admin: AdminApi = { view: getAdminView(s.state), lastResult: null, send: () => 1 };
+    const admin: AdminApi = { view: getAdminView(s.state), log: [], lastResult: null, send: () => 1 };
     const html = renderToStaticMarkup(<Admin game={api(s, 'online', chatApi(), admin)} navigate={() => {}} />);
     for (const e of Object.values(s.state.empires)) expect(html).toContain(`href="#admin/${e.id}"`);
     expect(html).toContain('data-label="Quadranten"');
@@ -362,26 +362,46 @@ describe('Ansichten rendern ohne Fehler', () => {
     const s = midGame();
     const view = getAdminView(s.state);
     const own = view.empires.find((e) => e.id === s.playerId)!;
-    const admin: AdminApi = { view, lastResult: null, send: () => 1 };
+    const log = [
+      { id: 1, at: Date.UTC(2026, 11, 6, 9), tick: 3, adminId: 'empire-04', adminName: 'Cap', targetId: own.id, targetName: own.name, fields: [{ field: 'quadrants' as const, before: 597, after: 1597 }, { field: 'building' as const, id: 'dock' as const, before: 0, after: 2 }] },
+      { id: 2, at: Date.UTC(2026, 11, 6, 10), tick: 4, adminId: 'empire-04', adminName: 'Cap', targetId: 'empire-99', targetName: 'Fremd', fields: [] },
+    ];
+    const admin: AdminApi = { view, log, lastResult: null, send: () => 1 };
     const html = renderToStaticMarkup(<Admin game={api(s, 'online', chatApi(), admin)} navigate={() => {}} sub={s.playerId} />);
     expect(html).toContain(`Admin: ${own.name}`);
     expect(html).toContain(`value="${own.quadrants}"`);
     expect(html).toContain('Schiffe im Heimatsektor');
     expect(html).toMatch(/<button type="submit" class="primary" disabled="">Änderungen speichern<\/button>/);
+    // Protokoll nur dieses Imperiums
+    expect(html).toContain(`Änderungen an ${own.name}`);
+    expect(html).toContain('Quadranten: 597 → 1.597');
+    expect(html).toContain('Dock: 0 → 2');
+    expect(html).not.toContain('Fremd');
+    // Übersicht: alle Einträge, neueste zuerst, mit Link zum Imperium
+    const overview = renderToStaticMarkup(<Admin game={api(s, 'online', chatApi(), admin)} navigate={() => {}} />);
+    expect(overview).toContain('Änderungsprotokoll');
+    expect(overview.indexOf('Fremd')).toBeLessThan(overview.indexOf('Quadranten: 597'));
+    expect(overview).toContain('keine Wertänderung');
     expect(renderToStaticMarkup(<Admin game={api(s, 'online')} navigate={() => {}} />)).toContain('Für diese Ansicht fehlen die Admin-Rechte.');
   });
 
   it('Admin: nur geänderte Felder werden gesendet', () => {
     const own = getAdminView(midGame().state).empires[0]!;
-    const changes: AdminAction['changes'] | null = adminChanges(own, {
-      quadrants: String(own.quadrants + 1000),
+    const changes: { changes: AdminAction['changes']; deltas: AdminAction['changes'] } | null = adminChanges(own, {
+      quadrants: '+1000',
       credits: String(own.resources.credits),
+      titanium: '-50',
       'building:dock': ' 7 ',
+      'building:spaceport': '+0',
     });
-    expect(changes).toEqual({ quadrants: own.quadrants + 1000, buildings: { dock: 7 } });
-    expect(adminChanges(own, { credits: '-1' })).toBeNull();
+    expect(changes).toEqual({ changes: { buildings: { dock: 7 } }, deltas: { quadrants: 1000, titanium: -50 } });
     expect(adminChanges(own, { credits: '1.5' })).toBeNull();
     expect(adminChanges(own, { titanium: '' })).toBeNull();
+    expect(adminChanges(own, { titanium: '+-5' })).toBeNull();
+    expect(parseAdminInput(' + 12 ')).toEqual({ kind: 'add', value: 12 });
+    expect(parseAdminInput('−12')).toEqual({ kind: 'add', value: -12 });
+    expect(parseAdminInput('12')).toEqual({ kind: 'set', value: 12 });
+    expect(parseAdminInput('1e3')).toBeNull();
   });
 
   it('Chat ohne Nachrichten', () => {

@@ -149,10 +149,12 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
   function broadcastAdmin(): void {
     if (adminEmpires.size === 0) return;
     let admin: ReturnType<GameRoom['adminView']> | null = null;
+    let log: ReturnType<GameRoom['adminLog']> | null = null;
     for (const [socket, conn] of clients) {
       if (!isAdmin(conn.empireId)) continue;
       admin ??= room.adminView();
-      send(socket, { type: 'ADMIN_STATE', admin });
+      log ??= room.adminLog();
+      send(socket, { type: 'ADMIN_STATE', admin, log });
     }
   }
 
@@ -211,7 +213,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
       admin: isAdmin(result.empireId),
     });
     send(socket, { type: 'CHAT_HISTORY', messages: room.chatHistory() });
-    if (isAdmin(result.empireId)) send(socket, { type: 'ADMIN_STATE', admin: room.adminView() });
+    if (isAdmin(result.empireId)) send(socket, { type: 'ADMIN_STATE', admin: room.adminView(), log: room.adminLog() });
     if (!result.rejoined) {
       log(`Beitritt: ${result.empireId}`);
       onChange(room);
@@ -248,14 +250,15 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     }
     let result;
     try {
-      result = room.adminAct(msg.action);
+      result = room.adminAct(empireId, msg.action, now());
     } catch (error) {
       log(`Fehler bei Admin-Aktion ${msg.action.type}: ${String(error)}`);
       result = { ok: false as const, reason: 'UNKNOWN_ACTION' };
     }
-    send(socket, { type: 'ADMIN_RESULT', requestId: msg.requestId, result });
+    send(socket, { type: 'ADMIN_RESULT', requestId: msg.requestId, result: result.ok ? { ok: true } : result });
     if (result.ok) {
-      log(`Admin ${empireId} ändert ${msg.action.targetId}: ${JSON.stringify(msg.action.changes)}`);
+      const fields = result.entry.fields.map((f) => `${'id' in f ? `${f.field}:${f.id}` : f.field} ${f.before} → ${f.after}`);
+      log(`Admin ${empireId} ändert ${msg.action.targetId} (#${result.entry.id}): ${fields.join(', ') || 'keine Änderung'}`);
       onChange(room);
       broadcast((id) => ({ type: 'STATE_UPDATE', view: room.view(id) }));
       broadcastAdmin();
