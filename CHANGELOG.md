@@ -4,6 +4,27 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Every completed phase from [planning/plan.md](planning/plan.md) is a version `0.<phase>.0`. Smaller changes between two phases belong to the previous version. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.29.0] - 2026-12-06
+
+### Added
+- **Automatic backups:** the server backs up on start and every `BACKUP_INTERVAL_MINUTES` (default 60; `0` = off). Each backup set is a folder `<time UTC>-tick<N>` in `BACKUP_DIR` (default `backups` next to `DATA_FILE`). It holds:
+  - `game.json` from memory
+  - consistent copies of `accounts.db` and `feedback.db` (SQLite `VACUUM INTO`, safe while the server is running)
+
+  Sets are written to a temporary folder first, so a crash leaves no half set. The newest `BACKUP_KEEP` sets (default 48) are kept; rotation only deletes folders with this naming scheme. A failed backup is logged and reported in `/health` but never stops the server.
+- **`npm run backup`** creates a backup set from the files on disk (also while the server is running; the game file is checked first). `npm run backup -- list` lists the sets.
+- **Status check `GET /health`** (also `HEAD`): JSON with status, version, protocol, tick, seconds since the last successful tick, players, connections, uptime, last save (duration, size) and last backup. No names or IP addresses. Answers HTTP 503 with `"status": "stalled"` when no tick succeeded for `HEALTH_STALL_TICKS` tick intervals (default 3); a tick that only throws errors does not count.
+- **Save timing:** every save is measured; saves slower than `SAVE_WARN_MS` (default 250) are logged as a warning. Measured before this change: 15 empires at tick 1,100 make a 1.3 MB snapshot that saves in about 5 ms.
+- README: restoring a backup set step by step.
+
+### Changed
+- The server start log shows the version.
+- Protocol stays at version 9: server and web interface of 0.28.0 and 0.29.0 work together.
+
+### Technical
+- Browser test servers run with `BACKUP_INTERVAL_MINUTES=0`.
+- Premium is now Phase 31.
+
 ## [0.28.0] - 2026-12-06
 
 ### Added

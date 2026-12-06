@@ -299,6 +299,21 @@ describe('readConfig', () => {
     expect(() => readConfig({ MESSAGES_PER_SECOND: '0' })).toThrow(/MESSAGES_PER_SECOND/);
     expect(() => readConfig({ TRUST_PROXY: 'vielleicht' })).toThrow(/TRUST_PROXY/);
     expect(() => readConfig({ CHAT_BURST: '0' })).toThrow(/CHAT_BURST/);
+    expect(() => readConfig({ BACKUP_KEEP: '0' })).toThrow(/BACKUP_KEEP/);
+    expect(() => readConfig({ BACKUP_INTERVAL_MINUTES: '-1' })).toThrow(/BACKUP_INTERVAL_MINUTES/);
+    expect(() => readConfig({ HEALTH_STALL_TICKS: '0' })).toThrow(/HEALTH_STALL_TICKS/);
+    expect(() => readConfig({ SAVE_WARN_MS: 'schnell' })).toThrow(/SAVE_WARN_MS/);
+  });
+
+  it('liest die Einstellungen für Sicherungen und Statusabfrage', () => {
+    expect(readConfig({})).toMatchObject({ backupDir: null, backupIntervalMinutes: 60, backupKeep: 48, healthStallTicks: 3, saveWarnMs: 250 });
+    expect(readConfig({ BACKUP_DIR: ' /mnt/b ', BACKUP_INTERVAL_MINUTES: '0', BACKUP_KEEP: '7', HEALTH_STALL_TICKS: '5', SAVE_WARN_MS: '100' })).toMatchObject({
+      backupDir: '/mnt/b',
+      backupIntervalMinutes: 0,
+      backupKeep: 7,
+      healthStallTicks: 5,
+      saveWarnMs: 100,
+    });
   });
 
   it('liest die Sicherheitseinstellungen', () => {

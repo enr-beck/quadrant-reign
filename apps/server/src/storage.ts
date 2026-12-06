@@ -13,11 +13,14 @@ export type LoadSnapshotResult =
   | { status: 'corrupt' }
   | { status: 'incompatible' };
 
-export function saveSnapshot(file: string, snapshot: RoomSnapshot): void {
+/** Speichert den Spielstand; gibt die Größe in Bytes zurück. */
+export function saveSnapshot(file: string, snapshot: RoomSnapshot): number {
   mkdirSync(dirname(file), { recursive: true });
   const tmp = `${file}.tmp`;
-  writeFileSync(tmp, JSON.stringify(snapshot));
+  const json = JSON.stringify(snapshot);
+  writeFileSync(tmp, json);
   renameSync(tmp, file);
+  return Buffer.byteLength(json);
 }
 
 export function loadSnapshot(file: string): LoadSnapshotResult {

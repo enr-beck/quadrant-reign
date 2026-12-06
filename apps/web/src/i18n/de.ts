@@ -905,6 +905,13 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.29.0': {
+        title: 'Sicherer Spielserver',
+        items: [
+          added('Der Spielserver sichert Spielstand und Konten jetzt regelmäßig. Geht etwas schief, lässt sich ein früherer Stand wiederherstellen.'),
+          added('Der Server meldet seinen Zustand für eine Überwachung – bleibt der Tick hängen, fällt das sofort auf.'),
+        ],
+      },
       '0.28.0': {
         title: 'Zurückkommen und Feedback',
         items: [

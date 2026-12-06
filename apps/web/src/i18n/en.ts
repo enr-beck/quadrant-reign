@@ -870,6 +870,13 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.29.0': {
+        title: 'A safer game server',
+        items: [
+          added('The game server now backs up the game and accounts regularly. If something goes wrong, an earlier state can be restored.'),
+          added('The server reports its health for monitoring, so a stuck tick is noticed right away.'),
+        ],
+      },
       '0.28.0': {
         title: 'Coming back and feedback',
         items: [

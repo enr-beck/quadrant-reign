@@ -21,6 +21,8 @@ const FEEDBACK_FILE = join(DATA_DIR, `feedback-${Date.now()}.db`);
 const ADMIN_FEEDBACK_FILE = join(DATA_DIR, `admin-feedback-${Date.now()}.db`);
 /** Alle Browser-Tests registrieren sich von derselben Adresse */
 const RELAXED_ACCOUNT_LIMITS = { ACCOUNTS_PER_IP_PER_HOUR: '1000', LOGIN_ATTEMPTS_PER_IP_PER_HOUR: '1000', FEEDBACK_PER_IP_PER_HOUR: '1000' };
+/** Testserver legen keine Sicherungen an (ihre Daten liegen ohnehin im temporären Ordner) */
+const NO_BACKUPS = { BACKUP_INTERVAL_MINUTES: '0' };
 
 export default defineConfig({
   testDir: './e2e',
@@ -82,6 +84,7 @@ export default defineConfig({
         ACCOUNTS_FILE,
         FEEDBACK_FILE,
         ...RELAXED_ACCOUNT_LIMITS,
+        ...NO_BACKUPS,
       },
       reuseExistingServer: false,
       timeout: 60_000,
@@ -102,6 +105,7 @@ export default defineConfig({
         ACCOUNTS_FILE: ADMIN_ACCOUNTS_FILE,
         FEEDBACK_FILE: ADMIN_FEEDBACK_FILE,
         ...RELAXED_ACCOUNT_LIMITS,
+        ...NO_BACKUPS,
       },
       reuseExistingServer: false,
       timeout: 60_000,

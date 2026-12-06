@@ -106,9 +106,15 @@ async function screenshot(page: Page, path: string) {
   await page.screenshot({ path, fullPage: height < MAX_SCREENSHOT_PX });
 }
 
+/**
+ * Wartet, bis das Layout steht (bis 5 s): Diagramme starten mit einer Standardbreite und messen sich erst nach
+ * dem ersten Zeichnen (ResizeObserver). Bleibt ein Fehler, meldet der Test den letzten Bericht.
+ */
 async function expectMobileLayout(page: Page, width: number, where: string) {
-  const report = await layoutReport(page, width);
-  expect(report, where).toEqual({ innerWidth: width, pageWidth: width, scrollers: [], overflowing: [], smallTargets: [], zoomingInputs: [], nativeSelects: [], beyondEdge: [] });
+  await expect(async () => {
+    const report = await layoutReport(page, width);
+    expect(report, where).toEqual({ innerWidth: width, pageWidth: width, scrollers: [], overflowing: [], smallTargets: [], zoomingInputs: [], nativeSelects: [], beyondEdge: [] });
+  }).toPass({ timeout: 5_000 });
 }
 
 for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
@@ -240,8 +246,7 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
     test('Rückkehr-Zusammenfassung und Feedback-Dialog passen auf den Bildschirm', async ({ page }) => {
       await loadSession(page, attackedSession().session, REWOUND_SEEN_MARKER);
       await expect(page.getByRole('region', { name: 'Während du weg warst' })).toBeVisible();
-      // Das Diagramm darunter startet mit einer Standardbreite und misst sich erst danach (ResizeObserver)
-      await expect(() => expectMobileLayout(page, width, 'Während du weg warst')).toPass({ timeout: 5_000 });
+      await expectMobileLayout(page, width, 'Während du weg warst');
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-38-weg.png` });
       await page.getByRole('button', { name: 'Feedback', exact: true }).tap();
       const dialog = page.getByRole('dialog', { name: 'Feedback an die Entwickler' });

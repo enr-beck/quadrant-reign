@@ -440,6 +440,78 @@ describe('Schutzmaßnahmen', () => {
     expect(status).toBe(426);
   });
 
+  describe('Statusabfrage /health', () => {
+    function get(port: number, path: string, method = 'GET'): Promise<{ status: number; headers: Record<string, unknown>; body: string }> {
+      return new Promise((resolve, reject) => {
+        request({ host: '127.0.0.1', port, path, method }, (res) => {
+          let body = '';
+          res.setEncoding('utf8');
+          res.on('data', (chunk: string) => (body += chunk));
+          res.on('end', () => resolve({ status: res.statusCode ?? 0, headers: res.headers, body }));
+        })
+          .on('error', reject)
+          .end();
+      });
+    }
+
+    it('meldet Version, Tick, Spieler, Speichern und Sicherung – ohne Namen', async () => {
+      let t = 1_000_000;
+      const s = await start(10_000, {}, {
+        now: () => t,
+        version: '0.29.0',
+        healthDetails: () => ({ lastSave: { at: 5, ms: 4.2, bytes: 1234 }, lastBackup: { at: 6, ok: true, name: 'set', error: null } }),
+      });
+      const c = await connect();
+      await c.join('Statusreich');
+      t += 4_000;
+      const res = await get(s.port, '/health?x=1');
+      expect(res.status).toBe(200);
+      expect(res.headers['content-type']).toBe('application/json; charset=utf-8');
+      expect(res.headers['cache-control']).toBe('no-store');
+      expect(JSON.parse(res.body)).toEqual({
+        status: 'ok',
+        version: '0.29.0',
+        protocol: PROTOCOL_VERSION,
+        tick: 0,
+        tickSeconds: 10,
+        lastTickSecondsAgo: 4,
+        players: 1,
+        connections: 1,
+        uptimeSeconds: 4,
+        lastSave: { at: 5, ms: 4.2, bytes: 1234 },
+        lastBackup: { at: 6, ok: true, name: 'set', error: null },
+      });
+      expect(res.body).not.toContain('Statusreich');
+      // HEAD: nur Kopfzeilen; andere Methoden und Pfade wie bisher
+      const head = await get(s.port, '/health', 'HEAD');
+      expect(head.status).toBe(200);
+      expect(head.body).toBe('');
+      expect((await get(s.port, '/health', 'POST')).status).toBe(426);
+      expect((await get(s.port, '/healthz')).status).toBe(426);
+    });
+
+    it('hängt der Tick, antwortet sie mit 503; ein Tick, der nur Fehler wirft, zählt nicht', async () => {
+      let t = 1_000_000;
+      const s = await start(10_000, {}, { now: () => t, healthStallTicks: 3 });
+      t += 30_000;
+      expect((await get(s.port, '/health')).status).toBe(200);
+      t += 1;
+      const stalled = await get(s.port, '/health');
+      expect(stalled.status).toBe(503);
+      expect(JSON.parse(stalled.body)).toMatchObject({ status: 'stalled', version: 'unknown', lastTickSecondsAgo: 30, lastSave: null, lastBackup: null });
+      // erfolgreicher Tick: wieder in Ordnung
+      s.tickNow();
+      expect(JSON.parse((await get(s.port, '/health')).body)).toMatchObject({ status: 'ok', tick: 1, lastTickSecondsAgo: 0 });
+      // kaputter Tick: der Server läuft weiter, die Statusabfrage merkt es
+      room!.tick = () => {
+        throw new Error('kaputt');
+      };
+      t += 31_000;
+      s.tickNow();
+      expect(JSON.parse((await get(s.port, '/health')).body)).toMatchObject({ status: 'stalled', tick: 1 });
+    });
+  });
+
   it('läuft mit Zertifikat als wss://', async () => {
     const fixture = (name: string) => readFileSync(join(import.meta.dirname, 'fixtures', name));
     const cert = fixture('test-cert.pem');

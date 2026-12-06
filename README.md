@@ -25,6 +25,7 @@ The idea comes from classic browser games of the early 2000s. Names, texts and g
 - **AI opponents** with a profile per race
 - **Online games** on your own server, with chat and an admin view for the game admin
 - **Coming back:** a "While you were away" summary after a few ticks, and the number of new attacks in the browser tab title
+- **Operations:** automatic backups of the game and databases, and a `/health` status check for monitoring
 - **In-game feedback:** players send bugs and ideas from single-player or online; the admin view and `npm run feedback` list them
 - **Charts:** history of your own empire (points, rank, quadrants, resources), market price history and an empire treemap in the ranking
 - **Onboarding:**
@@ -96,6 +97,11 @@ The server is configured through environment variables. The full list is in [`ap
 | `ACCOUNTS_PER_IP_PER_HOUR` / `LOGIN_ATTEMPTS_PER_IP_PER_HOUR` | `5` / `20` | new accounts and failed logins per IP address |
 | `FEEDBACK_FILE` | `data/feedback.db` | SQLite database with player feedback |
 | `FEEDBACK_PER_IP_PER_HOUR` / `FEEDBACK_PER_HOUR` | `5` / `30` | feedback messages per IP address and in total |
+| `BACKUP_DIR` | `backups` next to `DATA_FILE` | folder for backup sets |
+| `BACKUP_INTERVAL_MINUTES` | `60` | minutes between automatic backups; `0` turns them off (also the one on start) |
+| `BACKUP_KEEP` | `48` | newest backup sets to keep |
+| `HEALTH_STALL_TICKS` | `3` | `/health` reports `stalled` after this many tick intervals without a successful tick |
+| `SAVE_WARN_MS` | `250` | log a warning when saving the game takes longer |
 
 Connection and message limits can also be set. They are described in `config.ts` and `security.ts`.
 
@@ -120,6 +126,39 @@ npm run feedback -- read <id|all>   # mark as read up to id, or everything
 ```
 
 Feedback keeps the username and empire for online players. When an account is deleted, its feedback stays without a name and is part of the account's data download.
+
+#### Backups
+
+The server backs up on start and then every `BACKUP_INTERVAL_MINUTES`. Each backup is a folder in `BACKUP_DIR` named after the time (UTC) and tick, e.g. `2026-12-06T04-30-00Z-tick1234`. It contains:
+- `game.json`: the game from memory
+- `accounts.db`, `feedback.db`: consistent copies of the databases
+
+The newest `BACKUP_KEEP` sets are kept. Older sets are deleted, but only folders with this naming scheme: other files in the folder stay. Backups contain password and session hashes, so keep the folder as private as `data/`.
+
+```sh
+npm run backup            # back up now (also while the server is running)
+npm run backup -- list    # list backup sets, newest first
+```
+
+To restore a set:
+1. Stop the server.
+2. Copy the files of the set over `DATA_FILE`, `ACCOUNTS_FILE` and `FEEDBACK_FILE`, and delete any `accounts.db-wal`/`-shm` and `feedback.db-wal`/`-shm` files next to them.
+3. Start the server.
+
+Players lose everything that happened after the backup.
+
+#### Status check
+
+`GET /health` on the server port returns JSON for an external monitor:
+- version, protocol, tick, seconds since the last tick
+- players and connections, uptime
+- the last save (duration, size) and the last backup (time, success)
+
+It contains no names or IP addresses. If no tick succeeded for `HEALTH_STALL_TICKS` tick intervals, it answers with HTTP 503 and `"status": "stalled"`.
+
+```sh
+curl http://localhost:8787/health
+```
 
 ### Production build
 

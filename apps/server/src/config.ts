@@ -1,4 +1,5 @@
 /** Serverkonfiguration aus Umgebungsvariablen (mit Standardwerten). */
+import { dirname, join } from 'node:path';
 import { normalizeUsername } from '@quadrant-reign/game-core';
 import { DEFAULT_SECURITY, type OriginPolicy, type SecurityOptions } from './security';
 
@@ -35,6 +36,16 @@ export interface ServerConfig {
   adminLogSize: number;
   /** null = unverschlüsselt (ws://), z. B. hinter einem Reverse-Proxy mit TLS */
   tls: TlsFiles | null;
+  /** Ordner der Sicherungen; null = `backups` neben DATA_FILE */
+  backupDir: string | null;
+  /** Abstand automatischer Sicherungen; 0 = keine (auch nicht beim Start) */
+  backupIntervalMinutes: number;
+  /** so viele neueste Sicherungssets bleiben erhalten */
+  backupKeep: number;
+  /** /health meldet „stalled“, wenn so viele Tick-Intervalle ohne erfolgreichen Tick vergangen sind */
+  healthStallTicks: number;
+  /** Speichern, das länger dauert, wird als Warnung geloggt */
+  saveWarnMs: number;
   security: SecurityOptions;
 }
 
@@ -55,8 +66,18 @@ export const DEFAULT_CONFIG: ServerConfig = {
   sessionDays: 30,
   adminLogSize: 200,
   tls: null,
+  backupDir: null,
+  backupIntervalMinutes: 60,
+  backupKeep: 48,
+  healthStallTicks: 3,
+  saveWarnMs: 250,
   security: DEFAULT_SECURITY,
 };
+
+/** Ordner der Sicherungen: BACKUP_DIR oder `backups` neben dem Spielstand. */
+export function backupDirFor(config: Pick<ServerConfig, 'backupDir' | 'dataFile'>): string {
+  return config.backupDir ?? join(dirname(config.dataFile), 'backups');
+}
 
 function intFrom(value: string | undefined, fallback: number, min: number, max: number, name: string): number {
   if (value === undefined || value.trim() === '') return fallback;
@@ -149,6 +170,11 @@ export function readConfig(env: Record<string, string | undefined>): ServerConfi
     sessionDays: intFrom(env.SESSION_DAYS, DEFAULT_CONFIG.sessionDays, 1, 3650, 'SESSION_DAYS'),
     adminLogSize: intFrom(env.ADMIN_LOG_SIZE, DEFAULT_CONFIG.adminLogSize, 0, 100_000, 'ADMIN_LOG_SIZE'),
     tls: tlsFrom(env),
+    backupDir: env.BACKUP_DIR?.trim() || DEFAULT_CONFIG.backupDir,
+    backupIntervalMinutes: intFrom(env.BACKUP_INTERVAL_MINUTES, DEFAULT_CONFIG.backupIntervalMinutes, 0, 10_080, 'BACKUP_INTERVAL_MINUTES'),
+    backupKeep: intFrom(env.BACKUP_KEEP, DEFAULT_CONFIG.backupKeep, 1, 10_000, 'BACKUP_KEEP'),
+    healthStallTicks: intFrom(env.HEALTH_STALL_TICKS, DEFAULT_CONFIG.healthStallTicks, 1, 1_000, 'HEALTH_STALL_TICKS'),
+    saveWarnMs: intFrom(env.SAVE_WARN_MS, DEFAULT_CONFIG.saveWarnMs, 1, 600_000, 'SAVE_WARN_MS'),
     security: {
       allowedOrigins: originsFrom(env.ALLOWED_ORIGINS),
       trustProxy: boolFrom(env.TRUST_PROXY, d.trustProxy, 'TRUST_PROXY'),

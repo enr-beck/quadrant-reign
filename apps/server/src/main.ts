@@ -3,10 +3,13 @@
  *   npm run server            (aus dem Wurzelverzeichnis)
  *   npm run accounts -- reset-password <Name>   (Passwort zurücksetzen, siehe accountsCli.ts)
  *   npm run feedback                            (Feedback lesen, siehe feedbackCli.ts)
+ *   npm run backup                              (Sicherung von Hand, siehe backupCli.ts)
+ * Statusabfrage: GET /health (JSON; HTTP 503, wenn der Tick hängt)
  * Umgebungsvariablen (Übersicht in planning/phase-06-server-security.md):
  *   Spiel:      PORT, HOST, TICK_SECONDS, DATA_FILE, AI_OPPONENTS, AI_PER_RACE, MAX_PLAYERS, SEED, CHAT_HISTORY
  *   Konten:     ACCOUNTS_FILE, SESSION_DAYS
  *   Feedback:   FEEDBACK_FILE, FEEDBACK_PER_IP_PER_HOUR, FEEDBACK_PER_HOUR
+ *   Betrieb:    BACKUP_DIR, BACKUP_INTERVAL_MINUTES, BACKUP_KEEP, HEALTH_STALL_TICKS, SAVE_WARN_MS
  *   Admin:      ADMIN_EMPIRES (kommagetrennte Imperiums-IDs, z. B. empire-04), ADMIN_ACCOUNTS (Benutzernamen), ADMIN_LOG_SIZE
  *   Sicherheit: ALLOWED_ORIGINS, TRUST_PROXY, MAX_CONNECTIONS, MAX_CONNECTIONS_PER_IP, MESSAGES_PER_SECOND,
  *               MESSAGE_BURST, NEW_EMPIRES_PER_IP_PER_HOUR, LOGIN_ATTEMPTS_PER_IP_PER_HOUR, ACCOUNTS_PER_IP_PER_HOUR, CHAT_MESSAGES_PER_MINUTE, CHAT_BURST,
@@ -17,19 +20,41 @@ import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { AccountStore, AuthService } from './accounts';
-import { readConfig } from './config';
+import { BackupService, snapshotSource, sqliteSource } from './backup';
+import { backupDirFor, readConfig } from './config';
 import { FeedbackStore } from './feedback';
 import { GameRoom, type RoomOptions } from './room';
-import { startGameServer } from './server';
+import { startGameServer, type SaveStats } from './server';
 import { loadSnapshot, saveSnapshot, setAsideSnapshot } from './storage';
 
 function log(message: string): void {
   console.log(`[${new Date().toISOString()}] ${message}`);
 }
 
+/** Version aus package.json des Servers (für /health und das Startprotokoll) */
+function serverVersion(): string {
+  try {
+    const pkg: unknown = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+    const version = typeof pkg === 'object' && pkg !== null ? (pkg as { version?: unknown }).version : undefined;
+    return typeof version === 'string' ? version : 'unknown';
+  } catch {
+    return 'unknown';
+  }
+}
+
 async function main(): Promise<void> {
   const config = readConfig(process.env);
+  const version = serverVersion();
   const dataFile = resolve(config.dataFile);
+  let lastSave: SaveStats | null = null;
+  /** Speichern mit Messung; zu langsames Speichern landet als Warnung im Log */
+  const save = (r: GameRoom) => {
+    const started = performance.now();
+    const bytes = saveSnapshot(dataFile, r.snapshot());
+    const ms = performance.now() - started;
+    lastSave = { at: Date.now(), ms: Math.round(ms * 10) / 10, bytes };
+    if (ms > config.saveWarnMs) log(`WARNUNG: Speichern dauerte ${Math.round(ms)} ms (${Math.round(bytes / 1024)} KB, Grenze SAVE_WARN_MS=${config.saveWarnMs})`);
+  };
   const roomOptions: RoomOptions = {
     maxPlayers: config.maxPlayers,
     createToken: () => randomBytes(24).toString('base64url'),
@@ -49,13 +74,13 @@ async function main(): Promise<void> {
     }
     const seed = config.seed ?? randomBytes(4).readUInt32LE(0);
     room = GameRoom.create(seed, config.aiOpponents, roomOptions);
-    saveSnapshot(dataFile, room.snapshot());
+    save(room);
     log(`Neue Partie angelegt (Seed ${seed}, ${config.aiOpponents} KI-Gegner)`);
   }
   if (config.aiPerRace > 0) {
     const added = room.ensureAiPerRace(config.aiPerRace);
     if (added.length > 0) {
-      saveSnapshot(dataFile, room.snapshot());
+      save(room);
       log(`KI-Imperien ergänzt (${config.aiPerRace} je Rasse): ${added.map((a) => `${a.name} (${a.empireId}, ${a.race})`).join(', ')}`);
     }
   }
@@ -67,6 +92,24 @@ async function main(): Promise<void> {
   const feedbackFile = resolve(config.feedbackFile);
   const feedback = FeedbackStore.open(feedbackFile);
   log(`Feedback-Datenbank: ${feedbackFile} (${feedback.unreadCount()} ungelesen)`);
+
+  // Sicherungen: beim Start (vor jeder Änderung) und dann im Abstand von BACKUP_INTERVAL_MINUTES
+  const backupDir = resolve(backupDirFor(config));
+  const backups = new BackupService({
+    dir: backupDir,
+    keep: config.backupKeep,
+    sources: () => [snapshotSource(() => room.snapshot()), sqliteSource('accounts.db', accountsFile), sqliteSource('feedback.db', feedbackFile)],
+    tick: () => room.state.tick,
+    log,
+  });
+  let backupTimer: ReturnType<typeof setInterval> | null = null;
+  if (config.backupIntervalMinutes > 0) {
+    log(`Sicherungen: ${backupDir} (alle ${config.backupIntervalMinutes} min, die neuesten ${config.backupKeep} bleiben)`);
+    backups.run();
+    backupTimer = setInterval(() => backups.run(), config.backupIntervalMinutes * 60_000);
+  } else {
+    log('Automatische Sicherungen aus (BACKUP_INTERVAL_MINUTES=0)');
+  }
 
   const { security } = config;
   if (security.allowedOrigins === '*') log('WARNUNG: ALLOWED_ORIGINS=* – jede Webseite darf sich verbinden');
@@ -84,7 +127,10 @@ async function main(): Promise<void> {
     adminAccounts: config.adminAccounts,
     tickIntervalMs: config.tickSeconds * 1000,
     room,
-    onChange: (r) => saveSnapshot(dataFile, r.snapshot()),
+    onChange: save,
+    version,
+    healthStallTicks: config.healthStallTicks,
+    healthDetails: () => ({ lastSave, lastBackup: backups.status() }),
     log,
   });
   if (config.adminAccounts.length > 0) log(`Admin-Konten: ${config.adminAccounts.join(', ')}`);
@@ -94,10 +140,11 @@ async function main(): Promise<void> {
   }
   const scheme = tls ? 'wss' : 'ws';
   const origins = Array.isArray(security.allowedOrigins) ? security.allowedOrigins.join(', ') : security.allowedOrigins;
-  log(`Spielserver läuft auf ${scheme}://${config.host ?? 'localhost'}:${server.port} (Tick alle ${config.tickSeconds} s, erlaubte Origins: ${origins})`);
+  log(`Spielserver ${version} läuft auf ${scheme}://${config.host ?? 'localhost'}:${server.port} (Tick alle ${config.tickSeconds} s, erlaubte Origins: ${origins})`);
 
   const shutdown = () => {
     log('Server wird beendet …');
+    if (backupTimer) clearInterval(backupTimer);
     void server.close().then(() => {
       accounts.close();
       feedback.close();

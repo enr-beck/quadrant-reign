@@ -22,6 +22,7 @@ import {
   type ServerMessage,
 } from '@quadrant-reign/game-core';
 import type { Account, AccountChangeResult, AuthResult, AuthService } from './accounts';
+import type { BackupStatus } from './backup';
 import type { FeedbackStore } from './feedback';
 import type { GameRoom } from './room';
 import {
@@ -43,6 +44,35 @@ export const CLOSE_CODE_POLICY = 1008;
 
 /** So viele neueste Feedback-Einträge bekommt die Admin-Ansicht */
 export const ADMIN_FEEDBACK_LIMIT = 100;
+
+/** Letzte Speicherung des Spielstands (für /health) */
+export interface SaveStats {
+  at: number;
+  ms: number;
+  bytes: number;
+}
+
+/** Was main.ts zu /health beiträgt */
+export interface HealthDetails {
+  lastSave: SaveStats | null;
+  lastBackup: BackupStatus | null;
+}
+
+/** Antwort von GET /health – ohne Namen und IP-Adressen */
+export interface HealthReport {
+  status: 'ok' | 'stalled';
+  version: string;
+  protocol: number;
+  tick: number;
+  tickSeconds: number;
+  /** Sekunden seit dem letzten erfolgreichen Tick (bzw. seit dem Start) */
+  lastTickSecondsAgo: number;
+  players: number;
+  connections: number;
+  uptimeSeconds: number;
+  lastSave: SaveStats | null;
+  lastBackup: BackupStatus | null;
+}
 
 export interface TlsCredentials {
   cert: string | Buffer;
@@ -69,6 +99,12 @@ export interface GameServerOptions {
   adminAccounts?: Iterable<string>;
   /** Wird nach jeder Änderung am Spielstand aufgerufen (Speichern) */
   onChange?: (room: GameRoom) => void;
+  /** Version für /health */
+  version?: string;
+  /** /health meldet „stalled“ nach so vielen Tick-Intervallen ohne erfolgreichen Tick (Standard 3) */
+  healthStallTicks?: number;
+  /** Speicher- und Sicherungsstand für /health */
+  healthDetails?: () => HealthDetails;
   now?: () => number;
   log?: (message: string) => void;
 }
@@ -131,14 +167,52 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
   const feedbackTotal = new SlidingWindowLimiter(security.feedbackPerHour, HOUR_MS);
   const feedback = options.feedback ?? null;
   let nextTickAt = now() + tickIntervalMs;
+  const startedAt = now();
+  /** letzter erfolgreicher Tick; ein Tick, der nur Fehler wirft, zählt nicht */
+  let lastTickAt = startedAt;
+  const stallMs = (options.healthStallTicks ?? 3) * tickIntervalMs;
+
+  function healthReport(): HealthReport {
+    const t = now();
+    const details = options.healthDetails?.() ?? { lastSave: null, lastBackup: null };
+    return {
+      status: t - lastTickAt > stallMs ? 'stalled' : 'ok',
+      version: options.version ?? 'unknown',
+      protocol: PROTOCOL_VERSION,
+      tick: room.state.tick,
+      tickSeconds: tickIntervalMs / 1000,
+      lastTickSecondsAgo: Math.round((t - lastTickAt) / 1000),
+      players: room.playerIds().length,
+      connections: clients.size,
+      uptimeSeconds: Math.round((t - startedAt) / 1000),
+      ...details,
+    };
+  }
   let timer: ReturnType<typeof setTimeout> | null = null;
   let heartbeat: ReturnType<typeof setInterval> | null = null;
 
   const httpServer: HttpServer = options.tls
     ? createHttpsServer({ cert: options.tls.cert, key: options.tls.key })
     : createHttpServer();
-  // Nur WebSocket; normale HTTP-Anfragen bekommen keine Inhalte.
-  httpServer.on('request', (_req, res) => {
+  // Nur WebSocket und die Statusabfrage /health; andere HTTP-Anfragen bekommen keine Inhalte.
+  httpServer.on('request', (req, res) => {
+    let path = '';
+    try {
+      path = new URL(req.url ?? '/', 'http://localhost').pathname;
+    } catch {
+      // ungültige Adresse: wie jede andere Anfrage behandeln
+    }
+    if (path === '/health' && (req.method === 'GET' || req.method === 'HEAD')) {
+      const report = healthReport();
+      const body = JSON.stringify(report);
+      res.writeHead(report.status === 'ok' ? 200 : 503, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Content-Length': Buffer.byteLength(body),
+        'Cache-Control': 'no-store',
+      });
+      res.end(req.method === 'HEAD' ? undefined : body);
+      return;
+    }
     res.writeHead(426, { 'Content-Type': 'text/plain', Upgrade: 'websocket' });
     res.end('WebSocket only\n');
   });
@@ -206,6 +280,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
   function runTick(): void {
     try {
       room.tick();
+      lastTickAt = now();
       onChange(room);
     } catch (error) {
       log(`Fehler im Tick: ${String(error)}`);
