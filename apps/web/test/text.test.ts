@@ -121,6 +121,16 @@ describe('zusammengesetzte Texte', () => {
       CHAT_RATE_LIMITED: true,
       INVALID_CHAT: true,
       NOT_ADMIN: true,
+      INVALID_USERNAME: true,
+      INVALID_PASSWORD: true,
+      USERNAME_TAKEN: true,
+      BAD_CREDENTIALS: true,
+      SESSION_EXPIRED: true,
+      AUTH_RATE_LIMITED: true,
+      ACCOUNT_REQUIRED: true,
+      ALREADY_LINKED: true,
+      ALREADY_AUTHENTICATED: true,
+      AUTH_PENDING: true,
     };
     for (const code of Object.keys(codes)) {
       expect(codeText(DE, code)).not.toBe(code);

@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { parseServerMessage, validateActionInView, type AdminAction, type PlayerAction, type ValidationResult } from '@quadrant-reign/game-core';
+import { parseServerMessage, validateActionInView, type AdminAction, type PlayerAction, type RaceId, type ValidationResult } from '@quadrant-reign/game-core';
 import {
   clearOnlineRecord,
   INITIAL_ONLINE_STATE,
   joinMessage,
   loadOnlineRecord,
+  openingMessage,
   onlineReducer,
   reconnectDelayMs,
   saveOnlineRecord,
@@ -33,11 +34,18 @@ export interface OnlineController {
   state: OnlineState;
   /** gespeicherter Zugang (zum Fortsetzen) */
   savedRecord: OnlineRecord | null;
+  /** Anmelden, Registrieren oder Imperium ohne Konto per Token */
   join: (request: JoinRequest) => void;
-  /** Mit gespeichertem Zugang wieder verbinden */
+  /** Mit gespeichertem Zugang wieder verbinden (Sitzung, sonst Token) */
   resume: () => void;
+  /** Angemeldet ohne Imperium: neues gründen */
+  createEmpire: (name: string, race: RaceId) => void;
+  /** Angemeldet ohne Imperium: das im Browser gespeicherte Imperium ohne Konto übernehmen */
+  linkEmpire: () => void;
   /** Verbindung trennen; der Zugang bleibt zum Fortsetzen gespeichert */
   leave: () => void;
+  /** Sitzung auf dem Server beenden und hier vergessen */
+  logout: () => void;
   /** Gespeicherten Zugang löschen */
   forget: () => void;
 }
@@ -54,14 +62,29 @@ export function useOnlineGame(): OnlineController {
   stateRef.current = state;
   const requestIdRef = useRef(0);
 
+  const savedRef = useRef(savedRecord);
   const storeRecord = useCallback((record: OnlineRecord | null) => {
     const s = browserStorage();
     if (s) {
       if (record) saveOnlineRecord(s, record);
       else clearOnlineRecord(s);
     }
+    savedRef.current = record;
     setSavedRecord(record);
   }, []);
+
+  /** Gespeicherter Zugang für diesen Server (ein Token eines anderen Servers gilt hier nicht). */
+  const recordFor = (url: string): OnlineRecord => {
+    const saved = savedRef.current;
+    const empty: OnlineRecord = { url, active: true, session: null, username: null, token: null, playerId: null, name: null };
+    return saved && saved.url === url ? { ...saved, active: true } : empty;
+  };
+
+  const send = (socket: WebSocket | null, message: unknown): boolean => {
+    if (!socket || socket.readyState !== WebSocket.OPEN) return false;
+    socket.send(JSON.stringify(message));
+    return true;
+  };
 
   /** Öffnet eine Verbindung und tritt mit der aktuellen Beitrittsnachricht bei. */
   const openSocket = useCallback(
@@ -78,7 +101,7 @@ export function useOnlineGame(): OnlineController {
       let joined = false;
 
       socket.onopen = () => {
-        const msg = joinMessage(stateRef.current);
+        const msg = openingMessage(stateRef.current);
         if (msg) socket.send(JSON.stringify(msg));
         else socket.close();
       };
@@ -91,16 +114,36 @@ export function useOnlineGame(): OnlineController {
         }
         const message = parseServerMessage(raw);
         if (!message) return;
+        if (message.type === 'AUTH_OK') {
+          const record = recordFor(url);
+          storeRecord({ ...record, session: message.session, username: message.username, name: message.empireName ?? record.name });
+          // Das Konto hat ein Imperium: gleich beitreten
+          if (message.empireId !== null) socket.send(JSON.stringify(joinMessage({})));
+        }
         if (message.type === 'WELCOME') {
           joined = true;
-          storeRecord({ url, token: message.token, playerId: message.playerId, name: message.view.self.name, active: true });
+          const record = recordFor(url);
+          const name = message.view.self.name;
+          if (message.username === null) {
+            storeRecord({ ...record, token: message.token ?? record.token, playerId: message.playerId, name });
+          } else {
+            // Verknüpftes Token-Imperium wird nicht mehr gebraucht
+            const linked = record.playerId === message.playerId;
+            storeRecord({ ...record, username: message.username, name, ...(linked ? { token: null, playerId: null } : {}) });
+          }
         }
-        if (message.type === 'ERROR' && !joined) {
-          if (message.code === 'UNKNOWN_TOKEN') storeRecord(null);
+        const authenticated = stateRef.current.phase === 'authenticated';
+        if (message.type === 'ERROR' && !joined && !authenticated) {
+          const record = savedRef.current;
+          if (record && message.code === 'UNKNOWN_TOKEN') storeRecord(record.session ? { ...record, token: null, playerId: null } : null);
+          if (record && message.code === 'SESSION_EXPIRED') {
+            storeRecord(record.token ? { ...record, session: null, username: null, active: false } : null);
+          }
           socketRef.current = null; // Schließen nicht als Verbindungsabbruch werten
           socket.close();
         }
         dispatchEvent({ type: 'message', message, receivedAt: Date.now() });
+        stateRef.current = onlineReducer(stateRef.current, { type: 'message', message, receivedAt: Date.now() });
       };
       socket.onclose = (ev) => {
         if (socketRef.current !== socket) return;
@@ -122,16 +165,58 @@ export function useOnlineGame(): OnlineController {
   );
 
   const resume = useCallback(() => {
-    if (savedRecord) join({ url: savedRecord.url, token: savedRecord.token });
-  }, [join, savedRecord]);
+    const record = savedRef.current;
+    if (record?.session) join({ url: record.url, session: record.session });
+    else if (record?.token) join({ url: record.url, token: record.token });
+  }, [join]);
+
+  const createEmpire = useCallback((name: string, race: RaceId) => {
+    send(socketRef.current, joinMessage({ name, race }));
+  }, []);
+
+  const linkEmpire = useCallback(() => {
+    const token = savedRef.current?.token;
+    if (token) send(socketRef.current, joinMessage({ token }));
+  }, []);
 
   const leave = useCallback(() => {
     const socket = socketRef.current;
     socketRef.current = null;
     socket?.close();
-    if (savedRecord) storeRecord({ ...savedRecord, active: false });
+    const record = savedRef.current;
+    if (record) storeRecord({ ...record, active: false });
     dispatchEvent({ type: 'leave' });
-  }, [savedRecord, storeRecord]);
+    stateRef.current = INITIAL_ONLINE_STATE;
+  }, [storeRecord]);
+
+  const logout = useCallback(() => {
+    const record = savedRef.current;
+    const socket = socketRef.current;
+    socketRef.current = null;
+    // Bestehende Verbindung: der Server löscht die Sitzung und schließt. Sonst kurz verbinden, um sie zu löschen.
+    if (socket && socket.readyState === WebSocket.OPEN && stateRef.current.session) {
+      socket.send(JSON.stringify({ type: 'LOGOUT' }));
+    } else {
+      socket?.close();
+      if (record?.session) {
+        try {
+          const once = new WebSocket(record.url);
+          const session = record.session;
+          once.onopen = () => once.send(JSON.stringify(openingMessage({ ...INITIAL_ONLINE_STATE, session })));
+          once.onmessage = () => {
+            once.send(JSON.stringify({ type: 'LOGOUT' }));
+            once.close();
+          };
+        } catch {
+          // Server nicht erreichbar: die Sitzung läuft dort von selbst ab
+        }
+      }
+    }
+    // Ein Imperium ohne Konto bleibt zum Fortsetzen gespeichert
+    storeRecord(record?.token ? { ...record, session: null, username: null, active: false } : null);
+    dispatchEvent({ type: 'leave' });
+    stateRef.current = INITIAL_ONLINE_STATE;
+  }, [storeRecord]);
 
   const forget = useCallback(() => storeRecord(null), [storeRecord]);
 
@@ -141,7 +226,8 @@ export function useOnlineGame(): OnlineController {
   const initialRecord = useRef(savedRecord);
   useEffect(() => {
     const record = initialRecord.current;
-    if (record?.active) join({ url: record.url, token: record.token });
+    if (record?.active && record.session) join({ url: record.url, session: record.session });
+    else if (record?.active && record.token) join({ url: record.url, token: record.token });
     return () => {
       const socket = socketRef.current;
       socketRef.current = null;
@@ -257,5 +343,5 @@ export function useOnlineGame(): OnlineController {
     [live, state, check, dispatch, dismissNotice, chat, admin],
   );
 
-  return { game, state, savedRecord, join, resume, leave, forget };
+  return { game, state, savedRecord, join, resume, createEmpire, linkEmpire, leave, logout, forget };
 }

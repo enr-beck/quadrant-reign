@@ -6,7 +6,7 @@ import { MAX_EMPIRE_NAME_LENGTH } from './constants';
 import type { AdminAction, AdminEmpireChanges, AdminLogEntry, AdminView, EmpireId, PlayerAction, PlayerView, RaceId, ShipCounts, ValidationResult } from './types';
 
 /** Wird bei inkompatiblen Änderungen am Protokoll oder an der PlayerView erhöht. */
-export const PROTOCOL_VERSION = 4;
+export const PROTOCOL_VERSION = 5;
 
 /** Längste Chatnachricht in Zeichen (nach dem Bereinigen). */
 export const MAX_CHAT_MESSAGE_LENGTH = 300;
@@ -22,6 +22,36 @@ export interface ChatMessage {
   sentAt: number;
 }
 
+// ---------------------------------------------------------------------------
+// Konten (Grenzen teilen sich Web und Server; keine Spielregel)
+// ---------------------------------------------------------------------------
+
+export const USERNAME_MIN_LENGTH = 3;
+export const USERNAME_MAX_LENGTH = 20;
+export const PASSWORD_MIN_LENGTH = 8;
+export const PASSWORD_MAX_LENGTH = 200;
+
+/** Buchstaben, Ziffern, Unterstrich und Bindestrich */
+const USERNAME_PATTERN = /^[\p{L}\p{N}_-]+$/u;
+
+/** Bereinigt einen Benutzernamen (NFC, ohne Leerraum am Rand); null, wenn er die Regeln nicht erfüllt. */
+export function normalizeUsername(name: string): string | null {
+  const cleaned = name.normalize('NFC').trim();
+  const length = [...cleaned].length;
+  if (length < USERNAME_MIN_LENGTH || length > USERNAME_MAX_LENGTH || !USERNAME_PATTERN.test(cleaned)) return null;
+  return cleaned;
+}
+
+/** Schlüssel für die Eindeutigkeit: Groß-/Kleinschreibung spielt keine Rolle. */
+export function usernameKey(name: string): string {
+  return name.normalize('NFC').trim().toLowerCase();
+}
+
+export function isValidPassword(password: string): boolean {
+  const length = [...password].length;
+  return length >= PASSWORD_MIN_LENGTH && length <= PASSWORD_MAX_LENGTH;
+}
+
 /** WebSocket-Close-Code: dasselbe Imperium wurde in einer anderen Verbindung übernommen. */
 export const CLOSE_CODE_REPLACED = 4000;
 
@@ -29,9 +59,22 @@ export const CLOSE_CODE_REPLACED = 4000;
 // Client → Server
 // ---------------------------------------------------------------------------
 
+/** Anmeldung: neues Konto, Benutzername und Passwort oder gespeicherte Sitzung. */
+export type AuthRequest =
+  | { mode: 'login' | 'register'; username: string; password: string }
+  | { mode: 'session'; session: string };
+
 export type ClientMessage =
-  /** Beitreten; mit `token` wird ein bestehendes Imperium übernommen (Name/Rasse werden dann ignoriert). */
+  /** Anmelden vor dem Beitritt; Antwort AUTH_OK oder ERROR. */
+  | ({ type: 'AUTH'; protocol: number } & AuthRequest)
+  /**
+   * Beitreten. Ohne Anmeldung nur mit `token` (bestehendes Imperium ohne Konto).
+   * Angemeldet: Das Imperium des Kontos wird übernommen; hat das Konto keins, verknüpft `token` ein
+   * bestehendes Imperium, sonst legen Name und Rasse ein neues an.
+   */
   | { type: 'JOIN'; protocol: number; name: string; race: RaceId; token?: string }
+  /** Sitzung beenden; der Server löscht sie und schließt die Verbindung. */
+  | { type: 'LOGOUT' }
   /** `action.empireId` wird vom Server durch das Imperium der Verbindung ersetzt. */
   | { type: 'ACTION'; requestId: number; action: PlayerAction }
   /** Chatnachricht an alle Spieler der Partie; der Server bereinigt den Text. */
@@ -60,21 +103,46 @@ export type ProtocolErrorCode =
   /** Chatnachricht leer oder zu lang */
   | 'INVALID_CHAT'
   /** Admin-Nachricht ohne Admin-Recht */
-  | 'NOT_ADMIN';
+  | 'NOT_ADMIN'
+  /** Benutzername erfüllt die Regeln nicht */
+  | 'INVALID_USERNAME'
+  /** Passwort zu kurz oder zu lang */
+  | 'INVALID_PASSWORD'
+  | 'USERNAME_TAKEN'
+  /** Benutzername oder Passwort falsch (bewusst ohne Unterscheidung) */
+  | 'BAD_CREDENTIALS'
+  /** gespeicherte Sitzung abgelaufen oder abgemeldet */
+  | 'SESSION_EXPIRED'
+  /** zu viele Anmeldeversuche oder neue Konten von dieser Adresse */
+  | 'AUTH_RATE_LIMITED'
+  /** neues Imperium nur mit Konto */
+  | 'ACCOUNT_REQUIRED'
+  /** das Imperium gehört schon einem Konto */
+  | 'ALREADY_LINKED'
+  | 'ALREADY_AUTHENTICATED'
+  /** eine Anmeldung dieser Verbindung wird noch geprüft */
+  | 'AUTH_PENDING';
 
 export type ServerMessage =
   | {
       type: 'WELCOME';
       playerId: EmpireId;
-      /** Geheimnis zum Wiederverbinden – nur dieser Client kennt es */
-      token: string;
+      /** Geheimnis zum Wiederverbinden – nur bei Imperien ohne Konto */
+      token?: string;
+      /** angemeldetes Konto oder null (Imperium ohne Konto) */
+      username: string | null;
       view: PlayerView;
       tickIntervalMs: number;
       /** Millisekunden bis zum nächsten Tick (relativ, damit Uhrabweichungen keine Rolle spielen) */
       msUntilNextTick: number;
-      /** Verbindung hat Admin-Rechte (Serverkonfiguration ADMIN_EMPIRES) */
+      /** Verbindung hat Admin-Rechte (Serverkonfiguration ADMIN_EMPIRES bzw. ADMIN_ACCOUNTS) */
       admin: boolean;
     }
+  /**
+   * Anmeldung erfolgreich. `session` ist das Geheimnis für spätere Anmeldungen (ersetzt das Passwort);
+   * `empireId` ist das Imperium des Kontos in dieser Partie oder null.
+   */
+  | { type: 'AUTH_OK'; username: string; session: string; empireId: EmpireId | null; empireName: string | null }
   | { type: 'TICK_UPDATE'; view: PlayerView; msUntilNextTick: number }
   | { type: 'STATE_UPDATE'; view: PlayerView }
   | { type: 'ACTION_RESULT'; requestId: number; result: ValidationResult }
@@ -231,6 +299,18 @@ export function parseClientMessage(value: unknown): ClientMessage | null {
       const action = parseAction(value.action);
       return action ? { type: 'ACTION', requestId: value.requestId, action } : null;
     }
+    case 'AUTH': {
+      if (!isFiniteNumber(value.protocol)) return null;
+      if (value.mode === 'session') {
+        return isString(value.session) ? { type: 'AUTH', protocol: value.protocol, mode: 'session', session: value.session } : null;
+      }
+      if ((value.mode === 'login' || value.mode === 'register') && isString(value.username) && isString(value.password)) {
+        return { type: 'AUTH', protocol: value.protocol, mode: value.mode, username: value.username, password: value.password };
+      }
+      return null;
+    }
+    case 'LOGOUT':
+      return { type: 'LOGOUT' };
     case 'CHAT_SEND':
       return isString(value.text) ? { type: 'CHAT_SEND', text: value.text } : null;
     case 'ADMIN_ACTION': {
@@ -246,6 +326,6 @@ export function parseClientMessage(value: unknown): ClientMessage | null {
 /** Liest eine Server-Nachricht (Client-Seite); prüft nur den Typ, der Server gilt als vertrauenswürdig. */
 export function parseServerMessage(value: unknown): ServerMessage | null {
   if (!isRecord(value) || !isString(value.type)) return null;
-  const known = ['WELCOME', 'TICK_UPDATE', 'STATE_UPDATE', 'ACTION_RESULT', 'ERROR', 'CHAT_HISTORY', 'CHAT_MESSAGE', 'ADMIN_STATE', 'ADMIN_RESULT'];
+  const known = ['AUTH_OK', 'WELCOME', 'TICK_UPDATE', 'STATE_UPDATE', 'ACTION_RESULT', 'ERROR', 'CHAT_HISTORY', 'CHAT_MESSAGE', 'ADMIN_STATE', 'ADMIN_RESULT'];
   return known.includes(value.type) ? (value as unknown as ServerMessage) : null;
 }

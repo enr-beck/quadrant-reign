@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { validateAction } from '../src/actions';
 import { MAX_EMPIRE_NAME_LENGTH } from '../src/constants';
 import {
+  isValidPassword,
   MAX_CHAT_MESSAGE_LENGTH,
+  normalizeUsername,
+  usernameKey,
   normalizeChatText,
   normalizeEmpireName,
   parseAction,
@@ -215,5 +218,42 @@ describe('Admin-Nachrichten', () => {
   it('Server-Nachrichten ADMIN_STATE und ADMIN_RESULT sind bekannt', () => {
     expect(parseServerMessage({ type: 'ADMIN_STATE', admin: { tick: 1, empires: [] } })).not.toBeNull();
     expect(parseServerMessage({ type: 'ADMIN_RESULT', requestId: 1, result: { ok: true } })).not.toBeNull();
+  });
+});
+
+describe('Konten: Anmeldenachrichten und Regeln', () => {
+  it('AUTH mit Benutzername und Passwort oder mit Sitzung', () => {
+    const login = { type: 'AUTH', protocol: PROTOCOL_VERSION, mode: 'login', username: 'Cap', password: 'geheim123' };
+    expect(parseClientMessage({ ...login, extra: 1 })).toEqual(login);
+    expect(parseClientMessage({ ...login, mode: 'register' })).toEqual({ ...login, mode: 'register' });
+    const session = { type: 'AUTH', protocol: PROTOCOL_VERSION, mode: 'session', session: 'abc' };
+    expect(parseClientMessage({ ...session, password: 'x' })).toEqual(session);
+    expect(parseClientMessage({ ...login, mode: 'admin' })).toBeNull();
+    expect(parseClientMessage({ ...login, password: 5 })).toBeNull();
+    expect(parseClientMessage({ ...session, session: null })).toBeNull();
+    expect(parseClientMessage({ ...login, protocol: '5' })).toBeNull();
+    expect(parseClientMessage({ type: 'LOGOUT', extra: 1 })).toEqual({ type: 'LOGOUT' });
+  });
+
+  it('AUTH_OK ist eine bekannte Server-Nachricht', () => {
+    const msg = { type: 'AUTH_OK', username: 'Cap', session: 's', empireId: null, empireName: null };
+    expect(parseServerMessage(msg)).toEqual(msg);
+  });
+
+  it('Benutzernamen: 3–20 Buchstaben, Ziffern, _ und -; Schlüssel ohne Groß-/Kleinschreibung', () => {
+    expect(normalizeUsername('  Cap ')).toBe('Cap');
+    expect(normalizeUsername('Jürgen_92-x')).toBe('Jürgen_92-x');
+    expect(normalizeUsername('Jürgen')).toBe('Jürgen'); // NFC
+    for (const bad of ['ab', 'a'.repeat(21), 'mit Leerzeichen', 'x@y', '<b>bold</b>', '']) expect(normalizeUsername(bad), bad).toBeNull();
+    expect(normalizeUsername('a'.repeat(20))).not.toBeNull();
+    expect(usernameKey('Cap')).toBe(usernameKey(' cAP '));
+    expect(usernameKey('Jürgen')).toBe(usernameKey('JÜRGEN'));
+  });
+
+  it('Passwörter: 8 bis 200 Zeichen', () => {
+    expect(isValidPassword('1234567')).toBe(false);
+    expect(isValidPassword('12345678')).toBe(true);
+    expect(isValidPassword('x'.repeat(200))).toBe(true);
+    expect(isValidPassword('x'.repeat(201))).toBe(false);
   });
 });

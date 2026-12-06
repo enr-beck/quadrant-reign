@@ -1,6 +1,7 @@
 /**
  * WebSocket-Transport: verbindet Clients mit dem GameRoom, taktet die Ticks und verteilt Sichten.
- * Schutzmaßnahmen (Origin, Verbindungs- und Nachrichtenlimits, Beitrittslimit, Heartbeat) greifen hier;
+ * Anmeldung mit Konto (AUTH) vor dem Beitritt; Konten und Sitzungen verwaltet accounts.ts.
+ * Schutzmaßnahmen (Origin, Verbindungs- und Nachrichtenlimits, Beitritts- und Anmeldelimits, Heartbeat) greifen hier;
  * die Bausteine dafür liegen in security.ts.
  */
 import { createServer as createHttpServer, type IncomingMessage, type Server as HttpServer } from 'node:http';
@@ -11,11 +12,13 @@ import {
   CLOSE_CODE_REPLACED,
   parseClientMessage,
   PROTOCOL_VERSION,
+  usernameKey,
   type ClientMessage,
   type EmpireId,
   type ProtocolErrorCode,
   type ServerMessage,
 } from '@quadrant-reign/game-core';
+import type { Account, AuthResult, AuthService } from './accounts';
 import type { GameRoom } from './room';
 import {
   clientIp,
@@ -49,8 +52,12 @@ export interface GameServerOptions {
   tickIntervalMs: number;
   room: GameRoom;
   security?: Partial<SecurityOptions>;
+  /** Konten und Sitzungen */
+  auth: AuthService;
   /** Imperien mit Admin-Rechten; ohne Angabe keine */
   adminEmpires?: Iterable<EmpireId>;
+  /** Konten (Benutzernamen) mit Admin-Rechten; ohne Angabe keine */
+  adminAccounts?: Iterable<string>;
   /** Wird nach jeder Änderung am Spielstand aufgerufen (Speichern) */
   onChange?: (room: GameRoom) => void;
   now?: () => number;
@@ -70,6 +77,11 @@ export interface GameServer {
 interface Connection {
   /** null = noch nicht beigetreten */
   empireId: EmpireId | null;
+  /** angemeldetes Konto und seine Sitzung; null = ohne Konto */
+  account: Account | null;
+  session: string | null;
+  /** eine Anmeldung wird gerade geprüft (scrypt läuft asynchron) */
+  authPending: boolean;
   ip: string;
   bucket: TokenBucket;
   /** eigene, strengere Grenze für Chatnachrichten */
@@ -93,12 +105,18 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
   const now = options.now ?? Date.now;
   const log = options.log ?? (() => {});
   const onChange = options.onChange ?? (() => {});
+  const { auth } = options;
   const adminEmpires = new Set(options.adminEmpires ?? []);
-  const isAdmin = (empireId: EmpireId | null): empireId is EmpireId => empireId !== null && adminEmpires.has(empireId);
+  const adminAccounts = new Set([...(options.adminAccounts ?? [])].map(usernameKey));
+  /** Admin ist ein beigetretenes Imperium aus ADMIN_EMPIRES oder ein Konto aus ADMIN_ACCOUNTS. */
+  const isAdmin = (conn: Connection): boolean =>
+    conn.empireId !== null && (adminEmpires.has(conn.empireId) || (conn.account !== null && adminAccounts.has(usernameKey(conn.account.username))));
 
   const clients = new Map<WebSocket, Connection>();
   const connections = new ConnectionCounter();
   const newEmpires = new SlidingWindowLimiter(security.newEmpiresPerIpPerHour, HOUR_MS);
+  const failedLogins = new SlidingWindowLimiter(security.loginAttemptsPerIpPerHour, HOUR_MS);
+  const newAccounts = new SlidingWindowLimiter(security.accountsPerIpPerHour, HOUR_MS);
   let nextTickAt = now() + tickIntervalMs;
   let timer: ReturnType<typeof setTimeout> | null = null;
   let heartbeat: ReturnType<typeof setInterval> | null = null;
@@ -151,7 +169,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     let admin: ReturnType<GameRoom['adminView']> | null = null;
     let log: ReturnType<GameRoom['adminLog']> | null = null;
     for (const [socket, conn] of clients) {
-      if (!isAdmin(conn.empireId)) continue;
+      if (!isAdmin(conn)) continue;
       admin ??= room.adminView();
       log ??= room.adminLog();
       send(socket, { type: 'ADMIN_STATE', admin, log });
@@ -184,12 +202,17 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
   function handleJoin(socket: WebSocket, conn: Connection, msg: Extract<ClientMessage, { type: 'JOIN' }>): void {
     if (conn.empireId !== null) return sendError(socket, 'ALREADY_JOINED');
     if (msg.protocol !== PROTOCOL_VERSION) return sendError(socket, 'PROTOCOL_MISMATCH');
-    // Neue Imperien sind pro Adresse begrenzt; Wiederverbinden mit Token nicht.
-    if (msg.token === undefined && !newEmpires.allows(conn.ip, now())) {
+    if (conn.authPending) return sendError(socket, 'AUTH_PENDING');
+    const account = conn.account;
+    // Ohne Konto nur noch Wiederverbinden mit Token; neue Imperien brauchen ein Konto.
+    if (!account && msg.token === undefined) return sendError(socket, 'ACCOUNT_REQUIRED');
+    // Neue Imperien sind pro Adresse begrenzt; Wiederverbinden und Verknüpfen nicht.
+    const creates = account !== null && msg.token === undefined && room.accountEmpire(account.id) === null;
+    if (creates && !newEmpires.allows(conn.ip, now())) {
       log(`Beitritt abgelehnt (zu viele neue Imperien): ${conn.ip}`);
       return sendError(socket, 'TOO_MANY_EMPIRES');
     }
-    const result = room.join(msg.name, msg.race, msg.token);
+    const result = account ? room.joinAccount(account.id, msg.name, msg.race, msg.token) : room.join(msg.name, msg.race, msg.token);
     if (!result.ok) return sendError(socket, result.code);
     if (!result.rejoined) newEmpires.record(conn.ip, now());
 
@@ -206,16 +229,21 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     send(socket, {
       type: 'WELCOME',
       playerId: result.empireId,
-      token: result.token,
+      ...(result.token !== undefined ? { token: result.token } : {}),
+      username: account?.username ?? null,
       view: room.view(result.empireId),
       tickIntervalMs,
       msUntilNextTick: Math.max(0, nextTickAt - now()),
-      admin: isAdmin(result.empireId),
+      admin: isAdmin(conn),
     });
     send(socket, { type: 'CHAT_HISTORY', messages: room.chatHistory() });
-    if (isAdmin(result.empireId)) send(socket, { type: 'ADMIN_STATE', admin: room.adminView(), log: room.adminLog() });
+    if (isAdmin(conn)) send(socket, { type: 'ADMIN_STATE', admin: room.adminView(), log: room.adminLog() });
+    if (result.linked) {
+      log(`Verknüpft: ${result.empireId} mit Konto ${account?.username ?? '?'}`);
+      onChange(room);
+    }
     if (!result.rejoined) {
-      log(`Beitritt: ${result.empireId}`);
+      log(`Beitritt: ${result.empireId}${account ? ` (Konto ${account.username})` : ''}`);
       onChange(room);
       // Das neue Imperium erscheint bei allen anderen in der Galaxie.
       broadcast((id) => ({ type: 'STATE_UPDATE', view: room.view(id) }), socket);
@@ -244,7 +272,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
   function handleAdmin(socket: WebSocket, conn: Connection, msg: Extract<ClientMessage, { type: 'ADMIN_ACTION' }>): void {
     const empireId = conn.empireId;
     if (empireId === null) return sendError(socket, 'NOT_JOINED');
-    if (!isAdmin(empireId)) {
+    if (!isAdmin(conn)) {
       log(`Admin-Aktion abgelehnt (kein Admin): ${empireId} (${conn.ip})`);
       return sendError(socket, 'NOT_ADMIN');
     }
@@ -265,6 +293,59 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     }
   }
 
+  /** Anmeldung vor dem Beitritt; Passwörter werden asynchron geprüft. */
+  async function handleAuth(socket: WebSocket, conn: Connection, msg: Extract<ClientMessage, { type: 'AUTH' }>): Promise<void> {
+    if (conn.authPending) return sendError(socket, 'AUTH_PENDING');
+    if (conn.account !== null || conn.empireId !== null) return sendError(socket, 'ALREADY_AUTHENTICATED');
+    if (msg.protocol !== PROTOCOL_VERSION) return sendError(socket, 'PROTOCOL_MISMATCH');
+    const at = now();
+    let result: AuthResult;
+    if (msg.mode === 'session') {
+      result = auth.resume(msg.session, at);
+    } else {
+      const limiter = msg.mode === 'register' ? newAccounts : failedLogins;
+      if (!limiter.allows(conn.ip, at)) {
+        log(`Anmeldung abgelehnt (zu viele Versuche): ${conn.ip}`);
+        return sendError(socket, 'AUTH_RATE_LIMITED');
+      }
+      conn.authPending = true;
+      try {
+        result = msg.mode === 'register' ? await auth.register(msg.username, msg.password, at) : await auth.login(msg.username, msg.password, at);
+      } catch (error) {
+        log(`Fehler bei der Anmeldung: ${String(error)}`);
+        result = { ok: false, code: 'BAD_CREDENTIALS' };
+      } finally {
+        conn.authPending = false;
+      }
+      if (msg.mode === 'register' ? result.ok : !result.ok) limiter.record(conn.ip, now());
+    }
+    // Verbindung inzwischen geschlossen: Sitzung wird trotzdem gespeichert, der Client meldet sich neu an
+    if (!clients.has(socket)) return;
+    if (!result.ok) return sendError(socket, result.code);
+    conn.account = result.account;
+    conn.session = result.session;
+    // Angemeldete Verbindungen dürfen sich Zeit lassen (z. B. Imperium gründen)
+    if (conn.joinTimer) clearTimeout(conn.joinTimer);
+    conn.joinTimer = null;
+    if (msg.mode === 'register') log(`Neues Konto: ${result.account.username} (${conn.ip})`);
+    const empireId = room.accountEmpire(result.account.id);
+    send(socket, {
+      type: 'AUTH_OK',
+      username: result.account.username,
+      session: result.session,
+      empireId,
+      empireName: empireId === null ? null : (room.state.empires[empireId]?.name ?? null),
+    });
+  }
+
+  function handleLogout(socket: WebSocket, conn: Connection): void {
+    if (conn.session !== null) auth.logout(conn.session);
+    conn.account = null;
+    conn.session = null;
+    conn.empireId = null;
+    socket.close(1000, 'logout');
+  }
+
   function handleChat(socket: WebSocket, conn: Connection, msg: Extract<ClientMessage, { type: 'CHAT_SEND' }>): void {
     const empireId = conn.empireId;
     if (empireId === null) return sendError(socket, 'NOT_JOINED');
@@ -278,6 +359,9 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
   function onConnection(socket: WebSocket, ip: string): void {
     const conn: Connection = {
       empireId: null,
+      account: null,
+      session: null,
+      authPending: false,
       ip,
       bucket: new TokenBucket(security.messagesPerSecond, security.messageBurst, now()),
       chatBucket: new TokenBucket(security.chatMessagesPerMinute / 60, security.chatBurst, now()),
@@ -316,7 +400,9 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
       }
       const msg = parseClientMessage(parsed);
       if (!msg) return sendError(socket, 'INVALID_MESSAGE');
-      if (msg.type === 'JOIN') handleJoin(socket, conn, msg);
+      if (msg.type === 'AUTH') void handleAuth(socket, conn, msg);
+      else if (msg.type === 'LOGOUT') handleLogout(socket, conn);
+      else if (msg.type === 'JOIN') handleJoin(socket, conn, msg);
       else if (msg.type === 'CHAT_SEND') handleChat(socket, conn, msg);
       else if (msg.type === 'ADMIN_ACTION') handleAdmin(socket, conn, msg);
       else handleAction(socket, conn, msg);

@@ -4,6 +4,7 @@ import { request } from 'node:http';
 import { join } from 'node:path';
 import { WebSocket, type ClientOptions } from 'ws';
 import { CLOSE_CODE_REPLACED, PROTOCOL_VERSION, type ServerMessage } from '@quadrant-reign/game-core';
+import { AccountStore, AuthService } from '../src/accounts';
 import { GameRoom } from '../src/room';
 import type { SecurityOptions } from '../src/security';
 import { CLOSE_CODE_POLICY, MAX_MESSAGE_BYTES, startGameServer, type GameServer, type GameServerOptions } from '../src/server';
@@ -56,7 +57,42 @@ class Client {
     });
   }
 
+  /** Sitzung nach erfolgreicher Anmeldung */
+  session: string | null = null;
+
+  /** Meldet an (Standard: neues Konto) und liefert AUTH_OK; Fehler lösen eine Ausnahme aus. */
+  async auth(username: string, password = PASSWORD, mode: 'register' | 'login' = 'register') {
+    const answer = new Promise<ServerMessage>((resolve, reject) => {
+      const timeout = setTimeout(() => reject(new Error('Timeout beim Warten auf AUTH_OK')), 2000);
+      this.waiters.push({
+        match: (m) => m.type === 'AUTH_OK' || m.type === 'ERROR',
+        resolve: (m) => {
+          clearTimeout(timeout);
+          resolve(m);
+        },
+      });
+    });
+    this.send({ type: 'AUTH', protocol: PROTOCOL_VERSION, mode, username, password });
+    const result = await answer;
+    if (result.type !== 'AUTH_OK') throw new Error(`Anmeldung fehlgeschlagen: ${result.type === 'ERROR' ? result.code : result.type}`);
+    this.session = result.session;
+    return result;
+  }
+
+  async resume(session: string) {
+    const ok = this.next('AUTH_OK');
+    this.send({ type: 'AUTH', protocol: PROTOCOL_VERSION, mode: 'session', session });
+    return ok;
+  }
+
+  /** Beitritt ohne Token: registriert vorher ein Konto mit dem Namen des Imperiums. Mit Token: ohne Konto. */
   async join(name: string, race = 'terran', token?: string) {
+    if (token === undefined && this.session === null) await this.auth(usernameFor(name));
+    return this.joinOnly(name, race, token);
+  }
+
+  /** Nur die JOIN-Nachricht, ohne vorherige Anmeldung. */
+  async joinOnly(name: string, race = 'terran', token?: string) {
     const welcome = this.next('WELCOME');
     this.send({ type: 'JOIN', protocol: PROTOCOL_VERSION, name, race, ...(token ? { token } : {}) });
     return welcome;
@@ -72,6 +108,11 @@ class Client {
     return new Promise((resolve) => this.socket.once('close', (code) => resolve(code)));
   }
 }
+
+const PASSWORD = 'passwort123';
+
+/** Benutzername aus einem Imperiumsnamen (nur erlaubte Zeichen, mindestens drei). */
+const usernameFor = (name: string) => name.replace(/[^\p{L}\p{N}_-]/gu, '_').padEnd(3, '_');
 
 /** Versucht zu verbinden und liefert den HTTP-Status, mit dem der Server ablehnt (oder 101 bei Erfolg). */
 function upgradeStatus(port: number, options: ClientOptions = {}): Promise<number> {
@@ -92,11 +133,14 @@ function upgradeStatus(port: number, options: ClientOptions = {}): Promise<numbe
 }
 
 let server: GameServer | null = null;
+let room: GameRoom;
 const clients: Client[] = [];
 let saves = 0;
 
 /** Großzügige Limits, damit die Funktionstests nicht an Schutzmaßnahmen scheitern. */
-const RELAXED: Partial<SecurityOptions> = { newEmpiresPerIpPerHour: 100 };
+const RELAXED: Partial<SecurityOptions> = { newEmpiresPerIpPerHour: 100, accountsPerIpPerHour: 100 };
+/** schnelle scrypt-Parameter nur für Tests */
+const FAST = { N: 1024, r: 8, p: 1 };
 
 async function start(
   tickIntervalMs = 60_000,
@@ -105,11 +149,18 @@ async function start(
 ): Promise<GameServer> {
   let n = 0;
   saves = 0;
-  const room = GameRoom.create(1, 3, { maxPlayers: 4, createToken: () => `token-${++n}` });
+  let sessions = 0;
+  room = GameRoom.create(1, 3, { maxPlayers: 4, createToken: () => `token-${++n}` });
+  const auth = new AuthService(AccountStore.open(':memory:'), {
+    sessionTtlMs: 24 * 60 * 60 * 1000,
+    scrypt: FAST,
+    createToken: () => `session-${++sessions}`,
+  });
   server = await startGameServer({
     port: 0,
     tickIntervalMs,
     room,
+    auth,
     onChange: () => saves++,
     security: { ...RELAXED, ...security },
     ...extra,
@@ -135,7 +186,9 @@ describe('Spielserver über WebSocket', () => {
     const a = await connect();
     const welcome = await a.join('Alpha', 'drakonid');
     expect(welcome.playerId).toBe('empire-04');
-    expect(welcome.token).toBe('token-1');
+    // Konto-Imperium: kein Token, stattdessen der Benutzername
+    expect(welcome).not.toHaveProperty('token');
+    expect(welcome.username).toBe('Alpha');
     expect(welcome.view.self.name).toBe('Alpha');
     expect(welcome.view.empires['empire-01']).not.toHaveProperty('resources');
     expect(welcome.tickIntervalMs).toBe(30_000);
@@ -192,17 +245,28 @@ describe('Spielserver über WebSocket', () => {
     expect(second.view.tick).toBe(first.view.tick + 1);
   });
 
-  it('Wiederverbinden mit Token übernimmt das Imperium und meldet die alte Verbindung ab', async () => {
+  it('Wiederverbinden mit Sitzung übernimmt das Imperium und meldet die alte Verbindung ab', async () => {
     await start();
     const a = await connect();
     const w = await a.join('Alpha');
     const closed = new Promise<number>((resolve) => a.socket.once('close', (code) => resolve(code)));
 
     const again = await connect();
-    const w2 = await again.join('egal', 'elonid', w.token);
+    const ok = await again.resume(a.session!);
+    expect(ok).toMatchObject({ username: 'Alpha', session: a.session, empireId: w.playerId, empireName: 'Alpha' });
+    const w2 = await again.joinOnly('', 'terran');
     expect(w2.playerId).toBe(w.playerId);
     expect(w2.view.self.name).toBe('Alpha');
     expect(await closed).toBe(CLOSE_CODE_REPLACED);
+  });
+
+  it('Imperien ohne Konto (Altbestand) verbinden weiter mit Token', async () => {
+    await start();
+    const legacy = room.join('Altreich', 'elonid');
+    if (!legacy.ok) throw new Error('join');
+    const c = await connect();
+    const w = await c.joinOnly('egal', 'terran', legacy.token);
+    expect(w).toMatchObject({ playerId: legacy.empireId, token: legacy.token, username: null });
   });
 
   it('meldet Protokollfehler', async () => {
@@ -225,10 +289,21 @@ describe('Spielserver über WebSocket', () => {
     c.send({ type: 'JOIN', protocol: PROTOCOL_VERSION, name: 'A', race: 'terran', token: 'falsch' });
     expect((await err).code).toBe('UNKNOWN_TOKEN');
 
+    err = c.next('ERROR');
+    c.send({ type: 'JOIN', protocol: PROTOCOL_VERSION, name: 'A', race: 'terran' });
+    expect((await err).code).toBe('ACCOUNT_REQUIRED');
+
+    err = c.next('ERROR');
+    c.send({ type: 'AUTH', protocol: PROTOCOL_VERSION + 1, mode: 'register', username: 'Alpha', password: PASSWORD });
+    expect((await err).code).toBe('PROTOCOL_MISMATCH');
+
     await c.join('A');
     err = c.next('ERROR');
     c.send({ type: 'JOIN', protocol: PROTOCOL_VERSION, name: 'A', race: 'terran' });
     expect((await err).code).toBe('ALREADY_JOINED');
+    err = c.next('ERROR');
+    c.send({ type: 'AUTH', protocol: PROTOCOL_VERSION, mode: 'login', username: 'A__', password: PASSWORD });
+    expect((await err).code).toBe('ALREADY_AUTHENTICATED');
   });
 
   it('trennt Clients mit übergroßen Nachrichten', async () => {
@@ -301,20 +376,45 @@ describe('Schutzmaßnahmen', () => {
     const a = await connect();
     const w = await a.join('Alpha');
     const b = await connect();
+    await b.auth('Beta');
     const err = b.next('ERROR');
     b.send({ type: 'JOIN', protocol: PROTOCOL_VERSION, name: 'Beta', race: 'terran' });
     expect((await err).code).toBe('TOO_MANY_EMPIRES');
-    expect((await b.join('egal', 'terran', w.token)).playerId).toBe(w.playerId);
+    const c = await connect();
+    await c.resume(a.session!);
+    expect((await c.joinOnly('', 'terran')).playerId).toBe(w.playerId);
+  });
+
+  it('begrenzt fehlgeschlagene Anmeldungen und neue Konten pro IP', async () => {
+    await start(60_000, { loginAttemptsPerIpPerHour: 2, accountsPerIpPerHour: 1 });
+    const a = await connect();
+    await a.auth('Alpha');
+    const b = await connect();
+    for (let i = 0; i < 2; i++) {
+      const err = b.next('ERROR');
+      b.send({ type: 'AUTH', protocol: PROTOCOL_VERSION, mode: 'login', username: 'Alpha', password: 'falsch1234' });
+      expect((await err).code).toBe('BAD_CREDENTIALS');
+    }
+    let err = b.next('ERROR');
+    b.send({ type: 'AUTH', protocol: PROTOCOL_VERSION, mode: 'login', username: 'Alpha', password: PASSWORD });
+    expect((await err).code).toBe('AUTH_RATE_LIMITED');
+    err = b.next('ERROR');
+    b.send({ type: 'AUTH', protocol: PROTOCOL_VERSION, mode: 'register', username: 'Beta', password: PASSWORD });
+    expect((await err).code).toBe('AUTH_RATE_LIMITED');
   });
 
   it('trennt Verbindungen, die nicht rechtzeitig beitreten', async () => {
     await start(60_000, { joinTimeoutMs: 50 });
     const idle = await connect();
     const joined = await connect();
+    const authenticated = await connect();
     await joined.join('Alpha');
+    // Angemeldete Verbindungen dürfen sich mit dem Beitritt Zeit lassen (Imperium gründen)
+    await authenticated.auth('Beta');
     expect(await idle.closed()).toBe(CLOSE_CODE_POLICY);
     await new Promise((r) => setTimeout(r, 100));
     expect(joined.closeCode).toBeNull();
+    expect(authenticated.closeCode).toBeNull();
   });
 
   it('trennt Clients, die nicht auf Pings antworten', async () => {
@@ -480,5 +580,105 @@ describe('Admin', () => {
     const error = a.next('ERROR');
     a.send(setQuadrants(2, 'empire-04', 5));
     expect((await error).code).toBe('NOT_ADMIN');
+  });
+});
+
+describe('Konten', () => {
+  it('Registrieren, Imperium gründen, auf zweitem Gerät anmelden', async () => {
+    await start();
+    const a = await connect();
+    expect(await a.auth('Cap')).toEqual({ type: 'AUTH_OK', username: 'Cap', session: 'session-1', empireId: null, empireName: null });
+    const w = await a.joinOnly('Imperium Cap', 'collective');
+    expect(w).toMatchObject({ username: 'Cap', view: { self: { name: 'Imperium Cap', race: 'collective' } } });
+
+    const b = await connect();
+    const ok = await b.auth('cap', PASSWORD, 'login');
+    expect(ok).toMatchObject({ username: 'Cap', empireId: w.playerId, empireName: 'Imperium Cap' });
+    expect(ok.session).not.toBe(a.session);
+    // Name und Rasse werden ignoriert: Das Konto hat schon ein Imperium
+    expect((await b.joinOnly('Anderes', 'terran')).playerId).toBe(w.playerId);
+    expect(Object.keys(room.state.empires)).toHaveLength(4);
+  });
+
+  it('Fehler bei Registrierung und Anmeldung', async () => {
+    await start();
+    const a = await connect();
+    await a.auth('Cap');
+    const b = await connect();
+    const codes: string[] = [];
+    for (const [mode, username, password] of [
+      ['register', 'Cap', PASSWORD],
+      ['register', 'x', PASSWORD],
+      ['register', 'Neu', 'kurz'],
+      ['login', 'Cap', 'falsches-pw'],
+      ['login', 'Niemand', PASSWORD],
+    ] as const) {
+      const err = b.next('ERROR');
+      b.send({ type: 'AUTH', protocol: PROTOCOL_VERSION, mode, username, password });
+      codes.push((await err).code);
+    }
+    expect(codes).toEqual(['USERNAME_TAKEN', 'INVALID_USERNAME', 'INVALID_PASSWORD', 'BAD_CREDENTIALS', 'BAD_CREDENTIALS']);
+    const err = b.next('ERROR');
+    b.send({ type: 'AUTH', protocol: PROTOCOL_VERSION, mode: 'session', session: 'ausgedacht' });
+    expect((await err).code).toBe('SESSION_EXPIRED');
+  });
+
+  it('während der Prüfung des Passworts sind weitere Nachrichten abgelehnt', async () => {
+    await start();
+    const a = await connect();
+    const ok = a.next('AUTH_OK');
+    const err = a.next('ERROR');
+    a.send({ type: 'AUTH', protocol: PROTOCOL_VERSION, mode: 'register', username: 'Cap', password: PASSWORD });
+    a.send({ type: 'JOIN', protocol: PROTOCOL_VERSION, name: 'Cap', race: 'terran' });
+    expect((await err).code).toBe('AUTH_PENDING');
+    await ok;
+  });
+
+  it('Token-Imperium mit Konto verknüpfen: danach gilt nur noch das Konto', async () => {
+    const logs: string[] = [];
+    await start(60_000, {}, { log: (m) => logs.push(m) });
+    const legacy = room.join('Altreich', 'elonid');
+    if (!legacy.ok || !legacy.token) throw new Error('join');
+    const a = await connect();
+    await a.auth('Alt');
+    const savesBefore = saves;
+    const w = await a.joinOnly('', 'terran', legacy.token);
+    expect(w).toMatchObject({ playerId: legacy.empireId, username: 'Alt', view: { self: { name: 'Altreich' } } });
+    expect(w).not.toHaveProperty('token');
+    expect(saves).toBe(savesBefore + 1);
+    expect(logs).toContain(`Verknüpft: ${legacy.empireId} mit Konto Alt`);
+    expect(room.snapshot().players.find((p) => p.empireId === legacy.empireId)).toEqual({ tokenHash: null, empireId: legacy.empireId, accountId: 1 });
+
+    // Altes Token gilt nicht mehr
+    const b = await connect();
+    const err = b.next('ERROR');
+    b.send({ type: 'JOIN', protocol: PROTOCOL_VERSION, name: '', race: 'terran', token: legacy.token });
+    expect((await err).code).toBe('UNKNOWN_TOKEN');
+    // Anmelden auf anderem Gerät findet das verknüpfte Imperium
+    const c = await connect();
+    expect(await c.auth('Alt', PASSWORD, 'login')).toMatchObject({ empireId: legacy.empireId, empireName: 'Altreich' });
+  });
+
+  it('Abmelden beendet Sitzung und Verbindung', async () => {
+    await start();
+    const a = await connect();
+    await a.join('Alpha');
+    const session = a.session!;
+    a.send({ type: 'LOGOUT' });
+    expect(await a.closed()).toBe(1000);
+    const b = await connect();
+    const err = b.next('ERROR');
+    b.send({ type: 'AUTH', protocol: PROTOCOL_VERSION, mode: 'session', session });
+    expect((await err).code).toBe('SESSION_EXPIRED');
+  });
+
+  it('Admin-Rechte je Konto (ADMIN_ACCOUNTS, ohne Groß-/Kleinschreibung)', async () => {
+    await start(60_000, {}, { adminAccounts: ['cap'] });
+    const a = await connect();
+    const state = a.next('ADMIN_STATE');
+    expect((await a.join('Cap')).admin).toBe(true);
+    await state;
+    const b = await connect();
+    expect((await b.join('Test')).admin).toBe(false);
   });
 });

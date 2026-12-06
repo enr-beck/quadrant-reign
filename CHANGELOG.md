@@ -4,6 +4,27 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Every completed phase from [planning/plan.md](planning/plan.md) is a version `0.<phase>.0`. Smaller changes between two phases belong to the previous version. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.24.0] - 2026-12-06
+
+### Added
+- **Accounts for online games:** players register with a username and password and log in on any device. No e-mail address or other contact data is stored.
+  - Usernames have 3–20 letters, digits, `_` or `-` and are unique regardless of case. Passwords have 8–200 characters.
+  - The start screen has a login and a register form. After logging in, an account without an empire in this game founds one (name and race).
+  - The browser keeps a session instead of the password. Reloading resumes the session; “Log out” ends it on the server too.
+  - Logging in on a second device opens the same empire; the first window is signed out as before.
+- **Taking over an empire without an account:** an empire saved in the browser with its old token can be moved into the account once (“Move into my account”). After that it is played with the account only. Saved token empires can still be resumed without an account.
+- **Server:** accounts and sessions live in SQLite (`node:sqlite`, file `ACCOUNTS_FILE`, default `data/accounts.db`). Passwords are hashed with scrypt and a per-account salt; sessions are stored only as hashes and expire after `SESSION_DAYS` (default 30) without use.
+  - `ADMIN_ACCOUNTS` names admin accounts by username, in addition to `ADMIN_EMPIRES`.
+  - New limits: `ACCOUNTS_PER_IP_PER_HOUR` (default 5) and `LOGIN_ATTEMPTS_PER_IP_PER_HOUR` (failed logins, default 20). Unknown usernames take as long as wrong passwords.
+
+### Changed
+- **Protocol version 5:** a connection starts with `AUTH` (`login`, `register` or `session`), answered by `AUTH_OK`; `LOGOUT` ends the session. A `JOIN` without account is only accepted with the token of an existing empire. `WELCOME` carries `username` and sends a token only for empires without an account. Server and web interface must be updated together.
+
+### Technical
+- Server: `AccountStore` and `AuthService` in `accounts.ts`, scrypt hashing in `passwords.ts`; `GameRoom.joinAccount` links players to accounts through `accountId` in the save file (`tokenHash` becomes `null` once an empire is linked).
+- game-core: username and password rules in `protocol.ts` (`normalizeUsername`, `usernameKey`, `isValidPassword`).
+- Browser tests register accounts on their own temporary account databases.
+
 ## [0.23.0] - 2026-12-06
 
 ### Added

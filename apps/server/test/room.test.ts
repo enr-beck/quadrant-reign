@@ -269,6 +269,8 @@ describe('readConfig', () => {
       messagesPerSecond: 5,
       messageBurst: 8,
       newEmpiresPerIpPerHour: 2,
+      loginAttemptsPerIpPerHour: 20,
+      accountsPerIpPerHour: 5,
       chatMessagesPerMinute: 30,
       chatBurst: 6,
       joinTimeoutMs: 4000,
@@ -351,5 +353,51 @@ describe('readConfig – Admin', () => {
     expect(() => readConfig({ ADMIN_LOG_SIZE: '-1' })).toThrow(/ADMIN_LOG_SIZE/);
     expect(readConfig({ ADMIN_EMPIRES: ' empire-04, empire-07 ,empire-04,' }).adminEmpires).toEqual(['empire-04', 'empire-07']);
     expect(() => readConfig({ ADMIN_EMPIRES: 'Cap' })).toThrow(/ADMIN_EMPIRES/);
+  });
+});
+
+describe('GameRoom – Konten', () => {
+  it('Konto-Imperium anlegen, übernehmen; ein Imperium je Konto', () => {
+    const r = room();
+    const first = r.joinAccount(7, 'Reich', 'terran');
+    expect(first).toEqual({ ok: true, empireId: 'empire-04', rejoined: false });
+    expect(r.accountEmpire(7)).toBe('empire-04');
+    expect(r.joinAccount(7, 'Anderes', 'elonid')).toEqual({ ok: true, empireId: 'empire-04', rejoined: true });
+    expect(r.joinAccount(8, '', 'terran')).toEqual({ ok: false, code: 'INVALID_NAME' });
+    expect(r.accountEmpire(8)).toBeNull();
+  });
+
+  it('verknüpft ein Token-Imperium; das Token wird ungültig, die Speicherdatei behält das Konto', () => {
+    const r = room();
+    const legacy = r.join('Alt', 'terran');
+    if (!legacy.ok || !legacy.token) throw new Error('join');
+    expect(r.joinAccount(3, '', 'terran', 'falsch')).toEqual({ ok: false, code: 'UNKNOWN_TOKEN' });
+    expect(r.joinAccount(3, '', 'terran', legacy.token)).toEqual({ ok: true, empireId: legacy.empireId, rejoined: true, linked: true });
+    expect(r.join('', 'terran', legacy.token)).toEqual({ ok: false, code: 'UNKNOWN_TOKEN' });
+    const checked = checkSnapshot(JSON.parse(JSON.stringify(r.snapshot())));
+    expect(checked.ok && checked.snapshot.players).toEqual([{ tokenHash: null, empireId: legacy.empireId, accountId: 3 }]);
+    if (!checked.ok) return;
+    expect(GameRoom.fromSnapshot(checked.snapshot, options()).accountEmpire(3)).toBe(legacy.empireId);
+  });
+
+  it('Speicherdatei: Spieler braucht Token-Hash oder Konto', () => {
+    const snap = room().snapshot();
+    const players = (p: unknown) => checkSnapshot({ ...snap, players: [p] }).ok;
+    expect(players({ tokenHash: null, empireId: 'empire-01', accountId: 1 })).toBe(true);
+    expect(players({ tokenHash: 'h', empireId: 'empire-01' })).toBe(true);
+    expect(players({ tokenHash: null, empireId: 'empire-01' })).toBe(false);
+    expect(players({ tokenHash: 'h', empireId: 'empire-01', accountId: 'x' })).toBe(false);
+    expect(players({ tokenHash: 5, empireId: 'empire-01', accountId: 1 })).toBe(false);
+  });
+});
+
+describe('readConfig – Konten', () => {
+  it('Kontendatei, Sitzungsdauer, Admin-Konten und Anmeldelimits', () => {
+    expect(readConfig({})).toMatchObject({ accountsFile: 'data/accounts.db', sessionDays: 30, adminAccounts: [] });
+    const c = readConfig({ ACCOUNTS_FILE: 'x.db', SESSION_DAYS: '7', ADMIN_ACCOUNTS: 'Cap, Mod-2', LOGIN_ATTEMPTS_PER_IP_PER_HOUR: '3', ACCOUNTS_PER_IP_PER_HOUR: '2' });
+    expect(c).toMatchObject({ accountsFile: 'x.db', sessionDays: 7, adminAccounts: ['Cap', 'Mod-2'] });
+    expect(c.security).toMatchObject({ loginAttemptsPerIpPerHour: 3, accountsPerIpPerHour: 2 });
+    expect(() => readConfig({ ADMIN_ACCOUNTS: 'a b' })).toThrow(/ADMIN_ACCOUNTS/);
+    expect(() => readConfig({ SESSION_DAYS: '0' })).toThrow(/SESSION_DAYS/);
   });
 });

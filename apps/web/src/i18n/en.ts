@@ -158,6 +158,16 @@ export const en: Messages = {
     CHAT_RATE_LIMITED: 'Too many chat messages in a short time – please wait a moment',
     INVALID_CHAT: 'The chat message is empty or too long',
     NOT_ADMIN: 'No admin rights',
+    INVALID_USERNAME: 'Username: 3–20 characters from letters, digits, _ and -',
+    INVALID_PASSWORD: 'The password must be 8 to 200 characters long',
+    USERNAME_TAKEN: 'This username is already taken',
+    BAD_CREDENTIALS: 'Wrong username or password',
+    SESSION_EXPIRED: 'Your login has expired – please log in again',
+    AUTH_RATE_LIMITED: 'Too many login attempts from your address – please try again later',
+    ACCOUNT_REQUIRED: 'You need an account for a new empire',
+    ALREADY_LINKED: 'This empire already belongs to an account',
+    ALREADY_AUTHENTICATED: 'Already logged in',
+    AUTH_PENDING: 'The login is still being checked',
   },
 
   missions: {
@@ -206,6 +216,8 @@ export const en: Messages = {
     },
     tabsLabel: 'Views',
     leave: 'Leave game',
+    logout: 'Log out',
+    logoutTitle: (name: string) => `Log out as ${name}`,
     newGame: 'New game',
     confirmNewGame: 'Discard the current game and start a new one?',
   },
@@ -261,7 +273,26 @@ export const en: Messages = {
     server: 'Server',
     start: 'Start game',
     connecting: 'Connecting …',
-    join: 'Join game',
+    login: 'Log in',
+    register: 'Register',
+    authLabel: 'Account',
+    username: 'Username',
+    password: 'Password',
+    usernameHint: '3–20 characters: letters, digits, _ and -',
+    passwordHint: 'at least 8 characters',
+    registerSubmit: 'Create account',
+    accountNote: 'With an account you can play your empire on any device. Only your username and a password hash are stored, no email address.',
+    loggedInAs: (name: string) => `Logged in as ${name}`,
+    savedAccount: 'Saved login',
+    accountEmpire: (username: string, empire: string) => `${username} · empire ${empire}`,
+    logout: 'Log out',
+    noEmpireYet: 'Your account has no empire in this game yet. Found a new one:',
+    createEmpire: 'Found empire',
+    linkTitle: 'Take over empire',
+    linkText: (name: string) => `This browser has the empire “${name}” saved without an account. You can move it into your account – after that you play it with the account only.`,
+    link: 'Move into my account',
+    legacyHint: 'This empire has no account yet. Log in or register to take it over and play it on any device.',
+    resumeWithoutAccount: 'Resume without account',
   },
 
   quests: {
@@ -685,6 +716,14 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.24.0': {
+        title: 'Accounts for online games',
+        items: [
+          added('Online games now use an account: a username and password are enough, no e-mail address is stored.'),
+          added('With your account you can continue your empire on any device. The browser remembers your login; “Log out” ends it.'),
+          added('After logging in, you can move an empire without an account into your account once.'),
+        ],
+      },
       '0.23.0': {
         title: 'Admin: change log and additions',
         items: [

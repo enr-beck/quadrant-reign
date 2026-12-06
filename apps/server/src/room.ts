@@ -37,10 +37,14 @@ import { AdminLog, checkAdminLog, DEFAULT_ADMIN_LOG_SIZE } from './adminLog';
 import { ChatLog, checkChat, DEFAULT_CHAT_HISTORY } from './chat';
 import { hashesEqual, hashToken } from './security';
 
-/** Zuordnung Token → Imperium eines menschlichen Spielers. Gespeichert wird nur der Hash des Tokens. */
+/**
+ * Ein menschlicher Spieler: sein Imperium gehört einem Konto (accountId) oder, bei Imperien aus der Zeit
+ * vor den Konten, einem Token (gespeichert nur als Hash). Beim Verknüpfen wird das Token ungültig.
+ */
 export interface PlayerRecord {
-  tokenHash: string;
+  tokenHash: string | null;
   empireId: EmpireId;
+  accountId?: number;
 }
 
 export const SNAPSHOT_FORMAT = 2;
@@ -72,7 +76,16 @@ export type AdminResult = { ok: true; entry: AdminLogEntry } | { ok: false; reas
 export type ChatResult = { ok: true; message: ChatMessage } | { ok: false; code: ProtocolErrorCode };
 
 export type JoinResult =
-  | { ok: true; empireId: EmpireId; token: string; rejoined: boolean }
+  | {
+      ok: true;
+      empireId: EmpireId;
+      /** nur bei Imperien ohne Konto */
+      token?: string;
+      /** bestehendes Imperium übernommen (auch beim Verknüpfen) */
+      rejoined: boolean;
+      /** Token-Imperium wurde gerade mit dem Konto verknüpft */
+      linked?: boolean;
+    }
   | { ok: false; code: ProtocolErrorCode };
 
 /** KI-Gegner reihum über alle Rassen. */
@@ -137,25 +150,61 @@ export class GameRoom {
     return this.players.map((p) => p.empireId);
   }
 
-  /**
-   * Beitritt: mit gültigem Token wird das bestehende Imperium übernommen,
-   * sonst wird ein neues angelegt (Name/Rasse werden geprüft).
-   */
-  join(name: string, race: string, token?: string): JoinResult {
-    if (token !== undefined) {
-      const hash = hashToken(token);
-      const known = this.players.find((p) => hashesEqual(p.tokenHash, hash));
-      return known ? { ok: true, empireId: known.empireId, token, rejoined: true } : { ok: false, code: 'UNKNOWN_TOKEN' };
-    }
+  /** Spieler zu einem Token (nur Imperien ohne Konto). */
+  private byToken(token: string): PlayerRecord | undefined {
+    const hash = hashToken(token);
+    return this.players.find((p) => p.tokenHash !== null && hashesEqual(p.tokenHash, hash));
+  }
+
+  /** Legt ein neues menschliches Imperium an (Name/Rasse werden geprüft). */
+  private createEmpire(name: string, race: string, owner: { accountId: number } | { tokenHash: string }): JoinResult & { ok: true } | { ok: false; code: ProtocolErrorCode } {
     const cleanName = normalizeEmpireName(name);
     if (!cleanName || !Object.prototype.hasOwnProperty.call(RACES, race)) return { ok: false, code: 'INVALID_NAME' };
     if (this.players.length >= this.options.maxPlayers) return { ok: false, code: 'GAME_FULL' };
-
     const { state, empireId } = addEmpire(this.gameState, { name: cleanName, race: race as RaceId, isAI: false });
-    const newToken = this.options.createToken();
     this.gameState = state;
-    this.players.push({ tokenHash: hashToken(newToken), empireId });
-    return { ok: true, empireId, token: newToken, rejoined: false };
+    if ('accountId' in owner) this.players.push({ tokenHash: null, empireId, accountId: owner.accountId });
+    else this.players.push({ tokenHash: owner.tokenHash, empireId });
+    return { ok: true, empireId, rejoined: false };
+  }
+
+  /**
+   * Beitritt ohne Konto: mit gültigem Token wird das bestehende Imperium übernommen,
+   * sonst wird ein neues Token-Imperium angelegt. Der Server lässt neue Imperien nur mit Konto zu
+   * (joinAccount); ohne Token wird das hier nur noch von Tests genutzt.
+   */
+  join(name: string, race: string, token?: string): JoinResult {
+    if (token !== undefined) {
+      const known = this.byToken(token);
+      return known ? { ok: true, empireId: known.empireId, token, rejoined: true } : { ok: false, code: 'UNKNOWN_TOKEN' };
+    }
+    const newToken = this.options.createToken();
+    const result = this.createEmpire(name, race, { tokenHash: hashToken(newToken) });
+    return result.ok ? { ...result, token: newToken } : result;
+  }
+
+  /** Imperium eines Kontos in dieser Partie oder null. */
+  accountEmpire(accountId: number): EmpireId | null {
+    return this.players.find((p) => p.accountId === accountId)?.empireId ?? null;
+  }
+
+  /**
+   * Beitritt mit Konto: Hat das Konto ein Imperium, wird es übernommen. Sonst verknüpft `token` ein
+   * Imperium ohne Konto (dessen Token wird ungültig), oder Name und Rasse legen ein neues an.
+   */
+  joinAccount(accountId: number, name: string, race: string, token?: string): JoinResult {
+    const own = this.accountEmpire(accountId);
+    if (own !== null) return { ok: true, empireId: own, rejoined: true };
+    if (token !== undefined) {
+      const hash = hashToken(token);
+      const index = this.players.findIndex((p) => p.tokenHash !== null && hashesEqual(p.tokenHash, hash));
+      if (index < 0) return { ok: false, code: 'UNKNOWN_TOKEN' };
+      const player = this.players[index]!;
+      if (player.accountId !== undefined) return { ok: false, code: 'ALREADY_LINKED' };
+      this.players[index] = { tokenHash: null, empireId: player.empireId, accountId };
+      return { ok: true, empireId: player.empireId, rejoined: true, linked: true };
+    }
+    return this.createEmpire(name, race, { accountId });
   }
 
   /** Prüft und wendet eine Aktion an; das Imperium kommt immer aus der Verbindung. */
@@ -235,13 +284,23 @@ export function checkSnapshot(value: unknown): { ok: true; snapshot: RoomSnapsho
   if (!state) return { ok: false, reason: 'incompatible' };
   const players: PlayerRecord[] = [];
   for (const raw of v.players as unknown[]) {
-    const p = (typeof raw === 'object' && raw !== null ? raw : {}) as { token?: unknown; tokenHash?: unknown; empireId?: unknown };
+    const p = (typeof raw === 'object' && raw !== null ? raw : {}) as { token?: unknown; tokenHash?: unknown; empireId?: unknown; accountId?: unknown };
     if (typeof p.empireId !== 'string' || !Object.prototype.hasOwnProperty.call(state.empires, p.empireId)) {
       return { ok: false, reason: 'corrupt' };
     }
-    if (format === 1 && typeof p.token === 'string') players.push({ tokenHash: hashToken(p.token), empireId: p.empireId });
-    else if (format === SNAPSHOT_FORMAT && typeof p.tokenHash === 'string') players.push({ tokenHash: p.tokenHash, empireId: p.empireId });
-    else return { ok: false, reason: 'corrupt' };
+    if (format === 1 && typeof p.token === 'string') {
+      players.push({ tokenHash: hashToken(p.token), empireId: p.empireId });
+      continue;
+    }
+    if (format !== SNAPSHOT_FORMAT) return { ok: false, reason: 'corrupt' };
+    // Format 2: Token-Hash und/oder Konto (ab Phase 24); mindestens eins von beiden
+    const accountId = Number.isSafeInteger(p.accountId) ? (p.accountId as number) : undefined;
+    if (p.accountId !== undefined && accountId === undefined) return { ok: false, reason: 'corrupt' };
+    const tokenHash = typeof p.tokenHash === 'string' ? p.tokenHash : null;
+    if ((p.tokenHash !== null && p.tokenHash !== undefined && tokenHash === null) || (tokenHash === null && accountId === undefined)) {
+      return { ok: false, reason: 'corrupt' };
+    }
+    players.push(accountId === undefined ? { tokenHash, empireId: p.empireId } : { tokenHash, empireId: p.empireId, accountId });
   }
   const chat = checkChat((value as { chat?: unknown }).chat);
   const adminLog = checkAdminLog((value as { adminLog?: unknown }).adminLog);

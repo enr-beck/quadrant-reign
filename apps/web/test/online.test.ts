@@ -6,6 +6,7 @@ import {
   INITIAL_ONLINE_STATE,
   joinMessage,
   loadOnlineRecord,
+  openingMessage,
   ONLINE_KEY,
   onlineReducer,
   reconnectDelayMs,
@@ -37,11 +38,23 @@ function run(events: OnlineEvent[], start: OnlineState = INITIAL_ONLINE_STATE): 
   return events.reduce(onlineReducer, start);
 }
 
-const connect: OnlineEvent = { type: 'connect', request: { url: URL, name: 'Ich', race: 'terran' } };
+/** Imperium ohne Konto (Altbestand): Beitritt mit Token */
+const connect: OnlineEvent = { type: 'connect', request: { url: URL, token: 'geheim' } };
 const welcome: OnlineEvent = {
   type: 'message',
   receivedAt: 1_000,
-  message: { type: 'WELCOME', playerId: 'empire-01', token: 'geheim', view, tickIntervalMs: 30_000, msUntilNextTick: 12_000, admin: false },
+  message: { type: 'WELCOME', playerId: 'empire-01', token: 'geheim', username: null, view, tickIntervalMs: 30_000, msUntilNextTick: 12_000, admin: false },
+};
+const login: OnlineEvent = { type: 'connect', request: { url: URL, mode: 'login', username: 'Cap', password: 'geheim123' } };
+const authOk = (empireId: string | null): OnlineEvent => ({
+  type: 'message',
+  receivedAt: 0,
+  message: { type: 'AUTH_OK', username: 'Cap', session: 'sitzung', empireId, empireName: empireId ? 'Ich' : null },
+});
+const accountWelcome: OnlineEvent = {
+  type: 'message',
+  receivedAt: 1_000,
+  message: { type: 'WELCOME', playerId: 'empire-01', username: 'Cap', view, tickIntervalMs: 30_000, msUntilNextTick: 12_000, admin: false },
 };
 
 describe('onlineReducer', () => {
@@ -132,18 +145,64 @@ describe('onlineReducer', () => {
   });
 });
 
-describe('joinMessage', () => {
-  it('neuer Beitritt mit Name und Rasse', () => {
-    expect(joinMessage(run([connect]))).toEqual({ type: 'JOIN', protocol: PROTOCOL_VERSION, name: 'Ich', race: 'terran' });
+describe('onlineReducer – Konten', () => {
+  it('Anmelden mit Imperium: Sitzung ersetzt das Passwort, danach Beitritt', () => {
+    let s = run([login, authOk('empire-01')]);
+    expect(s).toMatchObject({ phase: 'connecting', session: 'sitzung', username: 'Cap', request: { url: URL, session: 'sitzung' } });
+    expect(JSON.stringify(s)).not.toContain('geheim123');
+    s = onlineReducer(s, accountWelcome);
+    expect(s).toMatchObject({ phase: 'joined', username: 'Cap', token: null, playerId: 'empire-01' });
   });
 
-  it('nach dem Beitritt und beim Fortsetzen mit Token', () => {
-    expect(joinMessage(run([connect, welcome]))).toMatchObject({ token: 'geheim' });
-    expect(joinMessage(run([{ type: 'connect', request: { url: URL, token: 'alt' } }]))).toMatchObject({ token: 'alt' });
+  it('Anmelden ohne Imperium: wartet auf Gründen oder Übernehmen; Fehler dort beenden nichts', () => {
+    let s = run([login, authOk(null)]);
+    expect(s.phase).toBe('authenticated');
+    s = onlineReducer(s, { type: 'message', receivedAt: 0, message: { type: 'ERROR', code: 'INVALID_NAME' } });
+    expect(s).toMatchObject({ phase: 'authenticated', error: 'INVALID_NAME' });
+    expect(onlineReducer(s, accountWelcome)).toMatchObject({ phase: 'joined', error: null });
   });
 
-  it('ohne Anfrage keine Nachricht', () => {
-    expect(joinMessage(INITIAL_ONLINE_STATE)).toBeNull();
+  it('falsches Passwort beendet den Versuch; abgelaufene Sitzung wird verworfen', () => {
+    expect(run([login, { type: 'message', receivedAt: 0, message: { type: 'ERROR', code: 'BAD_CREDENTIALS' } }])).toMatchObject({
+      phase: 'failed',
+      error: 'BAD_CREDENTIALS',
+    });
+    const resume: OnlineEvent = { type: 'connect', request: { url: URL, session: 'alt' } };
+    expect(run([resume, { type: 'message', receivedAt: 0, message: { type: 'ERROR', code: 'SESSION_EXPIRED' } }])).toMatchObject({
+      phase: 'failed',
+      error: 'SESSION_EXPIRED',
+      session: null,
+    });
+  });
+
+  it('Verbindungsabbruch nach der Anmeldung: mit Sitzung erneut versuchen', () => {
+    expect(run([login, authOk(null), { type: 'socketClosed', code: 1006 }])).toMatchObject({ phase: 'reconnecting', session: 'sitzung' });
+    const s = run([login, authOk('empire-01'), accountWelcome, { type: 'socketClosed', code: 1006 }]);
+    expect(s.phase).toBe('reconnecting');
+    // Wiederverbinden: AUTH_OK hält „reconnecting“, bis WELCOME kommt
+    expect(onlineReducer(s, authOk('empire-01')).phase).toBe('reconnecting');
+  });
+});
+
+describe('openingMessage und joinMessage', () => {
+  it('Anmelden mit Passwort, mit Sitzung, sonst Token', () => {
+    expect(openingMessage(run([login]))).toEqual({
+      type: 'AUTH',
+      protocol: PROTOCOL_VERSION,
+      mode: 'login',
+      username: 'Cap',
+      password: 'geheim123',
+    });
+    expect(openingMessage(run([login, authOk('empire-01')]))).toEqual({ type: 'AUTH', protocol: PROTOCOL_VERSION, mode: 'session', session: 'sitzung' });
+    expect(openingMessage(run([{ type: 'connect', request: { url: URL, session: 's' } }]))).toMatchObject({ mode: 'session', session: 's' });
+    expect(openingMessage(run([connect]))).toEqual({ type: 'JOIN', protocol: PROTOCOL_VERSION, name: '', race: 'terran', token: 'geheim' });
+    expect(openingMessage(INITIAL_ONLINE_STATE)).toBeNull();
+  });
+
+  it('Beitritt: übernehmen, gründen oder per Token', () => {
+    expect(joinMessage({})).toEqual({ type: 'JOIN', protocol: PROTOCOL_VERSION, name: '', race: 'terran' });
+    expect(joinMessage({ name: 'Reich', race: 'elonid' })).toEqual({ type: 'JOIN', protocol: PROTOCOL_VERSION, name: 'Reich', race: 'elonid' });
+    expect(joinMessage({ token: 't' })).toMatchObject({ token: 't' });
   });
 });
 
@@ -151,9 +210,12 @@ describe('gespeicherter Zugang', () => {
   it('Speichern, Laden, Löschen', () => {
     const storage = memoryStorage();
     expect(loadOnlineRecord(storage)).toBeNull();
-    const record = { url: URL, token: 't', playerId: 'empire-04', name: 'Ich', active: true };
+    const record = { url: URL, active: true, session: 's', username: 'Cap', token: null, playerId: null, name: 'Ich' };
     saveOnlineRecord(storage, record);
     expect(loadOnlineRecord(storage)).toEqual(record);
+    // Format vor Phase 24 (nur Token) wird weiter gelesen
+    storage.setItem(ONLINE_KEY, JSON.stringify({ url: URL, token: 't', playerId: 'empire-04', name: 'Alt', active: true }));
+    expect(loadOnlineRecord(storage)).toEqual({ url: URL, active: true, session: null, username: null, token: 't', playerId: 'empire-04', name: 'Alt' });
     clearOnlineRecord(storage);
     expect(loadOnlineRecord(storage)).toBeNull();
   });
@@ -163,6 +225,8 @@ describe('gespeicherter Zugang', () => {
     storage.setItem(ONLINE_KEY, '{kaputt');
     expect(loadOnlineRecord(storage)).toBeNull();
     storage.setItem(ONLINE_KEY, JSON.stringify({ url: URL, token: 5 }));
+    expect(loadOnlineRecord(storage)).toBeNull();
+    storage.setItem(ONLINE_KEY, JSON.stringify({ url: URL, active: true, session: 's' }));
     expect(loadOnlineRecord(storage)).toBeNull();
   });
 });

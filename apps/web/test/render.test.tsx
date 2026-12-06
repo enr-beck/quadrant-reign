@@ -85,11 +85,15 @@ function api(session: Session, mode: 'local' | 'online' = 'local', chat: ChatApi
 const onlineProps = (overrides: Partial<OnlineJoinProps> = {}): OnlineJoinProps => ({
   phase: 'idle',
   error: null,
+  username: null,
   savedRecord: null,
   defaultUrl: 'ws://localhost:8787',
   onJoin: () => {},
   onResume: () => {},
   onForget: () => {},
+  onLogout: () => {},
+  onCreateEmpire: () => {},
+  onLinkEmpire: () => {},
   ...overrides,
 });
 
@@ -416,15 +420,46 @@ describe('Ansichten rendern ohne Fehler', () => {
         loadStatus="none"
         online={onlineProps({
           error: 'GAME_FULL',
-          savedRecord: { url: 'ws://host:8787', token: 't', playerId: 'empire-05', name: 'Liga', active: false },
+          savedRecord: { url: 'ws://host:8787', active: false, session: null, username: null, token: 't', playerId: 'empire-05', name: 'Liga' },
         })}
       />,
     );
-    expect(html).toContain('Partie beitreten');
-    expect(html).toContain('Fortsetzen');
+    expect(html).toContain('Ohne Konto fortsetzen');
     expect(html).toContain('Liga');
     expect(html).toContain('Die Partie ist voll');
+    expect(html).toContain('autoComplete="current-password"');
     expect(html).not.toContain('Gegner (KI)');
+  });
+
+  it('NewGame online: gespeichertes Konto, Anmeldung ohne Imperium mit Übernahme', () => {
+    const resume = renderToStaticMarkup(
+      <NewGame
+        onStart={() => {}}
+        loadStatus="none"
+        online={onlineProps({ savedRecord: { url: 'ws://host:8787', active: true, session: 's', username: 'Cap', token: null, playerId: 'empire-04', name: 'Liga' } })}
+      />,
+    );
+    expect(resume).toContain('Cap');
+    expect(resume).toContain('Fortsetzen');
+    expect(resume).toContain('Abmelden');
+    expect(resume).not.toContain('Ohne Konto fortsetzen');
+
+    const authed = renderToStaticMarkup(
+      <NewGame
+        onStart={() => {}}
+        loadStatus="none"
+        online={onlineProps({
+          phase: 'authenticated',
+          username: 'Cap',
+          savedRecord: { url: 'ws://host:8787', active: true, session: 's', username: 'Cap', token: 't', playerId: 'empire-04', name: 'Liga' },
+        })}
+      />,
+    );
+    expect(authed).toContain('Cap');
+    expect(authed).toContain('link-empire');
+    expect(authed).toContain('Liga');
+    expect(authed).not.toContain('type="password"');
+    expect(authed).not.toContain('undefined');
   });
 
   it.each([

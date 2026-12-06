@@ -81,6 +81,8 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
     if (route.kind !== 'gameplay') setBackHash(hash || '#');
   }, [route.kind, hash]);
   const [newsSeen, setNewsSeen] = useState(() => loadSeenVersion(browserStorage()));
+  /** nach dem Abmelden mit dem Online-Reiter zum Startbildschirm */
+  const [loggedOut, setLoggedOut] = useState(false);
   const showGameplay = route.kind === 'gameplay';
   // Eine laufende Online-Partie hat Vorrang; der lokale Spielstand bleibt dabei erhalten.
   const game = online.game ?? (online.state.phase === 'connecting' ? null : local.game);
@@ -128,17 +130,22 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
     return (
       <NewGame
         settingsMenu={settingsMenu}
+        startOnline={loggedOut}
         loadStatus={local.initialLoad.status}
         // Ein Reiter-Hash bleibt stehen: nach dem Start öffnet sich der verlinkte Reiter
         onStart={local.startNewGame}
         online={{
           phase: online.state.phase,
           error: online.state.error,
+          username: online.state.username,
           savedRecord: online.savedRecord,
           defaultUrl: online.savedRecord?.url ?? DEFAULT_SERVER_URL,
           onJoin: online.join,
           onResume: online.resume,
           onForget: online.forget,
+          onLogout: online.logout,
+          onCreateEmpire: online.createEmpire,
+          onLinkEmpire: online.linkEmpire,
         }}
       />
     );
@@ -186,15 +193,30 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
         <span className="spacer" />
         {settingsMenu}
         {game.online ? (
-          <button
-            className="danger"
-            onClick={() => {
-              clear();
-              online.leave();
-            }}
-          >
-            {m.app.leave}
-          </button>
+          <>
+            <button
+              className="danger"
+              onClick={() => {
+                clear();
+                online.leave();
+              }}
+            >
+              {m.app.leave}
+            </button>
+            {online.state.username && (
+              <button
+                className="danger"
+                title={m.app.logoutTitle(online.state.username)}
+                onClick={() => {
+                  clear();
+                  setLoggedOut(true);
+                  online.logout();
+                }}
+              >
+                {m.app.logout}
+              </button>
+            )}
+          </>
         ) : (
           <button
             className="danger"

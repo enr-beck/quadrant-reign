@@ -1,21 +1,19 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
+import { E2E_PASSWORD, registerOnline, uniqueUsername } from './online-helpers';
 
 const stat = (page: Page, label: string) =>
   page.locator('.stat').filter({ has: page.locator('.label', { hasText: new RegExp('^' + label + '$') }) }).locator('.value');
 const tab = (page: Page, name: string) => page.getByRole('navigation', { name: 'Ansichten' }).getByRole('button', { name, exact: true });
 const tickOf = async (page: Page) => Number((await stat(page, 'Tick').textContent())!.replace(/\./g, ''));
 
-/** Neuer Browser-Kontext (eigener localStorage = eigener Spieler), tritt der Online-Partie bei. */
+/** Neuer Browser-Kontext (eigener localStorage = eigener Spieler): Konto anlegen und Imperium gründen. */
 async function joinOnline(browser: Browser, name: string, race: string): Promise<Page> {
   const context = await browser.newContext();
   const page = await context.newPage();
   await page.goto('/');
   await page.getByRole('button', { name: 'Online' }).click();
-  await page.getByLabel('Name deines Imperiums').fill(name);
-  await page.getByText(race, { exact: true }).click();
   await expect(page.getByLabel('Server')).toHaveValue('ws://localhost:8788');
-  await page.getByRole('button', { name: 'Partie beitreten' }).click();
-  await expect(page.getByText('● online')).toBeVisible();
+  await registerOnline(page, { empire: name, race });
   return page;
 }
 
@@ -70,7 +68,8 @@ test('Online: zweites Fenster übernimmt, Verlassen und Fortsetzen', async ({ br
 
   // Verlassen: zurück zum Startbildschirm, das Imperium bleibt zum Fortsetzen gespeichert
   await second.getByRole('button', { name: 'Partie verlassen' }).click();
-  await expect(second.getByText('Gespeichertes Imperium')).toContainText('Gamma');
+  await expect(second.locator('.resume')).toContainText('Gespeicherte Anmeldung');
+  await expect(second.locator('.resume')).toContainText('Gamma');
   await second.screenshot({ path: 'e2e-screenshots/42-online-start.png', fullPage: true });
   await second.getByRole('button', { name: 'Fortsetzen' }).click();
   await expect(second.getByRole('heading', { name: /Gamma · Drakoniden/ })).toBeVisible();
@@ -79,8 +78,10 @@ test('Online: zweites Fenster übernimmt, Verlassen und Fortsetzen', async ({ br
 test('Online: Server nicht erreichbar', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Online' }).click();
+  await page.getByLabel('Benutzername').fill('Niemand');
+  await page.getByLabel('Passwort').fill(E2E_PASSWORD);
   await page.getByLabel('Server').fill('ws://localhost:1');
-  await page.getByRole('button', { name: 'Partie beitreten' }).click();
+  await page.locator('button[type="submit"]', { hasText: 'Anmelden' }).click();
   await expect(page.getByRole('alert')).toHaveText('Server nicht erreichbar');
 });
 
@@ -89,9 +90,14 @@ test('Online: auf Englisch spielen', async ({ browser }) => {
   const page = await context.newPage();
   await page.goto('/');
   await page.getByRole('button', { name: 'Online' }).click();
+  await page.getByRole('button', { name: 'Register', exact: true }).click();
+  await page.getByLabel('Username').fill(uniqueUsername('Delta'));
+  await page.getByLabel('Password').fill(E2E_PASSWORD);
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(page.getByText(/^Logged in as /)).toBeVisible();
   await page.getByLabel('Name of your empire').fill('Delta');
   await page.getByText('Tech Collective', { exact: true }).click();
-  await page.getByRole('button', { name: 'Join game' }).click();
+  await page.getByRole('button', { name: 'Found empire' }).click();
   await expect(page.getByText('● online')).toBeVisible();
   await expect(page.getByRole('heading', { name: /Delta · Tech Collective/ })).toBeVisible();
   await expect(page.locator('.stat .label', { hasText: 'Next tick' })).toBeVisible();
@@ -141,4 +147,58 @@ test('Online: Chat zwischen zwei Spielern, ungelesen, Blockieren, Verlauf nach N
   await expect(beta.getByText('● online')).toBeVisible();
   await tab(beta, 'Chat').click();
   await expect(beta.getByRole('log', { name: 'Chatnachrichten' })).toContainText('Hallo <b>Nachtwache</b>!');
+});
+
+test('Konten: Anmelden auf einem zweiten Gerät, Abmelden, falsches Passwort', async ({ browser }) => {
+  const first = await (await browser.newContext()).newPage();
+  await first.goto('/');
+  const username = await registerOnline(first, { empire: 'Wanderer', race: 'Eloniden' });
+  await first.screenshot({ path: 'e2e-screenshots/45-konto-registriert.png', fullPage: true });
+
+  // Anderes Gerät (eigener localStorage): falsches Passwort, dann richtig – gleiches Imperium
+  const second = await (await browser.newContext()).newPage();
+  await second.goto('/');
+  await second.getByRole('button', { name: 'Online' }).click();
+  await second.getByLabel('Benutzername').fill(username.toUpperCase());
+  await second.getByLabel('Passwort').fill('falsches-passwort');
+  await second.locator('button[type="submit"]', { hasText: 'Anmelden' }).click();
+  await expect(second.getByRole('alert')).toHaveText('Benutzername oder Passwort falsch');
+  await expect(second.getByLabel('Passwort')).toHaveValue('');
+  await second.screenshot({ path: 'e2e-screenshots/46-konto-anmelden-fehler.png', fullPage: true });
+  await second.getByLabel('Passwort').fill(E2E_PASSWORD);
+  await second.locator('button[type="submit"]', { hasText: 'Anmelden' }).click();
+  await expect(second.getByText('● online')).toBeVisible();
+  await expect(second.getByRole('heading', { name: /Wanderer · Eloniden/ })).toBeVisible();
+  // Das erste Gerät wird abgemeldet (anderes Fenster)
+  await expect(first.getByRole('alert')).toHaveText('Dein Imperium wurde in einem anderen Fenster geöffnet');
+
+  // Neuladen setzt mit der Sitzung fort, ohne Passwort
+  await second.reload();
+  await expect(second.getByRole('heading', { name: /Wanderer · Eloniden/ })).toBeVisible();
+
+  // Abmelden: zurück zum Anmeldeformular, kein automatisches Fortsetzen mehr
+  await second.getByRole('button', { name: 'Abmelden' }).click();
+  await expect(second.locator('button[type="submit"]', { hasText: 'Anmelden' })).toBeVisible();
+  await expect(second.getByText('Gespeicherte Anmeldung')).toHaveCount(0);
+  await second.reload();
+  await expect(second.getByRole('button', { name: 'Spiel starten' })).toBeVisible();
+  await expect(second.getByText('● online')).toHaveCount(0);
+  await second.getByRole('button', { name: 'Online', exact: true }).click();
+  await expect(second.getByText('Gespeicherte Anmeldung')).toHaveCount(0);
+});
+
+test('Konten: vergebener Name und zu kurzes Passwort', async ({ page }) => {
+  await page.goto('/');
+  const username = await registerOnline(page, { empire: 'Erstbesitz' });
+  const other = await (await page.context().browser()!.newContext()).newPage();
+  await other.goto('/');
+  await other.getByRole('button', { name: 'Online' }).click();
+  await other.getByRole('button', { name: 'Registrieren', exact: true }).click();
+  await other.getByLabel('Benutzername').fill(username.toLowerCase());
+  await other.getByLabel('Passwort').fill('kurz');
+  await other.getByRole('button', { name: 'Konto anlegen' }).click();
+  await expect(other.getByRole('alert')).toContainText('Passwort');
+  await other.getByLabel('Passwort').fill(E2E_PASSWORD);
+  await other.getByRole('button', { name: 'Konto anlegen' }).click();
+  await expect(other.getByRole('alert')).toContainText('vergeben');
 });

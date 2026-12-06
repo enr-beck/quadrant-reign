@@ -22,6 +22,10 @@ export interface SecurityOptions {
   messageBurst: number;
   /** neue Imperien pro IP innerhalb einer Stunde */
   newEmpiresPerIpPerHour: number;
+  /** fehlgeschlagene Anmeldungen pro IP innerhalb einer Stunde */
+  loginAttemptsPerIpPerHour: number;
+  /** neue Konten pro IP innerhalb einer Stunde */
+  accountsPerIpPerHour: number;
   /** Chatnachrichten pro Minute und Verbindung im Mittel */
   chatMessagesPerMinute: number;
   /** kurzfristig erlaubte Chatnachrichten auf einmal */
@@ -40,6 +44,8 @@ export const DEFAULT_SECURITY: SecurityOptions = {
   messagesPerSecond: 10,
   messageBurst: 20,
   newEmpiresPerIpPerHour: 5,
+  loginAttemptsPerIpPerHour: 20,
+  accountsPerIpPerHour: 5,
   chatMessagesPerMinute: 12,
   chatBurst: 4,
   joinTimeoutMs: 10_000,

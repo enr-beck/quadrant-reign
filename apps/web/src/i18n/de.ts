@@ -190,6 +190,16 @@ export const de = {
     CHAT_RATE_LIMITED: 'Zu viele Chatnachrichten in kurzer Zeit – bitte kurz warten',
     INVALID_CHAT: 'Die Chatnachricht ist leer oder zu lang',
     NOT_ADMIN: 'Keine Admin-Rechte',
+    INVALID_USERNAME: 'Benutzername: 3–20 Zeichen aus Buchstaben, Ziffern, _ und -',
+    INVALID_PASSWORD: 'Das Passwort muss 8 bis 200 Zeichen lang sein',
+    USERNAME_TAKEN: 'Dieser Benutzername ist schon vergeben',
+    BAD_CREDENTIALS: 'Benutzername oder Passwort falsch',
+    SESSION_EXPIRED: 'Deine Anmeldung ist abgelaufen – bitte melde dich neu an',
+    AUTH_RATE_LIMITED: 'Zu viele Anmeldeversuche von deiner Adresse – bitte später erneut versuchen',
+    ACCOUNT_REQUIRED: 'Für ein neues Imperium brauchst du ein Konto',
+    ALREADY_LINKED: 'Dieses Imperium gehört schon einem Konto',
+    ALREADY_AUTHENTICATED: 'Bereits angemeldet',
+    AUTH_PENDING: 'Die Anmeldung wird noch geprüft',
   } satisfies Record<OnlineError | 'NOT_CONNECTED', string>,
 
   missions: {
@@ -238,6 +248,8 @@ export const de = {
     },
     tabsLabel: 'Ansichten',
     leave: 'Partie verlassen',
+    logout: 'Abmelden',
+    logoutTitle: (name: string) => `Als ${name} abmelden`,
     newGame: 'Neues Spiel',
     confirmNewGame: 'Aktuelles Spiel verwerfen und ein neues beginnen?',
   },
@@ -293,7 +305,26 @@ export const de = {
     server: 'Server',
     start: 'Spiel starten',
     connecting: 'Verbinde …',
-    join: 'Partie beitreten',
+    login: 'Anmelden',
+    register: 'Registrieren',
+    authLabel: 'Konto',
+    username: 'Benutzername',
+    password: 'Passwort',
+    usernameHint: '3–20 Zeichen: Buchstaben, Ziffern, _ und -',
+    passwordHint: 'mindestens 8 Zeichen',
+    registerSubmit: 'Konto anlegen',
+    accountNote: 'Mit einem Konto spielst du dein Imperium auf jedem Gerät weiter. Gespeichert werden nur Benutzername und Passwort-Hash, keine E-Mail-Adresse.',
+    loggedInAs: (name: string) => `Angemeldet als ${name}`,
+    savedAccount: 'Gespeicherte Anmeldung',
+    accountEmpire: (username: string, empire: string) => `${username} · Imperium ${empire}`,
+    logout: 'Abmelden',
+    noEmpireYet: 'Dein Konto hat in dieser Partie noch kein Imperium. Gründe ein neues:',
+    createEmpire: 'Imperium gründen',
+    linkTitle: 'Imperium übernehmen',
+    linkText: (name: string) => `In diesem Browser ist das Imperium „${name}“ ohne Konto gespeichert. Du kannst es in dein Konto übernehmen – danach spielst du es nur noch mit dem Konto.`,
+    link: 'In mein Konto übernehmen',
+    legacyHint: 'Dieses Imperium hat noch kein Konto. Melde dich an oder registriere dich, um es zu übernehmen und auf jedem Gerät zu spielen.',
+    resumeWithoutAccount: 'Ohne Konto fortsetzen',
   },
 
   quests: {
@@ -717,6 +748,14 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.24.0': {
+        title: 'Konten für Online-Partien',
+        items: [
+          added('Online spielst du jetzt mit einem Konto: Benutzername und Passwort genügen, eine E-Mail-Adresse wird nicht gespeichert.'),
+          added('Mit deinem Konto spielst du dein Imperium auf jedem Gerät weiter. Der Browser merkt sich die Anmeldung; „Abmelden“ beendet sie.'),
+          added('Ein Imperium ohne Konto kannst du nach dem Anmelden einmalig in dein Konto übernehmen.'),
+        ],
+      },
       '0.23.0': {
         title: 'Admin: Änderungsprotokoll und Zuschläge',
         items: [

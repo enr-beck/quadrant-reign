@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { RACE_IDS, type RaceId } from '@quadrant-reign/game-core';
+import { PASSWORD_MAX_LENGTH, RACE_IDS, USERNAME_MAX_LENGTH, type RaceId } from '@quadrant-reign/game-core';
 import type { OnlineError, OnlinePhase, OnlineRecord, JoinRequest } from '../game/online';
 import type { LoadResult } from '../game/persistence';
 import { MAX_OPPONENTS, MIN_OPPONENTS, type NewGameOptions } from '../game/setup';
@@ -12,11 +12,180 @@ type Mode = 'local' | 'online';
 export interface OnlineJoinProps {
   phase: OnlinePhase;
   error: OnlineError | null;
+  /** angemeldetes Konto (Phase „authenticated“) */
+  username: string | null;
   savedRecord: OnlineRecord | null;
   defaultUrl: string;
+  /** Anmelden oder Registrieren */
   onJoin: (request: JoinRequest) => void;
   onResume: () => void;
   onForget: () => void;
+  onLogout: () => void;
+  onCreateEmpire: (name: string, race: RaceId) => void;
+  onLinkEmpire: () => void;
+}
+
+/** Auswahl der Rasse mit Beschreibung und Boni. */
+function RacePicker({ race, onChange }: { race: RaceId; onChange: (race: RaceId) => void }) {
+  const i18n = useI18n();
+  return (
+    <fieldset className="races">
+      <legend>{i18n.m.newGame.race}</legend>
+      {RACE_IDS.map((id) => (
+        <label key={id} className={id === race ? 'race selected' : 'race'}>
+          <input type="radio" name="race" value={id} checked={id === race} onChange={() => onChange(id)} />
+          <strong>{i18n.m.races[id].name}</strong>
+          <em>{i18n.m.races[id].description}</em>
+          <ul>
+            {raceBonusLines(i18n, id).map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </label>
+      ))}
+    </fieldset>
+  );
+}
+
+/** Online: anmelden oder registrieren, gespeicherte Anmeldung fortsetzen, angemeldet ein Imperium gründen oder übernehmen. */
+function OnlineStart({ online }: { online: OnlineJoinProps }) {
+  const i18n = useI18n();
+  const t = i18n.m.newGame;
+  const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
+  const [username, setUsername] = useState(online.savedRecord?.username ?? '');
+  const [password, setPassword] = useState('');
+  const [serverUrl, setServerUrl] = useState(online.defaultUrl);
+  const [empireName, setEmpireName] = useState('');
+  const [race, setRace] = useState<RaceId>('terran');
+  const connecting = online.phase === 'connecting' || online.phase === 'reconnecting';
+  const saved = online.savedRecord;
+
+  const error = online.error && (
+    <p className="notice" role="alert">
+      {i18n.m.online[online.error]}
+    </p>
+  );
+
+  if (online.phase === 'authenticated') {
+    const legacy = saved?.token ? saved : null;
+    return (
+      <>
+        {error}
+        <div className="resume">
+          <span>{t.loggedInAs(online.username ?? '')}</span>
+          <button className="danger" onClick={online.onLogout}>
+            {t.logout}
+          </button>
+        </div>
+        {legacy && (
+          <section className="link-empire" aria-label={t.linkTitle}>
+            <p>{t.linkText(legacy.name ?? '')}</p>
+            <button className="primary" onClick={online.onLinkEmpire}>
+              {t.link}
+            </button>
+          </section>
+        )}
+        <form
+          onSubmit={(ev) => {
+            ev.preventDefault();
+            online.onCreateEmpire(empireName.trim() || t.defaultName, race);
+          }}
+        >
+          <p className="dim">{t.noEmpireYet}</p>
+          <label className="field">
+            <span>{t.name}</span>
+            <input value={empireName} placeholder={t.defaultName} maxLength={40} onChange={(e) => setEmpireName(e.target.value)} />
+          </label>
+          <RacePicker race={race} onChange={setRace} />
+          <button className="primary big" type="submit">
+            {t.createEmpire}
+          </button>
+        </form>
+      </>
+    );
+  }
+
+  return (
+    <>
+      {error}
+      {saved?.session && saved.username && (
+        <div className="resume">
+          <span>
+            {t.savedAccount} <strong>{t.accountEmpire(saved.username, saved.name ?? '–')}</strong> <span className="dim">{t.onServer(saved.url)}</span>
+          </span>
+          <button className="primary" onClick={online.onResume} disabled={connecting}>
+            {t.resume}
+          </button>
+          <button className="danger" onClick={online.onLogout} disabled={connecting}>
+            {t.logout}
+          </button>
+        </div>
+      )}
+      {saved && !saved.session && saved.token && (
+        <div className="resume">
+          <span>
+            {t.savedEmpire} <strong>{saved.name}</strong> <span className="dim">{t.onServer(saved.url)}</span>
+          </span>
+          <button onClick={online.onResume} disabled={connecting}>
+            {t.resumeWithoutAccount}
+          </button>
+          <button className="danger" onClick={online.onForget} disabled={connecting}>
+            {t.forget}
+          </button>
+          <p className="dim small legacy-hint">{t.legacyHint}</p>
+        </div>
+      )}
+      <form
+        onSubmit={(ev) => {
+          ev.preventDefault();
+          online.onJoin({ url: serverUrl.trim(), mode: authMode, username: username.trim(), password });
+          setPassword('');
+        }}
+      >
+        <div className="auth-tabs" role="group" aria-label={t.authLabel}>
+          <button type="button" aria-pressed={authMode === 'login'} className={authMode === 'login' ? 'active' : undefined} onClick={() => setAuthMode('login')}>
+            {t.login}
+          </button>
+          <button type="button" aria-pressed={authMode === 'register'} className={authMode === 'register' ? 'active' : undefined} onClick={() => setAuthMode('register')}>
+            {t.register}
+          </button>
+        </div>
+        <div className="row">
+          <label className="field">
+            <span>{t.username}</span>
+            <input
+              value={username}
+              autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
+              maxLength={USERNAME_MAX_LENGTH * 2}
+              onChange={(e) => setUsername(e.target.value)}
+            />
+            {authMode === 'register' && <small className="dim">{t.usernameHint}</small>}
+          </label>
+          <label className="field">
+            <span>{t.password}</span>
+            <input
+              type="password"
+              value={password}
+              autoComplete={authMode === 'login' ? 'current-password' : 'new-password'}
+              maxLength={PASSWORD_MAX_LENGTH}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+            {authMode === 'register' && <small className="dim">{t.passwordHint}</small>}
+          </label>
+          <label className="field">
+            <span>{t.server}</span>
+            <input value={serverUrl} size={32} onChange={(e) => setServerUrl(e.target.value)} />
+          </label>
+        </div>
+        <p className="dim small">{t.accountNote}</p>
+        <button className="primary big" type="submit" disabled={connecting || serverUrl.trim() === '' || username.trim() === '' || password === ''}>
+          {connecting ? t.connecting : authMode === 'login' ? t.login : t.registerSubmit}
+        </button>
+      </form>
+    </>
+  );
 }
 
 export function NewGame({
@@ -24,24 +193,25 @@ export function NewGame({
   loadStatus,
   online,
   settingsMenu,
+  startOnline = false,
 }: {
   onStart: (o: NewGameOptions) => void;
   loadStatus: LoadResult['status'];
   online: OnlineJoinProps;
   /** Auswahl von Sprache und Theme (oben rechts) */
   settingsMenu?: ReactNode;
+  /** mit dem Online-Reiter öffnen (z. B. nach dem Abmelden) */
+  startOnline?: boolean;
 }) {
   const i18n = useI18n();
   const t = i18n.m.newGame;
-  const [mode, setMode] = useState<Mode>(online.savedRecord || online.phase !== 'idle' ? 'online' : 'local');
+  const [mode, setMode] = useState<Mode>(startOnline || online.savedRecord || online.phase !== 'idle' ? 'online' : 'local');
   const [playerName, setPlayerName] = useState('');
   const [race, setRace] = useState<RaceId>('terran');
   const [opponents, setOpponents] = useState(3);
   const [seed, setSeed] = useState('');
-  const [serverUrl, setServerUrl] = useState(online.defaultUrl);
 
   const hint = loadStatus === 'incompatible' ? t.incompatible : loadStatus === 'corrupt' ? t.corrupt : null;
-  const connecting = online.phase === 'connecting';
 
   return (
     <main className="newgame">
@@ -64,64 +234,27 @@ export function NewGame({
         </button>
       </nav>
 
-      {mode === 'online' && online.error && (
-        <p className="notice" role="alert">
-          {i18n.m.online[online.error]}
-        </p>
-      )}
-      {mode === 'online' && online.savedRecord && (
-        <div className="resume">
-          <span>
-            {t.savedEmpire} <strong>{online.savedRecord.name}</strong> <span className="dim">{t.onServer(online.savedRecord.url)}</span>
-          </span>
-          <button className="primary" onClick={online.onResume} disabled={connecting}>
-            {t.resume}
-          </button>
-          <button className="danger" onClick={online.onForget} disabled={connecting}>
-            {t.forget}
-          </button>
-        </div>
-      )}
-
-      <form
-        onSubmit={(ev) => {
-          ev.preventDefault();
-          if (mode === 'online') {
-            online.onJoin({ url: serverUrl.trim(), name: playerName.trim() || t.defaultName, race });
-            return;
-          }
-          const parsed = Number.parseInt(seed, 10);
-          onStart({
-            playerName: playerName.trim() || t.defaultName,
-            race,
-            opponents,
-            // Zufälliger Seed im Frontend ist erlaubt; der Kern bleibt deterministisch.
-            seed: Number.isFinite(parsed) ? parsed : Math.floor(Math.random() * 2 ** 32),
-          });
-        }}
-      >
-        <label className="field">
-          <span>{t.name}</span>
-          <input value={playerName} placeholder={t.defaultName} maxLength={40} onChange={(e) => setPlayerName(e.target.value)} />
-        </label>
-
-        <fieldset className="races">
-          <legend>{t.race}</legend>
-          {RACE_IDS.map((id) => (
-            <label key={id} className={id === race ? 'race selected' : 'race'}>
-              <input type="radio" name="race" value={id} checked={id === race} onChange={() => setRace(id)} />
-              <strong>{i18n.m.races[id].name}</strong>
-              <em>{i18n.m.races[id].description}</em>
-              <ul>
-                {raceBonusLines(i18n, id).map((line) => (
-                  <li key={line}>{line}</li>
-                ))}
-              </ul>
-            </label>
-          ))}
-        </fieldset>
-
-        {mode === 'local' ? (
+      {mode === 'online' ? (
+        <OnlineStart online={online} />
+      ) : (
+        <form
+          onSubmit={(ev) => {
+            ev.preventDefault();
+            const parsed = Number.parseInt(seed, 10);
+            onStart({
+              playerName: playerName.trim() || t.defaultName,
+              race,
+              opponents,
+              // Zufälliger Seed im Frontend ist erlaubt; der Kern bleibt deterministisch.
+              seed: Number.isFinite(parsed) ? parsed : Math.floor(Math.random() * 2 ** 32),
+            });
+          }}
+        >
+          <label className="field">
+            <span>{t.name}</span>
+            <input value={playerName} placeholder={t.defaultName} maxLength={40} onChange={(e) => setPlayerName(e.target.value)} />
+          </label>
+          <RacePicker race={race} onChange={setRace} />
           <div className="row">
             <label className="field">
               <span>{t.opponents}</span>
@@ -138,19 +271,11 @@ export function NewGame({
               <input value={seed} inputMode="numeric" placeholder={t.seedPlaceholder} onChange={(e) => setSeed(e.target.value)} />
             </label>
           </div>
-        ) : (
-          <div className="row">
-            <label className="field">
-              <span>{t.server}</span>
-              <input value={serverUrl} size={32} onChange={(e) => setServerUrl(e.target.value)} />
-            </label>
-          </div>
-        )}
-
-        <button className="primary big" type="submit" disabled={mode === 'online' && (connecting || serverUrl.trim() === '')}>
-          {mode === 'local' ? t.start : connecting ? t.connecting : t.join}
-        </button>
-      </form>
+          <button className="primary big" type="submit">
+            {t.start}
+          </button>
+        </form>
+      )}
     </main>
   );
 }

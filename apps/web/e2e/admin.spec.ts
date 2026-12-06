@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { registerOnline } from './online-helpers';
 
 /** Admin-Testserver (playwright.config.ts): jedes beitretende Imperium ist dort Admin. */
 const ADMIN_SERVER = 'ws://localhost:8789';
@@ -12,11 +13,7 @@ async function joinAdminServer(page: Page, name: string) {
   await page.goto('/');
   await page.evaluate(() => window.localStorage.clear());
   await page.reload();
-  await page.getByRole('button', { name: 'Online', exact: true }).click();
-  await page.getByLabel('Name deines Imperiums').fill(name);
-  await page.getByLabel('Server').fill(ADMIN_SERVER);
-  await page.getByRole('button', { name: 'Partie beitreten' }).click();
-  await expect(page.getByText('● online')).toBeVisible();
+  await registerOnline(page, { empire: name, server: ADMIN_SERVER });
 }
 
 test('Admin: Übersicht aller Imperien, Quadranten setzen, Ereignis beim Imperium', async ({ page }) => {
@@ -84,10 +81,7 @@ test('Admin-Reiter fehlt ohne Admin-Recht und im Einzelspiel', async ({ page }) 
   await page.goto('/');
   await page.evaluate(() => window.localStorage.clear());
   await page.reload();
-  await page.getByRole('button', { name: 'Online', exact: true }).click();
-  await page.getByLabel('Name deines Imperiums').fill('Ohne Recht');
-  await page.getByRole('button', { name: 'Partie beitreten' }).click();
-  await expect(page.getByText('● online')).toBeVisible();
+  await registerOnline(page, { empire: 'Ohne Recht' });
   await expect(tab(page, 'Chat')).toBeVisible();
   await expect(tab(page, 'Admin')).toHaveCount(0);
   // Direkter Aufruf fällt auf die Kommandozentrale zurück

@@ -25,14 +25,22 @@ import type { StorageLike } from './persistence';
 
 export const ONLINE_KEY = 'quadrant-reign.online';
 
-/** Zugang zu einem Imperium auf einem Server (Token = Geheimnis zum Wiederverbinden). */
+/**
+ * Zugang zu einem Server: Sitzung eines Kontos (ersetzt das Passwort, das nie gespeichert wird)
+ * und/oder Token eines Imperiums ohne Konto aus der Zeit vor den Konten.
+ */
 export interface OnlineRecord {
   url: string;
-  token: string;
-  playerId: EmpireId;
-  name: string;
   /** true = beim nächsten Seitenaufruf automatisch wieder verbinden */
   active: boolean;
+  session: string | null;
+  username: string | null;
+  /** Imperium ohne Konto: Token zum Wiederverbinden bzw. zum Übernehmen in ein Konto */
+  token: string | null;
+  /** Imperium des Tokens */
+  playerId: EmpireId | null;
+  /** Name des zuletzt gespielten Imperiums (Anzeige) */
+  name: string | null;
 }
 
 export function saveOnlineRecord(storage: StorageLike, record: OnlineRecord): void {
@@ -47,16 +55,19 @@ export function loadOnlineRecord(storage: StorageLike): OnlineRecord | null {
   const raw = storage.getItem(ONLINE_KEY);
   if (raw === null) return null;
   try {
-    const v = JSON.parse(raw) as Partial<OnlineRecord>;
-    if (
-      typeof v.url === 'string' &&
-      typeof v.token === 'string' &&
-      typeof v.playerId === 'string' &&
-      typeof v.name === 'string' &&
-      typeof v.active === 'boolean'
-    ) {
-      return { url: v.url, token: v.token, playerId: v.playerId, name: v.name, active: v.active };
-    }
+    const v = JSON.parse(raw) as Partial<Record<keyof OnlineRecord, unknown>>;
+    const str = (x: unknown) => (typeof x === 'string' ? x : null);
+    const record: OnlineRecord = {
+      url: str(v.url) ?? '',
+      active: v.active === true,
+      session: str(v.session),
+      username: str(v.username),
+      token: str(v.token),
+      playerId: str(v.playerId),
+      name: str(v.name),
+    };
+    // Vor Phase 24 gespeichert: url, token, playerId, name, active – passt in dieselbe Form
+    if (record.url !== '' && typeof v.active === 'boolean' && ((record.session && record.username) || record.token)) return record;
   } catch {
     // defekt → wie nicht vorhanden
   }
@@ -67,15 +78,21 @@ export function loadOnlineRecord(storage: StorageLike): OnlineRecord | null {
 // Verbindungszustand
 // ---------------------------------------------------------------------------
 
-export type JoinRequest = { url: string; name: string; race: RaceId } | { url: string; token: string };
+/** Verbindungswunsch: Konto anmelden oder registrieren, gespeicherte Sitzung, oder Imperium ohne Konto (Token). */
+export type JoinRequest =
+  | { url: string; mode: 'login' | 'register'; username: string; password: string }
+  | { url: string; session: string }
+  | { url: string; token: string };
 
 export type OnlineError = ProtocolErrorCode | 'CONNECTION_FAILED' | 'REPLACED';
 
 export type OnlinePhase =
   /** keine Verbindung gewünscht */
   | 'idle'
-  /** erster Verbindungsaufbau / Beitritt läuft */
+  /** erster Verbindungsaufbau / Anmeldung / Beitritt läuft */
   | 'connecting'
+  /** angemeldet, das Konto hat in dieser Partie noch kein Imperium (gründen oder übernehmen) */
+  | 'authenticated'
   /** beigetreten, Sicht aktuell */
   | 'joined'
   /** Verbindung verloren, wird mit Token wiederhergestellt */
@@ -87,6 +104,9 @@ export interface OnlineState {
   phase: OnlinePhase;
   request: JoinRequest | null;
   token: string | null;
+  /** Sitzung und Name des angemeldeten Kontos */
+  session: string | null;
+  username: string | null;
   playerId: EmpireId | null;
   view: PlayerView | null;
   tickIntervalMs: number;
@@ -113,6 +133,8 @@ export const INITIAL_ONLINE_STATE: OnlineState = {
   phase: 'idle',
   request: null,
   token: null,
+  session: null,
+  username: null,
   playerId: null,
   view: null,
   tickIntervalMs: 0,
@@ -148,19 +170,34 @@ export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineSta
     case 'socketClosed': {
       if (state.phase === 'idle' || state.phase === 'failed') return state;
       if (event.code === CLOSE_CODE_REPLACED) return { ...state, phase: 'failed', error: 'REPLACED' };
-      if (state.phase === 'connecting') return { ...state, phase: 'failed', error: state.error ?? 'CONNECTION_FAILED' };
-      // joined oder reconnecting: mit Token erneut versuchen, Sicht bleibt stehen
+      // Abbruch vor der ersten Anmeldung bzw. dem ersten Beitritt: aufgeben; danach mit Sitzung/Token neu versuchen
+      if (state.phase === 'connecting' && state.session === null) return { ...state, phase: 'failed', error: state.error ?? 'CONNECTION_FAILED' };
+      // joined, angemeldet oder reconnecting: mit Sitzung bzw. Token erneut versuchen, Sicht bleibt stehen
       return { ...state, phase: 'reconnecting', retries: state.phase === 'reconnecting' ? state.retries + 1 : 0 };
     }
 
     case 'message': {
       const msg = event.message;
       switch (msg.type) {
+        case 'AUTH_OK': {
+          const url = state.request?.url ?? '';
+          return {
+            ...state,
+            // Mit Imperium tritt der Hook gleich bei; ohne wartet die Verbindung auf „gründen“ oder „übernehmen“
+            phase: msg.empireId === null ? 'authenticated' : state.phase === 'reconnecting' ? 'reconnecting' : 'connecting',
+            session: msg.session,
+            username: msg.username,
+            // Das Passwort wird nicht länger gebraucht
+            request: { url, session: msg.session },
+            error: null,
+          };
+        }
         case 'WELCOME':
           return {
             ...state,
             phase: 'joined',
-            token: msg.token,
+            token: msg.token ?? null,
+            username: msg.username,
             playerId: msg.playerId,
             view: msg.view,
             tickIntervalMs: msg.tickIntervalMs,
@@ -178,8 +215,11 @@ export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineSta
         case 'ACTION_RESULT':
           return msg.result.ok ? state : { ...state, notice: msg.result.reason };
         case 'ERROR':
-          // Fehler beim Beitritt beenden den Versuch; im laufenden Spiel nur ein Hinweis
+          // Im laufenden Spiel nur ein Hinweis; angemeldet ohne Imperium bleibt die Verbindung (z. B. ungültiger Name)
           if (state.phase === 'joined') return { ...state, notice: msg.code };
+          if (state.phase === 'authenticated') return { ...state, error: msg.code };
+          // abgelaufene Sitzung: nicht erneut damit versuchen
+          if (msg.code === 'SESSION_EXPIRED') return { ...state, phase: 'failed', error: msg.code, session: null };
           return { ...state, phase: 'failed', error: msg.code };
         case 'CHAT_HISTORY':
           return { ...state, chat: mergeChat(state.chat, msg.messages, true) };
@@ -194,14 +234,27 @@ export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineSta
   }
 }
 
-/** Nachricht für den Beitritt: mit Token (Wiederverbinden) oder mit Name und Rasse. */
-export function joinMessage(state: OnlineState): ClientMessage | null {
-  const token = state.token ?? (state.request && 'token' in state.request ? state.request.token : null);
-  if (token) return { type: 'JOIN', protocol: PROTOCOL_VERSION, name: '', race: 'terran', token };
-  if (state.request && 'name' in state.request) {
-    return { type: 'JOIN', protocol: PROTOCOL_VERSION, name: state.request.name, race: state.request.race };
+/**
+ * Erste Nachricht einer Verbindung: Anmeldung mit Sitzung oder Passwort, sonst Beitritt mit Token
+ * (Imperium ohne Konto).
+ */
+export function openingMessage(state: OnlineState): ClientMessage | null {
+  const request = state.request;
+  const session = state.session ?? (request && 'session' in request ? request.session : null);
+  if (session) return { type: 'AUTH', protocol: PROTOCOL_VERSION, mode: 'session', session };
+  if (request && 'mode' in request) {
+    return { type: 'AUTH', protocol: PROTOCOL_VERSION, mode: request.mode, username: request.username, password: request.password };
   }
+  const token = state.token ?? (request && 'token' in request ? request.token : null);
+  if (token) return joinMessage({ token });
   return null;
+}
+
+/** Beitritt: Imperium des Kontos übernehmen (ohne Angaben), neues gründen (Name, Rasse) oder per Token. */
+export function joinMessage(what: { token: string } | { name: string; race: RaceId } | Record<string, never>): ClientMessage {
+  if ('token' in what) return { type: 'JOIN', protocol: PROTOCOL_VERSION, name: '', race: 'terran', token: what.token };
+  if ('name' in what) return { type: 'JOIN', protocol: PROTOCOL_VERSION, name: what.name, race: what.race };
+  return { type: 'JOIN', protocol: PROTOCOL_VERSION, name: '', race: 'terran' };
 }
 
 /** Wartezeit vor dem nächsten Wiederverbindungsversuch (exponentiell, max. 10 s). */

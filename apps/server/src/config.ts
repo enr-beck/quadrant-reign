@@ -1,4 +1,5 @@
 /** Serverkonfiguration aus Umgebungsvariablen (mit Standardwerten). */
+import { normalizeUsername } from '@quadrant-reign/game-core';
 import { DEFAULT_SECURITY, type OriginPolicy, type SecurityOptions } from './security';
 
 export interface TlsFiles {
@@ -20,6 +21,12 @@ export interface ServerConfig {
   seed: number | null;
   /** Imperien mit Admin-Rechten (z. B. empire-04); leer = kein Admin */
   adminEmpires: string[];
+  /** Konten mit Admin-Rechten (Benutzernamen) */
+  adminAccounts: string[];
+  /** Datei der Kontendatenbank (SQLite) */
+  accountsFile: string;
+  /** Gültigkeit einer Sitzung in Tagen ab der letzten Nutzung */
+  sessionDays: number;
   /** gespeicherte Einträge im Änderungsprotokoll der Spielleitung */
   adminLogSize: number;
   /** null = unverschlüsselt (ws://), z. B. hinter einem Reverse-Proxy mit TLS */
@@ -37,6 +44,9 @@ export const DEFAULT_CONFIG: ServerConfig = {
   chatHistory: 100,
   seed: null,
   adminEmpires: [],
+  adminAccounts: [],
+  accountsFile: 'data/accounts.db',
+  sessionDays: 30,
   adminLogSize: 200,
   tls: null,
   security: DEFAULT_SECURITY,
@@ -94,6 +104,18 @@ function adminEmpiresFrom(value: string | undefined): string[] {
   return [...new Set(list)];
 }
 
+/** Kommagetrennte Benutzernamen wie `Cap,Mod-2`. */
+function adminAccountsFrom(value: string | undefined): string[] {
+  const list = (value ?? '')
+    .split(',')
+    .map((name) => name.trim())
+    .filter((name) => name !== '');
+  for (const name of list) {
+    if (!normalizeUsername(name)) throw new Error(`Ungültiger Eintrag in ADMIN_ACCOUNTS: "${name}" (Benutzername)`);
+  }
+  return list;
+}
+
 function tlsFrom(env: Record<string, string | undefined>): TlsFiles | null {
   const certFile = env.TLS_CERT_FILE?.trim();
   const keyFile = env.TLS_KEY_FILE?.trim();
@@ -114,6 +136,9 @@ export function readConfig(env: Record<string, string | undefined>): ServerConfi
     chatHistory: intFrom(env.CHAT_HISTORY, DEFAULT_CONFIG.chatHistory, 0, 10_000, 'CHAT_HISTORY'),
     seed: env.SEED?.trim() ? intFrom(env.SEED, 0, 0, 2 ** 32 - 1, 'SEED') : null,
     adminEmpires: adminEmpiresFrom(env.ADMIN_EMPIRES),
+    adminAccounts: adminAccountsFrom(env.ADMIN_ACCOUNTS),
+    accountsFile: env.ACCOUNTS_FILE?.trim() || DEFAULT_CONFIG.accountsFile,
+    sessionDays: intFrom(env.SESSION_DAYS, DEFAULT_CONFIG.sessionDays, 1, 3650, 'SESSION_DAYS'),
     adminLogSize: intFrom(env.ADMIN_LOG_SIZE, DEFAULT_CONFIG.adminLogSize, 0, 100_000, 'ADMIN_LOG_SIZE'),
     tls: tlsFrom(env),
     security: {
@@ -124,6 +149,8 @@ export function readConfig(env: Record<string, string | undefined>): ServerConfi
       messagesPerSecond: intFrom(env.MESSAGES_PER_SECOND, d.messagesPerSecond, 1, 1000, 'MESSAGES_PER_SECOND'),
       messageBurst: intFrom(env.MESSAGE_BURST, d.messageBurst, 1, 10_000, 'MESSAGE_BURST'),
       newEmpiresPerIpPerHour: intFrom(env.NEW_EMPIRES_PER_IP_PER_HOUR, d.newEmpiresPerIpPerHour, 1, 10_000, 'NEW_EMPIRES_PER_IP_PER_HOUR'),
+      loginAttemptsPerIpPerHour: intFrom(env.LOGIN_ATTEMPTS_PER_IP_PER_HOUR, d.loginAttemptsPerIpPerHour, 1, 100_000, 'LOGIN_ATTEMPTS_PER_IP_PER_HOUR'),
+      accountsPerIpPerHour: intFrom(env.ACCOUNTS_PER_IP_PER_HOUR, d.accountsPerIpPerHour, 1, 10_000, 'ACCOUNTS_PER_IP_PER_HOUR'),
       chatMessagesPerMinute: intFrom(env.CHAT_MESSAGES_PER_MINUTE, d.chatMessagesPerMinute, 1, 6_000, 'CHAT_MESSAGES_PER_MINUTE'),
       chatBurst: intFrom(env.CHAT_BURST, d.chatBurst, 1, 1_000, 'CHAT_BURST'),
       joinTimeoutMs: intFrom(env.JOIN_TIMEOUT_SECONDS, d.joinTimeoutMs / 1000, 1, 3600, 'JOIN_TIMEOUT_SECONDS') * 1000,

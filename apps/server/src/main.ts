@@ -3,15 +3,17 @@
  *   npm run server            (aus dem Wurzelverzeichnis)
  * Umgebungsvariablen (Übersicht in planning/phase-06-server-security.md):
  *   Spiel:      PORT, HOST, TICK_SECONDS, DATA_FILE, AI_OPPONENTS, MAX_PLAYERS, SEED, CHAT_HISTORY
- *   Admin:      ADMIN_EMPIRES (kommagetrennte Imperiums-IDs, z. B. empire-04), ADMIN_LOG_SIZE
+ *   Konten:     ACCOUNTS_FILE, SESSION_DAYS
+ *   Admin:      ADMIN_EMPIRES (kommagetrennte Imperiums-IDs, z. B. empire-04), ADMIN_ACCOUNTS (Benutzernamen), ADMIN_LOG_SIZE
  *   Sicherheit: ALLOWED_ORIGINS, TRUST_PROXY, MAX_CONNECTIONS, MAX_CONNECTIONS_PER_IP, MESSAGES_PER_SECOND,
- *               MESSAGE_BURST, NEW_EMPIRES_PER_IP_PER_HOUR, CHAT_MESSAGES_PER_MINUTE, CHAT_BURST,
+ *               MESSAGE_BURST, NEW_EMPIRES_PER_IP_PER_HOUR, LOGIN_ATTEMPTS_PER_IP_PER_HOUR, ACCOUNTS_PER_IP_PER_HOUR, CHAT_MESSAGES_PER_MINUTE, CHAT_BURST,
  *               JOIN_TIMEOUT_SECONDS, HEARTBEAT_SECONDS,
  *               TLS_CERT_FILE, TLS_KEY_FILE
  */
 import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { AccountStore, AuthService } from './accounts';
 import { readConfig } from './config';
 import { GameRoom, type RoomOptions } from './room';
 import { startGameServer } from './server';
@@ -47,6 +49,11 @@ async function main(): Promise<void> {
     log(`Neue Partie angelegt (Seed ${seed}, ${config.aiOpponents} KI-Gegner)`);
   }
 
+  const accountsFile = resolve(config.accountsFile);
+  const accounts = AccountStore.open(accountsFile);
+  const auth = new AuthService(accounts, { sessionTtlMs: config.sessionDays * 24 * 60 * 60 * 1000 });
+  log(`Kontendatenbank: ${accountsFile}`);
+
   const { security } = config;
   if (security.allowedOrigins === '*') log('WARNUNG: ALLOWED_ORIGINS=* – jede Webseite darf sich verbinden');
   if (security.trustProxy) log('TRUST_PROXY aktiv: Client-IP aus X-Forwarded-For (nur hinter eigenem Proxy verwenden!)');
@@ -57,12 +64,15 @@ async function main(): Promise<void> {
     ...(config.host ? { host: config.host } : {}),
     ...(tls ? { tls } : {}),
     security,
+    auth,
     adminEmpires: config.adminEmpires,
+    adminAccounts: config.adminAccounts,
     tickIntervalMs: config.tickSeconds * 1000,
     room,
     onChange: (r) => saveSnapshot(dataFile, r.snapshot()),
     log,
   });
+  if (config.adminAccounts.length > 0) log(`Admin-Konten: ${config.adminAccounts.join(', ')}`);
   if (config.adminEmpires.length > 0) {
     const unknown = config.adminEmpires.filter((id) => !Object.prototype.hasOwnProperty.call(room.state.empires, id));
     log(`Admin: ${config.adminEmpires.join(', ')}${unknown.length > 0 ? ` (noch nicht in der Partie: ${unknown.join(', ')})` : ''}`);
@@ -73,7 +83,10 @@ async function main(): Promise<void> {
 
   const shutdown = () => {
     log('Server wird beendet …');
-    void server.close().then(() => process.exit(0));
+    void server.close().then(() => {
+      accounts.close();
+      process.exit(0);
+    });
   };
   process.on('SIGINT', shutdown);
   process.on('SIGTERM', shutdown);

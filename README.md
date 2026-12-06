@@ -69,7 +69,7 @@ Single-player runs entirely in the browser.
 npm run server       # WebSocket server on port 8787
 ```
 
-Then choose “Online” on the start screen. The server address is prefilled (`ws://<host>:8787`). You can change it when building the web interface with `VITE_GAME_SERVER_URL`.
+Then choose “Online” on the start screen, register an account (username and password) and found an empire. The server address is prefilled (`ws://<host>:8787`). You can change it when building the web interface with `VITE_GAME_SERVER_URL`.
 
 The server is configured through environment variables. The full list is in [`apps/server/src/config.ts`](apps/server/src/config.ts).
 
@@ -87,6 +87,10 @@ The server is configured through environment variables. The full list is in [`ap
 | `CHAT_MESSAGES_PER_MINUTE` / `CHAT_BURST` | `12` / `4` | chat rate per connection |
 | `ADMIN_EMPIRES` | none | comma-separated empire ids (e.g. `empire-04`) whose players see the “Admin” tab and may change any empire |
 | `ADMIN_LOG_SIZE` | `200` | admin changes kept in the change log (saved with the game) |
+| `ACCOUNTS_FILE` | `data/accounts.db` | SQLite database with accounts and sessions (password and session hashes only) |
+| `SESSION_DAYS` | `30` | days a login stays valid without use |
+| `ADMIN_ACCOUNTS` | none | comma-separated usernames with admin rights (in addition to `ADMIN_EMPIRES`) |
+| `ACCOUNTS_PER_IP_PER_HOUR` / `LOGIN_ATTEMPTS_PER_IP_PER_HOUR` | `5` / `20` | new accounts and failed logins per IP address |
 
 Connection and message limits can also be set. They are described in `config.ts` and `security.ts`.
 

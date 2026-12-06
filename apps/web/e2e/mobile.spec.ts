@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { registerOnline } from './online-helpers';
 import { attackedSession, loadSession } from './fixtures';
 
 /**
@@ -128,16 +129,16 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-00-start.png`, fullPage: true });
       await page.getByRole('button', { name: 'Online', exact: true }).tap();
       await expectMobileLayout(page, width, 'Startbildschirm Online');
+      await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-01-anmelden.png`, fullPage: true });
+      await page.getByRole('button', { name: 'Registrieren', exact: true }).tap();
+      await expectMobileLayout(page, width, 'Registrieren');
     });
 
     test('Chat passt auf den Bildschirm', async ({ page }) => {
       await page.goto('/');
       await page.evaluate(() => window.localStorage.clear());
       await page.reload();
-      await page.getByRole('button', { name: 'Online', exact: true }).tap();
-      await page.getByLabel('Name deines Imperiums').fill(`Funk ${width}`);
-      await page.getByRole('button', { name: 'Partie beitreten' }).tap();
-      await expect(page.getByText('● online')).toBeVisible();
+      await registerOnline(page, { empire: `Funk ${width}`, touch: true });
       await tab(page, 'Chat').tap();
       const input = page.getByLabel('Nachricht', { exact: true });
       await input.fill(`Grüße vom Smartphone mit ${width} px – eine etwas längere Nachricht, die umbrechen muss.`);
@@ -151,12 +152,8 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await page.goto('/');
       await page.evaluate(() => window.localStorage.clear());
       await page.reload();
-      await page.getByRole('button', { name: 'Online', exact: true }).tap();
-      await page.getByLabel('Name deines Imperiums').fill(`Admin ${width}`);
       // Admin-Testserver aus playwright.config.ts
-      await page.getByLabel('Server').fill('ws://localhost:8789');
-      await page.getByRole('button', { name: 'Partie beitreten' }).tap();
-      await expect(page.getByText('● online')).toBeVisible();
+      await registerOnline(page, { empire: `Admin ${width}`, server: 'ws://localhost:8789', touch: true });
       await tab(page, 'Admin').tap();
       await expect(page.locator('table.admin-table')).toBeVisible();
       await expectMobileLayout(page, width, 'Admin-Übersicht');

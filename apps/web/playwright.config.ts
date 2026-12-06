@@ -13,6 +13,11 @@ const CI = !!process.env.CI;
 const DATA_DIR = join(tmpdir(), 'quadrant-reign-e2e');
 const DATA_FILE = join(DATA_DIR, `game-${Date.now()}.json`);
 const ADMIN_DATA_FILE = join(DATA_DIR, `admin-${Date.now()}.json`);
+/** Konten der Testserver: eigene temporäre Datenbanken, nie die echte data/accounts.db */
+const ACCOUNTS_FILE = join(DATA_DIR, `accounts-${Date.now()}.db`);
+const ADMIN_ACCOUNTS_FILE = join(DATA_DIR, `admin-accounts-${Date.now()}.db`);
+/** Alle Browser-Tests registrieren sich von derselben Adresse */
+const RELAXED_ACCOUNT_LIMITS = { ACCOUNTS_PER_IP_PER_HOUR: '1000', LOGIN_ATTEMPTS_PER_IP_PER_HOUR: '1000' };
 
 export default defineConfig({
   testDir: './e2e',
@@ -71,6 +76,8 @@ export default defineConfig({
         SEED: '5',
         // Alle Browser-Tests treten von derselben Adresse bei
         NEW_EMPIRES_PER_IP_PER_HOUR: '100',
+        ACCOUNTS_FILE,
+        ...RELAXED_ACCOUNT_LIMITS,
       },
       reuseExistingServer: false,
       timeout: 60_000,
@@ -88,6 +95,8 @@ export default defineConfig({
         SEED: '6',
         NEW_EMPIRES_PER_IP_PER_HOUR: '100',
         ADMIN_EMPIRES,
+        ACCOUNTS_FILE: ADMIN_ACCOUNTS_FILE,
+        ...RELAXED_ACCOUNT_LIMITS,
       },
       reuseExistingServer: false,
       timeout: 60_000,
