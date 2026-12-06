@@ -4,7 +4,7 @@
  * prüft, dass die Dateien aktuell sind.
  */
 import { RACE_IDS } from '@quadrant-reign/game-core';
-import { raceBonusLines, raceShipTable } from '../src/game/text';
+import { plannedRaceBonuses, raceBonusLines, raceShipTable } from '../src/game/text';
 import { createI18n, type Language } from '../src/i18n/i18n';
 
 export const RACES_START = '<!-- races:start -->';
@@ -36,6 +36,9 @@ export function renderRaceDocs(lang: Language): string {
       '',
       `**${i18n.m.raceGuide.bonuses}:** ${raceBonusLines(i18n, race).join(', ')}`,
       '',
+      ...(plannedRaceBonuses(i18n, race).length > 0
+        ? [`**${i18n.m.raceGuide.planned}:** ${plannedRaceBonuses(i18n, race).join(', ')}`, '']
+        : []),
       '<table class="data race-ships">',
       `<thead><tr>${head}</tr></thead>`,
       '<tbody>',

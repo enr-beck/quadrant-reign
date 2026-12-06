@@ -168,6 +168,14 @@ export const de = {
     ticks: (n: N) => `${n} Ticks`,
     withBase: (value: N, base: N) => `${value} (${base})`,
     drawback: (text: string) => `${text} (Nachteil)`,
+    planned: 'Geplant',
+    plannedItem: (text: string) => `${text} (geplant)`,
+    /** Boni der Vorlage, für die es noch keine Mechanik gibt (Phase 32, Brainstorming im Backlog J) */
+    plannedBonuses: {
+      collective: ['Schiffsbrut: regelmäßig neue Kampfschiffe, 3 % deiner Quadranten'],
+      lumen: ['−10 % Kosten für Ausbaustufen von Einrichtungen', '−10 % Anforderungen für Beförderungen des Flottenkommandanten'],
+      umbrite: ['erfolgreiche Angriffe vernichten 50 % der angesparten Spionageaktionen des Ziels', '80 % der Angriffe getarnt und ohne eigene Verluste'],
+    } satisfies Partial<Record<RaceId, readonly string[]>>,
   },
 
   modifiers: {
@@ -533,6 +541,7 @@ export const de = {
           'Spionageangriff stärkt deine Missionen, Spionageabwehr schützt dich vor fremden. Geringere Spionageverluste kosten dich weniger Spione je Mission, und eine zusätzliche Spionageaktion erlaubt eine Mission mehr je Tick. Mehr Beute beim Diebstahl erhöht, was ein Raub erbeutet, auch über die Obergrenze je Spion hinaus. Höhere Verluste fremder Spione machen gescheiterte Missionen gegen dich teurer.',
           'Kostenboni senken den Preis von Schiffen und neuen Quadranten, zusätzlich zum Rabatt der Konstruktionshallen. Die Credits-Produktion gilt für alle Weltraumhäfen, die Schiffskapazität für deine gesamte Kapazität.',
           'Die Titanium-Produktion gilt für alle Titanium-Minen und kommt zum Bonus der Tiefenbohrer hinzu. Günstigere Einrichtungskosten senken Credits und Titanium jeder Einrichtung. Geringere Forschungskosten und kürzere Forschungsdauer gelten für jede Stufe jeder Forschung.',
+          'Als „geplant“ markierte Boni gibt es noch nicht im Spiel; sie kommen mit einer späteren Version.',
           'Boni in Ticks gelten fest: −5 Ticks Bauzeit Einrichtungen und Quadranten verkürzt jeden Bauauftrag und jeden Quadrantenkauf um 5 Ticks, die Bauzeit Schiffe jeden Schiffsauftrag, die Flugzeit jeden Hin- und Rückflug. Mindestens 1 Tick bleibt immer.',
           'Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn er abweicht. Forschung, Späher-Stationen und Konstruktionshallen kommen im Spiel noch hinzu. Bei Spionageschiffen stehen unter Angriff und Verteidigung ihr Spionageangriff und ihre Spionageabwehr. Auf Missionen geht immer das Spionageschiff mit dem höchsten Spionageangriff, der Agent; alle Spionageschiffe stärken deine Spionageabwehr.',
         ],
@@ -961,6 +970,7 @@ export const de = {
         items: [
           added('Vier neue Rassen: Sylphen, Chitari, Pyrarchen und Umbriten. Aus den Eloniden werden die Nyxari.'),
           added('Neue Boni: kürzere Bau- und Flugzeiten, Recycling zerstörter Schiffe, mehr gegnerische Verluste, mehr Beute beim Diebstahl und höhere Verluste fremder Spione.'),
+          added('Weitere Boni sind schon angekündigt: Bei der Rassenwahl und in der Hilfe stehen sie als „geplant“.'),
           changed('Alle Rassen haben neue Schiffe mit neuen Werten und Kosten: vier Kampfschiffe und ein oder zwei Spionageschiffe. Auf Missionen geht das Spionageschiff mit dem höchsten Spionageangriff.'),
           changed('Flotten fliegen jetzt 20 Ticks je Richtung.'),
           changed('Dafür beginnt ein neues Spiel: Alte Spielstände lassen sich nicht übernehmen.'),

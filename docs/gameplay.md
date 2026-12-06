@@ -77,6 +77,7 @@ Each race has fixed bonuses, four combat ships of its own and one or two spy shi
 - **Espionage attack** strengthens your missions, **espionage defense** protects you from those of others. Lower **espionage losses** cost you fewer spies per mission, and an extra **espionage action** allows one more mission per tick. More **loot from theft** raises what a theft takes, and higher **losses of enemy spies** make failed missions against you more costly.
 - **Cost bonuses** lower the price of ships and new quadrants, on top of the construction hall discount. Lower **facility cost** applies to the credits and titanium of every facility.
 - More **titanium production** adds to the deep drilling bonus. Lower **research cost** and shorter **research time** apply to every level of every research.
+- Bonuses marked as **planned** are not in the game yet; they will come with a later version.
 - Bonuses in **ticks** are fixed: **build time of facilities and quadrants** shortens every build order and quadrant purchase, **ship build time** every ship order, **flight time** every outbound and return flight. At least 1 tick always remains.
 
 The tables show the values with the race bonus, and the base value in brackets where it differs. Research, scout stations and construction halls add to them in the game. For spy ships, attack and defense are their espionage attack and espionage defense. Missions always use the spy ship with the highest espionage attack, the agent; all spy ships add to your espionage defense. The in-game Help has the same details under “Races & their ships”.
@@ -144,6 +145,8 @@ The tables show the values with the race bonus, and the base value in brackets w
 
 **Bonuses:** −10% quadrant cost, +70% ship capacity, −15% combat ship cost, −15% facility cost
 
+**Planned:** Spawning: new combat ships at regular intervals, 3% of your quadrants
+
 <table class="data race-ships">
 <thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Build time</th></tr></thead>
 <tbody>
@@ -178,6 +181,8 @@ The tables show the values with the race bonus, and the base value in brackets w
 *Scholars with cheap facilities and fast research.*
 
 **Bonuses:** −50% facility cost, −25% research cost, −25% research time
+
+**Planned:** −10% cost of facility upgrade levels, −10% requirements for promoting the fleet commander
 
 <table class="data race-ships">
 <thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Build time</th></tr></thead>
@@ -249,6 +254,8 @@ The tables show the values with the race bonus, and the base value in brackets w
 *Fast fleets and an espionage defense that is hard to break.*
 
 **Bonuses:** +50% spy defense, −8 ticks flight time, +50% losses of enemy spies
+
+**Planned:** successful attacks destroy 50% of the target's saved spy actions, 80% of attacks cloaked and without own losses
 
 <table class="data race-ships">
 <thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Build time</th></tr></thead>

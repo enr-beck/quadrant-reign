@@ -39,7 +39,7 @@ import {
   TUTORIAL_MISSION_COUNT,
 } from '@quadrant-reign/game-core';
 import { Panel } from '../components/ui';
-import { raceBonusLines, raceShipTable } from '../game/text';
+import { plannedRaceBonuses, raceBonusLines, raceShipTable } from '../game/text';
 import type { GameApi } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
 import type { HelpValues, Messages } from '../i18n/de';
@@ -121,12 +121,13 @@ function raceGuide(i18n: I18n) {
     name: i18n.m.races[id].name,
     description: i18n.m.races[id].description,
     bonuses: `${i18n.m.raceGuide.bonuses}: ${raceBonusLines(i18n, id).join(', ')}`,
+    planned: plannedRaceBonuses(i18n, id).length > 0 ? `${i18n.m.raceGuide.planned}: ${plannedRaceBonuses(i18n, id).join(', ')}` : null,
     table: raceShipTable(i18n, id),
   }));
 }
 
 function raceTexts(race: RaceGuideEntry): string[] {
-  return [race.name, race.description, race.bonuses, ...race.table.rows.flatMap((r) => r.cells)];
+  return [race.name, race.description, race.bonuses, race.planned ?? '', ...race.table.rows.flatMap((r) => r.cells)];
 }
 
 function RaceDetails({ race, query }: { race: RaceGuideEntry; query: string }) {
@@ -136,6 +137,7 @@ function RaceDetails({ race, query }: { race: RaceGuideEntry; query: string }) {
       <h3 id={`race-${race.id}`}>{highlight(race.name, query)}</h3>
       <p className="dim">{highlight(race.description, query)}</p>
       <p>{highlight(race.bonuses, query)}</p>
+      {race.planned && <p className="dim planned">{highlight(race.planned, query)}</p>}
       <table className="data race-ships">
         <thead>
           <tr>

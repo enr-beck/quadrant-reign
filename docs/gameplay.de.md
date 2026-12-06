@@ -77,6 +77,7 @@ Jede Rasse hat feste Boni, vier eigene Kampfschiffe und ein oder zwei Spionagesc
 - **Spionageangriff** stärkt deine Missionen, **Spionageabwehr** schützt dich vor fremden. Geringere **Spionageverluste** kosten dich weniger Spione je Mission, eine zusätzliche **Spionageaktion** erlaubt eine Mission mehr je Tick. Mehr **Beute beim Diebstahl** erhöht, was ein Raub erbeutet, und höhere **Verluste fremder Spione** machen gescheiterte Missionen gegen dich teurer.
 - **Kostenboni** senken den Preis von Schiffen und neuen Quadranten, zusätzlich zum Rabatt der Konstruktionshallen. Günstigere **Einrichtungskosten** gelten für Credits und Titanium jeder Einrichtung.
 - Mehr **Titanium-Produktion** kommt zum Bonus der Tiefenbohrer hinzu. Geringere **Forschungskosten** und kürzere **Forschungsdauer** gelten für jede Stufe jeder Forschung.
+- Als **geplant** markierte Boni gibt es noch nicht im Spiel; sie kommen mit einer späteren Version.
 - Boni in **Ticks** gelten fest: Die **Bauzeit Einrichtungen und Quadranten** verkürzt jeden Bauauftrag und Quadrantenkauf, die **Bauzeit Schiffe** jeden Schiffsauftrag, die **Flugzeit** jeden Hin- und Rückflug. Mindestens 1 Tick bleibt immer.
 
 Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn er abweicht. Forschung, Späher-Stationen und Konstruktionshallen kommen im Spiel noch hinzu. Bei Spionageschiffen stehen unter Angriff und Verteidigung ihr Spionageangriff und ihre Spionageabwehr. Auf Missionen geht immer das Spionageschiff mit dem höchsten Spionageangriff, der Agent; alle Spionageschiffe stärken deine Spionageabwehr. Dieselben Angaben findet die Hilfe im Spiel unter „Rassen & ihre Schiffe“.
@@ -144,6 +145,8 @@ Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn e
 
 **Boni:** −10 % Quadranten-Kosten, +70 % Schiffskapazität, −15 % Kampfschiff-Kosten, −15 % Einrichtungskosten
 
+**Geplant:** Schiffsbrut: regelmäßig neue Kampfschiffe, 3 % deiner Quadranten
+
 <table class="data race-ships">
 <thead><tr><th>Schiff</th><th>Art</th><th class="num">Angriff</th><th class="num">Verteidigung</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Bauzeit</th></tr></thead>
 <tbody>
@@ -178,6 +181,8 @@ Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn e
 *Gelehrte mit billigen Einrichtungen und schneller Forschung.*
 
 **Boni:** −50 % Einrichtungskosten, −25 % Forschungskosten, −25 % Forschungsdauer
+
+**Geplant:** −10 % Kosten für Ausbaustufen von Einrichtungen, −10 % Anforderungen für Beförderungen des Flottenkommandanten
 
 <table class="data race-ships">
 <thead><tr><th>Schiff</th><th>Art</th><th class="num">Angriff</th><th class="num">Verteidigung</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Bauzeit</th></tr></thead>
@@ -249,6 +254,8 @@ Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn e
 *Schnelle Flotten und eine kaum zu durchdringende Spionageabwehr.*
 
 **Boni:** +50 % Spionageabwehr, −8 Ticks Flugzeit, +50 % Verluste fremder Spione
+
+**Geplant:** erfolgreiche Angriffe vernichten 50 % der angesparten Spionageaktionen des Ziels, 80 % der Angriffe getarnt und ohne eigene Verluste
 
 <table class="data race-ships">
 <thead><tr><th>Schiff</th><th>Art</th><th class="num">Angriff</th><th class="num">Verteidigung</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Bauzeit</th></tr></thead>

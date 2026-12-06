@@ -134,6 +134,13 @@ export const en: Messages = {
     ticks: (n: N) => `${n} ticks`,
     withBase: (value: N, base: N) => `${value} (${base})`,
     drawback: (text: string) => `${text} (drawback)`,
+    planned: 'Planned',
+    plannedItem: (text: string) => `${text} (planned)`,
+    plannedBonuses: {
+      collective: ['Spawning: new combat ships at regular intervals, 3% of your quadrants'],
+      lumen: ['−10% cost of facility upgrade levels', '−10% requirements for promoting the fleet commander'],
+      umbrite: ["successful attacks destroy 50% of the target's saved spy actions", '80% of attacks cloaked and without own losses'],
+    },
   },
 
   modifiers: {
@@ -498,6 +505,7 @@ export const en: Messages = {
           'Espionage attack strengthens your missions, espionage defense protects you from those of others. Lower espionage losses cost you fewer spies per mission, and an extra espionage action allows one more mission per tick. More loot from theft raises what a theft takes, even beyond the cap per spy. Higher losses of enemy spies make failed missions against you more costly.',
           'Cost bonuses lower the price of ships and new quadrants, on top of the construction hall discount. Credits production applies to all spaceports, ship capacity to your whole capacity.',
           'Titanium production applies to all titanium mines and adds to the deep drilling bonus. Lower facility cost reduces the credits and titanium of every facility. Lower research cost and shorter research time apply to every level of every research.',
+          'Bonuses marked as “planned” are not in the game yet; they will come with a later version.',
           'Bonuses in ticks are fixed: −5 ticks build time of facilities and quadrants shortens every build order and every quadrant purchase by 5 ticks, ship build time every ship order, flight time every outbound and return flight. At least 1 tick always remains.',
           'The tables show the values with the race bonus, and the base value in brackets where it differs. Research, scout stations and construction halls add to them in the game. For spy ships, attack and defense are their espionage attack and espionage defense. Missions always use the spy ship with the highest espionage attack, the agent; all spy ships add to your espionage defense.',
         ],
@@ -926,6 +934,7 @@ export const en: Messages = {
         items: [
           added('Four new races: Sylphs, Chitari, Pyrarchs and Umbrites. The Elonids become the Nyxari.'),
           added('New bonuses: shorter build and flight times, recycling of destroyed ships, more enemy losses, more loot from theft and higher losses of enemy spies.'),
+          added('More bonuses are already announced: the race selection and the help list them as “planned”.'),
           changed('All races have new ships with new values and costs: four combat ships and one or two spy ships. Missions use the spy ship with the highest spy attack.'),
           changed('Fleets now fly 20 ticks each way.'),
           changed('This needs a new game: old saves cannot be carried over.'),

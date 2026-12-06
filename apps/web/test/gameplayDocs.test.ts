@@ -77,6 +77,7 @@ describe('Spielanleitung im Spiel', () => {
     expect(de).toContain('<td>Klauenjäger</td><td data-label="Art">Kampf</td><td class="num" data-label="Angriff">5,4 (4)</td>');
     expect(de).toContain('<tr><td>Sprengdrohne</td><td data-label="Art">Kampf</td><td class="num" data-label="Angriff">3</td><td class="num" data-label="Verteidigung">0</td><td class="num" data-label="Credits">850 (1.000)</td>');
     expect(de).toMatch(/<tr><td>Böenjäger<\/td>.*data-label="Bauzeit">11 Ticks/);
+    expect(de.split('\n').filter((l) => l.startsWith('**Geplant:** '))).toHaveLength(3);
     expect(docs.de).toContain('<table class="data race-ships">');
   });
 });

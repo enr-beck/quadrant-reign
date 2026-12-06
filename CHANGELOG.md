@@ -11,6 +11,7 @@ Every completed phase from [planning/plan.md](planning/plan.md) is a version `0.
 - **New ships:** every race has four combat ships and one or two spy ships (58 ships in total), with new names. Some combat ships have no attack and only defend. Missions always use the race's spy ship with the highest spy attack (the agent); all spy ships add to spy defense.
 - **New bonus types:** shorter build time of facilities and quadrant purchases (`buildingTicks`), shorter ship build time (`shipTicks`), shorter flight time (`travelTicks`), recycling of destroyed ships into credits (`recycling`), higher enemy combat losses (`enemyLosses`), more loot from theft (`theftAmount`) and higher losses of enemy spies (`enemySpyLosses`). Tick bonuses are absolute; at least 1 tick remains.
 - Combat reports show recycled credits for each side.
+- **Planned bonuses:** reference bonuses without a mechanic yet (Tech Collective: spawning combat ships; Lumen Order: cheaper facility upgrades, easier fleet commander promotions; Umbrites: destroying saved spy actions, cloaked attacks) are listed as “planned” in the race selection, the help and the gameplay guide.
 
 ### Changed
 - **Ship values, costs and race bonuses** follow a new reference table; bonuses without a matching mechanic are left out for now.

@@ -9,7 +9,7 @@ import {
   type ProtocolErrorCode,
   MISSIONS,
 } from '@quadrant-reign/game-core';
-import { codeText, describeEvent, hasReportDetails, raceBonuses, raceBonusLines, reasonText, shipList } from '../src/game/text';
+import { codeText, describeEvent, hasReportDetails, plannedRaceBonuses, raceBonuses, raceBonusLines, reasonText, shipList } from '../src/game/text';
 import { de } from '../src/i18n/de';
 import { en } from '../src/i18n/en';
 import { createI18n, detectLanguage, LANGUAGES } from '../src/i18n/i18n';
@@ -168,6 +168,14 @@ describe('zusammengesetzte Texte', () => {
       ['−5 ticks flight time', false],
     ]);
     for (const race of RACE_IDS) expect(raceBonuses(DE, race).some((b) => b.drawback)).toBe(false);
+  });
+
+  it('geplante Boni der Vorlage: nur bei Kollektiv, Lumen und Umbriten, in beiden Sprachen gleich viele', () => {
+    expect(plannedRaceBonuses(DE, 'collective')).toEqual(['Schiffsbrut: regelmäßig neue Kampfschiffe, 3 % deiner Quadranten']);
+    expect(plannedRaceBonuses(EN, 'umbrite')).toContain('80% of attacks cloaked and without own losses');
+    expect(plannedRaceBonuses(DE, 'terran')).toEqual([]);
+    for (const race of RACE_IDS) expect(plannedRaceBonuses(EN, race)).toHaveLength(plannedRaceBonuses(DE, race).length);
+    expect(RACE_IDS.filter((r) => plannedRaceBonuses(DE, r).length > 0)).toEqual(['collective', 'lumen', 'umbrite']);
   });
 
   it('Schiffslisten und Ereignisse in beiden Sprachen', () => {

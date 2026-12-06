@@ -93,6 +93,12 @@ export function raceBonusLines(i18n: I18n, race: RaceId): string[] {
   return raceBonuses(i18n, race).map((b) => (b.drawback ? i18n.m.raceGuide.drawback(b.text) : b.text));
 }
 
+/** Geplante Rassenboni (noch ohne Mechanik im Spiel), leer bei den meisten Rassen. */
+export function plannedRaceBonuses(i18n: I18n, race: RaceId): readonly string[] {
+  const planned: Partial<Record<RaceId, readonly string[]>> = i18n.m.raceGuide.plannedBonuses;
+  return planned[race] ?? [];
+}
+
 /** Tabelle der Schiffe einer Rasse für Hilfe und Spielanleitung: Spaltenköpfe und je Schiff eine Zeile Text. */
 export interface RaceShipTable {
   columns: string[];

@@ -252,6 +252,8 @@ describe('Ansichten rendern ohne Fehler', () => {
     expect(help).toContain('Rassen &amp; ihre Schiffe');
     expect(help).toContain('Boni: +35 % Angriff, +10 % Verteidigung, −30 % Kampfverluste, +20 % eroberte Quadranten, −10 Ticks Flugzeit');
     expect(help).toContain('<td class="num" data-label="Angriff">5,4 (4)</td>');
+    expect(help).toContain('<p class="dim planned">Geplant: erfolgreiche Angriffe vernichten 50 % der angesparten Spionageaktionen des Ziels, 80 % der Angriffe getarnt und ohne eigene Verluste</p>');
+    expect(help.match(/class="dim planned"/g)).toHaveLength(3);
     expect(help).toContain('<td class="num" data-label="Credits">850 (1.000)</td>');
   });
 

@@ -144,6 +144,7 @@ Kampfschiffe: Angriff / Verteidigung · Credits / Titanium. Spionageschiffe: Spi
 - **Beobachtung Balancing:** In der KI-Simulation wachsen die Angriffsrassen (Drakoniden, Korund, Chitari, Pyrarchen) aus eigener Kraft am langsamsten (≈ 135–195 Quadranten nach 300 Ticks), Lumen und Terraner am schnellsten (≈ 270–330).
 - **Kampfbericht:** `attackerRecycled`/`defenderRecycled` nur, wenn > 0; die Berichtsansicht zeigt sie als eigene Zeilen.
 - **Spionage-Formular:** nennt hinter der Zahl verfügbarer Spione den Agenten, z. B. „von 12 (Nachtfalke)“.
+- **Geplante Boni:** Boni der Vorlage ohne Mechanik stehen als „geplant“ in Rassenwahl, Hilfe und Spielanleitung (Wunsch des Users nach dem Abschluss). Texte nur in `raceGuide.plannedBonuses` (de/en), keine Werte in game-core: Kollektiv (Schiffsbrut 3 % der Quadranten), Lumen (Ausbaustufen −10 %, Beförderung des Flottenkommandanten −10 %), Umbriten (50 % der angesparten Spionageaktionen vernichten, 80 % getarnte Angriffe ohne eigene Verluste).
 - **Rassenwahl:** höchstens zwei Spalten (10 Rassen als 5 × 2); Nachteile gibt es derzeit bei keiner Rasse, die Markierung bleibt im Code.
 
 ## Offene Punkte

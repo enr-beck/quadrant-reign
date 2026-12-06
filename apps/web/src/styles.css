@@ -194,6 +194,7 @@ button.icon { min-width: 2.2rem; padding-left: 0.4rem; padding-right: 0.4rem; }
 .race em { color: var(--dim); font-style: normal; font-size: 0.85rem; }
 .race ul { margin: 0.3rem 0 0; padding-left: 1rem; font-size: 0.85rem; }
 .race li.drawback { color: var(--bad); }
+.race li.planned, .race-guide .planned { color: var(--dim); font-style: italic; }
 .race:has(input:focus-visible) { outline: 1px solid var(--accent); }
 
 /* Online-Modus */
