@@ -95,7 +95,7 @@ describe('Verlauf je Imperium', () => {
     const { state: joined, empireId } = addEmpire(state, { name: 'D', race: 'collective', isAI: false });
     const d = joined.empires[empireId]!;
     expect(d.history).toHaveLength(1);
-    expect(d.history[0]).toEqual(getEmpireSamples(joined.empires)[empireId]);
+    expect(d.history[0]).toEqual(getEmpireSamples(joined.empires, joined.tick)[empireId]);
     expect(d.history[0]!.rank).toBeGreaterThan(1);
     // Die übrigen Imperien behalten ihren Verlauf
     expect(joined.empires['empire-02']!.history).toEqual(state.empires['empire-02']!.history);

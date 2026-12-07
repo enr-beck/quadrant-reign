@@ -11,7 +11,7 @@ export function getPlayerView(state: GameState, playerId: EmpireId): PlayerView 
   const self = Object.prototype.hasOwnProperty.call(state.empires, playerId) ? state.empires[playerId] : undefined;
   if (!self) throw new Error(`getPlayerView: unbekanntes Imperium ${playerId}`);
   const empires: Record<EmpireId, PublicEmpire> = {};
-  for (const id of getSortedEmpireIds(state)) empires[id] = toPublicEmpire(state.empires[id]!);
+  for (const id of getSortedEmpireIds(state)) empires[id] = toPublicEmpire(state.empires[id]!, state.tick);
   return { tick: state.tick, playerId, self, empires, events: getEmpireEvents(state, playerId), market: getMarketView(state.market, playerId) };
 }
 

@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { loadSession, marketSession } from './fixtures';
+import { loadSession, marketSession, siegeSession } from './fixtures';
 
 /** Startet ein neues Spiel mit festem Seed (reproduzierbar). */
 async function startGame(page: Page, race = 'Drakoniden', seed = '7') {
@@ -581,6 +581,32 @@ test('Spionage, Angriff und Kampfbericht', async ({ page }) => {
   await expect(page.getByText(new RegExp(`Aufklärung bei ${targetName}`))).toBeVisible();
   await page.getByRole('button', { name: 'Alle', exact: true }).click();
   await page.screenshot({ path: 'e2e-screenshots/13-berichte.png', fullPage: true });
+});
+
+test('Galaxie: Angriffs-Status je Imperium, eigener Status und Kampfbericht', async ({ page }) => {
+  const { session, names } = siegeSession();
+  await loadSession(page, session);
+  await tab(page, 'Galaxie').click();
+  const targetsPanel = page.locator('.panel', { hasText: 'Erreichbare Ziele' });
+  await expect(targetsPanel.getByRole('columnheader', { name: 'Angriffs-Status' })).toBeVisible();
+  const status = (name: string) => targetsPanel.getByRole('row').filter({ hasText: name }).locator('.siege');
+  await expect(status(names.red)).toHaveText('Rot');
+  await expect(status(names.yellow)).toHaveText('Gelb');
+  await expect(status(names.white)).toHaveText('Weiß');
+  await expect(status(names.yellow)).toHaveAttribute('title', /nur 50 %/);
+  // eigener Status (vor dem Kampf gelb, durch den Kampf gelb oder rot) mit Ende
+  await expect(targetsPanel.locator('.own-siege')).toContainText(/Dein Angriffs-Status: (Gelb|Rot) weiß ab Tick \d+/);
+  await expect(targetsPanel).toContainText('Weiß = keine, Gelb = eine (Verluste nur 50 %), Rot = mehrere (nur 25 %)');
+  await page.screenshot({ path: 'e2e-screenshots/15-galaxie-angriffs-status.png', fullPage: true });
+
+  // Kampfbericht: der Spieler war als Verteidiger gelb
+  await tab(page, 'Berichte').click();
+  await page.getByRole('button', { name: 'Kampf', exact: true }).click();
+  await page.getByRole('button', { name: new RegExp(names.white) }).first().click();
+  const row = page.getByRole('row', { name: /Angriffs-Status Verteidiger/ });
+  await expect(row).toContainText('Gelb');
+  await expect(row).toContainText('Verluste nur 50 %');
+  await page.screenshot({ path: 'e2e-screenshots/16-kampfbericht-angriffs-status.png', fullPage: true });
 });
 
 test('Anfängerschutz vorzeitig beenden: Rückfrage, dann sofort Ziele', async ({ page }) => {

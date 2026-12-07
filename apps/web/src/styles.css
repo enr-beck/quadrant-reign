@@ -226,6 +226,11 @@ button.icon { min-width: 2.2rem; padding-left: 0.4rem; padding-right: 0.4rem; }
 .news-kind.changed { color: var(--accent); }
 .news-kind.fixed { color: var(--warn); }
 .tag.revenge { color: var(--warn); border-color: var(--warn); white-space: nowrap; }
+/* Angriffs-Status (Phase 38): weiß neutral, gelb Warnfarbe, rot Gefahrfarbe */
+.siege { display: inline-block; font-size: 0.75rem; border: 1px solid var(--line); border-radius: 3px; padding: 0 0.35rem; white-space: nowrap; color: var(--dim); }
+.siege-yellow { color: var(--warn); border-color: var(--warn); }
+.siege-red { color: var(--bad); border-color: var(--bad); }
+.own-siege { margin: 0.6rem 0 0.2rem; }
 
 /* Einstellungen (Sprache, Theme) */
 .settings-menu { display: flex; gap: 0.35rem; align-items: center; }

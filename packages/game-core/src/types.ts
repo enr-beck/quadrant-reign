@@ -312,6 +312,13 @@ export interface Empire {
   protectedUntilTick: number;
   /** Tick des letzten Angriffsstarts je Ziel (für den Cooldown) */
   lastAttackTickByTarget: Partial<Record<EmpireId, number>>;
+  /** Tick der letzten eigenen Spionagemission je Ziel (Zielsperre der KI, Phase 38) */
+  lastSpyTickByTarget: Partial<Record<EmpireId, number>>;
+  /**
+   * Ticks der verlorenen Verteidigungen (Angreifer hat gewonnen) innerhalb von SIEGE_WINDOW_TICKS,
+   * älteste zuerst – Grundlage des Angriffs-Status (Phase 38).
+   */
+  lostDefenseTicks: number[];
   /** Racherecht gegen Angreifer: gilt, solange state.tick < Wert (je Angreifer-ID) */
   revengeUntilByTarget: Partial<Record<EmpireId, number>>;
   /** In diesem Tick bereits verbrauchte Spionageaktionen */
@@ -448,7 +455,7 @@ export interface MarketView {
 }
 
 export interface GameState {
-  version: 12;
+  version: 13;
   tick: number;
   rng: RngState;
   empires: Record<EmpireId, Empire>;
@@ -471,6 +478,8 @@ export interface PublicEmpire {
   /** Punkte für den Größenkorridor */
   score: number;
   protectedUntilTick: number;
+  /** Angriffs-Status zum Tick der Sicht (Phase 38) */
+  siege: SiegeStatus;
 }
 
 /**
@@ -529,6 +538,12 @@ interface EventBase {
 }
 
 /** Ergebnis eines Kampfes – identisch für Angreifer- und Verteidigerbericht. */
+/**
+ * Angriffs-Status eines Imperiums aus den verlorenen Verteidigungen der letzten SIEGE_WINDOW_TICKS:
+ * white = keine, yellow = eine, red = mehr als eine. Gelb und Rot senken die Verluste des Verteidigers.
+ */
+export type SiegeStatus = 'white' | 'yellow' | 'red';
+
 export interface CombatReport {
   attackerId: EmpireId;
   defenderId: EmpireId;
@@ -538,6 +553,8 @@ export interface CombatReport {
   attackerLosses: ShipCounts;
   defenderLosses: ShipCounts;
   quadrantsConquered: number;
+  /** Angriffs-Status des Verteidigers vor dem Kampf, nur wenn er die Verluste gesenkt hat (gelb/rot) */
+  defenderSiege?: Exclude<SiegeStatus, 'white'>;
   /** Credits aus Recycling (Rassenbonus), nur wenn > 0 */
   attackerRecycled?: number;
   defenderRecycled?: number;

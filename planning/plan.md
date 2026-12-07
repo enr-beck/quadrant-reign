@@ -318,11 +318,13 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 - Angebote werden beim Einstellen gedeckt (Ware wird reserviert). Höchstens 10 je Imperium, Laufzeit etwa 7 Tage.
 - Die KI handelt über Angebote mit und baut mehr Titanium-Minen. Alte Marktdaten werden nicht übernommen.
 
-### Phase 38: Spieler-Feedback – Tutorial-Aufträge und KI-Aggressivität 📝 (geplant)
+### Phase 38: Spieler-Feedback – Tutorial-Aufträge und KI-Aggressivität 🚧 (in Arbeit)
 > Detailplan & Stand: [phase-38-player-feedback.md](phase-38-player-feedback.md). Wunsch des Users vom 2026-12-07 (Backlog K, Feedback #2, #3, #4).
 
 - Tutorial-Aufträge für Häfen, Minen und Quadranten zählen den Startbestand nicht mehr mit.
-- KI-Angriffe per Simulation messen und bei Bedarf entschärfen.
+- KI-Angriffe per Simulation messen (`npm run simulate`).
+- Angriffs-Status weiß/gelb/rot aus den verlorenen Verteidigungen der letzten 48 Ticks: gelb und rot senken die Verluste des Verteidigers (×0,5 bzw. ×0,25); sichtbar in der Galaxie.
+- Gezieltere KI-Spionage: Aufklärung, Raub und Sabotage nur mit Zweck, jedes Ziel höchstens alle 24 Ticks von einer KI.
 - Die KI-Bau-Fixes nach 0.37.0 (Docks, Prozent-Einrichtungen) gehen mit dieser Version online.
 
 ### Premium-Account (Monetarisierung) – noch ohne Phasennummer

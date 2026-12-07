@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { E2E_PASSWORD, registerOnline } from './online-helpers';
-import { attackedSession, loadSession, marketSession, REWOUND_SEEN_MARKER } from './fixtures';
+import { attackedSession, loadSession, marketSession, REWOUND_SEEN_MARKER, siegeSession } from './fixtures';
 
 /**
  * Smartphone-Ansicht (Projekt „mobile“ in playwright.config.ts: Chromium mit Pixel-7-Profil, Touch).
@@ -137,6 +137,16 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await expect(page.locator('.tag.revenge')).toBeVisible();
       await expectMobileLayout(page, width, 'Galaxie mit Racherecht');
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-30-racherecht.png`, fullPage: true });
+    });
+
+    test('Galaxie mit Angriffs-Status passt auf den Bildschirm', async ({ page }) => {
+      await loadSession(page, siegeSession().session);
+      await tab(page, 'Galaxie').tap();
+      await expect(page.locator('.own-siege .siege')).toBeVisible();
+      // Kartenansicht: Status-Zelle beschriftet
+      await expect(page.locator('td[data-label="Angriffs-Status"]').first()).toBeVisible();
+      await expectMobileLayout(page, width, 'Galaxie mit Angriffs-Status');
+      await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-32-angriffs-status.png`, fullPage: true });
     });
 
     test('Markt mit Angebotslisten passt auf den Bildschirm', async ({ page }) => {

@@ -19,7 +19,10 @@ import {
   AI_PROFILES,
   AI_RESEARCH_SAVING_TICKS,
   AI_SPY_MISSION_THRESHOLDS,
+  AI_SPY_RECON_MARGIN_SHARE,
   AI_SPY_SHARE_PER_MISSION,
+  AI_SPY_TARGET_COOLDOWN_TICKS,
+  AI_SPY_THEFT_MIN_VALUE_PER_QUADRANT,
   AI_TITANIUM_SELL_ABOVE,
   AI_TITANIUM_SELL_DOWN_TO,
   AI_TITANIUM_TARGET_PER_QUADRANT,
@@ -397,22 +400,71 @@ function validTargets(state: GameState, id: EmpireId, check: typeof checkCanAtta
   return getSortedEmpireIds(state).filter((t) => t !== id && check(state, id, t).ok);
 }
 
-/** Startet mit Wahrscheinlichkeit spyChancePerTick eine Spionagemission gegen ein zufälliges gültiges Ziel. */
+/** Vorrat eines Imperiums in Credits (Titanium zum Grundkurs). */
+function stockValue(empire: Empire): number {
+  return empire.resources.credits + empire.resources.titanium * MARKET_BASE_PRICE;
+}
+
+/** Hat irgendein KI-Imperium das Ziel in den letzten AI_SPY_TARGET_COOLDOWN_TICKS ausspioniert? */
+export function isSpiedRecentlyByAi(state: GameState, targetId: EmpireId): boolean {
+  return Object.values(state.empires).some((other) => {
+    const last = other.isAI ? other.lastSpyTickByTarget[targetId] : undefined;
+    return last !== undefined && state.tick - last < AI_SPY_TARGET_COOLDOWN_TICKS;
+  });
+}
+
+/**
+ * Ziel für eine Mission nach ihrem Zweck (siehe AI_SPY_RECON_MARGIN_SHARE ff.) unter den erlaubten Zielen, die
+ * keine KI kürzlich ausspioniert hat; null, wenn keines passt. Bei Gleichstand gewinnt die kleinere ID.
+ */
+export function chooseSpyTarget(state: GameState, id: EmpireId, profile: AiProfile, mission: SpyMission): EmpireId | null {
+  const e = empireOf(state, id);
+  const candidates = validTargets(state, id, checkCanSpy).filter((t) => !isSpiedRecentlyByAi(state, t));
+  let best: EmpireId | null = null;
+  let bestScore = 0;
+  const consider = (t: EmpireId, score: number, threshold: number) => {
+    if (score >= threshold && (best === null || score > bestScore)) {
+      best = t;
+      bestScore = score;
+    }
+  };
+  if (mission === 'recon') {
+    const power = getFleetAttackPower(e, chooseAttackFleet(e));
+    if (power <= 0) return null;
+    for (const t of candidates) consider(t, power / getDefensePower(empireOf(state, t)), profile.attackMargin * AI_SPY_RECON_MARGIN_SHARE);
+  } else if (mission === 'theft') {
+    for (const t of candidates) {
+      const target = empireOf(state, t);
+      consider(t, stockValue(target) / Math.max(1, target.quadrants), AI_SPY_THEFT_MIN_VALUE_PER_QUADRANT);
+    }
+  } else {
+    const ownDefense = getDefensePower(e);
+    for (const t of candidates) {
+      const target = empireOf(state, t);
+      const threat = getFleetAttackPower(target, target.ships);
+      if (threat > ownDefense) consider(t, threat, 0);
+    }
+  }
+  return best;
+}
+
+/**
+ * Startet mit Wahrscheinlichkeit spyChancePerTick eine Spionagemission. Die Mission wird gewürfelt, das Ziel
+ * nach ihrem Zweck gewählt (chooseSpyTarget); ohne passendes Ziel unterbleibt sie.
+ */
 export function aiSpy(state: GameState, id: EmpireId, profile: AiProfile): GameState {
   let [r, s] = roll(state);
   if (r >= profile.spyChancePerTick) return s;
 
   const e = empireOf(s, id);
-  const spies = Math.max(1, floorSafe(getAvailableSpies(e) * AI_SPY_SHARE_PER_MISSION));
   if (getAvailableSpies(e) === 0) return s;
-  const targets = validTargets(s, id, checkCanSpy);
-  if (targets.length === 0) return s;
+  const spies = Math.max(1, floorSafe(getAvailableSpies(e) * AI_SPY_SHARE_PER_MISSION));
 
-  [r, s] = roll(s);
-  const targetId = targets[Math.min(targets.length - 1, Math.floor(r * targets.length))]!;
   [r, s] = roll(s);
   const mission: SpyMission =
     r < AI_SPY_MISSION_THRESHOLDS.recon ? 'recon' : r < AI_SPY_MISSION_THRESHOLDS.theft ? 'theft' : 'sabotage';
+  const targetId = chooseSpyTarget(s, id, profile, mission);
+  if (!targetId) return s;
   return tryApply(s, { type: 'SPY', empireId: id, targetId, mission, spies });
 }
 

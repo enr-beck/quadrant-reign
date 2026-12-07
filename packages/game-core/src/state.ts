@@ -56,7 +56,9 @@ export function createEmpire(id: EmpireId, setup: PlayerSetup): Empire {
     fleets: [],
     protectedUntilTick: NEWBIE_PROTECTION_TICKS,
     lastAttackTickByTarget: {},
+    lastSpyTickByTarget: {},
     revengeUntilByTarget: {},
+    lostDefenseTicks: [],
     spyActionsUsed: 0,
     missionIndex: 0,
     stats: { spyMissions: 0, attacks: 0 },
@@ -82,7 +84,7 @@ export function createInitialState(setup: GameSetup): GameState {
     version: STATE_VERSION,
     tick: 0,
     rng: createRng(setup.seed),
-    empires: startEmpireHistory(empires),
+    empires: startEmpireHistory(empires, 0),
     events: [],
     nextEventId: 1,
     nextFleetId: 1,
@@ -136,7 +138,7 @@ export function addEmpire(state: GameState, setup: PlayerSetup): { state: GameSt
     protectedUntilTick: state.tick + NEWBIE_PROTECTION_TICKS + bonus.protectionTicks,
   };
   const empires = { ...state.empires, [empireId]: empire };
-  empires[empireId] = { ...empire, history: [getEmpireSamples(empires)[empireId]!] };
+  empires[empireId] = { ...empire, history: [getEmpireSamples(empires, state.tick)[empireId]!] };
   return { state: { ...state, empires }, empireId };
 }
 
@@ -187,20 +189,35 @@ export function updateEmpire(
 }
 
 /**
- * Prüft die Version eines gelesenen Spielstands (z. B. aus localStorage oder Serverdatei).
- * Version 11 wird angehoben: Der Markt (Phase 37: Angebote statt Systemkurs) startet leer, alte Handelsberichte
- * entfallen; alles andere bleibt. Noch ältere Stände (vor Phase 32) werden verworfen; gibt dann null zurück.
+ * Prüft die Version eines gelesenen Spielstands (z. B. aus localStorage oder Serverdatei) und hebt ältere an,
+ * Schritt für Schritt bis STATE_VERSION:
+ * - 11 → 12: Der Markt (Phase 37: Angebote statt Systemkurs) startet leer, alte Handelsberichte entfallen.
+ * - 12 → 13: Phase 38 – jedes Imperium beginnt ohne verlorene Verteidigungen (Angriffs-Status) und ohne
+ *   gemerkte Spionageziele.
+ * Alles andere bleibt. Noch ältere Stände (vor Phase 32) werden verworfen; gibt dann null zurück.
  * Prüft nicht die übrige Struktur.
  */
 export function migrateState(state: { version?: unknown; empires?: unknown }): GameState | null {
   if (state.version === STATE_VERSION) return state as GameState;
-  if (state.version !== 11) return null;
-  const old = state as unknown as Omit<GameState, 'version' | 'market' | 'events'> & { events: { type: string }[] };
+  if (state.version === 11) return migrateState(migrateFrom11(state));
+  if (state.version === 12) return migrateState(migrateFrom12(state));
+  return null;
+}
+
+function migrateFrom11(state: object): object {
+  const old = state as { events: { type: string }[] };
   return {
     ...old,
-    version: STATE_VERSION,
+    version: 12,
     // Ereignistyp TRADE gibt es nicht mehr
-    events: old.events.filter((e) => e.type !== 'TRADE') as GameState['events'],
+    events: old.events.filter((e) => e.type !== 'TRADE'),
     market: initialMarket(),
   };
+}
+
+function migrateFrom12(state: object): object {
+  const old = state as { empires: Record<EmpireId, Omit<Empire, 'lostDefenseTicks' | 'lastSpyTickByTarget'>> };
+  const empires: Record<EmpireId, Empire> = {};
+  for (const [id, empire] of Object.entries(old.empires)) empires[id] = { ...empire, lostDefenseTicks: [], lastSpyTickByTarget: {} };
+  return { ...old, version: 13, empires };
 }

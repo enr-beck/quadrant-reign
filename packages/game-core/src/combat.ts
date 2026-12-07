@@ -19,6 +19,7 @@ import {
 } from './constants';
 import { ceilSafe, clamp, floorSafe, roundSafe } from './math';
 import { getFreeQuadrants, getScoutStationBonus } from './modifiers';
+import { getSiegeLossFactor, getSiegeStatus, recordLostDefense } from './protection';
 import { nextFloat } from './rng';
 import { updateEmpire } from './state';
 import type { CombatReport, Empire, EmpireId, GameState, ShipCounts } from './types';
@@ -129,12 +130,15 @@ export function applyCombatLosses(
 // Eroberung
 // ---------------------------------------------------------------------------
 
-/** Anzahl eroberter Quadranten bei einem Sieg (Verteidiger behält mind. MIN_EMPIRE_QUADRANTS). */
-export function getConquestCount(attacker: Empire, defender: Empire): number {
+/**
+ * Anzahl eroberter Quadranten bei einem Sieg (Verteidiger behält mind. MIN_EMPIRE_QUADRANTS).
+ * `siegeFactor` ist der Faktor aus dem Angriffs-Status des Verteidigers; mindestens 1 Quadrant bleibt.
+ */
+export function getConquestCount(attacker: Empire, defender: Empire, siegeFactor = 1): number {
   const available = defender.quadrants - MIN_EMPIRE_QUADRANTS;
   if (available <= 0) return 0;
   const base = floorSafe(
-    defender.quadrants * CONQUEST_RATE * (1 + RACES[attacker.race].modifiers.conqueredQuadrants),
+    defender.quadrants * CONQUEST_RATE * (1 + RACES[attacker.race].modifiers.conqueredQuadrants) * siegeFactor,
   );
   return Math.min(available, Math.max(1, base));
 }
@@ -213,12 +217,18 @@ export function resolveBattle(
   // Eigene Verluste: Rasse und Schilde; dazu der Bonus des Gegners auf gegnerische Verluste
   const attackerRate =
     (attackerWon ? base.winner : base.loser) * getLossModifier(attacker) * (1 + RACES[defender.race].modifiers.enemyLosses);
+  // Angriffs-Status vor dem Kampf: Im gelben und roten Status verliert der Verteidiger weniger (Phase 38).
+  const siege = getSiegeStatus(state, defender);
+  const siegeFactor = getSiegeLossFactor(state, defender);
   const defenderRate =
-    (attackerWon ? base.loser : base.winner) * getLossModifier(defender) * (1 + RACES[attacker.race].modifiers.enemyLosses);
+    (attackerWon ? base.loser : base.winner) *
+    getLossModifier(defender) *
+    (1 + RACES[attacker.race].modifiers.enemyLosses) *
+    siegeFactor;
 
   const attackerResult = applyCombatLosses(fleetShips, attackerRate, attackerWon ? 'round' : 'ceil');
   const defenderResult = applyCombatLosses(defender.ships, defenderRate, attackerWon ? 'ceil' : 'round');
-  const quadrantsConquered = attackerWon ? getConquestCount(attacker, defender) : 0;
+  const quadrantsConquered = attackerWon ? getConquestCount(attacker, defender, siegeFactor) : 0;
 
   const destroyedValue = getShipsValue(attackerResult.losses) + getShipsValue(defenderResult.losses);
   const attackerRecycled = getRecycledCredits(attacker, destroyedValue);
@@ -227,9 +237,10 @@ export function resolveBattle(
     credits > 0 ? { ...e, resources: { ...e.resources, credits: e.resources.credits + credits } } : e;
 
   let next: GameState = { ...state, rng: rng2 };
-  next = updateEmpire(next, defenderId, (e) =>
-    credit(removeQuadrants({ ...e, ships: defenderResult.survivors }, quadrantsConquered), defenderRecycled),
-  );
+  next = updateEmpire(next, defenderId, (e) => {
+    const after = credit(removeQuadrants({ ...e, ships: defenderResult.survivors }, quadrantsConquered), defenderRecycled);
+    return attackerWon ? recordLostDefense(after, state.tick) : after;
+  });
   if (quadrantsConquered > 0 || attackerRecycled > 0) {
     next = updateEmpire(next, attackerId, (e) => credit({ ...e, quadrants: e.quadrants + quadrantsConquered }, attackerRecycled));
   }
@@ -246,6 +257,7 @@ export function resolveBattle(
       attackerLosses: attackerResult.losses,
       defenderLosses: defenderResult.losses,
       quadrantsConquered,
+      ...(siege !== 'white' ? { defenderSiege: siege } : {}),
       ...(attackerRecycled > 0 ? { attackerRecycled } : {}),
       ...(defenderRecycled > 0 ? { defenderRecycled } : {}),
     },

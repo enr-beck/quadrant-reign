@@ -17,11 +17,12 @@ import type {
   ResearchTier,
   ResearchTierDef,
   ShipDef,
+  SiegeStatus,
   ShipTypeId,
   SpyMission,
 } from './types';
 
-export const STATE_VERSION = 12;
+export const STATE_VERSION = 13;
 
 /** Standard-Bauzeit in Ticks für jede Einrichtung, jedes Schiff und jeden Quadrantenkauf (Phase 31). */
 export const STANDARD_BUILD_TICKS = 20;
@@ -470,6 +471,14 @@ export const ATTACK_COOLDOWN_TICKS = 12;
  */
 export const REVENGE_TICKS = 48;
 
+/**
+ * Angriffs-Status (Phase 38): Verlorene Verteidigungen der letzten SIEGE_WINDOW_TICKS bestimmen den Status
+ * (keine = weiß, eine = gelb, mehr = rot). Im gelben und roten Status verliert der Verteidiger bei einem
+ * Angriff weniger: eroberte Quadranten und Schiffsverluste × Faktor. Gegen Gruppenüberfälle.
+ */
+export const SIEGE_WINDOW_TICKS = 48;
+export const SIEGE_LOSS_FACTOR: Readonly<Record<SiegeStatus, number>> = { white: 1, yellow: 0.5, red: 0.25 };
+
 /** Punkte-Gewichte für den Größenkorridor. */
 export const SCORE_PER_QUADRANT = 10;
 export const SCORE_PER_BUILDING = 5;
@@ -525,6 +534,19 @@ export const AI_MARKET_BARGAIN_FACTOR = 0.8;
 export const AI_MARKET_ORDER_MAX_AGE_TICKS = 120;
 /** Anteil der eigenen Spionageschiffe, die die KI auf eine Mission schickt. */
 export const AI_SPY_SHARE_PER_MISSION = 0.5;
+/**
+ * Gezielte Spionage der KI (Phase 38): Die gewürfelte Mission braucht ein passendes Ziel, sonst unterbleibt sie.
+ * - Aufklärung: mögliche Angriffsziele, deren Verteidigung höchstens 1 / (AI_SPY_RECON_MARGIN_SHARE × attackMargin)
+ *   der eigenen Angriffsflotte ist – das mit dem besten Verhältnis.
+ * - Raub: Ziele mit mindestens AI_SPY_THEFT_MIN_VALUE_PER_QUADRANT Vorrat je Quadrant (Credits + Titanium zum
+ *   Grundkurs) – das reichste.
+ * - Sabotage: Ziele, deren Kampfschiffe daheim mehr Angriffskraft haben als die eigene Verteidigung – das stärkste.
+ * Ein Ziel, das irgendeine KI in den letzten AI_SPY_TARGET_COOLDOWN_TICKS ausspioniert hat, lassen alle KI aus –
+ * so bekommt kein Imperium Berichte im Minutentakt (Spieler sind davon nicht eingeschränkt).
+ */
+export const AI_SPY_RECON_MARGIN_SHARE = 0.7;
+export const AI_SPY_THEFT_MIN_VALUE_PER_QUADRANT = 2_000;
+export const AI_SPY_TARGET_COOLDOWN_TICKS = 24;
 /** Wahrscheinlichkeitsgrenzen für die Missionswahl der KI: < recon → Aufklärung, < theft → Raub, sonst Sabotage. */
 export const AI_SPY_MISSION_THRESHOLDS = { recon: 0.4, theft: 0.8 } as const;
 

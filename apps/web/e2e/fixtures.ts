@@ -35,6 +35,33 @@ export function attackedSession() {
 }
 
 /**
+ * Spielstand nach dem Anfängerschutz mit Angriffs-Status (Phase 38): Das erste KI-Imperium greift den Spieler an,
+ * während dieser gelb ist (eine verlorene Verteidigung kurz vorher). Danach ist das zweite KI-Imperium rot,
+ * das dritte gelb, das erste weiß.
+ */
+export function siegeSession() {
+  const s = createSession({ playerName: 'E2E-Imperium', race: 'terran', opponents: 3, seed: 7 });
+  const me = s.playerId;
+  const [attacker, red, yellow] = Object.keys(s.state.empires).filter((id) => id !== me) as [string, string, string];
+  let state = { ...s.state, tick: NEWBIE_PROTECTION_TICKS + 2 };
+  state = updateEmpire(state, me, (e) => ({ ...e, ships: { terranEscortFrigate: 5 }, lostDefenseTicks: [state.tick - 1] }));
+  const race = state.empires[attacker]!.race;
+  const shipType = SHIP_TYPE_IDS.find((id) => SHIPS[id].race === race && SHIPS[id].kind === 'combat')!;
+  const ships = { [shipType]: 10 };
+  state = updateEmpire(state, attacker, (e) => ({ ...e, ships }));
+  state = applyAction(state, { type: 'LAUNCH_ATTACK', empireId: attacker, targetId: me, ships });
+  const travel = getFleetTravelTicks(state.empires[attacker]!);
+  for (let i = 0; i < travel; i++) state = advanceTick(state);
+  const now = state.tick;
+  state = updateEmpire(state, red, (e) => ({ ...e, lostDefenseTicks: [now - 10, now - 5] }));
+  state = updateEmpire(state, yellow, (e) => ({ ...e, lostDefenseTicks: [now - 5] }));
+  return {
+    session: { ...s, state },
+    names: { white: state.empires[attacker]!.name, red: state.empires[red]!.name, yellow: state.empires[yellow]!.name },
+  };
+}
+
+/**
  * Spielstand zu Beginn mit Angeboten anderer Imperien am Markt und einem eigenen Verkaufsangebot:
  * Verkauf 4,20 (1.500 + 1.000, zwei Anbieter) und 4,50 (800), Kauf 3,80 (1.200) und 3,60 (500), eigenes 1.000 zu 5,00.
  */

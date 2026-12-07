@@ -6,7 +6,7 @@ import type { PublicEmpire } from '../src/types';
 import { getPlayerView } from '../src/view';
 
 function empire(id: string, score: number): PublicEmpire {
-  return { id, name: id.toUpperCase(), race: 'terran', isAI: false, score, protectedUntilTick: 0 };
+  return { id, name: id.toUpperCase(), race: 'terran', isAI: false, score, protectedUntilTick: 0, siege: 'white' };
 }
 
 const byId = (list: PublicEmpire[]) => Object.fromEntries(list.map((e) => [e.id, e]));
@@ -50,7 +50,7 @@ describe('getRanking', () => {
         { name: 'C', race: 'collective', isAI: true },
       ],
     });
-    const full = Object.fromEntries(Object.values(state.empires).map((e) => [e.id, toPublicEmpire(e)]));
+    const full = Object.fromEntries(Object.values(state.empires).map((e) => [e.id, toPublicEmpire(e, state.tick)]));
     expect(getRanking(getPlayerView(state, 'empire-01').empires)).toEqual(getRanking(full));
   });
 });

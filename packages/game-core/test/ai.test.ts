@@ -5,6 +5,9 @@ import {
   aiBuildingTargets,
   aiBuildShips,
   aiDocksNeeded,
+  aiSpy,
+  chooseSpyTarget,
+  isSpiedRecentlyByAi,
   chooseAttackFleet,
   chooseResearch,
   isSavingForResearch,
@@ -16,6 +19,8 @@ import {
   AI_ANNEX_MAX_GROWTH_PER_TURN,
   AI_PROFILES,
   AI_RESEARCH_SAVING_TICKS,
+  AI_SPY_TARGET_COOLDOWN_TICKS,
+  AI_SPY_THEFT_MIN_VALUE_PER_QUADRANT,
   BUILDING_IDS,
   RACE_IDS,
   RESEARCH,
@@ -30,6 +35,7 @@ import {
   getPendingQuadrants,
   getShipCapacity,
 } from '../src/modifiers';
+import { applyAction } from '../src/actions';
 import { getResearchCost } from '../src/research';
 import { createInitialState, updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
@@ -295,6 +301,91 @@ describe('KI-Einzelentscheidungen', () => {
   it('runAiTurns lässt menschliche Spieler unangetastet', () => {
     const s = createInitialState({ seed: 1, players: [{ name: 'Mensch', race: 'terran', isAI: false }] });
     expect(runAiTurns(s)).toBe(s);
+  });
+});
+
+describe('Gezielte KI-Spionage', () => {
+  const [A, B, C, D] = ['empire-01', 'empire-02', 'empire-03', 'empire-04'];
+  const profile = AI_PROFILES.drakonid;
+
+  /** A (KI) mit Flotte und Spionen nach dem Anfängerschutz, B–D gleich groß. */
+  function spyGame(): GameState {
+    let s = createInitialState({
+      seed: 3,
+      players: [
+        { name: 'A', race: 'drakonid', isAI: true },
+        { name: 'B', race: 'terran', isAI: true },
+        { name: 'C', race: 'terran', isAI: false },
+        { name: 'D', race: 'terran', isAI: true },
+      ],
+    });
+    s = { ...s, tick: 100 };
+    // Punkte bleiben im Korridor: A und alle Ziele zwischen etwa 575 und 1.000
+    return updateEmpire(s, A, (e) => ({ ...e, ships: { drakonidClawFighter: 200, drakonidMistStalker: 10 } }));
+  }
+  const withShips = (s: GameState, id: string, ships: GameState['empires'][string]['ships']) => updateEmpire(s, id, (e) => ({ ...e, ships }));
+  const withStock = (s: GameState, id: string, credits: number) =>
+    updateEmpire(s, id, (e) => ({ ...e, resources: { credits, titanium: 0 } }));
+
+  it('Aufklärung: nur mögliche Angriffsziele, das schwächste zuerst', () => {
+    let s = withShips(spyGame(), B, { terranEscortFrigate: 400 }); // zu stark (Verhältnis unter 0,7 × attackMargin)
+    s = withShips(s, C, { terranEscortFrigate: 5 });
+    s = withShips(s, D, { terranEscortFrigate: 1 });
+    expect(chooseSpyTarget(s, A, profile, 'recon')).toBe(D);
+    // alle zu stark: keine Aufklärung
+    for (const id of [C, D]) s = withShips(s, id, { terranEscortFrigate: 400 });
+    expect(chooseSpyTarget(s, A, profile, 'recon')).toBeNull();
+  });
+
+  it('Raub: nur Ziele mit großem Vorrat je Quadrant, das reichste zuerst', () => {
+    let s = spyGame();
+    for (const id of [B, C, D]) s = withStock(s, id, 0);
+    expect(chooseSpyTarget(s, A, profile, 'theft')).toBeNull();
+    const quadrants = s.empires[B]!.quadrants;
+    s = withStock(s, B, AI_SPY_THEFT_MIN_VALUE_PER_QUADRANT * quadrants);
+    s = withStock(s, C, AI_SPY_THEFT_MIN_VALUE_PER_QUADRANT * quadrants * 3);
+    expect(chooseSpyTarget(s, A, profile, 'theft')).toBe(C);
+  });
+
+  it('Sabotage: nur Ziele, deren Flotte stärker ist als die eigene Verteidigung', () => {
+    let s = spyGame();
+    expect(chooseSpyTarget(s, A, profile, 'sabotage')).toBeNull();
+    s = withShips(s, B, { terranLineCruiser: 100 });
+    s = withShips(s, D, { terranLineCruiser: 150 });
+    expect(chooseSpyTarget(s, A, profile, 'sabotage')).toBe(D);
+  });
+
+  it('ein Ziel, das irgendeine KI kürzlich ausspioniert hat, lassen alle KI aus; Spieler sperren nicht', () => {
+    let s = withShips(spyGame(), D, { terranLineCruiser: 150 });
+    // B (KI) hat D gerade ausspioniert
+    s = updateEmpire(s, B, (e) => ({ ...e, lastSpyTickByTarget: { [D]: s.tick - 1 } }));
+    expect(isSpiedRecentlyByAi(s, D)).toBe(true);
+    expect(chooseSpyTarget(s, A, profile, 'sabotage')).toBeNull();
+    // nach der Sperre wieder frei
+    s = { ...s, tick: s.tick + AI_SPY_TARGET_COOLDOWN_TICKS };
+    expect(chooseSpyTarget(s, A, profile, 'sabotage')).toBe(D);
+    // Spionage eines Spielers (C) sperrt nicht
+    s = updateEmpire(s, C, (e) => ({ ...e, lastSpyTickByTarget: { [D]: s.tick } }));
+    expect(isSpiedRecentlyByAi(s, D)).toBe(false);
+  });
+
+  it('jede Spionagemission merkt sich Ziel und Tick', () => {
+    const s = withShips(spyGame(), C, { terranEscortFrigate: 1 });
+    const next = applyAction(s, { type: 'SPY', empireId: A, targetId: C, mission: 'recon', spies: 2 });
+    expect(next.empires[A]!.lastSpyTickByTarget[C]).toBe(s.tick);
+  });
+
+  it('aiSpy: ohne passendes Ziel keine Mission', () => {
+    let s = spyGame();
+    for (const id of [B, C, D]) s = withShips(withStock(s, id, 0), id, { terranLineCruiser: 150 });
+    // Sabotage-Ziele gibt es (starke Flotten); alle drei sind aber gesperrt
+    s = updateEmpire(s, B, (e) => ({ ...e, lastSpyTickByTarget: { [C]: s.tick, [D]: s.tick } }));
+    s = updateEmpire(s, D, (e) => ({ ...e, lastSpyTickByTarget: { [B]: s.tick } }));
+    const always = { ...profile, spyChancePerTick: 1 };
+    for (let seed = 0; seed < 20; seed++) {
+      const next = aiSpy({ ...s, rng: seed }, A, always);
+      expect(next.empires[A]!.stats.spyMissions).toBe(0);
+    }
   });
 });
 

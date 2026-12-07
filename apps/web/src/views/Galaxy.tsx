@@ -11,6 +11,8 @@ import {
   getRevengeTicksLeft,
   getFleetAttackPower,
   getScoreCorridor,
+  getSiegeEndTick,
+  getSiegeStatus,
   getSpyActionsPerTick,
   getSpyAttackPower,
   getSpySuccessChance,
@@ -18,12 +20,15 @@ import {
   isNewbieProtected,
   SHIP_TYPE_IDS,
   SHIPS,
+  SIEGE_LOSS_FACTOR,
+  SIEGE_WINDOW_TICKS,
   SIZE_CORRIDOR_MAX,
   SIZE_CORRIDOR_MIN,
   SPY_MISSION_FACTORS,
   type EmpireId,
   type ShipCounts,
   type ShipTypeId,
+  type SiegeStatus,
   type SpyMission,
 } from '@quadrant-reign/game-core';
 import { ActionButton, NumberInput, Panel } from '../components/ui';
@@ -35,6 +40,19 @@ import { useI18n } from '../i18n/I18nContext';
 type Mode = 'spy' | 'attack';
 
 const MISSIONS = Object.keys(SPY_MISSION_FACTORS) as SpyMission[];
+
+/** Angriffs-Status als farbiges Etikett; der Tooltip erklärt die Wirkung. */
+function SiegeBadge({ status }: { status: SiegeStatus }) {
+  const { m, fmt, fmtPct } = useI18n();
+  const t = m.galaxy;
+  const window = fmt(SIEGE_WINDOW_TICKS);
+  const title = status === 'white' ? t.siegeTitles.white(window) : t.siegeTitles[status](window, fmtPct(SIEGE_LOSS_FACTOR[status]));
+  return (
+    <span className={`siege siege-${status}`} title={title}>
+      {t.siegeLevels[status]}
+    </span>
+  );
+}
 
 export function Galaxy({ game }: { game: GameApi }) {
   const i18n = useI18n();
@@ -52,6 +70,8 @@ export function Galaxy({ game }: { game: GameApi }) {
   const targets = others.filter((id) => checkCanSpyInView(view, id).ok).sort(byScore);
   const blocked = others.filter((id) => !checkCanSpyInView(view, id).ok).sort(byScore);
   const ownProtected = isNewbieProtected(view, me);
+  const ownSiege = getSiegeStatus(view, me);
+  const ownSiegeEnd = getSiegeEndTick(view, me);
 
   /** Warum ein Imperium gerade nicht erreichbar ist – aus Sicht des Ziels, nicht des eigenen Schutzes. */
   const blockedReason = (id: EmpireId): string => {
@@ -94,6 +114,7 @@ export function Galaxy({ game }: { game: GameApi }) {
                 <th>{t.empire}</th>
                 <th>{t.race}</th>
                 <th className="num">{t.score}</th>
+                <th>{t.siege}</th>
                 <th>{t.status}</th>
                 <th>{t.lastRecon}</th>
                 <th />
@@ -110,6 +131,7 @@ export function Galaxy({ game }: { game: GameApi }) {
                     {nameCell(id)}
                     <td data-label={t.race}><span className={`race-${e.race}`}>{m.races[e.race].name}</span></td>
                     <td className="num" data-label={t.score}>{fmt(e.score)}</td>
+                    <td data-label={t.siege}><SiegeBadge status={e.siege} /></td>
                     <td className={attack.ok ? 'good' : 'dim'} data-label={t.status}>
                       {attack.ok ? t.attackable : reasonText(i18n, attack)}
                       {cooldown > 0 && t.cooldown(fmt(cooldown))}
@@ -130,7 +152,14 @@ export function Galaxy({ game }: { game: GameApi }) {
             </tbody>
           </table>
         )}
+        <p className="own-siege">
+          {t.ownSiege} <SiegeBadge status={ownSiege} />
+          {ownSiegeEnd !== null && <span className="dim"> {t.ownSiegeUntil(fmt(ownSiegeEnd))}</span>}
+        </p>
         <p className="dim small">{t.corridorNote(fmtPct(SIZE_CORRIDOR_MIN), fmtPct(SIZE_CORRIDOR_MAX))}</p>
+        <p className="dim small">
+          {t.siegeNote(fmt(SIEGE_WINDOW_TICKS), fmtPct(SIEGE_LOSS_FACTOR.yellow), fmtPct(SIEGE_LOSS_FACTOR.red))}
+        </p>
       </Panel>
 
       {selected && selected.mode === 'spy' && <SpyPanel game={game} targetId={selected.target} onClose={() => setSelected(null)} />}
@@ -146,6 +175,7 @@ export function Galaxy({ game }: { game: GameApi }) {
                 <th>{t.empire}</th>
                 <th>{t.race}</th>
                 <th className="num">{t.score}</th>
+                <th>{t.siege}</th>
                 <th>{t.reason}</th>
                 <th>{t.lastRecon}</th>
               </tr>
@@ -158,6 +188,7 @@ export function Galaxy({ game }: { game: GameApi }) {
                     {nameCell(id)}
                     <td data-label={t.race}><span className={`race-${e.race}`}>{m.races[e.race].name}</span></td>
                     <td className="num" data-label={t.score}>{fmt(e.score)}</td>
+                    <td data-label={t.siege}><SiegeBadge status={e.siege} /></td>
                     <td className="dim" data-label={t.reason}>{blockedReason(id)}</td>
                     {lastRecon(id)}
                   </tr>

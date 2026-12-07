@@ -35,6 +35,6 @@ describe('intel', () => {
     // echte Flotte des Ziels ist viel größer als im Bericht
     const real = updateEmpire(base.state, T, (e) => ({ ...e, ships: { drakonidFlameCruiser: 999 } })).empires[T]!;
     const seen = { ...real, ships: { drakonidFlameCruiser: 3 } };
-    expect(estimateDefense(toPublicEmpire(real), known)).toBe(getDefensePower(seen));
+    expect(estimateDefense(toPublicEmpire(real, base.state.tick), known)).toBe(getDefensePower(seen));
   });
 });

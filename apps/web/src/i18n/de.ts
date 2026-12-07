@@ -30,7 +30,7 @@ export interface HelpValues {
   annexBase: N; annexPerQuadrant: N; buildTicks: N;
   tier1Cost: N; tier1Ticks: N; tier2Cost: N; tier2Ticks: N; tier3Cost: N; tier3Ticks: N; researchGrowth: N;
   travelTicks: N; conquestRate: N; minQuadrants: N;
-  spyActions: N; newbieTicks: N; corridorMin: N; corridorMax: N; cooldown: N; revengeTicks: N;
+  spyActions: N; newbieTicks: N; corridorMin: N; corridorMax: N; cooldown: N; revengeTicks: N; siegeWindow: N; siegeYellow: N; siegeRed: N;
   lateShare: N; lateProtectionShare: N; lateMaxProtection: N;
   tutorialCount: N; missionCount: N;
   marketBase: N; marketFee: N; marketBand: N; marketMaxOrders: N; marketMinOrder: N; marketLifetime: N; marketReference: N;
@@ -635,6 +635,7 @@ export const de = {
           `Punktekorridor: Du kannst nur Imperien mit ${v.corridorMin} bis ${v.corridorMax} deiner eigenen Punkte angreifen oder ausspionieren.`,
           `Dasselbe Ziel kannst du erst ${v.cooldown} Ticks nach deinem letzten Angriff wieder angreifen.`,
           `Racherecht: Wirst du angegriffen, darfst du den Angreifer ${v.revengeTicks} Ticks lang auch außerhalb des Punktekorridors angreifen und ausspionieren. Dein erster Gegenangriff verbraucht das Recht; Anfängerschutz und Wartezeit gelten weiter.`,
+          `Angriffs-Status: Zählt, wie oft ein Imperium in den letzten ${v.siegeWindow} Ticks eine Verteidigung verloren hat. Weiß: keinmal, volle Verluste. Gelb: einmal, bei einem weiteren verlorenen Kampf verliert es nur ${v.siegeYellow} der üblichen Quadranten und Schiffe. Rot: mehrmals, nur noch ${v.siegeRed}. Abgewehrte Angriffe zählen nicht. Die Galaxie zeigt den Status jedes Imperiums.`,
         ],
       },
       quests: {
@@ -884,6 +885,17 @@ export const de = {
     cooldown: (n: N) => ` (${n} T)`,
     revenge: (n: N) => `Racherecht · noch ${n} T`,
     revengeTitle: 'Dieses Imperium hat dich angegriffen. Du darfst es auch außerhalb des Punktekorridors angreifen und ausspionieren; dein erster Gegenangriff verbraucht das Recht.',
+    siege: 'Angriffs-Status',
+    siegeLevels: { white: 'Weiß', yellow: 'Gelb', red: 'Rot' },
+    siegeTitles: {
+      white: (w: N) => `Keine verlorene Verteidigung in den letzten ${w} Ticks: volle Verluste bei einer Niederlage`,
+      yellow: (w: N, pct: string) => `Eine verlorene Verteidigung in den letzten ${w} Ticks: verliert bei einer weiteren Niederlage nur ${pct} der Quadranten und Schiffe`,
+      red: (w: N, pct: string) => `Mehrere verlorene Verteidigungen in den letzten ${w} Ticks: verliert bei einer weiteren Niederlage nur ${pct} der Quadranten und Schiffe`,
+    },
+    ownSiege: 'Dein Angriffs-Status:',
+    ownSiegeUntil: (tick: N) => `weiß ab Tick ${tick}`,
+    siegeNote: (w: N, yellow: string, red: string) =>
+      `Angriffs-Status: verlorene Verteidigungen der letzten ${w} Ticks. Weiß = keine, Gelb = eine (Verluste nur ${yellow}), Rot = mehrere (nur ${red}).`,
     spy: 'Spionage',
     attack: 'Angriff',
     player: 'Spieler',
@@ -1426,6 +1438,8 @@ export const de = {
     conquered: 'Eroberte Quadranten',
     attackerRecycled: 'Recycling Angreifer',
     defenderRecycled: 'Recycling Verteidiger',
+    defenderSiege: 'Angriffs-Status Verteidiger',
+    siegeValue: (pct: string) => `Verluste nur ${pct}`,
     creditsValue: (cr: N) => `${cr} Credits`,
     spies: 'Spione',
     spiesSentLost: (sent: N, lost: N) => `${sent} entsandt, ${lost} verloren`,

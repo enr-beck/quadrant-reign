@@ -16,7 +16,7 @@ test('Racherecht: Bericht, Markierung in der Galaxie, Gegenangriff verbraucht es
   const row = page.locator('table.targets').getByRole('row').filter({ hasText: enemyName });
   await expect(row).toBeVisible();
   await expect(row.locator('.tag.revenge')).toHaveText(`Racherecht · noch ${REVENGE_TICKS} T`);
-  await expect(row.getByRole('cell').nth(3)).toContainText('angreifbar');
+  await expect(row.locator('td[data-label="Status"]')).toContainText('angreifbar');
   await page.screenshot({ path: 'e2e-screenshots/14-racherecht.png', fullPage: true });
 
   // Gegenangriff verbraucht das Recht; danach landet der Angreifer bei den nicht erreichbaren Imperien

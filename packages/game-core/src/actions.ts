@@ -262,7 +262,11 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
       ]);
     }
     case 'SPY': {
-      const counted = updateEmpire(state, action.empireId, (e) => ({ ...e, stats: { ...e.stats, spyMissions: e.stats.spyMissions + 1 } }));
+      const counted = updateEmpire(state, action.empireId, (e) => ({
+        ...e,
+        stats: { ...e.stats, spyMissions: e.stats.spyMissions + 1 },
+        lastSpyTickByTarget: { ...e.lastSpyTickByTarget, [action.targetId]: state.tick },
+      }));
       return resolveSpyMission(counted, action.empireId, action.targetId, action.mission, action.spies);
     }
     case 'PLACE_ORDER':

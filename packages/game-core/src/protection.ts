@@ -1,10 +1,12 @@
 /**
- * Schutzregeln für Angriffe und Spionage: Anfängerschutz, Größenkorridor, Angriffs-Cooldown.
+ * Schutzregeln für Angriffe und Spionage: Anfängerschutz, Größenkorridor, Angriffs-Cooldown, Angriffs-Status.
  */
 import {
   ATTACK_COOLDOWN_TICKS,
   REVENGE_TICKS,
   BUILDING_IDS,
+  SIEGE_LOSS_FACTOR,
+  SIEGE_WINDOW_TICKS,
   SCORE_PER_BUILDING,
   SCORE_PER_QUADRANT,
   SCORE_PER_SHIP_POINT,
@@ -15,7 +17,7 @@ import {
 } from './constants';
 import { fail, hasOwn, OK, REASONS } from './reasons';
 import { getMarketView } from './market';
-import type { Empire, EmpireId, GameState, PlayerView, PublicEmpire, ShipCounts, ValidationResult, MarketView } from './types';
+import type { Empire, EmpireId, GameState, PlayerView, PublicEmpire, ShipCounts, SiegeStatus, ValidationResult, MarketView } from './types';
 
 function shipPoints(ships: ShipCounts): number {
   let points = 0;
@@ -41,8 +43,8 @@ export function getEmpireScore(empire: Empire): number {
   );
 }
 
-/** Öffentliche Daten eines Imperiums (für alle Spieler sichtbar). */
-export function toPublicEmpire(empire: Empire): PublicEmpire {
+/** Öffentliche Daten eines Imperiums (für alle Spieler sichtbar) zum Tick `tick`. */
+export function toPublicEmpire(empire: Empire, tick: number): PublicEmpire {
   return {
     id: empire.id,
     name: empire.name,
@@ -50,6 +52,7 @@ export function toPublicEmpire(empire: Empire): PublicEmpire {
     isAI: empire.isAI,
     score: getEmpireScore(empire),
     protectedUntilTick: empire.protectedUntilTick,
+    siege: getSiegeStatus({ tick }, empire),
   };
 }
 
@@ -100,7 +103,7 @@ export function contextFromState(state: GameState, actorId: EmpireId): RuleConte
       return market;
     },
     actor,
-    target: (id) => (hasOwn(state.empires, id) ? toPublicEmpire(state.empires[id]!) : undefined),
+    target: (id) => (hasOwn(state.empires, id) ? toPublicEmpire(state.empires[id]!, state.tick) : undefined),
   };
 }
 
@@ -145,6 +148,37 @@ export function consumeRevenge(attacker: Empire, targetId: EmpireId): Empire {
   if (!hasOwn(attacker.revengeUntilByTarget, targetId)) return attacker;
   const { [targetId]: _used, ...rest } = attacker.revengeUntilByTarget;
   return { ...attacker, revengeUntilByTarget: rest };
+}
+
+// ---------------------------------------------------------------------------
+// Angriffs-Status (Phase 38)
+// ---------------------------------------------------------------------------
+
+/** Verlorene Verteidigungen innerhalb der letzten SIEGE_WINDOW_TICKS (einschließlich des aktuellen Ticks). */
+function recentLostDefenses(state: { tick: number }, empire: Pick<Empire, 'lostDefenseTicks'>): number[] {
+  return empire.lostDefenseTicks.filter((t) => state.tick - t < SIEGE_WINDOW_TICKS);
+}
+
+/** Angriffs-Status: keine verlorene Verteidigung im Fenster = weiß, eine = gelb, mehr = rot. */
+export function getSiegeStatus(state: { tick: number }, empire: Pick<Empire, 'lostDefenseTicks'>): SiegeStatus {
+  const count = recentLostDefenses(state, empire).length;
+  return count === 0 ? 'white' : count === 1 ? 'yellow' : 'red';
+}
+
+/** Faktor auf eroberte Quadranten und Schiffsverluste des Verteidigers (1 = volle Verluste). */
+export function getSiegeLossFactor(state: { tick: number }, empire: Pick<Empire, 'lostDefenseTicks'>): number {
+  return SIEGE_LOSS_FACTOR[getSiegeStatus(state, empire)];
+}
+
+/** Tick, ab dem das Imperium wieder weiß ist (die jüngste verlorene Verteidigung fällt aus dem Fenster); null, wenn es weiß ist. */
+export function getSiegeEndTick(state: { tick: number }, empire: Pick<Empire, 'lostDefenseTicks'>): number | null {
+  const recent = recentLostDefenses(state, empire);
+  return recent.length === 0 ? null : Math.max(...recent) + SIEGE_WINDOW_TICKS;
+}
+
+/** Merkt eine verlorene Verteidigung in Tick `tick`; Einträge außerhalb des Fensters fallen weg. */
+export function recordLostDefense(defender: Empire, tick: number): Empire {
+  return { ...defender, lostDefenseTicks: [...recentLostDefenses({ tick }, defender), tick] };
 }
 
 export function getAttackCooldownRemaining(state: { tick: number }, attacker: Empire, targetId: EmpireId): number {

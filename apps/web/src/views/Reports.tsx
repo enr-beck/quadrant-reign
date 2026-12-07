@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BUILDING_IDS, type GameEvent, type PlayerView } from '@quadrant-reign/game-core';
+import { BUILDING_IDS, SIEGE_LOSS_FACTOR, type GameEvent, type PlayerView } from '@quadrant-reign/game-core';
 import { Panel } from '../components/ui';
 import type { GameApi } from '../game/useGame';
 import { describeEvent, empireName, eventCategory, eventTone, hasReportDetails, shipList, type EventCategory } from '../game/text';
@@ -12,7 +12,7 @@ const FILTERS: Filter[] = ['all', 'combat', 'espionage', 'economy'];
 
 function Details({ view, event }: { view: PlayerView; event: GameEvent }) {
   const i18n = useI18n();
-  const { m, fmt } = i18n;
+  const { m, fmt, fmtPct } = i18n;
   const t = m.reports;
   if (event.type === 'COMBAT') {
     const r = event.report;
@@ -25,6 +25,15 @@ function Details({ view, event }: { view: PlayerView; event: GameEvent }) {
           <tr><th>{t.attackerLosses}</th><td>{shipList(i18n, r.attackerLosses)}</td></tr>
           <tr><th>{t.defenderLosses}</th><td>{shipList(i18n, r.defenderLosses)}</td></tr>
           <tr><th>{t.conquered}</th><td>{fmt(r.quadrantsConquered)}</td></tr>
+          {r.defenderSiege !== undefined && (
+            <tr>
+              <th>{t.defenderSiege}</th>
+              <td>
+                <span className={`siege siege-${r.defenderSiege}`}>{m.galaxy.siegeLevels[r.defenderSiege]}</span>{' '}
+                {t.siegeValue(fmtPct(SIEGE_LOSS_FACTOR[r.defenderSiege]))}
+              </td>
+            </tr>
+          )}
           {r.attackerRecycled !== undefined && <tr><th>{t.attackerRecycled}</th><td>{t.creditsValue(fmt(r.attackerRecycled))}</td></tr>}
           {r.defenderRecycled !== undefined && <tr><th>{t.defenderRecycled}</th><td>{t.creditsValue(fmt(r.defenderRecycled))}</td></tr>}
         </tbody>

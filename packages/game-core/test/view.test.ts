@@ -50,10 +50,19 @@ describe('getPlayerView', () => {
       isAI: true,
       score: getEmpireScore(s.empires[B]!),
       protectedUntilTick: NEWBIE_PROTECTION_TICKS,
+      siege: 'white',
     });
     expect(view.empires[B]).not.toHaveProperty('resources');
     expect(view.empires[B]).not.toHaveProperty('ships');
+    expect(view.empires[B]).not.toHaveProperty('lostDefenseTicks');
     expect(view).not.toHaveProperty('rng');
+  });
+
+  it('zeigt den Angriffs-Status anderer Imperien zum Tick der Sicht', () => {
+    const s = updateEmpire({ ...game(), tick: 100 }, B, (e) => ({ ...e, lostDefenseTicks: [60, 90] }));
+    expect(getPlayerView(s, A).empires[B]!.siege).toBe('red');
+    expect(getPlayerView({ ...s, tick: 120 }, A).empires[B]!.siege).toBe('yellow');
+    expect(getPlayerView({ ...s, tick: 200 }, A).empires[B]!.siege).toBe('white');
   });
 
   it('enthält nur die eigenen Ereignisse', () => {
