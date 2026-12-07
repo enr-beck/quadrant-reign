@@ -263,7 +263,13 @@ test('Online: Chaträume, Direktnachrichten, Blockieren und Melden', async ({ br
   await expect(blockedPanel).toContainText('Zaungast');
   await input(gamma).fill('Hörst du mich?');
   await input(gamma).press('Enter');
-  await expect(gamma.getByText('Dieser Spieler nimmt keine Direktnachrichten von dir an')).toBeVisible();
+  // Der Grund steht am Chat (nicht in der Statusleiste), der Text kommt zurück ins Eingabefeld
+  const refused = gamma.getByText('Dieser Spieler nimmt keine Direktnachrichten von dir an');
+  await expect(refused).toHaveCount(1);
+  await expect(gamma.locator('main').getByRole('alert').filter({ hasText: 'keine Direktnachrichten' })).toBeVisible();
+  await expect(gamma.locator('.statusbar')).not.toContainText('keine Direktnachrichten');
+  await expect(input(gamma)).toHaveValue('Hörst du mich?');
+  await input(gamma).fill('');
 
   // Melden über das Formular
   await log(beta).getByRole('button', { name: 'Raumfahrer' }).first().click();

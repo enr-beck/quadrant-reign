@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 import { getMaxCount, type CountedAction, type PlayerAction, type Resources } from '@quadrant-reign/game-core';
 import type { GameApi } from '../game/useGame';
 import { reasonText } from '../game/text';
@@ -62,15 +62,19 @@ export function NumberInput({
   min = 0,
   max,
   label,
+  inputRef,
 }: {
   value: number;
   onChange: (value: number) => void;
   min?: number;
   max?: number;
   label: string;
+  /** Zugriff auf das Eingabefeld, z. B. um dorthin zu springen */
+  inputRef?: Ref<HTMLInputElement>;
 }) {
   return (
     <input
+      ref={inputRef}
       className="num"
       type="number"
       aria-label={label}

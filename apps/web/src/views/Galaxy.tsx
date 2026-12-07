@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import {
   checkCanAttackInView,
   checkCanSpyInView,
@@ -233,6 +233,22 @@ function EndProtection({ game }: { game: GameApi }) {
   );
 }
 
+/**
+ * Nach dem Klick auf „Spionage“ oder „Angriff“ zum Eingabefeld des Formulars springen: es steht unter der langen
+ * Zieltabelle. Den Fokus setzen nur Geräte mit Maus – auf dem Smartphone würde sonst die Tastatur das Formular verdecken.
+ */
+function useJumpTo(ref: RefObject<HTMLInputElement | null>, targetId: EmpireId) {
+  useEffect(() => {
+    const input = ref.current;
+    if (!input) return;
+    input.scrollIntoView({ block: 'center' });
+    if (window.matchMedia('(pointer: fine)').matches) {
+      input.focus({ preventScroll: true });
+      input.select();
+    }
+  }, [ref, targetId]);
+}
+
 function SpyPanel({ game, targetId, onClose }: { game: GameApi; targetId: EmpireId; onClose: () => void }) {
   const i18n = useI18n();
   const { m, fmt, fmtPct } = i18n;
@@ -245,6 +261,8 @@ function SpyPanel({ game, targetId, onClose }: { game: GameApi; targetId: Empire
   const [spies, setSpies] = useState(Math.max(1, Math.min(available, 10)));
   const intel = latestIntel(view, targetId);
   const allowed = checkCanSpyInView(view, targetId);
+  const spiesRef = useRef<HTMLInputElement>(null);
+  useJumpTo(spiesRef, targetId);
 
   const chance = intel
     ? getSpySuccessChance(getSpyAttackPower(me, spies, mission), estimateSpyDefense(target, intel))
@@ -265,7 +283,7 @@ function SpyPanel({ game, targetId, onClose }: { game: GameApi; targetId: Empire
           </select>
         </label>
         <label>
-          {t.spies} <NumberInput label={t.spiesLabel} value={spies} min={1} max={Math.max(1, available)} onChange={setSpies} />
+          {t.spies} <NumberInput inputRef={spiesRef} label={t.spiesLabel} value={spies} min={1} max={Math.max(1, available)} onChange={setSpies} />
           <span className="dim">{t.of(fmt(available), m.ships[getSpyShipType(me.race)])}</span>
         </label>
         <ActionButton game={game} showReason action={{ type: 'SPY', empireId: playerId, targetId, mission, spies }}>
@@ -298,6 +316,10 @@ function AttackPanel({ game, targetId, onClose }: { game: GameApi; targetId: Emp
   const combatTypes = SHIP_TYPE_IDS.filter((id) => SHIPS[id].race === me.race && SHIPS[id].kind === 'combat');
   const [selection, setSelection] = useState<Partial<Record<ShipTypeId, number>>>({});
   const intel = latestIntel(view, targetId);
+  // Sprungziel: das Feld des ersten Schiffstyps, von dem es Schiffe gibt (sonst das erste)
+  const firstType = combatTypes.find((id) => (me.ships[id] ?? 0) > 0) ?? combatTypes[0];
+  const firstRef = useRef<HTMLInputElement>(null);
+  useJumpTo(firstRef, targetId);
 
   const ships: ShipCounts = {};
   for (const id of combatTypes) {
@@ -328,6 +350,7 @@ function AttackPanel({ game, targetId, onClose }: { game: GameApi; targetId: Emp
                 <td className="num" data-label={t.available}>{fmt(have)}</td>
                 <td className="actions" data-label={t.send}>
                   <NumberInput
+                    inputRef={id === firstType ? firstRef : undefined}
                     label={m.common.count(m.ships[id])}
                     value={Math.min(selection[id] ?? 0, have)}
                     max={have}

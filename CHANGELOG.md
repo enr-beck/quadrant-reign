@@ -2,7 +2,15 @@
 
 All notable changes to Quadrant Reign. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-Every completed phase from [planning/plan.md](planning/plan.md) is a version `0.<phase>.0`. Smaller changes between two phases belong to the previous version. Players see the same versions in short form, in German and English, in the in-game “News” tab.
+Every completed phase from [planning/plan.md](planning/plan.md) is a version `0.<phase>.0`. Smaller changes between two phases belong to the previous version; a fix release that is published before the next phase gets a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
+
+## [0.38.1] - 2026-12-07
+
+### Changed
+- **The galaxy's "Spy" and "Attack" buttons jump to their form:** both forms appear below the long target table. Now the number of spies, or the first ship type you have, is scrolled into view; on devices with a mouse it is also focused and selected (not on touch devices, where the keyboard would cover the form).
+
+### Fixed
+- **Refused chat messages were reported only in the status bar** (player feedback): when a direct message was refused (recipient blocked you) or any other message was rejected (rate limit, unknown target, not in the channel), the reason appeared as a notice in the header, far from the chat, and the text was gone. The chat now shows the reason right above its input field and puts the unsent text back into the field if it is still empty. Client-only: the server still answers with `ERROR`, the web interface routes the chat send codes to the chat (`chatSendError`).
 
 ## [0.38.0] - 2026-12-07
 

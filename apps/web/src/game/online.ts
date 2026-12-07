@@ -140,6 +140,11 @@ export interface OnlineState {
   chatBlocked: ChatBlockedEmpire[];
   /** Antwort auf den letzten Raum-, Blockier- oder Meldebefehl */
   chatResult: ChatResult | null;
+  /**
+   * Letzte abgelehnte Chatnachricht (z. B. Empfänger nimmt keine Direktnachrichten an). Der Chat zeigt sie am
+   * Eingabefeld statt in der Statusleiste; `seq` zählt hoch, damit auch derselbe Fehler erneut erscheint.
+   */
+  chatSendError: { code: ProtocolErrorCode; seq: number } | null;
   /** Chat-Meldungen, neueste zuerst (nur für Admins) */
   adminChatReports: ChatReport[];
   adminChatReportsOpen: number;
@@ -169,6 +174,19 @@ export interface HostilePage {
   hasMore: boolean;
 }
 
+/**
+ * Fehlercodes, die der Server als ERROR nur beim Senden einer Chatnachricht (CHAT_SEND) schickt.
+ * Sie gehören an das Eingabefeld des Chats, nicht in die Statusleiste.
+ */
+export const CHAT_SEND_ERRORS: ReadonlySet<ProtocolErrorCode> = new Set<ProtocolErrorCode>([
+  'INVALID_CHAT',
+  'NOT_IN_CHANNEL',
+  'INVALID_TARGET',
+  'TARGET_BLOCKED',
+  'DM_REFUSED',
+  'CHAT_RATE_LIMITED',
+]);
+
 export interface ChatResult {
   requestId: number;
   result: { ok: true; channel?: string } | { ok: false; code: ProtocolErrorCode };
@@ -196,6 +214,7 @@ export const INITIAL_ONLINE_STATE: OnlineState = {
   chatRooms: [],
   chatBlocked: [],
   chatResult: null,
+  chatSendError: null,
   adminChatReports: [],
   adminChatReportsOpen: 0,
   admin: false,
@@ -284,7 +303,10 @@ export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineSta
           return msg.result.ok ? state : { ...state, notice: msg.result.reason };
         case 'ERROR':
           // Im laufenden Spiel nur ein Hinweis; angemeldet ohne Imperium bleibt die Verbindung (z. B. ungültiger Name)
-          if (state.phase === 'joined') return { ...state, notice: msg.code };
+          if (state.phase === 'joined') {
+            if (CHAT_SEND_ERRORS.has(msg.code)) return { ...state, chatSendError: { code: msg.code, seq: (state.chatSendError?.seq ?? 0) + 1 } };
+            return { ...state, notice: msg.code };
+          }
           if (state.phase === 'authenticated') return { ...state, error: msg.code };
           // abgelaufene Sitzung: nicht erneut damit versuchen
           if (msg.code === 'SESSION_EXPIRED') return { ...state, phase: 'failed', error: msg.code, session: null };

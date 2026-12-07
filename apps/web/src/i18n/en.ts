@@ -1098,6 +1098,13 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.38.1': {
+        title: 'Chat notices and jump to the form',
+        items: [
+          changed('Clicking “Spy” or “Attack” in the galaxy jumps straight to the form below.'),
+          fixed('If a chat message cannot be delivered (for example because the recipient blocked you), the reason now appears right above the input field instead of up in the status bar, and your text stays in the input field.'),
+        ],
+      },
       '0.38.0': {
         title: 'Protection against pile-ons and a more focused AI',
         items: [

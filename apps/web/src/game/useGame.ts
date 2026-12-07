@@ -18,6 +18,7 @@ import {
   type HostileFilter,
   type PlayerAction,
   type PlayerView,
+  type ProtocolErrorCode,
   type ValidationResult,
 } from '@quadrant-reign/game-core';
 import type { AccountResult, ChatResult, HostilePage } from './online';
@@ -112,6 +113,8 @@ export interface ChatApi {
   unreadTotal: number;
   /** Antwort auf den letzten Raum-, Blockier- oder Meldebefehl */
   lastResult: ChatResult | null;
+  /** Letzte vom Server abgelehnte Nachricht (Fehlercode, hochzählende Nummer) */
+  sendError: { code: ProtocolErrorCode; seq: number } | null;
   /** Schickt eine Nachricht in einen Kanal; false ohne Verbindung */
   send: (channel: string, text: string) => boolean;
   /** Die Befehle liefern die Anfrage-Nummer oder null ohne Verbindung. */

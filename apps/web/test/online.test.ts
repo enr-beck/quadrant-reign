@@ -102,6 +102,18 @@ describe('onlineReducer', () => {
     expect(ok).toBe(s);
   });
 
+  it('abgelehnte Chatnachrichten landen beim Chat, nicht in der Statusleiste', () => {
+    let s = run([connect, welcome]);
+    s = onlineReducer(s, { type: 'message', receivedAt: 0, message: { type: 'ERROR', code: 'DM_REFUSED' } });
+    expect(s.notice).toBeNull();
+    expect(s.chatSendError).toEqual({ code: 'DM_REFUSED', seq: 1 });
+    // derselbe Fehler noch einmal: neue Nummer, damit der Chat ihn erneut anzeigt
+    s = onlineReducer(s, { type: 'message', receivedAt: 0, message: { type: 'ERROR', code: 'DM_REFUSED' } });
+    expect(s.chatSendError).toEqual({ code: 'DM_REFUSED', seq: 2 });
+    s = onlineReducer(s, { type: 'message', receivedAt: 0, message: { type: 'ERROR', code: 'CHAT_RATE_LIMITED' } });
+    expect(s).toMatchObject({ notice: null, chatSendError: { code: 'CHAT_RATE_LIMITED', seq: 3 } });
+  });
+
   it('Fehler beim Beitritt beenden den Versuch', () => {
     const s = run([connect, { type: 'message', receivedAt: 0, message: { type: 'ERROR', code: 'GAME_FULL' } }]);
     expect(s).toMatchObject({ phase: 'failed', error: 'GAME_FULL' });

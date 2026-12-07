@@ -555,12 +555,18 @@ test('Spionage, Angriff und Kampfbericht', async ({ page }) => {
 
   // Aufklärung
   await target.getByRole('button', { name: 'Spionage' }).click();
+  // Sprung zum Eingabefeld: sichtbar und fokussiert
+  await expect(page.getByLabel('Anzahl Spione')).toBeInViewport();
+  await expect(page.getByLabel('Anzahl Spione')).toBeFocused();
   await page.getByLabel('Anzahl Spione').fill('3');
   await page.getByRole('button', { name: 'Mission starten' }).click();
   await page.screenshot({ path: 'e2e-screenshots/10-spionage.png', fullPage: true });
 
   // Angriff mit allen Jägern
   await page.getByRole('row').filter({ hasText: targetName }).getByRole('button', { name: 'Angriff' }).click();
+  // Sprung zum Formular: das Feld der vorhandenen Jäger ist sichtbar und fokussiert
+  await expect(page.getByLabel('Anzahl Klauenjäger')).toBeInViewport();
+  await expect(page.getByLabel('Anzahl Klauenjäger')).toBeFocused();
   await page.getByRole('row', { name: /Klauenjäger/ }).getByRole('button', { name: 'Alle' }).click();
   await page.screenshot({ path: 'e2e-screenshots/11-angriff.png', fullPage: true });
   await page.getByRole('button', { name: 'Flotte entsenden' }).click();

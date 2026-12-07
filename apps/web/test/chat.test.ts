@@ -134,9 +134,9 @@ describe('Chat im Browser', () => {
     // Wiederverbinden: der Verlauf des Servers ersetzt den bisherigen
     s = on(s, { type: 'CHAT_HISTORY', messages: [msg(3), msg(5)] });
     expect(ids(s.chat)).toEqual([3, 5]);
-    // Chat-Fehler im Spiel: Hinweis, keine Trennung
+    // Chat-Fehler im Spiel: Fehler für den Chat, kein Hinweis in der Statusleiste, keine Trennung
     s = on(s, { type: 'ERROR', code: 'DM_REFUSED' });
-    expect(s).toMatchObject({ phase: 'joined', notice: 'DM_REFUSED' });
+    expect(s).toMatchObject({ phase: 'joined', notice: null, chatSendError: { code: 'DM_REFUSED' } });
     // Meldungen nur für Admins
     const report = { id: 1, at: 0, reporterId: 'a', reporterName: 'A', reportedId: 'b', reportedName: 'B', reason: 'x', context: [], handledAt: null };
     expect(on(s, { type: 'ADMIN_CHAT_REPORTS', reports: [report], open: 1 }).adminChatReports).toEqual([]);

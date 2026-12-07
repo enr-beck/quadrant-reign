@@ -48,6 +48,8 @@ export function Chat({ game }: { game: GameApi; navigate: Navigate }) {
   const [showHelp, setShowHelp] = useState(false);
   const [status, setStatus] = useState<Status>(null);
   const pending = useRef(new Map<number, Pending>());
+  /** Zuletzt gesendete Nachricht – kommt zurück ins Eingabefeld, wenn der Server sie ablehnt. */
+  const lastSent = useRef<{ channel: string; text: string } | null>(null);
   const logRef = useRef<HTMLOListElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -92,6 +94,18 @@ export function Chat({ game }: { game: GameApi; navigate: Navigate }) {
     if ((request.kind === 'create' || request.kind === 'join') && result.channel) setSelected(result.channel);
   }, [lastResult, m, t]);
 
+  // Vom Server abgelehnte Nachricht: Grund am Eingabefeld, Text zurück ins (noch leere) Feld
+  const sendError = chat?.sendError ?? null;
+  useEffect(() => {
+    if (!sendError) return;
+    setStatus({ ok: false, text: m.online[sendError.code] });
+    const sent = lastSent.current;
+    lastSent.current = null;
+    if (sent && sent.channel === channel) setDraft((current) => (current === '' ? sent.text : current));
+    // nur auf eine neue Ablehnung reagieren, nicht auf einen Kanalwechsel
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sendError, m]);
+
   if (!online || !chat) return <></>;
 
   const length = [...draft].length;
@@ -132,7 +146,10 @@ export function Chat({ game }: { game: GameApi; navigate: Navigate }) {
     setStatus(null);
     switch (parsed.kind) {
       case 'send':
-        if (chat.send(channel, parsed.text)) setDraft('');
+        if (chat.send(channel, parsed.text)) {
+          lastSent.current = { channel, text: draft };
+          setDraft('');
+        }
         return;
       case 'help':
         setShowHelp(true);
@@ -152,7 +169,9 @@ export function Chat({ game }: { game: GameApi; navigate: Navigate }) {
       }
       case 'msg':
         openDm(parsed.target);
-        if (parsed.text !== '') chat.send(dmChannel(self, parsed.target.id), parsed.text);
+        if (parsed.text !== '' && chat.send(dmChannel(self, parsed.target.id), parsed.text)) {
+          lastSent.current = { channel: dmChannel(self, parsed.target.id), text: parsed.text };
+        }
         break;
       case 'block':
       case 'unblock':

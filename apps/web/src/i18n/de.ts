@@ -1134,6 +1134,13 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.38.1': {
+        title: 'Chat-Hinweise und Sprung zum Formular',
+        items: [
+          changed('Ein Klick auf „Spionage“ oder „Angriff“ in der Galaxie springt direkt zum Formular darunter.'),
+          fixed('Kann eine Chatnachricht nicht zugestellt werden (z. B. weil dich der Empfänger blockiert hat), steht der Grund jetzt direkt über dem Eingabefeld statt oben in der Statusleiste, und dein Text bleibt im Eingabefeld.'),
+        ],
+      },
       '0.38.0': {
         title: 'Schutz vor Überfällen und gezieltere KI',
         items: [

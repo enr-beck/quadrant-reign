@@ -433,7 +433,7 @@ export function useOnlineGame(): OnlineController {
     ],
   );
 
-  const { chat: chatMessages, chatRooms, chatBlocked, chatResult, playerId: chatSelf } = state;
+  const { chat: chatMessages, chatRooms, chatBlocked, chatResult, chatSendError, playerId: chatSelf } = state;
   const chat = useMemo<ChatApi>(() => {
     const unread = chatSelf ? unreadByChannel(chatMessages, chatPrefs, chatSelf) : {};
     return {
@@ -443,13 +443,14 @@ export function useOnlineGame(): OnlineController {
       unread,
       unreadTotal: totalUnread(unread),
       lastResult: chatResult,
+      sendError: chatSendError,
       send: sendChat,
       room: (op, room) => sendChatRequest((requestId) => ({ type: 'CHAT_ROOM', requestId, op, room })),
       block: (empireId, block) => sendChatRequest((requestId) => ({ type: 'CHAT_BLOCK', requestId, empireId, block })),
       report: (empireId, reason) => sendChatRequest((requestId) => ({ type: 'CHAT_REPORT', requestId, empireId, reason })),
       markSeen: (channel) => updateChatPrefs((p) => markChannelSeen(p, channel, chatMessages)),
     };
-  }, [chatMessages, chatRooms, chatBlocked, chatResult, chatPrefs, chatSelf, sendChat, sendChatRequest, updateChatPrefs]);
+  }, [chatMessages, chatRooms, chatBlocked, chatResult, chatSendError, chatPrefs, chatSelf, sendChat, sendChatRequest, updateChatPrefs]);
 
   const live = state.phase === 'joined' || state.phase === 'reconnecting';
   const game = useMemo<GameApi | null>(
