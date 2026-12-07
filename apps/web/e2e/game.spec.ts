@@ -276,8 +276,8 @@ test('Aufträge: Tutorial-Auftrag erfüllen, Belohnung und nächster Auftrag', a
   const quest = page.locator('.panel', { hasText: /Auftrag \d+ von \d+/ });
   await expect(quest.getByRole('heading')).toHaveText(/Auftrag 1 von \d+/);
   await expect(quest).toContainText('Tutorial');
-  await expect(quest).toContainText('Baue 15 Weltraumhäfen');
-  await expect(quest).toContainText('10 / 15');
+  await expect(quest).toContainText('Baue 5 weitere Weltraumhäfen');
+  await expect(quest).toContainText('0 / 5');
   await page.screenshot({ path: 'e2e-screenshots/07-auftrag.png', fullPage: true });
 
   // „Hingehen“ öffnet die passende Ansicht
@@ -290,8 +290,8 @@ test('Aufträge: Tutorial-Auftrag erfüllen, Belohnung und nächster Auftrag', a
   await ticks(page, 20); // Bauzeit Weltraumhafen (STANDARD_BUILD_TICKS)
   await tab(page, 'Kommandozentrale').click();
   await expect(quest.getByRole('heading')).toHaveText(/Auftrag 2 von \d+/);
-  await expect(quest).toContainText('Baue 8 Titanium-Minen');
-  await expect(page.getByText(/Auftrag erfüllt: Baue 15 Weltraumhäfen – Belohnung 10\.000 Cr/)).toBeVisible();
+  await expect(quest).toContainText('Baue 3 weitere Titanium-Minen');
+  await expect(page.getByText(/Auftrag erfüllt: Baue 5 weitere Weltraumhäfen – Belohnung 10\.000 Cr/)).toBeVisible();
 });
 
 test('Hilfe: Themen und Suche', async ({ page }) => {

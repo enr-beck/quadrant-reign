@@ -263,7 +263,7 @@ export function queuedOrderText(i18n: I18n, order: QueuedOrder, researchLevel?: 
   }
 }
 
-/** Zielwert eines Auftrags (für den Titel, z. B. „Baue 15 Weltraumhäfen“). */
+/** Zielwert eines Auftrags (für den Titel, z. B. „Baue 5 weitere Weltraumhäfen“). */
 export function missionTarget(goal: MissionGoal): number {
   return 'count' in goal ? goal.count : 1;
 }

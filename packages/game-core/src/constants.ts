@@ -407,9 +407,10 @@ export const NEWBIE_PROTECTION_TICKS = 48;
 // ---------------------------------------------------------------------------
 
 export const MISSIONS: readonly MissionDef[] = [
-  { id: 'buildSpaceports', goal: { type: 'buildings', building: 'spaceport', count: 15 }, reward: { credits: 10_000, titanium: 0 } },
-  { id: 'buildMines', goal: { type: 'buildings', building: 'titaniumMine', count: 8 }, reward: { credits: 5_000, titanium: 2_000 } },
-  { id: 'annexQuadrants', goal: { type: 'quadrants', count: 60 }, reward: { credits: 15_000, titanium: 0 } },
+  // Die ersten drei zählen ab dem Startbestand: „Baue 5 weitere …“ (vorher 15 Häfen, 8 Minen, 60 Quadranten insgesamt)
+  { id: 'buildSpaceports', goal: { type: 'buildings', building: 'spaceport', count: 5, beyondStart: true }, reward: { credits: 10_000, titanium: 0 } },
+  { id: 'buildMines', goal: { type: 'buildings', building: 'titaniumMine', count: 3, beyondStart: true }, reward: { credits: 5_000, titanium: 2_000 } },
+  { id: 'annexQuadrants', goal: { type: 'quadrants', count: 10, beyondStart: true }, reward: { credits: 15_000, titanium: 0 } },
   { id: 'buildFleet', goal: { type: 'ships', kind: 'combat', count: 10 }, reward: { credits: 10_000, titanium: 1_000 } },
   { id: 'firstResearch', goal: { type: 'researchLevels', count: 1 }, reward: { credits: 20_000, titanium: 0 } },
   { id: 'buildSpies', goal: { type: 'ships', kind: 'spy', count: 5 }, reward: { credits: 10_000, titanium: 1_000 } },

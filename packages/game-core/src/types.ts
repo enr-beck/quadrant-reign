@@ -362,9 +362,13 @@ export type MissionId =
   | 'researchTier3';
 
 export type MissionGoal =
-  /** Fertige Einrichtungen eines Typs */
-  | { type: 'buildings'; building: BuildingId; count: number }
-  | { type: 'quadrants'; count: number }
+  /**
+   * Fertige Einrichtungen eines Typs. Mit beyondStart zählen nur die über den Startbestand
+   * (STARTING_BUILDINGS) hinaus – „Baue n weitere“.
+   */
+  | { type: 'buildings'; building: BuildingId; count: number; beyondStart?: boolean }
+  /** Quadranten; mit beyondStart nur die über STARTING_QUADRANTS hinaus. */
+  | { type: 'quadrants'; count: number; beyondStart?: boolean }
   /** Fertige Schiffe einer Art, im Heimatsektor und in Flotten */
   | { type: 'ships'; kind: ShipKind; count: number }
   /** Summe aller erreichten Forschungsstufen */

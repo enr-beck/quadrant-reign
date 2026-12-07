@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { applyAction } from '../src/actions';
-import { MISSIONS, STATE_VERSION, TUTORIAL_MISSION_COUNT } from '../src/constants';
+import { MISSIONS, STARTING_BUILDINGS, STARTING_QUADRANTS, STATE_VERSION, TUTORIAL_MISSION_COUNT } from '../src/constants';
 import { getCurrentMission, getMissionProgress } from '../src/missions';
 import { createInitialState, migrateState, updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
@@ -52,6 +52,29 @@ describe('Fortschritt', () => {
       .toEqual({ current: 12, target: 15, done: false });
     expect(getMissionProgress(e({ quadrants: 130 }), { type: 'quadrants', count: 100 })).toEqual({ current: 100, target: 100, done: true });
     expect(getMissionProgress(e({ research: { ...base.research, weaponTech: 1, deepDrilling: 2 } }), { type: 'researchLevels', count: 3 }).done).toBe(true);
+  });
+
+  it('beyondStart: nur Einrichtungen und Quadranten über den Startbestand hinaus zählen', () => {
+    const base = makeEmpire('terran');
+    const ports = { type: 'buildings', building: 'spaceport', count: 5, beyondStart: true } as const;
+    const quads = { type: 'quadrants', count: 10, beyondStart: true } as const;
+    // Startbestand: noch nichts geschafft
+    expect(getMissionProgress(e({ buildings: { ...STARTING_BUILDINGS } }), ports)).toEqual({ current: 0, target: 5, done: false });
+    expect(getMissionProgress(e({ quadrants: STARTING_QUADRANTS }), quads)).toEqual({ current: 0, target: 10, done: false });
+    // zwei weitere Häfen, alle zehn Quadranten
+    expect(getMissionProgress(e({ buildings: { ...base.buildings, spaceport: STARTING_BUILDINGS.spaceport + 2 } }), ports))
+      .toEqual({ current: 2, target: 5, done: false });
+    expect(getMissionProgress(e({ quadrants: STARTING_QUADRANTS + 10 }), quads)).toEqual({ current: 10, target: 10, done: true });
+    // weniger als zum Start (z. B. nach Sabotage): nicht negativ
+    expect(getMissionProgress(e({ buildings: { ...base.buildings, spaceport: 3 } }), ports).current).toBe(0);
+  });
+
+  it('die ersten drei Tutorial-Aufträge zählen ab dem Startbestand', () => {
+    const start = createInitialState({ seed: 1, players: [{ name: 'Spieler', race: 'terran', isAI: false }] }).empires[P]!;
+    for (const mission of MISSIONS.slice(0, 3)) {
+      expect(mission.goal).toMatchObject({ beyondStart: true });
+      expect(getMissionProgress(start, mission.goal).current).toBe(0);
+    }
   });
 
   it('Schiffe zählen im Heimatsektor und in Flotten, getrennt nach Art', () => {

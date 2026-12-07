@@ -520,9 +520,9 @@ export const de = {
     reward: 'Belohnung:',
     open: 'Hingehen',
     items: {
-      buildSpaceports: { title: (n: N) => `Baue ${n} Weltraumhäfen`, hint: 'Weltraumhäfen bringen Credits in jedem Tick. Bau sie unter „Quadranten“ auf freien Quadranten.' },
-      buildMines: { title: (n: N) => `Baue ${n} Titanium-Minen`, hint: 'Schiffe und manche Einrichtungen kosten Titanium. Minen liefern es in jedem Tick.' },
-      annexQuadrants: { title: (n: N) => `Erweitere dein Imperium auf ${n} Quadranten`, hint: 'Jede Einrichtung braucht einen eigenen Quadranten. Neue Quadranten annektierst du unter „Quadranten“.' },
+      buildSpaceports: { title: (n: N) => `Baue ${n} weitere Weltraumhäfen`, hint: 'Weltraumhäfen bringen Credits in jedem Tick. Bau sie unter „Quadranten“ auf freien Quadranten.' },
+      buildMines: { title: (n: N) => `Baue ${n} weitere Titanium-Minen`, hint: 'Schiffe und manche Einrichtungen kosten Titanium. Minen liefern es in jedem Tick.' },
+      annexQuadrants: { title: (n: N) => `Annektiere ${n} weitere Quadranten`, hint: 'Jede Einrichtung braucht einen eigenen Quadranten. Neue Quadranten annektierst du unter „Quadranten“.' },
       buildFleet: { title: (n: N) => `Baue ${n} Kampfschiffe`, hint: 'Kampfschiffe verteidigen deinen Heimatsektor und greifen andere Imperien an. Du baust sie in der Werft.' },
       firstResearch: { title: () => 'Schließe eine Forschung ab', hint: 'Forschung verbessert dein Imperium dauerhaft. Starte unter „Forschung“ eine Technologie der Ebene 1.' },
       buildSpies: { title: (n: N) => `Baue ${n} Spionageschiffe`, hint: 'Spionageschiffe klären Gegner auf, stehlen Ressourcen oder sabotieren Flotten. Sie stehen in der Werft unten.' },

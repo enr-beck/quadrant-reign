@@ -484,9 +484,9 @@ export const en: Messages = {
     reward: 'Reward:',
     open: 'Go there',
     items: {
-      buildSpaceports: { title: (n: N) => `Build ${n} spaceports`, hint: 'Spaceports earn credits every tick. Build them on free quadrants under "Quadrants".' },
-      buildMines: { title: (n: N) => `Build ${n} titanium mines`, hint: 'Ships and some facilities cost titanium. Mines produce it every tick.' },
-      annexQuadrants: { title: (n: N) => `Expand your empire to ${n} quadrants`, hint: 'Every facility needs its own quadrant. Annex new quadrants under "Quadrants".' },
+      buildSpaceports: { title: (n: N) => `Build ${n} more spaceports`, hint: 'Spaceports earn credits every tick. Build them on free quadrants under "Quadrants".' },
+      buildMines: { title: (n: N) => `Build ${n} more titanium mines`, hint: 'Ships and some facilities cost titanium. Mines produce it every tick.' },
+      annexQuadrants: { title: (n: N) => `Annex ${n} more quadrants`, hint: 'Every facility needs its own quadrant. Annex new quadrants under "Quadrants".' },
       buildFleet: { title: (n: N) => `Build ${n} combat ships`, hint: 'Combat ships defend your home sector and attack other empires. Build them in the shipyard.' },
       firstResearch: { title: () => 'Complete a research', hint: 'Research improves your empire permanently. Start a tier 1 technology under "Research".' },
       buildSpies: { title: (n: N) => `Build ${n} spy ships`, hint: 'Spy ships scout enemies, steal resources or sabotage fleets. They are at the bottom of the shipyard.' },

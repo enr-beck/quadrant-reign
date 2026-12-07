@@ -2,7 +2,7 @@
  * Aufträge: eine feste Kette mit Belohnungen. Die ersten TUTORIAL_MISSION_COUNT führen als
  * Tutorial durch das Spiel. Erfüllte Aufträge werden am Ende jedes Ticks gutgeschrieben.
  */
-import { MISSIONS, RESEARCH, RESEARCH_IDS, SHIP_TYPE_IDS, SHIPS } from './constants';
+import { MISSIONS, RESEARCH, RESEARCH_IDS, SHIP_TYPE_IDS, SHIPS, STARTING_BUILDINGS, STARTING_QUADRANTS } from './constants';
 import type { EventEntry } from './events';
 import { updateEmpire } from './state';
 import type { Empire, EmpireId, GameState, MissionDef, MissionGoal } from './types';
@@ -33,12 +33,16 @@ export function getMissionProgress(empire: Empire, goal: MissionGoal): MissionPr
   let current: number;
   let target: number;
   switch (goal.type) {
-    case 'buildings':
-      [current, target] = [empire.buildings[goal.building], goal.count];
+    case 'buildings': {
+      const start = goal.beyondStart ? STARTING_BUILDINGS[goal.building] : 0;
+      [current, target] = [Math.max(0, empire.buildings[goal.building] - start), goal.count];
       break;
-    case 'quadrants':
-      [current, target] = [empire.quadrants, goal.count];
+    }
+    case 'quadrants': {
+      const start = goal.beyondStart ? STARTING_QUADRANTS : 0;
+      [current, target] = [Math.max(0, empire.quadrants - start), goal.count];
       break;
+    }
     case 'ships':
       [current, target] = [countShipsOfKind(empire, goal.kind), goal.count];
       break;
