@@ -15,15 +15,15 @@ The idea comes from classic browser games of the early 2000s. Names, texts and g
 
 ## Features
 
-- **Six races**, each with its own bonuses (two of them also with drawbacks) and its own ships (four combat ships, one spy ship)
+- **Ten races**, each with its own bonuses and its own ships (four combat ships and one or two spy ships, 58 ships in total)
 - **Economy:**
   - annex quadrants and build five kinds of facilities
   - produce credits and titanium, and trade them on a market with a fluctuating price
 - **Research tree:** three tiers with prerequisites and maximum levels
 - **Combat and espionage:** fleets travel out and back; recon, theft and sabotage
-- **Protection rules:** newbie protection, score corridor, cooldown between attacks, right of revenge
+- **Protection rules:** newbie protection (players can end it early), score corridor, cooldown between attacks, right of revenge
 - **AI opponents** with a profile per race
-- **Online games** on your own server, with chat and an admin view for the game admin
+- **Online games** on your own server, with chat and an admin view for the game admin (including a log of all attacks and espionage)
 - **Coming back:** a "While you were away" summary after a few ticks, and the number of new attacks in the browser tab title
 - **Operations:** automatic backups of the game and databases, and a `/health` status check for monitoring
 - **In-game feedback:** players send bugs and ideas from single-player or online; the admin view and `npm run feedback` list them
@@ -183,8 +183,8 @@ npm run build -w apps/web   # output in apps/web/dist
 The workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) publishes the web interface when a **version tag** is pushed. It runs typecheck and unit tests, builds and deploys to GitHub Pages. Ordinary pushes to `master` do not deploy. The build uses relative paths, so it works under any repository name. Players who have the game open get a notice with a reload link a few minutes after a deploy (the build writes `version.json`, which the client checks).
 
 ```sh
-git tag v0.13.0              # must match the version in package.json, otherwise the workflow fails
-git push origin v0.13.0      # deploys this version
+git tag v0.33.0              # must match the version in package.json, otherwise the workflow fails
+git push origin v0.33.0      # deploys this version
 gh workflow run pages.yml    # manual deploy of master without a tag
 ```
 
