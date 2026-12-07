@@ -289,12 +289,12 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 - Admin-Bereich „Angriffe & Spionage“ mit Filtern nach Ziel, Täter und Art sowie den anfliegenden Flotten; im Editor eines Imperiums die Angriffe auf dieses Imperium und von ihm aus.
 - Spieler sehen nichts Neues; Täter erfolgreicher Spionage bleiben für sie unbekannt.
 
-### Phase 34: Sicherung wiederherstellen (Kommandozeile) ⏳ (geplant)
+### Phase 34: Sicherung wiederherstellen (Kommandozeile) ✅ (abgeschlossen 2026-12-07)
 > Detailplan & Stand: [phase-34-backup-restore.md](phase-34-backup-restore.md). Wunsch des Users vom 2026-12-07.
 
-- `npm run backup -- restore <name|latest>` spielt ein Sicherungsset aus Phase 29 zurück, nur bei gestopptem Server (Sperrdatei des Servers).
-- Vorher automatisch eine Sicherung des aktuellen Stands; Dateien werden geprüft und atomar ersetzt, WAL-Dateien der Datenbanken entfernt.
-- Standardmäßig das ganze Set, optional nur Spielstand (`--game-only`), damit Konten aktuell bleiben.
+- `npm run backup -- restore <name|latest>` spielt ein Sicherungsset aus Phase 29 zurück, nur bei gestopptem Server (Sperrdatei `<DATA_FILE>.lock`, die auch einen zweiten Server verhindert).
+- Vorher automatisch eine Sicherung des aktuellen Stands (`…-before-restore`, ohne Rotation); das Set wird erst geprüft, die Dateien erst kopiert und dann ersetzt, alte WAL-Dateien entfernt.
+- Standardmäßig das ganze Set, optional nur Spielstand und Angriffsprotokoll (`--game-only`), damit Konten aktuell bleiben. Imperien seither gelöschter Konten übernimmt beim Start die KI.
 
 ### Premium-Account (Monetarisierung) – noch ohne Phasennummer
 > Wird erst sehr spät umgesetzt, wenn alles andere passt und regelmäßig Spieler da sind. Die Phasennummer und die Plan-Datei `phase-<nr>-premium.md` kommen erst bei Beginn dazu (Entscheidung des Users vom 2026-12-07).

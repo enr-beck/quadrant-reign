@@ -4,6 +4,24 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Every completed phase from [planning/plan.md](planning/plan.md) is a version `0.<phase>.0`. Smaller changes between two phases belong to the previous version. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.34.0] - 2026-12-07
+
+### Added
+- **Restore a backup set from the command line:** `npm run backup -- restore <name|latest>` puts a backup set from `BACKUP_DIR` back in place of `DATA_FILE`, `ACCOUNTS_FILE`, `FEEDBACK_FILE` and `HOSTILITY_FILE`.
+  - Every file of the set is checked first (the game must load, databases must pass `PRAGMA integrity_check`). A broken or unknown set changes nothing.
+  - The current state is backed up right before, as `<time>-tick<N>-before-restore`. These sets are not rotated and are skipped by `latest`; `npm run backup -- list` marks them. The output names the command to undo the restore.
+  - Files are copied next to their targets first and only then renamed. Old `-wal`/`-shm` files of the databases are removed.
+  - Files missing from the set stay as they are and are listed.
+- **`--game-only`:** restores only the game and the attack and espionage log; accounts and feedback stay current. On start, the server hands empires of accounts deleted since the backup to the AI, as when an account is deleted. Account ids that were never issued (an empty or older accounts database) never count as deleted.
+- **Lock file:** the server creates `<DATA_FILE>.lock` (PID, port, start time) and removes it when it stops. A second server on the same files and a restore refuse to run while it exists. A lock left behind by a crashed server is detected (the process no longer exists) and replaced.
+
+### Changed
+- README: restoring a backup with the new command instead of copying files by hand.
+- Protocol stays at version 13: server and web interface of 0.33.0 and 0.34.0 work together.
+
+### Technical
+- "Abbreviating big numbers" and Premium are ideas in the backlog without a phase number.
+
 ## [0.33.0] - 2026-12-06
 
 ### Added
@@ -25,6 +43,9 @@ Every completed phase from [planning/plan.md](planning/plan.md) is a version `0.
 
 ### Fixed
 - Filter selects in the new view are labelled via `htmlFor`. A wrapping label would have put all options into the field's accessible name.
+- README: ten races, one or two spy ships per race, ending newbie protection early, the admin log, current tag example.
+- Documentation screenshots regenerated for ten races. The screenshot script skips disabled "All" buttons, and the demo game launches its attack early enough for the 20-tick flight time.
+- The backup test no longer reads a local `data/hostility.db` (it now uses a temporary `HOSTILITY_FILE`).
 
 ### Technical
 - Phases renumbered: this was planned as Phase 35 and moved up. Abbreviating big numbers is now Phase 34, Premium Phase 35.

@@ -25,7 +25,7 @@ The idea comes from classic browser games of the early 2000s. Names, texts and g
 - **AI opponents** with a profile per race
 - **Online games** on your own server, with chat and an admin view for the game admin (including a log of all attacks and espionage)
 - **Coming back:** a "While you were away" summary after a few ticks, and the number of new attacks in the browser tab title
-- **Operations:** automatic backups of the game and databases, and a `/health` status check for monitoring
+- **Operations:** automatic backups of the game and databases, restoring them with one command, and a `/health` status check for monitoring
 - **In-game feedback:** players send bugs and ideas from single-player or online; the admin view and `npm run feedback` list them
 - **Charts:** history of your own empire (points, rank, quadrants, resources), market price history and an empire treemap in the ranking
 - **Onboarding:**
@@ -150,12 +150,20 @@ npm run backup            # back up now (also while the server is running)
 npm run backup -- list    # list backup sets, newest first
 ```
 
-To restore a set:
-1. Stop the server.
-2. Copy the files of the set over `DATA_FILE`, `ACCOUNTS_FILE`, `FEEDBACK_FILE` and `HOSTILITY_FILE`, and delete any `-wal`/`-shm` files of these databases next to them.
-3. Start the server.
+To restore a set, stop the server, then:
 
-Players lose everything that happened after the backup.
+```sh
+npm run backup -- restore latest                  # the newest set
+npm run backup -- restore <name>                  # a set from the list
+npm run backup -- restore <name> --game-only      # only the game and the attack log; accounts and feedback stay current
+```
+
+Then start the server again. Players lose everything that happened after the backup.
+
+- **Server must be stopped:** while it runs, it holds the lock file `<DATA_FILE>.lock`, and the restore refuses to run. The lock also stops a second server on the same files. A lock left behind by a crashed server is ignored.
+- **Checks first:** every file of the set is checked first. A broken or unknown set changes nothing.
+- **Undo:** the current state is backed up first as `…-before-restore`. These sets are never rotated and are not picked by `latest`, so you can undo with `npm run backup -- restore <name>-before-restore`. Delete them by hand when no longer needed.
+- **`--game-only`:** keeps password changes and new accounts from after the backup. Empires of accounts deleted since then are taken over by the AI when the server starts.
 
 #### Status check
 
@@ -183,8 +191,8 @@ npm run build -w apps/web   # output in apps/web/dist
 The workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) publishes the web interface when a **version tag** is pushed. It runs typecheck and unit tests, builds and deploys to GitHub Pages. Ordinary pushes to `master` do not deploy. The build uses relative paths, so it works under any repository name. Players who have the game open get a notice with a reload link a few minutes after a deploy (the build writes `version.json`, which the client checks).
 
 ```sh
-git tag v0.33.0              # must match the version in package.json, otherwise the workflow fails
-git push origin v0.33.0      # deploys this version
+git tag v0.34.0              # must match the version in package.json, otherwise the workflow fails
+git push origin v0.34.0      # deploys this version
 gh workflow run pages.yml    # manual deploy of master without a tag
 ```
 

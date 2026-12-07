@@ -972,6 +972,12 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.34.0': {
+        title: 'Restoring the game safely',
+        items: [
+          added('The game server can now reliably restore an earlier backup, for example after a broken save. The state before is backed up automatically, so nothing is lost.'),
+        ],
+      },
       '0.33.0': {
         title: 'Tracing attacks and espionage',
         items: [

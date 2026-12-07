@@ -1008,6 +1008,12 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.34.0': {
+        title: 'Spielstände sicher zurückholen',
+        items: [
+          added('Der Spielserver kann jetzt eine frühere Sicherung zuverlässig wiederherstellen, etwa nach einem kaputten Spielstand. Der Stand davor wird dabei automatisch gesichert, damit nichts verloren geht.'),
+        ],
+      },
       '0.33.0': {
         title: 'Angriffe und Spionage nachvollziehen',
         items: [
