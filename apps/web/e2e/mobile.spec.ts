@@ -188,8 +188,13 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await input.fill(`Grüße vom Smartphone mit ${width} px – eine etwas längere Nachricht, die umbrechen muss.`);
       await page.getByRole('button', { name: 'Senden' }).tap();
       await expect(page.getByRole('log', { name: 'Chatnachrichten' })).toContainText(`mit ${width} px`);
-      await expectMobileLayout(page, width, 'Chat');
+      await page.getByRole('button', { name: 'Emoji einfügen' }).tap();
+      await page.getByRole('group', { name: 'Emojis' }).getByRole('button', { name: '👍' }).tap();
+      await expect(input).toHaveValue('👍');
+      await expectMobileLayout(page, width, 'Chat mit Emojis');
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-33-chat.png` });
+      await page.getByRole('button', { name: 'Emoji einfügen' }).tap();
+      await input.fill('');
 
       // Raum mit eigenem Reiter, Befehlshilfe
       const room = `Funk-${test.info().project.name}-${width}`;

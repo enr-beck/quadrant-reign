@@ -11,6 +11,7 @@ import {
 import { Panel } from '../components/ui';
 import { chatTabs, messagesIn, type ChatTab } from '../game/chat';
 import { CHAT_COMMANDS, parseChatInput, type ChatPlayer } from '../game/chatCommands';
+import { EMOJI_PICKER, emoticonFor, replaceEmoticons } from '../game/emoticons';
 import type { GameApi } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
 import type { Navigate } from '../tabs';
@@ -50,6 +51,20 @@ export function Chat({ game }: { game: GameApi; navigate: Navigate }) {
   const pending = useRef(new Map<number, Pending>());
   /** Zuletzt gesendete Nachricht – kommt zurück ins Eingabefeld, wenn der Server sie ablehnt. */
   const lastSent = useRef<{ channel: string; text: string } | null>(null);
+  const [emojiOpen, setEmojiOpen] = useState(false);
+
+  /** Fügt ein Emoji an der Schreibmarke ein und setzt sie dahinter. */
+  const insertEmoji = (emoji: string) => {
+    const input = inputRef.current;
+    const start = input?.selectionStart ?? draft.length;
+    const end = input?.selectionEnd ?? draft.length;
+    setDraft(draft.slice(0, start) + emoji + draft.slice(end));
+    requestAnimationFrame(() => {
+      if (!input) return;
+      input.focus();
+      input.setSelectionRange(start + emoji.length, start + emoji.length);
+    });
+  };
   const logRef = useRef<HTMLOListElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -281,7 +296,7 @@ export function Chat({ game }: { game: GameApi; navigate: Navigate }) {
                       </button>
                     )}
                   </span>
-                  <span className="chat-text">{msg.text}</span>
+                  <span className="chat-text">{replaceEmoticons(msg.text)}</span>
                   {menuOpen && (
                     <div className="chat-menu" role="group" aria-label={t.nameMenu(msg.name)}>
                       {!game.view.empires[msg.empireId]?.isAI && (
@@ -325,12 +340,34 @@ export function Chat({ game }: { game: GameApi; navigate: Navigate }) {
             maxLength={MAX_CHAT_MESSAGE_LENGTH * 2}
             onChange={(ev) => setDraft(ev.target.value)}
           />
+          <button
+            type="button"
+            className="chat-emoji-toggle"
+            aria-label={t.emojiButton}
+            title={t.emojiButton}
+            aria-expanded={emojiOpen}
+            onClick={() => setEmojiOpen(!emojiOpen)}
+          >
+            🙂
+          </button>
           <span className={tooLong ? 'chat-counter bad' : 'chat-counter dim'} aria-live="polite">
             {t.counter(fmt(length), fmt(MAX_CHAT_MESSAGE_LENGTH))}
           </span>
           <button type="submit" className="primary" disabled={!canSubmit}>
             {t.send}
           </button>
+          {emojiOpen && (
+            <div className="chat-emojis" role="group" aria-label={t.emojiPicker}>
+              {EMOJI_PICKER.map((emoji) => {
+                const code = emoticonFor(emoji);
+                return (
+                  <button key={emoji} type="button" title={code} onClick={() => insertEmoji(emoji)}>
+                    {emoji}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </form>
       </Panel>
       {reportFor && (
@@ -366,6 +403,7 @@ export function Chat({ game }: { game: GameApi; navigate: Navigate }) {
           </dl>
           <p className="dim small">{t.helpNames}</p>
           <p className="dim small">{t.helpSlash}</p>
+          <p className="dim small">{t.helpEmoji}</p>
         </Panel>
       )}
       {chat.blocked.length > 0 && (

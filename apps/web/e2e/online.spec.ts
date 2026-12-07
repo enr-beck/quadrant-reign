@@ -181,7 +181,22 @@ test('Online: Chat zwischen zwei Spielern, ungelesen, Verlauf nach Neuladen', as
   await beta.getByLabel('Nachricht', { exact: true }).fill('Grüße zurück');
   await beta.getByRole('button', { name: 'Senden' }).click();
   await expect(alphaLog.getByRole('listitem').last()).toContainText('Grüße zurück');
+
+  // Emojis: Textsmileys erscheinen als Emoji, der Knopf fügt Emojis an der Schreibmarke ein
+  const betaInput = beta.getByLabel('Nachricht', { exact: true });
+  await betaInput.fill('Bis später :) <3');
+  await betaInput.press('Enter');
+  await expect(alphaLog.getByRole('listitem').last()).toContainText('Bis später 🙂 ❤️');
+  await alpha.getByRole('button', { name: 'Emoji einfügen' }).click();
+  const emojis = alpha.getByRole('group', { name: 'Emojis' });
+  await alpha.getByLabel('Nachricht', { exact: true }).fill('Auf in den Kampf ');
+  await emojis.getByRole('button', { name: '🚀' }).click();
+  await emojis.getByRole('button', { name: '⚔️' }).click();
+  await expect(alpha.getByLabel('Nachricht', { exact: true })).toHaveValue('Auf in den Kampf 🚀⚔️');
+  await expect(alpha.getByLabel('Nachricht', { exact: true })).toBeFocused();
   await alpha.screenshot({ path: 'e2e-screenshots/44-online-chat.png', fullPage: true });
+  await alpha.getByLabel('Nachricht', { exact: true }).press('Enter');
+  await expect(betaLog.getByRole('listitem').last()).toContainText('Auf in den Kampf 🚀⚔️');
 
   // Neuladen: Verlauf kommt vom Server
   await beta.reload();

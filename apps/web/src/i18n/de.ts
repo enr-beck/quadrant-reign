@@ -986,6 +986,9 @@ export const de = {
     },
     helpNames: 'Spieler: Name in Anführungszeichen ("Liga von Sol") oder ein eindeutiger Namensanfang. Ein Klick auf einen Namen im Chat bietet dieselben Aktionen.',
     helpSlash: 'Eine Nachricht, die mit / beginnen soll, beginnt mit //.',
+    helpEmoji: 'Textsmileys wie :) :( ;) :D :P <3 erscheinen im Chat als Emoji. Weitere Emojis gibt es hinter dem 🙂-Knopf neben dem Eingabefeld.',
+    emojiButton: 'Emoji einfügen',
+    emojiPicker: 'Emojis',
     done: {
       create: (room: string) => `Raum #${room} angelegt.`,
       join: (room: string) => `Raum #${room} beigetreten.`,
@@ -1134,6 +1137,13 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.38.2': {
+        title: 'Emojis im Chat',
+        items: [
+          added('Textsmileys wie :) :( ;) :D :P <3 erscheinen im Chat als Emoji – auch in älteren Nachrichten. Links und Uhrzeiten wie 10:30 bleiben, wie sie sind.'),
+          added('Der 🙂-Knopf neben dem Eingabefeld öffnet eine Auswahl mit Emojis und fügt sie an der Schreibmarke ein.'),
+        ],
+      },
       '0.38.1': {
         title: 'Chat-Hinweise und Sprung zum Formular',
         items: [

@@ -2,7 +2,14 @@
 
 All notable changes to Quadrant Reign. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-Every completed phase from [planning/plan.md](planning/plan.md) is a version `0.<phase>.0`. Smaller changes between two phases belong to the previous version; a fix release that is published before the next phase gets a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
+Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
+
+## [0.38.2] - 2026-12-07
+
+### Added
+- **Emoji in the chat:** text smileys such as `:)`, `:(`, `;)`, `:D`, `:P`, `xD`, `<3` are shown as the matching emoji (🙂 🙁 😉 😀 😛 😆 ❤️). Only free-standing smileys count (start or space before, end, space or punctuation after), so links and times like `10:30` stay as they are; longer ones win (`>:)` is 😈). The message itself is unchanged: server, history and reports keep the typed text, the conversion happens on display, so older messages show emoji too.
+  - A 🙂 button next to the input opens a picker with the smiley emoji and a few game ones; it inserts at the cursor. The tooltip of each smiley names its text shortcut. The chat help (`/help`) explains both.
+  - Unicode emoji already passed the server's text cleaning; nothing changed on the server.
 
 ## [0.38.1] - 2026-12-07
 

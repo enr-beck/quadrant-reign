@@ -950,6 +950,9 @@ export const en: Messages = {
     },
     helpNames: 'Players: the name in quotes ("Sol Concordia") or a unique start of the name. Clicking a name in the chat offers the same actions.',
     helpSlash: 'To send a message that starts with /, start it with //.',
+    helpEmoji: 'Text smileys like :) :( ;) :D :P <3 appear as emoji in the chat. More emoji are behind the 🙂 button next to the input field.',
+    emojiButton: 'Insert emoji',
+    emojiPicker: 'Emoji',
     done: {
       create: (room: string) => `Created room #${room}.`,
       join: (room: string) => `Joined room #${room}.`,
@@ -1098,6 +1101,13 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.38.2': {
+        title: 'Emoji in the chat',
+        items: [
+          added('Text smileys like :) :( ;) :D :P <3 appear as emoji in the chat – in older messages too. Links and times like 10:30 stay as they are.'),
+          added('The 🙂 button next to the input field opens an emoji picker and inserts at the cursor.'),
+        ],
+      },
       '0.38.1': {
         title: 'Chat notices and jump to the form',
         items: [
