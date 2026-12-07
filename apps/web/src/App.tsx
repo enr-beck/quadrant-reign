@@ -5,7 +5,7 @@ import { SettingsMenu } from './components/SettingsMenu';
 import { StatusBar } from './components/StatusBar';
 import { UpdateBanner } from './components/UpdateBanner';
 import { feedbackContext, sendFeedbackOnce, type FeedbackDraft } from './game/feedback';
-import { defaultServerUrl } from './game/online';
+import { defaultServerUrl, serverSelectionEnabled } from './game/online';
 import { useAway } from './game/useAway';
 import { browserStorage, useLocalGame, type GameApi } from './game/useGame';
 import { useOnlineGame } from './game/useOnlineGame';
@@ -60,6 +60,8 @@ const DEFAULT_SERVER_URL = defaultServerUrl(
   typeof location === 'undefined' ? undefined : location.hostname,
   typeof location === 'undefined' ? undefined : location.protocol,
 );
+/** Ohne Serverwahl verbindet sich der Client immer mit DEFAULT_SERVER_URL (auf GitHub Pages: der Spielserver auf Hetzner). */
+const SERVER_SELECTION = serverSelectionEnabled(import.meta.env);
 
 export function App() {
   const [settings, setSettings] = useSettings();
@@ -76,7 +78,7 @@ export function App() {
 function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
   const { m, fmt, lang } = useI18n();
   const local = useLocalGame();
-  const online = useOnlineGame();
+  const online = useOnlineGame(SERVER_SELECTION ? null : DEFAULT_SERVER_URL);
   // Der Reiter steht nur in der Adresse: Lesezeichen, Zurück-Taste und Neuladen führen in denselben Reiter
   const { route, hash, go, clear } = useRoute();
   const tab: TabId = route.kind === 'tab' ? route.tab : 'overview';
@@ -184,6 +186,7 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
           username: online.state.username,
           savedRecord: online.savedRecord,
           defaultUrl: online.savedRecord?.url ?? DEFAULT_SERVER_URL,
+          serverSelection: SERVER_SELECTION,
           onJoin: online.join,
           onResume: online.resume,
           onForget: online.forget,

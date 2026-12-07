@@ -120,6 +120,7 @@ const onlineProps = (overrides: Partial<OnlineJoinProps> = {}): OnlineJoinProps 
   username: null,
   savedRecord: null,
   defaultUrl: 'ws://localhost:8787',
+  serverSelection: true,
   onJoin: () => {},
   onResume: () => {},
   onForget: () => {},
@@ -641,6 +642,29 @@ describe('Ansichten rendern ohne Fehler', () => {
   it('Chat ohne Nachrichten', () => {
     const html = renderToStaticMarkup(<Chat game={api(midGame(), 'online')} navigate={() => {}} />);
     expect(html).toContain('Noch keine Nachrichten. Schreib die erste!');
+  });
+
+  it('NewGame online ohne Serverwahl: kein Adressfeld, keine Serveradresse', () => {
+    const html = renderToStaticMarkup(
+      <NewGame
+        onStart={() => {}}
+        loadStatus="none"
+        startOnline
+        online={onlineProps({
+          serverSelection: false,
+          defaultUrl: 'wss://5-222-85-223.sslip.io',
+          savedRecord: { url: 'wss://5-222-85-223.sslip.io', active: false, session: 's', username: 'Cap', token: null, playerId: 'empire-04', name: 'Liga' },
+        })}
+      />,
+    );
+    expect(html).toContain('Cap');
+    expect(html).toContain('autoComplete="current-password"');
+    expect(html).not.toContain('5-222-85-223');
+    expect(html).not.toContain('>Server<');
+    const withSelection = renderToStaticMarkup(
+      <NewGame onStart={() => {}} loadStatus="none" startOnline online={onlineProps({ defaultUrl: 'wss://5-222-85-223.sslip.io' })} />,
+    );
+    expect(withSelection).toContain('value="wss://5-222-85-223.sslip.io"');
   });
 
   it('NewGame im Online-Modus mit gespeichertem Imperium und Fehler', () => {

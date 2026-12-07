@@ -54,6 +54,19 @@ export function saveOnlineRecord(storage: StorageLike, record: OnlineRecord): vo
   storage.setItem(ONLINE_KEY, JSON.stringify(record));
 }
 
+/** Darf der Spieler die Serveradresse selbst wählen? Nur mit VITE_SERVER_SELECTION=true (Browser-Tests mit eigenen Servern). */
+export function serverSelectionEnabled(env: { VITE_SERVER_SELECTION?: string }): boolean {
+  return env.VITE_SERVER_SELECTION === 'true';
+}
+
+/**
+ * Gespeicherte Anmeldung nur für den festen Server: Ohne Serverwahl gehört eine Anmeldung bei einem anderen Server
+ * (z. B. einem früheren Tunnel) nicht mehr zum Spiel – sonst würde der Client dorthin weiter verbinden.
+ */
+export function recordForServer(record: OnlineRecord | null, fixedUrl: string | null): OnlineRecord | null {
+  return record && fixedUrl !== null && record.url !== fixedUrl ? null : record;
+}
+
 export function clearOnlineRecord(storage: StorageLike): void {
   storage.removeItem(ONLINE_KEY);
 }

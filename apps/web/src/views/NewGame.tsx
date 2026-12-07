@@ -16,6 +16,8 @@ export interface OnlineJoinProps {
   username: string | null;
   savedRecord: OnlineRecord | null;
   defaultUrl: string;
+  /** Feld für die Serveradresse zeigen (nur Tests); sonst gilt immer defaultUrl */
+  serverSelection: boolean;
   /** Anmelden oder Registrieren */
   onJoin: (request: JoinRequest) => void;
   onResume: () => void;
@@ -118,7 +120,8 @@ function OnlineStart({ online }: { online: OnlineJoinProps }) {
       {saved?.session && saved.username && (
         <div className="resume">
           <span>
-            {t.savedAccount} <strong>{t.accountEmpire(saved.username, saved.name ?? '–')}</strong> <span className="dim">{t.onServer(saved.url)}</span>
+            {t.savedAccount} <strong>{t.accountEmpire(saved.username, saved.name ?? '–')}</strong>
+            {online.serverSelection && <span className="dim"> {t.onServer(saved.url)}</span>}
           </span>
           <button className="primary" onClick={online.onResume} disabled={connecting}>
             {t.resume}
@@ -131,7 +134,8 @@ function OnlineStart({ online }: { online: OnlineJoinProps }) {
       {saved && !saved.session && saved.token && (
         <div className="resume">
           <span>
-            {t.savedEmpire} <strong>{saved.name}</strong> <span className="dim">{t.onServer(saved.url)}</span>
+            {t.savedEmpire} <strong>{saved.name}</strong>
+            {online.serverSelection && <span className="dim"> {t.onServer(saved.url)}</span>}
           </span>
           <button onClick={online.onResume} disabled={connecting}>
             {t.resumeWithoutAccount}
@@ -181,10 +185,12 @@ function OnlineStart({ online }: { online: OnlineJoinProps }) {
             />
             {authMode === 'register' && <small className="dim">{t.passwordHint}</small>}
           </label>
-          <label className="field">
-            <span>{t.server}</span>
-            <input value={serverUrl} size={32} onChange={(e) => setServerUrl(e.target.value)} />
-          </label>
+          {online.serverSelection && (
+            <label className="field">
+              <span>{t.server}</span>
+              <input value={serverUrl} size={32} onChange={(e) => setServerUrl(e.target.value)} />
+            </label>
+          )}
         </div>
         <p className="dim small">{t.accountNote}</p>
         <button className="primary big" type="submit" disabled={connecting || serverUrl.trim() === '' || username.trim() === '' || password === ''}>

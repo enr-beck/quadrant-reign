@@ -327,12 +327,12 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 - Gezieltere KI-Spionage: Aufklärung, Raub und Sabotage nur mit Zweck, jedes Ziel höchstens alle 24 Ticks von einer KI.
 - Die KI-Bau-Fixes nach 0.37.0 (Docks, Prozent-Einrichtungen) gehen mit dieser Version online.
 
-### Phase 39: Spielserver auf Hetzner mit automatischem Deployment 🚧
+### Phase 39: Spielserver auf Hetzner mit automatischem Deployment ✅ (abgeschlossen 2026-12-08)
 > Detailplan & Stand: [phase-39-server-hosting.md](phase-39-server-hosting.md). Wunsch des Users vom 2026-12-07.
 
 - Spielserver rund um die Uhr auf Hetzner Cloud (CPX02, Helsinki) hinter Caddy unter `wss://5-222-85-223.sslip.io`.
 - Einrichtungsskript, systemd-Dienst, Releases mit Rollback, Backup vor jedem Deployment.
-- GitHub Actions deployt den Server bei Minor-Tags per SSH; die Weboberfläche verbindet sich fest mit dem Server.
+- GitHub Actions deployt den Server bei Minor-Tags per SSH; die Weboberfläche verbindet sich fest mit dem Server (keine Serverwahl mehr).
 
 ### Premium-Account (Monetarisierung) – noch ohne Phasennummer
 > Wird erst sehr spät umgesetzt, wenn alles andere passt und regelmäßig Spieler da sind. Die Phasennummer und die Plan-Datei `phase-<nr>-premium.md` kommen erst bei Beginn dazu (Entscheidung des Users vom 2026-12-07).

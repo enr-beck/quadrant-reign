@@ -4,6 +4,17 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.39.0] - 2026-12-08
+
+### Added
+- **Game server on Hetzner Cloud:** the multiplayer server runs around the clock at `wss://5-222-85-223.sslip.io` (CPX02 in Helsinki, Ubuntu 26.04) behind Caddy, which provides TLS with a Let's Encrypt certificate and forwards WebSocket connections to the game server on `127.0.0.1:8787`.
+  - `deploy/setup-server.sh` sets up a fresh Ubuntu server once and can run again: Node.js 24 from the official binaries (checksum verified), Caddy, a hardened systemd service `quadrant-reign`, 1 GB swap, automatic security updates, SSH with keys only. The service user `quadrant` owns only the data (`/var/lib/quadrant-reign`); the SSH user `deploy` owns the releases (`/opt/quadrant-reign`) and may only restart the service and start a backup. The configuration is `/etc/quadrant-reign/env`.
+  - `deploy/deploy.sh` installs a release next to the running one (`npm ci --omit=dev`), checks that the server loads, backs up the game, switches the `current` symlink and restarts. If `/health` does not report the new version within 60 seconds, it switches back to the previous release. The newest 3 releases stay.
+- **Automatic server deployment:** `.github/workflows/deploy-server.yml` runs typecheck and tests and deploys the server over SSH on minor version tags (`v0.39.0`, …) and on manual runs. Patch tags only publish the web interface and leave the server running. The server's host key is pinned in a secret.
+
+### Changed
+- **The web interface always connects to the game server:** the server address field on the online start screen is gone. The client uses `VITE_GAME_SERVER_URL` from the build (on GitHub Pages the game server on Hetzner, `wss://5-222-85-223.sslip.io`), otherwise `ws://<host>:8787`. A saved login for a different server (e.g. an old tunnel address) is discarded on load, so the client no longer reconnects there; the start screen no longer shows the server of a saved login. Builds with `VITE_SERVER_SELECTION=true` keep the field (only the browser tests, which run their own servers).
+
 ## [0.38.2] - 2026-12-07
 
 ### Added

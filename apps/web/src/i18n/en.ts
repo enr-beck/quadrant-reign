@@ -1101,6 +1101,14 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.39.0': {
+        title: 'Own game server',
+        items: [
+          added('Online games now run on their own game server – around the clock, even when nobody is online. New versions are deployed there automatically, after a backup of the game.'),
+          changed('Online games now run on their own game server around the clock. Choosing a server address on the online start screen is gone – the game always connects to this server.'),
+          changed('A saved login for an earlier server is removed. Simply log in or register again.'),
+        ],
+      },
       '0.38.2': {
         title: 'Emoji in the chat',
         items: [

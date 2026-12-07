@@ -43,5 +43,5 @@ Den vollständigen Fahrplan und alle Spielmechaniken findest du in `planning/pla
      - eine Kurzfassung für Spieler im Reiter „Neuigkeiten“ (`apps/web/src/news.ts` sowie `news.entries` in `de.ts`/`en.ts`)
 
      `news.test.ts` prüft, dass alle Stellen übereinstimmen.
-   - **Veröffentlichen:** GitHub Pages baut nur bei einem Versions-Tag `v0.<Phase>.<n>` (muss zur Version in `package.json` passen). Normale Pushes auf `master` veröffentlichen nicht. Tags nur setzen und pushen, wenn der User es verlangt.
+   - **Veröffentlichen:** GitHub Pages baut nur bei einem Versions-Tag `v0.<Phase>.<n>` (muss zur Version in `package.json` passen). Minor-Tags (`v0.<Phase>.0`) deployen zusätzlich den Spielserver auf Hetzner (`.github/workflows/deploy-server.yml`, Skripte in `deploy/`). Normale Pushes auf `master` veröffentlichen nicht. Tags nur setzen und pushen, wenn der User es verlangt.
    - **Sprache der Projektdokumente:** `README.md`, `CHANGELOG.md` und Commit-Messages sind auf Englisch. Die Planungsdateien unter `planning/` bleiben auf Deutsch.

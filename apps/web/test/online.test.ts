@@ -14,6 +14,8 @@ import {
   saveOnlineRecord,
   type OnlineEvent,
   type OnlineState,
+  recordForServer,
+  serverSelectionEnabled,
 } from '../src/game/online';
 import type { StorageLike } from '../src/game/persistence';
 
@@ -316,5 +318,23 @@ describe('onlineReducer – Admin', () => {
     s = onlineReducer(s, welcome);
     expect(s.adminHostile).toBeNull();
     expect(run([connect, welcome, page]).adminHostile).toBeNull();
+  });
+});
+
+describe('fester Spielserver', () => {
+  const record = { url: 'wss://alt.trycloudflare.com', active: true, session: 's', username: 'Cap', token: null, playerId: 'empire-04', name: 'Liga' };
+
+  it('Serverwahl nur mit VITE_SERVER_SELECTION=true', () => {
+    expect(serverSelectionEnabled({})).toBe(false);
+    expect(serverSelectionEnabled({ VITE_SERVER_SELECTION: 'false' })).toBe(false);
+    expect(serverSelectionEnabled({ VITE_SERVER_SELECTION: 'true' })).toBe(true);
+  });
+
+  it('gespeicherte Anmeldung bei einem anderen Server wird ohne Serverwahl verworfen', () => {
+    expect(recordForServer(record, 'wss://5-222-85-223.sslip.io')).toBeNull();
+    expect(recordForServer({ ...record, url: 'wss://5-222-85-223.sslip.io' }, 'wss://5-222-85-223.sslip.io')?.username).toBe('Cap');
+    // mit Serverwahl bleibt jede Anmeldung
+    expect(recordForServer(record, null)).toBe(record);
+    expect(recordForServer(null, 'wss://5-222-85-223.sslip.io')).toBeNull();
   });
 });

@@ -1137,6 +1137,14 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.39.0': {
+        title: 'Eigener Spielserver',
+        items: [
+          added('Online-Partien laufen jetzt auf einem eigenen Spielserver – rund um die Uhr, auch wenn niemand online ist. Neue Versionen kommen automatisch dorthin, vorher wird der Spielstand gesichert.'),
+          changed('Online-Partien laufen jetzt auf einem eigenen Spielserver rund um die Uhr. Die Auswahl der Serveradresse beim Online-Start entfällt – das Spiel verbindet sich immer mit diesem Server.'),
+          changed('Eine gespeicherte Anmeldung bei einem früheren Server wird entfernt. Melde dich einfach neu an bzw. registriere dich neu.'),
+        ],
+      },
       '0.38.2': {
         title: 'Emojis im Chat',
         items: [

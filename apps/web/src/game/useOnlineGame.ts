@@ -19,6 +19,7 @@ import {
   INITIAL_ONLINE_STATE,
   joinMessage,
   loadOnlineRecord,
+  recordForServer,
   openingMessage,
   onlineReducer,
   reconnectDelayMs,
@@ -57,11 +58,16 @@ export interface OnlineController {
   sendFeedback: (draft: FeedbackDraft, context: FeedbackContext) => Promise<FeedbackOutcome> | null;
 }
 
-export function useOnlineGame(): OnlineController {
+/** @param fixedUrl fester Spielserver (ohne Serverwahl); gespeicherte Anmeldungen bei anderen Servern werden verworfen */
+export function useOnlineGame(fixedUrl: string | null): OnlineController {
   const [state, dispatchEvent] = useReducer(onlineReducer, INITIAL_ONLINE_STATE);
   const [savedRecord, setSavedRecord] = useState<OnlineRecord | null>(() => {
     const s = browserStorage();
-    return s ? loadOnlineRecord(s) : null;
+    if (!s) return null;
+    const loaded = loadOnlineRecord(s);
+    const record = recordForServer(loaded, fixedUrl);
+    if (loaded && !record) clearOnlineRecord(s);
+    return record;
   });
 
   const socketRef = useRef<WebSocket | null>(null);

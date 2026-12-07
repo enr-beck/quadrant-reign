@@ -72,7 +72,7 @@ Single-player runs entirely in the browser.
 npm run server       # WebSocket server on port 8787
 ```
 
-Then choose “Online” on the start screen, register an account (username and password) and found an empire. The server address is prefilled (`ws://<host>:8787`). You can change it when building the web interface with `VITE_GAME_SERVER_URL`.
+Then choose “Online” on the start screen, register an account (username and password) and found an empire. The web interface always connects to one server: `VITE_GAME_SERVER_URL` at build time, otherwise `ws://<host>:8787`. Players cannot pick another server; a saved login for a different server is discarded. Only builds with `VITE_SERVER_SELECTION=true` show a server address field (the browser tests use it for their own servers).
 
 The server is configured through environment variables. The full list is in [`apps/server/src/config.ts`](apps/server/src/config.ts).
 
@@ -211,7 +211,7 @@ gh workflow run pages.yml    # manual deploy of master without a tag
 
 1. In the repository go to *Settings → Pages* and set *Source* to “GitHub Actions”.
 2. Under *Settings → Environments → github-pages*, allow tags matching `v*` to deploy (by default only the default branch may).
-3. Optional: set the repository variable `VITE_GAME_SERVER_URL` (*Settings → Secrets and variables → Actions → Variables*) to your server's `wss://` address. It prefills the online address on the start screen; players can also type it in.
+3. Set the repository variable `VITE_GAME_SERVER_URL` (*Settings → Secrets and variables → Actions → Variables*) to your server's `wss://` address. The web interface always connects there.
 
 Single-player works on Pages straight away. Online games need the game server running somewhere else (see below).
 
@@ -245,7 +245,60 @@ To install `cloudflared` on Windows, run `winget install Cloudflare.cloudflared`
 
 `cloudflared` prints an address like `https://<random>.trycloudflare.com`. Players use `wss://<random>.trycloudflare.com` as the server address. Quick tunnels get a new address on every start; a named Cloudflare tunnel keeps a fixed one. The game only runs while your PC and the server are running.
 
-For games that run around the clock, use a small VPS instead. Run the game server as a service there and put a reverse proxy such as Caddy in front of it; Caddy terminates TLS and forwards WebSocket connections. Use the same settings: `ALLOWED_ORIGINS`, `TRUST_PROXY=true` and the `wss://` address in `VITE_GAME_SERVER_URL`.
+For games that run around the clock, use a small VPS instead (see the next section).
+
+### Game server on a VPS (Hetzner)
+
+The game server runs on a Hetzner Cloud server (Ubuntu) at `wss://5-222-85-223.sslip.io`. Caddy in front of it gets a Let's Encrypt certificate and forwards WebSocket connections to the game server, which only listens on `127.0.0.1:8787`. [sslip.io](https://sslip.io) resolves the name to the IP without any DNS setup; with an own domain, only the Caddyfile, `ALLOWED_ORIGINS` and `VITE_GAME_SERVER_URL` change.
+
+**One-time setup** of a fresh Ubuntu server, as root (can run again):
+
+```sh
+scp deploy/setup-server.sh deploy_key.pub root@<ip>:/root/
+ssh root@<ip> bash /root/setup-server.sh <ip-with-dashes>.sslip.io https://<user>.github.io /root/deploy_key.pub
+```
+
+`deploy_key.pub` is the public half of a separate key without passphrase, used only by GitHub Actions. The script installs Node.js 24, Caddy, swap and automatic security updates, and allows SSH with keys only. It creates two users:
+- `quadrant` runs the service `quadrant-reign` and owns the data in `/var/lib/quadrant-reign`
+- `deploy` is the SSH user for GitHub Actions; it owns the releases in `/opt/quadrant-reign` and may only restart the service and start a backup
+
+The configuration is `/etc/quadrant-reign/env` (same variables as above). The script creates it once and never overwrites it. Restart the service after a change.
+
+**Automatic deployment:** [`.github/workflows/deploy-server.yml`](.github/workflows/deploy-server.yml) deploys the server on **minor version tags** (`v0.39.0`, …) and on manual runs (`gh workflow run deploy-server.yml`). Patch tags only publish the web interface; the server keeps running. Repository settings:
+
+| Name | Kind | Content |
+|---|---|---|
+| `DEPLOY_HOST` | variable | server IP |
+| `DEPLOY_SSH_KEY` | secret | private deploy key |
+| `DEPLOY_KNOWN_HOSTS` | secret | `ssh-keyscan <ip>` output; compare the fingerprint with `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` on the server |
+| `VITE_GAME_SERVER_URL` | variable | `wss://<ip-with-dashes>.sslip.io`, used by the Pages build |
+
+[`deploy/deploy.sh`](deploy/deploy.sh) runs on the server:
+1. unpacks the release to `/opt/quadrant-reign/releases/<version>-<time>` and installs it with `npm ci --omit=dev`
+2. checks that the server loads
+3. backs up the running game
+4. switches the `current` symlink and restarts the service
+5. waits up to 60 seconds for `/health` to report the new version; otherwise it switches back to the previous release
+
+The newest 3 releases stay.
+
+**Operation** (as root on the server):
+
+```sh
+systemctl status quadrant-reign                  # state
+journalctl -u quadrant-reign -f                  # log
+nano /etc/quadrant-reign/env && systemctl restart quadrant-reign   # change settings, e.g. ADMIN_ACCOUNTS
+sudo -u quadrant quadrant-reign-backup list      # backups (same commands as npm run backup)
+curl https://<ip-with-dashes>.sslip.io/health    # status from outside
+```
+
+To roll back by hand, point the symlink to an older release and restart:
+
+```sh
+ln -sfn /opt/quadrant-reign/releases/<release> /opt/quadrant-reign/current && systemctl restart quadrant-reign
+```
+
+To restore a backup, stop the service, then run `sudo -u quadrant quadrant-reign-backup restore <name>` and start the service again.
 
 ## Tests
 

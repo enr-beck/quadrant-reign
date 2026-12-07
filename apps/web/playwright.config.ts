@@ -77,7 +77,7 @@ export default defineConfig({
     {
       command: `npx vite --port ${PORT} --strictPort`,
       url: `http://localhost:${PORT}`,
-      env: { VITE_GAME_SERVER_URL: `ws://localhost:${GAME_SERVER_PORT}` },
+      env: { VITE_GAME_SERVER_URL: `ws://localhost:${GAME_SERVER_PORT}`, VITE_SERVER_SELECTION: 'true' },
       reuseExistingServer: false,
       timeout: 60_000,
     },
