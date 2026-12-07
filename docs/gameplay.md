@@ -336,5 +336,5 @@ The interface adapts to narrow screens: tables become cards, the tabs scroll sid
 <!-- app:skip -->
 ## About the screenshots
 
-The screenshots are generated, not hand-made. `npm run screenshots` simulates a game with the game core: the player's empire is run by the AI for 90 ticks and then by a scripted player for 10 more. The script then opens every view in a browser and saves the images to `docs/screenshots/en/` and `docs/screenshots/de/`, once per interface language. Run it again after changing the interface to keep the images current. Stop `npm run dev` first: the run starts its own web server.
+The screenshots are generated, not hand-made. `npm run screenshots` simulates a game with the game core: the player's empire is run by the AI for 75 ticks and then by a scripted player for 25 more. The script then opens every view in a browser and saves the images to `docs/screenshots/en/` and `docs/screenshots/de/`, once per interface language. Run it again after changing the interface to keep the images current. Stop `npm run dev` first: the run starts its own web server.
 <!-- /app:skip -->

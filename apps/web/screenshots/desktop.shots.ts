@@ -45,7 +45,8 @@ for (const lang of LANGS) {
       // Galaxie: Angriffsformular für das erste Ziel geöffnet, alle Schiffe gewählt
       if (id === 'galaxy') {
         await page.getByRole('button', { name: m.galaxy.attack, exact: true }).first().click();
-        const all = page.getByRole('button', { name: m.galaxy.all, exact: true });
+        // Reine Verteidigungsschiffe haben keinen Angriff; ihr „Alle“ ist deaktiviert
+        const all = page.getByRole('button', { name: m.galaxy.all, exact: true }).and(page.locator(':enabled'));
         for (let i = 0; i < (await all.count()); i++) await all.nth(i).click();
       }
       await shootPage(page, `${SHOTS}/${file}.png`);

@@ -168,7 +168,7 @@ describe('Sicherungen im Server', () => {
 describe('npm run backup', () => {
   function setup() {
     const dir = tempDir();
-    const config = readConfig({ DATA_FILE: join(dir, 'game.json'), ACCOUNTS_FILE: join(dir, 'accounts.db'), FEEDBACK_FILE: join(dir, 'feedback.db'), BACKUP_KEEP: '2' });
+    const config = readConfig({ DATA_FILE: join(dir, 'game.json'), ACCOUNTS_FILE: join(dir, 'accounts.db'), FEEDBACK_FILE: join(dir, 'feedback.db'), HOSTILITY_FILE: join(dir, 'hostility.db'), BACKUP_KEEP: '2' });
     const r = room();
     r.tick();
     saveSnapshot(config.dataFile, r.snapshot());

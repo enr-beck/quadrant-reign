@@ -18,9 +18,12 @@ import { createSession } from '../src/game/setup';
 import type { Session } from '../src/game/persistence';
 
 /** Ticks, in denen die KI das eigene Imperium steuert */
-const AI_TICKS = 90;
-/** Ticks danach als Mensch – Aufträge holen auf, Verlauf und Berichte bekommen eigene Einträge */
-const HUMAN_TICKS = 10;
+const AI_TICKS = 75;
+/**
+ * Ticks danach als Mensch – Aufträge holen auf, Verlauf und Berichte bekommen eigene Einträge.
+ * Mehr als die Flugzeit (20 Ticks), damit der eigene Angriff einen Kampfbericht hat.
+ */
+const HUMAN_TICKS = 25;
 /** Größte Handelsmenge der Kurswelle (Titanium) */
 const TRADE_WAVE = 12_000;
 
