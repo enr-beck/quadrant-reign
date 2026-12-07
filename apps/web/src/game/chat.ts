@@ -1,26 +1,30 @@
 /**
- * Chat im Browser ohne React und ohne Netzwerk: Blockierliste und zuletzt gelesene Nachricht je Server,
- * Sichtbarkeit und Zähler. Blockieren wirkt nur in diesem Browser (der Server kennt es nicht).
+ * Chat im Browser ohne React und ohne Netzwerk: Verlauf je Kanal zusammenführen, Reiter, Lesemarken und Zähler.
+ * Was jemand sehen darf (Räume, Direktnachrichten, Blockierungen), entscheidet der Server; hier wird nur angezeigt.
  */
-import type { ChatMessage, EmpireId } from '@quadrant-reign/game-core';
+import { CHAT_GENERAL, dmPartner, parseChannel, roomChannel, type ChatMessage, type ChatRoomInfo, type EmpireId } from '@quadrant-reign/game-core';
 import type { StorageLike } from './persistence';
 
 export const CHAT_KEY = 'quadrant-reign.chat';
 
-/** Höchstens so viele Nachrichten hält der Client (der Server schickt ohnehin nur seinen Verlauf). */
+/** Höchstens so viele Nachrichten je Kanal hält der Client (der Server schickt ohnehin nur seinen Verlauf). */
 export const CHAT_CLIENT_LIMIT = 200;
 
-/** Einstellungen des Chats für einen Server. */
+/** Einstellungen des Chats für einen Server: höchste gelesene Nachrichten-ID je Kanal. */
 export interface ChatPrefs {
-  /** blockierte Imperien mit dem zuletzt bekannten Namen */
-  blocked: Record<EmpireId, string>;
-  /** höchste gelesene Nachrichten-ID */
-  seenId: number;
+  seen: Record<string, number>;
 }
 
-export const EMPTY_CHAT_PREFS: ChatPrefs = { blocked: {}, seenId: 0 };
+export const EMPTY_CHAT_PREFS: ChatPrefs = { seen: {} };
 
-type Stored = Record<string, ChatPrefs>;
+type Stored = Record<string, unknown>;
+
+const own = (o: object, key: string): boolean => Object.prototype.hasOwnProperty.call(o, key);
+
+/** Setzt einen Schlüssel auch dann als gewöhnliche Eigenschaft, wenn er "__proto__" heißt. */
+function put<T>(o: Record<string, T>, key: string, value: T): void {
+  Object.defineProperty(o, key, { value, enumerable: true, writable: true, configurable: true });
+}
 
 function readAll(storage: StorageLike): Stored {
   try {
@@ -32,70 +36,132 @@ function readAll(storage: StorageLike): Stored {
   }
 }
 
-/** Einstellungen für einen Server; Ungültiges fällt auf leer zurück. */
+/** Einstellungen für einen Server; Ungültiges fällt auf leer zurück. Die frühere lokale Blockierliste wird ignoriert. */
 export function loadChatPrefs(storage: StorageLike, serverUrl: string): ChatPrefs {
   const all = readAll(storage);
-  const entry = Object.prototype.hasOwnProperty.call(all, serverUrl) ? all[serverUrl] : undefined;
+  const entry = own(all, serverUrl) ? all[serverUrl] : undefined;
   if (!entry || typeof entry !== 'object') return EMPTY_CHAT_PREFS;
-  const blocked: Record<EmpireId, string> = {};
-  if (typeof entry.blocked === 'object' && entry.blocked !== null) {
-    for (const [id, name] of Object.entries(entry.blocked)) {
-      if (typeof name === 'string') Object.defineProperty(blocked, id, { value: name, enumerable: true, writable: true, configurable: true });
+  const seen: Record<string, number> = {};
+  const raw = (entry as { seen?: unknown; seenId?: unknown }).seen;
+  if (typeof raw === 'object' && raw !== null) {
+    for (const [channel, id] of Object.entries(raw)) {
+      if (typeof id === 'number' && Number.isFinite(id)) put(seen, channel, id);
     }
   }
-  const seenId = typeof entry.seenId === 'number' && Number.isFinite(entry.seenId) ? entry.seenId : 0;
-  return { blocked, seenId };
+  // bis Version 0.35: eine Lesemarke für den einzigen, allgemeinen Chat
+  const old = (entry as { seenId?: unknown }).seenId;
+  if (!own(seen, CHAT_GENERAL) && typeof old === 'number' && Number.isFinite(old)) put(seen, CHAT_GENERAL, old);
+  return { seen };
 }
 
 export function saveChatPrefs(storage: StorageLike, serverUrl: string, prefs: ChatPrefs): void {
   try {
     const all = readAll(storage);
-    // defineProperty: auch eine Adresse wie "__proto__" bleibt ein gewöhnlicher Schlüssel
-    Object.defineProperty(all, serverUrl, { value: prefs, enumerable: true, writable: true, configurable: true });
+    put<unknown>(all, serverUrl, prefs);
     storage.setItem(CHAT_KEY, JSON.stringify(all));
   } catch {
     // Speicher voll oder gesperrt: gilt dann nur bis zum Neuladen
   }
 }
 
-/** Übernimmt den Verlauf des Servers (ersetzt) oder hängt eine Nachricht an (ohne Doppelte). */
-export function mergeChat(current: readonly ChatMessage[], incoming: readonly ChatMessage[], replace: boolean): ChatMessage[] {
-  const base = replace ? [] : current;
+/** Wie neue Nachrichten den bisherigen Verlauf ändern. */
+export type ChatMergeScope = { kind: 'all' } | { kind: 'channel'; channel: string } | { kind: 'append' };
+
+/**
+ * Übernimmt Nachrichten des Servers: ganzer Verlauf (ersetzt alles), Verlauf eines Kanals (ersetzt nur diesen)
+ * oder eine neue Nachricht (ohne Doppelte). Je Kanal bleiben die letzten CHAT_CLIENT_LIMIT.
+ */
+export function mergeChat(current: readonly ChatMessage[], incoming: readonly ChatMessage[], scope: ChatMergeScope): ChatMessage[] {
+  const base = scope.kind === 'all' ? [] : scope.kind === 'channel' ? current.filter((m) => m.channel !== scope.channel) : current;
   const known = new Set(base.map((m) => m.id));
   const merged = [...base, ...incoming.filter((m) => !known.has(m.id))].sort((a, b) => a.id - b.id);
-  return merged.slice(-CHAT_CLIENT_LIMIT);
+  const perChannel = new Map<string, number>();
+  for (const m of merged) perChannel.set(m.channel, (perChannel.get(m.channel) ?? 0) + 1);
+  if ([...perChannel.values()].every((n) => n <= CHAT_CLIENT_LIMIT)) return merged;
+  // von hinten zählen: die neuesten bleiben
+  const kept: ChatMessage[] = [];
+  const counts = new Map<string, number>();
+  for (let i = merged.length - 1; i >= 0; i--) {
+    const m = merged[i]!;
+    const n = (counts.get(m.channel) ?? 0) + 1;
+    counts.set(m.channel, n);
+    if (n <= CHAT_CLIENT_LIMIT) kept.push(m);
+  }
+  return kept.reverse();
 }
 
-export function isBlocked(prefs: ChatPrefs, empireId: EmpireId): boolean {
-  return Object.prototype.hasOwnProperty.call(prefs.blocked, empireId);
+/** Nach dem Verlassen eines Raums: dessen Nachrichten verschwinden. */
+export function keepJoinedRooms(messages: ChatMessage[], rooms: readonly ChatRoomInfo[]): ChatMessage[] {
+  const joined = new Set(rooms.map((r) => roomChannel(r.key)));
+  const kept = messages.filter((m) => parseChannel(m.channel)?.kind !== 'room' || joined.has(m.channel));
+  return kept.length === messages.length ? messages : kept;
 }
 
-/** Sichtbare Nachrichten und wie viele wegen Blockierens ausgeblendet sind. */
-export function visibleChat(messages: readonly ChatMessage[], prefs: ChatPrefs): { visible: ChatMessage[]; hidden: number } {
-  const visible = messages.filter((m) => !isBlocked(prefs, m.empireId));
-  return { visible, hidden: messages.length - visible.length };
+export function messagesIn(messages: readonly ChatMessage[], channel: string): ChatMessage[] {
+  return messages.filter((m) => m.channel === channel);
 }
 
-/** Ungelesene Nachrichten anderer, nicht blockierter Imperien. */
-export function unreadChat(messages: readonly ChatMessage[], prefs: ChatPrefs, selfId: EmpireId): number {
-  // Neue Partie auf dem Server: Nummern beginnen wieder bei 1, die alte Lesemarke gilt nicht mehr
-  const top = messages.reduce((max, m) => Math.max(max, m.id), 0);
-  const seen = prefs.seenId > top ? 0 : prefs.seenId;
-  return messages.filter((m) => m.id > seen && m.empireId !== selfId && !isBlocked(prefs, m.empireId)).length;
+/** Ungelesene Nachrichten anderer je Kanal. */
+export function unreadByChannel(messages: readonly ChatMessage[], prefs: ChatPrefs, selfId: EmpireId): Record<string, number> {
+  const top = new Map<string, number>();
+  for (const m of messages) top.set(m.channel, Math.max(top.get(m.channel) ?? 0, m.id));
+  const unread: Record<string, number> = {};
+  for (const m of messages) {
+    if (m.empireId === selfId) continue;
+    const marker = own(prefs.seen, m.channel) ? prefs.seen[m.channel]! : 0;
+    // Neue Partie auf dem Server: Nummern beginnen wieder bei 1, die alte Lesemarke gilt nicht mehr
+    const seen = marker > top.get(m.channel)! ? 0 : marker;
+    if (m.id > seen) put(unread, m.channel, (own(unread, m.channel) ? unread[m.channel]! : 0) + 1);
+  }
+  return unread;
 }
 
-export function blockEmpire(prefs: ChatPrefs, empireId: EmpireId, name: string): ChatPrefs {
-  return { ...prefs, blocked: { ...prefs.blocked, [empireId]: name } };
+export function totalUnread(unread: Record<string, number>): number {
+  return Object.values(unread).reduce((sum, n) => sum + n, 0);
 }
 
-export function unblockEmpire(prefs: ChatPrefs, empireId: EmpireId): ChatPrefs {
-  const blocked = { ...prefs.blocked };
-  delete blocked[empireId];
-  return { ...prefs, blocked };
+/** Alle Nachrichten eines Kanals als gelesen merken. */
+export function markChannelSeen(prefs: ChatPrefs, channel: string, messages: readonly ChatMessage[]): ChatPrefs {
+  const top = messages.reduce((max, m) => (m.channel === channel ? Math.max(max, m.id) : max), 0);
+  if (top === 0 || (own(prefs.seen, channel) && prefs.seen[channel] === top)) return prefs;
+  const seen = { ...prefs.seen };
+  put(seen, channel, top);
+  return { seen };
 }
 
-export function markChatSeen(prefs: ChatPrefs, messages: readonly ChatMessage[]): ChatPrefs {
-  if (messages.length === 0) return prefs;
-  const top = messages.reduce((max, m) => Math.max(max, m.id), 0);
-  return top === prefs.seenId ? prefs : { ...prefs, seenId: top };
+/** Ein Reiter im Chat. */
+export type ChatTab =
+  | { channel: string; kind: 'general' }
+  | { channel: string; kind: 'room'; name: string; members: number }
+  | { channel: string; kind: 'dm'; partnerId: EmpireId; name: string };
+
+/**
+ * Reiter: allgemein, eigene Räume (nach Namen), dann Direktgespräche (aus dem Verlauf und gerade geöffnete),
+ * jeweils unter dem aktuellen Namen des Gesprächspartners.
+ */
+export function chatTabs(
+  messages: readonly ChatMessage[],
+  rooms: readonly ChatRoomInfo[],
+  selfId: EmpireId,
+  names: (id: EmpireId) => string | undefined,
+  openDms: readonly string[] = [],
+): ChatTab[] {
+  const tabs: ChatTab[] = [{ channel: CHAT_GENERAL, kind: 'general' }];
+  for (const room of [...rooms].sort((a, b) => a.name.localeCompare(b.name))) {
+    tabs.push({ channel: roomChannel(room.key), kind: 'room', name: room.name, members: room.members });
+  }
+  const lastName = new Map<EmpireId, string>();
+  const dms: string[] = [];
+  for (const m of messages) {
+    const partner = dmPartner(m.channel, selfId);
+    if (partner === null) continue;
+    if (!dms.includes(m.channel)) dms.push(m.channel);
+    if (m.empireId === partner) lastName.set(partner, m.name);
+  }
+  for (const channel of openDms) if (!dms.includes(channel) && dmPartner(channel, selfId) !== null) dms.push(channel);
+  for (const channel of dms) {
+    const partnerId = dmPartner(channel, selfId)!;
+    tabs.push({ channel, kind: 'dm', partnerId, name: names(partnerId) ?? lastName.get(partnerId) ?? partnerId });
+  }
+  return tabs;
 }

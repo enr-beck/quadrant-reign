@@ -9,7 +9,10 @@ import {
   type AccountRequestKind,
   type AdminLogEntry,
   type AdminView,
+  type ChatBlockedEmpire,
   type ChatMessage,
+  type ChatReport,
+  type ChatRoomInfo,
   type ClientMessage,
   type EmpireId,
   type FeedbackEntry,
@@ -20,7 +23,7 @@ import {
   type ServerMessage,
   type ValidationResult,
 } from '@quadrant-reign/game-core';
-import { mergeChat } from './chat';
+import { keepJoinedRooms, mergeChat } from './chat';
 import type { StorageLike } from './persistence';
 
 // ---------------------------------------------------------------------------
@@ -129,8 +132,17 @@ export interface OnlineState {
   notice: string | null;
   /** Fehlgeschlagene Wiederverbindungsversuche in Folge */
   retries: number;
-  /** Chat der Partie, älteste zuerst */
+  /** Chat der Partie (alle sichtbaren Kanäle), älteste zuerst */
   chat: ChatMessage[];
+  /** eigene Chaträume */
+  chatRooms: ChatRoomInfo[];
+  /** von mir blockierte Imperien (auf dem Server gespeichert) */
+  chatBlocked: ChatBlockedEmpire[];
+  /** Antwort auf den letzten Raum-, Blockier- oder Meldebefehl */
+  chatResult: ChatResult | null;
+  /** Chat-Meldungen, neueste zuerst (nur für Admins) */
+  adminChatReports: ChatReport[];
+  adminChatReportsOpen: number;
   /** Verbindung hat Admin-Rechte (vom Server bestimmt) */
   admin: boolean;
   /** Übersicht aller Imperien, nur für Admins */
@@ -157,6 +169,11 @@ export interface HostilePage {
   hasMore: boolean;
 }
 
+export interface ChatResult {
+  requestId: number;
+  result: { ok: true; channel?: string } | { ok: false; code: ProtocolErrorCode };
+}
+
 export interface FeedbackResult {
   requestId: number;
   result: { ok: true } | { ok: false; code: ProtocolErrorCode };
@@ -176,6 +193,11 @@ export const INITIAL_ONLINE_STATE: OnlineState = {
   notice: null,
   retries: 0,
   chat: [],
+  chatRooms: [],
+  chatBlocked: [],
+  chatResult: null,
+  adminChatReports: [],
+  adminChatReportsOpen: 0,
   admin: false,
   adminView: null,
   adminLog: [],
@@ -251,6 +273,8 @@ export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineSta
             adminFeedback: msg.admin ? state.adminFeedback : [],
             adminFeedbackUnread: msg.admin ? state.adminFeedbackUnread : 0,
             adminHostile: msg.admin ? state.adminHostile : null,
+            adminChatReports: msg.admin ? state.adminChatReports : [],
+            adminChatReportsOpen: msg.admin ? state.adminChatReportsOpen : 0,
           };
         case 'TICK_UPDATE':
           return { ...state, view: msg.view, nextTickAt: event.receivedAt + msg.msUntilNextTick };
@@ -266,9 +290,18 @@ export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineSta
           if (msg.code === 'SESSION_EXPIRED') return { ...state, phase: 'failed', error: msg.code, session: null };
           return { ...state, phase: 'failed', error: msg.code };
         case 'CHAT_HISTORY':
-          return { ...state, chat: mergeChat(state.chat, msg.messages, true) };
+          return {
+            ...state,
+            chat: mergeChat(state.chat, msg.messages, msg.channel === undefined ? { kind: 'all' } : { kind: 'channel', channel: msg.channel }),
+          };
         case 'CHAT_MESSAGE':
-          return { ...state, chat: mergeChat(state.chat, [msg.message], false) };
+          return { ...state, chat: mergeChat(state.chat, [msg.message], { kind: 'append' }) };
+        case 'CHAT_STATE':
+          return { ...state, chatRooms: msg.rooms, chatBlocked: msg.blocked, chat: keepJoinedRooms(state.chat, msg.rooms) };
+        case 'CHAT_RESULT':
+          return { ...state, chatResult: { requestId: msg.requestId, result: msg.result } };
+        case 'ADMIN_CHAT_REPORTS':
+          return state.admin ? { ...state, adminChatReports: msg.reports, adminChatReportsOpen: msg.open } : state;
         case 'ADMIN_STATE':
           return state.admin ? { ...state, adminView: msg.admin, adminLog: msg.log ?? [] } : state;
         case 'ADMIN_RESULT':

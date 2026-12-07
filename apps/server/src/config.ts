@@ -18,8 +18,12 @@ export interface ServerConfig {
   /** Mindestzahl an KI-Imperien je Rasse; fehlende kommen beim Start dazu (0 = aus) */
   aiPerRace: number;
   maxPlayers: number;
-  /** Chatnachrichten, die ein Spieler beim Beitritt bekommt */
+  /** Chatnachrichten je Kanal, die ein Spieler beim Beitritt bekommt */
   chatHistory: number;
+  /** Chaträume, in denen ein Spieler höchstens gleichzeitig Mitglied ist */
+  chatRoomsPerPlayer: number;
+  /** Meldungen von Spielern, die ein Spieler je Stunde abschicken darf */
+  chatReportsPerHour: number;
   /** Datei der Chat-Datenbank (SQLite) */
   chatFile: string;
   /** so viele Tage bleiben Chatnachrichten gespeichert; 0 = unbegrenzt */
@@ -66,6 +70,8 @@ export const DEFAULT_CONFIG: ServerConfig = {
   aiPerRace: 0,
   maxPlayers: 8,
   chatHistory: 100,
+  chatRoomsPerPlayer: 10,
+  chatReportsPerHour: 5,
   chatFile: 'data/chat.db',
   chatKeepDays: 90,
   seed: null,
@@ -174,6 +180,8 @@ export function readConfig(env: Record<string, string | undefined>): ServerConfi
     aiPerRace: intFrom(env.AI_PER_RACE, DEFAULT_CONFIG.aiPerRace, 0, 5, 'AI_PER_RACE'),
     maxPlayers: intFrom(env.MAX_PLAYERS, DEFAULT_CONFIG.maxPlayers, 1, 64, 'MAX_PLAYERS'),
     chatHistory: intFrom(env.CHAT_HISTORY, DEFAULT_CONFIG.chatHistory, 0, 10_000, 'CHAT_HISTORY'),
+    chatRoomsPerPlayer: intFrom(env.CHAT_ROOMS_PER_PLAYER, DEFAULT_CONFIG.chatRoomsPerPlayer, 1, 100, 'CHAT_ROOMS_PER_PLAYER'),
+    chatReportsPerHour: intFrom(env.CHAT_REPORTS_PER_HOUR, DEFAULT_CONFIG.chatReportsPerHour, 1, 100, 'CHAT_REPORTS_PER_HOUR'),
     chatFile: env.CHAT_FILE?.trim() || DEFAULT_CONFIG.chatFile,
     chatKeepDays: intFrom(env.CHAT_KEEP_DAYS, DEFAULT_CONFIG.chatKeepDays, 0, 36_500, 'CHAT_KEEP_DAYS'),
     seed: env.SEED?.trim() ? intFrom(env.SEED, 0, 0, 2 ** 32 - 1, 'SEED') : null,

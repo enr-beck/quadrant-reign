@@ -107,12 +107,13 @@ test('Online: auf Englisch spielen', async ({ browser }) => {
   await page.screenshot({ path: 'e2e-screenshots/43-online-englisch.png', fullPage: true });
 });
 
-test('Online: Chat zwischen zwei Spielern, ungelesen, Blockieren, Verlauf nach Neuladen', async ({ browser }) => {
+test('Online: Chat zwischen zwei Spielern, ungelesen, Verlauf nach Neuladen', async ({ browser }) => {
   const alpha = await joinOnline(browser, 'Funkturm', 'Terraner');
   const beta = await joinOnline(browser, 'Nachtwache', 'Drakoniden');
 
   // Alpha schreibt; HTML bleibt Text
   await tab(alpha, 'Chat').click();
+  await expect(alpha.getByRole('tab', { name: 'Allgemein' })).toHaveAttribute('aria-selected', 'true');
   const alphaLog = alpha.getByRole('log', { name: 'Chatnachrichten' });
   await alpha.getByLabel('Nachricht', { exact: true }).fill('Hallo <b>Nachtwache</b>!');
   await expect(alpha.getByText('24/300')).toBeVisible();
@@ -133,21 +134,107 @@ test('Online: Chat zwischen zwei Spielern, ungelesen, Blockieren, Verlauf nach N
   await expect(alphaLog.getByRole('listitem').last()).toContainText('Grüße zurück');
   await alpha.screenshot({ path: 'e2e-screenshots/44-online-chat.png', fullPage: true });
 
-  // Alpha blockiert Beta: nur in Alphas Browser ausgeblendet, wieder aufhebbar
-  await alphaLog.getByRole('listitem').filter({ hasText: 'Grüße zurück' }).getByRole('button', { name: 'Blockieren' }).click();
-  await expect(alphaLog).not.toContainText('Grüße zurück');
-  await expect(alpha.getByText(/Nachricht\(en\) blockierter Imperien ausgeblendet/)).toBeVisible();
-  const blockedPanel = alpha.locator('.panel').filter({ has: alpha.getByRole('heading', { name: 'Blockiert' }) });
-  await expect(blockedPanel).toContainText('Nachtwache');
-  await expect(betaLog).toContainText('Grüße zurück');
-  await blockedPanel.getByRole('button', { name: 'Aufheben' }).click();
-  await expect(alphaLog).toContainText('Grüße zurück');
-
   // Neuladen: Verlauf kommt vom Server
   await beta.reload();
   await expect(beta.getByText('● online')).toBeVisible();
   await tab(beta, 'Chat').click();
   await expect(beta.getByRole('log', { name: 'Chatnachrichten' })).toContainText('Hallo <b>Nachtwache</b>!');
+});
+
+test('Online: Chaträume, Direktnachrichten, Blockieren und Melden', async ({ browser }) => {
+  const alpha = await joinOnline(browser, 'Raumfahrer', 'Terraner');
+  const beta = await joinOnline(browser, 'Sternwind', 'Drakoniden');
+  const gamma = await joinOnline(browser, 'Zaungast', 'Nyxari');
+  for (const page of [alpha, beta, gamma]) await tab(page, 'Chat').click();
+  const input = (page: Page) => page.getByLabel('Nachricht', { exact: true });
+  const log = (page: Page) => page.getByRole('log', { name: 'Chatnachrichten' });
+
+  // Hilfe und unbekannte Befehle
+  await input(alpha).fill('/help');
+  await input(alpha).press('Enter');
+  await expect(alpha.getByRole('heading', { name: 'Chat-Befehle' })).toBeVisible();
+  await expect(alpha.getByText('/create <raum>')).toBeVisible();
+  await input(alpha).fill('/tanzen');
+  await input(alpha).press('Enter');
+  await expect(alpha.getByRole('alert')).toHaveText('Unbekannter Befehl /tanzen. /help zeigt alle Befehle.');
+  await expect(input(alpha)).toHaveValue('/tanzen');
+
+  // Raum anlegen: Reiter erscheint erst jetzt, nur Mitglieder lesen mit
+  await input(alpha).fill('/create #Allianz');
+  await input(alpha).press('Enter');
+  await expect(alpha.getByRole('status').filter({ hasText: 'Raum #Allianz angelegt.' })).toBeVisible();
+  await expect(alpha.getByRole('tab', { name: '#Allianz' })).toHaveAttribute('aria-selected', 'true');
+  await expect(beta.getByRole('tab', { name: '#Allianz' })).toHaveCount(0);
+  await input(alpha).fill('Nur für Verbündete');
+  await input(alpha).press('Enter');
+  await expect(log(alpha)).toContainText('Nur für Verbündete');
+
+  await input(beta).fill('/create allianz');
+  await input(beta).press('Enter');
+  await expect(beta.getByRole('alert')).toHaveText('Einen Raum mit diesem Namen gibt es schon – tritt ihm mit /join bei');
+  await input(beta).fill('/join allianz');
+  await input(beta).press('Enter');
+  await expect(beta.getByRole('tab', { name: '#Allianz' })).toHaveAttribute('aria-selected', 'true');
+  await expect(log(beta)).toContainText('Nur für Verbündete');
+  await expect(alpha.getByText(/Raum #Allianz · 2 Mitglied\(er\)/)).toBeVisible();
+  await input(beta).fill('Bin dabei');
+  await input(beta).press('Enter');
+  await expect(log(alpha)).toContainText('Bin dabei');
+  await expect(gamma.getByRole('tab', { name: '#Allianz' })).toHaveCount(0);
+  await alpha.screenshot({ path: 'e2e-screenshots/47-chat-raum.png', fullPage: true });
+
+  // Direktnachricht per Namensmenü: eigener Reiter bei beiden
+  await alpha.getByRole('tab', { name: 'Allgemein' }).click();
+  await input(gamma).fill('Hallo zusammen');
+  await input(gamma).press('Enter');
+  await log(alpha).getByRole('button', { name: 'Zaungast' }).last().click();
+  await alpha.getByRole('group', { name: 'Aktionen für Zaungast' }).getByRole('button', { name: 'Direktnachricht' }).click();
+  await expect(alpha.getByRole('tab', { name: '@Zaungast' })).toHaveAttribute('aria-selected', 'true');
+  await input(alpha).fill('Unter uns');
+  await input(alpha).press('Enter');
+  await expect(log(alpha)).toContainText('Unter uns');
+  const gammaDm = gamma.getByRole('tab', { name: /^@Raumfahrer/ });
+  await expect(gammaDm.locator('.badge')).toHaveText('1');
+  await gammaDm.click();
+  await expect(log(gamma)).toContainText('Unter uns');
+  await expect(beta.getByRole('tab', { name: /^@/ })).toHaveCount(0);
+  // Auch per Befehl, mit eindeutigem Namensanfang
+  await input(gamma).fill('/msg raum Antwort per Befehl');
+  await input(gamma).press('Enter');
+  await expect(log(alpha)).toContainText('Antwort per Befehl');
+  await gamma.screenshot({ path: 'e2e-screenshots/48-chat-direkt.png', fullPage: true });
+
+  // Alpha blockiert Zaungast: Nachrichten weg, Direktnachrichten neutral abgelehnt
+  await alpha.getByRole('tab', { name: 'Allgemein' }).click();
+  await log(alpha).getByRole('button', { name: 'Zaungast' }).last().click();
+  await alpha.getByRole('group', { name: 'Aktionen für Zaungast' }).getByRole('button', { name: 'Blockieren' }).click();
+  await expect(alpha.getByRole('status').filter({ hasText: 'Zaungast ist blockiert.' })).toBeVisible();
+  await expect(log(alpha)).not.toContainText('Hallo zusammen');
+  const blockedPanel = alpha.locator('.panel').filter({ has: alpha.getByRole('heading', { name: 'Blockiert' }) });
+  await expect(blockedPanel).toContainText('Zaungast');
+  await input(gamma).fill('Hörst du mich?');
+  await input(gamma).press('Enter');
+  await expect(gamma.getByText('Dieser Spieler nimmt keine Direktnachrichten von dir an')).toBeVisible();
+
+  // Melden über das Formular
+  await log(beta).getByRole('button', { name: 'Raumfahrer' }).first().click();
+  await beta.getByRole('group', { name: 'Aktionen für Raumfahrer' }).getByRole('button', { name: 'Melden' }).click();
+  const report = beta.locator('.panel').filter({ has: beta.getByRole('heading', { name: 'Raumfahrer melden' }) });
+  await expect(report.getByRole('button', { name: 'Meldung abschicken' })).toBeDisabled();
+  await report.getByLabel('Grund').fill('Nur ein Test');
+  await beta.screenshot({ path: 'e2e-screenshots/49-chat-melden.png', fullPage: true });
+  await report.getByRole('button', { name: 'Meldung abschicken' }).click();
+  await expect(beta.getByRole('status').filter({ hasText: 'Die Meldung über Raumfahrer ist abgeschickt. Danke!' })).toBeVisible();
+
+  // Freigeben bringt die Nachrichten zurück; Raum verlassen entfernt den Reiter
+  await blockedPanel.getByRole('button', { name: 'Aufheben' }).click();
+  await expect(log(alpha)).toContainText('Hallo zusammen');
+  await beta.getByRole('tab', { name: '#Allianz' }).click();
+  await beta.getByRole('button', { name: 'Raum verlassen' }).click();
+  await expect(beta.getByRole('tab', { name: '#Allianz' })).toHaveCount(0);
+  await alpha.getByRole('tab', { name: '#Allianz' }).click();
+  await expect(alpha.getByText(/Raum #Allianz · 1 Mitglied\(er\)/)).toBeVisible();
+  for (const page of [alpha, beta, gamma]) await page.context().close();
 });
 
 test('Konten: Anmelden auf einem zweiten Gerät, Abmelden, falsches Passwort', async ({ browser }) => {

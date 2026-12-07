@@ -8,7 +8,11 @@ import {
   type AdminAction,
   type AdminLogEntry,
   type AdminView,
+  type ChatBlockedEmpire,
   type ChatMessage,
+  type ChatReport,
+  type ChatRoomInfo,
+  type ChatRoomOp,
   type EmpireId,
   type FeedbackEntry,
   type HostileFilter,
@@ -16,8 +20,7 @@ import {
   type PlayerView,
   type ValidationResult,
 } from '@quadrant-reign/game-core';
-import type { ChatPrefs } from './chat';
-import type { AccountResult, HostilePage } from './online';
+import type { AccountResult, ChatResult, HostilePage } from './online';
 import { clearSession, loadSession, migrateLegacyKeys, saveSession, type AutoTickSeconds, type LoadResult, type Session } from './persistence';
 import { createSession, type NewGameOptions } from './setup';
 
@@ -81,6 +84,12 @@ export interface AdminApi {
     /** bis einschließlich dieser ID als gelesen markieren */
     markRead: (upToId: number) => void;
   };
+  /** Chat-Meldungen der Spieler, neueste zuerst */
+  chatReports: {
+    entries: ChatReport[];
+    open: number;
+    markDone: (id: number) => void;
+  };
   /** Protokoll der Angriffe und Spionage: Abfrage und letzte Antwort des Servers */
   hostile: {
     last: HostilePage | null;
@@ -89,18 +98,28 @@ export interface AdminApi {
   };
 }
 
-/** Chat der Online-Partie; Blockieren und Gelesen gelten nur in diesem Browser. */
+/**
+ * Chat der Online-Partie. Räume, Blockieren und Meldungen verwaltet der Server; die Lesemarken je Kanal
+ * gelten nur in diesem Browser.
+ */
 export interface ChatApi {
+  /** alle sichtbaren Kanäle, älteste zuerst */
   messages: ChatMessage[];
-  prefs: ChatPrefs;
-  /** Anzahl ungelesener Nachrichten anderer, nicht blockierter Imperien */
-  unread: number;
-  /** Schickt eine Nachricht; false ohne Verbindung */
-  send: (text: string) => boolean;
-  block: (empireId: EmpireId, name: string) => void;
-  unblock: (empireId: EmpireId) => void;
-  /** Alle bisherigen Nachrichten als gelesen merken */
-  markSeen: () => void;
+  rooms: ChatRoomInfo[];
+  blocked: ChatBlockedEmpire[];
+  /** ungelesene Nachrichten anderer je Kanal */
+  unread: Record<string, number>;
+  unreadTotal: number;
+  /** Antwort auf den letzten Raum-, Blockier- oder Meldebefehl */
+  lastResult: ChatResult | null;
+  /** Schickt eine Nachricht in einen Kanal; false ohne Verbindung */
+  send: (channel: string, text: string) => boolean;
+  /** Die Befehle liefern die Anfrage-Nummer oder null ohne Verbindung. */
+  room: (op: ChatRoomOp, name: string) => number | null;
+  block: (empireId: EmpireId, block: boolean) => number | null;
+  report: (empireId: EmpireId, reason: string) => number | null;
+  /** Alle bisherigen Nachrichten eines Kanals als gelesen merken */
+  markSeen: (channel: string) => void;
 }
 
 /**

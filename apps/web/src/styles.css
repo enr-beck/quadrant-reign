@@ -264,7 +264,21 @@ mark { background: var(--highlight-row); color: var(--accent-strong); border-rad
 .chat-msg.own { background: var(--bg-row); }
 .chat-meta { white-space: nowrap; }
 .chat-text { flex: 1 1 16rem; min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
-.chat-block { margin-left: auto; font-size: 0.75rem; padding: 0.1rem 0.45rem; }
+.chat-tabs { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0.6rem 0 0.4rem; }
+.chat-tabs button { display: inline-flex; align-items: center; gap: 0.35rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-channel-info { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 0.8rem; }
+.chat-name { background: none; border: none; padding: 0; font: inherit; font-weight: 700; color: inherit; text-decoration: underline dotted; text-underline-offset: 3px; }
+.chat-menu { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 0.4rem; padding-top: 0.3rem; }
+.chat-report label { display: flex; flex-direction: column; gap: 0.3rem; }
+.chat-report textarea { padding: 0.4rem 0.6rem; width: 100%; resize: vertical; }
+.chat-report-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
+.chat-help { margin: 0; display: grid; gap: 0.4rem; }
+.chat-help div { display: flex; flex-wrap: wrap; gap: 0.2rem 0.8rem; }
+.chat-help dt { min-width: 14rem; }
+.chat-help dd { margin: 0; color: var(--dim); }
+.chat-report-context { list-style: none; margin: 0.3rem 0 0; padding: 0 0 0 0.8rem; border-left: 2px solid var(--line); }
+.chat-report-context li { padding: 0.15rem 0; border-bottom: none; }
+.admin-feedback .chat-report-done { margin-left: auto; }
 .chat-form { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 0.6rem; }
 .chat-form input { flex: 1 1 14rem; min-width: 0; }
 .chat-counter { font-size: 0.8rem; font-variant-numeric: tabular-nums; }
@@ -317,6 +331,7 @@ table.hostile-log td { vertical-align: top; }
   .tabs { row-gap: 0.4rem; }
   .tab-list { flex-wrap: nowrap; overflow-x: auto; width: 100%; padding-bottom: 2px; }
   .tab-list button { flex: none; }
+  .chat-help dt { min-width: 0; }
   .tabs .spacer { display: none; }
 
   .panel { padding: 0.75rem 0.7rem; }

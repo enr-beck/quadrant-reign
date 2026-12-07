@@ -302,6 +302,12 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 - Chat der Partie in einer eigenen Datenbank (`CHAT_FILE`, Standard `data/chat.db`) statt im Spielstand; Aufbewahrung `CHAT_KEEP_DAYS` (Standard 90 Tage), beim Beitritt weiter die letzten `CHAT_HISTORY` Nachrichten.
 - `game.json` enthält keinen Chat mehr (altes Feld wird ignoriert, keine Übernahme); Sicherungen und `restore` kennen `chat.db` (`--game-only` lässt den Chat stehen).
 
+### Phase 36: Chaträume, Direktnachrichten, Blockieren und Melden ✅ (abgeschlossen 2026-12-07)
+> Detailplan & Stand: [phase-36-chat-rooms.md](phase-36-chat-rooms.md). Wunsch des Users vom 2026-12-07 (Backlog E, Teil Chat).
+
+- Slash-Befehle im Chat; versteckte Räume (`/create`, `/join`, `/leave`), Reiter erst nach dem Beitritt.
+- Direktnachrichten; Blockieren auf dem Server (Nachrichten ausgeblendet, keine Direktnachrichten vom Blockierten); Melden an die Spielleitung mit Admin-Ansicht.
+
 ### Premium-Account (Monetarisierung) – noch ohne Phasennummer
 > Wird erst sehr spät umgesetzt, wenn alles andere passt und regelmäßig Spieler da sind. Die Phasennummer und die Plan-Datei `phase-<nr>-premium.md` kommen erst bei Beginn dazu (Entscheidung des Users vom 2026-12-07).
 
@@ -386,7 +392,7 @@ Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer
 - Racherecht: Der Teil für das Opfer selbst ist umgesetzt als Phase 15. Offen:
   - Für Allianzmitglieder des Opfers gilt in dieser Zeit ein erweiterter Korridor gegen den Angreifer.
   - Das ist eine Schutzregel in `protection.ts` und braucht Tests.
-- Chat: globaler Chat je Partie umgesetzt als Phase 19 (kleine Fassung). Offen: Allianz, Direktnachrichten, eigene Kanäle, Blockierliste, Meldefunktion.
+- Chat: globaler Chat je Partie umgesetzt als Phase 19 (kleine Fassung); eigene Räume, Direktnachrichten, Blockieren auf dem Server und Melden als Phase 36. Offen: Allianz-Kanäle, Moderation/Sanktionen.
   - Technik: Der Chat läuft über die bestehende WebSocket-Verbindung als eigene Nachrichtentypen im Protokoll. Er gehört nicht zum `GameState`, weil er keine Spielregel ist.
   - Die Nachrichten speichert der Server, mit Limits gegen Spam (wie in Phase 6).
   - Meldungen brauchen eine Moderationsansicht.

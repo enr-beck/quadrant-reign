@@ -12,6 +12,7 @@ import {
   CLOSE_CODE_ACCOUNT_DELETED,
   CLOSE_CODE_REPLACED,
   normalizeFeedbackText,
+  parseChannel,
   parseClientMessage,
   PROTOCOL_VERSION,
   usernameKey,
@@ -296,6 +297,36 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     }
   }
 
+  function adminChatReportsMessage(): ServerMessage {
+    return { type: 'ADMIN_CHAT_REPORTS', reports: room.chat.reports(), open: room.chat.openReports() };
+  }
+
+  /** Schickt allen verbundenen Admins die Chat-Meldungen. */
+  function broadcastAdminChatReports(): void {
+    let message: ServerMessage | null = null;
+    for (const [socket, conn] of clients) {
+      if (!isAdmin(conn)) continue;
+      message ??= adminChatReportsMessage();
+      send(socket, message);
+    }
+  }
+
+  /** Eigene Räume und Blockierliste; mit `history` auch den ganzen sichtbaren Verlauf (ersetzt den bisherigen). */
+  function sendChatState(socket: WebSocket, empireId: EmpireId, history = false): void {
+    send(socket, { type: 'CHAT_STATE', ...room.chat.state(empireId) });
+    if (history) send(socket, { type: 'CHAT_HISTORY', messages: room.chat.history(empireId) });
+  }
+
+  /** Aktualisiert Räume (Mitgliederzahl) bei allen verbundenen Mitgliedern außer `except`. */
+  function sendRoomMembersState(channel: string, except: WebSocket): void {
+    const parsed = parseChannel(channel);
+    if (parsed?.kind !== 'room') return;
+    const members = new Set(room.chat.roomMembers(parsed.key));
+    for (const [socket, conn] of clients) {
+      if (socket !== except && conn.empireId !== null && members.has(conn.empireId)) sendChatState(socket, conn.empireId);
+    }
+  }
+
   function runTick(): void {
     try {
       room.tick();
@@ -357,9 +388,10 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
       msUntilNextTick: Math.max(0, nextTickAt - now()),
       admin: isAdmin(conn),
     });
-    send(socket, { type: 'CHAT_HISTORY', messages: room.chatHistory() });
+    sendChatState(socket, result.empireId, true);
     if (isAdmin(conn)) {
       send(socket, { type: 'ADMIN_STATE', admin: room.adminView(), log: room.adminLog() });
+      send(socket, adminChatReportsMessage());
       const feedbackMessage = adminFeedbackMessage();
       if (feedbackMessage) send(socket, feedbackMessage);
     }
@@ -560,6 +592,10 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
       changed();
       broadcast((id) => ({ type: 'STATE_UPDATE', view: room.view(id) }));
       broadcastAdmin();
+      // Nachrichten, Räume und Blockierungen des Imperiums sind weg
+      for (const [other, otherConn] of clients) {
+        if (otherConn.empireId !== null) sendChatState(other, otherConn.empireId, true);
+      }
     }
   }
 
@@ -567,13 +603,14 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     const data = conn.account ? auth.exportAccount(conn.account.id, conn.session) : null;
     if (!conn.account || !data) return sendAccountResult(socket, msg.requestId, 'exportData', { ok: false, code: 'NOT_AUTHENTICATED' });
     const empireId = room.accountEmpire(conn.account.id);
-    const game = empireId === null ? { empire: null, chat: [], adminLog: [] } : room.exportEmpire(empireId);
+    const game =
+      empireId === null ? { empire: null, chat: [], chatRooms: [], chatBlocked: [], chatReports: [], adminLog: [] } : room.exportEmpire(empireId);
     send(socket, {
       type: 'ACCOUNT_RESULT',
       requestId: msg.requestId,
       request: 'exportData',
       result: { ok: true },
-      export: { format: 2, exportedAt: now(), ...data, ...game, feedback: feedback?.forAccount(conn.account.id) ?? [] },
+      export: { format: 3, exportedAt: now(), ...data, ...game, feedback: feedback?.forAccount(conn.account.id) ?? [] },
     });
   }
 
@@ -581,10 +618,54 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     const empireId = conn.empireId;
     if (empireId === null) return sendError(socket, 'NOT_JOINED');
     if (!conn.chatBucket.take(now())) return sendError(socket, 'CHAT_RATE_LIMITED');
-    const result = room.chat(empireId, msg.text, now());
+    const result = room.chat.send(empireId, msg.channel, msg.text, now());
     if (!result.ok) return sendError(socket, result.code);
-    changed();
-    broadcast(() => ({ type: 'CHAT_MESSAGE', message: result.message }));
+    // Jeder bekommt nur, was er sehen darf (Raum, Direktnachricht, Blockierungen)
+    for (const [other, otherConn] of clients) {
+      if (otherConn.empireId !== null && room.chat.canSee(otherConn.empireId, result.message)) send(other, { type: 'CHAT_MESSAGE', message: result.message });
+    }
+  }
+
+  function chatResult(socket: WebSocket, requestId: number, result: { ok: true; channel?: string } | { ok: false; code: ProtocolErrorCode }): void {
+    send(socket, { type: 'CHAT_RESULT', requestId, result: result.ok ? { ok: true, ...(result.channel !== undefined ? { channel: result.channel } : {}) } : result });
+  }
+
+  /** Raum anlegen, betreten oder verlassen; danach Räume und Verlauf des Raums an den Spieler, Mitgliederzahl an die anderen. */
+  function handleChatRoom(socket: WebSocket, conn: Connection, msg: Extract<ClientMessage, { type: 'CHAT_ROOM' }>): void {
+    const empireId = conn.empireId;
+    if (empireId === null) return sendError(socket, 'NOT_JOINED');
+    if (!conn.chatBucket.take(now())) return chatResult(socket, msg.requestId, { ok: false, code: 'CHAT_RATE_LIMITED' });
+    const result = room.chat.room(empireId, msg.op, msg.room, now());
+    chatResult(socket, msg.requestId, result);
+    if (!result.ok || result.channel === undefined) return;
+    sendChatState(socket, empireId);
+    if (msg.op !== 'leave') send(socket, { type: 'CHAT_HISTORY', channel: result.channel, messages: room.chat.channelHistory(empireId, result.channel) });
+    sendRoomMembersState(result.channel, socket);
+  }
+
+  /** Blockieren wirkt auf den ganzen Verlauf: der Spieler bekommt ihn neu. */
+  function handleChatBlock(socket: WebSocket, conn: Connection, msg: Extract<ClientMessage, { type: 'CHAT_BLOCK' }>): void {
+    const empireId = conn.empireId;
+    if (empireId === null) return sendError(socket, 'NOT_JOINED');
+    const result = room.chat.block(empireId, msg.empireId, msg.block, now());
+    chatResult(socket, msg.requestId, result);
+    if (result.ok) sendChatState(socket, empireId, true);
+  }
+
+  function handleChatReport(socket: WebSocket, conn: Connection, msg: Extract<ClientMessage, { type: 'CHAT_REPORT' }>): void {
+    const empireId = conn.empireId;
+    if (empireId === null) return sendError(socket, 'NOT_JOINED');
+    const result = room.chat.report(empireId, msg.empireId, msg.reason, now());
+    chatResult(socket, msg.requestId, result.ok ? { ok: true } : result);
+    if (!result.ok) return;
+    log(`Chat-Meldung #${result.id}: ${empireId} meldet ${msg.empireId}`);
+    broadcastAdminChatReports();
+  }
+
+  function handleChatReportDone(socket: WebSocket, conn: Connection, msg: Extract<ClientMessage, { type: 'ADMIN_CHAT_REPORT_DONE' }>): void {
+    if (conn.empireId === null) return sendError(socket, 'NOT_JOINED');
+    if (!isAdmin(conn)) return sendError(socket, 'NOT_ADMIN');
+    if (room.chat.markHandled(msg.id, now())) broadcastAdminChatReports();
   }
 
   /** Feedback: auch vor Anmeldung und Beitritt (Einzelspiel); Konto und Imperium kommen aus der Verbindung. */
@@ -684,6 +765,10 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
       else if (msg.type === 'LOGOUT') handleLogout(socket, conn);
       else if (msg.type === 'JOIN') handleJoin(socket, conn, msg);
       else if (msg.type === 'CHAT_SEND') handleChat(socket, conn, msg);
+      else if (msg.type === 'CHAT_ROOM') handleChatRoom(socket, conn, msg);
+      else if (msg.type === 'CHAT_BLOCK') handleChatBlock(socket, conn, msg);
+      else if (msg.type === 'CHAT_REPORT') handleChatReport(socket, conn, msg);
+      else if (msg.type === 'ADMIN_CHAT_REPORT_DONE') handleChatReportDone(socket, conn, msg);
       else if (msg.type === 'ADMIN_ACTION') handleAdmin(socket, conn, msg);
       else if (msg.type === 'CHANGE_PASSWORD') void handleChangePassword(socket, conn, msg);
       else if (msg.type === 'DELETE_ACCOUNT') void handleDeleteAccount(socket, conn, msg);

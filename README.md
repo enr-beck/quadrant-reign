@@ -23,7 +23,7 @@ The idea comes from classic browser games of the early 2000s. Names, texts and g
 - **Combat and espionage:** fleets travel out and back; recon, theft and sabotage
 - **Protection rules:** newbie protection (players can end it early), score corridor, cooldown between attacks, right of revenge
 - **AI opponents** with a profile per race
-- **Online games** on your own server, with chat and an admin view for the game admin (including a log of all attacks and espionage)
+- **Online games** on your own server, with chat (hidden rooms, direct messages, blocking and reporting via slash commands) and an admin view for the game admin (including a log of all attacks and espionage and chat reports)
 - **Coming back:** a "While you were away" summary after a few ticks, and the number of new attacks in the browser tab title
 - **Operations:** automatic backups of the game and databases, restoring them with one command, and a `/health` status check for monitoring
 - **In-game feedback:** players send bugs and ideas from single-player or online; the admin view and `npm run feedback` list them
@@ -89,7 +89,9 @@ The server is configured through environment variables. The full list is in [`ap
 | `TRUST_PROXY` | `false` | take the client IP from `X-Forwarded-For` behind a reverse proxy |
 | `CHAT_FILE` | `data/chat.db` | SQLite database with the chat of the game |
 | `CHAT_KEEP_DAYS` | `90` | days chat messages are kept; `0` keeps them forever |
-| `CHAT_HISTORY` | `100` | newest chat messages sent to players when they join |
+| `CHAT_HISTORY` | `100` | newest chat messages per channel sent to players when they join |
+| `CHAT_ROOMS_PER_PLAYER` | `10` | chat rooms a player can be in at the same time |
+| `CHAT_REPORTS_PER_HOUR` | `5` | reports a player can send per hour |
 | `CHAT_MESSAGES_PER_MINUTE` / `CHAT_BURST` | `12` / `4` | chat rate per connection |
 | `ADMIN_EMPIRES` | none | comma-separated empire ids (e.g. `empire-04`) whose players see the “Admin” tab and may change any empire |
 | `ADMIN_LOG_SIZE` | `200` | admin changes kept in the change log (saved with the game) |

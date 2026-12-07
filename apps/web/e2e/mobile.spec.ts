@@ -168,6 +168,20 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await expect(page.getByRole('log', { name: 'Chatnachrichten' })).toContainText(`mit ${width} px`);
       await expectMobileLayout(page, width, 'Chat');
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-33-chat.png` });
+
+      // Raum mit eigenem Reiter, Befehlshilfe
+      const room = `Funk-${test.info().project.name}-${width}`;
+      await input.fill(`/create ${room}`);
+      await page.getByRole('button', { name: 'Senden' }).tap();
+      await expect(page.getByRole('tab', { name: `#${room}` })).toHaveAttribute('aria-selected', 'true');
+      await input.fill('Nachricht im Raum');
+      await page.getByRole('button', { name: 'Senden' }).tap();
+      await expect(page.getByRole('log', { name: 'Chatnachrichten' })).toContainText('Nachricht im Raum');
+      await input.fill('/help');
+      await page.getByRole('button', { name: 'Senden' }).tap();
+      await expect(page.getByRole('heading', { name: 'Chat-Befehle' })).toBeVisible();
+      await expectMobileLayout(page, width, 'Chat mit Raum und Hilfe');
+      await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-34-chat-raum.png`, fullPage: true });
     });
 
     test('Konto passt auf den Bildschirm', async ({ page }) => {

@@ -1,18 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import type { ChatMessage } from '@quadrant-reign/game-core';
+import type { ChatMessage, ServerMessage } from '@quadrant-reign/game-core';
 import {
-  blockEmpire,
   CHAT_CLIENT_LIMIT,
   CHAT_KEY,
+  chatTabs,
   EMPTY_CHAT_PREFS,
+  keepJoinedRooms,
   loadChatPrefs,
-  markChatSeen,
+  markChannelSeen,
   mergeChat,
   saveChatPrefs,
-  unblockEmpire,
-  unreadChat,
-  visibleChat,
+  totalUnread,
+  unreadByChannel,
 } from '../src/game/chat';
+import { parseChatInput, resolvePlayer, type ChatPlayer } from '../src/game/chatCommands';
 import { INITIAL_ONLINE_STATE, onlineReducer, type OnlineState } from '../src/game/online';
 import type { StorageLike } from '../src/game/persistence';
 
@@ -21,40 +22,82 @@ function memoryStorage(): StorageLike & { data: Map<string, string> } {
   return { data, getItem: (k) => data.get(k) ?? null, setItem: (k, v) => void data.set(k, v), removeItem: (k) => void data.delete(k) };
 }
 
-const msg = (id: number, empireId = 'empire-02', text = `Nachricht ${id}`): ChatMessage => ({ id, empireId, name: empireId, text, sentAt: id });
+const DM = 'dm:empire-01:empire-02';
+const msg = (id: number, empireId = 'empire-02', channel = 'general', text = `Nachricht ${id}`): ChatMessage => ({
+  id,
+  channel,
+  empireId,
+  name: empireId,
+  text,
+  sentAt: id,
+});
+const ids = (messages: ChatMessage[]) => messages.map((m) => m.id);
 
 describe('Chat im Browser', () => {
-  it('Verlauf ersetzt, neue Nachrichten werden angehängt, ohne Doppelte und begrenzt', () => {
-    expect(mergeChat([msg(1)], [msg(5), msg(4)], true).map((m) => m.id)).toEqual([4, 5]);
-    expect(mergeChat([msg(1), msg(2)], [msg(2), msg(3)], false).map((m) => m.id)).toEqual([1, 2, 3]);
+  it('Verlauf: alles ersetzen, einen Kanal ersetzen oder anhängen – ohne Doppelte', () => {
+    const current = [msg(1), msg(2, 'empire-02', 'room:handel'), msg(3, 'empire-02', DM)];
+    expect(ids(mergeChat(current, [msg(5), msg(4)], { kind: 'all' }))).toEqual([4, 5]);
+    expect(ids(mergeChat(current, [msg(3), msg(6)], { kind: 'append' }))).toEqual([1, 2, 3, 6]);
+    expect(ids(mergeChat(current, [msg(7, 'empire-02', 'room:handel')], { kind: 'channel', channel: 'room:handel' }))).toEqual([1, 3, 7]);
+  });
+
+  it('begrenzt je Kanal, nicht insgesamt', () => {
     const many = Array.from({ length: CHAT_CLIENT_LIMIT + 5 }, (_, i) => msg(i + 1));
-    const merged = mergeChat([], many, true);
-    expect(merged).toHaveLength(CHAT_CLIENT_LIMIT);
-    expect(merged[0]!.id).toBe(6);
+    const merged = mergeChat([msg(0, 'empire-02', DM)], many, { kind: 'append' });
+    expect(merged).toHaveLength(CHAT_CLIENT_LIMIT + 1);
+    expect(merged[0]!.channel).toBe(DM);
+    expect(merged[1]!.id).toBe(6);
   });
 
-  it('Blockieren blendet aus und zählt, Aufheben zeigt wieder', () => {
-    const messages = [msg(1, 'empire-02'), msg(2, 'empire-03'), msg(3, 'empire-02')];
-    const blocked = blockEmpire(EMPTY_CHAT_PREFS, 'empire-02', 'Liga');
-    expect(visibleChat(messages, blocked)).toEqual({ visible: [messages[1]], hidden: 2 });
-    expect(visibleChat(messages, unblockEmpire(blocked, 'empire-02')).hidden).toBe(0);
+  it('verlassene Räume verschwinden aus dem Verlauf', () => {
+    const messages = [msg(1), msg(2, 'empire-02', 'room:alt'), msg(3, 'empire-02', 'room:bleibt'), msg(4, 'empire-02', DM)];
+    expect(ids(keepJoinedRooms(messages, [{ key: 'bleibt', name: 'Bleibt', members: 2 }]))).toEqual([1, 3, 4]);
+    expect(keepJoinedRooms(messages, [
+      { key: 'alt', name: 'Alt', members: 1 },
+      { key: 'bleibt', name: 'Bleibt', members: 2 },
+    ])).toBe(messages);
   });
 
-  it('ungelesen: nur fremde, nicht blockierte Nachrichten nach der Lesemarke', () => {
-    const messages = [msg(1, 'empire-01'), msg(2, 'empire-02'), msg(3, 'empire-03'), msg(4, 'empire-02')];
-    expect(unreadChat(messages, EMPTY_CHAT_PREFS, 'empire-01')).toBe(3);
-    const seen = markChatSeen(EMPTY_CHAT_PREFS, messages.slice(0, 2));
-    expect(seen.seenId).toBe(2);
-    expect(unreadChat(messages, seen, 'empire-01')).toBe(2);
-    expect(unreadChat(messages, blockEmpire(seen, 'empire-02', 'Liga'), 'empire-01')).toBe(1);
+  it('ungelesen je Kanal: nur fremde Nachrichten nach der Lesemarke des Kanals', () => {
+    const messages = [msg(1, 'empire-01'), msg(2), msg(3, 'empire-03'), msg(4, 'empire-02', DM), msg(5, 'empire-02', 'room:handel')];
+    const unread = unreadByChannel(messages, EMPTY_CHAT_PREFS, 'empire-01');
+    expect(unread).toEqual({ general: 2, [DM]: 1, 'room:handel': 1 });
+    expect(totalUnread(unread)).toBe(4);
+    const seen = markChannelSeen(EMPTY_CHAT_PREFS, 'general', messages);
+    expect(seen.seen).toEqual({ general: 3 });
+    expect(unreadByChannel(messages, seen, 'empire-01')).toEqual({ [DM]: 1, 'room:handel': 1 });
+    expect(markChannelSeen(seen, 'general', messages)).toBe(seen);
+    expect(markChannelSeen(seen, 'room:leer', messages)).toBe(seen);
     // Neue Partie auf dem Server: Nummern wieder klein, alte Lesemarke gilt nicht
-    expect(unreadChat([msg(1, 'empire-02')], { ...EMPTY_CHAT_PREFS, seenId: 50 }, 'empire-01')).toBe(1);
-    expect(markChatSeen(seen, [])).toBe(seen);
+    expect(unreadByChannel([msg(1)], { seen: { general: 50 } }, 'empire-01')).toEqual({ general: 1 });
   });
 
-  it('Einstellungen je Server im Speicher, Defektes fällt auf leer zurück', () => {
+  it('Reiter: allgemein, Räume nach Namen, Direktgespräche mit aktuellem Namen', () => {
+    const messages = [msg(1, 'empire-02', DM), msg(2, 'empire-03', 'general')];
+    const names = (id: string) => ({ 'empire-02': 'Liga von Sol' })[id];
+    const tabs = chatTabs(
+      messages,
+      [
+        { key: 'zulu', name: 'Zulu', members: 1 },
+        { key: 'alpha', name: 'Alpha', members: 3 },
+      ],
+      'empire-01',
+      names,
+      ['dm:empire-01:empire-05', DM, 'dm:empire-02:empire-03'],
+    );
+    expect(tabs).toEqual([
+      { channel: 'general', kind: 'general' },
+      { channel: 'room:alpha', kind: 'room', name: 'Alpha', members: 3 },
+      { channel: 'room:zulu', kind: 'room', name: 'Zulu', members: 1 },
+      { channel: DM, kind: 'dm', partnerId: 'empire-02', name: 'Liga von Sol' },
+      // gerade geöffnet, noch ohne Nachricht und ohne bekannten Namen
+      { channel: 'dm:empire-01:empire-05', kind: 'dm', partnerId: 'empire-05', name: 'empire-05' },
+    ]);
+  });
+
+  it('Lesemarken je Server im Speicher, Defektes fällt auf leer zurück, alte Einträge werden übernommen', () => {
     const storage = memoryStorage();
-    const prefs = { blocked: { 'empire-02': 'Liga' }, seenId: 7 };
+    const prefs = { seen: { general: 7, [DM]: 3 } };
     saveChatPrefs(storage, 'ws://a', prefs);
     saveChatPrefs(storage, 'ws://b', EMPTY_CHAT_PREFS);
     expect(loadChatPrefs(storage, 'ws://a')).toEqual(prefs);
@@ -62,25 +105,99 @@ describe('Chat im Browser', () => {
     expect(loadChatPrefs(storage, 'ws://unbekannt')).toEqual(EMPTY_CHAT_PREFS);
     storage.setItem(CHAT_KEY, '{kaputt');
     expect(loadChatPrefs(storage, 'ws://a')).toEqual(EMPTY_CHAT_PREFS);
-    storage.setItem(CHAT_KEY, JSON.stringify({ 'ws://a': { blocked: { x: 5, y: 'Y' }, seenId: 'viele' } }));
-    expect(loadChatPrefs(storage, 'ws://a')).toEqual({ blocked: { y: 'Y' }, seenId: 0 });
+    storage.setItem(CHAT_KEY, JSON.stringify({ 'ws://a': { seen: { general: 'viele', [DM]: 4 } } }));
+    expect(loadChatPrefs(storage, 'ws://a')).toEqual({ seen: { [DM]: 4 } });
+    // bis 0.35: lokale Blockierliste (entfällt) und eine Lesemarke für den allgemeinen Chat
+    storage.setItem(CHAT_KEY, JSON.stringify({ 'ws://a': { blocked: { 'empire-02': 'Liga' }, seenId: 9 } }));
+    expect(loadChatPrefs(storage, 'ws://a')).toEqual({ seen: { general: 9 } });
     // Server-Adresse als Schlüssel: kein Zugriff auf Objekt-Eigenschaften
     expect(loadChatPrefs(storage, '__proto__')).toEqual(EMPTY_CHAT_PREFS);
     saveChatPrefs(storage, '__proto__', prefs);
     expect(loadChatPrefs(storage, '__proto__')).toEqual(prefs);
   });
 
-  it('Reducer: Verlauf und neue Nachrichten; ein neuer Beitritt beginnt leer', () => {
+  it('Reducer: Verlauf, Kanalverlauf, Räume, Blockierliste, Antworten; ein neuer Beitritt beginnt leer', () => {
     const joined: OnlineState = { ...INITIAL_ONLINE_STATE, phase: 'joined' };
-    let s = onlineReducer(joined, { type: 'message', message: { type: 'CHAT_HISTORY', messages: [msg(1), msg(2)] }, receivedAt: 0 });
-    s = onlineReducer(s, { type: 'message', message: { type: 'CHAT_MESSAGE', message: msg(3) }, receivedAt: 0 });
-    expect(s.chat.map((m) => m.id)).toEqual([1, 2, 3]);
+    const on = (s: OnlineState, message: ServerMessage) => onlineReducer(s, { type: 'message', message, receivedAt: 0 });
+    let s = on(joined, { type: 'CHAT_HISTORY', messages: [msg(1), msg(2, 'empire-02', 'room:handel')] });
+    s = on(s, { type: 'CHAT_MESSAGE', message: msg(3) });
+    expect(ids(s.chat)).toEqual([1, 2, 3]);
+    // Verlauf eines Raums ersetzt nur diesen
+    s = on(s, { type: 'CHAT_HISTORY', channel: 'room:handel', messages: [msg(4, 'empire-02', 'room:handel')] });
+    expect(ids(s.chat)).toEqual([1, 3, 4]);
+    // Raum verlassen: Nachrichten weg, Räume und Blockierliste vom Server
+    s = on(s, { type: 'CHAT_STATE', rooms: [], blocked: [{ empireId: 'empire-03', name: 'Gamma' }] });
+    expect(ids(s.chat)).toEqual([1, 3]);
+    expect(s.chatBlocked).toEqual([{ empireId: 'empire-03', name: 'Gamma' }]);
+    s = on(s, { type: 'CHAT_RESULT', requestId: 7, result: { ok: false, code: 'ROOM_EXISTS' } });
+    expect(s.chatResult).toEqual({ requestId: 7, result: { ok: false, code: 'ROOM_EXISTS' } });
     // Wiederverbinden: der Verlauf des Servers ersetzt den bisherigen
-    s = onlineReducer(s, { type: 'message', message: { type: 'CHAT_HISTORY', messages: [msg(2), msg(3), msg(4)] }, receivedAt: 0 });
-    expect(s.chat.map((m) => m.id)).toEqual([2, 3, 4]);
+    s = on(s, { type: 'CHAT_HISTORY', messages: [msg(3), msg(5)] });
+    expect(ids(s.chat)).toEqual([3, 5]);
     // Chat-Fehler im Spiel: Hinweis, keine Trennung
-    s = onlineReducer(s, { type: 'message', message: { type: 'ERROR', code: 'CHAT_RATE_LIMITED' }, receivedAt: 0 });
-    expect(s).toMatchObject({ phase: 'joined', notice: 'CHAT_RATE_LIMITED' });
-    expect(onlineReducer(s, { type: 'connect', request: { url: 'ws://x', token: 't' } }).chat).toEqual([]);
+    s = on(s, { type: 'ERROR', code: 'DM_REFUSED' });
+    expect(s).toMatchObject({ phase: 'joined', notice: 'DM_REFUSED' });
+    // Meldungen nur für Admins
+    const report = { id: 1, at: 0, reporterId: 'a', reporterName: 'A', reportedId: 'b', reportedName: 'B', reason: 'x', context: [], handledAt: null };
+    expect(on(s, { type: 'ADMIN_CHAT_REPORTS', reports: [report], open: 1 }).adminChatReports).toEqual([]);
+    expect(on({ ...s, admin: true }, { type: 'ADMIN_CHAT_REPORTS', reports: [report], open: 1 })).toMatchObject({ adminChatReports: [report], adminChatReportsOpen: 1 });
+    const fresh = onlineReducer(s, { type: 'connect', request: { url: 'ws://x', token: 't' } });
+    expect(fresh).toMatchObject({ chat: [], chatRooms: [], chatBlocked: [], chatResult: null });
+  });
+});
+
+describe('Chat-Befehle', () => {
+  const players: ChatPlayer[] = [
+    { id: 'empire-01', name: 'Ich', isAI: false },
+    { id: 'empire-02', name: 'Liga von Sol', isAI: false },
+    { id: 'empire-03', name: 'Liga', isAI: false },
+    { id: 'empire-04', name: 'Nachtwache', isAI: false },
+    { id: 'empire-05', name: 'Nebelkrone', isAI: true },
+  ];
+  const parse = (input: string) => parseChatInput(input, players, 'empire-01');
+
+  it('normale Nachrichten und // für einen Schrägstrich am Anfang', () => {
+    expect(parse('Hallo /alle')).toEqual({ kind: 'send', text: 'Hallo /alle' });
+    expect(parse('//create ist ein Befehl')).toEqual({ kind: 'send', text: '/create ist ein Befehl' });
+  });
+
+  it('Räume', () => {
+    expect(parse('/create #Handel')).toEqual({ kind: 'create', room: '#Handel' });
+    expect(parse('/JOIN handel')).toEqual({ kind: 'join', room: 'handel' });
+    expect(parse('/leave')).toEqual({ kind: 'leave', room: null });
+    expect(parse('/leave handel')).toEqual({ kind: 'leave', room: 'handel' });
+    expect(parse('/create')).toEqual({ kind: 'error', error: 'usage', command: 'create' });
+    expect(parse('/join zwei Wörter')).toEqual({ kind: 'error', error: 'usage', command: 'join' });
+    expect(parse('/help')).toEqual({ kind: 'help' });
+    expect(parse('/tanz')).toEqual({ kind: 'error', error: 'unknown', command: 'tanz' });
+  });
+
+  it('Spieler: Anführungszeichen, ganzer Name mit Leerzeichen, eindeutiger Anfang', () => {
+    const sol = players[1]!;
+    const liga = players[2]!;
+    expect(parse('/msg "Liga von Sol" Hallo du')).toEqual({ kind: 'msg', target: sol, text: 'Hallo du' });
+    expect(parse('/msg Liga von Sol Hallo')).toEqual({ kind: 'msg', target: sol, text: 'Hallo' });
+    expect(parse('/msg liga Hallo')).toEqual({ kind: 'msg', target: liga, text: 'Hallo' });
+    expect(parse('/msg nacht')).toEqual({ kind: 'msg', target: players[3], text: '' });
+    expect(parse('/msg Li Hallo')).toEqual({ kind: 'error', error: 'ambiguous', name: 'Li' });
+    expect(parse('/msg Niemand Hallo')).toEqual({ kind: 'error', error: 'notFound', name: 'Niemand' });
+    expect(parse('/msg')).toEqual({ kind: 'error', error: 'usage', command: 'msg' });
+    expect(resolvePlayer('"Liga von Sol', players)).toEqual({ ok: true, player: sol, rest: '' });
+  });
+
+  it('nicht mit sich selbst, keine Direktnachrichten an KI-Imperien', () => {
+    expect(parse('/msg Ich Hallo')).toEqual({ kind: 'error', error: 'self', command: 'msg' });
+    expect(parse('/block ich')).toEqual({ kind: 'error', error: 'self', command: 'block' });
+    expect(parse('/msg Nebel Hallo')).toEqual({ kind: 'error', error: 'ai', command: 'msg' });
+    expect(parse('/report Nebel Spam')).toEqual({ kind: 'report', target: players[4], reason: 'Spam' });
+  });
+
+  it('Blockieren, Freigeben und Melden', () => {
+    expect(parse('/block Nachtwache')).toEqual({ kind: 'block', target: players[3] });
+    expect(parse('/unblock "Nachtwache"')).toEqual({ kind: 'unblock', target: players[3] });
+    expect(parse('/block Nachtwache sofort')).toEqual({ kind: 'error', error: 'usage', command: 'block' });
+    expect(parse('/report "Liga von Sol" beleidigt andere')).toEqual({ kind: 'report', target: players[1], reason: 'beleidigt andere' });
+    // ohne Grund öffnet die Ansicht das Meldeformular
+    expect(parse('/report Nachtwache')).toEqual({ kind: 'report', target: players[3], reason: '' });
   });
 });

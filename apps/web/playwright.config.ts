@@ -27,7 +27,13 @@ const ADMIN_HOSTILITY_FILE = join(DATA_DIR, `admin-hostility-${Date.now()}.db`);
 const CHAT_FILE = join(DATA_DIR, `chat-${Date.now()}.db`);
 const ADMIN_CHAT_FILE = join(DATA_DIR, `admin-chat-${Date.now()}.db`);
 /** Alle Browser-Tests registrieren sich von derselben Adresse */
-const RELAXED_ACCOUNT_LIMITS = { ACCOUNTS_PER_IP_PER_HOUR: '1000', LOGIN_ATTEMPTS_PER_IP_PER_HOUR: '1000', FEEDBACK_PER_IP_PER_HOUR: '1000' };
+// Alle Browser bzw. Seiten verbinden sich von 127.0.0.1; parallele Tests mit mehreren Spielern brauchen mehr als 10 Verbindungen
+const RELAXED_ACCOUNT_LIMITS = {
+  ACCOUNTS_PER_IP_PER_HOUR: '1000',
+  LOGIN_ATTEMPTS_PER_IP_PER_HOUR: '1000',
+  FEEDBACK_PER_IP_PER_HOUR: '1000',
+  MAX_CONNECTIONS_PER_IP: '50',
+};
 /** Testserver legen keine Sicherungen an (ihre Daten liegen ohnehin im temporären Ordner) */
 const NO_BACKUPS = { BACKUP_INTERVAL_MINUTES: '0' };
 
@@ -84,7 +90,7 @@ export default defineConfig({
         TICK_SECONDS: String(GAME_SERVER_TICK_SECONDS),
         DATA_FILE,
         AI_OPPONENTS: '3',
-        MAX_PLAYERS: '16',
+        MAX_PLAYERS: '32',
         SEED: '5',
         // Alle Browser-Tests treten von derselben Adresse bei
         NEW_EMPIRES_PER_IP_PER_HOUR: '100',

@@ -2,12 +2,13 @@
  * Nachrichtenprotokoll zwischen Client und Server (JSON über WebSocket).
  * Reine Typen und Strukturprüfung – keine Netzwerkbibliothek.
  */
+import { MAX_REPORT_REASON_LENGTH, parseChannel } from './chat';
 import { MAX_EMPIRE_NAME_LENGTH } from './constants';
 import { isHostileKind } from './hostility';
 import type { AdminAction, AdminEmpireChanges, AdminLogEntry, AdminView, EmpireId, HostileFilter, HostileLogEntry, PlayerAction, PlayerView, QueuedOrder, RaceId, ShipCounts, ValidationResult } from './types';
 
 /** Wird bei inkompatiblen Änderungen am Protokoll oder an der PlayerView erhöht. */
-export const PROTOCOL_VERSION = 13;
+export const PROTOCOL_VERSION = 14;
 
 /** Höchstens so viele Einträge liefert eine Abfrage des Protokolls der Angriffe und Spionage (auch der Standard). */
 export const HOSTILE_QUERY_MAX_LIMIT = 100;
@@ -17,13 +18,46 @@ export const MAX_CHAT_MESSAGE_LENGTH = 300;
 
 /** Eine Chatnachricht der Partie. Der Name kommt vom Server aus dem Spielstand. */
 export interface ChatMessage {
-  /** fortlaufend steigend je Partie */
+  /** fortlaufend steigend (über alle Kanäle) */
   id: number;
+  /** Kanal: `general`, `room:<schlüssel>` oder `dm:<a>:<b>` (siehe chat.ts) */
+  channel: string;
   empireId: EmpireId;
   name: string;
   text: string;
   /** Serverzeit in ms seit Epoche */
   sentAt: number;
+}
+
+/** Ein Raum, in dem der Spieler Mitglied ist. */
+export interface ChatRoomInfo {
+  key: string;
+  /** Name, wie er angelegt wurde */
+  name: string;
+  members: number;
+}
+
+/** Ein vom Spieler blockiertes Imperium mit seinem aktuellen Namen. */
+export interface ChatBlockedEmpire {
+  empireId: EmpireId;
+  name: string;
+}
+
+/** Meldung eines Spielers an die Spielleitung (nur Admins sehen sie). */
+export interface ChatReport {
+  id: number;
+  /** Serverzeit in ms seit Epoche */
+  at: number;
+  reporterId: EmpireId;
+  /** null, wenn das Konto des Melders inzwischen gelöscht ist */
+  reporterName: string | null;
+  reportedId: EmpireId;
+  reportedName: string;
+  reason: string;
+  /** die letzten Nachrichten des Gemeldeten, die der Melder sehen konnte (älteste zuerst) */
+  context: ChatMessage[];
+  /** Zeitpunkt, zu dem ein Admin sie erledigt hat; null = offen */
+  handledAt: number | null;
 }
 
 // ---------------------------------------------------------------------------
@@ -156,8 +190,8 @@ export type AccountRequestKind = 'changePassword' | 'exportData' | 'deleteAccoun
  * ohne Geheimnisse (keine Passwort- und Sitzungs-Hashes).
  */
 export interface AccountExport {
-  /** 2: mit Feedback (Phase 28) */
-  format: 2;
+  /** 2: mit Feedback (Phase 28); 3: Chat mit Kanälen, Räume, Blockierliste und Meldungen (Phase 36) */
+  format: 3;
   /** Serverzeit in ms seit Epoche */
   exportedAt: number;
   account: { username: string; createdAt: number };
@@ -165,8 +199,14 @@ export interface AccountExport {
   sessions: { createdAt: number; expiresAt: number; current: boolean }[];
   /** Imperium des Kontos in dieser Partie, so wie der Spieler es sieht */
   empire: PlayerView | null;
-  /** eigene Nachrichten im gespeicherten Chatverlauf */
+  /** eigene Nachrichten im gespeicherten Chatverlauf (alle Kanäle) */
   chat: ChatMessage[];
+  /** Räume, in denen das Imperium Mitglied ist */
+  chatRooms: string[];
+  /** vom Imperium blockierte Imperien */
+  chatBlocked: ChatBlockedEmpire[];
+  /** Meldungen, die das Imperium geschickt hat */
+  chatReports: { at: number; reportedName: string; reason: string }[];
   /** Einträge im Änderungsprotokoll der Spielleitung, die das Imperium betreffen oder von ihm stammen */
   adminLog: AdminLogEntry[];
   /** Feedback, das mit diesem Konto geschickt wurde */
@@ -195,8 +235,16 @@ export type ClientMessage =
   | { type: 'LOGOUT' }
   /** `action.empireId` wird vom Server durch das Imperium der Verbindung ersetzt. */
   | { type: 'ACTION'; requestId: number; action: PlayerAction }
-  /** Chatnachricht an alle Spieler der Partie; der Server bereinigt den Text. */
-  | { type: 'CHAT_SEND'; text: string }
+  /** Chatnachricht in einen Kanal (allgemein, Raum mit Mitgliedschaft, Direktnachricht); der Server bereinigt den Text. */
+  | { type: 'CHAT_SEND'; channel: string; text: string }
+  /** Raum anlegen, betreten oder verlassen. Antwort CHAT_RESULT, bei Erfolg auch CHAT_STATE (und CHAT_HISTORY des Raums). */
+  | { type: 'CHAT_ROOM'; requestId: number; op: ChatRoomOp; room: string }
+  /** Imperium blockieren oder freigeben. Antwort CHAT_RESULT und CHAT_STATE. */
+  | { type: 'CHAT_BLOCK'; requestId: number; empireId: EmpireId; block: boolean }
+  /** Imperium an die Spielleitung melden. Antwort CHAT_RESULT. */
+  | { type: 'CHAT_REPORT'; requestId: number; empireId: EmpireId; reason: string }
+  /** Admin: Meldung als erledigt markieren */
+  | { type: 'ADMIN_CHAT_REPORT_DONE'; id: number }
   /** Eingriff der Spielleitung; der Server prüft, ob die Verbindung Admin-Rechte hat. */
   | { type: 'ADMIN_ACTION'; requestId: number; action: AdminAction }
   /** Passwort ändern (angemeldet); alle anderen Sitzungen des Kontos enden. */
@@ -260,7 +308,29 @@ export type ProtocolErrorCode =
   /** Feedback leer, zu lang oder ohne gültige Art */
   | 'INVALID_FEEDBACK'
   /** zu viel Feedback von dieser Adresse oder insgesamt in der letzten Stunde */
-  | 'FEEDBACK_RATE_LIMITED';
+  | 'FEEDBACK_RATE_LIMITED'
+  /** Raumname ungültig (Länge, Zeichen) */
+  | 'INVALID_ROOM'
+  /** Raum mit diesem Namen gibt es schon (beim Anlegen) */
+  | 'ROOM_EXISTS'
+  /** Raum gibt es nicht (beim Betreten) */
+  | 'ROOM_NOT_FOUND'
+  /** schon in CHAT_ROOMS_PER_PLAYER Räumen */
+  | 'ROOM_LIMIT'
+  /** Kanal ungültig oder der Spieler ist kein Mitglied */
+  | 'NOT_IN_CHANNEL'
+  /** der Empfänger nimmt keine Direktnachrichten von diesem Spieler an (bewusst ohne Grund) */
+  | 'DM_REFUSED'
+  /** der Spieler hat den Empfänger selbst blockiert */
+  | 'TARGET_BLOCKED'
+  /** Imperium unbekannt oder der Spieler selbst */
+  | 'INVALID_TARGET'
+  /** Grund einer Meldung leer oder zu lang */
+  | 'INVALID_REPORT'
+  /** zu viele Meldungen in der letzten Stunde */
+  | 'REPORT_RATE_LIMITED';
+
+export type ChatRoomOp = 'create' | 'join' | 'leave';
 
 export type ServerMessage =
   | {
@@ -286,9 +356,18 @@ export type ServerMessage =
   | { type: 'STATE_UPDATE'; view: PlayerView }
   | { type: 'ACTION_RESULT'; requestId: number; result: ValidationResult }
   | { type: 'ERROR'; code: ProtocolErrorCode }
-  /** die letzten Nachrichten, direkt nach WELCOME (auch beim Wiederverbinden) */
-  | { type: 'CHAT_HISTORY'; messages: ChatMessage[] }
+  /**
+   * Chatverlauf: ohne `channel` direkt nach WELCOME die letzten Nachrichten aller sichtbaren Kanäle (ersetzt den Verlauf),
+   * mit `channel` nur dieser Kanal, z. B. nach dem Betreten eines Raums (wird ergänzt)
+   */
+  | { type: 'CHAT_HISTORY'; messages: ChatMessage[]; channel?: string }
   | { type: 'CHAT_MESSAGE'; message: ChatMessage }
+  /** eigene Räume und Blockierliste; nach WELCOME und nach jeder Änderung */
+  | { type: 'CHAT_STATE'; rooms: ChatRoomInfo[]; blocked: ChatBlockedEmpire[] }
+  /** Antwort auf CHAT_ROOM, CHAT_BLOCK und CHAT_REPORT; `channel` = betretener oder angelegter Raum */
+  | { type: 'CHAT_RESULT'; requestId: number; result: { ok: true; channel?: string } | { ok: false; code: ProtocolErrorCode } }
+  /** nur an Admins: Meldungen (neueste zuerst) und die Zahl offener (nach dem Beitritt und jeder Änderung) */
+  | { type: 'ADMIN_CHAT_REPORTS'; reports: ChatReport[]; open: number }
   /** nur an Admins: alle Imperien mit ihren Werten und das Änderungsprotokoll, älteste zuerst (nach dem Beitritt, jedem Tick und jeder Änderung) */
   | { type: 'ADMIN_STATE'; admin: AdminView; log: AdminLogEntry[] }
   | { type: 'ADMIN_RESULT'; requestId: number; result: ValidationResult }
@@ -452,11 +531,20 @@ export function normalizeEmpireName(name: string): string | null {
  * folgenden Text umdrehen könnten), Leerraum zusammengefasst, eine Zeile. null, wenn leer oder zu lang.
  */
 export function normalizeChatText(text: string): string | null {
+  return cleanLine(text, MAX_CHAT_MESSAGE_LENGTH);
+}
+
+/** Bereinigt den Grund einer Meldung wie eine Chatnachricht; null, wenn leer oder länger als MAX_REPORT_REASON_LENGTH. */
+export function normalizeReportReason(text: string): string | null {
+  return cleanLine(text, MAX_REPORT_REASON_LENGTH);
+}
+
+function cleanLine(text: string, maxLength: number): string | null {
   const cleaned = text
     .replace(/[\u0000-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-  if (cleaned.length === 0 || [...cleaned].length > MAX_CHAT_MESSAGE_LENGTH) return null;
+  if (cleaned.length === 0 || [...cleaned].length > maxLength) return null;
   return cleaned;
 }
 
@@ -523,7 +611,24 @@ export function parseClientMessage(value: unknown): ClientMessage | null {
     case 'DELETE_ACCOUNT':
       return isFiniteNumber(value.requestId) && isString(value.password) ? { type: 'DELETE_ACCOUNT', requestId: value.requestId, password: value.password } : null;
     case 'CHAT_SEND':
-      return isString(value.text) ? { type: 'CHAT_SEND', text: value.text } : null;
+      return isString(value.text) && isString(value.channel) && parseChannel(value.channel)
+        ? { type: 'CHAT_SEND', channel: value.channel, text: value.text }
+        : null;
+    case 'CHAT_ROOM':
+      // Den Raumnamen prüft der Server (eigener Fehlercode INVALID_ROOM)
+      return isFiniteNumber(value.requestId) && isString(value.room) && (value.op === 'create' || value.op === 'join' || value.op === 'leave')
+        ? { type: 'CHAT_ROOM', requestId: value.requestId, op: value.op, room: value.room }
+        : null;
+    case 'CHAT_BLOCK':
+      return isFiniteNumber(value.requestId) && isString(value.empireId) && typeof value.block === 'boolean'
+        ? { type: 'CHAT_BLOCK', requestId: value.requestId, empireId: value.empireId, block: value.block }
+        : null;
+    case 'CHAT_REPORT':
+      return isFiniteNumber(value.requestId) && isString(value.empireId) && isString(value.reason)
+        ? { type: 'CHAT_REPORT', requestId: value.requestId, empireId: value.empireId, reason: value.reason }
+        : null;
+    case 'ADMIN_CHAT_REPORT_DONE':
+      return isPositiveInt(value.id) ? { type: 'ADMIN_CHAT_REPORT_DONE', id: value.id } : null;
     case 'ADMIN_ACTION': {
       if (!isFiniteNumber(value.requestId)) return null;
       const action = parseAdminAction(value.action);
@@ -559,6 +664,6 @@ export function parseClientMessage(value: unknown): ClientMessage | null {
 /** Liest eine Server-Nachricht (Client-Seite); prüft nur den Typ, der Server gilt als vertrauenswürdig. */
 export function parseServerMessage(value: unknown): ServerMessage | null {
   if (!isRecord(value) || !isString(value.type)) return null;
-  const known = ['AUTH_OK', 'WELCOME', 'TICK_UPDATE', 'STATE_UPDATE', 'ACTION_RESULT', 'ERROR', 'CHAT_HISTORY', 'CHAT_MESSAGE', 'ADMIN_STATE', 'ADMIN_RESULT', 'ACCOUNT_RESULT', 'FEEDBACK_RESULT', 'ADMIN_FEEDBACK', 'ADMIN_HOSTILE_LOG'];
+  const known = ['AUTH_OK', 'WELCOME', 'TICK_UPDATE', 'STATE_UPDATE', 'ACTION_RESULT', 'ERROR', 'CHAT_HISTORY', 'CHAT_MESSAGE', 'CHAT_STATE', 'CHAT_RESULT', 'ADMIN_CHAT_REPORTS', 'ADMIN_STATE', 'ADMIN_RESULT', 'ACCOUNT_RESULT', 'FEEDBACK_RESULT', 'ADMIN_FEEDBACK', 'ADMIN_HOSTILE_LOG'];
   return known.includes(value.type) ? (value as unknown as ServerMessage) : null;
 }

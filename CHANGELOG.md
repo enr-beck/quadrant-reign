@@ -4,6 +4,27 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Every completed phase from [planning/plan.md](planning/plan.md) is a version `0.<phase>.0`. Smaller changes between two phases belong to the previous version. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.36.0] - 2026-12-07
+
+### Added
+- **Slash commands in the chat:** `/create`, `/join`, `/leave`, `/msg`, `/block`, `/unblock`, `/report` and `/help`. Players are named in quotes or by a unique start of their name; `//` sends a message that starts with a slash.
+- **Chat rooms**, open but hidden: anyone who knows the name can join, there is no list. A room's tab appears only after joining. Empty rooms are deleted with their messages. `CHAT_ROOMS_PER_PLAYER` (default 10) limits how many rooms a player is in.
+- **Direct messages** between two human players, each conversation in its own tab. Clicking a name in the chat opens a menu with direct message, block and report.
+- **Reports to the game masters** with a reason and the reported player's latest messages that the reporter could see. Admins see them in the admin view (with a counter on the tab) and mark them as done. `CHAT_REPORTS_PER_HOUR` (default 5) limits reports per player.
+- Unread counters per channel; read markers per channel stay in the browser.
+
+### Changed
+- **Blocking is stored on the server** and works on every device: the blocked player's messages are hidden everywhere, and they cannot send you direct messages. They only see a neutral message. The old browser-only block list is dropped without migration.
+- The server sends every player only what they may see: general chat, their rooms, their own direct messages, without messages from blocked players. `CHAT_HISTORY` now counts per channel.
+- Sending chat messages no longer writes the save file.
+- **Protocol 14:** chat messages have a channel (`general`, `room:<key>`, `dm:<a>:<b>`); new messages `CHAT_ROOM`, `CHAT_BLOCK`, `CHAT_REPORT`, `CHAT_RESULT`, `CHAT_STATE`, `ADMIN_CHAT_REPORTS`, `ADMIN_CHAT_REPORT_DONE`. Server and web interface must both be 0.36.0.
+- **Data download format 3** adds rooms, block list and own reports. Deleting an account removes its messages, room memberships and blocks in both directions; reports stay for the game masters without the reporter's name.
+
+### Technical
+- `chat.db` schema 2 (column `channel`, tables for rooms, members, blocks and reports); existing messages become general chat. Handled reports are pruned with old messages after `CHAT_KEEP_DAYS`.
+- `ChatService` (server) decides visibility and checks rooms, direct messages, blocks and report limits; channel names and room names live in `game-core/src/chat.ts`.
+- Browser test servers allow 50 connections per address and 32 players, since several tests run multi-player chats in parallel.
+
 ## [0.35.0] - 2026-12-07
 
 ### Changed

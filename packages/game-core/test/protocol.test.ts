@@ -18,7 +18,9 @@ import {
   normalizeFeedbackText,
   parseFeedbackContext,
   HOSTILE_QUERY_MAX_LIMIT,
+  normalizeReportReason,
 } from '../src/protocol';
+import { MAX_REPORT_REASON_LENGTH } from '../src/chat';
 import { createInitialState } from '../src/state';
 import type { PlayerAction } from '../src/types';
 
@@ -157,16 +159,58 @@ describe('normalizeEmpireName', () => {
 });
 
 describe('Chat', () => {
-  it('CHAT_SEND: nur der Text, unbekannte Felder fallen weg', () => {
-    expect(parseClientMessage({ type: 'CHAT_SEND', text: 'Hallo', empireId: 'empire-02' })).toEqual({ type: 'CHAT_SEND', text: 'Hallo' });
-    expect(parseClientMessage({ type: 'CHAT_SEND', text: 42 })).toBeNull();
+  it('CHAT_SEND: Kanal und Text, unbekannte Felder fallen weg', () => {
+    expect(parseClientMessage({ type: 'CHAT_SEND', channel: 'general', text: 'Hallo', empireId: 'empire-02' })).toEqual({
+      type: 'CHAT_SEND',
+      channel: 'general',
+      text: 'Hallo',
+    });
+    expect(parseClientMessage({ type: 'CHAT_SEND', channel: 'dm:empire-01:empire-02', text: 'Hi' })?.type).toBe('CHAT_SEND');
+    expect(parseClientMessage({ type: 'CHAT_SEND', channel: 'room:handel', text: 'Hi' })?.type).toBe('CHAT_SEND');
+    // ohne Kanal (Protokoll bis 13), mit unbekanntem oder falsch aufgebautem Kanal
+    expect(parseClientMessage({ type: 'CHAT_SEND', text: 'Hallo' })).toBeNull();
+    expect(parseClientMessage({ type: 'CHAT_SEND', channel: 'kanal', text: 'Hallo' })).toBeNull();
+    expect(parseClientMessage({ type: 'CHAT_SEND', channel: 'dm:empire-02:empire-01', text: 'Hallo' })).toBeNull();
+    expect(parseClientMessage({ type: 'CHAT_SEND', channel: 'room:Handel', text: 'Hallo' })).toBeNull();
+    expect(parseClientMessage({ type: 'CHAT_SEND', channel: 'general', text: 42 })).toBeNull();
     expect(parseClientMessage({ type: 'CHAT_SEND' })).toBeNull();
   });
 
+  it('Räume, Blockieren, Melden und erledigte Meldungen', () => {
+    expect(parseClientMessage({ type: 'CHAT_ROOM', requestId: 1, op: 'join', room: '#Handel' })).toEqual({
+      type: 'CHAT_ROOM',
+      requestId: 1,
+      op: 'join',
+      room: '#Handel',
+    });
+    expect(parseClientMessage({ type: 'CHAT_ROOM', requestId: 1, op: 'delete', room: 'x' })).toBeNull();
+    expect(parseClientMessage({ type: 'CHAT_ROOM', op: 'join', room: 'x' })).toBeNull();
+    expect(parseClientMessage({ type: 'CHAT_BLOCK', requestId: 2, empireId: 'empire-03', block: true })).toEqual({
+      type: 'CHAT_BLOCK',
+      requestId: 2,
+      empireId: 'empire-03',
+      block: true,
+    });
+    expect(parseClientMessage({ type: 'CHAT_BLOCK', requestId: 2, empireId: 'empire-03', block: 'ja' })).toBeNull();
+    expect(parseClientMessage({ type: 'CHAT_REPORT', requestId: 3, empireId: 'empire-03', reason: 'Beleidigung' })?.type).toBe('CHAT_REPORT');
+    expect(parseClientMessage({ type: 'CHAT_REPORT', requestId: 3, empireId: 'empire-03' })).toBeNull();
+    expect(parseClientMessage({ type: 'ADMIN_CHAT_REPORT_DONE', id: 4 })).toEqual({ type: 'ADMIN_CHAT_REPORT_DONE', id: 4 });
+    expect(parseClientMessage({ type: 'ADMIN_CHAT_REPORT_DONE', id: 0 })).toBeNull();
+  });
+
   it('Server-Nachrichten des Chats werden erkannt', () => {
-    const message = { id: 1, empireId: 'empire-01', name: 'Alpha', text: 'Hi', sentAt: 0 };
+    const message = { id: 1, channel: 'general', empireId: 'empire-01', name: 'Alpha', text: 'Hi', sentAt: 0 };
     expect(parseServerMessage({ type: 'CHAT_MESSAGE', message })).toEqual({ type: 'CHAT_MESSAGE', message });
-    expect(parseServerMessage({ type: 'CHAT_HISTORY', messages: [message] })?.type).toBe('CHAT_HISTORY');
+    for (const type of ['CHAT_HISTORY', 'CHAT_STATE', 'CHAT_RESULT', 'ADMIN_CHAT_REPORTS']) {
+      expect(parseServerMessage({ type })?.type).toBe(type);
+    }
+  });
+
+  it('Grund einer Meldung wird wie eine Chatnachricht bereinigt', () => {
+    expect(normalizeReportReason('  Spam\u202e im   Chat ')).toBe('Spam im Chat');
+    expect(normalizeReportReason('   ')).toBeNull();
+    expect(normalizeReportReason('x'.repeat(MAX_REPORT_REASON_LENGTH))).toHaveLength(MAX_REPORT_REASON_LENGTH);
+    expect(normalizeReportReason('x'.repeat(MAX_REPORT_REASON_LENGTH + 1))).toBeNull();
   });
 
   it('bereinigt Text: eine Zeile, ohne Steuerzeichen und Schreibrichtungs-Tricks', () => {

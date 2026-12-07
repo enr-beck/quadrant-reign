@@ -162,3 +162,36 @@ test('Admin: Angriffe & Spionage – Protokoll mit Täter und Ziel, anfliegende 
   await expect(page.getByLabel('Ziel')).toHaveValue(/empire-\d+/);
   await expect(page.locator('table.hostile-log').getByRole('row').filter({ hasText: actorName })).toBeVisible();
 });
+
+test('Admin: Chat-Meldung ansehen und als erledigt markieren', async ({ browser }) => {
+  const reporter = await (await browser.newContext()).newPage();
+  await joinAdminServer(reporter, 'Melderin');
+  const admin = await (await browser.newContext()).newPage();
+  await joinAdminServer(admin, 'Leitstelle');
+
+  // Die Leitstelle schreibt etwas, die Melderin meldet sie per Befehl
+  await tab(admin, 'Chat').click();
+  await admin.getByLabel('Nachricht', { exact: true }).fill('Etwas Unfreundliches');
+  await admin.getByLabel('Nachricht', { exact: true }).press('Enter');
+  await tab(reporter, 'Chat').click();
+  await expect(reporter.getByRole('log', { name: 'Chatnachrichten' })).toContainText('Etwas Unfreundliches');
+  await reporter.getByLabel('Nachricht', { exact: true }).fill('/report Leitstelle war unfreundlich');
+  await reporter.getByLabel('Nachricht', { exact: true }).press('Enter');
+  await expect(reporter.getByRole('status').filter({ hasText: 'Die Meldung über Leitstelle ist abgeschickt. Danke!' })).toBeVisible();
+
+  // Zähler am Admin-Reiter, Meldung mit Kontext
+  await expect(tab(admin, 'Admin').locator('.badge')).toHaveText('1');
+  await tab(admin, 'Admin').click();
+  const panel = admin.locator('.panel').filter({ has: admin.getByRole('heading', { name: 'Chat-Meldungen' }) });
+  await expect(panel).toContainText('Melderin meldet Leitstelle');
+  await expect(panel).toContainText('war unfreundlich');
+  await expect(panel.locator('.badge').first()).toHaveText('1 offen');
+  await panel.getByText(/Letzte sichtbare Nachrichten des Gemeldeten/).click();
+  await expect(panel).toContainText('Etwas Unfreundliches');
+  await admin.screenshot({ path: 'e2e-screenshots/66-admin-chat-meldungen.png', fullPage: true });
+  await panel.getByRole('button', { name: 'Erledigt' }).click();
+  await expect(panel.getByRole('button', { name: 'Erledigt' })).toHaveCount(0);
+  await expect(panel).toContainText('erledigt');
+  await expect(tab(admin, 'Admin').locator('.badge')).toHaveCount(0);
+  for (const page of [reporter, admin]) await page.context().close();
+});

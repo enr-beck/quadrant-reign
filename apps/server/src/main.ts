@@ -8,7 +8,7 @@
  * Statusabfrage: GET /health (JSON; HTTP 503, wenn der Tick hängt)
  * Umgebungsvariablen (Übersicht in planning/phase-06-server-security.md):
  *   Spiel:      PORT, HOST, TICK_SECONDS, DATA_FILE, AI_OPPONENTS, AI_PER_RACE, MAX_PLAYERS, SEED
- *   Chat:       CHAT_FILE, CHAT_KEEP_DAYS, CHAT_HISTORY (Nachrichten beim Beitritt)
+ *   Chat:       CHAT_FILE, CHAT_KEEP_DAYS, CHAT_HISTORY (Nachrichten je Kanal beim Beitritt), CHAT_ROOMS_PER_PLAYER, CHAT_REPORTS_PER_HOUR
  *   Konten:     ACCOUNTS_FILE, SESSION_DAYS
  *   Feedback:   FEEDBACK_FILE, FEEDBACK_PER_IP_PER_HOUR, FEEDBACK_PER_HOUR
  *   Protokoll:  HOSTILITY_FILE, HOSTILITY_KEEP_DAYS (Angriffe und Spionage für die Spielleitung)
@@ -79,7 +79,7 @@ async function main(): Promise<void> {
   const roomOptions: RoomOptions = {
     maxPlayers: config.maxPlayers,
     createToken: () => randomBytes(24).toString('base64url'),
-    chatHistory: config.chatHistory,
+    chatLimits: { history: config.chatHistory, roomsPerPlayer: config.chatRoomsPerPlayer, reportsPerHour: config.chatReportsPerHour },
     chat,
     adminLogSize: config.adminLogSize,
   };

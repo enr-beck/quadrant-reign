@@ -14,6 +14,7 @@ export * from './espionage';
 export * from './ai';
 export * from './view';
 export * from './protocol';
+export * from './chat';
 export * from './maxCount';
 export * from './ranking';
 export * from './research';

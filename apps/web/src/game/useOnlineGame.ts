@@ -27,16 +27,7 @@ import {
   type OnlineRecord,
   type OnlineState,
 } from './online';
-import {
-  blockEmpire,
-  EMPTY_CHAT_PREFS,
-  loadChatPrefs,
-  markChatSeen,
-  saveChatPrefs,
-  unblockEmpire,
-  unreadChat,
-  type ChatPrefs,
-} from './chat';
+import { EMPTY_CHAT_PREFS, loadChatPrefs, markChannelSeen, saveChatPrefs, totalUnread, unreadByChannel, type ChatPrefs } from './chat';
 import { browserStorage, type AccountApi, type AdminApi, type ChatApi, type GameApi } from './useGame';
 
 /** Ablehnungsgrund, wenn gerade keine Verbindung besteht (nur im Frontend). */
@@ -339,7 +330,7 @@ export function useOnlineGame(): OnlineController {
 
   const dismissNotice = useCallback(() => dispatchEvent({ type: 'dismissNotice' }), []);
 
-  // Chat: Blockierliste und Lesemarke je Server, im localStorage dieses Browsers
+  // Chat: Lesemarken je Server und Kanal, im localStorage dieses Browsers
   const serverUrl = state.request?.url ?? null;
   const [chatPrefs, setChatPrefs] = useState<ChatPrefs>(EMPTY_CHAT_PREFS);
   useEffect(() => {
@@ -358,11 +349,24 @@ export function useOnlineGame(): OnlineController {
     [serverUrl],
   );
 
-  const sendChat = useCallback((text: string): boolean => {
+  const sendChat = useCallback((channel: string, text: string): boolean => {
     const socket = socketRef.current;
     if (stateRef.current.phase !== 'joined' || !socket || socket.readyState !== WebSocket.OPEN) return false;
-    socket.send(JSON.stringify({ type: 'CHAT_SEND', text }));
+    socket.send(JSON.stringify({ type: 'CHAT_SEND', channel, text } satisfies ClientMessage));
     return true;
+  }, []);
+
+  /** Raum-, Blockier- und Meldebefehle: nur beigetreten und mit offener Verbindung. */
+  const sendChatRequest = useCallback((make: (requestId: number) => ClientMessage): number | null => {
+    const socket = socketRef.current;
+    if (stateRef.current.phase !== 'joined' || !socket || socket.readyState !== WebSocket.OPEN) return null;
+    requestIdRef.current += 1;
+    socket.send(JSON.stringify(make(requestIdRef.current)));
+    return requestIdRef.current;
+  }, []);
+
+  const markChatReportDone = useCallback((id: number) => {
+    send(socketRef.current, { type: 'ADMIN_CHAT_REPORT_DONE', id });
   }, []);
 
   const sendAdmin = useCallback((action: AdminAction): number | null => {
@@ -398,7 +402,7 @@ export function useOnlineGame(): OnlineController {
     [username, state.session, accountResult, sendAccount],
   );
 
-  const { admin: isAdmin, adminView, adminLog, adminResult, adminFeedback, adminFeedbackUnread, adminHostile } = state;
+  const { admin: isAdmin, adminView, adminLog, adminResult, adminFeedback, adminFeedbackUnread, adminHostile, adminChatReports, adminChatReportsOpen } = state;
   const admin = useMemo<AdminApi | null>(
     () =>
       isAdmin
@@ -409,25 +413,43 @@ export function useOnlineGame(): OnlineController {
             send: sendAdmin,
             feedback: { entries: adminFeedback, unread: adminFeedbackUnread, markRead: markFeedbackRead },
             hostile: { last: adminHostile, query: queryHostile },
+            chatReports: { entries: adminChatReports, open: adminChatReportsOpen, markDone: markChatReportDone },
           }
         : null,
-    [isAdmin, adminView, adminLog, adminResult, sendAdmin, adminFeedback, adminFeedbackUnread, markFeedbackRead, adminHostile, queryHostile],
+    [
+      isAdmin,
+      adminView,
+      adminLog,
+      adminResult,
+      sendAdmin,
+      adminFeedback,
+      adminFeedbackUnread,
+      markFeedbackRead,
+      adminHostile,
+      queryHostile,
+      adminChatReports,
+      adminChatReportsOpen,
+      markChatReportDone,
+    ],
   );
 
-  const chatMessages = state.chat;
-  const chatSelf = state.playerId;
-  const chat = useMemo<ChatApi>(
-    () => ({
+  const { chat: chatMessages, chatRooms, chatBlocked, chatResult, playerId: chatSelf } = state;
+  const chat = useMemo<ChatApi>(() => {
+    const unread = chatSelf ? unreadByChannel(chatMessages, chatPrefs, chatSelf) : {};
+    return {
       messages: chatMessages,
-      prefs: chatPrefs,
-      unread: chatSelf ? unreadChat(chatMessages, chatPrefs, chatSelf) : 0,
+      rooms: chatRooms,
+      blocked: chatBlocked,
+      unread,
+      unreadTotal: totalUnread(unread),
+      lastResult: chatResult,
       send: sendChat,
-      block: (empireId, name) => updateChatPrefs((p) => blockEmpire(p, empireId, name)),
-      unblock: (empireId) => updateChatPrefs((p) => unblockEmpire(p, empireId)),
-      markSeen: () => updateChatPrefs((p) => markChatSeen(p, chatMessages)),
-    }),
-    [chatMessages, chatPrefs, chatSelf, sendChat, updateChatPrefs],
-  );
+      room: (op, room) => sendChatRequest((requestId) => ({ type: 'CHAT_ROOM', requestId, op, room })),
+      block: (empireId, block) => sendChatRequest((requestId) => ({ type: 'CHAT_BLOCK', requestId, empireId, block })),
+      report: (empireId, reason) => sendChatRequest((requestId) => ({ type: 'CHAT_REPORT', requestId, empireId, reason })),
+      markSeen: (channel) => updateChatPrefs((p) => markChannelSeen(p, channel, chatMessages)),
+    };
+  }, [chatMessages, chatRooms, chatBlocked, chatResult, chatPrefs, chatSelf, sendChat, sendChatRequest, updateChatPrefs]);
 
   const live = state.phase === 'joined' || state.phase === 'reconnecting';
   const game = useMemo<GameApi | null>(

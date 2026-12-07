@@ -27,7 +27,7 @@ Gib deinem Imperium einen Namen und wähle eine von zehn Rassen. Jede Rasse hat 
 
 Alle Boni und Schiffe stehen weiter unten im Abschnitt „Rassen und ihre Schiffe“.
 
-Im Einzelspiel wählst du außerdem die Zahl der KI-Gegner und auf Wunsch einen Seed für eine wiederholbare Partie. *Online* tritt stattdessen einem gemeinsamen Spielserver bei. Dort meldest du dich mit einem Konto an (Benutzername und Passwort, keine E-Mail-Adresse) und spielst dein Imperium so auf jedem Gerät; im Reiter *Chat* schreibst du allen Spielern der Partie. Im Reiter *Konto* änderst du dein Passwort, lädst alle Daten herunter, die der Server zu dir speichert, oder löschst dein Konto. Dann übernimmt die KI dein Imperium unter einem KI-Namen, und deine Chatnachrichten werden entfernt.
+Im Einzelspiel wählst du außerdem die Zahl der KI-Gegner und auf Wunsch einen Seed für eine wiederholbare Partie. *Online* tritt stattdessen einem gemeinsamen Spielserver bei. Dort meldest du dich mit einem Konto an (Benutzername und Passwort, keine E-Mail-Adresse) und spielst dein Imperium so auf jedem Gerät; im Reiter *Chat* schreibst du allen Spielern der Partie, in eigenen Räumen (`/create`, `/join`) oder per Direktnachricht (`/msg` oder Klick auf einen Namen); `/help` zeigt alle Befehle. Wen du blockierst, dessen Nachrichten siehst du nicht mehr, und er kann dir nicht direkt schreiben; Verstöße meldest du an die Spielleitung. Im Reiter *Konto* änderst du dein Passwort, lädst alle Daten herunter, die der Server zu dir speichert, oder löschst dein Konto. Dann übernimmt die KI dein Imperium unter einem KI-Namen, und deine Chatnachrichten werden entfernt.
 
 ## Kommandozentrale
 

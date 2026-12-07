@@ -205,8 +205,9 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
   );
   const { View } = tabs.find((t) => t.id === tab) ?? tabs[0]!;
   const current = tabs.some((t) => t.id === tab) ? tab : tabs[0]!.id;
-  const chatUnread = game.online?.chat.unread ?? 0;
+  const chatUnread = game.online?.chat.unreadTotal ?? 0;
   const feedbackUnread = game.online?.admin?.feedback.unread ?? 0;
+  const reportsOpen = game.online?.admin?.chatReports.open ?? 0;
 
   return (
     <div className="app">
@@ -233,6 +234,11 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
               {t.id === 'admin' && feedbackUnread > 0 && (
                 <span className="badge" title={m.adminFeedback.unread(fmt(feedbackUnread))} aria-hidden="true">
                   {fmt(feedbackUnread)}
+                </span>
+              )}
+              {t.id === 'admin' && reportsOpen > 0 && (
+                <span className="badge" title={m.adminChatReports.open(fmt(reportsOpen))} aria-hidden="true">
+                  {fmt(reportsOpen)}
                 </span>
               )}
               {t.id === 'chat' && chatUnread > 0 && current !== 'chat' && (

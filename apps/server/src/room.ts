@@ -15,7 +15,6 @@ import {
   getAdminView,
   getPlayerView,
   migrateState,
-  normalizeChatText,
   normalizeEmpireName,
   RACE_IDS,
   RACES,
@@ -25,7 +24,6 @@ import {
   type AdminAction,
   type AdminLogEntry,
   type AdminView,
-  type ChatMessage,
   type EmpireId,
   type GameState,
   type PlayerAction,
@@ -37,7 +35,8 @@ import {
 } from '@quadrant-reign/game-core';
 import { randomUUID } from 'node:crypto';
 import { AdminLog, checkAdminLog, DEFAULT_ADMIN_LOG_SIZE } from './adminLog';
-import { ChatStore, DEFAULT_CHAT_HISTORY } from './chat';
+import { ChatStore } from './chat';
+import { ChatService, type ChatLimits } from './chatService';
 import { hashesEqual, hashToken } from './security';
 
 /**
@@ -68,8 +67,8 @@ export interface RoomOptions {
   maxPlayers: number;
   /** Erzeugt ein neues, schwer zu ratendes Token */
   createToken: () => string;
-  /** Nachrichten, die ein Spieler beim Beitritt bekommt (Standard DEFAULT_CHAT_HISTORY) */
-  chatHistory?: number;
+  /** Grenzen des Chats (Verlauf je Kanal, Räume je Spieler, Meldungen je Stunde); fehlende Werte nach Standard */
+  chatLimits?: Partial<ChatLimits>;
   /** Chat-Datenbank; ohne Angabe eine im Speicher (Tests) */
   chat?: ChatStore;
   /** gespeicherte Einträge im Änderungsprotokoll (Standard DEFAULT_ADMIN_LOG_SIZE) */
@@ -77,8 +76,6 @@ export interface RoomOptions {
 }
 
 export type AdminResult = { ok: true; entry: AdminLogEntry } | { ok: false; reason: string };
-
-export type ChatResult = { ok: true; message: ChatMessage } | { ok: false; code: ProtocolErrorCode };
 
 export type JoinResult =
   | {
@@ -110,7 +107,8 @@ export function aiPlayers(count: number): PlayerSetup[] {
 export class GameRoom {
   private gameState: GameState;
   private readonly players: PlayerRecord[];
-  private readonly chatStore: ChatStore;
+  /** Chat dieser Partie (Kanäle, Räume, Blockieren, Meldungen) */
+  readonly chat: ChatService;
   private readonly adminLogBook: AdminLog;
   /** Kennung der Partie; neu bei jeder neuen Partie, bleibt beim Laden erhalten */
   readonly matchId: string;
@@ -125,7 +123,15 @@ export class GameRoom {
     this.matchId = matchId;
     this.gameState = state;
     this.players = [...players];
-    this.chatStore = options.chat ?? ChatStore.open(':memory:');
+    this.chat = new ChatService(
+      options.chat ?? ChatStore.open(':memory:'),
+      matchId,
+      (id) => {
+        const empire = this.gameState.empires[id];
+        return empire ? { name: empire.name, isAI: empire.isAI } : null;
+      },
+      options.chatLimits,
+    );
     this.adminLogBook = new AdminLog(options.adminLogSize ?? DEFAULT_ADMIN_LOG_SIZE, adminLog);
   }
 
@@ -236,7 +242,7 @@ export class GameRoom {
 
   /**
    * Konto gelöscht: Das Imperium gehört niemandem mehr, die KI übernimmt es unter einem KI-Namen.
-   * Seine Chatnachrichten verschwinden, im Änderungsprotokoll steht der neue Name.
+   * Seine Chatnachrichten, Raummitgliedschaften und Blockierungen verschwinden, im Änderungsprotokoll steht der neue Name.
    * Gibt das freigegebene Imperium zurück (null, wenn das Konto keins hat).
    */
   releaseAccount(accountId: number): EmpireId | null {
@@ -245,7 +251,7 @@ export class GameRoom {
     const { empireId } = this.players[index]!;
     this.players.splice(index, 1);
     this.gameState = abandonEmpire(this.gameState, empireId);
-    this.chatStore.removeFrom(this.matchId, empireId);
+    this.chat.removeEmpire(empireId);
     this.adminLogBook.rename(empireId, this.gameState.empires[empireId]!.name);
     return empireId;
   }
@@ -260,10 +266,10 @@ export class GameRoom {
   }
 
   /** Spieldaten eines Imperiums für den Datenexport des Kontos. */
-  exportEmpire(empireId: EmpireId): { empire: PlayerView; chat: ChatMessage[]; adminLog: AdminLogEntry[] } {
+  exportEmpire(empireId: EmpireId): { empire: PlayerView; adminLog: AdminLogEntry[] } & ReturnType<ChatService['exportFor']> {
     return {
       empire: this.view(empireId),
-      chat: this.chatStore.fromEmpire(this.matchId, empireId),
+      ...this.chat.exportFor(empireId),
       adminLog: this.adminLogBook.entries().filter((e) => e.adminId === empireId || e.targetId === empireId),
     };
   }
@@ -310,18 +316,6 @@ export class GameRoom {
   /** Ein Spielzug: erst ziehen die KI-Imperien, dann wird der Tick berechnet. */
   tick(): void {
     this.gameState = advanceTick(runAiTurns(this.gameState));
-  }
-
-  /** Chatnachricht eines Spielers; Text bereinigt, Name aus dem Spielstand. */
-  chat(empireId: EmpireId, text: string, sentAt: number): ChatResult {
-    const clean = normalizeChatText(text);
-    const empire = this.gameState.empires[empireId];
-    if (!clean || !empire) return { ok: false, code: 'INVALID_CHAT' };
-    return { ok: true, message: this.chatStore.add(this.matchId, empireId, empire.name, clean, sentAt) };
-  }
-
-  chatHistory(): ChatMessage[] {
-    return this.chatStore.recent(this.matchId, this.options.chatHistory ?? DEFAULT_CHAT_HISTORY);
   }
 
   view(empireId: EmpireId): PlayerView {

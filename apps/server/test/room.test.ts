@@ -499,14 +499,18 @@ describe('GameRoom – Konto löschen', () => {
     const own = r.joinAccount(5, 'Mein Reich', 'terran');
     const other = r.joinAccount(6, 'Nachbar', 'nyxari');
     if (!own.ok || !other.ok) throw new Error('join');
-    r.chat(own.empireId, 'Hallo', 1);
-    r.chat(other.empireId, 'Servus', 2);
+    r.chat.send(own.empireId, 'general', 'Hallo', 1);
+    r.chat.send(other.empireId, 'general', 'Servus', 2);
+    r.chat.room(own.empireId, 'create', 'Bund', 2);
+    r.chat.room(other.empireId, 'join', 'Bund', 2);
+    r.chat.block(other.empireId, own.empireId, true, 2);
     r.adminAct(own.empireId, { type: 'ADMIN_SET_EMPIRE', targetId: other.empireId, changes: {}, deltas: { quadrants: 1 } }, 3);
     r.adminAct(other.empireId, { type: 'ADMIN_SET_EMPIRE', targetId: own.empireId, changes: {}, deltas: { quadrants: 1 } }, 4);
 
     const exported = r.exportEmpire(own.empireId);
     expect(exported.empire.self.name).toBe('Mein Reich');
     expect(exported.chat.map((m) => m.text)).toEqual(['Hallo']);
+    expect(exported.chatRooms).toEqual(['Bund']);
     expect(exported.adminLog).toHaveLength(2);
 
     expect(r.releaseAccount(5)).toBe(own.empireId);
@@ -515,7 +519,8 @@ describe('GameRoom – Konto löschen', () => {
     expect(empire.name).not.toBe('Mein Reich');
     expect(r.accountEmpire(5)).toBeNull();
     expect(r.playerIds()).toEqual([other.empireId]);
-    expect(r.chatHistory().map((m) => m.text)).toEqual(['Servus']);
+    expect(r.chat.history(other.empireId).map((m) => m.text)).toEqual(['Servus']);
+    expect(r.chat.state(other.empireId)).toEqual({ rooms: [{ key: 'bund', name: 'Bund', members: 1 }], blocked: [] });
     expect(JSON.stringify(r.snapshot())).not.toContain('Mein Reich');
     expect(r.adminLog().map((e) => [e.adminName, e.targetName])).toEqual([
       [empire.name, 'Nachbar'],

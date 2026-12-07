@@ -134,6 +134,16 @@ describe('zusammengesetzte Texte', () => {
       AUTH_PENDING: true,
       INVALID_FEEDBACK: true,
       FEEDBACK_RATE_LIMITED: true,
+      INVALID_ROOM: true,
+      ROOM_EXISTS: true,
+      ROOM_NOT_FOUND: true,
+      ROOM_LIMIT: true,
+      NOT_IN_CHANNEL: true,
+      DM_REFUSED: true,
+      TARGET_BLOCKED: true,
+      INVALID_TARGET: true,
+      INVALID_REPORT: true,
+      REPORT_RATE_LIMITED: true,
     };
     for (const code of Object.keys(codes)) {
       expect(codeText(DE, code)).not.toBe(code);

@@ -1,27 +1,67 @@
 /**
- * Chat einer Partie in SQLite (node:sqlite, CHAT_FILE). Kein Teil des Spielstands: jede Nachricht kennt
- * ihre Partie (matchId); beim Beitritt gehen die letzten CHAT_HISTORY Nachrichten an den Spieler.
+ * Chat einer Partie in SQLite (node:sqlite, CHAT_FILE). Kein Teil des Spielstands: jede Zeile kennt ihre Partie (matchId).
+ * Schema 2 (Phase 36): Nachrichten mit Kanal (allgemein, Raum, Direktnachricht), Räume mit Mitgliedern,
+ * Blockierungen je Imperium und Meldungen an die Spielleitung.
  * Bis Phase 34 stand der Chat in game.json; dieses Feld wird beim Laden ignoriert (nicht übernommen).
  */
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import type { ChatMessage, EmpireId } from '@quadrant-reign/game-core';
+import { CHAT_GENERAL, dmPartner, roomChannel, type ChatMessage, type ChatReport, type ChatRoomInfo, type EmpireId } from '@quadrant-reign/game-core';
 
-/** Standard für die Zahl der Nachrichten, die ein Spieler beim Beitritt bekommt (Serverkonfiguration CHAT_HISTORY). */
+/** Standard für die Zahl der Nachrichten je Kanal, die ein Spieler beim Beitritt bekommt (Serverkonfiguration CHAT_HISTORY). */
 export const DEFAULT_CHAT_HISTORY = 100;
 
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2;
 
-interface Row {
+interface MessageRow {
   id: number;
+  channel: string;
   empire_id: string;
   name: string;
   text: string;
   sent_at: number;
 }
 
-const toMessage = (r: Row): ChatMessage => ({ id: r.id, empireId: r.empire_id, name: r.name, text: r.text, sentAt: r.sent_at });
+interface ReportRow {
+  id: number;
+  created_at: number;
+  reporter_id: string;
+  reporter_name: string | null;
+  reported_id: string;
+  reported_name: string;
+  reason: string;
+  context: string;
+  handled_at: number | null;
+}
+
+const MESSAGE_COLUMNS = 'id, channel, empire_id, name, text, sent_at';
+const REPORT_COLUMNS = 'id, created_at, reporter_id, reporter_name, reported_id, reported_name, reason, context, handled_at';
+
+const toMessage = (r: MessageRow): ChatMessage => ({ id: r.id, channel: r.channel, empireId: r.empire_id, name: r.name, text: r.text, sentAt: r.sent_at });
+
+function toReport(r: ReportRow): ChatReport {
+  let context: ChatMessage[] = [];
+  try {
+    const parsed: unknown = JSON.parse(r.context);
+    if (Array.isArray(parsed)) context = parsed as ChatMessage[];
+  } catch {
+    // unlesbarer Kontext: Meldung trotzdem zeigen
+  }
+  return {
+    id: r.id,
+    at: r.created_at,
+    reporterId: r.reporter_id,
+    reporterName: r.reporter_name,
+    reportedId: r.reported_id,
+    reportedName: r.reported_name,
+    reason: r.reason,
+    context,
+    handledAt: r.handled_at,
+  };
+}
+
+export type JoinRoomResult = 'joined' | 'already' | 'not_found';
 
 export class ChatStore {
   private constructor(private readonly db: DatabaseSync) {
@@ -40,7 +80,52 @@ export class ChatStore {
         CREATE INDEX IF NOT EXISTS chat_match ON chat(match_id, id);
         CREATE INDEX IF NOT EXISTS chat_empire ON chat(match_id, empire_id);
         CREATE INDEX IF NOT EXISTS chat_sent ON chat(sent_at);
+      `);
+    }
+    if (version < 2) {
+      // Phase 36: Kanäle, Räume, Blockierungen, Meldungen; bisherige Nachrichten gehören zum allgemeinen Chat
+      db.exec(`
+        BEGIN;
+        ALTER TABLE chat ADD COLUMN channel TEXT NOT NULL DEFAULT '${CHAT_GENERAL}';
+        CREATE INDEX IF NOT EXISTS chat_channel ON chat(match_id, channel, id);
+        CREATE TABLE IF NOT EXISTS chat_rooms (
+          match_id TEXT NOT NULL,
+          room_key TEXT NOT NULL,
+          name TEXT NOT NULL,
+          created_by TEXT NOT NULL,
+          created_at INTEGER NOT NULL,
+          PRIMARY KEY (match_id, room_key)
+        );
+        CREATE TABLE IF NOT EXISTS chat_members (
+          match_id TEXT NOT NULL,
+          room_key TEXT NOT NULL,
+          empire_id TEXT NOT NULL,
+          joined_at INTEGER NOT NULL,
+          PRIMARY KEY (match_id, room_key, empire_id)
+        );
+        CREATE INDEX IF NOT EXISTS chat_members_empire ON chat_members(match_id, empire_id);
+        CREATE TABLE IF NOT EXISTS chat_blocks (
+          match_id TEXT NOT NULL,
+          blocker_id TEXT NOT NULL,
+          blocked_id TEXT NOT NULL,
+          created_at INTEGER NOT NULL,
+          PRIMARY KEY (match_id, blocker_id, blocked_id)
+        );
+        CREATE TABLE IF NOT EXISTS chat_reports (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          match_id TEXT NOT NULL,
+          created_at INTEGER NOT NULL,
+          reporter_id TEXT NOT NULL,
+          reporter_name TEXT,
+          reported_id TEXT NOT NULL,
+          reported_name TEXT NOT NULL,
+          reason TEXT NOT NULL,
+          context TEXT NOT NULL,
+          handled_at INTEGER
+        );
+        CREATE INDEX IF NOT EXISTS chat_reports_match ON chat_reports(match_id, id);
         PRAGMA user_version = ${SCHEMA_VERSION};
+        COMMIT;
       `);
     }
   }
@@ -57,28 +142,57 @@ export class ChatStore {
     this.db.close();
   }
 
-  /** Hängt eine (bereits bereinigte) Nachricht an. */
-  add(matchId: string, empireId: EmpireId, name: string, text: string, sentAt: number): ChatMessage {
-    const result = this.db.prepare('INSERT INTO chat (match_id, empire_id, name, text, sent_at) VALUES (?, ?, ?, ?, ?)').run(matchId, empireId, name, text, sentAt);
-    return { id: Number(result.lastInsertRowid), empireId, name, text, sentAt };
+  private transaction<T>(work: () => T): T {
+    this.db.exec('BEGIN');
+    try {
+      const result = work();
+      this.db.exec('COMMIT');
+      return result;
+    } catch (error) {
+      this.db.exec('ROLLBACK');
+      throw error;
+    }
   }
 
-  /** Die letzten `limit` Nachrichten der Partie, älteste zuerst. */
-  recent(matchId: string, limit: number): ChatMessage[] {
+  // --- Nachrichten -----------------------------------------------------------
+
+  /** Hängt eine (bereits bereinigte) Nachricht an. */
+  add(matchId: string, channel: string, empireId: EmpireId, name: string, text: string, sentAt: number): ChatMessage {
+    const result = this.db
+      .prepare('INSERT INTO chat (match_id, channel, empire_id, name, text, sent_at) VALUES (?, ?, ?, ?, ?, ?)')
+      .run(matchId, channel, empireId, name, text, sentAt);
+    return { id: Number(result.lastInsertRowid), channel, empireId, name, text, sentAt };
+  }
+
+  /** Die letzten `limit` Nachrichten eines Kanals, älteste zuerst. */
+  recent(matchId: string, channel: string, limit: number): ChatMessage[] {
     if (limit <= 0) return [];
-    const rows = this.db.prepare('SELECT id, empire_id, name, text, sent_at FROM chat WHERE match_id = ? ORDER BY id DESC LIMIT ?').all(matchId, limit) as unknown as Row[];
+    const rows = this.db
+      .prepare(`SELECT ${MESSAGE_COLUMNS} FROM chat WHERE match_id = ? AND channel = ? ORDER BY id DESC LIMIT ?`)
+      .all(matchId, channel, limit) as unknown as MessageRow[];
     return rows.reverse().map(toMessage);
+  }
+
+  /** Direktkanäle, an denen das Imperium beteiligt ist (mit mindestens einer Nachricht). */
+  dmChannels(matchId: string, empireId: EmpireId): string[] {
+    const rows = this.db.prepare("SELECT DISTINCT channel FROM chat WHERE match_id = ? AND channel LIKE 'dm:%'").all(matchId) as { channel: string }[];
+    return rows.map((r) => r.channel).filter((c) => dmPartner(c, empireId) !== null);
   }
 
   /** Alle gespeicherten Nachrichten eines Imperiums in der Partie, älteste zuerst (Datenexport). */
   fromEmpire(matchId: string, empireId: EmpireId): ChatMessage[] {
-    const rows = this.db.prepare('SELECT id, empire_id, name, text, sent_at FROM chat WHERE match_id = ? AND empire_id = ? ORDER BY id').all(matchId, empireId) as unknown as Row[];
+    const rows = this.db.prepare(`SELECT ${MESSAGE_COLUMNS} FROM chat WHERE match_id = ? AND empire_id = ? ORDER BY id`).all(matchId, empireId) as unknown as MessageRow[];
     return rows.map(toMessage);
   }
 
-  /** Entfernt alle Nachrichten eines Imperiums (Konto gelöscht); gibt die Zahl zurück. */
-  removeFrom(matchId: string, empireId: EmpireId): number {
-    return Number(this.db.prepare('DELETE FROM chat WHERE match_id = ? AND empire_id = ?').run(matchId, empireId).changes);
+  /** Die letzten Nachrichten eines Imperiums in den angegebenen Kanälen, älteste zuerst (Kontext einer Meldung). */
+  fromEmpireIn(matchId: string, empireId: EmpireId, channels: readonly string[], limit: number): ChatMessage[] {
+    if (channels.length === 0 || limit <= 0) return [];
+    const marks = channels.map(() => '?').join(', ');
+    const rows = this.db
+      .prepare(`SELECT ${MESSAGE_COLUMNS} FROM chat WHERE match_id = ? AND empire_id = ? AND channel IN (${marks}) ORDER BY id DESC LIMIT ?`)
+      .all(matchId, empireId, ...channels, limit) as unknown as MessageRow[];
+    return rows.reverse().map(toMessage);
   }
 
   count(matchId?: string): number {
@@ -88,8 +202,148 @@ export class ChatStore {
     return row.n;
   }
 
-  /** Löscht Nachrichten, die vor `before` geschickt wurden; gibt die Zahl zurück. */
+  // --- Räume -------------------------------------------------------------------
+
+  /** Legt einen Raum an und macht den Ersteller zum Mitglied; false, wenn es ihn schon gibt. */
+  createRoom(matchId: string, key: string, name: string, empireId: EmpireId, now: number): boolean {
+    return this.transaction(() => {
+      if (this.db.prepare('SELECT 1 FROM chat_rooms WHERE match_id = ? AND room_key = ?').get(matchId, key)) return false;
+      this.db.prepare('INSERT INTO chat_rooms (match_id, room_key, name, created_by, created_at) VALUES (?, ?, ?, ?, ?)').run(matchId, key, name, empireId, now);
+      this.db.prepare('INSERT INTO chat_members (match_id, room_key, empire_id, joined_at) VALUES (?, ?, ?, ?)').run(matchId, key, empireId, now);
+      return true;
+    });
+  }
+
+  joinRoom(matchId: string, key: string, empireId: EmpireId, now: number): JoinRoomResult {
+    if (!this.db.prepare('SELECT 1 FROM chat_rooms WHERE match_id = ? AND room_key = ?').get(matchId, key)) return 'not_found';
+    const result = this.db.prepare('INSERT OR IGNORE INTO chat_members (match_id, room_key, empire_id, joined_at) VALUES (?, ?, ?, ?)').run(matchId, key, empireId, now);
+    return Number(result.changes) > 0 ? 'joined' : 'already';
+  }
+
+  /**
+   * Verlässt einen Raum; false, wenn das Imperium kein Mitglied war. Ein leerer Raum wird samt Nachrichten
+   * gelöscht – sonst läse ein neuer Raum gleichen Namens den alten Verlauf.
+   */
+  leaveRoom(matchId: string, key: string, empireId: EmpireId): boolean {
+    return this.transaction(() => {
+      const result = this.db.prepare('DELETE FROM chat_members WHERE match_id = ? AND room_key = ? AND empire_id = ?').run(matchId, key, empireId);
+      if (Number(result.changes) === 0) return false;
+      this.deleteRoomIfEmpty(matchId, key);
+      return true;
+    });
+  }
+
+  private deleteRoomIfEmpty(matchId: string, key: string): void {
+    if (this.db.prepare('SELECT 1 FROM chat_members WHERE match_id = ? AND room_key = ?').get(matchId, key)) return;
+    this.db.prepare('DELETE FROM chat_rooms WHERE match_id = ? AND room_key = ?').run(matchId, key);
+    this.db.prepare('DELETE FROM chat WHERE match_id = ? AND channel = ?').run(matchId, roomChannel(key));
+  }
+
+  isMember(matchId: string, key: string, empireId: EmpireId): boolean {
+    return this.db.prepare('SELECT 1 FROM chat_members WHERE match_id = ? AND room_key = ? AND empire_id = ?').get(matchId, key, empireId) !== undefined;
+  }
+
+  /** Räume des Imperiums mit Mitgliederzahl, nach Name. */
+  roomsOf(matchId: string, empireId: EmpireId): ChatRoomInfo[] {
+    return this.db
+      .prepare(
+        `SELECT r.room_key AS key, r.name AS name, (SELECT count(*) FROM chat_members c WHERE c.match_id = r.match_id AND c.room_key = r.room_key) AS members
+         FROM chat_rooms r JOIN chat_members m ON m.match_id = r.match_id AND m.room_key = r.room_key
+         WHERE r.match_id = ? AND m.empire_id = ? ORDER BY r.room_key`,
+      )
+      .all(matchId, empireId) as unknown as ChatRoomInfo[];
+  }
+
+  /** Mitglieder eines Raums. */
+  members(matchId: string, key: string): EmpireId[] {
+    return (this.db.prepare('SELECT empire_id FROM chat_members WHERE match_id = ? AND room_key = ? ORDER BY joined_at').all(matchId, key) as { empire_id: string }[]).map(
+      (r) => r.empire_id,
+    );
+  }
+
+  // --- Blockieren ----------------------------------------------------------------
+
+  block(matchId: string, blocker: EmpireId, blocked: EmpireId, now: number): boolean {
+    const result = this.db.prepare('INSERT OR IGNORE INTO chat_blocks (match_id, blocker_id, blocked_id, created_at) VALUES (?, ?, ?, ?)').run(matchId, blocker, blocked, now);
+    return Number(result.changes) > 0;
+  }
+
+  unblock(matchId: string, blocker: EmpireId, blocked: EmpireId): boolean {
+    return Number(this.db.prepare('DELETE FROM chat_blocks WHERE match_id = ? AND blocker_id = ? AND blocked_id = ?').run(matchId, blocker, blocked).changes) > 0;
+  }
+
+  isBlocked(matchId: string, blocker: EmpireId, blocked: EmpireId): boolean {
+    return this.db.prepare('SELECT 1 FROM chat_blocks WHERE match_id = ? AND blocker_id = ? AND blocked_id = ?').get(matchId, blocker, blocked) !== undefined;
+  }
+
+  /** Von diesem Imperium blockierte Imperien, in der Reihenfolge des Blockierens. */
+  blockedBy(matchId: string, blocker: EmpireId): EmpireId[] {
+    return (this.db.prepare('SELECT blocked_id FROM chat_blocks WHERE match_id = ? AND blocker_id = ? ORDER BY created_at, blocked_id').all(matchId, blocker) as { blocked_id: string }[]).map(
+      (r) => r.blocked_id,
+    );
+  }
+
+  // --- Meldungen -------------------------------------------------------------------
+
+  addReport(
+    matchId: string,
+    report: { at: number; reporterId: EmpireId; reporterName: string; reportedId: EmpireId; reportedName: string; reason: string; context: ChatMessage[] },
+  ): number {
+    const result = this.db
+      .prepare(
+        'INSERT INTO chat_reports (match_id, created_at, reporter_id, reporter_name, reported_id, reported_name, reason, context) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+      )
+      .run(matchId, report.at, report.reporterId, report.reporterName, report.reportedId, report.reportedName, report.reason, JSON.stringify(report.context));
+    return Number(result.lastInsertRowid);
+  }
+
+  /** Meldungen der Partie, neueste zuerst. */
+  reports(matchId: string, limit: number): ChatReport[] {
+    return (this.db.prepare(`SELECT ${REPORT_COLUMNS} FROM chat_reports WHERE match_id = ? ORDER BY id DESC LIMIT ?`).all(matchId, limit) as unknown as ReportRow[]).map(toReport);
+  }
+
+  openReports(matchId: string): number {
+    return (this.db.prepare('SELECT count(*) AS n FROM chat_reports WHERE match_id = ? AND handled_at IS NULL').get(matchId) as { n: number }).n;
+  }
+
+  /** Meldungen eines Melders seit `since` (Grenze CHAT_REPORTS_PER_HOUR; übersteht ein Neuverbinden). */
+  reportsSince(matchId: string, reporterId: EmpireId, since: number): number {
+    return (this.db.prepare('SELECT count(*) AS n FROM chat_reports WHERE match_id = ? AND reporter_id = ? AND created_at >= ?').get(matchId, reporterId, since) as { n: number }).n;
+  }
+
+  /** Eigene Meldungen für den Datenexport, älteste zuerst. */
+  reportsBy(matchId: string, reporterId: EmpireId): { at: number; reportedName: string; reason: string }[] {
+    return this.db
+      .prepare('SELECT created_at AS at, reported_name AS reportedName, reason FROM chat_reports WHERE match_id = ? AND reporter_id = ? ORDER BY id')
+      .all(matchId, reporterId) as unknown as { at: number; reportedName: string; reason: string }[];
+  }
+
+  /** Markiert eine offene Meldung der Partie als erledigt; false, wenn es sie nicht gibt oder sie schon erledigt ist. */
+  markHandled(matchId: string, id: number, now: number): boolean {
+    return Number(this.db.prepare('UPDATE chat_reports SET handled_at = ? WHERE match_id = ? AND id = ? AND handled_at IS NULL').run(now, matchId, id).changes) > 0;
+  }
+
+  // --- Aufräumen ------------------------------------------------------------------------
+
+  /**
+   * Konto gelöscht: Nachrichten, Raummitgliedschaften (leere Räume verschwinden) und Blockierungen in beide Richtungen
+   * entfernen. Meldungen bleiben für die Spielleitung, ohne Namen des Melders.
+   */
+  removeEmpire(matchId: string, empireId: EmpireId): void {
+    this.transaction(() => {
+      this.db.prepare('DELETE FROM chat WHERE match_id = ? AND empire_id = ?').run(matchId, empireId);
+      const rooms = this.db.prepare('SELECT room_key FROM chat_members WHERE match_id = ? AND empire_id = ?').all(matchId, empireId) as { room_key: string }[];
+      this.db.prepare('DELETE FROM chat_members WHERE match_id = ? AND empire_id = ?').run(matchId, empireId);
+      for (const { room_key } of rooms) this.deleteRoomIfEmpty(matchId, room_key);
+      this.db.prepare('DELETE FROM chat_blocks WHERE match_id = ? AND (blocker_id = ? OR blocked_id = ?)').run(matchId, empireId, empireId);
+      this.db.prepare('UPDATE chat_reports SET reporter_name = NULL WHERE match_id = ? AND reporter_id = ?').run(matchId, empireId);
+    });
+  }
+
+  /** Löscht Nachrichten und erledigte Meldungen, die älter als `before` sind; gibt die Zahl der Nachrichten zurück. */
   prune(before: number): number {
-    return Number(this.db.prepare('DELETE FROM chat WHERE sent_at < ?').run(before).changes);
+    const removed = Number(this.db.prepare('DELETE FROM chat WHERE sent_at < ?').run(before).changes);
+    this.db.prepare('DELETE FROM chat_reports WHERE handled_at IS NOT NULL AND created_at < ?').run(before);
+    return removed;
   }
 }
