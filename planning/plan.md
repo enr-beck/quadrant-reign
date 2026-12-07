@@ -436,6 +436,13 @@ Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer
 - [ ] **Besprechen: abgewehrte Spionage – Anzahl der Spione anzeigen?** (Feedback #6). Soll das Opfer bei abgewehrter Spionage sehen, wie viele Spione geschickt und/oder getötet wurden? Abwägen: mehr Information für den Verteidiger vs. Geheimhaltung des Angreifers; Daten (`spiesSent`, `spiesLost`) liegen im `SpyReport` schon vor.
 - Feedback #1 war ein Test, keine Aufgabe.
 
+**L. Server-Daten aus `game.json` in SQLite (Stand 2026-12-07)**
+Messung am lokalen Spielstand (Tick 122, 22 Imperien): 496 KB, davon Ereignisse 246 KB (höchstens 100 je Imperium) und Imperiumsverlauf 189 KB (bis 1.000 Ticks je Imperium, hochgerechnet ≈ 1,5 MB). Speichern dauert ≈ 5 ms (Phase 29) – kein akuter Bedarf.
+- **Chat in eine eigene Datenbank** (wie Feedback): kein Teil von `game-core`, nur Anhängen. Erlaubt längeren Verlauf statt `CHAT_HISTORY` 100, Suche und später Melden/Moderation (siehe E). Gehört in Sicherungen und `restore` (mit `--game-only`: Chat der Partie gehört zum Spielstand – bei Beginn klären).
+- **Admin-Änderungsprotokoll in eine eigene Datenbank** (Muster wie `hostility.db` aus Phase 33): unbegrenzt bzw. mit Aufbewahrungsdauer statt `ADMIN_LOG_SIZE` 200, Filter in der Admin-Ansicht. Beim Start an den geladenen Spielstand angleichen (`matchId`).
+- **Beobachten: Imperiumsverlauf** – größter und am stärksten wachsender Teil. Erst auslagern, wenn Speichern spürbar langsam wird (Warnung über `SAVE_WARN_MS`): Tabelle `(Imperium, Tick, Werte)`, der Server nimmt den Verlauf nach jedem Tick aus dem State und setzt ihn für die Spielersicht wieder ein.
+- **Bewusst in `game.json`:** Kern des Spiels (Imperien, Flotten, Warteschlangen, Markt, PRNG, Tick – `advanceTick()` braucht den vollständigen deterministischen State, gespeichert atomar als Ganzes) und `players` (Konto → Imperium muss genau zum Spielstand passen, Grundlage von `restore --game-only`). Ereignisse bleiben im State; ein Berichtsarchiv in SQLite nur, falls Spieler ältere Berichte wollen.
+
 **Wartung & Betrieb (offen, Stand 2026-12-05)**
 - ~~**GitHub Actions anheben**~~ → erledigt 2026-12-05: checkout@v7, setup-node@v7, configure-pages@v6, upload-pages-artifact@v5, deploy-pages@v5 (jeweils neueste Hauptversion laut GitHub-Releases).
 - **Veröffentlichung nur per Versions-Tag** (2026-12-05): Der Pages-Workflow läuft nur bei Tags `v*` (und manuell). Ein Schritt prüft, dass der Tag zur Version in `package.json` passt. In der Umgebung `github-pages` sind Tags `v*` zum Veröffentlichen freigegeben.
