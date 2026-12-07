@@ -1008,6 +1008,12 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.35.0': {
+        title: 'Chat mit längerem Gedächtnis',
+        items: [
+          changed('Der Chat einer Online-Partie wird jetzt 90 Tage aufbewahrt statt nur die letzten 100 Nachrichten. Beim Betreten siehst du wie bisher die neuesten Nachrichten. Löschst du dein Konto, verschwinden alle deine Nachrichten; der Datenexport enthält sie vollständig.'),
+        ],
+      },
       '0.34.0': {
         title: 'Spielstände sicher zurückholen',
         items: [

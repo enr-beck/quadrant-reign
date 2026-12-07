@@ -4,6 +4,21 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Every completed phase from [planning/plan.md](planning/plan.md) is a version `0.<phase>.0`. Smaller changes between two phases belong to the previous version. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.35.0] - 2026-12-07
+
+### Changed
+- **Chat in its own SQLite database** (`CHAT_FILE`, default `data/chat.db`) instead of the save file. Every message belongs to its match (`matchId`), so a new game starts with an empty chat.
+  - Messages are kept for `CHAT_KEEP_DAYS` (default 90, `0` = forever) and pruned on start and every hour. Before, only the last 100 messages were kept.
+  - `CHAT_HISTORY` (default 100) is now only the number of newest messages sent to a player on joining.
+  - Deleting an account removes all its messages in the database, also when the server hands empires of deleted accounts to the AI on start. The data download contains all of the account's messages.
+- **The old chat is not taken over:** saves no longer contain `chat`; in older saves and backups the field is ignored when loading (the save format stays 2). The running match had no chat messages, so a one-time migration was left out.
+- **Backups:** `chat.db` is part of every backup set and of a full `npm run backup -- restore`. `--game-only` leaves the chat as it is, like accounts and feedback.
+- Protocol stays at version 13: server and web interface of 0.34.0 and 0.35.0 work together.
+
+### Technical
+- `ChatStore` (node:sqlite) replaces the in-memory `ChatLog`; `GameRoom` gets it via `RoomOptions.chat` (an in-memory database in tests).
+- Browser test servers and backup tests use a temporary `CHAT_FILE`.
+
 ## [0.34.0] - 2026-12-07
 
 ### Added

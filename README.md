@@ -87,7 +87,9 @@ The server is configured through environment variables. The full list is in [`ap
 | `ALLOWED_ORIGINS` | localhost only | allowed origins of the web page |
 | `TLS_CERT_FILE` / `TLS_KEY_FILE` | – | TLS in the server itself (`wss://`) |
 | `TRUST_PROXY` | `false` | take the client IP from `X-Forwarded-For` behind a reverse proxy |
-| `CHAT_HISTORY` | `100` | chat messages kept per game (sent to players when they join) |
+| `CHAT_FILE` | `data/chat.db` | SQLite database with the chat of the game |
+| `CHAT_KEEP_DAYS` | `90` | days chat messages are kept; `0` keeps them forever |
+| `CHAT_HISTORY` | `100` | newest chat messages sent to players when they join |
 | `CHAT_MESSAGES_PER_MINUTE` / `CHAT_BURST` | `12` / `4` | chat rate per connection |
 | `ADMIN_EMPIRES` | none | comma-separated empire ids (e.g. `empire-04`) whose players see the “Admin” tab and may change any empire |
 | `ADMIN_LOG_SIZE` | `200` | admin changes kept in the change log (saved with the game) |
@@ -141,7 +143,7 @@ The server records every attack and spy mission in `HOSTILITY_FILE`, including t
 
 The server backs up on start and then every `BACKUP_INTERVAL_MINUTES`. Each backup is a folder in `BACKUP_DIR` named after the time (UTC) and tick, e.g. `2026-12-06T04-30-00Z-tick1234`. It contains:
 - `game.json`: the game from memory
-- `accounts.db`, `feedback.db`, `hostility.db`: consistent copies of the databases
+- `accounts.db`, `feedback.db`, `hostility.db`, `chat.db`: consistent copies of the databases
 
 The newest `BACKUP_KEEP` sets are kept. Older sets are deleted, but only folders with this naming scheme: other files in the folder stay. Backups contain password and session hashes, so keep the folder as private as `data/`.
 
@@ -155,7 +157,7 @@ To restore a set, stop the server, then:
 ```sh
 npm run backup -- restore latest                  # the newest set
 npm run backup -- restore <name>                  # a set from the list
-npm run backup -- restore <name> --game-only      # only the game and the attack log; accounts and feedback stay current
+npm run backup -- restore <name> --game-only      # only the game and the attack log; accounts, feedback and chat stay current
 ```
 
 Then start the server again. Players lose everything that happened after the backup.

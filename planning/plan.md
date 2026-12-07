@@ -296,6 +296,12 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 - Vorher automatisch eine Sicherung des aktuellen Stands (`…-before-restore`, ohne Rotation); das Set wird erst geprüft, die Dateien erst kopiert und dann ersetzt, alte WAL-Dateien entfernt.
 - Standardmäßig das ganze Set, optional nur Spielstand und Angriffsprotokoll (`--game-only`), damit Konten aktuell bleiben. Imperien seither gelöschter Konten übernimmt beim Start die KI.
 
+### Phase 35: Chat in SQLite ✅ (abgeschlossen 2026-12-07)
+> Detailplan & Stand: [phase-35-chat-db.md](phase-35-chat-db.md). Wunsch des Users vom 2026-12-07 (Backlog L).
+
+- Chat der Partie in einer eigenen Datenbank (`CHAT_FILE`, Standard `data/chat.db`) statt im Spielstand; Aufbewahrung `CHAT_KEEP_DAYS` (Standard 90 Tage), beim Beitritt weiter die letzten `CHAT_HISTORY` Nachrichten.
+- `game.json` enthält keinen Chat mehr (altes Feld wird ignoriert, keine Übernahme); Sicherungen und `restore` kennen `chat.db` (`--game-only` lässt den Chat stehen).
+
 ### Premium-Account (Monetarisierung) – noch ohne Phasennummer
 > Wird erst sehr spät umgesetzt, wenn alles andere passt und regelmäßig Spieler da sind. Die Phasennummer und die Plan-Datei `phase-<nr>-premium.md` kommen erst bei Beginn dazu (Entscheidung des Users vom 2026-12-07).
 
@@ -438,7 +444,7 @@ Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer
 
 **L. Server-Daten aus `game.json` in SQLite (Stand 2026-12-07)**
 Messung am lokalen Spielstand (Tick 122, 22 Imperien): 496 KB, davon Ereignisse 246 KB (höchstens 100 je Imperium) und Imperiumsverlauf 189 KB (bis 1.000 Ticks je Imperium, hochgerechnet ≈ 1,5 MB). Speichern dauert ≈ 5 ms (Phase 29) – kein akuter Bedarf.
-- **Chat in eine eigene Datenbank** (wie Feedback): kein Teil von `game-core`, nur Anhängen. Erlaubt längeren Verlauf statt `CHAT_HISTORY` 100, Suche und später Melden/Moderation (siehe E). Gehört in Sicherungen und `restore` (mit `--game-only`: Chat der Partie gehört zum Spielstand – bei Beginn klären).
+- ~~**Chat in eine eigene Datenbank**~~ → umgesetzt als Phase 35 (wie Feedback): kein Teil von `game-core`, nur Anhängen. Erlaubt längeren Verlauf statt `CHAT_HISTORY` 100, Suche und später Melden/Moderation (siehe E). Gehört in Sicherungen und `restore` (mit `--game-only`: Chat der Partie gehört zum Spielstand – bei Beginn klären).
 - **Admin-Änderungsprotokoll in eine eigene Datenbank** (Muster wie `hostility.db` aus Phase 33): unbegrenzt bzw. mit Aufbewahrungsdauer statt `ADMIN_LOG_SIZE` 200, Filter in der Admin-Ansicht. Beim Start an den geladenen Spielstand angleichen (`matchId`).
 - **Beobachten: Imperiumsverlauf** – größter und am stärksten wachsender Teil. Erst auslagern, wenn Speichern spürbar langsam wird (Warnung über `SAVE_WARN_MS`): Tabelle `(Imperium, Tick, Werte)`, der Server nimmt den Verlauf nach jedem Tick aus dem State und setzt ihn für die Spielersicht wieder ein.
 - **Bewusst in `game.json`:** Kern des Spiels (Imperien, Flotten, Warteschlangen, Markt, PRNG, Tick – `advanceTick()` braucht den vollständigen deterministischen State, gespeichert atomar als Ganzes) und `players` (Konto → Imperium muss genau zum Spielstand passen, Grundlage von `restore --game-only`). Ereignisse bleiben im State; ein Berichtsarchiv in SQLite nur, falls Spieler ältere Berichte wollen.

@@ -972,6 +972,12 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.35.0': {
+        title: 'A chat with a longer memory',
+        items: [
+          changed('The chat of an online game is now kept for 90 days instead of only the last 100 messages. When you join, you still see the newest messages. If you delete your account, all your messages are removed; the data download contains all of them.'),
+        ],
+      },
       '0.34.0': {
         title: 'Restoring the game safely',
         items: [
