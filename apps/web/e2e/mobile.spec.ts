@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { E2E_PASSWORD, registerOnline } from './online-helpers';
-import { attackedSession, loadSession, REWOUND_SEEN_MARKER } from './fixtures';
+import { attackedSession, loadSession, marketSession, REWOUND_SEEN_MARKER } from './fixtures';
 
 /**
  * Smartphone-Ansicht (Projekt „mobile“ in playwright.config.ts: Chromium mit Pixel-7-Profil, Touch).
@@ -137,6 +137,18 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await expect(page.locator('.tag.revenge')).toBeVisible();
       await expectMobileLayout(page, width, 'Galaxie mit Racherecht');
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-30-racherecht.png`, fullPage: true });
+    });
+
+    test('Markt mit Angebotslisten passt auf den Bildschirm', async ({ page }) => {
+      await loadSession(page, marketSession());
+      await tab(page, 'Markt').tap();
+      await expect(page.getByTestId('book-sell')).toBeVisible();
+      await expectMobileLayout(page, width, 'Markt');
+      await page.getByRole('button', { name: 'Verkaufsangebote zu 4,20 übernehmen' }).tap();
+      await expect(page.getByLabel('Menge Titanium', { exact: true })).toHaveValue('2500');
+      await expect(page.getByTestId('market-preview')).toBeVisible();
+      await expectMobileLayout(page, width, 'Markt nach Übernehmen');
+      await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-37-markt.png`);
     });
 
     test('Startbildschirm passt auf den Bildschirm', async ({ page }) => {

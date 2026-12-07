@@ -308,6 +308,16 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 - Slash-Befehle im Chat; versteckte Räume (`/create`, `/join`, `/leave`), Reiter erst nach dem Beitritt.
 - Direktnachrichten; Blockieren auf dem Server (Nachrichten ausgeblendet, keine Direktnachrichten vom Blockierten); Melden an die Spielleitung mit Admin-Ansicht.
 
+### Phase 37: Markt mit Angeboten der Spieler (Orderbuch) ✅ (abgeschlossen 2026-12-07)
+> Detailplan & Stand: [phase-37-order-book.md](phase-37-order-book.md). Wunsch des Users vom 2026-12-07 (Backlog D).
+
+- Der Handel mit dem System zu einem gemeinsamen Kurs entfällt. Imperien stellen Kauf- und Verkaufsangebote (Titanium ↔ Credits) mit eigenem Preis ein.
+- Sortierte Liste aller Angebote: günstigste Verkäufer und meistbietende Käufer zuerst. Gleiche Preise stehen in einer Zeile mit der Anzahl der Anbieter, ohne Namen.
+- Handeln über ein Formular mit Menge und Preisgrenze: Es handelt sofort mit den besten Angeboten, der Rest wird auf Wunsch zum eigenen Angebot. Jede Preiszeile hat einen Knopf „Übernehmen“.
+- Preise nur innerhalb von ±50 % um den Durchschnittspreis (anfangs 4 Credits). 2 % Gebühr zahlt, wer ein Angebot annimmt.
+- Angebote werden beim Einstellen gedeckt (Ware wird reserviert). Höchstens 10 je Imperium, Laufzeit etwa 7 Tage.
+- Die KI handelt über Angebote mit und baut mehr Titanium-Minen. Alte Marktdaten werden nicht übernommen.
+
 ### Premium-Account (Monetarisierung) – noch ohne Phasennummer
 > Wird erst sehr spät umgesetzt, wenn alles andere passt und regelmäßig Spieler da sind. Die Phasennummer und die Plan-Datei `phase-<nr>-premium.md` kommen erst bei Beginn dazu (Entscheidung des Users vom 2026-12-07).
 
@@ -385,6 +395,7 @@ Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer
 
 **D. Markt** – erste Stufe (Tausch Credits ↔ Titanium gegen das System) umgesetzt als Phase 10.
 - Kursverlauf als Graph im Markt-Reiter – umgesetzt als Phase 12.
+- Handel zwischen Spielern über Kauf- und Verkaufsangebote (ersetzt den Handel mit dem System) – umgesetzt als Phase 37.
 - Später vielleicht Aktien bzw. Anteile an Imperien. Spieler handeln dabei untereinander, das braucht einen Online-Betrieb und Schutz gegen Missbrauch (Ressourcen an Zweitkonten verschieben).
 
 **E. Soziales (nach Phase 24)**

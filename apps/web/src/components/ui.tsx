@@ -96,6 +96,7 @@ export function CountInput({
   value,
   onChange,
   label,
+  min = 1,
 }: {
   game: GameApi;
   /** Aktion, deren Höchstanzahl gesucht wird (ihre count wird ignoriert) */
@@ -103,12 +104,14 @@ export function CountInput({
   value: number;
   onChange: (value: number) => void;
   label: string;
+  /** Mindestmenge der Aktion (z. B. am Markt) */
+  min?: number;
 }) {
   const { m, fmt } = useI18n();
-  const max = getMaxCount(game.check, action);
+  const max = getMaxCount(game.check, action, min);
   return (
     <span className="count-input">
-      <NumberInput label={label} value={value} min={1} onChange={onChange} />
+      <NumberInput label={label} value={value} min={min} onChange={onChange} />
       <button
         type="button"
         className="max"

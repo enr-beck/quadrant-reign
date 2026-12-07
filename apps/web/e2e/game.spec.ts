@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { loadSession, marketSession } from './fixtures';
 
 /** Startet ein neues Spiel mit festem Seed (reproduzierbar). */
 async function startGame(page: Page, race = 'Drakoniden', seed = '7') {
@@ -324,37 +325,43 @@ test('Hilfe: Themen und Suche', async ({ page }) => {
   await expect(topics).toHaveCount(0);
 });
 
-test('Markt: kaufen, verkaufen, Kursgrenze und Bericht', async ({ page }) => {
+test('Markt: Angebot einstellen, Preisgrenzen, zurückziehen, Kursgraph und Berichte', async ({ page }) => {
   await startGame(page);
   await tab(page, 'Markt').click();
-  const price = page.getByTestId('market-price');
-  await expect(price).toHaveText('4,00 Cr');
+  await expect(page.getByTestId('market-price')).toHaveText('4,00 Cr');
+  await expect(page.getByText('Erlaubte Preise: 2,00 bis 6,00 Credits')).toBeVisible();
   const num = async (label: string) => Number((await stat(page, label).innerText()).replace(/\D/g, ''));
+  const form = panel(page, 'Handeln');
+  const preview = page.getByTestId('market-preview');
 
-  // Kaufen: Vorschau mit Gebühr und Kurs danach (1.000 × 4,01 × 1,05 = 4.210,5 → 4.211)
-  const buy = page.locator('.panel').filter({ hasText: 'Titanium kaufen' });
-  await expect(page.getByTestId('quote-buy')).toHaveText('Du zahlst 4.211 Cr · Kurs danach 4,02');
-  const credits = await num('Credits');
+  // Ohne fremde Angebote: Kaufen ohne Rest geht nicht
+  await expect(form.getByRole('button', { name: 'Kaufen', exact: true }).first()).toHaveAttribute('aria-pressed', 'true');
+  await form.getByRole('button', { name: /Rest als Angebot einstellen/ }).click();
+  await expect(preview).toContainText('Kein passendes Angebot zum sofortigen Handel');
+  await expect(preview).toContainText('Ohne Angebot: 1.000 Titanium werden nicht gehandelt');
+  await expect(form.locator('.reason')).toHaveText('Kein passendes Angebot');
+  await form.getByRole('button', { name: /Rest als Angebot einstellen/ }).click();
+
+  // Verkaufsangebot: Titanium wird reserviert
+  await form.getByRole('button', { name: 'Verkaufen', exact: true }).first().click();
+  await form.getByLabel('Mindestpreis je Titanium').fill('7');
+  await expect(form.locator('.reason')).toHaveText('Preis außerhalb des erlaubten Bereichs');
+  await form.getByLabel('Mindestpreis je Titanium').fill('5,25');
+  await expect(preview).toContainText('Als Angebot: 1.000 Titanium zu 5,25 (reserviert 1.000 Ti)');
   const titanium = await num('Titanium');
-  await buy.getByRole('button', { name: 'Kaufen', exact: true }).click();
-  await expect(price).toHaveText('4,02 Cr');
-  await expect.poll(() => num('Credits')).toBe(credits - 4211);
-  await expect.poll(() => num('Titanium')).toBe(titanium + 1000);
+  await form.locator('.action').getByRole('button', { name: 'Verkaufen', exact: true }).click();
+  await expect.poll(() => num('Titanium')).toBe(titanium - 1000);
+  const own = page.getByTestId('own-orders');
+  await expect(own.getByRole('row').nth(1)).toContainText('Verkauf');
+  await expect(own.getByRole('row').nth(1)).toContainText('5,25');
+  await expect(own.getByRole('row').nth(1)).toContainText('1.000 Ti');
 
-  // Verkaufen: Max = gesamter Vorrat
-  const sell = page.locator('.panel').filter({ hasText: 'Titanium verkaufen' });
-  const all = await pickMax(sell, 'Titanium zum Verkaufen');
-  expect(all).toBe(titanium + 1000);
-  await expect(page.getByTestId('quote-sell')).toContainText('Du erhältst');
+  // Zurückziehen: Titanium zurück
+  await own.getByRole('button', { name: 'Verkaufsangebot zu 5,25 zurückziehen' }).click();
+  await expect(page.getByText('Du hast keine offenen Angebote.')).toBeVisible();
+  await expect.poll(() => num('Titanium')).toBe(titanium);
 
-  // Zu große Menge: Grund statt Preis, Knopf gesperrt
-  await buy.getByLabel('Titanium zum Kaufen', { exact: true }).fill('10000000');
-  await expect(page.getByTestId('quote-buy')).toHaveText('–');
-  await expect(buy.locator('.reason')).toContainText('Kurs würde seine Grenze');
-  await expect(buy.getByRole('button', { name: 'Kaufen', exact: true })).toBeDisabled();
-  await page.screenshot({ path: 'e2e-screenshots/09-markt.png', fullPage: true });
-
-  // Kursgraph: vor dem ersten Tick nur der Startpunkt, danach eine Linie mit Fadenkreuz und Tabelle
+  // Kursgraph: ohne Handel flach beim Durchschnittspreis, Tooltip und Tabelle
   const chart = page.locator('.price-chart');
   await expect(chart).toContainText('Der Verlauf füllt sich ab dem nächsten Tick.');
   await ticks(page, 3);
@@ -366,14 +373,55 @@ test('Markt: kaufen, verkaufen, Kursgrenze und Bericht', async ({ page }) => {
   await expect(chart.locator('.chart-tooltip')).toHaveText(/^Tick \d \d,\d\d Cr$/);
   await page.screenshot({ path: 'e2e-screenshots/11-kursgraph.png' });
   await page.mouse.move(0, 0);
-  await expect(chart.locator('.chart-tooltip')).toHaveCount(0);
   await chart.getByText('Werte als Tabelle').click();
   await expect(chart.locator('table tbody tr')).toHaveCount(4);
-  await expect(chart.locator('table tbody tr').first()).toContainText('3');
 
-  // Der Handel steht in den Berichten
+  // Berichte
   await tab(page, 'Berichte').click();
-  await expect(page.getByText('1.000 Titanium für 4.211 Credits gekauft – Kurs jetzt 4,02')).toBeVisible();
+  await expect(page.getByText('Verkaufsangebot über 1.000 Titanium zu 5,25 eingestellt')).toBeVisible();
+  await expect(page.getByText('Verkaufsangebot über 1.000 Titanium zu 5,25 zurückgezogen – 1.000 Ti zurück')).toBeVisible();
+});
+
+test('Markt: Angebotsliste zusammengefasst, Übernehmen und Teilkauf', async ({ page }) => {
+  await loadSession(page, marketSession());
+  await tab(page, 'Markt').click();
+  const num = async (label: string) => Number((await stat(page, label).innerText()).replace(/\D/g, ''));
+
+  // Gleiche Preise zusammengefasst, günstigste Verkäufer und höchste Käufer zuerst, ohne Namen
+  const sells = page.getByTestId('book-sell');
+  await expect(sells.getByRole('row').nth(1)).toHaveText(/4,20\s*2\.500\s*2/);
+  await expect(sells.getByRole('row').nth(2)).toHaveText(/4,50\s*800\s*1/);
+  const buys = page.getByTestId('book-buy');
+  await expect(buys.getByRole('row').nth(1)).toHaveText(/3,80\s*1\.200\s*1/);
+  await expect(buys.getByRole('row').nth(2)).toHaveText(/3,60\s*500\s*1/);
+  await expect(page.getByTestId('own-orders')).toContainText('5,00');
+  await page.screenshot({ path: 'e2e-screenshots/09-markt.png', fullPage: true });
+
+  // Übernehmen füllt das Formular: kaufen, ganze Menge der Zeile, ihr Preis
+  await sells.getByRole('button', { name: 'Verkaufsangebote zu 4,20 übernehmen' }).click();
+  const form = panel(page, 'Handeln');
+  await expect(form.getByRole('button', { name: 'Kaufen', exact: true }).first()).toHaveAttribute('aria-pressed', 'true');
+  await expect(form.getByLabel('Menge Titanium', { exact: true })).toHaveValue('2500');
+  await expect(form.getByLabel('Höchstpreis je Titanium')).toHaveValue('4,20');
+  await expect(page.getByTestId('market-preview')).toHaveText('Sofort: 2.500 Titanium für 10.500 Cr zzgl. 210 Cr Gebühr');
+
+  // Teilkauf: 1.000 zu 4,20 plus 2 % Gebühr
+  await form.getByLabel('Menge Titanium', { exact: true }).fill('1000');
+  const credits = await num('Credits');
+  const titanium = await num('Titanium');
+  await form.locator('.action').getByRole('button', { name: 'Kaufen', exact: true }).click();
+  await expect.poll(() => num('Credits')).toBe(credits - 4284);
+  await expect.poll(() => num('Titanium')).toBe(titanium + 1000);
+  await expect(sells.getByRole('row').nth(1)).toHaveText(/4,20\s*1\.500\s*2/);
+
+  // Verkaufen an den Meistbietenden über Übernehmen
+  await buys.getByRole('button', { name: 'Kaufgesuche zu 3,80 übernehmen' }).click();
+  await expect(form.getByRole('button', { name: 'Verkaufen', exact: true }).first()).toHaveAttribute('aria-pressed', 'true');
+  await expect(form.getByLabel('Mindestpreis je Titanium')).toHaveValue('3,80');
+  await expect(page.getByTestId('market-preview')).toHaveText('Sofort: 1.200 Titanium für 4.560 Cr abzgl. 92 Cr Gebühr');
+
+  await tab(page, 'Berichte').click();
+  await expect(page.getByText('1.000 Titanium für 4.200 Credits gekauft (zzgl. 84 Gebühr)')).toBeVisible();
 });
 
 test('Verlauf: Kennzahl wählen, Tooltip, Platz mit Platz 1 oben, Tabelle', async ({ page }) => {

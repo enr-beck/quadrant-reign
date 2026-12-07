@@ -4,6 +4,26 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Every completed phase from [planning/plan.md](planning/plan.md) is a version `0.<phase>.0`. Smaller changes between two phases belong to the previous version. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.37.0] - 2026-12-07
+
+### Changed
+- **The market is an order book of the empires** instead of a shared price against the system. The old mechanism (price moved by every trade, drifting back to the base price every tick) is gone.
+  - Players place buy or sell offers for titanium at their own price (credits per titanium with two decimals) and accept offers completely or in part.
+  - One form for both: side, amount and price limit. It trades at once with the cheapest sellers or the highest bidders (older offer first at equal prices), always at the waiting offer's price; the rest optionally becomes an own offer at the limit.
+  - The offer lists group equal prices and show the number of offers without names; "Take" fills the form with a row's side, price and amount. "My offers" shows remaining amount, reservation and expiry and can withdraw offers.
+  - Offers are covered: titanium (sell) or credits (buy) are reserved when placing and returned on withdrawal or expiry.
+  - Prices only within ±50% (`MARKET_PRICE_BAND`) of the average price, the amount-weighted average of all trades in the last 2,880 ticks (`MARKET_REFERENCE_TICKS`); 4 credits per titanium before the first trade.
+  - 2% fee (`MARKET_FEE`) only for whoever accepts a waiting offer. At most 10 open offers per empire, at least 100 titanium, offers expire after 20,160 ticks (about 7 days at 30-second ticks).
+  - Reports: own market action right away, fills of an offer summed up once per tick, withdrawal and expiry with the returned goods.
+  - The price chart shows the average trade price per tick (last price when nothing was traded) with the average price as reference line.
+- **AI:** trades through offers (at most one per side, near the average price with a margin per race, withdraws offers after 120 ticks, buys bargains). It offers titanium from twice its target instead of five times, and every AI profile builds 10 percentage points more titanium mines (fewer spaceports): without titanium from the system the AI hardly attacked anymore.
+- **Save version 12:** saves of version 11 are upgraded, the market starts empty; everything else stays.
+- **Protocol 15:** actions `PLACE_ORDER` and `CANCEL_ORDER` replace `TRADE`; the player view contains other empires' offers without owner. Server and web interface must both be 0.37.0.
+
+### Technical
+- Integer prices in hundredths; credits of a partial fill are the difference of two reservations, so all fills add up exactly to the reservation and only the fee removes credits.
+- `getMaxCount` takes a minimum amount; display helpers `getBookLevels`, `getMarketPriceSeries` and `getOrderExpiryTick` in `game-core`.
+
 ## [0.36.0] - 2026-12-07
 
 ### Added

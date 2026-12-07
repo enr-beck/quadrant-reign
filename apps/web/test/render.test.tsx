@@ -160,14 +160,15 @@ describe('Ansichten rendern ohne Fehler', () => {
   it('Markt: Kursgraph mit Linie, Grundkurs, Beschreibung und Tabelle', () => {
     const html = renderToStaticMarkup(<Market game={game} />);
     const { history } = game.view.market;
-    expect(history.length).toBeGreaterThan(1);
+    expect(history.titanium.length).toBeGreaterThan(1);
     expect(html).toMatch(/<path class="series" d="M[^"]+"/);
-    expect(html.match(/<path class="series" d="([^"]+)"/)![1]!.split(' ')).toHaveLength(history.length);
+    // ein Punkt je abgeschlossenem Tick plus der laufende Tick
+    expect(html.match(/<path class="series" d="([^"]+)"/)![1]!.split(' ')).toHaveLength(history.titanium.length + 1);
     expect(html).toContain('class="base"');
     expect(html).toMatch(/role="img" aria-label="Kursverlauf von Tick \d+ bis \d+: zwischen/);
     // Tabellenzeilen erst beim Aufklappen (bis zu 1.000 Werte)
     expect(html).toContain('<details class="chart-table"><summary>Werte als Tabelle</summary>');
-    expect(html).not.toContain('data-label="Schlusskurs"');
+    expect(html.match(/<details class="chart-table">.*?<\/details>/)![0]).not.toContain('<td');
   });
 
   it('Kommandozentrale: Verlauf mit Kennzahl-Auswahl, Punkte zuerst, Tabelle', () => {

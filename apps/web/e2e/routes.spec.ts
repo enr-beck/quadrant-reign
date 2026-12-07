@@ -33,7 +33,7 @@ test('Reiter haben eine eigene Adresse: Zurück-Taste und Neuladen', async ({ pa
   await page.goBack();
   await expect(page).toHaveURL(/#market$/);
   await expect(tab(page, 'Markt')).toHaveAttribute('aria-current', 'page');
-  await expect(page.getByText('Aktueller Kurs je Titanium:')).toBeVisible();
+  await expect(page.getByText('Durchschnittspreis je Titanium:')).toBeVisible();
   await page.goForward();
   await expect(tab(page, 'Galaxie')).toHaveAttribute('aria-current', 'page');
 

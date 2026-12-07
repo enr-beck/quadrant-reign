@@ -35,6 +35,27 @@ export function attackedSession() {
 }
 
 /**
+ * Spielstand zu Beginn mit Angeboten anderer Imperien am Markt und einem eigenen Verkaufsangebot:
+ * Verkauf 4,20 (1.500 + 1.000, zwei Anbieter) und 4,50 (800), Kauf 3,80 (1.200) und 3,60 (500), eigenes 1.000 zu 5,00.
+ */
+export function marketSession() {
+  const s = createSession({ playerName: 'E2E-Imperium', race: 'terran', opponents: 3, seed: 7 });
+  const me = s.playerId;
+  const [a, b] = Object.keys(s.state.empires).filter((id) => id !== me);
+  let state = s.state;
+  for (const id of [a!, b!]) state = updateEmpire(state, id, (e) => ({ ...e, resources: { credits: 100_000, titanium: 100_000 } }));
+  const order = (empireId: string, side: 'buy' | 'sell', count: number, priceCents: number) =>
+    applyAction(state, { type: 'PLACE_ORDER', empireId, side, count, priceCents, keepRest: true });
+  state = order(a!, 'sell', 1_500, 420);
+  state = order(b!, 'sell', 1_000, 420);
+  state = order(a!, 'sell', 800, 450);
+  state = order(b!, 'buy', 1_200, 380);
+  state = order(a!, 'buy', 500, 360);
+  state = order(me, 'sell', 1_000, 500);
+  return { ...s, state };
+}
+
+/**
  * Lädt eine Sitzung als Spielstand und öffnet das Spiel damit. `extra` legt weitere localStorage-Einträge
  * vor dem Start der App ab (z. B. eine Lesemarke), damit die App sie nicht vorher überschreibt.
  */

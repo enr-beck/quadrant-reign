@@ -188,9 +188,19 @@ export function updateEmpire(
 
 /**
  * Prüft die Version eines gelesenen Spielstands (z. B. aus localStorage oder Serverdatei).
- * Seit Version 11 (Phase 32: neue Rassen- und Schiffs-IDs) werden ältere Stände nicht mehr angehoben,
- * sondern verworfen; gibt dann null zurück. Prüft nicht die übrige Struktur.
+ * Version 11 wird angehoben: Der Markt (Phase 37: Angebote statt Systemkurs) startet leer, alte Handelsberichte
+ * entfallen; alles andere bleibt. Noch ältere Stände (vor Phase 32) werden verworfen; gibt dann null zurück.
+ * Prüft nicht die übrige Struktur.
  */
 export function migrateState(state: { version?: unknown; empires?: unknown }): GameState | null {
-  return state.version === STATE_VERSION ? (state as GameState) : null;
+  if (state.version === STATE_VERSION) return state as GameState;
+  if (state.version !== 11) return null;
+  const old = state as unknown as Omit<GameState, 'version' | 'market' | 'events'> & { events: { type: string }[] };
+  return {
+    ...old,
+    version: STATE_VERSION,
+    // Ereignistyp TRADE gibt es nicht mehr
+    events: old.events.filter((e) => e.type !== 'TRADE') as GameState['events'],
+    market: initialMarket(),
+  };
 }

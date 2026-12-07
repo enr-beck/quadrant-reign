@@ -173,7 +173,7 @@ function processQueues(state: GameState, empireId: EmpireId, pending: EventEntry
 
 /**
  * Rückt das Spiel um einen Tick vor und gibt einen neuen State zurück (Eingabe bleibt unverändert).
- * Reihenfolge: 1. Wirtschaft aller Imperien und Markterholung  2. Flotten aller Imperien  3. erfüllte Aufträge (sortierte IDs)
+ * Reihenfolge: 1. Wirtschaft aller Imperien, Tickende des Markts (Berichte, Verlauf, Ablauf)  2. Flotten aller Imperien  3. erfüllte Aufträge (sortierte IDs)
  * 4. Warteschlangen (sortierte IDs)  5. Messpunkt für den Verlauf jedes Imperiums.
  */
 export function advanceTick(state: GameState): GameState {
@@ -187,7 +187,7 @@ export function advanceTick(state: GameState): GameState {
     for (const payload of result.events) pending.push({ empireId: id, payload });
   }
 
-  let next: GameState = { ...state, tick: state.tick + 1, empires, market: closeMarketTick(state.market) };
+  let next: GameState = closeMarketTick({ ...state, tick: state.tick + 1, empires }, pending);
   for (const id of ids) {
     if (next.empires[id]!.fleets.length > 0) next = advanceFleets(next, id, pending);
   }

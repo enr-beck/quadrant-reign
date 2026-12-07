@@ -107,6 +107,44 @@ test('Online: auf Englisch spielen', async ({ browser }) => {
   await page.screenshot({ path: 'e2e-screenshots/43-online-englisch.png', fullPage: true });
 });
 
+test('Online: Handel zwischen zwei Spielern über die Angebotsliste', async ({ browser }) => {
+  const alpha = await joinOnline(browser, 'Handelshaus', 'Terraner');
+  const beta = await joinOnline(browser, 'Erzhändler', 'Nyxari');
+  const formOf = (page: Page) => page.locator('.panel', { has: page.getByRole('heading', { name: 'Handeln', exact: true }) });
+  const de = (n: number) => n.toLocaleString('de-DE');
+
+  // Alpha bietet hoch (nahe der Obergrenze des Preisbands), damit sein Kaufgesuch das höchste ist
+  await tab(alpha, 'Markt').click();
+  const band = await alpha.getByText(/^Erlaubte Preise:/).innerText();
+  const maxCents = Math.round(Number(band.match(/bis ([\d,]+)/)![1]!.replace(',', '.')) * 100);
+  const priceCents = Math.floor((maxCents * 14) / 15);
+  const price = (priceCents / 100).toFixed(2).replace('.', ',');
+  const alphaForm = formOf(alpha);
+  await alphaForm.getByLabel('Menge Titanium', { exact: true }).fill('200');
+  await alphaForm.getByLabel('Höchstpreis je Titanium').fill(price);
+  await alphaForm.locator('.action').getByRole('button', { name: 'Kaufen', exact: true }).click();
+  await expect(alpha.getByTestId('own-orders')).toContainText(price);
+
+  // Beta übernimmt das Kaufgesuch aus der Liste und verkauft
+  await tab(beta, 'Markt').click();
+  await beta.getByTestId('book-buy').getByRole('button', { name: `Kaufgesuche zu ${price} übernehmen` }).click();
+  const betaForm = formOf(beta);
+  await expect(betaForm.getByRole('button', { name: 'Verkaufen', exact: true }).first()).toHaveAttribute('aria-pressed', 'true');
+  await expect(betaForm.getByLabel('Menge Titanium', { exact: true })).toHaveValue('200');
+  await beta.screenshot({ path: 'e2e-screenshots/47-online-markt.png', fullPage: true });
+  await betaForm.locator('.action').getByRole('button', { name: 'Verkaufen', exact: true }).click();
+
+  const credits = 2 * priceCents; // 200 Titanium × Preis
+  const fee = Math.ceil(credits * 0.02);
+  await tab(beta, 'Berichte').click();
+  await expect(beta.getByText(`200 Titanium für ${de(credits)} Credits verkauft (abzgl. ${de(fee)} Gebühr)`)).toBeVisible();
+
+  // Alpha: Angebot erfüllt; der Bericht kommt zum Tickende
+  await expect(alpha.getByText('Du hast keine offenen Angebote.')).toBeVisible();
+  await tab(alpha, 'Berichte').click();
+  await expect(alpha.getByText(`Kaufgesuch zu ${price}: 200 Titanium gekauft für ${de(credits)} Credits, vollständig erfüllt`)).toBeVisible({ timeout: 15_000 });
+});
+
 test('Online: Chat zwischen zwei Spielern, ungelesen, Verlauf nach Neuladen', async ({ browser }) => {
   const alpha = await joinOnline(browser, 'Funkturm', 'Terraner');
   const beta = await joinOnline(browser, 'Nachtwache', 'Drakoniden');

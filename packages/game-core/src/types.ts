@@ -380,19 +380,71 @@ export interface MissionDef {
   reward: Resources;
 }
 
-/** Markt für Credits ↔ Titanium, gemeinsam für alle Imperien. */
-export interface MarketState {
-  /** Aktueller Mittelkurs: Credits je Titanium (vor Gebühr) */
-  price: number;
-  /** Schlusskurse der letzten Ticks (höchstens MARKET_HISTORY_TICKS), ältester zuerst; der letzte gehört zum aktuellen Tick */
-  history: number[];
-}
-
 /** buy = Titanium gegen Credits kaufen, sell = Titanium gegen Credits verkaufen */
 export type TradeSide = 'buy' | 'sell';
 
+/**
+ * Offenes Angebot am Markt. Die Ware ist reserviert: bei sell das restliche Titanium,
+ * bei buy die Credits für den Rest (getOrderReserve).
+ */
+export interface MarketOrder {
+  id: number;
+  empireId: EmpireId;
+  side: TradeSide;
+  /** Preis in Hundertstel Credits je Titanium */
+  priceCents: number;
+  /** noch offene Menge Titanium */
+  remaining: number;
+  createdTick: number;
+}
+
+/** Fremdes Angebot in der Spielersicht: ohne ID und Imperium. */
+export type MarketOffer = Pick<MarketOrder, 'side' | 'priceCents' | 'remaining'>;
+
+/** Gehandelte Menge und Credits (ohne Gebühr) je Tick, ältester zuerst. */
+export interface MarketHistory {
+  titanium: number[];
+  credits: number[];
+}
+
+/** Erfüllungen eines Angebots im laufenden Tick; werden zum Tickende als ein Bericht gemeldet. */
+export interface MarketPendingFill {
+  orderId: number;
+  empireId: EmpireId;
+  side: TradeSide;
+  priceCents: number;
+  titanium: number;
+  credits: number;
+}
+
+/** Markt für Credits ↔ Titanium, gemeinsam für alle Imperien. */
+export interface MarketState {
+  /** offene Angebote in Reihenfolge des Einstellens */
+  orders: MarketOrder[];
+  nextOrderId: number;
+  /** Durchschnittspreis (Credits je Titanium) der letzten MARKET_REFERENCE_TICKS Ticks; ohne Handel der letzte gültige Wert */
+  referencePrice: number;
+  /** abgeschlossene Ticks, höchstens max(MARKET_REFERENCE_TICKS, MARKET_HISTORY_TICKS) */
+  history: MarketHistory;
+  /** Handel im laufenden Tick */
+  current: { titanium: number; credits: number };
+  pendingFills: MarketPendingFill[];
+}
+
+/** Markt aus Sicht eines Imperiums: fremde Angebote ohne Herkunft, eigene vollständig. */
+export interface MarketView {
+  referencePrice: number;
+  /** die letzten MARKET_HISTORY_TICKS abgeschlossenen Ticks */
+  history: MarketHistory;
+  current: { titanium: number; credits: number };
+  /** Angebote anderer Imperien je Seite in Vorrangfolge (bester Preis, dann ältestes zuerst) */
+  offers: MarketOffer[];
+  /** eigene offene Angebote */
+  ownOrders: MarketOrder[];
+}
+
 export interface GameState {
-  version: 11;
+  version: 12;
   tick: number;
   rng: RngState;
   empires: Record<EmpireId, Empire>;
@@ -428,7 +480,7 @@ export interface PlayerView {
   /** alle Imperien inkl. des eigenen */
   empires: Record<EmpireId, PublicEmpire>;
   events: GameEvent[];
-  market: MarketState;
+  market: MarketView;
 }
 
 // ---------------------------------------------------------------------------
@@ -443,8 +495,13 @@ export type PlayerAction =
   | { type: 'START_RESEARCH'; empireId: EmpireId; research: ResearchId }
   | { type: 'LAUNCH_ATTACK'; empireId: EmpireId; targetId: EmpireId; ships: ShipCounts }
   | { type: 'SPY'; empireId: EmpireId; targetId: EmpireId; mission: SpyMission; spies: number }
-  /** count = Menge Titanium */
-  | { type: 'TRADE'; empireId: EmpireId; side: TradeSide; count: number }
+  /**
+   * Kaufen/Verkaufen von count Titanium bis zur Preisgrenze priceCents (Hundertstel Credits je Titanium):
+   * handelt sofort mit den besten fremden Angeboten; der Rest wird bei keepRest zum eigenen Angebot, sonst verworfen.
+   */
+  | { type: 'PLACE_ORDER'; empireId: EmpireId; side: TradeSide; count: number; priceCents: number; keepRest: boolean }
+  /** Eigenes offenes Angebot zurückziehen; die Reservierung kommt zurück */
+  | { type: 'CANCEL_ORDER'; empireId: EmpireId; orderId: number }
   /** Auftrag ans Ende seiner Warteschlange stellen */
   | { type: 'QUEUE_ADD'; empireId: EmpireId; order: QueuedOrder }
   | { type: 'QUEUE_REMOVE'; empireId: EmpireId; entryId: number }
@@ -525,8 +582,15 @@ export type GameEventPayload =
   | { type: 'SPY_INCIDENT'; mission: SpyMission; success: boolean; attackerId: EmpireId | null; stolen?: Resources; destroyed?: ShipCounts }
   /** Auftrag erfüllt, Belohnung gutgeschrieben */
   | { type: 'MISSION_COMPLETED'; mission: MissionId; reward: Resources }
-  /** Handel am Markt: titanium gekauft/verkauft für credits (inkl. Gebühr); price = Kurs danach */
-  | { type: 'TRADE'; side: TradeSide; titanium: number; credits: number; price: number }
+  /**
+   * Eigene Marktaktion: titanium sofort gehandelt für credits (ohne Gebühr), dazu fee;
+   * placed = als Angebot eingestellter Rest zum Preis priceCents (0 = keiner)
+   */
+  | { type: 'MARKET_TRADE'; side: TradeSide; titanium: number; credits: number; fee: number; placed: number; priceCents: number }
+  /** Eigenes Angebot wurde in diesem Tick (teilweise) erfüllt; remaining = danach noch offen */
+  | { type: 'MARKET_FILL'; orderId: number; side: TradeSide; priceCents: number; titanium: number; credits: number; remaining: number }
+  /** Eigenes Angebot abgelaufen bzw. zurückgezogen; refund = zurückgegebene Reservierung */
+  | { type: 'MARKET_EXPIRED' | 'MARKET_CANCELLED'; orderId: number; side: TradeSide; priceCents: number; remaining: number; refund: Resources }
   /** Die Spielleitung (Admin) hat Werte des Imperiums gesetzt; changes = neue Werte */
   | { type: 'ADMIN_ADJUSTED'; changes: AdminEmpireChanges }
   /** Warteschlange hat einen Auftrag gestartet und bezahlt (Quadranten melden QUADRANTS_ANNEXED) */
@@ -678,6 +742,8 @@ export interface AiProfile {
   shipBudgetShare: number;
   /** Anteil der frei verfügbaren Credits, der pro Zug in neue Quadranten fließt */
   annexBudgetShare: number;
+  /** Abstand zum Durchschnittspreis bei eigenen Angeboten (0,05 = Kaufgesuche 5 % darüber, Verkaufsangebote 5 % darunter) */
+  marketMargin: number;
   /** Wahrscheinlichkeit pro Tick, eine Spionagemission zu starten */
   spyChancePerTick: number;
   /** Wahrscheinlichkeit pro Tick, einen Angriff zu prüfen */

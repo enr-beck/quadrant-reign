@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { getBuildingCost, NEWBIE_PROTECTION_TICKS, STATE_VERSION } from '@quadrant-reign/game-core';
+import { getBuildingCost, initialMarket, NEWBIE_PROTECTION_TICKS, STATE_VERSION } from '@quadrant-reign/game-core';
 import { readConfig, DEFAULT_CONFIG } from '../src/config';
 import { aiPlayers, checkSnapshot, GameRoom, SNAPSHOT_FORMAT, type RoomOptions } from '../src/room';
 import { hashToken } from '../src/security';
@@ -248,12 +248,26 @@ describe('Speichern und Laden', () => {
     expect(loadSnapshot(file).status).toBe('incompatible');
   });
 
-  it('verwirft Spielstände älterer Versionen (seit Phase 32 kein Anheben mehr)', () => {
+  it('verwirft Spielstände vor Version 11 (seit Phase 32 kein Anheben mehr)', () => {
     const file = tempFile();
     const snap = room().snapshot();
     saveSnapshot(file, snap); // legt das Verzeichnis an
-    writeFileSync(file, JSON.stringify({ ...snap, state: { ...snap.state, version: STATE_VERSION - 1 } }));
+    writeFileSync(file, JSON.stringify({ ...snap, state: { ...snap.state, version: 10 } }));
     expect(loadSnapshot(file).status).toBe('incompatible');
+  });
+
+  it('hebt Version 11 an: Markt startet leer (Phase 37), der Rest bleibt', () => {
+    const file = tempFile();
+    const snap = room().snapshot();
+    saveSnapshot(file, snap);
+    const { market: _market, ...rest } = snap.state;
+    writeFileSync(file, JSON.stringify({ ...snap, state: { ...rest, version: 11, market: { price: 5, history: [5] } } }));
+    const loaded = loadSnapshot(file);
+    expect(loaded.status).toBe('ok');
+    if (loaded.status !== 'ok') return;
+    expect(loaded.snapshot.state.version).toBe(STATE_VERSION);
+    expect(loaded.snapshot.state.market).toEqual(initialMarket());
+    expect(loaded.snapshot.state.empires).toEqual(snap.state.empires);
   });
 
   it('setAsideSnapshot verschiebt die alte Datei', () => {

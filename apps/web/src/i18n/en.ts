@@ -1,4 +1,5 @@
 /** English texts – must match the structure of de.ts (checked by the type checker). */
+import type { TradeSide } from '@quadrant-reign/game-core';
 import type { HelpValues, Messages } from './de';
 import { added, changed, fixed, type NewsKind } from './newsItems';
 
@@ -199,7 +200,12 @@ export const en: Messages = {
     NOT_ENOUGH_SHIPS: 'Not enough ships in the home sector',
     UNKNOWN_SPY_MISSION: 'Unknown mission',
     UNKNOWN_TRADE_SIDE: 'Unknown trade type',
-    MARKET_PRICE_LIMIT: 'Amount too large – the price would exceed its limit',
+    INVALID_PRICE: 'Invalid price',
+    MARKET_PRICE_OUT_OF_BAND: 'Price outside the allowed range',
+    MARKET_ORDER_TOO_SMALL: 'Amount below the minimum',
+    MARKET_NO_MATCH: 'No matching offer',
+    MARKET_TOO_MANY_ORDERS: 'Too many open offers',
+    MARKET_ORDER_NOT_FOUND: 'Offer not found',
     NOT_ENOUGH_SPIES: 'Not enough spy ships',
     NO_SPY_ACTIONS_LEFT: 'No spy actions left this tick',
     INVALID_VALUE: 'Whole numbers from 0 (quadrants from 1) up to 1 trillion only',
@@ -265,8 +271,13 @@ export const en: Messages = {
     demolished: (n: N, building: string) => `Demolished ${n}× ${building}`,
     completed: (n: N, what: string) => `${n}× ${what} completed`,
     researchCompleted: (research: string, level: N) => `${research} reached level ${level}`,
-    tradeBought: (titanium: N, credits: N, price: N) => `Bought ${titanium} titanium for ${credits} credits – price now ${price}`,
-    tradeSold: (titanium: N, credits: N, price: N) => `Sold ${titanium} titanium for ${credits} credits – price now ${price}`,
+    marketBought: (titanium: N, credits: N, fee: N) => `Bought ${titanium} titanium for ${credits} credits (plus ${fee} fee)`,
+    marketSold: (titanium: N, credits: N, fee: N) => `Sold ${titanium} titanium for ${credits} credits (minus ${fee} fee)`,
+    marketPlaced: (side: TradeSide, titanium: N, price: N) => `Placed ${side === 'buy' ? 'buy order' : 'sell offer'} for ${titanium} titanium at ${price}`,
+    marketFill: (side: TradeSide, titanium: N, price: N, credits: N, remaining: N | null) =>
+      `${side === 'buy' ? 'Buy order' : 'Sell offer'} at ${price}: ${side === 'buy' ? 'bought' : 'sold'} ${titanium} titanium for ${credits} credits${remaining === null ? ', completely filled' : `, ${remaining} still open`}`,
+    marketEnded: (ended: 'expired' | 'cancelled', side: TradeSide, titanium: N, price: N, refund: string) =>
+      `${side === 'buy' ? 'Buy order' : 'Sell offer'} for ${titanium} titanium at ${price} ${ended === 'expired' ? 'expired' : 'withdrawn'} – ${refund} returned`,
     fleetLaunched: (id: N, target: string, tick: N) => `Fleet #${id} launched against ${target} – arrives on tick ${tick}`,
     fleetReturned: (id: N, ships: string) => `Fleet #${id} returned: ${ships}`,
     attackWon: (target: string, n: N) => `Attack on ${target} succeeded – ${n} quadrants conquered`,
@@ -600,9 +611,11 @@ export const en: Messages = {
       market: {
         title: 'Market',
         body: (v: HelpValues) => [
-          'At the market you trade titanium for credits and vice versa. All empires trade at the same price, including the AI.',
-          `The base price is ${v.marketBase} credits per titanium. Buying raises the price, selling lowers it – the bigger the trade, the stronger the effect. You pay the average price across the whole amount.`,
-          `Every trade carries a ${v.marketFee} fee. The price stays between ${v.marketMin} and ${v.marketMax} credits and moves ${v.marketRecovery} of the way back to the base price every tick.`,
+          'At the market, empires trade titanium for credits with each other, including the AI. To buy or sell, you place an offer at your own price or accept a waiting offer.',
+          'In the form you choose buy or sell, the amount and your maximum or minimum price. You trade at once with the cheapest sellers or the highest bidders, always at the price of their offer. Whatever is left can become your own offer. "Take" in the offer list fills the form with the price and amount of a row.',
+          `Whoever accepts a waiting offer pays a ${v.marketFee} fee on the credit amount; placing offers is free. The goods of an offer are reserved right away: titanium when selling, credits when buying. When you withdraw an offer or it expires, you get the rest back.`,
+          `Prices are only allowed within ${v.marketBand} of the average price. It is the average of all trades in the last ${v.marketReference} ticks, weighted by amount; before the first trade it is ${v.marketBase} credits per titanium.`,
+          `You can have at most ${v.marketMaxOrders} offers at a time, each for at least ${v.marketMinOrder} titanium. An offer expires after ${v.marketLifetime} ticks. The list shows no names, only how many sellers or buyers there are at a price.`,
         ],
       },
       online: {
@@ -729,23 +742,49 @@ export const en: Messages = {
   },
 
   market: {
-    price: 'Current price per titanium:',
-    deviation: (pct: N, base: N) => `${pct} vs. base price ${base}`,
-    sideTitle: { buy: 'Buy titanium', sell: 'Sell titanium' },
-    amount: { buy: 'Titanium to buy', sell: 'Titanium to sell' },
+    reference: 'Average price per titanium:',
+    band: (min: N, max: N) => `Allowed prices: ${min} to ${max} credits`,
+    trade: 'Trade',
+    sideLabel: 'Trade type',
+    side: { buy: 'Buy', sell: 'Sell' },
+    amount: 'Titanium amount',
+    limit: { buy: 'Maximum price per titanium', sell: 'Minimum price per titanium' },
+    keepRest: 'Place the rest as an offer',
     submit: { buy: 'Buy', sell: 'Sell' },
-    pay: 'You pay',
-    receive: 'You receive',
-    priceAfter: (price: N) => `price afterwards ${price}`,
+    preview: {
+      none: 'No matching offer to trade right away',
+      buy: (titanium: N, credits: N, fee: N) => `Right away: ${titanium} titanium for ${credits} Cr plus ${fee} Cr fee`,
+      sell: (titanium: N, credits: N, fee: N) => `Right away: ${titanium} titanium for ${credits} Cr minus ${fee} Cr fee`,
+      rest: (titanium: N, price: N, reserved: string) => `As an offer: ${titanium} titanium at ${price} (reserves ${reserved})`,
+      dropped: (titanium: N) => `Without an offer: ${titanium} titanium are not traded`,
+    },
+    book: { sell: 'Sell offers', buy: 'Buy orders' },
+    bookEmpty: { sell: 'No sell offers at the moment.', buy: 'No buy orders at the moment.' },
+    bookMore: (n: N) => `… and ${n} more prices`,
+    priceHeader: 'Price',
+    amountHeader: 'Amount',
+    offersHeader: 'Offers',
+    take: 'Take',
+    takeLabel: (side: TradeSide, price: N) => `Take ${side === 'sell' ? 'sell offers' : 'buy orders'} at ${price}`,
+    own: 'My offers',
+    ownEmpty: 'You have no open offers.',
+    kindHeader: 'Type',
+    ownSide: { buy: 'Buy', sell: 'Sell' },
+    remainingHeader: 'Open',
+    reservedHeader: 'Reserved',
+    expiresHeader: 'Expires',
+    expiresAt: (tick: N) => `Tick ${tick}`,
+    cancel: 'Withdraw',
+    cancelLabel: (side: TradeSide, price: N) => `Withdraw ${side === 'buy' ? 'buy order' : 'sell offer'} at ${price}`,
     chart: {
-      caption: (ticks: N) => `Price history: closing price per tick, last ${ticks} ticks`,
+      caption: (ticks: N) => `Price history: average trade price per tick (last price when nothing was traded), last ${ticks} ticks`,
       summary: (from: N, to: N, low: N, high: N, last: N) =>
         `Price history from tick ${from} to ${to}: between ${low} and ${high} credits, last ${last}`,
-      base: 'Base',
-      priceHeader: 'Closing price',
+      base: 'Average price',
+      priceHeader: 'Price',
     },
-    note: (fee: N, recovery: N, min: N, max: N) =>
-      `Prices include the ${fee} fee. Large amounts move the price more. The price stays between ${min} and ${max} credits and moves ${recovery} of the way back to the base price every tick.`,
+    note: (fee: N, maxOrders: N, minOrder: N, lifetime: N) =>
+      `Whoever accepts a waiting offer pays a ${fee} fee. Offers reserve the goods right away; at most ${maxOrders} at a time, each at least ${minOrder} titanium, running for ${lifetime} ticks.`,
   },
 
   researchView: {
@@ -1047,6 +1086,16 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.37.0': {
+        title: 'A market of player offers',
+        items: [
+          added('The market is new: instead of trading with the system, you now trade with the other empires. Place buy or sell offers at your own price, or accept waiting offers – completely or in part.'),
+          added('In the form you enter the amount and your maximum or minimum price. You trade at once with the cheapest sellers or the highest bidders; the rest can become your own offer. "Take" in the offer list fills the form.'),
+          added('The offer list groups equal prices and shows how many offers there are – without names. Under "My offers" you withdraw your own offers.'),
+          changed('Prices are allowed within ±50% of the average price of recent trades. Only whoever accepts an offer pays the 2% fee. The goods of an offer are reserved right away; offers expire after 20,160 ticks.'),
+          changed('The AI trades through offers as well and builds more titanium mines. Running games are kept; the market starts empty.'),
+        ],
+      },
       '0.36.0': {
         title: 'Chat rooms, direct messages and reports',
         items: [

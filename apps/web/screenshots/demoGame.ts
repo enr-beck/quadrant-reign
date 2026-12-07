@@ -24,8 +24,10 @@ const AI_TICKS = 75;
  * Mehr als die Flugzeit (20 Ticks), damit der eigene Angriff einen Kampfbericht hat.
  */
 const HUMAN_TICKS = 25;
-/** Größte Handelsmenge der Kurswelle (Titanium) */
-const TRADE_WAVE = 12_000;
+/** Handelsmenge je Tick der Kurswelle (Titanium) */
+const TRADE_AMOUNT = 2_000;
+/** Ausschlag der Kurswelle um den Durchschnittspreis (Anteil) */
+const TRADE_WAVE = 0.15;
 
 function tryAction(state: GameState, action: PlayerAction): GameState {
   return validateAction(state, action).ok ? applyAction(state, action) : state;
@@ -35,11 +37,12 @@ export function createDemoSession(): Session {
   const session = createSession({ playerName: 'Nova Dominion', race: 'terran', opponents: 4, seed: 2026 });
   const me = session.playerId;
   let state = updateEmpire(session.state, me, (e) => ({ ...e, isAI: true }));
+  const other = Object.keys(state.empires).find((id) => id !== me)!;
   for (let i = 0; i < AI_TICKS; i++) {
-    // Wellenförmiger Handel, damit der Kursgraph etwas zeigt
-    const wave = Math.sin(i / 9);
-    const side = wave > 0 ? 'buy' : 'sell';
-    state = tryAction(state, { type: 'TRADE', empireId: me, side, count: Math.round(Math.abs(wave) * TRADE_WAVE) + 1_000 });
+    // Wellenförmiger Handel mit einem anderen Imperium, damit der Kursgraph und die Angebotslisten etwas zeigen
+    const priceCents = Math.round(state.market.referencePrice * (1 + TRADE_WAVE * Math.sin(i / 9)) * 100);
+    state = tryAction(state, { type: 'PLACE_ORDER', empireId: other, side: 'sell', count: TRADE_AMOUNT, priceCents, keepRest: true });
+    state = tryAction(state, { type: 'PLACE_ORDER', empireId: me, side: 'buy', count: TRADE_AMOUNT, priceCents, keepRest: false });
     state = advanceTick(runAiTurns(state));
   }
   state = updateEmpire(state, me, (e) => ({ ...e, isAI: false }));
@@ -59,5 +62,10 @@ export function createDemoSession(): Session {
     }
     state = advanceTick(runAiTurns(state));
   }
+  // Offene Angebote für die Listen und „Meine Angebote“
+  const ref = Math.round(state.market.referencePrice * 100);
+  state = tryAction(state, { type: 'PLACE_ORDER', empireId: me, side: 'sell', count: 1_500, priceCents: ref + 40, keepRest: true });
+  state = tryAction(state, { type: 'PLACE_ORDER', empireId: me, side: 'buy', count: 2_000, priceCents: ref - 30, keepRest: true });
+  state = tryAction(state, { type: 'PLACE_ORDER', empireId: other, side: 'sell', count: 3_000, priceCents: ref + 20, keepRest: true });
   return { ...session, state };
 }

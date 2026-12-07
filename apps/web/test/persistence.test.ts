@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTick, STATE_VERSION } from '@quadrant-reign/game-core';
+import { advanceTick, initialMarket, STATE_VERSION } from '@quadrant-reign/game-core';
 import {
   clearSession,
   LEGACY_STORAGE_KEYS,
@@ -52,12 +52,23 @@ describe('persistence', () => {
     expect(loadSession(storage)).toEqual({ status: 'incompatible', version: 1 });
   });
 
-  it('verwirft Stände älterer Versionen (seit Phase 32 kein Anheben mehr)', () => {
+  it('verwirft Stände vor Version 11 (seit Phase 32 kein Anheben mehr)', () => {
     const storage = memoryStorage();
     const s = session();
-    const old = STATE_VERSION - 1;
-    saveSession(storage, { ...s, state: { ...s.state, version: old as unknown as typeof STATE_VERSION } }, 0);
-    expect(loadSession(storage)).toEqual({ status: 'incompatible', version: old });
+    saveSession(storage, { ...s, state: { ...s.state, version: 10 as unknown as typeof STATE_VERSION } }, 0);
+    expect(loadSession(storage)).toEqual({ status: 'incompatible', version: 10 });
+  });
+
+  it('hebt Version 11 an: der Markt startet leer (Phase 37)', () => {
+    const storage = memoryStorage();
+    const s = session();
+    const old = { ...s.state, version: 11, market: { price: 5, history: [5] } };
+    saveSession(storage, { ...s, state: old as unknown as typeof s.state }, 0);
+    const r = loadSession(storage);
+    expect(r.status).toBe('ok');
+    if (r.status !== 'ok') return;
+    expect(r.session.state.version).toBe(STATE_VERSION);
+    expect(r.session.state.market).toEqual(initialMarket());
   });
 
   it('setzt ungültige Auto-Tick-Werte auf 0 zurück', () => {

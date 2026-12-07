@@ -213,8 +213,23 @@ export function describeEvent(i18n: I18n, names: NameSource, event: GameEvent): 
       return event.success
         ? t.spyIncidentUnknown(m.missions[event.mission])
         : t.spyIncidentRepelled(m.missions[event.mission], event.attackerId ? empireName(names, event.attackerId) : null);
-    case 'TRADE':
-      return (event.side === 'buy' ? t.tradeBought : t.tradeSold)(fmt(event.titanium), fmt(event.credits), i18n.fmtPrice(event.price));
+    case 'MARKET_TRADE': {
+      const price = i18n.fmtPrice(event.priceCents / 100);
+      const traded = event.titanium > 0 ? (event.side === 'buy' ? t.marketBought : t.marketSold)(fmt(event.titanium), fmt(event.credits), fmt(event.fee)) : '';
+      const placed = event.placed > 0 ? t.marketPlaced(event.side, fmt(event.placed), price) : '';
+      return [traded, placed].filter(Boolean).join(' · ');
+    }
+    case 'MARKET_FILL':
+      return t.marketFill(event.side, fmt(event.titanium), i18n.fmtPrice(event.priceCents / 100), fmt(event.credits), event.remaining > 0 ? fmt(event.remaining) : null);
+    case 'MARKET_EXPIRED':
+    case 'MARKET_CANCELLED':
+      return t.marketEnded(
+        event.type === 'MARKET_EXPIRED' ? 'expired' : 'cancelled',
+        event.side,
+        fmt(event.remaining),
+        i18n.fmtPrice(event.priceCents / 100),
+        nonZeroResourcesText(i18n, event.refund),
+      );
     case 'MISSION_COMPLETED': {
       const def = MISSIONS.find((q) => q.id === event.mission);
       const target = def ? missionTarget(def.goal) : 0;
@@ -258,6 +273,14 @@ export function resourcesText({ m, fmt }: I18n, r: Resources): string {
   const parts = [`${fmt(r.credits)} ${m.common.creditsShort}`];
   if (r.titanium > 0) parts.push(`${fmt(r.titanium)} ${m.common.titaniumShort}`);
   return parts.join(' · ');
+}
+
+/** Nur die vorhandenen Teile (z. B. Reservierung eines Angebots: Credits oder Titanium); sonst „0 Cr“. */
+export function nonZeroResourcesText({ m, fmt }: I18n, r: Resources): string {
+  const parts: string[] = [];
+  if (r.credits > 0) parts.push(`${fmt(r.credits)} ${m.common.creditsShort}`);
+  if (r.titanium > 0) parts.push(`${fmt(r.titanium)} ${m.common.titaniumShort}`);
+  return parts.length > 0 ? parts.join(' · ') : `0 ${m.common.creditsShort}`;
 }
 
 /** Einstufung für die farbliche Hervorhebung. */

@@ -33,7 +33,7 @@ export interface HelpValues {
   spyActions: N; newbieTicks: N; corridorMin: N; corridorMax: N; cooldown: N; revengeTicks: N;
   lateShare: N; lateProtectionShare: N; lateMaxProtection: N;
   tutorialCount: N; missionCount: N;
-  marketBase: N; marketFee: N; marketMin: N; marketMax: N; marketRecovery: N;
+  marketBase: N; marketFee: N; marketBand: N; marketMaxOrders: N; marketMinOrder: N; marketLifetime: N; marketReference: N;
   queueMax: N;
 }
 
@@ -234,7 +234,12 @@ export const de = {
     NOT_ENOUGH_SHIPS: 'Nicht genug Schiffe im Heimatsektor',
     UNKNOWN_SPY_MISSION: 'Unbekannte Mission',
     UNKNOWN_TRADE_SIDE: 'Unbekannte Handelsart',
-    MARKET_PRICE_LIMIT: 'Zu große Menge – der Kurs würde seine Grenze überschreiten',
+    INVALID_PRICE: 'Ungültiger Preis',
+    MARKET_PRICE_OUT_OF_BAND: 'Preis außerhalb des erlaubten Bereichs',
+    MARKET_ORDER_TOO_SMALL: 'Menge unter der Mindestmenge',
+    MARKET_NO_MATCH: 'Kein passendes Angebot',
+    MARKET_TOO_MANY_ORDERS: 'Zu viele offene Angebote',
+    MARKET_ORDER_NOT_FOUND: 'Angebot nicht gefunden',
     NOT_ENOUGH_SPIES: 'Nicht genug Spionageschiffe',
     NO_SPY_ACTIONS_LEFT: 'Keine Spionageaktion mehr in diesem Tick',
     INVALID_VALUE: 'Nur ganze Zahlen ab 0 (Quadranten ab 1) bis 1 Billion',
@@ -300,8 +305,14 @@ export const de = {
     demolished: (n: N, building: string) => `${n}× ${building} abgerissen`,
     completed: (n: N, what: string) => `${n}× ${what} fertiggestellt`,
     researchCompleted: (research: string, level: N) => `${research} erreicht Stufe ${level}`,
-    tradeBought: (titanium: N, credits: N, price: N) => `${titanium} Titanium für ${credits} Credits gekauft – Kurs jetzt ${price}`,
-    tradeSold: (titanium: N, credits: N, price: N) => `${titanium} Titanium für ${credits} Credits verkauft – Kurs jetzt ${price}`,
+    marketBought: (titanium: N, credits: N, fee: N) => `${titanium} Titanium für ${credits} Credits gekauft (zzgl. ${fee} Gebühr)`,
+    marketSold: (titanium: N, credits: N, fee: N) => `${titanium} Titanium für ${credits} Credits verkauft (abzgl. ${fee} Gebühr)`,
+    marketPlaced: (side: TradeSide, titanium: N, price: N) =>
+      `${side === 'buy' ? 'Kaufgesuch' : 'Verkaufsangebot'} über ${titanium} Titanium zu ${price} eingestellt`,
+    marketFill: (side: TradeSide, titanium: N, price: N, credits: N, remaining: N | null) =>
+      `${side === 'buy' ? 'Kaufgesuch' : 'Verkaufsangebot'} zu ${price}: ${titanium} Titanium ${side === 'buy' ? 'gekauft' : 'verkauft'} für ${credits} Credits${remaining === null ? ', vollständig erfüllt' : `, noch ${remaining} offen`}`,
+    marketEnded: (ended: 'expired' | 'cancelled', side: TradeSide, titanium: N, price: N, refund: string) =>
+      `${side === 'buy' ? 'Kaufgesuch' : 'Verkaufsangebot'} über ${titanium} Titanium zu ${price} ${ended === 'expired' ? 'abgelaufen' : 'zurückgezogen'} – ${refund} zurück`,
     fleetLaunched: (id: N, target: string, tick: N) => `Flotte #${id} gegen ${target} gestartet – Ankunft Tick ${tick}`,
     fleetReturned: (id: N, ships: string) => `Flotte #${id} zurückgekehrt: ${ships}`,
     attackWon: (target: string, n: N) => `Angriff auf ${target} erfolgreich – ${n} Quadranten erobert`,
@@ -636,9 +647,11 @@ export const de = {
       market: {
         title: 'Markt',
         body: (v: HelpValues) => [
-          'Am Markt tauschst du Titanium gegen Credits und umgekehrt. Alle Imperien handeln mit demselben Kurs, auch die KI.',
-          `Der Grundkurs liegt bei ${v.marketBase} Credits je Titanium. Kaufen hebt den Kurs, Verkaufen senkt ihn – je größer der Handel, desto stärker. Du zahlst den Durchschnittskurs über die ganze Menge.`,
-          `Auf jeden Handel kommt eine Gebühr von ${v.marketFee}. Der Kurs bleibt zwischen ${v.marketMin} und ${v.marketMax} Credits und nähert sich jeden Tick um ${v.marketRecovery} des Abstands wieder dem Grundkurs.`,
+          'Am Markt handeln die Imperien Titanium gegen Credits untereinander, auch die KI. Wer kaufen oder verkaufen will, stellt ein Angebot mit eigenem Preis ein oder nimmt ein wartendes Angebot an.',
+          'Im Formular wählst du Kaufen oder Verkaufen, die Menge und deinen Höchst- bzw. Mindestpreis. Es wird sofort mit den günstigsten Verkäufern bzw. den meistbietenden Käufern gehandelt, immer zum Preis ihres Angebots. Was übrig bleibt, wird auf Wunsch zu deinem eigenen Angebot. „Übernehmen“ in der Angebotsliste füllt das Formular mit Preis und Menge einer Zeile.',
+          `Wer ein wartendes Angebot annimmt, zahlt ${v.marketFee} Gebühr auf den Credit-Betrag; wer Angebote einstellt, zahlt nichts. Die Ware eines Angebots wird sofort reserviert: Titanium beim Verkauf, Credits beim Kauf. Beim Zurückziehen oder Ablaufen bekommst du den Rest zurück.`,
+          `Preise sind nur bis ${v.marketBand} um den Durchschnittspreis erlaubt. Er ist der Durchschnitt aller Handel der letzten ${v.marketReference} Ticks, gewichtet nach Menge; vor dem ersten Handel gilt ${v.marketBase} Credits je Titanium.`,
+          `Du kannst höchstens ${v.marketMaxOrders} Angebote gleichzeitig haben, jedes über mindestens ${v.marketMinOrder} Titanium. Ein Angebot läuft nach ${v.marketLifetime} Ticks ab. Die Liste zeigt keine Namen, nur wie viele Anbieter es zu einem Preis gibt.`,
         ],
       },
       online: {
@@ -765,23 +778,49 @@ export const de = {
   },
 
   market: {
-    price: 'Aktueller Kurs je Titanium:',
-    deviation: (pct: N, base: N) => `${pct} zum Grundkurs ${base}`,
-    sideTitle: { buy: 'Titanium kaufen', sell: 'Titanium verkaufen' } satisfies Record<TradeSide, string>,
-    amount: { buy: 'Titanium zum Kaufen', sell: 'Titanium zum Verkaufen' } satisfies Record<TradeSide, string>,
+    reference: 'Durchschnittspreis je Titanium:',
+    band: (min: N, max: N) => `Erlaubte Preise: ${min} bis ${max} Credits`,
+    trade: 'Handeln',
+    sideLabel: 'Handelsart',
+    side: { buy: 'Kaufen', sell: 'Verkaufen' } satisfies Record<TradeSide, string>,
+    amount: 'Menge Titanium',
+    limit: { buy: 'Höchstpreis je Titanium', sell: 'Mindestpreis je Titanium' } satisfies Record<TradeSide, string>,
+    keepRest: 'Rest als Angebot einstellen',
     submit: { buy: 'Kaufen', sell: 'Verkaufen' } satisfies Record<TradeSide, string>,
-    pay: 'Du zahlst',
-    receive: 'Du erhältst',
-    priceAfter: (price: N) => `Kurs danach ${price}`,
+    preview: {
+      none: 'Kein passendes Angebot zum sofortigen Handel',
+      buy: (titanium: N, credits: N, fee: N) => `Sofort: ${titanium} Titanium für ${credits} Cr zzgl. ${fee} Cr Gebühr`,
+      sell: (titanium: N, credits: N, fee: N) => `Sofort: ${titanium} Titanium für ${credits} Cr abzgl. ${fee} Cr Gebühr`,
+      rest: (titanium: N, price: N, reserved: string) => `Als Angebot: ${titanium} Titanium zu ${price} (reserviert ${reserved})`,
+      dropped: (titanium: N) => `Ohne Angebot: ${titanium} Titanium werden nicht gehandelt`,
+    },
+    book: { sell: 'Verkaufsangebote', buy: 'Kaufgesuche' } satisfies Record<TradeSide, string>,
+    bookEmpty: { sell: 'Zurzeit keine Verkaufsangebote.', buy: 'Zurzeit keine Kaufgesuche.' } satisfies Record<TradeSide, string>,
+    bookMore: (n: N) => `… und ${n} weitere Preise`,
+    priceHeader: 'Preis',
+    amountHeader: 'Menge',
+    offersHeader: 'Anbieter',
+    take: 'Übernehmen',
+    takeLabel: (side: TradeSide, price: N) => `${side === 'sell' ? 'Verkaufsangebote' : 'Kaufgesuche'} zu ${price} übernehmen`,
+    own: 'Meine Angebote',
+    ownEmpty: 'Du hast keine offenen Angebote.',
+    kindHeader: 'Art',
+    ownSide: { buy: 'Kauf', sell: 'Verkauf' } satisfies Record<TradeSide, string>,
+    remainingHeader: 'Offen',
+    reservedHeader: 'Reserviert',
+    expiresHeader: 'Läuft ab',
+    expiresAt: (tick: N) => `Tick ${tick}`,
+    cancel: 'Zurückziehen',
+    cancelLabel: (side: TradeSide, price: N) => `${side === 'buy' ? 'Kaufgesuch' : 'Verkaufsangebot'} zu ${price} zurückziehen`,
     chart: {
-      caption: (ticks: N) => `Kursverlauf: Schlusskurs je Tick, letzte ${ticks} Ticks`,
+      caption: (ticks: N) => `Kursverlauf: Durchschnittspreis der Handel je Tick (ohne Handel der letzte Preis), letzte ${ticks} Ticks`,
       summary: (from: N, to: N, low: N, high: N, last: N) =>
         `Kursverlauf von Tick ${from} bis ${to}: zwischen ${low} und ${high} Credits, zuletzt ${last}`,
-      base: 'Grundkurs',
-      priceHeader: 'Schlusskurs',
+      base: 'Durchschnittspreis',
+      priceHeader: 'Preis',
     },
-    note: (fee: N, recovery: N, min: N, max: N) =>
-      `Preise enthalten die Gebühr von ${fee}. Große Mengen bewegen den Kurs stärker. Der Kurs bleibt zwischen ${min} und ${max} Credits und nähert sich jeden Tick um ${recovery} des Abstands wieder dem Grundkurs.`,
+    note: (fee: N, maxOrders: N, minOrder: N, lifetime: N) =>
+      `Wer ein wartendes Angebot annimmt, zahlt ${fee} Gebühr. Angebote reservieren die Ware sofort; höchstens ${maxOrders} gleichzeitig, je mindestens ${minOrder} Titanium, Laufzeit ${lifetime} Ticks.`,
   },
 
   researchView: {
@@ -1083,6 +1122,16 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.37.0': {
+        title: 'Markt mit Angeboten der Spieler',
+        items: [
+          added('Der Markt ist neu: Statt mit dem System handelst du jetzt mit den anderen Imperien. Stelle Kauf- oder Verkaufsangebote mit deinem eigenen Preis ein oder nimm wartende Angebote an – ganz oder teilweise.'),
+          added('Im Formular gibst du Menge und Höchst- bzw. Mindestpreis an. Es wird sofort mit den günstigsten Verkäufern bzw. den meistbietenden Käufern gehandelt; der Rest wird auf Wunsch zu deinem Angebot. „Übernehmen“ in der Angebotsliste füllt das Formular.'),
+          added('Die Angebotsliste fasst gleiche Preise zusammen und zeigt, wie viele Anbieter es gibt – ohne Namen. Unter „Meine Angebote“ ziehst du eigene Angebote zurück.'),
+          changed('Preise sind bis ±50 % um den Durchschnittspreis der letzten Handel erlaubt. 2 % Gebühr zahlt nur, wer ein Angebot annimmt. Die Ware eines Angebots wird sofort reserviert; Angebote laufen nach 20.160 Ticks ab.'),
+          changed('Die KI handelt über Angebote mit und baut mehr Titanium-Minen. Laufende Spielstände bleiben erhalten, der Markt startet leer.'),
+        ],
+      },
       '0.36.0': {
         title: 'Chaträume, Direktnachrichten und Melden',
         items: [

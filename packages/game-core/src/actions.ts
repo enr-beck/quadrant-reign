@@ -21,7 +21,7 @@ import {
 } from './modifiers';
 import { checkAttackRules, checkSpyRules, contextFromState, contextFromView, consumeRevenge, isNewbieProtected, type RuleContext } from './protection';
 import { fail, hasOwn, isPositiveInteger, OK, REASONS } from './reasons';
-import { checkTrade, getTradeQuote, withPrice } from './market';
+import { applyCancelOrder, applyPlaceOrder, checkCancelOrder, checkPlaceOrder } from './market';
 import { addToQueue, checkQueueAdd, checkQueueMove, checkQueueRemove, moveInQueue, removeFromQueue } from './queues';
 import { checkCanResearch, getResearchCost, getResearchDuration } from './research';
 import { updateEmpire } from './state';
@@ -140,8 +140,11 @@ function validateInContext(ctx: RuleContext, action: PlayerAction): ValidationRe
       if (action.spies > getAvailableSpies(empire)) return fail(REASONS.NOT_ENOUGH_SPIES);
       return OK;
     }
-    case 'TRADE':
-      return checkTrade(empire, ctx.market, action.side, action.count);
+    case 'PLACE_ORDER':
+      if (typeof action.keepRest !== 'boolean') return fail(REASONS.INVALID_VALUE);
+      return checkPlaceOrder(empire, ctx.market, action.side, action.count, action.priceCents, action.keepRest);
+    case 'CANCEL_ORDER':
+      return checkCancelOrder(ctx.market, action.orderId);
     case 'QUEUE_ADD':
       return checkQueueAdd(empire, action.order);
     case 'QUEUE_REMOVE':
@@ -262,23 +265,10 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
       const counted = updateEmpire(state, action.empireId, (e) => ({ ...e, stats: { ...e.stats, spyMissions: e.stats.spyMissions + 1 } }));
       return resolveSpyMission(counted, action.empireId, action.targetId, action.mission, action.spies);
     }
-    case 'TRADE': {
-      const quote = getTradeQuote(state.market, action.side, action.count)!;
-      const buy = action.side === 'buy';
-      const next = updateEmpire({ ...state, market: withPrice(state.market, quote.priceAfter) }, action.empireId, (e) => ({
-        ...e,
-        resources: {
-          credits: e.resources.credits + (buy ? -quote.credits : quote.credits),
-          titanium: e.resources.titanium + (buy ? action.count : -action.count),
-        },
-      }));
-      return appendEvents(next, [
-        {
-          empireId: action.empireId,
-          payload: { type: 'TRADE', side: action.side, titanium: action.count, credits: quote.credits, price: quote.priceAfter },
-        },
-      ]);
-    }
+    case 'PLACE_ORDER':
+      return applyPlaceOrder(state, action.empireId, action.side, action.count, action.priceCents, action.keepRest);
+    case 'CANCEL_ORDER':
+      return applyCancelOrder(state, action.orderId);
     case 'QUEUE_ADD':
       return updateEmpire(state, action.empireId, (e) => addToQueue(e, action.order));
     case 'QUEUE_REMOVE':

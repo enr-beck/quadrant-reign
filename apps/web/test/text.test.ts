@@ -91,7 +91,7 @@ describe('Berichte mit eigener Adresse', () => {
   it('nur Kampf, Spionagebericht und erfolgreicher Spionagevorfall haben Details', () => {
     expect(hasReportDetails({ ...base, type: 'SPY_INCIDENT', mission: 'sabotage', success: true, attackerId: null })).toBe(true);
     expect(hasReportDetails({ ...base, type: 'SPY_INCIDENT', mission: 'sabotage', success: false, attackerId: null })).toBe(false);
-    expect(hasReportDetails({ ...base, type: 'TRADE', side: 'buy', titanium: 10, credits: 40, price: 4 })).toBe(false);
+    expect(hasReportDetails({ ...base, type: 'MARKET_TRADE', side: 'buy', titanium: 100, credits: 400, fee: 8, placed: 0, priceCents: 400 })).toBe(false);
   });
 });
 

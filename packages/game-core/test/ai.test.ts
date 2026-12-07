@@ -15,7 +15,7 @@ import { getAnnexCost, getCreditsPerTick, getFreeQuadrants, getPendingQuadrants 
 import { getResearchCost } from '../src/research';
 import { createInitialState, updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
-import type { GameState } from '../src/types';
+import type { BuildingId, GameState } from '../src/types';
 import { makeEmpire } from './helpers';
 
 const P = 'empire-01';
@@ -55,16 +55,25 @@ describe('KI-Einzelentscheidungen', () => {
     const next = aiBuild(s, P, profile);
     const queue = next.empires[P]!.buildQueue;
     expect(queue.length).toBeGreaterThan(0);
-    // Start: 10 Häfen von 20 Soll (Defizit 10) vs. 0 Konstruktionshallen von 10 Soll → Häfen zuerst
-    expect(queue[0]!.building).toBe('spaceport');
+    // Start: 5 Minen von 0,3 × 50 = 15 Soll (Defizit 10) ist das größte Defizit → Minen zuerst
+    expect(startDeficits(s)[0]!.building).toBe('titaniumMine');
+    expect(queue[0]!.building).toBe(startDeficits(s)[0]!.building);
   });
 
   it('aiBuild füllt das Defizit in einem Auftrag statt Stück für Stück', () => {
     const s = createInitialState({ seed: 1, players: [{ name: 'KI', race: 'terran', isAI: true }] });
     const queue = aiBuild(s, P, profile).empires[P]!.buildQueue;
-    // Start: 10 Häfen, Soll 0,4 × 50 = 20 → ein Auftrag über 10 Häfen
-    expect(queue[0]).toMatchObject({ building: 'spaceport', count: 10 });
+    // ein Auftrag über das ganze Defizit des ersten Typs
+    expect(queue[0]).toMatchObject(startDeficits(s)[0]!);
   });
+
+  /** Defizite je Gebäudetyp gegenüber dem Ziel-Mix des Profils, größtes zuerst. */
+  function startDeficits(s: GameState): { building: BuildingId; count: number }[] {
+    const e = s.empires[P]!;
+    return (Object.keys(profile.buildingMix) as BuildingId[])
+      .map((building) => ({ building, count: Math.floor(profile.buildingMix[building] * e.quadrants) - e.buildings[building] }))
+      .sort((a, b) => b.count - a.count);
+  }
 
   /** Imperium mit `free` freien Quadranten und viel Geld, ohne laufende Forschung. */
   function withFree(free: number, credits = 10_000_000): GameState {
@@ -202,11 +211,12 @@ describe('KI-Simulation (4 KI-Imperien, 300 Ticks)', () => {
     for (const e of s.events) if (e.id > seen) { types.add(e.type); seen = e.id; }
   }
 
-  it('alle Imperien wachsen über die Startgröße hinaus, im Schnitt auf mindestens das Vierfache', () => {
+  it('alle Imperien wachsen über die Startgröße hinaus, im Schnitt auf mindestens das 3,5-Fache', () => {
     const empires = Object.values(final.empires);
     for (const e of empires) expect(e.quadrants).toBeGreaterThan(STARTING_QUADRANTS);
     const average = empires.reduce((sum, e) => sum + e.quadrants, 0) / empires.length;
-    expect(average).toBeGreaterThanOrEqual(4 * STARTING_QUADRANTS);
+    // Seit Phase 37 (kein Titanium vom System, mehr Minen) wächst die KI langsamer als vorher (4-fach)
+    expect(average).toBeGreaterThanOrEqual(3.5 * STARTING_QUADRANTS);
   });
 
   it('KI forscht, spioniert und kämpft', () => {

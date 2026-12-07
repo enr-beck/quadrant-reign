@@ -21,7 +21,7 @@ import type {
   SpyMission,
 } from './types';
 
-export const STATE_VERSION = 11;
+export const STATE_VERSION = 12;
 
 /** Standard-Bauzeit in Ticks für jede Einrichtung, jedes Schiff und jeden Quadrantenkauf (Phase 31). */
 export const STANDARD_BUILD_TICKS = 20;
@@ -425,21 +425,24 @@ export const MISSIONS: readonly MissionDef[] = [
 export const TUTORIAL_MISSION_COUNT = 8;
 
 // ---------------------------------------------------------------------------
-// Markt (Credits ↔ Titanium)
+// Markt (Credits ↔ Titanium): Angebote der Imperien untereinander (Phase 37)
 // ---------------------------------------------------------------------------
 
-/** Grundkurs: Credits je Titanium. Zu ihm kehrt der Kurs jeden Tick ein Stück zurück. */
+/** Anfänglicher Durchschnittspreis (Credits je Titanium), solange noch nicht gehandelt wurde; auch Wert von Titanium in der Kampfbewertung. */
 export const MARKET_BASE_PRICE = 4;
-/** Kursgrenzen; Handel, der den Kurs darüber hinaus schieben würde, ist nicht möglich. */
-export const MARKET_MIN_PRICE = 1;
-export const MARKET_MAX_PRICE = 16;
-/** Kursänderung je gehandeltem Titanium (in Credits): Kaufen hebt, Verkaufen senkt den Kurs. */
-export const MARKET_PRICE_IMPACT_PER_TITANIUM = 0.00002;
-/** Handelsgebühr: Käufe kosten so viel mehr, Verkäufe bringen so viel weniger. */
-export const MARKET_FEE = 0.05;
-/** Anteil der Abweichung vom Grundkurs, der sich jeden Tick abbaut. */
-export const MARKET_RECOVERY_PER_TICK = 0.02;
-/** Anzahl Ticks, deren Schlusskurs für den Kursverlauf gespeichert wird. */
+/** Neue Angebote und Preisgrenzen nur innerhalb dieses Anteils um den Durchschnittspreis (0,5 = ±50 %). */
+export const MARKET_PRICE_BAND = 0.5;
+/** Gebühr auf den Credit-Betrag eines Handels; zahlt nur, wer ein wartendes Angebot annimmt. */
+export const MARKET_FEE = 0.02;
+/** Höchstzahl offener Angebote je Imperium. */
+export const MARKET_MAX_OPEN_ORDERS = 10;
+/** Mindestmenge Titanium je Angebot bzw. Handel. */
+export const MARKET_MIN_ORDER_TITANIUM = 100;
+/** Laufzeit eines Angebots in Ticks (≈ 7 Tage beim Standardtakt von 30 s); danach kommt der Rest zurück. */
+export const MARKET_ORDER_LIFETIME_TICKS = 20_160;
+/** Ticks, über die der Durchschnittspreis (mengengewichtet) gebildet wird (≈ 1 Tag beim Standardtakt). */
+export const MARKET_REFERENCE_TICKS = 2_880;
+/** Anzahl Ticks, deren Handel die Spielersicht für den Kursverlauf enthält. */
 export const MARKET_HISTORY_TICKS = 1000;
 
 // ---------------------------------------------------------------------------
@@ -496,26 +499,30 @@ export const AI_ATTACK_FLEET_SHARE = 0.8;
 /** KI-Handel: angestrebter Titanium-Vorrat je Quadrant. Unter der Hälfte davon kauft sie Titanium. */
 export const AI_TITANIUM_TARGET_PER_QUADRANT = 100;
 /**
- * Über diesem Vielfachen des Ziels verkauft die KI Titanium, bis zum zweiten Vielfachen hinunter.
- * Bewusst hoch: Mehr Verkäufe fließen in Expansion und lassen die KI kaum noch angreifen.
+ * Über diesem Vielfachen des Ziels bietet die KI Titanium an, bis zum zweiten Vielfachen hinunter.
+ * Seit Phase 37 kaufen andere Imperien dieses Titanium (vorher das System); niedrigere Schwellen geben dem Markt Angebote.
  */
-export const AI_TITANIUM_SELL_ABOVE = 5;
-export const AI_TITANIUM_SELL_DOWN_TO = 4;
+export const AI_TITANIUM_SELL_ABOVE = 2;
+export const AI_TITANIUM_SELL_DOWN_TO = 1.5;
 /** Anteil der verfügbaren Credits, den die KI höchstens für Titanium ausgibt. */
 export const AI_MARKET_BUDGET_SHARE = 0.3;
 /**
- * Die KI handelt nur in der Nähe des Grundkurses: Sie kauft höchstens bis MAX × Grundkurs und
- * verkauft nur bis hinunter zu MIN × Grundkurs, damit sie den Markt nicht leer- oder hochtreibt.
+ * Die KI bewertet Titanium mit dem Grundkurs: Sie kauft höchstens bis MAX × Grundkurs und
+ * verkauft nicht unter MIN × Grundkurs. Das hält den Durchschnittspreis in ihrer Nähe.
  */
 export const AI_MARKET_MAX_BUY_FACTOR = 1.25;
 export const AI_MARKET_MIN_SELL_FACTOR = 0.9;
+/** Schnäppchen: Verkaufsangebote bis zu diesem Vielfachen des Grundkurses kauft die KI auch ohne Mangel. */
+export const AI_MARKET_BARGAIN_FACTOR = 0.8;
+/** Eigene Angebote, die älter sind, zieht die KI zurück und stellt sie bei Bedarf zum aktuellen Preis neu ein. */
+export const AI_MARKET_ORDER_MAX_AGE_TICKS = 120;
 /** Anteil der eigenen Spionageschiffe, die die KI auf eine Mission schickt. */
 export const AI_SPY_SHARE_PER_MISSION = 0.5;
 /** Wahrscheinlichkeitsgrenzen für die Missionswahl der KI: < recon → Aufklärung, < theft → Raub, sonst Sabotage. */
 export const AI_SPY_MISSION_THRESHOLDS = { recon: 0.4, theft: 0.8 } as const;
 
 const BASE_AI_PROFILE: AiProfile = {
-  buildingMix: { spaceport: 0.4, titaniumMine: 0.2, dock: 0.1, scoutStation: 0.1, constructionHall: 0.2 },
+  buildingMix: { spaceport: 0.3, titaniumMine: 0.3, dock: 0.1, scoutStation: 0.1, constructionHall: 0.2 },
   researchPriority: [
     'economicDevelopment',
     'weaponTech',
@@ -537,13 +544,14 @@ const BASE_AI_PROFILE: AiProfile = {
   spyChancePerTick: 0.15,
   attackChancePerTick: 0.15,
   attackMargin: 1.3,
+  marketMargin: 0.05,
 };
 
 export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
   terran: BASE_AI_PROFILE,
   drakonid: {
     ...BASE_AI_PROFILE,
-    buildingMix: { spaceport: 0.4, titaniumMine: 0.2, dock: 0.1, scoutStation: 0.2, constructionHall: 0.1 },
+    buildingMix: { spaceport: 0.3, titaniumMine: 0.3, dock: 0.1, scoutStation: 0.2, constructionHall: 0.1 },
     researchPriority: [
       'weaponTech', 'economicDevelopment', 'reinforcedShields', 'defenseBelt', 'deepDrilling',
       'hyperdrive', 'modularShipyards', 'extendedCapacity', 'colonialAdministration', 'defenseGrid', 'cloakingFields',
@@ -567,13 +575,13 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
   },
   collective: {
     ...BASE_AI_PROFILE,
-    buildingMix: { spaceport: 0.4, titaniumMine: 0.2, dock: 0.15, scoutStation: 0.05, constructionHall: 0.2 },
+    buildingMix: { spaceport: 0.3, titaniumMine: 0.3, dock: 0.15, scoutStation: 0.05, constructionHall: 0.2 },
     fleetPowerPerQuadrant: 15,
   },
   // Starker Angriff, wenig Verluste, Schiffe nur aus Titanium: viele Minen, greifen oft an
   korund: {
     ...BASE_AI_PROFILE,
-    buildingMix: { spaceport: 0.3, titaniumMine: 0.35, dock: 0.1, scoutStation: 0.15, constructionHall: 0.1 },
+    buildingMix: { spaceport: 0.2, titaniumMine: 0.45, dock: 0.1, scoutStation: 0.15, constructionHall: 0.1 },
     researchPriority: [
       'deepDrilling', 'weaponTech', 'economicDevelopment', 'reinforcedShields', 'defenseBelt', 'colonialAdministration',
       'extendedCapacity', 'modularShipyards', 'hyperdrive', 'defenseGrid', 'cloakingFields',
@@ -582,6 +590,7 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
     shipBudgetShare: 0.6,
     attackChancePerTick: 0.25,
     attackMargin: 1.15,
+    marketMargin: 0.03,
   },
   // Gelehrte: forschen zuerst die Wirtschaft und die Kapazität aus, bauen die Flotte langsamer auf
   lumen: {
@@ -593,11 +602,12 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
     fleetPowerPerQuadrant: 8,
     shipBudgetShare: 0.4,
     attackChancePerTick: 0.1,
+    marketMargin: 0.08,
   },
   // Schnell im Bau und im Flug, Schiffe nur aus Titanium
   sylph: {
     ...BASE_AI_PROFILE,
-    buildingMix: { spaceport: 0.35, titaniumMine: 0.3, dock: 0.1, scoutStation: 0.1, constructionHall: 0.15 },
+    buildingMix: { spaceport: 0.25, titaniumMine: 0.4, dock: 0.1, scoutStation: 0.1, constructionHall: 0.15 },
     spiesPerQuadrant: 0.3,
     spyChancePerTick: 0.25,
     attackChancePerTick: 0.2,
@@ -605,7 +615,7 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
   // Kaum Verluste, viel Eroberung: greifen oft und schon mit knappem Vorteil an
   chitari: {
     ...BASE_AI_PROFILE,
-    buildingMix: { spaceport: 0.4, titaniumMine: 0.2, dock: 0.15, scoutStation: 0.15, constructionHall: 0.1 },
+    buildingMix: { spaceport: 0.3, titaniumMine: 0.3, dock: 0.15, scoutStation: 0.15, constructionHall: 0.1 },
     fleetPowerPerQuadrant: 18,
     shipBudgetShare: 0.6,
     attackChancePerTick: 0.25,
@@ -614,7 +624,7 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
   // Angriff und hohe gegnerische Verluste
   pyrarch: {
     ...BASE_AI_PROFILE,
-    buildingMix: { spaceport: 0.4, titaniumMine: 0.2, dock: 0.1, scoutStation: 0.2, constructionHall: 0.1 },
+    buildingMix: { spaceport: 0.3, titaniumMine: 0.3, dock: 0.1, scoutStation: 0.2, constructionHall: 0.1 },
     fleetPowerPerQuadrant: 15,
     attackChancePerTick: 0.2,
     attackMargin: 1.2,

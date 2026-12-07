@@ -1,3 +1,4 @@
+import { getMarketPriceSeries, type MarketView } from '@quadrant-reign/game-core';
 import { useI18n } from '../i18n/I18nContext';
 import { LineChart } from './LineChart';
 
@@ -5,16 +6,16 @@ import { LineChart } from './LineChart';
 const MIN_PRICE_SPAN = 0.5;
 
 interface Props {
-  /** Schlusskurse, ältester zuerst; der letzte gehört zu `lastTick` */
-  history: readonly number[];
+  market: MarketView;
+  /** laufender Tick; zu ihm gehört der letzte Wert */
   lastTick: number;
-  basePrice: number;
 }
 
-/** Kursverlauf als Liniendiagramm mit Grundkurs. */
-export function PriceChart({ history, lastTick, basePrice }: Props) {
+/** Kursverlauf (Preis je Tick aus den Handeln) als Liniendiagramm mit dem Durchschnittspreis als Bezugslinie. */
+export function PriceChart({ market, lastTick }: Props) {
   const { m, fmt, fmtPrice } = useI18n();
   const t = m.market.chart;
+  const history = getMarketPriceSeries(market);
   const n = history.length;
   return (
     <LineChart
@@ -26,7 +27,7 @@ export function PriceChart({ history, lastTick, basePrice }: Props) {
       summary={t.summary(fmt(lastTick - (n - 1)), fmt(lastTick), fmtPrice(Math.min(...history)), fmtPrice(Math.max(...history)), fmtPrice(history[n - 1]!))}
       valueHeader={t.priceHeader}
       unit={m.common.creditsShort}
-      reference={{ value: basePrice, label: t.base }}
+      reference={{ value: market.referencePrice, label: t.base }}
       scale={{ minSpan: MIN_PRICE_SPAN }}
     />
   );

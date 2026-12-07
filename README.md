@@ -18,7 +18,7 @@ The idea comes from classic browser games of the early 2000s. Names, texts and g
 - **Ten races**, each with its own bonuses and its own ships (four combat ships and one or two spy ships, 58 ships in total)
 - **Economy:**
   - annex quadrants and build five kinds of facilities
-  - produce credits and titanium, and trade them on a market with a fluctuating price
+  - produce credits and titanium, and trade them with other empires on a market of buy and sell offers
 - **Research tree:** three tiers with prerequisites and maximum levels
 - **Combat and espionage:** fleets travel out and back; recon, theft and sabotage
 - **Protection rules:** newbie protection (players can end it early), score corridor, cooldown between attacks, right of revenge

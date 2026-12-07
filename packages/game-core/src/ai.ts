@@ -9,9 +9,11 @@ import {
   AI_ANNEX_FREE_SHARE,
   AI_ANNEX_MAX_GROWTH_PER_TURN,
   AI_ATTACK_FLEET_SHARE,
+  AI_MARKET_BARGAIN_FACTOR,
   AI_MARKET_BUDGET_SHARE,
   AI_MARKET_MAX_BUY_FACTOR,
   AI_MARKET_MIN_SELL_FACTOR,
+  AI_MARKET_ORDER_MAX_AGE_TICKS,
   AI_MAX_BUILD_ORDERS_PER_TURN,
   AI_PROFILES,
   AI_RESEARCH_SAVING_TICKS,
@@ -22,6 +24,8 @@ import {
   AI_TITANIUM_TARGET_PER_QUADRANT,
   BUILDING_IDS,
   MARKET_BASE_PRICE,
+  MARKET_FEE,
+  MARKET_MIN_ORDER_TITANIUM,
   SHIP_TYPE_IDS,
   SHIPS,
 } from './constants';
@@ -39,7 +43,7 @@ import {
   getUsedCapacity,
 } from './modifiers';
 import { checkCanAttack, checkCanSpy, hasRevengeRight } from './protection';
-import { getTradeQuote } from './market';
+import { getPriceBand, planOrder, sortOrders } from './market';
 import { REASONS } from './reasons';
 import { getResearchCost, isResearchAvailable } from './research';
 import { nextFloat } from './rng';
@@ -55,6 +59,7 @@ import type {
   ShipCounts,
   ShipTypeId,
   SpyMission,
+  TradeSide,
 } from './types';
 
 // ---------------------------------------------------------------------------
@@ -187,34 +192,66 @@ export function aiAnnex(state: GameState, id: EmpireId, profile: AiProfile): Gam
 }
 
 /**
+ * Zieht eigene Angebote zurück, die älter als AI_MARKET_ORDER_MAX_AGE_TICKS sind (sie werden bei Bedarf zum
+ * aktuellen Preis neu eingestellt), und Kaufgesuche, sobald das Titanium-Ziel erreicht ist.
+ */
+function aiCancelOrders(state: GameState, id: EmpireId, target: number): GameState {
+  let s = state;
+  const titanium = empireOf(s, id).resources.titanium;
+  for (const order of state.market.orders) {
+    if (order.empireId !== id) continue;
+    const stale = state.tick - order.createdTick >= AI_MARKET_ORDER_MAX_AGE_TICKS;
+    if (stale || (order.side === 'buy' && titanium >= target)) {
+      s = tryApply(s, { type: 'CANCEL_ORDER', empireId: id, orderId: order.id });
+    }
+  }
+  return s;
+}
+
+/**
  * Handelt am Markt bei Mangel oder Überschuss an Titanium (Ziel: AI_TITANIUM_TARGET_PER_QUADRANT je Quadrant).
- * Unter der Hälfte des Ziels kauft sie mit höchstens AI_MARKET_BUDGET_SHARE der verfügbaren Credits;
- * über AI_TITANIUM_SELL_ABOVE × Ziel verkauft sie bis auf AI_TITANIUM_SELL_DOWN_TO × Ziel. Dabei bewegt sie den Kurs höchstens bis
- * AI_MARKET_MAX_BUY_FACTOR bzw. AI_MARKET_MIN_SELL_FACTOR × Grundkurs.
+ * Unter der Hälfte des Ziels stellt sie ein Kaufgesuch bis zum Ziel (höchstens AI_MARKET_BUDGET_SHARE der
+ * verfügbaren Credits), über AI_TITANIUM_SELL_ABOVE × Ziel ein Verkaufsangebot bis hinunter auf
+ * AI_TITANIUM_SELL_DOWN_TO × Ziel. Preis: Durchschnittspreis ± marketMargin des Profils, aber nie teurer als
+ * AI_MARKET_MAX_BUY_FACTOR bzw. billiger als AI_MARKET_MIN_SELL_FACTOR × Grundkurs. Passende fremde Angebote
+ * nimmt die Order sofort an. Ohne Mangel kauft sie Schnäppchen (bis AI_MARKET_BARGAIN_FACTOR × Grundkurs).
+ * Je Seite hat sie höchstens ein offenes Angebot.
  */
 export function aiTrade(state: GameState, id: EmpireId, profile: AiProfile): GameState {
-  const e = empireOf(state, id);
-  const target = e.quadrants * AI_TITANIUM_TARGET_PER_QUADRANT;
+  const target = empireOf(state, id).quadrants * AI_TITANIUM_TARGET_PER_QUADRANT;
+  const s = aiCancelOrders(state, id, target);
+  const e = empireOf(s, id);
   const titanium = e.resources.titanium;
+  const ref = s.market.referencePrice;
+  const band = getPriceBand(ref);
+  const hasOrder = (side: TradeSide) => s.market.orders.some((o) => o.empireId === id && o.side === side);
+  const budgetCount = (priceCents: number) =>
+    floorSafe((spendable(e, profile) * AI_MARKET_BUDGET_SHARE) / ((priceCents / 100) * (1 + MARKET_FEE)));
+
   if (titanium < target / 2) {
-    const action = { type: 'TRADE', empireId: id, side: 'buy', count: 1 } as const;
-    const budget = spendable(e, profile) * AI_MARKET_BUDGET_SHARE;
-    const quoteCredits = (n: number) => {
-      const quote = getTradeQuote(state.market, 'buy', n);
-      return quote && quote.priceAfter <= MARKET_BASE_PRICE * AI_MARKET_MAX_BUY_FACTOR ? quote.credits : Number.POSITIVE_INFINITY;
-    };
-    const count = affordableCount(state, action, floorSafe(target - titanium), budget, quoteCredits);
-    return count > 0 ? applyAction(state, { ...action, count }) : state;
+    if (hasOrder('buy')) return s;
+    const priceCents = Math.min(floorSafe(Math.min(ref * (1 + profile.marketMargin), MARKET_BASE_PRICE * AI_MARKET_MAX_BUY_FACTOR) * 100), band.maxCents);
+    if (priceCents < band.minCents) return s;
+    const count = Math.min(floorSafe(target - titanium), budgetCount(priceCents));
+    if (count < MARKET_MIN_ORDER_TITANIUM) return s;
+    return tryApply(s, { type: 'PLACE_ORDER', empireId: id, side: 'buy', count, priceCents, keepRest: true });
   }
   if (titanium > target * AI_TITANIUM_SELL_ABOVE) {
-    const action = { type: 'TRADE', empireId: id, side: 'sell', count: 1 } as const;
-    // Verkäufe nur, solange der Kurs nicht unter die Grenze fällt (sonst „kostet“ die Menge unendlich)
-    const belowLimit = (n: number) =>
-      (getTradeQuote(state.market, 'sell', n)?.priceAfter ?? 0) < MARKET_BASE_PRICE * AI_MARKET_MIN_SELL_FACTOR ? 1 : 0;
-    const count = affordableCount(state, action, floorSafe(titanium - target * AI_TITANIUM_SELL_DOWN_TO), 0, belowLimit);
-    return count > 0 ? applyAction(state, { ...action, count }) : state;
+    if (hasOrder('sell')) return s;
+    const priceCents = Math.max(ceilSafe(Math.max(ref * (1 - profile.marketMargin), MARKET_BASE_PRICE * AI_MARKET_MIN_SELL_FACTOR) * 100), band.minCents);
+    if (priceCents > band.maxCents) return s;
+    const count = floorSafe(titanium - target * AI_TITANIUM_SELL_DOWN_TO);
+    if (count < MARKET_MIN_ORDER_TITANIUM) return s;
+    return tryApply(s, { type: 'PLACE_ORDER', empireId: id, side: 'sell', count, priceCents, keepRest: true });
   }
-  return state;
+  // Schnäppchen: nur sofort Handelbares, kein eigenes Angebot
+  const limitCents = floorSafe(MARKET_BASE_PRICE * AI_MARKET_BARGAIN_FACTOR * 100);
+  if (titanium >= target * AI_TITANIUM_SELL_DOWN_TO || limitCents < band.minCents) return s;
+  const book = sortOrders(s.market.orders.filter((o) => o.empireId !== id));
+  const available = planOrder(book, 'buy', Number.MAX_SAFE_INTEGER, limitCents).titanium;
+  const count = Math.min(available, floorSafe(target * AI_TITANIUM_SELL_DOWN_TO - titanium), budgetCount(limitCents));
+  if (count < MARKET_MIN_ORDER_TITANIUM) return s;
+  return tryApply(s, { type: 'PLACE_ORDER', empireId: id, side: 'buy', count, priceCents: limitCents, keepRest: false });
 }
 
 /**
