@@ -289,15 +289,8 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 - Admin-Bereich „Angriffe & Spionage“ mit Filtern nach Ziel, Täter und Art sowie den anfliegenden Flotten; im Editor eines Imperiums die Angriffe auf dieses Imperium und von ihm aus.
 - Spieler sehen nichts Neues; Täter erfolgreicher Spionage bleiben für sie unbekannt.
 
-### Phase 34: Große Zahlen abkürzen ⏳ (geplant)
-> Detailplan wird bei Beginn als `phase-34-big-numbers.md` angelegt. Wunsch des Users vom 2026-12-06.
-
-- Zahlen, die zu viel Platz brauchen, werden mit k, M, B, T, Q … abgekürzt (z. B. 12,3 M).
-- Die genaue Zahl erscheint als Tooltip beim Darüberfahren.
-- Offen bei Beginn: ab wann abgekürzt wird (feste Schwelle oder je nach Platz), ob die Kürzel in DE gleich bleiben (statt Mio./Mrd.), und wie man die genaue Zahl auf dem Smartphone ohne Hover sieht (Antippen).
-
-### Phase 35: Sicherung wiederherstellen (Kommandozeile) ⏳ (geplant)
-> Detailplan & Stand: [phase-35-backup-restore.md](phase-35-backup-restore.md). Wunsch des Users vom 2026-12-07.
+### Phase 34: Sicherung wiederherstellen (Kommandozeile) ⏳ (geplant)
+> Detailplan & Stand: [phase-34-backup-restore.md](phase-34-backup-restore.md). Wunsch des Users vom 2026-12-07.
 
 - `npm run backup -- restore <name|latest>` spielt ein Sicherungsset aus Phase 29 zurück, nur bei gestopptem Server (Sperrdatei des Servers).
 - Vorher automatisch eine Sicherung des aktuellen Stands; Dateien werden geprüft und atomar ersetzt, WAL-Dateien der Datenbanken entfernt.
@@ -428,6 +421,9 @@ Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer
   - Später auch Unterziele, etwa ein Hilfe-Thema (`#help/combat`) oder ein Bericht. Hilfe-Themen kamen mit Phase 20, Berichte und Versionen der Neuigkeiten mit Phase 21. Die heutigen Sprungmarken der Hilfe (`#help-<thema>`) müssen dazu passen.
   - Ohne Spiel (Startbildschirm) führt ein Reiter-Hash zuerst zum Start und nach dem Spielstart in den gewünschten Reiter. Unbekannte Hashes landen in der Kommandozentrale.
   - Umsetzung nur in `apps/web` (Routing ist keine Spielregel), Browser-Tests für Direktaufruf, Zurück-Taste und Neuladen.
+- **Große Zahlen abkürzen** (Idee des Users vom 2026-12-06, noch ohne Phasennummer):
+  - Zahlen, die zu viel Platz brauchen, werden mit k, M, B, T, Q … abgekürzt (z. B. 12,3 M); die genaue Zahl erscheint als Tooltip beim Darüberfahren.
+  - Offen: ab wann abgekürzt wird (feste Schwelle oder je nach Platz), ob die Kürzel in DE gleich bleiben (statt Mio./Mrd.), und wie man die genaue Zahl auf dem Smartphone ohne Hover sieht (Antippen).
 
 **J. Rassen & Gebäude (Stand 2026-12-06)**
 - **Brainstorming Sonderboni:** Der User möchte nach Phase 32 weitere besondere Rassenboni sammeln (Ideen aus der Vorlage, die bewusst noch fehlen: getarnte Angriffe, Schiffe, die mit der Zeit von selbst entstehen, gespeicherte Spionageaktionen).

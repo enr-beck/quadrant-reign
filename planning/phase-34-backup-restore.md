@@ -1,4 +1,4 @@
-# Phase 35: Sicherung wiederherstellen (Kommandozeile)
+# Phase 34: Sicherung wiederherstellen (Kommandozeile)
 
 > Übersicht: [plan.md](plan.md) · Stand: ⏳ geplant (Wunsch des Users vom 2026-12-07)
 
@@ -27,13 +27,13 @@ Seit Phase 29 legt der Server Sicherungssets an (automatisch und mit `npm run ba
   4. Ausgabe: welches Set, Tick und Zeit des Sets, welche Dateien ersetzt, Name der Vorher-Sicherung.
 - **Rückfrage:** keine interaktive Abfrage (läuft auch in Skripten); ohne Set-Namen gibt es nur die Liste und eine Erklärung. Bei Beginn prüfen, ob eine Bestätigung per `--yes` sinnvoll ist.
 - **Angriffsprotokoll:** Der Abgleich beim Serverstart (Phase 33) entfernt Einträge aus Ticks, die es im Spielstand nicht mehr gibt, und ergänzt fehlende. Bei `--game-only` ist das der Weg, `hostility.db` passend zu halten – eventuell muss sie dann gar nicht zurückgespielt werden.
-- **Version:** 0.35.0. Kein Protokollwechsel (nur Server-Werkzeug), Server und Web von 0.34.0 bleiben kompatibel.
+- **Version:** 0.34.0. Kein Protokollwechsel (nur Server-Werkzeug), Server und Web von 0.33.0 bleiben kompatibel.
 
 ## Arbeitspakete
 - [ ] AP1 – Server: Sperrdatei beim Start/Beenden (`main.ts`), Erkennung verwaister Sperren; Start bricht ab, wenn ein anderer Server läuft. Tests
 - [ ] AP2 – Server: `restoreBackup(dir, name, targets, options)` in `backup.ts` (Prüfen, Vorher-Sicherung, atomar ersetzen, WAL-Dateien löschen); `restore` und `latest` in `backupCli.ts`. Tests: erfolgreiches Zurückspielen, Server läuft, unbekanntes Set, kaputtes Set, fehlende Datei im Set, `--game-only`
 - [ ] AP3 – Probelauf mit echtem Server und temporären Dateien: spielen, sichern, weiterspielen, stoppen, zurückspielen, starten (Tick und Angriffsprotokoll passen)
-- [ ] AP4 – README (Abschnitt *Backups*: Wiederherstellen per Kommando statt Handarbeit), Version 0.35.0, Changelog, Neuigkeiten, Plan
+- [ ] AP4 – README (Abschnitt *Backups*: Wiederherstellen per Kommando statt Handarbeit), Version 0.34.0, Changelog, Neuigkeiten, Plan
 
 ## Statuslog
 | Datum | Schritt | Typecheck | Tests |
