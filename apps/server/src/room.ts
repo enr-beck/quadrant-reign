@@ -252,6 +252,15 @@ export class GameRoom {
     return empireId;
   }
 
+  /**
+   * Imperien, deren Konto es nicht mehr gibt, gibt der Server wie beim Löschen eines Kontos frei (die KI übernimmt).
+   * Das passiert, wenn nur der Spielstand aus einer Sicherung zurückgespielt wurde und Konten seitdem gelöscht wurden.
+   */
+  releaseDeletedAccounts(wasDeleted: (accountId: number) => boolean): { accountId: number; empireId: EmpireId }[] {
+    const missing = this.players.filter((p) => p.accountId !== undefined && wasDeleted(p.accountId)).map((p) => p.accountId!);
+    return missing.map((accountId) => ({ accountId, empireId: this.releaseAccount(accountId)! }));
+  }
+
   /** Spieldaten eines Imperiums für den Datenexport des Kontos. */
   exportEmpire(empireId: EmpireId): { empire: PlayerView; chat: ChatMessage[]; adminLog: AdminLogEntry[] } {
     return {

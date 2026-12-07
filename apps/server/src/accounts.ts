@@ -78,6 +78,15 @@ export class AccountStore {
     return row ? { id: row.id, username: row.username } : null;
   }
 
+  /**
+   * Wurde dieses Konto gelöscht? Nur dann, wenn die ID schon vergeben war (AUTOINCREMENT vergibt keine ID zweimal)
+   * und das Konto fehlt. Eine leere oder fremde Datenbank meldet so keine Konten als gelöscht.
+   */
+  wasDeleted(id: number): boolean {
+    const row = this.db.prepare("SELECT seq FROM sqlite_sequence WHERE name = 'accounts'").get() as { seq: number } | undefined;
+    return id <= (row?.seq ?? 0) && this.account(id) === null;
+  }
+
   addSession(tokenHash: string, accountId: number, now: number, expiresAt: number): void {
     this.db.prepare('INSERT INTO sessions (token_hash, account_id, created_at, expires_at) VALUES (?, ?, ?, ?)').run(tokenHash, accountId, now, expiresAt);
   }

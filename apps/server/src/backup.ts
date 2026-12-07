@@ -4,13 +4,17 @@
  * Die Rotation löscht nur Ordner im eigenen Namensschema; fremde Dateien im Ordner bleiben.
  */
 import { copyFileSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import type { RoomSnapshot } from './room';
 import { loadSnapshot } from './storage';
 
-/** `2026-12-06T04-30-00Z-tick1234`, bei Namensgleichheit mit `-2`, `-3` … */
-const BACKUP_NAME = /^(\d{4})-(\d{2})-(\d{2})T(\d{2})-(\d{2})-(\d{2})Z-tick(\d+)(?:-\d+)?$/;
+/**
+ * `2026-12-06T04-30-00Z-tick1234`, bei Namensgleichheit mit `-2`, `-3` …
+ * Sicherungen vor dem Wiederherstellen heißen `…-tick1234-before-restore` und werden nicht rotiert.
+ */
+const BACKUP_NAME = /^(\d{4})-(\d{2})-(\d{2})T(\d{2})-(\d{2})-(\d{2})Z-tick(\d+)(-before-restore)?(?:-\d+)?$/;
+const BEFORE_RESTORE = '-before-restore';
 /** Liegengebliebene `.tmp`-Ordner erst nach dieser Zeit entfernen (ein anderer Prozess könnte gerade sichern) */
 export const STALE_TMP_MS = 60 * 60 * 1000;
 
@@ -72,6 +76,8 @@ export interface BackupInfo {
   /** Zeitpunkt aus dem Namen (ms seit Epoche) */
   at: number;
   tick: number;
+  /** vor einem Wiederherstellen angelegt; fällt nicht unter die Rotation */
+  beforeRestore: boolean;
   files: string[];
   bytes: number;
 }
@@ -82,11 +88,15 @@ export interface BackupResult extends BackupInfo {
   removed: string[];
 }
 
-function parseName(name: string): { at: number; tick: number } | null {
+function parseName(name: string): { at: number; tick: number; beforeRestore: boolean } | null {
   const m = BACKUP_NAME.exec(name);
   if (!m) return null;
-  const [, y, mo, d, h, mi, s, tick] = m;
-  return { at: Date.UTC(Number(y), Number(mo) - 1, Number(d), Number(h), Number(mi), Number(s)), tick: Number(tick) };
+  const [, y, mo, d, h, mi, s, tick, before] = m;
+  return {
+    at: Date.UTC(Number(y), Number(mo) - 1, Number(d), Number(h), Number(mi), Number(s)),
+    tick: Number(tick),
+    beforeRestore: before !== undefined,
+  };
 }
 
 function setInfo(dir: string, name: string): BackupInfo | null {
@@ -107,10 +117,13 @@ export function listBackups(dir: string): BackupInfo[] {
     .sort((a, b) => (a.name < b.name ? 1 : -1));
 }
 
-/** Behält die neuesten `keep` Sets; entfernt ältere und alte `.tmp`-Ordner. Gibt die gelöschten Namen zurück. */
+/**
+ * Behält die neuesten `keep` Sets; entfernt ältere und alte `.tmp`-Ordner. Gibt die gelöschten Namen zurück.
+ * Sicherungen vor einem Wiederherstellen zählen nicht mit und bleiben, bis man sie von Hand löscht.
+ */
 export function pruneBackups(dir: string, keep: number, now: number): string[] {
   const removed: string[] = [];
-  for (const info of listBackups(dir).slice(keep)) {
+  for (const info of listBackups(dir).filter((b) => !b.beforeRestore).slice(keep)) {
     rmSync(join(dir, info.name), { recursive: true, force: true });
     removed.push(info.name);
   }
@@ -130,12 +143,12 @@ export function pruneBackups(dir: string, keep: number, now: number): string[] {
 export function createBackup(
   dir: string,
   sources: readonly BackupSource[],
-  options: { now: number; tick: number; keep: number; clock?: () => number },
+  options: { now: number; tick: number; keep: number; clock?: () => number; beforeRestore?: boolean },
 ): BackupResult {
   const clock = options.clock ?? (() => performance.now());
   const started = clock();
   mkdirSync(dir, { recursive: true });
-  const base = backupName(options.now, options.tick);
+  const base = backupName(options.now, options.tick) + (options.beforeRestore ? BEFORE_RESTORE : '');
   let name = base;
   for (let n = 2; existsSync(join(dir, name)) || existsSync(join(dir, `${name}.tmp`)); n++) name = `${base}-${n}`;
   const tmp = join(dir, `${name}.tmp`);
@@ -152,6 +165,149 @@ export function createBackup(
   const info = setInfo(dir, name)!;
   const removed = pruneBackups(dir, options.keep, options.now);
   return { ...info, ms: clock() - started, removed };
+}
+
+// ---------------------------------------------------------------------------
+// Wiederherstellen (nur bei gestopptem Server, siehe backupCli.ts)
+// ---------------------------------------------------------------------------
+
+/** Eine Datei, die aus einem Set zurückgespielt werden kann: Name im Set und Ziel auf der Platte. */
+export interface RestoreTarget {
+  name: string;
+  file: string;
+  kind: 'snapshot' | 'sqlite';
+}
+
+export interface RestoreResult {
+  set: BackupInfo;
+  /** ersetzte Dateien (Namen im Set) */
+  replaced: string[];
+  /** fehlen im Set, Ziel bleibt unverändert */
+  missing: string[];
+  /** Sicherung des Stands vor dem Zurückspielen; null, wenn es noch nichts zu sichern gab */
+  before: BackupResult | null;
+}
+
+const WAL_SUFFIXES = ['-wal', '-shm'] as const;
+
+/** Das Set mit diesem Namen; `latest` ist das neueste Set ohne die Sicherungen vor einem Wiederherstellen. */
+export function findBackup(dir: string, name: string): BackupInfo | null {
+  const sets = listBackups(dir);
+  if (name === 'latest') return sets.find((s) => !s.beforeRestore) ?? null;
+  return sets.find((s) => s.name === name) ?? null;
+}
+
+/** Wirft mit verständlicher Meldung, wenn eine Datei des Sets nicht brauchbar ist. */
+function checkSetFile(path: string, target: RestoreTarget): void {
+  if (target.kind === 'snapshot') {
+    const loaded = loadSnapshot(path);
+    if (loaded.status !== 'ok') throw new Error(`${target.name} im Set ist nicht brauchbar (${loaded.status})`);
+    return;
+  }
+  let result: string;
+  try {
+    const db = new DatabaseSync(path, { readOnly: true });
+    try {
+      const rows = db.prepare('PRAGMA integrity_check').all() as { integrity_check: string }[];
+      result = rows.map((r) => r.integrity_check).join('; ');
+    } finally {
+      db.close();
+    }
+  } catch (error) {
+    throw new Error(`${target.name} im Set ist keine lesbare Datenbank (${error instanceof Error ? error.message : String(error)})`);
+  }
+  if (result !== 'ok') throw new Error(`${target.name} im Set ist beschädigt (${result})`);
+}
+
+/**
+ * Aktuelle Dateien unverändert ins Vorher-Set kopieren – auch wenn sie kaputt sind, denn gerade dann
+ * wird oft zurückgespielt. Datenbanken möglichst über `VACUUM INTO`, sonst roh mit ihren WAL-Dateien.
+ */
+function currentFileSource(target: RestoreTarget): BackupSource {
+  return {
+    name: target.name,
+    write: (out) => {
+      if (!existsSync(target.file)) return false;
+      if (target.kind === 'sqlite') {
+        try {
+          return sqliteSource(target.name, target.file).write(out);
+        } catch {
+          rmSync(out, { force: true });
+          for (const suffix of WAL_SUFFIXES) if (existsSync(target.file + suffix)) copyFileSync(target.file + suffix, out + suffix);
+        }
+      }
+      copyFileSync(target.file, out);
+      return true;
+    },
+  };
+}
+
+/**
+ * Spielt ein Set zurück. Der Aufrufer stellt sicher, dass kein Server läuft (Sperrdatei).
+ * Ablauf: Set prüfen → aktuellen Stand sichern (ohne Rotation) → alle Dateien neben die Ziele kopieren →
+ * erst dann WAL-Dateien der Ziele entfernen und umbenennen. Ein Fehler beim Prüfen oder Kopieren ändert nichts.
+ */
+export function restoreBackup(
+  dir: string,
+  name: string,
+  targets: readonly RestoreTarget[],
+  options: { now: number; keep: number },
+): RestoreResult {
+  const set = findBackup(dir, name);
+  if (!set) throw new Error(name === 'latest' ? `Keine Sicherung in ${dir}` : `Sicherung ${name} gibt es nicht in ${dir}`);
+  const setDir = join(dir, set.name);
+  const present = targets.filter((t) => set.files.includes(t.name));
+  const missing = targets.filter((t) => !set.files.includes(t.name)).map((t) => t.name);
+  if (!present.some((t) => t.kind === 'snapshot')) throw new Error(`Im Set ${set.name} fehlt der Spielstand (game.json)`);
+  for (const t of present) checkSetFile(join(setDir, t.name), t);
+
+  const snapshotTarget = targets.find((t) => t.kind === 'snapshot');
+  const current = snapshotTarget ? loadSnapshot(snapshotTarget.file) : null;
+  const tick = current?.status === 'ok' ? current.snapshot.state.tick : 0;
+  const before = targets.some((t) => existsSync(t.file))
+    ? createBackup(dir, targets.map(currentFileSource), { now: options.now, tick, keep: options.keep, beforeRestore: true })
+    : null;
+
+  const staged: { target: RestoreTarget; tmp: string }[] = [];
+  try {
+    for (const target of present) {
+      mkdirSync(dirname(target.file), { recursive: true });
+      const tmp = `${target.file}.restore-tmp`;
+      copyFileSync(join(setDir, target.name), tmp);
+      staged.push({ target, tmp });
+    }
+  } catch (error) {
+    for (const s of staged) rmSync(s.tmp, { force: true });
+    throw error;
+  }
+  const replaced: string[] = [];
+  try {
+    for (const { target, tmp } of staged) {
+      // alte WAL-Dateien zuerst weg: sie gehören zur alten Datenbank und würden die neue verfälschen
+      for (const suffix of WAL_SUFFIXES) rmSync(target.file + suffix, { force: true });
+      renameSync(tmp, target.file);
+      replaced.push(target.name);
+      for (const suffix of WAL_SUFFIXES) {
+        const walFile = join(setDir, target.name + suffix);
+        if (existsSync(walFile)) copyFileSync(walFile, target.file + suffix);
+      }
+    }
+  } catch (error) {
+    for (const s of staged) rmSync(s.tmp, { force: true });
+    throw new RestorePartialError(error, replaced, before?.name ?? null);
+  }
+  return { set, replaced, missing, before };
+}
+
+/** Fehler beim Ersetzen, nachdem schon Dateien getauscht wurden: Der Stand ist gemischt. */
+export class RestorePartialError extends Error {
+  constructor(
+    cause: unknown,
+    readonly replaced: string[],
+    readonly before: string | null,
+  ) {
+    super(`Fehler beim Ersetzen (${cause instanceof Error ? cause.message : String(cause)}); schon ersetzt: ${replaced.join(', ') || 'nichts'}`);
+  }
 }
 
 export interface BackupStatus {

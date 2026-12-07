@@ -525,6 +525,19 @@ describe('GameRoom – Konto löschen', () => {
     r.tick();
     expect(r.releaseAccount(5)).toBeNull();
   });
+
+  it('gibt beim Start Imperien gelöschter Konten frei (nach Zurückspielen nur des Spielstands)', () => {
+    const r = room();
+    const kept = r.joinAccount(5, 'Bleibt', 'terran');
+    const gone = r.joinAccount(6, 'Weg', 'nyxari');
+    const legacy = r.join('Alt', 'terran');
+    if (!kept.ok || !gone.ok || !legacy.ok) throw new Error('join');
+    expect(r.releaseDeletedAccounts((id) => id === 6)).toEqual([{ accountId: 6, empireId: gone.empireId }]);
+    expect(r.state.empires[gone.empireId]!.isAI).toBe(true);
+    expect(r.accountEmpire(5)).toBe(kept.empireId);
+    expect(r.playerIds()).toEqual([kept.empireId, legacy.empireId]);
+    expect(r.releaseDeletedAccounts(() => true)).toEqual([{ accountId: 5, empireId: kept.empireId }]);
+  });
 });
 
 describe('readConfig – Konten', () => {

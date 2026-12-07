@@ -1,19 +1,24 @@
 /**
- * Sicherungen auf der Kommandozeile (auch während der Server läuft).
- *   npm run backup            jetzt ein Sicherungsset anlegen (Spielstand, Konten, Feedback, Protokoll der Angriffe), danach rotieren
- *   npm run backup -- list    vorhandene Sets, neueste zuerst
+ * Sicherungen auf der Kommandozeile.
+ *   npm run backup                                    jetzt ein Sicherungsset anlegen (auch bei laufendem Server), danach rotieren
+ *   npm run backup -- list                            vorhandene Sets, neueste zuerst
+ *   npm run backup -- restore <name|latest>           ein Set zurückspielen (nur bei gestopptem Server)
+ *   npm run backup -- restore <name|latest> --game-only   nur Spielstand und Protokoll der Angriffe; Konten und Feedback bleiben
  * Dateien und Ordner kommen aus DATA_FILE, ACCOUNTS_FILE, FEEDBACK_FILE, HOSTILITY_FILE, BACKUP_DIR und BACKUP_KEEP, wie beim Server.
  */
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { createBackup, listBackups, snapshotFileSource, sqliteSource, type BackupSource } from './backup';
+import { createBackup, listBackups, RestorePartialError, restoreBackup, snapshotFileSource, sqliteSource, type BackupSource, type RestoreTarget } from './backup';
 import { backupDirFor, readConfig, type ServerConfig } from './config';
+import { acquireLock, describeHolder, lockFileFor, processAlive } from './lock';
 import { loadSnapshot } from './storage';
 
-const USAGE = 'Aufruf: npm run backup [-- list]';
+const USAGE = 'Aufruf: npm run backup [-- list | -- restore <name|latest> [--game-only]]';
+
+type FileConfig = Pick<ServerConfig, 'dataFile' | 'accountsFile' | 'feedbackFile' | 'hostilityFile'>;
 
 /** Die Dateien eines Sets aus den Dateien auf der Platte. */
-export function fileSources(config: Pick<ServerConfig, 'dataFile' | 'accountsFile' | 'feedbackFile' | 'hostilityFile'>): BackupSource[] {
+export function fileSources(config: FileConfig): BackupSource[] {
   return [
     snapshotFileSource(resolve(config.dataFile)),
     sqliteSource('accounts.db', resolve(config.accountsFile)),
@@ -22,15 +27,88 @@ export function fileSources(config: Pick<ServerConfig, 'dataFile' | 'accountsFil
   ];
 }
 
+/** Was zurückgespielt wird: alles oder nur Spielstand und Protokoll der Angriffe (das zum Spielstand gehört). */
+export function restoreTargets(config: FileConfig, gameOnly: boolean): RestoreTarget[] {
+  const targets: RestoreTarget[] = [
+    { name: 'game.json', file: resolve(config.dataFile), kind: 'snapshot' },
+    { name: 'accounts.db', file: resolve(config.accountsFile), kind: 'sqlite' },
+    { name: 'feedback.db', file: resolve(config.feedbackFile), kind: 'sqlite' },
+    { name: 'hostility.db', file: resolve(config.hostilityFile), kind: 'sqlite' },
+  ];
+  return gameOnly ? targets.filter((t) => t.name === 'game.json' || t.name === 'hostility.db') : targets;
+}
+
+/** Für Tests: eigene PID und Prüfung, ob ein Prozess läuft. */
+export interface CommandDeps {
+  pid?: number;
+  alive?: (pid: number) => boolean;
+}
+
+const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
+
+function restoreCommand(args: readonly string[], config: ServerConfig, now: number, out: (line: string) => void, err: (line: string) => void, deps: CommandDeps): number {
+  const flags = args.filter((a) => a.startsWith('--'));
+  const names = args.filter((a) => !a.startsWith('--'));
+  if (names.length !== 1 || flags.some((f) => f !== '--game-only')) {
+    err(USAGE);
+    err('Vorhandene Sicherungen zeigt: npm run backup -- list');
+    return 2;
+  }
+  const gameOnly = flags.includes('--game-only');
+  const dir = resolve(backupDirFor(config));
+  const dataFile = resolve(config.dataFile);
+  const lockFile = lockFileFor(dataFile);
+  const lock = acquireLock(lockFile, { pid: deps.pid ?? process.pid, role: 'restore', startedAt: now }, deps.alive ?? processAlive);
+  if (!lock.ok) {
+    err(`Wiederherstellen abgebrochen: ${describeHolder(lock.holder)} nutzt ${dataFile}. Erst den Server beenden.`);
+    return 1;
+  }
+  try {
+    const result = restoreBackup(dir, names[0]!, restoreTargets(config, gameOnly), { now, keep: config.backupKeep });
+    out(`Wiederhergestellt: ${result.set.name} (Tick ${result.set.tick}, ${new Date(result.set.at).toISOString()})`);
+    out(`Ersetzt: ${result.replaced.join(', ')}`);
+    if (result.missing.length > 0) out(`Nicht im Set, unverändert: ${result.missing.join(', ')}`);
+    if (gameOnly) out('Konten und Feedback bleiben auf dem aktuellen Stand (--game-only).');
+    if (result.before) {
+      out(`Vorheriger Stand gesichert: ${result.before.name} (wird nicht rotiert)`);
+      out(`Rückgängig machen: npm run backup -- restore ${result.before.name}`);
+    }
+    out('Jetzt den Server starten.');
+    return 0;
+  } catch (error) {
+    err(`Wiederherstellen fehlgeschlagen: ${message(error)}`);
+    if (error instanceof RestorePartialError) {
+      err('ACHTUNG: Die Dateien sind nur zum Teil ersetzt. Server nicht starten.');
+      if (error.before) err(`Vorheriger Stand: npm run backup -- restore ${error.before}`);
+    } else {
+      err('Die Dateien des Servers sind unverändert.');
+    }
+    return 1;
+  } finally {
+    lock.release();
+  }
+}
+
 /** Führt einen Befehl aus; gibt den Exit-Code zurück. Ausgaben über `out`/`err`, damit es testbar ist. */
-export function runBackupCommand(args: readonly string[], config: ServerConfig, now: number, out: (line: string) => void, err: (line: string) => void): number {
+export function runBackupCommand(
+  args: readonly string[],
+  config: ServerConfig,
+  now: number,
+  out: (line: string) => void,
+  err: (line: string) => void,
+  deps: CommandDeps = {},
+): number {
   const dir = resolve(backupDirFor(config));
   if (args.length === 1 && args[0] === 'list') {
     const sets = listBackups(dir);
     if (sets.length === 0) out(`Noch keine Sicherungen in ${dir}.`);
-    for (const s of sets) out(`${s.name}  ${new Date(s.at).toISOString()}  Tick ${s.tick}  ${Math.round(s.bytes / 1024)} KB  (${s.files.join(', ')})`);
+    for (const s of sets) {
+      const note = s.beforeRestore ? '  [vor Wiederherstellung, ohne Rotation]' : '';
+      out(`${s.name}  ${new Date(s.at).toISOString()}  Tick ${s.tick}  ${Math.round(s.bytes / 1024)} KB  (${s.files.join(', ')})${note}`);
+    }
     return 0;
   }
+  if (args[0] === 'restore') return restoreCommand(args.slice(1), config, now, out, err, deps);
   if (args.length > 0) {
     err(USAGE);
     return 2;
@@ -43,7 +121,7 @@ export function runBackupCommand(args: readonly string[], config: ServerConfig, 
     if (result.removed.length > 0) out(`Entfernt (älter als die neuesten ${config.backupKeep}): ${result.removed.join(', ')}`);
     return 0;
   } catch (error) {
-    err(`Sicherung fehlgeschlagen: ${error instanceof Error ? error.message : String(error)}`);
+    err(`Sicherung fehlgeschlagen: ${message(error)}`);
     return 1;
   }
 }

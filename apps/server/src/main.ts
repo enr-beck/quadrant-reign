@@ -3,7 +3,8 @@
  *   npm run server            (aus dem Wurzelverzeichnis)
  *   npm run accounts -- reset-password <Name>   (Passwort zurücksetzen, siehe accountsCli.ts)
  *   npm run feedback                            (Feedback lesen, siehe feedbackCli.ts)
- *   npm run backup                              (Sicherung von Hand, siehe backupCli.ts)
+ *   npm run backup                              (Sicherung von Hand, Wiederherstellen mit -- restore, siehe backupCli.ts)
+ *   Sperrdatei <DATA_FILE>.lock: solange der Server läuft, startet kein zweiter und kein Wiederherstellen
  * Statusabfrage: GET /health (JSON; HTTP 503, wenn der Tick hängt)
  * Umgebungsvariablen (Übersicht in planning/phase-06-server-security.md):
  *   Spiel:      PORT, HOST, TICK_SECONDS, DATA_FILE, AI_OPPONENTS, AI_PER_RACE, MAX_PLAYERS, SEED, CHAT_HISTORY
@@ -18,13 +19,14 @@
  *               TLS_CERT_FILE, TLS_KEY_FILE
  */
 import { randomBytes } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { mkdirSync, readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 import { AccountStore, AuthService } from './accounts';
 import { BackupService, snapshotSource, sqliteSource } from './backup';
 import { backupDirFor, readConfig } from './config';
 import { FeedbackStore } from './feedback';
 import { DAY_MS, HostilityStore } from './hostility';
+import { acquireLock, describeHolder, lockFileFor } from './lock';
 import { GameRoom, type RoomOptions } from './room';
 import { startGameServer, type SaveStats } from './server';
 import { loadSnapshot, saveSnapshot, setAsideSnapshot } from './storage';
@@ -48,6 +50,18 @@ async function main(): Promise<void> {
   const config = readConfig(process.env);
   const version = serverVersion();
   const dataFile = resolve(config.dataFile);
+
+  // Sperrdatei: kein zweiter Server und kein Wiederherstellen auf denselben Dateien
+  mkdirSync(dirname(dataFile), { recursive: true });
+  const lockFile = lockFileFor(dataFile);
+  const lock = acquireLock(lockFile, { pid: process.pid, role: 'server', startedAt: Date.now(), port: config.port });
+  if (!lock.ok) {
+    console.error(`Start abgebrochen: ${describeHolder(lock.holder)} nutzt bereits ${dataFile}.`);
+    console.error(`Ist das sicher nicht der Fall, die Sperrdatei ${lockFile} löschen.`);
+    process.exit(1);
+  }
+  process.on('exit', lock.release);
+
   let lastSave: SaveStats | null = null;
   /** Speichern mit Messung; zu langsames Speichern landet als Warnung im Log */
   const save = (r: GameRoom) => {
@@ -93,6 +107,12 @@ async function main(): Promise<void> {
   const accounts = AccountStore.open(accountsFile);
   const auth = new AuthService(accounts, { sessionTtlMs: config.sessionDays * 24 * 60 * 60 * 1000 });
   log(`Kontendatenbank: ${accountsFile}`);
+  // Nach dem Zurückspielen nur des Spielstands: Imperien gelöschter Konten übernimmt die KI
+  const orphaned = room.releaseDeletedAccounts((id) => accounts.wasDeleted(id));
+  if (orphaned.length > 0) {
+    save(room);
+    log(`Imperien ohne Konto an die KI übergeben: ${orphaned.map((o) => `${o.empireId} (Konto #${o.accountId})`).join(', ')}`);
+  }
   const feedbackFile = resolve(config.feedbackFile);
   const feedback = FeedbackStore.open(feedbackFile);
   log(`Feedback-Datenbank: ${feedbackFile} (${feedback.unreadCount()} ungelesen)`);

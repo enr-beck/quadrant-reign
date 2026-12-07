@@ -8,6 +8,7 @@ import {
   backupName,
   createBackup,
   listBackups,
+  findBackup,
   pruneBackups,
   snapshotFileSource,
   snapshotSource,
@@ -16,7 +17,8 @@ import {
   type BackupSource,
 } from '../src/backup';
 import { fileSources, runBackupCommand } from '../src/backupCli';
-import { backupDirFor, readConfig } from '../src/config';
+import { backupDirFor, readConfig, type ServerConfig } from '../src/config';
+import { lockFileFor } from '../src/lock';
 import { GameRoom } from '../src/room';
 import { saveSnapshot } from '../src/storage';
 
@@ -205,10 +207,187 @@ describe('npm run backup', () => {
     expect(runBackupCommand([], config, T0, () => {}, (l) => err.push(l))).toBe(1);
     expect(err[0]).toMatch(/^Sicherung fehlgeschlagen: Spielstand .* ist nicht lesbar \(corrupt\)$/);
     expect(runBackupCommand(['restore'], config, T0, () => {}, (l) => err.push(l))).toBe(2);
-    expect(err[1]).toBe('Aufruf: npm run backup [-- list]');
+    expect(err[1]).toBe('Aufruf: npm run backup [-- list | -- restore <name|latest> [--game-only]]');
+    expect(runBackupCommand(['sonstwas'], config, T0, () => {}, (l) => err.push(l))).toBe(2);
+    expect(runBackupCommand(['restore', 'latest', '--alles'], config, T0, () => {}, (l) => err.push(l))).toBe(2);
     const empty = readConfig({ DATA_FILE: join(tempDir(), 'game.json') });
     const out: string[] = [];
     expect(runBackupCommand(['list'], empty, T0, (l) => out.push(l), () => {})).toBe(0);
     expect(out[0]).toMatch(/^Noch keine Sicherungen in /);
+  });
+});
+
+describe('Wiederherstellen', () => {
+  const DAY = 24 * HOUR;
+
+  /** Zeilen einer Testdatenbank (Tabelle t aus sampleDb) */
+  function rows(file: string): number {
+    const db = new DatabaseSync(file, { readOnly: true });
+    try {
+      return (db.prepare('SELECT count(*) AS n FROM t').get() as { n: number }).n;
+    } finally {
+      db.close();
+    }
+  }
+
+  function tickOf(file: string): number {
+    return (JSON.parse(readFileSync(file, 'utf8')) as { state: { tick: number } }).state.tick;
+  }
+
+  /** Server-Dateien mit Spielstand (Tick 1) und drei Datenbanken; ein Set bei T0; danach weitergespielt. */
+  function played(options: { withFeedback?: boolean } = {}) {
+    const dir = tempDir();
+    const config = readConfig({
+      DATA_FILE: join(dir, 'game.json'),
+      ACCOUNTS_FILE: join(dir, 'accounts.db'),
+      FEEDBACK_FILE: join(dir, 'feedback.db'),
+      HOSTILITY_FILE: join(dir, 'hostility.db'),
+      BACKUP_KEEP: '2',
+    });
+    const r = room();
+    r.tick();
+    saveSnapshot(config.dataFile, r.snapshot());
+    sampleDb(config.accountsFile, 1).close();
+    if (options.withFeedback !== false) sampleDb(config.feedbackFile, 1).close();
+    sampleDb(config.hostilityFile, 1).close();
+    expect(runBackupCommand([], config, T0, () => {}, () => {})).toBe(0);
+    const [set] = listBackups(join(dir, 'backups'));
+
+    // weitergespielt: Tick 3, mehr Zeilen, dazu liegengebliebene WAL-Dateien
+    r.tick();
+    r.tick();
+    saveSnapshot(config.dataFile, r.snapshot());
+    for (const file of [config.accountsFile, config.hostilityFile]) {
+      const db = new DatabaseSync(file);
+      db.exec('INSERT INTO t VALUES (100); INSERT INTO t VALUES (101)');
+      db.close();
+    }
+    if (options.withFeedback === false) sampleDb(config.feedbackFile, 5).close();
+    return { dir, config, set: set!, backups: join(dir, 'backups') };
+  }
+
+  function run(args: string[], config: ServerConfig, now = T0 + DAY, deps = {}) {
+    const out: string[] = [];
+    const err: string[] = [];
+    const code = runBackupCommand(args, config, now, (l) => out.push(l), (l) => err.push(l), deps);
+    return { code, out, err };
+  }
+
+  it('spielt das ganze Set zurück und sichert vorher den aktuellen Stand', () => {
+    const { config, set, backups } = played();
+    writeFileSync(`${config.accountsFile}-wal`, 'alt');
+    writeFileSync(`${config.accountsFile}-shm`, 'alt');
+    const { code, out, err } = run(['restore', set.name], config);
+    expect(err).toEqual([]);
+    expect(code).toBe(0);
+    expect(tickOf(config.dataFile)).toBe(1);
+    expect(rows(config.accountsFile)).toBe(1);
+    expect(rows(config.hostilityFile)).toBe(1);
+    expect(existsSync(`${config.accountsFile}-wal`)).toBe(false);
+    expect(existsSync(`${config.accountsFile}-shm`)).toBe(false);
+    expect(existsSync(lockFileFor(config.dataFile))).toBe(false);
+    expect(readdirSync(join(config.dataFile, '..')).filter((f) => f.endsWith('.restore-tmp'))).toEqual([]);
+
+    const before = listBackups(backups).find((b) => b.beforeRestore)!;
+    expect(before.name).toBe('2026-12-07T04-30-00Z-tick3-before-restore');
+    expect(before.files).toEqual(expect.arrayContaining(['accounts.db', 'feedback.db', 'game.json', 'hostility.db']));
+    expect(out).toEqual([
+      `Wiederhergestellt: ${set.name} (Tick 1, 2026-12-06T04:30:00.000Z)`,
+      'Ersetzt: game.json, accounts.db, feedback.db, hostility.db',
+      `Vorheriger Stand gesichert: ${before.name} (wird nicht rotiert)`,
+      `Rückgängig machen: npm run backup -- restore ${before.name}`,
+      'Jetzt den Server starten.',
+    ]);
+
+    // rückgängig: zurück auf Tick 3 mit den neuen Zeilen
+    expect(run(['restore', before.name], config, T0 + 2 * DAY).code).toBe(0);
+    expect(tickOf(config.dataFile)).toBe(3);
+    expect(rows(config.accountsFile)).toBe(3);
+  });
+
+  it('--game-only: Spielstand und Angriffsprotokoll zurück, Konten bleiben', () => {
+    const { config } = played();
+    const { code, out } = run(['restore', 'latest', '--game-only'], config);
+    expect(code).toBe(0);
+    expect(out[1]).toBe('Ersetzt: game.json, hostility.db');
+    expect(out[2]).toBe('Konten und Feedback bleiben auf dem aktuellen Stand (--game-only).');
+    expect(tickOf(config.dataFile)).toBe(1);
+    expect(rows(config.hostilityFile)).toBe(1);
+    expect(rows(config.accountsFile)).toBe(3);
+  });
+
+  it('bricht ab, solange der Server läuft, und ändert nichts', () => {
+    const { config, backups } = played();
+    writeFileSync(lockFileFor(config.dataFile), JSON.stringify({ pid: 424242, role: 'server', startedAt: T0, port: 8787 }));
+    const { code, err } = run(['restore', 'latest'], config, T0 + DAY, { pid: 1, alive: () => true });
+    expect(code).toBe(1);
+    expect(err[0]).toMatch(/^Wiederherstellen abgebrochen: Server \(PID 424242, Port 8787\) seit .* Erst den Server beenden\.$/);
+    expect(tickOf(config.dataFile)).toBe(3);
+    expect(listBackups(backups).some((b) => b.beforeRestore)).toBe(false);
+    // Sperre eines beendeten Servers stört nicht
+    expect(run(['restore', 'latest'], config, T0 + DAY, { pid: 1, alive: () => false }).code).toBe(0);
+    expect(tickOf(config.dataFile)).toBe(1);
+  });
+
+  it('unbekanntes Set oder keine Sicherung: Fehler, nichts geändert', () => {
+    const { config, backups } = played();
+    const unknown = run(['restore', '2020-01-01T00-00-00Z-tick1'], config);
+    expect(unknown.code).toBe(1);
+    expect(unknown.err[0]).toMatch(/^Wiederherstellen fehlgeschlagen: Sicherung 2020-01-01T00-00-00Z-tick1 gibt es nicht in /);
+    expect(unknown.err[1]).toBe('Die Dateien des Servers sind unverändert.');
+    expect(listBackups(backups)).toHaveLength(1);
+
+    const empty = readConfig({ DATA_FILE: join(tempDir(), 'game.json') });
+    expect(run(['restore', 'latest'], empty).err[0]).toMatch(/^Wiederherstellen fehlgeschlagen: Keine Sicherung in /);
+  });
+
+  it('kaputtes Set wird vor jeder Änderung erkannt', () => {
+    const { config, set, backups } = played();
+    writeFileSync(join(backups, set.name, 'game.json'), '{kaputt');
+    const broken = run(['restore', set.name], config);
+    expect(broken.code).toBe(1);
+    expect(broken.err[0]).toBe('Wiederherstellen fehlgeschlagen: game.json im Set ist nicht brauchbar (corrupt)');
+    expect(tickOf(config.dataFile)).toBe(3);
+
+    const { set: other, backups: otherBackups, config: otherConfig } = played();
+    writeFileSync(join(otherBackups, other.name, 'accounts.db'), 'keine Datenbank');
+    const badDb = run(['restore', other.name], otherConfig);
+    expect(badDb.code).toBe(1);
+    expect(badDb.err[0]).toMatch(/^Wiederherstellen fehlgeschlagen: accounts\.db im Set ist keine lesbare Datenbank/);
+    expect(rows(otherConfig.accountsFile)).toBe(3);
+  });
+
+  it('Datei fehlt im Set: bleibt unverändert und wird genannt', () => {
+    const { config } = played({ withFeedback: false });
+    const { code, out } = run(['restore', 'latest'], config);
+    expect(code).toBe(0);
+    expect(out[1]).toBe('Ersetzt: game.json, accounts.db, hostility.db');
+    expect(out[2]).toBe('Nicht im Set, unverändert: feedback.db');
+    expect(rows(config.feedbackFile)).toBe(5);
+  });
+
+  it('funktioniert auch, wenn der aktuelle Spielstand kaputt ist (der wird roh mitgesichert)', () => {
+    const { config, backups } = played();
+    writeFileSync(config.dataFile, '{kaputt');
+    expect(run(['restore', 'latest'], config).code).toBe(0);
+    expect(tickOf(config.dataFile)).toBe(1);
+    const before = listBackups(backups).find((b) => b.beforeRestore)!;
+    expect(before.tick).toBe(0);
+    expect(readFileSync(join(backups, before.name, 'game.json'), 'utf8')).toBe('{kaputt');
+  });
+
+  it('Sicherungen vor dem Wiederherstellen: nicht rotiert, nicht „latest“, in der Liste markiert', () => {
+    const { config, set, backups } = played();
+    expect(run(['restore', 'latest'], config).code).toBe(0);
+    // drei weitere normale Sets bei BACKUP_KEEP=2: das erste Set fällt weg, die Vorher-Sicherung bleibt
+    for (let i = 1; i <= 3; i++) expect(run([], config, T0 + DAY + i * HOUR).code).toBe(0);
+    const sets = listBackups(backups);
+    expect(sets.filter((b) => !b.beforeRestore)).toHaveLength(2);
+    expect(sets.some((b) => b.name === set.name)).toBe(false);
+    const before = sets.find((b) => b.beforeRestore)!;
+    expect(findBackup(backups, 'latest')?.name).toBe('2026-12-07T07-30-00Z-tick1');
+    expect(pruneBackups(backups, 0, T0 + 2 * DAY)).not.toContain(before.name);
+    const listed = run(['list'], config).out;
+    expect(listed.find((l) => l.startsWith(before.name))).toMatch(/\[vor Wiederherstellung, ohne Rotation\]$/);
   });
 });

@@ -97,6 +97,22 @@ describe('Konten', () => {
   });
 });
 
+describe('Gelöschte Konten erkennen', () => {
+  it('nur vergebene IDs, die fehlen, gelten als gelöscht', () => {
+    const store = AccountStore.open(':memory:');
+    // leere Datenbank (z. B. falsche ACCOUNTS_FILE): nichts gilt als gelöscht
+    expect(store.wasDeleted(1)).toBe(false);
+    const a = store.create('Erster', 'hash', 0)!;
+    const b = store.create('Zweiter', 'hash', 0)!;
+    store.deleteAccount(a.id);
+    expect(store.wasDeleted(a.id)).toBe(true);
+    expect(store.wasDeleted(b.id)).toBe(false);
+    // ID größer als jede vergebene: Datenbank ist älter als der Spielstand, kein Löschen
+    expect(store.wasDeleted(b.id + 1)).toBe(false);
+    store.close();
+  });
+});
+
 describe('Kontoverwaltung', () => {
   async function registered() {
     const ctx = service();
