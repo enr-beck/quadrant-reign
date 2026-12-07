@@ -113,11 +113,22 @@ test('Online: Handel zwischen zwei Spielern über die Angebotsliste', async ({ b
   const formOf = (page: Page) => page.locator('.panel', { has: page.getByRole('heading', { name: 'Handeln', exact: true }) });
   const de = (n: number) => n.toLocaleString('de-DE');
 
-  // Alpha bietet hoch (nahe der Obergrenze des Preisbands), damit sein Kaufgesuch das höchste ist
+  // Alpha bietet zwischen dem höchsten Kaufgesuch und dem günstigsten Verkaufsangebot der übrigen Imperien:
+  // So ist sein Kaufgesuch das höchste und wird nicht sofort von einem KI-Verkaufsangebot bedient
+  // (die KI-Gegner des Testservers handeln nebenbei mit).
   await tab(alpha, 'Markt').click();
+  const cents = (text: string) => Math.round(Number(text.trim().replace(/\./g, '').replace(',', '.')) * 100);
   const band = await alpha.getByText(/^Erlaubte Preise:/).innerText();
-  const maxCents = Math.round(Number(band.match(/bis ([\d,]+)/)![1]!.replace(',', '.')) * 100);
-  const priceCents = Math.floor((maxCents * 14) / 15);
+  const [, minText, maxText] = band.match(/([\d.,]+) bis ([\d.,]+)/)!;
+  const bestOf = async (side: 'buy' | 'sell') => {
+    const table = alpha.getByTestId(`book-${side}`);
+    if ((await table.count()) === 0) return null;
+    return cents(await table.locator('tbody tr').first().locator('td').first().innerText());
+  };
+  const above = (await bestOf('buy')) ?? cents(minText!);
+  const below = (await bestOf('sell')) ?? cents(maxText!) + 1;
+  expect(below - above, 'Lücke zwischen Kaufgesuchen und Verkaufsangeboten').toBeGreaterThanOrEqual(2);
+  const priceCents = Math.floor((above + below) / 2);
   const price = (priceCents / 100).toFixed(2).replace('.', ',');
   const alphaForm = formOf(alpha);
   await alphaForm.getByLabel('Menge Titanium', { exact: true }).fill('200');
