@@ -1,0 +1,63 @@
+# Deploys the game server to the Hetzner server when a minor version tag (v0.39.0, …) is pushed.
+# Patch tags (v0.39.1, …) only change the web interface and leave the server running.
+# Manual run: gh workflow run deploy-server.yml (deploys the chosen branch).
+#
+# Repository settings (Settings → Secrets and variables → Actions):
+#   variable DEPLOY_HOST          server address, e.g. 5.222.85.223
+#   secret   DEPLOY_SSH_KEY       private key of the deploy user (ed25519)
+#   secret   DEPLOY_KNOWN_HOSTS   host key line(s) of the server (ssh-keyscan output, checked)
+# Server setup: deploy/setup-server.sh; steps on the server: deploy/deploy.sh.
+name: Deploy server
+
+on:
+  push:
+    tags: ['v*.*.0']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-server
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Tag matches package version
+        if: github.ref_type == 'tag'
+        run: |
+          expected="v$(node -p "require('./package.json').version")"
+          if [ "$GITHUB_REF_NAME" != "$expected" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $expected"
+            exit 1
+          fi
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - name: Package release
+        run: |
+          echo "VERSION=$(node -p "require('./package.json').version")" >> "$GITHUB_ENV"
+          git archive --format=tar.gz -o release.tgz HEAD
+      - name: SSH key and host key
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+      - name: Upload and deploy
+        env:
+          HOST: deploy@${{ vars.DEPLOY_HOST }}
+        run: |
+          archive="incoming/release-$VERSION-${GITHUB_SHA::8}.tgz"
+          scp -q -o StrictHostKeyChecking=yes release.tgz "$HOST:$archive"
+          ssh -o StrictHostKeyChecking=yes "$HOST" bash -s -- "$VERSION" "$archive" < deploy/deploy.sh
