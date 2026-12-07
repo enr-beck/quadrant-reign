@@ -14,6 +14,7 @@ import {
   AI_MARKET_MAX_BUY_FACTOR,
   AI_MARKET_MIN_SELL_FACTOR,
   AI_MARKET_ORDER_MAX_AGE_TICKS,
+  AI_DOCK_FREE_CAPACITY_SHARE,
   AI_MAX_BUILD_ORDERS_PER_TURN,
   AI_PROFILES,
   AI_RESEARCH_SAVING_TICKS,
@@ -140,9 +141,49 @@ function allCombatShips(empire: Empire): ShipCounts {
 // Einzelentscheidungen (je eine Funktion, gut testbar)
 // ---------------------------------------------------------------------------
 
+function queuedBuildings(empire: Empire, building: BuildingId): number {
+  return empire.buildQueue.filter((o) => o.building === building).reduce((sum, o) => sum + o.count, 0);
+}
+
 /**
- * Baut Gebäude nach dem Ziel-Mix des Profils: je Auftrag den Typ mit dem größten Defizit,
- * so viele wie Defizit, freie Quadranten und Budget erlauben.
+ * Docks, die die KI zusätzlich zu den vorhandenen und laufenden braucht, damit wieder
+ * AI_DOCK_FREE_CAPACITY_SHARE ihrer Schiffskapazität frei ist (0, solange genug frei ist).
+ */
+export function aiDocksNeeded(empire: Empire): number {
+  const docks = empire.buildings.dock + queuedBuildings(empire, 'dock');
+  const withDocks = (n: number) => getShipCapacity({ ...empire, buildings: { ...empire.buildings, dock: n } });
+  const used = getUsedCapacity(empire);
+  const enough = (n: number) => withDocks(n) - used >= withDocks(n) * AI_DOCK_FREE_CAPACITY_SHARE;
+  if (enough(docks)) return 0;
+  const perDock = withDocks(docks + 1) - withDocks(docks);
+  if (perDock <= 0) return 0;
+  // Schätzung aus dem Fehlbetrag, danach aufrunden, bis es reicht (Rundung der Kapazität)
+  const missing = withDocks(docks) * AI_DOCK_FREE_CAPACITY_SHARE - (withDocks(docks) - used);
+  let extra = Math.max(1, Math.floor(missing / perDock));
+  while (!enough(docks + extra)) extra++;
+  return extra;
+}
+
+/**
+ * Ziel-Anzahl je Einrichtung: Mix des Profils × Quadranten. Docks nur so viele, wie die Schiffskapazität
+ * braucht (aiDocksNeeded, höchstens bis zum Mix-Anteil); den übrigen Dock-Anteil bekommen die anderen
+ * Einrichtungen anteilig.
+ */
+export function aiBuildingTargets(empire: Empire, profile: AiProfile): Record<BuildingId, number> {
+  const mix = profile.buildingMix;
+  const docksHave = empire.buildings.dock + queuedBuildings(empire, 'dock');
+  const dockTarget = Math.min(mix.dock * empire.quadrants, docksHave + aiDocksNeeded(empire));
+  const otherShare = 1 - mix.dock;
+  const scale = otherShare > 0 ? (empire.quadrants - Math.max(dockTarget, docksHave)) / otherShare : 0;
+  const targets = {} as Record<BuildingId, number>;
+  for (const b of BUILDING_IDS) targets[b] = b === 'dock' ? dockTarget : mix[b] * Math.max(0, scale);
+  return targets;
+}
+
+/**
+ * Baut Gebäude nach dem Ziel-Mix des Profils (aiBuildingTargets): je Auftrag den Typ mit dem größten
+ * Defizit, so viele wie Defizit, freie Quadranten und Budget erlauben. Fehlende Docks kommen zuerst,
+ * weil ohne sie der Schiffsbau an der Kapazität hängt.
  */
 export function aiBuild(state: GameState, id: EmpireId, profile: AiProfile): GameState {
   let s = state;
@@ -150,11 +191,16 @@ export function aiBuild(state: GameState, id: EmpireId, profile: AiProfile): Gam
     const e = empireOf(s, id);
     if (getFreeQuadrants(e) <= 0) break;
 
+    const targets = aiBuildingTargets(e, profile);
     let best: BuildingId | null = null;
     let bestDeficit = 0;
     for (const b of BUILDING_IDS) {
-      const queued = e.buildQueue.filter((o) => o.building === b).reduce((sum, o) => sum + o.count, 0);
-      const deficit = profile.buildingMix[b] * e.quadrants - e.buildings[b] - queued;
+      const deficit = targets[b] - e.buildings[b] - queuedBuildings(e, b);
+      if (b === 'dock' && deficit > 0) {
+        best = b;
+        bestDeficit = deficit;
+        break;
+      }
       if (deficit > bestDeficit) {
         best = b;
         bestDeficit = deficit;

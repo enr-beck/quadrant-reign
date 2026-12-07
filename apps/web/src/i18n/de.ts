@@ -1130,6 +1130,7 @@ export const de = {
           added('Die Angebotsliste fasst gleiche Preise zusammen und zeigt, wie viele Anbieter es gibt – ohne Namen. Unter „Meine Angebote“ ziehst du eigene Angebote zurück.'),
           changed('Preise sind bis ±50 % um den Durchschnittspreis der letzten Handel erlaubt. 2 % Gebühr zahlt nur, wer ein Angebot annimmt. Die Ware eines Angebots wird sofort reserviert; Angebote laufen nach 20.160 Ticks ab.'),
           changed('Die KI handelt über Angebote mit und baut mehr Titanium-Minen. Laufende Spielstände bleiben erhalten, der Markt startet leer.'),
+          fixed('Die KI baut Docks erst, wenn ihre Schiffskapazität knapp wird, und nutzt die Quadranten sonst für andere Einrichtungen.'),
         ],
       },
       '0.36.0': {

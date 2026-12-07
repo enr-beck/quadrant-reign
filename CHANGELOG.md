@@ -20,6 +20,9 @@ Every completed phase from [planning/plan.md](planning/plan.md) is a version `0.
 - **Save version 12:** saves of version 11 are upgraded, the market starts empty; everything else stays.
 - **Protocol 15:** actions `PLACE_ORDER` and `CANCEL_ORDER` replace `TRADE`; the player view contains other empires' offers without owner. Server and web interface must both be 0.37.0.
 
+### Fixed
+- **AI builds docks only when needed:** it used to build docks by its fixed building mix even with plenty of free ship capacity. Now it builds them only once less than 20% of its capacity is free (`AI_DOCK_FREE_CAPACITY_SHARE`, docks under construction count), only as many as needed and at most up to its mix share; missing docks come before other facilities. The unused dock share goes to the other facilities.
+
 ### Technical
 - Integer prices in hundredths; credits of a partial fill are the difference of two reservations, so all fills add up exactly to the reservation and only the fee removes credits.
 - `getMaxCount` takes a minimum amount; display helpers `getBookLevels`, `getMarketPriceSeries` and `getOrderExpiryTick` in `game-core`.

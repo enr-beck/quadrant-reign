@@ -494,6 +494,12 @@ export const AI_ANNEX_MAX_GROWTH_PER_TURN = 0.1;
 export const AI_RESEARCH_SAVING_TICKS = 10;
 /** Höchstens so viele Bauaufträge (je einer pro Gebäudetyp) pro Zug. */
 export const AI_MAX_BUILD_ORDERS_PER_TURN = 5;
+/**
+ * Docks baut die KI erst, wenn weniger als dieser Anteil ihrer Schiffskapazität frei ist (Docks im Bau
+ * zählen mit), und nur so viele, bis der Anteil wieder frei ist – höchstens bis zum Dock-Anteil im Mix.
+ * Den ungenutzten Dock-Anteil verteilt sie auf die übrigen Einrichtungen.
+ */
+export const AI_DOCK_FREE_CAPACITY_SHARE = 0.2;
 /** Anteil der eigenen Kampfschiffe, die die KI auf einen Angriff schickt. */
 export const AI_ATTACK_FLEET_SHARE = 0.8;
 /** KI-Handel: angestrebter Titanium-Vorrat je Quadrant. Unter der Hälfte davon kauft sie Titanium. */

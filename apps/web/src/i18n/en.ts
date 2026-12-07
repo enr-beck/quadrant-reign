@@ -1094,6 +1094,7 @@ export const en: Messages = {
           added('The offer list groups equal prices and shows how many offers there are – without names. Under "My offers" you withdraw your own offers.'),
           changed('Prices are allowed within ±50% of the average price of recent trades. Only whoever accepts an offer pays the 2% fee. The goods of an offer are reserved right away; offers expire after 20,160 ticks.'),
           changed('The AI trades through offers as well and builds more titanium mines. Running games are kept; the market starts empty.'),
+          fixed('The AI only builds docks once its ship capacity runs short and uses the quadrants for other facilities otherwise.'),
         ],
       },
       '0.36.0': {

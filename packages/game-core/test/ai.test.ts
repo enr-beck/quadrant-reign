@@ -1,7 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { aiAnnex, aiBuild, aiBuildShips, chooseAttackFleet, chooseResearch, isSavingForResearch, runAiTurns } from '../src/ai';
+import {
+  aiAnnex,
+  aiBuild,
+  aiBuildingTargets,
+  aiBuildShips,
+  aiDocksNeeded,
+  chooseAttackFleet,
+  chooseResearch,
+  isSavingForResearch,
+  runAiTurns,
+} from '../src/ai';
 import {
   AI_ANNEX_FREE_SHARE,
+  AI_DOCK_FREE_CAPACITY_SHARE,
   AI_ANNEX_MAX_GROWTH_PER_TURN,
   AI_PROFILES,
   AI_RESEARCH_SAVING_TICKS,
@@ -11,7 +22,7 @@ import {
   RESEARCH_IDS,
   STARTING_QUADRANTS,
 } from '../src/constants';
-import { getAnnexCost, getCreditsPerTick, getFreeQuadrants, getPendingQuadrants } from '../src/modifiers';
+import { getAnnexCost, getCreditsPerTick, getFreeQuadrants, getPendingQuadrants, getShipCapacity } from '../src/modifiers';
 import { getResearchCost } from '../src/research';
 import { createInitialState, updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
@@ -67,13 +78,67 @@ describe('KI-Einzelentscheidungen', () => {
     expect(queue[0]).toMatchObject(startDeficits(s)[0]!);
   });
 
-  /** Defizite je Gebäudetyp gegenüber dem Ziel-Mix des Profils, größtes zuerst. */
+  /** Defizite je Gebäudetyp gegenüber den Zielen der KI, größtes zuerst. */
   function startDeficits(s: GameState): { building: BuildingId; count: number }[] {
     const e = s.empires[P]!;
-    return (Object.keys(profile.buildingMix) as BuildingId[])
-      .map((building) => ({ building, count: Math.floor(profile.buildingMix[building] * e.quadrants) - e.buildings[building] }))
-      .sort((a, b) => b.count - a.count);
+    const targets = aiBuildingTargets(e, profile);
+    return BUILDING_IDS.map((building) => ({ building, count: Math.ceil(targets[building] - e.buildings[building]) })).sort(
+      (a, b) => b.count - a.count,
+    );
   }
+
+  /** Imperium mit `ships` Klauenjägern daheim (drakonid, damit die Schiffe zur Rasse passen). */
+  function withShips(count: number): GameState {
+    const s = createInitialState({ seed: 1, players: [{ name: 'KI', race: 'drakonid', isAI: true }] });
+    return updateEmpire(s, P, (e) => ({
+      ...e,
+      ships: { drakonidClawFighter: count },
+      resources: { credits: 10_000_000, titanium: 10_000_000 },
+    }));
+  }
+
+  it('aiBuild baut keine Docks, solange genug Schiffskapazität frei ist', () => {
+    const s = withShips(0);
+    const e = s.empires[P]!;
+    expect(aiDocksNeeded(e)).toBe(0);
+    expect(aiBuildingTargets(e, AI_PROFILES.drakonid).dock).toBe(e.buildings.dock);
+    const queue = aiBuild(s, P, AI_PROFILES.drakonid).empires[P]!.buildQueue;
+    expect(queue.some((o) => o.building === 'dock')).toBe(false);
+  });
+
+  it('aiBuild verteilt den ungenutzten Dock-Anteil auf die übrigen Einrichtungen', () => {
+    const e = withShips(0).empires[P]!;
+    const targets = aiBuildingTargets(e, AI_PROFILES.drakonid);
+    const sum = BUILDING_IDS.reduce((acc, b) => acc + targets[b], 0);
+    expect(sum).toBeCloseTo(e.quadrants);
+  });
+
+  it('aiBuild baut Docks, sobald die Schiffskapazität knapp wird – nur so viele wie nötig', () => {
+    const capacity = getShipCapacity(withShips(0).empires[P]!);
+    const s = withShips(capacity); // voll belegt
+    const e = s.empires[P]!;
+    const needed = aiDocksNeeded(e);
+    expect(needed).toBeGreaterThan(0);
+    const withNeeded = getShipCapacity({ ...e, buildings: { ...e.buildings, dock: e.buildings.dock + needed } });
+    expect(withNeeded - capacity).toBeGreaterThanOrEqual(withNeeded * AI_DOCK_FREE_CAPACITY_SHARE);
+    // ein Dock weniger hätte nicht gereicht
+    const oneLess = getShipCapacity({ ...e, buildings: { ...e.buildings, dock: e.buildings.dock + needed - 1 } });
+    expect(oneLess - capacity).toBeLessThan(oneLess * AI_DOCK_FREE_CAPACITY_SHARE);
+
+    // voll belegt bräuchte es mehr Docks, als der Mix erlaubt: gebaut wird nur bis zum Mix-Anteil
+    expect(aiBuildingTargets(e, AI_PROFILES.drakonid).dock).toBe(AI_PROFILES.drakonid.buildingMix.dock * e.quadrants);
+  });
+
+  it('aiBuild baut genau die fehlenden Docks; laufende Docks zählen mit', () => {
+    const capacity = getShipCapacity(withShips(0).empires[P]!);
+    // knapp unter der Grenze: ein Dock reicht
+    const s = withShips(Math.floor(capacity * (1 - AI_DOCK_FREE_CAPACITY_SHARE)) + 1);
+    expect(aiDocksNeeded(s.empires[P]!)).toBe(1);
+    const next = aiBuild(s, P, AI_PROFILES.drakonid).empires[P]!;
+    const docks = next.buildQueue.filter((o) => o.building === 'dock').reduce((sum, o) => sum + o.count, 0);
+    expect(docks).toBe(1);
+    expect(aiDocksNeeded(next)).toBe(0);
+  });
 
   /** Imperium mit `free` freien Quadranten und viel Geld, ohne laufende Forschung. */
   function withFree(free: number, credits = 10_000_000): GameState {
