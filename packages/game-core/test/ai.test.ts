@@ -22,7 +22,14 @@ import {
   RESEARCH_IDS,
   STARTING_QUADRANTS,
 } from '../src/constants';
-import { getAnnexCost, getCreditsPerTick, getFreeQuadrants, getPendingQuadrants, getShipCapacity } from '../src/modifiers';
+import {
+  getAnnexCost,
+  getBuildingEffectCap,
+  getCreditsPerTick,
+  getFreeQuadrants,
+  getPendingQuadrants,
+  getShipCapacity,
+} from '../src/modifiers';
 import { getResearchCost } from '../src/research';
 import { createInitialState, updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
@@ -111,6 +118,32 @@ describe('KI-Einzelentscheidungen', () => {
     const targets = aiBuildingTargets(e, AI_PROFILES.drakonid);
     const sum = BUILDING_IDS.reduce((acc, b) => acc + targets[b], 0);
     expect(sum).toBeCloseTo(e.quadrants);
+  });
+
+  it('aiBuild plant Prozent-Einrichtungen höchstens bis zur Wirkungsgrenze, den Rest für die anderen', () => {
+    // Terraner: 20 % Hallen im Mix, ohne Docks würden es 22 % → gedeckelt auf die Grenze
+    const s = createInitialState({ seed: 1, players: [{ name: 'KI', race: 'terran', isAI: true }] });
+    const e = s.empires[P]!;
+    expect(aiDocksNeeded(e)).toBe(0);
+    const targets = aiBuildingTargets(e, profile);
+    expect(targets.constructionHall).toBe(getBuildingEffectCap(e, 'constructionHall'));
+    expect(BUILDING_IDS.reduce((acc, b) => acc + targets[b], 0)).toBeCloseTo(e.quadrants);
+    // Raumhafen und Mine teilen sich den Überschuss im Verhältnis ihres Mix
+    expect(targets.spaceport / targets.titaniumMine).toBeCloseTo(profile.buildingMix.spaceport / profile.buildingMix.titaniumMine);
+    // Mix fast nur aus Hallen: Hallen bis zur Grenze, der Rest an die anderen
+    const hallHeavy = { ...profile, buildingMix: { spaceport: 0.05, titaniumMine: 0.05, dock: 0, scoutStation: 0, constructionHall: 0.9 } };
+    const heavy = aiBuildingTargets(e, hallHeavy);
+    expect(heavy.constructionHall).toBe(getBuildingEffectCap(e, 'constructionHall'));
+    expect(heavy.spaceport + heavy.titaniumMine).toBeCloseTo(e.quadrants - heavy.constructionHall);
+    // jedes Profil: keine Prozent-Einrichtung über der Grenze, auch nach Wachstum
+    for (const race of RACE_IDS) {
+      for (const quadrants of [50, 120, 500]) {
+        const big = { ...e, quadrants };
+        const t = aiBuildingTargets(big, AI_PROFILES[race]);
+        expect(t.constructionHall).toBeLessThanOrEqual(getBuildingEffectCap(big, 'constructionHall')!);
+        expect(t.scoutStation).toBeLessThanOrEqual(getBuildingEffectCap(big, 'scoutStation')!);
+      }
+    }
   });
 
   it('aiBuild baut Docks, sobald die Schiffskapazität knapp wird – nur so viele wie nötig', () => {

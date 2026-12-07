@@ -81,6 +81,20 @@ export function getConstructionHallDiscount(empire: Empire): number {
   );
 }
 
+/**
+ * Anzahl einer Prozent-Einrichtung, ab der ihr Bonus beim aktuellen Quadrantenstand voll ist (jede weitere
+ * bringt nichts). `null` für Einrichtungen, deren Wirkung je Stück zählt (Raumhafen, Mine, Dock).
+ */
+export function getBuildingEffectCap(empire: Empire, building: BuildingId): number | null {
+  const maxPercent =
+    building === 'scoutStation'
+      ? SCOUT_STATION_BONUS_MAX / SCOUT_STATION_BONUS_PER_PERCENT
+      : building === 'constructionHall'
+        ? CONSTRUCTION_HALL_DISCOUNT_MAX / CONSTRUCTION_HALL_DISCOUNT_PER_PERCENT
+        : null;
+  return maxPercent === null ? null : ceilSafe((maxPercent / 100) * empire.quadrants);
+}
+
 // ---------------------------------------------------------------------------
 // Quadranten
 // ---------------------------------------------------------------------------

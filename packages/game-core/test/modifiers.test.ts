@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   getAnnexCost,
+  getBuildingEffectCap,
   getConstructionHallDiscount,
   getCreditsPerTick,
   getFreeQuadrants,
@@ -50,6 +51,29 @@ describe('Gebäude-Boni', () => {
   it('Konstruktionshallen: −2,5 % je % Anteil, maximal −50 %', () => {
     expect(getConstructionHallDiscount(makeEmpire('terran', { quadrants: 100, buildings: buildings({ constructionHall: 10 }) }))).toBeCloseTo(0.25);
     expect(getConstructionHallDiscount(makeEmpire('terran', { quadrants: 100, buildings: buildings({ constructionHall: 30 }) }))).toBe(0.5);
+  });
+
+  it('Wirkungsgrenze: ab so vielen Prozent-Einrichtungen ist der Bonus voll, eine weniger reicht nicht', () => {
+    for (const quadrants of [50, 54, 100, 137]) {
+      const halls = getBuildingEffectCap(makeEmpire('terran', { quadrants }), 'constructionHall')!;
+      const at = (n: number) => getConstructionHallDiscount(makeEmpire('terran', { quadrants, buildings: buildings({ constructionHall: n }) }));
+      expect(at(halls)).toBe(0.5);
+      expect(at(halls - 1)).toBeLessThan(0.5);
+
+      const scouts = getBuildingEffectCap(makeEmpire('terran', { quadrants }), 'scoutStation')!;
+      const scoutAt = (n: number) => getScoutStationBonus(makeEmpire('terran', { quadrants, buildings: buildings({ scoutStation: n }) }));
+      expect(scoutAt(scouts)).toBe(0.4);
+      expect(scoutAt(scouts - 1)).toBeLessThan(0.4);
+    }
+    // 50 Quadranten: 20 % Hallen = 10, 40 % Stationen = 20
+    expect(getBuildingEffectCap(makeEmpire('terran', { quadrants: 50 }), 'constructionHall')).toBe(10);
+    expect(getBuildingEffectCap(makeEmpire('terran', { quadrants: 50 }), 'scoutStation')).toBe(20);
+  });
+
+  it('Wirkungsgrenze gibt es nur für Prozent-Einrichtungen', () => {
+    for (const b of ['spaceport', 'titaniumMine', 'dock'] as const) {
+      expect(getBuildingEffectCap(makeEmpire('terran', { quadrants: 50 }), b)).toBeNull();
+    }
   });
 
   it('keine Division durch 0 bei 0 Quadranten', () => {

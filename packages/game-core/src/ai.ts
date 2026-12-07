@@ -36,6 +36,7 @@ import { getMaxCount, type CountedAction } from './maxCount';
 import {
   getAnnexCost,
   getBuildingCost,
+  getBuildingEffectCap,
   getCreditsPerTick,
   getFreeQuadrants,
   getPendingQuadrants,
@@ -166,18 +167,33 @@ export function aiDocksNeeded(empire: Empire): number {
 
 /**
  * Ziel-Anzahl je Einrichtung: Mix des Profils × Quadranten. Docks nur so viele, wie die Schiffskapazität
- * braucht (aiDocksNeeded, höchstens bis zum Mix-Anteil); den übrigen Dock-Anteil bekommen die anderen
- * Einrichtungen anteilig.
+ * braucht (aiDocksNeeded, höchstens bis zum Mix-Anteil). Späher-Stationen und Konstruktionshallen höchstens
+ * bis zu ihrer Wirkungsgrenze (getBuildingEffectCap). Was Docks und gedeckelte Einrichtungen übrig lassen,
+ * bekommen die anderen Einrichtungen anteilig zu ihrem Mix.
  */
 export function aiBuildingTargets(empire: Empire, profile: AiProfile): Record<BuildingId, number> {
   const mix = profile.buildingMix;
   const docksHave = empire.buildings.dock + queuedBuildings(empire, 'dock');
   const dockTarget = Math.min(mix.dock * empire.quadrants, docksHave + aiDocksNeeded(empire));
-  const otherShare = 1 - mix.dock;
-  const scale = otherShare > 0 ? (empire.quadrants - Math.max(dockTarget, docksHave)) / otherShare : 0;
-  const targets = {} as Record<BuildingId, number>;
-  for (const b of BUILDING_IDS) targets[b] = b === 'dock' ? dockTarget : mix[b] * Math.max(0, scale);
-  return targets;
+  const targets = { dock: dockTarget } as Record<BuildingId, number>;
+
+  let remaining = Math.max(0, empire.quadrants - Math.max(dockTarget, docksHave));
+  const open = new Set(BUILDING_IDS.filter((b) => b !== 'dock'));
+  // Gedeckelte Einrichtungen festlegen, bis keine mehr über ihrer Grenze liegt; der Rest wird neu verteilt
+  for (;;) {
+    const share = [...open].reduce((sum, b) => sum + mix[b], 0);
+    const capped = [...open].find((b) => {
+      const cap = getBuildingEffectCap(empire, b);
+      return cap !== null && share > 0 && (mix[b] / share) * remaining > cap;
+    });
+    if (!capped) {
+      for (const b of open) targets[b] = share > 0 ? (mix[b] / share) * remaining : 0;
+      return targets;
+    }
+    targets[capped] = getBuildingEffectCap(empire, capped) ?? 0;
+    remaining = Math.max(0, remaining - targets[capped]);
+    open.delete(capped);
+  }
 }
 
 /**
