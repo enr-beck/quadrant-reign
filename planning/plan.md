@@ -222,7 +222,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 
 - Die Admin-Ansicht zeigt ein Protokoll aller Änderungen (wer, wann, welches Imperium, alter und neuer Wert). Felder nehmen auch Zuschläge wie `+1000` an; gerechnet wird auf dem Server.
 
-### Phase 24: Benutzerkonten ✅ (Stufe 1 abgeschlossen 2026-12-06; Voraussetzung für Phase 36)
+### Phase 24: Benutzerkonten ✅ (Stufe 1 abgeschlossen 2026-12-06; Voraussetzung für Premium)
 > Detailplan & Stand: [phase-24-accounts.md](phase-24-accounts.md)
 
 - **Stufe 1 (diese Phase):** Benutzername und Passwort (ohne E-Mail), Konten und Sitzungen in SQLite (`node:sqlite`), Imperien gehören Konten, bestehende Token-Imperien lassen sich übernehmen, Admin je Konto.
@@ -239,7 +239,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 > Detailplan & Stand: [phase-25-queues.md](phase-25-queues.md)
 
 - Je eine Warteschlange für Einrichtungen, Schiffe, Quadranten und Forschung mit höchstens 10 Einträgen. Einträge starten strikt der Reihe nach, sobald Ressourcen und Platz reichen; Kosten und Bauzeiten bleiben gleich. Entfernen und Verschieben möglich.
-- Vorerst für alle Spieler. Mit Phase 36 können sie zur Premium-Funktion werden (Prüfung auf dem Server, game-core bleibt gleich).
+- Vorerst für alle Spieler. Später können sie zur Premium-Funktion werden (siehe Premium-Account unten; Prüfung auf dem Server, game-core bleibt gleich).
 
 ### Phase 26: Benutzerkonten – Stufe 2 ✅ (abgeschlossen 2026-12-06)
 > Detailplan & Stand: [phase-26-accounts-2.md](phase-26-accounts-2.md)
@@ -303,8 +303,8 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 - Vorher automatisch eine Sicherung des aktuellen Stands; Dateien werden geprüft und atomar ersetzt, WAL-Dateien der Datenbanken entfernt.
 - Standardmäßig das ganze Set, optional nur Spielstand (`--game-only`), damit Konten aktuell bleiben.
 
-### Phase 36: Premium-Account (Monetarisierung) ⏳ (geplant)
-> Detailplan wird bei Beginn als `phase-36-premium.md` angelegt. Erst angehen, wenn regelmäßig Spieler da sind.
+### Premium-Account (Monetarisierung) – noch ohne Phasennummer
+> Wird erst sehr spät umgesetzt, wenn alles andere passt und regelmäßig Spieler da sind. Die Phasennummer und die Plan-Datei `phase-<nr>-premium.md` kommen erst bei Beginn dazu (Entscheidung des Users vom 2026-12-07).
 
 **Ziel:** Ein kostenpflichtiger Premium-Status pro Konto, der zusätzliche Funktionen freischaltet. Bezahlt wird wahlweise als **Monatsabo** oder **tageweise** (z. B. Pässe für 1, 7 oder 30 Tage).
 
@@ -449,7 +449,7 @@ Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer
 
 **Bereits woanders eingeplant**
 - Datenbank: Sie kommt mit Phase 24 (Konten, Sitzungen), voraussichtlich zuerst SQLite und später bei Bedarf PostgreSQL. Den Spielstand dorthin zu übernehmen, entscheidet sich dann.
-- Bau-/Annex- und Forschungs-Warteschlange: umgesetzt in Phase 25 für alle; ob sie Premium werden, entscheidet Phase 36.
+- Bau-/Annex- und Forschungs-Warteschlange: umgesetzt in Phase 25 für alle; ob sie Premium werden, entscheidet sich beim Premium-Account.
 
 ---
 
