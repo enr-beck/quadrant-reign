@@ -141,6 +141,15 @@ The server records every attack and spy mission in `HOSTILITY_FILE`, including t
 - **Retention:** entries older than `HOSTILITY_KEEP_DAYS` are deleted once an hour. At about three entries per 30-second tick, 90 days take roughly 150 MB.
 - **On start:** the log is matched to the loaded game. Entries from ticks that were lost (a crash before saving) are removed, and missing ones are added from the game's events.
 
+#### AI simulation
+
+To check how aggressive the AI is, a simulation runs a game offline with AI empires and two kinds of players: passive ones that do nothing, and active ones that build and expand like the AI but never attack or spy. It counts all attacks and spy missions by target group, over time and by race, and shows the final size of each group. It needs no server and no data files.
+
+```sh
+npm run simulate                                         # 5 seeds × 600 ticks, 20 AI, 2 passive and 2 active players
+npm run simulate -- --ticks 1000 --seeds 3 --ai 30 --players 4 --bucket 100
+```
+
 #### Backups
 
 The server backs up on start and then every `BACKUP_INTERVAL_MINUTES`. Each backup is a folder in `BACKUP_DIR` named after the time (UTC) and tick, e.g. `2026-12-06T04-30-00Z-tick1234`. It contains:

@@ -9,6 +9,7 @@
     "accounts": "tsx src/accountsCli.ts",
     "feedback": "tsx src/feedbackCli.ts",
     "backup": "tsx src/backupCli.ts",
+    "simulate": "tsx src/simulateCli.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run"
   },

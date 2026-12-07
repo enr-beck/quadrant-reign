@@ -17,6 +17,7 @@
     "accounts": "npm run accounts -w apps/server --",
     "feedback": "npm run feedback -w apps/server --",
     "backup": "npm run backup -w apps/server --",
+    "simulate": "npm run simulate -w apps/server --",
     "docs": "npm run docs -w apps/web"
   },
   "devDependencies": {
