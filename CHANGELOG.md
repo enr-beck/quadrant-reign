@@ -4,6 +4,28 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Every completed phase from [planning/plan.md](planning/plan.md) is a version `0.<phase>.0`. Smaller changes between two phases belong to the previous version. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.38.0] - 2026-12-07
+
+### Added
+- **Siege status against pile-on attacks:** every empire is white, yellow or red by the defenses it lost in the last 48 ticks (`SIEGE_WINDOW_TICKS`): none, one, or more. In a further lost battle a yellow defender loses only 50% and a red one only 25% of the usual quadrants and ships (`SIEGE_LOSS_FACTOR`); the status before the battle counts, so the first attack hits fully, and a victory still conquers at least one quadrant. Repelled attacks do not count, so a fake attack from a second account cannot turn an empire red. The rule applies to all empires, players and AI.
+  - The galaxy shows the status of every empire in a new column (with tooltip), your own status with the tick it turns white again, and a legend. The combat report names the defender's status when it reduced the losses. The help explains it under "Protection rules".
+- **`npm run simulate`:** plays games offline with AI empires, passive players and peaceful active players and reports attacks and spy missions by target group, over time and by race, plus the final size of each group. Used to measure the AI's aggressiveness (player feedback "bots are very aggressive").
+
+### Changed
+- **AI spies with a purpose:** recon only on possible attack targets (the best ratio of own attack fleet to their defense, at least 70% of its attack margin), theft only on targets with at least 2,000 credits of stock per quadrant (titanium at the base price, the richest first), sabotage only on targets whose home fleet is stronger than its own defense (the strongest first). A target that any AI spied on in the last 24 ticks is left alone by all AIs; without a fitting target there is no mission. Measured: players with a fleet are spied on 3.5 instead of 18 times per 100 ticks, AI empires 2.6 instead of 16 times.
+- **Save version 13:** saves of versions 11 and 12 are upgraded step by step; every empire starts without lost defenses and remembered spy targets.
+- **Protocol 16:** the player view contains the siege status of every empire. Server and web interface must both be 0.38.0.
+
+### Fixed
+- **Tutorial missions counted the starting stock** (player feedback): "Build 15 spaceports" was done after 5 because of the 10 at the start. The first three missions now count beyond the starting stock: build 5 more spaceports, 3 more titanium mines, annex 10 more quadrants. The end states are the same, so running games need no migration.
+- **AI builds docks only when needed:** it used to build docks by its fixed building mix even with plenty of free ship capacity. Now it builds them only once less than 20% of its capacity is free (`AI_DOCK_FREE_CAPACITY_SHARE`, docks under construction count), only as many as needed and at most up to its mix share; missing docks come before other facilities. The unused dock share goes to the other facilities.
+- **AI no longer builds useless scout stations or construction halls:** it plans them at most up to the share where their bonus is full (40% and 20% of the quadrants, `getBuildingEffectCap`). The rest goes to the other facilities.
+
+### Technical
+- Mission goals `buildings` and `quadrants` take an optional `beyondStart`.
+- New empire fields `lostDefenseTicks` and `lastSpyTickByTarget`; `toPublicEmpire` and the empire history take the tick of the view.
+- The siege status uses the existing theme colors (`dim`, `warn`, `bad`).
+
 ## [0.37.0] - 2026-12-07
 
 ### Changed
@@ -19,10 +41,6 @@ Every completed phase from [planning/plan.md](planning/plan.md) is a version `0.
 - **AI:** trades through offers (at most one per side, near the average price with a margin per race, withdraws offers after 120 ticks, buys bargains). It offers titanium from twice its target instead of five times, and every AI profile builds 10 percentage points more titanium mines (fewer spaceports): without titanium from the system the AI hardly attacked anymore.
 - **Save version 12:** saves of version 11 are upgraded, the market starts empty; everything else stays.
 - **Protocol 15:** actions `PLACE_ORDER` and `CANCEL_ORDER` replace `TRADE`; the player view contains other empires' offers without owner. Server and web interface must both be 0.37.0.
-
-### Fixed
-- **AI builds docks only when needed:** it used to build docks by its fixed building mix even with plenty of free ship capacity. Now it builds them only once less than 20% of its capacity is free (`AI_DOCK_FREE_CAPACITY_SHARE`, docks under construction count), only as many as needed and at most up to its mix share; missing docks come before other facilities. The unused dock share goes to the other facilities.
-- **AI no longer builds useless scout stations or construction halls:** it plans them at most up to the share where their bonus is full (40% and 20% of the quadrants, `getBuildingEffectCap`). The rest goes to the other facilities.
 
 ### Technical
 - Integer prices in hundredths; credits of a partial fill are the difference of two reservations, so all fills add up exactly to the reservation and only the fee removes credits.

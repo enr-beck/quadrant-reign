@@ -1,6 +1,6 @@
 # Phase 38: Spieler-Feedback – Tutorial-Aufträge und KI-Aggressivität
 
-> Übersicht: [plan.md](plan.md) · Stand: 🚧 in Arbeit (AP1–AP3 fertig, AP4 offen) 2026-12-07 (Wunsch des Users vom 2026-12-07, Backlog K: Feedback #2, #3, #4)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ abgeschlossen 2026-12-07 (Version 0.38.0) (Wunsch des Users vom 2026-12-07, Backlog K: Feedback #2, #3, #4)
 
 ## Ziel & Scope
 Zwei Punkte aus dem Spieler-Feedback beheben bzw. klären:
@@ -36,7 +36,7 @@ Außerdem gehen die beiden KI-Bau-Fixes nach 0.37.0 (Docks nur bei knapper Kapaz
 - [x] **AP3a – Angriffs-Status im Kern:** Feld am Imperium, Status-Funktion, Verlustfaktor in `resolveBattle`, Konstanten in `constants.ts`, Migration auf Spielstand 13. Unit-Tests: Statusstufen und Fenster, nur gewonnene Angriffe zählen, Verluste bei gelb/rot, Migration.
 - [x] **AP3b – Status in Spielersicht und Galaxie:** Status in `PublicEmpire`, Protokoll-Version, Anzeige in der Galaxie (Farben über Theme-Variablen, Text für Screenreader, Legende), Hilfe-Text, Kampfbericht nennt die Verringerung. Playwright-Test (Desktop und Smartphone) und Screenshots.
 - [x] **AP3c – Gezieltere KI-Spionage:** `aiSpy` nach den obigen Regeln, Konstanten in `constants.ts`, Unit-Tests je Missionsart und Zielsperre. Simulation vorher/nachher.
-- [ ] **AP4 – Abschluss:** Version 0.38.0 in allen `package.json` (danach `npm install`), `CHANGELOG.md` (inkl. der verschobenen KI-Bau-Fixes), Neuigkeiten (`news.ts`, `news.entries` in `de.ts`/`en.ts`), `npm run docs` falls Tabellen betroffen, Backlog K in `plan.md` abhaken.
+- [x] **AP4 – Abschluss:** Version 0.38.0 in allen `package.json` (danach `npm install`), `CHANGELOG.md` (inkl. der verschobenen KI-Bau-Fixes), Neuigkeiten (`news.ts`, `news.entries` in `de.ts`/`en.ts`), `npm run docs` falls Tabellen betroffen, Backlog K in `plan.md` abhaken.
 
 ## Statuslog
 - 2026-12-07: Phase angelegt; Tutorial-Variante „n weitere ab Start“ gewählt.
@@ -46,6 +46,7 @@ Außerdem gehen die beiden KI-Bau-Fixes nach 0.37.0 (Docks nur bei knapper Kapaz
 - 2026-12-07: AP3a fertig. Feld `lostDefenseTicks` am Imperium, `getSiegeStatus`/`getSiegeLossFactor`/`recordLostDefense` in `protection.ts`, Faktor in `resolveBattle` (Schiffsverluste und Eroberung des Verteidigers), `defenderSiege` im Kampfbericht. `STATE_VERSION` 13, Migration verkettet (11 → 12 → 13). Tests `siege.test.ts` (10). Simulation: passive Spieler behalten im Schnitt 37 statt 23 Quadranten, Zahl der Angriffe unverändert (74). Typecheck ✅, Unit-Tests ✅.
 - 2026-12-07: AP3b fertig. `PublicEmpire.siege` (zum Tick der Sicht; `toPublicEmpire` und der Verlauf bekommen den Tick), `PROTOCOL_VERSION` 16. Galaxie: Spalte „Angriffs-Status“ in beiden Tabellen (Etikett Weiß/Gelb/Rot mit Tooltip, Farben über die Theme-Variablen `dim`/`warn`/`bad`), eigener Status mit „weiß ab Tick n“ (`getSiegeEndTick`), Legende. Kampfbericht: Zeile „Angriffs-Status Verteidiger“. Hilfe „Schutzregeln“ ergänzt. E2E: `game.spec.ts` (Galaxie und Kampfbericht, Fixture `siegeSession`), `mobile.spec.ts` (alle vier Breiten); `revenge.spec.ts` findet die Status-Zelle jetzt über `data-label`. Screenshots geprüft (Desktop, 360 px, Kampfbericht).
 - 2026-12-07: AP3c fertig. `chooseSpyTarget`/`isSpiedRecentlyByAi` in `ai.ts`, Feld `lastSpyTickByTarget` am Imperium (gesetzt bei jeder Spionagemission, Migration 12 → 13), Konstanten `AI_SPY_RECON_MARGIN_SHARE` 0,7, `AI_SPY_THEFT_MIN_VALUE_PER_QUADRANT` 2.000, `AI_SPY_TARGET_COOLDOWN_TICKS` 24. Tests in `ai.test.ts` (6). Typecheck ✅, Unit-Tests 820 ✅ (game-core 442, server 172, web 206), Build ✅, E2E 127 ✅ (68 übersprungen).
+- 2026-12-07: AP4 fertig, Phase abgeschlossen. Version 0.38.0 in allen `package.json` und `package-lock.json`, `CHANGELOG.md` (die KI-Bau-Fixes nach 0.37.0 von 0.37.0 nach 0.38.0 verschoben), Neuigkeiten DE/EN, Backlog K in `plan.md` abgehakt. `npm run docs` nicht nötig (keine Rassen-/Schiffsänderung).
 
 ## Messergebnisse (AP2, 2026-12-07)
 

@@ -1098,6 +1098,18 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.38.0': {
+        title: 'Protection against pile-ons and a more focused AI',
+        items: [
+          added('Siege status: an empire that lost a defense in the last 48 ticks is yellow (once) or red (more often) and loses only half or a quarter of the quadrants and ships in further defeats. Several attacks in a row no longer do as much damage.'),
+          added('The galaxy shows the siege status of every empire and your own; the combat report shows the defender\'s.'),
+          changed('The AI spies with a purpose and much less often: recon on possible attack targets, theft on rich and sabotage on threatening empires. Each empire is spied on by an AI at most every 24 ticks.'),
+          changed('Running games are kept. Server and game must both be on 0.38.0.'),
+          fixed('The first tutorial missions no longer count the starting stock: "Build 5 more spaceports" instead of "Build 15 spaceports", likewise for mines and quadrants.'),
+          fixed('The AI only builds docks once its ship capacity runs short and uses the quadrants for other facilities otherwise.'),
+          fixed('The AI no longer builds scout stations or construction halls whose bonus is already full.'),
+        ],
+      },
       '0.37.0': {
         title: 'A market of player offers',
         items: [
@@ -1106,8 +1118,6 @@ export const en: Messages = {
           added('The offer list groups equal prices and shows how many offers there are – without names. Under "My offers" you withdraw your own offers.'),
           changed('Prices are allowed within ±50% of the average price of recent trades. Only whoever accepts an offer pays the 2% fee. The goods of an offer are reserved right away; offers expire after 20,160 ticks.'),
           changed('The AI trades through offers as well and builds more titanium mines. Running games are kept; the market starts empty.'),
-          fixed('The AI only builds docks once its ship capacity runs short and uses the quadrants for other facilities otherwise.'),
-          fixed('The AI no longer builds scout stations or construction halls whose bonus is already full.'),
         ],
       },
       '0.36.0': {

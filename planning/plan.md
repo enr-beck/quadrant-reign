@@ -318,7 +318,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 - Angebote werden beim Einstellen gedeckt (Ware wird reserviert). Höchstens 10 je Imperium, Laufzeit etwa 7 Tage.
 - Die KI handelt über Angebote mit und baut mehr Titanium-Minen. Alte Marktdaten werden nicht übernommen.
 
-### Phase 38: Spieler-Feedback – Tutorial-Aufträge und KI-Aggressivität 🚧 (in Arbeit)
+### Phase 38: Spieler-Feedback – Tutorial-Aufträge und KI-Aggressivität ✅ (abgeschlossen 2026-12-07)
 > Detailplan & Stand: [phase-38-player-feedback.md](phase-38-player-feedback.md). Wunsch des Users vom 2026-12-07 (Backlog K, Feedback #2, #3, #4).
 
 - Tutorial-Aufträge für Häfen, Minen und Quadranten zählen den Startbestand nicht mehr mit.
@@ -462,9 +462,9 @@ Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer
 - **Neue Gebäude und Forschung** nach der Vorlage in `planning/reference/`: ein Gebäude, das Einrichtungen günstiger und schneller macht, ein Bunker, der Ressourcen vor Diebstahl und Sonden schützt, ein Hangar, der Kampfverluste senkt; die Forschungsliste der Vorlage mit unserer vergleichen (z. B. vergrößerte Docks, Quadranten durch Pioniere je Tick).
 
 **K. Spieler-Feedback (Stand 2026-12-07, aus `npm run feedback -- all`)**
-- [ ] **Fehler: Tutorial-Auftrag „Baue 15 Weltraumhäfen“ zählt die Starthäfen mit** (Feedback #2, #3) → eingeplant als Phase 38. `MISSIONS[0]` (`buildSpaceports`, `count: 15`) vergleicht mit dem Bestand, `STARTING_BUILDINGS.spaceport` ist aber schon 10 – es sind nur 5 zu bauen. Optionen: Ziel als „n weitere“ formulieren (Stand beim Start des Auftrags merken) oder Zielwert und Text anpassen. Gleiches für andere `buildings`-/`quadrants`-Ziele mit Startbestand prüfen (Minen: 5, Quadranten: 50). Unit-Test dazu.
+- [x] **Fehler: Tutorial-Auftrag „Baue 15 Weltraumhäfen“ zählt die Starthäfen mit** (Feedback #2, #3) → umgesetzt in Phase 38 (0.38.0). `MISSIONS[0]` (`buildSpaceports`, `count: 15`) vergleicht mit dem Bestand, `STARTING_BUILDINGS.spaceport` ist aber schon 10 – es sind nur 5 zu bauen. Optionen: Ziel als „n weitere“ formulieren (Stand beim Start des Auftrags merken) oder Zielwert und Text anpassen. Gleiches für andere `buildings`-/`quadrants`-Ziele mit Startbestand prüfen (Minen: 5, Quadranten: 50). Unit-Test dazu.
 - [ ] **Spionage: Schiffe für eine Mission wählen** (Feedback #5). Hat eine Rasse mehrere Spionageschiffe mit Spionageangriff, soll man wählen können, welche (und wie viele je Typ) man schickt. Heute nimmt `getSpyShipType` immer das mit dem höchsten Spionageangriff. Braucht Aktions-/Protokolländerung, Validierung, Tests und eine Formularanpassung.
-- [ ] **KI-Aggressivität prüfen** (Feedback #4, „Bots sind sehr aggressiv“, gemeldet bei Tick 7) → eingeplant als Phase 38. Angriffshäufigkeit der KI messen (z. B. Simulation über einige hundert Ticks), mit Anfängerschutz und Flugzeit seit Phase 32 abgleichen; ggf. `AI_ATTACK_FLEET_SHARE`, Angriffsschwelle oder Abstand zwischen KI-Angriffen anpassen.
+- [x] **KI-Aggressivität prüfen** (Feedback #4, „Bots sind sehr aggressiv“, gemeldet bei Tick 7) → umgesetzt in Phase 38 (0.38.0): Messung per Simulation, Angriffs-Status, gezieltere KI-Spionage. Angriffshäufigkeit der KI messen (z. B. Simulation über einige hundert Ticks), mit Anfängerschutz und Flugzeit seit Phase 32 abgleichen; ggf. `AI_ATTACK_FLEET_SHARE`, Angriffsschwelle oder Abstand zwischen KI-Angriffen anpassen.
 - [ ] **Besprechen: abgewehrte Spionage – Anzahl der Spione anzeigen?** (Feedback #6). Soll das Opfer bei abgewehrter Spionage sehen, wie viele Spione geschickt und/oder getötet wurden? Abwägen: mehr Information für den Verteidiger vs. Geheimhaltung des Angreifers; Daten (`spiesSent`, `spiesLost`) liegen im `SpyReport` schon vor.
 - Feedback #1 war ein Test, keine Aufgabe.
 

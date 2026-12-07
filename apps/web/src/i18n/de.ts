@@ -1134,6 +1134,18 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.38.0': {
+        title: 'Schutz vor Überfällen und gezieltere KI',
+        items: [
+          added('Angriffs-Status: Wer in den letzten 48 Ticks eine Verteidigung verloren hat, ist gelb (einmal) oder rot (mehrmals) und verliert bei weiteren Niederlagen nur die Hälfte bzw. ein Viertel der Quadranten und Schiffe. So richten mehrere Angriffe kurz hintereinander nicht mehr so viel Schaden an.'),
+          added('Die Galaxie zeigt den Angriffs-Status jedes Imperiums und deinen eigenen, der Kampfbericht den des Verteidigers.'),
+          changed('Die KI spioniert gezielter und viel seltener: Aufklärung bei möglichen Angriffszielen, Raub bei reichen und Sabotage bei bedrohlichen Imperien. Jedes Imperium wird höchstens alle 24 Ticks von einer KI ausspioniert.'),
+          changed('Laufende Spielstände bleiben erhalten. Server und Spiel müssen beide auf 0.38.0 sein.'),
+          fixed('Die ersten Tutorial-Aufträge zählen den Startbestand nicht mehr mit: „Baue 5 weitere Weltraumhäfen“ statt „Baue 15 Weltraumhäfen“, ebenso bei Minen und Quadranten.'),
+          fixed('Die KI baut Docks erst, wenn ihre Schiffskapazität knapp wird, und nutzt die Quadranten sonst für andere Einrichtungen.'),
+          fixed('Die KI baut keine Späher-Stationen und Konstruktionshallen mehr, deren Bonus schon voll ist.'),
+        ],
+      },
       '0.37.0': {
         title: 'Markt mit Angeboten der Spieler',
         items: [
@@ -1142,8 +1154,6 @@ export const de = {
           added('Die Angebotsliste fasst gleiche Preise zusammen und zeigt, wie viele Anbieter es gibt – ohne Namen. Unter „Meine Angebote“ ziehst du eigene Angebote zurück.'),
           changed('Preise sind bis ±50 % um den Durchschnittspreis der letzten Handel erlaubt. 2 % Gebühr zahlt nur, wer ein Angebot annimmt. Die Ware eines Angebots wird sofort reserviert; Angebote laufen nach 20.160 Ticks ab.'),
           changed('Die KI handelt über Angebote mit und baut mehr Titanium-Minen. Laufende Spielstände bleiben erhalten, der Markt startet leer.'),
-          fixed('Die KI baut Docks erst, wenn ihre Schiffskapazität knapp wird, und nutzt die Quadranten sonst für andere Einrichtungen.'),
-          fixed('Die KI baut keine Späher-Stationen und Konstruktionshallen mehr, deren Bonus schon voll ist.'),
         ],
       },
       '0.36.0': {
