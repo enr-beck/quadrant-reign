@@ -3,8 +3,8 @@
  *   npm run backup                                    jetzt ein Sicherungsset anlegen (auch bei laufendem Server), danach rotieren
  *   npm run backup -- list                            vorhandene Sets, neueste zuerst
  *   npm run backup -- restore <name|latest>           ein Set zurückspielen (nur bei gestopptem Server)
- *   npm run backup -- restore <name|latest> --game-only   nur Spielstand und Protokoll der Angriffe; Konten und Feedback bleiben
- * Dateien und Ordner kommen aus DATA_FILE, ACCOUNTS_FILE, FEEDBACK_FILE, HOSTILITY_FILE, BACKUP_DIR und BACKUP_KEEP, wie beim Server.
+ *   npm run backup -- restore <name|latest> --game-only   nur Spielstand und Protokoll der Angriffe; Konten, Feedback und Chat bleiben
+ * Dateien und Ordner kommen aus DATA_FILE, ACCOUNTS_FILE, FEEDBACK_FILE, HOSTILITY_FILE, CHAT_FILE, BACKUP_DIR und BACKUP_KEEP, wie beim Server.
  */
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -15,7 +15,7 @@ import { loadSnapshot } from './storage';
 
 const USAGE = 'Aufruf: npm run backup [-- list | -- restore <name|latest> [--game-only]]';
 
-type FileConfig = Pick<ServerConfig, 'dataFile' | 'accountsFile' | 'feedbackFile' | 'hostilityFile'>;
+type FileConfig = Pick<ServerConfig, 'dataFile' | 'accountsFile' | 'feedbackFile' | 'hostilityFile' | 'chatFile'>;
 
 /** Die Dateien eines Sets aus den Dateien auf der Platte. */
 export function fileSources(config: FileConfig): BackupSource[] {
@@ -24,16 +24,18 @@ export function fileSources(config: FileConfig): BackupSource[] {
     sqliteSource('accounts.db', resolve(config.accountsFile)),
     sqliteSource('feedback.db', resolve(config.feedbackFile)),
     sqliteSource('hostility.db', resolve(config.hostilityFile)),
+    sqliteSource('chat.db', resolve(config.chatFile)),
   ];
 }
 
-/** Was zurückgespielt wird: alles oder nur Spielstand und Protokoll der Angriffe (das zum Spielstand gehört). */
+/** Was zurückgespielt wird: alles oder nur Spielstand und Protokoll der Angriffe (das zum Spielstand gehört); der Chat bleibt dann wie Konten und Feedback. */
 export function restoreTargets(config: FileConfig, gameOnly: boolean): RestoreTarget[] {
   const targets: RestoreTarget[] = [
     { name: 'game.json', file: resolve(config.dataFile), kind: 'snapshot' },
     { name: 'accounts.db', file: resolve(config.accountsFile), kind: 'sqlite' },
     { name: 'feedback.db', file: resolve(config.feedbackFile), kind: 'sqlite' },
     { name: 'hostility.db', file: resolve(config.hostilityFile), kind: 'sqlite' },
+    { name: 'chat.db', file: resolve(config.chatFile), kind: 'sqlite' },
   ];
   return gameOnly ? targets.filter((t) => t.name === 'game.json' || t.name === 'hostility.db') : targets;
 }
@@ -68,7 +70,7 @@ function restoreCommand(args: readonly string[], config: ServerConfig, now: numb
     out(`Wiederhergestellt: ${result.set.name} (Tick ${result.set.tick}, ${new Date(result.set.at).toISOString()})`);
     out(`Ersetzt: ${result.replaced.join(', ')}`);
     if (result.missing.length > 0) out(`Nicht im Set, unverändert: ${result.missing.join(', ')}`);
-    if (gameOnly) out('Konten und Feedback bleiben auf dem aktuellen Stand (--game-only).');
+    if (gameOnly) out('Konten, Feedback und Chat bleiben auf dem aktuellen Stand (--game-only).');
     if (result.before) {
       out(`Vorheriger Stand gesichert: ${result.before.name} (wird nicht rotiert)`);
       out(`Rückgängig machen: npm run backup -- restore ${result.before.name}`);

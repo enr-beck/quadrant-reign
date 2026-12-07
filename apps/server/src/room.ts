@@ -37,7 +37,7 @@ import {
 } from '@quadrant-reign/game-core';
 import { randomUUID } from 'node:crypto';
 import { AdminLog, checkAdminLog, DEFAULT_ADMIN_LOG_SIZE } from './adminLog';
-import { ChatLog, checkChat, DEFAULT_CHAT_HISTORY } from './chat';
+import { ChatStore, DEFAULT_CHAT_HISTORY } from './chat';
 import { hashesEqual, hashToken } from './security';
 
 /**
@@ -57,8 +57,6 @@ export interface RoomSnapshot {
   format: typeof SNAPSHOT_FORMAT;
   state: GameState;
   players: PlayerRecord[];
-  /** letzte Chatnachrichten; fehlt in Dateien vor Phase 19 */
-  chat?: ChatMessage[];
   /** Änderungsprotokoll der Spielleitung; fehlt in Dateien vor Phase 23 */
   adminLog?: AdminLogEntry[];
   /** Kennung der Partie (Protokoll der Angriffe und Spionage); fehlt in Dateien vor Phase 33 */
@@ -70,8 +68,10 @@ export interface RoomOptions {
   maxPlayers: number;
   /** Erzeugt ein neues, schwer zu ratendes Token */
   createToken: () => string;
-  /** gespeicherte Chatnachrichten (Standard DEFAULT_CHAT_HISTORY) */
+  /** Nachrichten, die ein Spieler beim Beitritt bekommt (Standard DEFAULT_CHAT_HISTORY) */
   chatHistory?: number;
+  /** Chat-Datenbank; ohne Angabe eine im Speicher (Tests) */
+  chat?: ChatStore;
   /** gespeicherte Einträge im Änderungsprotokoll (Standard DEFAULT_ADMIN_LOG_SIZE) */
   adminLogSize?: number;
 }
@@ -110,7 +110,7 @@ export function aiPlayers(count: number): PlayerSetup[] {
 export class GameRoom {
   private gameState: GameState;
   private readonly players: PlayerRecord[];
-  private readonly chatLog: ChatLog;
+  private readonly chatStore: ChatStore;
   private readonly adminLogBook: AdminLog;
   /** Kennung der Partie; neu bei jeder neuen Partie, bleibt beim Laden erhalten */
   readonly matchId: string;
@@ -119,14 +119,13 @@ export class GameRoom {
     state: GameState,
     players: readonly PlayerRecord[],
     private readonly options: RoomOptions,
-    chat: readonly ChatMessage[] = [],
     adminLog: readonly AdminLogEntry[] = [],
     matchId: string = randomUUID(),
   ) {
     this.matchId = matchId;
     this.gameState = state;
     this.players = [...players];
-    this.chatLog = new ChatLog(options.chatHistory ?? DEFAULT_CHAT_HISTORY, chat);
+    this.chatStore = options.chat ?? ChatStore.open(':memory:');
     this.adminLogBook = new AdminLog(options.adminLogSize ?? DEFAULT_ADMIN_LOG_SIZE, adminLog);
   }
 
@@ -137,7 +136,7 @@ export class GameRoom {
   }
 
   static fromSnapshot(snapshot: RoomSnapshot, options: RoomOptions): GameRoom {
-    return new GameRoom(snapshot.state, snapshot.players, options, snapshot.chat ?? [], snapshot.adminLog ?? [], snapshot.matchId);
+    return new GameRoom(snapshot.state, snapshot.players, options, snapshot.adminLog ?? [], snapshot.matchId);
   }
 
   get state(): GameState {
@@ -149,7 +148,6 @@ export class GameRoom {
       format: SNAPSHOT_FORMAT,
       state: this.gameState,
       players: this.players.map((p) => ({ ...p })),
-      chat: this.chatLog.messages(),
       adminLog: this.adminLogBook.entries(),
       matchId: this.matchId,
     };
@@ -247,7 +245,7 @@ export class GameRoom {
     const { empireId } = this.players[index]!;
     this.players.splice(index, 1);
     this.gameState = abandonEmpire(this.gameState, empireId);
-    this.chatLog.removeFrom(empireId);
+    this.chatStore.removeFrom(this.matchId, empireId);
     this.adminLogBook.rename(empireId, this.gameState.empires[empireId]!.name);
     return empireId;
   }
@@ -265,7 +263,7 @@ export class GameRoom {
   exportEmpire(empireId: EmpireId): { empire: PlayerView; chat: ChatMessage[]; adminLog: AdminLogEntry[] } {
     return {
       empire: this.view(empireId),
-      chat: this.chatLog.messages().filter((m) => m.empireId === empireId),
+      chat: this.chatStore.fromEmpire(this.matchId, empireId),
       adminLog: this.adminLogBook.entries().filter((e) => e.adminId === empireId || e.targetId === empireId),
     };
   }
@@ -319,11 +317,11 @@ export class GameRoom {
     const clean = normalizeChatText(text);
     const empire = this.gameState.empires[empireId];
     if (!clean || !empire) return { ok: false, code: 'INVALID_CHAT' };
-    return { ok: true, message: this.chatLog.add(empireId, empire.name, clean, sentAt) };
+    return { ok: true, message: this.chatStore.add(this.matchId, empireId, empire.name, clean, sentAt) };
   }
 
   chatHistory(): ChatMessage[] {
-    return this.chatLog.messages();
+    return this.chatStore.recent(this.matchId, this.options.chatHistory ?? DEFAULT_CHAT_HISTORY);
   }
 
   view(empireId: EmpireId): PlayerView {
@@ -365,9 +363,8 @@ export function checkSnapshot(value: unknown): { ok: true; snapshot: RoomSnapsho
     }
     players.push(accountId === undefined ? { tokenHash, empireId: p.empireId } : { tokenHash, empireId: p.empireId, accountId });
   }
-  const chat = checkChat((value as { chat?: unknown }).chat);
   const adminLog = checkAdminLog((value as { adminLog?: unknown }).adminLog);
   const rawMatchId = (value as { matchId?: unknown }).matchId;
   const matchId = typeof rawMatchId === 'string' && rawMatchId.length > 0 ? rawMatchId : undefined;
-  return { ok: true, snapshot: { format: SNAPSHOT_FORMAT, state, players, chat, adminLog, ...(matchId ? { matchId } : {}) } };
+  return { ok: true, snapshot: { format: SNAPSHOT_FORMAT, state, players, adminLog, ...(matchId ? { matchId } : {}) } };
 }

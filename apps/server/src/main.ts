@@ -7,7 +7,8 @@
  *   Sperrdatei <DATA_FILE>.lock: solange der Server läuft, startet kein zweiter und kein Wiederherstellen
  * Statusabfrage: GET /health (JSON; HTTP 503, wenn der Tick hängt)
  * Umgebungsvariablen (Übersicht in planning/phase-06-server-security.md):
- *   Spiel:      PORT, HOST, TICK_SECONDS, DATA_FILE, AI_OPPONENTS, AI_PER_RACE, MAX_PLAYERS, SEED, CHAT_HISTORY
+ *   Spiel:      PORT, HOST, TICK_SECONDS, DATA_FILE, AI_OPPONENTS, AI_PER_RACE, MAX_PLAYERS, SEED
+ *   Chat:       CHAT_FILE, CHAT_KEEP_DAYS, CHAT_HISTORY (Nachrichten beim Beitritt)
  *   Konten:     ACCOUNTS_FILE, SESSION_DAYS
  *   Feedback:   FEEDBACK_FILE, FEEDBACK_PER_IP_PER_HOUR, FEEDBACK_PER_HOUR
  *   Protokoll:  HOSTILITY_FILE, HOSTILITY_KEEP_DAYS (Angriffe und Spionage für die Spielleitung)
@@ -23,6 +24,7 @@ import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { AccountStore, AuthService } from './accounts';
 import { BackupService, snapshotSource, sqliteSource } from './backup';
+import { ChatStore } from './chat';
 import { backupDirFor, readConfig } from './config';
 import { FeedbackStore } from './feedback';
 import { DAY_MS, HostilityStore } from './hostility';
@@ -71,10 +73,14 @@ async function main(): Promise<void> {
     lastSave = { at: Date.now(), ms: Math.round(ms * 10) / 10, bytes };
     if (ms > config.saveWarnMs) log(`WARNUNG: Speichern dauerte ${Math.round(ms)} ms (${Math.round(bytes / 1024)} KB, Grenze SAVE_WARN_MS=${config.saveWarnMs})`);
   };
+  // Chat-Datenbank vor der Partie öffnen: der Raum liest und schreibt den Chat dort
+  const chatFile = resolve(config.chatFile);
+  const chat = ChatStore.open(chatFile);
   const roomOptions: RoomOptions = {
     maxPlayers: config.maxPlayers,
     createToken: () => randomBytes(24).toString('base64url'),
     chatHistory: config.chatHistory,
+    chat,
     adminLogSize: config.adminLogSize,
   };
 
@@ -130,8 +136,22 @@ async function main(): Promise<void> {
       log(`FEHLER beim Aufräumen des Protokolls der Angriffe: ${String(error)}`);
     }
   };
+  const pruneChat = () => {
+    if (config.chatKeepDays === 0) return;
+    try {
+      const removed = chat.prune(Date.now() - config.chatKeepDays * DAY_MS);
+      if (removed > 0) log(`Chat: ${removed} Nachrichten älter als ${config.chatKeepDays} Tage gelöscht`);
+    } catch (error) {
+      log(`FEHLER beim Aufräumen des Chats: ${String(error)}`);
+    }
+  };
   pruneHostility();
-  const pruneTimer = setInterval(pruneHostility, 60 * 60_000);
+  pruneChat();
+  const pruneTimer = setInterval(() => {
+    pruneHostility();
+    pruneChat();
+  }, 60 * 60_000);
+  log(`Chat-Datenbank: ${chatFile} (${chat.count(room.matchId)} Nachrichten dieser Partie, Aufbewahrung ${config.chatKeepDays === 0 ? 'unbegrenzt' : `${config.chatKeepDays} Tage`})`);
   log(
     `Protokoll der Angriffe: ${hostilityFile} (${hostility.count()} Einträge` +
       `${synced.added > 0 ? `, ${synced.added} nachgetragen` : ''}${synced.removed > 0 ? `, ${synced.removed} nach Rücksetzen des Spielstands entfernt` : ''}` +
@@ -143,7 +163,7 @@ async function main(): Promise<void> {
   const backups = new BackupService({
     dir: backupDir,
     keep: config.backupKeep,
-    sources: () => [snapshotSource(() => room.snapshot()), sqliteSource('accounts.db', accountsFile), sqliteSource('feedback.db', feedbackFile), sqliteSource('hostility.db', hostilityFile)],
+    sources: () => [snapshotSource(() => room.snapshot()), sqliteSource('accounts.db', accountsFile), sqliteSource('feedback.db', feedbackFile), sqliteSource('hostility.db', hostilityFile), sqliteSource('chat.db', chatFile)],
     tick: () => room.state.tick,
     log,
   });
@@ -196,6 +216,7 @@ async function main(): Promise<void> {
       accounts.close();
       feedback.close();
       hostility.close();
+      chat.close();
       process.exit(0);
     });
   };

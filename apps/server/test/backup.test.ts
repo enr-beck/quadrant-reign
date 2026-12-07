@@ -170,7 +170,7 @@ describe('Sicherungen im Server', () => {
 describe('npm run backup', () => {
   function setup() {
     const dir = tempDir();
-    const config = readConfig({ DATA_FILE: join(dir, 'game.json'), ACCOUNTS_FILE: join(dir, 'accounts.db'), FEEDBACK_FILE: join(dir, 'feedback.db'), HOSTILITY_FILE: join(dir, 'hostility.db'), BACKUP_KEEP: '2' });
+    const config = readConfig({ DATA_FILE: join(dir, 'game.json'), ACCOUNTS_FILE: join(dir, 'accounts.db'), FEEDBACK_FILE: join(dir, 'feedback.db'), HOSTILITY_FILE: join(dir, 'hostility.db'), CHAT_FILE: join(dir, 'chat.db'), BACKUP_KEEP: '2' });
     const r = room();
     r.tick();
     saveSnapshot(config.dataFile, r.snapshot());
@@ -197,7 +197,7 @@ describe('npm run backup', () => {
     expect(listed).toHaveLength(2);
     expect(listed[0]).toMatch(/^2026-12-06T06-30-00Z-tick1 {2}2026-12-06T06:30:00\.000Z {2}Tick 1 {2}\d+ KB {2}\(accounts\.db, game\.json\)$/);
     expect(readdirSync(join(dir, 'backups'))).toHaveLength(2);
-    expect(fileSources(config).map((s) => s.name)).toEqual(['game.json', 'accounts.db', 'feedback.db', 'hostility.db']);
+    expect(fileSources(config).map((s) => s.name)).toEqual(['game.json', 'accounts.db', 'feedback.db', 'hostility.db', 'chat.db']);
   });
 
   it('meldet Fehler und falsche Aufrufe', () => {
@@ -242,6 +242,7 @@ describe('Wiederherstellen', () => {
       ACCOUNTS_FILE: join(dir, 'accounts.db'),
       FEEDBACK_FILE: join(dir, 'feedback.db'),
       HOSTILITY_FILE: join(dir, 'hostility.db'),
+      CHAT_FILE: join(dir, 'chat.db'),
       BACKUP_KEEP: '2',
     });
     const r = room();
@@ -250,6 +251,7 @@ describe('Wiederherstellen', () => {
     sampleDb(config.accountsFile, 1).close();
     if (options.withFeedback !== false) sampleDb(config.feedbackFile, 1).close();
     sampleDb(config.hostilityFile, 1).close();
+    sampleDb(config.chatFile, 1).close();
     expect(runBackupCommand([], config, T0, () => {}, () => {})).toBe(0);
     const [set] = listBackups(join(dir, 'backups'));
 
@@ -257,7 +259,7 @@ describe('Wiederherstellen', () => {
     r.tick();
     r.tick();
     saveSnapshot(config.dataFile, r.snapshot());
-    for (const file of [config.accountsFile, config.hostilityFile]) {
+    for (const file of [config.accountsFile, config.hostilityFile, config.chatFile]) {
       const db = new DatabaseSync(file);
       db.exec('INSERT INTO t VALUES (100); INSERT INTO t VALUES (101)');
       db.close();
@@ -283,6 +285,7 @@ describe('Wiederherstellen', () => {
     expect(tickOf(config.dataFile)).toBe(1);
     expect(rows(config.accountsFile)).toBe(1);
     expect(rows(config.hostilityFile)).toBe(1);
+    expect(rows(config.chatFile)).toBe(1);
     expect(existsSync(`${config.accountsFile}-wal`)).toBe(false);
     expect(existsSync(`${config.accountsFile}-shm`)).toBe(false);
     expect(existsSync(lockFileFor(config.dataFile))).toBe(false);
@@ -290,10 +293,10 @@ describe('Wiederherstellen', () => {
 
     const before = listBackups(backups).find((b) => b.beforeRestore)!;
     expect(before.name).toBe('2026-12-07T04-30-00Z-tick3-before-restore');
-    expect(before.files).toEqual(expect.arrayContaining(['accounts.db', 'feedback.db', 'game.json', 'hostility.db']));
+    expect(before.files).toEqual(expect.arrayContaining(['accounts.db', 'chat.db', 'feedback.db', 'game.json', 'hostility.db']));
     expect(out).toEqual([
       `Wiederhergestellt: ${set.name} (Tick 1, 2026-12-06T04:30:00.000Z)`,
-      'Ersetzt: game.json, accounts.db, feedback.db, hostility.db',
+      'Ersetzt: game.json, accounts.db, feedback.db, hostility.db, chat.db',
       `Vorheriger Stand gesichert: ${before.name} (wird nicht rotiert)`,
       `Rückgängig machen: npm run backup -- restore ${before.name}`,
       'Jetzt den Server starten.',
@@ -305,15 +308,17 @@ describe('Wiederherstellen', () => {
     expect(rows(config.accountsFile)).toBe(3);
   });
 
-  it('--game-only: Spielstand und Angriffsprotokoll zurück, Konten bleiben', () => {
+  it('--game-only: Spielstand und Angriffsprotokoll zurück, Konten und Chat bleiben', () => {
     const { config } = played();
     const { code, out } = run(['restore', 'latest', '--game-only'], config);
     expect(code).toBe(0);
     expect(out[1]).toBe('Ersetzt: game.json, hostility.db');
-    expect(out[2]).toBe('Konten und Feedback bleiben auf dem aktuellen Stand (--game-only).');
+    expect(out[2]).toBe('Konten, Feedback und Chat bleiben auf dem aktuellen Stand (--game-only).');
     expect(tickOf(config.dataFile)).toBe(1);
     expect(rows(config.hostilityFile)).toBe(1);
     expect(rows(config.accountsFile)).toBe(3);
+    expect(rows(config.chatFile)).toBe(3);
+    expect(rows(config.chatFile)).toBe(3);
   });
 
   it('bricht ab, solange der Server läuft, und ändert nichts', () => {
@@ -361,7 +366,7 @@ describe('Wiederherstellen', () => {
     const { config } = played({ withFeedback: false });
     const { code, out } = run(['restore', 'latest'], config);
     expect(code).toBe(0);
-    expect(out[1]).toBe('Ersetzt: game.json, accounts.db, hostility.db');
+    expect(out[1]).toBe('Ersetzt: game.json, accounts.db, hostility.db, chat.db');
     expect(out[2]).toBe('Nicht im Set, unverändert: feedback.db');
     expect(rows(config.feedbackFile)).toBe(5);
   });

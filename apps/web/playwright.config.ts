@@ -24,6 +24,8 @@ const ADMIN_FEEDBACK_FILE = join(DATA_DIR, `admin-feedback-${Date.now()}.db`);
 /** Protokoll der Angriffe und Spionage, ebenfalls nie in data/hostility.db */
 const HOSTILITY_FILE = join(DATA_DIR, `hostility-${Date.now()}.db`);
 const ADMIN_HOSTILITY_FILE = join(DATA_DIR, `admin-hostility-${Date.now()}.db`);
+const CHAT_FILE = join(DATA_DIR, `chat-${Date.now()}.db`);
+const ADMIN_CHAT_FILE = join(DATA_DIR, `admin-chat-${Date.now()}.db`);
 /** Alle Browser-Tests registrieren sich von derselben Adresse */
 const RELAXED_ACCOUNT_LIMITS = { ACCOUNTS_PER_IP_PER_HOUR: '1000', LOGIN_ATTEMPTS_PER_IP_PER_HOUR: '1000', FEEDBACK_PER_IP_PER_HOUR: '1000' };
 /** Testserver legen keine Sicherungen an (ihre Daten liegen ohnehin im temporären Ordner) */
@@ -89,6 +91,7 @@ export default defineConfig({
         ACCOUNTS_FILE,
         FEEDBACK_FILE,
         HOSTILITY_FILE,
+        CHAT_FILE,
         ...RELAXED_ACCOUNT_LIMITS,
         ...NO_BACKUPS,
       },
@@ -111,6 +114,7 @@ export default defineConfig({
         ACCOUNTS_FILE: ADMIN_ACCOUNTS_FILE,
         FEEDBACK_FILE: ADMIN_FEEDBACK_FILE,
         HOSTILITY_FILE: ADMIN_HOSTILITY_FILE,
+        CHAT_FILE: ADMIN_CHAT_FILE,
         ...RELAXED_ACCOUNT_LIMITS,
         ...NO_BACKUPS,
       },
