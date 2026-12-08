@@ -386,8 +386,14 @@ export const FLEET_TRAVEL_TICKS = 20;
 /** Kürzeste Flugzeit, auch mit Hyperraumantrieb. */
 export const MIN_FLEET_TRAVEL_TICKS = 1;
 
-/** Grundverteidigung pro Quadrant (Planetare Abwehr), unabhängig von Schiffen. */
-export const QUADRANT_BASE_DEFENSE = 5;
+/** Grundverteidigung pro Quadrant (Planetare Abwehr), unabhängig von Schiffen. Phase 46: 5 → 1 (per Simulation geprüft). */
+export const QUADRANT_BASE_DEFENSE = 1;
+
+/**
+ * Größenschutz (Phase 46): Ist der Angreifer r-mal so groß wie der Verteidiger (Punkte, r > 1), verliert der Verteidiger
+ * nur (1/r)^Exponent seiner Schiffs- und Quadrantenverluste – bei doppelt so großem Angreifer und Exponent 2 also 25 %.
+ */
+export const SIZE_PROTECTION_EXPONENT = 2;
 
 /** Zufallsschwankung der Kampfkraft je Seite: Faktor in [1 − v, 1 + v]. */
 export const COMBAT_RANDOM_VARIANCE = 0.1;
@@ -436,7 +442,7 @@ export const SABOTAGE_MAX_SHIPS_PER_SPY = 0.5;
 // ---------------------------------------------------------------------------
 
 /** Anfängerschutz ab Spielstart in Ticks. */
-export const NEWBIE_PROTECTION_TICKS = 48;
+export const NEWBIE_PROTECTION_TICKS = 96;
 
 // ---------------------------------------------------------------------------
 // Aufträge – feste Kette; die ersten acht führen als Tutorial durch das Spiel

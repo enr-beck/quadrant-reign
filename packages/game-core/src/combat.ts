@@ -19,7 +19,7 @@ import {
 } from './constants';
 import { ceilSafe, clamp, floorSafe, roundSafe } from './math';
 import { getFreeQuadrants, getHangarShelter, getScoutStationBonus } from './modifiers';
-import { getSiegeLossFactor, getSiegeStatus, recordLostDefense } from './protection';
+import { getEmpireScore, getSiegeLossFactor, getSiegeStatus, getSizeProtectionFactor, recordLostDefense } from './protection';
 import { nextFloat } from './rng';
 import { updateEmpire } from './state';
 import type { CombatProfile, CombatReport, Empire, EmpireId, GameState, ShipCounts, ShipTypeId } from './types';
@@ -222,7 +222,8 @@ export interface BattleSettlement {
 
 /**
  * Verluste, Eroberung und Recycling eines Kampfs bei feststehenden Kräften (Zufall schon eingerechnet).
- * Gemeinsame Grundlage für den echten Kampf und den Kampfrechner.
+ * Gemeinsame Grundlage für den echten Kampf und den Kampfrechner. `siegeFactor` (Angriffs-Status) und `sizeFactor`
+ * (Größenschutz, Phase 46) senken die Schiffsverluste und die Eroberung des Verteidigers.
  */
 export function settleBattle(
   attacker: CombatProfile,
@@ -231,7 +232,9 @@ export function settleBattle(
   attackPower: number,
   defensePower: number,
   siegeFactor: number,
+  sizeFactor = 1,
 ): BattleSettlement {
+  const defenderFactor = siegeFactor * sizeFactor;
   const attackerWon = attackPower > defensePower;
   const base = attackerWon ? getBaseLossRates(attackPower, defensePower) : getBaseLossRates(defensePower, attackPower);
   // Eigene Verluste: Rasse und Schilde; dazu der Bonus des Gegners auf gegnerische Verluste
@@ -241,7 +244,7 @@ export function settleBattle(
     (attackerWon ? base.loser : base.winner) *
     getLossModifier(defender) *
     (1 + RACES[attacker.race].modifiers.enemyLosses) *
-    siegeFactor;
+    defenderFactor;
 
   const attackerResult = applyCombatLosses(fleetShips, attackerRate, attackerWon ? 'round' : 'ceil');
   // Untergrundhangars schützen Schiffe daheim – sie wirken nach allen anderen Faktoren
@@ -249,7 +252,7 @@ export function settleBattle(
     applyCombatLosses(defender.ships, defenderRate, attackerWon ? 'ceil' : 'round'),
     getHangarShelter(defender),
   );
-  const quadrantsConquered = attackerWon ? getConquestCount(attacker, defender, siegeFactor) : 0;
+  const quadrantsConquered = attackerWon ? getConquestCount(attacker, defender, defenderFactor) : 0;
 
   const destroyedValue = getShipsValue(attackerResult.losses) + getShipsValue(defenderResult.losses);
   return {
@@ -292,6 +295,8 @@ export function resolveBattle(
   // Angriffs-Status vor dem Kampf: Im gelben und roten Status verliert der Verteidiger weniger (Phase 38).
   const siege = getSiegeStatus(state, defender);
   const siegeFactor = getSiegeLossFactor(state, defender);
+  // Größenschutz: Gegen einen größeren Angreifer verliert der Verteidiger weniger (Phase 46).
+  const sizeFactor = getSizeProtectionFactor(getEmpireScore(attacker), getEmpireScore(defender));
   const { attackerWon, attackerResult, defenderResult, quadrantsConquered, attackerRecycled, defenderRecycled } = settleBattle(
     attacker,
     defender,
@@ -299,6 +304,7 @@ export function resolveBattle(
     attackPower,
     defensePower,
     siegeFactor,
+    sizeFactor,
   );
   const credit = (e: Empire, credits: number): Empire =>
     credits > 0 ? { ...e, resources: { ...e.resources, credits: e.resources.credits + credits } } : e;
@@ -326,6 +332,7 @@ export function resolveBattle(
       quadrantsConquered,
       ...(defenderResult.sheltered > 0 ? { defenderSheltered: defenderResult.sheltered } : {}),
       ...(siege !== 'white' ? { defenderSiege: siege } : {}),
+      ...(sizeFactor < 1 ? { defenderSizeFactor: sizeFactor } : {}),
       ...(attackerRecycled > 0 ? { attackerRecycled } : {}),
       ...(defenderRecycled > 0 ? { defenderRecycled } : {}),
     },

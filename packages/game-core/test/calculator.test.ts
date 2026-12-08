@@ -92,8 +92,8 @@ describe('simulateCombat', () => {
 
   it('Angriffs-Status des Ziels senkt nur Verluste und Eroberung, nicht die Siegchance', () => {
     const big = { drakonidWyrmDreadnought: 200 };
-    const white = simulateCombat(attacker, defender, big, 'white');
-    const red = simulateCombat(attacker, defender, big, 'red');
+    const white = simulateCombat(attacker, defender, big, { siege: 'white' });
+    const red = simulateCombat(attacker, defender, big, { siege: 'red' });
     expect(red.winChance).toBe(white.winChance);
     expect(red.expected.quadrantsConquered).toBeLessThan(white.expected.quadrantsConquered);
   });

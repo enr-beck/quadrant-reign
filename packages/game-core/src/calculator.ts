@@ -12,6 +12,7 @@ import {
   type BattleSettlement,
 } from './combat';
 import { getScoutStationBonus } from './modifiers';
+import { getSizeProtectionFactor } from './protection';
 import type { BuildingId, CombatProfile, EmpireId, RaceId, ResearchId, ShipCounts, ShipTypeId, SiegeStatus, SpyIntel } from './types';
 
 // ---------------------------------------------------------------------------
@@ -70,6 +71,8 @@ export interface CombatSimulation {
   defenderScoutBonus: number;
   /** 0 … 1 */
   winChance: number;
+  /** Größenschutz des Verteidigers: Faktor auf seine Verluste (1 = keiner) */
+  sizeFactor: number;
   /** Ergebnis bei mittlerem Zufall (beide Faktoren 1) */
   expected: BattleSettlement;
   /** Je eigenem Kampfschiffstyp: so viele zusätzlich (zur Flotte) machen den Sieg sicher; 0 = schon sicher */
@@ -83,15 +86,28 @@ function attackShipTypes(race: RaceId): ShipTypeId[] {
 
 /**
  * Sagt einen Angriff mit `fleet` des Angreifers auf den Heimatsektor des Verteidigers voraus.
- * `siege` ist der Angriffs-Status des Verteidigers (senkt nur seine Verluste und die Eroberung).
+ * Angriffs-Status und Größenschutz (Optionen) senken nur die Verluste und die Eroberung des Verteidigers.
  */
+export interface SimulateCombatOptions {
+  /** Angriffs-Status des Verteidigers (senkt nur seine Verluste und die Eroberung) */
+  siege?: SiegeStatus;
+  /** Punkte beider Seiten für den Größenschutz; fehlen sie, wirkt keiner */
+  attackerScore?: number;
+  defenderScore?: number;
+  variance?: number;
+}
+
 export function simulateCombat(
   attacker: CombatProfile,
   defender: CombatProfile,
   fleet: ShipCounts,
-  siege: SiegeStatus = 'white',
-  variance = COMBAT_RANDOM_VARIANCE,
+  options: SimulateCombatOptions = {},
 ): CombatSimulation {
+  const { siege = 'white', variance = COMBAT_RANDOM_VARIANCE } = options;
+  const sizeFactor =
+    options.attackerScore !== undefined && options.defenderScore !== undefined
+      ? getSizeProtectionFactor(options.attackerScore, options.defenderScore)
+      : 1;
   const lo = 1 - variance;
   const hi = 1 + variance;
   const attackPower = getFleetAttackPower(attacker, fleet);
@@ -129,7 +145,8 @@ export function simulateCombat(
     attackerScoutBonus: getScoutStationBonus(attacker),
     defenderScoutBonus: getScoutStationBonus(defender),
     winChance: getWinChance(attackPower, defensePower, variance),
-    expected: settleBattle(attacker, defender, fleet, attackPower, defensePower, SIEGE_LOSS_FACTOR[siege]),
+    sizeFactor,
+    expected: settleBattle(attacker, defender, fleet, attackPower, defensePower, SIEGE_LOSS_FACTOR[siege], sizeFactor),
     extraForSureWin,
   };
 }

@@ -602,7 +602,10 @@ describe('Ansichten rendern ohne Fehler', () => {
 
     const page = renderToStaticMarkup(<Admin game={game} navigate={() => {}} sub="hostility" />);
     expect(page).toContain('Anfliegende Flotten');
-    expect(page).toContain('Keine Flotte auf dem Hinflug.');
+    // Ob KI-Flotten gerade anfliegen, hängt vom Balancing ab (Phase 46: Grundverteidigung 1 → mehr Angriffe)
+    const outbound = Object.values(s.state.empires).some((e) => e.fleets.some((f) => f.phase === 'outbound'));
+    if (outbound) expect(page).toContain('hostile-fleets');
+    else expect(page).toContain('Keine Flotte auf dem Hinflug.');
     // Filter: Ziel und Täter mit allen Imperien, Art mit allen vier Arten
     for (const e of view.empires) expect(page).toContain(`<option value="${e.id}">${e.name}</option>`);
     for (const label of ['Angriff', 'Aufklärung', 'Ressourcenraub', 'Sabotage']) expect(page).toContain(`>${label}</option>`);

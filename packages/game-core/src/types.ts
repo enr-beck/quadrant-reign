@@ -566,6 +566,8 @@ export interface CombatReport {
   defenderSheltered?: number;
   /** Angriffs-Status des Verteidigers vor dem Kampf, nur wenn er die Verluste gesenkt hat (gelb/rot) */
   defenderSiege?: Exclude<SiegeStatus, 'white'>;
+  /** Größenschutz des Verteidigers (Phase 46): Faktor auf seine Verluste, nur wenn < 1 */
+  defenderSizeFactor?: number;
   /** Credits aus Recycling (Rassenbonus), nur wenn > 0 */
   attackerRecycled?: number;
   defenderRecycled?: number;

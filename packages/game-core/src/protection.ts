@@ -13,6 +13,7 @@ import {
   SHIP_TYPE_IDS,
   SHIPS,
   SIZE_CORRIDOR_MAX,
+  SIZE_PROTECTION_EXPONENT,
   SIZE_CORRIDOR_MIN,
 } from './constants';
 import { fail, hasOwn, OK, REASONS } from './reasons';
@@ -31,7 +32,7 @@ function shipPoints(ships: ShipCounts): number {
 }
 
 /** Punkte eines Imperiums für den Größenkorridor (Flotten unterwegs zählen mit). */
-export function getEmpireScore(empire: Empire): number {
+export function getEmpireScore(empire: Pick<Empire, 'quadrants' | 'buildings' | 'ships' | 'fleets'>): number {
   let buildings = 0;
   for (const id of BUILDING_IDS) buildings += empire.buildings[id];
   let ships = shipPoints(empire.ships);
@@ -41,6 +42,15 @@ export function getEmpireScore(empire: Empire): number {
     buildings * SCORE_PER_BUILDING +
     ships * SCORE_PER_SHIP_POINT
   );
+}
+
+/**
+ * Größenschutz (Phase 46): Faktor auf die Schiffs- und Quadrantenverluste des Verteidigers, wenn der Angreifer mehr
+ * Punkte hat – (Verteidiger / Angreifer)^SIZE_PROTECTION_EXPONENT, sonst 1.
+ */
+export function getSizeProtectionFactor(attackerScore: number, defenderScore: number): number {
+  if (attackerScore <= defenderScore || attackerScore <= 0) return 1;
+  return Math.pow(Math.max(0, defenderScore) / attackerScore, SIZE_PROTECTION_EXPONENT);
 }
 
 /** Öffentliche Daten eines Imperiums (für alle Spieler sichtbar) zum Tick `tick`. */

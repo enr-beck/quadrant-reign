@@ -368,6 +368,11 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 
 - Kampf- und Spionageschiffe im Heimatsektor in der Werft entlassen (mit Rückfrage, ohne Erstattung); neue Aktion `DISMISS_SHIPS`, Protokollversion 19.
 
+### Phase 46: Weniger Grundverteidigung, Größenschutz, längerer Anfängerschutz ✅ (umgesetzt 2026-12-08, Version 0.46.0, noch nicht getaggt)
+> Detailplan & Stand: [phase-46-base-defense-size-protection.md](phase-46-base-defense-size-protection.md). Idee des Betreibers, per Simulation geprüft.
+
+- Grundverteidigung 1 statt 5 je Quadrant; größerer Angreifer → Verteidiger verliert nur (1/r)² an Schiffen und Quadranten; Anfängerschutz 96 statt 48 Ticks.
+
 ### Premium-Account (Monetarisierung) – noch ohne Phasennummer
 > Wird erst sehr spät umgesetzt, wenn alles andere passt und regelmäßig Spieler da sind. Die Phasennummer und die Plan-Datei `phase-<nr>-premium.md` kommen erst bei Beginn dazu (Entscheidung des Users vom 2026-12-07).
 
@@ -570,7 +575,7 @@ Drei Spieler, darunter ein neuer. Punkte, die schon im Backlog stehen, sind dort
 - [ ] **Spionage braucht Zeit** (Spieler und Betreiber sehen das ähnlich): Missionen wirken sofort, Flotten brauchen eine feste Flugzeit. Vorschlag: mindestens 1 Tick, evtl. abhängig von Rasse und Forschung. Aktion, Tick-Logik, Protokoll und Berichte betroffen → eher eigene Phase.
 - [ ] **Kapazität nach Schiffsgröße** (von zwei Spielern gewünscht): Große Schiffe belegen heute genauso viel Platz in den Docks wie kleine. Die Absicht (erst billig auffüllen, später auf große umsteigen) erklären oder Kapazitätsbedarf je Schiffstyp in `constants.ts` einführen. Balancing per Simulation.
 - [ ] **Balancing: Terraner zu stark?** Defensiv gespielt sehr stark, dazu Recycling. Mit `npm run simulate` prüfen (Rassen gegeneinander, defensive Spielweise).
-- [ ] **Grundverteidigung der Quadranten senken oder streichen** (Idee des Betreibers): Sie macht große Imperien schwer angreifbar. Wirkung auf KI, Anfängerschutz und Kampfrechner per Simulation prüfen.
+- [x] **Grundverteidigung der Quadranten senken oder streichen** (Idee des Betreibers) → Phase 46: Sie macht große Imperien schwer angreifbar. Wirkung auf KI, Anfängerschutz und Kampfrechner per Simulation prüfen.
 - [ ] **Uneinholbares Imperium / Korridor nach oben:** Bestätigt erneut „Angriffsschutz nur nach unten“ (N, lokal #11, live #14) – ein Spieler ist gerade selbst außerhalb jeder Reichweite. Dabei das Racherecht mitbedenken (hebt heute nur den Korridor auf). Siehe auch „Spielende“ (P).
 - [ ] **Virtuelle Abstände zwischen Imperien:** Flugzeit (und ggf. Spionagezeit) hängt von einer Entfernung ab, z. B. Position in der Galaxie aus dem Seed. Weitergedacht als Sternsysteme bzw. Knoten mit Abständen und eigenen Eigenschaften, um mehr Strategie hineinzubringen (Richtung 4X: erkunden, ausdehnen, ausbeuten, auslöschen). Offene Frage des Betreibers: Wo lägen dann neu erworbene Quadranten? Platz wäre endlich; heute begrenzt nur der steigende Preis das Wachstum. Große Spielregel-Änderung, eigene Phase.
 - [ ] **Seasons (Partien mit fester Laufzeit):** So ist es vom Betreiber gedacht. Jede Season endet, die nächste startet frisch, mit Balancing-Änderungen dazwischen. Wer zu Beginn einsteigt, hat keinen Späteinsteiger-Nachteil, und die begrenzte Zeit deckelt das Wachstum. Braucht Ende, Abschlussrangliste und Neustart auf dem Server; verwandt mit „Spielende“ (P).

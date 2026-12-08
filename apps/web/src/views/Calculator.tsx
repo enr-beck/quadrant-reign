@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   emptyCombatProfile,
+  getEmpireScore,
   getRaceShipStats,
   getRaceShipTypes,
   intelToProfile,
@@ -181,7 +182,11 @@ export function Calculator({ game, navigate, sub }: { game: GameApi; navigate: N
   for (const id of ownTypes) if ((fleet[id] ?? 0) > 0) fleetShips[id] = fleet[id]!;
   const hasFleet = Object.keys(fleetShips).length > 0;
   const overHome = ownTypes.some((id) => (fleet[id] ?? 0) > (me.ships[id] ?? 0));
-  const sim = simulateCombat(me, enemy, fleetShips, siege);
+  // Punkte für den Größenschutz: eigene aus der Galaxie, die des Gegners aus der Galaxie oder geschätzt aus den Eingaben
+  const targetEmpire = state.targetId !== null ? view.empires[state.targetId] : undefined;
+  const ownScore = view.empires[view.playerId]?.score ?? getEmpireScore(me);
+  const enemyScore = targetEmpire?.score ?? getEmpireScore({ ...enemy, fleets: [] });
+  const sim = simulateCombat(me, enemy, fleetShips, { siege, attackerScore: ownScore, defenderScore: enemyScore });
 
   const verdict = sim.winChance >= 1 ? 'sure' : sim.winChance >= 0.5 ? 'likely' : sim.winChance > 0 ? 'unlikely' : 'none';
   const verdictTone = verdict === 'sure' ? 'good' : verdict === 'none' ? 'bad' : 'warn';
@@ -315,6 +320,14 @@ export function Calculator({ game, navigate, sub }: { game: GameApi; navigate: N
             <tr><th>{t.fromShips}</th><td>{fmt(sim.defenseFromShips)}</td></tr>
             <tr><th>{t.fromQuadrants}</th><td>{fmt(sim.defenseFromQuadrants)}</td></tr>
             <tr><th>{t.defenseFactor}</th><td>{t.factor(fmtDecimal(sim.defenseMultiplier))}</td></tr>
+            <tr>
+              <th>{t.enemyScore}</th>
+              <td>{targetEmpire ? t.scoreFromGalaxy(fmt(enemyScore)) : t.scoreEstimated(fmt(enemyScore))}</td>
+            </tr>
+            <tr>
+              <th>{t.sizeProtection}</th>
+              <td>{sim.sizeFactor < 1 ? t.sizeValue(fmtPct(sim.sizeFactor), fmt(ownScore)) : t.sizeNone(fmt(ownScore))}</td>
+            </tr>
           </tbody>
         </table>
       </Panel>
@@ -413,6 +426,9 @@ export function Calculator({ game, navigate, sub }: { game: GameApi; navigate: N
                   </td>
                 </tr>
                 <tr><th>{t.conquered}</th><td>{fmt(sim.expected.quadrantsConquered)}</td></tr>
+                {sim.sizeFactor < 1 && (
+                  <tr><th>{t.sizeProtection}</th><td>{t.sizeValue(fmtPct(sim.sizeFactor), fmt(ownScore))}</td></tr>
+                )}
               </tbody>
             </table>
           </>

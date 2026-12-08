@@ -4,6 +4,20 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.46.0] - 2026-12-08
+
+### Changed
+- **Base defense** (phase 46): `QUADRANT_BASE_DEFENSE` 5 → 1 per quadrant. In large empires it made up about 40% of the defense and made them hard to attack.
+- **Newbie protection** 48 → 96 ticks (`NEWBIE_PROTECTION_TICKS`); the extra protection for late joiners still comes on top.
+
+### Added
+- **Size protection** (phase 46): if the attacker has more points than the defender (r = attacker / defender score), the defender's ship losses and conquered quadrants are multiplied by (1/r)^`SIZE_PROTECTION_EXPONENT` (2), i.e. 25% against an attacker twice its size. It stacks with the siege status. `getSizeProtectionFactor` in game-core, applied in `settleBattle`, so combat and combat calculator share it; the combat report has the optional field `defenderSizeFactor`.
+- Combat calculator: shows the opponent's points (from the galaxy, or estimated from the input) and the size protection; `simulateCombat` takes an options object (`siege`, `attackerScore`, `defenderScore`).
+- Help: base defense value and size protection.
+
+### Notes
+- Checked by simulation (20 AI, 2 passive and 2 peaceful players, 5 seeds × 3,000 ticks; details in `planning/phase-46-base-defense-size-protection.md`): about 2.9× as many attacks as before, much smaller gaps between empires (Gini of AI quadrants 0.25 instead of 0.41), passive newcomers keep 49 of 50 quadrants (37 before).
+
 ## [0.45.2] - 2026-12-08
 
 ### Added

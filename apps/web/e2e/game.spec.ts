@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { NEWBIE_PROTECTION_TICKS } from '@quadrant-reign/game-core';
 import { fleetSession, hangarSession, loadSession, marketSession, reconSession, repelledSpySession, siegeSession } from './fixtures';
 import { group, nav, openMenu, openTab, tab } from './nav';
 
@@ -315,7 +316,7 @@ test('Hilfe: Themen und Suche', async ({ page }) => {
   const all = await topics.count();
   expect(all).toBeGreaterThan(5);
   // Zahlen kommen aus den Konstanten
-  await expect(page.locator('#help-protection')).toContainText('Die ersten 48 Ticks');
+  await expect(page.locator('#help-protection')).toContainText(`Die ersten ${NEWBIE_PROTECTION_TICKS} Ticks`);
 
   const search = page.getByLabel('Hilfe durchsuchen');
   await search.fill('Sabotage');
@@ -599,14 +600,14 @@ test('Spionage, Angriff und Kampfbericht', async ({ page }) => {
   await openTab(page, 'Galaxie');
   const targetsPanel = page.locator('.panel', { hasText: 'Erreichbare Ziele' });
   const blockedPanel = page.locator('.panel', { hasText: 'Derzeit nicht erreichbar' });
-  await expect(targetsPanel).toContainText('Du stehst bis Tick 48 unter Anfängerschutz');
+  await expect(targetsPanel).toContainText(`Du stehst bis Tick ${NEWBIE_PROTECTION_TICKS} unter Anfängerschutz`);
   await expect(targetsPanel).toContainText(/Eigene Punkte: [\d.,]+ · erreichbar: [\d.,]+ – [\d.,]+/);
   await expect(blockedPanel.locator('tbody tr')).toHaveCount(3);
   await expect(blockedPanel.getByRole('button')).toHaveCount(0);
   await page.screenshot({ path: 'e2e-screenshots/12-galaxie-schutz.png', fullPage: true });
 
   // Anfängerschutz abwarten: jetzt stehen Gegner unter den erreichbaren Zielen
-  await ticks(page, 48);
+  await ticks(page, NEWBIE_PROTECTION_TICKS);
   const target = targetsPanel.getByRole('row').filter({ hasText: 'angreifbar' }).first();
   await expect(target).toBeVisible();
   await page.screenshot({ path: 'e2e-screenshots/13-galaxie-ziele.png', fullPage: true });
@@ -843,7 +844,7 @@ test('Anfängerschutz vorzeitig beenden: Rückfrage, dann sofort Ziele', async (
   await startGame(page);
   await openTab(page, 'Galaxie');
   const targetsPanel = page.locator('.panel', { hasText: 'Erreichbare Ziele' });
-  await expect(stat(page, 'Schutz')).toContainText('bis Tick 48');
+  await expect(stat(page, 'Schutz')).toContainText(`bis Tick ${NEWBIE_PROTECTION_TICKS}`);
 
   // Abbrechen lässt den Schutz bestehen
   await targetsPanel.getByRole('button', { name: 'Schutz jetzt beenden' }).click();
@@ -851,7 +852,7 @@ test('Anfängerschutz vorzeitig beenden: Rückfrage, dann sofort Ziele', async (
   await page.screenshot({ path: 'e2e-screenshots/14-schutz-beenden.png', fullPage: true });
   await targetsPanel.getByRole('button', { name: 'Abbrechen' }).click();
   await expect(targetsPanel.getByRole('alert')).toHaveCount(0);
-  await expect(stat(page, 'Schutz')).toContainText('bis Tick 48');
+  await expect(stat(page, 'Schutz')).toContainText(`bis Tick ${NEWBIE_PROTECTION_TICKS}`);
 
   // Bestätigen beendet ihn sofort
   await targetsPanel.getByRole('button', { name: 'Schutz jetzt beenden' }).click();

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { NEWBIE_PROTECTION_TICKS } from '@quadrant-reign/game-core';
 import { E2E_PASSWORD, registerOnline } from './online-helpers';
 import { attackedSession, fleetSession, hangarSession, loadSession, UNSEEN_HOSTILE_MARKER, marketSession, reconSession, repelledSpySession, REWOUND_SEEN_MARKER, siegeSession } from './fixtures';
 import { adminSection, group, openMenu, openTab, tab } from './nav';
@@ -173,6 +174,8 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await expectMobileLayout(page, width, 'Aufklärungsbericht mit Aktionen');
       await page.getByRole('link', { name: 'Im Kampfrechner öffnen' }).tap();
       await expect(page.getByRole('status').filter({ hasText: `Bericht über ${enemyName}` })).toBeVisible();
+      await page.getByRole('button', { name: 'Flotte leeren' }).tap();
+      await page.locator('table.calc-fleet').getByRole('spinbutton').first().fill('1');
       await page.getByRole('button', { name: /weitere .* einplanen/ }).first().tap();
       await expect(page.getByText('Sicherer Sieg')).toBeVisible();
       await expectMobileLayout(page, width, 'Kampfrechner mit Bericht');
@@ -525,7 +528,7 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
     test('alle Ansichten passen auf den Bildschirm', async ({ page }) => {
       await startGame(page);
       // Anfängerschutz ablaufen lassen, damit die Galaxie Ziele und ein Angriffsformular zeigt
-      for (let i = 0; i < 48; i++) await nextTick(page);
+      for (let i = 0; i < NEWBIE_PROTECTION_TICKS; i++) await nextTick(page);
       for (const [i, name] of TABS.entries()) {
         await openTab(page, name, 'tap');
         await expect(tab(page, name)).toHaveAttribute('aria-current', 'page');

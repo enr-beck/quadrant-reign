@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { NEWBIE_PROTECTION_TICKS } from '@quadrant-reign/game-core';
 import { openMenu, openTab } from './nav';
 
 const stat = (page: Page, label: string) =>
@@ -78,7 +79,7 @@ test('Sichtprüfung: alle Themes auf Startbildschirm, Kommandozentrale und Galax
   await page.getByRole('row', { name: /Weltraumhafen/ }).getByRole('button', { name: 'Bauen' }).click();
   await page.getByRole('button', { name: /Nächster Tick/ }).click();
   // Anfängerschutz ablaufen lassen, damit die Galaxie erreichbare Ziele mit Angriffsformular zeigt
-  for (let i = 0; i < 48; i++) await page.getByRole('button', { name: /Nächster Tick/ }).click();
+  for (let i = 0; i < NEWBIE_PROTECTION_TICKS; i++) await page.getByRole('button', { name: /Nächster Tick/ }).click();
 
   for (const theme of ['blue', 'terminal', 'imperial', 'light']) {
     await openMenu(page);

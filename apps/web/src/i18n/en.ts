@@ -623,7 +623,7 @@ export const en: Messages = {
         title: 'Attack & combat',
         body: (v: HelpValues) => [
           `An attack fleet takes ${v.travelTicks} ticks to reach its target and as long to return. Some races fly faster, and hyperdrive shortens this further.`,
-          "On arrival your fleet fights the ships in the target's home sector and its base defense. Both sides vary slightly at random.",
+          `On arrival your fleet fights the ships in the target's home sector and its base defense of ${v.baseDefense} per quadrant. Both sides vary slightly at random.`,
           'The combat calculator (#calculator) predicts an attack: take the opponent from a recon report – from the list, via “Copy report” or as selected report text – or enter race, quadrants, ships, research and facilities yourself. It shows the defense power, your chance to win, the expected losses and how many ships are missing for a certain victory. Your own bonuses are included automatically. With a target chosen, “Use in attack form” takes the fleet into the attack.',
           `A victory conquers ${v.conquestRate} of the target's quadrants. No empire drops below ${v.minQuadrants} quadrants. Both sides lose ships, the loser more. Races with recycling then receive credits from the wreckage.`,
         ],
@@ -636,6 +636,7 @@ export const en: Messages = {
           `You can attack the same target again only ${v.cooldown} ticks after your last attack on it.`,
           `Right of revenge: if you are attacked, you may attack and spy on the attacker for ${v.revengeTicks} ticks even outside the score corridor. Your first counter-attack uses up the right; newbie protection and the cooldown still apply.`,
           `Siege status: counts how often an empire lost a defense in the last ${v.siegeWindow} ticks. White: never, full losses. Yellow: once, in a further lost battle it loses only ${v.siegeYellow} of the usual quadrants and ships. Red: more than once, only ${v.siegeRed}. Repelled attacks do not count. The galaxy shows the status of every empire.`,
+          `Size protection: if an empire with more points attacks, the defender loses fewer quadrants and ships – the fewer, the bigger the gap. Against an attacker twice its size it loses only ${v.sizeDouble} of the usual losses. Size protection comes on top of the siege status; the combat report and the combat calculator show it.`,
         ],
       },
       quests: {
@@ -1172,6 +1173,14 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.46.0': {
+        title: 'Less base defense, protection for smaller empires',
+        items: [
+          added('Size protection: if an empire with more points attacks you, you lose fewer quadrants and ships – only a quarter against an attacker twice your size. The combat report and the combat calculator show it.'),
+          changed('The base defense of quadrants drops from 5 to 1 per quadrant. Large empires are now mostly as strong as their fleet.'),
+          changed('Newbie protection lasts 96 instead of 48 ticks.'),
+        ],
+      },
       '0.45.2': {
         title: 'Arrival times and explanations',
         items: [
@@ -1622,6 +1631,7 @@ export const en: Messages = {
     defenderSheltered: 'Saved by underground hangars',
     shelteredValue: (n: N) => `${n} ships`,
     defenderSiege: 'Defender siege status',
+    defenderSize: 'Defender size protection',
     siegeValue: (pct: string) => `losses only ${pct}`,
     creditsValue: (cr: N) => `${cr} credits`,
     spies: 'Spies',
@@ -1675,7 +1685,7 @@ export const en: Messages = {
     toAttackCapped: 'At most the ships at home are taken over.',
     race: 'Race',
     quadrants: 'Quadrants',
-    siege: 'Attack status',
+    siege: 'Siege status',
     ship: 'Ship',
     defenseValue: 'Defense',
     count: 'Count',
@@ -1687,6 +1697,12 @@ export const en: Messages = {
     fromShips: 'Ships (base values)',
     fromQuadrants: 'Base defense of the quadrants',
     defenseFactor: 'Factor from race, defense belt and scout stations',
+    enemyScore: "Opponent's points",
+    scoreFromGalaxy: (n: N) => `${n} (from the galaxy)`,
+    scoreEstimated: (n: N) => `≈ ${n} (estimated from your input, without fleets away)`,
+    sizeProtection: 'Size protection',
+    sizeValue: (pct: string, own: N) => `opponent loses only ${pct} (your points: ${own})`,
+    sizeNone: (own: N) => `none – you don't have more points (yours: ${own})`,
     factor: (x: string) => `× ${x}`,
     fleetTitle: 'Your fleet',
     attackFactor: 'Your factor from race, weapon technology and scout stations',

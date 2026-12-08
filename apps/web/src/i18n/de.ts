@@ -32,7 +32,7 @@ export interface HelpValues {
   annexBase: N; annexPerQuadrant: N; buildTicks: N;
   tier1Cost: N; tier1Ticks: N; tier2Cost: N; tier2Ticks: N; tier3Cost: N; tier3Ticks: N; researchGrowth: N;
   travelTicks: N; conquestRate: N; minQuadrants: N;
-  spyActions: N; newbieTicks: N; corridorMin: N; corridorMax: N; cooldown: N; revengeTicks: N; siegeWindow: N; siegeYellow: N; siegeRed: N;
+  spyActions: N; newbieTicks: N; corridorMin: N; corridorMax: N; cooldown: N; revengeTicks: N; siegeWindow: N; siegeYellow: N; siegeRed: N; sizeDouble: N; baseDefense: N;
   lateShare: N; lateProtectionShare: N; lateMaxProtection: N;
   tutorialCount: N; missionCount: N;
   marketBase: N; marketFee: N; marketBand: N; marketMaxOrders: N; marketMinOrder: N; marketLifetime: N; marketReference: N;
@@ -661,7 +661,7 @@ export const de = {
         title: 'Angriff & Kampf',
         body: (v: HelpValues) => [
           `Eine Angriffsflotte fliegt ${v.travelTicks} Ticks zum Ziel und genauso lange zurück. Manche Rassen fliegen schneller, der Hyperraumantrieb verkürzt das zusätzlich.`,
-          'Beim Eintreffen kämpft deine Flotte gegen die Schiffe im Heimatsektor des Ziels und dessen Grundverteidigung. Beide Seiten schwanken leicht zufällig.',
+          `Beim Eintreffen kämpft deine Flotte gegen die Schiffe im Heimatsektor des Ziels und dessen Grundverteidigung von ${v.baseDefense} je Quadrant. Beide Seiten schwanken leicht zufällig.`,
           'Der Kampfrechner (#calculator) sagt einen Angriff voraus: Übernimm den Gegner aus einem Aufklärungsbericht – aus der Liste, über „Bericht kopieren“ oder als markierten Berichtstext – oder gib Rasse, Quadranten, Schiffe, Forschung und Einrichtungen selbst ein. Er zeigt die Verteidigungskraft, deine Siegchance, die zu erwartenden Verluste und wie viele Schiffe für einen sicheren Sieg fehlen. Deine eigenen Boni rechnet er automatisch ein. Mit gewähltem Ziel übernimmt „Ins Angriffsformular übernehmen“ die Flotte in den Angriff.',
           `Ein Sieg erobert ${v.conquestRate} der Quadranten des Ziels. Kein Imperium fällt unter ${v.minQuadrants} Quadranten. Beide Seiten verlieren Schiffe, der Verlierer mehr. Rassen mit Recycling bekommen danach Credits aus den Trümmern.`,
         ],
@@ -674,6 +674,7 @@ export const de = {
           `Dasselbe Ziel kannst du erst ${v.cooldown} Ticks nach deinem letzten Angriff wieder angreifen.`,
           `Racherecht: Wirst du angegriffen, darfst du den Angreifer ${v.revengeTicks} Ticks lang auch außerhalb des Punktekorridors angreifen und ausspionieren. Dein erster Gegenangriff verbraucht das Recht; Anfängerschutz und Wartezeit gelten weiter.`,
           `Angriffs-Status: Zählt, wie oft ein Imperium in den letzten ${v.siegeWindow} Ticks eine Verteidigung verloren hat. Weiß: keinmal, volle Verluste. Gelb: einmal, bei einem weiteren verlorenen Kampf verliert es nur ${v.siegeYellow} der üblichen Quadranten und Schiffe. Rot: mehrmals, nur noch ${v.siegeRed}. Abgewehrte Angriffe zählen nicht. Die Galaxie zeigt den Status jedes Imperiums.`,
+          `Größenschutz: Greift ein Imperium mit mehr Punkten an, verliert der Verteidiger weniger Quadranten und Schiffe – umso weniger, je größer der Abstand ist. Gegen einen doppelt so großen Angreifer sind es nur ${v.sizeDouble} der üblichen Verluste. Der Größenschutz kommt zum Angriffs-Status hinzu; der Kampfbericht und der Kampfrechner zeigen ihn an.`,
         ],
       },
       quests: {
@@ -1210,6 +1211,14 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.46.0': {
+        title: 'Weniger Grundverteidigung, Schutz für Kleinere',
+        items: [
+          added('Größenschutz: Greift dich ein Imperium mit mehr Punkten an, verlierst du weniger Quadranten und Schiffe – gegen einen doppelt so großen Angreifer nur ein Viertel. Kampfbericht und Kampfrechner zeigen ihn an.'),
+          changed('Die Grundverteidigung der Quadranten sinkt von 5 auf 1 je Quadrant. Große Reiche sind damit vor allem so stark wie ihre Flotte.'),
+          changed('Der Anfängerschutz dauert 96 statt 48 Ticks.'),
+        ],
+      },
       '0.45.2': {
         title: 'Ankunftszeiten und Erklärungen',
         items: [
@@ -1660,6 +1669,7 @@ export const de = {
     defenderSheltered: 'Durch Untergrundhangars gerettet',
     shelteredValue: (n: N) => `${n} Schiffe`,
     defenderSiege: 'Angriffs-Status Verteidiger',
+    defenderSize: 'Größenschutz Verteidiger',
     siegeValue: (pct: string) => `Verluste nur ${pct}`,
     creditsValue: (cr: N) => `${cr} Credits`,
     spies: 'Spione',
@@ -1725,6 +1735,12 @@ export const de = {
     fromShips: 'Schiffe (Grundwerte)',
     fromQuadrants: 'Grundverteidigung der Quadranten',
     defenseFactor: 'Faktor aus Rasse, Verteidigungsgürtel und Späher-Stationen',
+    enemyScore: 'Punkte des Gegners',
+    scoreFromGalaxy: (n: N) => `${n} (laut Galaxie)`,
+    scoreEstimated: (n: N) => `≈ ${n} (geschätzt aus den Eingaben, ohne Flotten unterwegs)`,
+    sizeProtection: 'Größenschutz',
+    sizeValue: (pct: string, own: N) => `Gegner verliert nur ${pct} (deine Punkte: ${own})`,
+    sizeNone: (own: N) => `keiner – du hast nicht mehr Punkte (deine: ${own})`,
     factor: (x: string) => `× ${x}`,
     fleetTitle: 'Eigene Flotte',
     attackFactor: 'Dein Faktor aus Rasse, Waffentechnologie und Späher-Stationen',
