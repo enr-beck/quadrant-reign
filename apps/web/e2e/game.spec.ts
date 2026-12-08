@@ -601,7 +601,7 @@ test('Spionage, Angriff und Kampfbericht', async ({ page }) => {
   const targetsPanel = page.locator('.panel', { hasText: 'Erreichbare Ziele' });
   const blockedPanel = page.locator('.panel', { hasText: 'Derzeit nicht erreichbar' });
   await expect(targetsPanel).toContainText(`Du stehst bis Tick ${NEWBIE_PROTECTION_TICKS} unter Anfängerschutz`);
-  await expect(targetsPanel).toContainText(/Eigene Punkte: [\d.,]+ · erreichbar: [\d.,]+ – [\d.,]+/);
+  await expect(targetsPanel).toContainText(/Eigene Punkte: [\d.,]+ · erreichbar: ab [\d.,]+/);
   await expect(blockedPanel.locator('tbody tr')).toHaveCount(3);
   await expect(blockedPanel.getByRole('button')).toHaveCount(0);
   await page.screenshot({ path: 'e2e-screenshots/12-galaxie-schutz.png', fullPage: true });

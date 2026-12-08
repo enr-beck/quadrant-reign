@@ -291,10 +291,10 @@ Auf dem Markt handeln die Imperien Titanium gegen Credits untereinander, auch di
 
 ![Galaxie mit erreichbaren Zielen und geöffnetem Angriffsformular](screenshots/de/08-galaxy.png)
 
-Die Galaxie listet die anderen Imperien. Ausspionieren oder angreifen darfst du nur Imperien in deinem **Punktekorridor**, von der Hälfte bis zum Doppelten deiner eigenen Punkte. Neu gestartete Imperien stehen eine Zeit lang unter Schutz (den eigenen kannst du in der Galaxie vorzeitig beenden, aber nicht wieder einschalten), und nach einem Angriff gilt für dasselbe Ziel eine Wartezeit. Greift dich jemand an, bekommst du ein **Racherecht**: Eine Zeit lang darfst du den Angreifer auch außerhalb des Korridors angreifen und ausspionieren. Die Galaxie markiert solche Ziele, und dein erster Gegenangriff verbraucht das Recht.
+Die Galaxie listet die anderen Imperien. Ausspionieren oder angreifen darfst du nur Imperien in deinem **Punktekorridor**: mindestens die Hälfte deiner eigenen Punkte, nach oben ohne Grenze. Größere Imperien kannst du also immer angreifen, niemand bringt sich über Punkte in Sicherheit. Neu gestartete Imperien stehen eine Zeit lang unter Schutz (den eigenen kannst du in der Galaxie vorzeitig beenden, aber nicht wieder einschalten), und nach einem Angriff gilt für dasselbe Ziel eine Wartezeit. Greift dich jemand an, bekommst du ein **Racherecht**: Eine Zeit lang darfst du den Angreifer auch dann angreifen und ausspionieren, wenn er für deinen Korridor zu klein ist. Die Galaxie markiert solche Ziele, und dein erster Gegenangriff verbraucht das Recht.
 
 - **Spionage:** Aufklärung zeigt die Stärke eines Ziels, Diebstahl und Sabotage schaden ihm. Der Erfolg hängt von deinem Spionageangriff gegen die Spionageabwehr des Ziels ab; eine gescheiterte Mission kostet Spione und verrät dem Ziel den Absender sowie die geschickten und getöteten Spione. Auf Missionen gehen deine Spionageschiffe mit Spionageangriff, auch mehrere Typen zusammen.
-- **Angriff:** Wähle Schiffe und entsende eine Flotte. Sie fliegt zum Ziel, kämpft bei der Ankunft, und die Überlebenden kehren heim. Ein gewonnener Kampf erobert Quadranten.
+- **Angriff:** Wähle Schiffe und entsende eine Flotte. Sie fliegt zum Ziel, kämpft bei der Ankunft, und die Überlebenden kehren heim. Ein gewonnener Kampf erobert Quadranten, höchstens so viele, wie du selbst hast.
 
 ## Rangliste
 

@@ -13,7 +13,7 @@ import {
   removeQuadrants,
   resolveBattle,
 } from '../src/combat';
-import { MARKET_BASE_PRICE, MIN_EMPIRE_QUADRANTS, QUADRANT_BASE_DEFENSE } from '../src/constants';
+import { CONQUEST_MAX_SHARE_OF_OWN, CONQUEST_RATE, MARKET_BASE_PRICE, MIN_EMPIRE_QUADRANTS, QUADRANT_BASE_DEFENSE } from '../src/constants';
 import { createInitialState, updateEmpire } from '../src/state';
 import type { BuildingId, GameState, RaceId } from '../src/types';
 import { makeEmpire } from './helpers';
@@ -92,6 +92,18 @@ describe('Eroberung', () => {
   it('mindestens 1, aber Verteidiger behält MIN_EMPIRE_QUADRANTS', () => {
     expect(getConquestCount(makeEmpire('terran'), makeEmpire('terran', { quadrants: 12 }))).toBe(1);
     expect(getConquestCount(makeEmpire('terran'), makeEmpire('terran', { quadrants: MIN_EMPIRE_QUADRANTS }))).toBe(0);
+  });
+
+  it('höchstens CONQUEST_MAX_SHARE_OF_OWN der eigenen Quadranten (Phase 47)', () => {
+    const attacker = makeEmpire('terran', { quadrants: 200 });
+    const cap = Math.floor(200 * CONQUEST_MAX_SHARE_OF_OWN);
+    // 10 % von 10.000 = 1.000 → gekappt
+    expect(getConquestCount(attacker, makeEmpire('terran', { quadrants: 10_000 }))).toBe(cap);
+    // Unterhalb der Grenze unverändert
+    const below = Math.floor((cap / CONQUEST_RATE) * 0.5);
+    expect(getConquestCount(attacker, makeEmpire('terran', { quadrants: below }))).toBe(Math.floor(below * CONQUEST_RATE));
+    // Auch mit Eroberungsbonus nie darüber
+    expect(getConquestCount(makeEmpire('chitari', { quadrants: 200 }), makeEmpire('terran', { quadrants: 10_000 }))).toBe(cap);
   });
 
   it('removeQuadrants: zuerst freie, dann Bauaufträge, dann größter Gebäudebestand', () => {

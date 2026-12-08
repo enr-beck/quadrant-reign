@@ -51,9 +51,12 @@ function afterAttack(state = game()): GameState {
   return ticks(s, getFleetTravelTicks(state.empires[A]!));
 }
 
-/** A wächst so stark, dass B ihn normalerweise nicht mehr erreicht. */
-function growA(state: GameState): GameState {
-  return updateEmpire(state, A, (e) => ({ ...e, quadrants: e.quadrants * 10 }));
+/**
+ * B wächst so stark, dass A für ihn normalerweise zu klein ist. Seit Phase 47 ist der Korridor nach oben offen; das
+ * Racherecht hebt nur noch die Untergrenze auf.
+ */
+function growB(state: GameState): GameState {
+  return updateEmpire(state, B, (e) => ({ ...e, quadrants: e.quadrants * 100 }));
 }
 
 describe('Racherecht', () => {
@@ -74,33 +77,33 @@ describe('Racherecht', () => {
   });
 
   it('hebt den Punktekorridor für Angriff und Spionage auf', () => {
-    const without = growA(game());
-    expect(reason(checkCanAttack(without, B, A))).toBe(REASONS.TARGET_TOO_LARGE);
-    expect(reason(checkCanSpy(without, B, A))).toBe(REASONS.TARGET_TOO_LARGE);
+    const without = growB(game());
+    expect(reason(checkCanAttack(without, B, A))).toBe(REASONS.TARGET_TOO_SMALL);
+    expect(reason(checkCanSpy(without, B, A))).toBe(REASONS.TARGET_TOO_SMALL);
 
-    const s = growA(afterAttack());
+    const s = growB(afterAttack());
     expect(checkCanAttack(s, B, A).ok).toBe(true);
     expect(checkCanSpy(s, B, A).ok).toBe(true);
     // Nur gegen den Angreifer
-    expect(reason(checkCanAttack(updateEmpire(s, C, (e) => ({ ...e, quadrants: e.quadrants * 10 })), B, C))).toBe(REASONS.TARGET_TOO_LARGE);
+    expect(reason(checkCanAttack(s, B, C))).toBe(REASONS.TARGET_TOO_SMALL);
   });
 
   it('gilt auch in der Spielersicht (Client prüft wie der Server)', () => {
-    const s = growA(afterAttack());
+    const s = growB(afterAttack());
     expect(checkCanAttackInView(getPlayerView(s, B), A).ok).toBe(true);
   });
 
   it('läuft nach REVENGE_TICKS Ticks ab', () => {
-    let s = growA(afterAttack());
+    let s = growB(afterAttack());
     s = ticks(s, REVENGE_TICKS - 1);
     expect(checkCanAttack(s, B, A).ok).toBe(true);
     s = advanceTick(s);
     expect(getRevengeTicksLeft(s, s.empires[B]!, A)).toBe(0);
-    expect(reason(checkCanAttack(s, B, A))).toBe(REASONS.TARGET_TOO_LARGE);
+    expect(reason(checkCanAttack(s, B, A))).toBe(REASONS.TARGET_TOO_SMALL);
   });
 
   it('Anfängerschutz des Ziels und der Cooldown gelten weiter', () => {
-    const s = growA(afterAttack());
+    const s = growB(afterAttack());
     const protectedA = updateEmpire(s, A, (e) => ({ ...e, protectedUntilTick: s.tick + 5 }));
     expect(reason(checkCanAttack(protectedA, B, A))).toBe(REASONS.TARGET_PROTECTED);
 
@@ -109,7 +112,7 @@ describe('Racherecht', () => {
   });
 
   it('ein Gegenangriff verbraucht das Recht, Spionage nicht', () => {
-    let s = growA(afterAttack());
+    let s = growB(afterAttack());
     s = applyAction(s, { type: 'SPY', empireId: B, targetId: A, mission: 'recon', spies: { terranNightjar: 1 } });
     expect(hasRevengeRight(s, s.empires[B]!, A)).toBe(true);
 
@@ -117,9 +120,9 @@ describe('Racherecht', () => {
     expect(validateAction(s, counter).ok).toBe(true);
     s = applyAction(s, counter);
     expect(s.empires[B]!.revengeUntilByTarget).not.toHaveProperty(A);
-    // Nach dem Cooldown ist A wieder außer Reichweite
+    // Nach dem Cooldown ist A wieder außer Reichweite (zu klein)
     s = ticks(s, 20);
-    expect(reason(checkCanAttack(s, B, A))).toBe(REASONS.TARGET_TOO_LARGE);
+    expect(reason(checkCanAttack(s, B, A))).toBe(REASONS.TARGET_TOO_SMALL);
   });
 
   it('ein weiterer Angriff verlängert das Racherecht', () => {

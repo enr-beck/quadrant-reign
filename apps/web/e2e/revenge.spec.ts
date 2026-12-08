@@ -11,7 +11,7 @@ test('Racherecht: Bericht, Markierung in der Galaxie, Gegenangriff verbraucht es
   await openTab(page, 'Berichte');
   await expect(page.getByText(`· Racherecht bis Tick ${combatTick + REVENGE_TICKS}`)).toBeVisible();
 
-  // Galaxie: der Angreifer ist trotz Größe erreichbar und markiert
+  // Galaxie: der Angreifer ist erreichbar, obwohl er zu klein ist, und markiert
   await openTab(page, 'Galaxie');
   const row = page.locator('table.targets').getByRole('row').filter({ hasText: enemyName });
   await expect(row).toBeVisible();
@@ -24,6 +24,6 @@ test('Racherecht: Bericht, Markierung in der Galaxie, Gegenangriff verbraucht es
   await page.getByRole('row', { name: /Geleitfregatte/ }).getByRole('button', { name: 'Alle' }).click();
   await page.getByRole('button', { name: 'Flotte entsenden' }).click();
   const blocked = page.locator('table.blocked');
-  await expect(blocked.getByRole('row').filter({ hasText: enemyName })).toContainText('zu groß');
+  await expect(blocked.getByRole('row').filter({ hasText: enemyName })).toContainText('zu klein');
   await expect(page.locator('.tag.revenge')).toHaveCount(0);
 });

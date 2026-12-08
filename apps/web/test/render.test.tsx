@@ -209,18 +209,27 @@ describe('Ansichten rendern ohne Fehler', () => {
   it('Galaxie: erreichbare Ziele mit Aktionen, gesperrte gesammelt mit Grund', () => {
     const html = renderToStaticMarkup(<Galaxy game={game} navigate={() => {}} />);
     expect(html).toContain('Erreichbare Ziele');
-    expect(html).toMatch(/Eigene Punkte: [\d.,]+ · erreichbar: [\d.,]+ – [\d.,]+/);
+    expect(html).toMatch(/Eigene Punkte: [\d.,]+ · erreichbar: ab [\d.,]+/);
     const [targets, blocked = ''] = html.split('Derzeit nicht erreichbar');
     expect(targets).toContain('>Angriff</button>');
     expect(blocked).not.toContain('<button');
   });
 
-  it('Galaxie: Racherecht macht ein zu großes Imperium erreichbar und ist markiert', () => {
+  it('Galaxie: ein viel größeres Imperium ist erreichbar (Korridor nach oben offen, Phase 47)', () => {
+    const s = midGame();
+    const enemy = Object.keys(s.state.empires).find((id) => id !== s.playerId)!;
+    const state = updateEmpire(s.state, enemy, (e) => ({ ...e, quadrants: e.quadrants * 20, protectedUntilTick: 0 }));
+    const html = renderToStaticMarkup(<Galaxy game={api({ ...s, state })} navigate={() => {}} />);
+    expect(html.split('Derzeit nicht erreichbar')[0]).toContain(state.empires[enemy]!.name);
+  });
+
+  it('Galaxie: Racherecht macht ein zu kleines Imperium erreichbar und ist markiert', () => {
     const s = midGame();
     const P = s.playerId;
     const enemy = Object.keys(s.state.empires).find((id) => id !== P)!;
-    // Gegner weit außerhalb des Korridors
-    let state = updateEmpire(s.state, enemy, (e) => ({ ...e, quadrants: e.quadrants * 20, protectedUntilTick: 0 }));
+    // Gegner weit unterhalb des Korridors: der Spieler wächst
+    let state = updateEmpire(s.state, enemy, (e) => ({ ...e, protectedUntilTick: 0 }));
+    state = updateEmpire(state, P, (e) => ({ ...e, quadrants: e.quadrants * 100 }));
     const name = state.empires[enemy]!.name;
     const blockedHtml = renderToStaticMarkup(<Galaxy game={api({ ...s, state })} navigate={() => {}} />);
     expect(blockedHtml.split('Derzeit nicht erreichbar')[1]).toContain(name);

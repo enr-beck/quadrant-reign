@@ -407,6 +407,12 @@ export const LOSER_LOSS_RATIO_CAP = 2;
 
 /** Anteil der Verteidiger-Quadranten, die bei einem Sieg erobert werden. */
 export const CONQUEST_RATE = 0.1;
+/**
+ * Obergrenze der Eroberung je Sieg als Anteil der eigenen Quadranten des Angreifers (Phase 47): Seit der Korridor nach
+ * oben offen ist, soll kein Imperium durch einen einzigen Sieg gegen ein viel größeres auf ein Vielfaches anwachsen.
+ * Bei 1 greift die Grenze ohne Rassenbonus erst gegen ein mehr als zehnmal so großes Ziel.
+ */
+export const CONQUEST_MAX_SHARE_OF_OWN = 1;
 /** Kein Imperium fällt durch Eroberung unter diese Quadrantenzahl. */
 export const MIN_EMPIRE_QUADRANTS = 10;
 
@@ -501,9 +507,13 @@ export const LATE_JOIN_TITANIUM_PER_QUADRANT = 300;
 export const LATE_JOIN_PROTECTION_PER_TICK = 0.25;
 /** … höchstens so viele Ticks zusätzlich. */
 export const LATE_JOIN_MAX_EXTRA_PROTECTION_TICKS = 96;
-/** Größenkorridor: Ziel-Punkte müssen zwischen MIN und MAX × eigene Punkte liegen. */
+/**
+ * Größenkorridor: Ziel-Punkte müssen zwischen MIN und MAX × eigene Punkte liegen. Seit Phase 47 ist er nach oben offen
+ * (`Infinity`): Größere dürfen immer angegriffen werden, niemand kann sich über Punkte in Sicherheit bringen. Ein
+ * endlicher Wert führt die Obergrenze wieder ein (die Oberfläche zeigt dann wieder einen Bereich).
+ */
 export const SIZE_CORRIDOR_MIN = 0.5;
-export const SIZE_CORRIDOR_MAX = 2;
+export const SIZE_CORRIDOR_MAX = Infinity;
 /** Mindestabstand zwischen zwei Angriffsstarts auf dasselbe Ziel. */
 export const ATTACK_COOLDOWN_TICKS = 12;
 /**

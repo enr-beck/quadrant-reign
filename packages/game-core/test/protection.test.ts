@@ -62,11 +62,14 @@ describe('checkCanAttack', () => {
     expect(reason(checkCanAttack(onlyTarget, A, B))).toBe(REASONS.TARGET_PROTECTED);
   });
 
-  it('Größenkorridor: zu kleine und zu große Ziele sind tabu', () => {
+  it('Größenkorridor: zu kleine Ziele sind tabu, größere nicht (nach oben offen, Phase 47)', () => {
     const small = updateEmpire(game(), B, (e) => ({ ...e, quadrants: 10 }));
     expect(reason(checkCanAttack(small, A, B))).toBe(REASONS.TARGET_TOO_SMALL);
-    const large = updateEmpire(game(), B, (e) => ({ ...e, quadrants: 200 }));
-    expect(reason(checkCanAttack(large, A, B))).toBe(REASONS.TARGET_TOO_LARGE);
+    const large = updateEmpire(game(), B, (e) => ({ ...e, quadrants: 100_000 }));
+    expect(checkCanAttack(large, A, B)).toEqual({ ok: true });
+    expect(checkCanSpy(large, A, B)).toEqual({ ok: true });
+    // Der viel Größere darf den Kleinen dagegen nicht angreifen
+    expect(reason(checkCanAttack(large, B, A))).toBe(REASONS.TARGET_TOO_SMALL);
   });
 
   it('Cooldown: gleiches Ziel erst nach ATTACK_COOLDOWN_TICKS wieder', () => {
@@ -96,8 +99,12 @@ describe('getScoreCorridor', () => {
     expect(min).toBe(own * SIZE_CORRIDOR_MIN);
     expect(max).toBe(own * SIZE_CORRIDOR_MAX);
     expect(checkScoreCorridor(own, min).ok).toBe(true);
-    expect(checkScoreCorridor(own, max).ok).toBe(true);
     expect(checkScoreCorridor(own, min - 0.25)).toEqual({ ok: false, reason: REASONS.TARGET_TOO_SMALL });
-    expect(checkScoreCorridor(own, max + 0.25)).toEqual({ ok: false, reason: REASONS.TARGET_TOO_LARGE });
+  });
+
+  it('ist nach oben offen (Phase 47)', () => {
+    expect(SIZE_CORRIDOR_MAX).toBe(Infinity);
+    expect(getScoreCorridor(1000).max).toBe(Infinity);
+    expect(checkScoreCorridor(1000, Number.MAX_SAFE_INTEGER).ok).toBe(true);
   });
 });

@@ -14,8 +14,8 @@ import { SAVE_KEY } from '../src/game/persistence';
 import { createSession } from '../src/game/setup';
 
 /**
- * Spielstand, in dem ein KI-Imperium den Spieler angegriffen hat und danach weit über den
- * Punktekorridor hinausgewachsen ist. Ohne Racherecht wäre es nicht erreichbar.
+ * Spielstand, in dem ein KI-Imperium den Spieler angegriffen hat und der Spieler danach so stark gewachsen ist, dass
+ * der Angreifer unter seinem Punktekorridor liegt (nach oben ist er seit Phase 47 offen). Ohne Racherecht wäre er nicht erreichbar.
  */
 export function attackedSession() {
   const s = createSession({ playerName: 'E2E-Imperium', race: 'terran', opponents: 3, seed: 7 });
@@ -31,7 +31,7 @@ export function attackedSession() {
   state = applyAction(state, { type: 'LAUNCH_ATTACK', empireId: enemy, targetId: me, ships });
   const travel = getFleetTravelTicks(state.empires[enemy]!);
   for (let i = 0; i < travel; i++) state = advanceTick(state);
-  state = updateEmpire(state, enemy, (e) => ({ ...e, quadrants: e.quadrants * 10 }));
+  state = updateEmpire(state, me, (e) => ({ ...e, quadrants: e.quadrants * 100 }));
   return { session: { ...s, state }, enemyName: state.empires[enemy]!.name, combatTick: state.tick };
 }
 

@@ -31,8 +31,8 @@ export interface HelpValues {
   bunkerCredits: N; bunkerTitanium: N; hangarShips: N;
   annexBase: N; annexPerQuadrant: N; buildTicks: N;
   tier1Cost: N; tier1Ticks: N; tier2Cost: N; tier2Ticks: N; tier3Cost: N; tier3Ticks: N; researchGrowth: N;
-  travelTicks: N; conquestRate: N; minQuadrants: N;
-  spyActions: N; newbieTicks: N; corridorMin: N; corridorMax: N; cooldown: N; revengeTicks: N; siegeWindow: N; siegeYellow: N; siegeRed: N; sizeDouble: N; baseDefense: N;
+  travelTicks: N; conquestRate: N; conquestCap: N; minQuadrants: N;
+  spyActions: N; newbieTicks: N; corridorMin: N; /** leer = nach oben offen */ corridorMax: N; cooldown: N; revengeTicks: N; siegeWindow: N; siegeYellow: N; siegeRed: N; sizeDouble: N; baseDefense: N;
   lateShare: N; lateProtectionShare: N; lateMaxProtection: N;
   tutorialCount: N; missionCount: N;
   marketBase: N; marketFee: N; marketBand: N; marketMaxOrders: N; marketMinOrder: N; marketLifetime: N; marketReference: N;
@@ -663,16 +663,18 @@ export const de = {
           `Eine Angriffsflotte fliegt ${v.travelTicks} Ticks zum Ziel und genauso lange zurück. Manche Rassen fliegen schneller, der Hyperraumantrieb verkürzt das zusätzlich.`,
           `Beim Eintreffen kämpft deine Flotte gegen die Schiffe im Heimatsektor des Ziels und dessen Grundverteidigung von ${v.baseDefense} je Quadrant. Beide Seiten schwanken leicht zufällig.`,
           'Der Kampfrechner (#calculator) sagt einen Angriff voraus: Übernimm den Gegner aus einem Aufklärungsbericht – aus der Liste, über „Bericht kopieren“ oder als markierten Berichtstext – oder gib Rasse, Quadranten, Schiffe, Forschung und Einrichtungen selbst ein. Er zeigt die Verteidigungskraft, deine Siegchance, die zu erwartenden Verluste und wie viele Schiffe für einen sicheren Sieg fehlen. Deine eigenen Boni rechnet er automatisch ein. Mit gewähltem Ziel übernimmt „Ins Angriffsformular übernehmen“ die Flotte in den Angriff.',
-          `Ein Sieg erobert ${v.conquestRate} der Quadranten des Ziels. Kein Imperium fällt unter ${v.minQuadrants} Quadranten. Beide Seiten verlieren Schiffe, der Verlierer mehr. Rassen mit Recycling bekommen danach Credits aus den Trümmern.`,
+          `Ein Sieg erobert ${v.conquestRate} der Quadranten des Ziels, höchstens aber ${v.conquestCap} deiner eigenen Quadranten. Kein Imperium fällt unter ${v.minQuadrants} Quadranten. Beide Seiten verlieren Schiffe, der Verlierer mehr. Rassen mit Recycling bekommen danach Credits aus den Trümmern.`,
         ],
       },
       protection: {
         title: 'Schutzregeln',
         body: (v: HelpValues) => [
           `Anfängerschutz: Die ersten ${v.newbieTicks} Ticks kannst du weder angegriffen noch ausspioniert werden. Du selbst kannst in dieser Zeit auch niemanden angreifen. In der Galaxie kannst du den Schutz vorzeitig beenden; das lässt sich nicht rückgängig machen.`,
-          `Punktekorridor: Du kannst nur Imperien mit ${v.corridorMin} bis ${v.corridorMax} deiner eigenen Punkte angreifen oder ausspionieren.`,
+          v.corridorMax
+            ? `Punktekorridor: Du kannst nur Imperien mit ${v.corridorMin} bis ${v.corridorMax} deiner eigenen Punkte angreifen oder ausspionieren.`
+            : `Punktekorridor: Du kannst Imperien mit mindestens ${v.corridorMin} deiner eigenen Punkte angreifen oder ausspionieren. Nach oben gibt es keine Grenze.`,
           `Dasselbe Ziel kannst du erst ${v.cooldown} Ticks nach deinem letzten Angriff wieder angreifen.`,
-          `Racherecht: Wirst du angegriffen, darfst du den Angreifer ${v.revengeTicks} Ticks lang auch außerhalb des Punktekorridors angreifen und ausspionieren. Dein erster Gegenangriff verbraucht das Recht; Anfängerschutz und Wartezeit gelten weiter.`,
+          `Racherecht: Wirst du angegriffen, darfst du den Angreifer ${v.revengeTicks} Ticks lang auch außerhalb des Punktekorridors (also auch, wenn er zu klein ist) angreifen und ausspionieren. Dein erster Gegenangriff verbraucht das Recht; Anfängerschutz und Wartezeit gelten weiter.`,
           `Angriffs-Status: Zählt, wie oft ein Imperium in den letzten ${v.siegeWindow} Ticks eine Verteidigung verloren hat. Weiß: keinmal, volle Verluste. Gelb: einmal, bei einem weiteren verlorenen Kampf verliert es nur ${v.siegeYellow} der üblichen Quadranten und Schiffe. Rot: mehrmals, nur noch ${v.siegeRed}. Abgewehrte Angriffe zählen nicht. Die Galaxie zeigt den Status jedes Imperiums.`,
           `Größenschutz: Greift ein Imperium mit mehr Punkten an, verliert der Verteidiger weniger Quadranten und Schiffe – umso weniger, je größer der Abstand ist. Gegen einen doppelt so großen Angreifer sind es nur ${v.sizeDouble} der üblichen Verluste. Der Größenschutz kommt zum Angriffs-Status hinzu; der Kampfbericht und der Kampfrechner zeigen ihn an.`,
         ],
@@ -930,6 +932,7 @@ export const de = {
     targetsTitle: 'Erreichbare Ziele',
     blockedTitle: 'Derzeit nicht erreichbar',
     corridorRange: (own: N, min: N, max: N) => `Eigene Punkte: ${own} · erreichbar: ${min} – ${max}`,
+    corridorRangeOpen: (own: N, min: N) => `Eigene Punkte: ${own} · erreichbar: ab ${min}`,
     noTargets: 'Derzeit liegt kein Imperium ohne Anfängerschutz in deinem Punktebereich.',
     ownProtected: (n: N) => `Du stehst bis Tick ${n} unter Anfängerschutz: Bis dahin kannst du weder angreifen noch spionieren und wirst selbst nicht angegriffen.`,
     afterOwnProtection: 'erreichbar nach Ende deines Anfängerschutzes',
@@ -964,8 +967,12 @@ export const de = {
     corridorInfoLabel: 'Warum gibt es den Größenkorridor?',
     corridorInfo:
       'Der Korridor sorgt dafür, dass große Imperien kleine nicht einfach überrollen und kleine nicht ohne Risiko an viel größeren nagen. Er richtet sich nach den Punkten aus Quadranten, Einrichtungen und Schiffen und wandert mit, wenn du wächst. Ausnahme: Mit Racherecht greifst du deinen Angreifer auch außerhalb des Korridors an.',
+    corridorInfoOpen:
+      'Der Korridor sorgt dafür, dass große Imperien kleine nicht einfach überrollen. Nach oben ist er offen: Größere Imperien kannst du immer angreifen, damit sich niemand über Punkte in Sicherheit bringt. Ein Sieg erobert höchstens so viele Quadranten, wie du selbst hast. Der Korridor richtet sich nach den Punkten aus Quadranten, Einrichtungen und Schiffen und wandert mit, wenn du wächst. Ausnahme: Mit Racherecht greifst du deinen Angreifer auch an, wenn er zu klein ist.',
     corridorNote: (min: string, max: string) =>
       `Punkte bestimmen den Größenkorridor: Angriffe und Spionage sind nur gegen Imperien mit ${min} bis ${max} der eigenen Punkte erlaubt.`,
+    corridorNoteOpen: (min: string) =>
+      `Punkte bestimmen den Größenkorridor: Angriffe und Spionage sind gegen Imperien mit mindestens ${min} der eigenen Punkte erlaubt, nach oben ohne Grenze.`,
     spyTitle: (name: string) => `Spionage: ${name}`,
     mission: 'Mission',
     spyAttackValue: 'Spio-Angriff',
@@ -1211,6 +1218,14 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.47.0': {
+        title: 'Niemand ist mehr außer Reichweite',
+        items: [
+          added('Ein Sieg erobert höchstens so viele Quadranten, wie du selbst hast.'),
+          changed('Der Größenkorridor ist nach oben offen: Größere Imperien kannst du immer angreifen und ausspionieren, egal wie weit sie vorne liegen. Kleinere unter der Hälfte deiner Punkte bleiben geschützt.'),
+          changed('Das Racherecht erlaubt dir jetzt vor allem den Gegenschlag gegen einen Angreifer, der für dich eigentlich zu klein ist.'),
+        ],
+      },
       '0.46.0': {
         title: 'Weniger Grundverteidigung, Schutz für Kleinere',
         items: [

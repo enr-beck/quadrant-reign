@@ -81,6 +81,8 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
 
   const ownScore = view.empires[playerId]?.score ?? 0;
   const corridor = getScoreCorridor(ownScore);
+  // Seit Phase 47 ist der Korridor nach oben offen (SIZE_CORRIDOR_MAX = Infinity).
+  const corridorOpen = !Number.isFinite(corridor.max);
   const byScore = (a: EmpireId, b: EmpireId) => view.empires[b]!.score - view.empires[a]!.score;
   const others = getViewEmpireIds(view).filter((id) => id !== playerId);
   // Erreichbar = Spionage erlaubt (Schutz und Punktebereich passen); ein Angriff kann zusätzlich in der Wartezeit sein.
@@ -114,7 +116,13 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
     <div className="grid">
       <Panel
         title={t.targetsTitle}
-        aside={<span className="dim">{t.corridorRange(fmt(ownScore), fmt(corridor.min), fmt(corridor.max))}</span>}
+        aside={
+          <span className="dim">
+            {corridorOpen
+              ? t.corridorRangeOpen(fmt(ownScore), fmt(corridor.min))
+              : t.corridorRange(fmt(ownScore), fmt(corridor.min), fmt(corridor.max))}
+          </span>
+        }
       >
         {targets.length === 0 ? (
           <>
@@ -171,8 +179,8 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
           {ownSiegeEnd !== null && <span className="dim"> {t.ownSiegeUntil(fmt(ownSiegeEnd))}</span>}
         </p>
         <p className="dim small">
-          {t.corridorNote(fmtPct(SIZE_CORRIDOR_MIN), fmtPct(SIZE_CORRIDOR_MAX))}{' '}
-          <InfoButton label={t.corridorInfoLabel}>{t.corridorInfo}</InfoButton>
+          {corridorOpen ? t.corridorNoteOpen(fmtPct(SIZE_CORRIDOR_MIN)) : t.corridorNote(fmtPct(SIZE_CORRIDOR_MIN), fmtPct(SIZE_CORRIDOR_MAX))}{' '}
+          <InfoButton label={t.corridorInfoLabel}>{corridorOpen ? t.corridorInfoOpen : t.corridorInfo}</InfoButton>
         </p>
         <p className="dim small">
           {t.siegeNote(fmt(SIEGE_WINDOW_TICKS), fmtPct(SIEGE_LOSS_FACTOR.yellow), fmtPct(SIEGE_LOSS_FACTOR.red))}

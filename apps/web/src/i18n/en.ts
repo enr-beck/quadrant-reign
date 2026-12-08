@@ -625,16 +625,18 @@ export const en: Messages = {
           `An attack fleet takes ${v.travelTicks} ticks to reach its target and as long to return. Some races fly faster, and hyperdrive shortens this further.`,
           `On arrival your fleet fights the ships in the target's home sector and its base defense of ${v.baseDefense} per quadrant. Both sides vary slightly at random.`,
           'The combat calculator (#calculator) predicts an attack: take the opponent from a recon report – from the list, via “Copy report” or as selected report text – or enter race, quadrants, ships, research and facilities yourself. It shows the defense power, your chance to win, the expected losses and how many ships are missing for a certain victory. Your own bonuses are included automatically. With a target chosen, “Use in attack form” takes the fleet into the attack.',
-          `A victory conquers ${v.conquestRate} of the target's quadrants. No empire drops below ${v.minQuadrants} quadrants. Both sides lose ships, the loser more. Races with recycling then receive credits from the wreckage.`,
+          `A victory conquers ${v.conquestRate} of the target's quadrants, but at most ${v.conquestCap} of your own quadrants. No empire drops below ${v.minQuadrants} quadrants. Both sides lose ships, the loser more. Races with recycling then receive credits from the wreckage.`,
         ],
       },
       protection: {
         title: 'Protection rules',
         body: (v: HelpValues) => [
           `Newbie protection: for the first ${v.newbieTicks} ticks nobody can attack or spy on you. You cannot attack anyone during that time either. You can end the protection early in the galaxy; this cannot be undone.`,
-          `Score corridor: you can only attack or spy on empires with ${v.corridorMin} to ${v.corridorMax} of your own score.`,
+          v.corridorMax
+            ? `Score corridor: you can only attack or spy on empires with ${v.corridorMin} to ${v.corridorMax} of your own score.`
+            : `Score corridor: you can attack or spy on empires with at least ${v.corridorMin} of your own score. There is no upper limit.`,
           `You can attack the same target again only ${v.cooldown} ticks after your last attack on it.`,
-          `Right of revenge: if you are attacked, you may attack and spy on the attacker for ${v.revengeTicks} ticks even outside the score corridor. Your first counter-attack uses up the right; newbie protection and the cooldown still apply.`,
+          `Right of revenge: if you are attacked, you may attack and spy on the attacker for ${v.revengeTicks} ticks even outside the score corridor (that is, even if they are too small). Your first counter-attack uses up the right; newbie protection and the cooldown still apply.`,
           `Siege status: counts how often an empire lost a defense in the last ${v.siegeWindow} ticks. White: never, full losses. Yellow: once, in a further lost battle it loses only ${v.siegeYellow} of the usual quadrants and ships. Red: more than once, only ${v.siegeRed}. Repelled attacks do not count. The galaxy shows the status of every empire.`,
           `Size protection: if an empire with more points attacks, the defender loses fewer quadrants and ships – the fewer, the bigger the gap. Against an attacker twice its size it loses only ${v.sizeDouble} of the usual losses. Size protection comes on top of the siege status; the combat report and the combat calculator show it.`,
         ],
@@ -892,6 +894,7 @@ export const en: Messages = {
     targetsTitle: 'Reachable targets',
     blockedTitle: 'Currently out of reach',
     corridorRange: (own: N, min: N, max: N) => `Your score: ${own} · reachable: ${min} – ${max}`,
+    corridorRangeOpen: (own: N, min: N) => `Your score: ${own} · reachable: from ${min}`,
     noTargets: 'No empire without newbie protection is currently within your score range.',
     ownProtected: (n: N) => `You are under newbie protection until tick ${n}: until then you can neither attack nor spy, and you cannot be attacked.`,
     afterOwnProtection: 'reachable once your newbie protection ends',
@@ -926,8 +929,12 @@ export const en: Messages = {
     corridorInfoLabel: 'Why is there a size corridor?',
     corridorInfo:
       'The corridor keeps large empires from simply overrunning small ones, and small empires from nibbling at much larger ones without risk. It is based on the score from quadrants, facilities and ships and moves with you as you grow. Exception: with a right of revenge you can attack your attacker even outside the corridor.',
+    corridorInfoOpen:
+      'The corridor keeps large empires from simply overrunning small ones. It has no upper limit: you can always attack larger empires, so nobody can reach safety by score alone. A victory conquers at most as many quadrants as you own yourself. The corridor is based on the score from quadrants, facilities and ships and moves with you as you grow. Exception: with a right of revenge you can attack your attacker even if they are too small.',
     corridorNote: (min: string, max: string) =>
       `Scores define the size corridor: attacks and espionage are only allowed against empires with ${min} to ${max} of your score.`,
+    corridorNoteOpen: (min: string) =>
+      `Scores define the size corridor: attacks and espionage are allowed against empires with at least ${min} of your score, with no upper limit.`,
     spyTitle: (name: string) => `Espionage: ${name}`,
     mission: 'Mission',
     spyAttackValue: 'Spy attack',
@@ -1173,6 +1180,14 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.47.0': {
+        title: 'Nobody is out of reach anymore',
+        items: [
+          added('A victory conquers at most as many quadrants as you own yourself.'),
+          changed('The size corridor is open upwards: you can always attack and spy on larger empires, however far ahead they are. Smaller empires below half your score stay protected.'),
+          changed('The right of revenge now mainly lets you strike back at an attacker that would otherwise be too small for you.'),
+        ],
+      },
       '0.46.0': {
         title: 'Less base defense, protection for smaller empires',
         items: [

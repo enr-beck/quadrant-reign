@@ -5,6 +5,7 @@
 import {
   BUILDING_IDS,
   COMBAT_RANDOM_VARIANCE,
+  CONQUEST_MAX_SHARE_OF_OWN,
   CONQUEST_RATE,
   LOSER_BASE_LOSS_RATE,
   LOSER_LOSS_RATIO_CAP,
@@ -161,14 +162,16 @@ export function shelterLosses(
 /**
  * Anzahl eroberter Quadranten bei einem Sieg (Verteidiger behält mind. MIN_EMPIRE_QUADRANTS).
  * `siegeFactor` ist der Faktor aus dem Angriffs-Status des Verteidigers; mindestens 1 Quadrant bleibt.
+ * Höchstens CONQUEST_MAX_SHARE_OF_OWN der eigenen Quadranten des Angreifers (Phase 47).
  */
-export function getConquestCount(attacker: Pick<Empire, 'race'>, defender: Pick<Empire, 'quadrants'>, siegeFactor = 1): number {
+export function getConquestCount(attacker: Pick<Empire, 'race' | 'quadrants'>, defender: Pick<Empire, 'quadrants'>, siegeFactor = 1): number {
   const available = defender.quadrants - MIN_EMPIRE_QUADRANTS;
   if (available <= 0) return 0;
   const base = floorSafe(
     defender.quadrants * CONQUEST_RATE * (1 + RACES[attacker.race].modifiers.conqueredQuadrants) * siegeFactor,
   );
-  return Math.min(available, Math.max(1, base));
+  const cap = floorSafe(attacker.quadrants * CONQUEST_MAX_SHARE_OF_OWN);
+  return Math.min(available, cap, Math.max(1, base));
 }
 
 /**

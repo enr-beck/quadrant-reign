@@ -4,6 +4,19 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.47.0] - 2026-12-08
+
+### Changed
+- **Score corridor open upwards** (phase 47, backlog N/Q): `SIZE_CORRIDOR_MAX` 2 → `Infinity`. Attacks and espionage are allowed against any larger empire; the lower limit `SIZE_CORRIDOR_MIN` (50%) stays. Nobody can reach safety by score alone. `getScoreCorridor` returns `max: Infinity`; `TARGET_TOO_LARGE` stays as a reason but is no longer produced while the constant is infinite. A finite value brings the upper limit back, including the UI.
+- **Right of revenge** now only lifts the lower limit (the attacker may be too small for the victim's corridor); unchanged in code (`checkTarget`).
+- Galaxy: "reachable: from …" instead of a range, corridor note and info text explain the open corridor and the conquest limit. Help (protection rules, combat) and `docs/gameplay*.md` updated.
+
+### Added
+- **Conquest limit** (phase 47): a victory conquers at most `CONQUEST_MAX_SHARE_OF_OWN` (1 = 100%) of the attacker's own quadrants (`getConquestCount` now takes `Pick<Empire, 'race' | 'quadrants'>`). Without a race bonus it only applies against targets more than ten times as large; it prevents an empire from multiplying its size with a single win. Applies to combat and combat calculator alike.
+
+### Notes
+- Checked by simulation (20 AI, 2 passive and 2 peaceful players, 5 seeds × 3,000 ticks; details in `planning/phase-47-open-corridor-upward.md`): practically neutral in an AI-only world (about 20 more upward attacks out of ~26,700, the AI only attacks weakly defended larger empires). Protocol version unchanged.
+
 ## [0.46.0] - 2026-12-08
 
 ### Changed
