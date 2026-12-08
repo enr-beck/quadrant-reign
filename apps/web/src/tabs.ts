@@ -12,5 +12,29 @@ export const ADMIN_ONLY_TABS: readonly TabId[] = ['admin'];
 
 export type TabId = (typeof TAB_IDS)[number];
 
+/** Oberkategorien des Menüs; die Reiter einer Gruppe stehen in der zweiten Zeile. */
+export type TabGroupId = 'empire' | 'military' | 'trade' | 'community' | 'info';
+
+export interface TabGroup {
+  id: TabGroupId;
+  tabs: readonly TabId[];
+}
+
+export const TAB_GROUPS: readonly TabGroup[] = [
+  { id: 'empire', tabs: ['overview', 'quadrants', 'shipyard', 'research'] },
+  { id: 'military', tabs: ['galaxy', 'calculator', 'reports'] },
+  { id: 'trade', tabs: ['market'] },
+  { id: 'community', tabs: ['ranking', 'chat'] },
+  { id: 'info', tabs: ['help', 'news'] },
+];
+
+/** Reiter ohne Gruppe: sie stehen im Menü rechts (bei Sprache, Theme und Partie verlassen). */
+export const MENU_TABS: readonly TabId[] = ['account', 'admin'];
+
+/** Gruppe eines Reiters; null für Reiter im Menü. */
+export function tabGroupOf(tab: TabId): TabGroupId | null {
+  return TAB_GROUPS.find((g) => g.tabs.includes(tab))?.id ?? null;
+}
+
 /** Wechselt den Reiter (z. B. „Hingehen“ beim Auftrag), optional mit Unterziel (Bericht, Version, Hilfe-Thema). */
 export type Navigate = (tab: TabId, sub?: string) => void;

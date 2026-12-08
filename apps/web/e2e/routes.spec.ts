@@ -1,9 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 import { attackedSession, loadSession } from './fixtures';
+import { group, openMenu, openTab, tab } from './nav';
 
 /** Ansichten über die Adresse: Reiter-Hash, Zurück-Taste, Neuladen, Direktaufruf. */
 
-const tab = (page: Page, name: string) => page.getByRole('navigation').getByRole('button', { name, exact: true });
 const startButton = (page: Page) => page.getByRole('button', { name: 'Spiel starten' });
 
 async function freshStart(page: Page, hash = '') {
@@ -24,9 +24,9 @@ test('Reiter haben eine eigene Adresse: Zurück-Taste und Neuladen', async ({ pa
   await startGame(page);
   await expect(tab(page, 'Kommandozentrale')).toHaveAttribute('aria-current', 'page');
 
-  await tab(page, 'Markt').click();
+  await openTab(page, 'Markt');
   await expect(page).toHaveURL(/#market$/);
-  await tab(page, 'Galaxie').click();
+  await openTab(page, 'Galaxie');
   await expect(page).toHaveURL(/#galaxy$/);
 
   // Zurück-Taste wechselt den Reiter, Vorwärts wieder hin
@@ -42,7 +42,7 @@ test('Reiter haben eine eigene Adresse: Zurück-Taste und Neuladen', async ({ pa
   await expect(tab(page, 'Galaxie')).toHaveAttribute('aria-current', 'page');
 
   // „Hingehen“ beim Auftrag setzt ebenfalls die Adresse
-  await tab(page, 'Kommandozentrale').click();
+  await openTab(page, 'Kommandozentrale');
   await page.locator('.panel', { hasText: /Auftrag \d+ von \d+/ }).getByRole('button').first().click();
   await expect(page).toHaveURL(/#quadrants$/);
   await expect(tab(page, 'Quadranten')).toHaveAttribute('aria-current', 'page');
@@ -56,6 +56,7 @@ test('Direktaufruf ohne Spiel: erst der Start, danach der verlinkte Reiter', asy
 
   // Neues Spiel beginnt wieder in der Kommandozentrale, die Adresse verliert den Reiter
   page.once('dialog', (d) => d.accept());
+  await openMenu(page);
   await page.getByRole('button', { name: 'Neues Spiel' }).click();
   await expect(startButton(page)).toBeVisible();
   expect(new URL(page.url()).hash).toBe('');
@@ -95,12 +96,13 @@ test('Hilfe-Thema über die Adresse, auch über die alte Sprungmarke', async ({ 
 test('Desktop: Statuszeile und Menü bleiben beim Scrollen oben, Sprungziele liegen darunter', async ({ page }) => {
   await freshStart(page);
   await startGame(page);
-  await tab(page, 'Hilfe').click();
+  await openTab(page, 'Hilfe');
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(500);
   const head = page.locator('.app-head');
   await expect(page.locator('.statusbar')).toBeInViewport();
-  await expect(tab(page, 'Markt')).toBeInViewport();
+  await expect(group(page, 'Handel')).toBeInViewport();
+  await expect(tab(page, 'Hilfe')).toBeInViewport();
   expect((await head.boundingBox())!.y).toBeLessThanOrEqual(1);
 
   // Sprungziel nicht unter der fixierten Leiste
@@ -111,7 +113,7 @@ test('Desktop: Statuszeile und Menü bleiben beim Scrollen oben, Sprungziele lie
   expect(topicTop).toBeGreaterThanOrEqual(headBottom - 1);
 
   // Menü bleibt bedienbar
-  await tab(page, 'Markt').click();
+  await openTab(page, 'Markt');
   await expect(tab(page, 'Markt')).toHaveAttribute('aria-current', 'page');
   await page.screenshot({ path: 'e2e-screenshots/52-fixierte-kopfzeile.png' });
 });
@@ -119,7 +121,7 @@ test('Desktop: Statuszeile und Menü bleiben beim Scrollen oben, Sprungziele lie
 test('Anleitung: „Zurück zum Spiel“ führt in den zuletzt offenen Reiter', async ({ page }) => {
   await freshStart(page);
   await startGame(page);
-  await tab(page, 'Rangliste').click();
+  await openTab(page, 'Rangliste');
   await expect(tab(page, 'Rangliste')).toHaveAttribute('aria-current', 'page');
   // Link innerhalb der offenen Seite (ohne Neuladen), z. B. aus dem Chat
   await page.evaluate(() => {

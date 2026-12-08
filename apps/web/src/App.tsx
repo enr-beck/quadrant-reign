@@ -1,12 +1,15 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AppMenu } from './components/AppMenu';
 import { AwayPanel } from './components/AwayPanel';
 import { FeedbackButton } from './components/FeedbackDialog';
+import { HostileNotice } from './components/HostileNotice';
 import { SettingsMenu } from './components/SettingsMenu';
 import { StatusBar } from './components/StatusBar';
 import { UpdateBanner } from './components/UpdateBanner';
 import { useHeightVar } from './components/useHeightVar';
 import { feedbackContext, sendFeedbackOnce, type FeedbackDraft } from './game/feedback';
 import { defaultServerUrl, serverSelectionEnabled } from './game/online';
+import { useHostileNotice } from './game/hostileNotice';
 import { useAway } from './game/useAway';
 import { browserStorage, useLocalGame, type GameApi } from './game/useGame';
 import { useOnlineGame } from './game/useOnlineGame';
@@ -17,7 +20,7 @@ import { hasUnseenNews, LATEST_VERSION, loadSeenVersion, markNewsSeen } from './
 import { routeHash, useRoute } from './route';
 import { CURRENT_BUILD, useUpdateCheck } from './update';
 import { useSettings } from './useSettings';
-import { ACCOUNT_ONLY_TABS, ADMIN_ONLY_TABS, ONLINE_ONLY_TABS, TAB_IDS, type Navigate, type TabId } from './tabs';
+import { ACCOUNT_ONLY_TABS, ADMIN_ONLY_TABS, MENU_TABS, ONLINE_ONLY_TABS, TAB_GROUPS, TAB_IDS, tabGroupOf, type Navigate, type TabGroupId, type TabId } from './tabs';
 import { Account } from './views/Account';
 import { Calculator } from './views/Calculator';
 import { Admin } from './views/Admin';
@@ -99,6 +102,13 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
   // Eine laufende Online-Partie hat Vorrang; der lokale Spielstand bleibt dabei erhalten.
   const game = online.game ?? (online.state.phase === 'connecting' ? null : local.game);
   const away = useAway(game);
+  const hostile = useHostileNotice(game);
+  // Zuletzt offener Reiter je Gruppe: ein Klick auf die Gruppe führt dorthin zurück
+  const [lastTab, setLastTab] = useState<Partial<Record<TabGroupId, TabId>>>({});
+  useEffect(() => {
+    const group = tabGroupOf(tab);
+    if (group) setLastTab((last) => (last[group] === tab ? last : { ...last, [group]: tab }));
+  }, [tab]);
 
   // Feedback: in einer Online-Partie über deren Verbindung, sonst über eine kurze eigene Verbindung
   const feedbackServer = game?.online ? null : (online.savedRecord?.url ?? DEFAULT_SERVER_URL);
@@ -158,6 +168,13 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
     setNewsSeen(LATEST_VERSION);
   }, [inGame, tab, newsSeen]);
 
+  // Wer die Berichte offen hat, sieht neue Angriffe und Spionage dort; der Hinweis entfällt
+  const { markSeen: markHostileSeen } = hostile;
+  const hostileUnseen = hostile.events.length;
+  useEffect(() => {
+    if (inGame && tab === 'reports' && hostileUnseen > 0) markHostileSeen();
+  }, [inGame, tab, hostileUnseen, markHostileSeen]);
+
   // Konto gelöscht: Der Startbildschirm erklärt es; die Adresse des Konto-Reiters gilt nicht mehr
   const accountDeleted = online.state.error === 'ACCOUNT_DELETED';
   useEffect(() => {
@@ -214,9 +231,73 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
   );
   const { View } = tabs.find((t) => t.id === tab) ?? tabs[0]!;
   const current = tabs.some((t) => t.id === tab) ? tab : tabs[0]!.id;
+  const available = (id: TabId) => tabs.some((t) => t.id === id);
+  const currentGroup = tabGroupOf(current);
+  const groups = TAB_GROUPS.map((g) => ({ ...g, tabs: g.tabs.filter(available) })).filter((g) => g.tabs.length > 0);
+  const subTabs = groups.find((g) => g.id === currentGroup)?.tabs ?? [];
+  const menuTabs = MENU_TABS.filter(available);
   const chatUnread = game.online?.chat.unreadTotal ?? 0;
   const feedbackUnread = game.online?.admin?.feedback.unread ?? 0;
   const reportsOpen = game.online?.admin?.chatReports.open ?? 0;
+  const newsNew = hasUnseenNews(newsSeen);
+  const hostileCount = hostile.events.length;
+
+  /** Zähler bzw. „Neu“ an einem Reiter (Ziffern, Sprache und Tooltip wie bisher) */
+  const tabBadges = (id: TabId) => (
+    <>
+      {id === 'news' && newsNew && (
+        <span className="badge" title={m.news.newHint} aria-hidden="true">
+          {m.news.newBadge}
+        </span>
+      )}
+      {id === 'reports' && hostileCount > 0 && current !== 'reports' && (
+        <span className="badge bad" title={m.hostileNotice.badgeHint(fmt(hostileCount))} aria-hidden="true">
+          {fmt(hostileCount)}
+        </span>
+      )}
+      {id === 'admin' && feedbackUnread > 0 && (
+        <span className="badge" title={m.adminFeedback.unread(fmt(feedbackUnread))} aria-hidden="true">
+          {fmt(feedbackUnread)}
+        </span>
+      )}
+      {id === 'admin' && reportsOpen > 0 && (
+        <span className="badge" title={m.adminChatReports.open(fmt(reportsOpen))} aria-hidden="true">
+          {fmt(reportsOpen)}
+        </span>
+      )}
+      {id === 'chat' && chatUnread > 0 && current !== 'chat' && (
+        <span className="badge" aria-hidden="true">
+          {fmt(chatUnread)}
+        </span>
+      )}
+    </>
+  );
+  /** An der Gruppe stehen die Hinweise ihrer Reiter, solange sie nicht offen ist */
+  const groupBadges = (g: TabGroupId) =>
+    g === currentGroup ? null : (
+      <>
+        {g === 'military' && hostileCount > 0 && (
+          <span className="badge bad" title={m.hostileNotice.badgeHint(fmt(hostileCount))} aria-hidden="true">
+            {fmt(hostileCount)}
+          </span>
+        )}
+        {g === 'community' && chatUnread > 0 && (
+          <span className="badge" title={m.chat.unreadHint(fmt(chatUnread))} aria-hidden="true">
+            {fmt(chatUnread)}
+          </span>
+        )}
+        {g === 'info' && newsNew && (
+          <span className="badge" title={m.news.newHint} aria-hidden="true">
+            {m.news.newBadge}
+          </span>
+        )}
+      </>
+    );
+  const menuBadge = feedbackUnread + reportsOpen > 0 && current !== 'admin' && (
+    <span className="badge" aria-hidden="true">
+      {fmt(feedbackUnread + reportsOpen)}
+    </span>
+  );
 
   return (
     <div className="app">
@@ -226,83 +307,115 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
           <StatusBar game={game} />
         </header>
         <nav className="tabs" aria-label={m.app.tabsLabel}>
-          <div className="tab-list" ref={tabListRef}>
-            {tabs.map((t) => (
+          <div className="tab-groups">
+            {groups.map((g) => (
               <button
-                key={t.id}
-                className={t.id === current ? 'active' : undefined}
-                aria-current={t.id === current ? 'page' : undefined}
-                title={t.id === 'chat' && chatUnread > 0 ? m.chat.unreadHint(fmt(chatUnread)) : undefined}
-                onClick={() => navigate(t.id)}
+                key={g.id}
+                className={g.id === currentGroup ? 'active' : undefined}
+                aria-pressed={g.id === currentGroup}
+                onClick={() => navigate(lastTab[g.id] && g.tabs.includes(lastTab[g.id]!) ? lastTab[g.id]! : g.tabs[0]!)}
               >
-                {m.app.tabs[t.id]}
-                {t.id === 'news' && hasUnseenNews(newsSeen) && (
-                  <span className="badge" title={m.news.newHint} aria-hidden="true">
-                    {m.news.newBadge}
-                  </span>
-                )}
-                {t.id === 'admin' && feedbackUnread > 0 && (
-                  <span className="badge" title={m.adminFeedback.unread(fmt(feedbackUnread))} aria-hidden="true">
-                    {fmt(feedbackUnread)}
-                  </span>
-                )}
-                {t.id === 'admin' && reportsOpen > 0 && (
-                  <span className="badge" title={m.adminChatReports.open(fmt(reportsOpen))} aria-hidden="true">
-                    {fmt(reportsOpen)}
-                  </span>
-                )}
-                {t.id === 'chat' && chatUnread > 0 && current !== 'chat' && (
-                  <span className="badge" aria-hidden="true">
-                    {fmt(chatUnread)}
-                  </span>
-                )}
+                {m.app.groups[g.id]}
+                {groupBadges(g.id)}
               </button>
             ))}
           </div>
           <span className="spacer" />
-          {settingsMenu}
-          {feedbackButton}
-          {game.online ? (
-            <>
-              <button
-                className="danger"
-                onClick={() => {
-                  clear();
-                  online.leave();
-                }}
-              >
-                {m.app.leave}
-              </button>
-              {online.state.username && (
-                <button
-                  className="danger"
-                  title={m.app.logoutTitle(online.state.username)}
-                  onClick={() => {
-                    clear();
-                    setLoggedOut(true);
-                    online.logout();
-                  }}
-                >
-                  {m.app.logout}
-                </button>
+          <div className="tab-tools">
+            {feedbackButton}
+            <AppMenu badge={menuBadge}>
+              {(close) => (
+                <>
+                  {settingsMenu}
+                  {menuTabs.map((id) => (
+                    <button
+                      key={id}
+                      className={id === current ? 'active' : undefined}
+                      aria-current={id === current ? 'page' : undefined}
+                      onClick={() => {
+                        close();
+                        navigate(id);
+                      }}
+                    >
+                      {m.app.tabs[id]}
+                      {tabBadges(id)}
+                    </button>
+                  ))}
+                  {game.online ? (
+                    <>
+                      <button
+                        className="danger"
+                        onClick={() => {
+                          clear();
+                          online.leave();
+                        }}
+                      >
+                        {m.app.leave}
+                      </button>
+                      {online.state.username && (
+                        <button
+                          className="danger"
+                          title={m.app.logoutTitle(online.state.username)}
+                          onClick={() => {
+                            clear();
+                            setLoggedOut(true);
+                            online.logout();
+                          }}
+                        >
+                          {m.app.logout}
+                        </button>
+                      )}
+                    </>
+                  ) : (
+                    <button
+                      className="danger"
+                      onClick={() => {
+                        if (!window.confirm(m.app.confirmNewGame)) return;
+                        close();
+                        clear();
+                        local.abandonGame();
+                      }}
+                    >
+                      {m.app.newGame}
+                    </button>
+                  )}
+                </>
               )}
-            </>
-          ) : (
-            <button
-              className="danger"
-              onClick={() => {
-                if (!window.confirm(m.app.confirmNewGame)) return;
-                clear();
-                local.abandonGame();
-              }}
-            >
-              {m.app.newGame}
-            </button>
+            </AppMenu>
+          </div>
+          {subTabs.length > 0 && (
+            <div className="tab-list" ref={tabListRef} aria-label={m.app.groups[currentGroup!]} role="group">
+              {subTabs.map((id) => (
+                <button
+                  key={id}
+                  className={id === current ? 'active' : undefined}
+                  aria-current={id === current ? 'page' : undefined}
+                  title={id === 'chat' && chatUnread > 0 ? m.chat.unreadHint(fmt(chatUnread)) : undefined}
+                  onClick={() => navigate(id)}
+                >
+                  {m.app.tabs[id]}
+                  {tabBadges(id)}
+                </button>
+              ))}
+            </div>
           )}
         </nav>
       </div>
       <main className="content">
-        {away.summary && <AwayPanel summary={away.summary} view={game.view} navigate={navigate} onDismiss={away.dismiss} />}
+        {away.summary && (
+          <AwayPanel
+            summary={away.summary}
+            view={game.view}
+            navigate={navigate}
+            onDismiss={() => {
+              away.dismiss();
+              hostile.markSeen();
+            }}
+          />
+        )}
+        {!away.summary && hostileCount > 0 && current !== 'reports' && (
+          <HostileNotice events={hostile.events} view={game.view} navigate={navigate} onSeen={hostile.markSeen} />
+        )}
         <View game={game} navigate={navigate} sub={current === tab ? sub : undefined} />
       </main>
     </div>

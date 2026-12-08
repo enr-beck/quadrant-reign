@@ -167,5 +167,10 @@ export function seenMarker(view: PlayerView): SeenMarker {
 
 /** Ereignisse seit der Marke, die in den Tab-Titel gehören: Angriffe und Spionage gegen das eigene Imperium. */
 export function countAlertsSince(view: PlayerView, since: SeenMarker): number {
-  return view.events.filter((e) => e.id > since.eventId && ((e.type === 'COMBAT' && e.role === 'defender') || e.type === 'SPY_INCIDENT')).length;
+  return view.events.filter((e) => e.id > since.eventId && isIncomingHostile(e)).length;
+}
+
+/** Feindliche Aktion gegen das eigene Imperium: Angriff auf den Heimatsektor oder bemerkte Spionage (gelungen oder abgewehrt). */
+export function isIncomingHostile(e: GameEvent): boolean {
+  return (e.type === 'COMBAT' && e.role === 'defender') || e.type === 'SPY_INCIDENT';
 }

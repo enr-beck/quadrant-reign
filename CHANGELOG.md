@@ -4,6 +4,16 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.44.3] - 2026-12-08
+
+### Added
+- **Notice on hostile actions** (part of player feedback live #5): attacks on the home sector and noticed espionage since the player last looked appear in a notice above the open tab (up to three with links to the reports, tips for the defense, "Go to reports" and "Seen"). Badges on the "Military" group and the "Reports" tab count them. Opening the reports, "Seen" or closing the return summary marks them as seen. The read marker is stored per game in localStorage (`quadrant-reign.hostile-seen`); without a marker everything earlier counts as seen. game-core gets `isIncomingHostile`, also used by `countAlertsSince`.
+
+### Changed
+- **Navigation in two levels** (player feedback live #10): the 14 tabs are grouped into Empire (command center, quadrants, shipyard, research), Military (galaxy, combat calculator, reports), Trade (market), Community (ranking, chat) and Info (help, news). The second row shows the tabs of the open group; a group opens the tab last used in it. Badges for news, chat and hostile actions also appear on the closed group. Hash routes are unchanged.
+- **Menu on the right**: language, theme, account, admin and leave game / log out / new game move into a drop-down "Menu" (closes on Escape or a click outside); the admin badge is shown on the menu button. "Feedback" stays next to it.
+- E2E tests use a shared navigation helper (`e2e/nav.ts`).
+
 ## [0.44.2] - 2026-12-08
 
 ### Changed

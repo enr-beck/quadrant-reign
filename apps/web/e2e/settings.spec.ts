@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openMenu, openTab } from './nav';
 
 const stat = (page: Page, label: string) =>
   page.locator('.stat').filter({ has: page.locator('.label', { hasText: new RegExp('^' + label + '$') }) }).locator('.value');
@@ -32,6 +33,7 @@ test('Sprache umschalten: Texte und Zahlenformat wechseln sofort und bleiben nac
   await expect(stat(page, 'Credits')).toHaveText('50.000');
   await expect(page.getByRole('button', { name: 'Kommandozentrale' })).toBeVisible();
 
+  await openMenu(page);
   await page.getByLabel('Sprache').selectOption('en');
   await expect(page.getByRole('button', { name: 'Command Center' })).toBeVisible();
   await expect(stat(page, 'Credits')).toHaveText('50,000');
@@ -46,6 +48,7 @@ test('Sprache umschalten: Texte und Zahlenformat wechseln sofort und bleiben nac
 
   await page.reload();
   await expect(page.getByRole('button', { name: 'Command Center' })).toBeVisible();
+  await openMenu(page);
   await expect(page.getByLabel('Language')).toHaveValue('en');
 
   await page.getByLabel('Language').selectOption('de');
@@ -71,21 +74,23 @@ test('Sichtprüfung: alle Themes auf Startbildschirm, Kommandozentrale und Galax
   await fresh(page);
   await startLocal(page);
   // etwas Spielgeschehen für Ereignisse und Aufträge
-  await page.getByRole('navigation').getByRole('button', { name: 'Quadranten', exact: true }).click();
+  await openTab(page, 'Quadranten');
   await page.getByRole('row', { name: /Weltraumhafen/ }).getByRole('button', { name: 'Bauen' }).click();
   await page.getByRole('button', { name: /Nächster Tick/ }).click();
   // Anfängerschutz ablaufen lassen, damit die Galaxie erreichbare Ziele mit Angriffsformular zeigt
   for (let i = 0; i < 48; i++) await page.getByRole('button', { name: /Nächster Tick/ }).click();
 
   for (const theme of ['blue', 'terminal', 'imperial', 'light']) {
+    await openMenu(page);
     await page.getByLabel('Theme').selectOption(theme);
-    await page.getByRole('navigation').getByRole('button', { name: 'Kommandozentrale', exact: true }).click();
+    await openTab(page, 'Kommandozentrale');
     await page.screenshot({ path: `e2e-screenshots/60-${theme}-uebersicht.png`, fullPage: true });
-    await page.getByRole('navigation').getByRole('button', { name: 'Galaxie', exact: true }).click();
+    await openTab(page, 'Galaxie');
     await page.getByRole('button', { name: 'Angriff' }).first().click();
     await page.screenshot({ path: `e2e-screenshots/61-${theme}-galaxie.png`, fullPage: true });
   }
   page.once('dialog', (d) => void d.accept());
+  await openMenu(page);
   await page.getByRole('button', { name: 'Neues Spiel' }).click();
   for (const theme of ['blue', 'terminal', 'imperial', 'light']) {
     await page.getByLabel('Theme').selectOption(theme);

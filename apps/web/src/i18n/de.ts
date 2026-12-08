@@ -339,6 +339,18 @@ export const de = {
     queueDropped: (what: string, reason: string) => `Warteschlange: ${what} verworfen – ${reason}`,
   },
 
+  hostileNotice: {
+    title: 'Feindliche Aktionen gegen dein Imperium',
+    count: (n: N) => `${n} seit deinem letzten Blick`,
+    more: (n: N) => `… und ${n} weitere in den Berichten`,
+    hintLost:
+      'Zum Schutz: mehr Kampfschiffe im Heimatsektor halten (Flotten unterwegs verteidigen nicht), Verteidigungsgürtel und Verstärkte Schilde erforschen, Späher-Stationen bauen. Gegen Spionage helfen Spionageschiffe daheim und das Abwehrnetz.',
+    hintRepelled: 'Deine Verteidigung hat gehalten. Details stehen in den Berichten.',
+    toReports: 'Zu den Berichten',
+    dismiss: 'Gesehen',
+    badgeHint: (n: N) => `${n} neue feindliche Aktion(en)`,
+  },
+
   away: {
     title: 'Während du weg warst',
     range: (from: N, to: N) => `Tick ${from} bis ${to}`,
@@ -413,6 +425,14 @@ export const de = {
       admin: 'Admin',
     },
     tabsLabel: 'Ansichten',
+    groups: {
+      empire: 'Imperium',
+      military: 'Militär',
+      trade: 'Handel',
+      community: 'Gemeinschaft',
+      info: 'Info',
+    },
+    menu: 'Menü',
     leave: 'Partie verlassen',
     logout: 'Abmelden',
     logoutTitle: (name: string) => `Als ${name} abmelden`,
@@ -1153,6 +1173,14 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.44.3': {
+        title: 'Aufgeräumtes Menü und Hinweis bei Angriffen',
+        items: [
+          added('Wirst du angegriffen oder ausspioniert, erscheint oben ein deutlicher Hinweis mit Link zum Bericht und Tipps zur Verteidigung; „Militär“ und „Berichte“ zeigen die Zahl neuer feindlicher Aktionen.'),
+          changed('Die Reiter sind in fünf Gruppen sortiert: Imperium, Militär, Handel, Gemeinschaft und Info. Darunter stehen die Reiter der offenen Gruppe; jede Gruppe merkt sich den zuletzt offenen Reiter.'),
+          changed('Sprache, Theme, Konto, Admin und Partie verlassen bzw. Neues Spiel findest du jetzt im „Menü“ rechts; „Feedback“ bleibt direkt daneben.'),
+        ],
+      },
       '0.44.2': {
         title: 'Quadrantenkauf weiter oben',
         items: [

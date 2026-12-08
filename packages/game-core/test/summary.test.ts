@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { EMPIRE_HISTORY_TICKS, MAX_EVENTS_PER_EMPIRE } from '../src/constants';
 import { appendEvents, type EventEntry } from '../src/events';
 import { createInitialState, updateEmpire } from '../src/state';
-import { countAlertsSince, hasAwayNews, seenMarker, summarizeSince } from '../src/summary';
+import { countAlertsSince, hasAwayNews, isIncomingHostile, seenMarker, summarizeSince } from '../src/summary';
 import { advanceTick } from '../src/tick';
 import type { CombatReport, GameState } from '../src/types';
 import { getPlayerView } from '../src/view';
@@ -74,6 +74,8 @@ describe('summarizeSince', () => {
     expect(sum.reports.map((e) => e.type)).toEqual(['SPY_REPORT', 'SPY_INCIDENT', 'SPY_INCIDENT', 'COMBAT', 'COMBAT', 'COMBAT']);
     expect(hasAwayNews(sum)).toBe(true);
     expect(countAlertsSince(view, marker)).toBe(4);
+    // Feindlich: Verteidigung und bemerkte Spionage, nicht eigene Angriffe oder Spionageberichte
+    expect(view.events.filter(isIncomingHostile).map((e) => e.type).sort()).toEqual(['COMBAT', 'COMBAT', 'SPY_INCIDENT', 'SPY_INCIDENT']);
   });
 
   it('Platz und Punkte bei der Lesemarke und jetzt; unvollständig, wenn der Verlauf nicht reicht', () => {

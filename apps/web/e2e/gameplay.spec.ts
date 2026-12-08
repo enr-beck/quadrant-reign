@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { SETTINGS_KEY } from '../src/settings';
+import { openTab } from './nav';
 
 const guide = (page: Page) => page.locator('article.gameplay-doc');
 const tickText = (page: Page) => page.locator('.statusbar .stat').first().locator('.value');
@@ -46,7 +47,7 @@ test('Spielanleitung aus der Hilfe: das Spiel läuft danach weiter, Zurück-Tast
   const next = page.getByRole('button', { name: /Nächster Tick/ });
   await next.click();
   await next.click();
-  await page.getByRole('navigation').getByRole('button', { name: 'Hilfe', exact: true }).click();
+  await openTab(page, 'Hilfe');
   const before = await tickText(page).textContent();
   expect(before).toBe('2');
 

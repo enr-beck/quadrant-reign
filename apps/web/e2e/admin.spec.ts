@@ -1,10 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import { registerOnline } from './online-helpers';
+import { group, openMenu, openTab, tab } from './nav';
 
 /** Admin-Testserver (playwright.config.ts): jedes beitretende Imperium ist dort Admin. */
 const ADMIN_SERVER = 'ws://localhost:8789';
 
-const tab = (page: Page, name: string) => page.getByRole('navigation', { name: 'Ansichten' }).getByRole('button', { name, exact: true });
 const stat = (page: Page, label: string) =>
   page.locator('.stat').filter({ has: page.locator('.label', { hasText: new RegExp('^' + label + '$') }) }).locator('.value');
 const num = (text: string | null) => Number(text!.replace(/\./g, ''));
@@ -18,7 +18,7 @@ async function joinAdminServer(page: Page, name: string) {
 
 test('Admin: Übersicht aller Imperien, Quadranten setzen, Ereignis beim Imperium', async ({ page }) => {
   await joinAdminServer(page, 'Spielleitung');
-  await tab(page, 'Admin').click();
+  await openTab(page, 'Admin');
   await expect(page).toHaveURL(/#admin$/);
   const table = page.locator('table.admin-table');
   await expect(table.getByRole('row')).toHaveCount(await table.locator('tbody tr').count() + 1);
@@ -69,7 +69,7 @@ test('Admin: Übersicht aller Imperien, Quadranten setzen, Ereignis beim Imperiu
   // Gesamtprotokoll mit Link zum Imperium
   await expect(page.getByRole('heading', { name: 'Änderungsprotokoll' })).toBeVisible();
   await expect(page.locator('table.admin-log').getByRole('link', { name: 'Spielleitung' })).toBeVisible();
-  await tab(page, 'Kommandozentrale').click();
+  await openTab(page, 'Kommandozentrale');
   await expect(page.getByText('Die Spielleitung hat dein Imperium angepasst').first()).toBeVisible();
 
   // Unbekanntes Imperium in der Adresse
@@ -82,16 +82,21 @@ test('Admin-Reiter fehlt ohne Admin-Recht und im Einzelspiel', async ({ page }) 
   await page.evaluate(() => window.localStorage.clear());
   await page.reload();
   await registerOnline(page, { empire: 'Ohne Recht' });
-  await expect(tab(page, 'Chat')).toBeVisible();
+  await openTab(page, 'Chat');
+  await expect(tab(page, 'Chat')).toHaveAttribute('aria-current', 'page');
+  await openMenu(page);
+  await expect(tab(page, 'Konto')).toBeVisible();
   await expect(tab(page, 'Admin')).toHaveCount(0);
   // Direkter Aufruf fällt auf die Kommandozentrale zurück
   await page.evaluate(() => (location.hash = '#admin'));
   await expect(page.getByRole('heading', { name: /Ohne Recht/ })).toBeVisible();
 
+  await openMenu(page);
   await page.getByRole('button', { name: 'Partie verlassen' }).click();
   await page.getByRole('button', { name: 'Einzelspieler', exact: true }).click();
   await page.getByRole('button', { name: 'Spiel starten' }).click();
   await expect(tab(page, 'Kommandozentrale')).toBeVisible();
+  await openMenu(page);
   await expect(tab(page, 'Admin')).toHaveCount(0);
 });
 
@@ -101,19 +106,20 @@ test('Admin: Angriffe & Spionage – Protokoll mit Täter und Ziel, anfliegende 
   const actorName = `Spion ${Date.now().toString(36).slice(-4)}`;
   await joinAdminServer(page, targetName);
   const endProtection = async () => {
-    await tab(page, 'Galaxie').click();
+    await openTab(page, 'Galaxie');
     const targets = page.locator('.panel', { hasText: 'Erreichbare Ziele' });
     await targets.getByRole('button', { name: 'Schutz jetzt beenden' }).click();
     await targets.getByRole('button', { name: 'Ja, Schutz endgültig beenden' }).click();
     await expect(targets.getByRole('button', { name: 'Schutz jetzt beenden' })).toHaveCount(0);
   };
   await endProtection();
+  await openMenu(page);
   await page.getByRole('button', { name: 'Partie verlassen' }).click();
 
   // Täter: Schutz beenden, per Admin-Editor Spione und Jäger geben
   await joinAdminServer(page, actorName);
   await endProtection();
-  await tab(page, 'Admin').click();
+  await openTab(page, 'Admin');
   await page.locator('table.admin-table').getByRole('link', { name: actorName }).click();
   await page.getByLabel('Nachtfalke', { exact: true }).fill('60');
   await page.getByLabel('Patrouillenjäger', { exact: true }).fill('20');
@@ -121,7 +127,7 @@ test('Admin: Angriffe & Spionage – Protokoll mit Täter und Ziel, anfliegende 
   await expect(page.getByRole('status').filter({ hasText: 'Gespeichert.' })).toBeVisible();
 
   // Ressourcenraub und Angriff auf das Ziel
-  await tab(page, 'Galaxie').click();
+  await openTab(page, 'Galaxie');
   const row = page.locator('table.targets').getByRole('row').filter({ hasText: targetName });
   await row.getByRole('button', { name: 'Spionage' }).click();
   await page.getByLabel('Mission').selectOption('theft');
@@ -132,7 +138,7 @@ test('Admin: Angriffe & Spionage – Protokoll mit Täter und Ziel, anfliegende 
   await page.getByRole('button', { name: 'Flotte entsenden' }).click();
 
   // Übersicht → Protokoll: Raub mit Täter und Ziel, Flotte im Anflug
-  await tab(page, 'Admin').click();
+  await openTab(page, 'Admin');
   await expect(page.getByText(/\d+ im Anflug/)).toBeVisible();
   await page.getByRole('link', { name: 'Protokoll öffnen' }).click();
   await expect(page).toHaveURL(/#admin\/hostility$/);
@@ -170,18 +176,20 @@ test('Admin: Chat-Meldung ansehen und als erledigt markieren', async ({ browser 
   await joinAdminServer(admin, 'Leitstelle');
 
   // Die Leitstelle schreibt etwas, die Melderin meldet sie per Befehl
-  await tab(admin, 'Chat').click();
+  await openTab(admin, 'Chat');
   await admin.getByLabel('Nachricht', { exact: true }).fill('Etwas Unfreundliches');
   await admin.getByLabel('Nachricht', { exact: true }).press('Enter');
-  await tab(reporter, 'Chat').click();
+  await openTab(reporter, 'Chat');
   await expect(reporter.getByRole('log', { name: 'Chatnachrichten' })).toContainText('Etwas Unfreundliches');
   await reporter.getByLabel('Nachricht', { exact: true }).fill('/report Leitstelle war unfreundlich');
   await reporter.getByLabel('Nachricht', { exact: true }).press('Enter');
   await expect(reporter.getByRole('status').filter({ hasText: 'Die Meldung über Leitstelle ist abgeschickt. Danke!' })).toBeVisible();
 
-  // Zähler am Admin-Reiter, Meldung mit Kontext
+  // Zähler am Menü und am Admin-Reiter darin, Meldung mit Kontext
+  await expect(group(admin, 'Menü').locator('.badge')).toHaveText('1');
+  await openMenu(admin);
   await expect(tab(admin, 'Admin').locator('.badge')).toHaveText('1');
-  await tab(admin, 'Admin').click();
+  await openTab(admin, 'Admin');
   const panel = admin.locator('.panel').filter({ has: admin.getByRole('heading', { name: 'Chat-Meldungen' }) });
   await expect(panel).toContainText('Melderin meldet Leitstelle');
   await expect(panel).toContainText('war unfreundlich');
@@ -192,6 +200,7 @@ test('Admin: Chat-Meldung ansehen und als erledigt markieren', async ({ browser 
   await panel.getByRole('button', { name: 'Erledigt' }).click();
   await expect(panel.getByRole('button', { name: 'Erledigt' })).toHaveCount(0);
   await expect(panel).toContainText('erledigt');
+  await openMenu(admin);
   await expect(tab(admin, 'Admin').locator('.badge')).toHaveCount(0);
   for (const page of [reporter, admin]) await page.context().close();
 });

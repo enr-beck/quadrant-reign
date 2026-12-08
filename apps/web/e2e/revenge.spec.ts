@@ -1,18 +1,18 @@
 import { expect, test } from '@playwright/test';
 import { REVENGE_TICKS } from '@quadrant-reign/game-core';
 import { attackedSession, loadSession } from './fixtures';
+import { openTab } from './nav';
 
 test('Racherecht: Bericht, Markierung in der Galaxie, Gegenangriff verbraucht es', async ({ page }) => {
   const { session, enemyName, combatTick } = attackedSession();
   await loadSession(page, session);
-  const tab = (name: string) => page.getByRole('navigation').getByRole('button', { name, exact: true });
 
   // Kampfbericht des Verteidigers nennt das Racherecht
-  await tab('Berichte').click();
+  await openTab(page, 'Berichte');
   await expect(page.getByText(`· Racherecht bis Tick ${combatTick + REVENGE_TICKS}`)).toBeVisible();
 
   // Galaxie: der Angreifer ist trotz Größe erreichbar und markiert
-  await tab('Galaxie').click();
+  await openTab(page, 'Galaxie');
   const row = page.locator('table.targets').getByRole('row').filter({ hasText: enemyName });
   await expect(row).toBeVisible();
   await expect(row.locator('.tag.revenge')).toHaveText(`Racherecht · noch ${REVENGE_TICKS} T`);

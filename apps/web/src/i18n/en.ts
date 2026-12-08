@@ -302,6 +302,18 @@ export const en: Messages = {
     queueDropped: (what: string, reason: string) => `Queue: ${what} dropped – ${reason}`,
   },
 
+  hostileNotice: {
+    title: 'Hostile actions against your empire',
+    count: (n: N) => `${n} since you last looked`,
+    more: (n: N) => `… and ${n} more in the reports`,
+    hintLost:
+      'To protect yourself: keep more combat ships in your home sector (fleets underway do not defend), research Defense Belt and Reinforced Shields, build scout stations. Spy ships at home and the Defense Grid help against espionage.',
+    hintRepelled: 'Your defense held. Details are in the reports.',
+    toReports: 'Go to reports',
+    dismiss: 'Seen',
+    badgeHint: (n: N) => `${n} new hostile action(s)`,
+  },
+
   away: {
     title: 'While you were away',
     range: (from: N, to: N) => `Tick ${from} to ${to}`,
@@ -376,6 +388,14 @@ export const en: Messages = {
       admin: 'Admin',
     },
     tabsLabel: 'Views',
+    groups: {
+      empire: 'Empire',
+      military: 'Military',
+      trade: 'Trade',
+      community: 'Community',
+      info: 'Info',
+    },
+    menu: 'Menu',
     leave: 'Leave game',
     logout: 'Log out',
     logoutTitle: (name: string) => `Log out as ${name}`,
@@ -1115,6 +1135,14 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.44.3': {
+        title: 'Tidier menu and a notice when you are attacked',
+        items: [
+          added('When you are attacked or spied on, a clear notice appears at the top with a link to the report and tips for your defense; "Military" and "Reports" show the number of new hostile actions.'),
+          changed('The tabs are sorted into five groups: Empire, Military, Trade, Community and Info. Below them are the tabs of the open group; each group remembers the tab you had open last.'),
+          changed('Language, theme, account, admin and leave game or new game are now in the "Menu" on the right; "Feedback" stays right next to it.'),
+        ],
+      },
       '0.44.2': {
         title: 'Quadrant purchase moved up',
         items: [

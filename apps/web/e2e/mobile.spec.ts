@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { E2E_PASSWORD, registerOnline } from './online-helpers';
-import { attackedSession, fleetSession, hangarSession, loadSession, marketSession, reconSession, repelledSpySession, REWOUND_SEEN_MARKER, siegeSession } from './fixtures';
+import { attackedSession, fleetSession, hangarSession, loadSession, UNSEEN_HOSTILE_MARKER, marketSession, reconSession, repelledSpySession, REWOUND_SEEN_MARKER, siegeSession } from './fixtures';
+import { group, openMenu, openTab, tab } from './nav';
 
 /**
  * Smartphone-Ansicht (Projekt „mobile“ in playwright.config.ts: Chromium mit Pixel-7-Profil, Touch).
@@ -19,7 +20,6 @@ const MIN_INPUT_FONT_PX = 16;
 const MIN_TAP_PX = 40;
 const TABS = ['Kommandozentrale', 'Quadranten', 'Werft & Flotte', 'Forschung', 'Markt', 'Galaxie', 'Kampfrechner', 'Rangliste', 'Berichte', 'Hilfe', 'Neuigkeiten'] as const;
 
-const tab = (page: Page, name: string) => page.getByRole('navigation').getByRole('button', { name, exact: true });
 const nextTick = (page: Page) => page.getByRole('button', { name: /Nächster Tick/ }).tap();
 
 async function startGame(page: Page) {
@@ -133,7 +133,7 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
 
     test('Galaxie mit Racherecht passt auf den Bildschirm', async ({ page }) => {
       await loadSession(page, attackedSession().session);
-      await tab(page, 'Galaxie').tap();
+      await openTab(page, 'Galaxie', 'tap');
       await expect(page.locator('.tag.revenge')).toBeVisible();
       await expectMobileLayout(page, width, 'Galaxie mit Racherecht');
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-30-racherecht.png`, fullPage: true });
@@ -141,7 +141,7 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
 
     test('Galaxie mit Angriffs-Status passt auf den Bildschirm', async ({ page }) => {
       await loadSession(page, siegeSession().session);
-      await tab(page, 'Galaxie').tap();
+      await openTab(page, 'Galaxie', 'tap');
       await expect(page.locator('.own-siege .siege')).toBeVisible();
       // Kartenansicht: Status-Zelle beschriftet
       await expect(page.locator('td[data-label="Angriffs-Status"]').first()).toBeVisible();
@@ -152,11 +152,11 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
     test('Neue Einrichtungen und Kampfbericht mit Hangars passen auf den Bildschirm', async ({ page }) => {
       const { session, enemyName } = hangarSession();
       await loadSession(page, session);
-      await tab(page, 'Quadranten').tap();
+      await openTab(page, 'Quadranten', 'tap');
       await expect(page.getByText('Bei Verteidigung: aktuell 12 Schiffe weniger Verluste')).toBeVisible();
       await expectMobileLayout(page, width, 'Quadranten mit neuen Einrichtungen');
       await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-40-neue-einrichtungen.png`);
-      await tab(page, 'Berichte').tap();
+      await openTab(page, 'Berichte', 'tap');
       await page.getByRole('button', { name: 'Kampf', exact: true }).tap();
       await page.getByRole('button', { name: new RegExp(enemyName) }).first().tap();
       await expect(page.getByText('Durch Untergrundhangars gerettet')).toBeVisible();
@@ -167,7 +167,7 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
     test('Aufklärungsbericht mit Aktionen und Kampfrechner passen auf den Bildschirm', async ({ page }) => {
       const { session, enemyName } = reconSession();
       await loadSession(page, session);
-      await tab(page, 'Berichte').tap();
+      await openTab(page, 'Berichte', 'tap');
       await page.getByRole('button', { name: new RegExp(`Aufklärung bei ${enemyName}`) }).tap();
       await expect(page.getByRole('link', { name: 'Im Kampfrechner öffnen' })).toBeVisible();
       await expectMobileLayout(page, width, 'Aufklärungsbericht mit Aktionen');
@@ -182,7 +182,7 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
     test('Spionageformular mit mehreren Schiffstypen passt auf den Bildschirm', async ({ page }) => {
       const { session, enemyName } = reconSession();
       await loadSession(page, session);
-      await tab(page, 'Galaxie').tap();
+      await openTab(page, 'Galaxie', 'tap');
       await page.locator('table.targets').getByRole('row').filter({ hasText: enemyName }).getByRole('button', { name: 'Spionage' }).tap();
       const spyForm = page.locator('.panel', { hasText: 'Mission starten' });
       await expect(spyForm.getByLabel('Anzahl Nachtfalke', { exact: true })).toBeInViewport();
@@ -195,7 +195,7 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
     test('Flottenbewegungen in der Galaxie passen auf den Bildschirm', async ({ page }) => {
       const { session, enemyName } = fleetSession();
       await loadSession(page, session);
-      await tab(page, 'Galaxie').tap();
+      await openTab(page, 'Galaxie', 'tap');
       const movements = page.locator('.panel', { has: page.getByRole('heading', { name: 'Flottenbewegungen', exact: true }) });
       await expect(movements.getByRole('listitem')).toContainText(`→ ${enemyName}`);
       await expect(movements.getByRole('listitem')).toContainText('30× Linienkreuzer');
@@ -204,10 +204,27 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-45-galaxie-flotten.png`);
     });
 
+    test('Menü und Angriffshinweis passen auf den Bildschirm', async ({ page }) => {
+      const { session, enemyName } = attackedSession();
+      await loadSession(page, session, UNSEEN_HOSTILE_MARKER);
+      const notice = page.getByRole('alert', { name: 'Feindliche Aktionen gegen dein Imperium' });
+      await expect(notice).toContainText(enemyName);
+      await expectMobileLayout(page, width, 'Angriffshinweis');
+      await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-46-angriffshinweis.png`);
+      // Menü aufklappen: alles im Bildschirm, Bedienelemente groß genug
+      await openMenu(page, 'tap');
+      await expect(page.getByLabel('Theme')).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Neues Spiel' })).toBeInViewport();
+      await expectMobileLayout(page, width, 'Menü offen');
+      await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-47-menue.png` });
+      await openTab(page, 'Berichte', 'tap');
+      await expect(notice).toHaveCount(0);
+    });
+
     test('Bericht über abgewehrte Spionage passt auf den Bildschirm', async ({ page }) => {
       const { session } = repelledSpySession();
       await loadSession(page, session);
-      await tab(page, 'Berichte').tap();
+      await openTab(page, 'Berichte', 'tap');
       await page.getByRole('button', { name: /abgewehrt: 20 Spione/ }).tap();
       await expect(page.getByRole('row', { name: /^Geschickt / })).toBeVisible();
       await expectMobileLayout(page, width, 'Abgewehrte Spionage');
@@ -216,7 +233,7 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
 
     test('Markt mit Angebotslisten passt auf den Bildschirm', async ({ page }) => {
       await loadSession(page, marketSession());
-      await tab(page, 'Markt').tap();
+      await openTab(page, 'Markt', 'tap');
       await expect(page.getByTestId('book-sell')).toBeVisible();
       await expectMobileLayout(page, width, 'Markt');
       await page.getByRole('button', { name: 'Verkaufsangebote zu 4,20 übernehmen' }).tap();
@@ -248,7 +265,7 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await page.evaluate(() => window.localStorage.clear());
       await page.reload();
       await registerOnline(page, { empire: `Funk ${width}`, touch: true });
-      await tab(page, 'Chat').tap();
+      await openTab(page, 'Chat', 'tap');
       const input = page.getByLabel('Nachricht', { exact: true });
       await input.fill(`Grüße vom Smartphone mit ${width} px – eine etwas längere Nachricht, die umbrechen muss.`);
       await page.getByRole('button', { name: 'Senden' }).tap();
@@ -281,7 +298,7 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await page.evaluate(() => window.localStorage.clear());
       await page.reload();
       await registerOnline(page, { empire: `Konto ${width}`, touch: true });
-      await tab(page, 'Konto').tap();
+      await openTab(page, 'Konto', 'tap');
       await expect(page.getByRole('heading', { name: 'Passwort ändern' })).toBeVisible();
       await expectMobileLayout(page, width, 'Konto');
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-36-konto.png`, fullPage: true });
@@ -302,7 +319,7 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await page.reload();
       // Admin-Testserver aus playwright.config.ts
       await registerOnline(page, { empire: `Admin ${width}`, server: 'ws://localhost:8789', touch: true });
-      await tab(page, 'Admin').tap();
+      await openTab(page, 'Admin', 'tap');
       await expect(page.locator('table.admin-table')).toBeVisible();
       await expectMobileLayout(page, width, 'Admin-Übersicht');
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-34-admin.png`, fullPage: true });
@@ -326,7 +343,7 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
         await registerOnline(page, { empire, server: 'ws://localhost:8789', touch: true });
       };
       const endProtection = async () => {
-        await tab(page, 'Galaxie').tap();
+        await openTab(page, 'Galaxie', 'tap');
         const targets = page.locator('.panel', { hasText: 'Erreichbare Ziele' });
         await targets.getByRole('button', { name: 'Schutz jetzt beenden' }).tap();
         await targets.getByRole('button', { name: 'Ja, Schutz endgültig beenden' }).tap();
@@ -335,16 +352,17 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       // Ziel ohne Schutz, dann ein Täter mit Spionen und Jägern (per Admin-Editor)
       await join(`Ziel ${suffix}`);
       await endProtection();
+      await openMenu(page, 'tap');
       await page.getByRole('button', { name: 'Partie verlassen' }).tap();
       await join(`Spion ${suffix}`);
       await endProtection();
-      await tab(page, 'Admin').tap();
+      await openTab(page, 'Admin', 'tap');
       await page.locator('table.admin-table').getByRole('link', { name: `Spion ${suffix}` }).tap();
       await page.getByLabel('Nachtfalke', { exact: true }).fill('60');
       await page.getByLabel('Patrouillenjäger', { exact: true }).fill('20');
       await page.getByRole('button', { name: 'Änderungen speichern' }).tap();
       await expect(page.getByRole('status').filter({ hasText: 'Gespeichert.' })).toBeVisible();
-      await tab(page, 'Galaxie').tap();
+      await openTab(page, 'Galaxie', 'tap');
       const row = page.locator('table.targets').getByRole('row').filter({ hasText: `Ziel ${suffix}` });
       await row.getByRole('button', { name: 'Spionage' }).tap();
       await expect(page.getByLabel('Anzahl Nachtfalke', { exact: true })).toBeInViewport();
@@ -357,7 +375,7 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await page.getByRole('button', { name: 'Flotte entsenden' }).tap();
 
       // Protokoll mit Filtern, Flotten und Einträgen als Karten
-      await tab(page, 'Admin').tap();
+      await openTab(page, 'Admin', 'tap');
       await page.getByRole('link', { name: 'Protokoll öffnen' }).tap();
       await page.getByLabel('Täter').selectOption({ label: `Spion ${suffix}` });
       await expect(page.locator('table.hostile-log')).toContainText('Ressourcenraub');
@@ -414,16 +432,17 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
 
     test('Direktaufruf und Zurück-Taste halten den offenen Reiter sichtbar', async ({ page }) => {
       await startGame(page);
-      // Hinterer Reiter: die Tab-Leiste muss seitlich dorthin scrollen
+      // Reiter einer anderen Gruppe direkt aufrufen: Gruppe und Reiter sind offen und sichtbar
       await page.goto('/#news');
       // Nach dem Start steht die Seite noch beim Startknopf: nach oben, geprüft wird die Tab-Leiste
       await page.evaluate(() => window.scrollTo(0, 0));
       await expect(tab(page, 'Neuigkeiten')).toHaveAttribute('aria-current', 'page');
       await expect(tab(page, 'Neuigkeiten')).toBeInViewport();
-      // Leiste zurück an den Anfang: Neuigkeiten ist dann nicht mehr zu sehen
-      await page.locator('.tab-list').evaluate((el) => (el.scrollLeft = 0));
-      await tab(page, 'Quadranten').tap();
+      await expect(group(page, 'Info')).toHaveAttribute('aria-pressed', 'true');
+      // Wechsel per Adresse in eine andere Gruppe, dann mit der Zurück-Taste zurück
+      await page.evaluate(() => (location.hash = '#quadrants'));
       await expect(tab(page, 'Quadranten')).toHaveAttribute('aria-current', 'page');
+      await expect(tab(page, 'Neuigkeiten')).toHaveCount(0);
       await page.goBack();
       await expect(tab(page, 'Neuigkeiten')).toHaveAttribute('aria-current', 'page');
       await page.evaluate(() => window.scrollTo(0, 0));
@@ -433,7 +452,7 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
 
     test('Warteschlangen passen auf den Bildschirm', async ({ page }) => {
       await startGame(page);
-      await tab(page, 'Quadranten').tap();
+      await openTab(page, 'Quadranten', 'tap');
       for (const name of [/^Dock/, /Weltraumhafen/, /Titanium-Mine/]) {
         await page.getByRole('row', { name }).getByRole('button', { name: 'Einreihen' }).tap();
       }
@@ -442,7 +461,7 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await expectMobileLayout(page, width, 'Warteschlange Einrichtungen');
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-36-warteschlange.png`, fullPage: true });
       await page.getByRole('button', { name: '1× Titanium-Mine nach oben' }).tap();
-      await tab(page, 'Forschung').tap();
+      await openTab(page, 'Forschung', 'tap');
       await page.getByRole('row', { name: /^Waffentechnologie/ }).getByRole('button', { name: 'Einreihen' }).tap();
       await expect(page.getByRole('list', { name: 'Warteschlange: Forschung' })).toContainText('wartet:');
       await expectMobileLayout(page, width, 'Warteschlange Forschung');
@@ -451,7 +470,7 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
 
     test('Rückfrage zum Beenden des Anfängerschutzes passt auf den Bildschirm', async ({ page }) => {
       await startGame(page);
-      await tab(page, 'Galaxie').tap();
+      await openTab(page, 'Galaxie', 'tap');
       await expectMobileLayout(page, width, 'Galaxie im Anfängerschutz');
       await page.getByRole('button', { name: 'Schutz jetzt beenden' }).tap();
       await expect(page.getByRole('button', { name: 'Ja, Schutz endgültig beenden' })).toBeVisible();
@@ -463,7 +482,7 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
 
     test('Kopfzeile scrollt auf dem Smartphone mit (nur auf dem Desktop fixiert)', async ({ page }) => {
       await startGame(page);
-      await tab(page, 'Hilfe').tap();
+      await openTab(page, 'Hilfe', 'tap');
       await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
       await expect(page.locator('.statusbar')).not.toBeInViewport();
     });
@@ -473,7 +492,7 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       // Anfängerschutz ablaufen lassen, damit die Galaxie Ziele und ein Angriffsformular zeigt
       for (let i = 0; i < 48; i++) await nextTick(page);
       for (const [i, name] of TABS.entries()) {
-        await tab(page, name).tap();
+        await openTab(page, name, 'tap');
         await expect(tab(page, name)).toHaveAttribute('aria-current', 'page');
         await expect(tab(page, name)).toBeInViewport();
         if (name === 'Galaxie') await page.getByRole('button', { name: 'Angriff' }).first().tap();
@@ -488,14 +507,14 @@ test('Spielablauf nur mit Tippen: bauen, Max, Rangliste', async ({ page }) => {
   await startGame(page);
 
   // Schiffe bauen
-  await tab(page, 'Werft & Flotte').tap();
+  await openTab(page, 'Werft & Flotte', 'tap');
   const fighter = page.getByRole('row', { name: /Patrouillenjäger/ });
   await fighter.getByLabel('Anzahl Patrouillenjäger', { exact: true }).fill('3');
   await fighter.getByRole('button', { name: 'Bauen' }).tap();
   await expect(fighter.locator('td[data-label="Im Bau"]')).toHaveText('3');
 
   // Quadrant kaufen (kommt bei den Terranern nach 20 − 5 Ticks)
-  await tab(page, 'Quadranten').tap();
+  await openTab(page, 'Quadranten', 'tap');
   await page.locator('.panel', { hasText: 'Quadranten annektieren' }).getByRole('button', { name: 'Annektieren' }).tap();
 
   // Einrichtung bauen: Karte der Titanium-Mine, Max wählen (nutzt alle Credits), bauen
@@ -514,12 +533,12 @@ test('Spielablauf nur mit Tippen: bauen, Max, Rangliste', async ({ page }) => {
   await expect(working.filter({ hasText: /1 Quadrant\(en\) noch 15 Tick/ })).toHaveCount(1);
   await expectMobileLayout(page, width, 'Im Bau: Quadranten');
   await page.locator('.panel').first().screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-21-im-bau.png` });
-  await tab(page, 'Werft & Flotte').tap();
+  await openTab(page, 'Werft & Flotte', 'tap');
   await expect(page.locator('.in-progress li')).toHaveText([/Patrouillenjäger noch \d+ Tick/]);
   await expectMobileLayout(page, width, 'Im Bau: Werft');
 
   // Rangliste: eigene Karte hervorgehoben
-  await tab(page, 'Rangliste').tap();
+  await openTab(page, 'Rangliste', 'tap');
   await expect(page.locator('tbody tr[aria-current="true"]')).toContainText('Du');
   await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-20-rangliste.png`, fullPage: true });
 });

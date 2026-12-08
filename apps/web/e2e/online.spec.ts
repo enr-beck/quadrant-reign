@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { E2E_PASSWORD, registerOnline, uniqueUsername } from './online-helpers';
+import { group, openMenu, openTab, tab } from './nav';
 
 const stat = (page: Page, label: string) =>
   page.locator('.stat').filter({ has: page.locator('.label', { hasText: new RegExp('^' + label + '$') }) }).locator('.value');
-const tab = (page: Page, name: string) => page.getByRole('navigation', { name: 'Ansichten' }).getByRole('button', { name, exact: true });
 const tickOf = async (page: Page) => Number((await stat(page, 'Tick').textContent())!.replace(/\./g, ''));
 
 /** Neuer Browser-Kontext (eigener localStorage = eigener Spieler): Konto anlegen und Imperium gründen. */
@@ -29,7 +29,7 @@ test('Online: zwei Spieler treten bei, sehen sich und spielen im Server-Takt', a
   const beta = await joinOnline(browser, 'Beta', 'Nyxari');
 
   // Alpha sieht Beta als menschlichen Spieler – ohne dessen Ressourcen
-  await tab(alpha, 'Galaxie').click();
+  await openTab(alpha, 'Galaxie');
   const betaRow = alpha.getByRole('row', { name: /Beta/ });
   await expect(betaRow).toContainText('Spieler');
   await expect(betaRow).toContainText('Nyxari');
@@ -38,7 +38,7 @@ test('Online: zwei Spieler treten bei, sehen sich und spielen im Server-Takt', a
 
   // Bauen: der Server bestätigt, Credits sinken
   const creditsBefore = await stat(alpha, 'Credits').textContent();
-  await tab(alpha, 'Quadranten').click();
+  await openTab(alpha, 'Quadranten');
   const row = alpha.getByRole('row', { name: /Weltraumhafen/ });
   await row.getByRole('button', { name: 'Bauen' }).click();
   await expect(stat(alpha, 'Credits')).not.toHaveText(creditsBefore!);
@@ -52,7 +52,7 @@ test('Online: zwei Spieler treten bei, sehen sich und spielen im Server-Takt', a
   // Reload: automatisch wieder verbunden, gleiches Imperium
   await alpha.reload();
   await expect(alpha.getByText('● online')).toBeVisible();
-  await tab(alpha, 'Kommandozentrale').click();
+  await openTab(alpha, 'Kommandozentrale');
   await expect(alpha.getByRole('heading', { name: /Alpha · Terraner/ })).toBeVisible();
 });
 
@@ -68,6 +68,7 @@ test('Online: zweites Fenster übernimmt, Verlassen und Fortsetzen', async ({ br
   await expect(first.getByRole('alert')).toHaveText('Dein Imperium wurde in einem anderen Fenster geöffnet');
 
   // Verlassen: zurück zum Startbildschirm, das Imperium bleibt zum Fortsetzen gespeichert
+  await openMenu(second);
   await second.getByRole('button', { name: 'Partie verlassen' }).click();
   await expect(second.locator('.resume')).toContainText('Gespeicherte Anmeldung');
   await expect(second.locator('.resume')).toContainText('Gamma');
@@ -102,7 +103,7 @@ test('Online: auf Englisch spielen', async ({ browser }) => {
   await expect(page.getByText('● online')).toBeVisible();
   await expect(page.getByRole('heading', { name: /Delta · Tech Collective/ })).toBeVisible();
   await expect(page.locator('.stat .label', { hasText: 'Next tick' })).toBeVisible();
-  await page.getByRole('navigation', { name: 'Views' }).getByRole('button', { name: 'Galaxy' }).click();
+  await openTab(page, 'Galaxy');
   await expect(page.getByRole('row', { name: /Sol Concordia/ })).toContainText('Terrans');
   await page.screenshot({ path: 'e2e-screenshots/43-online-englisch.png', fullPage: true });
 });
@@ -116,7 +117,7 @@ test('Online: Handel zwischen zwei Spielern über die Angebotsliste', async ({ b
   // Alpha bietet zwischen dem höchsten Kaufgesuch und dem günstigsten Verkaufsangebot der übrigen Imperien:
   // So ist sein Kaufgesuch das höchste und wird nicht sofort von einem KI-Verkaufsangebot bedient
   // (die KI-Gegner des Testservers handeln nebenbei mit).
-  await tab(alpha, 'Markt').click();
+  await openTab(alpha, 'Markt');
   const cents = (text: string) => Math.round(Number(text.trim().replace(/\./g, '').replace(',', '.')) * 100);
   const band = await alpha.getByText(/^Erlaubte Preise:/).innerText();
   const [, minText, maxText] = band.match(/([\d.,]+) bis ([\d.,]+)/)!;
@@ -137,7 +138,7 @@ test('Online: Handel zwischen zwei Spielern über die Angebotsliste', async ({ b
   await expect(alpha.getByTestId('own-orders')).toContainText(price);
 
   // Beta übernimmt das Kaufgesuch aus der Liste und verkauft
-  await tab(beta, 'Markt').click();
+  await openTab(beta, 'Markt');
   await beta.getByTestId('book-buy').getByRole('button', { name: `Kaufgesuche zu ${price} übernehmen` }).click();
   const betaForm = formOf(beta);
   await expect(betaForm.getByRole('button', { name: 'Verkaufen', exact: true }).first()).toHaveAttribute('aria-pressed', 'true');
@@ -147,12 +148,12 @@ test('Online: Handel zwischen zwei Spielern über die Angebotsliste', async ({ b
 
   const credits = 2 * priceCents; // 200 Titanium × Preis
   const fee = Math.ceil(credits * 0.02);
-  await tab(beta, 'Berichte').click();
+  await openTab(beta, 'Berichte');
   await expect(beta.getByText(`200 Titanium für ${de(credits)} Credits verkauft (abzgl. ${de(fee)} Gebühr)`)).toBeVisible();
 
   // Alpha: Angebot erfüllt; der Bericht kommt zum Tickende
   await expect(alpha.getByText('Du hast keine offenen Angebote.')).toBeVisible();
-  await tab(alpha, 'Berichte').click();
+  await openTab(alpha, 'Berichte');
   await expect(alpha.getByText(`Kaufgesuch zu ${price}: 200 Titanium gekauft für ${de(credits)} Credits, vollständig erfüllt`)).toBeVisible({ timeout: 15_000 });
 });
 
@@ -161,7 +162,7 @@ test('Online: Chat zwischen zwei Spielern, ungelesen, Verlauf nach Neuladen', as
   const beta = await joinOnline(browser, 'Nachtwache', 'Drakoniden');
 
   // Alpha schreibt; HTML bleibt Text
-  await tab(alpha, 'Chat').click();
+  await openTab(alpha, 'Chat');
   await expect(alpha.getByRole('tab', { name: 'Allgemein' })).toHaveAttribute('aria-selected', 'true');
   const alphaLog = alpha.getByRole('log', { name: 'Chatnachrichten' });
   await alpha.getByLabel('Nachricht', { exact: true }).fill('Hallo <b>Nachtwache</b>!');
@@ -171,8 +172,10 @@ test('Online: Chat zwischen zwei Spielern, ungelesen, Verlauf nach Neuladen', as
   await expect(alphaLog.getByRole('listitem').last()).toContainText('Funkturm (du)');
   await expect(alpha.getByLabel('Nachricht', { exact: true })).toHaveValue('');
 
-  // Beta sieht den Zähler am Reiter, nach dem Öffnen ist er weg
+  // Beta sieht den Zähler an der Gruppe und am Reiter, nach dem Öffnen ist er weg
   const betaTab = tab(beta, 'Chat');
+  await expect(group(beta, 'Gemeinschaft').locator('.badge')).toHaveText(/^\d+$/);
+  await group(beta, 'Gemeinschaft').click();
   await expect(betaTab.locator('.badge')).toHaveText(/^\d+$/);
   await betaTab.click();
   const betaLog = beta.getByRole('log', { name: 'Chatnachrichten' });
@@ -201,7 +204,7 @@ test('Online: Chat zwischen zwei Spielern, ungelesen, Verlauf nach Neuladen', as
   // Neuladen: Verlauf kommt vom Server
   await beta.reload();
   await expect(beta.getByText('● online')).toBeVisible();
-  await tab(beta, 'Chat').click();
+  await openTab(beta, 'Chat');
   await expect(beta.getByRole('log', { name: 'Chatnachrichten' })).toContainText('Hallo <b>Nachtwache</b>!');
 });
 
@@ -209,7 +212,7 @@ test('Online: Chaträume, Direktnachrichten, Blockieren und Melden', async ({ br
   const alpha = await joinOnline(browser, 'Raumfahrer', 'Terraner');
   const beta = await joinOnline(browser, 'Sternwind', 'Drakoniden');
   const gamma = await joinOnline(browser, 'Zaungast', 'Nyxari');
-  for (const page of [alpha, beta, gamma]) await tab(page, 'Chat').click();
+  for (const page of [alpha, beta, gamma]) await openTab(page, 'Chat');
   const input = (page: Page) => page.getByLabel('Nachricht', { exact: true });
   const log = (page: Page) => page.getByRole('log', { name: 'Chatnachrichten' });
 
@@ -335,6 +338,7 @@ test('Konten: Anmelden auf einem zweiten Gerät, Abmelden, falsches Passwort', a
   await expect(second.getByRole('heading', { name: /Wanderer · Nyxari/ })).toBeVisible();
 
   // Abmelden: zurück zum Anmeldeformular, kein automatisches Fortsetzen mehr
+  await openMenu(second);
   await second.getByRole('button', { name: 'Abmelden' }).click();
   await expect(second.locator('button[type="submit"]', { hasText: 'Anmelden' })).toBeVisible();
   await expect(second.getByText('Gespeicherte Anmeldung')).toHaveCount(0);
@@ -375,7 +379,7 @@ test('Konten: Passwort ändern, Daten herunterladen, Konto löschen', async ({ b
   await second.locator('button[type="submit"]', { hasText: 'Anmelden' }).click();
   await expect(second.getByText('● online')).toBeVisible();
 
-  await tab(second, 'Konto').click();
+  await openTab(second, 'Konto');
   await expect(second).toHaveURL(/#account$/);
   await expect(second.getByText(`Angemeldet als ${username}.`)).toBeVisible();
   await second.screenshot({ path: 'e2e-screenshots/48-konto.png', fullPage: true });

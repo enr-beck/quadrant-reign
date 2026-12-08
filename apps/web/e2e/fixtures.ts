@@ -9,6 +9,7 @@ import {
   updateEmpire,
 } from '@quadrant-reign/game-core';
 import { AWAY_KEY } from '../src/game/away';
+import { HOSTILE_SEEN_KEY } from '../src/game/hostileNotice';
 import { SAVE_KEY } from '../src/game/persistence';
 import { createSession } from '../src/game/setup';
 
@@ -182,3 +183,6 @@ export function repelledSpySession() {
   }
   return { session: { ...s, state }, enemyName: state.empires[enemy]!.name };
 }
+
+/** Lesemarke des Angriffshinweises vom Anfang der Partie: alle feindlichen Aktionen gelten als neu. */
+export const UNSEEN_HOSTILE_MARKER = { [HOSTILE_SEEN_KEY]: JSON.stringify({ local: 0 }) };
