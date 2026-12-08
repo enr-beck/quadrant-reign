@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from 'react';
+import { useId, useState, type ReactNode, type Ref } from 'react';
 import { getMaxCount, type CountedAction, type PlayerAction, type Resources } from '@quadrant-reign/game-core';
 import type { GameApi } from '../game/useGame';
 import { reasonText } from '../game/text';
@@ -160,5 +160,34 @@ export function Meter({ value, max, label }: { value: number; max: number; label
     <span className="meter" role="meter" aria-label={label} aria-valuenow={value} aria-valuemin={0} aria-valuemax={max}>
       <span className="meter-fill" style={{ width: `${share * 100}%` }} />
     </span>
+  );
+}
+
+/**
+ * Info-Knopf (ⓘ): blendet per Klick bzw. Antippen eine kurze Erklärung ein, auch ohne Hover (Smartphone).
+ * Steht in einem Absatz; die Erklärung erscheint als eigener Block darunter.
+ */
+export function InfoButton({ label, children }: { label: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  return (
+    <>
+      <button
+        type="button"
+        className="icon info-button"
+        aria-label={label}
+        aria-expanded={open}
+        aria-controls={id}
+        title={label}
+        onClick={() => setOpen((o) => !o)}
+      >
+        ⓘ
+      </button>
+      {open && (
+        <span id={id} className="info-text" role="note">
+          {children}
+        </span>
+      )}
+    </>
   );
 }

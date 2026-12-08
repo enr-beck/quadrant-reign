@@ -16,7 +16,7 @@ import {
   type TradeSide,
 } from '@quadrant-reign/game-core';
 import { PriceChart } from '../components/PriceChart';
-import { ActionButton, CountInput, Panel } from '../components/ui';
+import { ActionButton, CountInput, InfoButton, Panel } from '../components/ui';
 import { centsText, parseCents } from '../game/marketForm';
 import { nonZeroResourcesText } from '../game/text';
 import type { GameApi } from '../game/useGame';
@@ -233,7 +233,8 @@ export function Market({ game }: { game: GameApi }) {
     <div className="grid two">
       <Panel title={m.app.tabs.market} wide>
         <p className="market-price">
-          {t.reference} <strong data-testid="market-price">{fmtPrice(market.referencePrice)} {m.common.creditsShort}</strong>
+          {t.reference} <strong data-testid="market-price">{fmtPrice(market.referencePrice)} {m.common.creditsShort}</strong>{' '}
+          <InfoButton label={t.infoLabel}>{t.info}</InfoButton>
         </p>
         <PriceChart market={market} lastTick={tick} />
         <p className="dim small">

@@ -25,6 +25,9 @@ export const en: Messages = {
     tick: (n: N) => `Tick ${n}`,
     countOf: (n: N, what: string) => `${n}× ${what}`,
     shipKinds: { combat: 'Combat ships', spy: 'Spy ships' },
+    eta: (ticks: N, tick: N) => `in ${ticks} tick(s), at tick ${tick}`,
+    around: (time: string) => `around ${time}`,
+    info: 'Explanation',
   },
 
   races: {
@@ -712,10 +715,11 @@ export const en: Messages = {
     annexEntry: (n: N) => `${n} quadrant(s)`,
     waiting: (reason: string) => `waiting: ${reason}`,
     next: 'starts with the next tick',
+    afterPrevious: 'starts after the entry above',
     up: (what: string) => `Move ${what} up`,
     down: (what: string) => `Move ${what} down`,
     remove: (what: string) => `Remove ${what}`,
-    note: 'Entries start in order at the end of a tick, as soon as resources and room allow. They are paid only when they start.',
+    note: 'Entries start strictly in order at the end of a tick, as soon as resources and room allow. While the top entry waits, all entries below it wait too; use ↑ and ↓ to change the order. They are paid only when they start.',
   },
 
   inProgress: {
@@ -755,6 +759,7 @@ export const en: Messages = {
     annexCount: 'Number of quadrants',
     cost: 'Cost:',
     annex: 'Annex',
+    annexArrival: 'Quadrants arrive:',
     annexNote: (ticks: N) => `Each additional quadrant costs a little more. You pay right away; the quadrants arrive after ${ticks} ticks. Purchases in progress already count towards the price.`,
   },
 
@@ -780,10 +785,15 @@ export const en: Messages = {
     dismissFinal: 'Yes, dismiss',
     cancel: 'Cancel',
     dismissNote: 'Dismissing gives up ships in the home sector only and refunds nothing; the capacity is freed at once.',
+    statsInfoLabel: 'What do attack and defense do?',
+    statsInfo:
+      'Attack only counts for ships you send out as a fleet. Defense counts for all combat ships in the home sector when you are attacked – fleets under way do not defend. For spy ships the same applies to spy attack (missions) and spy defense (at home). The table shows base values; race, research and scout stations are added on top.',
   },
 
   market: {
     reference: 'Average price per titanium:',
+    infoLabel: 'Who shares the market?',
+    info: 'The market belongs to the whole match: online, all players and AI empires of the same match trade with each other; in single player, you and your AI opponents. The price comes from the empires’ orders and trades, not from the system.',
     band: (min: N, max: N) => `Allowed prices: ${min} to ${max} credits`,
     trade: 'Trade',
     sideLabel: 'Trade type',
@@ -912,6 +922,9 @@ export const en: Messages = {
     spy: 'Spy',
     attack: 'Attack',
     player: 'Player',
+    corridorInfoLabel: 'Why is there a size corridor?',
+    corridorInfo:
+      'The corridor keeps large empires from simply overrunning small ones, and small empires from nibbling at much larger ones without risk. It is based on the score from quadrants, facilities and ships and moves with you as you grow. Exception: with a right of revenge you can attack your attacker even outside the corridor.',
     corridorNote: (min: string, max: string) =>
       `Scores define the size corridor: attacks and espionage are only allowed against empires with ${min} to ${max} of your score.`,
     spyTitle: (name: string) => `Espionage: ${name}`,
@@ -939,6 +952,8 @@ export const en: Messages = {
     openCalculator: 'Work it out in the combat calculator',
     attackNote: (ticks: N, variance: string) =>
       `Travel time ${ticks} ticks each way. Both sides vary by up to ±${variance} in combat. Spy ships do not fight.`,
+    attackArrival: 'Arrival at target:',
+    attackReturn: 'Survivors return:',
     launch: 'Launch fleet',
   },
 
@@ -1157,6 +1172,15 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.45.2': {
+        title: 'Arrival times and explanations',
+        items: [
+          added('When annexing you see in how many ticks and at which tick the quadrants arrive; when attacking, when the fleet reaches its target and when the survivors return. Online, the approximate clock time is shown too.'),
+          added('Info buttons (ⓘ) explain the size corridor in the galaxy, who shares the market and what attack and defense do in the shipyard. A tap opens the explanation.'),
+          changed('Each queue entry now says when it starts: the top one with the next tick or with the reason it is waiting, all others after the entry above.'),
+          fixed('Annexation time and travel time now take your race and the hyperdrive into account.'),
+        ],
+      },
       '0.45.1': {
         title: 'Quadrants in the galaxy and ranking',
         items: [

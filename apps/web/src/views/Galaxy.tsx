@@ -4,13 +4,13 @@ import {
   checkCanSpyInView,
   checkScoreCorridor,
   COMBAT_RANDOM_VARIANCE,
-  FLEET_TRAVEL_TICKS,
   getAttackCooldownRemaining,
   countSpies,
   getSpyAgentTypes,
   getSpyShipType,
   getRevengeTicksLeft,
   getFleetAttackPower,
+  getFleetTravelTicks,
   getScoreCorridor,
   getSiegeEndTick,
   getSiegeStatus,
@@ -34,7 +34,8 @@ import {
 } from '@quadrant-reign/game-core';
 import { FleetMovements } from '../components/FleetMovements';
 import { QuadrantCell } from '../components/QuadrantCell';
-import { ActionButton, NumberInput, Panel } from '../components/ui';
+import { TickEta } from '../components/TickEta';
+import { ActionButton, InfoButton, NumberInput, Panel } from '../components/ui';
 import { estimateDefense, estimateSpyDefense, knownQuadrants, latestIntel, reconReports } from '../game/intel';
 import { routeHash } from '../route';
 import { clearAttackDraft, parseAttackSub, peekAttackDraft } from '../game/attackDraft';
@@ -169,7 +170,10 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
           {t.ownSiege} <SiegeBadge status={ownSiege} />
           {ownSiegeEnd !== null && <span className="dim"> {t.ownSiegeUntil(fmt(ownSiegeEnd))}</span>}
         </p>
-        <p className="dim small">{t.corridorNote(fmtPct(SIZE_CORRIDOR_MIN), fmtPct(SIZE_CORRIDOR_MAX))}</p>
+        <p className="dim small">
+          {t.corridorNote(fmtPct(SIZE_CORRIDOR_MIN), fmtPct(SIZE_CORRIDOR_MAX))}{' '}
+          <InfoButton label={t.corridorInfoLabel}>{t.corridorInfo}</InfoButton>
+        </p>
         <p className="dim small">
           {t.siegeNote(fmt(SIEGE_WINDOW_TICKS), fmtPct(SIEGE_LOSS_FACTOR.yellow), fmtPct(SIEGE_LOSS_FACTOR.red))}
         </p>
@@ -391,6 +395,7 @@ function AttackPanel({ game, targetId, onClose }: { game: GameApi; targetId: Emp
     if (n > 0) ships[id] = n;
   }
   const power = getFleetAttackPower(me, ships);
+  const travel = getFleetTravelTicks(me);
   const defense = intel ? estimateDefense(target, intel) : null;
   const report = intel ? reconReports(view).find((r) => r.targetId === targetId) : undefined;
 
@@ -446,7 +451,12 @@ function AttackPanel({ game, targetId, onClose }: { game: GameApi; targetId: Emp
           <a href={routeHash('calculator', String(report.eventId))}>{t.openCalculator}</a>
         </p>
       )}
-      <p className="dim small">{t.attackNote(fmt(FLEET_TRAVEL_TICKS), fmtPct(COMBAT_RANDOM_VARIANCE))}</p>
+      <p>
+        {t.attackArrival} <TickEta game={game} ticks={travel} />
+        <br />
+        {t.attackReturn} <TickEta game={game} ticks={2 * travel} />
+      </p>
+      <p className="dim small">{t.attackNote(fmt(travel), fmtPct(COMBAT_RANDOM_VARIANCE))}</p>
       <ActionButton
         game={game}
         showReason

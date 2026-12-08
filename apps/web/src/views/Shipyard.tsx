@@ -12,7 +12,7 @@ import {
 } from '@quadrant-reign/game-core';
 import { InProgress } from '../components/InProgress';
 import { QueuePanel } from '../components/QueuePanel';
-import { ActionButton, CountInput, Cost, Meter, Panel } from '../components/ui';
+import { ActionButton, CountInput, Cost, InfoButton, Meter, Panel } from '../components/ui';
 import type { GameApi } from '../game/useGame';
 import { reasonText } from '../game/text';
 import { useI18n } from '../i18n/I18nContext';
@@ -138,7 +138,9 @@ export function Shipyard({ game }: { game: GameApi }) {
       <QueuePanel game={game} kind="ship" />
       <Panel title={t.combatTitle} aside={capacityInfo}>
         {table('combat')}
-        <p className="dim small">{t.dismissNote}</p>
+        <p className="dim small">
+          {t.dismissNote} <InfoButton label={t.statsInfoLabel}>{t.statsInfo}</InfoButton>
+        </p>
       </Panel>
       <Panel title={t.spyTitle} aside={capacityInfo}>
         {table('spy')}

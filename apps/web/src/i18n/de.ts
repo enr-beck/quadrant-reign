@@ -59,6 +59,9 @@ export const de = {
     tick: (n: N) => `Tick ${n}`,
     countOf: (n: N, what: string) => `${n}× ${what}`,
     shipKinds: { combat: 'Kampfschiffe', spy: 'Spionageschiffe' } satisfies Record<ShipKind, string>,
+    eta: (ticks: N, tick: N) => `in ${ticks} Tick(s), bei Tick ${tick}`,
+    around: (time: string) => `gegen ${time}`,
+    info: 'Erklärung',
   },
 
   races: {
@@ -750,10 +753,11 @@ export const de = {
     annexEntry: (n: N) => `${n} Quadrant(en)`,
     waiting: (reason: string) => `wartet: ${reason}`,
     next: 'startet mit dem nächsten Tick',
+    afterPrevious: 'startet nach dem Eintrag darüber',
     up: (what: string) => `${what} nach oben`,
     down: (what: string) => `${what} nach unten`,
     remove: (what: string) => `${what} entfernen`,
-    note: 'Einträge starten der Reihe nach am Ende eines Ticks, sobald Ressourcen und Platz reichen. Bezahlt wird erst beim Start.',
+    note: 'Einträge starten streng der Reihe nach am Ende eines Ticks, sobald Ressourcen und Platz reichen. Wartet der oberste Eintrag, warten alle darunter mit; mit ↑ und ↓ änderst du die Reihenfolge. Bezahlt wird erst beim Start.',
   },
 
   inProgress: {
@@ -793,6 +797,7 @@ export const de = {
     annexCount: 'Anzahl Quadranten',
     cost: 'Kosten:',
     annex: 'Annektieren',
+    annexArrival: 'Ankunft der Quadranten:',
     annexNote: (ticks: N) => `Jeder weitere Quadrant wird etwas teurer. Bezahlt wird sofort, die Quadranten kommen nach ${ticks} Ticks dazu. Laufende Käufe zählen beim Preis schon mit.`,
   },
 
@@ -818,10 +823,15 @@ export const de = {
     dismissFinal: 'Ja, entlassen',
     cancel: 'Abbrechen',
     dismissNote: 'Entlassen gibt nur Schiffe im Heimatsektor auf und erstattet nichts; die Kapazität wird sofort frei.',
+    statsInfoLabel: 'Wozu Angriff und Verteidigung?',
+    statsInfo:
+      'Angriff zählt nur für Schiffe, die du als Flotte losschickst. Verteidigung zählt für alle Kampfschiffe, die bei einem Angriff im Heimatsektor stehen – Flotten unterwegs verteidigen nicht. Bei Spionageschiffen gilt dasselbe für Spionageangriff (Missionen) und Spionageabwehr (daheim). Die Tabelle zeigt Grundwerte; Rasse, Forschung und Späher-Stationen kommen hinzu.',
   },
 
   market: {
     reference: 'Durchschnittspreis je Titanium:',
+    infoLabel: 'Für wen gilt der Markt?',
+    info: 'Der Markt gehört zur ganzen Partie: Online handeln alle Spieler und KI-Imperien derselben Partie miteinander, im Einzelspiel du und deine KI-Gegner. Den Preis bestimmen die Angebote und Handel der Imperien, nicht das System.',
     band: (min: N, max: N) => `Erlaubte Preise: ${min} bis ${max} Credits`,
     trade: 'Handeln',
     sideLabel: 'Handelsart',
@@ -950,6 +960,9 @@ export const de = {
     spy: 'Spionage',
     attack: 'Angriff',
     player: 'Spieler',
+    corridorInfoLabel: 'Warum gibt es den Größenkorridor?',
+    corridorInfo:
+      'Der Korridor sorgt dafür, dass große Imperien kleine nicht einfach überrollen und kleine nicht ohne Risiko an viel größeren nagen. Er richtet sich nach den Punkten aus Quadranten, Einrichtungen und Schiffen und wandert mit, wenn du wächst. Ausnahme: Mit Racherecht greifst du deinen Angreifer auch außerhalb des Korridors an.',
     corridorNote: (min: string, max: string) =>
       `Punkte bestimmen den Größenkorridor: Angriffe und Spionage sind nur gegen Imperien mit ${min} bis ${max} der eigenen Punkte erlaubt.`,
     spyTitle: (name: string) => `Spionage: ${name}`,
@@ -977,6 +990,8 @@ export const de = {
     openCalculator: 'Im Kampfrechner durchrechnen',
     attackNote: (ticks: N, variance: string) =>
       `Flugzeit ${ticks} Ticks je Richtung. Beide Seiten schwanken im Kampf um bis zu ±${variance}. Spionageschiffe kämpfen nicht.`,
+    attackArrival: 'Ankunft beim Ziel:',
+    attackReturn: 'Rückkehr der Überlebenden:',
     launch: 'Flotte entsenden',
   },
 
@@ -1195,6 +1210,15 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.45.2': {
+        title: 'Ankunftszeiten und Erklärungen',
+        items: [
+          added('Beim Annektieren siehst du, in wie vielen Ticks und bei welchem Tick die Quadranten ankommen; beim Angriff, wann die Flotte beim Ziel ist und wann die Überlebenden zurückkehren. Online steht die ungefähre Uhrzeit dabei.'),
+          added('Info-Knöpfe (ⓘ) erklären den Größenkorridor in der Galaxie, für wen der Markt gilt und wozu Angriff und Verteidigung in der Werft dienen. Ein Tippen klappt die Erklärung auf.'),
+          changed('In den Warteschlangen steht bei jedem Eintrag, wann er startet: der oberste mit dem nächsten Tick oder mit dem Grund, warum er wartet, alle anderen nach dem Eintrag darüber.'),
+          fixed('Dauer der Annexion und Flugzeit berücksichtigen jetzt deine Rasse und den Hyperraumantrieb.'),
+        ],
+      },
       '0.45.1': {
         title: 'Quadranten in Galaxie und Rangliste',
         items: [

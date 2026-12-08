@@ -29,10 +29,14 @@ export function QueuePanel({ game, kind, hideEmpty = false }: { game: GameApi; k
             const label = queuedOrderText(i18n, entry, levels[i]);
             const head = i === 0 ? game.check(queuedOrderAction(playerId, entry)) : null;
             return (
-              <li key={entry.id}>
+              <li key={entry.id} className={i === 0 ? 'queue-head' : undefined}>
                 <span className="queue-name">
                   {label}
-                  {head && <span className={head.ok ? 'dim queue-status' : 'reason queue-status'}>{head.ok ? t.next : t.waiting(reasonText(i18n, head))}</span>}
+                  {head ? (
+                    <span className={head.ok ? 'dim queue-status' : 'reason queue-status'}>{head.ok ? t.next : t.waiting(reasonText(i18n, head))}</span>
+                  ) : (
+                    <span className="dim queue-status">{t.afterPrevious}</span>
+                  )}
                 </span>
                 <span className="queue-buttons">
                   <ActionButton game={game} className="icon" label={t.up(label)} action={{ type: 'QUEUE_MOVE', empireId: playerId, entryId: entry.id, direction: 'up' }}>

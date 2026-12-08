@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import {
-  ANNEX_TICKS,
   BUILDING_IDS,
   DOCK_SHIP_CAPACITY,
   getAnnexCost,
+  getAnnexTicks,
   getBuildingCost,
   getBuildingPercent,
   getBuildingTicks,
@@ -21,6 +21,7 @@ import {
 } from '@quadrant-reign/game-core';
 import { InProgress } from '../components/InProgress';
 import { QueuePanel } from '../components/QueuePanel';
+import { TickEta } from '../components/TickEta';
 import { ActionButton, CountInput, Cost, Panel } from '../components/ui';
 import type { GameApi } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
@@ -75,7 +76,7 @@ export function Quadrants({ game }: { game: GameApi }) {
       key: `annex-${i}`,
       label: m.queue.annexEntry(fmt(o.count)),
       ticksLeft: o.ticksLeft,
-      totalTicks: ANNEX_TICKS,
+      totalTicks: Math.max(getAnnexTicks(e), o.ticksLeft),
     })),
   ];
 
@@ -107,7 +108,10 @@ export function Quadrants({ game }: { game: GameApi }) {
             {m.queue.add}
           </ActionButton>
         </div>
-        <p className="dim small">{t.annexNote(fmt(ANNEX_TICKS))}</p>
+        <p>
+          {t.annexArrival} <TickEta game={game} ticks={getAnnexTicks(e)} />
+        </p>
+        <p className="dim small">{t.annexNote(fmt(getAnnexTicks(e)))}</p>
       </Panel>
 
       <Panel title={t.title} aside={<span className="dim">{t.free(fmt(getFreeQuadrants(e)), fmt(e.quadrants))}</span>}>

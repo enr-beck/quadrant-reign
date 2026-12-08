@@ -246,6 +246,26 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-44-spionage-abgewehrt.png`);
     });
 
+    test('Info-Knöpfe, Ankunftszeiten und Angriffsformular passen auf den Bildschirm', async ({ page }) => {
+      const { session, names } = siegeSession();
+      await loadSession(page, session);
+      await openTab(page, 'Galaxie', 'tap');
+      await page.getByRole('button', { name: 'Warum gibt es den Größenkorridor?' }).tap();
+      await expect(page.getByRole('note')).toBeVisible();
+      await page.locator('.panel', { hasText: 'Erreichbare Ziele' }).getByRole('row').filter({ hasText: names.white }).getByRole('button', { name: 'Angriff' }).tap();
+      await expect(page.getByText('Rückkehr der Überlebenden:')).toBeVisible();
+      await expectMobileLayout(page, width, 'Galaxie mit Info und Angriffsformular');
+      await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-45-info-angriff.png`);
+      await openTab(page, 'Quadranten', 'tap');
+      await expect(page.getByText('Ankunft der Quadranten:')).toBeVisible();
+      await expectMobileLayout(page, width, 'Quadranten mit Ankunftszeit');
+      await openTab(page, 'Werft & Flotte', 'tap');
+      await page.getByRole('button', { name: 'Wozu Angriff und Verteidigung?' }).tap();
+      await expect(page.getByRole('note')).toBeVisible();
+      await expectMobileLayout(page, width, 'Werft mit Info');
+      await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-46-info-werft.png`);
+    });
+
     test('Markt mit Angebotslisten passt auf den Bildschirm', async ({ page }) => {
       await loadSession(page, marketSession());
       await openTab(page, 'Markt', 'tap');

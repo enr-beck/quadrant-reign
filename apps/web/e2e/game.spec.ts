@@ -182,6 +182,7 @@ test('Warteschlangen: einreihen, verschieben, entfernen, Start im nächsten Tick
   await expect(queue.getByRole('listitem')).toHaveCount(2);
   await expect(queue.getByRole('listitem').first()).toContainText('2× Dock');
   await expect(queue.getByRole('listitem').first()).toContainText('startet mit dem nächsten Tick');
+  await expect(queue.getByRole('listitem').nth(1)).toContainText('startet nach dem Eintrag darüber');
   await expect(stat(page, 'Credits')).toHaveText('50.000'); // bezahlt wird erst beim Start
 
   // Quadranten einreihen: eigene Warteschlange
@@ -767,6 +768,53 @@ test('Galaxie: Angriffs-Status je Imperium, eigener Status und Kampfbericht', as
   await expect(row).toContainText('Gelb');
   await expect(row).toContainText('Verluste nur 50 %');
   await page.screenshot({ path: 'e2e-screenshots/16-kampfbericht-angriffs-status.png', fullPage: true });
+});
+
+test('Zeitpunkte und Erklärungen: Ankunft bei Annexion und Angriff, Info-Knöpfe', async ({ page }) => {
+  const { session, names } = siegeSession();
+  await loadSession(page, session);
+
+  // Annexion: Dauer und Ziel-Tick aus game-core (mit Rassenbonus)
+  await openTab(page, 'Quadranten');
+  const annex = page.locator('.panel', { hasText: 'Quadranten annektieren' });
+  const eta = /in (\d+) Tick\(s\), bei Tick ([\d.]+)/;
+  const tickOf = (s: string) => Number(s.replace(/\D/g, ''));
+  const tickText = (n: number) => n.toLocaleString('de-DE');
+  await expect(annex).toContainText(/Ankunft der Quadranten: in \d+ Tick\(s\), bei Tick [\d.]+/);
+  const [, annexTicks, annexAt] = (await annex.textContent())!.match(eta)!;
+  await expect(annex).toContainText(`kommen nach ${annexTicks} Ticks dazu`);
+  await nextTick(page);
+  await expect(annex).toContainText(`in ${annexTicks} Tick(s), bei Tick ${tickText(tickOf(annexAt!) + 1)}`);
+
+  // Angriff: Ankunft nach der Flugzeit, Rückkehr nach der doppelten
+  await openTab(page, 'Galaxie');
+  const targetsPanel = page.locator('.panel', { hasText: 'Erreichbare Ziele' });
+  await targetsPanel.getByRole('row').filter({ hasText: names.white }).getByRole('button', { name: 'Angriff' }).click();
+  const attack = page.locator('.panel', { hasText: 'Flotte entsenden' });
+  await expect(attack).toContainText(/Ankunft beim Ziel: in \d+ Tick\(s\), bei Tick [\d.]+/);
+  const [, travel, arrival] = (await attack.textContent())!.match(new RegExp('Ankunft beim Ziel: ' + eta.source))!;
+  const back = tickText(tickOf(arrival!) + Number(travel));
+  await expect(attack).toContainText(`Rückkehr der Überlebenden: in ${2 * Number(travel)} Tick(s), bei Tick ${back}`);
+  await expect(attack).toContainText(`Flugzeit ${travel} Ticks je Richtung`);
+  await attack.screenshot({ path: 'e2e-screenshots/17-angriff-ankunft.png' });
+
+  // Info-Knopf am Größenkorridor: auf- und zuklappen
+  const corridor = page.getByRole('button', { name: 'Warum gibt es den Größenkorridor?' });
+  await expect(corridor).toHaveAttribute('aria-expanded', 'false');
+  await corridor.click();
+  await expect(corridor).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByRole('note')).toContainText('Racherecht');
+  await targetsPanel.screenshot({ path: 'e2e-screenshots/18-info-korridor.png' });
+  await corridor.click();
+  await expect(page.getByRole('note')).toHaveCount(0);
+
+  await openTab(page, 'Markt');
+  await page.getByRole('button', { name: 'Für wen gilt der Markt?' }).click();
+  await expect(page.getByRole('note')).toContainText('ganzen Partie');
+
+  await openTab(page, 'Werft & Flotte');
+  await page.getByRole('button', { name: 'Wozu Angriff und Verteidigung?' }).click();
+  await expect(page.getByRole('note')).toContainText('Flotten unterwegs verteidigen nicht');
 });
 
 test('Neue Einrichtungen: Wirkung in Quadranten, Hilfe und Kampfbericht mit Untergrundhangars', async ({ page }) => {
