@@ -207,7 +207,7 @@ describe('Ansichten rendern ohne Fehler', () => {
   });
 
   it('Galaxie: erreichbare Ziele mit Aktionen, gesperrte gesammelt mit Grund', () => {
-    const html = renderToStaticMarkup(<Galaxy game={game} />);
+    const html = renderToStaticMarkup(<Galaxy game={game} navigate={() => {}} />);
     expect(html).toContain('Erreichbare Ziele');
     expect(html).toMatch(/Eigene Punkte: [\d.,]+ · erreichbar: [\d.,]+ – [\d.,]+/);
     const [targets, blocked = ''] = html.split('Derzeit nicht erreichbar');
@@ -222,11 +222,11 @@ describe('Ansichten rendern ohne Fehler', () => {
     // Gegner weit außerhalb des Korridors
     let state = updateEmpire(s.state, enemy, (e) => ({ ...e, quadrants: e.quadrants * 20, protectedUntilTick: 0 }));
     const name = state.empires[enemy]!.name;
-    const blockedHtml = renderToStaticMarkup(<Galaxy game={api({ ...s, state })} />);
+    const blockedHtml = renderToStaticMarkup(<Galaxy game={api({ ...s, state })} navigate={() => {}} />);
     expect(blockedHtml.split('Derzeit nicht erreichbar')[1]).toContain(name);
 
     state = updateEmpire(state, P, (e) => ({ ...e, revengeUntilByTarget: { [enemy]: state.tick + 7 }, lastAttackTickByTarget: {} }));
-    const html = renderToStaticMarkup(<Galaxy game={api({ ...s, state })} />);
+    const html = renderToStaticMarkup(<Galaxy game={api({ ...s, state })} navigate={() => {}} />);
     const [targets] = html.split('Derzeit nicht erreichbar');
     expect(targets).toContain(name);
     expect(targets).toMatch(/<span class="tag revenge" title="[^"]+">Racherecht · noch 7 T<\/span>/);
@@ -235,7 +235,7 @@ describe('Ansichten rendern ohne Fehler', () => {
   it('Galaxie: spät beigetretenes, noch geschütztes Imperium sieht, wen es danach erreichen kann', () => {
     const s = midGame();
     const late = { ...s, state: updateEmpire(s.state, s.playerId, (e) => ({ ...e, protectedUntilTick: s.state.tick + 10 })) };
-    const html = renderToStaticMarkup(<Galaxy game={api(late)} />);
+    const html = renderToStaticMarkup(<Galaxy game={api(late)} navigate={() => {}} />);
     expect(html).toContain(`Du stehst bis Tick ${late.state.tick + 10} unter Anfängerschutz`);
     expect(html).not.toContain('>Angriff</button>');
     expect(html).toContain('erreichbar nach Ende deines Anfängerschutzes');
@@ -721,7 +721,7 @@ describe('Ansichten rendern ohne Fehler', () => {
     ['Galaxy', Galaxy],
     ['Ranking', Ranking],
   ] as const)('%s im Online-Modus', (_name, View) => {
-    const html = renderToStaticMarkup(<View game={api(session, 'online')} />);
+    const html = renderToStaticMarkup(<View game={api(session, 'online')} navigate={() => {}} />);
     expect(html).not.toContain('undefined');
     expect(html).not.toContain('NaN');
     if (View === StatusBar) {

@@ -21,8 +21,11 @@ Ein Kampfrechner im Spiel:
    voraussichtliche Verluste beider Seiten und eroberte Quadranten.
 5. **Hilfe beim Bemessen:** je Schiffstyp die Anzahl, die zusätzlich nötig wäre, damit der Sieg sicher ist.
 
-**Nicht in dieser Phase:** Spionage-Rechner; Angriff direkt aus dem Rechner starten (später möglich:
-Übergabe der Flotte ans Angriffsformular in der Galaxie); Rechnen mit Flotten, die gerade unterwegs sind.
+6. **Flotte ins Angriffsformular übernehmen** (nachträglich auf Wunsch des Users vor dem Push, noch in 0.42.0):
+   Feld „Ziel“ (aus dem Bericht vorbelegt oder wählbar, setzt Rasse und Angriffs-Status); der Knopf öffnet
+   `#galaxy/attack-<Ziel>` mit vorbelegter Flotte (höchstens die Schiffe daheim).
+
+**Nicht in dieser Phase:** Spionage-Rechner; Rechnen mit Flotten, die gerade unterwegs sind.
 
 ## Entscheidungen (vom User bestätigt 2026-12-08: eigener Reiter, Siegchance in %, Einfügen per Code und als Text)
 - **Formeln nur in game-core:** neue reine Funktion `simulateCombat(attacker, defender, ships)` mit einem
@@ -60,6 +63,7 @@ Ein Kampfrechner im Spiel:
 - [x] AP5 Tests: Playwright (Bericht übernehmen, Einfügen, Ergebnis ändert sich mit der Flotte), mobile.spec,
   Screenshots prüfen
 - [x] AP6 Version 0.42.0, CHANGELOG, Neuigkeiten, README/Doku
+- [x] AP7 Flotte ins Angriffsformular übernehmen (`game/attackDraft.ts`, Galaxie-Unterziel `attack-<Ziel>`), Browser-Test
 
 ## Statuslog
 - 2026-12-08: Plan angelegt.
@@ -72,4 +76,4 @@ Ein Kampfrechner im Spiel:
 - Gegnertabelle zeigt alle Kampfschiffe der Rasse, auch mit Verteidigung 0 (z. B. Klauenjäger), damit übernommene Schiffe sichtbar sind.
 
 ## Offene Punkte
-- Später möglich: Flotte aus dem Rechner ins Angriffsformular übernehmen; Spionage-Rechner.
+- Später möglich: Spionage-Rechner.

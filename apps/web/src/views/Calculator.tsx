@@ -21,6 +21,7 @@ import {
   type SiegeStatus,
 } from '@quadrant-reign/game-core';
 import { NumberInput, Panel } from '../components/ui';
+import { attackSub, setAttackDraft } from '../game/attackDraft';
 import { reconReports } from '../game/intel';
 import { parseReportText } from '../game/reportText';
 import { shipList } from '../game/text';
@@ -42,6 +43,8 @@ interface CalcState {
   fleet: Fleet;
   /** Bericht, aus dem der Gegner stammt (für die Auswahlliste) */
   sourceEventId: number | null;
+  /** Ziel-Imperium, falls bekannt (für die Übernahme ins Angriffsformular) */
+  targetId: EmpireId | null;
   /** Spieler, zu dem der Stand gehört (anderes Imperium → neu beginnen) */
   playerId: EmpireId;
 }
@@ -58,10 +61,10 @@ const homeFleet = (view: PlayerView): Fleet => {
 function initialState(view: PlayerView): CalcState {
   if (saved && saved.playerId === view.playerId) return saved;
   const otherRace = RACE_IDS.find((r) => r !== view.self.race) ?? view.self.race;
-  return { enemy: emptyCombatProfile(otherRace), siege: 'white', fleet: homeFleet(view), sourceEventId: null, playerId: view.playerId };
+  return { enemy: emptyCombatProfile(otherRace), siege: 'white', fleet: homeFleet(view), sourceEventId: null, targetId: null, playerId: view.playerId };
 }
 
-export function Calculator({ game, sub }: { game: GameApi; navigate: Navigate; sub?: string }) {
+export function Calculator({ game, navigate, sub }: { game: GameApi; navigate: Navigate; sub?: string }) {
   const i18n = useI18n();
   const { m, fmt, fmtPct, fmtDecimal } = i18n;
   const t = m.calculator;
@@ -80,9 +83,12 @@ export function Calculator({ game, sub }: { game: GameApi; navigate: Navigate; s
   const update = (patch: Partial<CalcState>) => setState((s) => ({ ...s, ...patch }));
   const setEnemy = (patch: Partial<CombatProfile>) => setState((s) => ({ ...s, enemy: { ...s.enemy, ...patch }, sourceEventId: null }));
 
+  /** Bekanntes fremdes Imperium (sonst undefined) */
+  const knownTarget = (id: EmpireId | undefined) => (id !== undefined && id !== view.playerId ? view.empires[id] : undefined);
+
   const applySnapshot = (snapshot: IntelSnapshot, eventId: number | null, lines: string[]) => {
-    const target = snapshot.targetId !== undefined ? view.empires[snapshot.targetId] : undefined;
-    setState((s) => ({ ...s, enemy: intelToProfile(snapshot), siege: target?.siege ?? 'white', sourceEventId: eventId }));
+    const target = knownTarget(snapshot.targetId);
+    setState((s) => ({ ...s, enemy: intelToProfile(snapshot), siege: target?.siege ?? 'white', sourceEventId: eventId, targetId: target?.id ?? null }));
     setMessage({ tone: 'good', lines });
   };
 
@@ -131,16 +137,42 @@ export function Calculator({ game, sub }: { game: GameApi; navigate: Navigate; s
       Object.keys(parsed.buildings).length > 0 ? t.pasteParts.buildings : null,
       Object.keys(parsed.research).length > 0 ? t.pasteParts.research : null,
     ].filter((p): p is string => p !== null);
-    const target = parsed.targetId !== undefined ? view.empires[parsed.targetId] : undefined;
-    setState((s) => ({ ...s, enemy: next, siege: target?.siege ?? s.siege, sourceEventId: null }));
+    const target = knownTarget(parsed.targetId);
+    setState((s) => ({ ...s, enemy: next, siege: target?.siege ?? s.siege, sourceEventId: null, targetId: target?.id ?? null }));
     setMessage({ tone: 'warn', lines: [t.pasteText(parts.join(', ')), ...(parsed.raceConflict ? [t.raceConflict] : [])] });
   };
 
-  const changeRace = (race: RaceId) => {
-    // Schiffe der bisherigen Rasse passen nicht mehr
+  /** Schiffe, die zur Rasse passen (die anderer Rassen fallen weg) */
+  const shipsOfRace = (race: RaceId): ShipCounts => {
     const ships: ShipCounts = {};
     for (const id of getRaceShipTypes(race)) if ((enemy.ships[id] ?? 0) > 0) ships[id] = enemy.ships[id]!;
-    setEnemy({ race, ships });
+    return ships;
+  };
+  const changeRace = (race: RaceId) => {
+    const target = knownTarget(state.targetId ?? undefined);
+    setState((s) => ({
+      ...s,
+      enemy: { ...s.enemy, race, ships: shipsOfRace(race) },
+      sourceEventId: null,
+      // Ein Ziel anderer Rasse passt nicht mehr zur Eingabe
+      targetId: target && target.race === race ? target.id : null,
+    }));
+  };
+  const chooseTarget = (id: string) => {
+    const target = knownTarget(id === '' ? undefined : id);
+    if (!target) {
+      update({ targetId: null });
+      return;
+    }
+    setState((s) => ({ ...s, targetId: target.id, siege: target.siege, enemy: { ...s.enemy, race: target.race, ships: shipsOfRace(target.race) } }));
+  };
+  const targetOptions = Object.values(view.empires)
+    .filter((e) => e.id !== view.playerId)
+    .sort((a, b) => a.name.localeCompare(b.name));
+  const toAttack = () => {
+    if (state.targetId === null) return;
+    setAttackDraft(state.targetId, fleetShips);
+    navigate('galaxy', attackSub(state.targetId));
   };
 
   const enemyShipTypes = getRaceShipTypes(enemy.race).filter((id) => SHIPS[id].kind === 'combat' || SHIPS[id].defense > 0);
@@ -191,6 +223,17 @@ export function Calculator({ game, sub }: { game: GameApi; navigate: Navigate; s
 
         <div className="inline calc-fields">
           <label>
+            {t.target}{' '}
+            <select value={state.targetId ?? ''} onChange={(e) => chooseTarget(e.target.value)}>
+              <option value="">{t.targetNone}</option>
+              {targetOptions.map((e) => (
+                <option key={e.id} value={e.id}>
+                  {e.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
             {t.race}{' '}
             <select value={enemy.race} onChange={(e) => changeRace(e.target.value as RaceId)}>
               {RACE_IDS.map((r) => (
@@ -213,7 +256,7 @@ export function Calculator({ game, sub }: { game: GameApi; navigate: Navigate; s
               ))}
             </select>
           </label>
-          <button type="button" onClick={() => setState((s) => ({ ...s, enemy: emptyCombatProfile(s.enemy.race), siege: 'white', sourceEventId: null }))}>
+          <button type="button" onClick={() => setState((s) => ({ ...s, enemy: emptyCombatProfile(s.enemy.race), siege: 'white', sourceEventId: null, targetId: null }))}>
             {t.clearEnemy}
           </button>
         </div>
@@ -374,6 +417,13 @@ export function Calculator({ game, sub }: { game: GameApi; navigate: Navigate; s
             </table>
           </>
         )}
+        <div className="inline calc-to-attack">
+          <button type="button" className="primary" onClick={toAttack} disabled={state.targetId === null || !hasFleet}>
+            {t.toAttack}
+          </button>
+          {state.targetId === null && <span className="dim small">{t.toAttackNoTarget}</span>}
+          {state.targetId !== null && overHome && <span className="dim small">{t.toAttackCapped}</span>}
+        </div>
         <p className="dim small">{t.note(fmtPct(COMBAT_RANDOM_VARIANCE))}</p>
       </Panel>
     </div>

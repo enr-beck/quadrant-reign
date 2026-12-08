@@ -597,7 +597,7 @@ export const en: Messages = {
         body: (v: HelpValues) => [
           `An attack fleet takes ${v.travelTicks} ticks to reach its target and as long to return. Some races fly faster, and hyperdrive shortens this further.`,
           "On arrival your fleet fights the ships in the target's home sector and its base defense. Both sides vary slightly at random.",
-          'The combat calculator (#calculator) predicts an attack: take the opponent from a recon report – from the list, via “Copy report” or as selected report text – or enter race, quadrants, ships, research and facilities yourself. It shows the defense power, your chance to win, the expected losses and how many ships are missing for a certain victory. Your own bonuses are included automatically.',
+          'The combat calculator (#calculator) predicts an attack: take the opponent from a recon report – from the list, via “Copy report” or as selected report text – or enter race, quadrants, ships, research and facilities yourself. It shows the defense power, your chance to win, the expected losses and how many ships are missing for a certain victory. Your own bonuses are included automatically. With a target chosen, “Use in attack form” takes the fleet into the attack.',
           `A victory conquers ${v.conquestRate} of the target's quadrants. No empire drops below ${v.minQuadrants} quadrants. Both sides lose ships, the loser more. Races with recycling then receive credits from the wreckage.`,
         ],
       },
@@ -1118,6 +1118,7 @@ export const en: Messages = {
         title: 'Combat calculator',
         items: [
           added('New "Combat calculator" tab: it shows an opponent’s defense power and lets you try out how many and which of your ships you need to win – with the chance to win in percent, expected losses and conquered quadrants. Your own bonuses are included automatically.'),
+          added('With "Use in attack form" the fleet you tried goes straight into the attack on the chosen target.'),
           added('Take the opponent from one of your recon reports, paste a copied report (also one from other players in the chat) or enter race, quadrants, ships, research and facilities yourself.'),
           added('Recon reports now also show the target’s research and have the buttons "Copy report" and "Open in combat calculator".'),
         ],
@@ -1541,6 +1542,11 @@ export const en: Messages = {
     loaded: (name: string, tick: N) => `Applied: report on ${name} from tick ${tick}.`,
     loadedCode: 'Applied: copied report.',
     unknownEmpire: 'unknown empire',
+    target: 'Target',
+    targetNone: '– none in particular –',
+    toAttack: 'Use in attack form',
+    toAttackNoTarget: 'Choose a target to use the fleet.',
+    toAttackCapped: 'At most the ships at home are taken over.',
     race: 'Race',
     quadrants: 'Quadrants',
     siege: 'Attack status',

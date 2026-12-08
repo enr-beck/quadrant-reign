@@ -34,6 +34,8 @@ import {
 import { ActionButton, NumberInput, Panel } from '../components/ui';
 import { estimateDefense, estimateSpyDefense, latestIntel, reconReports } from '../game/intel';
 import { routeHash } from '../route';
+import { clearAttackDraft, parseAttackSub, peekAttackDraft } from '../game/attackDraft';
+import type { Navigate } from '../tabs';
 import type { GameApi } from '../game/useGame';
 import { reasonText, shipList } from '../game/text';
 import { useI18n } from '../i18n/I18nContext';
@@ -55,13 +57,23 @@ function SiegeBadge({ status }: { status: SiegeStatus }) {
   );
 }
 
-export function Galaxy({ game }: { game: GameApi }) {
+export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navigate; sub?: string }) {
   const i18n = useI18n();
   const { m, fmt, fmtPct } = i18n;
   const t = m.galaxy;
   const { view } = game;
   const { playerId, self: me } = view;
   const [selected, setSelected] = useState<{ target: EmpireId; mode: Mode } | null>(null);
+  // Aufruf über die Adresse (#galaxy/attack-<Ziel>, z. B. aus dem Kampfrechner): Angriffsformular öffnen
+  const attackTarget = parseAttackSub(sub);
+  useEffect(() => {
+    if (attackTarget !== null && view.empires[attackTarget] && attackTarget !== playerId) setSelected({ target: attackTarget, mode: 'attack' });
+    // nur beim Wechsel des Unterziels
+  }, [attackTarget]);
+  const close = () => {
+    setSelected(null);
+    if (sub !== undefined) navigate('galaxy');
+  };
 
   const ownScore = view.empires[playerId]?.score ?? 0;
   const corridor = getScoreCorridor(ownScore);
@@ -163,9 +175,9 @@ export function Galaxy({ game }: { game: GameApi }) {
         </p>
       </Panel>
 
-      {selected && selected.mode === 'spy' && <SpyPanel game={game} targetId={selected.target} onClose={() => setSelected(null)} />}
+      {selected && selected.mode === 'spy' && <SpyPanel game={game} targetId={selected.target} onClose={close} />}
       {selected && selected.mode === 'attack' && (
-        <AttackPanel game={game} targetId={selected.target} onClose={() => setSelected(null)} />
+        <AttackPanel key={selected.target} game={game} targetId={selected.target} onClose={close} />
       )}
 
       {blocked.length > 0 && (
@@ -327,7 +339,9 @@ function AttackPanel({ game, targetId, onClose }: { game: GameApi; targetId: Emp
   const { playerId, self: me } = view;
   const target = view.empires[targetId]!;
   const combatTypes = SHIP_TYPE_IDS.filter((id) => SHIPS[id].race === me.race && SHIPS[id].kind === 'combat');
-  const [selection, setSelection] = useState<Partial<Record<ShipTypeId, number>>>({});
+  // Flotte aus dem Kampfrechner übernehmen, falls eine für dieses Ziel bereitliegt
+  const [selection, setSelection] = useState<Partial<Record<ShipTypeId, number>>>(() => peekAttackDraft(targetId) ?? {});
+  useEffect(clearAttackDraft, []);
   const intel = latestIntel(view, targetId);
   // Sprungziel: das Feld des ersten Schiffstyps, von dem es Schiffe gibt (sonst das erste)
   const firstType = combatTypes.find((id) => (me.ships[id] ?? 0) > 0) ?? combatTypes[0];

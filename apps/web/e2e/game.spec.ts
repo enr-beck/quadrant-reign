@@ -814,6 +814,7 @@ test('Kampfrechner: Gegner aus Bericht, Einfügen von Code und Text, Flotte beme
   const defenseBefore = await defense.innerText();
 
   // Ohne eigene Schiffe noch kein Ergebnis; „+n“ macht den Sieg sicher
+  await page.getByRole('button', { name: 'Flotte leeren' }).click();
   await expect(page.getByText('Wähle eigene Schiffe, um die Siegchance zu sehen.')).toBeVisible();
   const fleet = page.locator('table.calc-fleet');
   await fleet.getByRole('spinbutton').first().fill('1');
@@ -833,16 +834,17 @@ test('Kampfrechner: Gegner aus Bericht, Einfügen von Code und Text, Flotte beme
   await page.getByRole('button', { name: 'Gegner leeren' }).click();
   await expect(enemyShips.getByRole('spinbutton').first()).toHaveValue('0');
   await page.getByPlaceholder(/Bericht oder markierten Berichtstext/).fill(`Aufklärung bei ${enemyName}\n${reportText}`);
-  await page.getByRole('button', { name: 'Übernehmen' }).click();
+  await page.getByRole('button', { name: 'Übernehmen', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('Aus dem Text übernommen: Rasse, Quadranten, Schiffe, Einrichtungen');
-  await expect(page.locator('.calc-fields select').first()).toHaveValue(enemyRace);
+  await expect(page.getByRole('combobox', { name: 'Rasse' })).toHaveValue(enemyRace);
+  await expect(page.getByRole('combobox', { name: 'Ziel' })).toHaveValue(session.state.empires[Object.keys(session.state.empires).find((id) => session.state.empires[id]!.name === enemyName)!]!.id);
   await expect(page.getByRole('spinbutton', { name: `Anzahl ${await page.locator('table.calc-enemy-ships td').first().innerText()}` })).toHaveValue('12');
   await expect(page.getByRole('spinbutton', { name: 'Verteidigungsgürtel (Stufe)' })).toHaveValue('0');
 
   // Austauschformat (z. B. aus dem Chat) einfügen
   await page.getByRole('button', { name: 'Gegner leeren' }).click();
   await page.getByPlaceholder(/Bericht oder markierten Berichtstext/).fill(`[12:00] Cap: schau mal [QR-INTEL v1 race=${enemyRace} q=77 b=scoutStation:7 s=${combat}:40 r=defenseBelt:2] danke`);
-  await page.getByRole('button', { name: 'Übernehmen' }).click();
+  await page.getByRole('button', { name: 'Übernehmen', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('Übernommen: kopierter Bericht.');
   await expect(enemyShips.getByRole('spinbutton').first()).toHaveValue('40');
   await expect(page.getByRole('spinbutton', { name: 'Verteidigungsgürtel (Stufe)' })).toHaveValue('2');
@@ -850,11 +852,29 @@ test('Kampfrechner: Gegner aus Bericht, Einfügen von Code und Text, Flotte beme
 
   // Unlesbares
   await page.getByPlaceholder(/Bericht oder markierten Berichtstext/).fill('nur Gerede');
-  await page.getByRole('button', { name: 'Übernehmen' }).click();
+  await page.getByRole('button', { name: 'Übernehmen', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('kein Aufklärungsbericht erkannt');
 
   // Stand bleibt beim Reiterwechsel erhalten
   await tab(page, 'Galaxie').click();
   await tab(page, 'Kampfrechner').click();
   await expect(enemyShips.getByRole('spinbutton').first()).toHaveValue('40');
+
+  // Flotte ins Angriffsformular übernehmen: erst mit Ziel möglich, höchstens die Schiffe daheim
+  const toAttack = page.getByRole('button', { name: 'Ins Angriffsformular übernehmen' });
+  await expect(toAttack).toBeDisabled();
+  await expect(page.getByText('Zum Übernehmen ein Ziel wählen.')).toBeVisible();
+  await page.getByRole('combobox', { name: 'Ziel' }).selectOption({ label: enemyName });
+  await expect(toAttack).toBeEnabled();
+  await page.getByRole('button', { name: 'Alle Schiffe daheim' }).click();
+  await fleet.getByRole('spinbutton', { name: 'Anzahl Linienkreuzer' }).fill('20');
+  await toAttack.click();
+  await expect(page).toHaveURL(/#galaxy\/attack-[\w-]+$/);
+  const attackPanel = page.locator('.panel', { hasText: `Angriff: ${enemyName}` });
+  await expect(attackPanel.getByRole('spinbutton', { name: 'Anzahl Linienkreuzer' })).toHaveValue('20');
+  await expect(attackPanel.getByRole('spinbutton', { name: 'Anzahl Patrouillenjäger' })).toHaveValue('0');
+  await page.screenshot({ path: 'e2e-screenshots/61-kampfrechner-angriff.png', fullPage: true });
+  // Schließen räumt die Adresse auf; erneutes Öffnen startet leer
+  await attackPanel.getByRole('button', { name: 'Schließen' }).click();
+  await expect(page).toHaveURL(/#galaxy$/);
 });

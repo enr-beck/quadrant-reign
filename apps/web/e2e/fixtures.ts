@@ -116,7 +116,8 @@ export function reconSession() {
   const me = s.playerId;
   const enemy = Object.keys(s.state.empires).find((id) => id !== me)!;
   let state = { ...s.state, tick: NEWBIE_PROTECTION_TICKS };
-  state = updateEmpire(state, me, (e) => ({ ...e, ships: { terranNightjar: 50 } }));
+  // 30 Linienkreuzer für den Kampfrechner (Übernahme ins Angriffsformular)
+  state = updateEmpire(state, me, (e) => ({ ...e, ships: { terranNightjar: 50, terranLineCruiser: 30 } }));
   const race = state.empires[enemy]!.race;
   const combat = SHIP_TYPE_IDS.find((id) => SHIPS[id].race === race && SHIPS[id].kind === 'combat')!;
   const spy = SHIP_TYPE_IDS.find((id) => SHIPS[id].race === race && SHIPS[id].kind === 'spy')!;

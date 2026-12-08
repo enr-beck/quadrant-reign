@@ -635,7 +635,7 @@ export const de = {
         body: (v: HelpValues) => [
           `Eine Angriffsflotte fliegt ${v.travelTicks} Ticks zum Ziel und genauso lange zurück. Manche Rassen fliegen schneller, der Hyperraumantrieb verkürzt das zusätzlich.`,
           'Beim Eintreffen kämpft deine Flotte gegen die Schiffe im Heimatsektor des Ziels und dessen Grundverteidigung. Beide Seiten schwanken leicht zufällig.',
-          'Der Kampfrechner (#calculator) sagt einen Angriff voraus: Übernimm den Gegner aus einem Aufklärungsbericht – aus der Liste, über „Bericht kopieren“ oder als markierten Berichtstext – oder gib Rasse, Quadranten, Schiffe, Forschung und Einrichtungen selbst ein. Er zeigt die Verteidigungskraft, deine Siegchance, die zu erwartenden Verluste und wie viele Schiffe für einen sicheren Sieg fehlen. Deine eigenen Boni rechnet er automatisch ein.',
+          'Der Kampfrechner (#calculator) sagt einen Angriff voraus: Übernimm den Gegner aus einem Aufklärungsbericht – aus der Liste, über „Bericht kopieren“ oder als markierten Berichtstext – oder gib Rasse, Quadranten, Schiffe, Forschung und Einrichtungen selbst ein. Er zeigt die Verteidigungskraft, deine Siegchance, die zu erwartenden Verluste und wie viele Schiffe für einen sicheren Sieg fehlen. Deine eigenen Boni rechnet er automatisch ein. Mit gewähltem Ziel übernimmt „Ins Angriffsformular übernehmen“ die Flotte in den Angriff.',
           `Ein Sieg erobert ${v.conquestRate} der Quadranten des Ziels. Kein Imperium fällt unter ${v.minQuadrants} Quadranten. Beide Seiten verlieren Schiffe, der Verlierer mehr. Rassen mit Recycling bekommen danach Credits aus den Trümmern.`,
         ],
       },
@@ -1156,6 +1156,7 @@ export const de = {
         title: 'Kampfrechner',
         items: [
           added('Neuer Reiter „Kampfrechner“: Er zeigt die Verteidigungskraft eines Gegners und probiert aus, wie viele und welche eigenen Schiffe du für einen Sieg brauchst – mit Siegchance in Prozent, erwarteten Verlusten und eroberten Quadranten. Deine eigenen Boni rechnet er automatisch ein.'),
+          added('Mit „Ins Angriffsformular übernehmen“ landet die ausprobierte Flotte direkt im Angriff auf das gewählte Ziel.'),
           added('Den Gegner übernimmst du aus einem deiner Aufklärungsberichte, fügst einen kopierten Bericht ein (auch von Mitspielern aus dem Chat) oder gibst Rasse, Quadranten, Schiffe, Forschung und Einrichtungen selbst ein.'),
           added('Aufklärungsberichte zeigen jetzt auch die Forschung des Ziels und haben die Knöpfe „Bericht kopieren“ und „Im Kampfrechner öffnen“.'),
         ],
@@ -1579,6 +1580,11 @@ export const de = {
     loaded: (name: string, tick: N) => `Übernommen: Bericht über ${name} aus Tick ${tick}.`,
     loadedCode: 'Übernommen: kopierter Bericht.',
     unknownEmpire: 'unbekanntes Imperium',
+    target: 'Ziel',
+    targetNone: '– kein bestimmtes –',
+    toAttack: 'Ins Angriffsformular übernehmen',
+    toAttackNoTarget: 'Zum Übernehmen ein Ziel wählen.',
+    toAttackCapped: 'Übernommen werden höchstens die Schiffe, die daheim sind.',
     race: 'Rasse',
     quadrants: 'Quadranten',
     siege: 'Angriffs-Status',
