@@ -18,11 +18,11 @@ import {
   WINNER_BASE_LOSS_RATE,
 } from './constants';
 import { ceilSafe, clamp, floorSafe, roundSafe } from './math';
-import { getFreeQuadrants, getScoutStationBonus } from './modifiers';
+import { getFreeQuadrants, getHangarShelter, getScoutStationBonus } from './modifiers';
 import { getSiegeLossFactor, getSiegeStatus, recordLostDefense } from './protection';
 import { nextFloat } from './rng';
 import { updateEmpire } from './state';
-import type { CombatReport, Empire, EmpireId, GameState, ShipCounts } from './types';
+import type { CombatReport, Empire, EmpireId, GameState, ShipCounts, ShipTypeId } from './types';
 
 // ---------------------------------------------------------------------------
 // Kampfkraft
@@ -126,6 +126,34 @@ export function applyCombatLosses(
   return { survivors, losses };
 }
 
+/**
+ * Untergrundhangars bewahren bis zu `shelter` verlorene Kampfschiffe vor der Zerstörung – die wertvollsten
+ * zuerst (Wert wie beim Recycling). Gibt das angepasste Ergebnis und die Zahl der geretteten Schiffe zurück.
+ */
+export function shelterLosses(
+  result: { survivors: ShipCounts; losses: ShipCounts },
+  shelter: number,
+): { survivors: ShipCounts; losses: ShipCounts; sheltered: number } {
+  let budget = Math.max(0, shelter);
+  if (budget === 0) return { ...result, sheltered: 0 };
+  const unitValue = (id: ShipTypeId) => getShipsValue({ [id]: 1 });
+  const lostTypes = SHIP_TYPE_IDS.filter((id) => (result.losses[id] ?? 0) > 0).sort((a, b) => unitValue(b) - unitValue(a));
+  const survivors: ShipCounts = { ...result.survivors };
+  const losses: ShipCounts = { ...result.losses };
+  let sheltered = 0;
+  for (const id of lostTypes) {
+    if (budget <= 0) break;
+    const saved = Math.min(budget, losses[id] ?? 0);
+    budget -= saved;
+    sheltered += saved;
+    survivors[id] = (survivors[id] ?? 0) + saved;
+    const left = (losses[id] ?? 0) - saved;
+    if (left > 0) losses[id] = left;
+    else delete losses[id];
+  }
+  return { survivors, losses, sheltered };
+}
+
 // ---------------------------------------------------------------------------
 // Eroberung
 // ---------------------------------------------------------------------------
@@ -227,7 +255,11 @@ export function resolveBattle(
     siegeFactor;
 
   const attackerResult = applyCombatLosses(fleetShips, attackerRate, attackerWon ? 'round' : 'ceil');
-  const defenderResult = applyCombatLosses(defender.ships, defenderRate, attackerWon ? 'ceil' : 'round');
+  // Untergrundhangars schützen Schiffe daheim – sie wirken nach allen anderen Faktoren
+  const defenderResult = shelterLosses(
+    applyCombatLosses(defender.ships, defenderRate, attackerWon ? 'ceil' : 'round'),
+    getHangarShelter(defender),
+  );
   const quadrantsConquered = attackerWon ? getConquestCount(attacker, defender, siegeFactor) : 0;
 
   const destroyedValue = getShipsValue(attackerResult.losses) + getShipsValue(defenderResult.losses);
@@ -257,6 +289,7 @@ export function resolveBattle(
       attackerLosses: attackerResult.losses,
       defenderLosses: defenderResult.losses,
       quadrantsConquered,
+      ...(defenderResult.sheltered > 0 ? { defenderSheltered: defenderResult.sheltered } : {}),
       ...(siege !== 'white' ? { defenderSiege: siege } : {}),
       ...(attackerRecycled > 0 ? { attackerRecycled } : {}),
       ...(defenderRecycled > 0 ? { defenderRecycled } : {}),

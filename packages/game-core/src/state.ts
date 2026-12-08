@@ -194,6 +194,7 @@ export function updateEmpire(
  * - 11 → 12: Der Markt (Phase 37: Angebote statt Systemkurs) startet leer, alte Handelsberichte entfallen.
  * - 12 → 13: Phase 38 – jedes Imperium beginnt ohne verlorene Verteidigungen (Angriffs-Status) und ohne
  *   gemerkte Spionageziele.
+ * - 13 → 14: Phase 40 – neue Einrichtungen (Nanitenfabrik, Ressourcenbunker, Untergrundhangar) mit Bestand 0.
  * Alles andere bleibt. Noch ältere Stände (vor Phase 32) werden verworfen; gibt dann null zurück.
  * Prüft nicht die übrige Struktur.
  */
@@ -201,6 +202,7 @@ export function migrateState(state: { version?: unknown; empires?: unknown }): G
   if (state.version === STATE_VERSION) return state as GameState;
   if (state.version === 11) return migrateState(migrateFrom11(state));
   if (state.version === 12) return migrateState(migrateFrom12(state));
+  if (state.version === 13) return migrateState(migrateFrom13(state));
   return null;
 }
 
@@ -220,4 +222,13 @@ function migrateFrom12(state: object): object {
   const empires: Record<EmpireId, Empire> = {};
   for (const [id, empire] of Object.entries(old.empires)) empires[id] = { ...empire, lostDefenseTicks: [], lastSpyTickByTarget: {} };
   return { ...old, version: 13, empires };
+}
+
+function migrateFrom13(state: object): object {
+  const old = state as { empires: Record<EmpireId, Empire> };
+  const empires: Record<EmpireId, Empire> = {};
+  for (const [id, empire] of Object.entries(old.empires)) {
+    empires[id] = { ...empire, buildings: { ...empire.buildings, naniteFactory: 0, resourceBunker: 0, undergroundHangar: 0 } };
+  }
+  return { ...old, version: 14, empires };
 }

@@ -35,6 +35,31 @@ export function attackedSession() {
 }
 
 /**
+ * Spielstand mit den Einrichtungen aus Phase 40 (10 Nanitenfabriken = 20 %, 2 Ressourcenbunker, 3 Untergrundhangars)
+ * und einem verlorenen Kampf als Verteidiger: Die Hangars haben Schiffe gerettet.
+ */
+export function hangarSession() {
+  const s = createSession({ playerName: 'E2E-Imperium', race: 'terran', opponents: 3, seed: 7 });
+  const me = s.playerId;
+  const enemy = Object.keys(s.state.empires).find((id) => id !== me)!;
+  let state = { ...s.state, tick: NEWBIE_PROTECTION_TICKS };
+  state = updateEmpire(state, me, (e) => ({
+    ...e,
+    ships: { terranEscortFrigate: 100 },
+    buildings: { ...e.buildings, spaceport: 5, titaniumMine: 5, naniteFactory: 10, resourceBunker: 2, undergroundHangar: 3 },
+  }));
+  const race = state.empires[enemy]!.race;
+  const shipType = SHIP_TYPE_IDS.filter((id) => SHIPS[id].race === race && SHIPS[id].kind === 'combat').at(-1)!;
+  state = updateEmpire(state, enemy, (e) => ({ ...e, ships: { [shipType]: 10 } }));
+  state = applyAction(state, { type: 'LAUNCH_ATTACK', empireId: enemy, targetId: me, ships: { [shipType]: 10 } });
+  // Die Flotte erst unterwegs verstärken, sonst wäre der Spieler zu klein (Punktekorridor) – so sicher ein Sieg
+  state = updateEmpire(state, enemy, (e) => ({ ...e, fleets: e.fleets.map((f) => ({ ...f, ships: { [shipType]: 200 } })) }));
+  const travel = getFleetTravelTicks(state.empires[enemy]!);
+  for (let i = 0; i < travel; i++) state = advanceTick(state);
+  return { session: { ...s, state }, enemyName: state.empires[enemy]!.name };
+}
+
+/**
  * Spielstand nach dem Anfängerschutz mit Angriffs-Status (Phase 38): Das erste KI-Imperium greift den Spieler an,
  * während dieser gelb ist (eine verlorene Verteidigung kurz vorher). Danach ist das zweite KI-Imperium rot,
  * das dritte gelb, das erste weiß.

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { E2E_PASSWORD, registerOnline } from './online-helpers';
-import { attackedSession, loadSession, marketSession, REWOUND_SEEN_MARKER, siegeSession } from './fixtures';
+import { attackedSession, hangarSession, loadSession, marketSession, REWOUND_SEEN_MARKER, siegeSession } from './fixtures';
 
 /**
  * Smartphone-Ansicht (Projekt „mobile“ in playwright.config.ts: Chromium mit Pixel-7-Profil, Touch).
@@ -147,6 +147,21 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await expect(page.locator('td[data-label="Angriffs-Status"]').first()).toBeVisible();
       await expectMobileLayout(page, width, 'Galaxie mit Angriffs-Status');
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-32-angriffs-status.png`, fullPage: true });
+    });
+
+    test('Neue Einrichtungen und Kampfbericht mit Hangars passen auf den Bildschirm', async ({ page }) => {
+      const { session, enemyName } = hangarSession();
+      await loadSession(page, session);
+      await tab(page, 'Quadranten').tap();
+      await expect(page.getByText('Bei Verteidigung: aktuell 12 Schiffe weniger Verluste')).toBeVisible();
+      await expectMobileLayout(page, width, 'Quadranten mit neuen Einrichtungen');
+      await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-40-neue-einrichtungen.png`);
+      await tab(page, 'Berichte').tap();
+      await page.getByRole('button', { name: 'Kampf', exact: true }).tap();
+      await page.getByRole('button', { name: new RegExp(enemyName) }).first().tap();
+      await expect(page.getByText('Durch Untergrundhangars gerettet')).toBeVisible();
+      await expectMobileLayout(page, width, 'Kampfbericht mit Hangars');
+      await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-41-kampfbericht-hangars.png`, fullPage: true });
     });
 
     test('Markt mit Angebotslisten passt auf den Bildschirm', async ({ page }) => {

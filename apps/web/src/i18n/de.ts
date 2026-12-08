@@ -27,6 +27,8 @@ export interface HelpValues {
   startQuadrants: N; startCredits: N; startTitanium: N;
   spaceportCredits: N; mineTitanium: N; dockCapacity: N; capacityPerQuadrant: N;
   scoutPerPercent: N; scoutMax: N; hallPerPercent: N; hallMax: N;
+  nanitePerPercent: N; naniteMax: N; nanitePercentPerTick: N; naniteTicksMax: N;
+  bunkerCredits: N; bunkerTitanium: N; hangarShips: N;
   annexBase: N; annexPerQuadrant: N; buildTicks: N;
   tier1Cost: N; tier1Ticks: N; tier2Cost: N; tier2Ticks: N; tier3Cost: N; tier3Ticks: N; researchGrowth: N;
   travelTicks: N; conquestRate: N; minQuadrants: N;
@@ -77,6 +79,9 @@ export const de = {
     dock: 'Dock',
     scoutStation: 'Späher-Station',
     constructionHall: 'Konstruktionshalle',
+    naniteFactory: 'Nanitenfabrik',
+    resourceBunker: 'Ressourcenbunker',
+    undergroundHangar: 'Untergrundhangar',
   } satisfies Record<BuildingId, string>,
 
   ships: {
@@ -583,6 +588,9 @@ export const de = {
           `Dock: +${v.dockCapacity} Schiffskapazität. Ohne Docks hast du ${v.capacityPerQuadrant} Plätze je Quadrant.`,
           `Späher-Station: +${v.scoutPerPercent} Angriff und Verteidigung je Prozent deiner Quadranten mit Späher-Stationen, höchstens +${v.scoutMax}.`,
           `Konstruktionshalle: −${v.hallPerPercent} Schiffskosten je Prozent deiner Quadranten mit Konstruktionshallen, höchstens −${v.hallMax}.`,
+          `Nanitenfabrik: −${v.nanitePerPercent} Kosten für Einrichtungen je Prozent deiner Quadranten mit Nanitenfabriken, höchstens −${v.naniteMax}. Je volle ${v.nanitePercentPerTick} % wird jede Einrichtung 1 Tick schneller fertig, höchstens ${v.naniteTicksMax} Ticks.`,
+          `Ressourcenbunker: Je Bunker sind ${v.bunkerCredits} Credits und ${v.bunkerTitanium} Titanium geschützt. Sonden sehen diesen Vorrat nicht, und Spione können ihn nicht stehlen.`,
+          `Untergrundhangar: Je Hangar verlierst du bei einer Verteidigung ${v.hangarShips} Kampfschiffe weniger, die wertvollsten zuerst. Für angreifende Flotten gilt das nicht.`,
           `Jede Einrichtung braucht ${v.buildTicks} Ticks Bauzeit. Kosten werden beim Auftrag abgezogen, der Quadrant ist ab dann belegt.`,
           'Abreißen gibt den Quadranten frei, erstattet aber keine Kosten.',
         ],
@@ -750,7 +758,10 @@ export const de = {
       dock: (n: N) => `+${n} Schiffskapazität`,
       scoutStation: (pct: string) => `Angriff/Verteidigung: aktuell ${pct}`,
       constructionHall: (pct: string) => `Schiffskosten: aktuell ${pct}`,
-    } satisfies Record<BuildingId, (v: string) => string>,
+      naniteFactory: (pct: string, ticks: N) => `Einrichtungen: aktuell ${pct} Kosten, −${ticks} Ticks Bauzeit`,
+      resourceBunker: (cr: N, ti: N) => `Geschützt: aktuell ${cr} Cr und ${ti} Ti`,
+      undergroundHangar: (n: N) => `Bei Verteidigung: aktuell ${n} Schiffe weniger Verluste`,
+    } satisfies Record<BuildingId, (...v: string[]) => string>,
     note: 'Pro Quadrant ist eine Einrichtung möglich. Kosten werden beim Auftrag sofort abgezogen; Abriss erstattet nichts.',
     annexTitle: 'Quadranten annektieren',
     annexCount: 'Anzahl Quadranten',
@@ -1137,6 +1148,15 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.40.0': {
+        title: 'Drei neue Einrichtungen',
+        items: [
+          added('Nanitenfabrik: Einrichtungen werden billiger (bis −20 %) und schneller fertig (bis −4 Ticks), je mehr deiner Quadranten Nanitenfabriken tragen.'),
+          added('Ressourcenbunker: Je Bunker sind 5.000 Credits und 1.500 Titanium vor fremden Sonden und Dieben sicher.'),
+          added('Untergrundhangar: Je Hangar verlierst du bei einer Verteidigung 4 Kampfschiffe weniger. Der Kampfbericht zeigt, wie viele gerettet wurden.'),
+          fixed('Die Bauzeit der Einrichtungen zeigt jetzt den echten Wert mit Rassenbonus und Nanitenfabriken.'),
+        ],
+      },
       '0.39.0': {
         title: 'Eigener Spielserver',
         items: [
@@ -1473,6 +1493,8 @@ export const de = {
     conquered: 'Eroberte Quadranten',
     attackerRecycled: 'Recycling Angreifer',
     defenderRecycled: 'Recycling Verteidiger',
+    defenderSheltered: 'Durch Untergrundhangars gerettet',
+    shelteredValue: (n: N) => `${n} Schiffe`,
     defenderSiege: 'Angriffs-Status Verteidiger',
     siegeValue: (pct: string) => `Verluste nur ${pct}`,
     creditsValue: (cr: N) => `${cr} Credits`,

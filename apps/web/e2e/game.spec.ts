@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { loadSession, marketSession, siegeSession } from './fixtures';
+import { hangarSession, loadSession, marketSession, siegeSession } from './fixtures';
 
 /** Startet ein neues Spiel mit festem Seed (reproduzierbar). */
 async function startGame(page: Page, race = 'Drakoniden', seed = '7') {
@@ -613,6 +613,28 @@ test('Galaxie: Angriffs-Status je Imperium, eigener Status und Kampfbericht', as
   await expect(row).toContainText('Gelb');
   await expect(row).toContainText('Verluste nur 50 %');
   await page.screenshot({ path: 'e2e-screenshots/16-kampfbericht-angriffs-status.png', fullPage: true });
+});
+
+test('Neue Einrichtungen: Wirkung in Quadranten, Hilfe und Kampfbericht mit Untergrundhangars', async ({ page }) => {
+  const { session, enemyName } = hangarSession();
+  await loadSession(page, session);
+  await tab(page, 'Quadranten').click();
+  const effect = (name: string) => page.getByRole('row', { name: new RegExp(name) });
+  await expect(effect('Nanitenfabrik')).toContainText(/Einrichtungen: aktuell −20\s?% Kosten, −4 Ticks Bauzeit/);
+  await expect(effect('Ressourcenbunker')).toContainText(/Geschützt: aktuell [\d.]+ Cr und 3\.000 Ti/);
+  await expect(effect('Untergrundhangar')).toContainText('Bei Verteidigung: aktuell 12 Schiffe weniger Verluste');
+  // Bauzeit: 20 Ticks − 5 (Terraner) − 4 (Nanitenfabriken)
+  await expect(effect('Weltraumhafen').locator('td[data-label="Bauzeit"]')).toHaveText('11 T');
+  await page.screenshot({ path: 'e2e-screenshots/40-neue-einrichtungen.png', fullPage: true });
+
+  await tab(page, 'Hilfe').click();
+  await expect(page.getByText(/Ressourcenbunker: Je Bunker sind 5\.000 Credits und 1\.500 Titanium geschützt/)).toBeVisible();
+
+  await tab(page, 'Berichte').click();
+  await page.getByRole('button', { name: 'Kampf', exact: true }).click();
+  await page.getByRole('button', { name: new RegExp(enemyName) }).first().click();
+  await expect(page.getByRole('row', { name: /Durch Untergrundhangars gerettet/ })).toContainText('12 Schiffe');
+  await page.screenshot({ path: 'e2e-screenshots/41-kampfbericht-hangars.png', fullPage: true });
 });
 
 test('Anfängerschutz vorzeitig beenden: Rückfrage, dann sofort Ziele', async ({ page }) => {

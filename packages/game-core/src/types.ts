@@ -21,7 +21,10 @@ export type BuildingId =
   | 'titaniumMine'
   | 'dock'
   | 'scoutStation'
-  | 'constructionHall';
+  | 'constructionHall'
+  | 'naniteFactory'
+  | 'resourceBunker'
+  | 'undergroundHangar';
 
 export type ResearchId =
   | 'weaponTech'
@@ -455,7 +458,7 @@ export interface MarketView {
 }
 
 export interface GameState {
-  version: 13;
+  version: 14;
   tick: number;
   rng: RngState;
   empires: Record<EmpireId, Empire>;
@@ -553,6 +556,8 @@ export interface CombatReport {
   attackerLosses: ShipCounts;
   defenderLosses: ShipCounts;
   quadrantsConquered: number;
+  /** Kampfschiffe des Verteidigers, die Untergrundhangars vor der Zerstörung bewahrt haben, nur wenn > 0 */
+  defenderSheltered?: number;
   /** Angriffs-Status des Verteidigers vor dem Kampf, nur wenn er die Verluste gesenkt hat (gelb/rot) */
   defenderSiege?: Exclude<SiegeStatus, 'white'>;
   /** Credits aus Recycling (Rassenbonus), nur wenn > 0 */

@@ -15,7 +15,14 @@ import {
   MIN_BUILD_TICKS,
   MIN_SHIP_BUILD_TICKS,
   MINE_TITANIUM_PER_TICK,
+  NANITE_FACTORY_DISCOUNT_MAX,
+  NANITE_FACTORY_DISCOUNT_PER_PERCENT,
+  NANITE_FACTORY_PERCENT_PER_TICK,
+  NANITE_FACTORY_TICKS_MAX,
   RACES,
+  RESOURCE_BUNKER_CREDITS,
+  RESOURCE_BUNKER_TITANIUM,
+  UNDERGROUND_HANGAR_SHIPS,
   RESEARCH,
   SCOUT_STATION_BONUS_MAX,
   SCOUT_STATION_BONUS_PER_PERCENT,
@@ -81,9 +88,48 @@ export function getConstructionHallDiscount(empire: Empire): number {
   );
 }
 
+/** Kostenrabatt auf Einrichtungen durch Nanitenfabriken (0 … 0,2). */
+export function getNaniteFactoryDiscount(empire: Empire): number {
+  return Math.min(
+    getBuildingPercent(empire, 'naniteFactory') * NANITE_FACTORY_DISCOUNT_PER_PERCENT,
+    NANITE_FACTORY_DISCOUNT_MAX,
+  );
+}
+
+/** Ticks, um die Nanitenfabriken die Bauzeit von Einrichtungen verkürzen: je volle 5 % einer, höchstens 4. */
+export function getNaniteFactoryTicks(empire: Empire): number {
+  return Math.min(
+    floorSafe(getBuildingPercent(empire, 'naniteFactory') / NANITE_FACTORY_PERCENT_PER_TICK),
+    NANITE_FACTORY_TICKS_MAX,
+  );
+}
+
+/** Vorrat, den Ressourcenbunker vor Sonden und Diebstahl schützen (höchstens der vorhandene Vorrat). */
+export function getBunkerProtection(empire: Empire): Resources {
+  const bunkers = empire.buildings.resourceBunker;
+  return {
+    credits: Math.min(empire.resources.credits, bunkers * RESOURCE_BUNKER_CREDITS),
+    titanium: Math.min(empire.resources.titanium, bunkers * RESOURCE_BUNKER_TITANIUM),
+  };
+}
+
+/** Vorrat außerhalb der Ressourcenbunker – nur dieser ist für Sonden sichtbar und kann gestohlen werden. */
+export function getExposedResources(empire: Empire): Resources {
+  const protectedRes = getBunkerProtection(empire);
+  return {
+    credits: Math.max(0, empire.resources.credits - protectedRes.credits),
+    titanium: Math.max(0, empire.resources.titanium - protectedRes.titanium),
+  };
+}
+
+/** Kampfschiffe, die Untergrundhangars bei der Verteidigung vor der Zerstörung bewahren können. */
+export function getHangarShelter(empire: Empire): number {
+  return empire.buildings.undergroundHangar * UNDERGROUND_HANGAR_SHIPS;
+}
+
 /**
  * Anzahl einer Prozent-Einrichtung, ab der ihr Bonus beim aktuellen Quadrantenstand voll ist (jede weitere
- * bringt nichts). `null` für Einrichtungen, deren Wirkung je Stück zählt (Raumhafen, Mine, Dock).
+ * bringt nichts). `null` für Einrichtungen, deren Wirkung je Stück zählt (Raumhafen, Mine, Dock, Bunker, Hangar).
  */
 export function getBuildingEffectCap(empire: Empire, building: BuildingId): number | null {
   const maxPercent =
@@ -91,7 +137,9 @@ export function getBuildingEffectCap(empire: Empire, building: BuildingId): numb
       ? SCOUT_STATION_BONUS_MAX / SCOUT_STATION_BONUS_PER_PERCENT
       : building === 'constructionHall'
         ? CONSTRUCTION_HALL_DISCOUNT_MAX / CONSTRUCTION_HALL_DISCOUNT_PER_PERCENT
-        : null;
+        : building === 'naniteFactory'
+          ? NANITE_FACTORY_DISCOUNT_MAX / NANITE_FACTORY_DISCOUNT_PER_PERCENT
+          : null;
   return maxPercent === null ? null : ceilSafe((maxPercent / 100) * empire.quadrants);
 }
 
@@ -129,9 +177,12 @@ export function getFleetTravelTicks(empire: Empire): number {
   return Math.max(MIN_FLEET_TRAVEL_TICKS, FLEET_TRAVEL_TICKS + RACES[empire.race].modifiers.travelTicks - reduction);
 }
 
-/** Bauzeit einer Einrichtung für das Imperium (Rassenbonus). */
+/** Bauzeit einer Einrichtung für das Imperium (Rassenbonus und Nanitenfabriken). */
 export function getBuildingTicks(empire: Empire, building: BuildingId): number {
-  return Math.max(MIN_BUILD_TICKS, BUILDINGS[building].buildTicks + RACES[empire.race].modifiers.buildingTicks);
+  return Math.max(
+    MIN_BUILD_TICKS,
+    BUILDINGS[building].buildTicks + RACES[empire.race].modifiers.buildingTicks - getNaniteFactoryTicks(empire),
+  );
 }
 
 /** Dauer eines Quadrantenkaufs für das Imperium (Rassenbonus wie bei Einrichtungen). */
@@ -143,10 +194,10 @@ export function getAnnexTicks(empire: Empire): number {
 // Gebäude
 // ---------------------------------------------------------------------------
 
-/** Kosten von `count` Einrichtungen: Stückpreis mit Rassenmodifikator (aufgerundet) × Anzahl. */
+/** Kosten von `count` Einrichtungen: Stückpreis mit Rassen- und Nanitenrabatt (aufgerundet) × Anzahl. */
 export function getBuildingCost(empire: Empire, building: BuildingId, count: number): Resources {
   const def = BUILDINGS[building];
-  const factor = 1 + RACES[empire.race].modifiers.buildingCost;
+  const factor = (1 + RACES[empire.race].modifiers.buildingCost) * (1 - getNaniteFactoryDiscount(empire));
   return { credits: ceilSafe(def.costCredits * factor) * count, titanium: ceilSafe(def.costTitanium * factor) * count };
 }
 

@@ -22,7 +22,7 @@ import type {
   SpyMission,
 } from './types';
 
-export const STATE_VERSION = 13;
+export const STATE_VERSION = 14;
 
 /** Standard-Bauzeit in Ticks für jede Einrichtung, jedes Schiff und jeden Quadrantenkauf (Phase 31). */
 export const STANDARD_BUILD_TICKS = 20;
@@ -43,6 +43,9 @@ export const STARTING_BUILDINGS: Readonly<Record<BuildingId, number>> = {
   dock: 0,
   scoutStation: 0,
   constructionHall: 0,
+  naniteFactory: 0,
+  resourceBunker: 0,
+  undergroundHangar: 0,
 };
 
 // ---------------------------------------------------------------------------
@@ -155,6 +158,24 @@ export const BUILDINGS: Readonly<Record<BuildingId, BuildingDef>> = {
     costTitanium: 500,
     buildTicks: STANDARD_BUILD_TICKS,
   },
+  naniteFactory: {
+    id: 'naniteFactory',
+    costCredits: 3_000,
+    costTitanium: 500,
+    buildTicks: STANDARD_BUILD_TICKS,
+  },
+  resourceBunker: {
+    id: 'resourceBunker',
+    costCredits: 2_000,
+    costTitanium: 400,
+    buildTicks: STANDARD_BUILD_TICKS,
+  },
+  undergroundHangar: {
+    id: 'undergroundHangar',
+    costCredits: 2_500,
+    costTitanium: 600,
+    buildTicks: STANDARD_BUILD_TICKS,
+  },
 };
 
 /** Maximal eine Einrichtung pro Quadrant. */
@@ -171,6 +192,20 @@ export const SCOUT_STATION_BONUS_MAX = 0.4;
 /** Konstruktionshalle: −2,5 % Schiffskosten pro % bebauter Quadranten, max. −50 %. */
 export const CONSTRUCTION_HALL_DISCOUNT_PER_PERCENT = 0.025;
 export const CONSTRUCTION_HALL_DISCOUNT_MAX = 0.5;
+
+/** Nanitenfabrik: −1 % Kosten für Einrichtungen pro % bebauter Quadranten, max. −20 %. */
+export const NANITE_FACTORY_DISCOUNT_PER_PERCENT = 0.01;
+export const NANITE_FACTORY_DISCOUNT_MAX = 0.2;
+/** Nanitenfabrik: −1 Tick Bauzeit für Einrichtungen je volle 5 % bebauter Quadranten, max. −4 Ticks. */
+export const NANITE_FACTORY_PERCENT_PER_TICK = 5;
+export const NANITE_FACTORY_TICKS_MAX = 4;
+
+/** Ressourcenbunker: so viele Credits und Titanium je Bunker sind vor Sonden und Diebstahl geschützt. */
+export const RESOURCE_BUNKER_CREDITS = 5_000;
+export const RESOURCE_BUNKER_TITANIUM = 1_500;
+
+/** Untergrundhangar: so viele Kampfschiffe je Hangar gehen bei der Verteidigung weniger verloren. */
+export const UNDERGROUND_HANGAR_SHIPS = 4;
 
 // ---------------------------------------------------------------------------
 // Quadranten & Kapazität
@@ -551,7 +586,7 @@ export const AI_SPY_TARGET_COOLDOWN_TICKS = 24;
 export const AI_SPY_MISSION_THRESHOLDS = { recon: 0.4, theft: 0.8 } as const;
 
 const BASE_AI_PROFILE: AiProfile = {
-  buildingMix: { spaceport: 0.3, titaniumMine: 0.3, dock: 0.1, scoutStation: 0.1, constructionHall: 0.2 },
+  buildingMix: { spaceport: 0.25, titaniumMine: 0.25, dock: 0.1, scoutStation: 0.1, constructionHall: 0.15, naniteFactory: 0.08, resourceBunker: 0.03, undergroundHangar: 0.04 },
   researchPriority: [
     'economicDevelopment',
     'weaponTech',
@@ -580,7 +615,7 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
   terran: BASE_AI_PROFILE,
   drakonid: {
     ...BASE_AI_PROFILE,
-    buildingMix: { spaceport: 0.3, titaniumMine: 0.3, dock: 0.1, scoutStation: 0.2, constructionHall: 0.1 },
+    buildingMix: { spaceport: 0.25, titaniumMine: 0.25, dock: 0.1, scoutStation: 0.15, constructionHall: 0.1, naniteFactory: 0.08, resourceBunker: 0.03, undergroundHangar: 0.04 },
     researchPriority: [
       'weaponTech', 'economicDevelopment', 'reinforcedShields', 'defenseBelt', 'deepDrilling',
       'hyperdrive', 'modularShipyards', 'extendedCapacity', 'colonialAdministration', 'defenseGrid', 'cloakingFields',
@@ -604,13 +639,13 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
   },
   collective: {
     ...BASE_AI_PROFILE,
-    buildingMix: { spaceport: 0.3, titaniumMine: 0.3, dock: 0.15, scoutStation: 0.05, constructionHall: 0.2 },
+    buildingMix: { spaceport: 0.25, titaniumMine: 0.25, dock: 0.15, scoutStation: 0.05, constructionHall: 0.15, naniteFactory: 0.08, resourceBunker: 0.03, undergroundHangar: 0.04 },
     fleetPowerPerQuadrant: 15,
   },
   // Starker Angriff, wenig Verluste, Schiffe nur aus Titanium: viele Minen, greifen oft an
   korund: {
     ...BASE_AI_PROFILE,
-    buildingMix: { spaceport: 0.2, titaniumMine: 0.45, dock: 0.1, scoutStation: 0.15, constructionHall: 0.1 },
+    buildingMix: { spaceport: 0.2, titaniumMine: 0.35, dock: 0.1, scoutStation: 0.15, constructionHall: 0.05, naniteFactory: 0.08, resourceBunker: 0.03, undergroundHangar: 0.04 },
     researchPriority: [
       'deepDrilling', 'weaponTech', 'economicDevelopment', 'reinforcedShields', 'defenseBelt', 'colonialAdministration',
       'extendedCapacity', 'modularShipyards', 'hyperdrive', 'defenseGrid', 'cloakingFields',
@@ -636,7 +671,7 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
   // Schnell im Bau und im Flug, Schiffe nur aus Titanium
   sylph: {
     ...BASE_AI_PROFILE,
-    buildingMix: { spaceport: 0.25, titaniumMine: 0.4, dock: 0.1, scoutStation: 0.1, constructionHall: 0.15 },
+    buildingMix: { spaceport: 0.2, titaniumMine: 0.35, dock: 0.1, scoutStation: 0.1, constructionHall: 0.1, naniteFactory: 0.08, resourceBunker: 0.03, undergroundHangar: 0.04 },
     spiesPerQuadrant: 0.3,
     spyChancePerTick: 0.25,
     attackChancePerTick: 0.2,
@@ -644,7 +679,7 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
   // Kaum Verluste, viel Eroberung: greifen oft und schon mit knappem Vorteil an
   chitari: {
     ...BASE_AI_PROFILE,
-    buildingMix: { spaceport: 0.3, titaniumMine: 0.3, dock: 0.15, scoutStation: 0.15, constructionHall: 0.1 },
+    buildingMix: { spaceport: 0.25, titaniumMine: 0.25, dock: 0.15, scoutStation: 0.1, constructionHall: 0.1, naniteFactory: 0.08, resourceBunker: 0.03, undergroundHangar: 0.04 },
     fleetPowerPerQuadrant: 18,
     shipBudgetShare: 0.6,
     attackChancePerTick: 0.25,
@@ -653,7 +688,7 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
   // Angriff und hohe gegnerische Verluste
   pyrarch: {
     ...BASE_AI_PROFILE,
-    buildingMix: { spaceport: 0.3, titaniumMine: 0.3, dock: 0.1, scoutStation: 0.2, constructionHall: 0.1 },
+    buildingMix: { spaceport: 0.25, titaniumMine: 0.25, dock: 0.1, scoutStation: 0.15, constructionHall: 0.1, naniteFactory: 0.08, resourceBunker: 0.03, undergroundHangar: 0.04 },
     fleetPowerPerQuadrant: 15,
     attackChancePerTick: 0.2,
     attackMargin: 1.2,

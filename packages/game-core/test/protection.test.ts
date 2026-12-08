@@ -29,7 +29,7 @@ describe('getEmpireScore', () => {
   it('gewichtet Quadranten, Gebäude und Schiffswerte', () => {
     const e = makeEmpire('terran', {
       quadrants: 50,
-      buildings: { spaceport: 10, titaniumMine: 5, dock: 0, scoutStation: 0, constructionHall: 0 },
+      buildings: { spaceport: 10, titaniumMine: 5, dock: 0, scoutStation: 0, constructionHall: 0, naniteFactory: 0, resourceBunker: 0, undergroundHangar: 0 },
       ships: { terranEscortFrigate: 2 }, // je 0 + 3
     });
     expect(getEmpireScore(e)).toBe(500 + 75 + 6 * 0.25);

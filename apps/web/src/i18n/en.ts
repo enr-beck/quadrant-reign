@@ -45,6 +45,9 @@ export const en: Messages = {
     dock: 'Dock',
     scoutStation: 'Scout Station',
     constructionHall: 'Construction Hall',
+    naniteFactory: 'Nanite Factory',
+    resourceBunker: 'Resource Bunker',
+    undergroundHangar: 'Underground Hangar',
   },
 
   ships: {
@@ -547,6 +550,9 @@ export const en: Messages = {
           `Dock: +${v.dockCapacity} ship capacity. Without docks you have ${v.capacityPerQuadrant} slots per quadrant.`,
           `Scout station: +${v.scoutPerPercent} attack and defense per percent of your quadrants with scout stations, up to +${v.scoutMax}.`,
           `Construction hall: −${v.hallPerPercent} ship cost per percent of your quadrants with construction halls, up to −${v.hallMax}.`,
+          `Nanite factory: −${v.nanitePerPercent} facility cost per percent of your quadrants with nanite factories, up to −${v.naniteMax}. Every full ${v.nanitePercentPerTick}% makes each facility finish 1 tick sooner, up to ${v.naniteTicksMax} ticks.`,
+          `Resource bunker: each bunker protects ${v.bunkerCredits} credits and ${v.bunkerTitanium} titanium. Probes cannot see these stocks and spies cannot steal them.`,
+          `Underground hangar: each hangar saves ${v.hangarShips} combat ships when you defend, the most valuable first. It does not apply to attacking fleets.`,
           `Every facility takes ${v.buildTicks} ticks to build. The cost is paid when you order it, and the quadrant is taken from then on.`,
           'Demolishing frees the quadrant but refunds nothing.',
         ],
@@ -714,6 +720,9 @@ export const en: Messages = {
       dock: (n: N) => `+${n} ship capacity`,
       scoutStation: (pct: string) => `Attack/defense: currently ${pct}`,
       constructionHall: (pct: string) => `Ship cost: currently ${pct}`,
+      naniteFactory: (pct: string, ticks: N) => `Facilities: currently ${pct} cost, −${ticks} ticks build time`,
+      resourceBunker: (cr: N, ti: N) => `Protected: currently ${cr} Cr and ${ti} Ti`,
+      undergroundHangar: (n: N) => `When defending: currently ${n} fewer ships lost`,
     },
     note: 'Each quadrant holds one facility. Costs are paid when ordering; demolishing refunds nothing.',
     annexTitle: 'Annex quadrants',
@@ -1101,6 +1110,15 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.40.0': {
+        title: 'Three new facilities',
+        items: [
+          added('Nanite factory: facilities get cheaper (up to −20%) and finish sooner (up to −4 ticks) the more of your quadrants hold nanite factories.'),
+          added('Resource bunker: each bunker keeps 5,000 credits and 1,500 titanium safe from enemy probes and thieves.'),
+          added('Underground hangar: each hangar saves 4 combat ships when you defend. The combat report shows how many were saved.'),
+          fixed('Facility build times now show the real value including race bonus and nanite factories.'),
+        ],
+      },
       '0.39.0': {
         title: 'Own game server',
         items: [
@@ -1437,6 +1455,8 @@ export const en: Messages = {
     conquered: 'Quadrants conquered',
     attackerRecycled: 'Attacker recycling',
     defenderRecycled: 'Defender recycling',
+    defenderSheltered: 'Saved by underground hangars',
+    shelteredValue: (n: N) => `${n} ships`,
     defenderSiege: 'Defender siege status',
     siegeValue: (pct: string) => `losses only ${pct}`,
     creditsValue: (cr: N) => `${cr} credits`,

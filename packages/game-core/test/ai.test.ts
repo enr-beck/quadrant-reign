@@ -127,17 +127,17 @@ describe('KI-Einzelentscheidungen', () => {
   });
 
   it('aiBuild plant Prozent-Einrichtungen höchstens bis zur Wirkungsgrenze, den Rest für die anderen', () => {
-    // Terraner: 20 % Hallen im Mix, ohne Docks würden es 22 % → gedeckelt auf die Grenze
+    // Terraner mit 25 % Hallen im Mix: ohne Docks würden es fast 28 % → gedeckelt auf die Grenze (20 %)
     const s = createInitialState({ seed: 1, players: [{ name: 'KI', race: 'terran', isAI: true }] });
     const e = s.empires[P]!;
     expect(aiDocksNeeded(e)).toBe(0);
-    const targets = aiBuildingTargets(e, profile);
+    const targets = aiBuildingTargets(e, { ...profile, buildingMix: { ...profile.buildingMix, spaceport: 0.2, titaniumMine: 0.2, constructionHall: 0.25 } });
     expect(targets.constructionHall).toBe(getBuildingEffectCap(e, 'constructionHall'));
     expect(BUILDING_IDS.reduce((acc, b) => acc + targets[b], 0)).toBeCloseTo(e.quadrants);
     // Raumhafen und Mine teilen sich den Überschuss im Verhältnis ihres Mix
     expect(targets.spaceport / targets.titaniumMine).toBeCloseTo(profile.buildingMix.spaceport / profile.buildingMix.titaniumMine);
     // Mix fast nur aus Hallen: Hallen bis zur Grenze, der Rest an die anderen
-    const hallHeavy = { ...profile, buildingMix: { spaceport: 0.05, titaniumMine: 0.05, dock: 0, scoutStation: 0, constructionHall: 0.9 } };
+    const hallHeavy = { ...profile, buildingMix: { spaceport: 0.05, titaniumMine: 0.05, dock: 0, scoutStation: 0, constructionHall: 0.9, naniteFactory: 0, resourceBunker: 0, undergroundHangar: 0 } };
     const heavy = aiBuildingTargets(e, hallHeavy);
     expect(heavy.constructionHall).toBe(getBuildingEffectCap(e, 'constructionHall'));
     expect(heavy.spaceport + heavy.titaniumMine).toBeCloseTo(e.quadrants - heavy.constructionHall);
@@ -148,6 +148,7 @@ describe('KI-Einzelentscheidungen', () => {
         const t = aiBuildingTargets(big, AI_PROFILES[race]);
         expect(t.constructionHall).toBeLessThanOrEqual(getBuildingEffectCap(big, 'constructionHall')!);
         expect(t.scoutStation).toBeLessThanOrEqual(getBuildingEffectCap(big, 'scoutStation')!);
+        expect(t.naniteFactory).toBeLessThanOrEqual(getBuildingEffectCap(big, 'naniteFactory')!);
       }
     }
   });

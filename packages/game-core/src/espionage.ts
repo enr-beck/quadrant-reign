@@ -22,6 +22,7 @@ import {
 } from './constants';
 import { appendEvents, type EventEntry } from './events';
 import { ceilSafe, clamp, floorSafe, roundSafe } from './math';
+import { getExposedResources } from './modifiers';
 import { nextFloat } from './rng';
 import { updateEmpire } from './state';
 import type {
@@ -96,12 +97,16 @@ export function getSpyLosses(empire: Empire, spies: number, success: boolean, ta
   return Math.min(spies, success ? roundSafe(spies * rate) : ceilSafe(spies * rate));
 }
 
-/** Beute eines erfolgreichen Diebstahls; der Rassenbonus des Diebs (theftAmount) erhöht Anteil und Obergrenzen. */
+/**
+ * Beute eines erfolgreichen Diebstahls; der Rassenbonus des Diebs (theftAmount) erhöht Anteil und Obergrenzen.
+ * Gestohlen wird nur aus dem Vorrat außerhalb der Ressourcenbunker.
+ */
 export function getTheftAmount(thief: Empire, target: Empire, spies: number): Resources {
   const factor = 1 + RACES[thief.race].modifiers.theftAmount;
+  const exposed = getExposedResources(target);
   return {
-    credits: Math.min(floorSafe(target.resources.credits * THEFT_RATE * factor), floorSafe(spies * THEFT_CREDITS_CAP_PER_SPY * factor)),
-    titanium: Math.min(floorSafe(target.resources.titanium * THEFT_RATE * factor), floorSafe(spies * THEFT_TITANIUM_CAP_PER_SPY * factor)),
+    credits: Math.min(floorSafe(exposed.credits * THEFT_RATE * factor), floorSafe(spies * THEFT_CREDITS_CAP_PER_SPY * factor), exposed.credits),
+    titanium: Math.min(floorSafe(exposed.titanium * THEFT_RATE * factor), floorSafe(spies * THEFT_TITANIUM_CAP_PER_SPY * factor), exposed.titanium),
   };
 }
 
@@ -124,7 +129,8 @@ export function getSabotageDamage(target: Empire, spies: number): ShipCounts {
 
 function snapshot(target: Empire): SpyIntel {
   return {
-    resources: { ...target.resources },
+    // Vorrat in Ressourcenbunkern sieht die Sonde nicht
+    resources: getExposedResources(target),
     quadrants: target.quadrants,
     buildings: { ...target.buildings },
     ships: { ...target.ships },

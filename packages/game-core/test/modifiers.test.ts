@@ -16,7 +16,7 @@ import { STARTING_BUILDINGS, SHIPS } from '../src/constants';
 import { makeEmpire } from './helpers';
 
 const buildings = (b: Partial<typeof STARTING_BUILDINGS>) => ({
-  spaceport: 0, titaniumMine: 0, dock: 0, scoutStation: 0, constructionHall: 0, ...b,
+  spaceport: 0, titaniumMine: 0, dock: 0, scoutStation: 0, constructionHall: 0, naniteFactory: 0, resourceBunker: 0, undergroundHangar: 0, ...b,
 });
 
 describe('Produktion', () => {

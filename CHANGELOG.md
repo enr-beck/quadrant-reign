@@ -4,6 +4,22 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.40.0] - 2026-12-08
+
+### Added
+- **Three new facilities** (phase 40):
+  - **Nanite factory:** −1% facility cost per percent of quadrants with nanite factories (up to −20%) and −1 tick facility build time per full 5% (up to −4 ticks). Stacks with the race bonuses; quadrant purchases are not affected.
+  - **Resource bunker:** each bunker protects 5,000 credits and 1,500 titanium. Probes do not see the protected stock (recon reports show only the unprotected part) and theft only takes from the unprotected part.
+  - **Underground hangar:** each hangar saves 4 combat ships of the defender's losses at home, the most valuable first, after all other factors (race, shields, attack status). Attacking fleets are not protected. The combat report shows how many ships the hangars saved.
+  - Costs: nanite factory 3,000 Cr / 500 kt, resource bunker 2,000 Cr / 400 kt, underground hangar 2,500 Cr / 600 kt; standard build time.
+  - The AI builds them too: every profile has shares for the three facilities, nanite factories only up to their effect cap. AI theft targets only count unprotected stock.
+
+### Changed
+- Save format version 14: existing games get the new facilities with 0 each. Protocol version 17.
+
+### Fixed
+- The quadrants view showed the base build time of facilities; it now shows the real one including race bonus and nanite factories (also used for the progress bar of running orders).
+
 ## [0.39.0] - 2026-12-08
 
 ### Added

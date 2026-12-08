@@ -40,7 +40,7 @@ describe('Schiffe je Rasse', () => {
   it('stimmt mit Kampf, Spionage und Werft überein (ohne Forschung und Einrichtungen)', () => {
     for (const id of SHIP_TYPE_IDS) {
       const def = SHIPS[id];
-      const e = makeEmpire(def.race, { quadrants: 0, buildings: { spaceport: 0, titaniumMine: 0, dock: 0, scoutStation: 0, constructionHall: 0 } });
+      const e = makeEmpire(def.race, { quadrants: 0, buildings: { spaceport: 0, titaniumMine: 0, dock: 0, scoutStation: 0, constructionHall: 0, naniteFactory: 0, resourceBunker: 0, undergroundHangar: 0 } });
       const stats = getRaceShipStats(id);
       expect(getShipCost(e, id, 1)).toEqual({ credits: stats.costCredits, titanium: stats.costTitanium });
       expect(getShipBuildTicks(e, id)).toBe(stats.buildTicks);

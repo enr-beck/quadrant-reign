@@ -334,6 +334,13 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 - Einrichtungsskript, systemd-Dienst, Releases mit Rollback, Backup vor jedem Deployment.
 - GitHub Actions deployt den Server bei Minor-Tags per SSH; die Weboberfläche verbindet sich fest mit dem Server (keine Serverwahl mehr).
 
+### Phase 40: Neue Einrichtungen – Nanitenfabrik, Ressourcenbunker, Untergrundhangar ✅ (abgeschlossen 2026-12-08)
+> Detailplan & Stand: [phase-40-buildings.md](phase-40-buildings.md). Wunsch des Users vom 2026-12-08.
+
+- Nanitenfabrik: günstigere und schnellere Einrichtungen (bis −20 % Kosten, −4 Ticks).
+- Ressourcenbunker: je Bunker 5.000 Credits und 1.500 Titanium vor Sonden und Diebstahl geschützt.
+- Untergrundhangar: je Hangar 4 Schiffe weniger Verluste bei der Verteidigung.
+
 ### Premium-Account (Monetarisierung) – noch ohne Phasennummer
 > Wird erst sehr spät umgesetzt, wenn alles andere passt und regelmäßig Spieler da sind. Die Phasennummer und die Plan-Datei `phase-<nr>-premium.md` kommen erst bei Beginn dazu (Entscheidung des Users vom 2026-12-07).
 

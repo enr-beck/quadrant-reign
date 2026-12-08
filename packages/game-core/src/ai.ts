@@ -40,6 +40,7 @@ import {
   getAnnexCost,
   getBuildingCost,
   getBuildingEffectCap,
+  getExposedResources,
   getCreditsPerTick,
   getFreeQuadrants,
   getPendingQuadrants,
@@ -400,9 +401,10 @@ function validTargets(state: GameState, id: EmpireId, check: typeof checkCanAtta
   return getSortedEmpireIds(state).filter((t) => t !== id && check(state, id, t).ok);
 }
 
-/** Vorrat eines Imperiums in Credits (Titanium zum Grundkurs). */
+/** Stehlbarer Vorrat eines Imperiums (außerhalb der Ressourcenbunker) in Credits, Titanium zum Grundkurs. */
 function stockValue(empire: Empire): number {
-  return empire.resources.credits + empire.resources.titanium * MARKET_BASE_PRICE;
+  const exposed = getExposedResources(empire);
+  return exposed.credits + exposed.titanium * MARKET_BASE_PRICE;
 }
 
 /** Hat irgendein KI-Imperium das Ziel in den letzten AI_SPY_TARGET_COOLDOWN_TICKS ausspioniert? */

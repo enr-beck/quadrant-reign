@@ -2,12 +2,16 @@ import { useState } from 'react';
 import {
   ANNEX_TICKS,
   BUILDING_IDS,
-  BUILDINGS,
   DOCK_SHIP_CAPACITY,
   getAnnexCost,
   getBuildingCost,
   getBuildingPercent,
+  getBuildingTicks,
+  getBunkerProtection,
   getConstructionHallDiscount,
+  getHangarShelter,
+  getNaniteFactoryDiscount,
+  getNaniteFactoryTicks,
   getFreeQuadrants,
   getScoutStationBonus,
   MINE_TITANIUM_PER_TICK,
@@ -36,6 +40,14 @@ function effectText({ m, fmt, fmtSignedPct }: I18n, id: BuildingId, e: Empire): 
       return t.scoutStation(fmtSignedPct(getScoutStationBonus(e)));
     case 'constructionHall':
       return t.constructionHall(fmtSignedPct(-getConstructionHallDiscount(e)));
+    case 'naniteFactory':
+      return t.naniteFactory(fmtSignedPct(-getNaniteFactoryDiscount(e)), fmt(getNaniteFactoryTicks(e)));
+    case 'resourceBunker': {
+      const p = getBunkerProtection(e);
+      return t.resourceBunker(fmt(p.credits), fmt(p.titanium));
+    }
+    case 'undergroundHangar':
+      return t.undergroundHangar(fmt(getHangarShelter(e)));
   }
 }
 
@@ -55,7 +67,7 @@ export function Quadrants({ game }: { game: GameApi }) {
     key: `${o.building}-${i}`,
     label: m.common.countOf(fmt(o.count), m.buildings[o.building]),
     ticksLeft: o.ticksLeft,
-    totalTicks: BUILDINGS[o.building].buildTicks,
+    totalTicks: getBuildingTicks(e, o.building),
   }));
 
   const annexing = e.annexQueue.map((o, i) => ({
@@ -99,7 +111,7 @@ export function Quadrants({ game }: { game: GameApi }) {
                   <td className="num" data-label={t.queued}>{queued(b) > 0 ? fmt(queued(b)) : '–'}</td>
                   <td className="num" data-label={t.share}>{fmtPct(getBuildingPercent(e, b) / 100)}</td>
                   <td data-label={t.costEach}><Cost cost={getBuildingCost(e, b, 1)} available={e.resources} /></td>
-                  <td className="num" data-label={t.buildTime}>{m.common.ticksShort(fmt(BUILDINGS[b].buildTicks))}</td>
+                  <td className="num" data-label={t.buildTime}>{m.common.ticksShort(fmt(getBuildingTicks(e, b)))}</td>
                   <td data-label={t.count}>
                     <CountInput
                       game={game}
