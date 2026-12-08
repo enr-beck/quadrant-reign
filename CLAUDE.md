@@ -26,6 +26,11 @@ Den vollständigen Fahrplan und alle Spielmechaniken findest du in `planning/pla
 - **Zentrales Balancing:** Alle Kosten, Bauzeiten, Produktionsraten, Rassenboni und Formelfaktoren gehören in `packages/game-core/src/constants.ts` – keine Magic Numbers in Reducer-, Tick- oder UI-Dateien. Nach Änderungen an Rassen oder Schiffen `npm run docs` ausführen (Tabellen in `docs/gameplay*.md`, ein Unit-Test prüft das).
 - **Validierung:** Jede Spieleraktion muss zuerst `validateAction(state, action)` durchlaufen (liefert `{ ok: true } | { ok: false, reason: string }`), bevor `applyAction()` den State ändert.
 
+## Entwicklungsumgebung (Learnings)
+- **Kein Python** auf dem Entwicklungsrechner (Windows; `python` öffnet nur den Microsoft-Store-Hinweis). Für Hilfsskripte Node verwenden (`node -e` bzw. `.mjs`-Datei), für Textänderungen die Edit-Werkzeuge oder `sed`.
+- Shell: Git Bash und PowerShell 5.1; Python-, Unix-only- oder PowerShell-7-Syntax nicht voraussetzen.
+- `npm install -w <workspace>` stürzt ab: Abhängigkeit direkt in die `package.json` des Workspaces eintragen und ein normales `npm install` im Wurzelverzeichnis ausführen.
+
 ## Verifikation & Arbeitsweise
 1. **Phasen einhalten:** Arbeite phasenweise gemäß `planning/plan.md`. Beginne keine Backend-/WebSocket- oder Auth-Implementierung, bevor Phase 1–3 lokal stabil und getestet sind.
    - **Eigene Plan-Datei pro Phase:** Vor Beginn einer Phase `planning/phase-<nr>-<kurzname>.md` anlegen mit zweistelliger Nummer (z. B. `phase-01-game-core.md`, `phase-24-accounts.md`) und in `planning/plan.md` bei der Phase verlinken. Sie enthält Scope, Entscheidungen und Arbeitspakete und wird während der Umsetzung fortlaufend gepflegt: Stand, Statuslog mit Typecheck-/Testergebnis, Implementierungsnotizen, offene Punkte.

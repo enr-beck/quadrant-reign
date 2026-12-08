@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { applyAction, validateAction, validateActionInView } from '../src/actions';
-import { aiTrade, runAiTurns } from '../src/ai';
+import { aiSellDiscount, aiTitaniumTarget, aiTrade, runAiTurns } from '../src/ai';
 import {
   AI_MARKET_BARGAIN_FACTOR,
   AI_MARKET_MAX_BUY_FACTOR,
@@ -363,7 +363,8 @@ describe('KI am Markt', () => {
   const profile = AI_PROFILES.terran;
   const ai = (credits: number, titanium: number): GameState =>
     updateEmpire(game(true), A, (e) => ({ ...e, resources: { credits, titanium } }));
-  const target = (s: GameState) => s.empires[A]!.quadrants * AI_TITANIUM_TARGET_PER_QUADRANT;
+  // Terraner ohne Forschung: Gleichgewichtspreis = Grundkurs, also Lagerziel ohne Preisfaktor
+  const target = (s: GameState) => aiTitaniumTarget(s.empires[A]!, s.market.referencePrice);
 
   it('stellt bei Mangel ein Kaufgesuch nahe am Durchschnittspreis, höchstens bis zum Ziel', () => {
     const s = ai(1_000_000, 0);
@@ -382,7 +383,7 @@ describe('KI am Markt', () => {
     expect(next.market.orders).toEqual([expect.objectContaining({ empireId: A, side: 'buy' })]);
   });
 
-  it('kauft nie teurer als AI_MARKET_MAX_BUY_FACTOR × Grundkurs', () => {
+  it('kauft nie teurer als AI_MARKET_MAX_BUY_FACTOR × eigener Gleichgewichtspreis', () => {
     let s = ai(1_000_000, 0);
     s = { ...s, market: { ...s.market, referencePrice: MARKET_BASE_PRICE * 2 } };
     const [o] = aiTrade(s, A, profile).market.orders;
@@ -393,8 +394,10 @@ describe('KI am Markt', () => {
     const t = target(ai(0, 0));
     const surplus = t * (AI_TITANIUM_SELL_ABOVE + 1);
     const next = aiTrade(ai(0, surplus), A, profile);
+    const discount = aiSellDiscount(profile, surplus, t);
+    expect(discount).toBeGreaterThan(profile.marketMargin);
     expect(next.market.orders).toEqual([
-      expect.objectContaining({ side: 'sell', remaining: surplus - t * AI_TITANIUM_SELL_DOWN_TO, priceCents: Math.ceil(MARKET_BASE_PRICE * (1 - profile.marketMargin) * 100) }),
+      expect.objectContaining({ side: 'sell', remaining: surplus - t * AI_TITANIUM_SELL_DOWN_TO, priceCents: Math.ceil(MARKET_BASE_PRICE * (1 - discount) * 100) }),
     ]);
   });
 

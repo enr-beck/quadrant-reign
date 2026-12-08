@@ -52,20 +52,39 @@ export function getBuildingPercent(empire: Empire, building: BuildingId): number
 // Produktion
 // ---------------------------------------------------------------------------
 
-export function getCreditsPerTick(empire: Empire): number {
-  const multiplier =
+/** Faktor auf die Credits-Produktion: Rassenbonus + Wirtschaftsentwicklung. */
+export function getCreditsMultiplier(empire: Empire): number {
+  return (
     1 +
     RACES[empire.race].modifiers.creditsProduction +
-    RESEARCH.economicDevelopment.effectPerLevel * empire.research.economicDevelopment;
-  return floorSafe(empire.buildings.spaceport * SPACEPORT_CREDITS_PER_TICK * multiplier);
+    RESEARCH.economicDevelopment.effectPerLevel * empire.research.economicDevelopment
+  );
+}
+
+/** Faktor auf die Titanium-Produktion: Rassenbonus + Tiefenbohrung. */
+export function getTitaniumMultiplier(empire: Empire): number {
+  return (
+    1 +
+    RACES[empire.race].modifiers.titaniumProduction +
+    RESEARCH.deepDrilling.effectPerLevel * empire.research.deepDrilling
+  );
+}
+
+export function getCreditsPerTick(empire: Empire): number {
+  return floorSafe(empire.buildings.spaceport * SPACEPORT_CREDITS_PER_TICK * getCreditsMultiplier(empire));
 }
 
 export function getTitaniumPerTick(empire: Empire): number {
-  const multiplier =
-    1 +
-    RACES[empire.race].modifiers.titaniumProduction +
-    RESEARCH.deepDrilling.effectPerLevel * empire.research.deepDrilling;
-  return floorSafe(empire.buildings.titaniumMine * MINE_TITANIUM_PER_TICK * multiplier);
+  return floorSafe(empire.buildings.titaniumMine * MINE_TITANIUM_PER_TICK * getTitaniumMultiplier(empire));
+}
+
+/**
+ * Titaniumpreis (Credits je Titanium), bei dem ein Raumhafen und eine Mine dieses Imperiums gleich viel
+ * einbringen (Rasse und Forschung eingerechnet). Darunter lohnt es sich, Credits zu erzeugen und Titanium
+ * zu kaufen; darüber, selbst zu fördern.
+ */
+export function getTitaniumBreakEvenPrice(empire: Empire): number {
+  return (SPACEPORT_CREDITS_PER_TICK * getCreditsMultiplier(empire)) / (MINE_TITANIUM_PER_TICK * getTitaniumMultiplier(empire));
 }
 
 // ---------------------------------------------------------------------------

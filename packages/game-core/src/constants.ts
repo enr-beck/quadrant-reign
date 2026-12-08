@@ -558,13 +558,39 @@ export const AI_TITANIUM_SELL_DOWN_TO = 1.5;
 /** Anteil der verfügbaren Credits, den die KI höchstens für Titanium ausgibt. */
 export const AI_MARKET_BUDGET_SHARE = 0.3;
 /**
- * Die KI bewertet Titanium mit dem Grundkurs: Sie kauft höchstens bis MAX × Grundkurs und
- * verkauft nicht unter MIN × Grundkurs. Das hält den Durchschnittspreis in ihrer Nähe.
+ * Die KI kauft höchstens bis zu diesem Vielfachen ihres Gleichgewichtspreises (getTitaniumBreakEvenPrice):
+ * Noch teurer lohnt sich Kaufen nicht, weil eigene Minen günstiger fördern (Phase 41).
  */
 export const AI_MARKET_MAX_BUY_FACTOR = 1.25;
-export const AI_MARKET_MIN_SELL_FACTOR = 0.9;
-/** Schnäppchen: Verkaufsangebote bis zu diesem Vielfachen des Grundkurses kauft die KI auch ohne Mangel. */
+/**
+ * Verkaufsrabatt der KI auf den Durchschnittspreis (Phase 41): marketMargin des Profils plus dieser Anteil je
+ * Vielfachem des Ziels über AI_TITANIUM_SELL_ABOVE, höchstens AI_SELL_MAX_DISCOUNT (Preisband gilt zusätzlich).
+ */
+export const AI_SELL_DISCOUNT_PER_SURPLUS = 0.15;
+export const AI_SELL_MAX_DISCOUNT = 0.3;
+/**
+ * Die KI verkauft nie unter diesem Vielfachen ihres Gleichgewichtspreises. Ohne diese Grenze fällt der Preis in
+ * reinen KI-Partien immer weiter, weil KIs mehr fördern als verbrauchen (Langzeitsimulation Phase 41).
+ */
+export const AI_MARKET_MIN_SELL_FACTOR = 0.5;
+/** Schnäppchen: Verkaufsangebote bis zu diesem Vielfachen von min(Durchschnittspreis, Gleichgewichtspreis) kauft die KI auch ohne Mangel. */
 export const AI_MARKET_BARGAIN_FACTOR = 0.8;
+/**
+ * Gebäude-Mix nach Preis (Phase 41): Der Minen-Anteil des Profils wird mit
+ * 1 + SLOPE × (Durchschnittspreis / Gleichgewichtspreis − 1) multipliziert, begrenzt auf MIN … MAX;
+ * der Raumhafen-Anteil gleicht aus (Summe beider bleibt). Mit SLOPE 2 baut die KI bei halbem
+ * Gleichgewichtspreis keine neuen Minen mehr.
+ */
+export const AI_MIX_PRICE_SLOPE = 2;
+export const AI_MIX_FACTOR_MIN = 0;
+export const AI_MIX_FACTOR_MAX = 1.5;
+/**
+ * Lagerziel nach Preis (Phase 41): AI_TITANIUM_TARGET_PER_QUADRANT wird mit
+ * (Gleichgewichtspreis / Durchschnittspreis) ^ ELASTICITY multipliziert, begrenzt auf MIN … MAX.
+ */
+export const AI_TARGET_PRICE_ELASTICITY = 1;
+export const AI_TARGET_FACTOR_MIN = 0.5;
+export const AI_TARGET_FACTOR_MAX = 2;
 /** Eigene Angebote, die älter sind, zieht die KI zurück und stellt sie bei Bedarf zum aktuellen Preis neu ein. */
 export const AI_MARKET_ORDER_MAX_AGE_TICKS = 120;
 /** Anteil der eigenen Spionageschiffe, die die KI auf eine Mission schickt. */

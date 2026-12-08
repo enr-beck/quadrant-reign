@@ -16,6 +16,14 @@ import {
   AI_MARKET_ORDER_MAX_AGE_TICKS,
   AI_DOCK_FREE_CAPACITY_SHARE,
   AI_MAX_BUILD_ORDERS_PER_TURN,
+  AI_MIX_FACTOR_MAX,
+  AI_MIX_FACTOR_MIN,
+  AI_MIX_PRICE_SLOPE,
+  AI_SELL_DISCOUNT_PER_SURPLUS,
+  AI_SELL_MAX_DISCOUNT,
+  AI_TARGET_FACTOR_MAX,
+  AI_TARGET_FACTOR_MIN,
+  AI_TARGET_PRICE_ELASTICITY,
   AI_PROFILES,
   AI_RESEARCH_SAVING_TICKS,
   AI_SPY_MISSION_THRESHOLDS,
@@ -46,6 +54,7 @@ import {
   getPendingQuadrants,
   getShipCapacity,
   getShipCost,
+  getTitaniumBreakEvenPrice,
   getUsedCapacity,
 } from './modifiers';
 import { checkCanAttack, checkCanSpy, hasRevengeRight } from './protection';
@@ -170,13 +179,46 @@ export function aiDocksNeeded(empire: Empire): number {
 }
 
 /**
+ * Minenfaktor nach Preis (Phase 41): 1 + AI_MIX_PRICE_SLOPE × (Durchschnittspreis / eigener Gleichgewichtspreis − 1),
+ * begrenzt auf AI_MIX_FACTOR_MIN … AI_MIX_FACTOR_MAX. Über 1 lohnen Minen mehr als Raumhäfen.
+ */
+export function aiMineFactor(empire: Empire, referencePrice: number): number {
+  const ratio = referencePrice / getTitaniumBreakEvenPrice(empire);
+  return Math.min(AI_MIX_FACTOR_MAX, Math.max(AI_MIX_FACTOR_MIN, 1 + AI_MIX_PRICE_SLOPE * (ratio - 1)));
+}
+
+/** Mix des Profils mit preisabhängigem Minen-Anteil; der Raumhafen-Anteil gleicht aus (Summe beider bleibt). */
+export function aiPriceAdjustedMix(empire: Empire, profile: AiProfile, referencePrice: number): Record<BuildingId, number> {
+  const mix = profile.buildingMix;
+  const pair = mix.spaceport + mix.titaniumMine;
+  const titaniumMine = Math.min(pair, mix.titaniumMine * aiMineFactor(empire, referencePrice));
+  return { ...mix, titaniumMine, spaceport: pair - titaniumMine };
+}
+
+/**
+ * Titanium-Vorrat, den die KI anstrebt (Phase 41): AI_TITANIUM_TARGET_PER_QUADRANT je Quadrant, mal
+ * (eigener Gleichgewichtspreis / Durchschnittspreis) ^ AI_TARGET_PRICE_ELASTICITY, begrenzt auf
+ * AI_TARGET_FACTOR_MIN … AI_TARGET_FACTOR_MAX. Billiges Titanium legt sie auf Vorrat, teures verkauft sie früher.
+ */
+export function aiTitaniumTarget(empire: Empire, referencePrice: number): number {
+  const ratio = getTitaniumBreakEvenPrice(empire) / referencePrice;
+  const factor = Math.min(AI_TARGET_FACTOR_MAX, Math.max(AI_TARGET_FACTOR_MIN, ratio ** AI_TARGET_PRICE_ELASTICITY));
+  return empire.quadrants * AI_TITANIUM_TARGET_PER_QUADRANT * factor;
+}
+
+/**
  * Ziel-Anzahl je Einrichtung: Mix des Profils × Quadranten. Docks nur so viele, wie die Schiffskapazität
  * braucht (aiDocksNeeded, höchstens bis zum Mix-Anteil). Späher-Stationen und Konstruktionshallen höchstens
  * bis zu ihrer Wirkungsgrenze (getBuildingEffectCap). Was Docks und gedeckelte Einrichtungen übrig lassen,
- * bekommen die anderen Einrichtungen anteilig zu ihrem Mix.
+ * bekommen die anderen Einrichtungen anteilig zu ihrem Mix. Minen und Raumhäfen verschieben sich mit dem
+ * Titaniumpreis (aiPriceAdjustedMix); ohne Preis gilt der Mix des Profils.
  */
-export function aiBuildingTargets(empire: Empire, profile: AiProfile): Record<BuildingId, number> {
-  const mix = profile.buildingMix;
+export function aiBuildingTargets(
+  empire: Empire,
+  profile: AiProfile,
+  referencePrice: number = getTitaniumBreakEvenPrice(empire),
+): Record<BuildingId, number> {
+  const mix = aiPriceAdjustedMix(empire, profile, referencePrice);
   const docksHave = empire.buildings.dock + queuedBuildings(empire, 'dock');
   const dockTarget = Math.min(mix.dock * empire.quadrants, docksHave + aiDocksNeeded(empire));
   const targets = { dock: dockTarget } as Record<BuildingId, number>;
@@ -211,7 +253,7 @@ export function aiBuild(state: GameState, id: EmpireId, profile: AiProfile): Gam
     const e = empireOf(s, id);
     if (getFreeQuadrants(e) <= 0) break;
 
-    const targets = aiBuildingTargets(e, profile);
+    const targets = aiBuildingTargets(e, profile, s.market.referencePrice);
     let best: BuildingId | null = null;
     let bestDeficit = 0;
     for (const b of BUILDING_IDS) {
@@ -274,21 +316,29 @@ function aiCancelOrders(state: GameState, id: EmpireId, target: number): GameSta
   return s;
 }
 
+/** Verkaufsrabatt auf den Durchschnittspreis: marketMargin plus Aufschlag je Vielfachem des Ziels über der Verkaufsschwelle. */
+export function aiSellDiscount(profile: AiProfile, titanium: number, target: number): number {
+  const surplus = target > 0 ? Math.max(0, titanium / target - AI_TITANIUM_SELL_ABOVE) : 0;
+  return Math.min(AI_SELL_MAX_DISCOUNT, profile.marketMargin + AI_SELL_DISCOUNT_PER_SURPLUS * surplus);
+}
+
 /**
- * Handelt am Markt bei Mangel oder Überschuss an Titanium (Ziel: AI_TITANIUM_TARGET_PER_QUADRANT je Quadrant).
+ * Handelt am Markt bei Mangel oder Überschuss an Titanium (Ziel: aiTitaniumTarget, hängt vom Preis ab).
  * Unter der Hälfte des Ziels stellt sie ein Kaufgesuch bis zum Ziel (höchstens AI_MARKET_BUDGET_SHARE der
- * verfügbaren Credits), über AI_TITANIUM_SELL_ABOVE × Ziel ein Verkaufsangebot bis hinunter auf
- * AI_TITANIUM_SELL_DOWN_TO × Ziel. Preis: Durchschnittspreis ± marketMargin des Profils, aber nie teurer als
- * AI_MARKET_MAX_BUY_FACTOR bzw. billiger als AI_MARKET_MIN_SELL_FACTOR × Grundkurs. Passende fremde Angebote
- * nimmt die Order sofort an. Ohne Mangel kauft sie Schnäppchen (bis AI_MARKET_BARGAIN_FACTOR × Grundkurs).
+ * verfügbaren Credits) zum Durchschnittspreis + marketMargin, aber nie teurer als AI_MARKET_MAX_BUY_FACTOR ×
+ * eigener Gleichgewichtspreis. Über AI_TITANIUM_SELL_ABOVE × Ziel bietet sie bis hinunter auf
+ * AI_TITANIUM_SELL_DOWN_TO × Ziel an, mit einem Rabatt, der mit dem Überschuss wächst (aiSellDiscount).
+ * Alle Preise bleiben im Preisband. Passende fremde Angebote nimmt die Order sofort an. Ohne Mangel kauft sie
+ * Schnäppchen (bis AI_MARKET_BARGAIN_FACTOR × min(Durchschnittspreis, Gleichgewichtspreis)).
  * Je Seite hat sie höchstens ein offenes Angebot.
  */
 export function aiTrade(state: GameState, id: EmpireId, profile: AiProfile): GameState {
-  const target = empireOf(state, id).quadrants * AI_TITANIUM_TARGET_PER_QUADRANT;
+  const ref = state.market.referencePrice;
+  const target = aiTitaniumTarget(empireOf(state, id), ref);
   const s = aiCancelOrders(state, id, target);
   const e = empireOf(s, id);
   const titanium = e.resources.titanium;
-  const ref = s.market.referencePrice;
+  const breakEven = getTitaniumBreakEvenPrice(e);
   const band = getPriceBand(ref);
   const hasOrder = (side: TradeSide) => s.market.orders.some((o) => o.empireId === id && o.side === side);
   const budgetCount = (priceCents: number) =>
@@ -296,7 +346,7 @@ export function aiTrade(state: GameState, id: EmpireId, profile: AiProfile): Gam
 
   if (titanium < target / 2) {
     if (hasOrder('buy')) return s;
-    const priceCents = Math.min(floorSafe(Math.min(ref * (1 + profile.marketMargin), MARKET_BASE_PRICE * AI_MARKET_MAX_BUY_FACTOR) * 100), band.maxCents);
+    const priceCents = Math.min(floorSafe(Math.min(ref * (1 + profile.marketMargin), breakEven * AI_MARKET_MAX_BUY_FACTOR) * 100), band.maxCents);
     if (priceCents < band.minCents) return s;
     const count = Math.min(floorSafe(target - titanium), budgetCount(priceCents));
     if (count < MARKET_MIN_ORDER_TITANIUM) return s;
@@ -304,14 +354,15 @@ export function aiTrade(state: GameState, id: EmpireId, profile: AiProfile): Gam
   }
   if (titanium > target * AI_TITANIUM_SELL_ABOVE) {
     if (hasOrder('sell')) return s;
-    const priceCents = Math.max(ceilSafe(Math.max(ref * (1 - profile.marketMargin), MARKET_BASE_PRICE * AI_MARKET_MIN_SELL_FACTOR) * 100), band.minCents);
+    const lowest = breakEven * AI_MARKET_MIN_SELL_FACTOR;
+    const priceCents = Math.max(ceilSafe(Math.max(ref * (1 - aiSellDiscount(profile, titanium, target)), lowest) * 100), band.minCents);
     if (priceCents > band.maxCents) return s;
     const count = floorSafe(titanium - target * AI_TITANIUM_SELL_DOWN_TO);
     if (count < MARKET_MIN_ORDER_TITANIUM) return s;
     return tryApply(s, { type: 'PLACE_ORDER', empireId: id, side: 'sell', count, priceCents, keepRest: true });
   }
   // Schnäppchen: nur sofort Handelbares, kein eigenes Angebot
-  const limitCents = floorSafe(MARKET_BASE_PRICE * AI_MARKET_BARGAIN_FACTOR * 100);
+  const limitCents = floorSafe(Math.min(ref, breakEven) * AI_MARKET_BARGAIN_FACTOR * 100);
   if (titanium >= target * AI_TITANIUM_SELL_DOWN_TO || limitCents < band.minCents) return s;
   const book = sortOrders(s.market.orders.filter((o) => o.empireId !== id));
   const available = planOrder(book, 'buy', Number.MAX_SAFE_INTEGER, limitCents).titanium;

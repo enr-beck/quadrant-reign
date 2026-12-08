@@ -4,6 +4,17 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.41.0] - 2026-12-08
+
+### Changed
+- **AI market dynamics** (phase 41): the titanium price now follows supply and demand instead of never dropping below 3.60.
+  - Each empire has a **break-even price** (`getTitaniumBreakEvenPrice`): the titanium price at which one of its spaceports and one of its mines yield the same, including race bonuses, economic development and deep drilling (4.00 without bonuses). The production multipliers are shared with the tick (`getCreditsMultiplier`, `getTitaniumMultiplier`).
+  - **Building mix:** the AI's mine share is scaled by `1 + 2 × (price / break-even − 1)` (0 … 1.5); spaceports take the rest. Below half its break-even price the AI builds no new mines. Existing buildings are kept.
+  - **Titanium target:** scaled by `break-even / price` (0.5 … 2): cheap titanium is stocked up, expensive titanium is sold earlier. Bargain buys go up to 80% of min(price, break-even).
+  - **Selling:** the discount on the average price grows with the surplus (margin + 15% per target multiple above the sell threshold, at most 30%), but never below 50% of the AI's own break-even price. Without that floor a long AI-only simulation drove the price towards zero, because AIs mine more than they use.
+  - **Buying:** at most 1.25 × the AI's own break-even price (was 1.25 × base price).
+  - In a 20,000-tick AI-only simulation the price settles around 2.0 and mine construction stops; human trades move it from there.
+
 ## [0.40.1] - 2026-12-08
 
 ### Added

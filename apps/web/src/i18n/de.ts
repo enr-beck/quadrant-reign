@@ -1148,6 +1148,13 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.41.0': {
+        title: 'Lebendiger Titanium-Markt',
+        items: [
+          changed('Die KI hat keinen festen Mindestpreis für Titanium mehr: Je größer ihr Überschuss, desto billiger bietet sie an. Der Preis kann jetzt deutlich unter 3,60 fallen.'),
+          changed('Die KI richtet sich nach dem Preis: Ist Titanium billig, baut sie mehr Raumhäfen und kauft mehr ein; ist es teuer, baut sie mehr Minen. Rasse und Forschung (Wirtschaftsentwicklung, Tiefenbohrung) bestimmen, ab wann sich das für sie lohnt.'),
+        ],
+      },
       '0.40.1': {
         title: 'Alle Spione auf einmal',
         items: [

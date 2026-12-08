@@ -1110,6 +1110,13 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.41.0': {
+        title: 'A livelier titanium market',
+        items: [
+          changed('The AI no longer has a fixed minimum price for titanium: the bigger its surplus, the cheaper it sells. The price can now drop well below 3.60.'),
+          changed('The AI follows the price: when titanium is cheap it builds more spaceports and buys more; when it is expensive it builds more mines. Race and research (economic development, deep drilling) decide where that pays off for each AI.'),
+        ],
+      },
       '0.40.1': {
         title: 'All spies at once',
         items: [

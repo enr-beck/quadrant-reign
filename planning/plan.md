@@ -341,6 +341,12 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 - Ressourcenbunker: je Bunker 5.000 Credits und 1.500 Titanium vor Sonden und Diebstahl geschützt.
 - Untergrundhangar: je Hangar 4 Schiffe weniger Verluste bei der Verteidigung.
 
+### Phase 41: KI-Marktdynamik – Titaniumpreis mit Angebot und Nachfrage ✅ (abgeschlossen 2026-12-08)
+> Detailplan & Stand: [phase-41-ai-market.md](phase-41-ai-market.md). Wunsch des Users vom 2026-12-08.
+
+- Kein fester KI-Mindestpreis mehr; Verkaufsrabatt wächst mit dem Lagerüberschuss.
+- KI baut je nach Preis mehr Raumhäfen oder Minen und passt ihr Titanium-Lagerziel an – gemessen an ihrem eigenen Gleichgewichtspreis (Rasse und Forschung).
+
 ### Premium-Account (Monetarisierung) – noch ohne Phasennummer
 > Wird erst sehr spät umgesetzt, wenn alles andere passt und regelmäßig Spieler da sind. Die Phasennummer und die Plan-Datei `phase-<nr>-premium.md` kommen erst bei Beginn dazu (Entscheidung des Users vom 2026-12-07).
 
