@@ -1,0 +1,42 @@
+---
+name: release
+description: Bump the Quadrant Reign version (minor 0.<phase>.0 or patch 0.<phase>.<n>) and update every place that must match - all package.json files, package-lock.json, CHANGELOG.md, apps/web/src/news.ts and news.entries in de.ts/en.ts - then verify with news.test.ts. Use when a phase or a fix is finished and needs a version, or when the user says "release", "Version erhöhen", "Changelog", "Neuigkeiten".
+argument-hint: "[minor|patch] [Kurzbeschreibung]"
+---
+
+# Release: Version, Changelog und Neuigkeiten
+
+Argumente: `$ARGUMENTS` (z. B. `patch` oder `minor 45`). Fehlt die Art, entscheide nach CLAUDE.md:
+- **Minor `0.<Phase>.0`**: größere Änderung oder alles, was den Server betrifft (`apps/server`, Protokoll in `game-core/src/protocol.ts`, Spielstand-Format). Phase = Nummer der zugehörigen `planning/phase-<nr>-*.md`.
+- **Patch `0.<Phase>.<n+1>`**: kleine reine Client-Änderung oder kleiner Bugfix, zur aktuellen Phase.
+
+Prüfe bei Unsicherheit mit `git diff --stat` bzw. `git log`, was seit der letzten Version geändert wurde.
+
+## Schritte
+
+1. **Aktuelle Version** aus `package.json` lesen, neue Version bestimmen.
+2. **Version in allen vier `package.json`** setzen: `package.json`, `packages/game-core/package.json`, `apps/web/package.json`, `apps/server/package.json`. Danach im Wurzelverzeichnis `npm install` (nie `npm install -w ...`), damit `package-lock.json` folgt.
+3. **`CHANGELOG.md`** (Englisch, Keep a Changelog): neuen Abschnitt `## [x.y.z] - YYYY-MM-DD` ganz oben über dem bisherigen neuesten einfügen, mit `### Added` / `### Changed` / `### Fixed` nach Bedarf. Ausführlich und technisch (Aktionen, Validierungsgründe, Protokollversion, neue Felder), Stil wie die vorhandenen Einträge. Das Datum muss zum Datum von `published` in `news.ts` passen (Zeitzone beachten).
+4. **`apps/web/src/news.ts`**: `{ version: 'x.y.z', published: '<ISO-Zeit mit +01:00>' }` als erstes Element von `NEWS`. `published` muss später als der bisher neueste Eintrag sein. Aktuelle Zeit z. B. per `date -Iseconds` (Git Bash).
+5. **`news.entries` in `apps/web/src/i18n/de.ts` und `en.ts`**: neuen Eintrag ganz oben:
+   ```ts
+   'x.y.z': {
+     title: 'Kurzer Titel',
+     items: [
+       added('…'),
+       changed('…'),
+       fixed('…'),
+     ],
+   },
+   ```
+   - Reihenfolge immer `added` → `changed` → `fixed`; dieselben Arten in derselben Reihenfolge in beiden Sprachen.
+   - Text für **Spieler**: kurz, ohne Code-Begriffe, Du-Form im Deutschen; Text nicht mit „Neu:“/„Fixed:“ o. ä. beginnen.
+6. **Planung**: Bei Minor-Version Statuslog/Stand in `planning/phase-<nr>-*.md` und den Eintrag in `planning/plan.md` aktualisieren (Version, abgeschlossen).
+7. **Prüfen**: `npx vitest run apps/web/test/news.test.ts` (aus dem Wurzelverzeichnis bzw. `-w apps/web`), danach `npm run typecheck`. Bei Fehlern korrigieren, bis alles grün ist.
+
+## Nicht tun
+- **Keine Tags** setzen oder pushen (`v0.x.y` löst Deployment auf GitHub Pages bzw. Hetzner aus) – nur wenn der User es ausdrücklich verlangt.
+- Nicht committen, außer der User verlangt es. Commit-Messages auf Englisch, Format wie `Phase 44: <summary> (0.44.0)` bzw. `<summary> (0.44.1)`, direkt auf `master`.
+
+## Abschluss
+Kurz melden: alte → neue Version, Titel der Neuigkeit (de), Testergebnis.
