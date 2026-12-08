@@ -1110,6 +1110,12 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.40.1': {
+        title: 'All spies at once',
+        items: [
+          added('When spying, the "Max" button selects all spies currently at home.'),
+        ],
+      },
       '0.40.0': {
         title: 'Three new facilities',
         items: [

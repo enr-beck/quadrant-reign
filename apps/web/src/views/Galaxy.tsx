@@ -282,10 +282,22 @@ function SpyPanel({ game, targetId, onClose }: { game: GameApi; targetId: Empire
             ))}
           </select>
         </label>
-        <label>
-          {t.spies} <NumberInput inputRef={spiesRef} label={t.spiesLabel} value={spies} min={1} max={Math.max(1, available)} onChange={setSpies} />
+        <span className="count-input">
+          <label>
+            {t.spies} <NumberInput inputRef={spiesRef} label={t.spiesLabel} value={spies} min={1} max={Math.max(1, available)} onChange={setSpies} />
+          </label>
+          <button
+            type="button"
+            className="max"
+            aria-label={m.common.maxLabel(t.spiesLabel)}
+            title={available > 0 ? m.common.maxTitle(fmt(available)) : m.common.maxNone}
+            disabled={available < 1}
+            onClick={() => setSpies(available)}
+          >
+            {m.common.max}
+          </button>
           <span className="dim">{t.of(fmt(available), m.ships[getSpyShipType(me.race)])}</span>
-        </label>
+        </span>
         <ActionButton game={game} showReason action={{ type: 'SPY', empireId: playerId, targetId, mission, spies }}>
           {t.startMission}
         </ActionButton>

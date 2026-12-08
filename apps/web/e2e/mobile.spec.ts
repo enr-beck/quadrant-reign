@@ -297,9 +297,9 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await tab(page, 'Galaxie').tap();
       const row = page.locator('table.targets').getByRole('row').filter({ hasText: `Ziel ${suffix}` });
       await row.getByRole('button', { name: 'Spionage' }).tap();
-      await expect(page.getByLabel('Anzahl Spione')).toBeInViewport();
+      await expect(page.getByLabel('Anzahl Spione', { exact: true })).toBeInViewport();
       await page.getByLabel('Mission').selectOption('theft');
-      await page.getByLabel('Anzahl Spione').fill('60');
+      await page.getByLabel('Anzahl Spione', { exact: true }).fill('60');
       await page.getByRole('button', { name: 'Mission starten' }).tap();
       await row.getByRole('button', { name: 'Angriff' }).tap();
       await expect(page.getByLabel('Anzahl Patrouillenjäger')).toBeInViewport();

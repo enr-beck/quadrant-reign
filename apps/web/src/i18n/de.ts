@@ -1148,6 +1148,12 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.40.1': {
+        title: 'Alle Spione auf einmal',
+        items: [
+          added('Beim Spionieren wählt der Knopf „Max“ alle Spione, die gerade daheim sind.'),
+        ],
+      },
       '0.40.0': {
         title: 'Drei neue Einrichtungen',
         items: [

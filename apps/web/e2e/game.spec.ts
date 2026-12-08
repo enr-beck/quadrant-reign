@@ -556,9 +556,16 @@ test('Spionage, Angriff und Kampfbericht', async ({ page }) => {
   // Aufklärung
   await target.getByRole('button', { name: 'Spionage' }).click();
   // Sprung zum Eingabefeld: sichtbar und fokussiert
-  await expect(page.getByLabel('Anzahl Spione')).toBeInViewport();
-  await expect(page.getByLabel('Anzahl Spione')).toBeFocused();
-  await page.getByLabel('Anzahl Spione').fill('3');
+  const spiesInput = page.getByLabel('Anzahl Spione', { exact: true });
+  await expect(spiesInput).toBeInViewport();
+  await expect(spiesInput).toBeFocused();
+  // Max wählt alle verfügbaren Spione (5 gebaut)
+  await spiesInput.fill('1');
+  const maxSpies = page.getByRole('button', { name: 'Höchstwert für Anzahl Spione' });
+  await expect(maxSpies).toHaveAttribute('title', 'Höchstens 5 möglich');
+  await maxSpies.click();
+  await expect(spiesInput).toHaveValue('5');
+  await spiesInput.fill('3');
   await page.getByRole('button', { name: 'Mission starten' }).click();
   await page.screenshot({ path: 'e2e-screenshots/10-spionage.png', fullPage: true });
 
