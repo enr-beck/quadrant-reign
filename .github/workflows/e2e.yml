@@ -1,6 +1,7 @@
 # Browser tests (Playwright): desktop Chromium plus smartphones (Chromium/Pixel 7, WebKit/iPhone 13).
 # Runs on pushes to master that touch the app, and manually (gh workflow run e2e.yml).
 # Free for public repositories. To save time it skips planning/docs-only pushes and cancels outdated runs.
+# The three Playwright projects run as parallel jobs, each installing only the browser it needs.
 name: E2E
 
 on:
@@ -26,8 +27,20 @@ concurrency:
 
 jobs:
   e2e:
+    name: e2e (${{ matrix.project }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      # a failure in one project does not cancel the others
+      fail-fast: false
+      matrix:
+        include:
+          - project: chromium # desktop
+            browser: chromium
+          - project: mobile # Pixel 7, 412 and 360 px
+            browser: chromium
+          - project: iphone # iPhone 13 (WebKit), 390 and 375 px
+            browser: webkit
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -45,23 +58,25 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+          key: playwright-${{ runner.os }}-${{ matrix.browser }}-${{ steps.pw.outputs.version }}
       - name: Install browsers
         if: steps.pw-cache.outputs.cache-hit != 'true'
-        run: npx playwright install --with-deps chromium webkit
+        run: npx playwright install --with-deps ${{ matrix.browser }}
         working-directory: apps/web
       - name: Install browser system libraries
         if: steps.pw-cache.outputs.cache-hit == 'true'
-        run: npx playwright install-deps chromium webkit
+        run: npx playwright install-deps ${{ matrix.browser }}
         working-directory: apps/web
 
-      - run: npm run e2e
+      - name: Browser tests
+        run: npx playwright test --project=${{ matrix.project }}
+        working-directory: apps/web
 
       - name: Upload report
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.project }}
           path: |
             apps/web/playwright-report
             apps/web/e2e-results
