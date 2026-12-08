@@ -63,26 +63,30 @@ export function Quadrants({ game }: { game: GameApi }) {
 
   const queued = (b: BuildingId) => e.buildQueue.filter((o) => o.building === b).reduce((s, o) => s + o.count, 0);
 
-  const building = e.buildQueue.map((o, i) => ({
-    key: `${o.building}-${i}`,
-    label: m.common.countOf(fmt(o.count), m.buildings[o.building]),
-    ticksLeft: o.ticksLeft,
-    totalTicks: getBuildingTicks(e, o.building),
-  }));
-
-  const annexing = e.annexQueue.map((o, i) => ({
-    key: `annex-${i}`,
-    label: m.queue.annexEntry(fmt(o.count)),
-    ticksLeft: o.ticksLeft,
-    totalTicks: ANNEX_TICKS,
-  }));
+  // Laufende Bauten und Quadrantenkäufe in einer gemeinsamen Liste
+  const inProgress = [
+    ...e.buildQueue.map((o, i) => ({
+      key: `${o.building}-${i}`,
+      label: m.common.countOf(fmt(o.count), m.buildings[o.building]),
+      ticksLeft: o.ticksLeft,
+      totalTicks: getBuildingTicks(e, o.building),
+    })),
+    ...e.annexQueue.map((o, i) => ({
+      key: `annex-${i}`,
+      label: m.queue.annexEntry(fmt(o.count)),
+      ticksLeft: o.ticksLeft,
+      totalTicks: ANNEX_TICKS,
+    })),
+  ];
 
   return (
     <div className="grid">
       <Panel title={m.inProgress.buildingsTitle}>
-        <InProgress game={game} items={building} empty={m.inProgress.noBuildings} />
+        <InProgress game={game} items={inProgress} empty={m.inProgress.noQuadrantWork} />
       </Panel>
-      <QueuePanel game={game} kind="building" />
+      {/* Warteschlangen direkt darunter, nur wenn etwas eingereiht ist */}
+      <QueuePanel game={game} kind="building" hideEmpty />
+      <QueuePanel game={game} kind="annex" hideEmpty />
 
       <Panel title={t.title} aside={<span className="dim">{t.free(fmt(getFreeQuadrants(e)), fmt(e.quadrants))}</span>}>
         <table className="data">
@@ -161,10 +165,6 @@ export function Quadrants({ game }: { game: GameApi }) {
         </div>
         <p className="dim small">{t.annexNote(fmt(ANNEX_TICKS))}</p>
       </Panel>
-      <Panel title={m.inProgress.annexTitle}>
-        <InProgress game={game} items={annexing} empty={m.inProgress.noAnnex} />
-      </Panel>
-      <QueuePanel game={game} kind="annex" />
     </div>
   );
 }

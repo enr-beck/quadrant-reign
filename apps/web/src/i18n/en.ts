@@ -671,6 +671,7 @@ export const en: Messages = {
     arrival: (n: N) => `arrives in ${n} tick(s)`,
     returning: (n: N) => `returns in ${n} tick(s)`,
     noFleets: 'No fleets underway.',
+    around: (time: string) => `around ${time}`,
     home: 'In home sector:',
     recent: 'Recent events',
     noEvents: 'No events yet.',
@@ -697,11 +698,9 @@ export const en: Messages = {
 
   inProgress: {
     buildingsTitle: 'Under construction',
-    noBuildings: 'No facilities under construction.',
+    noQuadrantWork: 'No facilities under construction and no quadrant purchases in progress.',
     shipsTitle: 'Ships under construction',
     noShips: 'No ships under construction.',
-    annexTitle: 'Quadrant purchases in progress',
-    noAnnex: 'No quadrant purchases in progress.',
     researchLevel: (name: string, level: N) => `${name}, level ${level}`,
     progress: (what: string) => `Progress: ${what}`,
     finishAt: (time: string) => `done around ${time}`,
@@ -1116,6 +1115,13 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.44.1': {
+        title: 'Tidier quadrants, fleets in the galaxy',
+        items: [
+          added('The galaxy now shows your fleet movements: where your ships are heading and when they arrive or return – online with the time of day, as in the command center.'),
+          changed('On the quadrants page, facilities under construction and quadrant purchases share one list “Under construction” at the top, with the queues right below. Empty queues are hidden.'),
+        ],
+      },
       '0.44.0': {
         title: 'Repelled espionage in detail',
         items: [

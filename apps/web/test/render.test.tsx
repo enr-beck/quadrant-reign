@@ -296,7 +296,7 @@ describe('Ansichten rendern ohne Fehler', () => {
   it('Quadranten, Werft und Forschung zeigen laufende Aufträge mit Restdauer', () => {
     const s = createSession({ playerName: 'Bauherr', race: 'drakonid', opponents: 1, seed: 3 });
     const empty = api(s);
-    expect(renderToStaticMarkup(<Quadrants game={empty} />)).toContain('Keine Einrichtungen im Bau.');
+    expect(renderToStaticMarkup(<Quadrants game={empty} />)).toContain('Keine Einrichtungen im Bau und keine Quadrantenkäufe unterwegs.');
     expect(renderToStaticMarkup(<Shipyard game={empty} />)).toContain('Keine Schiffe im Bau.');
     expect(renderToStaticMarkup(<Research game={empty} />)).toContain('Gerade läuft keine Forschung.');
 
@@ -323,12 +323,37 @@ describe('Ansichten rendern ohne Fehler', () => {
     expect(renderToStaticMarkup(<Research game={api(busy, 'online')} />)).toMatch(/noch 9 Tick\(s\).*fertig gegen \d{1,2}:\d{2}/s);
   });
 
+  it('Flottenbewegungen in Galaxie und Kommandozentrale, online mit Uhrzeit', () => {
+    const s = createSession({ playerName: 'Flotte', race: 'drakonid', opponents: 1, seed: 3 });
+    const enemy = Object.keys(s.state.empires).find((id) => id !== s.playerId)!;
+    const enemyName = s.state.empires[enemy]!.name;
+    const moving: Session = {
+      ...s,
+      state: updateEmpire(s.state, s.playerId, (e) => ({
+        ...e,
+        fleets: [
+          { id: 1, targetId: enemy, ships: { drakonidFlameCruiser: 4 }, phase: 'outbound', ticksLeft: 5 },
+          { id: 2, targetId: enemy, ships: { drakonidFlameCruiser: 1 }, phase: 'returning', ticksLeft: 2 },
+        ],
+      })),
+    };
+    const galaxy = renderToStaticMarkup(<Galaxy game={api(moving)} navigate={() => {}} />);
+    expect(galaxy).toContain('Flottenbewegungen');
+    expect(galaxy).toMatch(new RegExp(`#1 → ${enemyName}.*Ankunft in 5 Tick\\(s\\).*4× Flammenkreuzer`, 's'));
+    expect(galaxy).toMatch(new RegExp(`#2 ← ${enemyName}.*Rückkehr in 2 Tick\\(s\\)`, 's'));
+    expect(galaxy).not.toMatch(/\(gegen \d/);
+    const online = renderToStaticMarkup(<Overview game={api(moving, 'online')} navigate={() => {}} />);
+    expect(online).toMatch(/Ankunft in 5 Tick\(s\) \(gegen \d{1,2}:\d{2}\)/);
+    // Ohne Flotten: Hinweis statt leerer Liste
+    expect(renderToStaticMarkup(<Galaxy game={api(s)} navigate={() => {}} />)).toContain('Keine Flotten unterwegs.');
+  });
+
   it('Warteschlangen: Einträge mit Status, Verschieben, Entfernen; Ereignisse', () => {
     const s = createSession({ playerName: 'Planer', race: 'drakonid', opponents: 1, seed: 3 });
     const P = s.playerId;
     const empty = api(s);
-    expect(renderToStaticMarkup(<Quadrants game={empty} />)).toContain('Warteschlange: Einrichtungen');
-    expect(renderToStaticMarkup(<Quadrants game={empty} />)).toContain('Nichts eingereiht.');
+    // Leere Warteschlangen sind auf der Quadranten-Seite ausgeblendet
+    expect(renderToStaticMarkup(<Quadrants game={empty} />)).not.toContain('Warteschlange:');
 
     let state = updateEmpire(s.state, P, (e) => ({ ...e, resources: { credits: 0, titanium: 0 }, activeResearch: { research: 'weaponTech', ticksLeft: 4 } }));
     const add = (order: PlayerAction & { type: 'QUEUE_ADD' }) => (state = applyAction(state, order));

@@ -7,8 +7,9 @@ import { ActionButton, Panel } from './ui';
 /**
  * Eine Warteschlange: Einträge in Startreihenfolge mit Verschieben und Entfernen.
  * Beim ersten Eintrag steht, worauf er wartet (gleiche Prüfung wie beim direkten Auftrag).
+ * Mit `hideEmpty` erscheint eine leere Warteschlange gar nicht.
  */
-export function QueuePanel({ game, kind }: { game: GameApi; kind: QueueKind }) {
+export function QueuePanel({ game, kind, hideEmpty = false }: { game: GameApi; kind: QueueKind; hideEmpty?: boolean }) {
   const i18n = useI18n();
   const { m, fmt } = i18n;
   const t = m.queue;
@@ -16,6 +17,7 @@ export function QueuePanel({ game, kind }: { game: GameApi; kind: QueueKind }) {
   const entries = e.queues[kind];
   const levels = kind === 'research' ? getResearchQueueLevels(e) : [];
   const title = t.titles[kind];
+  if (hideEmpty && entries.length === 0) return null;
 
   return (
     <Panel title={title} aside={<span className="dim">{t.fill(fmt(entries.length), fmt(QUEUE_MAX_ENTRIES))}</span>}>

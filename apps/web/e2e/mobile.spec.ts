@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { E2E_PASSWORD, registerOnline } from './online-helpers';
-import { attackedSession, hangarSession, loadSession, marketSession, reconSession, repelledSpySession, REWOUND_SEEN_MARKER, siegeSession } from './fixtures';
+import { attackedSession, fleetSession, hangarSession, loadSession, marketSession, reconSession, repelledSpySession, REWOUND_SEEN_MARKER, siegeSession } from './fixtures';
 
 /**
  * Smartphone-Ansicht (Projekt „mobile“ in playwright.config.ts: Chromium mit Pixel-7-Profil, Touch).
@@ -190,6 +190,18 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await expect(spyForm).toContainText('18 Spione ausgewählt');
       await expectMobileLayout(page, width, 'Spionageformular');
       await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-43-spionage.png`);
+    });
+
+    test('Flottenbewegungen in der Galaxie passen auf den Bildschirm', async ({ page }) => {
+      const { session, enemyName } = fleetSession();
+      await loadSession(page, session);
+      await tab(page, 'Galaxie').tap();
+      const movements = page.locator('.panel', { has: page.getByRole('heading', { name: 'Flottenbewegungen', exact: true }) });
+      await expect(movements.getByRole('listitem')).toContainText(`→ ${enemyName}`);
+      await expect(movements.getByRole('listitem')).toContainText('30× Linienkreuzer');
+      await movements.scrollIntoViewIfNeeded();
+      await expectMobileLayout(page, width, 'Flottenbewegungen in der Galaxie');
+      await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-45-galaxie-flotten.png`);
     });
 
     test('Bericht über abgewehrte Spionage passt auf den Bildschirm', async ({ page }) => {
@@ -495,10 +507,13 @@ test('Spielablauf nur mit Tippen: bauen, Max, Rangliste', async ({ page }) => {
 
   // Laufende Aufträge mit Restdauer passen auf den Bildschirm
   const width = page.viewportSize()!.width;
-  await expect(page.locator('.in-progress li')).toHaveText([/Titanium-Mine noch 15 Tick/, /1 Quadrant\(en\) noch 15 Tick/]);
+  // Bauten und Quadrantenkäufe in einer Liste (gleiche Restdauer: nach Bezeichnung sortiert)
+  const working = page.locator('.in-progress li');
+  await expect(working).toHaveCount(2);
+  await expect(working.filter({ hasText: /Titanium-Mine noch 15 Tick/ })).toHaveCount(1);
+  await expect(working.filter({ hasText: /1 Quadrant\(en\) noch 15 Tick/ })).toHaveCount(1);
   await expectMobileLayout(page, width, 'Im Bau: Quadranten');
   await page.locator('.panel').first().screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-21-im-bau.png` });
-  await page.locator('.panel', { hasText: 'Laufende Quadrantenkäufe' }).screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-22-quadrantenkauf.png` });
   await tab(page, 'Werft & Flotte').tap();
   await expect(page.locator('.in-progress li')).toHaveText([/Patrouillenjäger noch \d+ Tick/]);
   await expectMobileLayout(page, width, 'Im Bau: Werft');

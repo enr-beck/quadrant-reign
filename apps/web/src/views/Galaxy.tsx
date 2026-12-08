@@ -32,6 +32,7 @@ import {
   type SiegeStatus,
   type SpyMission,
 } from '@quadrant-reign/game-core';
+import { FleetMovements } from '../components/FleetMovements';
 import { ActionButton, NumberInput, Panel } from '../components/ui';
 import { estimateDefense, estimateSpyDefense, latestIntel, reconReports } from '../game/intel';
 import { routeHash } from '../route';
@@ -180,6 +181,10 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
       {selected && selected.mode === 'attack' && (
         <AttackPanel key={selected.target} game={game} targetId={selected.target} onClose={close} />
       )}
+
+      <Panel title={m.overview.fleets}>
+        <FleetMovements game={game} />
+      </Panel>
 
       {blocked.length > 0 && (
         <Panel title={t.blockedTitle} aside={<span className="dim">{fmt(blocked.length)}</span>}>

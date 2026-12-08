@@ -4,6 +4,14 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.44.1] - 2026-12-08
+
+### Added
+- Galaxy: panel "Fleet movements" with the own fleets underway (target, outbound or returning, ticks left, ships by kind), player feedback live #11. The list is a shared component `FleetMovements`, also used in the command center; online it adds the estimated time of arrival or return.
+
+### Changed
+- Quadrants view (player feedback live #13): facilities under construction and quadrant purchases share one "Under construction" list (sorted by ticks left) at the top, followed directly by the building and quadrant queues. `QueuePanel` gets `hideEmpty`; on this page empty queues are hidden. The separate panel for quadrant purchases in progress is gone.
+
 ## [0.44.0] - 2026-12-08
 
 ### Added

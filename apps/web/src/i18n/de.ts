@@ -709,6 +709,7 @@ export const de = {
     arrival: (n: N) => `Ankunft in ${n} Tick(s)`,
     returning: (n: N) => `Rückkehr in ${n} Tick(s)`,
     noFleets: 'Keine Flotten unterwegs.',
+    around: (time: string) => `gegen ${time}`,
     home: 'Im Heimatsektor:',
     recent: 'Letzte Ereignisse',
     noEvents: 'Noch keine Ereignisse.',
@@ -735,11 +736,9 @@ export const de = {
 
   inProgress: {
     buildingsTitle: 'Im Bau',
-    noBuildings: 'Keine Einrichtungen im Bau.',
+    noQuadrantWork: 'Keine Einrichtungen im Bau und keine Quadrantenkäufe unterwegs.',
     shipsTitle: 'Schiffe im Bau',
     noShips: 'Keine Schiffe im Bau.',
-    annexTitle: 'Laufende Quadrantenkäufe',
-    noAnnex: 'Keine Quadrantenkäufe unterwegs.',
     researchLevel: (name: string, level: N) => `${name}, Stufe ${level}`,
     progress: (what: string) => `Fortschritt: ${what}`,
     finishAt: (time: string) => `fertig gegen ${time}`,
@@ -1154,6 +1153,13 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.44.1': {
+        title: 'Übersichtlichere Quadranten, Flotten in der Galaxie',
+        items: [
+          added('In der Galaxie siehst du jetzt deine Flottenbewegungen: wohin deine Schiffe unterwegs sind und wann sie ankommen bzw. zurückkehren – online auch mit Uhrzeit, ebenso in der Kommandozentrale.'),
+          changed('Auf der Quadranten-Seite stehen laufende Bauten und Quadrantenkäufe in einer gemeinsamen Liste „Im Bau“ ganz oben, die Warteschlangen direkt darunter. Leere Warteschlangen werden ausgeblendet.'),
+        ],
+      },
       '0.44.0': {
         title: 'Abgewehrte Spionage im Detail',
         items: [

@@ -107,23 +107,21 @@ test('Quadranten, Werft und Forschung zeigen laufende Aufträge mit Restdauer', 
   await startGame(page);
 
   await tab(page, 'Quadranten').click();
+  // Bauten und Quadrantenkäufe in einer gemeinsamen Liste; leere Warteschlangen sind ausgeblendet
   const buildings = panel(page, 'Im Bau');
-  await expect(buildings).toContainText('Keine Einrichtungen im Bau.');
+  await expect(buildings).toContainText('Keine Einrichtungen im Bau und keine Quadrantenkäufe unterwegs.');
+  await expect(page.getByRole('heading', { name: /^Warteschlange:/ })).toHaveCount(0);
   await page.getByRole('row', { name: /Dock/ }).getByRole('button', { name: 'Bauen' }).click();
   await nextTick(page);
   await page.getByRole('row', { name: /Weltraumhafen/ }).getByLabel('Anzahl Weltraumhafen', { exact: true }).fill('2');
   await page.getByRole('row', { name: /Weltraumhafen/ }).getByRole('button', { name: 'Bauen' }).click();
   // Quadrantenkauf: sofort bezahlt, kommt nach 20 Ticks (ANNEX_TICKS)
-  const annexing = panel(page, 'Laufende Quadrantenkäufe');
-  await expect(annexing).toContainText('Keine Quadrantenkäufe unterwegs.');
   await page.locator('.panel', { hasText: 'Quadranten annektieren' }).getByRole('button', { name: 'Annektieren' }).click();
   await nextTick(page);
   // Was zuerst fertig wird, steht oben; Balken zeigt den Fortschritt
-  await expect(buildings.getByRole('listitem')).toHaveText(['1× Dock noch 18 Tick(s)', '2× Weltraumhafen noch 19 Tick(s)']);
+  await expect(buildings.getByRole('listitem')).toHaveText(['1× Dock noch 18 Tick(s)', '1 Quadrant(en) noch 19 Tick(s)', '2× Weltraumhafen noch 19 Tick(s)']);
   await expect(buildings.getByRole('meter', { name: 'Fortschritt: 1× Dock' })).toHaveAttribute('aria-valuenow', '2');
-  await expect(annexing.getByRole('listitem')).toHaveText(['1 Quadrant(en) noch 19 Tick(s)']);
   await buildings.screenshot({ path: 'e2e-screenshots/34-im-bau-quadranten.png' });
-  await annexing.screenshot({ path: 'e2e-screenshots/37-quadrantenkauf.png' });
   await tab(page, 'Kommandozentrale').click();
   await expect(page.locator('.panel', { hasText: 'In Arbeit' }).getByRole('listitem').first()).toHaveText('1 Quadrant(en) – noch 19 Tick(s)');
   await tab(page, 'Quadranten').click();
@@ -144,8 +142,7 @@ test('Quadranten, Werft und Forschung zeigen laufende Aufträge mit Restdauer', 
 
   // Fertige Aufträge verschwinden aus der Liste; der gekaufte Quadrant ist angekommen
   await tab(page, 'Quadranten').click();
-  await expect(buildings).toContainText('Keine Einrichtungen im Bau.');
-  await expect(annexing).toContainText('Keine Quadrantenkäufe unterwegs.');
+  await expect(buildings).toContainText('Keine Einrichtungen im Bau und keine Quadrantenkäufe unterwegs.');
   await tab(page, 'Kommandozentrale').click();
   await expect(page.getByText('1 neue(r) Quadrant(en) gehören jetzt zu deinem Imperium')).toBeVisible();
 });
@@ -175,7 +172,7 @@ test('Warteschlangen: einreihen, verschieben, entfernen, Start im nächsten Tick
   await startGame(page);
   await tab(page, 'Quadranten').click();
   const queue = page.getByRole('list', { name: 'Warteschlange: Einrichtungen' });
-  await expect(page.getByText('Nichts eingereiht.').first()).toBeVisible();
+  await expect(queue).toHaveCount(0); // leere Warteschlange ausgeblendet
 
   const dock = page.getByRole('row', { name: /^Dock/ });
   await dock.getByLabel('Anzahl Dock', { exact: true }).fill('2');
@@ -600,6 +597,13 @@ test('Spionage, Angriff und Kampfbericht', async ({ page }) => {
   await page.getByRole('row', { name: /Klauenjäger/ }).getByRole('button', { name: 'Alle' }).click();
   await page.screenshot({ path: 'e2e-screenshots/11-angriff.png', fullPage: true });
   await page.getByRole('button', { name: 'Flotte entsenden' }).click();
+  // Flottenbewegungen auch in der Galaxie: Ziel, Ankunft und Schiffe
+  const movements = panel(page, 'Flottenbewegungen');
+  await expect(movements.getByRole('listitem')).toHaveCount(1);
+  await expect(movements.getByRole('listitem')).toContainText(`→ ${targetName}`);
+  await expect(movements.getByRole('listitem')).toContainText('Ankunft in 10 Tick(s)');
+  await expect(movements.getByRole('listitem')).toContainText('Kampfschiffe: 15× Klauenjäger');
+  await movements.screenshot({ path: 'e2e-screenshots/56-galaxie-flottenbewegungen.png' });
 
   await tab(page, 'Kommandozentrale').click();
   await expect(page.getByText(new RegExp(`→ ${targetName}`))).toBeVisible();

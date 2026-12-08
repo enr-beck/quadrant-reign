@@ -127,6 +127,15 @@ export function reconSession() {
   return { session: { ...s, state }, enemyName: state.empires[enemy]!.name, combat, spy };
 }
 
+/** Wie reconSession, zusätzlich ist eine Flotte mit 30 Linienkreuzern zum Gegner unterwegs. */
+export function fleetSession() {
+  const recon = reconSession();
+  const { session } = recon;
+  const enemy = Object.keys(session.state.empires).find((id) => id !== session.playerId)!;
+  const state = applyAction(session.state, { type: 'LAUNCH_ATTACK', empireId: session.playerId, targetId: enemy, ships: { terranLineCruiser: 30 } });
+  return { ...recon, session: { ...session, state } };
+}
+
 /**
  * Lädt eine Sitzung als Spielstand und öffnet das Spiel damit. `extra` legt weitere localStorage-Einträge
  * vor dem Start der App ab (z. B. eine Lesemarke), damit die App sie nicht vorher überschreibt.
