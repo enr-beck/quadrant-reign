@@ -716,6 +716,33 @@ test('Spionagebericht: Kampf- und Spionageschiffe des Ziels getrennt', async ({ 
   await page.screenshot({ path: 'e2e-screenshots/53-spionagebericht-schiffsarten.png', fullPage: true });
 });
 
+test('Quadrantenzahl in Galaxie und Rangliste: eigene genau, fremde nur aus der Aufklärung', async ({ page }) => {
+  const { session, enemyName } = reconSession();
+  const enemy = Object.values(session.state.empires).find((e) => e.name === enemyName)!;
+  const own = session.state.empires[session.playerId]!;
+  await loadSession(page, session);
+
+  // Galaxie: ausspioniertes Ziel mit Zahl und Alter des Berichts, die übrigen unbekannt
+  await openTab(page, 'Galaxie');
+  const targets = page.locator('table.targets');
+  const spied = targets.getByRole('row').filter({ hasText: enemyName }).locator('td[data-label="Quadranten"]');
+  await expect(spied).toHaveText(`~${enemy.quadrants}vor 1 Tick`);
+  await expect(spied).toHaveAttribute('title', /Laut deinem Aufklärungsbericht von Tick \d+/);
+  const unknown = page.locator('td[data-label="Quadranten"]', { hasText: '?' });
+  await expect(unknown).toHaveCount(2);
+  await expect(unknown.first()).toHaveAttribute('title', /Noch nicht ausspioniert/);
+  await page.screenshot({ path: 'e2e-screenshots/56-galaxie-quadranten.png', fullPage: true });
+
+  // Rangliste: eigene Zahl genau, ausspioniertes Imperium mit „~“, die übrigen „?“
+  await openTab(page, 'Rangliste');
+  const panel = page.locator('.panel', { hasText: 'Rangliste' });
+  await expect(panel.locator('tbody tr[aria-current="true"] td[data-label="Quadranten"]')).toHaveText(String(own.quadrants));
+  await expect(panel.getByRole('row').filter({ hasText: enemyName }).locator('td[data-label="Quadranten"]')).toContainText(`~${enemy.quadrants}`);
+  await expect(panel.locator('td[data-label="Quadranten"]', { hasText: '?' })).toHaveCount(2);
+  await expect(panel).toContainText('Fremde Quadrantenzahlen kennst du nur aus deinen Aufklärungsberichten.');
+  await page.screenshot({ path: 'e2e-screenshots/57-rangliste-quadranten.png', fullPage: true });
+});
+
 test('Galaxie: Angriffs-Status je Imperium, eigener Status und Kampfbericht', async ({ page }) => {
   const { session, names } = siegeSession();
   await loadSession(page, session);

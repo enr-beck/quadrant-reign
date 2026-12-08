@@ -529,7 +529,7 @@ Quellen: lokale Datenbank (`npm run feedback -- all`, „lokal #“) und Live-Se
 - [ ] **Angriffsschutz nur nach unten** (lokal #11, erneut live #14, Balancing): Kleinere dürfen Größere immer angreifen; heute gilt der Korridor `SIZE_CORRIDOR_MIN`–`SIZE_CORRIDOR_MAX` (0,5–2) in beide Richtungen. Ziel: niemand soll sich über Punkte in eine sichere Zone bringen. Schutzregel in `protection.ts`, braucht Tests; Wirkung auf KI und Spionage mitbedenken.
 - [ ] **Rassenboni für Angriff/Verteidigung in die Schiffswerte verlegen** (live #7): Da jede Rasse eigene Schiffe hat, sind Kampfboni doppelt; stattdessen die Schiffswerte anpassen. Ändert Anzeige, Doku (`npm run docs`) und Balancing.
 - [x] **Schiffe entlassen** (live #8) → umgesetzt in Phase 45 (0.45.0): Kampf- und Spionageschiffe abbauen können, ähnlich wie „Abreißen“ bei Gebäuden. Neue Aktion mit Validierung und Tests.
-- [ ] **Quadrantenzahl in Galaxie und Rangliste** (live #9): Spielregel-Entscheidung, weil die Quadrantenzahl fremder Imperien heute nicht zur Spielersicht gehört (siehe H).
+- [x] **Quadrantenzahl in Galaxie und Rangliste** (live #9): mit 0.45.1 rein im Client umgesetzt – eigene Zahl genau, fremde nur aus dem letzten eigenen Aufklärungsbericht mit Alter, sonst „?“. Öffentlich (in `PublicEmpire`) bleibt sie bewusst nicht, damit Spionage ihren Wert behält (siehe H).
 - [ ] **Tutorial-Auftrag Verteidigung** (lokal #7): Ein Auftrag, einen bestimmten Verteidigungswert für Kampf und Spionage aufzubauen; heute gibt es in `MISSIONS` keinen.
 - [ ] **Verständlichkeit für neue Spieler** (live #4, #5, #6, Rückmeldungen eines Mitspielers):
   - Man merkt nicht, wenn man angegriffen wurde; unklar, wie man sich wehrt, ohne viel Text zu lesen, und wozu der Punkt „Verteidigung“ dient.

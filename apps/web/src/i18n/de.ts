@@ -902,7 +902,17 @@ export const de = {
       rankPoints: (rank: N, points: N) => `${rank}. Platz · ${points} P.`,
       pointsShare: (points: N, share: N) => `${points} Punkte (${share})`,
     },
-    note: 'Punkte ergeben sich aus Quadranten, Einrichtungen und Schiffen (auch unterwegs). Gleiche Punkte teilen sich einen Platz; der Rückstand bezieht sich auf das nächstbessere Imperium.',
+    note: 'Punkte ergeben sich aus Quadranten, Einrichtungen und Schiffen (auch unterwegs). Gleiche Punkte teilen sich einen Platz; der Rückstand bezieht sich auf das nächstbessere Imperium. Fremde Quadrantenzahlen kennst du nur aus deinen Aufklärungsberichten.',
+  },
+
+  quadrantIntel: {
+    column: 'Quadranten',
+    spied: (n: N) => `~${n}`,
+    age: (n: N) => (n === '1' ? 'vor 1 Tick' : `vor ${n} Ticks`),
+    current: 'aktuell',
+    spiedTitle: (tick: N) => `Laut deinem Aufklärungsbericht von Tick ${tick}`,
+    unknown: '?',
+    unknownTitle: 'Noch nicht ausspioniert: Eine erfolgreiche Aufklärung zeigt die Quadrantenzahl.',
   },
 
   galaxy: {
@@ -921,7 +931,6 @@ export const de = {
     race: 'Rasse',
     score: 'Punkte',
     status: 'Status',
-    lastRecon: 'Letzte Aufklärung',
     protectedUntil: (n: N) => `Anfängerschutz bis Tick ${n}`,
     attackable: 'angreifbar',
     cooldown: (n: N) => ` (${n} T)`,
@@ -1186,6 +1195,13 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.45.1': {
+        title: 'Quadranten in Galaxie und Rangliste',
+        items: [
+          added('Galaxie und Rangliste zeigen eine Spalte „Quadranten“: deine eigene Zahl genau, bei anderen Imperien die Zahl aus deinem letzten Aufklärungsbericht mit seinem Alter und „?“, wenn du sie noch nicht ausspioniert hast.'),
+          changed('Die Spalte „Letzte Aufklärung“ in der Galaxie geht in der neuen Spalte auf.'),
+        ],
+      },
       '0.45.0': {
         title: 'Schiffe entlassen',
         items: [

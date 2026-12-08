@@ -4,6 +4,14 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.45.1] - 2026-12-08
+
+### Added
+- **Quadrant counts in the galaxy and the ranking** (player feedback live #9, client-only): the own count is shown exactly; other empires show the count from the player's latest successful recon report as "~42" with its age ("120 ticks ago", tooltip with the report tick), or "?" if they have never been spied on. The data comes from the player's own `SPY_REPORT` events (`knownQuadrants` in `game/intel.ts`); `PublicEmpire` and the protocol are unchanged, so espionage keeps its value.
+
+### Changed
+- Galaxy: the "Last recon" column is replaced by the "Quadrants" column, which includes the age of the latest report.
+
 ## [0.45.0] - 2026-12-08
 
 ### Added

@@ -249,6 +249,8 @@ button.icon { min-width: 2.2rem; padding-left: 0.4rem; padding-right: 0.4rem; }
 .news-kind.fixed { color: var(--warn); }
 .tag.revenge { color: var(--warn); border-color: var(--warn); white-space: nowrap; }
 /* Angriffs-Status (Phase 38): weiß neutral, gelb Warnfarbe, rot Gefahrfarbe */
+.quadrant-intel { white-space: nowrap; }
+.quadrant-age { display: block; }
 .siege { display: inline-block; font-size: 0.75rem; border: 1px solid var(--line); border-radius: 3px; padding: 0 0.35rem; white-space: nowrap; color: var(--dim); }
 .siege-yellow { color: var(--warn); border-color: var(--warn); }
 .siege-red { color: var(--bad); border-color: var(--bad); }
@@ -383,6 +385,7 @@ table.hostile-log td { vertical-align: top; }
   table.data tr { border: 1px solid var(--line); border-radius: 4px; padding: 0.35rem 0.6rem; margin-bottom: 0.6rem; }
   table.data td { display: flow-root; border-bottom: none; padding: 0.2rem 0; text-align: left; }
   table.data td[data-label] { text-align: right; }
+  .quadrant-age { display: inline; margin-left: 0.4rem; }
   table.data td[data-label]::before {
     content: attr(data-label);
     float: left;

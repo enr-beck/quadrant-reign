@@ -81,3 +81,28 @@ export function reconReports(view: PlayerView): ReconReport[] {
   }
   return result;
 }
+
+/** Was der Spieler über die Quadrantenzahl eines Imperiums weiß. */
+export type QuadrantKnowledge =
+  | { kind: 'own'; quadrants: number }
+  | { kind: 'spied'; quadrants: number; tick: number; age: number }
+  | { kind: 'unknown' };
+
+/**
+ * Quadrantenzahlen aller Imperien aus Sicht des Spielers: die eigene genau, fremde aus dem letzten
+ * erfolgreichen Aufklärungsbericht (mit dessen Alter in Ticks), sonst unbekannt.
+ */
+export function knownQuadrants(view: PlayerView): (id: EmpireId) => QuadrantKnowledge {
+  const latest = new Map<EmpireId, KnownIntel>();
+  for (let i = view.events.length - 1; i >= 0; i--) {
+    const ev = view.events[i]!;
+    if (ev.type !== 'SPY_REPORT' || !ev.report.intel || latest.has(ev.report.targetId)) continue;
+    latest.set(ev.report.targetId, { tick: ev.tick, intel: ev.report.intel });
+  }
+  return (id) => {
+    if (id === view.playerId) return { kind: 'own', quadrants: view.self.quadrants };
+    const known = latest.get(id);
+    if (!known) return { kind: 'unknown' };
+    return { kind: 'spied', quadrants: known.intel.quadrants, tick: known.tick, age: Math.max(0, view.tick - known.tick) };
+  };
+}

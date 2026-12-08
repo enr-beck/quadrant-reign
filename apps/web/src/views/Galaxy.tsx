@@ -33,8 +33,9 @@ import {
   type SpyMission,
 } from '@quadrant-reign/game-core';
 import { FleetMovements } from '../components/FleetMovements';
+import { QuadrantCell } from '../components/QuadrantCell';
 import { ActionButton, NumberInput, Panel } from '../components/ui';
-import { estimateDefense, estimateSpyDefense, latestIntel, reconReports } from '../game/intel';
+import { estimateDefense, estimateSpyDefense, knownQuadrants, latestIntel, reconReports } from '../game/intel';
 import { routeHash } from '../route';
 import { clearAttackDraft, parseAttackSub, peekAttackDraft } from '../game/attackDraft';
 import type { Navigate } from '../tabs';
@@ -106,10 +107,7 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
       </td>
     );
   };
-  const lastRecon = (id: EmpireId) => {
-    const intel = latestIntel(view, id);
-    return <td className="dim" data-label={t.lastRecon}>{intel ? m.common.tick(fmt(intel.tick)) : '–'}</td>;
-  };
+  const quadrantsOf = knownQuadrants(view);
 
   return (
     <div className="grid">
@@ -131,7 +129,7 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
                 <th className="num">{t.score}</th>
                 <th>{t.siege}</th>
                 <th>{t.status}</th>
-                <th>{t.lastRecon}</th>
+                <th className="num">{m.quadrantIntel.column}</th>
                 <th />
               </tr>
             </thead>
@@ -156,7 +154,7 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
                         </span>
                       )}
                     </td>
-                    {lastRecon(id)}
+                    <QuadrantCell known={quadrantsOf(id)} />
                     <td className="actions">
                       <button onClick={() => setSelected({ target: id, mode: 'spy' })}>{t.spy}</button>
                       <button onClick={() => setSelected({ target: id, mode: 'attack' })}>{t.attack}</button>
@@ -196,7 +194,7 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
                 <th className="num">{t.score}</th>
                 <th>{t.siege}</th>
                 <th>{t.reason}</th>
-                <th>{t.lastRecon}</th>
+                <th className="num">{m.quadrantIntel.column}</th>
               </tr>
             </thead>
             <tbody>
@@ -209,7 +207,7 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
                     <td className="num" data-label={t.score}>{fmt(e.score)}</td>
                     <td data-label={t.siege}><SiegeBadge status={e.siege} /></td>
                     <td className="dim" data-label={t.reason}>{blockedReason(id)}</td>
-                    {lastRecon(id)}
+                    <QuadrantCell known={quadrantsOf(id)} />
                   </tr>
                 );
               })}

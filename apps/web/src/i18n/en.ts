@@ -864,7 +864,17 @@ export const en: Messages = {
       rankPoints: (rank: N, points: N) => `#${rank} · ${points} pts`,
       pointsShare: (points: N, share: N) => `${points} points (${share})`,
     },
-    note: 'Score comes from quadrants, facilities and ships (including those under way). Equal scores share a rank; "behind" refers to the next better empire.',
+    note: 'Score comes from quadrants, facilities and ships (including those under way). Equal scores share a rank; "behind" refers to the next better empire. You only know other empires’ quadrant counts from your recon reports.',
+  },
+
+  quadrantIntel: {
+    column: 'Quadrants',
+    spied: (n: N) => `~${n}`,
+    age: (n: N) => (n === '1' ? '1 tick ago' : `${n} ticks ago`),
+    current: 'current',
+    spiedTitle: (tick: N) => `According to your recon report from tick ${tick}`,
+    unknown: '?',
+    unknownTitle: 'Not spied on yet: a successful recon reveals the quadrant count.',
   },
 
   galaxy: {
@@ -883,7 +893,6 @@ export const en: Messages = {
     race: 'Race',
     score: 'Score',
     status: 'Status',
-    lastRecon: 'Last recon',
     protectedUntil: (n: N) => `Newcomer protection until tick ${n}`,
     attackable: 'attackable',
     cooldown: (n: N) => ` (${n} t)`,
@@ -1148,6 +1157,13 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.45.1': {
+        title: 'Quadrants in the galaxy and ranking',
+        items: [
+          added('The galaxy and the ranking show a "Quadrants" column: your own count exactly, for other empires the count from your latest recon report with its age, and "?" if you have not spied on them yet.'),
+          changed('The "Last recon" column in the galaxy is merged into the new column.'),
+        ],
+      },
       '0.45.0': {
         title: 'Dismiss ships',
         items: [
