@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { E2E_PASSWORD, registerOnline } from './online-helpers';
 import { attackedSession, fleetSession, hangarSession, loadSession, UNSEEN_HOSTILE_MARKER, marketSession, reconSession, repelledSpySession, REWOUND_SEEN_MARKER, siegeSession } from './fixtures';
-import { group, openMenu, openTab, tab } from './nav';
+import { adminSection, group, openMenu, openTab, tab } from './nav';
 
 /**
  * Smartphone-Ansicht (Projekt „mobile“ in playwright.config.ts: Chromium mit Pixel-7-Profil, Touch).
@@ -376,7 +376,7 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
 
       // Protokoll mit Filtern, Flotten und Einträgen als Karten
       await openTab(page, 'Admin', 'tap');
-      await page.getByRole('link', { name: 'Protokoll öffnen' }).tap();
+      await adminSection(page, 'Angriffe & Spionage').tap();
       await page.getByLabel('Täter').selectOption({ label: `Spion ${suffix}` });
       await expect(page.locator('table.hostile-log')).toContainText('Ressourcenraub');
       await expect(page.locator('table.hostile-fleets')).toContainText(`Ziel ${suffix}`);

@@ -501,3 +501,9 @@ table.hostile-log td { vertical-align: top; }
 .report-actions p { flex-basis: 100%; margin: 0; }
 .copy-fallback { display: grid; gap: 0.25rem; flex-basis: 100%; }
 .copy-fallback input { width: 100%; }
+
+/* Untertabs innerhalb einer Ansicht (Admin) */
+.sub-tabs { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-bottom: 1rem; padding-bottom: 0.6rem; border-bottom: 1px dashed var(--line); }
+@media (max-width: 720px) {
+  .sub-tabs button { flex: 1 1 auto; }
+}

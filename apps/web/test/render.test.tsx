@@ -510,7 +510,10 @@ describe('Ansichten rendern ohne Fehler', () => {
       markDone: () => {},
     };
     const admin: AdminApi = { view: getAdminView(s.state), log: [], lastResult: null, send: () => 1, feedback: NO_FEEDBACK, hostile: NO_HOSTILE, chatReports: reports };
-    const html = renderToStaticMarkup(<Admin game={api(s, 'online', chatApi(), admin)} navigate={() => {}} />);
+    // Zähler am Untertab, Meldungen im eigenen Bereich
+    const overview = renderToStaticMarkup(<Admin game={api(s, 'online', chatApi(), admin)} navigate={() => {}} />);
+    expect(overview).toMatch(/Chat-Meldungen<span class="badge"[^>]*>1<\/span>/);
+    const html = renderToStaticMarkup(<Admin game={api(s, 'online', chatApi(), admin)} navigate={() => {}} sub="chat-reports" />);
     expect(html).toContain('Chat-Meldungen');
     expect(html).toContain('<span class="badge">1 offen</span>');
     expect(html).toContain('gelöschtes Konto meldet Störer');
@@ -579,21 +582,23 @@ describe('Ansichten rendern ohne Fehler', () => {
     expect(html).toContain('Dock: 0 → 2');
     expect(html).not.toContain('Fremd');
     // Übersicht: alle Einträge, neueste zuerst, mit Link zum Imperium
-    const overview = renderToStaticMarkup(<Admin game={api(s, 'online', chatApi(), admin)} navigate={() => {}} />);
+    const overview = renderToStaticMarkup(<Admin game={api(s, 'online', chatApi(), admin)} navigate={() => {}} sub="log" />);
     expect(overview).toContain('Änderungsprotokoll');
     expect(overview.indexOf('Fremd')).toBeLessThan(overview.indexOf('Quadranten: 597'));
     expect(overview).toContain('keine Wertänderung');
     expect(renderToStaticMarkup(<Admin game={api(s, 'online')} navigate={() => {}} />)).toContain('Für diese Ansicht fehlen die Admin-Rechte.');
   });
 
-  it('Admin: Angriffe & Spionage – Einstieg in der Übersicht, Seite mit Filtern, Abschnitt im Editor', () => {
+  it('Admin: Untertabs, Angriffe & Spionage mit Filtern, Abschnitt im Editor', () => {
     const s = midGame();
     const view = getAdminView(s.state);
     const admin: AdminApi = { view, log: [], lastResult: null, send: () => 1, feedback: NO_FEEDBACK, hostile: NO_HOSTILE, chatReports: NO_REPORTS };
     const game = api(s, 'online', chatApi(), admin);
     const overview = renderToStaticMarkup(<Admin game={game} navigate={() => {}} />);
-    expect(overview).toContain('href="#admin/hostility"');
-    expect(overview).toContain('Protokoll öffnen');
+    // Untertabs: Imperien offen, die anderen Bereiche als Knöpfe
+    expect(overview).toContain('aria-label="Admin-Bereiche"');
+    expect(overview).toContain('<button class="active" aria-current="page">Imperien</button><button>Angriffe &amp; Spionage</button><button>Chat-Meldungen</button><button>Feedback</button><button>Änderungsprotokoll</button>');
+    expect(overview).not.toContain('Anfliegende Flotten');
 
     const page = renderToStaticMarkup(<Admin game={game} navigate={() => {}} sub="hostility" />);
     expect(page).toContain('Anfliegende Flotten');
@@ -828,7 +833,7 @@ describe('Phase 28: Rückkehr und Feedback', () => {
     ];
     let marked = 0;
     const admin: AdminApi = { view: getAdminView(session.state), log: [], lastResult: null, send: () => 1, feedback: { entries, unread: 1, markRead: (id) => void (marked = id) }, hostile: NO_HOSTILE, chatReports: NO_REPORTS };
-    const html = renderToStaticMarkup(<Admin game={api(session, 'online', chatApi(), admin)} navigate={() => {}} />);
+    const html = renderToStaticMarkup(<Admin game={api(session, 'online', chatApi(), admin)} navigate={() => {}} sub="feedback" />);
     expect(html).toContain('1 ungelesen');
     expect(html).toContain('Knopf verschwindet');
     expect(html).toContain('Nordreich');
@@ -836,7 +841,7 @@ describe('Phase 28: Rückkehr und Feedback', () => {
     expect(html).toContain('Alle als gelesen markieren');
     expect(html.indexOf('Knopf verschwindet')).toBeLessThan(html.indexOf('Mehr Karten'));
     expect(marked).toBe(0);
-    const empty = renderToStaticMarkup(<Admin game={api(session, 'online', chatApi(), { ...admin, feedback: NO_FEEDBACK })} navigate={() => {}} />);
+    const empty = renderToStaticMarkup(<Admin game={api(session, 'online', chatApi(), { ...admin, feedback: NO_FEEDBACK })} navigate={() => {}} sub="feedback" />);
     expect(empty).toContain('Noch kein Feedback.');
   });
 });

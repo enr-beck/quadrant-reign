@@ -1075,6 +1075,14 @@ export const de = {
   },
 
   admin: {
+    sectionsLabel: 'Admin-Bereiche',
+    sections: {
+      empires: 'Imperien',
+      hostility: 'Angriffe & Spionage',
+      reports: 'Chat-Meldungen',
+      feedback: 'Feedback',
+      log: 'Änderungsprotokoll',
+    },
     intro: 'Alle Imperien der Partie. Wähle ein Imperium, um seine Werte zu ändern. Jede Änderung wird auf dem Server protokolliert und dem Imperium als Ereignis gemeldet.',
     noAccess: 'Für diese Ansicht fehlen die Admin-Rechte.',
     loading: 'Übersicht wird geladen …',
@@ -1119,8 +1127,6 @@ export const de = {
     logTitle: 'Protokoll',
     intro:
       'Alle Angriffe und Spionagemissionen der Partie, auch die der KI. Anders als in den Berichten der Spieler steht hier auch, wer hinter gelungener Spionage steckt. Neue Einträge erscheinen mit jedem Tick.',
-    overview: 'Wer hat wen angegriffen, ausspioniert, bestohlen oder sabotiert?',
-    open: 'Protokoll öffnen',
     showAll: (name: string) => `Alle Angriffe und Spionage gegen ${name}`,
     filterTarget: 'Ziel',
     filterActor: 'Täter',
@@ -1173,6 +1179,12 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.44.4': {
+        title: 'Admin-Ansicht mit Untertabs',
+        items: [
+          changed('Für die Spielleitung: Die Admin-Ansicht ist in Untertabs aufgeteilt – Imperien, Angriffe & Spionage, Chat-Meldungen, Feedback und Änderungsprotokoll. Offene Meldungen und ungelesenes Feedback stehen als Zahl am jeweiligen Untertab.'),
+        ],
+      },
       '0.44.3': {
         title: 'Aufgeräumtes Menü und Hinweis bei Angriffen',
         items: [
