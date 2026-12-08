@@ -49,7 +49,7 @@ jobs:
           cache: npm
       - run: npm ci
 
-      # Browser binaries are cached per Playwright version; system libraries are always installed via apt
+      # Browser binaries are cached per Playwright version.
       - name: Playwright version
         id: pw
         run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
@@ -61,12 +61,39 @@ jobs:
           key: playwright-${{ runner.os }}-${{ matrix.browser }}-${{ steps.pw.outputs.version }}
       - name: Install browsers
         if: steps.pw-cache.outputs.cache-hit != 'true'
-        run: npx playwright install --with-deps ${{ matrix.browser }}
+        run: npx playwright install ${{ matrix.browser }}
         working-directory: apps/web
+
+      # System libraries still come from apt, but the Azure Ubuntu mirror sometimes throttles to
+      # ~60 kB/s (35 MB took almost 10 minutes). So the downloaded .deb files are cached and put
+      # back into apt's archive before installing; apt then only downloads packages that changed.
+      # The key includes the runner image version, so a new image starts from the previous cache.
+      - name: Restore apt packages
+        id: apt-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.cache/apt-debs
+          key: apt-${{ env.ImageOS }}-${{ env.ImageVersion }}-${{ matrix.browser }}-${{ steps.pw.outputs.version }}
+          restore-keys: |
+            apt-${{ env.ImageOS }}-${{ env.ImageVersion }}-${{ matrix.browser }}-
+            apt-${{ env.ImageOS }}-
       - name: Install browser system libraries
-        if: steps.pw-cache.outputs.cache-hit == 'true'
-        run: npx playwright install-deps ${{ matrix.browser }}
+        run: |
+          echo 'APT::Keep-Downloaded-Packages "true";' | sudo tee /etc/apt/apt.conf.d/99keep-debs > /dev/null
+          sudo rm -f /etc/apt/apt.conf.d/docker-clean
+          mkdir -p ~/.cache/apt-debs
+          sudo cp ~/.cache/apt-debs/*.deb /var/cache/apt/archives/ 2>/dev/null || true
+          npx playwright install-deps ${{ matrix.browser }}
+          rm -f ~/.cache/apt-debs/*.deb
+          cp /var/cache/apt/archives/*.deb ~/.cache/apt-debs/ 2>/dev/null || true
+          du -sh ~/.cache/apt-debs
         working-directory: apps/web
+      - name: Save apt packages
+        if: steps.apt-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ~/.cache/apt-debs
+          key: ${{ steps.apt-cache.outputs.cache-primary-key }}
 
       - name: Browser tests
         run: npx playwright test --project=${{ matrix.project }}
