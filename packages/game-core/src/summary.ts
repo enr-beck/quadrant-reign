@@ -4,7 +4,7 @@
  */
 import { EMPIRE_HISTORY_TICKS, MAX_EVENTS_PER_EMPIRE } from './constants';
 import { countShips } from './modifiers';
-import type { EmpireId, EmpireSample, GameEvent, PlayerView, Resources } from './types';
+import type { EmpireId, EmpireSample, GameEvent, PlayerView, ResearchId, Resources, ShipCounts } from './types';
 
 /** Lesemarke: zuletzt gesehener Tick und die höchste gesehene Ereignis-ID. */
 export interface SeenMarker {
@@ -25,7 +25,17 @@ export interface AwaySummary {
   spyIncidents: { count: number; stolen: Resources; shipsDestroyed: number };
   /** eigene Spionageberichte */
   spyReports: { count: number; successful: number };
-  completed: { quadrants: number; buildings: number; ships: number; researchLevels: number; missions: number };
+  completed: {
+    quadrants: number;
+    buildings: number;
+    ships: number;
+    researchLevels: number;
+    missions: number;
+    /** fertige Schiffe je Typ */
+    shipsByType: ShipCounts;
+    /** je Forschung Stufe vor der ersten und nach der letzten fertigen Stufe, in der Reihenfolge des ersten Abschlusses */
+    research: { research: ResearchId; from: number; to: number }[];
+  };
   /** verworfene Einträge der Warteschlangen */
   queueDropped: number;
   /** Platz und Punkte bei der Lesemarke (bzw. ältester Messpunkt) und jetzt; null ohne Verlauf */
@@ -63,7 +73,7 @@ export function summarizeSince(view: PlayerView, since: SeenMarker): AwaySummary
     offense: { battles: 0, won: 0, shipsLost: 0, quadrantsConquered: 0 },
     spyIncidents: { count: 0, stolen: NO_RESOURCES, shipsDestroyed: 0 },
     spyReports: { count: 0, successful: 0 },
-    completed: { quadrants: 0, buildings: 0, ships: 0, researchLevels: 0, missions: 0 },
+    completed: { quadrants: 0, buildings: 0, ships: 0, researchLevels: 0, missions: 0, shipsByType: {}, research: [] },
     queueDropped: 0,
     rank: null,
     points: null,
@@ -110,10 +120,17 @@ export function summarizeSince(view: PlayerView, since: SeenMarker): AwaySummary
         break;
       case 'SHIPS_COMPLETED':
         summary.completed.ships += e.count;
+        summary.completed.shipsByType[e.shipType] = (summary.completed.shipsByType[e.shipType] ?? 0) + e.count;
         break;
-      case 'RESEARCH_COMPLETED':
+      case 'RESEARCH_COMPLETED': {
         summary.completed.researchLevels++;
+        const entry = summary.completed.research.find((r) => r.research === e.research);
+        if (entry) {
+          entry.from = Math.min(entry.from, e.level - 1);
+          entry.to = Math.max(entry.to, e.level);
+        } else summary.completed.research.push({ research: e.research, from: e.level - 1, to: e.level });
         break;
+      }
       case 'MISSION_COMPLETED':
         summary.completed.missions++;
         break;

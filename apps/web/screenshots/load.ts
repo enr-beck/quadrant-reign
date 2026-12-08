@@ -5,6 +5,7 @@ import { en } from '../src/i18n/en';
 import type { Language } from '../src/i18n/i18n';
 import { LATEST_VERSION, NEWS_SEEN_KEY } from '../src/news';
 import { SETTINGS_KEY } from '../src/settings';
+import { tabGroupOf, type TabId } from '../src/tabs';
 import { createDemoSession } from './demoGame';
 
 /** Je Oberflächensprache ein Satz Screenshots */
@@ -32,7 +33,22 @@ export async function openDemo(page: Page, lang: Language) {
   await expect(page.getByRole('button', { name: MESSAGES[lang].status.nextTickButton })).toBeVisible();
 }
 
-export const tab = (page: Page, name: string) => page.getByRole('navigation').getByRole('button', { name, exact: true });
+const navButton = (page: Page, name: string) => page.getByRole('navigation').getByRole('button', { name, exact: true });
+
+/**
+ * Öffnet einen Reiter. Die Reiter stehen in Gruppen (erste Zeile); ist der Reiter nicht sichtbar,
+ * zuerst seine Gruppe öffnen.
+ */
+export async function openTab(page: Page, lang: Language, id: TabId) {
+  const m = MESSAGES[lang];
+  const target = navButton(page, m.app.tabs[id]);
+  if (!(await target.isVisible())) {
+    const group = tabGroupOf(id);
+    if (group === null) throw new Error(`Reiter ohne Gruppe: ${id}`);
+    await navButton(page, m.app.groups[group]).click();
+  }
+  await target.click();
+}
 
 /**
  * Ganze Seite: Fenster auf Seitenhöhe vergrößern statt fullPage. Der Hintergrund ist `fixed` und würde

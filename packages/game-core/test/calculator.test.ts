@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   emptyCombatProfile,
   formatIntel,
+  getMinimumFleetForSureWin,
   getWinChance,
   intelToProfile,
   parseIntel,
@@ -128,6 +129,41 @@ describe('simulateCombat', () => {
         if (sim.winChance === 0) expect(out.report.attackerWon).toBe(false);
       }
     }
+  });
+});
+
+describe('getMinimumFleetForSureWin', () => {
+  const attacker = profile({ race: 'drakonid' });
+  const defender = profile({ race: 'terran', ships: { terranEscortFrigate: 30 } });
+  const home = { drakonidClawFighter: 5, drakonidScaleFrigate: 40, drakonidFlameCruiser: 100, drakonidWyrmDreadnought: 100 };
+
+  it('füllt mit den schwächsten Angriffsschiffen zuerst auf und nimmt vom letzten Typ genau die kleinste Anzahl', () => {
+    const { fleet, sufficient } = getMinimumFleetForSureWin(attacker, defender, home);
+    expect(sufficient).toBe(true);
+    // Jäger (Angriff 4) komplett, dann Kreuzer (6); ohne Angriff (Fregatte) und Dreadnought bleiben daheim
+    expect(fleet.drakonidClawFighter).toBe(5);
+    expect(fleet.drakonidScaleFrigate).toBeUndefined();
+    expect(fleet.drakonidWyrmDreadnought).toBeUndefined();
+    const cruisers = fleet.drakonidFlameCruiser!;
+    expect(cruisers).toBeGreaterThan(0);
+    expect(simulateCombat(attacker, defender, fleet).winChance).toBe(1);
+    expect(simulateCombat(attacker, defender, { ...fleet, drakonidFlameCruiser: cruisers - 1 }).winChance).toBeLessThan(1);
+  });
+
+  it('reichen schon wenige kleine Schiffe, bleibt der Rest daheim', () => {
+    const weak = profile({ race: 'terran', quadrants: 1 });
+    const { fleet, sufficient } = getMinimumFleetForSureWin(attacker, weak, home);
+    expect(sufficient).toBe(true);
+    expect(Object.keys(fleet)).toEqual(['drakonidClawFighter']);
+    expect(simulateCombat(attacker, weak, fleet).winChance).toBe(1);
+    expect(simulateCombat(attacker, weak, { drakonidClawFighter: fleet.drakonidClawFighter! - 1 }).winChance).toBeLessThan(1);
+  });
+
+  it('reicht die Heimatflotte nicht, kommen alle Angriffsschiffe mit und sufficient ist false', () => {
+    const { fleet, sufficient } = getMinimumFleetForSureWin(attacker, defender, { drakonidClawFighter: 3, drakonidScaleFrigate: 40 });
+    expect(sufficient).toBe(false);
+    expect(fleet).toEqual({ drakonidClawFighter: 3 });
+    expect(getMinimumFleetForSureWin(attacker, defender, {})).toEqual({ fleet: {}, sufficient: false });
   });
 });
 

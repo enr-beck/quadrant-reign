@@ -589,10 +589,10 @@ Drei Spieler, darunter ein neuer. Punkte, die schon im Backlog stehen, sind dort
 - Betrieb, kein Backlog-Punkt: Neustart der Live-Partie mit mehr KI-Gegnern (`AI_PER_RACE`) wurde angesprochen – Entscheidung des Betreibers.
 
 **R. Spieler-Feedback (Stand 2026-12-08, live #15–#18)**
-- [ ] **Kampfrechner: sinnvollere Vorauswahl der eigenen Flotte** (live #15): Heute sind alle eigenen Schiffe in voller Zahl als Angreifer vorausgewählt (auch Schiffe ohne Angriff). Vorschlag: nur Schiffe mit Angriff > 0, gar keine oder nur die mindestens nötigen (beginnend mit den kleineren Schiffen). Die Mindestflotte müsste `game-core` berechnen (z. B. auf Basis von `simulateCombat`/`estimateDefense`); Schiffe ohne Angriff weglassen ist eine reine Client-Änderung (Patch).
-- [ ] **„Während du weg warst“ genauer** (live #16): Statt nur der Anzahl erforschter Stufen je Forschung alte → neue Stufe anzeigen; statt „x Schiffe“ die fertigen Schiffe je Typ mit Anzahl. Prüfen, ob die Daten im Client vorliegen (`AwayPanel`) oder die Zusammenfassung erweitert werden muss.
+- [x] ~~**Kampfrechner: sinnvollere Vorauswahl der eigenen Flotte**~~ → erledigt in 0.47.1: Flotte startet leer, nur Schiffe mit Angriff; Knopf „Mindestflotte“ (`getMinimumFleetForSureWin`, kleinere Schiffe zuerst). (live #15)
+- [x] ~~**„Während du weg warst“ genauer**~~ → erledigt in 0.47.1: `AwaySummary.completed.shipsByType` und `research` (Stufe vorher → nachher), eigene Zeilen im Panel. (live #16)
 - [ ] **System-Händler als Notausgang am Markt** (live #17): Seit Phase 37 handeln Spieler nur untereinander. Idee: Das System kauft Titanium jederzeit zum Mindestpreis und verkauft es zum Höchstpreis des Preisbands (`MARKET_BASE_PRICE`, `MARKET_PRICE_BAND`), damit man schnell, aber zu schlechten Konditionen an Credits oder Titanium kommt. Spielregel und Balancing: darf den Spielerhandel nicht verdrängen; Wirkung auf KI-Marktverhalten per Simulation prüfen.
-- [ ] **Screenshots der Anleitung veraltet** (live #18): Die Bilder in „So wird gespielt“ (`docs/screenshots/de|en`) stammen zuletzt von 0.37.0; Phasen 38–47 haben mehrere Ansichten verändert. Mit `npm run screenshots` neu erzeugen, sichten und als Patch veröffentlichen. Damit sie nicht wieder veralten: bei Releases mit geänderten Ansichten mit erzeugen (Hinweis im `/release`-Skill).
+- [x] ~~**Screenshots der Anleitung veraltet**~~ → erledigt in 0.47.1: Screenshot-Skript an Reiter-Gruppen und Neulingsschutz angepasst, alle Bilder neu; Schritt im `/release`-Skill. (live #18)
 
 **Wartung & Betrieb (offen, Stand 2026-12-05)**
 - ~~**GitHub Actions anheben**~~ → erledigt 2026-12-05: checkout@v7, setup-node@v7, configure-pages@v6, upload-pages-artifact@v5, deploy-pages@v5 (jeweils neueste Hauptversion laut GitHub-Releases).

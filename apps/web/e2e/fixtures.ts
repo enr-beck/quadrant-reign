@@ -7,6 +7,7 @@ import {
   SHIP_TYPE_IDS,
   SHIPS,
   updateEmpire,
+  type GameEvent,
 } from '@quadrant-reign/game-core';
 import { AWAY_KEY } from '../src/game/away';
 import { HOSTILE_SEEN_KEY } from '../src/game/hostileNotice';
@@ -33,6 +34,20 @@ export function attackedSession() {
   for (let i = 0; i < travel; i++) state = advanceTick(state);
   state = updateEmpire(state, me, (e) => ({ ...e, quadrants: e.quadrants * 100 }));
   return { session: { ...s, state }, enemyName: state.empires[enemy]!.name, combatTick: state.tick };
+}
+
+/** Wie attackedSession, zusätzlich mit fertigen Schiffen und Forschung seit dem Angriff (für „Während du weg warst“). */
+export function attackedSessionWithProgress() {
+  const base = attackedSession();
+  const { state, playerId: me } = base.session;
+  const id = state.nextEventId;
+  const events: GameEvent[] = [
+    { id, tick: state.tick, empireId: me, type: 'SHIPS_COMPLETED', shipType: 'terranEscortFrigate', count: 5 },
+    { id: id + 1, tick: state.tick, empireId: me, type: 'SHIPS_COMPLETED', shipType: 'terranLineCruiser', count: 2 },
+    { id: id + 2, tick: state.tick, empireId: me, type: 'RESEARCH_COMPLETED', research: 'weaponTech', level: 1 },
+    { id: id + 3, tick: state.tick, empireId: me, type: 'RESEARCH_COMPLETED', research: 'weaponTech', level: 2 },
+  ];
+  return { ...base, session: { ...base.session, state: { ...state, events: [...state.events, ...events], nextEventId: id + events.length } } };
 }
 
 /**

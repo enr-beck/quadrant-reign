@@ -8,6 +8,7 @@ import {
   applyAction,
   checkCanAttack,
   chooseAttackFleet,
+  NEWBIE_PROTECTION_TICKS,
   runAiTurns,
   updateEmpire,
   validateAction,
@@ -17,8 +18,8 @@ import {
 import { createSession } from '../src/game/setup';
 import type { Session } from '../src/game/persistence';
 
-/** Ticks, in denen die KI das eigene Imperium steuert */
-const AI_TICKS = 75;
+/** Ticks, in denen die KI das eigene Imperium steuert: etwas über den Neulingsschutz hinaus, damit Angriffe möglich sind */
+const AI_TICKS = NEWBIE_PROTECTION_TICKS + 10;
 /**
  * Ticks danach als Mensch – Aufträge holen auf, Verlauf und Berichte bekommen eigene Einträge.
  * Mehr als die Flugzeit (20 Ticks), damit der eigene Angriff einen Kampfbericht hat.
@@ -49,9 +50,8 @@ export function createDemoSession(): Session {
 
   // Ein Angriff, damit die Berichte einen Kampfbericht enthalten
   const target = Object.keys(state.empires).find((id) => id !== me && checkCanAttack(state, me, id).ok);
-  if (target) {
-    state = tryAction(state, { type: 'LAUNCH_ATTACK', empireId: me, targetId: target, ships: chooseAttackFleet(state.empires[me]!) });
-  }
+  if (!target) throw new Error('Demo-Partie: kein angreifbares Ziel – Kampfbericht fehlt (Schutzregeln geändert?)');
+  state = tryAction(state, { type: 'LAUNCH_ATTACK', empireId: me, targetId: target, ships: chooseAttackFleet(state.empires[me]!) });
 
   for (let i = 0; i < HUMAN_TICKS; i++) {
     // Bauaufträge für „In Arbeit“

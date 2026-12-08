@@ -973,10 +973,21 @@ test('Kampfrechner: Gegner aus Bericht, Einfügen von Code und Text, Flotte beme
   await expect(defense).toContainText(/\d/);
   const defenseBefore = await defense.innerText();
 
+  // Die eigene Flotte startet leer und zeigt nur Schiffe mit Angriff (keine Geleitfregatte)
+  await expect(page.getByText('Wähle eigene Schiffe oder „Mindestflotte“, um die Siegchance zu sehen.')).toBeVisible();
+  const fleet = page.locator('table.calc-fleet');
+  await expect(fleet.getByRole('spinbutton', { name: 'Anzahl Geleitfregatte' })).toHaveCount(0);
+  await expect(fleet.getByRole('spinbutton', { name: 'Anzahl Patrouillenjäger' })).toHaveValue('0');
+  // Mindestflotte: sicherer Sieg mit Schiffen von daheim oder Hinweis, dass sie nicht reichen
+  await page.getByRole('button', { name: 'Mindestflotte' }).click();
+  await expect(
+    page.locator('.calc-verdict', { hasText: 'Sicherer Sieg' }).or(page.getByText('Die Schiffe daheim reichen nicht für einen sicheren Sieg')),
+  ).toBeVisible();
+  await expect(page.getByText('Mehr Schiffe als daheim – nur zum Ausprobieren.')).toHaveCount(0);
+
   // Ohne eigene Schiffe noch kein Ergebnis; „+n“ macht den Sieg sicher
   await page.getByRole('button', { name: 'Flotte leeren' }).click();
-  await expect(page.getByText('Wähle eigene Schiffe, um die Siegchance zu sehen.')).toBeVisible();
-  const fleet = page.locator('table.calc-fleet');
+  await expect(page.getByText('Wähle eigene Schiffe oder „Mindestflotte“, um die Siegchance zu sehen.')).toBeVisible();
   await fleet.getByRole('spinbutton').first().fill('1');
   await expect(page.locator('.calc-verdict')).toContainText(/Kein Sieg möglich|Sieg unwahrscheinlich/);
   await fleet.getByRole('button', { name: /weitere .* einplanen/ }).first().click();

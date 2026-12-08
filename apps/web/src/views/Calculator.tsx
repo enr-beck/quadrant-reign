@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   emptyCombatProfile,
   getEmpireScore,
+  getMinimumFleetForSureWin,
   getRaceShipStats,
   getRaceShipTypes,
   intelToProfile,
@@ -53,16 +54,19 @@ interface CalcState {
 /** Stand über Reiterwechsel hinweg (nur im Speicher, nicht im Spielstand). */
 let saved: CalcState | null = null;
 
+/** Eigene Kampfschiffe, die angreifen können (Schiffe ohne Angriff tragen zum Sieg nichts bei). */
+const attackTypes = (race: RaceId): ShipTypeId[] => getRaceShipTypes(race).filter((id) => SHIPS[id].kind === 'combat' && SHIPS[id].attack > 0);
+
 const homeFleet = (view: PlayerView): Fleet => {
   const fleet: Fleet = {};
-  for (const id of getRaceShipTypes(view.self.race)) if (SHIPS[id].kind === 'combat') fleet[id] = view.self.ships[id] ?? 0;
+  for (const id of attackTypes(view.self.race)) fleet[id] = view.self.ships[id] ?? 0;
   return fleet;
 };
 
 function initialState(view: PlayerView): CalcState {
   if (saved && saved.playerId === view.playerId) return saved;
   const otherRace = RACE_IDS.find((r) => r !== view.self.race) ?? view.self.race;
-  return { enemy: emptyCombatProfile(otherRace), siege: 'white', fleet: homeFleet(view), sourceEventId: null, targetId: null, playerId: view.playerId };
+  return { enemy: emptyCombatProfile(otherRace), siege: 'white', fleet: {}, sourceEventId: null, targetId: null, playerId: view.playerId };
 }
 
 export function Calculator({ game, navigate, sub }: { game: GameApi; navigate: Navigate; sub?: string }) {
@@ -76,12 +80,17 @@ export function Calculator({ game, navigate, sub }: { game: GameApi; navigate: N
   const [state, setState] = useState<CalcState>(() => initialState(view));
   const [pasted, setPasted] = useState('');
   const [message, setMessage] = useState<Message | null>(null);
+  /** Hinweis nach „Mindestflotte“, wenn die Schiffe daheim nicht reichen */
+  const [minimumShort, setMinimumShort] = useState(false);
   useEffect(() => {
     saved = state;
   }, [state]);
 
   const { enemy, siege, fleet } = state;
-  const update = (patch: Partial<CalcState>) => setState((s) => ({ ...s, ...patch }));
+  const update = (patch: Partial<CalcState>) => {
+    if (patch.fleet) setMinimumShort(false);
+    setState((s) => ({ ...s, ...patch }));
+  };
   const setEnemy = (patch: Partial<CombatProfile>) => setState((s) => ({ ...s, enemy: { ...s.enemy, ...patch }, sourceEventId: null }));
 
   /** Bekanntes fremdes Imperium (sonst undefined) */
@@ -177,7 +186,7 @@ export function Calculator({ game, navigate, sub }: { game: GameApi; navigate: N
   };
 
   const enemyShipTypes = getRaceShipTypes(enemy.race).filter((id) => SHIPS[id].kind === 'combat' || SHIPS[id].defense > 0);
-  const ownTypes = getRaceShipTypes(me.race).filter((id) => SHIPS[id].kind === 'combat');
+  const ownTypes = attackTypes(me.race);
   const fleetShips: ShipCounts = {};
   for (const id of ownTypes) if ((fleet[id] ?? 0) > 0) fleetShips[id] = fleet[id]!;
   const hasFleet = Object.keys(fleetShips).length > 0;
@@ -187,6 +196,11 @@ export function Calculator({ game, navigate, sub }: { game: GameApi; navigate: N
   const ownScore = view.empires[view.playerId]?.score ?? getEmpireScore(me);
   const enemyScore = targetEmpire?.score ?? getEmpireScore({ ...enemy, fleets: [] });
   const sim = simulateCombat(me, enemy, fleetShips, { siege, attackerScore: ownScore, defenderScore: enemyScore });
+  const chooseMinimum = () => {
+    const minimum = getMinimumFleetForSureWin(me, enemy, me.ships);
+    update({ fleet: minimum.fleet });
+    setMinimumShort(!minimum.sufficient);
+  };
 
   const verdict = sim.winChance >= 1 ? 'sure' : sim.winChance >= 0.5 ? 'likely' : sim.winChance > 0 ? 'unlikely' : 'none';
   const verdictTone = verdict === 'sure' ? 'good' : verdict === 'none' ? 'bad' : 'warn';
@@ -377,6 +391,9 @@ export function Calculator({ game, navigate, sub }: { game: GameApi; navigate: N
           </tbody>
         </table>
         <div className="inline">
+          <button type="button" title={t.minimumFleetTitle} onClick={chooseMinimum}>
+            {t.minimumFleet}
+          </button>
           <button type="button" onClick={() => update({ fleet: homeFleet(view) })}>
             {t.allHome}
           </button>
@@ -387,6 +404,7 @@ export function Calculator({ game, navigate, sub }: { game: GameApi; navigate: N
         <p className="dim small">
           {t.attackFactor}: {t.factor(fmtDecimal(sim.attackMultiplier))}
         </p>
+        {minimumShort && <p className="notice small">{t.minimumShort}</p>}
         {overHome && <p className="notice small">{t.moreThanHome}</p>}
       </Panel>
 

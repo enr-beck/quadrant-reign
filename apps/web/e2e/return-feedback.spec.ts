@@ -1,11 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
-import { attackedSession, loadSession, REWOUND_SEEN_MARKER, UNSEEN_HOSTILE_MARKER } from './fixtures';
+import { attackedSession, attackedSessionWithProgress, loadSession, REWOUND_SEEN_MARKER, UNSEEN_HOSTILE_MARKER } from './fixtures';
 import { registerOnline } from './online-helpers';
 import { adminSection, group, openMenu, openTab, tab } from './nav';
 
 
 test('Während du weg warst: Zusammenfassung nach dem Zurückkehren, Bericht öffnen, schließen', async ({ page }) => {
-  const { session, enemyName } = attackedSession();
+  const { session, enemyName } = attackedSessionWithProgress();
   await loadSession(page, session);
   // Erster Besuch dieser Partie: noch keine Marke, also keine Zusammenfassung
   await expect(group(page, 'Militär')).toBeVisible();
@@ -17,6 +17,9 @@ test('Während du weg warst: Zusammenfassung nach dem Zurückkehren, Bericht öf
   await expect(away).toBeVisible();
   await expect(away).toContainText('1× angegriffen');
   await expect(away).toContainText(`Racherecht gegen ${enemyName}`);
+  // Fertige Schiffe je Typ und Forschung mit Stufe vorher → nachher
+  await expect(away).toContainText('Neue Schiffe: 5× Geleitfregatte, 2× Linienkreuzer');
+  await expect(away).toContainText('Forschung: Waffentechnologie 0 → 2');
   await page.screenshot({ path: 'e2e-screenshots/70-waehrend-du-weg-warst.png', fullPage: true });
 
   // Bericht aus der Zusammenfassung öffnen: die Zusammenfassung bleibt über den Reitern stehen

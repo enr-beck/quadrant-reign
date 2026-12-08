@@ -31,8 +31,9 @@ Prüfe bei Unsicherheit mit `git diff --stat` bzw. `git log`, was seit der letzt
    ```
    - Reihenfolge immer `added` → `changed` → `fixed`; dieselben Arten in derselben Reihenfolge in beiden Sprachen.
    - Text für **Spieler**: kurz, ohne Code-Begriffe, Du-Form im Deutschen; Text nicht mit „Neu:“/„Fixed:“ o. ä. beginnen.
-6. **Planung**: Bei Minor-Version Statuslog/Stand in `planning/phase-<nr>-*.md` und den Eintrag in `planning/plan.md` aktualisieren (Version, abgeschlossen).
-7. **Prüfen**: `npx vitest run apps/web/test/news.test.ts` (aus dem Wurzelverzeichnis bzw. `-w apps/web`), danach `npm run typecheck`. Bei Fehlern korrigieren, bis alles grün ist.
+6. **Screenshots der Anleitung**: Haben sich seit dem letzten Lauf Ansichten sichtbar geändert (Navigation, Panels, Texte), `npm run screenshots` ausführen (schreibt `docs/screenshots/de|en`, die Anleitung „So wird gespielt“ zeigt sie). Schlägt das Skript fehl, `apps/web/screenshots/*.ts` anpassen. Eine Auswahl der Bilder ansehen und mit committen.
+7. **Planung**: Bei Minor-Version Statuslog/Stand in `planning/phase-<nr>-*.md` und den Eintrag in `planning/plan.md` aktualisieren (Version, abgeschlossen).
+8. **Prüfen**: `npx vitest run apps/web/test/news.test.ts` (aus dem Wurzelverzeichnis bzw. `-w apps/web`), danach `npm run typecheck`. Bei Fehlern korrigieren, bis alles grün ist.
 
 ## Nicht tun
 - **Keine Tags** setzen oder pushen (`v0.x.y` löst Deployment auf GitHub Pages bzw. Hetzner aus) – nur wenn der User es ausdrücklich verlangt, und erst, wenn der E2E-Lauf auf GitHub für den Commit grün ist (`gh run list --workflow=e2e.yml --limit 3`).

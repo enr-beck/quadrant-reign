@@ -151,6 +151,43 @@ export function simulateCombat(
   };
 }
 
+/**
+ * Kleinste Flotte aus `available` (z. B. den Schiffen daheim), die auch im ungünstigsten Zufall siegt.
+ * Füllt mit den schwächsten Kampfschiffen zuerst auf und nimmt vom letzten Typ nur so viele wie nötig.
+ * `sufficient` ist false, wenn alle verfügbaren Angriffsschiffe nicht reichen (dann sind alle in der Flotte).
+ */
+export function getMinimumFleetForSureWin(
+  attacker: CombatProfile,
+  defender: CombatProfile,
+  available: ShipCounts,
+  variance = COMBAT_RANDOM_VARIANCE,
+): { fleet: ShipCounts; sufficient: boolean } {
+  const lo = 1 - variance;
+  const hi = 1 + variance;
+  const defensePower = getDefensePower(defender);
+  const wins = (power: number) => power * lo > defensePower * hi;
+  const types = attackShipTypes(attacker.race).sort((a, b) => SHIPS[a].attack - SHIPS[b].attack || a.localeCompare(b));
+  const fleet: ShipCounts = {};
+  let power = 0;
+  for (const id of types) {
+    const have = available[id] ?? 0;
+    if (have <= 0) continue;
+    const unit = getFleetAttackPower(attacker, { [id]: 1 });
+    if (!wins(power + have * unit)) {
+      fleet[id] = have;
+      power += have * unit;
+      continue;
+    }
+    // kleinste Anzahl dieses Typs, die den Sieg sicher macht (Rundung wie bei extraForSureWin abgesichert)
+    let n = Math.min(have, Math.max(1, Math.floor(((defensePower * hi) / lo - power) / unit) + 1));
+    while (n > 1 && wins(power + (n - 1) * unit)) n--;
+    while (n < have && !wins(power + n * unit)) n++;
+    fleet[id] = n;
+    return { fleet, sufficient: true };
+  }
+  return { fleet, sufficient: false };
+}
+
 // ---------------------------------------------------------------------------
 // Austauschformat für Aufklärungsberichte
 // ---------------------------------------------------------------------------

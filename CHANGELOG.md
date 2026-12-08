@@ -4,6 +4,18 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.47.1] - 2026-12-09
+
+### Added
+- **Combat calculator: minimum fleet** (player feedback #15): new `getMinimumFleetForSureWin(attacker, defender, available)` in `calculator.ts` fills a fleet from the available ships, weakest attack ships first, and takes only the smallest count of the last type that wins even with the worst random roll. Returns `{ fleet, sufficient }`; when the ships at home are not enough, all attack ships are included and the calculator says so. New "Minimum fleet" button.
+
+### Changed
+- Combat calculator starts with an empty fleet (was: every combat ship at home) and lists only own ships with attack > 0; "All ships at home" also only takes those.
+- **"While you were away"** (player feedback #16): `AwaySummary.completed` gains `shipsByType` (finished ships per type) and `research` (per research the level before the first and after the last completed level, in order of first completion). The panel shows "New ships: 5× …" and "Research: Weapon Technology 0 → 2" instead of totals.
+
+### Fixed
+- **Screenshots in "How to play"** (player feedback #18) were last generated with 0.37.0. The screenshot script (`apps/web/screenshots`) failed since the tab groups and the longer newbie protection: it now opens tab groups first, and the demo game lets the AI play `NEWBIE_PROTECTION_TICKS + 10` ticks so an attack (and a combat report) is possible again. All pictures in `docs/screenshots/de|en` regenerated.
+
 ## [0.47.0] - 2026-12-08
 
 ### Changed

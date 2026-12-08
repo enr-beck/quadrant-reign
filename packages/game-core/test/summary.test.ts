@@ -18,6 +18,29 @@ function game(): GameState {
       { name: 'Feind', race: 'drakonid', isAI: true },
     ],
   });
+
+  it('nennt fertige Schiffe je Typ und je Forschung die Stufe vorher und nachher', () => {
+    let s = game();
+    const marker = seenMarker(getPlayerView(s, P));
+    s = tickWith(s, [
+      { type: 'RESEARCH_COMPLETED', research: 'weaponTech', level: 3 },
+      { type: 'SHIPS_COMPLETED', shipType: 'terranEscortFrigate', count: 5 },
+      { type: 'SHIPS_COMPLETED', shipType: 'terranPatrolFighter', count: 2 },
+    ]);
+    s = tickWith(s, [
+      { type: 'RESEARCH_COMPLETED', research: 'defenseBelt', level: 1 },
+      { type: 'RESEARCH_COMPLETED', research: 'weaponTech', level: 4 },
+      { type: 'SHIPS_COMPLETED', shipType: 'terranEscortFrigate', count: 3 },
+    ]);
+    const sum = summarizeSince(getPlayerView(s, P), marker);
+    expect(sum.completed.ships).toBe(10);
+    expect(sum.completed.shipsByType).toEqual({ terranEscortFrigate: 8, terranPatrolFighter: 2 });
+    expect(sum.completed.researchLevels).toBe(3);
+    expect(sum.completed.research).toEqual([
+      { research: 'weaponTech', from: 2, to: 4 },
+      { research: 'defenseBelt', from: 0, to: 1 },
+    ]);
+  });
 }
 
 const report = (over: Partial<CombatReport>): CombatReport => ({
@@ -68,7 +91,15 @@ describe('summarizeSince', () => {
     expect(sum.offense).toEqual({ battles: 1, won: 1, shipsLost: 1, quadrantsConquered: 5 });
     expect(sum.spyIncidents).toEqual({ count: 2, stolen: { credits: 1000, titanium: 20 }, shipsDestroyed: 2 });
     expect(sum.spyReports).toEqual({ count: 1, successful: 1 });
-    expect(sum.completed).toEqual({ quadrants: 0, buildings: 2, ships: 5, researchLevels: 1, missions: 1 });
+    expect(sum.completed).toEqual({
+      quadrants: 0,
+      buildings: 2,
+      ships: 5,
+      researchLevels: 1,
+      missions: 1,
+      shipsByType: { terranEscortFrigate: 5 },
+      research: [{ research: 'weaponTech', from: 0, to: 1 }],
+    });
     expect(sum.queueDropped).toBe(1);
     // Berichte: Kämpfe und Spionage, neueste zuerst
     expect(sum.reports.map((e) => e.type)).toEqual(['SPY_REPORT', 'SPY_INCIDENT', 'SPY_INCIDENT', 'COMBAT', 'COMBAT', 'COMBAT']);

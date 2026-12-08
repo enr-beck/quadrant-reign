@@ -1,5 +1,5 @@
 import type { AwaySummary, PlayerView } from '@quadrant-reign/game-core';
-import { describeEvent, empireName, eventTone, resourcesText } from '../game/text';
+import { describeEvent, empireName, eventTone, resourcesText, shipList } from '../game/text';
 import { useI18n } from '../i18n/I18nContext';
 import { routeHash } from '../route';
 import type { Navigate } from '../tabs';
@@ -15,8 +15,6 @@ export function AwayPanel({ summary: s, view, navigate, onDismiss }: { summary: 
   const completed = [
     s.completed.quadrants > 0 ? t.completedQuadrants(fmt(s.completed.quadrants)) : null,
     s.completed.buildings > 0 ? t.completedBuildings(fmt(s.completed.buildings)) : null,
-    s.completed.ships > 0 ? t.completedShips(fmt(s.completed.ships)) : null,
-    s.completed.researchLevels > 0 ? t.completedResearch(fmt(s.completed.researchLevels)) : null,
     s.completed.missions > 0 ? t.completedMissions(fmt(s.completed.missions)) : null,
   ].filter((x) => x !== null);
   const reports = s.reports.slice(0, REPORT_LINKS);
@@ -61,6 +59,16 @@ export function AwayPanel({ summary: s, view, navigate, onDismiss }: { summary: 
         {completed.length > 0 && (
           <li className="good">
             {t.completed}: {completed.join(', ')}
+          </li>
+        )}
+        {s.completed.ships > 0 && (
+          <li className="good">
+            {t.completedShips}: {shipList(i18n, s.completed.shipsByType)}
+          </li>
+        )}
+        {s.completed.research.length > 0 && (
+          <li className="good">
+            {t.completedResearch}: {s.completed.research.map((r) => t.researchStep(m.research[r.research].name, fmt(r.from), fmt(r.to))).join(', ')}
           </li>
         )}
         {s.queueDropped > 0 && <li className="bad">{t.queueDropped(fmt(s.queueDropped))}</li>}

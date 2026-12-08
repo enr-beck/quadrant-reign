@@ -334,8 +334,9 @@ export const en: Messages = {
     completed: 'Completed',
     completedQuadrants: (n: N) => `${n} quadrants`,
     completedBuildings: (n: N) => `${n} facilities`,
-    completedShips: (n: N) => `${n} ships`,
-    completedResearch: (n: N) => `${n} research levels`,
+    completedShips: 'New ships',
+    completedResearch: 'Research',
+    researchStep: (name: string, from: N, to: N) => `${name} ${from} → ${to}`,
     completedMissions: (n: N) => `${n} missions`,
     queueDropped: (n: N) => `${n} queue entries dropped`,
     rank: (before: N, after: N) => `Rank ${before} → ${after}`,
@@ -624,7 +625,7 @@ export const en: Messages = {
         body: (v: HelpValues) => [
           `An attack fleet takes ${v.travelTicks} ticks to reach its target and as long to return. Some races fly faster, and hyperdrive shortens this further.`,
           `On arrival your fleet fights the ships in the target's home sector and its base defense of ${v.baseDefense} per quadrant. Both sides vary slightly at random.`,
-          'The combat calculator (#calculator) predicts an attack: take the opponent from a recon report – from the list, via “Copy report” or as selected report text – or enter race, quadrants, ships, research and facilities yourself. It shows the defense power, your chance to win, the expected losses and how many ships are missing for a certain victory. Your own bonuses are included automatically. With a target chosen, “Use in attack form” takes the fleet into the attack.',
+          'The combat calculator (#calculator) predicts an attack: take the opponent from a recon report – from the list, via “Copy report” or as selected report text – or enter race, quadrants, ships, research and facilities yourself. It shows the defense power, your chance to win, the expected losses and how many ships are missing for a certain victory. “Minimum fleet” plans only as many ships from home as that needs, smaller ones first. Your own bonuses are included automatically. With a target chosen, “Use in attack form” takes the fleet into the attack.',
           `A victory conquers ${v.conquestRate} of the target's quadrants, but at most ${v.conquestCap} of your own quadrants. No empire drops below ${v.minQuadrants} quadrants. Both sides lose ships, the loser more. Races with recycling then receive credits from the wreckage.`,
         ],
       },
@@ -1180,6 +1181,15 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.47.1': {
+        title: 'Minimum fleet, clearer return summary, new pictures',
+        items: [
+          added('Combat calculator: the "Minimum fleet" button plans only as many ships from home as a sure win needs, smaller ones first.'),
+          changed('The combat calculator starts with an empty fleet and only shows ships that can attack.'),
+          changed('"While you were away" lists the finished ships by type and, for research, the level before and after.'),
+          fixed('The pictures in "How to play" show the current interface again.'),
+        ],
+      },
       '0.47.0': {
         title: 'Nobody is out of reach anymore',
         items: [
@@ -1724,6 +1734,9 @@ export const en: Messages = {
     attackValue: 'Attack',
     home: 'At home',
     send: 'Send',
+    minimumFleet: 'Minimum fleet',
+    minimumFleetTitle: 'Only as many ships from home as a sure win needs, smaller ones first',
+    minimumShort: 'Your ships at home are not enough for a sure win, so all attack ships are planned.',
     allHome: 'All ships at home',
     clearFleet: 'Clear fleet',
     sureWin: 'For a certain victory',
@@ -1736,7 +1749,7 @@ export const en: Messages = {
     defensePower: 'Defense power',
     winChance: 'Chance to win',
     verdicts: { sure: 'Certain victory', likely: 'Victory likely', unlikely: 'Victory unlikely', none: 'No victory possible' },
-    noFleet: 'Choose your own ships to see the chance to win.',
+    noFleet: 'Choose your own ships or “Minimum fleet” to see the chance to win.',
     expected: (outcome: string) => `With average luck: ${outcome}`,
     outcomeWon: 'victory',
     outcomeLost: 'defeat',

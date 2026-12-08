@@ -371,8 +371,9 @@ export const de = {
     completed: 'Fertig geworden',
     completedQuadrants: (n: N) => `${n} Quadranten`,
     completedBuildings: (n: N) => `${n} Einrichtungen`,
-    completedShips: (n: N) => `${n} Schiffe`,
-    completedResearch: (n: N) => `${n} Forschungsstufen`,
+    completedShips: 'Neue Schiffe',
+    completedResearch: 'Forschung',
+    researchStep: (name: string, from: N, to: N) => `${name} ${from} → ${to}`,
     completedMissions: (n: N) => `${n} Aufträge`,
     queueDropped: (n: N) => `${n} Einträge der Warteschlange verworfen`,
     rank: (before: N, after: N) => `Platz ${before} → ${after}`,
@@ -662,7 +663,7 @@ export const de = {
         body: (v: HelpValues) => [
           `Eine Angriffsflotte fliegt ${v.travelTicks} Ticks zum Ziel und genauso lange zurück. Manche Rassen fliegen schneller, der Hyperraumantrieb verkürzt das zusätzlich.`,
           `Beim Eintreffen kämpft deine Flotte gegen die Schiffe im Heimatsektor des Ziels und dessen Grundverteidigung von ${v.baseDefense} je Quadrant. Beide Seiten schwanken leicht zufällig.`,
-          'Der Kampfrechner (#calculator) sagt einen Angriff voraus: Übernimm den Gegner aus einem Aufklärungsbericht – aus der Liste, über „Bericht kopieren“ oder als markierten Berichtstext – oder gib Rasse, Quadranten, Schiffe, Forschung und Einrichtungen selbst ein. Er zeigt die Verteidigungskraft, deine Siegchance, die zu erwartenden Verluste und wie viele Schiffe für einen sicheren Sieg fehlen. Deine eigenen Boni rechnet er automatisch ein. Mit gewähltem Ziel übernimmt „Ins Angriffsformular übernehmen“ die Flotte in den Angriff.',
+          'Der Kampfrechner (#calculator) sagt einen Angriff voraus: Übernimm den Gegner aus einem Aufklärungsbericht – aus der Liste, über „Bericht kopieren“ oder als markierten Berichtstext – oder gib Rasse, Quadranten, Schiffe, Forschung und Einrichtungen selbst ein. Er zeigt die Verteidigungskraft, deine Siegchance, die zu erwartenden Verluste und wie viele Schiffe für einen sicheren Sieg fehlen. „Mindestflotte“ plant nur so viele Schiffe von daheim ein, wie dafür nötig sind – die kleineren zuerst. Deine eigenen Boni rechnet er automatisch ein. Mit gewähltem Ziel übernimmt „Ins Angriffsformular übernehmen“ die Flotte in den Angriff.',
           `Ein Sieg erobert ${v.conquestRate} der Quadranten des Ziels, höchstens aber ${v.conquestCap} deiner eigenen Quadranten. Kein Imperium fällt unter ${v.minQuadrants} Quadranten. Beide Seiten verlieren Schiffe, der Verlierer mehr. Rassen mit Recycling bekommen danach Credits aus den Trümmern.`,
         ],
       },
@@ -1218,6 +1219,15 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.47.1': {
+        title: 'Mindestflotte, genauere Rückkehr-Übersicht, neue Bilder',
+        items: [
+          added('Kampfrechner: Der Knopf „Mindestflotte“ plant nur so viele Schiffe von daheim ein, wie für einen sicheren Sieg nötig sind – die kleineren zuerst.'),
+          changed('Der Kampfrechner startet mit leerer Flotte und zeigt nur noch Schiffe, die angreifen können.'),
+          changed('„Während du weg warst“ nennt die fertigen Schiffe je Typ und bei der Forschung die Stufe vorher und nachher.'),
+          fixed('Die Bilder in „So wird gespielt“ zeigen wieder die aktuelle Oberfläche.'),
+        ],
+      },
       '0.47.0': {
         title: 'Niemand ist mehr außer Reichweite',
         items: [
@@ -1762,6 +1772,9 @@ export const de = {
     attackValue: 'Angriff',
     home: 'Daheim',
     send: 'Schicken',
+    minimumFleet: 'Mindestflotte',
+    minimumFleetTitle: 'Nur so viele Schiffe von daheim, wie für einen sicheren Sieg nötig sind – die kleineren zuerst',
+    minimumShort: 'Die Schiffe daheim reichen nicht für einen sicheren Sieg – alle Angriffsschiffe sind eingeplant.',
     allHome: 'Alle Schiffe daheim',
     clearFleet: 'Flotte leeren',
     sureWin: 'Für sicheren Sieg',
@@ -1774,7 +1787,7 @@ export const de = {
     defensePower: 'Verteidigungskraft',
     winChance: 'Siegchance',
     verdicts: { sure: 'Sicherer Sieg', likely: 'Sieg wahrscheinlich', unlikely: 'Sieg unwahrscheinlich', none: 'Kein Sieg möglich' },
-    noFleet: 'Wähle eigene Schiffe, um die Siegchance zu sehen.',
+    noFleet: 'Wähle eigene Schiffe oder „Mindestflotte“, um die Siegchance zu sehen.',
     expected: (outcome: string) => `Bei mittlerem Zufall: ${outcome}`,
     outcomeWon: 'Sieg',
     outcomeLost: 'Niederlage',

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { SETTINGS_KEY } from '../src/settings';
-import { LANGS, MESSAGES, openDemo, shootPage, shotsDir, tab } from './load';
+import { LANGS, MESSAGES, openDemo, openTab, shootPage, shotsDir } from './load';
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** Fester Textanfang einer Meldung, z. B. „Angriff auf “ aus attackRepelled(name) */
@@ -41,7 +41,7 @@ for (const lang of LANGS) {
       ['ranking', '09-ranking'],
     ] as const;
     for (const [id, file] of views) {
-      await tab(page, m.app.tabs[id]).click();
+      await openTab(page, lang, id);
       // Galaxie: Angriffsformular für das erste Ziel geöffnet, alle Schiffe gewählt
       if (id === 'galaxy') {
         await page.getByRole('button', { name: m.galaxy.attack, exact: true }).first().click();
@@ -53,13 +53,13 @@ for (const lang of LANGS) {
     }
 
     // Berichte: nur Kämpfe, mit aufgeklapptem eigenen Kampfbericht
-    await tab(page, m.app.tabs.reports).click();
+    await openTab(page, lang, 'reports');
     await page.getByRole('button', { name: m.reports.filters.combat, exact: true }).click();
     const ownAttack = new RegExp(`^T\\d+ ${escape(prefixOf(m.events.attackRepelled))}`);
     await page.getByRole('button', { name: ownAttack }).first().click();
     await shootPage(page, `${SHOTS}/10-reports.png`);
 
-    await tab(page, m.app.tabs.help).click();
+    await openTab(page, lang, 'help');
     await expect(page.getByRole('searchbox').or(page.getByRole('textbox')).first()).toBeVisible();
     await page.screenshot({ path: `${SHOTS}/11-help.png` });
   });
