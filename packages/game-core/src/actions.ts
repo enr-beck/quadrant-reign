@@ -137,6 +137,12 @@ function validateInContext(ctx: RuleContext, action: PlayerAction): ValidationRe
       }
       return checkAffordable(empire, getShipCost(empire, action.shipType, action.count));
     }
+    case 'DISMISS_SHIPS': {
+      if (!hasOwn(SHIPS, action.shipType)) return fail(REASONS.UNKNOWN_SHIP_TYPE);
+      if (!isPositiveInteger(action.count)) return fail(REASONS.INVALID_COUNT);
+      if (action.count > (empire.ships[action.shipType] ?? 0)) return fail(REASONS.NOT_ENOUGH_SHIPS);
+      return OK;
+    }
     case 'START_RESEARCH': {
       if (!hasOwn(RESEARCH, action.research)) return fail(REASONS.UNKNOWN_RESEARCH);
       return checkCanResearch(empire, action.research);
@@ -231,6 +237,18 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
           (o) => o.shipType === action.shipType,
         ),
       }));
+    }
+    case 'DISMISS_SHIPS': {
+      const next = updateEmpire(state, action.empireId, (e) => {
+        const ships = { ...e.ships };
+        const left = (ships[action.shipType] ?? 0) - action.count;
+        if (left > 0) ships[action.shipType] = left;
+        else delete ships[action.shipType];
+        return { ...e, ships };
+      });
+      return appendEvents(next, [
+        { empireId: action.empireId, payload: { type: 'SHIPS_DISMISSED', shipType: action.shipType, count: action.count } },
+      ]);
     }
     case 'START_RESEARCH': {
       return updateEmpire(state, action.empireId, (e) => ({

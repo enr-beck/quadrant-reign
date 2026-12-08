@@ -363,6 +363,11 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 
 - Bei abgewehrter Spionage sieht das Opfer geschickte und getötete Spione (Summe und je Schiffstyp); erfolgreiche Missionen bleiben anonym.
 
+### Phase 45: Schiffe entlassen ✅ (umgesetzt 2026-12-08, Version 0.45.0, noch nicht getaggt)
+> Detailplan & Stand: [phase-45-dismiss-ships.md](phase-45-dismiss-ships.md). Spieler-Feedback live #8.
+
+- Kampf- und Spionageschiffe im Heimatsektor in der Werft entlassen (mit Rückfrage, ohne Erstattung); neue Aktion `DISMISS_SHIPS`, Protokollversion 19.
+
 ### Premium-Account (Monetarisierung) – noch ohne Phasennummer
 > Wird erst sehr spät umgesetzt, wenn alles andere passt und regelmäßig Spieler da sind. Die Phasennummer und die Plan-Datei `phase-<nr>-premium.md` kommen erst bei Beginn dazu (Entscheidung des Users vom 2026-12-07).
 
@@ -523,7 +528,7 @@ Quellen: lokale Datenbank (`npm run feedback -- all`, „lokal #“) und Live-Se
 - [ ] **Quadranten per Expedition statt Kauf** (lokal #8): Spezialschiffe auf Expedition schicken, sie kehren nicht zurück; die gewonnenen Quadranten hängen von der Schiffszahl und einer zufälligen Varianz (Seeded-PRNG) ab. Ersetzt oder ergänzt den Kauf – Spielregel-Entscheidung, Balancing per Simulation.
 - [ ] **Angriffsschutz nur nach unten** (lokal #11, erneut live #14, Balancing): Kleinere dürfen Größere immer angreifen; heute gilt der Korridor `SIZE_CORRIDOR_MIN`–`SIZE_CORRIDOR_MAX` (0,5–2) in beide Richtungen. Ziel: niemand soll sich über Punkte in eine sichere Zone bringen. Schutzregel in `protection.ts`, braucht Tests; Wirkung auf KI und Spionage mitbedenken.
 - [ ] **Rassenboni für Angriff/Verteidigung in die Schiffswerte verlegen** (live #7): Da jede Rasse eigene Schiffe hat, sind Kampfboni doppelt; stattdessen die Schiffswerte anpassen. Ändert Anzeige, Doku (`npm run docs`) und Balancing.
-- [ ] **Schiffe entlassen** (live #8): Kampf- und Spionageschiffe abbauen können, ähnlich wie „Abreißen“ bei Gebäuden. Neue Aktion mit Validierung und Tests.
+- [x] **Schiffe entlassen** (live #8) → umgesetzt in Phase 45 (0.45.0): Kampf- und Spionageschiffe abbauen können, ähnlich wie „Abreißen“ bei Gebäuden. Neue Aktion mit Validierung und Tests.
 - [ ] **Quadrantenzahl in Galaxie und Rangliste** (live #9): Spielregel-Entscheidung, weil die Quadrantenzahl fremder Imperien heute nicht zur Spielersicht gehört (siehe H).
 - [ ] **Tutorial-Auftrag Verteidigung** (lokal #7): Ein Auftrag, einen bestimmten Verteidigungswert für Kampf und Spionage aufzubauen; heute gibt es in `MISSIONS` keinen.
 - [ ] **Verständlichkeit für neue Spieler** (live #4, #5, #6, Rückmeldungen eines Mitspielers):

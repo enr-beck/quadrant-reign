@@ -274,6 +274,7 @@ export const en: Messages = {
     annexed: (n: N, cost: N) => `Started buying ${n} quadrant(s) for ${cost} credits`,
     quadrantsArrived: (n: N) => `${n} new quadrant(s) now belong to your empire`,
     demolished: (n: N, building: string) => `Demolished ${n}× ${building}`,
+    dismissed: (n: N, ship: string) => `Dismissed ${n}× ${ship}`,
     completed: (n: N, what: string) => `${n}× ${what} completed`,
     researchCompleted: (research: string, level: N) => `${research} reached level ${level}`,
     marketBought: (titanium: N, credits: N, fee: N) => `Bought ${titanium} titanium for ${credits} credits (plus ${fee} fee)`,
@@ -587,6 +588,7 @@ export const en: Messages = {
           'Each race has four combat ships and one or two spy ships of its own. Combat ships have attack and defense, spy ships have spy attack and spy defense. Combat ships without attack only protect your home sector.',
           'All ships use capacity, including those under construction and in fleets. Quadrants, docks and Extended Planetary Capacity add capacity.',
           '"Max" picks the largest number your resources and capacity allow.',
+          '"Dismiss" gives up ships in your home sector after a confirmation. The capacity is freed at once; costs are not refunded. Ships in fleets or under construction cannot be dismissed.',
         ],
       },
       research: {
@@ -773,6 +775,11 @@ export const en: Messages = {
     queued: 'Queued',
     count: 'Number',
     note: 'Costs include race and construction hall discounts. Ships in fleets and under construction also use capacity.',
+    dismiss: 'Dismiss',
+    dismissConfirm: (n: N, ship: string) => `Dismiss ${n}× ${ship} for good?`,
+    dismissFinal: 'Yes, dismiss',
+    cancel: 'Cancel',
+    dismissNote: 'Dismissing gives up ships in the home sector only and refunds nothing; the capacity is freed at once.',
   },
 
   market: {
@@ -1135,6 +1142,12 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.45.0': {
+        title: 'Dismiss ships',
+        items: [
+          added('In the shipyard you can dismiss combat and spy ships in your home sector. After a confirmation they are gone and the capacity is free at once; costs are not refunded.'),
+        ],
+      },
       '0.44.3': {
         title: 'Tidier menu and a notice when you are attacked',
         items: [

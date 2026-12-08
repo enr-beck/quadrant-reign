@@ -204,6 +204,21 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-45-galaxie-flotten.png`);
     });
 
+    test('Rückfrage beim Entlassen von Schiffen passt auf den Bildschirm', async ({ page }) => {
+      const { session } = fleetSession();
+      await loadSession(page, session);
+      await openTab(page, 'Werft & Flotte', 'tap');
+      const warden = page.getByRole('row', { name: /Signalwacht/ });
+      await warden.getByLabel('Anzahl Signalwacht', { exact: true }).fill('3');
+      await warden.getByRole('button', { name: 'Entlassen' }).tap();
+      await expect(warden.getByRole('alert')).toHaveText('3× Signalwacht endgültig entlassen?');
+      await warden.scrollIntoViewIfNeeded();
+      await expectMobileLayout(page, width, 'Rückfrage beim Entlassen');
+      await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-47-schiffe-entlassen.png`);
+      await warden.getByRole('button', { name: 'Ja, entlassen' }).tap();
+      await expect(warden.locator('td[data-label="Heimat"]')).toHaveText('5');
+    });
+
     test('Menü und Angriffshinweis passen auf den Bildschirm', async ({ page }) => {
       const { session, enemyName } = attackedSession();
       await loadSession(page, session, UNSEEN_HOSTILE_MARKER);

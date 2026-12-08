@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { hangarSession, loadSession, marketSession, reconSession, repelledSpySession, siegeSession } from './fixtures';
+import { fleetSession, hangarSession, loadSession, marketSession, reconSession, repelledSpySession, siegeSession } from './fixtures';
 import { group, nav, openMenu, openTab, tab } from './nav';
 
 /** Startet ein neues Spiel mit festem Seed (reproduzierbar). */
@@ -961,4 +961,39 @@ test('Kampfrechner: Gegner aus Bericht, Einfügen von Code und Text, Flotte beme
   // Schließen räumt die Adresse auf; erneutes Öffnen startet leer
   await attackPanel.getByRole('button', { name: 'Schließen' }).click();
   await expect(page).toHaveURL(/#galaxy$/);
+});
+
+test('Schiffe entlassen: nur im Heimatsektor, mit Rückfrage, ohne Erstattung', async ({ page }) => {
+  const { session } = fleetSession();
+  await loadSession(page, session);
+  await openTab(page, 'Werft & Flotte');
+  const cruiser = page.getByRole('row', { name: /Linienkreuzer/ });
+  const warden = page.getByRole('row', { name: /Signalwacht/ });
+  // Alle Linienkreuzer sind in der Flotte unterwegs: nichts zu entlassen
+  await expect(cruiser.locator('td[data-label="Heimat"]')).toHaveText('0');
+  await expect(cruiser.getByRole('button', { name: 'Entlassen' })).toBeDisabled();
+
+  await expect(warden.locator('td[data-label="Heimat"]')).toHaveText('8');
+  const credits = await stat(page, 'Credits').textContent();
+  await warden.getByLabel('Anzahl Signalwacht', { exact: true }).fill('3');
+  await warden.getByRole('button', { name: 'Entlassen' }).click();
+  await expect(warden.getByRole('alert')).toHaveText('3× Signalwacht endgültig entlassen?');
+  await page.screenshot({ path: 'e2e-screenshots/60-schiffe-entlassen.png', fullPage: true });
+  // Abbrechen lässt alles, wie es war
+  await warden.getByRole('button', { name: 'Abbrechen' }).click();
+  await expect(warden.getByRole('alert')).toHaveCount(0);
+  await expect(warden.locator('td[data-label="Heimat"]')).toHaveText('8');
+
+  await warden.getByRole('button', { name: 'Entlassen' }).click();
+  await warden.getByRole('button', { name: 'Ja, entlassen' }).click();
+  await expect(warden.locator('td[data-label="Heimat"]')).toHaveText('5');
+  await expect(warden.getByRole('button', { name: 'Bauen' })).toBeVisible();
+  await expect(stat(page, 'Credits')).toHaveText(credits!);
+
+  // Mehr als daheim: Knopf gesperrt
+  await warden.getByLabel('Anzahl Signalwacht', { exact: true }).fill('6');
+  await expect(warden.getByRole('button', { name: 'Entlassen' })).toBeDisabled();
+
+  await openTab(page, 'Kommandozentrale');
+  await expect(page.getByText('3× Signalwacht entlassen')).toBeVisible();
 });
