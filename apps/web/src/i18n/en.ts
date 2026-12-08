@@ -1115,6 +1115,12 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.44.2': {
+        title: 'Quadrant purchase moved up',
+        items: [
+          changed('On the quadrants page, “Annex quadrants” now comes before the list of facilities, right below “Under construction” and the queues.'),
+        ],
+      },
       '0.44.1': {
         title: 'Tidier quadrants, fleets in the galaxy',
         items: [

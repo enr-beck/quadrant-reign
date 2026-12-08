@@ -354,6 +354,11 @@ describe('Ansichten rendern ohne Fehler', () => {
     const empty = api(s);
     // Leere Warteschlangen sind auf der Quadranten-Seite ausgeblendet
     expect(renderToStaticMarkup(<Quadrants game={empty} />)).not.toContain('Warteschlange:');
+    // Reihenfolge: Im Bau, Quadranten annektieren, dann die Einrichtungen
+    const page = renderToStaticMarkup(<Quadrants game={empty} />);
+    expect(page.indexOf('>Im Bau<')).toBeLessThan(page.indexOf('>Quadranten annektieren<'));
+    expect(page.indexOf('>Quadranten annektieren<')).toBeLessThan(page.indexOf('>Einrichtungen<'));
+    expect(page.indexOf('>Im Bau<')).toBeGreaterThan(-1);
 
     let state = updateEmpire(s.state, P, (e) => ({ ...e, resources: { credits: 0, titanium: 0 }, activeResearch: { research: 'weaponTech', ticksLeft: 4 } }));
     const add = (order: PlayerAction & { type: 'QUEUE_ADD' }) => (state = applyAction(state, order));

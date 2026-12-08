@@ -88,6 +88,28 @@ export function Quadrants({ game }: { game: GameApi }) {
       <QueuePanel game={game} kind="building" hideEmpty />
       <QueuePanel game={game} kind="annex" hideEmpty />
 
+      <Panel title={t.annexTitle}>
+        <div className="inline">
+          <CountInput
+            game={game}
+            action={{ type: 'ANNEX_QUADRANTS', empireId: playerId, count: annexCount }}
+            label={t.annexCount}
+            value={annexCount}
+            onChange={setAnnexCount}
+          />
+          <span>
+            {t.cost} <Cost cost={{ credits: getAnnexCost(e, annexCount), titanium: 0 }} available={e.resources} />
+          </span>
+          <ActionButton game={game} showReason action={{ type: 'ANNEX_QUADRANTS', empireId: playerId, count: annexCount }}>
+            {t.annex}
+          </ActionButton>
+          <ActionButton game={game} action={{ type: 'QUEUE_ADD', empireId: playerId, order: { kind: 'annex', count: annexCount } }}>
+            {m.queue.add}
+          </ActionButton>
+        </div>
+        <p className="dim small">{t.annexNote(fmt(ANNEX_TICKS))}</p>
+      </Panel>
+
       <Panel title={t.title} aside={<span className="dim">{t.free(fmt(getFreeQuadrants(e)), fmt(e.quadrants))}</span>}>
         <table className="data">
           <thead>
@@ -142,28 +164,6 @@ export function Quadrants({ game }: { game: GameApi }) {
           </tbody>
         </table>
         <p className="dim small">{t.note}</p>
-      </Panel>
-
-      <Panel title={t.annexTitle}>
-        <div className="inline">
-          <CountInput
-            game={game}
-            action={{ type: 'ANNEX_QUADRANTS', empireId: playerId, count: annexCount }}
-            label={t.annexCount}
-            value={annexCount}
-            onChange={setAnnexCount}
-          />
-          <span>
-            {t.cost} <Cost cost={{ credits: getAnnexCost(e, annexCount), titanium: 0 }} available={e.resources} />
-          </span>
-          <ActionButton game={game} showReason action={{ type: 'ANNEX_QUADRANTS', empireId: playerId, count: annexCount }}>
-            {t.annex}
-          </ActionButton>
-          <ActionButton game={game} action={{ type: 'QUEUE_ADD', empireId: playerId, order: { kind: 'annex', count: annexCount } }}>
-            {m.queue.add}
-          </ActionButton>
-        </div>
-        <p className="dim small">{t.annexNote(fmt(ANNEX_TICKS))}</p>
       </Panel>
     </div>
   );

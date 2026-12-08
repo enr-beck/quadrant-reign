@@ -1153,6 +1153,12 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.44.2': {
+        title: 'Quadrantenkauf weiter oben',
+        items: [
+          changed('Auf der Quadranten-Seite steht „Quadranten annektieren“ jetzt über der Liste der Einrichtungen, direkt unter „Im Bau“ und den Warteschlangen.'),
+        ],
+      },
       '0.44.1': {
         title: 'Übersichtlichere Quadranten, Flotten in der Galaxie',
         items: [
