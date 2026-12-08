@@ -211,6 +211,7 @@ export const en: Messages = {
     MARKET_TOO_MANY_ORDERS: 'Too many open offers',
     MARKET_ORDER_NOT_FOUND: 'Offer not found',
     NOT_ENOUGH_SPIES: 'Not enough spy ships',
+    NOT_A_SPY_AGENT: 'Only spy ships with spy attack go on missions',
     NO_SPY_ACTIONS_LEFT: 'No spy actions left this tick',
     INVALID_VALUE: 'Whole numbers from 0 (quadrants from 1) up to 1 trillion only',
     NO_CHANGES: 'No changes',
@@ -533,7 +534,7 @@ export const en: Messages = {
           'Titanium production applies to all titanium mines and adds to the deep drilling bonus. Lower facility cost reduces the credits and titanium of every facility. Lower research cost and shorter research time apply to every level of every research.',
           'Bonuses marked as “planned” are not in the game yet; they will come with a later version.',
           'Bonuses in ticks are fixed: −5 ticks build time of facilities and quadrants shortens every build order and every quadrant purchase by 5 ticks, ship build time every ship order, flight time every outbound and return flight. At least 1 tick always remains.',
-          'The tables show the values with the race bonus, and the base value in brackets where it differs. Research, scout stations and construction halls add to them in the game. For spy ships, attack and defense are their espionage attack and espionage defense. Missions always use the spy ship with the highest espionage attack, the agent; all spy ships add to your espionage defense.',
+          'The tables show the values with the race bonus, and the base value in brackets where it differs. Research, scout stations and construction halls add to them in the game. For spy ships, attack and defense are their espionage attack and espionage defense. Missions can use every spy ship with espionage attack, several types together; all spy ships add to your espionage defense.',
         ],
       },
       quadrants: {
@@ -589,7 +590,7 @@ export const en: Messages = {
         body: (v: HelpValues) => [
           "Recon shows the target's resources, facilities, ships and research. Theft steals part of its credits and titanium. Sabotage destroys combat ships.",
           "The success chance depends on your spy attack against the target's spy defense. Theft and sabotage are harder than recon. On failure you lose more spies and the target learns who it was.",
-          `You have ${v.spyActions} spy action(s) per tick, some races one more. Missions only use your agent, the spy ship with the highest spy attack.`,
+          `You have ${v.spyActions} spy action(s) per tick, some races one more. For each mission you choose how many of your spy ships with spy attack go along, several types together; their spy attack adds up and losses hit the types proportionally.`,
         ],
       },
       combat: {
@@ -879,9 +880,9 @@ export const en: Messages = {
       `Scores define the size corridor: attacks and espionage are only allowed against empires with ${min} to ${max} of your score.`,
     spyTitle: (name: string) => `Espionage: ${name}`,
     mission: 'Mission',
-    spies: 'Spies',
-    spiesLabel: 'Number of spies',
-    of: (n: N, ship: string) => ` of ${n} (${ship})`,
+    spyAttackValue: 'Spy attack',
+    spiesSelected: (n: N) => `${n} spies selected`,
+    spyPower: 'Spy attack:',
     startMission: 'Start mission',
     actionsPerTick: (used: N, max: N) => `Actions per tick: ${used} / ${max}`,
     chance: (pct: string, tick: N) => `estimated success chance ${pct} (based on recon from tick ${tick})`,
@@ -1114,6 +1115,13 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.43.0': {
+        title: 'Espionage with several ship types',
+        items: [
+          added('The form shows the number of selected spies and their combined spy attack; spy reports list the ships sent and lost per type.'),
+          changed('In the espionage form you now choose, from all your spy ships with spy attack, how many of each type go along – several types at once. Until now only the strongest spy ship went on missions.'),
+        ],
+      },
       '0.42.0': {
         title: 'Combat calculator',
         items: [
@@ -1506,6 +1514,8 @@ export const en: Messages = {
     creditsValue: (cr: N) => `${cr} credits`,
     spies: 'Spies',
     spiesSentLost: (sent: N, lost: N) => `${sent} sent, ${lost} lost`,
+    spiesSent: 'Sent',
+    spiesLost: 'Lost',
     loot: 'Captured',
     stolen: 'Stolen',
     resourcesValue: (cr: N, ti: N) => `${cr} credits, ${ti} titanium`,

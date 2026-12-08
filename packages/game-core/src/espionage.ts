@@ -39,8 +39,16 @@ import type {
 } from './types';
 
 /**
- * Das Spionageschiff einer Rasse, das auf Missionen geht (Agent): das mit dem höchsten Spionageangriff,
- * bei Gleichstand das erste. Ein zweites Spionageschiff bleibt immer daheim und zählt nur zur Abwehr.
+ * Schiffstypen einer Rasse, die auf Spionagemissionen gehen können: ihre Spionageschiffe mit Spionageangriff.
+ * Spionageschiffe ohne Spionageangriff bleiben immer daheim und zählen nur zur Abwehr.
+ */
+export function getSpyAgentTypes(race: RaceId): ShipTypeId[] {
+  return SHIP_TYPE_IDS.filter((id) => SHIPS[id].race === race && SHIPS[id].kind === 'spy' && SHIPS[id].spyAttack > 0);
+}
+
+/**
+ * Das stärkste Spionageschiff einer Rasse (höchster Spionageangriff, bei Gleichstand das erste).
+ * Die KI baut und schickt nur dieses; Spieler wählen frei unter getSpyAgentTypes.
  */
 export function getSpyShipType(race: RaceId): ShipTypeId {
   let agent: ShipTypeId | undefined;
@@ -53,20 +61,28 @@ export function getSpyShipType(race: RaceId): ShipTypeId {
   return agent;
 }
 
-/** Verfügbare Spionageschiffe im Heimatsektor. */
+/** Verfügbare Spione im Heimatsektor: alle Schiffe, die auf Missionen gehen können. */
 export function getAvailableSpies(empire: Empire): number {
-  return empire.ships[getSpyShipType(empire.race)] ?? 0;
+  return getSpyAgentTypes(empire.race).reduce((sum, id) => sum + (empire.ships[id] ?? 0), 0);
+}
+
+/** Gesamtzahl der Schiffe einer Schiffsliste. */
+export function countSpies(spies: ShipCounts): number {
+  let total = 0;
+  for (const id of SHIP_TYPE_IDS) total += spies[id] ?? 0;
+  return total;
 }
 
 export function getSpyActionsPerTick(empire: Empire): number {
   return BASE_SPY_ACTIONS_PER_TICK + RACES[empire.race].modifiers.extraSpyActionsPerTick;
 }
 
-export function getSpyAttackPower(empire: Empire, spies: number, mission: SpyMission): number {
-  const def = SHIPS[getSpyShipType(empire.race)];
+/** Spionageangriff einer Mission: Spionageangriff aller geschickten Schiffe mit Rassen-, Forschungs- und Missionsfaktor. */
+export function getSpyAttackPower(empire: Empire, spies: ShipCounts, mission: SpyMission): number {
+  let raw = 0;
+  for (const id of SHIP_TYPE_IDS) raw += (spies[id] ?? 0) * SHIPS[id].spyAttack;
   return (
-    spies *
-    def.spyAttack *
+    raw *
     (1 + RACES[empire.race].modifiers.spyAttack) *
     (1 + RESEARCH.cloakingFields.effectPerLevel * empire.research.cloakingFields) *
     SPY_MISSION_FACTORS[mission]
@@ -108,6 +124,34 @@ export function getTheftAmount(thief: Empire, target: Empire, spies: number): Re
     credits: Math.min(floorSafe(exposed.credits * THEFT_RATE * factor), floorSafe(spies * THEFT_CREDITS_CAP_PER_SPY * factor), exposed.credits),
     titanium: Math.min(floorSafe(exposed.titanium * THEFT_RATE * factor), floorSafe(spies * THEFT_TITANIUM_CAP_PER_SPY * factor), exposed.titanium),
   };
+}
+
+/**
+ * Verteilt die Verluste einer Mission anteilig auf die geschickten Schiffstypen (größter Rest zuerst,
+ * bei Gleichstand in der Reihenfolge der Schiffstypen).
+ */
+export function distributeSpyLosses(sent: ShipCounts, losses: number): ShipCounts {
+  const total = countSpies(sent);
+  const result: ShipCounts = {};
+  if (losses <= 0 || total === 0) return result;
+  const shares: { id: ShipTypeId; rest: number }[] = [];
+  let assigned = 0;
+  for (const id of SHIP_TYPE_IDS) {
+    const count = sent[id] ?? 0;
+    if (count === 0) continue;
+    const exact = (count * losses) / total;
+    const whole = floorSafe(exact);
+    if (whole > 0) result[id] = whole;
+    assigned += whole;
+    shares.push({ id, rest: exact - whole });
+  }
+  shares.sort((a, b) => b.rest - a.rest);
+  for (const { id } of shares) {
+    if (assigned >= losses) break;
+    result[id] = (result[id] ?? 0) + 1;
+    assigned++;
+  }
+  return result;
 }
 
 /** Zerstörte Kampfschiffe je Typ, insgesamt gedeckelt durch die Zahl der Spione. */
@@ -159,19 +203,20 @@ export function resolveSpyMission(
   attackerId: EmpireId,
   targetId: EmpireId,
   mission: SpyMission,
-  spies: number,
+  sent: ShipCounts,
 ): GameState {
   const attacker = state.empires[attackerId];
   const target = state.empires[targetId];
   if (!attacker || !target) throw new Error('resolveSpyMission: unbekanntes Imperium');
 
-  const chance = getSpySuccessChance(getSpyAttackPower(attacker, spies, mission), getSpyDefensePower(target));
+  const spies = countSpies(sent);
+  const chance = getSpySuccessChance(getSpyAttackPower(attacker, sent, mission), getSpyDefensePower(target));
   const [roll, rng] = nextFloat(state.rng);
   const success = roll < chance;
   const spiesLost = getSpyLosses(attacker, spies, success, target);
-  const spyType = getSpyShipType(attacker.race);
+  const lost = distributeSpyLosses(sent, spiesLost);
 
-  const report: SpyReport = { attackerId, targetId, mission, success, spiesSent: spies, spiesLost };
+  const report: SpyReport = { attackerId, targetId, mission, success, spiesSent: spies, spiesLost, sent: { ...sent }, lost };
   let stolen: Resources | undefined;
   let destroyed: ShipCounts | undefined;
   if (success) {
@@ -183,7 +228,7 @@ export function resolveSpyMission(
   let next: GameState = { ...state, rng };
   next = updateEmpire(next, attackerId, (e) => ({
     ...e,
-    ships: subtractShips(e.ships, { [spyType]: spiesLost }),
+    ships: subtractShips(e.ships, lost),
     spyActionsUsed: e.spyActionsUsed + 1,
     resources: stolen
       ? { credits: e.resources.credits + stolen.credits, titanium: e.resources.titanium + stolen.titanium }

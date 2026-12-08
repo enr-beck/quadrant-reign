@@ -372,7 +372,7 @@ describe('Gezielte KI-Spionage', () => {
 
   it('jede Spionagemission merkt sich Ziel und Tick', () => {
     const s = withShips(spyGame(), C, { terranEscortFrigate: 1 });
-    const next = applyAction(s, { type: 'SPY', empireId: A, targetId: C, mission: 'recon', spies: 2 });
+    const next = applyAction(s, { type: 'SPY', empireId: A, targetId: C, mission: 'recon', spies: { drakonidMistStalker: 2 } });
     expect(next.empires[A]!.lastSpyTickByTarget[C]).toBe(s.tick);
   });
 

@@ -110,7 +110,7 @@ describe('Racherecht', () => {
 
   it('ein Gegenangriff verbraucht das Recht, Spionage nicht', () => {
     let s = growA(afterAttack());
-    s = applyAction(s, { type: 'SPY', empireId: B, targetId: A, mission: 'recon', spies: 1 });
+    s = applyAction(s, { type: 'SPY', empireId: B, targetId: A, mission: 'recon', spies: { terranNightjar: 1 } });
     expect(hasRevengeRight(s, s.empires[B]!, A)).toBe(true);
 
     const counter: PlayerAction = { type: 'LAUNCH_ATTACK', empireId: B, targetId: A, ships: { terranEscortFrigate: 5 } };

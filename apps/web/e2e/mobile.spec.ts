@@ -179,6 +179,19 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-42-kampfrechner.png`);
     });
 
+    test('Spionageformular mit mehreren Schiffstypen passt auf den Bildschirm', async ({ page }) => {
+      const { session, enemyName } = reconSession();
+      await loadSession(page, session);
+      await tab(page, 'Galaxie').tap();
+      await page.locator('table.targets').getByRole('row').filter({ hasText: enemyName }).getByRole('button', { name: 'Spionage' }).tap();
+      const spyForm = page.locator('.panel', { hasText: 'Mission starten' });
+      await expect(spyForm.getByLabel('Anzahl Nachtfalke', { exact: true })).toBeInViewport();
+      await spyForm.getByRole('row', { name: /Signalwacht/ }).getByRole('button', { name: 'Alle' }).tap();
+      await expect(spyForm).toContainText('18 Spione ausgewählt');
+      await expectMobileLayout(page, width, 'Spionageformular');
+      await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-43-spionage.png`);
+    });
+
     test('Markt mit Angebotslisten passt auf den Bildschirm', async ({ page }) => {
       await loadSession(page, marketSession());
       await tab(page, 'Markt').tap();
@@ -312,9 +325,9 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await tab(page, 'Galaxie').tap();
       const row = page.locator('table.targets').getByRole('row').filter({ hasText: `Ziel ${suffix}` });
       await row.getByRole('button', { name: 'Spionage' }).tap();
-      await expect(page.getByLabel('Anzahl Spione', { exact: true })).toBeInViewport();
+      await expect(page.getByLabel('Anzahl Nachtfalke', { exact: true })).toBeInViewport();
       await page.getByLabel('Mission').selectOption('theft');
-      await page.getByLabel('Anzahl Spione', { exact: true }).fill('60');
+      await page.getByLabel('Anzahl Nachtfalke', { exact: true }).fill('60');
       await page.getByRole('button', { name: 'Mission starten' }).tap();
       await row.getByRole('button', { name: 'Angriff' }).tap();
       await expect(page.getByLabel('Anzahl Patrouillenjäger')).toBeInViewport();

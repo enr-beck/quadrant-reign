@@ -41,7 +41,7 @@ import {
   SHIP_TYPE_IDS,
   SHIPS,
 } from './constants';
-import { getAvailableSpies, getSpyShipType } from './espionage';
+import { getSpyShipType } from './espionage';
 import { ceilSafe, floorSafe } from './math';
 import { getMaxCount, type CountedAction } from './maxCount';
 import {
@@ -426,7 +426,7 @@ export function aiBuildShips(state: GameState, id: EmpireId, profile: AiProfile)
   const spyType = getSpyShipType(e.race);
   const spiesQueued = e.shipQueue.filter((o) => o.shipType === spyType).reduce((sum, o) => sum + o.count, 0);
   const spyTarget = floorSafe(e.quadrants * profile.spiesPerQuadrant);
-  const spyDeficit = spyTarget - getAvailableSpies(e) - spiesQueued;
+  const spyDeficit = spyTarget - (e.ships[spyType] ?? 0) - spiesQueued;
   if (spyDeficit > 0) {
     s = buyShips(s, id, spyType, spendable(e, profile) * profile.shipBudgetShare, spyDeficit);
     e = empireOf(s, id);
@@ -510,8 +510,11 @@ export function aiSpy(state: GameState, id: EmpireId, profile: AiProfile): GameS
   if (r >= profile.spyChancePerTick) return s;
 
   const e = empireOf(s, id);
-  if (getAvailableSpies(e) === 0) return s;
-  const spies = Math.max(1, floorSafe(getAvailableSpies(e) * AI_SPY_SHARE_PER_MISSION));
+  // Die KI schickt nur ihr stärkstes Spionageschiff (das sie auch baut)
+  const spyType = getSpyShipType(e.race);
+  const available = e.ships[spyType] ?? 0;
+  if (available === 0) return s;
+  const spies = { [spyType]: Math.max(1, floorSafe(available * AI_SPY_SHARE_PER_MISSION)) };
 
   [r, s] = roll(s);
   const mission: SpyMission =

@@ -513,7 +513,8 @@ export type PlayerAction =
   | { type: 'BUILD_SHIPS'; empireId: EmpireId; shipType: ShipTypeId; count: number }
   | { type: 'START_RESEARCH'; empireId: EmpireId; research: ResearchId }
   | { type: 'LAUNCH_ATTACK'; empireId: EmpireId; targetId: EmpireId; ships: ShipCounts }
-  | { type: 'SPY'; empireId: EmpireId; targetId: EmpireId; mission: SpyMission; spies: number }
+  /** Spionagemission mit den gewählten Spionageschiffen je Typ (nur Typen mit Spionageangriff) */
+  | { type: 'SPY'; empireId: EmpireId; targetId: EmpireId; mission: SpyMission; spies: ShipCounts }
   /**
    * Kaufen/Verkaufen von count Titanium bis zur Preisgrenze priceCents (Hundertstel Credits je Titanium):
    * handelt sofort mit den besten fremden Angeboten; der Rest wird bei keepRest zum eigenen Angebot, sonst verworfen.
@@ -584,6 +585,10 @@ export interface SpyReport {
   success: boolean;
   spiesSent: number;
   spiesLost: number;
+  /** geschickte Schiffe je Typ (fehlt in Berichten vor 0.43.0) */
+  sent?: ShipCounts;
+  /** verlorene Schiffe je Typ (fehlt in Berichten vor 0.43.0) */
+  lost?: ShipCounts;
   /** nur bei erfolgreicher Aufklärung */
   intel?: SpyIntel;
   /** nur bei erfolgreichem Raub */

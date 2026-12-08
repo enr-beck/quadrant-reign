@@ -5,7 +5,7 @@ import {
   SHIPS,
   SPY_MISSION_FACTORS,
 } from './constants';
-import { getAvailableSpies, getSpyActionsPerTick, resolveSpyMission } from './espionage';
+import { getSpyActionsPerTick, resolveSpyMission } from './espionage';
 import { appendEvents } from './events';
 import {
   getAnnexCost,
@@ -38,6 +38,21 @@ function checkFleetShips(empire: Empire, ships: ShipCounts): ValidationResult {
     if (def.kind !== 'combat') return fail(REASONS.NOT_A_COMBAT_SHIP);
     if (count === undefined || !isPositiveInteger(count)) return fail(REASONS.INVALID_COUNT);
     if (count > (empire.ships[def.id] ?? 0)) return fail(REASONS.NOT_ENOUGH_SHIPS);
+  }
+  return OK;
+}
+
+/** Schiffe einer Spionagemission: eigene Spionageschiffe mit Spionageangriff, jeweils höchstens der Bestand. */
+function checkSpyShips(empire: Empire, ships: ShipCounts): ValidationResult {
+  const entries = Object.entries(ships);
+  if (entries.length === 0) return fail(REASONS.INVALID_COUNT);
+  for (const [id, count] of entries) {
+    if (!hasOwn(SHIPS, id)) return fail(REASONS.UNKNOWN_SHIP_TYPE);
+    const def = SHIPS[id as keyof typeof SHIPS];
+    if (def.race !== empire.race) return fail(REASONS.WRONG_RACE);
+    if (def.kind !== 'spy' || def.spyAttack <= 0) return fail(REASONS.NOT_A_SPY_AGENT);
+    if (count === undefined || !isPositiveInteger(count)) return fail(REASONS.INVALID_COUNT);
+    if (count > (empire.ships[def.id] ?? 0)) return fail(REASONS.NOT_ENOUGH_SPIES);
   }
   return OK;
 }
@@ -133,11 +148,11 @@ function validateInContext(ctx: RuleContext, action: PlayerAction): ValidationRe
     }
     case 'SPY': {
       if (!hasOwn(SPY_MISSION_FACTORS, action.mission)) return fail(REASONS.UNKNOWN_SPY_MISSION);
-      if (!isPositiveInteger(action.spies)) return fail(REASONS.INVALID_COUNT);
+      const spies = checkSpyShips(empire, action.spies);
+      if (!spies.ok) return spies;
       const allowed = checkSpyRules(ctx, action.targetId);
       if (!allowed.ok) return allowed;
       if (empire.spyActionsUsed >= getSpyActionsPerTick(empire)) return fail(REASONS.NO_SPY_ACTIONS_LEFT);
-      if (action.spies > getAvailableSpies(empire)) return fail(REASONS.NOT_ENOUGH_SPIES);
       return OK;
     }
     case 'PLACE_ORDER':

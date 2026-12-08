@@ -128,7 +128,7 @@ describe('Gutschrift im Tick', () => {
   it('Spionage und Angriffe werden gezählt', () => {
     let s = updateEmpire(game(), P, (e) => ({ ...e, protectedUntilTick: 0, ships: { terranPatrolFighter: 5, terranNightjar: 3 } }));
     s = updateEmpire(s, AI, (e) => ({ ...e, protectedUntilTick: 0 }));
-    s = applyAction(s, { type: 'SPY', empireId: P, targetId: AI, mission: 'recon', spies: 1 });
+    s = applyAction(s, { type: 'SPY', empireId: P, targetId: AI, mission: 'recon', spies: { terranNightjar: 1 } });
     s = applyAction(s, { type: 'LAUNCH_ATTACK', empireId: P, targetId: AI, ships: { terranPatrolFighter: 5 } });
     expect(s.empires[P]!.stats).toEqual({ spyMissions: 1, attacks: 1 });
   });

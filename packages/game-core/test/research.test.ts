@@ -152,9 +152,9 @@ describe('Voraussetzungen und Höchststufe', () => {
 describe('Wirkung der neuen Forschungen', () => {
   it('Tarnfelder erhöhen den Spionageangriff', () => {
     const e = makeEmpire('terran');
-    const base = getSpyAttackPower(e, 10, 'recon');
+    const base = getSpyAttackPower(e, { terranNightjar: 10 }, 'recon');
     e.research = { ...e.research, cloakingFields: 2 };
-    expect(getSpyAttackPower(e, 10, 'recon')).toBeCloseTo(base * (1 + 2 * RESEARCH.cloakingFields.effectPerLevel));
+    expect(getSpyAttackPower(e, { terranNightjar: 10 }, 'recon')).toBeCloseTo(base * (1 + 2 * RESEARCH.cloakingFields.effectPerLevel));
   });
 
   it('Abwehrnetz erhöht die Spionageabwehr', () => {

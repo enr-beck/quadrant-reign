@@ -575,16 +575,18 @@ test('Spionage, Angriff und Kampfbericht', async ({ page }) => {
   // Aufklärung
   await target.getByRole('button', { name: 'Spionage' }).click();
   // Sprung zum Eingabefeld: sichtbar und fokussiert
-  const spiesInput = page.getByLabel('Anzahl Spione', { exact: true });
+  const spiesInput = page.getByLabel('Anzahl Nebelpirscher', { exact: true });
   await expect(spiesInput).toBeInViewport();
   await expect(spiesInput).toBeFocused();
   await expectFitsDigits(spiesInput, 7);
-  // Max wählt alle verfügbaren Spione (5 gebaut)
+  // Zur Wahl stehen alle Spionageschiffe mit Spionageangriff; „Alle“ wählt die verfügbaren (5 gebaut)
+  const spyForm = page.locator('.panel', { hasText: 'Mission starten' });
+  await expect(spyForm.locator('table.spy-ships tbody tr')).toHaveCount(2); // Nebelpirscher und Hortwache
+  await expect(spyForm.getByRole('row', { name: /Hortwache/ }).getByRole('button', { name: 'Alle' })).toBeDisabled();
   await spiesInput.fill('1');
-  const maxSpies = page.getByRole('button', { name: 'Höchstwert für Anzahl Spione' });
-  await expect(maxSpies).toHaveAttribute('title', 'Höchstens 5 möglich');
-  await maxSpies.click();
+  await spyForm.getByRole('row', { name: /Nebelpirscher/ }).getByRole('button', { name: 'Alle' }).click();
   await expect(spiesInput).toHaveValue('5');
+  await expect(spyForm).toContainText('5 Spione ausgewählt');
   await spiesInput.fill('3');
   await page.getByRole('button', { name: 'Mission starten' }).click();
   await page.screenshot({ path: 'e2e-screenshots/10-spionage.png', fullPage: true });
@@ -620,6 +622,29 @@ test('Spionage, Angriff und Kampfbericht', async ({ page }) => {
   await expect(page.getByText(new RegExp(`Aufklärung bei ${targetName}`))).toBeVisible();
   await page.getByRole('button', { name: 'Alle', exact: true }).click();
   await page.screenshot({ path: 'e2e-screenshots/13-berichte.png', fullPage: true });
+});
+
+test('Spionage mit mehreren Schiffstypen: Auswahl, Spionageangriff und Bericht je Typ', async ({ page }) => {
+  const { session, enemyName } = reconSession();
+  await loadSession(page, session);
+  await tab(page, 'Galaxie').click();
+  await page.locator('table.targets').getByRole('row').filter({ hasText: enemyName }).getByRole('button', { name: 'Spionage' }).click();
+  const spyForm = page.locator('.panel', { hasText: 'Mission starten' });
+  // Nachtfalke (Spio-Angriff 2) und Signalwacht (1)
+  await expect(spyForm.locator('table.spy-ships tbody tr')).toHaveCount(2);
+  await spyForm.getByLabel('Anzahl Nachtfalke', { exact: true }).fill('10');
+  await spyForm.getByRole('row', { name: /Signalwacht/ }).getByRole('button', { name: 'Alle' }).click();
+  await expect(spyForm.getByLabel('Anzahl Signalwacht', { exact: true })).toHaveValue('8');
+  await expect(spyForm).toContainText('18 Spione ausgewählt');
+  await expect(spyForm).toContainText('Spionageangriff: 28');
+  await page.screenshot({ path: 'e2e-screenshots/54-spionage-mehrere-typen.png', fullPage: true });
+  await spyForm.getByRole('button', { name: 'Mission starten' }).click();
+
+  await tab(page, 'Berichte').click();
+  await page.getByRole('button', { name: 'Spionage', exact: true }).click();
+  // neuester Bericht zuerst
+  await page.getByRole('button', { name: new RegExp(`Aufklärung bei ${enemyName}`) }).first().click();
+  await expect(page.getByRole('row', { name: /^Entsandt 10× Nachtfalke, 8× Signalwacht/ })).toBeVisible();
 });
 
 test('Spionagebericht: Kampf- und Spionageschiffe des Ziels getrennt', async ({ page }) => {

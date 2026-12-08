@@ -6,7 +6,8 @@ import {
   COMBAT_RANDOM_VARIANCE,
   FLEET_TRAVEL_TICKS,
   getAttackCooldownRemaining,
-  getAvailableSpies,
+  countSpies,
+  getSpyAgentTypes,
   getSpyShipType,
   getRevengeTicksLeft,
   getFleetAttackPower,
@@ -269,17 +270,28 @@ function SpyPanel({ game, targetId, onClose }: { game: GameApi; targetId: Empire
   const { view } = game;
   const { playerId, self: me } = view;
   const target = view.empires[targetId]!;
-  const available = getAvailableSpies(me);
+  const agentTypes = getSpyAgentTypes(me.race);
   const [mission, setMission] = useState<SpyMission>('recon');
-  const [spies, setSpies] = useState(Math.max(1, Math.min(available, 10)));
+  // Vorbelegt: bis zu 10 Schiffe des stärksten Spionageschiffs
+  const [selection, setSelection] = useState<Partial<Record<ShipTypeId, number>>>(() => {
+    const best = getSpyShipType(me.race);
+    return { [best]: Math.min(me.ships[best] ?? 0, 10) };
+  });
   const intel = latestIntel(view, targetId);
   const allowed = checkCanSpyInView(view, targetId);
-  const spiesRef = useRef<HTMLInputElement>(null);
-  useJumpTo(spiesRef, targetId);
+  // Sprungziel: das Feld des ersten Schiffstyps, von dem es Schiffe gibt (sonst das erste)
+  const firstType = agentTypes.find((id) => (me.ships[id] ?? 0) > 0) ?? agentTypes[0];
+  const firstRef = useRef<HTMLInputElement>(null);
+  useJumpTo(firstRef, targetId);
 
-  const chance = intel
-    ? getSpySuccessChance(getSpyAttackPower(me, spies, mission), estimateSpyDefense(target, intel))
-    : null;
+  const spies: ShipCounts = {};
+  for (const id of agentTypes) {
+    const n = Math.min(selection[id] ?? 0, me.ships[id] ?? 0);
+    if (n > 0) spies[id] = n;
+  }
+  const count = countSpies(spies);
+  const power = getSpyAttackPower(me, spies, mission);
+  const chance = intel ? getSpySuccessChance(power, estimateSpyDefense(target, intel)) : null;
 
   return (
     <Panel title={t.spyTitle(target.name)} aside={<button onClick={onClose}>{m.common.close}</button>}>
@@ -295,26 +307,48 @@ function SpyPanel({ game, targetId, onClose }: { game: GameApi; targetId: Empire
             ))}
           </select>
         </label>
-        <span className="count-input">
-          <label>
-            {t.spies} <NumberInput wide inputRef={spiesRef} label={t.spiesLabel} value={spies} min={1} max={Math.max(1, available)} onChange={setSpies} />
-          </label>
-          <button
-            type="button"
-            className="max"
-            aria-label={m.common.maxLabel(t.spiesLabel)}
-            title={available > 0 ? m.common.maxTitle(fmt(available)) : m.common.maxNone}
-            disabled={available < 1}
-            onClick={() => setSpies(available)}
-          >
-            {m.common.max}
-          </button>
-          <span className="dim">{t.of(fmt(available), m.ships[getSpyShipType(me.race)])}</span>
-        </span>
-        <ActionButton game={game} showReason action={{ type: 'SPY', empireId: playerId, targetId, mission, spies }}>
-          {t.startMission}
-        </ActionButton>
       </div>
+      <table className="data spy-ships">
+        <thead>
+          <tr>
+            <th>{t.ship}</th>
+            <th className="num">{t.spyAttackValue}</th>
+            <th className="num">{t.available}</th>
+            <th>{t.send}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {agentTypes.map((id) => {
+            const have = me.ships[id] ?? 0;
+            return (
+              <tr key={id}>
+                <td>{m.ships[id]}</td>
+                <td className="num" data-label={t.spyAttackValue}>{fmt(SHIPS[id].spyAttack)}</td>
+                <td className="num" data-label={t.available}>{fmt(have)}</td>
+                <td className="actions" data-label={t.send}>
+                  <NumberInput
+                    wide
+                    inputRef={id === firstType ? firstRef : undefined}
+                    label={m.common.count(m.ships[id])}
+                    value={Math.min(selection[id] ?? 0, have)}
+                    max={have}
+                    onChange={(v) => setSelection((s) => ({ ...s, [id]: v }))}
+                  />
+                  <button onClick={() => setSelection((s) => ({ ...s, [id]: have }))} disabled={have === 0}>
+                    {t.all}
+                  </button>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <p>
+        {t.spiesSelected(fmt(count))} · {t.spyPower} <strong>{fmt(power)}</strong>
+      </p>
+      <ActionButton game={game} showReason action={{ type: 'SPY', empireId: playerId, targetId, mission, spies }}>
+        {t.startMission}
+      </ActionButton>
       <p className="dim small">
         {t.actionsPerTick(fmt(me.spyActionsUsed), fmt(getSpyActionsPerTick(me)))} ·{' '}
         {chance !== null ? t.chance(fmtPct(chance), fmt(intel!.tick)) : t.chanceUnknown}

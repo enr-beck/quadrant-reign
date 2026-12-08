@@ -4,6 +4,19 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.43.0] - 2026-12-08
+
+### Added
+- Espionage form: number of selected spies and their combined spy attack; spy reports list ships sent and lost per type.
+
+### Changed
+- **Espionage with several ship types** (phase 43, player feedback): a spy mission can use every own spy ship type with spy attack, several types at once, instead of only the one with the highest spy attack.
+  - Action `SPY` takes `spies: ShipCounts` instead of a number; `validateAction` accepts only own spy ships with spy attack (`NOT_A_SPY_AGENT`) and at most the ships at home. Protocol version 18.
+  - Spy attack is the sum over all types sent. Losses are computed from the total number of spies as before and spread over the types proportionally (largest remainder first). Theft and sabotage caps count all ships sent.
+  - `SpyReport` gets `sent` and `lost` per ship type (missing in older reports); the report view shows them.
+  - Galaxy espionage form: a table of all spy ships with spy attack (count and "All" per type), the number of selected spies and the combined spy attack.
+  - AI opponents keep building and sending only their strongest spy ship.
+
 ## [0.42.0] - 2026-12-08
 
 ### Added

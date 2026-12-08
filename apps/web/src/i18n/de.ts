@@ -247,6 +247,7 @@ export const de = {
     MARKET_TOO_MANY_ORDERS: 'Zu viele offene Angebote',
     MARKET_ORDER_NOT_FOUND: 'Angebot nicht gefunden',
     NOT_ENOUGH_SPIES: 'Nicht genug Spionageschiffe',
+    NOT_A_SPY_AGENT: 'Nur Spionageschiffe mit Spionageangriff gehen auf Missionen',
     NO_SPY_ACTIONS_LEFT: 'Keine Spionageaktion mehr in diesem Tick',
     INVALID_VALUE: 'Nur ganze Zahlen ab 0 (Quadranten ab 1) bis 1 Billion',
     NO_CHANGES: 'Keine Änderungen',
@@ -571,7 +572,7 @@ export const de = {
           'Die Titanium-Produktion gilt für alle Titanium-Minen und kommt zum Bonus der Tiefenbohrer hinzu. Günstigere Einrichtungskosten senken Credits und Titanium jeder Einrichtung. Geringere Forschungskosten und kürzere Forschungsdauer gelten für jede Stufe jeder Forschung.',
           'Als „geplant“ markierte Boni gibt es noch nicht im Spiel; sie kommen mit einer späteren Version.',
           'Boni in Ticks gelten fest: −5 Ticks Bauzeit Einrichtungen und Quadranten verkürzt jeden Bauauftrag und jeden Quadrantenkauf um 5 Ticks, die Bauzeit Schiffe jeden Schiffsauftrag, die Flugzeit jeden Hin- und Rückflug. Mindestens 1 Tick bleibt immer.',
-          'Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn er abweicht. Forschung, Späher-Stationen und Konstruktionshallen kommen im Spiel noch hinzu. Bei Spionageschiffen stehen unter Angriff und Verteidigung ihr Spionageangriff und ihre Spionageabwehr. Auf Missionen geht immer das Spionageschiff mit dem höchsten Spionageangriff, der Agent; alle Spionageschiffe stärken deine Spionageabwehr.',
+          'Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn er abweicht. Forschung, Späher-Stationen und Konstruktionshallen kommen im Spiel noch hinzu. Bei Spionageschiffen stehen unter Angriff und Verteidigung ihr Spionageangriff und ihre Spionageabwehr. Auf Missionen gehen alle Spionageschiffe mit Spionageangriff, auch mehrere Typen zusammen; alle Spionageschiffe stärken deine Spionageabwehr.',
         ],
       },
       quadrants: {
@@ -627,7 +628,7 @@ export const de = {
         body: (v: HelpValues) => [
           'Aufklärung zeigt Ressourcen, Einrichtungen, Schiffe und Forschung des Ziels. Ressourcenraub stiehlt einen Teil der Credits und des Titaniums. Sabotage zerstört Kampfschiffe.',
           'Die Erfolgschance hängt von deinem Spionageangriff gegen die Spionageabwehr des Ziels ab. Raub und Sabotage sind schwerer als Aufklärung. Bei Misserfolg gehen mehr Spione verloren, und das Ziel erfährt, wer es war.',
-          `Du hast ${v.spyActions} Spionageaktion(en) pro Tick, manche Rassen eine mehr. Auf Missionen gehen nur Schiffe deines Agenten, des Spionageschiffs mit dem höchsten Spionageangriff.`,
+          `Du hast ${v.spyActions} Spionageaktion(en) pro Tick, manche Rassen eine mehr. Für jede Mission wählst du, wie viele deiner Spionageschiffe mit Spionageangriff mitfliegen, auch mehrere Typen zusammen; ihr Spionageangriff zählt zusammen, Verluste treffen die Typen anteilig.`,
         ],
       },
       combat: {
@@ -917,9 +918,9 @@ export const de = {
       `Punkte bestimmen den Größenkorridor: Angriffe und Spionage sind nur gegen Imperien mit ${min} bis ${max} der eigenen Punkte erlaubt.`,
     spyTitle: (name: string) => `Spionage: ${name}`,
     mission: 'Mission',
-    spies: 'Spione',
-    spiesLabel: 'Anzahl Spione',
-    of: (n: N, ship: string) => ` von ${n} (${ship})`,
+    spyAttackValue: 'Spio-Angriff',
+    spiesSelected: (n: N) => `${n} Spione ausgewählt`,
+    spyPower: 'Spionageangriff:',
     startMission: 'Mission starten',
     actionsPerTick: (used: N, max: N) => `Aktionen pro Tick: ${used} / ${max}`,
     chance: (pct: string, tick: N) => `geschätzte Erfolgschance ${pct} (laut Aufklärung von Tick ${tick})`,
@@ -1152,6 +1153,13 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.43.0': {
+        title: 'Spionage mit mehreren Schiffstypen',
+        items: [
+          added('Das Formular zeigt die Zahl der ausgewählten Spione und ihren gemeinsamen Spionageangriff; Spionageberichte nennen die entsandten und verlorenen Schiffe je Typ.'),
+          changed('Im Spionageformular wählst du jetzt aus allen deinen Spionageschiffen mit Spionageangriff, wie viele je Typ mitfliegen – auch mehrere Typen gleichzeitig. Bisher ging nur das stärkste Spionageschiff auf Missionen.'),
+        ],
+      },
       '0.42.0': {
         title: 'Kampfrechner',
         items: [
@@ -1544,6 +1552,8 @@ export const de = {
     creditsValue: (cr: N) => `${cr} Credits`,
     spies: 'Spione',
     spiesSentLost: (sent: N, lost: N) => `${sent} entsandt, ${lost} verloren`,
+    spiesSent: 'Entsandt',
+    spiesLost: 'Verloren',
     loot: 'Erbeutet',
     stolen: 'Gestohlen',
     resourcesValue: (cr: N, ti: N) => `${cr} Credits, ${ti} Titanium`,

@@ -113,8 +113,8 @@ describe('Prüfung aus der Spielersicht', () => {
     { type: 'LAUNCH_ATTACK', empireId: A, targetId: B, ships: { terranEscortFrigate: 2 } },
     { type: 'LAUNCH_ATTACK', empireId: A, targetId: A, ships: { terranEscortFrigate: 2 } },
     { type: 'LAUNCH_ATTACK', empireId: A, targetId: 'empire-99', ships: { terranEscortFrigate: 2 } },
-    { type: 'SPY', empireId: A, targetId: B, mission: 'recon', spies: 2 },
-    { type: 'SPY', empireId: A, targetId: C, mission: 'theft', spies: 9 },
+    { type: 'SPY', empireId: A, targetId: B, mission: 'recon', spies: { terranNightjar: 2 } },
+    { type: 'SPY', empireId: A, targetId: C, mission: 'theft', spies: { terranNightjar: 9 } },
   ];
 
   for (const [name, setup] of Object.entries(scenarios)) {

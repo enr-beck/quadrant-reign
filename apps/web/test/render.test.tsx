@@ -53,7 +53,7 @@ function midGame(): Session {
   };
   const targets = Object.keys(s.state.empires).filter((id) => id !== P);
   for (const t of targets) {
-    act({ type: 'SPY', empireId: P, targetId: t, mission: 'recon', spies: Math.min(5, getAvailableSpies(s.state.empires[P]!)) });
+    act({ type: 'SPY', empireId: P, targetId: t, mission: 'recon', spies: { drakonidMistStalker: Math.min(5, getAvailableSpies(s.state.empires[P]!)) } });
     act({ type: 'LAUNCH_ATTACK', empireId: P, targetId: t, ships: { drakonidFlameCruiser: 10 } });
   }
   act({ type: 'BUILD', empireId: P, building: 'dock', count: 1 });

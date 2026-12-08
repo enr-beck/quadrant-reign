@@ -47,7 +47,7 @@ describe('Schiffe je Rasse', () => {
       expect(getFleetAttackPower(e, { [id]: 1 })).toBeCloseTo(stats.attack);
       expect(getDefensePower({ ...e, ships: { [id]: 1 } })).toBeCloseTo(stats.defense);
       expect(getSpyDefensePower({ ...e, ships: { [id]: 1 } })).toBeCloseTo(stats.spyDefense);
-      if (id === getSpyShipType(def.race)) expect(getSpyAttackPower(e, 1, 'recon')).toBeCloseTo(stats.spyAttack);
+      if (def.kind === 'spy') expect(getSpyAttackPower(e, { [id]: 1 }, 'recon')).toBeCloseTo(stats.spyAttack);
     }
   });
 });

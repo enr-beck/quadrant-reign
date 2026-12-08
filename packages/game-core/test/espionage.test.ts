@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { applyAction, validateAction } from '../src/actions';
 import { NEWBIE_PROTECTION_TICKS, RACE_IDS, SHIPS, SPY_MAX_SUCCESS_CHANCE, SPY_MIN_SUCCESS_CHANCE } from '../src/constants';
 import {
+  distributeSpyLosses,
+  getAvailableSpies,
   getSabotageDamage,
+  getSpyAgentTypes,
   getSpyActionsPerTick,
   getSpyAttackPower,
   getSpyDefensePower,
@@ -14,7 +17,7 @@ import {
 import { REASONS } from '../src/reasons';
 import { createInitialState, updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
-import type { GameState, PlayerAction, RaceId, SpyMission } from '../src/types';
+import type { GameState, PlayerAction, RaceId, ShipCounts, SpyMission } from '../src/types';
 import { makeEmpire } from './helpers';
 
 const A = 'empire-01';
@@ -32,7 +35,14 @@ function game(attackerRace: RaceId = 'nyxari', spies = 100, seed = 1): GameState
   return updateEmpire(s, A, (e) => ({ ...e, ships: { [getSpyShipType(attackerRace)]: spies } }));
 }
 
-const spy = (mission: SpyMission, spies: number): PlayerAction => ({ type: 'SPY', empireId: A, targetId: B, mission, spies });
+/** Mission mit n Schiffen des stärksten Spionageschiffs der Rasse (oder einer Schiffsliste). */
+const spy = (mission: SpyMission, spies: number | ShipCounts, race: RaceId = 'nyxari'): PlayerAction => ({
+  type: 'SPY',
+  empireId: A,
+  targetId: B,
+  mission,
+  spies: typeof spies === 'number' ? { [getSpyShipType(race)]: spies } : spies,
+});
 
 function reasonOf(state: GameState, action: PlayerAction): string | undefined {
   const r = validateAction(state, action);
@@ -42,8 +52,13 @@ function reasonOf(state: GameState, action: PlayerAction): string | undefined {
 describe('Spionage – Formeln', () => {
   it('Spionageangriff: Spionageangriff der Schiffe × Missionsfaktor', () => {
     const e = makeEmpire('nyxari');
-    expect(getSpyAttackPower(e, 10, 'recon')).toBeCloseTo(10 * 4);
-    expect(getSpyAttackPower(e, 10, 'sabotage')).toBeCloseTo(10 * 4 * 0.4);
+    expect(getSpyAttackPower(e, { nyxariWhisperScout: 10 }, 'recon')).toBeCloseTo(10 * 4);
+    expect(getSpyAttackPower(e, { nyxariWhisperScout: 10 }, 'sabotage')).toBeCloseTo(10 * 4 * 0.4);
+  });
+
+  it('Spionageangriff gemischter Missionen: Summe über alle Schiffstypen', () => {
+    const e = makeEmpire('nyxari');
+    expect(getSpyAttackPower(e, { nyxariWhisperScout: 10, nyxariVeilKeeper: 5 }, 'recon')).toBeCloseTo(10 * 4 + 5 * 2);
   });
 
   it('Spionageabwehr: Grundabwehr je Quadrant + Spionageabwehr der Schiffe', () => {
@@ -91,7 +106,29 @@ describe('Spionage – Formeln', () => {
     expect(getSpyLosses(spy, 10, true, makeEmpire('umbrite'))).toBe(1);
   });
 
-  it('auf Missionen geht das Spionageschiff mit dem höchsten Spionageangriff', () => {
+  it('auf Missionen gehen alle Spionageschiffe mit Spionageangriff', () => {
+    expect(getSpyAgentTypes('nyxari')).toEqual(['nyxariWhisperScout', 'nyxariVeilKeeper']);
+    expect(getSpyAgentTypes('terran')).toEqual(['terranNightjar', 'terranSignalWarden']);
+    expect(getSpyAgentTypes('sylph')).toEqual(['sylphWhisperwing']); // Ruhewächter: kein Spionageangriff
+    for (const race of RACE_IDS) {
+      expect(getSpyAgentTypes(race).length).toBeGreaterThan(0);
+      for (const id of getSpyAgentTypes(race)) expect(SHIPS[id]).toMatchObject({ race, kind: 'spy' });
+    }
+    const e = makeEmpire('sylph', { ships: { sylphWhisperwing: 4, sylphCalmWarden: 9 } });
+    expect(getAvailableSpies(e)).toBe(4);
+    expect(getAvailableSpies(makeEmpire('terran', { ships: { terranNightjar: 3, terranSignalWarden: 2 } }))).toBe(5);
+  });
+
+  it('Verluste verteilen sich anteilig auf die Schiffstypen (größter Rest zuerst)', () => {
+    expect(distributeSpyLosses({ terranNightjar: 10 }, 3)).toEqual({ terranNightjar: 3 });
+    expect(distributeSpyLosses({ terranNightjar: 6, terranSignalWarden: 4 }, 5)).toEqual({ terranNightjar: 3, terranSignalWarden: 2 });
+    expect(distributeSpyLosses({ terranNightjar: 7, terranSignalWarden: 3 }, 2)).toEqual({ terranNightjar: 1, terranSignalWarden: 1 }); // 1,4 / 0,6
+    expect(distributeSpyLosses({ terranNightjar: 1, terranSignalWarden: 1 }, 1)).toEqual({ terranNightjar: 1 }); // Gleichstand: erster Typ
+    expect(distributeSpyLosses({ terranNightjar: 2, terranSignalWarden: 3 }, 5)).toEqual({ terranNightjar: 2, terranSignalWarden: 3 });
+    expect(distributeSpyLosses({ terranNightjar: 5 }, 0)).toEqual({});
+  });
+
+  it('das stärkste Spionageschiff (für die KI) ist das mit dem höchsten Spionageangriff', () => {
     expect(getSpyShipType('nyxari')).toBe('nyxariWhisperScout'); // 4/0 vor 2/2
     expect(getSpyShipType('terran')).toBe('terranNightjar'); // 2/1 vor 1/2
     expect(getSpyShipType('korund')).toBe('korundTremorProbe'); // einziges Spionageschiff
@@ -108,9 +145,27 @@ describe('Spionage – Formeln', () => {
 describe('SPY – Validierung', () => {
   it('lehnt ungültige Missionen, Anzahlen und zu wenige Spione ab', () => {
     const s = game('terran', 5);
-    expect(reasonOf(s, { ...spy('recon', 1), mission: 'kidnap' } as unknown as PlayerAction)).toBe(REASONS.UNKNOWN_SPY_MISSION);
-    expect(reasonOf(s, spy('recon', 0))).toBe(REASONS.INVALID_COUNT);
-    expect(reasonOf(s, spy('recon', 6))).toBe(REASONS.NOT_ENOUGH_SPIES);
+    expect(reasonOf(s, { ...spy('recon', 1, 'terran'), mission: 'kidnap' } as unknown as PlayerAction)).toBe(REASONS.UNKNOWN_SPY_MISSION);
+    expect(reasonOf(s, spy('recon', 0, 'terran'))).toBe(REASONS.INVALID_COUNT);
+    expect(reasonOf(s, spy('recon', 1.5, 'terran'))).toBe(REASONS.INVALID_COUNT);
+    expect(reasonOf(s, spy('recon', {}))).toBe(REASONS.INVALID_COUNT);
+    expect(reasonOf(s, spy('recon', 6, 'terran'))).toBe(REASONS.NOT_ENOUGH_SPIES);
+    expect(reasonOf(s, spy('recon', { terranSignalWarden: 1 }))).toBe(REASONS.NOT_ENOUGH_SPIES);
+  });
+
+  it('erlaubt nur eigene Spionageschiffe mit Spionageangriff', () => {
+    const s = updateEmpire(game('sylph', 5), A, (e) => ({ ...e, ships: { ...e.ships, sylphCalmWarden: 5, sylphGustFighter: 5 } }));
+    expect(validateAction(s, spy('recon', { sylphWhisperwing: 5 })).ok).toBe(true);
+    expect(reasonOf(s, spy('recon', { sylphCalmWarden: 1 }))).toBe(REASONS.NOT_A_SPY_AGENT);
+    expect(reasonOf(s, spy('recon', { sylphGustFighter: 1 }))).toBe(REASONS.NOT_A_SPY_AGENT);
+    expect(reasonOf(s, spy('recon', { terranNightjar: 1 }))).toBe(REASONS.WRONG_RACE);
+    expect(reasonOf(s, spy('recon', { warpDrive: 1 } as unknown as ShipCounts))).toBe(REASONS.UNKNOWN_SHIP_TYPE);
+  });
+
+  it('mehrere Schiffstypen gleichzeitig', () => {
+    const s = updateEmpire(game('terran', 5), A, (e) => ({ ...e, ships: { terranNightjar: 5, terranSignalWarden: 3 } }));
+    expect(validateAction(s, spy('recon', { terranNightjar: 5, terranSignalWarden: 3 })).ok).toBe(true);
+    expect(reasonOf(s, spy('recon', { terranNightjar: 5, terranSignalWarden: 4 }))).toBe(REASONS.NOT_ENOUGH_SPIES);
   });
 
   it('prüft Schutzregeln', () => {
@@ -119,10 +174,10 @@ describe('SPY – Validierung', () => {
 
   it('begrenzt Aktionen pro Tick und setzt sie im nächsten Tick zurück', () => {
     let s = game('terran');
-    s = applyAction(s, spy('recon', 1));
-    expect(reasonOf(s, spy('recon', 1))).toBe(REASONS.NO_SPY_ACTIONS_LEFT);
+    s = applyAction(s, spy('recon', 1, 'terran'));
+    expect(reasonOf(s, spy('recon', 1, 'terran'))).toBe(REASONS.NO_SPY_ACTIONS_LEFT);
     s = advanceTick(s);
-    expect(validateAction(s, spy('recon', 1)).ok).toBe(true);
+    expect(validateAction(s, spy('recon', 1, 'terran')).ok).toBe(true);
   });
 
   it('Nyxari dürfen zweimal pro Tick spionieren', () => {
@@ -136,7 +191,7 @@ describe('SPY – Validierung', () => {
 
 describe('SPY – Ausführung', () => {
   /** Sucht einen Seed, der zum gewünschten Ergebnis führt. */
-  function run(mission: SpyMission, spies: number, wantSuccess: boolean, prepare?: (s: GameState) => GameState) {
+  function run(mission: SpyMission, spies: number | ShipCounts, wantSuccess: boolean, prepare?: (s: GameState) => GameState) {
     for (let seed = 0; seed < 200; seed++) {
       let s = { ...game('nyxari', 100), rng: seed };
       if (prepare) s = prepare(s);
@@ -172,5 +227,19 @@ describe('SPY – Ausführung', () => {
     const report = after.events.find((e) => e.type === 'SPY_REPORT');
     expect(report?.type === 'SPY_REPORT' && report.report.spiesLost).toBe(1); // 2 × 0,3 × 0,5 = 0,3 → aufgerundet
     expect(after.events.find((e) => e.type === 'SPY_INCIDENT')).toMatchObject({ success: false, attackerId: A });
+  });
+
+  it('gemischte Mission: Bericht nennt Schiffe je Typ, Verluste treffen die Typen anteilig', () => {
+    const sent = { nyxariWhisperScout: 6, nyxariVeilKeeper: 4 };
+    const withKeepers = (s: GameState) => updateEmpire(s, A, (e) => ({ ...e, ships: { nyxariWhisperScout: 100, nyxariVeilKeeper: 20 } }));
+    const { after } = run('sabotage', sent, false, withKeepers);
+    const ev = after.events.find((e) => e.type === 'SPY_REPORT');
+    if (ev?.type !== 'SPY_REPORT') throw new Error('kein Bericht');
+    const r = ev.report;
+    expect(r.spiesSent).toBe(10);
+    expect(r.sent).toEqual(sent);
+    expect(r.spiesLost).toBe(2); // 10 × 0,3 × 0,5 = 1,5 → aufgerundet
+    expect(r.lost).toEqual({ nyxariWhisperScout: 1, nyxariVeilKeeper: 1 }); // 1,2 / 0,8
+    expect(after.empires[A]!.ships).toEqual({ nyxariWhisperScout: 99, nyxariVeilKeeper: 19 });
   });
 });

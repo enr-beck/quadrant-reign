@@ -353,6 +353,11 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 - Gegner (Rasse, Quadranten, Schiffe, Forschung, Gebäude) eingeben oder aus einem Aufklärungsbericht übernehmen (Auswahl oder Copy & Paste).
 - Zeigt die Verteidigungskraft und probiert eigene Flotten mit allen eigenen Boni durch: Siegwahrscheinlichkeit, Verluste, Eroberung.
 
+### Phase 43: Spionage mit mehreren Schiffstypen ✅ (abgeschlossen 2026-12-08)
+> Detailplan & Stand: [phase-43-spy-ship-selection.md](phase-43-spy-ship-selection.md). Spieler-Feedback #5 und lokal #10.
+
+- Spionagemissionen mit allen eigenen Spionageschiffen mit Spionageangriff, auch mehrere Typen gleichzeitig; Auswahl je Typ wie beim Angriff.
+
 ### Premium-Account (Monetarisierung) – noch ohne Phasennummer
 > Wird erst sehr spät umgesetzt, wenn alles andere passt und regelmäßig Spieler da sind. Die Phasennummer und die Plan-Datei `phase-<nr>-premium.md` kommen erst bei Beginn dazu (Entscheidung des Users vom 2026-12-07).
 
@@ -489,7 +494,7 @@ Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer
 
 **K. Spieler-Feedback (Stand 2026-12-07, aus `npm run feedback -- all`)**
 - [x] **Fehler: Tutorial-Auftrag „Baue 15 Weltraumhäfen“ zählt die Starthäfen mit** (Feedback #2, #3) → umgesetzt in Phase 38 (0.38.0). `MISSIONS[0]` (`buildSpaceports`, `count: 15`) vergleicht mit dem Bestand, `STARTING_BUILDINGS.spaceport` ist aber schon 10 – es sind nur 5 zu bauen. Optionen: Ziel als „n weitere“ formulieren (Stand beim Start des Auftrags merken) oder Zielwert und Text anpassen. Gleiches für andere `buildings`-/`quadrants`-Ziele mit Startbestand prüfen (Minen: 5, Quadranten: 50). Unit-Test dazu.
-- [ ] **Spionage: Schiffe für eine Mission wählen** (Feedback #5, erneut gewünscht als lokal #10 am 2026-12-07: „alle Sondentypen zur Auswahl wie beim Angriff“). Hat eine Rasse mehrere Spionageschiffe mit Spionageangriff, soll man wählen können, welche (und wie viele je Typ) man schickt. Heute nimmt `getSpyShipType` immer das mit dem höchsten Spionageangriff. Braucht Aktions-/Protokolländerung, Validierung, Tests und eine Formularanpassung.
+- [x] **Spionage: Schiffe für eine Mission wählen** → umgesetzt in Phase 43 (0.43.0). (Feedback #5, erneut gewünscht als lokal #10 am 2026-12-07: „alle Sondentypen zur Auswahl wie beim Angriff“). Hat eine Rasse mehrere Spionageschiffe mit Spionageangriff, soll man wählen können, welche (und wie viele je Typ) man schickt. Heute nimmt `getSpyShipType` immer das mit dem höchsten Spionageangriff. Braucht Aktions-/Protokolländerung, Validierung, Tests und eine Formularanpassung.
 - [x] **KI-Aggressivität prüfen** (Feedback #4, „Bots sind sehr aggressiv“, gemeldet bei Tick 7) → umgesetzt in Phase 38 (0.38.0): Messung per Simulation, Angriffs-Status, gezieltere KI-Spionage. Angriffshäufigkeit der KI messen (z. B. Simulation über einige hundert Ticks), mit Anfängerschutz und Flugzeit seit Phase 32 abgleichen; ggf. `AI_ATTACK_FLEET_SHARE`, Angriffsschwelle oder Abstand zwischen KI-Angriffen anpassen.
 - [ ] **Besprechen: abgewehrte Spionage – Anzahl der Spione anzeigen?** (Feedback #6). Soll das Opfer bei abgewehrter Spionage sehen, wie viele Spione geschickt und/oder getötet wurden? Abwägen: mehr Information für den Verteidiger vs. Geheimhaltung des Angreifers; Daten (`spiesSent`, `spiesLost`) liegen im `SpyReport` schon vor.
 - Feedback #1 war ein Test, keine Aufgabe.

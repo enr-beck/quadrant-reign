@@ -8,7 +8,7 @@ import { isHostileKind } from './hostility';
 import type { AdminAction, AdminEmpireChanges, AdminLogEntry, AdminView, EmpireId, HostileFilter, HostileLogEntry, PlayerAction, PlayerView, QueuedOrder, RaceId, ShipCounts, ValidationResult } from './types';
 
 /** Wird bei inkompatiblen Änderungen am Protokoll oder an der PlayerView erhöht. */
-export const PROTOCOL_VERSION = 17;
+export const PROTOCOL_VERSION = 18;
 
 /** Höchstens so viele Einträge liefert eine Abfrage des Protokolls der Angriffe und Spionage (auch der Standard). */
 export const HOSTILE_QUERY_MAX_LIMIT = 100;
@@ -441,10 +441,12 @@ export function parseAction(value: unknown): PlayerAction | null {
       const ships = parseShips(value.ships);
       return isString(value.targetId) && ships ? { type: 'LAUNCH_ATTACK', empireId, targetId: value.targetId, ships } : null;
     }
-    case 'SPY':
-      return isString(value.targetId) && isString(value.mission) && isFiniteNumber(value.spies)
-        ? { type: 'SPY', empireId, targetId: value.targetId, mission: value.mission as never, spies: value.spies }
+    case 'SPY': {
+      const spies = parseShips(value.spies);
+      return isString(value.targetId) && isString(value.mission) && spies
+        ? { type: 'SPY', empireId, targetId: value.targetId, mission: value.mission as never, spies }
         : null;
+    }
     case 'PLACE_ORDER':
       return isString(value.side) && isFiniteNumber(value.count) && isFiniteNumber(value.priceCents) && typeof value.keepRest === 'boolean'
         ? { type: 'PLACE_ORDER', empireId, side: value.side as never, count: value.count, priceCents: value.priceCents, keepRest: value.keepRest }

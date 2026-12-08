@@ -117,12 +117,12 @@ export function reconSession() {
   const enemy = Object.keys(s.state.empires).find((id) => id !== me)!;
   let state = { ...s.state, tick: NEWBIE_PROTECTION_TICKS };
   // 30 Linienkreuzer für den Kampfrechner (Übernahme ins Angriffsformular)
-  state = updateEmpire(state, me, (e) => ({ ...e, ships: { terranNightjar: 50, terranLineCruiser: 30 } }));
+  state = updateEmpire(state, me, (e) => ({ ...e, ships: { terranNightjar: 50, terranSignalWarden: 8, terranLineCruiser: 30 } }));
   const race = state.empires[enemy]!.race;
   const combat = SHIP_TYPE_IDS.find((id) => SHIPS[id].race === race && SHIPS[id].kind === 'combat')!;
   const spy = SHIP_TYPE_IDS.find((id) => SHIPS[id].race === race && SHIPS[id].kind === 'spy')!;
   state = updateEmpire(state, enemy, (e) => ({ ...e, ships: { [combat]: 12, [spy]: 2 } }));
-  state = applyAction(state, { type: 'SPY', empireId: me, targetId: enemy, mission: 'recon', spies: 50 });
+  state = applyAction(state, { type: 'SPY', empireId: me, targetId: enemy, mission: 'recon', spies: { terranNightjar: 50 } });
   state = advanceTick(state);
   return { session: { ...s, state }, enemyName: state.empires[enemy]!.name, combat, spy };
 }

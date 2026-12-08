@@ -125,7 +125,7 @@ test('Admin: Angriffe & Spionage – Protokoll mit Täter und Ziel, anfliegende 
   const row = page.locator('table.targets').getByRole('row').filter({ hasText: targetName });
   await row.getByRole('button', { name: 'Spionage' }).click();
   await page.getByLabel('Mission').selectOption('theft');
-  await page.getByLabel('Anzahl Spione', { exact: true }).fill('60');
+  await page.getByLabel('Anzahl Nachtfalke', { exact: true }).fill('60');
   await page.getByRole('button', { name: 'Mission starten' }).click();
   await row.getByRole('button', { name: 'Angriff' }).click();
   await page.getByRole('row', { name: /Patrouillenjäger/ }).getByRole('button', { name: 'Alle' }).click();

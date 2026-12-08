@@ -124,7 +124,7 @@ describe('getHostileActions', () => {
   });
 
   it('erfasst echte Spionage und echte Kämpfe aus applyAction/advanceTick, ohne den State zu ändern', () => {
-    let s = applyAction(game(), { type: 'SPY', empireId: A, targetId: B, mission: 'theft', spies: 100 });
+    let s = applyAction(game(), { type: 'SPY', empireId: A, targetId: B, mission: 'theft', spies: { drakonidMistStalker: 100 } });
     s = applyAction(s, { type: 'LAUNCH_ATTACK', empireId: A, targetId: B, ships: { drakonidWyrmDreadnought: 20 } });
     for (let i = 0; i < TRAVEL; i++) s = advanceTick(s);
     deepFreeze(s);
