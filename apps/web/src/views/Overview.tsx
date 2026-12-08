@@ -15,7 +15,7 @@ import type { ScaleOptions } from '../components/chartScale';
 import { Meter, Panel } from '../components/ui';
 import { questTab } from '../game/quests';
 import type { GameApi } from '../game/useGame';
-import { describeEvent, empireName, eventTone, hasReportDetails, missionTarget, resourcesText, shipList } from '../game/text';
+import { describeEvent, empireName, eventTone, hasReportDetails, missionTarget, resourcesText, shipList, shipListByKind, SHIP_KINDS } from '../game/text';
 import { useI18n } from '../i18n/I18nContext';
 import { routeHash } from '../route';
 import type { Navigate } from '../tabs';
@@ -170,13 +170,20 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
             <li key={f.id}>
               #{f.id} {f.phase === 'outbound' ? '→' : '←'} {empireName(view, f.targetId)}{' '}
               <span className="dim">
-                {f.phase === 'outbound' ? t.arrival(fmt(f.ticksLeft)) : t.returning(fmt(f.ticksLeft))} · {shipList(i18n, f.ships)}
+                {f.phase === 'outbound' ? t.arrival(fmt(f.ticksLeft)) : t.returning(fmt(f.ticksLeft))} · {shipListByKind(i18n, f.ships)}
               </span>
             </li>
           ))}
           {e.fleets.length === 0 && <li className="dim">{t.noFleets}</li>}
         </ul>
-        <p className="dim">{t.home} {shipList(i18n, e.ships)}</p>
+        <p className="dim">{t.home}</p>
+        <ul className="list" data-testid="home-ships">
+          {SHIP_KINDS.map((kind) => (
+            <li key={kind}>
+              <span className="dim">{m.common.shipKinds[kind]}:</span> {shipList(i18n, e.ships, kind)}
+            </li>
+          ))}
+        </ul>
       </Panel>
 
       <Panel title={t.recent}>

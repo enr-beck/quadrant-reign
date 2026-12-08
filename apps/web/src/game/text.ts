@@ -16,6 +16,7 @@ import {
   type RaceId,
   type RaceModifiers,
   type ShipCounts,
+  type ShipKind,
   type ShipTypeId,
   type ValidationResult,
 } from '@quadrant-reign/game-core';
@@ -135,11 +136,27 @@ export function raceShipTable(i18n: I18n, race: RaceId): RaceShipTable {
   };
 }
 
-export function shipList(i18n: I18n, ships: ShipCounts): string {
-  const parts = SHIP_TYPE_IDS.filter((id) => (ships[id] ?? 0) > 0).map((id) =>
+export function shipList(i18n: I18n, ships: ShipCounts, kind?: ShipKind): string {
+  const parts = SHIP_TYPE_IDS.filter((id) => (ships[id] ?? 0) > 0 && (kind === undefined || SHIPS[id].kind === kind)).map((id) =>
     i18n.m.common.countOf(i18n.fmt(ships[id]!), i18n.m.ships[id]),
   );
   return parts.length > 0 ? parts.join(', ') : i18n.m.common.none;
+}
+
+/** Arten von Schiffen in der Reihenfolge der Anzeige: erst Kampf-, dann Spionageschiffe. */
+export const SHIP_KINDS: readonly ShipKind[] = ['combat', 'spy'];
+
+/** Ob unter den Schiffen mindestens eines dieser Art ist. */
+export function hasShipsOfKind(ships: ShipCounts, kind: ShipKind): boolean {
+  return SHIP_TYPE_IDS.some((id) => (ships[id] ?? 0) > 0 && SHIPS[id].kind === kind);
+}
+
+/** Schiffe nach Art getrennt, z. B. „Kampfschiffe: 15× Klauenjäger; Spionageschiffe: 3× Nebelpirscher“ (leere Arten fehlen). */
+export function shipListByKind(i18n: I18n, ships: ShipCounts): string {
+  const parts = SHIP_KINDS.filter((kind) => hasShipsOfKind(ships, kind)).map(
+    (kind) => `${i18n.m.common.shipKinds[kind]}: ${shipList(i18n, ships, kind)}`,
+  );
+  return parts.length > 0 ? parts.join('; ') : i18n.m.common.none;
 }
 
 /** Alles mit Imperiumsnamen: Spielersicht oder voller Spielstand. */

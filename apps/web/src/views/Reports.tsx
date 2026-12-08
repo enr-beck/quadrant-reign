@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { BUILDING_IDS, SIEGE_LOSS_FACTOR, type GameEvent, type PlayerView } from '@quadrant-reign/game-core';
 import { Panel } from '../components/ui';
 import type { GameApi } from '../game/useGame';
-import { describeEvent, empireName, eventCategory, eventTone, hasReportDetails, shipList, type EventCategory } from '../game/text';
+import { describeEvent, empireName, eventCategory, eventTone, hasReportDetails, shipList, SHIP_KINDS, type EventCategory } from '../game/text';
 import { useI18n } from '../i18n/I18nContext';
 import type { Navigate } from '../tabs';
 
@@ -57,7 +57,9 @@ function Details({ view, event }: { view: PlayerView; event: GameEvent }) {
                 <th>{t.buildings}</th>
                 <td>{BUILDING_IDS.map((b) => m.common.countOf(fmt(r.intel!.buildings[b]), m.buildings[b])).join(', ')}</td>
               </tr>
-              <tr><th>{t.ships}</th><td>{shipList(i18n, r.intel.ships)}</td></tr>
+              {SHIP_KINDS.map((kind) => (
+                <tr key={kind}><th>{m.common.shipKinds[kind]}</th><td>{shipList(i18n, r.intel!.ships, kind)}</td></tr>
+              ))}
             </>
           )}
         </tbody>

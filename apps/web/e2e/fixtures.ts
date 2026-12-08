@@ -108,6 +108,25 @@ export function marketSession() {
 }
 
 /**
+ * Spielstand mit gelungener Aufklärung: Der Spieler hat mit 50 Spionen ein KI-Imperium ausgespäht,
+ * das Kampf- und Spionageschiffe hat. Der Bericht enthält also beide Arten.
+ */
+export function reconSession() {
+  const s = createSession({ playerName: 'E2E-Imperium', race: 'terran', opponents: 3, seed: 7 });
+  const me = s.playerId;
+  const enemy = Object.keys(s.state.empires).find((id) => id !== me)!;
+  let state = { ...s.state, tick: NEWBIE_PROTECTION_TICKS };
+  state = updateEmpire(state, me, (e) => ({ ...e, ships: { terranNightjar: 50 } }));
+  const race = state.empires[enemy]!.race;
+  const combat = SHIP_TYPE_IDS.find((id) => SHIPS[id].race === race && SHIPS[id].kind === 'combat')!;
+  const spy = SHIP_TYPE_IDS.find((id) => SHIPS[id].race === race && SHIPS[id].kind === 'spy')!;
+  state = updateEmpire(state, enemy, (e) => ({ ...e, ships: { [combat]: 12, [spy]: 2 } }));
+  state = applyAction(state, { type: 'SPY', empireId: me, targetId: enemy, mission: 'recon', spies: 50 });
+  state = advanceTick(state);
+  return { session: { ...s, state }, enemyName: state.empires[enemy]!.name, combat, spy };
+}
+
+/**
  * Lädt eine Sitzung als Spielstand und öffnet das Spiel damit. `extra` legt weitere localStorage-Einträge
  * vor dem Start der App ab (z. B. eine Lesemarke), damit die App sie nicht vorher überschreibt.
  */

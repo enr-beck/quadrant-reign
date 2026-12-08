@@ -9,7 +9,7 @@ import {
   type ProtocolErrorCode,
   MISSIONS,
 } from '@quadrant-reign/game-core';
-import { codeText, describeEvent, hasReportDetails, plannedRaceBonuses, raceBonuses, raceBonusLines, reasonText, shipList } from '../src/game/text';
+import { codeText, describeEvent, hasReportDetails, plannedRaceBonuses, raceBonuses, raceBonusLines, reasonText, shipList, shipListByKind } from '../src/game/text';
 import { de } from '../src/i18n/de';
 import { en } from '../src/i18n/en';
 import { createI18n, detectLanguage, LANGUAGES } from '../src/i18n/i18n';
@@ -191,6 +191,16 @@ describe('zusammengesetzte Texte', () => {
   it('Schiffslisten und Ereignisse in beiden Sprachen', () => {
     expect(shipList(EN, { terranEscortFrigate: 1200 })).toBe('1,200× Escort Frigate');
     expect(shipList(DE, {})).toBe('keine');
+    // nach Art getrennt: Kampf- vor Spionageschiffen, leere Arten fehlen
+    const mixed = { terranNightjar: 3, terranPatrolFighter: 15, terranSignalWarden: 1 };
+    expect(shipList(DE, mixed, 'combat')).toBe('15× ' + de.ships.terranPatrolFighter);
+    expect(shipList(DE, mixed, 'spy')).toBe('3× ' + de.ships.terranNightjar + ', 1× ' + de.ships.terranSignalWarden);
+    expect(shipList(DE, { terranNightjar: 3 }, 'combat')).toBe('keine');
+    expect(shipListByKind(DE, mixed)).toBe(
+      'Kampfschiffe: 15× ' + de.ships.terranPatrolFighter + '; Spionageschiffe: 3× ' + de.ships.terranNightjar + ', 1× ' + de.ships.terranSignalWarden,
+    );
+    expect(shipListByKind(EN, { terranPatrolFighter: 2 })).toBe('Combat ships: 2× ' + en.ships.terranPatrolFighter);
+    expect(shipListByKind(DE, {})).toBe('keine');
     const names = { empires: { 'empire-02': { name: 'Sol Concordia' } } };
     const event: GameEvent = {
       id: 1,

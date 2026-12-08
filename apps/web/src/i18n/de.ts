@@ -58,6 +58,7 @@ export const de = {
     perTick: (n: N) => `+${n} / Tick`,
     tick: (n: N) => `Tick ${n}`,
     countOf: (n: N, what: string) => `${n}× ${what}`,
+    shipKinds: { combat: 'Kampfschiffe', spy: 'Spionageschiffe' } satisfies Record<ShipKind, string>,
   },
 
   races: {
@@ -1148,6 +1149,12 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.41.3': {
+        title: 'Schiffe nach Art getrennt',
+        items: [
+          changed('Unter „Flottenbewegungen“ und in Spionageberichten stehen Kampf- und Spionageschiffe jetzt getrennt.'),
+        ],
+      },
       '0.41.2': {
         title: 'Menü bleibt oben',
         items: [
@@ -1532,7 +1539,6 @@ export const de = {
     resources: 'Ressourcen',
     quadrants: 'Quadranten',
     buildings: 'Einrichtungen',
-    ships: 'Schiffe',
     empty: 'Keine Berichte.',
   },
 };

@@ -24,6 +24,7 @@ export const en: Messages = {
     perTick: (n: N) => `+${n} / tick`,
     tick: (n: N) => `Tick ${n}`,
     countOf: (n: N, what: string) => `${n}× ${what}`,
+    shipKinds: { combat: 'Combat ships', spy: 'Spy ships' },
   },
 
   races: {
@@ -1110,6 +1111,12 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.41.3': {
+        title: 'Ships grouped by kind',
+        items: [
+          changed('Under "Fleet movements" and in spy reports, combat ships and spy ships are now listed separately.'),
+        ],
+      },
       '0.41.2': {
         title: 'Menu stays on top',
         items: [
@@ -1494,7 +1501,6 @@ export const en: Messages = {
     resources: 'Resources',
     quadrants: 'Quadrants',
     buildings: 'Facilities',
-    ships: 'Ships',
     empty: 'No reports.',
   },
 };

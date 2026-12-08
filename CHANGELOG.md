@@ -4,6 +4,11 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.41.3] - 2026-12-08
+
+### Changed
+- **Ships grouped by kind:** the fleet movements panel (fleets and home sector) and recon reports list combat ships and spy ships separately (`shipList` with an optional kind, `shipListByKind`). The unused `reports.ships` text was removed.
+
 ## [0.41.2] - 2026-12-08
 
 ### Changed

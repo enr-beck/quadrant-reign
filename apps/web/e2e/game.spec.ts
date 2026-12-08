@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { hangarSession, loadSession, marketSession, siegeSession } from './fixtures';
+import { hangarSession, loadSession, marketSession, reconSession, siegeSession } from './fixtures';
 
 /** Startet ein neues Spiel mit festem Seed (reproduzierbar). */
 async function startGame(page: Page, race = 'Drakoniden', seed = '7') {
@@ -458,6 +458,8 @@ test('Verlauf: Kennzahl wählen, Tooltip, Platz mit Platz 1 oben, Tabelle', asyn
   await expect(panel.getByRole('button', { name: 'Punkte' })).toHaveAttribute('aria-pressed', 'false');
   await expect(chart.getByRole('img')).toHaveAttribute('aria-label', /^Credits von Tick 0 bis 4: von 50\.000 auf [\d.]+/);
   const svg = chart.locator('svg');
+  // Mausposition in Bildschirmkoordinaten: das Diagramm muss dafür sichtbar sein
+  await svg.scrollIntoViewIfNeeded();
   const box = (await svg.boundingBox())!;
   await page.mouse.move(box.x + box.width * 0.5, box.y + box.height / 2);
   await expect(chart.locator('.chart-tooltip')).toHaveText(/^Tick \d [\d.]+$/);
@@ -599,6 +601,11 @@ test('Spionage, Angriff und Kampfbericht', async ({ page }) => {
 
   await tab(page, 'Kommandozentrale').click();
   await expect(page.getByText(new RegExp(`→ ${targetName}`))).toBeVisible();
+  // Flotten und Heimatsektor nach Art getrennt
+  await expect(page.locator('.list li', { hasText: `→ ${targetName}` })).toContainText('Kampfschiffe: 15× Klauenjäger');
+  const home = page.getByTestId('home-ships');
+  await expect(home.locator('li').first()).toHaveText(/^Kampfschiffe: keine$/);
+  await expect(home.locator('li').nth(1)).toContainText(/^Spionageschiffe: \d+× Nebelpirscher/);
   await page.screenshot({ path: 'e2e-screenshots/12-flotte.png', fullPage: true });
 
   // Ankunft und Kampf nach 10 Ticks (Drakoniden: 20 − 10)
@@ -613,6 +620,16 @@ test('Spionage, Angriff und Kampfbericht', async ({ page }) => {
   await expect(page.getByText(new RegExp(`Aufklärung bei ${targetName}`))).toBeVisible();
   await page.getByRole('button', { name: 'Alle', exact: true }).click();
   await page.screenshot({ path: 'e2e-screenshots/13-berichte.png', fullPage: true });
+});
+
+test('Spionagebericht: Kampf- und Spionageschiffe des Ziels getrennt', async ({ page }) => {
+  const { session, enemyName } = reconSession();
+  await loadSession(page, session);
+  await tab(page, 'Berichte').click();
+  await page.getByRole('button', { name: new RegExp(`Aufklärung bei ${enemyName}`) }).click();
+  await expect(page.getByRole('row', { name: /^Kampfschiffe 12× / })).toBeVisible();
+  await expect(page.getByRole('row', { name: /^Spionageschiffe 2× / })).toBeVisible();
+  await page.screenshot({ path: 'e2e-screenshots/53-spionagebericht-schiffsarten.png', fullPage: true });
 });
 
 test('Galaxie: Angriffs-Status je Imperium, eigener Status und Kampfbericht', async ({ page }) => {
