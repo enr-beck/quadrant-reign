@@ -511,6 +511,8 @@ export type PlayerAction =
   | { type: 'BUILD'; empireId: EmpireId; building: BuildingId; count: number }
   | { type: 'DEMOLISH'; empireId: EmpireId; building: BuildingId; count: number }
   | { type: 'BUILD_SHIPS'; empireId: EmpireId; shipType: ShipTypeId; count: number }
+  /** Fertige Schiffe im Heimatsektor entlassen (ohne Erstattung); Schiffe in Flotten zählen nicht */
+  | { type: 'DISMISS_SHIPS'; empireId: EmpireId; shipType: ShipTypeId; count: number }
   | { type: 'START_RESEARCH'; empireId: EmpireId; research: ResearchId }
   | { type: 'LAUNCH_ATTACK'; empireId: EmpireId; targetId: EmpireId; ships: ShipCounts }
   /** Spionagemission mit den gewählten Spionageschiffen je Typ (nur Typen mit Spionageangriff) */
@@ -605,6 +607,7 @@ export type GameEventPayload =
   | { type: 'BUILDINGS_DEMOLISHED'; building: BuildingId; count: number }
   | { type: 'BUILDING_COMPLETED'; building: BuildingId; count: number }
   | { type: 'SHIPS_COMPLETED'; shipType: ShipTypeId; count: number }
+  | { type: 'SHIPS_DISMISSED'; shipType: ShipTypeId; count: number }
   | { type: 'RESEARCH_COMPLETED'; research: ResearchId; level: number }
   | { type: 'FLEET_LAUNCHED'; fleetId: number; targetId: EmpireId; ships: ShipCounts; arrivalTick: number }
   | { type: 'FLEET_RETURNED'; fleetId: number; ships: ShipCounts }

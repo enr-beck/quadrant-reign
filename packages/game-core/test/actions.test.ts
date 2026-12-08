@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { applyAction, validateAction } from '../src/actions';
 import { REASONS } from '../src/reasons';
 import { BUILDINGS, RACES, STANDARD_BUILD_TICKS, RESEARCH_TIERS, SHIPS, STARTING_CREDITS, STARTING_TITANIUM } from '../src/constants';
-import { getAnnexCost, getShipCapacity } from '../src/modifiers';
+import { getAnnexCost, getShipCapacity, getUsedCapacity } from '../src/modifiers';
 import { createInitialState, updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
 import type { GameState, PlayerAction } from '../src/types';
@@ -133,6 +133,62 @@ describe('DEMOLISH', () => {
     expect(reasonOf(newGame(), { type: 'DEMOLISH', empireId: P, building: 'dock', count: 1 })).toBe(
       REASONS.NOT_ENOUGH_BUILDINGS,
     );
+  });
+});
+
+describe('DISMISS_SHIPS', () => {
+  function withShips(ships: Partial<Record<'terranEscortFrigate' | 'terranNightjar', number>>): GameState {
+    return updateEmpire(newGame(), P, (e) => ({ ...e, ships }));
+  }
+
+  it('entfernt Schiffe im Heimatsektor sofort, ohne Erstattung, und loggt ein Ereignis', () => {
+    const s = applyAction(withShips({ terranEscortFrigate: 10, terranNightjar: 3 }), {
+      type: 'DISMISS_SHIPS',
+      empireId: P,
+      shipType: 'terranEscortFrigate',
+      count: 4,
+    });
+    expect(s.empires[P]!.ships).toEqual({ terranEscortFrigate: 6, terranNightjar: 3 });
+    expect(s.empires[P]!.resources).toEqual({ credits: STARTING_CREDITS, titanium: STARTING_TITANIUM });
+    expect(s.events[0]).toMatchObject({ type: 'SHIPS_DISMISSED', shipType: 'terranEscortFrigate', count: 4 });
+  });
+
+  it('entfernt den Eintrag, wenn alle Schiffe eines Typs entlassen werden', () => {
+    const s = applyAction(withShips({ terranNightjar: 3 }), {
+      type: 'DISMISS_SHIPS',
+      empireId: P,
+      shipType: 'terranNightjar',
+      count: 3,
+    });
+    expect(s.empires[P]!.ships).toEqual({});
+  });
+
+  it('gibt Kapazität frei', () => {
+    const before = withShips({ terranEscortFrigate: 10 });
+    const after = applyAction(before, { type: 'DISMISS_SHIPS', empireId: P, shipType: 'terranEscortFrigate', count: 10 });
+    expect(getUsedCapacity(after.empires[P]!)).toBe(getUsedCapacity(before.empires[P]!) - 10);
+  });
+
+  it('zählt Schiffe in Flotten nicht mit', () => {
+    const s = updateEmpire(withShips({ terranEscortFrigate: 2 }), P, (e) => ({
+      ...e,
+      fleets: [{ id: 1, targetId: 'empire-02', ships: { terranEscortFrigate: 5 }, phase: 'outbound', ticksLeft: 3 }],
+    }));
+    expect(reasonOf(s, { type: 'DISMISS_SHIPS', empireId: P, shipType: 'terranEscortFrigate', count: 3 })).toBe(
+      REASONS.NOT_ENOUGH_SHIPS,
+    );
+    expect(validateAction(s, { type: 'DISMISS_SHIPS', empireId: P, shipType: 'terranEscortFrigate', count: 2 }).ok).toBe(true);
+  });
+
+  it('lehnt zu viele, fehlende, unbekannte Typen und ungültige Anzahlen ab', () => {
+    const s = withShips({ terranEscortFrigate: 2 });
+    const dismiss = (shipType: string, count: number) =>
+      reasonOf(s, { type: 'DISMISS_SHIPS', empireId: P, shipType, count } as PlayerAction);
+    expect(dismiss('terranEscortFrigate', 3)).toBe(REASONS.NOT_ENOUGH_SHIPS);
+    expect(dismiss('terranNightjar', 1)).toBe(REASONS.NOT_ENOUGH_SHIPS);
+    expect(dismiss('deathStar', 1)).toBe(REASONS.UNKNOWN_SHIP_TYPE);
+    expect(dismiss('terranEscortFrigate', 0)).toBe(REASONS.INVALID_COUNT);
+    expect(dismiss('terranEscortFrigate', 1.5)).toBe(REASONS.INVALID_COUNT);
   });
 });
 

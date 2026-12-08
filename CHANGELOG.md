@@ -4,6 +4,14 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.45.0] - 2026-12-08
+
+### Added
+- **Dismiss ships** (phase 45, player feedback live #8): new action `DISMISS_SHIPS { shipType, count }` removes finished ships from the home sector at once, without a refund, and logs an event `SHIPS_DISMISSED`. `validateAction` rejects unknown ship types (`UNKNOWN_SHIP_TYPE`), invalid counts (`INVALID_COUNT`) and more ships than are at home (`NOT_ENOUGH_SHIPS`); ships in fleets or under construction cannot be dismissed. The AI never uses it.
+- Shipyard: a "Dismiss" button per ship type with a confirmation step in the row ("Yes, dismiss" / "Cancel"); help text under "Ships & shipyard".
+
+### Changed
+- Protocol version 19 (new action and event): server and web interface must both be 0.45.0. The save format is unchanged.
 ## [0.44.4] - 2026-12-08
 
 ### Changed

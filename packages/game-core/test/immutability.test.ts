@@ -16,7 +16,7 @@ function richGame(seed = 42): GameState {
       { name: 'KI', race: 'nyxari', isAI: true },
     ],
   });
-  return updateEmpire(s, P, (e) => ({ ...e, resources: { credits: 10_000_000, titanium: 1_000_000 } }));
+  return updateEmpire(s, P, (e) => ({ ...e, resources: { credits: 10_000_000, titanium: 1_000_000 }, ships: { collectiveBlastDrone: 5 } }));
 }
 
 const SCRIPT: PlayerAction[] = [
@@ -26,6 +26,7 @@ const SCRIPT: PlayerAction[] = [
   { type: 'BUILD_SHIPS', empireId: P, shipType: 'collectiveBlastDrone', count: 20 },
   { type: 'START_RESEARCH', empireId: P, research: 'deepDrilling' },
   { type: 'DEMOLISH', empireId: P, building: 'titaniumMine', count: 1 },
+  { type: 'DISMISS_SHIPS', empireId: P, shipType: 'collectiveBlastDrone', count: 1 },
 ];
 
 /** Spielt das Skript ab: jede Aktion gefolgt von zwei Ticks, danach weitere Ticks. */

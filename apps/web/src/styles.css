@@ -153,6 +153,8 @@ table.kv th { color: var(--dim); font-weight: 400; width: 40%; }
 th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
 td.actions { white-space: nowrap; }
 td.actions > * + * { margin-left: 0.35rem; }
+/* Rückfrage beim Entlassen von Schiffen: Text darf umbrechen, Knöpfe bleiben zusammen */
+.dismiss-confirm { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.35rem; white-space: normal; max-width: 22rem; }
 tr.highlight { background: var(--highlight-row); }
 /* Fraktionsname in der Farbe seiner Rasse (Galaxie, Rangliste) */
 .race-terran { color: var(--race-terran); }

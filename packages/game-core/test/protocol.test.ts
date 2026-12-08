@@ -32,6 +32,7 @@ describe('parseAction', () => {
     { type: 'BUILD', empireId: A, building: 'spaceport', count: 1 },
     { type: 'DEMOLISH', empireId: A, building: 'dock', count: 1 },
     { type: 'BUILD_SHIPS', empireId: A, shipType: 'terranEscortFrigate', count: 3 },
+    { type: 'DISMISS_SHIPS', empireId: A, shipType: 'terranEscortFrigate', count: 2 },
     { type: 'START_RESEARCH', empireId: A, research: 'weaponTech' },
     { type: 'LAUNCH_ATTACK', empireId: A, targetId: 'empire-02', ships: { terranEscortFrigate: 1 } },
     { type: 'SPY', empireId: A, targetId: 'empire-02', mission: 'recon', spies: { terranNightjar: 1 } },

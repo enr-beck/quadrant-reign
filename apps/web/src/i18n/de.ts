@@ -310,6 +310,7 @@ export const de = {
     annexed: (n: N, cost: N) => `Kauf von ${n} Quadrant(en) für ${cost} Credits gestartet`,
     quadrantsArrived: (n: N) => `${n} neue(r) Quadrant(en) gehören jetzt zu deinem Imperium`,
     demolished: (n: N, building: string) => `${n}× ${building} abgerissen`,
+    dismissed: (n: N, ship: string) => `${n}× ${ship} entlassen`,
     completed: (n: N, what: string) => `${n}× ${what} fertiggestellt`,
     researchCompleted: (research: string, level: N) => `${research} erreicht Stufe ${level}`,
     marketBought: (titanium: N, credits: N, fee: N) => `${titanium} Titanium für ${credits} Credits gekauft (zzgl. ${fee} Gebühr)`,
@@ -625,6 +626,7 @@ export const de = {
           'Jede Rasse hat vier eigene Kampfschiffe und ein oder zwei Spionageschiffe. Kampfschiffe haben Angriff und Verteidigung, Spionageschiffe Spionageangriff und -verteidigung. Kampfschiffe ohne Angriff schützen nur deinen Heimatsektor.',
           'Alle Schiffe belegen Kapazität, auch solche im Bau und in Flotten. Mehr Kapazität bringen Quadranten, Docks und Erweiterte Planetenkapazität.',
           '„Max“ wählt die größte Anzahl, die Ressourcen und Kapazität erlauben.',
+          '„Entlassen“ gibt nach einer Rückfrage Schiffe im Heimatsektor auf. Die Kapazität wird sofort frei, Kosten werden nicht erstattet. Schiffe in Flotten und im Bau lassen sich nicht entlassen.',
         ],
       },
       research: {
@@ -811,6 +813,11 @@ export const de = {
     queued: 'Im Bau',
     count: 'Anzahl',
     note: 'Kosten enthalten Rassen- und Konstruktionshallen-Rabatte. Schiffe in Flotten und im Bau belegen ebenfalls Kapazität.',
+    dismiss: 'Entlassen',
+    dismissConfirm: (n: N, ship: string) => `${n}× ${ship} endgültig entlassen?`,
+    dismissFinal: 'Ja, entlassen',
+    cancel: 'Abbrechen',
+    dismissNote: 'Entlassen gibt nur Schiffe im Heimatsektor auf und erstattet nichts; die Kapazität wird sofort frei.',
   },
 
   market: {
@@ -1179,6 +1186,12 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.45.0': {
+        title: 'Schiffe entlassen',
+        items: [
+          added('In der Werft kannst du Kampf- und Spionageschiffe im Heimatsektor entlassen. Nach einer Rückfrage sind sie weg und die Kapazität ist sofort frei; Kosten werden nicht erstattet.'),
+        ],
+      },
       '0.44.4': {
         title: 'Admin-Ansicht mit Untertabs',
         items: [
