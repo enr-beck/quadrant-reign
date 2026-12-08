@@ -4,7 +4,7 @@
  */
 import { EMPIRE_HISTORY_TICKS, MAX_EVENTS_PER_EMPIRE } from './constants';
 import { countShips } from './modifiers';
-import type { EmpireId, EmpireSample, GameEvent, PlayerView, ResearchId, Resources, ShipCounts } from './types';
+import type { BuildingId, EmpireId, EmpireSample, GameEvent, PlayerView, ResearchId, Resources, ShipCounts } from './types';
 
 /** Lesemarke: zuletzt gesehener Tick und die höchste gesehene Ereignis-ID. */
 export interface SeenMarker {
@@ -31,6 +31,8 @@ export interface AwaySummary {
     ships: number;
     researchLevels: number;
     missions: number;
+    /** fertige Einrichtungen je Art */
+    buildingsByType: Partial<Record<BuildingId, number>>;
     /** fertige Schiffe je Typ */
     shipsByType: ShipCounts;
     /** je Forschung Stufe vor der ersten und nach der letzten fertigen Stufe, in der Reihenfolge des ersten Abschlusses */
@@ -73,7 +75,7 @@ export function summarizeSince(view: PlayerView, since: SeenMarker): AwaySummary
     offense: { battles: 0, won: 0, shipsLost: 0, quadrantsConquered: 0 },
     spyIncidents: { count: 0, stolen: NO_RESOURCES, shipsDestroyed: 0 },
     spyReports: { count: 0, successful: 0 },
-    completed: { quadrants: 0, buildings: 0, ships: 0, researchLevels: 0, missions: 0, shipsByType: {}, research: [] },
+    completed: { quadrants: 0, buildings: 0, ships: 0, researchLevels: 0, missions: 0, buildingsByType: {}, shipsByType: {}, research: [] },
     queueDropped: 0,
     rank: null,
     points: null,
@@ -117,6 +119,7 @@ export function summarizeSince(view: PlayerView, since: SeenMarker): AwaySummary
         break;
       case 'BUILDING_COMPLETED':
         summary.completed.buildings += e.count;
+        summary.completed.buildingsByType[e.building] = (summary.completed.buildingsByType[e.building] ?? 0) + e.count;
         break;
       case 'SHIPS_COMPLETED':
         summary.completed.ships += e.count;

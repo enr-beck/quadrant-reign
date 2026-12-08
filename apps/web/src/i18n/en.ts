@@ -335,7 +335,7 @@ export const en: Messages = {
     spyReports: (n: N, successful: N) => `${n} spy reports of your own, ${successful} successful`,
     completed: 'Completed',
     completedQuadrants: (n: N) => `${n} quadrants`,
-    completedBuildings: (n: N) => `${n} facilities`,
+    completedBuildings: 'New facilities',
     completedShips: 'New ships',
     completedResearch: 'Research',
     researchStep: (name: string, from: N, to: N) => `${name} ${from} → ${to}`,
@@ -1191,6 +1191,10 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.48.1': {
+        title: 'Finished facilities in detail',
+        items: [changed('"While you were away" lists the finished facilities by type, e.g. "300× Spaceport, 109× Titanium Mine".')],
+      },
       '0.48.0': {
         title: 'An emergency exit at the market',
         items: [

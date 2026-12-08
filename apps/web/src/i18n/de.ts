@@ -372,7 +372,7 @@ export const de = {
     spyReports: (n: N, successful: N) => `${n} eigene Spionageberichte, ${successful} erfolgreich`,
     completed: 'Fertig geworden',
     completedQuadrants: (n: N) => `${n} Quadranten`,
-    completedBuildings: (n: N) => `${n} Einrichtungen`,
+    completedBuildings: 'Neue Einrichtungen',
     completedShips: 'Neue Schiffe',
     completedResearch: 'Forschung',
     researchStep: (name: string, from: N, to: N) => `${name} ${from} → ${to}`,
@@ -1229,6 +1229,10 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.48.1': {
+        title: 'Fertige Einrichtungen im Einzelnen',
+        items: [changed('„Während du weg warst“ nennt die fertigen Einrichtungen je Art, z. B. „300× Weltraumhafen, 109× Titanium-Mine“.')],
+      },
       '0.48.0': {
         title: 'Notausgang am Markt',
         items: [

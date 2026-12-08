@@ -17,7 +17,8 @@ test('Während du weg warst: Zusammenfassung nach dem Zurückkehren, Bericht öf
   await expect(away).toBeVisible();
   await expect(away).toContainText('1× angegriffen');
   await expect(away).toContainText(`Racherecht gegen ${enemyName}`);
-  // Fertige Schiffe je Typ und Forschung mit Stufe vorher → nachher
+  // Fertige Einrichtungen und Schiffe je Art, Forschung mit Stufe vorher → nachher
+  await expect(away).toContainText('Neue Einrichtungen: 3× Weltraumhafen, 2× Titanium-Mine');
   await expect(away).toContainText('Neue Schiffe: 5× Geleitfregatte, 2× Linienkreuzer');
   await expect(away).toContainText('Forschung: Waffentechnologie 0 → 2');
   await page.screenshot({ path: 'e2e-screenshots/70-waehrend-du-weg-warst.png', fullPage: true });

@@ -36,7 +36,7 @@ export function attackedSession() {
   return { session: { ...s, state }, enemyName: state.empires[enemy]!.name, combatTick: state.tick };
 }
 
-/** Wie attackedSession, zusätzlich mit fertigen Schiffen und Forschung seit dem Angriff (für „Während du weg warst“). */
+/** Wie attackedSession, zusätzlich mit fertigen Einrichtungen, Schiffen und Forschung seit dem Angriff (für „Während du weg warst“). */
 export function attackedSessionWithProgress() {
   const base = attackedSession();
   const { state, playerId: me } = base.session;
@@ -46,6 +46,8 @@ export function attackedSessionWithProgress() {
     { id: id + 1, tick: state.tick, empireId: me, type: 'SHIPS_COMPLETED', shipType: 'terranLineCruiser', count: 2 },
     { id: id + 2, tick: state.tick, empireId: me, type: 'RESEARCH_COMPLETED', research: 'weaponTech', level: 1 },
     { id: id + 3, tick: state.tick, empireId: me, type: 'RESEARCH_COMPLETED', research: 'weaponTech', level: 2 },
+    { id: id + 4, tick: state.tick, empireId: me, type: 'BUILDING_COMPLETED', building: 'spaceport', count: 3 },
+    { id: id + 5, tick: state.tick, empireId: me, type: 'BUILDING_COMPLETED', building: 'titaniumMine', count: 2 },
   ];
   return { ...base, session: { ...base.session, state: { ...state, events: [...state.events, ...events], nextEventId: id + events.length } } };
 }

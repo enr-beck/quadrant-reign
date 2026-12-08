@@ -1,4 +1,4 @@
-import type { AwaySummary, PlayerView } from '@quadrant-reign/game-core';
+import { BUILDING_IDS, type AwaySummary, type PlayerView } from '@quadrant-reign/game-core';
 import { describeEvent, empireName, eventTone, resourcesText, shipList } from '../game/text';
 import { useI18n } from '../i18n/I18nContext';
 import { routeHash } from '../route';
@@ -14,7 +14,6 @@ export function AwayPanel({ summary: s, view, navigate, onDismiss }: { summary: 
   const t = m.away;
   const completed = [
     s.completed.quadrants > 0 ? t.completedQuadrants(fmt(s.completed.quadrants)) : null,
-    s.completed.buildings > 0 ? t.completedBuildings(fmt(s.completed.buildings)) : null,
     s.completed.missions > 0 ? t.completedMissions(fmt(s.completed.missions)) : null,
   ].filter((x) => x !== null);
   const reports = s.reports.slice(0, REPORT_LINKS);
@@ -59,6 +58,14 @@ export function AwayPanel({ summary: s, view, navigate, onDismiss }: { summary: 
         {completed.length > 0 && (
           <li className="good">
             {t.completed}: {completed.join(', ')}
+          </li>
+        )}
+        {s.completed.buildings > 0 && (
+          <li className="good">
+            {t.completedBuildings}:{' '}
+            {BUILDING_IDS.filter((id) => (s.completed.buildingsByType[id] ?? 0) > 0)
+              .map((id) => m.common.countOf(fmt(s.completed.buildingsByType[id]!), m.buildings[id]))
+              .join(', ')}
           </li>
         )}
         {s.completed.ships > 0 && (

@@ -19,10 +19,12 @@ function game(): GameState {
     ],
   });
 
-  it('nennt fertige Schiffe je Typ und je Forschung die Stufe vorher und nachher', () => {
+  it('nennt fertige Einrichtungen und Schiffe je Art und je Forschung die Stufe vorher und nachher', () => {
     let s = game();
     const marker = seenMarker(getPlayerView(s, P));
     s = tickWith(s, [
+      { type: 'BUILDING_COMPLETED', building: 'spaceport', count: 300 },
+      { type: 'BUILDING_COMPLETED', building: 'titaniumMine', count: 9 },
       { type: 'RESEARCH_COMPLETED', research: 'weaponTech', level: 3 },
       { type: 'SHIPS_COMPLETED', shipType: 'terranEscortFrigate', count: 5 },
       { type: 'SHIPS_COMPLETED', shipType: 'terranPatrolFighter', count: 2 },
@@ -32,7 +34,10 @@ function game(): GameState {
       { type: 'RESEARCH_COMPLETED', research: 'weaponTech', level: 4 },
       { type: 'SHIPS_COMPLETED', shipType: 'terranEscortFrigate', count: 3 },
     ]);
+    s = tickWith(s, [{ type: 'BUILDING_COMPLETED', building: 'titaniumMine', count: 100 }]);
     const sum = summarizeSince(getPlayerView(s, P), marker);
+    expect(sum.completed.buildings).toBe(409);
+    expect(sum.completed.buildingsByType).toEqual({ spaceport: 300, titaniumMine: 109 });
     expect(sum.completed.ships).toBe(10);
     expect(sum.completed.shipsByType).toEqual({ terranEscortFrigate: 8, terranPatrolFighter: 2 });
     expect(sum.completed.researchLevels).toBe(3);
@@ -97,6 +102,7 @@ describe('summarizeSince', () => {
       ships: 5,
       researchLevels: 1,
       missions: 1,
+      buildingsByType: { titaniumMine: 2 },
       shipsByType: { terranEscortFrigate: 5 },
       research: [{ research: 'weaponTech', from: 0, to: 1 }],
     });
