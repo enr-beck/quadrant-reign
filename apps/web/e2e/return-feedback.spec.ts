@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { attackedSession, loadSession, REWOUND_SEEN_MARKER, UNSEEN_HOSTILE_MARKER } from './fixtures';
 import { registerOnline } from './online-helpers';
-import { group, openMenu, openTab, tab } from './nav';
+import { adminSection, group, openMenu, openTab, tab } from './nav';
 
 
 test('Während du weg warst: Zusammenfassung nach dem Zurückkehren, Bericht öffnen, schließen', async ({ page }) => {
@@ -94,6 +94,9 @@ test('Admin: Feedback aus der Online-Partie erscheint sofort, als gelesen markie
   await openMenu(page);
   await expect(tab(page, 'Admin').locator('.badge')).toBeVisible();
   await openTab(page, 'Admin');
+  await expect(adminSection(page, 'Feedback').locator('.badge')).toBeVisible();
+  await adminSection(page, 'Feedback').click();
+  await expect(page).toHaveURL(/#admin\/feedback$/);
   const panel = page.locator('.admin-feedback');
   const item = panel.locator('li').filter({ hasText: 'Admin-Test: Knopf verschwindet' });
   await expect(item).toBeVisible();

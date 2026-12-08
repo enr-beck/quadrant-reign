@@ -1044,6 +1044,14 @@ export const en: Messages = {
   },
 
   admin: {
+    sectionsLabel: 'Admin sections',
+    sections: {
+      empires: 'Empires',
+      hostility: 'Attacks & espionage',
+      reports: 'Chat reports',
+      feedback: 'Feedback',
+      log: 'Change log',
+    },
     intro: 'Every empire in this game. Choose an empire to change its values. Every change is logged on the server and reported to the empire as an event.',
     noAccess: 'You do not have admin rights for this view.',
     loading: 'Loading the overview …',
@@ -1088,8 +1096,6 @@ export const en: Messages = {
     logTitle: 'Log',
     intro:
       'All attacks and spy missions of the game, including those of the AI. Unlike the players’ reports, this also shows who is behind successful espionage. New entries appear with every tick.',
-    overview: 'Who attacked, spied on, robbed or sabotaged whom?',
-    open: 'Open log',
     showAll: (name: string) => `All attacks and espionage against ${name}`,
     filterTarget: 'Target',
     filterActor: 'Attacker',
@@ -1146,6 +1152,12 @@ export const en: Messages = {
         title: 'Dismiss ships',
         items: [
           added('In the shipyard you can dismiss combat and spy ships in your home sector. After a confirmation they are gone and the capacity is free at once; costs are not refunded.'),
+        ],
+      },
+      '0.44.4': {
+        title: 'Admin view with sub-tabs',
+        items: [
+          changed('For game admins: the admin view is split into sub-tabs – empires, attacks & espionage, chat reports, feedback and change log. Open reports and unread feedback are counted on their sub-tab.'),
         ],
       },
       '0.44.3': {

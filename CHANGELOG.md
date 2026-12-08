@@ -12,6 +12,10 @@ Larger changes and everything that affects the server (server code, protocol, sa
 
 ### Changed
 - Protocol version 19 (new action and event): server and web interface must both be 0.45.0. The save format is unchanged.
+## [0.44.4] - 2026-12-08
+
+### Changed
+- **Admin view with sub-tabs**: empires (overview and editor), attacks & espionage, chat reports, feedback and change log, each with its own address (`#admin`, `#admin/hostility`, `#admin/chat-reports`, `#admin/feedback`, `#admin/log`). Badges for open chat reports and unread feedback sit on their sub-tab. The entry panel for attacks & espionage and the back link on its page are gone; empire editor links (`#admin/<empire>`) are unchanged.
 
 ## [0.44.3] - 2026-12-08
 

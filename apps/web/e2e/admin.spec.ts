@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { registerOnline } from './online-helpers';
-import { group, openMenu, openTab, tab } from './nav';
+import { adminSection, group, openMenu, openTab, tab } from './nav';
 
 /** Admin-Testserver (playwright.config.ts): jedes beitretende Imperium ist dort Admin. */
 const ADMIN_SERVER = 'ws://localhost:8789';
@@ -66,7 +66,9 @@ test('Admin: Übersicht aller Imperien, Quadranten setzen, Ereignis beim Imperiu
   await page.getByRole('link', { name: 'Alle Imperien' }).click();
   await expect(page).toHaveURL(/#admin$/);
   await expect(table.getByRole('row', { name: /Spielleitung/ })).toContainText((before + 1000).toLocaleString('de-DE'));
-  // Gesamtprotokoll mit Link zum Imperium
+  // Gesamtprotokoll als eigener Untertab, mit Link zum Imperium
+  await adminSection(page, 'Änderungsprotokoll').click();
+  await expect(page).toHaveURL(/#admin\/log$/);
   await expect(page.getByRole('heading', { name: 'Änderungsprotokoll' })).toBeVisible();
   await expect(page.locator('table.admin-log').getByRole('link', { name: 'Spielleitung' })).toBeVisible();
   await openTab(page, 'Kommandozentrale');
@@ -137,11 +139,11 @@ test('Admin: Angriffe & Spionage – Protokoll mit Täter und Ziel, anfliegende 
   await page.getByRole('row', { name: /Patrouillenjäger/ }).getByRole('button', { name: 'Alle' }).click();
   await page.getByRole('button', { name: 'Flotte entsenden' }).click();
 
-  // Übersicht → Protokoll: Raub mit Täter und Ziel, Flotte im Anflug
+  // Untertab „Angriffe & Spionage“: Raub mit Täter und Ziel, Flotte im Anflug
   await openTab(page, 'Admin');
-  await expect(page.getByText(/\d+ im Anflug/)).toBeVisible();
-  await page.getByRole('link', { name: 'Protokoll öffnen' }).click();
+  await adminSection(page, 'Angriffe & Spionage').click();
   await expect(page).toHaveURL(/#admin\/hostility$/);
+  await expect(page.getByText(/\d+ im Anflug/)).toBeVisible();
   const log = page.locator('table.hostile-log');
   const theft = log.getByRole('row').filter({ hasText: 'Ressourcenraub' }).filter({ hasText: actorName });
   await expect(theft).toContainText(targetName);
@@ -159,7 +161,7 @@ test('Admin: Angriffe & Spionage – Protokoll mit Täter und Ziel, anfliegende 
   await expect(page.getByText('Keine passenden Einträge.')).toBeVisible();
 
   // Editor des Ziels: Abschnitt mit dem Raub, Link zur gefilterten Seite
-  await page.getByRole('link', { name: 'Alle Imperien' }).click();
+  await adminSection(page, 'Imperien').click();
   await page.locator('table.admin-table').getByRole('link', { name: targetName }).click();
   await expect(page.getByRole('heading', { name: `Angriffe & Spionage: ${targetName}` })).toBeVisible();
   await expect(page.locator('table.hostile-log').getByRole('row').filter({ hasText: actorName })).toContainText('Ressourcenraub');
@@ -190,6 +192,10 @@ test('Admin: Chat-Meldung ansehen und als erledigt markieren', async ({ browser 
   await openMenu(admin);
   await expect(tab(admin, 'Admin').locator('.badge')).toHaveText('1');
   await openTab(admin, 'Admin');
+  // Zähler auch am Untertab „Chat-Meldungen“
+  await expect(adminSection(admin, 'Chat-Meldungen').locator('.badge')).toHaveText('1');
+  await adminSection(admin, 'Chat-Meldungen').click();
+  await expect(admin).toHaveURL(/#admin\/chat-reports$/);
   const panel = admin.locator('.panel').filter({ has: admin.getByRole('heading', { name: 'Chat-Meldungen' }) });
   await expect(panel).toContainText('Melderin meldet Leitstelle');
   await expect(panel).toContainText('war unfreundlich');

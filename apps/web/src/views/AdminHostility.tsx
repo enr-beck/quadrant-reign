@@ -7,7 +7,6 @@ import type { AdminApi } from '../game/useGame';
 import type { Messages } from '../i18n/de';
 import { useI18n } from '../i18n/I18nContext';
 import { routeHash } from '../route';
-import type { Navigate } from '../tabs';
 
 /** Unterziel der Admin-Ansicht: `#admin/hostility` bzw. `#admin/hostility/<Ziel>` */
 export const HOSTILITY_SUB = 'hostility';
@@ -179,7 +178,7 @@ function FilterSelect({ label, value, options, onChange }: { label: string; valu
 }
 
 /** Eigene Seite: Filter, anfliegende Flotten und das ganze Protokoll. */
-export function AdminHostility({ admin, view, navigate, initialTargetId }: { admin: AdminApi; view: AdminView; navigate: Navigate; initialTargetId?: EmpireId }) {
+export function AdminHostility({ admin, view, initialTargetId }: { admin: AdminApi; view: AdminView; initialTargetId?: EmpireId }) {
   const { m, fmt } = useI18n();
   const t = m.adminHostility;
   const [targetId, setTargetId] = useState(initialTargetId ?? '');
@@ -198,15 +197,7 @@ export function AdminHostility({ admin, view, navigate, initialTargetId }: { adm
 
   return (
     <div className="grid">
-      <Panel
-        title={t.title}
-        wide
-        aside={
-          <a href={routeHash('admin')} onClick={(ev) => (ev.preventDefault(), navigate('admin'))}>
-            {m.admin.back}
-          </a>
-        }
-      >
+      <Panel title={t.title} wide>
         <p className="dim">{t.intro}</p>
         <div className="hostile-filters">
           <FilterSelect label={t.filterTarget} value={targetId} options={empires} onChange={setTargetId} />
@@ -234,23 +225,6 @@ export function AdminHostilityForEmpire({ admin, empireId, name }: { admin: Admi
       <HostileList admin={admin} filter={filter} pageSize={EDITOR_ENTRIES} />
       <p>
         <a href={`${routeHash('admin', HOSTILITY_SUB)}/${encodeURIComponent(empireId)}`}>{t.showAll(name)}</a>
-      </p>
-    </Panel>
-  );
-}
-
-/** Kasten in der Übersicht: Einstieg ins Protokoll und Zahl der anfliegenden Flotten. */
-export function AdminHostilityTeaser({ view }: { view: AdminView }) {
-  const { m, fmt } = useI18n();
-  const t = m.adminHostility;
-  const n = view.incomingFleets.length;
-  return (
-    <Panel title={t.title} wide aside={n > 0 ? <span className="dim">{t.fleetsCount(fmt(n))}</span> : undefined}>
-      <p className="dim">{t.overview}</p>
-      <p>
-        <a className="button" href={routeHash('admin', HOSTILITY_SUB)}>
-          {t.open}
-        </a>
       </p>
     </Panel>
   );

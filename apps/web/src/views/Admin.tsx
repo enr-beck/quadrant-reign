@@ -19,7 +19,7 @@ import type { AdminApi, GameApi } from '../game/useGame';
 import type { Messages } from '../i18n/de';
 import { useI18n } from '../i18n/I18nContext';
 import { routeHash } from '../route';
-import { AdminHostility, AdminHostilityForEmpire, AdminHostilityTeaser, parseHostilitySub } from './AdminHostility';
+import { AdminHostility, AdminHostilityForEmpire, HOSTILITY_SUB, parseHostilitySub } from './AdminHostility';
 import type { Navigate } from '../tabs';
 
 type Field = 'credits' | 'titanium' | 'quadrants' | `building:${BuildingId}` | `ship:${ShipTypeId}`;
@@ -279,12 +279,70 @@ export function Admin({ game, navigate, sub }: { game: GameApi; navigate: Naviga
     );
   }
   const hostility = parseHostilitySub(sub);
+  const section: AdminSection = hostility ? 'hostility' : (SECTION_BY_SUB[sub ?? ''] ?? 'empires');
+  const target = section === 'empires' && sub ? admin.view.empires.find((e) => e.id === sub) : undefined;
+  let content;
   if (hostility) {
-    return <AdminHostility key={sub} admin={admin} view={admin.view} navigate={navigate} {...(hostility.targetId ? { initialTargetId: hostility.targetId } : {})} />;
+    content = <AdminHostility key={sub} admin={admin} view={admin.view} {...(hostility.targetId ? { initialTargetId: hostility.targetId } : {})} />;
+  } else if (section === 'reports') {
+    content = <ChatReportsPanel admin={admin} />;
+  } else if (section === 'feedback') {
+    content = <FeedbackPanel admin={admin} />;
+  } else if (section === 'log') {
+    content = (
+      <Panel title={m.admin.logTitle} wide>
+        <AdminLogTable entries={admin.log} showTarget />
+      </Panel>
+    );
+  } else if (target) {
+    content = <AdminEditor key={target.id} admin={admin} empire={target} navigate={navigate} />;
+  } else {
+    content = <AdminTable admin={admin} missing={sub !== undefined} />;
   }
-  const target = sub ? admin.view.empires.find((e) => e.id === sub) : undefined;
-  if (target) return <AdminEditor key={target.id} admin={admin} empire={target} navigate={navigate} />;
-  return <AdminTable admin={admin} missing={sub !== undefined} />;
+  return (
+    <>
+      <AdminSections admin={admin} active={section} navigate={navigate} />
+      {section === 'reports' || section === 'feedback' || section === 'log' ? <div className="grid">{content}</div> : content}
+    </>
+  );
+}
+
+/** Bereiche der Admin-Ansicht als Untertabs; das Unterziel steht in der Adresse (#admin/feedback …). */
+type AdminSection = 'empires' | 'hostility' | 'reports' | 'feedback' | 'log';
+const ADMIN_SECTIONS: readonly AdminSection[] = ['empires', 'hostility', 'reports', 'feedback', 'log'];
+const SUB_OF_SECTION: Record<AdminSection, string | undefined> = {
+  empires: undefined,
+  hostility: HOSTILITY_SUB,
+  reports: 'chat-reports',
+  feedback: 'feedback',
+  log: 'log',
+};
+const SECTION_BY_SUB: Record<string, AdminSection> = { 'chat-reports': 'reports', feedback: 'feedback', log: 'log' };
+
+function AdminSections({ admin, active, navigate }: { admin: AdminApi; active: AdminSection; navigate: Navigate }) {
+  const { m, fmt } = useI18n();
+  const t = m.admin;
+  const counts: Partial<Record<AdminSection, { n: number; title: string }>> = {
+    reports: { n: admin.chatReports.open, title: m.adminChatReports.open(fmt(admin.chatReports.open)) },
+    feedback: { n: admin.feedback.unread, title: m.adminFeedback.unread(fmt(admin.feedback.unread)) },
+  };
+  return (
+    <nav className="sub-tabs" aria-label={t.sectionsLabel}>
+      {ADMIN_SECTIONS.map((s) => {
+        const count = counts[s];
+        return (
+          <button key={s} className={s === active ? 'active' : undefined} aria-current={s === active ? 'page' : undefined} onClick={() => navigate('admin', SUB_OF_SECTION[s])}>
+            {t.sections[s]}
+            {count && count.n > 0 && (
+              <span className="badge" title={count.title} aria-hidden="true">
+                {fmt(count.n)}
+              </span>
+            )}
+          </button>
+        );
+      })}
+    </nav>
+  );
 }
 
 function AdminTable({ admin, missing }: { admin: AdminApi; missing: boolean }) {
@@ -339,12 +397,6 @@ function AdminTable({ admin, missing }: { admin: AdminApi; missing: boolean }) {
             })}
           </tbody>
         </table>
-      </Panel>
-      {admin.view && <AdminHostilityTeaser view={admin.view} />}
-      <ChatReportsPanel admin={admin} />
-      <FeedbackPanel admin={admin} />
-      <Panel title={t.logTitle} wide>
-        <AdminLogTable entries={admin.log} showTarget />
       </Panel>
     </div>
   );

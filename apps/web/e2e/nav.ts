@@ -51,3 +51,7 @@ export async function openMenu(page: Page, how: 'click' | 'tap' = 'click'): Prom
   const button = nav(page).getByRole('button', { name: /^(Menü|Menu)$/ });
   if ((await button.getAttribute('aria-expanded')) !== 'true') await button[how]();
 }
+
+/** Untertab der Admin-Ansicht (Imperien, Angriffe & Spionage, Chat-Meldungen, Feedback, Änderungsprotokoll) */
+export const adminSection = (page: Page, name: string): Locator =>
+  page.getByRole('navigation', { name: 'Admin-Bereiche' }).getByRole('button', { name, exact: true });
