@@ -363,17 +363,17 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 
 - Bei abgewehrter Spionage sieht das Opfer geschickte und getötete Spione (Summe und je Schiffstyp); erfolgreiche Missionen bleiben anonym.
 
-### Phase 45: Schiffe entlassen ✅ (umgesetzt 2026-12-08, Version 0.45.0, noch nicht getaggt)
+### Phase 45: Schiffe entlassen ✅ (abgeschlossen 2026-12-08, Version 0.45.0)
 > Detailplan & Stand: [phase-45-dismiss-ships.md](phase-45-dismiss-ships.md). Spieler-Feedback live #8.
 
 - Kampf- und Spionageschiffe im Heimatsektor in der Werft entlassen (mit Rückfrage, ohne Erstattung); neue Aktion `DISMISS_SHIPS`, Protokollversion 19.
 
-### Phase 46: Weniger Grundverteidigung, Größenschutz, längerer Anfängerschutz ✅ (umgesetzt 2026-12-08, Version 0.46.0, noch nicht getaggt)
+### Phase 46: Weniger Grundverteidigung, Größenschutz, längerer Anfängerschutz ✅ (abgeschlossen 2026-12-08, Version 0.46.0)
 > Detailplan & Stand: [phase-46-base-defense-size-protection.md](phase-46-base-defense-size-protection.md). Idee des Betreibers, per Simulation geprüft.
 
 - Grundverteidigung 1 statt 5 je Quadrant; größerer Angreifer → Verteidiger verliert nur (1/r)² an Schiffen und Quadranten; Anfängerschutz 96 statt 48 Ticks.
 
-### Phase 47: Größenkorridor nach oben öffnen ✅ (umgesetzt 2026-12-08, Version 0.47.0, noch nicht getaggt)
+### Phase 47: Größenkorridor nach oben öffnen ✅ (abgeschlossen 2026-12-08, Version 0.47.0)
 > Detailplan & Stand: [phase-47-open-corridor-upward.md](phase-47-open-corridor-upward.md). Backlog N „Angriffsschutz nur nach unten“, Q „Korridor nach oben“, live im Chat bestätigt.
 
 - Obergrenze des Korridors entfällt für Angriff und Spionage (`SIZE_CORRIDOR_MAX = Infinity`), Untergrenze 50 % bleibt; Eroberung je Sieg höchstens 100 % der eigenen Quadranten.

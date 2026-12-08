@@ -1,6 +1,6 @@
 # Phase 46: Weniger Grundverteidigung, Größenschutz und längerer Anfängerschutz
 
-> Übersicht: [plan.md](plan.md) · Stand: ✅ umgesetzt 2026-12-08 (Version 0.46.0, noch nicht getaggt) (Idee des Betreibers, Backlog „Grundverteidigung der Quadranten senken oder streichen“; Test im nächsten Match)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ umgesetzt 2026-12-08 (Version 0.46.0, veröffentlicht 2026-12-08) (Idee des Betreibers, Backlog „Grundverteidigung der Quadranten senken oder streichen“; Test im nächsten Match)
 
 ## Ausgangslage
 Jeder Quadrant bringt 5 Grundverteidigung (`QUADRANT_BASE_DEFENSE`), unabhängig von Schiffen. Bei großen Reichen macht sie

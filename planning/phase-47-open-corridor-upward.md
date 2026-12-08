@@ -1,6 +1,6 @@
 # Phase 47: Größenkorridor nach oben öffnen
 
-> Übersicht: [plan.md](plan.md) · Stand: ✅ umgesetzt 2026-12-08 (Version 0.47.0, noch nicht getaggt) (Backlog N „Angriffsschutz nur nach unten“, Q „Uneinholbares Imperium / Korridor nach oben“, P „Größenkorridor erklären und Spielende“)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ umgesetzt 2026-12-08 (Version 0.47.0, veröffentlicht 2026-12-08 zusammen mit dem schnelleren E2E-Workflow) (Backlog N „Angriffsschutz nur nach unten“, Q „Uneinholbares Imperium / Korridor nach oben“, P „Größenkorridor erklären und Spielende“)
 
 ## Ausgangslage
 Angriffe und Spionage sind nur auf Imperien mit 50–200 % der eigenen Punkte erlaubt (`SIZE_CORRIDOR_MIN`/`SIZE_CORRIDOR_MAX`,
