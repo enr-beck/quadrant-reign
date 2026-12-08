@@ -247,7 +247,8 @@ export function resolveSpyMission(
   const events: EventEntry[] = [
     { empireId: attackerId, payload: { type: 'SPY_REPORT', report } },
   ];
-  // Erfolgreiche Aufklärung bleibt unbemerkt; Raub/Sabotage werden bemerkt, Misserfolge enttarnen den Spion.
+  // Erfolgreiche Aufklärung bleibt unbemerkt; Raub/Sabotage werden bemerkt (anonym, ohne Zahlen).
+  // Misserfolge enttarnen den Absender und zeigen dem Opfer geschickte und getötete Spione je Typ.
   if (!(success && mission === 'recon')) {
     events.push({
       empireId: targetId,
@@ -258,6 +259,7 @@ export function resolveSpyMission(
         attackerId: success ? null : attackerId,
         ...(stolen ? { stolen } : {}),
         ...(destroyed ? { destroyed } : {}),
+        ...(success ? {} : { spiesSent: spies, spiesLost, sent: { ...sent }, lost }),
       },
     });
   }

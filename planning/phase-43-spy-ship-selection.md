@@ -1,6 +1,6 @@
 # Phase 43: Spionage mit mehreren Schiffstypen
 
-> Übersicht: [plan.md](plan.md) · Stand: ✅ umgesetzt 2026-12-08 (Version 0.43.0, noch nicht getaggt) (Spieler-Feedback #5, erneut lokal #10 vom 2026-12-07)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ umgesetzt 2026-12-08 (Version 0.43.0, getaggt und veröffentlicht 2026-12-08) (Spieler-Feedback #5, erneut lokal #10 vom 2026-12-07)
 
 ## Ausgangslage
 Auf Spionagemissionen ging immer nur das Spionageschiff mit dem höchsten Spionageangriff (`getSpyShipType`).

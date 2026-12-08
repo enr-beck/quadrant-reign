@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { E2E_PASSWORD, registerOnline } from './online-helpers';
-import { attackedSession, hangarSession, loadSession, marketSession, reconSession, REWOUND_SEEN_MARKER, siegeSession } from './fixtures';
+import { attackedSession, hangarSession, loadSession, marketSession, reconSession, repelledSpySession, REWOUND_SEEN_MARKER, siegeSession } from './fixtures';
 
 /**
  * Smartphone-Ansicht (Projekt „mobile“ in playwright.config.ts: Chromium mit Pixel-7-Profil, Touch).
@@ -190,6 +190,16 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await expect(spyForm).toContainText('18 Spione ausgewählt');
       await expectMobileLayout(page, width, 'Spionageformular');
       await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-43-spionage.png`);
+    });
+
+    test('Bericht über abgewehrte Spionage passt auf den Bildschirm', async ({ page }) => {
+      const { session } = repelledSpySession();
+      await loadSession(page, session);
+      await tab(page, 'Berichte').tap();
+      await page.getByRole('button', { name: /abgewehrt: 20 Spione/ }).tap();
+      await expect(page.getByRole('row', { name: /^Geschickt / })).toBeVisible();
+      await expectMobileLayout(page, width, 'Abgewehrte Spionage');
+      await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-44-spionage-abgewehrt.png`);
     });
 
     test('Markt mit Angebotslisten passt auf den Bildschirm', async ({ page }) => {

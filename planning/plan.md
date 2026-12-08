@@ -358,6 +358,11 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 
 - Spionagemissionen mit allen eigenen Spionageschiffen mit Spionageangriff, auch mehrere Typen gleichzeitig; Auswahl je Typ wie beim Angriff.
 
+### Phase 44: Abgewehrte Spionage im Detail ✅ (abgeschlossen 2026-12-08)
+> Detailplan & Stand: [phase-44-repelled-spy-details.md](phase-44-repelled-spy-details.md). Spieler-Feedback #6, Wunsch eines Mitspielers vom 2026-12-08.
+
+- Bei abgewehrter Spionage sieht das Opfer geschickte und getötete Spione (Summe und je Schiffstyp); erfolgreiche Missionen bleiben anonym.
+
 ### Premium-Account (Monetarisierung) – noch ohne Phasennummer
 > Wird erst sehr spät umgesetzt, wenn alles andere passt und regelmäßig Spieler da sind. Die Phasennummer und die Plan-Datei `phase-<nr>-premium.md` kommen erst bei Beginn dazu (Entscheidung des Users vom 2026-12-07).
 
@@ -496,7 +501,7 @@ Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer
 - [x] **Fehler: Tutorial-Auftrag „Baue 15 Weltraumhäfen“ zählt die Starthäfen mit** (Feedback #2, #3) → umgesetzt in Phase 38 (0.38.0). `MISSIONS[0]` (`buildSpaceports`, `count: 15`) vergleicht mit dem Bestand, `STARTING_BUILDINGS.spaceport` ist aber schon 10 – es sind nur 5 zu bauen. Optionen: Ziel als „n weitere“ formulieren (Stand beim Start des Auftrags merken) oder Zielwert und Text anpassen. Gleiches für andere `buildings`-/`quadrants`-Ziele mit Startbestand prüfen (Minen: 5, Quadranten: 50). Unit-Test dazu.
 - [x] **Spionage: Schiffe für eine Mission wählen** → umgesetzt in Phase 43 (0.43.0). (Feedback #5, erneut gewünscht als lokal #10 am 2026-12-07: „alle Sondentypen zur Auswahl wie beim Angriff“). Hat eine Rasse mehrere Spionageschiffe mit Spionageangriff, soll man wählen können, welche (und wie viele je Typ) man schickt. Heute nimmt `getSpyShipType` immer das mit dem höchsten Spionageangriff. Braucht Aktions-/Protokolländerung, Validierung, Tests und eine Formularanpassung.
 - [x] **KI-Aggressivität prüfen** (Feedback #4, „Bots sind sehr aggressiv“, gemeldet bei Tick 7) → umgesetzt in Phase 38 (0.38.0): Messung per Simulation, Angriffs-Status, gezieltere KI-Spionage. Angriffshäufigkeit der KI messen (z. B. Simulation über einige hundert Ticks), mit Anfängerschutz und Flugzeit seit Phase 32 abgleichen; ggf. `AI_ATTACK_FLEET_SHARE`, Angriffsschwelle oder Abstand zwischen KI-Angriffen anpassen.
-- [ ] **Besprechen: abgewehrte Spionage – Anzahl der Spione anzeigen?** (Feedback #6). Soll das Opfer bei abgewehrter Spionage sehen, wie viele Spione geschickt und/oder getötet wurden? Abwägen: mehr Information für den Verteidiger vs. Geheimhaltung des Angreifers; Daten (`spiesSent`, `spiesLost`) liegen im `SpyReport` schon vor.
+- [x] **Besprechen: abgewehrte Spionage – Anzahl der Spione anzeigen?** → umgesetzt in Phase 44 (0.44.0): geschickte und getötete Spione je Typ, nur bei Misserfolg. (Feedback #6). Soll das Opfer bei abgewehrter Spionage sehen, wie viele Spione geschickt und/oder getötet wurden? Abwägen: mehr Information für den Verteidiger vs. Geheimhaltung des Angreifers; Daten (`spiesSent`, `spiesLost`) liegen im `SpyReport` schon vor.
 - Feedback #1 war ein Test, keine Aufgabe.
 
 **L. Server-Daten aus `game.json` in SQLite (Stand 2026-12-07)**
@@ -526,6 +531,12 @@ Quellen: lokale Datenbank (`npm run feedback -- all`, „lokal #“) und Live-Se
   - Unklar, woher „Leveling / Bias“ kommt und wie es wirkt.
   - Unklar, ob der Markt nur lokal für einen Spieler gilt.
   - Mögliche Antworten: deutlicher Hinweis bei Angriffen (Statusleiste, Kommandozentrale), kurze Hilfe direkt an den Begriffen.
+
+**O. Ausbau der Spionage (Ideen eines Mitspielers, Stand 2026-12-08)**
+- [ ] **Forschungen oder Gebäude für Spionageangriff/-abwehr:** Heute gibt es die Forschungen Tarnfelder (+5 % Spionageangriff je Stufe) und Abwehrnetz (+5 % Spionageabwehr je Stufe), aber kein Gebäude. Denkbar: ein Gebäude analog zur Späher-Station (Bonus nach Anteil an den Quadranten, mit Obergrenze) oder weitere Forschungsstufen bzw. eine Forschung in Stufe 3. Balancing per Simulation (KI-Spionage, Erfolgschancen).
+- [ ] **Abgestufte Aufklärungsberichte nach Überlegenheit:** Je stärker der Spionageangriff im Verhältnis zur Spionageabwehr des Ziels, desto mehr enthält der Bericht. Vorschlag: gleich stark → Minimalbericht (Quadranten, Gebäude); ab 25 % mehr → erweitert (zusätzlich Ressourcen, Forschung); ab 50 % mehr → vollständig (zusätzlich Schiffe daheim, evtl. Flottenbewegungen).
+  - Offen: ob der Erfolg weiter gewürfelt wird und die Stufe nur den Inhalt bestimmt, oder ob die Stufe die Erfolgschance ersetzt; ob Sonden (Anzahl) oder Angriffskraft zählt (Angriffskraft passt besser zu gemischten Missionen seit Phase 43); Schwellen in `constants.ts`.
+  - Auswirkungen: `SpyIntel` mit optionalen Teilen, Kampfrechner und Austauschformat `[QR-INTEL v1 …]` müssen unvollständige Berichte verkraften, KI-Zielwahl nutzt Aufklärung. Flottenbewegungen wären neue Information in der Spielersicht.
 
 **Wartung & Betrieb (offen, Stand 2026-12-05)**
 - ~~**GitHub Actions anheben**~~ → erledigt 2026-12-05: checkout@v7, setup-node@v7, configure-pages@v6, upload-pages-artifact@v5, deploy-pages@v5 (jeweils neueste Hauptversion laut GitHub-Releases).

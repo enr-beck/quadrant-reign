@@ -293,7 +293,7 @@ At the market, empires trade titanium for credits with each other, including the
 
 The galaxy lists the other empires. You may only spy on or attack empires inside your **score corridor**, from half to twice your own score. Newly started empires are protected for a while (you can end your own protection early in the galaxy, but not switch it back on), and after an attack the same target is on cooldown. If someone attacks you, you get a **right of revenge**: for a while you may attack and spy on the attacker even outside the corridor. The galaxy marks such targets, and your first counter-attack uses the right up.
 
-- **Espionage:** recon reveals a target's strength; theft and sabotage hurt it. Success depends on your spy attack against the target's spy defense; a failed mission costs spies and reveals who sent them. Missions use your spy ships with spy attack, several types together.
+- **Espionage:** recon reveals a target's strength; theft and sabotage hurt it. Success depends on your spy attack against the target's spy defense; a failed mission costs spies and shows the target who sent them and how many spies were sent and killed. Missions use your spy ships with spy attack, several types together.
 - **Attack:** choose ships and launch a fleet. It travels to the target, fights on arrival and the survivors return home. A won battle conquers quadrants.
 
 ## Ranking

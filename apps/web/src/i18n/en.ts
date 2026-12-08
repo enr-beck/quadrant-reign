@@ -293,8 +293,9 @@ export const en: Messages = {
     spyReport: (mission: string, target: string, success: boolean, lost: N, sent: N) =>
       `${mission} on ${target} ${success ? 'succeeded' : 'failed'} – ${lost} of ${sent} spies lost`,
     spyIncidentUnknown: (mission: string) => `Hostile ${mission.toLowerCase()} detected – culprit unknown`,
-    spyIncidentRepelled: (mission: string, attacker: string | null) =>
-      attacker ? `${mission} by ${attacker} repelled` : `${mission} repelled`,
+    spyIncidentRepelled: (mission: string, attacker: string | null, spies: { sent: N; lost: N } | null) =>
+      (attacker ? `${mission} by ${attacker} repelled` : `${mission} repelled`) +
+      (spies ? `: ${spies.sent} spies, ${spies.lost} killed` : ''),
     adminAdjusted: 'The game admin has adjusted your empire',
     protectionEnded: 'You ended your newbie protection early',
     queueStarted: (what: string) => `Queue: ${what} started`,
@@ -589,7 +590,7 @@ export const en: Messages = {
         title: 'Espionage & sabotage',
         body: (v: HelpValues) => [
           "Recon shows the target's resources, facilities, ships and research. Theft steals part of its credits and titanium. Sabotage destroys combat ships.",
-          "The success chance depends on your spy attack against the target's spy defense. Theft and sabotage are harder than recon. On failure you lose more spies and the target learns who it was.",
+          "The success chance depends on your spy attack against the target's spy defense. Theft and sabotage are harder than recon. On failure you lose more spies, and the target learns who it was and how many spies of each type were sent and killed. Successful theft and sabotage stay anonymous.",
           `You have ${v.spyActions} spy action(s) per tick, some races one more. For each mission you choose how many of your spy ships with spy attack go along, several types together; their spy attack adds up and losses hit the types proportionally.`,
         ],
       },
@@ -1115,6 +1116,12 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.44.0': {
+        title: 'Repelled espionage in detail',
+        items: [
+          added('When you repel a spy mission, you now see how many enemy spies were sent and killed – in the report also per ship type. Successful theft and sabotage stay anonymous as before.'),
+        ],
+      },
       '0.43.0': {
         title: 'Espionage with several ship types',
         items: [
@@ -1518,6 +1525,10 @@ export const en: Messages = {
     spiesLost: 'Lost',
     loot: 'Captured',
     stolen: 'Stolen',
+    enemySpies: 'Enemy spies',
+    enemySpiesValue: (sent: N, lost: N) => `${sent} sent, ${lost} killed`,
+    enemySpiesSent: 'Sent',
+    enemySpiesKilled: 'Killed',
     resourcesValue: (cr: N, ti: N) => `${cr} credits, ${ti} titanium`,
     destroyed: 'Destroyed',
     resources: 'Resources',

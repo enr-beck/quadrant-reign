@@ -1,6 +1,6 @@
 # Phase 42: Kampfrechner
 
-> Übersicht: [plan.md](plan.md) · Stand: ✅ umgesetzt 2026-12-08 (Version 0.42.0, noch nicht getaggt) (Wunsch des Users vom 2026-12-08)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ umgesetzt 2026-12-08 (Version 0.42.0, getaggt und veröffentlicht 2026-12-08) (Wunsch des Users vom 2026-12-08)
 
 ## Ausgangslage
 Vor einem Angriff muss man die Verteidigung des Ziels heute im Kopf ausrechnen: Schiffe aus dem

@@ -88,9 +88,12 @@ describe('detectLanguage', () => {
 
 describe('Berichte mit eigener Adresse', () => {
   const base = { id: 1, tick: 3, empireId: 'p1' };
-  it('nur Kampf, Spionagebericht und erfolgreicher Spionagevorfall haben Details', () => {
+  it('nur Kampf, Spionagebericht, erfolgreicher und abgewehrter Spionagevorfall mit Zahlen haben Details', () => {
     expect(hasReportDetails({ ...base, type: 'SPY_INCIDENT', mission: 'sabotage', success: true, attackerId: null })).toBe(true);
+    // abgewehrt ohne Zahlen (Meldungen vor 0.44.0)
     expect(hasReportDetails({ ...base, type: 'SPY_INCIDENT', mission: 'sabotage', success: false, attackerId: null })).toBe(false);
+    const repelled = { ...base, type: 'SPY_INCIDENT', mission: 'recon', success: false, attackerId: 'empire-02', spiesSent: 20, spiesLost: 6, sent: { terranNightjar: 20 }, lost: { terranNightjar: 6 } } as const;
+    expect(hasReportDetails(repelled)).toBe(true);
     expect(hasReportDetails({ ...base, type: 'MARKET_TRADE', side: 'buy', titanium: 100, credits: 400, fee: 8, placed: 0, priceCents: 400 })).toBe(false);
   });
 });
@@ -232,5 +235,12 @@ describe('zusammengesetzte Texte', () => {
     };
     expect(describeEvent(DE, names, defense)).toBe('Angriff von Sol Concordia abgewehrt · Racherecht bis Tick 51');
     expect(describeEvent(EN, names, defense)).toBe('Repelled an attack by Sol Concordia · right of revenge until tick 51');
+
+    // Abgewehrte Spionage: Absender, geschickte und getötete Spione; ältere Meldungen ohne Zahlen
+    const incident: GameEvent = { id: 2, tick: 3, empireId: 'empire-01', type: 'SPY_INCIDENT', mission: 'recon', success: false, attackerId: 'empire-02', spiesSent: 20, spiesLost: 6 };
+    expect(describeEvent(DE, names, incident)).toBe('Aufklärung von Sol Concordia abgewehrt: 20 Spione, 6 getötet');
+    expect(describeEvent(EN, names, incident)).toBe('Reconnaissance by Sol Concordia repelled: 20 spies, 6 killed');
+    const { spiesSent: _s, spiesLost: _l, ...legacy } = incident;
+    expect(describeEvent(DE, names, legacy as GameEvent)).toBe('Aufklärung von Sol Concordia abgewehrt');
   });
 });

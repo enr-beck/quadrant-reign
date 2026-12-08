@@ -170,7 +170,7 @@ export function empireName(names: NameSource, id: string): string {
 
 /** Ereignisse mit aufklappbarem Bericht (eigene Adresse #reports/<id>) */
 export function hasReportDetails(event: GameEvent): boolean {
-  return event.type === 'COMBAT' || event.type === 'SPY_REPORT' || (event.type === 'SPY_INCIDENT' && event.success);
+  return event.type === 'COMBAT' || event.type === 'SPY_REPORT' || (event.type === 'SPY_INCIDENT' && (event.success || event.sent !== undefined));
 }
 
 export type EventCategory = 'economy' | 'combat' | 'espionage';
@@ -229,7 +229,11 @@ export function describeEvent(i18n: I18n, names: NameSource, event: GameEvent): 
     case 'SPY_INCIDENT':
       return event.success
         ? t.spyIncidentUnknown(m.missions[event.mission])
-        : t.spyIncidentRepelled(m.missions[event.mission], event.attackerId ? empireName(names, event.attackerId) : null);
+        : t.spyIncidentRepelled(
+            m.missions[event.mission],
+            event.attackerId ? empireName(names, event.attackerId) : null,
+            event.spiesSent !== undefined && event.spiesLost !== undefined ? { sent: fmt(event.spiesSent), lost: fmt(event.spiesLost) } : null,
+          );
     case 'MARKET_TRADE': {
       const price = i18n.fmtPrice(event.priceCents / 100);
       const traded = event.titanium > 0 ? (event.side === 'buy' ? t.marketBought : t.marketSold)(fmt(event.titanium), fmt(event.credits), fmt(event.fee)) : '';

@@ -613,7 +613,22 @@ export type GameEventPayload =
   /** Bericht für den Spion */
   | { type: 'SPY_REPORT'; report: SpyReport }
   /** Meldung für das Ziel: bemerkte Spionage (attackerId nur bei Misserfolg bekannt) */
-  | { type: 'SPY_INCIDENT'; mission: SpyMission; success: boolean; attackerId: EmpireId | null; stolen?: Resources; destroyed?: ShipCounts }
+  /**
+   * Feindliche Spionage beim Opfer. Erfolgreich: anonym, nur Beute bzw. Zerstörtes. Abgewehrt: Absender sowie
+   * geschickte und getötete Spione (Summe und je Typ; fehlen in Meldungen vor 0.44.0).
+   */
+  | {
+      type: 'SPY_INCIDENT';
+      mission: SpyMission;
+      success: boolean;
+      attackerId: EmpireId | null;
+      stolen?: Resources;
+      destroyed?: ShipCounts;
+      spiesSent?: number;
+      spiesLost?: number;
+      sent?: ShipCounts;
+      lost?: ShipCounts;
+    }
   /** Auftrag erfüllt, Belohnung gutgeschrieben */
   | { type: 'MISSION_COMPLETED'; mission: MissionId; reward: Resources }
   /**

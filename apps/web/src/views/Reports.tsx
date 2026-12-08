@@ -84,6 +84,11 @@ function Details({ view, event }: { view: PlayerView; event: GameEvent }) {
     return (
       <table className="kv">
         <tbody>
+          {event.spiesSent !== undefined && event.spiesLost !== undefined && (
+            <tr><th>{t.enemySpies}</th><td>{t.enemySpiesValue(fmt(event.spiesSent), fmt(event.spiesLost))}</td></tr>
+          )}
+          {event.sent && <tr><th>{t.enemySpiesSent}</th><td>{shipList(i18n, event.sent)}</td></tr>}
+          {event.lost && (event.spiesLost ?? 0) > 0 && <tr><th>{t.enemySpiesKilled}</th><td>{shipList(i18n, event.lost)}</td></tr>}
           {event.stolen && <tr><th>{t.stolen}</th><td>{t.resourcesValue(fmt(event.stolen.credits), fmt(event.stolen.titanium))}</td></tr>}
           {event.destroyed && <tr><th>{t.destroyed}</th><td>{shipList(i18n, event.destroyed)}</td></tr>}
         </tbody>

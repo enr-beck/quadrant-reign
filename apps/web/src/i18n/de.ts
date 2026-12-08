@@ -330,8 +330,9 @@ export const de = {
     spyReport: (mission: string, target: string, success: boolean, lost: N, sent: N) =>
       `${mission} bei ${target} ${success ? 'erfolgreich' : 'gescheitert'} – ${lost} von ${sent} Spionen verloren`,
     spyIncidentUnknown: (mission: string) => `Feindliche ${mission} bemerkt – Täter unbekannt`,
-    spyIncidentRepelled: (mission: string, attacker: string | null) =>
-      attacker ? `${mission} von ${attacker} abgewehrt` : `${mission} abgewehrt`,
+    spyIncidentRepelled: (mission: string, attacker: string | null, spies: { sent: N; lost: N } | null) =>
+      (attacker ? `${mission} von ${attacker} abgewehrt` : `${mission} abgewehrt`) +
+      (spies ? `: ${spies.sent} Spione, ${spies.lost} getötet` : ''),
     adminAdjusted: 'Die Spielleitung hat dein Imperium angepasst',
     protectionEnded: 'Du hast deinen Anfängerschutz vorzeitig beendet',
     queueStarted: (what: string) => `Warteschlange: ${what} gestartet`,
@@ -627,7 +628,7 @@ export const de = {
         title: 'Spionage & Sabotage',
         body: (v: HelpValues) => [
           'Aufklärung zeigt Ressourcen, Einrichtungen, Schiffe und Forschung des Ziels. Ressourcenraub stiehlt einen Teil der Credits und des Titaniums. Sabotage zerstört Kampfschiffe.',
-          'Die Erfolgschance hängt von deinem Spionageangriff gegen die Spionageabwehr des Ziels ab. Raub und Sabotage sind schwerer als Aufklärung. Bei Misserfolg gehen mehr Spione verloren, und das Ziel erfährt, wer es war.',
+          'Die Erfolgschance hängt von deinem Spionageangriff gegen die Spionageabwehr des Ziels ab. Raub und Sabotage sind schwerer als Aufklärung. Bei Misserfolg gehen mehr Spione verloren, und das Ziel erfährt, wer es war und wie viele Spione je Typ geschickt und getötet wurden. Erfolgreicher Raub und erfolgreiche Sabotage bleiben anonym.',
           `Du hast ${v.spyActions} Spionageaktion(en) pro Tick, manche Rassen eine mehr. Für jede Mission wählst du, wie viele deiner Spionageschiffe mit Spionageangriff mitfliegen, auch mehrere Typen zusammen; ihr Spionageangriff zählt zusammen, Verluste treffen die Typen anteilig.`,
         ],
       },
@@ -1153,6 +1154,12 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.44.0': {
+        title: 'Abgewehrte Spionage im Detail',
+        items: [
+          added('Wehrst du eine Spionagemission ab, siehst du jetzt, wie viele feindliche Spione geschickt und getötet wurden – im Bericht auch je Schiffstyp. Erfolgreicher Raub und erfolgreiche Sabotage bleiben weiterhin anonym.'),
+        ],
+      },
       '0.43.0': {
         title: 'Spionage mit mehreren Schiffstypen',
         items: [
@@ -1556,6 +1563,10 @@ export const de = {
     spiesLost: 'Verloren',
     loot: 'Erbeutet',
     stolen: 'Gestohlen',
+    enemySpies: 'Feindliche Spione',
+    enemySpiesValue: (sent: N, lost: N) => `${sent} geschickt, ${lost} getötet`,
+    enemySpiesSent: 'Geschickt',
+    enemySpiesKilled: 'Getötet',
     resourcesValue: (cr: N, ti: N) => `${cr} Credits, ${ti} Titanium`,
     destroyed: 'Zerstört',
     resources: 'Ressourcen',

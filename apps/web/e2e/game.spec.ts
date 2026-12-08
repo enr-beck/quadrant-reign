@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { hangarSession, loadSession, marketSession, reconSession, siegeSession } from './fixtures';
+import { hangarSession, loadSession, marketSession, reconSession, repelledSpySession, siegeSession } from './fixtures';
 
 /** Startet ein neues Spiel mit festem Seed (reproduzierbar). */
 async function startGame(page: Page, race = 'Drakoniden', seed = '7') {
@@ -645,6 +645,19 @@ test('Spionage mit mehreren Schiffstypen: Auswahl, Spionageangriff und Bericht j
   // neuester Bericht zuerst
   await page.getByRole('button', { name: new RegExp(`Aufklärung bei ${enemyName}`) }).first().click();
   await expect(page.getByRole('row', { name: /^Entsandt 10× Nachtfalke, 8× Signalwacht/ })).toBeVisible();
+});
+
+test('Abgewehrte Spionage: Opfer sieht geschickte und getötete Spione je Typ', async ({ page }) => {
+  const { session, enemyName } = repelledSpySession();
+  await loadSession(page, session);
+  await tab(page, 'Berichte').click();
+  const incident = page.getByRole('button', { name: new RegExp(`Aufklärung von ${enemyName} abgewehrt: 20 Spione, \\d+ getötet`) });
+  await expect(incident).toBeVisible();
+  await incident.click();
+  await expect(page.getByRole('row', { name: /^Feindliche Spione 20 geschickt, \d+ getötet$/ })).toBeVisible();
+  await expect(page.getByRole('row', { name: /^Geschickt 14× Nachtfalke, 6× Signalwacht$/ })).toBeVisible();
+  await expect(page.getByRole('row', { name: /^Getötet / })).toBeVisible();
+  await page.screenshot({ path: 'e2e-screenshots/55-spionage-abgewehrt.png', fullPage: true });
 });
 
 test('Spionagebericht: Kampf- und Spionageschiffe des Ziels getrennt', async ({ page }) => {

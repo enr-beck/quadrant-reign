@@ -217,6 +217,18 @@ describe('SPY – Ausführung', () => {
     expect(after.events.find((e) => e.type === 'SPY_INCIDENT')).toMatchObject({ empireId: B, success: true, attackerId: null, stolen });
   });
 
+  it('erfolgreiche Missionen verraten dem Opfer keine Spionezahlen', () => {
+    for (const mission of ['theft', 'sabotage'] as const) {
+      const { after } = run(mission, 50, true);
+      const incident = after.events.find((e) => e.type === 'SPY_INCIDENT');
+      if (incident?.type !== 'SPY_INCIDENT') throw new Error('keine Meldung');
+      expect(incident).not.toHaveProperty('spiesSent');
+      expect(incident).not.toHaveProperty('spiesLost');
+      expect(incident).not.toHaveProperty('sent');
+      expect(incident).not.toHaveProperty('lost');
+    }
+  });
+
   it('erfolgreiche Sabotage zerstört Kampfschiffe des Ziels', () => {
     const { after } = run('sabotage', 100, true, (s) => updateEmpire(s, B, (e) => ({ ...e, ships: { terranEscortFrigate: 100 } })));
     expect(after.empires[B]!.ships.terranEscortFrigate).toBe(95);
@@ -226,7 +238,20 @@ describe('SPY – Ausführung', () => {
     const { after } = run('sabotage', 2, false);
     const report = after.events.find((e) => e.type === 'SPY_REPORT');
     expect(report?.type === 'SPY_REPORT' && report.report.spiesLost).toBe(1); // 2 × 0,3 × 0,5 = 0,3 → aufgerundet
-    expect(after.events.find((e) => e.type === 'SPY_INCIDENT')).toMatchObject({ success: false, attackerId: A });
+    expect(after.events.find((e) => e.type === 'SPY_INCIDENT')).toMatchObject({
+      empireId: B,
+      success: false,
+      attackerId: A,
+      spiesSent: 2,
+      spiesLost: 1,
+      sent: { nyxariWhisperScout: 2 },
+      lost: { nyxariWhisperScout: 1 },
+    });
+  });
+
+  it('abgewehrte Aufklärung zeigt dem Opfer geschickte und getötete Spione', () => {
+    const { after } = run('recon', 1, false);
+    expect(after.events.find((e) => e.type === 'SPY_INCIDENT')).toMatchObject({ mission: 'recon', success: false, attackerId: A, spiesSent: 1, spiesLost: 1 });
   });
 
   it('gemischte Mission: Bericht nennt Schiffe je Typ, Verluste treffen die Typen anteilig', () => {
@@ -241,5 +266,7 @@ describe('SPY – Ausführung', () => {
     expect(r.spiesLost).toBe(2); // 10 × 0,3 × 0,5 = 1,5 → aufgerundet
     expect(r.lost).toEqual({ nyxariWhisperScout: 1, nyxariVeilKeeper: 1 }); // 1,2 / 0,8
     expect(after.empires[A]!.ships).toEqual({ nyxariWhisperScout: 99, nyxariVeilKeeper: 19 });
+    // Das Opfer sieht dieselben Zahlen je Typ
+    expect(after.events.find((e) => e.type === 'SPY_INCIDENT')).toMatchObject({ spiesSent: 10, spiesLost: 2, sent, lost: r.lost });
   });
 });

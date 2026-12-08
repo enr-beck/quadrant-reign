@@ -148,3 +148,28 @@ export async function loadSession(page: Page, session: unknown, extra: Record<st
 
 /** Lesemarke am Anfang der Partie: beim Öffnen gilt alles als verpasst („Während du weg warst“). */
 export const REWOUND_SEEN_MARKER = { [AWAY_KEY]: JSON.stringify({ local: { tick: 0, eventId: -1 } }) };
+
+/**
+ * Spielstand mit abgewehrter Spionage gegen den Spieler: Ein KI-Imperium hat mit zwei Spionageschiffstypen
+ * aufgeklärt und ist an der Abwehr gescheitert. Der Spieler sieht geschickte und getötete Spione je Typ.
+ */
+export function repelledSpySession() {
+  const s = createSession({ playerName: 'E2E-Imperium', race: 'terran', opponents: 3, seed: 7 });
+  const me = s.playerId;
+  const base = { ...s.state, tick: NEWBIE_PROTECTION_TICKS };
+  // Gegner mit zwei Spionageschiffen, die Spionageangriff haben (Terraner: Nachtfalke und Signalwacht)
+  const enemy = Object.keys(base.empires).find((id) => id !== me && base.empires[id]!.race === 'terran')
+    ?? Object.keys(base.empires).find((id) => id !== me)!;
+  let state = updateEmpire(base, me, (e) => ({ ...e, ships: { terranSignalWarden: 60 } }));
+  state = updateEmpire(state, enemy, (e) => ({ ...e, race: 'terran', ships: { terranNightjar: 14, terranSignalWarden: 6 } }));
+  // Seed suchen, bei dem die Mission scheitert (bei starker Abwehr fast immer)
+  for (let rng = 1; rng < 100; rng++) {
+    const next = applyAction({ ...state, rng }, { type: 'SPY', empireId: enemy, targetId: me, mission: 'recon', spies: { terranNightjar: 14, terranSignalWarden: 6 } });
+    const incident = next.events.find((e) => e.type === 'SPY_INCIDENT' && e.empireId === me);
+    if (incident) {
+      state = advanceTick(next);
+      break;
+    }
+  }
+  return { session: { ...s, state }, enemyName: state.empires[enemy]!.name };
+}
