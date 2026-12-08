@@ -1,0 +1,24 @@
+---
+name: balance-change
+description: Change Quadrant Reign balancing (costs, build times, production, race bonuses, ship stats, combat/espionage factors, AI aggression) only in packages/game-core/src/constants.ts, regenerate docs/gameplay*.md with npm run docs, adjust tests, and optionally compare AI behavior before/after with npm run simulate. Use when the user wants something cheaper, stronger, faster, rebalanced, or reports something as over/underpowered.
+argument-hint: "<was ändern>"
+---
+
+# Balancing ändern
+
+## Regeln
+- Alle Werte stehen in `packages/game-core/src/constants.ts`. Keine Magic Numbers in Reducern, Tick-, Kampf-, Spionage-, KI- oder UI-Dateien – fehlt eine Konstante, dort anlegen und benennen.
+- Das Web zeigt Werte nur an (aus game-core), es rechnet nicht selbst.
+
+## Vorgehen
+1. **Ist-Stand zeigen:** betroffene Konstanten und wo sie wirken (`grep -rn "<KONSTANTE>" packages/game-core/src`). Bei Wechselwirkungen (Rassenbonus × Forschung × Schiffswert) die effektiven Zahlen vorher/nachher kurz als Tabelle nennen.
+2. **Optional vorher messen** (bei KI-, Kampf-, Spionage- oder Wirtschaftswerten sinnvoll):
+   `npm run simulate -- --ticks 600 --seeds 5` → Ausgabe in den Scratchpad speichern.
+3. **Ändern** in `constants.ts`; Kommentar an der Konstante, falls die Begründung nicht offensichtlich ist.
+4. **Tests:** `npm test -w packages/game-core`. Schlagen Tests fehl, weil sie konkrete Zahlen erwarten: prüfen, ob die Erwartung die Regel oder nur den alten Wert testet; Werte aus den Konstanten ableiten statt neue Magic Numbers einzutragen. Für neue Regeln neue Tests.
+5. **Doku:** Bei Änderungen an Rassen oder Schiffen `npm run docs` (aktualisiert die Tabellen in `docs/gameplay.md` und `docs/gameplay.de.md`; ein Unit-Test prüft das). Hilfe-Texte in `de.ts`/`en.ts` prüfen, falls sie Zahlen nennen (`grep` nach dem alten Wert).
+6. **Optional nachher messen** mit denselben Parametern und Vorher/Nachher vergleichen (Angriffe, Spionage, Punkte je Zeitabschnitt).
+7. `/verify`, dann Version: Balancing betrifft den Spielstand auf dem Server → in der Regel Minor bzw. Teil einer Phase; mit dem User klären. Spieler-Text in den Neuigkeiten mit konkreten neuen Werten (`/release`).
+
+## Hinweis
+Laufende Online-Spielstände übernehmen geänderte Konstanten beim nächsten Deployment sofort. Bei starken Änderungen (z. B. Kosten halbiert) auf Folgen für bestehende Imperien hinweisen.

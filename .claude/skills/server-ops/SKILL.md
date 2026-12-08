@@ -1,0 +1,43 @@
+---
+name: server-ops
+description: Operate the live Quadrant Reign game server on Hetzner (wss://5-222-85-223.sslip.io) over SSH - health, service status, logs, configuration, backups and restore, accounts (reset password, admin) and feedback. Use when the user asks about the live/production server, "Server-Status", logs, backups, an account problem of a player, or live feedback.
+argument-hint: "<status|logs|backup|restore|accounts|feedback|config> [...]"
+---
+
+# Live-Server betreiben
+
+## Verbindung
+- Server: Hetzner CPX02, `root@5.222.85.223`; öffentlich `https://5-222-85-223.sslip.io` (Caddy → `127.0.0.1:8787`).
+- **SSH nur aus Git Bash mit dem Windows-Client** (ssh-agent hält den Schlüssel):
+  `/c/Windows/System32/OpenSSH/ssh.exe root@5.222.85.223 '<befehl>'`
+  Nicht aus PowerShell 5.1 (entfernt Anführungszeichen). Keine interaktiven/endlosen Befehle (`-f`, `less`, `nano`): immer mit Limit, z. B. `journalctl ... -n 100 --no-pager`.
+- Pfade: Service `quadrant-reign`, Konfiguration `/etc/quadrant-reign/env`, Daten `/var/lib/quadrant-reign`, Releases `/opt/quadrant-reign/releases`, aktiv `/opt/quadrant-reign/current`, Service-User `quadrant`.
+
+## Nur lesen (ohne Rückfrage)
+- Status von außen: `curl -s https://5-222-85-223.sslip.io/health`
+- Service: `systemctl status quadrant-reign --no-pager`
+- Log: `journalctl -u quadrant-reign -n 200 --no-pager` (ggf. `--since "1 hour ago"`, `| grep -i error`)
+- Aktive Version: `readlink /opt/quadrant-reign/current`
+- Konfiguration: `grep -v -i 'secret\|token\|key' /etc/quadrant-reign/env` (keine Geheimnisse ausgeben)
+- Backups: `sudo -u quadrant quadrant-reign-backup list`
+- Server-CLIs (`feedbackCli`, `accountsCli`) mit Server-Konfiguration:
+  ```sh
+  sudo -u quadrant sh -c 'set -a; . /etc/quadrant-reign/env; set +a; cd /opt/quadrant-reign/current/apps/server && node --import tsx src/feedbackCli.ts all 20'
+  ```
+  Feedback ungelesen: ohne Argumente; Konten: `src/accountsCli.ts` (Befehle siehe README „Accounts“).
+- Ressourcen: `df -h /; free -m; uptime`
+
+## Ändernd (vorher den User fragen, Aktion und Ziel genau nennen)
+- Neustart: `systemctl restart quadrant-reign`, danach `/health` prüfen.
+- Konfiguration ändern (z. B. `TICK_SECONDS`, `AI_PER_RACE`, `ADMIN_ACCOUNTS`): Zeile per `sed -i` ändern, vorher/nachher zeigen, Neustart. Bei dauerhaften Änderungen die Memory-Notiz `hetzner-game-server` aktualisieren.
+- Backup jetzt: `sudo -u quadrant quadrant-reign-backup`
+- **Restore** (überschreibt Spielstand): `sudo -u quadrant quadrant-reign-backup restore <name|latest> [--game-only]` – vorher Liste zeigen und Satz bestätigen lassen; der aktuelle Stand wird automatisch als `…-before-restore` gesichert.
+- Passwort zurücksetzen / Admin setzen: `accountsCli` mit entsprechendem Befehl; temporäres Passwort nur dem User zeigen.
+- Feedback als gelesen markieren: `feedbackCli.ts read <ID|all>`.
+- Manuelles Zurückrollen: `current`-Symlink auf älteres Release, Neustart (README, „Game server on a VPS (Hetzner)“).
+
+## Deployment
+Nicht per SSH, sondern über Tag `v0.<Phase>.0` (GitHub Action `deploy-server.yml`). Tags nur auf ausdrücklichen Wunsch.
+
+## Datenschutz
+Spielernamen, E-Mails, IPs und Feedback-Inhalte bleiben in der Antwort an den User – nicht in Commits, Planungsdateien oder Memory übernehmen (Backlog-Einträge nur sinngemäß und ohne Namen).
