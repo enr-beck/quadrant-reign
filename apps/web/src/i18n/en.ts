@@ -283,6 +283,8 @@ export const en: Messages = {
     marketBought: (titanium: N, credits: N, fee: N) => `Bought ${titanium} titanium for ${credits} credits (plus ${fee} fee)`,
     marketSold: (titanium: N, credits: N, fee: N) => `Sold ${titanium} titanium for ${credits} credits (minus ${fee} fee)`,
     marketPlaced: (side: TradeSide, titanium: N, price: N) => `Placed ${side === 'buy' ? 'buy order' : 'sell offer'} for ${titanium} titanium at ${price}`,
+    systemTrade: (side: TradeSide, titanium: N, credits: N, price: N) =>
+      `${side === 'buy' ? 'Bought' : 'Sold'} ${titanium} titanium ${side === 'buy' ? 'from' : 'to'} the system for ${credits} credits (${price} per titanium)`,
     marketFill: (side: TradeSide, titanium: N, price: N, credits: N, remaining: N | null) =>
       `${side === 'buy' ? 'Buy order' : 'Sell offer'} at ${price}: ${side === 'buy' ? 'bought' : 'sold'} ${titanium} titanium for ${credits} credits${remaining === null ? ', completely filled' : `, ${remaining} still open`}`,
     marketEnded: (ended: 'expired' | 'cancelled', side: TradeSide, titanium: N, price: N, refund: string) =>
@@ -657,6 +659,7 @@ export const en: Messages = {
           `Whoever accepts a waiting offer pays a ${v.marketFee} fee on the credit amount; placing offers is free. The goods of an offer are reserved right away: titanium when selling, credits when buying. When you withdraw an offer or it expires, you get the rest back.`,
           `Prices are only allowed within ${v.marketBand} of the average price. It is the average of all trades in the last ${v.marketReference} ticks, weighted by amount; before the first trade it is ${v.marketBase} credits per titanium.`,
           `You can have at most ${v.marketMaxOrders} offers at a time, each for at least ${v.marketMinOrder} titanium. An offer expires after ${v.marketLifetime} ticks. The list shows no names, only how many sellers or buyers there are at a price.`,
+          `For emergencies, the system trades too: it buys titanium from you at any time at the lowest allowed price and sells it at the highest (${v.marketBand} around the average price), right away and without a fee. This does not count towards the average price. Offers from other empires are almost always better.`,
         ],
       },
       online: {
@@ -797,7 +800,7 @@ export const en: Messages = {
   market: {
     reference: 'Average price per titanium:',
     infoLabel: 'Who shares the market?',
-    info: 'The market belongs to the whole match: online, all players and AI empires of the same match trade with each other; in single player, you and your AI opponents. The price comes from the empires’ orders and trades, not from the system.',
+    info: 'The market belongs to the whole match: online, all players and AI empires of the same match trade with each other; in single player, you and your AI opponents. The price comes from the empires’ orders and trades, not from the system. For emergencies, the system itself buys and sells at poor prices; that does not count towards the price.',
     band: (min: N, max: N) => `Allowed prices: ${min} to ${max} credits`,
     trade: 'Trade',
     sideLabel: 'Trade type',
@@ -831,6 +834,13 @@ export const en: Messages = {
     expiresAt: (tick: N) => `Tick ${tick}`,
     cancel: 'Withdraw',
     cancelLabel: (side: TradeSide, price: N) => `Withdraw ${side === 'buy' ? 'buy order' : 'sell offer'} at ${price}`,
+    system: {
+      title: 'Trade with the system right away',
+      intro: (buy: N, sell: N) => `For emergencies: the system buys titanium from you at ${buy} and sells it at ${sell} credits – any time, but at the worst price of the allowed range. Offers from other empires are almost always better.`,
+      preview: { buy: (titanium: N, credits: N) => `Buy ${titanium} titanium for ${credits} Cr`, sell: (titanium: N, credits: N) => `Sell ${titanium} titanium for ${credits} Cr` } satisfies Record<TradeSide, (titanium: N, credits: N) => string>,
+      submit: { buy: 'Buy from the system', sell: 'Sell to the system' } satisfies Record<TradeSide, string>,
+      note: 'Does not count towards the average price or the price history.',
+    },
     chart: {
       caption: (ticks: N) => `Price history: average trade price per tick (last price when nothing was traded), last ${ticks} ticks`,
       summary: (from: N, to: N, low: N, high: N, last: N) =>
@@ -1181,6 +1191,13 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.48.0': {
+        title: 'An emergency exit at the market',
+        items: [
+          added('Trade with the system right away: at the bottom of the market, the system buys titanium from you and sells it to you at any time – at the worst allowed price, but without waiting and without a fee. For emergencies when no matching offer is around.'),
+          changed('Trades with the system do not count towards the average price; offers from other empires are almost always better.'),
+        ],
+      },
       '0.47.1': {
         title: 'Minimum fleet, clearer return summary, new pictures',
         items: [

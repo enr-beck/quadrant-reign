@@ -28,6 +28,7 @@ import {
   getOrderExpiryTick,
   getOrderReserve,
   getPriceBand,
+  getSystemTradeQuote,
   initialMarket,
 } from '../src/market';
 import { getMaxCount, type CountedAction } from '../src/maxCount';
@@ -83,6 +84,53 @@ function total(s: GameState): Resources {
   }
   return sum;
 }
+
+describe('System-Händler (Phase 48)', () => {
+  const sys = (empireId: string, side: TradeSide, count: number): Extract<PlayerAction, { type: 'SYSTEM_TRADE' }> => ({ type: 'SYSTEM_TRADE', empireId, side, count });
+
+  it('kauft zum unteren und verkauft zum oberen Rand des Preisbands, gerundet zugunsten des Systems', () => {
+    const band = getPriceBand(MARKET_BASE_PRICE);
+    expect(getSystemTradeQuote(MARKET_BASE_PRICE, 'sell', 1000)).toEqual({ priceCents: band.minCents, credits: Math.floor((1000 * band.minCents) / 100) });
+    expect(getSystemTradeQuote(MARKET_BASE_PRICE, 'buy', 1000)).toEqual({ priceCents: band.maxCents, credits: creditsForTitanium(1000, band.maxCents) });
+    // Rundung: 1 Titanium zu 2,01 bzw. 5,99 Credits
+    expect(getSystemTradeQuote(4.02, 'sell', 1).credits).toBe(2);
+    expect(getSystemTradeQuote(3.993, 'buy', 1).credits).toBe(6);
+  });
+
+  it('bucht Ressourcen sofort, meldet den Handel und lässt Umsatz, Verlauf und Durchschnittspreis unberührt', () => {
+    const s0 = deepFreeze(game());
+    const sell = sys(A, 'sell', 1000);
+    expect(validateAction(s0, sell)).toEqual({ ok: true });
+    const s1 = applyAction(s0, sell);
+    const q = getSystemTradeQuote(s0.market.referencePrice, 'sell', 1000);
+    expect(res(s1, A)).toEqual({ credits: RICH.credits + q.credits, titanium: RICH.titanium - 1000 });
+    const s2 = applyAction(s1, sys(A, 'buy', 500));
+    const b = getSystemTradeQuote(s0.market.referencePrice, 'buy', 500);
+    expect(res(s2, A)).toEqual({ credits: RICH.credits + q.credits - b.credits, titanium: RICH.titanium - 500 });
+    expect(s2.market).toEqual(s0.market);
+    const events = s2.events.filter((e) => e.type === 'SYSTEM_TRADE');
+    expect(events.map((e) => e.empireId)).toEqual([A, A]);
+    expect(events[0]).toMatchObject({ side: 'sell', titanium: 1000, credits: q.credits, priceCents: q.priceCents });
+    const s3 = advanceTick(s2);
+    expect(s3.market.referencePrice).toBe(s0.market.referencePrice);
+    expect(s3.market.history.titanium.at(-1)).toBe(0);
+  });
+
+  it('lehnt ungültige Seite, Menge und fehlende Ressourcen ab – auch in der Spielersicht', () => {
+    let s = game();
+    s = updateEmpire(s, A, (e) => ({ ...e, resources: { credits: 100, titanium: 50 } }));
+    expect(validateAction(s, { type: 'SYSTEM_TRADE', empireId: A, side: 'swap' as TradeSide, count: 10 })).toEqual({ ok: false, reason: REASONS.UNKNOWN_TRADE_SIDE });
+    for (const count of [0, -1, 1.5, Number.NaN]) expect(validateAction(s, sys(A, 'sell', count))).toEqual({ ok: false, reason: REASONS.INVALID_COUNT });
+    expect(validateAction(s, sys(A, 'sell', 51))).toEqual({ ok: false, reason: REASONS.INSUFFICIENT_TITANIUM });
+    expect(validateAction(s, sys(A, 'sell', 50))).toEqual({ ok: true });
+    expect(validateAction(s, sys(A, 'buy', 100))).toEqual({ ok: false, reason: REASONS.INSUFFICIENT_CREDITS });
+    expect(validateActionInView(getPlayerView(s, A), sys(A, 'buy', 100))).toEqual({ ok: false, reason: REASONS.INSUFFICIENT_CREDITS });
+    // größte bezahlbare Menge
+    const max = getMaxCount((a) => validateAction(s, a), sys(A, 'buy', 1));
+    expect(getSystemTradeQuote(s.market.referencePrice, 'buy', max).credits).toBeLessThanOrEqual(100);
+    expect(getSystemTradeQuote(s.market.referencePrice, 'buy', max + 1).credits).toBeGreaterThan(100);
+  });
+});
 
 describe('Rechenregeln', () => {
   it('Preis in Hundertsteln, Credits aufgerundet', () => {

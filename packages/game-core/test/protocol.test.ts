@@ -42,6 +42,7 @@ describe('parseAction', () => {
     { type: 'QUEUE_ADD', empireId: A, order: { kind: 'research', research: 'weaponTech' } },
     { type: 'QUEUE_REMOVE', empireId: A, entryId: 3 },
     { type: 'QUEUE_MOVE', empireId: A, entryId: 3, direction: 'up' },
+    { type: 'SYSTEM_TRADE', empireId: A, side: 'sell', count: 500 },
   ];
 
   it('übernimmt alle gültig aufgebauten Aktionen unverändert', () => {

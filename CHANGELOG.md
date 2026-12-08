@@ -4,6 +4,20 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.48.0] - 2026-12-09
+
+### Added
+- **System trader** (phase 48, player feedback #17): new action `SYSTEM_TRADE { side, count }`. The system buys titanium at the lower and sells at the upper edge of the price band (`getPriceBand`, ±`MARKET_PRICE_BAND` around the reference price), immediately, without an order, without a fee and without a minimum amount. Rounded in the system's favour (buying rounds credits up, selling rounds down). New `getSystemTradeQuote`, `checkSystemTrade`, `applySystemTrade` in `market.ts`; reasons `UNKNOWN_TRADE_SIDE`, `INVALID_COUNT`, `INSUFFICIENT_CREDITS`/`INSUFFICIENT_TITANIUM`.
+- New event `SYSTEM_TRADE { side, titanium, credits, priceCents }`, shown under "Economy" in the reports.
+- Market view: panel "Trade with the system right away" with both prices, amount (with Max), preview and button. Help and `docs/gameplay*.md` describe it.
+
+### Changed
+- System trades do not count towards `market.current`, the price history or the reference price, so emergency sales at −50% do not move the band.
+- **Protocol version 20** (new action and event): server and web interface must both be 0.48.0. Save game format unchanged.
+
+### Notes
+- The AI does not use the system trader yet; whether it should (as an emergency outlet) is a backlog item to be checked by simulation.
+
 ## [0.47.1] - 2026-12-09
 
 ### Added

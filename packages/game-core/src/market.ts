@@ -310,6 +310,38 @@ function removeOrders(
   };
 }
 
+// ---------------------------------------------------------------------------
+// System-Händler (Phase 48): Notausgang zum Rand des Preisbands
+// ---------------------------------------------------------------------------
+
+/**
+ * Kurs und Betrag eines Handels mit dem System: Das System kauft Titanium zum unteren und verkauft zum oberen Rand
+ * des Preisbands. Gerundet zugunsten des Systems (Kauf aufgerundet, Verkauf abgerundet). `side` aus Sicht des Imperiums.
+ */
+export function getSystemTradeQuote(referencePrice: number, side: TradeSide, count: number): { priceCents: number; credits: number } {
+  const band = getPriceBand(referencePrice);
+  const priceCents = side === 'buy' ? band.maxCents : band.minCents;
+  const credits = side === 'buy' ? creditsForTitanium(count, priceCents) : Math.floor((count * priceCents) / 100);
+  return { priceCents, credits };
+}
+
+/** Regeln für SYSTEM_TRADE. */
+export function checkSystemTrade(empire: Empire, market: Pick<MarketView, 'referencePrice'>, side: string, count: number): ValidationResult {
+  if (side !== 'buy' && side !== 'sell') return fail(REASONS.UNKNOWN_TRADE_SIDE);
+  if (!isPositiveInteger(count)) return fail(REASONS.INVALID_COUNT);
+  const quote = getSystemTradeQuote(market.referencePrice, side, count);
+  if (side === 'buy') return empire.resources.credits < quote.credits ? fail(REASONS.INSUFFICIENT_CREDITS) : OK;
+  return empire.resources.titanium < count ? fail(REASONS.INSUFFICIENT_TITANIUM) : OK;
+}
+
+/** Wendet einen (gültigen) Handel mit dem System an. Zählt nicht in Umsatz, Verlauf und Durchschnittspreis. */
+export function applySystemTrade(state: GameState, empireId: EmpireId, side: TradeSide, count: number): GameState {
+  const { priceCents, credits } = getSystemTradeQuote(state.market.referencePrice, side, count);
+  const empires = { ...state.empires };
+  credit(empires, empireId, side === 'buy' ? { credits: -credits, titanium: count } : { credits, titanium: -count });
+  return appendEvents({ ...state, empires }, [{ empireId, payload: { type: 'SYSTEM_TRADE', side, titanium: count, credits, priceCents } }]);
+}
+
 /** Zieht ein eigenes (gültiges) Angebot zurück. */
 export function applyCancelOrder(state: GameState, orderId: number): GameState {
   const order = state.market.orders.find((o) => o.id === orderId);

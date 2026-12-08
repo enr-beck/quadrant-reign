@@ -378,6 +378,11 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 
 - Obergrenze des Korridors entfällt für Angriff und Spionage (`SIZE_CORRIDOR_MAX = Infinity`), Untergrenze 50 % bleibt; Eroberung je Sieg höchstens 100 % der eigenen Quadranten.
 
+### Phase 48: System-Händler als Notausgang am Markt ✅ (abgeschlossen 2026-12-09, Version 0.48.0)
+> Detailplan & Stand: [phase-48-system-trader.md](phase-48-system-trader.md). Spieler-Feedback live #17 (Backlog R).
+
+- Das System kauft Titanium zum unteren und verkauft zum oberen Rand des Preisbands (±50 %), sofort und ohne Angebot; zählt nicht in den Durchschnittspreis, die KI nutzt es vorerst nicht.
+
 ### Premium-Account (Monetarisierung) – noch ohne Phasennummer
 > Wird erst sehr spät umgesetzt, wenn alles andere passt und regelmäßig Spieler da sind. Die Phasennummer und die Plan-Datei `phase-<nr>-premium.md` kommen erst bei Beginn dazu (Entscheidung des Users vom 2026-12-07).
 
@@ -591,7 +596,8 @@ Drei Spieler, darunter ein neuer. Punkte, die schon im Backlog stehen, sind dort
 **R. Spieler-Feedback (Stand 2026-12-08, live #15–#18)**
 - [x] ~~**Kampfrechner: sinnvollere Vorauswahl der eigenen Flotte**~~ → erledigt in 0.47.1: Flotte startet leer, nur Schiffe mit Angriff; Knopf „Mindestflotte“ (`getMinimumFleetForSureWin`, kleinere Schiffe zuerst). (live #15)
 - [x] ~~**„Während du weg warst“ genauer**~~ → erledigt in 0.47.1: `AwaySummary.completed.shipsByType` und `research` (Stufe vorher → nachher), eigene Zeilen im Panel. (live #16)
-- [ ] **System-Händler als Notausgang am Markt** (live #17): Seit Phase 37 handeln Spieler nur untereinander. Idee: Das System kauft Titanium jederzeit zum Mindestpreis und verkauft es zum Höchstpreis des Preisbands (`MARKET_BASE_PRICE`, `MARKET_PRICE_BAND`), damit man schnell, aber zu schlechten Konditionen an Credits oder Titanium kommt. Spielregel und Balancing: darf den Spielerhandel nicht verdrängen; Wirkung auf KI-Marktverhalten per Simulation prüfen.
+- [x] ~~**System-Händler als Notausgang am Markt**~~ (live #17) → erledigt in Phase 48 (0.48.0): Das System kauft zum unteren und verkauft zum oberen Rand des Preisbands, sofort und ohne Gebühr; zählt nicht zum Durchschnittspreis.
+- [ ] **KI und System-Händler** (aus Phase 48): Soll die KI den System-Händler als Notfall nutzen (überschüssiges Titanium verkaufen, fehlendes kaufen, wenn der Spielermarkt nichts hergibt)? Vorher per `npm run simulate` prüfen, wie sich Wirtschaft, Marktumsatz und Kräfteverhältnis der KI verändern.
 - [x] ~~**Screenshots der Anleitung veraltet**~~ → erledigt in 0.47.1: Screenshot-Skript an Reiter-Gruppen und Neulingsschutz angepasst, alle Bilder neu; Schritt im `/release`-Skill. (live #18)
 
 **Wartung & Betrieb (offen, Stand 2026-12-05)**

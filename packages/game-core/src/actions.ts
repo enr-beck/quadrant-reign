@@ -21,7 +21,7 @@ import {
 } from './modifiers';
 import { checkAttackRules, checkSpyRules, contextFromState, contextFromView, consumeRevenge, isNewbieProtected, type RuleContext } from './protection';
 import { fail, hasOwn, isPositiveInteger, OK, REASONS } from './reasons';
-import { applyCancelOrder, applyPlaceOrder, checkCancelOrder, checkPlaceOrder } from './market';
+import { applyCancelOrder, applyPlaceOrder, applySystemTrade, checkCancelOrder, checkPlaceOrder, checkSystemTrade } from './market';
 import { addToQueue, checkQueueAdd, checkQueueMove, checkQueueRemove, moveInQueue, removeFromQueue } from './queues';
 import { checkCanResearch, getResearchCost, getResearchDuration } from './research';
 import { updateEmpire } from './state';
@@ -166,6 +166,8 @@ function validateInContext(ctx: RuleContext, action: PlayerAction): ValidationRe
       return checkPlaceOrder(empire, ctx.market, action.side, action.count, action.priceCents, action.keepRest);
     case 'CANCEL_ORDER':
       return checkCancelOrder(ctx.market, action.orderId);
+    case 'SYSTEM_TRADE':
+      return checkSystemTrade(empire, ctx.market, action.side, action.count);
     case 'QUEUE_ADD':
       return checkQueueAdd(empire, action.order);
     case 'QUEUE_REMOVE':
@@ -306,6 +308,8 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
       return applyPlaceOrder(state, action.empireId, action.side, action.count, action.priceCents, action.keepRest);
     case 'CANCEL_ORDER':
       return applyCancelOrder(state, action.orderId);
+    case 'SYSTEM_TRADE':
+      return applySystemTrade(state, action.empireId, action.side, action.count);
     case 'QUEUE_ADD':
       return updateEmpire(state, action.empireId, (e) => addToQueue(e, action.order));
     case 'QUEUE_REMOVE':

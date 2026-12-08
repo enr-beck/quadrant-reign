@@ -397,6 +397,44 @@ test('Markt: Angebot einstellen, Preisgrenzen, zurückziehen, Kursgraph und Beri
   await expect(page.getByText('Verkaufsangebot über 1.000 Titanium zu 5,25 zurückgezogen – 1.000 Ti zurück')).toBeVisible();
 });
 
+test('Markt: sofort mit dem System handeln, zählt nicht zum Kurs', async ({ page }) => {
+  await startGame(page);
+  await openTab(page, 'Markt');
+  const system = panel(page, 'Sofort mit dem System handeln');
+  await expect(system).toContainText('Das System kauft dir Titanium zu 2,00 ab und verkauft es zu 6,00 Credits');
+  const preview = page.getByTestId('system-preview');
+
+  // Verkaufen (Vorauswahl): 1.000 Titanium für 2.000 Credits
+  await expect(system.getByRole('button', { name: 'Verkaufen', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(preview).toHaveText('1.000 Titanium für 2.000 Cr verkaufen');
+  // Start: 50.000 Credits, 10.000 Titanium
+  await expect(stat(page, 'Credits')).toHaveText('50.000');
+  await expect(stat(page, 'Titanium')).toHaveText('10.000');
+  await system.getByRole('button', { name: 'An das System verkaufen' }).click();
+  await expect(stat(page, 'Titanium')).toHaveText('9.000');
+  await expect(stat(page, 'Credits')).toHaveText('52.000');
+
+  // Kaufen: 500 Titanium für 3.000 Credits; zu viel geht nicht
+  await system.getByRole('button', { name: 'Kaufen', exact: true }).click();
+  const amount = system.getByRole('spinbutton', { name: 'Sofort mit dem System handeln: Menge Titanium' });
+  await amount.fill('500');
+  await expect(preview).toHaveText('500 Titanium für 3.000 Cr kaufen');
+  await system.getByRole('button', { name: 'Vom System kaufen' }).click();
+  await expect(stat(page, 'Titanium')).toHaveText('9.500');
+  await expect(stat(page, 'Credits')).toHaveText('49.000');
+  await amount.fill('100000000');
+  await expect(system.locator('.reason')).toHaveText('Nicht genug Credits');
+  await page.screenshot({ path: 'e2e-screenshots/12-markt-system.png', fullPage: true });
+
+  // Kurs bleibt, Berichte unter „Wirtschaft“
+  await ticks(page, 1);
+  await expect(page.getByTestId('market-price')).toHaveText('4,00 Cr');
+  await openTab(page, 'Berichte');
+  await page.getByRole('button', { name: 'Wirtschaft', exact: true }).click();
+  await expect(page.getByText('1.000 Titanium an das System verkauft für 2.000 Credits (2,00 je Titanium)')).toBeVisible();
+  await expect(page.getByText('500 Titanium vom System gekauft für 3.000 Credits (6,00 je Titanium)')).toBeVisible();
+});
+
 test('Markt: Angebotsliste zusammengefasst, Übernehmen und Teilkauf', async ({ page }) => {
   await loadSession(page, marketSession());
   await openTab(page, 'Markt');

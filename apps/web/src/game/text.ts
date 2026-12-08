@@ -242,6 +242,8 @@ export function describeEvent(i18n: I18n, names: NameSource, event: GameEvent): 
       const placed = event.placed > 0 ? t.marketPlaced(event.side, fmt(event.placed), price) : '';
       return [traded, placed].filter(Boolean).join(' · ');
     }
+    case 'SYSTEM_TRADE':
+      return t.systemTrade(event.side, fmt(event.titanium), fmt(event.credits), i18n.fmtPrice(event.priceCents / 100));
     case 'MARKET_FILL':
       return t.marketFill(event.side, fmt(event.titanium), i18n.fmtPrice(event.priceCents / 100), fmt(event.credits), event.remaining > 0 ? fmt(event.remaining) : null);
     case 'MARKET_EXPIRED':

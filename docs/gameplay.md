@@ -287,6 +287,8 @@ Facilities, ships, quadrants and research each have a queue with up to 10 entrie
 
 At the market, empires trade titanium for credits with each other, including the AI. In the form you choose buy or sell, the amount and your maximum or minimum price. You trade at once with the cheapest sellers or the highest bidders, at the price of their offer; whatever is left can become your own offer. The lists group equal prices and show how many offers there are, without names; *Take* fills the form with a row. Whoever accepts a waiting offer pays a 2% fee. The goods of an offer are reserved right away and come back when you withdraw it or it expires. Prices are only allowed within ±50% of the average price of recent trades; the chart shows its history.
 
+For emergencies, *Trade with the system right away* at the bottom of the page: the system buys titanium at any time at the lowest allowed price (−50%) and sells it at the highest (+50%), right away and without a fee. These trades do not count towards the average price.
+
 ## Galaxy: espionage and attacks
 
 ![Galaxy with reachable targets and an open attack form](screenshots/en/08-galaxy.png)

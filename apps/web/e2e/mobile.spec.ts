@@ -278,6 +278,10 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await expect(page.getByLabel('Menge Titanium', { exact: true })).toHaveValue('2500');
       await expect(page.getByTestId('market-preview')).toBeVisible();
       await expectMobileLayout(page, width, 'Markt nach Übernehmen');
+      // Handel mit dem System
+      await page.getByTestId('system-preview').scrollIntoViewIfNeeded();
+      await expect(page.getByRole('button', { name: 'An das System verkaufen' })).toBeVisible();
+      await expectMobileLayout(page, width, 'Markt mit System-Händler');
       await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-37-markt.png`);
     });
 

@@ -524,6 +524,8 @@ export type PlayerAction =
   | { type: 'PLACE_ORDER'; empireId: EmpireId; side: TradeSide; count: number; priceCents: number; keepRest: boolean }
   /** Eigenes offenes Angebot zurückziehen; die Reservierung kommt zurück */
   | { type: 'CANCEL_ORDER'; empireId: EmpireId; orderId: number }
+  /** Sofortiger Handel mit dem System zum Rand des Preisbands (Phase 48); `count` = Titanium */
+  | { type: 'SYSTEM_TRADE'; empireId: EmpireId; side: TradeSide; count: number }
   /** Auftrag ans Ende seiner Warteschlange stellen */
   | { type: 'QUEUE_ADD'; empireId: EmpireId; order: QueuedOrder }
   | { type: 'QUEUE_REMOVE'; empireId: EmpireId; entryId: number }
@@ -641,6 +643,8 @@ export type GameEventPayload =
    * placed = als Angebot eingestellter Rest zum Preis priceCents (0 = keiner)
    */
   | { type: 'MARKET_TRADE'; side: TradeSide; titanium: number; credits: number; fee: number; placed: number; priceCents: number }
+  /** Handel mit dem System (Phase 48): side aus Sicht des Imperiums */
+  | { type: 'SYSTEM_TRADE'; side: TradeSide; titanium: number; credits: number; priceCents: number }
   /** Eigenes Angebot wurde in diesem Tick (teilweise) erfüllt; remaining = danach noch offen */
   | { type: 'MARKET_FILL'; orderId: number; side: TradeSide; priceCents: number; titanium: number; credits: number; remaining: number }
   /** Eigenes Angebot abgelaufen bzw. zurückgezogen; refund = zurückgegebene Reservierung */

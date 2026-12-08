@@ -4,6 +4,7 @@ import {
   getOrderExpiryTick,
   getOrderReserve,
   getPriceBand,
+  getSystemTradeQuote,
   MARKET_FEE,
   MARKET_MAX_OPEN_ORDERS,
   MARKET_MIN_ORDER_TITANIUM,
@@ -119,6 +120,46 @@ function OrderPanel({ game, form, setForm }: { game: GameApi; form: OrderForm; s
           {t.submit[form.side]}
         </ActionButton>
       </div>
+    </Panel>
+  );
+}
+
+/** Notausgang (Phase 48): sofort mit dem System handeln, zum Rand des Preisbands. */
+function SystemTradePanel({ game }: { game: GameApi }) {
+  const { m, fmt, fmtPrice } = useI18n();
+  const t = m.market.system;
+  const { playerId, market } = game.view;
+  const [side, setSide] = useState<TradeSide>('sell');
+  const [count, setCount] = useState(1_000);
+  const action = { type: 'SYSTEM_TRADE', empireId: playerId, side, count } as const satisfies PlayerAction;
+  const price = (s: TradeSide) => fmtPrice(getSystemTradeQuote(market.referencePrice, s, 1).priceCents / 100);
+  const quote = getSystemTradeQuote(market.referencePrice, side, count);
+
+  return (
+    <Panel title={t.title} wide>
+      <p className="small">{t.intro(price('sell'), price('buy'))}</p>
+      <div className="market-form">
+        <span className="filters" role="group" aria-label={`${t.title}: ${m.market.sideLabel}`}>
+          {SIDES.map((s) => (
+            <button key={s} type="button" className={side === s ? 'active' : undefined} aria-pressed={side === s} onClick={() => setSide(s)}>
+              {m.market.side[s]}
+            </button>
+          ))}
+        </span>
+        <div className="field">
+          <span>{m.market.amount}</span>
+          <CountInput wide game={game} action={action} label={`${t.title}: ${m.market.amount}`} value={count} onChange={setCount} />
+        </div>
+        {count > 0 && (
+          <p className="market-preview" data-testid="system-preview">
+            {t.preview[side](fmt(count), fmt(quote.credits))}
+          </p>
+        )}
+        <ActionButton game={game} showReason action={action}>
+          {t.submit[side]}
+        </ActionButton>
+      </div>
+      <p className="dim small">{t.note}</p>
     </Panel>
   );
 }
@@ -248,6 +289,7 @@ export function Market({ game }: { game: GameApi }) {
         <BookPanel key={side} market={market} side={side} onTake={take} />
       ))}
       <OwnOrdersPanel game={game} />
+      <SystemTradePanel game={game} />
     </div>
   );
 }

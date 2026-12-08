@@ -287,6 +287,8 @@ Für Einrichtungen, Schiffe, Quadranten und Forschung gibt es je eine Warteschla
 
 Auf dem Markt handeln die Imperien Titanium gegen Credits untereinander, auch die KI. Im Formular wählst du Kaufen oder Verkaufen, die Menge und deinen Höchst- bzw. Mindestpreis. Es wird sofort mit den günstigsten Verkäufern bzw. den meistbietenden Käufern gehandelt, zum Preis ihres Angebots; was übrig bleibt, wird auf Wunsch zu deinem eigenen Angebot. Die Listen fassen gleiche Preise zusammen und zeigen, wie viele Anbieter es gibt, ohne Namen; *Übernehmen* füllt das Formular mit einer Zeile. Wer ein wartendes Angebot annimmt, zahlt 2 % Gebühr. Die Ware eines Angebots wird sofort reserviert und kommt beim Zurückziehen oder Ablaufen zurück. Preise sind nur bis ±50 % um den Durchschnittspreis der letzten Handel erlaubt; das Diagramm zeigt seinen Verlauf.
 
+Für den Notfall gibt es unten auf der Seite *Sofort mit dem System handeln*: Das System kauft Titanium jederzeit zum niedrigsten erlaubten Preis (−50 %) und verkauft es zum höchsten (+50 %), sofort und ohne Gebühr. Diese Handel zählen nicht zum Durchschnittspreis.
+
 ## Galaxie: Spionage und Angriffe
 
 ![Galaxie mit erreichbaren Zielen und geöffnetem Angriffsformular](screenshots/de/08-galaxy.png)

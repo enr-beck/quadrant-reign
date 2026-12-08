@@ -320,6 +320,8 @@ export const de = {
     marketSold: (titanium: N, credits: N, fee: N) => `${titanium} Titanium für ${credits} Credits verkauft (abzgl. ${fee} Gebühr)`,
     marketPlaced: (side: TradeSide, titanium: N, price: N) =>
       `${side === 'buy' ? 'Kaufgesuch' : 'Verkaufsangebot'} über ${titanium} Titanium zu ${price} eingestellt`,
+    systemTrade: (side: TradeSide, titanium: N, credits: N, price: N) =>
+      `${titanium} Titanium ${side === 'buy' ? 'vom System gekauft' : 'an das System verkauft'} für ${credits} Credits (${price} je Titanium)`,
     marketFill: (side: TradeSide, titanium: N, price: N, credits: N, remaining: N | null) =>
       `${side === 'buy' ? 'Kaufgesuch' : 'Verkaufsangebot'} zu ${price}: ${titanium} Titanium ${side === 'buy' ? 'gekauft' : 'verkauft'} für ${credits} Credits${remaining === null ? ', vollständig erfüllt' : `, noch ${remaining} offen`}`,
     marketEnded: (ended: 'expired' | 'cancelled', side: TradeSide, titanium: N, price: N, refund: string) =>
@@ -695,6 +697,7 @@ export const de = {
           `Wer ein wartendes Angebot annimmt, zahlt ${v.marketFee} Gebühr auf den Credit-Betrag; wer Angebote einstellt, zahlt nichts. Die Ware eines Angebots wird sofort reserviert: Titanium beim Verkauf, Credits beim Kauf. Beim Zurückziehen oder Ablaufen bekommst du den Rest zurück.`,
           `Preise sind nur bis ${v.marketBand} um den Durchschnittspreis erlaubt. Er ist der Durchschnitt aller Handel der letzten ${v.marketReference} Ticks, gewichtet nach Menge; vor dem ersten Handel gilt ${v.marketBase} Credits je Titanium.`,
           `Du kannst höchstens ${v.marketMaxOrders} Angebote gleichzeitig haben, jedes über mindestens ${v.marketMinOrder} Titanium. Ein Angebot läuft nach ${v.marketLifetime} Ticks ab. Die Liste zeigt keine Namen, nur wie viele Anbieter es zu einem Preis gibt.`,
+          `Für den Notfall handelt auch das System: Es kauft dir Titanium jederzeit zum niedrigsten erlaubten Preis ab und verkauft es zum höchsten (${v.marketBand} um den Durchschnittspreis), sofort und ohne Gebühr. Das zählt nicht zum Durchschnittspreis. Angebote anderer Imperien sind fast immer günstiger.`,
         ],
       },
       online: {
@@ -835,7 +838,7 @@ export const de = {
   market: {
     reference: 'Durchschnittspreis je Titanium:',
     infoLabel: 'Für wen gilt der Markt?',
-    info: 'Der Markt gehört zur ganzen Partie: Online handeln alle Spieler und KI-Imperien derselben Partie miteinander, im Einzelspiel du und deine KI-Gegner. Den Preis bestimmen die Angebote und Handel der Imperien, nicht das System.',
+    info: 'Der Markt gehört zur ganzen Partie: Online handeln alle Spieler und KI-Imperien derselben Partie miteinander, im Einzelspiel du und deine KI-Gegner. Den Preis bestimmen die Angebote und Handel der Imperien, nicht das System. Für den Notfall kauft und verkauft das System selbst zu schlechten Kursen; das zählt nicht zum Preis.',
     band: (min: N, max: N) => `Erlaubte Preise: ${min} bis ${max} Credits`,
     trade: 'Handeln',
     sideLabel: 'Handelsart',
@@ -869,6 +872,13 @@ export const de = {
     expiresAt: (tick: N) => `Tick ${tick}`,
     cancel: 'Zurückziehen',
     cancelLabel: (side: TradeSide, price: N) => `${side === 'buy' ? 'Kaufgesuch' : 'Verkaufsangebot'} zu ${price} zurückziehen`,
+    system: {
+      title: 'Sofort mit dem System handeln',
+      intro: (buy: N, sell: N) => `Für den Notfall: Das System kauft dir Titanium zu ${buy} ab und verkauft es zu ${sell} Credits – jederzeit, aber zum schlechtesten Preis des erlaubten Bereichs. Angebote anderer Imperien sind fast immer günstiger.`,
+      preview: { buy: (titanium: N, credits: N) => `${titanium} Titanium für ${credits} Cr kaufen`, sell: (titanium: N, credits: N) => `${titanium} Titanium für ${credits} Cr verkaufen` } satisfies Record<TradeSide, (titanium: N, credits: N) => string>,
+      submit: { buy: 'Vom System kaufen', sell: 'An das System verkaufen' } satisfies Record<TradeSide, string>,
+      note: 'Zählt nicht zum Durchschnittspreis und nicht zum Kursverlauf.',
+    },
     chart: {
       caption: (ticks: N) => `Kursverlauf: Durchschnittspreis der Handel je Tick (ohne Handel der letzte Preis), letzte ${ticks} Ticks`,
       summary: (from: N, to: N, low: N, high: N, last: N) =>
@@ -1219,6 +1229,13 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.48.0': {
+        title: 'Notausgang am Markt',
+        items: [
+          added('Sofort mit dem System handeln: Unten auf dem Markt kauft dir das System Titanium jederzeit ab und verkauft es dir – zum schlechtesten erlaubten Preis, dafür ohne Warten und ohne Gebühr. Für Notfälle, wenn gerade kein passendes Angebot da ist.'),
+          changed('Handel mit dem System zählt nicht zum Durchschnittspreis; Angebote anderer Imperien sind fast immer günstiger.'),
+        ],
+      },
       '0.47.1': {
         title: 'Mindestflotte, genauere Rückkehr-Übersicht, neue Bilder',
         items: [
