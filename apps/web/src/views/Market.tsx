@@ -66,6 +66,7 @@ function OrderPanel({ game, form, setForm }: { game: GameApi; form: OrderForm; s
         <div className="field">
           <span>{t.amount}</span>
           <CountInput
+            wide
             game={game}
             action={maxAction}
             min={MARKET_MIN_ORDER_TITANIUM}

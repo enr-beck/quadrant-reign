@@ -1148,6 +1148,12 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.41.1': {
+        title: 'Breitere Zahlenfelder',
+        items: [
+          changed('Die Felder für die Anzahl der Schiffe beim Angriff, der Spione und die Titanium-Menge am Markt sind breiter, damit auch große Zahlen ganz zu sehen sind.'),
+        ],
+      },
       '0.41.0': {
         title: 'Lebendiger Titanium-Markt',
         items: [

@@ -63,6 +63,7 @@ export function NumberInput({
   max,
   label,
   inputRef,
+  wide = false,
 }: {
   value: number;
   onChange: (value: number) => void;
@@ -71,11 +72,13 @@ export function NumberInput({
   label: string;
   /** Zugriff auf das Eingabefeld, z. B. um dorthin zu springen */
   inputRef?: Ref<HTMLInputElement>;
+  /** Breiteres Feld für Mengen, die groß werden können (Schiffe, Spione, Titanium) */
+  wide?: boolean;
 }) {
   return (
     <input
       ref={inputRef}
-      className="num"
+      className={wide ? 'num wide' : 'num'}
       type="number"
       aria-label={label}
       min={min}
@@ -101,6 +104,7 @@ export function CountInput({
   onChange,
   label,
   min = 1,
+  wide = false,
 }: {
   game: GameApi;
   /** Aktion, deren Höchstanzahl gesucht wird (ihre count wird ignoriert) */
@@ -110,12 +114,14 @@ export function CountInput({
   label: string;
   /** Mindestmenge der Aktion (z. B. am Markt) */
   min?: number;
+  /** Breiteres Feld (siehe NumberInput) */
+  wide?: boolean;
 }) {
   const { m, fmt } = useI18n();
   const max = getMaxCount(game.check, action, min);
   return (
     <span className="count-input">
-      <NumberInput label={label} value={value} min={min} onChange={onChange} />
+      <NumberInput label={label} value={value} min={min} wide={wide} onChange={onChange} />
       <button
         type="button"
         className="max"

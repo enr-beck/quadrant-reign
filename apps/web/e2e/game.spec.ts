@@ -15,6 +15,22 @@ async function startGame(page: Page, race = 'Drakoniden', seed = '7') {
 
 const stat = (page: Page, label: string) =>
   page.locator('.stat').filter({ has: page.locator('.label', { hasText: new RegExp('^' + label + '$') }) }).locator('.value');
+/**
+ * Prüft, ob eine Zahl mit so vielen Stellen ganz ins Eingabefeld passt (Zahlenfelder zeigen keine Tausenderpunkte):
+ * Textbreite in der Schrift des Feldes ≤ Innenbreite abzüglich Platz für die Pfeile des Zahlenfelds.
+ */
+async function expectFitsDigits(input: Locator, digits: number) {
+  const fits = await input.evaluate((el, n) => {
+    const cs = getComputedStyle(el);
+    const ctx = document.createElement('canvas').getContext('2d')!;
+    ctx.font = cs.font;
+    const text = '9'.repeat(n);
+    const inner = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 20;
+    return ctx.measureText(text).width <= inner;
+  }, digits);
+  expect(fits, `${digits}-stellige Zahl passt ins Feld`).toBe(true);
+}
+
 const tab = (page: Page, name: string) => page.getByRole('navigation').getByRole('button', { name, exact: true });
 const nextTick = (page: Page) => page.getByRole('button', { name: /Nächster Tick/ }).click();
 
@@ -402,6 +418,7 @@ test('Markt: Angebotsliste zusammengefasst, Übernehmen und Teilkauf', async ({ 
   const form = panel(page, 'Handeln');
   await expect(form.getByRole('button', { name: 'Kaufen', exact: true }).first()).toHaveAttribute('aria-pressed', 'true');
   await expect(form.getByLabel('Menge Titanium', { exact: true })).toHaveValue('2500');
+  await expectFitsDigits(form.getByLabel('Menge Titanium', { exact: true }), 9);
   await expect(form.getByLabel('Höchstpreis je Titanium')).toHaveValue('4,20');
   await expect(page.getByTestId('market-preview')).toHaveText('Sofort: 2.500 Titanium für 10.500 Cr zzgl. 210 Cr Gebühr');
 
@@ -559,6 +576,7 @@ test('Spionage, Angriff und Kampfbericht', async ({ page }) => {
   const spiesInput = page.getByLabel('Anzahl Spione', { exact: true });
   await expect(spiesInput).toBeInViewport();
   await expect(spiesInput).toBeFocused();
+  await expectFitsDigits(spiesInput, 7);
   // Max wählt alle verfügbaren Spione (5 gebaut)
   await spiesInput.fill('1');
   const maxSpies = page.getByRole('button', { name: 'Höchstwert für Anzahl Spione' });
@@ -574,6 +592,7 @@ test('Spionage, Angriff und Kampfbericht', async ({ page }) => {
   // Sprung zum Formular: das Feld der vorhandenen Jäger ist sichtbar und fokussiert
   await expect(page.getByLabel('Anzahl Klauenjäger')).toBeInViewport();
   await expect(page.getByLabel('Anzahl Klauenjäger')).toBeFocused();
+  await expectFitsDigits(page.getByLabel('Anzahl Klauenjäger'), 7);
   await page.getByRole('row', { name: /Klauenjäger/ }).getByRole('button', { name: 'Alle' }).click();
   await page.screenshot({ path: 'e2e-screenshots/11-angriff.png', fullPage: true });
   await page.getByRole('button', { name: 'Flotte entsenden' }).click();

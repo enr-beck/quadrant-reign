@@ -284,7 +284,7 @@ function SpyPanel({ game, targetId, onClose }: { game: GameApi; targetId: Empire
         </label>
         <span className="count-input">
           <label>
-            {t.spies} <NumberInput inputRef={spiesRef} label={t.spiesLabel} value={spies} min={1} max={Math.max(1, available)} onChange={setSpies} />
+            {t.spies} <NumberInput wide inputRef={spiesRef} label={t.spiesLabel} value={spies} min={1} max={Math.max(1, available)} onChange={setSpies} />
           </label>
           <button
             type="button"
@@ -362,6 +362,7 @@ function AttackPanel({ game, targetId, onClose }: { game: GameApi; targetId: Emp
                 <td className="num" data-label={t.available}>{fmt(have)}</td>
                 <td className="actions" data-label={t.send}>
                   <NumberInput
+                    wide
                     inputRef={id === firstType ? firstRef : undefined}
                     label={m.common.count(m.ships[id])}
                     value={Math.min(selection[id] ?? 0, have)}

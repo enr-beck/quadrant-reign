@@ -91,6 +91,7 @@ button.danger:hover:not(:disabled) { border-color: var(--bad); color: var(--bad)
 button.active { border-color: var(--accent); color: var(--accent-strong); background: var(--active-bg); }
 button.link { background: none; border: none; padding: 0; text-align: left; color: inherit; }
 input.num { width: 5.5rem; text-align: right; }
+input.num.wide { width: 10rem; }
 .count-input { display: inline-flex; gap: 0.3rem; align-items: center; white-space: nowrap; }
 .count-input button.max { padding-left: 0.5rem; padding-right: 0.5rem; }
 .field .count-input { color: inherit; font-size: inherit; text-transform: none; letter-spacing: normal; }

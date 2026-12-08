@@ -1110,6 +1110,12 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.41.1': {
+        title: 'Wider number fields',
+        items: [
+          changed('The fields for the number of ships when attacking, the number of spies and the titanium amount on the market are wider, so large numbers fit completely.'),
+        ],
+      },
       '0.41.0': {
         title: 'A livelier titanium market',
         items: [
