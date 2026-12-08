@@ -462,3 +462,19 @@ table.hostile-log td { vertical-align: top; }
 .admin-feedback .feedback-text { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.3rem 0; }
 .admin-feedback li.unread .feedback-text { color: var(--accent-strong); }
 .admin-feedback-aside { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+/* Kampfrechner (Phase 42) */
+.calc-source { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; margin-bottom: 1rem; }
+.calc-source label { display: grid; gap: 0.25rem; }
+.calc-source select { width: 100%; min-width: 0; text-overflow: ellipsis; }
+.calc-source > button { justify-self: start; }
+.calc-paste textarea { padding: 0.4rem 0.6rem; width: 100%; resize: vertical; }
+.calc-paste textarea:focus { outline: 1px solid var(--accent); outline-offset: 1px; }
+.calc-message p { margin: 0.15rem 0; }
+.calc-fields { margin: 0.75rem 0; }
+.calc-verdict { font-size: 1.1rem; }
+.calc-verdict .warn { color: var(--warn); }
+.report-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 0.5rem; }
+.report-actions p { flex-basis: 100%; margin: 0; }
+.copy-fallback { display: grid; gap: 0.25rem; flex-basis: 100%; }
+.copy-fallback input { width: 100%; }

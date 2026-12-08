@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { BUILDING_IDS, SIEGE_LOSS_FACTOR, type GameEvent, type PlayerView } from '@quadrant-reign/game-core';
+import { BUILDING_IDS, formatIntel, RESEARCH_IDS, SIEGE_LOSS_FACTOR, type GameEvent, type PlayerView } from '@quadrant-reign/game-core';
 import { Panel } from '../components/ui';
 import type { GameApi } from '../game/useGame';
 import { describeEvent, empireName, eventCategory, eventTone, hasReportDetails, shipList, SHIP_KINDS, type EventCategory } from '../game/text';
 import { useI18n } from '../i18n/I18nContext';
+import { routeHash } from '../route';
 import type { Navigate } from '../tabs';
 
 type Filter = 'all' | EventCategory;
@@ -43,7 +44,12 @@ function Details({ view, event }: { view: PlayerView; event: GameEvent }) {
   }
   if (event.type === 'SPY_REPORT') {
     const r = event.report;
+    const researchList = (levels: Record<string, number>) => {
+      const parts = RESEARCH_IDS.filter((id) => (levels[id] ?? 0) > 0).map((id) => t.researchValue(m.research[id].name, fmt(levels[id]!)));
+      return parts.length > 0 ? parts.join(', ') : m.common.none;
+    };
     return (
+      <>
       <table className="kv">
         <tbody>
           <tr><th>{t.spies}</th><td>{t.spiesSentLost(fmt(r.spiesSent), fmt(r.spiesLost))}</td></tr>
@@ -60,10 +66,16 @@ function Details({ view, event }: { view: PlayerView; event: GameEvent }) {
               {SHIP_KINDS.map((kind) => (
                 <tr key={kind}><th>{m.common.shipKinds[kind]}</th><td>{shipList(i18n, r.intel!.ships, kind)}</td></tr>
               ))}
+              <tr>
+                <th>{t.research}</th>
+                <td>{researchList(r.intel.research)}</td>
+              </tr>
             </>
           )}
         </tbody>
       </table>
+      {r.intel && <ReconActions view={view} event={event} />}
+      </>
     );
   }
   if (event.type === 'SPY_INCIDENT') {
@@ -77,6 +89,48 @@ function Details({ view, event }: { view: PlayerView; event: GameEvent }) {
     );
   }
   return null;
+}
+
+/** Aufklärungsbericht kopieren (Austauschformat) und im Kampfrechner öffnen. */
+function ReconActions({ view, event }: { view: PlayerView; event: Extract<GameEvent, { type: 'SPY_REPORT' }> }) {
+  const { m } = useI18n();
+  const t = m.reports;
+  const [copy, setCopy] = useState<'idle' | 'done' | 'failed'>('idle');
+  const target = view.empires[event.report.targetId];
+  if (!target || !event.report.intel) return null;
+  const code = formatIntel({ ...event.report.intel, race: target.race, tick: event.tick, targetId: target.id });
+  const copyCode = () => {
+    const clipboard = typeof navigator === 'undefined' ? undefined : navigator.clipboard;
+    if (!clipboard) {
+      setCopy('failed');
+      return;
+    }
+    clipboard.writeText(code).then(
+      () => setCopy('done'),
+      () => setCopy('failed'),
+    );
+  };
+  return (
+    <div className="report-actions">
+      <button type="button" onClick={copyCode}>
+        {t.copy}
+      </button>
+      <a className="button" href={routeHash('calculator', String(event.id))}>
+        {t.openCalculator}
+      </a>
+      {copy === 'done' && (
+        <p className="dim small" role="status">
+          {t.copied}
+        </p>
+      )}
+      {copy === 'failed' && (
+        <label className="copy-fallback">
+          <span className="small">{t.copyFailed}</span>
+          <input readOnly aria-label={t.copyCode} value={code} onFocus={(e) => e.target.select()} />
+        </label>
+      )}
+    </div>
+  );
 }
 
 const matches = (event: GameEvent, filter: Filter) => filter === 'all' || eventCategory(event) === filter;

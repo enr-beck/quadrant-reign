@@ -32,7 +32,8 @@ import {
   type SpyMission,
 } from '@quadrant-reign/game-core';
 import { ActionButton, NumberInput, Panel } from '../components/ui';
-import { estimateDefense, estimateSpyDefense, latestIntel } from '../game/intel';
+import { estimateDefense, estimateSpyDefense, latestIntel, reconReports } from '../game/intel';
+import { routeHash } from '../route';
 import type { GameApi } from '../game/useGame';
 import { reasonText, shipList } from '../game/text';
 import { useI18n } from '../i18n/I18nContext';
@@ -340,6 +341,7 @@ function AttackPanel({ game, targetId, onClose }: { game: GameApi; targetId: Emp
   }
   const power = getFleetAttackPower(me, ships);
   const defense = intel ? estimateDefense(target, intel) : null;
+  const report = intel ? reconReports(view).find((r) => r.targetId === targetId) : undefined;
 
   return (
     <Panel title={t.attackTitle(target.name)} aside={<button onClick={onClose}>{m.common.close}</button>}>
@@ -388,6 +390,11 @@ function AttackPanel({ game, targetId, onClose }: { game: GameApi; targetId: Emp
           <span className="dim">{t.defenseUnknown}</span>
         )}
       </p>
+      {report && (
+        <p>
+          <a href={routeHash('calculator', String(report.eventId))}>{t.openCalculator}</a>
+        </p>
+      )}
       <p className="dim small">{t.attackNote(fmt(FLEET_TRAVEL_TICKS), fmtPct(COMBAT_RANDOM_VARIANCE))}</p>
       <ActionButton
         game={game}

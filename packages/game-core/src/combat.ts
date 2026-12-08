@@ -22,14 +22,14 @@ import { getFreeQuadrants, getHangarShelter, getScoutStationBonus } from './modi
 import { getSiegeLossFactor, getSiegeStatus, recordLostDefense } from './protection';
 import { nextFloat } from './rng';
 import { updateEmpire } from './state';
-import type { CombatReport, Empire, EmpireId, GameState, ShipCounts, ShipTypeId } from './types';
+import type { CombatProfile, CombatReport, Empire, EmpireId, GameState, ShipCounts, ShipTypeId } from './types';
 
 // ---------------------------------------------------------------------------
 // Kampfkraft
 // ---------------------------------------------------------------------------
 
 /** Multiplikator auf den Angriff: Rasse × Waffentechnologie × Späher-Stationen. */
-export function getAttackMultiplier(empire: Empire): number {
+export function getAttackMultiplier(empire: CombatProfile): number {
   return (
     (1 + RACES[empire.race].modifiers.attack) *
     (1 + RESEARCH.weaponTech.effectPerLevel * empire.research.weaponTech) *
@@ -38,7 +38,7 @@ export function getAttackMultiplier(empire: Empire): number {
 }
 
 /** Multiplikator auf die Verteidigung: Rasse × Verteidigungsgürtel × Späher-Stationen. */
-export function getDefenseMultiplier(empire: Empire): number {
+export function getDefenseMultiplier(empire: CombatProfile): number {
   return (
     (1 + RACES[empire.race].modifiers.defense) *
     (1 + RESEARCH.defenseBelt.effectPerLevel * empire.research.defenseBelt) *
@@ -47,14 +47,14 @@ export function getDefenseMultiplier(empire: Empire): number {
 }
 
 /** Angriffskraft einer Schiffsauswahl des Imperiums (ohne Zufall). */
-export function getFleetAttackPower(empire: Empire, ships: ShipCounts): number {
+export function getFleetAttackPower(empire: CombatProfile, ships: ShipCounts): number {
   let raw = 0;
   for (const id of SHIP_TYPE_IDS) raw += (ships[id] ?? 0) * SHIPS[id].attack;
   return raw * getAttackMultiplier(empire);
 }
 
 /** Verteidigungskraft des Heimatsektors (Heimatschiffe + Grundverteidigung, ohne Zufall). */
-export function getDefensePower(empire: Empire): number {
+export function getDefensePower(empire: CombatProfile): number {
   let raw = empire.quadrants * QUADRANT_BASE_DEFENSE;
   for (const id of SHIP_TYPE_IDS) raw += (empire.ships[id] ?? 0) * SHIPS[id].defense;
   return raw * getDefenseMultiplier(empire);
@@ -65,7 +65,7 @@ export function getDefensePower(empire: Empire): number {
 // ---------------------------------------------------------------------------
 
 /** Faktor auf eigene Kampfverluste: Rasse × Verstärkte Schilde (nie negativ). */
-export function getLossModifier(empire: Empire): number {
+export function getLossModifier(empire: CombatProfile): number {
   return Math.max(
     0,
     (1 + RACES[empire.race].modifiers.combatLosses) *
@@ -97,7 +97,7 @@ export function getShipsValue(ships: ShipCounts): number {
 }
 
 /** Credits aus Recycling für ein Imperium: Anteil am Wert aller zerstörten Schiffe (abgerundet). */
-export function getRecycledCredits(empire: Empire, destroyedValue: number): number {
+export function getRecycledCredits(empire: Pick<Empire, 'race'>, destroyedValue: number): number {
   return floorSafe(destroyedValue * RACES[empire.race].modifiers.recycling);
 }
 
@@ -162,7 +162,7 @@ export function shelterLosses(
  * Anzahl eroberter Quadranten bei einem Sieg (Verteidiger behält mind. MIN_EMPIRE_QUADRANTS).
  * `siegeFactor` ist der Faktor aus dem Angriffs-Status des Verteidigers; mindestens 1 Quadrant bleibt.
  */
-export function getConquestCount(attacker: Empire, defender: Empire, siegeFactor = 1): number {
+export function getConquestCount(attacker: Pick<Empire, 'race'>, defender: Pick<Empire, 'quadrants'>, siegeFactor = 1): number {
   const available = defender.quadrants - MIN_EMPIRE_QUADRANTS;
   if (available <= 0) return 0;
   const base = floorSafe(
@@ -210,6 +210,58 @@ export function removeQuadrants(empire: Empire, count: number): Empire {
 // Kampf
 // ---------------------------------------------------------------------------
 
+/** Ergebnis eines Kampfs bei feststehenden Kräften (ohne Änderung am Spielstand). */
+export interface BattleSettlement {
+  attackerWon: boolean;
+  attackerResult: { survivors: ShipCounts; losses: ShipCounts };
+  defenderResult: { survivors: ShipCounts; losses: ShipCounts; sheltered: number };
+  quadrantsConquered: number;
+  attackerRecycled: number;
+  defenderRecycled: number;
+}
+
+/**
+ * Verluste, Eroberung und Recycling eines Kampfs bei feststehenden Kräften (Zufall schon eingerechnet).
+ * Gemeinsame Grundlage für den echten Kampf und den Kampfrechner.
+ */
+export function settleBattle(
+  attacker: CombatProfile,
+  defender: CombatProfile,
+  fleetShips: ShipCounts,
+  attackPower: number,
+  defensePower: number,
+  siegeFactor: number,
+): BattleSettlement {
+  const attackerWon = attackPower > defensePower;
+  const base = attackerWon ? getBaseLossRates(attackPower, defensePower) : getBaseLossRates(defensePower, attackPower);
+  // Eigene Verluste: Rasse und Schilde; dazu der Bonus des Gegners auf gegnerische Verluste
+  const attackerRate =
+    (attackerWon ? base.winner : base.loser) * getLossModifier(attacker) * (1 + RACES[defender.race].modifiers.enemyLosses);
+  const defenderRate =
+    (attackerWon ? base.loser : base.winner) *
+    getLossModifier(defender) *
+    (1 + RACES[attacker.race].modifiers.enemyLosses) *
+    siegeFactor;
+
+  const attackerResult = applyCombatLosses(fleetShips, attackerRate, attackerWon ? 'round' : 'ceil');
+  // Untergrundhangars schützen Schiffe daheim – sie wirken nach allen anderen Faktoren
+  const defenderResult = shelterLosses(
+    applyCombatLosses(defender.ships, defenderRate, attackerWon ? 'ceil' : 'round'),
+    getHangarShelter(defender),
+  );
+  const quadrantsConquered = attackerWon ? getConquestCount(attacker, defender, siegeFactor) : 0;
+
+  const destroyedValue = getShipsValue(attackerResult.losses) + getShipsValue(defenderResult.losses);
+  return {
+    attackerWon,
+    attackerResult,
+    defenderResult,
+    quadrantsConquered,
+    attackerRecycled: getRecycledCredits(attacker, destroyedValue),
+    defenderRecycled: getRecycledCredits(defender, destroyedValue),
+  };
+}
+
 export interface BattleOutcome {
   state: GameState;
   /** Überlebende Schiffe der Angriffsflotte (fliegen zurück) */
@@ -237,34 +289,17 @@ export function resolveBattle(
   const variance = (roll: number) => 1 + (2 * roll - 1) * COMBAT_RANDOM_VARIANCE;
   const attackPower = getFleetAttackPower(attacker, fleetShips) * variance(rollA);
   const defensePower = getDefensePower(defender) * variance(rollD);
-  const attackerWon = attackPower > defensePower;
-
-  const base = attackerWon
-    ? getBaseLossRates(attackPower, defensePower)
-    : getBaseLossRates(defensePower, attackPower);
-  // Eigene Verluste: Rasse und Schilde; dazu der Bonus des Gegners auf gegnerische Verluste
-  const attackerRate =
-    (attackerWon ? base.winner : base.loser) * getLossModifier(attacker) * (1 + RACES[defender.race].modifiers.enemyLosses);
   // Angriffs-Status vor dem Kampf: Im gelben und roten Status verliert der Verteidiger weniger (Phase 38).
   const siege = getSiegeStatus(state, defender);
   const siegeFactor = getSiegeLossFactor(state, defender);
-  const defenderRate =
-    (attackerWon ? base.loser : base.winner) *
-    getLossModifier(defender) *
-    (1 + RACES[attacker.race].modifiers.enemyLosses) *
-    siegeFactor;
-
-  const attackerResult = applyCombatLosses(fleetShips, attackerRate, attackerWon ? 'round' : 'ceil');
-  // Untergrundhangars schützen Schiffe daheim – sie wirken nach allen anderen Faktoren
-  const defenderResult = shelterLosses(
-    applyCombatLosses(defender.ships, defenderRate, attackerWon ? 'ceil' : 'round'),
-    getHangarShelter(defender),
+  const { attackerWon, attackerResult, defenderResult, quadrantsConquered, attackerRecycled, defenderRecycled } = settleBattle(
+    attacker,
+    defender,
+    fleetShips,
+    attackPower,
+    defensePower,
+    siegeFactor,
   );
-  const quadrantsConquered = attackerWon ? getConquestCount(attacker, defender, siegeFactor) : 0;
-
-  const destroyedValue = getShipsValue(attackerResult.losses) + getShipsValue(defenderResult.losses);
-  const attackerRecycled = getRecycledCredits(attacker, destroyedValue);
-  const defenderRecycled = getRecycledCredits(defender, destroyedValue);
   const credit = (e: Empire, credits: number): Empire =>
     credits > 0 ? { ...e, resources: { ...e.resources, credits: e.resources.credits + credits } } : e;
 

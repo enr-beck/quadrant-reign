@@ -43,7 +43,7 @@ export function countShips(ships: ShipCounts): number {
 }
 
 /** Anteil eines Gebäudetyps an allen Quadranten in Prozent (0–100). */
-export function getBuildingPercent(empire: Empire, building: BuildingId): number {
+export function getBuildingPercent(empire: Pick<Empire, 'buildings' | 'quadrants'>, building: BuildingId): number {
   if (empire.quadrants <= 0) return 0;
   return (empire.buildings[building] / empire.quadrants) * 100;
 }
@@ -92,7 +92,7 @@ export function getTitaniumBreakEvenPrice(empire: Empire): number {
 // ---------------------------------------------------------------------------
 
 /** Angriffs-/Verteidigungsbonus durch Späher-Stationen (0 … 0,4). Wirkt ab Phase 2 im Kampf. */
-export function getScoutStationBonus(empire: Empire): number {
+export function getScoutStationBonus(empire: Pick<Empire, 'buildings' | 'quadrants'>): number {
   return Math.min(
     getBuildingPercent(empire, 'scoutStation') * SCOUT_STATION_BONUS_PER_PERCENT,
     SCOUT_STATION_BONUS_MAX,
@@ -142,7 +142,7 @@ export function getExposedResources(empire: Empire): Resources {
 }
 
 /** Kampfschiffe, die Untergrundhangars bei der Verteidigung vor der Zerstörung bewahren können. */
-export function getHangarShelter(empire: Empire): number {
+export function getHangarShelter(empire: Pick<Empire, 'buildings'>): number {
   return empire.buildings.undergroundHangar * UNDERGROUND_HANGAR_SHIPS;
 }
 

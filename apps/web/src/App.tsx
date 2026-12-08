@@ -19,6 +19,7 @@ import { CURRENT_BUILD, useUpdateCheck } from './update';
 import { useSettings } from './useSettings';
 import { ACCOUNT_ONLY_TABS, ADMIN_ONLY_TABS, ONLINE_ONLY_TABS, TAB_IDS, type Navigate, type TabId } from './tabs';
 import { Account } from './views/Account';
+import { Calculator } from './views/Calculator';
 import { Admin } from './views/Admin';
 import { Chat } from './views/Chat';
 import { Galaxy } from './views/Galaxy';
@@ -46,6 +47,7 @@ const VIEWS: Record<TabId, ViewComponent> = {
   research: Research,
   market: Market,
   galaxy: Galaxy,
+  calculator: Calculator,
   ranking: Ranking,
   reports: Reports,
   help: Help,

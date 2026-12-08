@@ -1,0 +1,128 @@
+/**
+ * Liest einen markierten und kopierten Aufklärungsbericht (angezeigter Text, Deutsch oder Englisch) ein.
+ * Grundlage sind die Namen und Formate aus den Sprachdateien – keine Spielregeln.
+ * Robuster ist das Austauschformat (`parseIntel` in game-core); das hier ist der Weg für markierten Text.
+ */
+import {
+  BUILDING_IDS,
+  RESEARCH_IDS,
+  SHIP_TYPE_IDS,
+  SHIPS,
+  type BuildingId,
+  type EmpireId,
+  type PlayerView,
+  type RaceId,
+  type ResearchId,
+  type Resources,
+  type ShipCounts,
+} from '@quadrant-reign/game-core';
+import { de, type Messages } from '../i18n/de';
+import { en } from '../i18n/en';
+
+const LANGS: readonly Messages[] = [de, en];
+
+export interface ParsedReportText {
+  race?: RaceId;
+  /** Ziel, falls ein bekannter Imperiumsname im Text steht */
+  targetId?: EmpireId;
+  quadrants?: number;
+  resources?: Resources;
+  ships: ShipCounts;
+  buildings: Partial<Record<BuildingId, number>>;
+  research: Partial<Record<ResearchId, number>>;
+  /** Schiffe mehrerer Rassen im Text: die Rasse ist die mit den meisten Schiffstypen */
+  raceConflict: boolean;
+}
+
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** Ganzzahl mit Tausendertrennern beider Sprachen (1.234 / 1,234 / 1 234) */
+const NUM = '(\\d[\\d.,\\u00a0\\u202f]*)';
+const toInt = (s: string) => Number(s.replace(/\D/g, ''));
+/** Ende eines Listeneintrags: Komma, Semikolon, Tab, Zeilenende */
+const END = '(?=\\s*(?:[,;\\t\\r\\n]|$))';
+
+/** Anzahl vor „× Name“ (Format von `countOf`), sonst null. */
+function countBefore(text: string, names: readonly string[]): number | null {
+  for (const name of names) {
+    const match = new RegExp(`${NUM}\\s*×\\s*${escape(name)}${END}`, 'u').exec(text);
+    if (match) return toInt(match[1]!);
+  }
+  return null;
+}
+
+/** Ein Wert in der Zeile hinter einer Beschriftung („Quadranten⇥240“, „Quadrants: 240“). */
+function labeledNumber(text: string, labels: readonly string[]): number | null {
+  for (const label of labels) {
+    const match = new RegExp(`^[ \\t]*${escape(label)}[ \\t]*:?[ \\t]*${NUM}[ \\t]*$`, 'mu').exec(text);
+    if (match) return toInt(match[1]!);
+  }
+  return null;
+}
+
+/** Platzhalter für Zahlen in Textvorlagen (kommen in keinem Namen vor) */
+const MARK_A = '#A#';
+const MARK_B = '#B#';
+
+const unique = (values: string[]) => [...new Set(values)];
+
+/** Erkennt die Felder eines angezeigten Aufklärungsberichts; null, wenn nichts davon im Text steht. */
+export function parseReportText(text: string, view?: PlayerView): ParsedReportText | null {
+  const result: ParsedReportText = { ships: {}, buildings: {}, research: {}, raceConflict: false };
+  let found = false;
+
+  const races = new Map<RaceId, number>();
+  for (const id of SHIP_TYPE_IDS) {
+    const n = countBefore(text, unique(LANGS.map((m) => m.ships[id])));
+    if (n === null) continue;
+    found = true;
+    if (n > 0) result.ships[id] = n;
+    races.set(SHIPS[id].race, (races.get(SHIPS[id].race) ?? 0) + 1);
+  }
+  for (const id of BUILDING_IDS) {
+    const n = countBefore(text, unique(LANGS.map((m) => m.buildings[id])));
+    if (n === null) continue;
+    found = true;
+    result.buildings[id] = n;
+  }
+  for (const id of RESEARCH_IDS) {
+    for (const m of LANGS) {
+      const pattern = escape(m.reports.researchValue(m.research[id].name, MARK_A)).replace(MARK_A, '(\\d+)');
+      const match = new RegExp(pattern, 'u').exec(text);
+      if (match) {
+        found = true;
+        result.research[id] = toInt(match[1]!);
+        break;
+      }
+    }
+  }
+  const quadrants = labeledNumber(text, unique(LANGS.map((m) => m.reports.quadrants)));
+  if (quadrants !== null) {
+    found = true;
+    result.quadrants = quadrants;
+  }
+  for (const m of LANGS) {
+    const pattern = escape(m.reports.resourcesValue(MARK_A, MARK_B)).replace(MARK_A, NUM).replace(MARK_B, NUM);
+    const match = new RegExp(pattern, 'iu').exec(text);
+    if (match) {
+      result.resources = { credits: toInt(match[1]!), titanium: toInt(match[2]!) };
+      break;
+    }
+  }
+
+  // Rasse aus den Schiffsnamen; sonst aus einem bekannten Imperiumsnamen im Text (längster Treffer)
+  if (races.size > 0) {
+    const sorted = [...races.entries()].sort((a, b) => b[1] - a[1]);
+    result.race = sorted[0]![0];
+    result.raceConflict = sorted.length > 1;
+  }
+  if (view) {
+    const named = Object.values(view.empires)
+      .filter((e) => e.id !== view.playerId && e.name.length > 0 && text.includes(e.name))
+      .sort((a, b) => b.name.length - a.name.length)[0];
+    if (named && (result.race === undefined || result.race === named.race)) {
+      result.targetId = named.id;
+      result.race ??= named.race;
+    }
+  }
+  return found ? result : null;
+}

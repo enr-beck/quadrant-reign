@@ -4,6 +4,7 @@ import {
   getSpyDefensePower,
   type Empire,
   type EmpireId,
+  type IntelSnapshot,
   type PlayerView,
   type PublicEmpire,
   type SpyIntel,
@@ -50,4 +51,33 @@ export function estimateDefense(target: PublicEmpire, known: KnownIntel): number
 /** Geschätzte Spionageabwehr laut Aufklärungsbericht. */
 export function estimateSpyDefense(target: PublicEmpire, known: KnownIntel): number {
   return getSpyDefensePower(asSeen(target, known));
+}
+
+/** Ein erfolgreicher eigener Aufklärungsbericht mit allem, was der Kampfrechner braucht. */
+export interface ReconReport {
+  eventId: number;
+  tick: number;
+  targetId: EmpireId;
+  snapshot: IntelSnapshot;
+}
+
+/**
+ * Erfolgreiche Aufklärungsberichte des Spielers, neueste zuerst. Die Rasse kommt aus der Spielersicht;
+ * Berichte über Imperien, die es nicht mehr gibt, fehlen.
+ */
+export function reconReports(view: PlayerView): ReconReport[] {
+  const result: ReconReport[] = [];
+  for (let i = view.events.length - 1; i >= 0; i--) {
+    const ev = view.events[i]!;
+    if (ev.type !== 'SPY_REPORT' || !ev.report.intel) continue;
+    const target = view.empires[ev.report.targetId];
+    if (!target) continue;
+    result.push({
+      eventId: ev.id,
+      tick: ev.tick,
+      targetId: target.id,
+      snapshot: { ...ev.report.intel, race: target.race, tick: ev.tick, targetId: target.id },
+    });
+  }
+  return result;
 }

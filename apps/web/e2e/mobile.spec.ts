@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { E2E_PASSWORD, registerOnline } from './online-helpers';
-import { attackedSession, hangarSession, loadSession, marketSession, REWOUND_SEEN_MARKER, siegeSession } from './fixtures';
+import { attackedSession, hangarSession, loadSession, marketSession, reconSession, REWOUND_SEEN_MARKER, siegeSession } from './fixtures';
 
 /**
  * Smartphone-Ansicht (Projekt „mobile“ in playwright.config.ts: Chromium mit Pixel-7-Profil, Touch).
@@ -17,7 +17,7 @@ const WIDTHS = { chromium: [412, 360], webkit: [390, 375] } as const;
 /** Kleinere Schrift in Eingabefeldern lässt iOS-Safari beim Antippen hineinzoomen */
 const MIN_INPUT_FONT_PX = 16;
 const MIN_TAP_PX = 40;
-const TABS = ['Kommandozentrale', 'Quadranten', 'Werft & Flotte', 'Forschung', 'Markt', 'Galaxie', 'Rangliste', 'Berichte', 'Hilfe', 'Neuigkeiten'] as const;
+const TABS = ['Kommandozentrale', 'Quadranten', 'Werft & Flotte', 'Forschung', 'Markt', 'Galaxie', 'Kampfrechner', 'Rangliste', 'Berichte', 'Hilfe', 'Neuigkeiten'] as const;
 
 const tab = (page: Page, name: string) => page.getByRole('navigation').getByRole('button', { name, exact: true });
 const nextTick = (page: Page) => page.getByRole('button', { name: /Nächster Tick/ }).tap();
@@ -162,6 +162,21 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await expect(page.getByText('Durch Untergrundhangars gerettet')).toBeVisible();
       await expectMobileLayout(page, width, 'Kampfbericht mit Hangars');
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-41-kampfbericht-hangars.png`, fullPage: true });
+    });
+
+    test('Aufklärungsbericht mit Aktionen und Kampfrechner passen auf den Bildschirm', async ({ page }) => {
+      const { session, enemyName } = reconSession();
+      await loadSession(page, session);
+      await tab(page, 'Berichte').tap();
+      await page.getByRole('button', { name: new RegExp(`Aufklärung bei ${enemyName}`) }).tap();
+      await expect(page.getByRole('link', { name: 'Im Kampfrechner öffnen' })).toBeVisible();
+      await expectMobileLayout(page, width, 'Aufklärungsbericht mit Aktionen');
+      await page.getByRole('link', { name: 'Im Kampfrechner öffnen' }).tap();
+      await expect(page.getByRole('status').filter({ hasText: `Bericht über ${enemyName}` })).toBeVisible();
+      await page.getByRole('button', { name: /weitere .* einplanen/ }).first().tap();
+      await expect(page.getByText('Sicherer Sieg')).toBeVisible();
+      await expectMobileLayout(page, width, 'Kampfrechner mit Bericht');
+      await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-42-kampfrechner.png`);
     });
 
     test('Markt mit Angebotslisten passt auf den Bildschirm', async ({ page }) => {

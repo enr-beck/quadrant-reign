@@ -20,7 +20,7 @@ The idea comes from classic browser games of the early 2000s. Names, texts and g
   - annex quadrants and build five kinds of facilities
   - produce credits and titanium, and trade them with other empires on a market of buy and sell offers
 - **Research tree:** three tiers with prerequisites and maximum levels
-- **Combat and espionage:** fleets travel out and back; recon, theft and sabotage
+- **Combat and espionage:** fleets travel out and back; recon, theft and sabotage; a combat calculator that predicts an attack from a recon report (also pasted from other players) or manual input
 - **Protection rules:** newbie protection (players can end it early), score corridor, cooldown between attacks, right of revenge
 - **AI opponents** with a profile per race
 - **Online games** on your own server, with chat (hidden rooms, direct messages, blocking and reporting via slash commands) and an admin view for the game admin (including a log of all attacks and espionage and chat reports)

@@ -347,6 +347,12 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 - Kein fester KI-Mindestpreis mehr; Verkaufsrabatt wächst mit dem Lagerüberschuss.
 - KI baut je nach Preis mehr Raumhäfen oder Minen und passt ihr Titanium-Lagerziel an – gemessen an ihrem eigenen Gleichgewichtspreis (Rasse und Forschung).
 
+### Phase 42: Kampfrechner ✅ (abgeschlossen 2026-12-08)
+> Detailplan & Stand: [phase-42-combat-calculator.md](phase-42-combat-calculator.md). Wunsch des Users vom 2026-12-08.
+
+- Gegner (Rasse, Quadranten, Schiffe, Forschung, Gebäude) eingeben oder aus einem Aufklärungsbericht übernehmen (Auswahl oder Copy & Paste).
+- Zeigt die Verteidigungskraft und probiert eigene Flotten mit allen eigenen Boni durch: Siegwahrscheinlichkeit, Verluste, Eroberung.
+
 ### Premium-Account (Monetarisierung) – noch ohne Phasennummer
 > Wird erst sehr spät umgesetzt, wenn alles andere passt und regelmäßig Spieler da sind. Die Phasennummer und die Plan-Datei `phase-<nr>-premium.md` kommen erst bei Beginn dazu (Entscheidung des Users vom 2026-12-07).
 

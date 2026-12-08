@@ -286,6 +286,9 @@ export interface Fleet {
   ticksLeft: number;
 }
 
+/** Kampfrelevante Daten eines Imperiums (echter Kampf und Kampfrechner nutzen dieselben Formeln darauf). */
+export type CombatProfile = Pick<Empire, 'race' | 'quadrants' | 'ships' | 'research' | 'buildings'>;
+
 export interface Empire {
   id: EmpireId;
   name: string;

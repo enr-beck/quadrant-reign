@@ -4,6 +4,16 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.42.0] - 2026-12-08
+
+### Added
+- **Combat calculator** (phase 42): new tab `#calculator` that predicts an attack on an opponent's home sector.
+  - Opponent input: race, quadrants, attack status, ships, defense belt, reinforced shields, scout stations and underground hangars. Own race bonuses, weapon technology and scout stations come from your empire.
+  - Shows the defense power with its range from the random variance and a breakdown (ships, base defense of the quadrants, factor), the attack power, the exact chance to win, losses and conquered quadrants for average luck, and per own ship type how many more make the victory certain (button "+n").
+  - `simulateCombat`, `getWinChance` and `settleBattle` in game-core: the combat formulas now take a narrow `CombatProfile` (race, quadrants, ships, research, buildings), and `resolveBattle` uses `settleBattle` for losses, conquest and recycling, so the real combat and the calculator share one code path. The win chance is computed in closed form for the two uniform random factors (±`COMBAT_RANDOM_VARIANCE`).
+  - Opponent from a report: pick one of your successful recon reports, open a report via `#calculator/<event id>`, or paste a report. Pasting accepts the exchange format `[QR-INTEL v1 …]` (`formatIntel`/`parseIntel`, language-independent, also inside chat text) and the selected report text in German or English (`parseReportText`; the race comes from the ship names or a known empire name).
+- **Recon reports:** show the target's research levels and have the buttons "Copy report" (exchange format; a text field to copy by hand if the clipboard is unavailable) and "Open in combat calculator". The attack form in the galaxy links to the calculator when a recon report on the target exists.
+
 ## [0.41.3] - 2026-12-08
 
 ### Changed

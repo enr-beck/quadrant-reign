@@ -784,3 +784,77 @@ test('Rangliste: alle Imperien nach Punkten, eigenes hervorgehoben', async ({ pa
     .poll(async () => Number((await own.locator('td:nth-child(4)').textContent())!.replace(/\D/g, '')))
     .toBeGreaterThan(before);
 });
+
+test('Kampfrechner: Gegner aus Bericht, Einfügen von Code und Text, Flotte bemessen', async ({ page }) => {
+  const { session, enemyName, combat } = reconSession();
+  const enemyRace = session.state.empires[Object.keys(session.state.empires).find((id) => session.state.empires[id]!.name === enemyName)!]!.race;
+  await loadSession(page, session);
+
+  // Bericht: Forschung, Kopieren und Link in den Rechner
+  await tab(page, 'Berichte').click();
+  await page.getByRole('button', { name: new RegExp(`Aufklärung bei ${enemyName}`) }).click();
+  const reportTable = page.locator('li[aria-current="true"] table.kv, .events table.kv').first();
+  await expect(page.getByRole('row', { name: /^Forschung / })).toBeVisible();
+  const reportText = await reportTable.innerText();
+  await page.getByRole('button', { name: 'Bericht kopieren' }).click();
+  // Je nach Browser landet der Bericht in der Zwischenablage oder in einem Feld zum Selbstkopieren
+  const fallback = page.getByRole('textbox', { name: 'Bericht als Text' });
+  await expect(page.getByText('Bericht in die Zwischenablage kopiert.').or(fallback)).toBeVisible();
+  await page.getByRole('link', { name: 'Im Kampfrechner öffnen' }).click();
+  await expect(page).toHaveURL(/#calculator\/\d+$/);
+
+  // Gegner aus dem Bericht übernommen
+  await expect(page.getByRole('status').filter({ hasText: `Übernommen: Bericht über ${enemyName}` })).toBeVisible();
+  const enemyPanel = page.locator('.panel', { hasText: 'Gegner' }).first();
+  await expect(enemyPanel.getByRole('spinbutton').first()).toBeVisible();
+  const enemyShips = page.locator('table.calc-enemy-ships');
+  await expect(enemyShips.getByRole('spinbutton').first()).toHaveValue('12');
+  const defense = page.locator('table.calc-defense').getByRole('row').first();
+  await expect(defense).toContainText(/\d/);
+  const defenseBefore = await defense.innerText();
+
+  // Ohne eigene Schiffe noch kein Ergebnis; „+n“ macht den Sieg sicher
+  await expect(page.getByText('Wähle eigene Schiffe, um die Siegchance zu sehen.')).toBeVisible();
+  const fleet = page.locator('table.calc-fleet');
+  await fleet.getByRole('spinbutton').first().fill('1');
+  await expect(page.locator('.calc-verdict')).toContainText(/Kein Sieg möglich|Sieg unwahrscheinlich/);
+  await fleet.getByRole('button', { name: /weitere .* einplanen/ }).first().click();
+  await expect(page.locator('.calc-verdict')).toContainText('Sicherer Sieg · Siegchance 100 %');
+  await expect(fleet.getByText('sicher').first()).toBeVisible();
+  await expect(page.getByText('Mehr Schiffe als daheim – nur zum Ausprobieren.')).toBeVisible();
+  await expect(page.locator('table.calc-expected')).toContainText('Eroberte Quadranten');
+  await page.screenshot({ path: 'e2e-screenshots/60-kampfrechner.png', fullPage: true });
+
+  // Mehr Verteidigungsgürtel → höhere Verteidigung
+  await page.getByRole('spinbutton', { name: 'Verteidigungsgürtel (Stufe)' }).fill('5');
+  await expect(defense).not.toHaveText(defenseBefore);
+
+  // Gegner leeren und den angezeigten Berichtstext einfügen
+  await page.getByRole('button', { name: 'Gegner leeren' }).click();
+  await expect(enemyShips.getByRole('spinbutton').first()).toHaveValue('0');
+  await page.getByPlaceholder(/Bericht oder markierten Berichtstext/).fill(`Aufklärung bei ${enemyName}\n${reportText}`);
+  await page.getByRole('button', { name: 'Übernehmen' }).click();
+  await expect(page.getByRole('status')).toContainText('Aus dem Text übernommen: Rasse, Quadranten, Schiffe, Einrichtungen');
+  await expect(page.locator('.calc-fields select').first()).toHaveValue(enemyRace);
+  await expect(page.getByRole('spinbutton', { name: `Anzahl ${await page.locator('table.calc-enemy-ships td').first().innerText()}` })).toHaveValue('12');
+  await expect(page.getByRole('spinbutton', { name: 'Verteidigungsgürtel (Stufe)' })).toHaveValue('0');
+
+  // Austauschformat (z. B. aus dem Chat) einfügen
+  await page.getByRole('button', { name: 'Gegner leeren' }).click();
+  await page.getByPlaceholder(/Bericht oder markierten Berichtstext/).fill(`[12:00] Cap: schau mal [QR-INTEL v1 race=${enemyRace} q=77 b=scoutStation:7 s=${combat}:40 r=defenseBelt:2] danke`);
+  await page.getByRole('button', { name: 'Übernehmen' }).click();
+  await expect(page.getByRole('status')).toContainText('Übernommen: kopierter Bericht.');
+  await expect(enemyShips.getByRole('spinbutton').first()).toHaveValue('40');
+  await expect(page.getByRole('spinbutton', { name: 'Verteidigungsgürtel (Stufe)' })).toHaveValue('2');
+  await expect(page.getByRole('spinbutton', { name: 'Quadranten' })).toHaveValue('77');
+
+  // Unlesbares
+  await page.getByPlaceholder(/Bericht oder markierten Berichtstext/).fill('nur Gerede');
+  await page.getByRole('button', { name: 'Übernehmen' }).click();
+  await expect(page.getByRole('status')).toContainText('kein Aufklärungsbericht erkannt');
+
+  // Stand bleibt beim Reiterwechsel erhalten
+  await tab(page, 'Galaxie').click();
+  await tab(page, 'Kampfrechner').click();
+  await expect(enemyShips.getByRole('spinbutton').first()).toHaveValue('40');
+});

@@ -1,0 +1,279 @@
+/**
+ * Kampfrechner (Phase 42): Vorhersage eines Kampfs aus Profilen, ohne Spielstand und ohne Zufall.
+ * Nutzt dieselben Formeln wie `resolveBattle` (combat.ts).
+ */
+import { BUILDING_IDS, COMBAT_RANDOM_VARIANCE, RACE_IDS, RACES, RESEARCH_IDS, SHIP_TYPE_IDS, SHIPS, SIEGE_LOSS_FACTOR } from './constants';
+import {
+  getAttackMultiplier,
+  getDefenseMultiplier,
+  getDefensePower,
+  getFleetAttackPower,
+  settleBattle,
+  type BattleSettlement,
+} from './combat';
+import { getScoutStationBonus } from './modifiers';
+import type { BuildingId, CombatProfile, EmpireId, RaceId, ResearchId, ShipCounts, ShipTypeId, SiegeStatus, SpyIntel } from './types';
+
+// ---------------------------------------------------------------------------
+// Siegwahrscheinlichkeit
+// ---------------------------------------------------------------------------
+
+/** ∫ clamp(p + q·y, 0, 1) dy über [lo, hi] für q < 0 (exakt, stückweise linear). */
+function integrateClampedFalling(p: number, q: number, lo: number, hi: number): number {
+  const yOne = (1 - p) / q; // ab hier fällt der Wert unter 1
+  const yZero = -p / q; // ab hier ist er 0
+  let sum = 0;
+  const flatEnd = Math.min(hi, yOne);
+  if (flatEnd > lo) sum += flatEnd - lo;
+  const t0 = Math.max(lo, yOne);
+  const t1 = Math.min(hi, yZero);
+  if (t1 > t0) sum += p * (t1 - t0) + (q * (t1 * t1 - t0 * t0)) / 2;
+  return sum;
+}
+
+/**
+ * Wahrscheinlichkeit, dass `attack × X > defense × Y`, wobei X und Y unabhängig gleichverteilt
+ * auf [1 − variance, 1 + variance] sind – wie der Zufall in `resolveBattle`.
+ */
+export function getWinChance(attack: number, defense: number, variance = COMBAT_RANDOM_VARIANCE): number {
+  if (attack <= 0) return 0;
+  if (defense <= 0) return 1;
+  const lo = 1 - variance;
+  const hi = 1 + variance;
+  if (variance <= 0) return attack > defense ? 1 : 0;
+  if (attack * lo > defense * hi) return 1;
+  if (attack * hi <= defense * lo) return 0;
+  // P(X > r·Y) = 1/w ∫ clamp((hi − r·y)/w, 0, 1) dy, r = defense/attack, w = hi − lo
+  const w = hi - lo;
+  const r = defense / attack;
+  return Math.min(1, Math.max(0, integrateClampedFalling(hi / w, -r / w, lo, hi) / w));
+}
+
+// ---------------------------------------------------------------------------
+// Simulation
+// ---------------------------------------------------------------------------
+
+export interface CombatSimulation {
+  /** Kräfte ohne Zufall und ihre Spannen durch den Zufall */
+  attackPower: number;
+  attackMin: number;
+  attackMax: number;
+  defensePower: number;
+  defenseMin: number;
+  defenseMax: number;
+  /** Aufschlüsselung (Rohwerte vor Multiplikator) */
+  attackMultiplier: number;
+  defenseMultiplier: number;
+  defenseFromShips: number;
+  defenseFromQuadrants: number;
+  attackerScoutBonus: number;
+  defenderScoutBonus: number;
+  /** 0 … 1 */
+  winChance: number;
+  /** Ergebnis bei mittlerem Zufall (beide Faktoren 1) */
+  expected: BattleSettlement;
+  /** Je eigenem Kampfschiffstyp: so viele zusätzlich (zur Flotte) machen den Sieg sicher; 0 = schon sicher */
+  extraForSureWin: Partial<Record<ShipTypeId, number>>;
+}
+
+/** Kampfschiffe einer Rasse, die angreifen können. */
+function attackShipTypes(race: RaceId): ShipTypeId[] {
+  return SHIP_TYPE_IDS.filter((id) => SHIPS[id].race === race && SHIPS[id].kind === 'combat' && SHIPS[id].attack > 0);
+}
+
+/**
+ * Sagt einen Angriff mit `fleet` des Angreifers auf den Heimatsektor des Verteidigers voraus.
+ * `siege` ist der Angriffs-Status des Verteidigers (senkt nur seine Verluste und die Eroberung).
+ */
+export function simulateCombat(
+  attacker: CombatProfile,
+  defender: CombatProfile,
+  fleet: ShipCounts,
+  siege: SiegeStatus = 'white',
+  variance = COMBAT_RANDOM_VARIANCE,
+): CombatSimulation {
+  const lo = 1 - variance;
+  const hi = 1 + variance;
+  const attackPower = getFleetAttackPower(attacker, fleet);
+  const defensePower = getDefensePower(defender);
+  const defenseMultiplier = getDefenseMultiplier(defender);
+  let defenseFromShips = 0;
+  for (const id of SHIP_TYPE_IDS) defenseFromShips += (defender.ships[id] ?? 0) * SHIPS[id].defense;
+
+  const extraForSureWin: Partial<Record<ShipTypeId, number>> = {};
+  const needed = (defensePower * hi) / lo; // Angriff muss echt darüber liegen
+  for (const id of attackShipTypes(attacker.race)) {
+    const unit = getFleetAttackPower(attacker, { [id]: 1 });
+    if (attackPower * lo > defensePower * hi) {
+      extraForSureWin[id] = 0;
+      continue;
+    }
+    let n = Math.max(0, Math.floor((needed - attackPower) / unit) + 1);
+    // Rundungsfehler ausgleichen: kleinste Anzahl mit sicherem Sieg
+    while (n > 0 && (attackPower + (n - 1) * unit) * lo > defensePower * hi) n--;
+    while ((attackPower + n * unit) * lo <= defensePower * hi) n++;
+    extraForSureWin[id] = n;
+  }
+
+  return {
+    attackPower,
+    attackMin: attackPower * lo,
+    attackMax: attackPower * hi,
+    defensePower,
+    defenseMin: defensePower * lo,
+    defenseMax: defensePower * hi,
+    attackMultiplier: getAttackMultiplier(attacker),
+    defenseMultiplier,
+    defenseFromShips,
+    defenseFromQuadrants: defensePower / defenseMultiplier - defenseFromShips,
+    attackerScoutBonus: getScoutStationBonus(attacker),
+    defenderScoutBonus: getScoutStationBonus(defender),
+    winChance: getWinChance(attackPower, defensePower, variance),
+    expected: settleBattle(attacker, defender, fleet, attackPower, defensePower, SIEGE_LOSS_FACTOR[siege]),
+    extraForSureWin,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Austauschformat für Aufklärungsberichte
+// ---------------------------------------------------------------------------
+
+/** Kennung und Version des Austauschformats; ändert sich das Format, steigt die Version. */
+export const INTEL_CODE_TAG = 'QR-INTEL';
+export const INTEL_CODE_VERSION = 1;
+
+/** Aufklärungsdaten mit allem, was der Kampfrechner zum Gegner braucht. */
+export interface IntelSnapshot extends SpyIntel {
+  race: RaceId;
+  /** Tick des Berichts, falls bekannt */
+  tick?: number;
+  /** Ziel-Imperium, falls bekannt */
+  targetId?: EmpireId;
+}
+
+function pairs<K extends string>(ids: readonly K[], values: Partial<Record<K, number>>): string {
+  return ids
+    .filter((id) => (values[id] ?? 0) > 0)
+    .map((id) => `${id}:${values[id]}`)
+    .join(',');
+}
+
+/** Kompakter, sprachunabhängiger Textblock eines Aufklärungsberichts (eine Zeile, übersteht den Chat). */
+export function formatIntel(intel: IntelSnapshot): string {
+  const fields = [
+    `v${INTEL_CODE_VERSION}`,
+    `race=${intel.race}`,
+    ...(intel.targetId !== undefined ? [`target=${intel.targetId}`] : []),
+    ...(intel.tick !== undefined ? [`tick=${intel.tick}`] : []),
+    `q=${intel.quadrants}`,
+    `cr=${intel.resources.credits}`,
+    `ti=${intel.resources.titanium}`,
+    `b=${pairs(BUILDING_IDS, intel.buildings)}`,
+    `s=${pairs(SHIP_TYPE_IDS, intel.ships)}`,
+    `r=${pairs(RESEARCH_IDS, intel.research)}`,
+  ];
+  return `[${INTEL_CODE_TAG} ${fields.join(' ')}]`;
+}
+
+export type ParseIntelResult =
+  | { ok: true; intel: IntelSnapshot; /** unbekannte IDs (z. B. aus einer neueren Version), ignoriert */ unknown: string[] }
+  | { ok: false; reason: 'NOT_FOUND' | 'UNSUPPORTED_VERSION' | 'INVALID' };
+
+const MAX_COUNT = 1e12;
+
+function parseCount(text: string): number | null {
+  if (!/^\d{1,13}$/.test(text)) return null;
+  const n = Number(text);
+  return n <= MAX_COUNT ? n : null;
+}
+
+/** Liest Paare `id:zahl,…` in eine Liste bekannter IDs; Unbekanntes landet in `unknown`. */
+function parsePairs<K extends string>(text: string, ids: readonly K[], unknown: string[]): Partial<Record<K, number>> | null {
+  const result: Partial<Record<K, number>> = {};
+  if (text === '') return result;
+  for (const part of text.split(',')) {
+    const [id, value, ...rest] = part.split(':');
+    const n = value === undefined ? null : parseCount(value);
+    if (id === undefined || n === null || rest.length > 0) return null;
+    if ((ids as readonly string[]).includes(id)) result[id as K] = n;
+    else unknown.push(id);
+  }
+  return result;
+}
+
+/**
+ * Findet einen mit `formatIntel` erzeugten Block in beliebigem Text (z. B. aus dem Chat kopiert)
+ * und liest ihn ein. Fehlende Gebäude, Schiffe und Forschung zählen als 0.
+ */
+export function parseIntel(text: string): ParseIntelResult {
+  const match = new RegExp(`\\[\\s*${INTEL_CODE_TAG}\\s+([^\\]]*)\\]`).exec(text);
+  if (!match) return { ok: false, reason: 'NOT_FOUND' };
+  const fields = new Map<string, string>();
+  const tokens = match[1]!.trim().split(/\s+/);
+  const version = tokens.shift();
+  if (version !== `v${INTEL_CODE_VERSION}`) return { ok: false, reason: 'UNSUPPORTED_VERSION' };
+  for (const token of tokens) {
+    const eq = token.indexOf('=');
+    if (eq <= 0) return { ok: false, reason: 'INVALID' };
+    fields.set(token.slice(0, eq), token.slice(eq + 1));
+  }
+
+  const race = fields.get('race');
+  if (race === undefined || !(RACE_IDS as readonly string[]).includes(race)) return { ok: false, reason: 'INVALID' };
+  const quadrants = parseCount(fields.get('q') ?? '');
+  const credits = parseCount(fields.get('cr') ?? '0');
+  const titanium = parseCount(fields.get('ti') ?? '0');
+  if (quadrants === null || credits === null || titanium === null) return { ok: false, reason: 'INVALID' };
+
+  const unknown: string[] = [];
+  const b = parsePairs<BuildingId>(fields.get('b') ?? '', BUILDING_IDS, unknown);
+  const s = parsePairs<ShipTypeId>(fields.get('s') ?? '', SHIP_TYPE_IDS, unknown);
+  const r = parsePairs<ResearchId>(fields.get('r') ?? '', RESEARCH_IDS, unknown);
+  if (!b || !s || !r) return { ok: false, reason: 'INVALID' };
+
+  const buildings = Object.fromEntries(BUILDING_IDS.map((id) => [id, b[id] ?? 0])) as Record<BuildingId, number>;
+  const research = Object.fromEntries(RESEARCH_IDS.map((id) => [id, r[id] ?? 0])) as Record<ResearchId, number>;
+  const ships: ShipCounts = {};
+  for (const id of SHIP_TYPE_IDS) if ((s[id] ?? 0) > 0) ships[id] = s[id]!;
+
+  const intel: IntelSnapshot = { race: race as RaceId, quadrants, resources: { credits, titanium }, buildings, ships, research };
+  const tick = fields.get('tick');
+  if (tick !== undefined) {
+    const t = parseCount(tick);
+    if (t === null) return { ok: false, reason: 'INVALID' };
+    intel.tick = t;
+  }
+  const target = fields.get('target');
+  if (target !== undefined) {
+    if (!/^[A-Za-z0-9_-]{1,64}$/.test(target)) return { ok: false, reason: 'INVALID' };
+    intel.targetId = target;
+  }
+  return { ok: true, intel, unknown };
+}
+
+/** Kampfprofil aus Aufklärungsdaten (für den Rechner). */
+export function intelToProfile(intel: IntelSnapshot): CombatProfile {
+  return {
+    race: intel.race,
+    quadrants: intel.quadrants,
+    ships: { ...intel.ships },
+    buildings: { ...intel.buildings },
+    research: { ...intel.research },
+  };
+}
+
+/** Leeres Profil einer Rasse (Startwert für die manuelle Eingabe). */
+export function emptyCombatProfile(race: RaceId): CombatProfile {
+  return {
+    race,
+    quadrants: 0,
+    ships: {},
+    buildings: Object.fromEntries(BUILDING_IDS.map((id) => [id, 0])) as Record<BuildingId, number>,
+    research: Object.fromEntries(RESEARCH_IDS.map((id) => [id, 0])) as Record<ResearchId, number>,
+  };
+}
+
+/** Ob die Rasse existiert (für Eingaben von außen). */
+export function isRaceId(value: string): value is RaceId {
+  return Object.prototype.hasOwnProperty.call(RACES, value);
+}

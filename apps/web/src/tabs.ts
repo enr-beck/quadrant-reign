@@ -1,5 +1,5 @@
 /** Reiter des Spiels in der angezeigten Reihenfolge. */
-export const TAB_IDS = ['overview', 'quadrants', 'shipyard', 'research', 'market', 'galaxy', 'ranking', 'reports', 'chat', 'help', 'news', 'account', 'admin'] as const;
+export const TAB_IDS = ['overview', 'quadrants', 'shipyard', 'research', 'market', 'galaxy', 'calculator', 'ranking', 'reports', 'chat', 'help', 'news', 'account', 'admin'] as const;
 
 /** Reiter, die es nur in Online-Partien gibt */
 export const ONLINE_ONLY_TABS: readonly TabId[] = ['chat', 'account', 'admin'];
