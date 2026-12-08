@@ -118,6 +118,12 @@ input:focus, select:focus, button:focus-visible { outline: 1px solid var(--accen
 .tabs .spacer { flex: 1; }
 .tab-list { display: flex; gap: 0.25rem; flex-wrap: wrap; }
 .content { padding-top: 1rem; }
+/* Desktop: Statuszeile und Menü bleiben beim Scrollen oben (unter einem eventuellen Update-Banner).
+   Der Hintergrund ist derselbe feste Verlauf wie die Seite, damit die Leiste nahtlos aussieht. */
+@media (min-width: 721px) and (min-height: 500px) {
+  .app-head { position: sticky; top: var(--banner-height, 0px); z-index: 15; background: radial-gradient(ellipse at top, var(--bg-top) 0%, var(--bg) 60%) fixed; }
+  html { scroll-padding-top: calc(var(--app-head-height, 0px) + var(--banner-height, 0px) + 0.5rem); }
+}
 
 .grid { display: grid; gap: 1rem; }
 .grid.two { grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); }

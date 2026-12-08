@@ -4,6 +4,7 @@ import { FeedbackButton } from './components/FeedbackDialog';
 import { SettingsMenu } from './components/SettingsMenu';
 import { StatusBar } from './components/StatusBar';
 import { UpdateBanner } from './components/UpdateBanner';
+import { useHeightVar } from './components/useHeightVar';
 import { feedbackContext, sendFeedbackOnce, type FeedbackDraft } from './game/feedback';
 import { defaultServerUrl, serverSelectionEnabled } from './game/online';
 import { useAway } from './game/useAway';
@@ -125,7 +126,10 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
   // Auf schmalen Bildschirmen scrollt die Tab-Leiste seitlich: den offenen Reiter sichtbar halten,
   // auch nach Direktaufruf oder Zurück-Taste. Nur die Leiste scrollt, nicht die Seite.
   const tabListRef = useRef<HTMLDivElement>(null);
+  // Statuszeile und Menü sind auf dem Desktop oben fixiert; ihre Höhe hält Sprungziele darunter sichtbar
+  const headRef = useRef<HTMLDivElement>(null);
   const inGame = game !== null && !showGameplay;
+  useHeightVar(headRef, '--app-head-height', inGame);
   useEffect(() => {
     const list = tabListRef.current;
     const active = list?.querySelector<HTMLElement>('[aria-current="page"]');
@@ -214,85 +218,87 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
 
   return (
     <div className="app">
-      <header className="top">
-        <span className="logo small">QUADRANT REIGN</span>
-        <StatusBar game={game} />
-      </header>
-      <nav className="tabs" aria-label={m.app.tabsLabel}>
-        <div className="tab-list" ref={tabListRef}>
-          {tabs.map((t) => (
-            <button
-              key={t.id}
-              className={t.id === current ? 'active' : undefined}
-              aria-current={t.id === current ? 'page' : undefined}
-              title={t.id === 'chat' && chatUnread > 0 ? m.chat.unreadHint(fmt(chatUnread)) : undefined}
-              onClick={() => navigate(t.id)}
-            >
-              {m.app.tabs[t.id]}
-              {t.id === 'news' && hasUnseenNews(newsSeen) && (
-                <span className="badge" title={m.news.newHint} aria-hidden="true">
-                  {m.news.newBadge}
-                </span>
+      <div className="app-head" ref={headRef}>
+        <header className="top">
+          <span className="logo small">QUADRANT REIGN</span>
+          <StatusBar game={game} />
+        </header>
+        <nav className="tabs" aria-label={m.app.tabsLabel}>
+          <div className="tab-list" ref={tabListRef}>
+            {tabs.map((t) => (
+              <button
+                key={t.id}
+                className={t.id === current ? 'active' : undefined}
+                aria-current={t.id === current ? 'page' : undefined}
+                title={t.id === 'chat' && chatUnread > 0 ? m.chat.unreadHint(fmt(chatUnread)) : undefined}
+                onClick={() => navigate(t.id)}
+              >
+                {m.app.tabs[t.id]}
+                {t.id === 'news' && hasUnseenNews(newsSeen) && (
+                  <span className="badge" title={m.news.newHint} aria-hidden="true">
+                    {m.news.newBadge}
+                  </span>
+                )}
+                {t.id === 'admin' && feedbackUnread > 0 && (
+                  <span className="badge" title={m.adminFeedback.unread(fmt(feedbackUnread))} aria-hidden="true">
+                    {fmt(feedbackUnread)}
+                  </span>
+                )}
+                {t.id === 'admin' && reportsOpen > 0 && (
+                  <span className="badge" title={m.adminChatReports.open(fmt(reportsOpen))} aria-hidden="true">
+                    {fmt(reportsOpen)}
+                  </span>
+                )}
+                {t.id === 'chat' && chatUnread > 0 && current !== 'chat' && (
+                  <span className="badge" aria-hidden="true">
+                    {fmt(chatUnread)}
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+          <span className="spacer" />
+          {settingsMenu}
+          {feedbackButton}
+          {game.online ? (
+            <>
+              <button
+                className="danger"
+                onClick={() => {
+                  clear();
+                  online.leave();
+                }}
+              >
+                {m.app.leave}
+              </button>
+              {online.state.username && (
+                <button
+                  className="danger"
+                  title={m.app.logoutTitle(online.state.username)}
+                  onClick={() => {
+                    clear();
+                    setLoggedOut(true);
+                    online.logout();
+                  }}
+                >
+                  {m.app.logout}
+                </button>
               )}
-              {t.id === 'admin' && feedbackUnread > 0 && (
-                <span className="badge" title={m.adminFeedback.unread(fmt(feedbackUnread))} aria-hidden="true">
-                  {fmt(feedbackUnread)}
-                </span>
-              )}
-              {t.id === 'admin' && reportsOpen > 0 && (
-                <span className="badge" title={m.adminChatReports.open(fmt(reportsOpen))} aria-hidden="true">
-                  {fmt(reportsOpen)}
-                </span>
-              )}
-              {t.id === 'chat' && chatUnread > 0 && current !== 'chat' && (
-                <span className="badge" aria-hidden="true">
-                  {fmt(chatUnread)}
-                </span>
-              )}
-            </button>
-          ))}
-        </div>
-        <span className="spacer" />
-        {settingsMenu}
-        {feedbackButton}
-        {game.online ? (
-          <>
+            </>
+          ) : (
             <button
               className="danger"
               onClick={() => {
+                if (!window.confirm(m.app.confirmNewGame)) return;
                 clear();
-                online.leave();
+                local.abandonGame();
               }}
             >
-              {m.app.leave}
+              {m.app.newGame}
             </button>
-            {online.state.username && (
-              <button
-                className="danger"
-                title={m.app.logoutTitle(online.state.username)}
-                onClick={() => {
-                  clear();
-                  setLoggedOut(true);
-                  online.logout();
-                }}
-              >
-                {m.app.logout}
-              </button>
-            )}
-          </>
-        ) : (
-          <button
-            className="danger"
-            onClick={() => {
-              if (!window.confirm(m.app.confirmNewGame)) return;
-              clear();
-              local.abandonGame();
-            }}
-          >
-            {m.app.newGame}
-          </button>
-        )}
-      </nav>
+          )}
+        </nav>
+      </div>
       <main className="content">
         {away.summary && <AwayPanel summary={away.summary} view={game.view} navigate={navigate} onDismiss={away.dismiss} />}
         <View game={game} navigate={navigate} sub={current === tab ? sub : undefined} />

@@ -92,6 +92,30 @@ test('Hilfe-Thema über die Adresse, auch über die alte Sprungmarke', async ({ 
   await expect(page.locator('#help-combat')).toBeInViewport();
 });
 
+test('Desktop: Statuszeile und Menü bleiben beim Scrollen oben, Sprungziele liegen darunter', async ({ page }) => {
+  await freshStart(page);
+  await startGame(page);
+  await tab(page, 'Hilfe').click();
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(500);
+  const head = page.locator('.app-head');
+  await expect(page.locator('.statusbar')).toBeInViewport();
+  await expect(tab(page, 'Markt')).toBeInViewport();
+  expect((await head.boundingBox())!.y).toBeLessThanOrEqual(1);
+
+  // Sprungziel nicht unter der fixierten Leiste
+  await page.goto('/#help/combat');
+  await expect(page.locator('#help-combat')).toBeInViewport();
+  const headBottom = await head.evaluate((el) => el.getBoundingClientRect().bottom);
+  const topicTop = await page.locator('#help-combat').evaluate((el) => el.getBoundingClientRect().top);
+  expect(topicTop).toBeGreaterThanOrEqual(headBottom - 1);
+
+  // Menü bleibt bedienbar
+  await tab(page, 'Markt').click();
+  await expect(tab(page, 'Markt')).toHaveAttribute('aria-current', 'page');
+  await page.screenshot({ path: 'e2e-screenshots/52-fixierte-kopfzeile.png' });
+});
+
 test('Anleitung: „Zurück zum Spiel“ führt in den zuletzt offenen Reiter', async ({ page }) => {
   await freshStart(page);
   await startGame(page);

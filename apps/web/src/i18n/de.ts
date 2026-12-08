@@ -1148,6 +1148,12 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.41.2': {
+        title: 'Menü bleibt oben',
+        items: [
+          changed('Am Computer bleiben Statuszeile und Menü beim Scrollen oben am Bildschirm. Auf dem Smartphone scrollen sie wie bisher mit, damit mehr Platz für den Inhalt bleibt.'),
+        ],
+      },
       '0.41.1': {
         title: 'Breitere Zahlenfelder',
         items: [

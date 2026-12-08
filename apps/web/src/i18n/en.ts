@@ -1110,6 +1110,12 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.41.2': {
+        title: 'Menu stays on top',
+        items: [
+          changed('On a computer, the status bar and the menu stay at the top of the screen while scrolling. On a phone they scroll away as before, leaving more room for the content.'),
+        ],
+      },
       '0.41.1': {
         title: 'Wider number fields',
         items: [

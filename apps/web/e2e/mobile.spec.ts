@@ -411,6 +411,13 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await expect(page.getByRole('button', { name: 'Schutz jetzt beenden' })).toHaveCount(0);
     });
 
+    test('Kopfzeile scrollt auf dem Smartphone mit (nur auf dem Desktop fixiert)', async ({ page }) => {
+      await startGame(page);
+      await tab(page, 'Hilfe').tap();
+      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+      await expect(page.locator('.statusbar')).not.toBeInViewport();
+    });
+
     test('alle Ansichten passen auf den Bildschirm', async ({ page }) => {
       await startGame(page);
       // Anfängerschutz ablaufen lassen, damit die Galaxie Ziele und ein Angriffsformular zeigt
