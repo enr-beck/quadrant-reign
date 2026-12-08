@@ -483,7 +483,7 @@ Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer
 
 **K. Spieler-Feedback (Stand 2026-12-07, aus `npm run feedback -- all`)**
 - [x] **Fehler: Tutorial-Auftrag „Baue 15 Weltraumhäfen“ zählt die Starthäfen mit** (Feedback #2, #3) → umgesetzt in Phase 38 (0.38.0). `MISSIONS[0]` (`buildSpaceports`, `count: 15`) vergleicht mit dem Bestand, `STARTING_BUILDINGS.spaceport` ist aber schon 10 – es sind nur 5 zu bauen. Optionen: Ziel als „n weitere“ formulieren (Stand beim Start des Auftrags merken) oder Zielwert und Text anpassen. Gleiches für andere `buildings`-/`quadrants`-Ziele mit Startbestand prüfen (Minen: 5, Quadranten: 50). Unit-Test dazu.
-- [ ] **Spionage: Schiffe für eine Mission wählen** (Feedback #5). Hat eine Rasse mehrere Spionageschiffe mit Spionageangriff, soll man wählen können, welche (und wie viele je Typ) man schickt. Heute nimmt `getSpyShipType` immer das mit dem höchsten Spionageangriff. Braucht Aktions-/Protokolländerung, Validierung, Tests und eine Formularanpassung.
+- [ ] **Spionage: Schiffe für eine Mission wählen** (Feedback #5, erneut gewünscht als lokal #10 am 2026-12-07: „alle Sondentypen zur Auswahl wie beim Angriff“). Hat eine Rasse mehrere Spionageschiffe mit Spionageangriff, soll man wählen können, welche (und wie viele je Typ) man schickt. Heute nimmt `getSpyShipType` immer das mit dem höchsten Spionageangriff. Braucht Aktions-/Protokolländerung, Validierung, Tests und eine Formularanpassung.
 - [x] **KI-Aggressivität prüfen** (Feedback #4, „Bots sind sehr aggressiv“, gemeldet bei Tick 7) → umgesetzt in Phase 38 (0.38.0): Messung per Simulation, Angriffs-Status, gezieltere KI-Spionage. Angriffshäufigkeit der KI messen (z. B. Simulation über einige hundert Ticks), mit Anfängerschutz und Flugzeit seit Phase 32 abgleichen; ggf. `AI_ATTACK_FLEET_SHARE`, Angriffsschwelle oder Abstand zwischen KI-Angriffen anpassen.
 - [ ] **Besprechen: abgewehrte Spionage – Anzahl der Spione anzeigen?** (Feedback #6). Soll das Opfer bei abgewehrter Spionage sehen, wie viele Spione geschickt und/oder getötet wurden? Abwägen: mehr Information für den Verteidiger vs. Geheimhaltung des Angreifers; Daten (`spiesSent`, `spiesLost`) liegen im `SpyReport` schon vor.
 - Feedback #1 war ein Test, keine Aufgabe.
@@ -500,6 +500,21 @@ Schon umgesetzt (nach 0.37.0, ohne eigene Phase): Docks baut die KI nur bei knap
 - ~~**Raumhäfen ↔ Minen nach Titanium-Vorrat verschieben**~~ → ersetzt durch Phase 41 (Verschiebung nach Titaniumpreis und eigenem Gleichgewichtspreis statt nach Vorrat, per Simulation geprüft).
 - **Konstruktionshallen nach Schiffsausgaben bewerten (eher Balancing-Frage):** Eine Halle spart 2,5 % / (Quadranten / 100) der Schiffskosten. Mit wachsendem Reich bringt jede einzelne Halle also weniger. Grob überschlagen (KI-Mix, 50 % Schiffsbudget) spart eine Halle etwa 75 Credits je Tick plus etwas Titanium, ein Raumhafen auf demselben Quadranten bringt 200 Credits je Tick. Erst per Simulation prüfen; falls sich das bestätigt, eher den Hallen-Bonus im Balancing anpassen als die KI-Logik.
 - **Späher-Stationen nach Bedrohung (niedrige Priorität):** mehr Stationen, wenn die KI angegriffen wird oder Angriffe plant. Wahrscheinlich wenig Nutzen: Der Bonus wirkt ohnehin im Angriff und in der Verteidigung, der Bau dauert Ticks und der Bonus hängt vom Anteil ab.
+
+**N. Spieler-Feedback (Stand 2026-12-08)**
+Quellen: lokale Datenbank (`npm run feedback -- all`, „lokal #“) und Live-Server (Hetzner, „live #“; eigene Nummerierung). Lokal #9 („Alle“-Button für Sonden) ist mit 0.40.1 erledigt.
+- [ ] **Gemeinsame Bau-Warteschlange** (live #1, #2, #3): Alles, was man einreiht (Forschung, Quadranten, Gebäude, Schiffe), landet in einer globalen Liste, die der Spieler umsortieren kann. Zusätzlich ein Schalter: Reihenfolge streng einhalten oder immer den ersten Eintrag bauen, für den Ressourcen, Kapazität und freie Quadranten reichen. Großer Umbau von `queues.ts`, Aktionen und Protokoll; eigene Phase.
+- [ ] **Quadranten per Expedition statt Kauf** (lokal #8): Spezialschiffe auf Expedition schicken, sie kehren nicht zurück; die gewonnenen Quadranten hängen von der Schiffszahl und einer zufälligen Varianz (Seeded-PRNG) ab. Ersetzt oder ergänzt den Kauf – Spielregel-Entscheidung, Balancing per Simulation.
+- [ ] **Angriffsschutz nur nach unten** (lokal #11, Balancing): Kleinere dürfen Größere immer angreifen; heute gilt der Korridor `SIZE_CORRIDOR_MIN`–`SIZE_CORRIDOR_MAX` (0,5–2) in beide Richtungen. Ziel: niemand soll sich über Punkte in eine sichere Zone bringen. Schutzregel in `protection.ts`, braucht Tests; Wirkung auf KI und Spionage mitbedenken.
+- [ ] **Rassenboni für Angriff/Verteidigung in die Schiffswerte verlegen** (live #7): Da jede Rasse eigene Schiffe hat, sind Kampfboni doppelt; stattdessen die Schiffswerte anpassen. Ändert Anzeige, Doku (`npm run docs`) und Balancing.
+- [ ] **Schiffe entlassen** (live #8): Kampf- und Spionageschiffe abbauen können, ähnlich wie „Abreißen“ bei Gebäuden. Neue Aktion mit Validierung und Tests.
+- [ ] **Quadrantenzahl in Galaxie und Rangliste** (live #9): Spielregel-Entscheidung, weil die Quadrantenzahl fremder Imperien heute nicht zur Spielersicht gehört (siehe H).
+- [ ] **Tutorial-Auftrag Verteidigung** (lokal #7): Ein Auftrag, einen bestimmten Verteidigungswert für Kampf und Spionage aufzubauen; heute gibt es in `MISSIONS` keinen.
+- [ ] **Verständlichkeit für neue Spieler** (live #4, #5, #6, Rückmeldungen eines Mitspielers):
+  - Man merkt nicht, wenn man angegriffen wurde; unklar, wie man sich wehrt, ohne viel Text zu lesen, und wozu der Punkt „Verteidigung“ dient.
+  - Unklar, woher „Leveling / Bias“ kommt und wie es wirkt.
+  - Unklar, ob der Markt nur lokal für einen Spieler gilt.
+  - Mögliche Antworten: deutlicher Hinweis bei Angriffen (Statusleiste, Kommandozentrale), kurze Hilfe direkt an den Begriffen.
 
 **Wartung & Betrieb (offen, Stand 2026-12-05)**
 - ~~**GitHub Actions anheben**~~ → erledigt 2026-12-05: checkout@v7, setup-node@v7, configure-pages@v6, upload-pages-artifact@v5, deploy-pages@v5 (jeweils neueste Hauptversion laut GitHub-Releases).
