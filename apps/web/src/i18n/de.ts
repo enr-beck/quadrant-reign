@@ -1299,6 +1299,12 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.56.1': {
+        title: 'Preise im Forschungsbaum',
+        items: [
+          added('Der Forschungsbaum zeigt bei jeder Forschung, was die nächste Stufe kostet – rot, wenn deine Credits nicht reichen.'),
+        ],
+      },
       '0.56.0': {
         title: 'Mehrere Aufträge gleichzeitig, Statistik',
         items: [

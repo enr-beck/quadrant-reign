@@ -4,6 +4,11 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.56.1] - 2026-12-09
+
+### Added
+- **Research tree shows prices**: every node shows the cost of its next level below the level (red when the credits are short, like in the table), "Max level" once maxed. Locked research shows its price too. Client only.
+
 ## [0.56.0] - 2026-12-09
 
 ### Added

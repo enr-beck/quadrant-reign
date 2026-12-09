@@ -1261,6 +1261,12 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.56.1': {
+        title: 'Prices in the research tree',
+        items: [
+          added('The research tree shows what the next level of each research costs – in red when your credits are short.'),
+        ],
+      },
       '0.56.0': {
         title: 'Several missions at once, statistics',
         items: [

@@ -216,6 +216,9 @@ function ResearchTree({ game }: { game: GameApi }) {
                   >
                     <span className="research-node-name">{m.research[id].name}</span>
                     <span className="research-node-level">{t.levelOf(fmt(e.research[id]), fmt(RESEARCH[id].maxLevel))}</span>
+                    <span className="research-node-cost">
+                      {state === 'maxed' ? t.maxed : <Cost cost={{ credits: getResearchCost(e, id), titanium: 0 }} available={e.resources} />}
+                    </span>
                   </button>
                 );
               })}
