@@ -741,7 +741,7 @@ export const en: Messages = {
           `Losses: the winner loses ${v.winnerLoss} × (loser's power / own power) of its combat ships – the clearer the victory, the fewer. The loser loses ${v.loserLoss} × power ratio, at most ${v.loserMax} (ratio up to ${v.loserCap}). Race, reinforced shields and the opponent's bonus on enemy losses apply on top; for the defender also attack status, size protection and underground hangars.`,
           `Size protection: if the attacker has more points, the defender loses only (defender points / attacker points)^${v.sizeExponent} of the usual ships and quadrants. Conquest: (${v.conquestRate} + ${v.invasionPerLevel} × invasion doctrine) × (1 + race) of the target's quadrants, at most ${v.conquestCap} of your own.`,
           `Espionage: success chance = spy attack / (spy attack + spy defense), between ${v.spyMin} and ${v.spyMax}. Spy attack = sum of the ships sent × (1 + race) × (1 + cloaking fields) × mission factor (recon 1, theft ${v.missionTheft}, sabotage ${v.missionSabotage}). Spy defense = (quadrants × ${v.spyBaseDefense} + spy defense of all ships at home) × (1 + race) × (1 + defense grid). Losses: ${v.spyLossFail} of the spies on failure, ${v.spyLossSuccess} on success, changed by race and research.`,
-          'The success chance of espionage is not a chance to win a battle. The combat calculator (#calculator) predicts whether an attack succeeds. ⓘ next to a ship name in the shipyard shows the effective values of your ships.',
+          'The success chance of espionage is not a chance to win a battle. The combat calculator (#calculator) predicts whether an attack succeeds. The shipyard shows the effective values of your ships; hover over or tap a value to see where it comes from.',
         ],
       },
       quests: {
@@ -903,9 +903,9 @@ export const en: Messages = {
     dismissNote: 'Dismissing gives up ships in the home sector only and refunds nothing; the capacity is freed at once.',
     statsInfoLabel: 'What do attack and defense do?',
     statsInfo:
-      'Attack only counts for ships you send out as a fleet. Defense counts for all combat ships in the home sector when you are attacked – fleets under way do not defend. For spy ships the same applies to spy attack (missions) and spy defense (at home). The table shows base values; race, research and scout stations are added on top. ⓘ next to a ship name shows its effective values and where they come from.',
+      'Attack only counts for ships you send out as a fleet. Defense counts for all combat ships in the home sector when you are attacked – fleets under way do not defend. For spy ships the same applies to spy attack (missions) and spy defense (at home). The table shows the final values including race, research and scout stations. Hover over or tap a value to see where it comes from.',
     breakdown: {
-      label: (ship: string) => `Effective values: ${ship}`,
+      valueLabel: (what: string, ship: string, value: N) => `${what} ${ship}: ${value} – show breakdown`,
       stats: { attack: 'Attack', defense: 'Defense', spyAttack: 'Spy attack', spyDefense: 'Spy defense' },
       cost: 'Cost',
       buildTime: 'Build time',
@@ -1374,6 +1374,13 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.60.4': {
+        title: 'Ship values explain themselves',
+        items: [
+          changed('Shipyard: instead of the ⓘ next to the ship name, every value explains itself. Hover over it or tap it: the tooltip shows the base value, the bonuses and the final value. Values with a bonus have a dotted underline.'),
+          changed('Attack, defense and spy values in the shipyard now show the final value with all bonuses, like cost and build time already did.'),
+        ],
+      },
       '0.60.3': {
         title: 'Notifications in the background',
         items: [

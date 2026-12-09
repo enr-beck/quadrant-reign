@@ -785,7 +785,7 @@ export const de = {
           `Verluste: Der Sieger verliert ${v.winnerLoss} × (Kraft des Verlierers / eigene Kraft) seiner Kampfschiffe – je klarer der Sieg, desto weniger. Der Verlierer verliert ${v.loserLoss} × Kräfteverhältnis, höchstens ${v.loserMax} (Verhältnis bis ${v.loserCap}). Darauf wirken Rasse, Verstärkte Schilde und der Bonus des Gegners auf gegnerische Verluste; beim Verteidiger zusätzlich Angriffs-Status, Größenschutz und Untergrundhangars.`,
           `Größenschutz: Hat der Angreifer mehr Punkte, verliert der Verteidiger nur (Punkte Verteidiger / Punkte Angreifer)^${v.sizeExponent} der üblichen Schiffe und Quadranten. Eroberung: (${v.conquestRate} + ${v.invasionPerLevel} × Invasionsdoktrin) × (1 + Rasse) der Quadranten des Ziels, höchstens ${v.conquestCap} der eigenen.`,
           `Spionage: Erfolgschance = Spionageangriff / (Spionageangriff + Spionageabwehr), zwischen ${v.spyMin} und ${v.spyMax}. Spionageangriff = Summe der geschickten Schiffe × (1 + Rasse) × (1 + Tarnfelder) × Missionsfaktor (Aufklärung 1, Raub ${v.missionTheft}, Sabotage ${v.missionSabotage}). Spionageabwehr = (Quadranten × ${v.spyBaseDefense} + Spionageabwehr aller Schiffe daheim) × (1 + Rasse) × (1 + Abwehrnetz). Verluste: ${v.spyLossFail} der Spione bei Misserfolg, ${v.spyLossSuccess} bei Erfolg, verändert durch Rasse und Forschung.`,
-          'Die Erfolgschance der Spionage ist keine Siegchance im Kampf. Ob ein Angriff gelingt, sagt der Kampfrechner (#calculator) voraus. Die effektiven Werte deiner Schiffe zeigt ⓘ am Schiffsnamen in der Werft.',
+          'Die Erfolgschance der Spionage ist keine Siegchance im Kampf. Ob ein Angriff gelingt, sagt der Kampfrechner (#calculator) voraus. Die Werft zeigt die effektiven Werte deiner Schiffe; fahre über einen Wert oder tippe ihn an, um zu sehen, woher er kommt.',
         ],
       },
       quests: {
@@ -947,9 +947,9 @@ export const de = {
     dismissNote: 'Entlassen gibt nur Schiffe im Heimatsektor auf und erstattet nichts; die Kapazität wird sofort frei.',
     statsInfoLabel: 'Wozu Angriff und Verteidigung?',
     statsInfo:
-      'Angriff zählt nur für Schiffe, die du als Flotte losschickst. Verteidigung zählt für alle Kampfschiffe, die bei einem Angriff im Heimatsektor stehen – Flotten unterwegs verteidigen nicht. Bei Spionageschiffen gilt dasselbe für Spionageangriff (Missionen) und Spionageabwehr (daheim). Die Tabelle zeigt Grundwerte; Rasse, Forschung und Späher-Stationen kommen hinzu. ⓘ am Schiffsnamen zeigt die effektiven Werte und woher sie kommen.',
+      'Angriff zählt nur für Schiffe, die du als Flotte losschickst. Verteidigung zählt für alle Kampfschiffe, die bei einem Angriff im Heimatsektor stehen – Flotten unterwegs verteidigen nicht. Bei Spionageschiffen gilt dasselbe für Spionageangriff (Missionen) und Spionageabwehr (daheim). Die Tabelle zeigt die endgültigen Werte mit Rasse, Forschung und Späher-Stationen. Fahre über einen Wert oder tippe ihn an, um zu sehen, woher er kommt.',
     breakdown: {
-      label: (ship: string) => `Effektive Werte: ${ship}`,
+      valueLabel: (what: string, ship: string, value: N) => `${what} ${ship}: ${value} – Herkunft anzeigen`,
       stats: { attack: 'Angriff', defense: 'Verteidigung', spyAttack: 'Spionageangriff', spyDefense: 'Spionageabwehr' },
       cost: 'Kosten',
       buildTime: 'Bauzeit',
@@ -1418,6 +1418,13 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.60.4': {
+        title: 'Schiffswerte erklären sich selbst',
+        items: [
+          changed('Werft: Statt des ⓘ am Schiffsnamen erklärt jeder Wert sich selbst. Fahre mit der Maus darüber oder tippe ihn an: Der Hinweis zeigt Grundwert, Boni und endgültigen Wert. Gepunktet unterstrichen sind Werte, auf die ein Bonus wirkt.'),
+          changed('Angriff, Verteidigung und Spionagewerte in der Werft zeigen jetzt den endgültigen Wert mit allen Boni, wie schon Kosten und Bauzeit.'),
+        ],
+      },
       '0.60.3': {
         title: 'Benachrichtigungen im Hintergrund',
         items: [

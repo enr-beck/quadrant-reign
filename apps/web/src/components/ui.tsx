@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode, type Ref } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
 import { getMaxCount, type CountedAction, type PlayerAction, type Resources } from '@quadrant-reign/game-core';
 import type { GameApi } from '../game/useGame';
 import { reasonText } from '../game/text';
@@ -189,5 +189,81 @@ export function InfoButton({ label, children }: { label: string; children: React
         </span>
       )}
     </>
+  );
+}
+
+/**
+ * Wert mit Erklärung (0.60.4): Der Wert ist ein unauffälliger Knopf; Überfahren mit der Maus, Antippen oder Enter
+ * öffnet einen Tooltip darunter. Antippen bzw. Klick hält ihn offen, bis man erneut tippt oder Escape drückt.
+ * `marked` unterstreicht den Wert gepunktet (z. B. wenn ein Bonus wirkt).
+ * Der Tooltip liegt fest am Bildschirm (position: fixed), weil Panels und Tabellen seitlich scrollen und ihn sonst
+ * abschneiden würden; er bleibt mit Abstand `TIP_MARGIN` im sichtbaren Bereich.
+ */
+const TIP_MARGIN = 8;
+
+/** Lage des Tooltips: unter dem Wert, rechtsbündig, aber nie über den Bildschirmrand. */
+export function tipPosition(anchor: { left: number; right: number; bottom: number; top: number }, size: { width: number; height: number }, viewport: { width: number; height: number }) {
+  const left = Math.max(TIP_MARGIN, Math.min(anchor.right - size.width, viewport.width - size.width - TIP_MARGIN));
+  const below = anchor.bottom + TIP_MARGIN / 2;
+  // Passt er unten nicht mehr hin, über den Wert
+  const top = below + size.height > viewport.height - TIP_MARGIN && anchor.top - size.height - TIP_MARGIN / 2 >= TIP_MARGIN ? anchor.top - size.height - TIP_MARGIN / 2 : below;
+  return { left, top };
+}
+
+export function ValueTip({ label, marked, children, tip }: { label: string; marked?: boolean; children: ReactNode; tip: ReactNode }) {
+  const [hover, setHover] = useState(false);
+  const [pinned, setPinned] = useState(false);
+  const id = useId();
+  const open = hover || pinned;
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const popRef = useRef<HTMLSpanElement>(null);
+  const [style, setStyle] = useState<CSSProperties>({ visibility: 'hidden' });
+  useLayoutEffect(() => {
+    if (!open) return;
+    const place = () => {
+      const button = buttonRef.current;
+      const pop = popRef.current;
+      if (!button || !pop) return;
+      const { left, top } = tipPosition(button.getBoundingClientRect(), pop.getBoundingClientRect(), { width: window.innerWidth, height: window.innerHeight });
+      setStyle({ left, top });
+    };
+    place();
+    window.addEventListener('scroll', place, true);
+    window.addEventListener('resize', place);
+    return () => {
+      window.removeEventListener('scroll', place, true);
+      window.removeEventListener('resize', place);
+      setStyle({ visibility: 'hidden' });
+    };
+  }, [open]);
+  return (
+    <span className="value-tip">
+      <button
+        ref={buttonRef}
+        type="button"
+        className={marked ? 'value-tip-button marked' : 'value-tip-button'}
+        aria-label={label}
+        aria-expanded={open}
+        aria-describedby={open ? id : undefined}
+        onClick={() => setPinned((p) => !p)}
+        // Nur echte Maus: Touch löst ebenfalls pointerenter aus und würde den Tooltip nie wieder schließen
+        onPointerEnter={(e) => e.pointerType === 'mouse' && setHover(true)}
+        onPointerLeave={(e) => e.pointerType === 'mouse' && setHover(false)}
+        onBlur={() => setPinned(false)}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') {
+            setPinned(false);
+            setHover(false);
+          }
+        }}
+      >
+        {children}
+      </button>
+      {open && (
+        <span id={id} ref={popRef} className="value-tip-pop" role="tooltip" style={style}>
+          {tip}
+        </span>
+      )}
+    </span>
   );
 }

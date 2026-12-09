@@ -198,6 +198,13 @@ button.icon { min-width: 2.2rem; padding-left: 0.4rem; padding-right: 0.4rem; }
 button.info-button { min-width: 40px; min-height: 40px; padding: 0 0.3rem; vertical-align: middle; }
 .info-text { display: block; margin-top: 0.4rem; padding: 0.5rem 0.7rem; border-left: 3px solid var(--accent); background: var(--highlight-row); color: var(--text); font-size: 0.95rem; }
 .info-text .line { display: block; }
+/* Wert mit Tooltip (Werft, 0.60.4): sieht aus wie Text, gepunktet unterstrichen, wenn ein Bonus wirkt */
+.value-tip-button { background: none; border: 0; padding: 0; color: inherit; font: inherit; text-align: inherit; cursor: help; }
+.value-tip-button.marked { text-decoration: underline dotted; text-underline-offset: 3px; }
+.value-tip-button:hover, .value-tip-button[aria-expanded='true'] { color: var(--accent); }
+.value-tip-pop { position: fixed; z-index: 50; max-width: min(24rem, calc(100vw - 16px)); padding: 0.5rem 0.7rem; border: 1px solid var(--control-border); border-left: 3px solid var(--accent); border-radius: 3px; background: var(--bg-panel); color: var(--text); box-shadow: 0 8px 24px var(--shadow); font-size: 0.95rem; text-align: left; white-space: normal; font-weight: normal; }
+.value-tip-pop .line { display: block; }
+.value-tip-pop .line + .line { margin-top: 0.3rem; }
 .events .tick { color: var(--dim); display: inline-block; min-width: 3.2rem; }
 /* Über die Adresse verlinktes Ereignis (#reports/<id>) */
 .events li[aria-current] { background: var(--highlight-row); }

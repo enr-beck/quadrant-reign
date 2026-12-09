@@ -14,9 +14,10 @@ import {
 } from '@quadrant-reign/game-core';
 import { InProgress } from '../components/InProgress';
 import { QueuePanel } from '../components/QueuePanel';
-import { ActionButton, CountInput, Cost, InfoButton, Meter, Panel } from '../components/ui';
+import { ActionButton, CountInput, Cost, InfoButton, Meter, Panel, ValueTip } from '../components/ui';
 import type { GameApi } from '../game/useGame';
 import { reasonText } from '../game/text';
+import type { I18n } from '../i18n/i18n';
 import { useI18n } from '../i18n/I18nContext';
 
 /** Werte, die je Schiffsart gezeigt werden: Kampfschiffe kämpfen, Spionageschiffe spionieren. */
@@ -73,23 +74,37 @@ export function Shipyard({ game }: { game: GameApi }) {
         </thead>
         <tbody>
           {ships.map((id) => {
-            const def = SHIPS[id];
             const n = counts[id] ?? 1;
             const dismiss = { type: 'DISMISS_SHIPS', empireId: playerId, shipType: id, count: n } as const;
             const dismissCheck = game.check(dismiss);
+            const explain = shipExplanations(i18n, e, id);
             return (
               <tr key={id}>
-                <td>
-                  {m.ships[id]}{' '}
-                  <InfoButton label={t.breakdown.label(m.ships[id])}>
-                    <ShipBreakdown empire={e} shipType={id} />
-                  </InfoButton>
+                <td>{m.ships[id]}</td>
+                {stats.map((s) => {
+                  const x = explain.stat(s);
+                  return (
+                    <td key={s} className="num" data-label={t[s]}>
+                      <ValueTip label={t.breakdown.valueLabel(t.breakdown.stats[s], m.ships[id], x.value)} marked={x.marked} tip={<ExplanationTip line={x.line} formula={t.breakdown.formula} />}>
+                        {x.value}
+                      </ValueTip>
+                    </td>
+                  );
+                })}
+                <td data-label={t.costEach}>
+                  <ValueTip label={t.breakdown.valueLabel(t.costEach, m.ships[id], explain.cost.value)} marked={explain.cost.marked} tip={<ExplanationTip line={explain.cost.line} />}>
+                    <Cost cost={getShipCost(e, id, 1)} available={e.resources} />
+                  </ValueTip>
                 </td>
-                {stats.map((s) => (
-                  <td key={s} className="num" data-label={t[s]}>{fmt(def[s])}</td>
-                ))}
-                <td data-label={t.costEach}><Cost cost={getShipCost(e, id, 1)} available={e.resources} /></td>
-                <td className="num" data-label={t.buildTime}>{m.common.ticksShort(fmt(getShipBuildTicks(e, id)))}</td>
+                <td className="num" data-label={t.buildTime}>
+                  <ValueTip
+                    label={t.breakdown.valueLabel(t.buildTime, m.ships[id], explain.buildTime.value)}
+                    marked={explain.buildTime.marked}
+                    tip={<ExplanationTip line={explain.buildTime.line} />}
+                  >
+                    {m.common.ticksShort(fmt(getShipBuildTicks(e, id)))}
+                  </ValueTip>
+                </td>
                 <td className="num" data-label={t.home}>{fmt(e.ships[id] ?? 0)}</td>
                 {kind === 'combat' && (
                   <td className="num" data-label={t.away}>{inFleets(id) ? fmt(inFleets(id)) : '–'}</td>
@@ -184,45 +199,46 @@ function DismissConfirm({
   );
 }
 
-/** Effektive Werte eines Schiffs mit ihrer Herkunft (Rechnung aus game-core, Phase 57). */
-function ShipBreakdown({ empire, shipType }: { empire: Empire; shipType: ShipTypeId }) {
-  const { m, fmt, fmtDecimal, fmtSignedPct } = useI18n();
+/** Erklärung eines Werts: Zeile „Grundwert → endgültiger Wert (Boni)“ und ob ein Bonus wirkt. */
+interface ValueExplanation {
+  line: string;
+  marked: boolean;
+}
+
+type StatKey = (typeof STAT_COLUMNS)[ShipKind][number];
+
+/** Effektive Werte eines Schiffs mit ihrer Herkunft, je Wert eine Zeile (Rechnung aus game-core, Phase 57; je Wert seit 0.60.4). */
+function shipExplanations(i18n: I18n, empire: Empire, shipType: ShipTypeId) {
+  const { m, fmt, fmtDecimal, fmtSignedPct } = i18n;
   const t = m.shipyard.breakdown;
   const b = getShipStatsBreakdown(empire, shipType);
   const join = (parts: (string | false)[]) => parts.filter(Boolean).join(', ');
   const ticks = (n: number) => m.common.ticksShort(fmt(n));
   const signedTicks = (n: number) => `${n > 0 ? '+' : '−'}${ticks(Math.abs(n))}`;
-  const statLines = STAT_COLUMNS[SHIPS[shipType].kind].map((key) => {
+  const stat = (key: StatKey): ValueExplanation & { value: string } => {
     const s = b[key];
-    return t.line(
-      t.stats[key],
-      fmt(s.base),
-      fmtDecimal(s.value),
-      join([s.base > 0 && s.race !== 0 && t.race(fmtSignedPct(s.race)), s.base > 0 && s.research !== 0 && t.research(fmtSignedPct(s.research)), s.base > 0 && s.buildings !== 0 && t.scouts(fmtSignedPct(s.buildings))]),
-    );
-  });
+    const parts = join([s.base > 0 && s.race !== 0 && t.race(fmtSignedPct(s.race)), s.base > 0 && s.research !== 0 && t.research(fmtSignedPct(s.research)), s.base > 0 && s.buildings !== 0 && t.scouts(fmtSignedPct(s.buildings))]);
+    return { line: t.line(t.stats[key], fmt(s.base), fmtDecimal(s.value), parts), marked: parts !== '', value: fmtDecimal(s.value) };
+  };
   const money = (r: { credits: number; titanium: number }) =>
     r.titanium > 0 ? `${fmt(r.credits)} ${m.common.creditsShort} / ${fmt(r.titanium)} ${m.common.titaniumShort}` : `${fmt(r.credits)} ${m.common.creditsShort}`;
-  const costLine = t.line(
-    t.cost,
-    money(b.cost.base),
-    money(b.cost.value),
-    join([b.cost.race !== 0 && t.race(fmtSignedPct(b.cost.race)), b.cost.buildings !== 0 && t.halls(fmtSignedPct(-b.cost.buildings))]),
-  );
+  const costParts = join([b.cost.race !== 0 && t.race(fmtSignedPct(b.cost.race)), b.cost.buildings !== 0 && t.halls(fmtSignedPct(-b.cost.buildings))]);
   const bt = b.buildTicks;
   const clamped = bt.base + bt.race + bt.research < bt.min;
-  const timeLine = t.line(
-    t.buildTime,
-    ticks(bt.base),
-    ticks(bt.value),
-    join([bt.race !== 0 && t.race(signedTicks(bt.race)), bt.research !== 0 && t.research(signedTicks(bt.research)), clamped && t.min(ticks(bt.min))]),
-  );
+  const timeParts = join([bt.race !== 0 && t.race(signedTicks(bt.race)), bt.research !== 0 && t.research(signedTicks(bt.research)), clamped && t.min(ticks(bt.min))]);
+  return {
+    stat,
+    cost: { line: t.line(t.cost, money(b.cost.base), money(b.cost.value), costParts), marked: costParts !== '', value: money(b.cost.value) },
+    buildTime: { line: t.line(t.buildTime, ticks(bt.base), ticks(bt.value), timeParts), marked: timeParts !== '', value: ticks(bt.value) },
+  };
+}
+
+/** Inhalt eines Tooltips: die Zeile des Werts, bei Kampf- und Spionagewerten die Formel dazu. */
+function ExplanationTip({ line, formula }: { line: string; formula?: string }) {
   return (
     <>
-      {[...statLines, costLine, timeLine].map((line) => (
-        <span key={line} className="line">{line}</span>
-      ))}
-      <span className="line dim">{t.formula}</span>
+      <span className="line">{line}</span>
+      {formula && <span className="line dim">{formula}</span>}
     </>
   );
 }

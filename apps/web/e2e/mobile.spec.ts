@@ -301,8 +301,8 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
     test('Effektive Schiffswerte und Formeln passen auf den Bildschirm', async ({ page }) => {
       await loadSession(page, siegeSession().session);
       await openTab(page, 'Werft & Flotte', 'tap');
-      await page.getByRole('button', { name: /^Effektive Werte: / }).first().tap();
-      await expect(page.getByRole('note')).toContainText('Bauzeit:');
+      await page.getByRole('button', { name: /^Bauzeit .+ – Herkunft anzeigen$/ }).first().tap();
+      await expect(page.getByRole('tooltip')).toContainText('Bauzeit:');
       await expectMobileLayout(page, width, 'Werft mit effektiven Werten');
       await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-65-schiffswerte.png`);
       await openTab(page, 'Hilfe', 'tap');
