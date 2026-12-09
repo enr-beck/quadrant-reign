@@ -52,3 +52,14 @@ test('Prüfung beim Zurückkehren in den Tab, Hinweis auch im laufenden Spiel', 
   await page.mouse.wheel(0, 2000);
   await expect(banner(page)).toBeInViewport();
 });
+
+test('„Jetzt neu laden“ lädt auch ohne Service Worker die neue Fassung', async ({ page }) => {
+  await publishNewVersion(page);
+  await page.goto('/');
+  const reload = banner(page).getByRole('link', { name: 'Jetzt neu laden' });
+  await expect(reload).toBeVisible();
+  await page.unroute('**/version.json*');
+  await reload.click();
+  await page.waitForURL(/\?v=e2e-new-build#news\/9\.9\.9$/);
+  await expect(banner(page)).toHaveCount(0);
+});

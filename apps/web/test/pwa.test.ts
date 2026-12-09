@@ -1,6 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { isPrecached, serviceWorkerSource } from '../build/serviceWorker';
+import { activateWaitingWorker } from '../src/pwa';
+import { SKIP_WAITING_MESSAGE } from '../src/swMessages';
 import { THEMES } from '../src/theme/themes';
 
 const publicDir = new URL('../public/', import.meta.url);
@@ -54,5 +56,126 @@ describe('PWA: Manifest', () => {
     expect(sizes).toContain('192x192');
     expect(sizes).toContain('512x512');
     expect(manifest.icons.some((i) => i.purpose === 'maskable')).toBe(true);
+  });
+});
+
+/** Führt den erzeugten Service Worker mit nachgebildetem `self` und `caches` aus. */
+function loadServiceWorker(active: boolean) {
+  const listeners = new Map<string, (event: unknown) => void>();
+  const calls = { skipWaiting: 0, deleted: [] as string[] };
+  const self = {
+    registration: { active: active ? {} : null },
+    addEventListener: (type: string, fn: (event: unknown) => void) => listeners.set(type, fn),
+    skipWaiting: async () => {
+      calls.skipWaiting++;
+    },
+    clients: { claim: async () => undefined },
+    location: { origin: 'https://example.test' },
+  };
+  const caches = {
+    open: async () => ({ addAll: async () => undefined }),
+    keys: async () => ['quadrant-reign-old', 'quadrant-reign-new', 'other-app'],
+    delete: async (key: string) => {
+      calls.deleted.push(key);
+      return true;
+    },
+  };
+  new Function('self', 'caches', serviceWorkerSource('new', ['index.html']))(self, caches);
+  /** Löst ein Ereignis aus und wartet auf `waitUntil` */
+  const fire = async (type: string, extra: Record<string, unknown> = {}) => {
+    let pending: Promise<unknown> = Promise.resolve();
+    listeners.get(type)?.({ ...extra, waitUntil: (p: Promise<unknown>) => (pending = p) });
+    await pending;
+  };
+  return { calls, fire };
+}
+
+describe('PWA: Update-Ablauf im Service Worker', () => {
+  it('erste Installation übernimmt sofort', async () => {
+    const sw = loadServiceWorker(false);
+    await sw.fire('install');
+    expect(sw.calls.skipWaiting).toBe(1);
+  });
+
+  it('ein Update wartet, bis der Client SKIP_WAITING schickt', async () => {
+    const sw = loadServiceWorker(true);
+    await sw.fire('install');
+    expect(sw.calls.skipWaiting).toBe(0);
+    await sw.fire('message', { data: { type: 'other' } });
+    await sw.fire('message', { data: null });
+    expect(sw.calls.skipWaiting).toBe(0);
+    await sw.fire('message', { data: { type: SKIP_WAITING_MESSAGE } });
+    expect(sw.calls.skipWaiting).toBe(1);
+  });
+
+  it('beim Aktivieren verschwinden nur die alten Caches des Spiels', async () => {
+    const sw = loadServiceWorker(true);
+    await sw.fire('activate');
+    expect(sw.calls.deleted).toEqual(['quadrant-reign-old']);
+  });
+});
+
+/** Worker und Container zum Durchspielen von activateWaitingWorker */
+function fakeWorker(state: string) {
+  const listeners = new Set<() => void>();
+  const messages: unknown[] = [];
+  return {
+    state,
+    messages,
+    postMessage: (m: unknown) => messages.push(m),
+    addEventListener: (_: 'statechange', fn: () => void) => listeners.add(fn),
+    removeEventListener: (_: 'statechange', fn: () => void) => listeners.delete(fn),
+    setState(next: string) {
+      this.state = next;
+      for (const fn of [...listeners]) fn();
+    },
+  };
+}
+
+function fakeContainer() {
+  const listeners = new Set<() => void>();
+  return {
+    listeners,
+    addEventListener: (_: 'controllerchange', fn: () => void) => listeners.add(fn),
+    removeEventListener: (_: 'controllerchange', fn: () => void) => listeners.delete(fn),
+    change: () => [...listeners].forEach((fn) => fn()),
+  };
+}
+
+const SHORT = { install: 50, activate: 50 };
+
+describe('PWA: Update aktivieren (Client)', () => {
+  it('wartender Worker bekommt SKIP_WAITING, fertig beim Wechsel des Controllers', async () => {
+    const waiting = fakeWorker('installed');
+    const container = fakeContainer();
+    const result = activateWaitingWorker({ installing: null, waiting }, container, SHORT);
+    expect(waiting.messages).toEqual([{ type: SKIP_WAITING_MESSAGE }]);
+    container.change();
+    expect(await result).toBe(true);
+    expect(container.listeners.size).toBe(0);
+  });
+
+  it('ein noch installierender Worker wird erst fertig installiert', async () => {
+    const worker = fakeWorker('installing');
+    const reg: { installing: typeof worker | null; waiting: typeof worker | null } = { installing: worker, waiting: null };
+    const container = fakeContainer();
+    const result = activateWaitingWorker(reg, container, { install: 1000, activate: 1000 });
+    reg.installing = null;
+    reg.waiting = worker;
+    worker.setState('installed');
+    await vi.waitFor(() => expect(worker.messages).toHaveLength(1));
+    container.change();
+    expect(await result).toBe(true);
+  });
+
+  it('ohne neuen Worker oder bei Zeitablauf: false, der Aufrufer lädt trotzdem neu', async () => {
+    expect(await activateWaitingWorker({ installing: null, waiting: null }, fakeContainer(), SHORT)).toBe(false);
+    const failed = fakeWorker('installing');
+    const pending = activateWaitingWorker({ installing: failed, waiting: null }, fakeContainer(), SHORT);
+    failed.setState('redundant');
+    expect(await pending).toBe(false);
+    const container = fakeContainer();
+    expect(await activateWaitingWorker({ installing: null, waiting: fakeWorker('installed') }, container, SHORT)).toBe(false);
+    expect(container.listeners.size).toBe(0);
   });
 });

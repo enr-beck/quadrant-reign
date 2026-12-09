@@ -4,6 +4,15 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.60.1] - 2026-12-09
+
+### Fixed
+- **Service worker update flow** (PWA): a new service worker no longer calls `skipWaiting` on install while an older one is active. It used to take over at once and delete the old cache under pages still running the old build, so lazily loaded chunks (the gameplay guide) could fail. Now only the first install takes over immediately; an update waits until the client sends `SKIP_WAITING` (`src/swMessages.ts`) or all windows are closed.
+- "Reload now" in the update notice activates the waiting worker (`activateUpdate` in `src/pwa.ts`, waiting for a still-installing worker up to 15 s and for the takeover up to 5 s) and then loads the new build. When `version.json` reports a new build, the client calls `registration.update()` right away. Other open windows reload when the controller changes, because their old files are gone from the cache.
+
+### Changed
+- News: the publish times of 0.57.1–0.60.0 now match their commits (they were later than the actual time).
+
 ## [0.60.0] - 2026-12-09
 
 ### Added

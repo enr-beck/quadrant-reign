@@ -17,11 +17,12 @@ export interface NewsRelease {
 }
 
 export const NEWS: readonly NewsRelease[] = [
-  { version: '0.60.0', published: '2026-12-09T08:00:00+01:00' },
-  { version: '0.59.0', published: '2026-12-09T07:30:00+01:00' },
-  { version: '0.58.0', published: '2026-12-09T07:00:00+01:00' },
-  { version: '0.57.2', published: '2026-12-09T06:40:00+01:00' },
-  { version: '0.57.1', published: '2026-12-09T06:10:00+01:00' },
+  { version: '0.60.1', published: '2026-12-09T07:15:00+01:00' },
+  { version: '0.60.0', published: '2026-12-09T06:37:23+01:00' },
+  { version: '0.59.0', published: '2026-12-09T06:05:57+01:00' },
+  { version: '0.58.0', published: '2026-12-09T05:56:25+01:00' },
+  { version: '0.57.2', published: '2026-12-09T05:45:31+01:00' },
+  { version: '0.57.1', published: '2026-12-09T05:41:28+01:00' },
   { version: '0.57.0', published: '2026-12-09T05:35:00+01:00' },
   { version: '0.56.1', published: '2026-12-09T05:22:00+01:00' },
   { version: '0.56.0', published: '2026-12-09T05:00:00+01:00' },

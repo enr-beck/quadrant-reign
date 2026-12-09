@@ -3,6 +3,7 @@
  * eingebaute Build-Kennung (vite.config.ts).
  */
 import { useCallback, useEffect, useState } from 'react';
+import { requestServiceWorkerUpdate } from './pwa';
 import { routeHash } from './route';
 
 export interface BuildInfo {
@@ -63,7 +64,11 @@ export function useUpdateCheck(current: BuildInfo = CURRENT_BUILD): { update: Bu
     let active = true;
     const check = async () => {
       const found = newerBuild(current, await fetchBuildInfo((url, init) => fetch(url, init)));
-      if (active && found) setUpdate(found);
+      if (active && found) {
+        setUpdate(found);
+        // Neuen Service Worker schon laden, damit „Jetzt neu laden“ sofort die neue Fassung aktiviert
+        requestServiceWorkerUpdate();
+      }
     };
     const onVisible = () => {
       if (document.visibilityState === 'visible') void check();

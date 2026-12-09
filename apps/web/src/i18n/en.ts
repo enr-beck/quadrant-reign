@@ -1345,6 +1345,12 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.60.1': {
+        title: 'Cleaner app updates',
+        items: [
+          fixed('Installed app: a new version only takes over once you choose “Reload now” in the notice. Before, it could disturb the old version mid-game, e.g. the guide would no longer open. Other open windows reload as well.'),
+        ],
+      },
       '0.60.0': {
         title: 'Faster tests',
         items: [

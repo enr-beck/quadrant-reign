@@ -1389,6 +1389,12 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.60.1': {
+        title: 'Sauberere Updates der App',
+        items: [
+          fixed('Installierte App: Eine neue Version übernimmt erst, wenn du im Hinweis „Jetzt neu laden“ wählst. Vorher konnte sie die alte Fassung mitten im Spiel stören, z. B. ließ sich die Anleitung nicht mehr öffnen. Andere offene Fenster laden dabei ebenfalls neu.'),
+        ],
+      },
       '0.60.0': {
         title: 'Schnellere Tests',
         items: [
