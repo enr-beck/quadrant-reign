@@ -532,6 +532,13 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await expect(page.getByRole('list', { name: 'Warteschlange: Forschung' })).toContainText('wartet:');
       await expectMobileLayout(page, width, 'Warteschlange Forschung');
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-37-warteschlange-forschung.png`, fullPage: true });
+      // Leeren mit Rückfrage
+      await page.getByRole('button', { name: 'Warteschlange: Forschung leeren' }).tap();
+      await expect(page.getByRole('alert')).toContainText('Den Eintrag aus dieser Warteschlange entfernen?');
+      await expectMobileLayout(page, width, 'Warteschlange leeren');
+      await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-38-warteschlange-leeren.png`, fullPage: true });
+      await page.getByRole('button', { name: 'Alle entfernen' }).tap();
+      await expect(page.getByText('Nichts eingereiht.')).toBeVisible();
     });
 
     test('Forschungsbaum passt auf den Bildschirm', async ({ page }) => {

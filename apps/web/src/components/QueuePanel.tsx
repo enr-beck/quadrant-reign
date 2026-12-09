@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { getResearchQueueLevels, QUEUE_MAX_ENTRIES, queuedOrderAction, type QueueKind } from '@quadrant-reign/game-core';
 import { queuedOrderText, reasonText } from '../game/text';
 import type { GameApi } from '../game/useGame';
@@ -7,7 +8,8 @@ import { ActionButton, Panel } from './ui';
 /**
  * Eine Warteschlange: Einträge in Startreihenfolge mit Verschieben und Entfernen.
  * Beim ersten Eintrag steht, worauf er wartet (gleiche Prüfung wie beim direkten Auftrag).
- * Mit `hideEmpty` erscheint eine leere Warteschlange gar nicht.
+ * Mit `hideEmpty` erscheint eine leere Warteschlange gar nicht. „Leeren“ entfernt nach einer Rückfrage alle Einträge
+ * (je Eintrag ein QUEUE_REMOVE; höchstens QUEUE_MAX_ENTRIES Aktionen, online unter dem Nachrichtenlimit).
  */
 export function QueuePanel({ game, kind, hideEmpty = false }: { game: GameApi; kind: QueueKind; hideEmpty?: boolean }) {
   const i18n = useI18n();
@@ -17,10 +19,42 @@ export function QueuePanel({ game, kind, hideEmpty = false }: { game: GameApi; k
   const entries = e.queues[kind];
   const levels = kind === 'research' ? getResearchQueueLevels(e) : [];
   const title = t.titles[kind];
+  const [confirming, setConfirming] = useState(false);
   if (hideEmpty && entries.length === 0) return null;
+  const clearAll = () => {
+    for (const entry of entries) game.dispatch({ type: 'QUEUE_REMOVE', empireId: playerId, entryId: entry.id });
+    setConfirming(false);
+  };
 
   return (
-    <Panel title={title} aside={<span className="dim">{t.fill(fmt(entries.length), fmt(QUEUE_MAX_ENTRIES))}</span>}>
+    <Panel
+      title={title}
+      aside={
+        <span className="queue-aside">
+          <span className="dim">{t.fill(fmt(entries.length), fmt(QUEUE_MAX_ENTRIES))}</span>
+          {entries.length > 0 && !confirming && (
+            <button type="button" className="danger" aria-label={t.clearLabel(title)} onClick={() => setConfirming(true)}>
+              {t.clear}
+            </button>
+          )}
+        </span>
+      }
+    >
+      {confirming && entries.length > 0 && (
+        <div className="queue-clear">
+          <p className="notice" role="alert">
+            {t.clearConfirm(fmt(entries.length), entries.length === 1)}
+          </p>
+          <div className="row">
+            <button type="button" className="danger" onClick={clearAll}>
+              {t.clearFinal}
+            </button>
+            <button type="button" onClick={() => setConfirming(false)}>
+              {t.cancel}
+            </button>
+          </div>
+        </div>
+      )}
       {entries.length === 0 ? (
         <p className="dim">{t.empty}</p>
       ) : (

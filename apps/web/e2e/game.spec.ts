@@ -223,6 +223,50 @@ test('Warteschlangen: einreihen, verschieben, entfernen, Start im nächsten Tick
   await page.screenshot({ path: 'e2e-screenshots/15-warteschlange-forschung.png', fullPage: true });
 });
 
+test('Warteschlangen leeren: Rückfrage, Abbrechen und alle Einträge auf einmal entfernen', async ({ page }) => {
+  await startGame(page);
+  await openTab(page, 'Quadranten');
+  for (const name of [/^Dock/, /Weltraumhafen/, /Titanium-Mine/]) {
+    await page.getByRole('row', { name }).getByRole('button', { name: 'Einreihen' }).click();
+  }
+  const queue = page.getByRole('list', { name: 'Warteschlange: Einrichtungen' });
+  await expect(queue.getByRole('listitem')).toHaveCount(3);
+
+  // Abbrechen lässt alles stehen
+  await page.getByRole('button', { name: 'Warteschlange: Einrichtungen leeren' }).click();
+  await expect(page.getByRole('alert')).toHaveText('Alle 3 Einträge aus dieser Warteschlange entfernen? Bezahlt ist noch nichts, es geht also nichts verloren.');
+  await page.screenshot({ path: 'e2e-screenshots/16-warteschlange-leeren.png', fullPage: true });
+  await page.getByRole('button', { name: 'Abbrechen' }).click();
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await expect(queue.getByRole('listitem')).toHaveCount(3);
+
+  // Bestätigen entfernt alle; die leere Warteschlange verschwindet hier ganz
+  await page.getByRole('button', { name: 'Warteschlange: Einrichtungen leeren' }).click();
+  await page.getByRole('button', { name: 'Alle entfernen' }).click();
+  await expect(queue).toHaveCount(0);
+  await expect(stat(page, 'Credits')).toHaveText('50.000');
+
+  // Quadranten-Warteschlange getrennt
+  await page.getByLabel('Anzahl Quadranten', { exact: true }).fill('3');
+  const annexPanel = page.locator('.panel').filter({ hasText: 'Quadranten annektieren' });
+  await annexPanel.getByRole('button', { name: 'Einreihen' }).click();
+  await annexPanel.getByRole('button', { name: 'Einreihen' }).click();
+  await expect(page.getByRole('list', { name: 'Warteschlange: Quadranten' }).getByRole('listitem')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Warteschlange: Quadranten leeren' }).click();
+  await page.getByRole('button', { name: 'Alle entfernen' }).click();
+  await expect(page.getByRole('list', { name: 'Warteschlange: Quadranten' })).toHaveCount(0);
+
+  // Forschung: leere Warteschlange bleibt sichtbar, aber ohne Knopf
+  await openTab(page, 'Forschung');
+  const weapons = page.getByRole('row', { name: /^Waffentechnologie/ });
+  await weapons.getByRole('button', { name: 'Einreihen' }).click();
+  await weapons.getByRole('button', { name: 'Einreihen' }).click();
+  await page.getByRole('button', { name: 'Warteschlange: Forschung leeren' }).click();
+  await page.getByRole('button', { name: 'Alle entfernen' }).click();
+  await expect(page.getByText('Nichts eingereiht.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Warteschlange: Forschung leeren' })).toHaveCount(0);
+});
+
 test('Pionierprogramm: Rate in den Quadranten, neuer Quadrant mit Meldung', async ({ page }) => {
   await loadSession(page, pioneerSession().session);
   await openTab(page, 'Quadranten');

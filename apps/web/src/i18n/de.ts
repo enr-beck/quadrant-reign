@@ -577,7 +577,7 @@ export const de = {
       reach100Quadrants: { title: (n: N) => `Erreiche ${n} Quadranten`, hint: 'Ein größeres Imperium produziert mehr. Annektiere weiter und bebaue die neuen Quadranten.' },
       researchTier2: { title: () => 'Erforsche eine Technologie der Ebene 2', hint: 'Ebene 2 braucht Vorstufen aus Ebene 1. Die Forschungsansicht zeigt, was noch fehlt.' },
       buildScoutStations: { title: (n: N) => `Baue ${n} Späher-Stationen`, hint: 'Späher-Stationen stärken Angriff und Verteidigung, je größer ihr Anteil an deinen Quadranten ist.' },
-      reach200Quadrants: { title: (n: N) => `Erreiche ${n} Quadranten`, hint: 'Kolonialverwaltung aus Ebene 3 macht neue Quadranten günstiger.' },
+      reach200Quadrants: { title: (n: N) => `Erreiche ${n} Quadranten`, hint: 'Siedlungslogistik (Ebene 2) verkürzt die Annexion, darauf aufbauend macht Kolonialverwaltung neue Quadranten günstiger.' },
       researchTier3: { title: () => 'Erforsche eine Technologie der Ebene 3', hint: 'Ebene 3 bietet Hyperraumantrieb und Kolonialverwaltung.' },
     } satisfies Record<MissionId, { title: (n: N) => string; hint: string }>,
   },
@@ -777,6 +777,12 @@ export const de = {
     up: (what: string) => `${what} nach oben`,
     down: (what: string) => `${what} nach unten`,
     remove: (what: string) => `${what} entfernen`,
+    clear: 'Leeren',
+    clearLabel: (title: string) => `${title} leeren`,
+    clearConfirm: (n: N, single: boolean) =>
+      `${single ? 'Den Eintrag' : `Alle ${n} Einträge`} aus dieser Warteschlange entfernen? Bezahlt ist noch nichts, es geht also nichts verloren.`,
+    clearFinal: 'Alle entfernen',
+    cancel: 'Abbrechen',
     note: 'Einträge starten streng der Reihe nach am Ende eines Ticks, sobald Ressourcen und Platz reichen. Wartet der oberste Eintrag, warten alle darunter mit; mit ↑ und ↓ änderst du die Reihenfolge. Bezahlt wird erst beim Start.',
   },
 
@@ -1281,6 +1287,12 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.54.1': {
+        title: 'Warteschlangen leeren',
+        items: [
+          added('Jede Warteschlange hat jetzt einen Knopf „Leeren“: Nach einer Rückfrage entfernt er alle Einträge auf einmal. Bezahlt war noch nichts, es geht also nichts verloren.'),
+        ],
+      },
       '0.54.0': {
         title: 'Siedlungslogistik',
         items: [

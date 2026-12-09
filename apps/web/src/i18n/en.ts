@@ -539,7 +539,7 @@ export const en: Messages = {
       reach100Quadrants: { title: (n: N) => `Reach ${n} quadrants`, hint: 'A larger empire produces more. Keep annexing and build on the new quadrants.' },
       researchTier2: { title: () => 'Research a tier 2 technology', hint: 'Tier 2 needs prerequisites from tier 1. The research view shows what is missing.' },
       buildScoutStations: { title: (n: N) => `Build ${n} scout stations`, hint: 'Scout stations boost attack and defense, the more of your quadrants they cover.' },
-      reach200Quadrants: { title: (n: N) => `Reach ${n} quadrants`, hint: 'Colonial Administration from tier 3 makes new quadrants cheaper.' },
+      reach200Quadrants: { title: (n: N) => `Reach ${n} quadrants`, hint: 'Settlement Logistics (tier 2) shortens annexation; building on it, Colonial Administration makes new quadrants cheaper.' },
       researchTier3: { title: () => 'Research a tier 3 technology', hint: 'Tier 3 offers Hyperdrive and Colonial Administration.' },
     },
   },
@@ -739,6 +739,12 @@ export const en: Messages = {
     up: (what: string) => `Move ${what} up`,
     down: (what: string) => `Move ${what} down`,
     remove: (what: string) => `Remove ${what}`,
+    clear: 'Clear',
+    clearLabel: (title: string) => `Clear ${title}`,
+    clearConfirm: (n: N, single: boolean) =>
+      `Remove ${single ? 'the entry' : `all ${n} entries`} from this queue? Nothing has been paid yet, so nothing is lost.`,
+    clearFinal: 'Remove all',
+    cancel: 'Cancel',
     note: 'Entries start strictly in order at the end of a tick, as soon as resources and room allow. While the top entry waits, all entries below it wait too; use ↑ and ↓ to change the order. They are paid only when they start.',
   },
 
@@ -1243,6 +1249,12 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.54.1': {
+        title: 'Clear queues',
+        items: [
+          added('Every queue now has a "Clear" button: after a confirmation it removes all entries at once. Nothing has been paid yet, so nothing is lost.'),
+        ],
+      },
       '0.54.0': {
         title: 'Settlement Logistics',
         items: [

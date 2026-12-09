@@ -188,6 +188,10 @@ tr.locked > td:not(.actions) { opacity: 0.6; }
 button.icon { min-width: 2.2rem; padding-left: 0.4rem; padding-right: 0.4rem; }
 .queue-head .queue-name { font-weight: 600; }
 .queue-head .queue-status { font-weight: normal; }
+.queue-aside { display: inline-flex; align-items: center; gap: 0.6rem; }
+.queue-clear { margin-bottom: 0.6rem; }
+.queue-clear .notice { margin: 0 0 0.4rem; }
+.queue-clear .row { gap: 0.5rem; }
 /* Info-Knopf (ⓘ) mit aufklappbarer Erklärung */
 button.info-button { min-width: 40px; min-height: 40px; padding: 0 0.3rem; vertical-align: middle; }
 .info-text { display: block; margin-top: 0.4rem; padding: 0.5rem 0.7rem; border-left: 3px solid var(--accent); background: var(--highlight-row); color: var(--text); font-size: 0.95rem; }
