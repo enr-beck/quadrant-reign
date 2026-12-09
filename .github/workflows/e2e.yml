@@ -7,6 +7,8 @@
 # Choosing projects: a marker in the (last) commit message limits the run, e.g. "[e2e: chromium]" or
 # "[e2e: mobile, iphone]". Without a marker all projects run. Manual runs take the same list in the
 # "projects" input. A run with only some projects does not count as green for a release tag.
+# Manual runs can also pick tests by title ("grep") and record traces of passing tests ("trace"),
+# e.g. gh workflow run e2e.yml -f projects=iphone -f grep="Admin: Angriffe" -f trace=true
 name: E2E
 
 on:
@@ -27,6 +29,15 @@ on:
         description: 'Projects to test, comma-separated (chromium, mobile, iphone); empty = all'
         required: false
         default: ''
+      grep:
+        description: 'Only tests whose title matches this pattern (playwright -g); empty = all'
+        required: false
+        default: ''
+      trace:
+        description: 'Record traces of all tests and upload them, also when they pass'
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -144,11 +155,19 @@ jobs:
           key: ${{ steps.apt-cache.outputs.cache-primary-key }}
 
       - name: Browser tests
-        run: npx playwright test --project=${{ matrix.project }} --shard=${{ matrix.shard }}
+        env:
+          # passed as environment variables, never interpolated into the script
+          GREP: ${{ inputs.grep }}
+          TRACE: ${{ inputs.trace }}
+        run: |
+          args=()
+          if [ -n "$GREP" ]; then args+=(-g "$GREP" --pass-with-no-tests); fi
+          if [ "$TRACE" = "true" ]; then args+=(--trace on); fi
+          npx playwright test --project=${{ matrix.project }} --shard=${{ matrix.shard }} "${args[@]}"
         working-directory: apps/web
 
       - name: Upload report
-        if: failure()
+        if: failure() || inputs.trace
         uses: actions/upload-artifact@v7
         with:
           name: playwright-report-${{ matrix.artifact }}
