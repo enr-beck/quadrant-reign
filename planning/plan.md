@@ -660,6 +660,13 @@ Drei Spieler, darunter ein neuer. Punkte, die schon im Backlog stehen, sind dort
   - Kyrillische Schrift in der Monospace-Schrift.
   - Längere Texte im Smartphone-Layout.
   - Meldungen des Servers (Gründe) kommen schon als Codes und sind damit sprachunabhängig.
+- [ ] **Text- und Tonbenachrichtigungen zu Ereignissen:** Bei wichtigen Ereignissen im Spiel erscheint ein kurzer Hinweis (Toast) mit Text, wahlweise mit Ton. Beispiele: Angriff auf dich, Kampfbericht, bemerkte Spionage, fertiger Bau oder fertige Forschung, Auftrag erfüllt oder neu, Markt-Handel, Direktnachricht.
+  - **Einstellungen im Menü:** je Ereignisart Text an/aus und Ton an/aus, dazu Lautstärke und „alles stumm“. Gespeichert in `localStorage`.
+  - **Nur Client:** Grundlage sind die vorhandenen Ereignisse (`GameEvent`) der Spielersicht, also nur `apps/web` und eine Patch-Version. Texte in `de.ts`/`en.ts`, Farben über Theme-Variablen.
+  - **Töne:** eigene oder frei lizenzierte Klangdateien oder per Web Audio erzeugt. Browser spielen Ton erst nach einer Nutzeraktion ab (Autoplay-Sperre).
+  - **Bei mehreren Ereignissen in einem Tick:** zusammenfassen statt eine Flut von Hinweisen.
+  - **Barrierefreiheit:** Hinweise per `aria-live`.
+  - **Abgrenzung:** Benachrichtigungen bei geschlossenem Tab (System-Benachrichtigungen, Push, E-Mail) stehen unter Premium bzw. PWA und brauchen Server oder Service Worker.
 
 **Wartung & Betrieb (offen, Stand 2026-12-05)**
 - ~~**GitHub Actions anheben**~~ → erledigt 2026-12-05: checkout@v7, setup-node@v7, configure-pages@v6, upload-pages-artifact@v5, deploy-pages@v5 (jeweils neueste Hauptversion laut GitHub-Releases).
