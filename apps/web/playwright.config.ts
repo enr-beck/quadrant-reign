@@ -8,6 +8,8 @@ export const GAME_SERVER_PORT = 8788;
 export const GAME_SERVER_TICK_SECONDS = 2;
 /** Zweiter Spielserver für die Admin-Tests: jedes beitretende Imperium ist dort Admin */
 export const ADMIN_SERVER_PORT = 8789;
+/** Tick des Admin-Testservers; admin.spec.ts rechnet mit demselben Wert (ADMIN_TICK_MS) */
+const ADMIN_SERVER_TICK_SECONDS = 10;
 /** So viele Imperien passen auf den Admin-Testserver; alle haben dort Admin-Rechte */
 const ADMIN_SERVER_PLAYERS = 32;
 const ADMIN_EMPIRES = Array.from({ length: ADMIN_SERVER_PLAYERS }, (_, i) => `empire-${String(i + 4).padStart(2, '0')}`).join(',');
@@ -110,7 +112,8 @@ export default defineConfig({
       port: ADMIN_SERVER_PORT,
       env: {
         PORT: String(ADMIN_SERVER_PORT),
-        TICK_SECONDS: '30',
+        // Kurz genug, dass Tests auf Ankünfte warten können (Spione: 2 Ticks), lang genug für ruhige Editor-Tests
+        TICK_SECONDS: String(ADMIN_SERVER_TICK_SECONDS),
         DATA_FILE: ADMIN_DATA_FILE,
         AI_OPPONENTS: '3',
         MAX_PLAYERS: String(ADMIN_SERVER_PLAYERS),

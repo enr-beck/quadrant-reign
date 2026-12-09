@@ -118,6 +118,10 @@ async function expectMobileLayout(page: Page, width: number, where: string) {
   }).toPass({ timeout: 5_000 });
 }
 
+// Die Tests sind unabhängig (eigene Seite, eigene Online-Namen): parallel auf alle Worker verteilen.
+// Sonst liefe die ganze Datei in einem Worker, und die Smartphone-Jobs in CI wären die langsamsten.
+test.describe.configure({ mode: 'parallel' });
+
 for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
   test.describe(`Smartphone ${width} px`, () => {
     test.use({ viewport: { width, height: 800 } });
@@ -413,6 +417,12 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await page.locator('table.admin-table').getByRole('link', { name: `Spion ${suffix}` }).tap();
       await page.getByLabel('Nachtfalke', { exact: true }).fill('60');
       await page.getByLabel('Patrouillenjäger', { exact: true }).fill('20');
+      await page.getByRole('button', { name: 'Änderungen speichern' }).tap();
+      await expect(page.getByRole('status').filter({ hasText: 'Gespeichert.' })).toBeVisible();
+      // Das ungeschützte Ziel vergrößern: KI-Angriffe könnten es sonst unter den Größenkorridor drücken
+      await page.getByRole('link', { name: 'Alle Imperien' }).tap();
+      await page.locator('table.admin-table').getByRole('link', { name: `Ziel ${suffix}` }).tap();
+      await page.getByLabel('Quadranten', { exact: true }).fill('+500');
       await page.getByRole('button', { name: 'Änderungen speichern' }).tap();
       await expect(page.getByRole('status').filter({ hasText: 'Gespeichert.' })).toBeVisible();
       await openTab(page, 'Galaxie', 'tap');

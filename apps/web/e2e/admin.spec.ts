@@ -4,6 +4,8 @@ import { adminSection, group, openMenu, openTab, tab } from './nav';
 
 /** Admin-Testserver (playwright.config.ts): jedes beitretende Imperium ist dort Admin. */
 const ADMIN_SERVER = 'ws://localhost:8789';
+/** Tick des Admin-Testservers (ADMIN_SERVER_TICK_SECONDS in playwright.config.ts) */
+const ADMIN_TICK_MS = 10_000;
 
 const stat = (page: Page, label: string) =>
   page.locator('.stat').filter({ has: page.locator('.label', { hasText: new RegExp('^' + label + '$') }) }).locator('.value');
@@ -52,7 +54,10 @@ test('Admin: Übersicht aller Imperien, Quadranten setzen, Ereignis beim Imperiu
   // Protokoll dieses Imperiums mit altem und neuem Wert
   const log = page.locator('table.admin-log');
   await expect(log).toContainText(`Quadranten: ${before.toLocaleString('de-DE')} → ${(before + 1000).toLocaleString('de-DE')}`);
-  await expect(log).toContainText('Titanium: 10.000 → 9.000');
+  // Ausgangswert hängt davon ab, ob schon ein Tick Produktion gebracht hat; der Abzug ist immer 1.000
+  const titanium = (await log.getByText(/^Titanium: /).textContent())!.match(/^Titanium: ([\d.]+) → ([\d.]+)$/);
+  expect(titanium).not.toBeNull();
+  expect(num(titanium![1]!) - num(titanium![2]!)).toBe(1000);
   await page.screenshot({ path: 'e2e-screenshots/62-admin-protokoll.png', fullPage: true });
 
   // Abgelehnt vom Server: zu viele Einrichtungen für die Quadranten
@@ -136,8 +141,6 @@ test('Admin-Reiter fehlt ohne Admin-Recht und im Einzelspiel', async ({ page }) 
 });
 
 test('Admin: Angriffe & Spionage – Protokoll mit Täter und Ziel, anfliegende Flotten, Filter', async ({ page }) => {
-  // Die Spione brauchen zwei Ticks à 30 s bis zum Ziel
-  test.slow();
   // Ziel: beendet seinen Anfängerschutz und verlässt die Partie (das Imperium bleibt)
   const targetName = `Ziel ${Date.now().toString(36).slice(-4)}`;
   const actorName = `Spion ${Date.now().toString(36).slice(-4)}`;
@@ -162,6 +165,12 @@ test('Admin: Angriffe & Spionage – Protokoll mit Täter und Ziel, anfliegende 
   await page.getByLabel('Patrouillenjäger', { exact: true }).fill('20');
   await page.getByRole('button', { name: 'Änderungen speichern' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Gespeichert.' })).toBeVisible();
+  // Das ungeschützte Ziel vergrößern: KI-Angriffe könnten es sonst unter den Größenkorridor drücken
+  await page.getByRole('link', { name: 'Alle Imperien' }).click();
+  await page.locator('table.admin-table').getByRole('link', { name: targetName }).click();
+  await page.getByLabel('Quadranten', { exact: true }).fill('+500');
+  await page.getByRole('button', { name: 'Änderungen speichern' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Gespeichert.' })).toBeVisible();
 
   // Ressourcenraub und Angriff auf das Ziel
   await openTab(page, 'Galaxie');
@@ -183,8 +192,8 @@ test('Admin: Angriffe & Spionage – Protokoll mit Täter und Ziel, anfliegende 
   const theft = log.getByRole('row').filter({ hasText: 'Ressourcenraub' }).filter({ hasText: actorName });
   // Die Spione fliegen zwei Ticks (Phase 49): erst im Anflug, nach Ankunft im Protokoll
   const fleets = page.locator('table.hostile-fleets');
-  await expect(fleets.getByRole('row').filter({ hasText: 'Spione (Ressourcenraub)' })).toContainText('60× Nachtfalke');
-  await expect(theft).toContainText(targetName, { timeout: 75_000 });
+  await expect(fleets.getByRole('row').filter({ hasText: 'Spione (Ressourcenraub)' }).filter({ hasText: actorName })).toContainText('60× Nachtfalke');
+  await expect(theft).toContainText(targetName, { timeout: 3 * ADMIN_TICK_MS });
   await expect(theft).toContainText(/60 Spione geschickt/);
   const attackRow = fleets.getByRole('row').filter({ hasText: actorName }).filter({ hasText: 'Patrouillenjäger' });
   await expect(attackRow).toContainText(targetName);
