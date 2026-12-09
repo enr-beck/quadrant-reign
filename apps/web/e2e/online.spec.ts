@@ -154,7 +154,7 @@ test('Online: Handel zwischen zwei Spielern über die Angebotsliste', async ({ b
   // Alpha: Angebot erfüllt; der Bericht kommt zum Tickende
   await expect(alpha.getByText('Du hast keine offenen Angebote.')).toBeVisible();
   await openTab(alpha, 'Berichte');
-  await expect(alpha.getByText(`Kaufgesuch zu ${price}: 200 Titanium gekauft für ${de(credits)} Credits, vollständig erfüllt`)).toBeVisible({ timeout: 15_000 });
+  await expect(alpha.locator('main').getByText(`Kaufgesuch zu ${price}: 200 Titanium gekauft für ${de(credits)} Credits, vollständig erfüllt`)).toBeVisible({ timeout: 15_000 });
 });
 
 test('Online: Chat zwischen zwei Spielern, ungelesen, Verlauf nach Neuladen', async ({ browser }) => {

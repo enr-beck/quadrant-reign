@@ -462,8 +462,8 @@ test('Aufträge: Tutorial-Auftrag erfüllen, Belohnung und nächster Auftrag', a
   await expect(quest.getByRole('heading')).toHaveText(/Aufträge · 1 von \d+ erledigt/);
   await expect(quest.locator('.quest')).toHaveCount(1);
   await expect(quest).toContainText('Baue 3 weitere Titanium-Minen');
-  await expect(page.getByText('Neuer Auftrag: Baue 3 weitere Titanium-Minen')).toBeVisible();
-  await expect(page.getByText(/Auftrag erfüllt: Baue 5 weitere Weltraumhäfen – Belohnung 15\.000 Cr/)).toBeVisible();
+  await expect(page.locator('main').getByText('Neuer Auftrag: Baue 3 weitere Titanium-Minen')).toBeVisible();
+  await expect(page.locator('main').getByText(/Auftrag erfüllt: Baue 5 weitere Weltraumhäfen – Belohnung 15\.000 Cr/)).toBeVisible();
 });
 
 test('Neue Tutorial-Aufträge: Warteschlange, Markt und Verteidigung (Phase 55)', async ({ page }) => {
@@ -583,7 +583,7 @@ test('Hilfe: Themen und Suche', async ({ page }) => {
 
   const search = page.getByLabel('Hilfe durchsuchen');
   await search.fill('Sabotage');
-  await expect(page.getByRole('status')).toHaveText(/Thema\/Themen gefunden/);
+  await expect(page.locator('main').getByRole('status')).toHaveText(/Thema\/Themen gefunden/);
   expect(await topics.count()).toBeLessThan(all);
   await expect(page.locator('#help-espionage')).toBeVisible();
   await expect(page.locator('#help-espionage mark').first()).toHaveText('Sabotage');
@@ -599,7 +599,7 @@ test('Hilfe: Themen und Suche', async ({ page }) => {
   await races.screenshot({ path: 'e2e-screenshots/17-hilfe-rassen.png' });
 
   await search.fill('xyz-gibt-es-nicht');
-  await expect(page.getByRole('status')).toHaveText('Nichts gefunden für „xyz-gibt-es-nicht“.');
+  await expect(page.locator('main').getByRole('status')).toHaveText('Nichts gefunden für „xyz-gibt-es-nicht“.');
   await expect(topics).toHaveCount(0);
 });
 
@@ -1332,7 +1332,7 @@ test('Kampfrechner: Gegner aus Bericht, Einfügen von Code und Text, Flotte beme
   await expect(page).toHaveURL(/#calculator\/\d+$/);
 
   // Gegner aus dem Bericht übernommen
-  await expect(page.getByRole('status').filter({ hasText: `Übernommen: Bericht über ${enemyName}` })).toBeVisible();
+  await expect(page.locator('main').getByRole('status').filter({ hasText: `Übernommen: Bericht über ${enemyName}` })).toBeVisible();
   const enemyPanel = page.locator('.panel', { hasText: 'Gegner' }).first();
   await expect(enemyPanel.getByRole('spinbutton').first()).toBeVisible();
   const enemyShips = page.locator('table.calc-enemy-ships');
@@ -1374,7 +1374,7 @@ test('Kampfrechner: Gegner aus Bericht, Einfügen von Code und Text, Flotte beme
   await expect(enemyShips.getByRole('spinbutton').first()).toHaveValue('0');
   await page.getByPlaceholder(/Bericht oder markierten Berichtstext/).fill(`Aufklärung bei ${enemyName}\n${reportText}`);
   await page.getByRole('button', { name: 'Übernehmen', exact: true }).click();
-  await expect(page.getByRole('status')).toContainText('Aus dem Text übernommen: Rasse, Quadranten, Schiffe, Einrichtungen');
+  await expect(page.locator('main').getByRole('status')).toContainText('Aus dem Text übernommen: Rasse, Quadranten, Schiffe, Einrichtungen');
   await expect(page.getByRole('combobox', { name: 'Rasse' })).toHaveValue(enemyRace);
   await expect(page.getByRole('combobox', { name: 'Ziel' })).toHaveValue(session.state.empires[Object.keys(session.state.empires).find((id) => session.state.empires[id]!.name === enemyName)!]!.id);
   await expect(page.getByRole('spinbutton', { name: `Anzahl ${await page.locator('table.calc-enemy-ships td').first().innerText()}` })).toHaveValue('12');
@@ -1384,7 +1384,7 @@ test('Kampfrechner: Gegner aus Bericht, Einfügen von Code und Text, Flotte beme
   await page.getByRole('button', { name: 'Gegner leeren' }).click();
   await page.getByPlaceholder(/Bericht oder markierten Berichtstext/).fill(`[12:00] Cap: schau mal [QR-INTEL v1 race=${enemyRace} q=77 b=scoutStation:7 s=${combat}:40 r=defenseBelt:2] danke`);
   await page.getByRole('button', { name: 'Übernehmen', exact: true }).click();
-  await expect(page.getByRole('status')).toContainText('Übernommen: kopierter Bericht.');
+  await expect(page.locator('main').getByRole('status')).toContainText('Übernommen: kopierter Bericht.');
   await expect(enemyShips.getByRole('spinbutton').first()).toHaveValue('40');
   await expect(page.getByRole('spinbutton', { name: 'Verteidigungsgürtel (Stufe)' })).toHaveValue('2');
   await expect(page.getByRole('spinbutton', { name: 'Quadranten' })).toHaveValue('77');
@@ -1392,7 +1392,7 @@ test('Kampfrechner: Gegner aus Bericht, Einfügen von Code und Text, Flotte beme
   // Unlesbares
   await page.getByPlaceholder(/Bericht oder markierten Berichtstext/).fill('nur Gerede');
   await page.getByRole('button', { name: 'Übernehmen', exact: true }).click();
-  await expect(page.getByRole('status')).toContainText('kein Aufklärungsbericht erkannt');
+  await expect(page.locator('main').getByRole('status')).toContainText('kein Aufklärungsbericht erkannt');
 
   // Stand bleibt beim Reiterwechsel erhalten
   await openTab(page, 'Galaxie');
