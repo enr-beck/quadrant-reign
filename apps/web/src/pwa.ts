@@ -121,3 +121,120 @@ export async function activateUpdate(href: string): Promise<void> {
   }
   window.location.assign(href);
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Installieren, Manifest je Sprache, dauerhafter Speicher (0.60.2)
+// ---------------------------------------------------------------------------------------------------------------
+
+/** Manifest der Sprache (vom Build erzeugt, build/manifest.ts `manifestFileName`). */
+export function manifestHref(lang: string): string {
+  return `./manifest.${lang}.webmanifest`;
+}
+
+/** Verweist `<link rel="manifest">` auf das Manifest der Sprache (Shortcuts in der richtigen Sprache). */
+export function applyManifestLanguage(lang: string): void {
+  if (typeof document === 'undefined') return;
+  const link = document.querySelector<HTMLLinkElement>('link[rel="manifest"]');
+  if (link && link.getAttribute('href') !== manifestHref(lang)) link.setAttribute('href', manifestHref(lang));
+}
+
+/** Chromium-Ereignis vor dem Installations-Dialog (nicht in den DOM-Typen) */
+interface BeforeInstallPromptEvent extends Event {
+  prompt(): Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
+export type InstallMode = 'installed' | 'prompt' | 'ios' | 'menu';
+
+export interface InstallEnvironment {
+  standalone: boolean;
+  installedNow: boolean;
+  canPrompt: boolean;
+  ios: boolean;
+}
+
+/** Was die Ansicht anbietet: schon installiert, eigener Knopf (Chromium), Anleitung für iOS oder Hinweis aufs Browsermenü. */
+export function installMode(env: InstallEnvironment): InstallMode {
+  if (env.standalone || env.installedNow) return 'installed';
+  if (env.canPrompt) return 'prompt';
+  return env.ios ? 'ios' : 'menu';
+}
+
+/** iPhone, iPod und iPad (iPadOS meldet sich als Mac mit Touch). */
+export function isIosDevice(userAgent: string, maxTouchPoints: number): boolean {
+  return /iPad|iPhone|iPod/.test(userAgent) || (/Macintosh/.test(userAgent) && maxTouchPoints > 1);
+}
+
+function isStandalone(): boolean {
+  if (typeof window === 'undefined') return false;
+  const nav = navigator as Navigator & { standalone?: boolean };
+  return window.matchMedia?.('(display-mode: standalone)').matches === true || nav.standalone === true;
+}
+
+let deferredPrompt: BeforeInstallPromptEvent | null = null;
+let installedNow = false;
+const installListeners = new Set<() => void>();
+const notifyInstall = () => installListeners.forEach((fn) => fn());
+
+/** Früh beim Start (main.tsx): Chromium schickt `beforeinstallprompt` nur einmal je Seitenaufruf. */
+export function listenForInstall(): void {
+  if (typeof window === 'undefined') return;
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    deferredPrompt = event as BeforeInstallPromptEvent;
+    notifyInstall();
+  });
+  window.addEventListener('appinstalled', () => {
+    deferredPrompt = null;
+    installedNow = true;
+    notifyInstall();
+    void requestPersistentStorage();
+  });
+  // Als App geöffnet: Spielstand ohne Rückfrage dauerhaft machen (Chromium und Safari gewähren das installierten Apps)
+  if (isStandalone()) void requestPersistentStorage();
+}
+
+export function installEnvironment(): InstallEnvironment {
+  const nav = typeof navigator === 'undefined' ? null : navigator;
+  return {
+    standalone: isStandalone(),
+    installedNow,
+    canPrompt: deferredPrompt !== null,
+    ios: nav ? isIosDevice(nav.userAgent, nav.maxTouchPoints ?? 0) : false,
+  };
+}
+
+export function subscribeInstall(listener: () => void): () => void {
+  installListeners.add(listener);
+  return () => installListeners.delete(listener);
+}
+
+/** Öffnet den Installations-Dialog des Browsers; true, wenn der Spieler zugestimmt hat. */
+export async function promptInstall(): Promise<boolean> {
+  const event = deferredPrompt;
+  if (!event) return false;
+  deferredPrompt = null;
+  notifyInstall();
+  await event.prompt();
+  const { outcome } = await event.userChoice;
+  return outcome === 'accepted';
+}
+
+/** null: Browser kennt keinen dauerhaften Speicher */
+export async function isStoragePersisted(): Promise<boolean | null> {
+  if (typeof navigator === 'undefined' || !navigator.storage?.persisted) return null;
+  try {
+    return await navigator.storage.persisted();
+  } catch {
+    return null;
+  }
+}
+
+export async function requestPersistentStorage(): Promise<boolean> {
+  if (typeof navigator === 'undefined' || !navigator.storage?.persist) return false;
+  try {
+    return await navigator.storage.persist();
+  } catch {
+    return false;
+  }
+}

@@ -87,6 +87,51 @@ test('Installierbare App: Manifest, Symbole und Leistenfarbe passend zum Theme',
   await expect(themeColor).not.toHaveAttribute('content', '#0f1b33');
 });
 
+test('Manifest folgt der Sprache, mit Shortcuts in die Reiter', async ({ page, request }) => {
+  await fresh(page);
+  const link = page.locator('link[rel="manifest"]');
+  const shortcuts = async () => {
+    const href = await link.getAttribute('href');
+    const res = await request.get(new URL(href!, page.url()).href);
+    expect(res.ok()).toBe(true);
+    return ((await res.json()) as { shortcuts: { name: string; url: string }[] }).shortcuts;
+  };
+  await expect(link).toHaveAttribute('href', './manifest.de.webmanifest');
+  expect(await shortcuts()).toEqual([
+    expect.objectContaining({ name: 'Kommandozentrale', url: './#overview' }),
+    expect.objectContaining({ name: 'Werft & Flotte', url: './#shipyard' }),
+    expect.objectContaining({ name: 'Galaxie', url: './#galaxy' }),
+    expect.objectContaining({ name: 'Berichte', url: './#reports' }),
+  ]);
+  await page.getByLabel('Sprache').selectOption('en');
+  await expect(link).toHaveAttribute('href', './manifest.en.webmanifest');
+  expect((await shortcuts()).map((s) => s.name)).toEqual(['Command Center', 'Shipyard & Fleet', 'Galaxy', 'Reports']);
+});
+
+test('App installieren: eigener Knopf, sobald der Browser es anbietet', async ({ page }) => {
+  await fresh(page);
+  await startLocal(page);
+  await openMenu(page);
+  await openTab(page, 'Einstellungen');
+  const app = page.locator('.install-panel');
+  await expect(app).toContainText('über sein Menü');
+  // Chromium meldet die Installierbarkeit per beforeinstallprompt; hier nachgebildet
+  await page.evaluate(() => {
+    const event = new Event('beforeinstallprompt') as Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
+    event.prompt = async () => {
+      (window as unknown as { prompted: boolean }).prompted = true;
+    };
+    event.userChoice = Promise.resolve({ outcome: 'accepted' });
+    window.dispatchEvent(event);
+  });
+  await app.getByRole('button', { name: 'App installieren' }).click();
+  expect(await page.evaluate(() => (window as unknown as { prompted?: boolean }).prompted)).toBe(true);
+  await expect(app.getByRole('button', { name: 'App installieren' })).toHaveCount(0);
+  await page.evaluate(() => window.dispatchEvent(new Event('appinstalled')));
+  await expect(app).toContainText('du findest Quadrant Reign jetzt bei deinen Apps');
+  await app.screenshot({ path: 'e2e-screenshots/69-einstellungen-app.png' });
+});
+
 test('Sichtprüfung: alle Themes auf Startbildschirm, Kommandozentrale und Galaxie', async ({ page }) => {
   // Anfängerschutz vorbei (mit Ereignissen der ersten Ticks), damit die Galaxie erreichbare Ziele mit Angriffsformular zeigt
   await loadSession(page, unprotectedSession());

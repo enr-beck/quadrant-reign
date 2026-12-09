@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 import { gameplayDocsPlugin } from './build/gameplayDocs.ts';
+import { manifestPlugin } from './build/manifest.ts';
 import { serviceWorkerPlugin } from './build/serviceWorker.ts';
 
 /**
@@ -36,7 +37,7 @@ function versionFile(): Plugin {
 export default defineConfig({
   // Relative Pfade: Der Build läuft unter jedem Unterpfad, z. B. GitHub Pages (https://<name>.github.io/<repo>/)
   base: './',
-  plugins: [react(), versionFile(), gameplayDocsPlugin(), serviceWorkerPlugin(`${BUILD_INFO.version}-${BUILD_INFO.build}`)],
+  plugins: [react(), versionFile(), gameplayDocsPlugin(), manifestPlugin(), serviceWorkerPlugin(`${BUILD_INFO.version}-${BUILD_INFO.build}`)],
   build: {
     rolldownOptions: {
       output: {

@@ -1,7 +1,7 @@
 /** English texts – must match the structure of de.ts (checked by the type checker). */
 import type { TradeSide } from '@quadrant-reign/game-core';
 import type { HelpValues, Messages } from './de';
-import { added, changed, fixed, type NewsKind } from './newsItems';
+import { added, changed, fixed, type NewsKind } from './newsItems.ts';
 
 type N = string;
 
@@ -1337,6 +1337,23 @@ export const en: Messages = {
     later: 'Later',
   },
 
+  install: {
+    manifestDescription: 'Space strategy in your browser: claim quadrants, build fleets, challenge empires.',
+    title: 'App',
+    intro: 'Quadrant Reign can be installed like an app: its own icon, its own window, single-player even offline.',
+    installed: 'Running as an installed app.',
+    install: 'Install app',
+    installDone: 'Installed – you will find Quadrant Reign among your apps now.',
+    iosSteps: 'On iPhone and iPad: tap “Share” in Safari and choose “Add to Home Screen”.',
+    browserMenu: 'If your browser supports it, you can install via its menu (e.g. “Install app” or “Add to Home screen”).',
+    shortcutsHint: 'A long press on the app icon jumps straight to Command Center, Shipyard & Fleet, Galaxy or Reports.',
+    storageTitle: 'Storage',
+    storagePersisted: 'Your single-player game is stored persistently: the browser will not delete it when cleaning up.',
+    storageNotPersisted: 'The browser may delete your single-player game when storage runs low.',
+    storageRequest: 'Store persistently',
+    storageDenied: 'The browser declined. Installing the app or playing often usually helps; then try again.',
+  },
+
   news: {
     intro: 'What has changed in the game, newest version first.',
     newBadge: 'new',
@@ -1345,6 +1362,14 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.60.2': {
+        title: 'Install the app and shortcuts',
+        items: [
+          added('Settings → App: an “Install app” button where the browser offers it, otherwise short instructions (e.g. for iPhone and iPad).'),
+          added('Installed app: a long press on the icon jumps straight to Command Center, Shipyard & Fleet, Galaxy or Reports – in your language.'),
+          added('Your single-player game can be stored persistently so the browser does not delete it when cleaning up. The installed app does this automatically.'),
+        ],
+      },
       '0.60.1': {
         title: 'Cleaner app updates',
         items: [

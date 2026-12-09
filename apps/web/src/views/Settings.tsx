@@ -1,3 +1,4 @@
+import { InstallPanel } from '../components/InstallPanel';
 import { Panel } from '../components/ui';
 import { NOTIFY_KINDS, type NotificationSettings, type NotifyChannel, type NotifyKind } from '../game/notifications';
 import { playTone } from '../game/sound';
@@ -6,7 +7,7 @@ import { useI18n } from '../i18n/I18nContext';
 import type { Navigate } from '../tabs';
 import { useSettingsContext } from '../useSettings';
 
-/** Einstellungen (0.57.1): Text- und Tonbenachrichtigungen je Ereignisart, Lautstärke und „alles stumm“. */
+/** Einstellungen (0.57.1): Text- und Tonbenachrichtigungen je Ereignisart, Lautstärke und „alles stumm“; App installieren und Speicher (0.60.2). */
 export function SettingsView(_props: { game: GameApi; navigate: Navigate; sub?: string }) {
   const { m, fmtPct } = useI18n();
   const t = m.notify;
@@ -69,6 +70,7 @@ export function SettingsView(_props: { game: GameApi; navigate: Navigate; sub?: 
         </div>
         <p className="dim small">{t.browserHint}</p>
       </Panel>
+      <InstallPanel />
     </div>
   );
 }

@@ -320,6 +320,10 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await openTab(page, 'Einstellungen', 'tap');
       await expect(page.getByRole('button', { name: 'Ton bei: Angriff auf dich' })).toHaveAttribute('aria-pressed', 'true');
       await expect(page.locator('td[data-label="Ton"]').first()).toBeVisible();
+      const app = page.locator('.install-panel');
+      await app.scrollIntoViewIfNeeded();
+      // WebKit mit iPhone-Profil: Anleitung für den Home-Bildschirm; Chromium ohne Installationsangebot: Hinweis aufs Browsermenü
+      await expect(app).toContainText(test.info().project.name === 'iphone' ? 'Zum Home-Bildschirm' : 'über sein Menü');
       await expectMobileLayout(page, width, 'Einstellungen');
       await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-68-einstellungen.png`);
     });

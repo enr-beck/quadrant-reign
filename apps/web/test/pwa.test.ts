@@ -1,12 +1,16 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { isPrecached, serviceWorkerSource } from '../build/serviceWorker';
-import { activateWaitingWorker } from '../src/pwa';
+import { manifestFileName, manifestFiles, MANIFEST_LANGUAGES, SHORTCUT_TABS, webManifest } from '../build/manifest';
+import { de } from '../src/i18n/de';
+import { en } from '../src/i18n/en';
+import { activateWaitingWorker, installMode, isIosDevice, manifestHref } from '../src/pwa';
+import { parseRoute } from '../src/route';
 import { SKIP_WAITING_MESSAGE } from '../src/swMessages';
 import { THEMES } from '../src/theme/themes';
 
 const publicDir = new URL('../public/', import.meta.url);
-const manifest = JSON.parse(readFileSync(new URL('manifest.webmanifest', publicDir), 'utf8')) as {
+const manifest = webManifest('de') as {
   start_url: string;
   scope: string;
   display: string;
@@ -177,5 +181,48 @@ describe('PWA: Update aktivieren (Client)', () => {
     const container = fakeContainer();
     expect(await activateWaitingWorker({ installing: null, waiting: fakeWorker('installed') }, container, SHORT)).toBe(false);
     expect(container.listeners.size).toBe(0);
+  });
+});
+
+describe('PWA: Manifest je Sprache und Shortcuts', () => {
+  it('eine Datei je Sprache, Standard-Manifest auf Deutsch wie index.html', () => {
+    const files = manifestFiles();
+    expect(Object.keys(files).sort()).toEqual(['manifest.de.webmanifest', 'manifest.en.webmanifest', 'manifest.webmanifest']);
+    expect(files['manifest.webmanifest']).toBe(files['manifest.de.webmanifest']);
+    const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+    expect(html).toContain('<html lang="de">');
+    // Den Verweis fügt das Build-Plugin ein (Manifeste entstehen erst beim Build)
+    expect(html).not.toContain('rel="manifest"');
+    for (const lang of MANIFEST_LANGUAGES) expect(manifestHref(lang)).toBe(`./${manifestFileName(lang)}`);
+  });
+
+  it('Shortcuts führen in Reiter, Namen und Beschreibung aus den Sprachdateien', () => {
+    for (const [lang, m] of [['de', de], ['en', en]] as const) {
+      const mf = webManifest(lang) as { lang: string; description: string; shortcuts: { name: string; url: string }[] };
+      expect(mf.lang).toBe(lang);
+      expect(mf.description).toBe(m.install.manifestDescription);
+      expect(mf.shortcuts.map((s) => s.name)).toEqual(SHORTCUT_TABS.map((tab) => m.app.tabs[tab]));
+      for (const [i, s] of mf.shortcuts.entries()) {
+        expect(parseRoute(new URL(s.url, 'https://x.test/app/').hash)).toEqual({ kind: 'tab', tab: SHORTCUT_TABS[i] });
+      }
+    }
+  });
+});
+
+describe('PWA: Installieren', () => {
+  const env = { standalone: false, installedNow: false, canPrompt: false, ios: false };
+  it('installiert > eigener Knopf > Anleitung für iOS > Hinweis aufs Browsermenü', () => {
+    expect(installMode({ ...env, standalone: true, canPrompt: true })).toBe('installed');
+    expect(installMode({ ...env, installedNow: true })).toBe('installed');
+    expect(installMode({ ...env, canPrompt: true, ios: true })).toBe('prompt');
+    expect(installMode({ ...env, ios: true })).toBe('ios');
+    expect(installMode(env)).toBe('menu');
+  });
+
+  it('erkennt iPhone und iPad (auch als Mac mit Touch), nicht Android oder Desktop-Mac', () => {
+    expect(isIosDevice('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)', 5)).toBe(true);
+    expect(isIosDevice('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 5)).toBe(true);
+    expect(isIosDevice('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 0)).toBe(false);
+    expect(isIosDevice('Mozilla/5.0 (Linux; Android 14; Pixel 7)', 5)).toBe(false);
   });
 });

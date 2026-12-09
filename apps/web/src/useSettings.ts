@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { applyManifestLanguage } from './pwa';
 import { browserStorage } from './game/useGame';
 import { loadSettings, saveSettings, type Settings } from './settings';
 import { applyTheme, THEMES } from './theme/themes';
@@ -16,6 +17,7 @@ export function initialSettings(): Settings {
 export function applySettings(settings: Settings): void {
   const root = document.documentElement;
   root.lang = settings.language;
+  applyManifestLanguage(settings.language);
   applyTheme(root, settings.theme);
   // Farbe der Browser- bzw. App-Leiste (installierte App, Mobilbrowser) passend zum Theme
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEMES[settings.theme].vars['bg-top']);

@@ -19,7 +19,7 @@ import type {
 import type { NotifyKind } from '../game/notifications';
 import type { OnlineError } from '../game/online';
 import type { ThemeId } from '../theme/themes';
-import { added, changed, fixed, type NewsKind } from './newsItems';
+import { added, changed, fixed, type NewsKind } from './newsItems.ts';
 
 type N = string;
 
@@ -1381,6 +1381,23 @@ export const de = {
     later: 'Später',
   },
 
+  install: {
+    manifestDescription: 'Weltraum-Strategie im Browser: Quadranten erschließen, Flotten bauen, Imperien herausfordern.',
+    title: 'App',
+    intro: 'Quadrant Reign lässt sich wie eine App installieren: eigenes Symbol, eigenes Fenster, Einzelspiel auch offline.',
+    installed: 'Läuft als installierte App.',
+    install: 'App installieren',
+    installDone: 'Installiert – du findest Quadrant Reign jetzt bei deinen Apps.',
+    iosSteps: 'Auf iPhone und iPad: In Safari auf „Teilen“ tippen und „Zum Home-Bildschirm“ wählen.',
+    browserMenu: 'Installieren geht, falls dein Browser es unterstützt, über sein Menü (z. B. „App installieren“ oder „Zum Startbildschirm hinzufügen“).',
+    shortcutsHint: 'Langer Druck auf das App-Symbol springt direkt zu Kommandozentrale, Werft & Flotte, Galaxie oder Berichten.',
+    storageTitle: 'Speicher',
+    storagePersisted: 'Dein Einzelspiel-Stand ist dauerhaft gespeichert: Der Browser löscht ihn nicht beim Aufräumen.',
+    storageNotPersisted: 'Der Browser darf deinen Einzelspiel-Stand bei Speichermangel löschen.',
+    storageRequest: 'Dauerhaft speichern',
+    storageDenied: 'Der Browser hat abgelehnt. Installieren oder häufiges Spielen hilft oft; danach erneut versuchen.',
+  },
+
   news: {
     intro: 'Was sich im Spiel geändert hat, neueste Version zuerst.',
     newBadge: 'neu',
@@ -1389,6 +1406,14 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.60.2': {
+        title: 'App installieren und Shortcuts',
+        items: [
+          added('Einstellungen → App: Knopf „App installieren“, wo der Browser es anbietet, sonst eine kurze Anleitung (z. B. für iPhone und iPad).'),
+          added('Installierte App: Ein langer Druck auf das Symbol springt direkt zu Kommandozentrale, Werft & Flotte, Galaxie oder Berichten – in deiner Sprache.'),
+          added('Dein Einzelspiel-Stand kann dauerhaft gespeichert werden, damit der Browser ihn nicht beim Aufräumen löscht. In der installierten App geschieht das automatisch.'),
+        ],
+      },
       '0.60.1': {
         title: 'Sauberere Updates der App',
         items: [
