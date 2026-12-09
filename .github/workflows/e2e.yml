@@ -2,6 +2,7 @@
 # Runs on pushes to master that touch the app, and manually (gh workflow run e2e.yml).
 # Free for public repositories. To save time it skips planning/docs-only pushes and cancels outdated runs.
 # The three Playwright projects run as parallel jobs, each installing only the browser it needs.
+# The slowest project (iphone, WebKit) is split into two shards that run as separate jobs.
 #
 # Choosing projects: a marker in the (last) commit message limits the run, e.g. "[e2e: chromium]" or
 # "[e2e: mobile, iphone]". Without a marker all projects run. Manual runs take the same list in the
@@ -60,7 +61,18 @@ jobs:
           if (unknown.length > 0) console.log(`::warning::Unknown e2e projects ignored: ${unknown.join(', ')}`);
           names = names.filter((n) => n in all);
           if (names.length === 0) names = Object.keys(all);
-          const include = names.map((project) => ({ project, browser: all[project] }));
+          // Shards per project: the WebKit run takes longest, so it is split to finish with the others
+          const shards = { iphone: 2 };
+          const include = names.flatMap((project) => {
+            const total = shards[project] || 1;
+            return Array.from({ length: total }, (_, i) => ({
+              project,
+              browser: all[project],
+              shard: `${i + 1}/${total}`,
+              label: total > 1 ? `${project} ${i + 1}/${total}` : project,
+              artifact: total > 1 ? `${project}-${i + 1}` : project,
+            }));
+          });
           const summary = names.length === Object.keys(all).length ? 'all projects' : `only ${names.join(', ')} (partial run)`;
           require('fs').appendFileSync(process.env.GITHUB_OUTPUT, `matrix=${JSON.stringify({ include })}\n`);
           require('fs').appendFileSync(process.env.GITHUB_STEP_SUMMARY, `E2E projects: ${summary}\n`);
@@ -68,7 +80,7 @@ jobs:
           JS
 
   e2e:
-    name: e2e (${{ matrix.project }})
+    name: e2e (${{ matrix.label }})
     needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -132,14 +144,14 @@ jobs:
           key: ${{ steps.apt-cache.outputs.cache-primary-key }}
 
       - name: Browser tests
-        run: npx playwright test --project=${{ matrix.project }}
+        run: npx playwright test --project=${{ matrix.project }} --shard=${{ matrix.shard }}
         working-directory: apps/web
 
       - name: Upload report
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: playwright-report-${{ matrix.project }}
+          name: playwright-report-${{ matrix.artifact }}
           path: |
             apps/web/playwright-report
             apps/web/e2e-results

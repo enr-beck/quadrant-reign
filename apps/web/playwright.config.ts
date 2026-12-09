@@ -65,6 +65,8 @@ export default defineConfig({
       // Smartphone: Chromium mit Pixel-7-Profil (Touch, mobiler User-Agent, 412 px breit)
       name: 'mobile',
       testMatch: /mobile\.spec\.ts/,
+      // Nur die eigenen Breiten (mobile.spec.ts, WIDTHS): ausgefiltert statt übersprungen, damit `--shard` gleichmäßig teilt
+      grepInvert: /Smartphone (390|375) px/,
       use: { ...devices['Pixel 7'], locale: 'de-DE' },
     },
     {
@@ -72,6 +74,7 @@ export default defineConfig({
       // iOS-Eigenheiten wie das Zoomen in kleine Eingabefelder prüft mobile.spec.ts eigens.
       name: 'iphone',
       testMatch: /mobile\.spec\.ts/,
+      grepInvert: /Smartphone (412|360) px/,
       use: { ...devices['iPhone 13'], locale: 'de-DE' },
     },
   ],
