@@ -48,25 +48,26 @@ describe('Gebäude-Boni', () => {
     expect(getScoutStationBonus(makeEmpire('terran', { quadrants: 100, buildings: buildings({ scoutStation: 80 }) }))).toBe(0.4);
   });
 
-  it('Konstruktionshallen: −2,5 % je % Anteil, maximal −50 %', () => {
-    expect(getConstructionHallDiscount(makeEmpire('terran', { quadrants: 100, buildings: buildings({ constructionHall: 10 }) }))).toBeCloseTo(0.25);
-    expect(getConstructionHallDiscount(makeEmpire('terran', { quadrants: 100, buildings: buildings({ constructionHall: 30 }) }))).toBe(0.5);
+  it('Konstruktionshallen: −5 % je % Anteil, maximal −75 % (bei 15 % Anteil)', () => {
+    expect(getConstructionHallDiscount(makeEmpire('terran', { quadrants: 100, buildings: buildings({ constructionHall: 10 }) }))).toBeCloseTo(0.5);
+    expect(getConstructionHallDiscount(makeEmpire('terran', { quadrants: 100, buildings: buildings({ constructionHall: 15 }) }))).toBeCloseTo(0.75);
+    expect(getConstructionHallDiscount(makeEmpire('terran', { quadrants: 100, buildings: buildings({ constructionHall: 30 }) }))).toBe(0.75);
   });
 
   it('Wirkungsgrenze: ab so vielen Prozent-Einrichtungen ist der Bonus voll, eine weniger reicht nicht', () => {
     for (const quadrants of [50, 54, 100, 137]) {
       const halls = getBuildingEffectCap(makeEmpire('terran', { quadrants }), 'constructionHall')!;
       const at = (n: number) => getConstructionHallDiscount(makeEmpire('terran', { quadrants, buildings: buildings({ constructionHall: n }) }));
-      expect(at(halls)).toBe(0.5);
-      expect(at(halls - 1)).toBeLessThan(0.5);
+      expect(at(halls)).toBe(0.75);
+      expect(at(halls - 1)).toBeLessThan(0.75);
 
       const scouts = getBuildingEffectCap(makeEmpire('terran', { quadrants }), 'scoutStation')!;
       const scoutAt = (n: number) => getScoutStationBonus(makeEmpire('terran', { quadrants, buildings: buildings({ scoutStation: n }) }));
       expect(scoutAt(scouts)).toBe(0.4);
       expect(scoutAt(scouts - 1)).toBeLessThan(0.4);
     }
-    // 50 Quadranten: 20 % Hallen = 10, 40 % Stationen = 20
-    expect(getBuildingEffectCap(makeEmpire('terran', { quadrants: 50 }), 'constructionHall')).toBe(10);
+    // 50 Quadranten: 15 % Hallen = 7,5 → 8, 40 % Stationen = 20
+    expect(getBuildingEffectCap(makeEmpire('terran', { quadrants: 50 }), 'constructionHall')).toBe(8);
     expect(getBuildingEffectCap(makeEmpire('terran', { quadrants: 50 }), 'scoutStation')).toBe(20);
   });
 
@@ -139,8 +140,8 @@ describe('Schiffe', () => {
 
   it('Konstruktionshallen und Rassenrabatt wirken multiplikativ', () => {
     const e = makeEmpire('collective', { quadrants: 100, buildings: buildings({ constructionHall: 10 }) });
-    // 2700 × 0,75 × 0,85 = 1721,25 → 1722
-    expect(getShipCost(e, 'collectiveConstructColossus', 1).credits).toBe(1722);
+    // 2700 × 0,5 × 0,85 = 1147,5 → 1148
+    expect(getShipCost(e, 'collectiveConstructColossus', 1).credits).toBe(1148);
   });
 
   it('Modulare Werften: −1 Tick je Level, minimal 1 Tick', () => {

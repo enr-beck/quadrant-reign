@@ -1426,6 +1426,13 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.62.0': {
+        title: 'Konstruktionshallen lohnen sich',
+        items: [
+          changed('Konstruktionshallen senken die Schiffskosten jetzt um 5 % je Prozent deiner Quadranten mit Hallen (bisher 2,5 %), höchstens um 75 % (bisher 50 %). Das Maximum erreichst du schon bei 15 % Hallen statt bei 20 %. Bisher brachte ein Raumhafen auf demselben Platz fast immer mehr; wer viele Schiffe baut, fährt mit Hallen jetzt besser.'),
+          changed('KI-Imperien bauen Konstruktionshallen nur noch, wenn sie sich bei ihren Schiffsausgaben lohnen – dann bis zum Maximum. Sie werden dadurch etwas stärker.'),
+        ],
+      },
       '0.61.2': {
         title: 'Mehr Gegner im Einzelspiel',
         items: [

@@ -4,6 +4,14 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.62.0] - 2026-12-09
+
+### Changed
+- **Construction halls rebalanced** (phase 62, backlog M). `CONSTRUCTION_HALL_DISCOUNT_PER_PERCENT` 0.025 → 0.05 and `CONSTRUCTION_HALL_DISCOUNT_MAX` 0.5 → 0.75, so the maximum is reached at 15 % hall share instead of 20 % (`getBuildingEffectCap` follows). Before, a hall only matched a spaceport at ship spending of 80 credits per tick and quadrant, which no economy reaches; a simulation (20 AI, 5 seeds, 600 ticks) showed AI empires with halls at −28 % score compared to AI without halls. Nine variants were simulated (maximum at 10, 15 and 20 % share); 5 %/75 % gives +7 % score and +19 % attack power compared to no halls without making halls mandatory. Help, ship tooltips and costs read the constants.
+- **AI builds construction halls by calculation** instead of a fixed share of its building mix. New `aiHallsWorthIt()`: a hall saves `CONSTRUCTION_HALL_DISCOUNT_PER_PERCENT` × 100 / quadrants of the ship spending (`shipBudgetShare` × (credits + titanium × reference price) per tick); if that is at least the credits of one spaceport × `AI_HALL_WORTH_FACTOR` (1), `aiBuildingTargets` plans halls up to the effect cap, otherwise no further ones (existing halls are kept). `buildingMix.constructionHall` is no longer used. Simulation: score 17,783 and attack 3,623 at tick 600 (fixed share 17,101 / 3,452, no halls 15,994 / 2,900). `npm run simulate`: AI-on-AI attacks per target and 100 ticks 5.41 → 7.05 (success 68 % → 59 %), attacks on passive players 13 → 7, first attack at tick 107 (was 108).
+
+Protocol version and save format unchanged. Existing empires with more than 15 % halls have halls above the effect cap after the update.
+
 ## [0.61.2] - 2026-12-09
 
 ### Added

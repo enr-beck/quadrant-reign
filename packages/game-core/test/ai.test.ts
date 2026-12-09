@@ -3,6 +3,7 @@ import {
   aiAnnex,
   aiBuild,
   aiBuildingTargets,
+  aiHallsWorthIt,
   aiBuildShips,
   aiDocksNeeded,
   aiSpy,
@@ -20,6 +21,8 @@ import {
 import {
   AI_ANNEX_FREE_SHARE,
   AI_DOCK_FREE_CAPACITY_SHARE,
+  AI_HALL_WORTH_FACTOR,
+  CONSTRUCTION_HALL_DISCOUNT_PER_PERCENT,
   AI_ANNEX_MAX_GROWTH_PER_TURN,
   AI_PROFILES,
   AI_SPY_TARGET_COOLDOWN_TICKS,
@@ -38,6 +41,7 @@ import {
   getFreeQuadrants,
   getPendingQuadrants,
   getShipCapacity,
+  getTitaniumPerTick,
 } from '../src/modifiers';
 import { applyAction } from '../src/actions';
 import { getResearchCost, getResearchDuration, isResearchAvailable } from '../src/research';
@@ -131,20 +135,20 @@ describe('KI-Einzelentscheidungen', () => {
   });
 
   it('aiBuild plant Prozent-Einrichtungen höchstens bis zur Wirkungsgrenze, den Rest für die anderen', () => {
-    // Terraner mit 25 % Hallen im Mix: ohne Docks würden es fast 28 % → gedeckelt auf die Grenze (20 %)
+    // Terraner mit 45 % Späher-Stationen im Mix: ohne Docks würden es mehr als 40 % → gedeckelt auf die Grenze
     const s = createInitialState({ seed: 1, players: [{ name: 'KI', race: 'terran', isAI: true }] });
     const e = s.empires[P]!;
     expect(aiDocksNeeded(e)).toBe(0);
-    const targets = aiBuildingTargets(e, { ...profile, buildingMix: { ...profile.buildingMix, spaceport: 0.2, titaniumMine: 0.2, constructionHall: 0.25 } });
-    expect(targets.constructionHall).toBe(getBuildingEffectCap(e, 'constructionHall'));
+    const targets = aiBuildingTargets(e, { ...profile, buildingMix: { ...profile.buildingMix, spaceport: 0.15, titaniumMine: 0.15, scoutStation: 0.45 } });
+    expect(targets.scoutStation).toBe(getBuildingEffectCap(e, 'scoutStation'));
     expect(BUILDING_IDS.reduce((acc, b) => acc + targets[b], 0)).toBeCloseTo(e.quadrants);
     // Raumhafen und Mine teilen sich den Überschuss im Verhältnis ihres Mix
     expect(targets.spaceport / targets.titaniumMine).toBeCloseTo(profile.buildingMix.spaceport / profile.buildingMix.titaniumMine);
-    // Mix fast nur aus Hallen: Hallen bis zur Grenze, der Rest an die anderen
-    const hallHeavy = { ...profile, buildingMix: { spaceport: 0.05, titaniumMine: 0.05, dock: 0, scoutStation: 0, constructionHall: 0.9, naniteFactory: 0, resourceBunker: 0, undergroundHangar: 0 } };
-    const heavy = aiBuildingTargets(e, hallHeavy);
-    expect(heavy.constructionHall).toBe(getBuildingEffectCap(e, 'constructionHall'));
-    expect(heavy.spaceport + heavy.titaniumMine).toBeCloseTo(e.quadrants - heavy.constructionHall);
+    // Mix fast nur aus Stationen: Stationen bis zur Grenze, der Rest an die anderen
+    const scoutHeavy = { ...profile, buildingMix: { spaceport: 0.05, titaniumMine: 0.05, dock: 0, scoutStation: 0.9, constructionHall: 0, naniteFactory: 0, resourceBunker: 0, undergroundHangar: 0 } };
+    const heavy = aiBuildingTargets(e, scoutHeavy);
+    expect(heavy.scoutStation).toBe(getBuildingEffectCap(e, 'scoutStation'));
+    expect(heavy.spaceport + heavy.titaniumMine + heavy.constructionHall).toBeCloseTo(e.quadrants - heavy.scoutStation);
     // jedes Profil: keine Prozent-Einrichtung über der Grenze, auch nach Wachstum
     for (const race of RACE_IDS) {
       for (const quadrants of [50, 120, 500]) {
@@ -155,6 +159,29 @@ describe('KI-Einzelentscheidungen', () => {
         expect(t.naniteFactory).toBeLessThanOrEqual(getBuildingEffectCap(big, 'naniteFactory')!);
       }
     }
+  });
+
+  it('Konstruktionshallen nach Rechnung: bis zur Wirkungsgrenze, wenn sie mehr sparen als ein Raumhafen bringt, sonst keine weiteren', () => {
+    const s = createInitialState({ seed: 1, players: [{ name: 'KI', race: 'terran', isAI: true }] });
+    const e = { ...s.empires[P]!, buildings: { ...s.empires[P]!.buildings, constructionHall: 2 } };
+    const cap = getBuildingEffectCap(e, 'constructionHall')!;
+    // Ohne Schiffsausgaben spart eine Halle nichts: keine weiteren, die vorhandenen bleiben im Ziel
+    const peaceful = { ...profile, shipBudgetShare: 0 };
+    expect(aiHallsWorthIt(e, peaceful, 4)).toBe(false);
+    expect(aiBuildingTargets(e, peaceful, 4).constructionHall).toBe(2);
+    // Alles in Schiffe und teures Titanium: eine Halle spart mehr, als ein Raumhafen einbringt → bis zur Grenze
+    const warlike = { ...profile, shipBudgetShare: 1 };
+    expect(aiHallsWorthIt(e, warlike, 50)).toBe(true);
+    expect(aiBuildingTargets(e, warlike, 50).constructionHall).toBe(cap);
+    // Rechnung: Ersparnis = Rabatt je Prozent × 100 / Quadranten × Schiffsausgaben gegen die Credits je Raumhafen
+    const spending = (credits: number, titanium: number, price: number, share: number) => share * (credits + titanium * price);
+    const credits = getCreditsPerTick(e);
+    const perPort = credits / e.buildings.spaceport;
+    const saving = (price: number) => CONSTRUCTION_HALL_DISCOUNT_PER_PERCENT * (100 / e.quadrants) * spending(credits, getTitaniumPerTick(e), price, warlike.shipBudgetShare);
+    for (const price of [1, 4, 10, 50]) expect(aiHallsWorthIt(e, warlike, price)).toBe(saving(price) >= perPort * AI_HALL_WORTH_FACTOR);
+    // Mehr Hallen als die Grenze (z. B. nach Senkung des Maximums): das Ziel reißt nichts ab
+    const over = { ...e, buildings: { ...e.buildings, constructionHall: cap + 3 } };
+    expect(aiBuildingTargets(over, warlike, 50).constructionHall).toBe(cap + 3);
   });
 
   it('aiBuild baut Docks, sobald die Schiffskapazität knapp wird – nur so viele wie nötig', () => {

@@ -137,6 +137,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 | 59 | Forschungsplätze auf Ebene 3 ✅ (abgeschlossen 2026-12-09, Version 0.59.0) | [phase-59-research-slots.md](phase-59-research-slots.md) |
 | 60 | Test-Tick für Browser-Tests ✅ (abgeschlossen 2026-12-09, Version 0.60.0) | [phase-60-test-tick.md](phase-60-test-tick.md) |
 | 61 | Rückkehr im Kampfbericht ✅ (abgeschlossen 2026-12-09, Version 0.61.0) | [phase-61-combat-return.md](phase-61-combat-return.md) |
+| 62 | Konstruktionshallen ✅ (abgeschlossen 2026-12-09, Version 0.62.0) | [phase-62-construction-halls.md](phase-62-construction-halls.md) |
 
 Laufende bzw. neue Phasen: Zeile in dieser Tabelle ergänzen (Status in der Phasen-Datei pflegen).
 

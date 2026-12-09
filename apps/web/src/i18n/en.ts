@@ -1382,6 +1382,13 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.62.0': {
+        title: 'Construction halls pay off',
+        items: [
+          changed('Construction halls now lower ship costs by 5 % per percent of your quadrants with halls (was 2.5 %), up to 75 % (was 50 %). You reach the maximum at 15 % halls instead of 20 %. So far a spaceport on the same spot almost always earned more; if you build many ships, halls now pay off.'),
+          changed('AI empires only build construction halls when they pay off for their ship spending – and then up to the maximum. This makes them somewhat stronger.'),
+        ],
+      },
       '0.61.2': {
         title: 'More opponents in single player',
         items: [

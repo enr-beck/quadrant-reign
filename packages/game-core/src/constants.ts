@@ -192,9 +192,14 @@ export const DOCK_SHIP_CAPACITY = 20;
 export const SCOUT_STATION_BONUS_PER_PERCENT = 0.01;
 export const SCOUT_STATION_BONUS_MAX = 0.4;
 
-/** Konstruktionshalle: −2,5 % Schiffskosten pro % bebauter Quadranten, max. −50 %. */
-export const CONSTRUCTION_HALL_DISCOUNT_PER_PERCENT = 0.025;
-export const CONSTRUCTION_HALL_DISCOUNT_MAX = 0.5;
+/**
+ * Konstruktionshalle: −5 % Schiffskosten pro % bebauter Quadranten, max. −75 % (erreicht bei 15 % Anteil).
+ * Bis 0.61.2 waren es −2,5 %/−50 %: Eine Halle lohnte sich erst ab Schiffsausgaben von 80 Cr je Tick und Quadrant
+ * und damit praktisch nie gegenüber einem Raumhafen. Simulation (20 KI, 5 Seeds, 600 Ticks) gegenüber KI ohne Hallen:
+ * vorher −28 % Punkte, jetzt +7 % Punkte und +19 % Angriffskraft.
+ */
+export const CONSTRUCTION_HALL_DISCOUNT_PER_PERCENT = 0.05;
+export const CONSTRUCTION_HALL_DISCOUNT_MAX = 0.75;
 
 /** Nanitenfabrik: −1 % Kosten für Einrichtungen pro % bebauter Quadranten, max. −20 %. */
 export const NANITE_FACTORY_DISCOUNT_PER_PERCENT = 0.01;
@@ -643,6 +648,13 @@ export const AI_MAX_BUILD_ORDERS_PER_TURN = 5;
  * Den ungenutzten Dock-Anteil verteilt sie auf die übrigen Einrichtungen.
  */
 export const AI_DOCK_FREE_CAPACITY_SHARE = 0.2;
+
+/**
+ * Konstruktionshallen (Phase 62): Die KI baut sie bis zur Wirkungsgrenze, wenn eine Halle je Tick mindestens
+ * so viel spart, wie ein Raumhafen auf demselben Quadranten einbringt (× diesem Faktor); sonst baut sie keine
+ * weiteren. Gespart werden Schiffskosten: shipBudgetShare × (Credits + Titanium × Kurs) je Tick.
+ */
+export const AI_HALL_WORTH_FACTOR = 1;
 /** Anteil der eigenen Kampfschiffe, die die KI auf einen Angriff schickt. */
 export const AI_ATTACK_FLEET_SHARE = 0.8;
 /** KI-Handel: angestrebter Titanium-Vorrat je Quadrant. Unter der Hälfte davon kauft sie Titanium. */

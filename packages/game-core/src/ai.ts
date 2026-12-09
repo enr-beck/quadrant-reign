@@ -15,6 +15,8 @@ import {
   AI_MARKET_MIN_SELL_FACTOR,
   AI_MARKET_ORDER_MAX_AGE_TICKS,
   AI_DOCK_FREE_CAPACITY_SHARE,
+  AI_HALL_WORTH_FACTOR,
+  CONSTRUCTION_HALL_DISCOUNT_PER_PERCENT,
   AI_MAX_BUILD_ORDERS_PER_TURN,
   AI_MIX_FACTOR_MAX,
   AI_MIX_FACTOR_MIN,
@@ -53,6 +55,7 @@ import {
   getExposedResources,
   getCreditsPerTick,
   getFreeQuadrants,
+  getTitaniumPerTick,
   getPendingQuadrants,
   getShipCapacity,
   getShipCost,
@@ -220,9 +223,25 @@ export function aiTitaniumTarget(empire: Empire, referencePrice: number): number
 }
 
 /**
+ * Lohnt sich eine weitere Konstruktionshalle? Eine Halle spart CONSTRUCTION_HALL_DISCOUNT_PER_PERCENT × 100 / Q
+ * der Schiffsausgaben (Anteil shipBudgetShare der Einnahmen, Titanium zum Kurs bewertet); ein Raumhafen bringt
+ * die Credits je Hafen. Lineare Wirkung: Lohnt sich eine Halle, lohnen sich alle bis zur Wirkungsgrenze.
+ */
+export function aiHallsWorthIt(empire: Empire, profile: AiProfile, referencePrice: number): boolean {
+  if (empire.quadrants <= 0) return false;
+  const credits = getCreditsPerTick(empire);
+  const shipSpending = profile.shipBudgetShare * (credits + getTitaniumPerTick(empire) * referencePrice);
+  const hallSaving = CONSTRUCTION_HALL_DISCOUNT_PER_PERCENT * (100 / empire.quadrants) * shipSpending;
+  const spaceports = empire.buildings.spaceport;
+  const spaceportIncome = spaceports > 0 ? credits / spaceports : SPACEPORT_CREDITS_PER_TICK;
+  return hallSaving >= spaceportIncome * AI_HALL_WORTH_FACTOR;
+}
+
+/**
  * Ziel-Anzahl je Einrichtung: Mix des Profils × Quadranten. Docks nur so viele, wie die Schiffskapazität
- * braucht (aiDocksNeeded, höchstens bis zum Mix-Anteil). Späher-Stationen und Konstruktionshallen höchstens
- * bis zu ihrer Wirkungsgrenze (getBuildingEffectCap). Was Docks und gedeckelte Einrichtungen übrig lassen,
+ * braucht (aiDocksNeeded, höchstens bis zum Mix-Anteil). Konstruktionshallen nach Rechnung (aiHallsWorthIt):
+ * bis zur Wirkungsgrenze oder keine weiteren. Späher-Stationen und Nanitenfabriken höchstens bis zu ihrer
+ * Wirkungsgrenze (getBuildingEffectCap). Was Docks und gedeckelte Einrichtungen übrig lassen,
  * bekommen die anderen Einrichtungen anteilig zu ihrem Mix. Minen und Raumhäfen verschieben sich mit dem
  * Titaniumpreis (aiPriceAdjustedMix); ohne Preis gilt der Mix des Profils.
  */
@@ -238,6 +257,12 @@ export function aiBuildingTargets(
 
   let remaining = Math.max(0, empire.quadrants - Math.max(dockTarget, docksHave));
   const open = new Set(BUILDING_IDS.filter((b) => b !== 'dock'));
+  // Konstruktionshallen nach Rechnung statt Mix: bis zur Wirkungsgrenze, wenn sie sich lohnen, sonst keine weiteren
+  const hallsHave = empire.buildings.constructionHall + queuedBuildings(empire, 'constructionHall');
+  const hallCap = getBuildingEffectCap(empire, 'constructionHall') ?? 0;
+  targets.constructionHall = aiHallsWorthIt(empire, profile, referencePrice) ? Math.max(hallCap, hallsHave) : hallsHave;
+  remaining = Math.max(0, remaining - targets.constructionHall);
+  open.delete('constructionHall');
   // Gedeckelte Einrichtungen festlegen, bis keine mehr über ihrer Grenze liegt; der Rest wird neu verteilt
   for (;;) {
     const share = [...open].reduce((sum, b) => sum + mix[b], 0);
