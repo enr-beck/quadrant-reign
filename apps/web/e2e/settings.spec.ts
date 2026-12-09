@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { NEWBIE_PROTECTION_TICKS } from '@quadrant-reign/game-core';
+import { loadSession, unprotectedSession } from './fixtures';
 import { openMenu, openTab } from './nav';
 
 const stat = (page: Page, label: string) =>
@@ -72,14 +72,11 @@ test('Theme umschalten: Farben wechseln sofort und bleiben nach Reload', async (
 });
 
 test('Sichtprüfung: alle Themes auf Startbildschirm, Kommandozentrale und Galaxie', async ({ page }) => {
-  await fresh(page);
-  await startLocal(page);
-  // etwas Spielgeschehen für Ereignisse und Aufträge
+  // Anfängerschutz vorbei (mit Ereignissen der ersten Ticks), damit die Galaxie erreichbare Ziele mit Angriffsformular zeigt
+  await loadSession(page, unprotectedSession());
+  // etwas Spielgeschehen für Aufträge
   await openTab(page, 'Quadranten');
   await page.getByRole('row', { name: /Weltraumhafen/ }).getByRole('button', { name: 'Bauen' }).click();
-  await page.getByRole('button', { name: /Nächster Tick/ }).click();
-  // Anfängerschutz ablaufen lassen, damit die Galaxie erreichbare Ziele mit Angriffsformular zeigt
-  for (let i = 0; i < NEWBIE_PROTECTION_TICKS; i++) await page.getByRole('button', { name: /Nächster Tick/ }).click();
 
   for (const theme of ['blue', 'terminal', 'imperial', 'light']) {
     await openMenu(page);

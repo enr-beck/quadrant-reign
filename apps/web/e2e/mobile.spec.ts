@@ -1,7 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
-import { NEWBIE_PROTECTION_TICKS } from '@quadrant-reign/game-core';
 import { E2E_PASSWORD, registerOnline } from './online-helpers';
-import { attackedSession, fleetSession, hangarSession, loadSession, UNSEEN_HOSTILE_MARKER, marketSession, reconSession, repelledSpySession, REWOUND_SEEN_MARKER, siegeSession } from './fixtures';
+import { attackedSession, fleetSession, hangarSession, loadSession, UNSEEN_HOSTILE_MARKER, marketSession, reconSession, repelledSpySession, REWOUND_SEEN_MARKER, siegeSession, unprotectedSession } from './fixtures';
 import { adminSection, group, openMenu, openTab, tab } from './nav';
 
 /**
@@ -21,7 +20,6 @@ const MIN_INPUT_FONT_PX = 16;
 const MIN_TAP_PX = 40;
 const TABS = ['Kommandozentrale', 'Quadranten', 'Werft & Flotte', 'Forschung', 'Markt', 'Galaxie', 'Kampfrechner', 'Rangliste', 'Berichte', 'Hilfe', 'Neuigkeiten'] as const;
 
-const nextTick = (page: Page) => page.getByRole('button', { name: /Nächster Tick/ }).tap();
 
 async function startGame(page: Page) {
   await page.goto('/');
@@ -556,11 +554,11 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
     });
 
     test('alle Ansichten passen auf den Bildschirm', async ({ page }) => {
-      // Lang (ganzer Anfängerschutz, jede Ansicht); unter WebKit in CI schon allein ~24 s, parallel mehr
+      // Lang (jede Ansicht mit Layoutprüfung und Screenshot)
       test.slow();
-      await startGame(page);
-      // Anfängerschutz ablaufen lassen, damit die Galaxie Ziele und ein Angriffsformular zeigt
-      for (let i = 0; i < NEWBIE_PROTECTION_TICKS; i++) await nextTick(page);
+      // Anfängerschutz vorbei, damit die Galaxie Ziele und ein Angriffsformular zeigt
+      await loadSession(page, unprotectedSession());
+      await expect(page.getByRole('button', { name: /Nächster Tick/ })).toBeVisible();
       for (const [i, name] of TABS.entries()) {
         await openTab(page, name, 'tap');
         await expect(tab(page, name)).toHaveAttribute('aria-current', 'page');

@@ -157,6 +157,17 @@ export function fleetSession() {
 }
 
 /**
+ * Spielstand direkt nach dem Anfängerschutz: Die Galaxie zeigt erreichbare Ziele mit Angriffsformular.
+ * Spart den Tests, den Schutz im Browser Tick für Tick abzuklicken (96 Klicks, unter WebKit in CI fast eine Minute).
+ */
+export function unprotectedSession() {
+  const s = createSession({ playerName: 'E2E-Imperium', race: 'terran', opponents: 3, seed: 7 });
+  let state = s.state;
+  for (let i = 0; i <= NEWBIE_PROTECTION_TICKS; i++) state = advanceTick(state);
+  return { ...s, state };
+}
+
+/**
  * Lädt eine Sitzung als Spielstand und öffnet das Spiel damit. `extra` legt weitere localStorage-Einträge
  * vor dem Start der App ab (z. B. eine Lesemarke), damit die App sie nicht vorher überschreibt.
  */
