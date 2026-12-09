@@ -138,6 +138,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 | 60 | Test-Tick für Browser-Tests ✅ (abgeschlossen 2026-12-09, Version 0.60.0) | [phase-60-test-tick.md](phase-60-test-tick.md) |
 | 61 | Rückkehr im Kampfbericht ✅ (abgeschlossen 2026-12-09, Version 0.61.0) | [phase-61-combat-return.md](phase-61-combat-return.md) |
 | 62 | Konstruktionshallen ✅ (abgeschlossen 2026-12-09, Version 0.62.0) | [phase-62-construction-halls.md](phase-62-construction-halls.md) |
+| 63 | Abgestufte Aufklärungsberichte und Geheimdienstzentrale ✅ (abgeschlossen 2026-12-09, Version 0.63.0) | [phase-63-spy-intel-tiers.md](phase-63-spy-intel-tiers.md) |
 
 Laufende bzw. neue Phasen: Zeile in dieser Tabelle ergänzen (Status in der Phasen-Datei pflegen).
 

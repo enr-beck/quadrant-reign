@@ -169,6 +169,31 @@ export function reconSession() {
   return { session: { ...s, state }, enemyName: state.empires[enemy]!.name, combat, spy };
 }
 
+/**
+ * Wie reconSession, aber der Bericht ist auf Basisstufe (Phase 63): ohne Schiffe und Forschung. Der Bericht wird
+ * nachträglich gekürzt, damit der Test nicht vom Würfel abhängt (die Regel prüfen die Unit-Tests). Dazu 10
+ * Geheimdienstzentralen beim Spieler.
+ */
+export function basicReconSession() {
+  const r = reconSession();
+  const { state } = r.session;
+  const me = r.session.playerId;
+  const strip = <T extends { ships?: unknown; research?: unknown }>(intel: T): T => {
+    const { ships: _ships, research: _research, ...rest } = intel;
+    return rest as T;
+  };
+  let next = {
+    ...state,
+    events: state.events.map((e) => (e.type === 'SPY_REPORT' && e.report.intel ? { ...e, report: { ...e.report, intel: strip(e.report.intel) } } : e)),
+  };
+  next = updateEmpire(next, me, (e) => ({
+    ...e,
+    buildings: { ...e.buildings, intelligenceCenter: 10 },
+    knownIntel: Object.fromEntries(Object.entries(e.knownIntel).map(([id, k]) => [id, { ...k!, intel: strip(k!.intel) }])),
+  }));
+  return { ...r, session: { ...r.session, state: next } };
+}
+
 /** Wie reconSession, zusätzlich ist eine Flotte mit 30 Linienkreuzern zum Gegner unterwegs. */
 export function fleetSession() {
   const recon = reconSession();

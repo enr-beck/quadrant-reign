@@ -1,5 +1,5 @@
-import { createEmpire } from '../src/state';
-import type { Empire, RaceId } from '../src/types';
+import { createEmpire, updateEmpire } from '../src/state';
+import type { Empire, EmpireId, GameState, RaceId } from '../src/types';
 
 /** Erzeugt ein Test-Imperium mit Startwerten und optionalen Überschreibungen. */
 export function makeEmpire(race: RaceId = 'terran', overrides: Partial<Empire> = {}): Empire {
@@ -15,4 +15,21 @@ export function deepFreeze<T>(value: T): T {
     }
   }
   return value;
+}
+
+/**
+ * Gibt `spyId` einen vollständigen, aktuellen Aufklärungsbericht über die Ziele (Phase 63: die KI kennt andere nur
+ * aus Berichten). Ohne `targets` über alle anderen Imperien.
+ */
+export function withKnownIntel(state: GameState, spyId: EmpireId, targets?: EmpireId[], tick: number = state.tick): GameState {
+  const ids = targets ?? Object.keys(state.empires).filter((id) => id !== spyId);
+  const knownIntel = { ...state.empires[spyId]!.knownIntel };
+  for (const id of ids) {
+    const t = state.empires[id]!;
+    knownIntel[id] = {
+      tick,
+      intel: { resources: { ...t.resources }, quadrants: t.quadrants, buildings: { ...t.buildings }, ships: { ...t.ships }, research: { ...t.research } },
+    };
+  }
+  return updateEmpire(state, spyId, (e) => ({ ...e, knownIntel }));
 }

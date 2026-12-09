@@ -3,6 +3,7 @@ import {
   BUILDING_IDS,
   formatIntel,
   getForceRatio,
+  getIntelLevel,
   RESEARCH_IDS,
   SIEGE_LOSS_FACTOR,
   type CombatBreakdown,
@@ -13,7 +14,7 @@ import {
 } from '@quadrant-reign/game-core';
 import { Panel } from '../components/ui';
 import type { GameApi } from '../game/useGame';
-import { estimateDefense, estimateSpyDefense } from '../game/intel';
+import { estimateDefense, estimateSpyDefense, isLowerBound } from '../game/intel';
 import { describeEvent, empireName, eventCategory, eventTone, hasReportDetails, shipList, SHIP_KINDS, type EventCategory } from '../game/text';
 import { useI18n } from '../i18n/I18nContext';
 import { routeHash } from '../route';
@@ -132,6 +133,8 @@ function Details({ view, event }: { view: PlayerView; event: GameEvent }) {
     // Geschätzte Kräfte des Ziels aus diesem Bericht (dieselben Formeln wie Angriffsformular und Kampfrechner)
     const target = view.empires[r.targetId];
     const known = r.intel ? { tick: event.tick, intel: r.intel } : null;
+    // Fehlen Schiffe oder Forschung (Berichtsstufe, Phase 63), ist die Schätzung nur eine Untergrenze
+    const estimate = (n: number) => (known && isLowerBound(known) ? t.estimateAtLeast(fmt(n)) : t.estimateValue(fmt(n)));
     const researchList = (levels: Record<string, number>) => {
       const parts = RESEARCH_IDS.filter((id) => (levels[id] ?? 0) > 0).map((id) => t.researchValue(m.research[id].name, fmt(levels[id]!)));
       return parts.length > 0 ? parts.join(', ') : m.common.none;
@@ -151,24 +154,29 @@ function Details({ view, event }: { view: PlayerView; event: GameEvent }) {
           {r.destroyed && <tr><th>{t.destroyed}</th><td>{shipList(i18n, r.destroyed)}</td></tr>}
           {r.intel && (
             <>
+              <tr><th>{t.reconLevel}</th><td>{t.reconLevels[getIntelLevel(r.intel)]}</td></tr>
               <tr><th>{t.resources}</th><td>{t.resourcesValue(fmt(r.intel.resources.credits), fmt(r.intel.resources.titanium))}</td></tr>
               <tr><th>{t.quadrants}</th><td>{fmt(r.intel.quadrants)}</td></tr>
               {target && (
                 <>
-                  <tr><th>{t.estimatedDefense}</th><td>{t.estimateValue(fmt(estimateDefense(target, known!)))}</td></tr>
-                  <tr><th>{t.estimatedSpyDefense}</th><td>{t.estimateValue(fmt(estimateSpyDefense(target, known!)))}</td></tr>
+                  <tr><th>{t.estimatedDefense}</th><td>{estimate(estimateDefense(target, known!))}</td></tr>
+                  <tr><th>{t.estimatedSpyDefense}</th><td>{estimate(estimateSpyDefense(target, known!))}</td></tr>
                 </>
               )}
               <tr>
                 <th>{t.buildings}</th>
                 <td>{BUILDING_IDS.map((b) => m.common.countOf(fmt(r.intel!.buildings[b]), m.buildings[b])).join(', ')}</td>
               </tr>
-              {SHIP_KINDS.map((kind) => (
-                <tr key={kind}><th>{m.common.shipKinds[kind]}</th><td>{shipList(i18n, r.intel!.ships, kind)}</td></tr>
-              ))}
+              {r.intel.ships ? (
+                SHIP_KINDS.map((kind) => (
+                  <tr key={kind}><th>{m.common.shipKinds[kind]}</th><td>{shipList(i18n, r.intel!.ships!, kind)}</td></tr>
+                ))
+              ) : (
+                <tr><th>{t.shipsRow}</th><td className="dim">{t.notRevealed}</td></tr>
+              )}
               <tr>
                 <th>{t.research}</th>
-                <td>{researchList(r.intel.research)}</td>
+                {r.intel.research ? <td>{researchList(r.intel.research)}</td> : <td className="dim">{t.notRevealed}</td>}
               </tr>
             </>
           )}

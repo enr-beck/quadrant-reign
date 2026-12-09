@@ -18,6 +18,7 @@ import {
   getSpyActionCapacity,
   getSpyActionsPerTick,
   getSpyAttackPower,
+  getReconLevel,
   getSpySuccessChance,
   getViewEmpireIds,
   isNewbieProtected,
@@ -41,7 +42,7 @@ import { FleetMovements } from '../components/FleetMovements';
 import { QuadrantCell } from '../components/QuadrantCell';
 import { TickEta } from '../components/TickEta';
 import { ActionButton, InfoButton, Num, NumberInput, Panel } from '../components/ui';
-import { estimateDefense, estimateSpyDefense, knownQuadrants, latestIntel, reconReports } from '../game/intel';
+import { estimateDefense, estimateSpyDefense, isLowerBound, knownQuadrants, latestIntel, reconReports } from '../game/intel';
 import { routeHash } from '../route';
 import { clearAttackDraft, parseAttackSub, peekAttackDraft } from '../game/attackDraft';
 import type { Navigate } from '../tabs';
@@ -311,7 +312,10 @@ function SpyPanel({ game, targetId, onClose }: { game: GameApi; targetId: Empire
   }
   const count = countSpies(spies);
   const power = getSpyAttackPower(me, spies, mission);
-  const chance = intel ? getSpySuccessChance(power, estimateSpyDefense(target, intel)) : null;
+  const spyDefense = intel ? estimateSpyDefense(target, intel) : null;
+  const chance = spyDefense !== null ? getSpySuccessChance(power, spyDefense) : null;
+  // Stufe des Berichts bei Erfolg (Phase 63), nur für Aufklärung; mit unvollständigem Bericht eine Schätzung nach oben
+  const expectedLevel = spyDefense !== null && mission === 'recon' && count > 0 ? getReconLevel(power, spyDefense) : null;
 
   return (
     <Panel title={t.spyTitle(target.name)} aside={<button onClick={onClose}>{m.common.close}</button>}>
@@ -378,13 +382,14 @@ function SpyPanel({ game, targetId, onClose }: { game: GameApi; targetId: Empire
       <p className="dim small">
         {t.spyActionsPool(fmt(getAvailableSpyActions(me)), fmt(getSpyActionCapacity(me)), fmtDecimal(getSpyActionsPerTick(me)))} ·{' '}
         {chance !== null ? t.chance(fmtPct(chance), fmt(intel!.tick)) : t.chanceUnknown}
+        {expectedLevel && <> · {t.expectedLevel(m.reports.reconLevels[expectedLevel])}</>}
       </p>
       {intel && (
         <div className="intel">
           <h3>{t.reconReport(fmt(intel.tick))}</h3>
           <p>{t.reconSummary(fmt(intel.intel.quadrants), fmt(intel.intel.resources.credits), fmt(intel.intel.resources.titanium))}</p>
           <p>
-            {t.shipsLabel} {shipList(i18n, intel.intel.ships)}
+            {t.shipsLabel} {intel.intel.ships ? shipList(i18n, intel.intel.ships) : <span className="dim">{m.reports.notRevealed}</span>}
           </p>
         </div>
       )}
@@ -458,8 +463,8 @@ function AttackPanel({ game, targetId, onClose }: { game: GameApi; targetId: Emp
       <p>
         {t.attackPower} <strong>{fmt(power)}</strong> · {t.targetDefense}{' '}
         {defense !== null ? (
-          <strong className={power > defense ? 'good' : 'bad'}>
-            ≈ {fmt(defense)} <span className="dim">{t.reconTick(fmt(intel!.tick))}</span>
+          <strong className={power <= defense ? 'bad' : isLowerBound(intel!) ? undefined : 'good'}>
+            {isLowerBound(intel!) ? t.defenseAtLeast(fmt(defense)) : <>≈ {fmt(defense)}</>} <span className="dim">{t.reconTick(fmt(intel!.tick))}</span>
           </strong>
         ) : (
           <span className="dim">{t.defenseUnknown}</span>

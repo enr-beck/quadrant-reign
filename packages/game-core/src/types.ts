@@ -24,7 +24,8 @@ export type BuildingId =
   | 'constructionHall'
   | 'naniteFactory'
   | 'resourceBunker'
-  | 'undergroundHangar';
+  | 'undergroundHangar'
+  | 'intelligenceCenter';
 
 export type ResearchId =
   | 'weaponTech'
@@ -342,6 +343,8 @@ export interface Empire {
   lostDefenseTicks: number[];
   /** Racherecht gegen Angreifer: gilt, solange state.tick < Wert (je Angreifer-ID) */
   revengeUntilByTarget: Partial<Record<EmpireId, number>>;
+  /** Letzter erfolgreicher eigener Aufklärungsbericht je Ziel (Phase 63; Wissensstand, auch der KI) */
+  knownIntel: Partial<Record<EmpireId, KnownIntel>>;
   /** In diesem Tick bereits verbrauchte Spionageaktionen */
   /** Vorrat an Spionageaktionen (Phase 52, Bruchteile möglich); jede Mission verbraucht eine ganze Aktion */
   spyActions: number;
@@ -532,7 +535,7 @@ export interface MarketView {
 }
 
 export interface GameState {
-  version: 21;
+  version: 22;
   tick: number;
   rng: RngState;
   empires: Record<EmpireId, Empire>;
@@ -676,12 +679,25 @@ export interface CombatBreakdown {
 }
 
 /** Aufklärungsdaten eines erfolgreichen Spionageberichts. */
+/**
+ * Inhalt eines Aufklärungsberichts. Was fehlt, war nicht aufgeklärt (Phase 63, Stufe nach Überlegenheit):
+ * ohne `ships` Basis, ohne `research` erweitert, mit beidem vollständig. Ältere Berichte sind vollständig.
+ */
 export interface SpyIntel {
   resources: Resources;
   quadrants: number;
   buildings: Record<BuildingId, number>;
-  ships: ShipCounts;
-  research: Record<ResearchId, number>;
+  ships?: ShipCounts;
+  research?: Record<ResearchId, number>;
+}
+
+/** Stufe eines Aufklärungsberichts (Phase 63). */
+export type ReconLevel = 'basic' | 'extended' | 'full';
+
+/** Ein eigener Aufklärungsbericht mit dem Tick, an dem er entstand. */
+export interface KnownIntel {
+  tick: number;
+  intel: SpyIntel;
 }
 
 export interface SpyReport {

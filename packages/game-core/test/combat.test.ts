@@ -21,7 +21,7 @@ import type { BuildingId, GameState, RaceId } from '../src/types';
 import { makeEmpire } from './helpers';
 
 const noBuildings = (b: Partial<Record<BuildingId, number>> = {}) => ({
-  spaceport: 0, titaniumMine: 0, dock: 0, scoutStation: 0, constructionHall: 0, naniteFactory: 0, resourceBunker: 0, undergroundHangar: 0, ...b,
+  spaceport: 0, titaniumMine: 0, dock: 0, scoutStation: 0, constructionHall: 0, naniteFactory: 0, resourceBunker: 0, undergroundHangar: 0, intelligenceCenter: 0, ...b,
 });
 
 describe('Kampfkraft-Multiplikatoren', () => {

@@ -28,7 +28,8 @@ import {
   AI_TARGET_PRICE_ELASTICITY,
   AI_PROFILES,
   AI_SPY_MISSION_THRESHOLDS,
-  AI_SPY_RECON_MARGIN_SHARE,
+  AI_GUESS_HOME_COMBAT_SHARE,
+  AI_INTEL_MAX_AGE_TICKS,
   AI_SPY_SHARE_PER_MISSION,
   AI_SPY_TARGET_COOLDOWN_TICKS,
   AI_SPY_THEFT_MIN_VALUE_PER_QUADRANT,
@@ -46,13 +47,13 @@ import {
   SPACEPORT_CREDITS_PER_TICK,
 } from './constants';
 import { getSpyShipType } from './espionage';
+import { empireFromIntel, guessShipsFromScore } from './intel';
 import { ceilSafe, floorSafe } from './math';
 import { getMaxCount, type CountedAction } from './maxCount';
 import {
   getAnnexCost,
   getBuildingCost,
   getBuildingEffectCap,
-  getExposedResources,
   getCreditsPerTick,
   getFreeQuadrants,
   getTitaniumPerTick,
@@ -62,7 +63,7 @@ import {
   getTitaniumBreakEvenPrice,
   getUsedCapacity,
 } from './modifiers';
-import { checkCanAttack, checkCanSpy, hasRevengeRight } from './protection';
+import { checkCanAttack, checkCanSpy, getEmpireScore, hasRevengeRight } from './protection';
 import { getPriceBand, planOrder, sortOrders } from './market';
 import { REASONS } from './reasons';
 import { getResearchCost, getResearchDuration, isResearchAvailable } from './research';
@@ -74,6 +75,7 @@ import type {
   Empire,
   EmpireId,
   GameState,
+  KnownIntel,
   PlayerAction,
   ResearchId,
   ShipCounts,
@@ -533,27 +535,56 @@ function validTargets(state: GameState, id: EmpireId, check: typeof checkCanAtta
   return getSortedEmpireIds(state).filter((t) => t !== id && check(state, id, t).ok);
 }
 
-/** Stehlbarer Vorrat eines Imperiums (außerhalb der Ressourcenbunker) in Credits, Titanium zum Grundkurs. */
-function stockValue(empire: Empire): number {
-  const exposed = getExposedResources(empire);
-  return exposed.credits + exposed.titanium * MARKET_BASE_PRICE;
-}
-
-/** Hat irgendein KI-Imperium das Ziel in den letzten AI_SPY_TARGET_COOLDOWN_TICKS ausspioniert? */
-export function isSpiedRecentlyByAi(state: GameState, targetId: EmpireId): boolean {
+/**
+ * Ist das Ziel für diese KI gesperrt, weil es in den letzten AI_SPY_TARGET_COOLDOWN_TICKS ausspioniert wurde?
+ * Menschliche Spieler sperrt die Mission irgendeiner KI für alle KI (keine Berichtsflut); KI-Ziele nur die eigene
+ * Mission, weil jede KI seit Phase 63 eigene Berichte braucht. Ohne spyingId zählt jede KI.
+ */
+export function isSpiedRecentlyByAi(state: GameState, targetId: EmpireId, spyingId?: EmpireId): boolean {
+  const target = state.empires[targetId];
+  const shared = spyingId === undefined || !target?.isAI;
   return Object.values(state.empires).some((other) => {
-    const last = other.isAI ? other.lastSpyTickByTarget[targetId] : undefined;
+    if (!other.isAI || (!shared && other.id !== spyingId)) return false;
+    const last = other.lastSpyTickByTarget[targetId];
     return last !== undefined && state.tick - last < AI_SPY_TARGET_COOLDOWN_TICKS;
   });
 }
 
 /**
- * Ziel für eine Mission nach ihrem Zweck (siehe AI_SPY_RECON_MARGIN_SHARE ff.) unter den erlaubten Zielen, die
+ * Eigener Bericht über ein Ziel, der jung genug für Entscheidungen ist (Phase 63: die KI kennt andere nur aus
+ * Aufklärung, öffentlich ist nur die Punktzahl).
+ */
+export function aiFreshIntel(state: GameState, empire: Empire, targetId: EmpireId): KnownIntel | undefined {
+  const known = empire.knownIntel[targetId];
+  return known && state.tick - known.tick <= AI_INTEL_MAX_AGE_TICKS ? known : undefined;
+}
+
+/**
+ * Geschätzte Verteidigung eines Ziels laut eigenem Bericht; null ohne brauchbaren Bericht. Fehlen im Bericht die
+ * Schiffe, schätzt die KI sie aus der öffentlichen Punktzahl (guessShipsFromScore), fehlt die Forschung, nimmt sie
+ * ihre eigene an.
+ */
+export function aiEstimatedDefense(state: GameState, empire: Empire, targetId: EmpireId): number | null {
+  const seen = aiSeenTarget(state, empire, targetId);
+  return seen ? getDefensePower(seen) : null;
+}
+
+/** Das Ziel, wie die KI es aus ihrem Bericht (und der öffentlichen Punktzahl) kennt; null ohne brauchbaren Bericht. */
+function aiSeenTarget(state: GameState, empire: Empire, targetId: EmpireId): Empire | null {
+  const known = aiFreshIntel(state, empire, targetId);
+  if (!known) return null;
+  const target = empireOf(state, targetId);
+  const intel = known.intel.ships ? known.intel : { ...known.intel, ships: guessShipsFromScore(target.race, getEmpireScore(target), known.intel, AI_GUESS_HOME_COMBAT_SHARE) };
+  return empireFromIntel(target, { ...known, intel }, empire.research);
+}
+
+/**
+ * Ziel für eine Mission nach ihrem Zweck (siehe AI_SPY_THEFT_MIN_VALUE_PER_QUADRANT ff.) unter den erlaubten Zielen, die
  * keine KI kürzlich ausspioniert hat; null, wenn keines passt. Bei Gleichstand gewinnt die kleinere ID.
  */
 export function chooseSpyTarget(state: GameState, id: EmpireId, profile: AiProfile, mission: SpyMission): EmpireId | null {
   const e = empireOf(state, id);
-  const candidates = validTargets(state, id, checkCanSpy).filter((t) => !isSpiedRecentlyByAi(state, t));
+  const candidates = validTargets(state, id, checkCanSpy).filter((t) => !isSpiedRecentlyByAi(state, t, id));
   let best: EmpireId | null = null;
   let bestScore = 0;
   const consider = (t: EmpireId, score: number, threshold: number) => {
@@ -563,19 +594,24 @@ export function chooseSpyTarget(state: GameState, id: EmpireId, profile: AiProfi
     }
   };
   if (mission === 'recon') {
-    const power = getFleetAttackPower(e, chooseAttackFleet(e));
-    if (power <= 0) return null;
-    for (const t of candidates) consider(t, power / getDefensePower(empireOf(state, t)), profile.attackMargin * AI_SPY_RECON_MARGIN_SHARE);
+    // Aufklären lohnt nur mit Angriffsflotte; Ziele ohne brauchbaren Bericht, die kleinste Punktzahl zuerst
+    if (getFleetAttackPower(e, chooseAttackFleet(e)) <= 0) return null;
+    for (const t of candidates) {
+      if (aiEstimatedDefense(state, e, t) === null) consider(t, 1 / (1 + getEmpireScore(empireOf(state, t))), 0);
+    }
   } else if (mission === 'theft') {
     for (const t of candidates) {
-      const target = empireOf(state, t);
-      consider(t, stockValue(target) / Math.max(1, target.quadrants), AI_SPY_THEFT_MIN_VALUE_PER_QUADRANT);
+      const known = aiFreshIntel(state, e, t);
+      if (!known) continue;
+      const { credits, titanium } = known.intel.resources;
+      consider(t, (credits + titanium * MARKET_BASE_PRICE) / Math.max(1, known.intel.quadrants), AI_SPY_THEFT_MIN_VALUE_PER_QUADRANT);
     }
   } else {
     const ownDefense = getDefensePower(e);
     for (const t of candidates) {
-      const target = empireOf(state, t);
-      const threat = getFleetAttackPower(target, target.ships);
+      const seen = aiSeenTarget(state, e, t);
+      if (!seen) continue;
+      const threat = getFleetAttackPower(seen, seen.ships);
       if (threat > ownDefense) consider(t, threat, 0);
     }
   }
@@ -600,9 +636,15 @@ export function aiSpy(state: GameState, id: EmpireId, profile: AiProfile): GameS
   [r, s] = roll(s);
   const mission: SpyMission =
     r < AI_SPY_MISSION_THRESHOLDS.recon ? 'recon' : r < AI_SPY_MISSION_THRESHOLDS.theft ? 'theft' : 'sabotage';
-  const targetId = chooseSpyTarget(s, id, profile, mission);
+  // Ohne passendes Ziel für Raub oder Sabotage sammelt die KI Berichte (Phase 63)
+  let targetId = chooseSpyTarget(s, id, profile, mission);
+  let sentMission = mission;
+  if (!targetId && mission !== 'recon') {
+    targetId = chooseSpyTarget(s, id, profile, 'recon');
+    sentMission = 'recon';
+  }
   if (!targetId) return s;
-  return tryApply(s, { type: 'SPY', empireId: id, targetId, mission, spies });
+  return tryApply(s, { type: 'SPY', empireId: id, targetId, mission: sentMission, spies });
 }
 
 /** Anteil der Heimat-Kampfschiffe, den die KI auf einen Angriff schickt. */
@@ -620,7 +662,8 @@ export function chooseAttackFleet(empire: Empire): ShipCounts {
 
 /**
  * Prüft mit Wahrscheinlichkeit attackChancePerTick einen Angriff und greift das Ziel mit dem
- * besten Kräfteverhältnis an, sofern es attackMargin erreicht. (Nutzt die echten Verteidigungswerte, s. E13.)
+ * besten Kräfteverhältnis an, sofern es attackMargin erreicht. Die Verteidigung schätzt sie aus ihren eigenen
+ * Aufklärungsberichten (Phase 63, löst E13 ab); Ziele ohne brauchbaren Bericht greift sie nicht an.
  * Ziele mit Racherecht gehen vor, wenn eines von ihnen attackMargin erreicht.
  */
 export function aiAttack(state: GameState, id: EmpireId, profile: AiProfile): GameState {
@@ -635,7 +678,9 @@ export function aiAttack(state: GameState, id: EmpireId, profile: AiProfile): Ga
   const best = { revenge: null as EmpireId | null, other: null as EmpireId | null };
   const bestRatio = { revenge: profile.attackMargin, other: profile.attackMargin };
   for (const t of validTargets(s, id, checkCanAttack)) {
-    const ratio = power / getDefensePower(empireOf(s, t));
+    const defense = aiEstimatedDefense(s, e, t);
+    if (defense === null) continue;
+    const ratio = defense > 0 ? power / defense : Number.POSITIVE_INFINITY;
     const group = hasRevengeRight(s, e, t) ? 'revenge' : 'other';
     if (ratio >= bestRatio[group]) {
       best[group] = t;

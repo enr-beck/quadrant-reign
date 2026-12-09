@@ -60,6 +60,7 @@ export function createEmpire(id: EmpireId, setup: PlayerSetup): Empire {
     protectedUntilTick: NEWBIE_PROTECTION_TICKS,
     lastAttackTickByTarget: {},
     lastSpyTickByTarget: {},
+    knownIntel: {},
     revengeUntilByTarget: {},
     lostDefenseTicks: [],
     // Neue Imperien starten mit vollem Vorrat (ohne Forschung = Aktionen je Tick)
@@ -217,6 +218,7 @@ export function migrateState(state: { version?: unknown; empires?: unknown }): G
   if (state.version === 18) return migrateState(migrateFrom18(state));
   if (state.version === 19) return migrateState(migrateFrom19(state));
   if (state.version === 20) return migrateState(migrateFrom20(state));
+  if (state.version === 21) return migrateState(migrateFrom21(state));
   return null;
 }
 
@@ -280,6 +282,16 @@ function migrateFrom20(state: object): object {
     };
   }
   return { ...old, version: 21, empires };
+}
+
+/** Phase 63: neue Einrichtung Geheimdienstzentrale mit Bestand 0, leerer Wissensstand (`knownIntel`). */
+function migrateFrom21(state: object): object {
+  const old = state as { empires: Record<EmpireId, Empire> };
+  const empires: Record<EmpireId, Empire> = {};
+  for (const [id, empire] of Object.entries(old.empires)) {
+    empires[id] = { ...empire, buildings: { ...empire.buildings, intelligenceCenter: 0 }, knownIntel: {} };
+  }
+  return { ...old, version: 22, empires };
 }
 
 /** Alle Zähler auf 0 – Grundlage für neue Imperien und Migrationen. */

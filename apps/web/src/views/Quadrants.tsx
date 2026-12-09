@@ -16,6 +16,7 @@ import {
   getPioneerQuadrantsPerTick,
   getTicksToNextPioneerQuadrant,
   getScoutStationBonus,
+  getIntelligenceCenterBonus,
   MINE_TITANIUM_PER_TICK,
   SPACEPORT_CREDITS_PER_TICK,
   type BuildingId,
@@ -51,6 +52,8 @@ function effectText({ m, fmt, fmtSignedPct }: I18n, id: BuildingId, e: Empire): 
     }
     case 'undergroundHangar':
       return t.undergroundHangar(fmt(getHangarShelter(e)));
+    case 'intelligenceCenter':
+      return t.intelligenceCenter(fmtSignedPct(getIntelligenceCenterBonus(e)));
   }
 }
 

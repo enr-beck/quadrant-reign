@@ -56,6 +56,7 @@ export const en: Messages = {
     naniteFactory: 'Nanite Factory',
     resourceBunker: 'Resource Bunker',
     undergroundHangar: 'Underground Hangar',
+    intelligenceCenter: 'Intelligence Center',
   },
 
   ships: {
@@ -336,7 +337,7 @@ export const en: Messages = {
     count: (n: N) => `${n} since you last looked`,
     more: (n: N) => `… and ${n} more in the reports`,
     hintLost:
-      'To protect yourself: keep more combat ships in your home sector (fleets underway do not defend), research Defense Belt and Reinforced Shields, build scout stations. Spy ships at home and the Defense Grid help against espionage.',
+      'To protect yourself: keep more combat ships in your home sector (fleets underway do not defend), research Defense Belt and Reinforced Shields, build scout stations. Spy ships at home, the Defense Grid and intelligence centers help against espionage.',
     hintRepelled: 'Your defense held. Details are in the reports.',
     toReports: 'Go to reports',
     dismiss: 'Seen',
@@ -673,6 +674,7 @@ export const en: Messages = {
           `Spaceport: +${v.spaceportCredits} credits per tick. Titanium mine: +${v.mineTitanium} titanium per tick.`,
           `Dock: +${v.dockCapacity} ship capacity. Without docks you have ${v.capacityPerQuadrant} slots per quadrant. The research Orbital Carrier Docks raises total capacity by ${v.carrierPerLevel} per level.`,
           `Scout station: +${v.scoutPerPercent} attack and defense per percent of your quadrants with scout stations, up to +${v.scoutMax}.`,
+          `Intelligence center: +${v.intelPerPercent} spy attack and spy defense per percent of your quadrants with intelligence centers, up to +${v.intelMax}.`,
           `Construction hall: −${v.hallPerPercent} ship cost per percent of your quadrants with construction halls, up to −${v.hallMax}.`,
           `Nanite factory: −${v.nanitePerPercent} facility cost per percent of your quadrants with nanite factories, up to −${v.naniteMax}. Every full ${v.nanitePercentPerTick}% makes each facility finish 1 tick sooner, up to ${v.naniteTicksMax} ticks.`,
           `Resource bunker: each bunker protects ${v.bunkerCredits} credits and ${v.bunkerTitanium} titanium. Probes cannot see these stocks and spies cannot steal them.`,
@@ -711,9 +713,11 @@ export const en: Messages = {
       espionage: {
         title: 'Espionage & sabotage',
         body: (v: HelpValues) => [
-          "Recon shows the target's resources, facilities, ships and research. Theft steals part of its credits and titanium. Sabotage destroys combat ships.",
+          "Recon shows the target's quadrants, facilities and resources, and with enough superiority also its ships and research. Theft steals part of its credits and titanium. Sabotage destroys combat ships.",
           "The success chance depends on your spy attack against the target's spy defense. Theft and sabotage are harder than recon. On failure you lose more spies, and the target learns who it was and how many spies of each type were sent and killed. Successful theft and sabotage stay anonymous and successful recon goes unnoticed – unless the target's trace analysis research identifies the sender.",
           `You get ${v.spyActions} spy action(s) per tick, some races one more; each mission uses one. Unused actions are lost unless the operations reserve research makes room: ${v.reserveActions} stored actions per level, and failed enemy spies lose ${v.reserveLosses} more per level. Rapid deployment adds ${v.rapidActions} actions per tick and level; fractions add up to whole actions. For each mission you choose how many of your spy ships with spy attack go along, several types together; their spy attack adds up and losses hit the types proportionally.`,
+          `How much a recon report contains depends on the ratio of your spy attack to the target's spy defense: below ${v.reconExtended} only quadrants, facilities and resources (basic), from ${v.reconExtended} also the ships at home (extended), from ${v.reconFull} the research as well (full). More spies, cloaking fields and intelligence centers therefore also give you more detailed reports.`,
+          'The AI, too, only knows your empire from its recon reports and your public score. Strong spy defense therefore also protects you from targeted attacks: whoever cannot scout you has to guess your strength.',
           `Spies take ${v.spyTravel} ticks to reach the target. The mission is carried out on arrival, and that is when you get the report and the loot of a theft. The survivors take as long to return. While they are away, they do not count towards your espionage defense. Your missions are listed under fleet movements; the target only notices the spies when they arrive.`,
         ],
       },
@@ -748,7 +752,7 @@ export const en: Messages = {
           `Attack power: sum of the attack of the ships sent × (1 + race) × (1 + weapon technology) × (1 + scout stations). Defense power: (quadrants × (${v.baseDefense} + ${v.bulwarkPerLevel} × planetary bulwarks) + sum of the defense of all combat ships at home) × (1 + race) × (1 + defense belt) × (1 + scout stations). Each side varies randomly by up to ±${v.combatVariance}. The higher power wins.`,
           `Losses: the winner loses ${v.winnerLoss} × (loser's power / own power) of its combat ships – the clearer the victory, the fewer. The loser loses ${v.loserLoss} × power ratio, at most ${v.loserMax} (ratio up to ${v.loserCap}). Race, reinforced shields and the opponent's bonus on enemy losses apply on top; for the defender also attack status, size protection and underground hangars.`,
           `Size protection: if the attacker has more points, the defender loses only (defender points / attacker points)^${v.sizeExponent} of the usual ships and quadrants. Conquest: (${v.conquestRate} + ${v.invasionPerLevel} × invasion doctrine) × (1 + race) of the target's quadrants, at most ${v.conquestCap} of your own.`,
-          `Espionage: success chance = spy attack / (spy attack + spy defense), between ${v.spyMin} and ${v.spyMax}. Spy attack = sum of the ships sent × (1 + race) × (1 + cloaking fields) × mission factor (recon 1, theft ${v.missionTheft}, sabotage ${v.missionSabotage}). Spy defense = (quadrants × ${v.spyBaseDefense} + spy defense of all ships at home) × (1 + race) × (1 + defense grid). Losses: ${v.spyLossFail} of the spies on failure, ${v.spyLossSuccess} on success, changed by race and research.`,
+          `Espionage: success chance = spy attack / (spy attack + spy defense), between ${v.spyMin} and ${v.spyMax}. Spy attack = sum of the ships sent × (1 + race) × (1 + cloaking fields) × (1 + intelligence centers) × mission factor (recon 1, theft ${v.missionTheft}, sabotage ${v.missionSabotage}). Spy defense = (quadrants × ${v.spyBaseDefense} + spy defense of all ships at home) × (1 + race) × (1 + defense grid) × (1 + intelligence centers). Report level: spy attack / spy defense from ${v.reconExtended} extended, from ${v.reconFull} full. Losses: ${v.spyLossFail} of the spies on failure, ${v.spyLossSuccess} on success, changed by race and research.`,
           'The success chance of espionage is not a chance to win a battle. The combat calculator (#calculator) predicts whether an attack succeeds. The shipyard shows the effective values of your ships; hover over or tap a value to see where it comes from.',
         ],
       },
@@ -876,6 +880,7 @@ export const en: Messages = {
       naniteFactory: (pct: string, ticks: N) => `Facilities: currently ${pct} cost, −${ticks} ticks build time`,
       resourceBunker: (cr: N, ti: N) => `Protected: currently ${cr} Cr and ${ti} Ti`,
       undergroundHangar: (n: N) => `When defending: currently ${n} fewer ships lost`,
+      intelligenceCenter: (pct: string) => `Spy attack/defense: currently ${pct}`,
     },
     note: 'Each quadrant holds one facility. Costs are paid when ordering; demolishing refunds nothing.',
     annexTitle: 'Annex quadrants',
@@ -921,9 +926,10 @@ export const en: Messages = {
       race: (v: N) => `race ${v}`,
       research: (v: N) => `research ${v}`,
       scouts: (v: N) => `scout stations ${v}`,
+      intelCenters: (v: N) => `intelligence centers ${v}`,
       halls: (v: N) => `construction halls ${v}`,
       min: (v: N) => `at least ${v}`,
-      formula: 'Bonuses multiply: base × (1 + race) × (1 + research) × (1 + scout stations). Costs are rounded up per ship. Theft and sabotage missions weaken spy attack further (see Help, Formulas & durations).',
+      formula: 'Bonuses multiply: base × (1 + race) × (1 + research) × (1 + buildings: scout stations, for spy values intelligence centers). Costs are rounded up per ship. Theft and sabotage missions weaken spy attack further (see Help, Formulas & durations).',
     },
   },
 
@@ -1104,6 +1110,8 @@ export const en: Messages = {
     reconReport: (tick: N) => `Recon report (tick ${tick})`,
     reconSummary: (q: N, cr: N, ti: N) => `${q} quadrants · ${cr} credits · ${ti} titanium`,
     shipsLabel: 'Ships:',
+    expectedLevel: (level: string) => `expected report level: ${level}`,
+    defenseAtLeast: (n: N) => `at least ≈ ${n}`,
     attackTitle: (name: string) => `Attack: ${name}`,
     ship: 'Ship',
     attackValue: 'Attack',
@@ -1382,6 +1390,14 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.63.0': {
+        title: 'Recon by superiority',
+        items: [
+          added('New facility intelligence center: it strengthens your spy attack and spy defense the larger its share of your quadrants (+2 % per percent, up to +40 %).'),
+          changed('Recon reports only show as much as your espionage is superior: otherwise quadrants, facilities and resources, from 25 % superiority also the ships, from 50 % also the research. The spy form shows the expected report level.'),
+          changed('The AI now only knows your empire from its recon reports and your score. Strong spy defense therefore also protects you from AI attacks. The AI attacks less often, but more deliberately.'),
+        ],
+      },
       '0.62.0': {
         title: 'Construction halls pay off',
         items: [
@@ -2094,6 +2110,11 @@ export const en: Messages = {
     estimatedDefense: 'Defense power (estimated)',
     estimatedSpyDefense: 'Espionage defense (estimated)',
     estimateValue: (n: N) => `${n} (without random variation)`,
+    estimateAtLeast: (n: N) => `at least ${n} (ships or research not revealed)`,
+    reconLevel: 'Report level',
+    reconLevels: { basic: 'Basic', extended: 'Extended', full: 'Full' },
+    shipsRow: 'Ships',
+    notRevealed: 'not revealed – espionage not superior enough',
     spiesSent: 'Sent',
     spiesLost: 'Lost',
     loot: 'Captured',
@@ -2136,6 +2157,7 @@ export const en: Messages = {
     raceConflict: 'Ships of several races found – please check the race.',
     loaded: (name: string, tick: N) => `Applied: report on ${name} from tick ${tick}.`,
     loadedCode: 'Applied: copied report.',
+    loadedPartial: 'Ships or research were not revealed and are set to 0. Enter them yourself if you know them.',
     unknownEmpire: 'unknown empire',
     target: 'Target',
     targetNone: '– none in particular –',

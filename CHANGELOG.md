@@ -4,6 +4,20 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.63.0] - 2026-12-09
+
+### Added
+- **Intelligence center** (phase 63, new building `intelligenceCenter`, 3,000 Cr / 400 Ti): +2 % spy attack and spy defense per percent of quadrants with intelligence centers, up to +40 % (`INTELLIGENCE_CENTER_BONUS_PER_PERCENT`, `INTELLIGENCE_CENTER_BONUS_MAX`; effect cap at 20 % via `getBuildingEffectCap`). New `getIntelligenceCenterBonus()`; `getSpyAttackBonusParts`/`getSpyDefenseBonusParts` return a third part `building` (`SpyBonusParts`, `getSpyBonusFactor`), shown in the shipyard breakdown. AI profiles get `buildingMix.intelligenceCenter` 0.03 (construction hall share −0.03, unused since 0.62.0).
+- **Known intel per empire**: `Empire.knownIntel` stores the latest successful own recon report per target with its tick; written in `resolveSpyMission`. Only visible in the own `PlayerView.self`. The web client reads it first and falls back to the event log for older games.
+- New module `intel.ts`: `empireFromIntel`, `estimateDefenseFromIntel`, `estimateSpyDefenseFromIntel` (used by the client instead of its own copies) and `guessShipsFromScore` (ship estimate from the public score minus quadrants and buildings of a report).
+
+### Changed
+- **Tiered recon reports**: the content of a successful recon depends on spy attack / spy defense of the target (same values as the success chance, `getReconLevel`): below `RECON_EXTENDED_RATIO` (1.25) quadrants, buildings and resources (basic), from 1.25 also ships at home (extended), from `RECON_FULL_RATIO` (1.5) also research (full); without spy defense always full. `SpyIntel.ships` and `SpyIntel.research` are optional; `getIntelLevel` derives the level from what is present, so older reports count as full. The exchange code `[QR-INTEL v1 …]` omits `s=`/`r=` when not revealed (an empty field still means “none”). Reports show the level and “not revealed”, estimates of defense and spy defense are marked as lower bounds; the spy form shows the expected report level; the calculator notes when ships or research were not revealed.
+- **The AI only knows other empires from its own recon** (replaces E13 from phase 2, where the AI used the real defense values). Attack, theft and sabotage use `knownIntel` no older than `AI_INTEL_MAX_AGE_TICKS` (60). Missing research is assumed equal to the AI's own; missing ships are estimated from the public score (`guessShipsFromScore` × `AI_GUESS_HOME_COMBAT_SHARE` 0.4). Recon targets are empires without a current report, lowest public score first (`AI_SPY_RECON_MARGIN_SHARE` removed); if a rolled theft or sabotage finds no target, the AI scouts instead. The shared spy cooldown `AI_SPY_TARGET_COOLDOWN_TICKS` still applies to human targets across all AI, but AI targets are only locked by the AI's own mission (`isSpiedRecentlyByAi(state, target, spyingId)`). Drakonid AI `spiesPerQuadrant` 0.05 → 0.15.
+- `npm run simulate` (5 seeds, 600 ticks, 20 AI): AI-on-AI attacks 4,228 (59 % success) → 1,180 (80 %), AI-on-AI recon 1,145 → about 8,900, attacks on passive players 7 → 0, on active players 2 → 4; average AI quadrants at the end 705 → 1,031.
+
+Save format 21 → 22 (`intelligenceCenter: 0`, `knownIntel: {}`). Protocol version 29 → 30.
+
 ## [0.62.0] - 2026-12-09
 
 ### Changed

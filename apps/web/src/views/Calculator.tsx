@@ -99,7 +99,8 @@ export function Calculator({ game, navigate, sub }: { game: GameApi; navigate: N
   const applySnapshot = (snapshot: IntelSnapshot, eventId: number | null, lines: string[]) => {
     const target = knownTarget(snapshot.targetId);
     setState((s) => ({ ...s, enemy: intelToProfile(snapshot), siege: target?.siege ?? 'white', sourceEventId: eventId, targetId: target?.id ?? null }));
-    setMessage({ tone: 'good', lines });
+    // Nicht aufgeklärte Schiffe oder Forschung (Phase 63) stehen auf 0
+    setMessage({ tone: 'good', lines: snapshot.ships && snapshot.research ? lines : [...lines, t.loadedPartial] });
   };
 
   const loadReport = (eventId: number) => {

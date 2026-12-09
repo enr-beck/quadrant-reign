@@ -8,6 +8,7 @@ import {
   aiDocksNeeded,
   aiSpy,
   chooseSpyTarget,
+  aiEstimatedDefense,
   isSpiedRecentlyByAi,
   chooseAttackFleet,
   aiResearch,
@@ -25,6 +26,7 @@ import {
   CONSTRUCTION_HALL_DISCOUNT_PER_PERCENT,
   AI_ANNEX_MAX_GROWTH_PER_TURN,
   AI_PROFILES,
+  AI_INTEL_MAX_AGE_TICKS,
   AI_SPY_TARGET_COOLDOWN_TICKS,
   AI_SPY_THEFT_MIN_VALUE_PER_QUADRANT,
   BUILDING_IDS,
@@ -48,7 +50,7 @@ import { getResearchCost, getResearchDuration, isResearchAvailable } from '../sr
 import { createInitialState, updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
 import type { AiProfile, BuildingId, Empire, GameState, ResearchId } from '../src/types';
-import { makeEmpire } from './helpers';
+import { makeEmpire, withKnownIntel } from './helpers';
 
 const P = 'empire-01';
 
@@ -145,7 +147,7 @@ describe('KI-Einzelentscheidungen', () => {
     // Raumhafen und Mine teilen sich den Überschuss im Verhältnis ihres Mix
     expect(targets.spaceport / targets.titaniumMine).toBeCloseTo(profile.buildingMix.spaceport / profile.buildingMix.titaniumMine);
     // Mix fast nur aus Stationen: Stationen bis zur Grenze, der Rest an die anderen
-    const scoutHeavy = { ...profile, buildingMix: { spaceport: 0.05, titaniumMine: 0.05, dock: 0, scoutStation: 0.9, constructionHall: 0, naniteFactory: 0, resourceBunker: 0, undergroundHangar: 0 } };
+    const scoutHeavy = { ...profile, buildingMix: { spaceport: 0.05, titaniumMine: 0.05, dock: 0, scoutStation: 0.9, constructionHall: 0, naniteFactory: 0, resourceBunker: 0, undergroundHangar: 0, intelligenceCenter: 0 } };
     const heavy = aiBuildingTargets(e, scoutHeavy);
     expect(heavy.scoutStation).toBe(getBuildingEffectCap(e, 'scoutStation'));
     expect(heavy.spaceport + heavy.titaniumMine + heavy.constructionHall).toBeCloseTo(e.quadrants - heavy.scoutStation);
@@ -467,43 +469,73 @@ describe('Gezielte KI-Spionage', () => {
   const withStock = (s: GameState, id: string, credits: number) =>
     updateEmpire(s, id, (e) => ({ ...e, resources: { credits, titanium: 0 } }));
 
-  it('Aufklärung: nur mögliche Angriffsziele, das schwächste zuerst', () => {
-    let s = withShips(spyGame(), B, { terranEscortFrigate: 400 }); // zu stark (Verhältnis unter 0,7 × attackMargin)
+  it('Aufklärung: Ziele ohne brauchbaren Bericht, die kleinste öffentliche Punktzahl zuerst', () => {
+    let s = withShips(spyGame(), B, { terranEscortFrigate: 400 });
     s = withShips(s, C, { terranEscortFrigate: 5 });
     s = withShips(s, D, { terranEscortFrigate: 1 });
     expect(chooseSpyTarget(s, A, profile, 'recon')).toBe(D);
-    // alle zu stark: keine Aufklärung
-    for (const id of [C, D]) s = withShips(s, id, { terranEscortFrigate: 400 });
-    expect(chooseSpyTarget(s, A, profile, 'recon')).toBeNull();
+    // D ist frisch aufgeklärt: das nächstkleinere Ziel
+    s = withKnownIntel(s, A, [D]);
+    expect(chooseSpyTarget(s, A, profile, 'recon')).toBe(C);
+    // ein veralteter Bericht zählt nicht
+    s = withKnownIntel(s, A, [D], s.tick - AI_INTEL_MAX_AGE_TICKS - 1);
+    expect(chooseSpyTarget(s, A, profile, 'recon')).toBe(D);
+    // alle frisch aufgeklärt: keine Aufklärung
+    expect(chooseSpyTarget(withKnownIntel(s, A), A, profile, 'recon')).toBeNull();
+    // ohne Angriffsflotte keine Aufklärung
+    expect(chooseSpyTarget(withShips(s, A, { drakonidMistStalker: 10 }), A, profile, 'recon')).toBeNull();
   });
 
-  it('Raub: nur Ziele mit großem Vorrat je Quadrant, das reichste zuerst', () => {
+  it('Raub: nur nach Bericht, Ziele mit großem Vorrat je Quadrant, das reichste zuerst', () => {
     let s = spyGame();
     for (const id of [B, C, D]) s = withStock(s, id, 0);
+    s = withKnownIntel(s, A);
     expect(chooseSpyTarget(s, A, profile, 'theft')).toBeNull();
     const quadrants = s.empires[B]!.quadrants;
     s = withStock(s, B, AI_SPY_THEFT_MIN_VALUE_PER_QUADRANT * quadrants);
     s = withStock(s, C, AI_SPY_THEFT_MIN_VALUE_PER_QUADRANT * quadrants * 3);
-    expect(chooseSpyTarget(s, A, profile, 'theft')).toBe(C);
+    // der Vorrat ist gewachsen, der Bericht kennt ihn aber nicht
+    expect(chooseSpyTarget(s, A, profile, 'theft')).toBeNull();
+    expect(chooseSpyTarget(withKnownIntel(s, A), A, profile, 'theft')).toBe(C);
   });
 
-  it('Sabotage: nur Ziele, deren Flotte stärker ist als die eigene Verteidigung', () => {
-    let s = spyGame();
+  it('Sabotage: nur nach Bericht, Ziele mit stärkerer Flotte als die eigene Verteidigung', () => {
+    let s = withKnownIntel(spyGame(), A);
     expect(chooseSpyTarget(s, A, profile, 'sabotage')).toBeNull();
     s = withShips(s, B, { terranLineCruiser: 100 });
     s = withShips(s, D, { terranLineCruiser: 150 });
-    expect(chooseSpyTarget(s, A, profile, 'sabotage')).toBe(D);
+    expect(chooseSpyTarget(s, A, profile, 'sabotage')).toBeNull();
+    expect(chooseSpyTarget(withKnownIntel(s, A), A, profile, 'sabotage')).toBe(D);
   });
 
-  it('ein Ziel, das irgendeine KI kürzlich ausspioniert hat, lassen alle KI aus; Spieler sperren nicht', () => {
+  it('Basisbericht ohne Schiffe: die KI schätzt die Flotte aus der öffentlichen Punktzahl', () => {
     let s = withShips(spyGame(), D, { terranLineCruiser: 150 });
-    // B (KI) hat D gerade ausspioniert
-    s = updateEmpire(s, B, (e) => ({ ...e, lastSpyTickByTarget: { [D]: s.tick - 1 } }));
+    s = withKnownIntel(s, A, [D]);
+    const exact = aiEstimatedDefense(s, s.empires[A]!, D)!;
+    const known = s.empires[A]!.knownIntel[D]!;
+    s = updateEmpire(s, A, (e) => ({ ...e, knownIntel: { [D]: { ...known, intel: { ...known.intel, ships: undefined, research: undefined } } } }));
+    const guessed = aiEstimatedDefense(s, s.empires[A]!, D)!;
+    // grobe Schätzung, aber in derselben Größenordnung wie die echte Verteidigung
+    expect(guessed / exact).toBeGreaterThan(0.25);
+    expect(guessed / exact).toBeLessThan(4);
+    // ohne Bericht keine Schätzung
+    expect(aiEstimatedDefense(s, s.empires[A]!, B)).toBeNull();
+  });
+
+  it('Sperre: Spieler sperrt die Mission irgendeiner KI für alle KI, KI-Ziele nur die eigene', () => {
+    let s = withKnownIntel(withShips(withShips(spyGame(), D, { terranLineCruiser: 150 }), C, { terranLineCruiser: 150 }), A);
+    // B (KI) hat D (KI) und C (Spieler) gerade ausspioniert
+    s = updateEmpire(s, B, (e) => ({ ...e, lastSpyTickByTarget: { [C]: s.tick - 1, [D]: s.tick - 1 } }));
     expect(isSpiedRecentlyByAi(s, D)).toBe(true);
+    expect(isSpiedRecentlyByAi(s, D, A)).toBe(false);
+    expect(isSpiedRecentlyByAi(s, C, A)).toBe(true);
+    // eigene Mission sperrt auch KI-Ziele
+    s = updateEmpire(s, A, (e) => ({ ...e, lastSpyTickByTarget: { [D]: s.tick - 1 } }));
+    expect(isSpiedRecentlyByAi(s, D, A)).toBe(true);
     expect(chooseSpyTarget(s, A, profile, 'sabotage')).toBeNull();
     // nach der Sperre wieder frei
-    s = { ...s, tick: s.tick + AI_SPY_TARGET_COOLDOWN_TICKS };
-    expect(chooseSpyTarget(s, A, profile, 'sabotage')).toBe(D);
+    s = withKnownIntel({ ...s, tick: s.tick + AI_SPY_TARGET_COOLDOWN_TICKS }, A);
+    expect(chooseSpyTarget(s, A, profile, 'sabotage')).toBe(C);
     // Spionage eines Spielers (C) sperrt nicht
     s = updateEmpire(s, C, (e) => ({ ...e, lastSpyTickByTarget: { [D]: s.tick } }));
     expect(isSpiedRecentlyByAi(s, D)).toBe(false);
@@ -518,9 +550,11 @@ describe('Gezielte KI-Spionage', () => {
   it('aiSpy: ohne passendes Ziel keine Mission', () => {
     let s = spyGame();
     for (const id of [B, C, D]) s = withShips(withStock(s, id, 0), id, { terranLineCruiser: 150 });
-    // Sabotage-Ziele gibt es (starke Flotten); alle drei sind aber gesperrt
-    s = updateEmpire(s, B, (e) => ({ ...e, lastSpyTickByTarget: { [C]: s.tick, [D]: s.tick } }));
-    s = updateEmpire(s, D, (e) => ({ ...e, lastSpyTickByTarget: { [B]: s.tick } }));
+    s = withKnownIntel(s, A);
+    // Sabotage-Ziele gibt es (starke Flotten); alle drei sind aber gesperrt: der Spieler C durch eine andere KI,
+    // die KI-Ziele B und D durch A selbst
+    s = updateEmpire(s, B, (e) => ({ ...e, lastSpyTickByTarget: { [C]: s.tick } }));
+    s = updateEmpire(s, A, (e) => ({ ...e, lastSpyTickByTarget: { [B]: s.tick, [D]: s.tick } }));
     const always = { ...profile, spyChancePerTick: 1 };
     for (let seed = 0; seed < 20; seed++) {
       const next = aiSpy({ ...s, rng: seed }, A, always);

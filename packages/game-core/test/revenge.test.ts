@@ -15,6 +15,7 @@ import { createInitialState, migrateState, updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
 import type { GameState, PlayerAction } from '../src/types';
 import { getPlayerView } from '../src/view';
+import { withKnownIntel } from './helpers';
 
 const A = 'empire-01';
 const B = 'empire-02';
@@ -143,7 +144,9 @@ describe('KI und Racherecht', () => {
     let s = game();
     s = updateEmpire(s, A, (e) => ({ ...e, isAI: true }));
     s = updateEmpire(s, B, (e) => ({ ...e, ships: { terranEscortFrigate: 30 } }));
-    return updateEmpire(s, C, (e) => ({ ...e, ships: {} }));
+    s = updateEmpire(s, C, (e) => ({ ...e, ships: {} }));
+    // Die KI kennt ihre Ziele aus Aufklärungsberichten (Phase 63)
+    return withKnownIntel(s, A);
   }
 
   it('greift ohne Racherecht das Ziel mit dem besten Kräfteverhältnis an', () => {

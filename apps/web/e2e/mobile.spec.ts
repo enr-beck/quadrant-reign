@@ -1,7 +1,7 @@
 import { expect, test } from './test';
 import type { Page } from '@playwright/test';
 import { E2E_PASSWORD, registerOnline } from './online-helpers';
-import { attackedSession, fleetArrivingSession, fleetSession, hangarSession, loadSession, missionSession, UNSEEN_HOSTILE_MARKER, marketSession, reconSession, repelledSpySession, researchSlotsSession, researchTreeSession, REWOUND_SEEN_MARKER, siegeSession, unprotectedSession } from './fixtures';
+import { attackedSession, basicReconSession, fleetArrivingSession, fleetSession, hangarSession, loadSession, missionSession, UNSEEN_HOSTILE_MARKER, marketSession, reconSession, repelledSpySession, researchSlotsSession, researchTreeSession, REWOUND_SEEN_MARKER, siegeSession, unprotectedSession } from './fixtures';
 import { adminSection, group, openMenu, openTab, tab } from './nav';
 
 /**
@@ -201,6 +201,16 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await expect(page.getByText('Sicherer Sieg')).toBeVisible();
       await expectMobileLayout(page, width, 'Kampfrechner mit Bericht');
       await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-42-kampfrechner.png`);
+    });
+
+    test('Basis-Aufklärungsbericht passt auf den Bildschirm', async ({ page }) => {
+      const { session, enemyName } = basicReconSession();
+      await loadSession(page, session);
+      await openTab(page, 'Berichte', 'tap');
+      await page.getByRole('button', { name: new RegExp(`Aufklärung bei ${enemyName}`) }).tap();
+      await expect(page.getByRole('row', { name: /^Berichtsstufe Basis$/ })).toBeVisible();
+      await expectMobileLayout(page, width, 'Basis-Aufklärungsbericht');
+      await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-63-aufklaerung-basis.png`);
     });
 
     test('Spionageformular mit mehreren Schiffstypen passt auf den Bildschirm', async ({ page }) => {

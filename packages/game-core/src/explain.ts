@@ -21,7 +21,7 @@ export interface StatBreakdown {
   base: number;
   race: number;
   research: number;
-  /** Späher-Stationen (nur Angriff und Verteidigung im Kampf) */
+  /** Späher-Stationen (Angriff und Verteidigung im Kampf) bzw. Geheimdienstzentralen (Spionage, Phase 63) */
   buildings: number;
   /** Grundwert × (1 + Rasse) × (1 + Forschung) × (1 + Gebäude) */
   value: number;
@@ -54,8 +54,8 @@ export interface ShipStatsBreakdown {
   buildTicks: TicksBreakdown;
 }
 
-const stat = (base: number, parts: { race: number; research: number; scouts?: number }): StatBreakdown => {
-  const buildings = parts.scouts ?? 0;
+const stat = (base: number, parts: { race: number; research: number; scouts?: number; building?: number }): StatBreakdown => {
+  const buildings = parts.scouts ?? parts.building ?? 0;
   return {
     base,
     race: parts.race,

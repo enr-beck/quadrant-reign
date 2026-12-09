@@ -9,6 +9,7 @@ import type {
   RaceId,
   RaceModifiers,
   Reason,
+  ReconLevel,
   ResearchId,
   MissionId,
   ShipKind,
@@ -29,7 +30,7 @@ export interface HelpValues {
   spaceportCredits: N; mineTitanium: N; dockCapacity: N; capacityPerQuadrant: N;
   scoutPerPercent: N; scoutMax: N; hallPerPercent: N; hallMax: N;
   nanitePerPercent: N; naniteMax: N; nanitePercentPerTick: N; naniteTicksMax: N;
-  bunkerCredits: N; bunkerTitanium: N; hangarShips: N;
+  bunkerCredits: N; bunkerTitanium: N; hangarShips: N; intelPerPercent: N; intelMax: N; reconExtended: N; reconFull: N;
   annexBase: N; annexPerQuadrant: N; annexTicks: N; logisticsPerLevel: N; pioneerPerLevel: N; pioneerHalf: N; buildTicks: N;
   tier3Slots: N; tier1Cost: N; tier1Ticks: N; tier2Cost: N; tier2Ticks: N; tier3Cost: N; tier3Ticks: N; researchGrowth: N;
   travelTicks: N; conquestRate: N; conquestCap: N; minQuadrants: N;
@@ -96,6 +97,7 @@ export const de = {
     naniteFactory: 'Nanitenfabrik',
     resourceBunker: 'Ressourcenbunker',
     undergroundHangar: 'Untergrundhangar',
+    intelligenceCenter: 'Geheimdienstzentrale',
   } satisfies Record<BuildingId, string>,
 
   ships: {
@@ -379,7 +381,7 @@ export const de = {
     count: (n: N) => `${n} seit deinem letzten Blick`,
     more: (n: N) => `… und ${n} weitere in den Berichten`,
     hintLost:
-      'Zum Schutz: mehr Kampfschiffe im Heimatsektor halten (Flotten unterwegs verteidigen nicht), Verteidigungsgürtel und Verstärkte Schilde erforschen, Späher-Stationen bauen. Gegen Spionage helfen Spionageschiffe daheim und das Abwehrnetz.',
+      'Zum Schutz: mehr Kampfschiffe im Heimatsektor halten (Flotten unterwegs verteidigen nicht), Verteidigungsgürtel und Verstärkte Schilde erforschen, Späher-Stationen bauen. Gegen Spionage helfen Spionageschiffe daheim, das Abwehrnetz und Geheimdienstzentralen.',
     hintRepelled: 'Deine Verteidigung hat gehalten. Details stehen in den Berichten.',
     toReports: 'Zu den Berichten',
     dismiss: 'Gesehen',
@@ -721,6 +723,7 @@ export const de = {
           `Nanitenfabrik: −${v.nanitePerPercent} Kosten für Einrichtungen je Prozent deiner Quadranten mit Nanitenfabriken, höchstens −${v.naniteMax}. Je volle ${v.nanitePercentPerTick} % wird jede Einrichtung 1 Tick schneller fertig, höchstens ${v.naniteTicksMax} Ticks.`,
           `Ressourcenbunker: Je Bunker sind ${v.bunkerCredits} Credits und ${v.bunkerTitanium} Titanium geschützt. Sonden sehen diesen Vorrat nicht, und Spione können ihn nicht stehlen.`,
           `Untergrundhangar: Je Hangar verlierst du bei einer Verteidigung ${v.hangarShips} Kampfschiffe weniger, die wertvollsten zuerst. Für angreifende Flotten gilt das nicht.`,
+          `Geheimdienstzentrale: +${v.intelPerPercent} Spionageangriff und Spionageabwehr je Prozent deiner Quadranten mit Geheimdienstzentralen, höchstens +${v.intelMax}.`,
           `Jede Einrichtung braucht ${v.buildTicks} Ticks Bauzeit. Kosten werden beim Auftrag abgezogen, der Quadrant ist ab dann belegt.`,
           'Abreißen gibt den Quadranten frei, erstattet aber keine Kosten.',
         ],
@@ -755,9 +758,11 @@ export const de = {
       espionage: {
         title: 'Spionage & Sabotage',
         body: (v: HelpValues) => [
-          'Aufklärung zeigt Ressourcen, Einrichtungen, Schiffe und Forschung des Ziels. Ressourcenraub stiehlt einen Teil der Credits und des Titaniums. Sabotage zerstört Kampfschiffe.',
+          'Aufklärung zeigt Quadranten, Einrichtungen und Ressourcen des Ziels, bei genug Überlegenheit auch Schiffe und Forschung. Ressourcenraub stiehlt einen Teil der Credits und des Titaniums. Sabotage zerstört Kampfschiffe.',
           'Die Erfolgschance hängt von deinem Spionageangriff gegen die Spionageabwehr des Ziels ab. Raub und Sabotage sind schwerer als Aufklärung. Bei Misserfolg gehen mehr Spione verloren, und das Ziel erfährt, wer es war und wie viele Spione je Typ geschickt und getötet wurden. Erfolgreicher Raub und erfolgreiche Sabotage bleiben anonym, erfolgreiche Aufklärung unbemerkt – außer die Forschung Spurenanalyse des Ziels erkennt den Auftraggeber.',
           `Du bekommst ${v.spyActions} Spionageaktion(en) pro Tick, manche Rassen eine mehr; jede Mission verbraucht eine. Nicht genutzte Aktionen verfallen, außer die Forschung Einsatzreserve schafft Platz: je Stufe ${v.reserveActions} gespeicherte Aktionen, dazu verlieren fehlgeschlagene feindliche Spione je Stufe ${v.reserveLosses} mehr. Schnelle Einsatzplanung bringt je Stufe ${v.rapidActions} Aktionen pro Tick dazu; Bruchteile sammeln sich zu ganzen Aktionen. Für jede Mission wählst du, wie viele deiner Spionageschiffe mit Spionageangriff mitfliegen, auch mehrere Typen zusammen; ihr Spionageangriff zählt zusammen, Verluste treffen die Typen anteilig.`,
+          `Wie viel ein Aufklärungsbericht enthält, hängt vom Verhältnis deines Spionageangriffs zur Spionageabwehr des Ziels ab: unter ${v.reconExtended} nur Quadranten, Einrichtungen und Ressourcen (Basis), ab ${v.reconExtended} zusätzlich die Schiffe daheim (erweitert), ab ${v.reconFull} auch die Forschung (vollständig). Mehr Spione, Tarnfelder und Geheimdienstzentralen bringen also auch genauere Berichte.`,
+          'Auch die KI kennt dein Imperium nur aus ihren Aufklärungsberichten und deiner öffentlichen Punktzahl. Eine starke Spionageabwehr schützt dich deshalb auch vor gezielten Angriffen: Wer dich nicht aufklären kann, muss deine Stärke schätzen.',
           `Spione brauchen ${v.spyTravel} Ticks bis zum Ziel. Erst bei Ankunft wird die Mission ausgeführt: Dann bekommst du den Bericht und bei einem Raub die Beute. Die Überlebenden fliegen ebenso lange zurück. Solange sie unterwegs sind, fehlen sie daheim bei der Spionageabwehr. Deine Missionen stehen bei den Flottenbewegungen; das Ziel bemerkt die Spione erst bei ihrer Ankunft.`,
         ],
       },
@@ -792,7 +797,7 @@ export const de = {
           `Angriffskraft: Summe des Angriffs der geschickten Schiffe × (1 + Rasse) × (1 + Waffentechnologie) × (1 + Späher-Stationen). Verteidigungskraft: (Quadranten × (${v.baseDefense} + ${v.bulwarkPerLevel} × Planetare Bollwerke) + Summe der Verteidigung aller Kampfschiffe daheim) × (1 + Rasse) × (1 + Verteidigungsgürtel) × (1 + Späher-Stationen). Jede Seite schwankt zufällig um bis zu ±${v.combatVariance}. Die höhere Kraft gewinnt.`,
           `Verluste: Der Sieger verliert ${v.winnerLoss} × (Kraft des Verlierers / eigene Kraft) seiner Kampfschiffe – je klarer der Sieg, desto weniger. Der Verlierer verliert ${v.loserLoss} × Kräfteverhältnis, höchstens ${v.loserMax} (Verhältnis bis ${v.loserCap}). Darauf wirken Rasse, Verstärkte Schilde und der Bonus des Gegners auf gegnerische Verluste; beim Verteidiger zusätzlich Angriffs-Status, Größenschutz und Untergrundhangars.`,
           `Größenschutz: Hat der Angreifer mehr Punkte, verliert der Verteidiger nur (Punkte Verteidiger / Punkte Angreifer)^${v.sizeExponent} der üblichen Schiffe und Quadranten. Eroberung: (${v.conquestRate} + ${v.invasionPerLevel} × Invasionsdoktrin) × (1 + Rasse) der Quadranten des Ziels, höchstens ${v.conquestCap} der eigenen.`,
-          `Spionage: Erfolgschance = Spionageangriff / (Spionageangriff + Spionageabwehr), zwischen ${v.spyMin} und ${v.spyMax}. Spionageangriff = Summe der geschickten Schiffe × (1 + Rasse) × (1 + Tarnfelder) × Missionsfaktor (Aufklärung 1, Raub ${v.missionTheft}, Sabotage ${v.missionSabotage}). Spionageabwehr = (Quadranten × ${v.spyBaseDefense} + Spionageabwehr aller Schiffe daheim) × (1 + Rasse) × (1 + Abwehrnetz). Verluste: ${v.spyLossFail} der Spione bei Misserfolg, ${v.spyLossSuccess} bei Erfolg, verändert durch Rasse und Forschung.`,
+          `Spionage: Erfolgschance = Spionageangriff / (Spionageangriff + Spionageabwehr), zwischen ${v.spyMin} und ${v.spyMax}. Spionageangriff = Summe der geschickten Schiffe × (1 + Rasse) × (1 + Tarnfelder) × (1 + Geheimdienstzentralen) × Missionsfaktor (Aufklärung 1, Raub ${v.missionTheft}, Sabotage ${v.missionSabotage}). Spionageabwehr = (Quadranten × ${v.spyBaseDefense} + Spionageabwehr aller Schiffe daheim) × (1 + Rasse) × (1 + Abwehrnetz) × (1 + Geheimdienstzentralen). Berichtsstufe: Spionageangriff / Spionageabwehr ab ${v.reconExtended} erweitert, ab ${v.reconFull} vollständig. Verluste: ${v.spyLossFail} der Spione bei Misserfolg, ${v.spyLossSuccess} bei Erfolg, verändert durch Rasse und Forschung.`,
           'Die Erfolgschance der Spionage ist keine Siegchance im Kampf. Ob ein Angriff gelingt, sagt der Kampfrechner (#calculator) voraus. Die Werft zeigt die effektiven Werte deiner Schiffe; fahre über einen Wert oder tippe ihn an, um zu sehen, woher er kommt.',
         ],
       },
@@ -920,6 +925,7 @@ export const de = {
       naniteFactory: (pct: string, ticks: N) => `Einrichtungen: aktuell ${pct} Kosten, −${ticks} Ticks Bauzeit`,
       resourceBunker: (cr: N, ti: N) => `Geschützt: aktuell ${cr} Cr und ${ti} Ti`,
       undergroundHangar: (n: N) => `Bei Verteidigung: aktuell ${n} Schiffe weniger Verluste`,
+      intelligenceCenter: (pct: string) => `Spionageangriff/-abwehr: aktuell ${pct}`,
     } satisfies Record<BuildingId, (...v: string[]) => string>,
     note: 'Pro Quadrant ist eine Einrichtung möglich. Kosten werden beim Auftrag sofort abgezogen; Abriss erstattet nichts.',
     annexTitle: 'Quadranten annektieren',
@@ -965,9 +971,10 @@ export const de = {
       race: (v: N) => `Rasse ${v}`,
       research: (v: N) => `Forschung ${v}`,
       scouts: (v: N) => `Späher-Stationen ${v}`,
+      intelCenters: (v: N) => `Geheimdienstzentralen ${v}`,
       halls: (v: N) => `Konstruktionshallen ${v}`,
       min: (v: N) => `mindestens ${v}`,
-      formula: 'Boni werden multipliziert: Grundwert × (1 + Rasse) × (1 + Forschung) × (1 + Späher-Stationen). Kosten werden je Stück aufgerundet. Mission „Raub“ und „Sabotage“ schwächen den Spionageangriff zusätzlich (siehe Hilfe, Formeln & Zeiten).',
+      formula: 'Boni werden multipliziert: Grundwert × (1 + Rasse) × (1 + Forschung) × (1 + Gebäude: Späher-Stationen, bei Spionagewerten Geheimdienstzentralen). Kosten werden je Stück aufgerundet. Mission „Raub“ und „Sabotage“ schwächen den Spionageangriff zusätzlich (siehe Hilfe, Formeln & Zeiten).',
     },
   },
 
@@ -1148,6 +1155,8 @@ export const de = {
     reconReport: (tick: N) => `Aufklärungsbericht (Tick ${tick})`,
     reconSummary: (q: N, cr: N, ti: N) => `${q} Quadranten · ${cr} Credits · ${ti} Titanium`,
     shipsLabel: 'Schiffe:',
+    expectedLevel: (level: string) => `erwartete Berichtsstufe: ${level}`,
+    defenseAtLeast: (n: N) => `mindestens ≈ ${n}`,
     attackTitle: (name: string) => `Angriff: ${name}`,
     ship: 'Schiff',
     attackValue: 'Angriff',
@@ -1426,6 +1435,14 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.63.0': {
+        title: 'Aufklärung nach Überlegenheit',
+        items: [
+          added('Neue Einrichtung Geheimdienstzentrale: Sie stärkt deinen Spionageangriff und deine Spionageabwehr, je größer ihr Anteil an deinen Quadranten ist (+2 % je Prozent, höchstens +40 %).'),
+          changed('Aufklärungsberichte zeigen nur so viel, wie deine Spionage überlegen ist: sonst Quadranten, Einrichtungen und Ressourcen, ab 25 % Überlegenheit auch die Schiffe, ab 50 % auch die Forschung. Das Spionageformular nennt die erwartete Berichtsstufe.'),
+          changed('Die KI kennt dein Imperium nur noch aus ihren Aufklärungsberichten und deiner Punktzahl. Eine starke Spionageabwehr schützt dich damit auch vor KI-Angriffen. Die KI greift seltener, aber gezielter an.'),
+        ],
+      },
       '0.62.0': {
         title: 'Konstruktionshallen lohnen sich',
         items: [
@@ -2138,6 +2155,11 @@ export const de = {
     estimatedDefense: 'Verteidigungskraft (geschätzt)',
     estimatedSpyDefense: 'Spionageabwehr (geschätzt)',
     estimateValue: (n: N) => `${n} (ohne Zufallsschwankung)`,
+    estimateAtLeast: (n: N) => `mindestens ${n} (Schiffe oder Forschung nicht aufgeklärt)`,
+    reconLevel: 'Berichtsstufe',
+    reconLevels: { basic: 'Basis', extended: 'Erweitert', full: 'Vollständig' } satisfies Record<ReconLevel, string>,
+    shipsRow: 'Schiffe',
+    notRevealed: 'nicht aufgeklärt – Spionage nicht überlegen genug',
     spiesSent: 'Entsandt',
     spiesLost: 'Verloren',
     loot: 'Erbeutet',
@@ -2180,6 +2202,7 @@ export const de = {
     raceConflict: 'Schiffe mehrerer Rassen erkannt – bitte die Rasse prüfen.',
     loaded: (name: string, tick: N) => `Übernommen: Bericht über ${name} aus Tick ${tick}.`,
     loadedCode: 'Übernommen: kopierter Bericht.',
+    loadedPartial: 'Schiffe oder Forschung waren nicht aufgeklärt und stehen auf 0. Trage sie selbst ein, falls du sie kennst.',
     unknownEmpire: 'unbekanntes Imperium',
     target: 'Ziel',
     targetNone: '– kein bestimmtes –',

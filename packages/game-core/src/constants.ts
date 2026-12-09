@@ -25,7 +25,7 @@ import type {
   SpyMission,
 } from './types';
 
-export const STATE_VERSION = 21;
+export const STATE_VERSION = 22;
 
 /** Standard-Bauzeit in Ticks für jede Einrichtung, jedes Schiff und jeden Quadrantenkauf (Phase 31). */
 export const STANDARD_BUILD_TICKS = 20;
@@ -49,6 +49,7 @@ export const STARTING_BUILDINGS: Readonly<Record<BuildingId, number>> = {
   naniteFactory: 0,
   resourceBunker: 0,
   undergroundHangar: 0,
+  intelligenceCenter: 0,
 };
 
 // ---------------------------------------------------------------------------
@@ -179,6 +180,12 @@ export const BUILDINGS: Readonly<Record<BuildingId, BuildingDef>> = {
     costTitanium: 600,
     buildTicks: STANDARD_BUILD_TICKS,
   },
+  intelligenceCenter: {
+    id: 'intelligenceCenter',
+    costCredits: 3_000,
+    costTitanium: 400,
+    buildTicks: STANDARD_BUILD_TICKS,
+  },
 };
 
 /** Maximal eine Einrichtung pro Quadrant. */
@@ -191,6 +198,10 @@ export const DOCK_SHIP_CAPACITY = 20;
 /** Späher-Station: +1 % Angriff/Verteidigung pro % bebauter Quadranten, max. +40 %. */
 export const SCOUT_STATION_BONUS_PER_PERCENT = 0.01;
 export const SCOUT_STATION_BONUS_MAX = 0.4;
+
+/** Geheimdienstzentrale (Phase 63): +2 % Spionageangriff und -abwehr pro % bebauter Quadranten, max. +40 % (bei 20 %). */
+export const INTELLIGENCE_CENTER_BONUS_PER_PERCENT = 0.02;
+export const INTELLIGENCE_CENTER_BONUS_MAX = 0.4;
 
 /**
  * Konstruktionshalle: −5 % Schiffskosten pro % bebauter Quadranten, max. −75 % (erreicht bei 15 % Anteil).
@@ -482,6 +493,14 @@ export const SPY_MISSION_FACTORS: Readonly<Record<SpyMission, number>> = {
 };
 /** Flugzeit der Spione zum Ziel und ebenso zurück, in Ticks (Phase 49; für alle Rassen gleich). */
 export const SPY_TRAVEL_TICKS = 2;
+
+/**
+ * Stufen des Aufklärungsberichts (Phase 63) nach Verhältnis Spionageangriff ÷ Spionageabwehr des Ziels
+ * (dieselben Werte wie für die Erfolgschance): darunter Basis (Quadranten, Gebäude, Ressourcen),
+ * ab EXTENDED zusätzlich Schiffe daheim, ab FULL zusätzlich Forschung.
+ */
+export const RECON_EXTENDED_RATIO = 1.25;
+export const RECON_FULL_RATIO = 1.5;
 export const SPY_LOSS_RATE_ON_FAILURE = 0.3;
 export const SPY_LOSS_RATE_ON_SUCCESS = 0.05;
 
@@ -706,18 +725,25 @@ export const AI_MARKET_ORDER_MAX_AGE_TICKS = 120;
 /** Anteil der eigenen Spionageschiffe, die die KI auf eine Mission schickt. */
 export const AI_SPY_SHARE_PER_MISSION = 0.5;
 /**
- * Gezielte Spionage der KI (Phase 38): Die gewürfelte Mission braucht ein passendes Ziel, sonst unterbleibt sie.
- * - Aufklärung: mögliche Angriffsziele, deren Verteidigung höchstens 1 / (AI_SPY_RECON_MARGIN_SHARE × attackMargin)
- *   der eigenen Angriffsflotte ist – das mit dem besten Verhältnis.
- * - Raub: Ziele mit mindestens AI_SPY_THEFT_MIN_VALUE_PER_QUADRANT Vorrat je Quadrant (Credits + Titanium zum
- *   Grundkurs) – das reichste.
- * - Sabotage: Ziele, deren Kampfschiffe daheim mehr Angriffskraft haben als die eigene Verteidigung – das stärkste.
+ * Gezielte Spionage der KI (Phase 38, seit Phase 63 nur nach eigenen Berichten): Die gewürfelte Mission braucht ein
+ * passendes Ziel; findet sie keines, klärt die KI stattdessen auf.
+ * - Aufklärung: Ziele ohne brauchbaren Bericht (keiner, älter als AI_INTEL_MAX_AGE_TICKS oder ohne Schiffe) –
+ *   das mit der kleinsten öffentlichen Punktzahl.
+ * - Raub: Ziele mit mindestens AI_SPY_THEFT_MIN_VALUE_PER_QUADRANT Vorrat je Quadrant laut Bericht (Credits +
+ *   Titanium zum Grundkurs) – das reichste.
+ * - Sabotage: Ziele, deren Kampfschiffe laut Bericht mehr Angriffskraft haben als die eigene Verteidigung – das stärkste.
  * Ein Ziel, das irgendeine KI in den letzten AI_SPY_TARGET_COOLDOWN_TICKS ausspioniert hat, lassen alle KI aus –
  * so bekommt kein Imperium Berichte im Minutentakt (Spieler sind davon nicht eingeschränkt).
  */
-export const AI_SPY_RECON_MARGIN_SHARE = 0.7;
 export const AI_SPY_THEFT_MIN_VALUE_PER_QUADRANT = 2_000;
 export const AI_SPY_TARGET_COOLDOWN_TICKS = 24;
+/** Ältester Aufklärungsbericht, nach dem die KI noch angreift, stiehlt oder sabotiert (Phase 63). */
+export const AI_INTEL_MAX_AGE_TICKS = 60;
+/**
+ * Fehlen im Bericht die Schiffe (Basisstufe), schätzt die KI sie aus der öffentlichen Punktzahl (guessShipsFromScore).
+ * Darin stecken auch Spionageschiffe und Flotten unterwegs; die KI rechnet deshalb nur diesen Anteil als Kampfschiffe daheim.
+ */
+export const AI_GUESS_HOME_COMBAT_SHARE = 0.4;
 /** Wahrscheinlichkeitsgrenzen für die Missionswahl der KI: < recon → Aufklärung, < theft → Raub, sonst Sabotage. */
 export const AI_SPY_MISSION_THRESHOLDS = { recon: 0.4, theft: 0.8 } as const;
 
@@ -750,7 +776,7 @@ function withPrerequisites(steps: readonly ResearchStep[]): ResearchStep[] {
 }
 
 const BASE_AI_PROFILE: AiProfile = {
-  buildingMix: { spaceport: 0.25, titaniumMine: 0.25, dock: 0.1, scoutStation: 0.1, constructionHall: 0.15, naniteFactory: 0.08, resourceBunker: 0.03, undergroundHangar: 0.04 },
+  buildingMix: { spaceport: 0.25, titaniumMine: 0.25, dock: 0.1, scoutStation: 0.1, constructionHall: 0.12, naniteFactory: 0.08, resourceBunker: 0.03, undergroundHangar: 0.04, intelligenceCenter: 0.03 },
   researchPlan: researchPlan(
     [['economicDevelopment', 3], ['weaponTech', 2], ['defenseBelt', 2], ['deepDrilling', 2], ['colonialAdministration', 2], ['weaponTech', 4], ['defenseBelt', 4], ['extendedCapacity', 2], ['reinforcedShields', 2]],
     ['economicDevelopment', 'weaponTech', 'defenseBelt', 'deepDrilling', 'colonialAdministration', 'extendedCapacity', 'reinforcedShields', 'modularShipyards', 'defenseGrid', 'cloakingFields', 'hyperdrive'],
@@ -788,7 +814,7 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
   },
   drakonid: {
     ...BASE_AI_PROFILE,
-    buildingMix: { spaceport: 0.25, titaniumMine: 0.25, dock: 0.1, scoutStation: 0.15, constructionHall: 0.1, naniteFactory: 0.08, resourceBunker: 0.03, undergroundHangar: 0.04 },
+    buildingMix: { spaceport: 0.25, titaniumMine: 0.25, dock: 0.1, scoutStation: 0.15, constructionHall: 0.07, naniteFactory: 0.08, resourceBunker: 0.03, undergroundHangar: 0.04, intelligenceCenter: 0.03 },
     researchPlan: researchPlan(
       [
         ['weaponTech', 3], ['economicDevelopment', 2], ['defenseBelt', 2], ['reinforcedShields', 2],
@@ -803,7 +829,7 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
       ],
     ),
     fleetPowerPerQuadrant: 16,
-    spiesPerQuadrant: 0.05,
+    spiesPerQuadrant: 0.15,
     shipBudgetShare: 0.5,
     attackChancePerTick: 0.3,
     attackMargin: 1.15,
@@ -846,13 +872,13 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
         'carrierDocks', 'planetaryBulwarks',
       ],
     ),
-    buildingMix: { spaceport: 0.25, titaniumMine: 0.25, dock: 0.15, scoutStation: 0.05, constructionHall: 0.15, naniteFactory: 0.08, resourceBunker: 0.03, undergroundHangar: 0.04 },
+    buildingMix: { spaceport: 0.25, titaniumMine: 0.25, dock: 0.15, scoutStation: 0.05, constructionHall: 0.12, naniteFactory: 0.08, resourceBunker: 0.03, undergroundHangar: 0.04, intelligenceCenter: 0.03 },
     fleetPowerPerQuadrant: 15,
   },
   // Starker Angriff, wenig Verluste, Schiffe nur aus Titanium: viele Minen, greifen oft an
   korund: {
     ...BASE_AI_PROFILE,
-    buildingMix: { spaceport: 0.2, titaniumMine: 0.35, dock: 0.1, scoutStation: 0.15, constructionHall: 0.05, naniteFactory: 0.08, resourceBunker: 0.03, undergroundHangar: 0.04 },
+    buildingMix: { spaceport: 0.2, titaniumMine: 0.35, dock: 0.1, scoutStation: 0.15, constructionHall: 0.02, naniteFactory: 0.08, resourceBunker: 0.03, undergroundHangar: 0.04, intelligenceCenter: 0.03 },
     researchPlan: researchPlan(
       [
         ['economicDevelopment', 2], ['deepDrilling', 3], ['weaponTech', 2], ['deepDrilling', 5],
@@ -918,7 +944,7 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
     ),
     // Bauen sehr schnell: sparen kürzer auf Forschung, damit der Ausbau nicht stockt
     researchSavingTicks: 6,
-    buildingMix: { spaceport: 0.2, titaniumMine: 0.35, dock: 0.1, scoutStation: 0.1, constructionHall: 0.1, naniteFactory: 0.08, resourceBunker: 0.03, undergroundHangar: 0.04 },
+    buildingMix: { spaceport: 0.2, titaniumMine: 0.35, dock: 0.1, scoutStation: 0.1, constructionHall: 0.07, naniteFactory: 0.08, resourceBunker: 0.03, undergroundHangar: 0.04, intelligenceCenter: 0.03 },
     spiesPerQuadrant: 0.3,
     spyChancePerTick: 0.25,
     attackChancePerTick: 0.2,
@@ -939,7 +965,7 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
         'invasionDoctrine', 'salvageTeams',
       ],
     ),
-    buildingMix: { spaceport: 0.25, titaniumMine: 0.25, dock: 0.15, scoutStation: 0.1, constructionHall: 0.1, naniteFactory: 0.08, resourceBunker: 0.03, undergroundHangar: 0.04 },
+    buildingMix: { spaceport: 0.25, titaniumMine: 0.25, dock: 0.15, scoutStation: 0.1, constructionHall: 0.07, naniteFactory: 0.08, resourceBunker: 0.03, undergroundHangar: 0.04, intelligenceCenter: 0.03 },
     fleetPowerPerQuadrant: 18,
     shipBudgetShare: 0.6,
     attackChancePerTick: 0.25,
@@ -961,7 +987,7 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
         'invasionDoctrine', 'salvageTeams',
       ],
     ),
-    buildingMix: { spaceport: 0.25, titaniumMine: 0.25, dock: 0.1, scoutStation: 0.15, constructionHall: 0.1, naniteFactory: 0.08, resourceBunker: 0.03, undergroundHangar: 0.04 },
+    buildingMix: { spaceport: 0.25, titaniumMine: 0.25, dock: 0.1, scoutStation: 0.15, constructionHall: 0.07, naniteFactory: 0.08, resourceBunker: 0.03, undergroundHangar: 0.04, intelligenceCenter: 0.03 },
     fleetPowerPerQuadrant: 15,
     attackChancePerTick: 0.2,
     attackMargin: 1.2,

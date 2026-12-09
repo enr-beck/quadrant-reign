@@ -7,6 +7,8 @@ import {
   RESEARCH,
   OPERATIONS_RESERVE_ENEMY_SPY_LOSSES,
   RACES,
+  RECON_EXTENDED_RATIO,
+  RECON_FULL_RATIO,
   SABOTAGE_MAX_SHIPS_PER_SPY,
   SABOTAGE_RATE,
   SHIP_TYPE_IDS,
@@ -24,7 +26,7 @@ import {
 } from './constants';
 import type { EventEntry } from './events';
 import { ceilSafe, clamp, floorSafe, roundSafe } from './math';
-import { getExposedResources } from './modifiers';
+import { getExposedResources, getIntelligenceCenterBonus } from './modifiers';
 import { nextFloat } from './rng';
 import { updateEmpire } from './state';
 import type {
@@ -32,6 +34,7 @@ import type {
   EmpireId,
   GameState,
   RaceId,
+  ReconLevel,
   Resources,
   ShipCounts,
   ShipTypeId,
@@ -76,35 +79,65 @@ export function countSpies(spies: ShipCounts): number {
 }
 
 
-/** Boni auf den Spionageangriff als Anteil (0,1 = +10 %): Rasse und Tarnfelder (Phase 57 einzeln abrufbar). */
-export function getSpyAttackBonusParts(empire: Pick<Empire, 'race' | 'research'>): { race: number; research: number } {
+/** Einzelne Boni auf Spionageangriff bzw. -abwehr als Anteil (0,1 = +10 %); sie werden multipliziert. */
+export interface SpyBonusParts {
+  race: number;
+  research: number;
+  /** Geheimdienstzentralen (Phase 63) */
+  building: number;
+}
+
+type SpyBonusSource = Pick<Empire, 'race' | 'research' | 'buildings' | 'quadrants'>;
+
+/** Boni auf den Spionageangriff: Rasse, Tarnfelder, Geheimdienstzentralen (Phase 57 einzeln abrufbar). */
+export function getSpyAttackBonusParts(empire: SpyBonusSource): SpyBonusParts {
   return {
     race: RACES[empire.race].modifiers.spyAttack,
     research: RESEARCH.cloakingFields.effectPerLevel * empire.research.cloakingFields,
+    building: getIntelligenceCenterBonus(empire),
   };
 }
 
-/** Boni auf die Spionageabwehr als Anteil: Rasse und Abwehrnetz. */
-export function getSpyDefenseBonusParts(empire: Pick<Empire, 'race' | 'research'>): { race: number; research: number } {
+/** Boni auf die Spionageabwehr: Rasse, Abwehrnetz, Geheimdienstzentralen. */
+export function getSpyDefenseBonusParts(empire: SpyBonusSource): SpyBonusParts {
   return {
     race: RACES[empire.race].modifiers.spyDefense,
     research: RESEARCH.defenseGrid.effectPerLevel * empire.research.defenseGrid,
+    building: getIntelligenceCenterBonus(empire),
   };
+}
+
+/** Gesamtfaktor der Boni. */
+export function getSpyBonusFactor(parts: SpyBonusParts): number {
+  return (1 + parts.race) * (1 + parts.research) * (1 + parts.building);
 }
 
 /** Spionageangriff einer Mission: Spionageangriff aller geschickten Schiffe mit Rassen-, Forschungs- und Missionsfaktor. */
 export function getSpyAttackPower(empire: Empire, spies: ShipCounts, mission: SpyMission): number {
   let raw = 0;
   for (const id of SHIP_TYPE_IDS) raw += (spies[id] ?? 0) * SHIPS[id].spyAttack;
-  const parts = getSpyAttackBonusParts(empire);
-  return raw * (1 + parts.race) * (1 + parts.research) * SPY_MISSION_FACTORS[mission];
+  return raw * getSpyBonusFactor(getSpyAttackBonusParts(empire)) * SPY_MISSION_FACTORS[mission];
 }
 
 export function getSpyDefensePower(empire: Empire): number {
   let raw = empire.quadrants * SPY_BASE_DEFENSE_PER_QUADRANT;
   for (const id of SHIP_TYPE_IDS) raw += (empire.ships[id] ?? 0) * SHIPS[id].spyDefense;
-  const parts = getSpyDefenseBonusParts(empire);
-  return raw * (1 + parts.race) * (1 + parts.research);
+  return raw * getSpyBonusFactor(getSpyDefenseBonusParts(empire));
+}
+
+/**
+ * Stufe eines erfolgreichen Aufklärungsberichts nach Verhältnis Spionageangriff ÷ Spionageabwehr (Phase 63).
+ * Ohne Abwehr ist der Bericht vollständig.
+ */
+export function getReconLevel(attackPower: number, defensePower: number): ReconLevel {
+  if (defensePower <= 0) return 'full';
+  const ratio = attackPower / defensePower;
+  return ratio >= RECON_FULL_RATIO ? 'full' : ratio >= RECON_EXTENDED_RATIO ? 'extended' : 'basic';
+}
+
+/** Stufe eines vorhandenen Berichts: was fehlt, war nicht aufgeklärt. */
+export function getIntelLevel(intel: SpyIntel): ReconLevel {
+  return intel.ships === undefined ? 'basic' : intel.research === undefined ? 'extended' : 'full';
 }
 
 /** Erfolgschance = A / (A + D), begrenzt auf [SPY_MIN_SUCCESS_CHANCE, SPY_MAX_SUCCESS_CHANCE]. */
@@ -188,14 +221,14 @@ export function getSabotageDamage(target: Empire, spies: number): ShipCounts {
   return destroyed;
 }
 
-function snapshot(target: Empire): SpyIntel {
+function snapshot(target: Empire, level: ReconLevel): SpyIntel {
   return {
     // Vorrat in Ressourcenbunkern sieht die Sonde nicht
     resources: getExposedResources(target),
     quadrants: target.quadrants,
     buildings: { ...target.buildings },
-    ships: { ...target.ships },
-    research: { ...target.research },
+    ...(level !== 'basic' ? { ships: { ...target.ships } } : {}),
+    ...(level === 'full' ? { research: { ...target.research } } : {}),
   };
 }
 
@@ -229,7 +262,9 @@ export function resolveSpyMission(
   if (!attacker || !target) throw new Error('resolveSpyMission: unbekanntes Imperium');
 
   const spies = countSpies(sent);
-  const chance = getSpySuccessChance(getSpyAttackPower(attacker, sent, mission), getSpyDefensePower(target));
+  const attackPower = getSpyAttackPower(attacker, sent, mission);
+  const defensePower = getSpyDefensePower(target);
+  const chance = getSpySuccessChance(attackPower, defensePower);
   const [roll, rng] = nextFloat(state.rng);
   const success = roll < chance;
   const spiesLost = getSpyLosses(attacker, spies, success, target);
@@ -240,7 +275,7 @@ export function resolveSpyMission(
   let stolen: Resources | undefined;
   let destroyed: ShipCounts | undefined;
   if (success) {
-    if (mission === 'recon') report.intel = snapshot(target);
+    if (mission === 'recon') report.intel = snapshot(target, getReconLevel(attackPower, defensePower));
     if (mission === 'theft') report.stolen = stolen = getTheftAmount(attacker, target, spies);
     if (mission === 'sabotage') report.destroyed = destroyed = getSabotageDamage(target, spies);
   }
@@ -257,6 +292,11 @@ export function resolveSpyMission(
   }
 
   let next: GameState = { ...state, rng: rngAfter };
+  const intel = report.intel;
+  if (intel) {
+    // Wissensstand des Auftraggebers (Phase 63): danach richtet sich auch die KI
+    next = updateEmpire(next, attackerId, (e) => ({ ...e, knownIntel: { ...e.knownIntel, [targetId]: { tick: state.tick, intel } } }));
+  }
   if (stolen) {
     next = updateEmpire(next, attackerId, (e) => ({
       ...e,

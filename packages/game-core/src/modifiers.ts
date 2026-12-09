@@ -27,6 +27,8 @@ import {
   RESEARCH,
   SCOUT_STATION_BONUS_MAX,
   SCOUT_STATION_BONUS_PER_PERCENT,
+  INTELLIGENCE_CENTER_BONUS_MAX,
+  INTELLIGENCE_CENTER_BONUS_PER_PERCENT,
   SHIP_TYPE_IDS,
   SHIPS,
   SPACEPORT_CREDITS_PER_TICK,
@@ -100,6 +102,14 @@ export function getScoutStationBonus(empire: Pick<Empire, 'buildings' | 'quadran
   );
 }
 
+/** Bonus auf Spionageangriff und -abwehr durch Geheimdienstzentralen (0 … 0,4, Phase 63). */
+export function getIntelligenceCenterBonus(empire: Pick<Empire, 'buildings' | 'quadrants'>): number {
+  return Math.min(
+    getBuildingPercent(empire, 'intelligenceCenter') * INTELLIGENCE_CENTER_BONUS_PER_PERCENT,
+    INTELLIGENCE_CENTER_BONUS_MAX,
+  );
+}
+
 /** Schiffskosten-Rabatt durch Konstruktionshallen (0 … 0,5). */
 export function getConstructionHallDiscount(empire: Empire): number {
   return Math.min(
@@ -159,7 +169,9 @@ export function getBuildingEffectCap(empire: Empire, building: BuildingId): numb
         ? CONSTRUCTION_HALL_DISCOUNT_MAX / CONSTRUCTION_HALL_DISCOUNT_PER_PERCENT
         : building === 'naniteFactory'
           ? NANITE_FACTORY_DISCOUNT_MAX / NANITE_FACTORY_DISCOUNT_PER_PERCENT
-          : null;
+          : building === 'intelligenceCenter'
+            ? INTELLIGENCE_CENTER_BONUS_MAX / INTELLIGENCE_CENTER_BONUS_PER_PERCENT
+            : null;
   return maxPercent === null ? null : ceilSafe((maxPercent / 100) * empire.quadrants);
 }
 

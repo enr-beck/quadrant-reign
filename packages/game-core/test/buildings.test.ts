@@ -19,7 +19,7 @@ import { makeEmpire } from './helpers';
 
 const buildings = (b: Partial<Record<BuildingId, number>> = {}) => ({
   spaceport: 0, titaniumMine: 0, dock: 0, scoutStation: 0, constructionHall: 0,
-  naniteFactory: 0, resourceBunker: 0, undergroundHangar: 0, ...b,
+  naniteFactory: 0, resourceBunker: 0, undergroundHangar: 0, intelligenceCenter: 0, ...b,
 });
 
 const A = 'empire-01';

@@ -5,7 +5,7 @@ import { shipList, SHIP_KINDS } from '../src/game/text';
 import { createI18n, LANGUAGES, type I18n } from '../src/i18n/i18n';
 
 /** Text eines Aufklärungsberichts, wie ihn ein Browser beim Kopieren der Tabelle in Reports.tsx liefert. */
-function reportText(i18n: I18n, intel: SpyIntel, title: string): string {
+function reportText(i18n: I18n, intel: Required<SpyIntel>, title: string): string {
   const { m, fmt } = i18n;
   const t = m.reports;
   const research = RESEARCH_IDS.filter((id) => intel.research[id] > 0).map((id) => t.researchValue(m.research[id].name, fmt(intel.research[id])));
@@ -29,7 +29,7 @@ describe('parseReportText', () => {
         const ships = Object.fromEntries(
           SHIP_TYPE_IDS.filter((id) => SHIPS[id].race === race).map((id, i) => [id, 1234 * (i + 1)]),
         );
-        const intel: SpyIntel = {
+        const intel: Required<SpyIntel> = {
           resources: { credits: 1_234_567, titanium: 89_000 },
           quadrants: 2_345,
           buildings: { ...zeros(BUILDING_IDS), spaceport: 1_200, scoutStation: 300, undergroundHangar: 7 },
@@ -58,7 +58,7 @@ describe('parseReportText', () => {
       ],
     });
     const view = getPlayerView(state, 'empire-01');
-    const intel: SpyIntel = { resources: { credits: 0, titanium: 0 }, quadrants: 50, buildings: zeros(BUILDING_IDS), ships: {}, research: zeros(RESEARCH_IDS) };
+    const intel: Required<SpyIntel> = { resources: { credits: 0, titanium: 0 }, quadrants: 50, buildings: zeros(BUILDING_IDS), ships: {}, research: zeros(RESEARCH_IDS) };
     const parsed = parseReportText(reportText(createI18n('de'), intel, 'T3 Aufklärung bei Schattenbund erfolgreich'), view);
     expect(parsed).toMatchObject({ race: 'nyxari', targetId: 'empire-02', quadrants: 50, ships: {} });
   });

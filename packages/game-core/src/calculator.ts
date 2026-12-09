@@ -223,8 +223,9 @@ export function formatIntel(intel: IntelSnapshot): string {
     `cr=${intel.resources.credits}`,
     `ti=${intel.resources.titanium}`,
     `b=${pairs(BUILDING_IDS, intel.buildings)}`,
-    `s=${pairs(SHIP_TYPE_IDS, intel.ships)}`,
-    `r=${pairs(RESEARCH_IDS, intel.research)}`,
+    // Nicht aufgeklärte Teile (Phase 63) fehlen im Code
+    ...(intel.ships ? [`s=${pairs(SHIP_TYPE_IDS, intel.ships)}`] : []),
+    ...(intel.research ? [`r=${pairs(RESEARCH_IDS, intel.research)}`] : []),
   ];
   return `[${INTEL_CODE_TAG} ${fields.join(' ')}]`;
 }
@@ -257,7 +258,8 @@ function parsePairs<K extends string>(text: string, ids: readonly K[], unknown: 
 
 /**
  * Findet einen mit `formatIntel` erzeugten Block in beliebigem Text (z. B. aus dem Chat kopiert)
- * und liest ihn ein. Fehlende Gebäude, Schiffe und Forschung zählen als 0.
+ * und liest ihn ein. Fehlende Gebäude zählen als 0; fehlen die Felder für Schiffe oder Forschung ganz,
+ * waren sie nicht aufgeklärt (Phase 63), ein leeres Feld heißt dagegen „keine“.
  */
 export function parseIntel(text: string): ParseIntelResult {
   const match = new RegExp(`\\[\\s*${INTEL_CODE_TAG}\\s+([^\\]]*)\\]`).exec(text);
@@ -281,16 +283,20 @@ export function parseIntel(text: string): ParseIntelResult {
 
   const unknown: string[] = [];
   const b = parsePairs<BuildingId>(fields.get('b') ?? '', BUILDING_IDS, unknown);
-  const s = parsePairs<ShipTypeId>(fields.get('s') ?? '', SHIP_TYPE_IDS, unknown);
-  const r = parsePairs<ResearchId>(fields.get('r') ?? '', RESEARCH_IDS, unknown);
-  if (!b || !s || !r) return { ok: false, reason: 'INVALID' };
+  const sText = fields.get('s');
+  const rText = fields.get('r');
+  const s = sText === undefined ? undefined : parsePairs<ShipTypeId>(sText, SHIP_TYPE_IDS, unknown);
+  const r = rText === undefined ? undefined : parsePairs<ResearchId>(rText, RESEARCH_IDS, unknown);
+  if (!b || s === null || r === null) return { ok: false, reason: 'INVALID' };
 
   const buildings = Object.fromEntries(BUILDING_IDS.map((id) => [id, b[id] ?? 0])) as Record<BuildingId, number>;
-  const research = Object.fromEntries(RESEARCH_IDS.map((id) => [id, r[id] ?? 0])) as Record<ResearchId, number>;
-  const ships: ShipCounts = {};
-  for (const id of SHIP_TYPE_IDS) if ((s[id] ?? 0) > 0) ships[id] = s[id]!;
-
-  const intel: IntelSnapshot = { race: race as RaceId, quadrants, resources: { credits, titanium }, buildings, ships, research };
+  const intel: IntelSnapshot = { race: race as RaceId, quadrants, resources: { credits, titanium }, buildings };
+  if (s) {
+    const ships: ShipCounts = {};
+    for (const id of SHIP_TYPE_IDS) if ((s[id] ?? 0) > 0) ships[id] = s[id]!;
+    intel.ships = ships;
+  }
+  if (r) intel.research = Object.fromEntries(RESEARCH_IDS.map((id) => [id, r[id] ?? 0])) as Record<ResearchId, number>;
   const tick = fields.get('tick');
   if (tick !== undefined) {
     const t = parseCount(tick);
@@ -305,12 +311,12 @@ export function parseIntel(text: string): ParseIntelResult {
   return { ok: true, intel, unknown };
 }
 
-/** Kampfprofil aus Aufklärungsdaten (für den Rechner). */
+/** Kampfprofil aus Aufklärungsdaten (für den Rechner); nicht aufgeklärte Schiffe und Forschung zählen als 0. */
 export function intelToProfile(intel: IntelSnapshot): CombatProfile {
   return {
     race: intel.race,
     quadrants: intel.quadrants,
-    ships: { ...intel.ships },
+    ships: { ...(intel.ships ?? {}) },
     buildings: { ...intel.buildings },
     // Berichte vor Phase 51 kennen nicht alle Forschungen
     research: { ...emptyCombatProfile(intel.race).research, ...intel.research },

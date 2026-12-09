@@ -1,7 +1,7 @@
 import { expect, test } from './test';
 import type { Locator, Page } from '@playwright/test';
 import { NEWBIE_PROTECTION_TICKS } from '@quadrant-reign/game-core';
-import { fleetArrivingSession, fleetSession, hangarSession, loadSession, lostAttackSession, marketSession, missionSession, pioneerSession, reconSession, researchSlotsSession, researchTreeSession, repelledSpySession, spyPoolSession, siegeSession, tracedSpySession } from './fixtures';
+import { basicReconSession, fleetArrivingSession, fleetSession, hangarSession, loadSession, lostAttackSession, marketSession, missionSession, pioneerSession, reconSession, researchSlotsSession, researchTreeSession, repelledSpySession, spyPoolSession, siegeSession, tracedSpySession } from './fixtures';
 import { group, nav, openMenu, openTab, tab } from './nav';
 
 // Rein lokale Tests (eigene Seite, eigener localStorage, kein Server): parallel auf alle Worker verteilen.
@@ -1206,6 +1206,34 @@ test('Spionagebericht: Kampf- und Spionageschiffe des Ziels getrennt', async ({ 
   await expect(page.getByRole('row', { name: /^Spionageabwehr \(geschätzt\) [\d.]+ \(ohne Zufallsschwankung\)$/ })).toBeVisible();
   await expect(page.getByRole('row', { name: /^Rückkehr \d+ Spione, wieder daheim bei Tick \d+$/ })).toBeVisible();
   await page.screenshot({ path: 'e2e-screenshots/53-spionagebericht-schiffsarten.png', fullPage: true });
+});
+
+test('Abgestufte Aufklärung: Basisbericht ohne Schiffe und Forschung, Geheimdienstzentrale', async ({ page }) => {
+  const { session, enemyName } = basicReconSession();
+  await loadSession(page, session);
+  await openTab(page, 'Berichte');
+  await page.getByRole('button', { name: new RegExp(`Aufklärung bei ${enemyName}`) }).click();
+  await expect(page.getByRole('row', { name: /^Berichtsstufe Basis$/ })).toBeVisible();
+  await expect(page.getByRole('row', { name: /^Schiffe nicht aufgeklärt/ })).toBeVisible();
+  await expect(page.getByRole('row', { name: /^Forschung nicht aufgeklärt/ })).toBeVisible();
+  await expect(page.getByRole('row', { name: /^Kampfschiffe / })).toHaveCount(0);
+  // Ohne Schiffe ist die geschätzte Verteidigung nur eine Untergrenze
+  await expect(page.getByRole('row', { name: /^Verteidigungskraft \(geschätzt\) mindestens [\d.]+ / })).toBeVisible();
+  await page.screenshot({ path: 'e2e-screenshots/63-aufklaerung-basis.png', fullPage: true });
+
+  await openTab(page, 'Galaxie');
+  await page.locator('table.targets').getByRole('row').filter({ hasText: enemyName }).getByRole('button', { name: 'Angriff' }).click();
+  await expect(page.locator('.panel', { hasText: 'Angriffskraft' })).toContainText(/Verteidigung des Ziels: mindestens ≈ [\d.]+/);
+  await page.locator('table.targets').getByRole('row').filter({ hasText: enemyName }).getByRole('button', { name: 'Spionage' }).click();
+  const spyForm = page.locator('.panel', { hasText: 'Mission starten' });
+  await expect(spyForm).toContainText(/Schiffe: nicht aufgeklärt/);
+  await expect(spyForm).toContainText(/erwartete Berichtsstufe: (Basis|Erweitert|Vollständig)/);
+  await page.screenshot({ path: 'e2e-screenshots/63-spionage-stufe.png', fullPage: true });
+
+  await openTab(page, 'Quadranten');
+  await expect(page.getByRole('row', { name: /Geheimdienstzentrale/ })).toContainText(/Spionageangriff\/-abwehr: aktuell \+\d+\s?%/);
+  await openTab(page, 'Hilfe');
+  await expect(page.getByText(/Geheimdienstzentrale: \+2\s?% Spionageangriff und Spionageabwehr/)).toBeVisible();
 });
 
 test('Quadrantenzahl in Galaxie und Rangliste: eigene genau, fremde nur aus der Aufklärung', async ({ page }) => {
