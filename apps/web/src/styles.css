@@ -591,3 +591,7 @@ table.hostile-log td { vertical-align: top; }
 .notify-volume { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; margin-top: 0.8rem; }
 .notify-volume input[type='range'] { width: min(14rem, 60vw); min-height: 40px; }
 .notify-volume .nowrap { white-space: nowrap; }
+.chat-day { display: flex; align-items: center; gap: 0.6rem; padding: 0.3rem 0.6rem; color: var(--dim); font-size: 0.85em; border-bottom: 1px solid var(--line); }
+.chat-day::before, .chat-day::after { content: ''; flex: 1; border-top: 1px solid var(--line); }
+.notify-sound { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.notify-sound select { width: auto; max-width: 100%; }

@@ -17,7 +17,7 @@ import type {
   SpyMission,
   TradeSide,
 } from '@quadrant-reign/game-core';
-import type { NotifyKind } from '../game/notifications';
+import type { NotifyKind, NotifyToneChoice } from '../game/notifications';
 import type { OnlineError } from '../game/online';
 import type { ThemeId } from '../theme/themes';
 import { added, changed, fixed, type NewsKind } from './newsItems.ts';
@@ -513,6 +513,11 @@ export const de = {
       terminal: 'Terminal Grün',
       imperial: 'Imperial Rot/Gold',
       light: 'Hell',
+      sand: 'Hell Sand',
+      arctic: 'Hell Arktis',
+      nebula: 'Nebel Violett',
+      amber: 'Bernstein',
+      contrast: 'Hoher Kontrast',
     } satisfies Record<ThemeId, string>,
   },
 
@@ -550,6 +555,22 @@ export const de = {
     systemHeader: 'System',
     textFor: (kind: string) => `Text bei: ${kind}`,
     soundFor: (kind: string) => `Ton bei: ${kind}`,
+    toneFor: (kind: string) => `Klang bei: ${kind}`,
+    previewFor: (kind: string) => `Klang probehören: ${kind}`,
+    preview: 'Probehören',
+    tones: {
+      auto: 'Automatisch',
+      alert: 'Warnung',
+      good: 'Erfolg',
+      info: 'Hinweis',
+      chime: 'Glocke',
+      ping: 'Ping',
+      radar: 'Radar',
+      fanfare: 'Fanfare',
+      siren: 'Sirene',
+      bubble: 'Blasen',
+    } satisfies Record<NotifyToneChoice, string>,
+    toneHint: '„Automatisch“ klingt je nach Ausgang: Warnung bei Gefahr, Erfolg bei Gewonnenem, sonst Hinweis. Kommen mehrere Ereignisse zugleich, spielt nur der Klang des dringendsten.',
     systemFor: (kind: string) => `System-Benachrichtigung bei: ${kind}`,
     systemIntro: 'Unter „System“ meldet dein Gerät die Ereignisse, während das Spiel im Hintergrund liegt; ein Antippen öffnet den Bericht. Auf dem App-Symbol steht dann die Zahl der verpassten Meldungen.',
     permissionDefault: 'Dafür braucht es einmal deine Erlaubnis.',
@@ -1192,6 +1213,8 @@ export const de = {
     dmTab: (name: string) => `@${name}`,
     unreadIn: (n: N) => `${n} ungelesen`,
     logLabel: 'Chatnachrichten',
+    today: 'Heute',
+    yesterday: 'Gestern',
     empty: 'Noch keine Nachrichten. Schreib die erste!',
     emptyRoom: 'Noch keine Nachrichten in diesem Raum.',
     emptyDm: (name: string) => `Noch keine Nachrichten mit ${name}.`,
@@ -1435,6 +1458,15 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.63.2': {
+        title: 'Chat-Datum, eigene Töne und neue Themes',
+        items: [
+          added('Im Chat trennt eine Linie mit dem Datum (oder „Heute“/„Gestern“) die Nachrichten verschiedener Tage.'),
+          added('Unter Menü → Einstellungen wählst du je Ereignisart einen eigenen Ton aus neun Klängen und hörst ihn probe; „Automatisch“ klingt wie bisher.'),
+          added('Fünf neue Farbthemes: Hell Sand, Hell Arktis, Nebel Violett, Bernstein und Hoher Kontrast.'),
+          changed('Im Theme „Hell“ ist das Grün für gute Werte etwas dunkler und damit besser lesbar.'),
+        ],
+      },
       '0.63.1': {
         title: 'Hilfe und Neuigkeiten vor dem Spiel',
         items: [

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import {
   CHAT_GENERAL,
   dmChannel,
@@ -9,7 +9,7 @@ import {
   type EmpireId,
 } from '@quadrant-reign/game-core';
 import { Panel } from '../components/ui';
-import { chatTabs, messagesIn, type ChatTab } from '../game/chat';
+import { chatDayBreaks, chatTabs, messagesIn, type ChatDayBreak, type ChatTab } from '../game/chat';
 import { CHAT_COMMANDS, parseChatInput, type ChatPlayer } from '../game/chatCommands';
 import { EMOJI_PICKER, emoticonFor, replaceEmoticons } from '../game/emoticons';
 import type { GameApi } from '../game/useGame';
@@ -34,7 +34,7 @@ interface Target {
  * Nachrichten erscheinen nur als Text, nie als HTML. Wer was sieht, bestimmt der Server.
  */
 export function Chat({ game }: { game: GameApi; navigate: Navigate }) {
-  const { m, fmt, fmtTime, fmtDateTime } = useI18n();
+  const { m, fmt, fmtTime, fmtDateTime, fmtDate } = useI18n();
   const t = m.chat;
   const online = game.online;
   const chat = online?.chat;
@@ -74,6 +74,9 @@ export function Chat({ game }: { game: GameApi; navigate: Navigate }) {
   const tab: ChatTab = tabs.find((x) => x.channel === selected) ?? tabs[0]!;
   const channel = tab.channel;
   const shown = messagesIn(messages, channel);
+  /** Trennlinien mit Datum vor der ersten Nachricht und bei jedem Tageswechsel (Zeitzone des Spielers). */
+  const dayBreaks = chatDayBreaks(shown, Date.now());
+  const dayLabel = (b: ChatDayBreak) => (b.kind === 'today' ? t.today : b.kind === 'yesterday' ? t.yesterday : fmtDate(b.day));
   const lastId = shown.length > 0 ? shown[shown.length - 1]!.id : 0;
 
   const players = useMemo<ChatPlayer[]>(
@@ -268,13 +271,20 @@ export function Chat({ game }: { game: GameApi; navigate: Navigate }) {
           <p className="dim chat-empty">{empty}</p>
         ) : (
           <ol className="chat-log" ref={logRef} role="log" aria-label={t.logLabel} aria-live="polite">
-            {shown.map((msg) => {
+            {shown.map((msg, index) => {
+              const dayBreak = dayBreaks[index];
               const race = raceOf(msg);
               const own = msg.empireId === self;
               const target = { id: msg.empireId, name: msg.name };
               const menuOpen = menu?.messageId === msg.id;
               return (
-                <li key={msg.id} className={own ? 'chat-msg own' : 'chat-msg'}>
+                <Fragment key={msg.id}>
+                {dayBreak && (
+                  <li className="chat-day" role="separator" aria-label={dayLabel(dayBreak)}>
+                    <span>{dayLabel(dayBreak)}</span>
+                  </li>
+                )}
+                <li className={own ? 'chat-msg own' : 'chat-msg'}>
                   <span className="chat-meta">
                     <time className="dim" dateTime={new Date(msg.sentAt).toISOString()} title={fmtDateTime(new Date(msg.sentAt).toISOString())}>
                       {fmtTime(msg.sentAt)}
@@ -316,6 +326,7 @@ export function Chat({ game }: { game: GameApi; navigate: Navigate }) {
                     </div>
                   )}
                 </li>
+                </Fragment>
               );
             })}
           </ol>

@@ -638,12 +638,20 @@ test('Benachrichtigungen: Hinweis zum Kampf, Bericht öffnen, Einstellungen', as
   await expect(kampf).toHaveAttribute('aria-pressed', 'true');
   await kampf.click();
   await page.getByRole('button', { name: 'Text bei: Fertig' }).click();
+  // Klang je Art (0.63.2): Auswahl mit „Automatisch“ als Voreinstellung, Probehören
+  const angriffKlang = page.getByRole('combobox', { name: 'Klang bei: Angriff auf dich' });
+  await expect(angriffKlang).toHaveValue('auto');
+  await angriffKlang.selectOption({ label: 'Sirene' });
+  await expect(page.getByRole('button', { name: 'Klang probehören: Angriff auf dich' })).toBeEnabled();
+  await page.getByRole('button', { name: 'Klang probehören: Angriff auf dich' }).click();
   await page.getByRole('button', { name: 'Alle Töne stumm' }).click();
   await expect(page.getByRole('button', { name: 'Ton testen' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Klang probehören: Angriff auf dich' })).toBeDisabled();
   await page.screenshot({ path: 'e2e-screenshots/68-einstellungen.png', fullPage: true });
   await page.reload();
   await expect(page.getByRole('button', { name: 'Text bei: Kampf', exact: true })).toHaveAttribute('aria-pressed', 'false');
   await expect(page.getByRole('button', { name: 'Text bei: Fertig' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('combobox', { name: 'Klang bei: Angriff auf dich' })).toHaveValue('siren');
 });
 
 test('Fenster im Hintergrund: System-Benachrichtigung zum Kampf und Zahl auf dem App-Symbol', async ({ page }) => {

@@ -38,8 +38,33 @@ describe('Einstellungen', () => {
 });
 
 describe('Themes', () => {
-  it('es gibt vier Themes', () => {
-    expect(THEME_IDS).toEqual(['blue', 'terminal', 'imperial', 'light']);
+  it('es gibt neun Themes', () => {
+    expect(THEME_IDS).toEqual(['blue', 'terminal', 'imperial', 'light', 'sand', 'arctic', 'nebula', 'amber', 'contrast']);
+  });
+
+  it('jedes Theme hat genug Kontrast für Text, Zustände, Knöpfe und Rassenfarben', () => {
+    const channel = (c: number) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+    const luminance = (hex: string) => {
+      const [r, g, b] = [1, 3, 5].map((i) => channel(parseInt(hex.slice(i, i + 2), 16) / 255));
+      return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+    };
+    const ratio = (a: string, b: string) => {
+      const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+      return (hi! + 0.05) / (lo! + 0.05);
+    };
+    for (const id of THEME_IDS) {
+      const v = THEMES[id].vars;
+      for (const bg of [v.bg, v['bg-panel'], v['bg-row']]) {
+        expect(ratio(v.text, bg), `${id}: text`).toBeGreaterThanOrEqual(7);
+        expect(ratio(v.dim, bg), `${id}: dim`).toBeGreaterThanOrEqual(4.5);
+        for (const name of ['accent', 'good', 'bad', 'warn'] as const) expect(ratio(v[name], bg), `${id}: ${name}`).toBeGreaterThanOrEqual(4.5);
+      }
+      expect(ratio(v['primary-text'], v['primary-bg']), `${id}: primary`).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(v.text, v['control-bg']), `${id}: control`).toBeGreaterThanOrEqual(7);
+      for (const name of THEME_VARIABLES.filter((n) => n.startsWith('race-'))) {
+        expect(ratio(v[name], v['bg-panel']), `${id}: ${name}`).toBeGreaterThanOrEqual(3);
+      }
+    }
   });
 
   it('jedes Theme setzt alle Variablen mit gültigen Farbwerten', () => {
