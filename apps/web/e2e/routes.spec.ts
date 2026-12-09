@@ -94,6 +94,37 @@ test('Hilfe-Thema über die Adresse, auch über die alte Sprungmarke', async ({ 
   await expect(page.locator('#help-combat')).toBeInViewport();
 });
 
+test('Ohne Spiel: Hilfe und Neuigkeiten als eigene Seiten vom Startbildschirm', async ({ page }) => {
+  await freshStart(page);
+  const newsLink = page.getByRole('link', { name: /^Neuigkeiten/ });
+  await expect(newsLink.locator('.badge')).toHaveText(/^neu$/i);
+  await newsLink.click();
+  await expect(page).toHaveURL(/#news$/);
+  await expect(page.locator('.news-entry').first()).toBeVisible();
+  await expect(page.getByRole('button', { name: /Nächster Tick/ })).toHaveCount(0);
+  await page.screenshot({ path: 'e2e-screenshots/631-neuigkeiten-ohne-spiel.png' });
+  // Geöffnet heißt gelesen: zurück auf dem Startbildschirm ohne „Neu“
+  await page.getByRole('link', { name: 'Zurück zum Start' }).first().click();
+  await expect(startButton(page)).toBeVisible();
+  await expect(page.getByRole('link', { name: /^Neuigkeiten/ }).locator('.badge')).toHaveCount(0);
+
+  await page.getByRole('link', { name: 'Hilfe', exact: true }).click();
+  await expect(page.getByRole('navigation', { name: 'Themen' })).toBeVisible();
+  // Ohne Spielstand keine eigenen Dauern, die Formeln stehen trotzdem da
+  await expect(page.locator('#help-formulas')).toContainText('Punkte: Quadranten');
+  await expect(page.locator('#help-formulas')).not.toContainText('Deine Dauern jetzt');
+  await page.screenshot({ path: 'e2e-screenshots/631-hilfe-ohne-spiel.png' });
+
+  // Direkt aufgerufenes Thema, danach Spiel starten: Hilfe ist wieder ein Reiter mit eigenen Dauern
+  await page.goto('/#help/combat');
+  await expect(page.locator('#help-combat')).toBeInViewport();
+  await page.getByRole('link', { name: 'Zurück zum Start' }).first().click();
+  await startGame(page);
+  await page.goto('/#help/formulas');
+  await expect(tab(page, 'Hilfe')).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('#help-formulas')).toContainText('Deine Dauern jetzt');
+});
+
 test('Desktop: Statuszeile und Menü bleiben beim Scrollen oben, Sprungziele liegen darunter', async ({ page }) => {
   await freshStart(page);
   await startGame(page);

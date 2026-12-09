@@ -37,6 +37,7 @@ import { News } from './views/News';
 import { Overview } from './views/Overview';
 import { Quadrants } from './views/Quadrants';
 import { Ranking } from './views/Ranking';
+import { InfoPage } from './views/InfoPage';
 import { Reports } from './views/Reports';
 import { Research } from './views/Research';
 import { Shipyard } from './views/Shipyard';
@@ -110,6 +111,8 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
   const showGameplay = route.kind === 'gameplay';
   // Eine laufende Online-Partie hat Vorrang; der lokale Spielstand bleibt dabei erhalten.
   const game = online.game ?? (online.state.phase === 'connecting' ? null : local.game);
+  // Ohne Spiel sind Hilfe und Neuigkeiten eigene Seiten (0.63.1); im Spiel bleiben sie Reiter
+  const infoPage = game === null && route.kind === 'tab' && (route.tab === 'help' || route.tab === 'news') ? route.tab : null;
   const away = useAway(game);
   const hostile = useHostileNotice(game);
   const { settings } = useSettingsContext();
@@ -173,12 +176,13 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
     hadGame.current = hasGame;
   }, [hasGame, sub]);
 
-  // Wer die Neuigkeiten öffnet, hat sie gelesen (nicht schon, wenn #news über dem Startbildschirm steht)
+  // Wer die Neuigkeiten öffnet, hat sie gelesen – im Spiel als Reiter oder ohne Spiel als eigene Seite
+  const newsOpen = (inGame && tab === 'news') || infoPage === 'news';
   useEffect(() => {
-    if (!inGame || tab !== 'news' || !hasUnseenNews(newsSeen)) return;
+    if (!newsOpen || !hasUnseenNews(newsSeen)) return;
     markNewsSeen(browserStorage());
     setNewsSeen(LATEST_VERSION);
-  }, [inGame, tab, newsSeen]);
+  }, [newsOpen, newsSeen]);
 
   // Wer die Berichte offen hat, sieht neue Angriffe und Spionage dort; der Hinweis entfällt
   const { markSeen: markHostileSeen } = hostile;
@@ -202,9 +206,19 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
     );
   }
 
+  if (infoPage) {
+    const InfoView = infoPage === 'help' ? Help : News;
+    return (
+      <InfoPage title={m.app.tabs[infoPage]} settingsMenu={settingsMenu}>
+        <InfoView navigate={navigate} sub={sub} />
+      </InfoPage>
+    );
+  }
+
   if (!game) {
     return (
       <NewGame
+        newsNew={hasUnseenNews(newsSeen)}
         settingsMenu={
           <>
             {feedbackButton}

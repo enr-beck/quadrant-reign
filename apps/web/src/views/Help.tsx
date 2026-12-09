@@ -107,17 +107,18 @@ const TOPIC_IDS: readonly TopicId[] = [
 ];
 
 /** Alle Zahlen der Hilfe kommen aus den Konstanten – so bleibt sie beim Balancing aktuell. */
-function helpValues({ fmt, fmtDecimal, fmtPct, fmtPrice }: I18n, self: Empire): HelpValues {
-  const d = getDurationOverview(self);
+/** Eigene Werte (`my…`) nur mit Spielstand; ohne Spiel (Hilfe als eigene Seite, 0.63.1) bleiben sie leer. */
+function helpValues({ fmt, fmtDecimal, fmtPct, fmtPrice }: I18n, self: Empire | undefined): HelpValues {
+  const d = self ? getDurationOverview(self) : null;
   return {
-    myBuild: fmt(d.building),
-    myAnnex: fmt(d.annex),
-    myShips: d.shipsMin === d.shipsMax ? fmt(d.shipsMin) : `${fmt(d.shipsMin)}–${fmt(d.shipsMax)}`,
-    myResearch1: fmt(d.research[1]),
-    myResearch2: fmt(d.research[2]),
-    myResearch3: fmt(d.research[3]),
-    myFleet: fmt(d.fleetTravel),
-    mySpy: fmt(d.spyTravel),
+    myBuild: d ? fmt(d.building) : '',
+    myAnnex: d ? fmt(d.annex) : '',
+    myShips: !d ? '' : d.shipsMin === d.shipsMax ? fmt(d.shipsMin) : `${fmt(d.shipsMin)}–${fmt(d.shipsMax)}`,
+    myResearch1: d ? fmt(d.research[1]) : '',
+    myResearch2: d ? fmt(d.research[2]) : '',
+    myResearch3: d ? fmt(d.research[3]) : '',
+    myFleet: d ? fmt(d.fleetTravel) : '',
+    mySpy: d ? fmt(d.spyTravel) : '',
     scoreQuadrant: fmtDecimal(SCORE_PER_QUADRANT),
     scoreBuilding: fmtDecimal(SCORE_PER_BUILDING),
     scoreShipPoint: fmtDecimal(SCORE_PER_SHIP_POINT),
@@ -282,7 +283,8 @@ function scrollToTopic(topic: string | undefined) {
   if (topic) document.getElementById(`help-${topic}`)?.scrollIntoView({ block: 'start' });
 }
 
-export function Help({ game, sub }: { game: GameApi; navigate: Navigate; sub?: string }) {
+/** Hilfe; ohne `game` (eigene Seite vor dem Spiel) entfallen die eigenen Werte. */
+export function Help({ game, sub }: { game?: GameApi; navigate: Navigate; sub?: string }) {
   const i18n = useI18n();
   const { m, fmt } = i18n;
   const t = m.help;
@@ -292,7 +294,7 @@ export function Help({ game, sub }: { game: GameApi; navigate: Navigate; sub?: s
     scrollToTopic(sub);
   }, [sub]);
 
-  const values = helpValues(i18n, game.view.self);
+  const values = helpValues(i18n, game?.view.self);
   const races = raceGuide(i18n);
   const topics = TOPIC_IDS.map((id) => ({
     id,

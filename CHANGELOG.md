@@ -4,6 +4,11 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.63.1] - 2026-12-09
+
+### Added
+- **Help and news outside the game** (backlog S): without a running game, `#help` (also `#help/<topic>`) and `#news` (also `#news/<version>`) are standalone pages like the guide (`InfoPage`: back to the start screen, language and theme menu) instead of waiting on the start screen until a game starts. The start screen links to the guide, help and news; the news link shows “New” for unread versions, and opening the standalone news marks them as read. In a game, help and news stay tabs as before. Without a game the help has no own values: `helpValues` leaves the `my…` fields empty and the “Your durations right now” paragraph is omitted.
+
 ## [0.63.0] - 2026-12-09
 
 ### Added

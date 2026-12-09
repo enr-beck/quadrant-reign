@@ -5,7 +5,7 @@ import type { LoadResult } from '../game/persistence';
 import { cycleRaces, MAX_OPPONENTS, MIN_OPPONENTS, OPPONENT_RACE_MODES, type NewGameOptions, type OpponentRaceMode } from '../game/setup';
 import { plannedRaceBonuses, raceBonuses } from '../game/text';
 import { useI18n } from '../i18n/I18nContext';
-import { GAMEPLAY_HASH } from '../route';
+import { GAMEPLAY_HASH, routeHash } from '../route';
 
 type Mode = 'local' | 'online';
 
@@ -207,6 +207,7 @@ export function NewGame({
   online,
   settingsMenu,
   startOnline = false,
+  newsNew = false,
 }: {
   onStart: (o: NewGameOptions) => void;
   loadStatus: LoadResult['status'];
@@ -215,6 +216,8 @@ export function NewGame({
   settingsMenu?: ReactNode;
   /** mit dem Online-Reiter öffnen (z. B. nach dem Abmelden) */
   startOnline?: boolean;
+  /** ungelesene Neuigkeiten: „Neu“ am Link */
+  newsNew?: boolean;
 }) {
   const i18n = useI18n();
   const t = i18n.m.newGame;
@@ -238,6 +241,18 @@ export function NewGame({
       <p className="guide-link">
         <a className="button" href={GAMEPLAY_HASH}>
           {i18n.m.gameplay.link}
+        </a>
+        {/* Hilfe und Neuigkeiten auch vor dem ersten Spiel (eigene Seiten, 0.63.1) */}
+        <a className="button" href={routeHash('help')}>
+          {i18n.m.app.tabs.help}
+        </a>
+        <a className="button" href={routeHash('news')}>
+          {i18n.m.app.tabs.news}
+          {newsNew && (
+            <span className="badge" title={i18n.m.news.newHint}>
+              {i18n.m.news.newBadge}
+            </span>
+          )}
         </a>
       </p>
       {hint && <p className="notice">{hint}</p>}

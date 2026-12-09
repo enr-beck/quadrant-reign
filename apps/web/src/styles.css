@@ -309,7 +309,10 @@ table.data.race-ships th:first-child { width: 26%; }
 mark { background: var(--highlight-row); color: var(--accent-strong); border-radius: 2px; }
 
 /* Spielanleitung (docs/gameplay*.md) */
-.guide-link { margin: 0.75rem 0 0; }
+.guide-link { margin: 0.75rem 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+.guide-link .badge { margin-left: 0.4rem; }
+/* Hilfe und Neuigkeiten als eigene Seite ohne Spiel (0.63.1) */
+.info-page .content > .grid { max-width: 960px; margin: 0 auto; }
 .help-guide { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; margin: 0 0 0.8rem; }
 .gameplay-page .top .spacer { flex: 1; }
 .gameplay-nav { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }

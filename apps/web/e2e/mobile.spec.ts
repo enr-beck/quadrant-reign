@@ -537,6 +537,24 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await expect(page.getByRole('button', { name: 'Spiel starten' })).toBeVisible();
     });
 
+    test('Hilfe und Neuigkeiten ohne Spiel passen auf den Bildschirm', async ({ page }) => {
+      await page.goto('/');
+      await page.evaluate(() => window.localStorage.clear());
+      await page.reload();
+      await expectMobileLayout(page, width, 'Startbildschirm mit Links');
+      await page.getByRole('link', { name: /^Neuigkeiten/ }).tap();
+      await expect(page.locator('.news-entry').first()).toBeVisible();
+      await expectMobileLayout(page, width, 'Neuigkeiten ohne Spiel');
+      await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-631-neuigkeiten.png` });
+      await page.getByRole('link', { name: 'Zurück zum Start' }).first().tap();
+      await page.getByRole('link', { name: 'Hilfe', exact: true }).tap();
+      await expect(page.getByRole('navigation', { name: 'Themen' })).toBeVisible();
+      await expectMobileLayout(page, width, 'Hilfe ohne Spiel');
+      await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-631-hilfe.png` });
+      await page.getByRole('link', { name: 'Zurück zum Start' }).first().tap();
+      await expect(page.getByRole('button', { name: 'Spiel starten' })).toBeVisible();
+    });
+
     test('Spiel beginnt nach dem Start oben', async ({ page }) => {
       await startGame(page);
       await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);

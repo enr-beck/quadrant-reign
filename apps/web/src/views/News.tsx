@@ -7,7 +7,7 @@ import { routeHash } from '../route';
 import type { Navigate } from '../tabs';
 
 /** Neuigkeiten; `sub` ist eine Version aus der Adresse (`#news/0.20.0`), zu der gesprungen wird. */
-export function News({ sub }: { game: GameApi; navigate: Navigate; sub?: string }) {
+export function News({ sub }: { game?: GameApi; navigate: Navigate; sub?: string }) {
   const { m, fmtDateTime } = useI18n();
   const t = m.news;
   useEffect(() => {
