@@ -667,6 +667,7 @@ test('Spionage, Angriff und Kampfbericht', async ({ page }) => {
   await expect(spiesInput).toHaveValue('5');
   await expect(spyForm).toContainText('5 Spione ausgewählt');
   await spiesInput.fill('3');
+  await expect(spyForm).toContainText('Die Spione brauchen 2 Ticks bis zum Ziel');
   await page.getByRole('button', { name: 'Mission starten' }).click();
   await page.screenshot({ path: 'e2e-screenshots/10-spionage.png', fullPage: true });
 
@@ -679,18 +680,22 @@ test('Spionage, Angriff und Kampfbericht', async ({ page }) => {
   await page.getByRole('row', { name: /Klauenjäger/ }).getByRole('button', { name: 'Alle' }).click();
   await page.screenshot({ path: 'e2e-screenshots/11-angriff.png', fullPage: true });
   await page.getByRole('button', { name: 'Flotte entsenden' }).click();
-  // Flottenbewegungen auch in der Galaxie: Ziel, Ankunft und Schiffe
+  // Flottenbewegungen auch in der Galaxie: Ziel, Ankunft und Schiffe – die Spione sind noch unterwegs (Phase 49)
   const movements = panel(page, 'Flottenbewegungen');
-  await expect(movements.getByRole('listitem')).toHaveCount(1);
-  await expect(movements.getByRole('listitem')).toContainText(`→ ${targetName}`);
-  await expect(movements.getByRole('listitem')).toContainText('Ankunft in 10 Tick(s)');
-  await expect(movements.getByRole('listitem')).toContainText('Kampfschiffe: 15× Klauenjäger');
+  await expect(movements.getByRole('listitem')).toHaveCount(2);
+  const spyMove = movements.getByRole('listitem').filter({ hasText: 'Spione (Aufklärung)' });
+  await expect(spyMove).toContainText(`→ ${targetName}`);
+  await expect(spyMove).toContainText('Ankunft in 2 Tick(s)');
+  await expect(spyMove).toContainText('Spionageschiffe: 3× Nebelpirscher');
+  const attackMove = movements.getByRole('listitem').filter({ hasText: 'Klauenjäger' });
+  await expect(attackMove).toContainText(`→ ${targetName}`);
+  await expect(attackMove).toContainText('Ankunft in 10 Tick(s)');
+  await expect(attackMove).toContainText('Kampfschiffe: 15× Klauenjäger');
   await movements.screenshot({ path: 'e2e-screenshots/56-galaxie-flottenbewegungen.png' });
 
   await openTab(page, 'Kommandozentrale');
-  await expect(page.getByText(new RegExp(`→ ${targetName}`))).toBeVisible();
   // Flotten und Heimatsektor nach Art getrennt
-  await expect(page.locator('.list li', { hasText: `→ ${targetName}` })).toContainText('Kampfschiffe: 15× Klauenjäger');
+  await expect(page.locator('.list li', { hasText: `→ ${targetName}` }).filter({ hasText: 'Klauenjäger' })).toContainText('Kampfschiffe: 15× Klauenjäger');
   const home = page.getByTestId('home-ships');
   await expect(home.locator('li').first()).toHaveText(/^Kampfschiffe: keine$/);
   await expect(home.locator('li').nth(1)).toContainText(/^Spionageschiffe: \d+× Nebelpirscher/);
@@ -703,9 +708,14 @@ test('Spionage, Angriff und Kampfbericht', async ({ page }) => {
   const combat = page.getByRole('button', { name: new RegExp(`Angriff auf ${targetName}`) });
   await expect(combat).toBeVisible();
   await combat.click();
-  await expect(page.getByText('Kampfkraft')).toBeVisible();
+  // Aufschlüsselung (Phase 49): eigene Boni einzeln, die des Verteidigers nur zusammen
+  await expect(page.getByRole('row', { name: /^Angriffskraft [\d.]+ = Schiffe [\d.]+ · Boni \+[\d,]+ % \(Rasse \+35 %, Forschung ±0 %, Späher-Stationen [+±][\d,]+ %\) · Zufall ×[\d,]+$/ })).toBeVisible();
+  await expect(page.getByRole('row', { name: /^Verteidigungskraft [\d.]+ = Schiffe [\d.]+ · Grundverteidigung der Quadranten [\d.]+ · Boni [+−±][\d,]+ % · Zufall ×[\d,]+$/ })).toBeVisible();
+  await expect(page.getByRole('row', { name: /^Kräfteverhältnis [\d,]+ : 1 für den (Angreifer|Verteidiger)$/ })).toBeVisible();
+  await expect(page.getByRole('row', { name: /^Deine Verlustquote [\d,]+ % deiner beteiligten Kampfschiffe$/ })).toBeVisible();
+  await page.screenshot({ path: 'e2e-screenshots/14-kampfbericht-aufschluesselung.png', fullPage: true });
   await page.getByRole('button', { name: 'Spionage', exact: true }).click();
-  await expect(page.getByText(new RegExp(`Aufklärung bei ${targetName}`))).toBeVisible();
+  await expect(page.getByRole('button', { name: new RegExp(`Aufklärung bei ${targetName}`) })).toBeVisible();
   await page.getByRole('button', { name: 'Alle', exact: true }).click();
   await page.screenshot({ path: 'e2e-screenshots/13-berichte.png', fullPage: true });
 });
@@ -725,6 +735,7 @@ test('Spionage mit mehreren Schiffstypen: Auswahl, Spionageangriff und Bericht j
   await expect(spyForm).toContainText('Spionageangriff: 28');
   await page.screenshot({ path: 'e2e-screenshots/54-spionage-mehrere-typen.png', fullPage: true });
   await spyForm.getByRole('button', { name: 'Mission starten' }).click();
+  await ticks(page, 2);
 
   await openTab(page, 'Berichte');
   await page.getByRole('button', { name: 'Spionage', exact: true }).click();
@@ -766,7 +777,8 @@ test('Quadrantenzahl in Galaxie und Rangliste: eigene genau, fremde nur aus der 
   await openTab(page, 'Galaxie');
   const targets = page.locator('table.targets');
   const spied = targets.getByRole('row').filter({ hasText: enemyName }).locator('td[data-label="Quadranten"]');
-  await expect(spied).toHaveText(`~${enemy.quadrants}vor 1 Tick`);
+  // Bericht bei Ankunft der Spione, danach noch der Rückflug (Phase 49)
+  await expect(spied).toHaveText(`~${enemy.quadrants}vor 2 Ticks`);
   await expect(spied).toHaveAttribute('title', /Laut deinem Aufklärungsbericht von Tick \d+/);
   const unknown = page.locator('td[data-label="Quadranten"]', { hasText: '?' });
   await expect(unknown).toHaveCount(2);
@@ -875,6 +887,10 @@ test('Neue Einrichtungen: Wirkung in Quadranten, Hilfe und Kampfbericht mit Unte
   await page.getByRole('button', { name: 'Kampf', exact: true }).click();
   await page.getByRole('button', { name: new RegExp(enemyName) }).first().click();
   await expect(page.getByRole('row', { name: /Durch Untergrundhangars gerettet/ })).toContainText('12 Schiffe');
+  // Als Verteidiger: eigene Boni einzeln, die des Angreifers nur zusammen (Phase 49)
+  await expect(page.getByRole('row', { name: /^Verteidigungskraft / })).toContainText(/Boni \+[\d,]+ % \(Rasse \+15 %, Forschung/);
+  await expect(page.getByRole('row', { name: /^Angriffskraft / })).not.toContainText('Rasse');
+  await expect(page.getByRole('row', { name: /^Deine Verlustquote / })).toBeVisible();
   await page.screenshot({ path: 'e2e-screenshots/41-kampfbericht-hangars.png', fullPage: true });
 });
 

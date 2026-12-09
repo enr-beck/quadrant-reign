@@ -4,8 +4,9 @@ import {
   SHIP_TYPE_IDS,
   SHIPS,
   SPY_MISSION_FACTORS,
+  SPY_TRAVEL_TICKS,
 } from './constants';
-import { getSpyActionsPerTick, resolveSpyMission } from './espionage';
+import { getSpyActionsPerTick } from './espionage';
 import { appendEvents } from './events';
 import {
   getAnnexCost,
@@ -77,6 +78,19 @@ function normalizeShips(ships: ShipCounts): ShipCounts {
   for (const id of SHIP_TYPE_IDS) {
     const count = ships[id] ?? 0;
     if (count > 0) result[id] = count;
+  }
+  return result;
+}
+
+/** Heimatbestand ohne die losgeschickten Schiffe. */
+function withoutShips(home: ShipCounts, sent: ShipCounts): ShipCounts {
+  const result: ShipCounts = { ...home };
+  for (const id of SHIP_TYPE_IDS) {
+    const count = sent[id] ?? 0;
+    if (count === 0) continue;
+    const left = (result[id] ?? 0) - count;
+    if (left > 0) result[id] = left;
+    else delete result[id];
   }
   return result;
 }
@@ -264,17 +278,9 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
       const travelTicks = getFleetTravelTicks(state.empires[action.empireId]!);
       const fleetId = state.nextFleetId;
       const next = updateEmpire({ ...state, nextFleetId: fleetId + 1 }, action.empireId, (e) => {
-        const home: ShipCounts = { ...e.ships };
-        for (const id of SHIP_TYPE_IDS) {
-          const sent = ships[id] ?? 0;
-          if (sent === 0) continue;
-          const left = (home[id] ?? 0) - sent;
-          if (left > 0) home[id] = left;
-          else delete home[id];
-        }
         return {
           ...consumeRevenge(e, action.targetId),
-          ships: home,
+          ships: withoutShips(e.ships, ships),
           fleets: [
             ...e.fleets,
             { id: fleetId, targetId: action.targetId, ships, phase: 'outbound', ticksLeft: travelTicks },
@@ -297,12 +303,33 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
       ]);
     }
     case 'SPY': {
-      const counted = updateEmpire(state, action.empireId, (e) => ({
+      // Spione fliegen los; die Mission wird bei Ankunft in advanceTick ausgeführt (Phase 49).
+      const spies = normalizeShips(action.spies);
+      const fleetId = state.nextFleetId;
+      const next = updateEmpire({ ...state, nextFleetId: fleetId + 1 }, action.empireId, (e) => ({
         ...e,
+        ships: withoutShips(e.ships, spies),
+        fleets: [
+          ...e.fleets,
+          { id: fleetId, targetId: action.targetId, ships: spies, phase: 'outbound', ticksLeft: SPY_TRAVEL_TICKS, mission: action.mission },
+        ],
+        spyActionsUsed: e.spyActionsUsed + 1,
         stats: { ...e.stats, spyMissions: e.stats.spyMissions + 1 },
         lastSpyTickByTarget: { ...e.lastSpyTickByTarget, [action.targetId]: state.tick },
       }));
-      return resolveSpyMission(counted, action.empireId, action.targetId, action.mission, action.spies);
+      return appendEvents(next, [
+        {
+          empireId: action.empireId,
+          payload: {
+            type: 'FLEET_LAUNCHED',
+            fleetId,
+            targetId: action.targetId,
+            ships: spies,
+            arrivalTick: state.tick + SPY_TRAVEL_TICKS,
+            mission: action.mission,
+          },
+        },
+      ]);
     }
     case 'PLACE_ORDER':
       return applyPlaceOrder(state, action.empireId, action.side, action.count, action.priceCents, action.keepRest);

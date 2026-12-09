@@ -8,10 +8,12 @@ Larger changes and everything that affects the server (server code, protocol, sa
 
 ### Added
 - **Admin: all details of an empire** (phase 49): new client message `ADMIN_EMPIRE_QUERY { requestId, empireId }` (admins only, otherwise `NOT_ADMIN`) with the answer `ADMIN_EMPIRE_DETAIL { requestId, tick, empire, chat }`: the complete `Empire` from the game state (`null` for unknown IDs) and its latest `ADMIN_CHAT_MESSAGES` (20) messages in the **general** chat (`ChatService.recentGeneral`). Rooms and direct messages are never included.
+- **Combat report explained** (backlog R): the `COMBAT` event gains an optional `breakdown` (`CombatBreakdown` with a `PowerBreakdown` for attack and defense: ship power, quadrant base defense, combined bonus, chance factor). Each side sees its own bonuses one by one (race, research, scout stations) and its own loss rate; of the other side only the combined bonus. New `getAttackBonusParts`, `getDefenseBonusParts`, `combatBreakdownFor`, `getForceRatio`; `settleBattle` also returns the loss rates. The report shows both powers broken down, the balance of forces, your loss rate and a short explanation.
 - Admin editor (`#admin/<id>`): new panels with points, production per tick, newbie protection, attack status, right of revenge, current mission, launched attacks/spy missions, spy actions this tick; research levels and running research; orders in progress and queues; all fleets (outbound and returning) and ships at home; latest general chat messages. The client asks again on every tick.
 
 ### Changed
-- **Protocol version 21**: server and web interface must both be 0.49.0. Save game format unchanged.
+- **Spy missions take time** (backlog R): spies travel `SPY_TRAVEL_TICKS` (2) ticks to the target and as long back. `SPY` now launches a `Fleet` with the new optional `mission` (`FLEET_LAUNCHED`/`FLEET_RETURNED` carry `mission` too); the mission is resolved on arrival in `advanceTick`, which is when report, loot and incident happen. Spies away do not count towards espionage defense. `resolveSpyMission` returns `{ state, survivors, events }`. Fleet movements, reports (espionage filter), the admin's incoming fleets and the help show spy missions.
+- **Protocol version 21**: server and web interface must both be 0.49.0. Save game format unchanged (new fields are optional).
 
 ## [0.48.1] - 2026-12-09
 

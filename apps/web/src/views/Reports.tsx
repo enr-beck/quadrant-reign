@@ -1,5 +1,16 @@
 import { useEffect, useState } from 'react';
-import { BUILDING_IDS, formatIntel, RESEARCH_IDS, SIEGE_LOSS_FACTOR, type GameEvent, type PlayerView } from '@quadrant-reign/game-core';
+import {
+  BUILDING_IDS,
+  formatIntel,
+  getForceRatio,
+  RESEARCH_IDS,
+  SIEGE_LOSS_FACTOR,
+  type CombatBreakdown,
+  type CombatReport,
+  type GameEvent,
+  type PlayerView,
+  type PowerBreakdown,
+} from '@quadrant-reign/game-core';
 import { Panel } from '../components/ui';
 import type { GameApi } from '../game/useGame';
 import { describeEvent, empireName, eventCategory, eventTone, hasReportDetails, shipList, SHIP_KINDS, type EventCategory } from '../game/text';
@@ -11,6 +22,56 @@ type Filter = 'all' | EventCategory;
 
 const FILTERS: Filter[] = ['all', 'combat', 'espionage', 'economy'];
 
+/** Zusammensetzung einer Kampfkraft: Schiffe (+ Grundverteidigung) · Boni (einzeln nur für die eigene Seite) · Zufall. */
+function PowerParts({ power }: { power: PowerBreakdown }) {
+  const { m, fmt, fmtDecimal, fmtSignedPct } = useI18n();
+  const t = m.reports;
+  const parts = [t.powerShips(fmt(power.ships))];
+  if (power.base > 0) parts.push(t.powerBase(fmt(power.base)));
+  let bonus = t.powerBonus(fmtSignedPct(power.bonus));
+  if (power.parts) bonus += ` (${t.powerParts(fmtSignedPct(power.parts.race), fmtSignedPct(power.parts.research), fmtSignedPct(power.parts.scouts))})`;
+  parts.push(bonus, t.powerLuck(fmtDecimal(power.luck)));
+  return <span className="power-parts">{parts.join(' · ')}</span>;
+}
+
+/** Aufschlüsselung der Kräfte, Kräfteverhältnis und eigene Verlustquote (Phase 49). */
+function CombatBreakdownRows({ report, breakdown, role }: { report: CombatReport; breakdown: CombatBreakdown; role: 'attacker' | 'defender' }) {
+  const { m, fmt, fmtDecimal, fmtPct } = useI18n();
+  const t = m.reports;
+  const ratio = getForceRatio(report.attackPower, report.defensePower);
+  const own = role === 'attacker' ? breakdown.attack : breakdown.defense;
+  return (
+    <>
+      <tr>
+        <th>{t.attackPower}</th>
+        <td>
+          <strong>{fmt(report.attackPower)}</strong> = <PowerParts power={breakdown.attack} />
+        </td>
+      </tr>
+      <tr>
+        <th>{t.defensePower}</th>
+        <td>
+          <strong>{fmt(report.defensePower)}</strong> = <PowerParts power={breakdown.defense} />
+        </td>
+      </tr>
+      <tr>
+        <th>{t.ratio}</th>
+        <td>
+          {report.attackPower === report.defensePower
+            ? t.ratioEqual
+            : t.ratioValue(Number.isFinite(ratio) ? fmtDecimal(ratio) : '∞', report.attackPower > report.defensePower)}
+        </td>
+      </tr>
+      {own.lossRate !== undefined && (
+        <tr>
+          <th>{t.ownLossRate}</th>
+          <td>{t.ownLossRateValue(fmtPct(own.lossRate))}</td>
+        </tr>
+      )}
+    </>
+  );
+}
+
 function Details({ view, event }: { view: PlayerView; event: GameEvent }) {
   const i18n = useI18n();
   const { m, fmt, fmtPct } = i18n;
@@ -18,11 +79,16 @@ function Details({ view, event }: { view: PlayerView; event: GameEvent }) {
   if (event.type === 'COMBAT') {
     const r = event.report;
     return (
+      <>
       <table className="kv">
         <tbody>
           <tr><th>{t.attacker}</th><td>{empireName(view, r.attackerId)}</td></tr>
           <tr><th>{t.defender}</th><td>{empireName(view, r.defenderId)}</td></tr>
-          <tr><th>{t.power}</th><td>{t.powerVs(fmt(r.attackPower), fmt(r.defensePower))}</td></tr>
+          {event.breakdown ? (
+            <CombatBreakdownRows report={r} breakdown={event.breakdown} role={event.role} />
+          ) : (
+            <tr><th>{t.power}</th><td>{t.powerVs(fmt(r.attackPower), fmt(r.defensePower))}</td></tr>
+          )}
           <tr><th>{t.attackerLosses}</th><td>{shipList(i18n, r.attackerLosses)}</td></tr>
           <tr><th>{t.defenderLosses}</th><td>{shipList(i18n, r.defenderLosses)}</td></tr>
           <tr><th>{t.conquered}</th><td>{fmt(r.quadrantsConquered)}</td></tr>
@@ -46,6 +112,8 @@ function Details({ view, event }: { view: PlayerView; event: GameEvent }) {
           {r.defenderRecycled !== undefined && <tr><th>{t.defenderRecycled}</th><td>{t.creditsValue(fmt(r.defenderRecycled))}</td></tr>}
         </tbody>
       </table>
+      {event.breakdown && <p className="dim small">{t.breakdownHint}</p>}
+      </>
     );
   }
   if (event.type === 'SPY_REPORT') {

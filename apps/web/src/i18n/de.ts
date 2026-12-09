@@ -32,7 +32,7 @@ export interface HelpValues {
   annexBase: N; annexPerQuadrant: N; buildTicks: N;
   tier1Cost: N; tier1Ticks: N; tier2Cost: N; tier2Ticks: N; tier3Cost: N; tier3Ticks: N; researchGrowth: N;
   travelTicks: N; conquestRate: N; conquestCap: N; minQuadrants: N;
-  spyActions: N; newbieTicks: N; corridorMin: N; /** leer = nach oben offen */ corridorMax: N; cooldown: N; revengeTicks: N; siegeWindow: N; siegeYellow: N; siegeRed: N; sizeDouble: N; baseDefense: N;
+  spyActions: N; newbieTicks: N; corridorMin: N; /** leer = nach oben offen */ corridorMax: N; cooldown: N; revengeTicks: N; siegeWindow: N; siegeYellow: N; siegeRed: N; sizeDouble: N; baseDefense: N; spyTravel: N;
   lateShare: N; lateProtectionShare: N; lateMaxProtection: N;
   tutorialCount: N; missionCount: N;
   marketBase: N; marketFee: N; marketBand: N; marketMaxOrders: N; marketMinOrder: N; marketLifetime: N; marketReference: N;
@@ -328,6 +328,8 @@ export const de = {
       `${side === 'buy' ? 'Kaufgesuch' : 'Verkaufsangebot'} über ${titanium} Titanium zu ${price} ${ended === 'expired' ? 'abgelaufen' : 'zurückgezogen'} – ${refund} zurück`,
     fleetLaunched: (id: N, target: string, tick: N) => `Flotte #${id} gegen ${target} gestartet – Ankunft Tick ${tick}`,
     fleetReturned: (id: N, ships: string) => `Flotte #${id} zurückgekehrt: ${ships}`,
+    spiesLaunched: (id: N, mission: string, target: string, tick: N) => `Spione #${id} zur ${mission} bei ${target} gestartet – Ankunft Tick ${tick}`,
+    spiesReturned: (id: N, ships: string) => `Spione #${id} zurückgekehrt: ${ships}`,
     attackWon: (target: string, n: N) => `Angriff auf ${target} erfolgreich – ${n} Quadranten erobert`,
     attackRepelled: (target: string) => `Angriff auf ${target} abgewehrt`,
     defenseLost: (attacker: string, n: N) => `${attacker} hat uns besiegt – ${n} Quadranten verloren`,
@@ -658,6 +660,7 @@ export const de = {
           'Aufklärung zeigt Ressourcen, Einrichtungen, Schiffe und Forschung des Ziels. Ressourcenraub stiehlt einen Teil der Credits und des Titaniums. Sabotage zerstört Kampfschiffe.',
           'Die Erfolgschance hängt von deinem Spionageangriff gegen die Spionageabwehr des Ziels ab. Raub und Sabotage sind schwerer als Aufklärung. Bei Misserfolg gehen mehr Spione verloren, und das Ziel erfährt, wer es war und wie viele Spione je Typ geschickt und getötet wurden. Erfolgreicher Raub und erfolgreiche Sabotage bleiben anonym.',
           `Du hast ${v.spyActions} Spionageaktion(en) pro Tick, manche Rassen eine mehr. Für jede Mission wählst du, wie viele deiner Spionageschiffe mit Spionageangriff mitfliegen, auch mehrere Typen zusammen; ihr Spionageangriff zählt zusammen, Verluste treffen die Typen anteilig.`,
+          `Spione brauchen ${v.spyTravel} Ticks bis zum Ziel. Erst bei Ankunft wird die Mission ausgeführt: Dann bekommst du den Bericht und bei einem Raub die Beute. Die Überlebenden fliegen ebenso lange zurück. Solange sie unterwegs sind, fehlen sie daheim bei der Spionageabwehr. Deine Missionen stehen bei den Flottenbewegungen; das Ziel bemerkt die Spione erst bei ihrer Ankunft.`,
         ],
       },
       combat: {
@@ -665,6 +668,7 @@ export const de = {
         body: (v: HelpValues) => [
           `Eine Angriffsflotte fliegt ${v.travelTicks} Ticks zum Ziel und genauso lange zurück. Manche Rassen fliegen schneller, der Hyperraumantrieb verkürzt das zusätzlich.`,
           `Beim Eintreffen kämpft deine Flotte gegen die Schiffe im Heimatsektor des Ziels und dessen Grundverteidigung von ${v.baseDefense} je Quadrant. Beide Seiten schwanken leicht zufällig.`,
+          'Der Kampfbericht schlüsselt beide Kräfte auf: Schiffe, Grundverteidigung, Boni und Zufall, dazu das Kräfteverhältnis und deine Verlustquote. Deine eigenen Boni siehst du einzeln (Rasse, Forschung, Späher-Stationen), die des Gegners nur zusammengefasst.',
           'Der Kampfrechner (#calculator) sagt einen Angriff voraus: Übernimm den Gegner aus einem Aufklärungsbericht – aus der Liste, über „Bericht kopieren“ oder als markierten Berichtstext – oder gib Rasse, Quadranten, Schiffe, Forschung und Einrichtungen selbst ein. Er zeigt die Verteidigungskraft, deine Siegchance, die zu erwartenden Verluste und wie viele Schiffe für einen sicheren Sieg fehlen. „Mindestflotte“ plant nur so viele Schiffe von daheim ein, wie dafür nötig sind – die kleineren zuerst. Deine eigenen Boni rechnet er automatisch ein. Mit gewähltem Ziel übernimmt „Ins Angriffsformular übernehmen“ die Flotte in den Angriff.',
           `Ein Sieg erobert ${v.conquestRate} der Quadranten des Ziels, höchstens aber ${v.conquestCap} deiner eigenen Quadranten. Kein Imperium fällt unter ${v.minQuadrants} Quadranten. Beide Seiten verlieren Schiffe, der Verlierer mehr. Rassen mit Recycling bekommen danach Credits aus den Trümmern.`,
         ],
@@ -741,6 +745,7 @@ export const de = {
     arrival: (n: N) => `Ankunft in ${n} Tick(s)`,
     returning: (n: N) => `Rückkehr in ${n} Tick(s)`,
     noFleets: 'Keine Flotten unterwegs.',
+    spyMission: (mission: string) => `Spione (${mission})`,
     around: (time: string) => `gegen ${time}`,
     home: 'Im Heimatsektor:',
     recent: 'Letzte Ereignisse',
@@ -990,6 +995,7 @@ export const de = {
     spiesSelected: (n: N) => `${n} Spione ausgewählt`,
     spyPower: 'Spionageangriff:',
     startMission: 'Mission starten',
+    spyTravel: (ticks: N) => `Die Spione brauchen ${ticks} Ticks bis zum Ziel und ebenso lange zurück. Den Bericht bekommst du bei Ankunft.`,
     actionsPerTick: (used: N, max: N) => `Aktionen pro Tick: ${used} / ${max}`,
     chance: (pct: string, tick: N) => `geschätzte Erfolgschance ${pct} (laut Aufklärung von Tick ${tick})`,
     chanceUnknown: 'Erfolgschance unbekannt – zuerst aufklären.',
@@ -1258,8 +1264,12 @@ export const de = {
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
       '0.49.0': {
-        title: 'Mehr Überblick für die Spielleitung',
-        items: [added('Die Spielleitung sieht bei jedem Imperium alle Details aus dem Spiel und die letzten Nachrichten im allgemeinen Chat. Räume und Direktnachrichten bleiben privat.')],
+        title: 'Kampfbericht erklärt, Spione mit Flugzeit',
+        items: [
+          added('Der Kampfbericht schlüsselt Angriffs- und Verteidigungskraft auf: Schiffe, Grundverteidigung der Quadranten, Boni und Zufall. Dazu kommen das Kräfteverhältnis und deine Verlustquote. Deine eigenen Boni siehst du einzeln, die des Gegners nur zusammen.'),
+          added('Die Spielleitung sieht bei jedem Imperium alle Details aus dem Spiel und die letzten Nachrichten im allgemeinen Chat. Räume und Direktnachrichten bleiben privat.'),
+          changed('Spione brauchen jetzt 2 Ticks bis zum Ziel und ebenso lange zurück. Den Bericht bekommst du bei Ankunft. Solange sie unterwegs sind, stehen sie bei den Flottenbewegungen und fehlen bei deiner Spionageabwehr.'),
+        ],
       },
       '0.48.1': {
         title: 'Fertige Einrichtungen im Einzelnen',
@@ -1739,6 +1749,20 @@ export const de = {
     defender: 'Verteidiger',
     power: 'Kampfkraft',
     powerVs: (a: N, d: N) => `${a} gegen ${d}`,
+    attackPower: 'Angriffskraft',
+    defensePower: 'Verteidigungskraft',
+    powerShips: (n: N) => `Schiffe ${n}`,
+    powerBase: (n: N) => `Grundverteidigung der Quadranten ${n}`,
+    powerBonus: (pct: string) => `Boni ${pct}`,
+    powerParts: (race: string, research: string, scouts: string) => `Rasse ${race}, Forschung ${research}, Späher-Stationen ${scouts}`,
+    powerLuck: (factor: string) => `Zufall ×${factor}`,
+    ratio: 'Kräfteverhältnis',
+    ratioValue: (ratio: string, attackerStronger: boolean) => `${ratio} : 1 für den ${attackerStronger ? 'Angreifer' : 'Verteidiger'}`,
+    ratioEqual: 'ausgeglichen',
+    ownLossRate: 'Deine Verlustquote',
+    ownLossRateValue: (pct: string) => `${pct} deiner beteiligten Kampfschiffe`,
+    breakdownHint:
+      'Kraft = (Schiffe + Grundverteidigung) × Boni × Zufall. Der Stärkere gewinnt; je deutlicher das Verhältnis, desto mehr verliert der Schwächere und desto weniger der Sieger. Die Grundverteidigung wächst mit den Quadranten des Verteidigers.',
     attackerLosses: 'Verluste Angreifer',
     defenderLosses: 'Verluste Verteidiger',
     conquered: 'Eroberte Quadranten',

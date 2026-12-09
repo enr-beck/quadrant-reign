@@ -123,7 +123,10 @@ export function IncomingFleets({ fleets, view }: { fleets: readonly AdminFleet[]
             <td data-label={t.target}>
               <EmpireLink id={f.targetId} name={name(f.targetId)} />
             </td>
-            <td data-label={t.ships}>{shipList(i18n, f.ships)}</td>
+            <td data-label={t.ships}>
+              {f.mission && `${m.overview.spyMission(m.missions[f.mission])}: `}
+              {shipList(i18n, f.ships)}
+            </td>
             <td className="num" data-label={t.arrival}>
               {t.arrivesIn(fmt(f.ticksLeft))}
             </td>

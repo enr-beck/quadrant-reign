@@ -1,5 +1,6 @@
 /**
- * Spionage: Aufklärung, Ressourcenraub und Sabotage. Missionen wirken sofort.
+ * Spionage: Aufklärung, Ressourcenraub und Sabotage. Spione fliegen SPY_TRAVEL_TICKS zum Ziel (Phase 49),
+ * die Mission wirkt bei Ankunft, die Überlebenden fliegen ebenso lange zurück.
  * Zufall ausschließlich über den PRNG im GameState.
  */
 import {
@@ -20,7 +21,7 @@ import {
   THEFT_RATE,
   THEFT_TITANIUM_CAP_PER_SPY,
 } from './constants';
-import { appendEvents, type EventEntry } from './events';
+import type { EventEntry } from './events';
 import { ceilSafe, clamp, floorSafe, roundSafe } from './math';
 import { getExposedResources } from './modifiers';
 import { nextFloat } from './rng';
@@ -195,8 +196,10 @@ function subtractShips(ships: ShipCounts, minus: ShipCounts): ShipCounts {
 }
 
 /**
- * Führt eine (bereits validierte) Spionagemission aus: würfelt den Erfolg,
- * wendet Verluste und Wirkung an und erzeugt Berichte für beide Seiten.
+ * Führt eine Spionagemission bei Ankunft der Spione aus: würfelt den Erfolg,
+ * wendet Wirkung und Beute an und erzeugt Berichte für beide Seiten.
+ * Die Spione selbst sind schon unterwegs (nicht im Heimatbestand); die Überlebenden (`survivors`) und die Ereignisse
+ * (`events`, noch nicht angehängt) verwaltet der Aufrufer.
  */
 export function resolveSpyMission(
   state: GameState,
@@ -204,7 +207,7 @@ export function resolveSpyMission(
   targetId: EmpireId,
   mission: SpyMission,
   sent: ShipCounts,
-): GameState {
+): { state: GameState; survivors: ShipCounts; events: EventEntry[] } {
   const attacker = state.empires[attackerId];
   const target = state.empires[targetId];
   if (!attacker || !target) throw new Error('resolveSpyMission: unbekanntes Imperium');
@@ -226,14 +229,12 @@ export function resolveSpyMission(
   }
 
   let next: GameState = { ...state, rng };
-  next = updateEmpire(next, attackerId, (e) => ({
-    ...e,
-    ships: subtractShips(e.ships, lost),
-    spyActionsUsed: e.spyActionsUsed + 1,
-    resources: stolen
-      ? { credits: e.resources.credits + stolen.credits, titanium: e.resources.titanium + stolen.titanium }
-      : e.resources,
-  }));
+  if (stolen) {
+    next = updateEmpire(next, attackerId, (e) => ({
+      ...e,
+      resources: { credits: e.resources.credits + stolen.credits, titanium: e.resources.titanium + stolen.titanium },
+    }));
+  }
   if (stolen || destroyed) {
     next = updateEmpire(next, targetId, (e) => ({
       ...e,
@@ -263,5 +264,5 @@ export function resolveSpyMission(
       },
     });
   }
-  return appendEvents(next, events);
+  return { state: next, survivors: subtractShips(sent, lost), events };
 }

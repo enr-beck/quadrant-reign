@@ -144,6 +144,7 @@ export function AdminEmpireDetails({ admin, view, empireId, name }: { admin: Adm
           {e.fleets.map((f) => (
             <li key={f.id}>
               #{f.id} {f.phase === 'outbound' ? '→' : '←'} {empireName(names, f.targetId)}{' '}
+              {f.mission && <span className="tag">{m.overview.spyMission(m.missions[f.mission])}</span>}{' '}
               <span className="dim">
                 {f.phase === 'outbound' ? m.overview.arrival(fmt(f.ticksLeft)) : m.overview.returning(fmt(f.ticksLeft))} · {shipListByKind(i18n, f.ships)}
               </span>

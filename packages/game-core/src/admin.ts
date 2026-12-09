@@ -189,7 +189,14 @@ export function getIncomingFleets(state: GameState): AdminFleet[] {
   for (const id of getSortedEmpireIds(state)) {
     for (const fleet of state.empires[id]!.fleets) {
       if (fleet.phase !== 'outbound') continue;
-      fleets.push({ fleetId: fleet.id, ownerId: id, targetId: fleet.targetId, ships: { ...fleet.ships }, ticksLeft: fleet.ticksLeft });
+      fleets.push({
+        fleetId: fleet.id,
+        ownerId: id,
+        targetId: fleet.targetId,
+        ships: { ...fleet.ships },
+        ticksLeft: fleet.ticksLeft,
+        ...(fleet.mission ? { mission: fleet.mission } : {}),
+      });
     }
   }
   return fleets.sort((a, b) => a.ticksLeft - b.ticksLeft || a.fleetId - b.fleetId);

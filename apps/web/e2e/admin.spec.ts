@@ -136,6 +136,8 @@ test('Admin-Reiter fehlt ohne Admin-Recht und im Einzelspiel', async ({ page }) 
 });
 
 test('Admin: Angriffe & Spionage – Protokoll mit Täter und Ziel, anfliegende Flotten, Filter', async ({ page }) => {
+  // Die Spione brauchen zwei Ticks à 30 s bis zum Ziel
+  test.slow();
   // Ziel: beendet seinen Anfängerschutz und verlässt die Partie (das Imperium bleibt)
   const targetName = `Ziel ${Date.now().toString(36).slice(-4)}`;
   const actorName = `Spion ${Date.now().toString(36).slice(-4)}`;
@@ -179,11 +181,14 @@ test('Admin: Angriffe & Spionage – Protokoll mit Täter und Ziel, anfliegende 
   await expect(page.getByText(/\d+ im Anflug/)).toBeVisible();
   const log = page.locator('table.hostile-log');
   const theft = log.getByRole('row').filter({ hasText: 'Ressourcenraub' }).filter({ hasText: actorName });
-  await expect(theft).toContainText(targetName);
-  await expect(theft).toContainText(/60 Spione geschickt/);
+  // Die Spione fliegen zwei Ticks (Phase 49): erst im Anflug, nach Ankunft im Protokoll
   const fleets = page.locator('table.hostile-fleets');
-  await expect(fleets.getByRole('row').filter({ hasText: actorName })).toContainText(targetName);
-  await expect(fleets.getByRole('row').filter({ hasText: actorName })).toContainText('20× Patrouillenjäger');
+  await expect(fleets.getByRole('row').filter({ hasText: 'Spione (Ressourcenraub)' })).toContainText('60× Nachtfalke');
+  await expect(theft).toContainText(targetName, { timeout: 75_000 });
+  await expect(theft).toContainText(/60 Spione geschickt/);
+  const attackRow = fleets.getByRole('row').filter({ hasText: actorName }).filter({ hasText: 'Patrouillenjäger' });
+  await expect(attackRow).toContainText(targetName);
+  await expect(attackRow).toContainText('20× Patrouillenjäger');
   await page.screenshot({ path: 'e2e-screenshots/63-admin-angriffe.png', fullPage: true });
 
   // Filter: Ziel passt, Art „Angriff“ hat (noch) keinen Eintrag – der Kampf kommt erst bei Ankunft

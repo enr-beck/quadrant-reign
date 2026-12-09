@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   applyCombatLosses,
+  combatBreakdownFor,
   getAttackMultiplier,
+  getForceRatio,
   getBaseLossRates,
   getConquestCount,
   getDefenseMultiplier,
@@ -159,6 +161,54 @@ describe('resolveBattle', () => {
     expect(out.report.quadrantsConquered).toBe(0);
     expect(out.state.empires[B]!.quadrants).toBe(50);
     expect(out.report.attackerLosses.drakonidClawFighter).toBeGreaterThan(0);
+  });
+
+  it('Aufschlüsselung ergibt die Kräfte des Berichts (Phase 49)', () => {
+    let s = updateEmpire(game(3), B, (e) => ({
+      ...e,
+      ships: { terranEscortFrigate: 40 },
+      buildings: { ...e.buildings, scoutStation: 5 },
+      research: { ...e.research, defenseBelt: 2 },
+    }));
+    s = updateEmpire(s, A, (e) => ({ ...e, research: { ...e.research, weaponTech: 3 } }));
+    const out = resolveBattle(s, A, B, { drakonidFlameCruiser: 12 });
+    const { attack, defense } = out.breakdown;
+    expect(attack.ships).toBe(72);
+    expect(attack.base).toBe(0);
+    expect(defense.ships).toBe(120);
+    expect(defense.base).toBe(50 * QUADRANT_BASE_DEFENSE);
+    const power = (p: typeof attack) => (p.ships + p.base) * (1 + p.bonus) * p.luck;
+    expect(Math.round(power(attack))).toBe(out.report.attackPower);
+    expect(Math.round(power(defense))).toBe(out.report.defensePower);
+    // Boni einzeln: Rasse, Forschung, Späher-Stationen
+    expect(attack.parts).toMatchObject({ race: 0.35, scouts: 0 });
+    expect(attack.parts!.research).toBeCloseTo(0.12);
+    expect(defense.parts!.race).toBeCloseTo(0.15);
+    expect(defense.parts!.research).toBeGreaterThan(0);
+    expect(defense.parts!.scouts).toBeGreaterThan(0);
+    expect(1 + defense.bonus).toBeCloseTo(getDefenseMultiplier(s.empires[B]!));
+    expect(attack.lossRate).toBeGreaterThanOrEqual(0);
+    expect(defense.lossRate).toBeGreaterThanOrEqual(0);
+  });
+
+  it('jede Seite sieht nur ihre eigenen Boni und Verlustquote', () => {
+    const out = resolveBattle(game(), A, B, { drakonidFlameCruiser: 12 });
+    const forAttacker = combatBreakdownFor('attacker', out.breakdown);
+    expect(forAttacker.attack).toEqual(out.breakdown.attack);
+    expect(forAttacker.defense).not.toHaveProperty('parts');
+    expect(forAttacker.defense).not.toHaveProperty('lossRate');
+    expect(forAttacker.defense.bonus).toBe(out.breakdown.defense.bonus);
+    const forDefender = combatBreakdownFor('defender', out.breakdown);
+    expect(forDefender.defense).toEqual(out.breakdown.defense);
+    expect(forDefender.attack).not.toHaveProperty('parts');
+    expect(forDefender.attack).not.toHaveProperty('lossRate');
+  });
+
+  it('Kräfteverhältnis: stärkere durch schwächere Kraft', () => {
+    expect(getForceRatio(300, 100)).toBe(3);
+    expect(getForceRatio(100, 400)).toBe(4);
+    expect(getForceRatio(100, 0)).toBe(Infinity);
+    expect(getForceRatio(0, 0)).toBe(1);
   });
 
   it('ist deterministisch und verbraucht den PRNG', () => {

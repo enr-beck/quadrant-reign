@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { applyAction, validateAction } from '../src/actions';
-import { NEWBIE_PROTECTION_TICKS, RACE_IDS, SHIPS, SPY_MAX_SUCCESS_CHANCE, SPY_MIN_SUCCESS_CHANCE } from '../src/constants';
+import { NEWBIE_PROTECTION_TICKS, RACE_IDS, SHIPS, SPY_MAX_SUCCESS_CHANCE, SPY_MIN_SUCCESS_CHANCE, SPY_TRAVEL_TICKS } from '../src/constants';
+import { getCreditsPerTick, getTitaniumPerTick } from '../src/modifiers';
 import {
   distributeSpyLosses,
   getAvailableSpies,
@@ -190,14 +191,19 @@ describe('SPY – Validierung', () => {
 });
 
 describe('SPY – Ausführung', () => {
-  /** Sucht einen Seed, der zum gewünschten Ergebnis führt. */
+  /**
+   * Sucht einen Seed, der zum gewünschten Ergebnis führt. Die Spione fliegen SPY_TRAVEL_TICKS;
+   * `before` ist der Stand vor dem Ankunftstick, `after` der danach.
+   */
   function run(mission: SpyMission, spies: number | ShipCounts, wantSuccess: boolean, prepare?: (s: GameState) => GameState) {
     for (let seed = 0; seed < 200; seed++) {
       let s = { ...game('nyxari', 100), rng: seed };
       if (prepare) s = prepare(s);
-      const next = applyAction(s, spy(mission, spies));
+      let before = applyAction(s, spy(mission, spies));
+      for (let i = 1; i < SPY_TRAVEL_TICKS; i++) before = advanceTick(before);
+      const next = advanceTick(before);
       const report = next.events.find((e) => e.type === 'SPY_REPORT');
-      if (report?.type === 'SPY_REPORT' && report.report.success === wantSuccess) return { before: s, after: next };
+      if (report?.type === 'SPY_REPORT' && report.report.success === wantSuccess) return { before, after: next };
     }
     throw new Error('kein passender Seed gefunden');
   }
@@ -211,9 +217,14 @@ describe('SPY – Ausführung', () => {
 
   it('erfolgreicher Raub überträgt Ressourcen und wird bemerkt (anonym)', () => {
     const { before, after } = run('theft', 50, true);
-    const stolen = { credits: 3_750, titanium: 750 }; // Nyxari: 5 % × 1,5
-    expect(after.empires[A]!.resources.credits).toBe(before.empires[A]!.resources.credits + stolen.credits);
-    expect(after.empires[B]!.resources.titanium).toBe(before.empires[B]!.resources.titanium - stolen.titanium);
+    const report = after.events.find((e) => e.type === 'SPY_REPORT');
+    if (report?.type !== 'SPY_REPORT' || !report.report.stolen) throw new Error('keine Beute');
+    const stolen = report.report.stolen;
+    // Nyxari: 5 % × 1,5 des Vorrats beim Ziel zum Ankunftstick
+    expect(stolen.titanium).toBeGreaterThan(0);
+    // Der Ankunftstick bringt zusätzlich die Produktion
+    expect(after.empires[A]!.resources.credits).toBe(before.empires[A]!.resources.credits + getCreditsPerTick(before.empires[A]!) + stolen.credits);
+    expect(after.empires[B]!.resources.titanium).toBe(before.empires[B]!.resources.titanium + getTitaniumPerTick(before.empires[B]!) - stolen.titanium);
     expect(after.events.find((e) => e.type === 'SPY_INCIDENT')).toMatchObject({ empireId: B, success: true, attackerId: null, stolen });
   });
 
@@ -265,8 +276,73 @@ describe('SPY – Ausführung', () => {
     expect(r.sent).toEqual(sent);
     expect(r.spiesLost).toBe(2); // 10 × 0,3 × 0,5 = 1,5 → aufgerundet
     expect(r.lost).toEqual({ nyxariWhisperScout: 1, nyxariVeilKeeper: 1 }); // 1,2 / 0,8
-    expect(after.empires[A]!.ships).toEqual({ nyxariWhisperScout: 99, nyxariVeilKeeper: 19 });
+    // Daheim fehlen die geschickten Spione, bis die Überlebenden zurück sind
+    expect(after.empires[A]!.ships).toEqual({ nyxariWhisperScout: 94, nyxariVeilKeeper: 16 });
+    let home = after;
+    for (let i = 0; i < SPY_TRAVEL_TICKS; i++) home = advanceTick(home);
+    expect(home.empires[A]!.ships).toEqual({ nyxariWhisperScout: 99, nyxariVeilKeeper: 19 });
     // Das Opfer sieht dieselben Zahlen je Typ
     expect(after.events.find((e) => e.type === 'SPY_INCIDENT')).toMatchObject({ spiesSent: 10, spiesLost: 2, sent, lost: r.lost });
+  });
+});
+
+describe('SPY – Flugzeit (Phase 49)', () => {
+  it('Spione fliegen los: fehlen daheim, belegen eine Aktion, noch kein Bericht', () => {
+    const s = game('nyxari', 100);
+    const next = applyAction(s, spy('recon', 30));
+    const a = next.empires[A]!;
+    expect(a.ships).toEqual({ nyxariWhisperScout: 70 });
+    expect(a.spyActionsUsed).toBe(1);
+    expect(a.stats.spyMissions).toBe(1);
+    expect(a.fleets).toEqual([
+      { id: s.nextFleetId, targetId: B, ships: { nyxariWhisperScout: 30 }, phase: 'outbound', ticksLeft: SPY_TRAVEL_TICKS, mission: 'recon' },
+    ]);
+    expect(next.events.find((e) => e.type === 'FLEET_LAUNCHED')).toMatchObject({
+      empireId: A,
+      mission: 'recon',
+      targetId: B,
+      arrivalTick: s.tick + SPY_TRAVEL_TICKS,
+    });
+    expect(next.events.some((e) => e.type === 'SPY_REPORT' || e.type === 'SPY_INCIDENT')).toBe(false);
+  });
+
+  it('weggeschickte Spione zählen nicht zur eigenen Spionageabwehr', () => {
+    const s = updateEmpire(game('nyxari', 100), A, (e) => ({ ...e, ships: { nyxariVeilKeeper: 10 } }));
+    const next = applyAction(s, spy('recon', { nyxariVeilKeeper: 10 }));
+    expect(getSpyDefensePower(next.empires[A]!)).toBeLessThan(getSpyDefensePower(s.empires[A]!));
+  });
+
+  it('Bericht erst bei Ankunft, die Überlebenden kehren ebenso lange zurück', () => {
+    let s = applyAction(game('nyxari', 100), spy('sabotage', 2));
+    for (let i = 1; i < SPY_TRAVEL_TICKS; i++) {
+      s = advanceTick(s);
+      expect(s.events.some((e) => e.type === 'SPY_REPORT')).toBe(false);
+    }
+    s = advanceTick(s);
+    const report = s.events.find((e) => e.type === 'SPY_REPORT');
+    if (report?.type !== 'SPY_REPORT') throw new Error('kein Bericht');
+    const survivors = 2 - report.report.spiesLost;
+    const fleet = s.empires[A]!.fleets[0];
+    if (survivors === 0) {
+      expect(fleet).toBeUndefined();
+      return;
+    }
+    expect(fleet).toMatchObject({ phase: 'returning', ticksLeft: SPY_TRAVEL_TICKS, mission: 'sabotage' });
+    for (let i = 0; i < SPY_TRAVEL_TICKS; i++) s = advanceTick(s);
+    expect(s.empires[A]!.fleets).toEqual([]);
+    expect(s.empires[A]!.ships.nyxariWhisperScout).toBe(98 + survivors);
+    expect(s.events.find((e) => e.type === 'FLEET_RETURNED')).toMatchObject({ empireId: A, mission: 'sabotage' });
+  });
+
+  it('das Ziel erfährt vor der Ankunft nichts', () => {
+    let s = applyAction(game('nyxari', 100), spy('theft', 50));
+    for (let i = 1; i < SPY_TRAVEL_TICKS; i++) s = advanceTick(s);
+    expect(s.events.some((e) => e.empireId === B && (e.type === 'SPY_INCIDENT' || e.type === 'FLEET_LAUNCHED'))).toBe(false);
+  });
+
+  it('Spione auf dem Weg sind keine Angriffsflotte: kein Kampf bei Ankunft', () => {
+    let s = applyAction(game('nyxari', 100), spy('recon', 50));
+    for (let i = 0; i < SPY_TRAVEL_TICKS; i++) s = advanceTick(s);
+    expect(s.events.some((e) => e.type === 'COMBAT')).toBe(false);
   });
 });

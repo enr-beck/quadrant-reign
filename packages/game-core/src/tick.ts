@@ -1,11 +1,12 @@
 import { applyAction, validateAction } from './actions';
-import { resolveBattle } from './combat';
-import { SHIP_TYPE_IDS } from './constants';
+import { combatBreakdownFor, resolveBattle } from './combat';
+import { SHIP_TYPE_IDS, SPY_TRAVEL_TICKS } from './constants';
 import { appendEvents, type EventEntry } from './events';
 import { recordEmpireHistory } from './history';
 import { closeMarketTick } from './market';
 import { grantRevenge } from './protection';
 import { completeMissions } from './missions';
+import { resolveSpyMission } from './espionage';
 import { countShips, getCreditsPerTick, getFleetTravelTicks, getTitaniumPerTick } from './modifiers';
 import { isQueueWaitingReason, orderOf, QUEUE_KINDS, queuedOrderAction } from './queues';
 import { getSortedEmpireIds, updateEmpire } from './state';
@@ -108,7 +109,7 @@ function addShips(ships: ShipCounts, add: ShipCounts): ShipCounts {
 
 /**
  * Bewegt alle Flotten eines Imperiums um einen Tick:
- * Ankunft beim Ziel → Kampf, Überlebende fliegen zurück; Rückkehr → Schiffe wieder in den Heimatsektor.
+ * Ankunft beim Ziel → Kampf bzw. Spionagemission, Überlebende fliegen zurück; Rückkehr → Schiffe wieder in den Heimatsektor.
  */
 function advanceFleets(state: GameState, ownerId: EmpireId, pending: EventEntry[]): GameState {
   let next = state;
@@ -121,22 +122,35 @@ function advanceFleets(state: GameState, ownerId: EmpireId, pending: EventEntry[
       remaining.push({ ...fleet, ticksLeft });
       continue;
     }
-    if (fleet.phase === 'outbound') {
+    if (fleet.phase === 'outbound' && fleet.mission) {
+      const spy = resolveSpyMission(next, ownerId, fleet.targetId, fleet.mission, fleet.ships);
+      next = spy.state;
+      pending.push(...spy.events);
+      if (countShips(spy.survivors) > 0) {
+        remaining.push({ ...fleet, ships: spy.survivors, phase: 'returning', ticksLeft: SPY_TRAVEL_TICKS });
+      }
+    } else if (fleet.phase === 'outbound') {
       const battle = resolveBattle(next, ownerId, fleet.targetId, fleet.ships);
       next = battle.state;
       // Der Verteidiger bekommt Racherecht gegen den Angreifer, ob der Angriff gelingt oder nicht.
       next = updateEmpire(next, fleet.targetId, (d) => grantRevenge(d, ownerId, next.tick));
       const revengeUntil = next.empires[fleet.targetId]!.revengeUntilByTarget[ownerId]!;
       pending.push(
-        { empireId: ownerId, payload: { type: 'COMBAT', role: 'attacker', report: battle.report } },
-        { empireId: fleet.targetId, payload: { type: 'COMBAT', role: 'defender', report: battle.report, revengeUntil } },
+        { empireId: ownerId, payload: { type: 'COMBAT', role: 'attacker', report: battle.report, breakdown: combatBreakdownFor('attacker', battle.breakdown) } },
+        {
+          empireId: fleet.targetId,
+          payload: { type: 'COMBAT', role: 'defender', report: battle.report, revengeUntil, breakdown: combatBreakdownFor('defender', battle.breakdown) },
+        },
       );
       if (countShips(battle.survivors) > 0) {
         remaining.push({ ...fleet, ships: battle.survivors, phase: 'returning', ticksLeft: getFleetTravelTicks(state.empires[ownerId]!) });
       }
     } else {
       returned = addShips(returned, fleet.ships);
-      pending.push({ empireId: ownerId, payload: { type: 'FLEET_RETURNED', fleetId: fleet.id, ships: fleet.ships } });
+      pending.push({
+        empireId: ownerId,
+        payload: { type: 'FLEET_RETURNED', fleetId: fleet.id, ships: fleet.ships, ...(fleet.mission ? { mission: fleet.mission } : {}) },
+      });
     }
   }
 

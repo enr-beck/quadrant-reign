@@ -23,42 +23,88 @@ import { getFreeQuadrants, getHangarShelter, getScoutStationBonus } from './modi
 import { getEmpireScore, getSiegeLossFactor, getSiegeStatus, getSizeProtectionFactor, recordLostDefense } from './protection';
 import { nextFloat } from './rng';
 import { updateEmpire } from './state';
-import type { CombatProfile, CombatReport, Empire, EmpireId, GameState, ShipCounts, ShipTypeId } from './types';
+import type { CombatBreakdown, CombatProfile, CombatReport, Empire, EmpireId, GameState, PowerBreakdown, ShipCounts, ShipTypeId } from './types';
 
 // ---------------------------------------------------------------------------
 // Kampfkraft
 // ---------------------------------------------------------------------------
 
+/** Einzelne Boni auf eine Kampfkraft als Anteil (0,1 = +10 %). */
+export interface PowerBonusParts {
+  race: number;
+  research: number;
+  scouts: number;
+}
+
+/** Boni auf den Angriff: Rasse, Waffentechnologie, Späher-Stationen. */
+export function getAttackBonusParts(empire: CombatProfile): PowerBonusParts {
+  return {
+    race: RACES[empire.race].modifiers.attack,
+    research: RESEARCH.weaponTech.effectPerLevel * empire.research.weaponTech,
+    scouts: getScoutStationBonus(empire),
+  };
+}
+
+/** Boni auf die Verteidigung: Rasse, Verteidigungsgürtel, Späher-Stationen. */
+export function getDefenseBonusParts(empire: CombatProfile): PowerBonusParts {
+  return {
+    race: RACES[empire.race].modifiers.defense,
+    research: RESEARCH.defenseBelt.effectPerLevel * empire.research.defenseBelt,
+    scouts: getScoutStationBonus(empire),
+  };
+}
+
+const multiplierOf = (p: PowerBonusParts) => (1 + p.race) * (1 + p.research) * (1 + p.scouts);
+
 /** Multiplikator auf den Angriff: Rasse × Waffentechnologie × Späher-Stationen. */
 export function getAttackMultiplier(empire: CombatProfile): number {
-  return (
-    (1 + RACES[empire.race].modifiers.attack) *
-    (1 + RESEARCH.weaponTech.effectPerLevel * empire.research.weaponTech) *
-    (1 + getScoutStationBonus(empire))
-  );
+  return multiplierOf(getAttackBonusParts(empire));
 }
 
 /** Multiplikator auf die Verteidigung: Rasse × Verteidigungsgürtel × Späher-Stationen. */
 export function getDefenseMultiplier(empire: CombatProfile): number {
-  return (
-    (1 + RACES[empire.race].modifiers.defense) *
-    (1 + RESEARCH.defenseBelt.effectPerLevel * empire.research.defenseBelt) *
-    (1 + getScoutStationBonus(empire))
-  );
+  return multiplierOf(getDefenseBonusParts(empire));
+}
+
+/** Angriff der Schiffe einer Auswahl vor Boni. */
+function getRawAttack(ships: ShipCounts): number {
+  let raw = 0;
+  for (const id of SHIP_TYPE_IDS) raw += (ships[id] ?? 0) * SHIPS[id].attack;
+  return raw;
+}
+
+/** Verteidigung der Heimatschiffe vor Boni. */
+function getRawShipDefense(empire: CombatProfile): number {
+  let raw = 0;
+  for (const id of SHIP_TYPE_IDS) raw += (empire.ships[id] ?? 0) * SHIPS[id].defense;
+  return raw;
 }
 
 /** Angriffskraft einer Schiffsauswahl des Imperiums (ohne Zufall). */
 export function getFleetAttackPower(empire: CombatProfile, ships: ShipCounts): number {
-  let raw = 0;
-  for (const id of SHIP_TYPE_IDS) raw += (ships[id] ?? 0) * SHIPS[id].attack;
-  return raw * getAttackMultiplier(empire);
+  return getRawAttack(ships) * getAttackMultiplier(empire);
 }
 
 /** Verteidigungskraft des Heimatsektors (Heimatschiffe + Grundverteidigung, ohne Zufall). */
 export function getDefensePower(empire: CombatProfile): number {
-  let raw = empire.quadrants * QUADRANT_BASE_DEFENSE;
-  for (const id of SHIP_TYPE_IDS) raw += (empire.ships[id] ?? 0) * SHIPS[id].defense;
-  return raw * getDefenseMultiplier(empire);
+  return (empire.quadrants * QUADRANT_BASE_DEFENSE + getRawShipDefense(empire)) * getDefenseMultiplier(empire);
+}
+
+/** Verhältnis der stärkeren zur schwächeren Kraft (≥ 1); ohne Gegenkraft Infinity. */
+export function getForceRatio(attackPower: number, defensePower: number): number {
+  const strong = Math.max(attackPower, defensePower);
+  const weak = Math.min(attackPower, defensePower);
+  if (strong <= 0) return 1;
+  return weak > 0 ? strong / weak : Infinity;
+}
+
+/**
+ * Aufschlüsselung der Kräfte aus Sicht einer Seite (Phase 49): Die eigene Seite sieht ihre Boni einzeln
+ * und ihre Verlustquote, von der Gegenseite nur Schiffe, Grundverteidigung, Boni zusammen und Glück.
+ */
+export function combatBreakdownFor(role: 'attacker' | 'defender', full: CombatBreakdown): CombatBreakdown {
+  const hide = ({ ships, base, bonus, luck }: PowerBreakdown): PowerBreakdown => ({ ships, base, bonus, luck });
+  return role === 'attacker' ? { attack: full.attack, defense: hide(full.defense) } : { attack: hide(full.attack), defense: full.defense };
 }
 
 // ---------------------------------------------------------------------------
@@ -216,6 +262,9 @@ export function removeQuadrants(empire: Empire, count: number): Empire {
 /** Ergebnis eines Kampfs bei feststehenden Kräften (ohne Änderung am Spielstand). */
 export interface BattleSettlement {
   attackerWon: boolean;
+  /** Verlustquoten beider Seiten (vor Rundung und Untergrundhangars) */
+  attackerRate: number;
+  defenderRate: number;
   attackerResult: { survivors: ShipCounts; losses: ShipCounts };
   defenderResult: { survivors: ShipCounts; losses: ShipCounts; sheltered: number };
   quadrantsConquered: number;
@@ -260,6 +309,8 @@ export function settleBattle(
   const destroyedValue = getShipsValue(attackerResult.losses) + getShipsValue(defenderResult.losses);
   return {
     attackerWon,
+    attackerRate: clamp(attackerRate, 0, 1),
+    defenderRate: clamp(defenderRate, 0, 1),
     attackerResult,
     defenderResult,
     quadrantsConquered,
@@ -273,6 +324,8 @@ export interface BattleOutcome {
   /** Überlebende Schiffe der Angriffsflotte (fliegen zurück) */
   survivors: ShipCounts;
   report: CombatReport;
+  /** Vollständige Aufschlüsselung; den Seiten mit combatBreakdownFor gefiltert zeigen */
+  breakdown: CombatBreakdown;
 }
 
 /**
@@ -295,12 +348,14 @@ export function resolveBattle(
   const variance = (roll: number) => 1 + (2 * roll - 1) * COMBAT_RANDOM_VARIANCE;
   const attackPower = getFleetAttackPower(attacker, fleetShips) * variance(rollA);
   const defensePower = getDefensePower(defender) * variance(rollD);
+  const attackParts = getAttackBonusParts(attacker);
+  const defenseParts = getDefenseBonusParts(defender);
   // Angriffs-Status vor dem Kampf: Im gelben und roten Status verliert der Verteidiger weniger (Phase 38).
   const siege = getSiegeStatus(state, defender);
   const siegeFactor = getSiegeLossFactor(state, defender);
   // Größenschutz: Gegen einen größeren Angreifer verliert der Verteidiger weniger (Phase 46).
   const sizeFactor = getSizeProtectionFactor(getEmpireScore(attacker), getEmpireScore(defender));
-  const { attackerWon, attackerResult, defenderResult, quadrantsConquered, attackerRecycled, defenderRecycled } = settleBattle(
+  const { attackerWon, attackerRate, defenderRate, attackerResult, defenderResult, quadrantsConquered, attackerRecycled, defenderRecycled } = settleBattle(
     attacker,
     defender,
     fleetShips,
@@ -324,6 +379,24 @@ export function resolveBattle(
   return {
     state: next,
     survivors: attackerResult.survivors,
+    breakdown: {
+      attack: {
+        ships: getRawAttack(fleetShips),
+        base: 0,
+        bonus: multiplierOf(attackParts) - 1,
+        luck: variance(rollA),
+        parts: attackParts,
+        lossRate: attackerRate,
+      },
+      defense: {
+        ships: getRawShipDefense(defender),
+        base: defender.quadrants * QUADRANT_BASE_DEFENSE,
+        bonus: multiplierOf(defenseParts) - 1,
+        luck: variance(rollD),
+        parts: defenseParts,
+        lossRate: defenderRate,
+      },
+    },
     report: {
       attackerId,
       defenderId,

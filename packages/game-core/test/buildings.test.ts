@@ -113,7 +113,7 @@ describe('Ressourcenbunker', () => {
     // Erfolg finden: verschiedene Seeds probieren
     for (let rng = 1; rng < 50; rng++) {
       const next = resolveSpyMission({ ...s, rng }, A, B, 'recon', { nyxariWhisperScout: 1_000 });
-      const report = next.events.find((ev) => ev.type === 'SPY_REPORT' && ev.report.success);
+      const report = next.events.map((ev) => ev.payload).find((p) => p.type === 'SPY_REPORT' && p.report.success);
       if (report?.type !== 'SPY_REPORT') continue;
       expect(report.report.intel!.resources).toEqual({ credits: 20_000, titanium: 1_000 });
       expect(report.report.intel!.buildings.resourceBunker).toBe(2);

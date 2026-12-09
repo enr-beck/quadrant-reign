@@ -431,6 +431,8 @@ export const SPY_MISSION_FACTORS: Readonly<Record<SpyMission, number>> = {
   theft: 0.6,
   sabotage: 0.4,
 };
+/** Flugzeit der Spione zum Ziel und ebenso zurück, in Ticks (Phase 49; für alle Rassen gleich). */
+export const SPY_TRAVEL_TICKS = 2;
 export const SPY_LOSS_RATE_ON_FAILURE = 0.3;
 export const SPY_LOSS_RATE_ON_SUCCESS = 0.05;
 

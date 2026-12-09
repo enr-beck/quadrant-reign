@@ -6,6 +6,7 @@ import {
   NEWBIE_PROTECTION_TICKS,
   SHIP_TYPE_IDS,
   SHIPS,
+  SPY_TRAVEL_TICKS,
   updateEmpire,
   type GameEvent,
 } from '@quadrant-reign/game-core';
@@ -141,7 +142,8 @@ export function reconSession() {
   const spy = SHIP_TYPE_IDS.find((id) => SHIPS[id].race === race && SHIPS[id].kind === 'spy')!;
   state = updateEmpire(state, enemy, (e) => ({ ...e, ships: { [combat]: 12, [spy]: 2 } }));
   state = applyAction(state, { type: 'SPY', empireId: me, targetId: enemy, mission: 'recon', spies: { terranNightjar: 50 } });
-  state = advanceTick(state);
+  // Hin- und Rückflug der Spione: Bericht liegt vor, die Überlebenden sind wieder daheim
+  for (let i = 0; i < 2 * SPY_TRAVEL_TICKS; i++) state = advanceTick(state);
   return { session: { ...s, state }, enemyName: state.empires[enemy]!.name, combat, spy };
 }
 
@@ -191,10 +193,11 @@ export function repelledSpySession() {
   state = updateEmpire(state, enemy, (e) => ({ ...e, race: 'terran', ships: { terranNightjar: 14, terranSignalWarden: 6 } }));
   // Seed suchen, bei dem die Mission scheitert (bei starker Abwehr fast immer)
   for (let rng = 1; rng < 100; rng++) {
-    const next = applyAction({ ...state, rng }, { type: 'SPY', empireId: enemy, targetId: me, mission: 'recon', spies: { terranNightjar: 14, terranSignalWarden: 6 } });
+    let next = applyAction({ ...state, rng }, { type: 'SPY', empireId: enemy, targetId: me, mission: 'recon', spies: { terranNightjar: 14, terranSignalWarden: 6 } });
+    for (let i = 0; i < SPY_TRAVEL_TICKS; i++) next = advanceTick(next);
     const incident = next.events.find((e) => e.type === 'SPY_INCIDENT' && e.empireId === me);
     if (incident) {
-      state = advanceTick(next);
+      state = next;
       break;
     }
   }

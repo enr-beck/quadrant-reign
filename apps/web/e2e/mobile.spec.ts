@@ -161,6 +161,8 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await page.getByRole('button', { name: 'Kampf', exact: true }).tap();
       await page.getByRole('button', { name: new RegExp(enemyName) }).first().tap();
       await expect(page.getByText('Durch Untergrundhangars gerettet')).toBeVisible();
+      await expect(page.getByRole('row', { name: /^Verteidigungskraft / })).toContainText('Späher-Stationen');
+      await expect(page.getByRole('row', { name: /^Kräfteverhältnis / })).toBeVisible();
       await expectMobileLayout(page, width, 'Kampfbericht mit Hangars');
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-41-kampfbericht-hangars.png`, fullPage: true });
     });
@@ -193,6 +195,12 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await expect(spyForm).toContainText('18 Spione ausgewählt');
       await expectMobileLayout(page, width, 'Spionageformular');
       await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-43-spionage.png`);
+      // Spione fliegen los und stehen bei den Flottenbewegungen (Phase 49)
+      await spyForm.getByRole('button', { name: 'Mission starten' }).tap();
+      const movements = page.locator('.panel', { has: page.getByRole('heading', { name: 'Flottenbewegungen', exact: true }) });
+      await expect(movements.getByRole('listitem').filter({ hasText: 'Spione (Aufklärung)' })).toContainText(`→ ${enemyName}`);
+      await movements.scrollIntoViewIfNeeded();
+      await expectMobileLayout(page, width, 'Spione unterwegs');
     });
 
     test('Flottenbewegungen in der Galaxie passen auf den Bildschirm', async ({ page }) => {

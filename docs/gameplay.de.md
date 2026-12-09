@@ -295,7 +295,7 @@ Für den Notfall gibt es unten auf der Seite *Sofort mit dem System handeln*: Da
 
 Die Galaxie listet die anderen Imperien. Ausspionieren oder angreifen darfst du nur Imperien in deinem **Punktekorridor**: mindestens die Hälfte deiner eigenen Punkte, nach oben ohne Grenze. Größere Imperien kannst du also immer angreifen, niemand bringt sich über Punkte in Sicherheit. Neu gestartete Imperien stehen eine Zeit lang unter Schutz (den eigenen kannst du in der Galaxie vorzeitig beenden, aber nicht wieder einschalten), und nach einem Angriff gilt für dasselbe Ziel eine Wartezeit. Greift dich jemand an, bekommst du ein **Racherecht**: Eine Zeit lang darfst du den Angreifer auch dann angreifen und ausspionieren, wenn er für deinen Korridor zu klein ist. Die Galaxie markiert solche Ziele, und dein erster Gegenangriff verbraucht das Recht.
 
-- **Spionage:** Aufklärung zeigt die Stärke eines Ziels, Diebstahl und Sabotage schaden ihm. Der Erfolg hängt von deinem Spionageangriff gegen die Spionageabwehr des Ziels ab; eine gescheiterte Mission kostet Spione und verrät dem Ziel den Absender sowie die geschickten und getöteten Spione. Auf Missionen gehen deine Spionageschiffe mit Spionageangriff, auch mehrere Typen zusammen.
+- **Spionage:** Aufklärung zeigt die Stärke eines Ziels, Diebstahl und Sabotage schaden ihm. Der Erfolg hängt von deinem Spionageangriff gegen die Spionageabwehr des Ziels ab; eine gescheiterte Mission kostet Spione und verrät dem Ziel den Absender sowie die geschickten und getöteten Spione. Auf Missionen gehen deine Spionageschiffe mit Spionageangriff, auch mehrere Typen zusammen. Spione brauchen zwei Ticks bis zum Ziel und ebenso lange zurück; den Bericht bekommst du bei Ankunft, und solange sie unterwegs sind, fehlen sie bei deiner Spionageabwehr.
 - **Angriff:** Wähle Schiffe und entsende eine Flotte. Sie fliegt zum Ziel, kämpft bei der Ankunft, und die Überlebenden kehren heim. Ein gewonnener Kampf erobert Quadranten, höchstens so viele, wie du selbst hast.
 
 ## Rangliste
@@ -308,7 +308,7 @@ Die Rangliste ordnet alle Imperien nach Punkten aus Quadranten, Einrichtungen un
 
 ![Berichte, gefiltert auf Kämpfe, mit geöffnetem Kampfbericht](screenshots/de/10-reports.png)
 
-Die Berichte sammeln alles, was deinem Imperium passiert ist. Filtere nach Kampf, Spionage oder Wirtschaft und öffne einen Kampf- oder Spionagebericht für die Einzelheiten.
+Die Berichte sammeln alles, was deinem Imperium passiert ist. Filtere nach Kampf, Spionage oder Wirtschaft und öffne einen Kampf- oder Spionagebericht für die Einzelheiten. Ein Kampfbericht schlüsselt beide Kräfte in Schiffe, Grundverteidigung, Boni und Zufall auf und zeigt das Kräfteverhältnis und deine Verlustquote.
 
 ## Während du weg warst
 

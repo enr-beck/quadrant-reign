@@ -21,6 +21,7 @@ export function FleetMovements({ game }: { game: GameApi }) {
         return (
           <li key={f.id}>
             #{f.id} {f.phase === 'outbound' ? '→' : '←'} {empireName(view, f.targetId)}{' '}
+            {f.mission && <span className="tag">{t.spyMission(m.missions[f.mission])}</span>}{' '}
             <span className="dim">
               {f.phase === 'outbound' ? t.arrival(fmt(f.ticksLeft)) : t.returning(fmt(f.ticksLeft))}
               {eta !== null && ` (${t.around(fmtTime(eta))})`} · {shipListByKind(i18n, f.ships)}

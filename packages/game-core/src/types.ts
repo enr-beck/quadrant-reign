@@ -277,13 +277,18 @@ export type QueueDirection = 'up' | 'down';
 
 export type FleetPhase = 'outbound' | 'returning';
 
-/** Eine Angriffsflotte unterwegs. Gehört dem Angreifer und belegt weiter dessen Kapazität. */
+/**
+ * Eine Flotte unterwegs: eine Angriffsflotte oder (mit `mission`) Spione auf einer Spionagemission (Phase 49).
+ * Gehört dem Absender und belegt weiter dessen Kapazität.
+ */
 export interface Fleet {
   id: number;
   targetId: EmpireId;
   ships: ShipCounts;
   phase: FleetPhase;
   ticksLeft: number;
+  /** Nur bei Spionen: die Mission, die bei Ankunft ausgeführt wird */
+  mission?: SpyMission;
 }
 
 /** Kampfrelevante Daten eines Imperiums (echter Kampf und Kampfrechner nutzen dieselben Formeln darauf). */
@@ -575,6 +580,30 @@ export interface CombatReport {
   defenderRecycled?: number;
 }
 
+/**
+ * Zusammensetzung einer Kampfkraft (Phase 49): Kraft = (ships + base) × (1 + bonus) × luck.
+ * Die einzelnen Boni und die Verlustquote stehen nur bei der eigenen Seite.
+ */
+export interface PowerBreakdown {
+  /** Kraft der Schiffe vor Boni */
+  ships: number;
+  /** Grundverteidigung der Quadranten vor Boni (beim Angriff 0) */
+  base: number;
+  /** Alle Boni zusammen als Anteil (0,25 = +25 %) */
+  bonus: number;
+  /** Zufallsfaktor des Kampfs (1 = neutral) */
+  luck: number;
+  /** Einzelne Boni als Anteil; nur für die eigene Seite */
+  parts?: { race: number; research: number; scouts: number };
+  /** Anteil der eigenen Kampfschiffe, der verloren ging (vor Untergrundhangars); nur für die eigene Seite */
+  lossRate?: number;
+}
+
+export interface CombatBreakdown {
+  attack: PowerBreakdown;
+  defense: PowerBreakdown;
+}
+
 /** Aufklärungsdaten eines erfolgreichen Spionageberichts. */
 export interface SpyIntel {
   resources: Resources;
@@ -613,10 +642,18 @@ export type GameEventPayload =
   | { type: 'SHIPS_COMPLETED'; shipType: ShipTypeId; count: number }
   | { type: 'SHIPS_DISMISSED'; shipType: ShipTypeId; count: number }
   | { type: 'RESEARCH_COMPLETED'; research: ResearchId; level: number }
-  | { type: 'FLEET_LAUNCHED'; fleetId: number; targetId: EmpireId; ships: ShipCounts; arrivalTick: number }
-  | { type: 'FLEET_RETURNED'; fleetId: number; ships: ShipCounts }
+  | { type: 'FLEET_LAUNCHED'; fleetId: number; targetId: EmpireId; ships: ShipCounts; arrivalTick: number; /** nur Spione (Phase 49) */ mission?: SpyMission }
+  | { type: 'FLEET_RETURNED'; fleetId: number; ships: ShipCounts; /** nur Spione (Phase 49) */ mission?: SpyMission }
   /** Kampfbericht – je ein Eintrag für Angreifer (role attacker) und Verteidiger (role defender) */
-  | { type: 'COMBAT'; role: 'attacker' | 'defender'; report: CombatReport; /** nur Verteidiger: Racherecht bis zu diesem Tick (ausschließlich) */ revengeUntil?: number }
+  | {
+      type: 'COMBAT';
+      role: 'attacker' | 'defender';
+      report: CombatReport;
+      /** nur Verteidiger: Racherecht bis zu diesem Tick (ausschließlich) */
+      revengeUntil?: number;
+      /** Aufschlüsselung der Kräfte aus Sicht dieser Seite (Phase 49; fehlt bei älteren Berichten) */
+      breakdown?: CombatBreakdown;
+    }
   /** Bericht für den Spion */
   | { type: 'SPY_REPORT'; report: SpyReport }
   /** Meldung für das Ziel: bemerkte Spionage (attackerId nur bei Misserfolg bekannt) */
@@ -730,6 +767,8 @@ export interface AdminFleet {
   ships: ShipCounts;
   /** Ticks bis zur Ankunft beim Ziel */
   ticksLeft: number;
+  /** Nur bei Spionen: ihre Mission (Phase 49) */
+  mission?: SpyMission;
 }
 
 export interface AdminView {

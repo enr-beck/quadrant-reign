@@ -177,9 +177,10 @@ export type EventCategory = 'economy' | 'combat' | 'espionage';
 
 export function eventCategory(event: GameEvent): EventCategory {
   switch (event.type) {
-    case 'COMBAT':
     case 'FLEET_LAUNCHED':
     case 'FLEET_RETURNED':
+      return event.mission ? 'espionage' : 'combat';
+    case 'COMBAT':
       return 'combat';
     case 'SPY_REPORT':
     case 'SPY_INCIDENT':
@@ -209,9 +210,13 @@ export function describeEvent(i18n: I18n, names: NameSource, event: GameEvent): 
     case 'RESEARCH_COMPLETED':
       return t.researchCompleted(m.research[event.research].name, fmt(event.level));
     case 'FLEET_LAUNCHED':
-      return t.fleetLaunched(String(event.fleetId), empireName(names, event.targetId), String(event.arrivalTick));
+      return event.mission
+        ? t.spiesLaunched(String(event.fleetId), m.missions[event.mission], empireName(names, event.targetId), String(event.arrivalTick))
+        : t.fleetLaunched(String(event.fleetId), empireName(names, event.targetId), String(event.arrivalTick));
     case 'FLEET_RETURNED':
-      return t.fleetReturned(String(event.fleetId), shipList(i18n, event.ships));
+      return event.mission
+        ? t.spiesReturned(String(event.fleetId), shipList(i18n, event.ships))
+        : t.fleetReturned(String(event.fleetId), shipList(i18n, event.ships));
     case 'COMBAT': {
       const r = event.report;
       if (event.role === 'attacker') {

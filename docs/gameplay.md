@@ -295,7 +295,7 @@ For emergencies, *Trade with the system right away* at the bottom of the page: t
 
 The galaxy lists the other empires. You may only spy on or attack empires inside your **score corridor**: at least half your own score, with no upper limit. So you can always attack larger empires, and nobody can reach safety by score alone. Newly started empires are protected for a while (you can end your own protection early in the galaxy, but not switch it back on), and after an attack the same target is on cooldown. If someone attacks you, you get a **right of revenge**: for a while you may attack and spy on the attacker even if they are too small for your corridor. The galaxy marks such targets, and your first counter-attack uses the right up.
 
-- **Espionage:** recon reveals a target's strength; theft and sabotage hurt it. Success depends on your spy attack against the target's spy defense; a failed mission costs spies and shows the target who sent them and how many spies were sent and killed. Missions use your spy ships with spy attack, several types together.
+- **Espionage:** recon reveals a target's strength; theft and sabotage hurt it. Success depends on your spy attack against the target's spy defense; a failed mission costs spies and shows the target who sent them and how many spies were sent and killed. Missions use your spy ships with spy attack, several types together. Spies take two ticks to reach the target and as long to return; you get the report on arrival, and while they are away they do not count towards your espionage defense.
 - **Attack:** choose ships and launch a fleet. It travels to the target, fights on arrival and the survivors return home. A won battle conquers quadrants, at most as many as you own yourself.
 
 ## Ranking
@@ -308,7 +308,7 @@ The ranking orders all empires by score: quadrants, facilities and ships. The tr
 
 ![Reports filtered to combat, with an opened combat report](screenshots/en/10-reports.png)
 
-Reports collect everything that happened to your empire. Filter by combat, espionage or economy, and open a combat or spy report for the details.
+Reports collect everything that happened to your empire. Filter by combat, espionage or economy, and open a combat or spy report for the details. A combat report breaks both powers down into ships, base defense, bonuses and chance, and shows the balance of forces and your loss rate.
 
 ## While you were away
 
