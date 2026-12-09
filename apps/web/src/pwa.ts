@@ -7,7 +7,7 @@
  * laden“ aktiviert ihn (`activateUpdate`) und lädt danach die neue Fassung. Andere offene Fenster laden beim Wechsel
  * des Workers ebenfalls neu, weil ihr alter Cache dann gelöscht ist.
  */
-import { SKIP_WAITING_MESSAGE } from './swMessages';
+import { NAVIGATE_MESSAGE, SKIP_WAITING_MESSAGE } from './swMessages';
 
 /** So lange wartet „Jetzt neu laden“ höchstens auf Installation bzw. Übernahme, danach lädt es trotzdem neu. */
 export const SW_INSTALL_TIMEOUT_MS = 15_000;
@@ -60,6 +60,16 @@ export function registerServiceWorker(): void {
     }
     if (!updatingHere) window.location.reload();
   });
+  // Klick auf eine System-Benachrichtigung (systemNotify.ts): der Worker hat das Fenster geholt, hier den Reiter öffnen
+  container.addEventListener('message', (event: MessageEvent) => {
+    const data = event.data as { type?: unknown; hash?: unknown } | null;
+    if (data?.type === NAVIGATE_MESSAGE && typeof data.hash === 'string') window.location.hash = data.hash;
+  });
+}
+
+/** Registrierung des Service Workers; null im Dev-Server, ohne Unterstützung oder wenn sie scheiterte. */
+export function serviceWorkerRegistration(): Promise<ServiceWorkerRegistration | null> {
+  return registration;
 }
 
 /** Neue Version erkannt: den neuen Worker gleich laden, damit „Jetzt neu laden“ nicht warten muss. */

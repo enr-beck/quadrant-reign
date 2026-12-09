@@ -497,8 +497,16 @@ export const en: Messages = {
     kindHeader: 'Event',
     textHeader: 'Text',
     soundHeader: 'Sound',
+    systemHeader: 'System',
     textFor: (kind: string) => `Text for: ${kind}`,
     soundFor: (kind: string) => `Sound for: ${kind}`,
+    systemFor: (kind: string) => `System notification for: ${kind}`,
+    systemIntro: 'With “System”, your device reports events while the game is in the background; tapping opens the report. The app icon then shows the number of missed notifications.',
+    permissionDefault: 'This needs your permission once.',
+    permissionAllow: 'Allow notifications',
+    permissionGranted: 'System notifications are allowed.',
+    permissionDenied: 'The browser blocks notifications for this site. You can allow them in the browser’s site settings.',
+    permissionUnsupported: 'This browser cannot show system notifications. On iPhone and iPad they only work in the installed app (iOS 16.4 or later).',
     muted: 'Mute all sounds',
     on: 'On',
     off: 'Off',
@@ -579,6 +587,10 @@ export const en: Messages = {
     progress: (current: N, target: N) => `${current} / ${target}`,
     reward: 'Reward:',
     open: 'Go there',
+    navLabel: 'Browse missions',
+    previous: 'Previous mission',
+    next: 'Next mission',
+    position: (n: N, total: N) => `Mission ${n} of ${total}`,
     items: {
       buildSpaceports: { title: (n: N) => `Build ${n} more spaceports`, hint: 'Spaceports earn credits every tick. Build them on free quadrants under "Quadrants".' },
       buildMines: { title: (n: N) => `Build ${n} more titanium mines`, hint: 'Ships and some facilities cost titanium. Mines produce it every tick.' },
@@ -1362,6 +1374,15 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.60.3': {
+        title: 'Notifications in the background',
+        items: [
+          added('While the game is in the background, your device reports attacks, your own battles and direct messages as system notifications; tapping opens the report or the chat. Set per event in the new “System” column (Settings), after granting permission once.'),
+          added('Installed app: the app icon shows the number of unread chat messages and missed notifications.'),
+          changed('Several open missions are no longer listed one below the other in the Command Center: use ‹ and › to flip between them.'),
+          fixed('The volume slider reaches all the way to the end at 100%.'),
+        ],
+      },
       '0.60.2': {
         title: 'Install the app and shortcuts',
         items: [

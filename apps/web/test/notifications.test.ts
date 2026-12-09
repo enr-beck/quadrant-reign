@@ -5,7 +5,9 @@ import {
   DEFAULT_NOTIFICATIONS,
   notifyKindOf,
   parseNotificationSettings,
+  countNotifications,
   soundFor,
+  systemGroups,
   type NotificationSettings,
 } from '../src/game/notifications';
 
@@ -30,7 +32,7 @@ const msg = (id: number, channel: string, empireId = 'empire-02'): ChatMessage =
 
 const allOn: NotificationSettings = {
   ...DEFAULT_NOTIFICATIONS,
-  kinds: Object.fromEntries(Object.keys(DEFAULT_NOTIFICATIONS.kinds).map((k) => [k, { text: true, sound: true }])) as NotificationSettings['kinds'],
+  kinds: Object.fromEntries(Object.keys(DEFAULT_NOTIFICATIONS.kinds).map((k) => [k, { text: true, sound: true, system: true }])) as NotificationSettings['kinds'],
 };
 
 describe('Benachrichtigungen: Einstellungen', () => {
@@ -41,7 +43,7 @@ describe('Benachrichtigungen: Einstellungen', () => {
 
   it('übernimmt gültige Werte, begrenzt die Lautstärke und ergänzt Fehlendes', () => {
     const s = parseNotificationSettings({ kinds: { construction: { text: true }, market: { sound: 'ja' } }, volume: 3, muted: true });
-    expect(s.kinds.construction).toEqual({ text: true, sound: false });
+    expect(s.kinds.construction).toEqual({ text: true, sound: false, system: false });
     expect(s.kinds.market).toEqual(DEFAULT_NOTIFICATIONS.kinds.market);
     expect(s.kinds.attacked).toEqual(DEFAULT_NOTIFICATIONS.kinds.attacked);
     expect(s.volume).toBe(1);
@@ -74,8 +76,23 @@ describe('Benachrichtigungen: Einordnung und Zusammenfassen', () => {
     expect(groups[0]).toMatchObject({ kind: 'messages', count: 1, message: { id: 3 } });
   });
 
-  it('lässt Arten ohne Text und Ton weg (Voreinstellung: Fertigmeldungen aus)', () => {
+  it('lässt Arten ohne Text, Ton und System weg (Voreinstellung: Fertigmeldungen aus)', () => {
     expect(collectNotifications([built()], [], SELF, DEFAULT_NOTIFICATIONS)).toEqual([]);
+  });
+
+  it('nur System an: Art wird gesammelt, aber nicht als Text oder Ton', () => {
+    const onlySystem = { ...DEFAULT_NOTIFICATIONS, kinds: { ...DEFAULT_NOTIFICATIONS.kinds, construction: { text: false, sound: false, system: true } } };
+    const groups = collectNotifications([built(), built()], [], SELF, onlySystem);
+    expect(groups.map((g) => g.kind)).toEqual(['construction']);
+    expect(soundFor(groups, onlySystem)).toBeNull();
+    expect(systemGroups(groups, onlySystem)).toEqual(groups);
+    expect(countNotifications(groups)).toBe(2);
+  });
+
+  it('System-Benachrichtigungen per Voreinstellung bei Angriffen, eigenen Kämpfen und Direktnachrichten', () => {
+    const groups = collectNotifications([attacked(), ownAttackWon(), mission()], [msg(5, 'dm:empire-01:empire-02')], SELF, DEFAULT_NOTIFICATIONS);
+    expect(systemGroups(groups, DEFAULT_NOTIFICATIONS).map((g) => g.kind)).toEqual(['attacked', 'combat', 'messages']);
+    expect(countNotifications(groups)).toBe(4);
   });
 });
 
@@ -90,7 +107,7 @@ describe('Benachrichtigungen: Ton', () => {
     const groups = collectNotifications([attacked()], [], SELF, allOn);
     expect(soundFor(groups, { ...allOn, muted: true })).toBeNull();
     expect(soundFor(groups, { ...allOn, volume: 0 })).toBeNull();
-    const noSound = { ...allOn, kinds: { ...allOn.kinds, attacked: { text: true, sound: false } } };
+    const noSound = { ...allOn, kinds: { ...allOn.kinds, attacked: { text: true, sound: false, system: true } } };
     expect(soundFor(groups, noSound)).toBeNull();
   });
 });

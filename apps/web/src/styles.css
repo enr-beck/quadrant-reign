@@ -65,6 +65,8 @@ button, select, input, textarea {
   padding: 0.25rem 0.6rem;
 }
 button { cursor: pointer; }
+/* Schieber: ohne den Rahmen und Innenabstand der Eingabefelder, sonst endet die Spur nicht am Anschlag */
+input[type='range'] { padding: 0; border: 0; background: transparent; accent-color: var(--accent); }
 /* Links, die wie Knöpfe aussehen (z. B. „Jetzt neu laden“) */
 a.button { display: inline-flex; align-items: center; font: inherit; text-decoration: none; color: var(--text); background: var(--control-bg); border: 1px solid var(--control-border); border-radius: 3px; padding: 0.25rem 0.6rem; }
 a.button.primary { background: var(--primary-bg); border-color: var(--accent); color: var(--primary-text); }
@@ -276,6 +278,9 @@ button.info-button { min-width: 40px; min-height: 40px; padding: 0 0.3rem; verti
 .quest p { margin: 0.3rem 0; }
 .quest button { margin-top: 0.4rem; }
 .quest + .quest { margin-top: 0.8rem; padding-top: 0.6rem; border-top: 1px solid var(--line); }
+/* Mehrere Aufträge: blättern statt untereinander (0.60.3) */
+.quest-nav { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.4rem; }
+.quest-nav button { min-width: 2.5rem; font-size: 1.2em; line-height: 1; }
 
 /* Hilfe */
 .help-search input { width: 100%; max-width: 32rem; }

@@ -6,7 +6,7 @@ import { de } from '../src/i18n/de';
 import { en } from '../src/i18n/en';
 import { activateWaitingWorker, installMode, isIosDevice, manifestHref } from '../src/pwa';
 import { parseRoute } from '../src/route';
-import { SKIP_WAITING_MESSAGE } from '../src/swMessages';
+import { NAVIGATE_MESSAGE, SKIP_WAITING_MESSAGE } from '../src/swMessages';
 import { THEMES } from '../src/theme/themes';
 
 const publicDir = new URL('../public/', import.meta.url);
@@ -64,16 +64,20 @@ describe('PWA: Manifest', () => {
 });
 
 /** Führt den erzeugten Service Worker mit nachgebildetem `self` und `caches` aus. */
-function loadServiceWorker(active: boolean) {
+function loadServiceWorker(active: boolean, windows: { postMessage: (m: unknown) => void; focus: () => Promise<unknown> }[] = []) {
   const listeners = new Map<string, (event: unknown) => void>();
-  const calls = { skipWaiting: 0, deleted: [] as string[] };
+  const calls = { skipWaiting: 0, deleted: [] as string[], opened: [] as string[] };
   const self = {
     registration: { active: active ? {} : null },
     addEventListener: (type: string, fn: (event: unknown) => void) => listeners.set(type, fn),
     skipWaiting: async () => {
       calls.skipWaiting++;
     },
-    clients: { claim: async () => undefined },
+    clients: {
+      claim: async () => undefined,
+      matchAll: async () => windows,
+      openWindow: async (url: string) => void calls.opened.push(url),
+    },
     location: { origin: 'https://example.test' },
   };
   const caches = {
@@ -224,5 +228,33 @@ describe('PWA: Installieren', () => {
     expect(isIosDevice('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 5)).toBe(true);
     expect(isIosDevice('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 0)).toBe(false);
     expect(isIosDevice('Mozilla/5.0 (Linux; Android 14; Pixel 7)', 5)).toBe(false);
+  });
+});
+
+describe('PWA: Klick auf eine System-Benachrichtigung', () => {
+  const click = (hash: unknown) => {
+    const closed = { value: false };
+    return { closed, event: { notification: { data: { hash }, close: () => (closed.value = true) } } };
+  };
+
+  it('holt das offene Fenster nach vorn und schickt den Reiter per Nachricht', async () => {
+    const messages: unknown[] = [];
+    let focused = false;
+    const sw = loadServiceWorker(true, [{ postMessage: (m) => messages.push(m), focus: async () => (focused = true) }]);
+    const { closed, event } = click('#reports/12');
+    await sw.fire('notificationclick', event);
+    expect(closed.value).toBe(true);
+    expect(messages).toEqual([{ type: NAVIGATE_MESSAGE, hash: '#reports/12' }]);
+    expect(focused).toBe(true);
+    expect(sw.calls.opened).toEqual([]);
+  });
+
+  it('ohne offenes Fenster öffnet es ein neues mit der Adresse', async () => {
+    const sw = loadServiceWorker(true);
+    await sw.fire('notificationclick', click('#chat').event);
+    expect(sw.calls.opened).toEqual(['./#chat']);
+    const other = loadServiceWorker(true);
+    await other.fire('notificationclick', click(42).event);
+    expect(other.calls.opened).toEqual(['./']);
   });
 });

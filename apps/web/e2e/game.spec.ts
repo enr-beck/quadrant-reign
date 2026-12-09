@@ -1,7 +1,7 @@
 import { expect, test } from './test';
 import type { Locator, Page } from '@playwright/test';
 import { NEWBIE_PROTECTION_TICKS } from '@quadrant-reign/game-core';
-import { fleetSession, hangarSession, loadSession, marketSession, missionSession, pioneerSession, reconSession, researchSlotsSession, researchTreeSession, repelledSpySession, spyPoolSession, siegeSession, tracedSpySession } from './fixtures';
+import { fleetArrivingSession, fleetSession, hangarSession, loadSession, marketSession, missionSession, pioneerSession, reconSession, researchSlotsSession, researchTreeSession, repelledSpySession, spyPoolSession, siegeSession, tracedSpySession } from './fixtures';
 import { group, nav, openMenu, openTab, tab } from './nav';
 
 // Rein lokale Tests (eigene Seite, eigener localStorage, kein Server): parallel auf alle Worker verteilen.
@@ -501,16 +501,28 @@ test('Mehrere Aufträge nach dem Tutorial, neue Auftragsziele und Statistik (Pha
   const quest = page.locator('.panel', { hasText: /Aufträge · \d+ von \d+ erledigt/ });
   await expect(quest.getByRole('heading')).toHaveText('Aufträge · 11 von 22 erledigt');
   await expect(quest).not.toContainText('Tutorial');
+  // Fünf offen, aber nur einer sichtbar: ‹ und › blättern, am Ende geht es von vorn los (0.60.3)
   const items = quest.locator('.quest');
-  await expect(items).toHaveCount(5);
-  await expect(items.nth(0)).toContainText('Erreiche 100 Quadranten');
-  await expect(items.nth(1)).toContainText('Baue 3 Nanitenfabriken');
-  await expect(items.nth(1)).toContainText('20.000 Cr');
-  await expect(items.nth(4)).toContainText('Wehre einen Angriff ab');
+  const position = quest.getByRole('group', { name: 'Aufträge durchblättern' });
+  const next = position.getByRole('button', { name: 'Nächster Auftrag' });
+  await expect(items).toHaveCount(1);
+  await expect(position).toContainText('Auftrag 1 von 5');
+  await expect(items).toContainText('Erreiche 100 Quadranten');
+  await next.click();
+  await expect(position).toContainText('Auftrag 2 von 5');
+  await expect(items).toContainText('Baue 3 Nanitenfabriken');
+  await expect(items).toContainText('20.000 Cr');
   await page.screenshot({ path: 'e2e-screenshots/63-mehrere-auftraege.png', fullPage: true });
+  await position.getByRole('button', { name: 'Vorheriger Auftrag' }).click();
+  await position.getByRole('button', { name: 'Vorheriger Auftrag' }).click();
+  await expect(position).toContainText('Auftrag 5 von 5');
+  await expect(items).toContainText('Wehre einen Angriff ab');
+  await next.click();
+  await expect(position).toContainText('Auftrag 1 von 5');
+  await position.getByRole('button', { name: 'Vorheriger Auftrag' }).click();
 
   // Jeder Auftrag führt in seine Ansicht: Abwehr in die Berichte mit der Statistik
-  await items.nth(4).getByRole('button', { name: 'Hingehen' }).click();
+  await items.getByRole('button', { name: 'Hingehen' }).click();
   await expect(tab(page, 'Berichte')).toHaveAttribute('aria-current', 'page');
   const stats = page.locator('.panel', { hasText: 'Statistik' });
   await expect(stats.getByRole('columnheader')).toHaveText(['Art', 'Gesamt', 'Für dich erfolgreich', 'Für dich verloren']);
@@ -520,6 +532,7 @@ test('Mehrere Aufträge nach dem Tutorial, neue Auftragsziele und Statistik (Pha
   // Später: Spionageabwehr in der Werft
   await loadSession(page, missionSession('spyDefense').session);
   const spy = items.filter({ hasText: 'Erreiche eine Spionageabwehr von 250' });
+  for (let i = 0; i < 6 && !(await spy.isVisible()); i++) await next.click();
   await expect(spy).toContainText(/\d+ \/ 250/);
   await spy.getByRole('button', { name: 'Hingehen' }).click();
   await expect(tab(page, 'Werft & Flotte')).toHaveAttribute('aria-current', 'page');
@@ -571,6 +584,60 @@ test('Benachrichtigungen: Hinweis zum Kampf, Bericht öffnen, Einstellungen', as
   await page.reload();
   await expect(page.getByRole('button', { name: 'Text bei: Kampf', exact: true })).toHaveAttribute('aria-pressed', 'false');
   await expect(page.getByRole('button', { name: 'Text bei: Fertig' })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('Fenster im Hintergrund: System-Benachrichtigung zum Kampf und Zahl auf dem App-Symbol', async ({ page }) => {
+  // Browser-Schnittstellen nachgebildet: Erlaubnis erteilt, Benachrichtigungen und Zähler werden mitgeschrieben,
+  // die Sichtbarkeit des Fensters steuert der Test
+  await page.addInitScript(() => {
+    type Note = { title: string; body: string; hash: string; tag: string };
+    const w = window as unknown as { notes: Note[]; badge: number[]; lastNote?: { onclick: (() => void) | null }; setHidden: (h: boolean) => void };
+    w.notes = [];
+    w.badge = [];
+    class FakeNotification {
+      static permission = 'granted';
+      static requestPermission = async () => 'granted';
+      onclick: (() => void) | null = null;
+      constructor(title: string, options: NotificationOptions) {
+        w.notes.push({ title, body: options.body ?? '', hash: (options.data as { hash: string }).hash, tag: options.tag ?? '' });
+        w.lastNote = this;
+      }
+      close() {}
+    }
+    (window as unknown as { Notification: unknown }).Notification = FakeNotification;
+    const nav = navigator as unknown as { setAppBadge: (n: number) => Promise<void>; clearAppBadge: () => Promise<void> };
+    nav.setAppBadge = async (n) => void w.badge.push(n);
+    nav.clearAppBadge = async () => void w.badge.push(0);
+    let hidden = false;
+    Object.defineProperty(document, 'visibilityState', { get: () => (hidden ? 'hidden' : 'visible') });
+    w.setHidden = (h) => {
+      hidden = h;
+      document.dispatchEvent(new Event('visibilitychange'));
+    };
+  });
+  await loadSession(page, fleetArrivingSession().session);
+  const notes = () => page.evaluate(() => (window as unknown as { notes: { title: string; body: string; hash: string; tag: string }[] }).notes);
+  const lastBadge = () => page.evaluate(() => (window as unknown as { badge: number[] }).badge.at(-1));
+
+  // Fenster in den Hintergrund, dann Ticks bis zum Kampf
+  await page.evaluate(() => (window as unknown as { setHidden: (h: boolean) => void }).setHidden(true));
+  for (let i = 0; i < 5 && !(await notes()).some((n) => n.title === 'Kampf'); i++) await page.getByRole('button', { name: /Nächster Tick/ }).click();
+  const battle = (await notes()).find((n) => n.title === 'Kampf');
+  expect(battle).toMatchObject({ tag: 'quadrant-reign-combat', hash: expect.stringMatching(/^#reports\/\d+$/) });
+  expect(battle!.body.length).toBeGreaterThan(0);
+  expect(await lastBadge()).toBeGreaterThan(0);
+
+  // Antippen öffnet den Bericht; zurück im Fenster verschwindet die Zahl
+  await page.evaluate(() => (window as unknown as { lastNote: { onclick: () => void } }).lastNote.onclick());
+  await expect(tab(page, 'Berichte')).toHaveAttribute('aria-current', 'page');
+  await page.evaluate(() => (window as unknown as { setHidden: (h: boolean) => void }).setHidden(false));
+  await expect.poll(lastBadge).toBe(0);
+
+  // Einstellungen zeigen die Erlaubnis
+  await openMenu(page);
+  await openTab(page, 'Einstellungen');
+  await expect(page.locator('.notify-permission')).toContainText('System-Benachrichtigungen sind erlaubt.');
+  await expect(page.getByRole('button', { name: 'System-Benachrichtigung bei: Kampf' })).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('Hilfe: Themen und Suche', async ({ page }) => {

@@ -21,6 +21,7 @@ import { routeHash, useRoute } from './route';
 import { CURRENT_BUILD, useUpdateCheck } from './update';
 import { SettingsContext, useSettings, useSettingsContext } from './useSettings';
 import { Toasts } from './components/Toasts';
+import { useBackgroundAlerts } from './game/useBackgroundAlerts';
 import { useNotifications } from './game/useNotifications';
 import { SettingsView } from './views/Settings';
 import { ACCOUNT_ONLY_TABS, ADMIN_ONLY_TABS, MENU_TABS, ONLINE_ONLY_TABS, TAB_GROUPS, TAB_IDS, tabGroupOf, type Navigate, type TabGroupId, type TabId } from './tabs';
@@ -89,7 +90,8 @@ export function App() {
 }
 
 function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
-  const { m, fmt, lang } = useI18n();
+  const i18n = useI18n();
+  const { m, fmt, lang } = i18n;
   const local = useLocalGame();
   const online = useOnlineGame(SERVER_SELECTION ? null : DEFAULT_SERVER_URL);
   // Der Reiter steht nur in der Adresse: Lesezeichen, Zurück-Taste und Neuladen führen in denselben Reiter
@@ -111,7 +113,8 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
   const away = useAway(game);
   const hostile = useHostileNotice(game);
   const { settings } = useSettingsContext();
-  const notifications = useNotifications(game, settings.notifications, route.kind === 'tab' && route.tab === 'chat');
+  const background = useBackgroundAlerts(i18n, settings.notifications, game?.online?.chat.unreadTotal ?? 0);
+  const notifications = useNotifications(game, settings.notifications, route.kind === 'tab' && route.tab === 'chat', background.onBatch);
   // Zuletzt offener Reiter je Gruppe: ein Klick auf die Gruppe führt dorthin zurück
   const [lastTab, setLastTab] = useState<Partial<Record<TabGroupId, TabId>>>({});
   useEffect(() => {

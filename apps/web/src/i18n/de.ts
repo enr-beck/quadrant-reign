@@ -541,8 +541,16 @@ export const de = {
     kindHeader: 'Ereignis',
     textHeader: 'Text',
     soundHeader: 'Ton',
+    systemHeader: 'System',
     textFor: (kind: string) => `Text bei: ${kind}`,
     soundFor: (kind: string) => `Ton bei: ${kind}`,
+    systemFor: (kind: string) => `System-Benachrichtigung bei: ${kind}`,
+    systemIntro: 'Unter „System“ meldet dein Gerät die Ereignisse, während das Spiel im Hintergrund liegt; ein Antippen öffnet den Bericht. Auf dem App-Symbol steht dann die Zahl der verpassten Meldungen.',
+    permissionDefault: 'Dafür braucht es einmal deine Erlaubnis.',
+    permissionAllow: 'Benachrichtigungen erlauben',
+    permissionGranted: 'System-Benachrichtigungen sind erlaubt.',
+    permissionDenied: 'Der Browser blockiert Benachrichtigungen für diese Seite. Du kannst sie in den Website-Einstellungen des Browsers freigeben.',
+    permissionUnsupported: 'Dieser Browser kann keine System-Benachrichtigungen anzeigen. Auf iPhone und iPad gehen sie nur in der installierten App (ab iOS 16.4).',
     muted: 'Alle Töne stumm',
     on: 'An',
     off: 'Aus',
@@ -623,6 +631,10 @@ export const de = {
     progress: (current: N, target: N) => `${current} / ${target}`,
     reward: 'Belohnung:',
     open: 'Hingehen',
+    navLabel: 'Aufträge durchblättern',
+    previous: 'Vorheriger Auftrag',
+    next: 'Nächster Auftrag',
+    position: (n: N, total: N) => `Auftrag ${n} von ${total}`,
     items: {
       buildSpaceports: { title: (n: N) => `Baue ${n} weitere Weltraumhäfen`, hint: 'Weltraumhäfen bringen Credits in jedem Tick. Bau sie unter „Quadranten“ auf freien Quadranten.' },
       buildMines: { title: (n: N) => `Baue ${n} weitere Titanium-Minen`, hint: 'Schiffe und manche Einrichtungen kosten Titanium. Minen liefern es in jedem Tick.' },
@@ -1406,6 +1418,15 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.60.3': {
+        title: 'Benachrichtigungen im Hintergrund',
+        items: [
+          added('Liegt das Spiel im Hintergrund, meldet dein Gerät Angriffe, eigene Kämpfe und Direktnachrichten als System-Benachrichtigung; Antippen öffnet den Bericht bzw. den Chat. Einstellbar je Ereignis in der neuen Spalte „System“ (Einstellungen), nach einmaliger Erlaubnis.'),
+          added('Installierte App: Auf dem App-Symbol steht die Zahl ungelesener Chat-Nachrichten und verpasster Meldungen.'),
+          changed('Mehrere offene Aufträge stehen in der Kommandozentrale nicht mehr untereinander: Mit ‹ und › blätterst du von einem zum nächsten.'),
+          fixed('Der Lautstärke-Schieber reicht bei 100 % bis ganz ans Ende.'),
+        ],
+      },
       '0.60.2': {
         title: 'App installieren und Shortcuts',
         items: [

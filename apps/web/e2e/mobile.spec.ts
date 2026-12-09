@@ -155,7 +155,10 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
 
     test('Mehrere Aufträge und Statistik passen auf den Bildschirm', async ({ page }) => {
       await loadSession(page, missionSession('reach100Quadrants').session);
-      await expect(page.locator('.quest')).toHaveCount(5);
+      await expect(page.locator('.quest')).toHaveCount(1);
+      await expect(page.locator('.quest-nav')).toContainText('Auftrag 1 von 5');
+      await page.getByRole('button', { name: 'Nächster Auftrag' }).tap();
+      await expect(page.locator('.quest-nav')).toContainText('Auftrag 2 von 5');
       await expectMobileLayout(page, width, 'Mehrere Aufträge');
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-63-auftraege.png`, fullPage: true });
       await openTab(page, 'Berichte', 'tap');

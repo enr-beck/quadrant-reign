@@ -4,6 +4,19 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.60.3] - 2026-12-09
+
+### Added
+- **System notifications** while the window is hidden: new channel `system` per notification kind (defaults: attacks, own battles, direct messages), a "System" column and a permission block in Settings (permission is only requested by a button). `useNotifications` passes every batch to `useBackgroundAlerts`, which shows the kinds with `system` via `registration.showNotification` (or `new Notification` without a service worker), one per kind (`tag`). Toast and system notification share their text (`game/notificationText.ts`).
+- Clicking a notification: the service worker focuses an open window and sends `NAVIGATE` with the hash (report or chat), or opens a new window at that address (`notificationclick` in `build/serviceWorker.ts`).
+- **App badge** (`navigator.setAppBadge`): unread chat messages plus notifications missed while hidden; the missed part resets when the window becomes visible again.
+
+### Changed
+- Command Center: with several open missions the panel shows one at a time with ‹ / › buttons and "Mission n of m" (wraps around; the selection is clamped when a mission is completed).
+
+### Fixed
+- Range inputs no longer inherit the padding, border and background of text inputs, so the volume slider reaches the end at 100 %; they use the theme accent colour.
+
 ## [0.60.2] - 2026-12-09
 
 ### Added

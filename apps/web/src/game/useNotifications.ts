@@ -3,6 +3,7 @@
  * Ereignisse und Direktnachrichten je Art zusammen, zeigt sie als Toast und spielt den passenden Ton.
  * Beim Laden einer Partie gilt alles Vorhandene als gesehen – Vergangenes zeigt die Rückkehr-Zusammenfassung.
  */
+import type { PlayerView } from '@quadrant-reign/game-core';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { awayGameKey } from './away';
 import { collectNotifications, soundFor, type NotificationGroup, type NotificationSettings } from './notifications';
@@ -21,12 +22,23 @@ const ATTACK_TOAST_MS = 15_000;
 /** Höchstens so viele Hinweise gleichzeitig, ältere fallen weg. */
 const MAX_TOASTS = 4;
 
-export function useNotifications(game: GameApi | null, settings: NotificationSettings, chatOpen: boolean) {
+/**
+ * `onBatch` bekommt jeden neuen Schwung (auch Arten nur mit System-Benachrichtigung), z. B. für Hinweise bei Fenster
+ * im Hintergrund (useBackgroundAlerts).
+ */
+export function useNotifications(
+  game: GameApi | null,
+  settings: NotificationSettings,
+  chatOpen: boolean,
+  onBatch?: (groups: NotificationGroup[], view: PlayerView) => void,
+) {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const seen = useRef<{ key: string; eventId: number; chatId: number } | null>(null);
   const nextId = useRef(1);
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
+  const onBatchRef = useRef(onBatch);
+  onBatchRef.current = onBatch;
 
   const view = game?.view ?? null;
   const messages = game?.online?.chat.messages;
@@ -49,6 +61,7 @@ export function useNotifications(game: GameApi | null, settings: NotificationSet
     if (events.length === 0 && fresh.length === 0) return;
     const s = settingsRef.current;
     const groups = collectNotifications(events, fresh, view.playerId, s);
+    if (groups.length > 0) onBatchRef.current?.(groups, view);
     const tone = soundFor(groups, s);
     if (tone) playTone(tone, s.volume);
     const shown = groups.filter((g) => s.kinds[g.kind].text).map((g) => ({ ...g, id: nextId.current++, shownAt: Date.now() }));

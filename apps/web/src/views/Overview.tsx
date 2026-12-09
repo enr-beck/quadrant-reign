@@ -21,12 +21,16 @@ import { useI18n } from '../i18n/I18nContext';
 import { routeHash } from '../route';
 import type { Navigate } from '../tabs';
 
-/** Aktive Aufträge mit Fortschritt, Belohnung und Sprung in die passende Ansicht (Phase 56: mehrere gleichzeitig). */
+/**
+ * Aktive Aufträge mit Fortschritt, Belohnung und Sprung in die passende Ansicht (Phase 56: mehrere gleichzeitig).
+ * Sind mehrere offen, zeigt das Panel einen davon; ‹ und › blättern (am Ende geht es von vorn los, 0.60.3).
+ */
 function QuestPanel({ empire, navigate }: { empire: Empire; navigate: Navigate }) {
   const i18n = useI18n();
   const { m, fmt } = i18n;
   const t = m.quests;
   const active = getActiveMissions(empire);
+  const [selected, setSelected] = useState(0);
   if (empire.missionsDone.length >= MISSIONS.length) {
     return (
       <Panel title={t.allDoneTitle}>
@@ -36,13 +40,29 @@ function QuestPanel({ empire, navigate }: { empire: Empire; navigate: Navigate }
   }
   const tutorialIds = new Set(MISSIONS.slice(0, TUTORIAL_MISSION_COUNT).map((q) => q.id));
   const inTutorial = active.some((q) => tutorialIds.has(q.id));
+  // Erledigte Aufträge fallen weg: die Auswahl bleibt in der Liste
+  const index = Math.min(selected, Math.max(0, active.length - 1));
+  const shown = active.slice(index, index + 1);
   return (
     <Panel
       title={t.title(fmt(empire.missionsDone.length), fmt(MISSIONS.length))}
       aside={inTutorial ? <span className="tag">{t.tutorial}</span> : undefined}
     >
       {active.length === 0 && <p className="dim">{t.waiting}</p>}
-      {active.map((mission) => {
+      {active.length > 1 && (
+        <div className="quest-nav" role="group" aria-label={t.navLabel}>
+          <button type="button" className="icon" aria-label={t.previous} title={t.previous} onClick={() => setSelected((index + active.length - 1) % active.length)}>
+            ‹
+          </button>
+          <span className="dim" aria-live="polite">
+            {t.position(fmt(index + 1), fmt(active.length))}
+          </span>
+          <button type="button" className="icon" aria-label={t.next} title={t.next} onClick={() => setSelected((index + 1) % active.length)}>
+            ›
+          </button>
+        </div>
+      )}
+      {shown.map((mission) => {
         const progress = getMissionProgress(empire, mission.goal);
         const text = t.items[mission.id];
         return (

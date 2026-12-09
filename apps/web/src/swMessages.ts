@@ -5,3 +5,6 @@
 
 /** Client → wartender Service Worker: jetzt übernehmen („Jetzt neu laden“ im Hinweis auf eine neue Version). */
 export const SKIP_WAITING_MESSAGE = 'SKIP_WAITING';
+
+/** Service Worker → Seite: Klick auf eine System-Benachrichtigung, diese Hash-Adresse öffnen (`{ type, hash }`). */
+export const NAVIGATE_MESSAGE = 'NAVIGATE';

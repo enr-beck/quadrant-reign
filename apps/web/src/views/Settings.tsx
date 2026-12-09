@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { InstallPanel } from '../components/InstallPanel';
 import { Panel } from '../components/ui';
 import { NOTIFY_KINDS, type NotificationSettings, type NotifyChannel, type NotifyKind } from '../game/notifications';
@@ -5,6 +6,7 @@ import { playTone } from '../game/sound';
 import type { GameApi } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
 import type { Navigate } from '../tabs';
+import { notificationPermission, requestNotificationPermission, type PermissionState } from '../systemNotify';
 import { useSettingsContext } from '../useSettings';
 
 /** Einstellungen (0.57.1): Text- und Tonbenachrichtigungen je Ereignisart, Lautstärke und „alles stumm“; App installieren und Speicher (0.60.2). */
@@ -27,6 +29,7 @@ export function SettingsView(_props: { game: GameApi; navigate: Navigate; sub?: 
               <th>{t.kindHeader}</th>
               <th>{t.textHeader}</th>
               <th>{t.soundHeader}</th>
+              <th>{t.systemHeader}</th>
             </tr>
           </thead>
           <tbody>
@@ -41,6 +44,9 @@ export function SettingsView(_props: { game: GameApi; navigate: Navigate; sub?: 
                 </td>
                 <td data-label={t.soundHeader}>
                   <Toggle on={n.kinds[kind].sound} label={t.soundFor(t.kinds[kind])} onChange={(sound) => setChannel(kind, { sound })} />
+                </td>
+                <td data-label={t.systemHeader}>
+                  <Toggle on={n.kinds[kind].system} label={t.systemFor(t.kinds[kind])} onChange={(system) => setChannel(kind, { system })} />
                 </td>
               </tr>
             ))}
@@ -69,6 +75,7 @@ export function SettingsView(_props: { game: GameApi; navigate: Navigate; sub?: 
           </button>
         </div>
         <p className="dim small">{t.browserHint}</p>
+        <SystemPermission />
       </Panel>
       <InstallPanel />
     </div>
@@ -82,5 +89,31 @@ function Toggle({ on, label, onChange }: { on: boolean; label: string; onChange:
     <button type="button" className={on ? 'toggle active' : 'toggle'} aria-pressed={on} aria-label={label} title={label} onClick={() => onChange(!on)}>
       <span aria-hidden="true">{on ? '☑' : '☐'}</span> {on ? m.notify.on : m.notify.off}
     </button>
+  );
+}
+
+/** Erlaubnis für System-Benachrichtigungen (0.60.3): Stand und Knopf zum Anfragen. */
+function SystemPermission() {
+  const { m } = useI18n();
+  const t = m.notify;
+  const [permission, setPermission] = useState<PermissionState>(notificationPermission);
+  const status: Record<PermissionState, string> = {
+    default: t.permissionDefault,
+    granted: t.permissionGranted,
+    denied: t.permissionDenied,
+    unsupported: t.permissionUnsupported,
+  };
+  return (
+    <div className="notify-permission" data-permission={permission}>
+      <p>{t.systemIntro}</p>
+      <p className={permission === 'granted' ? 'good' : 'dim'}>{status[permission]}</p>
+      {permission === 'default' && (
+        <p>
+          <button type="button" className="primary" onClick={() => void requestNotificationPermission().then(setPermission)}>
+            {t.permissionAllow}
+          </button>
+        </p>
+      )}
+    </div>
   );
 }

@@ -11,11 +11,13 @@
  * - Update-Ablauf (0.60.1): Nur die erste Installation übernimmt sofort. Ein neuer Build wartet, bis der Client ihn
  *   per Nachricht `SKIP_WAITING` aktiviert („Jetzt neu laden“ im Hinweis) oder alle Fenster geschlossen sind. Sonst
  *   würde er den Cache unter noch laufenden Seiten löschen, und nachgeladene Teile der alten Fassung fehlten.
+ * - Klick auf eine System-Benachrichtigung (0.60.3): offenes Fenster nach vorn holen und per Nachricht `NAVIGATE` den
+ *   Reiter öffnen; ist keins offen, ein neues mit der Adresse öffnen.
  */
 import { readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import type { Plugin, ResolvedConfig } from 'vite';
-import { SKIP_WAITING_MESSAGE } from '../src/swMessages.ts';
+import { NAVIGATE_MESSAGE, SKIP_WAITING_MESSAGE } from '../src/swMessages.ts';
 
 /** Diese Dateien gehen nicht in den Vorab-Cache (Anleitungsbilder laden bei Bedarf, version.json nie aus dem Cache). */
 export function isPrecached(file: string): boolean {
@@ -41,6 +43,20 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === ${JSON.stringify(SKIP_WAITING_MESSAGE)}) void self.skipWaiting();
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const data = event.notification.data;
+  const hash = data && typeof data.hash === 'string' ? data.hash : '';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
+      const win = windows[0];
+      if (!win) return self.clients.openWindow('./' + hash);
+      win.postMessage({ type: ${JSON.stringify(NAVIGATE_MESSAGE)}, hash });
+      return win.focus();
+    }),
+  );
 });
 
 self.addEventListener('activate', (event) => {

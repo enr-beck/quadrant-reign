@@ -14,6 +14,8 @@ export type NotifyTone = 'alert' | 'good' | 'info';
 export interface NotifyChannel {
   text: boolean;
   sound: boolean;
+  /** System-Benachrichtigung, solange das Fenster im Hintergrund ist (0.60.3; braucht die Erlaubnis des Browsers) */
+  system: boolean;
 }
 
 export interface NotificationSettings {
@@ -24,16 +26,19 @@ export interface NotificationSettings {
   muted: boolean;
 }
 
-/** Voreinstellung: Wichtiges als Text, Ton nur bei Angriffen und Direktnachrichten; Fertigmeldungen (jeden Tick) aus. */
+/**
+ * Voreinstellung: Wichtiges als Text, Ton nur bei Angriffen und Direktnachrichten; Fertigmeldungen (jeden Tick) aus.
+ * System-Benachrichtigungen bei Angriffen, eigenen Kämpfen und Direktnachrichten (wirken erst nach der Erlaubnis).
+ */
 export const DEFAULT_NOTIFICATIONS: NotificationSettings = {
   kinds: {
-    attacked: { text: true, sound: true },
-    combat: { text: true, sound: false },
-    espionage: { text: true, sound: false },
-    construction: { text: false, sound: false },
-    missions: { text: true, sound: false },
-    market: { text: true, sound: false },
-    messages: { text: true, sound: true },
+    attacked: { text: true, sound: true, system: true },
+    combat: { text: true, sound: false, system: true },
+    espionage: { text: true, sound: false, system: false },
+    construction: { text: false, sound: false, system: false },
+    missions: { text: true, sound: false, system: false },
+    market: { text: true, sound: false, system: false },
+    messages: { text: true, sound: true, system: true },
   },
   volume: 0.5,
   muted: false,
@@ -51,6 +56,7 @@ export function parseNotificationSettings(raw: unknown): NotificationSettings {
     kinds[kind] = {
       text: typeof c.text === 'boolean' ? c.text : def.text,
       sound: typeof c.sound === 'boolean' ? c.sound : def.sound,
+      system: typeof c.system === 'boolean' ? c.system : def.system,
     };
   }
   const volume = typeof obj.volume === 'number' && Number.isFinite(obj.volume) ? Math.min(1, Math.max(0, obj.volume)) : DEFAULT_NOTIFICATIONS.volume;
@@ -104,7 +110,7 @@ const TONE_RANK: Record<NotifyTone, number> = { alert: 2, good: 1, info: 0 };
 
 /**
  * Neue Ereignisse und Direktnachrichten seit dem letzten Stand, je Art zusammengefasst und nach den Einstellungen
- * gefiltert (nur Arten mit Text oder Ton). Reihenfolge: wie NOTIFY_KINDS (Angriffe zuerst).
+ * gefiltert (nur Arten mit Text, Ton oder System-Benachrichtigung). Reihenfolge: wie NOTIFY_KINDS (Angriffe zuerst).
  */
 export function collectNotifications(
   events: readonly GameEvent[],
@@ -115,7 +121,7 @@ export function collectNotifications(
   const groups = new Map<NotifyKind, NotificationGroup>();
   const add = (kind: NotifyKind, tone: NotifyTone, item: { event?: GameEvent; message?: ChatMessage }) => {
     const c = settings.kinds[kind];
-    if (!c.text && !c.sound) return;
+    if (!c.text && !c.sound && !c.system) return;
     const g = groups.get(kind);
     if (!g) {
       groups.set(kind, { kind, tone, ...item, count: 1 });
@@ -145,4 +151,14 @@ export function soundFor(groups: readonly NotificationGroup[], settings: Notific
     if (best === null || TONE_RANK[g.tone] > TONE_RANK[best]) best = g.tone;
   }
   return best;
+}
+
+/** Arten, die als System-Benachrichtigung erscheinen (Fenster im Hintergrund, Erlaubnis erteilt). */
+export function systemGroups(groups: readonly NotificationGroup[], settings: NotificationSettings): NotificationGroup[] {
+  return groups.filter((g) => settings.kinds[g.kind].system);
+}
+
+/** Zahl der Meldungen eines Schwungs (für den Zähler auf dem App-Symbol). */
+export function countNotifications(groups: readonly NotificationGroup[]): number {
+  return groups.reduce((sum, g) => sum + g.count, 0);
 }
