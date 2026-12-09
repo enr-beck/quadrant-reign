@@ -88,8 +88,19 @@ Schon umgesetzt (nach 0.37.0, ohne eigene Phase): Docks baut die KI nur bei knap
 - ~~**Raumhäfen ↔ Minen nach Titanium-Vorrat verschieben**~~ → ersetzt durch Phase 41 (Verschiebung nach Titaniumpreis und eigenem Gleichgewichtspreis statt nach Vorrat, per Simulation geprüft).
 - **Konstruktionshallen nach Schiffsausgaben bewerten (eher Balancing-Frage):** Eine Halle spart 2,5 % / (Quadranten / 100) der Schiffskosten. Mit wachsendem Reich bringt jede einzelne Halle also weniger. Grob überschlagen (KI-Mix, 50 % Schiffsbudget) spart eine Halle etwa 75 Credits je Tick plus etwas Titanium, ein Raumhafen auf demselben Quadranten bringt 200 Credits je Tick. Erst per Simulation prüfen; falls sich das bestätigt, eher den Hallen-Bonus im Balancing anpassen als die KI-Logik.
   - **Gemessen 2026-12-09** (20 KI, 5 Seeds, 600 Ticks, Hallen-Anteil der KI-Mischung variiert, Rest auf Raumhäfen): heute (≈ 12 % Hallen, ≈ 31 % Rabatt) 11.572 Punkte / 41.798 Cr je Tick / Angriff daheim 2.256; **ohne Hallen 15.994 / 94.115 / 2.900 (+38 % Punkte)**; doppelter Anteil (≈ 18 %, ≈ 45 % Rabatt) 9.328 / 23.432 / 1.853. Bestätigt: Hallen lohnen sich nicht, Raumhäfen wachsen über den Zinseszins davon. → Phase 62: Bonus auf 5 %/75 % (bei 15 %), KI rechnet, ob sich Hallen lohnen.
-- **Späher-Stationen nach Bedrohung (niedrige Priorität):** mehr Stationen, wenn die KI angegriffen wird oder Angriffe plant. Wahrscheinlich wenig Nutzen: Der Bonus wirkt ohnehin im Angriff und in der Verteidigung, der Bau dauert Ticks und der Bonus hängt vom Anteil ab.
-- **KI-Forschung nach Lage** (aus Phase 50): Wer in letzter Zeit oft angegriffen wurde, zieht Verteidigungsgürtel und Verstärkte Schilde vor; wer oft ausspioniert wurde, das Abwehrnetz. Baut auf den Forschungsplänen aus Phase 50 auf (z. B. einen Schritt vor den Plan schieben); per Simulation prüfen.
+- ~~**Späher-Stationen nach Bedrohung**~~ → **gemessen und verworfen** (2026-12-09, siehe unten): mehr Stationen, wenn die KI angegriffen wird oder Angriffe plant. Wahrscheinlich wenig Nutzen: Der Bonus wirkt ohnehin im Angriff und in der Verteidigung, der Bau dauert Ticks und der Bonus hängt vom Anteil ab.
+- ~~**KI-Forschung nach Lage**~~ (aus Phase 50) → **gemessen und verworfen** (2026-12-09, siehe unten): Wer in letzter Zeit oft angegriffen wurde, zieht Verteidigungsgürtel und Verstärkte Schilde vor; wer oft ausspioniert wurde, das Abwehrnetz. Baut auf den Forschungsplänen aus Phase 50 auf (z. B. einen Schritt vor den Plan schieben); per Simulation prüfen.
+  - **Messung 2026-12-09** (als Phase 63 angefangen, dann verworfen; Stand 0.62.0, `npm run simulate`, 5 Seeds × 600 Ticks, 20 KI). Umsetzung zum Test: Bedrohung aus den eigenen Ereignissen der letzten 100 Ticks (Angriffe als Verteidiger, bemerkte Spionage); ab N Angriffen Verteidigungsgürtel/Verstärkte Schilde vorziehen, ab 2 Spionagen das Abwehrnetz (nur Planschritte unter den nächsten 5 offenen); Späher-Stationen mit Mix-Anteil × Faktor.
+
+    | Variante | Punkte KI | Angriffe KI→KI je Ziel/100 Ticks | Erfolgsquote |
+    |---|---|---|---|
+    | ohne Reaktion (0.62.0) | 17.586 | 7,05 | 59 % |
+    | Forschung + Späher ×2, ab 2 Angriffen | 15.966 (−9 %) | 6,34 | 60 % |
+    | nur Forschung, ab 2 Angriffen | 17.573 (±0 %) | 6,86 | 59 % |
+    | Forschung + Späher ×2, ab 6 Angriffen | 17.172 (−2 %) | 6,64 | 60 % |
+    | nur Forschung, ab 6 Angriffen | 17.647 (+0,3 %) | 6,85 | 58 % |
+
+    Ergebnis: Eine KI wird im Schnitt ≈ 7-mal je 100 Ticks angegriffen, eine Schwelle von 2 ist also fast immer erreicht. Mehr Späher-Stationen kosten Raumhäfen und damit Wachstum, ohne die Erfolgsquote der Angreifer zu senken. Die Forschung nach Lage ist kostenneutral, aber ohne messbaren Nutzen. Angriffe auf Spieler ändert keine Variante. Verworfen; neu aufgreifen nur mit einer Idee, die die Verteidigung messbar verbessert.
 
 **N. Spieler-Feedback (Stand 2026-12-08)**
 Quellen: lokale Datenbank (`npm run feedback -- all`, „lokal #“) und Live-Server (Hetzner, „live #“; eigene Nummerierung). Lokal #9 („Alle“-Button für Sonden) ist mit 0.40.1 erledigt. Live #1–#14 abgeglichen am 2026-12-08.
