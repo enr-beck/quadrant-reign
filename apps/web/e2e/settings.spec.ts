@@ -71,6 +71,21 @@ test('Theme umschalten: Farben wechseln sofort und bleiben nach Reload', async (
   await expect(page.getByLabel('Theme')).toHaveValue('light');
 });
 
+test('Installierbare App: Manifest, Symbole und Leistenfarbe passend zum Theme', async ({ page, request }) => {
+  await fresh(page);
+  const href = await page.locator('link[rel="manifest"]').getAttribute('href');
+  const manifest = (await (await request.get(new URL(href!, page.url()).href)).json()) as { name: string; icons: { src: string }[] };
+  expect(manifest.name).toBe('Quadrant Reign');
+  for (const icon of manifest.icons) {
+    const res = await request.get(new URL(icon.src, new URL(href!, page.url())).href);
+    expect(res.ok(), icon.src).toBe(true);
+  }
+  const themeColor = page.locator('meta[name="theme-color"]');
+  await expect(themeColor).toHaveAttribute('content', '#0f1b33');
+  await page.getByLabel('Theme').selectOption('light');
+  await expect(themeColor).not.toHaveAttribute('content', '#0f1b33');
+});
+
 test('Sichtprüfung: alle Themes auf Startbildschirm, Kommandozentrale und Galaxie', async ({ page }) => {
   // Anfängerschutz vorbei (mit Ereignissen der ersten Ticks), damit die Galaxie erreichbare Ziele mit Angriffsformular zeigt
   await loadSession(page, unprotectedSession());

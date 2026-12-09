@@ -37,5 +37,11 @@ die Hilfe nennt Formeln nur verstreut und ohne die eigenen aktuellen Werte.
   Unit-Tests (notifications, settings) grün; Playwright „Benachrichtigungen …“ (chromium), „Hinweis und Einstellungen …“,
   „alle Ansichten …“ (mobile, iphone), routes/settings (chromium) grün.
 
+- 2026-12-09: 0.57.2 PWA (nur Client): Manifest, eigenes Symbol, theme-color nach Theme, Service Worker aus dem Build
+  (Seiten zuerst Netz, Dateien zuerst Cache mit ignoreVary, version.json nie aus dem Cache). Offline-Neuladen gegen
+  `vite preview` per Playwright-Skript geprüft (Tick und Anleitung offline). Unit-Tests pwa.test.ts, Playwright
+  „Installierbare App …“ (chromium) grün.
+
 ## Offene Punkte
-- 0.57.2: PWA.
+- Push-Benachrichtigungen bei geschlossenem Tab (Premium/Server) bauen auf dem Service Worker auf; noch nicht geplant.
+- Ein Hinweis „App installieren“ im Spiel (beforeinstallprompt) fehlt bewusst; installiert wird über das Browser-Menü.

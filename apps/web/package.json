@@ -1,6 +1,6 @@
 {
   "name": "@quadrant-reign/web",
-  "version": "0.57.1",
+  "version": "0.57.2",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,7 +11,8 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "screenshots": "playwright test -c playwright.screenshots.config.ts",
-    "docs": "tsx build/updateDocs.ts"
+    "docs": "tsx build/updateDocs.ts",
+    "icons": "node build/renderIcons.mjs"
   },
   "dependencies": {
     "@quadrant-reign/game-core": "*",

@@ -656,6 +656,7 @@ export const de = {
           'Jeder Reiter hat eine eigene Adresse, z. B. #market für den Markt oder #help/combat für ein Hilfe-Thema. Auch einzelne Berichte (#reports/…) und Versionen der Neuigkeiten (#news/…) haben eine. Lesezeichen und Links führen direkt dorthin, die Zurück-Taste des Browsers wechselt zum vorigen Reiter.',
           'Kommst du nach einigen Ticks zurück, fasst „Während du weg warst“ über dem Reiter zusammen, was passiert ist: Angriffe, Spionage, fertige Aufträge, Platz und Punkte – mit Links zu den Berichten. Läuft das Spiel in einem Tab im Hintergrund, zeigt der Tab-Titel die Zahl neuer Angriffe und Spionagefälle, z. B. „(2) Quadrant Reign“.',
           'Bei wichtigen Ereignissen – Angriff, Kampfbericht, Spionage, Auftrag, Markt, Direktnachricht – erscheint unten ein kurzer Hinweis. Im Menü unter „Einstellungen“ legst du je Ereignis fest, ob Text und Ton kommen, und stellst die Lautstärke ein.',
+          'Du kannst das Spiel als App installieren: im Browser-Menü über „App installieren“ bzw. auf dem iPhone über „Teilen → Zum Home-Bildschirm“. Einmal geladen, läuft das Einzelspiel dann auch ohne Internet; Online-Partien brauchen weiterhin eine Verbindung.',
           'Mit „Feedback“ oben in der Leiste schickst du Fehler, Ideen oder Balancing-Hinweise direkt an die Entwickler – auch aus dem Einzelspiel. Mitgeschickt werden nur Version, Spielmodus, Sprache, Tick, Rasse, Reiter und Bildschirmbreite; der Dialog zeigt sie vorher an.',
         ],
       },
@@ -1372,6 +1373,13 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.57.2': {
+        title: 'Als App installieren',
+        items: [
+          added('Quadrant Reign lässt sich als App installieren – am Rechner über das Browser-Menü, auf dem Smartphone über „Zum Home-Bildschirm“. Mit eigenem Symbol und einer Leistenfarbe passend zum Theme.'),
+          added('Einmal geöffnet, läuft das Einzelspiel auch ohne Internetverbindung.'),
+        ],
+      },
       '0.57.1': {
         title: 'Hinweise mit Text und Ton',
         items: [

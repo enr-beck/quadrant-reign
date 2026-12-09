@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { browserStorage } from './game/useGame';
 import { loadSettings, saveSettings, type Settings } from './settings';
-import { applyTheme } from './theme/themes';
+import { applyTheme, THEMES } from './theme/themes';
 
 function preferredLanguages(): readonly string[] {
   return typeof navigator === 'undefined' ? [] : navigator.languages ?? [navigator.language];
@@ -17,6 +17,8 @@ export function applySettings(settings: Settings): void {
   const root = document.documentElement;
   root.lang = settings.language;
   applyTheme(root, settings.theme);
+  // Farbe der Browser- bzw. App-Leiste (installierte App, Mobilbrowser) passend zum Theme
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEMES[settings.theme].vars['bg-top']);
 }
 
 export function useSettings(): [Settings, (s: Settings) => void] {

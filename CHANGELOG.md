@@ -4,6 +4,12 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.57.2] - 2026-12-09
+
+### Added
+- **Installable app (PWA)**: web app manifest (`public/manifest.webmanifest`, relative `start_url`/`scope` for any sub path), own app icon (SVG plus 192/512/180 px PNGs rendered with `npm run icons -w apps/web`), favicon and `theme-color`, which follows the selected theme.
+- **Service worker** generated at build time (`build/serviceWorker.ts`, `sw.js` with the list of built files and the build id in the cache name): pages network first with the cached app as offline fallback, other files cache first (`ignoreVary`, because `Vary: Origin` would otherwise miss module scripts), `version.json` always from the network so the update notice keeps working, old caches removed on activation. Registered only in production builds. The single-player game now loads and runs offline once it has been opened. Client only.
+
 ## [0.57.1] - 2026-12-09
 
 ### Added

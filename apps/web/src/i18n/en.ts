@@ -613,6 +613,7 @@ export const en: Messages = {
           'Every tab has its own address, for example #market for the market or #help/combat for a help topic. Single reports (#reports/…) and news versions (#news/…) have one too. Bookmarks and links lead straight there, and the browser back button returns to the previous tab.',
           'When you come back after a few ticks, "While you were away" sums up above the tab what happened: attacks, espionage, finished orders, rank and points – with links to the reports. While the game runs in a background tab, the tab title shows the number of new attacks and spy incidents, for example "(2) Quadrant Reign".',
           'Important events – attack, battle report, espionage, mission, market, direct message – show a short notification at the bottom. In the menu under “Settings” you choose text and sound per event and set the volume.',
+          'You can install the game as an app: via “Install app” in the browser menu, or on the iPhone via “Share → Add to Home Screen”. Once loaded, the single-player game then also runs without internet; online games still need a connection.',
           'With "Feedback" in the top bar you send bugs, ideas or balance notes straight to the developers – from single-player too. Only version, game mode, language, tick, race, tab and screen width are sent along; the dialog shows them first.',
         ],
       },
@@ -1329,6 +1330,13 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.57.2': {
+        title: 'Install as an app',
+        items: [
+          added('Quadrant Reign can be installed as an app – on a computer via the browser menu, on a phone via “Add to Home Screen”. With its own icon and a title bar colour matching the theme.'),
+          added('Once opened, the single-player game also runs without an internet connection.'),
+        ],
+      },
       '0.57.1': {
         title: 'Notifications with text and sound',
         items: [
