@@ -403,6 +403,7 @@ export const en: Messages = {
       reports: 'Reports',
       chat: 'Chat',
       account: 'Account',
+      settings: 'Settings',
       admin: 'Admin',
     },
     tabsLabel: 'Views',
@@ -455,6 +456,47 @@ export const en: Messages = {
       imperial: 'Imperial Red/Gold',
       light: 'Light',
     },
+  },
+
+  notify: {
+    regionLabel: 'Notifications',
+    kinds: {
+      attacked: 'Attack on you',
+      combat: 'Battle',
+      espionage: 'Espionage',
+      construction: 'Completed',
+      missions: 'Mission',
+      market: 'Market',
+      messages: 'Direct message',
+    },
+    kindHints: {
+      attacked: 'Attacks on your home sector and noticed espionage',
+      combat: 'Result of your own attacks',
+      espionage: 'Reports of your spy missions',
+      construction: 'Facilities, ships, research and quadrants completed',
+      missions: 'Mission completed or new',
+      market: 'Offer traded or expired',
+      messages: 'New private message in the chat (online)',
+    },
+    many: (n: N, kind: string, latest: string) => `${n} notifications (${kind}), latest: ${latest}`,
+    message: (name: string, text: string) => `${name}: ${text}`,
+    messages: (n: N, name: string, text: string) => `${n} new messages, latest from ${name}: ${text}`,
+    openReport: 'Report',
+    openChat: 'Open chat',
+    dismiss: 'Close notification',
+    settingsTitle: 'Notifications',
+    settingsIntro: 'For important events a short notification appears at the bottom, with sound if you like. Several events of the same kind in one tick are combined. The settings apply to this browser.',
+    kindHeader: 'Event',
+    textHeader: 'Text',
+    soundHeader: 'Sound',
+    textFor: (kind: string) => `Text for: ${kind}`,
+    soundFor: (kind: string) => `Sound for: ${kind}`,
+    muted: 'Mute all sounds',
+    on: 'On',
+    off: 'Off',
+    volume: 'Volume',
+    testSound: 'Test sound',
+    browserHint: 'Browsers only play sounds after you have clicked or tapped the page once. Notifications only appear while the game is open.',
   },
 
   status: {
@@ -570,6 +612,7 @@ export const en: Messages = {
           'In a local game you trigger ticks with "Next tick" or turn on auto tick. Online, ticks run on the server.',
           'Every tab has its own address, for example #market for the market or #help/combat for a help topic. Single reports (#reports/…) and news versions (#news/…) have one too. Bookmarks and links lead straight there, and the browser back button returns to the previous tab.',
           'When you come back after a few ticks, "While you were away" sums up above the tab what happened: attacks, espionage, finished orders, rank and points – with links to the reports. While the game runs in a background tab, the tab title shows the number of new attacks and spy incidents, for example "(2) Quadrant Reign".',
+          'Important events – attack, battle report, espionage, mission, market, direct message – show a short notification at the bottom. In the menu under “Settings” you choose text and sound per event and set the volume.',
           'With "Feedback" in the top bar you send bugs, ideas or balance notes straight to the developers – from single-player too. Only version, game mode, language, tick, race, tab and screen width are sent along; the dialog shows them first.',
         ],
       },
@@ -1286,6 +1329,13 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.57.1': {
+        title: 'Notifications with text and sound',
+        items: [
+          added('Attacks, battle reports, espionage, missions, market trades and direct messages show a short notification at the bottom, with sound if you like. Several events in one tick are combined.'),
+          added('New “Settings” view in the menu: text and sound on or off per event, volume and “Mute all sounds”.'),
+        ],
+      },
       '0.57.0': {
         title: 'Values and formulas explained',
         items: [

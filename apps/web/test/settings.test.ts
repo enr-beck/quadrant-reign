@@ -1,6 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { loadSettings, saveSettings, SETTINGS_KEY } from '../src/settings';
+import { DEFAULT_NOTIFICATIONS } from '../src/game/notifications';
+
+const notifications = DEFAULT_NOTIFICATIONS;
 import { applyTheme, THEME_IDS, THEME_VARIABLES, THEMES } from '../src/theme/themes';
 import type { StorageLike } from '../src/game/persistence';
 
@@ -15,22 +18,22 @@ function memoryStorage(): StorageLike {
 
 describe('Einstellungen', () => {
   it('ohne gespeicherte Werte: Browsersprache und Standard-Theme', () => {
-    expect(loadSettings(memoryStorage(), ['de-DE'])).toEqual({ language: 'de', theme: 'blue' });
-    expect(loadSettings(null, ['es'])).toEqual({ language: 'en', theme: 'blue' });
+    expect(loadSettings(memoryStorage(), ['de-DE'])).toEqual({ language: 'de', theme: 'blue', notifications });
+    expect(loadSettings(null, ['es'])).toEqual({ language: 'en', theme: 'blue', notifications });
   });
 
   it('gespeicherte Werte haben Vorrang vor der Browsersprache', () => {
     const storage = memoryStorage();
-    saveSettings(storage, { language: 'en', theme: 'terminal' });
-    expect(loadSettings(storage, ['de'])).toEqual({ language: 'en', theme: 'terminal' });
+    saveSettings(storage, { language: 'en', theme: 'terminal', notifications });
+    expect(loadSettings(storage, ['de'])).toEqual({ language: 'en', theme: 'terminal', notifications });
   });
 
   it('ungültige oder defekte Werte fallen auf Standardwerte zurück', () => {
     const storage = memoryStorage();
     storage.setItem(SETTINGS_KEY, JSON.stringify({ language: 'fr', theme: 'pink' }));
-    expect(loadSettings(storage, ['de'])).toEqual({ language: 'de', theme: 'blue' });
+    expect(loadSettings(storage, ['de'])).toEqual({ language: 'de', theme: 'blue', notifications });
     storage.setItem(SETTINGS_KEY, '{kaputt');
-    expect(loadSettings(storage, ['en'])).toEqual({ language: 'en', theme: 'blue' });
+    expect(loadSettings(storage, ['en'])).toEqual({ language: 'en', theme: 'blue', notifications });
   });
 });
 

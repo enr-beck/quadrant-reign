@@ -18,6 +18,7 @@ const GROUP_OF: Record<string, string> = {
   Hilfe: 'Info',
   Neuigkeiten: 'Info',
   Konto: 'Menü',
+  Einstellungen: 'Menü',
   Admin: 'Menü',
   // Englische Oberfläche
   Galaxy: 'Military',

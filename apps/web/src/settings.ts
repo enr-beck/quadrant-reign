@@ -1,6 +1,7 @@
 /**
- * Anzeige-Einstellungen (Sprache, Theme) – unabhängig vom Spielstand gespeichert.
+ * Anzeige-Einstellungen (Sprache, Theme, Benachrichtigungen) – unabhängig vom Spielstand gespeichert.
  */
+import { parseNotificationSettings, type NotificationSettings } from './game/notifications';
 import type { StorageLike } from './game/persistence';
 import { detectLanguage, isLanguage, type Language } from './i18n/i18n';
 import { DEFAULT_THEME, isThemeId, type ThemeId } from './theme/themes';
@@ -10,6 +11,7 @@ export const SETTINGS_KEY = 'quadrant-reign.settings';
 export interface Settings {
   language: Language;
   theme: ThemeId;
+  notifications: NotificationSettings;
 }
 
 /** Gespeicherte Einstellungen; fehlende oder ungültige Werte → Browsersprache bzw. Standard-Theme. */
@@ -25,6 +27,7 @@ export function loadSettings(storage: StorageLike | null, preferredLanguages: re
   return {
     language: isLanguage(stored.language) ? stored.language : detectLanguage(preferredLanguages),
     theme: isThemeId(stored.theme) ? stored.theme : DEFAULT_THEME,
+    notifications: parseNotificationSettings(stored.notifications),
   };
 }
 

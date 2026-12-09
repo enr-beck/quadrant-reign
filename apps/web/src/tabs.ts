@@ -1,5 +1,5 @@
 /** Reiter des Spiels in der angezeigten Reihenfolge. */
-export const TAB_IDS = ['overview', 'quadrants', 'shipyard', 'research', 'market', 'galaxy', 'calculator', 'ranking', 'reports', 'chat', 'help', 'news', 'account', 'admin'] as const;
+export const TAB_IDS = ['overview', 'quadrants', 'shipyard', 'research', 'market', 'galaxy', 'calculator', 'ranking', 'reports', 'chat', 'help', 'news', 'settings', 'account', 'admin'] as const;
 
 /** Reiter, die es nur in Online-Partien gibt */
 export const ONLINE_ONLY_TABS: readonly TabId[] = ['chat', 'account', 'admin'];
@@ -29,7 +29,7 @@ export const TAB_GROUPS: readonly TabGroup[] = [
 ];
 
 /** Reiter ohne Gruppe: sie stehen im Menü rechts (bei Sprache, Theme und Partie verlassen). */
-export const MENU_TABS: readonly TabId[] = ['account', 'admin'];
+export const MENU_TABS: readonly TabId[] = ['settings', 'account', 'admin'];
 
 /** Gruppe eines Reiters; null für Reiter im Menü. */
 export function tabGroupOf(tab: TabId): TabGroupId | null {

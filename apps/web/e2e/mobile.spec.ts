@@ -307,6 +307,22 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await page.locator('#help-formulas').screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-66-formeln.png` });
     });
 
+    test('Hinweis und Einstellungen passen auf den Bildschirm', async ({ page }) => {
+      await loadSession(page, fleetSession().session);
+      const battle = page.getByRole('status', { name: 'Hinweise' }).locator('.toast', { hasText: 'Kampf' });
+      for (let i = 0; i < 20 && !(await battle.isVisible()); i++) await page.getByRole('button', { name: /Nächster Tick/ }).tap();
+      await expect(battle).toBeVisible();
+      await expectMobileLayout(page, width, 'Hinweis zum Kampf');
+      await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-67-hinweis.png` });
+      await battle.getByRole('button', { name: 'Hinweis schließen' }).tap();
+      await openMenu(page, 'tap');
+      await openTab(page, 'Einstellungen', 'tap');
+      await expect(page.getByRole('button', { name: 'Ton bei: Angriff auf dich' })).toHaveAttribute('aria-pressed', 'true');
+      await expect(page.locator('td[data-label="Ton"]').first()).toBeVisible();
+      await expectMobileLayout(page, width, 'Einstellungen');
+      await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-68-einstellungen.png`);
+    });
+
     test('Markt mit Angebotslisten passt auf den Bildschirm', async ({ page }) => {
       await loadSession(page, marketSession());
       await openTab(page, 'Markt', 'tap');

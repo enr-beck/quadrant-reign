@@ -496,6 +496,34 @@ test('Werft erklärt effektive Schiffswerte, Hilfe zeigt Formeln und eigene Daue
   await formulas.screenshot({ path: 'e2e-screenshots/66-formeln.png' });
 });
 
+test('Benachrichtigungen: Hinweis zum Kampf, Bericht öffnen, Einstellungen', async ({ page }) => {
+  const { session } = fleetSession();
+  await loadSession(page, session);
+  const toasts = page.getByRole('status', { name: 'Hinweise' });
+  const battle = toasts.locator('.toast', { hasText: 'Kampf' });
+  // Die Flotte ist unterwegs: Ticks auslösen, bis der Kampf gemeldet wird
+  for (let i = 0; i < 20 && !(await battle.isVisible()); i++) await page.getByRole('button', { name: /Nächster Tick/ }).click();
+  await expect(battle).toBeVisible();
+  await page.screenshot({ path: 'e2e-screenshots/67-hinweis.png' });
+  await battle.getByRole('button', { name: 'Bericht' }).click();
+  await expect(tab(page, 'Berichte')).toHaveAttribute('aria-current', 'page');
+  await expect(battle).toHaveCount(0);
+
+  // Einstellungen: Text für Kämpfe aus, Fertigmeldungen an – bleibt nach dem Neuladen
+  await openMenu(page);
+  await openTab(page, 'Einstellungen');
+  const kampf = page.getByRole('button', { name: 'Text bei: Kampf', exact: true });
+  await expect(kampf).toHaveAttribute('aria-pressed', 'true');
+  await kampf.click();
+  await page.getByRole('button', { name: 'Text bei: Fertig' }).click();
+  await page.getByRole('button', { name: 'Alle Töne stumm' }).click();
+  await expect(page.getByRole('button', { name: 'Ton testen' })).toBeDisabled();
+  await page.screenshot({ path: 'e2e-screenshots/68-einstellungen.png', fullPage: true });
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Text bei: Kampf', exact: true })).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByRole('button', { name: 'Text bei: Fertig' })).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('Hilfe: Themen und Suche', async ({ page }) => {
   await startGame(page);
   await openTab(page, 'Hilfe');

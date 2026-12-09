@@ -1,0 +1,71 @@
+/**
+ * Hinweise zu neuen Ereignissen (0.57.1): vergleicht die Spielersicht mit dem zuletzt gesehenen Stand, fasst neue
+ * Ereignisse und Direktnachrichten je Art zusammen, zeigt sie als Toast und spielt den passenden Ton.
+ * Beim Laden einer Partie gilt alles Vorhandene als gesehen – Vergangenes zeigt die Rückkehr-Zusammenfassung.
+ */
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { awayGameKey } from './away';
+import { collectNotifications, soundFor, type NotificationGroup, type NotificationSettings } from './notifications';
+import { playTone } from './sound';
+import type { GameApi } from './useGame';
+
+export interface Toast extends NotificationGroup {
+  id: number;
+  /** Zeitpunkt des Erscheinens (ms), damit neue Hinweise die Uhr der älteren nicht neu starten */
+  shownAt: number;
+}
+
+/** So lange bleibt ein Hinweis stehen (ms); Angriffe länger. */
+const TOAST_MS = 8_000;
+const ATTACK_TOAST_MS = 15_000;
+/** Höchstens so viele Hinweise gleichzeitig, ältere fallen weg. */
+const MAX_TOASTS = 4;
+
+export function useNotifications(game: GameApi | null, settings: NotificationSettings, chatOpen: boolean) {
+  const [toasts, setToasts] = useState<Toast[]>([]);
+  const seen = useRef<{ key: string; eventId: number; chatId: number } | null>(null);
+  const nextId = useRef(1);
+  const settingsRef = useRef(settings);
+  settingsRef.current = settings;
+
+  const view = game?.view ?? null;
+  const messages = game?.online?.chat.messages;
+  const key = game && view ? awayGameKey(game.online, view.playerId) : null;
+
+  useEffect(() => {
+    if (!view || key === null) {
+      seen.current = null;
+      return;
+    }
+    const latestEvent = view.events.reduce((max, e) => Math.max(max, e.id), 0);
+    const latestChat = (messages ?? []).reduce((max, msg) => Math.max(max, msg.id), 0);
+    const last = seen.current;
+    seen.current = { key, eventId: latestEvent, chatId: latestChat };
+    if (!last || last.key !== key) return;
+
+    const events = view.events.filter((e) => e.id > last.eventId);
+    // Im offenen Chat sieht man neue Nachrichten ohnehin
+    const fresh = chatOpen ? [] : (messages ?? []).filter((msg) => msg.id > last.chatId);
+    if (events.length === 0 && fresh.length === 0) return;
+    const s = settingsRef.current;
+    const groups = collectNotifications(events, fresh, view.playerId, s);
+    const tone = soundFor(groups, s);
+    if (tone) playTone(tone, s.volume);
+    const shown = groups.filter((g) => s.kinds[g.kind].text).map((g) => ({ ...g, id: nextId.current++, shownAt: Date.now() }));
+    if (shown.length > 0) setToasts((list) => [...list, ...shown].slice(-MAX_TOASTS));
+  }, [view, messages, key, chatOpen]);
+
+  const dismiss = useCallback((id: number) => setToasts((list) => list.filter((t) => t.id !== id)), []);
+
+  // Jeder Hinweis verschwindet nach seiner Zeit von selbst
+  useEffect(() => {
+    if (toasts.length === 0) return;
+    const now = Date.now();
+    const timers = toasts.map((t) =>
+      window.setTimeout(() => dismiss(t.id), Math.max(0, (t.kind === 'attacked' ? ATTACK_TOAST_MS : TOAST_MS) - (now - t.shownAt))),
+    );
+    return () => timers.forEach((id) => window.clearTimeout(id));
+  }, [toasts, dismiss]);
+
+  return { toasts, dismiss };
+}

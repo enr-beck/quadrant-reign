@@ -4,6 +4,12 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.57.1] - 2026-12-09
+
+### Added
+- **Text and sound notifications**: a short notification (toast, `aria-live`) for new events – attacks on you and noticed espionage, own battle results, spy reports, completed construction/research, missions, market fills and expiries, direct messages (online; not while the chat is open). Several events of one kind per tick are combined into one notification with a count and the latest event; "Report" opens the report, "Open chat" the chat. Classification and grouping in `apps/web/src/game/notifications.ts` (unit tests), sounds generated with Web Audio (`sound.ts`), no audio files. On loading a game everything present counts as seen.
+- **Settings view** in the menu: text and sound on/off per kind, volume, mute all, test sound. Stored with language and theme in `localStorage`. Defaults: text for everything except completions, sound for attacks and direct messages. Client only.
+
 ## [0.57.0] - 2026-12-09
 
 ### Added

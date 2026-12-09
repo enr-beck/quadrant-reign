@@ -32,6 +32,10 @@ die Hilfe nennt Formeln nur verstreut und ohne die eigenen aktuellen Werte.
 - 2026-12-09: Phase angelegt und umgesetzt. Typecheck grün, Unit-Tests 615 (game-core) + 173 (server) + 246 (web) grün,
   Web-Build ok. Playwright: „Werft erklärt effektive Schiffswerte …“, „Hilfe: Themen und Suche“ (chromium),
   „Effektive Schiffswerte und Formeln …“, „Info-Knöpfe …“ (mobile, iphone) grün.
+- 2026-12-09: 0.57.1 Text- und Tonbenachrichtigungen (nur Client): Hinweise je Ereignisart, Ansicht „Einstellungen“ im Menü,
+  Töne per Web Audio. Schalter als Knöpfe mit aria-pressed (native Checkboxen verletzen die Smartphone-Regeln).
+  Unit-Tests (notifications, settings) grün; Playwright „Benachrichtigungen …“ (chromium), „Hinweis und Einstellungen …“,
+  „alle Ansichten …“ (mobile, iphone), routes/settings (chromium) grün.
 
 ## Offene Punkte
-- Danach als Patches derselben Phase: Text- und Tonbenachrichtigungen (0.57.1), PWA (0.57.2).
+- 0.57.2: PWA.

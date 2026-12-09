@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { browserStorage } from './game/useGame';
 import { loadSettings, saveSettings, type Settings } from './settings';
 import { applyTheme } from './theme/themes';
@@ -30,4 +30,13 @@ export function useSettings(): [Settings, (s: Settings) => void] {
 
   const setSettings = useCallback((s: Settings) => setSettingsState(s), []);
   return [settings, setSettings];
+}
+
+/** Einstellungen und Setter für Ansichten tief im Baum (z. B. Benachrichtigungen in der Ansicht „Einstellungen“). */
+export const SettingsContext = createContext<{ settings: Settings; setSettings: (s: Settings) => void } | null>(null);
+
+export function useSettingsContext() {
+  const ctx = useContext(SettingsContext);
+  if (!ctx) throw new Error('useSettingsContext: kein SettingsContext');
+  return ctx;
 }

@@ -16,6 +16,7 @@ import type {
   SpyMission,
   TradeSide,
 } from '@quadrant-reign/game-core';
+import type { NotifyKind } from '../game/notifications';
 import type { OnlineError } from '../game/online';
 import type { ThemeId } from '../theme/themes';
 import { added, changed, fixed, type NewsKind } from './newsItems';
@@ -444,6 +445,7 @@ export const de = {
       reports: 'Berichte',
       chat: 'Chat',
       account: 'Konto',
+      settings: 'Einstellungen',
       admin: 'Admin',
     },
     tabsLabel: 'Ansichten',
@@ -497,6 +499,47 @@ export const de = {
       imperial: 'Imperial Rot/Gold',
       light: 'Hell',
     } satisfies Record<ThemeId, string>,
+  },
+
+  notify: {
+    regionLabel: 'Hinweise',
+    kinds: {
+      attacked: 'Angriff auf dich',
+      combat: 'Kampf',
+      espionage: 'Spionage',
+      construction: 'Fertig',
+      missions: 'Auftrag',
+      market: 'Markt',
+      messages: 'Direktnachricht',
+    } satisfies Record<NotifyKind, string>,
+    kindHints: {
+      attacked: 'Angriffe auf deinen Heimatsektor und bemerkte Spionage',
+      combat: 'Ergebnis deiner eigenen Angriffe',
+      espionage: 'Berichte deiner Spionagemissionen',
+      construction: 'Einrichtungen, Schiffe, Forschung und Quadranten fertig',
+      missions: 'Auftrag erfüllt oder neu',
+      market: 'Angebot gehandelt oder abgelaufen',
+      messages: 'Neue private Nachricht im Chat (online)',
+    } satisfies Record<NotifyKind, string>,
+    many: (n: N, kind: string, latest: string) => `${n} Meldungen (${kind}), zuletzt: ${latest}`,
+    message: (name: string, text: string) => `${name}: ${text}`,
+    messages: (n: N, name: string, text: string) => `${n} neue Nachrichten, zuletzt ${name}: ${text}`,
+    openReport: 'Bericht',
+    openChat: 'Zum Chat',
+    dismiss: 'Hinweis schließen',
+    settingsTitle: 'Benachrichtigungen',
+    settingsIntro: 'Bei wichtigen Ereignissen erscheint unten ein kurzer Hinweis, auf Wunsch mit Ton. Mehrere Ereignisse derselben Art in einem Tick werden zusammengefasst. Die Einstellungen gelten für diesen Browser.',
+    kindHeader: 'Ereignis',
+    textHeader: 'Text',
+    soundHeader: 'Ton',
+    textFor: (kind: string) => `Text bei: ${kind}`,
+    soundFor: (kind: string) => `Ton bei: ${kind}`,
+    muted: 'Alle Töne stumm',
+    on: 'An',
+    off: 'Aus',
+    volume: 'Lautstärke',
+    testSound: 'Ton testen',
+    browserHint: 'Browser spielen Töne erst ab, nachdem du einmal auf die Seite geklickt oder getippt hast. Hinweise erscheinen nur, solange das Spiel geöffnet ist.',
   },
 
   status: {
@@ -612,6 +655,7 @@ export const de = {
           'Im Einzelspiel löst du Ticks mit „Nächster Tick“ aus oder schaltest den Auto-Tick ein. Online laufen die Ticks auf dem Server.',
           'Jeder Reiter hat eine eigene Adresse, z. B. #market für den Markt oder #help/combat für ein Hilfe-Thema. Auch einzelne Berichte (#reports/…) und Versionen der Neuigkeiten (#news/…) haben eine. Lesezeichen und Links führen direkt dorthin, die Zurück-Taste des Browsers wechselt zum vorigen Reiter.',
           'Kommst du nach einigen Ticks zurück, fasst „Während du weg warst“ über dem Reiter zusammen, was passiert ist: Angriffe, Spionage, fertige Aufträge, Platz und Punkte – mit Links zu den Berichten. Läuft das Spiel in einem Tab im Hintergrund, zeigt der Tab-Titel die Zahl neuer Angriffe und Spionagefälle, z. B. „(2) Quadrant Reign“.',
+          'Bei wichtigen Ereignissen – Angriff, Kampfbericht, Spionage, Auftrag, Markt, Direktnachricht – erscheint unten ein kurzer Hinweis. Im Menü unter „Einstellungen“ legst du je Ereignis fest, ob Text und Ton kommen, und stellst die Lautstärke ein.',
           'Mit „Feedback“ oben in der Leiste schickst du Fehler, Ideen oder Balancing-Hinweise direkt an die Entwickler – auch aus dem Einzelspiel. Mitgeschickt werden nur Version, Spielmodus, Sprache, Tick, Rasse, Reiter und Bildschirmbreite; der Dialog zeigt sie vorher an.',
         ],
       },
@@ -1328,6 +1372,13 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.57.1': {
+        title: 'Hinweise mit Text und Ton',
+        items: [
+          added('Bei Angriffen, Kampfberichten, Spionage, Aufträgen, Markthandel und Direktnachrichten erscheint unten ein kurzer Hinweis, auf Wunsch mit Ton. Mehrere Ereignisse eines Ticks werden zusammengefasst.'),
+          added('Neue Ansicht „Einstellungen“ im Menü: je Ereignis Text und Ton an oder aus, Lautstärke und „Alle Töne stumm“.'),
+        ],
+      },
       '0.57.0': {
         title: 'Werte und Formeln erklärt',
         items: [

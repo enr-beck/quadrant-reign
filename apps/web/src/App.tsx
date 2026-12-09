@@ -19,7 +19,10 @@ import { createI18n } from './i18n/i18n';
 import { hasUnseenNews, LATEST_VERSION, loadSeenVersion, markNewsSeen } from './news';
 import { routeHash, useRoute } from './route';
 import { CURRENT_BUILD, useUpdateCheck } from './update';
-import { useSettings } from './useSettings';
+import { SettingsContext, useSettings, useSettingsContext } from './useSettings';
+import { Toasts } from './components/Toasts';
+import { useNotifications } from './game/useNotifications';
+import { SettingsView } from './views/Settings';
 import { ACCOUNT_ONLY_TABS, ADMIN_ONLY_TABS, MENU_TABS, ONLINE_ONLY_TABS, TAB_GROUPS, TAB_IDS, tabGroupOf, type Navigate, type TabGroupId, type TabId } from './tabs';
 import { Account } from './views/Account';
 import { Calculator } from './views/Calculator';
@@ -57,6 +60,7 @@ const VIEWS: Record<TabId, ViewComponent> = {
   news: News,
   chat: Chat,
   account: Account,
+  settings: SettingsView,
   admin: Admin,
 };
 const TABS = TAB_IDS.map((id) => ({ id, View: VIEWS[id] }));
@@ -73,10 +77,13 @@ export function App() {
   const [settings, setSettings] = useSettings();
   const i18n = useMemo(() => createI18n(settings.language), [settings.language]);
   const { update, dismiss } = useUpdateCheck();
+  const settingsContext = useMemo(() => ({ settings, setSettings }), [settings, setSettings]);
   return (
     <I18nContext.Provider value={i18n}>
-      {update && <UpdateBanner update={update} onDismiss={dismiss} />}
-      <Game settingsMenu={<SettingsMenu settings={settings} onChange={setSettings} />} />
+      <SettingsContext.Provider value={settingsContext}>
+        {update && <UpdateBanner update={update} onDismiss={dismiss} />}
+        <Game settingsMenu={<SettingsMenu settings={settings} onChange={setSettings} />} />
+      </SettingsContext.Provider>
     </I18nContext.Provider>
   );
 }
@@ -103,6 +110,8 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
   const game = online.game ?? (online.state.phase === 'connecting' ? null : local.game);
   const away = useAway(game);
   const hostile = useHostileNotice(game);
+  const { settings } = useSettingsContext();
+  const notifications = useNotifications(game, settings.notifications, route.kind === 'tab' && route.tab === 'chat');
   // Zuletzt offener Reiter je Gruppe: ein Klick auf die Gruppe führt dorthin zurück
   const [lastTab, setLastTab] = useState<Partial<Record<TabGroupId, TabId>>>({});
   useEffect(() => {
@@ -418,6 +427,7 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
         )}
         <View game={game} navigate={navigate} sub={current === tab ? sub : undefined} />
       </main>
+      <Toasts toasts={notifications.toasts} view={game.view} navigate={navigate} onDismiss={notifications.dismiss} />
     </div>
   );
 }

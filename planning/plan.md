@@ -666,7 +666,7 @@ Drei Spieler, darunter ein neuer. Punkte, die schon im Backlog stehen, sind dort
   - Kyrillische Schrift in der Monospace-Schrift.
   - Längere Texte im Smartphone-Layout.
   - Meldungen des Servers (Gründe) kommen schon als Codes und sind damit sprachunabhängig.
-- [ ] **Text- und Tonbenachrichtigungen zu Ereignissen:** Bei wichtigen Ereignissen im Spiel erscheint ein kurzer Hinweis (Toast) mit Text, wahlweise mit Ton. Beispiele: Angriff auf dich, Kampfbericht, bemerkte Spionage, fertiger Bau oder fertige Forschung, Auftrag erfüllt oder neu, Markt-Handel, Direktnachricht.
+- [x] **Text- und Tonbenachrichtigungen zu Ereignissen** → umgesetzt in 0.57.1 (Ansicht „Einstellungen“ im Menü): Bei wichtigen Ereignissen im Spiel erscheint ein kurzer Hinweis (Toast) mit Text, wahlweise mit Ton. Beispiele: Angriff auf dich, Kampfbericht, bemerkte Spionage, fertiger Bau oder fertige Forschung, Auftrag erfüllt oder neu, Markt-Handel, Direktnachricht.
   - **Einstellungen im Menü:** je Ereignisart Text an/aus und Ton an/aus, dazu Lautstärke und „alles stumm“. Gespeichert in `localStorage`.
   - **Nur Client:** Grundlage sind die vorhandenen Ereignisse (`GameEvent`) der Spielersicht, also nur `apps/web` und eine Patch-Version. Texte in `de.ts`/`en.ts`, Farben über Theme-Variablen.
   - **Töne:** eigene oder frei lizenzierte Klangdateien oder per Web Audio erzeugt. Browser spielen Ton erst nach einer Nutzeraktion ab (Autoplay-Sperre).
