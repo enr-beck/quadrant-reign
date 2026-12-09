@@ -3,6 +3,10 @@ import { NEWBIE_PROTECTION_TICKS } from '@quadrant-reign/game-core';
 import { fleetSession, hangarSession, loadSession, marketSession, reconSession, repelledSpySession, siegeSession } from './fixtures';
 import { group, nav, openMenu, openTab, tab } from './nav';
 
+// Rein lokale Tests (eigene Seite, eigener localStorage, kein Server): parallel auf alle Worker verteilen.
+// Sonst liefe die ganze Datei in einem Worker und bestimmte die Dauer des Chromium-Jobs in CI.
+test.describe.configure({ mode: 'parallel' });
+
 /** Startet ein neues Spiel mit festem Seed (reproduzierbar). */
 async function startGame(page: Page, race = 'Drakoniden', seed = '7') {
   await page.goto('/');
