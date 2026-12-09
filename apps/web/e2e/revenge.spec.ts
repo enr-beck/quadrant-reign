@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './test';
+
 import { REVENGE_TICKS } from '@quadrant-reign/game-core';
 import { attackedSession, loadSession } from './fixtures';
 import { openTab } from './nav';

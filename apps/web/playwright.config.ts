@@ -9,7 +9,7 @@ export const GAME_SERVER_TICK_SECONDS = 2;
 /** Zweiter Spielserver für die Admin-Tests: jedes beitretende Imperium ist dort Admin */
 export const ADMIN_SERVER_PORT = 8789;
 /** Tick des Admin-Testservers; admin.spec.ts rechnet mit demselben Wert (ADMIN_TICK_MS) */
-const ADMIN_SERVER_TICK_SECONDS = 10;
+const ADMIN_SERVER_TICK_SECONDS = 5;
 /** So viele Imperien passen auf den Admin-Testserver; alle haben dort Admin-Rechte */
 const ADMIN_SERVER_PLAYERS = 32;
 const ADMIN_EMPIRES = Array.from({ length: ADMIN_SERVER_PLAYERS }, (_, i) => `empire-${String(i + 4).padStart(2, '0')}`).join(',');

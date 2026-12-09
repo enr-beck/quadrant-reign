@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { expect, test, type Browser, type Page } from '@playwright/test';
+import { expect, test } from './test';
+import type { Browser, Page } from '@playwright/test';
 import { E2E_PASSWORD, registerOnline, uniqueUsername } from './online-helpers';
 import { group, openMenu, openTab, tab } from './nav';
 

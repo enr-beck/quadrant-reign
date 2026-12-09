@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from './test';
+import type { Page } from '@playwright/test';
 import { attackedSession, attackedSessionWithProgress, loadSession, REWOUND_SEEN_MARKER, UNSEEN_HOSTILE_MARKER } from './fixtures';
 import { registerOnline } from './online-helpers';
 import { adminSection, group, openMenu, openTab, tab } from './nav';

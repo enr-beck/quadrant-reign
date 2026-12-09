@@ -1,6 +1,7 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from './test';
+import type { Page } from '@playwright/test';
 import { E2E_PASSWORD, registerOnline } from './online-helpers';
-import { attackedSession, fleetSession, hangarSession, loadSession, missionSession, UNSEEN_HOSTILE_MARKER, marketSession, reconSession, repelledSpySession, researchSlotsSession, researchTreeSession, REWOUND_SEEN_MARKER, siegeSession, unprotectedSession } from './fixtures';
+import { attackedSession, fleetArrivingSession, fleetSession, hangarSession, loadSession, missionSession, UNSEEN_HOSTILE_MARKER, marketSession, reconSession, repelledSpySession, researchSlotsSession, researchTreeSession, REWOUND_SEEN_MARKER, siegeSession, unprotectedSession } from './fixtures';
 import { adminSection, group, openMenu, openTab, tab } from './nav';
 
 /**
@@ -308,9 +309,9 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
     });
 
     test('Hinweis und Einstellungen passen auf den Bildschirm', async ({ page }) => {
-      await loadSession(page, fleetSession().session);
+      await loadSession(page, fleetArrivingSession().session);
       const battle = page.getByRole('status', { name: 'Hinweise' }).locator('.toast', { hasText: 'Kampf' });
-      for (let i = 0; i < 20 && !(await battle.isVisible()); i++) await page.getByRole('button', { name: /Nächster Tick/ }).tap();
+      for (let i = 0; i < 3 && !(await battle.isVisible()); i++) await page.getByRole('button', { name: /Nächster Tick/ }).tap();
       await expect(battle).toBeVisible();
       await expectMobileLayout(page, width, 'Hinweis zum Kampf');
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-67-hinweis.png` });
@@ -500,10 +501,11 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       const doc = page.locator('article.gameplay-doc');
       await expect(doc).toBeVisible();
       // Alle Bilder laden, damit ihre Breite in die Prüfung eingeht
-      for (const img of await doc.locator('img').all()) {
-        await img.scrollIntoViewIfNeeded();
-        await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
-      }
+      // (eager statt lazy: alle laden gleichzeitig, ohne dass der Test zu jedem Bild scrollt)
+      await doc.locator('img').evaluateAll((imgs) => imgs.forEach((img) => ((img as HTMLImageElement).loading = 'eager')));
+      await expect
+        .poll(() => doc.locator('img').evaluateAll((imgs) => imgs.every((img) => (img as HTMLImageElement).complete && (img as HTMLImageElement).naturalWidth > 0)))
+        .toBe(true);
       await expectMobileLayout(page, width, 'Spielanleitung');
       // Ganze Seite ist für WebKit zu hoch (> 32.767 px): Ausschnitt mit den Rassentabellen als Karten
       await doc.getByRole('heading', { name: 'Drakoniden' }).scrollIntoViewIfNeeded();

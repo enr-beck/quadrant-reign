@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from './test';
+import type { Page } from '@playwright/test';
 import { attackedSession, loadSession } from './fixtures';
 import { group, openMenu, openTab, tab } from './nav';
 

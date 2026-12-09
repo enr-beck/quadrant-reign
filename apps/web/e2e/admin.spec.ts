@@ -1,11 +1,12 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from './test';
+import type { Page } from '@playwright/test';
 import { registerOnline } from './online-helpers';
 import { adminSection, group, openMenu, openTab, tab } from './nav';
 
 /** Admin-Testserver (playwright.config.ts): jedes beitretende Imperium ist dort Admin. */
 const ADMIN_SERVER = 'ws://localhost:8789';
 /** Tick des Admin-Testservers (ADMIN_SERVER_TICK_SECONDS in playwright.config.ts) */
-const ADMIN_TICK_MS = 10_000;
+const ADMIN_TICK_MS = 5_000;
 
 const stat = (page: Page, label: string) =>
   page.locator('.stat').filter({ has: page.locator('.label', { hasText: new RegExp('^' + label + '$') }) }).locator('.value');

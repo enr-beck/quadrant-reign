@@ -160,6 +160,19 @@ export function fleetSession() {
 }
 
 /**
+ * Wie fleetSession, die Flotte kommt aber schon im nächsten Tick an: Die Ticks davor rechnet Node,
+ * statt dass der Test bis zu 20-mal auf „Nächster Tick“ tippt.
+ */
+export function fleetArrivingSession() {
+  const fleet = fleetSession();
+  const { session } = fleet;
+  let state = session.state;
+  const ticksLeft = () => state.empires[session.playerId]!.fleets[0]?.ticksLeft ?? 0;
+  while (ticksLeft() > 1) state = advanceTick(state);
+  return { ...fleet, session: { ...session, state } };
+}
+
+/**
  * Spielstand direkt nach dem Anfängerschutz: Die Galaxie zeigt erreichbare Ziele mit Angriffsformular.
  * Spart den Tests, den Schutz im Browser Tick für Tick abzuklicken (96 Klicks, unter WebKit in CI fast eine Minute).
  */
