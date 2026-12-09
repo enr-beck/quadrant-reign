@@ -8,7 +8,8 @@ import { closeMarketTick } from './market';
 import { grantRevenge } from './protection';
 import { completeMissions } from './missions';
 import { resolveSpyMission } from './espionage';
-import { countShips, getCreditsPerTick, getFleetTravelTicks, getTitaniumPerTick } from './modifiers';
+import { countShips, getCreditsPerTick, getFleetTravelTicks, getPioneerQuadrantsPerTick, getTitaniumPerTick } from './modifiers';
+import { floorSafe, tidyFraction } from './math';
 import { isQueueWaitingReason, orderOf, QUEUE_KINDS, queuedOrderAction } from './queues';
 import { getSortedEmpireIds, updateEmpire } from './state';
 import type { Empire, EmpireId, Fleet, GameEventPayload, GameState, ShipCounts } from './types';
@@ -38,6 +39,14 @@ function advanceEmpire(empire: Empire): { empire: Empire; events: GameEventPaylo
     } else {
       annexQueue.push({ ...order, ticksLeft });
     }
+  }
+  // Pioniere erschließen Quadranten (Phase 53); Bruchteile sammeln sich
+  let pioneerProgress = tidyFraction(empire.pioneerProgress + getPioneerQuadrantsPerTick(empire));
+  const pioneered = floorSafe(pioneerProgress);
+  if (pioneered > 0) {
+    quadrants += pioneered;
+    pioneerProgress = tidyFraction(Math.max(0, pioneerProgress - pioneered));
+    events.push({ type: 'QUADRANTS_ARRIVED', count: pioneered, pioneers: true });
   }
 
   // 3. Gebäude
@@ -93,6 +102,7 @@ function advanceEmpire(empire: Empire): { empire: Empire; events: GameEventPaylo
       shipQueue,
       research,
       activeResearch,
+      pioneerProgress,
       spyActions: refillSpyActions({ race: empire.race, research, spyActions: empire.spyActions }),
     },
     events,

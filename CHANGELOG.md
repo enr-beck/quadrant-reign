@@ -4,6 +4,16 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.53.0] - 2026-12-09
+
+### Added
+- **Pioneer program** (phase 53), the colonization research from the reference list: `pioneerProgram` (tier 3, requires economic development 5, max level 10). Pioneers open up `level × 0.1 / (1 + quadrants / PIONEER_HALF_EFFECT_QUADRANTS)` quadrants per tick (500: at 500 quadrants half as many, at 1,500 a quarter). Fractions accumulate in the new `Empire.pioneerProgress`; whole quadrants are added empty right after annexed quadrants arrive, using the research level and quadrant count from the start of the tick. They send `QUADRANTS_ARRIVED` with the new optional `pioneers: true` ("Pioneers opened up n new quadrant(s)"). New `getPioneerQuadrantsPerTick` and `getTicksToNextPioneerQuadrant` in `modifiers.ts`, `tidyFraction` in `math.ts` (also used by the spy action pool).
+- The quadrant view shows the pioneer rate and when the next quadrant arrives; the help explains the formula.
+
+### Changed
+- AI: every research plan ends with the pioneer program. Moving it up for Terrans, Nyxari and Lumen cost the Lumen about 15 % of their quadrants in the simulation (at AI sizes of thousands of quadrants it adds little but takes ten tier-3 research slots).
+- **Save format version 17**: existing empires get `pioneerProgress: 0` and the new research at level 0. **Protocol version 24** (new `ResearchId`): server and web interface must both be 0.53.0.
+
 ## [0.52.0] - 2026-12-09
 
 ### Added

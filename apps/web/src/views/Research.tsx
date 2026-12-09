@@ -24,6 +24,7 @@ const ABSOLUTE_EFFECT: ReadonlySet<ResearchId> = new Set([
   'hyperdrive',
   'rapidDeployment',
   'operationsReserve',
+  'pioneerProgram',
 ]);
 
 const TIERS = Object.keys(RESEARCH_TIERS).map(Number) as ResearchTier[];

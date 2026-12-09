@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { NEWBIE_PROTECTION_TICKS } from '@quadrant-reign/game-core';
-import { fleetSession, hangarSession, loadSession, marketSession, reconSession, repelledSpySession, spyPoolSession, siegeSession, tracedSpySession } from './fixtures';
+import { fleetSession, hangarSession, loadSession, marketSession, pioneerSession, reconSession, repelledSpySession, spyPoolSession, siegeSession, tracedSpySession } from './fixtures';
 import { group, nav, openMenu, openTab, tab } from './nav';
 
 // Rein lokale Tests (eigene Seite, eigener localStorage, kein Server): parallel auf alle Worker verteilen.
@@ -221,6 +221,21 @@ test('Warteschlangen: einreihen, verschieben, entfernen, Start im nächsten Tick
   await expect(research.getByRole('listitem').first()).toContainText('wartet: Nicht genug Credits');
   await expect(research.getByRole('listitem').last()).toContainText('Waffentechnologie, Stufe 2');
   await page.screenshot({ path: 'e2e-screenshots/15-warteschlange-forschung.png', fullPage: true });
+});
+
+test('Pionierprogramm: Rate in den Quadranten, neuer Quadrant mit Meldung', async ({ page }) => {
+  await loadSession(page, pioneerSession().session);
+  await openTab(page, 'Quadranten');
+  const annex = page.locator('.panel', { hasText: 'Quadranten annektieren' });
+  // Stufe 10 bei 50 Quadranten: 1 / (1 + 50 / 500) ≈ 0,91 je Tick; ein halber ist schon erschlossen
+  await expect(annex).toContainText('Pioniere erschließen 0,91 Quadranten pro Tick – der nächste in etwa 1 Tick(s).');
+  await page.screenshot({ path: 'e2e-screenshots/60-pionierprogramm.png', fullPage: true });
+  await nextTick(page);
+  await expect(stat(page, 'Quadranten')).toHaveText('51');
+  await openTab(page, 'Berichte');
+  await expect(page.getByText('Pioniere haben 1 neue(n) Quadranten erschlossen')).toBeVisible();
+  await openTab(page, 'Forschung');
+  await expect(researchRow(page, 'Pionierprogramm')).toContainText('+0,1 Quadranten pro Tick und Stufe, weniger bei großen Imperien');
 });
 
 test('Max wählt die höchstmögliche Anzahl für Schiffe, Gebäude und Quadranten', async ({ page }) => {

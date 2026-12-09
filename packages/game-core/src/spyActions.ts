@@ -3,12 +3,8 @@
  * jede Mission verbraucht eine ganze Aktion. Ohne Forschung entspricht das der festen Zahl an Aktionen je Tick.
  */
 import { BASE_SPY_ACTIONS_PER_TICK, RACES, RESEARCH } from './constants';
-import { ceilSafe, floorSafe } from './math';
+import { ceilSafe, floorSafe, tidyFraction as tidy } from './math';
 import type { Empire } from './types';
-
-/** Bruchteile auf diese Genauigkeit runden, damit sich Gleitkomma-Fehler beim Aufsummieren nicht ansammeln. */
-const PRECISION = 1e6;
-const tidy = (value: number) => Math.round(value * PRECISION) / PRECISION;
 
 type SpyActionEmpire = Pick<Empire, 'race' | 'research'>;
 

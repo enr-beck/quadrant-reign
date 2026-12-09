@@ -29,7 +29,7 @@ export interface HelpValues {
   scoutPerPercent: N; scoutMax: N; hallPerPercent: N; hallMax: N;
   nanitePerPercent: N; naniteMax: N; nanitePercentPerTick: N; naniteTicksMax: N;
   bunkerCredits: N; bunkerTitanium: N; hangarShips: N;
-  annexBase: N; annexPerQuadrant: N; buildTicks: N;
+  annexBase: N; annexPerQuadrant: N; pioneerPerLevel: N; pioneerHalf: N; buildTicks: N;
   tier1Cost: N; tier1Ticks: N; tier2Cost: N; tier2Ticks: N; tier3Cost: N; tier3Ticks: N; researchGrowth: N;
   travelTicks: N; conquestRate: N; conquestCap: N; minQuadrants: N;
   spyActions: N; rapidActions: N; reserveActions: N; reserveLosses: N; newbieTicks: N; corridorMin: N; /** leer = nach oben offen */ corridorMax: N; cooldown: N; revengeTicks: N; siegeWindow: N; siegeYellow: N; siegeRed: N; sizeDouble: N; baseDefense: N; spyTravel: N;
@@ -163,6 +163,7 @@ export const de = {
     defenseGrid: { name: 'Abwehrnetz', effect: (v: N) => `+${v} Spionageabwehr pro Stufe` },
     traceAnalysis: { name: 'Spurenanalyse', effect: (v: N) => `+${v} Chance pro Stufe, den Auftraggeber erfolgreicher Spionage zu erkennen` },
     rapidDeployment: { name: 'Schnelle Einsatzplanung', effect: (v: N) => `+${v} Spionageaktionen pro Tick und Stufe` },
+    pioneerProgram: { name: 'Pionierprogramm', effect: (v: N) => `+${v} Quadranten pro Tick und Stufe, weniger bei großen Imperien` },
     operationsReserve: { name: 'Einsatzreserve', effect: (v: N) => `+${v} gespeicherte Spionageaktionen pro Stufe, höhere Verluste feindlicher Spione` },
     hyperdrive: { name: 'Hyperraumantrieb', effect: (v: N) => `−${v} Tick Flugzeit je Richtung pro Stufe` },
     colonialAdministration: { name: 'Kolonialverwaltung', effect: (v: N) => `−${v} Quadrantenkosten pro Stufe` },
@@ -316,6 +317,7 @@ export const de = {
     questCompleted: (title: string, reward: string) => `Auftrag erfüllt: ${title} – Belohnung ${reward}`,
     annexed: (n: N, cost: N) => `Kauf von ${n} Quadrant(en) für ${cost} Credits gestartet`,
     quadrantsArrived: (n: N) => `${n} neue(r) Quadrant(en) gehören jetzt zu deinem Imperium`,
+    quadrantsPioneered: (n: N) => `Pioniere haben ${n} neue(n) Quadranten erschlossen`,
     demolished: (n: N, building: string) => `${n}× ${building} abgerissen`,
     dismissed: (n: N, ship: string) => `${n}× ${ship} entlassen`,
     completed: (n: N, what: string) => `${n}× ${what} fertiggestellt`,
@@ -614,7 +616,7 @@ export const de = {
         title: 'Quadranten',
         body: (v: HelpValues) => [
           'Auf jedem Quadranten steht höchstens eine Einrichtung. Freie Quadranten brauchst du für neue Einrichtungen.',
-          `Neue Quadranten annektierst du gegen Credits. Der nächste kostet ${v.annexBase} Credits plus ${v.annexPerQuadrant} Credits je Quadrant, den du schon besitzt. Rassen und die Forschung Kolonialverwaltung senken die Kosten.`,
+          `Neue Quadranten annektierst du gegen Credits. Der nächste kostet ${v.annexBase} Credits plus ${v.annexPerQuadrant} Credits je Quadrant, den du schon besitzt. Rassen und die Forschung Kolonialverwaltung senken die Kosten. Mit der Forschung Pionierprogramm kommen außerdem kostenlos Quadranten dazu: je Stufe ${v.pioneerPerLevel} pro Tick, geteilt durch 1 + Quadranten / ${v.pioneerHalf} – bei ${v.pioneerHalf} Quadranten also nur noch halb so viele.`,
           `Ein Kauf dauert ${v.buildTicks} Ticks: Du bezahlst sofort, die Quadranten kommen danach dazu. Bis dahin kannst du sie weder bebauen noch verlieren. Laufende Käufe zählen beim Preis schon mit, als besäßest du sie bereits.`,
           'Durch erfolgreiche Angriffe eroberst du Quadranten von anderen Imperien.',
         ],
@@ -815,6 +817,7 @@ export const de = {
     cost: 'Kosten:',
     annex: 'Annektieren',
     annexArrival: 'Ankunft der Quadranten:',
+    pioneers: (rate: N, next: N) => `Pioniere erschließen ${rate} Quadranten pro Tick – der nächste in etwa ${next} Tick(s).`,
     annexNote: (ticks: N) => `Jeder weitere Quadrant wird etwas teurer. Bezahlt wird sofort, die Quadranten kommen nach ${ticks} Ticks dazu. Laufende Käufe zählen beim Preis schon mit.`,
   },
 
@@ -1271,6 +1274,13 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.53.0': {
+        title: 'Pioniere erschließen Quadranten',
+        items: [
+          added('Neue Forschung Pionierprogramm (nach Wirtschaftsentwicklung 5): Pioniere erschließen kostenlos Quadranten – je Stufe 0,1 pro Tick, bei großen Imperien weniger. Bei 500 Quadranten ist es noch die Hälfte.'),
+          added('Unter „Quadranten annektieren“ siehst du, wie viele Quadranten die Pioniere pro Tick erschließen und wann der nächste dazukommt.'),
+        ],
+      },
       '0.52.0': {
         title: 'Spionageaktionen auf Vorrat',
         items: [

@@ -8,7 +8,7 @@ import { isHostileKind } from './hostility';
 import type { AdminAction, AdminEmpireChanges, AdminLogEntry, AdminView, Empire, EmpireId, HostileFilter, HostileLogEntry, PlayerAction, PlayerView, QueuedOrder, RaceId, ShipCounts, ValidationResult } from './types';
 
 /** Wird bei inkompatiblen Änderungen am Protokoll oder an der PlayerView erhöht. */
-export const PROTOCOL_VERSION = 23;
+export const PROTOCOL_VERSION = 24;
 
 /** Höchstens so viele Einträge liefert eine Abfrage des Protokolls der Angriffe und Spionage (auch der Standard). */
 export const HOSTILE_QUERY_MAX_LIMIT = 100;

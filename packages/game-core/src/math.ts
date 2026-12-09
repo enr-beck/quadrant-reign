@@ -16,6 +16,11 @@ export function roundSafe(value: number): number {
   return Math.floor(value + 0.5 + ROUNDING_EPSILON);
 }
 
+/** Rundet Bruchteile auf 6 Nachkommastellen, damit sich Gleitkomma-Fehler beim Aufsummieren nicht ansammeln. */
+export function tidyFraction(value: number): number {
+  return Math.round(value * 1e6) / 1e6;
+}
+
 export function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }

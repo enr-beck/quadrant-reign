@@ -23,7 +23,7 @@ import type {
   SpyMission,
 } from './types';
 
-export const STATE_VERSION = 16;
+export const STATE_VERSION = 17;
 
 /** Standard-Bauzeit in Ticks für jede Einrichtung, jedes Schiff und jeden Quadrantenkauf (Phase 31). */
 export const STANDARD_BUILD_TICKS = 20;
@@ -220,6 +220,11 @@ export const ANNEX_BASE_COST = 1_000;
 export const ANNEX_COST_PER_QUADRANT = 20;
 /** Gekaufte Quadranten kommen nach so vielen Ticks dazu (bezahlt wird beim Auftrag). */
 export const ANNEX_TICKS = STANDARD_BUILD_TICKS;
+/**
+ * Pionierprogramm (Phase 53): Quadranten je Tick = Stufe × effectPerLevel / (1 + Quadranten / diesem Wert).
+ * Bei so vielen Quadranten erschließen Pioniere nur noch halb so viel – Hilfe vor allem für kleine Imperien.
+ */
+export const PIONEER_HALF_EFFECT_QUADRANTS = 500;
 /** Kürzeste Bauzeit von Einrichtungen und Quadrantenkäufen, auch mit Rassenbonus. */
 export const MIN_BUILD_TICKS = 1;
 
@@ -367,6 +372,8 @@ export const RESEARCH: Readonly<Record<ResearchId, ResearchDef>> = {
     id: 'operationsReserve', tier: 3, effectPerLevel: 5, maxLevel: 10, requires: [req('cloakingFields', 3), req('defenseGrid', 2)],
   },
   hyperdrive: { id: 'hyperdrive', tier: 3, effectPerLevel: 1, maxLevel: 10, requires: [req('modularShipyards', 3)] },
+  // Phase 53, nach der Vorlage: Pioniere erschließen Quadranten je Tick (siehe PIONEER_HALF_EFFECT_QUADRANTS)
+  pioneerProgram: { id: 'pioneerProgram', tier: 3, effectPerLevel: 0.1, maxLevel: 10, requires: [req('economicDevelopment', 5)] },
   colonialAdministration: {
     id: 'colonialAdministration', tier: 3, effectPerLevel: 0.025, maxLevel: 10, requires: [req('economicDevelopment', 3)],
   },
@@ -682,7 +689,7 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
         ['extendedCapacity', 6], ['weaponTech', 6],
       ],
       [
-        'economicDevelopment', 'defenseBelt', 'extendedCapacity', 'weaponTech', 'deepDrilling',
+        'economicDevelopment', 'colonialAdministration', 'defenseBelt', 'extendedCapacity', 'weaponTech', 'deepDrilling',
         'reinforcedShields', 'defenseGrid', 'modularShipyards', 'cloakingFields', 'hyperdrive',
       ],
     ),

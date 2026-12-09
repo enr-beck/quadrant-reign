@@ -62,6 +62,7 @@ export function createEmpire(id: EmpireId, setup: PlayerSetup): Empire {
     lostDefenseTicks: [],
     // Neue Imperien starten mit vollem Vorrat (ohne Forschung = Aktionen je Tick)
     spyActions: getSpyActionCapacity({ race: setup.race, research }),
+    pioneerProgress: 0,
     missionIndex: 0,
     stats: { spyMissions: 0, attacks: 0 },
     // Der erste Messpunkt braucht den Platz unter allen Imperien; ihn setzen createInitialState und addEmpire.
@@ -207,6 +208,7 @@ export function migrateState(state: { version?: unknown; empires?: unknown }): G
   if (state.version === 13) return migrateState(migrateFrom13(state));
   if (state.version === 14) return migrateState(migrateFrom14(state));
   if (state.version === 15) return migrateState(migrateFrom15(state));
+  if (state.version === 16) return migrateState(migrateFrom16(state));
   return null;
 }
 
@@ -257,4 +259,14 @@ function migrateFrom15(state: object): object {
     empires[id] = { ...empire, research, spyActions: Math.max(0, capacity - spyActionsUsed) };
   }
   return { ...old, version: 16, empires };
+}
+
+/** Phase 53: Pionierprogramm mit Stufe 0, noch kein erschlossener Bruchteil. */
+function migrateFrom16(state: object): object {
+  const old = state as { empires: Record<EmpireId, Omit<Empire, 'pioneerProgress'>> };
+  const empires: Record<EmpireId, Empire> = {};
+  for (const [id, empire] of Object.entries(old.empires)) {
+    empires[id] = { ...empire, research: { ...empire.research, pioneerProgram: 0 }, pioneerProgress: 0 };
+  }
+  return { ...old, version: 17, empires };
 }

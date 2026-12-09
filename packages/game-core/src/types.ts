@@ -40,6 +40,7 @@ export type ResearchId =
   | 'traceAnalysis'
   | 'rapidDeployment'
   | 'operationsReserve'
+  | 'pioneerProgram'
   | 'hyperdrive'
   | 'colonialAdministration';
 
@@ -339,6 +340,8 @@ export interface Empire {
   /** In diesem Tick bereits verbrauchte Spionageaktionen */
   /** Vorrat an Spionageaktionen (Phase 52, Bruchteile möglich); jede Mission verbraucht eine ganze Aktion */
   spyActions: number;
+  /** Bruchteil eines Quadranten, den Pioniere schon erschlossen haben (Phase 53, 0 … < 1) */
+  pioneerProgress: number;
   /** Index des aktuellen Auftrags in MISSIONS; alle davor sind erledigt (= MISSIONS.length: alle erledigt) */
   missionIndex: number;
   /** Zähler für Aufträge, die sich nicht aus dem Bestand ablesen lassen */
@@ -471,7 +474,7 @@ export interface MarketView {
 }
 
 export interface GameState {
-  version: 16;
+  version: 17;
   tick: number;
   rng: RngState;
   empires: Record<EmpireId, Empire>;
@@ -643,7 +646,7 @@ export type GameEventPayload =
   /** Quadrantenkauf bezahlt; die Quadranten kommen nach ANNEX_TICKS (QUADRANTS_ARRIVED) */
   | { type: 'QUADRANTS_ANNEXED'; count: number; cost: number }
   /** Gekaufte Quadranten sind angekommen und gehören jetzt zum Imperium */
-  | { type: 'QUADRANTS_ARRIVED'; count: number }
+  | { type: 'QUADRANTS_ARRIVED'; count: number; /** von Pionieren erschlossen (Phase 53) statt annektiert */ pioneers?: boolean }
   | { type: 'BUILDINGS_DEMOLISHED'; building: BuildingId; count: number }
   | { type: 'BUILDING_COMPLETED'; building: BuildingId; count: number }
   | { type: 'SHIPS_COMPLETED'; shipType: ShipTypeId; count: number }

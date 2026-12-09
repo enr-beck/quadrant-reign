@@ -128,6 +128,7 @@ export const en: Messages = {
     defenseGrid: { name: 'Defense Grid', effect: (v: N) => `+${v} spy defense per level` },
     traceAnalysis: { name: 'Trace Analysis', effect: (v: N) => `+${v} chance per level to identify the sender of successful espionage` },
     rapidDeployment: { name: 'Rapid Deployment', effect: (v: N) => `+${v} spy actions per tick and level` },
+    pioneerProgram: { name: 'Pioneer Program', effect: (v: N) => `+${v} quadrants per tick and level, fewer for large empires` },
     operationsReserve: { name: 'Operations Reserve', effect: (v: N) => `+${v} stored spy actions per level, higher losses for enemy spies` },
     hyperdrive: { name: 'Hyperdrive', effect: (v: N) => `−${v} tick travel time each way per level` },
     colonialAdministration: { name: 'Colonial Administration', effect: (v: N) => `−${v} quadrant cost per level` },
@@ -280,6 +281,7 @@ export const en: Messages = {
     questCompleted: (title: string, reward: string) => `Mission complete: ${title} – reward ${reward}`,
     annexed: (n: N, cost: N) => `Started buying ${n} quadrant(s) for ${cost} credits`,
     quadrantsArrived: (n: N) => `${n} new quadrant(s) now belong to your empire`,
+    quadrantsPioneered: (n: N) => `Pioneers opened up ${n} new quadrant(s)`,
     demolished: (n: N, building: string) => `Demolished ${n}× ${building}`,
     dismissed: (n: N, ship: string) => `Dismissed ${n}× ${ship}`,
     completed: (n: N, what: string) => `${n}× ${what} completed`,
@@ -576,7 +578,7 @@ export const en: Messages = {
         title: 'Quadrants',
         body: (v: HelpValues) => [
           'Each quadrant holds at most one facility. You need free quadrants for new facilities.',
-          `You annex new quadrants for credits. The next one costs ${v.annexBase} credits plus ${v.annexPerQuadrant} credits per quadrant you already own. Races and Colonial Administration lower the cost.`,
+          `You annex new quadrants for credits. The next one costs ${v.annexBase} credits plus ${v.annexPerQuadrant} credits per quadrant you already own. Races and Colonial Administration lower the cost. The Pioneer Program research also adds quadrants for free: ${v.pioneerPerLevel} per tick and level, divided by 1 + quadrants / ${v.pioneerHalf} – so only half as many at ${v.pioneerHalf} quadrants.`,
           `A purchase takes ${v.buildTicks} ticks: you pay right away and the quadrants arrive afterwards. Until then you can neither build on them nor lose them. Purchases in progress already count towards the price as if you owned them.`,
           'Successful attacks conquer quadrants from other empires.',
         ],
@@ -777,6 +779,7 @@ export const en: Messages = {
     cost: 'Cost:',
     annex: 'Annex',
     annexArrival: 'Quadrants arrive:',
+    pioneers: (rate: N, next: N) => `Pioneers open up ${rate} quadrants per tick – the next one in about ${next} tick(s).`,
     annexNote: (ticks: N) => `Each additional quadrant costs a little more. You pay right away; the quadrants arrive after ${ticks} ticks. Purchases in progress already count towards the price.`,
   },
 
@@ -1233,6 +1236,13 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.53.0': {
+        title: 'Pioneers open up quadrants',
+        items: [
+          added('New research Pioneer Program (after Economic Development 5): pioneers open up quadrants for free – 0.1 per tick and level, fewer for large empires. At 500 quadrants it is half as many.'),
+          added('Below "Annex quadrants" you can see how many quadrants your pioneers open up per tick and when the next one arrives.'),
+        ],
+      },
       '0.52.0': {
         title: 'Spy actions in reserve',
         items: [

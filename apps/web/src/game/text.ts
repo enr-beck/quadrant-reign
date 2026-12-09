@@ -198,7 +198,7 @@ export function describeEvent(i18n: I18n, names: NameSource, event: GameEvent): 
     case 'QUADRANTS_ANNEXED':
       return t.annexed(fmt(event.count), fmt(event.cost));
     case 'QUADRANTS_ARRIVED':
-      return t.quadrantsArrived(fmt(event.count));
+      return (event.pioneers ? t.quadrantsPioneered : t.quadrantsArrived)(fmt(event.count));
     case 'BUILDINGS_DEMOLISHED':
       return t.demolished(fmt(event.count), m.buildings[event.building]);
     case 'BUILDING_COMPLETED':

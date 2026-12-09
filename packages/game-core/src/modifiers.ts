@@ -12,6 +12,7 @@ import {
   CONSTRUCTION_HALL_DISCOUNT_MAX,
   CONSTRUCTION_HALL_DISCOUNT_PER_PERCENT,
   DOCK_SHIP_CAPACITY,
+  PIONEER_HALF_EFFECT_QUADRANTS,
   MIN_BUILD_TICKS,
   MIN_SHIP_BUILD_TICKS,
   MINE_TITANIUM_PER_TICK,
@@ -32,7 +33,7 @@ import {
   FLEET_TRAVEL_TICKS,
   MIN_FLEET_TRAVEL_TICKS,
 } from './constants';
-import { ceilSafe, floorSafe } from './math';
+import { ceilSafe, floorSafe, tidyFraction } from './math';
 import type { BuildingId, Empire, Resources, ShipCounts, ShipTypeId } from './types';
 
 /** Gesamtzahl der Schiffe in einer Schiffsliste. */
@@ -188,6 +189,19 @@ export function getAnnexCost(empire: Empire, count: number): number {
   const base = count * ANNEX_BASE_COST + ANNEX_COST_PER_QUADRANT * (count * q + (count * (count - 1)) / 2);
   const research = 1 - RESEARCH.colonialAdministration.effectPerLevel * empire.research.colonialAdministration;
   return ceilSafe(base * (1 + RACES[empire.race].modifiers.annexCost) * research);
+}
+
+/** Quadranten, die Pioniere je Tick erschließen (Phase 53, Bruchteile möglich). */
+export function getPioneerQuadrantsPerTick(empire: Pick<Empire, 'quadrants' | 'research'>): number {
+  const level = empire.research.pioneerProgram;
+  if (level <= 0) return 0;
+  return tidyFraction((level * RESEARCH.pioneerProgram.effectPerLevel) / (1 + empire.quadrants / PIONEER_HALF_EFFECT_QUADRANTS));
+}
+
+/** Ticks bis zum nächsten Pionier-Quadranten bei der aktuellen Rate (null ohne Pionierprogramm). */
+export function getTicksToNextPioneerQuadrant(empire: Pick<Empire, 'quadrants' | 'research' | 'pioneerProgress'>): number | null {
+  const rate = getPioneerQuadrantsPerTick(empire);
+  return rate > 0 ? Math.max(1, ceilSafe((1 - empire.pioneerProgress) / rate)) : null;
 }
 
 /** Flugzeit einer Angriffsflotte je Richtung; Rasse und Hyperraumantrieb verkürzen sie. */

@@ -237,3 +237,14 @@ export function spyPoolSession() {
   }));
   return { ...recon, session: { ...session, state } };
 }
+
+/** Pionierprogramm (Phase 53): Stufe 10 bei 50 Quadranten (≈ 0,91 je Tick), schon ein halber Quadrant erschlossen. */
+export function pioneerSession() {
+  const s = createSession({ playerName: 'E2E-Imperium', race: 'terran', opponents: 3, seed: 7 });
+  const state = updateEmpire(s.state, s.playerId, (e) => ({
+    ...e,
+    pioneerProgress: 0.5,
+    research: { ...e.research, economicDevelopment: 5, pioneerProgram: 10 },
+  }));
+  return { session: { ...s, state } };
+}

@@ -13,6 +13,8 @@ import {
   getNaniteFactoryTicks,
   getFreeQuadrants,
   getDockShipCapacity,
+  getPioneerQuadrantsPerTick,
+  getTicksToNextPioneerQuadrant,
   getScoutStationBonus,
   MINE_TITANIUM_PER_TICK,
   SPACEPORT_CREDITS_PER_TICK,
@@ -54,9 +56,10 @@ function effectText({ m, fmt, fmtSignedPct }: I18n, id: BuildingId, e: Empire): 
 
 export function Quadrants({ game }: { game: GameApi }) {
   const i18n = useI18n();
-  const { m, fmt, fmtPct } = i18n;
+  const { m, fmt, fmtDecimal, fmtPct } = i18n;
   const t = m.quadrants;
   const { playerId, self: e } = game.view;
+  const pioneerTicks = getTicksToNextPioneerQuadrant(e);
   const [counts, setCounts] = useState<Record<BuildingId, number>>(() =>
     Object.fromEntries(BUILDING_IDS.map((b) => [b, 1])) as Record<BuildingId, number>,
   );
@@ -112,6 +115,9 @@ export function Quadrants({ game }: { game: GameApi }) {
           {t.annexArrival} <TickEta game={game} ticks={getAnnexTicks(e)} />
         </p>
         <p className="dim small">{t.annexNote(fmt(getAnnexTicks(e)))}</p>
+        {pioneerTicks !== null && (
+          <p className="small">{t.pioneers(fmtDecimal(getPioneerQuadrantsPerTick(e)), fmt(pioneerTicks))}</p>
+        )}
       </Panel>
 
       <Panel title={t.title} aside={<span className="dim">{t.free(fmt(getFreeQuadrants(e)), fmt(e.quadrants))}</span>}>
