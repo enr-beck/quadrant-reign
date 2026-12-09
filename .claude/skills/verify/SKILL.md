@@ -15,8 +15,8 @@ Argumente: `$ARGUMENTS`. Ohne Argument den Umfang aus den Änderungen ableiten:
 
 ## Schritte (aus dem Wurzelverzeichnis, nacheinander)
 
-1. `npm run typecheck`
-2. `npm test`
+1. `npm run typecheck 2>&1 | tail -30`
+2. `npm test 2>&1 | tail -40` (bei Fehlern gezielt den fehlschlagenden Test mit `npx vitest run <datei>` erneut laufen lassen)
 3. Nur web-Umfang:
    - **Vorher prüfen, ob `npm run dev` oder ein Spielserver läuft** – dann startet der Playwright-Testserver nicht. Unter Windows z. B. in PowerShell:
      `Get-CimInstance Win32_Process -Filter "name='node.exe'" | Select-Object ProcessId, CommandLine`

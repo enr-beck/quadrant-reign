@@ -2,7 +2,7 @@
 
 ## Projektübersicht
 **Quadrant Reign** – tick-basiertes Weltraum-Strategie-Browsergame in TypeScript (inspiriert von klassischen Browsergames der frühen 2000er wie *Star Attack*, jedoch mit eigenen Namen, Texten und Assets). Der Name des Vorbilds wird im Spiel, in Paketnamen und Texten nicht verwendet.
-Den vollständigen Fahrplan und alle Spielmechaniken findest du in `planning/plan.md`; Detailpläne und Stand der einzelnen Phasen in `planning/phase-<nr>-<kurzname>.md`.
+Vision, Architektur, Spielmechaniken und den Phasen-Index findest du in `planning/plan.md`; Detailpläne und Stand der einzelnen Phasen in `planning/phase-<nr>-<kurzname>.md`. Ausgelagert (nur bei Bedarf lesen): Kurzfassungen abgeschlossener Phasen in `planning/phases-done.md`, Ideen-Backlog in `planning/backlog.md`, Premium-Plan in `planning/premium.md`.
 
 ## Architektur & Strikte Grenzen
 - **`packages/game-core` (Reine Simulation):**
@@ -31,6 +31,19 @@ Den vollständigen Fahrplan und alle Spielmechaniken findest du in `planning/pla
 - Shell: Git Bash und PowerShell 5.1; Python-, Unix-only- oder PowerShell-7-Syntax nicht voraussetzen.
 - **Code mit Backslashes oder Backticks** (Regex wie `\d`, `\s`, Template-Literale) nicht über `node -e "…"` oder `sed` einfügen: Shell, JS-String und Regex maskieren mehrfach, Backslashes gehen dabei still verloren (`\d+` wird zu `d+`). Dafür das Edit-Werkzeug nutzen oder ein Skript per Heredoc mit `<<'EOF'` in eine Datei schreiben; danach die betroffene Zeile per `grep` gegenprüfen.
 - `npm install -w <workspace>` stürzt ab: Abhängigkeit direkt in die `package.json` des Workspaces eintragen und ein normales `npm install` im Wurzelverzeichnis ausführen.
+
+## Token sparen (große Dateien gezielt lesen)
+Jede gelesene Zeile bleibt für den Rest der Sitzung im Kontext und wird bei jeder weiteren Nachricht erneut verarbeitet. Deshalb:
+- **Nie komplett lesen**, sondern erst `grep -n`, dann `Read` mit `offset`/`limit`:
+  - `CHANGELOG.md` (~100 KB): zum Ergänzen nur die ersten ~15 Zeilen lesen (`limit: 15`) und oben einfügen.
+  - `apps/web/src/i18n/de.ts` / `en.ts` (je ~2200 Zeilen): Schlüsselpfad per `grep -n` suchen, nur den Abschnitt lesen.
+  - `packages/game-core/src/constants.ts`, `types.ts`, `protocol.ts`, `apps/server/src/server.ts`, `apps/web/e2e/game.spec.ts`, `apps/server/test/server.test.ts`: nur die betroffene Stelle.
+  - `planning/backlog.md` (~43 KB) und `planning/phases-done.md`: nur den gesuchten Abschnitt (`grep -n`), nicht die ganze Datei.
+  - Alte Phasen-Dateien nur öffnen, wenn die aktuelle Aufgabe genau diese Phase betrifft.
+- **Nicht lesen/durchsuchen:** `package-lock.json`, `node_modules/`, `dist/`, `docs/screenshots/`, `e2e-results/`, `playwright-report/`, Build-Ausgaben.
+- **Befehlsausgaben kürzen:** Tests, Typecheck, Build und Playwright immer mit `2>&1 | tail -40` (bei Fehlern gezielt mehr); keine kompletten Logs. Unit-Tests während der Arbeit nur im betroffenen Workspace (`npm test -w packages/game-core` bzw. `npx vitest run <datei>`), den vollen Lauf am Ende.
+- **Suchen statt erkunden:** Für bekannte Strukturen direkt die Datei aus dieser CLAUDE.md bzw. `grep -rn` nehmen statt Verzeichnisse breit zu listen; keine Subagents für einfache Suchen.
+- **Übergabe zwischen Sitzungen:** Der Stand gehört in die Phasen-Datei (Statuslog, offene Punkte), damit eine neue Sitzung dort weitermacht, statt den alten Chat zu brauchen.
 
 ## Verifikation & Arbeitsweise
 1. **Phasen einhalten:** Arbeite phasenweise gemäß `planning/plan.md`. Beginne keine Backend-/WebSocket- oder Auth-Implementierung, bevor Phase 1–3 lokal stabil und getestet sind.

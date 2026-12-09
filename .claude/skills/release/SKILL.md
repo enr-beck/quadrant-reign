@@ -16,9 +16,9 @@ Prüfe bei Unsicherheit mit `git diff --stat` bzw. `git log`, was seit der letzt
 
 1. **Aktuelle Version** aus `package.json` lesen, neue Version bestimmen.
 2. **Version in allen vier `package.json`** setzen: `package.json`, `packages/game-core/package.json`, `apps/web/package.json`, `apps/server/package.json`. Danach im Wurzelverzeichnis `npm install` (nie `npm install -w ...`), damit `package-lock.json` folgt.
-3. **`CHANGELOG.md`** (Englisch, Keep a Changelog): neuen Abschnitt `## [x.y.z] - YYYY-MM-DD` ganz oben über dem bisherigen neuesten einfügen, mit `### Added` / `### Changed` / `### Fixed` nach Bedarf. Ausführlich und technisch (Aktionen, Validierungsgründe, Protokollversion, neue Felder), Stil wie die vorhandenen Einträge. Das Datum muss zum Datum von `published` in `news.ts` passen (Zeitzone beachten).
+3. **`CHANGELOG.md`** (Englisch, Keep a Changelog): neuen Abschnitt `## [x.y.z] - YYYY-MM-DD` ganz oben über dem bisherigen neuesten einfügen (Datei ist ~100 KB: nur die ersten ~15 Zeilen mit `limit` lesen, dann per Edit einfügen), mit `### Added` / `### Changed` / `### Fixed` nach Bedarf. Ausführlich und technisch (Aktionen, Validierungsgründe, Protokollversion, neue Felder), Stil wie die vorhandenen Einträge. Das Datum muss zum Datum von `published` in `news.ts` passen (Zeitzone beachten).
 4. **`apps/web/src/news.ts`**: `{ version: 'x.y.z', published: '<ISO-Zeit mit +01:00>' }` als erstes Element von `NEWS`. `published` muss später als der bisher neueste Eintrag sein. Aktuelle Zeit z. B. per `date -Iseconds` (Git Bash).
-5. **`news.entries` in `apps/web/src/i18n/de.ts` und `en.ts`**: neuen Eintrag ganz oben:
+5. **`news.entries` in `apps/web/src/i18n/de.ts` und `en.ts`**: neuen Eintrag ganz oben (Stelle per `grep -n "entries"` finden und nur diesen Ausschnitt lesen):
    ```ts
    'x.y.z': {
      title: 'Kurzer Titel',
@@ -32,7 +32,7 @@ Prüfe bei Unsicherheit mit `git diff --stat` bzw. `git log`, was seit der letzt
    - Reihenfolge immer `added` → `changed` → `fixed`; dieselben Arten in derselben Reihenfolge in beiden Sprachen.
    - Text für **Spieler**: kurz, ohne Code-Begriffe, Du-Form im Deutschen; Text nicht mit „Neu:“/„Fixed:“ o. ä. beginnen.
 6. **Screenshots der Anleitung**: Haben sich seit dem letzten Lauf Ansichten sichtbar geändert (Navigation, Panels, Texte), `npm run screenshots` ausführen (schreibt `docs/screenshots/de|en`, die Anleitung „So wird gespielt“ zeigt sie). Schlägt das Skript fehl, `apps/web/screenshots/*.ts` anpassen. Eine Auswahl der Bilder ansehen und mit committen.
-7. **Planung**: Bei Minor-Version Statuslog/Stand in `planning/phase-<nr>-*.md` und den Eintrag in `planning/plan.md` aktualisieren (Version, abgeschlossen).
+7. **Planung**: Bei Minor-Version Statuslog/Stand in `planning/phase-<nr>-*.md` und die Zeile in der Phasen-Tabelle von `planning/plan.md` aktualisieren (Version, abgeschlossen).
 8. **Prüfen**: `npx vitest run apps/web/test/news.test.ts` (aus dem Wurzelverzeichnis bzw. `-w apps/web`), danach `npm run typecheck`. Bei Fehlern korrigieren, bis alles grün ist.
 
 ## Nicht tun

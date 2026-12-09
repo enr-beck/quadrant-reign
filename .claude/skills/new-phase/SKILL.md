@@ -1,6 +1,6 @@
 ---
 name: new-phase
-description: Start a new Quadrant Reign phase - pick the next contiguous phase number, create planning/phase-<NN>-<kurzname>.md from the standard template and add the linked section to planning/plan.md. Use before implementing a larger change or anything touching the server, or when the user says "neue Phase", "Phase anlegen", "Phase planen".
+description: Start a new Quadrant Reign phase - pick the next contiguous phase number, create planning/phase-<NN>-<kurzname>.md from the standard template and add a row to the phase table in planning/plan.md. Use before implementing a larger change or anything touching the server, or when the user says "neue Phase", "Phase anlegen", "Phase planen".
 argument-hint: "<kurzname> [Titel]"
 ---
 
@@ -9,11 +9,11 @@ argument-hint: "<kurzname> [Titel]"
 Argumente: `$ARGUMENTS` (Kurzname in Englisch, kebab-case, z. B. `spy-buildings`; optional deutscher Titel).
 
 ## Nummer bestimmen
-- Höchste vorhandene Nummer aus `ls planning/phase-*.md` und den Überschriften `### Phase <n>:` in `planning/plan.md`; neue Nummer = höchste + 1. **Keine Lücken, keine Nummern für bloße Ideen** – Ideen ohne konkreten Beginn gehören unnummeriert in den Ideen-Backlog in `plan.md`.
+- Höchste vorhandene Nummer aus `ls planning/phase-*.md` und der Phasen-Tabelle in `planning/plan.md`; neue Nummer = höchste + 1. **Keine Lücken, keine Nummern für bloße Ideen** – Ideen ohne konkreten Beginn gehören unnummeriert in `planning/backlog.md`.
 - Dateiname mit zweistelliger Nummer: `planning/phase-NN-<kurzname>.md`.
 
 ## Inhalt klären
-Bevor du die Datei schreibst, kläre mit dem User Ziel, Scope und offene Entscheidungen (bei Unklarheit nachfragen statt raten). Lies dazu die betroffenen Backlog-Punkte in `plan.md` (Abschnitte A–Z, „Spieler-Feedback“) und den relevanten Code.
+Bevor du die Datei schreibst, kläre mit dem User Ziel, Scope und offene Entscheidungen (bei Unklarheit nachfragen statt raten). Lies dazu die betroffenen Backlog-Punkte in `planning/backlog.md` (Abschnitte A–Z, „Spieler-Feedback“, per `grep -n` gezielt) und den relevanten Code.
 
 ## Vorlage (auf Deutsch, Stil wie `phase-44-repelled-spy-details.md`)
 
@@ -50,14 +50,13 @@ Bevor du die Datei schreibst, kläre mit dem User Ziel, Scope und offene Entsche
 ```
 
 ## plan.md
-Vor dem Abschnitt „Premium-Account …“ bzw. hinter der letzten Phase einfügen:
+In `planning/plan.md` (Abschnitt 4) eine Zeile am Ende der Phasen-Tabelle ergänzen (`plan.md` ist klein, nur diesen Abschnitt lesen):
 
 ```markdown
-### Phase NN: <Titel>
-> Detailplan & Stand: [phase-NN-<kurzname>.md](phase-NN-<kurzname>.md). <Herkunft>
+| NN | <Titel> 🚧 | [phase-NN-<kurzname>.md](phase-NN-<kurzname>.md) |
 ```
-Wird ein Backlog-Punkt damit umgesetzt, dort vermerken „→ Phase NN“.
+Wird ein Backlog-Punkt damit umgesetzt, in `planning/backlog.md` dort vermerken „→ Phase NN“ (Stelle per `grep -n` finden, nicht die ganze Datei lesen).
 
 ## Während und nach der Umsetzung
 - Arbeitspakete abhaken, Statuslog mit Datum und Typecheck-/Testergebnis ergänzen (siehe `/verify`).
-- Bei Abschluss: Stand auf `✅ umgesetzt <Datum> (Version 0.NN.0)`, in `plan.md` Überschrift mit `✅ (abgeschlossen <Datum>)`.
+- Bei Abschluss: Stand auf `✅ umgesetzt <Datum> (Version 0.NN.0)`, in der Tabelle in `plan.md` `🚧` durch `✅ (abgeschlossen <Datum>, Version 0.NN.0)` ersetzen.
