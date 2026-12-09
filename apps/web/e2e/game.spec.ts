@@ -464,8 +464,9 @@ test('Forschung als Baum: Linien zeigen erfüllte und offene Voraussetzungen, Au
   await expect(node('Modulare Werften')).toHaveClass(/open/);
   await expect(node('Modulare Werften')).toContainText('1 / 10');
   // Kosten der nächsten Stufe stehen im Knoten, auch bei gesperrten Forschungen
-  await expect(node('Modulare Werften').locator('.research-node-cost')).toHaveText(/^[\d.]+ Cr$/);
-  await expect(node('Hyperraumantrieb').locator('.research-node-cost')).toHaveText(/^[\d.]+ Cr$/);
+  // ab 100.000 abgekürzt (0.61.1), z. B. „187,5 k Cr“
+  await expect(node('Modulare Werften').locator('.research-node-cost')).toHaveText(/^[\d.,]+(\s[kMBTQ])? Cr$/);
+  await expect(node('Hyperraumantrieb').locator('.research-node-cost')).toHaveText(/^[\d.,]+(\s[kMBTQ])? Cr$/);
 
   // Auswahl zeigt die Zeile mit Kosten und Knöpfen darunter
   await node('Hyperraumantrieb').click();
