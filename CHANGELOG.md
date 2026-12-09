@@ -4,6 +4,16 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.59.0] - 2026-12-09
+
+### Added
+- **Research slots** (phase 59): `RESEARCH_TIER_SLOTS = { 3: 4 }` – an empire can have at most four of the ten tier-3 research projects. A research takes a slot from level 1 on or while it is in progress (`getStartedResearchLevels`, `getUsedResearchSlots`, `hasFreeResearchSlot`). New rejection reason `RESEARCH_SLOTS_FULL` for `START_RESEARCH` of an unstarted research and for `QUEUE_ADD` (planned queue entries count). Started research can always be raised; empires already above the limit keep everything and cannot start a new tier-3 research until they are below it. No save format change.
+- **New action `ABANDON_RESEARCH`** (`empireId`, `research`): sets a slot-limited research to level 0 without refund and removes its queue entries; reasons `RESEARCH_NOT_ABANDONABLE` (tier without slots), `RESEARCH_NOT_STARTED`, `RESEARCH_IN_PROGRESS`. New event `RESEARCH_ABANDONED` (`research`, previous `level`). Protocol version 29.
+- Research view: slots taken per tier in the table and the tree (tree nodes of a full tier get the state `full`), "Abandon" button with confirmation, help text.
+
+### Changed
+- `isResearchAvailable` respects the slots. AI research plans name two more tier-3 research projects per race (e.g. invasion doctrine and salvage teams for Drakonids, Chitari and Pyrarchs, bulwarks and carrier docks for Terrans), so each AI fills its four slots with fitting research. Simulation (20 AI, 3,000 ticks, 3 seeds): AI average 12,337 vs 12,352 quadrants.
+
 ## [0.58.0] - 2026-12-09
 
 ### Added

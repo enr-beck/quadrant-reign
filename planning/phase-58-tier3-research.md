@@ -55,7 +55,7 @@ Logistikzweig bilden:
 ## Offene Punkte
 - **KI:** nutzt die neuen Forschungen erst nach allen anderen. Drakoniden/Pyrarchen (Angriff, Schilde 10) könnten
   Invasionsdoktrin bzw. Bergungsteams früher bekommen – erst mit Simulation entscheiden.
-- **Begrenzung der Ebene-2/3-Forschungen** (Prüfauftrag des Betreibers, 2026-12-09): Auswertung siehe unten, Entscheidung offen.
+- **Begrenzung der Ebene-2/3-Forschungen** (Prüfauftrag des Betreibers, 2026-12-09): Auswertung siehe unten; entschieden für Variante 1 nur auf Ebene 3 → [Phase 59](phase-59-research-slots.md).
 
 ## Prüfung: Begrenzung der Ebene-2/3-Forschungen
 - Heute begrenzt nur die Zeit: eine Forschung gleichzeitig, alle 210 Stufen dauern ohne Rassenbonus

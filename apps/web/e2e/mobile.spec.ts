@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { E2E_PASSWORD, registerOnline } from './online-helpers';
-import { attackedSession, fleetSession, hangarSession, loadSession, missionSession, UNSEEN_HOSTILE_MARKER, marketSession, reconSession, repelledSpySession, researchTreeSession, REWOUND_SEEN_MARKER, siegeSession, unprotectedSession } from './fixtures';
+import { attackedSession, fleetSession, hangarSession, loadSession, missionSession, UNSEEN_HOSTILE_MARKER, marketSession, reconSession, repelledSpySession, researchSlotsSession, researchTreeSession, REWOUND_SEEN_MARKER, siegeSession, unprotectedSession } from './fixtures';
 import { adminSection, group, openMenu, openTab, tab } from './nav';
 
 /**
@@ -581,6 +581,19 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-38-warteschlange-leeren.png`, fullPage: true });
       await page.getByRole('button', { name: 'Alle entfernen' }).tap();
       await expect(page.getByText('Nichts eingereiht.')).toBeVisible();
+    });
+
+    test('Forschungsplätze und Aufgeben passen auf den Bildschirm', async ({ page }) => {
+      await loadSession(page, researchSlotsSession().session);
+      await openTab(page, 'Forschung', 'tap');
+      const row = page.getByRole('row').filter({ has: page.getByRole('cell', { name: 'Hyperraumantrieb', exact: true }) });
+      await row.getByRole('button', { name: 'Aufgeben' }).tap();
+      await expect(row.getByRole('alert')).toContainText('endgültig aufgeben?');
+      await row.getByRole('button', { name: 'Ja, aufgeben' }).scrollIntoViewIfNeeded();
+      await expectMobileLayout(page, width, 'Forschung aufgeben');
+      await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-62-forschung-aufgeben.png`, fullPage: true });
+      await row.getByRole('button', { name: 'Ja, aufgeben' }).tap();
+      await expect(page.locator('.research-slots').first()).toHaveText('Plätze: 3 / 4');
     });
 
     test('Forschungsbaum passt auf den Bildschirm', async ({ page }) => {

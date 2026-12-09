@@ -440,6 +440,11 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 
 - Planetare Bollwerke, Bergungsteams, Orbitale Trägerdocks und Invasionsdoktrin setzen die Ebene-2-Sackgassen fort.
 
+### Phase 59: Forschungsplätze auf Ebene 3 ✅ (abgeschlossen 2026-12-09, Version 0.59.0)
+> Detailplan & Stand: [phase-59-research-slots.md](phase-59-research-slots.md). Wunsch des Betreibers (Prüfung in Phase 58).
+
+- Höchstens 4 der 10 Ebene-3-Forschungen je Imperium; Forschungen lassen sich ohne Erstattung aufgeben.
+
 ### Premium-Account (Monetarisierung) – noch ohne Phasennummer
 > Wird erst sehr spät umgesetzt, wenn alles andere passt und regelmäßig Spieler da sind. Die Phasennummer und die Plan-Datei `phase-<nr>-premium.md` kommen erst bei Beginn dazu (Entscheidung des Users vom 2026-12-07).
 

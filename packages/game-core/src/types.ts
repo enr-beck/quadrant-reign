@@ -585,6 +585,8 @@ export type PlayerAction =
   /** Fertige Schiffe im Heimatsektor entlassen (ohne Erstattung); Schiffe in Flotten zählen nicht */
   | { type: 'DISMISS_SHIPS'; empireId: EmpireId; shipType: ShipTypeId; count: number }
   | { type: 'START_RESEARCH'; empireId: EmpireId; research: ResearchId }
+  /** Forschung einer Ebene mit Plätzen aufgeben (Phase 59): Stufe fällt auf 0, keine Erstattung */
+  | { type: 'ABANDON_RESEARCH'; empireId: EmpireId; research: ResearchId }
   | { type: 'LAUNCH_ATTACK'; empireId: EmpireId; targetId: EmpireId; ships: ShipCounts }
   /** Spionagemission mit den gewählten Spionageschiffen je Typ (nur Typen mit Spionageangriff) */
   | { type: 'SPY'; empireId: EmpireId; targetId: EmpireId; mission: SpyMission; spies: ShipCounts }
@@ -713,6 +715,8 @@ export type GameEventPayload =
   | { type: 'SHIPS_COMPLETED'; shipType: ShipTypeId; count: number }
   | { type: 'SHIPS_DISMISSED'; shipType: ShipTypeId; count: number }
   | { type: 'RESEARCH_COMPLETED'; research: ResearchId; level: number }
+  /** Forschung aufgegeben (Phase 59); `level` = Stufe davor */
+  | { type: 'RESEARCH_ABANDONED'; research: ResearchId; level: number }
   | { type: 'FLEET_LAUNCHED'; fleetId: number; targetId: EmpireId; ships: ShipCounts; arrivalTick: number; /** nur Spione (Phase 49) */ mission?: SpyMission }
   | { type: 'FLEET_RETURNED'; fleetId: number; ships: ShipCounts; /** nur Spione (Phase 49) */ mission?: SpyMission }
   /** Kampfbericht – je ein Eintrag für Angreifer (role attacker) und Verteidiger (role defender) */

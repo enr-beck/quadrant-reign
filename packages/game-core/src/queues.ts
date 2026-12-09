@@ -5,6 +5,7 @@
  */
 import { BUILDINGS, QUEUE_MAX_ENTRIES, RESEARCH, SHIPS } from './constants';
 import { fail, hasOwn, isPositiveInteger, OK, REASONS } from './reasons';
+import { hasFreeResearchSlot } from './research';
 import type {
   Empire,
   EmpireId,
@@ -93,6 +94,7 @@ function checkPlannedResearch(empire: Empire, id: ResearchId): ValidationResult 
   const planned = getPlannedResearchLevels(empire);
   if (planned[id] >= RESEARCH[id].maxLevel) return fail(REASONS.RESEARCH_MAX_LEVEL);
   if (RESEARCH[id].requires.some((r) => planned[r.research] < r.level)) return fail(REASONS.RESEARCH_LOCKED);
+  if (!hasFreeResearchSlot(empire, id, planned)) return fail(REASONS.RESEARCH_SLOTS_FULL);
   return OK;
 }
 

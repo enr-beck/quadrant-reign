@@ -3,6 +3,9 @@ import {
   getMissingRequirements,
   getResearchCost,
   getResearchDuration,
+  getResearchSlots,
+  getUsedResearchSlots,
+  hasFreeResearchSlot,
   isResearchMaxed,
   RESEARCH,
   RESEARCH_IDS,
@@ -82,6 +85,39 @@ function ResearchTableHead() {
   );
 }
 
+/** Belegte und mögliche Plätze einer Ebene (Phase 59); null bei Ebenen ohne Plätze. */
+function SlotInfo({ game, tier }: { game: GameApi; tier: ResearchTier }) {
+  const { m, fmt } = useI18n();
+  const slots = getResearchSlots(tier);
+  if (slots === null) return null;
+  const used = getUsedResearchSlots(game.view.self, tier);
+  return (
+    <span className={used >= slots ? 'research-slots full' : 'research-slots'} data-tier={tier}>
+      {m.researchView.slots(fmt(used), fmt(slots))}
+    </span>
+  );
+}
+
+/** Rückfrage vor dem Aufgeben: endgültig und ohne Erstattung. */
+function AbandonConfirm({ game, id, onClose }: { game: GameApi; id: ResearchId; onClose: () => void }) {
+  const { m, fmt } = useI18n();
+  const t = m.researchView;
+  const { playerId, self: e } = game.view;
+  return (
+    <span className="dismiss-confirm">
+      <span className="notice-inline" role="alert">
+        {t.abandonConfirm(m.research[id].name, fmt(e.research[id]))}
+      </span>
+      <ActionButton game={game} action={{ type: 'ABANDON_RESEARCH', empireId: playerId, research: id }} className="danger" onDone={onClose}>
+        {t.abandonFinal}
+      </ActionButton>
+      <button type="button" onClick={onClose}>
+        {t.cancel}
+      </button>
+    </span>
+  );
+}
+
 function ResearchRow({ game, id }: { game: GameApi; id: ResearchId }) {
   const i18n = useI18n();
   const { m, fmt } = i18n;
@@ -89,7 +125,10 @@ function ResearchRow({ game, id }: { game: GameApi; id: ResearchId }) {
   const { playerId, self: e } = game.view;
   const def = RESEARCH[id];
   const missing = getMissingRequirements(e, id);
-  const className = e.activeResearch?.research === id ? 'highlight' : missing.length > 0 ? 'locked' : undefined;
+  const [confirming, setConfirming] = useState(false);
+  const canAbandon = getResearchSlots(def.tier) !== null && e.research[id] > 0;
+  const className =
+    e.activeResearch?.research === id ? 'highlight' : missing.length > 0 || !hasFreeResearchSlot(e, id) ? 'locked' : undefined;
   return (
     <tr className={className}>
       <td>{m.research[id].name}</td>
@@ -113,12 +152,27 @@ function ResearchRow({ game, id }: { game: GameApi; id: ResearchId }) {
             ))}
       </td>
       <td className="actions">
-        <ActionButton game={game} action={{ type: 'START_RESEARCH', empireId: playerId, research: id }}>
-          {t.start}
-        </ActionButton>
-        <ActionButton game={game} action={{ type: 'QUEUE_ADD', empireId: playerId, order: { kind: 'research', research: id } }}>
-          {m.queue.add}
-        </ActionButton>
+        {confirming ? (
+          <AbandonConfirm game={game} id={id} onClose={() => setConfirming(false)} />
+        ) : (
+          <>
+            <ActionButton game={game} action={{ type: 'START_RESEARCH', empireId: playerId, research: id }}>
+              {t.start}
+            </ActionButton>
+            <ActionButton game={game} action={{ type: 'QUEUE_ADD', empireId: playerId, order: { kind: 'research', research: id } }}>
+              {m.queue.add}
+            </ActionButton>
+            {canAbandon && (
+              <button
+                type="button"
+                disabled={!game.check({ type: 'ABANDON_RESEARCH', empireId: playerId, research: id }).ok}
+                onClick={() => setConfirming(true)}
+              >
+                {t.abandon}
+              </button>
+            )}
+          </>
+        )}
       </td>
     </tr>
   );
@@ -131,7 +185,16 @@ function ResearchTables({ game }: { game: GameApi }) {
   return (
     <>
       {TIERS.map((tier) => (
-        <Panel key={tier} title={t.tier(fmt(tier))} aside={<span className="dim">{t.tierInfo(fmt(getResearchDuration(e, TIER_SAMPLE[tier])))}</span>}>
+        <Panel
+          key={tier}
+          title={t.tier(fmt(tier))}
+          aside={
+            <span className="dim">
+              <SlotInfo game={game} tier={tier} /> {t.tierInfo(fmt(getResearchDuration(e, TIER_SAMPLE[tier])))}
+            </span>
+          }
+        >
+          {getResearchSlots(tier) !== null && <p className="dim small">{t.slotsNote(fmt(getResearchSlots(tier)!))}</p>}
           <table className="data">
             <ResearchTableHead />
             <tbody>
@@ -146,7 +209,7 @@ function ResearchTables({ game }: { game: GameApi }) {
   );
 }
 
-type NodeState = 'running' | 'maxed' | 'locked' | 'open';
+type NodeState = 'running' | 'maxed' | 'locked' | 'full' | 'open';
 
 /** Baumansicht: Spalten je Ebene, Linien von der Voraussetzung zur Forschung; gestrichelt, solange sie nicht erfüllt ist. */
 function ResearchTree({ game }: { game: GameApi }) {
@@ -182,7 +245,15 @@ function ResearchTree({ game }: { game: GameApi }) {
 
   const missing = new Map(RESEARCH_IDS.map((id) => [id, getMissingRequirements(e, id)]));
   const stateOf = (id: ResearchId): NodeState =>
-    e.activeResearch?.research === id ? 'running' : isResearchMaxed(e, id) ? 'maxed' : missing.get(id)!.length > 0 ? 'locked' : 'open';
+    e.activeResearch?.research === id
+      ? 'running'
+      : isResearchMaxed(e, id)
+        ? 'maxed'
+        : missing.get(id)!.length > 0
+          ? 'locked'
+          : !hasFreeResearchSlot(e, id)
+            ? 'full'
+            : 'open';
 
   return (
     <Panel title={t.treeTitle}>
@@ -198,6 +269,9 @@ function ResearchTree({ game }: { game: GameApi }) {
         {COLUMNS.map((ids, i) => (
           <div key={TIERS[i]} className="research-tree-col">
             <h3>{t.tier(fmt(TIERS[i]!))}</h3>
+            <p className="research-tree-slots dim small">
+              <SlotInfo game={game} tier={TIERS[i]!} />
+            </p>
             <div className="research-tree-nodes">
               {ids.map((id) => {
                 const state = stateOf(id);
@@ -209,7 +283,7 @@ function ResearchTree({ game }: { game: GameApi }) {
                       if (el) nodes.current.set(id, el);
                       else nodes.current.delete(id);
                     }}
-                    className={`research-node ${state}`}
+                    className={`research-node ${state === 'full' ? 'locked full' : state}`}
                     data-research={id}
                     aria-pressed={selected === id}
                     title={t.state[state]}

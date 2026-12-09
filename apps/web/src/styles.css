@@ -441,7 +441,9 @@ table.hostile-log td { vertical-align: top; }
 .research-edge { fill: none; stroke: var(--control-border); stroke-width: 1.5; stroke-dasharray: 4 4; }
 .research-edge.met { stroke: var(--accent); stroke-width: 2; stroke-dasharray: none; }
 .research-tree-col { position: relative; z-index: 1; display: flex; flex-direction: column; min-width: 0; }
-.research-tree-col h3 { margin: 0 0 0.5rem; text-align: center; }
+.research-tree-col h3 { margin: 0 0 0.15rem; text-align: center; }
+.research-tree-slots { margin: 0 0 0.5rem; min-height: 1.3em; text-align: center; }
+.research-slots.full { color: var(--warn); }
 .research-tree-nodes { flex: 1; display: flex; flex-direction: column; justify-content: space-around; gap: 0.6rem; }
 .research-node { display: flex; flex-direction: column; align-items: flex-start; gap: 0.15rem; padding: 0.45rem 0.6rem; text-align: left; background: var(--bg-row); overflow-wrap: anywhere; hyphens: auto; }
 .research-node-level { font-size: 0.8rem; color: var(--dim); }

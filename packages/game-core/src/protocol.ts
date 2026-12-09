@@ -8,7 +8,7 @@ import { isHostileKind } from './hostility';
 import type { AdminAction, AdminEmpireChanges, AdminLogEntry, AdminView, Empire, EmpireId, HostileFilter, HostileLogEntry, PlayerAction, PlayerView, QueuedOrder, RaceId, ShipCounts, ValidationResult } from './types';
 
 /** Wird bei inkompatiblen Änderungen am Protokoll oder an der PlayerView erhöht. */
-export const PROTOCOL_VERSION = 28;
+export const PROTOCOL_VERSION = 29;
 
 /** Höchstens so viele Einträge liefert eine Abfrage des Protokolls der Angriffe und Spionage (auch der Standard). */
 export const HOSTILE_QUERY_MAX_LIMIT = 100;
@@ -445,7 +445,11 @@ export function parseAction(value: unknown): PlayerAction | null {
       return { type, empireId, shipType: value.shipType as never, count: value.count };
     }
     case 'START_RESEARCH':
-      return isString(value.research) ? { type: 'START_RESEARCH', empireId, research: value.research as never } : null;
+    case 'ABANDON_RESEARCH': {
+      if (!isString(value.research)) return null;
+      const type = value.type === 'START_RESEARCH' ? 'START_RESEARCH' : 'ABANDON_RESEARCH';
+      return { type, empireId, research: value.research as never };
+    }
     case 'LAUNCH_ATTACK': {
       const ships = parseShips(value.ships);
       return isString(value.targetId) && ships ? { type: 'LAUNCH_ATTACK', empireId, targetId: value.targetId, ships } : null;

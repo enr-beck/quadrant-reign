@@ -343,6 +343,11 @@ export const RESEARCH_TIERS: Readonly<Record<ResearchTier, ResearchTierDef>> = {
 };
 /** Jede erreichte Stufe einer Forschung verteuert die nächste Stufe dieser Forschung um diesen Anteil der Grundkosten. */
 export const RESEARCH_COST_GROWTH_PER_LEVEL = 0.25;
+/**
+ * Höchstzahl begonnener Forschungen je Ebene (Phase 59): Eine Forschung belegt einen Platz ab Stufe 1 oder solange sie
+ * läuft. Ebenen ohne Eintrag sind unbegrenzt. Plätze gibt es nur auf Ebenen, die nie Voraussetzung sind.
+ */
+export const RESEARCH_TIER_SLOTS: Readonly<Partial<Record<ResearchTier, number>>> = { 3: 4 };
 
 const req = (research: ResearchId, level: number): ResearchRequirement => ({ research, level });
 
@@ -764,6 +769,8 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
       [
         'economicDevelopment', 'colonialAdministration', 'defenseBelt', 'extendedCapacity', 'weaponTech', 'deepDrilling',
         'reinforcedShields', 'defenseGrid', 'modularShipyards', 'cloakingFields', 'hyperdrive',
+        // Phase 59: weitere Ebene-3-Forschungen für die Plätze
+        'planetaryBulwarks', 'carrierDocks',
       ],
     ),
   },
@@ -779,6 +786,8 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
       [
         'weaponTech', 'reinforcedShields', 'economicDevelopment', 'deepDrilling', 'defenseBelt',
         'modularShipyards', 'colonialAdministration', 'extendedCapacity', 'defenseGrid', 'cloakingFields',
+        // Phase 59: weitere Ebene-3-Forschungen für die Plätze
+        'invasionDoctrine', 'salvageTeams',
       ],
     ),
     fleetPowerPerQuadrant: 16,
@@ -800,6 +809,8 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
         'cloakingFields', 'economicDevelopment', 'colonialAdministration', 'defenseGrid', 'deepDrilling',
         'defenseBelt', 'extendedCapacity', 'weaponTech', 'reinforcedShields', 'modularShipyards',
         'hyperdrive',
+        // Phase 59: weitere Ebene-3-Forschungen für die Plätze
+        'rapidDeployment', 'operationsReserve',
       ],
     ),
     fleetPowerPerQuadrant: 6,
@@ -819,6 +830,8 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
         'extendedCapacity', 'dockExtension', 'economicDevelopment', 'weaponTech', 'defenseBelt', 'deepDrilling',
         'reinforcedShields', 'colonialAdministration', 'modularShipyards', 'defenseGrid', 'hyperdrive',
         'cloakingFields',
+        // Phase 59: weitere Ebene-3-Forschungen für die Plätze
+        'carrierDocks', 'planetaryBulwarks',
       ],
     ),
     buildingMix: { spaceport: 0.25, titaniumMine: 0.25, dock: 0.15, scoutStation: 0.05, constructionHall: 0.15, naniteFactory: 0.08, resourceBunker: 0.03, undergroundHangar: 0.04 },
@@ -838,6 +851,8 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
         'deepDrilling', 'weaponTech', 'reinforcedShields', 'economicDevelopment', 'defenseBelt',
         'modularShipyards', 'extendedCapacity', 'colonialAdministration', 'hyperdrive', 'defenseGrid',
         'cloakingFields',
+        // Phase 59: weitere Ebene-3-Forschungen für die Plätze
+        'salvageTeams', 'invasionDoctrine',
       ],
     ),
     // Wenig Credits (Schiffe nur aus Titanium) und schnelle Forschung: sparen kürzer, damit der Ausbau nicht stockt
@@ -860,6 +875,8 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
       [
         'economicDevelopment', 'deepDrilling', 'colonialAdministration', 'extendedCapacity', 'defenseBelt',
         'weaponTech', 'reinforcedShields', 'defenseGrid', 'modularShipyards', 'cloakingFields', 'hyperdrive',
+        // Phase 59: weitere Ebene-3-Forschungen für die Plätze
+        'planetaryBulwarks', 'traceAnalysis',
       ],
     ),
     // Billige und schnelle Forschung: sparen länger darauf und ziehen Wirtschaftsforschung früher vor
@@ -883,6 +900,8 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
         'deepDrilling', 'weaponTech', 'economicDevelopment', 'cloakingFields', 'defenseBelt',
         'reinforcedShields', 'extendedCapacity', 'colonialAdministration', 'hyperdrive', 'defenseGrid',
         'modularShipyards',
+        // Phase 59: weitere Ebene-3-Forschungen für die Plätze
+        'pioneerProgram', 'carrierDocks',
       ],
     ),
     // Bauen sehr schnell: sparen kürzer auf Forschung, damit der Ausbau nicht stockt
@@ -904,6 +923,8 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
       [
         'weaponTech', 'economicDevelopment', 'defenseBelt', 'deepDrilling', 'extendedCapacity', 'hyperdrive',
         'modularShipyards', 'colonialAdministration', 'defenseGrid', 'reinforcedShields', 'cloakingFields',
+        // Phase 59: weitere Ebene-3-Forschungen für die Plätze
+        'invasionDoctrine', 'salvageTeams',
       ],
     ),
     buildingMix: { spaceport: 0.25, titaniumMine: 0.25, dock: 0.15, scoutStation: 0.1, constructionHall: 0.1, naniteFactory: 0.08, resourceBunker: 0.03, undergroundHangar: 0.04 },
@@ -924,6 +945,8 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
       [
         'weaponTech', 'economicDevelopment', 'defenseBelt', 'reinforcedShields', 'deepDrilling',
         'modularShipyards', 'extendedCapacity', 'colonialAdministration', 'defenseGrid', 'cloakingFields',
+        // Phase 59: weitere Ebene-3-Forschungen für die Plätze
+        'invasionDoctrine', 'salvageTeams',
       ],
     ),
     buildingMix: { spaceport: 0.25, titaniumMine: 0.25, dock: 0.1, scoutStation: 0.15, constructionHall: 0.1, naniteFactory: 0.08, resourceBunker: 0.03, undergroundHangar: 0.04 },
@@ -944,6 +967,8 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
         'defenseGrid', 'traceAnalysis', 'weaponTech', 'economicDevelopment', 'defenseBelt', 'deepDrilling',
         'reinforcedShields', 'extendedCapacity', 'colonialAdministration', 'modularShipyards', 'hyperdrive',
         'cloakingFields',
+        // Phase 59: weitere Ebene-3-Forschungen für die Plätze
+        'rapidDeployment',
       ],
     ),
     spiesPerQuadrant: 0.4,

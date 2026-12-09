@@ -31,7 +31,7 @@ export interface HelpValues {
   nanitePerPercent: N; naniteMax: N; nanitePercentPerTick: N; naniteTicksMax: N;
   bunkerCredits: N; bunkerTitanium: N; hangarShips: N;
   annexBase: N; annexPerQuadrant: N; annexTicks: N; logisticsPerLevel: N; pioneerPerLevel: N; pioneerHalf: N; buildTicks: N;
-  tier1Cost: N; tier1Ticks: N; tier2Cost: N; tier2Ticks: N; tier3Cost: N; tier3Ticks: N; researchGrowth: N;
+  tier3Slots: N; tier1Cost: N; tier1Ticks: N; tier2Cost: N; tier2Ticks: N; tier3Cost: N; tier3Ticks: N; researchGrowth: N;
   travelTicks: N; conquestRate: N; conquestCap: N; minQuadrants: N;
   bulwarkPerLevel: N; salvagePerLevel: N; carrierPerLevel: N; invasionPerLevel: N;
   spyActions: N; rapidActions: N; reserveActions: N; reserveLosses: N; newbieTicks: N; corridorMin: N; /** leer = nach oben offen */ corridorMax: N; cooldown: N; revengeTicks: N; siegeWindow: N; siegeYellow: N; siegeRed: N; sizeDouble: N; baseDefense: N; spyTravel: N;
@@ -246,6 +246,9 @@ export const de = {
     RESEARCH_IN_PROGRESS: 'Es läuft bereits eine Forschung',
     RESEARCH_MAX_LEVEL: 'Höchststufe bereits erreicht',
     RESEARCH_LOCKED: 'Voraussetzungen noch nicht erfüllt',
+    RESEARCH_SLOTS_FULL: 'Alle Plätze dieser Ebene sind belegt – gib erst eine Forschung auf',
+    RESEARCH_NOT_ABANDONABLE: 'Nur Forschungen der Ebene 3 lassen sich aufgeben',
+    RESEARCH_NOT_STARTED: 'Diese Forschung ist noch nicht begonnen',
     UNKNOWN_TARGET: 'Unbekanntes Ziel',
     SELF_TARGET: 'Eigenes Imperium kann nicht Ziel sein',
     ATTACKER_PROTECTED: 'Während des Anfängerschutzes nicht möglich',
@@ -334,6 +337,7 @@ export const de = {
     dismissed: (n: N, ship: string) => `${n}× ${ship} entlassen`,
     completed: (n: N, what: string) => `${n}× ${what} fertiggestellt`,
     researchCompleted: (research: string, level: N) => `${research} erreicht Stufe ${level}`,
+    researchAbandoned: (research: string, level: N) => `${research} (Stufe ${level}) aufgegeben`,
     marketBought: (titanium: N, credits: N, fee: N) => `${titanium} Titanium für ${credits} Credits gekauft (zzgl. ${fee} Gebühr)`,
     marketSold: (titanium: N, credits: N, fee: N) => `${titanium} Titanium für ${credits} Credits verkauft (abzgl. ${fee} Gebühr)`,
     marketPlaced: (side: TradeSide, titanium: N, price: N) =>
@@ -716,6 +720,7 @@ export const de = {
           `Der Forschungsbaum hat drei Ebenen. Ebene 1 kostet ${v.tier1Cost} Credits und dauert ${v.tier1Ticks} Ticks je Stufe, Ebene 2 ${v.tier2Cost} Credits und ${v.tier2Ticks} Ticks, Ebene 3 ${v.tier3Cost} Credits und ${v.tier3Ticks} Ticks.`,
           `Jede erreichte Stufe verteuert nur die nächste Stufe derselben Forschung, um ${v.researchGrowth} der Grundkosten. Jede Forschung hat eine Höchststufe.`,
           'Ab Ebene 2 brauchen Forschungen Vorstufen. Es läuft immer nur eine Forschung gleichzeitig.',
+          `Auf Ebene 3 hast du ${v.tier3Slots} Plätze: Eine Forschung belegt ab Stufe 1 oder solange sie läuft einen Platz. Begonnene Forschungen kannst du immer weiter ausbauen. Mit „Aufgeben“ machst du einen Platz frei – die Stufen sind dann weg, nichts wird erstattet.`,
         ],
       },
       queues: {
@@ -1020,7 +1025,13 @@ export const de = {
     viewTree: 'Baum',
     treeTitle: 'Forschungsbaum',
     treeHint: 'Tippe eine Forschung an, um sie unten zu sehen und zu starten. Durchgezogene Linie: Voraussetzung erfüllt, gestrichelt: noch nicht erfüllt.',
-    state: { running: 'Läuft gerade', maxed: 'Höchststufe erreicht', locked: 'Voraussetzungen noch nicht erfüllt', open: 'Verfügbar' },
+    state: { running: 'Läuft gerade', maxed: 'Höchststufe erreicht', locked: 'Voraussetzungen noch nicht erfüllt', full: 'Alle Plätze der Ebene belegt', open: 'Verfügbar' },
+    slots: (used: N, max: N) => `Plätze: ${used} / ${max}`,
+    slotsNote: (max: N) => `Auf dieser Ebene kannst du höchstens ${max} Forschungen gleichzeitig haben. Begonnene lassen sich immer weiter ausbauen. Aufgeben macht einen Platz frei, alle Stufen gehen dabei verloren und nichts wird erstattet.`,
+    abandon: 'Aufgeben',
+    abandonConfirm: (research: string, level: N) => `${research} (Stufe ${level}) endgültig aufgeben? Nichts wird erstattet.`,
+    abandonFinal: 'Ja, aufgeben',
+    cancel: 'Abbrechen',
   },
 
   ranking: {
@@ -1378,6 +1389,15 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.59.0': {
+        title: 'Forschungsplätze auf Ebene 3',
+        items: [
+          added('Auf Ebene 3 hast du jetzt 4 Plätze: Höchstens vier der zehn Forschungen kannst du gleichzeitig haben. Tabelle und Baum zeigen, wie viele Plätze belegt sind.'),
+          added('Mit „Aufgeben“ machst du einen Platz frei. Alle Stufen der Forschung gehen verloren, nichts wird erstattet.'),
+          changed('Hast du schon mehr als vier Ebene-3-Forschungen, behältst du alle und kannst sie weiter ausbauen. Neue beginnst du erst, wenn du unter vier bist.'),
+          changed('Die Computer-Imperien wählen je Rasse vier passende Ebene-3-Forschungen.'),
+        ],
+      },
       '0.58.0': {
         title: 'Vier neue Forschungen auf Ebene 3',
         items: [

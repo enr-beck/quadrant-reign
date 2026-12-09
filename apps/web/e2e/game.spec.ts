@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { NEWBIE_PROTECTION_TICKS } from '@quadrant-reign/game-core';
-import { fleetSession, hangarSession, loadSession, marketSession, missionSession, pioneerSession, reconSession, researchTreeSession, repelledSpySession, spyPoolSession, siegeSession, tracedSpySession } from './fixtures';
+import { fleetSession, hangarSession, loadSession, marketSession, missionSession, pioneerSession, reconSession, researchSlotsSession, researchTreeSession, repelledSpySession, spyPoolSession, siegeSession, tracedSpySession } from './fixtures';
 import { group, nav, openMenu, openTab, tab } from './nav';
 
 // Rein lokale Tests (eigene Seite, eigener localStorage, kein Server): parallel auf alle Worker verteilen.
@@ -347,6 +347,46 @@ test('Forschungsbaum: Ebenen, Voraussetzungen und Start einer Forschung', async 
   await expect(page.locator('.in-progress li')).toHaveText('Tiefenbohrer, Stufe 1 noch 16 Tick(s)');
   await expect(drilling).toHaveClass(/highlight/);
   await page.screenshot({ path: 'e2e-screenshots/06-forschung.png', fullPage: true });
+});
+
+test('Forschungsplätze: volle Ebene 3 sperrt neue Forschungen, Aufgeben mit Rückfrage macht einen Platz frei', async ({ page }) => {
+  await loadSession(page, researchSlotsSession().session);
+  await openTab(page, 'Forschung');
+  const tier3 = page.locator('.panel').filter({ has: page.getByRole('heading', { name: 'Ebene 3' }) });
+  await expect(tier3.locator('.research-slots')).toHaveText('Plätze: 4 / 4');
+  await expect(tier3.locator('.research-slots')).toHaveClass(/full/);
+  const salvage = researchRow(page, 'Bergungsteams');
+  await expect(salvage).toHaveClass(/locked/);
+  await expect(salvage.getByRole('button', { name: 'Erforschen' })).toBeDisabled();
+  await expect(salvage.getByRole('button', { name: 'Erforschen' })).toHaveAttribute('title', /Alle Plätze dieser Ebene sind belegt/);
+  await expect(salvage.getByRole('button', { name: 'Aufgeben' })).toHaveCount(0);
+  // Begonnene lassen sich weiter ausbauen
+  await expect(researchRow(page, 'Hyperraumantrieb').getByRole('button', { name: 'Erforschen' })).toBeEnabled();
+
+  const hyperdrive = researchRow(page, 'Hyperraumantrieb');
+  await hyperdrive.getByRole('button', { name: 'Aufgeben' }).click();
+  await expect(hyperdrive.getByRole('alert')).toHaveText('Hyperraumantrieb (Stufe 3) endgültig aufgeben? Nichts wird erstattet.');
+  await page.screenshot({ path: 'e2e-screenshots/62-forschung-aufgeben.png', fullPage: true });
+  await hyperdrive.getByRole('button', { name: 'Abbrechen' }).click();
+  await expect(hyperdrive).toContainText('3 / 10');
+
+  await hyperdrive.getByRole('button', { name: 'Aufgeben' }).click();
+  await hyperdrive.getByRole('button', { name: 'Ja, aufgeben' }).click();
+  await expect(hyperdrive).toContainText('0 / 10');
+  await expect(hyperdrive.getByRole('button', { name: 'Aufgeben' })).toHaveCount(0);
+  await expect(tier3.locator('.research-slots')).toHaveText('Plätze: 3 / 4');
+  await expect(salvage.getByRole('button', { name: 'Erforschen' })).toBeEnabled();
+  await salvage.getByRole('button', { name: 'Erforschen' }).click();
+  await expect(tier3.locator('.research-slots')).toHaveText('Plätze: 4 / 4');
+  await expect(researchRow(page, 'Hyperraumantrieb').getByRole('button', { name: 'Erforschen' })).toBeDisabled();
+
+  // Im Baum: volle Ebene, gesperrte Knoten
+  await page.getByRole('group', { name: 'Ansicht' }).getByRole('button', { name: 'Baum' }).click();
+  const tree = page.getByRole('group', { name: 'Forschungsbaum' });
+  await expect(tree.locator('.research-slots[data-tier="3"]')).toHaveText('Plätze: 4 / 4');
+  await expect(tree.getByRole('button', { name: /^Hyperraumantrieb/ })).toHaveClass(/full/);
+  await expect(tree.getByRole('button', { name: /^Hyperraumantrieb/ })).toHaveAttribute('title', 'Alle Plätze der Ebene belegt');
+  await page.screenshot({ path: 'e2e-screenshots/63-forschungsbaum-plaetze.png', fullPage: true });
 });
 
 test('Forschung als Baum: Linien zeigen erfüllte und offene Voraussetzungen, Auswahl startet Forschung', async ({ page }) => {

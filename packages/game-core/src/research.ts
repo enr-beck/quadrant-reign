@@ -3,10 +3,10 @@
  * Jede Forschung gehört zu einer Ebene (RESEARCH_TIERS) mit eigenen Grundkosten und eigener Dauer;
  * jede erreichte Stufe verteuert nur die nächste Stufe derselben Forschung.
  */
-import { RACES, RESEARCH, RESEARCH_COST_GROWTH_PER_LEVEL, RESEARCH_TIERS } from './constants';
+import { RACES, RESEARCH, RESEARCH_COST_GROWTH_PER_LEVEL, RESEARCH_IDS, RESEARCH_TIER_SLOTS, RESEARCH_TIERS } from './constants';
 import { ceilSafe } from './math';
 import { fail, OK, REASONS } from './reasons';
-import type { Empire, ResearchId, ResearchRequirement, ValidationResult } from './types';
+import type { Empire, ResearchId, ResearchRequirement, ResearchTier, ValidationResult } from './types';
 
 /** Credits-Kosten der nächsten Stufe dieser Forschung. */
 export function getResearchCost(empire: Empire, id: ResearchId): number {
@@ -30,9 +30,56 @@ export function isResearchMaxed(empire: Empire, id: ResearchId): boolean {
   return empire.research[id] >= RESEARCH[id].maxLevel;
 }
 
-/** Freigeschaltet und noch nicht auf Höchststufe – unabhängig von Kosten und laufender Forschung. */
+// ---------------------------------------------------------------------------
+// Forschungsplätze (Phase 59)
+// ---------------------------------------------------------------------------
+
+/** Stufen inklusive der laufenden Forschung (die laufende belegt schon ihren Platz). */
+export function getStartedResearchLevels(empire: Pick<Empire, 'research' | 'activeResearch'>): Record<ResearchId, number> {
+  const levels = { ...empire.research };
+  if (empire.activeResearch) levels[empire.activeResearch.research] += 1;
+  return levels;
+}
+
+/** Plätze einer Ebene; null = unbegrenzt. */
+export function getResearchSlots(tier: ResearchTier): number | null {
+  return RESEARCH_TIER_SLOTS[tier] ?? null;
+}
+
+/** Belegte Plätze einer Ebene: Forschungen mit Stufe ≥ 1 nach `levels` (Standard: erreicht plus laufende). */
+export function getUsedResearchSlots(
+  empire: Pick<Empire, 'research' | 'activeResearch'>,
+  tier: ResearchTier,
+  levels: Record<ResearchId, number> = getStartedResearchLevels(empire),
+): number {
+  return RESEARCH_IDS.filter((id) => RESEARCH[id].tier === tier && levels[id] > 0).length;
+}
+
+/**
+ * Darf diese Forschung (weiter) erforscht werden, ohne die Plätze ihrer Ebene zu überschreiten? Begonnene Forschungen
+ * immer – auch wenn das Imperium noch aus der Zeit vor den Plätzen mehr hat.
+ */
+export function hasFreeResearchSlot(
+  empire: Pick<Empire, 'research' | 'activeResearch'>,
+  id: ResearchId,
+  levels: Record<ResearchId, number> = getStartedResearchLevels(empire),
+): boolean {
+  const slots = getResearchSlots(RESEARCH[id].tier);
+  if (slots === null || levels[id] > 0) return true;
+  return getUsedResearchSlots(empire, RESEARCH[id].tier, levels) < slots;
+}
+
+/** Regeln für ABANDON_RESEARCH (ohne Prüfung auf eine unbekannte ID). */
+export function checkCanAbandonResearch(empire: Empire, id: ResearchId): ValidationResult {
+  if (getResearchSlots(RESEARCH[id].tier) === null) return fail(REASONS.RESEARCH_NOT_ABANDONABLE);
+  if (empire.activeResearch?.research === id) return fail(REASONS.RESEARCH_IN_PROGRESS);
+  if (empire.research[id] <= 0) return fail(REASONS.RESEARCH_NOT_STARTED);
+  return OK;
+}
+
+/** Freigeschaltet, noch nicht auf Höchststufe und ein Platz frei – unabhängig von Kosten und laufender Forschung. */
 export function isResearchAvailable(empire: Empire, id: ResearchId): boolean {
-  return !isResearchMaxed(empire, id) && getMissingRequirements(empire, id).length === 0;
+  return !isResearchMaxed(empire, id) && getMissingRequirements(empire, id).length === 0 && hasFreeResearchSlot(empire, id);
 }
 
 /** Regeln für START_RESEARCH (ohne Prüfung auf eine unbekannte ID). */
@@ -40,6 +87,7 @@ export function checkCanResearch(empire: Empire, id: ResearchId): ValidationResu
   if (empire.activeResearch) return fail(REASONS.RESEARCH_IN_PROGRESS);
   if (isResearchMaxed(empire, id)) return fail(REASONS.RESEARCH_MAX_LEVEL);
   if (getMissingRequirements(empire, id).length > 0) return fail(REASONS.RESEARCH_LOCKED);
+  if (!hasFreeResearchSlot(empire, id)) return fail(REASONS.RESEARCH_SLOTS_FULL);
   if (empire.resources.credits < getResearchCost(empire, id)) return fail(REASONS.INSUFFICIENT_CREDITS);
   return OK;
 }

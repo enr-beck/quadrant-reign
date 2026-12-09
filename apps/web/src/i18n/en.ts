@@ -204,6 +204,9 @@ export const en: Messages = {
     RESEARCH_IN_PROGRESS: 'Research already in progress',
     RESEARCH_MAX_LEVEL: 'Maximum level already reached',
     RESEARCH_LOCKED: 'Requirements not met yet',
+    RESEARCH_SLOTS_FULL: 'All slots of this tier are taken – abandon a research first',
+    RESEARCH_NOT_ABANDONABLE: 'Only tier 3 research can be abandoned',
+    RESEARCH_NOT_STARTED: 'This research has not been started yet',
     UNKNOWN_TARGET: 'Unknown target',
     SELF_TARGET: 'You cannot target your own empire',
     ATTACKER_PROTECTED: 'Not possible during newcomer protection',
@@ -292,6 +295,7 @@ export const en: Messages = {
     dismissed: (n: N, ship: string) => `Dismissed ${n}× ${ship}`,
     completed: (n: N, what: string) => `${n}× ${what} completed`,
     researchCompleted: (research: string, level: N) => `${research} reached level ${level}`,
+    researchAbandoned: (research: string, level: N) => `Abandoned ${research} (level ${level})`,
     marketBought: (titanium: N, credits: N, fee: N) => `Bought ${titanium} titanium for ${credits} credits (plus ${fee} fee)`,
     marketSold: (titanium: N, credits: N, fee: N) => `Sold ${titanium} titanium for ${credits} credits (minus ${fee} fee)`,
     marketPlaced: (side: TradeSide, titanium: N, price: N) => `Placed ${side === 'buy' ? 'buy order' : 'sell offer'} for ${titanium} titanium at ${price}`,
@@ -672,6 +676,7 @@ export const en: Messages = {
           `The research tree has three tiers. Tier 1 costs ${v.tier1Cost} credits and takes ${v.tier1Ticks} ticks per level, tier 2 ${v.tier2Cost} credits and ${v.tier2Ticks} ticks, tier 3 ${v.tier3Cost} credits and ${v.tier3Ticks} ticks.`,
           `Each level only makes the next level of the same research more expensive, by ${v.researchGrowth} of the base cost. Every research has a maximum level.`,
           'From tier 2 on, research needs prerequisites. Only one research runs at a time.',
+          `Tier 3 has ${v.tier3Slots} slots: a research takes a slot from level 1 on or while it is in progress. Started research can always be raised further. "Abandon" frees a slot – its levels are lost and nothing is refunded.`,
         ],
       },
       queues: {
@@ -976,7 +981,13 @@ export const en: Messages = {
     viewTree: 'Tree',
     treeTitle: 'Research tree',
     treeHint: 'Tap a research to see and start it below. Solid line: prerequisite met, dashed: not met yet.',
-    state: { running: 'In progress', maxed: 'Max level reached', locked: 'Prerequisites not met yet', open: 'Available' },
+    state: { running: 'In progress', maxed: 'Max level reached', locked: 'Prerequisites not met yet', full: 'All slots of this tier are taken', open: 'Available' },
+    slots: (used: N, max: N) => `Slots: ${used} / ${max}`,
+    slotsNote: (max: N) => `On this tier you can have at most ${max} research projects at a time. Started ones can always be raised further. Abandoning one frees a slot; all its levels are lost and nothing is refunded.`,
+    abandon: 'Abandon',
+    abandonConfirm: (research: string, level: N) => `Abandon ${research} (level ${level}) for good? Nothing is refunded.`,
+    abandonFinal: 'Yes, abandon',
+    cancel: 'Cancel',
   },
 
   ranking: {
@@ -1334,6 +1345,15 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.59.0': {
+        title: 'Research slots on tier 3',
+        items: [
+          added('Tier 3 now has 4 slots: you can have at most four of the ten research projects at a time. Table and tree show how many slots are taken.'),
+          added('"Abandon" frees a slot. All levels of that research are lost and nothing is refunded.'),
+          changed('If you already have more than four tier 3 research projects, you keep them all and can raise them further. You can only start a new one once you are below four.'),
+          changed('Computer empires pick four tier 3 research projects that suit their race.'),
+        ],
+      },
       '0.58.0': {
         title: 'Four new tier 3 research projects',
         items: [

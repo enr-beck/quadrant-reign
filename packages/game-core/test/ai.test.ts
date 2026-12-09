@@ -28,6 +28,7 @@ import {
   RACE_IDS,
   RESEARCH,
   RESEARCH_IDS,
+  RESEARCH_TIER_SLOTS,
   STARTING_QUADRANTS,
 } from '../src/constants';
 import {
@@ -348,7 +349,7 @@ describe('KI-Einzelentscheidungen', () => {
       expect(started(payback - 0.5)).toBe('weaponTech');
     });
 
-    it.each(RACE_IDS)('Plan von %s ist gültig und erforscht am Ende den ganzen Baum', (race) => {
+    it.each(RACE_IDS)('Plan von %s ist gültig und füllt am Ende alle Ebenen bis zu ihren Plätzen (Phase 59)', (race) => {
       const p = { ...AI_PROFILES[race], researchPaybackTicks: 0 };
       for (const [r, level] of p.researchPlan) {
         expect(level).toBeGreaterThan(0);
@@ -362,7 +363,15 @@ describe('KI-Einzelentscheidungen', () => {
         order.push(next);
         e = { ...e, research: { ...e.research, [next]: e.research[next] + 1 } };
       }
-      for (const r of RESEARCH_IDS) expect(e.research[r]).toBe(RESEARCH[r].maxLevel);
+      for (const r of RESEARCH_IDS) {
+        const level = e.research[r];
+        if (RESEARCH_TIER_SLOTS[RESEARCH[r].tier] === undefined) expect(level).toBe(RESEARCH[r].maxLevel);
+        else expect([0, RESEARCH[r].maxLevel]).toContain(level);
+      }
+      for (const tier of [1, 2, 3] as const) {
+        const slots = RESEARCH_TIER_SLOTS[tier];
+        if (slots !== undefined) expect(RESEARCH_IDS.filter((r) => RESEARCH[r].tier === tier && e.research[r] > 0)).toHaveLength(slots);
+      }
       // Die eigenen Schritte (vor dem Auffüllen) kommen in der geplanten Reihenfolge
       expect(order[0]).toBe(p.researchPlan[0]![0]);
     });

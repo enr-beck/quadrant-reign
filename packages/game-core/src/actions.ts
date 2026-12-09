@@ -24,7 +24,7 @@ import { checkAttackRules, checkSpyRules, contextFromState, contextFromView, con
 import { fail, hasOwn, isPositiveInteger, OK, REASONS } from './reasons';
 import { applyCancelOrder, applyPlaceOrder, applySystemTrade, checkCancelOrder, checkPlaceOrder, checkSystemTrade } from './market';
 import { addToQueue, checkQueueAdd, checkQueueMove, checkQueueRemove, moveInQueue, removeFromQueue } from './queues';
-import { checkCanResearch, getResearchCost, getResearchDuration } from './research';
+import { checkCanAbandonResearch, checkCanResearch, getResearchCost, getResearchDuration } from './research';
 import { updateEmpire } from './state';
 import type { Empire, EmpireId, GameState, PlayerAction, PlayerView, Resources, ShipCounts, ValidationResult } from './types';
 
@@ -161,6 +161,10 @@ function validateInContext(ctx: RuleContext, action: PlayerAction): ValidationRe
       if (!hasOwn(RESEARCH, action.research)) return fail(REASONS.UNKNOWN_RESEARCH);
       return checkCanResearch(empire, action.research);
     }
+    case 'ABANDON_RESEARCH': {
+      if (!hasOwn(RESEARCH, action.research)) return fail(REASONS.UNKNOWN_RESEARCH);
+      return checkCanAbandonResearch(empire, action.research);
+    }
     case 'LAUNCH_ATTACK': {
       const allowed = checkAttackRules(ctx, action.targetId);
       if (!allowed.ok) return allowed;
@@ -265,6 +269,16 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
       return appendEvents(next, [
         { empireId: action.empireId, payload: { type: 'SHIPS_DISMISSED', shipType: action.shipType, count: action.count } },
       ]);
+    }
+    case 'ABANDON_RESEARCH': {
+      const level = state.empires[action.empireId]!.research[action.research];
+      // Einträge derselben Forschung in der Warteschlange fallen weg: Sie würden wieder einen Platz belegen
+      const next = updateEmpire(state, action.empireId, (e) => ({
+        ...e,
+        research: { ...e.research, [action.research]: 0 },
+        queues: { ...e.queues, research: e.queues.research.filter((q) => !(q.kind === 'research' && q.research === action.research)) },
+      }));
+      return appendEvents(next, [{ empireId: action.empireId, payload: { type: 'RESEARCH_ABANDONED', research: action.research, level } }]);
     }
     case 'START_RESEARCH': {
       return updateEmpire(state, action.empireId, (e) => ({

@@ -267,6 +267,24 @@ export function researchTreeSession() {
 }
 
 /**
+ * Forschungsplätze (Phase 59): alle Ebene-1/2-Forschungen auf 5, vier Ebene-3-Forschungen begonnen – die Plätze sind voll.
+ */
+export function researchSlotsSession() {
+  const s = createSession({ playerName: 'E2E-Imperium', race: 'terran', opponents: 3, seed: 7 });
+  const state = updateEmpire(s.state, s.playerId, (e) => ({
+    ...e,
+    resources: { ...e.resources, credits: 50_000_000 },
+    research: {
+      ...e.research,
+      economicDevelopment: 5, deepDrilling: 5, weaponTech: 5, defenseBelt: 5,
+      settlementLogistics: 5, reinforcedShields: 5, modularShipyards: 5, extendedCapacity: 5, dockExtension: 5, cloakingFields: 5, defenseGrid: 5,
+      hyperdrive: 3, colonialAdministration: 2, planetaryBulwarks: 1, invasionDoctrine: 4,
+    },
+  }));
+  return { session: { ...s, state } };
+}
+
+/**
  * Aufträge (Phase 56): alle Aufträge vor `mission` (in MISSIONS-Reihenfolge) sind erledigt, aktiv ist, was danach frei ist –
  * im Tutorial genau `mission`, danach auch weitere.
  */
