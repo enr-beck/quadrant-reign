@@ -728,6 +728,10 @@ export type GameEventPayload =
       revengeUntil?: number;
       /** Aufschlüsselung der Kräfte aus Sicht dieser Seite (Phase 49; fehlt bei älteren Berichten) */
       breakdown?: CombatBreakdown;
+      /** nur Angreifer: überlebende Schiffe auf dem Heimweg, leer bei Totalverlust (Phase 61; fehlt bei älteren Berichten) */
+      survivors?: ShipCounts;
+      /** nur Angreifer: Tick, an dem die Überlebenden wieder daheim sind; fehlt bei Totalverlust */
+      returnTick?: number;
     }
   /** Bericht für den Spion */
   | { type: 'SPY_REPORT'; report: SpyReport }

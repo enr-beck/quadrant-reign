@@ -1,7 +1,7 @@
 import { expect, test } from './test';
 import type { Locator, Page } from '@playwright/test';
 import { NEWBIE_PROTECTION_TICKS } from '@quadrant-reign/game-core';
-import { fleetArrivingSession, fleetSession, hangarSession, loadSession, marketSession, missionSession, pioneerSession, reconSession, researchSlotsSession, researchTreeSession, repelledSpySession, spyPoolSession, siegeSession, tracedSpySession } from './fixtures';
+import { fleetArrivingSession, fleetSession, hangarSession, loadSession, lostAttackSession, marketSession, missionSession, pioneerSession, reconSession, researchSlotsSession, researchTreeSession, repelledSpySession, spyPoolSession, siegeSession, tracedSpySession } from './fixtures';
 import { group, nav, openMenu, openTab, tab } from './nav';
 
 // Rein lokale Tests (eigene Seite, eigener localStorage, kein Server): parallel auf alle Worker verteilen.
@@ -1290,7 +1290,21 @@ test('Neue Einrichtungen: Wirkung in Quadranten, Hilfe und Kampfbericht mit Unte
   await expect(page.getByRole('row', { name: /^Verteidigungskraft / })).toContainText(/Boni \+[\d,]+ % \(Rasse \+15 %, Forschung/);
   await expect(page.getByRole('row', { name: /^Angriffskraft / })).not.toContainText('Rasse');
   await expect(page.getByRole('row', { name: /^Deine Verlustquote / })).toBeVisible();
+  // Rückkehr der Flotte steht nur im Bericht des Angreifers (Phase 61)
+  await expect(page.getByRole('row', { name: /^Rückkehr / })).toHaveCount(0);
   await page.screenshot({ path: 'e2e-screenshots/41-kampfbericht-hangars.png', fullPage: true });
+});
+
+test('Kampfbericht des Angreifers: Überlebende und Rückkehr-Tick', async ({ page }) => {
+  const { session, enemyName, returnTick } = lostAttackSession();
+  await loadSession(page, session);
+  await openTab(page, 'Berichte');
+  await page.getByRole('button', { name: 'Kampf', exact: true }).click();
+  await page.getByRole('button', { name: new RegExp(enemyName) }).first().click();
+  await expect(page.getByRole('row', { name: /^Rückkehr / })).toContainText(
+    new RegExp(`\\d+.+ – wieder daheim bei Tick ${returnTick.toLocaleString('de-DE')}$`),
+  );
+  await page.screenshot({ path: 'e2e-screenshots/62-kampfbericht-rueckkehr.png', fullPage: true });
 });
 
 test('Anfängerschutz vorzeitig beenden: Rückfrage, dann sofort Ziele', async ({ page }) => {

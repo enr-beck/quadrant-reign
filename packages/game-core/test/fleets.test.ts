@@ -103,11 +103,18 @@ describe('LAUNCH_ATTACK – Ablauf', () => {
     expect(other?.attack.parts).toBeUndefined();
     expect(s.empires[A]!.quadrants).toBe(50 + report!.quadrantsConquered);
     expect(s.empires[A]!.fleets[0]).toMatchObject({ phase: 'returning', ticksLeft: TRAVEL });
+    // Rückkehr im Bericht des Angreifers (Phase 61), nicht beim Verteidiger
+    const [atk, def] = combat;
+    const survivors = s.empires[A]!.fleets[0]!.ships;
+    expect(atk!.type === 'COMBAT' && atk!.survivors).toEqual(survivors);
+    expect(def).not.toHaveProperty('survivors');
+    expect(def).not.toHaveProperty('returnTick');
+    const returnTick = atk!.type === 'COMBAT' ? atk!.returnTick : undefined;
 
     s = ticks(s, TRAVEL);
     expect(s.empires[A]!.fleets).toEqual([]);
     expect(s.empires[A]!.ships.drakonidWyrmDreadnought).toBe(20 - (report!.attackerLosses.drakonidWyrmDreadnought ?? 0));
-    expect(s.events.at(-1)).toMatchObject({ type: 'FLEET_RETURNED', fleetId: 1 });
+    expect(s.events.at(-1)).toMatchObject({ type: 'FLEET_RETURNED', fleetId: 1, tick: returnTick });
   });
 
   it('vollständig vernichtete Flotten kehren nicht zurück', () => {
@@ -117,5 +124,9 @@ describe('LAUNCH_ATTACK – Ablauf', () => {
     s = ticks(s, TRAVEL);
     expect(s.empires[A]!.fleets).toEqual([]);
     expect(s.empires[A]!.ships.drakonidClawFighter).toBe(9);
+    // Bericht: keine Überlebenden, kein Rückkehr-Tick (Phase 61)
+    const atk = s.events.find((e) => e.type === 'COMBAT' && e.role === 'attacker');
+    expect(atk).toMatchObject({ survivors: {} });
+    expect(atk).not.toHaveProperty('returnTick');
   });
 });

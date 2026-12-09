@@ -82,6 +82,25 @@ export function hangarSession() {
 }
 
 /**
+ * Spielstand nach einem verlorenen Angriff des Spielers (Phase 61): Die Überlebenden sind auf dem Heimweg,
+ * der Kampfbericht des Angreifers nennt sie samt Rückkehr-Tick.
+ */
+export function lostAttackSession() {
+  const s = createSession({ playerName: 'E2E-Imperium', race: 'terran', opponents: 3, seed: 7 });
+  const me = s.playerId;
+  const enemy = Object.keys(s.state.empires).find((id) => id !== me)!;
+  let state = { ...s.state, tick: NEWBIE_PROTECTION_TICKS };
+  state = updateEmpire(state, me, (e) => ({ ...e, ships: { terranEscortFrigate: 50 } }));
+  const race = state.empires[enemy]!.race;
+  const shipType = SHIP_TYPE_IDS.filter((id) => SHIPS[id].race === race && SHIPS[id].kind === 'combat').at(-1)!;
+  state = updateEmpire(state, enemy, (e) => ({ ...e, ships: { [shipType]: 30 } }));
+  state = applyAction(state, { type: 'LAUNCH_ATTACK', empireId: me, targetId: enemy, ships: { terranEscortFrigate: 50 } });
+  const travel = getFleetTravelTicks(state.empires[me]!);
+  for (let i = 0; i < travel; i++) state = advanceTick(state);
+  return { session: { ...s, state }, enemyName: state.empires[enemy]!.name, returnTick: state.tick + travel };
+}
+
+/**
  * Spielstand nach dem Anfängerschutz mit Angriffs-Status (Phase 38): Das erste KI-Imperium greift den Spieler an,
  * während dieser gelb ist (eine verlorene Verteidigung kurz vorher). Danach ist das zweite KI-Imperium rot,
  * das dritte gelb, das erste weiß.

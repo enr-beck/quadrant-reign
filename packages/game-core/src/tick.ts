@@ -148,15 +148,28 @@ function advanceFleets(state: GameState, ownerId: EmpireId, pending: EventEntry[
       // Statistik und Auftrag „Einen Angriff abwehren“ (Phase 56)
       next = countBattle(next, ownerId, fleet.targetId, battle.report.attackerWon);
       const revengeUntil = next.empires[fleet.targetId]!.revengeUntilByTarget[ownerId]!;
+      // Rückkehr der Überlebenden im Bericht des Angreifers (Phase 61), gezählt wie beim Spionagebericht
+      const travelTicks = getFleetTravelTicks(state.empires[ownerId]!);
+      const hasSurvivors = countShips(battle.survivors) > 0;
       pending.push(
-        { empireId: ownerId, payload: { type: 'COMBAT', role: 'attacker', report: battle.report, breakdown: combatBreakdownFor('attacker', battle.breakdown) } },
+        {
+          empireId: ownerId,
+          payload: {
+            type: 'COMBAT',
+            role: 'attacker',
+            report: battle.report,
+            breakdown: combatBreakdownFor('attacker', battle.breakdown),
+            survivors: battle.survivors,
+            ...(hasSurvivors ? { returnTick: next.tick + travelTicks } : {}),
+          },
+        },
         {
           empireId: fleet.targetId,
           payload: { type: 'COMBAT', role: 'defender', report: battle.report, revengeUntil, breakdown: combatBreakdownFor('defender', battle.breakdown) },
         },
       );
-      if (countShips(battle.survivors) > 0) {
-        remaining.push({ ...fleet, ships: battle.survivors, phase: 'returning', ticksLeft: getFleetTravelTicks(state.empires[ownerId]!) });
+      if (hasSurvivors) {
+        remaining.push({ ...fleet, ships: battle.survivors, phase: 'returning', ticksLeft: travelTicks });
       }
     } else {
       returned = addShips(returned, fleet.ships);

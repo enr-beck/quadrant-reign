@@ -1418,6 +1418,12 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.61.0': {
+        title: 'Kampfbericht zeigt die Heimkehr deiner Flotte',
+        items: [
+          added('Kampfberichte deiner Angriffe zeigen jetzt, welche Schiffe überlebt haben und bei welchem Tick sie wieder daheim sind – oder dass keines überlebt hat. Auch nach einem verlorenen Angriff kehrt meist ein Teil der Flotte zurück.'),
+        ],
+      },
       '0.60.4': {
         title: 'Schiffswerte erklären sich selbst',
         items: [
@@ -2081,6 +2087,9 @@ export const de = {
       'Kraft = (Schiffe + Grundverteidigung) × Boni × Zufall. Der Stärkere gewinnt; je deutlicher das Verhältnis, desto mehr verliert der Schwächere und desto weniger der Sieger. Die Grundverteidigung wächst mit den Quadranten des Verteidigers.',
     attackerLosses: 'Verluste Angreifer',
     defenderLosses: 'Verluste Verteidiger',
+    fleetReturn: 'Rückkehr',
+    fleetReturnValue: (ships: string, tick: N) => `${ships} – wieder daheim bei Tick ${tick}`,
+    fleetNoReturn: 'Keines deiner Schiffe hat überlebt.',
     conquered: 'Eroberte Quadranten',
     attackerRecycled: 'Recycling Angreifer',
     defenderRecycled: 'Recycling Verteidiger',

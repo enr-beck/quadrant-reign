@@ -91,6 +91,14 @@ function Details({ view, event }: { view: PlayerView; event: GameEvent }) {
             <tr><th>{t.power}</th><td>{t.powerVs(fmt(r.attackPower), fmt(r.defensePower))}</td></tr>
           )}
           <tr><th>{t.attackerLosses}</th><td>{shipList(i18n, r.attackerLosses)}</td></tr>
+          {event.survivors && (
+            <tr>
+              <th>{t.fleetReturn}</th>
+              <td>
+                {event.returnTick !== undefined ? t.fleetReturnValue(shipList(i18n, event.survivors), fmt(event.returnTick)) : t.fleetNoReturn}
+              </td>
+            </tr>
+          )}
           <tr><th>{t.defenderLosses}</th><td>{shipList(i18n, r.defenderLosses)}</td></tr>
           <tr><th>{t.conquered}</th><td>{fmt(r.quadrantsConquered)}</td></tr>
           {r.defenderSiege !== undefined && (

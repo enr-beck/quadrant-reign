@@ -1374,6 +1374,12 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.61.0': {
+        title: 'Combat report shows your fleet coming home',
+        items: [
+          added('Combat reports of your attacks now show which ships survived and on which tick they are back home – or that none survived. Even after a lost attack, part of the fleet usually returns.'),
+        ],
+      },
       '0.60.4': {
         title: 'Ship values explain themselves',
         items: [
@@ -2037,6 +2043,9 @@ export const en: Messages = {
       'Power = (ships + base defense) × bonuses × chance. The stronger side wins; the clearer the ratio, the more the weaker side loses and the less the winner loses. Base defense grows with the defender’s quadrants.',
     attackerLosses: 'Attacker losses',
     defenderLosses: 'Defender losses',
+    fleetReturn: 'Return',
+    fleetReturnValue: (ships: string, tick: N) => `${ships} – back home on tick ${tick}`,
+    fleetNoReturn: 'None of your ships survived.',
     conquered: 'Quadrants conquered',
     attackerRecycled: 'Attacker recycling',
     defenderRecycled: 'Defender recycling',
