@@ -630,6 +630,9 @@ Drei Spieler, darunter ein neuer. Punkte, die schon im Backlog stehen, sind dort
 - [ ] **KI und System-Händler** (aus Phase 48): Soll die KI den System-Händler als Notfall nutzen (überschüssiges Titanium verkaufen, fehlendes kaufen, wenn der Spielermarkt nichts hergibt)? Vorher per `npm run simulate` prüfen, wie sich Wirtschaft, Marktumsatz und Kräfteverhältnis der KI verändern.
 - [x] ~~**Screenshots der Anleitung veraltet**~~ → erledigt in 0.47.1: Screenshot-Skript an Reiter-Gruppen und Neulingsschutz angepasst, alle Bilder neu; Schritt im `/release`-Skill. (live #18)
 
+**S. Ideen des Users (Stand 2026-12-09)**
+- [ ] **Warteschlange komplett leeren:** An jeder Warteschlange (Einrichtungen, Annexion, Werft, Forschung) ein Knopf „Warteschlange leeren“, der alle Einträge auf einmal entfernt statt einzeln über `QUEUE_REMOVE`. Mit Rückfrage, damit kein versehentliches Antippen alles löscht. Entweder eine neue Aktion (z. B. `QUEUE_CLEAR` mit Art der Warteschlange: Validierung, Tests, Protokoll → Server, Minor-Version) oder im Client mehrere `QUEUE_REMOVE` nacheinander (nur Client, Patch; online aber viele Nachrichten und Nachrichtenlimit beachten). Hängt mit der gemeinsamen Bau-Warteschlange (N, live #1–#3) zusammen – kommt die zuerst, dort einen Knopf für alles bzw. je Art vorsehen.
+
 **Wartung & Betrieb (offen, Stand 2026-12-05)**
 - ~~**GitHub Actions anheben**~~ → erledigt 2026-12-05: checkout@v7, setup-node@v7, configure-pages@v6, upload-pages-artifact@v5, deploy-pages@v5 (jeweils neueste Hauptversion laut GitHub-Releases).
 - **Veröffentlichung nur per Versions-Tag** (2026-12-05): Der Pages-Workflow läuft nur bei Tags `v*` (und manuell). Ein Schritt prüft, dass der Tag zur Version in `package.json` passt. In der Umgebung `github-pages` sind Tags `v*` zum Veröffentlichen freigegeben.

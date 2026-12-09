@@ -249,6 +249,20 @@ export function spyPoolSession() {
   return { ...recon, session: { ...session, state } };
 }
 
+/**
+ * Forschungsbaum: Tiefenbohrer 2 (erfüllt Modulare Werften, Erweiterte Kapazität, Dockerweiterung), Modulare Werften 1
+ * (Hyperraumantrieb braucht 3) und Wirtschaftsentwicklung 3 (erfüllt Kolonialverwaltung, Pionierprogramm braucht 5).
+ */
+export function researchTreeSession() {
+  const s = createSession({ playerName: 'E2E-Imperium', race: 'terran', opponents: 3, seed: 7 });
+  const state = updateEmpire(s.state, s.playerId, (e) => ({
+    ...e,
+    resources: { ...e.resources, credits: 1_000_000 },
+    research: { ...e.research, deepDrilling: 2, modularShipyards: 1, economicDevelopment: 3 },
+  }));
+  return { session: { ...s, state } };
+}
+
 /** Pionierprogramm (Phase 53): Stufe 10 bei 50 Quadranten (≈ 0,91 je Tick), schon ein halber Quadrant erschlossen. */
 export function pioneerSession() {
   const s = createSession({ playerName: 'E2E-Imperium', race: 'terran', opponents: 3, seed: 7 });

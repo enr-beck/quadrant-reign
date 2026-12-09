@@ -428,6 +428,27 @@ table.hostile-log td { vertical-align: top; }
 .line-chart figcaption { margin-bottom: 0.3rem; }
 .panel.wide { grid-column: 1 / -1; }
 .metric-switch { flex-wrap: wrap; }
+
+/* Forschungsbaum: Spalten je Ebene, Linien als SVG hinter den Knoten */
+.research-tree { position: relative; display: grid; column-gap: 4.5rem; margin-bottom: 0.6rem; }
+.research-tree-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.research-edge { fill: none; stroke: var(--control-border); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.research-edge.met { stroke: var(--accent); stroke-width: 2; stroke-dasharray: none; }
+.research-tree-col { position: relative; z-index: 1; display: flex; flex-direction: column; min-width: 0; }
+.research-tree-col h3 { margin: 0 0 0.5rem; text-align: center; }
+.research-tree-nodes { flex: 1; display: flex; flex-direction: column; justify-content: space-around; gap: 0.6rem; }
+.research-node { display: flex; flex-direction: column; align-items: flex-start; gap: 0.15rem; padding: 0.45rem 0.6rem; text-align: left; background: var(--bg-row); overflow-wrap: anywhere; hyphens: auto; }
+.research-node-level { font-size: 0.8rem; color: var(--dim); }
+.research-node.locked { color: var(--dim); border-style: dashed; }
+.research-node.maxed { border-color: var(--good); }
+.research-node.running { border-color: var(--accent); background: var(--highlight-row); }
+.research-node[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--accent), 0 0 10px var(--glow-soft); }
+.research-selected { margin-top: 0.4rem; }
+@media (max-width: 720px) {
+  .research-tree { column-gap: 1.1rem; }
+  .research-node { padding: 0.4rem 0.45rem; font-size: 0.8rem; }
+  .research-node-level { font-size: 0.75rem; }
+}
 .chart-box { position: relative; width: 100%; overflow: hidden; touch-action: pan-y; }
 .chart-box svg { display: block; font-size: 11px; }
 .chart-box .grid line { stroke: var(--line); stroke-width: 1; }

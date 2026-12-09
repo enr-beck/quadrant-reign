@@ -917,6 +917,12 @@ export const de = {
     maxed: 'Höchststufe',
     start: 'Erforschen',
     note: 'Jede Stufe verteuert nur die nächste Stufe derselben Forschung. Höhere Ebenen kosten mehr, dauern länger und brauchen Vorstufen. Es läuft immer nur eine Forschung gleichzeitig.',
+    viewLabel: 'Ansicht',
+    viewTable: 'Tabelle',
+    viewTree: 'Baum',
+    treeTitle: 'Forschungsbaum',
+    treeHint: 'Tippe eine Forschung an, um sie unten zu sehen und zu starten. Durchgezogene Linie: Voraussetzung erfüllt, gestrichelt: noch nicht erfüllt.',
+    state: { running: 'Läuft gerade', maxed: 'Höchststufe erreicht', locked: 'Voraussetzungen noch nicht erfüllt', open: 'Verfügbar' },
   },
 
   ranking: {
@@ -1274,6 +1280,12 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.53.1': {
+        title: 'Forschungsbaum',
+        items: [
+          added('Die Forschung lässt sich jetzt auch als Baum anzeigen: Linien verbinden jede Forschung mit ihren Voraussetzungen – durchgezogen, wenn die Voraussetzung erfüllt ist, gestrichelt, wenn noch nicht. Tippe eine Forschung an, um sie zu starten oder einzureihen. Oben schaltest du zwischen Tabelle und Baum um.'),
+        ],
+      },
       '0.53.0': {
         title: 'Pioniere erschließen Quadranten',
         items: [

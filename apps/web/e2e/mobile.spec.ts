@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { E2E_PASSWORD, registerOnline } from './online-helpers';
-import { attackedSession, fleetSession, hangarSession, loadSession, UNSEEN_HOSTILE_MARKER, marketSession, reconSession, repelledSpySession, REWOUND_SEEN_MARKER, siegeSession, unprotectedSession } from './fixtures';
+import { attackedSession, fleetSession, hangarSession, loadSession, UNSEEN_HOSTILE_MARKER, marketSession, reconSession, repelledSpySession, researchTreeSession, REWOUND_SEEN_MARKER, siegeSession, unprotectedSession } from './fixtures';
 import { adminSection, group, openMenu, openTab, tab } from './nav';
 
 /**
@@ -532,6 +532,26 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await expect(page.getByRole('list', { name: 'Warteschlange: Forschung' })).toContainText('wartet:');
       await expectMobileLayout(page, width, 'Warteschlange Forschung');
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-37-warteschlange-forschung.png`, fullPage: true });
+    });
+
+    test('Forschungsbaum passt auf den Bildschirm', async ({ page }) => {
+      await loadSession(page, researchTreeSession().session);
+      await openTab(page, 'Forschung', 'tap');
+      await page.getByRole('group', { name: 'Ansicht' }).getByRole('button', { name: 'Baum' }).tap();
+      const tree = page.getByRole('group', { name: 'Forschungsbaum' });
+      await expect(tree.locator('path.research-edge.met')).toHaveCount(4);
+      await tree.getByRole('button', { name: /^Kolonialverwaltung/ }).tap();
+      await expect(page.locator('table.research-selected td').first()).toHaveText('Kolonialverwaltung');
+      await expectMobileLayout(page, width, 'Forschungsbaum');
+      // Knoten derselben Spalte überlappen sich nicht
+      const boxes = await tree.locator('.research-node').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON() as DOMRect));
+      for (const [i, a] of boxes.entries()) {
+        for (const b of boxes.slice(i + 1)) {
+          const overlap = a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+          expect(overlap, 'Knoten überlappen').toBe(false);
+        }
+      }
+      await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-61-forschungsbaum.png`);
     });
 
     test('Rückfrage zum Beenden des Anfängerschutzes passt auf den Bildschirm', async ({ page }) => {

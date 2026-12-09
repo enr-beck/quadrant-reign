@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   getMissingRequirements,
   getResearchCost,
@@ -5,7 +6,6 @@ import {
   isResearchMaxed,
   RESEARCH,
   RESEARCH_IDS,
-  RESEARCH_TIERS,
   type ResearchId,
   type ResearchTier,
 } from '@quadrant-reign/game-core';
@@ -13,8 +13,10 @@ import { InProgress } from '../components/InProgress';
 import { QueuePanel } from '../components/QueuePanel';
 import { ActionButton, Cost, Panel } from '../components/ui';
 import type { GameApi } from '../game/useGame';
+import { browserStorage } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
 import type { I18n } from '../i18n/i18n';
+import { edgePath, TREE_TIERS, treeColumns, treeEdges } from './researchTree';
 
 /** Prozentwerte als Prozent, absolute Werte (Ticks, Kapazität) als Zahl. */
 const ABSOLUTE_EFFECT: ReadonlySet<ResearchId> = new Set([
@@ -27,7 +29,9 @@ const ABSOLUTE_EFFECT: ReadonlySet<ResearchId> = new Set([
   'pioneerProgram',
 ]);
 
-const TIERS = Object.keys(RESEARCH_TIERS).map(Number) as ResearchTier[];
+const TIERS = TREE_TIERS;
+const COLUMNS = treeColumns();
+const EDGES = treeEdges();
 
 /** Eine Forschung je Ebene, um die (rassenabhängige) Dauer der Ebene anzuzeigen. */
 const TIER_SAMPLE = Object.fromEntries(TIERS.map((tier) => [tier, RESEARCH_IDS.find((id) => RESEARCH[id].tier === tier)!])) as Record<
@@ -35,21 +39,226 @@ const TIER_SAMPLE = Object.fromEntries(TIERS.map((tier) => [tier, RESEARCH_IDS.f
   ResearchId
 >;
 
+type ViewMode = 'table' | 'tree';
+const VIEW_MODES: readonly ViewMode[] = ['table', 'tree'];
+/** Gewählte Ansicht der Forschung, je Browser gemerkt. */
+export const RESEARCH_VIEW_KEY = 'quadrant-reign.research-view';
+
+function loadViewMode(): ViewMode {
+  try {
+    return browserStorage()?.getItem(RESEARCH_VIEW_KEY) === 'tree' ? 'tree' : 'table';
+  } catch {
+    return 'table';
+  }
+}
+
+function saveViewMode(mode: ViewMode): void {
+  try {
+    browserStorage()?.setItem(RESEARCH_VIEW_KEY, mode);
+  } catch {
+    // Speicher gesperrt: die Wahl gilt dann nur bis zum Neuladen
+  }
+}
+
 function effectText({ m, fmtDecimal, fmtPct }: I18n, id: ResearchId): string {
   const v = RESEARCH[id].effectPerLevel;
   return m.research[id].effect(ABSOLUTE_EFFECT.has(id) ? fmtDecimal(v) : fmtPct(v));
 }
 
-export function Research({ game }: { game: GameApi }) {
+function ResearchTableHead() {
+  const t = useI18n().m.researchView;
+  return (
+    <thead>
+      <tr>
+        <th>{t.technology}</th>
+        <th>{t.effect}</th>
+        <th className="num">{t.level}</th>
+        <th>{t.cost}</th>
+        <th>{t.requires}</th>
+        <th />
+      </tr>
+    </thead>
+  );
+}
+
+function ResearchRow({ game, id }: { game: GameApi; id: ResearchId }) {
   const i18n = useI18n();
   const { m, fmt } = i18n;
   const t = m.researchView;
   const { playerId, self: e } = game.view;
+  const def = RESEARCH[id];
+  const missing = getMissingRequirements(e, id);
+  const className = e.activeResearch?.research === id ? 'highlight' : missing.length > 0 ? 'locked' : undefined;
+  return (
+    <tr className={className}>
+      <td>{m.research[id].name}</td>
+      <td className="dim" data-label={t.effect}>{effectText(i18n, id)}</td>
+      <td className="num" data-label={t.level}>{t.levelOf(fmt(e.research[id]), fmt(def.maxLevel))}</td>
+      <td data-label={t.cost}>
+        {isResearchMaxed(e, id) ? (
+          <span className="dim">{t.maxed}</span>
+        ) : (
+          <Cost cost={{ credits: getResearchCost(e, id), titanium: 0 }} available={e.resources} />
+        )}
+      </td>
+      <td data-label={t.requires}>
+        {def.requires.length === 0
+          ? '–'
+          : def.requires.map((r, i) => (
+              <span key={r.research} className={missing.includes(r) ? 'bad' : 'dim'}>
+                {i > 0 && ', '}
+                {t.requirement(m.research[r.research].name, fmt(r.level))}
+              </span>
+            ))}
+      </td>
+      <td className="actions">
+        <ActionButton game={game} action={{ type: 'START_RESEARCH', empireId: playerId, research: id }}>
+          {t.start}
+        </ActionButton>
+        <ActionButton game={game} action={{ type: 'QUEUE_ADD', empireId: playerId, order: { kind: 'research', research: id } }}>
+          {m.queue.add}
+        </ActionButton>
+      </td>
+    </tr>
+  );
+}
+
+function ResearchTables({ game }: { game: GameApi }) {
+  const { m, fmt } = useI18n();
+  const t = m.researchView;
+  const e = game.view.self;
+  return (
+    <>
+      {TIERS.map((tier) => (
+        <Panel key={tier} title={t.tier(fmt(tier))} aside={<span className="dim">{t.tierInfo(fmt(getResearchDuration(e, TIER_SAMPLE[tier])))}</span>}>
+          <table className="data">
+            <ResearchTableHead />
+            <tbody>
+              {RESEARCH_IDS.filter((id) => RESEARCH[id].tier === tier).map((id) => (
+                <ResearchRow key={id} game={game} id={id} />
+              ))}
+            </tbody>
+          </table>
+        </Panel>
+      ))}
+    </>
+  );
+}
+
+type NodeState = 'running' | 'maxed' | 'locked' | 'open';
+
+/** Baumansicht: Spalten je Ebene, Linien von der Voraussetzung zur Forschung; gestrichelt, solange sie nicht erfüllt ist. */
+function ResearchTree({ game }: { game: GameApi }) {
+  const { m, fmt } = useI18n();
+  const t = m.researchView;
+  const e = game.view.self;
+  const [selected, setSelected] = useState<ResearchId>(() => e.activeResearch?.research ?? COLUMNS[0]![0]!);
+  const box = useRef<HTMLDivElement>(null);
+  const nodes = useRef(new Map<ResearchId, HTMLButtonElement>());
+  const [paths, setPaths] = useState<Readonly<Record<string, string>>>({});
+
+  // Linien an den gemessenen Knoten ausrichten (Spaltenbreite und Zeilenumbrüche hängen von Bildschirm und Sprache ab)
+  const measure = useCallback(() => {
+    const root = box.current;
+    if (!root) return;
+    const origin = root.getBoundingClientRect();
+    const next: Record<string, string> = {};
+    for (const edge of EDGES) {
+      const from = nodes.current.get(edge.from);
+      const to = nodes.current.get(edge.to);
+      if (from && to) next[edge.key] = edgePath(from.getBoundingClientRect(), to.getBoundingClientRect(), origin);
+    }
+    setPaths((prev) => (EDGES.every((edge) => prev[edge.key] === next[edge.key]) ? prev : next));
+  }, []);
+  useLayoutEffect(measure);
+  useEffect(() => {
+    const root = box.current;
+    if (!root || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(root);
+    return () => observer.disconnect();
+  }, [measure]);
+
+  const missing = new Map(RESEARCH_IDS.map((id) => [id, getMissingRequirements(e, id)]));
+  const stateOf = (id: ResearchId): NodeState =>
+    e.activeResearch?.research === id ? 'running' : isResearchMaxed(e, id) ? 'maxed' : missing.get(id)!.length > 0 ? 'locked' : 'open';
+
+  return (
+    <Panel title={t.treeTitle}>
+      <div className="research-tree" ref={box} role="group" aria-label={t.treeTitle} style={{ gridTemplateColumns: `repeat(${TIERS.length}, minmax(0, 1fr))` }}>
+        <svg className="research-tree-lines" aria-hidden="true" focusable="false">
+          {EDGES.map((edge) => {
+            const d = paths[edge.key];
+            if (!d) return null;
+            const met = !missing.get(edge.to)!.some((r) => r.research === edge.from);
+            return <path key={edge.key} d={d} data-edge={edge.key} className={met ? 'research-edge met' : 'research-edge'} />;
+          })}
+        </svg>
+        {COLUMNS.map((ids, i) => (
+          <div key={TIERS[i]} className="research-tree-col">
+            <h3>{t.tier(fmt(TIERS[i]!))}</h3>
+            <div className="research-tree-nodes">
+              {ids.map((id) => {
+                const state = stateOf(id);
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    ref={(el) => {
+                      if (el) nodes.current.set(id, el);
+                      else nodes.current.delete(id);
+                    }}
+                    className={`research-node ${state}`}
+                    data-research={id}
+                    aria-pressed={selected === id}
+                    title={t.state[state]}
+                    onClick={() => setSelected(id)}
+                  >
+                    <span className="research-node-name">{m.research[id].name}</span>
+                    <span className="research-node-level">{t.levelOf(fmt(e.research[id]), fmt(RESEARCH[id].maxLevel))}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
+      <p className="dim small">{t.treeHint}</p>
+      <table className="data research-selected">
+        <ResearchTableHead />
+        <tbody>
+          <ResearchRow game={game} id={selected} />
+        </tbody>
+      </table>
+    </Panel>
+  );
+}
+
+export function Research({ game }: { game: GameApi }) {
+  const { m, fmt } = useI18n();
+  const t = m.researchView;
+  const e = game.view.self;
   const active = e.activeResearch;
+  const [mode, setMode] = useState<ViewMode>(loadViewMode);
+  const choose = (next: ViewMode) => {
+    setMode(next);
+    saveViewMode(next);
+  };
 
   return (
     <div className="grid">
-      <Panel title={m.app.tabs.research}>
+      <Panel
+        title={m.app.tabs.research}
+        aside={
+          <span className="filters" role="group" aria-label={t.viewLabel}>
+            {VIEW_MODES.map((id) => (
+              <button key={id} type="button" className={id === mode ? 'active' : undefined} aria-pressed={id === mode} onClick={() => choose(id)}>
+                {id === 'table' ? t.viewTable : t.viewTree}
+              </button>
+            ))}
+          </span>
+        }
+      >
         <InProgress
           game={game}
           items={
@@ -69,61 +278,7 @@ export function Research({ game }: { game: GameApi }) {
         <p className="dim small">{t.note}</p>
       </Panel>
       <QueuePanel game={game} kind="research" />
-      {TIERS.map((tier) => (
-        <Panel key={tier} title={t.tier(fmt(tier))} aside={<span className="dim">{t.tierInfo(fmt(getResearchDuration(e, TIER_SAMPLE[tier])))}</span>}>
-          <table className="data">
-            <thead>
-              <tr>
-                <th>{t.technology}</th>
-                <th>{t.effect}</th>
-                <th className="num">{t.level}</th>
-                <th>{t.cost}</th>
-                <th>{t.requires}</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {RESEARCH_IDS.filter((id) => RESEARCH[id].tier === tier).map((id) => {
-                const def = RESEARCH[id];
-                const missing = getMissingRequirements(e, id);
-                const className = active?.research === id ? 'highlight' : missing.length > 0 ? 'locked' : undefined;
-                return (
-                  <tr key={id} className={className}>
-                    <td>{m.research[id].name}</td>
-                    <td className="dim" data-label={t.effect}>{effectText(i18n, id)}</td>
-                    <td className="num" data-label={t.level}>{t.levelOf(fmt(e.research[id]), fmt(def.maxLevel))}</td>
-                    <td data-label={t.cost}>
-                      {isResearchMaxed(e, id) ? (
-                        <span className="dim">{t.maxed}</span>
-                      ) : (
-                        <Cost cost={{ credits: getResearchCost(e, id), titanium: 0 }} available={e.resources} />
-                      )}
-                    </td>
-                    <td data-label={t.requires}>
-                      {def.requires.length === 0
-                        ? '–'
-                        : def.requires.map((r, i) => (
-                            <span key={r.research} className={missing.includes(r) ? 'bad' : 'dim'}>
-                              {i > 0 && ', '}
-                              {t.requirement(m.research[r.research].name, fmt(r.level))}
-                            </span>
-                          ))}
-                    </td>
-                    <td className="actions">
-                      <ActionButton game={game} action={{ type: 'START_RESEARCH', empireId: playerId, research: id }}>
-                        {t.start}
-                      </ActionButton>
-                      <ActionButton game={game} action={{ type: 'QUEUE_ADD', empireId: playerId, order: { kind: 'research', research: id } }}>
-                        {m.queue.add}
-                      </ActionButton>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </Panel>
-      ))}
+      {mode === 'tree' ? <ResearchTree game={game} /> : <ResearchTables game={game} />}
     </div>
   );
 }

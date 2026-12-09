@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { NEWBIE_PROTECTION_TICKS } from '@quadrant-reign/game-core';
-import { fleetSession, hangarSession, loadSession, marketSession, pioneerSession, reconSession, repelledSpySession, spyPoolSession, siegeSession, tracedSpySession } from './fixtures';
+import { fleetSession, hangarSession, loadSession, marketSession, pioneerSession, reconSession, researchTreeSession, repelledSpySession, spyPoolSession, siegeSession, tracedSpySession } from './fixtures';
 import { group, nav, openMenu, openTab, tab } from './nav';
 
 // Rein lokale Tests (eigene Seite, eigener localStorage, kein Server): parallel auf alle Worker verteilen.
@@ -303,6 +303,46 @@ test('Forschungsbaum: Ebenen, Voraussetzungen und Start einer Forschung', async 
   await expect(page.locator('.in-progress li')).toHaveText('Tiefenbohrer, Stufe 1 noch 16 Tick(s)');
   await expect(drilling).toHaveClass(/highlight/);
   await page.screenshot({ path: 'e2e-screenshots/06-forschung.png', fullPage: true });
+});
+
+test('Forschung als Baum: Linien zeigen erfüllte und offene Voraussetzungen, Auswahl startet Forschung', async ({ page }) => {
+  await loadSession(page, researchTreeSession().session);
+  await openTab(page, 'Forschung');
+  const views = page.getByRole('group', { name: 'Ansicht' });
+  await expect(views.getByRole('button', { name: 'Tabelle' })).toHaveAttribute('aria-pressed', 'true');
+  await views.getByRole('button', { name: 'Baum' }).click();
+
+  const tree = page.getByRole('group', { name: 'Forschungsbaum' });
+  for (const tier of ['Ebene 1', 'Ebene 2', 'Ebene 3']) await expect(tree.getByRole('heading', { name: tier })).toBeVisible();
+  // 13 Voraussetzungen: erfüllt sind Tiefenbohrer 2 (dreimal) und Wirtschaftsentwicklung 3
+  await expect(tree.locator('path.research-edge')).toHaveCount(13);
+  await expect(tree.locator('path.research-edge.met')).toHaveCount(4);
+  for (const edge of ['deepDrilling>modularShipyards', 'deepDrilling>extendedCapacity', 'deepDrilling>dockExtension', 'economicDevelopment>colonialAdministration']) {
+    await expect(tree.locator(`path[data-edge="${edge}"]`)).toHaveClass(/met/);
+  }
+  await expect(tree.locator('path[data-edge="modularShipyards>hyperdrive"]')).not.toHaveClass(/met/);
+  await expect(tree.locator('path[data-edge="economicDevelopment>pioneerProgram"]')).not.toHaveClass(/met/);
+
+  const node = (name: string) => tree.getByRole('button', { name: new RegExp(`^${name}`) });
+  await expect(node('Hyperraumantrieb')).toHaveClass(/locked/);
+  await expect(node('Modulare Werften')).toHaveClass(/open/);
+  await expect(node('Modulare Werften')).toContainText('1 / 10');
+
+  // Auswahl zeigt die Zeile mit Kosten und Knöpfen darunter
+  await node('Hyperraumantrieb').click();
+  const selected = page.locator('table.research-selected tbody tr');
+  await expect(selected.locator('td').first()).toHaveText('Hyperraumantrieb');
+  await expect(selected.locator('td[data-label="Voraussetzung"]')).toHaveText('Modulare Werften 3');
+  await expect(selected.getByRole('button', { name: 'Erforschen' })).toBeDisabled();
+  await node('Modulare Werften').click();
+  await selected.getByRole('button', { name: 'Erforschen' }).click();
+  await expect(node('Modulare Werften')).toHaveClass(/running/);
+  await page.screenshot({ path: 'e2e-screenshots/61-forschungsbaum.png', fullPage: true });
+
+  // Die Wahl der Ansicht bleibt nach dem Neuladen erhalten
+  await page.reload();
+  await openTab(page, 'Forschung');
+  await expect(page.getByRole('group', { name: 'Forschungsbaum' })).toBeVisible();
 });
 
 test('Aufträge: Tutorial-Auftrag erfüllen, Belohnung und nächster Auftrag', async ({ page }) => {

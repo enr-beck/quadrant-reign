@@ -879,6 +879,12 @@ export const en: Messages = {
     maxed: 'Max level',
     start: 'Research',
     note: 'Each level only makes the next level of the same research more expensive. Higher tiers cost more, take longer and need prerequisites. Only one research runs at a time.',
+    viewLabel: 'View',
+    viewTable: 'Table',
+    viewTree: 'Tree',
+    treeTitle: 'Research tree',
+    treeHint: 'Tap a research to see and start it below. Solid line: prerequisite met, dashed: not met yet.',
+    state: { running: 'In progress', maxed: 'Max level reached', locked: 'Prerequisites not met yet', open: 'Available' },
   },
 
   ranking: {
@@ -1236,6 +1242,12 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.53.1': {
+        title: 'Research tree',
+        items: [
+          added('Research can now also be shown as a tree: lines connect each research with its prerequisites – solid when the prerequisite is met, dashed when not yet. Tap a research to start or queue it. Switch between table and tree at the top.'),
+        ],
+      },
       '0.53.0': {
         title: 'Pioneers open up quadrants',
         items: [
