@@ -554,6 +554,8 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
     });
 
     test('alle Ansichten passen auf den Bildschirm', async ({ page }) => {
+      // Lang (ganzer Anfängerschutz, jede Ansicht); unter WebKit in CI schon allein ~24 s, parallel mehr
+      test.slow();
       await startGame(page);
       // Anfängerschutz ablaufen lassen, damit die Galaxie Ziele und ein Angriffsformular zeigt
       for (let i = 0; i < NEWBIE_PROTECTION_TICKS; i++) await nextTick(page);
