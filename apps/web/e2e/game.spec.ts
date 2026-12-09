@@ -476,6 +476,26 @@ test('Mehrere Aufträge nach dem Tutorial, neue Auftragsziele und Statistik (Pha
   await expect(tab(page, 'Werft & Flotte')).toHaveAttribute('aria-current', 'page');
 });
 
+test('Werft erklärt effektive Schiffswerte, Hilfe zeigt Formeln und eigene Dauern', async ({ page }) => {
+  await startGame(page);
+  await openTab(page, 'Werft & Flotte');
+  const row = page.getByRole('row', { name: /Klauenjäger/ });
+  await row.getByRole('button', { name: 'Effektive Werte: Klauenjäger' }).click();
+  const note = row.getByRole('note');
+  await expect(note).toContainText(/Angriff: [\d.,]+ → [\d.,]+/);
+  await expect(note).toContainText('Verteidigung:');
+  await expect(note).toContainText('Kosten:');
+  await expect(note).toContainText('Bauzeit:');
+  await note.screenshot({ path: 'e2e-screenshots/65-schiffswerte.png' });
+
+  await openTab(page, 'Hilfe');
+  const formulas = page.locator('#help-formulas');
+  await expect(formulas).toContainText('Formeln & Zeiten');
+  await expect(formulas).toContainText(/Angriffsflotte \d+ Ticks je Richtung/);
+  await expect(formulas).toContainText('Punkte: Quadranten × 10');
+  await formulas.screenshot({ path: 'e2e-screenshots/66-formeln.png' });
+});
+
 test('Hilfe: Themen und Suche', async ({ page }) => {
   await startGame(page);
   await openTab(page, 'Hilfe');

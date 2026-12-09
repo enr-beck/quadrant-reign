@@ -56,6 +56,22 @@ import {
   STARTING_QUADRANTS,
   STARTING_TITANIUM,
   TUTORIAL_MISSION_COUNT,
+  COMBAT_RANDOM_VARIANCE,
+  LOSER_BASE_LOSS_RATE,
+  LOSER_LOSS_RATIO_CAP,
+  SCORE_PER_BUILDING,
+  SCORE_PER_QUADRANT,
+  SCORE_PER_SHIP_POINT,
+  SIZE_PROTECTION_EXPONENT,
+  SPY_BASE_DEFENSE_PER_QUADRANT,
+  SPY_LOSS_RATE_ON_FAILURE,
+  SPY_LOSS_RATE_ON_SUCCESS,
+  SPY_MAX_SUCCESS_CHANCE,
+  SPY_MIN_SUCCESS_CHANCE,
+  SPY_MISSION_FACTORS,
+  WINNER_BASE_LOSS_RATE,
+  getDurationOverview,
+  type Empire,
 } from '@quadrant-reign/game-core';
 import { Panel } from '../components/ui';
 import { plannedRaceBonuses, raceBonusLines, raceShipTable } from '../game/text';
@@ -79,14 +95,40 @@ const TOPIC_IDS: readonly TopicId[] = [
   'espionage',
   'combat',
   'protection',
+  'formulas',
   'market',
   'quests',
   'online',
 ];
 
 /** Alle Zahlen der Hilfe kommen aus den Konstanten – so bleibt sie beim Balancing aktuell. */
-function helpValues({ fmt, fmtDecimal, fmtPct, fmtPrice }: I18n): HelpValues {
+function helpValues({ fmt, fmtDecimal, fmtPct, fmtPrice }: I18n, self: Empire): HelpValues {
+  const d = getDurationOverview(self);
   return {
+    myBuild: fmt(d.building),
+    myAnnex: fmt(d.annex),
+    myShips: d.shipsMin === d.shipsMax ? fmt(d.shipsMin) : `${fmt(d.shipsMin)}–${fmt(d.shipsMax)}`,
+    myResearch1: fmt(d.research[1]),
+    myResearch2: fmt(d.research[2]),
+    myResearch3: fmt(d.research[3]),
+    myFleet: fmt(d.fleetTravel),
+    mySpy: fmt(d.spyTravel),
+    scoreQuadrant: fmtDecimal(SCORE_PER_QUADRANT),
+    scoreBuilding: fmtDecimal(SCORE_PER_BUILDING),
+    scoreShipPoint: fmtDecimal(SCORE_PER_SHIP_POINT),
+    combatVariance: fmtPct(COMBAT_RANDOM_VARIANCE),
+    winnerLoss: fmtPct(WINNER_BASE_LOSS_RATE),
+    loserLoss: fmtPct(LOSER_BASE_LOSS_RATE),
+    loserCap: fmtDecimal(LOSER_LOSS_RATIO_CAP),
+    loserMax: fmtPct(LOSER_BASE_LOSS_RATE * LOSER_LOSS_RATIO_CAP),
+    sizeExponent: fmtDecimal(SIZE_PROTECTION_EXPONENT),
+    spyMin: fmtPct(SPY_MIN_SUCCESS_CHANCE),
+    spyMax: fmtPct(SPY_MAX_SUCCESS_CHANCE),
+    spyBaseDefense: fmtDecimal(SPY_BASE_DEFENSE_PER_QUADRANT),
+    missionTheft: fmtDecimal(SPY_MISSION_FACTORS.theft),
+    missionSabotage: fmtDecimal(SPY_MISSION_FACTORS.sabotage),
+    spyLossFail: fmtPct(SPY_LOSS_RATE_ON_FAILURE),
+    spyLossSuccess: fmtPct(SPY_LOSS_RATE_ON_SUCCESS),
     startQuadrants: fmt(STARTING_QUADRANTS),
     startCredits: fmt(STARTING_CREDITS),
     startTitanium: fmt(STARTING_TITANIUM),
@@ -226,7 +268,7 @@ function scrollToTopic(topic: string | undefined) {
   if (topic) document.getElementById(`help-${topic}`)?.scrollIntoView({ block: 'start' });
 }
 
-export function Help({ sub }: { game: GameApi; navigate: Navigate; sub?: string }) {
+export function Help({ game, sub }: { game: GameApi; navigate: Navigate; sub?: string }) {
   const i18n = useI18n();
   const { m, fmt } = i18n;
   const t = m.help;
@@ -236,7 +278,7 @@ export function Help({ sub }: { game: GameApi; navigate: Navigate; sub?: string 
     scrollToTopic(sub);
   }, [sub]);
 
-  const values = helpValues(i18n);
+  const values = helpValues(i18n, game.view.self);
   const races = raceGuide(i18n);
   const topics = TOPIC_IDS.map((id) => ({
     id,

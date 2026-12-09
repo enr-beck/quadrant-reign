@@ -76,22 +76,35 @@ export function countSpies(spies: ShipCounts): number {
 }
 
 
+/** Boni auf den Spionageangriff als Anteil (0,1 = +10 %): Rasse und Tarnfelder (Phase 57 einzeln abrufbar). */
+export function getSpyAttackBonusParts(empire: Pick<Empire, 'race' | 'research'>): { race: number; research: number } {
+  return {
+    race: RACES[empire.race].modifiers.spyAttack,
+    research: RESEARCH.cloakingFields.effectPerLevel * empire.research.cloakingFields,
+  };
+}
+
+/** Boni auf die Spionageabwehr als Anteil: Rasse und Abwehrnetz. */
+export function getSpyDefenseBonusParts(empire: Pick<Empire, 'race' | 'research'>): { race: number; research: number } {
+  return {
+    race: RACES[empire.race].modifiers.spyDefense,
+    research: RESEARCH.defenseGrid.effectPerLevel * empire.research.defenseGrid,
+  };
+}
+
 /** Spionageangriff einer Mission: Spionageangriff aller geschickten Schiffe mit Rassen-, Forschungs- und Missionsfaktor. */
 export function getSpyAttackPower(empire: Empire, spies: ShipCounts, mission: SpyMission): number {
   let raw = 0;
   for (const id of SHIP_TYPE_IDS) raw += (spies[id] ?? 0) * SHIPS[id].spyAttack;
-  return (
-    raw *
-    (1 + RACES[empire.race].modifiers.spyAttack) *
-    (1 + RESEARCH.cloakingFields.effectPerLevel * empire.research.cloakingFields) *
-    SPY_MISSION_FACTORS[mission]
-  );
+  const parts = getSpyAttackBonusParts(empire);
+  return raw * (1 + parts.race) * (1 + parts.research) * SPY_MISSION_FACTORS[mission];
 }
 
 export function getSpyDefensePower(empire: Empire): number {
   let raw = empire.quadrants * SPY_BASE_DEFENSE_PER_QUADRANT;
   for (const id of SHIP_TYPE_IDS) raw += (empire.ships[id] ?? 0) * SHIPS[id].spyDefense;
-  return raw * (1 + RACES[empire.race].modifiers.spyDefense) * (1 + RESEARCH.defenseGrid.effectPerLevel * empire.research.defenseGrid);
+  const parts = getSpyDefenseBonusParts(empire);
+  return raw * (1 + parts.race) * (1 + parts.research);
 }
 
 /** Erfolgschance = A / (A + D), begrenzt auf [SPY_MIN_SUCCESS_CHANCE, SPY_MAX_SUCCESS_CHANCE]. */

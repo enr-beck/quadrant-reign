@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import {
   getShipBuildTicks,
+  getShipStatsBreakdown,
   getShipCapacity,
   getShipCost,
   getUsedCapacity,
   SHIP_TYPE_IDS,
   SHIPS,
+  type Empire,
   type PlayerAction,
   type ShipKind,
   type ShipTypeId,
@@ -77,7 +79,12 @@ export function Shipyard({ game }: { game: GameApi }) {
             const dismissCheck = game.check(dismiss);
             return (
               <tr key={id}>
-                <td>{m.ships[id]}</td>
+                <td>
+                  {m.ships[id]}{' '}
+                  <InfoButton label={t.breakdown.label(m.ships[id])}>
+                    <ShipBreakdown empire={e} shipType={id} />
+                  </InfoButton>
+                </td>
                 {stats.map((s) => (
                   <td key={s} className="num" data-label={t[s]}>{fmt(def[s])}</td>
                 ))}
@@ -174,5 +181,48 @@ function DismissConfirm({
         {t.cancel}
       </button>
     </span>
+  );
+}
+
+/** Effektive Werte eines Schiffs mit ihrer Herkunft (Rechnung aus game-core, Phase 57). */
+function ShipBreakdown({ empire, shipType }: { empire: Empire; shipType: ShipTypeId }) {
+  const { m, fmt, fmtDecimal, fmtSignedPct } = useI18n();
+  const t = m.shipyard.breakdown;
+  const b = getShipStatsBreakdown(empire, shipType);
+  const join = (parts: (string | false)[]) => parts.filter(Boolean).join(', ');
+  const ticks = (n: number) => m.common.ticksShort(fmt(n));
+  const signedTicks = (n: number) => `${n > 0 ? '+' : '−'}${ticks(Math.abs(n))}`;
+  const statLines = STAT_COLUMNS[SHIPS[shipType].kind].map((key) => {
+    const s = b[key];
+    return t.line(
+      t.stats[key],
+      fmt(s.base),
+      fmtDecimal(s.value),
+      join([s.base > 0 && s.race !== 0 && t.race(fmtSignedPct(s.race)), s.base > 0 && s.research !== 0 && t.research(fmtSignedPct(s.research)), s.base > 0 && s.buildings !== 0 && t.scouts(fmtSignedPct(s.buildings))]),
+    );
+  });
+  const money = (r: { credits: number; titanium: number }) =>
+    r.titanium > 0 ? `${fmt(r.credits)} ${m.common.creditsShort} / ${fmt(r.titanium)} ${m.common.titaniumShort}` : `${fmt(r.credits)} ${m.common.creditsShort}`;
+  const costLine = t.line(
+    t.cost,
+    money(b.cost.base),
+    money(b.cost.value),
+    join([b.cost.race !== 0 && t.race(fmtSignedPct(b.cost.race)), b.cost.buildings !== 0 && t.halls(fmtSignedPct(-b.cost.buildings))]),
+  );
+  const bt = b.buildTicks;
+  const clamped = bt.base + bt.race + bt.research < bt.min;
+  const timeLine = t.line(
+    t.buildTime,
+    ticks(bt.base),
+    ticks(bt.value),
+    join([bt.race !== 0 && t.race(signedTicks(bt.race)), bt.research !== 0 && t.research(signedTicks(bt.research)), clamped && t.min(ticks(bt.min))]),
+  );
+  return (
+    <>
+      {[...statLines, costLine, timeLine].map((line) => (
+        <span key={line} className="line">{line}</span>
+      ))}
+      <span className="line dim">{t.formula}</span>
+    </>
   );
 }

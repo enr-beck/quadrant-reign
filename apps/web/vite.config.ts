@@ -36,6 +36,20 @@ export default defineConfig({
   // Relative Pfade: Der Build läuft unter jedem Unterpfad, z. B. GitHub Pages (https://<name>.github.io/<repo>/)
   base: './',
   plugins: [react(), versionFile(), gameplayDocsPlugin()],
+  build: {
+    rolldownOptions: {
+      output: {
+        // Ein Bündel wäre > 500 kB (Vite-Warnung). Bibliotheken und Sprachdateien ändern sich selten bzw. getrennt
+        // vom Spielcode und bleiben so zwischen Versionen öfter im Browser-Cache.
+        codeSplitting: {
+          groups: [
+            { name: 'vendor', test: /node_modules/ },
+            { name: 'i18n', test: /[\\/]src[\\/]i18n[\\/]/ },
+          ],
+        },
+      },
+    },
+  },
   define: {
     __APP_VERSION__: JSON.stringify(BUILD_INFO.version),
     __APP_BUILD__: JSON.stringify(BUILD_INFO.build),

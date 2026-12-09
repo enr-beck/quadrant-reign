@@ -294,6 +294,19 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-46-info-werft.png`);
     });
 
+    test('Effektive Schiffswerte und Formeln passen auf den Bildschirm', async ({ page }) => {
+      await loadSession(page, siegeSession().session);
+      await openTab(page, 'Werft & Flotte', 'tap');
+      await page.getByRole('button', { name: /^Effektive Werte: / }).first().tap();
+      await expect(page.getByRole('note')).toContainText('Bauzeit:');
+      await expectMobileLayout(page, width, 'Werft mit effektiven Werten');
+      await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-65-schiffswerte.png`);
+      await openTab(page, 'Hilfe', 'tap');
+      await expect(page.locator('#help-formulas')).toContainText('Deine Dauern jetzt');
+      await expectMobileLayout(page, width, 'Hilfe mit Formeln');
+      await page.locator('#help-formulas').screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-66-formeln.png` });
+    });
+
     test('Markt mit Angebotslisten passt auf den Bildschirm', async ({ page }) => {
       await loadSession(page, marketSession());
       await openTab(page, 'Markt', 'tap');

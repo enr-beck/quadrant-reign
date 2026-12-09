@@ -667,6 +667,18 @@ export const en: Messages = {
           `Size protection: if an empire with more points attacks, the defender loses fewer quadrants and ships – the fewer, the bigger the gap. Against an attacker twice its size it loses only ${v.sizeDouble} of the usual losses. Size protection comes on top of the siege status; the combat report and the combat calculator show it.`,
         ],
       },
+      formulas: {
+        title: 'Formulas & durations',
+        body: (v: HelpValues) => [
+          `Your durations right now (race, research and buildings included): facility ${v.myBuild} ticks, quadrant purchase ${v.myAnnex} ticks, ships ${v.myShips} ticks, research ${v.myResearch1} / ${v.myResearch2} / ${v.myResearch3} ticks per level (tier 1 / 2 / 3), attack fleet ${v.myFleet} ticks each way, spies ${v.mySpy} ticks each way. Online, a tick lasts as long as the server sets; the forms show the expected time of day.`,
+          `Points: quadrants × ${v.scoreQuadrant} + facilities × ${v.scoreBuilding} + (attack + defense + spy attack + spy defense of all ships, including those under way) × ${v.scoreShipPoint}. The ranking and the points corridor are based on them.`,
+          `Attack power: sum of the attack of the ships sent × (1 + race) × (1 + weapon technology) × (1 + scout stations). Defense power: (quadrants × ${v.baseDefense} + sum of the defense of all combat ships at home) × (1 + race) × (1 + defense belt) × (1 + scout stations). Each side varies randomly by up to ±${v.combatVariance}. The higher power wins.`,
+          `Losses: the winner loses ${v.winnerLoss} × (loser's power / own power) of its combat ships – the clearer the victory, the fewer. The loser loses ${v.loserLoss} × power ratio, at most ${v.loserMax} (ratio up to ${v.loserCap}). Race, reinforced shields and the opponent's bonus on enemy losses apply on top; for the defender also attack status, size protection and underground hangars.`,
+          `Size protection: if the attacker has more points, the defender loses only (defender points / attacker points)^${v.sizeExponent} of the usual ships and quadrants. Conquest: ${v.conquestRate} of the target's quadrants, at most ${v.conquestCap} of your own.`,
+          `Espionage: success chance = spy attack / (spy attack + spy defense), between ${v.spyMin} and ${v.spyMax}. Spy attack = sum of the ships sent × (1 + race) × (1 + cloaking fields) × mission factor (recon 1, theft ${v.missionTheft}, sabotage ${v.missionSabotage}). Spy defense = (quadrants × ${v.spyBaseDefense} + spy defense of all ships at home) × (1 + race) × (1 + defense grid). Losses: ${v.spyLossFail} of the spies on failure, ${v.spyLossSuccess} on success, changed by race and research.`,
+          'The success chance of espionage is not a chance to win a battle. The combat calculator (#calculator) predicts whether an attack succeeds. ⓘ next to a ship name in the shipyard shows the effective values of your ships.',
+        ],
+      },
       quests: {
         title: 'Missions & tutorial',
         body: (v: HelpValues) => [
@@ -826,7 +838,20 @@ export const en: Messages = {
     dismissNote: 'Dismissing gives up ships in the home sector only and refunds nothing; the capacity is freed at once.',
     statsInfoLabel: 'What do attack and defense do?',
     statsInfo:
-      'Attack only counts for ships you send out as a fleet. Defense counts for all combat ships in the home sector when you are attacked – fleets under way do not defend. For spy ships the same applies to spy attack (missions) and spy defense (at home). The table shows base values; race, research and scout stations are added on top.',
+      'Attack only counts for ships you send out as a fleet. Defense counts for all combat ships in the home sector when you are attacked – fleets under way do not defend. For spy ships the same applies to spy attack (missions) and spy defense (at home). The table shows base values; race, research and scout stations are added on top. ⓘ next to a ship name shows its effective values and where they come from.',
+    breakdown: {
+      label: (ship: string) => `Effective values: ${ship}`,
+      stats: { attack: 'Attack', defense: 'Defense', spyAttack: 'Spy attack', spyDefense: 'Spy defense' },
+      cost: 'Cost',
+      buildTime: 'Build time',
+      line: (what: string, base: N, value: N, parts: string) => `${what}: ${base} → ${value}${parts ? ` (${parts})` : ''}`,
+      race: (v: N) => `race ${v}`,
+      research: (v: N) => `research ${v}`,
+      scouts: (v: N) => `scout stations ${v}`,
+      halls: (v: N) => `construction halls ${v}`,
+      min: (v: N) => `at least ${v}`,
+      formula: 'Bonuses multiply: base × (1 + race) × (1 + research) × (1 + scout stations). Costs are rounded up per ship. Theft and sabotage missions weaken spy attack further (see Help, Formulas & durations).',
+    },
   },
 
   market: {
@@ -1261,6 +1286,13 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.57.0': {
+        title: 'Values and formulas explained',
+        items: [
+          added('In the shipyard, ⓘ next to a ship name shows its effective values – attack, defense, espionage, cost and build time – and where they come from: race, research and buildings.'),
+          added('New help topic “Formulas & durations”: your current build, research and travel times and the formulas for points, combat, losses and espionage.'),
+        ],
+      },
       '0.56.1': {
         title: 'Prices in the research tree',
         items: [

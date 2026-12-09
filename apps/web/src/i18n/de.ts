@@ -37,6 +37,10 @@ export interface HelpValues {
   tutorialCount: N; missionCount: N;
   marketBase: N; marketFee: N; marketBand: N; marketMaxOrders: N; marketMinOrder: N; marketLifetime: N; marketReference: N;
   queueMax: N;
+  myBuild: N; myAnnex: N; myShips: N; myResearch1: N; myResearch2: N; myResearch3: N; myFleet: N; mySpy: N;
+  scoreQuadrant: N; scoreBuilding: N; scoreShipPoint: N;
+  combatVariance: N; winnerLoss: N; loserLoss: N; loserCap: N; loserMax: N; sizeExponent: N;
+  spyMin: N; spyMax: N; spyBaseDefense: N; missionTheft: N; missionSabotage: N; spyLossFail: N; spyLossSuccess: N;
 }
 
 export const de = {
@@ -705,6 +709,18 @@ export const de = {
           `Größenschutz: Greift ein Imperium mit mehr Punkten an, verliert der Verteidiger weniger Quadranten und Schiffe – umso weniger, je größer der Abstand ist. Gegen einen doppelt so großen Angreifer sind es nur ${v.sizeDouble} der üblichen Verluste. Der Größenschutz kommt zum Angriffs-Status hinzu; der Kampfbericht und der Kampfrechner zeigen ihn an.`,
         ],
       },
+      formulas: {
+        title: 'Formeln & Zeiten',
+        body: (v: HelpValues) => [
+          `Deine Dauern jetzt (Rasse, Forschung und Gebäude eingerechnet): Einrichtung ${v.myBuild} Ticks, Quadrantenkauf ${v.myAnnex} Ticks, Schiffe ${v.myShips} Ticks, Forschung ${v.myResearch1} / ${v.myResearch2} / ${v.myResearch3} Ticks je Stufe (Ebene 1 / 2 / 3), Angriffsflotte ${v.myFleet} Ticks je Richtung, Spione ${v.mySpy} Ticks je Richtung. Ein Tick dauert online so lange, wie der Server es vorgibt; die Formulare zeigen die erwartete Uhrzeit.`,
+          `Punkte: Quadranten × ${v.scoreQuadrant} + Einrichtungen × ${v.scoreBuilding} + (Angriff + Verteidigung + Spionageangriff + Spionageabwehr aller Schiffe, auch unterwegs) × ${v.scoreShipPoint}. Danach richten sich Rangliste und Punktekorridor.`,
+          `Angriffskraft: Summe des Angriffs der geschickten Schiffe × (1 + Rasse) × (1 + Waffentechnologie) × (1 + Späher-Stationen). Verteidigungskraft: (Quadranten × ${v.baseDefense} + Summe der Verteidigung aller Kampfschiffe daheim) × (1 + Rasse) × (1 + Verteidigungsgürtel) × (1 + Späher-Stationen). Jede Seite schwankt zufällig um bis zu ±${v.combatVariance}. Die höhere Kraft gewinnt.`,
+          `Verluste: Der Sieger verliert ${v.winnerLoss} × (Kraft des Verlierers / eigene Kraft) seiner Kampfschiffe – je klarer der Sieg, desto weniger. Der Verlierer verliert ${v.loserLoss} × Kräfteverhältnis, höchstens ${v.loserMax} (Verhältnis bis ${v.loserCap}). Darauf wirken Rasse, Verstärkte Schilde und der Bonus des Gegners auf gegnerische Verluste; beim Verteidiger zusätzlich Angriffs-Status, Größenschutz und Untergrundhangars.`,
+          `Größenschutz: Hat der Angreifer mehr Punkte, verliert der Verteidiger nur (Punkte Verteidiger / Punkte Angreifer)^${v.sizeExponent} der üblichen Schiffe und Quadranten. Eroberung: ${v.conquestRate} der Quadranten des Ziels, höchstens ${v.conquestCap} der eigenen.`,
+          `Spionage: Erfolgschance = Spionageangriff / (Spionageangriff + Spionageabwehr), zwischen ${v.spyMin} und ${v.spyMax}. Spionageangriff = Summe der geschickten Schiffe × (1 + Rasse) × (1 + Tarnfelder) × Missionsfaktor (Aufklärung 1, Raub ${v.missionTheft}, Sabotage ${v.missionSabotage}). Spionageabwehr = (Quadranten × ${v.spyBaseDefense} + Spionageabwehr aller Schiffe daheim) × (1 + Rasse) × (1 + Abwehrnetz). Verluste: ${v.spyLossFail} der Spione bei Misserfolg, ${v.spyLossSuccess} bei Erfolg, verändert durch Rasse und Forschung.`,
+          'Die Erfolgschance der Spionage ist keine Siegchance im Kampf. Ob ein Angriff gelingt, sagt der Kampfrechner (#calculator) voraus. Die effektiven Werte deiner Schiffe zeigt ⓘ am Schiffsnamen in der Werft.',
+        ],
+      },
       quests: {
         title: 'Aufträge & Tutorial',
         body: (v: HelpValues) => [
@@ -864,7 +880,20 @@ export const de = {
     dismissNote: 'Entlassen gibt nur Schiffe im Heimatsektor auf und erstattet nichts; die Kapazität wird sofort frei.',
     statsInfoLabel: 'Wozu Angriff und Verteidigung?',
     statsInfo:
-      'Angriff zählt nur für Schiffe, die du als Flotte losschickst. Verteidigung zählt für alle Kampfschiffe, die bei einem Angriff im Heimatsektor stehen – Flotten unterwegs verteidigen nicht. Bei Spionageschiffen gilt dasselbe für Spionageangriff (Missionen) und Spionageabwehr (daheim). Die Tabelle zeigt Grundwerte; Rasse, Forschung und Späher-Stationen kommen hinzu.',
+      'Angriff zählt nur für Schiffe, die du als Flotte losschickst. Verteidigung zählt für alle Kampfschiffe, die bei einem Angriff im Heimatsektor stehen – Flotten unterwegs verteidigen nicht. Bei Spionageschiffen gilt dasselbe für Spionageangriff (Missionen) und Spionageabwehr (daheim). Die Tabelle zeigt Grundwerte; Rasse, Forschung und Späher-Stationen kommen hinzu. ⓘ am Schiffsnamen zeigt die effektiven Werte und woher sie kommen.',
+    breakdown: {
+      label: (ship: string) => `Effektive Werte: ${ship}`,
+      stats: { attack: 'Angriff', defense: 'Verteidigung', spyAttack: 'Spionageangriff', spyDefense: 'Spionageabwehr' },
+      cost: 'Kosten',
+      buildTime: 'Bauzeit',
+      line: (what: string, base: N, value: N, parts: string) => `${what}: ${base} → ${value}${parts ? ` (${parts})` : ''}`,
+      race: (v: N) => `Rasse ${v}`,
+      research: (v: N) => `Forschung ${v}`,
+      scouts: (v: N) => `Späher-Stationen ${v}`,
+      halls: (v: N) => `Konstruktionshallen ${v}`,
+      min: (v: N) => `mindestens ${v}`,
+      formula: 'Boni werden multipliziert: Grundwert × (1 + Rasse) × (1 + Forschung) × (1 + Späher-Stationen). Kosten werden je Stück aufgerundet. Mission „Raub“ und „Sabotage“ schwächen den Spionageangriff zusätzlich (siehe Hilfe, Formeln & Zeiten).',
+    },
   },
 
   market: {
@@ -1299,6 +1328,13 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.57.0': {
+        title: 'Werte und Formeln erklärt',
+        items: [
+          added('In der Werft zeigt ⓘ am Schiffsnamen die effektiven Werte jedes Schiffs – Angriff, Verteidigung, Spionage, Kosten und Bauzeit – und woher sie kommen: Rasse, Forschung und Gebäude.'),
+          added('Neues Hilfe-Thema „Formeln & Zeiten“: deine aktuellen Bau-, Forschungs- und Flugzeiten sowie die Formeln für Punkte, Kampf, Verluste und Spionage.'),
+        ],
+      },
       '0.56.1': {
         title: 'Preise im Forschungsbaum',
         items: [
