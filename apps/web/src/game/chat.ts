@@ -165,3 +165,39 @@ export function chatTabs(
   }
   return tabs;
 }
+
+/** Kalendertag eines Zeitpunkts (ms seit Epoche) in der Zeitzone des Spielers als "JJJJ-MM-TT". `timeZone` nur für Tests. */
+export function localDayKey(ms: number, timeZone?: string): string {
+  const parts = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone }).formatToParts(new Date(ms));
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
+  return `${get('year')}-${get('month')}-${get('day')}`;
+}
+
+/** Tag vor einem Kalendertag "JJJJ-MM-TT" (unabhängig von Zeitzonen und Sommerzeit). */
+function previousDayKey(day: string): string {
+  const date = new Date(`${day}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() - 1);
+  return date.toISOString().slice(0, 10);
+}
+
+/** Trennlinie vor einer Nachricht: neuer Kalendertag (`day` als "JJJJ-MM-TT"), heute, gestern oder ein anderes Datum. */
+export interface ChatDayBreak {
+  day: string;
+  kind: 'today' | 'yesterday' | 'date';
+}
+
+/**
+ * Trennlinien zwischen Nachrichten an verschiedenen Tagen: je Nachricht die Trennlinie davor oder `null`.
+ * Die erste Nachricht der Liste bekommt immer eine. Tage gelten in der Zeitzone des Spielers.
+ */
+export function chatDayBreaks(messages: readonly { sentAt: number }[], now: number, timeZone?: string): (ChatDayBreak | null)[] {
+  const today = localDayKey(now, timeZone);
+  const yesterday = previousDayKey(today);
+  let last: string | null = null;
+  return messages.map((msg) => {
+    const day = localDayKey(msg.sentAt, timeZone);
+    if (day === last) return null;
+    last = day;
+    return { day, kind: day === today ? 'today' : day === yesterday ? 'yesterday' : 'date' };
+  });
+}

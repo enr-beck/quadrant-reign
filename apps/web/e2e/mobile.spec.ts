@@ -333,6 +333,7 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await openTab(page, 'Einstellungen', 'tap');
       await expect(page.getByRole('button', { name: 'Ton bei: Angriff auf dich' })).toHaveAttribute('aria-pressed', 'true');
       await expect(page.locator('td[data-label="Ton"]').first()).toBeVisible();
+      await expect(page.getByRole('combobox', { name: 'Klang bei: Angriff auf dich' })).toBeVisible();
       const app = page.locator('.install-panel');
       await app.scrollIntoViewIfNeeded();
       // WebKit mit iPhone-Profil: Anleitung für den Home-Bildschirm; Chromium ohne Installationsangebot: Hinweis aufs Browsermenü
@@ -390,6 +391,7 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await input.fill(`Grüße vom Smartphone mit ${width} px – eine etwas längere Nachricht, die umbrechen muss.`);
       await page.getByRole('button', { name: 'Senden' }).tap();
       await expect(page.getByRole('log', { name: 'Chatnachrichten' })).toContainText(`mit ${width} px`);
+      await expect(page.getByRole('log', { name: 'Chatnachrichten' }).getByRole('separator', { name: 'Heute' })).toBeVisible();
       await page.getByRole('button', { name: 'Emoji einfügen' }).tap();
       await page.getByRole('group', { name: 'Emojis' }).getByRole('button', { name: '👍' }).tap();
       await expect(input).toHaveValue('👍');

@@ -139,7 +139,7 @@ test('Sichtprüfung: alle Themes auf Startbildschirm, Kommandozentrale und Galax
   await openTab(page, 'Quadranten');
   await page.getByRole('row', { name: /Weltraumhafen/ }).getByRole('button', { name: 'Bauen' }).click();
 
-  for (const theme of ['blue', 'terminal', 'imperial', 'light']) {
+  for (const theme of ['blue', 'terminal', 'imperial', 'light', 'sand', 'arctic', 'nebula', 'amber', 'contrast']) {
     await openMenu(page);
     await page.getByLabel('Theme').selectOption(theme);
     await openTab(page, 'Kommandozentrale');
@@ -151,7 +151,7 @@ test('Sichtprüfung: alle Themes auf Startbildschirm, Kommandozentrale und Galax
   page.once('dialog', (d) => void d.accept());
   await openMenu(page);
   await page.getByRole('button', { name: 'Neues Spiel' }).click();
-  for (const theme of ['blue', 'terminal', 'imperial', 'light']) {
+  for (const theme of ['blue', 'terminal', 'imperial', 'light', 'sand', 'arctic', 'nebula', 'amber', 'contrast']) {
     await page.getByLabel('Theme').selectOption(theme);
     await page.screenshot({ path: `e2e-screenshots/62-${theme}-start.png`, fullPage: true });
   }

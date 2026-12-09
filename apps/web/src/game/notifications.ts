@@ -11,11 +11,28 @@ export type NotifyKind = (typeof NOTIFY_KINDS)[number];
 /** Klang eines Hinweises: Gefahr, Erfolg oder neutral. */
 export type NotifyTone = 'alert' | 'good' | 'info';
 
+/**
+ * Wählbare Klänge (0.63.2): die drei automatischen plus weitere Tonfolgen, alle per Web Audio erzeugt.
+ * Reihenfolge = Reihenfolge im Auswahlfeld.
+ */
+export const NOTIFY_SOUNDS = ['alert', 'good', 'info', 'chime', 'ping', 'radar', 'fanfare', 'siren', 'bubble'] as const;
+export type NotifySound = (typeof NOTIFY_SOUNDS)[number];
+
+/** Ton einer Art: "auto" = Gefahr/Erfolg/neutral nach Ausgang des Ereignisses (Verhalten bis 0.63.1), sonst ein fester Klang. */
+export type NotifyToneChoice = 'auto' | NotifySound;
+export const NOTIFY_TONE_CHOICES: readonly NotifyToneChoice[] = ['auto', ...NOTIFY_SOUNDS];
+
+export function isNotifyToneChoice(value: unknown): value is NotifyToneChoice {
+  return typeof value === 'string' && (NOTIFY_TONE_CHOICES as readonly string[]).includes(value);
+}
+
 export interface NotifyChannel {
   text: boolean;
   sound: boolean;
   /** System-Benachrichtigung, solange das Fenster im Hintergrund ist (0.60.3; braucht die Erlaubnis des Browsers) */
   system: boolean;
+  /** gewählter Klang (0.63.2); unbekannte gespeicherte Werte gelten als "auto" */
+  tone: NotifyToneChoice;
 }
 
 export interface NotificationSettings {
@@ -32,13 +49,13 @@ export interface NotificationSettings {
  */
 export const DEFAULT_NOTIFICATIONS: NotificationSettings = {
   kinds: {
-    attacked: { text: true, sound: true, system: true },
-    combat: { text: true, sound: false, system: true },
-    espionage: { text: true, sound: false, system: false },
-    construction: { text: false, sound: false, system: false },
-    missions: { text: true, sound: false, system: false },
-    market: { text: true, sound: false, system: false },
-    messages: { text: true, sound: true, system: true },
+    attacked: { text: true, sound: true, system: true, tone: 'auto' },
+    combat: { text: true, sound: false, system: true, tone: 'auto' },
+    espionage: { text: true, sound: false, system: false, tone: 'auto' },
+    construction: { text: false, sound: false, system: false, tone: 'auto' },
+    missions: { text: true, sound: false, system: false, tone: 'auto' },
+    market: { text: true, sound: false, system: false, tone: 'auto' },
+    messages: { text: true, sound: true, system: true, tone: 'auto' },
   },
   volume: 0.5,
   muted: false,
@@ -57,6 +74,7 @@ export function parseNotificationSettings(raw: unknown): NotificationSettings {
       text: typeof c.text === 'boolean' ? c.text : def.text,
       sound: typeof c.sound === 'boolean' ? c.sound : def.sound,
       system: typeof c.system === 'boolean' ? c.system : def.system,
+      tone: isNotifyToneChoice(c.tone) ? c.tone : def.tone,
     };
   }
   const volume = typeof obj.volume === 'number' && Number.isFinite(obj.volume) ? Math.min(1, Math.max(0, obj.volume)) : DEFAULT_NOTIFICATIONS.volume;
@@ -142,15 +160,23 @@ export function collectNotifications(
   return NOTIFY_KINDS.flatMap((k) => (groups.has(k) ? [groups.get(k)!] : []));
 }
 
-/** Klang für einen Schwung: der dringendste unter den Arten mit Ton (null = still). */
-export function soundFor(groups: readonly NotificationGroup[], settings: NotificationSettings): NotifyTone | null {
+/** Klang einer Art: der gewählte oder bei "auto" der nach Ausgang des Ereignisses. */
+export function soundOf(choice: NotifyToneChoice, tone: NotifyTone): NotifySound {
+  return choice === 'auto' ? tone : choice;
+}
+
+/**
+ * Klang für einen Schwung (null = still). Es spielt nur ein Ton: der der dringendsten Art mit Ton – zuerst nach
+ * Gefahr/Erfolg/neutral, bei Gleichstand nach der Reihenfolge der Arten (Angriffe zuerst).
+ */
+export function soundFor(groups: readonly NotificationGroup[], settings: NotificationSettings): NotifySound | null {
   if (settings.muted || settings.volume <= 0) return null;
-  let best: NotifyTone | null = null;
+  let best: NotificationGroup | null = null;
   for (const g of groups) {
     if (!settings.kinds[g.kind].sound) continue;
-    if (best === null || TONE_RANK[g.tone] > TONE_RANK[best]) best = g.tone;
+    if (best === null || TONE_RANK[g.tone] > TONE_RANK[best.tone]) best = g;
   }
-  return best;
+  return best ? soundOf(settings.kinds[best.kind].tone, best.tone) : null;
 }
 
 /** Arten, die als System-Benachrichtigung erscheinen (Fenster im Hintergrund, Erlaubnis erteilt). */

@@ -8,7 +8,11 @@ import {
   countNotifications,
   soundFor,
   systemGroups,
+  isNotifyToneChoice,
+  NOTIFY_TONE_CHOICES,
+  soundOf,
   type NotificationSettings,
+  type NotifyToneChoice,
 } from '../src/game/notifications';
 
 const SELF = 'empire-01';
@@ -32,7 +36,7 @@ const msg = (id: number, channel: string, empireId = 'empire-02'): ChatMessage =
 
 const allOn: NotificationSettings = {
   ...DEFAULT_NOTIFICATIONS,
-  kinds: Object.fromEntries(Object.keys(DEFAULT_NOTIFICATIONS.kinds).map((k) => [k, { text: true, sound: true, system: true }])) as NotificationSettings['kinds'],
+  kinds: Object.fromEntries(Object.keys(DEFAULT_NOTIFICATIONS.kinds).map((k) => [k, { text: true, sound: true, system: true, tone: 'auto' as const }])) as NotificationSettings['kinds'],
 };
 
 describe('Benachrichtigungen: Einstellungen', () => {
@@ -43,7 +47,7 @@ describe('Benachrichtigungen: Einstellungen', () => {
 
   it('übernimmt gültige Werte, begrenzt die Lautstärke und ergänzt Fehlendes', () => {
     const s = parseNotificationSettings({ kinds: { construction: { text: true }, market: { sound: 'ja' } }, volume: 3, muted: true });
-    expect(s.kinds.construction).toEqual({ text: true, sound: false, system: false });
+    expect(s.kinds.construction).toEqual({ text: true, sound: false, system: false, tone: 'auto' as const });
     expect(s.kinds.market).toEqual(DEFAULT_NOTIFICATIONS.kinds.market);
     expect(s.kinds.attacked).toEqual(DEFAULT_NOTIFICATIONS.kinds.attacked);
     expect(s.volume).toBe(1);
@@ -81,7 +85,7 @@ describe('Benachrichtigungen: Einordnung und Zusammenfassen', () => {
   });
 
   it('nur System an: Art wird gesammelt, aber nicht als Text oder Ton', () => {
-    const onlySystem = { ...DEFAULT_NOTIFICATIONS, kinds: { ...DEFAULT_NOTIFICATIONS.kinds, construction: { text: false, sound: false, system: true } } };
+    const onlySystem = { ...DEFAULT_NOTIFICATIONS, kinds: { ...DEFAULT_NOTIFICATIONS.kinds, construction: { text: false, sound: false, system: true, tone: 'auto' as const } } };
     const groups = collectNotifications([built(), built()], [], SELF, onlySystem);
     expect(groups.map((g) => g.kind)).toEqual(['construction']);
     expect(soundFor(groups, onlySystem)).toBeNull();
@@ -107,7 +111,39 @@ describe('Benachrichtigungen: Ton', () => {
     const groups = collectNotifications([attacked()], [], SELF, allOn);
     expect(soundFor(groups, { ...allOn, muted: true })).toBeNull();
     expect(soundFor(groups, { ...allOn, volume: 0 })).toBeNull();
-    const noSound = { ...allOn, kinds: { ...allOn.kinds, attacked: { text: true, sound: false, system: true } } };
+    const noSound = { ...allOn, kinds: { ...allOn.kinds, attacked: { text: true, sound: false, system: true, tone: 'auto' as const } } };
     expect(soundFor(groups, noSound)).toBeNull();
+  });
+});
+
+describe('Benachrichtigungen: Klang je Art (0.63.2)', () => {
+  const withTone = (kind: keyof NotificationSettings['kinds'], tone: NotifyToneChoice): NotificationSettings => ({
+    ...allOn,
+    kinds: { ...allOn.kinds, [kind]: { ...allOn.kinds[kind], tone } },
+  });
+
+  it('liest den gewählten Klang; Unbekanntes gilt als „Automatisch“', () => {
+    const s = parseNotificationSettings({ kinds: { attacked: { tone: 'siren' }, combat: { tone: 'trompete' }, market: { tone: 3 } } });
+    expect(s.kinds.attacked.tone).toBe('siren');
+    expect(s.kinds.combat.tone).toBe('auto');
+    expect(s.kinds.market.tone).toBe('auto');
+    for (const choice of NOTIFY_TONE_CHOICES) expect(isNotifyToneChoice(choice)).toBe(true);
+    expect(isNotifyToneChoice('__proto__')).toBe(false);
+  });
+
+  it('„Automatisch“ spielt wie bisher nach Ausgang, ein fester Klang ersetzt ihn', () => {
+    expect(soundOf('auto', 'alert')).toBe('alert');
+    expect(soundOf('chime', 'alert')).toBe('chime');
+    const groups = collectNotifications([attacked()], [], SELF, allOn);
+    expect(soundFor(groups, withTone('attacked', 'siren'))).toBe('siren');
+  });
+
+  it('bei mehreren Arten spielt nur der Klang der dringendsten', () => {
+    const settings: NotificationSettings = { ...withTone('attacked', 'siren'), kinds: { ...withTone('attacked', 'siren').kinds, missions: { ...allOn.kinds.missions, tone: 'fanfare' } } };
+    const groups = collectNotifications([mission(), attacked()], [], SELF, settings);
+    expect(soundFor(groups, settings)).toBe('siren');
+    // ohne Ton beim Angriff bleibt der Auftrag übrig
+    const noAttackSound: NotificationSettings = { ...settings, kinds: { ...settings.kinds, attacked: { ...settings.kinds.attacked, sound: false } } };
+    expect(soundFor(groups, noAttackSound)).toBe('fanfare');
   });
 });

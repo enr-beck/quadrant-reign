@@ -171,6 +171,8 @@ test('Online: Chat zwischen zwei Spielern, ungelesen, Verlauf nach Neuladen', as
   await alpha.getByLabel('Nachricht', { exact: true }).press('Enter');
   await expect(alphaLog.getByRole('listitem').last()).toContainText('Hallo <b>Nachtwache</b>!');
   await expect(alphaLog.getByRole('listitem').last()).toContainText('Funkturm (du)');
+  // Trennlinie mit dem Tag vor der ersten Nachricht (0.63.2)
+  await expect(alphaLog.getByRole('separator', { name: 'Heute' })).toHaveCount(1);
   await expect(alpha.getByLabel('Nachricht', { exact: true })).toHaveValue('');
 
   // Beta sieht den Zähler an der Gruppe und am Reiter, nach dem Öffnen ist er weg

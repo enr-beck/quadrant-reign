@@ -1,7 +1,16 @@
 import { useState } from 'react';
 import { InstallPanel } from '../components/InstallPanel';
 import { Panel } from '../components/ui';
-import { NOTIFY_KINDS, type NotificationSettings, type NotifyChannel, type NotifyKind } from '../game/notifications';
+import {
+  isNotifyToneChoice,
+  NOTIFY_KINDS,
+  NOTIFY_TONE_CHOICES,
+  soundOf,
+  type NotificationSettings,
+  type NotifyChannel,
+  type NotifyKind,
+  type NotifyTone,
+} from '../game/notifications';
 import { playTone } from '../game/sound';
 import type { GameApi } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
@@ -43,7 +52,32 @@ export function SettingsView(_props: { game: GameApi; navigate: Navigate; sub?: 
                   <Toggle on={n.kinds[kind].text} label={t.textFor(t.kinds[kind])} onChange={(text) => setChannel(kind, { text })} />
                 </td>
                 <td data-label={t.soundHeader}>
-                  <Toggle on={n.kinds[kind].sound} label={t.soundFor(t.kinds[kind])} onChange={(sound) => setChannel(kind, { sound })} />
+                  <div className="notify-sound">
+                    <Toggle on={n.kinds[kind].sound} label={t.soundFor(t.kinds[kind])} onChange={(sound) => setChannel(kind, { sound })} />
+                    <select
+                      value={n.kinds[kind].tone}
+                      aria-label={t.toneFor(t.kinds[kind])}
+                      title={t.toneFor(t.kinds[kind])}
+                      onChange={(e) => {
+                        if (isNotifyToneChoice(e.target.value)) setChannel(kind, { tone: e.target.value });
+                      }}
+                    >
+                      {NOTIFY_TONE_CHOICES.map((choice) => (
+                        <option key={choice} value={choice}>
+                          {t.tones[choice]}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      aria-label={t.previewFor(t.kinds[kind])}
+                      title={t.previewFor(t.kinds[kind])}
+                      disabled={n.muted || n.volume <= 0}
+                      onClick={() => playTone(soundOf(n.kinds[kind].tone, PREVIEW_AUTO_TONE[kind]), n.volume)}
+                    >
+                      <span aria-hidden="true">▶</span> {t.preview}
+                    </button>
+                  </div>
                 </td>
                 <td data-label={t.systemHeader}>
                   <Toggle on={n.kinds[kind].system} label={t.systemFor(t.kinds[kind])} onChange={(system) => setChannel(kind, { system })} />
@@ -74,6 +108,7 @@ export function SettingsView(_props: { game: GameApi; navigate: Navigate; sub?: 
             {t.testSound}
           </button>
         </div>
+        <p className="dim small">{t.toneHint}</p>
         <p className="dim small">{t.browserHint}</p>
         <SystemPermission />
       </Panel>
@@ -81,6 +116,17 @@ export function SettingsView(_props: { game: GameApi; navigate: Navigate; sub?: 
     </div>
   );
 }
+
+/** Klang, den „Automatisch“ beim Probehören je Art spielt: der typische Fall der Art. */
+const PREVIEW_AUTO_TONE: Record<NotifyKind, NotifyTone> = {
+  attacked: 'alert',
+  combat: 'good',
+  espionage: 'good',
+  construction: 'info',
+  missions: 'good',
+  market: 'info',
+  messages: 'info',
+};
 
 /** Schalter als Knopf (wie „Rest als Angebot“ am Markt): groß genug zum Antippen, im Stil des Themes. */
 function Toggle({ on, label, onChange }: { on: boolean; label: string; onChange: (on: boolean) => void }) {
