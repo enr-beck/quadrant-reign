@@ -237,6 +237,9 @@ button.info-button { min-width: 40px; min-height: 40px; padding: 0 0.3rem; verti
 .field { display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 1rem; min-width: 0; max-width: 100%; }
 /* size= gibt die Wunschbreite in Zeichen; mit breiten Schriften (Linux, Android) nie breiter als der Platz */
 .field input, .field select { max-width: 100%; min-width: 0; }
+/* Rasse je KI-Gegner (Startbildschirm, „Selbst wählen“) */
+.opponent-races { border: 1px solid var(--line); border-radius: 4px; padding: 0.5rem 0.8rem 0; margin: 0 0 1rem; min-width: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); column-gap: 1rem; }
+.opponent-races legend { color: var(--dim); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; padding: 0 0.3rem; }
 .field span { color: var(--dim); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; }
 .row { display: flex; gap: 1.5rem; flex-wrap: wrap; }
 .races { border: none; padding: 0; margin: 0 0 1rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(max(240px, calc((100% - 0.75rem) / 2)), 1fr)); gap: 0.75rem; } /* höchstens zwei Spalten: zehn Rassen als 5 × 2 */

@@ -991,6 +991,13 @@ export const MAX_EMPIRE_NAME_LENGTH = 40;
  * Namen der KI-Imperien je Rasse. Sprachneutrale Eigennamen: Imperiumsnamen sind Spieldaten,
  * die alle Spieler gleich sehen, und werden nicht übersetzt.
  */
+/**
+ * Anzahl der KI-Gegner im Einzelspiel. Gemessen (0.61.2): mit 15 KI ≈ 3 ms je Tick (KI-Züge + advanceTick)
+ * und ≈ 1 MB Spielstand nach 600 Ticks – passt in den Browserspeicher.
+ */
+export const SINGLE_PLAYER_MIN_OPPONENTS = 3;
+export const SINGLE_PLAYER_MAX_OPPONENTS = 15;
+
 export const AI_EMPIRE_NAMES: Readonly<Record<RaceId, readonly string[]>> = {
   terran: ['Sol Concordia', 'Unio Terrae', 'Nova Atlantica', 'Foedus Proxima', 'Res Publica Vega'],
   drakonid: ['Draconis Ignis', 'Khar Vossrak', 'Azhkar', 'Skarnath', 'Vyrm Tholgar'],

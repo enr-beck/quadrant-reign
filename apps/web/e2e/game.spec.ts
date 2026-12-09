@@ -44,6 +44,34 @@ async function ticks(page: Page, n: number) {
   for (let i = 0; i < n; i++) await nextTick(page);
 }
 
+test('Startbildschirm: bis zu 15 KI-Gegner, Rassen je Gegner selbst wählen', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => window.localStorage.clear());
+  await page.reload();
+  await page.getByLabel('Name deines Imperiums').fill('E2E-Imperium');
+  const opponents = page.getByLabel('Gegner (KI)');
+  await expect(opponents.locator('option')).toHaveCount(13);
+  await opponents.selectOption('8');
+  // Reihum ist Standard; die Auswahl je Gegner erscheint erst bei „Selbst wählen“
+  await expect(page.getByLabel('Rassen der Gegner')).toHaveValue('cycle');
+  await expect(page.getByRole('group', { name: 'Rasse je Gegner' })).toHaveCount(0);
+  await page.getByLabel('Rassen der Gegner').selectOption('custom');
+  const perOpponent = page.getByRole('group', { name: 'Rasse je Gegner' }).getByRole('combobox');
+  await expect(perOpponent).toHaveCount(8);
+  await perOpponent.nth(0).selectOption({ label: 'Sylphen' });
+  await perOpponent.nth(1).selectOption({ label: 'Sylphen' });
+  await expect(perOpponent.nth(1)).toHaveValue('sylph');
+  await page.screenshot({ path: 'e2e-screenshots/64-gegnerrassen.png', fullPage: true });
+  await page.getByRole('button', { name: 'Spiel starten' }).click();
+  await expect(page.getByRole('button', { name: /Nächster Tick/ })).toBeVisible();
+
+  await openTab(page, 'Rangliste');
+  const rows = page.locator('table.ranking tbody tr');
+  await expect(rows).toHaveCount(9);
+  await expect(rows.filter({ hasText: 'Aeria Vent' })).toHaveCount(1);
+  await expect(rows.filter({ hasText: 'Zephyrion' })).toHaveCount(1);
+});
+
 test('Gebäude bauen: Auftrag, Kosten, Fertigstellung', async ({ page }) => {
   await startGame(page);
   await expect(stat(page, 'Credits')).toHaveText('50.000');

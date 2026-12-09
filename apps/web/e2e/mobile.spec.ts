@@ -357,6 +357,12 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await expect(page.locator('li.planned')).toHaveCount(5);
       await expectMobileLayout(page, width, 'Startbildschirm');
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-00-start.png`, fullPage: true });
+      // Rasse je Gegner bei 15 Gegnern
+      await page.getByLabel('Gegner (KI)').selectOption('15');
+      await page.getByLabel('Rassen der Gegner').selectOption('custom');
+      await expect(page.getByRole('group', { name: 'Rasse je Gegner' }).getByRole('combobox')).toHaveCount(15);
+      await expectMobileLayout(page, width, 'Startbildschirm Gegnerrassen');
+      await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-00-gegnerrassen.png`, fullPage: true });
       await page.getByRole('button', { name: 'Online', exact: true }).tap();
       await expectMobileLayout(page, width, 'Startbildschirm Online');
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-01-anmelden.png`, fullPage: true });

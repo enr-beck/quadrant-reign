@@ -4,6 +4,14 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.61.2] - 2026-12-09
+
+### Added
+- **Opponent races in single player** (backlog P). `NewGameOptions` gets `raceMode` (`'cycle' | 'random' | 'custom'`, default `cycle`) and `opponentRaces`. `random` draws the races with the core PRNG (`createRng`/`nextInt`) from the game seed on a separate stream, so the same seed gives the same opponents; `custom` takes one race per opponent and fills missing or unknown entries in turn. The start screen gets a select "Opponent races" and, for "Choose yourself", a grid with one select per opponent. When a race appears more often than it has AI names, names repeat with Roman numerals ("Sylvaris II").
+
+### Changed
+- **Up to 15 AI opponents** instead of 3–5. The limits moved from `apps/web/src/game/setup.ts` to `SINGLE_PLAYER_MIN_OPPONENTS` (3) and `SINGLE_PLAYER_MAX_OPPONENTS` (15) in `constants.ts`. Measured: with 15 AI empires a tick (`runAiTurns` + `advanceTick`) takes about 3 ms on average and the save is about 1 MB after 600 ticks.
+
 ## [0.61.1] - 2026-12-09
 
 ### Changed

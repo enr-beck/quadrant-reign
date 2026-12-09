@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { PASSWORD_MAX_LENGTH, RACE_IDS, USERNAME_MAX_LENGTH, type RaceId } from '@quadrant-reign/game-core';
 import type { OnlineError, OnlinePhase, OnlineRecord, JoinRequest } from '../game/online';
 import type { LoadResult } from '../game/persistence';
-import { MAX_OPPONENTS, MIN_OPPONENTS, type NewGameOptions } from '../game/setup';
+import { cycleRaces, MAX_OPPONENTS, MIN_OPPONENTS, OPPONENT_RACE_MODES, type NewGameOptions, type OpponentRaceMode } from '../game/setup';
 import { plannedRaceBonuses, raceBonuses } from '../game/text';
 import { useI18n } from '../i18n/I18nContext';
 import { GAMEPLAY_HASH } from '../route';
@@ -222,6 +222,10 @@ export function NewGame({
   const [playerName, setPlayerName] = useState('');
   const [race, setRace] = useState<RaceId>('terran');
   const [opponents, setOpponents] = useState(3);
+  const [raceMode, setRaceMode] = useState<OpponentRaceMode>('cycle');
+  /** Gewählte Rassen je Gegner (nur bei „Selbst wählen“); ungesetzte Plätze reihum */
+  const [customRaces, setCustomRaces] = useState<RaceId[]>([]);
+  const shownRaces = cycleRaces(race, opponents).map((fallback, i) => customRaces[i] ?? fallback);
   const [seed, setSeed] = useState('');
 
   const hint = loadStatus === 'incompatible' ? t.incompatible : loadStatus === 'corrupt' ? t.corrupt : null;
@@ -258,6 +262,8 @@ export function NewGame({
               playerName: playerName.trim() || t.defaultName,
               race,
               opponents,
+              raceMode,
+              opponentRaces: raceMode === 'custom' ? shownRaces : undefined,
               // Zufälliger Seed im Frontend ist erlaubt; der Kern bleibt deterministisch.
               seed: Number.isFinite(parsed) ? parsed : Math.floor(Math.random() * 2 ** 32),
             });
@@ -280,10 +286,44 @@ export function NewGame({
               </select>
             </label>
             <label className="field">
+              <span>{t.raceMode}</span>
+              <select value={raceMode} onChange={(e) => setRaceMode(e.target.value as OpponentRaceMode)}>
+                {OPPONENT_RACE_MODES.map((mode) => (
+                  <option key={mode} value={mode}>
+                    {t.raceModes[mode]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="field">
               <span>{t.seed}</span>
               <input value={seed} inputMode="numeric" placeholder={t.seedPlaceholder} onChange={(e) => setSeed(e.target.value)} />
             </label>
           </div>
+          {raceMode === 'custom' && (
+            <fieldset className="opponent-races">
+              <legend>{t.opponentRacesLabel}</legend>
+              {shownRaces.map((r, i) => (
+                <label key={i} className="field">
+                  <span>{t.opponentRace(i18n.fmt(i + 1))}</span>
+                  <select
+                    value={r}
+                    onChange={(e) => {
+                      const next = [...shownRaces];
+                      next[i] = e.target.value as RaceId;
+                      setCustomRaces(next);
+                    }}
+                  >
+                    {RACE_IDS.map((id) => (
+                      <option key={id} value={id}>
+                        {i18n.m.races[id].name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ))}
+            </fieldset>
+          )}
           <button className="primary big" type="submit">
             {t.start}
           </button>

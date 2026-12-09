@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { buildPlayers, createSession } from '../src/game/setup';
+import { RACE_IDS } from '@quadrant-reign/game-core';
+import { buildPlayers, createSession, MAX_OPPONENTS, MIN_OPPONENTS, opponentRaces } from '../src/game/setup';
 
 describe('setup', () => {
   it('Spieler zuerst, Gegner reihum mit den anderen Rassen', () => {
@@ -27,10 +28,40 @@ describe('setup', () => {
     expect(players[1]!.name).toBe('Draconis Ignis');
   });
 
-  it('createSession begrenzt die Gegnerzahl auf 3–5 und setzt den Spieler', () => {
-    const s = createSession({ playerName: 'Ich', race: 'terran', opponents: 9, seed: 1 });
-    expect(Object.keys(s.state.empires)).toHaveLength(6);
+  it('createSession begrenzt die Gegnerzahl auf 3–15 und setzt den Spieler', () => {
+    expect(MIN_OPPONENTS).toBe(3);
+    expect(MAX_OPPONENTS).toBe(15);
+    const s = createSession({ playerName: 'Ich', race: 'terran', opponents: 40, seed: 1 });
+    expect(Object.keys(s.state.empires)).toHaveLength(16);
     expect(s.state.empires[s.playerId]).toMatchObject({ name: 'Ich', isAI: false });
     expect(Object.keys(createSession({ playerName: 'Ich', race: 'terran', opponents: 1, seed: 1 }).state.empires)).toHaveLength(4);
+  });
+
+  it('zufällige Rassen sind aus dem Seed reproduzierbar', () => {
+    const options = { playerName: 'Ich', race: 'terran' as const, opponents: 15, seed: 42, raceMode: 'random' as const };
+    const a = opponentRaces(options);
+    expect(a).toEqual(opponentRaces(options));
+    expect(a).toHaveLength(15);
+    expect(a.every((r) => RACE_IDS.includes(r))).toBe(true);
+    // nicht einfach reihum, und ein anderer Seed ergibt eine andere Verteilung
+    expect(a).not.toEqual(opponentRaces({ ...options, raceMode: 'cycle' }));
+    expect(a).not.toEqual(opponentRaces({ ...options, seed: 43 }));
+  });
+
+  it('selbst gewählte Rassen je Gegner, fehlende und ungültige reihum ergänzt', () => {
+    const races = opponentRaces({
+      playerName: 'Ich',
+      race: 'terran',
+      opponents: 4,
+      seed: 1,
+      raceMode: 'custom',
+      opponentRaces: ['sylph', 'sylph', 'nonsense' as never],
+    });
+    expect(races).toEqual(['sylph', 'sylph', 'collective', 'korund']);
+  });
+
+  it('mehr Gegner einer Rasse als Namen: römische Zählung', () => {
+    const players = buildPlayers({ playerName: 'Ich', race: 'terran', opponents: 7, seed: 1, raceMode: 'custom', opponentRaces: Array(7).fill('nyxari') });
+    expect(players.slice(1).map((p) => p.name)).toEqual(['Nyxara Prime', 'Velathen', 'Sylvaris', 'Iorin Vael', 'Thalenor', 'Nyxara Prime II', 'Velathen II']);
   });
 });

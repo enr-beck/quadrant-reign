@@ -554,6 +554,10 @@ export const en: Messages = {
     defaultName: 'Commander',
     race: 'Race',
     opponents: 'Opponents (AI)',
+    raceMode: 'Opponent races',
+    raceModes: { cycle: 'In turn (all play styles)', random: 'Random (from the seed)', custom: 'Choose yourself' },
+    opponentRace: (n: string) => `Opponent ${n}`,
+    opponentRacesLabel: 'Race per opponent',
     seed: 'Seed (optional)',
     seedPlaceholder: 'random',
     server: 'Server',
@@ -1378,6 +1382,13 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.61.2': {
+        title: 'More opponents in single player',
+        items: [
+          added('When starting a single-player game, you decide which races your AI opponents play: in turn as before, random (always the same with the same seed) or chosen for each opponent.'),
+          changed('Single player now allows up to 15 AI opponents instead of at most 5.'),
+        ],
+      },
       '0.61.1': {
         title: 'Large numbers at a glance',
         items: [

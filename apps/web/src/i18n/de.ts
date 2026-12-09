@@ -598,6 +598,10 @@ export const de = {
     defaultName: 'Kommandant',
     race: 'Rasse',
     opponents: 'Gegner (KI)',
+    raceMode: 'Rassen der Gegner',
+    raceModes: { cycle: 'Reihum (alle Spielstile)', random: 'Zufällig (aus dem Seed)', custom: 'Selbst wählen' },
+    opponentRace: (n: string) => `Gegner ${n}`,
+    opponentRacesLabel: 'Rasse je Gegner',
     seed: 'Seed (optional)',
     seedPlaceholder: 'zufällig',
     server: 'Server',
@@ -1422,6 +1426,13 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.61.2': {
+        title: 'Mehr Gegner im Einzelspiel',
+        items: [
+          added('Beim Start eines Einzelspiels legst du fest, welche Rassen deine KI-Gegner spielen: reihum wie bisher, zufällig (mit demselben Seed immer gleich) oder für jeden Gegner selbst gewählt.'),
+          changed('Im Einzelspiel kannst du jetzt gegen bis zu 15 KI-Gegner antreten statt höchstens 5.'),
+        ],
+      },
       '0.61.1': {
         title: 'Große Zahlen auf einen Blick',
         items: [
