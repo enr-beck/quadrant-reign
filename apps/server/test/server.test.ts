@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { request } from 'node:http';
 import { join } from 'node:path';
 import { WebSocket, type ClientOptions } from 'ws';
-import { appendEvents, CLOSE_CODE_ACCOUNT_DELETED, CLOSE_CODE_REPLACED, PROTOCOL_VERSION, type ServerMessage } from '@quadrant-reign/game-core';
+import { appendEvents, CLOSE_CODE_ACCOUNT_DELETED, dmChannel, CLOSE_CODE_REPLACED, PROTOCOL_VERSION, type ServerMessage } from '@quadrant-reign/game-core';
 import { AccountStore, AuthService } from '../src/accounts';
 import { FeedbackStore } from '../src/feedback';
 import { HostilityStore } from '../src/hostility';
@@ -1147,6 +1147,46 @@ describe('Feedback', () => {
     const afterTick = admin.next('ADMIN_STATE');
     server!.tickNow();
     expect((await afterTick).admin.tick).toBe(1);
+  });
+});
+
+describe('Admin: Details eines Imperiums (Phase 49)', () => {
+  it('liefert das vollständige Imperium und nur die Nachrichten im allgemeinen Chat; nur für Admins', async () => {
+    await start(60_000, {}, { adminEmpires: ['empire-04'] });
+    const admin = await connect();
+    await admin.join('Cap', 'collective');
+    const player = await connect();
+    const w = await player.join('Test');
+
+    // allgemein, Raum und Direktnachricht des Spielers
+    const general = player.next('CHAT_MESSAGE');
+    player.send({ type: 'CHAT_SEND', channel: 'general', text: 'hallo alle' });
+    await general;
+    const created = player.next('CHAT_RESULT');
+    player.send({ type: 'CHAT_ROOM', requestId: 1, op: 'create', room: '#Bund' });
+    await created;
+    const inRoom = player.next('CHAT_MESSAGE');
+    player.send({ type: 'CHAT_SEND', channel: 'room:bund', text: 'geheim im Raum' });
+    await inRoom;
+    const dm = player.next('CHAT_MESSAGE');
+    player.send({ type: 'CHAT_SEND', channel: dmChannel(w.playerId, 'empire-04'), text: 'privat' });
+    await dm;
+
+    const detail = admin.next('ADMIN_EMPIRE_DETAIL');
+    admin.send({ type: 'ADMIN_EMPIRE_QUERY', requestId: 7, empireId: w.playerId });
+    const d = await detail;
+    expect(d.requestId).toBe(7);
+    expect(d.tick).toBe(room.state.tick);
+    expect(d.empire).toEqual(room.state.empires[w.playerId]);
+    expect(d.chat.map((m) => m.text)).toEqual(['hallo alle']);
+
+    const unknown = admin.next('ADMIN_EMPIRE_DETAIL');
+    admin.send({ type: 'ADMIN_EMPIRE_QUERY', requestId: 8, empireId: 'empire-99' });
+    expect(await unknown).toEqual({ type: 'ADMIN_EMPIRE_DETAIL', requestId: 8, tick: room.state.tick, empire: null, chat: [] });
+
+    const denied = player.next('ERROR');
+    player.send({ type: 'ADMIN_EMPIRE_QUERY', requestId: 9, empireId: w.playerId });
+    expect((await denied).code).toBe('NOT_ADMIN');
   });
 });
 

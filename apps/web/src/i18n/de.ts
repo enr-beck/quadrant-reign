@@ -1124,6 +1124,34 @@ export const de = {
     limitNote: (n: N) => `Gezeigt werden die neuesten ${n}. Alles: npm run feedback -- all`,
   },
 
+  adminDetail: {
+    title: (name: string) => `Alle Details: ${name}`,
+    loading: 'Details werden geladen …',
+    gone: 'Dieses Imperium gibt es nicht mehr.',
+    points: 'Punkte',
+    production: 'Produktion',
+    productionValue: (credits: N, titanium: N) => `+${credits} Credits und +${titanium} Titanium je Tick`,
+    protection: 'Anfängerschutz',
+    protectedUntil: (tick: N) => `bis Tick ${tick}`,
+    none: 'keiner',
+    siege: 'Angriffs-Status',
+    revenge: 'Racherecht',
+    revengeValue: (name: string, tick: N) => `gegen ${name} bis Tick ${tick}`,
+    mission: 'Auftrag',
+    missionValue: (index: N, total: N, title: string) => `${index} von ${total}: ${title}`,
+    missionsDone: 'alle erledigt',
+    stats: 'Gestartet',
+    statsValue: (attacks: N, spy: N) => `${attacks} Angriffe, ${spy} Spionagemissionen`,
+    spyActions: 'Spionageaktionen in diesem Tick',
+    research: 'Forschung',
+    researchActive: (name: string, level: N, ticks: N) => `Läuft: ${name} Stufe ${level}, noch ${ticks} Tick(s)`,
+    queues: 'Warteschlangen',
+    queuesEmpty: 'Keine geplanten Aufträge.',
+    chat: 'Letzte Nachrichten im allgemeinen Chat',
+    chatNote: 'Räume und Direktnachrichten bleiben privat und erscheinen hier nicht.',
+    chatEmpty: 'Keine Nachrichten im allgemeinen Chat.',
+  },
+
   admin: {
     sectionsLabel: 'Admin-Bereiche',
     sections: {
@@ -1229,6 +1257,10 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.49.0': {
+        title: 'Mehr Überblick für die Spielleitung',
+        items: [added('Die Spielleitung sieht bei jedem Imperium alle Details aus dem Spiel und die letzten Nachrichten im allgemeinen Chat. Räume und Direktnachrichten bleiben privat.')],
+      },
       '0.48.1': {
         title: 'Fertige Einrichtungen im Einzelnen',
         items: [changed('„Während du weg warst“ nennt die fertigen Einrichtungen je Art, z. B. „300× Weltraumhafen, 109× Titanium-Mine“.')],

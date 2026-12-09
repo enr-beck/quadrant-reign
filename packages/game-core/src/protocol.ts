@@ -5,10 +5,10 @@
 import { MAX_REPORT_REASON_LENGTH, parseChannel } from './chat';
 import { MAX_EMPIRE_NAME_LENGTH } from './constants';
 import { isHostileKind } from './hostility';
-import type { AdminAction, AdminEmpireChanges, AdminLogEntry, AdminView, EmpireId, HostileFilter, HostileLogEntry, PlayerAction, PlayerView, QueuedOrder, RaceId, ShipCounts, ValidationResult } from './types';
+import type { AdminAction, AdminEmpireChanges, AdminLogEntry, AdminView, Empire, EmpireId, HostileFilter, HostileLogEntry, PlayerAction, PlayerView, QueuedOrder, RaceId, ShipCounts, ValidationResult } from './types';
 
 /** Wird bei inkompatiblen Änderungen am Protokoll oder an der PlayerView erhöht. */
-export const PROTOCOL_VERSION = 20;
+export const PROTOCOL_VERSION = 21;
 
 /** Höchstens so viele Einträge liefert eine Abfrage des Protokolls der Angriffe und Spionage (auch der Standard). */
 export const HOSTILE_QUERY_MAX_LIMIT = 100;
@@ -261,7 +261,9 @@ export type ClientMessage =
    * Admin: Protokoll der Angriffe und Spionage abfragen, neueste zuerst. `beforeId` lädt ältere Einträge
    * (nur Einträge mit kleinerer ID), `limit` höchstens HOSTILE_QUERY_MAX_LIMIT. Antwort ADMIN_HOSTILE_LOG.
    */
-  | { type: 'ADMIN_HOSTILE_QUERY'; requestId: number; filter: HostileFilter; beforeId?: number; limit?: number };
+  | { type: 'ADMIN_HOSTILE_QUERY'; requestId: number; filter: HostileFilter; beforeId?: number; limit?: number }
+  /** Admin: alle Details eines Imperiums und seine letzten Nachrichten im allgemeinen Chat (Phase 49). Antwort ADMIN_EMPIRE_DETAIL. */
+  | { type: 'ADMIN_EMPIRE_QUERY'; requestId: number; empireId: EmpireId };
 
 // ---------------------------------------------------------------------------
 // Server → Client
@@ -383,7 +385,12 @@ export type ServerMessage =
   /** nur an Admins: das neueste Feedback (neueste zuerst) und die Zahl ungelesener Einträge (nach dem Beitritt und jeder Änderung) */
   | { type: 'ADMIN_FEEDBACK'; entries: FeedbackEntry[]; unread: number }
   /** nur an Admins: Antwort auf ADMIN_HOSTILE_QUERY, neueste zuerst; `hasMore`: es gibt ältere passende Einträge */
-  | { type: 'ADMIN_HOSTILE_LOG'; requestId: number; entries: HostileLogEntry[]; hasMore: boolean };
+  | { type: 'ADMIN_HOSTILE_LOG'; requestId: number; entries: HostileLogEntry[]; hasMore: boolean }
+  /**
+   * nur an Admins: Antwort auf ADMIN_EMPIRE_QUERY – das vollständige Imperium (null, wenn es die ID nicht gibt) und seine
+   * letzten Nachrichten im allgemeinen Chat, älteste zuerst. Direktnachrichten und Räume bleiben privat.
+   */
+  | { type: 'ADMIN_EMPIRE_DETAIL'; requestId: number; tick: number; empire: Empire | null; chat: ChatMessage[] };
 
 // ---------------------------------------------------------------------------
 // Prüfung eingehender Nachrichten
@@ -650,6 +657,8 @@ export function parseClientMessage(value: unknown): ClientMessage | null {
     }
     case 'ADMIN_FEEDBACK_READ':
       return isFiniteNumber(value.upToId) ? { type: 'ADMIN_FEEDBACK_READ', upToId: value.upToId } : null;
+    case 'ADMIN_EMPIRE_QUERY':
+      return isFiniteNumber(value.requestId) && isString(value.empireId) ? { type: 'ADMIN_EMPIRE_QUERY', requestId: value.requestId, empireId: value.empireId } : null;
     case 'ADMIN_HOSTILE_QUERY': {
       const filter = parseHostileFilter(value.filter);
       if (!isFiniteNumber(value.requestId) || !filter) return null;
@@ -672,6 +681,6 @@ export function parseClientMessage(value: unknown): ClientMessage | null {
 /** Liest eine Server-Nachricht (Client-Seite); prüft nur den Typ, der Server gilt als vertrauenswürdig. */
 export function parseServerMessage(value: unknown): ServerMessage | null {
   if (!isRecord(value) || !isString(value.type)) return null;
-  const known = ['AUTH_OK', 'WELCOME', 'TICK_UPDATE', 'STATE_UPDATE', 'ACTION_RESULT', 'ERROR', 'CHAT_HISTORY', 'CHAT_MESSAGE', 'CHAT_STATE', 'CHAT_RESULT', 'ADMIN_CHAT_REPORTS', 'ADMIN_STATE', 'ADMIN_RESULT', 'ACCOUNT_RESULT', 'FEEDBACK_RESULT', 'ADMIN_FEEDBACK', 'ADMIN_HOSTILE_LOG'];
+  const known = ['AUTH_OK', 'WELCOME', 'TICK_UPDATE', 'STATE_UPDATE', 'ACTION_RESULT', 'ERROR', 'CHAT_HISTORY', 'CHAT_MESSAGE', 'CHAT_STATE', 'CHAT_RESULT', 'ADMIN_CHAT_REPORTS', 'ADMIN_STATE', 'ADMIN_RESULT', 'ACCOUNT_RESULT', 'FEEDBACK_RESULT', 'ADMIN_FEEDBACK', 'ADMIN_HOSTILE_LOG', 'ADMIN_EMPIRE_DETAIL'];
   return known.includes(value.type) ? (value as unknown as ServerMessage) : null;
 }

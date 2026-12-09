@@ -17,6 +17,7 @@ import {
   PROTOCOL_VERSION,
   usernameKey,
   type AccountRequestKind,
+  type ChatMessage,
   type ClientMessage,
   type EmpireId,
   type HostileLogEntry,
@@ -717,6 +718,23 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     send(socket, { type: 'ADMIN_HOSTILE_LOG', requestId: msg.requestId, ...page });
   }
 
+  /** Alle Details eines Imperiums für die Admin-Ansicht: vollständiges Imperium und seine Nachrichten im allgemeinen Chat. */
+  function handleEmpireQuery(socket: WebSocket, conn: Connection, msg: Extract<ClientMessage, { type: 'ADMIN_EMPIRE_QUERY' }>): void {
+    if (conn.empireId === null) return sendError(socket, 'NOT_JOINED');
+    if (!isAdmin(conn)) return sendError(socket, 'NOT_ADMIN');
+    const state = room.state;
+    const empire = Object.prototype.hasOwnProperty.call(state.empires, msg.empireId) ? state.empires[msg.empireId]! : null;
+    let chat: ChatMessage[] = [];
+    if (empire) {
+      try {
+        chat = room.chat.recentGeneral(empire.id);
+      } catch (error) {
+        log(`Fehler beim Lesen des Chats für die Admin-Ansicht: ${String(error)}`);
+      }
+    }
+    send(socket, { type: 'ADMIN_EMPIRE_DETAIL', requestId: msg.requestId, tick: state.tick, empire, chat });
+  }
+
   function onConnection(socket: WebSocket, ip: string): void {
     const conn: Connection = {
       empireId: null,
@@ -776,6 +794,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
       else if (msg.type === 'FEEDBACK') handleFeedback(socket, conn, msg);
       else if (msg.type === 'ADMIN_FEEDBACK_READ') handleFeedbackRead(socket, conn, msg);
       else if (msg.type === 'ADMIN_HOSTILE_QUERY') handleHostileQuery(socket, conn, msg);
+      else if (msg.type === 'ADMIN_EMPIRE_QUERY') handleEmpireQuery(socket, conn, msg);
       else handleAction(socket, conn, msg);
     });
     socket.on('close', () => {

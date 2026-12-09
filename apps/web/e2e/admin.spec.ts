@@ -79,6 +79,39 @@ test('Admin: Übersicht aller Imperien, Quadranten setzen, Ereignis beim Imperiu
   await expect(page.getByText('Dieses Imperium gibt es nicht.')).toBeVisible();
 });
 
+test('Admin: alle Details eines Imperiums mit Forschung, Aufträgen, Flotten und Chat', async ({ page }) => {
+  const name = `Detail ${Date.now().toString(36).slice(-4)}`;
+  await joinAdminServer(page, name);
+  // Credits per Admin-Editor, dann Forschung starten und im allgemeinen Chat schreiben
+  await openTab(page, 'Admin');
+  await page.locator('table.admin-table').getByRole('link', { name }).click();
+  await page.getByLabel('Credits', { exact: true }).fill('+200000');
+  await page.getByRole('button', { name: 'Änderungen speichern' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Gespeichert.' })).toBeVisible();
+  await openTab(page, 'Forschung');
+  await page.getByRole('row').filter({ has: page.getByRole('cell', { name: 'Waffentechnologie', exact: true }) }).getByRole('button', { name: 'Erforschen' }).click();
+  await openTab(page, 'Chat');
+  await page.getByLabel('Nachricht', { exact: true }).fill('Grüße an alle');
+  await page.getByRole('button', { name: 'Senden' }).click();
+  await expect(page.getByRole('log', { name: 'Chatnachrichten' })).toContainText('Grüße an alle');
+
+  await openTab(page, 'Admin');
+  await page.locator('table.admin-table').getByRole('link', { name }).click();
+  const details = page.locator('.panel', { has: page.getByRole('heading', { name: `Alle Details: ${name}` }) });
+  await expect(details).toContainText('Produktion');
+  await expect(details).toContainText(/Anfängerschutz\s*bis Tick \d+/);
+  await expect(details).toContainText('Angriffs-Status');
+  const research = page.locator('.panel', { has: page.getByRole('heading', { name: 'Forschung', exact: true }) });
+  await expect(research).toContainText(/Läuft: Waffentechnologie Stufe 1, noch \d+ Tick/);
+  await expect(research.locator('table.admin-research tr')).not.toHaveCount(0);
+  await expect(page.locator('.panel', { has: page.getByRole('heading', { name: 'In Arbeit', exact: true }) })).toContainText(/Forschung: Waffentechnologie – noch \d+ Tick/);
+  await expect(page.locator('.panel', { has: page.getByRole('heading', { name: 'Flottenbewegungen', exact: true }) })).toContainText('Keine Flotten unterwegs.');
+  const chat = page.locator('.panel', { has: page.getByRole('heading', { name: 'Letzte Nachrichten im allgemeinen Chat' }) });
+  await expect(chat).toContainText('Grüße an alle');
+  await expect(chat).toContainText('Räume und Direktnachrichten bleiben privat');
+  await page.screenshot({ path: 'e2e-screenshots/63-admin-details.png', fullPage: true });
+});
+
 test('Admin-Reiter fehlt ohne Admin-Recht und im Einzelspiel', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => window.localStorage.clear());

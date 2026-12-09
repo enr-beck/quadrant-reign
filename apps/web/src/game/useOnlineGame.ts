@@ -5,6 +5,7 @@ import {
   validateActionInView,
   type AdminAction,
   type ClientMessage,
+  type EmpireId,
   type FeedbackContext,
   type HostileFilter,
   type PlayerAction,
@@ -292,6 +293,15 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
     return requestIdRef.current;
   }, []);
 
+  const queryEmpire = useCallback((empireId: EmpireId): number | null => {
+    const socket = socketRef.current;
+    if (stateRef.current.phase !== 'joined' || !socket || socket.readyState !== WebSocket.OPEN) return null;
+    requestIdRef.current += 1;
+    const msg: ClientMessage = { type: 'ADMIN_EMPIRE_QUERY', requestId: requestIdRef.current, empireId };
+    socket.send(JSON.stringify(msg));
+    return requestIdRef.current;
+  }, []);
+
   // Beim Laden der Seite automatisch fortsetzen, wenn die letzte Online-Partie aktiv war;
   // beim Abbau die Verbindung schließen. (StrictMode baut im Dev-Modus einmal ab und wieder auf –
   // deshalb beides in einem Effekt, damit nach dem Neuaufbau wieder verbunden wird.)
@@ -408,7 +418,7 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
     [username, state.session, accountResult, sendAccount],
   );
 
-  const { admin: isAdmin, adminView, adminLog, adminResult, adminFeedback, adminFeedbackUnread, adminHostile, adminChatReports, adminChatReportsOpen } = state;
+  const { admin: isAdmin, adminView, adminLog, adminResult, adminFeedback, adminFeedbackUnread, adminHostile, adminEmpire, adminChatReports, adminChatReportsOpen } = state;
   const admin = useMemo<AdminApi | null>(
     () =>
       isAdmin
@@ -419,6 +429,7 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
             send: sendAdmin,
             feedback: { entries: adminFeedback, unread: adminFeedbackUnread, markRead: markFeedbackRead },
             hostile: { last: adminHostile, query: queryHostile },
+            empireDetail: { last: adminEmpire, query: queryEmpire },
             chatReports: { entries: adminChatReports, open: adminChatReportsOpen, markDone: markChatReportDone },
           }
         : null,
@@ -433,6 +444,8 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
       markFeedbackRead,
       adminHostile,
       queryHostile,
+      adminEmpire,
+      queryEmpire,
       adminChatReports,
       adminChatReportsOpen,
       markChatReportDone,

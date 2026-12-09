@@ -21,7 +21,7 @@ import {
   type ProtocolErrorCode,
   type ValidationResult,
 } from '@quadrant-reign/game-core';
-import type { AccountResult, ChatResult, HostilePage } from './online';
+import type { AccountResult, AdminEmpireDetail, ChatResult, HostilePage } from './online';
 import { clearSession, loadSession, migrateLegacyKeys, saveSession, type AutoTickSeconds, type LoadResult, type Session } from './persistence';
 import { createSession, type NewGameOptions } from './setup';
 
@@ -96,6 +96,12 @@ export interface AdminApi {
     last: HostilePage | null;
     /** Liefert die Anfrage-Nummer oder null ohne Verbindung */
     query: (filter: HostileFilter, beforeId?: number, limit?: number) => number | null;
+  };
+  /** Alle Details eines Imperiums: Abfrage und letzte Antwort des Servers */
+  empireDetail: {
+    last: AdminEmpireDetail | null;
+    /** Liefert die Anfrage-Nummer oder null ohne Verbindung */
+    query: (empireId: EmpireId) => number | null;
   };
 }
 

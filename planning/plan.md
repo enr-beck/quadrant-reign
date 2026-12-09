@@ -383,6 +383,11 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 
 - Das System kauft Titanium zum unteren und verkauft zum oberen Rand des Preisbands (±50 %), sofort und ohne Angebot; zählt nicht in den Durchschnittspreis, die KI nutzt es vorerst nicht.
 
+### Phase 49: Admin – alle Details eines Imperiums ✅ (abgeschlossen 2026-12-09, Version 0.49.0)
+> Detailplan & Stand: [phase-49-admin-empire-details.md](phase-49-admin-empire-details.md). Wunsch des Betreibers.
+
+- Admin-Detailansicht mit allem aus dem Spielstand (Forschung, Flotten, Aufträge, Warteschlangen, Schutz, Produktion) und den letzten Nachrichten im allgemeinen Chat; neue Abfrage `ADMIN_EMPIRE_QUERY`.
+
 ### Premium-Account (Monetarisierung) – noch ohne Phasennummer
 > Wird erst sehr spät umgesetzt, wenn alles andere passt und regelmäßig Spieler da sind. Die Phasennummer und die Plan-Datei `phase-<nr>-premium.md` kommen erst bei Beginn dazu (Entscheidung des Users vom 2026-12-07).
 

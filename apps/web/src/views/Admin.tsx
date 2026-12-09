@@ -19,6 +19,7 @@ import type { AdminApi, GameApi } from '../game/useGame';
 import type { Messages } from '../i18n/de';
 import { useI18n } from '../i18n/I18nContext';
 import { routeHash } from '../route';
+import { AdminEmpireDetails } from './AdminEmpireDetails';
 import { AdminHostility, AdminHostilityForEmpire, HOSTILITY_SUB, parseHostilitySub } from './AdminHostility';
 import type { Navigate } from '../tabs';
 
@@ -521,6 +522,7 @@ function AdminEditor({ admin, empire: e, navigate }: { admin: AdminApi; empire: 
           )}
         </form>
       </Panel>
+      {admin.view && <AdminEmpireDetails admin={admin} view={admin.view} empireId={e.id} name={e.name} />}
       <AdminHostilityForEmpire admin={admin} empireId={e.id} name={e.name} />
       <Panel title={t.logTitleEmpire(e.name)} wide>
         <AdminLogTable entries={admin.log.filter((entry) => entry.targetId === e.id)} showTarget={false} />

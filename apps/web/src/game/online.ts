@@ -17,6 +17,7 @@ import {
   type EmpireId,
   type FeedbackEntry,
   type HostileLogEntry,
+  type Empire,
   type PlayerView,
   type ProtocolErrorCode,
   type RaceId,
@@ -178,6 +179,18 @@ export interface OnlineState {
   feedbackResult: FeedbackResult | null;
   /** letzte Antwort auf eine Abfrage des Protokolls der Angriffe und Spionage (nur für Admins) */
   adminHostile: HostilePage | null;
+  /** letzte Antwort auf eine Abfrage der Details eines Imperiums (nur für Admins) */
+  adminEmpire: AdminEmpireDetail | null;
+}
+
+/** Alle Details eines Imperiums für die Admin-Ansicht (Antwort auf ADMIN_EMPIRE_QUERY). */
+export interface AdminEmpireDetail {
+  requestId: number;
+  tick: number;
+  /** null: Das Imperium gibt es nicht (mehr) */
+  empire: Empire | null;
+  /** eigene Nachrichten im allgemeinen Chat, älteste zuerst */
+  chat: ChatMessage[];
 }
 
 /** Eine Seite aus dem Protokoll der Angriffe und Spionage, neueste zuerst. */
@@ -239,6 +252,7 @@ export const INITIAL_ONLINE_STATE: OnlineState = {
   adminFeedbackUnread: 0,
   feedbackResult: null,
   adminHostile: null,
+  adminEmpire: null,
 };
 
 export type OnlineEvent =
@@ -305,6 +319,7 @@ export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineSta
             adminFeedback: msg.admin ? state.adminFeedback : [],
             adminFeedbackUnread: msg.admin ? state.adminFeedbackUnread : 0,
             adminHostile: msg.admin ? state.adminHostile : null,
+            adminEmpire: msg.admin ? state.adminEmpire : null,
             adminChatReports: msg.admin ? state.adminChatReports : [],
             adminChatReportsOpen: msg.admin ? state.adminChatReportsOpen : 0,
           };
@@ -349,6 +364,8 @@ export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineSta
           return state.admin ? { ...state, adminFeedback: msg.entries, adminFeedbackUnread: msg.unread } : state;
         case 'ADMIN_HOSTILE_LOG':
           return state.admin ? { ...state, adminHostile: { requestId: msg.requestId, entries: msg.entries, hasMore: msg.hasMore } } : state;
+        case 'ADMIN_EMPIRE_DETAIL':
+          return state.admin ? { ...state, adminEmpire: { requestId: msg.requestId, tick: msg.tick, empire: msg.empire, chat: msg.chat } } : state;
       }
     }
   }

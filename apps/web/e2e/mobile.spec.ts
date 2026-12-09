@@ -373,6 +373,9 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await page.getByRole('button', { name: 'Änderungen speichern' }).tap();
       await expect(page.locator('table.admin-log')).toContainText(/Quadranten: [\d.]+ → [\d.]+/);
       await expectMobileLayout(page, width, 'Admin-Editor mit Protokoll');
+      await expect(page.getByRole('heading', { name: `Alle Details: Admin ${width}` })).toBeVisible();
+      await expect(page.getByText('Räume und Direktnachrichten bleiben privat')).toBeVisible();
+      await expectMobileLayout(page, width, 'Admin-Editor mit allen Details');
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-35-admin-editor.png`, fullPage: true });
     });
 

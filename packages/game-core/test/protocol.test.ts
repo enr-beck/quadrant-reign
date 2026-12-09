@@ -384,6 +384,15 @@ describe('Feedback-Nachrichten', () => {
   });
 });
 
+describe('Admin: Details eines Imperiums (Phase 49)', () => {
+  it('prüft die Abfrage und kennt die Antwort', () => {
+    expect(parseClientMessage({ type: 'ADMIN_EMPIRE_QUERY', requestId: 2, empireId: 'empire-03', extra: 1 })).toEqual({ type: 'ADMIN_EMPIRE_QUERY', requestId: 2, empireId: 'empire-03' });
+    expect(parseClientMessage({ type: 'ADMIN_EMPIRE_QUERY', requestId: 'x', empireId: 'empire-03' })).toBeNull();
+    expect(parseClientMessage({ type: 'ADMIN_EMPIRE_QUERY', requestId: 2, empireId: 3 })).toBeNull();
+    expect(parseServerMessage({ type: 'ADMIN_EMPIRE_DETAIL', requestId: 2, tick: 1, empire: null, chat: [] })).not.toBeNull();
+  });
+});
+
 describe('Protokoll der Angriffe und Spionage', () => {
   const q = (over: Record<string, unknown> = {}) => parseClientMessage({ type: 'ADMIN_HOSTILE_QUERY', requestId: 1, filter: {}, ...over });
 

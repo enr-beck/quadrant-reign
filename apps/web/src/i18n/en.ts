@@ -1086,6 +1086,34 @@ export const en: Messages = {
     limitNote: (n: N) => `Showing the newest ${n}. Everything: npm run feedback -- all`,
   },
 
+  adminDetail: {
+    title: (name: string) => `All details: ${name}`,
+    loading: 'Loading details …',
+    gone: 'This empire no longer exists.',
+    points: 'Points',
+    production: 'Production',
+    productionValue: (credits: N, titanium: N) => `+${credits} credits and +${titanium} titanium per tick`,
+    protection: 'Newbie protection',
+    protectedUntil: (tick: N) => `until tick ${tick}`,
+    none: 'none',
+    siege: 'Attack status',
+    revenge: 'Right of revenge',
+    revengeValue: (name: string, tick: N) => `against ${name} until tick ${tick}`,
+    mission: 'Mission',
+    missionValue: (index: N, total: N, title: string) => `${index} of ${total}: ${title}`,
+    missionsDone: 'all done',
+    stats: 'Launched',
+    statsValue: (attacks: N, spy: N) => `${attacks} attacks, ${spy} spy missions`,
+    spyActions: 'Spy actions this tick',
+    research: 'Research',
+    researchActive: (name: string, level: N, ticks: N) => `Running: ${name} level ${level}, ${ticks} tick(s) left`,
+    queues: 'Queues',
+    queuesEmpty: 'No planned orders.',
+    chat: 'Latest messages in the general chat',
+    chatNote: 'Rooms and direct messages stay private and do not show up here.',
+    chatEmpty: 'No messages in the general chat.',
+  },
+
   admin: {
     sectionsLabel: 'Admin sections',
     sections: {
@@ -1191,6 +1219,10 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.49.0': {
+        title: 'A better overview for the game masters',
+        items: [added('The game masters see all in-game details of every empire and its latest messages in the general chat. Rooms and direct messages stay private.')],
+      },
       '0.48.1': {
         title: 'Finished facilities in detail',
         items: [changed('"While you were away" lists the finished facilities by type, e.g. "300× Spaceport, 109× Titanium Mine".')],

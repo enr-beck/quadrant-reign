@@ -4,6 +4,15 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.49.0] - 2026-12-09
+
+### Added
+- **Admin: all details of an empire** (phase 49): new client message `ADMIN_EMPIRE_QUERY { requestId, empireId }` (admins only, otherwise `NOT_ADMIN`) with the answer `ADMIN_EMPIRE_DETAIL { requestId, tick, empire, chat }`: the complete `Empire` from the game state (`null` for unknown IDs) and its latest `ADMIN_CHAT_MESSAGES` (20) messages in the **general** chat (`ChatService.recentGeneral`). Rooms and direct messages are never included.
+- Admin editor (`#admin/<id>`): new panels with points, production per tick, newbie protection, attack status, right of revenge, current mission, launched attacks/spy missions, spy actions this tick; research levels and running research; orders in progress and queues; all fleets (outbound and returning) and ships at home; latest general chat messages. The client asks again on every tick.
+
+### Changed
+- **Protocol version 21**: server and web interface must both be 0.49.0. Save game format unchanged.
+
 ## [0.48.1] - 2026-12-09
 
 ### Changed

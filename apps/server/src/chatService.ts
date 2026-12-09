@@ -29,6 +29,8 @@ export const DEFAULT_CHAT_ROOMS_PER_PLAYER = 10;
 export const DEFAULT_CHAT_REPORTS_PER_HOUR = 5;
 /** So viele Nachrichten des Gemeldeten gehen als Kontext mit einer Meldung. */
 export const REPORT_CONTEXT_MESSAGES = 20;
+/** So viele eigene Nachrichten im allgemeinen Chat zeigt die Admin-Ansicht eines Imperiums (Phase 49). */
+export const ADMIN_CHAT_MESSAGES = 20;
 /** So viele Meldungen bekommen Admins (neueste zuerst). */
 export const ADMIN_REPORTS_LIMIT = 100;
 
@@ -179,6 +181,11 @@ export class ChatService {
     const context = this.store.fromEmpireIn(this.matchId, targetId, channels, REPORT_CONTEXT_MESSAGES);
     const id = this.store.addReport(this.matchId, { at: now, reporterId, reporterName: reporter.name, reportedId: targetId, reportedName: target.name, reason, context });
     return { ok: true, id };
+  }
+
+  /** Die letzten eigenen Nachrichten eines Imperiums im allgemeinen Chat, älteste zuerst (Admin-Ansicht; Räume und Direktnachrichten bleiben privat). */
+  recentGeneral(empireId: EmpireId, limit = ADMIN_CHAT_MESSAGES): ChatMessage[] {
+    return this.store.fromEmpireIn(this.matchId, empireId, [CHAT_GENERAL], limit);
   }
 
   reports(): ChatReport[] {
