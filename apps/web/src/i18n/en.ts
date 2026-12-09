@@ -131,6 +131,7 @@ export const en: Messages = {
     pioneerProgram: { name: 'Pioneer Program', effect: (v: N) => `+${v} quadrants per tick and level, fewer for large empires` },
     operationsReserve: { name: 'Operations Reserve', effect: (v: N) => `+${v} stored spy actions per level, higher losses for enemy spies` },
     hyperdrive: { name: 'Hyperdrive', effect: (v: N) => `−${v} tick travel time each way per level` },
+    settlementLogistics: { name: 'Settlement Logistics', effect: (v: N) => `−${v} annexation time per level` },
     colonialAdministration: { name: 'Colonial Administration', effect: (v: N) => `−${v} quadrant cost per level` },
   },
 
@@ -578,7 +579,7 @@ export const en: Messages = {
         title: 'Quadrants',
         body: (v: HelpValues) => [
           'Each quadrant holds at most one facility. You need free quadrants for new facilities.',
-          `You annex new quadrants for credits. The next one costs ${v.annexBase} credits plus ${v.annexPerQuadrant} credits per quadrant you already own. Races and Colonial Administration lower the cost. The Pioneer Program research also adds quadrants for free: ${v.pioneerPerLevel} per tick and level, divided by 1 + quadrants / ${v.pioneerHalf} – so only half as many at ${v.pioneerHalf} quadrants.`,
+          `You annex new quadrants for credits. The next one costs ${v.annexBase} credits plus ${v.annexPerQuadrant} credits per quadrant you already own. Races and Colonial Administration lower the cost. The quadrants arrive after ${v.annexTicks} ticks (races shorten this as for facilities); the Settlement Logistics research cuts the time by ${v.logisticsPerLevel} per level. The Pioneer Program research also adds quadrants for free: ${v.pioneerPerLevel} per tick and level, divided by 1 + quadrants / ${v.pioneerHalf} – so only half as many at ${v.pioneerHalf} quadrants.`,
           `A purchase takes ${v.buildTicks} ticks: you pay right away and the quadrants arrive afterwards. Until then you can neither build on them nor lose them. Purchases in progress already count towards the price as if you owned them.`,
           'Successful attacks conquer quadrants from other empires.',
         ],
@@ -1242,6 +1243,13 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.54.0': {
+        title: 'Settlement Logistics',
+        items: [
+          added('New research Settlement Logistics (tier 2, after Economic Development 2): annexations take 5 % less time per level, half as long at level 10.'),
+          changed('Colonial Administration now requires Settlement Logistics 2 and the Pioneer Program Settlement Logistics 3 instead of Economic Development. You keep levels you have already researched.'),
+        ],
+      },
       '0.53.1': {
         title: 'Research tree',
         items: [

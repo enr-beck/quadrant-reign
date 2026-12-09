@@ -23,7 +23,7 @@ import type {
   SpyMission,
 } from './types';
 
-export const STATE_VERSION = 17;
+export const STATE_VERSION = 18;
 
 /** Standard-Bauzeit in Ticks für jede Einrichtung, jedes Schiff und jeden Quadrantenkauf (Phase 31). */
 export const STANDARD_BUILD_TICKS = 20;
@@ -354,6 +354,8 @@ export const RESEARCH: Readonly<Record<ResearchId, ResearchDef>> = {
   defenseBelt: { id: 'defenseBelt', tier: 1, effectPerLevel: 0.04, maxLevel: 10, requires: [] },
 
   // Ebene 2
+  // Phase 54: Annexion je Stufe 5 % kürzer (getAnnexTicks); Expansionszweig vor Kolonialverwaltung und Pionierprogramm
+  settlementLogistics: { id: 'settlementLogistics', tier: 2, effectPerLevel: 0.05, maxLevel: 10, requires: [req('economicDevelopment', 2)] },
   reinforcedShields: { id: 'reinforcedShields', tier: 2, effectPerLevel: 0.04, maxLevel: 10, requires: [req('defenseBelt', 2)] },
   modularShipyards: { id: 'modularShipyards', tier: 2, effectPerLevel: 1, maxLevel: 10, requires: [req('deepDrilling', 2)] },
   extendedCapacity: { id: 'extendedCapacity', tier: 2, effectPerLevel: 1, maxLevel: 10, requires: [req('deepDrilling', 2)] },
@@ -373,9 +375,9 @@ export const RESEARCH: Readonly<Record<ResearchId, ResearchDef>> = {
   },
   hyperdrive: { id: 'hyperdrive', tier: 3, effectPerLevel: 1, maxLevel: 10, requires: [req('modularShipyards', 3)] },
   // Phase 53, nach der Vorlage: Pioniere erschließen Quadranten je Tick (siehe PIONEER_HALF_EFFECT_QUADRANTS)
-  pioneerProgram: { id: 'pioneerProgram', tier: 3, effectPerLevel: 0.1, maxLevel: 10, requires: [req('economicDevelopment', 5)] },
+  pioneerProgram: { id: 'pioneerProgram', tier: 3, effectPerLevel: 0.1, maxLevel: 10, requires: [req('settlementLogistics', 3)] },
   colonialAdministration: {
-    id: 'colonialAdministration', tier: 3, effectPerLevel: 0.025, maxLevel: 10, requires: [req('economicDevelopment', 3)],
+    id: 'colonialAdministration', tier: 3, effectPerLevel: 0.025, maxLevel: 10, requires: [req('settlementLogistics', 2)],
   },
 };
 
@@ -656,7 +658,25 @@ export const AI_SPY_MISSION_THRESHOLDS = { recon: 0.4, theft: 0.8 } as const;
  */
 function researchPlan(steps: readonly ResearchStep[], finish: readonly ResearchId[]): ResearchStep[] {
   const order = [...finish, ...RESEARCH_IDS.filter((r) => !finish.includes(r))];
-  return [...steps, ...order.map((r): ResearchStep => [r, RESEARCH[r].maxLevel])];
+  return withPrerequisites([...steps, ...order.map((r): ResearchStep => [r, RESEARCH[r].maxLevel])]);
+}
+
+/**
+ * Stellt jedem Planschritt die Voraussetzungen voran, die weiter vorn noch fehlen (Phase 54). So bleibt der Plan
+ * nicht an einem gesperrten Schritt hängen, wenn sich Voraussetzungen ändern.
+ */
+function withPrerequisites(steps: readonly ResearchStep[]): ResearchStep[] {
+  const planned = new Map<ResearchId, number>();
+  const result: ResearchStep[] = [];
+  const add = ([research, level]: ResearchStep): void => {
+    for (const r of RESEARCH[research].requires) {
+      if ((planned.get(r.research) ?? 0) < r.level) add([r.research, r.level]);
+    }
+    result.push([research, level]);
+    planned.set(research, Math.max(planned.get(research) ?? 0, level));
+  };
+  steps.forEach(add);
+  return result;
 }
 
 const BASE_AI_PROFILE: AiProfile = {

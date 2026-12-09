@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import {
   ANNEX_BASE_COST,
   ANNEX_COST_PER_QUADRANT,
+  ANNEX_TICKS,
   STANDARD_BUILD_TICKS,
   ATTACK_COOLDOWN_TICKS,
   REVENGE_TICKS,
@@ -105,6 +106,8 @@ function helpValues({ fmt, fmtDecimal, fmtPct, fmtPrice }: I18n): HelpValues {
     bunkerTitanium: fmt(RESOURCE_BUNKER_TITANIUM),
     hangarShips: fmt(UNDERGROUND_HANGAR_SHIPS),
     annexBase: fmt(ANNEX_BASE_COST),
+    annexTicks: fmt(ANNEX_TICKS),
+    logisticsPerLevel: fmtPct(RESEARCH.settlementLogistics.effectPerLevel),
     pioneerPerLevel: fmtDecimal(RESEARCH.pioneerProgram.effectPerLevel),
     pioneerHalf: fmt(PIONEER_HALF_EFFECT_QUADRANTS),
     annexPerQuadrant: fmt(ANNEX_COST_PER_QUADRANT),

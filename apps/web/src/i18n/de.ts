@@ -29,7 +29,7 @@ export interface HelpValues {
   scoutPerPercent: N; scoutMax: N; hallPerPercent: N; hallMax: N;
   nanitePerPercent: N; naniteMax: N; nanitePercentPerTick: N; naniteTicksMax: N;
   bunkerCredits: N; bunkerTitanium: N; hangarShips: N;
-  annexBase: N; annexPerQuadrant: N; pioneerPerLevel: N; pioneerHalf: N; buildTicks: N;
+  annexBase: N; annexPerQuadrant: N; annexTicks: N; logisticsPerLevel: N; pioneerPerLevel: N; pioneerHalf: N; buildTicks: N;
   tier1Cost: N; tier1Ticks: N; tier2Cost: N; tier2Ticks: N; tier3Cost: N; tier3Ticks: N; researchGrowth: N;
   travelTicks: N; conquestRate: N; conquestCap: N; minQuadrants: N;
   spyActions: N; rapidActions: N; reserveActions: N; reserveLosses: N; newbieTicks: N; corridorMin: N; /** leer = nach oben offen */ corridorMax: N; cooldown: N; revengeTicks: N; siegeWindow: N; siegeYellow: N; siegeRed: N; sizeDouble: N; baseDefense: N; spyTravel: N;
@@ -166,6 +166,7 @@ export const de = {
     pioneerProgram: { name: 'Pionierprogramm', effect: (v: N) => `+${v} Quadranten pro Tick und Stufe, weniger bei großen Imperien` },
     operationsReserve: { name: 'Einsatzreserve', effect: (v: N) => `+${v} gespeicherte Spionageaktionen pro Stufe, höhere Verluste feindlicher Spione` },
     hyperdrive: { name: 'Hyperraumantrieb', effect: (v: N) => `−${v} Tick Flugzeit je Richtung pro Stufe` },
+    settlementLogistics: { name: 'Siedlungslogistik', effect: (v: N) => `−${v} Annexionsdauer pro Stufe` },
     colonialAdministration: { name: 'Kolonialverwaltung', effect: (v: N) => `−${v} Quadrantenkosten pro Stufe` },
   } satisfies Record<ResearchId, { name: string; effect: (v: N) => string }>,
 
@@ -616,7 +617,7 @@ export const de = {
         title: 'Quadranten',
         body: (v: HelpValues) => [
           'Auf jedem Quadranten steht höchstens eine Einrichtung. Freie Quadranten brauchst du für neue Einrichtungen.',
-          `Neue Quadranten annektierst du gegen Credits. Der nächste kostet ${v.annexBase} Credits plus ${v.annexPerQuadrant} Credits je Quadrant, den du schon besitzt. Rassen und die Forschung Kolonialverwaltung senken die Kosten. Mit der Forschung Pionierprogramm kommen außerdem kostenlos Quadranten dazu: je Stufe ${v.pioneerPerLevel} pro Tick, geteilt durch 1 + Quadranten / ${v.pioneerHalf} – bei ${v.pioneerHalf} Quadranten also nur noch halb so viele.`,
+          `Neue Quadranten annektierst du gegen Credits. Der nächste kostet ${v.annexBase} Credits plus ${v.annexPerQuadrant} Credits je Quadrant, den du schon besitzt. Rassen und die Forschung Kolonialverwaltung senken die Kosten. Die Quadranten kommen nach ${v.annexTicks} Ticks an (Rassen verkürzen das wie bei Einrichtungen); die Forschung Siedlungslogistik verkürzt die Dauer um ${v.logisticsPerLevel} je Stufe. Mit der Forschung Pionierprogramm kommen außerdem kostenlos Quadranten dazu: je Stufe ${v.pioneerPerLevel} pro Tick, geteilt durch 1 + Quadranten / ${v.pioneerHalf} – bei ${v.pioneerHalf} Quadranten also nur noch halb so viele.`,
           `Ein Kauf dauert ${v.buildTicks} Ticks: Du bezahlst sofort, die Quadranten kommen danach dazu. Bis dahin kannst du sie weder bebauen noch verlieren. Laufende Käufe zählen beim Preis schon mit, als besäßest du sie bereits.`,
           'Durch erfolgreiche Angriffe eroberst du Quadranten von anderen Imperien.',
         ],
@@ -1280,6 +1281,13 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.54.0': {
+        title: 'Siedlungslogistik',
+        items: [
+          added('Neue Forschung Siedlungslogistik (Ebene 2, nach Wirtschaftsentwicklung 2): Annexionen dauern je Stufe 5 % kürzer, auf Stufe 10 nur noch halb so lange.'),
+          changed('Kolonialverwaltung braucht jetzt Siedlungslogistik 2 und das Pionierprogramm Siedlungslogistik 3 statt Wirtschaftsentwicklung. Bereits erforschte Stufen behältst du.'),
+        ],
+      },
       '0.53.1': {
         title: 'Forschungsbaum',
         items: [

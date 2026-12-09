@@ -41,6 +41,7 @@ export type ResearchId =
   | 'rapidDeployment'
   | 'operationsReserve'
   | 'pioneerProgram'
+  | 'settlementLogistics'
   | 'hyperdrive'
   | 'colonialAdministration';
 
@@ -474,7 +475,7 @@ export interface MarketView {
 }
 
 export interface GameState {
-  version: 17;
+  version: 18;
   tick: number;
   rng: RngState;
   empires: Record<EmpireId, Empire>;

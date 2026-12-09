@@ -251,7 +251,7 @@ export function spyPoolSession() {
 
 /**
  * Forschungsbaum: Tiefenbohrer 2 (erfüllt Modulare Werften, Erweiterte Kapazität, Dockerweiterung), Modulare Werften 1
- * (Hyperraumantrieb braucht 3) und Wirtschaftsentwicklung 3 (erfüllt Kolonialverwaltung, Pionierprogramm braucht 5).
+ * (Hyperraumantrieb braucht 3) und Wirtschaftsentwicklung 3 (erfüllt Siedlungslogistik; Kolonialverwaltung braucht Siedlungslogistik 2).
  */
 export function researchTreeSession() {
   const s = createSession({ playerName: 'E2E-Imperium', race: 'terran', opponents: 3, seed: 7 });

@@ -304,8 +304,8 @@ describe('KI-Einzelentscheidungen', () => {
     it('überspringt gesperrte Schritte und erforscht nichts außerhalb des Plans', () => {
       const p = withPlan([['colonialAdministration', 1], ['weaponTech', 1]]);
       expect(chooseResearch(noEconomy(), p)).toBe('weaponTech');
-      expect(chooseResearch(noEconomy({ economicDevelopment: 3 }), p)).toBe('colonialAdministration');
-      expect(chooseResearch(noEconomy({ economicDevelopment: 3, colonialAdministration: 1, weaponTech: 1 }), p)).toBeNull();
+      expect(chooseResearch(noEconomy({ economicDevelopment: 3, settlementLogistics: 2 }), p)).toBe('colonialAdministration');
+      expect(chooseResearch(noEconomy({ economicDevelopment: 3, settlementLogistics: 2, colonialAdministration: 1, weaponTech: 1 }), p)).toBeNull();
     });
 
     it('Amortisation: Raumhäfen × Grundertrag × Bonus je Stufe, dazu die Forschungsdauer', () => {
@@ -365,6 +365,14 @@ describe('KI-Einzelentscheidungen', () => {
       for (const r of RESEARCH_IDS) expect(e.research[r]).toBe(RESEARCH[r].maxLevel);
       // Die eigenen Schritte (vor dem Auffüllen) kommen in der geplanten Reihenfolge
       expect(order[0]).toBe(p.researchPlan[0]![0]);
+    });
+
+    it.each(RACE_IDS)('Plan von %s enthält Voraussetzungen vor jedem Schritt (Phase 54)', (race) => {
+      const planned = new Map<ResearchId, number>();
+      for (const [r, level] of AI_PROFILES[race].researchPlan) {
+        for (const req of RESEARCH[r].requires) expect(planned.get(req.research) ?? 0, `${r} braucht ${req.research} ${req.level}`).toBeGreaterThanOrEqual(req.level);
+        planned.set(r, Math.max(planned.get(r) ?? 0, level));
+      }
     });
   });
 

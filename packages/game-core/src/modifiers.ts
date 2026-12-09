@@ -218,9 +218,14 @@ export function getBuildingTicks(empire: Empire, building: BuildingId): number {
   );
 }
 
-/** Dauer eines Quadrantenkaufs für das Imperium (Rassenbonus wie bei Einrichtungen). */
-export function getAnnexTicks(empire: Empire): number {
-  return Math.max(MIN_BUILD_TICKS, ANNEX_TICKS + RACES[empire.race].modifiers.buildingTicks);
+/**
+ * Dauer eines Quadrantenkaufs für das Imperium: Rassenbonus wie bei Einrichtungen, Siedlungslogistik (Phase 54)
+ * verkürzt das je Stufe um einen Anteil (aufgerundet).
+ */
+export function getAnnexTicks(empire: Pick<Empire, 'race' | 'research'>): number {
+  const base = ANNEX_TICKS + RACES[empire.race].modifiers.buildingTicks;
+  const factor = 1 - RESEARCH.settlementLogistics.effectPerLevel * empire.research.settlementLogistics;
+  return Math.max(MIN_BUILD_TICKS, ceilSafe(base * factor));
 }
 
 // ---------------------------------------------------------------------------

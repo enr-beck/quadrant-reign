@@ -110,7 +110,7 @@ describe('Kosten und Dauer', () => {
   });
 
   it('Forschung der Ebene 3 läuft entsprechend lange', () => {
-    let s = rich({ economicDevelopment: 3 });
+    let s = rich({ economicDevelopment: 3, settlementLogistics: 2 });
     s = applyAction(s, { type: 'START_RESEARCH', empireId: P, research: 'colonialAdministration' });
     for (let i = 0; i < RESEARCH_TIERS[3].durationTicks - 1; i++) s = advanceTick(s);
     expect(s.empires[P]!.research.colonialAdministration).toBe(0);

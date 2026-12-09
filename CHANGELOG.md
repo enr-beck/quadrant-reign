@@ -4,6 +4,17 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.54.0] - 2026-12-09
+
+### Added
+- **Settlement logistics** (phase 54): new research `settlementLogistics` (tier 2, requires economic development 2, max level 10). Each level shortens annexation by `effectPerLevel` 0.05 of the race's annex duration: `getAnnexTicks` = max(`MIN_BUILD_TICKS`, ceil((ANNEX_TICKS + race buildingTicks) × (1 − 0.05 × level))), at level 10 20 → 10 ticks (Terrans 15 → 8, Sylphs 10 → 5). Applies to new annex orders (direct and queued); running ones keep their remaining time.
+- The help explains the annexation time and the new research.
+
+### Changed
+- **Prerequisites**: colonial administration now requires settlement logistics 2 (was economic development 3), the pioneer program settlement logistics 3 (was economic development 5). This gives economic development a tier-2 branch; existing levels are kept, the new prerequisites only lock further levels.
+- AI: `researchPlan()` puts missing prerequisites in front of each plan step (`withPrerequisites`), so plans never stall on a locked step. Simulation (20 AI, 1,500 ticks, 3 seeds): AI average 3,426 instead of 3,439 quadrants, 89,130 instead of 87,312 points, attacks on players unchanged.
+- **Save format version 18**: existing empires get the new research at level 0. **Protocol version 25** (new `ResearchId`): server and web interface must both be 0.54.0.
+
 ## [0.53.1] - 2026-12-09
 
 ### Added

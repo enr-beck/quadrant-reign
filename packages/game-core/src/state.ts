@@ -209,6 +209,7 @@ export function migrateState(state: { version?: unknown; empires?: unknown }): G
   if (state.version === 14) return migrateState(migrateFrom14(state));
   if (state.version === 15) return migrateState(migrateFrom15(state));
   if (state.version === 16) return migrateState(migrateFrom16(state));
+  if (state.version === 17) return migrateState(migrateFrom17(state));
   return null;
 }
 
@@ -259,6 +260,16 @@ function migrateFrom15(state: object): object {
     empires[id] = { ...empire, research, spyActions: Math.max(0, capacity - spyActionsUsed) };
   }
   return { ...old, version: 16, empires };
+}
+
+/** Phase 54: Siedlungslogistik mit Stufe 0; vorhandene Stufen von Kolonialverwaltung und Pionierprogramm bleiben. */
+function migrateFrom17(state: object): object {
+  const old = state as { empires: Record<EmpireId, Empire> };
+  const empires: Record<EmpireId, Empire> = {};
+  for (const [id, empire] of Object.entries(old.empires)) {
+    empires[id] = { ...empire, research: { ...empire.research, settlementLogistics: 0 } };
+  }
+  return { ...old, version: 18, empires };
 }
 
 /** Phase 53: Pionierprogramm mit Stufe 0, noch kein erschlossener Bruchteil. */
