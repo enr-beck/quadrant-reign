@@ -417,6 +417,11 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 
 - Neue Forschung Ebene 2 nach Wirtschaftsentwicklung: Annexion schneller; Voraussetzung für Kolonialverwaltung und Pionierprogramm.
 
+### Phase 55: Aufträge – neue Ziele und kostendeckende Belohnungen ✅ (abgeschlossen 2026-12-09, Version 0.55.0)
+> Detailplan & Stand: [phase-55-missions.md](phase-55-missions.md). Wunsch des Betreibers, Backlog N „Tutorial-Auftrag Verteidigung“ (lokal #7).
+
+- Belohnungen mindestens 110 % der Kosten (gerundet), neue Aufträge Warteschlange, Markt, Verteidigung, Siedlungslogistik.
+
 ### Premium-Account (Monetarisierung) – noch ohne Phasennummer
 > Wird erst sehr spät umgesetzt, wenn alles andere passt und regelmäßig Spieler da sind. Die Phasennummer und die Plan-Datei `phase-<nr>-premium.md` kommen erst bei Beginn dazu (Entscheidung des Users vom 2026-12-07).
 
@@ -580,7 +585,7 @@ Quellen: lokale Datenbank (`npm run feedback -- all`, „lokal #“) und Live-Se
 - [ ] **Rassenboni für Angriff/Verteidigung in die Schiffswerte verlegen** (live #7): Da jede Rasse eigene Schiffe hat, sind Kampfboni doppelt; stattdessen die Schiffswerte anpassen. Ändert Anzeige, Doku (`npm run docs`) und Balancing.
 - [x] **Schiffe entlassen** (live #8) → umgesetzt in Phase 45 (0.45.0): Kampf- und Spionageschiffe abbauen können, ähnlich wie „Abreißen“ bei Gebäuden. Neue Aktion mit Validierung und Tests.
 - [x] **Quadrantenzahl in Galaxie und Rangliste** (live #9): mit 0.45.1 rein im Client umgesetzt – eigene Zahl genau, fremde nur aus dem letzten eigenen Aufklärungsbericht mit Alter, sonst „?“. Öffentlich (in `PublicEmpire`) bleibt sie bewusst nicht, damit Spionage ihren Wert behält (siehe H).
-- [ ] **Tutorial-Auftrag Verteidigung** (lokal #7): Ein Auftrag, einen bestimmten Verteidigungswert für Kampf und Spionage aufzubauen; heute gibt es in `MISSIONS` keinen.
+- [x] **Tutorial-Auftrag Verteidigung** (lokal #7) → Phase 55 (Verteidigungskraft 500 vor dem ersten Angriff): Ein Auftrag, einen bestimmten Verteidigungswert für Kampf und Spionage aufzubauen; heute gibt es in `MISSIONS` keinen.
 - [ ] **Verständlichkeit für neue Spieler** (live #4, #5, #6, Rückmeldungen eines Mitspielers):
   - Man merkt nicht, wenn man angegriffen wurde; unklar, wie man sich wehrt, ohne viel Text zu lesen, und wozu der Punkt „Verteidigung“ dient.
   - Unklar, woher „Leveling / Bias“ kommt und wie es wirkt.
@@ -636,6 +641,8 @@ Drei Spieler, darunter ein neuer. Punkte, die schon im Backlog stehen, sind dort
 - [x] ~~**Screenshots der Anleitung veraltet**~~ → erledigt in 0.47.1: Screenshot-Skript an Reiter-Gruppen und Neulingsschutz angepasst, alle Bilder neu; Schritt im `/release`-Skill. (live #18)
 
 **S. Ideen des Users (Stand 2026-12-09)**
+- [ ] **Weitere Aufträge** (aus Phase 55 übrig): 3 Nanitenfabriken (nach 100 Quadranten), Spionageabwehr erreichen (nach den Späher-Stationen), einen Angriff abwehren (braucht Zähler für gewonnene Verteidigungen, ans Ende der Kette), eine Forschung auf Stufe 10, 500 Quadranten. Belohnungen nach `MISSION_REWARD_COST_FACTOR`; das Kostenmodell in `test/missionCosts.ts` muss neue Zieltypen kennen.
+- [ ] **Achievements (Erfolge):** Dauerhafte Abzeichen für besondere Leistungen, unabhängig von der Auftragskette (Phase 55), z. B. erster gewonnener Angriff, 10 abgewehrte Angriffe, eine Forschung auf Stufe 10, alle Forschungen ausgeforscht, 1.000 Quadranten, Platz 1 der Rangliste, erfolgreicher Ressourcenraub. Anzeige in einer eigenen Ansicht und evtl. neben dem Namen in Rangliste und Galaxie. Offen: ob es Belohnungen gibt (eher nur Ehre, damit sie das Balancing nicht verschieben), ob sie je Partie oder je Konto gelten (je Konto bräuchte Server und Datenbank, passend zu den Seasons in Q), und welche Zähler dafür neu in `EmpireStats` müssen. Eigene Phase.
 - [x] **Warteschlange komplett leeren:** → umgesetzt in 0.54.1 als reine Client-Lösung (je Eintrag ein `QUEUE_REMOVE`, Rückfrage im Panel). An jeder Warteschlange (Einrichtungen, Annexion, Werft, Forschung) ein Knopf „Warteschlange leeren“, der alle Einträge auf einmal entfernt statt einzeln über `QUEUE_REMOVE`. Mit Rückfrage, damit kein versehentliches Antippen alles löscht. Entweder eine neue Aktion (z. B. `QUEUE_CLEAR` mit Art der Warteschlange: Validierung, Tests, Protokoll → Server, Minor-Version) oder im Client mehrere `QUEUE_REMOVE` nacheinander (nur Client, Patch; online aber viele Nachrichten und Nachrichtenlimit beachten). Hängt mit der gemeinsamen Bau-Warteschlange (N, live #1–#3) zusammen – kommt die zuerst, dort einen Knopf für alles bzw. je Art vorsehen.
 
 **Wartung & Betrieb (offen, Stand 2026-12-05)**

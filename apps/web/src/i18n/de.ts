@@ -568,15 +568,19 @@ export const de = {
     items: {
       buildSpaceports: { title: (n: N) => `Baue ${n} weitere Weltraumhäfen`, hint: 'Weltraumhäfen bringen Credits in jedem Tick. Bau sie unter „Quadranten“ auf freien Quadranten.' },
       buildMines: { title: (n: N) => `Baue ${n} weitere Titanium-Minen`, hint: 'Schiffe und manche Einrichtungen kosten Titanium. Minen liefern es in jedem Tick.' },
+      queueOrder: { title: () => 'Reihe einen Auftrag in eine Warteschlange ein', hint: 'Mit „Einreihen“ merkst du Bauaufträge vor. Sie starten von selbst am Ende eines Ticks, sobald Ressourcen und Platz reichen – auch wenn du nicht da bist.' },
       annexQuadrants: { title: (n: N) => `Annektiere ${n} weitere Quadranten`, hint: 'Jede Einrichtung braucht einen eigenen Quadranten. Neue Quadranten annektierst du unter „Quadranten“.' },
+      firstTrade: { title: () => 'Handle am Markt', hint: 'Am Markt tauschst du Credits und Titanium mit allen Imperien der Partie. Stelle ein Angebot ein oder handle sofort mit dem System-Händler.' },
       buildFleet: { title: (n: N) => `Baue ${n} Kampfschiffe`, hint: 'Kampfschiffe verteidigen deinen Heimatsektor und greifen andere Imperien an. Du baust sie in der Werft.' },
       firstResearch: { title: () => 'Schließe eine Forschung ab', hint: 'Forschung verbessert dein Imperium dauerhaft. Starte unter „Forschung“ eine Technologie der Ebene 1.' },
       buildSpies: { title: (n: N) => `Baue ${n} Spionageschiffe`, hint: 'Spionageschiffe klären Gegner auf, stehlen Ressourcen oder sabotieren Flotten. Sie stehen in der Werft unten.' },
       firstSpyMission: { title: () => 'Starte eine Spionagemission', hint: 'In der Galaxie stehen erreichbare Ziele. Eine Aufklärung zeigt dir, wie stark ein Gegner ist.' },
+      defendEmpire: { title: (n: N) => `Erreiche eine Verteidigungskraft von ${n}`, hint: 'Wenn dein Anfängerschutz endet, können dich andere angreifen. Schiffe mit hoher Verteidigung aus der Werft schützen deinen Heimatsektor; deinen aktuellen Wert zeigt der Fortschritt dieses Auftrags.' },
       firstAttack: { title: () => 'Greife ein anderes Imperium an', hint: 'Wähle in der Galaxie ein Ziel und schicke Kampfschiffe los. Gewinnst du, eroberst du Quadranten.' },
       reach100Quadrants: { title: (n: N) => `Erreiche ${n} Quadranten`, hint: 'Ein größeres Imperium produziert mehr. Annektiere weiter und bebaue die neuen Quadranten.' },
       researchTier2: { title: () => 'Erforsche eine Technologie der Ebene 2', hint: 'Ebene 2 braucht Vorstufen aus Ebene 1. Die Forschungsansicht zeigt, was noch fehlt.' },
       buildScoutStations: { title: (n: N) => `Baue ${n} Späher-Stationen`, hint: 'Späher-Stationen stärken Angriff und Verteidigung, je größer ihr Anteil an deinen Quadranten ist.' },
+      researchSettlementLogistics: { title: () => 'Erforsche Siedlungslogistik', hint: 'Siedlungslogistik (Ebene 2, nach Wirtschaftsentwicklung 2) verkürzt die Annexion und öffnet Kolonialverwaltung und Pionierprogramm.' },
       reach200Quadrants: { title: (n: N) => `Erreiche ${n} Quadranten`, hint: 'Siedlungslogistik (Ebene 2) verkürzt die Annexion, darauf aufbauend macht Kolonialverwaltung neue Quadranten günstiger.' },
       researchTier3: { title: () => 'Erforsche eine Technologie der Ebene 3', hint: 'Ebene 3 bietet Hyperraumantrieb und Kolonialverwaltung.' },
     } satisfies Record<MissionId, { title: (n: N) => string; hint: string }>,
@@ -1287,6 +1291,13 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.55.0': {
+        title: 'Neue Aufträge, höhere Belohnungen',
+        items: [
+          added('Vier neue Aufträge: etwas in eine Warteschlange einreihen, am Markt handeln, eine Verteidigungskraft von 500 aufbauen (bevor dein Anfängerschutz endet) und Siedlungslogistik erforschen.'),
+          changed('Aufträge, für die du baust, kaufst oder forschst, geben jetzt mehr zurück, als sie kosten – zum Beispiel 70.000 Credits für die erste Forschung statt 20.000. Du bleibst bei deinem aktuellen Auftrag; neue Aufträge davor gelten als übersprungen.'),
+        ],
+      },
       '0.54.1': {
         title: 'Warteschlangen leeren',
         items: [

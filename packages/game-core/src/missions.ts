@@ -2,7 +2,9 @@
  * Aufträge: eine feste Kette mit Belohnungen. Die ersten TUTORIAL_MISSION_COUNT führen als
  * Tutorial durch das Spiel. Erfüllte Aufträge werden am Ende jedes Ticks gutgeschrieben.
  */
+import { getDefensePower } from './combat';
 import { MISSIONS, RESEARCH, RESEARCH_IDS, SHIP_TYPE_IDS, SHIPS, STARTING_BUILDINGS, STARTING_QUADRANTS } from './constants';
+import { floorSafe } from './math';
 import type { EventEntry } from './events';
 import { updateEmpire } from './state';
 import type { Empire, EmpireId, GameState, MissionDef, MissionGoal } from './types';
@@ -57,6 +59,18 @@ export function getMissionProgress(empire: Empire, goal: MissionGoal): MissionPr
       break;
     case 'attacks':
       [current, target] = [empire.stats.attacks, goal.count];
+      break;
+    case 'research':
+      [current, target] = [empire.research[goal.research], goal.level];
+      break;
+    case 'defensePower':
+      [current, target] = [floorSafe(getDefensePower(empire)), goal.power];
+      break;
+    case 'queued':
+      [current, target] = [empire.stats.queued, goal.count];
+      break;
+    case 'trades':
+      [current, target] = [empire.stats.trades, goal.count];
       break;
   }
   return { current: Math.min(current, target), target, done: current >= target };

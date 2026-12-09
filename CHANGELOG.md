@@ -4,6 +4,20 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.55.0] - 2026-12-09
+
+### Added
+- **New missions** (phase 55), now 17 in total, the tutorial covers the first 11:
+  - `queueOrder` after the mines: add an order to a queue (new goal type `queued`, counter `stats.queued` per `QUEUE_ADD`), 5,000 Cr.
+  - `firstTrade` before the combat ships: place a market offer or trade with the system trader (goal type `trades`, counter `stats.trades` per `PLACE_ORDER`/`SYSTEM_TRADE`), 5,000 Cr.
+  - `defendEmpire` before the first attack: defense power 500 at home (goal type `defensePower`, `getDefensePower` rounded down; about the attack power of an AI of the same size), 150,000 Cr.
+  - `researchSettlementLogistics` before 200 quadrants (goal type `research`), 250,000 Cr.
+- **Reward rule** `MISSION_REWARD_COST_FACTOR` (1.1): a mission that requires building, buying or researching pays back at least 110 % of what it costs the most expensive race on the cheapest path (titanium at `MARKET_BASE_PRICE`). A new unit test plays the chain through a cost model for every race and enforces it.
+
+### Changed
+- Rewards raised accordingly and rounded up (to 5,000 / 10,000 / 50,000 by size): spaceports 15,000 (was 10,000), 10 quadrants 30,000 (15,000), first research 70,000 (20,000), 100 quadrants 100,000 Cr + 4,000 Ti (40,000 + 4,000), tier 2 300,000 + 5,000 Ti (50,000 + 5,000), scout stations 40,000 + 5,000 Ti (30,000 + 5,000), 200 quadrants 450,000 + 8,000 Ti (80,000 + 8,000), tier 3 500,000 + 10,000 Ti (100,000 + 10,000).
+- **Save format version 19**: `missionIndex` is mapped by mission id, so every player stays on the same mission; inserted missions before it count as skipped. New counters start at 0. **Protocol version 26** (new `MissionId`s and counters): server and web interface must both be 0.55.0.
+
 ## [0.54.1] - 2026-12-09
 
 ### Added

@@ -530,15 +530,19 @@ export const en: Messages = {
     items: {
       buildSpaceports: { title: (n: N) => `Build ${n} more spaceports`, hint: 'Spaceports earn credits every tick. Build them on free quadrants under "Quadrants".' },
       buildMines: { title: (n: N) => `Build ${n} more titanium mines`, hint: 'Ships and some facilities cost titanium. Mines produce it every tick.' },
+      queueOrder: { title: () => 'Add an order to a queue', hint: 'Use "Queue" to plan orders ahead. They start on their own at the end of a tick as soon as resources and room allow – even while you are away.' },
       annexQuadrants: { title: (n: N) => `Annex ${n} more quadrants`, hint: 'Every facility needs its own quadrant. Annex new quadrants under "Quadrants".' },
+      firstTrade: { title: () => 'Trade at the market', hint: 'At the market you trade credits and titanium with every empire in the match. Place an offer or trade instantly with the system trader.' },
       buildFleet: { title: (n: N) => `Build ${n} combat ships`, hint: 'Combat ships defend your home sector and attack other empires. Build them in the shipyard.' },
       firstResearch: { title: () => 'Complete a research', hint: 'Research improves your empire permanently. Start a tier 1 technology under "Research".' },
       buildSpies: { title: (n: N) => `Build ${n} spy ships`, hint: 'Spy ships scout enemies, steal resources or sabotage fleets. They are at the bottom of the shipyard.' },
       firstSpyMission: { title: () => 'Start a spy mission', hint: 'The galaxy lists reachable targets. A recon mission shows you how strong an enemy is.' },
+      defendEmpire: { title: (n: N) => `Reach a defense power of ${n}`, hint: 'Once your newbie protection ends, others can attack you. Ships with high defense from the shipyard protect your home sector; the progress of this mission shows your current value.' },
       firstAttack: { title: () => 'Attack another empire', hint: 'Pick a target in the galaxy and send combat ships. If you win, you conquer quadrants.' },
       reach100Quadrants: { title: (n: N) => `Reach ${n} quadrants`, hint: 'A larger empire produces more. Keep annexing and build on the new quadrants.' },
       researchTier2: { title: () => 'Research a tier 2 technology', hint: 'Tier 2 needs prerequisites from tier 1. The research view shows what is missing.' },
       buildScoutStations: { title: (n: N) => `Build ${n} scout stations`, hint: 'Scout stations boost attack and defense, the more of your quadrants they cover.' },
+      researchSettlementLogistics: { title: () => 'Research Settlement Logistics', hint: 'Settlement Logistics (tier 2, after Economic Development 2) shortens annexation and unlocks Colonial Administration and the Pioneer Program.' },
       reach200Quadrants: { title: (n: N) => `Reach ${n} quadrants`, hint: 'Settlement Logistics (tier 2) shortens annexation; building on it, Colonial Administration makes new quadrants cheaper.' },
       researchTier3: { title: () => 'Research a tier 3 technology', hint: 'Tier 3 offers Hyperdrive and Colonial Administration.' },
     },
@@ -1249,6 +1253,13 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.55.0': {
+        title: 'New missions, higher rewards',
+        items: [
+          added('Four new missions: add an order to a queue, trade at the market, build up a defense power of 500 (before your newbie protection ends) and research Settlement Logistics.'),
+          changed('Missions that make you build, buy or research now pay back more than they cost – for example 70,000 credits for the first research instead of 20,000. You stay on your current mission; new missions before it count as skipped.'),
+        ],
+      },
       '0.54.1': {
         title: 'Clear queues',
         items: [

@@ -6,6 +6,7 @@ import {
   LATE_JOIN_PROTECTION_PER_TICK,
   LATE_JOIN_QUADRANT_SHARE,
   LATE_JOIN_TITANIUM_PER_QUADRANT,
+  MISSIONS,
   RESEARCH_IDS,
   NEWBIE_PROTECTION_TICKS,
   STARTING_BUILDINGS,
@@ -17,7 +18,7 @@ import {
 import { getEmpireSamples, startEmpireHistory } from './history';
 import { initialMarket } from './market';
 import { createRng } from './rng';
-import type { Empire, EmpireId, EmpireQueues, GameState, RaceId, ResearchId } from './types';
+import type { Empire, EmpireId, EmpireQueues, EmpireStats, GameState, MissionId, RaceId, ResearchId } from './types';
 
 export interface PlayerSetup {
   name: string;
@@ -64,7 +65,7 @@ export function createEmpire(id: EmpireId, setup: PlayerSetup): Empire {
     spyActions: getSpyActionCapacity({ race: setup.race, research }),
     pioneerProgress: 0,
     missionIndex: 0,
-    stats: { spyMissions: 0, attacks: 0 },
+    stats: { spyMissions: 0, attacks: 0, queued: 0, trades: 0 },
     // Der erste Messpunkt braucht den Platz unter allen Imperien; ihn setzen createInitialState und addEmpire.
     history: [],
   };
@@ -210,6 +211,7 @@ export function migrateState(state: { version?: unknown; empires?: unknown }): G
   if (state.version === 15) return migrateState(migrateFrom15(state));
   if (state.version === 16) return migrateState(migrateFrom16(state));
   if (state.version === 17) return migrateState(migrateFrom17(state));
+  if (state.version === 18) return migrateState(migrateFrom18(state));
   return null;
 }
 
@@ -260,6 +262,27 @@ function migrateFrom15(state: object): object {
     empires[id] = { ...empire, research, spyActions: Math.max(0, capacity - spyActionsUsed) };
   }
   return { ...old, version: 16, empires };
+}
+
+/** Auftragskette bis Spielstand 18 (vor Phase 55), um `missionIndex` auf die neue Kette umzurechnen. */
+const MISSIONS_BEFORE_PHASE_55: readonly MissionId[] = [
+  'buildSpaceports', 'buildMines', 'annexQuadrants', 'buildFleet', 'firstResearch', 'buildSpies', 'firstSpyMission',
+  'firstAttack', 'reach100Quadrants', 'researchTier2', 'buildScoutStations', 'reach200Quadrants', 'researchTier3',
+];
+
+/**
+ * Phase 55: neue Zähler (Einreihungen, Handel) mit 0. Der Auftragsindex zeigt danach auf denselben Auftrag wie vorher;
+ * neu eingeschobene Aufträge davor gelten als übersprungen. Wer alle alten erledigt hatte, hat auch alle neuen erledigt.
+ */
+function migrateFrom18(state: object): object {
+  const old = state as { empires: Record<EmpireId, Omit<Empire, 'stats'> & { stats: Omit<EmpireStats, 'queued' | 'trades'> }> };
+  const empires: Record<EmpireId, Empire> = {};
+  for (const [id, empire] of Object.entries(old.empires)) {
+    const current = MISSIONS_BEFORE_PHASE_55[empire.missionIndex];
+    const missionIndex = current ? MISSIONS.findIndex((m) => m.id === current) : MISSIONS.length;
+    empires[id] = { ...empire, missionIndex, stats: { ...empire.stats, queued: 0, trades: 0 } };
+  }
+  return { ...old, version: 19, empires };
 }
 
 /** Phase 54: Siedlungslogistik mit Stufe 0; vorhandene Stufen von Kolonialverwaltung und Pionierprogramm bleiben. */

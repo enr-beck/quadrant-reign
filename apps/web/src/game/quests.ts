@@ -6,12 +6,17 @@ export function questTab(goal: MissionGoal): TabId {
   switch (goal.type) {
     case 'buildings':
     case 'quadrants':
+    case 'queued':
       return 'quadrants';
     case 'ships':
+    case 'defensePower':
       return 'shipyard';
     case 'researchLevels':
     case 'researchTier':
+    case 'research':
       return 'research';
+    case 'trades':
+      return 'market';
     case 'spyMissions':
     case 'attacks':
       return 'galaxy';

@@ -26,7 +26,7 @@ import { applyCancelOrder, applyPlaceOrder, applySystemTrade, checkCancelOrder, 
 import { addToQueue, checkQueueAdd, checkQueueMove, checkQueueRemove, moveInQueue, removeFromQueue } from './queues';
 import { checkCanResearch, getResearchCost, getResearchDuration } from './research';
 import { updateEmpire } from './state';
-import type { Empire, GameState, PlayerAction, PlayerView, Resources, ShipCounts, ValidationResult } from './types';
+import type { Empire, EmpireId, GameState, PlayerAction, PlayerView, Resources, ShipCounts, ValidationResult } from './types';
 
 /** Prüft die Schiffsauswahl einer Angriffsflotte gegen den Heimatbestand. */
 function checkFleetShips(empire: Empire, ships: ShipCounts): ValidationResult {
@@ -332,13 +332,13 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
       ]);
     }
     case 'PLACE_ORDER':
-      return applyPlaceOrder(state, action.empireId, action.side, action.count, action.priceCents, action.keepRest);
+      return countTrade(applyPlaceOrder(state, action.empireId, action.side, action.count, action.priceCents, action.keepRest), action.empireId);
     case 'CANCEL_ORDER':
       return applyCancelOrder(state, action.orderId);
     case 'SYSTEM_TRADE':
-      return applySystemTrade(state, action.empireId, action.side, action.count);
+      return countTrade(applySystemTrade(state, action.empireId, action.side, action.count), action.empireId);
     case 'QUEUE_ADD':
-      return updateEmpire(state, action.empireId, (e) => addToQueue(e, action.order));
+      return updateEmpire(state, action.empireId, (e) => ({ ...addToQueue(e, action.order), stats: { ...e.stats, queued: e.stats.queued + 1 } }));
     case 'QUEUE_REMOVE':
       return updateEmpire(state, action.empireId, (e) => removeFromQueue(e, action.entryId));
     case 'QUEUE_MOVE':
@@ -349,4 +349,9 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
       return appendEvents(next, [{ empireId: action.empireId, payload: { type: 'PROTECTION_ENDED' } }]);
     }
   }
+}
+
+/** Zähler für den Auftrag „Erster Handel am Markt“ (Phase 55): je eingestelltem Angebot bzw. Handel mit dem System. */
+function countTrade(state: GameState, empireId: EmpireId): GameState {
+  return updateEmpire(state, empireId, (e) => ({ ...e, stats: { ...e.stats, trades: e.stats.trades + 1 } }));
 }

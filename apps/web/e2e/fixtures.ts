@@ -7,8 +7,10 @@ import {
   SHIP_TYPE_IDS,
   SHIPS,
   SPY_TRAVEL_TICKS,
+  MISSIONS,
   updateEmpire,
   type GameEvent,
+  type MissionId,
 } from '@quadrant-reign/game-core';
 import { AWAY_KEY } from '../src/game/away';
 import { HOSTILE_SEEN_KEY } from '../src/game/hostileNotice';
@@ -260,6 +262,13 @@ export function researchTreeSession() {
     resources: { ...e.resources, credits: 1_000_000 },
     research: { ...e.research, deepDrilling: 2, modularShipyards: 1, economicDevelopment: 3 },
   }));
+  return { session: { ...s, state } };
+}
+
+/** Auftragskette (Phase 55): der Spieler steht beim Auftrag `mission`. */
+export function missionSession(mission: MissionId) {
+  const s = createSession({ playerName: 'E2E-Imperium', race: 'terran', opponents: 3, seed: 7 });
+  const state = updateEmpire(s.state, s.playerId, (e) => ({ ...e, missionIndex: MISSIONS.findIndex((m) => m.id === mission) }));
   return { session: { ...s, state } };
 }
 

@@ -23,7 +23,7 @@ import type {
   SpyMission,
 } from './types';
 
-export const STATE_VERSION = 18;
+export const STATE_VERSION = 19;
 
 /** Standard-Bauzeit in Ticks für jede Einrichtung, jedes Schiff und jeden Quadrantenkauf (Phase 31). */
 export const STANDARD_BUILD_TICKS = 20;
@@ -481,23 +481,33 @@ export const NEWBIE_PROTECTION_TICKS = 96;
 // ---------------------------------------------------------------------------
 
 export const MISSIONS: readonly MissionDef[] = [
-  // Die ersten drei zählen ab dem Startbestand: „Baue 5 weitere …“ (vorher 15 Häfen, 8 Minen, 60 Quadranten insgesamt)
-  { id: 'buildSpaceports', goal: { type: 'buildings', building: 'spaceport', count: 5, beyondStart: true }, reward: { credits: 10_000, titanium: 0 } },
+  // Die ersten drei Bauziele zählen ab dem Startbestand: „Baue 5 weitere …“ (vorher 15 Häfen, 8 Minen, 60 Quadranten insgesamt)
+  { id: 'buildSpaceports', goal: { type: 'buildings', building: 'spaceport', count: 5, beyondStart: true }, reward: { credits: 15_000, titanium: 0 } },
   { id: 'buildMines', goal: { type: 'buildings', building: 'titaniumMine', count: 3, beyondStart: true }, reward: { credits: 5_000, titanium: 2_000 } },
-  { id: 'annexQuadrants', goal: { type: 'quadrants', count: 10, beyondStart: true }, reward: { credits: 15_000, titanium: 0 } },
+  { id: 'queueOrder', goal: { type: 'queued', count: 1 }, reward: { credits: 5_000, titanium: 0 } },
+  { id: 'annexQuadrants', goal: { type: 'quadrants', count: 10, beyondStart: true }, reward: { credits: 30_000, titanium: 0 } },
+  { id: 'firstTrade', goal: { type: 'trades', count: 1 }, reward: { credits: 5_000, titanium: 0 } },
   { id: 'buildFleet', goal: { type: 'ships', kind: 'combat', count: 10 }, reward: { credits: 10_000, titanium: 1_000 } },
-  { id: 'firstResearch', goal: { type: 'researchLevels', count: 1 }, reward: { credits: 20_000, titanium: 0 } },
+  { id: 'firstResearch', goal: { type: 'researchLevels', count: 1 }, reward: { credits: 70_000, titanium: 0 } },
   { id: 'buildSpies', goal: { type: 'ships', kind: 'spy', count: 5 }, reward: { credits: 10_000, titanium: 1_000 } },
   { id: 'firstSpyMission', goal: { type: 'spyMissions', count: 1 }, reward: { credits: 15_000, titanium: 0 } },
+  // Etwa die Angriffskraft einer KI gleicher Größe (fleetPowerPerQuadrant × Startquadranten), vor dem Ende des Anfängerschutzes
+  { id: 'defendEmpire', goal: { type: 'defensePower', power: 500 }, reward: { credits: 150_000, titanium: 0 } },
   { id: 'firstAttack', goal: { type: 'attacks', count: 1 }, reward: { credits: 20_000, titanium: 2_000 } },
-  { id: 'reach100Quadrants', goal: { type: 'quadrants', count: 100 }, reward: { credits: 40_000, titanium: 4_000 } },
-  { id: 'researchTier2', goal: { type: 'researchTier', tier: 2 }, reward: { credits: 50_000, titanium: 5_000 } },
-  { id: 'buildScoutStations', goal: { type: 'buildings', building: 'scoutStation', count: 10 }, reward: { credits: 30_000, titanium: 5_000 } },
-  { id: 'reach200Quadrants', goal: { type: 'quadrants', count: 200 }, reward: { credits: 80_000, titanium: 8_000 } },
-  { id: 'researchTier3', goal: { type: 'researchTier', tier: 3 }, reward: { credits: 100_000, titanium: 10_000 } },
+  { id: 'reach100Quadrants', goal: { type: 'quadrants', count: 100 }, reward: { credits: 100_000, titanium: 4_000 } },
+  { id: 'researchTier2', goal: { type: 'researchTier', tier: 2 }, reward: { credits: 300_000, titanium: 5_000 } },
+  { id: 'buildScoutStations', goal: { type: 'buildings', building: 'scoutStation', count: 10 }, reward: { credits: 40_000, titanium: 5_000 } },
+  { id: 'researchSettlementLogistics', goal: { type: 'research', research: 'settlementLogistics', level: 1 }, reward: { credits: 250_000, titanium: 0 } },
+  { id: 'reach200Quadrants', goal: { type: 'quadrants', count: 200 }, reward: { credits: 450_000, titanium: 8_000 } },
+  { id: 'researchTier3', goal: { type: 'researchTier', tier: 3 }, reward: { credits: 500_000, titanium: 10_000 } },
 ];
-/** Anzahl der Aufträge, die zum Tutorial gehören (die ersten in MISSIONS). */
-export const TUTORIAL_MISSION_COUNT = 8;
+/** Anzahl der Aufträge, die zum Tutorial gehören (die ersten in MISSIONS, bis zum ersten Angriff). */
+export const TUTORIAL_MISSION_COUNT = 11;
+/**
+ * Phase 55: Aufträge, für die man baut, kauft oder forscht, geben mindestens so viel zurück, wie sie der teuersten Rasse
+ * auf dem billigsten Weg kosten, mal diesem Faktor (Titanium zu MARKET_BASE_PRICE). Geprüft im Unit-Test missionRewards.
+ */
+export const MISSION_REWARD_COST_FACTOR = 1.1;
 
 // ---------------------------------------------------------------------------
 // Markt (Credits ↔ Titanium): Angebote der Imperien untereinander (Phase 37)

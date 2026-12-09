@@ -69,9 +69,9 @@ describe('Fortschritt', () => {
     expect(getMissionProgress(e({ buildings: { ...base.buildings, spaceport: 3 } }), ports).current).toBe(0);
   });
 
-  it('die ersten drei Tutorial-Aufträge zählen ab dem Startbestand', () => {
+  it('die Bau- und Quadrantenziele des Tutorials zählen ab dem Startbestand', () => {
     const start = createInitialState({ seed: 1, players: [{ name: 'Spieler', race: 'terran', isAI: false }] }).empires[P]!;
-    for (const mission of MISSIONS.slice(0, 3)) {
+    for (const mission of [MISSIONS[indexOf('buildSpaceports')]!, MISSIONS[indexOf('buildMines')]!, MISSIONS[indexOf('annexQuadrants')]!]) {
       expect(mission.goal).toMatchObject({ beyondStart: true });
       expect(getMissionProgress(start, mission.goal).current).toBe(0);
     }
@@ -107,10 +107,15 @@ describe('Gutschrift im Tick', () => {
   });
 
   it('mehrere bereits erfüllte Aufträge werden im selben Tick nacheinander gutgeschrieben', () => {
-    let s = updateEmpire(game(), P, (e) => ({ ...e, buildings: { ...e.buildings, spaceport: 15, titaniumMine: 8 }, quadrants: 60 }));
+    let s = updateEmpire(game(), P, (e) => ({
+      ...e,
+      buildings: { ...e.buildings, spaceport: 15, titaniumMine: 8 },
+      quadrants: 60,
+      stats: { ...e.stats, queued: 1, trades: 1 },
+    }));
     s = advanceTick(s);
     expect(s.empires[P]!.missionIndex).toBe(indexOf('buildFleet'));
-    expect(s.events.filter((ev) => ev.type === 'MISSION_COMPLETED')).toHaveLength(3);
+    expect(s.events.filter((ev) => ev.type === 'MISSION_COMPLETED')).toHaveLength(5);
   });
 
   it('ein nicht erfüllter Auftrag hält die Kette an, auch wenn spätere erfüllt wären', () => {
@@ -130,6 +135,6 @@ describe('Gutschrift im Tick', () => {
     s = updateEmpire(s, AI, (e) => ({ ...e, protectedUntilTick: 0 }));
     s = applyAction(s, { type: 'SPY', empireId: P, targetId: AI, mission: 'recon', spies: { terranNightjar: 1 } });
     s = applyAction(s, { type: 'LAUNCH_ATTACK', empireId: P, targetId: AI, ships: { terranPatrolFighter: 5 } });
-    expect(s.empires[P]!.stats).toEqual({ spyMissions: 1, attacks: 1 });
+    expect(s.empires[P]!.stats).toEqual({ spyMissions: 1, attacks: 1, queued: 0, trades: 0 });
   });
 });

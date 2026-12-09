@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { NEWBIE_PROTECTION_TICKS } from '@quadrant-reign/game-core';
-import { fleetSession, hangarSession, loadSession, marketSession, pioneerSession, reconSession, researchTreeSession, repelledSpySession, spyPoolSession, siegeSession, tracedSpySession } from './fixtures';
+import { fleetSession, hangarSession, loadSession, marketSession, missionSession, pioneerSession, reconSession, researchTreeSession, repelledSpySession, spyPoolSession, siegeSession, tracedSpySession } from './fixtures';
 import { group, nav, openMenu, openTab, tab } from './nav';
 
 // Rein lokale Tests (eigene Seite, eigener localStorage, kein Server): parallel auf alle Worker verteilen.
@@ -410,7 +410,36 @@ test('Aufträge: Tutorial-Auftrag erfüllen, Belohnung und nächster Auftrag', a
   await openTab(page, 'Kommandozentrale');
   await expect(quest.getByRole('heading')).toHaveText(/Auftrag 2 von \d+/);
   await expect(quest).toContainText('Baue 3 weitere Titanium-Minen');
-  await expect(page.getByText(/Auftrag erfüllt: Baue 5 weitere Weltraumhäfen – Belohnung 10\.000 Cr/)).toBeVisible();
+  await expect(page.getByText(/Auftrag erfüllt: Baue 5 weitere Weltraumhäfen – Belohnung 15\.000 Cr/)).toBeVisible();
+});
+
+test('Neue Tutorial-Aufträge: Warteschlange, Markt und Verteidigung (Phase 55)', async ({ page }) => {
+  await loadSession(page, missionSession('queueOrder').session);
+  const quest = page.locator('.panel', { hasText: /Auftrag \d+ von \d+/ });
+  await expect(quest.getByRole('heading')).toHaveText('Auftrag 3 von 17');
+  await expect(quest).toContainText('Reihe einen Auftrag in eine Warteschlange ein');
+  await quest.getByRole('button', { name: 'Hingehen' }).click();
+  await expect(tab(page, 'Quadranten')).toHaveAttribute('aria-current', 'page');
+  await page.getByRole('row', { name: /^Dock/ }).getByRole('button', { name: 'Einreihen' }).click();
+  await nextTick(page);
+  await openTab(page, 'Kommandozentrale');
+  await expect(page.getByText(/Auftrag erfüllt: Reihe einen Auftrag in eine Warteschlange ein – Belohnung 5\.000 Cr/)).toBeVisible();
+  await expect(quest).toContainText('Annektiere 10 weitere Quadranten');
+
+  // Markt-Auftrag führt zum Markt
+  await loadSession(page, missionSession('firstTrade').session);
+  await expect(quest).toContainText('Handle am Markt');
+  await quest.getByRole('button', { name: 'Hingehen' }).click();
+  await expect(tab(page, 'Markt')).toHaveAttribute('aria-current', 'page');
+
+  // Verteidigung: Fortschritt zeigt die aktuelle Verteidigungskraft, Hingehen führt zur Werft
+  await loadSession(page, missionSession('defendEmpire').session);
+  await expect(quest).toContainText('Erreiche eine Verteidigungskraft von 500');
+  await expect(quest).toContainText(/\d+ \/ 500/);
+  await expect(quest).toContainText('150.000 Cr');
+  await page.screenshot({ path: 'e2e-screenshots/62-auftrag-verteidigung.png', fullPage: true });
+  await quest.getByRole('button', { name: 'Hingehen' }).click();
+  await expect(tab(page, 'Werft & Flotte')).toHaveAttribute('aria-current', 'page');
 });
 
 test('Hilfe: Themen und Suche', async ({ page }) => {

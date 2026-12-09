@@ -367,6 +367,10 @@ export interface EmpireStats {
   spyMissions: number;
   /** Gestartete Angriffe */
   attacks: number;
+  /** In Warteschlangen eingereihte Einträge (Phase 55) */
+  queued: number;
+  /** Eingestellte Marktangebote und Handel mit dem System-Händler (Phase 55) */
+  trades: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -376,15 +380,19 @@ export interface EmpireStats {
 export type MissionId =
   | 'buildSpaceports'
   | 'buildMines'
+  | 'queueOrder'
   | 'annexQuadrants'
+  | 'firstTrade'
   | 'buildFleet'
   | 'firstResearch'
   | 'buildSpies'
   | 'firstSpyMission'
+  | 'defendEmpire'
   | 'firstAttack'
   | 'reach100Quadrants'
   | 'researchTier2'
   | 'buildScoutStations'
+  | 'researchSettlementLogistics'
   | 'reach200Quadrants'
   | 'researchTier3';
 
@@ -402,6 +410,14 @@ export type MissionGoal =
   | { type: 'researchLevels'; count: number }
   /** Mindestens eine Forschung dieser Ebene erforscht */
   | { type: 'researchTier'; tier: ResearchTier }
+  /** Eine bestimmte Forschung mindestens auf dieser Stufe (Phase 55) */
+  | { type: 'research'; research: ResearchId; level: number }
+  /** Verteidigungskraft im Heimatsektor (getDefensePower, abgerundet; Phase 55) */
+  | { type: 'defensePower'; power: number }
+  /** Einträge in Warteschlangen eingereiht (Phase 55) */
+  | { type: 'queued'; count: number }
+  /** Angebote am Markt eingestellt oder mit dem System-Händler gehandelt (Phase 55) */
+  | { type: 'trades'; count: number }
   | { type: 'spyMissions'; count: number }
   | { type: 'attacks'; count: number };
 
@@ -475,7 +491,7 @@ export interface MarketView {
 }
 
 export interface GameState {
-  version: 18;
+  version: 19;
   tick: number;
   rng: RngState;
   empires: Record<EmpireId, Empire>;
