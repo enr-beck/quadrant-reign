@@ -431,8 +431,11 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await openTab(page, 'Admin', 'tap');
       await adminSection(page, 'Angriffe & Spionage').tap();
       await page.getByLabel('Täter').selectOption({ label: `Spion ${suffix}` });
-      await expect(page.locator('table.hostile-log')).toContainText('Ressourcenraub');
-      await expect(page.locator('table.hostile-fleets')).toContainText(`Ziel ${suffix}`);
+      // Die Spione brauchen zwei Ticks à 30 s (Phase 49): Hier stehen sie im Anflug; den Protokolleintrag nach
+      // der Ankunft prüft admin.spec.ts
+      const fleets = page.locator('table.hostile-fleets');
+      await expect(fleets).toContainText(`Ziel ${suffix}`);
+      await expect(fleets.getByRole('row').filter({ hasText: 'Spione (Ressourcenraub)' })).toContainText('60× Nachtfalke');
       await expectMobileLayout(page, width, 'Admin: Angriffe & Spionage');
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-37-admin-angriffe.png`, fullPage: true });
     });
