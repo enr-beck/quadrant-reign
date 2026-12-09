@@ -36,7 +36,7 @@ Prüfe bei Unsicherheit mit `git diff --stat` bzw. `git log`, was seit der letzt
 8. **Prüfen**: `npx vitest run apps/web/test/news.test.ts` (aus dem Wurzelverzeichnis bzw. `-w apps/web`), danach `npm run typecheck`. Bei Fehlern korrigieren, bis alles grün ist.
 
 ## Nicht tun
-- **Keine Tags** setzen oder pushen (`v0.x.y` löst Deployment auf GitHub Pages bzw. Hetzner aus) – nur wenn der User es ausdrücklich verlangt, und erst, wenn der E2E-Lauf auf GitHub für den Commit grün ist (`gh run list --workflow=e2e.yml --limit 3`).
+- **Keine Tags** setzen oder pushen (`v0.x.y` löst Deployment auf GitHub Pages bzw. Hetzner aus) – nur wenn der User es ausdrücklich verlangt, und erst, wenn der E2E-Lauf auf GitHub für den Commit grün ist und alle drei Projekte enthielt, also kein Teillauf mit `[e2e: …]` in der Commit-Message war (`gh run list --workflow=e2e.yml --limit 3`; sonst `gh workflow run e2e.yml`).
 - Nicht committen, außer der User verlangt es. Commit-Messages auf Englisch, Format wie `Phase 44: <summary> (0.44.0)` bzw. `<summary> (0.44.1)`, direkt auf `master`.
 
 ## Abschluss

@@ -2,6 +2,10 @@
 # Runs on pushes to master that touch the app, and manually (gh workflow run e2e.yml).
 # Free for public repositories. To save time it skips planning/docs-only pushes and cancels outdated runs.
 # The three Playwright projects run as parallel jobs, each installing only the browser it needs.
+#
+# Choosing projects: a marker in the (last) commit message limits the run, e.g. "[e2e: chromium]" or
+# "[e2e: mobile, iphone]". Without a marker all projects run. Manual runs take the same list in the
+# "projects" input. A run with only some projects does not count as green for a release tag.
 name: E2E
 
 on:
@@ -17,6 +21,11 @@ on:
       - 'tsconfig*.json'
       - '.github/workflows/e2e.yml'
   workflow_dispatch:
+    inputs:
+      projects:
+        description: 'Projects to test, comma-separated (chromium, mobile, iphone); empty = all'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -26,21 +35,47 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Builds the job matrix from the commit message marker or the manual input.
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.pick.outputs.matrix }}
+    steps:
+      - id: pick
+        env:
+          # passed as environment variables, never interpolated into the script
+          MESSAGE: ${{ github.event.head_commit.message }}
+          INPUT: ${{ inputs.projects }}
+        run: |
+          node <<'JS'
+          const all = {
+            chromium: 'chromium', // desktop
+            mobile: 'chromium', // Pixel 7, 412 and 360 px
+            iphone: 'webkit', // iPhone 13 (WebKit), 390 and 375 px
+          };
+          const marker = /\[e2e:\s*([^\]]*)\]/i.exec(process.env.MESSAGE || '');
+          const raw = (process.env.INPUT || '').trim() || (marker ? marker[1] : '');
+          let names = raw.split(/[\s,]+/).map((n) => n.toLowerCase()).filter(Boolean);
+          const unknown = names.filter((n) => !(n in all));
+          if (unknown.length > 0) console.log(`::warning::Unknown e2e projects ignored: ${unknown.join(', ')}`);
+          names = names.filter((n) => n in all);
+          if (names.length === 0) names = Object.keys(all);
+          const include = names.map((project) => ({ project, browser: all[project] }));
+          const summary = names.length === Object.keys(all).length ? 'all projects' : `only ${names.join(', ')} (partial run)`;
+          require('fs').appendFileSync(process.env.GITHUB_OUTPUT, `matrix=${JSON.stringify({ include })}\n`);
+          require('fs').appendFileSync(process.env.GITHUB_STEP_SUMMARY, `E2E projects: ${summary}\n`);
+          console.log(`E2E projects: ${summary}`);
+          JS
+
   e2e:
     name: e2e (${{ matrix.project }})
+    needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       # a failure in one project does not cancel the others
       fail-fast: false
-      matrix:
-        include:
-          - project: chromium # desktop
-            browser: chromium
-          - project: mobile # Pixel 7, 412 and 360 px
-            browser: chromium
-          - project: iphone # iPhone 13 (WebKit), 390 and 375 px
-            browser: webkit
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
