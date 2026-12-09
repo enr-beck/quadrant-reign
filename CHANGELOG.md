@@ -4,6 +4,16 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.60.0] - 2026-12-09
+
+### Added
+- **Test tick endpoint** (phase 60): new server option `TEST_TICK_ENDPOINT` (default off). When on, `POST /test/tick` from a loopback address runs a tick at once and reschedules the next one (like `GameServer.tickNow`) and answers `{ "tick": n }`; other addresses get 403, other methods and paths 426 as before. The server logs a warning on start. Not set in `deploy/`; never enable it in production.
+
+### Changed
+- E2E: the admin test server enables the endpoint, and the admin hostility test triggers the two spy travel ticks instead of waiting for them (about 3 s instead of 13–22 s). Its tick is back at 10 s, which keeps the editor tests calm.
+- E2E: screenshots are skipped in CI (`e2e/test.ts`, `E2E_SCREENSHOTS=1` turns them back on), the notification test starts one tick before the fleet lands (`fleetArrivingSession`), and the gameplay guide test loads all images at once. CI jobs: chromium 3:39 → 3:03, mobile 2:05 → 1:32, iPhone shards 2:30 → 2:08.
+- E2E: status and event text checks look inside `<main>`, because the notification toasts repeat event texts in a second `role="status"` region.
+
 ## [0.59.0] - 2026-12-09
 
 ### Added

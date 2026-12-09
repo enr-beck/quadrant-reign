@@ -1345,6 +1345,12 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.60.0': {
+        title: 'Faster tests',
+        items: [
+          changed('Behind the scenes: the game server got a test helper that makes our automated tests run faster. Nothing changes in the game.'),
+        ],
+      },
       '0.59.0': {
         title: 'Research slots on tier 3',
         items: [

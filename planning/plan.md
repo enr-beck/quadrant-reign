@@ -445,6 +445,11 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 
 - Höchstens 4 der 10 Ebene-3-Forschungen je Imperium; Forschungen lassen sich ohne Erstattung aufgeben.
 
+### Phase 60: Test-Tick für Browser-Tests ✅ (abgeschlossen 2026-12-09, Version 0.60.0)
+> Detailplan & Stand: [phase-60-test-tick.md](phase-60-test-tick.md). Wunsch des Betreibers (E2E-Tests beschleunigen).
+
+- Serveroption `TEST_TICK_ENDPOINT`: `POST /test/tick` von localhost löst sofort einen Tick aus; nur für Browser-Tests.
+
 ### Premium-Account (Monetarisierung) – noch ohne Phasennummer
 > Wird erst sehr spät umgesetzt, wenn alles andere passt und regelmäßig Spieler da sind. Die Phasennummer und die Plan-Datei `phase-<nr>-premium.md` kommen erst bei Beginn dazu (Entscheidung des Users vom 2026-12-07).
 

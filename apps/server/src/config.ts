@@ -58,6 +58,11 @@ export interface ServerConfig {
   healthStallTicks: number;
   /** Speichern, das länger dauert, wird als Warnung geloggt */
   saveWarnMs: number;
+  /**
+   * Nur für Browser-Tests: `POST /test/tick` von localhost löst sofort einen Tick aus. Nie im Betrieb setzen –
+   * jeder auf dem Rechner könnte sonst die Zeit vorspulen.
+   */
+  testTickEndpoint: boolean;
   security: SecurityOptions;
 }
 
@@ -89,6 +94,7 @@ export const DEFAULT_CONFIG: ServerConfig = {
   backupKeep: 48,
   healthStallTicks: 3,
   saveWarnMs: 250,
+  testTickEndpoint: false,
   security: DEFAULT_SECURITY,
 };
 
@@ -199,6 +205,7 @@ export function readConfig(env: Record<string, string | undefined>): ServerConfi
     backupKeep: intFrom(env.BACKUP_KEEP, DEFAULT_CONFIG.backupKeep, 1, 10_000, 'BACKUP_KEEP'),
     healthStallTicks: intFrom(env.HEALTH_STALL_TICKS, DEFAULT_CONFIG.healthStallTicks, 1, 1_000, 'HEALTH_STALL_TICKS'),
     saveWarnMs: intFrom(env.SAVE_WARN_MS, DEFAULT_CONFIG.saveWarnMs, 1, 600_000, 'SAVE_WARN_MS'),
+    testTickEndpoint: boolFrom(env.TEST_TICK_ENDPOINT, DEFAULT_CONFIG.testTickEndpoint, 'TEST_TICK_ENDPOINT'),
     security: {
       allowedOrigins: originsFrom(env.ALLOWED_ORIGINS),
       trustProxy: boolFrom(env.TRUST_PROXY, d.trustProxy, 'TRUST_PROXY'),

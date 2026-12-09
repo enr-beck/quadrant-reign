@@ -196,9 +196,11 @@ async function main(): Promise<void> {
     onChange: save,
     version,
     healthStallTicks: config.healthStallTicks,
+    testTickEndpoint: config.testTickEndpoint,
     healthDetails: () => ({ lastSave, lastBackup: backups.status() }),
     log,
   });
+  if (config.testTickEndpoint) log('WARNUNG: TEST_TICK_ENDPOINT ist an – POST /test/tick löst sofort einen Tick aus (nur für Tests)');
   if (config.adminAccounts.length > 0) log(`Admin-Konten: ${config.adminAccounts.join(', ')}`);
   if (config.adminEmpires.length > 0) {
     const unknown = config.adminEmpires.filter((id) => !Object.prototype.hasOwnProperty.call(room.state.empires, id));

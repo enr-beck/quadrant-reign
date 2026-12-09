@@ -1,12 +1,16 @@
 import { expect, test } from './test';
 import type { Page } from '@playwright/test';
+import { SPY_TRAVEL_TICKS } from '@quadrant-reign/game-core';
 import { registerOnline } from './online-helpers';
 import { adminSection, group, openMenu, openTab, tab } from './nav';
 
 /** Admin-Testserver (playwright.config.ts): jedes beitretende Imperium ist dort Admin. */
 const ADMIN_SERVER = 'ws://localhost:8789';
-/** Tick des Admin-Testservers (ADMIN_SERVER_TICK_SECONDS in playwright.config.ts) */
-const ADMIN_TICK_MS = 5_000;
+/** Löst auf dem Admin-Testserver sofort einen Tick aus (TEST_TICK_ENDPOINT in playwright.config.ts). */
+async function tickNow(page: Page) {
+  const res = await page.request.post(`${ADMIN_SERVER.replace('ws://', 'http://')}/test/tick`);
+  expect(res.ok()).toBe(true);
+}
 
 const stat = (page: Page, label: string) =>
   page.locator('.stat').filter({ has: page.locator('.label', { hasText: new RegExp('^' + label + '$') }) }).locator('.value');
@@ -194,7 +198,8 @@ test('Admin: Angriffe & Spionage – Protokoll mit Täter und Ziel, anfliegende 
   // Die Spione fliegen zwei Ticks (Phase 49): erst im Anflug, nach Ankunft im Protokoll
   const fleets = page.locator('table.hostile-fleets');
   await expect(fleets.getByRole('row').filter({ hasText: 'Spione (Ressourcenraub)' }).filter({ hasText: actorName })).toContainText('60× Nachtfalke');
-  await expect(theft).toContainText(targetName, { timeout: 3 * ADMIN_TICK_MS });
+  for (let i = 0; i < SPY_TRAVEL_TICKS; i++) await tickNow(page);
+  await expect(theft).toContainText(targetName);
   await expect(theft).toContainText(/60 Spione geschickt/);
   const attackRow = fleets.getByRole('row').filter({ hasText: actorName }).filter({ hasText: 'Patrouillenjäger' });
   await expect(attackRow).toContainText(targetName);

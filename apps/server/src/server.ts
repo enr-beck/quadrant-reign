@@ -109,10 +109,17 @@ export interface GameServerOptions {
   version?: string;
   /** /health meldet „stalled“ nach so vielen Tick-Intervallen ohne erfolgreichen Tick (Standard 3) */
   healthStallTicks?: number;
+  /** Nur für Browser-Tests: `POST /test/tick` von localhost führt sofort einen Tick aus (Standard aus) */
+  testTickEndpoint?: boolean;
   /** Speicher- und Sicherungsstand für /health */
   healthDetails?: () => HealthDetails;
   now?: () => number;
   log?: (message: string) => void;
+}
+
+/** Anfrage vom eigenen Rechner (IPv4, IPv6 oder IPv4 in IPv6). */
+function isLoopback(address: string | undefined): boolean {
+  return address === '127.0.0.1' || address === '::1' || address === '::ffff:127.0.0.1';
 }
 
 export interface GameServer {
@@ -232,6 +239,18 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
         'Cache-Control': 'no-store',
       });
       res.end(req.method === 'HEAD' ? undefined : body);
+      return;
+    }
+    if (options.testTickEndpoint && path === '/test/tick' && req.method === 'POST') {
+      if (!isLoopback(req.socket.remoteAddress)) {
+        res.writeHead(403, { 'Content-Type': 'text/plain' });
+        res.end('Forbidden\n');
+        return;
+      }
+      runTick();
+      schedule();
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify({ tick: room.state.tick }));
       return;
     }
     res.writeHead(426, { 'Content-Type': 'text/plain', Upgrade: 'websocket' });

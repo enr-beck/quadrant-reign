@@ -1389,6 +1389,12 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.60.0': {
+        title: 'Schnellere Tests',
+        items: [
+          changed('Hinter den Kulissen: Der Spielserver hat eine Testhilfe bekommen, mit der unsere automatischen Tests schneller laufen. Am Spiel ändert sich nichts.'),
+        ],
+      },
       '0.59.0': {
         title: 'Forschungsplätze auf Ebene 3',
         items: [

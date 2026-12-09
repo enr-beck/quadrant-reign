@@ -484,7 +484,7 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await openTab(page, 'Admin', 'tap');
       await adminSection(page, 'Angriffe & Spionage').tap();
       await page.getByLabel('Täter').selectOption({ label: `Spion ${suffix}` });
-      // Die Spione brauchen zwei Ticks à 30 s (Phase 49): Hier stehen sie im Anflug; den Protokolleintrag nach
+      // Die Spione brauchen zwei Ticks (Phase 49): Hier stehen sie im Anflug; den Protokolleintrag nach
       // der Ankunft prüft admin.spec.ts
       const fleets = page.locator('table.hostile-fleets');
       await expect(fleets).toContainText(`Ziel ${suffix}`);

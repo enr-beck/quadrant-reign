@@ -491,6 +491,21 @@ describe('Schutzmaßnahmen', () => {
       expect((await get(s.port, '/healthz')).status).toBe(426);
     });
 
+    it('POST /test/tick löst nur mit TEST_TICK_ENDPOINT sofort einen Tick aus (Browser-Tests)', async () => {
+      const off = await start(60_000);
+      expect((await get(off.port, '/test/tick', 'POST')).status).toBe(426);
+      await off.close();
+      const s = await start(60_000, {}, { testTickEndpoint: true });
+      const before = room.state.tick;
+      const res = await get(s.port, '/test/tick', 'POST');
+      expect(res.status).toBe(200);
+      expect(JSON.parse(res.body)).toEqual({ tick: before + 1 });
+      expect(room.state.tick).toBe(before + 1);
+      // nur POST, nur dieser Pfad
+      expect((await get(s.port, '/test/tick')).status).toBe(426);
+      expect((await get(s.port, '/test/ticks', 'POST')).status).toBe(426);
+    });
+
     it('hängt der Tick, antwortet sie mit 503; ein Tick, der nur Fehler wirft, zählt nicht', async () => {
       let t = 1_000_000;
       const s = await start(10_000, {}, { now: () => t, healthStallTicks: 3 });

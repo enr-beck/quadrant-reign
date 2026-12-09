@@ -108,6 +108,7 @@ The server is configured through environment variables. The full list is in [`ap
 | `BACKUP_KEEP` | `48` | newest backup sets to keep |
 | `HEALTH_STALL_TICKS` | `3` | `/health` reports `stalled` after this many tick intervals without a successful tick |
 | `SAVE_WARN_MS` | `250` | log a warning when saving the game takes longer |
+| `TEST_TICK_ENDPOINT` | off | browser tests only: `POST /test/tick` from localhost runs a tick at once; never enable in production |
 
 Connection and message limits can also be set. They are described in `config.ts` and `security.ts`.
 

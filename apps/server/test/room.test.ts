@@ -353,6 +353,12 @@ describe('readConfig', () => {
     });
   });
 
+  it('Test-Tick (TEST_TICK_ENDPOINT) ist standardmäßig aus', () => {
+    expect(readConfig({}).testTickEndpoint).toBe(false);
+    expect(readConfig({ TEST_TICK_ENDPOINT: '1' }).testTickEndpoint).toBe(true);
+    expect(() => readConfig({ TEST_TICK_ENDPOINT: 'vielleicht' })).toThrow(/TEST_TICK_ENDPOINT/);
+  });
+
   it('liest die Sicherheitseinstellungen', () => {
     const c = readConfig({
       HOST: '127.0.0.1',
