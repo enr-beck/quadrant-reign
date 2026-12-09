@@ -217,6 +217,9 @@ button.info-button { min-width: 40px; min-height: 40px; padding: 0 0.3rem; verti
 .good { color: var(--good); }
 .bad { color: var(--bad); }
 .short { color: var(--bad); }
+/* Abgekürzte große Zahl (Num): genaue Zahl per Tooltip bzw. Antippen */
+.num-short { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 0.2em; white-space: nowrap; }
+.num-short:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
 .reason { color: var(--warn); font-size: 0.8rem; margin-left: 0.5rem; }
 .action { display: inline-flex; align-items: center; }
 .inline { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }

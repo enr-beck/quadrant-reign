@@ -12,7 +12,7 @@ import {
 import { useState } from 'react';
 import { LineChart } from '../components/LineChart';
 import type { ScaleOptions } from '../components/chartScale';
-import { Meter, Panel } from '../components/ui';
+import { Meter, Num, Panel } from '../components/ui';
 import { questTab } from '../game/quests';
 import type { GameApi } from '../game/useGame';
 import { FleetMovements } from '../components/FleetMovements';
@@ -103,13 +103,13 @@ const SCALES: Record<Metric, ScaleOptions> = {
 
 /** Verlauf des eigenen Imperiums je Kennzahl; beim Platz steht Platz 1 oben. */
 function HistoryPanel({ empire, tick }: { empire: Empire; tick: number }) {
-  const { m, fmt } = useI18n();
+  const { m, fmt, fmtShort } = useI18n();
   const t = m.overview.history;
   const [metric, setMetric] = useState<Metric>('points');
   const values = empire.history.map((s) => s[metric]);
   const n = values.length;
   if (n === 0) return null;
-  const format = metric === 'rank' ? (v: number) => t.rankValue(fmt(v)) : fmt;
+  const format = metric === 'rank' ? (v: number) => t.rankValue(fmt(v)) : fmtShort;
   const name = t.metrics[metric];
   return (
     <Panel
@@ -152,7 +152,7 @@ const RECENT_EVENTS = 10;
 
 export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate }) {
   const i18n = useI18n();
-  const { m, fmt } = i18n;
+  const { m, fmt, fmtShort } = i18n;
   const t = m.overview;
   const { view } = game;
   const e = view.self;
@@ -164,8 +164,8 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
       <Panel title={`${e.name} · ${m.races[e.race].name}`}>
         <table className="kv">
           <tbody>
-            <tr><th>{m.common.credits}</th><td>{fmt(e.resources.credits)}</td><td className="dim">{m.common.perTick(fmt(getCreditsPerTick(e)))}</td></tr>
-            <tr><th>{m.common.titanium}</th><td>{fmt(e.resources.titanium)}</td><td className="dim">{m.common.perTick(fmt(getTitaniumPerTick(e)))}</td></tr>
+            <tr><th>{m.common.credits}</th><td><Num value={e.resources.credits} /></td><td className="dim">{m.common.perTick(fmtShort(getCreditsPerTick(e)))}</td></tr>
+            <tr><th>{m.common.titanium}</th><td><Num value={e.resources.titanium} /></td><td className="dim">{m.common.perTick(fmtShort(getTitaniumPerTick(e)))}</td></tr>
             <tr><th>{m.status.quadrants}</th><td colSpan={2}>{fmt(e.quadrants)}</td></tr>
             {BUILDING_IDS.map((b) => (
               <tr key={b}><th>{m.buildings[b]}</th><td colSpan={2}>{fmt(e.buildings[b])}</td></tr>

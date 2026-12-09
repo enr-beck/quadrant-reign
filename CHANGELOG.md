@@ -4,6 +4,11 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.61.1] - 2026-12-09
+
+### Changed
+- **Large numbers abbreviated** (backlog I). New `I18n.fmtShort()` abbreviates integers from `SHORT_NUMBER_FROM` (100,000, display setting in `apps/web/src/i18n/i18n.ts`, not balancing) with one decimal and the suffixes k/M/B/T/Q from `common.numberSuffixes` (same in German and English), separated by a non-breaking space; rounding across a step boundary moves to the next suffix (999,960 → "1 M"). New component `<Num>` in `components/ui.tsx` shows the short form with the exact number as tooltip (`common.exactNumber`) and `aria-label`; click, tap, Enter or Space toggle between short and exact form. Used in the status bar (resources and income), the command center resources, ranking points and gap, galaxy points, market amounts, `<Cost>` and the treemap labels; the history chart axis uses `fmtShort`. Inputs, help texts, calculators and report texts stay exact.
+
 ## [0.61.0] - 2026-12-09
 
 ### Added

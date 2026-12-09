@@ -65,6 +65,21 @@ describe('Zahlenformat', () => {
     expect(EN.fmtPct(0.25)).toBe('25%');
   });
 
+  it('kürzt große Zahlen ab 100.000 mit k/M/B/T/Q ab', () => {
+    const nbsp = String.fromCharCode(160);
+    expect(DE.fmtShort(99_999)).toBe('99.999');
+    expect(EN.fmtShort(99_999)).toBe('99,999');
+    expect(DE.fmtShort(123_456)).toBe(`123,5${nbsp}k`);
+    expect(EN.fmtShort(123_456)).toBe(`123.5${nbsp}k`);
+    expect(DE.fmtShort(12_300_000)).toBe(`12,3${nbsp}M`);
+    expect(EN.fmtShort(4_000_000_000)).toBe(`4${nbsp}B`);
+    expect(EN.fmtShort(7.25e12)).toBe(`7.3${nbsp}T`);
+    expect(EN.fmtShort(2e15)).toBe(`2${nbsp}Q`);
+    // Rundung über die Stufengrenze: nicht "1.000 k"
+    expect(DE.fmtShort(999_960)).toBe(`1${nbsp}M`);
+    expect(DE.fmtShort(-250_000)).toBe(`-250${nbsp}k`);
+  });
+
   it('Prozent mit Vorzeichen', () => {
     expect(DE.fmtSignedPct(0.4)).toBe('+40 %');
     expect(DE.fmtSignedPct(-0.25)).toBe('−25 %');

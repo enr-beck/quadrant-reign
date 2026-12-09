@@ -17,7 +17,7 @@ import {
   type TradeSide,
 } from '@quadrant-reign/game-core';
 import { PriceChart } from '../components/PriceChart';
-import { ActionButton, CountInput, InfoButton, Panel } from '../components/ui';
+import { ActionButton, CountInput, InfoButton, Num, Panel } from '../components/ui';
 import { centsText, parseCents } from '../game/marketForm';
 import { nonZeroResourcesText } from '../game/text';
 import type { GameApi } from '../game/useGame';
@@ -187,7 +187,7 @@ function BookPanel({ market, side, onTake }: { market: MarketView; side: TradeSi
             {shown.map((level) => (
               <tr key={level.priceCents}>
                 <td className="num" data-label={t.priceHeader}>{fmtPrice(level.priceCents / 100)}</td>
-                <td className="num" data-label={t.amountHeader}>{fmt(level.titanium)}</td>
+                <td className="num" data-label={t.amountHeader}><Num value={level.titanium} /></td>
                 <td className="num" data-label={t.offersHeader}>{fmt(level.offers)}</td>
                 <td className="actions">
                   <button type="button" aria-label={t.takeLabel(side, fmtPrice(level.priceCents / 100))} onClick={() => onTake(side, level)}>
@@ -232,7 +232,7 @@ function OwnOrdersPanel({ game }: { game: GameApi }) {
                 <tr key={order.id}>
                   <td data-label={t.kindHeader}>{t.ownSide[order.side]}</td>
                   <td className="num" data-label={t.priceHeader}>{price}</td>
-                  <td className="num" data-label={t.remainingHeader}>{fmt(order.remaining)}</td>
+                  <td className="num" data-label={t.remainingHeader}><Num value={order.remaining} /></td>
                   <td className="num" data-label={t.reservedHeader}>{nonZeroResourcesText(i18n, getOrderReserve(order))}</td>
                   <td data-label={t.expiresHeader}>{t.expiresAt(fmt(getOrderExpiryTick(order)))}</td>
                   <td className="actions">

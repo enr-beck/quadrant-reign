@@ -390,6 +390,20 @@ test('Forschungsplätze: volle Ebene 3 sperrt neue Forschungen, Aufgeben mit Rü
   await page.screenshot({ path: 'e2e-screenshots/63-forschungsbaum-plaetze.png', fullPage: true });
 });
 
+test('Große Zahlen: abgekürzt mit genauer Zahl als Tooltip, Antippen schaltet um', async ({ page }) => {
+  // 1.000.000 Credits (researchTreeSession)
+  await loadSession(page, researchTreeSession().session);
+  const credits = page.locator('.statusbar .stat').filter({ hasText: 'Credits' }).locator('.value .num-short');
+  await expect(credits).toHaveText('1 M');
+  await expect(credits).toHaveAttribute('title', 'Genau: 1.000.000');
+  await credits.click();
+  await expect(credits).toHaveText('1.000.000');
+  await credits.press('Enter');
+  await expect(credits).toHaveText('1 M');
+  // Kleine Zahlen bleiben genau und ohne Umschalter
+  await expect(page.locator('.statusbar .stat').filter({ hasText: 'Titanium' }).locator('.value .num-short')).toHaveCount(0);
+});
+
 test('Forschung als Baum: Linien zeigen erfüllte und offene Voraussetzungen, Auswahl startet Forschung', async ({ page }) => {
   await loadSession(page, researchTreeSession().session);
   await openTab(page, 'Forschung');

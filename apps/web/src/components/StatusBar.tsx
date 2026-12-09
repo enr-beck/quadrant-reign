@@ -11,6 +11,7 @@ import { AUTO_TICK_OPTIONS, type AutoTickSeconds } from '../game/persistence';
 import type { GameApi, LocalControls, OnlineInfo } from '../game/useGame';
 import { codeText } from '../game/text';
 import { useI18n } from '../i18n/I18nContext';
+import { Num } from './ui';
 
 export function StatusBar({ game }: { game: GameApi }) {
   const { m, fmt } = useI18n();
@@ -26,13 +27,13 @@ export function StatusBar({ game }: { game: GameApi }) {
       </div>
       <div className="stat">
         <span className="label">{m.common.credits}</span>
-        <span className="value">{fmt(e.resources.credits)}</span>
-        <span className="delta">+{fmt(getCreditsPerTick(e))}</span>
+        <span className="value"><Num value={e.resources.credits} /></span>
+        <span className="delta">+<Num value={getCreditsPerTick(e)} /></span>
       </div>
       <div className="stat">
         <span className="label">{m.common.titanium}</span>
-        <span className="value">{fmt(e.resources.titanium)}</span>
-        <span className="delta">+{fmt(getTitaniumPerTick(e))}</span>
+        <span className="value"><Num value={e.resources.titanium} /></span>
+        <span className="delta">+<Num value={getTitaniumPerTick(e)} /></span>
       </div>
       <div className="stat">
         <span className="label">{t.quadrants}</span>

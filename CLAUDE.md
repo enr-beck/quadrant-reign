@@ -27,10 +27,7 @@ Vision, Architektur, Spielmechaniken und den Phasen-Index findest du in `plannin
 - **Validierung:** Jede Spieleraktion muss zuerst `validateAction(state, action)` durchlaufen (liefert `{ ok: true } | { ok: false, reason: string }`), bevor `applyAction()` den State ändert.
 
 ## Entwicklungsumgebung (Learnings)
-- **Kein Python** auf dem Entwicklungsrechner (Windows; `python` öffnet nur den Microsoft-Store-Hinweis). Für Hilfsskripte Node verwenden (`node -e` bzw. `.mjs`-Datei), für Textänderungen die Edit-Werkzeuge oder `sed`.
-- Shell: Git Bash und PowerShell 5.1; Python-, Unix-only- oder PowerShell-7-Syntax nicht voraussetzen.
-- **Code mit Backslashes oder Backticks** (Regex wie `\d`, `\s`, Template-Literale) nicht über `node -e "…"` oder `sed` einfügen: Shell, JS-String und Regex maskieren mehrfach, Backslashes gehen dabei still verloren (`\d+` wird zu `d+`). Dafür das Edit-Werkzeug nutzen oder ein Skript per Heredoc mit `<<'EOF'` in eine Datei schreiben; danach die betroffene Zeile per `grep` gegenprüfen.
-- `npm install -w <workspace>` stürzt ab: Abhängigkeit direkt in die `package.json` des Workspaces eintragen und ein normales `npm install` im Wurzelverzeichnis ausführen.
+Bekannte Probleme der Umgebung (Windows ohne Python, Shell-Maskierung, Escapes, `npm install -w`, veralteter Git-Status …) stehen in **`planning/learnings.md`**. Diese Datei zu Beginn einer Sitzung lesen und die dort beschriebenen Probleme **von vornherein umgehen**, statt sie erneut auszulösen. Tritt ein neues Problem auf, es mit Ursache und Umgehung dort ergänzen.
 
 ## Token sparen (große Dateien gezielt lesen)
 Jede gelesene Zeile bleibt für den Rest der Sitzung im Kontext und wird bei jeder weiteren Nachricht erneut verarbeitet. Deshalb:

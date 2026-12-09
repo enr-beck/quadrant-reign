@@ -1,0 +1,16 @@
+# Learnings: bekannte Probleme der Entwicklungsumgebung
+
+> Aus `CLAUDE.md` ausgelagert (2026-12-09). Vor Shell- und Textoperationen hier nachsehen und die bekannten Probleme **von vornherein umgehen**, statt erst nach dem Fehlschlag. Neue Probleme mit Ursache und Umgehung hier ergänzen.
+
+## Rechner & Shell
+- **Kein Python** auf dem Entwicklungsrechner (Windows; `python` öffnet nur den Microsoft-Store-Hinweis). Für Hilfsskripte Node verwenden (`node -e` bzw. `.mjs`-Datei), für Textänderungen die Edit-Werkzeuge oder `sed`.
+- Shell: Git Bash und PowerShell 5.1; Python-, Unix-only- oder PowerShell-7-Syntax nicht voraussetzen.
+- `npm install -w <workspace>` stürzt ab: Abhängigkeit direkt in die `package.json` des Workspaces eintragen und ein normales `npm install` im Wurzelverzeichnis ausführen.
+
+## Text in Dateien schreiben
+- **Code mit Backslashes oder Backticks** (Regex wie `\d`, `\s`, Template-Literale) nicht über `node -e "…"` oder `sed` einfügen: Shell, JS-String und Regex maskieren mehrfach, Backslashes gehen dabei still verloren (`\d+` wird zu `d+`). Dafür das Edit-Werkzeug nutzen oder ein Skript per Heredoc mit `<<'EOF'` in eine Datei schreiben; danach die betroffene Zeile per `grep` gegenprüfen.
+- **Unicode-Escapes wie ` ` kommen nicht als Escape an:** Edit-Werkzeug, `sed` und selbst Heredoc-Skripte schreiben stattdessen das echte Zeichen (z. B. ein unsichtbares geschütztes Leerzeichen). Unsichtbare bzw. Sonderzeichen deshalb im Code als `String.fromCharCode(160)` o. Ä. in einer benannten Konstante schreiben. Prüfen mit `od -c` (NBSP = `302 240`).
+- **Zeilennummern für `sed -i '<n>s/…/'`** vorher mit `sed -n '<n>p'` bestätigen; nach Einfügungen weiter oben verschieben sich die Nummern (sonst greift die Ersetzung still ins Leere). Lieber eindeutige Textstellen ersetzen (Edit-Werkzeug oder `.mjs`-Skript mit Trefferzählung).
+
+## Git & Sitzungsbeginn
+- **Der Git-Status im Sitzungskontext ist ein Schnappschuss** und kann veraltet sein (z. B. eine Phase scheint uncommittet, ist aber längst gepusht). Vor Aussagen über offene Änderungen `git status -sb` und `git log --oneline -3 origin/master` frisch abfragen.

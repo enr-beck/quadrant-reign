@@ -61,7 +61,7 @@ Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer
   - Später auch Unterziele, etwa ein Hilfe-Thema (`#help/combat`) oder ein Bericht. Hilfe-Themen kamen mit Phase 20, Berichte und Versionen der Neuigkeiten mit Phase 21. Die heutigen Sprungmarken der Hilfe (`#help-<thema>`) müssen dazu passen.
   - Ohne Spiel (Startbildschirm) führt ein Reiter-Hash zuerst zum Start und nach dem Spielstart in den gewünschten Reiter. Unbekannte Hashes landen in der Kommandozentrale.
   - Umsetzung nur in `apps/web` (Routing ist keine Spielregel), Browser-Tests für Direktaufruf, Zurück-Taste und Neuladen.
-- **Große Zahlen abkürzen** (Idee des Users vom 2026-12-06, noch ohne Phasennummer):
+- **Große Zahlen abkürzen** (Idee des Users vom 2026-12-06) → umgesetzt in 0.61.1: ab 100.000 mit k/M/B/T/Q (in DE gleich), genaue Zahl als Tooltip, Antippen/Klicken schaltet um (`fmtShort`, `<Num>`):
   - Zahlen, die zu viel Platz brauchen, werden mit k, M, B, T, Q … abgekürzt (z. B. 12,3 M); die genaue Zahl erscheint als Tooltip beim Darüberfahren.
   - Offen: ab wann abgekürzt wird (feste Schwelle oder je nach Platz), ob die Kürzel in DE gleich bleiben (statt Mio./Mrd.), und wie man die genaue Zahl auf dem Smartphone ohne Hover sieht (Antippen).
 

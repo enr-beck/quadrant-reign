@@ -30,7 +30,7 @@ function fit(text: string, width: number): string {
 
 /** Imperien als Cushion-Treemap: Fläche = Punkte, Farbe = Rasse; das eigene Imperium ist umrandet. */
 export function EmpireTreemap({ ranking, playerId }: Props) {
-  const { m, fmt, fmtPct } = useI18n();
+  const { m, fmt, fmtShort, fmtPct } = useI18n();
   const t = m.ranking.treemap;
   const gradientId = useId();
   const [box, width] = useElementWidth<HTMLDivElement>(DEFAULT_WIDTH);
@@ -93,7 +93,7 @@ export function EmpireTreemap({ ranking, playerId }: Props) {
                 )}
                 {iw >= LABEL_MIN_W && ih >= POINTS_MIN_H && (
                   <text className="label points" x={x + GAP + 6} y={y + GAP + 31}>
-                    {fit(t.rankPoints(fmt(rank), fmt(points)), iw)}
+                    {fit(t.rankPoints(fmt(rank), fmtShort(points)), iw)}
                   </text>
                 )}
               </g>

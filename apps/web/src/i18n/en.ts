@@ -11,6 +11,10 @@ export const en: Messages = {
     titanium: 'Titanium',
     creditsShort: 'Cr',
     titaniumShort: 'Ti',
+    /** Suffixes for abbreviated large numbers: thousand, million, billion, trillion, quadrillion */
+    numberSuffixes: ['k', 'M', 'B', 'T', 'Q'],
+    /** Hint on abbreviated numbers */
+    exactNumber: (exact: string) => `Exact: ${exact}`,
     none: 'none',
     close: 'Close',
     build: 'Build',
@@ -1374,6 +1378,12 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.61.1': {
+        title: 'Large numbers at a glance',
+        items: [
+          changed('Numbers from 100,000 up are abbreviated, e.g. 12.3 M instead of 12,300,000 – in the status bar, command center, ranking, galaxy, market and costs. Hover to see the exact number; tapping or clicking toggles between the short form and the exact number.'),
+        ],
+      },
       '0.61.0': {
         title: 'Combat report shows your fleet coming home',
         items: [

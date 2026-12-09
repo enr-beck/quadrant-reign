@@ -51,6 +51,10 @@ export const de = {
     titanium: 'Titanium',
     creditsShort: 'Cr',
     titaniumShort: 'Ti',
+    /** Kürzel für abgekürzte große Zahlen: Tausend, Million, Milliarde, Billion, Billiarde */
+    numberSuffixes: ['k', 'M', 'B', 'T', 'Q'],
+    /** Hinweis an abgekürzten Zahlen */
+    exactNumber: (exact: string) => `Genau: ${exact}`,
     none: 'keine',
     close: 'Schließen',
     build: 'Bauen',
@@ -1418,6 +1422,12 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.61.1': {
+        title: 'Große Zahlen auf einen Blick',
+        items: [
+          changed('Große Zahlen ab 100.000 werden abgekürzt, z. B. 12,3 M statt 12.300.000 – in der Statusleiste, der Kommandozentrale, der Rangliste, der Galaxie, am Markt und bei den Kosten. Die genaue Zahl siehst du beim Darüberfahren; Antippen oder Klicken schaltet zwischen Kurzform und genauer Zahl um.'),
+        ],
+      },
       '0.61.0': {
         title: 'Kampfbericht zeigt die Heimkehr deiner Flotte',
         items: [

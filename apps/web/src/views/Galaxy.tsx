@@ -40,7 +40,7 @@ import {
 import { FleetMovements } from '../components/FleetMovements';
 import { QuadrantCell } from '../components/QuadrantCell';
 import { TickEta } from '../components/TickEta';
-import { ActionButton, InfoButton, NumberInput, Panel } from '../components/ui';
+import { ActionButton, InfoButton, Num, NumberInput, Panel } from '../components/ui';
 import { estimateDefense, estimateSpyDefense, knownQuadrants, latestIntel, reconReports } from '../game/intel';
 import { routeHash } from '../route';
 import { clearAttackDraft, parseAttackSub, peekAttackDraft } from '../game/attackDraft';
@@ -157,7 +157,7 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
                   <tr key={id} className={selected?.target === id ? 'highlight' : undefined}>
                     {nameCell(id)}
                     <td data-label={t.race}><span className={`race-${e.race}`}>{m.races[e.race].name}</span></td>
-                    <td className="num" data-label={t.score}>{fmt(e.score)}</td>
+                    <td className="num" data-label={t.score}><Num value={e.score} /></td>
                     <td data-label={t.siege}><SiegeBadge status={e.siege} /></td>
                     <td className={attack.ok ? 'good' : 'dim'} data-label={t.status}>
                       {attack.ok ? t.attackable : reasonText(i18n, attack)}
@@ -221,7 +221,7 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
                   <tr key={id}>
                     {nameCell(id)}
                     <td data-label={t.race}><span className={`race-${e.race}`}>{m.races[e.race].name}</span></td>
-                    <td className="num" data-label={t.score}>{fmt(e.score)}</td>
+                    <td className="num" data-label={t.score}><Num value={e.score} /></td>
                     <td data-label={t.siege}><SiegeBadge status={e.siege} /></td>
                     <td className="dim" data-label={t.reason}>{blockedReason(id)}</td>
                     <QuadrantCell known={quadrantsOf(id)} />

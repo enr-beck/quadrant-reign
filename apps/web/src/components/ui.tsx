@@ -136,18 +136,49 @@ export function CountInput({
   );
 }
 
+/**
+ * Zahl für Anzeigen: große Werte abgekürzt (12,3 M), die genaue Zahl als Tooltip.
+ * Antippen bzw. Klicken schaltet zwischen Kurzform und genauer Zahl um (Smartphone ohne Hover).
+ */
+export function Num({ value }: { value: number }) {
+  const { fmt, fmtShort, m } = useI18n();
+  const [exact, setExact] = useState(false);
+  const full = fmt(value);
+  const short = fmtShort(value);
+  if (short === full) return <>{full}</>;
+  const toggle = () => setExact((x) => !x);
+  return (
+    <span
+      className="num-short"
+      role="button"
+      tabIndex={0}
+      title={m.common.exactNumber(full)}
+      aria-label={full}
+      onClick={toggle}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggle();
+        }
+      }}
+    >
+      {exact ? full : short}
+    </span>
+  );
+}
+
 /** Kostenanzeige; nicht bezahlbare Teile werden hervorgehoben. */
 export function Cost({ cost, available }: { cost: Resources; available: Resources }) {
-  const { fmt, m } = useI18n();
+  const { m } = useI18n();
   return (
     <span className="cost">
       <span className={cost.credits > available.credits ? 'short' : undefined}>
-        {fmt(cost.credits)} {m.common.creditsShort}
+        <Num value={cost.credits} /> {m.common.creditsShort}
       </span>
       {cost.titanium > 0 && (
         <span className={cost.titanium > available.titanium ? 'short' : undefined}>
           {' '}
-          · {fmt(cost.titanium)} {m.common.titaniumShort}
+          · <Num value={cost.titanium} /> {m.common.titaniumShort}
         </span>
       )}
     </span>
