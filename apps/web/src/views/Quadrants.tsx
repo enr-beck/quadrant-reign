@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import {
   BUILDING_IDS,
-  DOCK_SHIP_CAPACITY,
   getAnnexCost,
   getAnnexTicks,
   getBuildingCost,
@@ -13,6 +12,7 @@ import {
   getNaniteFactoryDiscount,
   getNaniteFactoryTicks,
   getFreeQuadrants,
+  getDockShipCapacity,
   getScoutStationBonus,
   MINE_TITANIUM_PER_TICK,
   SPACEPORT_CREDITS_PER_TICK,
@@ -36,7 +36,7 @@ function effectText({ m, fmt, fmtSignedPct }: I18n, id: BuildingId, e: Empire): 
     case 'titaniumMine':
       return t.titaniumMine(fmt(MINE_TITANIUM_PER_TICK));
     case 'dock':
-      return t.dock(fmt(DOCK_SHIP_CAPACITY));
+      return t.dock(fmt(getDockShipCapacity(e)));
     case 'scoutStation':
       return t.scoutStation(fmtSignedPct(getScoutStationBonus(e)));
     case 'constructionHall':

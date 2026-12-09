@@ -312,7 +312,8 @@ export function intelToProfile(intel: IntelSnapshot): CombatProfile {
     quadrants: intel.quadrants,
     ships: { ...intel.ships },
     buildings: { ...intel.buildings },
-    research: { ...intel.research },
+    // Berichte vor Phase 51 kennen nicht alle Forschungen
+    research: { ...emptyCombatProfile(intel.race).research, ...intel.research },
   };
 }
 

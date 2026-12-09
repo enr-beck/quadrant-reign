@@ -172,6 +172,9 @@ function Details({ view, event }: { view: PlayerView; event: GameEvent }) {
     return (
       <table className="kv">
         <tbody>
+          {event.success && event.attackerId && (
+            <tr><th>{t.tracedAttacker}</th><td>{empireName(view, event.attackerId)}</td></tr>
+          )}
           {event.spiesSent !== undefined && event.spiesLost !== undefined && (
             <tr><th>{t.enemySpies}</th><td>{t.enemySpiesValue(fmt(event.spiesSent), fmt(event.spiesLost))}</td></tr>
           )}

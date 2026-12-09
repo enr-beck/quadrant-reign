@@ -350,3 +350,46 @@ describe('SPY – Flugzeit (Phase 49)', () => {
     expect(s.events.some((e) => e.type === 'COMBAT')).toBe(false);
   });
 });
+
+describe('Spurenanalyse (Phase 51)', () => {
+  /** Erste erfolgreiche Mission über die Seeds; das Ziel hat die Spurenanalyse auf `level`. */
+  function success(mission: SpyMission, level: number, fromSeed = 0) {
+    for (let seed = fromSeed; seed < fromSeed + 200; seed++) {
+      let s = { ...game('nyxari', 100), rng: seed };
+      s = updateEmpire(s, B, (e) => ({ ...e, research: { ...e.research, traceAnalysis: level } }));
+      let next = applyAction(s, spy(mission, 50));
+      for (let i = 0; i < SPY_TRAVEL_TICKS; i++) next = advanceTick(next);
+      const report = next.events.find((e) => e.type === 'SPY_REPORT');
+      if (report?.type === 'SPY_REPORT' && report.report.success) {
+        const incident = next.events.find((e) => e.type === 'SPY_INCIDENT');
+        return { seed, incident: incident?.type === 'SPY_INCIDENT' ? incident : undefined };
+      }
+    }
+    throw new Error('kein erfolgreicher Seed');
+  }
+
+  it('Stufe 10 erkennt den Auftraggeber immer, auch bei erfolgreicher Aufklärung', () => {
+    for (const mission of ['recon', 'theft', 'sabotage'] as const) {
+      const { incident } = success(mission, 10);
+      expect(incident).toMatchObject({ empireId: B, mission, success: true, attackerId: A, traced: true });
+      expect(incident).not.toHaveProperty('spiesSent');
+    }
+  });
+
+  it('ohne Spurenanalyse bleibt Erfolg anonym bzw. unbemerkt', () => {
+    expect(success('theft', 0).incident).toMatchObject({ attackerId: null });
+    expect(success('theft', 0).incident).not.toHaveProperty('traced');
+    expect(success('recon', 0).incident).toBeUndefined();
+  });
+
+  it('Stufe 5 erkennt den Auftraggeber nur manchmal', () => {
+    const outcomes = new Set<boolean>();
+    let from = 0;
+    for (let i = 0; i < 30 && outcomes.size < 2; i++) {
+      const { seed, incident } = success('theft', 5, from);
+      outcomes.add(incident?.traced === true);
+      from = seed + 1;
+    }
+    expect(outcomes).toEqual(new Set([true, false]));
+  });
+});

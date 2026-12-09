@@ -17,7 +17,7 @@ import { useI18n } from '../i18n/I18nContext';
 import type { I18n } from '../i18n/i18n';
 
 /** Prozentwerte als Prozent, absolute Werte (Ticks, Kapazität) als Zahl. */
-const ABSOLUTE_EFFECT: ReadonlySet<ResearchId> = new Set(['modularShipyards', 'extendedCapacity', 'hyperdrive']);
+const ABSOLUTE_EFFECT: ReadonlySet<ResearchId> = new Set(['modularShipyards', 'extendedCapacity', 'dockExtension', 'hyperdrive']);
 
 const TIERS = Object.keys(RESEARCH_TIERS).map(Number) as ResearchTier[];
 

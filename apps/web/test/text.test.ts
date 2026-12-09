@@ -243,4 +243,12 @@ describe('zusammengesetzte Texte', () => {
     const { spiesSent: _s, spiesLost: _l, ...legacy } = incident;
     expect(describeEvent(DE, names, legacy as GameEvent)).toBe('Aufklärung von Sol Concordia abgewehrt');
   });
+
+  it('nennt den Auftraggeber erfolgreicher Spionage, wenn die Spurenanalyse ihn erkannt hat (Phase 51)', () => {
+    const names = { empires: { 'empire-02': { name: 'Sol Concordia' } } };
+    const traced: GameEvent = { id: 3, tick: 4, empireId: 'empire-01', type: 'SPY_INCIDENT', mission: 'theft', success: true, attackerId: 'empire-02', traced: true };
+    expect(describeEvent(DE, names, traced)).toBe('Ressourcenraub von Sol Concordia – Auftraggeber durch Spurenanalyse erkannt');
+    expect(describeEvent(EN, names, traced)).toBe('Resource theft by Sol Concordia – sender identified by trace analysis');
+    expect(describeEvent(DE, names, { ...traced, attackerId: null, traced: undefined } as GameEvent)).toContain('Täter unbekannt');
+  });
 });

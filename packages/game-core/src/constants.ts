@@ -23,7 +23,7 @@ import type {
   SpyMission,
 } from './types';
 
-export const STATE_VERSION = 14;
+export const STATE_VERSION = 15;
 
 /** Standard-Bauzeit in Ticks für jede Einrichtung, jedes Schiff und jeden Quadrantenkauf (Phase 31). */
 export const STANDARD_BUILD_TICKS = 20;
@@ -339,6 +339,8 @@ export const RESEARCH_COST_GROWTH_PER_LEVEL = 0.25;
 
 const req = (research: ResearchId, level: number): ResearchRequirement => ({ research, level });
 
+// Seit Phase 51 haben alle Forschungen Höchststufe 10; Hyperraumantrieb −1 Tick und Kolonialverwaltung −2,5 % je Stufe,
+// damit Stufe 10 nicht alle Flugzeiten auf 1 Tick bzw. die Annexionskosten auf die Hälfte drückt.
 export const RESEARCH: Readonly<Record<ResearchId, ResearchDef>> = {
   // Ebene 1 – ohne Voraussetzungen
   economicDevelopment: { id: 'economicDevelopment', tier: 1, effectPerLevel: 0.05, maxLevel: 10, requires: [] },
@@ -347,16 +349,20 @@ export const RESEARCH: Readonly<Record<ResearchId, ResearchDef>> = {
   defenseBelt: { id: 'defenseBelt', tier: 1, effectPerLevel: 0.04, maxLevel: 10, requires: [] },
 
   // Ebene 2
-  reinforcedShields: { id: 'reinforcedShields', tier: 2, effectPerLevel: 0.04, maxLevel: 8, requires: [req('defenseBelt', 2)] },
-  modularShipyards: { id: 'modularShipyards', tier: 2, effectPerLevel: 1, maxLevel: 5, requires: [req('deepDrilling', 2)] },
-  extendedCapacity: { id: 'extendedCapacity', tier: 2, effectPerLevel: 1, maxLevel: 8, requires: [req('deepDrilling', 2)] },
-  cloakingFields: { id: 'cloakingFields', tier: 2, effectPerLevel: 0.05, maxLevel: 8, requires: [req('weaponTech', 2)] },
-  defenseGrid: { id: 'defenseGrid', tier: 2, effectPerLevel: 0.05, maxLevel: 8, requires: [req('defenseBelt', 2)] },
+  reinforcedShields: { id: 'reinforcedShields', tier: 2, effectPerLevel: 0.04, maxLevel: 10, requires: [req('defenseBelt', 2)] },
+  modularShipyards: { id: 'modularShipyards', tier: 2, effectPerLevel: 1, maxLevel: 10, requires: [req('deepDrilling', 2)] },
+  extendedCapacity: { id: 'extendedCapacity', tier: 2, effectPerLevel: 1, maxLevel: 10, requires: [req('deepDrilling', 2)] },
+  // Phase 51, nach der Vorlage: +1 Schiffskapazität je Dock und Stufe
+  dockExtension: { id: 'dockExtension', tier: 2, effectPerLevel: 1, maxLevel: 10, requires: [req('deepDrilling', 2)] },
+  cloakingFields: { id: 'cloakingFields', tier: 2, effectPerLevel: 0.05, maxLevel: 10, requires: [req('weaponTech', 2)] },
+  defenseGrid: { id: 'defenseGrid', tier: 2, effectPerLevel: 0.05, maxLevel: 10, requires: [req('defenseBelt', 2)] },
 
   // Ebene 3
-  hyperdrive: { id: 'hyperdrive', tier: 3, effectPerLevel: 2, maxLevel: 2, requires: [req('modularShipyards', 3)] },
+  // Phase 51, nach der Vorlage: Chance je Stufe, den Auftraggeber erfolgreicher Spionage zu erkennen
+  traceAnalysis: { id: 'traceAnalysis', tier: 3, effectPerLevel: 0.1, maxLevel: 10, requires: [req('defenseGrid', 2)] },
+  hyperdrive: { id: 'hyperdrive', tier: 3, effectPerLevel: 1, maxLevel: 10, requires: [req('modularShipyards', 3)] },
   colonialAdministration: {
-    id: 'colonialAdministration', tier: 3, effectPerLevel: 0.05, maxLevel: 5, requires: [req('economicDevelopment', 3)],
+    id: 'colonialAdministration', tier: 3, effectPerLevel: 0.025, maxLevel: 10, requires: [req('economicDevelopment', 3)],
   },
 };
 
@@ -722,7 +728,7 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
         ['reinforcedShields', 2], ['extendedCapacity', 6], ['colonialAdministration', 2],
       ],
       [
-        'extendedCapacity', 'economicDevelopment', 'weaponTech', 'defenseBelt', 'deepDrilling',
+        'extendedCapacity', 'dockExtension', 'economicDevelopment', 'weaponTech', 'defenseBelt', 'deepDrilling',
         'reinforcedShields', 'colonialAdministration', 'modularShipyards', 'defenseGrid', 'hyperdrive',
         'cloakingFields',
       ],
@@ -847,7 +853,7 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
         ['reinforcedShields', 2], ['defenseGrid', 6],
       ],
       [
-        'defenseGrid', 'weaponTech', 'economicDevelopment', 'defenseBelt', 'deepDrilling',
+        'defenseGrid', 'traceAnalysis', 'weaponTech', 'economicDevelopment', 'defenseBelt', 'deepDrilling',
         'reinforcedShields', 'extendedCapacity', 'colonialAdministration', 'modularShipyards', 'hyperdrive',
         'cloakingFields',
       ],

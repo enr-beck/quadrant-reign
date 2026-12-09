@@ -123,8 +123,10 @@ export const en: Messages = {
     deepDrilling: { name: 'Deep Drilling', effect: (v: N) => `+${v} mine output per level` },
     modularShipyards: { name: 'Modular Shipyards', effect: (v: N) => `−${v} tick ship build time per level` },
     extendedCapacity: { name: 'Extended Planetary Capacity', effect: (v: N) => `+${v} ship capacity per quadrant and level` },
+    dockExtension: { name: 'Dock Extension', effect: (v: N) => `+${v} ship capacity per dock and level` },
     cloakingFields: { name: 'Cloaking Fields', effect: (v: N) => `+${v} spy attack per level` },
     defenseGrid: { name: 'Defense Grid', effect: (v: N) => `+${v} spy defense per level` },
+    traceAnalysis: { name: 'Trace Analysis', effect: (v: N) => `+${v} chance per level to identify the sender of successful espionage` },
     hyperdrive: { name: 'Hyperdrive', effect: (v: N) => `−${v} tick travel time each way per level` },
     colonialAdministration: { name: 'Colonial Administration', effect: (v: N) => `−${v} quadrant cost per level` },
   },
@@ -301,6 +303,7 @@ export const en: Messages = {
     spyReport: (mission: string, target: string, success: boolean, lost: N, sent: N) =>
       `${mission} on ${target} ${success ? 'succeeded' : 'failed'} – ${lost} of ${sent} spies lost`,
     spyIncidentUnknown: (mission: string) => `Hostile ${mission.toLowerCase()} detected – culprit unknown`,
+    spyIncidentTraced: (mission: string, attacker: string) => `${mission} by ${attacker} – sender identified by trace analysis`,
     spyIncidentRepelled: (mission: string, attacker: string | null, spies: { sent: N; lost: N } | null) =>
       (attacker ? `${mission} by ${attacker} repelled` : `${mission} repelled`) +
       (spies ? `: ${spies.sent} spies, ${spies.lost} killed` : ''),
@@ -620,7 +623,7 @@ export const en: Messages = {
         title: 'Espionage & sabotage',
         body: (v: HelpValues) => [
           "Recon shows the target's resources, facilities, ships and research. Theft steals part of its credits and titanium. Sabotage destroys combat ships.",
-          "The success chance depends on your spy attack against the target's spy defense. Theft and sabotage are harder than recon. On failure you lose more spies, and the target learns who it was and how many spies of each type were sent and killed. Successful theft and sabotage stay anonymous.",
+          "The success chance depends on your spy attack against the target's spy defense. Theft and sabotage are harder than recon. On failure you lose more spies, and the target learns who it was and how many spies of each type were sent and killed. Successful theft and sabotage stay anonymous and successful recon goes unnoticed – unless the target's trace analysis research identifies the sender.",
           `You have ${v.spyActions} spy action(s) per tick, some races one more. For each mission you choose how many of your spy ships with spy attack go along, several types together; their spy attack adds up and losses hit the types proportionally.`,
           `Spies take ${v.spyTravel} ticks to reach the target. The mission is carried out on arrival, and that is when you get the report and the loot of a theft. The survivors take as long to return. While they are away, they do not count towards your espionage defense. Your missions are listed under fleet movements; the target only notices the spies when they arrive.`,
         ],
@@ -1228,6 +1231,15 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.51.0': {
+        title: 'Research up to level 10',
+        items: [
+          added('New research Dock Extension: each level gives every dock room for one more ship.'),
+          added('New research Trace Analysis: each level gives a 10% chance to identify the sender of successful espionage against you – even recon you would otherwise not notice at all.'),
+          changed('All research now goes up to level 10.'),
+          changed('Hyperdrive shortens travel time by 1 tick per level instead of 2, colonial administration lowers quadrant costs by 2.5% per level instead of 5%. Your current levels stay but have half the effect – you can research further to make up for it.'),
+        ],
+      },
       '0.50.0': {
         title: 'Smarter AI research',
         items: [
@@ -1762,6 +1774,7 @@ export const en: Messages = {
     enemySpies: 'Enemy spies',
     enemySpiesValue: (sent: N, lost: N) => `${sent} sent, ${lost} killed`,
     enemySpiesSent: 'Sent',
+    tracedAttacker: 'Sender (trace analysis)',
     enemySpiesKilled: 'Killed',
     resourcesValue: (cr: N, ti: N) => `${cr} credits, ${ti} titanium`,
     destroyed: 'Destroyed',

@@ -206,3 +206,22 @@ export function repelledSpySession() {
 
 /** Lesemarke des Angriffshinweises vom Anfang der Partie: alle feindlichen Aktionen gelten als neu. */
 export const UNSEEN_HOSTILE_MARKER = { [HOSTILE_SEEN_KEY]: JSON.stringify({ local: 0 }) };
+
+/** Spurenanalyse (Phase 51): Ein Gegner raubt erfolgreich, das eigene Imperium erkennt ihn (Stufe 10 = immer). */
+export function tracedSpySession() {
+  const s = createSession({ playerName: 'E2E-Imperium', race: 'terran', opponents: 3, seed: 7 });
+  const me = s.playerId;
+  const base = { ...s.state, tick: NEWBIE_PROTECTION_TICKS };
+  const enemy = Object.keys(base.empires).find((id) => id !== me)!;
+  let state = updateEmpire(base, me, (e) => ({ ...e, ships: {}, research: { ...e.research, defenseGrid: 2, traceAnalysis: 10 } }));
+  state = updateEmpire(state, enemy, (e) => ({ ...e, race: 'terran', ships: { terranNightjar: 200 } }));
+  for (let rng = 1; rng < 100; rng++) {
+    let next = applyAction({ ...state, rng }, { type: 'SPY', empireId: enemy, targetId: me, mission: 'theft', spies: { terranNightjar: 200 } });
+    for (let i = 0; i < SPY_TRAVEL_TICKS; i++) next = advanceTick(next);
+    if (next.events.some((e) => e.type === 'SPY_INCIDENT' && e.empireId === me && e.success)) {
+      state = next;
+      break;
+    }
+  }
+  return { session: { ...s, state }, enemyName: state.empires[enemy]!.name };
+}

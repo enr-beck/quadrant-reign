@@ -34,8 +34,10 @@ export type ResearchId =
   | 'deepDrilling'
   | 'modularShipyards'
   | 'extendedCapacity'
+  | 'dockExtension'
   | 'cloakingFields'
   | 'defenseGrid'
+  | 'traceAnalysis'
   | 'hyperdrive'
   | 'colonialAdministration';
 
@@ -466,7 +468,7 @@ export interface MarketView {
 }
 
 export interface GameState {
-  version: 14;
+  version: 15;
   tick: number;
   rng: RngState;
   empires: Record<EmpireId, Empire>;
@@ -668,6 +670,8 @@ export type GameEventPayload =
       mission: SpyMission;
       success: boolean;
       attackerId: EmpireId | null;
+      /** Erfolgreiche Spionage, deren Auftraggeber die Spurenanalyse erkannt hat (Phase 51); attackerId ist dann gesetzt */
+      traced?: boolean;
       stolen?: Resources;
       destroyed?: ShipCounts;
       spiesSent?: number;

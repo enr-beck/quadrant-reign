@@ -224,11 +224,16 @@ export function getBuildingCost(empire: Empire, building: BuildingId, count: num
 // Schiffe
 // ---------------------------------------------------------------------------
 
+/** Schiffskapazität je Dock: Grundwert + Dockerweiterung (vor dem Rassenbonus). */
+export function getDockShipCapacity(empire: Empire): number {
+  return DOCK_SHIP_CAPACITY + RESEARCH.dockExtension.effectPerLevel * empire.research.dockExtension;
+}
+
 export function getShipCapacity(empire: Empire): number {
   const perQuadrant =
     BASE_SHIP_CAPACITY_PER_QUADRANT +
     RESEARCH.extendedCapacity.effectPerLevel * empire.research.extendedCapacity;
-  const raw = perQuadrant * empire.quadrants + empire.buildings.dock * DOCK_SHIP_CAPACITY;
+  const raw = perQuadrant * empire.quadrants + empire.buildings.dock * getDockShipCapacity(empire);
   return floorSafe(raw * (1 + RACES[empire.race].modifiers.shipCapacity));
 }
 

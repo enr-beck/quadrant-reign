@@ -4,6 +4,19 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.51.0] - 2026-12-09
+
+### Added
+- **Two research items from the reference list** (phase 51): `dockExtension` (tier 2, requires deep drilling 2): +1 ship capacity per dock and level (new `getDockShipCapacity`, used by `getShipCapacity` and the quadrant view). `traceAnalysis` (tier 3, requires defense grid 2): 10 % chance per level that a successful spy mission against you reveals its sender. The roll uses the state PRNG only when the target has the research, so existing random sequences are unchanged. A traced mission sends `SPY_INCIDENT` with `attackerId` and the new optional `traced: true`, also for successful recon, which otherwise goes unnoticed. Reports name the sender ("Sender (trace analysis)").
+- AI: the Collective moves dock extension and the Umbrites trace analysis up in their research plans; all other plans pick both up at the end.
+
+### Changed
+- **All research goes up to level 10** (before: reinforced shields, extended capacity, cloaking fields and defense grid 8, modular shipyards and colonial administration 5, hyperdrive 2).
+- **Hyperdrive** now gives −1 tick travel time per level instead of −2 (level 10 = −10 ticks; Drakonids reach the 1-tick minimum at level 9). **Colonial administration** gives −2.5 % annexation cost per level instead of −5 % (level 10 = −25 %, as level 5 before). Existing levels keep their number and lose half their effect; players can research further.
+- Modular shipyards stay at −1 tick per level with a minimum ship build time of 1 tick (Sylphs reach it at level 9).
+- `intelToProfile` fills research levels missing in older recon reports with 0.
+- **Save format version 15**: existing games get the new research with level 0. **Protocol version 22** (new `ResearchId` values): server and web interface must both be 0.51.0.
+
 ## [0.50.0] - 2026-12-09
 
 ### Added

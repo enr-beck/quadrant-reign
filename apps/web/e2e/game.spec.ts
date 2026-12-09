@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { NEWBIE_PROTECTION_TICKS } from '@quadrant-reign/game-core';
-import { fleetSession, hangarSession, loadSession, marketSession, reconSession, repelledSpySession, siegeSession } from './fixtures';
+import { fleetSession, hangarSession, loadSession, marketSession, reconSession, repelledSpySession, siegeSession, tracedSpySession } from './fixtures';
 import { group, nav, openMenu, openTab, tab } from './nav';
 
 // Rein lokale Tests (eigene Seite, eigener localStorage, kein Server): parallel auf alle Worker verteilen.
@@ -279,7 +279,7 @@ test('Forschungsbaum: Ebenen, Voraussetzungen und Start einer Forschung', async 
   await expect(shields).toHaveClass(/locked/);
   await expect(shields.locator('td[data-label="Voraussetzung"]')).toHaveText('Verteidigungsgürtel 2');
   await expect(shields.getByRole('button', { name: 'Erforschen' })).toHaveAttribute('title', 'Voraussetzungen noch nicht erfüllt');
-  await expect(shields.locator('td[data-label="Stufe"]')).toHaveText('0 / 8');
+  await expect(shields.locator('td[data-label="Stufe"]')).toHaveText('0 / 10');
 
   // Nach ein paar Ticks reichen die Credits für eine Forschung der Ebene 1
   await ticks(page, 5);
@@ -763,6 +763,24 @@ test('Abgewehrte Spionage: Opfer sieht geschickte und getötete Spione je Typ', 
   await expect(page.getByRole('row', { name: /^Geschickt 14× Nachtfalke, 6× Signalwacht$/ })).toBeVisible();
   await expect(page.getByRole('row', { name: /^Getötet / })).toBeVisible();
   await page.screenshot({ path: 'e2e-screenshots/55-spionage-abgewehrt.png', fullPage: true });
+});
+
+test('Spurenanalyse: Opfer erfolgreicher Spionage erfährt den Auftraggeber, neue Forschungen bis Stufe 10', async ({ page }) => {
+  const { session, enemyName } = tracedSpySession();
+  await loadSession(page, session);
+  await openTab(page, 'Berichte');
+  const incident = page.getByRole('button', { name: `Ressourcenraub von ${enemyName} – Auftraggeber durch Spurenanalyse erkannt` });
+  await expect(incident).toBeVisible();
+  await incident.click();
+  await expect(page.getByRole('row', { name: `Auftraggeber (Spurenanalyse) ${enemyName}` })).toBeVisible();
+  await expect(page.getByRole('row', { name: /^Gestohlen / })).toBeVisible();
+  await page.screenshot({ path: 'e2e-screenshots/58-spurenanalyse.png', fullPage: true });
+
+  await openTab(page, 'Forschung');
+  await expect(researchRow(page, 'Spurenanalyse')).toContainText('10 / 10');
+  await expect(researchRow(page, 'Dockerweiterung')).toContainText('0 / 10');
+  await expect(researchRow(page, 'Dockerweiterung')).toContainText('+1 Schiffskapazität je Dock und Stufe');
+  await expect(researchRow(page, 'Hyperraumantrieb')).toContainText('0 / 10');
 });
 
 test('Spionagebericht: Kampf- und Spionageschiffe des Ziels getrennt', async ({ page }) => {

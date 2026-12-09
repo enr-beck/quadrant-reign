@@ -158,8 +158,10 @@ export const de = {
     deepDrilling: { name: 'Tiefenbohrer', effect: (v: N) => `+${v} Minen-Einnahmen pro Stufe` },
     modularShipyards: { name: 'Modulare Werften', effect: (v: N) => `−${v} Tick Schiffsbauzeit pro Stufe` },
     extendedCapacity: { name: 'Erweiterte Planetenkapazität', effect: (v: N) => `+${v} Schiffskapazität pro Quadrant und Stufe` },
+    dockExtension: { name: 'Dockerweiterung', effect: (v: N) => `+${v} Schiffskapazität je Dock und Stufe` },
     cloakingFields: { name: 'Tarnfelder', effect: (v: N) => `+${v} Spionageangriff pro Stufe` },
     defenseGrid: { name: 'Abwehrnetz', effect: (v: N) => `+${v} Spionageabwehr pro Stufe` },
+    traceAnalysis: { name: 'Spurenanalyse', effect: (v: N) => `+${v} Chance pro Stufe, den Auftraggeber erfolgreicher Spionage zu erkennen` },
     hyperdrive: { name: 'Hyperraumantrieb', effect: (v: N) => `−${v} Tick Flugzeit je Richtung pro Stufe` },
     colonialAdministration: { name: 'Kolonialverwaltung', effect: (v: N) => `−${v} Quadrantenkosten pro Stufe` },
   } satisfies Record<ResearchId, { name: string; effect: (v: N) => string }>,
@@ -338,6 +340,7 @@ export const de = {
     spyReport: (mission: string, target: string, success: boolean, lost: N, sent: N) =>
       `${mission} bei ${target} ${success ? 'erfolgreich' : 'gescheitert'} – ${lost} von ${sent} Spionen verloren`,
     spyIncidentUnknown: (mission: string) => `Feindliche ${mission} bemerkt – Täter unbekannt`,
+    spyIncidentTraced: (mission: string, attacker: string) => `${mission} von ${attacker} – Auftraggeber durch Spurenanalyse erkannt`,
     spyIncidentRepelled: (mission: string, attacker: string | null, spies: { sent: N; lost: N } | null) =>
       (attacker ? `${mission} von ${attacker} abgewehrt` : `${mission} abgewehrt`) +
       (spies ? `: ${spies.sent} Spione, ${spies.lost} getötet` : ''),
@@ -658,7 +661,7 @@ export const de = {
         title: 'Spionage & Sabotage',
         body: (v: HelpValues) => [
           'Aufklärung zeigt Ressourcen, Einrichtungen, Schiffe und Forschung des Ziels. Ressourcenraub stiehlt einen Teil der Credits und des Titaniums. Sabotage zerstört Kampfschiffe.',
-          'Die Erfolgschance hängt von deinem Spionageangriff gegen die Spionageabwehr des Ziels ab. Raub und Sabotage sind schwerer als Aufklärung. Bei Misserfolg gehen mehr Spione verloren, und das Ziel erfährt, wer es war und wie viele Spione je Typ geschickt und getötet wurden. Erfolgreicher Raub und erfolgreiche Sabotage bleiben anonym.',
+          'Die Erfolgschance hängt von deinem Spionageangriff gegen die Spionageabwehr des Ziels ab. Raub und Sabotage sind schwerer als Aufklärung. Bei Misserfolg gehen mehr Spione verloren, und das Ziel erfährt, wer es war und wie viele Spione je Typ geschickt und getötet wurden. Erfolgreicher Raub und erfolgreiche Sabotage bleiben anonym, erfolgreiche Aufklärung unbemerkt – außer die Forschung Spurenanalyse des Ziels erkennt den Auftraggeber.',
           `Du hast ${v.spyActions} Spionageaktion(en) pro Tick, manche Rassen eine mehr. Für jede Mission wählst du, wie viele deiner Spionageschiffe mit Spionageangriff mitfliegen, auch mehrere Typen zusammen; ihr Spionageangriff zählt zusammen, Verluste treffen die Typen anteilig.`,
           `Spione brauchen ${v.spyTravel} Ticks bis zum Ziel. Erst bei Ankunft wird die Mission ausgeführt: Dann bekommst du den Bericht und bei einem Raub die Beute. Die Überlebenden fliegen ebenso lange zurück. Solange sie unterwegs sind, fehlen sie daheim bei der Spionageabwehr. Deine Missionen stehen bei den Flottenbewegungen; das Ziel bemerkt die Spione erst bei ihrer Ankunft.`,
         ],
@@ -1266,6 +1269,15 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.51.0': {
+        title: 'Forschung bis Stufe 10',
+        items: [
+          added('Neue Forschung Dockerweiterung: Jede Stufe gibt jedem Dock einen Platz mehr für Schiffe.'),
+          added('Neue Forschung Spurenanalyse: Jede Stufe gibt 10 % Chance, den Auftraggeber erfolgreicher Spionage gegen dich zu erkennen – auch bei Aufklärung, die du sonst gar nicht bemerkst.'),
+          changed('Alle Forschungen gehen jetzt bis Stufe 10.'),
+          changed('Hyperraumantrieb verkürzt die Flugzeit um 1 Tick je Stufe statt 2, Kolonialverwaltung senkt die Quadrantenkosten um 2,5 % je Stufe statt 5 %. Deine bisherigen Stufen bleiben, wirken aber nur noch halb so stark – du kannst dafür weiterforschen.'),
+        ],
+      },
       '0.50.0': {
         title: 'Klügere Forschung der KI',
         items: [
@@ -1800,6 +1812,7 @@ export const de = {
     enemySpies: 'Feindliche Spione',
     enemySpiesValue: (sent: N, lost: N) => `${sent} geschickt, ${lost} getötet`,
     enemySpiesSent: 'Geschickt',
+    tracedAttacker: 'Auftraggeber (Spurenanalyse)',
     enemySpiesKilled: 'Getötet',
     resourcesValue: (cr: N, ti: N) => `${cr} Credits, ${ti} Titanium`,
     destroyed: 'Zerstört',

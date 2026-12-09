@@ -203,6 +203,7 @@ export function migrateState(state: { version?: unknown; empires?: unknown }): G
   if (state.version === 11) return migrateState(migrateFrom11(state));
   if (state.version === 12) return migrateState(migrateFrom12(state));
   if (state.version === 13) return migrateState(migrateFrom13(state));
+  if (state.version === 14) return migrateState(migrateFrom14(state));
   return null;
 }
 
@@ -231,4 +232,14 @@ function migrateFrom13(state: object): object {
     empires[id] = { ...empire, buildings: { ...empire.buildings, naniteFactory: 0, resourceBunker: 0, undergroundHangar: 0 } };
   }
   return { ...old, version: 14, empires };
+}
+
+/** Phase 51: neue Forschungen Dockerweiterung und Spurenanalyse mit Stufe 0. */
+function migrateFrom14(state: object): object {
+  const old = state as { empires: Record<EmpireId, Empire> };
+  const empires: Record<EmpireId, Empire> = {};
+  for (const [id, empire] of Object.entries(old.empires)) {
+    empires[id] = { ...empire, research: { ...empire.research, dockExtension: 0, traceAnalysis: 0 } };
+  }
+  return { ...old, version: 15, empires };
 }

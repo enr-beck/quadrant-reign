@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { applyAction, validateAction } from '../src/actions';
 import {
+  BASE_SHIP_CAPACITY_PER_QUADRANT,
+  DOCK_SHIP_CAPACITY,
   FLEET_TRAVEL_TICKS,
   MIN_FLEET_TRAVEL_TICKS,
   RESEARCH,
@@ -9,7 +11,7 @@ import {
   STATE_VERSION,
 } from '../src/constants';
 import { getSpyAttackPower, getSpyDefensePower } from '../src/espionage';
-import { getAnnexCost, getFleetTravelTicks } from '../src/modifiers';
+import { getAnnexCost, getDockShipCapacity, getFleetTravelTicks, getShipCapacity } from '../src/modifiers';
 import { REASONS } from '../src/reasons';
 import {
   checkCanResearch,
@@ -171,6 +173,20 @@ describe('Wirkung der neuen Forschungen', () => {
     expect(getAnnexCost(e, 10)).toBe(Math.ceil(base * (1 - 4 * RESEARCH.colonialAdministration.effectPerLevel)));
   });
 
+  it('alle Forschungen haben Höchststufe 10 (Phase 51)', () => {
+    for (const id of RESEARCH_IDS) expect(RESEARCH[id].maxLevel).toBe(10);
+  });
+
+  it('Stufe 10: Kolonialverwaltung −25 %, Hyperraumantrieb −10 Ticks, Drakoniden am Minimum', () => {
+    const e = makeEmpire('terran');
+    const base = getAnnexCost(e, 10);
+    e.research = { ...e.research, colonialAdministration: 10, hyperdrive: 10 };
+    expect(getAnnexCost(e, 10)).toBe(Math.ceil(base * 0.75));
+    expect(getFleetTravelTicks(e)).toBe(FLEET_TRAVEL_TICKS - 10);
+    const d = makeEmpire('drakonid');
+    expect(getFleetTravelTicks({ ...d, research: { ...d.research, hyperdrive: 10 } })).toBe(MIN_FLEET_TRAVEL_TICKS);
+  });
+
   it('Hyperraumantrieb verkürzt die Flugzeit bis zum Minimum', () => {
     const e = makeEmpire('terran');
     expect(getFleetTravelTicks(e)).toBe(FLEET_TRAVEL_TICKS);
@@ -196,5 +212,31 @@ describe('migrateState', () => {
     expect(migrateState({ ...current, version: 1 })).toBeNull();
     expect(migrateState({ ...current, version: 10 })).toBeNull();
     expect(migrateState({ ...current, version: 99 })).toBeNull();
+  });
+});
+
+describe('Dockerweiterung (Phase 51)', () => {
+  it('erhöht die Kapazität je Dock um 1 je Stufe', () => {
+    const e = makeEmpire('terran');
+    const docks = { ...e, buildings: { ...e.buildings, dock: 10 } };
+    expect(getDockShipCapacity(docks)).toBe(DOCK_SHIP_CAPACITY);
+    const extended = { ...docks, research: { ...docks.research, dockExtension: 10 } };
+    expect(getDockShipCapacity(extended)).toBe(DOCK_SHIP_CAPACITY + 10);
+    // Terraner: +15 % Kapazität auf Quadranten und Docks
+    const raw = BASE_SHIP_CAPACITY_PER_QUADRANT * e.quadrants + 10 * (DOCK_SHIP_CAPACITY + 10);
+    expect(getShipCapacity(extended)).toBe(Math.floor(raw * 1.15 + 1e-9));
+  });
+
+  it("Spielstand-Migration 14 → 15 ergänzt die neuen Forschungen mit Stufe 0", () => {
+    const s = createInitialState({ seed: 1, players: [{ name: "A", race: "terran", isAI: false }] });
+    const old = JSON.parse(JSON.stringify(s)) as { version: number; empires: Record<string, { research: Record<string, number> }> };
+    old.version = 14;
+    for (const e of Object.values(old.empires)) {
+      delete e.research.dockExtension;
+      delete e.research.traceAnalysis;
+    }
+    const migrated = migrateState(old)!;
+    expect(migrated.version).toBe(STATE_VERSION);
+    expect(migrated.empires["empire-01"]!.research).toEqual(s.empires["empire-01"]!.research);
   });
 });

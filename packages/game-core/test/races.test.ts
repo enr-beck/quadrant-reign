@@ -81,7 +81,7 @@ describe('Rassenboni seit Phase 32', () => {
     expect(getFleetTravelTicks(makeEmpire('umbrite'))).toBe(FLEET_TRAVEL_TICKS - 8);
     expect(getFleetTravelTicks(makeEmpire('pyrarch'))).toBe(FLEET_TRAVEL_TICKS - 5);
     const d = makeEmpire('drakonid');
-    expect(getFleetTravelTicks({ ...d, research: { ...d.research, hyperdrive: 2 } })).toBe(FLEET_TRAVEL_TICKS - 14);
+    expect(getFleetTravelTicks({ ...d, research: { ...d.research, hyperdrive: 2 } })).toBe(FLEET_TRAVEL_TICKS - 12);
   });
 
   it('Kapazität: Kollektiv +70 %, Terraner +15 %, Chitari und Pyrarchen +10 %', () => {

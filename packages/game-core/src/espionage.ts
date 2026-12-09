@@ -230,7 +230,18 @@ export function resolveSpyMission(
     if (mission === 'sabotage') report.destroyed = destroyed = getSabotageDamage(target, spies);
   }
 
-  let next: GameState = { ...state, rng };
+  // Spurenanalyse des Ziels (Phase 51): erkennt bei Erfolg den Auftraggeber. Gewürfelt wird nur mit Forschung,
+  // damit sich die Zufallsfolge ohne sie nicht ändert.
+  let rngAfter = rng;
+  let traced = false;
+  const traceChance = RESEARCH.traceAnalysis.effectPerLevel * target.research.traceAnalysis;
+  if (success && traceChance > 0) {
+    const [traceRoll, traceRng] = nextFloat(rng);
+    rngAfter = traceRng;
+    traced = traceRoll < traceChance;
+  }
+
+  let next: GameState = { ...state, rng: rngAfter };
   if (stolen) {
     next = updateEmpire(next, attackerId, (e) => ({
       ...e,
@@ -252,14 +263,16 @@ export function resolveSpyMission(
   ];
   // Erfolgreiche Aufklärung bleibt unbemerkt; Raub/Sabotage werden bemerkt (anonym, ohne Zahlen).
   // Misserfolge enttarnen den Absender und zeigen dem Opfer geschickte und getötete Spione je Typ.
-  if (!(success && mission === 'recon')) {
+  // Erkennt die Spurenanalyse den Auftraggeber, erfährt das Ziel ihn – auch bei erfolgreicher Aufklärung.
+  if (!(success && mission === 'recon') || traced) {
     events.push({
       empireId: targetId,
       payload: {
         type: 'SPY_INCIDENT',
         mission,
         success,
-        attackerId: success ? null : attackerId,
+        attackerId: success && !traced ? null : attackerId,
+        ...(traced ? { traced: true } : {}),
         ...(stolen ? { stolen } : {}),
         ...(destroyed ? { destroyed } : {}),
         ...(success ? {} : { spiesSent: spies, spiesLost, sent: { ...sent }, lost }),

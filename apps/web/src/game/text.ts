@@ -235,7 +235,9 @@ export function describeEvent(i18n: I18n, names: NameSource, event: GameEvent): 
     }
     case 'SPY_INCIDENT':
       return event.success
-        ? t.spyIncidentUnknown(m.missions[event.mission])
+        ? event.attackerId
+          ? t.spyIncidentTraced(m.missions[event.mission], empireName(names, event.attackerId))
+          : t.spyIncidentUnknown(m.missions[event.mission])
         : t.spyIncidentRepelled(
             m.missions[event.mission],
             event.attackerId ? empireName(names, event.attackerId) : null,
