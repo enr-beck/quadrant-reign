@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { NEWBIE_PROTECTION_TICKS } from '@quadrant-reign/game-core';
-import { fleetSession, hangarSession, loadSession, marketSession, reconSession, repelledSpySession, siegeSession, tracedSpySession } from './fixtures';
+import { fleetSession, hangarSession, loadSession, marketSession, reconSession, repelledSpySession, spyPoolSession, siegeSession, tracedSpySession } from './fixtures';
 import { group, nav, openMenu, openTab, tab } from './nav';
 
 // Rein lokale Tests (eigene Seite, eigener localStorage, kein Server): parallel auf alle Worker verteilen.
@@ -781,6 +781,27 @@ test('Spurenanalyse: Opfer erfolgreicher Spionage erfährt den Auftraggeber, neu
   await expect(researchRow(page, 'Dockerweiterung')).toContainText('0 / 10');
   await expect(researchRow(page, 'Dockerweiterung')).toContainText('+1 Schiffskapazität je Dock und Stufe');
   await expect(researchRow(page, 'Hyperraumantrieb')).toContainText('0 / 10');
+});
+
+test('Spionage-Aktionspool: gespeicherte Aktionen, mehrere Missionen im selben Tick', async ({ page }) => {
+  const { session, enemyName } = spyPoolSession();
+  await loadSession(page, session);
+  await openTab(page, 'Galaxie');
+  await page.locator('table.targets').getByRole('row').filter({ hasText: enemyName }).getByRole('button', { name: 'Spionage' }).click();
+  const spyForm = page.locator('.panel', { hasText: 'Mission starten' });
+  // Rate 1 + 2 × 0,1, Obergrenze 2 + 5
+  await expect(spyForm).toContainText('Spionageaktionen: 3 von 7 bereit, +1,2 je Tick');
+  await page.screenshot({ path: 'e2e-screenshots/59-spionage-aktionspool.png', fullPage: true });
+  for (const left of [2, 1, 0]) {
+    await spyForm.getByLabel('Anzahl Nachtfalke', { exact: true }).fill('1');
+    await spyForm.getByRole('button', { name: 'Mission starten' }).click();
+    await expect(spyForm).toContainText(`Spionageaktionen: ${left} von 7 bereit`);
+  }
+  await expect(spyForm.getByRole('button', { name: 'Mission starten' })).toBeDisabled();
+
+  await openTab(page, 'Forschung');
+  await expect(researchRow(page, 'Schnelle Einsatzplanung')).toContainText('+0,1 Spionageaktionen pro Tick und Stufe');
+  await expect(researchRow(page, 'Einsatzreserve')).toContainText('+5 gespeicherte Spionageaktionen pro Stufe');
 });
 
 test('Spionagebericht: Kampf- und Spionageschiffe des Ziels getrennt', async ({ page }) => {

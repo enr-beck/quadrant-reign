@@ -1,3 +1,4 @@
+import { refillSpyActions } from './spyActions';
 import { applyAction, validateAction } from './actions';
 import { combatBreakdownFor, resolveBattle } from './combat';
 import { SHIP_TYPE_IDS, SPY_TRAVEL_TICKS } from './constants';
@@ -92,7 +93,7 @@ function advanceEmpire(empire: Empire): { empire: Empire; events: GameEventPaylo
       shipQueue,
       research,
       activeResearch,
-      spyActionsUsed: 0,
+      spyActions: refillSpyActions({ race: empire.race, research, spyActions: empire.spyActions }),
     },
     events,
   };

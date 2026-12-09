@@ -4,6 +4,17 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.52.0] - 2026-12-09
+
+### Added
+- **Spy action pool** (phase 52): `Empire.spyActionsUsed` is replaced by `spyActions`, a reserve of spy actions (fractions allowed). Every tick refills it by the rate, up to the capacity; each `SPY` uses one whole action (`NO_SPY_ACTIONS_LEFT` below 1). Rate = 1 + race bonus + 0.1 × rapid deployment; capacity = rate rounded up + 5 × operations reserve. Without research this is exactly the old behaviour. New module `spyActions.ts` with `getSpyActionsPerTick` (moved from `espionage.ts`), `getSpyActionCapacity`, `getAvailableSpyActions`, `refillSpyActions`, `spendSpyAction`. The refill at the end of the tick uses the research levels after the tick; new empires start with a full reserve.
+- **Two research items from the reference list**: `rapidDeployment` (tier 3, requires cloaking fields 2): +0.1 spy actions per tick and level. `operationsReserve` (tier 3, requires cloaking fields 3 and defense grid 2): +5 stored spy actions per level; failed enemy spies lose `OPERATIONS_RESERVE_ENEMY_SPY_LOSSES` (2 %) more per level (multiplied with the race bonus in `getSpyLosses`).
+- Galaxy spy form shows "Spy actions: x of y ready, +r per tick"; the admin details show the reserve; the help explains it.
+
+### Changed
+- The AI still sends at most one spy mission per turn; the pool does not change how often it spies.
+- **Save format version 16**: `spyActions` = capacity − actions already used this tick; the new research starts at level 0. **Protocol version 23**: server and web interface must both be 0.52.0.
+
 ## [0.51.0] - 2026-12-09
 
 ### Added

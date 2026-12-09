@@ -12,6 +12,7 @@ import {
   SIEGE_WINDOW_TICKS,
   BASE_SHIP_CAPACITY_PER_QUADRANT,
   BASE_SPY_ACTIONS_PER_TICK,
+  OPERATIONS_RESERVE_ENEMY_SPY_LOSSES,
   CONQUEST_MAX_SHARE_OF_OWN,
   CONQUEST_RATE,
   CONSTRUCTION_HALL_DISCOUNT_MAX,
@@ -40,6 +41,7 @@ import {
   MISSIONS,
   QUEUE_MAX_ENTRIES,
   RACE_IDS,
+  RESEARCH,
   NEWBIE_PROTECTION_TICKS,
   RESEARCH_COST_GROWTH_PER_LEVEL,
   RESEARCH_TIERS,
@@ -81,7 +83,7 @@ const TOPIC_IDS: readonly TopicId[] = [
 ];
 
 /** Alle Zahlen der Hilfe kommen aus den Konstanten – so bleibt sie beim Balancing aktuell. */
-function helpValues({ fmt, fmtPct, fmtPrice }: I18n): HelpValues {
+function helpValues({ fmt, fmtDecimal, fmtPct, fmtPrice }: I18n): HelpValues {
   return {
     startQuadrants: fmt(STARTING_QUADRANTS),
     startCredits: fmt(STARTING_CREDITS),
@@ -116,6 +118,9 @@ function helpValues({ fmt, fmtPct, fmtPrice }: I18n): HelpValues {
     conquestCap: fmtPct(CONQUEST_MAX_SHARE_OF_OWN),
     minQuadrants: fmt(MIN_EMPIRE_QUADRANTS),
     spyActions: fmt(BASE_SPY_ACTIONS_PER_TICK),
+    rapidActions: fmtDecimal(RESEARCH.rapidDeployment.effectPerLevel),
+    reserveActions: fmt(RESEARCH.operationsReserve.effectPerLevel),
+    reserveLosses: fmtPct(OPERATIONS_RESERVE_ENEMY_SPY_LOSSES),
     newbieTicks: fmt(NEWBIE_PROTECTION_TICKS),
     corridorMin: fmtPct(SIZE_CORRIDOR_MIN),
     corridorMax: Number.isFinite(SIZE_CORRIDOR_MAX) ? fmtPct(SIZE_CORRIDOR_MAX) : '',

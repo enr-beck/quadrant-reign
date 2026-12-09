@@ -14,6 +14,8 @@ import {
   getScoreCorridor,
   getSiegeEndTick,
   getSiegeStatus,
+  getAvailableSpyActions,
+  getSpyActionCapacity,
   getSpyActionsPerTick,
   getSpyAttackPower,
   getSpySuccessChance,
@@ -283,7 +285,7 @@ function useJumpTo(ref: RefObject<HTMLInputElement | null>, targetId: EmpireId) 
 
 function SpyPanel({ game, targetId, onClose }: { game: GameApi; targetId: EmpireId; onClose: () => void }) {
   const i18n = useI18n();
-  const { m, fmt, fmtPct } = i18n;
+  const { m, fmt, fmtPct, fmtDecimal } = i18n;
   const t = m.galaxy;
   const { view } = game;
   const { playerId, self: me } = view;
@@ -374,7 +376,7 @@ function SpyPanel({ game, targetId, onClose }: { game: GameApi; targetId: Empire
         </InfoButton>
       </p>
       <p className="dim small">
-        {t.actionsPerTick(fmt(me.spyActionsUsed), fmt(getSpyActionsPerTick(me)))} ·{' '}
+        {t.spyActionsPool(fmt(getAvailableSpyActions(me)), fmt(getSpyActionCapacity(me)), fmtDecimal(getSpyActionsPerTick(me)))} ·{' '}
         {chance !== null ? t.chance(fmtPct(chance), fmt(intel!.tick)) : t.chanceUnknown}
       </p>
       {intel && (

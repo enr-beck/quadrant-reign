@@ -402,6 +402,11 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 - Höchststufe 10 für alle Forschungen; Hyperraumantrieb −1 Tick und Kolonialverwaltung −2,5 % je Stufe.
 - Aus der Vorlage: Dockerweiterung (+1 Kapazität je Dock und Stufe) und Spurenanalyse (10 % je Stufe, den Auftraggeber erfolgreicher Spionage zu erkennen).
 
+### Phase 52: Spionage-Aktionspool ✅ (abgeschlossen 2026-12-09, Version 0.52.0)
+> Detailplan & Stand: [phase-52-spy-action-pool.md](phase-52-spy-action-pool.md). Wunsch des Betreibers, Backlog J.
+
+- Spionageaktionen als Vorrat statt fester Zahl je Tick; Forschungen Schnelle Einsatzplanung (+0,1 Aktionen je Tick und Stufe) und Einsatzreserve (+5 gespeicherte Aktionen je Stufe, höhere Verluste feindlicher Spione).
+
 ### Premium-Account (Monetarisierung) – noch ohne Phasennummer
 > Wird erst sehr spät umgesetzt, wenn alles andere passt und regelmäßig Spieler da sind. Die Phasennummer und die Plan-Datei `phase-<nr>-premium.md` kommen erst bei Beginn dazu (Entscheidung des Users vom 2026-12-07).
 
@@ -534,7 +539,7 @@ Gesammelte Ideen, grob gruppiert. Erst bei Beginn bekommen sie eine Phasennummer
 
 **J. Rassen & Gebäude (Stand 2026-12-06)**
 - **Brainstorming Sonderboni:** Der User möchte nach Phase 32 weitere besondere Rassenboni sammeln (Ideen aus der Vorlage, die bewusst noch fehlen: getarnte Angriffe, Schiffe, die mit der Zeit von selbst entstehen, gespeicherte Spionageaktionen).
-- **Neue Gebäude und Forschung** – Gebäudeteil umgesetzt als Phase 40 (Nanitenfabrik, Ressourcenbunker, Untergrundhangar); Forschungsabgleich begonnen in Phase 51 (Dockerweiterung, Spurenanalyse); offen sind noch Spionage-Aktionspool (Verbesserte Spionage-Methoden, Zeitdehnung) und Kolonisierungsversorgung (Pioniere). Nach der Vorlage in `planning/reference/`: ein Gebäude, das Einrichtungen günstiger und schneller macht, ein Bunker, der Ressourcen vor Diebstahl und Sonden schützt, ein Hangar, der Kampfverluste senkt; die Forschungsliste der Vorlage mit unserer vergleichen (z. B. vergrößerte Docks, Quadranten durch Pioniere je Tick).
+- **Neue Gebäude und Forschung** – Gebäudeteil umgesetzt als Phase 40 (Nanitenfabrik, Ressourcenbunker, Untergrundhangar); Forschungsabgleich begonnen in Phase 51 (Dockerweiterung, Spurenanalyse); Spionage-Aktionspool in Phase 52 (Schnelle Einsatzplanung, Einsatzreserve); offen ist noch die Kolonisierungsversorgung (Pioniere). Nach der Vorlage in `planning/reference/`: ein Gebäude, das Einrichtungen günstiger und schneller macht, ein Bunker, der Ressourcen vor Diebstahl und Sonden schützt, ein Hangar, der Kampfverluste senkt; die Forschungsliste der Vorlage mit unserer vergleichen (z. B. vergrößerte Docks, Quadranten durch Pioniere je Tick).
 
 **K. Spieler-Feedback (Stand 2026-12-07, aus `npm run feedback -- all`)**
 - [x] **Fehler: Tutorial-Auftrag „Baue 15 Weltraumhäfen“ zählt die Starthäfen mit** (Feedback #2, #3) → umgesetzt in Phase 38 (0.38.0). `MISSIONS[0]` (`buildSpaceports`, `count: 15`) vergleicht mit dem Bestand, `STARTING_BUILDINGS.spaceport` ist aber schon 10 – es sind nur 5 zu bauen. Optionen: Ziel als „n weitere“ formulieren (Stand beim Start des Auftrags merken) oder Zielwert und Text anpassen. Gleiches für andere `buildings`-/`quadrants`-Ziele mit Startbestand prüfen (Minen: 5, Quadranten: 50). Unit-Test dazu.

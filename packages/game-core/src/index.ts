@@ -11,6 +11,7 @@ export * from './reasons';
 export * from './protection';
 export * from './combat';
 export * from './espionage';
+export * from './spyActions';
 export * from './ai';
 export * from './view';
 export * from './protocol';

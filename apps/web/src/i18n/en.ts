@@ -127,6 +127,8 @@ export const en: Messages = {
     cloakingFields: { name: 'Cloaking Fields', effect: (v: N) => `+${v} spy attack per level` },
     defenseGrid: { name: 'Defense Grid', effect: (v: N) => `+${v} spy defense per level` },
     traceAnalysis: { name: 'Trace Analysis', effect: (v: N) => `+${v} chance per level to identify the sender of successful espionage` },
+    rapidDeployment: { name: 'Rapid Deployment', effect: (v: N) => `+${v} spy actions per tick and level` },
+    operationsReserve: { name: 'Operations Reserve', effect: (v: N) => `+${v} stored spy actions per level, higher losses for enemy spies` },
     hyperdrive: { name: 'Hyperdrive', effect: (v: N) => `−${v} tick travel time each way per level` },
     colonialAdministration: { name: 'Colonial Administration', effect: (v: N) => `−${v} quadrant cost per level` },
   },
@@ -624,7 +626,7 @@ export const en: Messages = {
         body: (v: HelpValues) => [
           "Recon shows the target's resources, facilities, ships and research. Theft steals part of its credits and titanium. Sabotage destroys combat ships.",
           "The success chance depends on your spy attack against the target's spy defense. Theft and sabotage are harder than recon. On failure you lose more spies, and the target learns who it was and how many spies of each type were sent and killed. Successful theft and sabotage stay anonymous and successful recon goes unnoticed – unless the target's trace analysis research identifies the sender.",
-          `You have ${v.spyActions} spy action(s) per tick, some races one more. For each mission you choose how many of your spy ships with spy attack go along, several types together; their spy attack adds up and losses hit the types proportionally.`,
+          `You get ${v.spyActions} spy action(s) per tick, some races one more; each mission uses one. Unused actions are lost unless the operations reserve research makes room: ${v.reserveActions} stored actions per level, and failed enemy spies lose ${v.reserveLosses} more per level. Rapid deployment adds ${v.rapidActions} actions per tick and level; fractions add up to whole actions. For each mission you choose how many of your spy ships with spy attack go along, several types together; their spy attack adds up and losses hit the types proportionally.`,
           `Spies take ${v.spyTravel} ticks to reach the target. The mission is carried out on arrival, and that is when you get the report and the loot of a theft. The survivors take as long to return. While they are away, they do not count towards your espionage defense. Your missions are listed under fleet movements; the target only notices the spies when they arrive.`,
         ],
       },
@@ -961,7 +963,7 @@ export const en: Messages = {
     spyPower: 'Spy attack:',
     startMission: 'Start mission',
     spyTravel: (ticks: N) => `Spies take ${ticks} ticks to reach the target and as long to return. You get the report on arrival.`,
-    actionsPerTick: (used: N, max: N) => `Actions per tick: ${used} / ${max}`,
+    spyActionsPool: (available: N, capacity: N, rate: N) => `Spy actions: ${available} of ${capacity} ready, +${rate} per tick`,
     chance: (pct: string, tick: N) => `estimated success chance of the mission ${pct} (based on recon from tick ${tick}; not a chance of winning a battle)`,
     chanceUnknown: 'Success chance of the mission unknown – run reconnaissance first.',
     spyInfoLabel: 'What happens to the spies?',
@@ -1116,7 +1118,7 @@ export const en: Messages = {
     missionsDone: 'all done',
     stats: 'Launched',
     statsValue: (attacks: N, spy: N) => `${attacks} attacks, ${spy} spy missions`,
-    spyActions: 'Spy actions this tick',
+    spyActions: 'Spy actions in reserve',
     research: 'Research',
     researchActive: (name: string, level: N, ticks: N) => `Running: ${name} level ${level}, ${ticks} tick(s) left`,
     queues: 'Queues',
@@ -1231,6 +1233,14 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.52.0': {
+        title: 'Spy actions in reserve',
+        items: [
+          added('New research Rapid Deployment: each level adds 0.1 spy actions per tick; the fractions add up to whole actions.'),
+          added('New research Operations Reserve: unused spy actions are no longer simply lost – each level stores up to 5 of them, so you can send several missions at once later. Failed enemy spies also lose more ships against you.'),
+          changed('Espionage in the galaxy shows how many actions are ready, how many you can store and how many you get per tick.'),
+        ],
+      },
       '0.51.0': {
         title: 'Research up to level 10',
         items: [

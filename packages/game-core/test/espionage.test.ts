@@ -7,7 +7,6 @@ import {
   getAvailableSpies,
   getSabotageDamage,
   getSpyAgentTypes,
-  getSpyActionsPerTick,
   getSpyAttackPower,
   getSpyDefensePower,
   getSpyLosses,
@@ -16,6 +15,7 @@ import {
   getTheftAmount,
 } from '../src/espionage';
 import { REASONS } from '../src/reasons';
+import { getSpyActionsPerTick } from '../src/spyActions';
 import { createInitialState, updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
 import type { GameState, PlayerAction, RaceId, ShipCounts, SpyMission } from '../src/types';
@@ -293,7 +293,8 @@ describe('SPY – Flugzeit (Phase 49)', () => {
     const next = applyAction(s, spy('recon', 30));
     const a = next.empires[A]!;
     expect(a.ships).toEqual({ nyxariWhisperScout: 70 });
-    expect(a.spyActionsUsed).toBe(1);
+    // Nyxari: Vorrat 2, eine Mission verbraucht eine Aktion
+    expect(a.spyActions).toBe(s.empires[A]!.spyActions - 1);
     expect(a.stats.spyMissions).toBe(1);
     expect(a.fleets).toEqual([
       { id: s.nextFleetId, targetId: B, ships: { nyxariWhisperScout: 30 }, phase: 'outbound', ticksLeft: SPY_TRAVEL_TICKS, mission: 'recon' },

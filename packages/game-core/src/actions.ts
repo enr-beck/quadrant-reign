@@ -1,3 +1,4 @@
+import { getAvailableSpyActions, spendSpyAction } from './spyActions';
 import {
   BUILDINGS,
   RESEARCH,
@@ -6,7 +7,6 @@ import {
   SPY_MISSION_FACTORS,
   SPY_TRAVEL_TICKS,
 } from './constants';
-import { getSpyActionsPerTick } from './espionage';
 import { appendEvents } from './events';
 import {
   getAnnexCost,
@@ -172,7 +172,7 @@ function validateInContext(ctx: RuleContext, action: PlayerAction): ValidationRe
       if (!spies.ok) return spies;
       const allowed = checkSpyRules(ctx, action.targetId);
       if (!allowed.ok) return allowed;
-      if (empire.spyActionsUsed >= getSpyActionsPerTick(empire)) return fail(REASONS.NO_SPY_ACTIONS_LEFT);
+      if (getAvailableSpyActions(empire) < 1) return fail(REASONS.NO_SPY_ACTIONS_LEFT);
       return OK;
     }
     case 'PLACE_ORDER':
@@ -313,7 +313,7 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
           ...e.fleets,
           { id: fleetId, targetId: action.targetId, ships: spies, phase: 'outbound', ticksLeft: SPY_TRAVEL_TICKS, mission: action.mission },
         ],
-        spyActionsUsed: e.spyActionsUsed + 1,
+        spyActions: spendSpyAction(e),
         stats: { ...e.stats, spyMissions: e.stats.spyMissions + 1 },
         lastSpyTickByTarget: { ...e.lastSpyTickByTarget, [action.targetId]: state.tick },
       }));

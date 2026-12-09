@@ -40,7 +40,7 @@ function useEmpireDetail(admin: AdminApi, empireId: EmpireId): AdminEmpireDetail
 /** Alles aus dem Spielstand eines Imperiums und seine letzten Nachrichten im allgemeinen Chat (Phase 49). */
 export function AdminEmpireDetails({ admin, view, empireId, name }: { admin: AdminApi; view: AdminView; empireId: EmpireId; name: string }) {
   const i18n = useI18n();
-  const { m, fmt, fmtDateTime } = i18n;
+  const { m, fmt, fmtDateTime, fmtDecimal } = i18n;
   const t = m.adminDetail;
   const detail = useEmpireDetail(admin, empireId);
   const names = { empires: Object.fromEntries(view.empires.map((e) => [e.id, { name: e.name }])) };
@@ -88,7 +88,7 @@ export function AdminEmpireDetails({ admin, view, empireId, name }: { admin: Adm
               </td>
             </tr>
             <tr><th>{t.stats}</th><td>{t.statsValue(fmt(e.stats.attacks), fmt(e.stats.spyMissions))}</td></tr>
-            <tr><th>{t.spyActions}</th><td>{fmt(e.spyActionsUsed)}</td></tr>
+            <tr><th>{t.spyActions}</th><td>{fmtDecimal(e.spyActions)}</td></tr>
           </tbody>
         </table>
       </Panel>

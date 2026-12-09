@@ -32,7 +32,7 @@ export interface HelpValues {
   annexBase: N; annexPerQuadrant: N; buildTicks: N;
   tier1Cost: N; tier1Ticks: N; tier2Cost: N; tier2Ticks: N; tier3Cost: N; tier3Ticks: N; researchGrowth: N;
   travelTicks: N; conquestRate: N; conquestCap: N; minQuadrants: N;
-  spyActions: N; newbieTicks: N; corridorMin: N; /** leer = nach oben offen */ corridorMax: N; cooldown: N; revengeTicks: N; siegeWindow: N; siegeYellow: N; siegeRed: N; sizeDouble: N; baseDefense: N; spyTravel: N;
+  spyActions: N; rapidActions: N; reserveActions: N; reserveLosses: N; newbieTicks: N; corridorMin: N; /** leer = nach oben offen */ corridorMax: N; cooldown: N; revengeTicks: N; siegeWindow: N; siegeYellow: N; siegeRed: N; sizeDouble: N; baseDefense: N; spyTravel: N;
   lateShare: N; lateProtectionShare: N; lateMaxProtection: N;
   tutorialCount: N; missionCount: N;
   marketBase: N; marketFee: N; marketBand: N; marketMaxOrders: N; marketMinOrder: N; marketLifetime: N; marketReference: N;
@@ -162,6 +162,8 @@ export const de = {
     cloakingFields: { name: 'Tarnfelder', effect: (v: N) => `+${v} Spionageangriff pro Stufe` },
     defenseGrid: { name: 'Abwehrnetz', effect: (v: N) => `+${v} Spionageabwehr pro Stufe` },
     traceAnalysis: { name: 'Spurenanalyse', effect: (v: N) => `+${v} Chance pro Stufe, den Auftraggeber erfolgreicher Spionage zu erkennen` },
+    rapidDeployment: { name: 'Schnelle Einsatzplanung', effect: (v: N) => `+${v} Spionageaktionen pro Tick und Stufe` },
+    operationsReserve: { name: 'Einsatzreserve', effect: (v: N) => `+${v} gespeicherte Spionageaktionen pro Stufe, höhere Verluste feindlicher Spione` },
     hyperdrive: { name: 'Hyperraumantrieb', effect: (v: N) => `−${v} Tick Flugzeit je Richtung pro Stufe` },
     colonialAdministration: { name: 'Kolonialverwaltung', effect: (v: N) => `−${v} Quadrantenkosten pro Stufe` },
   } satisfies Record<ResearchId, { name: string; effect: (v: N) => string }>,
@@ -662,7 +664,7 @@ export const de = {
         body: (v: HelpValues) => [
           'Aufklärung zeigt Ressourcen, Einrichtungen, Schiffe und Forschung des Ziels. Ressourcenraub stiehlt einen Teil der Credits und des Titaniums. Sabotage zerstört Kampfschiffe.',
           'Die Erfolgschance hängt von deinem Spionageangriff gegen die Spionageabwehr des Ziels ab. Raub und Sabotage sind schwerer als Aufklärung. Bei Misserfolg gehen mehr Spione verloren, und das Ziel erfährt, wer es war und wie viele Spione je Typ geschickt und getötet wurden. Erfolgreicher Raub und erfolgreiche Sabotage bleiben anonym, erfolgreiche Aufklärung unbemerkt – außer die Forschung Spurenanalyse des Ziels erkennt den Auftraggeber.',
-          `Du hast ${v.spyActions} Spionageaktion(en) pro Tick, manche Rassen eine mehr. Für jede Mission wählst du, wie viele deiner Spionageschiffe mit Spionageangriff mitfliegen, auch mehrere Typen zusammen; ihr Spionageangriff zählt zusammen, Verluste treffen die Typen anteilig.`,
+          `Du bekommst ${v.spyActions} Spionageaktion(en) pro Tick, manche Rassen eine mehr; jede Mission verbraucht eine. Nicht genutzte Aktionen verfallen, außer die Forschung Einsatzreserve schafft Platz: je Stufe ${v.reserveActions} gespeicherte Aktionen, dazu verlieren fehlgeschlagene feindliche Spione je Stufe ${v.reserveLosses} mehr. Schnelle Einsatzplanung bringt je Stufe ${v.rapidActions} Aktionen pro Tick dazu; Bruchteile sammeln sich zu ganzen Aktionen. Für jede Mission wählst du, wie viele deiner Spionageschiffe mit Spionageangriff mitfliegen, auch mehrere Typen zusammen; ihr Spionageangriff zählt zusammen, Verluste treffen die Typen anteilig.`,
           `Spione brauchen ${v.spyTravel} Ticks bis zum Ziel. Erst bei Ankunft wird die Mission ausgeführt: Dann bekommst du den Bericht und bei einem Raub die Beute. Die Überlebenden fliegen ebenso lange zurück. Solange sie unterwegs sind, fehlen sie daheim bei der Spionageabwehr. Deine Missionen stehen bei den Flottenbewegungen; das Ziel bemerkt die Spione erst bei ihrer Ankunft.`,
         ],
       },
@@ -999,7 +1001,7 @@ export const de = {
     spyPower: 'Spionageangriff:',
     startMission: 'Mission starten',
     spyTravel: (ticks: N) => `Die Spione brauchen ${ticks} Ticks bis zum Ziel und ebenso lange zurück. Den Bericht bekommst du bei Ankunft.`,
-    actionsPerTick: (used: N, max: N) => `Aktionen pro Tick: ${used} / ${max}`,
+    spyActionsPool: (available: N, capacity: N, rate: N) => `Spionageaktionen: ${available} von ${capacity} bereit, +${rate} je Tick`,
     chance: (pct: string, tick: N) => `geschätzte Erfolgschance der Mission ${pct} (laut Aufklärung von Tick ${tick}; keine Siegchance im Kampf)`,
     chanceUnknown: 'Erfolgschance der Mission unbekannt – zuerst aufklären.',
     spyInfoLabel: 'Was passiert mit den Spionen?',
@@ -1154,7 +1156,7 @@ export const de = {
     missionsDone: 'alle erledigt',
     stats: 'Gestartet',
     statsValue: (attacks: N, spy: N) => `${attacks} Angriffe, ${spy} Spionagemissionen`,
-    spyActions: 'Spionageaktionen in diesem Tick',
+    spyActions: 'Spionageaktionen im Vorrat',
     research: 'Forschung',
     researchActive: (name: string, level: N, ticks: N) => `Läuft: ${name} Stufe ${level}, noch ${ticks} Tick(s)`,
     queues: 'Warteschlangen',
@@ -1269,6 +1271,14 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.52.0': {
+        title: 'Spionageaktionen auf Vorrat',
+        items: [
+          added('Neue Forschung Schnelle Einsatzplanung: Jede Stufe bringt 0,1 Spionageaktionen pro Tick dazu; die Bruchteile sammeln sich zu ganzen Aktionen.'),
+          added('Neue Forschung Einsatzreserve: Nicht genutzte Spionageaktionen verfallen nicht mehr ganz – jede Stufe speichert bis zu 5 davon, sodass du später mehrere Missionen auf einmal schicken kannst. Außerdem verlieren gescheiterte feindliche Spione bei dir mehr Schiffe.'),
+          changed('Die Spionage in der Galaxie zeigt, wie viele Aktionen bereitstehen, wie viele du speichern kannst und wie viele pro Tick dazukommen.'),
+        ],
+      },
       '0.51.0': {
         title: 'Forschung bis Stufe 10',
         items: [

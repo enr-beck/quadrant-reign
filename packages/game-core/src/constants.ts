@@ -23,7 +23,7 @@ import type {
   SpyMission,
 } from './types';
 
-export const STATE_VERSION = 15;
+export const STATE_VERSION = 16;
 
 /** Standard-Bauzeit in Ticks für jede Einrichtung, jedes Schiff und jeden Quadrantenkauf (Phase 31). */
 export const STANDARD_BUILD_TICKS = 20;
@@ -360,6 +360,12 @@ export const RESEARCH: Readonly<Record<ResearchId, ResearchDef>> = {
   // Ebene 3
   // Phase 51, nach der Vorlage: Chance je Stufe, den Auftraggeber erfolgreicher Spionage zu erkennen
   traceAnalysis: { id: 'traceAnalysis', tier: 3, effectPerLevel: 0.1, maxLevel: 10, requires: [req('defenseGrid', 2)] },
+  // Phase 52, nach der Vorlage: +0,1 Spionageaktionen je Tick und Stufe
+  rapidDeployment: { id: 'rapidDeployment', tier: 3, effectPerLevel: 0.1, maxLevel: 10, requires: [req('cloakingFields', 2)] },
+  // Phase 52, nach der Vorlage: +5 Aktionen Obergrenze des Vorrats je Stufe (dazu OPERATIONS_RESERVE_ENEMY_SPY_LOSSES)
+  operationsReserve: {
+    id: 'operationsReserve', tier: 3, effectPerLevel: 5, maxLevel: 10, requires: [req('cloakingFields', 3), req('defenseGrid', 2)],
+  },
   hyperdrive: { id: 'hyperdrive', tier: 3, effectPerLevel: 1, maxLevel: 10, requires: [req('modularShipyards', 3)] },
   colonialAdministration: {
     id: 'colonialAdministration', tier: 3, effectPerLevel: 0.025, maxLevel: 10, requires: [req('economicDevelopment', 3)],
@@ -428,6 +434,8 @@ export const MIN_EMPIRE_QUADRANTS = 10;
 // ---------------------------------------------------------------------------
 
 export const BASE_SPY_ACTIONS_PER_TICK = 1;
+/** Einsatzreserve (Phase 52): fehlgeschlagene feindliche Spione verlieren je Stufe diesen Anteil mehr. */
+export const OPERATIONS_RESERVE_ENEMY_SPY_LOSSES = 0.02;
 /** Spionageabwehr pro Quadrant, auch ohne eigene Spionageschiffe. */
 export const SPY_BASE_DEFENSE_PER_QUADRANT = 0.5;
 export const SPY_MIN_SUCCESS_CHANCE = 0.05;

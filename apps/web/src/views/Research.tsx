@@ -17,7 +17,14 @@ import { useI18n } from '../i18n/I18nContext';
 import type { I18n } from '../i18n/i18n';
 
 /** Prozentwerte als Prozent, absolute Werte (Ticks, Kapazität) als Zahl. */
-const ABSOLUTE_EFFECT: ReadonlySet<ResearchId> = new Set(['modularShipyards', 'extendedCapacity', 'dockExtension', 'hyperdrive']);
+const ABSOLUTE_EFFECT: ReadonlySet<ResearchId> = new Set([
+  'modularShipyards',
+  'extendedCapacity',
+  'dockExtension',
+  'hyperdrive',
+  'rapidDeployment',
+  'operationsReserve',
+]);
 
 const TIERS = Object.keys(RESEARCH_TIERS).map(Number) as ResearchTier[];
 
@@ -27,9 +34,9 @@ const TIER_SAMPLE = Object.fromEntries(TIERS.map((tier) => [tier, RESEARCH_IDS.f
   ResearchId
 >;
 
-function effectText({ m, fmt, fmtPct }: I18n, id: ResearchId): string {
+function effectText({ m, fmtDecimal, fmtPct }: I18n, id: ResearchId): string {
   const v = RESEARCH[id].effectPerLevel;
-  return m.research[id].effect(ABSOLUTE_EFFECT.has(id) ? fmt(v) : fmtPct(v));
+  return m.research[id].effect(ABSOLUTE_EFFECT.has(id) ? fmtDecimal(v) : fmtPct(v));
 }
 
 export function Research({ game }: { game: GameApi }) {

@@ -5,7 +5,7 @@
  */
 import {
   RESEARCH,
-  BASE_SPY_ACTIONS_PER_TICK,
+  OPERATIONS_RESERVE_ENEMY_SPY_LOSSES,
   RACES,
   SABOTAGE_MAX_SHIPS_PER_SPY,
   SABOTAGE_RATE,
@@ -75,9 +75,6 @@ export function countSpies(spies: ShipCounts): number {
   return total;
 }
 
-export function getSpyActionsPerTick(empire: Empire): number {
-  return BASE_SPY_ACTIONS_PER_TICK + RACES[empire.race].modifiers.extraSpyActionsPerTick;
-}
 
 /** Spionageangriff einer Mission: Spionageangriff aller geschickten Schiffe mit Rassen-, Forschungs- und Missionsfaktor. */
 export function getSpyAttackPower(empire: Empire, spies: ShipCounts, mission: SpyMission): number {
@@ -109,7 +106,12 @@ export function getSpySuccessChance(attackPower: number, defensePower: number): 
  */
 export function getSpyLosses(empire: Empire, spies: number, success: boolean, target?: Empire): number {
   const base = success ? SPY_LOSS_RATE_ON_SUCCESS : SPY_LOSS_RATE_ON_FAILURE;
-  const targetFactor = !success && target ? 1 + RACES[target.race].modifiers.enemySpyLosses : 1;
+  // Ziel: Rassenbonus × Einsatzreserve (Phase 52)
+  const targetFactor =
+    !success && target
+      ? (1 + RACES[target.race].modifiers.enemySpyLosses) *
+        (1 + OPERATIONS_RESERVE_ENEMY_SPY_LOSSES * target.research.operationsReserve)
+      : 1;
   const rate = clamp(base * (1 + RACES[empire.race].modifiers.spyLosses) * targetFactor, 0, 1);
   // Misserfolg rundet auf: auch kleine gescheiterte Missionen kosten mindestens einen Spion.
   return Math.min(spies, success ? roundSafe(spies * rate) : ceilSafe(spies * rate));

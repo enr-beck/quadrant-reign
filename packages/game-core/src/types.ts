@@ -38,6 +38,8 @@ export type ResearchId =
   | 'cloakingFields'
   | 'defenseGrid'
   | 'traceAnalysis'
+  | 'rapidDeployment'
+  | 'operationsReserve'
   | 'hyperdrive'
   | 'colonialAdministration';
 
@@ -335,7 +337,8 @@ export interface Empire {
   /** Racherecht gegen Angreifer: gilt, solange state.tick < Wert (je Angreifer-ID) */
   revengeUntilByTarget: Partial<Record<EmpireId, number>>;
   /** In diesem Tick bereits verbrauchte Spionageaktionen */
-  spyActionsUsed: number;
+  /** Vorrat an Spionageaktionen (Phase 52, Bruchteile möglich); jede Mission verbraucht eine ganze Aktion */
+  spyActions: number;
   /** Index des aktuellen Auftrags in MISSIONS; alle davor sind erledigt (= MISSIONS.length: alle erledigt) */
   missionIndex: number;
   /** Zähler für Aufträge, die sich nicht aus dem Bestand ablesen lassen */
@@ -468,7 +471,7 @@ export interface MarketView {
 }
 
 export interface GameState {
-  version: 15;
+  version: 16;
   tick: number;
   rng: RngState;
   empires: Record<EmpireId, Empire>;

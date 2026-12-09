@@ -1,3 +1,4 @@
+import { getSpyActionCapacity } from './spyActions';
 import {
   AI_EMPIRE_NAMES,
   LATE_JOIN_CREDITS_PER_QUADRANT,
@@ -59,7 +60,8 @@ export function createEmpire(id: EmpireId, setup: PlayerSetup): Empire {
     lastSpyTickByTarget: {},
     revengeUntilByTarget: {},
     lostDefenseTicks: [],
-    spyActionsUsed: 0,
+    // Neue Imperien starten mit vollem Vorrat (ohne Forschung = Aktionen je Tick)
+    spyActions: getSpyActionCapacity({ race: setup.race, research }),
     missionIndex: 0,
     stats: { spyMissions: 0, attacks: 0 },
     // Der erste Messpunkt braucht den Platz unter allen Imperien; ihn setzen createInitialState und addEmpire.
@@ -204,6 +206,7 @@ export function migrateState(state: { version?: unknown; empires?: unknown }): G
   if (state.version === 12) return migrateState(migrateFrom12(state));
   if (state.version === 13) return migrateState(migrateFrom13(state));
   if (state.version === 14) return migrateState(migrateFrom14(state));
+  if (state.version === 15) return migrateState(migrateFrom15(state));
   return null;
 }
 
@@ -242,4 +245,16 @@ function migrateFrom14(state: object): object {
     empires[id] = { ...empire, research: { ...empire.research, dockExtension: 0, traceAnalysis: 0 } };
   }
   return { ...old, version: 15, empires };
+}
+
+/** Phase 52: Vorrat an Spionageaktionen statt verbrauchter Aktionen; neue Forschungen mit Stufe 0. */
+function migrateFrom15(state: object): object {
+  const old = state as { empires: Record<EmpireId, Omit<Empire, 'spyActions'> & { spyActionsUsed?: number }> };
+  const empires: Record<EmpireId, Empire> = {};
+  for (const [id, { spyActionsUsed = 0, ...empire }] of Object.entries(old.empires)) {
+    const research = { ...empire.research, rapidDeployment: 0, operationsReserve: 0 };
+    const capacity = getSpyActionCapacity({ race: empire.race, research });
+    empires[id] = { ...empire, research, spyActions: Math.max(0, capacity - spyActionsUsed) };
+  }
+  return { ...old, version: 16, empires };
 }
