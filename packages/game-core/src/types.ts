@@ -826,11 +826,21 @@ export interface HostileFilter {
 // ---------------------------------------------------------------------------
 
 /** Verhaltensprofil eines KI-Imperiums (Werte in constants.ts). */
+/** Schritt eines KI-Forschungsplans: Forschung bis zu dieser Stufe. */
+export type ResearchStep = readonly [research: ResearchId, level: number];
+
 export interface AiProfile {
   /** Angestrebter Anteil je Gebäudetyp an allen Quadranten (Summe ≤ 1) */
   buildingMix: Record<BuildingId, number>;
-  /** Reihenfolge, in der geforscht wird (zyklisch) */
-  researchPriority: ResearchId[];
+  /**
+   * Forschungsplan (Phase 50): Schritte „Forschung auf Stufe X“, abgearbeitet in dieser Reihenfolge. Forschungen ohne
+   * Schritt erforscht die KI nie; die höchste Stufe je Forschung im Plan begrenzt auch die Amortisations-Forschung.
+   */
+  researchPlan: readonly ResearchStep[];
+  /** Wirtschaftsforschung, die sich innerhalb so vieler Ticks bezahlt macht, zieht die KI dem Plan vor (0 = nie) */
+  researchPaybackTicks: number;
+  /** Die KI spart auf die nächste Forschung, sobald sie höchstens so viele Ticks an Credits-Einnahmen kostet */
+  researchSavingTicks: number;
   /** Credits, die die KI nie ausgibt (Notreserve) */
   reserveCredits: number;
   /** Angestrebte Angriffskraft der Kampfflotte pro Quadrant; darunter rüstet die KI auf */

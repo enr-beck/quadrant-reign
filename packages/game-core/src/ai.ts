@@ -25,7 +25,6 @@ import {
   AI_TARGET_FACTOR_MIN,
   AI_TARGET_PRICE_ELASTICITY,
   AI_PROFILES,
-  AI_RESEARCH_SAVING_TICKS,
   AI_SPY_MISSION_THRESHOLDS,
   AI_SPY_RECON_MARGIN_SHARE,
   AI_SPY_SHARE_PER_MISSION,
@@ -38,8 +37,11 @@ import {
   MARKET_BASE_PRICE,
   MARKET_FEE,
   MARKET_MIN_ORDER_TITANIUM,
+  MINE_TITANIUM_PER_TICK,
+  RESEARCH,
   SHIP_TYPE_IDS,
   SHIPS,
+  SPACEPORT_CREDITS_PER_TICK,
 } from './constants';
 import { getSpyShipType } from './espionage';
 import { ceilSafe, floorSafe } from './math';
@@ -60,7 +62,7 @@ import {
 import { checkCanAttack, checkCanSpy, hasRevengeRight } from './protection';
 import { getPriceBand, planOrder, sortOrders } from './market';
 import { REASONS } from './reasons';
-import { getResearchCost, isResearchAvailable } from './research';
+import { getResearchCost, getResearchDuration, isResearchAvailable } from './research';
 import { nextFloat } from './rng';
 import { getSortedEmpireIds } from './state';
 import type {
@@ -100,6 +102,17 @@ function empireOf(state: GameState, id: EmpireId): Empire {
 
 function spendable(empire: Empire, profile: AiProfile): number {
   return Math.max(0, empire.resources.credits - profile.reserveCredits);
+}
+
+/**
+ * Credits für Ausbau, Schiffe und Expansion: verfügbare Credits ohne die Kosten der nächsten Forschung, solange die KI
+ * darauf spart (isSavingForResearch). Forschung geht so allem anderen vor, sobald sie im Verhältnis zu den Einnahmen
+ * bezahlbar ist – sie ist durch ihre Dauer begrenzt, jeder Tick ohne laufende Forschung ist verloren (Phase 50).
+ */
+function spendableAfterResearch(state: GameState, empire: Empire, profile: AiProfile): number {
+  const price = state.market.referencePrice;
+  const next = isSavingForResearch(empire, profile, price) ? chooseResearch(empire, profile, price) : null;
+  return Math.max(0, spendable(empire, profile) - (next ? getResearchCost(empire, next) : 0));
 }
 
 /**
@@ -272,7 +285,7 @@ export function aiBuild(state: GameState, id: EmpireId, profile: AiProfile): Gam
 
     const building = best;
     const action = { type: 'BUILD', empireId: id, building, count: 1 } as const;
-    const count = affordableCount(s, action, ceilSafe(bestDeficit), spendable(e, profile), (n) => getBuildingCost(e, building, n).credits);
+    const count = affordableCount(s, action, ceilSafe(bestDeficit), spendableAfterResearch(s, e, profile), (n) => getBuildingCost(e, building, n).credits);
     if (count <= 0) break;
     s = applyAction(s, { ...action, count });
   }
@@ -283,8 +296,8 @@ export function aiBuild(state: GameState, id: EmpireId, profile: AiProfile): Gam
  * Annektiert neue Quadranten, sobald kaum noch freie übrig sind – auch während noch gebaut wird.
  * Laufende Käufe zählen als frei, damit die KI während der Wartezeit nicht immer weiter kauft.
  * Ausgegeben wird höchstens annexBudgetShare der verfügbaren Credits, und pro Zug wächst das
- * Imperium um höchstens AI_ANNEX_MAX_GROWTH_PER_TURN. Spart die KI gerade auf eine Forschung
- * (siehe researchSavings), bleiben deren Kosten unangetastet.
+ * Imperium um höchstens AI_ANNEX_MAX_GROWTH_PER_TURN. Spart die KI gerade auf eine Forschung,
+ * bleiben deren Kosten unangetastet (spendableAfterResearch).
  */
 export function aiAnnex(state: GameState, id: EmpireId, profile: AiProfile): GameState {
   const e = empireOf(state, id);
@@ -292,9 +305,7 @@ export function aiAnnex(state: GameState, id: EmpireId, profile: AiProfile): Gam
   if (getFreeQuadrants(e) + pending >= (e.quadrants + pending) * AI_ANNEX_FREE_SHARE) return state;
   const action = { type: 'ANNEX_QUADRANTS', empireId: id, count: 1 } as const;
   const limit = Math.max(1, floorSafe(e.quadrants * AI_ANNEX_MAX_GROWTH_PER_TURN));
-  const next = chooseResearch(e, profile);
-  const researchSavings = next && isSavingForResearch(e, profile) ? getResearchCost(e, next) : 0;
-  const budget = Math.max(0, spendable(e, profile) - researchSavings) * profile.annexBudgetShare;
+  const budget = spendableAfterResearch(state, e, profile) * profile.annexBudgetShare;
   const count = affordableCount(state, action, limit, budget, (n) => getAnnexCost(e, n));
   return count > 0 ? applyAction(state, { ...action, count }) : state;
 }
@@ -373,32 +384,77 @@ export function aiTrade(state: GameState, id: EmpireId, profile: AiProfile): Gam
 
 /**
  * Die KI spart auf ihre nächste Forschung, wenn keine läuft und deren Kosten höchstens
- * AI_RESEARCH_SAVING_TICKS Ticks an Credits-Einnahmen entsprechen. Ist Forschung im Verhältnis
+ * researchSavingTicks (Profil) Ticks an Credits-Einnahmen entsprechen. Ist Forschung im Verhältnis
  * zu den Einnahmen teuer, geht Expansion vor.
  */
-export function isSavingForResearch(empire: Empire, profile: AiProfile): boolean {
+export function isSavingForResearch(
+  empire: Empire,
+  profile: AiProfile,
+  titaniumPrice: number = getTitaniumBreakEvenPrice(empire),
+): boolean {
   if (empire.activeResearch) return false;
-  const next = chooseResearch(empire, profile);
-  return next !== null && getResearchCost(empire, next) <= getCreditsPerTick(empire) * AI_RESEARCH_SAVING_TICKS;
+  const next = chooseResearch(empire, profile, titaniumPrice);
+  return next !== null && getResearchCost(empire, next) <= getCreditsPerTick(empire) * profile.researchSavingTicks;
+}
+
+/** Forschungen, deren Ertrag die KI über die Amortisation bewertet (Phase 50). */
+export const AI_PAYBACK_RESEARCH: readonly ResearchId[] = ['economicDevelopment', 'deepDrilling'];
+
+/** Höchste Stufe, die der Forschungsplan des Profils für diese Forschung vorsieht (0 = nicht im Plan). */
+export function aiResearchTarget(profile: AiProfile, research: ResearchId): number {
+  return profile.researchPlan.reduce((max, [r, level]) => (r === research ? Math.max(max, level) : max), 0);
 }
 
 /**
- * Wählt unter den freigeschalteten Forschungen unterhalb der Höchststufe die mit dem niedrigsten
- * Level (bei Gleichstand nach Profil-Priorität); null, wenn keine mehr möglich ist.
+ * Ticks, bis sich die nächste Stufe einer Wirtschaftsforschung bezahlt macht: Forschungsdauer + Kosten /
+ * Mehrertrag je Tick. Mehrertrag = Raumhäfen bzw. Minen × Grundertrag × Bonus je Stufe; Titanium zählt zum
+ * übergebenen Preis. Infinity für andere Forschungen oder ohne Ertrag.
  */
-export function chooseResearch(empire: Empire, profile: AiProfile): ResearchId | null {
+export function aiResearchPaybackTicks(empire: Empire, research: ResearchId, titaniumPrice: number): number {
+  const effect = RESEARCH[research].effectPerLevel;
+  const gainPerTick =
+    research === 'economicDevelopment'
+      ? empire.buildings.spaceport * SPACEPORT_CREDITS_PER_TICK * effect
+      : research === 'deepDrilling'
+        ? empire.buildings.titaniumMine * MINE_TITANIUM_PER_TICK * effect * titaniumPrice
+        : 0;
+  if (gainPerTick <= 0) return Infinity;
+  return getResearchDuration(empire, research) + getResearchCost(empire, research) / gainPerTick;
+}
+
+/**
+ * Nächste Forschung der KI (Phase 50):
+ * 1. Wirtschaftsforschung (AI_PAYBACK_RESEARCH), die sich innerhalb von researchPaybackTicks bezahlt macht – die
+ *    mit der kürzesten Amortisation, höchstens bis zur Stufe, die der Plan für sie vorsieht.
+ * 2. Sonst der erste Schritt des Forschungsplans, der freigeschaltet und noch nicht erreicht ist.
+ * null, wenn der Plan erfüllt ist (Forschungen außerhalb des Plans erforscht die KI nie).
+ */
+export function chooseResearch(
+  empire: Empire,
+  profile: AiProfile,
+  titaniumPrice: number = getTitaniumBreakEvenPrice(empire),
+): ResearchId | null {
   let best: ResearchId | null = null;
-  for (const r of profile.researchPriority) {
-    if (!isResearchAvailable(empire, r)) continue;
-    if (best === null || empire.research[r] < empire.research[best]) best = r;
+  let bestPayback = profile.researchPaybackTicks;
+  for (const r of AI_PAYBACK_RESEARCH) {
+    if (!isResearchAvailable(empire, r) || empire.research[r] >= aiResearchTarget(profile, r)) continue;
+    const payback = aiResearchPaybackTicks(empire, r, titaniumPrice);
+    if (payback <= bestPayback) {
+      best = r;
+      bestPayback = payback;
+    }
   }
-  return best;
+  if (best) return best;
+  for (const [r, level] of profile.researchPlan) {
+    if (empire.research[r] < level && isResearchAvailable(empire, r)) return r;
+  }
+  return null;
 }
 
 export function aiResearch(state: GameState, id: EmpireId, profile: AiProfile): GameState {
   const e = empireOf(state, id);
   if (e.activeResearch) return state;
-  const research = chooseResearch(e, profile);
+  const research = chooseResearch(e, profile, state.market.referencePrice);
   if (!research || spendable(e, profile) < getResearchCost(e, research)) return state;
   return tryApply(state, { type: 'START_RESEARCH', empireId: id, research });
 }
@@ -428,7 +484,7 @@ export function aiBuildShips(state: GameState, id: EmpireId, profile: AiProfile)
   const spyTarget = floorSafe(e.quadrants * profile.spiesPerQuadrant);
   const spyDeficit = spyTarget - (e.ships[spyType] ?? 0) - spiesQueued;
   if (spyDeficit > 0) {
-    s = buyShips(s, id, spyType, spendable(e, profile) * profile.shipBudgetShare, spyDeficit);
+    s = buyShips(s, id, spyType, spendableAfterResearch(s, e, profile) * profile.shipBudgetShare, spyDeficit);
     e = empireOf(s, id);
   }
 
@@ -438,7 +494,7 @@ export function aiBuildShips(state: GameState, id: EmpireId, profile: AiProfile)
   else if (shipDefensePower(e) < targetPower) stat = 'defense';
   else return s;
 
-  const budget = spendable(e, profile) * profile.shipBudgetShare;
+  const budget = spendableAfterResearch(s, e, profile) * profile.shipBudgetShare;
   for (const shipType of combatShipsByStrength(e, stat)) {
     const unit = getShipCost(e, shipType, 1);
     if (unit.credits <= budget && unit.titanium <= e.resources.titanium) {
@@ -571,15 +627,16 @@ export function aiAttack(state: GameState, id: EmpireId, profile: AiProfile): Ga
 // ---------------------------------------------------------------------------
 
 /**
- * Ein vollständiger KI-Zug für ein Imperium. Reihenfolge: Ausbau → Handel → Forschung → Schiffe → Expansion
- * → Spionage → Angriff. Expansion kommt nach Forschung und Flotte, damit sie nicht alles aufbraucht.
+ * Ein vollständiger KI-Zug für ein Imperium. Reihenfolge: Forschung → Ausbau → Handel → Schiffe → Expansion
+ * → Spionage → Angriff. Forschung kommt zuerst, weil sie nur durch ihre Dauer begrenzt ist (Phase 50); Expansion
+ * kommt nach Flotte, damit sie nicht alles aufbraucht.
  */
 export function runAiTurn(state: GameState, id: EmpireId): GameState {
   const profile = AI_PROFILES[empireOf(state, id).race];
   let s = state;
+  s = aiResearch(s, id, profile);
   s = aiBuild(s, id, profile);
   s = aiTrade(s, id, profile);
-  s = aiResearch(s, id, profile);
   s = aiBuildShips(s, id, profile);
   s = aiAnnex(s, id, profile);
   s = aiSpy(s, id, profile);

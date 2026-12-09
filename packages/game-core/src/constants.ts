@@ -14,6 +14,7 @@ import type {
   ResearchDef,
   ResearchId,
   ResearchRequirement,
+  ResearchStep,
   ResearchTier,
   ResearchTierDef,
   ShipDef,
@@ -553,8 +554,6 @@ export const SCORE_PER_SHIP_POINT = 0.25;
 export const AI_ANNEX_FREE_SHARE = 0.2;
 /** Höchstens so viele neue Quadranten pro Zug, als Anteil der eigenen Quadranten. */
 export const AI_ANNEX_MAX_GROWTH_PER_TURN = 0.1;
-/** Die KI spart auf Forschung, sobald sie höchstens so viele Ticks an Credits-Einnahmen kostet. */
-export const AI_RESEARCH_SAVING_TICKS = 10;
 /** Höchstens so viele Bauaufträge (je einer pro Gebäudetyp) pro Zug. */
 export const AI_MAX_BUILD_ORDERS_PER_TURN = 5;
 /**
@@ -629,21 +628,24 @@ export const AI_SPY_TARGET_COOLDOWN_TICKS = 24;
 /** Wahrscheinlichkeitsgrenzen für die Missionswahl der KI: < recon → Aufklärung, < theft → Raub, sonst Sabotage. */
 export const AI_SPY_MISSION_THRESHOLDS = { recon: 0.4, theft: 0.8 } as const;
 
+/**
+ * Forschungsplan der KI (Phase 50): erst die eigenen Schritte, danach alle Forschungen bis zur Höchststufe – zuerst
+ * die in `finish` genannten in dieser Reihenfolge, der Rest in Baumreihenfolge. So bestimmt der Plan die Reihenfolge,
+ * und in langen Partien forscht die KI trotzdem alles aus.
+ */
+function researchPlan(steps: readonly ResearchStep[], finish: readonly ResearchId[]): ResearchStep[] {
+  const order = [...finish, ...RESEARCH_IDS.filter((r) => !finish.includes(r))];
+  return [...steps, ...order.map((r): ResearchStep => [r, RESEARCH[r].maxLevel])];
+}
+
 const BASE_AI_PROFILE: AiProfile = {
   buildingMix: { spaceport: 0.25, titaniumMine: 0.25, dock: 0.1, scoutStation: 0.1, constructionHall: 0.15, naniteFactory: 0.08, resourceBunker: 0.03, undergroundHangar: 0.04 },
-  researchPriority: [
-    'economicDevelopment',
-    'weaponTech',
-    'defenseBelt',
-    'deepDrilling',
-    'colonialAdministration',
-    'extendedCapacity',
-    'reinforcedShields',
-    'modularShipyards',
-    'defenseGrid',
-    'cloakingFields',
-    'hyperdrive',
-  ],
+  researchPlan: researchPlan(
+    [['economicDevelopment', 3], ['weaponTech', 2], ['defenseBelt', 2], ['deepDrilling', 2], ['colonialAdministration', 2], ['weaponTech', 4], ['defenseBelt', 4], ['extendedCapacity', 2], ['reinforcedShields', 2]],
+    ['economicDevelopment', 'weaponTech', 'defenseBelt', 'deepDrilling', 'colonialAdministration', 'extendedCapacity', 'reinforcedShields', 'modularShipyards', 'defenseGrid', 'cloakingFields', 'hyperdrive'],
+  ),
+  researchPaybackTicks: 80,
+  researchSavingTicks: 10,
   reserveCredits: 5_000,
   fleetPowerPerQuadrant: 10,
   spiesPerQuadrant: 0.2,
@@ -656,14 +658,35 @@ const BASE_AI_PROFILE: AiProfile = {
 };
 
 export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
-  terran: BASE_AI_PROFILE,
+  terran: {
+    ...BASE_AI_PROFILE,
+    researchPlan: researchPlan(
+      [
+        ['economicDevelopment', 3], ['defenseBelt', 2], ['deepDrilling', 2], ['colonialAdministration', 2],
+        ['defenseBelt', 4], ['extendedCapacity', 3], ['weaponTech', 3], ['reinforcedShields', 2],
+        ['economicDevelopment', 6], ['colonialAdministration', 5], ['defenseBelt', 7],
+        ['extendedCapacity', 6], ['weaponTech', 6],
+      ],
+      [
+        'economicDevelopment', 'defenseBelt', 'extendedCapacity', 'weaponTech', 'deepDrilling',
+        'reinforcedShields', 'defenseGrid', 'modularShipyards', 'cloakingFields', 'hyperdrive',
+      ],
+    ),
+  },
   drakonid: {
     ...BASE_AI_PROFILE,
     buildingMix: { spaceport: 0.25, titaniumMine: 0.25, dock: 0.1, scoutStation: 0.15, constructionHall: 0.1, naniteFactory: 0.08, resourceBunker: 0.03, undergroundHangar: 0.04 },
-    researchPriority: [
-      'weaponTech', 'economicDevelopment', 'reinforcedShields', 'defenseBelt', 'deepDrilling',
-      'hyperdrive', 'modularShipyards', 'extendedCapacity', 'colonialAdministration', 'defenseGrid', 'cloakingFields',
-    ],
+    researchPlan: researchPlan(
+      [
+        ['weaponTech', 3], ['economicDevelopment', 2], ['defenseBelt', 2], ['reinforcedShields', 2],
+        ['weaponTech', 5], ['deepDrilling', 2], ['modularShipyards', 3], ['hyperdrive', 1],
+        ['economicDevelopment', 4], ['reinforcedShields', 4], ['weaponTech', 7], ['hyperdrive', 2],
+      ],
+      [
+        'weaponTech', 'reinforcedShields', 'economicDevelopment', 'deepDrilling', 'defenseBelt',
+        'modularShipyards', 'colonialAdministration', 'extendedCapacity', 'defenseGrid', 'cloakingFields',
+      ],
+    ),
     fleetPowerPerQuadrant: 16,
     spiesPerQuadrant: 0.05,
     shipBudgetShare: 0.5,
@@ -672,10 +695,19 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
   },
   nyxari: {
     ...BASE_AI_PROFILE,
-    researchPriority: [
-      'economicDevelopment', 'weaponTech', 'cloakingFields', 'defenseBelt', 'defenseGrid', 'deepDrilling',
-      'colonialAdministration', 'extendedCapacity', 'reinforcedShields', 'modularShipyards', 'hyperdrive',
-    ],
+    researchPlan: researchPlan(
+      [
+        ['economicDevelopment', 2], ['weaponTech', 2], ['cloakingFields', 2], ['economicDevelopment', 3],
+        ['colonialAdministration', 2], ['cloakingFields', 4], ['defenseBelt', 2], ['defenseGrid', 2],
+        ['deepDrilling', 2], ['economicDevelopment', 5], ['cloakingFields', 6],
+        ['colonialAdministration', 4],
+      ],
+      [
+        'cloakingFields', 'economicDevelopment', 'colonialAdministration', 'defenseGrid', 'deepDrilling',
+        'defenseBelt', 'extendedCapacity', 'weaponTech', 'reinforcedShields', 'modularShipyards',
+        'hyperdrive',
+      ],
+    ),
     fleetPowerPerQuadrant: 6,
     spiesPerQuadrant: 0.6,
     spyChancePerTick: 0.4,
@@ -683,6 +715,18 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
   },
   collective: {
     ...BASE_AI_PROFILE,
+    researchPlan: researchPlan(
+      [
+        ['economicDevelopment', 2], ['deepDrilling', 2], ['extendedCapacity', 2], ['weaponTech', 2],
+        ['extendedCapacity', 4], ['defenseBelt', 2], ['economicDevelopment', 4], ['weaponTech', 4],
+        ['reinforcedShields', 2], ['extendedCapacity', 6], ['colonialAdministration', 2],
+      ],
+      [
+        'extendedCapacity', 'economicDevelopment', 'weaponTech', 'defenseBelt', 'deepDrilling',
+        'reinforcedShields', 'colonialAdministration', 'modularShipyards', 'defenseGrid', 'hyperdrive',
+        'cloakingFields',
+      ],
+    ),
     buildingMix: { spaceport: 0.25, titaniumMine: 0.25, dock: 0.15, scoutStation: 0.05, constructionHall: 0.15, naniteFactory: 0.08, resourceBunker: 0.03, undergroundHangar: 0.04 },
     fleetPowerPerQuadrant: 15,
   },
@@ -690,10 +734,20 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
   korund: {
     ...BASE_AI_PROFILE,
     buildingMix: { spaceport: 0.2, titaniumMine: 0.35, dock: 0.1, scoutStation: 0.15, constructionHall: 0.05, naniteFactory: 0.08, resourceBunker: 0.03, undergroundHangar: 0.04 },
-    researchPriority: [
-      'deepDrilling', 'weaponTech', 'economicDevelopment', 'reinforcedShields', 'defenseBelt', 'colonialAdministration',
-      'extendedCapacity', 'modularShipyards', 'hyperdrive', 'defenseGrid', 'cloakingFields',
-    ],
+    researchPlan: researchPlan(
+      [
+        ['economicDevelopment', 2], ['deepDrilling', 3], ['weaponTech', 2], ['deepDrilling', 5],
+        ['weaponTech', 4], ['defenseBelt', 2], ['reinforcedShields', 2], ['economicDevelopment', 4],
+        ['modularShipyards', 2], ['weaponTech', 6], ['deepDrilling', 7],
+      ],
+      [
+        'deepDrilling', 'weaponTech', 'reinforcedShields', 'economicDevelopment', 'defenseBelt',
+        'modularShipyards', 'extendedCapacity', 'colonialAdministration', 'hyperdrive', 'defenseGrid',
+        'cloakingFields',
+      ],
+    ),
+    // Wenig Credits (Schiffe nur aus Titanium) und schnelle Forschung: sparen kürzer, damit der Ausbau nicht stockt
+    researchSavingTicks: 6,
     fleetPowerPerQuadrant: 18,
     shipBudgetShare: 0.6,
     attackChancePerTick: 0.25,
@@ -703,10 +757,20 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
   // Gelehrte: forschen zuerst die Wirtschaft und die Kapazität aus, bauen die Flotte langsamer auf
   lumen: {
     ...BASE_AI_PROFILE,
-    researchPriority: [
-      'economicDevelopment', 'deepDrilling', 'extendedCapacity', 'colonialAdministration', 'weaponTech', 'defenseBelt',
-      'modularShipyards', 'reinforcedShields', 'defenseGrid', 'cloakingFields', 'hyperdrive',
-    ],
+    researchPlan: researchPlan(
+      [
+        ['economicDevelopment', 3], ['deepDrilling', 2], ['colonialAdministration', 2],
+        ['extendedCapacity', 2], ['economicDevelopment', 5], ['deepDrilling', 4],
+        ['colonialAdministration', 4], ['weaponTech', 2], ['defenseBelt', 2],
+      ],
+      [
+        'economicDevelopment', 'deepDrilling', 'colonialAdministration', 'extendedCapacity', 'defenseBelt',
+        'weaponTech', 'reinforcedShields', 'defenseGrid', 'modularShipyards', 'cloakingFields', 'hyperdrive',
+      ],
+    ),
+    // Billige und schnelle Forschung: sparen länger darauf und ziehen Wirtschaftsforschung früher vor
+    researchPaybackTicks: 120,
+    researchSavingTicks: 20,
     fleetPowerPerQuadrant: 8,
     shipBudgetShare: 0.4,
     attackChancePerTick: 0.1,
@@ -715,6 +779,20 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
   // Schnell im Bau und im Flug, Schiffe nur aus Titanium
   sylph: {
     ...BASE_AI_PROFILE,
+    researchPlan: researchPlan(
+      [
+        ['economicDevelopment', 3], ['deepDrilling', 2], ['weaponTech', 2], ['deepDrilling', 4],
+        ['weaponTech', 4], ['cloakingFields', 2], ['defenseBelt', 2], ['economicDevelopment', 4],
+        ['reinforcedShields', 2], ['weaponTech', 6],
+      ],
+      [
+        'deepDrilling', 'weaponTech', 'economicDevelopment', 'cloakingFields', 'defenseBelt',
+        'reinforcedShields', 'extendedCapacity', 'colonialAdministration', 'hyperdrive', 'defenseGrid',
+        'modularShipyards',
+      ],
+    ),
+    // Bauen sehr schnell: sparen kürzer auf Forschung, damit der Ausbau nicht stockt
+    researchSavingTicks: 6,
     buildingMix: { spaceport: 0.2, titaniumMine: 0.35, dock: 0.1, scoutStation: 0.1, constructionHall: 0.1, naniteFactory: 0.08, resourceBunker: 0.03, undergroundHangar: 0.04 },
     spiesPerQuadrant: 0.3,
     spyChancePerTick: 0.25,
@@ -723,6 +801,17 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
   // Kaum Verluste, viel Eroberung: greifen oft und schon mit knappem Vorteil an
   chitari: {
     ...BASE_AI_PROFILE,
+    researchPlan: researchPlan(
+      [
+        ['weaponTech', 3], ['economicDevelopment', 2], ['defenseBelt', 2], ['weaponTech', 5],
+        ['deepDrilling', 2], ['economicDevelopment', 4], ['extendedCapacity', 2], ['weaponTech', 7],
+        ['modularShipyards', 3], ['hyperdrive', 1],
+      ],
+      [
+        'weaponTech', 'economicDevelopment', 'defenseBelt', 'deepDrilling', 'extendedCapacity', 'hyperdrive',
+        'modularShipyards', 'colonialAdministration', 'defenseGrid', 'reinforcedShields', 'cloakingFields',
+      ],
+    ),
     buildingMix: { spaceport: 0.25, titaniumMine: 0.25, dock: 0.15, scoutStation: 0.1, constructionHall: 0.1, naniteFactory: 0.08, resourceBunker: 0.03, undergroundHangar: 0.04 },
     fleetPowerPerQuadrant: 18,
     shipBudgetShare: 0.6,
@@ -732,6 +821,17 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
   // Angriff und hohe gegnerische Verluste
   pyrarch: {
     ...BASE_AI_PROFILE,
+    researchPlan: researchPlan(
+      [
+        ['weaponTech', 3], ['economicDevelopment', 2], ['deepDrilling', 2], ['defenseBelt', 2],
+        ['weaponTech', 5], ['modularShipyards', 3], ['hyperdrive', 1], ['economicDevelopment', 4],
+        ['reinforcedShields', 2], ['weaponTech', 7], ['hyperdrive', 2],
+      ],
+      [
+        'weaponTech', 'economicDevelopment', 'defenseBelt', 'reinforcedShields', 'deepDrilling',
+        'modularShipyards', 'extendedCapacity', 'colonialAdministration', 'defenseGrid', 'cloakingFields',
+      ],
+    ),
     buildingMix: { spaceport: 0.25, titaniumMine: 0.25, dock: 0.1, scoutStation: 0.15, constructionHall: 0.1, naniteFactory: 0.08, resourceBunker: 0.03, undergroundHangar: 0.04 },
     fleetPowerPerQuadrant: 15,
     attackChancePerTick: 0.2,
@@ -740,6 +840,18 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
   // Starke Spionageabwehr, schnelle Flotten
   umbrite: {
     ...BASE_AI_PROFILE,
+    researchPlan: researchPlan(
+      [
+        ['economicDevelopment', 2], ['defenseBelt', 2], ['defenseGrid', 2], ['weaponTech', 3],
+        ['defenseGrid', 4], ['economicDevelopment', 4], ['deepDrilling', 2], ['weaponTech', 5],
+        ['reinforcedShields', 2], ['defenseGrid', 6],
+      ],
+      [
+        'defenseGrid', 'weaponTech', 'economicDevelopment', 'defenseBelt', 'deepDrilling',
+        'reinforcedShields', 'extendedCapacity', 'colonialAdministration', 'modularShipyards', 'hyperdrive',
+        'cloakingFields',
+      ],
+    ),
     spiesPerQuadrant: 0.4,
     spyChancePerTick: 0.25,
     attackChancePerTick: 0.15,

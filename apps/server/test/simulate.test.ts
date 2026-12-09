@@ -28,6 +28,11 @@ describe('Simulation der KI-Aggressivität', () => {
     const err: string[] = [];
     expect(runSimulateCommand(['--ticks', '60', '--seeds', '1', '--ai', '3', '--players', '1'], (l) => out.push(l), (l) => err.push(l))).toBe(0);
     expect(out.join('\n')).toContain('Aktionen je Art');
+    // Je KI-Rasse eine Zeile mit Wirtschaft und Forschungsstufen (Phase 50), Kopfzeile mit Kurznamen
+    const raceHeader = out.findIndex((l) => l.startsWith('Je KI-Rasse am Ende'));
+    expect(raceHeader).toBeGreaterThan(0);
+    expect(out[raceHeader + 1]).toMatch(/eD +dD +wT/);
+    expect(out.slice(raceHeader + 2).filter((l) => /^ {2}(terran|drakonid|nyxari) /.test(l))).toHaveLength(3);
     expect(runSimulateCommand(['--seeds', '0'], (l) => out.push(l), (l) => err.push(l))).toBe(2);
     expect(err[0]).toMatch(/Aufruf/);
   });

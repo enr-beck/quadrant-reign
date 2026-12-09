@@ -391,6 +391,11 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 - Kampfbericht schlüsselt Angriffs- und Verteidigungskraft auf (Schiffe, Grundverteidigung, Boni, Zufall), dazu Kräfteverhältnis und eigene Verlustquote.
 - Aufklärungsbericht mit geschätzter Verteidigungskraft und Spionageabwehr; Spionagebericht mit Rückkehr der Spione, Info-Knopf im Spionageformular.
 
+### Phase 50: KI-Forschungsstrategien je Rasse ✅ (abgeschlossen 2026-12-09, Version 0.50.0)
+> Detailplan & Stand: [phase-50-ai-research-strategies.md](phase-50-ai-research-strategies.md). Wunsch des Betreibers.
+
+- Forschungsplan je Rasse statt „niedrigste Stufe zuerst“, Wirtschaftsforschung nach Amortisation, Sparschwelle je Profil; Simulation zeigt Forschung und Wirtschaft je Rasse.
+
 ### Premium-Account (Monetarisierung) – noch ohne Phasennummer
 > Wird erst sehr spät umgesetzt, wenn alles andere passt und regelmäßig Spieler da sind. Die Phasennummer und die Plan-Datei `phase-<nr>-premium.md` kommen erst bei Beginn dazu (Entscheidung des Users vom 2026-12-07).
 
@@ -544,6 +549,7 @@ Schon umgesetzt (nach 0.37.0, ohne eigene Phase): Docks baut die KI nur bei knap
 - ~~**Raumhäfen ↔ Minen nach Titanium-Vorrat verschieben**~~ → ersetzt durch Phase 41 (Verschiebung nach Titaniumpreis und eigenem Gleichgewichtspreis statt nach Vorrat, per Simulation geprüft).
 - **Konstruktionshallen nach Schiffsausgaben bewerten (eher Balancing-Frage):** Eine Halle spart 2,5 % / (Quadranten / 100) der Schiffskosten. Mit wachsendem Reich bringt jede einzelne Halle also weniger. Grob überschlagen (KI-Mix, 50 % Schiffsbudget) spart eine Halle etwa 75 Credits je Tick plus etwas Titanium, ein Raumhafen auf demselben Quadranten bringt 200 Credits je Tick. Erst per Simulation prüfen; falls sich das bestätigt, eher den Hallen-Bonus im Balancing anpassen als die KI-Logik.
 - **Späher-Stationen nach Bedrohung (niedrige Priorität):** mehr Stationen, wenn die KI angegriffen wird oder Angriffe plant. Wahrscheinlich wenig Nutzen: Der Bonus wirkt ohnehin im Angriff und in der Verteidigung, der Bau dauert Ticks und der Bonus hängt vom Anteil ab.
+- **KI-Forschung nach Lage** (aus Phase 50): Wer in letzter Zeit oft angegriffen wurde, zieht Verteidigungsgürtel und Verstärkte Schilde vor; wer oft ausspioniert wurde, das Abwehrnetz. Baut auf den Forschungsplänen aus Phase 50 auf (z. B. einen Schritt vor den Plan schieben); per Simulation prüfen.
 
 **N. Spieler-Feedback (Stand 2026-12-08)**
 Quellen: lokale Datenbank (`npm run feedback -- all`, „lokal #“) und Live-Server (Hetzner, „live #“; eigene Nummerierung). Lokal #9 („Alle“-Button für Sonden) ist mit 0.40.1 erledigt. Live #1–#14 abgeglichen am 2026-12-08.

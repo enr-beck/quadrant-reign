@@ -16,9 +16,12 @@ import {
   aiBuildShips,
   aiResearch,
   createInitialState,
+  getCreditsPerTick,
   getEmpireScore,
   getHostileActions,
+  getTitaniumPerTick,
   RACE_IDS,
+  RESEARCH_IDS,
   runAiTurns,
   type EmpireId,
   type GameState,
@@ -52,8 +55,8 @@ interface RunResult {
 /** Spieler mit Verhalten „aktiv“: Ausbau wie die KI ihrer Rasse, aber ohne Angriff, Spionage und Handel. */
 function peacefulTurn(state: GameState, id: EmpireId): GameState {
   const profile = AI_PROFILES[state.empires[id]!.race];
-  let s = aiBuild(state, id, profile);
-  s = aiResearch(s, id, profile);
+  let s = aiResearch(state, id, profile);
+  s = aiBuild(s, id, profile);
   s = aiBuildShips(s, id, profile);
   return aiAnnex(s, id, profile);
 }
@@ -91,6 +94,9 @@ export function runSimulation(seed: number, options: SimulationOptions): RunResu
   }
   return { actions, groupOf, raceOf, final: s };
 }
+
+/** Kurzname einer Forschung für die Tabelle (Anfangsbuchstaben der Wörter, z. B. economicDevelopment → eD). */
+const researchShort = (id: string) => id.replace(/^(.)[a-z]*/, '$1').replace(/([A-Z])[a-z]*/g, '$1').padStart(3);
 
 const pct = (part: number, whole: number) => (whole > 0 ? `${Math.round((part / whole) * 100)} %` : '–');
 const num = (n: number, digits = 1) => n.toFixed(digits).replace(/\.0+$/, '');
@@ -164,6 +170,22 @@ export function formatSimulation(runs: readonly RunResult[], options: Simulation
     const empires = runs.flatMap((r) => Object.values(r.final.empires).filter((e) => r.groupOf[e.id] === group));
     const avg = (f: (e: (typeof empires)[number]) => number) => empires.reduce((sum, e) => sum + f(e), 0) / Math.max(1, empires.length);
     out.push(`  ${group.padEnd(7)} Quadranten ${num(avg((e) => e.quadrants)).padStart(7)}   Punkte ${num(avg(getEmpireScore), 0).padStart(8)}`);
+  }
+  out.push('');
+
+  // 6. Wirtschaft und Forschung je KI-Rasse am Ende (Phase 50)
+  out.push('Je KI-Rasse am Ende (Durchschnitt): Quadranten, Punkte, Credits/Tick, Titanium/Tick, Forschungsstufen');
+  out.push(`  ${''.padEnd(11)} ${'Quadr.'.padStart(7)} ${'Punkte'.padStart(8)} ${'Cr/T'.padStart(6)} ${'Ti/T'.padStart(6)} ${'Σ F.'.padStart(5)}   ${RESEARCH_IDS.map(researchShort).join(' ')}`);
+  for (const race of RACE_IDS) {
+    const empires = runs.flatMap((r) => Object.values(r.final.empires).filter((e) => r.groupOf[e.id] === 'KI' && e.race === race));
+    if (empires.length === 0) continue;
+    const avg = (f: (e: (typeof empires)[number]) => number) => empires.reduce((sum, e) => sum + f(e), 0) / empires.length;
+    const levels = RESEARCH_IDS.map((r) => num(avg((e) => e.research[r])).padStart(researchShort(r).length));
+    const total = avg((e) => RESEARCH_IDS.reduce((sum, r) => sum + e.research[r], 0));
+    out.push(
+      `  ${race.padEnd(11)} ${num(avg((e) => e.quadrants)).padStart(7)} ${num(avg(getEmpireScore), 0).padStart(8)} ` +
+        `${num(avg(getCreditsPerTick), 0).padStart(6)} ${num(avg(getTitaniumPerTick), 0).padStart(6)} ${num(total).padStart(5)}   ${levels.join(' ')}`,
+    );
   }
   return out;
 }

@@ -9,8 +9,12 @@ import {
   chooseSpyTarget,
   isSpiedRecentlyByAi,
   chooseAttackFleet,
+  aiResearch,
+  aiResearchPaybackTicks,
+  aiResearchTarget,
   chooseResearch,
   isSavingForResearch,
+  runAiTurn,
   runAiTurns,
 } from '../src/ai';
 import {
@@ -18,7 +22,6 @@ import {
   AI_DOCK_FREE_CAPACITY_SHARE,
   AI_ANNEX_MAX_GROWTH_PER_TURN,
   AI_PROFILES,
-  AI_RESEARCH_SAVING_TICKS,
   AI_SPY_TARGET_COOLDOWN_TICKS,
   AI_SPY_THEFT_MIN_VALUE_PER_QUADRANT,
   BUILDING_IDS,
@@ -36,10 +39,10 @@ import {
   getShipCapacity,
 } from '../src/modifiers';
 import { applyAction } from '../src/actions';
-import { getResearchCost } from '../src/research';
+import { getResearchCost, getResearchDuration, isResearchAvailable } from '../src/research';
 import { createInitialState, updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
-import type { BuildingId, GameState } from '../src/types';
+import type { AiProfile, BuildingId, Empire, GameState, ResearchId } from '../src/types';
 import { makeEmpire } from './helpers';
 
 const P = 'empire-01';
@@ -233,7 +236,7 @@ describe('KI-Einzelentscheidungen', () => {
   it('spart auf Forschung erst, wenn sie im Verhältnis zu den Einnahmen bezahlbar ist', () => {
     const start = createInitialState({ seed: 1, players: [{ name: 'KI', race: 'terran', isAI: true }] }).empires[P]!;
     const next = chooseResearch(start, profile)!;
-    expect(getResearchCost(start, next)).toBeGreaterThan(getCreditsPerTick(start) * AI_RESEARCH_SAVING_TICKS);
+    expect(getResearchCost(start, next)).toBeGreaterThan(getCreditsPerTick(start) * profile.researchSavingTicks);
     expect(isSavingForResearch(start, profile)).toBe(false);
     const rich = { ...start, buildings: { ...start.buildings, spaceport: 200 }, quadrants: 300 };
     expect(isSavingForResearch(rich, profile)).toBe(true);
@@ -250,27 +253,119 @@ describe('KI-Einzelentscheidungen', () => {
     expect(aiAnnex(justResearch, P, profile)).toBe(justResearch);
   });
 
-  it('chooseResearch wählt das niedrigste Level, bei Gleichstand nach Priorität', () => {
-    const e = makeEmpire('terran');
-    expect(chooseResearch(e, profile)).toBe(profile.researchPriority[0]);
-    e.research = { ...e.research, [profile.researchPriority[0]!]: 1 };
-    expect(chooseResearch(e, profile)).toBe(profile.researchPriority[1]);
+  it('die Sparschwelle gilt je Profil', () => {
+    const start = createInitialState({ seed: 1, players: [{ name: 'KI', race: 'terran', isAI: true }] }).empires[P]!;
+    const e = { ...start, buildings: { ...start.buildings, spaceport: 40 } };
+    const ticks = getResearchCost(e, chooseResearch(e, profile)!) / getCreditsPerTick(e);
+    expect(isSavingForResearch(e, { ...profile, researchSavingTicks: Math.floor(ticks) })).toBe(false);
+    expect(isSavingForResearch(e, { ...profile, researchSavingTicks: Math.ceil(ticks) })).toBe(true);
   });
 
-  it('chooseResearch überspringt gesperrte und ausgereizte Forschungen', () => {
-    const e = makeEmpire('terran');
-    // Zu Beginn sind nur Forschungen der Ebene 1 möglich
-    expect(RESEARCH[chooseResearch(e, profile)!].tier).toBe(1);
-    for (const r of RESEARCH_IDS) e.research = { ...e.research, [r]: RESEARCH[r].maxLevel };
-    expect(chooseResearch(e, profile)).toBeNull();
-    e.research = { ...e.research, hyperdrive: 0 };
-    expect(chooseResearch(e, profile)).toBe('hyperdrive');
+  it('aiBuild lässt beim Sparen die Forschungskosten unangetastet', () => {
+    const base = withFree(5, 0);
+    const s = updateEmpire(base, P, (e) => ({ ...e, quadrants: 300, buildings: { ...e.buildings, spaceport: 295 - e.buildings.titaniumMine } }));
+    const e = s.empires[P]!;
+    expect(isSavingForResearch(e, profile, s.market.referencePrice)).toBe(true);
+    const cost = getResearchCost(e, chooseResearch(e, profile, s.market.referencePrice)!);
+    const justResearch = updateEmpire(s, P, (x) => ({ ...x, resources: { ...x.resources, credits: profile.reserveCredits + cost } }));
+    expect(aiBuild(justResearch, P, profile)).toBe(justResearch);
   });
 
-  it('jedes Profil kennt jede Forschung genau einmal', () => {
-    for (const race of RACE_IDS) {
-      expect([...AI_PROFILES[race].researchPriority].sort()).toEqual([...RESEARCH_IDS].sort());
-    }
+  it('ein KI-Zug startet die Forschung vor dem Ausbau', () => {
+    const s = withFree(5, 0);
+    const e = s.empires[P]!;
+    const cost = getResearchCost(e, chooseResearch(e, profile, s.market.referencePrice)!);
+    const justResearch = updateEmpire(s, P, (x) => ({ ...x, resources: { ...x.resources, credits: profile.reserveCredits + cost } }));
+    const after = runAiTurn(justResearch, P).empires[P]!;
+    expect(after.activeResearch).not.toBeNull();
+    expect(after.buildQueue).toEqual(e.buildQueue);
+  });
+
+  describe('Forschungsplan (Phase 50)', () => {
+    /** Imperium ohne Raumhäfen und Minen: Wirtschaftsforschung amortisiert sich nie, es gilt nur der Plan. */
+    const noEconomy = (research: Partial<Empire['research']> = {}): Empire => {
+      const e = makeEmpire('terran');
+      return { ...e, buildings: { ...e.buildings, spaceport: 0, titaniumMine: 0 }, research: { ...e.research, ...research } };
+    };
+    const withPlan = (plan: AiProfile['researchPlan'], researchPaybackTicks = profile.researchPaybackTicks): AiProfile => ({
+      ...profile,
+      researchPlan: plan,
+      researchPaybackTicks,
+    });
+
+    it('folgt den Schritten des Plans der Reihe nach', () => {
+      const p = withPlan([['weaponTech', 2], ['defenseBelt', 1], ['weaponTech', 3]]);
+      expect(chooseResearch(noEconomy(), p)).toBe('weaponTech');
+      expect(chooseResearch(noEconomy({ weaponTech: 1 }), p)).toBe('weaponTech');
+      expect(chooseResearch(noEconomy({ weaponTech: 2 }), p)).toBe('defenseBelt');
+      expect(chooseResearch(noEconomy({ weaponTech: 2, defenseBelt: 1 }), p)).toBe('weaponTech');
+    });
+
+    it('überspringt gesperrte Schritte und erforscht nichts außerhalb des Plans', () => {
+      const p = withPlan([['colonialAdministration', 1], ['weaponTech', 1]]);
+      expect(chooseResearch(noEconomy(), p)).toBe('weaponTech');
+      expect(chooseResearch(noEconomy({ economicDevelopment: 3 }), p)).toBe('colonialAdministration');
+      expect(chooseResearch(noEconomy({ economicDevelopment: 3, colonialAdministration: 1, weaponTech: 1 }), p)).toBeNull();
+    });
+
+    it('Amortisation: Raumhäfen × Grundertrag × Bonus je Stufe, dazu die Forschungsdauer', () => {
+      const e = { ...noEconomy(), buildings: { ...noEconomy().buildings, spaceport: 100 } };
+      const gain = 100 * 200 * RESEARCH.economicDevelopment.effectPerLevel;
+      const expected = getResearchDuration(e, 'economicDevelopment') + getResearchCost(e, 'economicDevelopment') / gain;
+      expect(aiResearchPaybackTicks(e, 'economicDevelopment', 1)).toBeCloseTo(expected);
+      expect(aiResearchPaybackTicks(noEconomy(), 'economicDevelopment', 1)).toBe(Infinity);
+      expect(aiResearchPaybackTicks(e, 'weaponTech', 1)).toBe(Infinity);
+    });
+
+    it('Amortisation der Tiefenbohrung hängt am Titaniumpreis', () => {
+      const e = { ...noEconomy(), buildings: { ...noEconomy().buildings, titaniumMine: 100 } };
+      expect(aiResearchPaybackTicks(e, 'deepDrilling', 4)).toBeLessThan(aiResearchPaybackTicks(e, 'deepDrilling', 2));
+      const p = withPlan([['weaponTech', 1], ['deepDrilling', 10]]);
+      const payback = aiResearchPaybackTicks(e, 'deepDrilling', 4);
+      expect(chooseResearch(e, { ...p, researchPaybackTicks: payback + 0.5 }, 4)).toBe('deepDrilling');
+      expect(chooseResearch(e, { ...p, researchPaybackTicks: payback - 0.5 }, 4)).toBe('weaponTech');
+    });
+
+    it('zieht lohnende Wirtschaftsforschung vor, höchstens bis zur Stufe im Plan', () => {
+      const rich = (level: number) => ({ ...noEconomy({ economicDevelopment: level }), buildings: { ...noEconomy().buildings, spaceport: 1_000 } });
+      const p = withPlan([['weaponTech', 3], ['economicDevelopment', 2]]);
+      expect(chooseResearch(rich(0), p)).toBe('economicDevelopment');
+      expect(chooseResearch(rich(2), p)).toBe('weaponTech');
+      expect(chooseResearch(rich(0), withPlan(p.researchPlan, 0))).toBe('weaponTech');
+      expect(chooseResearch(rich(0), withPlan([['weaponTech', 3]]))).toBe('weaponTech');
+      expect(aiResearchTarget(p, 'economicDevelopment')).toBe(2);
+      expect(aiResearchTarget(p, 'deepDrilling')).toBe(0);
+    });
+
+    it('aiResearch bewertet Titanium zum Referenzpreis des Marktes', () => {
+      const s0 = withFree(0, 10_000_000);
+      const s = updateEmpire(s0, P, (e) => ({ ...e, buildings: { ...e.buildings, spaceport: 0, titaniumMine: 100 } }));
+      const p = withPlan([['weaponTech', 1], ['deepDrilling', 10]]);
+      const e = s.empires[P]!;
+      const payback = aiResearchPaybackTicks(e, 'deepDrilling', s.market.referencePrice);
+      const started = (ticks: number) => aiResearch(s, P, { ...p, researchPaybackTicks: ticks }).empires[P]!.activeResearch?.research;
+      expect(started(payback + 0.5)).toBe('deepDrilling');
+      expect(started(payback - 0.5)).toBe('weaponTech');
+    });
+
+    it.each(RACE_IDS)('Plan von %s ist gültig und erforscht am Ende den ganzen Baum', (race) => {
+      const p = { ...AI_PROFILES[race], researchPaybackTicks: 0 };
+      for (const [r, level] of p.researchPlan) {
+        expect(level).toBeGreaterThan(0);
+        expect(level).toBeLessThanOrEqual(RESEARCH[r].maxLevel);
+      }
+      // Jeder Schritt wird erreicht: seine Voraussetzungen stehen weiter vorn im Plan
+      let e = noEconomy();
+      const order: ResearchId[] = [];
+      for (let next = chooseResearch(e, p); next; next = chooseResearch(e, p)) {
+        expect(isResearchAvailable(e, next)).toBe(true);
+        order.push(next);
+        e = { ...e, research: { ...e.research, [next]: e.research[next] + 1 } };
+      }
+      for (const r of RESEARCH_IDS) expect(e.research[r]).toBe(RESEARCH[r].maxLevel);
+      // Die eigenen Schritte (vor dem Auffüllen) kommen in der geplanten Reihenfolge
+      expect(order[0]).toBe(p.researchPlan[0]![0]);
+    });
   });
 
   it('chooseAttackFleet schickt einen Anteil der Kampfschiffe, keine Spione', () => {

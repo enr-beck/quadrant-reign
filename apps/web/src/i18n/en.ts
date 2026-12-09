@@ -1228,6 +1228,13 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.50.0': {
+        title: 'Smarter AI research',
+        items: [
+          changed('Every AI empire now researches by its own plan that suits its race: Drakonids go for weapons and shields, Nyxari for cloaking fields, Umbrites for their defense grid. The AI brings economic research forward as soon as it pays for itself quickly.'),
+          changed('The AI no longer neglects research because building and ships spend the money first. AI empires grow noticeably faster and are better researched later on. Attacks and espionage on players stay about as frequent as before.'),
+        ],
+      },
       '0.49.0': {
         title: 'Combat report explained, spies need time',
         items: [

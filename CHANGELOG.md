@@ -4,6 +4,17 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.50.0] - 2026-12-09
+
+### Added
+- **Research plans for the AI** (phase 50): `AiProfile.researchPriority` is replaced by `researchPlan`, a list of `ResearchStep`s (`[research, level]`). `chooseResearch` takes the first step that is unlocked and not reached yet; research without a step is never chosen. Every race has its own plan derived from its bonuses (e.g. Drakonids weapon technology, reinforced shields and hyperdrive first, Nyxari cloaking fields, Umbrites defense grid, Korund and Sylphs deep drilling). Plans are built with `researchPlan(steps, finish)` in `constants.ts` and always end with the whole tree at max level, so the plan sets the order and long games still research everything.
+- **Payback for economic research**: economic development and deep drilling come before the plan when the next level pays for itself within `researchPaybackTicks` (80, Lumen 120): research duration + cost / extra yield per tick (spaceports or mines × base yield × bonus per level; titanium valued at the market reference price). Capped at the highest level the plan has for that research. New `aiResearchPaybackTicks`, `aiResearchTarget`, `AI_PAYBACK_RESEARCH`.
+- `npm run simulate` prints, per AI race, quadrants, points, credits and titanium per tick and the research levels at the end.
+
+### Changed
+- **AI researches first**: `runAiTurn` now starts research before building, trading and ships. While the AI is saving for its next research, building, ships and annexation leave its cost untouched (`spendableAfterResearch`; before, only annexation did). Research is limited by its duration, so a tick without running research is lost. In the simulation (20 AI, 1500 ticks) AI empires reach about twice as many quadrants (1787 → 3524) and research levels; attacks and espionage on players stay about the same.
+- The saving threshold is per profile (`researchSavingTicks`, 10; Lumen 20, Korund and Sylphs 6) instead of the global `AI_RESEARCH_SAVING_TICKS`, which is removed. Protocol and save game format unchanged.
+
 ## [0.49.0] - 2026-12-09
 
 ### Added

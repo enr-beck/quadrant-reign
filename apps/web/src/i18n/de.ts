@@ -1266,6 +1266,13 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.50.0': {
+        title: 'Klügere Forschung der KI',
+        items: [
+          changed('Jedes KI-Imperium forscht jetzt nach einem eigenen Plan, der zu seiner Rasse passt: Drakoniden setzen auf Waffen und Schilde, Nyxari auf Tarnfelder, Umbriten auf ihr Abwehrnetz. Wirtschaftsforschung zieht die KI vor, sobald sie sich schnell bezahlt macht.'),
+          changed('Die KI lässt ihre Forschung nicht mehr liegen, weil Ausbau und Schiffe das Geld vorher ausgeben. Dadurch wachsen KI-Imperien deutlich schneller und sind später besser erforscht. Angriffe und Spionage auf Spieler bleiben etwa so häufig wie bisher.'),
+        ],
+      },
       '0.49.0': {
         title: 'Kampfbericht erklärt, Spione mit Flugzeit',
         items: [
