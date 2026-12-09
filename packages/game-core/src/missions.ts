@@ -1,13 +1,15 @@
 /**
- * Aufträge: eine feste Kette mit Belohnungen. Die ersten TUTORIAL_MISSION_COUNT führen als
- * Tutorial durch das Spiel. Erfüllte Aufträge werden am Ende jedes Ticks gutgeschrieben.
+ * Aufträge mit Belohnungen. Jeder Auftrag erscheint, sobald seine Voraussetzungen erfüllt sind (Phase 56), mehrere können
+ * gleichzeitig aktiv sein. Die ersten TUTORIAL_MISSION_COUNT bilden als Tutorial eine Kette. Freischalten und Gutschrift
+ * passieren am Ende jedes Ticks.
  */
 import { getDefensePower } from './combat';
+import { getSpyDefensePower } from './espionage';
 import { MISSIONS, RESEARCH, RESEARCH_IDS, SHIP_TYPE_IDS, SHIPS, STARTING_BUILDINGS, STARTING_QUADRANTS } from './constants';
 import { floorSafe } from './math';
 import type { EventEntry } from './events';
 import { updateEmpire } from './state';
-import type { Empire, EmpireId, GameState, MissionDef, MissionGoal } from './types';
+import type { Empire, EmpireId, GameState, MissionDef, MissionGoal, MissionId } from './types';
 
 export interface MissionProgress {
   current: number;
@@ -15,9 +17,38 @@ export interface MissionProgress {
   done: boolean;
 }
 
-/** Aktueller Auftrag des Imperiums; null, wenn alle erledigt sind. */
-export function getCurrentMission(empire: Empire): MissionDef | null {
-  return MISSIONS[empire.missionIndex] ?? null;
+const MISSION_BY_ID = new Map<MissionId, MissionDef>(MISSIONS.map((m) => [m.id, m]));
+
+export function getMission(id: MissionId): MissionDef {
+  return MISSION_BY_ID.get(id)!;
+}
+
+/** Aktive Aufträge des Imperiums in der Reihenfolge ihrer Freischaltung. */
+export function getActiveMissions(empire: Empire): MissionDef[] {
+  return empire.missionsActive.map(getMission);
+}
+
+/** Sind die Voraussetzungen des Auftrags erfüllt? (Ob er schon aktiv oder erledigt ist, prüft das nicht.) */
+export function isMissionUnlocked(empire: Empire, mission: MissionDef): boolean {
+  const req = mission.requires;
+  if (!req) return true;
+  return (
+    (req.missions ?? []).every((id) => empire.missionsDone.includes(id)) &&
+    (req.conditions ?? []).every((goal) => getMissionProgress(empire, goal).done)
+  );
+}
+
+/** Aufträge, die jetzt neu freigeschaltet würden (weder aktiv noch erledigt, Voraussetzungen erfüllt), in MISSIONS-Reihenfolge. */
+export function getNewlyUnlockedMissions(empire: Empire): MissionId[] {
+  return MISSIONS.filter(
+    (m) => !empire.missionsDone.includes(m.id) && !empire.missionsActive.includes(m.id) && isMissionUnlocked(empire, m),
+  ).map((m) => m.id);
+}
+
+/** Schaltet frei, was freigeschaltet werden kann (ohne Gutschrift und ohne Ereignisse), etwa nach einer Migration. */
+export function withUnlockedMissions(empire: Empire): Empire {
+  const unlocked = getNewlyUnlockedMissions(empire);
+  return unlocked.length === 0 ? empire : { ...empire, missionsActive: [...empire.missionsActive, ...unlocked] };
 }
 
 function countShipsOfKind(empire: Empire, kind: 'combat' | 'spy'): number {
@@ -66,6 +97,15 @@ export function getMissionProgress(empire: Empire, goal: MissionGoal): MissionPr
     case 'defensePower':
       [current, target] = [floorSafe(getDefensePower(empire)), goal.power];
       break;
+    case 'spyDefensePower':
+      [current, target] = [floorSafe(getSpyDefensePower(empire)), goal.power];
+      break;
+    case 'researchMaxLevel':
+      [current, target] = [Math.max(...RESEARCH_IDS.map((r) => empire.research[r])), goal.level];
+      break;
+    case 'defensesWon':
+      [current, target] = [empire.stats.defensesWon, goal.count];
+      break;
     case 'queued':
       [current, target] = [empire.stats.queued, goal.count];
       break;
@@ -77,25 +117,38 @@ export function getMissionProgress(empire: Empire, goal: MissionGoal): MissionPr
 }
 
 /**
- * Schreibt alle erfüllten Aufträge des Imperiums gut (auch mehrere hintereinander) und
- * sammelt je Auftrag ein MISSION_COMPLETED-Ereignis. Aufträge gelten nur für Spieler: Sie sind
- * zugleich das Tutorial, und Belohnungen für KI-Imperien würden deren Balancing verschieben.
+ * Schaltet Aufträge frei und schreibt alle erfüllten gut, so lange, bis sich nichts mehr ändert (ein erledigter Auftrag kann
+ * den nächsten freischalten, der schon erfüllt ist). Sammelt je Gutschrift ein MISSION_COMPLETED- und je neuem, noch offenem
+ * Auftrag ein MISSION_UNLOCKED-Ereignis. Aufträge gelten nur für Spieler: Sie sind zugleich das Tutorial, und Belohnungen für
+ * KI-Imperien würden deren Balancing verschieben.
  */
 export function completeMissions(state: GameState, id: EmpireId, pending: EventEntry[]): GameState {
   if (state.empires[id]!.isAI) return state;
   let next = state;
+  const unlocked: MissionId[] = [];
   for (;;) {
-    const empire = next.empires[id]!;
-    const mission = getCurrentMission(empire);
-    if (!mission || !getMissionProgress(empire, mission.goal).done) return next;
-    next = updateEmpire(next, id, (e) => ({
-      ...e,
-      missionIndex: e.missionIndex + 1,
-      resources: {
-        credits: e.resources.credits + mission.reward.credits,
-        titanium: e.resources.titanium + mission.reward.titanium,
-      },
+    const empire = withUnlockedMissions(next.empires[id]!);
+    unlocked.push(...empire.missionsActive.filter((m) => !next.empires[id]!.missionsActive.includes(m)));
+    const finished = getActiveMissions(empire).filter((m) => getMissionProgress(empire, m.goal).done);
+    if (finished.length === 0) {
+      next = empire === next.empires[id] ? next : updateEmpire(next, id, () => empire);
+      break;
+    }
+    const reward = finished.reduce(
+      (sum, m) => ({ credits: sum.credits + m.reward.credits, titanium: sum.titanium + m.reward.titanium }),
+      { credits: 0, titanium: 0 },
+    );
+    const finishedIds = finished.map((m) => m.id);
+    next = updateEmpire(next, id, () => ({
+      ...empire,
+      missionsDone: [...empire.missionsDone, ...finishedIds],
+      missionsActive: empire.missionsActive.filter((m) => !finishedIds.includes(m)),
+      resources: { credits: empire.resources.credits + reward.credits, titanium: empire.resources.titanium + reward.titanium },
     }));
-    pending.push({ empireId: id, payload: { type: 'MISSION_COMPLETED', mission: mission.id, reward: mission.reward } });
+    for (const m of finished) pending.push({ empireId: id, payload: { type: 'MISSION_COMPLETED', mission: m.id, reward: m.reward } });
   }
+  // Nur melden, was nach diesem Tick noch offen ist (sofort Erfülltes meldet schon MISSION_COMPLETED)
+  const active = next.empires[id]!.missionsActive;
+  for (const m of unlocked) if (active.includes(m)) pending.push({ empireId: id, payload: { type: 'MISSION_UNLOCKED', mission: m } });
+  return next;
 }

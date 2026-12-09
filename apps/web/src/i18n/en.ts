@@ -280,6 +280,7 @@ export const en: Messages = {
 
   events: {
     questCompleted: (title: string, reward: string) => `Mission complete: ${title} – reward ${reward}`,
+    questUnlocked: (title: string) => `New mission: ${title}`,
     annexed: (n: N, cost: N) => `Started buying ${n} quadrant(s) for ${cost} credits`,
     quadrantsArrived: (n: N) => `${n} new quadrant(s) now belong to your empire`,
     quadrantsPioneered: (n: N) => `Pioneers opened up ${n} new quadrant(s)`,
@@ -519,8 +520,9 @@ export const en: Messages = {
   },
 
   quests: {
-    title: (n: N, total: N) => `Mission ${n} of ${total}`,
+    title: (done: N, total: N) => `Missions · ${done} of ${total} complete`,
     tutorial: 'Tutorial',
+    waiting: 'No mission is open right now. New ones appear as soon as their requirements are met – such as another mission or a research level.',
     allDone: 'All missions complete. Keep it up!',
     allDoneTitle: 'Missions',
     progressLabel: 'Mission progress',
@@ -540,11 +542,16 @@ export const en: Messages = {
       defendEmpire: { title: (n: N) => `Reach a defense power of ${n}`, hint: 'Once your newbie protection ends, others can attack you. Ships with high defense from the shipyard protect your home sector; the progress of this mission shows your current value.' },
       firstAttack: { title: () => 'Attack another empire', hint: 'Pick a target in the galaxy and send combat ships. If you win, you conquer quadrants.' },
       reach100Quadrants: { title: (n: N) => `Reach ${n} quadrants`, hint: 'A larger empire produces more. Keep annexing and build on the new quadrants.' },
+      buildNaniteFactories: { title: (n: N) => `Build ${n} nanite factories`, hint: 'Nanite factories make facilities cheaper and faster to build – the larger their share of your quadrants, the more.' },
       researchTier2: { title: () => 'Research a tier 2 technology', hint: 'Tier 2 needs prerequisites from tier 1. The research view shows what is missing.' },
       buildScoutStations: { title: (n: N) => `Build ${n} scout stations`, hint: 'Scout stations boost attack and defense, the more of your quadrants they cover.' },
+      spyDefense: { title: (n: N) => `Reach a spy defense of ${n}`, hint: 'Spy ships with high defense protect you against recon, theft and sabotage. The progress of this mission shows your current value.' },
       researchSettlementLogistics: { title: () => 'Research Settlement Logistics', hint: 'Settlement Logistics (tier 2, after Economic Development 2) shortens annexation and unlocks Colonial Administration and the Pioneer Program.' },
       reach200Quadrants: { title: (n: N) => `Reach ${n} quadrants`, hint: 'Settlement Logistics (tier 2) shortens annexation; building on it, Colonial Administration makes new quadrants cheaper.' },
       researchTier3: { title: () => 'Research a tier 3 technology', hint: 'Tier 3 offers Hyperdrive and Colonial Administration.' },
+      researchLevel10: { title: (n: N) => `Bring a research to level ${n}`, hint: 'Every research goes up to level 10. Focus on the one whose effect helps you most.' },
+      reach500Quadrants: { title: (n: N) => `Reach ${n} quadrants`, hint: 'Annexation, conquest and pioneers all count. Colonial Administration and Settlement Logistics help you grow.' },
+      repelAttack: { title: () => 'Repel an attack', hint: 'Keep enough defense in your home sector. Repelled attacks show up in the reports and the statistics.' },
     },
   },
 
@@ -663,8 +670,9 @@ export const en: Messages = {
       quests: {
         title: 'Missions & tutorial',
         body: (v: HelpValues) => [
-          `The command center shows your current mission. The first ${v.tutorialCount} of ${v.missionCount} missions guide you through the game as a tutorial.`,
-          'A completed mission is rewarded automatically at the end of the tick, then the next one appears. "Go there" opens the matching view.',
+          `The command center shows your open missions. The first ${v.tutorialCount} of ${v.missionCount} missions guide you through the game as a tutorial, one after another.`,
+          'After that, several missions can be open at once. Each appears as soon as its requirements are met – another completed mission, sometimes a research level. Once it has appeared, it stays until you complete it.',
+          'A completed mission is rewarded automatically at the end of the tick. "Go there" opens the matching view.',
         ],
       },
       market: {
@@ -1134,7 +1142,7 @@ export const en: Messages = {
     revenge: 'Right of revenge',
     revengeValue: (name: string, tick: N) => `against ${name} until tick ${tick}`,
     mission: 'Mission',
-    missionValue: (index: N, total: N, title: string) => `${index} of ${total}: ${title}`,
+    missionValue: (done: N, total: N, active: string) => `${done} of ${total} complete; active: ${active}`,
     missionsDone: 'all done',
     stats: 'Launched',
     statsValue: (attacks: N, spy: N) => `${attacks} attacks, ${spy} spy missions`,
@@ -1253,6 +1261,15 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.56.0': {
+        title: 'Several missions at once, statistics',
+        items: [
+          added('After the tutorial you can have several missions at once. Each appears as soon as its requirements are met and stays until you complete it. The command center shows all open missions.'),
+          added('Five new missions: build nanite factories, build up spy defense, repel an attack, bring a research to level 10 and reach 500 quadrants.'),
+          added('Statistics in the reports: your attacks and spy missions as well as attacks and noticed espionage against you – each successful or lost.'),
+          changed('Your mission progress is kept. New missions you already fulfil are credited on the next tick.'),
+        ],
+      },
       '0.55.0': {
         title: 'New missions, higher rewards',
         items: [
@@ -1791,6 +1808,18 @@ export const en: Messages = {
 
   reports: {
     title: 'Reports',
+    stats: {
+      title: 'Statistics',
+      category: 'Type',
+      total: 'Total',
+      good: 'Successful for you',
+      bad: 'Lost for you',
+      ownAttacks: 'Your attacks',
+      attacksOnYou: 'Attacks on you',
+      ownSpy: 'Your spy missions',
+      spyOnYou: 'Espionage against you (noticed)',
+      note: 'Counted since version 0.56.0. Your attacks and missions count when they start and their outcome on arrival – while under way they are missing from the outcome columns. Espionage against you only counts when you notice it.',
+    },
     filters: { all: 'All', combat: 'Combat', espionage: 'Espionage', economy: 'Economy' },
     missing: 'This report is no longer available. Only the latest events are kept.',
     attacker: 'Attacker',

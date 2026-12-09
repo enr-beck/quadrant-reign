@@ -17,6 +17,7 @@ import {
 } from './constants';
 import { getEmpireSamples, startEmpireHistory } from './history';
 import { initialMarket } from './market';
+import { withUnlockedMissions } from './missions';
 import { createRng } from './rng';
 import type { Empire, EmpireId, EmpireQueues, EmpireStats, GameState, MissionId, RaceId, ResearchId } from './types';
 
@@ -64,8 +65,10 @@ export function createEmpire(id: EmpireId, setup: PlayerSetup): Empire {
     // Neue Imperien starten mit vollem Vorrat (ohne Forschung = Aktionen je Tick)
     spyActions: getSpyActionCapacity({ race: setup.race, research }),
     pioneerProgress: 0,
-    missionIndex: 0,
-    stats: { spyMissions: 0, attacks: 0, queued: 0, trades: 0 },
+    missionsDone: [],
+    // Aufträge ohne Voraussetzungen (der erste Tutorial-Auftrag)
+    missionsActive: MISSIONS.filter((m) => !m.requires).map((m) => m.id),
+    stats: { ...EMPTY_STATS },
     // Der erste Messpunkt braucht den Platz unter allen Imperien; ihn setzen createInitialState und addEmpire.
     history: [],
   };
@@ -212,6 +215,7 @@ export function migrateState(state: { version?: unknown; empires?: unknown }): G
   if (state.version === 16) return migrateState(migrateFrom16(state));
   if (state.version === 17) return migrateState(migrateFrom17(state));
   if (state.version === 18) return migrateState(migrateFrom18(state));
+  if (state.version === 19) return migrateState(migrateFrom19(state));
   return null;
 }
 
@@ -264,6 +268,38 @@ function migrateFrom15(state: object): object {
   return { ...old, version: 16, empires };
 }
 
+/** Alle Zähler auf 0 – Grundlage für neue Imperien und Migrationen. */
+export const EMPTY_STATS: EmpireStats = {
+  spyMissions: 0, attacks: 0, queued: 0, trades: 0, defensesWon: 0, defensesLost: 0, attacksWon: 0, attacksLost: 0,
+  spySucceeded: 0, spyFailed: 0, spyRepelled: 0, spySuffered: 0,
+};
+
+/** Auftragskette in Spielstand 19 (Phase 55), um `missionIndex` in erledigte und aktive Aufträge umzurechnen. */
+const MISSIONS_PHASE_55: readonly MissionId[] = [
+  'buildSpaceports', 'buildMines', 'queueOrder', 'annexQuadrants', 'firstTrade', 'buildFleet', 'firstResearch', 'buildSpies',
+  'firstSpyMission', 'defendEmpire', 'firstAttack', 'reach100Quadrants', 'researchTier2', 'buildScoutStations',
+  'researchSettlementLogistics', 'reach200Quadrants', 'researchTier3',
+];
+
+/**
+ * Phase 56: neue Zähler (Statistik der Angriffe und Spionage, abgewehrte Angriffe) mit 0. Aus dem Auftragsindex werden
+ * erledigte Aufträge (alle davor in der Kette von Phase 55); aktiv wird, was nach den neuen Voraussetzungen frei ist.
+ * Bereits erfüllte Aufträge schreibt der nächste Tick gut.
+ */
+function migrateFrom19(state: object): object {
+  type OldEmpire = Omit<Empire, 'stats' | 'missionsDone' | 'missionsActive'> & {
+    missionIndex: number;
+    stats: Pick<EmpireStats, 'spyMissions' | 'attacks' | 'queued' | 'trades'>;
+  };
+  const old = state as { empires: Record<EmpireId, OldEmpire> };
+  const empires: Record<EmpireId, Empire> = {};
+  for (const [id, { missionIndex, ...empire }] of Object.entries(old.empires)) {
+    const done = MISSIONS_PHASE_55.slice(0, missionIndex ?? 0);
+    empires[id] = withUnlockedMissions({ ...empire, missionsDone: done, missionsActive: [], stats: { ...EMPTY_STATS, ...empire.stats } });
+  }
+  return { ...old, version: 20, empires };
+}
+
 /** Auftragskette bis Spielstand 18 (vor Phase 55), um `missionIndex` auf die neue Kette umzurechnen. */
 const MISSIONS_BEFORE_PHASE_55: readonly MissionId[] = [
   'buildSpaceports', 'buildMines', 'annexQuadrants', 'buildFleet', 'firstResearch', 'buildSpies', 'firstSpyMission',
@@ -275,11 +311,13 @@ const MISSIONS_BEFORE_PHASE_55: readonly MissionId[] = [
  * neu eingeschobene Aufträge davor gelten als übersprungen. Wer alle alten erledigt hatte, hat auch alle neuen erledigt.
  */
 function migrateFrom18(state: object): object {
-  const old = state as { empires: Record<EmpireId, Omit<Empire, 'stats'> & { stats: Omit<EmpireStats, 'queued' | 'trades'> }> };
-  const empires: Record<EmpireId, Empire> = {};
+  type OldEmpire = { missionIndex: number; stats: object };
+  const old = state as { empires: Record<EmpireId, OldEmpire> };
+  const empires: Record<EmpireId, OldEmpire> = {};
   for (const [id, empire] of Object.entries(old.empires)) {
-    const current = MISSIONS_BEFORE_PHASE_55[empire.missionIndex];
-    const missionIndex = current ? MISSIONS.findIndex((m) => m.id === current) : MISSIONS.length;
+    const current = MISSIONS_BEFORE_PHASE_55[empire.missionIndex ?? 0];
+    // in die Kette von Spielstand 19 (MISSIONS_PHASE_55); spätere Migrationen rechnen von dort weiter
+    const missionIndex = current ? MISSIONS_PHASE_55.indexOf(current) : MISSIONS_PHASE_55.length;
     empires[id] = { ...empire, missionIndex, stats: { ...empire.stats, queued: 0, trades: 0 } };
   }
   return { ...old, version: 19, empires };

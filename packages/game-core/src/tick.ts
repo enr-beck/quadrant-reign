@@ -145,6 +145,8 @@ function advanceFleets(state: GameState, ownerId: EmpireId, pending: EventEntry[
       next = battle.state;
       // Der Verteidiger bekommt Racherecht gegen den Angreifer, ob der Angriff gelingt oder nicht.
       next = updateEmpire(next, fleet.targetId, (d) => grantRevenge(d, ownerId, next.tick));
+      // Statistik und Auftrag „Einen Angriff abwehren“ (Phase 56)
+      next = countBattle(next, ownerId, fleet.targetId, battle.report.attackerWon);
       const revengeUntil = next.empires[fleet.targetId]!.revengeUntilByTarget[ownerId]!;
       pending.push(
         { empireId: ownerId, payload: { type: 'COMBAT', role: 'attacker', report: battle.report, breakdown: combatBreakdownFor('attacker', battle.breakdown) } },
@@ -225,4 +227,16 @@ export function advanceTick(state: GameState): GameState {
   }
   next = appendEvents(next, queueEvents);
   return recordEmpireHistory(next);
+}
+
+/** Zählt einen Kampf für beide Seiten (Statistik, Auftrag „Einen Angriff abwehren“; Phase 56). */
+function countBattle(state: GameState, attackerId: EmpireId, defenderId: EmpireId, attackerWon: boolean): GameState {
+  const next = updateEmpire(state, attackerId, (e) => ({
+    ...e,
+    stats: attackerWon ? { ...e.stats, attacksWon: e.stats.attacksWon + 1 } : { ...e.stats, attacksLost: e.stats.attacksLost + 1 },
+  }));
+  return updateEmpire(next, defenderId, (e) => ({
+    ...e,
+    stats: attackerWon ? { ...e.stats, defensesLost: e.stats.defensesLost + 1 } : { ...e.stats, defensesWon: e.stats.defensesWon + 1 },
+  }));
 }

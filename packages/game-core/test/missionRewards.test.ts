@@ -71,22 +71,47 @@ describe('Neue Aufträge (Phase 55)', () => {
   });
 
   it('wird am Tickende mit Belohnung gutgeschrieben', () => {
-    let s = updateEmpire(game(), P, (e) => ({ ...e, missionIndex: indexOf('queueOrder') }));
+    let s = updateEmpire(game(), P, (e) => ({ ...e, missionsDone: ['buildSpaceports', 'buildMines'], missionsActive: ['queueOrder'] }));
     s = applyAction(s, { type: 'QUEUE_ADD', empireId: P, order: { kind: 'building', building: 'dock', count: 1 } });
     const credits = s.empires[P]!.resources.credits;
     s = advanceTick(s);
-    expect(s.empires[P]!.missionIndex).toBeGreaterThan(indexOf('queueOrder'));
+    expect(s.empires[P]!.missionsDone).toContain('queueOrder');
     expect(s.empires[P]!.resources.credits).toBeGreaterThanOrEqual(credits + MISSIONS[indexOf('queueOrder')]!.reward.credits);
+  });
+});
+
+describe('Aufträge aus Phase 56', () => {
+  it('Voraussetzungen: Spionageabwehr nach 100 Quadranten, Stufe 10 erst ab Stufe 5, 500 nach 200 Quadranten', () => {
+    const req = (id: MissionId) => MISSIONS[indexOf(id)]!.requires;
+    expect(req('buildNaniteFactories')).toEqual({ missions: ['firstAttack'] });
+    expect(req('repelAttack')).toEqual({ missions: ['firstAttack'] });
+    expect(req('spyDefense')).toEqual({ missions: ['reach100Quadrants'] });
+    expect(req('researchLevel10')).toEqual({ missions: ['researchTier2'], conditions: [{ type: 'researchMaxLevel', level: 5 }] });
+    expect(req('reach500Quadrants')).toEqual({ missions: ['reach200Quadrants'] });
+  });
+
+  it('Spionageabwehr abgerundet, irgendeine Forschung auf Stufe 10', () => {
+    const e = makeEmpire('terran');
+    expect(getMissionProgress(e, { type: 'spyDefensePower', power: 250 }).done).toBe(false);
+    expect(getMissionProgress(makeEmpire('terran', { ships: { terranSignalWarden: 500 } }), { type: 'spyDefensePower', power: 250 }).done).toBe(true);
+    const goal = { type: 'researchMaxLevel', level: 10 } as const;
+    expect(getMissionProgress({ ...e, research: { ...e.research, weaponTech: 9, deepDrilling: 4 } }, goal)).toEqual({ current: 9, target: 10, done: false });
+    expect(getMissionProgress({ ...e, research: { ...e.research, hyperdrive: 10 } }, goal).done).toBe(true);
   });
 });
 
 describe('Spielstand-Migration 18 → 19', () => {
   const old = (missionIndex: number) => {
     const s = createInitialState({ seed: 1, players: [{ name: 'A', race: 'terran', isAI: false }] });
-    const raw = JSON.parse(JSON.stringify(s)) as { version: number; empires: Record<string, { missionIndex: number; stats: Record<string, number> }> };
+    const raw = JSON.parse(JSON.stringify(s)) as {
+      version: number;
+      empires: Record<string, { missionIndex: number; missionsDone?: unknown; missionsActive?: unknown; stats: Record<string, number> }>;
+    };
     raw.version = 18;
     for (const e of Object.values(raw.empires)) {
       e.missionIndex = missionIndex;
+      delete e.missionsDone;
+      delete e.missionsActive;
       delete e.stats.queued;
       delete e.stats.trades;
     }
@@ -103,11 +128,23 @@ describe('Spielstand-Migration 18 → 19', () => {
   ] as const)('alter Index %i bleibt beim Auftrag %s', (index, id) => {
     const migrated = migrateState(old(index))!;
     expect(migrated.version).toBe(STATE_VERSION);
-    expect(migrated.empires[P]!.missionIndex).toBe(indexOf(id));
-    expect(migrated.empires[P]!.stats).toMatchObject({ queued: 0, trades: 0 });
+    const e = migrated.empires[P]!;
+    expect(e.missionsActive).toContain(id);
+    expect(e.missionsDone).not.toContain(id);
+    // alles davor (in der alten Kette) gilt als erledigt
+    if (index > 0) expect(e.missionsDone.length).toBeGreaterThan(0);
+    expect(e).not.toHaveProperty('missionIndex');
+    expect(e.stats).toMatchObject({ queued: 0, trades: 0 });
   });
 
-  it('alle alten Aufträge erledigt → alle neuen erledigt', () => {
-    expect(migrateState(old(13))!.empires[P]!.missionIndex).toBe(MISSIONS.length);
+  it('im Tutorial bleibt genau ein Auftrag aktiv', () => {
+    expect(migrateState(old(3))!.empires[P]!.missionsActive).toEqual(['buildFleet']);
+  });
+
+  it('alle alten Aufträge erledigt → die neuen Aufträge von Phase 56 sind aktiv, soweit ihre Voraussetzungen erfüllt sind', () => {
+    const e = migrateState(old(13))!.empires[P]!;
+    expect(e.missionsDone).toContain('researchTier3');
+    // Stufe 10 braucht eine Forschung auf Stufe 5 – der Test-Spielstand hat keine
+    expect(e.missionsActive).toEqual(['buildNaniteFactories', 'repelAttack', 'spyDefense', 'reach500Quadrants']);
   });
 });

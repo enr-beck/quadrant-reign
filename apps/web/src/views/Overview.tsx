@@ -1,7 +1,7 @@
 import {
   BUILDING_IDS,
   getCreditsPerTick,
-  getCurrentMission,
+  getActiveMissions,
   getMissionProgress,
   getTitaniumPerTick,
   MISSIONS,
@@ -21,40 +21,47 @@ import { useI18n } from '../i18n/I18nContext';
 import { routeHash } from '../route';
 import type { Navigate } from '../tabs';
 
-/** Aktueller Auftrag mit Fortschritt, Belohnung und Sprung in die passende Ansicht. */
+/** Aktive Aufträge mit Fortschritt, Belohnung und Sprung in die passende Ansicht (Phase 56: mehrere gleichzeitig). */
 function QuestPanel({ empire, navigate }: { empire: Empire; navigate: Navigate }) {
   const i18n = useI18n();
   const { m, fmt } = i18n;
   const t = m.quests;
-  const mission = getCurrentMission(empire);
-  if (!mission) {
+  const active = getActiveMissions(empire);
+  if (empire.missionsDone.length >= MISSIONS.length) {
     return (
       <Panel title={t.allDoneTitle}>
         <p className="dim">{t.allDone}</p>
       </Panel>
     );
   }
-  const progress = getMissionProgress(empire, mission.goal);
-  const text = t.items[mission.id];
+  const tutorialIds = new Set(MISSIONS.slice(0, TUTORIAL_MISSION_COUNT).map((q) => q.id));
+  const inTutorial = active.some((q) => tutorialIds.has(q.id));
   return (
     <Panel
-      title={t.title(fmt(empire.missionIndex + 1), fmt(MISSIONS.length))}
-      aside={empire.missionIndex < TUTORIAL_MISSION_COUNT ? <span className="tag">{t.tutorial}</span> : undefined}
+      title={t.title(fmt(empire.missionsDone.length), fmt(MISSIONS.length))}
+      aside={inTutorial ? <span className="tag">{t.tutorial}</span> : undefined}
     >
-      <div className="quest">
-        <p>
-          <strong>{text.title(fmt(missionTarget(mission.goal)))}</strong>
-        </p>
-        <p className="dim">{text.hint}</p>
-        <p>
-          {t.progress(fmt(progress.current), fmt(progress.target))}{' '}
-          <Meter value={progress.current} max={progress.target} label={t.progressLabel} />
-        </p>
-        <p>
-          {t.reward} <span className="good">{resourcesText(i18n, mission.reward)}</span>
-        </p>
-        <button onClick={() => navigate(questTab(mission.goal))}>{t.open}</button>
-      </div>
+      {active.length === 0 && <p className="dim">{t.waiting}</p>}
+      {active.map((mission) => {
+        const progress = getMissionProgress(empire, mission.goal);
+        const text = t.items[mission.id];
+        return (
+          <div className="quest" key={mission.id} data-mission={mission.id}>
+            <p>
+              <strong>{text.title(fmt(missionTarget(mission.goal)))}</strong>
+            </p>
+            <p className="dim">{text.hint}</p>
+            <p>
+              {t.progress(fmt(progress.current), fmt(progress.target))}{' '}
+              <Meter value={progress.current} max={progress.target} label={t.progressLabel} />
+            </p>
+            <p>
+              {t.reward} <span className="good">{resourcesText(i18n, mission.reward)}</span>
+            </p>
+            <button onClick={() => navigate(questTab(mission.goal))}>{t.open}</button>
+          </div>
+        );
+      })}
     </Panel>
   );
 }

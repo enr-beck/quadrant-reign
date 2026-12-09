@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   getCreditsPerTick,
-  getCurrentMission,
+  getActiveMissions,
   getEmpireScore,
   getSiegeStatus,
   getTitaniumPerTick,
@@ -61,7 +61,7 @@ export function AdminEmpireDetails({ admin, view, empireId, name }: { admin: Adm
     );
   }
   const tick = detail.tick;
-  const mission = getCurrentMission(e);
+  const missions = getActiveMissions(e);
   const revenge = Object.entries(e.revengeUntilByTarget).filter((entry): entry is [string, number] => entry[1] !== undefined && entry[1] > tick);
   const queued = QUEUE_KINDS.flatMap((kind) => e.queues[kind]);
   const working = e.annexQueue.length + e.buildQueue.length + e.shipQueue.length + (e.activeResearch ? 1 : 0);
@@ -82,9 +82,13 @@ export function AdminEmpireDetails({ admin, view, empireId, name }: { admin: Adm
             <tr>
               <th>{t.mission}</th>
               <td>
-                {mission
-                  ? t.missionValue(fmt(e.missionIndex + 1), fmt(MISSIONS.length), m.quests.items[mission.id].title(fmt(missionTarget(mission.goal))))
-                  : t.missionsDone}
+                {missions.length === 0 && e.missionsDone.length >= MISSIONS.length
+                  ? t.missionsDone
+                  : t.missionValue(
+                      fmt(e.missionsDone.length),
+                      fmt(MISSIONS.length),
+                      missions.map((q) => m.quests.items[q.id].title(fmt(missionTarget(q.goal)))).join(', ') || t.none,
+                    )}
               </td>
             </tr>
             <tr><th>{t.stats}</th><td>{t.statsValue(fmt(e.stats.attacks), fmt(e.stats.spyMissions))}</td></tr>

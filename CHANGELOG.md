@@ -4,6 +4,18 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.56.0] - 2026-12-09
+
+### Added
+- **Missions with requirements, several at once** (phase 56): a mission definition gets optional `requires: { missions?, conditions? }` – completed missions and/or conditions in the game, expressed with the existing goal types (e.g. `research economicDevelopment ≥ 2`). Each mission appears once its requirements are met and stays active until completed, even if a condition no longer holds. The tutorial (first 11) stays a chain of one mission at a time; every later mission requires its end, after which several can be open at once (5 right after the tutorial).
+- `Empire.missionsDone` and `Empire.missionsActive` (in unlock order) replace `missionIndex`. `completeMissions` unlocks and credits repeatedly until nothing changes; new event `MISSION_UNLOCKED` for each newly unlocked mission that is still open at the end of the tick. New helpers `getActiveMissions`, `isMissionUnlocked`, `getNewlyUnlockedMissions`, `withUnlockedMissions`.
+- **Five new missions** (22 in total): 3 nanite factories (20,000 Cr), spy defense 250 (after 100 quadrants, 200,000 Cr), repel an attack (50,000 Cr), one research at level 10 (after tier 2 and once a research is at level 5, 1,300,000 Cr) and 500 quadrants (after 200, 2,600,000 Cr). New goal types `spyDefensePower`, `researchMaxLevel`, `defensesWon`; the reward rule test models them.
+- **Attack and espionage statistics** in the reports tab: own attacks (won/lost), attacks on you (repelled/lost), own spy missions (succeeded/failed) and noticed espionage against you (repelled/suffered). New counters in `EmpireStats`: `attacksWon`, `attacksLost`, `defensesWon`, `defensesLost`, `spySucceeded`, `spyFailed`, `spyRepelled`, `spySuffered`; counted on arrival. Espionage against an empire counts only when it is noticed (everything except an unnoticed successful recon, or when traced).
+
+### Changed
+- The command center lists all active missions, each with progress, reward and "Go there"; the heading shows how many are complete. Help text and the admin empire details follow.
+- **Save format version 20**: `missionIndex` becomes `missionsDone` (all missions before it in the phase 55 chain) and `missionsActive` (whatever the new requirements unlock); already fulfilled missions are credited on the next tick. New counters start at 0. **Protocol version 27**: server and web interface must both be 0.56.0.
+
 ## [0.55.0] - 2026-12-09
 
 ### Added

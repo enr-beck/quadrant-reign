@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { E2E_PASSWORD, registerOnline } from './online-helpers';
-import { attackedSession, fleetSession, hangarSession, loadSession, UNSEEN_HOSTILE_MARKER, marketSession, reconSession, repelledSpySession, researchTreeSession, REWOUND_SEEN_MARKER, siegeSession, unprotectedSession } from './fixtures';
+import { attackedSession, fleetSession, hangarSession, loadSession, missionSession, UNSEEN_HOSTILE_MARKER, marketSession, reconSession, repelledSpySession, researchTreeSession, REWOUND_SEEN_MARKER, siegeSession, unprotectedSession } from './fixtures';
 import { adminSection, group, openMenu, openTab, tab } from './nav';
 
 /**
@@ -150,6 +150,19 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await expect(page.locator('td[data-label="Angriffs-Status"]').first()).toBeVisible();
       await expectMobileLayout(page, width, 'Galaxie mit Angriffs-Status');
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-32-angriffs-status.png`, fullPage: true });
+    });
+
+    test('Mehrere Aufträge und Statistik passen auf den Bildschirm', async ({ page }) => {
+      await loadSession(page, missionSession('reach100Quadrants').session);
+      await expect(page.locator('.quest')).toHaveCount(5);
+      await expectMobileLayout(page, width, 'Mehrere Aufträge');
+      await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-63-auftraege.png`, fullPage: true });
+      await openTab(page, 'Berichte', 'tap');
+      const stats = page.locator('table.statistics');
+      await expect(stats.locator('tbody tr')).toHaveCount(4);
+      await expect(stats.locator('td[data-label="Gesamt"]').first()).toBeVisible();
+      await expectMobileLayout(page, width, 'Statistik');
+      await stats.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-64-statistik.png` });
     });
 
     test('Neue Einrichtungen und Kampfbericht mit Hangars passen auf den Bildschirm', async ({ page }) => {

@@ -316,6 +316,7 @@ export const de = {
 
   events: {
     questCompleted: (title: string, reward: string) => `Auftrag erfüllt: ${title} – Belohnung ${reward}`,
+    questUnlocked: (title: string) => `Neuer Auftrag: ${title}`,
     annexed: (n: N, cost: N) => `Kauf von ${n} Quadrant(en) für ${cost} Credits gestartet`,
     quadrantsArrived: (n: N) => `${n} neue(r) Quadrant(en) gehören jetzt zu deinem Imperium`,
     quadrantsPioneered: (n: N) => `Pioniere haben ${n} neue(n) Quadranten erschlossen`,
@@ -557,8 +558,9 @@ export const de = {
   },
 
   quests: {
-    title: (n: N, total: N) => `Auftrag ${n} von ${total}`,
+    title: (done: N, total: N) => `Aufträge · ${done} von ${total} erledigt`,
     tutorial: 'Tutorial',
+    waiting: 'Gerade ist kein Auftrag offen. Neue erscheinen, sobald ihre Voraussetzungen erfüllt sind – etwa ein anderer Auftrag oder eine Forschungsstufe.',
     allDone: 'Alle Aufträge erledigt. Weiter so!',
     allDoneTitle: 'Aufträge',
     progressLabel: 'Auftragsfortschritt',
@@ -578,11 +580,16 @@ export const de = {
       defendEmpire: { title: (n: N) => `Erreiche eine Verteidigungskraft von ${n}`, hint: 'Wenn dein Anfängerschutz endet, können dich andere angreifen. Schiffe mit hoher Verteidigung aus der Werft schützen deinen Heimatsektor; deinen aktuellen Wert zeigt der Fortschritt dieses Auftrags.' },
       firstAttack: { title: () => 'Greife ein anderes Imperium an', hint: 'Wähle in der Galaxie ein Ziel und schicke Kampfschiffe los. Gewinnst du, eroberst du Quadranten.' },
       reach100Quadrants: { title: (n: N) => `Erreiche ${n} Quadranten`, hint: 'Ein größeres Imperium produziert mehr. Annektiere weiter und bebaue die neuen Quadranten.' },
+      buildNaniteFactories: { title: (n: N) => `Baue ${n} Nanitenfabriken`, hint: 'Nanitenfabriken machen Einrichtungen günstiger und schneller – je größer ihr Anteil an deinen Quadranten, desto mehr.' },
       researchTier2: { title: () => 'Erforsche eine Technologie der Ebene 2', hint: 'Ebene 2 braucht Vorstufen aus Ebene 1. Die Forschungsansicht zeigt, was noch fehlt.' },
       buildScoutStations: { title: (n: N) => `Baue ${n} Späher-Stationen`, hint: 'Späher-Stationen stärken Angriff und Verteidigung, je größer ihr Anteil an deinen Quadranten ist.' },
+      spyDefense: { title: (n: N) => `Erreiche eine Spionageabwehr von ${n}`, hint: 'Spionageschiffe mit hoher Abwehr schützen vor Aufklärung, Raub und Sabotage. Den aktuellen Wert zeigt der Fortschritt dieses Auftrags.' },
       researchSettlementLogistics: { title: () => 'Erforsche Siedlungslogistik', hint: 'Siedlungslogistik (Ebene 2, nach Wirtschaftsentwicklung 2) verkürzt die Annexion und öffnet Kolonialverwaltung und Pionierprogramm.' },
       reach200Quadrants: { title: (n: N) => `Erreiche ${n} Quadranten`, hint: 'Siedlungslogistik (Ebene 2) verkürzt die Annexion, darauf aufbauend macht Kolonialverwaltung neue Quadranten günstiger.' },
       researchTier3: { title: () => 'Erforsche eine Technologie der Ebene 3', hint: 'Ebene 3 bietet Hyperraumantrieb und Kolonialverwaltung.' },
+      researchLevel10: { title: (n: N) => `Bringe eine Forschung auf Stufe ${n}`, hint: 'Jede Forschung reicht bis Stufe 10. Konzentriere dich auf eine, deren Wirkung dir am meisten bringt.' },
+      reach500Quadrants: { title: (n: N) => `Erreiche ${n} Quadranten`, hint: 'Annexion, Eroberung und Pioniere – alles zählt. Kolonialverwaltung und Siedlungslogistik helfen beim Wachsen.' },
+      repelAttack: { title: () => 'Wehre einen Angriff ab', hint: 'Halte genug Verteidigung im Heimatsektor. Abgewehrte Angriffe siehst du in den Berichten und in der Statistik.' },
     } satisfies Record<MissionId, { title: (n: N) => string; hint: string }>,
   },
 
@@ -701,8 +708,9 @@ export const de = {
       quests: {
         title: 'Aufträge & Tutorial',
         body: (v: HelpValues) => [
-          `Die Kommandozentrale zeigt deinen aktuellen Auftrag. Die ersten ${v.tutorialCount} der ${v.missionCount} Aufträge führen als Tutorial durch das Spiel.`,
-          'Ein erfüllter Auftrag wird am Ende des Ticks automatisch belohnt, danach erscheint der nächste. „Hingehen“ öffnet die passende Ansicht.',
+          `Die Kommandozentrale zeigt deine offenen Aufträge. Die ersten ${v.tutorialCount} der ${v.missionCount} Aufträge führen als Tutorial durch das Spiel, einer nach dem anderen.`,
+          'Danach können mehrere Aufträge gleichzeitig offen sein. Jeder erscheint, sobald seine Voraussetzungen erfüllt sind – ein anderer erledigter Auftrag, manchmal auch eine Forschungsstufe. Einmal erschienen, bleibt er, bis du ihn erledigst.',
+          'Ein erfüllter Auftrag wird am Ende des Ticks automatisch belohnt. „Hingehen“ öffnet die passende Ansicht.',
         ],
       },
       market: {
@@ -1172,7 +1180,7 @@ export const de = {
     revenge: 'Racherecht',
     revengeValue: (name: string, tick: N) => `gegen ${name} bis Tick ${tick}`,
     mission: 'Auftrag',
-    missionValue: (index: N, total: N, title: string) => `${index} von ${total}: ${title}`,
+    missionValue: (done: N, total: N, active: string) => `${done} von ${total} erledigt; aktiv: ${active}`,
     missionsDone: 'alle erledigt',
     stats: 'Gestartet',
     statsValue: (attacks: N, spy: N) => `${attacks} Angriffe, ${spy} Spionagemissionen`,
@@ -1291,6 +1299,15 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.56.0': {
+        title: 'Mehrere Aufträge gleichzeitig, Statistik',
+        items: [
+          added('Nach dem Tutorial kannst du mehrere Aufträge gleichzeitig haben. Jeder erscheint, sobald seine Voraussetzungen erfüllt sind, und bleibt, bis du ihn erledigst. Die Kommandozentrale zeigt alle offenen Aufträge.'),
+          added('Fünf neue Aufträge: Nanitenfabriken bauen, Spionageabwehr aufbauen, einen Angriff abwehren, eine Forschung auf Stufe 10 bringen und 500 Quadranten erreichen.'),
+          added('Statistik in den Berichten: deine Angriffe und Spionagemissionen sowie Angriffe und bemerkte Spionage gegen dich – jeweils erfolgreich oder verloren.'),
+          changed('Dein Auftragsstand bleibt erhalten. Neue Aufträge, die du schon erfüllst, werden im nächsten Tick gutgeschrieben.'),
+        ],
+      },
       '0.55.0': {
         title: 'Neue Aufträge, höhere Belohnungen',
         items: [
@@ -1829,6 +1846,18 @@ export const de = {
 
   reports: {
     title: 'Berichte',
+    stats: {
+      title: 'Statistik',
+      category: 'Art',
+      total: 'Gesamt',
+      good: 'Für dich erfolgreich',
+      bad: 'Für dich verloren',
+      ownAttacks: 'Deine Angriffe',
+      attacksOnYou: 'Angriffe auf dich',
+      ownSpy: 'Deine Spionagemissionen',
+      spyOnYou: 'Spionage gegen dich (bemerkt)',
+      note: 'Gezählt ab Version 0.56.0. Deine Angriffe und Missionen zählen beim Start, ihr Ergebnis bei der Ankunft – solange sie unterwegs sind, fehlen sie in den Ergebnisspalten. Spionage gegen dich zählt nur, wenn du sie bemerkst.',
+    },
     filters: { all: 'Alle', combat: 'Kampf', espionage: 'Spionage', economy: 'Wirtschaft' },
     missing: 'Dieser Bericht ist nicht mehr vorhanden. Es werden nur die letzten Ereignisse aufbewahrt.',
     attacker: 'Angreifer',

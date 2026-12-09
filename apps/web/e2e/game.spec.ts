@@ -392,8 +392,8 @@ test('Forschung als Baum: Linien zeigen erfüllte und offene Voraussetzungen, Au
 
 test('Aufträge: Tutorial-Auftrag erfüllen, Belohnung und nächster Auftrag', async ({ page }) => {
   await startGame(page);
-  const quest = page.locator('.panel', { hasText: /Auftrag \d+ von \d+/ });
-  await expect(quest.getByRole('heading')).toHaveText(/Auftrag 1 von \d+/);
+  const quest = page.locator('.panel', { hasText: /Aufträge · \d+ von \d+ erledigt/ });
+  await expect(quest.getByRole('heading')).toHaveText(/Aufträge · 0 von \d+ erledigt/);
   await expect(quest).toContainText('Tutorial');
   await expect(quest).toContainText('Baue 5 weitere Weltraumhäfen');
   await expect(quest).toContainText('0 / 5');
@@ -408,15 +408,17 @@ test('Aufträge: Tutorial-Auftrag erfüllen, Belohnung und nächster Auftrag', a
 
   await ticks(page, 20); // Bauzeit Weltraumhafen (STANDARD_BUILD_TICKS)
   await openTab(page, 'Kommandozentrale');
-  await expect(quest.getByRole('heading')).toHaveText(/Auftrag 2 von \d+/);
+  await expect(quest.getByRole('heading')).toHaveText(/Aufträge · 1 von \d+ erledigt/);
+  await expect(quest.locator('.quest')).toHaveCount(1);
   await expect(quest).toContainText('Baue 3 weitere Titanium-Minen');
+  await expect(page.getByText('Neuer Auftrag: Baue 3 weitere Titanium-Minen')).toBeVisible();
   await expect(page.getByText(/Auftrag erfüllt: Baue 5 weitere Weltraumhäfen – Belohnung 15\.000 Cr/)).toBeVisible();
 });
 
 test('Neue Tutorial-Aufträge: Warteschlange, Markt und Verteidigung (Phase 55)', async ({ page }) => {
   await loadSession(page, missionSession('queueOrder').session);
-  const quest = page.locator('.panel', { hasText: /Auftrag \d+ von \d+/ });
-  await expect(quest.getByRole('heading')).toHaveText('Auftrag 3 von 17');
+  const quest = page.locator('.panel', { hasText: /Aufträge · \d+ von \d+ erledigt/ });
+  await expect(quest.getByRole('heading')).toHaveText('Aufträge · 2 von 22 erledigt');
   await expect(quest).toContainText('Reihe einen Auftrag in eine Warteschlange ein');
   await quest.getByRole('button', { name: 'Hingehen' }).click();
   await expect(tab(page, 'Quadranten')).toHaveAttribute('aria-current', 'page');
@@ -439,6 +441,35 @@ test('Neue Tutorial-Aufträge: Warteschlange, Markt und Verteidigung (Phase 55)'
   await expect(quest).toContainText('150.000 Cr');
   await page.screenshot({ path: 'e2e-screenshots/62-auftrag-verteidigung.png', fullPage: true });
   await quest.getByRole('button', { name: 'Hingehen' }).click();
+  await expect(tab(page, 'Werft & Flotte')).toHaveAttribute('aria-current', 'page');
+});
+
+test('Mehrere Aufträge nach dem Tutorial, neue Auftragsziele und Statistik (Phase 56)', async ({ page }) => {
+  await loadSession(page, missionSession('reach100Quadrants').session);
+  const quest = page.locator('.panel', { hasText: /Aufträge · \d+ von \d+ erledigt/ });
+  await expect(quest.getByRole('heading')).toHaveText('Aufträge · 11 von 22 erledigt');
+  await expect(quest).not.toContainText('Tutorial');
+  const items = quest.locator('.quest');
+  await expect(items).toHaveCount(5);
+  await expect(items.nth(0)).toContainText('Erreiche 100 Quadranten');
+  await expect(items.nth(1)).toContainText('Baue 3 Nanitenfabriken');
+  await expect(items.nth(1)).toContainText('20.000 Cr');
+  await expect(items.nth(4)).toContainText('Wehre einen Angriff ab');
+  await page.screenshot({ path: 'e2e-screenshots/63-mehrere-auftraege.png', fullPage: true });
+
+  // Jeder Auftrag führt in seine Ansicht: Abwehr in die Berichte mit der Statistik
+  await items.nth(4).getByRole('button', { name: 'Hingehen' }).click();
+  await expect(tab(page, 'Berichte')).toHaveAttribute('aria-current', 'page');
+  const stats = page.locator('.panel', { hasText: 'Statistik' });
+  await expect(stats.getByRole('columnheader')).toHaveText(['Art', 'Gesamt', 'Für dich erfolgreich', 'Für dich verloren']);
+  await expect(stats.getByRole('row', { name: /^Deine Angriffe 0 0 0$/ })).toBeVisible();
+  await expect(stats.getByRole('row', { name: /^Spionage gegen dich \(bemerkt\) 0 0 0$/ })).toBeVisible();
+
+  // Später: Spionageabwehr in der Werft
+  await loadSession(page, missionSession('spyDefense').session);
+  const spy = items.filter({ hasText: 'Erreiche eine Spionageabwehr von 250' });
+  await expect(spy).toContainText(/\d+ \/ 250/);
+  await spy.getByRole('button', { name: 'Hingehen' }).click();
   await expect(tab(page, 'Werft & Flotte')).toHaveAttribute('aria-current', 'page');
 });
 
@@ -850,6 +881,10 @@ test('Spionage, Angriff und Kampfbericht', async ({ page }) => {
   await page.getByRole('button', { name: 'Spionage', exact: true }).click();
   await expect(page.getByRole('button', { name: new RegExp(`Aufklärung bei ${targetName}`) })).toBeVisible();
   await page.getByRole('button', { name: 'Alle', exact: true }).click();
+  // Statistik (Phase 56): ein Angriff, mindestens eine Spionagemission – jeweils mit Ergebnis
+  const stats = page.locator('table.statistics');
+  await expect(stats.getByRole('row', { name: /^Deine Angriffe 1 (1 0|0 1)$/ })).toBeVisible();
+  await expect(stats.getByRole('row', { name: /^Deine Spionagemissionen [1-9]\d* \d+ \d+$/ })).toBeVisible();
   await page.screenshot({ path: 'e2e-screenshots/13-berichte.png', fullPage: true });
 });
 

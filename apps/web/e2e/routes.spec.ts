@@ -43,7 +43,7 @@ test('Reiter haben eine eigene Adresse: Zurück-Taste und Neuladen', async ({ pa
 
   // „Hingehen“ beim Auftrag setzt ebenfalls die Adresse
   await openTab(page, 'Kommandozentrale');
-  await page.locator('.panel', { hasText: /Auftrag \d+ von \d+/ }).getByRole('button').first().click();
+  await page.locator('.panel', { hasText: /Aufträge · \d+ von \d+ erledigt/ }).getByRole('button').first().click();
   await expect(page).toHaveURL(/#quadrants$/);
   await expect(tab(page, 'Quadranten')).toHaveAttribute('aria-current', 'page');
 });

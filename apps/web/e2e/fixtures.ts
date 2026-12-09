@@ -9,6 +9,7 @@ import {
   SPY_TRAVEL_TICKS,
   MISSIONS,
   updateEmpire,
+  withUnlockedMissions,
   type GameEvent,
   type MissionId,
 } from '@quadrant-reign/game-core';
@@ -265,10 +266,14 @@ export function researchTreeSession() {
   return { session: { ...s, state } };
 }
 
-/** Auftragskette (Phase 55): der Spieler steht beim Auftrag `mission`. */
+/**
+ * Aufträge (Phase 56): alle Aufträge vor `mission` (in MISSIONS-Reihenfolge) sind erledigt, aktiv ist, was danach frei ist –
+ * im Tutorial genau `mission`, danach auch weitere.
+ */
 export function missionSession(mission: MissionId) {
   const s = createSession({ playerName: 'E2E-Imperium', race: 'terran', opponents: 3, seed: 7 });
-  const state = updateEmpire(s.state, s.playerId, (e) => ({ ...e, missionIndex: MISSIONS.findIndex((m) => m.id === mission) }));
+  const done = MISSIONS.slice(0, MISSIONS.findIndex((m) => m.id === mission)).map((m) => m.id);
+  const state = updateEmpire(s.state, s.playerId, (e) => withUnlockedMissions({ ...e, missionsDone: done, missionsActive: [] }));
   return { session: { ...s, state } };
 }
 

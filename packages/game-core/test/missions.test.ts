@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { applyAction } from '../src/actions';
 import { MISSIONS, STARTING_BUILDINGS, STARTING_QUADRANTS, STATE_VERSION, TUTORIAL_MISSION_COUNT } from '../src/constants';
-import { getCurrentMission, getMissionProgress } from '../src/missions';
+import { getActiveMissions, getMissionProgress, isMissionUnlocked } from '../src/missions';
 import { createInitialState, migrateState, updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
 import type { Empire, GameState, MissionId } from '../src/types';
@@ -32,14 +32,41 @@ describe('Auftragskette', () => {
     }
   });
 
-  it('beginnt beim ersten Auftrag, der am Start noch nicht erfüllt ist', () => {
+  it('beginnt mit genau dem ersten Auftrag, der am Start noch nicht erfüllt ist', () => {
     const e = game().empires[P]!;
-    expect(getCurrentMission(e)).toBe(MISSIONS[0]);
+    expect(getActiveMissions(e)).toEqual([MISSIONS[0]]);
+    expect(e.missionsDone).toEqual([]);
     expect(getMissionProgress(e, MISSIONS[0]!.goal).done).toBe(false);
   });
 
-  it('liefert null, wenn alle Aufträge erledigt sind', () => {
-    expect(getCurrentMission(makeEmpire('terran', { missionIndex: MISSIONS.length }))).toBeNull();
+  it('Voraussetzungen stehen in MISSIONS immer davor und verweisen auf vorhandene Aufträge', () => {
+    for (const [i, m] of MISSIONS.entries()) {
+      for (const req of m.requires?.missions ?? []) {
+        expect(indexOf(req), `${m.id} braucht ${req}`).toBeGreaterThanOrEqual(0);
+        expect(indexOf(req), `${m.id} braucht ${req}`).toBeLessThan(i);
+      }
+    }
+  });
+
+  it('das Tutorial ist eine Kette, alle späteren Aufträge setzen sein Ende voraus', () => {
+    const tutorial = MISSIONS.slice(0, TUTORIAL_MISSION_COUNT);
+    expect(tutorial[0]!.requires).toBeUndefined();
+    for (let i = 1; i < tutorial.length; i++) expect(tutorial[i]!.requires).toEqual({ missions: [tutorial[i - 1]!.id] });
+    const last = tutorial.at(-1)!.id;
+    const needsTutorial = (id: MissionId): boolean => {
+      const m = MISSIONS[indexOf(id)]!;
+      return (m.requires?.missions ?? []).some((r) => r === last || needsTutorial(r));
+    };
+    for (const m of MISSIONS.slice(TUTORIAL_MISSION_COUNT)) expect(needsTutorial(m.id), m.id).toBe(true);
+  });
+
+  it('Voraussetzungen: erledigte Aufträge und Bedingungen im Spiel', () => {
+    const logistics = MISSIONS[indexOf('researchSettlementLogistics')]!;
+    const base = makeEmpire('terran', { missionsDone: ['firstAttack'] });
+    expect(isMissionUnlocked(base, logistics)).toBe(false);
+    const developed = { ...base, research: { ...base.research, economicDevelopment: 2 } };
+    expect(isMissionUnlocked(developed, logistics)).toBe(true);
+    expect(isMissionUnlocked({ ...developed, missionsDone: [] }, logistics)).toBe(false);
   });
 });
 
@@ -99,11 +126,14 @@ describe('Gutschrift im Tick', () => {
     const before = s.empires[P]!.resources;
     s = advanceTick(s);
     const e = s.empires[P]!;
-    expect(e.missionIndex).toBe(1);
+    expect(e.missionsDone).toEqual(['buildSpaceports']);
+    expect(e.missionsActive).toEqual(['buildMines']);
     const reward = MISSIONS[0]!.reward;
     // Produktion dieses Ticks + Belohnung
     expect(e.resources.credits).toBeGreaterThanOrEqual(before.credits + reward.credits);
-    expect(s.events.filter((ev) => ev.empireId === P).at(-1)).toMatchObject({ type: 'MISSION_COMPLETED', mission: 'buildSpaceports', reward });
+    const own = s.events.filter((ev) => ev.empireId === P);
+    expect(own).toContainEqual(expect.objectContaining({ type: 'MISSION_COMPLETED', mission: 'buildSpaceports', reward }));
+    expect(own.at(-1)).toMatchObject({ type: 'MISSION_UNLOCKED', mission: 'buildMines' });
   });
 
   it('mehrere bereits erfüllte Aufträge werden im selben Tick nacheinander gutgeschrieben', () => {
@@ -114,20 +144,51 @@ describe('Gutschrift im Tick', () => {
       stats: { ...e.stats, queued: 1, trades: 1 },
     }));
     s = advanceTick(s);
-    expect(s.empires[P]!.missionIndex).toBe(indexOf('buildFleet'));
+    expect(s.empires[P]!.missionsActive).toEqual(['buildFleet']);
     expect(s.events.filter((ev) => ev.type === 'MISSION_COMPLETED')).toHaveLength(5);
+    // Nur der noch offene Auftrag wird als neu gemeldet
+    expect(s.events.filter((ev) => ev.type === 'MISSION_UNLOCKED')).toEqual([expect.objectContaining({ mission: 'buildFleet' })]);
   });
 
-  it('ein nicht erfüllter Auftrag hält die Kette an, auch wenn spätere erfüllt wären', () => {
+  it('ein nicht erfüllter Tutorial-Auftrag hält das Tutorial an, auch wenn spätere erfüllt wären', () => {
     let s = updateEmpire(game(), P, (e) => ({ ...e, quadrants: 500 }));
     s = advanceTick(s);
-    expect(s.empires[P]!.missionIndex).toBe(0);
+    expect(s.empires[P]!.missionsActive).toEqual(['buildSpaceports']);
+    expect(s.empires[P]!.missionsDone).toEqual([]);
+  });
+
+  it('nach dem Tutorial sind mehrere Aufträge gleichzeitig aktiv', () => {
+    const tutorial = MISSIONS.slice(0, TUTORIAL_MISSION_COUNT).map((m) => m.id);
+    let s = updateEmpire(game(), P, (e) => ({ ...e, missionsDone: tutorial.slice(0, -1), missionsActive: ['firstAttack'], stats: { ...e.stats, attacks: 1 } }));
+    s = advanceTick(s);
+    const active = s.empires[P]!.missionsActive;
+    expect(active).toEqual(['reach100Quadrants', 'buildNaniteFactories', 'researchTier2', 'buildScoutStations', 'repelAttack']);
+    expect(s.events.filter((ev) => ev.type === 'MISSION_UNLOCKED').map((ev) => ev.type === 'MISSION_UNLOCKED' && ev.mission)).toEqual(active);
+  });
+
+  it('ein aktiver Auftrag bleibt aktiv, auch wenn seine Bedingung später wegfällt; erfüllte werden einzeln gutgeschrieben', () => {
+    const base = game();
+    let s = updateEmpire(base, P, (e) => ({
+      ...e,
+      missionsDone: ['firstAttack'],
+      missionsActive: [],
+      research: { ...e.research, economicDevelopment: 2 },
+    }));
+    s = advanceTick(s);
+    expect(s.empires[P]!.missionsActive).toContain('researchSettlementLogistics');
+    // Bedingung fällt weg (z. B. nach einem Spielstand-Eingriff): bleibt trotzdem
+    s = updateEmpire(s, P, (e) => ({ ...e, research: { ...e.research, economicDevelopment: 0 }, buildings: { ...e.buildings, naniteFactory: 3 } }));
+    s = advanceTick(s);
+    const e = s.empires[P]!;
+    expect(e.missionsActive).toContain('researchSettlementLogistics');
+    expect(e.missionsDone).toContain('buildNaniteFactories');
+    expect(e.missionsActive).not.toContain('buildNaniteFactories');
   });
 
   it('KI-Imperien bekommen keine Aufträge', () => {
     let s = updateEmpire(game(), AI, (e) => ({ ...e, buildings: { ...e.buildings, spaceport: 50 } }));
     s = advanceTick(s);
-    expect(s.empires[AI]!.missionIndex).toBe(0);
+    expect(s.empires[AI]!.missionsDone).toEqual([]);
   });
 
   it('Spionage und Angriffe werden gezählt', () => {
@@ -135,6 +196,6 @@ describe('Gutschrift im Tick', () => {
     s = updateEmpire(s, AI, (e) => ({ ...e, protectedUntilTick: 0 }));
     s = applyAction(s, { type: 'SPY', empireId: P, targetId: AI, mission: 'recon', spies: { terranNightjar: 1 } });
     s = applyAction(s, { type: 'LAUNCH_ATTACK', empireId: P, targetId: AI, ships: { terranPatrolFighter: 5 } });
-    expect(s.empires[P]!.stats).toEqual({ spyMissions: 1, attacks: 1, queued: 0, trades: 0 });
+    expect(s.empires[P]!.stats).toMatchObject({ spyMissions: 1, attacks: 1, queued: 0, trades: 0 });
   });
 });

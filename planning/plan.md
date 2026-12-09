@@ -422,6 +422,13 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 
 - Belohnungen mindestens 110 % der Kosten (gerundet), neue Aufträge Warteschlange, Markt, Verteidigung, Siedlungslogistik.
 
+### Phase 56: Weitere Aufträge, parallele Aufträge und Statistik ✅ (abgeschlossen 2026-12-09)
+> Detailplan & Stand: [phase-56-more-missions.md](phase-56-more-missions.md). Wunsch des Betreibers, Backlog S „Weitere Aufträge“.
+
+- Aufträge mit Voraussetzungen (erledigte Aufträge, Bedingungen im Spiel), nach dem Tutorial mehrere gleichzeitig.
+- Nanitenfabriken, Spionageabwehr, Forschung auf Stufe 10, 500 Quadranten, Angriff abwehren.
+- Statistik der Angriffe und Spionage (eigene und gegen dich) in den Berichten. Version 0.56.0.
+
 ### Premium-Account (Monetarisierung) – noch ohne Phasennummer
 > Wird erst sehr spät umgesetzt, wenn alles andere passt und regelmäßig Spieler da sind. Die Phasennummer und die Plan-Datei `phase-<nr>-premium.md` kommen erst bei Beginn dazu (Entscheidung des Users vom 2026-12-07).
 
@@ -641,7 +648,7 @@ Drei Spieler, darunter ein neuer. Punkte, die schon im Backlog stehen, sind dort
 - [x] ~~**Screenshots der Anleitung veraltet**~~ → erledigt in 0.47.1: Screenshot-Skript an Reiter-Gruppen und Neulingsschutz angepasst, alle Bilder neu; Schritt im `/release`-Skill. (live #18)
 
 **S. Ideen des Users (Stand 2026-12-09)**
-- [ ] **Weitere Aufträge** (aus Phase 55 übrig): 3 Nanitenfabriken (nach 100 Quadranten), Spionageabwehr erreichen (nach den Späher-Stationen), einen Angriff abwehren (braucht Zähler für gewonnene Verteidigungen, ans Ende der Kette), eine Forschung auf Stufe 10, 500 Quadranten. Belohnungen nach `MISSION_REWARD_COST_FACTOR`; das Kostenmodell in `test/missionCosts.ts` muss neue Zieltypen kennen.
+- [x] **Weitere Aufträge** (aus Phase 55 übrig) → Phase 56: 3 Nanitenfabriken (nach 100 Quadranten), Spionageabwehr erreichen (nach den Späher-Stationen), einen Angriff abwehren (braucht Zähler für gewonnene Verteidigungen, ans Ende der Kette), eine Forschung auf Stufe 10, 500 Quadranten. Belohnungen nach `MISSION_REWARD_COST_FACTOR`; das Kostenmodell in `test/missionCosts.ts` muss neue Zieltypen kennen.
 - [ ] **Achievements (Erfolge):** Dauerhafte Abzeichen für besondere Leistungen, unabhängig von der Auftragskette (Phase 55), z. B. erster gewonnener Angriff, 10 abgewehrte Angriffe, eine Forschung auf Stufe 10, alle Forschungen ausgeforscht, 1.000 Quadranten, Platz 1 der Rangliste, erfolgreicher Ressourcenraub. Anzeige in einer eigenen Ansicht und evtl. neben dem Namen in Rangliste und Galaxie. Offen: ob es Belohnungen gibt (eher nur Ehre, damit sie das Balancing nicht verschieben), ob sie je Partie oder je Konto gelten (je Konto bräuchte Server und Datenbank, passend zu den Seasons in Q), und welche Zähler dafür neu in `EmpireStats` müssen. Eigene Phase.
 - [x] **Warteschlange komplett leeren:** → umgesetzt in 0.54.1 als reine Client-Lösung (je Eintrag ein `QUEUE_REMOVE`, Rückfrage im Panel). An jeder Warteschlange (Einrichtungen, Annexion, Werft, Forschung) ein Knopf „Warteschlange leeren“, der alle Einträge auf einmal entfernt statt einzeln über `QUEUE_REMOVE`. Mit Rückfrage, damit kein versehentliches Antippen alles löscht. Entweder eine neue Aktion (z. B. `QUEUE_CLEAR` mit Art der Warteschlange: Validierung, Tests, Protokoll → Server, Minor-Version) oder im Client mehrere `QUEUE_REMOVE` nacheinander (nur Client, Patch; online aber viele Nachrichten und Nachrichtenlimit beachten). Hängt mit der gemeinsamen Bau-Warteschlange (N, live #1–#3) zusammen – kommt die zuerst, dort einen Knopf für alles bzw. je Art vorsehen.
 

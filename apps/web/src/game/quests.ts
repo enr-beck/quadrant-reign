@@ -10,11 +10,15 @@ export function questTab(goal: MissionGoal): TabId {
       return 'quadrants';
     case 'ships':
     case 'defensePower':
+    case 'spyDefensePower':
       return 'shipyard';
     case 'researchLevels':
     case 'researchTier':
     case 'research':
+    case 'researchMaxLevel':
       return 'research';
+    case 'defensesWon':
+      return 'reports';
     case 'trades':
       return 'market';
     case 'spyMissions':

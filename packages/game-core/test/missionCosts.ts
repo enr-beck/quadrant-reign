@@ -4,9 +4,11 @@
  * - Einrichtungen zum Stückpreis, Quadranten per Annexion, der billigste Schiffstyp der Rasse.
  * - Forschung samt fehlender Voraussetzungen. Für „irgendeine Forschung“ (Stufen, Ebene) nicht die Forschungen, die ein
  *   späterer Auftrag ausdrücklich verlangt – sonst wäre jener schon erledigt und schiene kostenlos.
- * - Warteschlange, Markt, Spionage und Angriff kosten nichts (Gebühren und Verluste sind kein Kaufpreis).
+ * - Verteidigung und Spionageabwehr über den Schiffstyp mit dem besten Preis je Punkt; „Stufe n“ über die billigste Forschung.
+ * - Warteschlange, Markt, Spionage, Angriff und Abwehr kosten nichts (Gebühren und Verluste sind kein Kaufpreis).
  */
 import { getDefensePower } from '../src/combat';
+import { getSpyDefensePower } from '../src/espionage';
 import { MARKET_BASE_PRICE, MISSIONS, RESEARCH, RESEARCH_IDS, SHIP_TYPE_IDS, SHIPS, STARTING_BUILDINGS, STARTING_QUADRANTS } from '../src/constants';
 import { getMissionProgress } from '../src/missions';
 import { getAnnexCost, getBuildingCost, getShipCost } from '../src/modifiers';
@@ -37,8 +39,8 @@ function cheapestResearch(e: Empire, allowed: readonly ResearchId[]): [number, E
   return allowed.map((r) => raiseResearch(e, r, e.research[r] + 1)).sort((a, b) => a[0] - b[0])[0]!;
 }
 
-function cheapestShip(e: Empire, kind: 'combat' | 'spy', score: (id: ShipTypeId) => number): ShipTypeId {
-  return SHIP_TYPE_IDS.filter((s) => SHIPS[s].race === e.race && SHIPS[s].kind === kind && score(s) > 0).sort(
+function cheapestShip(e: Empire, kind: 'combat' | 'spy' | null, score: (id: ShipTypeId) => number): ShipTypeId {
+  return SHIP_TYPE_IDS.filter((s) => SHIPS[s].race === e.race && (kind === null || SHIPS[s].kind === kind) && score(s) > 0).sort(
     (a, b) => resourceValue(getShipCost(e, a, 1)) / score(a) - resourceValue(getShipCost(e, b, 1)) / score(b),
   )[0]!;
 }
@@ -85,6 +87,20 @@ export function missionCosts(race: RaceId): number[] {
         }
         break;
       }
+      case 'spyDefensePower': {
+        const id = cheapestShip(e, null, (s) => SHIPS[s].spyDefense);
+        const unit = resourceValue(getShipCost(e, id, 1));
+        while (getSpyDefensePower(e) < goal.power) {
+          cost += unit;
+          e = addShips(e, id, 1);
+        }
+        break;
+      }
+      case 'researchMaxLevel': {
+        const options = free.map((r) => raiseResearch(e, r, goal.level)).sort((a, b) => a[0] - b[0]);
+        [cost, e] = options[0]!;
+        break;
+      }
       case 'researchLevels':
         while (!getMissionProgress(e, goal).done) {
           const [c, after] = cheapestResearch(e, free);
@@ -102,6 +118,7 @@ export function missionCosts(race: RaceId): number[] {
       case 'trades':
       case 'spyMissions':
       case 'attacks':
+      case 'defensesWon':
         break;
     }
     return cost;

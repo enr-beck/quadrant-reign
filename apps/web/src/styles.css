@@ -274,6 +274,7 @@ button.info-button { min-width: 40px; min-height: 40px; padding: 0 0.3rem; verti
 /* Aufträge (Kommandozentrale) */
 .quest p { margin: 0.3rem 0; }
 .quest button { margin-top: 0.4rem; }
+.quest + .quest { margin-top: 0.8rem; padding-top: 0.6rem; border-top: 1px solid var(--line); }
 
 /* Hilfe */
 .help-search input { width: 100%; max-width: 32rem; }

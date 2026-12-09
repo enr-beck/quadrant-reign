@@ -260,13 +260,26 @@ export function resolveSpyMission(
     }));
   }
 
+  // Statistik (Phase 56): eigene Missionen immer, gegen das Ziel nur, was es bemerkt (gleiche Bedingung wie SPY_INCIDENT)
+  const noticed = !(success && mission === 'recon') || traced;
+  next = updateEmpire(next, attackerId, (e) => ({
+    ...e,
+    stats: success ? { ...e.stats, spySucceeded: e.stats.spySucceeded + 1 } : { ...e.stats, spyFailed: e.stats.spyFailed + 1 },
+  }));
+  if (noticed) {
+    next = updateEmpire(next, targetId, (e) => ({
+      ...e,
+      stats: success ? { ...e.stats, spySuffered: e.stats.spySuffered + 1 } : { ...e.stats, spyRepelled: e.stats.spyRepelled + 1 },
+    }));
+  }
+
   const events: EventEntry[] = [
     { empireId: attackerId, payload: { type: 'SPY_REPORT', report } },
   ];
   // Erfolgreiche Aufklärung bleibt unbemerkt; Raub/Sabotage werden bemerkt (anonym, ohne Zahlen).
   // Misserfolge enttarnen den Absender und zeigen dem Opfer geschickte und getötete Spione je Typ.
   // Erkennt die Spurenanalyse den Auftraggeber, erfährt das Ziel ihn – auch bei erfolgreicher Aufklärung.
-  if (!(success && mission === 'recon') || traced) {
+  if (noticed) {
     events.push({
       empireId: targetId,
       payload: {

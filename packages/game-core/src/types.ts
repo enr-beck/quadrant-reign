@@ -343,8 +343,10 @@ export interface Empire {
   spyActions: number;
   /** Bruchteil eines Quadranten, den Pioniere schon erschlossen haben (Phase 53, 0 … < 1) */
   pioneerProgress: number;
-  /** Index des aktuellen Auftrags in MISSIONS; alle davor sind erledigt (= MISSIONS.length: alle erledigt) */
-  missionIndex: number;
+  /** Erledigte Aufträge (Phase 56) */
+  missionsDone: MissionId[];
+  /** Freigeschaltete, noch offene Aufträge in der Reihenfolge ihrer Freischaltung (Phase 56) */
+  missionsActive: MissionId[];
   /** Zähler für Aufträge, die sich nicht aus dem Bestand ablesen lassen */
   stats: EmpireStats;
   /** Messpunkte der letzten Ticks (höchstens EMPIRE_HISTORY_TICKS), ältester zuerst; der letzte gehört zum aktuellen Tick */
@@ -371,6 +373,22 @@ export interface EmpireStats {
   queued: number;
   /** Eingestellte Marktangebote und Handel mit dem System-Händler (Phase 55) */
   trades: number;
+  /** Abgewehrte Angriffe: der Angreifer hat nicht gewonnen (Phase 56) */
+  defensesWon: number;
+  /** Angriffe gegen das Imperium, die der Angreifer gewonnen hat (Phase 56, Statistik) */
+  defensesLost: number;
+  /** Eigene Angriffe, die gewonnen bzw. verloren wurden (Phase 56, Statistik) */
+  attacksWon: number;
+  attacksLost: number;
+  /** Eigene Spionagemissionen mit Erfolg bzw. Misserfolg (Phase 56, Statistik) */
+  spySucceeded: number;
+  spyFailed: number;
+  /**
+   * Spionage gegen das Imperium, soweit es sie bemerkt (Phase 56, Statistik): abgewehrt bzw. erfolgreich (Raub, Sabotage,
+   * per Spurenanalyse erkannte Aufklärung). Unbemerkte Aufklärung zählt nicht – die Statistik verrät nicht mehr als die Berichte.
+   */
+  spyRepelled: number;
+  spySuffered: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -390,11 +408,16 @@ export type MissionId =
   | 'defendEmpire'
   | 'firstAttack'
   | 'reach100Quadrants'
+  | 'buildNaniteFactories'
   | 'researchTier2'
   | 'buildScoutStations'
+  | 'spyDefense'
   | 'researchSettlementLogistics'
   | 'reach200Quadrants'
-  | 'researchTier3';
+  | 'researchTier3'
+  | 'researchLevel10'
+  | 'reach500Quadrants'
+  | 'repelAttack';
 
 export type MissionGoal =
   /**
@@ -414,6 +437,12 @@ export type MissionGoal =
   | { type: 'research'; research: ResearchId; level: number }
   /** Verteidigungskraft im Heimatsektor (getDefensePower, abgerundet; Phase 55) */
   | { type: 'defensePower'; power: number }
+  /** Spionageabwehr (getSpyDefensePower, abgerundet; Phase 56) */
+  | { type: 'spyDefensePower'; power: number }
+  /** Irgendeine Forschung mindestens auf dieser Stufe (Phase 56) */
+  | { type: 'researchMaxLevel'; level: number }
+  /** Angriffe auf das eigene Imperium, die der Angreifer nicht gewonnen hat (Phase 56) */
+  | { type: 'defensesWon'; count: number }
   /** Einträge in Warteschlangen eingereiht (Phase 55) */
   | { type: 'queued'; count: number }
   /** Angebote am Markt eingestellt oder mit dem System-Händler gehandelt (Phase 55) */
@@ -421,10 +450,18 @@ export type MissionGoal =
   | { type: 'spyMissions'; count: number }
   | { type: 'attacks'; count: number };
 
+/** Voraussetzungen, damit ein Auftrag erscheint (Phase 56): erledigte Aufträge und erfüllte Bedingungen im Spiel. */
+export interface MissionRequirements {
+  missions?: readonly MissionId[];
+  conditions?: readonly MissionGoal[];
+}
+
 export interface MissionDef {
   id: MissionId;
   goal: MissionGoal;
   reward: Resources;
+  /** Fehlt: von Anfang an aktiv. Einmal freigeschaltet, bleibt ein Auftrag aktiv, bis er erledigt ist. */
+  requires?: MissionRequirements;
 }
 
 /** buy = Titanium gegen Credits kaufen, sell = Titanium gegen Credits verkaufen */
@@ -491,7 +528,7 @@ export interface MarketView {
 }
 
 export interface GameState {
-  version: 19;
+  version: 20;
   tick: number;
   rng: RngState;
   empires: Record<EmpireId, Empire>;
@@ -704,6 +741,7 @@ export type GameEventPayload =
     }
   /** Auftrag erfüllt, Belohnung gutgeschrieben */
   | { type: 'MISSION_COMPLETED'; mission: MissionId; reward: Resources }
+  | { type: 'MISSION_UNLOCKED'; mission: MissionId }
   /**
    * Eigene Marktaktion: titanium sofort gehandelt für credits (ohne Gebühr), dazu fee;
    * placed = als Angebot eingestellter Rest zum Preis priceCents (0 = keiner)
