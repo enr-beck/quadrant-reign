@@ -25,7 +25,7 @@ import type {
   SpyMission,
 } from './types';
 
-export const STATE_VERSION = 20;
+export const STATE_VERSION = 21;
 
 /** Standard-Bauzeit in Ticks für jede Einrichtung, jedes Schiff und jeden Quadrantenkauf (Phase 31). */
 export const STANDARD_BUILD_TICKS = 20;
@@ -380,6 +380,19 @@ export const RESEARCH: Readonly<Record<ResearchId, ResearchDef>> = {
   pioneerProgram: { id: 'pioneerProgram', tier: 3, effectPerLevel: 0.1, maxLevel: 10, requires: [req('settlementLogistics', 3)] },
   colonialAdministration: {
     id: 'colonialAdministration', tier: 3, effectPerLevel: 0.025, maxLevel: 10, requires: [req('settlementLogistics', 2)],
+  },
+  // Phase 58: Kampf- und Logistikzweig hinter Verstärkten Schilden, Erweiterter Planetenkapazität und Dockerweiterung
+  // +0,5 Grundverteidigung je Quadrant und Stufe (zu QUADRANT_BASE_DEFENSE)
+  planetaryBulwarks: {
+    id: 'planetaryBulwarks', tier: 3, effectPerLevel: 0.5, maxLevel: 10, requires: [req('reinforcedShields', 3), req('extendedCapacity', 2)],
+  },
+  // Anteil je Stufe am Titanium eigener zerstörter Kampfschiffe, der nach dem Kampf zurückkommt
+  salvageTeams: { id: 'salvageTeams', tier: 3, effectPerLevel: 0.05, maxLevel: 10, requires: [req('reinforcedShields', 3), req('weaponTech', 3)] },
+  // +3 % gesamte Schiffskapazität je Stufe (nach dem Rassenbonus)
+  carrierDocks: { id: 'carrierDocks', tier: 3, effectPerLevel: 0.03, maxLevel: 10, requires: [req('dockExtension', 3), req('extendedCapacity', 3)] },
+  // +0,5 Prozentpunkte Eroberungsrate je Stufe (zu CONQUEST_RATE)
+  invasionDoctrine: {
+    id: 'invasionDoctrine', tier: 3, effectPerLevel: 0.005, maxLevel: 10, requires: [req('weaponTech', 3), req('reinforcedShields', 2)],
   },
 };
 

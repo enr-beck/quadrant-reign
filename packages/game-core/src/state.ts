@@ -216,6 +216,7 @@ export function migrateState(state: { version?: unknown; empires?: unknown }): G
   if (state.version === 17) return migrateState(migrateFrom17(state));
   if (state.version === 18) return migrateState(migrateFrom18(state));
   if (state.version === 19) return migrateState(migrateFrom19(state));
+  if (state.version === 20) return migrateState(migrateFrom20(state));
   return null;
 }
 
@@ -266,6 +267,19 @@ function migrateFrom15(state: object): object {
     empires[id] = { ...empire, research, spyActions: Math.max(0, capacity - spyActionsUsed) };
   }
   return { ...old, version: 16, empires };
+}
+
+/** Phase 58: neue Ebene-3-Forschungen mit Stufe 0. */
+function migrateFrom20(state: object): object {
+  const old = state as { empires: Record<EmpireId, Empire> };
+  const empires: Record<EmpireId, Empire> = {};
+  for (const [id, empire] of Object.entries(old.empires)) {
+    empires[id] = {
+      ...empire,
+      research: { ...empire.research, planetaryBulwarks: 0, salvageTeams: 0, carrierDocks: 0, invasionDoctrine: 0 },
+    };
+  }
+  return { ...old, version: 21, empires };
 }
 
 /** Alle Zähler auf 0 – Grundlage für neue Imperien und Migrationen. */

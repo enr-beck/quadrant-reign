@@ -435,6 +435,11 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 - Effektive Schiffswerte mit Aufschlüsselung per ⓘ in der Werft.
 - Hilfe-Thema „Formeln & Zeiten“ mit eigenen Dauern und den Formeln für Punkte, Kampf, Verluste und Spionage.
 
+### Phase 58: Neue Ebene-3-Forschungen ✅ (abgeschlossen 2026-12-09, Version 0.58.0)
+> Detailplan & Stand: [phase-58-tier3-research.md](phase-58-tier3-research.md). Wunsch des Betreibers.
+
+- Planetare Bollwerke, Bergungsteams, Orbitale Trägerdocks und Invasionsdoktrin setzen die Ebene-2-Sackgassen fort.
+
 ### Premium-Account (Monetarisierung) – noch ohne Phasennummer
 > Wird erst sehr spät umgesetzt, wenn alles andere passt und regelmäßig Spieler da sind. Die Phasennummer und die Plan-Datei `phase-<nr>-premium.md` kommen erst bei Beginn dazu (Entscheidung des Users vom 2026-12-07).
 

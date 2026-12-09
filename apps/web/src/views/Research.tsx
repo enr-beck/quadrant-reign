@@ -27,6 +27,7 @@ const ABSOLUTE_EFFECT: ReadonlySet<ResearchId> = new Set([
   'rapidDeployment',
   'operationsReserve',
   'pioneerProgram',
+  'planetaryBulwarks',
 ]);
 
 const TIERS = TREE_TIERS;

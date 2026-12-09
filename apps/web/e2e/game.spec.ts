@@ -358,8 +358,8 @@ test('Forschung als Baum: Linien zeigen erfüllte und offene Voraussetzungen, Au
 
   const tree = page.getByRole('group', { name: 'Forschungsbaum' });
   for (const tier of ['Ebene 1', 'Ebene 2', 'Ebene 3']) await expect(tree.getByRole('heading', { name: tier })).toBeVisible();
-  // 14 Voraussetzungen: erfüllt sind Tiefenbohrer 2 (dreimal) und Wirtschaftsentwicklung 2 (Siedlungslogistik)
-  await expect(tree.locator('path.research-edge')).toHaveCount(14);
+  // 22 Voraussetzungen: erfüllt sind Tiefenbohrer 2 (dreimal) und Wirtschaftsentwicklung 2 (Siedlungslogistik)
+  await expect(tree.locator('path.research-edge')).toHaveCount(22);
   await expect(tree.locator('path.research-edge.met')).toHaveCount(4);
   for (const edge of ['deepDrilling>modularShipyards', 'deepDrilling>extendedCapacity', 'deepDrilling>dockExtension', 'economicDevelopment>settlementLogistics']) {
     await expect(tree.locator(`path[data-edge="${edge}"]`)).toHaveClass(/met/);
@@ -367,9 +367,17 @@ test('Forschung als Baum: Linien zeigen erfüllte und offene Voraussetzungen, Au
   await expect(tree.locator('path[data-edge="modularShipyards>hyperdrive"]')).not.toHaveClass(/met/);
   await expect(tree.locator('path[data-edge="settlementLogistics>pioneerProgram"]')).not.toHaveClass(/met/);
   await expect(tree.locator('path[data-edge="settlementLogistics>colonialAdministration"]')).not.toHaveClass(/met/);
+  // Phase 58: Die Ebene-2-Sackgassen führen jetzt zu neuen Ebene-3-Forschungen
+  for (const edge of [
+    'reinforcedShields>planetaryBulwarks', 'extendedCapacity>planetaryBulwarks', 'reinforcedShields>salvageTeams', 'weaponTech>salvageTeams',
+    'dockExtension>carrierDocks', 'extendedCapacity>carrierDocks', 'weaponTech>invasionDoctrine', 'reinforcedShields>invasionDoctrine',
+  ]) {
+    await expect(tree.locator(`path[data-edge="${edge}"]`)).not.toHaveClass(/met/);
+  }
 
   const node = (name: string) => tree.getByRole('button', { name: new RegExp(`^${name}`) });
   await expect(node('Hyperraumantrieb')).toHaveClass(/locked/);
+  for (const name of ['Planetare Bollwerke', 'Bergungsteams', 'Orbitale Trägerdocks', 'Invasionsdoktrin']) await expect(node(name)).toHaveClass(/locked/);
   await expect(node('Modulare Werften')).toHaveClass(/open/);
   await expect(node('Modulare Werften')).toContainText('1 / 10');
   // Kosten der nächsten Stufe stehen im Knoten, auch bei gesperrten Forschungen

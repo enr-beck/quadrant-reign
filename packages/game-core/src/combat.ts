@@ -85,9 +85,14 @@ export function getFleetAttackPower(empire: CombatProfile, ships: ShipCounts): n
   return getRawAttack(ships) * getAttackMultiplier(empire);
 }
 
+/** Grundverteidigung je Quadrant: Grundwert + Planetare Bollwerke (Phase 58). */
+export function getQuadrantBaseDefense(empire: Pick<CombatProfile, 'research'>): number {
+  return QUADRANT_BASE_DEFENSE + RESEARCH.planetaryBulwarks.effectPerLevel * empire.research.planetaryBulwarks;
+}
+
 /** Verteidigungskraft des Heimatsektors (Heimatschiffe + Grundverteidigung, ohne Zufall). */
 export function getDefensePower(empire: CombatProfile): number {
-  return (empire.quadrants * QUADRANT_BASE_DEFENSE + getRawShipDefense(empire)) * getDefenseMultiplier(empire);
+  return (empire.quadrants * getQuadrantBaseDefense(empire) + getRawShipDefense(empire)) * getDefenseMultiplier(empire);
 }
 
 /** Verhältnis der stärkeren zur schwächeren Kraft (≥ 1); ohne Gegenkraft Infinity. */
@@ -141,6 +146,20 @@ export function getShipsValue(ships: ShipCounts): number {
     if (n > 0) value += n * (SHIPS[id].costCredits + SHIPS[id].costTitanium * MARKET_BASE_PRICE);
   }
   return value;
+}
+
+/** Anteil am Titanium eigener zerstörter Kampfschiffe, den Bergungsteams zurückholen (Phase 58). */
+export function getSalvageRate(empire: Pick<CombatProfile, 'research'>): number {
+  return clamp(RESEARCH.salvageTeams.effectPerLevel * empire.research.salvageTeams, 0, 1);
+}
+
+/** Titanium aus der Bergung: Anteil an den Titanium-Grundkosten der eigenen zerstörten Schiffe (abgerundet). */
+export function getSalvagedTitanium(empire: Pick<CombatProfile, 'research'>, ownLosses: ShipCounts): number {
+  const rate = getSalvageRate(empire);
+  if (rate <= 0) return 0;
+  let titanium = 0;
+  for (const id of SHIP_TYPE_IDS) titanium += (ownLosses[id] ?? 0) * SHIPS[id].costTitanium;
+  return floorSafe(titanium * rate);
 }
 
 /** Credits aus Recycling für ein Imperium: Anteil am Wert aller zerstörten Schiffe (abgerundet). */
@@ -205,16 +224,21 @@ export function shelterLosses(
 // Eroberung
 // ---------------------------------------------------------------------------
 
+/** Anteil der Quadranten des Verteidigers, den ein Sieg erobert (vor Rasse, Angriffs-Status und Größenschutz). */
+export function getConquestRate(attacker: Pick<CombatProfile, 'research'>): number {
+  return CONQUEST_RATE + RESEARCH.invasionDoctrine.effectPerLevel * attacker.research.invasionDoctrine;
+}
+
 /**
  * Anzahl eroberter Quadranten bei einem Sieg (Verteidiger behält mind. MIN_EMPIRE_QUADRANTS).
  * `siegeFactor` ist der Faktor aus dem Angriffs-Status des Verteidigers; mindestens 1 Quadrant bleibt.
  * Höchstens CONQUEST_MAX_SHARE_OF_OWN der eigenen Quadranten des Angreifers (Phase 47).
  */
-export function getConquestCount(attacker: Pick<Empire, 'race' | 'quadrants'>, defender: Pick<Empire, 'quadrants'>, siegeFactor = 1): number {
+export function getConquestCount(attacker: Pick<Empire, 'race' | 'quadrants' | 'research'>, defender: Pick<Empire, 'quadrants'>, siegeFactor = 1): number {
   const available = defender.quadrants - MIN_EMPIRE_QUADRANTS;
   if (available <= 0) return 0;
   const base = floorSafe(
-    defender.quadrants * CONQUEST_RATE * (1 + RACES[attacker.race].modifiers.conqueredQuadrants) * siegeFactor,
+    defender.quadrants * getConquestRate(attacker) * (1 + RACES[attacker.race].modifiers.conqueredQuadrants) * siegeFactor,
   );
   const cap = floorSafe(attacker.quadrants * CONQUEST_MAX_SHARE_OF_OWN);
   return Math.min(available, cap, Math.max(1, base));
@@ -270,6 +294,9 @@ export interface BattleSettlement {
   quadrantsConquered: number;
   attackerRecycled: number;
   defenderRecycled: number;
+  /** Titanium der Bergungsteams aus den eigenen Verlusten (Phase 58) */
+  attackerSalvaged: number;
+  defenderSalvaged: number;
 }
 
 /**
@@ -316,6 +343,8 @@ export function settleBattle(
     quadrantsConquered,
     attackerRecycled: getRecycledCredits(attacker, destroyedValue),
     defenderRecycled: getRecycledCredits(defender, destroyedValue),
+    attackerSalvaged: getSalvagedTitanium(attacker, attackerResult.losses),
+    defenderSalvaged: getSalvagedTitanium(defender, defenderResult.losses),
   };
 }
 
@@ -355,7 +384,18 @@ export function resolveBattle(
   const siegeFactor = getSiegeLossFactor(state, defender);
   // Größenschutz: Gegen einen größeren Angreifer verliert der Verteidiger weniger (Phase 46).
   const sizeFactor = getSizeProtectionFactor(getEmpireScore(attacker), getEmpireScore(defender));
-  const { attackerWon, attackerRate, defenderRate, attackerResult, defenderResult, quadrantsConquered, attackerRecycled, defenderRecycled } = settleBattle(
+  const {
+    attackerWon,
+    attackerRate,
+    defenderRate,
+    attackerResult,
+    defenderResult,
+    quadrantsConquered,
+    attackerRecycled,
+    defenderRecycled,
+    attackerSalvaged,
+    defenderSalvaged,
+  } = settleBattle(
     attacker,
     defender,
     fleetShips,
@@ -364,16 +404,20 @@ export function resolveBattle(
     siegeFactor,
     sizeFactor,
   );
-  const credit = (e: Empire, credits: number): Empire =>
-    credits > 0 ? { ...e, resources: { ...e.resources, credits: e.resources.credits + credits } } : e;
+  const credit = (e: Empire, credits: number, titanium = 0): Empire =>
+    credits > 0 || titanium > 0
+      ? { ...e, resources: { credits: e.resources.credits + credits, titanium: e.resources.titanium + titanium } }
+      : e;
 
   let next: GameState = { ...state, rng: rng2 };
   next = updateEmpire(next, defenderId, (e) => {
-    const after = credit(removeQuadrants({ ...e, ships: defenderResult.survivors }, quadrantsConquered), defenderRecycled);
+    const after = credit(removeQuadrants({ ...e, ships: defenderResult.survivors }, quadrantsConquered), defenderRecycled, defenderSalvaged);
     return attackerWon ? recordLostDefense(after, state.tick) : after;
   });
-  if (quadrantsConquered > 0 || attackerRecycled > 0) {
-    next = updateEmpire(next, attackerId, (e) => credit({ ...e, quadrants: e.quadrants + quadrantsConquered }, attackerRecycled));
+  if (quadrantsConquered > 0 || attackerRecycled > 0 || attackerSalvaged > 0) {
+    next = updateEmpire(next, attackerId, (e) =>
+      credit({ ...e, quadrants: e.quadrants + quadrantsConquered }, attackerRecycled, attackerSalvaged),
+    );
   }
 
   return {
@@ -390,7 +434,7 @@ export function resolveBattle(
       },
       defense: {
         ships: getRawShipDefense(defender),
-        base: defender.quadrants * QUADRANT_BASE_DEFENSE,
+        base: defender.quadrants * getQuadrantBaseDefense(defender),
         bonus: multiplierOf(defenseParts) - 1,
         luck: variance(rollD),
         parts: defenseParts,
@@ -411,6 +455,8 @@ export function resolveBattle(
       ...(sizeFactor < 1 ? { defenderSizeFactor: sizeFactor } : {}),
       ...(attackerRecycled > 0 ? { attackerRecycled } : {}),
       ...(defenderRecycled > 0 ? { defenderRecycled } : {}),
+      ...(attackerSalvaged > 0 ? { attackerSalvaged } : {}),
+      ...(defenderSalvaged > 0 ? { defenderSalvaged } : {}),
     },
   };
 }

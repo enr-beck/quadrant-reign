@@ -248,12 +248,18 @@ export function getDockShipCapacity(empire: Empire): number {
   return DOCK_SHIP_CAPACITY + RESEARCH.dockExtension.effectPerLevel * empire.research.dockExtension;
 }
 
+/** Bonus der Orbitalen Trägerdocks auf die gesamte Schiffskapazität als Anteil (Phase 58). */
+export function getCarrierDocksBonus(empire: Pick<Empire, 'research'>): number {
+  return tidyFraction(RESEARCH.carrierDocks.effectPerLevel * empire.research.carrierDocks);
+}
+
+/** Schiffskapazität: (Quadranten × Plätze je Quadrant + Docks × Plätze je Dock) × (1 + Rasse) × (1 + Trägerdocks). */
 export function getShipCapacity(empire: Empire): number {
   const perQuadrant =
     BASE_SHIP_CAPACITY_PER_QUADRANT +
     RESEARCH.extendedCapacity.effectPerLevel * empire.research.extendedCapacity;
   const raw = perQuadrant * empire.quadrants + empire.buildings.dock * getDockShipCapacity(empire);
-  return floorSafe(raw * (1 + RACES[empire.race].modifiers.shipCapacity));
+  return floorSafe(raw * (1 + RACES[empire.race].modifiers.shipCapacity) * (1 + getCarrierDocksBonus(empire)));
 }
 
 /** Belegte Kapazität: Heimatschiffe + Bauschleife + Schiffe in Flotten (Kampf und Spionage). */

@@ -33,6 +33,7 @@ export interface HelpValues {
   annexBase: N; annexPerQuadrant: N; annexTicks: N; logisticsPerLevel: N; pioneerPerLevel: N; pioneerHalf: N; buildTicks: N;
   tier1Cost: N; tier1Ticks: N; tier2Cost: N; tier2Ticks: N; tier3Cost: N; tier3Ticks: N; researchGrowth: N;
   travelTicks: N; conquestRate: N; conquestCap: N; minQuadrants: N;
+  bulwarkPerLevel: N; salvagePerLevel: N; carrierPerLevel: N; invasionPerLevel: N;
   spyActions: N; rapidActions: N; reserveActions: N; reserveLosses: N; newbieTicks: N; corridorMin: N; /** leer = nach oben offen */ corridorMax: N; cooldown: N; revengeTicks: N; siegeWindow: N; siegeYellow: N; siegeRed: N; sizeDouble: N; baseDefense: N; spyTravel: N;
   lateShare: N; lateProtectionShare: N; lateMaxProtection: N;
   tutorialCount: N; missionCount: N;
@@ -173,6 +174,10 @@ export const de = {
     hyperdrive: { name: 'Hyperraumantrieb', effect: (v: N) => `−${v} Tick Flugzeit je Richtung pro Stufe` },
     settlementLogistics: { name: 'Siedlungslogistik', effect: (v: N) => `−${v} Annexionsdauer pro Stufe` },
     colonialAdministration: { name: 'Kolonialverwaltung', effect: (v: N) => `−${v} Quadrantenkosten pro Stufe` },
+    planetaryBulwarks: { name: 'Planetare Bollwerke', effect: (v: N) => `+${v} Grundverteidigung je Quadrant und Stufe` },
+    salvageTeams: { name: 'Bergungsteams', effect: (v: N) => `+${v} des Titaniums eigener zerstörter Kampfschiffe zurück pro Stufe` },
+    carrierDocks: { name: 'Orbitale Trägerdocks', effect: (v: N) => `+${v} gesamte Schiffskapazität pro Stufe` },
+    invasionDoctrine: { name: 'Invasionsdoktrin', effect: (v: N) => `+${v} der Quadranten des Ziels bei Eroberung pro Stufe` },
   } satisfies Record<ResearchId, { name: string; effect: (v: N) => string }>,
 
   raceGuide: {
@@ -686,7 +691,7 @@ export const de = {
         title: 'Einrichtungen',
         body: (v: HelpValues) => [
           `Weltraumhafen: +${v.spaceportCredits} Credits pro Tick. Titanium-Mine: +${v.mineTitanium} Titanium pro Tick.`,
-          `Dock: +${v.dockCapacity} Schiffskapazität. Ohne Docks hast du ${v.capacityPerQuadrant} Plätze je Quadrant.`,
+          `Dock: +${v.dockCapacity} Schiffskapazität. Ohne Docks hast du ${v.capacityPerQuadrant} Plätze je Quadrant. Die Forschung Orbitale Trägerdocks erhöht die gesamte Kapazität um ${v.carrierPerLevel} je Stufe.`,
           `Späher-Station: +${v.scoutPerPercent} Angriff und Verteidigung je Prozent deiner Quadranten mit Späher-Stationen, höchstens +${v.scoutMax}.`,
           `Konstruktionshalle: −${v.hallPerPercent} Schiffskosten je Prozent deiner Quadranten mit Konstruktionshallen, höchstens −${v.hallMax}.`,
           `Nanitenfabrik: −${v.nanitePerPercent} Kosten für Einrichtungen je Prozent deiner Quadranten mit Nanitenfabriken, höchstens −${v.naniteMax}. Je volle ${v.nanitePercentPerTick} % wird jede Einrichtung 1 Tick schneller fertig, höchstens ${v.naniteTicksMax} Ticks.`,
@@ -735,10 +740,10 @@ export const de = {
         title: 'Angriff & Kampf',
         body: (v: HelpValues) => [
           `Eine Angriffsflotte fliegt ${v.travelTicks} Ticks zum Ziel und genauso lange zurück. Manche Rassen fliegen schneller, der Hyperraumantrieb verkürzt das zusätzlich.`,
-          `Beim Eintreffen kämpft deine Flotte gegen die Schiffe im Heimatsektor des Ziels und dessen Grundverteidigung von ${v.baseDefense} je Quadrant. Beide Seiten schwanken leicht zufällig.`,
+          `Beim Eintreffen kämpft deine Flotte gegen die Schiffe im Heimatsektor des Ziels und dessen Grundverteidigung von ${v.baseDefense} je Quadrant (+${v.bulwarkPerLevel} je Stufe Planetare Bollwerke). Beide Seiten schwanken leicht zufällig.`,
           'Der Kampfbericht schlüsselt beide Kräfte auf: Schiffe, Grundverteidigung, Boni und Zufall, dazu das Kräfteverhältnis und deine Verlustquote. Deine eigenen Boni siehst du einzeln (Rasse, Forschung, Späher-Stationen), die des Gegners nur zusammengefasst.',
           'Der Kampfrechner (#calculator) sagt einen Angriff voraus: Übernimm den Gegner aus einem Aufklärungsbericht – aus der Liste, über „Bericht kopieren“ oder als markierten Berichtstext – oder gib Rasse, Quadranten, Schiffe, Forschung und Einrichtungen selbst ein. Er zeigt die Verteidigungskraft, deine Siegchance, die zu erwartenden Verluste und wie viele Schiffe für einen sicheren Sieg fehlen. „Mindestflotte“ plant nur so viele Schiffe von daheim ein, wie dafür nötig sind – die kleineren zuerst. Deine eigenen Boni rechnet er automatisch ein. Mit gewähltem Ziel übernimmt „Ins Angriffsformular übernehmen“ die Flotte in den Angriff.',
-          `Ein Sieg erobert ${v.conquestRate} der Quadranten des Ziels, höchstens aber ${v.conquestCap} deiner eigenen Quadranten. Kein Imperium fällt unter ${v.minQuadrants} Quadranten. Beide Seiten verlieren Schiffe, der Verlierer mehr. Rassen mit Recycling bekommen danach Credits aus den Trümmern.`,
+          `Ein Sieg erobert ${v.conquestRate} der Quadranten des Ziels, höchstens aber ${v.conquestCap} deiner eigenen Quadranten. Kein Imperium fällt unter ${v.minQuadrants} Quadranten. Beide Seiten verlieren Schiffe, der Verlierer mehr. Rassen mit Recycling bekommen danach Credits aus den Trümmern. Die Forschung Invasionsdoktrin erhöht die Eroberung um ${v.invasionPerLevel} je Stufe, Bergungsteams holen je Stufe ${v.salvagePerLevel} des Titaniums eigener zerstörter Kampfschiffe zurück.`,
         ],
       },
       protection: {
@@ -759,9 +764,9 @@ export const de = {
         body: (v: HelpValues) => [
           `Deine Dauern jetzt (Rasse, Forschung und Gebäude eingerechnet): Einrichtung ${v.myBuild} Ticks, Quadrantenkauf ${v.myAnnex} Ticks, Schiffe ${v.myShips} Ticks, Forschung ${v.myResearch1} / ${v.myResearch2} / ${v.myResearch3} Ticks je Stufe (Ebene 1 / 2 / 3), Angriffsflotte ${v.myFleet} Ticks je Richtung, Spione ${v.mySpy} Ticks je Richtung. Ein Tick dauert online so lange, wie der Server es vorgibt; die Formulare zeigen die erwartete Uhrzeit.`,
           `Punkte: Quadranten × ${v.scoreQuadrant} + Einrichtungen × ${v.scoreBuilding} + (Angriff + Verteidigung + Spionageangriff + Spionageabwehr aller Schiffe, auch unterwegs) × ${v.scoreShipPoint}. Danach richten sich Rangliste und Punktekorridor.`,
-          `Angriffskraft: Summe des Angriffs der geschickten Schiffe × (1 + Rasse) × (1 + Waffentechnologie) × (1 + Späher-Stationen). Verteidigungskraft: (Quadranten × ${v.baseDefense} + Summe der Verteidigung aller Kampfschiffe daheim) × (1 + Rasse) × (1 + Verteidigungsgürtel) × (1 + Späher-Stationen). Jede Seite schwankt zufällig um bis zu ±${v.combatVariance}. Die höhere Kraft gewinnt.`,
+          `Angriffskraft: Summe des Angriffs der geschickten Schiffe × (1 + Rasse) × (1 + Waffentechnologie) × (1 + Späher-Stationen). Verteidigungskraft: (Quadranten × (${v.baseDefense} + ${v.bulwarkPerLevel} × Planetare Bollwerke) + Summe der Verteidigung aller Kampfschiffe daheim) × (1 + Rasse) × (1 + Verteidigungsgürtel) × (1 + Späher-Stationen). Jede Seite schwankt zufällig um bis zu ±${v.combatVariance}. Die höhere Kraft gewinnt.`,
           `Verluste: Der Sieger verliert ${v.winnerLoss} × (Kraft des Verlierers / eigene Kraft) seiner Kampfschiffe – je klarer der Sieg, desto weniger. Der Verlierer verliert ${v.loserLoss} × Kräfteverhältnis, höchstens ${v.loserMax} (Verhältnis bis ${v.loserCap}). Darauf wirken Rasse, Verstärkte Schilde und der Bonus des Gegners auf gegnerische Verluste; beim Verteidiger zusätzlich Angriffs-Status, Größenschutz und Untergrundhangars.`,
-          `Größenschutz: Hat der Angreifer mehr Punkte, verliert der Verteidiger nur (Punkte Verteidiger / Punkte Angreifer)^${v.sizeExponent} der üblichen Schiffe und Quadranten. Eroberung: ${v.conquestRate} der Quadranten des Ziels, höchstens ${v.conquestCap} der eigenen.`,
+          `Größenschutz: Hat der Angreifer mehr Punkte, verliert der Verteidiger nur (Punkte Verteidiger / Punkte Angreifer)^${v.sizeExponent} der üblichen Schiffe und Quadranten. Eroberung: (${v.conquestRate} + ${v.invasionPerLevel} × Invasionsdoktrin) × (1 + Rasse) der Quadranten des Ziels, höchstens ${v.conquestCap} der eigenen.`,
           `Spionage: Erfolgschance = Spionageangriff / (Spionageangriff + Spionageabwehr), zwischen ${v.spyMin} und ${v.spyMax}. Spionageangriff = Summe der geschickten Schiffe × (1 + Rasse) × (1 + Tarnfelder) × Missionsfaktor (Aufklärung 1, Raub ${v.missionTheft}, Sabotage ${v.missionSabotage}). Spionageabwehr = (Quadranten × ${v.spyBaseDefense} + Spionageabwehr aller Schiffe daheim) × (1 + Rasse) × (1 + Abwehrnetz). Verluste: ${v.spyLossFail} der Spione bei Misserfolg, ${v.spyLossSuccess} bei Erfolg, verändert durch Rasse und Forschung.`,
           'Die Erfolgschance der Spionage ist keine Siegchance im Kampf. Ob ein Angriff gelingt, sagt der Kampfrechner (#calculator) voraus. Die effektiven Werte deiner Schiffe zeigt ⓘ am Schiffsnamen in der Werft.',
         ],
@@ -1373,6 +1378,16 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.58.0': {
+        title: 'Vier neue Forschungen auf Ebene 3',
+        items: [
+          added('Planetare Bollwerke (Verstärkte Schilde 3, Erweiterte Planetenkapazität 2): +0,5 Grundverteidigung je Quadrant und Stufe.'),
+          added('Bergungsteams (Verstärkte Schilde 3, Waffentechnologie 3): Nach jedem Kampf bekommst du je Stufe 5 % des Titaniums deiner zerstörten Kampfschiffe zurück. Der Kampfbericht und der Kampfrechner zeigen die Bergung.'),
+          added('Orbitale Trägerdocks (Dockerweiterung 3, Erweiterte Planetenkapazität 3): +3 % gesamte Schiffskapazität je Stufe.'),
+          added('Invasionsdoktrin (Waffentechnologie 3, Verstärkte Schilde 2): Siege erobern je Stufe 0,5 Prozentpunkte mehr Quadranten.'),
+          changed('Damit führt jede Forschung der Ebene 2 zu einer Forschung der Ebene 3. Hilfe und Formeln nennen die neuen Werte.'),
+        ],
+      },
       '0.57.2': {
         title: 'Als App installieren',
         items: [
@@ -1984,12 +1999,15 @@ export const de = {
     conquered: 'Eroberte Quadranten',
     attackerRecycled: 'Recycling Angreifer',
     defenderRecycled: 'Recycling Verteidiger',
+    attackerSalvaged: 'Bergung Angreifer',
+    defenderSalvaged: 'Bergung Verteidiger',
     defenderSheltered: 'Durch Untergrundhangars gerettet',
     shelteredValue: (n: N) => `${n} Schiffe`,
     defenderSiege: 'Angriffs-Status Verteidiger',
     defenderSize: 'Größenschutz Verteidiger',
     siegeValue: (pct: string) => `Verluste nur ${pct}`,
     creditsValue: (cr: N) => `${cr} Credits`,
+    titaniumValue: (ti: N) => `${ti} Titanium`,
     spies: 'Spione',
     spiesSentLost: (sent: N, lost: N) => `${sent} entsandt, ${lost} verloren`,
     spiesReturn: 'Rückkehr',
@@ -2095,6 +2113,8 @@ export const de = {
     enemyLosses: 'Verluste des Gegners',
     sheltered: (n: N) => `${n} durch Untergrundhangars gerettet`,
     conquered: 'Eroberte Quadranten',
+    salvaged: 'Eigene Bergung',
+    salvagedValue: (n: N) => `${n} Titanium`,
     note: (pct: string) =>
       `Angriff und Verteidigung schwanken je um ±${pct}. Der Rechner nutzt die Formeln des Spiels; das Ergebnis stimmt so weit wie die Angaben zum Gegner. Flotten, die gerade unterwegs sind, zählen nicht zur Verteidigung. Punktekorridor, Schutz, Flugzeit und Schiffskapazität prüft erst der echte Angriff.`,
   },

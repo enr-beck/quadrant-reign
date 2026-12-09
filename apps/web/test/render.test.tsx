@@ -439,6 +439,19 @@ describe('Ansichten rendern ohne Fehler', () => {
     expect(html).not.toContain('Recycling Angreifer');
   });
 
+  it('Kampfbericht zeigt Bergung nur, wenn eine Seite Titanium zurückbekommen hat', () => {
+    const s = midGame();
+    const combat = s.state.events.find((e) => e.empireId === s.playerId && e.type === 'COMBAT')!;
+    if (combat.type !== 'COMBAT') throw new Error('kein Kampf');
+    const plain = renderToStaticMarkup(<Reports game={api(s)} navigate={() => {}} sub={String(combat.id)} />);
+    expect(plain).not.toContain('Bergung');
+    const salvaged = { ...combat, report: { ...combat.report, attackerSalvaged: 2500 } };
+    const state = { ...s.state, events: s.state.events.map((e) => (e === combat ? salvaged : e)) };
+    const html = renderToStaticMarkup(<Reports game={api({ ...s, state })} navigate={() => {}} sub={String(combat.id)} />);
+    expect(html).toContain('<tr><th>Bergung Angreifer</th><td>2.500 Titanium</td></tr>');
+    expect(html).not.toContain('Bergung Verteidiger');
+  });
+
   it('Neuigkeiten: jede Version mit eigener Adresse', () => {
     const html = renderToStaticMarkup(<News game={api(midGame())} navigate={() => {}} />);
     expect(html).toContain('<a href="#news/0.1.0">Version 0.1.0</a> · <time');

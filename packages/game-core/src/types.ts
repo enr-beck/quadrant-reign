@@ -43,7 +43,11 @@ export type ResearchId =
   | 'pioneerProgram'
   | 'settlementLogistics'
   | 'hyperdrive'
-  | 'colonialAdministration';
+  | 'colonialAdministration'
+  | 'planetaryBulwarks'
+  | 'salvageTeams'
+  | 'carrierDocks'
+  | 'invasionDoctrine';
 
 /** Ebene im Forschungsbaum; höhere Ebenen sind teurer, dauern länger und haben Voraussetzungen. */
 export type ResearchTier = 1 | 2 | 3;
@@ -528,7 +532,7 @@ export interface MarketView {
 }
 
 export interface GameState {
-  version: 20;
+  version: 21;
   tick: number;
   rng: RngState;
   empires: Record<EmpireId, Empire>;
@@ -640,6 +644,9 @@ export interface CombatReport {
   /** Credits aus Recycling (Rassenbonus), nur wenn > 0 */
   attackerRecycled?: number;
   defenderRecycled?: number;
+  /** Titanium der Bergungsteams aus den eigenen Verlusten (Phase 58) */
+  attackerSalvaged?: number;
+  defenderSalvaged?: number;
 }
 
 /**

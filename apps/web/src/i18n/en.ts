@@ -133,6 +133,10 @@ export const en: Messages = {
     hyperdrive: { name: 'Hyperdrive', effect: (v: N) => `−${v} tick travel time each way per level` },
     settlementLogistics: { name: 'Settlement Logistics', effect: (v: N) => `−${v} annexation time per level` },
     colonialAdministration: { name: 'Colonial Administration', effect: (v: N) => `−${v} quadrant cost per level` },
+    planetaryBulwarks: { name: 'Planetary Bulwarks', effect: (v: N) => `+${v} base defense per quadrant and level` },
+    salvageTeams: { name: 'Salvage Teams', effect: (v: N) => `+${v} of the titanium of your destroyed combat ships returned per level` },
+    carrierDocks: { name: 'Orbital Carrier Docks', effect: (v: N) => `+${v} total ship capacity per level` },
+    invasionDoctrine: { name: 'Invasion Doctrine', effect: (v: N) => `+${v} of the target's quadrants conquered per level` },
   },
 
   raceGuide: {
@@ -643,7 +647,7 @@ export const en: Messages = {
         title: 'Facilities',
         body: (v: HelpValues) => [
           `Spaceport: +${v.spaceportCredits} credits per tick. Titanium mine: +${v.mineTitanium} titanium per tick.`,
-          `Dock: +${v.dockCapacity} ship capacity. Without docks you have ${v.capacityPerQuadrant} slots per quadrant.`,
+          `Dock: +${v.dockCapacity} ship capacity. Without docks you have ${v.capacityPerQuadrant} slots per quadrant. The research Orbital Carrier Docks raises total capacity by ${v.carrierPerLevel} per level.`,
           `Scout station: +${v.scoutPerPercent} attack and defense per percent of your quadrants with scout stations, up to +${v.scoutMax}.`,
           `Construction hall: −${v.hallPerPercent} ship cost per percent of your quadrants with construction halls, up to −${v.hallMax}.`,
           `Nanite factory: −${v.nanitePerPercent} facility cost per percent of your quadrants with nanite factories, up to −${v.naniteMax}. Every full ${v.nanitePercentPerTick}% makes each facility finish 1 tick sooner, up to ${v.naniteTicksMax} ticks.`,
@@ -692,10 +696,10 @@ export const en: Messages = {
         title: 'Attack & combat',
         body: (v: HelpValues) => [
           `An attack fleet takes ${v.travelTicks} ticks to reach its target and as long to return. Some races fly faster, and hyperdrive shortens this further.`,
-          `On arrival your fleet fights the ships in the target's home sector and its base defense of ${v.baseDefense} per quadrant. Both sides vary slightly at random.`,
+          `On arrival your fleet fights the ships in the target's home sector and its base defense of ${v.baseDefense} per quadrant (+${v.bulwarkPerLevel} per level of Planetary Bulwarks). Both sides vary slightly at random.`,
           'The combat report breaks down both powers: ships, base defense, bonuses and chance, plus the balance of forces and your loss rate. You see your own bonuses one by one (race, research, scout stations), the opponent’s only combined.',
           'The combat calculator (#calculator) predicts an attack: take the opponent from a recon report – from the list, via “Copy report” or as selected report text – or enter race, quadrants, ships, research and facilities yourself. It shows the defense power, your chance to win, the expected losses and how many ships are missing for a certain victory. “Minimum fleet” plans only as many ships from home as that needs, smaller ones first. Your own bonuses are included automatically. With a target chosen, “Use in attack form” takes the fleet into the attack.',
-          `A victory conquers ${v.conquestRate} of the target's quadrants, but at most ${v.conquestCap} of your own quadrants. No empire drops below ${v.minQuadrants} quadrants. Both sides lose ships, the loser more. Races with recycling then receive credits from the wreckage.`,
+          `A victory conquers ${v.conquestRate} of the target's quadrants, but at most ${v.conquestCap} of your own quadrants. No empire drops below ${v.minQuadrants} quadrants. Both sides lose ships, the loser more. Races with recycling then receive credits from the wreckage. The research Invasion Doctrine raises conquest by ${v.invasionPerLevel} per level; Salvage Teams recover ${v.salvagePerLevel} per level of the titanium of your destroyed combat ships.`,
         ],
       },
       protection: {
@@ -716,9 +720,9 @@ export const en: Messages = {
         body: (v: HelpValues) => [
           `Your durations right now (race, research and buildings included): facility ${v.myBuild} ticks, quadrant purchase ${v.myAnnex} ticks, ships ${v.myShips} ticks, research ${v.myResearch1} / ${v.myResearch2} / ${v.myResearch3} ticks per level (tier 1 / 2 / 3), attack fleet ${v.myFleet} ticks each way, spies ${v.mySpy} ticks each way. Online, a tick lasts as long as the server sets; the forms show the expected time of day.`,
           `Points: quadrants × ${v.scoreQuadrant} + facilities × ${v.scoreBuilding} + (attack + defense + spy attack + spy defense of all ships, including those under way) × ${v.scoreShipPoint}. The ranking and the points corridor are based on them.`,
-          `Attack power: sum of the attack of the ships sent × (1 + race) × (1 + weapon technology) × (1 + scout stations). Defense power: (quadrants × ${v.baseDefense} + sum of the defense of all combat ships at home) × (1 + race) × (1 + defense belt) × (1 + scout stations). Each side varies randomly by up to ±${v.combatVariance}. The higher power wins.`,
+          `Attack power: sum of the attack of the ships sent × (1 + race) × (1 + weapon technology) × (1 + scout stations). Defense power: (quadrants × (${v.baseDefense} + ${v.bulwarkPerLevel} × planetary bulwarks) + sum of the defense of all combat ships at home) × (1 + race) × (1 + defense belt) × (1 + scout stations). Each side varies randomly by up to ±${v.combatVariance}. The higher power wins.`,
           `Losses: the winner loses ${v.winnerLoss} × (loser's power / own power) of its combat ships – the clearer the victory, the fewer. The loser loses ${v.loserLoss} × power ratio, at most ${v.loserMax} (ratio up to ${v.loserCap}). Race, reinforced shields and the opponent's bonus on enemy losses apply on top; for the defender also attack status, size protection and underground hangars.`,
-          `Size protection: if the attacker has more points, the defender loses only (defender points / attacker points)^${v.sizeExponent} of the usual ships and quadrants. Conquest: ${v.conquestRate} of the target's quadrants, at most ${v.conquestCap} of your own.`,
+          `Size protection: if the attacker has more points, the defender loses only (defender points / attacker points)^${v.sizeExponent} of the usual ships and quadrants. Conquest: (${v.conquestRate} + ${v.invasionPerLevel} × invasion doctrine) × (1 + race) of the target's quadrants, at most ${v.conquestCap} of your own.`,
           `Espionage: success chance = spy attack / (spy attack + spy defense), between ${v.spyMin} and ${v.spyMax}. Spy attack = sum of the ships sent × (1 + race) × (1 + cloaking fields) × mission factor (recon 1, theft ${v.missionTheft}, sabotage ${v.missionSabotage}). Spy defense = (quadrants × ${v.spyBaseDefense} + spy defense of all ships at home) × (1 + race) × (1 + defense grid). Losses: ${v.spyLossFail} of the spies on failure, ${v.spyLossSuccess} on success, changed by race and research.`,
           'The success chance of espionage is not a chance to win a battle. The combat calculator (#calculator) predicts whether an attack succeeds. ⓘ next to a ship name in the shipyard shows the effective values of your ships.',
         ],
@@ -1330,6 +1334,16 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.58.0': {
+        title: 'Four new tier 3 research projects',
+        items: [
+          added('Planetary Bulwarks (Reinforced Shields 3, Extended Planetary Capacity 2): +0.5 base defense per quadrant and level.'),
+          added('Salvage Teams (Reinforced Shields 3, Weapon Technology 3): after every battle you get back 5 % per level of the titanium of your destroyed combat ships. The battle report and the combat calculator show the salvage.'),
+          added('Orbital Carrier Docks (Dock Extension 3, Extended Planetary Capacity 3): +3 % total ship capacity per level.'),
+          added('Invasion Doctrine (Weapon Technology 3, Reinforced Shields 2): victories conquer 0.5 percentage points more quadrants per level.'),
+          changed('Every tier 2 research now leads to a tier 3 research. Help and formulas show the new values.'),
+        ],
+      },
       '0.57.2': {
         title: 'Install as an app',
         items: [
@@ -1941,12 +1955,15 @@ export const en: Messages = {
     conquered: 'Quadrants conquered',
     attackerRecycled: 'Attacker recycling',
     defenderRecycled: 'Defender recycling',
+    attackerSalvaged: 'Attacker salvage',
+    defenderSalvaged: 'Defender salvage',
     defenderSheltered: 'Saved by underground hangars',
     shelteredValue: (n: N) => `${n} ships`,
     defenderSiege: 'Defender siege status',
     defenderSize: 'Defender size protection',
     siegeValue: (pct: string) => `losses only ${pct}`,
     creditsValue: (cr: N) => `${cr} credits`,
+    titaniumValue: (ti: N) => `${ti} titanium`,
     spies: 'Spies',
     spiesSentLost: (sent: N, lost: N) => `${sent} sent, ${lost} lost`,
     spiesReturn: 'Return',
@@ -2052,6 +2069,8 @@ export const en: Messages = {
     enemyLosses: "Opponent's losses",
     sheltered: (n: N) => `${n} saved by underground hangars`,
     conquered: 'Quadrants conquered',
+    salvaged: 'Own salvage',
+    salvagedValue: (n: N) => `${n} titanium`,
     note: (pct: string) =>
       `Attack and defense each vary by ±${pct}. The calculator uses the game's formulas; the result is only as accurate as the details about the opponent. Fleets currently away do not count towards defense. Score corridor, protection, travel time and ship capacity are only checked by the real attack.`,
   },

@@ -4,6 +4,20 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.58.0] - 2026-12-09
+
+### Added
+- **Four new tier-3 research projects** (phase 58), max level 10 each, so every tier-2 research now leads to tier 3:
+  - `planetaryBulwarks` (requires reinforced shields 3, extended capacity 2): +0.5 base defense per quadrant and level on top of `QUADRANT_BASE_DEFENSE` (new `getQuadrantBaseDefense`, used by `getDefensePower`, the combat breakdown and the calculator).
+  - `salvageTeams` (requires reinforced shields 3, weapon technology 3): 5 % per level of the base titanium cost of one's own destroyed combat ships is returned after a battle, for attacker and defender (`getSalvagedTitanium`, rounded down; ships saved by underground hangars do not count). New optional report fields `attackerSalvaged` / `defenderSalvaged`, shown in the battle report; the combat calculator shows the expected own salvage.
+  - `carrierDocks` (requires dock extension 3, extended capacity 3): +3 % total ship capacity per level, applied after the race bonus (`getCarrierDocksBonus`).
+  - `invasionDoctrine` (requires weapon technology 3, reinforced shields 2): conquest rate `CONQUEST_RATE` + 0.5 percentage points per level (`getConquestRate`); race, attack status, size protection and the cap of own quadrants apply as before.
+- Help (combat, facilities, formulas) names the new values.
+
+### Changed
+- AI research plans get the new research at the end (via `researchPlan`); simulation (20 AI, 1,500 ticks, 3 seeds) unchanged, as the AI does not reach them in that time.
+- Save format 21 (migration 20 → 21 adds the new research at level 0), protocol version 28.
+
 ## [0.57.2] - 2026-12-09
 
 ### Added

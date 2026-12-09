@@ -444,6 +444,9 @@ export function Calculator({ game, navigate, sub }: { game: GameApi; navigate: N
                   </td>
                 </tr>
                 <tr><th>{t.conquered}</th><td>{fmt(sim.expected.quadrantsConquered)}</td></tr>
+                {sim.expected.attackerSalvaged > 0 && (
+                  <tr><th>{t.salvaged}</th><td>{t.salvagedValue(fmt(sim.expected.attackerSalvaged))}</td></tr>
+                )}
                 {sim.sizeFactor < 1 && (
                   <tr><th>{t.sizeProtection}</th><td>{t.sizeValue(fmtPct(sim.sizeFactor), fmt(ownScore))}</td></tr>
                 )}
