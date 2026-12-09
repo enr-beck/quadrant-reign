@@ -197,6 +197,8 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await expect(spyForm.getByLabel('Anzahl Nachtfalke', { exact: true })).toBeInViewport();
       await spyForm.getByRole('row', { name: /Signalwacht/ }).getByRole('button', { name: 'Alle' }).tap();
       await expect(spyForm).toContainText('18 Spione ausgewählt');
+      await spyForm.getByRole('button', { name: 'Was passiert mit den Spionen?' }).tap();
+      await expect(page.getByRole('note')).toBeVisible();
       await expectMobileLayout(page, width, 'Spionageformular');
       await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-43-spionage.png`);
       // Spione fliegen los und stehen bei den Flottenbewegungen (Phase 49)

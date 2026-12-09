@@ -21,6 +21,8 @@ import {
   isNewbieProtected,
   SHIP_TYPE_IDS,
   SHIPS,
+  SPY_LOSS_RATE_ON_FAILURE,
+  SPY_LOSS_RATE_ON_SUCCESS,
   SPY_TRAVEL_TICKS,
   SIEGE_LOSS_FACTOR,
   SIEGE_WINDOW_TICKS,
@@ -365,7 +367,12 @@ function SpyPanel({ game, targetId, onClose }: { game: GameApi; targetId: Empire
       <ActionButton game={game} showReason action={{ type: 'SPY', empireId: playerId, targetId, mission, spies }}>
         {t.startMission}
       </ActionButton>
-      <p className="dim small">{t.spyTravel(fmt(SPY_TRAVEL_TICKS))}</p>
+      <p className="dim small">
+        {t.spyTravel(fmt(SPY_TRAVEL_TICKS))}{' '}
+        <InfoButton label={t.spyInfoLabel}>
+          {t.spyInfo(fmt(SPY_TRAVEL_TICKS), fmtPct(SPY_LOSS_RATE_ON_SUCCESS), fmtPct(SPY_LOSS_RATE_ON_FAILURE))}
+        </InfoButton>
+      </p>
       <p className="dim small">
         {t.actionsPerTick(fmt(me.spyActionsUsed), fmt(getSpyActionsPerTick(me)))} ·{' '}
         {chance !== null ? t.chance(fmtPct(chance), fmt(intel!.tick)) : t.chanceUnknown}

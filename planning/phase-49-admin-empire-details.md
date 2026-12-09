@@ -64,12 +64,15 @@ Damit 0.49.0 auch Spielern etwas bringt, kamen zwei Wünsche aus Backlog R dazu:
 - [x] Unit-Tests: Aufschlüsselung ergibt die Kräfte, Filter je Seite, Kräfteverhältnis; Flugzeit, Abwehr ohne weggeschickte Spione, Rückkehr, Ziel merkt nichts vorher
 - [x] Web: Kampfbericht mit Aufschlüsselung, Spione in Flottenbewegungen, Ereignistexte, Hinweis im Spionageformular, Admin „im Anflug“ mit Mission, Hilfe und `docs/gameplay*.md`
 - [x] Browser-Tests (`game.spec.ts`, `admin.spec.ts`, `mobile.spec.ts`) angepasst und erweitert
+- [x] Nachtrag (Backlog R): Aufklärungsbericht mit geschätzter Verteidigungskraft/Spionageabwehr, `SpyReport.returnTick` und Rückkehr im Bericht, „Erfolgschance der Mission“ und Info-Knopf im Spionageformular
 
 ## Statuslog
 - 2026-12-09: Phase angelegt; Chat-Umfang und Umfang der Details mit dem Betreiber entschieden.
 - 2026-12-09: Umgesetzt. Protokoll 20 → 21, Server-Handler `handleEmpireQuery` und `ChatService.recentGeneral`, Web-Komponente `AdminEmpireDetails` (fragt bei jedem Tick neu). Typecheck grün, Unit-Tests 514/173/241 grün, Browser-Tests `admin.spec.ts` (chromium) und Admin in `mobile.spec.ts` (mobile, iphone) grün.
 
 - 2026-12-09: Erweitert um Kampfbericht-Aufschlüsselung und Flugzeit der Spionage (Entscheidungen des Betreibers: 2 Ticks, hin und zurück, nur eigene sichtbar). Typecheck grün, Unit-Tests 522/173/241 grün, Browser-Tests `game.spec.ts` und `admin.spec.ts` (chromium) sowie Spionage/Kampfbericht in `mobile.spec.ts` (mobile, iphone) grün.
+- 2026-12-09: E2E in CI beschleunigt (`mobile.spec.ts` und `game.spec.ts` parallel, Admin-Testserver 10-s-Tick): chromium 2:50 → 2:10, mobile 2:55 → 2:04, iphone 4:15 → 2:52.
+- 2026-12-09: Nachtrag Spionageberichte (geschätzte Kräfte, Rückkehr, Info-Knopf). Typecheck grün, Unit-Tests 522/173/241 grün, Browser-Tests Spionage (chromium) und Spionageformular/Aufklärungsbericht (mobile, iphone) grün.
 
 ## Implementierungsnotizen
 - Laufende Forschung steht sowohl im Forschungs-Panel als auch unter „In Arbeit“ (wie in der Kommandozentrale).

@@ -212,6 +212,7 @@ describe('SPY – Ausführung', () => {
     const { before, after } = run('recon', 50, true);
     const report = after.events.find((e) => e.type === 'SPY_REPORT');
     expect(report?.type === 'SPY_REPORT' && report.report.intel?.quadrants).toBe(before.empires[B]!.quadrants);
+    expect(report?.type === 'SPY_REPORT' && report.report.returnTick).toBe(after.tick + SPY_TRAVEL_TICKS);
     expect(after.events.some((e) => e.type === 'SPY_INCIDENT')).toBe(false);
   });
 
@@ -325,9 +326,12 @@ describe('SPY – Flugzeit (Phase 49)', () => {
     const fleet = s.empires[A]!.fleets[0];
     if (survivors === 0) {
       expect(fleet).toBeUndefined();
+      expect(report.report).not.toHaveProperty('returnTick');
       return;
     }
     expect(fleet).toMatchObject({ phase: 'returning', ticksLeft: SPY_TRAVEL_TICKS, mission: 'sabotage' });
+    // Der Bericht nennt den Rückkehr-Tick
+    expect(report.report.returnTick).toBe(s.tick + SPY_TRAVEL_TICKS);
     for (let i = 0; i < SPY_TRAVEL_TICKS; i++) s = advanceTick(s);
     expect(s.empires[A]!.fleets).toEqual([]);
     expect(s.empires[A]!.ships.nyxariWhisperScout).toBe(98 + survivors);

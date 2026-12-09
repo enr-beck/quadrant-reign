@@ -737,6 +737,10 @@ test('Spionage mit mehreren Schiffstypen: Auswahl, Spionageangriff und Bericht j
   await expect(spyForm.getByLabel('Anzahl Signalwacht', { exact: true })).toHaveValue('8');
   await expect(spyForm).toContainText('18 Spione ausgewählt');
   await expect(spyForm).toContainText('Spionageangriff: 28');
+  // Erfolgschance der Mission, nicht des Kampfs; Info zu Verlusten und Rückkehr
+  await expect(spyForm).toContainText('geschätzte Erfolgschance der Mission');
+  await spyForm.getByRole('button', { name: 'Was passiert mit den Spionen?' }).click();
+  await expect(page.getByRole('note')).toContainText('Die Überlebenden fliegen 2 Ticks zurück');
   await page.screenshot({ path: 'e2e-screenshots/54-spionage-mehrere-typen.png', fullPage: true });
   await spyForm.getByRole('button', { name: 'Mission starten' }).click();
   await ticks(page, 2);
@@ -768,6 +772,10 @@ test('Spionagebericht: Kampf- und Spionageschiffe des Ziels getrennt', async ({ 
   await page.getByRole('button', { name: new RegExp(`Aufklärung bei ${enemyName}`) }).click();
   await expect(page.getByRole('row', { name: /^Kampfschiffe 12× / })).toBeVisible();
   await expect(page.getByRole('row', { name: /^Spionageschiffe 2× / })).toBeVisible();
+  // Geschätzte Kräfte des Ziels und Rückkehr der Spione (Phase 49)
+  await expect(page.getByRole('row', { name: /^Verteidigungskraft \(geschätzt\) [\d.]+ \(ohne Zufallsschwankung\)$/ })).toBeVisible();
+  await expect(page.getByRole('row', { name: /^Spionageabwehr \(geschätzt\) [\d.]+ \(ohne Zufallsschwankung\)$/ })).toBeVisible();
+  await expect(page.getByRole('row', { name: /^Rückkehr \d+ Spione, wieder daheim bei Tick \d+$/ })).toBeVisible();
   await page.screenshot({ path: 'e2e-screenshots/53-spionagebericht-schiffsarten.png', fullPage: true });
 });
 

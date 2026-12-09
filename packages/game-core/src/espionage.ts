@@ -17,6 +17,7 @@ import {
   SPY_MAX_SUCCESS_CHANCE,
   SPY_MIN_SUCCESS_CHANCE,
   SPY_MISSION_FACTORS,
+  SPY_TRAVEL_TICKS,
   THEFT_CREDITS_CAP_PER_SPY,
   THEFT_RATE,
   THEFT_TITANIUM_CAP_PER_SPY,
@@ -220,6 +221,7 @@ export function resolveSpyMission(
   const lost = distributeSpyLosses(sent, spiesLost);
 
   const report: SpyReport = { attackerId, targetId, mission, success, spiesSent: spies, spiesLost, sent: { ...sent }, lost };
+  if (spiesLost < spies) report.returnTick = state.tick + SPY_TRAVEL_TICKS;
   let stolen: Resources | undefined;
   let destroyed: ShipCounts | undefined;
   if (success) {

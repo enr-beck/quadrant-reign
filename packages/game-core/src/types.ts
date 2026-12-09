@@ -630,6 +630,8 @@ export interface SpyReport {
   stolen?: Resources;
   /** nur bei erfolgreicher Sabotage */
   destroyed?: ShipCounts;
+  /** Tick, an dem die überlebenden Spione wieder daheim sind (Phase 49; fehlt, wenn keiner überlebt hat, und in älteren Berichten) */
+  returnTick?: number;
 }
 
 export type GameEventPayload =

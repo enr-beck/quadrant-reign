@@ -13,6 +13,7 @@ import {
 } from '@quadrant-reign/game-core';
 import { Panel } from '../components/ui';
 import type { GameApi } from '../game/useGame';
+import { estimateDefense, estimateSpyDefense } from '../game/intel';
 import { describeEvent, empireName, eventCategory, eventTone, hasReportDetails, shipList, SHIP_KINDS, type EventCategory } from '../game/text';
 import { useI18n } from '../i18n/I18nContext';
 import { routeHash } from '../route';
@@ -118,6 +119,9 @@ function Details({ view, event }: { view: PlayerView; event: GameEvent }) {
   }
   if (event.type === 'SPY_REPORT') {
     const r = event.report;
+    // Geschätzte Kräfte des Ziels aus diesem Bericht (dieselben Formeln wie Angriffsformular und Kampfrechner)
+    const target = view.empires[r.targetId];
+    const known = r.intel ? { tick: event.tick, intel: r.intel } : null;
     const researchList = (levels: Record<string, number>) => {
       const parts = RESEARCH_IDS.filter((id) => (levels[id] ?? 0) > 0).map((id) => t.researchValue(m.research[id].name, fmt(levels[id]!)));
       return parts.length > 0 ? parts.join(', ') : m.common.none;
@@ -129,12 +133,22 @@ function Details({ view, event }: { view: PlayerView; event: GameEvent }) {
           <tr><th>{t.spies}</th><td>{t.spiesSentLost(fmt(r.spiesSent), fmt(r.spiesLost))}</td></tr>
           {r.sent && <tr><th>{t.spiesSent}</th><td>{shipList(i18n, r.sent)}</td></tr>}
           {r.lost && r.spiesLost > 0 && <tr><th>{t.spiesLost}</th><td>{shipList(i18n, r.lost)}</td></tr>}
+          {r.returnTick !== undefined && (
+            <tr><th>{t.spiesReturn}</th><td>{t.spiesReturnValue(fmt(r.spiesSent - r.spiesLost), fmt(r.returnTick))}</td></tr>
+          )}
+          {r.sent && r.spiesLost === r.spiesSent && <tr><th>{t.spiesReturn}</th><td>{t.spiesNoReturn}</td></tr>}
           {r.stolen && <tr><th>{t.loot}</th><td>{t.resourcesValue(fmt(r.stolen.credits), fmt(r.stolen.titanium))}</td></tr>}
           {r.destroyed && <tr><th>{t.destroyed}</th><td>{shipList(i18n, r.destroyed)}</td></tr>}
           {r.intel && (
             <>
               <tr><th>{t.resources}</th><td>{t.resourcesValue(fmt(r.intel.resources.credits), fmt(r.intel.resources.titanium))}</td></tr>
               <tr><th>{t.quadrants}</th><td>{fmt(r.intel.quadrants)}</td></tr>
+              {target && (
+                <>
+                  <tr><th>{t.estimatedDefense}</th><td>{t.estimateValue(fmt(estimateDefense(target, known!)))}</td></tr>
+                  <tr><th>{t.estimatedSpyDefense}</th><td>{t.estimateValue(fmt(estimateSpyDefense(target, known!)))}</td></tr>
+                </>
+              )}
               <tr>
                 <th>{t.buildings}</th>
                 <td>{BUILDING_IDS.map((b) => m.common.countOf(fmt(r.intel!.buildings[b]), m.buildings[b])).join(', ')}</td>
