@@ -29,6 +29,7 @@ Den vollständigen Fahrplan und alle Spielmechaniken findest du in `planning/pla
 ## Entwicklungsumgebung (Learnings)
 - **Kein Python** auf dem Entwicklungsrechner (Windows; `python` öffnet nur den Microsoft-Store-Hinweis). Für Hilfsskripte Node verwenden (`node -e` bzw. `.mjs`-Datei), für Textänderungen die Edit-Werkzeuge oder `sed`.
 - Shell: Git Bash und PowerShell 5.1; Python-, Unix-only- oder PowerShell-7-Syntax nicht voraussetzen.
+- **Code mit Backslashes oder Backticks** (Regex wie `\d`, `\s`, Template-Literale) nicht über `node -e "…"` oder `sed` einfügen: Shell, JS-String und Regex maskieren mehrfach, Backslashes gehen dabei still verloren (`\d+` wird zu `d+`). Dafür das Edit-Werkzeug nutzen oder ein Skript per Heredoc mit `<<'EOF'` in eine Datei schreiben; danach die betroffene Zeile per `grep` gegenprüfen.
 - `npm install -w <workspace>` stürzt ab: Abhängigkeit direkt in die `package.json` des Workspaces eintragen und ein normales `npm install` im Wurzelverzeichnis ausführen.
 
 ## Verifikation & Arbeitsweise
