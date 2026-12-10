@@ -40,6 +40,7 @@ Jede gelesene Zeile bleibt für den Rest der Sitzung im Kontext und wird bei jed
 - **Nicht lesen/durchsuchen:** `package-lock.json`, `node_modules/`, `dist/`, `docs/screenshots/`, `e2e-results/`, `playwright-report/`, Build-Ausgaben.
 - **Befehlsausgaben kürzen:** Tests, Typecheck, Build und Playwright immer mit `2>&1 | tail -40` (bei Fehlern gezielt mehr); keine kompletten Logs. Unit-Tests während der Arbeit nur im betroffenen Workspace (`npm test -w packages/game-core` bzw. `npx vitest run <datei>`), den vollen Lauf am Ende.
 - **Suchen statt erkunden:** Für bekannte Strukturen direkt die Datei aus dieser CLAUDE.md bzw. `grep -rn` nehmen statt Verzeichnisse breit zu listen; keine Subagents für einfache Suchen.
+- **Skills vorschlagen:** Fällt dir auf, dass ein Ablauf wiederholt Schritt für Schritt erarbeitet wird (dieselben Dateien suchen, dieselben Befehlsfolgen, dieselben Checklisten), schlage dem User vor, dafür einen Skill unter `.claude/skills/` anzulegen oder einen bestehenden zu erweitern, und nenne kurz die erwartete Token-Ersparnis. Nur vorschlagen, nicht ungefragt anlegen.
 - **Übergabe zwischen Sitzungen:** Der Stand gehört in die Phasen-Datei (Statuslog, offene Punkte), damit eine neue Sitzung dort weitermacht, statt den alten Chat zu brauchen.
 
 ## Verifikation & Arbeitsweise
