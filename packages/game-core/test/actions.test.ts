@@ -1,27 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import { applyAction, validateAction } from '../src/actions';
 import { REASONS } from '../src/reasons';
-import { BUILDINGS, RACES, STANDARD_BUILD_TICKS, RESEARCH_TIERS, SHIPS, STARTING_CREDITS, STARTING_TITANIUM } from '../src/constants';
+import { RACES, STANDARD_BUILD_TICKS, RESEARCH_TIERS, SHIPS, STARTING_CREDITS, STARTING_TITANIUM } from '../src/constants';
 import { getAnnexCost, getShipCapacity, getUsedCapacity } from '../src/modifiers';
-import { createInitialState, updateEmpire } from '../src/state';
+import { updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
 import type { GameState, PlayerAction } from '../src/types';
+import { reasonOf, testGame } from './helpers';
 
 const P = 'empire-01';
 /** Bauzeit von Einrichtungen und Quadrantenkäufen für Terraner (Rassenbonus −5 Ticks). */
 const TERRAN_BUILD_TICKS = STANDARD_BUILD_TICKS + RACES.terran.modifiers.buildingTicks;
 
 function newGame(race: 'terran' | 'collective' = 'terran'): GameState {
-  return createInitialState({ seed: 1, players: [{ name: 'Test', race, isAI: false }] });
+  return testGame({ players: [race] });
 }
 
 function withCredits(state: GameState, credits: number, titanium = STARTING_TITANIUM): GameState {
   return updateEmpire(state, P, (e) => ({ ...e, resources: { credits, titanium } }));
-}
-
-function reasonOf(state: GameState, action: PlayerAction): string | undefined {
-  const r = validateAction(state, action);
-  return r.ok ? undefined : r.reason;
 }
 
 describe('validateAction – allgemein', () => {

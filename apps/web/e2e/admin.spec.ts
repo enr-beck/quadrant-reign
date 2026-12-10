@@ -2,7 +2,7 @@ import { expect, test } from './test';
 import type { Page } from '@playwright/test';
 import { SPY_TRAVEL_TICKS } from '@quadrant-reign/game-core';
 import { registerOnline } from './online-helpers';
-import { adminSection, group, openMenu, openTab, tab } from './nav';
+import { adminSection, group, openMenu, openTab, resetStorage, tab } from './nav';
 
 /** Admin-Testserver (playwright.config.ts): jedes beitretende Imperium ist dort Admin. */
 const ADMIN_SERVER = 'ws://localhost:8789';
@@ -17,9 +17,7 @@ const stat = (page: Page, label: string) =>
 const num = (text: string | null) => Number(text!.replace(/\./g, ''));
 
 async function joinAdminServer(page: Page, name: string) {
-  await page.goto('/');
-  await page.evaluate(() => window.localStorage.clear());
-  await page.reload();
+  await resetStorage(page);
   await registerOnline(page, { empire: name, server: ADMIN_SERVER });
 }
 
@@ -123,9 +121,7 @@ test('Admin: alle Details eines Imperiums mit Forschung, Aufträgen, Flotten und
 });
 
 test('Admin-Reiter fehlt ohne Admin-Recht und im Einzelspiel', async ({ page }) => {
-  await page.goto('/');
-  await page.evaluate(() => window.localStorage.clear());
-  await page.reload();
+  await resetStorage(page);
   await registerOnline(page, { empire: 'Ohne Recht' });
   await openTab(page, 'Chat');
   await expect(tab(page, 'Chat')).toHaveAttribute('aria-current', 'page');

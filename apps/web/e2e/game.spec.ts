@@ -2,23 +2,14 @@ import { expect, test } from './test';
 import type { Locator, Page } from '@playwright/test';
 import { NEWBIE_PROTECTION_TICKS } from '@quadrant-reign/game-core';
 import { basicReconSession, intelHistorySession, fleetArrivingSession, fleetSession, hangarSession, loadSession, lostAttackSession, marketSession, missionSession, pioneerSession, reconSession, researchSlotsSession, researchTreeSession, repelledSpySession, spyPoolSession, siegeSession, tracedSpySession } from './fixtures';
-import { group, nav, openMenu, openTab, tab } from './nav';
+import { group, nav, nextTick, openMenu, openTab, resetStorage, startLocalGame, tab } from './nav';
 
 // Rein lokale Tests (eigene Seite, eigener localStorage, kein Server): parallel auf alle Worker verteilen.
 // Sonst liefe die ganze Datei in einem Worker und bestimmte die Dauer des Chromium-Jobs in CI.
 test.describe.configure({ mode: 'parallel' });
 
 /** Startet ein neues Spiel mit festem Seed (reproduzierbar). */
-async function startGame(page: Page, race = 'Drakoniden', seed = '7') {
-  await page.goto('/');
-  await page.evaluate(() => window.localStorage.clear());
-  await page.reload();
-  await page.getByLabel('Name deines Imperiums').fill('E2E-Imperium');
-  await page.getByText(race, { exact: true }).click();
-  await page.getByPlaceholder('zufällig').fill(seed);
-  await page.getByRole('button', { name: 'Spiel starten' }).click();
-  await expect(page.getByRole('button', { name: /Nächster Tick/ })).toBeVisible();
-}
+const startGame = (page: Page, race = 'Drakoniden', seed = '7') => startLocalGame(page, { name: 'E2E-Imperium', race, seed });
 
 const stat = (page: Page, label: string) =>
   page.locator('.stat').filter({ has: page.locator('.label', { hasText: new RegExp('^' + label + '$') }) }).locator('.value');
@@ -38,16 +29,12 @@ async function expectFitsDigits(input: Locator, digits: number) {
   expect(fits, `${digits}-stellige Zahl passt ins Feld`).toBe(true);
 }
 
-const nextTick = (page: Page) => page.getByRole('button', { name: /Nächster Tick/ }).click();
-
 async function ticks(page: Page, n: number) {
   for (let i = 0; i < n; i++) await nextTick(page);
 }
 
 test('Startbildschirm: bis zu 15 KI-Gegner, Rassen je Gegner selbst wählen', async ({ page }) => {
-  await page.goto('/');
-  await page.evaluate(() => window.localStorage.clear());
-  await page.reload();
+  await resetStorage(page);
   await page.getByLabel('Name deines Imperiums').fill('E2E-Imperium');
   const opponents = page.getByLabel('Gegner (KI)');
   await expect(opponents.locator('option')).toHaveCount(13);
@@ -90,9 +77,7 @@ test('Gebäude bauen: Auftrag, Kosten, Fertigstellung', async ({ page }) => {
 });
 
 test('Rassenwahl: zehn Rassen ohne Nachteile; Lumen baut günstiger und forscht schneller, Sylphen bauen schneller', async ({ page }) => {
-  await page.goto('/');
-  await page.evaluate(() => window.localStorage.clear());
-  await page.reload();
+  await resetStorage(page);
   const races = page.locator('fieldset.races label.race');
   await expect(races).toHaveCount(10);
   await expect(page.locator('fieldset.races li.drawback')).toHaveCount(0);
@@ -669,7 +654,7 @@ test('Benachrichtigungen: Hinweis zum Kampf, Bericht öffnen, Einstellungen', as
   const toasts = page.getByRole('status', { name: 'Hinweise' });
   const battle = toasts.locator('.toast', { hasText: 'Kampf' });
   // Die Flotte ist unterwegs: Ticks auslösen, bis der Kampf gemeldet wird
-  for (let i = 0; i < 20 && !(await battle.isVisible()); i++) await page.getByRole('button', { name: /Nächster Tick/ }).click();
+  for (let i = 0; i < 20 && !(await battle.isVisible()); i++) await nextTick(page);
   await expect(battle).toBeVisible();
   await page.screenshot({ path: 'e2e-screenshots/67-hinweis.png' });
   await battle.getByRole('button', { name: 'Bericht' }).click();
@@ -734,7 +719,7 @@ test('Fenster im Hintergrund: System-Benachrichtigung zum Kampf und Zahl auf dem
 
   // Fenster in den Hintergrund, dann Ticks bis zum Kampf
   await page.evaluate(() => (window as unknown as { setHidden: (h: boolean) => void }).setHidden(true));
-  for (let i = 0; i < 5 && !(await notes()).some((n) => n.title === 'Kampf'); i++) await page.getByRole('button', { name: /Nächster Tick/ }).click();
+  for (let i = 0; i < 5 && !(await notes()).some((n) => n.title === 'Kampf'); i++) await nextTick(page);
   const battle = (await notes()).find((n) => n.title === 'Kampf');
   expect(battle).toMatchObject({ tag: 'quadrant-reign-combat', hash: expect.stringMatching(/^#reports\/\d+$/) });
   expect(battle!.body.length).toBeGreaterThan(0);

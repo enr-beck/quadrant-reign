@@ -13,9 +13,9 @@ import {
   getNaniteFactoryDiscount,
   getNaniteFactoryTicks,
 } from '../src/modifiers';
-import { createInitialState, migrateState, updateEmpire } from '../src/state';
+import { migrateState, updateEmpire } from '../src/state';
 import type { BuildingId, GameState, RaceId } from '../src/types';
-import { makeEmpire } from './helpers';
+import { makeEmpire, testGame } from './helpers';
 
 const buildings = (b: Partial<Record<BuildingId, number>> = {}) => ({
   spaceport: 0, titaniumMine: 0, dock: 0, scoutStation: 0, constructionHall: 0,
@@ -26,13 +26,7 @@ const A = 'empire-01';
 const B = 'empire-02';
 
 function game(attacker: RaceId = 'drakonid', defender: RaceId = 'drakonid'): GameState {
-  return createInitialState({
-    seed: 1,
-    players: [
-      { name: 'A', race: attacker, isAI: false },
-      { name: 'B', race: defender, isAI: true },
-    ],
-  });
+  return testGame({ players: [attacker, `${defender}:ai`] });
 }
 
 describe('Nanitenfabrik', () => {

@@ -2,28 +2,17 @@ import { describe, expect, it } from 'vitest';
 import { adminFieldChanges, applyAdminAction, getAdminView, resolveAdminChanges, validateAdminAction } from '../src/admin';
 import { ADMIN_MAX_VALUE, SHIP_TYPE_IDS, SHIPS } from '../src/constants';
 import { getFreeQuadrants } from '../src/modifiers';
-import { createInitialState, updateEmpire } from '../src/state';
+import { updateEmpire } from '../src/state';
 import type { AdminAction, AdminEmpireChanges, GameState, ShipTypeId } from '../src/types';
-import { deepFreeze } from './helpers';
+import { deepFreeze, failReason, testGame } from './helpers';
 
 const P = 'empire-01';
 const Q = 'empire-02';
 
-function newGame(): GameState {
-  return createInitialState({
-    seed: 1,
-    players: [
-      { name: 'Test', race: 'terran', isAI: false },
-      { name: 'Cap', race: 'collective', isAI: false },
-    ],
-  });
-}
+const newGame = (): GameState => testGame({ players: ['terran', { name: 'Cap', race: 'collective', isAI: false }] });
 
 const set = (changes: AdminEmpireChanges, targetId = P): AdminAction => ({ type: 'ADMIN_SET_EMPIRE', targetId, changes });
-const reasonOf = (state: GameState, action: AdminAction) => {
-  const r = validateAdminAction(state, action);
-  return r.ok ? undefined : r.reason;
-};
+const reasonOf = (state: GameState, action: AdminAction) => failReason(validateAdminAction(state, action));
 const shipOf = (race: string): ShipTypeId => SHIP_TYPE_IDS.find((id) => SHIPS[id].race === race)!;
 
 describe('Admin: Imperium ändern', () => {

@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { applyAction, validateAction } from '../src/actions';
 import { RESEARCH, RESEARCH_IDS, RESEARCH_TIER_SLOTS } from '../src/constants';
 import { getUsedResearchSlots, hasFreeResearchSlot, isResearchAvailable } from '../src/research';
-import { createInitialState, updateEmpire } from '../src/state';
+import { updateEmpire } from '../src/state';
 import type { Empire, GameState, ResearchId } from '../src/types';
+import { testGame } from './helpers';
 
 const A = 'empire-01';
 const SLOTS = RESEARCH_TIER_SLOTS[3]!;
@@ -13,8 +14,7 @@ const PREREQS = Object.fromEntries(RESEARCH_IDS.filter((id) => RESEARCH[id].tier
 const TIER3 = RESEARCH_IDS.filter((id) => RESEARCH[id].tier === 3);
 
 function game(tier3: Partial<Record<ResearchId, number>> = {}, patch: Partial<Empire> = {}): GameState {
-  const s = createInitialState({ seed: 1, players: [{ name: 'A', race: 'terran', isAI: false }] });
-  return updateEmpire(s, A, (e) => ({
+  return updateEmpire(testGame(), A, (e) => ({
     ...e,
     resources: { credits: 100_000_000, titanium: 0 },
     research: { ...e.research, ...PREREQS, ...tier3 },

@@ -1,21 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { applyAction, validateAction } from '../src/actions';
 import { runAiTurns } from '../src/ai';
-import { createInitialState, updateEmpire } from '../src/state';
+import { updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
 import type { GameState, PlayerAction } from '../src/types';
-import { deepFreeze } from './helpers';
+import { deepFreeze, testGame } from './helpers';
 
 const P = 'empire-01';
 
 function richGame(seed = 42): GameState {
-  const s = createInitialState({
-    seed,
-    players: [
-      { name: 'Spieler', race: 'collective', isAI: false },
-      { name: 'KI', race: 'nyxari', isAI: true },
-    ],
-  });
+  const s = testGame({ seed, players: ['collective', 'nyxari:ai'] });
   return updateEmpire(s, P, (e) => ({ ...e, resources: { credits: 10_000_000, titanium: 1_000_000 }, ships: { collectiveBlastDrone: 5 } }));
 }
 
@@ -94,15 +88,7 @@ describe('Serialisierbarkeit', () => {
 
 describe('Immutability – Phase 2 (KI, Kampf, Spionage)', () => {
   it('runAiTurns und advanceTick mutieren den State auch bei Kämpfen und Spionage nicht', () => {
-    let s = createInitialState({
-      seed: 11,
-      players: [
-        { name: 'T', race: 'terran', isAI: true },
-        { name: 'D', race: 'drakonid', isAI: true },
-        { name: 'E', race: 'nyxari', isAI: true },
-        { name: 'C', race: 'collective', isAI: true },
-      ],
-    });
+    let s = testGame({ seed: 11, players: ['terran:ai', 'drakonid:ai', 'nyxari:ai', 'collective:ai'] });
     const seen = new Set<string>();
     for (let t = 0; t < 300; t++) {
       const frozen = deepFreeze(s);

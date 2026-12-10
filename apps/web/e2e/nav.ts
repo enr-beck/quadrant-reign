@@ -1,4 +1,38 @@
 import type { Locator, Page } from '@playwright/test';
+import { expect } from './test';
+
+/** Leert den `localStorage` und lädt neu (bzw. öffnet `path`): Startbildschirm ohne gespeicherte Partie. */
+export async function resetStorage(page: Page, path?: string): Promise<void> {
+  await page.goto('/');
+  await page.evaluate(() => window.localStorage.clear());
+  if (path === undefined) await page.reload();
+  else await page.goto(path);
+}
+
+export interface LocalGameOptions {
+  /** Name des Imperiums; ohne Angabe bleibt der vorbelegte Name. */
+  name?: string;
+  /** Rasse, wie sie im Startbildschirm steht (z. B. „Drakoniden“). */
+  race?: string;
+  seed?: string;
+  how?: 'click' | 'tap';
+  /** Vorher `resetStorage` aufrufen (Standard); `false`, wenn der Startbildschirm schon offen ist. */
+  reset?: boolean;
+}
+
+/** Startet eine lokale Partie vom Startbildschirm aus und wartet auf die Spielansicht. */
+export async function startLocalGame(page: Page, { name, race, seed = '7', how = 'click', reset = true }: LocalGameOptions = {}): Promise<void> {
+  if (reset) await resetStorage(page);
+  if (name !== undefined) await page.getByLabel('Name deines Imperiums').fill(name);
+  if (race !== undefined) await page.getByText(race, { exact: true })[how]();
+  await page.getByPlaceholder('zufällig').fill(seed);
+  await page.getByRole('button', { name: 'Spiel starten' })[how]();
+  await expect(page.getByRole('button', { name: /Nächster Tick/ })).toBeVisible();
+}
+
+/** Löst in einer lokalen Partie den nächsten Tick aus. */
+export const nextTick = (page: Page, how: 'click' | 'tap' = 'click'): Promise<void> =>
+  page.getByRole('button', { name: /Nächster Tick/ })[how]();
 
 /**
  * Navigation in zwei Ebenen: Gruppen (erste Zeile) und die Reiter der offenen Gruppe (zweite Zeile);

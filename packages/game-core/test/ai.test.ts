@@ -47,23 +47,15 @@ import {
 } from '../src/modifiers';
 import { applyAction } from '../src/actions';
 import { getResearchCost, getResearchDuration, isResearchAvailable } from '../src/research';
-import { createInitialState, updateEmpire } from '../src/state';
+import { updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
 import type { AiProfile, BuildingId, Empire, GameState, ResearchId } from '../src/types';
-import { makeEmpire, withKnownIntel } from './helpers';
+import { makeEmpire, testGame, withKnownIntel } from './helpers';
 
 const P = 'empire-01';
 
 function aiGame(seed: number): GameState {
-  return createInitialState({
-    seed,
-    players: [
-      { name: 'Terraner-KI', race: 'terran', isAI: true },
-      { name: 'Drakoniden-KI', race: 'drakonid', isAI: true },
-      { name: 'Nyxari-KI', race: 'nyxari', isAI: true },
-      { name: 'Kollektiv-KI', race: 'collective', isAI: true },
-    ],
-  });
+  return testGame({ seed, players: ['terran:ai', 'drakonid:ai', 'nyxari:ai', 'collective:ai'] });
 }
 
 function simulate(seed: number, ticks: number): GameState {
@@ -85,7 +77,7 @@ describe('KI-Einzelentscheidungen', () => {
   const profile = AI_PROFILES.terran;
 
   it('aiBuild baut zuerst den Gebäudetyp mit dem größten Defizit', () => {
-    const s = createInitialState({ seed: 1, players: [{ name: 'KI', race: 'terran', isAI: true }] });
+    const s = testGame({ players: ['terran:ai'] });
     const next = aiBuild(s, P, profile);
     const queue = next.empires[P]!.buildQueue;
     expect(queue.length).toBeGreaterThan(0);
@@ -95,7 +87,7 @@ describe('KI-Einzelentscheidungen', () => {
   });
 
   it('aiBuild füllt das Defizit in einem Auftrag statt Stück für Stück', () => {
-    const s = createInitialState({ seed: 1, players: [{ name: 'KI', race: 'terran', isAI: true }] });
+    const s = testGame({ players: ['terran:ai'] });
     const queue = aiBuild(s, P, profile).empires[P]!.buildQueue;
     // ein Auftrag über das ganze Defizit des ersten Typs
     expect(queue[0]).toMatchObject(startDeficits(s)[0]!);
@@ -112,7 +104,7 @@ describe('KI-Einzelentscheidungen', () => {
 
   /** Imperium mit `ships` Klauenjägern daheim (drakonid, damit die Schiffe zur Rasse passen). */
   function withShips(count: number): GameState {
-    const s = createInitialState({ seed: 1, players: [{ name: 'KI', race: 'drakonid', isAI: true }] });
+    const s = testGame({ players: ['drakonid:ai'] });
     return updateEmpire(s, P, (e) => ({
       ...e,
       ships: { drakonidClawFighter: count },
@@ -138,7 +130,7 @@ describe('KI-Einzelentscheidungen', () => {
 
   it('aiBuild plant Prozent-Einrichtungen höchstens bis zur Wirkungsgrenze, den Rest für die anderen', () => {
     // Terraner mit 45 % Späher-Stationen im Mix: ohne Docks würden es mehr als 40 % → gedeckelt auf die Grenze
-    const s = createInitialState({ seed: 1, players: [{ name: 'KI', race: 'terran', isAI: true }] });
+    const s = testGame({ players: ['terran:ai'] });
     const e = s.empires[P]!;
     expect(aiDocksNeeded(e)).toBe(0);
     const targets = aiBuildingTargets(e, { ...profile, buildingMix: { ...profile.buildingMix, spaceport: 0.15, titaniumMine: 0.15, scoutStation: 0.45 } });
@@ -164,7 +156,7 @@ describe('KI-Einzelentscheidungen', () => {
   });
 
   it('Konstruktionshallen nach Rechnung: bis zur Wirkungsgrenze, wenn sie mehr sparen als ein Raumhafen bringt, sonst keine weiteren', () => {
-    const s = createInitialState({ seed: 1, players: [{ name: 'KI', race: 'terran', isAI: true }] });
+    const s = testGame({ players: ['terran:ai'] });
     const e = { ...s.empires[P]!, buildings: { ...s.empires[P]!.buildings, constructionHall: 2 } };
     const cap = getBuildingEffectCap(e, 'constructionHall')!;
     // Ohne Schiffsausgaben spart eine Halle nichts: keine weiteren, die vorhandenen bleiben im Ziel
@@ -215,7 +207,7 @@ describe('KI-Einzelentscheidungen', () => {
 
   /** Imperium mit `free` freien Quadranten und viel Geld, ohne laufende Forschung. */
   function withFree(free: number, credits = 10_000_000): GameState {
-    const s = createInitialState({ seed: 1, players: [{ name: 'KI', race: 'terran', isAI: true }] });
+    const s = testGame({ players: ['terran:ai'] });
     return updateEmpire(s, P, (e) => ({
       ...e,
       resources: { ...e.resources, credits },
@@ -264,7 +256,7 @@ describe('KI-Einzelentscheidungen', () => {
   });
 
   it('spart auf Forschung erst, wenn sie im Verhältnis zu den Einnahmen bezahlbar ist', () => {
-    const start = createInitialState({ seed: 1, players: [{ name: 'KI', race: 'terran', isAI: true }] }).empires[P]!;
+    const start = testGame({ players: ['terran:ai'] }).empires[P]!;
     const next = chooseResearch(start, profile)!;
     expect(getResearchCost(start, next)).toBeGreaterThan(getCreditsPerTick(start) * profile.researchSavingTicks);
     expect(isSavingForResearch(start, profile)).toBe(false);
@@ -284,7 +276,7 @@ describe('KI-Einzelentscheidungen', () => {
   });
 
   it('die Sparschwelle gilt je Profil', () => {
-    const start = createInitialState({ seed: 1, players: [{ name: 'KI', race: 'terran', isAI: true }] }).empires[P]!;
+    const start = testGame({ players: ['terran:ai'] }).empires[P]!;
     const e = { ...start, buildings: { ...start.buildings, spaceport: 40 } };
     const ticks = getResearchCost(e, chooseResearch(e, profile)!) / getCreditsPerTick(e);
     expect(isSavingForResearch(e, { ...profile, researchSavingTicks: Math.floor(ticks) })).toBe(false);
@@ -421,7 +413,7 @@ describe('KI-Einzelentscheidungen', () => {
 
   /** Ein KI-Imperium der Rasse mit viel Geld und Titanium und den angegebenen Schiffen. */
   function shipGame(race: 'drakonid' | 'korund', ships: GameState['empires'][string]['ships']): GameState {
-    const s = createInitialState({ seed: 1, players: [{ name: 'KI', race, isAI: true }] });
+    const s = testGame({ players: [`${race}:ai`] });
     return updateEmpire(s, P, (e) => ({ ...e, ships, resources: { credits: 1_000_000, titanium: 1_000_000 } }));
   }
 
@@ -441,7 +433,7 @@ describe('KI-Einzelentscheidungen', () => {
   });
 
   it('runAiTurns lässt menschliche Spieler unangetastet', () => {
-    const s = createInitialState({ seed: 1, players: [{ name: 'Mensch', race: 'terran', isAI: false }] });
+    const s = testGame();
     expect(runAiTurns(s)).toBe(s);
   });
 });
@@ -452,16 +444,7 @@ describe('Gezielte KI-Spionage', () => {
 
   /** A (KI) mit Flotte und Spionen nach dem Anfängerschutz, B–D gleich groß. */
   function spyGame(): GameState {
-    let s = createInitialState({
-      seed: 3,
-      players: [
-        { name: 'A', race: 'drakonid', isAI: true },
-        { name: 'B', race: 'terran', isAI: true },
-        { name: 'C', race: 'terran', isAI: false },
-        { name: 'D', race: 'terran', isAI: true },
-      ],
-    });
-    s = { ...s, tick: 100 };
+    let s = testGame({ seed: 3, players: ['drakonid:ai', 'terran:ai', 'terran', 'terran:ai'], tick: 100 });
     // Punkte bleiben im Korridor: A und alle Ziele zwischen etwa 575 und 1.000
     return updateEmpire(s, A, (e) => ({ ...e, ships: { drakonidClawFighter: 200, drakonidMistStalker: 10 } }));
   }

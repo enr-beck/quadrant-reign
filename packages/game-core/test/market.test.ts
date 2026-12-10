@@ -34,11 +34,11 @@ import {
 import { getMaxCount, type CountedAction } from '../src/maxCount';
 import { parseAction } from '../src/protocol';
 import { REASONS } from '../src/reasons';
-import { createInitialState, migrateState, updateEmpire } from '../src/state';
+import { migrateState, updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
 import type { GameState, PlayerAction, Resources, TradeSide } from '../src/types';
 import { getPlayerView } from '../src/view';
-import { deepFreeze } from './helpers';
+import { deepFreeze, testGame } from './helpers';
 
 const A = 'empire-01';
 const B = 'empire-02';
@@ -46,17 +46,9 @@ const C = 'empire-03';
 const RICH: Resources = { credits: 1_000_000, titanium: 1_000_000 };
 
 function game(isAI = false): GameState {
-  const s = createInitialState({
-    seed: 2,
-    players: [
-      { name: 'A', race: 'terran', isAI },
-      { name: 'B', race: 'terran', isAI },
-      { name: 'C', race: 'terran', isAI },
-    ],
-  });
-  let next = s;
-  for (const id of [A, B, C]) next = updateEmpire(next, id, (e) => ({ ...e, resources: { ...RICH } }));
-  return next;
+  const race = isAI ? 'terran:ai' : 'terran';
+  const rich = { resources: { ...RICH } };
+  return testGame({ seed: 2, players: [race, race, race], empires: { [A]: rich, [B]: rich, [C]: rich } });
 }
 
 function order(empireId: string, side: TradeSide, count: number, priceCents: number, keepRest = true): PlayerAction {

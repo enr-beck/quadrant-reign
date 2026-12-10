@@ -3,8 +3,9 @@ import { simulateCombat } from '../src/calculator';
 import { getConquestCount, resolveBattle, settleBattle, getDefensePower, getFleetAttackPower } from '../src/combat';
 import { NEWBIE_PROTECTION_TICKS, QUADRANT_BASE_DEFENSE, SIEGE_LOSS_FACTOR, SIZE_PROTECTION_EXPONENT } from '../src/constants';
 import { getEmpireScore, getSizeProtectionFactor } from '../src/protection';
-import { createInitialState, updateEmpire } from '../src/state';
+import { updateEmpire } from '../src/state';
 import type { GameState } from '../src/types';
+import { testGame } from './helpers';
 
 describe('getSizeProtectionFactor (Phase 46)', () => {
   it('kein Schutz, wenn der Angreifer nicht größer ist', () => {
@@ -28,14 +29,7 @@ describe('Kampf mit Größenschutz', () => {
 
   /** Angreifer A (Drakoniden) mit `attackerQuadrants`, Verteidiger B (Terraner) mit 200 Quadranten und 100 Fregatten. */
   function game(attackerQuadrants: number, lostDefenseTicks: number[] = []): GameState {
-    let s = createInitialState({
-      seed: 3,
-      players: [
-        { name: 'A', race: 'drakonid', isAI: false },
-        { name: 'B', race: 'terran', isAI: true },
-      ],
-    });
-    s = { ...s, tick: 200 };
+    let s = testGame({ seed: 3, players: ['drakonid', 'terran:ai'], tick: 200 });
     s = updateEmpire(s, A, (e) => ({ ...e, quadrants: attackerQuadrants }));
     s = updateEmpire(s, B, (e) => ({ ...e, quadrants: 200, ships: { terranEscortFrigate: 100 }, lostDefenseTicks }));
     return s;

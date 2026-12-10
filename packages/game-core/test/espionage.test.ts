@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { applyAction, validateAction } from '../src/actions';
-import { NEWBIE_PROTECTION_TICKS, RACE_IDS, SHIPS, SPY_MAX_SUCCESS_CHANCE, SPY_MIN_SUCCESS_CHANCE, SPY_TRAVEL_TICKS } from '../src/constants';
+import { RACE_IDS, SHIPS, SPY_MAX_SUCCESS_CHANCE, SPY_MIN_SUCCESS_CHANCE, SPY_TRAVEL_TICKS } from '../src/constants';
 import { getCreditsPerTick, getTitaniumPerTick } from '../src/modifiers';
 import {
   distributeSpyLosses,
@@ -16,24 +16,21 @@ import {
 } from '../src/espionage';
 import { REASONS } from '../src/reasons';
 import { getSpyActionsPerTick } from '../src/spyActions';
-import { createInitialState, updateEmpire } from '../src/state';
+import { updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
 import type { GameState, PlayerAction, RaceId, ShipCounts, SpyMission } from '../src/types';
-import { makeEmpire } from './helpers';
+import { makeEmpire, reasonOf, testGame } from './helpers';
 
 const A = 'empire-01';
 const B = 'empire-02';
 
 function game(attackerRace: RaceId = 'nyxari', spies = 100, seed = 1): GameState {
-  let s = createInitialState({
+  return testGame({
     seed,
-    players: [
-      { name: 'A', race: attackerRace, isAI: false },
-      { name: 'B', race: 'terran', isAI: true },
-    ],
+    players: [attackerRace, 'terran:ai'],
+    protectionOver: true,
+    empires: { [A]: { ships: { [getSpyShipType(attackerRace)]: spies } } },
   });
-  s = { ...s, tick: NEWBIE_PROTECTION_TICKS };
-  return updateEmpire(s, A, (e) => ({ ...e, ships: { [getSpyShipType(attackerRace)]: spies } }));
 }
 
 /** Mission mit n Schiffen des stärksten Spionageschiffs der Rasse (oder einer Schiffsliste). */
@@ -44,11 +41,6 @@ const spy = (mission: SpyMission, spies: number | ShipCounts, race: RaceId = 'ny
   mission,
   spies: typeof spies === 'number' ? { [getSpyShipType(race)]: spies } : spies,
 });
-
-function reasonOf(state: GameState, action: PlayerAction): string | undefined {
-  const r = validateAction(state, action);
-  return r.ok ? undefined : r.reason;
-}
 
 describe('Spionage – Formeln', () => {
   it('Spionageangriff: Spionageangriff der Schiffe × Missionsfaktor', () => {

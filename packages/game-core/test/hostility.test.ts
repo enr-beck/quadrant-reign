@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { applyAction } from '../src/actions';
 import { getAdminView, getIncomingFleets } from '../src/admin';
-import { FLEET_TRAVEL_TICKS, NEWBIE_PROTECTION_TICKS, RACES } from '../src/constants';
+import { FLEET_TRAVEL_TICKS, RACES } from '../src/constants';
 import { getSpyShipType } from '../src/espionage';
 import { appendEvents } from '../src/events';
 import { getHostileActions, getReportOpponent, HOSTILE_KINDS, isArchivedReport, isHostileKind, matchesHostileFilter } from '../src/hostility';
-import { createInitialState, updateEmpire } from '../src/state';
+import { updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
 import type { CombatReport, GameState, HostileAction, SpyReport } from '../src/types';
-import { deepFreeze } from './helpers';
+import { deepFreeze, testGame } from './helpers';
 
 const A = 'empire-01';
 const B = 'empire-02';
@@ -17,19 +17,16 @@ const TRAVEL = FLEET_TRAVEL_TICKS + RACES.drakonid.modifiers.travelTicks;
 
 /** Drei Imperien nach dem Anfängerschutz; A hat Kampfschiffe und Spione. */
 function game(): GameState {
-  let s = createInitialState({
+  return testGame({
     seed: 7,
     players: [
       { name: 'Angreifer', race: 'drakonid', isAI: false },
       { name: 'Opfer', race: 'terran', isAI: false },
       { name: 'Dritter', race: 'terran', isAI: true },
     ],
+    protectionOver: true,
+    empires: { [A]: { ships: { drakonidWyrmDreadnought: 20, [getSpyShipType('drakonid')]: 500 } } },
   });
-  s = { ...s, tick: NEWBIE_PROTECTION_TICKS };
-  return updateEmpire(s, A, (e) => ({
-    ...e,
-    ships: { drakonidWyrmDreadnought: 20, [getSpyShipType('drakonid')]: 500 },
-  }));
 }
 
 const spyReport = (over: Partial<SpyReport> = {}): SpyReport => ({

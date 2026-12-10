@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { applyAction, validateAction } from '../src/actions';
-import { NEWBIE_PROTECTION_TICKS, OPERATIONS_RESERVE_ENEMY_SPY_LOSSES, RESEARCH, STATE_VERSION } from '../src/constants';
+import { OPERATIONS_RESERVE_ENEMY_SPY_LOSSES, RESEARCH, STATE_VERSION } from '../src/constants';
 import { getSpyLosses, getSpyShipType } from '../src/espionage';
 import { REASONS } from '../src/reasons';
 import {
@@ -10,10 +10,10 @@ import {
   refillSpyActions,
   spendSpyAction,
 } from '../src/spyActions';
-import { createInitialState, migrateState, updateEmpire } from '../src/state';
+import { migrateState, updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
 import type { Empire, GameState, PlayerAction, RaceId } from '../src/types';
-import { makeEmpire } from './helpers';
+import { makeEmpire, testGame } from './helpers';
 
 const A = 'empire-01';
 const B = 'empire-02';
@@ -73,14 +73,7 @@ describe('Spionage-Aktionspool (Phase 52)', () => {
 
   describe('im Spiel', () => {
     function game(spyActions: number, research: Partial<Empire['research']> = {}): GameState {
-      let s = createInitialState({
-        seed: 1,
-        players: [
-          { name: 'A', race: 'terran', isAI: false },
-          { name: 'B', race: 'terran', isAI: true },
-        ],
-      });
-      s = { ...s, tick: NEWBIE_PROTECTION_TICKS };
+      const s = testGame({ players: ['terran', 'terran:ai'], protectionOver: true });
       return updateEmpire(s, A, (e) => ({
         ...e,
         spyActions,
@@ -110,13 +103,7 @@ describe('Spionage-Aktionspool (Phase 52)', () => {
   });
 
   it('Spielstand-Migration 15 → 16: Vorrat = Obergrenze − verbrauchte Aktionen, neue Forschungen mit Stufe 0', () => {
-    const s = createInitialState({
-      seed: 1,
-      players: [
-        { name: 'A', race: 'nyxari', isAI: false },
-        { name: 'B', race: 'terran', isAI: true },
-      ],
-    });
+    const s = testGame({ players: ['nyxari', 'terran:ai'] });
     const old = JSON.parse(JSON.stringify(s)) as {
       version: number;
       empires: Record<string, { spyActions?: number; spyActionsUsed?: number; research: Record<string, number> }>;

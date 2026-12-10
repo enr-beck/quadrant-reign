@@ -14,9 +14,9 @@ import {
 import { CONQUEST_RATE, MARKET_BASE_PRICE, QUADRANT_BASE_DEFENSE, RACE_IDS, RESEARCH, SHIPS, STATE_VERSION } from '../src/constants';
 import { getCarrierDocksBonus, getShipCapacity, getShipCost } from '../src/modifiers';
 import { getMissingRequirements } from '../src/research';
-import { createInitialState, migrateState, updateEmpire } from '../src/state';
+import { migrateState, updateEmpire } from '../src/state';
 import type { Empire, RaceId, ResearchId } from '../src/types';
-import { makeEmpire } from './helpers';
+import { makeEmpire, testGame } from './helpers';
 
 const A = 'empire-01';
 const B = 'empire-02';
@@ -116,13 +116,7 @@ describe('Bergungsteams', () => {
   });
 
   it('wirken im Kampf für beide Seiten und stehen im Bericht', () => {
-    let s = createInitialState({
-      seed: 1,
-      players: [
-        { name: 'A', race: 'drakonid', isAI: false },
-        { name: 'B', race: 'terran', isAI: true },
-      ],
-    });
+    let s = testGame({ players: ['drakonid', 'terran:ai'] });
     s = updateEmpire(s, A, (e) => ({ ...e, research: { ...e.research, salvageTeams: 10 } }));
     s = updateEmpire(s, B, (e) => ({ ...e, ships: { terranEscortFrigate: 100 }, research: { ...e.research, salvageTeams: 4 } }));
     const out = resolveBattle(s, A, B, { drakonidWyrmDreadnought: 500 });
@@ -147,7 +141,7 @@ describe('Bergungsteams', () => {
 
 describe('Spielstand-Migration 20 → 21', () => {
   it('ergänzt die neuen Forschungen mit Stufe 0', () => {
-    const s = createInitialState({ seed: 1, players: [{ name: 'A', race: 'terran', isAI: false }] });
+    const s = testGame();
     const old = JSON.parse(JSON.stringify(s)) as { version: number; empires: Record<string, { research: Record<string, number> }> };
     old.version = 20;
     for (const e of Object.values(old.empires)) for (const id of NEW) delete e.research[id];

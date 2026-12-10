@@ -1,24 +1,18 @@
 import { expect, test } from './test';
 import type { Page } from '@playwright/test';
 import { attackedSession, loadSession } from './fixtures';
-import { group, openMenu, openTab, tab } from './nav';
+import { group, openMenu, openTab, resetStorage, startLocalGame, tab } from './nav';
 
 /** Ansichten über die Adresse: Reiter-Hash, Zurück-Taste, Neuladen, Direktaufruf. */
 
 const startButton = (page: Page) => page.getByRole('button', { name: 'Spiel starten' });
 
 async function freshStart(page: Page, hash = '') {
-  await page.goto('/');
-  await page.evaluate(() => window.localStorage.clear());
-  await page.goto(`/${hash}`);
+  await resetStorage(page, `/${hash}`);
   await expect(startButton(page)).toBeVisible();
 }
 
-async function startGame(page: Page) {
-  await page.getByPlaceholder('zufällig').fill('7');
-  await startButton(page).click();
-  await expect(page.getByRole('button', { name: /Nächster Tick/ })).toBeVisible();
-}
+const startGame = (page: Page) => startLocalGame(page, { reset: false });
 
 test('Reiter haben eine eigene Adresse: Zurück-Taste und Neuladen', async ({ page }) => {
   await freshStart(page);

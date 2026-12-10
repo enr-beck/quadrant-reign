@@ -1,16 +1,10 @@
 import { expect, test } from './test';
 import type { Page } from '@playwright/test';
 import { loadSession, unprotectedSession } from './fixtures';
-import { openMenu, openTab } from './nav';
+import { openMenu, openTab, resetStorage } from './nav';
 
 const stat = (page: Page, label: string) =>
   page.locator('.stat').filter({ has: page.locator('.label', { hasText: new RegExp('^' + label + '$') }) }).locator('.value');
-
-async function fresh(page: Page) {
-  await page.goto('/');
-  await page.evaluate(() => window.localStorage.clear());
-  await page.reload();
-}
 
 async function startLocal(page: Page, start = 'Spiel starten') {
   await page.getByPlaceholder(/zufällig|random/).fill('7');
@@ -21,7 +15,7 @@ test.describe('Browsersprache beim ersten Start', () => {
   test.use({ locale: 'en-US' });
 
   test('englischer Browser startet auf Englisch', async ({ page }) => {
-    await fresh(page);
+    await resetStorage(page);
     await expect(page.getByRole('button', { name: 'Start game' })).toBeVisible();
     await expect(page.getByLabel('Language')).toHaveValue('en');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
@@ -29,7 +23,7 @@ test.describe('Browsersprache beim ersten Start', () => {
 });
 
 test('Sprache umschalten: Texte und Zahlenformat wechseln sofort und bleiben nach Reload', async ({ page }) => {
-  await fresh(page);
+  await resetStorage(page);
   await expect(page.getByLabel('Sprache')).toHaveValue('de');
   await startLocal(page);
   await expect(stat(page, 'Credits')).toHaveText('50.000');
@@ -58,7 +52,7 @@ test('Sprache umschalten: Texte und Zahlenformat wechseln sofort und bleiben nac
 });
 
 test('Theme umschalten: Farben wechseln sofort und bleiben nach Reload', async ({ page }) => {
-  await fresh(page);
+  await resetStorage(page);
   const background = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--bg').trim());
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'blue');
   expect(await background()).toBe('#070b14');
@@ -73,7 +67,7 @@ test('Theme umschalten: Farben wechseln sofort und bleiben nach Reload', async (
 });
 
 test('Installierbare App: Manifest, Symbole und Leistenfarbe passend zum Theme', async ({ page, request }) => {
-  await fresh(page);
+  await resetStorage(page);
   const href = await page.locator('link[rel="manifest"]').getAttribute('href');
   const manifest = (await (await request.get(new URL(href!, page.url()).href)).json()) as { name: string; icons: { src: string }[] };
   expect(manifest.name).toBe('Quadrant Reign');
@@ -88,7 +82,7 @@ test('Installierbare App: Manifest, Symbole und Leistenfarbe passend zum Theme',
 });
 
 test('Manifest folgt der Sprache, mit Shortcuts in die Reiter', async ({ page, request }) => {
-  await fresh(page);
+  await resetStorage(page);
   const link = page.locator('link[rel="manifest"]');
   const shortcuts = async () => {
     const href = await link.getAttribute('href');
@@ -109,7 +103,7 @@ test('Manifest folgt der Sprache, mit Shortcuts in die Reiter', async ({ page, r
 });
 
 test('App installieren: eigener Knopf, sobald der Browser es anbietet', async ({ page }) => {
-  await fresh(page);
+  await resetStorage(page);
   await startLocal(page);
   await openMenu(page);
   await openTab(page, 'Einstellungen');

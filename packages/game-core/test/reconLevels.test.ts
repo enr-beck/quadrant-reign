@@ -19,26 +19,20 @@ import {
 import { empireFromIntel, estimateDefenseFromIntel, guessShipsFromScore } from '../src/intel';
 import { getBuildingEffectCap, getIntelligenceCenterBonus } from '../src/modifiers';
 import { getEmpireScore } from '../src/protection';
-import { createInitialState, migrateState, updateEmpire } from '../src/state';
+import { migrateState, updateEmpire } from '../src/state';
 import type { GameState, SpyIntel } from '../src/types';
 import { getPlayerView } from '../src/view';
-import { makeEmpire } from './helpers';
+import { makeEmpire, testGame } from './helpers';
 
 const A = 'empire-01';
 const B = 'empire-02';
 
 function game(): GameState {
-  const s = createInitialState({
-    seed: 1,
-    players: [
-      { name: 'A', race: 'nyxari', isAI: false },
-      { name: 'B', race: 'terran', isAI: true },
-    ],
+  return testGame({
+    players: ['nyxari', 'terran:ai'],
+    protectionOver: true,
+    empires: { [B]: { ships: { terranLineCruiser: 7, terranSignalWarden: 20 } } },
   });
-  return updateEmpire({ ...s, tick: NEWBIE_PROTECTION_TICKS }, B, (e) => ({
-    ...e,
-    ships: { terranLineCruiser: 7, terranSignalWarden: 20 },
-  }));
 }
 
 /** Erfolgreiche Aufklärung von A gegen B mit n Spionageschiffen (Seed so lange erhöhen, bis sie gelingt). */

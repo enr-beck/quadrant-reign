@@ -22,7 +22,7 @@ import { getCreditsMultiplier, getCreditsPerTick, getTitaniumBreakEvenPrice, get
 import { createInitialState, updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
 import type { Empire, GameState } from '../src/types';
-import { makeEmpire } from './helpers';
+import { makeEmpire, testGame } from './helpers';
 
 const A = 'empire-01';
 const profile = AI_PROFILES.terran;
@@ -33,13 +33,7 @@ function withResearch(research: Partial<Empire['research']>, quadrants = 100): E
 }
 
 function aiGame(credits: number, titanium: number, referencePrice: number, research: Partial<Empire['research']> = {}): GameState {
-  let s = createInitialState({
-    seed: 3,
-    players: [
-      { name: 'A', race: 'terran', isAI: true },
-      { name: 'B', race: 'terran', isAI: true },
-    ],
-  });
+  let s = testGame({ seed: 3, players: ['terran:ai', 'terran:ai'] });
   s = updateEmpire(s, A, (e) => ({ ...e, resources: { credits, titanium }, research: { ...e.research, ...research } }));
   return { ...s, market: { ...s.market, referencePrice } };
 }

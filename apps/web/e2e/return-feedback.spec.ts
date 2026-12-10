@@ -2,7 +2,7 @@ import { expect, test } from './test';
 import type { Page } from '@playwright/test';
 import { attackedSession, attackedSessionWithProgress, loadSession, REWOUND_SEEN_MARKER, UNSEEN_HOSTILE_MARKER } from './fixtures';
 import { registerOnline } from './online-helpers';
-import { adminSection, group, openMenu, openTab, tab } from './nav';
+import { adminSection, group, openMenu, openTab, resetStorage, tab } from './nav';
 
 
 test('Während du weg warst: Zusammenfassung nach dem Zurückkehren, Bericht öffnen, schließen', async ({ page }) => {
@@ -80,9 +80,7 @@ test('Feedback-Server nicht erreichbar: Hinweis statt Absturz', async ({ page })
 });
 
 test('Admin: Feedback aus der Online-Partie erscheint sofort, als gelesen markieren', async ({ page }) => {
-  await page.goto('/');
-  await page.evaluate(() => window.localStorage.clear());
-  await page.reload();
+  await resetStorage(page);
   await registerOnline(page, { empire: 'Feedbackleitung', server: 'ws://localhost:8789' });
   await page.getByRole('button', { name: 'Feedback', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Feedback an die Entwickler' });

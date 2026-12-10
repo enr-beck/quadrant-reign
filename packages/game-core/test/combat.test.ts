@@ -16,9 +16,9 @@ import {
   resolveBattle,
 } from '../src/combat';
 import { CONQUEST_MAX_SHARE_OF_OWN, CONQUEST_RATE, MARKET_BASE_PRICE, MIN_EMPIRE_QUADRANTS, QUADRANT_BASE_DEFENSE } from '../src/constants';
-import { createInitialState, updateEmpire } from '../src/state';
+import { updateEmpire } from '../src/state';
 import type { BuildingId, GameState, RaceId } from '../src/types';
-import { makeEmpire } from './helpers';
+import { makeEmpire, testGame } from './helpers';
 
 const noBuildings = (b: Partial<Record<BuildingId, number>> = {}) => ({
   spaceport: 0, titaniumMine: 0, dock: 0, scoutStation: 0, constructionHall: 0, naniteFactory: 0, resourceBunker: 0, undergroundHangar: 0, intelligenceCenter: 0, ...b,
@@ -135,13 +135,7 @@ describe('resolveBattle', () => {
   const B = 'empire-02';
 
   function game(seed = 1): GameState {
-    return createInitialState({
-      seed,
-      players: [
-        { name: 'A', race: 'drakonid', isAI: false },
-        { name: 'B', race: 'terran', isAI: true },
-      ],
-    });
+    return testGame({ seed, players: ['drakonid', 'terran:ai'] });
   }
 
   it('übermächtiger Angreifer siegt, erobert Quadranten und verliert wenig', () => {
@@ -235,13 +229,7 @@ describe('Recycling und gegnerische Verluste (Rassenboni seit Phase 32)', () => 
 
   /** Angreifer der Rasse, Verteidiger Terraner mit 100 Geleitfregatten. */
   function game(attackerRace: RaceId): GameState {
-    const s = createInitialState({
-      seed: 1,
-      players: [
-        { name: 'A', race: attackerRace, isAI: false },
-        { name: 'B', race: 'terran', isAI: true },
-      ],
-    });
+    const s = testGame({ players: [attackerRace, 'terran:ai'] });
     return updateEmpire(s, B, (e) => ({ ...e, ships: { terranEscortFrigate: 100 } }));
   }
 

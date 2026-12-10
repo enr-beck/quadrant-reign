@@ -1,23 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { EMPIRE_HISTORY_TICKS, MAX_EVENTS_PER_EMPIRE } from '../src/constants';
 import { appendEvents, type EventEntry } from '../src/events';
-import { createInitialState, updateEmpire } from '../src/state';
+import { updateEmpire } from '../src/state';
 import { countAlertsSince, hasAwayNews, isIncomingHostile, seenMarker, summarizeSince } from '../src/summary';
 import { advanceTick } from '../src/tick';
 import type { CombatReport, GameState } from '../src/types';
 import { getPlayerView } from '../src/view';
+import { testGame } from './helpers';
 
 const P = 'empire-01';
 const E = 'empire-02';
 
 function game(): GameState {
-  return createInitialState({
-    seed: 5,
-    players: [
-      { name: 'Ich', race: 'terran', isAI: false },
-      { name: 'Feind', race: 'drakonid', isAI: true },
-    ],
-  });
+  return testGame({ seed: 5, players: ['terran', 'drakonid:ai'] });
 
   it('nennt fertige Einrichtungen und Schiffe je Art und je Forschung die Stufe vorher und nachher', () => {
     let s = game();

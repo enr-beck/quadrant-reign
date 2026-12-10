@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { toPublicEmpire } from '../src/protection';
 import { getRanking } from '../src/ranking';
-import { createInitialState } from '../src/state';
 import type { PublicEmpire } from '../src/types';
 import { getPlayerView } from '../src/view';
+import { testGame } from './helpers';
 
 function empire(id: string, score: number): PublicEmpire {
   return { id, name: id.toUpperCase(), race: 'terran', isAI: false, score, protectedUntilTick: 0, siege: 'white' };
@@ -42,14 +42,7 @@ describe('getRanking', () => {
   });
 
   it('Spielersicht und voller Stand ergeben dieselbe Rangliste', () => {
-    const state = createInitialState({
-      seed: 3,
-      players: [
-        { name: 'A', race: 'terran', isAI: false },
-        { name: 'B', race: 'drakonid', isAI: true },
-        { name: 'C', race: 'collective', isAI: true },
-      ],
-    });
+    const state = testGame({ seed: 3, players: ['terran', 'drakonid:ai', 'collective:ai'] });
     const full = Object.fromEntries(Object.values(state.empires).map((e) => [e.id, toPublicEmpire(e, state.tick)]));
     expect(getRanking(getPlayerView(state, 'empire-01').empires)).toEqual(getRanking(full));
   });

@@ -12,9 +12,8 @@ import {
   getShipCapacity,
   getShipCost,
 } from '../src/modifiers';
-import { createInitialState } from '../src/state';
 import { getRaceShipStats, getRaceShipTypes } from '../src/races';
-import { makeEmpire } from './helpers';
+import { makeEmpire, testGame } from './helpers';
 
 describe('Schiffe je Rasse', () => {
   it('jede Rasse hat vier Kampfschiffe und zuletzt ihre Spionageschiffe', () => {
@@ -60,7 +59,7 @@ describe('Rassenboni seit Phase 32', () => {
     expect(getBuildingTicks(makeEmpire('sylph'), 'spaceport')).toBe(STANDARD_BUILD_TICKS - 10);
     expect(getAnnexTicks(makeEmpire('sylph'))).toBe(STANDARD_BUILD_TICKS - 10);
 
-    let s = createInitialState({ seed: 1, players: [{ name: 'Sylph', race: 'sylph', isAI: false }] });
+    let s = testGame({ players: ['sylph'] });
     s = applyAction(s, { type: 'BUILD', empireId: 'empire-01', building: 'dock', count: 1 });
     s = applyAction(s, { type: 'ANNEX_QUADRANTS', empireId: 'empire-01', count: 1 });
     expect(s.empires['empire-01']!.buildQueue[0]!.ticksLeft).toBe(10);

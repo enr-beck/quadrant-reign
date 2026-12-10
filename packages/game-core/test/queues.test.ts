@@ -1,22 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { applyAction, validateAction } from '../src/actions';
-import { BUILDINGS, QUEUE_MAX_ENTRIES, RACES, RESEARCH, STANDARD_BUILD_TICKS, STATE_VERSION } from '../src/constants';
+import { applyAction } from '../src/actions';
+import { BUILDINGS, QUEUE_MAX_ENTRIES, RACES, RESEARCH, STANDARD_BUILD_TICKS } from '../src/constants';
 import { getAnnexCost, getCreditsPerTick, getFreeQuadrants, getShipCapacity, getUsedCapacity } from '../src/modifiers';
 import { getResearchQueueLevels } from '../src/queues';
 import { getResearchCost } from '../src/research';
-import { createInitialState, migrateState, updateEmpire } from '../src/state';
+import { updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
 import { REASONS } from '../src/reasons';
 import type { Empire, GameState, PlayerAction, QueuedOrder } from '../src/types';
-import { deepFreeze } from './helpers';
+import { deepFreeze, reasonOf, testGame } from './helpers';
 
 const P = 'empire-01';
 /** Bau- und Kaufzeit der Terraner (Rassenbonus). */
 const TERRAN_BUILD_TICKS = STANDARD_BUILD_TICKS + RACES.terran.modifiers.buildingTicks;
 
-function newGame(): GameState {
-  return createInitialState({ seed: 1, players: [{ name: 'Test', race: 'terran', isAI: false }] });
-}
+const newGame = (): GameState => testGame();
 
 function withEmpire(state: GameState, change: (e: Empire) => Partial<Empire>): GameState {
   return updateEmpire(state, P, (e) => ({ ...e, ...change(e) }));
@@ -27,11 +25,6 @@ const broke = (state: GameState) => withEmpire(state, () => ({ resources: { cred
 
 function add(state: GameState, order: QueuedOrder): GameState {
   return applyAction(state, { type: 'QUEUE_ADD', empireId: P, order });
-}
-
-function reasonOf(state: GameState, action: PlayerAction): string | undefined {
-  const r = validateAction(state, action);
-  return r.ok ? undefined : r.reason;
 }
 
 const queueAdd = (order: QueuedOrder): PlayerAction => ({ type: 'QUEUE_ADD', empireId: P, order });

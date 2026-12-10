@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { resolveBattle } from '../src/combat';
 import { SIEGE_LOSS_FACTOR, SIEGE_WINDOW_TICKS, STATE_VERSION } from '../src/constants';
 import { getSiegeLossFactor, getSiegeStatus, recordLostDefense } from '../src/protection';
-import { createInitialState, migrateState, updateEmpire } from '../src/state';
+import { migrateState, updateEmpire } from '../src/state';
 import type { GameState } from '../src/types';
-import { makeEmpire } from './helpers';
+import { makeEmpire, testGame } from './helpers';
 
 const A = 'empire-01';
 const B = 'empire-02';
@@ -42,14 +42,11 @@ describe('Angriffs-Status', () => {
 describe('Angriffs-Status im Kampf', () => {
   /** B (Terraner) mit 10 Fregatten und 100 Quadranten, A (Drakoniden) greift übermächtig an. */
   function game(lostDefenseTicks: number[] = []): GameState {
-    const s = createInitialState({
-      seed: 1,
-      players: [
-        { name: 'A', race: 'drakonid', isAI: false },
-        { name: 'B', race: 'terran', isAI: true },
-      ],
+    return testGame({
+      players: ['drakonid', 'terran:ai'],
+      tick: 200,
+      empires: { [B]: { quadrants: 100, ships: { terranEscortFrigate: 100 }, lostDefenseTicks } },
     });
-    return updateEmpire({ ...s, tick: 200 }, B, (e) => ({ ...e, quadrants: 100, ships: { terranEscortFrigate: 100 }, lostDefenseTicks }));
   }
   const fleet = { drakonidWyrmDreadnought: 400 };
 
@@ -99,7 +96,7 @@ describe('Angriffs-Status im Kampf', () => {
 
 describe('Spielstand-Version 13', () => {
   it('Version 12 und 11 werden angehoben: alle Imperien ohne verlorene Verteidigungen und Spionageziele', () => {
-    const s = createInitialState({ seed: 1, players: [{ name: 'A', race: 'terran', isAI: false }, { name: 'B', race: 'terran', isAI: true }] });
+    const s = testGame({ players: ['terran', 'terran:ai'] });
     const strip = (version: number) => ({
       ...s,
       version,

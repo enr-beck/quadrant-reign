@@ -14,25 +14,17 @@ import { getFreeQuadrants } from '../src/modifiers';
 import { appendEvents } from '../src/events';
 import { checkCanAttack, checkCanAttackInView, checkCanSpy, checkCanSpyInView, getEmpireScore } from '../src/protection';
 import { REASONS } from '../src/reasons';
-import { addEmpire, createInitialState, getLateJoinBonus, updateEmpire } from '../src/state';
+import { addEmpire, getLateJoinBonus, updateEmpire } from '../src/state';
 import type { GameState, PlayerAction } from '../src/types';
 import { getPlayerView, getViewEmpireIds } from '../src/view';
-import { deepFreeze } from './helpers';
+import { deepFreeze, testGame } from './helpers';
 
 const A = 'empire-01';
 const B = 'empire-02';
 const C = 'empire-03';
 
 function game(): GameState {
-  const s = createInitialState({
-    seed: 7,
-    players: [
-      { name: 'A', race: 'terran', isAI: false },
-      { name: 'B', race: 'drakonid', isAI: true },
-      { name: 'C', race: 'nyxari', isAI: false },
-    ],
-  });
-  return { ...s, tick: NEWBIE_PROTECTION_TICKS };
+  return testGame({ seed: 7, players: ['terran', 'drakonid:ai', 'nyxari'], protectionOver: true });
 }
 
 describe('getPlayerView', () => {

@@ -20,21 +20,15 @@ import {
   getResearchDuration,
   isResearchAvailable,
 } from '../src/research';
-import { createInitialState, migrateState, updateEmpire } from '../src/state';
+import { migrateState, updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
 import type { GameState, ResearchId } from '../src/types';
-import { makeEmpire } from './helpers';
+import { makeEmpire, testGame } from './helpers';
 
 const P = 'empire-01';
 
 function rich(research: Partial<Record<ResearchId, number>> = {}): GameState {
-  const s = createInitialState({
-    seed: 1,
-    players: [
-      { name: 'A', race: 'terran', isAI: false },
-      { name: 'B', race: 'drakonid', isAI: false },
-    ],
-  });
+  const s = testGame({ players: ['terran', 'drakonid'] });
   return updateEmpire(s, P, (e) => ({
     ...e,
     resources: { credits: 10_000_000, titanium: 0 },
@@ -99,7 +93,7 @@ describe('Kosten und Dauer', () => {
   });
 
   it('Lumen-Orden: eine gestartete Forschung läuft entsprechend kürzer', () => {
-    let s = createInitialState({ seed: 1, players: [{ name: 'Orden', race: 'lumen', isAI: false }] });
+    let s = testGame({ players: ['lumen'] });
     s = updateEmpire(s, P, (e) => ({ ...e, resources: { credits: 1_000_000, titanium: 0 } }));
     s = applyAction(s, { type: 'START_RESEARCH', empireId: P, research: 'weaponTech' });
     expect(s.empires[P]!.resources.credits).toBe(1_000_000 - 45_000);
@@ -207,7 +201,7 @@ describe('Wirkung der neuen Forschungen', () => {
 
 describe('migrateState', () => {
   it('lässt aktuelle Stände unverändert und verwirft ältere (neue Rassen- und Schiffs-IDs seit Version 11)', () => {
-    const current = createInitialState({ seed: 1, players: [{ name: 'A', race: 'terran', isAI: false }] });
+    const current = testGame();
     expect(migrateState(current)).toBe(current);
     expect(migrateState({ ...current, version: 1 })).toBeNull();
     expect(migrateState({ ...current, version: 10 })).toBeNull();
@@ -228,7 +222,7 @@ describe('Dockerweiterung (Phase 51)', () => {
   });
 
   it("Spielstand-Migration 14 → 15 ergänzt die neuen Forschungen mit Stufe 0", () => {
-    const s = createInitialState({ seed: 1, players: [{ name: "A", race: "terran", isAI: false }] });
+    const s = testGame();
     const old = JSON.parse(JSON.stringify(s)) as { version: number; empires: Record<string, { research: Record<string, number> }> };
     old.version = 14;
     for (const e of Object.values(old.empires)) {

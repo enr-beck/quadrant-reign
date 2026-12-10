@@ -1,24 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { applyAction } from '../src/actions';
-import { MISSIONS, STARTING_BUILDINGS, STARTING_QUADRANTS, STATE_VERSION, TUTORIAL_MISSION_COUNT } from '../src/constants';
+import { MISSIONS, STARTING_BUILDINGS, STARTING_QUADRANTS, TUTORIAL_MISSION_COUNT } from '../src/constants';
 import { getActiveMissions, getMissionProgress, isMissionUnlocked } from '../src/missions';
-import { createInitialState, migrateState, updateEmpire } from '../src/state';
+import { updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
 import type { Empire, GameState, MissionId } from '../src/types';
-import { makeEmpire } from './helpers';
+import { makeEmpire, testGame } from './helpers';
 
 const P = 'empire-01';
 const AI = 'empire-02';
 
-function game(): GameState {
-  return createInitialState({
-    seed: 4,
-    players: [
-      { name: 'Spieler', race: 'terran', isAI: false },
-      { name: 'KI', race: 'drakonid', isAI: true },
-    ],
-  });
-}
+const game = (): GameState => testGame({ seed: 4, players: ['terran', 'drakonid:ai'] });
 
 const indexOf = (id: MissionId) => MISSIONS.findIndex((m) => m.id === id);
 
@@ -97,7 +89,7 @@ describe('Fortschritt', () => {
   });
 
   it('die Bau- und Quadrantenziele des Tutorials zählen ab dem Startbestand', () => {
-    const start = createInitialState({ seed: 1, players: [{ name: 'Spieler', race: 'terran', isAI: false }] }).empires[P]!;
+    const start = testGame().empires[P]!;
     for (const mission of [MISSIONS[indexOf('buildSpaceports')]!, MISSIONS[indexOf('buildMines')]!, MISSIONS[indexOf('annexQuadrants')]!]) {
       expect(mission.goal).toMatchObject({ beyondStart: true });
       expect(getMissionProgress(start, mission.goal).current).toBe(0);

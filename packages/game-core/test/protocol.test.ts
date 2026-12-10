@@ -22,8 +22,8 @@ import {
   normalizeReportReason,
 } from '../src/protocol';
 import { MAX_REPORT_REASON_LENGTH } from '../src/chat';
-import { createInitialState } from '../src/state';
 import type { PlayerAction } from '../src/types';
+import { testGame } from './helpers';
 
 const A = 'empire-01';
 
@@ -100,13 +100,7 @@ describe('parseAction', () => {
     const numeric = JSON.parse(`{"type":"LAUNCH_ATTACK","empireId":"${A}","targetId":"empire-02","ships":{"__proto__":1}}`);
     const action = parseAction(numeric)!;
     expect(Object.getPrototypeOf(action.type === 'LAUNCH_ATTACK' ? action.ships : null)).toBe(Object.prototype);
-    const state = createInitialState({
-      seed: 1,
-      players: [
-        { name: 'A', race: 'terran', isAI: false },
-        { name: 'B', race: 'terran', isAI: false },
-      ],
-    });
+    const state = testGame({ players: ['terran', 'terran'] });
     expect(validateAction({ ...state, tick: 1000 }, action).ok).toBe(false);
   });
 });

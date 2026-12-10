@@ -3,11 +3,11 @@ import { applyAction } from '../src/actions';
 import { getDefensePower } from '../src/combat';
 import { MISSION_REWARD_COST_FACTOR, MISSIONS, RACE_IDS, STATE_VERSION, TUTORIAL_MISSION_COUNT } from '../src/constants';
 import { getMissionProgress } from '../src/missions';
-import { createInitialState, migrateState, updateEmpire } from '../src/state';
+import { migrateState, updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
 import type { MissionId } from '../src/types';
 import { missionCosts, resourceValue } from './missionCosts';
-import { makeEmpire } from './helpers';
+import { makeEmpire, testGame } from './helpers';
 
 const P = 'empire-01';
 const indexOf = (id: MissionId) => MISSIONS.findIndex((m) => m.id === id);
@@ -29,7 +29,7 @@ describe('Belohnungen decken die Kosten (Phase 55)', () => {
 });
 
 describe('Neue Aufträge (Phase 55)', () => {
-  const game = () => createInitialState({ seed: 4, players: [{ name: 'Spieler', race: 'terran', isAI: false }] });
+  const game = () => testGame({ seed: 4 });
 
   it('Reihenfolge: Warteschlange nach den Minen, Markt vor den Kampfschiffen, Verteidigung vor dem Angriff, Siedlungslogistik vor 200 Quadranten', () => {
     expect(indexOf('queueOrder')).toBe(indexOf('buildMines') + 1);
@@ -102,7 +102,7 @@ describe('Aufträge aus Phase 56', () => {
 
 describe('Spielstand-Migration 18 → 19', () => {
   const old = (missionIndex: number) => {
-    const s = createInitialState({ seed: 1, players: [{ name: 'A', race: 'terran', isAI: false }] });
+    const s = testGame();
     const raw = JSON.parse(JSON.stringify(s)) as {
       version: number;
       empires: Record<string, { missionIndex: number; missionsDone?: unknown; missionsActive?: unknown; stats: Record<string, number> }>;

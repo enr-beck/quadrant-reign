@@ -4,23 +4,17 @@ import { getFleetTravelTicks } from '../src/modifiers';
 import { MISSIONS, SPY_TRAVEL_TICKS } from '../src/constants';
 import { getMissionProgress } from '../src/missions';
 import { resolveSpyMission } from '../src/espionage';
-import { createInitialState, updateEmpire } from '../src/state';
+import { updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
 import type { GameState, SpyMission } from '../src/types';
+import { testGame } from './helpers';
 
 const A = 'empire-01';
 const B = 'empire-02';
 
 function game(): GameState {
-  let s = createInitialState({
-    seed: 3,
-    players: [
-      { name: 'A', race: 'terran', isAI: false },
-      { name: 'B', race: 'drakonid', isAI: false },
-    ],
-  });
-  s = updateEmpire(s, A, (e) => ({ ...e, protectedUntilTick: 0 }));
-  return updateEmpire(s, B, (e) => ({ ...e, protectedUntilTick: 0 }));
+  const unprotected = { protectedUntilTick: 0 };
+  return testGame({ seed: 3, players: ['terran', 'drakonid'], empires: { [A]: unprotected, [B]: unprotected } });
 }
 
 function attack(s: GameState, fighters: number): GameState {

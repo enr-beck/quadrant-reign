@@ -1,5 +1,6 @@
 import { expect, test } from './test';
 import type { Page } from '@playwright/test';
+import { resetStorage } from './nav';
 
 const NEW_BUILD = { version: '9.9.9', build: 'e2e-new-build' };
 
@@ -37,9 +38,7 @@ test('neue Version: Hinweis mit Link, „Später“ blendet aus, Neuladen holt d
 });
 
 test('Prüfung beim Zurückkehren in den Tab, Hinweis auch im laufenden Spiel', async ({ page }) => {
-  await page.goto('/');
-  await page.evaluate(() => window.localStorage.clear());
-  await page.reload();
+  await resetStorage(page);
   await page.getByPlaceholder('zufällig').fill('7');
   await page.getByRole('button', { name: 'Spiel starten' }).click();
   await expect(page.getByRole('button', { name: /Nächster Tick/ })).toBeVisible();

@@ -4,10 +4,10 @@ import { NEWBIE_PROTECTION_TICKS } from '../src/constants';
 import { checkCanAttack, checkCanSpy, isNewbieProtected } from '../src/protection';
 import { parseAction } from '../src/protocol';
 import { REASONS } from '../src/reasons';
-import { createInitialState } from '../src/state';
 import { advanceTick } from '../src/tick';
 import { getPlayerView } from '../src/view';
 import type { GameState, PlayerAction } from '../src/types';
+import { testGame } from './helpers';
 
 const A = 'empire-01';
 const B = 'empire-02';
@@ -15,14 +15,7 @@ const END: PlayerAction = { type: 'END_PROTECTION', empireId: A };
 
 /** Zwei gleich große Imperien, beide noch im Anfängerschutz. */
 function game(tick = 5): GameState {
-  const s = createInitialState({
-    seed: 1,
-    players: [
-      { name: 'A', race: 'terran', isAI: false },
-      { name: 'B', race: 'drakonid', isAI: true },
-    ],
-  });
-  return { ...s, tick };
+  return testGame({ players: ['terran', 'drakonid:ai'], tick });
 }
 
 describe('END_PROTECTION', () => {

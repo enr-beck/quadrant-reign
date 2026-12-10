@@ -3,10 +3,10 @@ import { ANNEX_TICKS, MIN_BUILD_TICKS, RACES, RESEARCH, STATE_VERSION } from '..
 import { getAnnexTicks } from '../src/modifiers';
 import { getMissingRequirements, isResearchAvailable } from '../src/research';
 import { applyAction } from '../src/actions';
-import { createInitialState, migrateState, updateEmpire } from '../src/state';
+import { migrateState, updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
 import type { Empire, RaceId } from '../src/types';
-import { makeEmpire } from './helpers';
+import { makeEmpire, testGame } from './helpers';
 
 const A = 'empire-01';
 
@@ -33,7 +33,7 @@ describe('Siedlungslogistik (Phase 54)', () => {
   });
 
   it('gilt für neue Annexionsaufträge', () => {
-    let s = createInitialState({ seed: 1, players: [{ name: 'A', race: 'collective', isAI: false }] });
+    let s = testGame({ players: ['collective'] });
     s = updateEmpire(s, A, (e) => ({ ...e, research: { ...e.research, settlementLogistics: 4 } }));
     s = applyAction(s, { type: 'ANNEX_QUADRANTS', empireId: A, count: 1 });
     expect(s.empires[A]!.annexQueue.at(-1)!.ticksLeft).toBe(16);
@@ -59,7 +59,7 @@ describe('Siedlungslogistik (Phase 54)', () => {
   });
 
   it('Spielstand-Migration 17 → 18: neue Forschung mit Stufe 0, vorhandene Stufen bleiben', () => {
-    let s = createInitialState({ seed: 1, players: [{ name: 'A', race: 'terran', isAI: false }] });
+    let s = testGame();
     s = updateEmpire(s, A, (e) => ({ ...e, research: { ...e.research, colonialAdministration: 4, pioneerProgram: 2 } }));
     const old = JSON.parse(JSON.stringify(s)) as { version: number; empires: Record<string, { research: Record<string, number> }> };
     old.version = 17;

@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { applyAction, validateAction } from '../src/actions';
-import { FLEET_TRAVEL_TICKS, NEWBIE_PROTECTION_TICKS, RACES } from '../src/constants';
+import { applyAction } from '../src/actions';
+import { FLEET_TRAVEL_TICKS, RACES } from '../src/constants';
 import { getUsedCapacity } from '../src/modifiers';
 import { REASONS } from '../src/reasons';
-import { createInitialState, updateEmpire } from '../src/state';
+import { updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
 import type { GameState, PlayerAction, ShipCounts } from '../src/types';
+import { reasonOf, runTicks, testGame } from './helpers';
 
 const A = 'empire-01';
 const B = 'empire-02';
@@ -14,34 +15,17 @@ const TRAVEL = FLEET_TRAVEL_TICKS + RACES.drakonid.modifiers.travelTicks;
 
 /** Zwei Imperien nach Ablauf des Anfängerschutzes; A hat eine starke Flotte. */
 function game(): GameState {
-  let s = createInitialState({
+  return testGame({
     seed: 3,
-    players: [
-      { name: 'A', race: 'drakonid', isAI: false },
-      { name: 'B', race: 'terran', isAI: true },
-    ],
+    players: ['drakonid', 'terran:ai'],
+    protectionOver: true,
+    empires: { [A]: { ships: { drakonidWyrmDreadnought: 20, drakonidClawFighter: 10, drakonidMistStalker: 4 } } },
   });
-  s = { ...s, tick: NEWBIE_PROTECTION_TICKS };
-  return updateEmpire(s, A, (e) => ({
-    ...e,
-    ships: { drakonidWyrmDreadnought: 20, drakonidClawFighter: 10, drakonidMistStalker: 4 },
-  }));
 }
 
 const attack = (ships: ShipCounts): PlayerAction => ({
   type: 'LAUNCH_ATTACK', empireId: A, targetId: B, ships,
 });
-
-function reasonOf(state: GameState, action: PlayerAction): string | undefined {
-  const r = validateAction(state, action);
-  return r.ok ? undefined : r.reason;
-}
-
-function ticks(state: GameState, n: number): GameState {
-  let s = state;
-  for (let i = 0; i < n; i++) s = advanceTick(s);
-  return s;
-}
 
 describe('LAUNCH_ATTACK – Validierung', () => {
   it('lehnt leere Flotten, fremde Rassen, Spionageschiffe und zu viele Schiffe ab', () => {
@@ -84,7 +68,7 @@ describe('LAUNCH_ATTACK – Ablauf', () => {
 
   it('Kampf bei Ankunft, Rückkehr nach weiteren Flugticks', () => {
     let s = applyAction(game(), attack({ drakonidWyrmDreadnought: 20 }));
-    s = ticks(s, TRAVEL - 1);
+    s = runTicks(s, TRAVEL - 1);
     expect(s.events.some((e) => e.type === 'COMBAT')).toBe(false);
 
     s = advanceTick(s);
@@ -116,7 +100,7 @@ describe('LAUNCH_ATTACK – Ablauf', () => {
     expect(def).not.toHaveProperty('returnTick');
     const returnTick = atk!.type === 'COMBAT' ? atk!.returnTick : undefined;
 
-    s = ticks(s, TRAVEL);
+    s = runTicks(s, TRAVEL);
     expect(s.empires[A]!.fleets).toEqual([]);
     expect(s.empires[A]!.ships.drakonidWyrmDreadnought).toBe(20 - (report!.attackerLosses.drakonidWyrmDreadnought ?? 0));
     expect(s.events.at(-1)).toMatchObject({ type: 'FLEET_RETURNED', fleetId: 1, tick: returnTick });
@@ -126,7 +110,7 @@ describe('LAUNCH_ATTACK – Ablauf', () => {
     let s = updateEmpire(game(), B, (e) => ({ ...e, ships: { terranBattlecruiser: 200 } }));
     s = updateEmpire(s, A, (e) => ({ ...e, quadrants: 200 })); // Korridor einhalten
     s = applyAction(s, attack({ drakonidClawFighter: 1 }));
-    s = ticks(s, TRAVEL);
+    s = runTicks(s, TRAVEL);
     expect(s.empires[A]!.fleets).toEqual([]);
     expect(s.empires[A]!.ships.drakonidClawFighter).toBe(9);
     // Bericht: keine Überlebenden, kein Rückkehr-Tick (Phase 61)

@@ -11,8 +11,9 @@ import {
 } from '../src/calculator';
 import { getDefensePower, getFleetAttackPower, resolveBattle } from '../src/combat';
 import { BUILDING_IDS, QUADRANT_BASE_DEFENSE, RESEARCH, RESEARCH_IDS } from '../src/constants';
-import { createInitialState, updateEmpire } from '../src/state';
+import { updateEmpire } from '../src/state';
 import type { BuildingId, CombatProfile, ResearchId } from '../src/types';
+import { testGame } from './helpers';
 
 const zeros = <K extends string>(ids: readonly K[]) => Object.fromEntries(ids.map((id) => [id, 0])) as Record<K, number>;
 
@@ -109,13 +110,7 @@ describe('simulateCombat', () => {
   it('das echte Kampfergebnis liegt in der Spanne und folgt der Vorhersage bei sicherem Ausgang', () => {
     const A = 'empire-01';
     const B = 'empire-02';
-    let state = createInitialState({
-      seed: 3,
-      players: [
-        { name: 'A', race: 'drakonid', isAI: false },
-        { name: 'B', race: 'terran', isAI: true },
-      ],
-    });
+    let state = testGame({ seed: 3, players: ['drakonid', 'terran:ai'] });
     state = updateEmpire(state, B, (e) => ({ ...e, ships: { terranEscortFrigate: 40 } }));
     const fleets = [{ drakonidFlameCruiser: 10 }, { drakonidFlameCruiser: 40 }, { drakonidWyrmDreadnought: 100 }];
     for (const fleet of fleets) {

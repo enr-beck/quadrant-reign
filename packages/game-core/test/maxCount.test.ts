@@ -4,21 +4,14 @@ import { SHIP_TYPE_IDS, SHIPS } from '../src/constants';
 import { getMaxCount, type CountedAction } from '../src/maxCount';
 import { getBuildingCost, getFreeQuadrants, getShipCapacity, getShipCost, getUsedCapacity } from '../src/modifiers';
 import { fail, OK, REASONS } from '../src/reasons';
-import { createInitialState, updateEmpire } from '../src/state';
 import type { GameState, Resources } from '../src/types';
 import { getPlayerView } from '../src/view';
+import { testGame } from './helpers';
 
 const P = 'empire-01';
 
 function game(resources?: Resources): GameState {
-  const state = createInitialState({
-    seed: 1,
-    players: [
-      { name: 'Test', race: 'terran', isAI: false },
-      { name: 'KI', race: 'drakonid', isAI: true },
-    ],
-  });
-  return resources ? updateEmpire(state, P, (e) => ({ ...e, resources })) : state;
+  return testGame({ players: ['terran', 'drakonid:ai'], empires: resources ? { [P]: { resources } } : {} });
 }
 
 const RICH: Resources = { credits: 1e12, titanium: 1e12 };

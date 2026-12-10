@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { PIONEER_HALF_EFFECT_QUADRANTS, RESEARCH, STATE_VERSION } from '../src/constants';
 import { getPioneerQuadrantsPerTick, getTicksToNextPioneerQuadrant } from '../src/modifiers';
-import { createInitialState, migrateState, updateEmpire } from '../src/state';
+import { migrateState, updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
 import type { Empire, GameState } from '../src/types';
-import { makeEmpire } from './helpers';
+import { makeEmpire, testGame } from './helpers';
 
 const A = 'empire-01';
 
@@ -33,7 +33,7 @@ describe('Pionierprogramm (Phase 53)', () => {
 
   describe('im Tick', () => {
     function game(level: number, quadrants: number): GameState {
-      const s = createInitialState({ seed: 1, players: [{ name: 'A', race: 'terran', isAI: false }] });
+      const s = testGame();
       return updateEmpire(s, A, (e) => ({ ...e, quadrants, research: { ...e.research, pioneerProgram: level } }));
     }
 
@@ -67,7 +67,7 @@ describe('Pionierprogramm (Phase 53)', () => {
   });
 
   it('Spielstand-Migration 16 → 17', () => {
-    const s = createInitialState({ seed: 1, players: [{ name: 'A', race: 'terran', isAI: false }] });
+    const s = testGame();
     const old = JSON.parse(JSON.stringify(s)) as {
       version: number;
       empires: Record<string, { pioneerProgress?: number; research: Record<string, number> }>;

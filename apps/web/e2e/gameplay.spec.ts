@@ -1,7 +1,7 @@
 import { expect, test } from './test';
 import type { Page } from '@playwright/test';
 import { SETTINGS_KEY } from '../src/settings';
-import { openTab } from './nav';
+import { openTab, resetStorage } from './nav';
 
 const guide = (page: Page) => page.locator('article.gameplay-doc');
 const tickText = (page: Page) => page.locator('.statusbar .stat').first().locator('.value');
@@ -18,9 +18,7 @@ async function expectImagesLoaded(page: Page) {
 }
 
 test('Spielanleitung vom Startbildschirm, auf Englisch, und zurück', async ({ page }) => {
-  await page.goto('/');
-  await page.evaluate(() => window.localStorage.clear());
-  await page.reload();
+  await resetStorage(page);
   await page.getByRole('link', { name: 'Spielanleitung' }).click();
   await expect(page).toHaveURL(/#gameplay$/);
   await expect(guide(page).getByRole('heading', { level: 1 })).toHaveText('So spielt sich Quadrant Reign');
@@ -40,9 +38,7 @@ test('Spielanleitung vom Startbildschirm, auf Englisch, und zurück', async ({ p
 });
 
 test('Spielanleitung aus der Hilfe: das Spiel läuft danach weiter, Zurück-Taste des Browsers', async ({ page }) => {
-  await page.goto('/');
-  await page.evaluate(() => window.localStorage.clear());
-  await page.reload();
+  await resetStorage(page);
   await page.getByPlaceholder('zufällig').fill('7');
   await page.getByRole('button', { name: 'Spiel starten' }).click();
   const next = page.getByRole('button', { name: /Nächster Tick/ });

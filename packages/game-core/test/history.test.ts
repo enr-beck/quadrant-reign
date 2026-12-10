@@ -1,31 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { applyAction } from '../src/actions';
-import { EMPIRE_HISTORY_TICKS, STATE_VERSION } from '../src/constants';
+import { EMPIRE_HISTORY_TICKS } from '../src/constants';
 import { getEmpireSamples, recordEmpireHistory } from '../src/history';
 import { getEmpireScore } from '../src/protection';
 import { getRankingPoints } from '../src/ranking';
-import { addEmpire, createInitialState, migrateState, updateEmpire } from '../src/state';
+import { addEmpire, updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
 import type { GameState } from '../src/types';
 import { getPlayerView } from '../src/view';
-import { deepFreeze } from './helpers';
+import { deepFreeze, runTicks, testGame } from './helpers';
 
-function newGame(): GameState {
-  return createInitialState({
-    seed: 7,
-    players: [
-      { name: 'A', race: 'terran', isAI: false },
-      { name: 'B', race: 'drakonid', isAI: false },
-      { name: 'C', race: 'nyxari', isAI: false },
-    ],
-  });
-}
-
-function ticks(state: GameState, n: number): GameState {
-  let s = state;
-  for (let i = 0; i < n; i++) s = advanceTick(s);
-  return s;
-}
+const newGame = (): GameState => testGame({ seed: 7, players: ['terran', 'drakonid', 'nyxari'] });
 
 describe('Verlauf je Imperium', () => {
   it('neue Partie: ein Messpunkt mit dem Startstand je Imperium', () => {
@@ -45,7 +30,7 @@ describe('Verlauf je Imperium', () => {
   });
 
   it('jeder Tick hängt den Stand nach dem Tick an', () => {
-    const state = ticks(newGame(), 3);
+    const state = runTicks(newGame(), 3);
     const a = state.empires['empire-01']!;
     expect(a.history).toHaveLength(4);
     expect(a.history.at(-1)).toMatchObject({
@@ -90,7 +75,7 @@ describe('Verlauf je Imperium', () => {
   });
 
   it('Späteinsteiger beginnen mit einem Messpunkt, der ihren Platz unter allen enthält', () => {
-    let state = ticks(newGame(), 2);
+    let state = runTicks(newGame(), 2);
     state = updateEmpire(state, 'empire-01', (e) => ({ ...e, quadrants: e.quadrants + 500 }));
     const { state: joined, empireId } = addEmpire(state, { name: 'D', race: 'collective', isAI: false });
     const d = joined.empires[empireId]!;
@@ -102,7 +87,7 @@ describe('Verlauf je Imperium', () => {
   });
 
   it('nur das eigene Imperium trägt den Verlauf in die Spielersicht', () => {
-    const view = getPlayerView(ticks(newGame(), 2), 'empire-01');
+    const view = getPlayerView(runTicks(newGame(), 2), 'empire-01');
     expect(view.self.history).toHaveLength(3);
     for (const e of Object.values(view.empires)) expect(e).not.toHaveProperty('history');
   });

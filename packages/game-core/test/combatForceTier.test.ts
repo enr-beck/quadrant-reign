@@ -13,11 +13,11 @@ import {
   NEWBIE_PROTECTION_TICKS,
   RACES,
 } from '../src/constants';
-import { createInitialState, updateEmpire } from '../src/state';
+import { updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
 import type { CombatReport, GameEvent, GameState } from '../src/types';
 import { getPlayerView } from '../src/view';
-import { makeEmpire, withKnownIntel } from './helpers';
+import { makeEmpire, testGame, withKnownIntel } from './helpers';
 
 const A = 'empire-01';
 const B = 'empire-02';
@@ -37,14 +37,7 @@ const report = (over: Partial<CombatReport> = {}): CombatReport => ({
 
 /** A (KI, Drakoniden) mit Flotte nach dem Anfängerschutz, B (KI, Terraner) ohne Schiffe. */
 function game(): GameState {
-  const s = createInitialState({
-    seed: 3,
-    players: [
-      { name: 'A', race: 'drakonid', isAI: true },
-      { name: 'B', race: 'terran', isAI: true },
-    ],
-  });
-  return updateEmpire({ ...s, tick: NEWBIE_PROTECTION_TICKS }, A, (e) => ({ ...e, ships: { drakonidClawFighter: 100 } }));
+  return testGame({ seed: 3, players: ['drakonid:ai', 'terran:ai'], protectionOver: true, empires: { [A]: { ships: { drakonidClawFighter: 100 } } } });
 }
 
 describe('Stufe des Kräfteverhältnisses (Phase 65)', () => {

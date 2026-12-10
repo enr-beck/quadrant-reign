@@ -2,7 +2,7 @@ import { expect, test } from './test';
 import type { Page } from '@playwright/test';
 import { E2E_PASSWORD, registerOnline } from './online-helpers';
 import { attackedSession, basicReconSession, fleetArrivingSession, fleetSession, hangarSession, loadSession, lostAttackSession, missionSession, UNSEEN_HOSTILE_MARKER, marketSession, reconSession, repelledSpySession, researchSlotsSession, researchTreeSession, REWOUND_SEEN_MARKER, siegeSession, unprotectedSession } from './fixtures';
-import { adminSection, group, openMenu, openTab, tab } from './nav';
+import { adminSection, group, nextTick, openMenu, openTab, resetStorage, startLocalGame, tab } from './nav';
 
 /**
  * Smartphone-Ansicht (Projekt „mobile“ in playwright.config.ts: Chromium mit Pixel-7-Profil, Touch).
@@ -22,14 +22,7 @@ const MIN_TAP_PX = 40;
 const TABS = ['Kommandozentrale', 'Quadranten', 'Werft & Flotte', 'Forschung', 'Markt', 'Galaxie', 'Kampfrechner', 'Rangliste', 'Berichte', 'Hilfe', 'Neuigkeiten'] as const;
 
 
-async function startGame(page: Page) {
-  await page.goto('/');
-  await page.evaluate(() => window.localStorage.clear());
-  await page.reload();
-  await page.getByPlaceholder('zufällig').fill('7');
-  await page.getByRole('button', { name: 'Spiel starten' }).tap();
-  await expect(page.getByRole('button', { name: /Nächster Tick/ })).toBeVisible();
-}
+const startGame = (page: Page) => startLocalGame(page, { how: 'tap' });
 
 interface LayoutReport {
   innerWidth: number;
@@ -378,7 +371,7 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
     test('Hinweis und Einstellungen passen auf den Bildschirm', async ({ page }) => {
       await loadSession(page, fleetArrivingSession().session);
       const battle = page.getByRole('status', { name: 'Hinweise' }).locator('.toast', { hasText: 'Kampf' });
-      for (let i = 0; i < 3 && !(await battle.isVisible()); i++) await page.getByRole('button', { name: /Nächster Tick/ }).tap();
+      for (let i = 0; i < 3 && !(await battle.isVisible()); i++) await nextTick(page, 'tap');
       await expect(battle).toBeVisible();
       await expectMobileLayout(page, width, 'Hinweis zum Kampf');
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-67-hinweis.png` });
@@ -413,9 +406,7 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
     });
 
     test('Startbildschirm passt auf den Bildschirm', async ({ page }) => {
-      await page.goto('/');
-      await page.evaluate(() => window.localStorage.clear());
-      await page.reload();
+      await resetStorage(page);
       await expect(page.getByRole('button', { name: 'Spiel starten' })).toBeVisible();
       await expect(page.locator('fieldset.races label.race')).toHaveCount(10);
       await expect(page.locator('li.drawback')).toHaveCount(0);
@@ -437,9 +428,7 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
     });
 
     test('Chat passt auf den Bildschirm', async ({ page }) => {
-      await page.goto('/');
-      await page.evaluate(() => window.localStorage.clear());
-      await page.reload();
+      await resetStorage(page);
       await registerOnline(page, { empire: `Funk ${width}`, touch: true });
       await openTab(page, 'Chat', 'tap');
       const input = page.getByLabel('Nachricht', { exact: true });
@@ -471,9 +460,7 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
     });
 
     test('Konto passt auf den Bildschirm', async ({ page }) => {
-      await page.goto('/');
-      await page.evaluate(() => window.localStorage.clear());
-      await page.reload();
+      await resetStorage(page);
       await registerOnline(page, { empire: `Konto ${width}`, touch: true });
       await openTab(page, 'Konto', 'tap');
       await expect(page.getByRole('heading', { name: 'Passwort ändern' })).toBeVisible();
@@ -491,9 +478,7 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
     });
 
     test('Admin-Übersicht und Editor passen auf den Bildschirm', async ({ page }) => {
-      await page.goto('/');
-      await page.evaluate(() => window.localStorage.clear());
-      await page.reload();
+      await resetStorage(page);
       // Admin-Testserver aus playwright.config.ts
       await registerOnline(page, { empire: `Admin ${width}`, server: 'ws://localhost:8789', touch: true });
       await openTab(page, 'Admin', 'tap');
@@ -517,9 +502,7 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
     test('Admin: Angriffe & Spionage mit Einträgen passt auf den Bildschirm', async ({ page }) => {
       const suffix = `${width}${Date.now().toString(36).slice(-3)}`;
       const join = async (empire: string) => {
-        await page.goto('/');
-        await page.evaluate(() => window.localStorage.clear());
-        await page.reload();
+        await resetStorage(page);
         await registerOnline(page, { empire, server: 'ws://localhost:8789', touch: true });
       };
       const endProtection = async () => {
@@ -574,9 +557,7 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
     });
 
     test('Spielanleitung passt auf den Bildschirm', async ({ page }) => {
-      await page.goto('/');
-      await page.evaluate(() => window.localStorage.clear());
-      await page.reload();
+      await resetStorage(page);
       await page.getByRole('link', { name: 'Spielanleitung' }).tap();
       const doc = page.locator('article.gameplay-doc');
       await expect(doc).toBeVisible();
@@ -595,9 +576,7 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
     });
 
     test('Hilfe und Neuigkeiten ohne Spiel passen auf den Bildschirm', async ({ page }) => {
-      await page.goto('/');
-      await page.evaluate(() => window.localStorage.clear());
-      await page.reload();
+      await resetStorage(page);
       await expectMobileLayout(page, width, 'Startbildschirm mit Links');
       await page.getByRole('link', { name: /^Neuigkeiten/ }).tap();
       await expect(page.locator('.news-entry').first()).toBeVisible();
