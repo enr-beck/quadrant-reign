@@ -41,6 +41,7 @@ import {
 import { FleetMovements } from '../components/FleetMovements';
 import { QuadrantCell } from '../components/QuadrantCell';
 import { TickEta } from '../components/TickEta';
+import { Icon } from '../components/Icon';
 import { ActionButton, InfoButton, Num, NumberInput, Panel } from '../components/ui';
 import { estimateDefense, estimateSpyDefense, isLowerBound, knownQuadrants, latestIntel, reconReports } from '../game/intel';
 import { routeHash } from '../route';
@@ -336,7 +337,7 @@ function SpyPanel({ game, targetId, onClose }: { game: GameApi; targetId: Empire
         <thead>
           <tr>
             <th>{t.ship}</th>
-            <th className="num">{t.spyAttackValue}</th>
+            <th className="num"><Icon name="spyAttack" label={t.spyAttackValue} /></th>
             <th className="num">{t.available}</th>
             <th>{t.send}</th>
           </tr>
@@ -429,7 +430,7 @@ function AttackPanel({ game, targetId, onClose }: { game: GameApi; targetId: Emp
         <thead>
           <tr>
             <th>{t.ship}</th>
-            <th className="num">{t.attackValue}</th>
+            <th className="num"><Icon name="attack" label={t.attackValue} /></th>
             <th className="num">{t.available}</th>
             <th>{t.send}</th>
           </tr>

@@ -13,10 +13,11 @@ import { useState } from 'react';
 import { LineChart } from '../components/LineChart';
 import type { ScaleOptions } from '../components/chartScale';
 import { Meter, Num, Panel } from '../components/ui';
+import { Amount, IconText } from '../components/Icon';
 import { questTab } from '../game/quests';
 import type { GameApi } from '../game/useGame';
 import { FleetMovements } from '../components/FleetMovements';
-import { describeEvent, eventTone, hasReportDetails, missionTarget, resourcesText, shipList, SHIP_KINDS } from '../game/text';
+import { describeEvent, eventTone, hasReportDetails, missionTarget, shipList, SHIP_KINDS } from '../game/text';
 import { useI18n } from '../i18n/I18nContext';
 import { routeHash } from '../route';
 import type { Navigate } from '../tabs';
@@ -76,7 +77,16 @@ function QuestPanel({ empire, navigate }: { empire: Empire; navigate: Navigate }
               <Meter value={progress.current} max={progress.target} label={t.progressLabel} />
             </p>
             <p>
-              {t.reward} <span className="good">{resourcesText(i18n, mission.reward)}</span>
+              {t.reward}{' '}
+              <span className="good">
+                <Amount resource="credits" value={mission.reward.credits} exact />
+                {mission.reward.titanium > 0 && (
+                  <>
+                    {' · '}
+                    <Amount resource="titanium" value={mission.reward.titanium} exact />
+                  </>
+                )}
+              </span>
             </p>
             <button onClick={() => navigate(questTab(mission.goal))}>{t.open}</button>
           </div>
@@ -164,9 +174,9 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
       <Panel title={`${e.name} · ${m.races[e.race].name}`}>
         <table className="kv">
           <tbody>
-            <tr><th>{m.common.credits}</th><td><Num value={e.resources.credits} /></td><td className="dim">{m.common.perTick(fmtShort(getCreditsPerTick(e)))}</td></tr>
-            <tr><th>{m.common.titanium}</th><td><Num value={e.resources.titanium} /></td><td className="dim">{m.common.perTick(fmtShort(getTitaniumPerTick(e)))}</td></tr>
-            <tr><th>{m.status.quadrants}</th><td colSpan={2}>{fmt(e.quadrants)}</td></tr>
+            <tr><th><IconText name="credits">{m.common.credits}</IconText></th><td><Num value={e.resources.credits} /></td><td className="dim">{m.common.perTick(fmtShort(getCreditsPerTick(e)))}</td></tr>
+            <tr><th><IconText name="titanium">{m.common.titanium}</IconText></th><td><Num value={e.resources.titanium} /></td><td className="dim">{m.common.perTick(fmtShort(getTitaniumPerTick(e)))}</td></tr>
+            <tr><th><IconText name="quadrants">{m.status.quadrants}</IconText></th><td colSpan={2}>{fmt(e.quadrants)}</td></tr>
             {BUILDING_IDS.map((b) => (
               <tr key={b}><th>{m.buildings[b]}</th><td colSpan={2}>{fmt(e.buildings[b])}</td></tr>
             ))}

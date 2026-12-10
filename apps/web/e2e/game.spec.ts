@@ -1630,3 +1630,28 @@ test('Schiffe entlassen: nur im Heimatsektor, mit Rückfrage, ohne Erstattung', 
   await openTab(page, 'Kommandozentrale');
   await expect(page.getByText('3× Signalwacht entlassen')).toBeVisible();
 });
+
+test('Icons: Statusleiste, Menügruppen, Kosten und Kennzahl-Spalten (0.63.3)', async ({ page }) => {
+  await startGame(page);
+  // Statusleiste: Icon statt Beschriftung, der Name bleibt zugänglich und erscheint beim Überfahren
+  const labels = page.locator('.statusbar .stat .label');
+  await expect(labels).toHaveCount(6);
+  await expect(labels.locator('svg.qr-icon')).toHaveCount(6);
+  await expect(labels.first()).toHaveAttribute('title', 'Tick');
+  await expect(stat(page, 'Credits')).toBeVisible();
+  // Menügruppen, Feedback und Menü: Icon vor dem Text, Name unverändert
+  for (const name of ['Imperium', 'Militär', 'Handel', 'Gemeinschaft', 'Info', 'Feedback', 'Menü']) {
+    await expect(group(page, name).locator('svg.qr-icon')).toBeVisible();
+  }
+  // Kosten: Zahl mit Ressourcen-Icon statt „Cr“/„Ti“, „Cr“ bleibt als unsichtbarer Text
+  await openTab(page, 'Werft & Flotte');
+  const cost = page.locator('table.data .cost').first();
+  await expect(cost.locator('.amount .icon-glyph[title="Credits"]')).toBeVisible();
+  await expect(cost).toContainText('Cr');
+  // Kennzahl-Spalten: Icon im Kopf, Kürzel als zugänglicher Name, voller Name als Hinweis
+  const head = page.locator('table.data').first().locator('thead');
+  await expect(head.locator('.icon-glyph[title="Angriff"]')).toBeVisible();
+  await expect(head.locator('.icon-glyph[title="Verteidigung"]')).toBeVisible();
+  await expect(head.getByText('Bauzeit')).toBeAttached();
+  await page.screenshot({ path: 'e2e-screenshots/63-icons-werft.png' });
+});

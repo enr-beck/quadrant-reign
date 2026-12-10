@@ -11,7 +11,21 @@ import { AUTO_TICK_OPTIONS, type AutoTickSeconds } from '../game/persistence';
 import type { GameApi, LocalControls, OnlineInfo } from '../game/useGame';
 import { codeText } from '../game/text';
 import { useI18n } from '../i18n/I18nContext';
+import { Icon, type IconName } from './Icon';
 import { Num } from './ui';
+
+/**
+ * Beschriftung eines Werts der Statusleiste (0.63.3): sichtbar nur das Icon, der Name steht als unsichtbarer Text
+ * (Screenreader, Tests) und als Hinweis beim Überfahren daneben. Spart auf dem Smartphone die Zeile über jedem Wert.
+ */
+function StatLabel({ icon, text }: { icon: IconName; text: string }) {
+  return (
+    <span className="label" title={text}>
+      <Icon name={icon} />
+      <span className="sr-only">{text}</span>
+    </span>
+  );
+}
 
 export function StatusBar({ game }: { game: GameApi }) {
   const { m, fmt } = useI18n();
@@ -22,32 +36,32 @@ export function StatusBar({ game }: { game: GameApi }) {
   return (
     <div className="statusbar">
       <div className="stat">
-        <span className="label">{t.tick}</span>
+        <StatLabel icon="tick" text={t.tick} />
         <span className="value">{fmt(view.tick)}</span>
       </div>
       <div className="stat">
-        <span className="label">{m.common.credits}</span>
+        <StatLabel icon="credits" text={m.common.credits} />
         <span className="value"><Num value={e.resources.credits} /></span>
         <span className="delta">+<Num value={getCreditsPerTick(e)} /></span>
       </div>
       <div className="stat">
-        <span className="label">{m.common.titanium}</span>
+        <StatLabel icon="titanium" text={m.common.titanium} />
         <span className="value"><Num value={e.resources.titanium} /></span>
         <span className="delta">+<Num value={getTitaniumPerTick(e)} /></span>
       </div>
       <div className="stat">
-        <span className="label">{t.quadrants}</span>
+        <StatLabel icon="quadrants" text={t.quadrants} />
         <span className="value">{fmt(e.quadrants)}</span>
         <span className="delta">{t.free(fmt(getFreeQuadrants(e)))}</span>
       </div>
       <div className="stat">
-        <span className="label">{t.capacity}</span>
+        <StatLabel icon="capacity" text={t.capacity} />
         <span className="value">
           {fmt(getUsedCapacity(e))} / {fmt(getShipCapacity(e))}
         </span>
       </div>
       <div className="stat">
-        <span className="label">{t.protection}</span>
+        <StatLabel icon="protection" text={t.protection} />
         <span className={protectedNow ? 'value good' : 'value'}>
           {protectedNow ? t.protectedUntil(fmt(e.protectedUntilTick)) : t.unprotected}
         </span>
@@ -98,7 +112,7 @@ function OnlineTickInfo({ online }: { online: OnlineInfo }) {
   return (
     <div className="controls online">
       <div className="stat">
-        <span className="label">{t.nextTick}</span>
+        <StatLabel icon="tick" text={t.nextTick} />
         <span className="value" aria-label={t.secondsLabel}>
           {seconds === null ? '–' : t.seconds(fmt(seconds))}
         </span>
