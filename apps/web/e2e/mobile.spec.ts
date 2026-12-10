@@ -248,6 +248,9 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await panel.scrollIntoViewIfNeeded();
       await expect(panel.getByRole('row').filter({ hasText: enemyName }).getByRole('link', { name: 'Spionieren' })).toBeVisible();
       await expectMobileLayout(page, width, 'Aufklärungsübersicht');
+      await panel.getByRole('row').filter({ hasText: enemyName }).getByRole('button', { name: /^Verlauf/ }).tap();
+      await expect(page.getByRole('region', { name: `Verlauf: ${enemyName}` }).locator('tbody tr')).toHaveCount(1);
+      await expectMobileLayout(page, width, 'Aufklärung mit Verlauf');
       await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-66-aufklaerung.png`);
     });
 

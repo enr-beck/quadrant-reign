@@ -11,6 +11,7 @@ import {
   ONLINE_KEY,
   onlineReducer,
   reconnectDelayMs,
+  REPORT_PAGES_KEPT,
   saveOnlineRecord,
   type OnlineEvent,
   type OnlineState,
@@ -323,9 +324,13 @@ describe('onlineReducer – Admin', () => {
   it('Seite aus dem Berichtsarchiv: für alle Spieler, beim neuen Beitritt verworfen (Phase 66)', () => {
     const page = msg({ type: 'REPORTS_PAGE', requestId: 4, events: [], hasMore: false, available: true });
     let s = run([connect, welcome, page]);
-    expect(s.reportsPage).toEqual({ requestId: 4, events: [], hasMore: false, available: true });
+    expect(s.reportsPages).toEqual([{ requestId: 4, events: [], hasMore: false, available: true }]);
+    // mehrere Antworten bleiben (Liste und Verlauf gleichzeitig), höchstens REPORT_PAGES_KEPT
+    for (let i = 0; i < REPORT_PAGES_KEPT + 2; i++) s = onlineReducer(s, msg({ type: 'REPORTS_PAGE', requestId: 10 + i, events: [], hasMore: false, available: true }));
+    expect(s.reportsPages).toHaveLength(REPORT_PAGES_KEPT);
+    expect(s.reportsPages.at(-1)!.requestId).toBe(11 + REPORT_PAGES_KEPT);
     s = onlineReducer(s, welcome);
-    expect(s.reportsPage).toBeNull();
+    expect(s.reportsPages).toEqual([]);
   });
 });
 

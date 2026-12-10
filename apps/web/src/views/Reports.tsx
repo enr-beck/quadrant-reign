@@ -17,6 +17,7 @@ import { Panel } from '../components/ui';
 import type { GameApi } from '../game/useGame';
 import { estimateDefense, estimateSpyDefense, isLowerBound, type KnownIntel } from '../game/intel';
 import { attackSub, spySub } from '../game/attackDraft';
+import type { ReportsQuery } from '../game/useGame';
 import { describeEvent, empireName, eventCategory, eventTone, hasReportDetails, shipList, SHIP_KINDS, type EventCategory } from '../game/text';
 import { useI18n } from '../i18n/I18nContext';
 import { EventIcon } from '../components/EventIcon';
@@ -282,38 +283,42 @@ function ReconActions({ view, event, calculator }: { view: PlayerView; event: Ex
 
 const matches = (event: GameEvent, filter: Filter) => filter === 'all' || eventCategory(event) === filter;
 
+type ArchiveFilter = Omit<ReportsQuery, 'beforeEventId'>;
+
 /**
- * Ältere Kampf- und Spionageberichte aus dem Archiv des Servers (Phase 66), seitenweise nachgeladen. Ohne Server (Einzelspiel)
- * bleibt die Liste leer. Gefragt wird immer nach allen archivierten Arten, unterhalb des ältesten bekannten Ereignisses.
+ * Berichte aus dem Archiv des Servers (Phase 66), seitenweise nachgeladen und nach `key` getrennt (Imperium, Ziel).
+ * Ohne Server (Einzelspiel) ist `enabled` false. Antworten werden über die Anfrage-Nummer zugeordnet.
  */
-function useReportArchive(game: GameApi) {
+function useArchive(game: GameApi, key: string, filter: ArchiveFilter) {
   const reports = game.online?.reports ?? null;
   const { view } = game;
-  const [archive, setArchive] = useState<{ owner: EmpireId; events: GameEvent[]; hasMore: boolean; available: boolean; pending: number | null }>(() => ({
-    owner: view.playerId,
-    events: [],
-    hasMore: true,
-    available: true,
-    pending: null,
-  }));
-  // Anderes Imperium (neu beigetreten): von vorn
-  const current = archive.owner === view.playerId ? archive : { owner: view.playerId, events: [], hasMore: true, available: true, pending: null };
-  const last = reports?.last ?? null;
+  type Archive = { key: string; events: GameEvent[]; hasMore: boolean; available: boolean; pending: number | null; loaded: boolean };
+  const fresh = (): Archive => ({ key, events: [], hasMore: true, available: true, pending: null, loaded: false });
+  const [archive, setArchive] = useState<Archive>(fresh);
+  // Anderes Imperium bzw. Ziel: von vorn
+  const current = archive.key === key ? archive : fresh();
+  const page = current.pending === null ? undefined : reports?.pages.find((p) => p.requestId === current.pending);
   useEffect(() => {
-    if (!last || last.requestId !== current.pending) return;
-    setArchive((a) => {
-      const known = new Set(a.events.map((e) => e.id));
-      const added = last.events.filter((e) => e.empireId === view.playerId && !known.has(e.id));
-      return { ...a, events: [...a.events, ...added], hasMore: last.hasMore, available: last.available, pending: null };
+    if (!page) return;
+    setArchive(() => {
+      const known = new Set(current.events.map((e) => e.id));
+      const added = page.events.filter((e) => e.empireId === view.playerId && !known.has(e.id));
+      return { ...current, events: [...current.events, ...added], hasMore: page.hasMore, available: page.available, pending: null, loaded: true };
     });
-  }, [last]);
-  const oldestId = Math.min(...view.events.map((e) => e.id), ...current.events.map((e) => e.id));
-  const load = () => {
+  }, [page]);
+  const load = (beforeEventId?: number) => {
     if (!reports || current.pending !== null) return;
-    const requestId = reports.query(Number.isFinite(oldestId) ? oldestId : undefined);
+    const requestId = reports.query({ ...filter, ...(beforeEventId !== undefined ? { beforeEventId } : {}) });
     if (requestId !== null) setArchive({ ...current, pending: requestId });
   };
   return { enabled: reports !== null, ...current, load };
+}
+
+/** Ältere Berichte für die Liste: immer alle archivierten Arten, unterhalb des ältesten bekannten Ereignisses. */
+function useReportArchive(game: GameApi) {
+  const archive = useArchive(game, game.view.playerId, {});
+  const oldestId = Math.min(...game.view.events.map((e) => e.id), ...archive.events.map((e) => e.id));
+  return { ...archive, load: () => archive.load(Number.isFinite(oldestId) ? oldestId : undefined) };
 }
 
 /**
@@ -398,7 +403,7 @@ export function Reports({ game, navigate, sub }: { game: GameApi; navigate: Navi
               <p className="dim small">{t.archive.unavailable}</p>
             ) : archive.hasMore ? (
               <>
-                <button type="button" onClick={archive.load} disabled={archive.pending !== null}>
+                <button type="button" onClick={() => archive.load()} disabled={archive.pending !== null}>
                   {archive.pending !== null ? t.archive.loading : t.archive.load}
                 </button>
                 <p className="dim small">{t.archive.hint}</p>
@@ -411,7 +416,7 @@ export function Reports({ game, navigate, sub }: { game: GameApi; navigate: Navi
           </div>
         )}
       </Panel>
-      <IntelPanel view={view} />
+      <IntelPanel game={game} />
       <StatisticsPanel game={game} />
     </div>
   );
@@ -459,8 +464,10 @@ function StatisticsPanel({ game }: { game: GameApi }) {
 }
 
 /** Letzter Aufklärungsstand je Imperium (Phase 66), neueste Berichte zuerst; aus `knownIntel`, also auch im Einzelspiel. */
-function IntelPanel({ view }: { view: PlayerView }) {
+function IntelPanel({ game }: { game: GameApi }) {
+  const { view } = game;
   const { m, fmt } = useI18n();
+  const [historyFor, setHistoryFor] = useState<EmpireId | null>(null);
   const t = m.reports.intel;
   const age = m.quadrantIntel;
   const rows = Object.entries(view.self.knownIntel ?? {})
@@ -511,6 +518,9 @@ function IntelPanel({ view }: { view: PlayerView }) {
                       <a className="button" href={routeHash('galaxy', attackSub(id))}>
                         {t.attack}
                       </a>
+                      <button type="button" aria-expanded={historyFor === id} onClick={() => setHistoryFor(historyFor === id ? null : id)}>
+                        {t.history} {historyFor === id ? '▾' : '▸'}
+                      </button>
                     </span>
                   </td>
                 </tr>
@@ -519,6 +529,96 @@ function IntelPanel({ view }: { view: PlayerView }) {
           </tbody>
         </table>
       )}
+      {historyFor !== null && view.empires[historyFor] && <IntelHistory game={game} targetId={historyFor} />}
     </Panel>
+  );
+}
+
+/** Ein erfolgreicher Aufklärungsstand aus einem Bericht. */
+interface IntelEntry {
+  eventId: number;
+  known: KnownIntel;
+}
+
+function intelEntries(events: readonly GameEvent[], targetId: EmpireId): IntelEntry[] {
+  const result: IntelEntry[] = [];
+  for (const e of events) {
+    if (e.type === 'SPY_REPORT' && e.report.targetId === targetId && e.report.intel) result.push({ eventId: e.id, known: { tick: e.tick, intel: e.report.intel } });
+  }
+  return result;
+}
+
+/**
+ * Verlauf der Aufklärung über ein Ziel (Phase 66): Berichte aus den Ereignissen und – online – aus dem Archiv des Servers,
+ * neueste zuerst, jeweils mit der Veränderung zum vorigen Stand.
+ */
+function IntelHistory({ game, targetId }: { game: GameApi; targetId: EmpireId }) {
+  const { view } = game;
+  const { m, fmt } = useI18n();
+  const t = m.reports.intel;
+  const target = view.empires[targetId]!;
+  const archive = useArchive(game, `${view.playerId}:${targetId}`, { opponentId: targetId, reportType: 'SPY_REPORT' });
+  useEffect(() => {
+    if (archive.enabled && !archive.loaded && archive.pending === null) archive.load();
+  }, [archive.key, archive.enabled]);
+  const entries = useMemo(() => {
+    const byId = new Map<number, IntelEntry>();
+    for (const entry of [...intelEntries(archive.events, targetId), ...intelEntries(view.events, targetId)]) byId.set(entry.eventId, entry);
+    return [...byId.values()].sort((a, b) => b.eventId - a.eventId);
+  }, [archive.events, view.events, targetId]);
+  const oldestId = Math.min(...archive.events.map((e) => e.id));
+  /** Wert mit Veränderung zum vorigen (älteren) Stand */
+  const cell = (value: number, previous: number | undefined, prefix = '') => (
+    <>
+      {prefix}
+      {fmt(value)}
+      {previous !== undefined && previous !== value && (
+        <span className={`small ${value > previous ? 'good' : 'bad'}`}> {value > previous ? '+' : '−'}{fmt(Math.abs(value - previous))}</span>
+      )}
+    </>
+  );
+  return (
+    <section className="intel-history" aria-label={t.historyTitle(target.name)}>
+      <h3>{t.historyTitle(target.name)}</h3>
+      {!archive.enabled && <p className="dim small">{t.historyLocal}</p>}
+      {entries.length === 0 ? (
+        <p className="dim">{archive.pending !== null ? m.reports.archive.loading : t.historyEmpty}</p>
+      ) : (
+        <table className="data intel-history-table">
+          <thead>
+            <tr>
+              <th>{t.report}</th>
+              <th className="num">{t.quadrants}</th>
+              <th className="num">{m.common.credits}</th>
+              <th className="num">{m.common.titanium}</th>
+              <th className="num">{t.defense}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {entries.map((entry, i) => {
+              const prev = entries[i + 1]?.known;
+              const { intel } = entry.known;
+              const defense = estimateDefense(target, entry.known);
+              return (
+                <tr key={entry.eventId}>
+                  <td data-label={t.report}>{t.tick(fmt(entry.known.tick))}</td>
+                  <td className="num" data-label={t.quadrants}>{cell(intel.quadrants, prev?.intel.quadrants)}</td>
+                  <td className="num" data-label={m.common.credits}>{cell(intel.resources.credits, prev?.intel.resources.credits)}</td>
+                  <td className="num" data-label={m.common.titanium}>{cell(intel.resources.titanium, prev?.intel.resources.titanium)}</td>
+                  <td className="num" data-label={t.defense}>
+                    {cell(defense, prev ? estimateDefense(target, prev) : undefined, isLowerBound(entry.known) ? `${t.atLeastShort} ` : '≈ ')}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      )}
+      {archive.enabled && archive.loaded && archive.hasMore && (
+        <button type="button" onClick={() => archive.load(Number.isFinite(oldestId) ? oldestId : undefined)} disabled={archive.pending !== null}>
+          {archive.pending !== null ? m.reports.archive.loading : m.reports.archive.load}
+        </button>
+      )}
+    </section>
   );
 }

@@ -18,6 +18,25 @@ export function isArchivedReport(event: GameEvent): boolean {
   return event.type === 'COMBAT' || event.type === 'SPY_REPORT' || event.type === 'SPY_INCIDENT';
 }
 
+/** Arten archivierter Berichte (Filter der Archivabfrage, Phase 67). */
+export const ARCHIVED_REPORT_TYPES = ['COMBAT', 'SPY_REPORT', 'SPY_INCIDENT'] as const;
+export type ArchivedReportType = (typeof ARCHIVED_REPORT_TYPES)[number];
+
+export function isArchivedReportType(value: unknown): value is ArchivedReportType {
+  return typeof value === 'string' && (ARCHIVED_REPORT_TYPES as readonly string[]).includes(value);
+}
+
+/**
+ * Gegner eines archivierten Berichts aus Sicht des Empfängers (Phase 67): bei eigener Spionage das Ziel, im Kampf die
+ * andere Seite, bei bemerkter Spionage der Absender – null, wenn er unbekannt blieb oder es kein Bericht ist.
+ */
+export function getReportOpponent(event: GameEvent): EmpireId | null {
+  if (event.type === 'SPY_REPORT') return event.report.targetId;
+  if (event.type === 'COMBAT') return event.role === 'attacker' ? event.report.defenderId : event.report.attackerId;
+  if (event.type === 'SPY_INCIDENT') return event.attackerId;
+  return null;
+}
+
 function nameOf(state: GameState, id: EmpireId): string {
   return state.empires[id]?.name ?? id;
 }

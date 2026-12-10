@@ -747,6 +747,8 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
         page = hostility.queryReports(room.matchId, conn.empireId, {
           ...(msg.beforeEventId !== undefined ? { beforeEventId: msg.beforeEventId } : {}),
           ...(msg.limit !== undefined ? { limit: msg.limit } : {}),
+          ...(msg.opponentId !== undefined ? { opponentId: msg.opponentId } : {}),
+          ...(msg.reportType !== undefined ? { reportType: msg.reportType } : {}),
         });
       } catch (error) {
         log(`Fehler beim Lesen des Berichtsarchivs: ${String(error)}`);

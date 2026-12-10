@@ -1477,6 +1477,7 @@ export const de = {
         title: 'Berichtsarchiv und Aufklärungsübersicht',
         items: [
           added('Unter „Berichte“ zeigt die neue Tafel „Aufklärung“ deinen letzten Aufklärungsstand zu jedem Imperium: Alter des Berichts, Quadranten, Ressourcen und geschätzte Verteidigung und Spionageabwehr. Von dort springst du direkt zu Spionage oder Angriff.'),
+          added('Mit „Verlauf“ siehst du alle bisherigen Aufklärungen eines Imperiums und wie sich Quadranten, Ressourcen und Verteidigung seit dem vorigen Bericht verändert haben – online auch aus dem Archiv.'),
           added('Online gehen Kampf- und Spionageberichte nicht mehr verloren: Mit „Ältere Berichte laden“ holst du sie aus dem Archiv des Servers, auch wenn sie längst aus der Liste gefallen sind.'),
           changed('Die Quadrantenzahl fremder Imperien in Galaxie und Rangliste bleibt sichtbar, auch wenn der Aufklärungsbericht schon aus der Liste gefallen ist.'),
         ],
@@ -2318,6 +2319,11 @@ export const de = {
       spy: 'Spionieren',
       attack: 'Angreifen',
       empty: 'Noch keine erfolgreiche Aufklärung. Schick in der Galaxie Spione los.',
+      history: 'Verlauf',
+      historyTitle: (name: string) => `Verlauf: ${name}`,
+      historyEmpty: 'Keine Aufklärungsberichte gefunden.',
+      historyLocal: 'Im Einzelspiel nur aus den Berichten, die noch in der Liste stehen.',
+      atLeastShort: 'mind.',
     },
   },
   calculator: {

@@ -4,7 +4,7 @@ import { getAdminView, getIncomingFleets } from '../src/admin';
 import { FLEET_TRAVEL_TICKS, NEWBIE_PROTECTION_TICKS, RACES } from '../src/constants';
 import { getSpyShipType } from '../src/espionage';
 import { appendEvents } from '../src/events';
-import { getHostileActions, HOSTILE_KINDS, isArchivedReport, isHostileKind, matchesHostileFilter } from '../src/hostility';
+import { getHostileActions, getReportOpponent, HOSTILE_KINDS, isArchivedReport, isHostileKind, matchesHostileFilter } from '../src/hostility';
 import { createInitialState, updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
 import type { CombatReport, GameState, HostileAction, SpyReport } from '../src/types';
@@ -192,5 +192,18 @@ describe('Berichtsarchiv: Auswahl (Phase 66)', () => {
     expect(isArchivedReport({ ...base, type: 'SHIPS_COMPLETED', shipType: 'fighter', count: 1 } as never)).toBe(false);
     expect(isArchivedReport({ ...base, type: 'PROTECTION_ENDED' })).toBe(false);
     expect(isArchivedReport({ ...base, type: 'FLEET_RETURNED', fleetId: 1, ships: {} })).toBe(false);
+  });
+});
+
+describe('Berichtsarchiv: Gegner eines Berichts (Phase 67)', () => {
+  const base = { id: 1, tick: 1, empireId: 'empire-01' };
+  const report = { attackerId: 'empire-01', defenderId: 'empire-02', attackPower: 1, attackerWon: true, attackerLosses: {}, defenderLosses: {}, quadrantsConquered: 0 } as CombatReport;
+  it('Ziel, andere Kampfseite oder bekannter Absender', () => {
+    expect(getReportOpponent({ ...base, type: 'SPY_REPORT', report: { attackerId: 'empire-01', targetId: 'empire-03', mission: 'recon', success: true, spiesSent: 1, spiesLost: 0 } })).toBe('empire-03');
+    expect(getReportOpponent({ ...base, type: 'COMBAT', role: 'attacker', report })).toBe('empire-02');
+    expect(getReportOpponent({ ...base, empireId: 'empire-02', type: 'COMBAT', role: 'defender', report })).toBe('empire-01');
+    expect(getReportOpponent({ ...base, type: 'SPY_INCIDENT', mission: 'theft', success: true, attackerId: null })).toBeNull();
+    expect(getReportOpponent({ ...base, type: 'SPY_INCIDENT', mission: 'theft', success: false, attackerId: 'empire-04' })).toBe('empire-04');
+    expect(getReportOpponent({ ...base, type: 'PROTECTION_ENDED' })).toBeNull();
   });
 });

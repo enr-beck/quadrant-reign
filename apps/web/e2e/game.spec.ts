@@ -1,7 +1,7 @@
 import { expect, test } from './test';
 import type { Locator, Page } from '@playwright/test';
 import { NEWBIE_PROTECTION_TICKS } from '@quadrant-reign/game-core';
-import { basicReconSession, fleetArrivingSession, fleetSession, hangarSession, loadSession, lostAttackSession, marketSession, missionSession, pioneerSession, reconSession, researchSlotsSession, researchTreeSession, repelledSpySession, spyPoolSession, siegeSession, tracedSpySession } from './fixtures';
+import { basicReconSession, intelHistorySession, fleetArrivingSession, fleetSession, hangarSession, loadSession, lostAttackSession, marketSession, missionSession, pioneerSession, reconSession, researchSlotsSession, researchTreeSession, repelledSpySession, spyPoolSession, siegeSession, tracedSpySession } from './fixtures';
 import { group, nav, openMenu, openTab, tab } from './nav';
 
 // Rein lokale Tests (eigene Seite, eigener localStorage, kein Server): parallel auf alle Worker verteilen.
@@ -1287,6 +1287,25 @@ test('Aufklärungsübersicht in Berichte: letzter Stand je Ziel, Sprung zu Spion
   await row.getByRole('link', { name: 'Angreifen' }).click();
   await expect(page).toHaveURL(/#galaxy\/attack-empire-\d+$/);
   await expect(page.locator('.panel', { hasText: 'Angriffskraft' })).toBeVisible();
+});
+
+test('Aufklärung: Verlauf je Ziel mit Veränderung zum vorigen Bericht (Phase 66)', async ({ page }) => {
+  const { session, enemyName, quadrants } = intelHistorySession();
+  await loadSession(page, session);
+  await openTab(page, 'Berichte');
+  const panel = page.locator('.panel', { has: page.getByRole('heading', { name: 'Aufklärung', exact: true }) });
+  const toggle = panel.getByRole('row').filter({ hasText: enemyName }).getByRole('button', { name: /^Verlauf/ });
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  const history = page.getByRole('region', { name: `Verlauf: ${enemyName}` });
+  await expect(history.locator('tbody tr')).toHaveCount(2);
+  await expect(history.locator('tbody tr').first().locator('td[data-label="Quadranten"]')).toHaveText(`${quadrants.after} +6`);
+  await expect(history.locator('tbody tr').first().locator('td[data-label="Credits"]')).toContainText('+1.500');
+  await expect(history.locator('tbody tr').last().locator('td[data-label="Quadranten"]')).toHaveText(String(quadrants.before));
+  await expect(history).toContainText('Im Einzelspiel nur aus den Berichten, die noch in der Liste stehen.');
+  await page.screenshot({ path: 'e2e-screenshots/66-aufklaerung-verlauf.png', fullPage: true });
+  await toggle.click();
+  await expect(history).toHaveCount(0);
 });
 
 test('Abgestufte Aufklärung: Basisbericht ohne Schiffe und Forschung, Geheimdienstzentrale', async ({ page }) => {

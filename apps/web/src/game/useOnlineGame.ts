@@ -30,7 +30,7 @@ import {
   type OnlineState,
 } from './online';
 import { EMPTY_CHAT_PREFS, loadChatPrefs, markChannelSeen, saveChatPrefs, totalUnread, unreadByChannel, type ChatPrefs } from './chat';
-import { browserStorage, type AccountApi, type AdminApi, type ChatApi, type GameApi } from './useGame';
+import { browserStorage, type AccountApi, type AdminApi, type ChatApi, type GameApi, type ReportsQuery } from './useGame';
 
 /** Ablehnungsgrund, wenn gerade keine Verbindung besteht (nur im Frontend). */
 export const NOT_CONNECTED = 'NOT_CONNECTED';
@@ -293,17 +293,20 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
     return requestIdRef.current;
   }, []);
 
-  const queryReports = useCallback((beforeEventId?: number): number | null => {
+  const queryReports = useCallback((options: ReportsQuery = {}): number | null => {
     const socket = socketRef.current;
     if (stateRef.current.phase !== 'joined' || !socket || socket.readyState !== WebSocket.OPEN) return null;
     requestIdRef.current += 1;
     const msg: ClientMessage = { type: 'REPORTS_QUERY', requestId: requestIdRef.current };
-    if (beforeEventId !== undefined) msg.beforeEventId = beforeEventId;
+    if (options.beforeEventId !== undefined) msg.beforeEventId = options.beforeEventId;
+    if (options.opponentId !== undefined) msg.opponentId = options.opponentId;
+    if (options.reportType !== undefined) msg.reportType = options.reportType;
+    if (options.limit !== undefined) msg.limit = options.limit;
     socket.send(JSON.stringify(msg));
     return requestIdRef.current;
   }, []);
-  const { reportsPage } = state;
-  const reports = useMemo(() => ({ last: reportsPage, query: queryReports }), [reportsPage, queryReports]);
+  const { reportsPages } = state;
+  const reports = useMemo(() => ({ pages: reportsPages, query: queryReports }), [reportsPages, queryReports]);
 
   const queryEmpire = useCallback((empireId: EmpireId): number | null => {
     const socket = socketRef.current;

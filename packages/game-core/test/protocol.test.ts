@@ -437,6 +437,13 @@ describe('Berichtsarchiv (Phase 66)', () => {
     expect(q({ beforeEventId: 120, limit: 10, empireId: 'empire-02' })).toEqual({ type: 'REPORTS_QUERY', requestId: 3, beforeEventId: 120, limit: 10 });
   });
 
+  it('Filter nach Gegner und Art (Phase 67)', () => {
+    expect(q({ opponentId: 'empire-02', reportType: 'SPY_REPORT' })).toEqual({ type: 'REPORTS_QUERY', requestId: 3, opponentId: 'empire-02', reportType: 'SPY_REPORT' });
+    expect(q({ opponentId: 2 })).toBeNull();
+    expect(q({ reportType: 'SHIPS_COMPLETED' })).toBeNull();
+    expect(q({ reportType: 'toString' })).toBeNull();
+  });
+
   it('verwirft ungültige Grenzen', () => {
     expect(q({ requestId: 'x' })).toBeNull();
     expect(q({ beforeEventId: 0 })).toBeNull();

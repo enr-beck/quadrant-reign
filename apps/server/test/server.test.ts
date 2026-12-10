@@ -1315,6 +1315,27 @@ describe('Berichtsarchiv der Spieler (Phase 66)', () => {
     expect(older.events[0]).toMatchObject({ report: { targetId: 'empire-01' } });
   });
 
+  it('Verlauf je Ziel: Filter nach Gegner und Art (Phase 66)', async () => {
+    const store = HostilityStore.open(':memory:');
+    await start(60_000, {}, { hostility: store });
+    const player = await connect();
+    const w = await player.join('Test');
+    store.record(
+      room.matchId,
+      appendEvents(room.state, [
+        { empireId: w.playerId, payload: spyReport(w.playerId, 'empire-01') },
+        { empireId: w.playerId, payload: spyReport(w.playerId, 'empire-03') },
+        { empireId: w.playerId, payload: spyReport(w.playerId, 'empire-01') },
+      ]),
+      1_000,
+    );
+    const page = player.next('REPORTS_PAGE');
+    player.send({ type: 'REPORTS_QUERY', requestId: 4, opponentId: 'empire-01', reportType: 'SPY_REPORT' });
+    const result = await page;
+    expect(result.events).toHaveLength(2);
+    expect(result.events.every((e) => e.type === 'SPY_REPORT' && e.report.targetId === 'empire-01')).toBe(true);
+  });
+
   it('ohne Datenbank: leere Seite mit available false', async () => {
     await start(60_000);
     const player = await connect();

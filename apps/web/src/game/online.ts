@@ -182,9 +182,12 @@ export interface OnlineState {
   adminHostile: HostilePage | null;
   /** letzte Antwort auf eine Abfrage der Details eines Imperiums (nur für Admins) */
   adminEmpire: AdminEmpireDetail | null;
-  /** letzte Seite aus dem eigenen Berichtsarchiv (Phase 66) */
-  reportsPage: ReportsPage | null;
+  /** letzte Seiten aus dem eigenen Berichtsarchiv (Phase 66), älteste zuerst, höchstens REPORT_PAGES_KEPT */
+  reportsPages: ReportsPage[];
 }
+
+/** So viele Antworten aus dem Berichtsarchiv hält der Client, damit gleichzeitige Anfragen (Liste, Verlauf) keine verlieren. */
+export const REPORT_PAGES_KEPT = 8;
 
 /** Eine Seite aus dem Berichtsarchiv des Servers (Antwort auf REPORTS_QUERY), neueste zuerst. */
 export interface ReportsPage {
@@ -265,7 +268,7 @@ export const INITIAL_ONLINE_STATE: OnlineState = {
   feedbackResult: null,
   adminHostile: null,
   adminEmpire: null,
-  reportsPage: null,
+  reportsPages: [],
 };
 
 export type OnlineEvent =
@@ -333,7 +336,7 @@ export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineSta
             adminFeedbackUnread: msg.admin ? state.adminFeedbackUnread : 0,
             adminHostile: msg.admin ? state.adminHostile : null,
             adminEmpire: msg.admin ? state.adminEmpire : null,
-            reportsPage: null,
+            reportsPages: [],
             adminChatReports: msg.admin ? state.adminChatReports : [],
             adminChatReportsOpen: msg.admin ? state.adminChatReportsOpen : 0,
           };
@@ -379,7 +382,10 @@ export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineSta
         case 'ADMIN_HOSTILE_LOG':
           return state.admin ? { ...state, adminHostile: { requestId: msg.requestId, entries: msg.entries, hasMore: msg.hasMore } } : state;
         case 'REPORTS_PAGE':
-          return { ...state, reportsPage: { requestId: msg.requestId, events: msg.events, hasMore: msg.hasMore, available: msg.available } };
+          return {
+            ...state,
+            reportsPages: [...state.reportsPages, { requestId: msg.requestId, events: msg.events, hasMore: msg.hasMore, available: msg.available }].slice(-REPORT_PAGES_KEPT),
+          };
         case 'ADMIN_EMPIRE_DETAIL':
           return state.admin ? { ...state, adminEmpire: { requestId: msg.requestId, tick: msg.tick, empire: msg.empire, chat: msg.chat } } : state;
       }

@@ -13,6 +13,7 @@ import {
   type ChatReport,
   type ChatRoomInfo,
   type ChatRoomOp,
+  type ArchivedReportType,
   type EmpireId,
   type FeedbackEntry,
   type HostileFilter,
@@ -59,10 +60,17 @@ export interface OnlineInfo {
 
 /** Ältere eigene Kampf- und Spionageberichte vom Server nachladen. */
 export interface ReportsApi {
-  /** letzte Antwort */
-  last: ReportsPage | null;
-  /** Fragt Berichte mit kleinerer Ereignis-ID an; liefert die Anfrage-Nummer oder null ohne Verbindung. */
-  query: (beforeEventId?: number) => number | null;
+  /** letzte Antworten (Zuordnung über requestId) */
+  pages: ReportsPage[];
+  /** Fragt Berichte an (ältere als beforeEventId, optional nur über einen Gegner bzw. einer Art); liefert die Anfrage-Nummer oder null ohne Verbindung. */
+  query: (options?: ReportsQuery) => number | null;
+}
+
+export interface ReportsQuery {
+  beforeEventId?: number;
+  opponentId?: EmpireId;
+  reportType?: ArchivedReportType;
+  limit?: number;
 }
 
 /** Kontoverwaltung; die Ergebnisse kommen asynchron vom Server. */

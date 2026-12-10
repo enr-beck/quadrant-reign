@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import {
   advanceTick,
+  appendEvents,
   applyAction,
   getFleetTravelTicks,
   NEWBIE_PROTECTION_TICKS,
@@ -169,6 +170,23 @@ export function reconSession() {
   // Hin- und Rückflug der Spione: Bericht liegt vor, die Überlebenden sind wieder daheim
   for (let i = 0; i < 2 * SPY_TRAVEL_TICKS; i++) state = advanceTick(state);
   return { session: { ...s, state }, enemyName: state.empires[enemy]!.name, combat, spy };
+}
+
+/**
+ * Wie reconSession, dazu 10 Ticks später eine zweite Aufklärung desselben Ziels mit 6 Quadranten und 1.500 Credits mehr
+ * (Verlauf je Ziel, Phase 66). Bericht und Wissensstand werden direkt gesetzt, damit der Test nicht vom Würfel abhängt.
+ */
+export function intelHistorySession() {
+  const r = reconSession();
+  const me = r.session.playerId;
+  let state = r.session.state;
+  const first = state.events.find((e): e is Extract<GameEvent, { type: 'SPY_REPORT' }> => e.type === 'SPY_REPORT' && e.empireId === me)!;
+  const intel = first.report.intel!;
+  const newer = { ...intel, quadrants: intel.quadrants + 6, resources: { ...intel.resources, credits: intel.resources.credits + 1500 } };
+  state = { ...state, tick: state.tick + 10 };
+  state = appendEvents(state, [{ empireId: me, payload: { type: 'SPY_REPORT', report: { ...first.report, intel: newer } } }]);
+  state = updateEmpire(state, me, (e) => ({ ...e, knownIntel: { ...e.knownIntel, [first.report.targetId]: { tick: state.tick, intel: newer } } }));
+  return { ...r, session: { ...r.session, state }, quadrants: { before: intel.quadrants, after: newer.quadrants } };
 }
 
 /**

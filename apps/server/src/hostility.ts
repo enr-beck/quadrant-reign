@@ -15,11 +15,13 @@ import { DatabaseSync } from 'node:sqlite';
 import {
   getHostileActions,
   HOSTILE_QUERY_MAX_LIMIT,
+  getReportOpponent,
   isArchivedReport,
   isHostileKind,
   REPORT_QUERY_MAX_LIMIT,
   toViewEvent,
   type EmpireId,
+  type ArchivedReportType,
   type GameEvent,
   type GameState,
   type HostileAction,
@@ -147,6 +149,8 @@ export class HostilityStore {
           match_id TEXT NOT NULL,
           event_id INTEGER NOT NULL,
           empire_id TEXT NOT NULL,
+          -- Gegner aus Sicht des Empfängers (getReportOpponent), NULL wenn unbekannt; für den Verlauf je Ziel
+          opponent_id TEXT,
           created_at INTEGER NOT NULL,
           tick INTEGER NOT NULL,
           type TEXT NOT NULL,
@@ -154,6 +158,7 @@ export class HostilityStore {
           PRIMARY KEY (match_id, event_id)
         );
         CREATE INDEX IF NOT EXISTS reports_empire ON reports(match_id, empire_id, event_id);
+        CREATE INDEX IF NOT EXISTS reports_opponent ON reports(match_id, empire_id, opponent_id, event_id);
         CREATE INDEX IF NOT EXISTS reports_created ON reports(created_at);
         -- eigener Fortschritt: beim Umstieg auf Schema 2 werden die noch im Spielstand vorhandenen Berichte nachgetragen
         CREATE TABLE IF NOT EXISTS reports_progress (
@@ -223,10 +228,10 @@ export class HostilityStore {
       if (last > after) this.setLastReportEventId(matchId, last);
       return 0;
     }
-    const insert = this.db.prepare('INSERT OR IGNORE INTO reports (match_id, event_id, empire_id, created_at, tick, type, event) VALUES (?, ?, ?, ?, ?, ?, ?)');
+    const insert = this.db.prepare('INSERT OR IGNORE INTO reports (match_id, event_id, empire_id, opponent_id, created_at, tick, type, event) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
     this.db.exec('BEGIN');
     try {
-      for (const e of events) insert.run(matchId, e.id, e.empireId, now, e.tick, e.type, JSON.stringify(toViewEvent(e)));
+      for (const e of events) insert.run(matchId, e.id, e.empireId, getReportOpponent(e), now, e.tick, e.type, JSON.stringify(toViewEvent(e)));
       this.setLastReportEventId(matchId, Math.max(last, after));
       this.db.exec('COMMIT');
     } catch (error) {
@@ -238,15 +243,27 @@ export class HostilityStore {
 
   /**
    * Archivierte Berichte eines Imperiums, neueste zuerst, seitenweise über `beforeEventId`. Nur Zeilen des Empfängers –
-   * damit gelten dieselben Sichtregeln wie für die Ereignisse der Spielersicht.
+   * damit gelten dieselben Sichtregeln wie für die Ereignisse der Spielersicht. Optional nur über einen Gegner bzw. einer Art.
    */
-  queryReports(matchId: string, empireId: EmpireId, q: { beforeEventId?: number; limit?: number }): { events: GameEvent[]; hasMore: boolean } {
+  queryReports(
+    matchId: string,
+    empireId: EmpireId,
+    q: { beforeEventId?: number; limit?: number; opponentId?: EmpireId; reportType?: ArchivedReportType },
+  ): { events: GameEvent[]; hasMore: boolean } {
     const limit = Math.min(Math.max(1, Math.floor(q.limit ?? REPORT_QUERY_MAX_LIMIT)), REPORT_QUERY_MAX_LIMIT);
     const params: (string | number)[] = [matchId, empireId];
     let where = 'match_id = ? AND empire_id = ?';
     if (q.beforeEventId !== undefined) {
       where += ' AND event_id < ?';
       params.push(q.beforeEventId);
+    }
+    if (q.opponentId !== undefined) {
+      where += ' AND opponent_id = ?';
+      params.push(q.opponentId);
+    }
+    if (q.reportType !== undefined) {
+      where += ' AND type = ?';
+      params.push(q.reportType);
     }
     const rows = this.db
       .prepare(`SELECT event FROM reports WHERE ${where} ORDER BY event_id DESC LIMIT ?`)

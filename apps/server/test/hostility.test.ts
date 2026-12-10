@@ -260,6 +260,19 @@ describe('HostilityStore – Berichtsarchiv der Spieler (Phase 66)', () => {
     expect(store.queryReports(M, A, { limit: 1000 }).events).toHaveLength(REPORT_QUERY_MAX_LIMIT);
   });
 
+  it('filtert nach Gegner und Art (Verlauf je Ziel)', () => {
+    const store = HostilityStore.open(':memory:');
+    const s = appendEvents(game(), [spy(A, B, 'recon'), spy(A, C, 'recon'), ...attack(A, B), spy(A, B, 'theft'), ...attack(C, A)]);
+    store.record(M, s, T0);
+    const aboutB = store.queryReports(M, A, { opponentId: B });
+    expect(aboutB.events.map((e) => e.type)).toEqual(['SPY_REPORT', 'COMBAT', 'SPY_REPORT']);
+    expect(store.queryReports(M, A, { opponentId: B, reportType: 'SPY_REPORT' }).events).toHaveLength(2);
+    // Als Verteidiger: Gegner ist der Angreifer
+    expect(store.queryReports(M, A, { opponentId: C, reportType: 'COMBAT' }).events.map((e) => e.type === 'COMBAT' && e.role)).toEqual(['defender']);
+    // Fremde Berichte über B bleiben unsichtbar
+    expect(store.queryReports(M, C, { opponentId: B }).events).toEqual([]);
+  });
+
   it('Abgleich und Aufräumen gelten auch für das Archiv', () => {
     const store = HostilityStore.open(':memory:');
     const saved = appendEvents(game(), [spy(A, B, 'theft')]);

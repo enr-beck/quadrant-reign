@@ -4,7 +4,7 @@
  */
 import { MAX_REPORT_REASON_LENGTH, parseChannel } from './chat';
 import { MAX_EMPIRE_NAME_LENGTH } from './constants';
-import { isHostileKind } from './hostility';
+import { isArchivedReportType, isHostileKind, type ArchivedReportType } from './hostility';
 import type { AdminAction, AdminEmpireChanges, AdminLogEntry, AdminView, Empire, EmpireId, GameEvent, HostileFilter, HostileLogEntry, PlayerAction, PlayerView, QueuedOrder, RaceId, ShipCounts, ValidationResult } from './types';
 
 /** Wird bei inkompatiblen Änderungen am Protokoll oder an der PlayerView erhöht. */
@@ -270,8 +270,9 @@ export type ClientMessage =
   /**
    * Ältere eigene Kampf- und Spionageberichte aus dem Archiv des Servers (Phase 66), neueste zuerst: nur Berichte mit
    * kleinerer Ereignis-ID als `beforeEventId`, `limit` höchstens REPORT_QUERY_MAX_LIMIT. Antwort REPORTS_PAGE.
+   * Optional nur Berichte über einen Gegner (`opponentId`, siehe getReportOpponent) bzw. einer Art (`reportType`, Phase 67).
    */
-  | { type: 'REPORTS_QUERY'; requestId: number; beforeEventId?: number; limit?: number };
+  | { type: 'REPORTS_QUERY'; requestId: number; beforeEventId?: number; limit?: number; opponentId?: EmpireId; reportType?: ArchivedReportType };
 
 // ---------------------------------------------------------------------------
 // Server → Client
@@ -700,6 +701,14 @@ export function parseClientMessage(value: unknown): ClientMessage | null {
       if (value.limit !== undefined) {
         if (!isPositiveInt(value.limit) || value.limit > REPORT_QUERY_MAX_LIMIT) return null;
         msg.limit = value.limit;
+      }
+      if (value.opponentId !== undefined) {
+        if (!isString(value.opponentId)) return null;
+        msg.opponentId = value.opponentId;
+      }
+      if (value.reportType !== undefined) {
+        if (!isArchivedReportType(value.reportType)) return null;
+        msg.reportType = value.reportType;
       }
       return msg;
     }
