@@ -319,6 +319,14 @@ describe('onlineReducer – Admin', () => {
     expect(s.adminHostile).toBeNull();
     expect(run([connect, welcome, page]).adminHostile).toBeNull();
   });
+
+  it('Seite aus dem Berichtsarchiv: für alle Spieler, beim neuen Beitritt verworfen (Phase 66)', () => {
+    const page = msg({ type: 'REPORTS_PAGE', requestId: 4, events: [], hasMore: false, available: true });
+    let s = run([connect, welcome, page]);
+    expect(s.reportsPage).toEqual({ requestId: 4, events: [], hasMore: false, available: true });
+    s = onlineReducer(s, welcome);
+    expect(s.reportsPage).toBeNull();
+  });
 });
 
 describe('fester Spielserver', () => {

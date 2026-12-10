@@ -293,6 +293,18 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
     return requestIdRef.current;
   }, []);
 
+  const queryReports = useCallback((beforeEventId?: number): number | null => {
+    const socket = socketRef.current;
+    if (stateRef.current.phase !== 'joined' || !socket || socket.readyState !== WebSocket.OPEN) return null;
+    requestIdRef.current += 1;
+    const msg: ClientMessage = { type: 'REPORTS_QUERY', requestId: requestIdRef.current };
+    if (beforeEventId !== undefined) msg.beforeEventId = beforeEventId;
+    socket.send(JSON.stringify(msg));
+    return requestIdRef.current;
+  }, []);
+  const { reportsPage } = state;
+  const reports = useMemo(() => ({ last: reportsPage, query: queryReports }), [reportsPage, queryReports]);
+
   const queryEmpire = useCallback((empireId: EmpireId): number | null => {
     const socket = socketRef.current;
     if (stateRef.current.phase !== 'joined' || !socket || socket.readyState !== WebSocket.OPEN) return null;
@@ -490,10 +502,11 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
               chat,
               admin,
               account,
+              reports,
             },
           }
         : null,
-    [live, state, check, dispatch, dismissNotice, chat, admin, account],
+    [live, state, check, dispatch, dismissNotice, chat, admin, account, reports],
   );
 
   return { game, state, savedRecord, join, resume, createEmpire, linkEmpire, leave, logout, forget, sendFeedback };

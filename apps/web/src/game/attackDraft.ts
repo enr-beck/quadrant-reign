@@ -28,3 +28,12 @@ export function parseAttackSub(sub: string | undefined): EmpireId | null {
   const match = sub === undefined ? null : /^attack-([A-Za-z0-9_-]{1,64})$/.exec(sub);
   return match ? match[1]! : null;
 }
+
+/** Unterziel der Galaxie für ein geöffnetes Spionageformular (Phase 66, z. B. aus der Aufklärungsübersicht). */
+export const spySub = (targetId: EmpireId) => `spy-${targetId}`;
+
+/** Ziel aus dem Unterziel `spy-<Ziel>` (sonst null). */
+export function parseSpySub(sub: string | undefined): EmpireId | null {
+  const match = sub === undefined ? null : /^spy-([A-Za-z0-9_-]{1,64})$/.exec(sub);
+  return match ? match[1]! : null;
+}

@@ -153,7 +153,7 @@ async function main(): Promise<void> {
   }, 60 * 60_000);
   log(`Chat-Datenbank: ${chatFile} (${chat.count(room.matchId)} Nachrichten dieser Partie, Aufbewahrung ${config.chatKeepDays === 0 ? 'unbegrenzt' : `${config.chatKeepDays} Tage`})`);
   log(
-    `Protokoll der Angriffe: ${hostilityFile} (${hostility.count()} Einträge` +
+    `Protokoll der Angriffe: ${hostilityFile} (${hostility.count()} Einträge, ${hostility.countReports()} archivierte Berichte` +
       `${synced.added > 0 ? `, ${synced.added} nachgetragen` : ''}${synced.removed > 0 ? `, ${synced.removed} nach Rücksetzen des Spielstands entfernt` : ''}` +
       `, Aufbewahrung ${config.hostilityKeepDays === 0 ? 'unbegrenzt' : `${config.hostilityKeepDays} Tage`})`,
   );

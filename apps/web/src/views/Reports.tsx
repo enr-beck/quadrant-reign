@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   BUILDING_IDS,
   formatIntel,
@@ -8,13 +8,15 @@ import {
   SIEGE_LOSS_FACTOR,
   type CombatBreakdown,
   type CombatReport,
+  type EmpireId,
   type GameEvent,
   type PlayerView,
   type PowerBreakdown,
 } from '@quadrant-reign/game-core';
 import { Panel } from '../components/ui';
 import type { GameApi } from '../game/useGame';
-import { estimateDefense, estimateSpyDefense, isLowerBound } from '../game/intel';
+import { estimateDefense, estimateSpyDefense, isLowerBound, type KnownIntel } from '../game/intel';
+import { attackSub, spySub } from '../game/attackDraft';
 import { describeEvent, empireName, eventCategory, eventTone, hasReportDetails, shipList, SHIP_KINDS, type EventCategory } from '../game/text';
 import { useI18n } from '../i18n/I18nContext';
 import { EventIcon } from '../components/EventIcon';
@@ -93,7 +95,7 @@ function CombatBreakdownRows({ report, breakdown, role }: { report: CombatReport
   );
 }
 
-function Details({ view, event }: { view: PlayerView; event: GameEvent }) {
+function Details({ view, event, archived = false }: { view: PlayerView; event: GameEvent; archived?: boolean }) {
   const i18n = useI18n();
   const { m, fmt, fmtPct } = i18n;
   const t = m.reports;
@@ -209,7 +211,7 @@ function Details({ view, event }: { view: PlayerView; event: GameEvent }) {
           )}
         </tbody>
       </table>
-      {r.intel && <ReconActions view={view} event={event} />}
+      {r.intel && <ReconActions view={view} event={event} calculator={!archived} />}
       </>
     );
   }
@@ -235,7 +237,7 @@ function Details({ view, event }: { view: PlayerView; event: GameEvent }) {
 }
 
 /** Aufklärungsbericht kopieren (Austauschformat) und im Kampfrechner öffnen. */
-function ReconActions({ view, event }: { view: PlayerView; event: Extract<GameEvent, { type: 'SPY_REPORT' }> }) {
+function ReconActions({ view, event, calculator }: { view: PlayerView; event: Extract<GameEvent, { type: 'SPY_REPORT' }>; calculator: boolean }) {
   const { m } = useI18n();
   const t = m.reports;
   const [copy, setCopy] = useState<'idle' | 'done' | 'failed'>('idle');
@@ -258,9 +260,11 @@ function ReconActions({ view, event }: { view: PlayerView; event: Extract<GameEv
       <button type="button" onClick={copyCode}>
         {t.copy}
       </button>
-      <a className="button" href={routeHash('calculator', String(event.id))}>
-        {t.openCalculator}
-      </a>
+      {calculator && (
+        <a className="button" href={routeHash('calculator', String(event.id))}>
+          {t.openCalculator}
+        </a>
+      )}
       {copy === 'done' && (
         <p className="dim small" role="status">
           {t.copied}
@@ -279,6 +283,40 @@ function ReconActions({ view, event }: { view: PlayerView; event: Extract<GameEv
 const matches = (event: GameEvent, filter: Filter) => filter === 'all' || eventCategory(event) === filter;
 
 /**
+ * Ältere Kampf- und Spionageberichte aus dem Archiv des Servers (Phase 66), seitenweise nachgeladen. Ohne Server (Einzelspiel)
+ * bleibt die Liste leer. Gefragt wird immer nach allen archivierten Arten, unterhalb des ältesten bekannten Ereignisses.
+ */
+function useReportArchive(game: GameApi) {
+  const reports = game.online?.reports ?? null;
+  const { view } = game;
+  const [archive, setArchive] = useState<{ owner: EmpireId; events: GameEvent[]; hasMore: boolean; available: boolean; pending: number | null }>(() => ({
+    owner: view.playerId,
+    events: [],
+    hasMore: true,
+    available: true,
+    pending: null,
+  }));
+  // Anderes Imperium (neu beigetreten): von vorn
+  const current = archive.owner === view.playerId ? archive : { owner: view.playerId, events: [], hasMore: true, available: true, pending: null };
+  const last = reports?.last ?? null;
+  useEffect(() => {
+    if (!last || last.requestId !== current.pending) return;
+    setArchive((a) => {
+      const known = new Set(a.events.map((e) => e.id));
+      const added = last.events.filter((e) => e.empireId === view.playerId && !known.has(e.id));
+      return { ...a, events: [...a.events, ...added], hasMore: last.hasMore, available: last.available, pending: null };
+    });
+  }, [last]);
+  const oldestId = Math.min(...view.events.map((e) => e.id), ...current.events.map((e) => e.id));
+  const load = () => {
+    if (!reports || current.pending !== null) return;
+    const requestId = reports.query(Number.isFinite(oldestId) ? oldestId : undefined);
+    if (requestId !== null) setArchive({ ...current, pending: requestId });
+  };
+  return { enabled: reports !== null, ...current, load };
+}
+
+/**
  * Berichte; `sub` ist die Ereignis-ID aus der Adresse (`#reports/<id>`): Der Bericht ist aufgeklappt und angesprungen.
  * Auf- und Zuklappen ändert die Adresse, die Zurück-Taste klappt also wieder zu.
  */
@@ -287,9 +325,16 @@ export function Reports({ game, navigate, sub }: { game: GameApi; navigate: Navi
   const t = i18n.m.reports;
   const { view } = game;
   const [filter, setFilter] = useState<Filter>('all');
-  const target = sub !== undefined && /^\d+$/.test(sub) ? view.events.find((e) => e.id === Number(sub)) : undefined;
+  const archive = useReportArchive(game);
+  // Ereignisse der Spielersicht und nachgeladene ältere Berichte, älteste zuerst
+  const all = useMemo(() => {
+    const inView = new Set(view.events.map((e) => e.id));
+    return [...archive.events.filter((e) => !inView.has(e.id)), ...view.events].sort((a, b) => a.id - b.id);
+  }, [view.events, archive.events]);
+  const archivedIds = useMemo(() => new Set(archive.events.map((e) => e.id)), [archive.events]);
+  const target = sub !== undefined && /^\d+$/.test(sub) ? all.find((e) => e.id === Number(sub)) : undefined;
   const open = target && hasReportDetails(target) ? target.id : null;
-  const events = view.events.filter((e) => matches(e, filter)).reverse();
+  const events = all.filter((e) => matches(e, filter)).reverse();
 
   // Verlinkter Bericht passt nicht zum Filter: alle zeigen; dann hinspringen
   const targetId = target?.id;
@@ -342,12 +387,31 @@ export function Reports({ game, navigate, sub }: { game: GameApi; navigate: Navi
                   <span className="tick">T{ev.tick}</span> <EventIcon event={ev} /> {describeEvent(i18n, view, ev)}
                 </>
               )}
-              {open === ev.id && <Details view={view} event={ev} />}
+              {open === ev.id && <Details view={view} event={ev} archived={archivedIds.has(ev.id) && !view.events.some((e) => e.id === ev.id)} />}
             </li>
           ))}
           {events.length === 0 && <li className="dim">{t.empty}</li>}
         </ul>
+        {archive.enabled && filter !== 'economy' && (
+          <div className="report-archive">
+            {!archive.available ? (
+              <p className="dim small">{t.archive.unavailable}</p>
+            ) : archive.hasMore ? (
+              <>
+                <button type="button" onClick={archive.load} disabled={archive.pending !== null}>
+                  {archive.pending !== null ? t.archive.loading : t.archive.load}
+                </button>
+                <p className="dim small">{t.archive.hint}</p>
+              </>
+            ) : (
+              <p className="dim small" role="status">
+                {t.archive.end}
+              </p>
+            )}
+          </div>
+        )}
       </Panel>
+      <IntelPanel view={view} />
       <StatisticsPanel game={game} />
     </div>
   );
@@ -390,6 +454,71 @@ function StatisticsPanel({ game }: { game: GameApi }) {
         </tbody>
       </table>
       <p className="dim small">{t.note}</p>
+    </Panel>
+  );
+}
+
+/** Letzter Aufklärungsstand je Imperium (Phase 66), neueste Berichte zuerst; aus `knownIntel`, also auch im Einzelspiel. */
+function IntelPanel({ view }: { view: PlayerView }) {
+  const { m, fmt } = useI18n();
+  const t = m.reports.intel;
+  const age = m.quadrantIntel;
+  const rows = Object.entries(view.self.knownIntel ?? {})
+    .filter((entry): entry is [EmpireId, KnownIntel] => entry[1] !== undefined && view.empires[entry[0]] !== undefined && entry[0] !== view.playerId)
+    .sort((a, b) => b[1].tick - a[1].tick);
+  const estimate = (value: number, known: KnownIntel) => (isLowerBound(known) ? t.atLeast(fmt(value)) : t.approx(fmt(value)));
+  return (
+    <Panel title={t.title}>
+      <p className="dim small">{t.intro}</p>
+      {rows.length === 0 ? (
+        <p className="dim">{t.empty}</p>
+      ) : (
+        <table className="data intel-overview">
+          <thead>
+            <tr>
+              <th>{t.empire}</th>
+              <th>{t.report}</th>
+              <th className="num">{t.quadrants}</th>
+              <th className="num">{m.common.credits}</th>
+              <th className="num">{m.common.titanium}</th>
+              <th className="num">{t.defense}</th>
+              <th className="num">{t.spyDefense}</th>
+              <th>{t.actions}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(([id, known]) => {
+              const target = view.empires[id]!;
+              const ticks = Math.max(0, view.tick - known.tick);
+              return (
+                <tr key={id} data-testid={`intel-${id}`}>
+                  <td data-label={t.empire}>
+                    {target.name} <span className="dim small">{m.races[target.race].name}</span>
+                  </td>
+                  <td data-label={t.report}>
+                    {t.tick(fmt(known.tick))} <span className="dim small">{ticks === 0 ? age.current : age.age(fmt(ticks))}</span>
+                  </td>
+                  <td className="num" data-label={t.quadrants}>{fmt(known.intel.quadrants)}</td>
+                  <td className="num" data-label={m.common.credits}>{fmt(known.intel.resources.credits)}</td>
+                  <td className="num" data-label={m.common.titanium}>{fmt(known.intel.resources.titanium)}</td>
+                  <td className="num" data-label={t.defense}>{estimate(estimateDefense(target, known), known)}</td>
+                  <td className="num" data-label={t.spyDefense}>{estimate(estimateSpyDefense(target, known), known)}</td>
+                  <td data-label={t.actions}>
+                    <span className="intel-actions">
+                      <a className="button" href={routeHash('galaxy', spySub(id))}>
+                        {t.spy}
+                      </a>
+                      <a className="button" href={routeHash('galaxy', attackSub(id))}>
+                        {t.attack}
+                      </a>
+                    </span>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      )}
     </Panel>
   );
 }

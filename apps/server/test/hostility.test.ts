@@ -1,8 +1,9 @@
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { afterEach, describe, expect, it } from 'vitest';
-import { appendEvents, createInitialState, HOSTILE_QUERY_MAX_LIMIT, type EventEntry, type GameState, type SpyMission } from '@quadrant-reign/game-core';
+import { appendEvents, createInitialState, HOSTILE_QUERY_MAX_LIMIT, MAX_EVENTS_PER_EMPIRE, REPORT_QUERY_MAX_LIMIT, type EventEntry, type GameState, type SpyMission } from '@quadrant-reign/game-core';
 import { DAY_MS, HostilityStore } from '../src/hostility';
 
 const A = 'empire-01';
@@ -210,5 +211,83 @@ describe('HostilityStore – Abgleich und Aufräumen', () => {
     expect(store.record(M, s, T0 + 11 * DAY_MS)).toBe(0);
     expect(store.reconcile(M, s, T0 + 11 * DAY_MS)).toEqual({ removed: 0, added: 0 });
     expect(store.prune(T0 + 5 * DAY_MS)).toBe(0);
+  });
+});
+
+describe('HostilityStore – Berichtsarchiv der Spieler (Phase 66)', () => {
+  const routine = (empireId: string, n: number): EventEntry[] => Array.from({ length: n }, () => ({ empireId, payload: { type: 'PROTECTION_ENDED' } }));
+
+  it('archiviert Kampf- und Spionageberichte je Empfänger, in der Fassung der Spielersicht', () => {
+    const store = HostilityStore.open(':memory:');
+    const s = appendEvents(game(), [spy(A, B, 'recon'), ...attack(A, C), ...routine(A, 2)]);
+    store.record(M, s, T0);
+    const own = store.queryReports(M, A, {}).events;
+    expect(own.map((e) => e.type)).toEqual(['COMBAT', 'SPY_REPORT']);
+    // Angreifer sieht die Verteidigungskraft nicht (wie in getPlayerView)
+    const combat = own[0]!;
+    expect(combat.type === 'COMBAT' && combat.report.defensePower).toBeUndefined();
+    // Der Verteidiger bekommt nur seinen eigenen Bericht, B nichts (Spionage von A blieb unbemerkt)
+    const def = store.queryReports(M, C, {}).events;
+    expect(def).toHaveLength(1);
+    expect(def[0]!.type === 'COMBAT' && def[0]!.role).toBe('defender');
+    expect(store.queryReports(M, B, {}).events).toEqual([]);
+    expect(store.queryReports('match-2', A, {}).events).toEqual([]);
+  });
+
+  it('behält Berichte, auch wenn sie aus dem Spielstand verdrängt wurden', () => {
+    const store = HostilityStore.open(':memory:');
+    let s = appendEvents(game(), [spy(A, B, 'theft')]);
+    store.record(M, s, T0);
+    s = appendEvents(s, routine(A, MAX_EVENTS_PER_EMPIRE + 5));
+    store.record(M, s, T0 + 1);
+    expect(s.events.some((e) => e.type === 'SPY_REPORT')).toBe(false);
+    expect(store.queryReports(M, A, {}).events.map((e) => e.type)).toEqual(['SPY_REPORT']);
+    expect(store.countReports()).toBe(1);
+  });
+
+  it('lädt seitenweise über beforeEventId, begrenzt auf REPORT_QUERY_MAX_LIMIT', () => {
+    const store = HostilityStore.open(':memory:');
+    const s = appendEvents(game(), Array.from({ length: REPORT_QUERY_MAX_LIMIT + 3 }, () => spy(A, B, 'recon')));
+    store.record(M, s, T0);
+    const first = store.queryReports(M, A, {});
+    expect(first.events).toHaveLength(REPORT_QUERY_MAX_LIMIT);
+    expect(first.hasMore).toBe(true);
+    const ids = first.events.map((e) => e.id);
+    expect(ids).toEqual([...ids].sort((a, b) => b - a));
+    const next = store.queryReports(M, A, { beforeEventId: ids[ids.length - 1]!, limit: 10 });
+    expect(next.events).toHaveLength(3);
+    expect(next.hasMore).toBe(false);
+    expect(store.queryReports(M, A, { limit: 1000 }).events).toHaveLength(REPORT_QUERY_MAX_LIMIT);
+  });
+
+  it('Abgleich und Aufräumen gelten auch für das Archiv', () => {
+    const store = HostilityStore.open(':memory:');
+    const saved = appendEvents(game(), [spy(A, B, 'theft')]);
+    store.record(M, saved, T0);
+    store.record(M, appendEvents(saved, [spy(A, C, 'recon')]), T0 + 10 * DAY_MS);
+    expect(store.countReports()).toBe(2);
+    store.reconcile(M, saved, T0 + 10 * DAY_MS);
+    expect(store.countReports()).toBe(1);
+    store.prune(T0 + DAY_MS);
+    expect(store.countReports()).toBe(0);
+  });
+
+  it('Umstieg von Schema 1: die noch im Spielstand vorhandenen Berichte werden nachgetragen', () => {
+    dir = mkdtempSync(join(tmpdir(), 'qr-reports-'));
+    const file = join(dir, 'hostility.db');
+    const s = appendEvents(game(), [spy(A, B, 'recon'), ...attack(B, A)]);
+    const first = HostilityStore.open(file);
+    first.record(M, s, T0);
+    first.close();
+    // Zustand vor Phase 66 herstellen
+    const raw = new DatabaseSync(file);
+    raw.exec('DROP TABLE reports; DROP TABLE reports_progress; PRAGMA user_version = 1;');
+    raw.close();
+    const store = HostilityStore.open(file);
+    expect(store.countReports()).toBe(0);
+    expect(store.reconcile(M, s, T0 + 1)).toEqual({ removed: 0, added: 0 });
+    expect(store.countReports()).toBe(3);
+    expect(store.count()).toBe(2);
+    store.close();
   });
 });

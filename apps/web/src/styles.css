@@ -598,6 +598,9 @@ table.hostile-log td { vertical-align: top; }
 .report-actions p { flex-basis: 100%; margin: 0; }
 .copy-fallback { display: grid; gap: 0.25rem; flex-basis: 100%; }
 .copy-fallback input { width: 100%; }
+.report-archive { display: grid; justify-items: start; gap: 0.25rem; margin-top: 0.75rem; }
+.report-archive p { margin: 0; }
+.intel-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 
 /* Untertabs innerhalb einer Ansicht (Admin) */
 .sub-tabs { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-bottom: 1rem; padding-bottom: 0.6rem; border-bottom: 1px dashed var(--line); }

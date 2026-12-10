@@ -1280,3 +1280,47 @@ describe('Protokoll der Angriffe und Spionage', () => {
     expect(await page).toEqual({ type: 'ADMIN_HOSTILE_LOG', requestId: 1, entries: [], hasMore: false });
   });
 });
+
+describe('Berichtsarchiv der Spieler (Phase 66)', () => {
+  const spyReport = (attackerId: string, targetId: string) =>
+    ({ type: 'SPY_REPORT', report: { attackerId, targetId, mission: 'recon', success: false, spiesSent: 5, spiesLost: 5 } }) as const;
+
+  it('liefert nur eigene Berichte, neueste zuerst und seitenweise', async () => {
+    const store = HostilityStore.open(':memory:');
+    await start(60_000, {}, { hostility: store });
+    const player = await connect();
+    const w = await player.join('Test');
+    store.record(
+      room.matchId,
+      appendEvents(room.state, [
+        { empireId: w.playerId, payload: spyReport(w.playerId, 'empire-01') },
+        { empireId: 'empire-02', payload: spyReport('empire-02', 'empire-03') },
+        { empireId: w.playerId, payload: spyReport(w.playerId, 'empire-03') },
+      ]),
+      1_000,
+    );
+
+    const first = player.next('REPORTS_PAGE');
+    player.send({ type: 'REPORTS_QUERY', requestId: 2, limit: 1 });
+    const page = await first;
+    expect(page).toMatchObject({ requestId: 2, hasMore: true, available: true });
+    expect(page.events).toHaveLength(1);
+    expect(page.events[0]).toMatchObject({ empireId: w.playerId, type: 'SPY_REPORT', report: { targetId: 'empire-03' } });
+
+    const rest = player.next('REPORTS_PAGE');
+    player.send({ type: 'REPORTS_QUERY', requestId: 3, beforeEventId: page.events[0]!.id });
+    const older = await rest;
+    expect(older.hasMore).toBe(false);
+    expect(older.events.map((e) => e.empireId)).toEqual([w.playerId]);
+    expect(older.events[0]).toMatchObject({ report: { targetId: 'empire-01' } });
+  });
+
+  it('ohne Datenbank: leere Seite mit available false', async () => {
+    await start(60_000);
+    const player = await connect();
+    await player.join('Test');
+    const page = player.next('REPORTS_PAGE');
+    player.send({ type: 'REPORTS_QUERY', requestId: 1 });
+    expect(await page).toEqual({ type: 'REPORTS_PAGE', requestId: 1, events: [], hasMore: false, available: false });
+  });
+});

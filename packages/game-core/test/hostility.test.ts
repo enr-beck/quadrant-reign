@@ -4,7 +4,7 @@ import { getAdminView, getIncomingFleets } from '../src/admin';
 import { FLEET_TRAVEL_TICKS, NEWBIE_PROTECTION_TICKS, RACES } from '../src/constants';
 import { getSpyShipType } from '../src/espionage';
 import { appendEvents } from '../src/events';
-import { getHostileActions, HOSTILE_KINDS, isHostileKind, matchesHostileFilter } from '../src/hostility';
+import { getHostileActions, HOSTILE_KINDS, isArchivedReport, isHostileKind, matchesHostileFilter } from '../src/hostility';
 import { createInitialState, updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
 import type { CombatReport, GameState, HostileAction, SpyReport } from '../src/types';
@@ -182,5 +182,15 @@ describe('Admin-Ansicht: anfliegende Flotten', () => {
       ],
     })), C, (e) => ({ ...e, fleets: [{ id: 2, targetId: B, ships: { terranLineCruiser: 1 }, phase: 'outbound', ticksLeft: 9 }] }));
     expect(getIncomingFleets(s).map((f) => [f.fleetId, f.ownerId])).toEqual([[3, A], [2, C], [5, A]]);
+  });
+});
+
+describe('Berichtsarchiv: Auswahl (Phase 66)', () => {
+  it('archiviert Kampf- und Spionageberichte, keine Routine-Meldungen', () => {
+    const base = { id: 1, tick: 1, empireId: 'empire-01' };
+    expect(isArchivedReport({ ...base, type: 'SPY_INCIDENT', mission: 'recon', success: false, attackerId: 'empire-02' })).toBe(true);
+    expect(isArchivedReport({ ...base, type: 'SHIPS_COMPLETED', shipType: 'fighter', count: 1 } as never)).toBe(false);
+    expect(isArchivedReport({ ...base, type: 'PROTECTION_ENDED' })).toBe(false);
+    expect(isArchivedReport({ ...base, type: 'FLEET_RETURNED', fleetId: 1, ships: {} })).toBe(false);
   });
 });

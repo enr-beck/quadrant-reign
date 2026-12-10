@@ -5,13 +5,16 @@
 import { MAX_REPORT_REASON_LENGTH, parseChannel } from './chat';
 import { MAX_EMPIRE_NAME_LENGTH } from './constants';
 import { isHostileKind } from './hostility';
-import type { AdminAction, AdminEmpireChanges, AdminLogEntry, AdminView, Empire, EmpireId, HostileFilter, HostileLogEntry, PlayerAction, PlayerView, QueuedOrder, RaceId, ShipCounts, ValidationResult } from './types';
+import type { AdminAction, AdminEmpireChanges, AdminLogEntry, AdminView, Empire, EmpireId, GameEvent, HostileFilter, HostileLogEntry, PlayerAction, PlayerView, QueuedOrder, RaceId, ShipCounts, ValidationResult } from './types';
 
 /** Wird bei inkompatiblen Änderungen am Protokoll oder an der PlayerView erhöht. */
-export const PROTOCOL_VERSION = 30;
+export const PROTOCOL_VERSION = 31;
 
 /** Höchstens so viele Einträge liefert eine Abfrage des Protokolls der Angriffe und Spionage (auch der Standard). */
 export const HOSTILE_QUERY_MAX_LIMIT = 100;
+
+/** Höchstens so viele Berichte liefert eine Abfrage des eigenen Berichtsarchivs (auch der Standard, Phase 66). */
+export const REPORT_QUERY_MAX_LIMIT = 50;
 
 /** Längste Chatnachricht in Zeichen (nach dem Bereinigen). */
 export const MAX_CHAT_MESSAGE_LENGTH = 300;
@@ -263,7 +266,12 @@ export type ClientMessage =
    */
   | { type: 'ADMIN_HOSTILE_QUERY'; requestId: number; filter: HostileFilter; beforeId?: number; limit?: number }
   /** Admin: alle Details eines Imperiums und seine letzten Nachrichten im allgemeinen Chat (Phase 49). Antwort ADMIN_EMPIRE_DETAIL. */
-  | { type: 'ADMIN_EMPIRE_QUERY'; requestId: number; empireId: EmpireId };
+  | { type: 'ADMIN_EMPIRE_QUERY'; requestId: number; empireId: EmpireId }
+  /**
+   * Ältere eigene Kampf- und Spionageberichte aus dem Archiv des Servers (Phase 66), neueste zuerst: nur Berichte mit
+   * kleinerer Ereignis-ID als `beforeEventId`, `limit` höchstens REPORT_QUERY_MAX_LIMIT. Antwort REPORTS_PAGE.
+   */
+  | { type: 'REPORTS_QUERY'; requestId: number; beforeEventId?: number; limit?: number };
 
 // ---------------------------------------------------------------------------
 // Server → Client
@@ -390,7 +398,12 @@ export type ServerMessage =
    * nur an Admins: Antwort auf ADMIN_EMPIRE_QUERY – das vollständige Imperium (null, wenn es die ID nicht gibt) und seine
    * letzten Nachrichten im allgemeinen Chat, älteste zuerst. Direktnachrichten und Räume bleiben privat.
    */
-  | { type: 'ADMIN_EMPIRE_DETAIL'; requestId: number; tick: number; empire: Empire | null; chat: ChatMessage[] };
+  | { type: 'ADMIN_EMPIRE_DETAIL'; requestId: number; tick: number; empire: Empire | null; chat: ChatMessage[] }
+  /**
+   * Antwort auf REPORTS_QUERY: archivierte Berichte des eigenen Imperiums, neueste zuerst, in der Fassung der Spielersicht;
+   * `hasMore`: es gibt ältere. `available`: false, wenn der Server kein Archiv führt.
+   */
+  | { type: 'REPORTS_PAGE'; requestId: number; events: GameEvent[]; hasMore: boolean; available: boolean };
 
 // ---------------------------------------------------------------------------
 // Prüfung eingehender Nachrichten
@@ -677,6 +690,19 @@ export function parseClientMessage(value: unknown): ClientMessage | null {
       }
       return msg;
     }
+    case 'REPORTS_QUERY': {
+      if (!isFiniteNumber(value.requestId)) return null;
+      const msg: ClientMessage = { type: 'REPORTS_QUERY', requestId: value.requestId };
+      if (value.beforeEventId !== undefined) {
+        if (!isPositiveInt(value.beforeEventId)) return null;
+        msg.beforeEventId = value.beforeEventId;
+      }
+      if (value.limit !== undefined) {
+        if (!isPositiveInt(value.limit) || value.limit > REPORT_QUERY_MAX_LIMIT) return null;
+        msg.limit = value.limit;
+      }
+      return msg;
+    }
     default:
       return null;
   }
@@ -685,6 +711,6 @@ export function parseClientMessage(value: unknown): ClientMessage | null {
 /** Liest eine Server-Nachricht (Client-Seite); prüft nur den Typ, der Server gilt als vertrauenswürdig. */
 export function parseServerMessage(value: unknown): ServerMessage | null {
   if (!isRecord(value) || !isString(value.type)) return null;
-  const known = ['AUTH_OK', 'WELCOME', 'TICK_UPDATE', 'STATE_UPDATE', 'ACTION_RESULT', 'ERROR', 'CHAT_HISTORY', 'CHAT_MESSAGE', 'CHAT_STATE', 'CHAT_RESULT', 'ADMIN_CHAT_REPORTS', 'ADMIN_STATE', 'ADMIN_RESULT', 'ACCOUNT_RESULT', 'FEEDBACK_RESULT', 'ADMIN_FEEDBACK', 'ADMIN_HOSTILE_LOG', 'ADMIN_EMPIRE_DETAIL'];
+  const known = ['AUTH_OK', 'WELCOME', 'TICK_UPDATE', 'STATE_UPDATE', 'ACTION_RESULT', 'ERROR', 'CHAT_HISTORY', 'CHAT_MESSAGE', 'CHAT_STATE', 'CHAT_RESULT', 'ADMIN_CHAT_REPORTS', 'ADMIN_STATE', 'ADMIN_RESULT', 'ACCOUNT_RESULT', 'FEEDBACK_RESULT', 'ADMIN_FEEDBACK', 'ADMIN_HOSTILE_LOG', 'ADMIN_EMPIRE_DETAIL', 'REPORTS_PAGE'];
   return known.includes(value.type) ? (value as unknown as ServerMessage) : null;
 }

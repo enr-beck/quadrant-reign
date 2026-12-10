@@ -4,6 +4,17 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.66.0] - 2026-12-10
+
+### Added
+- **Report archive on the server** (phase 66). `hostility.db` schema 1 → 2 with a new table `reports` (`match_id`, `event_id`, `empire_id` = recipient, `created_at`, `tick`, `type`, `event` as JSON) and its own progress table `reports_progress`. Every `COMBAT` (both roles), `SPY_REPORT` and `SPY_INCIDENT` event (`isArchivedReport`) is stored after each tick and action in the recipient's view (`toViewEvent`, the redaction of `getPlayerView`, now exported), so reports survive `MAX_EVENTS_PER_EMPIRE`. On upgrade the reports still in the save are archived; `reconcile` drops reports of lost ticks, `prune` follows `HOSTILITY_KEEP_DAYS`. The startup log shows the number of archived reports.
+- **Protocol**: `REPORTS_QUERY` (`beforeEventId`, `limit` ≤ `REPORT_QUERY_MAX_LIMIT` = 50) → `REPORTS_PAGE` (`events` newest first, `hasMore`, `available` = false without a database). The server only returns rows of the player's own empire. `PROTOCOL_VERSION` 30 → 31.
+- **Reports view**: "Load older reports" below the list (online, not in the economy filter) loads archive pages below the oldest known event and merges them; archived reports open like the others (copy works, the calculator link is hidden for reports no longer in the save).
+- **Intelligence panel** in Reports: latest `knownIntel` per empire (also single player), newest first, with report tick and age, quadrants, credits, titanium, estimated defense and spy defense ("at least" when ships or research are missing) and links to the galaxy. New galaxy sub-route `#galaxy/spy-<id>` opens the spy form.
+
+### Changed
+- `knownQuadrants` (quadrant column in galaxy and ranking) also uses `knownIntel`, so the count stays after the recon report has dropped out of the events.
+
 ## [0.65.0] - 2026-12-10
 
 ### Added

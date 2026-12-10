@@ -1427,6 +1427,14 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.66.0': {
+        title: 'Report archive and intelligence overview',
+        items: [
+          added('The new “Intelligence” panel under “Reports” shows your latest intelligence on every empire: age of the report, quadrants, resources and estimated defense and spy defense. From there you jump straight to spying or attacking.'),
+          added('Online, combat and espionage reports are no longer lost: “Load older reports” fetches them from the server archive, even long after they have dropped off the list.'),
+          changed('The quadrant count of other empires in the galaxy and ranking stays visible even after the recon report has dropped off the list.'),
+        ],
+      },
       '0.65.0': {
         title: 'No more base defense, combat reports without exact defense',
         items: [
@@ -2242,6 +2250,29 @@ export const en: Messages = {
     copyCode: 'Report as text',
     openCalculator: 'Open in combat calculator',
     empty: 'No reports.',
+    archive: {
+      load: 'Load older reports',
+      loading: 'Loading …',
+      end: 'No older combat or espionage reports in the archive.',
+      unavailable: 'This server keeps no report archive.',
+      hint: 'The server archives combat and espionage reports, even after they have dropped off this list.',
+    },
+    intel: {
+      title: 'Intelligence',
+      intro: 'Your latest intelligence on each empire. Defense and spy defense are estimates without luck; “at least” means ships or research are missing from the report.',
+      empire: 'Empire',
+      report: 'Report',
+      quadrants: 'Quadrants',
+      defense: 'Defense',
+      spyDefense: 'Spy defense',
+      actions: 'Actions',
+      approx: (n: N) => `≈ ${n}`,
+      atLeast: (n: N) => `at least ${n}`,
+      tick: (n: N) => `Tick ${n}`,
+      spy: 'Spy',
+      attack: 'Attack',
+      empty: 'No successful reconnaissance yet. Send spies from the galaxy view.',
+    },
   },
   calculator: {
     title: 'Combat calculator',

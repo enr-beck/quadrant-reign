@@ -1473,6 +1473,14 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.66.0': {
+        title: 'Berichtsarchiv und Aufklärungsübersicht',
+        items: [
+          added('Unter „Berichte“ zeigt die neue Tafel „Aufklärung“ deinen letzten Aufklärungsstand zu jedem Imperium: Alter des Berichts, Quadranten, Ressourcen und geschätzte Verteidigung und Spionageabwehr. Von dort springst du direkt zu Spionage oder Angriff.'),
+          added('Online gehen Kampf- und Spionageberichte nicht mehr verloren: Mit „Ältere Berichte laden“ holst du sie aus dem Archiv des Servers, auch wenn sie längst aus der Liste gefallen sind.'),
+          changed('Die Quadrantenzahl fremder Imperien in Galaxie und Rangliste bleibt sichtbar, auch wenn der Aufklärungsbericht schon aus der Liste gefallen ist.'),
+        ],
+      },
       '0.65.0': {
         title: 'Keine Grundabwehr mehr, Kampfberichte ohne genaue Verteidigung',
         items: [
@@ -2288,6 +2296,29 @@ export const de = {
     copyCode: 'Bericht als Text',
     openCalculator: 'Im Kampfrechner öffnen',
     empty: 'Keine Berichte.',
+    archive: {
+      load: 'Ältere Berichte laden',
+      loading: 'Lädt …',
+      end: 'Keine älteren Kampf- und Spionageberichte im Archiv.',
+      unavailable: 'Dieser Server führt kein Berichtsarchiv.',
+      hint: 'Kampf- und Spionageberichte bewahrt der Server im Archiv auf, auch wenn sie hier schon aus der Liste gefallen sind.',
+    },
+    intel: {
+      title: 'Aufklärung',
+      intro: 'Dein letzter Aufklärungsstand je Imperium. Verteidigung und Spionageabwehr sind Schätzungen ohne Zufall; „mind.“ heißt, dass Schiffe oder Forschung im Bericht fehlen.',
+      empire: 'Imperium',
+      report: 'Bericht',
+      quadrants: 'Quadranten',
+      defense: 'Verteidigung',
+      spyDefense: 'Spionageabwehr',
+      actions: 'Aktionen',
+      approx: (n: N) => `≈ ${n}`,
+      atLeast: (n: N) => `mind. ${n}`,
+      tick: (n: N) => `Tick ${n}`,
+      spy: 'Spionieren',
+      attack: 'Angreifen',
+      empty: 'Noch keine erfolgreiche Aufklärung. Schick in der Galaxie Spione los.',
+    },
   },
   calculator: {
     title: 'Kampfrechner',

@@ -110,6 +110,7 @@ function api(
             chat,
             admin,
             account,
+            reports: { last: null, query: () => null },
           }
         : null,
   };

@@ -83,7 +83,7 @@ export type QuadrantKnowledge =
 
 /**
  * Quadrantenzahlen aller Imperien aus Sicht des Spielers: die eigene genau, fremde aus dem letzten
- * erfolgreichen Aufklärungsbericht (mit dessen Alter in Ticks), sonst unbekannt.
+ * erfolgreichen Aufklärungsbericht (Ereignisse oder gespeicherter Wissensstand) (mit dessen Alter in Ticks), sonst unbekannt.
  */
 export function knownQuadrants(view: PlayerView): (id: EmpireId) => QuadrantKnowledge {
   const latest = new Map<EmpireId, KnownIntel>();
@@ -91,6 +91,10 @@ export function knownQuadrants(view: PlayerView): (id: EmpireId) => QuadrantKnow
     const ev = view.events[i]!;
     if (ev.type !== 'SPY_REPORT' || !ev.report.intel || latest.has(ev.report.targetId)) continue;
     latest.set(ev.report.targetId, { tick: ev.tick, intel: ev.report.intel });
+  }
+  // Gespeicherter Wissensstand (Phase 63) bleibt auch, wenn der Bericht aus den Ereignissen gefallen ist (Phase 66)
+  for (const [id, known] of Object.entries(view.self.knownIntel ?? {})) {
+    if (known && (latest.get(id)?.tick ?? -1) < known.tick) latest.set(id, known);
   }
   return (id) => {
     if (id === view.playerId) return { kind: 'own', quadrants: view.self.quadrants };

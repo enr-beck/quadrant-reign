@@ -10,6 +10,14 @@ export function isHostileKind(value: unknown): value is HostileKind {
   return typeof value === 'string' && (HOSTILE_KINDS as readonly string[]).includes(value);
 }
 
+/**
+ * Ereignisse, die der Server dauerhaft im Berichtsarchiv des Empfängers ablegt (Phase 66): Kampfberichte beider
+ * Seiten, eigene Spionageberichte und bemerkte feindliche Spionage.
+ */
+export function isArchivedReport(event: GameEvent): boolean {
+  return event.type === 'COMBAT' || event.type === 'SPY_REPORT' || event.type === 'SPY_INCIDENT';
+}
+
 function nameOf(state: GameState, id: EmpireId): string {
   return state.empires[id]?.name ?? id;
 }

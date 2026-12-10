@@ -45,7 +45,7 @@ import { Icon } from '../components/Icon';
 import { ActionButton, InfoButton, Num, NumberInput, Panel } from '../components/ui';
 import { estimateDefense, estimateSpyDefense, isLowerBound, knownQuadrants, latestIntel, reconReports } from '../game/intel';
 import { routeHash } from '../route';
-import { clearAttackDraft, parseAttackSub, peekAttackDraft } from '../game/attackDraft';
+import { clearAttackDraft, parseAttackSub, parseSpySub, peekAttackDraft } from '../game/attackDraft';
 import type { Navigate } from '../tabs';
 import type { GameApi } from '../game/useGame';
 import { reasonText, shipList } from '../game/text';
@@ -76,11 +76,14 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
   const { playerId, self: me } = view;
   const [selected, setSelected] = useState<{ target: EmpireId; mode: Mode } | null>(null);
   // Aufruf über die Adresse (#galaxy/attack-<Ziel>, z. B. aus dem Kampfrechner): Angriffsformular öffnen
+  // ebenso #galaxy/spy-<Ziel> (Aufklärungsübersicht, Phase 66): Spionageformular öffnen
   const attackTarget = parseAttackSub(sub);
+  const spyTarget = parseSpySub(sub);
   useEffect(() => {
     if (attackTarget !== null && view.empires[attackTarget] && attackTarget !== playerId) setSelected({ target: attackTarget, mode: 'attack' });
+    else if (spyTarget !== null && view.empires[spyTarget] && spyTarget !== playerId) setSelected({ target: spyTarget, mode: 'spy' });
     // nur beim Wechsel des Unterziels
-  }, [attackTarget]);
+  }, [attackTarget, spyTarget]);
   const close = () => {
     setSelected(null);
     if (sub !== undefined) navigate('galaxy');

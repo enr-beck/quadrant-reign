@@ -10,9 +10,9 @@ import type { EmpireId, GameEvent, GameState, PlayerView, PublicEmpire } from '.
 
 /**
  * Kampfberichte des Angreifers ohne Verteidigungskraft (Phase 65); neue Berichte entstehen schon so, ältere
- * gespeicherte filtert erst die Sicht.
+ * gespeicherte filtert erst die Sicht (auch das Berichtsarchiv des Servers, Phase 66).
  */
-function redactEvent(event: GameEvent): GameEvent {
+export function toViewEvent(event: GameEvent): GameEvent {
   if (event.type !== 'COMBAT' || event.role !== 'attacker') return event;
   if (event.report.defensePower === undefined && !event.breakdown?.defense) return event;
   return {
@@ -27,7 +27,7 @@ export function getPlayerView(state: GameState, playerId: EmpireId): PlayerView 
   if (!self) throw new Error(`getPlayerView: unbekanntes Imperium ${playerId}`);
   const empires: Record<EmpireId, PublicEmpire> = {};
   for (const id of getSortedEmpireIds(state)) empires[id] = toPublicEmpire(state.empires[id]!, state.tick);
-  return { tick: state.tick, playerId, self, empires, events: getEmpireEvents(state, playerId).map(redactEvent), market: getMarketView(state.market, playerId) };
+  return { tick: state.tick, playerId, self, empires, events: getEmpireEvents(state, playerId).map(toViewEvent), market: getMarketView(state.market, playerId) };
 }
 
 /** Sortierte Imperiums-IDs der Sicht. */

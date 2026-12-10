@@ -18,6 +18,7 @@ import {
   normalizeFeedbackText,
   parseFeedbackContext,
   HOSTILE_QUERY_MAX_LIMIT,
+  REPORT_QUERY_MAX_LIMIT,
   normalizeReportReason,
 } from '../src/protocol';
 import { MAX_REPORT_REASON_LENGTH } from '../src/chat';
@@ -425,5 +426,27 @@ describe('Protokoll der Angriffe und Spionage', () => {
 
   it('die Antwort des Servers ist bekannt', () => {
     expect(parseServerMessage({ type: 'ADMIN_HOSTILE_LOG', requestId: 1, entries: [], hasMore: false })).not.toBeNull();
+  });
+});
+
+describe('Berichtsarchiv (Phase 66)', () => {
+  const q = (over: Record<string, unknown> = {}) => parseClientMessage({ type: 'REPORTS_QUERY', requestId: 3, ...over });
+
+  it('nimmt beforeEventId und limit an und verwirft fremde Felder', () => {
+    expect(q()).toEqual({ type: 'REPORTS_QUERY', requestId: 3 });
+    expect(q({ beforeEventId: 120, limit: 10, empireId: 'empire-02' })).toEqual({ type: 'REPORTS_QUERY', requestId: 3, beforeEventId: 120, limit: 10 });
+  });
+
+  it('verwirft ungültige Grenzen', () => {
+    expect(q({ requestId: 'x' })).toBeNull();
+    expect(q({ beforeEventId: 0 })).toBeNull();
+    expect(q({ beforeEventId: '5' })).toBeNull();
+    expect(q({ limit: 0 })).toBeNull();
+    expect(q({ limit: REPORT_QUERY_MAX_LIMIT })).not.toBeNull();
+    expect(q({ limit: REPORT_QUERY_MAX_LIMIT + 1 })).toBeNull();
+  });
+
+  it('die Antwort des Servers ist bekannt', () => {
+    expect(parseServerMessage({ type: 'REPORTS_PAGE', requestId: 3, events: [], hasMore: false, available: true })).not.toBeNull();
   });
 });

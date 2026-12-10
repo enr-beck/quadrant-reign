@@ -1263,6 +1263,32 @@ test('Spionagebericht: Kampf- und Spionageschiffe des Ziels getrennt', async ({ 
   await page.screenshot({ path: 'e2e-screenshots/53-spionagebericht-schiffsarten.png', fullPage: true });
 });
 
+test('Aufklärungsübersicht in Berichte: letzter Stand je Ziel, Sprung zu Spionage und Angriff (Phase 66)', async ({ page }) => {
+  const { session, enemyName } = reconSession();
+  const enemy = Object.values(session.state.empires).find((e) => e.name === enemyName)!;
+  await loadSession(page, session);
+  await openTab(page, 'Berichte');
+  const panel = page.locator('.panel', { has: page.getByRole('heading', { name: 'Aufklärung', exact: true }) });
+  const row = panel.getByRole('row').filter({ hasText: enemyName });
+  await expect(panel.locator('tbody tr')).toHaveCount(1);
+  await expect(row.locator('td[data-label="Quadranten"]')).toHaveText(String(enemy.quadrants));
+  await expect(row.locator('td[data-label="Bericht"]')).toHaveText(/^Tick \d+ ?vor 2 Ticks$/);
+  await expect(row.locator('td[data-label="Verteidigung"]')).toHaveText(/^≈ [\d.]+$/);
+  await expect(row.locator('td[data-label="Spionageabwehr"]')).toHaveText(/^≈ [\d.]+$/);
+  // Einzelspiel: kein Archiv auf einem Server
+  await expect(page.getByRole('button', { name: 'Ältere Berichte laden' })).toHaveCount(0);
+  await page.screenshot({ path: 'e2e-screenshots/66-aufklaerung-uebersicht.png', fullPage: true });
+
+  await row.getByRole('link', { name: 'Spionieren' }).click();
+  await expect(page).toHaveURL(/#galaxy\/spy-empire-\d+$/);
+  await expect(page.locator('.panel', { hasText: 'Mission starten' })).toBeVisible();
+  await page.goBack();
+  await expect(row).toBeVisible();
+  await row.getByRole('link', { name: 'Angreifen' }).click();
+  await expect(page).toHaveURL(/#galaxy\/attack-empire-\d+$/);
+  await expect(page.locator('.panel', { hasText: 'Angriffskraft' })).toBeVisible();
+});
+
 test('Abgestufte Aufklärung: Basisbericht ohne Schiffe und Forschung, Geheimdienstzentrale', async ({ page }) => {
   const { session, enemyName } = basicReconSession();
   await loadSession(page, session);

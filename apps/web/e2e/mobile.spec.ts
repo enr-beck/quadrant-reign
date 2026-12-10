@@ -240,6 +240,17 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-42-kampfrechner.png`);
     });
 
+    test('Aufklärungsübersicht in Berichte passt auf den Bildschirm (Phase 66)', async ({ page }) => {
+      const { session, enemyName } = reconSession();
+      await loadSession(page, session);
+      await openTab(page, 'Berichte', 'tap');
+      const panel = page.locator('.panel', { has: page.getByRole('heading', { name: 'Aufklärung', exact: true }) });
+      await panel.scrollIntoViewIfNeeded();
+      await expect(panel.getByRole('row').filter({ hasText: enemyName }).getByRole('link', { name: 'Spionieren' })).toBeVisible();
+      await expectMobileLayout(page, width, 'Aufklärungsübersicht');
+      await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-66-aufklaerung.png`);
+    });
+
     test('Basis-Aufklärungsbericht passt auf den Bildschirm', async ({ page }) => {
       const { session, enemyName } = basicReconSession();
       await loadSession(page, session);

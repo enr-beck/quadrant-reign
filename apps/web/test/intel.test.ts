@@ -49,4 +49,10 @@ describe('intel', () => {
     expect(known(T)).toEqual({ kind: 'spied', quadrants: 60, tick: 5, age: 120 });
     expect(known(U)).toEqual({ kind: 'unknown' });
   });
+
+  it('nimmt den gespeicherten Wissensstand, auch wenn der Bericht aus den Ereignissen gefallen ist (Phase 66)', () => {
+    let s = appendEvents(base.state, [report(50)]);
+    s = updateEmpire({ ...s, tick: 30 }, P, (e) => ({ ...e, knownIntel: { [T]: { tick: 20, intel: intel(70) } } }));
+    expect(knownQuadrants(getPlayerView(s, P))(T)).toEqual({ kind: 'spied', quadrants: 70, tick: 20, age: 10 });
+  });
 });

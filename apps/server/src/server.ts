@@ -20,6 +20,7 @@ import {
   type ChatMessage,
   type ClientMessage,
   type EmpireId,
+  type GameEvent,
   type HostileLogEntry,
   type ProtocolErrorCode,
   type ServerMessage,
@@ -737,6 +738,23 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     send(socket, { type: 'ADMIN_HOSTILE_LOG', requestId: msg.requestId, ...page });
   }
 
+  /** Eigenes Berichtsarchiv (Phase 66): nur Berichte des eigenen Imperiums, seitenweise. */
+  function handleReportsQuery(socket: WebSocket, conn: Connection, msg: Extract<ClientMessage, { type: 'REPORTS_QUERY' }>): void {
+    if (conn.empireId === null) return sendError(socket, 'NOT_JOINED');
+    let page: { events: GameEvent[]; hasMore: boolean } = { events: [], hasMore: false };
+    if (hostility) {
+      try {
+        page = hostility.queryReports(room.matchId, conn.empireId, {
+          ...(msg.beforeEventId !== undefined ? { beforeEventId: msg.beforeEventId } : {}),
+          ...(msg.limit !== undefined ? { limit: msg.limit } : {}),
+        });
+      } catch (error) {
+        log(`Fehler beim Lesen des Berichtsarchivs: ${String(error)}`);
+      }
+    }
+    send(socket, { type: 'REPORTS_PAGE', requestId: msg.requestId, ...page, available: hostility !== null });
+  }
+
   /** Alle Details eines Imperiums für die Admin-Ansicht: vollständiges Imperium und seine Nachrichten im allgemeinen Chat. */
   function handleEmpireQuery(socket: WebSocket, conn: Connection, msg: Extract<ClientMessage, { type: 'ADMIN_EMPIRE_QUERY' }>): void {
     if (conn.empireId === null) return sendError(socket, 'NOT_JOINED');
@@ -814,6 +832,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
       else if (msg.type === 'ADMIN_FEEDBACK_READ') handleFeedbackRead(socket, conn, msg);
       else if (msg.type === 'ADMIN_HOSTILE_QUERY') handleHostileQuery(socket, conn, msg);
       else if (msg.type === 'ADMIN_EMPIRE_QUERY') handleEmpireQuery(socket, conn, msg);
+      else if (msg.type === 'REPORTS_QUERY') handleReportsQuery(socket, conn, msg);
       else handleAction(socket, conn, msg);
     });
     socket.on('close', () => {

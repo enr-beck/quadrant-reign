@@ -21,7 +21,7 @@ import {
   type ProtocolErrorCode,
   type ValidationResult,
 } from '@quadrant-reign/game-core';
-import type { AccountResult, AdminEmpireDetail, ChatResult, HostilePage } from './online';
+import type { AccountResult, AdminEmpireDetail, ChatResult, HostilePage, ReportsPage } from './online';
 import { clearSession, loadSession, migrateLegacyKeys, saveSession, type AutoTickSeconds, type LoadResult, type Session } from './persistence';
 import { createSession, type NewGameOptions } from './setup';
 
@@ -53,6 +53,16 @@ export interface OnlineInfo {
   admin: AdminApi | null;
   /** nur mit Konto (Imperien ohne Konto haben keine Kontoverwaltung) */
   account: AccountApi | null;
+  /** Berichtsarchiv des Servers (Phase 66) */
+  reports: ReportsApi;
+}
+
+/** Ältere eigene Kampf- und Spionageberichte vom Server nachladen. */
+export interface ReportsApi {
+  /** letzte Antwort */
+  last: ReportsPage | null;
+  /** Fragt Berichte mit kleinerer Ereignis-ID an; liefert die Anfrage-Nummer oder null ohne Verbindung. */
+  query: (beforeEventId?: number) => number | null;
 }
 
 /** Kontoverwaltung; die Ergebnisse kommen asynchron vom Server. */

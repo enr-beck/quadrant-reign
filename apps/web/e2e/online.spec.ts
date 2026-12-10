@@ -88,6 +88,20 @@ test('Online: Server nicht erreichbar', async ({ page }) => {
   await expect(page.getByRole('alert')).toHaveText('Server nicht erreichbar');
 });
 
+test('Online: ältere Berichte aus dem Archiv des Servers laden (Phase 66)', async ({ browser }) => {
+  const page = await joinOnline(browser, 'Archivar', 'Nyxari');
+  await openTab(page, 'Berichte');
+  await expect(page.getByText('Kampf- und Spionageberichte bewahrt der Server im Archiv auf')).toBeVisible();
+  await page.getByRole('button', { name: 'Ältere Berichte laden' }).click();
+  // Neues Imperium: nichts Älteres im Archiv
+  await expect(page.getByRole('status').filter({ hasText: 'Keine älteren Kampf- und Spionageberichte im Archiv.' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Ältere Berichte laden' })).toHaveCount(0);
+  // Im Filter „Wirtschaft“ gibt es kein Archiv
+  await page.getByRole('button', { name: 'Wirtschaft' }).click();
+  await expect(page.getByText('Keine älteren Kampf- und Spionageberichte im Archiv.')).toHaveCount(0);
+  await page.context().close();
+});
+
 test('Online: auf Englisch spielen', async ({ browser }) => {
   const context = await browser.newContext({ locale: 'en-US' });
   const page = await context.newPage();
