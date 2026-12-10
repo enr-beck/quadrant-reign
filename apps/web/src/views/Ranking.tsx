@@ -1,4 +1,5 @@
 import { getRanking, isNewbieProtected } from '@quadrant-reign/game-core';
+import { Emblem } from '../components/Emblem';
 import { EmpireTreemap } from '../components/EmpireTreemap';
 import { QuadrantCell } from '../components/QuadrantCell';
 import { Num, Panel } from '../components/ui';
@@ -41,7 +42,7 @@ export function Ranking({ game }: { game: GameApi }) {
                 <tr key={e.id} className={isOwn ? 'highlight' : undefined} aria-current={isOwn ? 'true' : undefined}>
                   <td className="num rank">{fmt(rank)}.</td>
                   <td>
-                    {e.name}
+                    <Emblem emblem={e.emblem} size={24} /> {e.name}
                     {isOwn && <span className="tag">{t.you}</span>}
                     {e.isAI && <span className="tag">{t.ai}</span>}
                   </td>

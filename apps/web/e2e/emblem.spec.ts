@@ -1,0 +1,47 @@
+import { expect, test } from './test';
+import { openTab, resetStorage } from './nav';
+
+/** Phase 67: Wappen im Startbildschirm gestalten und in der Rangliste sehen. */
+test('Wappen gestalten, würfeln und in der Rangliste sehen', async ({ page }, info) => {
+  await resetStorage(page);
+  const editor = page.getByRole('group', { name: 'Wappen' });
+  await expect(editor).toBeVisible();
+  await expect(editor.getByRole('img', { name: 'Wappen' })).toBeVisible();
+
+  // Form, Muster und Symbol wählen
+  await editor.getByRole('button', { name: 'Sechseck', exact: true }).click();
+  await editor.getByRole('button', { name: 'Kreuz', exact: true }).click();
+  await editor.getByRole('button', { name: 'Krone', exact: true }).click();
+  await expect(editor.getByRole('button', { name: 'Sechseck', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(editor.getByRole('button', { name: 'Krone', exact: true })).toHaveAttribute('aria-pressed', 'true');
+
+  // Feldfarbe Rot: Symbol und Muster in Rot sind dann nicht wählbar
+  await editor.getByRole('button', { name: 'Feldfarbe: Rot' }).click();
+  await expect(editor.getByRole('button', { name: 'Symbolfarbe: Rot' })).toBeDisabled();
+  await expect(editor.getByRole('button', { name: 'Musterfarbe: Rot' })).toBeDisabled();
+  await editor.getByRole('button', { name: 'Symbolfarbe: Gold' }).click();
+  await page.screenshot({ path: `e2e-screenshots/emblem-editor-${info.project.name}.png`, fullPage: true });
+
+  // Würfeln ändert etwas (mehrere Versuche, falls zufällig dieselbe Form kommt)
+  const before = await editor.getByRole('img', { name: 'Wappen' }).innerHTML();
+  let changed = false;
+  for (let i = 0; i < 5 && !changed; i++) {
+    await editor.getByRole('button', { name: '🎲 Zufall' }).click();
+    changed = (await editor.getByRole('img', { name: 'Wappen' }).innerHTML()) !== before;
+  }
+  expect(changed).toBe(true);
+  const chosen = (await editor.getByRole('img', { name: 'Wappen' }).innerHTML()).replace(/id="[^"]*"|url\(#[^)]*\)/g, '');
+
+  await page.getByPlaceholder('zufällig').fill('7');
+  await page.getByRole('button', { name: 'Spiel starten' }).click();
+  await expect(page.getByRole('button', { name: /Nächster Tick/ })).toBeVisible();
+
+  await openTab(page, 'Rangliste');
+  const own = page.locator('tr[aria-current="true"]');
+  await expect(own.locator('svg.emblem')).toHaveCount(1);
+  // Gleiches Bild wie im Editor (ohne die zufälligen IDs des Ausschnitts)
+  const shown = (await own.locator('svg.emblem').innerHTML()).replace(/id="[^"]*"|url\(#[^)]*\)/g, '');
+  expect(shown).toBe(chosen);
+  // Auch die KI-Imperien haben Wappen
+  expect(await page.locator('tbody tr svg.emblem').count()).toBeGreaterThan(1);
+});

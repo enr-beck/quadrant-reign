@@ -26,11 +26,10 @@ Imperien sind nur über Name und Rasse erkennbar. Jedes Imperium soll ein kleine
 - [x] Migration 22 → 23 (vorhandenes gültiges Wappen bleibt, sonst aus der ID)
 - [x] Unit-Tests `game-core/test/emblem.test.ts` (Gültigkeit, Zufall, Erstellung, Sicht, keine Änderungsaktion im Protokoll, Migration)
 - [x] Protokoll/Server: `JOIN` mit optionalem `emblem` (`parseClientMessage` prüft die Struktur mit `parseEmblem`, falsche Struktur → ungültige Nachricht); `Room.createEmpire`/`join`/`joinAccount` prüfen mit `isValidEmblem` (Fehlercode `INVALID_EMBLEM`, Texte in `de.ts`/`en.ts`) und geben es an `addEmpire` weiter; ohne Wappen Zufallswappen; beim Wiederverbinden wird ein mitgeschicktes Wappen ignoriert. Tests in `room.test.ts` und `protocol.test.ts`.
-  - Für das Web: `useOnlineGame`/Beitritt muss das gewählte Wappen im `JOIN` mitschicken.
-- [ ] Web: SVG-Komponente `Emblem` (5 Formen, 7 Muster per `clipPath`, 12 eigene Symbole im Stil von `Icon.tsx`; Größen 16/24/64), Palette, Namen der Elemente in `de.ts`/`en.ts`
-- [ ] Web: Editor im Startbildschirm (`NewGame.tsx`, auch Online-Beitritt): Vorschau, Wähler (Kacheln ≥ 40 px), Farbfelder, „🎲 Zufall“ (Würfeln im Web darf `Math.random` nutzen), Einzelspiel übergibt `emblem` an `createInitialState`
-- [ ] Web: Anzeige in Kopfzeile, Rangliste, Berichten, Archiv/Aufklärung, Chat, Galaxie, Zielwahl
-- [ ] Browser-Tests (Erstellen mit Zufall und Anpassung, Anzeige) inkl. `mobile.spec.ts`; Screenshots aller Formen hell/dunkel prüfen
+- [x] Web: SVG-Komponente `Emblem` (5 Formen, 7 Muster per `clipPath`, 12 eigene Symbole im Stil von `Icon.tsx`; Größen 16/24/64), Palette, Namen der Elemente in `de.ts`/`en.ts`
+- [x] Web: Editor im Startbildschirm (`NewGame.tsx`, auch Online-Beitritt): Vorschau, Wähler (Kacheln ≥ 40 px), Farbfelder, „🎲 Zufall“ (Würfeln im Web darf `Math.random` nutzen), Einzelspiel übergibt `emblem` an `createInitialState`
+- [ ] Web: Anzeige – ✅ Rangliste; offen: Berichte, Archiv/Aufklärung, Chat, Galaxie, Zielwahl (eigener Name steht nicht in der Kopfzeile; ggf. Kommandozentrale)
+- [ ] Browser-Tests: ✅ `e2e/emblem.spec.ts` (Gestalten, Farbsperre, Würfeln, gleiches Bild in der Rangliste); ✅ `mobile.spec.ts` „Startbildschirm passt“ deckt den Editor mit ab (mobile/iphone grün); offen: Online-Beitritt mit Wappen in `online.spec.ts`, Screenshots aller Formen im hellen Theme
 - [ ] Hilfe/Anleitung kurz ergänzen
 - [ ] Version 0.67.0, CHANGELOG, Neuigkeiten (`/release`)
 
@@ -38,6 +37,7 @@ Imperien sind nur über Name und Rasse erkennbar. Jedes Imperium soll ein kleine
 - 2026-12-10: Phase angelegt. game-core-Teil umgesetzt (Daten, Aktion, Migration, Tests). Typecheck grün; Unit-Tests grün (game-core 685, Server 185, Web 296). Server und Web nutzen bisher nur die automatisch vergebenen Wappen; noch keine Anzeige.
 - 2026-12-10: Auf Wunsch des Users kein Ändern im Match: `SET_EMBLEM`, Abklingzeit, `emblemChangedTick` und die Gründe `INVALID_EMBLEM`/`EMBLEM_COOLDOWN` entfernt. Typecheck grün; Unit-Tests grün (game-core 681, Server 185, Web 296).
 - 2026-12-11: Online-Beitritt mit Wappen (Protokoll und Server). Typecheck grün; Unit-Tests grün (game-core 682, Server 186, Web 296). Nächster Schritt: Web (SVG-Komponente, Editor, Anzeige).
+- 2026-12-11: Web: `components/Emblem.tsx` (Palette, 5 Formen, 7 Muster, 12 Symbole), `components/EmblemEditor.tsx` im Startbildschirm (Einzelspiel und Online), Wappen wird an `createInitialState` bzw. im `JOIN` übergeben, Anzeige in der Rangliste. Typecheck, Unit-Tests, Web-Build grün; E2E `emblem.spec.ts` (chromium) und `mobile.spec.ts` Startbildschirm/Rangliste (mobile, iphone) grün. Screenshot geprüft.
 
 ## Offene Punkte
 - Hinweis: Auf `master` sind Spielstand- und Protokollversion schon erhöht; vor dem Tag 0.67.0 müssen Server und Web fertig sein.

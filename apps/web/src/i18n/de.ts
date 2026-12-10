@@ -611,6 +611,21 @@ export const de = {
     dismiss: 'Hinweis schließen',
   },
 
+  emblem: {
+    title: 'Wappen',
+    random: '🎲 Zufall',
+    hint: 'Das Wappen gilt für die ganze Partie und lässt sich danach nicht mehr ändern.',
+    shape: 'Form',
+    pattern: 'Muster',
+    symbol: 'Symbol',
+    fieldColor: 'Feldfarbe',
+    patternColor: 'Musterfarbe',
+    symbolColor: 'Symbolfarbe',
+    shapes: ['Schild', 'Kreis', 'Sechseck', 'Raute', 'Banner'],
+    patterns: ['Einfarbig', 'Waagerecht geteilt', 'Senkrecht geteilt', 'Schräg geteilt', 'Kreuz', 'Sparren', 'Ring'],
+    symbols: ['Planet', 'Stern', 'Komet', 'Ringplanet', 'Flügel', 'Krone', 'Auge', 'Klaue', 'Zahnrad', 'Blitz', 'Mond', 'Asteroid'],
+    colors: ['Rot', 'Orange', 'Gold', 'Hellgrün', 'Dunkelgrün', 'Türkis', 'Himmelblau', 'Marineblau', 'Violett', 'Magenta', 'Weiß', 'Schwarz'],
+  },
   newGame: {
     tagline: 'Ein tick-basiertes Weltraum-Strategiespiel',
     intro: {

@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
-import { PASSWORD_MAX_LENGTH, RACE_IDS, USERNAME_MAX_LENGTH, type RaceId } from '@quadrant-reign/game-core';
+import { PASSWORD_MAX_LENGTH, RACE_IDS, USERNAME_MAX_LENGTH, type Emblem, type RaceId } from '@quadrant-reign/game-core';
+import { EmblemEditor, randomEmblem } from '../components/EmblemEditor';
 import type { OnlineError, OnlinePhase, OnlineRecord, JoinRequest } from '../game/online';
 import type { LoadResult } from '../game/persistence';
 import { cycleRaces, MAX_OPPONENTS, MIN_OPPONENTS, OPPONENT_RACE_MODES, type NewGameOptions, type OpponentRaceMode } from '../game/setup';
@@ -23,7 +24,7 @@ export interface OnlineJoinProps {
   onResume: () => void;
   onForget: () => void;
   onLogout: () => void;
-  onCreateEmpire: (name: string, race: RaceId) => void;
+  onCreateEmpire: (name: string, race: RaceId, emblem: Emblem) => void;
   onLinkEmpire: () => void;
 }
 
@@ -66,6 +67,7 @@ function OnlineStart({ online }: { online: OnlineJoinProps }) {
   const [serverUrl, setServerUrl] = useState(online.defaultUrl);
   const [empireName, setEmpireName] = useState('');
   const [race, setRace] = useState<RaceId>('terran');
+  const [emblem, setEmblem] = useState<Emblem>(randomEmblem);
   const connecting = online.phase === 'connecting' || online.phase === 'reconnecting';
   const saved = online.savedRecord;
 
@@ -97,7 +99,7 @@ function OnlineStart({ online }: { online: OnlineJoinProps }) {
         <form
           onSubmit={(ev) => {
             ev.preventDefault();
-            online.onCreateEmpire(empireName.trim() || t.defaultName, race);
+            online.onCreateEmpire(empireName.trim() || t.defaultName, race, emblem);
           }}
         >
           <p className="dim">{t.noEmpireYet}</p>
@@ -106,6 +108,7 @@ function OnlineStart({ online }: { online: OnlineJoinProps }) {
             <input value={empireName} placeholder={t.defaultName} maxLength={40} onChange={(e) => setEmpireName(e.target.value)} />
           </label>
           <RacePicker race={race} onChange={setRace} />
+          <EmblemEditor value={emblem} onChange={setEmblem} />
           <button className="primary big" type="submit">
             {t.createEmpire}
           </button>
@@ -224,6 +227,7 @@ export function NewGame({
   const [mode, setMode] = useState<Mode>(startOnline || online.savedRecord || online.phase !== 'idle' ? 'online' : 'local');
   const [playerName, setPlayerName] = useState('');
   const [race, setRace] = useState<RaceId>('terran');
+  const [emblem, setEmblem] = useState<Emblem>(randomEmblem);
   const [opponents, setOpponents] = useState(3);
   const [raceMode, setRaceMode] = useState<OpponentRaceMode>('cycle');
   /** Gewählte Rassen je Gegner (nur bei „Selbst wählen“); ungesetzte Plätze reihum */
@@ -288,6 +292,7 @@ export function NewGame({
             onStart({
               playerName: playerName.trim() || t.defaultName,
               race,
+              emblem,
               opponents,
               raceMode,
               opponentRaces: raceMode === 'custom' ? shownRaces : undefined,
@@ -301,6 +306,7 @@ export function NewGame({
             <input value={playerName} placeholder={t.defaultName} maxLength={40} onChange={(e) => setPlayerName(e.target.value)} />
           </label>
           <RacePicker race={race} onChange={setRace} />
+          <EmblemEditor value={emblem} onChange={setEmblem} />
           <div className="row">
             <label className="field">
               <span>{t.opponents}</span>

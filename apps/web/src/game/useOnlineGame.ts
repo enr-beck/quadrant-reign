@@ -11,6 +11,7 @@ import {
   type PlayerAction,
   type RaceId,
   type ValidationResult,
+  type Emblem,
 } from '@quadrant-reign/game-core';
 import { downloadJson } from './download';
 import { FEEDBACK_TIMEOUT_MS, feedbackMessage, type FeedbackDraft, type FeedbackOutcome } from './feedback';
@@ -46,7 +47,7 @@ export interface OnlineController {
   /** Mit gespeichertem Zugang wieder verbinden (Sitzung, sonst Token) */
   resume: () => void;
   /** Angemeldet ohne Imperium: neues gründen */
-  createEmpire: (name: string, race: RaceId) => void;
+  createEmpire: (name: string, race: RaceId, emblem: Emblem) => void;
   /** Angemeldet ohne Imperium: das im Browser gespeicherte Imperium ohne Konto übernehmen */
   linkEmpire: () => void;
   /** Verbindung trennen; der Zugang bleibt zum Fortsetzen gespeichert */
@@ -210,8 +211,8 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
     else if (record?.token) join({ url: record.url, token: record.token });
   }, [join]);
 
-  const createEmpire = useCallback((name: string, race: RaceId) => {
-    send(socketRef.current, joinMessage({ name, race }));
+  const createEmpire = useCallback((name: string, race: RaceId, emblem: Emblem) => {
+    send(socketRef.current, joinMessage({ name, race, emblem }));
   }, []);
 
   const linkEmpire = useCallback(() => {

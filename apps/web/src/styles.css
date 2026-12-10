@@ -272,6 +272,17 @@ button.info-button { min-width: 40px; min-height: 40px; padding: 0 0.3rem; verti
 .race ul { margin: 0.3rem 0 0; padding-left: 1rem; font-size: 0.85rem; }
 .race li.drawback { color: var(--bad); }
 .race li.planned, .race-guide .planned { color: var(--dim); font-style: italic; }
+/* Imperiums-Wappen (Phase 67): Palette sind Spielerdaten im SVG, Rand und Auswahl in Themefarben */
+.emblem { display: inline-block; vertical-align: middle; flex: none; }
+.emblem-outline { fill: none; stroke: var(--dim); stroke-width: 1.5; }
+.emblem-editor { display: flex; flex-direction: column; gap: 0.5rem; border: 1px solid var(--line); border-radius: 4px; padding: 0.8rem; margin: 0; min-width: 0; }
+.emblem-preview { display: flex; align-items: center; gap: 1rem; }
+.emblem-row { display: flex; flex-direction: column; gap: 0.25rem; }
+.emblem-tiles, .emblem-swatches { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.emblem-tile { min-width: 44px; min-height: 44px; padding: 4px; display: inline-flex; align-items: center; justify-content: center; }
+.emblem-swatch { width: 40px; height: 40px; min-width: 40px; padding: 0; border: 2px solid var(--line); border-radius: 4px; }
+.emblem-tile.selected, .emblem-swatch.selected { border-color: var(--accent); box-shadow: 0 0 8px var(--glow-soft); }
+.emblem-swatch:disabled { opacity: 0.2; cursor: not-allowed; }
 .race:has(input:focus-visible) { outline: 1px solid var(--accent); }
 
 /* Online-Modus */

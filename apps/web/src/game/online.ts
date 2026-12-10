@@ -24,6 +24,7 @@ import {
   type RaceId,
   type ServerMessage,
   type ValidationResult,
+  type Emblem,
 } from '@quadrant-reign/game-core';
 import { keepJoinedRooms, mergeChat } from './chat';
 import type { StorageLike } from './persistence';
@@ -410,9 +411,9 @@ export function openingMessage(state: OnlineState): ClientMessage | null {
 }
 
 /** Beitritt: Imperium des Kontos übernehmen (ohne Angaben), neues gründen (Name, Rasse) oder per Token. */
-export function joinMessage(what: { token: string } | { name: string; race: RaceId } | Record<string, never>): ClientMessage {
+export function joinMessage(what: { token: string } | { name: string; race: RaceId; emblem?: Emblem } | Record<string, never>): ClientMessage {
   if ('token' in what) return { type: 'JOIN', protocol: PROTOCOL_VERSION, name: '', race: 'terran', token: what.token };
-  if ('name' in what) return { type: 'JOIN', protocol: PROTOCOL_VERSION, name: what.name, race: what.race };
+  if ('name' in what) return { type: 'JOIN', protocol: PROTOCOL_VERSION, name: what.name, race: what.race, ...(what.emblem ? { emblem: what.emblem } : {}) };
   return { type: 'JOIN', protocol: PROTOCOL_VERSION, name: '', race: 'terran' };
 }
 

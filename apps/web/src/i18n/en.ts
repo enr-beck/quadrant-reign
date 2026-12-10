@@ -565,6 +565,21 @@ export const en: Messages = {
     dismiss: 'Dismiss notice',
   },
 
+  emblem: {
+    title: 'Emblem',
+    random: '🎲 Random',
+    hint: 'The emblem applies to the whole match and cannot be changed afterwards.',
+    shape: 'Shape',
+    pattern: 'Pattern',
+    symbol: 'Symbol',
+    fieldColor: 'Field color',
+    patternColor: 'Pattern color',
+    symbolColor: 'Symbol color',
+    shapes: ['Shield', 'Circle', 'Hexagon', 'Diamond', 'Banner'],
+    patterns: ['Plain', 'Split horizontally', 'Split vertically', 'Split diagonally', 'Cross', 'Chevron', 'Ring'],
+    symbols: ['Planet', 'Star', 'Comet', 'Ringed planet', 'Wings', 'Crown', 'Eye', 'Claw', 'Gear', 'Lightning', 'Moon', 'Asteroid'],
+    colors: ['Red', 'Orange', 'Gold', 'Light green', 'Dark green', 'Turquoise', 'Sky blue', 'Navy', 'Violet', 'Magenta', 'White', 'Black'],
+  },
   newGame: {
     tagline: 'A tick-based space strategy game',
     intro: {

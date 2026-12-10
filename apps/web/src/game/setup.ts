@@ -8,6 +8,8 @@ import {
   SINGLE_PLAYER_MIN_OPPONENTS,
   type PlayerSetup,
   type RaceId,
+  isValidEmblem,
+  type Emblem,
 } from '@quadrant-reign/game-core';
 import type { Session } from './persistence';
 
@@ -21,6 +23,8 @@ export const OPPONENT_RACE_MODES: readonly OpponentRaceMode[] = ['cycle', 'rando
 export interface NewGameOptions {
   playerName: string;
   race: RaceId;
+  /** Gewähltes Wappen des Spielers (Phase 67); ohne Angabe vergibt der Kern eines */
+  emblem?: Emblem;
   opponents: number;
   seed: number;
   /** Standard: reihum */
@@ -69,7 +73,9 @@ const ROMAN = ['', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
  * ist die Liste aufgebraucht, beginnt sie mit römischer Zählung von vorn („Sylvaris II“).
  */
 export function buildPlayers(options: NewGameOptions): PlayerSetup[] {
-  const players: PlayerSetup[] = [{ name: options.playerName.trim(), race: options.race, isAI: false }];
+  const players: PlayerSetup[] = [
+    { name: options.playerName.trim(), race: options.race, isAI: false, ...(options.emblem && isValidEmblem(options.emblem) ? { emblem: options.emblem } : {}) },
+  ];
   const usedPerRace: Partial<Record<RaceId, number>> = {};
   for (const race of opponentRaces(options)) {
     const n = usedPerRace[race] ?? 0;
