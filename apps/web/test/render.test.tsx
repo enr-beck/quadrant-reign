@@ -847,7 +847,7 @@ describe('Phase 28: Rückkehr und Feedback', () => {
   it('Feedback-Knopf: geschlossener Dialog', () => {
     const context = () => ({ version: '0.28.0', mode: 'single' as const, language: 'de', tick: 3, race: 'lumen' as const, view: 'market', screen: 'wide' as const });
     const html = renderToStaticMarkup(<FeedbackButton context={context} send={async () => ({ ok: true })} serverUrl="ws://localhost:8787" />);
-    expect(html).toContain('class="feedback-open"');
+    expect(html).toMatch(/class="feedback-open[ "]/);
     // Inhalt erst nach dem Öffnen (prüft der Browser-Test)
     expect(html).toContain('<dialog class="feedback-dialog" aria-labelledby="feedback-title"></dialog>');
   });

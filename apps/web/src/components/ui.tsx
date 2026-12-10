@@ -3,6 +3,7 @@ import { getMaxCount, type CountedAction, type PlayerAction, type Resources } fr
 import type { GameApi } from '../game/useGame';
 import { reasonText } from '../game/text';
 import { useI18n } from '../i18n/I18nContext';
+import { Amount } from './Icon';
 
 export function Panel({ title, children, aside, wide }: { title: string; children: ReactNode; aside?: ReactNode; wide?: boolean }) {
   return (
@@ -173,12 +174,12 @@ export function Cost({ cost, available }: { cost: Resources; available: Resource
   return (
     <span className="cost">
       <span className={cost.credits > available.credits ? 'short' : undefined}>
-        <Num value={cost.credits} /> {m.common.creditsShort}
+        <Amount resource="credits" value={cost.credits} />
       </span>
       {cost.titanium > 0 && (
         <span className={cost.titanium > available.titanium ? 'short' : undefined}>
           {' '}
-          · <Num value={cost.titanium} /> {m.common.titaniumShort}
+          · <Amount resource="titanium" value={cost.titanium} />
         </span>
       )}
     </span>

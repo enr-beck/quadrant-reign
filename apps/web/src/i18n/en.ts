@@ -1413,6 +1413,14 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.63.3': {
+        title: 'Icons instead of labels',
+        items: [
+          changed('The status bar shows icons instead of labels (tick, credits, titanium, quadrants, capacity, protection); the name appears on hover.'),
+          changed('Costs and rewards use resource icons instead of “Cr” and “Ti”; shipyard, galaxy and combat calculator show icons for attack, defense, espionage and build time.'),
+          changed('The menu groups, Feedback and Menu have icons. On smartphones they appear as icons only in a single row, leaving more room for the game.'),
+        ],
+      },
       '0.63.2': {
         title: 'Chat dates, your own tones and new themes',
         items: [

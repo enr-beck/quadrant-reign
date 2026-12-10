@@ -106,14 +106,24 @@ input.num.wide { width: 10rem; }
 p.market-preview { padding-left: 0; }
 input:focus, select:focus, button:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
 
+/* Icons (0.63.3): Strich in Textfarbe, Größe folgt der Schrift */
+.qr-icon { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -0.2em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.icon-glyph { display: inline-flex; align-items: center; }
+.icon-text { display: inline-flex; align-items: center; gap: 0.35em; }
+.amount { white-space: nowrap; }
+.amount .icon-glyph { color: var(--dim); }
+.short .amount .icon-glyph { color: inherit; }
+th .icon-glyph { font-size: 1rem; vertical-align: middle; }
+
 /* Layout */
 .app { max-width: 1280px; margin: 0 auto; padding: 0 1rem 2rem; }
 .top { display: flex; align-items: center; gap: 1.5rem; padding: 0.75rem 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
 .statusbar { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; flex: 1; }
-.stat { display: flex; flex-direction: column; min-width: 6rem; }
-.stat .label { font-size: 0.7rem; text-transform: uppercase; color: var(--dim); letter-spacing: 0.08em; }
-.stat .value { font-size: 1.05rem; color: var(--accent-strong); }
-.stat .delta { font-size: 0.75rem; color: var(--good); }
+/* Wert mit Icon links daneben (0.63.3); Zuwachs bzw. Zusatz darunter */
+.stat { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.4rem; align-items: center; min-width: 6rem; }
+.stat .label { grid-row: 1; font-size: 1.05rem; line-height: 1; color: var(--dim); display: inline-flex; }
+.stat .value { grid-column: 2; font-size: 1.05rem; color: var(--accent-strong); }
+.stat .delta { grid-column: 2; font-size: 0.75rem; color: var(--good); }
 .controls { margin-left: auto; display: flex; gap: 0.5rem; align-items: center; }
 .autotick { display: flex; gap: 0.35rem; align-items: center; color: var(--dim); }
 
@@ -397,7 +407,6 @@ table.hostile-log td { vertical-align: top; }
   .top .logo { text-align: center; }
   .statusbar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem 0.75rem; }
   .stat { min-width: 0; }
-  .stat .label { letter-spacing: 0.03em; }
   .stat .value { font-size: 0.95rem; }
   .controls { grid-column: 1 / -1; margin-left: 0; flex-wrap: wrap; }
 
@@ -405,6 +414,12 @@ table.hostile-log td { vertical-align: top; }
   .tabs { row-gap: 0.4rem; }
   .tab-groups { display: contents; }
   .tab-groups button { flex: 1 1 auto; }
+  /* Gruppen, Feedback und Menü nur als Icon in einer Zeile (0.63.3); Name bleibt als unsichtbarer Text */
+  .nav-icon-button { min-width: 44px; min-height: 44px; padding: 0.35rem 0.5rem; display: inline-flex; align-items: center; justify-content: center; position: relative; }
+  .nav-icon-button .qr-icon { width: 1.4rem; height: 1.4rem; vertical-align: 0; }
+  /* Zähler und „neu“ als kleines Schild oben rechts im Knopf, damit alle Knöpfe in eine Zeile passen */
+  .nav-icon-button .badge { position: absolute; top: 1px; right: 1px; margin: 0; font-size: 0.55rem; padding: 0 0.2rem; line-height: 1.4; }
+  .nav-icon-button .nav-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
   .tab-tools { flex: 1 1 auto; justify-content: flex-end; }
   .tab-list { flex-wrap: nowrap; overflow-x: auto; width: 100%; padding-bottom: 2px; }
   .app-menu-panel { min-width: min(16rem, calc(100vw - 1.2rem)); max-width: calc(100vw - 1.2rem); }

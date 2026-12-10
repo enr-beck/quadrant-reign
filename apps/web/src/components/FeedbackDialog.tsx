@@ -3,6 +3,7 @@ import { FEEDBACK_KINDS, FEEDBACK_MAX_LENGTH, normalizeFeedbackText, type Feedba
 import type { FeedbackDraft, FeedbackOutcome } from '../game/feedback';
 import { codeText } from '../game/text';
 import { useI18n } from '../i18n/I18nContext';
+import { IconText } from './Icon';
 
 type Status = { kind: 'idle' } | { kind: 'sending' } | { kind: 'sent' } | { kind: 'failed'; text: string };
 
@@ -58,8 +59,8 @@ export function FeedbackButton({ context, send, serverUrl }: FeedbackProps) {
   const c = snapshot;
   return (
     <>
-      <button type="button" className="feedback-open" onClick={show}>
-        {t.open}
+      <button type="button" className="feedback-open nav-icon-button" title={t.open} onClick={show}>
+        <IconText name="feedback" textClass="nav-label">{t.open}</IconText>
       </button>
       <dialog ref={dialogRef} className="feedback-dialog" aria-labelledby="feedback-title" onClose={() => setOpen(false)}>
         {open && c && (

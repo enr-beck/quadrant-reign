@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppMenu } from './components/AppMenu';
+import { IconText, type IconName } from './components/Icon';
 import { AwayPanel } from './components/AwayPanel';
 import { FeedbackButton } from './components/FeedbackDialog';
 import { HostileNotice } from './components/HostileNotice';
@@ -41,6 +42,9 @@ import { InfoPage } from './views/InfoPage';
 import { Reports } from './views/Reports';
 import { Research } from './views/Research';
 import { Shipyard } from './views/Shipyard';
+
+/** Icons der Menügruppen (0.63.3); auf dem Smartphone stehen nur die Icons, der Name bleibt zugänglich. */
+const GROUP_ICONS: Record<TabGroupId, IconName> = { empire: 'empire', military: 'military', trade: 'trade', community: 'community', info: 'info' };
 
 // Eigener Chunk: Die Anleitung lädt erst, wenn sie jemand öffnet
 const Gameplay = lazy(() => import('./views/Gameplay'));
@@ -337,11 +341,12 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
             {groups.map((g) => (
               <button
                 key={g.id}
-                className={g.id === currentGroup ? 'active' : undefined}
+                className={g.id === currentGroup ? 'nav-icon-button active' : 'nav-icon-button'}
+                title={m.app.groups[g.id]}
                 aria-pressed={g.id === currentGroup}
                 onClick={() => navigate(lastTab[g.id] && g.tabs.includes(lastTab[g.id]!) ? lastTab[g.id]! : g.tabs[0]!)}
               >
-                {m.app.groups[g.id]}
+                <IconText name={GROUP_ICONS[g.id]} textClass="nav-label">{m.app.groups[g.id]}</IconText>
                 {groupBadges(g.id)}
               </button>
             ))}

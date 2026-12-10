@@ -4,6 +4,16 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.63.3] - 2026-12-10
+
+### Changed
+- **Icons instead of text, step 1** (backlog “Icons und Grafiken statt Textwüste”, priority 1 of the inventory): own stroke icons as inline SVG (`components/Icon.tsx`, 24 px grid, `currentColor`, so every theme colours them). Icons with a name keep it as visually hidden text (screen readers, tests) plus a `title` hint; names come from `de.ts`/`en.ts`.
+  - Status bar: icon next to each value instead of the label line above it. On a 360 px phone the header (status bar and navigation) shrinks from 348 to 257 px.
+  - Costs (`Cost`) and quest rewards show the number with a credits/titanium icon instead of “Cr”/“Ti” (new `Amount`); the command centre's resource rows get icons too.
+  - Navigation: menu groups, Feedback and Menu get icons; on screens up to 720 px they are icon-only buttons (44 px) in one row, badges sit as a small tag in the button corner.
+  - Column headers for attack, defense, spy attack, spy defense and build time in shipyard, galaxy and combat calculator are icons; `data-label` in the mobile card view stays text.
+- New browser tests for the icons (desktop) and the single-row navigation (360/412 px).
+
 ## [0.63.2] - 2026-12-09
 
 ### Added

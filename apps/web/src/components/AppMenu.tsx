@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useI18n } from '../i18n/I18nContext';
+import { IconText } from './Icon';
 
 /**
  * Menü rechts in der Navigation: Sprache, Theme, Konto/Admin und Partie verlassen bzw. neues Spiel.
@@ -29,8 +30,8 @@ export function AppMenu({ badge, children }: { badge?: ReactNode; children: (clo
 
   return (
     <div className="app-menu" ref={ref}>
-      <button type="button" className={open ? 'active' : undefined} aria-expanded={open} aria-controls={panelId} onClick={() => setOpen((o) => !o)}>
-        {m.app.menu}
+      <button type="button" className={open ? 'nav-icon-button active' : 'nav-icon-button'} title={m.app.menu} aria-expanded={open} aria-controls={panelId} onClick={() => setOpen((o) => !o)}>
+        <IconText name="menu" textClass="nav-label">{m.app.menu}</IconText>
         {badge}
       </button>
       {open && (

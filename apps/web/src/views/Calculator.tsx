@@ -22,6 +22,7 @@ import {
   type ShipTypeId,
   type SiegeStatus,
 } from '@quadrant-reign/game-core';
+import { Icon } from '../components/Icon';
 import { NumberInput, Panel } from '../components/ui';
 import { attackSub, setAttackDraft } from '../game/attackDraft';
 import { reconReports } from '../game/intel';
@@ -285,7 +286,7 @@ export function Calculator({ game, navigate, sub }: { game: GameApi; navigate: N
           <thead>
             <tr>
               <th>{t.ship}</th>
-              <th className="num">{t.defenseValue}</th>
+              <th className="num"><Icon name="defense" label={t.defenseValue} /></th>
               <th>{t.count}</th>
             </tr>
           </thead>
@@ -352,7 +353,7 @@ export function Calculator({ game, navigate, sub }: { game: GameApi; navigate: N
           <thead>
             <tr>
               <th>{t.ship}</th>
-              <th className="num">{t.attackValue}</th>
+              <th className="num"><Icon name="attack" label={t.attackValue} /></th>
               <th className="num">{t.home}</th>
               <th>{t.send}</th>
               <th>{t.sureWin}</th>

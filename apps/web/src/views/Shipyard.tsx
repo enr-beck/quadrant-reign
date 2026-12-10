@@ -15,6 +15,7 @@ import {
 import { InProgress } from '../components/InProgress';
 import { QueuePanel } from '../components/QueuePanel';
 import { ActionButton, CountInput, Cost, InfoButton, Meter, Panel, ValueTip } from '../components/ui';
+import { Icon } from '../components/Icon';
 import type { GameApi } from '../game/useGame';
 import { reasonText } from '../game/text';
 import type { I18n } from '../i18n/i18n';
@@ -61,10 +62,10 @@ export function Shipyard({ game }: { game: GameApi }) {
           <tr>
             <th>{t.ship}</th>
             {stats.map((s) => (
-              <th key={s} className="num">{t[s]}</th>
+              <th key={s} className="num"><Icon name={s} label={t[s]} title={t.breakdown.stats[s]} /></th>
             ))}
             <th>{t.costEach}</th>
-            <th className="num">{t.buildTime}</th>
+            <th className="num"><Icon name="buildTime" label={t.buildTime} /></th>
             <th className="num">{t.home}</th>
             {kind === 'combat' && <th className="num">{t.away}</th>}
             <th className="num">{t.queued}</th>

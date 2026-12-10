@@ -1458,6 +1458,14 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.63.3': {
+        title: 'Icons statt Beschriftungen',
+        items: [
+          changed('Die Statusleiste zeigt Icons statt Beschriftungen (Tick, Credits, Titanium, Quadranten, Kapazität, Schutz); der Name erscheint beim Überfahren.'),
+          changed('Kosten und Belohnungen stehen mit Ressourcen-Icons statt „Cr“ und „Ti“; Werft, Galaxie und Kampfrechner zeigen Icons für Angriff, Verteidigung, Spionage und Bauzeit.'),
+          changed('Die Menügruppen, Feedback und Menü haben Icons. Auf dem Smartphone stehen sie nur als Icons in einer Zeile, so bleibt mehr Platz für das Spiel.'),
+        ],
+      },
       '0.63.2': {
         title: 'Chat-Datum, eigene Töne und neue Themes',
         items: [

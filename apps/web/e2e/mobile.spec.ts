@@ -135,6 +135,19 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-31-update.png` });
     });
 
+    test('Menügruppen, Feedback und Menü stehen als Icons in einer Zeile (0.63.3)', async ({ page }) => {
+      await startGame(page);
+      const names = ['Imperium', 'Militär', 'Handel', 'Gemeinschaft', 'Info', 'Feedback', 'Menü'];
+      const tops = await Promise.all(names.map(async (name) => (await group(page, name).boundingBox())!.y));
+      expect(new Set(tops.map((y) => Math.round(y))).size, tops.join(', ')).toBe(1);
+      // Statusleiste: Icon neben dem Wert, keine eigene Beschriftungszeile mehr
+      const stat = page.locator('.statusbar .stat').nth(1);
+      const [label, value] = await Promise.all([stat.locator('.label').boundingBox(), stat.locator('.value').boundingBox()]);
+      expect(label!.x + label!.width).toBeLessThanOrEqual(value!.x);
+      await expectMobileLayout(page, width, 'Icons in Statusleiste und Menü');
+      await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-63-icons.png` });
+    });
+
     test('Galaxie mit Racherecht passt auf den Bildschirm', async ({ page }) => {
       await loadSession(page, attackedSession().session);
       await openTab(page, 'Galaxie', 'tap');
