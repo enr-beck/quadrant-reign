@@ -1,4 +1,4 @@
-# Fast checks on every push to master: typecheck, unit tests, web build and the architecture rules from CLAUDE.md.
+# Fast checks on every push to master and on pull requests (e.g. Dependabot): typecheck, unit tests, web build and the architecture rules from CLAUDE.md.
 # Takes about two minutes, so errors show up long before a release tag. Manual run: gh workflow run ci.yml
 name: CI
 
@@ -13,6 +13,15 @@ on:
       - 'package-lock.json'
       - 'tsconfig*.json'
       - '.github/workflows/ci.yml'
+  pull_request:
+    paths:
+      - 'apps/**'
+      - 'packages/**'
+      - 'docs/gameplay*.md'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'tsconfig*.json'
+      - '.github/**'
   workflow_dispatch:
 
 permissions:

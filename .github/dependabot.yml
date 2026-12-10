@@ -1,0 +1,26 @@
+# Dependency updates as pull requests, checked by ci.yml (typecheck, unit tests, build).
+# Minor and patch updates are grouped into one PR per ecosystem; major updates come as separate PRs,
+# since they may need code changes. Merging to master then runs the E2E suite as usual.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      npm-minor-patch:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: deps
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']
+    commit-message:
+      prefix: ci

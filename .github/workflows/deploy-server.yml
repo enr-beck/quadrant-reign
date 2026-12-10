@@ -1,5 +1,6 @@
 # Deploys the game server to the Hetzner server when a minor version tag (v0.39.0, …) is pushed.
 # Patch tags (v0.39.1, …) only change the web interface and leave the server running.
+# Tags deploy only after a full green E2E run for the tagged commit (e2e-gate.yml).
 # Manual run: gh workflow run deploy-server.yml (deploys the chosen branch).
 #
 # Repository settings (Settings → Secrets and variables → Actions):
@@ -22,7 +23,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  e2e-gate:
+    uses: ./.github/workflows/e2e-gate.yml
+    permissions:
+      actions: read
+
   deploy:
+    needs: e2e-gate
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

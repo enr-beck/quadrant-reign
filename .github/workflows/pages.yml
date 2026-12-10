@@ -1,5 +1,6 @@
 # Builds the web interface and publishes it to GitHub Pages when a version tag (v0.13.0, …) is pushed.
 # Ordinary pushes to master do not deploy. Manual run: gh workflow run pages.yml (deploys the chosen branch).
+# Tags publish only after a full green E2E run for the tagged commit (e2e-gate.yml).
 # Repository variable VITE_GAME_SERVER_URL (e.g. wss://game.example.com) is the game server the web interface always connects to.
 name: Pages
 
@@ -18,6 +19,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  e2e-gate:
+    uses: ./.github/workflows/e2e-gate.yml
+    permissions:
+      actions: read
+
   build:
     runs-on: ubuntu-latest
     steps:
@@ -46,7 +52,7 @@ jobs:
           path: apps/web/dist
 
   deploy:
-    needs: build
+    needs: [build, e2e-gate]
     runs-on: ubuntu-latest
     environment:
       name: github-pages
