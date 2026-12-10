@@ -1,0 +1,66 @@
+# Fast checks on every push to master: typecheck, unit tests, web build and the architecture rules from CLAUDE.md.
+# Takes about two minutes, so errors show up long before a release tag. Manual run: gh workflow run ci.yml
+name: CI
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'apps/**'
+      - 'packages/**'
+      - 'docs/gameplay*.md'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'tsconfig*.json'
+      - '.github/workflows/ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  architecture:
+    name: Architecture rules
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: game-core stays a pure, deterministic simulation
+        run: |
+          fail=0
+          if grep -rnE 'Math\.random' packages/game-core/src; then
+            echo "::error::Math.random in game-core - use the seeded PRNG from GameState"; fail=1
+          fi
+          if grep -rnE '\b(window|document|localStorage|sessionStorage)\.' packages/game-core/src; then
+            echo "::error::DOM API in game-core"; fail=1
+          fi
+          if grep -rnE "from ['\"](react|react-dom|ws|node:[a-z/]+|fs|path|os|crypto|http|https)['\"]" packages/game-core/src; then
+            echo "::error::React, Node or network import in game-core"; fail=1
+          fi
+          exit $fail
+      - name: Colors only via theme variables
+        run: |
+          # Color values in declarations outside the :root block (hex, rgb(a), hsl(a)).
+          hits=$(awk '/^:root/{inroot=1} inroot&&/^\}/{inroot=0;next} !inroot && /:[^;{]*(#[0-9a-fA-F]{3,8}([^0-9a-zA-Z_-]|$)|rgba?\(|hsla?\()/ {print FILENAME":"FNR": "$0}' apps/web/src/*.css)
+          if [ -n "$hits" ]; then
+            echo "$hits"
+            echo "::error::Fixed color outside :root - add it to apps/web/src/theme/themes.ts for all themes"
+            exit 1
+          fi
+
+  checks:
+    name: Typecheck, unit tests, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build -w apps/web
