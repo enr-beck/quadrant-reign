@@ -308,7 +308,7 @@ Die Rangliste ordnet alle Imperien nach Punkten aus Quadranten, Einrichtungen un
 
 ![Berichte, gefiltert auf Kämpfe, mit geöffnetem Kampfbericht](screenshots/de/10-reports.png)
 
-Die Berichte sammeln alles, was deinem Imperium passiert ist. Filtere nach Kampf, Spionage oder Wirtschaft und öffne einen Kampf- oder Spionagebericht für die Einzelheiten. Ein Kampfbericht schlüsselt beide Kräfte in Schiffe, Grundverteidigung, Boni und Zufall auf und zeigt das Kräfteverhältnis und deine Verlustquote.
+Die Berichte sammeln alles, was deinem Imperium passiert ist. Filtere nach Kampf, Spionage oder Wirtschaft und öffne einen Kampf- oder Spionagebericht für die Einzelheiten. Ein Kampfbericht schlüsselt deine eigene Kraft in Schiffe, Planetare Bollwerke, Boni und Zufall auf und zeigt deine Verlustquote. Als Angreifer siehst du die Verteidigung des Ziels nur als grobe Einschätzung (etwa „knapp unterlegen“), genaue Werte liefert ein Aufklärungsbericht. Als Verteidiger siehst du die Angriffskraft und das genaue Kräfteverhältnis.
 
 ## Während du weg warst
 

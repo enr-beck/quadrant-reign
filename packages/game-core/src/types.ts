@@ -345,6 +345,11 @@ export interface Empire {
   revengeUntilByTarget: Partial<Record<EmpireId, number>>;
   /** Letzter erfolgreicher eigener Aufklärungsbericht je Ziel (Phase 63; Wissensstand, auch der KI) */
   knownIntel: Partial<Record<EmpireId, KnownIntel>>;
+  /**
+   * Nur KI (Phase 65): Mindestverteidigung je Ziel aus dem letzten verlorenen Angriff (ohne Glück), mit Tick; fehlt bei
+   * älteren Spielständen und bei Spielern.
+   */
+  aiDefenseFloors?: Partial<Record<EmpireId, AiDefenseFloor>>;
   /** In diesem Tick bereits verbrauchte Spionageaktionen */
   /** Vorrat an Spionageaktionen (Phase 52, Bruchteile möglich); jede Mission verbraucht eine ganze Aktion */
   spyActions: number;
@@ -631,11 +636,23 @@ interface EventBase {
  */
 export type SiegeStatus = 'white' | 'yellow' | 'red';
 
+/** Mindestverteidigung eines Ziels, die eine KI aus einem verlorenen Angriff kennt (Phase 65). */
+export interface AiDefenseFloor {
+  tick: number;
+  defense: number;
+}
+
+/** Grobe Einschätzung des Kräfteverhältnisses Angriff ÷ Verteidigung im Bericht des Angreifers (Phase 65). */
+export type CombatForceTier = 'farInferior' | 'inferior' | 'slightlyInferior' | 'slightlySuperior' | 'superior' | 'farSuperior';
+
 export interface CombatReport {
   attackerId: EmpireId;
   defenderId: EmpireId;
   attackPower: number;
-  defensePower: number;
+  /** Verteidigungskraft; fehlt im Bericht des Angreifers (Phase 65, dort nur forceTier) */
+  defensePower?: number;
+  /** nur Angreifer: grobe Einschätzung des Kräfteverhältnisses (Phase 65) */
+  forceTier?: CombatForceTier;
   attackerWon: boolean;
   attackerLosses: ShipCounts;
   defenderLosses: ShipCounts;
@@ -675,6 +692,12 @@ export interface PowerBreakdown {
 
 export interface CombatBreakdown {
   attack: PowerBreakdown;
+  /** fehlt beim Angreifer (Phase 65) */
+  defense?: PowerBreakdown;
+}
+
+/** Vollständige Aufschlüsselung beider Seiten, nur in game-core (Ausgang von resolveBattle). */
+export interface FullCombatBreakdown extends CombatBreakdown {
   defense: PowerBreakdown;
 }
 

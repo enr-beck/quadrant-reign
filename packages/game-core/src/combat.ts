@@ -4,6 +4,7 @@
  */
 import {
   BUILDING_IDS,
+  COMBAT_FORCE_TIERS,
   COMBAT_RANDOM_VARIANCE,
   CONQUEST_MAX_SHARE_OF_OWN,
   CONQUEST_RATE,
@@ -23,7 +24,7 @@ import { getFreeQuadrants, getHangarShelter, getScoutStationBonus } from './modi
 import { getEmpireScore, getSiegeLossFactor, getSiegeStatus, getSizeProtectionFactor, recordLostDefense } from './protection';
 import { nextFloat } from './rng';
 import { updateEmpire } from './state';
-import type { CombatBreakdown, CombatProfile, CombatReport, Empire, EmpireId, GameState, PowerBreakdown, ShipCounts, ShipTypeId } from './types';
+import type { CombatBreakdown, CombatForceTier, FullCombatBreakdown, CombatProfile, CombatReport, Empire, EmpireId, GameState, PowerBreakdown, ShipCounts, ShipTypeId } from './types';
 
 // ---------------------------------------------------------------------------
 // Kampfkraft
@@ -105,11 +106,39 @@ export function getForceRatio(attackPower: number, defensePower: number): number
 
 /**
  * Aufschlüsselung der Kräfte aus Sicht einer Seite (Phase 49): Die eigene Seite sieht ihre Boni einzeln
- * und ihre Verlustquote, von der Gegenseite nur Schiffe, Grundverteidigung, Boni zusammen und Glück.
+ * und ihre Verlustquote. Der Verteidiger sieht vom Angriff Schiffe, Boni zusammen und Glück; der Angreifer sieht
+ * von der Verteidigung nichts (Phase 65, dafür die Stufe im Bericht, siehe combatReportFor).
  */
 export function combatBreakdownFor(role: 'attacker' | 'defender', full: CombatBreakdown): CombatBreakdown {
   const hide = ({ ships, base, bonus, luck }: PowerBreakdown): PowerBreakdown => ({ ships, base, bonus, luck });
-  return role === 'attacker' ? { attack: full.attack, defense: hide(full.defense) } : { attack: hide(full.attack), defense: full.defense };
+  return role === 'attacker' ? { attack: full.attack } : { attack: hide(full.attack), ...(full.defense ? { defense: full.defense } : {}) };
+}
+
+/**
+ * Stufe des Kräfteverhältnisses Angriff ÷ Verteidigung (Phase 65, Grenzen in COMBAT_FORCE_TIERS). Die Stufen ab 1
+ * gelten nur für einen Sieg (Angriff echt größer), sodass die Stufe immer zum Ausgang passt – auch wenn die gerundeten
+ * Kräfte im Bericht gleich sind (dann die schwächste Stufe der Seite).
+ */
+export function getCombatForceTier(attackPower: number, defensePower: number, won = attackPower > defensePower): CombatForceTier {
+  const ratio = defensePower > 0 ? attackPower / defensePower : Number.POSITIVE_INFINITY;
+  const match = COMBAT_FORCE_TIERS.find((t) => t.minRatio >= 1 === won && ratio >= t.minRatio);
+  return match ? match.tier : won ? 'slightlySuperior' : 'farInferior';
+}
+
+/** Spanne des Verhältnisses Angriff ÷ Verteidigung einer Stufe: [min, max), max = Untergrenze der nächsthöheren Stufe. */
+export function getCombatForceTierRange(tier: CombatForceTier): { min: number; max: number } {
+  const i = COMBAT_FORCE_TIERS.findIndex((t) => t.tier === tier);
+  return { min: COMBAT_FORCE_TIERS[i]!.minRatio, max: i > 0 ? COMBAT_FORCE_TIERS[i - 1]!.minRatio : Number.POSITIVE_INFINITY };
+}
+
+/**
+ * Kampfbericht aus Sicht einer Seite (Phase 65): Der Angreifer sieht statt der Verteidigungskraft nur die Stufe des
+ * Kräfteverhältnisses. Gilt auch für ältere gespeicherte Berichte (siehe getPlayerView).
+ */
+export function combatReportFor(role: 'attacker' | 'defender', report: CombatReport): CombatReport {
+  if (role === 'defender' || report.defensePower === undefined) return report;
+  const { defensePower, ...rest } = report;
+  return { ...rest, forceTier: getCombatForceTier(report.attackPower, defensePower, report.attackerWon) };
 }
 
 // ---------------------------------------------------------------------------
@@ -354,7 +383,7 @@ export interface BattleOutcome {
   survivors: ShipCounts;
   report: CombatReport;
   /** Vollständige Aufschlüsselung; den Seiten mit combatBreakdownFor gefiltert zeigen */
-  breakdown: CombatBreakdown;
+  breakdown: FullCombatBreakdown;
 }
 
 /**

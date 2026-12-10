@@ -43,7 +43,7 @@ function spyUntil(s: GameState, mission: SpyMission, spies: number, success: boo
 
 describe('Statistik der Angriffe (Phase 56)', () => {
   it('verlorener Angriff: Angreifer zählt eine Niederlage, Verteidiger eine Abwehr (erfüllt „Einen Angriff abwehren“)', () => {
-    const s = attack(game(), 1);
+    const s = attack(updateEmpire(game(), B, (e) => ({ ...e, ships: { terranEscortFrigate: 10 } })), 1);
     expect(s.empires[A]!.stats).toMatchObject({ attacks: 1, attacksWon: 0, attacksLost: 1 });
     expect(s.empires[B]!.stats).toMatchObject({ defensesWon: 1, defensesLost: 0 });
     const repel = MISSIONS.find((m) => m.id === 'repelAttack')!;

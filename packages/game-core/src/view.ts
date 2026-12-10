@@ -1,18 +1,33 @@
 /**
  * Gefilterte Spielersicht: was ein einzelner Spieler vom Spielstand sehen darf.
  */
+import { combatBreakdownFor, combatReportFor } from './combat';
 import { getEmpireEvents } from './events';
 import { getMarketView } from './market';
 import { toPublicEmpire } from './protection';
 import { getSortedEmpireIds } from './state';
-import type { EmpireId, GameState, PlayerView, PublicEmpire } from './types';
+import type { EmpireId, GameEvent, GameState, PlayerView, PublicEmpire } from './types';
+
+/**
+ * Kampfberichte des Angreifers ohne Verteidigungskraft (Phase 65); neue Berichte entstehen schon so, ältere
+ * gespeicherte filtert erst die Sicht.
+ */
+function redactEvent(event: GameEvent): GameEvent {
+  if (event.type !== 'COMBAT' || event.role !== 'attacker') return event;
+  if (event.report.defensePower === undefined && !event.breakdown?.defense) return event;
+  return {
+    ...event,
+    report: combatReportFor('attacker', event.report),
+    ...(event.breakdown ? { breakdown: combatBreakdownFor('attacker', event.breakdown) } : {}),
+  };
+}
 
 export function getPlayerView(state: GameState, playerId: EmpireId): PlayerView {
   const self = Object.prototype.hasOwnProperty.call(state.empires, playerId) ? state.empires[playerId] : undefined;
   if (!self) throw new Error(`getPlayerView: unbekanntes Imperium ${playerId}`);
   const empires: Record<EmpireId, PublicEmpire> = {};
   for (const id of getSortedEmpireIds(state)) empires[id] = toPublicEmpire(state.empires[id]!, state.tick);
-  return { tick: state.tick, playerId, self, empires, events: getEmpireEvents(state, playerId), market: getMarketView(state.market, playerId) };
+  return { tick: state.tick, playerId, self, empires, events: getEmpireEvents(state, playerId).map(redactEvent), market: getMarketView(state.market, playerId) };
 }
 
 /** Sortierte Imperiums-IDs der Sicht. */

@@ -140,7 +140,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 | 62 | Konstruktionshallen ✅ (abgeschlossen 2026-12-09, Version 0.62.0) | [phase-62-construction-halls.md](phase-62-construction-halls.md) |
 | 63 | Abgestufte Aufklärungsberichte und Geheimdienstzentrale ✅ (abgeschlossen 2026-12-09, Version 0.63.0) | [phase-63-spy-intel-tiers.md](phase-63-spy-intel-tiers.md) |
 | 64 | Bergung und Konstruktionshallen abschwächen ✅ (abgeschlossen 2026-12-10, Version 0.64.0) | [phase-64-salvage-halls.md](phase-64-salvage-halls.md) |
-| 65 | Keine Grundabwehr und KI lernt aus Kampfberichten 🚧 | [phase-65-no-base-defense.md](phase-65-no-base-defense.md) |
+| 65 | Keine Grundabwehr und KI lernt aus Kampfberichten ✅ (abgeschlossen 2026-12-10, Version 0.65.0) | [phase-65-no-base-defense.md](phase-65-no-base-defense.md) |
 
 Laufende bzw. neue Phasen: Zeile in dieser Tabelle ergänzen (Status in der Phasen-Datei pflegen).
 

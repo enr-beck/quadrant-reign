@@ -1,6 +1,7 @@
 import { refillSpyActions } from './spyActions';
 import { applyAction, validateAction } from './actions';
-import { combatBreakdownFor, resolveBattle } from './combat';
+import { recordAiDefenseFloor } from './aiDefenseFloor';
+import { combatBreakdownFor, combatReportFor, resolveBattle } from './combat';
 import { SHIP_TYPE_IDS, SPY_TRAVEL_TICKS } from './constants';
 import { appendEvents, type EventEntry } from './events';
 import { recordEmpireHistory } from './history';
@@ -147,6 +148,9 @@ function advanceFleets(state: GameState, ownerId: EmpireId, pending: EventEntry[
       next = updateEmpire(next, fleet.targetId, (d) => grantRevenge(d, ownerId, next.tick));
       // Statistik und Auftrag „Einen Angriff abwehren“ (Phase 56)
       next = countBattle(next, ownerId, fleet.targetId, battle.report.attackerWon);
+      // KI merkt sich aus ihrem Bericht (nur Stufe) die Mindestverteidigung des Ziels (Phase 65)
+      const attackerReport = combatReportFor('attacker', battle.report);
+      next = updateEmpire(next, ownerId, (e) => recordAiDefenseFloor(e, attackerReport, next.tick));
       const revengeUntil = next.empires[fleet.targetId]!.revengeUntilByTarget[ownerId]!;
       // Rückkehr der Überlebenden im Bericht des Angreifers (Phase 61), gezählt wie beim Spionagebericht
       const travelTicks = getFleetTravelTicks(state.empires[ownerId]!);
@@ -157,7 +161,7 @@ function advanceFleets(state: GameState, ownerId: EmpireId, pending: EventEntry[
           payload: {
             type: 'COMBAT',
             role: 'attacker',
-            report: battle.report,
+            report: attackerReport,
             breakdown: combatBreakdownFor('attacker', battle.breakdown),
             survivors: battle.survivors,
             ...(hasSurvivors ? { returnTick: next.tick + travelTicks } : {}),

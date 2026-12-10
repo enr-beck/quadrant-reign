@@ -47,6 +47,7 @@ import {
   SPACEPORT_CREDITS_PER_TICK,
 } from './constants';
 import { getSpyShipType } from './espionage';
+import { getAiDefenseFloor } from './aiDefenseFloor';
 import { empireFromIntel, guessShipsFromScore } from './intel';
 import { ceilSafe, floorSafe } from './math';
 import { getMaxCount, type CountedAction } from './maxCount';
@@ -562,11 +563,14 @@ export function aiFreshIntel(state: GameState, empire: Empire, targetId: EmpireI
 /**
  * Geschätzte Verteidigung eines Ziels laut eigenem Bericht; null ohne brauchbaren Bericht. Fehlen im Bericht die
  * Schiffe, schätzt die KI sie aus der öffentlichen Punktzahl (guessShipsFromScore), fehlt die Forschung, nimmt sie
- * ihre eigene an.
+ * ihre eigene an. Eine Mindestverteidigung aus einem verlorenen Angriff (Phase 65) ist die Untergrenze; sie reicht
+ * auch ohne Bericht als Schätzung.
  */
 export function aiEstimatedDefense(state: GameState, empire: Empire, targetId: EmpireId): number | null {
   const seen = aiSeenTarget(state, empire, targetId);
-  return seen ? getDefensePower(seen) : null;
+  const estimate = seen ? getDefensePower(seen) : null;
+  const floor = getAiDefenseFloor(empire, targetId, state.tick);
+  return floor === null ? estimate : Math.max(estimate ?? 0, floor);
 }
 
 /** Das Ziel, wie die KI es aus ihrem Bericht (und der öffentlichen Punktzahl) kennt; null ohne brauchbaren Bericht. */
@@ -597,7 +601,7 @@ export function chooseSpyTarget(state: GameState, id: EmpireId, profile: AiProfi
     // Aufklären lohnt nur mit Angriffsflotte; Ziele ohne brauchbaren Bericht, die kleinste Punktzahl zuerst
     if (getFleetAttackPower(e, chooseAttackFleet(e)) <= 0) return null;
     for (const t of candidates) {
-      if (aiEstimatedDefense(state, e, t) === null) consider(t, 1 / (1 + getEmpireScore(empireOf(state, t))), 0);
+      if (!aiFreshIntel(state, e, t)) consider(t, 1 / (1 + getEmpireScore(empireOf(state, t))), 0);
     }
   } else if (mission === 'theft') {
     for (const t of candidates) {

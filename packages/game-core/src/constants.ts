@@ -7,6 +7,7 @@ import type {
   AiProfile,
   BuildingDef,
   BuildingId,
+  CombatForceTier,
   MissionDef,
   MissionId,
   MissionRequirements,
@@ -403,9 +404,9 @@ export const RESEARCH: Readonly<Record<ResearchId, ResearchDef>> = {
     id: 'colonialAdministration', tier: 3, effectPerLevel: 0.025, maxLevel: 10, requires: [req('settlementLogistics', 2)],
   },
   // Phase 58: Kampf- und Logistikzweig hinter Verstärkten Schilden, Erweiterter Planetenkapazität und Dockerweiterung
-  // +0,5 Grundverteidigung je Quadrant und Stufe (zu QUADRANT_BASE_DEFENSE)
+  // +0,1 Verteidigung je Quadrant und Stufe (zu QUADRANT_BASE_DEFENSE); bis 0.64 0,5
   planetaryBulwarks: {
-    id: 'planetaryBulwarks', tier: 3, effectPerLevel: 0.5, maxLevel: 10, requires: [req('reinforcedShields', 3), req('extendedCapacity', 2)],
+    id: 'planetaryBulwarks', tier: 3, effectPerLevel: 0.1, maxLevel: 10, requires: [req('reinforcedShields', 3), req('extendedCapacity', 2)],
   },
   // Anteil je Stufe am Titanium eigener zerstörter Kampfschiffe, der nach dem Kampf zurückkommt
   salvageTeams: { id: 'salvageTeams', tier: 3, effectPerLevel: 0.015, maxLevel: 10, requires: [req('reinforcedShields', 3), req('weaponTech', 3)] },
@@ -444,8 +445,11 @@ export const FLEET_TRAVEL_TICKS = 20;
 /** Kürzeste Flugzeit, auch mit Hyperraumantrieb. */
 export const MIN_FLEET_TRAVEL_TICKS = 1;
 
-/** Grundverteidigung pro Quadrant (Planetare Abwehr), unabhängig von Schiffen. Phase 46: 5 → 1 (per Simulation geprüft). */
-export const QUADRANT_BASE_DEFENSE = 1;
+/**
+ * Grundverteidigung pro Quadrant (Planetare Abwehr), unabhängig von Schiffen. Phase 46: 5 → 1, Phase 65: 1 → 0 –
+ * Verteidigung kommt nur noch aus Schiffen und Planetaren Bollwerken.
+ */
+export const QUADRANT_BASE_DEFENSE = 0;
 
 /**
  * Größenschutz (Phase 46): Ist der Angreifer r-mal so groß wie der Verteidiger (Punkte, r > 1), verliert der Verteidiger
@@ -455,6 +459,20 @@ export const SIZE_PROTECTION_EXPONENT = 2;
 
 /** Zufallsschwankung der Kampfkraft je Seite: Faktor in [1 − v, 1 + v]. */
 export const COMBAT_RANDOM_VARIANCE = 0.1;
+
+/**
+ * Einschätzung im Kampfbericht des Angreifers (Phase 65): statt der Verteidigungskraft nur eine Stufe des
+ * Verhältnisses Angriff ÷ Verteidigung (beide mit Glück). Je Stufe die untere Grenze (einschließlich), absteigend;
+ * „slightlySuperior“ beginnt knapp über 1, weil bei Gleichstand der Verteidiger gewinnt.
+ */
+export const COMBAT_FORCE_TIERS: readonly { tier: CombatForceTier; minRatio: number }[] = [
+  { tier: 'farSuperior', minRatio: 2 },
+  { tier: 'superior', minRatio: 1.25 },
+  { tier: 'slightlySuperior', minRatio: 1 },
+  { tier: 'slightlyInferior', minRatio: 0.8 },
+  { tier: 'inferior', minRatio: 0.5 },
+  { tier: 'farInferior', minRatio: 0 },
+];
 
 /** Verlustrate des Siegers bei gleich starken Seiten; sinkt mit Überlegenheit. */
 export const WINNER_BASE_LOSS_RATE = 0.1;
@@ -481,8 +499,8 @@ export const MIN_EMPIRE_QUADRANTS = 10;
 export const BASE_SPY_ACTIONS_PER_TICK = 1;
 /** Einsatzreserve (Phase 52): fehlgeschlagene feindliche Spione verlieren je Stufe diesen Anteil mehr. */
 export const OPERATIONS_RESERVE_ENEMY_SPY_LOSSES = 0.02;
-/** Spionageabwehr pro Quadrant, auch ohne eigene Spionageschiffe. */
-export const SPY_BASE_DEFENSE_PER_QUADRANT = 0.5;
+/** Spionageabwehr pro Quadrant, auch ohne eigene Spionageschiffe. Phase 65: 0,5 → 0 – Abwehr nur noch aus Spionageschiffen. */
+export const SPY_BASE_DEFENSE_PER_QUADRANT = 0;
 export const SPY_MIN_SUCCESS_CHANCE = 0.05;
 export const SPY_MAX_SUCCESS_CHANCE = 0.95;
 /** Schwierigkeit je Mission als Faktor auf den Spionageangriff. */
@@ -544,7 +562,7 @@ export const MISSIONS: readonly MissionDef[] = [
   { id: 'buildSpies', goal: { type: 'ships', kind: 'spy', count: 5 }, reward: { credits: 10_000, titanium: 1_000 }, requires: after('firstResearch') },
   { id: 'firstSpyMission', goal: { type: 'spyMissions', count: 1 }, reward: { credits: 15_000, titanium: 0 }, requires: after('buildSpies') },
   // Etwa die Angriffskraft einer KI gleicher Größe (fleetPowerPerQuadrant × Startquadranten), vor dem Ende des Anfängerschutzes
-  { id: 'defendEmpire', goal: { type: 'defensePower', power: 500 }, reward: { credits: 150_000, titanium: 0 }, requires: after('firstSpyMission') },
+  { id: 'defendEmpire', goal: { type: 'defensePower', power: 500 }, reward: { credits: 170_000, titanium: 0 }, requires: after('firstSpyMission') },
   { id: 'firstAttack', goal: { type: 'attacks', count: 1 }, reward: { credits: 20_000, titanium: 2_000 }, requires: after('defendEmpire') },
   // Ab hier nach dem Tutorial: mehrere Aufträge gleichzeitig
   { id: 'reach100Quadrants', goal: { type: 'quadrants', count: 100 }, reward: { credits: 100_000, titanium: 4_000 }, requires: after('firstAttack') },
@@ -554,7 +572,7 @@ export const MISSIONS: readonly MissionDef[] = [
   // Kein Kauf nötig, hängt davon ab, ob man angegriffen wird: feste Belohnung
   { id: 'repelAttack', goal: { type: 'defensesWon', count: 1 }, reward: { credits: 50_000, titanium: 0 }, requires: after('firstAttack') },
   // Grundwert 0,5 je Quadrant; 250 braucht einige Abwehrschiffe – erst, wenn das Reich groß genug ist, dass sich Spionage lohnt
-  { id: 'spyDefense', goal: { type: 'spyDefensePower', power: 250 }, reward: { credits: 200_000, titanium: 0 }, requires: after('reach100Quadrants') },
+  { id: 'spyDefense', goal: { type: 'spyDefensePower', power: 250 }, reward: { credits: 230_000, titanium: 0 }, requires: after('reach100Quadrants') },
   // Erscheint, sobald die Voraussetzung der Forschung erfüllt ist
   {
     id: 'researchSettlementLogistics',
@@ -747,6 +765,12 @@ export const AI_INTEL_MAX_AGE_TICKS = 60;
  * Darin stecken auch Spionageschiffe und Flotten unterwegs; die KI rechnet deshalb nur diesen Anteil als Kampfschiffe daheim.
  */
 export const AI_GUESS_HOME_COMBAT_SHARE = 0.4;
+/**
+ * Mindestverteidigung aus einem verlorenen Angriff (Phase 65): Der Kampfbericht zeigt nur die Stufe des
+ * Kräfteverhältnisses; die KI leitet daraus die kleinste mögliche Verteidigung ab (eigene Angriffskraft ÷ obere
+ * Stufengrenze ÷ größtmögliches Glück des Verteidigers) und nimmt sie bis AI_INTEL_MAX_AGE_TICKS als Untergrenze.
+ */
+export const AI_DEFENSE_FLOOR_MAX_AGE_TICKS = AI_INTEL_MAX_AGE_TICKS;
 /** Wahrscheinlichkeitsgrenzen für die Missionswahl der KI: < recon → Aufklärung, < theft → Raub, sonst Sabotage. */
 export const AI_SPY_MISSION_THRESHOLDS = { recon: 0.4, theft: 0.8 } as const;
 

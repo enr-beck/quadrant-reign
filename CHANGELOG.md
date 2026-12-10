@@ -4,6 +4,20 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.65.0] - 2026-12-10
+
+### Added
+- **AI learns from lost attacks** (phase 65). New optional field `Empire.aiDefenseFloors` (AI empires only, no migration): after a lost attack the AI stores a minimum defense of the target derived from its own report — own attack power ÷ upper ratio bound of the force tier ÷ (1 + `COMBAT_RANDOM_VARIANCE`) — with the tick (`aiDefenseFloor.ts`, recorded in `advanceTick` right after the battle). `aiEstimatedDefense` takes `max(estimate from recon report, floor)`; a floor alone is enough as an estimate. A won attack deletes the floor; floors expire after `AI_DEFENSE_FLOOR_MAX_AGE_TICKS` (= `AI_INTEL_MAX_AGE_TICKS`, 60) and are pruned on the next record. Recon target choice now checks `aiFreshIntel` directly, so a floor does not stop the AI from scouting.
+- **Force tiers** `CombatForceTier` (`farInferior` … `farSuperior`) with bounds in `COMBAT_FORCE_TIERS` (attack ÷ defense ≥ 2, ≥ 1.25, > 1 for wins; ≥ 0.8, ≥ 0.5, below for losses). `getCombatForceTier` always matches the battle outcome, also when the rounded powers in the report are equal.
+
+### Changed
+- **No base defense of quadrants**: `QUADRANT_BASE_DEFENSE` 1 → 0 and `SPY_BASE_DEFENSE_PER_QUADRANT` 0.5 → 0. Combat defense comes only from combat ships at home and Planetary Bulwarks, spy defense only from ships. Without spy defense a mission succeeds with `SPY_MAX_SUCCESS_CHANCE` and recon reports are full.
+- **Planetary Bulwarks** `effectPerLevel` 0.5 → 0.1 defense per quadrant and level.
+- **Attacker's combat report without the defense**: `CombatReport.defensePower` is now optional and missing in the attacker's event, which carries `forceTier` instead (`combatReportFor`); `CombatBreakdown.defense` is optional and missing for the attacker (`combatBreakdownFor`; the full breakdown of `resolveBattle` is the new `FullCombatBreakdown`). `getPlayerView` applies the same filter to older saved reports, so the server never sends the defense to the attacker. The defender still sees the exact attack power with ships, combined bonus and chance. The web report shows the tier as “balance of forces”.
+- Mission rewards: `defendEmpire` 150,000 → 170,000 credits, `spyDefense` 200,000 → 230,000 credits (without base defense they need more ships; `missionRewards.test.ts`).
+- Help, formula help, research text, calculator and `docs/gameplay*.md`: base defense removed, report description updated.
+- Simulation (20 AI, 3 seeds, 600 ticks) before → after: attacks on AI 724 (77 % won) → 2,438 (68 %); recon success 34 % → 76 %, sabotage 30 % → 74 %; quadrants per AI at the end 681 → 531.
+
 ## [0.64.0] - 2026-12-10
 
 ### Changed

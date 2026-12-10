@@ -41,11 +41,30 @@ function PowerParts({ power }: { power: PowerBreakdown }) {
   return <span className="power-parts">{parts.join(' · ')}</span>;
 }
 
+/** Kräfteverhältnis: genau für den Verteidiger, als grobe Stufe für den Angreifer (Phase 65). */
+function RatioRow({ report }: { report: CombatReport }) {
+  const { m, fmtDecimal } = useI18n();
+  const t = m.reports;
+  const defense = report.defensePower;
+  let value: string;
+  if (defense === undefined) value = report.forceTier ? t.forceTier(t.forceTiers[report.forceTier]) : '–';
+  else if (report.attackPower === defense) value = t.ratioEqual;
+  else {
+    const ratio = getForceRatio(report.attackPower, defense);
+    value = t.ratioValue(Number.isFinite(ratio) ? fmtDecimal(ratio) : '∞', report.attackPower > defense);
+  }
+  return (
+    <tr>
+      <th>{t.ratio}</th>
+      <td data-testid="combat-ratio">{value}</td>
+    </tr>
+  );
+}
+
 /** Aufschlüsselung der Kräfte, Kräfteverhältnis und eigene Verlustquote (Phase 49). */
 function CombatBreakdownRows({ report, breakdown, role }: { report: CombatReport; breakdown: CombatBreakdown; role: 'attacker' | 'defender' }) {
-  const { m, fmt, fmtDecimal, fmtPct } = useI18n();
+  const { m, fmt, fmtPct } = useI18n();
   const t = m.reports;
-  const ratio = getForceRatio(report.attackPower, report.defensePower);
   const own = role === 'attacker' ? breakdown.attack : breakdown.defense;
   return (
     <>
@@ -55,21 +74,16 @@ function CombatBreakdownRows({ report, breakdown, role }: { report: CombatReport
           <strong>{fmt(report.attackPower)}</strong> = <PowerParts power={breakdown.attack} />
         </td>
       </tr>
-      <tr>
-        <th>{t.defensePower}</th>
-        <td>
-          <strong>{fmt(report.defensePower)}</strong> = <PowerParts power={breakdown.defense} />
-        </td>
-      </tr>
-      <tr>
-        <th>{t.ratio}</th>
-        <td>
-          {report.attackPower === report.defensePower
-            ? t.ratioEqual
-            : t.ratioValue(Number.isFinite(ratio) ? fmtDecimal(ratio) : '∞', report.attackPower > report.defensePower)}
-        </td>
-      </tr>
-      {own.lossRate !== undefined && (
+      {report.defensePower !== undefined && breakdown.defense && (
+        <tr>
+          <th>{t.defensePower}</th>
+          <td>
+            <strong>{fmt(report.defensePower)}</strong> = <PowerParts power={breakdown.defense} />
+          </td>
+        </tr>
+      )}
+      <RatioRow report={report} />
+      {own?.lossRate !== undefined && (
         <tr>
           <th>{t.ownLossRate}</th>
           <td>{t.ownLossRateValue(fmtPct(own.lossRate))}</td>
@@ -94,7 +108,14 @@ function Details({ view, event }: { view: PlayerView; event: GameEvent }) {
           {event.breakdown ? (
             <CombatBreakdownRows report={r} breakdown={event.breakdown} role={event.role} />
           ) : (
-            <tr><th>{t.power}</th><td>{t.powerVs(fmt(r.attackPower), fmt(r.defensePower))}</td></tr>
+            r.defensePower !== undefined ? (
+              <tr><th>{t.power}</th><td>{t.powerVs(fmt(r.attackPower), fmt(r.defensePower))}</td></tr>
+            ) : (
+              <>
+                <tr><th>{t.attackPower}</th><td>{fmt(r.attackPower)}</td></tr>
+                <RatioRow report={r} />
+              </>
+            )
           )}
           <tr><th>{t.attackerLosses}</th><td>{shipList(i18n, r.attackerLosses)}</td></tr>
           {event.survivors && (
@@ -130,6 +151,7 @@ function Details({ view, event }: { view: PlayerView; event: GameEvent }) {
         </tbody>
       </table>
       {event.breakdown && <p className="dim small">{t.breakdownHint}</p>}
+      {r.forceTier && r.defensePower === undefined && <p className="dim small">{t.forceTierHint}</p>}
       </>
     );
   }

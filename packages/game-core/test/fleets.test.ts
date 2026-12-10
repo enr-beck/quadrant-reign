@@ -98,8 +98,13 @@ describe('LAUNCH_ATTACK – Ablauf', () => {
     // Aufschlüsselung je Seite: eigene Boni sichtbar, die der Gegenseite nicht (Phase 49)
     const [own, other] = combat.map((e) => (e.type === 'COMBAT' ? e.breakdown : undefined));
     expect(own?.attack.parts).toBeDefined();
-    expect(own?.defense.parts).toBeUndefined();
-    expect(other?.defense.parts).toBeDefined();
+    expect(own?.defense).toBeUndefined();
+    expect(other?.defense?.parts).toBeDefined();
+    // Angreifer sieht statt der Verteidigungskraft nur die Stufe (Phase 65)
+    expect(report).not.toHaveProperty('defensePower');
+    expect(report?.forceTier).toMatch(/Superior$/);
+    const defReport = combat[1]!.type === 'COMBAT' ? combat[1]!.report : undefined;
+    expect(defReport?.defensePower).toBeTypeOf('number');
     expect(other?.attack.parts).toBeUndefined();
     expect(s.empires[A]!.quadrants).toBe(50 + report!.quadrantsConquered);
     expect(s.empires[A]!.fleets[0]).toMatchObject({ phase: 'returning', ticksLeft: TRAVEL });

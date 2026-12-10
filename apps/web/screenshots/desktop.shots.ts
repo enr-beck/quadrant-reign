@@ -55,7 +55,8 @@ for (const lang of LANGS) {
     // Berichte: nur Kämpfe, mit aufgeklapptem eigenen Kampfbericht
     await openTab(page, lang, 'reports');
     await page.getByRole('button', { name: m.reports.filters.combat, exact: true }).click();
-    const ownAttack = new RegExp(`^T\\d+ ${escape(prefixOf(m.events.attackRepelled))}`);
+    // Seit 0.63.4 steht das Ergebnis-Icon (z. B. „Für dich verloren“) vor dem Text
+    const ownAttack = new RegExp(`^T\\d+ (?:.+ )?${escape(prefixOf(m.events.attackRepelled))}`);
     await page.getByRole('button', { name: ownAttack }).first().click();
     await shootPage(page, `${SHOTS}/10-reports.png`);
 

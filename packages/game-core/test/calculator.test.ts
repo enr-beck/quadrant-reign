@@ -55,7 +55,8 @@ describe('getWinChance', () => {
 
 describe('simulateCombat', () => {
   const attacker = profile({ race: 'drakonid', ships: { drakonidFlameCruiser: 20 } });
-  const defender = profile({ race: 'terran', ships: { terranEscortFrigate: 30 } });
+  // seit Phase 65 ohne Grundverteidigung: 60 statt 30 Fregatten + 100 Quadranten × 1
+  const defender = profile({ race: 'terran', ships: { terranEscortFrigate: 60 } });
 
   it('Kräfte und Spannen nach denselben Formeln wie der Kampf', () => {
     const sim = simulateCombat(attacker, defender, attacker.ships);

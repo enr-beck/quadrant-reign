@@ -156,7 +156,8 @@ describe('resolveBattle', () => {
   });
 
   it('zu schwacher Angreifer verliert ohne Eroberung', () => {
-    const out = resolveBattle(game(), A, B, { drakonidClawFighter: 5 });
+    const s = updateEmpire(game(), B, (e) => ({ ...e, ships: { terranEscortFrigate: 30 } }));
+    const out = resolveBattle(s, A, B, { drakonidClawFighter: 5 });
     expect(out.report.attackerWon).toBe(false);
     expect(out.report.quadrantsConquered).toBe(0);
     expect(out.state.empires[B]!.quadrants).toBe(50);
@@ -191,13 +192,11 @@ describe('resolveBattle', () => {
     expect(defense.lossRate).toBeGreaterThanOrEqual(0);
   });
 
-  it('jede Seite sieht nur ihre eigenen Boni und Verlustquote', () => {
+  it('jede Seite sieht nur ihre eigenen Boni und Verlustquote, der Angreifer nichts von der Verteidigung', () => {
     const out = resolveBattle(game(), A, B, { drakonidFlameCruiser: 12 });
     const forAttacker = combatBreakdownFor('attacker', out.breakdown);
     expect(forAttacker.attack).toEqual(out.breakdown.attack);
-    expect(forAttacker.defense).not.toHaveProperty('parts');
-    expect(forAttacker.defense).not.toHaveProperty('lossRate');
-    expect(forAttacker.defense.bonus).toBe(out.breakdown.defense.bonus);
+    expect(forAttacker).not.toHaveProperty('defense');
     const forDefender = combatBreakdownFor('defender', out.breakdown);
     expect(forDefender.defense).toEqual(out.breakdown.defense);
     expect(forDefender.attack).not.toHaveProperty('parts');

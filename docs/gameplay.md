@@ -308,7 +308,7 @@ The ranking orders all empires by score: quadrants, facilities and ships. The tr
 
 ![Reports filtered to combat, with an opened combat report](screenshots/en/10-reports.png)
 
-Reports collect everything that happened to your empire. Filter by combat, espionage or economy, and open a combat or spy report for the details. A combat report breaks both powers down into ships, base defense, bonuses and chance, and shows the balance of forces and your loss rate.
+Reports collect everything that happened to your empire. Filter by combat, espionage or economy, and open a combat or spy report for the details. A combat report breaks your own power down into ships, planetary bulwarks, bonuses and chance, and shows your loss rate. As the attacker you see the target’s defense only as a rough estimate (such as “slightly weaker”); exact values come from a recon report. As the defender you see the attack power and the exact balance of forces.
 
 ## While you were away
 

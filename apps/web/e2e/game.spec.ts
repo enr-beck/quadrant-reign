@@ -1152,10 +1152,11 @@ test('Spionage, Angriff und Kampfbericht', async ({ page }) => {
   const combat = page.getByRole('button', { name: new RegExp(`Angriff auf ${targetName}`) });
   await expect(combat).toBeVisible();
   await combat.click();
-  // Aufschlüsselung (Phase 49): eigene Boni einzeln, die des Verteidigers nur zusammen
+  // Aufschlüsselung (Phase 49): eigene Boni einzeln; die Verteidigung nur als grobe Stufe (Phase 65)
   await expect(page.getByRole('row', { name: /^Angriffskraft [\d.]+ = Schiffe [\d.]+ · Boni \+[\d,]+ % \(Rasse \+35 %, Forschung ±0 %, Späher-Stationen [+±][\d,]+ %\) · Zufall ×[\d,]+$/ })).toBeVisible();
-  await expect(page.getByRole('row', { name: /^Verteidigungskraft [\d.]+ = Schiffe [\d.]+ · Grundverteidigung der Quadranten [\d.]+ · Boni [+−±][\d,]+ % · Zufall ×[\d,]+$/ })).toBeVisible();
-  await expect(page.getByRole('row', { name: /^Kräfteverhältnis [\d,]+ : 1 für den (Angreifer|Verteidiger)$/ })).toBeVisible();
+  await expect(page.getByRole('row', { name: /^Verteidigungskraft / })).toHaveCount(0);
+  await expect(page.getByRole('row', { name: /^Kräfteverhältnis Deine Flotte war (weit|deutlich|knapp) (überlegen|unterlegen)$/ })).toBeVisible();
+  await expect(page.getByText('Die genaue Verteidigung des Ziels zeigt nur ein Aufklärungsbericht.')).toBeVisible();
   await expect(page.getByRole('row', { name: /^Deine Verlustquote [\d,]+ % deiner beteiligten Kampfschiffe$/ })).toBeVisible();
   await page.screenshot({ path: 'e2e-screenshots/14-kampfbericht-aufschluesselung.png', fullPage: true });
   await page.getByRole('button', { name: 'Spionage', exact: true }).click();
@@ -1428,6 +1429,9 @@ test('Kampfbericht des Angreifers: Überlebende und Rückkehr-Tick', async ({ pa
   await expect(page.getByRole('row', { name: /^Rückkehr / })).toContainText(
     new RegExp(`\\d+.+ – wieder daheim bei Tick ${returnTick.toLocaleString('de-DE')}$`),
   );
+  // Verloren: keine Verteidigungskraft, nur die Stufe (Phase 65)
+  await expect(page.getByRole('row', { name: /^Verteidigungskraft / })).toHaveCount(0);
+  await expect(page.getByTestId('combat-ratio')).toHaveText(/^Deine Flotte war (weit|deutlich|knapp) unterlegen$/);
   await page.screenshot({ path: 'e2e-screenshots/62-kampfbericht-rueckkehr.png', fullPage: true });
 });
 

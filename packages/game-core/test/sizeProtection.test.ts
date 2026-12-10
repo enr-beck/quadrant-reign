@@ -93,8 +93,8 @@ describe('Kampf mit Größenschutz', () => {
 });
 
 describe('Balancing Phase 46', () => {
-  it('Grundverteidigung 1 je Quadrant, Anfängerschutz 96 Ticks', () => {
-    expect(QUADRANT_BASE_DEFENSE).toBe(1);
+  it('keine Grundverteidigung je Quadrant (Phase 65), Anfängerschutz 96 Ticks', () => {
+    expect(QUADRANT_BASE_DEFENSE).toBe(0);
     expect(NEWBIE_PROTECTION_TICKS).toBe(96);
   });
 });

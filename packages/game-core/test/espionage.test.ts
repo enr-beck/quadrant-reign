@@ -62,9 +62,10 @@ describe('Spionage – Formeln', () => {
     expect(getSpyAttackPower(e, { nyxariWhisperScout: 10, nyxariVeilKeeper: 5 }, 'recon')).toBeCloseTo(10 * 4 + 5 * 2);
   });
 
-  it('Spionageabwehr: Grundabwehr je Quadrant + Spionageabwehr der Schiffe', () => {
+  it('Spionageabwehr nur aus den Schiffen, keine Grundabwehr je Quadrant (Phase 65)', () => {
     const e = makeEmpire('nyxari', { quadrants: 50, ships: { nyxariWhisperScout: 10, nyxariVeilKeeper: 10 } });
-    expect(getSpyDefensePower(e)).toBeCloseTo(25 + 20);
+    expect(getSpyDefensePower(e)).toBeCloseTo(20);
+    expect(getSpyDefensePower({ ...e, ships: {} })).toBe(0);
   });
 
   it('Erfolgschance A/(A+D), begrenzt auf 5–95 %', () => {

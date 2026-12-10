@@ -1,6 +1,6 @@
 # Phase 65: Keine Grundabwehr und KI lernt aus Kampfberichten
 
-> Übersicht: [plan.md](plan.md) · Stand: 🚧 in Arbeit (User-Todos 2026-12-10, Backlog B)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ umgesetzt 2026-12-10 (Version 0.65.0) (User-Todos 2026-12-10, Backlog B)
 
 ## Ausgangslage
 - Jeder Quadrant gibt Kampf-Grundverteidigung `QUADRANT_BASE_DEFENSE` (1) und Spionageabwehr `SPY_BASE_DEFENSE_PER_QUADRANT` (0,5), auch ohne Schiffe. Große Imperien sind dadurch allein über ihre Fläche geschützt.
@@ -22,20 +22,25 @@
 - **Version:** Minor 0.65.0, weil Spielregeln und Spielstand (neues optionales Feld) betroffen sind; Protokollversion bleibt (optionales Feld, alte Spielstände laden ohne Migration).
 
 ## Arbeitspakete
-- [ ] game-core: Konstanten in `constants.ts` ändern
-- [ ] game-core: Kampfbericht für den Angreifer: Stufe statt `defensePower`, Aufschlüsselung der Verteidigung entfernen (`combatBreakdownFor`, `tick.ts`), alte Berichte in `getPlayerView` filtern
-- [ ] game-core: Feld für Mindestverteidigung am Imperium, Eintrag beim Kampf in `tick.ts`, Nutzung in `aiEstimatedDefense`
-- [ ] Web: Kampfbericht (`Reports.tsx`) zeigt die Stufe statt Zahl und Verhältnis
-- [ ] Unit-Tests: Abwehr ohne Schiffe = 0, Bollwerke 0,1, Spionage ohne Abwehr, KI merkt sich Verteidigung und greift ein zu starkes Ziel nicht erneut an, Beobachtung veraltet
-- [ ] Bestehende Tests anpassen, die mit Grundabwehr rechnen; Quest `defendEmpire` (500 Verteidigung) prüfen
-- [ ] Web: Texte zu Grundabwehr und Bollwerken in `de.ts`/`en.ts` (Formelhilfe, Forschungsbeschreibung, Rechner), betroffene Browser-Tests
-- [ ] Simulation vorher/nachher (`npm run simulate -- --ticks 600 --seeds 3`)
-- [ ] Hilfe und `docs/gameplay*.md` (`npm run docs`)
-- [ ] Version 0.65.0, CHANGELOG, Neuigkeiten (`/release`)
+- [x] game-core: Konstanten in `constants.ts` ändern
+- [x] game-core: Kampfbericht für den Angreifer: Stufe statt `defensePower`, Aufschlüsselung der Verteidigung entfernen (`combatBreakdownFor`, `tick.ts`), alte Berichte in `getPlayerView` filtern
+- [x] game-core: Feld für Mindestverteidigung am Imperium, Eintrag beim Kampf in `tick.ts`, Nutzung in `aiEstimatedDefense`
+- [x] Web: Kampfbericht (`Reports.tsx`) zeigt die Stufe statt Zahl und Verhältnis
+- [x] Unit-Tests: Abwehr ohne Schiffe = 0, Bollwerke 0,1, Spionage ohne Abwehr, KI merkt sich Verteidigung und greift ein zu starkes Ziel nicht erneut an, Beobachtung veraltet
+- [x] Bestehende Tests anpassen, die mit Grundabwehr rechnen; Quest `defendEmpire` (500 Verteidigung) prüfen
+- [x] Web: Texte zu Grundabwehr und Bollwerken in `de.ts`/`en.ts` (Formelhilfe, Forschungsbeschreibung, Rechner), betroffene Browser-Tests
+- [x] Simulation vorher/nachher (`npm run simulate -- --ticks 600 --seeds 3`)
+- [x] Hilfe und `docs/gameplay*.md` (`npm run docs`)
+- [x] Version 0.65.0, CHANGELOG, Neuigkeiten (`/release`)
 
 ## Statuslog
 - 2026-12-10: Phase angelegt.
+- 2026-12-10: Umgesetzt. Konstanten auf 0 bzw. 0,1; Stufen in `COMBAT_FORCE_TIERS` (≥ 2 weit, ≥ 1,25 deutlich, > 1 knapp überlegen; ≥ 0,8 knapp, ≥ 0,5 deutlich, darunter weit unterlegen). Bericht des Angreifers ohne `defensePower` und ohne `breakdown.defense`, dafür `forceTier` (`combatReportFor`, alte Berichte filtert `getPlayerView`). KI-Erinnerung in `aiDefenseFloor.ts`, Feld `Empire.aiDefenseFloors` (optional, keine Migration). Aufträge „Imperium verteidigen“ (150.000 → 170.000 Cr) und „Spionageabwehr“ (200.000 → 230.000 Cr) teurer belohnt, weil ohne Grundabwehr mehr Schiffe nötig sind (`missionRewards.test.ts`). Typecheck ok; Unit-Tests game-core 662, server 176, web 291 grün; Web-Build ok; E2E Kampfbericht chromium (4), mobile/iphone (8) grün.
+- Simulation `npm run simulate -- --ticks 600 --seeds 3` (20 KI), vorher → nachher: Angriffe auf KI 724 (77 % Erfolg) → 2.438 (68 %); Aufklärung 34 % → 76 % Erfolg, Sabotage 30 % → 74 %; Quadranten je KI am Ende 681 → 531; passive Spieler erstmals angegriffen (3 Angriffe, Quadranten 50 → 49,5); aktive Spieler 835 → 743 Quadranten.
 
 ## Offene Punkte
+- Backlog B „KI greift seit Phase 63 kaum noch an“: durch die fehlende Grundabwehr gut verdreifachte Angriffszahl; nach dem Live-Einsatz prüfen, ob der Punkt damit erledigt ist.
+- Der Angreifer sieht weiterhin „Durch Untergrundhangars gerettet“ (verrät Hangars des Ziels) – zur Diskussion.
+- Mobile 375 px: Spaltenüberschrift „Kräfteverhältnis“ bricht mitten im Wort um (schon vorher beim Verteidiger).
 - Backlog live #19 (Grund-Spionageabwehr erklären): Die Grundabwehr fällt weg, eine Aufklärung ohne gegnerische Spione scheitert aber weiterhin mit 5 % (`SPY_MIN_SUCCESS_CHANCE`). Nach der Phase den Eintrag darauf umschreiben.
 - Neueinsteiger ohne Schiffe haben Verteidigung 0; reicht der Anfängerschutz? In der Simulation beobachten.

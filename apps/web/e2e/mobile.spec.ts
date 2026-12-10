@@ -1,7 +1,7 @@
 import { expect, test } from './test';
 import type { Page } from '@playwright/test';
 import { E2E_PASSWORD, registerOnline } from './online-helpers';
-import { attackedSession, basicReconSession, fleetArrivingSession, fleetSession, hangarSession, loadSession, missionSession, UNSEEN_HOSTILE_MARKER, marketSession, reconSession, repelledSpySession, researchSlotsSession, researchTreeSession, REWOUND_SEEN_MARKER, siegeSession, unprotectedSession } from './fixtures';
+import { attackedSession, basicReconSession, fleetArrivingSession, fleetSession, hangarSession, loadSession, lostAttackSession, missionSession, UNSEEN_HOSTILE_MARKER, marketSession, reconSession, repelledSpySession, researchSlotsSession, researchTreeSession, REWOUND_SEEN_MARKER, siegeSession, unprotectedSession } from './fixtures';
 import { adminSection, group, openMenu, openTab, tab } from './nav';
 
 /**
@@ -209,6 +209,18 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await expect(page.getByRole('row', { name: /^Kräfteverhältnis / })).toBeVisible();
       await expectMobileLayout(page, width, 'Kampfbericht mit Hangars');
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-41-kampfbericht-hangars.png`, fullPage: true });
+    });
+
+    test('Kampfbericht des Angreifers mit Stufe statt Verteidigung passt auf den Bildschirm (Phase 65)', async ({ page }) => {
+      const { session, enemyName } = lostAttackSession();
+      await loadSession(page, session);
+      await openTab(page, 'Berichte', 'tap');
+      await page.getByRole('button', { name: 'Kampf', exact: true }).tap();
+      await page.getByRole('button', { name: new RegExp(enemyName) }).first().tap();
+      await expect(page.getByTestId('combat-ratio')).toHaveText(/^Deine Flotte war (weit|deutlich|knapp) unterlegen$/);
+      await expect(page.getByText('Die genaue Verteidigung des Ziels zeigt nur ein Aufklärungsbericht.')).toBeVisible();
+      await expectMobileLayout(page, width, 'Kampfbericht des Angreifers');
+      await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-65-kampfbericht-angreifer.png`, fullPage: true });
     });
 
     test('Aufklärungsbericht mit Aktionen und Kampfrechner passen auf den Bildschirm', async ({ page }) => {
