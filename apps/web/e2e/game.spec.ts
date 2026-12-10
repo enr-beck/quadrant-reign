@@ -578,7 +578,7 @@ test('Neue Tutorial-Aufträge: Warteschlange, Markt und Verteidigung (Phase 55)'
   await loadSession(page, missionSession('defendEmpire').session);
   await expect(quest).toContainText('Erreiche eine Verteidigungskraft von 500');
   await expect(quest).toContainText(/\d+ \/ 500/);
-  await expect(quest).toContainText('150.000 Cr');
+  await expect(quest).toContainText('170.000 Cr');
   await page.screenshot({ path: 'e2e-screenshots/62-auftrag-verteidigung.png', fullPage: true });
   await quest.getByRole('button', { name: 'Hingehen' }).click();
   await expect(tab(page, 'Werft & Flotte')).toHaveAttribute('aria-current', 'page');

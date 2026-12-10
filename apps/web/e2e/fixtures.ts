@@ -162,7 +162,9 @@ export function reconSession() {
   const race = state.empires[enemy]!.race;
   const combat = SHIP_TYPE_IDS.find((id) => SHIPS[id].race === race && SHIPS[id].kind === 'combat')!;
   const spy = SHIP_TYPE_IDS.find((id) => SHIPS[id].race === race && SHIPS[id].kind === 'spy')!;
-  state = updateEmpire(state, enemy, (e) => ({ ...e, ships: { [combat]: 12, [spy]: 2 } }));
+  // Seit Phase 65 ohne Grundverteidigung: dazu einige starke Verteidiger, damit ein einzelner Jäger nicht sicher siegt
+  const guard = SHIP_TYPE_IDS.filter((id) => SHIPS[id].race === race && SHIPS[id].kind === 'combat').sort((a, b) => SHIPS[b].defense - SHIPS[a].defense)[0]!;
+  state = updateEmpire(state, enemy, (e) => ({ ...e, ships: { [combat]: 12, [guard]: 5, [spy]: 2 } }));
   state = applyAction(state, { type: 'SPY', empireId: me, targetId: enemy, mission: 'recon', spies: { terranNightjar: 50 } });
   // Hin- und Rückflug der Spione: Bericht liegt vor, die Überlebenden sind wieder daheim
   for (let i = 0; i < 2 * SPY_TRAVEL_TICKS; i++) state = advanceTick(state);
