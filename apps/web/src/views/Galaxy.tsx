@@ -38,6 +38,7 @@ import {
   type SiegeStatus,
   type SpyMission,
 } from '@quadrant-reign/game-core';
+import { Emblem } from '../components/Emblem';
 import { FleetMovements } from '../components/FleetMovements';
 import { QuadrantCell } from '../components/QuadrantCell';
 import { TickEta } from '../components/TickEta';
@@ -115,7 +116,7 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
     const e = view.empires[id]!;
     return (
       <td>
-        {e.name}
+        <Emblem emblem={e.emblem} size={24} /> {e.name}
         {game.online && !e.isAI && <span className="tag">{t.player}</span>}
       </td>
     );

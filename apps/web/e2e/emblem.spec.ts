@@ -45,3 +45,11 @@ test('Wappen gestalten, würfeln und in der Rangliste sehen', async ({ page }, i
   // Auch die KI-Imperien haben Wappen
   expect(await page.locator('tbody tr svg.emblem').count()).toBeGreaterThan(1);
 });
+
+test('Galaxie zeigt die Wappen der Ziele', async ({ page }) => {
+  await resetStorage(page);
+  await page.getByPlaceholder('zufällig').fill('7');
+  await page.getByRole('button', { name: 'Spiel starten' }).click();
+  await openTab(page, 'Galaxie');
+  await expect(page.locator('table tbody tr svg.emblem').first()).toBeVisible();
+});

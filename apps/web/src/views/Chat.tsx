@@ -8,6 +8,7 @@ import {
   type ChatMessage,
   type EmpireId,
 } from '@quadrant-reign/game-core';
+import { Emblem } from '../components/Emblem';
 import { Panel } from '../components/ui';
 import { chatDayBreaks, chatTabs, messagesIn, type ChatDayBreak, type ChatTab } from '../game/chat';
 import { CHAT_COMMANDS, parseChatInput, type ChatPlayer } from '../game/chatCommands';
@@ -274,6 +275,7 @@ export function Chat({ game }: { game: GameApi; navigate: Navigate }) {
             {shown.map((msg, index) => {
               const dayBreak = dayBreaks[index];
               const race = raceOf(msg);
+              const emblem = game.view.empires[msg.empireId]?.emblem;
               const own = msg.empireId === self;
               const target = { id: msg.empireId, name: msg.name };
               const menuOpen = menu?.messageId === msg.id;
@@ -289,6 +291,7 @@ export function Chat({ game }: { game: GameApi; navigate: Navigate }) {
                     <time className="dim" dateTime={new Date(msg.sentAt).toISOString()} title={fmtDateTime(new Date(msg.sentAt).toISOString())}>
                       {fmtTime(msg.sentAt)}
                     </time>{' '}
+                    {emblem && <Emblem emblem={emblem} size={16} />}{' '}
                     {own ? (
                       <>
                         <strong className={race ? `race-${race}` : undefined}>{msg.name}</strong>

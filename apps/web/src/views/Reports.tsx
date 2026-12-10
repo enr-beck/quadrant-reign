@@ -22,6 +22,7 @@ import type { ReportsQuery } from '../game/useGame';
 import { stashReconReport } from '../game/reportStash';
 import { describeEvent, empireName, eventCategory, eventTone, hasReportDetails, shipList, SHIP_KINDS, type EventCategory } from '../game/text';
 import { useI18n } from '../i18n/I18nContext';
+import { Emblem } from '../components/Emblem';
 import { EventIcon } from '../components/EventIcon';
 import { IconText, type IconName } from '../components/Icon';
 import { routeHash } from '../route';
@@ -542,7 +543,7 @@ function IntelPanel({ game }: { game: GameApi }) {
               return (
                 <tr key={id} data-testid={`intel-${id}`}>
                   <td data-label={t.empire}>
-                    {target.name} <span className="dim small">{m.races[target.race].name}</span>
+                    <Emblem emblem={target.emblem} size={24} /> {target.name} <span className="dim small">{m.races[target.race].name}</span>
                   </td>
                   <td data-label={t.report}>
                     {t.tick(fmt(known.tick))} <span className="dim small">{ticks === 0 ? age.current : age.age(fmt(ticks))}</span>
