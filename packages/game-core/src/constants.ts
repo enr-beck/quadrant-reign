@@ -734,8 +734,11 @@ export const AI_SPY_SHARE_PER_MISSION = 0.5;
  * - Sabotage: Ziele, deren Kampfschiffe laut Bericht mehr Angriffskraft haben als die eigene Verteidigung – das stärkste.
  * Ein Ziel, das irgendeine KI in den letzten AI_SPY_TARGET_COOLDOWN_TICKS ausspioniert hat, lassen alle KI aus –
  * so bekommt kein Imperium Berichte im Minutentakt (Spieler sind davon nicht eingeschränkt).
+ * Raubschwelle bis 0.63.5 2.000: Typisch sind 300–600 Vorrat je Quadrant, mit den Hallen aus Phase 64 erreichte kein Reich
+ * mehr 2.000 (KI-Raub 0). Mit 1.000 (Simulation 20 KI, 5 Seeds, 600 Ticks): 87 Raubzüge über die ganze Partie verteilt,
+ * 4–14 % der Reiche über der Schwelle (vorher 63, fast nur Tick 100–300).
  */
-export const AI_SPY_THEFT_MIN_VALUE_PER_QUADRANT = 2_000;
+export const AI_SPY_THEFT_MIN_VALUE_PER_QUADRANT = 1_000;
 export const AI_SPY_TARGET_COOLDOWN_TICKS = 24;
 /** Ältester Aufklärungsbericht, nach dem die KI noch angreift, stiehlt oder sabotiert (Phase 63). */
 export const AI_INTEL_MAX_AGE_TICKS = 60;

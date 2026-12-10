@@ -1421,6 +1421,7 @@ export const en: Messages = {
         items: [
           changed('Construction halls now lower ship costs by 4 % per percent of your quadrants with halls (was 5 %), up to 60 % (was 75 %). You still reach the maximum at 15 % halls. Halls still pay off for fleet builders, but they are no longer a must.'),
           changed('Salvage teams recover 1.5 % of the titanium of your destroyed combat ships per level (was 5 %), so 15 % at level 10.'),
+          changed('Computer opponents now rob empires with half the stock per quadrant they needed before. If you hoard a lot, keep an eye on resource bunkers and espionage defense.'),
           fixed('With many construction halls and salvage teams, a lost ship returned more titanium than it had cost. Losing ships on purpose no longer pays off.'),
         ],
       },

@@ -30,12 +30,13 @@
 - [x] Unit-Tests: bestehende Hallen-/Bergungstests angepasst, Invarianten-Test neu (`tier3Research.test.ts`; schlägt mit den alten Werten an)
 - [x] Hilfe/Texte lesen die Konstanten (Hilfe, Forschung, Werft); `npm run docs` unverändert
 - [x] `npm run simulate` vorher/nachher
+- [x] KI-Raubschwelle `AI_SPY_THEFT_MIN_VALUE_PER_QUADRANT` 2.000 → 1.000
 - [x] Version 0.64.0, CHANGELOG, Neuigkeiten
 
 ## Statuslog
 - 2026-12-10: Phase angelegt.
-- 2026-12-10: Werte geändert, Tests angepasst, Invarianten-Test neu. game-core 654 Tests grün. `npm run simulate` (Standard, 5 Seeds/600 Ticks/20 KI + Spieler) vorher → nachher: KI-Angriffe je Ziel und 100 Ticks 1,97 → 1,95, Erfolg KI→KI 80 % → 76 %, erster Angriff Tick 112 → 112; Quadranten KI 1.031 → 687, Punkte KI 21.015 → 15.368, aktive Spieler 25.639 → 19.770 (Wachstum wieder etwa auf dem Stand vor dem Hallen-Boost). Auffällig: Diebstahl KI→KI 50 → 0 (vermutlich Folge der kleineren Vorräte; beobachten).
+- 2026-12-10: Werte geändert, Tests angepasst, Invarianten-Test neu. game-core 654 Tests grün. `npm run simulate` (Standard, 5 Seeds/600 Ticks/20 KI + Spieler) vorher → nachher: KI-Angriffe je Ziel und 100 Ticks 1,97 → 1,95, Erfolg KI→KI 80 % → 76 %, erster Angriff Tick 112 → 112; Quadranten KI 1.031 → 687, Punkte KI 21.015 → 15.368, aktive Spieler 25.639 → 19.770 (Wachstum wieder etwa auf dem Stand vor dem Hallen-Boost). Auffällig: Diebstahl KI→KI 50 → 0.
+- 2026-12-10: KI-Raub untersucht. Ursache nicht die Bergung (KI erforscht sie bis Tick 600 nicht), sondern die Raubschwelle 2.000 Vorrat je Quadrant: typisch sind 300–600; vorher lagen nur zwischen Tick 100 und 300 4–7 % der Reiche kurz darüber (63 Raubzüge, 20 KI/5 Seeds/600 Ticks), mit den neuen Hallen keines mehr. Schwellen getestet: 1.000 → 87 Raubzüge über die ganze Partie (4–14 % über der Schwelle), 750 → 300, 500 → 1.052. Gewählt 1.000.
 
 ## Offene Punkte
-- KI-Diebstahl in der Simulation von 50 auf 0 gefallen: prüfen, ob die KI-Diebstahlschwelle an das langsamere Wachstum angepasst werden sollte.
 - Später evtl. Bergung/Recycling nach tatsächlich bezahltem Preis (Wert je Schiffstyp im Spielstand mitführen), falls weitere Rabatte dazukommen.
