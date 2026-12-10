@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { getBuildingCost, initialMarket, NEWBIE_PROTECTION_TICKS, STATE_VERSION } from '@quadrant-reign/game-core';
+import { getBuildingCost, initialMarket, isValidEmblem, NEWBIE_PROTECTION_TICKS, STATE_VERSION } from '@quadrant-reign/game-core';
 import { readConfig, DEFAULT_CONFIG } from '../src/config';
 import { aiPlayers, checkSnapshot, GameRoom, SNAPSHOT_FORMAT, type RoomOptions } from '../src/room';
 import { hashToken } from '../src/security';
@@ -489,6 +489,24 @@ describe('GameRoom – Konten', () => {
     expect(r.joinAccount(7, 'Anderes', 'nyxari')).toEqual({ ok: true, empireId: 'empire-04', rejoined: true });
     expect(r.joinAccount(8, '', 'terran')).toEqual({ ok: false, code: 'INVALID_NAME' });
     expect(r.accountEmpire(8)).toBeNull();
+  });
+
+  it('übernimmt ein gewähltes Wappen beim Anlegen; ungültige werden abgelehnt, im Match nicht änderbar (Phase 67)', () => {
+    const r = room();
+    const emblem = { shape: 2, pattern: 1, symbol: 5, colors: [0, 3, 6] as [number, number, number] };
+    expect(r.joinAccount(9, 'Wappen', 'terran', undefined, { ...emblem, colors: [0, 3, 0] })).toEqual({ ok: false, code: 'INVALID_EMBLEM' });
+    expect(r.joinAccount(9, 'Wappen', 'terran', undefined, { ...emblem, symbol: 99 })).toEqual({ ok: false, code: 'INVALID_EMBLEM' });
+    expect(r.accountEmpire(9)).toBeNull();
+    const joined = r.joinAccount(9, 'Wappen', 'terran', undefined, emblem);
+    if (!joined.ok) throw new Error('join');
+    expect(r.state.empires[joined.empireId]!.emblem).toEqual(emblem);
+    // Wiederverbinden mit anderem Wappen ändert nichts
+    r.joinAccount(9, 'Wappen', 'terran', undefined, { ...emblem, symbol: 1 });
+    expect(r.state.empires[joined.empireId]!.emblem).toEqual(emblem);
+    // Ohne Wahl vergibt der Server ein gültiges Zufallswappen
+    const other = r.joinAccount(10, 'Ohne', 'terran');
+    if (!other.ok) throw new Error('join');
+    expect(isValidEmblem(r.state.empires[other.empireId]!.emblem)).toBe(true);
   });
 
   it('verknüpft ein Token-Imperium; das Token wird ungültig, die Speicherdatei behält das Konto', () => {

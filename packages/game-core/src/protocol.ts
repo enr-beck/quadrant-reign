@@ -4,8 +4,9 @@
  */
 import { MAX_REPORT_REASON_LENGTH, parseChannel } from './chat';
 import { MAX_EMPIRE_NAME_LENGTH } from './constants';
+import { parseEmblem } from './emblem';
 import { isArchivedReportType, isHostileKind, type ArchivedReportType } from './hostility';
-import type { AdminAction, AdminEmpireChanges, AdminLogEntry, AdminView, Empire, EmpireId, GameEvent, HostileFilter, HostileLogEntry, PlayerAction, PlayerView, QueuedOrder, RaceId, ShipCounts, ValidationResult } from './types';
+import type { AdminAction, AdminEmpireChanges, AdminLogEntry, AdminView, Emblem, Empire, EmpireId, GameEvent, HostileFilter, HostileLogEntry, PlayerAction, PlayerView, QueuedOrder, RaceId, ShipCounts, ValidationResult } from './types';
 
 /** Wird bei inkompatiblen Änderungen am Protokoll oder an der PlayerView erhöht. */
 export const PROTOCOL_VERSION = 32;
@@ -235,7 +236,7 @@ export type ClientMessage =
    * Angemeldet: Das Imperium des Kontos wird übernommen; hat das Konto keins, verknüpft `token` ein
    * bestehendes Imperium, sonst legen Name und Rasse ein neues an.
    */
-  | { type: 'JOIN'; protocol: number; name: string; race: RaceId; token?: string }
+  | { type: 'JOIN'; protocol: number; name: string; race: RaceId; token?: string; emblem?: Emblem }
   /** Sitzung beenden; der Server löscht sie und schließt die Verbindung. */
   | { type: 'LOGOUT' }
   /** `action.empireId` wird vom Server durch das Imperium der Verbindung ersetzt. */
@@ -287,6 +288,8 @@ export type ProtocolErrorCode =
   | 'ALREADY_JOINED'
   | 'UNKNOWN_TOKEN'
   | 'INVALID_NAME'
+  /** Wappen beim Beitritt ungültig (Phase 67) */
+  | 'INVALID_EMBLEM'
   | 'GAME_FULL'
   /** zu viele Nachrichten in kurzer Zeit; die Nachricht wurde verworfen */
   | 'RATE_LIMITED'
@@ -616,8 +619,14 @@ export function parseClientMessage(value: unknown): ClientMessage | null {
     case 'JOIN': {
       if (!isFiniteNumber(value.protocol) || !isString(value.name) || !isString(value.race)) return null;
       if (value.token !== undefined && !isString(value.token)) return null;
-      const msg: ClientMessage = { type: 'JOIN', protocol: value.protocol, name: value.name, race: value.race as RaceId };
+      const msg: Extract<ClientMessage, { type: 'JOIN' }> = { type: 'JOIN', protocol: value.protocol, name: value.name, race: value.race as RaceId };
       if (value.token !== undefined) msg.token = value.token;
+      // Phase 67: optionales Wappen (nur Struktur; die Bereiche prüft der Server mit isValidEmblem)
+      if (value.emblem !== undefined) {
+        const emblem = parseEmblem(value.emblem);
+        if (!emblem) return null;
+        msg.emblem = emblem;
+      }
       return msg;
     }
     case 'ACTION': {

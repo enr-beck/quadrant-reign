@@ -118,6 +118,14 @@ describe('parseClientMessage', () => {
     });
   });
 
+  it('liest JOIN mit Wappen (Phase 67); falsche Wappen-Struktur macht die Nachricht ungültig', () => {
+    const emblem = { shape: 1, pattern: 2, symbol: 3, colors: [4, 5, 6] };
+    const base = { type: 'JOIN', protocol: PROTOCOL_VERSION, name: 'X', race: 'terran' };
+    expect(parseClientMessage({ ...base, emblem: { ...emblem, extra: true } })).toMatchObject({ emblem });
+    expect(parseClientMessage({ ...base, emblem: { ...emblem, colors: [1] } })).toBeNull();
+    expect(parseClientMessage({ ...base, emblem: 'x' })).toBeNull();
+  });
+
   it('liest ACTION', () => {
     const action = { type: 'BUILD', empireId: A, building: 'dock', count: 1 };
     expect(parseClientMessage({ type: 'ACTION', requestId: 5, action })).toEqual({ type: 'ACTION', requestId: 5, action });

@@ -5,6 +5,7 @@
 import {
   abandonEmpire,
   addEmpire,
+  isValidEmblem,
   adminFieldChanges,
   applyAdminAction,
   AI_EMPIRE_NAMES,
@@ -189,12 +190,16 @@ export class GameRoom {
     return this.players.find((p) => p.tokenHash !== null && hashesEqual(p.tokenHash, hash));
   }
 
-  /** Legt ein neues menschliches Imperium an (Name/Rasse werden geprüft). */
-  private createEmpire(name: string, race: string, owner: { accountId: number } | { tokenHash: string }): JoinResult & { ok: true } | { ok: false; code: ProtocolErrorCode } {
+  /**
+   * Legt ein neues menschliches Imperium an (Name, Rasse und Wappen werden geprüft).
+   * Ohne Wappen vergibt addEmpire ein Zufallswappen; danach ist es im Match nicht mehr änderbar (Phase 67).
+   */
+  private createEmpire(name: string, race: string, owner: { accountId: number } | { tokenHash: string }, emblem?: unknown): JoinResult & { ok: true } | { ok: false; code: ProtocolErrorCode } {
     const cleanName = normalizeEmpireName(name);
     if (!cleanName || !Object.prototype.hasOwnProperty.call(RACES, race)) return { ok: false, code: 'INVALID_NAME' };
+    if (emblem !== undefined && !isValidEmblem(emblem)) return { ok: false, code: 'INVALID_EMBLEM' };
     if (this.players.length >= this.options.maxPlayers) return { ok: false, code: 'GAME_FULL' };
-    const { state, empireId } = addEmpire(this.gameState, { name: cleanName, race: race as RaceId, isAI: false });
+    const { state, empireId } = addEmpire(this.gameState, { name: cleanName, race: race as RaceId, isAI: false, ...(emblem !== undefined ? { emblem } : {}) });
     this.gameState = state;
     if ('accountId' in owner) this.players.push({ tokenHash: null, empireId, accountId: owner.accountId });
     else this.players.push({ tokenHash: owner.tokenHash, empireId });
@@ -206,13 +211,13 @@ export class GameRoom {
    * sonst wird ein neues Token-Imperium angelegt. Der Server lässt neue Imperien nur mit Konto zu
    * (joinAccount); ohne Token wird das hier nur noch von Tests genutzt.
    */
-  join(name: string, race: string, token?: string): JoinResult {
+  join(name: string, race: string, token?: string, emblem?: unknown): JoinResult {
     if (token !== undefined) {
       const known = this.byToken(token);
       return known ? { ok: true, empireId: known.empireId, token, rejoined: true } : { ok: false, code: 'UNKNOWN_TOKEN' };
     }
     const newToken = this.options.createToken();
-    const result = this.createEmpire(name, race, { tokenHash: hashToken(newToken) });
+    const result = this.createEmpire(name, race, { tokenHash: hashToken(newToken) }, emblem);
     return result.ok ? { ...result, token: newToken } : result;
   }
 
@@ -225,7 +230,7 @@ export class GameRoom {
    * Beitritt mit Konto: Hat das Konto ein Imperium, wird es übernommen. Sonst verknüpft `token` ein
    * Imperium ohne Konto (dessen Token wird ungültig), oder Name und Rasse legen ein neues an.
    */
-  joinAccount(accountId: number, name: string, race: string, token?: string): JoinResult {
+  joinAccount(accountId: number, name: string, race: string, token?: string, emblem?: unknown): JoinResult {
     const own = this.accountEmpire(accountId);
     if (own !== null) return { ok: true, empireId: own, rejoined: true };
     if (token !== undefined) {
@@ -237,7 +242,7 @@ export class GameRoom {
       this.players[index] = { tokenHash: null, empireId: player.empireId, accountId };
       return { ok: true, empireId: player.empireId, rejoined: true, linked: true };
     }
-    return this.createEmpire(name, race, { accountId });
+    return this.createEmpire(name, race, { accountId }, emblem);
   }
 
   /**

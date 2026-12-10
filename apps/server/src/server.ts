@@ -385,7 +385,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
       log(`Beitritt abgelehnt (zu viele neue Imperien): ${conn.ip}`);
       return sendError(socket, 'TOO_MANY_EMPIRES');
     }
-    const result = account ? room.joinAccount(account.id, msg.name, msg.race, msg.token) : room.join(msg.name, msg.race, msg.token);
+    const result = account ? room.joinAccount(account.id, msg.name, msg.race, msg.token, msg.emblem) : room.join(msg.name, msg.race, msg.token, msg.emblem);
     if (!result.ok) return sendError(socket, result.code);
     if (!result.rejoined) newEmpires.record(conn.ip, now());
 

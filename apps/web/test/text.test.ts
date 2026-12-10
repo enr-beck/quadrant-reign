@@ -133,6 +133,7 @@ describe('zusammengesetzte Texte', () => {
       ALREADY_JOINED: true,
       UNKNOWN_TOKEN: true,
       INVALID_NAME: true,
+      INVALID_EMBLEM: true,
       GAME_FULL: true,
       RATE_LIMITED: true,
       TOO_MANY_EMPIRES: true,

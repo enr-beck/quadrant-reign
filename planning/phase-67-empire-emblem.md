@@ -25,7 +25,8 @@ Imperien sind nur über Name und Rasse erkennbar. Jedes Imperium soll ein kleine
 - [x] game-core: Typ `Emblem`, `emblem.ts` (`isValidEmblem`, `parseEmblem`, `rollEmblem`, `emblemFromKey`), Konstanten, `PlayerSetup.emblem` (optional), Erzeugung in `createInitialState`/`addEmpire`, `PublicEmpire.emblem`
 - [x] Migration 22 → 23 (vorhandenes gültiges Wappen bleibt, sonst aus der ID)
 - [x] Unit-Tests `game-core/test/emblem.test.ts` (Gültigkeit, Zufall, Erstellung, Sicht, keine Änderungsaktion im Protokoll, Migration)
-- [ ] Protokoll/Server: `JOIN` um optionales `emblem` erweitern (`parseClientMessage` mit `parseEmblem`), `Room.createEmpire`/`join`/`joinAccount` geben es an `addEmpire` weiter, ungültig → Fehlercode (z. B. `INVALID_EMBLEM` in `ProtocolErrorCode` + Text); Server-Test
+- [x] Protokoll/Server: `JOIN` mit optionalem `emblem` (`parseClientMessage` prüft die Struktur mit `parseEmblem`, falsche Struktur → ungültige Nachricht); `Room.createEmpire`/`join`/`joinAccount` prüfen mit `isValidEmblem` (Fehlercode `INVALID_EMBLEM`, Texte in `de.ts`/`en.ts`) und geben es an `addEmpire` weiter; ohne Wappen Zufallswappen; beim Wiederverbinden wird ein mitgeschicktes Wappen ignoriert. Tests in `room.test.ts` und `protocol.test.ts`.
+  - Für das Web: `useOnlineGame`/Beitritt muss das gewählte Wappen im `JOIN` mitschicken.
 - [ ] Web: SVG-Komponente `Emblem` (5 Formen, 7 Muster per `clipPath`, 12 eigene Symbole im Stil von `Icon.tsx`; Größen 16/24/64), Palette, Namen der Elemente in `de.ts`/`en.ts`
 - [ ] Web: Editor im Startbildschirm (`NewGame.tsx`, auch Online-Beitritt): Vorschau, Wähler (Kacheln ≥ 40 px), Farbfelder, „🎲 Zufall“ (Würfeln im Web darf `Math.random` nutzen), Einzelspiel übergibt `emblem` an `createInitialState`
 - [ ] Web: Anzeige in Kopfzeile, Rangliste, Berichten, Archiv/Aufklärung, Chat, Galaxie, Zielwahl
@@ -36,6 +37,7 @@ Imperien sind nur über Name und Rasse erkennbar. Jedes Imperium soll ein kleine
 ## Statuslog
 - 2026-12-10: Phase angelegt. game-core-Teil umgesetzt (Daten, Aktion, Migration, Tests). Typecheck grün; Unit-Tests grün (game-core 685, Server 185, Web 296). Server und Web nutzen bisher nur die automatisch vergebenen Wappen; noch keine Anzeige.
 - 2026-12-10: Auf Wunsch des Users kein Ändern im Match: `SET_EMBLEM`, Abklingzeit, `emblemChangedTick` und die Gründe `INVALID_EMBLEM`/`EMBLEM_COOLDOWN` entfernt. Typecheck grün; Unit-Tests grün (game-core 681, Server 185, Web 296).
+- 2026-12-11: Online-Beitritt mit Wappen (Protokoll und Server). Typecheck grün; Unit-Tests grün (game-core 682, Server 186, Web 296). Nächster Schritt: Web (SVG-Komponente, Editor, Anzeige).
 
 ## Offene Punkte
 - Hinweis: Auf `master` sind Spielstand- und Protokollversion schon erhöht; vor dem Tag 0.67.0 müssen Server und Web fertig sein.

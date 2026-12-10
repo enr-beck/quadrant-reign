@@ -254,6 +254,7 @@ export const en: Messages = {
     ALREADY_JOINED: 'Already joined',
     UNKNOWN_TOKEN: 'Your empire is not known on this server',
     INVALID_NAME: 'Invalid name or race',
+    INVALID_EMBLEM: 'Invalid emblem',
     GAME_FULL: 'The game is full',
     RATE_LIMITED: 'Too many commands in a short time – please wait a moment',
     TOO_MANY_EMPIRES: 'Too many empires were founded from your address recently – please try again later',
