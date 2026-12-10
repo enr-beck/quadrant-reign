@@ -12,6 +12,7 @@
 - **Protokoll:** `REPORTS_QUERY` (ältere Berichte seitenweise, nur eigene) → `REPORTS_PAGE`.
 - **Web, Berichte:** Knopf „Ältere Berichte laden“ unter der Liste (nur online); archivierte Berichte lassen sich wie die übrigen aufklappen.
 - **Verlauf je Ziel** (nachträglich, Backlog-Variante B; 0.66.0 war noch nicht ausgerollt): Knopf „Verlauf“ je Zeile der Tafel „Aufklärung“ mit allen erfolgreichen Aufklärungen über das Ziel und der Veränderung zum vorigen Stand; Quelle Ereignisse plus (online) Archiv, gefiltert nach Gegner und Art.
+- **Nachträglich ebenfalls in 0.66.0:** archivierte Berichte im Datenexport des Kontos (Format 4), „Alle Berichte“ zu einem Imperium in „Berichte“ (`#reports/with-<id>`, Archiv gefiltert nach Gegner), Kampfrechner auch für archivierte Aufklärungsberichte (Übergabe im Speicher, `reportStash.ts`).
 - **Web, Aufklärungsübersicht:** Tafel „Aufklärung“ in „Berichte“ mit dem letzten Stand je Ziel aus `knownIntel` (Alter, Quadranten, Ressourcen, geschätzte Verteidigung und Spionageabwehr), mit Sprung zu „Spionieren“/„Angreifen“ in der Galaxie. Auch im Einzelspiel.
 - **Nicht** im Scope: Verlauf je Ziel im Spielstand (Variante A, verworfen zugunsten des Archivs), Archiv im Einzelspiel (IndexedDB, Backlog), Season-Archiv.
 
@@ -35,6 +36,8 @@
 - 2026-12-10: Umgesetzt. Typecheck grün; Unit-Tests game-core 666, Server 183, Web 294 grün (neu: Parser `REPORTS_QUERY`, `isArchivedReport`, Archiv in `hostility.db` inkl. Migration v1 → v2, Abgleich, Aufräumen, Seiten, WebSocket-Abfrage nur eigener Berichte, Reducer, `knownQuadrants` aus `knownIntel`, `spy-`-Unterziel). Playwright: neue Tests in `game.spec.ts` und `online.spec.ts` (chromium) sowie `mobile.spec.ts` (mobile, iphone) grün, bestehende Berichtstests grün; Screenshots geprüft, Anleitungsbilder neu erzeugt.
 
 - 2026-12-10: Verlauf je Ziel ergänzt (Variante B). Typecheck grün; Unit-Tests game-core 668, Server 185, Web 294 grün; Playwright: neuer Verlauf-Test (chromium), Smartphone-Test erweitert (mobile, iphone), Berichtstests grün; Screenshots geprüft.
+
+- 2026-12-10: Datenexport mit Berichten, „Alle Berichte“ je Imperium, Kampfrechner für archivierte Berichte; überholten Backlog-Eintrag „Grund-Spionageabwehr ohne Spione erklären“ verworfen. Typecheck grün; Unit-Tests game-core 668, Server 185, Web 296 grün; Playwright chromium (Phase-66-, Berichts-, Rechner- und Exporttests, 18) sowie mobile/iphone grün; Screenshots geprüft, Anleitungsbilder neu.
 
 ## Implementierungsnotizen
 - Archiv liegt in `hostility.db` (Tabellen `reports`, `reports_progress`); `record()` schreibt zuerst die Berichte, dann das Admin-Protokoll.

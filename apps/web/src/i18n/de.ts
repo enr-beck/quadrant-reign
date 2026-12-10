@@ -1478,7 +1478,8 @@ export const de = {
         items: [
           added('Unter „Berichte“ zeigt die neue Tafel „Aufklärung“ deinen letzten Aufklärungsstand zu jedem Imperium: Alter des Berichts, Quadranten, Ressourcen und geschätzte Verteidigung und Spionageabwehr. Von dort springst du direkt zu Spionage oder Angriff.'),
           added('Mit „Verlauf“ siehst du alle bisherigen Aufklärungen eines Imperiums und wie sich Quadranten, Ressourcen und Verteidigung seit dem vorigen Bericht verändert haben – online auch aus dem Archiv.'),
-          added('Online gehen Kampf- und Spionageberichte nicht mehr verloren: Mit „Ältere Berichte laden“ holst du sie aus dem Archiv des Servers, auch wenn sie längst aus der Liste gefallen sind.'),
+          added('„Alle Berichte“ zeigt in „Berichte“ nur die Kämpfe und Spionagen mit einem bestimmten Imperium.'),
+          added('Online gehen Kampf- und Spionageberichte nicht mehr verloren: Mit „Ältere Berichte laden“ holst du sie aus dem Archiv des Servers, auch wenn sie längst aus der Liste gefallen sind. Sie stehen auch im Datenexport deines Kontos und lassen sich im Kampfrechner öffnen.'),
           changed('Die Quadrantenzahl fremder Imperien in Galaxie und Rangliste bleibt sichtbar, auch wenn der Aufklärungsbericht schon aus der Liste gefallen ist.'),
         ],
       },
@@ -2297,6 +2298,10 @@ export const de = {
     copyCode: 'Bericht als Text',
     openCalculator: 'Im Kampfrechner öffnen',
     empty: 'Keine Berichte.',
+    opponent: {
+      only: (name: string) => `Nur Berichte zu ${name}`,
+      showAll: 'Alle Berichte zeigen',
+    },
     archive: {
       load: 'Ältere Berichte laden',
       loading: 'Lädt …',
@@ -2319,6 +2324,7 @@ export const de = {
       spy: 'Spionieren',
       attack: 'Angreifen',
       empty: 'Noch keine erfolgreiche Aufklärung. Schick in der Galaxie Spione los.',
+      allReports: 'Alle Berichte',
       history: 'Verlauf',
       historyTitle: (name: string) => `Verlauf: ${name}`,
       historyEmpty: 'Keine Aufklärungsberichte gefunden.',

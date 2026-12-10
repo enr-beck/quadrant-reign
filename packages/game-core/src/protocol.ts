@@ -193,8 +193,8 @@ export type AccountRequestKind = 'changePassword' | 'exportData' | 'deleteAccoun
  * ohne Geheimnisse (keine Passwort- und Sitzungs-Hashes).
  */
 export interface AccountExport {
-  /** 2: mit Feedback (Phase 28); 3: Chat mit Kanälen, Räume, Blockierliste und Meldungen (Phase 36) */
-  format: 3;
+  /** 2: mit Feedback (Phase 28); 3: Chat mit Kanälen, Räume, Blockierliste und Meldungen (Phase 36); 4: mit Berichtsarchiv (Phase 66) */
+  format: 4;
   /** Serverzeit in ms seit Epoche */
   exportedAt: number;
   account: { username: string; createdAt: number };
@@ -212,6 +212,8 @@ export interface AccountExport {
   chatReports: { at: number; reportedName: string; reason: string }[];
   /** Einträge im Änderungsprotokoll der Spielleitung, die das Imperium betreffen oder von ihm stammen */
   adminLog: AdminLogEntry[];
+  /** alle archivierten Kampf- und Spionageberichte des Imperiums, älteste zuerst (Phase 66) */
+  reports: GameEvent[];
   /** Feedback, das mit diesem Konto geschickt wurde */
   feedback: { at: number; kind: FeedbackKind; text: string; context: FeedbackContext }[];
 }

@@ -620,6 +620,17 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     }
   }
 
+  /** Archivierte Berichte für den Datenexport; ein Fehler der Datenbank darf den Export nicht verhindern. */
+  function exportReports(empireId: EmpireId | null): GameEvent[] {
+    if (!hostility || empireId === null) return [];
+    try {
+      return hostility.allReports(room.matchId, empireId);
+    } catch (error) {
+      log(`Fehler beim Lesen des Berichtsarchivs: ${String(error)}`);
+      return [];
+    }
+  }
+
   function handleExport(socket: WebSocket, conn: Connection, msg: Extract<ClientMessage, { type: 'EXPORT_DATA' }>): void {
     const data = conn.account ? auth.exportAccount(conn.account.id, conn.session) : null;
     if (!conn.account || !data) return sendAccountResult(socket, msg.requestId, 'exportData', { ok: false, code: 'NOT_AUTHENTICATED' });
@@ -631,7 +642,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
       requestId: msg.requestId,
       request: 'exportData',
       result: { ok: true },
-      export: { format: 3, exportedAt: now(), ...data, ...game, feedback: feedback?.forAccount(conn.account.id) ?? [] },
+      export: { format: 4, exportedAt: now(), ...data, ...game, reports: exportReports(empireId), feedback: feedback?.forAccount(conn.account.id) ?? [] },
     });
   }
 

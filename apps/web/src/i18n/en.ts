@@ -1432,7 +1432,8 @@ export const en: Messages = {
         items: [
           added('The new “Intelligence” panel under “Reports” shows your latest intelligence on every empire: age of the report, quadrants, resources and estimated defense and spy defense. From there you jump straight to spying or attacking.'),
           added('“History” shows all your past recon reports on an empire and how its quadrants, resources and defense have changed since the previous report – online also from the archive.'),
-          added('Online, combat and espionage reports are no longer lost: “Load older reports” fetches them from the server archive, even long after they have dropped off the list.'),
+          added('“All reports” shows only the battles and espionage involving one particular empire under “Reports”.'),
+          added('Online, combat and espionage reports are no longer lost: “Load older reports” fetches them from the server archive, even long after they have dropped off the list. They are also part of your account’s data export and open in the combat calculator.'),
           changed('The quadrant count of other empires in the galaxy and ranking stays visible even after the recon report has dropped off the list.'),
         ],
       },
@@ -2251,6 +2252,10 @@ export const en: Messages = {
     copyCode: 'Report as text',
     openCalculator: 'Open in combat calculator',
     empty: 'No reports.',
+    opponent: {
+      only: (name: string) => `Only reports about ${name}`,
+      showAll: 'Show all reports',
+    },
     archive: {
       load: 'Load older reports',
       loading: 'Loading …',
@@ -2273,6 +2278,7 @@ export const en: Messages = {
       spy: 'Spy',
       attack: 'Attack',
       empty: 'No successful reconnaissance yet. Send spies from the galaxy view.',
+      allReports: 'All reports',
       history: 'History',
       historyTitle: (name: string) => `History: ${name}`,
       historyEmpty: 'No recon reports found.',

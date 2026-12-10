@@ -4,6 +4,7 @@ import {
   formatIntel,
   getForceRatio,
   getIntelLevel,
+  getReportOpponent,
   RESEARCH_IDS,
   SIEGE_LOSS_FACTOR,
   type CombatBreakdown,
@@ -18,6 +19,7 @@ import type { GameApi } from '../game/useGame';
 import { estimateDefense, estimateSpyDefense, isLowerBound, type KnownIntel } from '../game/intel';
 import { attackSub, spySub } from '../game/attackDraft';
 import type { ReportsQuery } from '../game/useGame';
+import { stashReconReport } from '../game/reportStash';
 import { describeEvent, empireName, eventCategory, eventTone, hasReportDetails, shipList, SHIP_KINDS, type EventCategory } from '../game/text';
 import { useI18n } from '../i18n/I18nContext';
 import { EventIcon } from '../components/EventIcon';
@@ -212,7 +214,7 @@ function Details({ view, event, archived = false }: { view: PlayerView; event: G
           )}
         </tbody>
       </table>
-      {r.intel && <ReconActions view={view} event={event} calculator={!archived} />}
+      {r.intel && <ReconActions view={view} event={event} archived={archived} />}
       </>
     );
   }
@@ -238,7 +240,7 @@ function Details({ view, event, archived = false }: { view: PlayerView; event: G
 }
 
 /** Aufklärungsbericht kopieren (Austauschformat) und im Kampfrechner öffnen. */
-function ReconActions({ view, event, calculator }: { view: PlayerView; event: Extract<GameEvent, { type: 'SPY_REPORT' }>; calculator: boolean }) {
+function ReconActions({ view, event, archived }: { view: PlayerView; event: Extract<GameEvent, { type: 'SPY_REPORT' }>; archived: boolean }) {
   const { m } = useI18n();
   const t = m.reports;
   const [copy, setCopy] = useState<'idle' | 'done' | 'failed'>('idle');
@@ -261,11 +263,14 @@ function ReconActions({ view, event, calculator }: { view: PlayerView; event: Ex
       <button type="button" onClick={copyCode}>
         {t.copy}
       </button>
-      {calculator && (
-        <a className="button" href={routeHash('calculator', String(event.id))}>
-          {t.openCalculator}
-        </a>
-      )}
+      <a
+        className="button"
+        href={routeHash('calculator', String(event.id))}
+        // Archivierte Berichte stehen nicht mehr in den Ereignissen: dem Rechner direkt übergeben (Phase 66)
+        onClick={archived ? () => stashReconReport({ eventId: event.id, tick: event.tick, targetId: target.id, snapshot: { ...event.report.intel!, race: target.race, tick: event.tick, targetId: target.id } }) : undefined}
+      >
+        {t.openCalculator}
+      </a>
       {copy === 'done' && (
         <p className="dim small" role="status">
           {t.copied}
@@ -314,9 +319,25 @@ function useArchive(game: GameApi, key: string, filter: ArchiveFilter) {
   return { enabled: reports !== null, ...current, load };
 }
 
-/** Ältere Berichte für die Liste: immer alle archivierten Arten, unterhalb des ältesten bekannten Ereignisses. */
-function useReportArchive(game: GameApi) {
-  const archive = useArchive(game, game.view.playerId, {});
+/** Unterziel für alle Berichte zu einem Imperium (Phase 66): `#reports/with-<Imperium>`. */
+export const reportsWithSub = (empireId: EmpireId) => `with-${empireId}`;
+
+export function parseReportsWithSub(sub: string | undefined): EmpireId | null {
+  const match = sub === undefined ? null : /^with-([A-Za-z0-9_-]{1,64})$/.exec(sub);
+  return match ? match[1]! : null;
+}
+
+/** Imperium, um das es in einem Ereignis geht: Gegner eines Berichts oder Ziel einer gestarteten Flotte. */
+function eventOpponent(event: GameEvent): EmpireId | null {
+  return getReportOpponent(event) ?? (event.type === 'FLEET_LAUNCHED' ? event.targetId : null);
+}
+
+/**
+ * Ältere Berichte für die Liste: alle archivierten Arten (bzw. nur die zu einem Imperium), unterhalb des ältesten
+ * bekannten Ereignisses.
+ */
+function useReportArchive(game: GameApi, opponent: EmpireId | null) {
+  const archive = useArchive(game, `${game.view.playerId}:${opponent ?? '*'}`, opponent ? { opponentId: opponent } : {});
   const oldestId = Math.min(...game.view.events.map((e) => e.id), ...archive.events.map((e) => e.id));
   return { ...archive, load: () => archive.load(Number.isFinite(oldestId) ? oldestId : undefined) };
 }
@@ -330,7 +351,13 @@ export function Reports({ game, navigate, sub }: { game: GameApi; navigate: Navi
   const t = i18n.m.reports;
   const { view } = game;
   const [filter, setFilter] = useState<Filter>('all');
-  const archive = useReportArchive(game);
+  // Nur Berichte zu einem Imperium (Phase 66); bleibt beim Auf- und Zuklappen, bis der Spieler ihn aufhebt
+  const [opponent, setOpponent] = useState<EmpireId | null>(() => parseReportsWithSub(sub));
+  const withTarget = parseReportsWithSub(sub);
+  useEffect(() => {
+    if (withTarget !== null) setOpponent(withTarget);
+  }, [withTarget]);
+  const archive = useReportArchive(game, opponent);
   // Ereignisse der Spielersicht und nachgeladene ältere Berichte, älteste zuerst
   const all = useMemo(() => {
     const inView = new Set(view.events.map((e) => e.id));
@@ -339,12 +366,13 @@ export function Reports({ game, navigate, sub }: { game: GameApi; navigate: Navi
   const archivedIds = useMemo(() => new Set(archive.events.map((e) => e.id)), [archive.events]);
   const target = sub !== undefined && /^\d+$/.test(sub) ? all.find((e) => e.id === Number(sub)) : undefined;
   const open = target && hasReportDetails(target) ? target.id : null;
-  const events = all.filter((e) => matches(e, filter)).reverse();
+  const events = all.filter((e) => matches(e, filter) && (opponent === null || eventOpponent(e) === opponent)).reverse();
 
   // Verlinkter Bericht passt nicht zum Filter: alle zeigen; dann hinspringen
   const targetId = target?.id;
   useEffect(() => {
     if (target && !matches(target, filter)) setFilter('all');
+    if (target && opponent !== null && eventOpponent(target) !== opponent) setOpponent(null);
     // Nur beim Wechsel des Ziels, nicht bei jeder Filteränderung
   }, [targetId]);
   useEffect(() => {
@@ -371,7 +399,21 @@ export function Reports({ game, navigate, sub }: { game: GameApi; navigate: Navi
           </span>
         }
       >
-        {sub !== undefined && !target && (
+        {opponent !== null && (
+          <p className="notice report-opponent" role="status">
+            <span>{t.opponent.only(view.empires[opponent]?.name ?? opponent)}</span>
+            <button
+              type="button"
+              onClick={() => {
+                setOpponent(null);
+                if (withTarget !== null) navigate('reports');
+              }}
+            >
+              {t.opponent.showAll}
+            </button>
+          </p>
+        )}
+        {sub !== undefined && withTarget === null && !target && (
           <p className="notice" role="status">
             {t.missing}
           </p>
@@ -517,6 +559,9 @@ function IntelPanel({ game }: { game: GameApi }) {
                       </a>
                       <a className="button" href={routeHash('galaxy', attackSub(id))}>
                         {t.attack}
+                      </a>
+                      <a className="button" href={routeHash('reports', reportsWithSub(id))}>
+                        {t.allReports}
                       </a>
                       <button type="button" aria-expanded={historyFor === id} onClick={() => setHistoryFor(historyFor === id ? null : id)}>
                         {t.history} {historyFor === id ? '▾' : '▸'}

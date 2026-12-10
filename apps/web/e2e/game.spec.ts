@@ -1289,6 +1289,29 @@ test('Aufklärungsübersicht in Berichte: letzter Stand je Ziel, Sprung zu Spion
   await expect(page.locator('.panel', { hasText: 'Angriffskraft' })).toBeVisible();
 });
 
+test('Berichte: alle Berichte zu einem Imperium aus der Aufklärungsübersicht (Phase 66)', async ({ page }) => {
+  const { session, enemyName } = reconSession();
+  await loadSession(page, session);
+  await openTab(page, 'Berichte');
+  const list = page.locator('ul.events');
+  await expect(list).toContainText('Spione #1 zurückgekehrt');
+  const panel = page.locator('.panel', { has: page.getByRole('heading', { name: 'Aufklärung', exact: true }) });
+  await panel.getByRole('row').filter({ hasText: enemyName }).getByRole('link', { name: 'Alle Berichte' }).click();
+  await expect(page).toHaveURL(/#reports\/with-empire-\d+$/);
+  await expect(page.getByRole('status').filter({ hasText: `Nur Berichte zu ${enemyName}` })).toBeVisible();
+  // Rückkehr der Spione nennt kein Imperium und fällt weg; Start und Bericht bleiben
+  await expect(list.locator('li')).toHaveCount(2);
+  await expect(list).not.toContainText('zurückgekehrt');
+  // Aufklappen behält den Filter
+  await list.getByRole('button', { name: new RegExp(`Aufklärung bei ${enemyName}`) }).click();
+  await expect(page).toHaveURL(/#reports\/\d+$/);
+  await expect(list.locator('> li')).toHaveCount(2);
+  await page.screenshot({ path: 'e2e-screenshots/66-berichte-zu-imperium.png', fullPage: true });
+  await page.getByRole('button', { name: 'Alle Berichte zeigen' }).click();
+  await expect(list).toContainText('Spione #1 zurückgekehrt');
+  await expect(page.getByText(`Nur Berichte zu ${enemyName}`)).toHaveCount(0);
+});
+
 test('Aufklärung: Verlauf je Ziel mit Veränderung zum vorigen Bericht (Phase 66)', async ({ page }) => {
   const { session, enemyName, quadrants } = intelHistorySession();
   await loadSession(page, session);

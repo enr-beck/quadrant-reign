@@ -279,6 +279,20 @@ export class HostilityStore {
     return { events, hasMore: rows.length > limit };
   }
 
+  /** Alle archivierten Berichte eines Imperiums in dieser Partie, älteste zuerst (Datenexport des Kontos). */
+  allReports(matchId: string, empireId: EmpireId): GameEvent[] {
+    const rows = this.db.prepare('SELECT event FROM reports WHERE match_id = ? AND empire_id = ? ORDER BY event_id').all(matchId, empireId) as unknown as { event: string }[];
+    const events: GameEvent[] = [];
+    for (const row of rows) {
+      try {
+        events.push(JSON.parse(row.event) as GameEvent);
+      } catch {
+        // beschädigte Zeile überspringen
+      }
+    }
+    return events;
+  }
+
   /** Anzahl archivierter Berichte (für das Startprotokoll). */
   countReports(): number {
     return (this.db.prepare('SELECT COUNT(*) AS n FROM reports').get() as { n: number }).n;

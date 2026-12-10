@@ -978,10 +978,14 @@ describe('Kontoverwaltung', () => {
     expect(codes).toEqual(['BAD_CREDENTIALS', 'BAD_CREDENTIALS', 'AUTH_RATE_LIMITED']);
   });
 
-  it('Datenexport: Konto, Sitzungen, Imperium und eigene Chatnachrichten, ohne Geheimnisse', async () => {
-    await start();
+  it('Datenexport: Konto, Sitzungen, Imperium, eigene Chatnachrichten und Berichtsarchiv, ohne Geheimnisse', async () => {
+    const store = HostilityStore.open(':memory:');
+    await start(60_000, {}, { hostility: store });
     const a = await connect();
     const w = await a.join('Alpha');
+    const spy = (attackerId: string, targetId: string) =>
+      ({ type: 'SPY_REPORT', report: { attackerId, targetId, mission: 'recon', success: false, spiesSent: 2, spiesLost: 2 } }) as const;
+    store.record(room.matchId, appendEvents(room.state, [{ empireId: w.playerId, payload: spy(w.playerId, 'empire-01') }, { empireId: 'empire-01', payload: spy('empire-01', w.playerId) }]), 1_000);
     const b = await connect();
     await b.join('Beta');
     const chatA = b.next('CHAT_MESSAGE');
@@ -996,7 +1000,9 @@ describe('Kontoverwaltung', () => {
     const msg = await result;
     expect(msg).toMatchObject({ requestId: 9, request: 'exportData', result: { ok: true } });
     const data = msg.export!;
-    expect(data.format).toBe(3);
+    expect(data.format).toBe(4);
+    expect(data.reports).toHaveLength(1);
+    expect(data.reports[0]).toMatchObject({ empireId: w.playerId, type: 'SPY_REPORT' });
     expect(data).toMatchObject({ chatRooms: [], chatBlocked: [], chatReports: [] });
     expect(data.feedback).toEqual([]);
     expect(data.account.username).toBe('Alpha');

@@ -29,6 +29,7 @@ import { reconReports } from '../game/intel';
 import { parseReportText } from '../game/reportText';
 import { shipList } from '../game/text';
 import type { GameApi } from '../game/useGame';
+import { findStashedReport } from '../game/reportStash';
 import { useI18n } from '../i18n/I18nContext';
 import type { Navigate } from '../tabs';
 
@@ -105,7 +106,8 @@ export function Calculator({ game, navigate, sub }: { game: GameApi; navigate: N
   };
 
   const loadReport = (eventId: number) => {
-    const report = reports.find((r) => r.eventId === eventId);
+    // Ältere Berichte aus dem Archiv übergibt „Berichte“ (Phase 66)
+    const report = reports.find((r) => r.eventId === eventId) ?? findStashedReport(eventId);
     if (!report) return;
     applySnapshot(report.snapshot, eventId, [t.loaded(view.empires[report.targetId]?.name ?? t.unknownEmpire, fmt(report.tick))]);
   };

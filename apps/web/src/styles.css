@@ -604,6 +604,7 @@ table.hostile-log td { vertical-align: top; }
 .intel-history { margin-top: 1rem; display: grid; gap: 0.5rem; justify-items: start; }
 .intel-history h3, .intel-history p { margin: 0; }
 .intel-history table { width: 100%; }
+.report-opponent { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; justify-content: space-between; }
 
 /* Untertabs innerhalb einer Ansicht (Admin) */
 .sub-tabs { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-bottom: 1rem; padding-bottom: 0.6rem; border-bottom: 1px dashed var(--line); }
