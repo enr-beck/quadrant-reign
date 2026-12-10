@@ -1416,6 +1416,14 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.64.0': {
+        title: 'Salvage and construction halls weakened',
+        items: [
+          changed('Construction halls now lower ship costs by 4 % per percent of your quadrants with halls (was 5 %), up to 60 % (was 75 %). You still reach the maximum at 15 % halls. Halls still pay off for fleet builders, but they are no longer a must.'),
+          changed('Salvage teams recover 1.5 % of the titanium of your destroyed combat ships per level (was 5 %), so 15 % at level 10.'),
+          fixed('With many construction halls and salvage teams, a lost ship returned more titanium than it had cost. Losing ships on purpose no longer pays off.'),
+        ],
+      },
       '0.63.5': {
         title: 'Queues without misclicks',
         items: [

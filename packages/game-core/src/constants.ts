@@ -204,13 +204,13 @@ export const INTELLIGENCE_CENTER_BONUS_PER_PERCENT = 0.02;
 export const INTELLIGENCE_CENTER_BONUS_MAX = 0.4;
 
 /**
- * Konstruktionshalle: −5 % Schiffskosten pro % bebauter Quadranten, max. −75 % (erreicht bei 15 % Anteil).
- * Bis 0.61.2 waren es −2,5 %/−50 %: Eine Halle lohnte sich erst ab Schiffsausgaben von 80 Cr je Tick und Quadrant
- * und damit praktisch nie gegenüber einem Raumhafen. Simulation (20 KI, 5 Seeds, 600 Ticks) gegenüber KI ohne Hallen:
- * vorher −28 % Punkte, jetzt +7 % Punkte und +19 % Angriffskraft.
+ * Konstruktionshalle: −4 % Schiffskosten pro % bebauter Quadranten, max. −60 % (erreicht bei 15 % Anteil, Phase 64).
+ * Bis 0.61.2 −2,5 %/−50 % (Halle lohnte praktisch nie gegenüber einem Raumhafen), bis 0.63.5 −5 %/−75 %: zu stark
+ * (+47 % Punkte und Angriffskraft gegenüber KI ohne Hallen) und mit Bergungsteams ein Titanium-Gewinn je verlorenem
+ * Schiff. Simulation (20 KI, 5 Seeds, 600 Ticks) mit 4 %/60 %: +6 % Punkte, +27 % Angriffskraft.
  */
-export const CONSTRUCTION_HALL_DISCOUNT_PER_PERCENT = 0.05;
-export const CONSTRUCTION_HALL_DISCOUNT_MAX = 0.75;
+export const CONSTRUCTION_HALL_DISCOUNT_PER_PERCENT = 0.04;
+export const CONSTRUCTION_HALL_DISCOUNT_MAX = 0.6;
 
 /** Nanitenfabrik: −1 % Kosten für Einrichtungen pro % bebauter Quadranten, max. −20 %. */
 export const NANITE_FACTORY_DISCOUNT_PER_PERCENT = 0.01;
@@ -408,7 +408,7 @@ export const RESEARCH: Readonly<Record<ResearchId, ResearchDef>> = {
     id: 'planetaryBulwarks', tier: 3, effectPerLevel: 0.5, maxLevel: 10, requires: [req('reinforcedShields', 3), req('extendedCapacity', 2)],
   },
   // Anteil je Stufe am Titanium eigener zerstörter Kampfschiffe, der nach dem Kampf zurückkommt
-  salvageTeams: { id: 'salvageTeams', tier: 3, effectPerLevel: 0.05, maxLevel: 10, requires: [req('reinforcedShields', 3), req('weaponTech', 3)] },
+  salvageTeams: { id: 'salvageTeams', tier: 3, effectPerLevel: 0.015, maxLevel: 10, requires: [req('reinforcedShields', 3), req('weaponTech', 3)] },
   // +3 % gesamte Schiffskapazität je Stufe (nach dem Rassenbonus)
   carrierDocks: { id: 'carrierDocks', tier: 3, effectPerLevel: 0.03, maxLevel: 10, requires: [req('dockExtension', 3), req('extendedCapacity', 3)] },
   // +0,5 Prozentpunkte Eroberungsrate je Stufe (zu CONQUEST_RATE)

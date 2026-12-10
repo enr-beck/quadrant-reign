@@ -1462,6 +1462,14 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.64.0': {
+        title: 'Bergung und Konstruktionshallen abgeschwächt',
+        items: [
+          changed('Konstruktionshallen senken die Schiffskosten jetzt um 4 % je Prozent deiner Quadranten mit Hallen (bisher 5 %), höchstens um 60 % (bisher 75 %). Das Maximum erreichst du weiter bei 15 % Hallen. Hallen lohnen sich für Flottenbauer weiterhin, sind aber kein Muss mehr.'),
+          changed('Bergungsteams holen je Stufe 1,5 % des Titaniums deiner zerstörten Kampfschiffe zurück (bisher 5 %), auf Stufe 10 also 15 %.'),
+          fixed('Mit vielen Konstruktionshallen und Bergungsteams brachte ein verlorenes Schiff mehr Titanium zurück, als es gekostet hatte. Absichtlich Schiffe zu verlieren, lohnt sich jetzt nicht mehr.'),
+        ],
+      },
       '0.63.5': {
         title: 'Warteschlangen ohne Fehlklicks',
         items: [

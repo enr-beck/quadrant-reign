@@ -4,6 +4,15 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.64.0] - 2026-12-10
+
+### Changed
+- **Construction halls weakened** (phase 64). `CONSTRUCTION_HALL_DISCOUNT_PER_PERCENT` 0.05 → 0.04 and `CONSTRUCTION_HALL_DISCOUNT_MAX` 0.75 → 0.6; the maximum is still reached at 15 % hall share (full building bonuses stay at multiples of 5 % of the area). A simulation (20 AI, 5 seeds, 600 ticks, no players) compared to AI without halls: 5 %/75 % +47 % score and +47 % attack power, **4 %/60 % +6 % score and +27 % attack power** (AI still builds halls to 11.5 % share), 6 %/60 % at 10 % +26 %/+58 %. Help, ship tooltips, costs and `aiHallsWorthIt` read the constants.
+- **Salvage teams weakened**: `RESEARCH.salvageTeams.effectPerLevel` 0.05 → 0.015 (level 10: 15 % instead of 50 % of the base titanium cost of own destroyed combat ships).
+
+### Fixed
+- **Titanium gain from losing ships on purpose.** Salvage pays a share of the base titanium cost, but with the old maximum hall discount a ship cost only 25 % of it; at salvage level 10 every lost ship returned +25 % of its base titanium (seen live: 24,276,000 titanium attacker salvage in one battle). With a ship price of at least 40 % (collective 34 %) and 15 % salvage, losses are always a net loss, including terran recycling (15 % of the base value of all destroyed ships). New unit test: salvage + recycling of own losses stay below the paid value (credits + titanium × `MARKET_BASE_PRICE`) for every combat ship of every race at maximum hall discount and maximum salvage level. Save format and protocol are unchanged.
+
 ## [0.63.5] - 2026-12-10
 
 ### Added

@@ -383,6 +383,7 @@
 
 
 ## Erledigte und verworfene Backlog-Einträge (aus `backlog.md` ausgelagert 2026-12-10)
+- ~~**Exploit: Bergung + Konstruktionshallen machen Verluste profitabel**~~ (live-Kampfbericht 2026-12-10, 24.276.000 Titanium Bergung) → Phase 64 (0.64.0): Hallen 4 %/60 %, Bergung 1,5 %/Stufe, Invarianten-Test.
 
 > Wortlaut der Einträge, wie er im Backlog stand. Offene Punkte stehen weiter in [backlog.md](backlog.md).
 

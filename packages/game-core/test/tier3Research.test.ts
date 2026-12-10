@@ -4,12 +4,14 @@ import {
   getConquestRate,
   getDefensePower,
   getQuadrantBaseDefense,
+  getRecycledCredits,
   getSalvagedTitanium,
+  getShipsValue,
   resolveBattle,
   settleBattle,
 } from '../src/combat';
-import { CONQUEST_RATE, QUADRANT_BASE_DEFENSE, RESEARCH, SHIPS, STATE_VERSION } from '../src/constants';
-import { getCarrierDocksBonus, getShipCapacity } from '../src/modifiers';
+import { CONQUEST_RATE, MARKET_BASE_PRICE, QUADRANT_BASE_DEFENSE, RACE_IDS, RESEARCH, SHIPS, STATE_VERSION } from '../src/constants';
+import { getCarrierDocksBonus, getShipCapacity, getShipCost } from '../src/modifiers';
 import { getMissingRequirements } from '../src/research';
 import { createInitialState, migrateState, updateEmpire } from '../src/state';
 import type { Empire, RaceId, ResearchId } from '../src/types';
@@ -85,12 +87,31 @@ describe('Invasionsdoktrin', () => {
 });
 
 describe('Bergungsteams', () => {
-  it('holen je Stufe 5 % des Titaniums eigener zerstörter Schiffe zurück (abgerundet)', () => {
+  it('holen je Stufe 1,5 % des Titaniums eigener zerstörter Schiffe zurück (abgerundet)', () => {
     const losses = { terranBattlecruiser: 3 };
     const titanium = 3 * SHIPS.terranBattlecruiser.costTitanium;
     expect(getSalvagedTitanium(withResearch('terran', {}), losses)).toBe(0);
-    expect(getSalvagedTitanium(withResearch('terran', { salvageTeams: 1 }), losses)).toBe(Math.floor(titanium * 0.05));
-    expect(getSalvagedTitanium(withResearch('terran', { salvageTeams: 10 }), losses)).toBe(Math.floor(titanium * 0.5));
+    expect(getSalvagedTitanium(withResearch('terran', { salvageTeams: 1 }), losses)).toBe(Math.floor(titanium * 0.015));
+    expect(getSalvagedTitanium(withResearch('terran', { salvageTeams: 10 }), losses)).toBe(Math.floor(titanium * 0.15));
+  });
+
+  it('Verluste bringen nie mehr zurück, als die Schiffe gekostet haben (Phase 64)', () => {
+    // Ungünstigster Fall: Hallen an der Wirkungsgrenze, Bergung auf Höchststufe; Wert = Credits + Titanium × Marktgrundkurs
+    for (const race of RACE_IDS) {
+      const empire = withResearch(race, { salvageTeams: RESEARCH.salvageTeams.maxLevel }, {
+        quadrants: 100,
+        buildings: { ...makeEmpire(race).buildings, constructionHall: 100 },
+      });
+      for (const ship of Object.values(SHIPS)) {
+        if (ship.kind !== 'combat') continue;
+        const paid = getShipCost(empire, ship.id, 1);
+        const paidValue = paid.credits + paid.titanium * MARKET_BASE_PRICE;
+        const back =
+          getSalvagedTitanium(empire, { [ship.id]: 1_000 }) * MARKET_BASE_PRICE +
+          getRecycledCredits(empire, getShipsValue({ [ship.id]: 1_000 }));
+        expect(back, `${race}/${ship.id}`).toBeLessThan(paidValue * 1_000);
+      }
+    }
   });
 
   it('wirken im Kampf für beide Seiten und stehen im Bericht', () => {

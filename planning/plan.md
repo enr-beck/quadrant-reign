@@ -40,7 +40,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 2. **Titanium-Mine:** +50 Titanium pro Tick.
 3. **Dock:** +20 zusätzliche Flotten-/Spionagekapazität.
 4. **Späher-Station:** +1 % Angriff & Verteidigung pro % der mit Späher-Stationen bebauten Quadranten (max. +40 %).
-5. **Konstruktionshalle:** −2,5 % Schiffsbaukosten pro % der mit Konstruktionshallen bebauten Quadranten (max. −50 %).
+5. **Konstruktionshalle:** −4 % Schiffsbaukosten pro % der mit Konstruktionshallen bebauten Quadranten (max. −60 % bei 15 %, Phase 64).
 
 ### 3.4 Flotte & Spionage
 - **Kampfschiffe:** Rassenabhängige Einheiten (z. B. Jäger/Abfangjäger/Kreuzer/Schlachtschiff) mit getrennten Werten für **Angriff**, **Verteidigung**, **Credits-Kosten**, **Titanium-Kosten** und **Bauzeit in Ticks**.
@@ -139,6 +139,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 | 61 | Rückkehr im Kampfbericht ✅ (abgeschlossen 2026-12-09, Version 0.61.0) | [phase-61-combat-return.md](phase-61-combat-return.md) |
 | 62 | Konstruktionshallen ✅ (abgeschlossen 2026-12-09, Version 0.62.0) | [phase-62-construction-halls.md](phase-62-construction-halls.md) |
 | 63 | Abgestufte Aufklärungsberichte und Geheimdienstzentrale ✅ (abgeschlossen 2026-12-09, Version 0.63.0) | [phase-63-spy-intel-tiers.md](phase-63-spy-intel-tiers.md) |
+| 64 | Bergung und Konstruktionshallen abschwächen ✅ (abgeschlossen 2026-12-10, Version 0.64.0) | [phase-64-salvage-halls.md](phase-64-salvage-halls.md) |
 
 Laufende bzw. neue Phasen: Zeile in dieser Tabelle ergänzen (Status in der Phasen-Datei pflegen).
 
