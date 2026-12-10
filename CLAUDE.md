@@ -35,7 +35,7 @@ Jede gelesene Zeile bleibt für den Rest der Sitzung im Kontext und wird bei jed
   - `CHANGELOG.md` (~100 KB): zum Ergänzen nur die ersten ~15 Zeilen lesen (`limit: 15`) und oben einfügen.
   - `apps/web/src/i18n/de.ts` / `en.ts` (je ~2200 Zeilen): Schlüsselpfad per `grep -n` suchen, nur den Abschnitt lesen.
   - `packages/game-core/src/constants.ts`, `types.ts`, `protocol.ts`, `apps/server/src/server.ts`, `apps/web/e2e/game.spec.ts`, `apps/server/test/server.test.ts`: nur die betroffene Stelle.
-  - `planning/backlog.md` (~43 KB) und `planning/phases-done.md`: nur den gesuchten Abschnitt (`grep -n`), nicht die ganze Datei.
+  - `planning/backlog.md` (~13 KB) und `planning/phases-done.md`: nur den gesuchten Abschnitt (`grep -n`), nicht die ganze Datei.
   - Alte Phasen-Dateien nur öffnen, wenn die aktuelle Aufgabe genau diese Phase betrifft.
 - **Nicht lesen/durchsuchen:** `package-lock.json`, `node_modules/`, `dist/`, `docs/screenshots/`, `e2e-results/`, `playwright-report/`, Build-Ausgaben.
 - **Befehlsausgaben kürzen:** Tests, Typecheck, Build und Playwright immer mit `2>&1 | tail -40` (bei Fehlern gezielt mehr); keine kompletten Logs. Unit-Tests während der Arbeit nur im betroffenen Workspace (`npm test -w packages/game-core` bzw. `npx vitest run <datei>`), den vollen Lauf am Ende.
