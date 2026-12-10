@@ -557,3 +557,4 @@ Grundlage: Manifest, Symbole, Service Worker und Einzelspiel offline (0.57.2), T
 - **Übersicht der vergangenen Spionageberichte** (User, 2026-12-10) → Phase 66 (0.66.0): Tafel „Aufklärung“ in „Berichte“ und Berichtsarchiv in SQLite mit „Ältere Berichte laden“. Der Verlauf je Ziel bleibt im Backlog.
 - **Verlauf der Aufklärung je Ziel** (User, 2026-12-10) → Phase 66 (0.66.0), Variante B: aus dem Berichtsarchiv (Filter nach Gegner und Art) statt im Spielstand. Archiv im Einzelspiel steht weiter unter „Einzelspiel-Stand in IndexedDB“.
 - **Grund-Spionageabwehr ohne Spione erklären** (live #19) → überholt durch Phase 65 (0.65.0): Es gibt keine Grundabwehr der Quadranten mehr (`SPY_BASE_DEFENSE_PER_QUADRANT` = 0); ohne Spionageschiffe gelingt fremde Spionage fast immer. Verworfen am 2026-12-10.
+- **Imperiums-Wappen beim Erstellen** (User, 2026-12-10) → Phase 67 (in Arbeit): Vorschlag samt Details übernommen in [phase-67-empire-emblem.md](phase-67-empire-emblem.md).

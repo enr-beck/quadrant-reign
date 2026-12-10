@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { emblemFromKey } from '../src/emblem';
 import { toPublicEmpire } from '../src/protection';
 import { getRanking } from '../src/ranking';
 import type { PublicEmpire } from '../src/types';
@@ -6,7 +7,7 @@ import { getPlayerView } from '../src/view';
 import { testGame } from './helpers';
 
 function empire(id: string, score: number): PublicEmpire {
-  return { id, name: id.toUpperCase(), race: 'terran', isAI: false, score, protectedUntilTick: 0, siege: 'white' };
+  return { id, name: id.toUpperCase(), race: 'terran', isAI: false, emblem: emblemFromKey(id), score, protectedUntilTick: 0, siege: 'white' };
 }
 
 const byId = (list: PublicEmpire[]) => Object.fromEntries(list.map((e) => [e.id, e]));

@@ -40,6 +40,7 @@ describe('getPlayerView', () => {
       name: 'B',
       race: 'drakonid',
       isAI: true,
+      emblem: s.empires[B]!.emblem,
       score: getEmpireScore(s.empires[B]!),
       protectedUntilTick: NEWBIE_PROTECTION_TICKS,
       siege: 'white',

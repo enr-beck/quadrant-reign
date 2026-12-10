@@ -1,12 +1,14 @@
 import { getAvailableSpyActions, spendSpyAction } from './spyActions';
 import {
   BUILDINGS,
+  EMBLEM_CHANGE_COOLDOWN_TICKS,
   RESEARCH,
   SHIP_TYPE_IDS,
   SHIPS,
   SPY_MISSION_FACTORS,
   SPY_TRAVEL_TICKS,
 } from './constants';
+import { isValidEmblem } from './emblem';
 import { appendEvents } from './events';
 import {
   getAnnexCost,
@@ -194,6 +196,12 @@ function validateInContext(ctx: RuleContext, action: PlayerAction): ValidationRe
       return checkQueueMove(empire, action.entryId, action.direction);
     case 'END_PROTECTION':
       return isNewbieProtected(ctx, empire) ? OK : fail(REASONS.NOT_PROTECTED);
+    case 'SET_EMBLEM':
+      if (!isValidEmblem(action.emblem)) return fail(REASONS.INVALID_EMBLEM);
+      if (empire.emblemChangedTick !== null && ctx.tick < empire.emblemChangedTick + EMBLEM_CHANGE_COOLDOWN_TICKS) {
+        return fail(REASONS.EMBLEM_COOLDOWN);
+      }
+      return OK;
     default: {
       const unknown: never = action;
       void unknown;
@@ -361,6 +369,14 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
       // Ab diesem Tick ungeschützt (isNewbieProtected: tick < protectedUntilTick).
       const next = updateEmpire(state, action.empireId, (e) => ({ ...e, protectedUntilTick: state.tick }));
       return appendEvents(next, [{ empireId: action.empireId, payload: { type: 'PROTECTION_ENDED' } }]);
+    }
+    case 'SET_EMBLEM': {
+      const { shape, pattern, symbol, colors } = action.emblem;
+      return updateEmpire(state, action.empireId, (e) => ({
+        ...e,
+        emblem: { shape, pattern, symbol, colors: [colors[0], colors[1], colors[2]] },
+        emblemChangedTick: state.tick,
+      }));
     }
   }
 }

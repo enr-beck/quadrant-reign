@@ -1,0 +1,43 @@
+# Phase 67: Imperiums-Wappen
+
+> Übersicht: [plan.md](plan.md) · Stand: 🚧 in Arbeit (Backlog „Imperiums-Wappen beim Erstellen“, User 2026-12-10)
+
+## Ausgangslage
+Imperien sind nur über Name und Rasse erkennbar. Jedes Imperium soll ein kleines Wappen bekommen – zufällig erzeugt oder beim Erstellen selbst gestaltet – das in Rangliste, Berichten, Chat usw. erscheint.
+
+## Ziel & Scope
+- Wappen aus 3 Elementen (Grundform, Teilung/Muster, Symbol) und 3 Farben (Feld, Muster, Symbol) aus einer festen Palette.
+- Gestaltung im Startbildschirm (Einzelspiel und Online-Beitritt) mit Vorschau, Wählern und „🎲 Zufall“; vorbelegt mit einem Zufallswappen.
+- Später änderbar über die Aktion `SET_EMBLEM` mit Abklingzeit.
+- Anzeige: Kopfzeile/Statusleiste, Rangliste, Kampf- und Spionageberichte, Berichtsarchiv/Aufklärung, Chat, Galaxie, Zielwahl beim Angriff (16/24/64 px; bei 16 px ohne Muster).
+- **Nicht** im Scope: Freitext/Uploads (keine Moderation nötig), Nachbildungen realer Flaggen oder Wappen.
+
+## Entscheidungen
+- **Daten:** `Empire.emblem = { shape, pattern, symbol, colors: [Feld, Muster, Symbol] }`, nur Indizes; Anzahlen als Konstanten (`EMBLEM_SHAPE_COUNT` 5, `EMBLEM_PATTERN_COUNT` 7 mit 0 = einfarbig, `EMBLEM_SYMBOL_COUNT` 12, `EMBLEM_COLOR_COUNT` 12). Bilder, Palette und Namen liegen im Web.
+- **Gültigkeit (`isValidEmblem`):** Indizes im Bereich, Symbolfarbe ≠ Feldfarbe, bei Muster auch Musterfarbe ≠ Feldfarbe. Kontrastprüfung nach Helligkeit macht zusätzlich das Web (Palette ist Webangelegenheit).
+- **Zufallswappen im Kern:** `emblemFromKey(key)` mit eigenem PRNG-Zustand aus einem FNV-Hash des Schlüssels, damit `state.rng` und damit alle bisherigen Abläufe unverändert bleiben. Schlüssel: `seed:id` bei Spielstart, `rng:id` bei `addEmpire` (KI und Beitritt ohne Wahl), `id` bei der Migration.
+- **Abklingzeit:** `EMBLEM_CHANGE_COOLDOWN_TICKS` = 24, gemerkt in `Empire.emblemChangedTick` (null = nie geändert); das Wappen beim Erstellen zählt nicht.
+- **Öffentlich:** `PublicEmpire.emblem` – Wappen sind für alle sichtbar.
+- **Farbregel:** Die Wappen-Palette sind Spielerdaten, keine Theme-Farben. Sie bekommt eine eigene Datei im Web (z. B. `apps/web/src/emblem/palette.ts`, kein CSS); falls `ci.yml` dort anschlägt, die Ausnahme dort und in CLAUDE.md festhalten. Rand des Wappens in Themefarbe.
+- **Version:** Minor 0.67.0 (Spielstand 22 → 23, Protokoll 31 → 32).
+
+## Arbeitspakete
+- [x] game-core: Typ `Emblem`, `emblem.ts` (`isValidEmblem`, `parseEmblem`, `rollEmblem`, `emblemFromKey`), Konstanten, `PlayerSetup.emblem` (optional), Erzeugung in `createInitialState`/`addEmpire`, `PublicEmpire.emblem`
+- [x] Aktion `SET_EMBLEM` mit `validateAction` (Gründe `INVALID_EMBLEM`, `EMBLEM_COOLDOWN`, Texte in `de.ts`/`en.ts`) und `parseAction`
+- [x] Migration 22 → 23 (vorhandenes gültiges Wappen bleibt, sonst aus der ID)
+- [x] Unit-Tests `game-core/test/emblem.test.ts` (Gültigkeit, Zufall, Erstellung, Sicht, Aktion mit Abklingzeit, Protokoll, Migration)
+- [ ] Protokoll/Server: `JOIN` um optionales `emblem` erweitern (`parseClientMessage` mit `parseEmblem`), `Room.createEmpire`/`join`/`joinAccount` geben es an `addEmpire` weiter, ungültig → Fehlercode (z. B. `INVALID_EMBLEM` in `ProtocolErrorCode` + Text); Server-Test
+- [ ] Web: SVG-Komponente `Emblem` (5 Formen, 7 Muster per `clipPath`, 12 eigene Symbole im Stil von `Icon.tsx`; Größen 16/24/64), Palette, Namen der Elemente in `de.ts`/`en.ts`
+- [ ] Web: Editor im Startbildschirm (`NewGame.tsx`, auch Online-Beitritt): Vorschau, Wähler (Kacheln ≥ 40 px), Farbfelder, „🎲 Zufall“ (Würfeln im Web darf `Math.random` nutzen), Einzelspiel übergibt `emblem` an `createInitialState`
+- [ ] Web: Ändern in den Einstellungen per `SET_EMBLEM` (Abklingzeit anzeigen)
+- [ ] Web: Anzeige in Kopfzeile, Rangliste, Berichten, Archiv/Aufklärung, Chat, Galaxie, Zielwahl
+- [ ] Browser-Tests (Erstellen mit Zufall und Anpassung, Anzeige) inkl. `mobile.spec.ts`; Screenshots aller Formen hell/dunkel prüfen
+- [ ] Hilfe/Anleitung kurz ergänzen
+- [ ] Version 0.67.0, CHANGELOG, Neuigkeiten (`/release`)
+
+## Statuslog
+- 2026-12-10: Phase angelegt. game-core-Teil umgesetzt (Daten, Aktion, Migration, Tests). Typecheck grün; Unit-Tests grün (game-core 685, Server 185, Web 296). Server und Web nutzen bisher nur die automatisch vergebenen Wappen; noch keine Anzeige.
+
+## Offene Punkte
+- Abklingzeit von 24 Ticks im Spiel prüfen (ggf. in `constants.ts` anpassen).
+- Hinweis: Auf `master` sind Spielstand- und Protokollversion schon erhöht; vor dem Tag 0.67.0 müssen Server und Web fertig sein.

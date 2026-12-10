@@ -305,11 +305,26 @@ export interface Fleet {
 /** Kampfrelevante Daten eines Imperiums (echter Kampf und Kampfrechner nutzen dieselben Formeln darauf). */
 export type CombatProfile = Pick<Empire, 'race' | 'quadrants' | 'ships' | 'research' | 'buildings'>;
 
+/**
+ * Imperiums-Wappen (Phase 67): nur Indizes – Bilder, Farben und Namen liegen im Web.
+ * shape < EMBLEM_SHAPE_COUNT, pattern < EMBLEM_PATTERN_COUNT (0 = einfarbig), symbol < EMBLEM_SYMBOL_COUNT,
+ * colors = [Feld, Muster, Symbol] je < EMBLEM_COLOR_COUNT.
+ */
+export interface Emblem {
+  shape: number;
+  pattern: number;
+  symbol: number;
+  colors: [number, number, number];
+}
+
 export interface Empire {
   id: EmpireId;
   name: string;
   race: RaceId;
   isAI: boolean;
+  emblem: Emblem;
+  /** Tick der letzten Wappenänderung per SET_EMBLEM (null = nie); Grundlage der Abklingzeit */
+  emblemChangedTick: number | null;
   resources: Resources;
   /** Gesamtzahl der Raumquadranten */
   quadrants: number;
@@ -540,7 +555,7 @@ export interface MarketView {
 }
 
 export interface GameState {
-  version: 22;
+  version: 23;
   tick: number;
   rng: RngState;
   empires: Record<EmpireId, Empire>;
@@ -560,6 +575,7 @@ export interface PublicEmpire {
   name: string;
   race: RaceId;
   isAI: boolean;
+  emblem: Emblem;
   /** Punkte für den Größenkorridor */
   score: number;
   protectedUntilTick: number;
@@ -613,7 +629,9 @@ export type PlayerAction =
   /** Eintrag um eine Position verschieben */
   | { type: 'QUEUE_MOVE'; empireId: EmpireId; entryId: number; direction: QueueDirection }
   /** Eigenen Anfängerschutz sofort und endgültig beenden */
-  | { type: 'END_PROTECTION'; empireId: EmpireId };
+  | { type: 'END_PROTECTION'; empireId: EmpireId }
+  /** Eigenes Wappen ändern (Phase 67), höchstens alle EMBLEM_CHANGE_COOLDOWN_TICKS */
+  | { type: 'SET_EMBLEM'; empireId: EmpireId; emblem: Emblem };
 
 export type SpyMission = 'recon' | 'theft' | 'sabotage';
 

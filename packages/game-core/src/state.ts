@@ -15,16 +15,19 @@ import {
   STARTING_TITANIUM,
   STATE_VERSION,
 } from './constants';
+import { emblemFromKey, isValidEmblem } from './emblem';
 import { getEmpireSamples, startEmpireHistory } from './history';
 import { initialMarket } from './market';
 import { withUnlockedMissions } from './missions';
 import { createRng } from './rng';
-import type { Empire, EmpireId, EmpireQueues, EmpireStats, GameState, MissionId, RaceId, ResearchId } from './types';
+import type { Emblem, Empire, EmpireId, EmpireQueues, EmpireStats, GameState, MissionId, RaceId, ResearchId } from './types';
 
 export interface PlayerSetup {
   name: string;
   race: RaceId;
   isAI: boolean;
+  /** Gewähltes Wappen (vorher mit isValidEmblem geprüft); ohne Angabe ein deterministisches Zufallswappen */
+  emblem?: Emblem;
 }
 
 export interface GameSetup {
@@ -45,6 +48,8 @@ export function createEmpire(id: EmpireId, setup: PlayerSetup): Empire {
     name: setup.name,
     race: setup.race,
     isAI: setup.isAI,
+    emblem: setup.emblem ?? emblemFromKey(id),
+    emblemChangedTick: null,
     resources: { credits: STARTING_CREDITS, titanium: STARTING_TITANIUM },
     quadrants: STARTING_QUADRANTS,
     buildings: { ...STARTING_BUILDINGS },
@@ -86,7 +91,7 @@ export function createInitialState(setup: GameSetup): GameState {
   const empires: Record<EmpireId, Empire> = {};
   setup.players.forEach((player, index) => {
     const id = empireIdForIndex(index);
-    empires[id] = createEmpire(id, player);
+    empires[id] = createEmpire(id, { ...player, emblem: player.emblem ?? emblemFromKey(`${setup.seed}:${id}`) });
   });
   return {
     version: STATE_VERSION,
@@ -135,7 +140,7 @@ export function addEmpire(state: GameState, setup: PlayerSetup): { state: GameSt
   while (Object.prototype.hasOwnProperty.call(state.empires, empireIdForIndex(index))) index++;
   const empireId = empireIdForIndex(index);
   const bonus = getLateJoinBonus(state);
-  const base = createEmpire(empireId, setup);
+  const base = createEmpire(empireId, { ...setup, emblem: setup.emblem ?? emblemFromKey(`${state.rng}:${empireId}`) });
   const empire: Empire = {
     ...base,
     quadrants: base.quadrants + bonus.quadrants,
@@ -219,6 +224,7 @@ export function migrateState(state: { version?: unknown; empires?: unknown }): G
   if (state.version === 19) return migrateState(migrateFrom19(state));
   if (state.version === 20) return migrateState(migrateFrom20(state));
   if (state.version === 21) return migrateState(migrateFrom21(state));
+  if (state.version === 22) return migrateState(migrateFrom22(state));
   return null;
 }
 
@@ -292,6 +298,18 @@ function migrateFrom21(state: object): object {
     empires[id] = { ...empire, buildings: { ...empire.buildings, intelligenceCenter: 0 }, knownIntel: {} };
   }
   return { ...old, version: 22, empires };
+}
+
+/** Phase 67: Imperiums-Wappen, aus der Imperiums-ID abgeleitet (deterministisch, ohne state.rng). */
+function migrateFrom22(state: object): object {
+  const old = state as { empires: Record<EmpireId, Omit<Empire, 'emblem' | 'emblemChangedTick'> & { emblem?: unknown }> };
+  const empires: Record<EmpireId, Empire> = {};
+  for (const [id, empire] of Object.entries(old.empires)) {
+    // Ein schon vorhandenes gültiges Wappen bleibt (z. B. bei Ständen, die aus neueren zurückgebaut wurden).
+    const emblem = isValidEmblem(empire.emblem) ? empire.emblem : emblemFromKey(id);
+    empires[id] = { ...empire, emblem, emblemChangedTick: null };
+  }
+  return { ...old, version: 23, empires };
 }
 
 /** Alle Zähler auf 0 – Grundlage für neue Imperien und Migrationen. */

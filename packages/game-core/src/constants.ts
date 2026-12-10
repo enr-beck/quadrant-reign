@@ -26,7 +26,7 @@ import type {
   SpyMission,
 } from './types';
 
-export const STATE_VERSION = 22;
+export const STATE_VERSION = 23;
 
 /** Standard-Bauzeit in Ticks für jede Einrichtung, jedes Schiff und jeden Quadrantenkauf (Phase 31). */
 export const STANDARD_BUILD_TICKS = 20;
@@ -1082,3 +1082,18 @@ export const AI_EMPIRE_NAMES: Readonly<Record<RaceId, readonly string[]>> = {
 
 /** Anzahl Ticks, für die je Imperium ein Messpunkt (Punkte, Platz, Quadranten, Ressourcen) gespeichert wird. */
 export const EMPIRE_HISTORY_TICKS = 1000;
+
+// ---------------------------------------------------------------------------
+// Imperiums-Wappen (Phase 67)
+// ---------------------------------------------------------------------------
+
+/** Anzahl der Grundformen (Schild, Kreis, Sechseck, Raute, Banner); Bilder und Namen liegen im Web. */
+export const EMBLEM_SHAPE_COUNT = 5;
+/** Anzahl der Teilungen/Muster (einfarbig, waagerecht, senkrecht, diagonal, Kreuz, Sparren, Ring); 0 = einfarbig */
+export const EMBLEM_PATTERN_COUNT = 7;
+/** Anzahl der Symbole */
+export const EMBLEM_SYMBOL_COUNT = 12;
+/** Anzahl der Farben der Wappen-Palette */
+export const EMBLEM_COLOR_COUNT = 12;
+/** Mindestabstand in Ticks zwischen zwei Wappenänderungen, damit Gegner ein Imperium wiedererkennen */
+export const EMBLEM_CHANGE_COOLDOWN_TICKS = 24;

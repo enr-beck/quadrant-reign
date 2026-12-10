@@ -222,6 +222,8 @@ export const en: Messages = {
     TARGET_TOO_LARGE: 'Target is too large (size corridor)',
     ATTACK_COOLDOWN: 'Target was attacked recently (cooldown)',
     NOT_PROTECTED: 'No newbie protection active',
+    INVALID_EMBLEM: 'Invalid emblem',
+    EMBLEM_COOLDOWN: 'The emblem was changed recently, please try again later',
     EMPTY_FLEET: 'No ships selected',
     NOT_A_COMBAT_SHIP: 'Only combat ships can attack',
     NOT_ENOUGH_SHIPS: 'Not enough ships in the home sector',

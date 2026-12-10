@@ -60,6 +60,7 @@ export function toPublicEmpire(empire: Empire, tick: number): PublicEmpire {
     name: empire.name,
     race: empire.race,
     isAI: empire.isAI,
+    emblem: empire.emblem,
     score: getEmpireScore(empire),
     protectedUntilTick: empire.protectedUntilTick,
     siege: getSiegeStatus({ tick }, empire),

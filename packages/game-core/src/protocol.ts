@@ -4,11 +4,12 @@
  */
 import { MAX_REPORT_REASON_LENGTH, parseChannel } from './chat';
 import { MAX_EMPIRE_NAME_LENGTH } from './constants';
+import { parseEmblem } from './emblem';
 import { isArchivedReportType, isHostileKind, type ArchivedReportType } from './hostility';
 import type { AdminAction, AdminEmpireChanges, AdminLogEntry, AdminView, Empire, EmpireId, GameEvent, HostileFilter, HostileLogEntry, PlayerAction, PlayerView, QueuedOrder, RaceId, ShipCounts, ValidationResult } from './types';
 
 /** Wird bei inkompatiblen Änderungen am Protokoll oder an der PlayerView erhöht. */
-export const PROTOCOL_VERSION = 31;
+export const PROTOCOL_VERSION = 32;
 
 /** Höchstens so viele Einträge liefert eine Abfrage des Protokolls der Angriffe und Spionage (auch der Standard). */
 export const HOSTILE_QUERY_MAX_LIMIT = 100;
@@ -496,6 +497,10 @@ export function parseAction(value: unknown): PlayerAction | null {
         : null;
     case 'END_PROTECTION':
       return { type: 'END_PROTECTION', empireId };
+    case 'SET_EMBLEM': {
+      const emblem = parseEmblem(value.emblem);
+      return emblem ? { type: 'SET_EMBLEM', empireId, emblem } : null;
+    }
     default:
       return null;
   }

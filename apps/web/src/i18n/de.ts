@@ -265,6 +265,8 @@ export const de = {
     TARGET_TOO_LARGE: 'Ziel ist zu groß (Größenkorridor)',
     ATTACK_COOLDOWN: 'Ziel wurde kürzlich angegriffen (Cooldown)',
     NOT_PROTECTED: 'Kein Anfängerschutz aktiv',
+    INVALID_EMBLEM: 'Ungültiges Wappen',
+    EMBLEM_COOLDOWN: 'Das Wappen wurde gerade erst geändert, bitte später erneut versuchen',
     EMPTY_FLEET: 'Keine Schiffe ausgewählt',
     NOT_A_COMBAT_SHIP: 'Nur Kampfschiffe können angreifen',
     NOT_ENOUGH_SHIPS: 'Nicht genug Schiffe im Heimatsektor',
