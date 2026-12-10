@@ -632,13 +632,25 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await startGame(page);
       await openTab(page, 'Quadranten', 'tap');
       for (const name of [/^Dock/, /Weltraumhafen/, /Titanium-Mine/]) {
-        await page.getByRole('row', { name }).getByRole('button', { name: 'Einreihen' }).tap();
+        const add = page.getByRole('row', { name }).getByRole('button', { name: 'Einreihen' });
+        await add.scrollIntoViewIfNeeded();
+        const y = (await add.boundingBox())!.y;
+        await add.tap();
+        await expect(page.getByRole('list', { name: 'Warteschlange: Einrichtungen' })).toBeVisible();
+        expect(Math.abs((await add.boundingBox())!.y - y)).toBeLessThan(1); // Knopf bleibt unter dem Finger
       }
       await page.locator('.panel').filter({ hasText: 'Quadranten annektieren' }).getByRole('button', { name: 'Einreihen' }).tap();
       await expect(page.getByRole('list', { name: 'Warteschlange: Einrichtungen' }).getByRole('listitem')).toHaveCount(3);
       await expectMobileLayout(page, width, 'Warteschlange Einrichtungen');
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-36-warteschlange.png`, fullPage: true });
       await page.getByRole('button', { name: '1× Titanium-Mine nach oben' }).tap();
+      // Einklappen über die Überschrift
+      const toggle = page.getByRole('button', { name: 'Warteschlange: Einrichtungen', exact: true });
+      await toggle.tap();
+      await expect(page.getByRole('list', { name: 'Warteschlange: Einrichtungen' })).toHaveCount(0);
+      await expectMobileLayout(page, width, 'Warteschlange eingeklappt');
+      await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-36b-warteschlange-eingeklappt.png`, fullPage: true });
+      await toggle.tap();
       await openTab(page, 'Forschung', 'tap');
       await page.getByRole('row', { name: /^Waffentechnologie/ }).getByRole('button', { name: 'Einreihen' }).tap();
       await expect(page.getByRole('list', { name: 'Warteschlange: Forschung' })).toContainText('wartet:');

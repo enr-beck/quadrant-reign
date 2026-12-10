@@ -29,6 +29,7 @@ export function QueuePanel({ game, kind, hideEmpty = false }: { game: GameApi; k
   return (
     <Panel
       title={title}
+      collapseId={`queue-${kind}`}
       aside={
         <span className="queue-aside">
           <span className="dim">{t.fill(fmt(entries.length), fmt(QUEUE_MAX_ENTRIES))}</span>
@@ -73,13 +74,13 @@ export function QueuePanel({ game, kind, hideEmpty = false }: { game: GameApi; k
                   )}
                 </span>
                 <span className="queue-buttons">
-                  <ActionButton game={game} className="icon" label={t.up(label)} action={{ type: 'QUEUE_MOVE', empireId: playerId, entryId: entry.id, direction: 'up' }}>
+                  <ActionButton game={game} holdPosition={false} className="icon" label={t.up(label)} action={{ type: 'QUEUE_MOVE', empireId: playerId, entryId: entry.id, direction: 'up' }}>
                     ↑
                   </ActionButton>
-                  <ActionButton game={game} className="icon" label={t.down(label)} action={{ type: 'QUEUE_MOVE', empireId: playerId, entryId: entry.id, direction: 'down' }}>
+                  <ActionButton game={game} holdPosition={false} className="icon" label={t.down(label)} action={{ type: 'QUEUE_MOVE', empireId: playerId, entryId: entry.id, direction: 'down' }}>
                     ↓
                   </ActionButton>
-                  <ActionButton game={game} className="icon danger" label={t.remove(label)} action={{ type: 'QUEUE_REMOVE', empireId: playerId, entryId: entry.id }}>
+                  <ActionButton game={game} holdPosition={false} className="icon danger" label={t.remove(label)} action={{ type: 'QUEUE_REMOVE', empireId: playerId, entryId: entry.id }}>
                     ✕
                   </ActionButton>
                 </span>

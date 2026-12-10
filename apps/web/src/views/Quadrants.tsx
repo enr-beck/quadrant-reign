@@ -89,7 +89,7 @@ export function Quadrants({ game }: { game: GameApi }) {
 
   return (
     <div className="grid">
-      <Panel title={m.inProgress.buildingsTitle}>
+      <Panel title={m.inProgress.buildingsTitle} collapseId="in-progress-building">
         <InProgress game={game} items={inProgress} empty={m.inProgress.noQuadrantWork} />
       </Panel>
       {/* Warteschlangen direkt darunter, nur wenn etwas eingereiht ist */}

@@ -4,20 +4,92 @@ import type { GameApi } from '../game/useGame';
 import { reasonText } from '../game/text';
 import { useI18n } from '../i18n/I18nContext';
 import { Amount } from './Icon';
+import { useCollapsed } from '../game/collapsed';
 
-export function Panel({ title, children, aside, wide }: { title: string; children: ReactNode; aside?: ReactNode; wide?: boolean }) {
+/** Mit `collapseId` lässt sich das Panel über die Überschrift einklappen (Zustand je ID gespeichert); `aside` bleibt sichtbar. */
+export function Panel({
+  title,
+  children,
+  aside,
+  wide,
+  collapseId,
+}: {
+  title: string;
+  children: ReactNode;
+  aside?: ReactNode;
+  wide?: boolean;
+  collapseId?: string;
+}) {
+  const { m } = useI18n();
+  const [collapsed, toggle] = useCollapsed(collapseId);
+  const classes = ['panel', wide && 'wide', collapsed && 'collapsed'].filter(Boolean).join(' ');
   return (
-    <section className={wide ? 'panel wide' : 'panel'}>
+    <section className={classes}>
       <header className="panel-head">
-        <h2>{title}</h2>
+        <h2>
+          {collapseId ? (
+            <button type="button" className="panel-toggle" aria-expanded={!collapsed} title={collapsed ? m.common.expand : m.common.collapse} onClick={toggle}>
+              <span className="panel-toggle-mark" aria-hidden="true">
+                {collapsed ? '▸' : '▾'}
+              </span>
+              {title}
+            </button>
+          ) : (
+            title
+          )}
+        </h2>
         {aside}
       </header>
-      {children}
+      {!collapsed && children}
     </section>
   );
 }
 
-/** Button, der eine Spieleraktion vorab prüft; gesperrt mit Begründung als Tooltip und Hinweistext. */
+/** So lange nach einem Klick hält ein Knopf seine Bildschirmposition (online inkl. Antwort des Servers). */
+const HOLD_POSITION_MS = 2000;
+/** Eingaben, mit denen der Spieler selbst scrollt oder weiterklickt: dann wird nicht mehr nachgeführt. */
+const RELEASE_EVENTS = ['wheel', 'touchmove', 'keydown', 'pointerdown'] as const;
+
+/** Es hält immer nur der zuletzt geklickte Knopf (ein neuer Klick löst den vorigen Halt). */
+let activeHold: { el: HTMLElement; top: number; until: number } | null = null;
+
+function releaseHold() {
+  activeHold = null;
+  for (const type of RELEASE_EVENTS) window.removeEventListener(type, releaseHold, true);
+}
+
+/**
+ * Hält einen Knopf nach dem Klick an seiner Stelle auf dem Bildschirm: Wächst oder schrumpft Inhalt darüber
+ * (Warteschlange, „Im Bau“), scrollt die Seite um dieselbe Strecke mit. So trifft ein schneller zweiter Klick
+ * wieder denselben Knopf statt den, der darüber nachgerückt ist.
+ */
+function useHoldPosition() {
+  const ref = useRef<HTMLButtonElement>(null);
+  // Nach jedem Rendern (neuer Spielstand) die Verschiebung ausgleichen, solange der Halt gilt
+  useLayoutEffect(() => {
+    const h = activeHold;
+    if (!h || h.el !== ref.current || !h.el.isConnected) return;
+    if (Date.now() > h.until) {
+      releaseHold();
+      return;
+    }
+    const delta = h.el.getBoundingClientRect().top - h.top;
+    if (delta !== 0) window.scrollBy(0, delta);
+  });
+  const start = () => {
+    const el = ref.current;
+    releaseHold();
+    if (!el) return;
+    activeHold = { el, top: el.getBoundingClientRect().top, until: Date.now() + HOLD_POSITION_MS };
+    for (const type of RELEASE_EVENTS) window.addEventListener(type, releaseHold, { capture: true, passive: true });
+  };
+  return { ref, start };
+}
+
+/**
+ * Button, der eine Spieleraktion vorab prüft; gesperrt mit Begründung als Tooltip und Hinweistext.
+ * Nach dem Klick bleibt er an seiner Stelle auf dem Bildschirm (`holdPosition`, siehe useHoldPosition).
+ */
 export function ActionButton({
   game,
   action,
@@ -26,6 +98,7 @@ export function ActionButton({
   onDone,
   label,
   className,
+  holdPosition = true,
 }: {
   game: GameApi;
   action: PlayerAction;
@@ -35,18 +108,23 @@ export function ActionButton({
   /** Zugänglicher Name, wenn der Knopf nur ein Symbol zeigt */
   label?: string;
   className?: string;
+  /** Aus für Knöpfe, deren eigene Zeile sich bewegen soll (Verschieben in der Warteschlange) */
+  holdPosition?: boolean;
 }) {
   const i18n = useI18n();
+  const held = useHoldPosition();
   const result = game.check(action);
   const reason = reasonText(i18n, result);
   return (
     <span className="action">
       <button
+        ref={held.ref}
         className={className}
         aria-label={label}
         disabled={!result.ok}
         title={reason || label}
         onClick={() => {
+          if (holdPosition) held.start();
           if (game.dispatch(action).ok) onDone?.();
         }}
       >

@@ -327,6 +327,7 @@ export function Research({ game }: { game: GameApi }) {
     <div className="grid">
       <Panel
         title={m.app.tabs.research}
+        collapseId="in-progress-research"
         aside={
           <span className="filters" role="group" aria-label={t.viewLabel}>
             {VIEW_MODES.map((id) => (

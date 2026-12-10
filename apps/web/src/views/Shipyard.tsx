@@ -155,7 +155,7 @@ export function Shipyard({ game }: { game: GameApi }) {
 
   return (
     <div className="grid">
-      <Panel title={m.inProgress.shipsTitle}>
+      <Panel title={m.inProgress.shipsTitle} collapseId="in-progress-ship">
         <InProgress game={game} items={building} empty={m.inProgress.noShips} />
       </Panel>
       <QueuePanel game={game} kind="ship" />

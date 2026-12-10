@@ -160,6 +160,9 @@ th .icon-glyph { font-size: 1rem; vertical-align: middle; }
 
 .panel { background: var(--bg-panel); border: 1px solid var(--line); border-radius: 4px; padding: 0.9rem 1rem; box-shadow: 0 0 0 1px var(--panel-ring), 0 8px 24px var(--shadow); overflow-x: auto; }
 .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 0.6rem; flex-wrap: wrap; }
+.panel.collapsed .panel-head { margin-bottom: 0; }
+button.panel-toggle { font: inherit; text-transform: inherit; letter-spacing: inherit; color: inherit; background: none; border: none; padding: 0; display: inline-flex; align-items: center; gap: 0.4rem; text-align: left; }
+.panel-toggle-mark { display: inline-block; width: 1em; }
 
 /* Tabellen */
 table { border-collapse: collapse; width: 100%; }
@@ -207,7 +210,7 @@ tr.locked > td:not(.actions) { opacity: 0.6; }
 button.icon { min-width: 2.2rem; padding-left: 0.4rem; padding-right: 0.4rem; }
 .queue-head .queue-name { font-weight: 600; }
 .queue-head .queue-status { font-weight: normal; }
-.queue-aside { display: inline-flex; align-items: center; gap: 0.6rem; }
+.queue-aside { display: inline-flex; align-items: center; gap: 0.6rem; min-height: calc(1.45rem + 0.5rem + 2px); } /* so hoch wie der Leeren-Knopf: Kopf wächst beim ersten Eintrag nicht */
 .queue-clear { margin-bottom: 0.6rem; }
 .queue-clear .notice { margin: 0 0 0.4rem; }
 .queue-clear .row { gap: 0.5rem; }

@@ -311,6 +311,51 @@ test('Pionierprogramm: Rate in den Quadranten, neuer Quadrant mit Meldung', asyn
   await expect(researchRow(page, 'Pionierprogramm')).toContainText('+0,1 Quadranten pro Tick und Stufe, weniger bei großen Imperien');
 });
 
+test('Schiffe einreihen: Knopf bleibt stehen, Warteschlange und Bauliste einklappbar', async ({ page }) => {
+  await startGame(page);
+  await openTab(page, 'Werft & Flotte');
+  const add = page.getByRole('row', { name: /Klauenjäger/ }).getByRole('button', { name: 'Einreihen' });
+  const queue = page.getByRole('list', { name: 'Warteschlange: Schiffe' });
+  const y = async () => (await add.boundingBox())!.y;
+  const before = await y();
+  for (let i = 1; i <= 6; i++) {
+    await add.click();
+    await expect(queue.getByRole('listitem')).toHaveCount(i);
+    expect(Math.abs((await y()) - before)).toBeLessThan(1); // die Seite scrollt mit: neue Einträge darüber schieben den Knopf nicht weg
+  }
+  const build = page.getByRole('row', { name: /Schuppenfregatte/ }).getByRole('button', { name: 'Bauen' });
+  const buildY = (await build.boundingBox())!.y;
+  await build.click(); // „Schiffe im Bau“ darüber wächst
+  await expect(page.getByText('Keine Schiffe im Bau.')).toHaveCount(0);
+  expect(Math.abs((await build.boundingBox())!.y - buildY)).toBeLessThan(1);
+  await page.screenshot({ path: 'e2e-screenshots/14b-warteschlange-schiffe.png', fullPage: true });
+
+  // Einklappen über die Überschrift; Füllstand bleibt sichtbar, Zustand gilt nach dem Neuladen
+  const toggle = page.getByRole('button', { name: 'Warteschlange: Schiffe', exact: true });
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(queue).toHaveCount(0);
+  await expect(panel(page, 'Warteschlange: Schiffe')).toContainText('6 von 10');
+  await page.getByRole('button', { name: 'Schiffe im Bau', exact: true }).click();
+  await expect(page.getByText('Keine Schiffe im Bau.')).toHaveCount(0);
+  await page.screenshot({ path: 'e2e-screenshots/14c-eingeklappt.png', fullPage: true });
+  await page.reload();
+  await openTab(page, 'Werft & Flotte');
+  await expect(queue).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Schiffe im Bau', exact: true })).toHaveAttribute('aria-expanded', 'false');
+  await page.getByRole('button', { name: 'Warteschlange: Schiffe', exact: true }).click();
+  await expect(queue.getByRole('listitem')).toHaveCount(6);
+
+  // Quadranten: die leere Warteschlange ist ausgeblendet und erscheint beim ersten Einreihen – der Knopf bleibt trotzdem stehen
+  await openTab(page, 'Quadranten');
+  const dock = page.getByRole('row', { name: /^Dock/ }).getByRole('button', { name: 'Einreihen' });
+  const dockY = (await dock.boundingBox())!.y;
+  await dock.click();
+  await expect(page.getByRole('list', { name: 'Warteschlange: Einrichtungen' }).getByRole('listitem')).toHaveCount(1);
+  expect(Math.abs((await dock.boundingBox())!.y - dockY)).toBeLessThan(1);
+});
+
 test('Max wählt die höchstmögliche Anzahl für Schiffe, Gebäude und Quadranten', async ({ page }) => {
   await startGame(page);
 

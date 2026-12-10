@@ -58,6 +58,8 @@ export const de = {
     exactNumber: (exact: string) => `Genau: ${exact}`,
     none: 'keine',
     close: 'Schließen',
+    collapse: 'Einklappen',
+    expand: 'Ausklappen',
     build: 'Bauen',
     count: (what: string) => `Anzahl ${what}`,
     max: 'Max',
@@ -1460,6 +1462,13 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.63.5': {
+        title: 'Warteschlangen ohne Fehlklicks',
+        items: [
+          added('Warteschlangen und die Listen „Im Bau“ lassen sich über ihre Überschrift einklappen; dein Browser merkt sich das.'),
+          changed('Beim Bauen und Einreihen bleibt der Knopf unter deiner Maus bzw. deinem Finger: Wächst die Warteschlange oder die Liste „Im Bau“ darüber, scrollt die Seite mit. So triffst du beim schnellen Klicken keinen anderen Knopf mehr.'),
+        ],
+      },
       '0.63.4': {
         title: 'Icons für Ereignisse, Berichte und Gebäude',
         items: [

@@ -17,6 +17,8 @@ export const en: Messages = {
     exactNumber: (exact: string) => `Exact: ${exact}`,
     none: 'none',
     close: 'Close',
+    collapse: 'Collapse',
+    expand: 'Expand',
     build: 'Build',
     count: (what: string) => `Number of ${what}`,
     max: 'Max',
@@ -1414,6 +1416,13 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.63.5': {
+        title: 'Queues without misclicks',
+        items: [
+          added('Queues and the “in progress” lists can be collapsed via their heading; your browser remembers this.'),
+          changed('When you build or queue, the button stays under your mouse or finger: if the queue or the “in progress” list above grows, the page scrolls along. Quick clicks no longer hit a different button.'),
+        ],
+      },
       '0.63.4': {
         title: 'Icons for events, reports and buildings',
         items: [

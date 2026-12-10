@@ -4,6 +4,15 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.63.5] - 2026-12-10
+
+### Added
+- **Collapsible panels**: `Panel` takes an optional `collapseId`; the heading then becomes a toggle button (`aria-expanded`, ▾/▸ marker, title “Collapse”/“Expand”) and the panel body is hidden while collapsed, the `aside` (e.g. queue fill and “Clear”) stays visible. The state is stored per ID in `localStorage` (`quadrant-reign.collapsed-panels`, `game/collapsed.ts`) and applies across reloads and games. Used for all queue panels (`queue-<kind>`) and the in-progress panels of quadrants, shipyard and research.
+- Unit test for the stored collapse state; browser tests that “Queue”/“Build” buttons keep their screen position (six ship entries, a build growing “Ships in progress”, the first building entry making the hidden queue appear; also on 360–412 px phones), plus collapse/expand and reload.
+
+### Changed
+- **Buttons stay in place after a click**: `ActionButton` now holds its screen position for 2 s after a click (`useHoldPosition` in `components/ui.tsx`). When content above grows or shrinks (queue, in-progress list, a hidden queue appearing), the page scrolls by the same distance, so quick repeated clicks hit the same button instead of the row that moved in from above. Only the last clicked button holds; wheel, touch scrolling, keys or the next pointer press release it. The queue's own ↑/↓/✕ buttons opt out (`holdPosition={false}`). The queue header reserves the height of the “Clear” button so the first entry doesn't change it.
+
 ## [0.63.4] - 2026-12-10
 
 ### Changed
