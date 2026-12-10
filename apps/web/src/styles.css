@@ -114,6 +114,10 @@ input:focus, select:focus, button:focus-visible { outline: 1px solid var(--accen
 .amount .icon-glyph { color: var(--dim); }
 .short .amount .icon-glyph { color: inherit; }
 th .icon-glyph { font-size: 1rem; vertical-align: middle; }
+/* Ereignisse (0.63.4): Art-Icon gedämpft, Ausgang ✓/✗ in Erfolgs- bzw. Warnfarbe */
+.event-icons { display: inline-flex; align-items: center; gap: 0.15em; min-width: 2.5em; vertical-align: -0.2em; color: var(--dim); white-space: nowrap; }
+.event-outcome.good { color: var(--good); }
+.event-outcome.bad { color: var(--bad); }
 
 /* Layout */
 .app { max-width: 1280px; margin: 0 auto; padding: 0 1rem 2rem; }
@@ -163,6 +167,9 @@ th, td { text-align: left; padding: 0.3rem 0.5rem; border-bottom: 1px solid var(
 thead th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--dim); font-weight: 500; }
 table.data tbody tr:hover { background: var(--bg-row); }
 table.kv th { color: var(--dim); font-weight: 400; width: 40%; }
+/* Imperium in der Kommandozentrale (0.63.4): Werte ohne Umbruch, die Namensspalte (mit Icon) bekommt den Rest */
+table.kv.empire-kv th { width: auto; }
+table.kv.empire-kv td { white-space: nowrap; }
 /* Lange Wörter (z. B. „Verteidigungskraft (geschätzt)“) brechen auf schmalen Bildschirmen statt seitlich zu überlaufen */
 table.kv th, table.kv td { overflow-wrap: anywhere; hyphens: auto; }
 th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
@@ -419,6 +426,8 @@ table.hostile-log td { vertical-align: top; }
   .nav-icon-button .qr-icon { width: 1.4rem; height: 1.4rem; vertical-align: 0; }
   /* Zähler und „neu“ als kleines Schild oben rechts im Knopf, damit alle Knöpfe in eine Zeile passen */
   .nav-icon-button .badge { position: absolute; top: 1px; right: 1px; margin: 0; font-size: 0.55rem; padding: 0 0.2rem; line-height: 1.4; }
+  /* Berichtsfilter (0.63.4): auf dem Smartphone nur Icons, „Alle“ bleibt Text */
+  .filters .filter-label,
   .nav-icon-button .nav-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
   .tab-tools { flex: 1 1 auto; justify-content: flex-end; }
   .tab-list { flex-wrap: nowrap; overflow-x: auto; width: 100%; padding-bottom: 2px; }

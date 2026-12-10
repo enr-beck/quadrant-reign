@@ -291,6 +291,7 @@ export const en: Messages = {
   },
 
   events: {
+    outcome: { good: 'Successful for you', bad: 'Lost for you' },
     questCompleted: (title: string, reward: string) => `Mission complete: ${title} – reward ${reward}`,
     questUnlocked: (title: string) => `New mission: ${title}`,
     annexed: (n: N, cost: N) => `Started buying ${n} quadrant(s) for ${cost} credits`,
@@ -1413,6 +1414,15 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.63.4': {
+        title: 'Icons for events, reports and buildings',
+        items: [
+          changed('Events in the command center, in the reports and in the return summary have an icon for their kind, such as combat, espionage, construction, research or market.'),
+          changed('For combat and espionage, ✓ or ✗ shows whether it went well or badly for you.'),
+          changed('The report filters have icons; on smartphones they show the icons only.'),
+          changed('Every building has its own icon, in the command center and under “Quadrants”.'),
+        ],
+      },
       '0.63.3': {
         title: 'Icons instead of labels',
         items: [

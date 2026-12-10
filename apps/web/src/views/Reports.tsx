@@ -17,12 +17,17 @@ import type { GameApi } from '../game/useGame';
 import { estimateDefense, estimateSpyDefense, isLowerBound } from '../game/intel';
 import { describeEvent, empireName, eventCategory, eventTone, hasReportDetails, shipList, SHIP_KINDS, type EventCategory } from '../game/text';
 import { useI18n } from '../i18n/I18nContext';
+import { EventIcon } from '../components/EventIcon';
+import { IconText, type IconName } from '../components/Icon';
 import { routeHash } from '../route';
 import type { Navigate } from '../tabs';
 
 type Filter = 'all' | EventCategory;
 
 const FILTERS: Filter[] = ['all', 'combat', 'espionage', 'economy'];
+
+/** Icons der Filter (0.63.4); „Alle“ bleibt reiner Text. */
+const FILTER_ICONS: Record<EventCategory, IconName> = { combat: 'attack', espionage: 'spyAttack', economy: 'credits' };
 
 /** Zusammensetzung einer Kampfkraft: Schiffe (+ Grundverteidigung) · Boni (einzeln nur für die eigene Seite) · Zufall. */
 function PowerParts({ power }: { power: PowerBreakdown }) {
@@ -287,8 +292,8 @@ export function Reports({ game, navigate, sub }: { game: GameApi; navigate: Navi
         aside={
           <span className="filters">
             {FILTERS.map((f) => (
-              <button key={f} className={f === filter ? 'active' : undefined} onClick={() => chooseFilter(f)}>
-                {t.filters[f]}
+              <button key={f} className={f === filter ? 'active' : undefined} title={t.filters[f]} onClick={() => chooseFilter(f)}>
+                {f === 'all' ? t.filters[f] : <IconText name={FILTER_ICONS[f]} textClass="filter-label">{t.filters[f]}</IconText>}
               </button>
             ))}
           </span>
@@ -308,11 +313,11 @@ export function Reports({ game, navigate, sub }: { game: GameApi; navigate: Navi
                   onClick={() => (open === ev.id ? navigate('reports') : navigate('reports', String(ev.id)))}
                   aria-expanded={open === ev.id}
                 >
-                  <span className="tick">T{ev.tick}</span> {describeEvent(i18n, view, ev)} {open === ev.id ? '▾' : '▸'}
+                  <span className="tick">T{ev.tick}</span> <EventIcon event={ev} /> {describeEvent(i18n, view, ev)} {open === ev.id ? '▾' : '▸'}
                 </button>
               ) : (
                 <>
-                  <span className="tick">T{ev.tick}</span> {describeEvent(i18n, view, ev)}
+                  <span className="tick">T{ev.tick}</span> <EventIcon event={ev} /> {describeEvent(i18n, view, ev)}
                 </>
               )}
               {open === ev.id && <Details view={view} event={ev} />}

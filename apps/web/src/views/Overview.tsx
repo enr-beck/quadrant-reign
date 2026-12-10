@@ -13,6 +13,7 @@ import { useState } from 'react';
 import { LineChart } from '../components/LineChart';
 import type { ScaleOptions } from '../components/chartScale';
 import { Meter, Num, Panel } from '../components/ui';
+import { EventIcon } from '../components/EventIcon';
 import { Amount, IconText } from '../components/Icon';
 import { questTab } from '../game/quests';
 import type { GameApi } from '../game/useGame';
@@ -172,13 +173,13 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
     <div className="grid two">
       <QuestPanel empire={e} navigate={navigate} />
       <Panel title={`${e.name} · ${m.races[e.race].name}`}>
-        <table className="kv">
+        <table className="kv empire-kv">
           <tbody>
             <tr><th><IconText name="credits">{m.common.credits}</IconText></th><td><Num value={e.resources.credits} /></td><td className="dim">{m.common.perTick(fmtShort(getCreditsPerTick(e)))}</td></tr>
             <tr><th><IconText name="titanium">{m.common.titanium}</IconText></th><td><Num value={e.resources.titanium} /></td><td className="dim">{m.common.perTick(fmtShort(getTitaniumPerTick(e)))}</td></tr>
             <tr><th><IconText name="quadrants">{m.status.quadrants}</IconText></th><td colSpan={2}>{fmt(e.quadrants)}</td></tr>
             {BUILDING_IDS.map((b) => (
-              <tr key={b}><th>{m.buildings[b]}</th><td colSpan={2}>{fmt(e.buildings[b])}</td></tr>
+              <tr key={b}><th><IconText name={b}>{m.buildings[b]}</IconText></th><td colSpan={2}>{fmt(e.buildings[b])}</td></tr>
             ))}
           </tbody>
         </table>
@@ -218,7 +219,7 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
         <ul className="list events">
           {recent.map((ev) => (
             <li key={ev.id} className={eventTone(ev)}>
-              <span className="tick">T{ev.tick}</span>{' '}
+              <span className="tick">T{ev.tick}</span> <EventIcon event={ev} />{' '}
               {hasReportDetails(ev) ? (
                 <a href={routeHash('reports', String(ev.id))}>{describeEvent(i18n, view, ev)}</a>
               ) : (
