@@ -14,15 +14,17 @@
 - **Nicht** im Scope: Rassenboni, Schiffswerte, `attackMargin` der KI-Profile (erst nach der Simulation entscheiden), live #19 (siehe Offene Punkte).
 
 ## Entscheidungen
-- **Beobachtete Verteidigung:** gespeichert ohne Glücksfaktor (`defensePower ÷ luck` aus der Aufschlüsselung) mit Tick, je Angreifer und Ziel. Nur für KI-Imperien, damit der Spielstand nicht für jeden Spieler wächst.
-- **Nutzung:** Ist die Beobachtung höchstens `AI_INTEL_MAX_AGE_TICKS` alt, nimmt die KI `max(Schätzung aus Bericht, Beobachtung)`; neuere Aufklärung ersetzt sie nicht, die Beobachtung bleibt Untergrenze, bis sie veraltet. Ohne Aufklärungsbericht reicht die Beobachtung allein als Schätzung.
-- **Rückfall „höhere Verteidigung annehmen“:** entfällt, weil der Angreifer die Verteidigung immer im Bericht sieht (am 2026-12-10 im Code geprüft).
+- **Kampfbericht des Angreifers ohne genaue Verteidigung (User, 2026-12-10):** Bisher sieht der Angreifer die Verteidigungskraft samt Aufschlüsselung, das macht Spionage überflüssig. Künftig sieht er nur eine **grobe Einschätzung des Kräfteverhältnisses** in Stufen (z. B. weit/deutlich/knapp unterlegen bzw. überlegen; Grenzen in `constants.ts`), keine Zahl und keine Aufschlüsselung (Schiffe, Grundabwehr, Boni, Glück) der Gegenseite. Die gegnerischen Schiffsverluste bleiben sichtbar. Das Filtern passiert in game-core beim Erzeugen des Ereignisses; alte gespeicherte Berichte filtert zusätzlich die Spielersicht, damit der Server die Zahl nie an den Angreifer schickt.
+- **KI-Erinnerung:** Aus der Stufe folgt eine Spanne der gegnerischen Verteidigung (eigene Angriffskraft ÷ Stufengrenzen). Die KI merkt sich je Ziel die **Mindestverteidigung** aus dieser Spanne mit Tick (nur KI-Imperien, damit der Spielstand nicht für jeden Spieler wächst). Nach einer Niederlage liegt sie damit automatisch über der eigenen Angriffskraft, also höher als die alte Schätzung.
+- **Nutzung:** Ist die Beobachtung höchstens `AI_INTEL_MAX_AGE_TICKS` alt, nimmt die KI `max(Schätzung aus Bericht, Mindestverteidigung)`; sie bleibt Untergrenze, bis sie veraltet. Ohne Aufklärungsbericht reicht sie allein als Schätzung.
 - **Spionage ohne Abwehr:** Mit Abwehr 0 gilt `SPY_MAX_SUCCESS_CHANCE` (95 %), `getReconLevel` liefert „full“. Gewollt: Wer sich nicht schützt, ist durchschaubar.
 - **Version:** Minor 0.65.0, weil Spielregeln und Spielstand (neues optionales Feld) betroffen sind; Protokollversion bleibt (optionales Feld, alte Spielstände laden ohne Migration).
 
 ## Arbeitspakete
 - [ ] game-core: Konstanten in `constants.ts` ändern
-- [ ] game-core: Feld für beobachtete Verteidigung am Imperium, Eintrag beim Kampf in `tick.ts`, Nutzung in `aiEstimatedDefense`
+- [ ] game-core: Kampfbericht für den Angreifer: Stufe statt `defensePower`, Aufschlüsselung der Verteidigung entfernen (`combatBreakdownFor`, `tick.ts`), alte Berichte in `getPlayerView` filtern
+- [ ] game-core: Feld für Mindestverteidigung am Imperium, Eintrag beim Kampf in `tick.ts`, Nutzung in `aiEstimatedDefense`
+- [ ] Web: Kampfbericht (`Reports.tsx`) zeigt die Stufe statt Zahl und Verhältnis
 - [ ] Unit-Tests: Abwehr ohne Schiffe = 0, Bollwerke 0,1, Spionage ohne Abwehr, KI merkt sich Verteidigung und greift ein zu starkes Ziel nicht erneut an, Beobachtung veraltet
 - [ ] Bestehende Tests anpassen, die mit Grundabwehr rechnen; Quest `defendEmpire` (500 Verteidigung) prüfen
 - [ ] Web: Texte zu Grundabwehr und Bollwerken in `de.ts`/`en.ts` (Formelhilfe, Forschungsbeschreibung, Rechner), betroffene Browser-Tests
@@ -35,4 +37,5 @@
 
 ## Offene Punkte
 - Backlog live #19 (Grund-Spionageabwehr erklären): Die Grundabwehr fällt weg, eine Aufklärung ohne gegnerische Spione scheitert aber weiterhin mit 5 % (`SPY_MIN_SUCCESS_CHANCE`). Nach der Phase den Eintrag darauf umschreiben.
+- Sieht der Verteidiger weiterhin die genaue Angriffskraft samt Aufschlüsselung? Vorschlag: ja, er kennt die angreifende Flotte ohnehin aus dem Bericht.
 - Neueinsteiger ohne Schiffe haben Verteidigung 0; reicht der Anfängerschutz? In der Simulation beobachten.
