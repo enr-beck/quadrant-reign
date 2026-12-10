@@ -693,7 +693,7 @@ describe('Chat', () => {
   });
 
   it('Melden: Admins bekommen die Meldung mit Kontext und markieren sie als erledigt', async () => {
-    await start(60_000, {}, { adminEmpires: ['empire-04'] });
+    await start(60_000, {}, { adminAccounts: ['Chefin'] });
     const admin = await connect();
     const adminReports = admin.next('ADMIN_CHAT_REPORTS');
     await admin.join('Chefin');
@@ -737,7 +737,7 @@ describe('Admin', () => {
   });
 
   it('nur konfigurierte Imperien sind Admin und bekommen die Übersicht', async () => {
-    await start(60_000, {}, { adminEmpires: ['empire-04'] });
+    await start(60_000, {}, { adminAccounts: ['Cap'] });
     const admin = await connect();
     const adminState = admin.next('ADMIN_STATE');
     expect((await admin.join('Cap', 'collective')).admin).toBe(true);
@@ -765,7 +765,7 @@ describe('Admin', () => {
 
   it('Admin ändert ein Imperium: Ergebnis, Speichern, neue Sicht für alle', async () => {
     const logs: string[] = [];
-    await start(60_000, {}, { adminEmpires: ['empire-04'], log: (m) => logs.push(m) });
+    await start(60_000, {}, { adminAccounts: ['Cap'], log: (m) => logs.push(m) });
     const admin = await connect();
     const first = admin.next('ADMIN_STATE');
     await admin.join('Cap', 'collective');
@@ -907,6 +907,14 @@ describe('Konten', () => {
     await state;
     const b = await connect();
     expect((await b.join('Test')).admin).toBe(false);
+  });
+
+  it('TEST_ALL_ADMINS: jedes Konto ist Admin', async () => {
+    await start(60_000, {}, { allAdmins: true });
+    const a = await connect();
+    const state = a.next('ADMIN_STATE');
+    expect((await a.join('Irgendwer')).admin).toBe(true);
+    await state;
   });
 });
 
@@ -1051,7 +1059,7 @@ describe('Feedback', () => {
   it('Einzelspiel: ohne Anmeldung, gespeichert ohne Konto; der Admin sieht es und markiert es als gelesen', async () => {
     const store = FeedbackStore.open(':memory:');
     const logs: string[] = [];
-    await start(60_000, {}, { feedback: store, adminEmpires: ['empire-04'], log: (m) => logs.push(m) });
+    await start(60_000, {}, { feedback: store, adminAccounts: ['Cap'], log: (m) => logs.push(m) });
     const admin = await connect();
     const initial = admin.next('ADMIN_FEEDBACK');
     await admin.join('Cap', 'collective');
@@ -1167,7 +1175,7 @@ describe('Feedback', () => {
 
 describe('Admin: Details eines Imperiums (Phase 49)', () => {
   it('liefert das vollständige Imperium und nur die Nachrichten im allgemeinen Chat; nur für Admins', async () => {
-    await start(60_000, {}, { adminEmpires: ['empire-04'] });
+    await start(60_000, {}, { adminAccounts: ['Cap'] });
     const admin = await connect();
     await admin.join('Cap', 'collective');
     const player = await connect();
@@ -1212,7 +1220,7 @@ describe('Protokoll der Angriffe und Spionage', () => {
   it('erfasst nach jedem Tick und jeder Aktion; nur Admins fragen ab, gefiltert und seitenweise', async () => {
     const store = HostilityStore.open(':memory:');
     const record = vi.spyOn(store, 'record');
-    const s = await start(60_000, {}, { hostility: store, adminEmpires: ['empire-04'] });
+    const s = await start(60_000, {}, { hostility: store, adminAccounts: ['Cap'] });
     const admin = await connect();
     await admin.join('Cap', 'collective');
     const player = await connect();
@@ -1264,7 +1272,7 @@ describe('Protokoll der Angriffe und Spionage', () => {
   });
 
   it('ohne Datenbank antwortet die Abfrage mit einer leeren Liste', async () => {
-    await start(60_000, {}, { adminEmpires: ['empire-04'] });
+    await start(60_000, {}, { adminAccounts: ['Cap'] });
     const admin = await connect();
     await admin.join('Cap', 'collective');
     const page = admin.next('ADMIN_HOSTILE_LOG');

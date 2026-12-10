@@ -346,7 +346,7 @@ export type ServerMessage =
       tickIntervalMs: number;
       /** Millisekunden bis zum nächsten Tick (relativ, damit Uhrabweichungen keine Rolle spielen) */
       msUntilNextTick: number;
-      /** Verbindung hat Admin-Rechte (Serverkonfiguration ADMIN_EMPIRES bzw. ADMIN_ACCOUNTS) */
+      /** Verbindung hat Admin-Rechte (Serverkonfiguration ADMIN_ACCOUNTS) */
       admin: boolean;
     }
   /**

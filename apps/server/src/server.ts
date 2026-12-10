@@ -99,8 +99,6 @@ export interface GameServerOptions {
   feedback?: FeedbackStore;
   /** Protokoll der Angriffe und Spionage; ohne Angabe bleibt die Abfrage leer */
   hostility?: HostilityStore;
-  /** Imperien mit Admin-Rechten; ohne Angabe keine */
-  adminEmpires?: Iterable<EmpireId>;
   /** Konten (Benutzernamen) mit Admin-Rechten; ohne Angabe keine */
   adminAccounts?: Iterable<string>;
   /** Wird nach jeder Änderung am Spielstand aufgerufen (Speichern) */
@@ -111,6 +109,8 @@ export interface GameServerOptions {
   healthStallTicks?: number;
   /** Nur für Browser-Tests: `POST /test/tick` von localhost führt sofort einen Tick aus (Standard aus) */
   testTickEndpoint?: boolean;
+  /** Nur für Browser-Tests: jedes beigetretene Konto hat Admin-Rechte (Standard aus) */
+  allAdmins?: boolean;
   /** Speicher- und Sicherungsstand für /health */
   healthDetails?: () => HealthDetails;
   now?: () => number;
@@ -179,11 +179,11 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     onChange(room);
   }
   const { auth } = options;
-  const adminEmpires = new Set(options.adminEmpires ?? []);
   const adminAccounts = new Set([...(options.adminAccounts ?? [])].map(usernameKey));
-  /** Admin ist ein beigetretenes Imperium aus ADMIN_EMPIRES oder ein Konto aus ADMIN_ACCOUNTS. */
+  const allAdmins = options.allAdmins === true;
+  /** Admin ist ein angemeldetes Konto aus ADMIN_ACCOUNTS, das einem Imperium beigetreten ist. */
   const isAdmin = (conn: Connection): boolean =>
-    conn.empireId !== null && (adminEmpires.has(conn.empireId) || (conn.account !== null && adminAccounts.has(usernameKey(conn.account.username))));
+    conn.empireId !== null && conn.account !== null && (allAdmins || adminAccounts.has(usernameKey(conn.account.username)));
 
   const clients = new Map<WebSocket, Connection>();
   const connections = new ConnectionCounter();
@@ -292,7 +292,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
 
   /** Schickt allen verbundenen Admins die aktuelle Übersicht. */
   function broadcastAdmin(): void {
-    if (adminEmpires.size === 0 && adminAccounts.size === 0) return;
+    if (!allAdmins && adminAccounts.size === 0) return;
     let admin: ReturnType<GameRoom['adminView']> | null = null;
     let log: ReturnType<GameRoom['adminLog']> | null = null;
     for (const [socket, conn] of clients) {

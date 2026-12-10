@@ -10,9 +10,8 @@ export const GAME_SERVER_TICK_SECONDS = 2;
 export const ADMIN_SERVER_PORT = 8789;
 /** Tick des Admin-Testservers; ruhig genug für Editor-Tests. Auf Ankünfte warten Tests nicht, sie lösen Ticks aus (/test/tick). */
 const ADMIN_SERVER_TICK_SECONDS = 10;
-/** So viele Imperien passen auf den Admin-Testserver; alle haben dort Admin-Rechte */
+/** So viele Imperien passen auf den Admin-Testserver; alle Konten haben dort Admin-Rechte (TEST_ALL_ADMINS) */
 const ADMIN_SERVER_PLAYERS = 32;
-const ADMIN_EMPIRES = Array.from({ length: ADMIN_SERVER_PLAYERS }, (_, i) => `empire-${String(i + 4).padStart(2, '0')}`).join(',');
 const CI = !!process.env.CI;
 const DATA_DIR = join(tmpdir(), 'quadrant-reign-e2e');
 const DATA_FILE = join(DATA_DIR, `game-${Date.now()}.json`);
@@ -123,7 +122,7 @@ export default defineConfig({
         MAX_PLAYERS: String(ADMIN_SERVER_PLAYERS),
         SEED: '6',
         NEW_EMPIRES_PER_IP_PER_HOUR: '100',
-        ADMIN_EMPIRES,
+        TEST_ALL_ADMINS: '1',
         ACCOUNTS_FILE: ADMIN_ACCOUNTS_FILE,
         FEEDBACK_FILE: ADMIN_FEEDBACK_FILE,
         HOSTILITY_FILE: ADMIN_HOSTILITY_FILE,

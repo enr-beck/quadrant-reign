@@ -30,9 +30,7 @@ export interface ServerConfig {
   chatKeepDays: number;
   /** Seed für eine neue Partie; ohne Angabe zufällig */
   seed: number | null;
-  /** Imperien mit Admin-Rechten (z. B. empire-04); leer = kein Admin */
-  adminEmpires: string[];
-  /** Konten mit Admin-Rechten (Benutzernamen) */
+  /** Konten mit Admin-Rechten (Benutzernamen); leer = kein Admin */
   adminAccounts: string[];
   /** Datei der Kontendatenbank (SQLite) */
   accountsFile: string;
@@ -63,6 +61,8 @@ export interface ServerConfig {
    * jeder auf dem Rechner könnte sonst die Zeit vorspulen.
    */
   testTickEndpoint: boolean;
+  /** Nur für Browser-Tests: jedes beigetretene Konto hat Admin-Rechte. Nie im Betrieb setzen. */
+  testAllAdmins: boolean;
   security: SecurityOptions;
 }
 
@@ -80,7 +80,6 @@ export const DEFAULT_CONFIG: ServerConfig = {
   chatFile: 'data/chat.db',
   chatKeepDays: 90,
   seed: null,
-  adminEmpires: [],
   adminAccounts: [],
   accountsFile: 'data/accounts.db',
   feedbackFile: 'data/feedback.db',
@@ -95,6 +94,7 @@ export const DEFAULT_CONFIG: ServerConfig = {
   healthStallTicks: 3,
   saveWarnMs: 250,
   testTickEndpoint: false,
+  testAllAdmins: false,
   security: DEFAULT_SECURITY,
 };
 
@@ -143,18 +143,6 @@ function originsFrom(value: string | undefined): OriginPolicy {
   return list;
 }
 
-/** Kommagetrennte Imperiums-IDs wie `empire-04,empire-07`. */
-function adminEmpiresFrom(value: string | undefined): string[] {
-  const list = (value ?? '')
-    .split(',')
-    .map((id) => id.trim())
-    .filter((id) => id !== '');
-  for (const id of list) {
-    if (!/^empire-\d+$/.test(id)) throw new Error(`Ungültiger Eintrag in ADMIN_EMPIRES: "${id}" (erwartet z. B. empire-04)`);
-  }
-  return [...new Set(list)];
-}
-
 /** Kommagetrennte Benutzernamen wie `Cap,Mod-2`. */
 function adminAccountsFrom(value: string | undefined): string[] {
   const list = (value ?? '')
@@ -191,7 +179,6 @@ export function readConfig(env: Record<string, string | undefined>): ServerConfi
     chatFile: env.CHAT_FILE?.trim() || DEFAULT_CONFIG.chatFile,
     chatKeepDays: intFrom(env.CHAT_KEEP_DAYS, DEFAULT_CONFIG.chatKeepDays, 0, 36_500, 'CHAT_KEEP_DAYS'),
     seed: env.SEED?.trim() ? intFrom(env.SEED, 0, 0, 2 ** 32 - 1, 'SEED') : null,
-    adminEmpires: adminEmpiresFrom(env.ADMIN_EMPIRES),
     adminAccounts: adminAccountsFrom(env.ADMIN_ACCOUNTS),
     accountsFile: env.ACCOUNTS_FILE?.trim() || DEFAULT_CONFIG.accountsFile,
     feedbackFile: env.FEEDBACK_FILE?.trim() || DEFAULT_CONFIG.feedbackFile,
@@ -206,6 +193,7 @@ export function readConfig(env: Record<string, string | undefined>): ServerConfi
     healthStallTicks: intFrom(env.HEALTH_STALL_TICKS, DEFAULT_CONFIG.healthStallTicks, 1, 1_000, 'HEALTH_STALL_TICKS'),
     saveWarnMs: intFrom(env.SAVE_WARN_MS, DEFAULT_CONFIG.saveWarnMs, 1, 600_000, 'SAVE_WARN_MS'),
     testTickEndpoint: boolFrom(env.TEST_TICK_ENDPOINT, DEFAULT_CONFIG.testTickEndpoint, 'TEST_TICK_ENDPOINT'),
+    testAllAdmins: boolFrom(env.TEST_ALL_ADMINS, DEFAULT_CONFIG.testAllAdmins, 'TEST_ALL_ADMINS'),
     security: {
       allowedOrigins: originsFrom(env.ALLOWED_ORIGINS),
       trustProxy: boolFrom(env.TRUST_PROXY, d.trustProxy, 'TRUST_PROXY'),

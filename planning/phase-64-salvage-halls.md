@@ -37,6 +37,7 @@
 - 2026-12-10: Phase angelegt.
 - 2026-12-10: Werte geändert, Tests angepasst, Invarianten-Test neu. game-core 654 Tests grün. `npm run simulate` (Standard, 5 Seeds/600 Ticks/20 KI + Spieler) vorher → nachher: KI-Angriffe je Ziel und 100 Ticks 1,97 → 1,95, Erfolg KI→KI 80 % → 76 %, erster Angriff Tick 112 → 112; Quadranten KI 1.031 → 687, Punkte KI 21.015 → 15.368, aktive Spieler 25.639 → 19.770 (Wachstum wieder etwa auf dem Stand vor dem Hallen-Boost). Auffällig: Diebstahl KI→KI 50 → 0.
 - 2026-12-10: KI-Raub untersucht. Ursache nicht die Bergung (KI erforscht sie bis Tick 600 nicht), sondern die Raubschwelle 2.000 Vorrat je Quadrant: typisch sind 300–600; vorher lagen nur zwischen Tick 100 und 300 4–7 % der Reiche kurz darüber (63 Raubzüge, 20 KI/5 Seeds/600 Ticks), mit den neuen Hallen keines mehr. Schwellen getestet: 1.000 → 87 Raubzüge über die ganze Partie (4–14 % über der Schwelle), 750 → 300, 500 → 1.052. Gewählt 1.000.
+- 2026-12-10: Admin-Rechte nur noch über `ADMIN_ACCOUNTS` (Benutzernamen); `ADMIN_EMPIRES` entfernt (wird beim Start mit Warnung ignoriert). Admin-Testserver der Browser-Tests nutzt den Test-Schalter `TEST_ALL_ADMINS` (jedes Konto Admin). Live soll `ADMIN_ACCOUNTS` die Konten der Imperien empire-04 und empire-05 enthalten. Server 176 Tests grün, Typecheck grün.
 
 ## Offene Punkte
 - Später evtl. Bergung/Recycling nach tatsächlich bezahltem Preis (Wert je Schiffstyp im Spielstand mitführen), falls weitere Rabatte dazukommen.

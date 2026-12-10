@@ -13,7 +13,7 @@
  *   Feedback:   FEEDBACK_FILE, FEEDBACK_PER_IP_PER_HOUR, FEEDBACK_PER_HOUR
  *   Protokoll:  HOSTILITY_FILE, HOSTILITY_KEEP_DAYS (Angriffe und Spionage für die Spielleitung)
  *   Betrieb:    BACKUP_DIR, BACKUP_INTERVAL_MINUTES, BACKUP_KEEP, HEALTH_STALL_TICKS, SAVE_WARN_MS
- *   Admin:      ADMIN_EMPIRES (kommagetrennte Imperiums-IDs, z. B. empire-04), ADMIN_ACCOUNTS (Benutzernamen), ADMIN_LOG_SIZE
+ *   Admin:      ADMIN_ACCOUNTS (kommagetrennte Benutzernamen), ADMIN_LOG_SIZE
  *   Sicherheit: ALLOWED_ORIGINS, TRUST_PROXY, MAX_CONNECTIONS, MAX_CONNECTIONS_PER_IP, MESSAGES_PER_SECOND,
  *               MESSAGE_BURST, NEW_EMPIRES_PER_IP_PER_HOUR, LOGIN_ATTEMPTS_PER_IP_PER_HOUR, ACCOUNTS_PER_IP_PER_HOUR, CHAT_MESSAGES_PER_MINUTE, CHAT_BURST,
  *               JOIN_TIMEOUT_SECONDS, HEARTBEAT_SECONDS,
@@ -189,7 +189,6 @@ async function main(): Promise<void> {
     auth,
     feedback,
     hostility,
-    adminEmpires: config.adminEmpires,
     adminAccounts: config.adminAccounts,
     tickIntervalMs: config.tickSeconds * 1000,
     room,
@@ -197,15 +196,14 @@ async function main(): Promise<void> {
     version,
     healthStallTicks: config.healthStallTicks,
     testTickEndpoint: config.testTickEndpoint,
+    allAdmins: config.testAllAdmins,
     healthDetails: () => ({ lastSave, lastBackup: backups.status() }),
     log,
   });
   if (config.testTickEndpoint) log('WARNUNG: TEST_TICK_ENDPOINT ist an – POST /test/tick löst sofort einen Tick aus (nur für Tests)');
   if (config.adminAccounts.length > 0) log(`Admin-Konten: ${config.adminAccounts.join(', ')}`);
-  if (config.adminEmpires.length > 0) {
-    const unknown = config.adminEmpires.filter((id) => !Object.prototype.hasOwnProperty.call(room.state.empires, id));
-    log(`Admin: ${config.adminEmpires.join(', ')}${unknown.length > 0 ? ` (noch nicht in der Partie: ${unknown.join(', ')})` : ''}`);
-  }
+  if (config.testAllAdmins) log('WARNUNG: TEST_ALL_ADMINS ist an – jedes Konto hat Admin-Rechte (nur für Tests)');
+  if (process.env.ADMIN_EMPIRES?.trim()) log('WARNUNG: ADMIN_EMPIRES wird nicht mehr unterstützt und ignoriert – Admins über ADMIN_ACCOUNTS (Benutzernamen) festlegen');
   const scheme = tls ? 'wss' : 'ws';
   const origins = Array.isArray(security.allowedOrigins) ? security.allowedOrigins.join(', ') : security.allowedOrigins;
   log(`Spielserver ${version} läuft auf ${scheme}://${config.host ?? 'localhost'}:${server.port} (Tick alle ${config.tickSeconds} s, erlaubte Origins: ${origins})`);

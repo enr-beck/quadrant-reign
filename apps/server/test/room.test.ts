@@ -469,12 +469,14 @@ describe('GameRoom – Admin', () => {
 });
 
 describe('readConfig – Admin', () => {
-  it('liest ADMIN_EMPIRES als Liste ohne Doppelte', () => {
-    expect(readConfig({}).adminEmpires).toEqual([]);
+  it('liest ADMIN_LOG_SIZE und TEST_ALL_ADMINS; ADMIN_EMPIRES gibt es nicht mehr', () => {
     expect(readConfig({ ADMIN_LOG_SIZE: '50' }).adminLogSize).toBe(50);
     expect(() => readConfig({ ADMIN_LOG_SIZE: '-1' })).toThrow(/ADMIN_LOG_SIZE/);
-    expect(readConfig({ ADMIN_EMPIRES: ' empire-04, empire-07 ,empire-04,' }).adminEmpires).toEqual(['empire-04', 'empire-07']);
-    expect(() => readConfig({ ADMIN_EMPIRES: 'Cap' })).toThrow(/ADMIN_EMPIRES/);
+    expect(readConfig({}).testAllAdmins).toBe(false);
+    expect(readConfig({ TEST_ALL_ADMINS: '1' }).testAllAdmins).toBe(true);
+    const config = readConfig({ ADMIN_EMPIRES: 'empire-04' });
+    expect(config).not.toHaveProperty('adminEmpires');
+    expect(config.adminAccounts).toEqual([]);
   });
 });
 

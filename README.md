@@ -93,11 +93,10 @@ The server is configured through environment variables. The full list is in [`ap
 | `CHAT_ROOMS_PER_PLAYER` | `10` | chat rooms a player can be in at the same time |
 | `CHAT_REPORTS_PER_HOUR` | `5` | reports a player can send per hour |
 | `CHAT_MESSAGES_PER_MINUTE` / `CHAT_BURST` | `12` / `4` | chat rate per connection |
-| `ADMIN_EMPIRES` | none | comma-separated empire ids (e.g. `empire-04`) whose players see the “Admin” tab and may change any empire |
 | `ADMIN_LOG_SIZE` | `200` | admin changes kept in the change log (saved with the game) |
 | `ACCOUNTS_FILE` | `data/accounts.db` | SQLite database with accounts and sessions (password and session hashes only) |
 | `SESSION_DAYS` | `30` | days a login stays valid without use |
-| `ADMIN_ACCOUNTS` | none | comma-separated usernames with admin rights (in addition to `ADMIN_EMPIRES`) |
+| `ADMIN_ACCOUNTS` | none | comma-separated usernames (case-insensitive) whose empires see the “Admin” tab and may change any empire; the only way to grant admin rights |
 | `ACCOUNTS_PER_IP_PER_HOUR` / `LOGIN_ATTEMPTS_PER_IP_PER_HOUR` | `5` / `20` | new accounts and failed logins per IP address |
 | `FEEDBACK_FILE` | `data/feedback.db` | SQLite database with player feedback |
 | `FEEDBACK_PER_IP_PER_HOUR` / `FEEDBACK_PER_HOUR` | `5` / `30` | feedback messages per IP address and in total |
