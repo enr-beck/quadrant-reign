@@ -322,9 +322,8 @@ export interface Empire {
   name: string;
   race: RaceId;
   isAI: boolean;
+  /** Wappen, festgelegt beim Erstellen; im laufenden Match nicht änderbar (Phase 67) */
   emblem: Emblem;
-  /** Tick der letzten Wappenänderung per SET_EMBLEM (null = nie); Grundlage der Abklingzeit */
-  emblemChangedTick: number | null;
   resources: Resources;
   /** Gesamtzahl der Raumquadranten */
   quadrants: number;
@@ -629,9 +628,7 @@ export type PlayerAction =
   /** Eintrag um eine Position verschieben */
   | { type: 'QUEUE_MOVE'; empireId: EmpireId; entryId: number; direction: QueueDirection }
   /** Eigenen Anfängerschutz sofort und endgültig beenden */
-  | { type: 'END_PROTECTION'; empireId: EmpireId }
-  /** Eigenes Wappen ändern (Phase 67), höchstens alle EMBLEM_CHANGE_COOLDOWN_TICKS */
-  | { type: 'SET_EMBLEM'; empireId: EmpireId; emblem: Emblem };
+  | { type: 'END_PROTECTION'; empireId: EmpireId };
 
 export type SpyMission = 'recon' | 'theft' | 'sabotage';
 

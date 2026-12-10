@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyAction, validateActionInView } from '../src/actions';
 import {
-  EMBLEM_CHANGE_COOLDOWN_TICKS,
   EMBLEM_COLOR_COUNT,
   EMBLEM_PATTERN_COUNT,
   EMBLEM_SHAPE_COUNT,
@@ -10,16 +8,14 @@ import {
 } from '../src/constants';
 import { emblemFromKey, isValidEmblem, parseEmblem, rollEmblem } from '../src/emblem';
 import { parseAction } from '../src/protocol';
-import { REASONS } from '../src/reasons';
 import { addEmpire, createInitialState, migrateState } from '../src/state';
-import type { Emblem, Empire, GameState, PlayerAction } from '../src/types';
+import type { Emblem, Empire } from '../src/types';
 import { getPlayerView } from '../src/view';
-import { deepFreeze, reasonOf, testGame } from './helpers';
+import { testGame } from './helpers';
 
 const A = 'empire-01';
 const B = 'empire-02';
 const EMBLEM: Emblem = { shape: 1, pattern: 3, symbol: 7, colors: [0, 4, 9] };
-const set = (emblem: Emblem, empireId = A): PlayerAction => ({ type: 'SET_EMBLEM', empireId, emblem });
 
 describe('isValidEmblem', () => {
   it('akzeptiert Indizes im Bereich und verschiedene Farben', () => {
@@ -70,7 +66,6 @@ describe('Wappen beim Erstellen', () => {
     const state = createInitialState({ seed: 7, players: [{ name: 'A', race: 'terran', isAI: false }, { name: 'B', race: 'drakonid', isAI: true }] });
     for (const empire of Object.values(state.empires)) {
       expect(isValidEmblem(empire.emblem)).toBe(true);
-      expect(empire.emblemChangedTick).toBeNull();
     }
     expect(state.rng).toBe(7);
   });
@@ -97,46 +92,14 @@ describe('Wappen beim Erstellen', () => {
   });
 });
 
-describe('SET_EMBLEM', () => {
-  it('ändert das Wappen, merkt den Tick und lässt den Eingangsstand unverändert', () => {
-    const before = deepFreeze(testGame({ tick: 10 }));
-    const after = applyAction(before, set(EMBLEM));
-    expect(after.empires[A]!.emblem).toEqual(EMBLEM);
-    expect(after.empires[A]!.emblemChangedTick).toBe(10);
-    expect(before.empires[A]!.emblemChangedTick).toBeNull();
-  });
-
-  it('lehnt ungültige Wappen ab', () => {
-    expect(reasonOf(testGame(), set({ ...EMBLEM, symbol: 99 }))).toBe(REASONS.INVALID_EMBLEM);
-    expect(reasonOf(testGame(), set({ ...EMBLEM, colors: [3, 4, 3] }))).toBe(REASONS.INVALID_EMBLEM);
-  });
-
-  it('erlaubt die nächste Änderung erst nach der Abklingzeit', () => {
-    let state: GameState = applyAction(testGame({ tick: 10 }), set(EMBLEM));
-    const other: Emblem = { ...EMBLEM, symbol: 2 };
-    state = { ...state, tick: 10 + EMBLEM_CHANGE_COOLDOWN_TICKS - 1 };
-    expect(reasonOf(state, set(other))).toBe(REASONS.EMBLEM_COOLDOWN);
-    state = { ...state, tick: 10 + EMBLEM_CHANGE_COOLDOWN_TICKS };
-    expect(reasonOf(state, set(other))).toBeUndefined();
-  });
-
-  it('gleiche Prüfung in der Spielersicht; fremde Imperien sind ausgeschlossen', () => {
-    const state = testGame({ players: ['terran', 'drakonid:ai'] });
-    const view = getPlayerView(state, A);
-    expect(validateActionInView(view, set(EMBLEM)).ok).toBe(true);
-    expect(validateActionInView(view, set(EMBLEM, B)).ok).toBe(false);
-  });
-});
-
 describe('Protokoll', () => {
-  it('parseAction liest SET_EMBLEM und baut ein sauberes Wappen', () => {
-    const raw = { type: 'SET_EMBLEM', empireId: A, emblem: { ...EMBLEM, extra: 1 } };
-    expect(parseAction(raw)).toEqual(set(EMBLEM));
+  it('im laufenden Match gibt es keine Aktion zum Ändern des Wappens', () => {
+    expect(parseAction({ type: 'SET_EMBLEM', empireId: A, emblem: EMBLEM })).toBeNull();
   });
 
-  it('lehnt falsche Strukturen ab', () => {
-    expect(parseAction({ type: 'SET_EMBLEM', empireId: A })).toBeNull();
-    expect(parseAction({ type: 'SET_EMBLEM', empireId: A, emblem: { ...EMBLEM, colors: [1, 2] } })).toBeNull();
+  it('parseEmblem baut ein sauberes Wappen und lehnt falsche Strukturen ab', () => {
+    expect(parseEmblem({ ...EMBLEM, extra: 1 })).toEqual(EMBLEM);
+    expect(parseEmblem({ ...EMBLEM, colors: [1, 2] })).toBeNull();
     expect(parseEmblem({ ...EMBLEM, shape: '1' })).toBeNull();
   });
 });
@@ -144,13 +107,12 @@ describe('Protokoll', () => {
 describe('Migration 22 → 23', () => {
   it('gibt jedem Imperium ein aus der ID abgeleitetes Wappen', () => {
     const current = testGame({ players: ['terran', 'drakonid:ai'] });
-    const empires: Record<string, Omit<Empire, 'emblem' | 'emblemChangedTick'>> = {};
-    for (const [id, { emblem: _e, emblemChangedTick: _t, ...rest }] of Object.entries(current.empires)) empires[id] = rest;
+    const empires: Record<string, Omit<Empire, 'emblem'>> = {};
+    for (const [id, { emblem: _e, ...rest }] of Object.entries(current.empires)) empires[id] = rest;
     const migrated = migrateState(JSON.parse(JSON.stringify({ ...current, version: 22, empires })))!;
     expect(migrated.version).toBe(STATE_VERSION);
     for (const [id, empire] of Object.entries(migrated.empires)) {
       expect(empire.emblem).toEqual(emblemFromKey(id));
-      expect(empire.emblemChangedTick).toBeNull();
     }
   });
 });

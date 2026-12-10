@@ -1095,5 +1095,3 @@ export const EMBLEM_PATTERN_COUNT = 7;
 export const EMBLEM_SYMBOL_COUNT = 12;
 /** Anzahl der Farben der Wappen-Palette */
 export const EMBLEM_COLOR_COUNT = 12;
-/** Mindestabstand in Ticks zwischen zwei Wappenänderungen, damit Gegner ein Imperium wiedererkennen */
-export const EMBLEM_CHANGE_COOLDOWN_TICKS = 24;

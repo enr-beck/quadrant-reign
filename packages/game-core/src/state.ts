@@ -49,7 +49,6 @@ export function createEmpire(id: EmpireId, setup: PlayerSetup): Empire {
     race: setup.race,
     isAI: setup.isAI,
     emblem: setup.emblem ?? emblemFromKey(id),
-    emblemChangedTick: null,
     resources: { credits: STARTING_CREDITS, titanium: STARTING_TITANIUM },
     quadrants: STARTING_QUADRANTS,
     buildings: { ...STARTING_BUILDINGS },
@@ -302,12 +301,12 @@ function migrateFrom21(state: object): object {
 
 /** Phase 67: Imperiums-Wappen, aus der Imperiums-ID abgeleitet (deterministisch, ohne state.rng). */
 function migrateFrom22(state: object): object {
-  const old = state as { empires: Record<EmpireId, Omit<Empire, 'emblem' | 'emblemChangedTick'> & { emblem?: unknown }> };
+  const old = state as { empires: Record<EmpireId, Omit<Empire, 'emblem'> & { emblem?: unknown }> };
   const empires: Record<EmpireId, Empire> = {};
   for (const [id, empire] of Object.entries(old.empires)) {
     // Ein schon vorhandenes gültiges Wappen bleibt (z. B. bei Ständen, die aus neueren zurückgebaut wurden).
     const emblem = isValidEmblem(empire.emblem) ? empire.emblem : emblemFromKey(id);
-    empires[id] = { ...empire, emblem, emblemChangedTick: null };
+    empires[id] = { ...empire, emblem };
   }
   return { ...old, version: 23, empires };
 }

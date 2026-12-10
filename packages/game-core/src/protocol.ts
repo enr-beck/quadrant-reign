@@ -4,7 +4,6 @@
  */
 import { MAX_REPORT_REASON_LENGTH, parseChannel } from './chat';
 import { MAX_EMPIRE_NAME_LENGTH } from './constants';
-import { parseEmblem } from './emblem';
 import { isArchivedReportType, isHostileKind, type ArchivedReportType } from './hostility';
 import type { AdminAction, AdminEmpireChanges, AdminLogEntry, AdminView, Empire, EmpireId, GameEvent, HostileFilter, HostileLogEntry, PlayerAction, PlayerView, QueuedOrder, RaceId, ShipCounts, ValidationResult } from './types';
 
@@ -497,10 +496,6 @@ export function parseAction(value: unknown): PlayerAction | null {
         : null;
     case 'END_PROTECTION':
       return { type: 'END_PROTECTION', empireId };
-    case 'SET_EMBLEM': {
-      const emblem = parseEmblem(value.emblem);
-      return emblem ? { type: 'SET_EMBLEM', empireId, emblem } : null;
-    }
     default:
       return null;
   }
