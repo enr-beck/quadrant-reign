@@ -13,7 +13,7 @@ Argumente: `$ARGUMENTS` (Kurzname in Englisch, kebab-case, z. B. `spy-buildings`
 - Dateiname mit zweistelliger Nummer: `planning/phase-NN-<kurzname>.md`.
 
 ## Inhalt klären
-Bevor du die Datei schreibst, kläre mit dem User Ziel, Scope und offene Entscheidungen (bei Unklarheit nachfragen statt raten). Lies dazu die betroffenen Backlog-Punkte in `planning/backlog.md` (Abschnitte A–Z, „Spieler-Feedback“, per `grep -n` gezielt) und den relevanten Code.
+Bevor du die Datei schreibst, kläre mit dem User Ziel, Scope und offene Entscheidungen (bei Unklarheit nachfragen statt raten). Lies dazu die betroffenen Backlog-Punkte in `planning/backlog.md` (Themenabschnitte A–E, per `grep -n` gezielt) und den relevanten Code.
 
 ## Vorlage (auf Deutsch, Stil wie `phase-44-repelled-spy-details.md`)
 
@@ -55,7 +55,7 @@ In `planning/plan.md` (Abschnitt 4) eine Zeile am Ende der Phasen-Tabelle ergän
 ```markdown
 | NN | <Titel> 🚧 | [phase-NN-<kurzname>.md](phase-NN-<kurzname>.md) |
 ```
-Wird ein Backlog-Punkt damit umgesetzt, in `planning/backlog.md` dort vermerken „→ Phase NN“ (Stelle per `grep -n` finden, nicht die ganze Datei lesen).
+Wird ein Backlog-Punkt damit umgesetzt, ihn aus `planning/backlog.md` entfernen und mit „→ Phase NN“ unter „Erledigte und verworfene Backlog-Einträge“ in `planning/phases-done.md` anhängen (Stelle per `grep -n` finden, nicht die ganze Datei lesen). Das Backlog enthält nur offene Punkte.
 
 ## Während und nach der Umsetzung
 - Arbeitspakete abhaken, Statuslog mit Datum und Typecheck-/Testergebnis ergänzen (siehe `/verify`).
