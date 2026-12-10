@@ -1461,11 +1461,12 @@ export const de = {
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
       '0.63.4': {
-        title: 'Icons für Ereignisse und Berichte',
+        title: 'Icons für Ereignisse, Berichte und Gebäude',
         items: [
           changed('Ereignisse in der Kommandozentrale, in den Berichten und in der Rückkehr-Zusammenfassung haben ein Icon für ihre Art, etwa Kampf, Spionage, Bau, Forschung oder Markt.'),
           changed('Bei Kampf und Spionage zeigt ✓ bzw. ✗, ob es für dich gut oder schlecht ausging.'),
           changed('Die Berichtsfilter haben Icons; auf dem Smartphone stehen dort nur noch die Icons.'),
+          changed('Jedes Gebäude hat ein eigenes Icon, in der Kommandozentrale und unter „Quadranten“.'),
         ],
       },
       '0.63.3': {

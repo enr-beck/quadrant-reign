@@ -1675,3 +1675,16 @@ test('Icons für Ereignisarten, Ausgang ✓/✗ und Berichtsfilter (0.63.4)', as
   await expect(page.getByRole('button', { name: 'Alle', exact: true }).locator('svg')).toHaveCount(0);
   await page.screenshot({ path: 'e2e-screenshots/63-icons-berichte.png' });
 });
+
+test('Gebäude-Icons in Kommandozentrale und Quadranten (0.63.4)', async ({ page }) => {
+  await startGame(page);
+  const empire = page.locator('table.empire-kv');
+  for (const name of ['Weltraumhafen', 'Konstruktionshalle', 'Geheimdienstzentrale']) {
+    await expect(empire.getByRole('row', { name: new RegExp(`^${name}`) }).locator('svg.qr-icon')).toBeVisible();
+  }
+  await openTab(page, 'Quadranten');
+  const rows = page.locator('table.data tbody tr');
+  await expect(rows.first().locator('td').first().locator('svg.qr-icon')).toBeVisible();
+  await expect(rows.locator('td:first-child svg.qr-icon')).toHaveCount(9);
+  await page.screenshot({ path: 'e2e-screenshots/63-icons-gebaeude.png' });
+});

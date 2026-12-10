@@ -25,6 +25,7 @@ import {
 import { InProgress } from '../components/InProgress';
 import { QueuePanel } from '../components/QueuePanel';
 import { TickEta } from '../components/TickEta';
+import { IconText } from '../components/Icon';
 import { ActionButton, CountInput, Cost, Panel } from '../components/ui';
 import type { GameApi } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
@@ -144,7 +145,7 @@ export function Quadrants({ game }: { game: GameApi }) {
               const setN = (v: number) => setCounts((c) => ({ ...c, [b]: v }));
               return (
                 <tr key={b}>
-                  <td>{m.buildings[b]}</td>
+                  <td><IconText name={b}>{m.buildings[b]}</IconText></td>
                   <td className="dim" data-label={t.effect}>{effectText(i18n, b, e)}</td>
                   <td className="num" data-label={t.stock}>{fmt(e.buildings[b])}</td>
                   <td className="num" data-label={t.queued}>{queued(b) > 0 ? fmt(queued(b)) : '–'}</td>

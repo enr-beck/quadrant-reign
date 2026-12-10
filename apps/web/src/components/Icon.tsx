@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { BuildingId } from '@quadrant-reign/game-core';
 import { useI18n } from '../i18n/I18nContext';
 import { Num } from './ui';
 
@@ -33,7 +34,17 @@ const PATHS = {
   admin: ['M15 3.5a4.5 4.5 0 0 0-4.2 6.1L3.9 16.5a2.1 2.1 0 0 0 3 3l6.9-6.9A4.5 4.5 0 0 0 19.9 8L17 10.9l-2.8-.9-.9-2.8z'],
   success: ['M5 12.5l4.5 4.5L19 7.5'],
   failure: ['M6.5 6.5l11 11', 'M17.5 6.5l-11 11'],
-} as const satisfies Record<string, readonly string[]>;
+  // Gebäude (0.63.4), Schlüssel = BuildingId
+  spaceport: ['M3 19.5h18', 'M12 3c2 1.7 3 4 3 6.7V14H9V9.7C9 7 10 4.7 12 3z', 'M9 11.5l-2 2v2l2-1', 'M15 11.5l2 2v2l-2-1', 'M7.5 19.5 9 16.5h6l1.5 3'],
+  titaniumMine: ['M3 10h18l-2.5 6.5h-13z', 'M8 18a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3', 'M16 18a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3', 'M7 10l2.5-4 2.5 2.5 2.5-3 2.5 4.5'],
+  dock: ['M12 3a2 2 0 1 0 0 4a2 2 0 1 0 0-4', 'M12 7v14', 'M8 11h8', 'M4.5 14a7.5 7.5 0 0 0 15 0'],
+  scoutStation: ['M5 6a9 9 0 0 0 12.7 12.7z', 'M9 15l-2.5 5.5h7', 'M15 3.5a5.5 5.5 0 0 1 5.5 5.5', 'M15 7a2 2 0 0 1 2 2'],
+  constructionHall: ['M3 20.5V10l4.5-4v4l4.5-4v4l4.5-4v4H21v10.5z', 'M2 20.5h20', 'M7 20.5v-4h4v4', 'M14.5 14h3'],
+  naniteFactory: ['M12 3.5l6.5 3.75v7.5L12 18.5l-6.5-3.75v-7.5z', 'M12 8.5l3 1.75v3.5L12 15.5l-3-1.75v-3.5z', 'M12 18.5v3', 'M18.5 14.75l2.5 1.5', 'M5.5 14.75 3 16.25'],
+  resourceBunker: ['M4 4.5h16v14H4z', 'M12 8a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7', 'M12 11.5h3.5', 'M6.5 18.5v2', 'M17.5 18.5v2'],
+  undergroundHangar: ['M2.5 20.5 9 7l3 5 2.5-3.5 7 12z', 'M10 20.5v-4a2 2 0 0 1 4 0v4'],
+  intelligenceCenter: ['M3 12.5h18', 'M6.5 12.5 8 6.5c2.5 1 5.5 1 8 0l1.5 6', 'M8.5 14.3a2.2 2.2 0 1 0 0 4.4a2.2 2.2 0 1 0 0-4.4', 'M15.5 14.3a2.2 2.2 0 1 0 0 4.4a2.2 2.2 0 1 0 0-4.4', 'M10.7 16.5h2.6'],
+} as const satisfies Record<string, readonly string[]> & Record<BuildingId, readonly string[]>;
 
 export type IconName = keyof typeof PATHS;
 

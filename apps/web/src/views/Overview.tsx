@@ -173,13 +173,13 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
     <div className="grid two">
       <QuestPanel empire={e} navigate={navigate} />
       <Panel title={`${e.name} · ${m.races[e.race].name}`}>
-        <table className="kv">
+        <table className="kv empire-kv">
           <tbody>
             <tr><th><IconText name="credits">{m.common.credits}</IconText></th><td><Num value={e.resources.credits} /></td><td className="dim">{m.common.perTick(fmtShort(getCreditsPerTick(e)))}</td></tr>
             <tr><th><IconText name="titanium">{m.common.titanium}</IconText></th><td><Num value={e.resources.titanium} /></td><td className="dim">{m.common.perTick(fmtShort(getTitaniumPerTick(e)))}</td></tr>
             <tr><th><IconText name="quadrants">{m.status.quadrants}</IconText></th><td colSpan={2}>{fmt(e.quadrants)}</td></tr>
             {BUILDING_IDS.map((b) => (
-              <tr key={b}><th>{m.buildings[b]}</th><td colSpan={2}>{fmt(e.buildings[b])}</td></tr>
+              <tr key={b}><th><IconText name={b}>{m.buildings[b]}</IconText></th><td colSpan={2}>{fmt(e.buildings[b])}</td></tr>
             ))}
           </tbody>
         </table>
