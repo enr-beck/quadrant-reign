@@ -566,6 +566,17 @@ export const en: Messages = {
 
   newGame: {
     tagline: 'A tick-based space strategy game',
+    intro: {
+      title: 'How it works',
+      steps: [
+        'Found your empire and pick one of ten races, each with its own strengths and ships.',
+        'Build facilities on your quadrants. Every tick they produce credits and titanium.',
+        'Research technologies, build a fleet and trade on the market.',
+        'Spy on other empires and attack them to take their quadrants. Beginner protection keeps you out of all fights at first.',
+      ],
+      goal: 'Goal: grow faster than your rivals and climb the ranking. Points come from quadrants, facilities and ships.',
+      more: 'More on the basics',
+    },
     incompatible: 'The saved game is from an older version and was discarded.',
     corrupt: 'The saved game was damaged and was discarded.',
     modeLabel: 'Game mode',

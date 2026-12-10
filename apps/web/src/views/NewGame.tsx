@@ -255,6 +255,18 @@ export function NewGame({
           )}
         </a>
       </p>
+      <section className="intro" aria-labelledby="intro-title">
+        <h2 id="intro-title">{t.intro.title}</h2>
+        <ol>
+          {t.intro.steps.map((step) => (
+            <li key={step}>{step}</li>
+          ))}
+        </ol>
+        <p className="intro-goal">{t.intro.goal}</p>
+        <a className="intro-more" href={routeHash('help', 'basics')}>
+          {t.intro.more} →
+        </a>
+      </section>
       {hint && <p className="notice">{hint}</p>}
 
       <nav className="mode-tabs" aria-label={t.modeLabel}>

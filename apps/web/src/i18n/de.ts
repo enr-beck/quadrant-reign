@@ -612,6 +612,17 @@ export const de = {
 
   newGame: {
     tagline: 'Ein tick-basiertes Weltraum-Strategiespiel',
+    intro: {
+      title: 'So funktioniert’s',
+      steps: [
+        'Gründe dein Imperium und wähle eine von zehn Rassen, jede mit eigenen Stärken und Schiffen.',
+        'Baue auf deinen Quadranten Einrichtungen. Sie produzieren in jedem Tick Credits und Titanium.',
+        'Erforsche Technologien, baue eine Flotte und handle auf dem Markt.',
+        'Spioniere andere Imperien aus und greife sie an, um ihnen Quadranten abzunehmen. Der Anfängerschutz hält dich anfangs aus allen Kämpfen heraus.',
+      ],
+      goal: 'Ziel: Wachse schneller als die Konkurrenz und steige in der Rangliste auf. Punkte gibt es für Quadranten, Einrichtungen und Schiffe.',
+      more: 'Mehr zu den Grundlagen',
+    },
     incompatible: 'Der gespeicherte Spielstand stammt aus einer älteren Version und wurde verworfen.',
     corrupt: 'Der gespeicherte Spielstand war beschädigt und wurde verworfen.',
     modeLabel: 'Spielmodus',

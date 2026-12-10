@@ -94,6 +94,17 @@ test('Hilfe-Thema über die Adresse, auch über die alte Sprungmarke', async ({ 
   await expect(page.locator('#help-combat')).toBeInViewport();
 });
 
+test('Startbildschirm: Kurzerklärung mit Ziel und Link zu den Grundlagen', async ({ page }) => {
+  await freshStart(page);
+  const intro = page.getByRole('region', { name: 'So funktioniert’s' });
+  await expect(intro.locator('li')).toHaveCount(4);
+  await expect(intro).toContainText('Ziel: Wachse schneller als die Konkurrenz');
+  await page.screenshot({ path: 'e2e-screenshots/start-kurzerklaerung.png' });
+  await intro.getByRole('link', { name: /Mehr zu den Grundlagen/ }).click();
+  await expect(page).toHaveURL(/#help\/basics$/);
+  await expect(page.locator('#help-basics')).toBeInViewport();
+});
+
 test('Ohne Spiel: Hilfe und Neuigkeiten als eigene Seiten vom Startbildschirm', async ({ page }) => {
   await freshStart(page);
   const newsLink = page.getByRole('link', { name: /^Neuigkeiten/ });

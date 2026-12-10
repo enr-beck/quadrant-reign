@@ -403,6 +403,7 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await expect(page.locator('fieldset.races label.race')).toHaveCount(10);
       await expect(page.locator('li.drawback')).toHaveCount(0);
       await expect(page.locator('li.planned')).toHaveCount(5);
+      await expect(page.getByRole('region', { name: 'So funktioniert’s' }).locator('li')).toHaveCount(4);
       await expectMobileLayout(page, width, 'Startbildschirm');
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-00-start.png`, fullPage: true });
       // Rasse je Gegner bei 15 Gegnern
