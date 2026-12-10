@@ -1655,3 +1655,23 @@ test('Icons: Statusleiste, Menügruppen, Kosten und Kennzahl-Spalten (0.63.3)', 
   await expect(head.getByText('Bauzeit')).toBeAttached();
   await page.screenshot({ path: 'e2e-screenshots/63-icons-werft.png' });
 });
+
+test('Icons für Ereignisarten, Ausgang ✓/✗ und Berichtsfilter (0.63.4)', async ({ page }) => {
+  const { session, enemyName } = lostAttackSession();
+  await loadSession(page, session);
+  // Kommandozentrale: jedes Ereignis hat ein Art-Icon; der verlorene Angriff ein ✗ mit zugänglichem Namen
+  const recent = page.locator('.panel', { hasText: 'Letzte Ereignisse' }).locator('li');
+  await expect(recent.first().locator('.event-icons svg.qr-icon').first()).toBeVisible();
+  const lost = recent.filter({ hasText: enemyName }).filter({ has: page.locator('.event-outcome') }).first();
+  await expect(lost.locator('.event-outcome.bad')).toBeVisible();
+  await expect(lost).toContainText('Für dich verloren');
+  // Berichte: Filter mit Icon, Name bleibt; die Liste zeigt dieselben Icons
+  await openTab(page, 'Berichte');
+  const combat = page.getByRole('button', { name: 'Kampf', exact: true });
+  await expect(combat.locator('svg.qr-icon')).toBeVisible();
+  await combat.click();
+  const items = page.locator('ul.events > li');
+  await expect(items.first().locator('.event-icons')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Alle', exact: true }).locator('svg')).toHaveCount(0);
+  await page.screenshot({ path: 'e2e-screenshots/63-icons-berichte.png' });
+});

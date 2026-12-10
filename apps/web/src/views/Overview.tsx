@@ -13,6 +13,7 @@ import { useState } from 'react';
 import { LineChart } from '../components/LineChart';
 import type { ScaleOptions } from '../components/chartScale';
 import { Meter, Num, Panel } from '../components/ui';
+import { EventIcon } from '../components/EventIcon';
 import { Amount, IconText } from '../components/Icon';
 import { questTab } from '../game/quests';
 import type { GameApi } from '../game/useGame';
@@ -218,7 +219,7 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
         <ul className="list events">
           {recent.map((ev) => (
             <li key={ev.id} className={eventTone(ev)}>
-              <span className="tick">T{ev.tick}</span>{' '}
+              <span className="tick">T{ev.tick}</span> <EventIcon event={ev} />{' '}
               {hasReportDetails(ev) ? (
                 <a href={routeHash('reports', String(ev.id))}>{describeEvent(i18n, view, ev)}</a>
               ) : (

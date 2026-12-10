@@ -334,6 +334,8 @@ export const de = {
   } satisfies Record<SpyMission, string>,
 
   events: {
+    /** Ausgang bei Kampf und Spionage (Icon ✓/✗, 0.63.4) */
+    outcome: { good: 'Für dich erfolgreich', bad: 'Für dich verloren' },
     questCompleted: (title: string, reward: string) => `Auftrag erfüllt: ${title} – Belohnung ${reward}`,
     questUnlocked: (title: string) => `Neuer Auftrag: ${title}`,
     annexed: (n: N, cost: N) => `Kauf von ${n} Quadrant(en) für ${cost} Credits gestartet`,
@@ -1458,6 +1460,14 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.63.4': {
+        title: 'Icons für Ereignisse und Berichte',
+        items: [
+          changed('Ereignisse in der Kommandozentrale, in den Berichten und in der Rückkehr-Zusammenfassung haben ein Icon für ihre Art, etwa Kampf, Spionage, Bau, Forschung oder Markt.'),
+          changed('Bei Kampf und Spionage zeigt ✓ bzw. ✗, ob es für dich gut oder schlecht ausging.'),
+          changed('Die Berichtsfilter haben Icons; auf dem Smartphone stehen dort nur noch die Icons.'),
+        ],
+      },
       '0.63.3': {
         title: 'Icons statt Beschriftungen',
         items: [

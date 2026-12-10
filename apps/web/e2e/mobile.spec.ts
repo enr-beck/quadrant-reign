@@ -148,6 +148,18 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-63-icons.png` });
     });
 
+    test('Berichte mit Ereignis-Icons und Icon-Filtern passen auf den Bildschirm (0.63.4)', async ({ page }) => {
+      await loadSession(page, attackedSession().session);
+      await openTab(page, 'Berichte', 'tap');
+      // Filter stehen als Icons in einer Zeile neben „Alle“
+      const names = ['Alle', 'Kampf', 'Spionage', 'Wirtschaft'];
+      const tops = await Promise.all(names.map(async (name) => (await page.getByRole('button', { name, exact: true }).boundingBox())!.y));
+      expect(new Set(tops.map((y) => Math.round(y))).size, tops.join(', ')).toBe(1);
+      await expect(page.locator('ul.events > li .event-icons').first()).toBeVisible();
+      await expectMobileLayout(page, width, 'Berichte mit Icons');
+      await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-63-icons-berichte.png` });
+    });
+
     test('Galaxie mit Racherecht passt auf den Bildschirm', async ({ page }) => {
       await loadSession(page, attackedSession().session);
       await openTab(page, 'Galaxie', 'tap');

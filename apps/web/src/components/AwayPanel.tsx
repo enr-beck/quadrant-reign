@@ -1,4 +1,5 @@
 import { BUILDING_IDS, type AwaySummary, type PlayerView } from '@quadrant-reign/game-core';
+import { EventIcon } from './EventIcon';
 import { describeEvent, empireName, eventTone, resourcesText, shipList } from '../game/text';
 import { useI18n } from '../i18n/I18nContext';
 import { routeHash } from '../route';
@@ -93,7 +94,7 @@ export function AwayPanel({ summary: s, view, navigate, onDismiss }: { summary: 
           <ul className="list events">
             {reports.map((ev) => (
               <li key={ev.id} className={eventTone(ev)}>
-                <span className="tick">T{ev.tick}</span> <a href={routeHash('reports', String(ev.id))}>{describeEvent(i18n, view, ev)}</a>
+                <span className="tick">T{ev.tick}</span> <EventIcon event={ev} /> <a href={routeHash('reports', String(ev.id))}>{describeEvent(i18n, view, ev)}</a>
               </li>
             ))}
           </ul>
