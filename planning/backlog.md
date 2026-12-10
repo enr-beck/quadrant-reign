@@ -67,6 +67,21 @@ Nur offene Ideen, grob nach Thema gruppiert. Erst bei Beginn bekommen sie eine P
   - Bewusst in `game.json`: Kern des Spiels (Imperien, Flotten, Warteschlangen, Markt, PRNG, Tick – `advanceTick()` braucht den vollständigen deterministischen State, gespeichert atomar als Ganzes) und `players` (Konto → Imperium muss genau zum Spielstand passen, Grundlage von `restore --game-only`). Ereignisse bleiben im State; ein Berichtsarchiv in SQLite nur, falls Spieler ältere Berichte wollen.
 
 **E. Wartung**
+- [ ] **⚠ Hohe Priorität: Code vereinfachen** (Code-Durchsicht 2026-12-10): Doppelungen in Server, Online-Client, Tests und CSS abbauen, ohne Verhalten zu ändern. Empfohlene Reihenfolge:
+  1. **Test-Helfer** (kein Risiko, größter Gewinn):
+     - `game-core`: 23 Testdateien haben ein eigenes `game()`/`newGame()` (immer `createInitialState` mit Seed, 2–3 Spielern, teils `tick: NEWBIE_PROTECTION_TICKS` und Startschiffe). Dazu gibt es `reason()`/`reasonOf()` 6× und `ticks()` 4×. Alles gehört nach `test/helpers.ts`, z. B. `testGame({ seed, races, ai, protectedOver, ships })`, `reasonOf`, `runTicks`.
+     - E2E: `goto('/')` + `localStorage.clear()` + `reload()` steht 19× im Code. Dazu kommen 4 Varianten von `startGame`/`fresh`/`freshStart` (game, mobile, routes, settings), und `nextTick` (game) ist dasselbe wie `tickNow` (admin). Diese Funktionen nach `e2e/nav.ts` legen: `resetStorage(page)`, `startLocalGame(page, { race, seed, how: 'click' | 'tap' })`, `nextTick`.
+  2. **Basisklasse `SqliteStore`** (Server, eigene Phase):
+     - Was sich wiederholt: `AccountStore`, `ChatStore`, `FeedbackStore` und `HostilityStore` haben jeweils dasselbe `static open()` (Ordner, WAL außer `:memory:`), dieselbe `user_version`-Migration im Konstruktor und dasselbe `close()`. `hostility.ts` migriert anders als die übrigen Stores und schreibt `BEGIN`/`COMMIT`/`ROLLBACK` zweimal von Hand, während `chat.ts` dafür `transaction()` hat.
+     - Ziel: eine Basis mit `protected db`, `close()`, `transaction()`, `migrate(migrations[])` (Index = Version) und `openDatabase(file, { foreignKeys })`. Spart etwa 80–100 Zeilen.
+  3. **Server-Nachrichtenverteilung als Tabelle** (eigene Phase):
+     - Heute: Die `if/else`-Kette in `server.ts` (18 Typen) und etwa 35 wiederholte Prüfungen (`NOT_JOINED`, `NOT_ADMIN`).
+     - Ziel: `{ TYP: { needs: 'joined' | 'admin', handle } }`, die Prüfungen an einer Stelle.
+     - Im selben Zug im Online-Client: `useOnlineGame.ts` zählt `requestIdRef` 8× hoch, und `sendChatRequest` und `sendAccount` sind gleich. Daraus wird eine `sendRequest(make)`.
+  4. **CSS** (nur Client, Patch):
+     - Rassenfarben: Statt drei Sätzen mit je 10 Regeln (`.race-X`, `.race-fill-X`) setzt jede Rassenklasse nur `--race-color`, dazu eine gemeinsame Regel `.race-fill { fill: var(--race-color) }`.
+     - `.toast`, `.value-tip-pop`, `.update-banner` und `.panel` wiederholen Hintergrund, Rahmen, Schatten und Textfarbe. Daraus wird eine gemeinsame Klasse `.surface` bzw. Variable `--float-shadow`.
+     - Sonst ist das CSS sauber: keine unbenutzten Klassen, kein `!important`.
 - [ ] **Sicherungszweig aufräumen:** Der lokale Zweig `backup-before-email-rewrite` (nicht gepusht) enthält die Historie vor dem Umschreiben der Commit-Adresse. Er kann gelöscht werden, sobald die neue Historie geprüft ist, ebenso `refs/original/`, das `git filter-branch` hinterlassen hat.
 
 **Verworfen (Messungen in `phases-done.md`)**
