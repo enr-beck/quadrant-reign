@@ -17,6 +17,7 @@ import { EventIcon } from '../components/EventIcon';
 import { Amount, IconText } from '../components/Icon';
 import { questTab } from '../game/quests';
 import type { GameApi } from '../game/useGame';
+import { Emblem } from '../components/Emblem';
 import { FleetMovements } from '../components/FleetMovements';
 import { describeEvent, eventTone, hasReportDetails, missionTarget, shipList, SHIP_KINDS } from '../game/text';
 import { useI18n } from '../i18n/I18nContext';
@@ -172,7 +173,7 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
   return (
     <div className="grid two">
       <QuestPanel empire={e} navigate={navigate} />
-      <Panel title={`${e.name} · ${m.races[e.race].name}`}>
+      <Panel title={`${e.name} · ${m.races[e.race].name}`} aside={<Emblem emblem={e.emblem} size={40} label={m.emblem.title} />}>
         <table className="kv empire-kv">
           <tbody>
             <tr><th><IconText name="credits">{m.common.credits}</IconText></th><td><Num value={e.resources.credits} /></td><td className="dim">{m.common.perTick(fmtShort(getCreditsPerTick(e)))}</td></tr>

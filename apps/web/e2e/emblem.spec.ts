@@ -53,3 +53,10 @@ test('Galaxie zeigt die Wappen der Ziele', async ({ page }) => {
   await openTab(page, 'Galaxie');
   await expect(page.locator('table tbody tr svg.emblem').first()).toBeVisible();
 });
+
+test('Kommandozentrale zeigt das eigene Wappen', async ({ page }) => {
+  await resetStorage(page);
+  await page.getByPlaceholder('zufällig').fill('7');
+  await page.getByRole('button', { name: 'Spiel starten' }).click();
+  await expect(page.getByRole('img', { name: 'Wappen' })).toBeVisible();
+});
