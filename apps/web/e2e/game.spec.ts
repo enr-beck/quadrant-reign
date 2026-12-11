@@ -1543,7 +1543,7 @@ test('Rangliste: Treemap mit Kachel je Imperium, eigenes umrandet, Tooltip und L
     rects.map((r) => Number(r.getAttribute('width')) * Number(r.getAttribute('height'))),
   );
   expect(areas).toEqual([...areas].sort((a, b) => b - a));
-  await expect(map.locator('rect.race-fill-drakonid').first()).toHaveCSS('fill', 'rgb(255, 143, 90)');
+  await expect(map.locator('rect.race-fill.race-drakonid').first()).toHaveCSS('fill', 'rgb(255, 143, 90)');
 
   // Eigenes Imperium: Rahmen und Beschriftung
   const own = map.locator('g.tile.own');
@@ -1586,7 +1586,7 @@ test('Rangliste: alle Imperien nach Punkten, eigenes hervorgehoben', async ({ pa
     colors.set(name, color);
   }
   expect(new Set(colors.values()).size).toBe(colors.size);
-  await expect(panel.locator('.race-drakonid').first()).toHaveCSS('color', 'rgb(255, 143, 90)');
+  await expect(panel.locator('.race-name.race-drakonid').first()).toHaveCSS('color', 'rgb(255, 143, 90)');
 
   // Eigenes Imperium hervorgehoben und in der Kopfzeile
   const own = panel.locator('tbody tr[aria-current="true"]');

@@ -405,7 +405,7 @@ function AdminTable({ admin, missing }: { admin: AdminApi; missing: boolean }) {
                     <span className="dim small admin-id">{e.id}</span>
                   </td>
                   <td data-label={t.race}>
-                    <span className={`race-${e.race}`}>{m.races[e.race].name}</span>
+                    <span className={`race-name race-${e.race}`}>{m.races[e.race].name}</span>
                   </td>
                   <td className="num" data-label={t.points}>{fmt(e.points)}</td>
                   <td className="num" data-label={m.common.credits}>{fmt(e.resources.credits)}</td>
