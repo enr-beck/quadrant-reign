@@ -155,6 +155,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 | 77 | Verfall von Schiffen über der Kapazität ✅ (abgeschlossen 2026-12-11, Version 0.72.0) | [phase-77-ship-overcapacity.md](phase-77-ship-overcapacity.md) |
 | 78 | Patrouillenjäger der Terraner abschwächen ❌ (verworfen nach Messung in Phase 79) | [phase-78-terran-patrol-fighter.md](phase-78-terran-patrol-fighter.md) |
 | 79 | Dynamischer Gebäudemix der KI, Abriss und Schiffstausch ✅ (abgeschlossen 2026-12-11, Version 0.72.0) | [phase-79-ai-dynamic-economy.md](phase-79-ai-dynamic-economy.md) |
+| 80 | Terraner-KI-Ausreißer 🚧 (in Planung, Version 0.73.0 nach dem Season-Reset) | [phase-80-terran-ai-outlier.md](phase-80-terran-ai-outlier.md) |
 
 Laufende bzw. neue Phasen: Zeile in dieser Tabelle ergänzen (Status in der Phasen-Datei pflegen).
 
