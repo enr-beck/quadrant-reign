@@ -32,10 +32,10 @@ Bekannte Probleme der Umgebung (Windows ohne Python, Shell-Maskierung, Escapes, 
 ## Token sparen (große Dateien gezielt lesen)
 Jede gelesene Zeile bleibt für den Rest der Sitzung im Kontext und wird bei jeder weiteren Nachricht erneut verarbeitet. Deshalb:
 - **Nie komplett lesen**, sondern erst `grep -n`, dann `Read` mit `offset`/`limit`:
-  - `CHANGELOG.md` (~100 KB): zum Ergänzen nur die ersten ~15 Zeilen lesen (`limit: 15`) und oben einfügen.
-  - `apps/web/src/i18n/de.ts` / `en.ts` (je ~2200 Zeilen): Schlüsselpfad per `grep -n` suchen, nur den Abschnitt lesen.
+  - `CHANGELOG.md` (über 100 KB): zum Ergänzen nur die ersten ~15 Zeilen lesen (`limit: 15`) und oben einfügen.
+  - `apps/web/src/i18n/de.ts` / `en.ts` (je mehrere tausend Zeilen): Schlüsselpfad per `grep -n` suchen, nur den Abschnitt lesen.
   - `packages/game-core/src/constants.ts`, `types.ts`, `protocol.ts`, `apps/server/src/server.ts`, `apps/web/e2e/game.spec.ts`, `apps/server/test/server.test.ts`: nur die betroffene Stelle.
-  - `planning/backlog.md` (~13 KB) und `planning/phases-done.md`: nur den gesuchten Abschnitt (`grep -n`), nicht die ganze Datei.
+  - `planning/backlog.md` und `planning/phases-done.md`: nur den gesuchten Abschnitt (`grep -n`), nicht die ganze Datei.
   - Alte Phasen-Dateien nur öffnen, wenn die aktuelle Aufgabe genau diese Phase betrifft.
 - **Nicht lesen/durchsuchen:** `package-lock.json`, `node_modules/`, `dist/`, `docs/screenshots/`, `e2e-results/`, `playwright-report/`, Build-Ausgaben.
 - **Befehlsausgaben kürzen:** Tests, Typecheck, Build und Playwright immer mit `2>&1 | tail -40` (bei Fehlern gezielt mehr); keine kompletten Logs. Unit-Tests während der Arbeit nur im betroffenen Workspace (`npm test -w packages/game-core` bzw. `npx vitest run <datei>`), den vollen Lauf am Ende.
@@ -44,7 +44,7 @@ Jede gelesene Zeile bleibt für den Rest der Sitzung im Kontext und wird bei jed
 - **Übergabe zwischen Sitzungen:** Der Stand gehört in die Phasen-Datei (Statuslog, offene Punkte), damit eine neue Sitzung dort weitermacht, statt den alten Chat zu brauchen.
 
 ## Verifikation & Arbeitsweise
-1. **Phasen einhalten:** Arbeite phasenweise gemäß `planning/plan.md`. Beginne keine Backend-/WebSocket- oder Auth-Implementierung, bevor Phase 1–3 lokal stabil und getestet sind.
+1. **Phasen einhalten:** Arbeite phasenweise gemäß `planning/plan.md`.
    - **Eigene Plan-Datei pro Phase:** Vor Beginn einer Phase `planning/phase-<nr>-<kurzname>.md` anlegen mit zweistelliger Nummer (z. B. `phase-01-game-core.md`, `phase-24-accounts.md`) und in `planning/plan.md` bei der Phase verlinken. Sie enthält Scope, Entscheidungen und Arbeitspakete und wird während der Umsetzung fortlaufend gepflegt: Stand, Statuslog mit Typecheck-/Testergebnis, Implementierungsnotizen, offene Punkte.
 2. **Pflicht-Checks nach jeder Änderung:**
    - Typecheck ausführen (`npm run typecheck` bzw. `tsc --noEmit`)
