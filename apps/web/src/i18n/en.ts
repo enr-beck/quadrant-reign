@@ -2190,6 +2190,7 @@ export const en: Messages = {
     missing: 'This report is no longer available. Only the latest events are kept.',
     attacker: 'Attacker',
     defender: 'Defender',
+    target: 'Target',
     power: 'Combat power',
     powerVs: (a: N, d: N) => `${a} vs. ${d}`,
     attackPower: 'Attack power',

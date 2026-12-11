@@ -2236,6 +2236,7 @@ export const de = {
     missing: 'Dieser Bericht ist nicht mehr vorhanden. Es werden nur die letzten Ereignisse aufbewahrt.',
     attacker: 'Angreifer',
     defender: 'Verteidiger',
+    target: 'Ziel',
     power: 'Kampfkraft',
     powerVs: (a: N, d: N) => `${a} gegen ${d}`,
     attackPower: 'Angriffskraft',

@@ -99,6 +99,16 @@ function CombatBreakdownRows({ report, breakdown, role }: { report: CombatReport
   );
 }
 
+/** Name eines Imperiums mit Wappen (Phase 67); unbekannte IDs nur als Text */
+function EmpireTag({ view, id }: { view: PlayerView; id: EmpireId }) {
+  const empire = view.empires[id];
+  return (
+    <span className="empire-tag">
+      {empire && <Emblem emblem={empire.emblem} size={24} />} {empireName(view, id)}
+    </span>
+  );
+}
+
 function Details({ view, event, archived = false }: { view: PlayerView; event: GameEvent; archived?: boolean }) {
   const i18n = useI18n();
   const { m, fmt, fmtPct } = i18n;
@@ -109,8 +119,8 @@ function Details({ view, event, archived = false }: { view: PlayerView; event: G
       <>
       <table className="kv">
         <tbody>
-          <tr><th>{t.attacker}</th><td>{empireName(view, r.attackerId)}</td></tr>
-          <tr><th>{t.defender}</th><td>{empireName(view, r.defenderId)}</td></tr>
+          <tr><th>{t.attacker}</th><td><EmpireTag view={view} id={r.attackerId} /></td></tr>
+          <tr><th>{t.defender}</th><td><EmpireTag view={view} id={r.defenderId} /></td></tr>
           {event.breakdown ? (
             <CombatBreakdownRows report={r} breakdown={event.breakdown} role={event.role} />
           ) : (
@@ -176,6 +186,7 @@ function Details({ view, event, archived = false }: { view: PlayerView; event: G
       <>
       <table className="kv">
         <tbody>
+          <tr><th>{t.target}</th><td><EmpireTag view={view} id={r.targetId} /></td></tr>
           <tr><th>{t.spies}</th><td>{t.spiesSentLost(fmt(r.spiesSent), fmt(r.spiesLost))}</td></tr>
           {r.sent && <tr><th>{t.spiesSent}</th><td>{shipList(i18n, r.sent)}</td></tr>}
           {r.lost && r.spiesLost > 0 && <tr><th>{t.spiesLost}</th><td>{shipList(i18n, r.lost)}</td></tr>}
@@ -224,7 +235,7 @@ function Details({ view, event, archived = false }: { view: PlayerView; event: G
       <table className="kv">
         <tbody>
           {event.success && event.attackerId && (
-            <tr><th>{t.tracedAttacker}</th><td>{empireName(view, event.attackerId)}</td></tr>
+            <tr><th>{t.tracedAttacker}</th><td><EmpireTag view={view} id={event.attackerId} /></td></tr>
           )}
           {event.spiesSent !== undefined && event.spiesLost !== undefined && (
             <tr><th>{t.enemySpies}</th><td>{t.enemySpiesValue(fmt(event.spiesSent), fmt(event.spiesLost))}</td></tr>

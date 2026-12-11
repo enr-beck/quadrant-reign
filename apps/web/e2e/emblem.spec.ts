@@ -1,5 +1,6 @@
 import { expect, test } from './test';
 import { openTab, resetStorage } from './nav';
+import { loadSession, lostAttackSession, reconSession } from './fixtures';
 
 /** Phase 67: Wappen im Startbildschirm gestalten und in der Rangliste sehen. */
 test('Wappen gestalten, würfeln und in der Rangliste sehen', async ({ page }, info) => {
@@ -59,4 +60,21 @@ test('Kommandozentrale zeigt das eigene Wappen', async ({ page }) => {
   await page.getByPlaceholder('zufällig').fill('7');
   await page.getByRole('button', { name: 'Spiel starten' }).click();
   await expect(page.getByRole('img', { name: 'Wappen' })).toBeVisible();
+});
+
+test('Kampf- und Spionagebericht zeigen die Wappen', async ({ page }) => {
+  const combat = lostAttackSession();
+  await loadSession(page, combat.session);
+  await openTab(page, 'Berichte');
+  await page.getByRole('button', { name: 'Kampf', exact: true }).click();
+  await page.getByRole('button', { name: new RegExp(combat.enemyName) }).first().click();
+  await expect(page.getByRole('row', { name: /^Angreifer / }).locator('svg.emblem')).toHaveCount(1);
+  await expect(page.getByRole('row', { name: new RegExp(`^Verteidiger .*${combat.enemyName}`) }).locator('svg.emblem')).toHaveCount(1);
+
+  const recon = reconSession();
+  await loadSession(page, recon.session);
+  await openTab(page, 'Berichte');
+  await page.getByRole('button', { name: 'Spionage', exact: true }).click();
+  await page.getByRole('button', { name: new RegExp(recon.enemyName) }).first().click();
+  await expect(page.getByRole('row', { name: new RegExp(`^Ziel .*${recon.enemyName}`) }).locator('svg.emblem')).toHaveCount(1);
 });
