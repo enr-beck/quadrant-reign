@@ -28,10 +28,10 @@ Folgen aus den Messungen in Phase 78:
 
 ## Arbeitspakete
 - [x] game-core `ai.ts`: Bedarfsplanung (geplante Ausgaben je Ressource), Zielanteil Minen/Weltraumhäfen, Einbindung in `aiBuild`; Konstanten (Grenzen, Glättung, Hysterese) in `constants.ts`
-- [ ] Abriss überzähliger Wirtschaftsgebäude (`DEMOLISH` über `validateAction`), mit Hysterese und Kapazitätsschutz für Docks
-- [ ] Schiffstausch (`DISMISS_SHIPS` + `BUILD_SHIPS`) mit den Bedingungen oben
-- [ ] Unit-Tests: Mix folgt dem Bedarf (Credits-Schiff → mehr Häfen, Titanium-Schiff → mehr Minen), Forschung/Gebäude/Quadranten zählen mit, Grenzen und Glättung, kein Umbau bei kleiner Abweichung, Abriss bei anhaltender Schieflage, Docks nie unter Kapazität, Tausch nur mit bezahlbarem Ersatz und ohne Unterschreiten des Flottenziels, Determinismus
-- [ ] Simulation (`npm run simulate -- --seeds 10 --ticks 1200 --players 10`): vorher/nachher je KI-Rasse und je Rasse der aktiven Spieler, Kampfbilanz, Verfall über der Kapazität; mit der Regel aus Phase 78
+- [x] Abriss überzähliger Wirtschaftsgebäude (`DEMOLISH` über `validateAction`), mit Hysterese und Kapazitätsschutz für Docks
+- [x] Schiffstausch (`DISMISS_SHIPS` + `BUILD_SHIPS`) mit den Bedingungen oben
+- [x] Unit-Tests: Mix folgt dem Bedarf (Credits-Schiff → mehr Häfen, Titanium-Schiff → mehr Minen), Forschung/Gebäude/Quadranten zählen mit, Grenzen und Glättung, kein Umbau bei kleiner Abweichung, Abriss bei anhaltender Schieflage, Docks nie unter Kapazität, Tausch nur mit bezahlbarem Ersatz und ohne Unterschreiten des Flottenziels, Determinismus
+- [x] Simulation (`npm run simulate -- --seeds 10 --ticks 1200 --players 10`): vorher/nachher je KI-Rasse und je Rasse der aktiven Spieler, Kampfbilanz, Verfall über der Kapazität (Phase 78 verworfen)
 - [ ] Doku: Abschnitt zur KI in `docs/gameplay*.md` bzw. Hilfe, falls dort beschrieben
 - [ ] Version 0.79.0, CHANGELOG, Neuigkeiten (`/release`)
 
@@ -57,6 +57,12 @@ Folgen aus den Messungen in Phase 78:
   - KI-Rassen: Terraner 151.270 (ohne A 164.115; vor Phase 79 mit A 44.712), Lumen 82.359, Collective 73.244, Korund 55.720, Sylphen 51.538, Nyxari 45.109, Umbrite 39.789, Chitari 37.570, Pyrarch 24.778, Drakoniden 19.185. Angriffe der Terraner-KI auf Spieler je Imperium 2,4 (ohne A 6,7), Angriffe auf aktive Spieler insgesamt 48 (ohne A 134).
   - Aktive Spieler: Terraner 110.494 (ohne A 105.812), die anderen Rassen ±3 %.
   - Bewertung: Mit dynamischem Mix bremst Titanium die Terraner-KI kaum noch, weil sie jetzt genug Minen baut. Variante A wirkte in Phase 78 vor allem über den fehlenden Minenanteil. Der Ausreißer (1,8-Fache von Lumen) hat also eine andere Ursache. Naheliegend (Messung ohne A): Die Terraner-KI wird kaum angegriffen (2,9 erlittene Angriffe je Imperium, 190 verlorene gegenüber 1.584 eroberten Quadranten), vgl. Diagnose in Phase 78 (Verteidigung je Quadrant, `attackMargin`). Die Schiffskosten sind es nicht.
+- 2026-12-11: Phase 78 verworfen (User, `1753f7f`). **Schritt 2 umgesetzt:** `aiDemolish` (vor `aiBuild`) und `aiSwapShips` (nach `aiBuildShips`) in `runAiTurn`, ebenso für die aktiven Spieler der Simulation; `simulate` zählt abgerissene Gebäude und entlassene Schiffe. Konstanten `AI_DEMOLISH_*` und `AI_SWAP_*`, Zähler `Empire.aiImbalanceTicks` (optional, nur KI).
+  - Abriss: Der Minenanteil (inkl. Bau) muss 50 Züge in Folge mehr als 20 Punkte in dieselbe Richtung vom Ziel abweichen. Dann reißt die KI, nur ohne freie Quadranten, höchstens 2 % des Paars ab (mindestens 1), nur bis aufs Ziel und nur bei sofort bezahlbarem Ersatz; der Ersatz geht im selben Zug in Bau. Andere Einrichtungen, auch Docks, reißt sie nie ab.
+  - Tausch: wenn weniger als 2 % der Kapazität frei sind (mindestens 1 Platz) und Angriff oder Verteidigung unter dem Ziel liegt. Das stärkste ohne Erstattung bezahlbare Schiff muss im fehlenden Wert mindestens doppelt so stark sein. Entlassen werden die schwächsten Schiffe daheim, nur so viele, wie der Ersatz an Plätzen braucht und bis zum Ziel nötig sind; der andere Wert fällt nicht unter das Flottenziel.
+  - Typecheck grün; game-core 764 Tests (neu `test/aiRebalance.test.ts`, 17), Server 205, Web 302 grün.
+  - Messung (gleiche Parameter): 70 abgerissene Gebäude und 60 entlassene Schiffe über alle 10 Seeds (KI), aktive Spieler 0. Ergebnisse praktisch wie nach Schritt 1: Terraner-KI 162.668, Lumen 86.417, Collective 70.989, Nyxari 53.438, Sylphen 50.046, Korund 48.897, Umbrite 40.739, Chitari 38.427, Pyrarch 25.231, Drakoniden 18.972; aktive Spieler 75–125k, im Schnitt 95.498. Angriffe der Terraner-KI auf Spieler je Imperium 4,9. Verfall (KI) 103 Schiffe.
+  - Bewertung: Beide Schritte greifen selten. Der dynamische Mix hält die Schieflage meist schon über Neubau klein, und die Kapazität ist dank der Docks (20 % frei) kaum voll. Sie wirken als Sicherheitsnetz, ändern das Kräfteverhältnis aber nicht.
 
 ## Offene Punkte
 - Reihenfolge (User, 2026-12-11): Phase 79 vor Phase 78. Schritt 1 ist nur die dynamische Aufteilung Minen/Weltraumhäfen (reicht für die Entscheidung über Phase 78), danach Abriss und Schiffstausch.

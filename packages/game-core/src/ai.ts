@@ -23,6 +23,11 @@ import {
   AI_MIX_FACTOR_MIN,
   AI_MIX_PRICE_SLOPE,
   AI_DEMAND_SMOOTHING_TICKS,
+  AI_DEMOLISH_AFTER_TICKS,
+  AI_DEMOLISH_DEVIATION,
+  AI_DEMOLISH_MAX_SHARE_PER_TURN,
+  AI_SWAP_FREE_CAPACITY_SHARE,
+  AI_SWAP_MIN_GAIN,
   AI_MINE_SHARE_MAX,
   AI_MINE_SHARE_MIN,
   BUILDINGS_PER_QUADRANT,
@@ -367,6 +372,47 @@ export function aiUpdateDemand(state: GameState, id: EmpireId, profile: AiProfil
 }
 
 /**
+ * Reißt bei anhaltender Schieflage überzählige Minen bzw. Raumhäfen ab und baut im selben Zug den anderen Typ
+ * (Phase 79, Grenzen siehe AI_DEMOLISH_*). Zählt dafür in empire.aiImbalanceTicks die Züge in Folge mit
+ * Abweichung über AI_DEMOLISH_DEVIATION in dieselbe Richtung. Nur mit geplantem Bedarf (aiDemand); andere
+ * Einrichtungen (Docks, Spionage, Schutz) reißt die KI nie ab.
+ */
+export function aiDemolish(state: GameState, id: EmpireId, profile: AiProfile): GameState {
+  const e = empireOf(state, id);
+  if (!e.aiDemand) return state;
+  const targets = aiBuildingTargets(e, profile, state.market.referencePrice);
+  const mines = e.buildings.titaniumMine + queuedBuildings(e, 'titaniumMine');
+  const pair = mines + e.buildings.spaceport + queuedBuildings(e, 'spaceport');
+  const targetPair = targets.titaniumMine + targets.spaceport;
+  if (pair <= 0 || targetPair <= 0) return state;
+
+  const deviation = mines / pair - targets.titaniumMine / targetPair;
+  const direction = deviation > AI_DEMOLISH_DEVIATION ? 1 : deviation < -AI_DEMOLISH_DEVIATION ? -1 : 0;
+  const prev = e.aiImbalanceTicks ?? 0;
+  const ticks = direction === 0 ? 0 : Math.sign(prev) === direction ? prev + direction : direction;
+  const s = ticks === prev ? state : updateEmpire(state, id, (x) => ({ ...x, aiImbalanceTicks: ticks }));
+  if (Math.abs(ticks) < AI_DEMOLISH_AFTER_TICKS || getFreeQuadrants(e) > 0) return s;
+
+  const surplusType: BuildingId = direction > 0 ? 'titaniumMine' : 'spaceport';
+  const replacement: BuildingId = direction > 0 ? 'spaceport' : 'titaniumMine';
+  const surplus = floorSafe(e.buildings[surplusType] - targets[surplusType]);
+  const limit = Math.max(1, floorSafe(pair * AI_DEMOLISH_MAX_SHARE_PER_TURN));
+  const unit = getBuildingCost(e, replacement, 1);
+  const credits = spendableAfterResearch(s, e, profile);
+  const titanium = spendableTitanium(e, profile);
+  const byCredits = unit.credits > 0 ? floorSafe(credits / unit.credits) : Number.MAX_SAFE_INTEGER;
+  const byTitanium = unit.titanium > 0 ? floorSafe(titanium / unit.titanium) : Number.MAX_SAFE_INTEGER;
+  const count = Math.min(surplus, limit, byCredits, byTitanium);
+  if (count <= 0) return s;
+
+  const demolish = { type: 'DEMOLISH', empireId: id, building: surplusType, count } as const;
+  if (!validateAction(s, demolish).ok) return s;
+  const demolished = applyAction(s, demolish);
+  const build = { type: 'BUILD', empireId: id, building: replacement, count } as const;
+  return validateAction(demolished, build).ok ? applyAction(demolished, build) : s;
+}
+
+/**
  * Titanium-Vorrat, den die KI anstrebt (Phase 41): AI_TITANIUM_TARGET_PER_QUADRANT je Quadrant, mal
  * (eigener Gleichgewichtspreis / Durchschnittspreis) ^ AI_TARGET_PRICE_ELASTICITY, begrenzt auf
  * AI_TARGET_FACTOR_MIN … AI_TARGET_FACTOR_MAX. Billiges Titanium legt sie auf Vorrat, teures verkauft sie früher.
@@ -686,6 +732,63 @@ export function aiBuildShips(state: GameState, id: EmpireId, profile: AiProfile)
   return s;
 }
 
+/** Kraft eines Schiffs des Typs im Wert stat, mit allen Boni des Imperiums. */
+function shipPower(empire: Empire, shipType: ShipTypeId, stat: 'attack' | 'defense'): number {
+  return stat === 'attack' ? getFleetAttackPower(empire, { [shipType]: 1 }) : SHIPS[shipType].defense * getDefenseMultiplier(empire);
+}
+
+/**
+ * Schiffstausch (Phase 79): Ist die Kapazität fast voll (AI_SWAP_FREE_CAPACITY_SHARE) und liegt Angriff oder
+ * Verteidigung unter dem Flottenziel, entlässt die KI die schwächsten Schiffe daheim (40 % Erstattung) und baut
+ * das stärkste Schiff, das sie ohne die Erstattung sofort bezahlen kann. Bedingungen: Der Ersatz ist im fehlenden
+ * Wert mindestens AI_SWAP_MIN_GAIN-mal so stark; entlassen wird nur, was der Ersatz an Plätzen braucht, und nicht
+ * mehr als bis zum Flottenziel nötig; der andere Wert fällt dabei nicht unter das Flottenziel (bzw. gar nicht,
+ * wenn er schon darunter liegt).
+ */
+export function aiSwapShips(state: GameState, id: EmpireId, profile: AiProfile): GameState {
+  const e = empireOf(state, id);
+  const capacity = getShipCapacity(e);
+  const free = Math.max(0, floorSafe(capacity - getUsedCapacity(e)));
+  if (free >= Math.max(1, capacity * AI_SWAP_FREE_CAPACITY_SHARE)) return state;
+
+  const target = fleetTargetPower(e, profile);
+  const power = { attack: getFleetAttackPower(e, allCombatShips(e)), defense: shipDefensePower(e) };
+  const stat = power.attack < target ? 'attack' : power.defense < target ? 'defense' : null;
+  if (!stat) return state;
+  const other = stat === 'attack' ? 'defense' : 'attack';
+
+  const budget = { credits: spendableAfterResearch(state, e, profile) * profile.shipBudgetShare, titanium: spendableTitanium(e, profile) };
+  const best = combatShipsByStrength(e, stat).find((t) => {
+    const unit = getShipCost(e, t, 1);
+    return unit.credits <= budget.credits && unit.titanium <= budget.titanium;
+  });
+  if (!best) return state;
+  const bestPower = shipPower(e, best, stat);
+  const weak = SHIP_TYPE_IDS.filter(
+    (t) => (e.ships[t] ?? 0) > 0 && SHIPS[t].kind === 'combat' && shipPower(e, t, stat) * AI_SWAP_MIN_GAIN <= bestPower,
+  ).sort((a, b) => shipPower(e, a, stat) - shipPower(e, b, stat) || shipPower(e, a, other) - shipPower(e, b, other))[0];
+  if (!weak) return state;
+
+  const unit = getShipCost(e, best, 1);
+  const byCredits = unit.credits > 0 ? floorSafe(budget.credits / unit.credits) : Number.MAX_SAFE_INTEGER;
+  const byTitanium = unit.titanium > 0 ? floorSafe(budget.titanium / unit.titanium) : Number.MAX_SAFE_INTEGER;
+  // Bis zum Flottenziel: freie Plätze bringen bestPower, jeder Tausch bestPower − Kraft des schwachen Schiffs
+  const gain = bestPower - shipPower(e, weak, stat);
+  const needed = ceilSafe(Math.max(0, target - power[stat] - free * bestPower) / gain);
+  // Der andere Wert darf nicht unter das Flottenziel fallen
+  const otherLoss = shipPower(e, weak, other) - shipPower(e, best, other);
+  const allowed = power[other] - Math.min(power[other], target);
+  const byOther = otherLoss > 0 ? floorSafe(allowed / otherLoss) : Number.MAX_SAFE_INTEGER;
+  const dismiss = Math.min(e.ships[weak] ?? 0, Math.min(byCredits, byTitanium) - free, needed, byOther);
+  if (dismiss <= 0) return state;
+
+  const dismissAction = { type: 'DISMISS_SHIPS', empireId: id, shipType: weak, count: dismiss } as const;
+  if (!validateAction(state, dismissAction).ok) return state;
+  const dismissed = applyAction(state, dismissAction);
+  const build = { type: 'BUILD_SHIPS', empireId: id, shipType: best, count: dismiss + free } as const;
+  return validateAction(dismissed, build).ok ? applyAction(dismissed, build) : state;
+}
+
 function validTargets(state: GameState, id: EmpireId, check: typeof checkCanAttack): EmpireId[] {
   return getSortedEmpireIds(state).filter((t) => t !== id && check(state, id, t).ok);
 }
@@ -855,7 +958,8 @@ export function aiAttack(state: GameState, id: EmpireId, profile: AiProfile): Ga
 // ---------------------------------------------------------------------------
 
 /**
- * Ein vollständiger KI-Zug für ein Imperium. Reihenfolge: Forschung → Ausbau → Handel → Schiffe → Expansion
+ * Ein vollständiger KI-Zug für ein Imperium. Reihenfolge: Bedarfsplanung → Forschung → Abriss → Ausbau → Handel →
+ * Schiffe → Schiffstausch → Expansion
  * → Spionage → Angriff. Forschung kommt zuerst, weil sie nur durch ihre Dauer begrenzt ist (Phase 50); Expansion
  * kommt nach Flotte, damit sie nicht alles aufbraucht.
  */
@@ -864,9 +968,11 @@ export function runAiTurn(state: GameState, id: EmpireId): GameState {
   let s = state;
   s = aiUpdateDemand(s, id, profile);
   s = aiResearch(s, id, profile);
+  s = aiDemolish(s, id, profile);
   s = aiBuild(s, id, profile);
   s = aiTrade(s, id, profile);
   s = aiBuildShips(s, id, profile);
+  s = aiSwapShips(s, id, profile);
   s = aiAnnex(s, id, profile);
   s = aiSpy(s, id, profile);
   s = aiAttack(s, id, profile);

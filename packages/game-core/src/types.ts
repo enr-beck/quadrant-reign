@@ -364,6 +364,11 @@ export interface Empire {
    * Spielern und älteren Spielständen – dann gilt der feste Mix des Profils.
    */
   aiDemand?: Resources;
+  /**
+   * Nur KI (Phase 79): Züge in Folge, in denen der Minenanteil um mehr als AI_DEMOLISH_DEVIATION über (positiv) bzw.
+   * unter (negativ) dem Ziel liegt; Grundlage des Abrisses (aiDemolish).
+   */
+  aiImbalanceTicks?: number;
   /** In diesem Tick bereits verbrauchte Spionageaktionen */
   /** Vorrat an Spionageaktionen (Phase 52, Bruchteile möglich); jede Mission verbraucht eine ganze Aktion */
   spyActions: number;

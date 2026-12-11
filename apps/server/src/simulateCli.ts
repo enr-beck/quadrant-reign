@@ -17,7 +17,9 @@ import {
   aiAnnex,
   aiBuild,
   aiBuildShips,
+  aiDemolish,
   aiResearch,
+  aiSwapShips,
   aiUpdateDemand,
   countShips,
   createInitialState,
@@ -75,18 +77,23 @@ interface RunResult {
   final: GameState;
   /** Verfall über der Kapazität (Phase 77): Ereignisse und verlorene Schiffe je Gruppe */
   decay: Record<Group, { events: number; ships: number }>;
+  /** Abriss und Schiffstausch (Phase 79): abgerissene Gebäude, entlassene Schiffe */
+  rebuild: Record<Group, { demolished: number; dismissed: number }>;
 }
 
 /**
- * Spieler mit Verhalten „aktiv“: Ausbau wie die KI ihrer Rasse (seit Phase 79 mit Minenanteil nach Bedarf), aber ohne
+ * Spieler mit Verhalten „aktiv“: Ausbau wie die KI ihrer Rasse (seit Phase 79 mit Minenanteil nach Bedarf, Abriss und
+ * Schiffstausch), aber ohne
  * Angriff, Spionage und Handel.
  */
 function peacefulTurn(state: GameState, id: EmpireId): GameState {
   const profile = AI_PROFILES[state.empires[id]!.race];
   let s = aiUpdateDemand(state, id, profile);
   s = aiResearch(s, id, profile);
+  s = aiDemolish(s, id, profile);
   s = aiBuild(s, id, profile);
   s = aiBuildShips(s, id, profile);
+  s = aiSwapShips(s, id, profile);
   return aiAnnex(s, id, profile);
 }
 
@@ -109,12 +116,20 @@ export function runSimulation(seed: number, options: SimulationOptions): RunResu
 
   const actions: HostileAction[] = [];
   const decay: Record<Group, { events: number; ships: number }> = { KI: { events: 0, ships: 0 }, passiv: { events: 0, ships: 0 }, aktiv: { events: 0, ships: 0 } };
+  const rebuild: Record<Group, { demolished: number; dismissed: number }> = {
+    KI: { demolished: 0, dismissed: 0 },
+    passiv: { demolished: 0, dismissed: 0 },
+    aktiv: { demolished: 0, dismissed: 0 },
+  };
   let lastEventId = 0;
   const collect = () => {
     const fresh = getHostileActions(s, lastEventId);
     actions.push(...fresh);
     for (const e of s.events) {
-      if (e.id <= lastEventId || e.type !== 'SHIPS_DECAYED') continue;
+      if (e.id <= lastEventId) continue;
+      if (e.type === 'BUILDINGS_DEMOLISHED') rebuild[groupOf[e.empireId]!].demolished += e.count;
+      if (e.type === 'SHIPS_DISMISSED') rebuild[groupOf[e.empireId]!].dismissed += e.count;
+      if (e.type !== 'SHIPS_DECAYED') continue;
       const d = decay[groupOf[e.empireId]!];
       d.events++;
       d.ships += countShips(e.ships);
@@ -130,7 +145,7 @@ export function runSimulation(seed: number, options: SimulationOptions): RunResu
     s = advanceTick(s);
     collect();
   }
-  return { actions, theft, groupOf, raceOf, final: s, decay };
+  return { actions, theft, groupOf, raceOf, final: s, decay, rebuild };
 }
 
 /** Wert von Credits und Titanium in Credits zum aktuellen Durchschnittspreis. */
@@ -256,6 +271,15 @@ export function formatSimulation(runs: readonly RunResult[], options: Simulation
     const events = runs.reduce((sum, r) => sum + r.decay[group].events, 0);
     const ships = runs.reduce((sum, r) => sum + r.decay[group].ships, 0);
     out.push(`  ${group.padEnd(7)} ${String(events).padStart(6)} Ticks   ${String(ships).padStart(7)} Schiffe`);
+  }
+  out.push('');
+
+  // 5c. Abriss und Schiffstausch (Phase 79)
+  out.push('Abriss und Schiffstausch (Summe über alle Seeds): abgerissene Minen/Raumhäfen, entlassene Schiffe');
+  for (const group of GROUPS) {
+    const demolished = runs.reduce((sum, r) => sum + r.rebuild[group].demolished, 0);
+    const dismissed = runs.reduce((sum, r) => sum + r.rebuild[group].dismissed, 0);
+    out.push(`  ${group.padEnd(7)} ${String(demolished).padStart(7)} Gebäude   ${String(dismissed).padStart(7)} Schiffe`);
   }
   out.push('');
 
