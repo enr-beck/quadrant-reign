@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { getEmpireScore, getRankingPoints } from '@quadrant-reign/game-core';
 import { lockFileFor } from '../src/lock';
 import { GameRoom } from '../src/room';
@@ -90,6 +91,37 @@ describe('SeasonStore', () => {
     expect(store.get(r.matchId)).toMatchObject({ endedAt: T0 + 1, archivedAt: T0 + 2 });
     expect(store.standings(r.matchId)).toHaveLength(4);
     expect(store.endedMatchIds()).toEqual([r.matchId]);
+  });
+
+  it('archiviert das Wappen je Imperium (Phase 71)', () => {
+    const store = SeasonStore.open(':memory:');
+    const r = room(1);
+    const snapshot = r.snapshot();
+    store.archive({ snapshot, matchId: r.matchId, now: T0, ended: false, tickSeconds: 60, version: '0.71.0', rawFile: null }, 10);
+    const standings = store.standings(r.matchId);
+    expect(standings).toHaveLength(4);
+    for (const s of standings) expect(s.emblem).toEqual(snapshot.state.empires[s.empireId]!.emblem);
+  });
+
+  it('migriert eine Datenbank mit Schema 1: alte Zeilen ohne Wappen, neues Archivieren mit Wappen (Phase 71)', () => {
+    const file = join(tempDir(), 'seasons.db');
+    const r = room(1);
+    const input = { snapshot: r.snapshot(), matchId: r.matchId, now: T0, ended: false, tickSeconds: 60, version: '0.70.0', rawFile: null };
+    const first = SeasonStore.open(file);
+    first.archive(input, 10);
+    first.close();
+    // Stand vor Phase 71 nachstellen: Spalte entfernen, Schema-Version 1
+    const raw = new DatabaseSync(file);
+    raw.exec('ALTER TABLE standings DROP COLUMN emblem; PRAGMA user_version = 1;');
+    raw.close();
+    const store = SeasonStore.open(file);
+    expect(store.standings(r.matchId).map((s) => s.emblem)).toEqual([null, null, null, null]);
+    store.archive({ ...input, now: T0 + 1 }, 10);
+    expect(store.standings(r.matchId).every((s) => s.emblem !== null)).toBe(true);
+    store.close();
+    const check = new DatabaseSync(file);
+    expect((check.prepare('PRAGMA user_version').get() as { user_version: number }).user_version).toBe(2);
+    check.close();
   });
 
   it('schreibt Messpunkte nur einmal je Tick und Imperium', () => {

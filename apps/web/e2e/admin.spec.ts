@@ -281,6 +281,10 @@ test('Admin: Seasons – laufende Partie, Zwischenstand archivieren, Rangliste u
   await page.screenshot({ path: 'e2e-screenshots/admin-seasons.png', fullPage: true });
   await list.locator('tbody tr').first().getByRole('link').click();
   await expect(page.locator('table.season-standings')).toBeVisible();
+  // Phase 71: das Archiv speichert das Wappen jedes Imperiums
+  const archivedRows = page.locator('table.season-standings tbody tr');
+  await expect(archivedRows.filter({ hasText: 'Seasonleitung' }).locator('svg.emblem')).toBeVisible();
+  expect(await page.locator('table.season-standings svg.emblem').count()).toBe(await archivedRows.count());
 });
 
 test('Admin: Chat-Meldung ansehen und als erledigt markieren', async ({ browser }) => {

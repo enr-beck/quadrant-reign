@@ -4,6 +4,16 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.71.0] - 2026-12-11
+
+### Added
+- **Emblems in the season archive** (phase 71). The final ranking (`standings` in the season database) now stores each empire's emblem as JSON in a new column `emblem`. Season database schema version 1 → 2 (`ALTER TABLE standings ADD COLUMN emblem`); rows archived before stay without an emblem (`null`); archiving the running game again (`npm run season -- archive` or the admin button) rewrites its ranking with emblems. Stored values are checked with `parseEmblem`/`isValidEmblem` when read, invalid ones become `null`.
+- **Protocol**: `SeasonStanding` gains `emblem: Emblem | null`. `PROTOCOL_VERSION` unchanged (additional field in an admin-only reply).
+- **Admin view "Seasons"**: the ranking shows the emblem in front of the empire name.
+
+### Changed
+- **Server monitor** (`.github/workflows/monitor.yml`): runs at minutes 7, 22, 37 and 52 instead of every full quarter hour. GitHub schedules are best effort and runs at busy times were mostly dropped (only one scheduled run in the first 13 hours).
+
 ## [0.70.0] - 2026-12-11
 
 ### Added

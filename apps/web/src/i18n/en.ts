@@ -1526,6 +1526,12 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.71.0': {
+        title: 'Emblems in the season archive',
+        items: [
+          added('The final ranking of a season now also keeps every empire\'s emblem. For game admins it appears in front of the name in the season view.'),
+        ],
+      },
       '0.70.0': {
         title: 'Seasons in the admin area',
         items: [

@@ -143,6 +143,8 @@ export interface SeasonStanding {
   empireId: EmpireId;
   name: string;
   race: string;
+  /** Wappen (Phase 71); null bei Ranglisten, die vor Phase 71 archiviert wurden */
+  emblem: Emblem | null;
   isAI: boolean;
   quadrants: number;
   quadrantPoints: number;

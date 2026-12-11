@@ -4,11 +4,13 @@
 # The address comes from the repository variable VITE_GAME_SERVER_URL (wss://… becomes https://…/health).
 # Manual run: gh workflow run monitor.yml
 # Note: GitHub disables scheduled workflows after 60 days without repository activity; re-enable under Actions.
+# Schedules are best effort: runs at busy times (full hour, quarter hours) are often delayed or dropped,
+# so the monitor runs at off-peak minutes (Phase 71).
 name: Server monitor
 
 on:
   schedule:
-    - cron: '*/15 * * * *'
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
 
 permissions:

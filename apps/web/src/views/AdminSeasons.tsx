@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { SeasonRaceSummary, SeasonSeries, SeasonStanding, SeasonSummary } from '@quadrant-reign/game-core';
+import { Emblem } from '../components/Emblem';
 import { LineChart } from '../components/LineChart';
 import { Panel } from '../components/ui';
 import type { AdminApi } from '../game/useGame';
@@ -288,7 +289,9 @@ function StandingsTable({ standings }: { standings: readonly SeasonStanding[] })
             <td className="num" data-label={t.rank}>
               {fmt(s.rank)}
             </td>
-            <td data-label={t.name}>{s.name}</td>
+            <td data-label={t.name}>
+              {s.emblem && <Emblem emblem={s.emblem} size={20} />} {s.name}
+            </td>
             <td data-label={t.race}>{raceName(m, s.race)}</td>
             <td data-label={t.kind}>{s.isAI ? t.ai : t.human}</td>
             <td className="num" data-label={t.points}>

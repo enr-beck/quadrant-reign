@@ -605,7 +605,10 @@ describe('Ansichten rendern ohne Fehler', () => {
         matchId: season.matchId,
         live: false,
         season,
-        standings: [{ rank: 1, points: 900, empireId: 'empire-01', name: 'Alpha', race: 'terran', isAI: false, quadrants: 700, quadrantPoints: 500, buildingPoints: 300, shipPoints: 100, researchLevels: 12 }],
+        standings: [
+          { rank: 1, points: 900, empireId: 'empire-01', name: 'Alpha', race: 'terran', emblem: { shape: 0, pattern: 0, symbol: 0, colors: [0, 1, 2] }, isAI: false, quadrants: 700, quadrantPoints: 500, buildingPoints: 300, shipPoints: 100, researchLevels: 12 },
+          { rank: 2, points: 800, empireId: 'empire-02', name: 'Beta', race: 'terran', emblem: null, isAI: true, quadrants: 600, quadrantPoints: 400, buildingPoints: 300, shipPoints: 100, researchLevels: 10 },
+        ],
         races: [{ race: 'terran', isAI: false, count: 1, avgRank: 1, bestRank: 1, avgPoints: 900, avgQuadrantPoints: 500, avgBuildingPoints: 300, avgShipPoints: 100, attacksWon: 4, attacksLost: 1, defensesWon: 2, defensesLost: 0 }],
         series: [{ empireId: 'empire-01', name: 'Alpha', samples: [{ tick: 100, points: 50, rank: 3 }, { tick: 200, points: 120, rank: 2 }, { tick: 250, points: 900, rank: 1 }] }],
       },
@@ -632,6 +635,9 @@ describe('Ansichten rendern ohne Fehler', () => {
     expect(detail).toContain('4 / 1');
     expect(detail).toContain('Terraner');
     expect(detail).toContain('Alpha: 3 Messpunkte');
+    // Phase 71: Wappen vor dem Namen, ältere Zeilen ohne Wappen nur mit Namen
+    expect(detail.match(/class="emblem"/g)).toHaveLength(1);
+    expect(detail).toContain('Beta');
     expect(detail).toContain('href="#admin/seasons"');
 
     // andere Season als die geladene: Ladehinweis; ohne Archiv: Hinweis und kein Knopf

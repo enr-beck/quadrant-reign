@@ -43,6 +43,7 @@ function toSeasonStanding(s: Standing): SeasonStanding {
     empireId: s.empireId,
     name: s.name,
     race: s.race,
+    emblem: s.emblem,
     isAI: s.isAI,
     quadrants: s.quadrants,
     quadrantPoints: s.quadrantPoints,

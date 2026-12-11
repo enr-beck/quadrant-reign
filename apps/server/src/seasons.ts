@@ -10,7 +10,10 @@ import {
   getEmpireScoreParts,
   getEmpireSamples,
   getRanking,
+  isValidEmblem,
+  parseEmblem,
   toPublicEmpire,
+  type Emblem,
   type EmpireId,
   type EmpireSample,
   type PublicEmpire,
@@ -18,7 +21,8 @@ import {
 } from '@quadrant-reign/game-core';
 import type { RoomSnapshot } from './room';
 
-const SCHEMA_VERSION = 1;
+/** 1 = Phase 69, 2 = Phase 71 (Wappen in standings) */
+const SCHEMA_VERSION = 2;
 
 export interface SeasonInfo {
   matchId: string;
@@ -41,6 +45,8 @@ export interface Standing {
   empireId: EmpireId;
   name: string;
   race: string;
+  /** Wappen (Phase 71); null bei Ranglisten, die vor Phase 71 archiviert wurden */
+  emblem: Emblem | null;
   isAI: boolean;
   accountId: number | null;
   quadrants: number;
@@ -123,6 +129,7 @@ export function standingsFrom(snapshot: RoomSnapshot): Standing[] {
       empireId: empire.id,
       name: empire.name,
       race: empire.race,
+      emblem: empire.emblem ?? null,
       isAI: empire.isAI,
       accountId: accounts.get(empire.id) ?? null,
       quadrants: empire.quadrants,
@@ -191,6 +198,17 @@ function parseNumbers(json: string): Record<string, number> {
   }
 }
 
+/** Wappen aus der Spalte `emblem`; null bei fehlendem oder ungültigem Wert. */
+function readEmblem(json: unknown): Emblem | null {
+  if (typeof json !== 'string') return null;
+  try {
+    const emblem = parseEmblem(JSON.parse(json));
+    return emblem && isValidEmblem(emblem) ? emblem : null;
+  } catch {
+    return null;
+  }
+}
+
 export class SeasonStore {
   private constructor(private readonly db: DatabaseSync) {
     const version = (db.prepare('PRAGMA user_version').get() as { user_version: number }).user_version;
@@ -238,7 +256,13 @@ export class SeasonStore {
           titanium INTEGER NOT NULL,
           PRIMARY KEY (match_id, empire_id, tick)
         );
-        PRAGMA user_version = ${SCHEMA_VERSION};
+        PRAGMA user_version = 1;
+      `);
+    }
+    if (version < 2) {
+      db.exec(`
+        ALTER TABLE standings ADD COLUMN emblem TEXT;
+        PRAGMA user_version = 2;
       `);
     }
   }
@@ -298,12 +322,13 @@ export class SeasonStore {
       this.db.prepare('DELETE FROM standings WHERE match_id = ?').run(matchId);
       const insert = this.db.prepare(
         `INSERT INTO standings (match_id, empire_id, rank, points, name, race, is_ai, account_id, quadrants, quadrant_points,
-           building_points, ship_points, research_levels, research, stats) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+           building_points, ship_points, research_levels, research, stats, emblem) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       );
       for (const s of standings) {
         insert.run(
           matchId, s.empireId, s.rank, s.points, s.name, s.race, s.isAI ? 1 : 0, s.accountId, s.quadrants, s.quadrantPoints,
           s.buildingPoints, s.shipPoints, s.researchLevels, JSON.stringify(s.research), JSON.stringify(s.stats),
+          s.emblem ? JSON.stringify(s.emblem) : null,
         );
       }
     });
@@ -333,6 +358,7 @@ export class SeasonStore {
       empireId: String(r.empire_id),
       name: String(r.name),
       race: String(r.race),
+      emblem: readEmblem(r.emblem),
       isAI: Number(r.is_ai) === 1,
       accountId: r.account_id === null ? null : Number(r.account_id),
       quadrants: Number(r.quadrants),

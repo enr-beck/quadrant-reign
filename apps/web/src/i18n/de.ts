@@ -1572,6 +1572,12 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.71.0': {
+        title: 'Wappen im Season-Archiv',
+        items: [
+          added('Die Abschlussrangliste einer Season speichert jetzt auch das Wappen jedes Imperiums. Für die Spielleitung erscheint es in der Season-Ansicht vor dem Namen.'),
+        ],
+      },
       '0.70.0': {
         title: 'Seasons im Admin-Bereich',
         items: [

@@ -146,6 +146,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 | 68 | KI-Rücklage ✅ (abgeschlossen 2026-12-11, Version 0.68.0) | [phase-68-ai-reserve.md](phase-68-ai-reserve.md) |
 | 69 | Season-Archiv ✅ (abgeschlossen 2026-12-11, Version 0.69.0) | [phase-69-season-archive.md](phase-69-season-archive.md) |
 | 70 | Season-Tab in der Admin-Ansicht ✅ (abgeschlossen 2026-12-11, Version 0.70.0) | [phase-70-admin-seasons.md](phase-70-admin-seasons.md) |
+| 71 | Wappen im Season-Archiv ✅ (abgeschlossen 2026-12-11, Version 0.71.0) | [phase-71-season-emblems.md](phase-71-season-emblems.md) |
 
 Laufende bzw. neue Phasen: Zeile in dieser Tabelle ergänzen (Status in der Phasen-Datei pflegen).
 
