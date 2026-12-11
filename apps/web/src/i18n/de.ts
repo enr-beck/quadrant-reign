@@ -1583,6 +1583,12 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.74.0': {
+        title: 'KI klärt auch starke Imperien auf',
+        items: [
+          changed('Die KI wählt ihre Aufklärungsziele nicht mehr nach der kleinsten Punktzahl, sondern nach dem ältesten eigenen Bericht. Starke Imperien bleiben so nicht mehr unbeobachtet und werden auch von der KI angegriffen; das Feld der KI-Imperien wird ausgeglichener.'),
+        ],
+      },
       '0.73.0': {
         title: 'Neue Season',
         items: [

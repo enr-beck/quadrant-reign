@@ -66,4 +66,21 @@ describe('Simulation der KI-Aggressivität', () => {
     runSimulateCommand(['--ticks', '120', '--seeds', '1', '--ai', '3', '--players', '1', '--theft', '40'], (l) => out.push(l), () => {});
     expect(out.join('\n')).toMatch(/Raub-Auswertung[\s\S]*passiv +Vorrat/);
   });
+
+  it('diagnostiziert auf Wunsch Verteidigung und Aufklärungslage je KI-Rasse als Ziel (Phase 80)', () => {
+    const options = { ...DEFAULT_SIMULATION, ticks: 120, ai: 3, players: 0, diagnose: 40 };
+    const run = runSimulation(1, options);
+    // Stichproben bei Tick 40 und 80: je KI-Ziel eine Verteidigung je Quadrant
+    const defense = Object.values(run.diagnose.defensePerQuadrant).flat();
+    expect(defense).toHaveLength(2 * 3);
+    expect(defense.every((v) => v >= 0)).toBe(true);
+    for (const race of Object.keys(run.diagnose.pairs)) {
+      expect(run.diagnose.withIntel[race] ?? 0).toBeLessThanOrEqual(run.diagnose.pairs[race]!);
+      expect(run.diagnose.ratioReal[race]).toHaveLength(run.diagnose.pairs[race]!);
+    }
+    expect(runSimulation(1, { ...options, diagnose: 0 }).diagnose.pairs).toEqual({});
+    const out: string[] = [];
+    runSimulateCommand(['--ticks', '120', '--seeds', '1', '--ai', '3', '--players', '0', '--diagnose', '40'], (l) => out.push(l), () => {});
+    expect(out.join('\n')).toMatch(/Diagnose je KI-Rasse als Ziel[\s\S]*terran +\d/);
+  });
 });

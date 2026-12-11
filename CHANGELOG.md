@@ -4,6 +4,20 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.74.0] - 2026-12-11
+
+Phase 80: the Terran AI outlier. Measured first (10 seeds × 1200 ticks, `--players 10`): the Terran AI had 162,668 points, 1.88× the second-strongest AI race (Lumen 86,417), mainly because other AIs almost never scouted it and therefore never attacked it. Protocol version unchanged.
+
+### Changed
+- AI reconnaissance target choice (`chooseSpyTarget` with mission `recon`): among allowed targets without a usable own report, the AI now scouts the target it has never scouted first, then the one with the oldest own report (ties: smaller empire ID). Before, it picked the smallest public score first, so the leading empire was practically never scouted (3 % of AI attackers had a usable report on the Terran AI, 9–60 % on other races) and thus practically never attacked (2 attacks suffered per empire, others 12–181).
+- Effect in the simulation: all races are scouted about equally (14–19 % of attackers with a usable report); the Terran AI is attacked about 5× as often and ends at 150,788 points (1.84× Lumen 81,930). The field evens out: Drakonid AI 19k → 46k, Chitari 38k → 70k, Pyrarch 25k → 52k; average AI score 59.6k → 65.5k. Players are unaffected (attacks on active players 87 vs 84 before).
+
+### Added
+- `npm run simulate -- --diagnose N`: per AI race as target, sampled every N ticks: defense per quadrant, share of AI attackers with a usable report, attack power ÷ estimated and ÷ real defense (median), share ≥ 1.15, and recon missions per empire with success rate.
+
+### Notes
+- Not changed: the Terran research plan (no effect, 168k with the default plan) and `annexBudgetShare` of the Terran AI (0.5 → 1.79×, 0.2 → 1.92×: money not spent on annexation goes into ships, which also count as points). The 1.3× target is not reached; further levers are in the backlog.
+
 ## [0.73.0] - 2026-12-11
 
 Small server release after the 0.72.0 season reset. Protocol version unchanged.

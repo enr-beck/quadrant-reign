@@ -542,17 +542,21 @@ describe('Gezielte KI-Spionage', () => {
   const withStock = (s: GameState, id: string, credits: number) =>
     updateEmpire(s, id, (e) => ({ ...e, resources: { credits, titanium: 0 } }));
 
-  it('Aufklärung: Ziele ohne brauchbaren Bericht, die kleinste öffentliche Punktzahl zuerst', () => {
+  it('Aufklärung: Ziele ohne brauchbaren Bericht, nie aufgeklärte zuerst, dann der älteste Bericht (Phase 80)', () => {
+    // B ist mit Abstand am stärksten (höchste Punktzahl) und wird trotzdem nicht übergangen
     let s = withShips(spyGame(), B, { terranEscortFrigate: 400 });
     s = withShips(s, C, { terranEscortFrigate: 5 });
     s = withShips(s, D, { terranEscortFrigate: 1 });
+    // nie aufgeklärt: bei Gleichstand die kleinere ID, unabhängig von der Punktzahl
+    expect(chooseSpyTarget(s, A, profile, 'recon')).toBe(B);
+    // B frisch, C und D veraltet: der ältere Bericht zuerst
+    s = withKnownIntel(s, A, [B]);
+    s = withKnownIntel(s, A, [C], s.tick - AI_INTEL_MAX_AGE_TICKS - 5);
+    s = withKnownIntel(s, A, [D], s.tick - AI_INTEL_MAX_AGE_TICKS - 20);
     expect(chooseSpyTarget(s, A, profile, 'recon')).toBe(D);
-    // D ist frisch aufgeklärt: das nächstkleinere Ziel
+    // D frisch: C ist dran
     s = withKnownIntel(s, A, [D]);
     expect(chooseSpyTarget(s, A, profile, 'recon')).toBe(C);
-    // ein veralteter Bericht zählt nicht
-    s = withKnownIntel(s, A, [D], s.tick - AI_INTEL_MAX_AGE_TICKS - 1);
-    expect(chooseSpyTarget(s, A, profile, 'recon')).toBe(D);
     // alle frisch aufgeklärt: keine Aufklärung
     expect(chooseSpyTarget(withKnownIntel(s, A), A, profile, 'recon')).toBeNull();
     // ohne Angriffsflotte keine Aufklärung

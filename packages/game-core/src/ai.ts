@@ -855,10 +855,14 @@ export function chooseSpyTarget(state: GameState, id: EmpireId, profile: AiProfi
     }
   };
   if (mission === 'recon') {
-    // Aufklären lohnt nur mit Angriffsflotte; Ziele ohne brauchbaren Bericht, die kleinste Punktzahl zuerst
+    // Aufklären lohnt nur mit Angriffsflotte; Ziele ohne brauchbaren Bericht, das am längsten nicht aufgeklärte
+    // zuerst (nie aufgeklärt vor allen anderen). Seit Phase 80 unabhängig von der Punktzahl: vorher kam der
+    // Spitzenreiter als größtes Ziel praktisch nie dran und wurde deshalb auch nie angegriffen.
     if (getFleetAttackPower(e, chooseAttackFleet(e)) <= 0) return null;
     for (const t of candidates) {
-      if (!aiFreshIntel(state, e, t)) consider(t, 1 / (1 + getEmpireScore(empireOf(state, t))), 0);
+      if (aiFreshIntel(state, e, t)) continue;
+      const last = e.knownIntel[t];
+      consider(t, last ? state.tick - last.tick : Number.POSITIVE_INFINITY, 0);
     }
   } else if (mission === 'theft') {
     for (const t of candidates) {

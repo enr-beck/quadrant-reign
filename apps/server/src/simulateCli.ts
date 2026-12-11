@@ -8,6 +8,9 @@
  *   npm run simulate -- --theft 50          zusätzlich Raub-Auswertung (Phase 68), Stichprobe alle 50 Ticks:
  *                                           ungeschützter Vorrat in Ticks Einkommen und Beute je Raub (KI-Dieb → Ziel)
  *                                           in Ticks Einkommen des Diebs, je Zielgruppe (Median und 90. Perzentil)
+ *   npm run simulate -- --diagnose 100      zusätzlich Diagnose je KI-Rasse als Ziel (Phase 80), Stichprobe alle 100 Ticks:
+ *                                           Verteidigung je Quadrant, Anteil der KI-Angreifer mit brauchbarem Bericht,
+ *                                           Angriffskraft ÷ geschätzte bzw. echte Verteidigung (Median), Aufklärung
  *   npm run simulate -- --jobs 4            Seeds parallel in so vielen Worker-Threads (Standard 0 = automatisch:
  *                                           je Seed einer, höchstens Prozessorkerne − 1; 1 = nacheinander). Ergebnisse
  *                                           sind unabhängig davon gleich.
@@ -20,6 +23,12 @@ import {
   advanceTick,
   AI_PROFILES,
   aiAnnex,
+  aiEstimatedDefense,
+  aiFreshIntel,
+  checkCanAttack,
+  chooseAttackFleet,
+  getDefensePower,
+  getFleetAttackPower,
   aiBuild,
   aiBuildShips,
   aiDemolish,
@@ -56,11 +65,13 @@ export interface SimulationOptions {
   bucket: number;
   /** Raub-Auswertung: Stichprobe alle so viele Ticks (0 = aus) */
   theft: number;
+  /** Diagnose je KI-Rasse als Ziel (Phase 80): Stichprobe alle so viele Ticks (0 = aus) */
+  diagnose: number;
   /** Worker-Threads für die Seeds (0 = automatisch, 1 = nacheinander); nur auf der Kommandozeile */
   jobs: number;
 }
 
-export const DEFAULT_SIMULATION: SimulationOptions = { ticks: 600, seeds: 5, ai: 20, players: 2, bucket: 100, theft: 0, jobs: 0 };
+export const DEFAULT_SIMULATION: SimulationOptions = { ticks: 600, seeds: 5, ai: 20, players: 2, bucket: 100, theft: 0, diagnose: 0, jobs: 0 };
 
 type Group = 'KI' | 'passiv' | 'aktiv';
 const GROUPS: readonly Group[] = ['KI', 'passiv', 'aktiv'];
@@ -76,7 +87,20 @@ export interface TheftSamples {
   bunkered: Record<Group, number[]>;
 }
 
+/**
+ * Diagnose-Stichproben je Rasse des Ziels (nur KI-Ziele, Phase 80). Paare = KI-Angreifer mit Angriffsflotte × erlaubtes
+ * KI-Ziel; Verhältnisse sind Angriffskraft der Angriffsflotte ÷ Verteidigung (geschätzt laut Bericht bzw. echt).
+ */
+export interface DiagnoseSamples {
+  defensePerQuadrant: Record<string, number[]>;
+  pairs: Record<string, number>;
+  withIntel: Record<string, number>;
+  ratioEstimated: Record<string, number[]>;
+  ratioReal: Record<string, number[]>;
+}
+
 interface RunResult {
+  diagnose: DiagnoseSamples;
   actions: HostileAction[];
   theft: TheftSamples;
   groupOf: Record<EmpireId, Group>;
@@ -144,7 +168,9 @@ export function runSimulation(seed: number, options: SimulationOptions): RunResu
     lastEventId = s.events.reduce((max, e) => Math.max(max, e.id), lastEventId);
   };
   const theft: TheftSamples = { stock: { KI: [], passiv: [], aktiv: [] }, gain: { KI: [], passiv: [], aktiv: [] }, bunkered: { KI: [], passiv: [], aktiv: [] } };
+  const diagnose: DiagnoseSamples = { defensePerQuadrant: {}, pairs: {}, withIntel: {}, ratioEstimated: {}, ratioReal: {} };
   for (let t = 0; t < options.ticks; t++) {
+    if (options.diagnose > 0 && t > 0 && t % options.diagnose === 0) sampleDiagnose(s, ids, groupOf, diagnose);
     if (options.theft > 0 && t > 0 && t % options.theft === 0) sampleTheft(s, ids, groupOf, theft);
     s = runAiTurns(s);
     for (const id of ids) if (groupOf[id] === 'aktiv') s = peacefulTurn(s, id);
@@ -152,7 +178,7 @@ export function runSimulation(seed: number, options: SimulationOptions): RunResu
     s = advanceTick(s);
     collect();
   }
-  return { actions, theft, groupOf, raceOf, final: s, decay, rebuild };
+  return { actions, theft, diagnose, groupOf, raceOf, final: s, decay, rebuild };
 }
 
 /** Wert von Credits und Titanium in Credits zum aktuellen Durchschnittspreis. */
@@ -172,6 +198,25 @@ function sampleTheft(state: GameState, ids: readonly EmpireId[], groupOf: Record
       if (thief.id === id) continue;
       const spies = thief.ships[getSpyShipType(thief.race)] ?? 0;
       out.gain[group].push(valueOf(state, getTheftAmount(thief, target, spies)) / incomeOf(state, thief));
+    }
+  }
+}
+
+/** Eine Diagnose-Stichprobe (Phase 80): Verteidigung der KI-Ziele und was KI-Angreifer über sie wissen. */
+function sampleDiagnose(state: GameState, ids: readonly EmpireId[], groupOf: Record<EmpireId, Group>, out: DiagnoseSamples): void {
+  const push = (map: Record<string, number[]>, race: string, value: number) => (map[race] ??= []).push(value);
+  const ais = ids.filter((id) => groupOf[id] === 'KI').map((id) => state.empires[id]!);
+  for (const target of ais) push(out.defensePerQuadrant, target.race, getDefensePower(target) / Math.max(1, target.quadrants));
+  for (const attacker of ais) {
+    const power = getFleetAttackPower(attacker, chooseAttackFleet(attacker));
+    if (power <= 0) continue;
+    for (const target of ais) {
+      if (target.id === attacker.id || !checkCanAttack(state, attacker.id, target.id).ok) continue;
+      out.pairs[target.race] = (out.pairs[target.race] ?? 0) + 1;
+      push(out.ratioReal, target.race, power / Math.max(1, getDefensePower(target)));
+      if (!aiFreshIntel(state, attacker, target.id)) continue;
+      out.withIntel[target.race] = (out.withIntel[target.race] ?? 0) + 1;
+      push(out.ratioEstimated, target.race, power / Math.max(1, aiEstimatedDefense(state, attacker, target.id) ?? 0));
     }
   }
 }
@@ -313,7 +358,29 @@ export function formatSimulation(runs: readonly RunResult[], options: Simulation
     raceTable('aktiv', 'Je Rasse der aktiven Spieler');
   }
 
-  // 7. Raub-Auswertung (Phase 68)
+  // 7. Diagnose je KI-Rasse als Ziel (Phase 80)
+  if (options.diagnose > 0) {
+    out.push('');
+    out.push(`Diagnose je KI-Rasse als Ziel (Stichprobe alle ${options.diagnose} Ticks, Median über Stichproben und Seeds):`);
+    out.push('  V/Q = Verteidigung je Quadrant; Bericht = Anteil der KI-Angreifer (mit Flotte, Ziel erlaubt) mit brauchbarem Bericht;');
+    out.push('  A/V geschätzt bzw. echt = Angriffskraft der Angriffsflotte ÷ Verteidigung (Angriff ab attackMargin); Aufklärung = Missionen je Imperium (Erfolg)');
+    out.push(`  ${''.padEnd(11)} ${'V/Q'.padStart(7)} ${'Bericht'.padStart(8)} ${'A/V geschätzt'.padStart(14)} ${'A/V echt'.padStart(9)} ${'≥ 1,15 echt'.padStart(12)}   Aufklärung`);
+    for (const race of RACE_IDS) {
+      const all = (key: 'defensePerQuadrant' | 'ratioEstimated' | 'ratioReal') => runs.flatMap((r) => r.diagnose[key][race] ?? []);
+      const sum = (key: 'pairs' | 'withIntel') => runs.reduce((n, r) => n + (r.diagnose[key][race] ?? 0), 0);
+      const count = runs.reduce((n, r) => n + Object.keys(r.groupOf).filter((id) => r.groupOf[id] === 'KI' && r.raceOf[id] === race).length, 0);
+      if (count === 0) continue;
+      const real = all('ratioReal');
+      const recon = runs.flatMap((r) => r.actions.filter((a) => a.kind === 'recon' && r.groupOf[a.targetId] === 'KI' && r.raceOf[a.targetId] === race));
+      out.push(
+        `  ${race.padEnd(11)} ${num(percentile(all('defensePerQuadrant'), 0.5)).padStart(7)} ${pct(sum('withIntel'), sum('pairs')).padStart(8)} ` +
+          `${num(percentile(all('ratioEstimated'), 0.5), 2).padStart(14)} ${num(percentile(real, 0.5), 2).padStart(9)} ` +
+          `${pct(real.filter((v) => v >= 1.15).length, real.length).padStart(12)}   ${num(recon.length / count).padStart(6)} (${pct(recon.filter((a) => a.success).length, recon.length)})`,
+      );
+    }
+  }
+
+  // 8. Raub-Auswertung (Phase 68)
   if (options.theft > 0) {
     out.push('');
     out.push(`Raub-Auswertung (Stichprobe alle ${options.theft} Ticks): Median / 90. Perzentil`);
@@ -328,7 +395,7 @@ export function formatSimulation(runs: readonly RunResult[], options: Simulation
   return out;
 }
 
-const USAGE = 'Aufruf: npm run simulate [-- --ticks N --seeds N --ai N --players N --bucket N --theft N --jobs N]';
+const USAGE = 'Aufruf: npm run simulate [-- --ticks N --seeds N --ai N --players N --bucket N --theft N --diagnose N --jobs N]';
 
 export function parseSimulationArgs(args: readonly string[]): SimulationOptions | null {
   const options = { ...DEFAULT_SIMULATION };
