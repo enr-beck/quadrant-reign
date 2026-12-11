@@ -10,6 +10,12 @@ export const news: Messages['news'] = {
   latest: 'current',
   kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
   entries: {
+    '0.77.0': {
+      title: 'AI expands faster',
+      items: [
+        changed('AI empires now buy quadrants much faster as long as the empires that could attack them look weak by score per quadrant (at most 1.25 times their own). Then an AI grows by up to 20 % instead of 10 % per turn, buys more once fewer than 40 % instead of 20 % of its quadrants are free, and only needs a quarter instead of half of its target fleet. Arming up strongly slows down AI expansion within your reach.'),
+      ],
+    },
     '0.76.1': {
       title: 'Galaxy: fleets and chosen target first',
       items: [

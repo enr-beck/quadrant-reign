@@ -9,6 +9,10 @@ import {
   AI_ANNEX_FREE_SHARE,
   AI_ANNEX_MAX_GROWTH_PER_TURN,
   AI_ANNEX_MIN_FLEET_SHARE,
+  AI_RUSH_ANNEX_FREE_SHARE,
+  AI_RUSH_ANNEX_MAX_GROWTH_PER_TURN,
+  AI_RUSH_ANNEX_MIN_FLEET_SHARE,
+  AI_RUSH_MAX_RIVAL_SCORE_RATIO,
   AI_ATTACK_FLEET_SHARE,
   AI_MARKET_BARGAIN_FACTOR,
   AI_MARKET_BUDGET_SHARE,
@@ -210,8 +214,8 @@ function fleetTargetPower(empire: Empire, profile: AiProfile): number {
  * Hat die Flotte (inkl. Schiffe im Bau) den Anteil AI_ANNEX_MIN_FLEET_SHARE des Flottenziels erreicht, bei Angriff
  * und Verteidigung? Erst dann annektiert die KI (Phase 72), damit sie nicht schneller wächst, als sie rüstet.
  */
-export function aiFleetReadyForAnnex(empire: Empire, profile: AiProfile): boolean {
-  const required = fleetTargetPower(empire, profile) * AI_ANNEX_MIN_FLEET_SHARE;
+export function aiFleetReadyForAnnex(empire: Empire, profile: AiProfile, minShare: number = AI_ANNEX_MIN_FLEET_SHARE): boolean {
+  const required = fleetTargetPower(empire, profile) * minShare;
   return getFleetAttackPower(empire, allCombatShips(empire)) >= required && shipDefensePower(empire) >= required;
 }
 
@@ -519,20 +523,41 @@ export function aiBuild(state: GameState, id: EmpireId, profile: AiProfile): Gam
   return s;
 }
 
+/** Punkte je Quadrant (öffentliche Werte; 0 ohne Quadranten). */
+function scorePerQuadrant(empire: Empire): number {
+  return empire.quadrants > 0 ? getEmpireScore(empire) / empire.quadrants : 0;
+}
+
+/**
+ * Expansionsschub (Phase 82): Wirken alle Imperien, die die KI angreifen dürfen, bei den Punkten je Quadrant schwach
+ * (höchstens AI_RUSH_MAX_RIVAL_SCORE_RATIO × die eigenen)? Darf sie niemand angreifen, gilt das ebenfalls.
+ */
+export function aiExpansionRush(state: GameState, id: EmpireId): boolean {
+  const own = scorePerQuadrant(empireOf(state, id));
+  for (const other of getSortedEmpireIds(state)) {
+    if (other === id || !checkCanAttack(state, other, id).ok) continue;
+    if (scorePerQuadrant(empireOf(state, other)) > own * AI_RUSH_MAX_RIVAL_SCORE_RATIO) return false;
+  }
+  return true;
+}
+
 /**
  * Annektiert neue Quadranten, sobald kaum noch freie übrig sind – auch während noch gebaut wird.
  * Laufende Käufe zählen als frei, damit die KI während der Wartezeit nicht immer weiter kauft.
  * Ausgegeben wird höchstens annexBudgetShare der verfügbaren Credits, und pro Zug wächst das
  * Imperium um höchstens AI_ANNEX_MAX_GROWTH_PER_TURN. Spart die KI gerade auf eine Forschung,
- * bleiben deren Kosten unangetastet (spendableAfterResearch).
+ * bleiben deren Kosten unangetastet (spendableAfterResearch). Im Expansionsschub (aiExpansionRush) gelten die
+ * großzügigeren AI_RUSH_ANNEX_*-Werte.
  */
-export function aiAnnex(state: GameState, id: EmpireId, profile: AiProfile): GameState {
+export function aiAnnex(state: GameState, id: EmpireId, profile: AiProfile, rush: boolean = aiExpansionRush(state, id)): GameState {
   const e = empireOf(state, id);
   const pending = getPendingQuadrants(e);
-  if (getFreeQuadrants(e) + pending >= (e.quadrants + pending) * AI_ANNEX_FREE_SHARE) return state;
-  if (!aiFleetReadyForAnnex(e, profile)) return state;
+  const freeShare = rush ? AI_RUSH_ANNEX_FREE_SHARE : AI_ANNEX_FREE_SHARE;
+  if (getFreeQuadrants(e) + pending >= (e.quadrants + pending) * freeShare) return state;
+  if (!aiFleetReadyForAnnex(e, profile, rush ? AI_RUSH_ANNEX_MIN_FLEET_SHARE : AI_ANNEX_MIN_FLEET_SHARE)) return state;
   const action = { type: 'ANNEX_QUADRANTS', empireId: id, count: 1 } as const;
-  const limit = Math.max(1, floorSafe(e.quadrants * AI_ANNEX_MAX_GROWTH_PER_TURN));
+  const growth = rush ? AI_RUSH_ANNEX_MAX_GROWTH_PER_TURN : AI_ANNEX_MAX_GROWTH_PER_TURN;
+  const limit = Math.max(1, floorSafe(e.quadrants * growth));
   const budget = { credits: spendableAfterResearch(state, e, profile) * profile.annexBudgetShare, titanium: 0 };
   const count = affordableCount(state, action, limit, budget, (n) => ({ credits: getAnnexCost(e, n), titanium: 0 }));
   return count > 0 ? applyAction(state, { ...action, count }) : state;

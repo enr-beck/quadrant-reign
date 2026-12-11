@@ -714,6 +714,18 @@ export const AI_ANNEX_MAX_GROWTH_PER_TURN = 0.1;
  * als sie rüstet.
  */
 export const AI_ANNEX_MIN_FLEET_SHARE = 0.5;
+/**
+ * Expansionsschub (Phase 82): Solange kein Imperium, das die KI angreifen darf, mehr Punkte je Quadrant hat als dieser
+ * Faktor × ihre eigenen, wirken die Gegner schwach und die KI kauft schneller Quadranten (AI_RUSH_*-Werte statt
+ * AI_ANNEX_*). Neue Quadranten senken ihre eigenen Punkte je Quadrant, sodass sich der Schub von selbst abschwächt.
+ */
+export const AI_RUSH_MAX_RIVAL_SCORE_RATIO = 1.25;
+/** Im Expansionsschub: annektieren, sobald weniger als dieser Anteil der Quadranten frei ist (statt AI_ANNEX_FREE_SHARE). */
+export const AI_RUSH_ANNEX_FREE_SHARE = 0.4;
+/** Im Expansionsschub: Wachstumsdeckel pro Zug (statt AI_ANNEX_MAX_GROWTH_PER_TURN). */
+export const AI_RUSH_ANNEX_MAX_GROWTH_PER_TURN = 0.2;
+/** Im Expansionsschub: nötiger Anteil des Flottenziels (statt AI_ANNEX_MIN_FLEET_SHARE). */
+export const AI_RUSH_ANNEX_MIN_FLEET_SHARE = 0.25;
 /** Höchstens so viele Bauaufträge (je einer pro Gebäudetyp) pro Zug. */
 export const AI_MAX_BUILD_ORDERS_PER_TURN = 5;
 /**

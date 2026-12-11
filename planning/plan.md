@@ -157,6 +157,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 | 79 | Dynamischer Gebäudemix der KI, Abriss und Schiffstausch ✅ (abgeschlossen 2026-12-11, Version 0.72.0) | [phase-79-ai-dynamic-economy.md](phase-79-ai-dynamic-economy.md) |
 | 80 | Terraner-KI-Ausreißer: neutrale KI-Aufklärung ✅ (abgeschlossen 2026-12-11, Version 0.74.0; Ziel 1,3× nicht erreicht, Rest im Backlog) | [phase-80-terran-ai-outlier.md](phase-80-terran-ai-outlier.md) |
 | 81 | Angriffskorridor nach Raumquadranten statt Punkten ✅ (abgeschlossen 2026-12-11, Version 0.76.0, testweise) | [phase-81-quadrant-corridor.md](phase-81-quadrant-corridor.md) |
+| 82 | KI-Expansionsschub gegen schwach wirkende Gegner ✅ (abgeschlossen 2026-12-12, Version 0.77.0) | [phase-82-ai-expansion-rush.md](phase-82-ai-expansion-rush.md) |
 
 Laufende bzw. neue Phasen: Zeile in dieser Tabelle ergänzen (Status in der Phasen-Datei pflegen).
 

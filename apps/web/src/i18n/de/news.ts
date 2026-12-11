@@ -9,6 +9,12 @@ export const news = {
   latest: 'aktuell',
   kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
   entries: {
+    '0.77.0': {
+      title: 'KI expandiert schneller',
+      items: [
+        changed('KI-Imperien kaufen jetzt deutlich schneller Quadranten, solange die Imperien, die sie angreifen könnten, gemessen an Punkten je Quadrant schwach wirken (höchstens das 1,25-Fache der eigenen). Dann wächst eine KI um bis zu 20 % statt 10 % pro Zug, kauft schon nach, wenn weniger als 40 % statt 20 % ihrer Quadranten frei sind, und braucht dafür nur ein Viertel statt der Hälfte ihrer Zielflotte. Wer stark aufrüstet, bremst die KI-Expansion in seiner Reichweite.'),
+      ],
+    },
     '0.76.1': {
       title: 'Galaxie: Flotten und gewähltes Ziel zuerst',
       items: [
