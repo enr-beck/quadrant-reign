@@ -376,7 +376,7 @@ export function combatReportText(i18n: I18n, names: NameSource, event: Extract<G
       : [line(t.attackPower, fmt(r.attackPower)), ...(r.forceTier ? [line(t.ratio, t.forceTier(t.forceTiers[r.forceTier]))] : [])];
   return [
     `T${event.tick} ${describeEvent(i18n, names, event)}`,
-    line(t.attacker, empireName(names, r.attackerId)),
+    line(t.attacker, r.attackerId === null ? t.cloakedAttacker : empireName(names, r.attackerId)),
     line(t.defender, empireName(names, r.defenderId)),
     ...power,
     line(t.attackerLosses, shipList(i18n, r.attackerLosses)),
