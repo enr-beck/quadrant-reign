@@ -43,7 +43,7 @@ import { FleetMovements } from '../components/FleetMovements';
 import { QuadrantCell } from '../components/QuadrantCell';
 import { TickEta } from '../components/TickEta';
 import { Icon } from '../components/Icon';
-import { ActionButton, InfoButton, Num, NumberInput, Panel } from '../components/ui';
+import { ActionButton, ConfirmAction, InfoButton, Num, NumberInput, Panel } from '../components/ui';
 import { estimateDefense, estimateSpyDefense, isLowerBound, knownQuadrants, latestIntel, reconReports } from '../game/intel';
 import { routeHash } from '../route';
 import { clearAttackDraft, parseAttackSub, parseSpySub, peekAttackDraft } from '../game/attackDraft';
@@ -162,7 +162,7 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
                 return (
                   <tr key={id} className={selected?.target === id ? 'highlight' : undefined}>
                     {nameCell(id)}
-                    <td data-label={t.race}><span className={`race-${e.race}`}>{m.races[e.race].name}</span></td>
+                    <td data-label={t.race}><span className={`race-name race-${e.race}`}>{m.races[e.race].name}</span></td>
                     <td className="num" data-label={t.score}><Num value={e.score} /></td>
                     <td data-label={t.siege}><SiegeBadge status={e.siege} /></td>
                     <td className={attack.ok ? 'good' : 'dim'} data-label={t.status}>
@@ -226,7 +226,7 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
                 return (
                   <tr key={id}>
                     {nameCell(id)}
-                    <td data-label={t.race}><span className={`race-${e.race}`}>{m.races[e.race].name}</span></td>
+                    <td data-label={t.race}><span className={`race-name race-${e.race}`}>{m.races[e.race].name}</span></td>
                     <td className="num" data-label={t.score}><Num value={e.score} /></td>
                     <td data-label={t.siege}><SiegeBadge status={e.siege} /></td>
                     <td className="dim" data-label={t.reason}>{blockedReason(id)}</td>
@@ -257,19 +257,15 @@ function EndProtection({ game }: { game: GameApi }) {
     );
   }
   return (
-    <div className="end-protection">
-      <p className="notice" role="alert">
-        {t.endProtectionConfirm}
-      </p>
-      <div className="row">
-        <ActionButton game={game} action={action} className="danger" onDone={() => setConfirming(false)}>
-          {t.endProtectionFinal}
-        </ActionButton>
-        <button type="button" onClick={() => setConfirming(false)}>
-          {t.cancel}
-        </button>
-      </div>
-    </div>
+    <ConfirmAction
+      className="end-protection"
+      game={game}
+      action={action}
+      message={t.endProtectionConfirm}
+      confirmLabel={t.endProtectionFinal}
+      cancelLabel={t.cancel}
+      onClose={() => setConfirming(false)}
+    />
   );
 }
 

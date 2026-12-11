@@ -83,7 +83,7 @@ export function EmpireTreemap({ ranking, playerId }: Props) {
                 onPointerEnter={select}
                 onPointerDown={select}
               >
-                <rect className={`fill race-fill-${e.race}`} x={x + GAP} y={y + GAP} width={iw} height={ih} rx={3} />
+                <rect className={`fill race-fill race-${e.race}`} x={x + GAP} y={y + GAP} width={iw} height={ih} rx={3} />
                 <rect className="cushion" x={x + GAP} y={y + GAP} width={iw} height={ih} rx={3} fill={`url(#${gradientId})`} />
                 {isOwn && <rect className="own-ring" x={x + GAP + 1.5} y={y + GAP + 1.5} width={Math.max(0, iw - 3)} height={Math.max(0, ih - 3)} rx={2} />}
                 {iw >= LABEL_MIN_W && ih >= LABEL_MIN_H && (
@@ -122,7 +122,7 @@ export function EmpireTreemap({ ranking, playerId }: Props) {
         <ul aria-label={t.legend}>
           {races.map((race) => (
             <li key={race}>
-              <span className={`swatch race-fill-${race}`} aria-hidden="true" />
+              <span className={`swatch race-fill race-${race}`} aria-hidden="true" />
               {m.races[race].name}
             </li>
           ))}

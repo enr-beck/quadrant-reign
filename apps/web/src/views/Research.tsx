@@ -14,7 +14,7 @@ import {
 } from '@quadrant-reign/game-core';
 import { InProgress } from '../components/InProgress';
 import { QueuePanel } from '../components/QueuePanel';
-import { ActionButton, Cost, Panel } from '../components/ui';
+import { ActionButton, ConfirmAction, Cost, Panel } from '../components/ui';
 import type { GameApi } from '../game/useGame';
 import { browserStorage } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
@@ -104,17 +104,15 @@ function AbandonConfirm({ game, id, onClose }: { game: GameApi; id: ResearchId; 
   const t = m.researchView;
   const { playerId, self: e } = game.view;
   return (
-    <span className="dismiss-confirm">
-      <span className="notice-inline" role="alert">
-        {t.abandonConfirm(m.research[id].name, fmt(e.research[id]))}
-      </span>
-      <ActionButton game={game} action={{ type: 'ABANDON_RESEARCH', empireId: playerId, research: id }} className="danger" onDone={onClose}>
-        {t.abandonFinal}
-      </ActionButton>
-      <button type="button" onClick={onClose}>
-        {t.cancel}
-      </button>
-    </span>
+    <ConfirmAction
+      inline
+      game={game}
+      action={{ type: 'ABANDON_RESEARCH', empireId: playerId, research: id }}
+      message={t.abandonConfirm(m.research[id].name, fmt(e.research[id]))}
+      confirmLabel={t.abandonFinal}
+      cancelLabel={t.cancel}
+      onClose={onClose}
+    />
   );
 }
 

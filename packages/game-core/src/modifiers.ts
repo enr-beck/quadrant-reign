@@ -153,6 +153,18 @@ export function getBuildingEffectCap(empire: Empire, building: BuildingId): numb
   return ceilSafe((max / perPercent / 100) * empire.quadrants);
 }
 
+/**
+ * Wirkungsgrenze einer Prozent-Einrichtung für die Anzeige: ab welchem Anteil (0 … 1) die volle Wirkung erreicht ist,
+ * wie viele Gebäude das bei der aktuellen Quadrantenzahl sind und wie viele davon noch fehlen (0 = erreicht).
+ * Wächst mit jedem neuen Quadranten mit; null bei Einrichtungen ohne Prozentwirkung.
+ */
+export function getBuildingEffectCapInfo(empire: Empire, building: BuildingId): { share: number; buildings: number; missing: number } | null {
+  const cap = getBuildingEffectCap(empire, building);
+  if (cap === null || !isPercentBuilding(building)) return null;
+  const { perPercent, max } = PERCENT_BUILDINGS[building];
+  return { share: max / perPercent / 100, buildings: cap, missing: Math.max(0, cap - empire.buildings[building]) };
+}
+
 // ---------------------------------------------------------------------------
 // Quadranten
 // ---------------------------------------------------------------------------

@@ -317,7 +317,7 @@ export function Chat({ game, sub }: { game: GameApi; navigate: Navigate; sub?: s
                     {emblem && <Emblem emblem={emblem} size={16} />}{' '}
                     {own ? (
                       <>
-                        <strong className={race ? `race-${race}` : undefined}>{msg.name}</strong>
+                        <strong className={race ? `race-name race-${race}` : undefined}>{msg.name}</strong>
                         <span className="dim"> ({t.you})</span>
                       </>
                     ) : (

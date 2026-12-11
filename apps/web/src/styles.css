@@ -25,6 +25,7 @@
   --panel-ring: rgba(95, 212, 255, 0.03);
   --shadow: rgba(0, 0, 0, 0.35);
   --backdrop: rgba(0, 0, 0, 0.6);
+  --float-shadow: 0 8px 24px var(--shadow);
   --race-terran: #7fb2ff;
   --race-drakonid: #ff8f5a;
   --race-nyxari: #c79bff;
@@ -71,7 +72,7 @@ input[type='range'] { padding: 0; border: 0; background: transparent; accent-col
 a.button { display: inline-flex; align-items: center; font: inherit; text-decoration: none; color: var(--text); background: var(--control-bg); border: 1px solid var(--control-border); border-radius: 3px; padding: 0.25rem 0.6rem; }
 a.button.primary { background: var(--primary-bg); border-color: var(--accent); color: var(--primary-text); }
 a.button:hover { border-color: var(--accent); }
-.update-banner { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding: 0.6rem 1rem; background: var(--bg-panel); border-bottom: 2px solid var(--warn); color: var(--text); }
+.update-banner { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding: 0.6rem 1rem; border-bottom: 2px solid var(--warn); }
 .update-banner strong { color: var(--warn); }
 .update-actions { display: flex; gap: 0.4rem; }
 /* Auswahlfelder selbst gestalten: Safari (v. a. iOS) zeichnet sie sonst im eigenen grauen Stil.
@@ -159,7 +160,9 @@ th .icon-glyph { font-size: 1rem; vertical-align: middle; }
 .grid { display: grid; gap: 1rem; }
 .grid.two { grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); }
 
-.panel { background: var(--bg-panel); border: 1px solid var(--line); border-radius: 4px; padding: 0.9rem 1rem; box-shadow: 0 0 0 1px var(--panel-ring), 0 8px 24px var(--shadow); overflow-x: auto; }
+/* Gemeinsame Oberfläche von Panels, Tooltips, Hinweisen und Update-Banner */
+.panel, .value-tip-pop, .toast, .update-banner { background: var(--bg-panel); color: var(--text); }
+.panel { border: 1px solid var(--line); border-radius: 4px; padding: 0.9rem 1rem; box-shadow: 0 0 0 1px var(--panel-ring), var(--float-shadow); overflow-x: auto; }
 .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 0.6rem; flex-wrap: wrap; }
 .panel.collapsed .panel-head { margin-bottom: 0; }
 button.panel-toggle { font: inherit; text-transform: inherit; letter-spacing: inherit; color: inherit; background: none; border: none; padding: 0; display: inline-flex; align-items: center; gap: 0.4rem; text-align: left; }
@@ -174,25 +177,30 @@ table.kv th { color: var(--dim); font-weight: 400; width: 40%; }
 /* Imperium in der Kommandozentrale (0.63.4): Werte ohne Umbruch, die Namensspalte (mit Icon) bekommt den Rest */
 table.kv.empire-kv th { width: auto; }
 table.kv.empire-kv td { white-space: nowrap; }
+.kv-group { margin: 0.9rem 0 0.2rem; }
+.kv-group:first-of-type { margin-top: 0.2rem; }
 /* Lange Wörter (z. B. „Verteidigungskraft (geschätzt)“) brechen auf schmalen Bildschirmen statt seitlich zu überlaufen */
 table.kv th, table.kv td { overflow-wrap: anywhere; hyphens: auto; }
 th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
 td.actions { white-space: nowrap; }
 td.actions > * + * { margin-left: 0.35rem; }
 /* Rückfrage beim Entlassen von Schiffen: Text darf umbrechen, Knöpfe bleiben zusammen */
-.dismiss-confirm { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.35rem; white-space: normal; max-width: 22rem; }
+.confirm-inline { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.35rem; white-space: normal; max-width: 22rem; }
 tr.highlight { background: var(--highlight-row); }
 /* Fraktionsname in der Farbe seiner Rasse (Galaxie, Rangliste) */
-.race-terran { color: var(--race-terran); }
-.race-drakonid { color: var(--race-drakonid); }
-.race-nyxari { color: var(--race-nyxari); }
-.race-collective { color: var(--race-collective); }
-.race-korund { color: var(--race-korund); }
-.race-lumen { color: var(--race-lumen); }
-.race-sylph { color: var(--race-sylph); }
-.race-chitari { color: var(--race-chitari); }
-.race-pyrarch { color: var(--race-pyrarch); }
-.race-umbrite { color: var(--race-umbrite); }
+/* Rassenfarbe: die Rassenklasse setzt nur --race-color; .race-name färbt Text, .race-fill Flächen (Treemap, Legende) */
+.race-terran { --race-color: var(--race-terran); }
+.race-drakonid { --race-color: var(--race-drakonid); }
+.race-nyxari { --race-color: var(--race-nyxari); }
+.race-collective { --race-color: var(--race-collective); }
+.race-korund { --race-color: var(--race-korund); }
+.race-lumen { --race-color: var(--race-lumen); }
+.race-sylph { --race-color: var(--race-sylph); }
+.race-chitari { --race-color: var(--race-chitari); }
+.race-pyrarch { --race-color: var(--race-pyrarch); }
+.race-umbrite { --race-color: var(--race-umbrite); }
+.race-name { color: var(--race-color); }
+.race-fill { fill: var(--race-color); background: var(--race-color); }
 tr.locked > td:not(.actions) { opacity: 0.6; }
 
 /* Listen & Status */
@@ -212,9 +220,9 @@ button.icon { min-width: 2.2rem; padding-left: 0.4rem; padding-right: 0.4rem; }
 .queue-head .queue-name { font-weight: 600; }
 .queue-head .queue-status { font-weight: normal; }
 .queue-aside { display: inline-flex; align-items: center; gap: 0.6rem; min-height: calc(1.45rem + 0.5rem + 2px); } /* so hoch wie der Leeren-Knopf: Kopf wächst beim ersten Eintrag nicht */
-.queue-clear { margin-bottom: 0.6rem; }
-.queue-clear .notice { margin: 0 0 0.4rem; }
-.queue-clear .row { gap: 0.5rem; }
+.confirm-block { margin-bottom: 0.6rem; }
+.confirm-block .notice { margin: 0 0 0.4rem; }
+.confirm-block .row { gap: 0.5rem; }
 /* Info-Knopf (ⓘ) mit aufklappbarer Erklärung */
 button.info-button { min-width: 40px; min-height: 40px; padding: 0 0.3rem; vertical-align: middle; }
 .info-text { display: block; margin-top: 0.4rem; padding: 0.5rem 0.7rem; border-left: 3px solid var(--accent); background: var(--highlight-row); color: var(--text); font-size: 0.95rem; }
@@ -223,7 +231,7 @@ button.info-button { min-width: 40px; min-height: 40px; padding: 0 0.3rem; verti
 .value-tip-button { background: none; border: 0; padding: 0; color: inherit; font: inherit; text-align: inherit; cursor: help; }
 .value-tip-button.marked { text-decoration: underline dotted; text-underline-offset: 3px; }
 .value-tip-button:hover, .value-tip-button[aria-expanded='true'] { color: var(--accent); }
-.value-tip-pop { position: fixed; z-index: 50; max-width: min(24rem, calc(100vw - 16px)); padding: 0.5rem 0.7rem; border: 1px solid var(--control-border); border-left: 3px solid var(--accent); border-radius: 3px; background: var(--bg-panel); color: var(--text); box-shadow: 0 8px 24px var(--shadow); font-size: 0.95rem; text-align: left; white-space: normal; font-weight: normal; }
+.value-tip-pop { position: fixed; z-index: 50; max-width: min(24rem, calc(100vw - 16px)); padding: 0.5rem 0.7rem; border: 1px solid var(--control-border); border-left: 3px solid var(--accent); border-radius: 3px; box-shadow: var(--float-shadow); font-size: 0.95rem; text-align: left; white-space: normal; font-weight: normal; }
 .value-tip-pop .line { display: block; }
 .value-tip-pop .line + .line { margin-top: 0.3rem; }
 .events .tick { color: var(--dim); display: inline-block; min-width: 3.2rem; }
@@ -545,16 +553,6 @@ table.hostile-log td { vertical-align: top; }
 
 /* Imperien als Cushion-Treemap (Rangliste) */
 .empire-treemap { margin: 0 0 1rem; }
-.race-fill-terran { fill: var(--race-terran); background: var(--race-terran); }
-.race-fill-drakonid { fill: var(--race-drakonid); background: var(--race-drakonid); }
-.race-fill-nyxari { fill: var(--race-nyxari); background: var(--race-nyxari); }
-.race-fill-collective { fill: var(--race-collective); background: var(--race-collective); }
-.race-fill-korund { fill: var(--race-korund); background: var(--race-korund); }
-.race-fill-lumen { fill: var(--race-lumen); background: var(--race-lumen); }
-.race-fill-sylph { fill: var(--race-sylph); background: var(--race-sylph); }
-.race-fill-chitari { fill: var(--race-chitari); background: var(--race-chitari); }
-.race-fill-pyrarch { fill: var(--race-pyrarch); background: var(--race-pyrarch); }
-.race-fill-umbrite { fill: var(--race-umbrite); background: var(--race-umbrite); }
 .cushion-light { stop-color: var(--cushion-light); }
 .cushion-clear { stop-color: var(--cushion-light); stop-opacity: 0; }
 .cushion-shadow { stop-color: var(--cushion-shadow); }
@@ -631,7 +629,7 @@ table.hostile-log td { vertical-align: top; }
 
 /* Hinweise zu Ereignissen (0.57.1): unten rechts, auf dem Smartphone über die ganze Breite */
 .toasts { position: fixed; right: 1rem; bottom: 1rem; z-index: 50; display: flex; flex-direction: column; gap: 0.5rem; width: min(26rem, calc(100vw - 2rem)); pointer-events: none; }
-.toast { pointer-events: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; padding: 0.6rem 0.7rem; background: var(--bg-panel); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 4px; box-shadow: 0 8px 24px var(--shadow); color: var(--text); }
+.toast { pointer-events: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; padding: 0.6rem 0.7rem; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 4px; box-shadow: var(--float-shadow); }
 .toast.alert { border-left-color: var(--bad); }
 .toast.alert strong { color: var(--bad); }
 .toast.good { border-left-color: var(--good); }

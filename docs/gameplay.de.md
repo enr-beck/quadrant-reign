@@ -91,7 +91,7 @@ Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn e
 
 *Ausgewogen, baut schnell und verwertet Wracks.*
 
-**Boni:** −15 % Quadranten-Kosten, +15 % Schiffskapazität, −5 Ticks Bauzeit Einrichtungen und Quadranten, +15 % Recycling zerstörter Schiffe
+**Boni:** −15 % Quadranten-Kosten, +15 % Schiffskapazität, −5 Ticks Bauzeit Einrichtungen und Quadranten, +15 % Recycling zerstörter Schiffe
 
 <table class="data race-ships">
 <thead><tr><th>Schiff</th><th>Art</th><th class="num">Angriff</th><th class="num">Verteidigung</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Bauzeit</th></tr></thead>
@@ -109,7 +109,7 @@ Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn e
 
 *Offensive Kriegerrasse mit schnellen Flotten.*
 
-**Boni:** −30 % Kampfverluste, +20 % eroberte Quadranten, −10 Ticks Flugzeit
+**Boni:** −30 % Kampfverluste, +20 % eroberte Quadranten, −10 Ticks Flugzeit
 
 <table class="data race-ships">
 <thead><tr><th>Schiff</th><th>Art</th><th class="num">Angriff</th><th class="num">Verteidigung</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Bauzeit</th></tr></thead>
@@ -127,7 +127,7 @@ Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn e
 
 *Meister der Spionage und des Diebstahls.*
 
-**Boni:** −20 % Quadranten-Kosten, −50 % Spionageverluste, +1 Spionageaktion/Tick, +50 % Beute beim Diebstahl
+**Boni:** −20 % Quadranten-Kosten, −50 % Spionageverluste, +1 Spionageaktion/Tick, +50 % Beute beim Diebstahl
 
 <table class="data race-ships">
 <thead><tr><th>Schiff</th><th>Art</th><th class="num">Angriff</th><th class="num">Verteidigung</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Bauzeit</th></tr></thead>
@@ -145,7 +145,7 @@ Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn e
 
 *Masse: riesige Flotten aus billigen Schiffen.*
 
-**Boni:** −10 % Quadranten-Kosten, +70 % Schiffskapazität, −15 % Kampfschiff-Kosten, −15 % Einrichtungskosten
+**Boni:** −10 % Quadranten-Kosten, +70 % Schiffskapazität, −15 % Kampfschiff-Kosten, −15 % Einrichtungskosten
 
 **Geplant:** Schiffsbrut: regelmäßig neue Kampfschiffe, 3 % deiner Quadranten
 
@@ -165,7 +165,7 @@ Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn e
 
 *Harte Kämpfer mit Schiffen aus reinem Titanium.*
 
-**Boni:** −40 % Kampfverluste, −25 % Forschungsdauer, −5 Ticks Bauzeit Schiffe
+**Boni:** −40 % Kampfverluste, −25 % Forschungsdauer, −5 Ticks Bauzeit Schiffe
 
 <table class="data race-ships">
 <thead><tr><th>Schiff</th><th>Art</th><th class="num">Angriff</th><th class="num">Verteidigung</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Bauzeit</th></tr></thead>
@@ -182,7 +182,7 @@ Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn e
 
 *Gelehrte mit billigen Einrichtungen und schneller Forschung.*
 
-**Boni:** −50 % Einrichtungskosten, −25 % Forschungskosten, −25 % Forschungsdauer
+**Boni:** −50 % Einrichtungskosten, −25 % Forschungskosten, −25 % Forschungsdauer
 
 **Geplant:** −10 % Kosten für Ausbaustufen von Einrichtungen, −10 % Anforderungen für Beförderungen des Flottenkommandanten
 
@@ -219,7 +219,7 @@ Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn e
 
 *Schwarmkrieger mit kaum Verlusten und großer Beute an Land.*
 
-**Boni:** −60 % Kampfverluste, +40 % eroberte Quadranten, +10 % Schiffskapazität
+**Boni:** −60 % Kampfverluste, +40 % eroberte Quadranten, +10 % Schiffskapazität
 
 <table class="data race-ships">
 <thead><tr><th>Schiff</th><th>Art</th><th class="num">Angriff</th><th class="num">Verteidigung</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Bauzeit</th></tr></thead>
@@ -237,7 +237,7 @@ Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn e
 
 *Feuerkrieger, die dem Gegner schwere Verluste zufügen.*
 
-**Boni:** +10 % Schiffskapazität, −5 Ticks Flugzeit, +30 % gegnerische Kampfverluste
+**Boni:** +10 % Schiffskapazität, −5 Ticks Flugzeit, +30 % gegnerische Kampfverluste
 
 <table class="data race-ships">
 <thead><tr><th>Schiff</th><th>Art</th><th class="num">Angriff</th><th class="num">Verteidigung</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Bauzeit</th></tr></thead>
@@ -255,7 +255,7 @@ Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn e
 
 *Schnelle Flotten und eine kaum zu durchdringende Spionageabwehr.*
 
-**Boni:** −8 Ticks Flugzeit, +50 % Verluste fremder Spione
+**Boni:** −8 Ticks Flugzeit, +50 % Verluste fremder Spione
 
 **Geplant:** erfolgreiche Angriffe vernichten 50 % der angesparten Spionageaktionen des Ziels, 80 % der Angriffe getarnt und ohne eigene Verluste
 

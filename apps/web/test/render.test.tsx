@@ -43,6 +43,9 @@ import { UpdateBanner } from '../src/components/UpdateBanner';
 import { I18nContext } from '../src/i18n/I18nContext';
 import { createI18n } from '../src/i18n/i18n';
 
+/** fmtPct trennt Zahl und „%“ mit einem geschützten Leerzeichen */
+const NBSP = String.fromCharCode(160);
+
 /** Spielstand mitten in der Partie: Spieler hat gebaut, spioniert und angegriffen. */
 function midGame(): Session {
   let s = createSession({ playerName: 'Testimperium', race: 'drakonid', opponents: 3, seed: 7 });
@@ -193,7 +196,7 @@ describe('Ansichten rendern ohne Fehler', () => {
 
   it('Kommandozentrale: Anteil je Gebäude an den Quadranten (0.71.1)', () => {
     const html = renderToStaticMarkup(<Overview game={game} navigate={() => {}} />);
-    expect(html.match(/<td class="dim" title="Anteil an deinen Quadranten">[\d,]+ %<\/td>/g)!.length).toBeGreaterThan(0);
+    expect(html.match(/<td class="dim"><span class="value-tip"><button[^>]*aria-label="Anteil [^"]+ an deinen Quadranten: [\d,]+\xa0%"/g)!.length).toBeGreaterThan(0);
   });
 
   it('Kommandozentrale: Glückwunsch nach dem letzten Auftrag nur, solange der Abschluss unter den letzten Ereignissen steht (0.71.1)', () => {
@@ -302,7 +305,7 @@ describe('Ansichten rendern ohne Fehler', () => {
     expect(help).toContain('id="help-combat"');
     // Rassen mit Boni und Schiffstabelle (Werte aus game-core)
     expect(help).toContain('Rassen &amp; ihre Schiffe');
-    expect(help).toContain('Boni: −30 % Kampfverluste, +20 % eroberte Quadranten, −10 Ticks Flugzeit');
+    expect(help).toContain(`Boni: −30${NBSP}% Kampfverluste, +20${NBSP}% eroberte Quadranten, −10 Ticks Flugzeit`);
     expect(help).toContain('<td class="num" data-label="Angriff">54</td>');
     expect(help).toContain('<p class="dim planned">Geplant: erfolgreiche Angriffe vernichten 50 % der angesparten Spionageaktionen des Ziels, 80 % der Angriffe getarnt und ohne eigene Verluste</p>');
     expect(help.match(/class="dim planned"/g)).toHaveLength(3);

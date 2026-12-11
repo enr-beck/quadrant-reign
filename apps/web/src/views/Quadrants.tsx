@@ -4,7 +4,6 @@ import {
   getAnnexCost,
   getAnnexTicks,
   getBuildingCost,
-  getBuildingPercent,
   getBuildingTicks,
   getBunkerProtection,
   getConstructionHallDiscount,
@@ -26,6 +25,7 @@ import { InProgress } from '../components/InProgress';
 import { QueuePanel } from '../components/QueuePanel';
 import { TickEta } from '../components/TickEta';
 import { IconText } from '../components/Icon';
+import { BuildingShare } from '../components/BuildingShare';
 import { ActionButton, CountInput, Cost, Panel } from '../components/ui';
 import type { GameApi } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
@@ -149,7 +149,7 @@ export function Quadrants({ game }: { game: GameApi }) {
                   <td className="dim" data-label={t.effect}>{effectText(i18n, b, e)}</td>
                   <td className="num" data-label={t.stock}>{fmt(e.buildings[b])}</td>
                   <td className="num" data-label={t.queued}>{queued(b) > 0 ? fmt(queued(b)) : '–'}</td>
-                  <td className="num" data-label={t.share}>{fmtPct(getBuildingPercent(e, b) / 100)}</td>
+                  <td className="num" data-label={t.share}><BuildingShare empire={e} building={b} /></td>
                   <td data-label={t.costEach}><Cost cost={getBuildingCost(e, b, 1)} available={e.resources} /></td>
                   <td className="num" data-label={t.buildTime}>{m.common.ticksShort(fmt(getBuildingTicks(e, b)))}</td>
                   <td data-label={t.count}>

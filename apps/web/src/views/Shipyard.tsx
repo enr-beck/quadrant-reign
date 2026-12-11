@@ -21,7 +21,7 @@ import {
 } from '@quadrant-reign/game-core';
 import { InProgress } from '../components/InProgress';
 import { QueuePanel } from '../components/QueuePanel';
-import { ActionButton, CountInput, Cost, InfoButton, Meter, Panel, ValueTip } from '../components/ui';
+import { ActionButton, ConfirmAction, CountInput, Cost, InfoButton, Meter, Panel, ValueTip } from '../components/ui';
 import { Icon } from '../components/Icon';
 import type { GameApi } from '../game/useGame';
 import { reasonText } from '../game/text';
@@ -202,17 +202,15 @@ function DismissConfirm({
   const { m, fmt } = useI18n();
   const t = m.shipyard;
   return (
-    <span className="dismiss-confirm">
-      <span className="notice-inline" role="alert">
-        {t.dismissConfirm(fmt(action.count), m.ships[action.shipType], fmt(refund.credits), fmt(refund.titanium))}
-      </span>
-      <ActionButton game={game} action={action} className="danger" onDone={onClose}>
-        {t.dismissFinal}
-      </ActionButton>
-      <button type="button" onClick={onClose}>
-        {t.cancel}
-      </button>
-    </span>
+    <ConfirmAction
+      inline
+      game={game}
+      action={action}
+      message={t.dismissConfirm(fmt(action.count), m.ships[action.shipType], fmt(refund.credits), fmt(refund.titanium))}
+      confirmLabel={t.dismissFinal}
+      cancelLabel={t.cancel}
+      onClose={onClose}
+    />
   );
 }
 

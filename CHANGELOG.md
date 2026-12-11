@@ -15,6 +15,10 @@ Combined release of phases 72–77 and 79 (developed under the unpublished inter
 - New event `SHIPS_DECAYED` (`ships`, `excess`), shown as a message with a ship icon and "bad" tone.
 - Web: warning in the shipyard (excess, ships lost next tick, how to fix it), "n too many" under the capacity in the status bar, red capacity meter when overfull; help and `docs/gameplay*.md` describe the rule.
 - `npm run simulate` reports decay ticks and lost ships per group (5 seeds × 600 ticks: AI 7 ticks / 25 ships, players none).
+- **Facility share tooltip**: the share of each facility in the command center and the facilities view is now a value tip (`BuildingShare`) with the exact share (`fmtPctExact`, up to two decimals) and, for percent facilities, the share and building count for the full effect and how many are still missing (`getBuildingEffectCapInfo` in `modifiers.ts`, unit-tested).
+- Shared `ConfirmAction` component in `ui.tsx` for the four two-step confirmations (clear queue, end protection, abandon research, dismiss ships); `Panel` has a `forceOpen` prop.
+- CSS cleanup (no visual change): race classes only set `--race-color`, shared `.race-name`/`.race-fill` replace the per-race color and fill rules; panels, value tips, toasts and the update banner share background/text colors and the new `--float-shadow`.
+- **Command center grouped**: the empire table is split into resources, territory (now with free quadrants) and facilities, each its own table, so the wide "per tick" column no longer squeezes the facility names on small screens.
 
 ### Changed
 - **AI splits mines and spaceports by planned demand** (phase 79): instead of the fixed `buildingMix` shares, the AI estimates its planned spending per resource (`aiPlannedDemand`): ships up to the fleet target for its quadrants plus the next growth step (missing spy ships, the attack gap with its strongest attack ship, the remaining defense gap with its strongest defense ship), the next research of its plan (`chooseResearch`, the one after a running research), facilities for free, pending and planned quadrants at the average cost of the profile mix, and the annexation of the next growth step (`getAnnexCost`). All amounts come from the cost functions with race, construction hall and nanite discounts, in credits and titanium. `aiUpdateDemand` runs first in `runAiTurn` and smooths the demand in the new optional field `Empire.aiDemand` (moving average over `AI_DEMAND_SMOOTHING_TICKS` = 50 turns).
@@ -42,6 +46,10 @@ Combined release of phases 72–77 and 79 (developed under the unpublished inter
 - Running games keep their names.
 
 **Protocol version 33 → 35** (phase 75: report breakdown shape and ship value scale; phase 77: new event type `SHIPS_DECAYED`; phase 73 adds the optional field `refund` to `SHIPS_DISMISSED`). Outdated clients must reload. Save format: new optional AI-only fields `aiDemand` and `aiImbalanceTicks` on `Empire` (missing in older saves, then the fixed mix applies); no migration, the rules arrive with the season reset.
+
+### Fixed
+- Clearing a collapsed queue showed its confirmation inside the collapsed panel, out of sight; the panel now opens for the confirmation and collapses again on cancel.
+- Percentages no longer wrap between number and `%`: the German `fmtPct` uses a non-breaking space (also in the nanite factory help text and `docs/gameplay.de.md`).
 
 ## [0.71.1] - 2026-12-11
 
@@ -102,6 +110,7 @@ Combined release of phases 72–77 and 79 (developed under the unpublished inter
 
 ## [0.67.1] - 2026-12-11
 
+
 ### Fixed
 - **Old chat messages notified as new after rejoining.** The server sends `WELCOME` (with the view) and then `CHAT_HISTORY`. When the history arrived in a later render than the view (common over real network latency), `useNotifications` had already set its chat baseline from the still-empty message list and reported the whole history as new direct messages ("12 new messages …"). `OnlineState.chatHistorySeq` (exposed as `ChatApi.historySeq`) now counts every received `CHAT_HISTORY`. When it changes, the hook takes its chat baseline from a new per-match marker in `localStorage` (`quadrant-reign.chatNotified`, key as `awayGameKey`, see `chatNotified.ts`) holding the highest message ID already handled, so only messages that arrived since the last visit are notified (e.g. a direct message received while offline). Without a stored marker, or with one beyond the history (new match on the server), the whole history counts as known. Live `CHAT_MESSAGE`s still notify as before. Covered by unit tests (reducer, marker storage, `chatBaselineAfterHistory`) and an e2e test that delays `CHAT_HISTORY` via `routeWebSocket` and checks reload without toast, live DM toast, and DM-while-offline toast.
 - **"Open chat" in a message notice only opened the chat view**, not the conversation. The notice target now carries the message channel (`#chat/<channel>`, also used by system notifications); the chat view takes it as `sub`, selects that channel and opens the tab of a direct conversation even before its history is loaded. A changed `sub` while the chat is open selects the new channel. Only the local tab selection uses the address: rooms the player is not a member of and other players' conversations have no tab and fall back to the general chat (the server never sends their messages anyway), and a direct-conversation tab from the address is only opened for an existing human empire, so a crafted link cannot fake a tab name like `@GameMaster`.
@@ -151,6 +160,7 @@ Combined release of phases 72–77 and 79 (developed under the unpublished inter
 - **AI theft threshold** `AI_SPY_THEFT_MIN_VALUE_PER_QUADRANT` 2,000 → 1,000. Empires typically hold 300–600 credits + titanium × base price per quadrant; with the weaker halls no empire reached 2,000 any more and the AI stopped stealing (simulation: 0 thefts). Before, the 63 thefts in 5 seeds × 600 ticks came almost only from a few hoarding empires between ticks 100 and 300; with 1,000 there are 87, spread over the whole game, with 4–14 % of the empires above the threshold (750: 300 thefts, 500: 1,052). The bumped salvage values played no role: the AI does not research salvage teams within 600 ticks.
 
 - **Admin rights only via `ADMIN_ACCOUNTS`.** The server setting `ADMIN_EMPIRES` (empire ids) is removed; a player is admin only when logged in with an account listed in `ADMIN_ACCOUNTS`. A leftover `ADMIN_EMPIRES` is ignored and logged as a warning at startup. The browser tests' admin server uses the new test-only switch `TEST_ALL_ADMINS` (every account is admin; never set in production).
+
 
 ### Fixed
 - **Titanium gain from losing ships on purpose.** Salvage pays a share of the base titanium cost, but with the old maximum hall discount a ship cost only 25 % of it; at salvage level 10 every lost ship returned +25 % of its base titanium (seen live: 24,276,000 titanium attacker salvage in one battle). With a ship price of at least 40 % (collective 34 %) and 15 % salvage, losses are always a net loss, including terran recycling (15 % of the base value of all destroyed ships). New unit test: salvage + recycling of own losses stay below the paid value (credits + titanium × `MARKET_BASE_PRICE`) for every combat ship of every race at maximum hall discount and maximum salvage level. Save format and protocol are unchanged.
@@ -253,6 +263,7 @@ Protocol version and save format unchanged. Existing empires with more than 15 %
 ### Changed
 - Command Center: with several open missions the panel shows one at a time with ‹ / › buttons and "Mission n of m" (wraps around; the selection is clamped when a mission is completed).
 
+
 ### Fixed
 - Range inputs no longer inherit the padding, border and background of text inputs, so the volume slider reaches the end at 100 %; they use the theme accent colour.
 
@@ -267,6 +278,7 @@ Protocol version and save format unchanged. Existing empires with more than 15 %
 - `de.ts`/`en.ts` import `./newsItems.ts` with extension, because the Vite config now loads the language files (avoids the native config loader warning).
 
 ## [0.60.1] - 2026-12-09
+
 
 ### Fixed
 - **Service worker update flow** (PWA): a new service worker no longer calls `skipWaiting` on install while an older one is active. It used to take over at once and delete the old cache under pages still running the old build, so lazily loaded chunks (the gameplay guide) could fail. Now only the first install takes over immediately; an update waits until the client sends `SKIP_WAITING` (`src/swMessages.ts`) or all windows are closed.
@@ -471,6 +483,7 @@ Protocol version and save format unchanged. Existing empires with more than 15 %
 - Combat calculator starts with an empty fleet (was: every combat ship at home) and lists only own ships with attack > 0; "All ships at home" also only takes those.
 - **"While you were away"** (player feedback #16): `AwaySummary.completed` gains `shipsByType` (finished ships per type) and `research` (per research the level before the first and after the last completed level, in order of first completion). The panel shows "New ships: 5× …" and "Research: Weapon Technology 0 → 2" instead of totals.
 
+
 ### Fixed
 - **Screenshots in "How to play"** (player feedback #18) were last generated with 0.37.0. The screenshot script (`apps/web/screenshots`) failed since the tab groups and the longer newbie protection: it now opens tab groups first, and the demo game lets the AI play `NEWBIE_PROTECTION_TICKS + 10` ticks so an attack (and a combat report) is possible again. All pictures in `docs/screenshots/de|en` regenerated.
 
@@ -507,6 +520,7 @@ Protocol version and save format unchanged. Existing empires with more than 15 %
 - **Arrival times** (backlog P, client-only): the annexation form shows when bought quadrants arrive ("in 20 tick(s), at tick 145"), the attack form when the fleet reaches its target and when survivors return (twice the travel time). Online, the expected clock time is added. New component `TickEta` (duration from game-core, target tick from the player view, clock time via `finishEstimate`).
 - **Info buttons (ⓘ)**: new component `InfoButton` that toggles a short explanation on click or tap (`aria-expanded`, `role="note"`, 40 px target). Used for the size corridor in the galaxy (why it exists, revenge exception), the market (shared by the whole match) and the shipyard (what attack and defense count for).
 - Queues: every entry below the first one is marked "starts after the entry above"; the first entry is emphasized. The queue note explains that a waiting first entry holds back all entries below it.
+
 
 ### Fixed
 - Annexation note and progress bar used the base `ANNEX_TICKS` instead of the empire's duration with race modifier (`getAnnexTicks`).
@@ -629,6 +643,7 @@ Protocol version and save format unchanged. Existing empires with more than 15 %
 ### Changed
 - Save format version 14: existing games get the new facilities with 0 each. Protocol version 17.
 
+
 ### Fixed
 - The quadrants view showed the base build time of facilities; it now shows the real one including race bonus and nanite factories (also used for the progress bar of running orders).
 
@@ -655,6 +670,7 @@ Protocol version and save format unchanged. Existing empires with more than 15 %
 ### Changed
 - **The galaxy's "Spy" and "Attack" buttons jump to their form:** both forms appear below the long target table. Now the number of spies, or the first ship type you have, is scrolled into view; on devices with a mouse it is also focused and selected (not on touch devices, where the keyboard would cover the form).
 
+
 ### Fixed
 - **Refused chat messages were reported only in the status bar** (player feedback): when a direct message was refused (recipient blocked you) or any other message was rejected (rate limit, unknown target, not in the channel), the reason appeared as a notice in the header, far from the chat, and the text was gone. The chat now shows the reason right above its input field and puts the unsent text back into the field if it is still empty. Client-only: the server still answers with `ERROR`, the web interface routes the chat send codes to the chat (`chatSendError`).
 
@@ -669,6 +685,7 @@ Protocol version and save format unchanged. Existing empires with more than 15 %
 - **AI spies with a purpose:** recon only on possible attack targets (the best ratio of own attack fleet to their defense, at least 70% of its attack margin), theft only on targets with at least 2,000 credits of stock per quadrant (titanium at the base price, the richest first), sabotage only on targets whose home fleet is stronger than its own defense (the strongest first). A target that any AI spied on in the last 24 ticks is left alone by all AIs; without a fitting target there is no mission. Measured: players with a fleet are spied on 3.5 instead of 18 times per 100 ticks, AI empires 2.6 instead of 16 times.
 - **Save version 13:** saves of versions 11 and 12 are upgraded step by step; every empire starts without lost defenses and remembered spy targets.
 - **Protocol 16:** the player view contains the siege status of every empire. Server and web interface must both be 0.38.0.
+
 
 ### Fixed
 - **Tutorial missions counted the starting stock** (player feedback): "Build 15 spaceports" was done after 5 because of the 10 at the start. The first three missions now count beyond the starting stock: build 5 more spaceports, 3 more titanium mines, annex 10 more quadrants. The end states are the same, so running games need no migration.
@@ -773,6 +790,7 @@ Protocol version and save format unchanged. Existing empires with more than 15 %
 - **On start the log is matched to the loaded game:** entries from ticks lost in a crash before saving are removed, and missing ones are added from the game's events.
 - **Protocol version 13** (`ADMIN_HOSTILE_QUERY`, `ADMIN_HOSTILE_LOG`): server and web interface must both be 0.33.0.
 
+
 ### Fixed
 - Filter selects in the new view are labelled via `htmlFor`. A wrapping label would have put all options into the field's accessible name.
 - README: ten races, one or two spy ships per race, ending newbie protection early, the admin log, current tag example.
@@ -865,6 +883,7 @@ Protocol version and save format unchanged. Existing empires with more than 15 %
 - **History length:** the empire history and the market price history keep up to 1,000 ticks (was 100). The value table below each chart is only rendered when opened.
 - **Account deletion** keeps the account's feedback without name, account or empire. The data download (format 2) includes the account's feedback.
 - **Protocol version 9:** new client messages `FEEDBACK` (also before joining) and `ADMIN_FEEDBACK_READ`, server messages `FEEDBACK_RESULT` and `ADMIN_FEEDBACK`, error codes `INVALID_FEEDBACK` and `FEEDBACK_RATE_LIMITED`. Server and web interface must be updated together.
+
 
 ### Fixed
 - Admins configured only via `ADMIN_ACCOUNTS` (without `ADMIN_EMPIRES`) now receive the live admin view after each tick.
@@ -992,6 +1011,7 @@ Protocol version and save format unchanged. Existing empires with more than 15 %
   - A report that no longer exists (the event log is limited) shows a notice.
 - **Command center:** battles and espionage under “Recent events” link to their report.
 - **News addresses:** each version has its own hash `#news/<version>`, and its version label links there. “Reload now” after an update opens the news of the new version (`?v=<build>#news/<version>`).
+
 
 ### Fixed
 - On phones the game now starts at the top after starting, joining or resuming, instead of at the height of the start button (unless the address names a help topic, report or version).

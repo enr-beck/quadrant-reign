@@ -1,8 +1,8 @@
 import {
   BUILDING_IDS,
   getCreditsPerTick,
+  getFreeQuadrants,
   getActiveMissions,
-  getBuildingPercent,
   getMissionProgress,
   getTitaniumPerTick,
   MISSIONS,
@@ -15,6 +15,7 @@ import { useState } from 'react';
 import { LineChart } from '../components/LineChart';
 import type { ScaleOptions } from '../components/chartScale';
 import { Meter, Num, Panel } from '../components/ui';
+import { BuildingShare } from '../components/BuildingShare';
 import { EventIcon } from '../components/EventIcon';
 import { Amount, IconText } from '../components/Icon';
 import { questTab } from '../game/quests';
@@ -178,13 +179,25 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
     <div className="grid two">
       <QuestPanel empire={e} recent={recent} navigate={navigate} />
       <Panel title={`${e.name} · ${m.races[e.race].name}`} aside={<Emblem emblem={e.emblem} size={40} label={m.emblem.title} />}>
-        <table className="kv empire-kv">
+        {/* Drei Gruppen als eigene Tabellen: die breite „/ Tick“-Spalte der Ressourcen bestimmt nicht die Breite der Gebäudenamen */}
+        <h3 className="kv-group">{t.groups.resources}</h3>
+        <table className="kv empire-kv" aria-label={t.groups.resources}>
           <tbody>
             <tr><th><IconText name="credits">{m.common.credits}</IconText></th><td><Num value={e.resources.credits} /></td><td className="dim">{m.common.perTick(fmtShort(getCreditsPerTick(e)))}</td></tr>
             <tr><th><IconText name="titanium">{m.common.titanium}</IconText></th><td><Num value={e.resources.titanium} /></td><td className="dim">{m.common.perTick(fmtShort(getTitaniumPerTick(e)))}</td></tr>
-            <tr><th><IconText name="quadrants">{m.status.quadrants}</IconText></th><td colSpan={2}>{fmt(e.quadrants)}</td></tr>
+          </tbody>
+        </table>
+        <h3 className="kv-group">{t.groups.territory}</h3>
+        <table className="kv empire-kv" aria-label={t.groups.territory}>
+          <tbody>
+            <tr><th><IconText name="quadrants">{m.status.quadrants}</IconText></th><td>{fmt(e.quadrants)}</td><td className="dim">{m.status.free(fmt(getFreeQuadrants(e)))}</td></tr>
+          </tbody>
+        </table>
+        <h3 className="kv-group">{t.groups.buildings}</h3>
+        <table className="kv empire-kv" aria-label={t.groups.buildings}>
+          <tbody>
             {BUILDING_IDS.map((b) => (
-              <tr key={b}><th><IconText name={b}>{m.buildings[b]}</IconText></th><td>{fmt(e.buildings[b])}</td><td className="dim" title={t.buildingShare}>{fmtPct(getBuildingPercent(e, b) / 100)}</td></tr>
+              <tr key={b}><th><IconText name={b}>{m.buildings[b]}</IconText></th><td>{fmt(e.buildings[b])}</td><td className="dim"><BuildingShare empire={e} building={b} /></td></tr>
             ))}
           </tbody>
         </table>

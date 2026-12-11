@@ -14,6 +14,9 @@ import { de } from '../src/i18n/de';
 import { en } from '../src/i18n/en';
 import { createI18n, detectLanguage, LANGUAGES } from '../src/i18n/i18n';
 
+/** fmtPct trennt Zahl und „%“ mit einem geschützten Leerzeichen */
+const NBSP = String.fromCharCode(160);
+
 const DE = createI18n('de');
 const EN = createI18n('en');
 
@@ -61,7 +64,7 @@ describe('Zahlenformat', () => {
   it('folgt der Sprache', () => {
     expect(DE.fmt(1234567)).toBe('1.234.567');
     expect(EN.fmt(1234567)).toBe('1,234,567');
-    expect(DE.fmtPct(0.25)).toBe('25 %');
+    expect(DE.fmtPct(0.25)).toBe(`25${NBSP}%`);
     expect(EN.fmtPct(0.25)).toBe('25%');
   });
 
@@ -81,8 +84,8 @@ describe('Zahlenformat', () => {
   });
 
   it('Prozent mit Vorzeichen', () => {
-    expect(DE.fmtSignedPct(0.4)).toBe('+40 %');
-    expect(DE.fmtSignedPct(-0.25)).toBe('−25 %');
+    expect(DE.fmtSignedPct(0.4)).toBe(`+40${NBSP}%`);
+    expect(DE.fmtSignedPct(-0.25)).toBe(`−25${NBSP}%`);
     expect(EN.fmtSignedPct(0)).toBe('±0%');
   });
 });
@@ -172,10 +175,10 @@ describe('zusammengesetzte Texte', () => {
 
   it('listet nur vorhandene Rassenboni, Tick-Boni als absolute Ticks', () => {
     expect(raceBonusLines(DE, 'nyxari')).toEqual([
-      '−20 % Quadranten-Kosten',
-      '−50 % Spionageverluste',
+      `−20${NBSP}% Quadranten-Kosten`,
+      `−50${NBSP}% Spionageverluste`,
       '+1 Spionageaktion/Tick',
-      '+50 % Beute beim Diebstahl',
+      `+50${NBSP}% Beute beim Diebstahl`,
     ]);
     expect(raceBonusLines(EN, 'drakonid')).toEqual([
       '−30% combat losses',
@@ -183,7 +186,7 @@ describe('zusammengesetzte Texte', () => {
       '−10 ticks flight time',
     ]);
     expect(raceBonusLines(DE, 'terran')).toContain('−5 Ticks Bauzeit Einrichtungen und Quadranten');
-    expect(raceBonusLines(DE, 'pyrarch')).toContain('+30 % gegnerische Kampfverluste');
+    expect(raceBonusLines(DE, 'pyrarch')).toContain(`+30${NBSP}% gegnerische Kampfverluste`);
     expect(raceBonusLines(EN, 'umbrite')).toContain('+50% losses of enemy spies');
     // Phase 75: Angriff, Verteidigung und Spionage stecken in den Schiffswerten, nicht mehr in den Rassenboni
     expect(raceBonusLines(DE, 'korund').join()).not.toMatch(/Angriff|Verteidigung|Spionageabwehr/);

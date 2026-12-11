@@ -3,13 +3,14 @@ import { getResearchQueueLevels, QUEUE_MAX_ENTRIES, queuedOrderAction, type Queu
 import { queuedOrderText, reasonText } from '../game/text';
 import type { GameApi } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
-import { ActionButton, Panel } from './ui';
+import { ActionButton, ConfirmAction, Panel } from './ui';
 
 /**
  * Eine Warteschlange: Einträge in Startreihenfolge mit Verschieben und Entfernen.
  * Beim ersten Eintrag steht, worauf er wartet (gleiche Prüfung wie beim direkten Auftrag).
  * Mit `hideEmpty` erscheint eine leere Warteschlange gar nicht. „Leeren“ entfernt nach einer Rückfrage alle Einträge
  * (je Eintrag ein QUEUE_REMOVE; höchstens QUEUE_MAX_ENTRIES Aktionen, online unter dem Nachrichtenlimit).
+ * Die Rückfrage öffnet ein eingeklapptes Panel vorübergehend, damit sie sichtbar ist.
  */
 export function QueuePanel({ game, kind, hideEmpty = false }: { game: GameApi; kind: QueueKind; hideEmpty?: boolean }) {
   const i18n = useI18n();
@@ -30,6 +31,7 @@ export function QueuePanel({ game, kind, hideEmpty = false }: { game: GameApi; k
     <Panel
       title={title}
       collapseId={`queue-${kind}`}
+      forceOpen={confirming}
       aside={
         <span className="queue-aside">
           <span className="dim">{t.fill(fmt(entries.length), fmt(QUEUE_MAX_ENTRIES))}</span>
@@ -42,19 +44,13 @@ export function QueuePanel({ game, kind, hideEmpty = false }: { game: GameApi; k
       }
     >
       {confirming && entries.length > 0 && (
-        <div className="queue-clear">
-          <p className="notice" role="alert">
-            {t.clearConfirm(fmt(entries.length), entries.length === 1)}
-          </p>
-          <div className="row">
-            <button type="button" className="danger" onClick={clearAll}>
-              {t.clearFinal}
-            </button>
-            <button type="button" onClick={() => setConfirming(false)}>
-              {t.cancel}
-            </button>
-          </div>
-        </div>
+        <ConfirmAction
+          message={t.clearConfirm(fmt(entries.length), entries.length === 1)}
+          confirmLabel={t.clearFinal}
+          cancelLabel={t.cancel}
+          onConfirm={clearAll}
+          onClose={() => setConfirming(false)}
+        />
       )}
       {entries.length === 0 ? (
         <p className="dim">{t.empty}</p>
