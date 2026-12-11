@@ -1,14 +1,14 @@
 ---
 name: release
-description: Bump the Quadrant Reign version (minor 0.<phase>.0 or patch 0.<phase>.<n>) and update every place that must match - all package.json files, package-lock.json, CHANGELOG.md, apps/web/src/news.ts and news.entries in de.ts/en.ts - then verify with news.test.ts. Use when a phase or a fix is finished and needs a version, or when the user says "release", "Version erhöhen", "Changelog", "Neuigkeiten".
+description: Bump the Quadrant Reign version (next minor 0.<n+1>.0 or patch 0.<n>.<m+1>, numbered without gaps) and update every place that must match - all package.json files, package-lock.json, CHANGELOG.md, apps/web/src/news.ts and news.entries in de.ts/en.ts - then verify with news.test.ts. Use when a phase or a fix is finished and needs a version, or when the user says "release", "Version erhöhen", "Changelog", "Neuigkeiten".
 argument-hint: "[minor|patch] [Kurzbeschreibung]"
 ---
 
 # Release: Version, Changelog und Neuigkeiten
 
 Argumente: `$ARGUMENTS` (z. B. `patch` oder `minor 45`). Fehlt die Art, entscheide nach CLAUDE.md:
-- **Minor `0.<Phase>.0`**: größere Änderung oder alles, was den Server betrifft (`apps/server`, Protokoll in `game-core/src/protocol.ts`, Spielstand-Format). Phase = Nummer der zugehörigen `planning/phase-<nr>-*.md`.
-- **Patch `0.<Phase>.<n+1>`**: kleine reine Client-Änderung oder kleiner Bugfix, zur aktuellen Phase.
+- **Minor `0.<n+1>.0`**: größere Änderung oder alles, was den Server betrifft (`apps/server`, Protokoll in `game-core/src/protocol.ts`, Spielstand-Format). `<n>` ist die Minor-Nummer der aktuellen Version, **nicht** die Phasennummer: Versionen sind lückenlos (User, 2026-12-11; bis 0.71.1 waren beide gleich).
+- **Patch `0.<n>.<m+1>`**: kleine reine Client-Änderung oder kleiner Bugfix.
 
 Prüfe bei Unsicherheit mit `git diff --stat` bzw. `git log`, was seit der letzten Version geändert wurde.
 
@@ -26,7 +26,7 @@ git fetch --tags --quiet; v=$(node -p "require('./package.json').version"); git 
   - Den vorhandenen Abschnitt der offenen Version in `CHANGELOG.md` ergänzen (passende `### Added/Changed/Fixed`-Listen erweitern, nicht doppelt anlegen).
   - Den vorhandenen Eintrag in `news.entries` (`de.ts`/`en.ts`) ergänzen; den Titel bei Bedarf so anpassen, dass er alle Inhalte abdeckt. Reihenfolge `added` → `changed` → `fixed` beibehalten.
   - `published` in `news.ts` auf die aktuelle Zeit setzen und das Datum im CHANGELOG-Abschnitt passend nachziehen.
-  - Bei einer neuen Phase: In deren Phasen-Datei und in der Tabelle in `plan.md` die offene Version eintragen (z. B. „Version 0.77.0, zusammen mit Phase 77“), nicht `0.<Phase>.0`.
+  - Bei einer neuen Phase: In deren Phasen-Datei und in der Tabelle in `plan.md` die offene Version eintragen (z. B. „Version 0.72.0“).
   - Danach Schritte 6–8.
 
 ## Schritte

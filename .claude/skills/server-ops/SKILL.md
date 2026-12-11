@@ -40,7 +40,7 @@ argument-hint: "<status|logs|backup|restore|accounts|feedback|config> [...]"
 - Manuelles Zurückrollen: `current`-Symlink auf älteres Release, Neustart (README, „Game server on a VPS (Hetzner)“).
 
 ## Deployment
-Nicht per SSH, sondern über Tag `v0.<Phase>.0` (GitHub Action `deploy-server.yml`). Tags nur auf ausdrücklichen Wunsch.
+Nicht per SSH, sondern über einen Minor-Tag `v0.<n>.0` (GitHub Action `deploy-server.yml`). Tags nur auf ausdrücklichen Wunsch.
 
 ## Datenschutz
 Spielernamen, E-Mails, IPs und Feedback-Inhalte bleiben in der Antwort an den User – nicht in Commits, Planungsdateien oder Memory übernehmen (Backlog-Einträge nur sinngemäß und ohne Namen).

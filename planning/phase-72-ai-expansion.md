@@ -1,6 +1,6 @@
 # Phase 72: KI-Expansion bremsen
 
-> Übersicht: [plan.md](plan.md) · Stand: ✅ abgeschlossen 2026-12-11, 0.79.0 (ursprünglich 0.72.0, nie veröffentlicht) (Backlog B „KI greift seit Phase 63 kaum noch an …“, Vorbereitung der neuen Season)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ abgeschlossen 2026-12-11, 0.72.0 (ursprünglich 0.72.0, nie veröffentlicht) (Backlog B „KI greift seit Phase 63 kaum noch an …“, Vorbereitung der neuen Season)
 
 ## Ausgangslage
 Die KI wächst exponentiell. Messung `npm run simulate -- --ticks <N> --seeds 3` (20 KI, Stand 0.71.1), Quadranten je KI im Schnitt:
