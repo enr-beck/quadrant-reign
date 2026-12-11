@@ -689,6 +689,7 @@ export const en: Messages = {
         body: (v: HelpValues) => [
           'The game runs in ticks. Every tick your facilities produce credits and titanium, and construction, research and fleets advance one step.',
           `You start with ${v.startQuadrants} quadrants, ${v.startCredits} credits and ${v.startTitanium} titanium. The goal is to grow your empire and climb the ranking.`,
+          'At the start you design your empire’s emblem from a shape, a pattern, a symbol and three colors – or roll a random one. It appears next to your name in the ranking, galaxy, reports and chat and stays the same for the whole game, so other players always recognize you.',
           'In a local game you trigger ticks with "Next tick" or turn on auto tick. Online, ticks run on the server.',
           'Every tab has its own address, for example #market for the market or #help/combat for a help topic. Single reports (#reports/…) and news versions (#news/…) have one too. Bookmarks and links lead straight there, and the browser back button returns to the previous tab.',
           'When you come back after a few ticks, "While you were away" sums up above the tab what happened: attacks, espionage, finished orders, rank and points – with links to the reports. While the game runs in a background tab, the tab title shows the number of new attacks and spy incidents, for example "(2) Quadrant Reign".',
