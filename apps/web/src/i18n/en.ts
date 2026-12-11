@@ -846,6 +846,7 @@ export const en: Messages = {
   },
 
   overview: {
+    buildingShare: 'Share of your quadrants',
     history: {
       title: 'History',
       metricLabel: 'Metric',
@@ -1526,6 +1527,13 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.71.1': {
+        title: 'Command center: facility shares',
+        items: [
+          added('The command center shows behind every facility what percentage of your quadrants it takes up. Its bonuses depend on that.'),
+          changed('Once you have completed all missions, the congratulations only show for a while and then leave the command center.'),
+        ],
+      },
       '0.71.0': {
         title: 'Emblems in the season archive',
         items: [

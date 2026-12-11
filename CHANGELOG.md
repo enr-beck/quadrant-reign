@@ -4,6 +4,14 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.71.1] - 2026-12-11
+
+### Added
+- **Command center**: the empire table shows each facility's share of the empire's quadrants (`getBuildingPercent`, same value as the "Share" column in the quadrants view) in the third column, with the tooltip "Share of your quadrants".
+
+### Changed
+- **Missions panel after the last mission**: the "All missions completed" panel only shows while the `MISSION_COMPLETED` event is among the recent events (last 10) of the command center, then the panel is hidden instead of staying forever.
+
 ## [0.71.0] - 2026-12-11
 
 ### Added

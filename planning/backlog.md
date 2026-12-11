@@ -55,8 +55,7 @@ Nur offene Ideen, grob nach Thema gruppiert. Erst bei Beginn bekommen sie eine P
   - Anleitung `docs/gameplay*.md` mit Screenshots je Sprache (`npm run screenshots`), ebenso die Shortcuts im Manifest.
   - Zahlen- und Datumsformate, Pluralregeln (im Russischen mehrere Formen), kyrillische Schrift in der Monospace-Schrift, längere Texte im Smartphone-Layout.
   - Meldungen des Servers (Gründe) kommen schon als Codes und sind damit sprachunabhängig.
-- [ ] **Kommandozentrale: Anteile und Gruppierung** (User, 2026-12-11): Hinter jedem Gebäude den prozentualen Anteil an allen Gebäuden bzw. Quadranten zeigen; eventuell Ressourcen, Quadranten und Gebäude als eigene Gruppen darstellen. Anteil nur im Web aus vorhandenen Zahlen berechnen (keine Regel), Smartphone-Layout mitprüfen.
-- [ ] **Auftrags-Panel nach dem letzten Auftrag** (User, 2026-12-11): Heute bleibt in der Kommandozentrale ein Panel „Aufträge – Alle Aufträge erledigt. Weiter so!“ dauerhaft stehen (`QuestPanel` in `Overview.tsx`). Vorschlag: einmal als Glückwunsch zeigen und danach ausblenden (oder ganz weglassen).
+- [ ] **Kommandozentrale: Gruppierung** (User, 2026-12-11): Ressourcen, Quadranten und Gebäude als eigene Gruppen darstellen (der %-Anteil je Gebäude ist seit 0.71.1 da). Smartphone-Layout mitprüfen; bei 360 px brechen die Gebäudenamen heute schon um.
 - [ ] **Imperiums-Wappen doppelt?** (User, 2026-12-11): Phase 67 prüft nicht, ob ein Wappen schon vergeben ist; zwei Imperien können identisch aussehen (bei der KI per Seed eher selten). Zu klären: stört das (Verwechslung in Rangliste, Galaxie, Berichten), und wenn ja, beim Erstellen/Ändern ablehnen (Validierung in `game-core`, Grund als Code) oder nur warnen bzw. beim Würfeln ein freies wählen.
 
 **D. Server & Daten**

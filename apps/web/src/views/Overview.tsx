@@ -2,12 +2,14 @@ import {
   BUILDING_IDS,
   getCreditsPerTick,
   getActiveMissions,
+  getBuildingPercent,
   getMissionProgress,
   getTitaniumPerTick,
   MISSIONS,
   TUTORIAL_MISSION_COUNT,
   type Empire,
   type EmpireSample,
+  type GameEvent,
 } from '@quadrant-reign/game-core';
 import { useState } from 'react';
 import { LineChart } from '../components/LineChart';
@@ -27,14 +29,16 @@ import type { Navigate } from '../tabs';
 /**
  * Aktive Aufträge mit Fortschritt, Belohnung und Sprung in die passende Ansicht (Phase 56: mehrere gleichzeitig).
  * Sind mehrere offen, zeigt das Panel einen davon; ‹ und › blättern (am Ende geht es von vorn los, 0.60.3).
+ * Sind alle erledigt, erscheint der Glückwunsch nur, solange der Abschluss unter „Letzte Ereignisse“ steht (0.71.1).
  */
-function QuestPanel({ empire, navigate }: { empire: Empire; navigate: Navigate }) {
+function QuestPanel({ empire, recent, navigate }: { empire: Empire; recent: readonly GameEvent[]; navigate: Navigate }) {
   const i18n = useI18n();
   const { m, fmt } = i18n;
   const t = m.quests;
   const active = getActiveMissions(empire);
   const [selected, setSelected] = useState(0);
   if (empire.missionsDone.length >= MISSIONS.length) {
+    if (!recent.some((ev) => ev.type === 'MISSION_COMPLETED')) return null;
     return (
       <Panel title={t.allDoneTitle}>
         <p className="dim">{t.allDone}</p>
@@ -164,7 +168,7 @@ const RECENT_EVENTS = 10;
 
 export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate }) {
   const i18n = useI18n();
-  const { m, fmt, fmtShort } = i18n;
+  const { m, fmt, fmtShort, fmtPct } = i18n;
   const t = m.overview;
   const { view } = game;
   const e = view.self;
@@ -172,7 +176,7 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
 
   return (
     <div className="grid two">
-      <QuestPanel empire={e} navigate={navigate} />
+      <QuestPanel empire={e} recent={recent} navigate={navigate} />
       <Panel title={`${e.name} · ${m.races[e.race].name}`} aside={<Emblem emblem={e.emblem} size={40} label={m.emblem.title} />}>
         <table className="kv empire-kv">
           <tbody>
@@ -180,7 +184,7 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
             <tr><th><IconText name="titanium">{m.common.titanium}</IconText></th><td><Num value={e.resources.titanium} /></td><td className="dim">{m.common.perTick(fmtShort(getTitaniumPerTick(e)))}</td></tr>
             <tr><th><IconText name="quadrants">{m.status.quadrants}</IconText></th><td colSpan={2}>{fmt(e.quadrants)}</td></tr>
             {BUILDING_IDS.map((b) => (
-              <tr key={b}><th><IconText name={b}>{m.buildings[b]}</IconText></th><td colSpan={2}>{fmt(e.buildings[b])}</td></tr>
+              <tr key={b}><th><IconText name={b}>{m.buildings[b]}</IconText></th><td>{fmt(e.buildings[b])}</td><td className="dim" title={t.buildingShare}>{fmtPct(getBuildingPercent(e, b) / 100)}</td></tr>
             ))}
           </tbody>
         </table>

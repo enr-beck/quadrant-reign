@@ -1784,6 +1784,9 @@ test('Gebäude-Icons in Kommandozentrale und Quadranten (0.63.4)', async ({ page
   for (const name of ['Weltraumhafen', 'Konstruktionshalle', 'Geheimdienstzentrale']) {
     await expect(empire.getByRole('row', { name: new RegExp(`^${name}`) }).locator('svg.qr-icon')).toBeVisible();
   }
+  // 0.71.1: Anteil an den Quadranten hinter jedem Gebäude
+  await expect(empire.getByRole('row', { name: /^Weltraumhafen/ }).locator('td').last()).toHaveText(/^\d+(,\d+)?\s%$/);
+  await expect(empire.locator('td[title="Anteil an deinen Quadranten"]')).toHaveCount(9);
   await openTab(page, 'Quadranten');
   const rows = page.locator('table.data tbody tr');
   await expect(rows.first().locator('td').first().locator('svg.qr-icon')).toBeVisible();

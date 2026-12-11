@@ -28,6 +28,7 @@
 ## Statuslog
 - 2026-12-11: Phase angelegt.
 - 2026-12-11: Umgesetzt. Spalte `emblem` (Schema 2, `ALTER TABLE`), `Standing`/`SeasonStanding.emblem`, Wappen in der Admin-Rangliste, Monitor auf `7,22,37,52 * * * *`. Typecheck ✅, Unit-Tests ✅ (game-core 688, server 205, web 300; neu: Archivieren mit Wappen, Migration von Schema 1), Web-Build ✅, E2E `admin.spec.ts` „Seasons“ (chromium) ✅ mit neuer Wappen-Prüfung, `mobile.spec.ts` „Seasons passen“ (mobile, iphone) ✅, Screenshot geprüft.
+- 2026-12-11: Patch 0.71.1 (nur Client, Backlog C): Anteil je Gebäude an den Quadranten in der Kommandozentrale; Glückwunsch-Panel nach dem letzten Auftrag nur, solange `MISSION_COMPLETED` unter den letzten 10 Ereignissen steht. Typecheck ✅, Unit-Tests ✅ (688/205/302), Build ✅, E2E `game.spec.ts` „Gebäude-Icons in Kommandozentrale“ (chromium) ✅, `mobile.spec.ts` „Mehrere Aufträge und Statistik“ (mobile, iphone) ✅.
 
 ## Offene Punkte
 - Monitor nach ein paar Tagen prüfen (`gh run list --workflow=monitor.yml`); läuft er weiter unzuverlässig, einen externen Uptime-Dienst einrichten.

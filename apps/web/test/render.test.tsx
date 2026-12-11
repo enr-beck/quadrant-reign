@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
   applyAction,
+  MISSIONS,
   getPlayerView,
   getAvailableSpies,
   NEWBIE_PROTECTION_TICKS,
@@ -188,6 +189,24 @@ describe('Ansichten rendern ohne Fehler', () => {
     expect(html.match(/<figure class="line-chart history-chart">[\s\S]*?<path class="series" d="([^"]+)"/)![1]!.split(' ')).toHaveLength(history.length);
     expect(html).toMatch(/role="img" aria-label="Punkte von Tick \d+ bis \d+: von [\d.]+ auf [\d.]+, zwischen/);
     expect(html).not.toContain('<td class="num" data-label="Punkte">');
+  });
+
+  it('Kommandozentrale: Anteil je Gebäude an den Quadranten (0.71.1)', () => {
+    const html = renderToStaticMarkup(<Overview game={game} navigate={() => {}} />);
+    expect(html.match(/<td class="dim" title="Anteil an deinen Quadranten">[\d,]+ %<\/td>/g)!.length).toBeGreaterThan(0);
+  });
+
+  it('Kommandozentrale: Glückwunsch nach dem letzten Auftrag nur, solange der Abschluss unter den letzten Ereignissen steht (0.71.1)', () => {
+    const P = session.playerId;
+    const done = updateEmpire(session.state, P, (e) => ({ ...e, missionsDone: MISSIONS.map((q) => q.id), missionsActive: [] }));
+    const last = MISSIONS[MISSIONS.length - 1]!.id;
+    const fresh = { ...session, state: { ...done, events: [...done.events, { id: 9_999, tick: done.tick, empireId: P, type: 'MISSION_COMPLETED' as const, mission: last, reward: { credits: 1, titanium: 0 } }] } };
+    expect(renderToStaticMarkup(<Overview game={api(fresh)} navigate={() => {}} />)).toContain('Alle Aufträge erledigt');
+    // später: der Abschluss ist aus den letzten Ereignissen verschwunden
+    const later = { ...session, state: { ...done, events: done.events.filter((ev) => ev.type !== 'MISSION_COMPLETED') } };
+    const html = renderToStaticMarkup(<Overview game={api(later)} navigate={() => {}} />);
+    expect(html).not.toContain('Alle Aufträge erledigt');
+    expect(html).not.toContain('data-mission=');
   });
 
   it('Rangliste: Treemap mit einer Kachel je Imperium, eigenes umrandet, Legende', () => {

@@ -892,6 +892,7 @@ export const de = {
   },
 
   overview: {
+    buildingShare: 'Anteil an deinen Quadranten',
     history: {
       title: 'Verlauf',
       metricLabel: 'Kennzahl',
@@ -1572,6 +1573,13 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.71.1': {
+        title: 'Kommandozentrale: Anteile der Einrichtungen',
+        items: [
+          added('Die Kommandozentrale zeigt hinter jeder Einrichtung, wie viel Prozent deiner Quadranten sie belegt. Davon hängen ihre Boni ab.'),
+          changed('Hast du alle Aufträge erledigt, erscheint der Glückwunsch nur noch kurz und verschwindet dann aus der Kommandozentrale.'),
+        ],
+      },
       '0.71.0': {
         title: 'Wappen im Season-Archiv',
         items: [

@@ -569,3 +569,5 @@ Grundlage: Manifest, Symbole, Service Worker und Einzelspiel offline (0.57.2), T
 - [x] **Admin-Ansicht eines Imperiums aufräumen** (User, 2026-12-11): Die Detailansicht eines Imperiums in der Admin-Oberfläche (`AdminEmpireDetails.tsx`) zeigt alles auf einer langen Seite. Aufräumen und auf Unter-Reiter verteilen (z. B. Übersicht, Ressourcen & Gebäude, Flotte, Forschung, Warteschlangen, Angriffe & Spionage, Änderungen). Nur Client (Patch); Browser-Test und `mobile.spec.ts` für die Reiter. → 0.69.1
 - [x] **Wappen im Season-Archiv** (User, 2026-12-11) → Phase 71 (0.71.0): Spalte `emblem` in `standings`, Anzeige in der Admin-Seasonansicht.
 - [x] **Server-Monitor läuft zu selten** (User, 2026-12-11) → Phase 71 (0.71.0): Zeitplan auf `7,22,37,52 * * * *`; nach ein paar Tagen prüfen, sonst externer Uptime-Dienst.
+- [x] **Auftrags-Panel nach dem letzten Auftrag** (User, 2026-12-11) → 0.71.1: Glückwunsch nur, solange der Abschluss unter den letzten Ereignissen steht.
+- [x] **Kommandozentrale: %-Anteil je Gebäude** (User, 2026-12-11) → 0.71.1 (Anteil an den Quadranten); Gruppierung bleibt im Backlog.
