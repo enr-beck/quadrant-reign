@@ -12,6 +12,7 @@ import {
   type BattleSettlement,
 } from './combat';
 import { getScoutStationBonus } from './modifiers';
+import { sumShips } from './ships';
 import { getSizeProtectionFactor } from './protection';
 import type { BuildingId, CombatProfile, EmpireId, RaceId, ResearchId, ShipCounts, ShipTypeId, SiegeStatus, SpyIntel } from './types';
 
@@ -113,8 +114,7 @@ export function simulateCombat(
   const attackPower = getFleetAttackPower(attacker, fleet);
   const defensePower = getDefensePower(defender);
   const defenseMultiplier = getDefenseMultiplier(defender);
-  let defenseFromShips = 0;
-  for (const id of SHIP_TYPE_IDS) defenseFromShips += (defender.ships[id] ?? 0) * SHIPS[id].defense;
+  const defenseFromShips = sumShips(defender.ships, (id) => SHIPS[id].defense);
 
   const extraForSureWin: Partial<Record<ShipTypeId, number>> = {};
   const needed = (defensePower * hi) / lo; // Angriff muss echt darüber liegen

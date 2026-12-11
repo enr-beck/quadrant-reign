@@ -2,7 +2,6 @@ import { getAvailableSpyActions, spendSpyAction } from './spyActions';
 import {
   BUILDINGS,
   RESEARCH,
-  SHIP_TYPE_IDS,
   SHIPS,
   SPY_MISSION_FACTORS,
   SPY_TRAVEL_TICKS,
@@ -26,6 +25,7 @@ import { fail, hasOwn, isPositiveInteger, OK, REASONS } from './reasons';
 import { applyCancelOrder, applyPlaceOrder, applySystemTrade, checkCancelOrder, checkPlaceOrder, checkSystemTrade } from './market';
 import { addToQueue, checkQueueAdd, checkQueueMove, checkQueueRemove, moveInQueue, removeFromQueue } from './queues';
 import { checkCanAbandonResearch, checkCanResearch, getResearchCost, getResearchDuration } from './research';
+import { normalizeShips, subtractShips } from './ships';
 import { updateEmpire } from './state';
 import type { Empire, EmpireId, GameState, PlayerAction, PlayerView, Resources, ShipCounts, ValidationResult } from './types';
 
@@ -74,28 +74,6 @@ function enqueue<T extends { count: number; ticksLeft: number }>(
 }
 
 /** Normalisierte Kopie einer Schiffsliste (feste Reihenfolge, nur positive Einträge). */
-function normalizeShips(ships: ShipCounts): ShipCounts {
-  const result: ShipCounts = {};
-  for (const id of SHIP_TYPE_IDS) {
-    const count = ships[id] ?? 0;
-    if (count > 0) result[id] = count;
-  }
-  return result;
-}
-
-/** Heimatbestand ohne die losgeschickten Schiffe. */
-function withoutShips(home: ShipCounts, sent: ShipCounts): ShipCounts {
-  const result: ShipCounts = { ...home };
-  for (const id of SHIP_TYPE_IDS) {
-    const count = sent[id] ?? 0;
-    if (count === 0) continue;
-    const left = (result[id] ?? 0) - count;
-    if (left > 0) result[id] = left;
-    else delete result[id];
-  }
-  return result;
-}
-
 function checkAffordable(empire: Empire, cost: Resources): ValidationResult {
   if (empire.resources.credits < cost.credits) return fail(REASONS.INSUFFICIENT_CREDITS);
   if (empire.resources.titanium < cost.titanium) return fail(REASONS.INSUFFICIENT_TITANIUM);
@@ -297,7 +275,7 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
       const next = updateEmpire({ ...state, nextFleetId: fleetId + 1 }, action.empireId, (e) => {
         return {
           ...consumeRevenge(e, action.targetId),
-          ships: withoutShips(e.ships, ships),
+          ships: subtractShips(e.ships, ships),
           fleets: [
             ...e.fleets,
             { id: fleetId, targetId: action.targetId, ships, phase: 'outbound', ticksLeft: travelTicks },
@@ -325,7 +303,7 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
       const fleetId = state.nextFleetId;
       const next = updateEmpire({ ...state, nextFleetId: fleetId + 1 }, action.empireId, (e) => ({
         ...e,
-        ships: withoutShips(e.ships, spies),
+        ships: subtractShips(e.ships, spies),
         fleets: [
           ...e.fleets,
           { id: fleetId, targetId: action.targetId, ships: spies, phase: 'outbound', ticksLeft: SPY_TRAVEL_TICKS, mission: action.mission },

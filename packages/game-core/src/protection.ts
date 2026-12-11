@@ -10,7 +10,6 @@ import {
   SCORE_PER_BUILDING,
   SCORE_PER_QUADRANT,
   SCORE_PER_SHIP_POINT,
-  SHIP_TYPE_IDS,
   SHIPS,
   SIZE_CORRIDOR_MAX,
   SIZE_PROTECTION_EXPONENT,
@@ -18,17 +17,11 @@ import {
 } from './constants';
 import { fail, hasOwn, OK, REASONS } from './reasons';
 import { getMarketView } from './market';
+import { sumShips } from './ships';
 import type { Empire, EmpireId, GameState, PlayerView, PublicEmpire, ShipCounts, SiegeStatus, ValidationResult, MarketView } from './types';
 
 function shipPoints(ships: ShipCounts): number {
-  let points = 0;
-  for (const id of SHIP_TYPE_IDS) {
-    const count = ships[id] ?? 0;
-    if (count === 0) continue;
-    const def = SHIPS[id];
-    points += count * (def.attack + def.defense + def.spyAttack + def.spyDefense);
-  }
-  return points;
+  return sumShips(ships, (id) => SHIPS[id].attack + SHIPS[id].defense + SHIPS[id].spyAttack + SHIPS[id].spyDefense);
 }
 
 /** Punkte eines Imperiums aufgeteilt nach Quadranten, Gebäuden und Schiffen (Flotten unterwegs zählen mit). */

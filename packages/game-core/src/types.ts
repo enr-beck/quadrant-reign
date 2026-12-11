@@ -16,6 +16,9 @@ export type RaceId =
   | 'pyrarch'
   | 'umbrite';
 
+/** Einrichtungen, deren Wirkung vom Anteil an allen Quadranten abhängt (Werte in `PERCENT_BUILDINGS`). */
+export type PercentBuildingId = 'scoutStation' | 'intelligenceCenter' | 'constructionHall' | 'naniteFactory';
+
 export type BuildingId =
   | 'spaceport'
   | 'titaniumMine'

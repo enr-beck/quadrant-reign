@@ -5,9 +5,10 @@
  */
 import { getDefensePower } from './combat';
 import { getSpyDefensePower } from './espionage';
-import { MISSIONS, RESEARCH, RESEARCH_IDS, SHIP_TYPE_IDS, SHIPS, STARTING_BUILDINGS, STARTING_QUADRANTS } from './constants';
+import { MISSIONS, RESEARCH, RESEARCH_IDS, SHIPS, STARTING_BUILDINGS, STARTING_QUADRANTS } from './constants';
 import { floorSafe } from './math';
 import type { EventEntry } from './events';
+import { sumShips } from './ships';
 import { updateEmpire } from './state';
 import type { Empire, EmpireId, GameState, MissionDef, MissionGoal, MissionId } from './types';
 
@@ -52,12 +53,9 @@ export function withUnlockedMissions(empire: Empire): Empire {
 }
 
 function countShipsOfKind(empire: Empire, kind: 'combat' | 'spy'): number {
-  let total = 0;
-  const add = (ships: Empire['ships']) => {
-    for (const id of SHIP_TYPE_IDS) if (SHIPS[id].kind === kind) total += ships[id] ?? 0;
-  };
-  add(empire.ships);
-  for (const fleet of empire.fleets) add(fleet.ships);
+  const ofKind = (ships: Empire['ships']) => sumShips(ships, (id) => (SHIPS[id].kind === kind ? 1 : 0));
+  let total = ofKind(empire.ships);
+  for (const fleet of empire.fleets) total += ofKind(fleet.ships);
   return total;
 }
 

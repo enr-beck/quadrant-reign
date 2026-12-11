@@ -10,6 +10,7 @@ import type {
   CombatForceTier,
   MissionDef,
   MissionId,
+  PercentBuildingId,
   MissionRequirements,
   RaceDef,
   RaceId,
@@ -227,6 +228,17 @@ export const NANITE_FACTORY_DISCOUNT_MAX = 0.2;
 /** Nanitenfabrik: −1 Tick Bauzeit für Einrichtungen je volle 5 % bebauter Quadranten, max. −4 Ticks. */
 export const NANITE_FACTORY_PERCENT_PER_TICK = 5;
 export const NANITE_FACTORY_TICKS_MAX = 4;
+
+/**
+ * Prozent-Einrichtungen: Ihre Wirkung ist Anteil an allen Quadranten (in %) × `perPercent`, höchstens `max`.
+ * Eine weitere Einrichtung dieser Art braucht nur einen Eintrag hier (`getPercentBuildingEffect`, `getBuildingEffectCap`).
+ */
+export const PERCENT_BUILDINGS = {
+  scoutStation: { perPercent: SCOUT_STATION_BONUS_PER_PERCENT, max: SCOUT_STATION_BONUS_MAX },
+  intelligenceCenter: { perPercent: INTELLIGENCE_CENTER_BONUS_PER_PERCENT, max: INTELLIGENCE_CENTER_BONUS_MAX },
+  constructionHall: { perPercent: CONSTRUCTION_HALL_DISCOUNT_PER_PERCENT, max: CONSTRUCTION_HALL_DISCOUNT_MAX },
+  naniteFactory: { perPercent: NANITE_FACTORY_DISCOUNT_PER_PERCENT, max: NANITE_FACTORY_DISCOUNT_MAX },
+} as const satisfies Record<PercentBuildingId, { perPercent: number; max: number }>;
 
 /** Ressourcenbunker: so viele Credits und Titanium je Bunker sind vor Sonden und Diebstahl geschützt. */
 export const RESOURCE_BUNKER_CREDITS = 5_000;

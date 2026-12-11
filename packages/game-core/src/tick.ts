@@ -2,16 +2,17 @@ import { refillSpyActions } from './spyActions';
 import { applyAction, validateAction } from './actions';
 import { recordAiDefenseFloor } from './aiDefenseFloor';
 import { combatBreakdownFor, combatReportFor, resolveBattle } from './combat';
-import { SHIP_TYPE_IDS, SPY_TRAVEL_TICKS } from './constants';
+import { SPY_TRAVEL_TICKS } from './constants';
 import { appendEvents, type EventEntry } from './events';
 import { recordEmpireHistory } from './history';
 import { closeMarketTick } from './market';
 import { grantRevenge } from './protection';
 import { completeMissions } from './missions';
 import { resolveSpyMission } from './espionage';
-import { countShips, getCreditsPerTick, getFleetTravelTicks, getPioneerQuadrantsPerTick, getTitaniumPerTick } from './modifiers';
+import { getCreditsPerTick, getFleetTravelTicks, getPioneerQuadrantsPerTick, getTitaniumPerTick } from './modifiers';
 import { floorSafe, tidyFraction } from './math';
 import { isQueueWaitingReason, orderOf, QUEUE_KINDS, queuedOrderAction } from './queues';
+import { addShips, countShips } from './ships';
 import { getSortedEmpireIds, updateEmpire } from './state';
 import type { Empire, EmpireId, Fleet, GameEventPayload, GameState, ShipCounts } from './types';
 
@@ -108,15 +109,6 @@ function advanceEmpire(empire: Empire): { empire: Empire; events: GameEventPaylo
     },
     events,
   };
-}
-
-function addShips(ships: ShipCounts, add: ShipCounts): ShipCounts {
-  const result: ShipCounts = { ...ships };
-  for (const id of SHIP_TYPE_IDS) {
-    const n = add[id] ?? 0;
-    if (n > 0) result[id] = (result[id] ?? 0) + n;
-  }
-  return result;
 }
 
 /**

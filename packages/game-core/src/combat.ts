@@ -23,6 +23,7 @@ import { clamp, floorSafe, roundSafe } from './math';
 import { getFreeQuadrants, getHangarShelter, getScoutStationBonus } from './modifiers';
 import { getEmpireScore, getSiegeLossFactor, getSiegeStatus, getSizeProtectionFactor, recordLostDefense } from './protection';
 import { nextFloat, type RngState } from './rng';
+import { sumShips } from './ships';
 import { updateEmpire } from './state';
 import type { CombatBreakdown, CombatForceTier, FullCombatBreakdown, CombatProfile, CombatReport, Empire, EmpireId, GameState, PowerBreakdown, ShipCounts, ShipTypeId } from './types';
 
@@ -66,16 +67,12 @@ export function getDefenseMultiplier(empire: CombatProfile): number {
 
 /** Angriff der Schiffe einer Auswahl vor Boni. */
 function getRawAttack(ships: ShipCounts): number {
-  let raw = 0;
-  for (const id of SHIP_TYPE_IDS) raw += (ships[id] ?? 0) * SHIPS[id].attack;
-  return raw;
+  return sumShips(ships, (id) => SHIPS[id].attack);
 }
 
 /** Verteidigung der Heimatschiffe vor Boni. */
 function getRawShipDefense(empire: CombatProfile): number {
-  let raw = 0;
-  for (const id of SHIP_TYPE_IDS) raw += (empire.ships[id] ?? 0) * SHIPS[id].defense;
-  return raw;
+  return sumShips(empire.ships, (id) => SHIPS[id].defense);
 }
 
 /** Angriffskraft einer Schiffsauswahl des Imperiums (ohne Zufall). */
@@ -166,12 +163,7 @@ export function getBaseLossRates(winnerPower: number, loserPower: number): { win
 
 /** Wert der Schiffe einer Liste für das Recycling: Credits + Titanium × Grundkurs des Markts (Grundkosten). */
 export function getShipsValue(ships: ShipCounts): number {
-  let value = 0;
-  for (const id of SHIP_TYPE_IDS) {
-    const n = ships[id] ?? 0;
-    if (n > 0) value += n * (SHIPS[id].costCredits + SHIPS[id].costTitanium * MARKET_BASE_PRICE);
-  }
-  return value;
+  return sumShips(ships, (id) => SHIPS[id].costCredits + SHIPS[id].costTitanium * MARKET_BASE_PRICE);
 }
 
 /** Anteil am Titanium eigener zerstörter Kampfschiffe, den Bergungsteams zurückholen (Phase 58). */
@@ -183,9 +175,7 @@ export function getSalvageRate(empire: Pick<CombatProfile, 'research'>): number 
 export function getSalvagedTitanium(empire: Pick<CombatProfile, 'research'>, ownLosses: ShipCounts): number {
   const rate = getSalvageRate(empire);
   if (rate <= 0) return 0;
-  let titanium = 0;
-  for (const id of SHIP_TYPE_IDS) titanium += (ownLosses[id] ?? 0) * SHIPS[id].costTitanium;
-  return floorSafe(titanium * rate);
+  return floorSafe(sumShips(ownLosses, (id) => SHIPS[id].costTitanium) * rate);
 }
 
 /** Credits aus Recycling für ein Imperium: Anteil am Wert aller zerstörten Schiffe (abgerundet). */

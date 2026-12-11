@@ -70,6 +70,7 @@ import { getPriceBand, planOrder, sortOrders } from './market';
 import { REASONS } from './reasons';
 import { getResearchCost, getResearchDuration, isResearchAvailable } from './research';
 import { nextFloat } from './rng';
+import { sumShips } from './ships';
 import { getSortedEmpireIds } from './state';
 import type {
   AiProfile,
@@ -171,8 +172,7 @@ function combatShipsByStrength(empire: Empire, stat: 'attack' | 'defense'): Ship
 
 /** Verteidigungskraft der eigenen Schiffe daheim und im Bau (ohne Grundverteidigung der Quadranten). */
 function shipDefensePower(empire: Empire): number {
-  let raw = 0;
-  for (const id of SHIP_TYPE_IDS) raw += (empire.ships[id] ?? 0) * SHIPS[id].defense;
+  let raw = sumShips(empire.ships, (id) => SHIPS[id].defense);
   for (const order of empire.shipQueue) raw += order.count * SHIPS[order.shipType].defense;
   return raw * getDefenseMultiplier(empire);
 }

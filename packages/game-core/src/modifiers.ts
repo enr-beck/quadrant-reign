@@ -9,15 +9,11 @@ import {
   BASE_SHIP_CAPACITY_PER_QUADRANT,
   BUILDINGS,
   BUILDINGS_PER_QUADRANT,
-  CONSTRUCTION_HALL_DISCOUNT_MAX,
-  CONSTRUCTION_HALL_DISCOUNT_PER_PERCENT,
   DOCK_SHIP_CAPACITY,
   PIONEER_HALF_EFFECT_QUADRANTS,
   MIN_BUILD_TICKS,
   MIN_SHIP_BUILD_TICKS,
   MINE_TITANIUM_PER_TICK,
-  NANITE_FACTORY_DISCOUNT_MAX,
-  NANITE_FACTORY_DISCOUNT_PER_PERCENT,
   NANITE_FACTORY_PERCENT_PER_TICK,
   NANITE_FACTORY_TICKS_MAX,
   RACES,
@@ -25,26 +21,16 @@ import {
   RESOURCE_BUNKER_TITANIUM,
   UNDERGROUND_HANGAR_SHIPS,
   RESEARCH,
-  SCOUT_STATION_BONUS_MAX,
-  SCOUT_STATION_BONUS_PER_PERCENT,
-  INTELLIGENCE_CENTER_BONUS_MAX,
-  INTELLIGENCE_CENTER_BONUS_PER_PERCENT,
+  PERCENT_BUILDINGS,
   SHIP_DISMISS_REFUND_SHARE,
-  SHIP_TYPE_IDS,
   SHIPS,
   SPACEPORT_CREDITS_PER_TICK,
   FLEET_TRAVEL_TICKS,
   MIN_FLEET_TRAVEL_TICKS,
 } from './constants';
 import { ceilSafe, floorSafe, tidyFraction } from './math';
-import type { BuildingId, Empire, Resources, ShipCounts, ShipTypeId } from './types';
-
-/** Gesamtzahl der Schiffe in einer Schiffsliste. */
-export function countShips(ships: ShipCounts): number {
-  let total = 0;
-  for (const id of SHIP_TYPE_IDS) total += ships[id] ?? 0;
-  return total;
-}
+import { countShips } from './ships';
+import type { BuildingId, Empire, PercentBuildingId, Resources, ShipTypeId } from './types';
 
 /** Anteil eines Gebäudetyps an allen Quadranten in Prozent (0–100). */
 export function getBuildingPercent(empire: Pick<Empire, 'buildings' | 'quadrants'>, building: BuildingId): number {
@@ -96,35 +82,34 @@ export function getTitaniumBreakEvenPrice(empire: Empire): number {
 // ---------------------------------------------------------------------------
 
 /** Angriffs-/Verteidigungsbonus durch Späher-Stationen (0 … 0,4). Wirkt ab Phase 2 im Kampf. */
+/** Ist das eine Einrichtung, deren Wirkung vom Anteil an allen Quadranten abhängt (`PERCENT_BUILDINGS`)? */
+export function isPercentBuilding(building: BuildingId): building is PercentBuildingId {
+  return Object.prototype.hasOwnProperty.call(PERCENT_BUILDINGS, building);
+}
+
+/** Wirkung einer Prozent-Einrichtung: Anteil an allen Quadranten × Faktor, gedeckelt auf das Maximum. */
+export function getPercentBuildingEffect(empire: Pick<Empire, 'buildings' | 'quadrants'>, building: PercentBuildingId): number {
+  const { perPercent, max } = PERCENT_BUILDINGS[building];
+  return Math.min(getBuildingPercent(empire, building) * perPercent, max);
+}
+
 export function getScoutStationBonus(empire: Pick<Empire, 'buildings' | 'quadrants'>): number {
-  return Math.min(
-    getBuildingPercent(empire, 'scoutStation') * SCOUT_STATION_BONUS_PER_PERCENT,
-    SCOUT_STATION_BONUS_MAX,
-  );
+  return getPercentBuildingEffect(empire, 'scoutStation');
 }
 
 /** Bonus auf Spionageangriff und -abwehr durch Geheimdienstzentralen (0 … 0,4, Phase 63). */
 export function getIntelligenceCenterBonus(empire: Pick<Empire, 'buildings' | 'quadrants'>): number {
-  return Math.min(
-    getBuildingPercent(empire, 'intelligenceCenter') * INTELLIGENCE_CENTER_BONUS_PER_PERCENT,
-    INTELLIGENCE_CENTER_BONUS_MAX,
-  );
+  return getPercentBuildingEffect(empire, 'intelligenceCenter');
 }
 
 /** Schiffskosten-Rabatt durch Konstruktionshallen (0 … 0,5). */
 export function getConstructionHallDiscount(empire: Empire): number {
-  return Math.min(
-    getBuildingPercent(empire, 'constructionHall') * CONSTRUCTION_HALL_DISCOUNT_PER_PERCENT,
-    CONSTRUCTION_HALL_DISCOUNT_MAX,
-  );
+  return getPercentBuildingEffect(empire, 'constructionHall');
 }
 
 /** Kostenrabatt auf Einrichtungen durch Nanitenfabriken (0 … 0,2). */
 export function getNaniteFactoryDiscount(empire: Empire): number {
-  return Math.min(
-    getBuildingPercent(empire, 'naniteFactory') * NANITE_FACTORY_DISCOUNT_PER_PERCENT,
-    NANITE_FACTORY_DISCOUNT_MAX,
-  );
+  return getPercentBuildingEffect(empire, 'naniteFactory');
 }
 
 /** Ticks, um die Nanitenfabriken die Bauzeit von Einrichtungen verkürzen: je volle 5 % einer, höchstens 4. */
@@ -163,17 +148,9 @@ export function getHangarShelter(empire: Pick<Empire, 'buildings'>): number {
  * bringt nichts). `null` für Einrichtungen, deren Wirkung je Stück zählt (Raumhafen, Mine, Dock, Bunker, Hangar).
  */
 export function getBuildingEffectCap(empire: Empire, building: BuildingId): number | null {
-  const maxPercent =
-    building === 'scoutStation'
-      ? SCOUT_STATION_BONUS_MAX / SCOUT_STATION_BONUS_PER_PERCENT
-      : building === 'constructionHall'
-        ? CONSTRUCTION_HALL_DISCOUNT_MAX / CONSTRUCTION_HALL_DISCOUNT_PER_PERCENT
-        : building === 'naniteFactory'
-          ? NANITE_FACTORY_DISCOUNT_MAX / NANITE_FACTORY_DISCOUNT_PER_PERCENT
-          : building === 'intelligenceCenter'
-            ? INTELLIGENCE_CENTER_BONUS_MAX / INTELLIGENCE_CENTER_BONUS_PER_PERCENT
-            : null;
-  return maxPercent === null ? null : ceilSafe((maxPercent / 100) * empire.quadrants);
+  if (!isPercentBuilding(building)) return null;
+  const { perPercent, max } = PERCENT_BUILDINGS[building];
+  return ceilSafe((max / perPercent / 100) * empire.quadrants);
 }
 
 // ---------------------------------------------------------------------------

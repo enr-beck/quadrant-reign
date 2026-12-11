@@ -3,7 +3,7 @@
  * Reine Auswertung der Spielersicht – keine Spielregel, ändert nichts.
  */
 import { EMPIRE_HISTORY_TICKS, MAX_EVENTS_PER_EMPIRE } from './constants';
-import { countShips } from './modifiers';
+import { countShips } from './ships';
 import type { BuildingId, EmpireId, EmpireSample, GameEvent, PlayerView, ResearchId, Resources, ShipCounts } from './types';
 
 /** Lesemarke: zuletzt gesehener Tick und die höchste gesehene Ereignis-ID. */
