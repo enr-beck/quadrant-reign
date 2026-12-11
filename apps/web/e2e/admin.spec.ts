@@ -2,7 +2,7 @@ import { expect, test } from './test';
 import type { Page } from '@playwright/test';
 import { SPY_TRAVEL_TICKS } from '@quadrant-reign/game-core';
 import { registerOnline } from './online-helpers';
-import { adminSection, group, openMenu, openTab, resetStorage, tab } from './nav';
+import { adminSection, empireTab, group, openMenu, openTab, resetStorage, tab } from './nav';
 
 /** Admin-Testserver (playwright.config.ts): jedes beitretende Imperium ist dort Admin. */
 const ADMIN_SERVER = 'ws://localhost:8789';
@@ -35,6 +35,10 @@ test('Admin: Übersicht aller Imperien, Quadranten setzen, Ereignis beim Imperiu
   await table.getByRole('link', { name: 'Spielleitung' }).click();
   await expect(page).toHaveURL(/#admin\/empire-\d+$/);
   await expect(page.getByRole('heading', { name: 'Admin: Spielleitung' })).toBeVisible();
+  // Standard ist die Übersicht; Bearbeiten als eigener Untertab mit Adresse
+  await expect(page.getByRole('heading', { name: 'Übersicht: Spielleitung' })).toBeVisible();
+  await empireTab(page, 'Bearbeiten').click();
+  await expect(page).toHaveURL(/#admin\/empire-\d+\/edit$/);
   const quadrants = page.getByLabel('Quadranten', { exact: true });
   const before = num(await quadrants.inputValue());
   expect(num(await stat(page, 'Quadranten').textContent())).toBe(before);
@@ -47,6 +51,12 @@ test('Admin: Übersicht aller Imperien, Quadranten setzen, Ereignis beim Imperiu
   await quadrants.fill('+1000');
   await expect(page.getByText(`→ ${(before + 1000).toLocaleString('de-DE')}`)).toBeVisible();
   await expect(save).toBeEnabled();
+  // Entwurf bleibt beim Wechsel der Untertabs erhalten und ist am Untertab markiert
+  await expect(empireTab(page, 'Bearbeiten')).toContainText('•');
+  await empireTab(page, 'Flotte').click();
+  await expect(quadrants).toHaveCount(0);
+  await empireTab(page, 'Bearbeiten').click();
+  await expect(quadrants).toHaveValue('+1000');
   await page.screenshot({ path: 'e2e-screenshots/61-admin-editor.png', fullPage: true });
   await save.click();
   await expect(page.getByRole('status').filter({ hasText: 'Gespeichert.' })).toBeVisible();
@@ -54,7 +64,10 @@ test('Admin: Übersicht aller Imperien, Quadranten setzen, Ereignis beim Imperiu
   // Das Feld zeigt nun den neuen Wert als aktuellen
   await expect(quadrants).toHaveValue(String(before + 1000));
   await expect(save).toBeDisabled();
-  // Protokoll dieses Imperiums mit altem und neuem Wert
+  await expect(empireTab(page, 'Bearbeiten')).not.toContainText('•');
+  // Protokoll dieses Imperiums mit altem und neuem Wert (Untertab „Änderungen“)
+  await empireTab(page, 'Änderungen').click();
+  await expect(page).toHaveURL(/#admin\/empire-\d+\/log$/);
   const log = page.locator('table.admin-log');
   await expect(log).toContainText(`Quadranten: ${before.toLocaleString('de-DE')} → ${(before + 1000).toLocaleString('de-DE')}`);
   // Ausgangswert hängt davon ab, ob schon ein Tick Produktion gebracht hat; der Abzug ist immer 1.000
@@ -64,6 +77,7 @@ test('Admin: Übersicht aller Imperien, Quadranten setzen, Ereignis beim Imperiu
   await page.screenshot({ path: 'e2e-screenshots/62-admin-protokoll.png', fullPage: true });
 
   // Abgelehnt vom Server: zu viele Einrichtungen für die Quadranten
+  await empireTab(page, 'Bearbeiten').click();
   await page.getByLabel('Dock', { exact: true }).fill('999999999');
   await save.click();
   await expect(page.getByRole('status').filter({ hasText: 'Nicht genug freie Quadranten' })).toBeVisible();
@@ -93,6 +107,7 @@ test('Admin: alle Details eines Imperiums mit Forschung, Aufträgen, Flotten und
   // Credits per Admin-Editor, dann Forschung starten und im allgemeinen Chat schreiben
   await openTab(page, 'Admin');
   await page.locator('table.admin-table').getByRole('link', { name }).click();
+  await empireTab(page, 'Bearbeiten').click();
   await page.getByLabel('Credits', { exact: true }).fill('+200000');
   await page.getByRole('button', { name: 'Änderungen speichern' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Gespeichert.' })).toBeVisible();
@@ -105,19 +120,25 @@ test('Admin: alle Details eines Imperiums mit Forschung, Aufträgen, Flotten und
 
   await openTab(page, 'Admin');
   await page.locator('table.admin-table').getByRole('link', { name }).click();
-  const details = page.locator('.panel', { has: page.getByRole('heading', { name: `Alle Details: ${name}` }) });
+  const details = page.locator('.panel', { has: page.getByRole('heading', { name: `Übersicht: ${name}` }) });
   await expect(details).toContainText('Produktion');
   await expect(details).toContainText(/Anfängerschutz\s*bis Tick \d+/);
   await expect(details).toContainText('Angriffs-Status');
+  await empireTab(page, 'Bau & Forschung').click();
+  await expect(page).toHaveURL(/#admin\/empire-\d+\/build$/);
   const research = page.locator('.panel', { has: page.getByRole('heading', { name: 'Forschung', exact: true }) });
   await expect(research).toContainText(/Läuft: Waffentechnologie Stufe 1, noch \d+ Tick/);
   await expect(research.locator('table.admin-research tr')).not.toHaveCount(0);
   await expect(page.locator('.panel', { has: page.getByRole('heading', { name: 'In Arbeit', exact: true }) })).toContainText(/Forschung: Waffentechnologie – noch \d+ Tick/);
+  await page.screenshot({ path: 'e2e-screenshots/63-admin-details.png', fullPage: true });
+  await empireTab(page, 'Flotte').click();
   await expect(page.locator('.panel', { has: page.getByRole('heading', { name: 'Flottenbewegungen', exact: true }) })).toContainText('Keine Flotten unterwegs.');
+  // Direkt über die Adresse: Untertab Chat
+  await page.evaluate(() => (location.hash = location.hash.replace(/\/fleet$/, '/chat')));
+  await expect(empireTab(page, 'Chat')).toHaveAttribute('aria-current', 'page');
   const chat = page.locator('.panel', { has: page.getByRole('heading', { name: 'Letzte Nachrichten im allgemeinen Chat' }) });
   await expect(chat).toContainText('Grüße an alle');
   await expect(chat).toContainText('Räume und Direktnachrichten bleiben privat');
-  await page.screenshot({ path: 'e2e-screenshots/63-admin-details.png', fullPage: true });
 });
 
 test('Admin-Reiter fehlt ohne Admin-Recht und im Einzelspiel', async ({ page }) => {
@@ -162,6 +183,7 @@ test('Admin: Angriffe & Spionage – Protokoll mit Täter und Ziel, anfliegende 
   await endProtection();
   await openTab(page, 'Admin');
   await page.locator('table.admin-table').getByRole('link', { name: actorName }).click();
+  await empireTab(page, 'Bearbeiten').click();
   await page.getByLabel('Nachtfalke', { exact: true }).fill('60');
   await page.getByLabel('Patrouillenjäger', { exact: true }).fill('20');
   await page.getByRole('button', { name: 'Änderungen speichern' }).click();
@@ -169,6 +191,7 @@ test('Admin: Angriffe & Spionage – Protokoll mit Täter und Ziel, anfliegende 
   // Das ungeschützte Ziel vergrößern: KI-Angriffe könnten es sonst unter den Größenkorridor drücken
   await page.getByRole('link', { name: 'Alle Imperien' }).click();
   await page.locator('table.admin-table').getByRole('link', { name: targetName }).click();
+  await empireTab(page, 'Bearbeiten').click();
   await page.getByLabel('Quadranten', { exact: true }).fill('+500');
   await page.getByRole('button', { name: 'Änderungen speichern' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Gespeichert.' })).toBeVisible();
@@ -212,6 +235,7 @@ test('Admin: Angriffe & Spionage – Protokoll mit Täter und Ziel, anfliegende 
   // Editor des Ziels: Abschnitt mit dem Raub, Link zur gefilterten Seite
   await adminSection(page, 'Imperien').click();
   await page.locator('table.admin-table').getByRole('link', { name: targetName }).click();
+  await empireTab(page, 'Angriffe & Spionage').click();
   await expect(page.getByRole('heading', { name: `Angriffe & Spionage: ${targetName}` })).toBeVisible();
   await expect(page.locator('table.hostile-log').getByRole('row').filter({ hasText: actorName })).toContainText('Ressourcenraub');
   await page.getByRole('link', { name: `Alle Angriffe und Spionage gegen ${targetName}` }).click();

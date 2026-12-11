@@ -1295,7 +1295,7 @@ export const en: Messages = {
   },
 
   adminDetail: {
-    title: (name: string) => `All details: ${name}`,
+    title: (name: string) => `Overview: ${name}`,
     loading: 'Loading details …',
     gone: 'This empire no longer exists.',
     points: 'Points',
@@ -1324,6 +1324,18 @@ export const en: Messages = {
 
   admin: {
     sectionsLabel: 'Admin sections',
+    empireSectionsLabel: 'Empire sections',
+    empireSections: {
+      overview: 'Overview',
+      edit: 'Edit',
+      build: 'Building & research',
+      fleet: 'Fleet',
+      hostility: 'Attacks & espionage',
+      chat: 'Chat',
+      log: 'Changes',
+    },
+    editPanel: 'Change values',
+    unsaved: 'Unsaved changes',
     sections: {
       empires: 'Empires',
       hostility: 'Attacks & espionage',
@@ -1444,6 +1456,12 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.69.1': {
+        title: 'Tidier admin view',
+        items: [
+          changed('For game admins: the view of an empire in the admin area is now split into sub-tabs (Overview, Edit, Building & research, Fleet, Attacks & espionage, Chat, Changes) instead of one long page.'),
+        ],
+      },
       '0.69.0': {
         title: 'Round results are kept',
         items: [

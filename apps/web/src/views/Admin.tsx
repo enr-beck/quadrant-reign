@@ -10,6 +10,7 @@ import {
   type AdminLogEntry,
   type BuildingId,
   type ChatReport,
+  type EmpireId,
   type FeedbackEntry,
   type ShipTypeId,
 } from '@quadrant-reign/game-core';
@@ -19,7 +20,7 @@ import type { AdminApi, GameApi } from '../game/useGame';
 import type { Messages } from '../i18n/de';
 import { useI18n } from '../i18n/I18nContext';
 import { routeHash } from '../route';
-import { AdminEmpireDetails } from './AdminEmpireDetails';
+import { AdminEmpireDetails, type AdminDetailPart } from './AdminEmpireDetails';
 import { AdminHostility, AdminHostilityForEmpire, HOSTILITY_SUB, parseHostilitySub } from './AdminHostility';
 import type { Navigate } from '../tabs';
 
@@ -281,7 +282,8 @@ export function Admin({ game, navigate, sub }: { game: GameApi; navigate: Naviga
   }
   const hostility = parseHostilitySub(sub);
   const section: AdminSection = hostility ? 'hostility' : (SECTION_BY_SUB[sub ?? ''] ?? 'empires');
-  const target = section === 'empires' && sub ? admin.view.empires.find((e) => e.id === sub) : undefined;
+  const empireSub = section === 'empires' && sub ? parseEmpireSub(sub) : null;
+  const target = empireSub ? admin.view.empires.find((e) => e.id === empireSub.empireId) : undefined;
   let content;
   if (hostility) {
     content = <AdminHostility key={sub} admin={admin} view={admin.view} {...(hostility.targetId ? { initialTargetId: hostility.targetId } : {})} />;
@@ -296,7 +298,7 @@ export function Admin({ game, navigate, sub }: { game: GameApi; navigate: Naviga
       </Panel>
     );
   } else if (target) {
-    content = <AdminEditor key={target.id} admin={admin} empire={target} navigate={navigate} />;
+    content = <AdminEmpire key={target.id} admin={admin} empire={target} part={empireSub!.part} navigate={navigate} />;
   } else {
     content = <AdminTable admin={admin} missing={sub !== undefined} />;
   }
@@ -345,6 +347,22 @@ function AdminSections({ admin, active, navigate }: { admin: AdminApi; active: A
     </nav>
   );
 }
+
+/** Untertabs eines Imperiums (0.69.1); die Adresse ist `#admin/<id>` (Übersicht) bzw. `#admin/<id>/<bereich>`. */
+type EmpirePart = AdminDetailPart | 'edit' | 'hostility' | 'log';
+const EMPIRE_PARTS: readonly EmpirePart[] = ['overview', 'edit', 'build', 'fleet', 'hostility', 'chat', 'log'];
+const DETAIL_PARTS: readonly EmpirePart[] = ['overview', 'build', 'fleet', 'chat'];
+const isEmpirePart = (part: string): part is EmpirePart => (EMPIRE_PARTS as readonly string[]).includes(part);
+
+/** Zerlegt `<id>` bzw. `<id>/<bereich>`; ein unbekannter Bereich zeigt die Übersicht. */
+export function parseEmpireSub(sub: string): { empireId: EmpireId; part: EmpirePart } {
+  const slash = sub.indexOf('/');
+  if (slash < 0) return { empireId: sub, part: 'overview' };
+  const part = sub.slice(slash + 1);
+  return { empireId: sub.slice(0, slash), part: isEmpirePart(part) ? part : 'overview' };
+}
+
+const empirePartSub = (empireId: EmpireId, part: EmpirePart) => (part === 'overview' ? empireId : `${empireId}/${part}`);
 
 function AdminTable({ admin, missing }: { admin: AdminApi; missing: boolean }) {
   const { m, fmt } = useI18n();
@@ -403,7 +421,7 @@ function AdminTable({ admin, missing }: { admin: AdminApi; missing: boolean }) {
   );
 }
 
-function AdminEditor({ admin, empire: e, navigate }: { admin: AdminApi; empire: AdminEmpire; navigate: Navigate }) {
+function AdminEmpire({ admin, empire: e, part, navigate }: { admin: AdminApi; empire: AdminEmpire; part: EmpirePart; navigate: Navigate }) {
   const i18n = useI18n();
   const { m, fmt } = i18n;
   const t = m.admin;
@@ -489,44 +507,64 @@ function AdminEditor({ admin, empire: e, navigate }: { admin: AdminApi; empire: 
         <p className="dim">
           {t.summary(m.races[e.race].name, e.id, fmt(e.freeQuadrants), fmt(e.usedCapacity), fmt(e.shipCapacity), fmt(e.shipsAway))}
         </p>
-        <form className="admin-form" onSubmit={submit}>
-          <fieldset>
-            <legend>{t.resources}</legend>
-            <div className="admin-fields">
-              {input('credits', m.common.credits)}
-              {input('titanium', m.common.titanium)}
-              {input('quadrants', t.quadrants)}
+        <nav className="sub-tabs empire-tabs" aria-label={t.empireSectionsLabel}>
+          {EMPIRE_PARTS.map((p) => (
+            <button key={p} className={p === part ? 'active' : undefined} aria-current={p === part ? 'page' : undefined} onClick={() => navigate('admin', empirePartSub(e.id, p))}>
+              {t.empireSections[p]}
+              {p === 'edit' && changed && (
+                <span className="badge" title={t.unsaved}>
+                  •<span className="sr-only">{t.unsaved}</span>
+                </span>
+              )}
+            </button>
+          ))}
+        </nav>
+      </Panel>
+      {part === 'edit' && (
+        <Panel title={t.editPanel} wide>
+          <form className="admin-form" onSubmit={submit}>
+            <fieldset>
+              <legend>{t.resources}</legend>
+              <div className="admin-fields">
+                {input('credits', m.common.credits)}
+                {input('titanium', m.common.titanium)}
+                {input('quadrants', t.quadrants)}
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>{t.buildings}</legend>
+              <div className="admin-fields">{BUILDING_IDS.map((id) => input(`building:${id}`, m.buildings[id]))}</div>
+            </fieldset>
+            <fieldset>
+              <legend>{t.homeShips}</legend>
+              <div className="admin-fields">{ships.map((id) => input(`ship:${id}`, m.ships[id]))}</div>
+            </fieldset>
+            <p className="dim small">{t.hint}</p>
+            <div className="admin-actions">
+              <button type="submit" className="primary" disabled={pending !== null || !changed}>
+                {pending !== null ? t.saving : t.save}
+              </button>
+              <button type="button" disabled={Object.keys(draft).length === 0} onClick={() => (setDraft({}), setMessage(null))}>
+                {t.reset}
+              </button>
             </div>
-          </fieldset>
-          <fieldset>
-            <legend>{t.buildings}</legend>
-            <div className="admin-fields">{BUILDING_IDS.map((id) => input(`building:${id}`, m.buildings[id]))}</div>
-          </fieldset>
-          <fieldset>
-            <legend>{t.homeShips}</legend>
-            <div className="admin-fields">{ships.map((id) => input(`ship:${id}`, m.ships[id]))}</div>
-          </fieldset>
-          <p className="dim small">{t.hint}</p>
-          <div className="admin-actions">
-            <button type="submit" className="primary" disabled={pending !== null || !changed}>
-              {pending !== null ? t.saving : t.save}
-            </button>
-            <button type="button" disabled={Object.keys(draft).length === 0} onClick={() => (setDraft({}), setMessage(null))}>
-              {t.reset}
-            </button>
-          </div>
-          {message && (
-            <p className={message.ok ? 'admin-ok' : 'notice'} role="status">
-              {message.text}
-            </p>
-          )}
-        </form>
-      </Panel>
-      {admin.view && <AdminEmpireDetails admin={admin} view={admin.view} empireId={e.id} name={e.name} />}
-      <AdminHostilityForEmpire admin={admin} empireId={e.id} name={e.name} />
-      <Panel title={t.logTitleEmpire(e.name)} wide>
-        <AdminLogTable entries={admin.log.filter((entry) => entry.targetId === e.id)} showTarget={false} />
-      </Panel>
+            {message && (
+              <p className={message.ok ? 'admin-ok' : 'notice'} role="status">
+                {message.text}
+              </p>
+            )}
+          </form>
+        </Panel>
+      )}
+      {DETAIL_PARTS.includes(part) && admin.view && (
+        <AdminEmpireDetails admin={admin} view={admin.view} empireId={e.id} name={e.name} part={part as AdminDetailPart} />
+      )}
+      {part === 'hostility' && <AdminHostilityForEmpire admin={admin} empireId={e.id} name={e.name} />}
+      {part === 'log' && (
+        <Panel title={t.logTitleEmpire(e.name)} wide>
+          <AdminLogTable entries={admin.log.filter((entry) => entry.targetId === e.id)} showTarget={false} />
+        </Panel>
+      )}
     </div>
   );
 }

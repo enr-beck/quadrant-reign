@@ -4,6 +4,12 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.69.1] - 2026-12-11
+
+### Changed
+- **Admin view of an empire split into sub-tabs.** The empire page in the admin view (`#admin/<id>`) used to show the editor, all details, the attack and espionage log and the change log on one long page. A header with name, summary and "All empires" now stays on top, followed by the sub-tabs Overview, Edit, Building & research, Fleet, Attacks & espionage, Chat and Changes, each with its own address (`#admin/<id>/<section>`, e.g. `/edit`, `/build`, `/fleet`, `/hostility`, `/chat`, `/log`; Overview without a suffix, unknown sections show the overview). An unsaved draft in the editor is kept when switching sub-tabs and marked on the "Edit" tab. `AdminEmpireDetails` renders one part at a time (`part` prop); the overview panel is now titled "Overview: <name>".
+- `routeHash` encodes every segment of a sub-target separately, so `/` stays readable in addresses (`#admin/empire-01/fleet` instead of `%2F`); `parseRoute` reads both forms.
+
 ## [0.69.0] - 2026-12-11
 
 ### Added

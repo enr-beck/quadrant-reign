@@ -1341,7 +1341,7 @@ export const de = {
   },
 
   adminDetail: {
-    title: (name: string) => `Alle Details: ${name}`,
+    title: (name: string) => `Übersicht: ${name}`,
     loading: 'Details werden geladen …',
     gone: 'Dieses Imperium gibt es nicht mehr.',
     points: 'Punkte',
@@ -1370,6 +1370,18 @@ export const de = {
 
   admin: {
     sectionsLabel: 'Admin-Bereiche',
+    empireSectionsLabel: 'Bereiche des Imperiums',
+    empireSections: {
+      overview: 'Übersicht',
+      edit: 'Bearbeiten',
+      build: 'Bau & Forschung',
+      fleet: 'Flotte',
+      hostility: 'Angriffe & Spionage',
+      chat: 'Chat',
+      log: 'Änderungen',
+    },
+    editPanel: 'Werte ändern',
+    unsaved: 'Ungespeicherte Änderungen',
     sections: {
       empires: 'Imperien',
       hostility: 'Angriffe & Spionage',
@@ -1490,6 +1502,12 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.69.1': {
+        title: 'Admin-Ansicht aufgeräumt',
+        items: [
+          changed('Für die Spielleitung: Die Ansicht eines Imperiums im Admin-Bereich ist jetzt auf Untertabs verteilt (Übersicht, Bearbeiten, Bau & Forschung, Flotte, Angriffe & Spionage, Chat, Änderungen) statt auf einer langen Seite.'),
+        ],
+      },
       '0.69.0': {
         title: 'Ergebnisse der Runde bleiben erhalten',
         items: [

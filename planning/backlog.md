@@ -55,7 +55,6 @@ Nur offene Ideen, grob nach Thema gruppiert. Erst bei Beginn bekommen sie eine P
   - Anleitung `docs/gameplay*.md` mit Screenshots je Sprache (`npm run screenshots`), ebenso die Shortcuts im Manifest.
   - Zahlen- und Datumsformate, Pluralregeln (im Russischen mehrere Formen), kyrillische Schrift in der Monospace-Schrift, längere Texte im Smartphone-Layout.
   - Meldungen des Servers (Gründe) kommen schon als Codes und sind damit sprachunabhängig.
-- [ ] **Admin-Ansicht eines Imperiums aufräumen** (User, 2026-12-11): Die Detailansicht eines Imperiums in der Admin-Oberfläche (`AdminEmpireDetails.tsx`) zeigt alles auf einer langen Seite. Aufräumen und auf Unter-Reiter verteilen (z. B. Übersicht, Ressourcen & Gebäude, Flotte, Forschung, Warteschlangen, Angriffe & Spionage, Änderungen). Nur Client (Patch); Browser-Test und `mobile.spec.ts` für die Reiter.
 
 **D. Server & Daten**
 - [ ] **Web-Push-Benachrichtigungen** (eigene Phase): Angriff, Spionage, fertiger Bau, Chat auch bei geschlossener App. VAPID-Schlüssel, Push-Zugang je Konto in der Datenbank, Versand beim Tick (z. B. Paket `web-push`), Auswahl der Ereignisse je Konto, Abmelden. Auf iOS nur bei installierter App. Offen: für alle oder Premium (siehe [premium.md](premium.md)). Hinweise bei offener App gibt es seit 0.57.1/0.60.3.

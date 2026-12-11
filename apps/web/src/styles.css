@@ -619,6 +619,8 @@ table.hostile-log td { vertical-align: top; }
 
 /* Untertabs innerhalb einer Ansicht (Admin) */
 .sub-tabs { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-bottom: 1rem; padding-bottom: 0.6rem; border-bottom: 1px dashed var(--line); }
+/* Untertabs eines Imperiums in der Admin-Ansicht (0.69.1): am Ende des Kopf-Panels ohne Abschlusslinie */
+.panel .sub-tabs.empire-tabs { margin: 0.6rem 0 0; padding-bottom: 0; border-bottom: 0; }
 @media (max-width: 720px) {
   .sub-tabs button { flex: 1 1 auto; }
 }

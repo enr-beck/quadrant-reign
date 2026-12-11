@@ -18,7 +18,7 @@ describe('Adressen der Ansichten', () => {
 
   it('Unterziele werden kodiert und wieder dekodiert', () => {
     const hash = routeHash('help', 'a b/c');
-    expect(hash).toBe('#help/a%20b%2Fc');
+    expect(hash).toBe('#help/a%20b/c');
     expect(parseRoute(hash)).toEqual({ kind: 'tab', tab: 'help', sub: 'a b/c' });
     expect(parseRoute('#help/%E0%A4%A')).toEqual({ kind: 'tab', tab: 'help' });
   });

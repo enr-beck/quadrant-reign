@@ -90,3 +90,10 @@ export async function openMenu(page: Page, how: 'click' | 'tap' = 'click'): Prom
 /** Untertab der Admin-Ansicht (Imperien, Angriffe & Spionage, Chat-Meldungen, Feedback, Änderungsprotokoll) */
 export const adminSection = (page: Page, name: string): Locator =>
   page.getByRole('navigation', { name: 'Admin-Bereiche' }).getByRole('button', { name, exact: true });
+
+/**
+ * Untertab eines Imperiums in der Admin-Ansicht (0.69.1). Der Name beginnt mit `name`; „Bearbeiten“ trägt bei einem
+ * Entwurf zusätzlich einen Hinweis. Die Namen enthalten keine Sonderzeichen für reguläre Ausdrücke.
+ */
+export const empireTab = (page: Page, name: string): Locator =>
+  page.getByRole('navigation', { name: 'Bereiche des Imperiums' }).getByRole('button', { name: new RegExp('^' + name) });

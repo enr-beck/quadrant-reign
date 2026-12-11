@@ -2,7 +2,7 @@ import { expect, test } from './test';
 import type { Page } from '@playwright/test';
 import { E2E_PASSWORD, registerOnline } from './online-helpers';
 import { attackedSession, basicReconSession, fleetArrivingSession, fleetSession, hangarSession, loadSession, lostAttackSession, missionSession, UNSEEN_HOSTILE_MARKER, marketSession, reconSession, repelledSpySession, researchSlotsSession, researchTreeSession, REWOUND_SEEN_MARKER, siegeSession, unprotectedSession } from './fixtures';
-import { adminSection, group, nextTick, openMenu, openTab, resetStorage, startLocalGame, tab } from './nav';
+import { adminSection, empireTab, group, nextTick, openMenu, openTab, resetStorage, startLocalGame, tab } from './nav';
 
 /**
  * Smartphone-Ansicht (Projekt „mobile“ in playwright.config.ts: Chromium mit Pixel-7-Profil, Touch).
@@ -486,16 +486,25 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await expectMobileLayout(page, width, 'Admin-Übersicht');
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-34-admin.png`, fullPage: true });
       await page.getByRole('link', { name: `Admin ${width}` }).tap();
+      await expect(page.getByRole('heading', { name: `Übersicht: Admin ${width}` })).toBeVisible();
+      await expectMobileLayout(page, width, 'Admin-Imperium mit Untertabs');
+      await empireTab(page, 'Bearbeiten').tap();
       await expect(page.getByRole('button', { name: 'Änderungen speichern' })).toBeVisible();
       // Zuschlag speichern, damit das Protokoll einen Eintrag hat
       await page.getByLabel('Quadranten', { exact: true }).fill('+1000');
       await expect(page.getByText(/^→ /)).toBeVisible();
       await page.getByRole('button', { name: 'Änderungen speichern' }).tap();
+      await expect(page.getByRole('status').filter({ hasText: 'Gespeichert.' })).toBeVisible();
+      await expectMobileLayout(page, width, 'Admin-Editor');
+      await empireTab(page, 'Änderungen').tap();
       await expect(page.locator('table.admin-log')).toContainText(/Quadranten: [\d.]+ → [\d.]+/);
-      await expectMobileLayout(page, width, 'Admin-Editor mit Protokoll');
-      await expect(page.getByRole('heading', { name: `Alle Details: Admin ${width}` })).toBeVisible();
+      await expectMobileLayout(page, width, 'Admin-Protokoll des Imperiums');
+      await empireTab(page, 'Bau & Forschung').tap();
+      await expect(page.getByRole('heading', { name: 'Forschung', exact: true })).toBeVisible();
+      await expectMobileLayout(page, width, 'Admin Bau & Forschung');
+      await empireTab(page, 'Chat').tap();
       await expect(page.getByText('Räume und Direktnachrichten bleiben privat')).toBeVisible();
-      await expectMobileLayout(page, width, 'Admin-Editor mit allen Details');
+      await expectMobileLayout(page, width, 'Admin-Chat des Imperiums');
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-35-admin-editor.png`, fullPage: true });
     });
 
@@ -521,6 +530,7 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await endProtection();
       await openTab(page, 'Admin', 'tap');
       await page.locator('table.admin-table').getByRole('link', { name: `Spion ${suffix}` }).tap();
+      await empireTab(page, 'Bearbeiten').tap();
       await page.getByLabel('Nachtfalke', { exact: true }).fill('60');
       await page.getByLabel('Patrouillenjäger', { exact: true }).fill('20');
       await page.getByRole('button', { name: 'Änderungen speichern' }).tap();
@@ -528,6 +538,7 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       // Das ungeschützte Ziel vergrößern: KI-Angriffe könnten es sonst unter den Größenkorridor drücken
       await page.getByRole('link', { name: 'Alle Imperien' }).tap();
       await page.locator('table.admin-table').getByRole('link', { name: `Ziel ${suffix}` }).tap();
+      await empireTab(page, 'Bearbeiten').tap();
       await page.getByLabel('Quadranten', { exact: true }).fill('+500');
       await page.getByRole('button', { name: 'Änderungen speichern' }).tap();
       await expect(page.getByRole('status').filter({ hasText: 'Gespeichert.' })).toBeVisible();

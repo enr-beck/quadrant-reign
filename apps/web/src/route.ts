@@ -34,9 +34,9 @@ export function parseRoute(hash: string): Route {
   return sub ? { kind: 'tab', tab: head, sub } : { kind: 'tab', tab: head };
 }
 
-/** Hash eines Reiters, optional mit Unterziel: `#market`, `#help/combat`. */
+/** Hash eines Reiters, optional mit Unterziel: `#market`, `#help/combat`, `#admin/empire-01/fleet` (Segmente einzeln kodiert). */
 export function routeHash(tab: TabId, sub?: string): string {
-  return sub ? `#${tab}/${encodeURIComponent(sub)}` : `#${tab}`;
+  return sub ? `#${tab}/${sub.split('/').map(encodeURIComponent).join('/')}` : `#${tab}`;
 }
 
 const currentHash = () => (typeof location === 'undefined' ? '' : location.hash);

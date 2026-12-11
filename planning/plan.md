@@ -154,9 +154,9 @@ Seit 2026-12-11 arbeiten wir auf eine neue Season hin: Die Live-Runde wird beend
 
 1. [x] **Ergebnisse der aktuellen Runde sichern** → Phase 69, 0.69.0 (auf dem Server noch ausführen: nach dem Deploy `archive` + `races`, beim Reset `end`) (Season-Archiv: `seasons.db`, rohe `game.json`, Rassen-Auswertung als Vergleichswert, Chat/Protokoll archivierter Seasons nicht mehr löschen, `npm run season -- end` für den Reset).
 2. [ ] **KI-Expansion korrigieren** (Backlog B „KI greift seit Phase 63 kaum noch an …“): Die KI annektiert statt anzugreifen; mit gleichzeitigem Start zöge sie den Menschen früh davon. Per `npm run simulate` messen und einstellen.
-3. [ ] **Rassenboni in die Schiffswerte** (Backlog B, live #7/#21/#22), **Rundung der Verluste bei Kleinstflotten** und **Teilerstattung beim Entlassen** (Backlog B, live #20; kein Gewinn-Kreislauf mit Hallenrabatt/Recycling): Spielregeln, die zum Start einer Runde geändert werden sollten; gemeinsame Balancing-Phase mit Simulation.
+3. [ ] ⏸ *Erst mit dem User besprechen (2026-12-11), nicht ohne Rücksprache umsetzen:* **Rassenboni in die Schiffswerte** (Backlog B, live #7/#21/#22), **Rundung der Verluste bei Kleinstflotten** und **Teilerstattung beim Entlassen** (Backlog B, live #20; kein Gewinn-Kreislauf mit Hallenrabatt/Recycling): Spielregeln, die zum Start einer Runde geändert werden sollten; gemeinsame Balancing-Phase mit Simulation.
 4. [ ] *Optional:* **Spielende in Minimalform** (Backlog A „Seasons bzw. Spielende“): Endzeitpunkt der Season ankündigen, beim Ende einfrieren und archivieren.
-5. [ ] **Admin-Ansicht eines Imperiums auf Unter-Reiter aufteilen** (Backlog C, Patch 0.69.1): erleichtert das Betreuen der neuen Runde.
+5. [x] **Admin-Ansicht eines Imperiums auf Unter-Reiter aufteilen** (Backlog C, Patch 0.69.1): erleichtert das Betreuen der neuen Runde.
 6. [ ] *Optional:* **Gemeinsame Bau-Warteschlange** (Backlog A): ändert Spielstand und Protokoll; direkt vor einem Reset ohne Migration möglich, die Season wartet aber nicht darauf.
 7. [ ] **Reset durchführen:** vollständiger E2E-Lauf grün, Version taggen und deployen, Reset in „Neuigkeiten“ und im Chat ankündigen, `npm run season -- end` auf dem Server, Dienst starten (neue Partie mit allen KI-Imperien gleichzeitig).
 

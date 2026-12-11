@@ -37,8 +37,11 @@ function useEmpireDetail(admin: AdminApi, empireId: EmpireId): AdminEmpireDetail
   return detail !== null && (detail.empire === null || detail.empire.id === empireId) ? detail : null;
 }
 
-/** Alles aus dem Spielstand eines Imperiums und seine letzten Nachrichten im allgemeinen Chat (Phase 49). */
-export function AdminEmpireDetails({ admin, view, empireId, name }: { admin: AdminApi; view: AdminView; empireId: EmpireId; name: string }) {
+/** Teile der Details, je einer pro Untertab der Imperiumsansicht (0.69.1). */
+export type AdminDetailPart = 'overview' | 'build' | 'fleet' | 'chat';
+
+/** Ein Teil aus dem Spielstand eines Imperiums bzw. seine letzten Nachrichten im allgemeinen Chat (Phase 49). */
+export function AdminEmpireDetails({ admin, view, empireId, name, part }: { admin: AdminApi; view: AdminView; empireId: EmpireId; name: string; part: AdminDetailPart }) {
   const i18n = useI18n();
   const { m, fmt, fmtDateTime, fmtDecimal } = i18n;
   const t = m.adminDetail;
@@ -61,13 +64,11 @@ export function AdminEmpireDetails({ admin, view, empireId, name }: { admin: Adm
     );
   }
   const tick = detail.tick;
-  const missions = getActiveMissions(e);
-  const revenge = Object.entries(e.revengeUntilByTarget).filter((entry): entry is [string, number] => entry[1] !== undefined && entry[1] > tick);
-  const queued = QUEUE_KINDS.flatMap((kind) => e.queues[kind]);
-  const working = e.annexQueue.length + e.buildQueue.length + e.shipQueue.length + (e.activeResearch ? 1 : 0);
 
-  return (
-    <>
+  if (part === 'overview') {
+    const missions = getActiveMissions(e);
+    const revenge = Object.entries(e.revengeUntilByTarget).filter((entry): entry is [string, number] => entry[1] !== undefined && entry[1] > tick);
+    return (
       <Panel title={t.title(name)} wide>
         <table className="kv admin-detail">
           <tbody>
@@ -96,54 +97,66 @@ export function AdminEmpireDetails({ admin, view, empireId, name }: { admin: Adm
           </tbody>
         </table>
       </Panel>
+    );
+  }
 
-      <Panel title={t.research}>
-        {e.activeResearch && (
-          <p>
-            {t.researchActive(m.research[e.activeResearch.research].name, fmt(e.research[e.activeResearch.research] + 1), fmt(e.activeResearch.ticksLeft))}
-          </p>
-        )}
-        <table className="kv admin-research">
-          <tbody>
-            {RESEARCH_IDS.map((id) => (
-              <tr key={id} className={e.research[id] === 0 ? 'dim' : undefined}>
-                <th>{m.research[id].name}</th>
-                <td>{fmt(e.research[id])}</td>
-              </tr>
+  if (part === 'build') {
+    const queued = QUEUE_KINDS.flatMap((kind) => e.queues[kind]);
+    const working = e.annexQueue.length + e.buildQueue.length + e.shipQueue.length + (e.activeResearch ? 1 : 0);
+    return (
+      <>
+        <Panel title={m.overview.queue}>
+          <ul className="list">
+            {e.annexQueue.map((o, i) => (
+              <li key={`a${i}`}>{m.queue.annexEntry(fmt(o.count))} <span className="dim">– {m.common.ticksLeft(fmt(o.ticksLeft))}</span></li>
             ))}
-          </tbody>
-        </table>
-      </Panel>
+            {e.buildQueue.map((o, i) => (
+              <li key={`b${i}`}>{m.common.countOf(fmt(o.count), m.buildings[o.building])} <span className="dim">– {m.common.ticksLeft(fmt(o.ticksLeft))}</span></li>
+            ))}
+            {e.shipQueue.map((o, i) => (
+              <li key={`s${i}`}>{m.common.countOf(fmt(o.count), m.ships[o.shipType])} <span className="dim">– {m.common.ticksLeft(fmt(o.ticksLeft))}</span></li>
+            ))}
+            {e.activeResearch && (
+              <li>
+                {m.overview.researchItem} {m.research[e.activeResearch.research].name}{' '}
+                <span className="dim">– {m.common.ticksLeft(fmt(e.activeResearch.ticksLeft))}</span>
+              </li>
+            )}
+            {working === 0 && <li className="dim">{m.overview.noQueue}</li>}
+          </ul>
+          <h3>{t.queues}</h3>
+          <ol className="list">
+            {queued.map((entry) => (
+              <li key={entry.id}>{queuedOrderText(i18n, entry)}</li>
+            ))}
+            {queued.length === 0 && <li className="dim">{t.queuesEmpty}</li>}
+          </ol>
+        </Panel>
 
-      <Panel title={m.overview.queue}>
-        <ul className="list">
-          {e.annexQueue.map((o, i) => (
-            <li key={`a${i}`}>{m.queue.annexEntry(fmt(o.count))} <span className="dim">– {m.common.ticksLeft(fmt(o.ticksLeft))}</span></li>
-          ))}
-          {e.buildQueue.map((o, i) => (
-            <li key={`b${i}`}>{m.common.countOf(fmt(o.count), m.buildings[o.building])} <span className="dim">– {m.common.ticksLeft(fmt(o.ticksLeft))}</span></li>
-          ))}
-          {e.shipQueue.map((o, i) => (
-            <li key={`s${i}`}>{m.common.countOf(fmt(o.count), m.ships[o.shipType])} <span className="dim">– {m.common.ticksLeft(fmt(o.ticksLeft))}</span></li>
-          ))}
+        <Panel title={t.research}>
           {e.activeResearch && (
-            <li>
-              {m.overview.researchItem} {m.research[e.activeResearch.research].name}{' '}
-              <span className="dim">– {m.common.ticksLeft(fmt(e.activeResearch.ticksLeft))}</span>
-            </li>
+            <p>
+              {t.researchActive(m.research[e.activeResearch.research].name, fmt(e.research[e.activeResearch.research] + 1), fmt(e.activeResearch.ticksLeft))}
+            </p>
           )}
-          {working === 0 && <li className="dim">{m.overview.noQueue}</li>}
-        </ul>
-        <h3>{t.queues}</h3>
-        <ol className="list">
-          {queued.map((entry) => (
-            <li key={entry.id}>{queuedOrderText(i18n, entry)}</li>
-          ))}
-          {queued.length === 0 && <li className="dim">{t.queuesEmpty}</li>}
-        </ol>
-      </Panel>
+          <table className="kv admin-research">
+            <tbody>
+              {RESEARCH_IDS.map((id) => (
+                <tr key={id} className={e.research[id] === 0 ? 'dim' : undefined}>
+                  <th>{m.research[id].name}</th>
+                  <td>{fmt(e.research[id])}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Panel>
+      </>
+    );
+  }
 
-      <Panel title={m.overview.fleets}>
+  if (part === 'fleet') {
+    return (
+      <Panel title={m.overview.fleets} wide>
         <ul className="list fleet-movements">
           {e.fleets.map((f) => (
             <li key={f.id}>
@@ -165,18 +178,20 @@ export function AdminEmpireDetails({ admin, view, empireId, name }: { admin: Adm
           ))}
         </ul>
       </Panel>
+    );
+  }
 
-      <Panel title={t.chat} wide>
-        <p className="dim small">{t.chatNote}</p>
-        <ul className="list admin-chat">
-          {detail.chat.map((msg) => (
-            <li key={msg.id}>
-              <span className="dim small">{fmtDateTime(new Date(msg.sentAt).toISOString())}</span> {msg.text}
-            </li>
-          ))}
-          {detail.chat.length === 0 && <li className="dim">{t.chatEmpty}</li>}
-        </ul>
-      </Panel>
-    </>
+  return (
+    <Panel title={t.chat} wide>
+      <p className="dim small">{t.chatNote}</p>
+      <ul className="list admin-chat">
+        {detail.chat.map((msg) => (
+          <li key={msg.id}>
+            <span className="dim small">{fmtDateTime(new Date(msg.sentAt).toISOString())}</span> {msg.text}
+          </li>
+        ))}
+        {detail.chat.length === 0 && <li className="dim">{t.chatEmpty}</li>}
+      </ul>
+    </Panel>
   );
 }

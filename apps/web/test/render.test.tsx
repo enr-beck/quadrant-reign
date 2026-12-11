@@ -19,7 +19,7 @@ import { createSession } from '../src/game/setup';
 import { eventTone } from '../src/game/text';
 import { nextTurnState, type AccountApi, type AdminApi, type ChatApi, type GameApi } from '../src/game/useGame';
 import { Account } from '../src/views/Account';
-import { Admin, adminChanges, parseAdminInput } from '../src/views/Admin';
+import { Admin, adminChanges, parseAdminInput, parseEmpireSub } from '../src/views/Admin';
 import { HostileTable, IncomingFleets, parseHostilitySub } from '../src/views/AdminHostility';
 import { Chat } from '../src/views/Chat';
 import type { Session } from '../src/game/persistence';
@@ -596,16 +596,19 @@ describe('Ansichten rendern ohne Fehler', () => {
       { id: 2, at: Date.UTC(2026, 11, 6, 10), tick: 4, adminId: 'empire-04', adminName: 'Cap', targetId: 'empire-99', targetName: 'Fremd', fields: [] },
     ];
     const admin: AdminApi = { view, log, lastResult: null, send: () => 1, feedback: NO_FEEDBACK, hostile: NO_HOSTILE, empireDetail: NO_EMPIRE_DETAIL, chatReports: NO_REPORTS };
-    const html = renderToStaticMarkup(<Admin game={api(s, 'online', chatApi(), admin)} navigate={() => {}} sub={s.playerId} />);
+    const html = renderToStaticMarkup(<Admin game={api(s, 'online', chatApi(), admin)} navigate={() => {}} sub={`${s.playerId}/edit`} />);
     expect(html).toContain(`Admin: ${own.name}`);
     expect(html).toContain(`value="${own.quadrants}"`);
     expect(html).toContain('Schiffe im Heimatsektor');
     expect(html).toMatch(/<button type="submit" class="primary" disabled="">Änderungen speichern<\/button>/);
-    // Protokoll nur dieses Imperiums
-    expect(html).toContain(`Änderungen an ${own.name}`);
-    expect(html).toContain('Quadranten: 597 → 1.597');
-    expect(html).toContain('Dock: 0 → 2');
-    expect(html).not.toContain('Fremd');
+    expect(html).not.toContain(`Änderungen an ${own.name}`);
+    // Protokoll nur dieses Imperiums im Untertab „Änderungen“
+    const changes = renderToStaticMarkup(<Admin game={api(s, 'online', chatApi(), admin)} navigate={() => {}} sub={`${s.playerId}/log`} />);
+    expect(changes).toContain(`Änderungen an ${own.name}`);
+    expect(changes).toContain('Quadranten: 597 → 1.597');
+    expect(changes).toContain('Dock: 0 → 2');
+    expect(changes).not.toContain('Fremd');
+    expect(changes).not.toContain('Änderungen speichern');
     // Übersicht: alle Einträge, neueste zuerst, mit Link zum Imperium
     const overview = renderToStaticMarkup(<Admin game={api(s, 'online', chatApi(), admin)} navigate={() => {}} sub="log" />);
     expect(overview).toContain('Änderungsprotokoll');
@@ -641,10 +644,21 @@ describe('Ansichten rendern ohne Fehler', () => {
     const filtered = renderToStaticMarkup(<Admin game={game} navigate={() => {}} sub={`hostility/${s.playerId}`} />);
     expect(filtered).toMatch(new RegExp(`<option value="${s.playerId}" selected="">`));
 
-    const editor = renderToStaticMarkup(<Admin game={game} navigate={() => {}} sub={s.playerId} />);
+    const editor = renderToStaticMarkup(<Admin game={game} navigate={() => {}} sub={`${s.playerId}/hostility`} />);
     const own = view.empires.find((e) => e.id === s.playerId)!;
     expect(editor).toContain(`Angriffe &amp; Spionage: ${own.name}`);
     expect(editor).toContain(`href="#admin/hostility/${s.playerId}"`);
+
+    // Imperium: Kopf mit Untertabs, Übersicht als Standard, nur der gewählte Bereich
+    const empire = renderToStaticMarkup(<Admin game={game} navigate={() => {}} sub={s.playerId} />);
+    expect(empire).toContain('aria-label="Bereiche des Imperiums"');
+    expect(empire).toContain('<button class="active" aria-current="page">Übersicht</button><button>Bearbeiten</button><button>Bau &amp; Forschung</button><button>Flotte</button><button>Angriffe &amp; Spionage</button><button>Chat</button><button>Änderungen</button>');
+    expect(empire).not.toContain('Änderungen speichern');
+    expect(empire).not.toContain(`Angriffe &amp; Spionage: ${own.name}`);
+    expect(renderToStaticMarkup(<Admin game={game} navigate={() => {}} sub={`${s.playerId}/fleet`} />)).toContain('<button class="active" aria-current="page">Flotte</button>');
+    expect(parseEmpireSub('empire-02')).toEqual({ empireId: 'empire-02', part: 'overview' });
+    expect(parseEmpireSub('empire-02/build')).toEqual({ empireId: 'empire-02', part: 'build' });
+    expect(parseEmpireSub('empire-02/unbekannt')).toEqual({ empireId: 'empire-02', part: 'overview' });
 
     expect(parseHostilitySub('hostility')).toEqual({});
     expect(parseHostilitySub('hostility/empire-02')).toEqual({ targetId: 'empire-02' });

@@ -46,6 +46,8 @@ Für die Rassen-Auswertung (Backlog B „Rassen-Auswertung … in der nächsten 
 - 2026-12-11: Phase angelegt.
 - 2026-12-11: Umgesetzt. `getEmpireScoreParts` (game-core), `SeasonStore` (`seasons.ts`), `seasonCli.ts` (archive/end/races/list), Messpunkte alle `SEASON_SAMPLE_TICKS` im Server (`main.ts`, über `onChange`), Prune-Ausnahme in Chat/Protokoll, `seasons.db` in Sicherung und Wiederherstellung, Sperrrolle `season`, Doku in README und `server-ops`-Skill. Typecheck grün; Unit-Tests game-core 687, Server 199, Web 298 grün. Kurzprobe mit erzeugter Partie (150 Ticks, 13 Imperien): archive, races, end, list laufen.
 
+- 2026-12-11: Patch 0.69.1 (nur Client, Backlog C): Admin-Ansicht eines Imperiums auf Untertabs mit eigener Adresse verteilt, `routeHash` kodiert Segmente einzeln. Typecheck grün, Web-Unit-Tests grün, E2E admin.spec (chromium, 3 Tests) und Admin-Tests in mobile.spec (mobile, iphone, 8 Tests) grün; Screenshots Desktop und 360 px geprüft.
+
 ## Offene Punkte
 - Live-Server: Wrapper `quadrant-reign-season` gibt es erst nach erneutem Lauf von `setup-server.sh`; bis dahin `node --import tsx src/seasonCli.ts …` mit geladener env (siehe `server-ops`-Skill). `SEASONS_FILE` muss in der bestehenden env nicht ergänzt werden (Standard neben `DATA_FILE`).
 - Nach dem Deploy von 0.69.0: `archive` als Zwischenstand und `races` ansehen (Vergleichswert für Backlog B); zum Reset `end`.
