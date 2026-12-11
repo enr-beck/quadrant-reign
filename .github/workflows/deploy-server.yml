@@ -31,6 +31,10 @@ jobs:
   deploy:
     needs: e2e-gate
     runs-on: ubuntu-latest
+    # Erscheint dadurch unter "Deployments" im Repository (wie GitHub Pages)
+    environment:
+      name: game-server
+      url: https://5-222-85-223.sslip.io
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
