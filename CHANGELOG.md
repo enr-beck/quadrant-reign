@@ -4,6 +4,17 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.78.0] - 2026-12-12
+
+Phase 83: missing race bonuses.
+
+### Added
+- Race bonus `shipBrood` (Collective 3 %): every `SHIP_BROOD_INTERVAL_TICKS` (120) ticks free ships of `SHIP_BROOD_SHIP` (Collective: Blast Drone), count = quadrants × bonus (floored), capped at free ship capacity. New `getShipBrood(empire, tick)`; event `SHIPS_COMPLETED` with `brood: true`.
+- Race bonus `enemySpyActionsDestroyed` (Umbrites 50 %): a won attack destroys that share of the defender's saved whole spy actions (rounded half up, fractions kept). New `destroySpyActions`; combat report field `defenderSpyActionsDestroyed`.
+- Race bonus `cloakedAttacks` (Umbrites 80 %): per attack a PRNG roll (only for races with the bonus, so other races' randomness is unchanged). A cloaked attack sets `cloaked: true` in the report, the defender's copy has `attackerId: null` and no `revengeUntil`, no revenge right is granted, and a cloaked win costs the attacker no ships (`settleBattle` takes an optional `cloaked` flag; the combat calculator ignores it). `CombatReport.attackerId` is now `EmpireId | null`.
+- Race selection, help and gameplay guide list the new bonuses; only Lumen keeps planned bonuses. Combat reports show destroyed spy actions, the cloak and an unknown attacker; event and share texts handle cloaked attacks. E2E for the cloaked defender report on phones.
+- Protocol version 37.
+
 ## [0.77.0] - 2026-12-12
 
 Phase 82: AI expansion rush.

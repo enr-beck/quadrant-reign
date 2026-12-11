@@ -145,9 +145,7 @@ Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn e
 
 *Masse: riesige Flotten aus billigen Schiffen.*
 
-**Boni:** −10 % Quadranten-Kosten, +70 % Schiffskapazität, −15 % Kampfschiff-Kosten, −15 % Einrichtungskosten
-
-**Geplant:** Schiffsbrut: regelmäßig neue Kampfschiffe, 3 % deiner Quadranten
+**Boni:** −10 % Quadranten-Kosten, +70 % Schiffskapazität, −15 % Kampfschiff-Kosten, −15 % Einrichtungskosten, Schiffsbrut: alle 120 Ticks kostenlose Schiffe (Sprengdrohne), Anzahl 3 % deiner Quadranten
 
 <table class="data race-ships">
 <thead><tr><th>Schiff</th><th>Art</th><th class="num">Angriff</th><th class="num">Verteidigung</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Bauzeit</th></tr></thead>
@@ -255,9 +253,7 @@ Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn e
 
 *Schnelle Flotten und eine kaum zu durchdringende Spionageabwehr.*
 
-**Boni:** −8 Ticks Flugzeit, +50 % Verluste fremder Spione
-
-**Geplant:** erfolgreiche Angriffe vernichten 50 % der angesparten Spionageaktionen des Ziels, 80 % der Angriffe getarnt und ohne eigene Verluste
+**Boni:** −8 Ticks Flugzeit, +50 % Verluste fremder Spione, 50 % vernichtete Spionageaktionen des Ziels bei gewonnenem Angriff, 80 % getarnte Angriffe: Angreifer unbekannt, bei Sieg ohne eigene Verluste
 
 <table class="data race-ships">
 <thead><tr><th>Schiff</th><th>Art</th><th class="num">Angriff</th><th class="num">Verteidigung</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Bauzeit</th></tr></thead>

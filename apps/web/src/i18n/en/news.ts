@@ -10,6 +10,14 @@ export const news: Messages['news'] = {
   latest: 'current',
   kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
   entries: {
+    '0.78.0': {
+      title: 'New race bonuses',
+      items: [
+        added('Tech Collective: ship brood. Every 120 ticks free Blast Drones appear, as many as 3 % of your quadrants, as long as there is room in your ship capacity.'),
+        added('Umbrites: a won attack destroys half of the target’s saved spy actions.'),
+        added('Umbrites: 80 % of their attacks are cloaked. The target does not learn who attacked and gets no right of revenge; if the Umbrites win, they lose no ships. The combat report shows the cloak.'),
+      ],
+    },
     '0.77.0': {
       title: 'AI expands faster',
       items: [

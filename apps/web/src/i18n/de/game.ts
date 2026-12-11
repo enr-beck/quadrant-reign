@@ -155,15 +155,14 @@ export const raceGuide = {
   buildTime: 'Bauzeit',
   kinds: { combat: 'Kampf', spy: 'Spionage' } satisfies Record<ShipKind, string>,
   ticks: (n: N) => `${n} Ticks`,
+  shipBrood: (pct: string, ship: string, ticks: N) => `Schiffsbrut: alle ${ticks} Ticks kostenlose Schiffe (${ship}), Anzahl ${pct} deiner Quadranten`,
   withBase: (value: N, base: N) => `${value} (${base})`,
   drawback: (text: string) => `${text} (Nachteil)`,
   planned: 'Geplant',
   plannedItem: (text: string) => `${text} (geplant)`,
   /** Boni der Vorlage, für die es noch keine Mechanik gibt (Phase 32, Brainstorming im Backlog J) */
   plannedBonuses: {
-    collective: ['Schiffsbrut: regelmäßig neue Kampfschiffe, 3 % deiner Quadranten'],
     lumen: ['−10 % Kosten für Ausbaustufen von Einrichtungen', '−10 % Anforderungen für Beförderungen des Flottenkommandanten'],
-    umbrite: ['erfolgreiche Angriffe vernichten 50 % der angesparten Spionageaktionen des Ziels', '80 % der Angriffe getarnt und ohne eigene Verluste'],
   } satisfies Partial<Record<RaceId, readonly string[]>>,
 };
 
@@ -188,6 +187,9 @@ export const modifiers = {
   enemyLosses: 'gegnerische Kampfverluste',
   theftAmount: 'Beute beim Diebstahl',
   enemySpyLosses: 'Verluste fremder Spione',
+  enemySpyActionsDestroyed: 'vernichtete Spionageaktionen des Ziels bei gewonnenem Angriff',
+  shipBrood: 'Schiffsbrut',
+  cloakedAttacks: 'getarnte Angriffe: Angreifer unbekannt, bei Sieg ohne eigene Verluste',
 } satisfies Record<keyof RaceModifiers, string>;
 
 export const reasons = {
@@ -258,6 +260,7 @@ export const events = {
   dismissedRefund: (n: N, ship: string, cr: N, ti: N) => `${n}× ${ship} entlassen, ${cr} Credits und ${ti} Titanium erstattet`,
   decayed: (ships: string, excess: N) => `Über der Schiffskapazität (${excess} zu viel): ${ships} verfallen`,
   completed: (n: N, what: string) => `${n}× ${what} fertiggestellt`,
+  bred: (n: N, what: string) => `Schiffsbrut: ${n}× ${what} entstanden`,
   researchCompleted: (research: string, level: N) => `${research} erreicht Stufe ${level}`,
   researchAbandoned: (research: string, level: N) => `${research} (Stufe ${level}) aufgegeben`,
   marketBought: (titanium: N, credits: N, fee: N) => `${titanium} Titanium für ${credits} Credits gekauft (zzgl. ${fee} Gebühr)`,
@@ -278,6 +281,8 @@ export const events = {
   attackRepelled: (target: string) => `Angriff auf ${target} abgewehrt`,
   defenseLost: (attacker: string, n: N) => `${attacker} hat uns besiegt – ${n} Quadranten verloren`,
   defenseWon: (attacker: string) => `Angriff von ${attacker} abgewehrt`,
+  defenseLostCloaked: (n: N) => `Ein getarnter Angreifer hat uns besiegt – ${n} Quadranten verloren`,
+  defenseWonCloaked: 'Getarnten Angriff abgewehrt',
   revengeUntil: (tick: N) => ` · Racherecht bis Tick ${tick}`,
   spyReport: (mission: string, target: string, success: boolean, lost: N, sent: N) =>
     `${mission} bei ${target} ${success ? 'erfolgreich' : 'gescheitert'} – ${lost} von ${sent} Spionen verloren`,

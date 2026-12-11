@@ -3,6 +3,7 @@ import {
   advanceTick,
   appendEvents,
   applyAction,
+  createRng,
   getFleetTravelTicks,
   getShipCapacity,
   NEWBIE_PROTECTION_TICKS,
@@ -81,6 +82,28 @@ export function hangarSession(fleetShips = 60) {
   const travel = getFleetTravelTicks(state.empires[enemy]!);
   for (let i = 0; i < travel; i++) state = advanceTick(state);
   return { session: { ...s, state }, enemyName: state.empires[enemy]!.name };
+}
+
+/**
+ * Spielstand nach einem getarnten Angriff der Umbriten auf den Spieler (Phase 83): Der Bericht des Verteidigers nennt den
+ * Angreifer nicht und gibt kein Racherecht. Der Zufall wird je Versuch neu gesetzt, bis der Angriff getarnt ist.
+ */
+export function cloakedAttackSession() {
+  const s = createSession({ playerName: 'E2E-Imperium', race: 'terran', opponents: 3, seed: 7 });
+  const me = s.playerId;
+  const enemy = Object.keys(s.state.empires).find((id) => id !== me)!;
+  for (let seed = 1; seed <= 50; seed++) {
+    let state = { ...s.state, tick: NEWBIE_PROTECTION_TICKS };
+    state = updateEmpire(state, me, (e) => ({ ...e, ships: { terranEscortFrigate: 20 } }));
+    state = updateEmpire(state, enemy, (e) => ({ ...e, race: 'umbrite', ships: { umbriteDuskBlade: 10 } }));
+    state = applyAction(state, { type: 'LAUNCH_ATTACK', empireId: enemy, targetId: me, ships: { umbriteDuskBlade: 10 } });
+    state = { ...state, rng: createRng(seed) };
+    const travel = getFleetTravelTicks(state.empires[enemy]!);
+    for (let i = 0; i < travel; i++) state = advanceTick(state);
+    const report = state.events.find((e) => e.type === 'COMBAT' && e.empireId === me);
+    if (report?.type === 'COMBAT' && report.report.cloaked) return { session: { ...s, state } };
+  }
+  throw new Error('cloakedAttackSession: kein getarnter Angriff');
 }
 
 /**

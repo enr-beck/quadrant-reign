@@ -24,6 +24,7 @@ import { getFreeQuadrants, getHangarShelter, getScoutStationBonus } from './modi
 import { getEmpireScore, getSiegeLossFactor, getSiegeStatus, getSizeProtectionFactor, recordLostDefense } from './protection';
 import { nextFloat, type RngState } from './rng';
 import { sumShips } from './ships';
+import { destroySpyActions } from './spyActions';
 import { updateEmpire } from './state';
 import type { CombatBreakdown, CombatForceTier, FullCombatBreakdown, CombatProfile, CombatReport, Empire, EmpireId, GameState, PowerBreakdown, ShipCounts, ShipTypeId } from './types';
 
@@ -346,13 +347,17 @@ export function settleBattle(
   siegeFactor: number,
   sizeFactor = 1,
   rng?: RngState,
+  cloaked = false,
 ): BattleSettlement {
   const defenderFactor = siegeFactor * sizeFactor;
   const attackerWon = attackPower > defensePower;
   const base = attackerWon ? getBaseLossRates(attackPower, defensePower) : getBaseLossRates(defensePower, attackPower);
-  // Eigene Verluste: Rasse und Schilde; dazu der Bonus des Gegners auf gegnerische Verluste
+  // Eigene Verluste: Rasse und Schilde; dazu der Bonus des Gegners auf gegnerische Verluste.
+  // Ein getarnter Angriff (Phase 83) bleibt bei einem Sieg ohne eigene Verluste.
   const attackerRate =
-    (attackerWon ? base.winner : base.loser) * getLossModifier(attacker) * (1 + RACES[defender.race].modifiers.enemyLosses);
+    cloaked && attackerWon
+      ? 0
+      : (attackerWon ? base.winner : base.loser) * getLossModifier(attacker) * (1 + RACES[defender.race].modifiers.enemyLosses);
   const defenderRate =
     (attackerWon ? base.loser : base.winner) *
     getLossModifier(defender) *
@@ -417,6 +422,15 @@ export function resolveBattle(
   const siegeFactor = getSiegeLossFactor(state, defender);
   // Größenschutz: Gegen einen größeren Angreifer verliert der Verteidiger weniger (Phase 46).
   const sizeFactor = getSizeProtectionFactor(getEmpireScore(attacker), getEmpireScore(defender));
+  // Tarnung (Rassenbonus, Phase 83): nur Rassen mit Bonus würfeln, damit der Zufall der übrigen unverändert bleibt
+  const cloakChance = RACES[attacker.race].modifiers.cloakedAttacks;
+  let rngBeforeSettle = rng2;
+  let cloaked = false;
+  if (cloakChance > 0) {
+    const [rollC, rngC] = nextFloat(rng2);
+    rngBeforeSettle = rngC;
+    cloaked = rollC < cloakChance;
+  }
   const {
     attackerWon,
     attackerRate,
@@ -437,16 +451,25 @@ export function resolveBattle(
     defensePower,
     siegeFactor,
     sizeFactor,
-    rng2,
+    rngBeforeSettle,
+    cloaked,
   );
   const credit = (e: Empire, credits: number, titanium = 0): Empire =>
     credits > 0 || titanium > 0
       ? { ...e, resources: { credits: e.resources.credits + credits, titanium: e.resources.titanium + titanium } }
       : e;
 
-  let next: GameState = { ...state, rng: rng3 ?? rng2 };
+  // Rassenbonus (Umbriten, Phase 83): Ein gewonnener Angriff vernichtet angesparte Spionageaktionen des Ziels.
+  const spyActionsAfter = destroySpyActions(defender, attackerWon ? RACES[attacker.race].modifiers.enemySpyActionsDestroyed : 0);
+  const defenderSpyActionsDestroyed = spyActionsAfter.destroyed;
+
+  let next: GameState = { ...state, rng: rng3 ?? rngBeforeSettle };
   next = updateEmpire(next, defenderId, (e) => {
-    const after = credit(removeQuadrants({ ...e, ships: defenderResult.survivors }, quadrantsConquered), defenderRecycled, defenderSalvaged);
+    const after = credit(
+      removeQuadrants({ ...e, ships: defenderResult.survivors, spyActions: spyActionsAfter.spyActions }, quadrantsConquered),
+      defenderRecycled,
+      defenderSalvaged,
+    );
     return attackerWon ? recordLostDefense(after, state.tick) : after;
   });
   if (quadrantsConquered > 0 || attackerRecycled > 0 || attackerSalvaged > 0) {
@@ -481,6 +504,7 @@ export function resolveBattle(
       defenderId,
       attackPower: Math.round(attackPower),
       defensePower: Math.round(defensePower),
+      ...(cloaked ? { cloaked: true as const } : {}),
       attackerWon,
       attackerLosses: attackerResult.losses,
       defenderLosses: defenderResult.losses,
@@ -492,6 +516,7 @@ export function resolveBattle(
       ...(defenderRecycled > 0 ? { defenderRecycled } : {}),
       ...(attackerSalvaged > 0 ? { attackerSalvaged } : {}),
       ...(defenderSalvaged > 0 ? { defenderSalvaged } : {}),
+      ...(defenderSpyActionsDestroyed > 0 ? { defenderSpyActionsDestroyed } : {}),
     },
   };
 }

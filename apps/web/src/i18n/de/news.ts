@@ -9,6 +9,14 @@ export const news = {
   latest: 'aktuell',
   kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
   entries: {
+    '0.78.0': {
+      title: 'Neue Rassenboni',
+      items: [
+        added('Tech-Kollektiv: Schiffsbrut. Alle 120 Ticks entstehen kostenlos Sprengdrohnen, so viele wie 3 % deiner Quadranten, solange Platz in der Schiffskapazität ist.'),
+        added('Umbriten: Ein gewonnener Angriff vernichtet die Hälfte der angesparten Spionageaktionen des Ziels.'),
+        added('Umbriten: 80 % ihrer Angriffe sind getarnt. Das Ziel erfährt nicht, wer angegriffen hat, und bekommt kein Racherecht; gewinnen die Umbriten, verlieren sie dabei keine Schiffe. Der Kampfbericht zeigt die Tarnung an.'),
+      ],
+    },
     '0.77.0': {
       title: 'KI expandiert schneller',
       items: [

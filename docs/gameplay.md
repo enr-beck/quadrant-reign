@@ -145,9 +145,7 @@ The tables show the values with the race bonus, and the base value in brackets w
 
 *Mass: huge fleets of cheap ships.*
 
-**Bonuses:** −10% quadrant cost, +70% ship capacity, −15% combat ship cost, −15% facility cost
-
-**Planned:** Spawning: new combat ships at regular intervals, 3% of your quadrants
+**Bonuses:** −10% quadrant cost, +70% ship capacity, −15% combat ship cost, −15% facility cost, Ship brood: free ships (Blast Drone) every 120 ticks, 3% of your quadrants
 
 <table class="data race-ships">
 <thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Build time</th></tr></thead>
@@ -255,9 +253,7 @@ The tables show the values with the race bonus, and the base value in brackets w
 
 *Fast fleets and an espionage defense that is hard to break.*
 
-**Bonuses:** −8 ticks flight time, +50% losses of enemy spies
-
-**Planned:** successful attacks destroy 50% of the target's saved spy actions, 80% of attacks cloaked and without own losses
+**Bonuses:** −8 ticks flight time, +50% losses of enemy spies, 50% of the target's saved spy actions destroyed by a won attack, 80% cloaked attacks: attacker unknown, no own losses on a victory
 
 <table class="data race-ships">
 <thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Build time</th></tr></thead>

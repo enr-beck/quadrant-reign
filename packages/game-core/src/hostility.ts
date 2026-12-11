@@ -47,13 +47,15 @@ function nameOf(state: GameState, id: EmpireId): string {
  * nur dort steht bei gelungener Spionage, wer es war.
  */
 function toHostileAction(state: GameState, event: GameEvent): HostileAction | null {
-  if (event.type === 'COMBAT' && event.role === 'attacker') {
+  // Der Bericht des Angreifers nennt ihn immer; nur der des Verteidigers kann getarnt sein (Phase 83)
+  if (event.type === 'COMBAT' && event.role === 'attacker' && event.report.attackerId !== null) {
     const r = event.report;
+    const actorId = event.report.attackerId;
     return {
       eventId: event.id,
       tick: event.tick,
-      actorId: r.attackerId,
-      actorName: nameOf(state, r.attackerId),
+      actorId,
+      actorName: nameOf(state, actorId),
       targetId: r.defenderId,
       targetName: nameOf(state, r.defenderId),
       success: r.attackerWon,

@@ -2,7 +2,7 @@ import { refillSpyActions } from './spyActions';
 import { applyAction, validateAction } from './actions';
 import { recordAiDefenseFloor } from './aiDefenseFloor';
 import { combatBreakdownFor, combatReportFor, resolveBattle } from './combat';
-import { SPY_TRAVEL_TICKS } from './constants';
+import { RACES, SHIP_BROOD_INTERVAL_TICKS, SHIP_BROOD_SHIP, SPY_TRAVEL_TICKS } from './constants';
 import { appendEvents, type EventEntry } from './events';
 import { recordEmpireHistory } from './history';
 import { closeMarketTick } from './market';
@@ -10,19 +10,27 @@ import { grantRevenge } from './protection';
 import { completeMissions } from './missions';
 import { decayOverCapacity } from './overcapacity';
 import { resolveSpyMission } from './espionage';
-import { getCreditsPerTick, getFleetTravelTicks, getPioneerQuadrantsPerTick, getTitaniumPerTick } from './modifiers';
+import {
+  getCreditsPerTick,
+  getFleetTravelTicks,
+  getPioneerQuadrantsPerTick,
+  getShipCapacity,
+  getTitaniumPerTick,
+  getUsedCapacity,
+} from './modifiers';
 import { floorSafe, tidyFraction } from './math';
 import { isQueueWaitingReason, orderOf, QUEUE_KINDS, queuedOrderAction } from './queues';
 import { addShips, countShips } from './ships';
 import { getSortedEmpireIds, updateEmpire } from './state';
-import type { Empire, EmpireId, Fleet, GameEventPayload, GameState, ShipCounts } from './types';
+import type { Empire, EmpireId, Fleet, GameEventPayload, GameState, ShipCounts, ShipTypeId } from './types';
 
 /**
  * Berechnet einen Tick für ein Imperium. Reihenfolge:
  * 1. Produktion (mit dem Stand vor den Fertigstellungen dieses Ticks)
- * 2. Ankunft gekaufter Quadranten  3. Gebäude-Bauschleife  4. Schiffs-Bauschleife  5. Forschung
+ * 2. Ankunft gekaufter Quadranten  3. Gebäude-Bauschleife  4. Schiffs-Bauschleife  5. Forschung  6. Schiffsbrut
+ * `tick` ist die Nummer des neuen Ticks.
  */
-function advanceEmpire(empire: Empire): { empire: Empire; events: GameEventPayload[] } {
+function advanceEmpire(empire: Empire, tick: number): { empire: Empire; events: GameEventPayload[] } {
   const events: GameEventPayload[] = [];
 
   // 1. Produktion
@@ -93,23 +101,39 @@ function advanceEmpire(empire: Empire): { empire: Empire; events: GameEventPaylo
     }
   }
 
-  return {
-    empire: {
-      ...empire,
-      resources,
-      quadrants,
-      annexQueue,
-      buildings,
-      buildQueue,
-      ships,
-      shipQueue,
-      research,
-      activeResearch,
-      pioneerProgress,
-      spyActions: refillSpyActions({ race: empire.race, research, spyActions: empire.spyActions }),
-    },
-    events,
+  const advanced: Empire = {
+    ...empire,
+    resources,
+    quadrants,
+    annexQueue,
+    buildings,
+    buildQueue,
+    ships,
+    shipQueue,
+    research,
+    activeResearch,
+    pioneerProgress,
+    spyActions: refillSpyActions({ race: empire.race, research, spyActions: empire.spyActions }),
   };
+
+  // 6. Schiffsbrut (Phase 83), mit dem Stand nach den Fertigstellungen dieses Ticks
+  const brood = getShipBrood(advanced, tick);
+  if (!brood) return { empire: advanced, events };
+  events.push({ type: 'SHIPS_COMPLETED', shipType: brood.shipType, count: brood.count, brood: true });
+  return { empire: { ...advanced, ships: addShips(advanced.ships, { [brood.shipType]: brood.count }) }, events };
+}
+
+/**
+ * Schiffe der Schiffsbrut in diesem Tick (Phase 83): nur alle SHIP_BROOD_INTERVAL_TICKS und nur bei Rassen mit Bonus;
+ * Quadranten × Bonus abgerundet, höchstens bis zur freien Kapazität. null, wenn nichts entsteht.
+ */
+export function getShipBrood(empire: Empire, tick: number): { shipType: ShipTypeId; count: number } | null {
+  const share = RACES[empire.race].modifiers.shipBrood;
+  const shipType = SHIP_BROOD_SHIP[empire.race];
+  if (share <= 0 || !shipType || tick <= 0 || tick % SHIP_BROOD_INTERVAL_TICKS !== 0) return null;
+  const free = Math.max(0, getShipCapacity(empire) - getUsedCapacity(empire));
+  const count = Math.min(free, floorSafe(empire.quadrants * share));
+  return count > 0 ? { shipType, count } : null;
 }
 
 /**
@@ -137,14 +161,15 @@ function advanceFleets(state: GameState, ownerId: EmpireId, pending: EventEntry[
     } else if (fleet.phase === 'outbound') {
       const battle = resolveBattle(next, ownerId, fleet.targetId, fleet.ships);
       next = battle.state;
-      // Der Verteidiger bekommt Racherecht gegen den Angreifer, ob der Angriff gelingt oder nicht.
-      next = updateEmpire(next, fleet.targetId, (d) => grantRevenge(d, ownerId, next.tick));
+      // Der Verteidiger bekommt Racherecht gegen den Angreifer, ob der Angriff gelingt oder nicht – außer bei Tarnung (Phase 83).
+      const cloaked = battle.report.cloaked === true;
+      if (!cloaked) next = updateEmpire(next, fleet.targetId, (d) => grantRevenge(d, ownerId, next.tick));
       // Statistik und Auftrag „Einen Angriff abwehren“ (Phase 56)
       next = countBattle(next, ownerId, fleet.targetId, battle.report.attackerWon);
       // KI merkt sich aus ihrem Bericht (nur Stufe) die Mindestverteidigung des Ziels (Phase 65)
       const attackerReport = combatReportFor('attacker', battle.report);
       next = updateEmpire(next, ownerId, (e) => recordAiDefenseFloor(e, attackerReport, next.tick));
-      const revengeUntil = next.empires[fleet.targetId]!.revengeUntilByTarget[ownerId]!;
+      const revengeUntil = cloaked ? undefined : next.empires[fleet.targetId]!.revengeUntilByTarget[ownerId];
       // Rückkehr der Überlebenden im Bericht des Angreifers (Phase 61), gezählt wie beim Spionagebericht
       const travelTicks = getFleetTravelTicks(state.empires[ownerId]!);
       const hasSurvivors = countShips(battle.survivors) > 0;
@@ -162,7 +187,14 @@ function advanceFleets(state: GameState, ownerId: EmpireId, pending: EventEntry[
         },
         {
           empireId: fleet.targetId,
-          payload: { type: 'COMBAT', role: 'defender', report: battle.report, revengeUntil, breakdown: combatBreakdownFor('defender', battle.breakdown) },
+          payload: {
+            type: 'COMBAT',
+            role: 'defender',
+            // Getarnt: Der Verteidiger erfährt nicht, wer angegriffen hat
+            report: cloaked ? { ...battle.report, attackerId: null } : battle.report,
+            ...(revengeUntil === undefined ? {} : { revengeUntil }),
+            breakdown: combatBreakdownFor('defender', battle.breakdown),
+          },
         },
       );
       if (hasSurvivors) {
@@ -228,7 +260,7 @@ export function advanceTick(state: GameState): GameState {
   const ids = getSortedEmpireIds(state);
 
   for (const id of ids) {
-    const result = advanceEmpire(state.empires[id]!);
+    const result = advanceEmpire(state.empires[id]!, state.tick + 1);
     empires[id] = result.empire;
     for (const payload of result.events) pending.push({ empireId: id, payload });
   }
