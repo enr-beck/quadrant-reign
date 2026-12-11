@@ -1817,6 +1817,10 @@ test('Icons für Ereignisarten, Ausgang ✓/✗ und Berichtsfilter (0.63.4)', as
 test('Gebäude-Icons in Kommandozentrale und Quadranten (0.63.4)', async ({ page }) => {
   await startGame(page);
   const empire = page.locator('table.empire-kv');
+  // Gruppen: Ressourcen, Gebiet (mit freien Quadranten), Einrichtungen
+  await expect(page.getByRole('table', { name: 'Ressourcen' }).getByRole('row')).toHaveCount(2);
+  await expect(page.getByRole('table', { name: 'Gebiet' })).toContainText(/Quadranten\s*50\s*\d+ frei/);
+  await expect(page.getByRole('table', { name: 'Einrichtungen' }).getByRole('row')).toHaveCount(9);
   for (const name of ['Weltraumhafen', 'Konstruktionshalle', 'Geheimdienstzentrale']) {
     await expect(empire.getByRole('row', { name: new RegExp(`^${name}`) }).locator('svg.qr-icon')).toBeVisible();
   }

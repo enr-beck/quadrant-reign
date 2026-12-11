@@ -895,6 +895,7 @@ export const de = {
   },
 
   overview: {
+    groups: { resources: 'Ressourcen', territory: 'Gebiet', buildings: 'Einrichtungen' },
         history: {
       title: 'Verlauf',
       metricLabel: 'Kennzahl',
@@ -1597,6 +1598,7 @@ export const de = {
           changed('KI-Imperien richten Minen und Raumhäfen nach ihren Plänen aus: Brauchen ihre Schiffe viel Titanium, bauen sie mehr Minen, sonst mehr Raumhäfen. Bei großer Schieflage reißen sie überzählige ab, und ist die Werft voll, ersetzen sie schwache Schiffe durch deutlich stärkere.'),
           changed('KI-Imperien erweitern ihr Gebiet erst, wenn ihre Flotte mithält. Sie wachsen dadurch deutlich langsamer und sind für ihre Größe besser gerüstet.'),
           changed('KI-Imperien bekommen in jeder Partie neue Namen: Sie werden aus Silben im Klang ihrer Rasse zusammengesetzt, manchmal mit einem Beinamen. Laufende Partien behalten ihre bisherigen Namen.'),
+          changed('Die Kommandozentrale zeigt dein Imperium in drei Gruppen: Ressourcen, Gebiet (jetzt mit freien Quadranten) und Einrichtungen. Auf dem Smartphone brechen die Namen der Einrichtungen dadurch seltener um.'),
           fixed('Leerst du eine eingeklappte Warteschlange, klappt sie für die Rückfrage auf, statt die Frage unsichtbar zu lassen.'),
           fixed('Prozentwerte brechen nicht mehr zwischen Zahl und %-Zeichen um.'),
         ],

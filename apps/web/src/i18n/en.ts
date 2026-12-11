@@ -846,6 +846,7 @@ export const en: Messages = {
   },
 
   overview: {
+    groups: { resources: 'Resources', territory: 'Territory', buildings: 'Facilities' },
         history: {
       title: 'History',
       metricLabel: 'Metric',
@@ -1548,6 +1549,7 @@ export const en: Messages = {
           changed('AI empires plan their mines and spaceports: if their ships need a lot of titanium, they build more mines, otherwise more spaceports. If the balance is far off, they demolish the surplus, and when their shipyard is full, they replace weak ships with much stronger ones.'),
           changed('AI empires only expand their territory when their fleet keeps up. They grow much more slowly and are better armed for their size.'),
           changed('AI empires get new names in every game: they are put together from syllables that sound like their race, sometimes with an epithet. Running games keep their current names.'),
+          changed('The command center shows your empire in three groups: resources, territory (now with free quadrants) and facilities. Facility names wrap less often on phones.'),
           fixed('Clearing a collapsed queue now opens it for the confirmation instead of asking out of sight.'),
           fixed('Percentages no longer break between the number and the % sign.'),
         ],

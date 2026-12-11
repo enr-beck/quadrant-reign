@@ -177,6 +177,8 @@ table.kv th { color: var(--dim); font-weight: 400; width: 40%; }
 /* Imperium in der Kommandozentrale (0.63.4): Werte ohne Umbruch, die Namensspalte (mit Icon) bekommt den Rest */
 table.kv.empire-kv th { width: auto; }
 table.kv.empire-kv td { white-space: nowrap; }
+.kv-group { margin: 0.9rem 0 0.2rem; }
+.kv-group:first-of-type { margin-top: 0.2rem; }
 /* Lange Wörter (z. B. „Verteidigungskraft (geschätzt)“) brechen auf schmalen Bildschirmen statt seitlich zu überlaufen */
 table.kv th, table.kv td { overflow-wrap: anywhere; hyphens: auto; }
 th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
