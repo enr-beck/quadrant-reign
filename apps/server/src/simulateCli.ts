@@ -18,6 +18,7 @@ import {
   aiBuild,
   aiBuildShips,
   aiResearch,
+  aiUpdateDemand,
   countShips,
   createInitialState,
   getCreditsPerTick,
@@ -76,10 +77,14 @@ interface RunResult {
   decay: Record<Group, { events: number; ships: number }>;
 }
 
-/** Spieler mit Verhalten „aktiv“: Ausbau wie die KI ihrer Rasse, aber ohne Angriff, Spionage und Handel. */
+/**
+ * Spieler mit Verhalten „aktiv“: Ausbau wie die KI ihrer Rasse (seit Phase 79 mit Minenanteil nach Bedarf), aber ohne
+ * Angriff, Spionage und Handel.
+ */
 function peacefulTurn(state: GameState, id: EmpireId): GameState {
   const profile = AI_PROFILES[state.empires[id]!.race];
-  let s = aiResearch(state, id, profile);
+  let s = aiUpdateDemand(state, id, profile);
+  s = aiResearch(s, id, profile);
   s = aiBuild(s, id, profile);
   s = aiBuildShips(s, id, profile);
   return aiAnnex(s, id, profile);

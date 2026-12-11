@@ -768,6 +768,16 @@ export const AI_MIX_PRICE_SLOPE = 2;
 export const AI_MIX_FACTOR_MIN = 0;
 export const AI_MIX_FACTOR_MAX = 1.5;
 /**
+ * Minenanteil nach Bedarf (Phase 79): Die KI schätzt ihre geplanten Ausgaben (Schiffe bis zum Flottenziel, nächste
+ * Forschung, Gebäude für freie und geplante Quadranten, Annexion) je Ressource und glättet sie über etwa
+ * AI_DEMAND_SMOOTHING_TICKS Züge (gleitender Mittelwert). Der Minenanteil unter Minen und Raumhäfen folgt dem
+ * Titanium-Anteil daran (Titanium zum eigenen Gleichgewichtspreis bewertet), danach wirkt der Preisfaktor
+ * (aiMineFactor), begrenzt auf AI_MINE_SHARE_MIN … AI_MINE_SHARE_MAX.
+ */
+export const AI_DEMAND_SMOOTHING_TICKS = 50;
+export const AI_MINE_SHARE_MIN = 0.1;
+export const AI_MINE_SHARE_MAX = 0.6;
+/**
  * Lagerziel nach Preis (Phase 41): AI_TITANIUM_TARGET_PER_QUADRANT wird mit
  * (Gleichgewichtspreis / Durchschnittspreis) ^ ELASTICITY multipliziert, begrenzt auf MIN … MAX.
  */

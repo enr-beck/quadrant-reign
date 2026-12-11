@@ -22,6 +22,10 @@ import {
   AI_MIX_FACTOR_MAX,
   AI_MIX_FACTOR_MIN,
   AI_MIX_PRICE_SLOPE,
+  AI_DEMAND_SMOOTHING_TICKS,
+  AI_MINE_SHARE_MAX,
+  AI_MINE_SHARE_MIN,
+  BUILDINGS_PER_QUADRANT,
   AI_SELL_DISCOUNT_PER_SURPLUS,
   AI_SELL_MAX_DISCOUNT,
   AI_TARGET_FACTOR_MAX,
@@ -71,7 +75,7 @@ import { REASONS } from './reasons';
 import { getResearchCost, getResearchDuration, isResearchAvailable } from './research';
 import { nextFloat } from './rng';
 import { sumShips } from './ships';
-import { getSortedEmpireIds } from './state';
+import { getSortedEmpireIds, updateEmpire } from './state';
 import type {
   AiProfile,
   BuildingId,
@@ -242,12 +246,124 @@ export function aiMineFactor(empire: Empire, referencePrice: number): number {
   return Math.min(AI_MIX_FACTOR_MAX, Math.max(AI_MIX_FACTOR_MIN, 1 + AI_MIX_PRICE_SLOPE * (ratio - 1)));
 }
 
-/** Mix des Profils mit preisabhängigem Minen-Anteil; der Raumhafen-Anteil gleicht aus (Summe beider bleibt). */
+/**
+ * Mix des Profils mit Minen-Anteil nach Bedarf und Preis; der Raumhafen-Anteil gleicht aus (Summe beider bleibt).
+ * Mit geplantem Bedarf (empire.aiDemand, Phase 79): Anteil der Minen am Paar = Titanium-Anteil des Bedarfs
+ * (aiDemandMineShare) × Preisfaktor, begrenzt auf AI_MINE_SHARE_MIN … AI_MINE_SHARE_MAX. Ohne Bedarf (Spieler,
+ * ältere Spielstände) wie bis Phase 78: Minen-Anteil des Profils × Preisfaktor.
+ */
 export function aiPriceAdjustedMix(empire: Empire, profile: AiProfile, referencePrice: number): Record<BuildingId, number> {
   const mix = profile.buildingMix;
   const pair = mix.spaceport + mix.titaniumMine;
-  const titaniumMine = Math.min(pair, mix.titaniumMine * aiMineFactor(empire, referencePrice));
+  const factor = aiMineFactor(empire, referencePrice);
+  const share = empire.aiDemand ? aiDemandMineShare(empire, empire.aiDemand) : null;
+  const titaniumMine =
+    share === null
+      ? Math.min(pair, mix.titaniumMine * factor)
+      : pair * Math.min(AI_MINE_SHARE_MAX, Math.max(AI_MINE_SHARE_MIN, share * factor));
   return { ...mix, titaniumMine, spaceport: pair - titaniumMine };
+}
+
+// ---------------------------------------------------------------------------
+// Bedarfsplanung (Phase 79)
+// ---------------------------------------------------------------------------
+
+function addCost(sum: Resources, cost: Resources, factor: number): Resources {
+  return { credits: sum.credits + cost.credits * factor, titanium: sum.titanium + cost.titanium * factor };
+}
+
+/** Quadranten, um die die KI im nächsten Expansionsschritt höchstens wächst (wie aiAnnex). */
+export function aiPlannedGrowth(empire: Empire): number {
+  return Math.max(1, floorSafe(empire.quadrants * AI_ANNEX_MAX_GROWTH_PER_TURN));
+}
+
+/**
+ * Kosten der Schiffe, die aiBuildShips bis zum Flottenziel (inkl. geplantem Wachstum) noch bauen will: fehlende
+ * Spionageschiffe, dann Angriff mit dem stärksten Angriffsschiff, die verbleibende Verteidigung mit dem stärksten
+ * Verteidigungsschiff (Bruchteile erlaubt, damit der Bedarf stetig bleibt).
+ */
+function aiShipDemand(empire: Empire, profile: AiProfile, quadrants: number): Resources {
+  let demand: Resources = { credits: 0, titanium: 0 };
+  const spyType = getSpyShipType(empire.race);
+  const spies = (empire.ships[spyType] ?? 0) + empire.shipQueue.filter((o) => o.shipType === spyType).reduce((sum, o) => sum + o.count, 0);
+  const spyDeficit = floorSafe(quadrants * profile.spiesPerQuadrant) - spies;
+  if (spyDeficit > 0) demand = addCost(demand, getShipCost(empire, spyType, 1), spyDeficit);
+
+  const target = quadrants * profile.fleetPowerPerQuadrant;
+  const defenseFactor = getDefenseMultiplier(empire);
+  let defenseMissing = target - shipDefensePower(empire);
+  const attackMissing = target - getFleetAttackPower(empire, allCombatShips(empire));
+  const attacker = combatShipsByStrength(empire, 'attack')[0];
+  if (attacker && attackMissing > 0) {
+    const perShip = getFleetAttackPower(empire, { [attacker]: 1 });
+    if (perShip > 0) {
+      const count = attackMissing / perShip;
+      demand = addCost(demand, getShipCost(empire, attacker, 1), count);
+      defenseMissing -= count * SHIPS[attacker].defense * defenseFactor;
+    }
+  }
+  const defender = combatShipsByStrength(empire, 'defense')[0];
+  const perDefender = defender ? SHIPS[defender].defense * defenseFactor : 0;
+  if (defender && defenseMissing > 0 && perDefender > 0) {
+    demand = addCost(demand, getShipCost(empire, defender, 1), defenseMissing / perDefender);
+  }
+  return demand;
+}
+
+/** Kosten der nächsten Forschung laut Plan (chooseResearch); läuft eine, die der danach. */
+function aiResearchDemand(empire: Empire, profile: AiProfile, titaniumPrice: number): number {
+  let e = empire;
+  const active = e.activeResearch?.research;
+  if (active) e = { ...e, research: { ...e.research, [active]: e.research[active] + 1 }, activeResearch: null };
+  const next = chooseResearch(e, profile, titaniumPrice);
+  return next ? getResearchCost(e, next) : 0;
+}
+
+/**
+ * Geplante Ausgaben der KI je Ressource (Phase 79), gerechnet über die Kostenfunktionen (Rasse, Hallen, Naniten,
+ * Forschung eingerechnet): Schiffe bis zum Flottenziel für Quadranten + Wachstum (aiShipDemand), die nächste Forschung,
+ * Gebäude für freie, laufende und geplante Quadranten zum Durchschnittspreis des Profil-Mixes sowie die Annexion
+ * des nächsten Wachstumsschritts (aiPlannedGrowth).
+ */
+export function aiPlannedDemand(
+  empire: Empire,
+  profile: AiProfile,
+  titaniumPrice: number = getTitaniumBreakEvenPrice(empire),
+): Resources {
+  const growth = aiPlannedGrowth(empire);
+  let demand = aiShipDemand(empire, profile, empire.quadrants + growth);
+  demand = addCost(demand, { credits: aiResearchDemand(empire, profile, titaniumPrice), titanium: 0 }, 1);
+
+  const mix = profile.buildingMix;
+  const mixTotal = BUILDING_IDS.reduce((sum, b) => sum + mix[b], 0);
+  const buildings = getFreeQuadrants(empire) + (getPendingQuadrants(empire) + growth) * BUILDINGS_PER_QUADRANT;
+  if (mixTotal > 0 && buildings > 0) {
+    for (const b of BUILDING_IDS) demand = addCost(demand, getBuildingCost(empire, b, 1), (buildings * mix[b]) / mixTotal);
+  }
+  return addCost(demand, { credits: getAnnexCost(empire, growth), titanium: 0 }, 1);
+}
+
+/**
+ * Anteil der Minen unter Minen und Raumhäfen, der den Bedarf deckt: Titanium zum eigenen Gleichgewichtspreis
+ * bewertet (ein Raumhafen bringt so viel wie eine Mine, Rassen- und Forschungsboni eingerechnet). null ohne Bedarf.
+ */
+export function aiDemandMineShare(empire: Empire, demand: Resources): number | null {
+  const titaniumValue = demand.titanium * getTitaniumBreakEvenPrice(empire);
+  const total = titaniumValue + demand.credits;
+  return total > 0 ? titaniumValue / total : null;
+}
+
+/**
+ * Aktualisiert den geglätteten Bedarf (empire.aiDemand): gleitender Mittelwert über etwa AI_DEMAND_SMOOTHING_TICKS
+ * Züge; beim ersten Zug der aktuelle Bedarf.
+ */
+export function aiUpdateDemand(state: GameState, id: EmpireId, profile: AiProfile): GameState {
+  const e = empireOf(state, id);
+  const now = aiPlannedDemand(e, profile, state.market.referencePrice);
+  const prev = e.aiDemand;
+  const blend = (old: number, next: number) => old + (next - old) / AI_DEMAND_SMOOTHING_TICKS;
+  const aiDemand = prev ? { credits: blend(prev.credits, now.credits), titanium: blend(prev.titanium, now.titanium) } : now;
+  return updateEmpire(state, id, (x) => ({ ...x, aiDemand }));
 }
 
 /**
@@ -281,8 +397,8 @@ export function aiHallsWorthIt(empire: Empire, profile: AiProfile, referencePric
  * braucht (aiDocksNeeded, höchstens bis zum Mix-Anteil). Konstruktionshallen nach Rechnung (aiHallsWorthIt):
  * bis zur Wirkungsgrenze oder keine weiteren. Späher-Stationen und Nanitenfabriken höchstens bis zu ihrer
  * Wirkungsgrenze (getBuildingEffectCap). Was Docks und gedeckelte Einrichtungen übrig lassen,
- * bekommen die anderen Einrichtungen anteilig zu ihrem Mix. Minen und Raumhäfen verschieben sich mit dem
- * Titaniumpreis (aiPriceAdjustedMix); ohne Preis gilt der Mix des Profils.
+ * bekommen die anderen Einrichtungen anteilig zu ihrem Mix. Minen und Raumhäfen teilen sich ihren gemeinsamen Anteil
+ * nach geplantem Bedarf und Titaniumpreis (aiPriceAdjustedMix).
  */
 export function aiBuildingTargets(
   empire: Empire,
@@ -746,6 +862,7 @@ export function aiAttack(state: GameState, id: EmpireId, profile: AiProfile): Ga
 export function runAiTurn(state: GameState, id: EmpireId): GameState {
   const profile = AI_PROFILES[empireOf(state, id).race];
   let s = state;
+  s = aiUpdateDemand(s, id, profile);
   s = aiResearch(s, id, profile);
   s = aiBuild(s, id, profile);
   s = aiTrade(s, id, profile);
