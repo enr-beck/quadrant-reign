@@ -1444,6 +1444,12 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.69.0': {
+        title: 'Round results are kept',
+        items: [
+          added('Getting ready for the next round: when a round ends, the final ranking and the progress of all empires stay saved on the server, as do the chat and the attack log of that round.'),
+        ],
+      },
       '0.68.0': {
         title: 'AI keeps reserves',
         items: [

@@ -358,10 +358,14 @@ export class HostilityStore {
     return { entries, hasMore: rows.length > limit };
   }
 
-  /** Löscht Einträge, die vor `before` (ms seit Epoche) erfasst wurden; gibt die Anzahl zurück. */
-  prune(before: number): number {
-    this.db.prepare('DELETE FROM reports WHERE created_at < ?').run(before);
-    return Number(this.db.prepare('DELETE FROM hostility WHERE created_at < ?').run(before).changes);
+  /**
+   * Löscht Einträge, die vor `before` (ms seit Epoche) erfasst wurden; gibt die Anzahl zurück.
+   * Partien in `keepMatchIds` (abgeschlossene Seasons, Phase 69) bleiben vollständig erhalten.
+   */
+  prune(before: number, keepMatchIds: readonly string[] = []): number {
+    const keep = JSON.stringify(keepMatchIds);
+    this.db.prepare('DELETE FROM reports WHERE created_at < ? AND match_id NOT IN (SELECT value FROM json_each(?))').run(before, keep);
+    return Number(this.db.prepare('DELETE FROM hostility WHERE created_at < ? AND match_id NOT IN (SELECT value FROM json_each(?))').run(before, keep).changes);
   }
 
   /** Anzahl aller Einträge (für das Startprotokoll). */

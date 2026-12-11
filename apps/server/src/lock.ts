@@ -1,11 +1,11 @@
 /**
- * Sperrdatei neben dem Spielstand (`<DATA_FILE>.lock`): Solange ein Server oder ein Wiederherstellen läuft,
+ * Sperrdatei neben dem Spielstand (`<DATA_FILE>.lock`): Solange ein Server, ein Wiederherstellen oder ein Season-Abschluss läuft,
  * darf kein zweiter Prozess dieselben Dateien ändern. Die Datei enthält PID, Rolle und Startzeit.
  * Bleibt sie nach einem Absturz liegen, gilt sie als verwaist, sobald es den Prozess nicht mehr gibt.
  */
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 
-export type LockRole = 'server' | 'restore';
+export type LockRole = 'server' | 'restore' | 'season';
 
 export interface LockHolder {
   pid: number;
@@ -36,7 +36,7 @@ function parseHolder(text: string): LockHolder | null {
     if (typeof value !== 'object' || value === null) return null;
     const { pid, role, startedAt, port } = value as Record<string, unknown>;
     if (typeof pid !== 'number' || !Number.isInteger(pid) || pid <= 0) return null;
-    if (role !== 'server' && role !== 'restore') return null;
+    if (role !== 'server' && role !== 'restore' && role !== 'season') return null;
     if (typeof startedAt !== 'number') return null;
     return { pid, role, startedAt, ...(typeof port === 'number' ? { port } : {}) };
   } catch {
@@ -100,7 +100,7 @@ function safeRead(file: string): string {
 
 /** Beschreibung für Meldungen, z. B. „Server (PID 1234, Port 8787) seit 2026-12-07T10:00:00.000Z“. */
 export function describeHolder(holder: LockHolder): string {
-  const who = holder.role === 'server' ? 'Server' : 'Wiederherstellung';
+  const who = holder.role === 'server' ? 'Server' : holder.role === 'season' ? 'Season-Abschluss' : 'Wiederherstellung';
   const port = holder.port !== undefined ? `, Port ${holder.port}` : '';
   return `${who} (PID ${holder.pid}${port}) seit ${new Date(holder.startedAt).toISOString()}`;
 }

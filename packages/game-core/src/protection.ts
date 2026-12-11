@@ -31,17 +31,29 @@ function shipPoints(ships: ShipCounts): number {
   return points;
 }
 
-/** Punkte eines Imperiums für den Größenkorridor (Flotten unterwegs zählen mit). */
-export function getEmpireScore(empire: Pick<Empire, 'quadrants' | 'buildings' | 'ships' | 'fleets'>): number {
+/** Punkte eines Imperiums aufgeteilt nach Quadranten, Gebäuden und Schiffen (Flotten unterwegs zählen mit). */
+export interface EmpireScoreParts {
+  quadrants: number;
+  buildings: number;
+  ships: number;
+}
+
+export function getEmpireScoreParts(empire: Pick<Empire, 'quadrants' | 'buildings' | 'ships' | 'fleets'>): EmpireScoreParts {
   let buildings = 0;
   for (const id of BUILDING_IDS) buildings += empire.buildings[id];
   let ships = shipPoints(empire.ships);
   for (const fleet of empire.fleets) ships += shipPoints(fleet.ships);
-  return (
-    empire.quadrants * SCORE_PER_QUADRANT +
-    buildings * SCORE_PER_BUILDING +
-    ships * SCORE_PER_SHIP_POINT
-  );
+  return {
+    quadrants: empire.quadrants * SCORE_PER_QUADRANT,
+    buildings: buildings * SCORE_PER_BUILDING,
+    ships: ships * SCORE_PER_SHIP_POINT,
+  };
+}
+
+/** Punkte eines Imperiums für den Größenkorridor (Flotten unterwegs zählen mit). */
+export function getEmpireScore(empire: Pick<Empire, 'quadrants' | 'buildings' | 'ships' | 'fleets'>): number {
+  const parts = getEmpireScoreParts(empire);
+  return parts.quadrants + parts.buildings + parts.ships;
 }
 
 /**

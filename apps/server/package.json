@@ -1,6 +1,6 @@
 {
   "name": "@quadrant-reign/server",
-  "version": "0.68.0",
+  "version": "0.69.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,6 +9,7 @@
     "accounts": "tsx src/accountsCli.ts",
     "feedback": "tsx src/feedbackCli.ts",
     "backup": "tsx src/backupCli.ts",
+    "season": "tsx src/seasonCli.ts",
     "simulate": "tsx src/simulateCli.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run"

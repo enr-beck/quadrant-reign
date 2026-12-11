@@ -212,6 +212,16 @@ describe('HostilityStore – Abgleich und Aufräumen', () => {
     expect(store.reconcile(M, s, T0 + 11 * DAY_MS)).toEqual({ removed: 0, added: 0 });
     expect(store.prune(T0 + 5 * DAY_MS)).toBe(0);
   });
+
+  it('lässt abgeschlossene Seasons beim Aufräumen aus', () => {
+    const store = HostilityStore.open(':memory:');
+    const s = appendEvents(game(), [spy(A, B, 'theft')]);
+    store.record('alt', s, T0);
+    store.record(M, s, T0);
+    expect(store.prune(T0 + DAY_MS, ['alt'])).toBe(1);
+    expect(store.count()).toBe(1);
+    expect(store.query('alt', { filter: {} }).entries).toHaveLength(1);
+  });
 });
 
 describe('HostilityStore – Berichtsarchiv der Spieler (Phase 66)', () => {

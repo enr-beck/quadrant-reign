@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ATTACK_COOLDOWN_TICKS, NEWBIE_PROTECTION_TICKS, SIZE_CORRIDOR_MAX, SIZE_CORRIDOR_MIN } from '../src/constants';
-import { checkCanAttack, checkCanSpy, checkScoreCorridor, getAttackCooldownRemaining, getEmpireScore, getScoreCorridor } from '../src/protection';
+import { checkCanAttack, checkCanSpy, checkScoreCorridor, getAttackCooldownRemaining, getEmpireScore, getEmpireScoreParts, getScoreCorridor } from '../src/protection';
 import { REASONS } from '../src/reasons';
 import { updateEmpire } from '../src/state';
 import type { GameState } from '../src/types';
@@ -20,6 +20,15 @@ describe('getEmpireScore', () => {
       ships: { terranEscortFrigate: 2 }, // je 0 + 3
     });
     expect(getEmpireScore(e)).toBe(500 + 75 + 6 * 0.25);
+  });
+
+  it('teilt die Punkte nach Quadranten, Gebäuden und Schiffen auf', () => {
+    const e = makeEmpire('terran', {
+      quadrants: 50,
+      buildings: { spaceport: 10, titaniumMine: 5, dock: 0, scoutStation: 0, constructionHall: 0, naniteFactory: 0, resourceBunker: 0, undergroundHangar: 0, intelligenceCenter: 0 },
+      ships: { terranEscortFrigate: 2 },
+    });
+    expect(getEmpireScoreParts(e)).toEqual({ quadrants: 500, buildings: 75, ships: 6 * 0.25 });
   });
 
   it('zählt Schiffe in Flotten mit', () => {

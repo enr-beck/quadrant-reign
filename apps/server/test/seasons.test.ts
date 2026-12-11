@@ -1,0 +1,176 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { getEmpireScore, getRankingPoints } from '@quadrant-reign/game-core';
+import { lockFileFor } from '../src/lock';
+import { GameRoom } from '../src/room';
+import { rawDirFor, runSeasonCommand } from '../src/seasonCli';
+import { SeasonStore, samplesFromHistory, standingsFrom } from '../src/seasons';
+import { saveSnapshot } from '../src/storage';
+
+const T0 = Date.UTC(2026, 11, 11, 12, 0, 0);
+const dirs: string[] = [];
+
+function tempDir(): string {
+  const dir = mkdtempSync(join(tmpdir(), 'qr-seasons-'));
+  dirs.push(dir);
+  return dir;
+}
+
+afterEach(() => {
+  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+});
+
+/** Partie mit 3 KI-Imperien und einem Konto-Spieler, `ticks` Ticks gespielt. */
+function room(ticks = 0): GameRoom {
+  const r = GameRoom.create(1, 3, { maxPlayers: 4, createToken: () => 't' });
+  const joined = r.joinAccount(7, 'Mensch', 'terran');
+  if (!joined.ok) throw new Error('join');
+  for (let i = 0; i < ticks; i++) r.tick();
+  return r;
+}
+
+function setup(ticks = 0) {
+  const dir = tempDir();
+  const r = room(ticks);
+  const config = { dataFile: join(dir, 'game.json'), seasonsFile: join(dir, 'seasons.db'), tickSeconds: 60, seasonSampleTicks: 10 };
+  saveSnapshot(config.dataFile, r.snapshot());
+  return { dir, room: r, config };
+}
+
+function run(args: string[], config: ReturnType<typeof setup>['config'], now = T0, deps = {}) {
+  const out: string[] = [];
+  const err: string[] = [];
+  const code = runSeasonCommand(args, config, now, (l) => out.push(l), (l) => err.push(l), { version: '0.69.0', ...deps });
+  return { code, out, err };
+}
+
+describe('standingsFrom', () => {
+  it('übernimmt Platz, Punkte, Aufteilung, Konto und Statistik je Imperium', () => {
+    const r = room(5);
+    const standings = standingsFrom(r.snapshot());
+    expect(standings).toHaveLength(4);
+    expect(standings.map((s) => s.rank)).toEqual([...standings.map((s) => s.rank)].sort((a, b) => a - b));
+    const human = standings.find((s) => !s.isAI)!;
+    expect(human.accountId).toBe(7);
+    expect(human.race).toBe('terran');
+    expect(standings.filter((s) => s.isAI).every((s) => s.accountId === null)).toBe(true);
+    for (const s of standings) {
+      const empire = r.state.empires[s.empireId]!;
+      expect(s.points).toBe(getRankingPoints(getEmpireScore(empire)));
+      expect(Math.abs(s.quadrantPoints + s.buildingPoints + s.shipPoints - s.points)).toBeLessThanOrEqual(2);
+      expect(s.stats).toEqual(empire.stats);
+      expect(s.researchLevels).toBe(Object.values(empire.research).reduce((a, b) => a + b, 0));
+    }
+  });
+});
+
+describe('samplesFromHistory', () => {
+  it('nimmt jeden n-ten Tick und den aktuellen Tick aus dem Verlauf', () => {
+    const r = room(25);
+    const rows = samplesFromHistory(r.snapshot(), 10);
+    const ticks = [...new Set(rows.map((row) => row.tick))].sort((a, b) => a - b);
+    expect(ticks).toEqual([0, 10, 20, 25]);
+    const last = rows.find((row) => row.tick === 25)!;
+    expect(last.sample).toEqual(r.state.empires[last.empireId]!.history.at(-1));
+  });
+});
+
+describe('SeasonStore', () => {
+  it('archiviert wiederholbar und behält den Abschluss', () => {
+    const store = SeasonStore.open(':memory:');
+    const r = room(3);
+    const input = { snapshot: r.snapshot(), matchId: r.matchId, now: T0, ended: false, tickSeconds: 60, version: '0.69.0', rawFile: null };
+    expect(store.archive(input, 10).standings).toBe(4);
+    expect(store.get(r.matchId)).toMatchObject({ tick: 3, endedAt: null, empires: 4, humans: 1, tickSeconds: 60 });
+    expect(store.endedMatchIds()).toEqual([]);
+    store.archive({ ...input, now: T0 + 1, ended: true }, 10);
+    store.archive({ ...input, now: T0 + 2 }, 10);
+    expect(store.get(r.matchId)).toMatchObject({ endedAt: T0 + 1, archivedAt: T0 + 2 });
+    expect(store.standings(r.matchId)).toHaveLength(4);
+    expect(store.endedMatchIds()).toEqual([r.matchId]);
+  });
+
+  it('schreibt Messpunkte nur einmal je Tick und Imperium', () => {
+    const store = SeasonStore.open(':memory:');
+    const r = room(2);
+    expect(store.addCurrentSamples(r.matchId, r)).toBe(4);
+    expect(store.addCurrentSamples(r.matchId, r)).toBe(0);
+    expect(store.sampleCount(r.matchId)).toBe(4);
+    expect(store.sampleCount('andere')).toBe(0);
+  });
+
+  it('wertet je Rasse aus, KI und Menschen getrennt', () => {
+    const store = SeasonStore.open(':memory:');
+    const r = room(3);
+    store.archive({ snapshot: r.snapshot(), matchId: r.matchId, now: T0, ended: true, tickSeconds: 60, version: 'x', rawFile: null }, 10);
+    const summary = store.raceSummary(r.matchId);
+    expect(summary.reduce((sum, row) => sum + row.count, 0)).toBe(4);
+    const humans = summary.filter((row) => !row.isAI);
+    expect(humans).toEqual([expect.objectContaining({ race: 'terran', count: 1 })]);
+    expect(summary.at(-1)!.isAI).toBe(true);
+  });
+});
+
+describe('npm run season', () => {
+  it('archive: legt Season, Abschlussrangliste und rohe game.json ab, der Spielstand bleibt', () => {
+    const { room: r, config } = setup(12);
+    const result = run(['archive'], config);
+    expect(result.code).toBe(0);
+    const raw = join(rawDirFor(config), `${r.matchId}.json`);
+    expect(readFileSync(raw, 'utf8')).toBe(readFileSync(config.dataFile, 'utf8'));
+    expect(existsSync(config.dataFile)).toBe(true);
+    const store = SeasonStore.open(config.seasonsFile);
+    expect(store.get(r.matchId)).toMatchObject({ tick: 12, endedAt: null, version: '0.69.0', rawFile: raw });
+    expect(store.sampleCount(r.matchId)).toBe(4 * 3); // Ticks 0, 10, 12
+    store.close();
+  });
+
+  it('end: archiviert als beendet und legt den Spielstand beiseite', () => {
+    const { dir, room: r, config } = setup(3);
+    const result = run(['end'], config);
+    expect(result.code).toBe(0);
+    expect(existsSync(config.dataFile)).toBe(false);
+    expect(readdirSync(dir).some((f) => f.startsWith('game.json.') && f.endsWith('.bak'))).toBe(true);
+    expect(existsSync(lockFileFor(config.dataFile))).toBe(false);
+    const store = SeasonStore.open(config.seasonsFile);
+    expect(store.endedMatchIds()).toEqual([r.matchId]);
+    store.close();
+  });
+
+  it('end: bricht ab, solange der Server läuft', () => {
+    const { config } = setup();
+    const lockFile = lockFileFor(config.dataFile);
+    saveSnapshot(config.dataFile, room().snapshot());
+    // laufender Server mit fremder PID
+    writeFileSync(lockFile, JSON.stringify({ pid: 4242, role: 'server', startedAt: T0 }));
+    const result = run(['end'], config, T0, { alive: () => true });
+    expect(result.code).toBe(1);
+    expect(result.err.join('\n')).toContain('Server');
+    expect(existsSync(config.dataFile)).toBe(true);
+  });
+
+  it('races und list zeigen das Archiv; Fehler bei leerem Archiv und falschem Aufruf', () => {
+    const { config } = setup(3);
+    expect(run(['races'], config).code).toBe(1);
+    expect(run(['list'], config).out).toEqual(['Noch keine Season archiviert.']);
+    run(['archive'], config);
+    const races = run(['races'], config);
+    expect(races.code).toBe(0);
+    expect(races.out[1]).toContain('Rasse');
+    expect(races.out.some((l) => l.startsWith('terran') && l.includes('Mensch'))).toBe(true);
+    expect(run(['list'], config).out[0]).toContain('Zwischenstand');
+    expect(run(['races', 'unbekannt'], config).code).toBe(1);
+    expect(run([], config).code).toBe(2);
+    expect(run(['archive', 'x'], config).code).toBe(2);
+  });
+
+  it('archive: meldet fehlenden Spielstand', () => {
+    const dir = tempDir();
+    const config = { dataFile: join(dir, 'game.json'), seasonsFile: join(dir, 'seasons.db'), tickSeconds: 60, seasonSampleTicks: 10 };
+    const result = run(['archive'], config);
+    expect(result.code).toBe(1);
+    expect(result.err[0]).toContain('Kein Spielstand');
+  });
+});

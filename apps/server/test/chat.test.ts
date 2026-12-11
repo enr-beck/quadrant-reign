@@ -161,6 +161,18 @@ describe('Chat-Datenbank', () => {
     expect(store.reports('m1', 10).map((r) => r.reason)).toEqual(['offen']);
   });
 
+  it('lässt abgeschlossene Seasons beim Aufräumen aus', () => {
+    const store = ChatStore.open(':memory:');
+    store.add('alt', CHAT_GENERAL, A, 'A', 'archiviert', 100);
+    store.add('m1', CHAT_GENERAL, A, 'A', 'abgelaufen', 100);
+    const report = store.addReport('alt', { at: 100, reporterId: A, reporterName: 'A', reportedId: B, reportedName: 'B', reason: 'x', context: [] });
+    store.markHandled('alt', report, 110);
+    expect(store.prune(150, ['alt'])).toBe(1);
+    expect(texts(store.recent('alt', CHAT_GENERAL, 10))).toEqual(['archiviert']);
+    expect(texts(store.recent('m1', CHAT_GENERAL, 10))).toEqual([]);
+    expect(store.reports('alt', 10)).toHaveLength(1);
+  });
+
   it('bleibt in der Datei über einen Neustart erhalten', () => {
     const file = tempFile('chat.db');
     const first = ChatStore.open(file);

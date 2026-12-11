@@ -1,0 +1,360 @@
+/**
+ * Season-Archiv in SQLite (SEASONS_FILE, Phase 69): Abschlussrangliste je Partie, Verlauf je Imperium und
+ * archivierte Partien, deren Chat und Protokoll nicht mehr nach Ablauf der Frist gelöscht werden.
+ * Der volle Spielstand liegt nur als rohe JSON-Datei neben der Datenbank (siehe seasonCli.ts).
+ */
+import { mkdirSync } from 'node:fs';
+import { dirname } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { getEmpireScoreParts, getEmpireSamples, getRanking, toPublicEmpire, type EmpireId, type EmpireSample, type PublicEmpire } from '@quadrant-reign/game-core';
+import type { RoomSnapshot } from './room';
+
+const SCHEMA_VERSION = 1;
+
+export interface SeasonInfo {
+  matchId: string;
+  /** Tick beim Archivieren */
+  tick: number;
+  /** Zeitpunkt des Abschlusses (`season end`); null bei einem Zwischenstand */
+  endedAt: number | null;
+  archivedAt: number;
+  tickSeconds: number | null;
+  version: string;
+  empires: number;
+  humans: number;
+  /** Pfad der rohen Spielstand-Datei; null, wenn keine abgelegt wurde */
+  rawFile: string | null;
+}
+
+export interface Standing {
+  rank: number;
+  points: number;
+  empireId: EmpireId;
+  name: string;
+  race: string;
+  isAI: boolean;
+  accountId: number | null;
+  quadrants: number;
+  quadrantPoints: number;
+  buildingPoints: number;
+  shipPoints: number;
+  /** Summe aller Forschungsstufen */
+  researchLevels: number;
+  research: Record<string, number>;
+  stats: Record<string, number>;
+}
+
+export interface RaceSummary {
+  race: string;
+  isAI: boolean;
+  count: number;
+  avgRank: number;
+  bestRank: number;
+  avgPoints: number;
+  avgQuadrantPoints: number;
+  avgBuildingPoints: number;
+  avgShipPoints: number;
+  attacksWon: number;
+  attacksLost: number;
+  defensesWon: number;
+  defensesLost: number;
+}
+
+export interface ArchiveInput {
+  snapshot: RoomSnapshot;
+  /** matchId der Partie; Spielstände vor Phase 33 haben keine */
+  matchId: string;
+  now: number;
+  ended: boolean;
+  tickSeconds: number | null;
+  version: string;
+  rawFile: string | null;
+}
+
+/** Abschlussrangliste aus dem Spielstand: Platz wie in der Rangliste, Punkte aufgeteilt aus game-core. */
+export function standingsFrom(snapshot: RoomSnapshot): Standing[] {
+  const { state } = snapshot;
+  const accounts = new Map<EmpireId, number>();
+  for (const p of snapshot.players) if (p.accountId !== undefined) accounts.set(p.empireId, p.accountId);
+  const pub: Record<EmpireId, PublicEmpire> = {};
+  for (const [id, empire] of Object.entries(state.empires)) pub[id] = toPublicEmpire(empire, state.tick);
+  return getRanking(pub).map((entry) => {
+    const empire = state.empires[entry.empire.id]!;
+    const parts = getEmpireScoreParts(empire);
+    const research: Record<string, number> = { ...empire.research };
+    return {
+      rank: entry.rank,
+      points: entry.points,
+      empireId: empire.id,
+      name: empire.name,
+      race: empire.race,
+      isAI: empire.isAI,
+      accountId: accounts.get(empire.id) ?? null,
+      quadrants: empire.quadrants,
+      quadrantPoints: Math.round(parts.quadrants),
+      buildingPoints: Math.round(parts.buildings),
+      shipPoints: Math.round(parts.ships),
+      researchLevels: Object.values(research).reduce((sum, level) => sum + level, 0),
+      research,
+      stats: { ...empire.stats },
+    };
+  });
+}
+
+/**
+ * Messpunkte aus dem Verlauf im Spielstand (`history`, höchstens EMPIRE_HISTORY_TICKS Werte): jeder
+ * `every`-te Tick und der aktuelle Tick. Der letzte Wert im Verlauf gehört zum aktuellen Tick.
+ */
+export function samplesFromHistory(snapshot: RoomSnapshot, every: number): { tick: number; empireId: EmpireId; sample: EmpireSample }[] {
+  const { state } = snapshot;
+  const result: { tick: number; empireId: EmpireId; sample: EmpireSample }[] = [];
+  for (const empire of Object.values(state.empires)) {
+    const history = empire.history;
+    history.forEach((sample, index) => {
+      const tick = state.tick - (history.length - 1 - index);
+      if (tick >= 0 && (tick % every === 0 || tick === state.tick)) result.push({ tick, empireId: empire.id, sample });
+    });
+  }
+  return result;
+}
+
+interface SeasonRow {
+  match_id: string;
+  tick: number;
+  ended_at: number | null;
+  archived_at: number;
+  tick_seconds: number | null;
+  version: string;
+  empires: number;
+  humans: number;
+  raw_file: string | null;
+}
+
+function toSeason(row: SeasonRow): SeasonInfo {
+  return {
+    matchId: row.match_id,
+    tick: row.tick,
+    endedAt: row.ended_at,
+    archivedAt: row.archived_at,
+    tickSeconds: row.tick_seconds,
+    version: row.version,
+    empires: row.empires,
+    humans: row.humans,
+    rawFile: row.raw_file,
+  };
+}
+
+function parseNumbers(json: string): Record<string, number> {
+  try {
+    const value: unknown = JSON.parse(json);
+    if (typeof value !== 'object' || value === null) return {};
+    const result: Record<string, number> = {};
+    for (const [key, n] of Object.entries(value)) if (typeof n === 'number') result[key] = n;
+    return result;
+  } catch {
+    return {};
+  }
+}
+
+export class SeasonStore {
+  private constructor(private readonly db: DatabaseSync) {
+    const version = (db.prepare('PRAGMA user_version').get() as { user_version: number }).user_version;
+    if (version > SCHEMA_VERSION) throw new Error(`Season-Datenbank ist neuer als dieser Server (Version ${version})`);
+    if (version < 1) {
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS seasons (
+          match_id TEXT PRIMARY KEY,
+          tick INTEGER NOT NULL,
+          ended_at INTEGER,
+          archived_at INTEGER NOT NULL,
+          tick_seconds INTEGER,
+          version TEXT NOT NULL,
+          empires INTEGER NOT NULL,
+          humans INTEGER NOT NULL,
+          raw_file TEXT
+        );
+        CREATE TABLE IF NOT EXISTS standings (
+          match_id TEXT NOT NULL,
+          empire_id TEXT NOT NULL,
+          rank INTEGER NOT NULL,
+          points INTEGER NOT NULL,
+          name TEXT NOT NULL,
+          race TEXT NOT NULL,
+          is_ai INTEGER NOT NULL,
+          account_id INTEGER,
+          quadrants INTEGER NOT NULL,
+          quadrant_points INTEGER NOT NULL,
+          building_points INTEGER NOT NULL,
+          ship_points INTEGER NOT NULL,
+          research_levels INTEGER NOT NULL,
+          research TEXT NOT NULL,
+          stats TEXT NOT NULL,
+          PRIMARY KEY (match_id, empire_id)
+        );
+        CREATE INDEX IF NOT EXISTS standings_account ON standings(account_id);
+        CREATE TABLE IF NOT EXISTS samples (
+          match_id TEXT NOT NULL,
+          tick INTEGER NOT NULL,
+          empire_id TEXT NOT NULL,
+          points INTEGER NOT NULL,
+          rank INTEGER NOT NULL,
+          quadrants INTEGER NOT NULL,
+          credits INTEGER NOT NULL,
+          titanium INTEGER NOT NULL,
+          PRIMARY KEY (match_id, empire_id, tick)
+        );
+        PRAGMA user_version = ${SCHEMA_VERSION};
+      `);
+    }
+  }
+
+  static open(file: string): SeasonStore {
+    if (file !== ':memory:') mkdirSync(dirname(file), { recursive: true });
+    const db = new DatabaseSync(file);
+    if (file !== ':memory:') db.exec('PRAGMA journal_mode = WAL');
+    return new SeasonStore(db);
+  }
+
+  /** Messpunkte eines Ticks; ein schon vorhandener Messpunkt bleibt unverändert. Gibt die Zahl neuer Zeilen zurück. */
+  addSamples(matchId: string, rows: readonly { tick: number; empireId: EmpireId; sample: EmpireSample }[]): number {
+    const insert = this.db.prepare(
+      'INSERT OR IGNORE INTO samples (match_id, tick, empire_id, points, rank, quadrants, credits, titanium) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+    );
+    let added = 0;
+    this.transaction(() => {
+      for (const { tick, empireId, sample } of rows) {
+        added += Number(insert.run(matchId, tick, empireId, sample.points, sample.rank, sample.quadrants, sample.credits, sample.titanium).changes);
+      }
+    });
+    return added;
+  }
+
+  /** Messpunkte aller Imperien für den aktuellen Tick des Spielstands. */
+  addCurrentSamples(matchId: string, snapshot: Pick<RoomSnapshot, 'state'>): number {
+    const { state } = snapshot;
+    const samples = getEmpireSamples(state.empires, state.tick);
+    return this.addSamples(
+      matchId,
+      Object.entries(samples).map(([empireId, sample]) => ({ tick: state.tick, empireId, sample })),
+    );
+  }
+
+  /**
+   * Archiviert eine Partie: Season-Zeile und Abschlussrangliste werden ersetzt (wiederholbar), fehlende Messpunkte
+   * aus dem Verlauf im Spielstand ergänzt. Ein früherer Abschluss bleibt bestehen.
+   */
+  archive(input: ArchiveInput, sampleEvery: number): { standings: number; samplesAdded: number } {
+    const { snapshot, matchId } = input;
+    const standings = standingsFrom(snapshot);
+    const humans = standings.filter((s) => !s.isAI).length;
+    let samplesAdded = 0;
+    this.transaction(() => {
+      const previous = this.db.prepare('SELECT ended_at FROM seasons WHERE match_id = ?').get(matchId) as { ended_at: number | null } | undefined;
+      const endedAt = input.ended ? input.now : (previous?.ended_at ?? null);
+      this.db
+        .prepare(
+          `INSERT INTO seasons (match_id, tick, ended_at, archived_at, tick_seconds, version, empires, humans, raw_file)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+           ON CONFLICT(match_id) DO UPDATE SET tick = excluded.tick, ended_at = excluded.ended_at, archived_at = excluded.archived_at,
+             tick_seconds = excluded.tick_seconds, version = excluded.version, empires = excluded.empires, humans = excluded.humans,
+             raw_file = COALESCE(excluded.raw_file, seasons.raw_file)`,
+        )
+        .run(matchId, snapshot.state.tick, endedAt, input.now, input.tickSeconds, input.version, standings.length, humans, input.rawFile);
+      this.db.prepare('DELETE FROM standings WHERE match_id = ?').run(matchId);
+      const insert = this.db.prepare(
+        `INSERT INTO standings (match_id, empire_id, rank, points, name, race, is_ai, account_id, quadrants, quadrant_points,
+           building_points, ship_points, research_levels, research, stats) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      );
+      for (const s of standings) {
+        insert.run(
+          matchId, s.empireId, s.rank, s.points, s.name, s.race, s.isAI ? 1 : 0, s.accountId, s.quadrants, s.quadrantPoints,
+          s.buildingPoints, s.shipPoints, s.researchLevels, JSON.stringify(s.research), JSON.stringify(s.stats),
+        );
+      }
+    });
+    samplesAdded = this.addSamples(matchId, samplesFromHistory(snapshot, sampleEvery));
+    return { standings: standings.length, samplesAdded };
+  }
+
+  list(): SeasonInfo[] {
+    return (this.db.prepare('SELECT * FROM seasons ORDER BY archived_at DESC').all() as unknown as SeasonRow[]).map(toSeason);
+  }
+
+  get(matchId: string): SeasonInfo | null {
+    const row = this.db.prepare('SELECT * FROM seasons WHERE match_id = ?').get(matchId) as SeasonRow | undefined;
+    return row ? toSeason(row) : null;
+  }
+
+  /** Partien mit Abschluss: ihr Chat und Protokoll werden nicht mehr nach Ablauf der Frist gelöscht. */
+  endedMatchIds(): string[] {
+    return (this.db.prepare('SELECT match_id FROM seasons WHERE ended_at IS NOT NULL').all() as { match_id: string }[]).map((r) => r.match_id);
+  }
+
+  standings(matchId: string): Standing[] {
+    const rows = this.db.prepare('SELECT * FROM standings WHERE match_id = ? ORDER BY rank, empire_id').all(matchId) as Record<string, unknown>[];
+    return rows.map((r) => ({
+      rank: Number(r.rank),
+      points: Number(r.points),
+      empireId: String(r.empire_id),
+      name: String(r.name),
+      race: String(r.race),
+      isAI: Number(r.is_ai) === 1,
+      accountId: r.account_id === null ? null : Number(r.account_id),
+      quadrants: Number(r.quadrants),
+      quadrantPoints: Number(r.quadrant_points),
+      buildingPoints: Number(r.building_points),
+      shipPoints: Number(r.ship_points),
+      researchLevels: Number(r.research_levels),
+      research: parseNumbers(String(r.research)),
+      stats: parseNumbers(String(r.stats)),
+    }));
+  }
+
+  /** Zahl der Messpunkte einer Partie. */
+  sampleCount(matchId: string): number {
+    return (this.db.prepare('SELECT COUNT(*) AS n FROM samples WHERE match_id = ?').get(matchId) as { n: number }).n;
+  }
+
+  /** Rassen-Auswertung einer archivierten Partie: je Rasse, KI und Menschen getrennt, nach Ø Platz sortiert. */
+  raceSummary(matchId: string): RaceSummary[] {
+    const groups = new Map<string, Standing[]>();
+    for (const s of this.standings(matchId)) {
+      const key = `${s.race}|${s.isAI ? 1 : 0}`;
+      groups.set(key, [...(groups.get(key) ?? []), s]);
+    }
+    const avg = (list: Standing[], pick: (s: Standing) => number) => Math.round((list.reduce((sum, s) => sum + pick(s), 0) / list.length) * 10) / 10;
+    const total = (list: Standing[], stat: string) => list.reduce((sum, s) => sum + (s.stats[stat] ?? 0), 0);
+    return [...groups.values()]
+      .map((list) => ({
+        race: list[0]!.race,
+        isAI: list[0]!.isAI,
+        count: list.length,
+        avgRank: avg(list, (s) => s.rank),
+        bestRank: Math.min(...list.map((s) => s.rank)),
+        avgPoints: avg(list, (s) => s.points),
+        avgQuadrantPoints: avg(list, (s) => s.quadrantPoints),
+        avgBuildingPoints: avg(list, (s) => s.buildingPoints),
+        avgShipPoints: avg(list, (s) => s.shipPoints),
+        attacksWon: total(list, 'attacksWon'),
+        attacksLost: total(list, 'attacksLost'),
+        defensesWon: total(list, 'defensesWon'),
+        defensesLost: total(list, 'defensesLost'),
+      }))
+      .sort((a, b) => Number(a.isAI) - Number(b.isAI) || a.avgRank - b.avgRank || a.race.localeCompare(b.race));
+  }
+
+  close(): void {
+    this.db.close();
+  }
+
+  private transaction(run: () => void): void {
+    this.db.exec('BEGIN');
+    try {
+      run();
+      this.db.exec('COMMIT');
+    } catch (error) {
+      this.db.exec('ROLLBACK');
+      throw error;
+    }
+  }
+}

@@ -40,6 +40,10 @@ export interface ServerConfig {
   hostilityFile: string;
   /** so viele Tage bleiben Einträge im Protokoll der Angriffe und Spionage; 0 = unbegrenzt */
   hostilityKeepDays: number;
+  /** Datei des Season-Archivs (SQLite, Phase 69); ohne Angabe `seasons.db` neben dem Spielstand */
+  seasonsFile: string;
+  /** alle so viele Ticks ein Messpunkt je Imperium im Season-Archiv; 0 = aus */
+  seasonSampleTicks: number;
   /** Gültigkeit einer Sitzung in Tagen ab der letzten Nutzung */
   sessionDays: number;
   /** gespeicherte Einträge im Änderungsprotokoll der Spielleitung */
@@ -85,6 +89,8 @@ export const DEFAULT_CONFIG: ServerConfig = {
   feedbackFile: 'data/feedback.db',
   hostilityFile: 'data/hostility.db',
   hostilityKeepDays: 90,
+  seasonsFile: join('data', 'seasons.db'),
+  seasonSampleTicks: 100,
   sessionDays: 30,
   adminLogSize: 200,
   tls: null,
@@ -184,6 +190,9 @@ export function readConfig(env: Record<string, string | undefined>): ServerConfi
     feedbackFile: env.FEEDBACK_FILE?.trim() || DEFAULT_CONFIG.feedbackFile,
     hostilityFile: env.HOSTILITY_FILE?.trim() || DEFAULT_CONFIG.hostilityFile,
     hostilityKeepDays: intFrom(env.HOSTILITY_KEEP_DAYS, DEFAULT_CONFIG.hostilityKeepDays, 0, 36_500, 'HOSTILITY_KEEP_DAYS'),
+    // ohne SEASONS_FILE neben dem Spielstand, damit das Archiv bei relativem Standard nicht im Release-Ordner landet
+    seasonsFile: env.SEASONS_FILE?.trim() || join(dirname(env.DATA_FILE?.trim() || DEFAULT_CONFIG.dataFile), 'seasons.db'),
+    seasonSampleTicks: intFrom(env.SEASON_SAMPLE_TICKS, DEFAULT_CONFIG.seasonSampleTicks, 0, 100_000, 'SEASON_SAMPLE_TICKS'),
     sessionDays: intFrom(env.SESSION_DAYS, DEFAULT_CONFIG.sessionDays, 1, 3650, 'SESSION_DAYS'),
     adminLogSize: intFrom(env.ADMIN_LOG_SIZE, DEFAULT_CONFIG.adminLogSize, 0, 100_000, 'ADMIN_LOG_SIZE'),
     tls: tlsFrom(env),

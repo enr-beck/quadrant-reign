@@ -96,6 +96,7 @@ ACCOUNTS_FILE=$DATA_DIR/accounts.db
 CHAT_FILE=$DATA_DIR/chat.db
 FEEDBACK_FILE=$DATA_DIR/feedback.db
 HOSTILITY_FILE=$DATA_DIR/hostility.db
+SEASONS_FILE=$DATA_DIR/seasons.db
 BACKUP_DIR=$DATA_DIR/backups
 # Usernames with admin rights, comma-separated; restart the service after a change
 #ADMIN_ACCOUNTS=
@@ -116,6 +117,19 @@ cd $APP_DIR/current/apps/server
 exec /usr/local/bin/node --import tsx src/backupCli.ts "\$@"
 EOF
 chmod 755 /usr/local/bin/$APP-backup
+
+step "Season command (runs as $SERVICE_USER with the server configuration)"
+cat > /usr/local/bin/$APP-season <<EOF
+#!/bin/sh
+# Season archive CLI of the active release: $APP-season [archive | end | races [matchId] | list]
+set -e
+set -a
+. $CONF_DIR/env
+set +a
+cd $APP_DIR/current/apps/server
+exec /usr/local/bin/node --import tsx src/seasonCli.ts "\$@"
+EOF
+chmod 755 /usr/local/bin/$APP-season
 
 step "systemd service"
 cat > /etc/systemd/system/$APP.service <<EOF

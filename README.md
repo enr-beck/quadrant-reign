@@ -102,6 +102,8 @@ The server is configured through environment variables. The full list is in [`ap
 | `FEEDBACK_PER_IP_PER_HOUR` / `FEEDBACK_PER_HOUR` | `5` / `30` | feedback messages per IP address and in total |
 | `HOSTILITY_FILE` | `data/hostility.db` | SQLite database with the log of attacks and espionage for admins |
 | `HOSTILITY_KEEP_DAYS` | `90` | days entries stay in the attack and espionage log; `0` keeps them forever |
+| `SEASONS_FILE` | `seasons.db` next to `DATA_FILE` | SQLite database with the season archive (final standings, progress samples) |
+| `SEASON_SAMPLE_TICKS` | `100` | every this many ticks, one progress sample per empire goes to the season archive; `0` turns it off |
 | `BACKUP_DIR` | `backups` next to `DATA_FILE` | folder for backup sets |
 | `BACKUP_INTERVAL_MINUTES` | `60` | minutes between automatic backups; `0` turns them off (also the one on start) |
 | `BACKUP_KEEP` | `48` | newest backup sets to keep |
@@ -150,11 +152,24 @@ npm run simulate                                         # 5 seeds × 600 ticks,
 npm run simulate -- --ticks 1000 --seeds 3 --ai 30 --players 4 --bucket 100
 ```
 
+#### Seasons (ending a round)
+
+The season archive (`SEASONS_FILE`) keeps the results of a round after the server is reset: one row per season, the final standings of every empire (rank, points split into quadrants, buildings and ships, race, AI or human, account, research and statistics) and a progress sample per empire every `SEASON_SAMPLE_TICKS` ticks. The full game is kept as a raw copy in `seasons/<matchId>.json` next to the database. Chat and attack log of ended seasons are no longer deleted after `CHAT_KEEP_DAYS`/`HOSTILITY_KEEP_DAYS`.
+
+```sh
+npm run season -- archive          # snapshot of the running round (also while the server is running)
+npm run season -- races [matchId]  # results per race, AI and humans separately (default: last archived season)
+npm run season -- list             # archived seasons
+npm run season -- end              # end the round: server must be stopped; archives, then sets game.json aside
+```
+
+After `end`, the next server start creates a new game. Accounts, chat, attack log and feedback stay. On the VPS the same commands run as `quadrant-reign-season <command>` (installed by `deploy/setup-server.sh`).
+
 #### Backups
 
 The server backs up on start and then every `BACKUP_INTERVAL_MINUTES`. Each backup is a folder in `BACKUP_DIR` named after the time (UTC) and tick, e.g. `2026-12-06T04-30-00Z-tick1234`. It contains:
 - `game.json`: the game from memory
-- `accounts.db`, `feedback.db`, `hostility.db`, `chat.db`: consistent copies of the databases
+- `accounts.db`, `feedback.db`, `hostility.db`, `chat.db`, `seasons.db`: consistent copies of the databases
 
 The newest `BACKUP_KEEP` sets are kept. Older sets are deleted, but only folders with this naming scheme: other files in the folder stay. Backups contain password and session hashes, so keep the folder as private as `data/`.
 
@@ -168,7 +183,7 @@ To restore a set, stop the server, then:
 ```sh
 npm run backup -- restore latest                  # the newest set
 npm run backup -- restore <name>                  # a set from the list
-npm run backup -- restore <name> --game-only      # only the game and the attack log; accounts, feedback and chat stay current
+npm run backup -- restore <name> --game-only      # only the game and the attack log; accounts, feedback, chat and season archive stay current
 ```
 
 Then start the server again. Players lose everything that happened after the backup.

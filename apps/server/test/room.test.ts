@@ -325,6 +325,9 @@ describe('readConfig', () => {
       seed: 7,
       dataFile: 'x.json',
     });
+
+    expect(readConfig({ DATA_FILE: join('srv', 'game.json') }).seasonsFile).toBe(join('srv', 'seasons.db'));
+    expect(readConfig({ DATA_FILE: 'x.json', SEASONS_FILE: 's.db', SEASON_SAMPLE_TICKS: '0' })).toMatchObject({ seasonsFile: 's.db', seasonSampleTicks: 0 });
   });
 
   it('lehnt ungültige Werte ab', () => {

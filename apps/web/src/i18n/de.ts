@@ -1490,6 +1490,12 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.69.0': {
+        title: 'Ergebnisse der Runde bleiben erhalten',
+        items: [
+          added('Vorbereitung auf die nächste Runde: Endet eine Runde, bleiben die Abschlussrangliste und der Verlauf aller Imperien auf dem Server gespeichert, ebenso Chat und Angriffsprotokoll dieser Runde.'),
+        ],
+      },
       '0.68.0': {
         title: 'KI legt Rücklagen an',
         items: [

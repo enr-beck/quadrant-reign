@@ -20,6 +20,7 @@ argument-hint: "<status|logs|backup|restore|accounts|feedback|config> [...]"
 - Aktive Version: `readlink /opt/quadrant-reign/current`
 - Konfiguration: `grep -v -i 'secret\|token\|key' /etc/quadrant-reign/env` (keine Geheimnisse ausgeben)
 - Backups: `sudo -u quadrant quadrant-reign-backup list`
+- Season-Archiv: `sudo -u quadrant quadrant-reign-season list` bzw. `races [matchId]` (gibt es den Wrapper noch nicht, `node --import tsx src/seasonCli.ts …` wie unten bei den Server-CLIs)
 - Server-CLIs (`feedbackCli`, `accountsCli`) mit Server-Konfiguration:
   ```sh
   sudo -u quadrant sh -c 'set -a; . /etc/quadrant-reign/env; set +a; cd /opt/quadrant-reign/current/apps/server && node --import tsx src/feedbackCli.ts all 20'
@@ -32,6 +33,8 @@ argument-hint: "<status|logs|backup|restore|accounts|feedback|config> [...]"
 - Konfiguration ändern (z. B. `TICK_SECONDS`, `AI_PER_RACE`, `ADMIN_ACCOUNTS`): Zeile per `sed -i` ändern, vorher/nachher zeigen, Neustart. Bei dauerhaften Änderungen die Memory-Notiz `hetzner-game-server` aktualisieren.
 - Backup jetzt: `sudo -u quadrant quadrant-reign-backup`
 - **Restore** (überschreibt Spielstand): `sudo -u quadrant quadrant-reign-backup restore <name|latest> [--game-only]` – vorher Liste zeigen und Satz bestätigen lassen; der aktuelle Stand wird automatisch als `…-before-restore` gesichert.
+- Season-Zwischenstand: `sudo -u quadrant quadrant-reign-season archive` (bei laufendem Server möglich).
+- **Season beenden / Reset** (neue Partie): Ankündigung an die Spieler, `systemctl stop quadrant-reign`, `sudo -u quadrant quadrant-reign-backup`, `sudo -u quadrant quadrant-reign-season end` (archiviert und legt `game.json` beiseite), `systemctl start quadrant-reign`, `/health` und Log prüfen („Neue Partie angelegt“). Konten, Chat, Protokoll und Feedback bleiben.
 - Passwort zurücksetzen / Admin setzen: `accountsCli` mit entsprechendem Befehl; temporäres Passwort nur dem User zeigen.
 - Feedback als gelesen markieren: `feedbackCli.ts read <ID|all>`.
 - Manuelles Zurückrollen: `current`-Symlink auf älteres Release, Neustart (README, „Game server on a VPS (Hetzner)“).

@@ -4,6 +4,7 @@
  *   npm run accounts -- reset-password <Name>   (Passwort zurücksetzen, siehe accountsCli.ts)
  *   npm run feedback                            (Feedback lesen, siehe feedbackCli.ts)
  *   npm run backup                              (Sicherung von Hand, Wiederherstellen mit -- restore, siehe backupCli.ts)
+ *   npm run season -- archive | end | races | list   (Season-Archiv, Runde beenden, siehe seasonCli.ts)
  *   Sperrdatei <DATA_FILE>.lock: solange der Server läuft, startet kein zweiter und kein Wiederherstellen
  * Statusabfrage: GET /health (JSON; HTTP 503, wenn der Tick hängt)
  * Umgebungsvariablen (Übersicht in planning/phase-06-server-security.md):
@@ -12,6 +13,7 @@
  *   Konten:     ACCOUNTS_FILE, SESSION_DAYS
  *   Feedback:   FEEDBACK_FILE, FEEDBACK_PER_IP_PER_HOUR, FEEDBACK_PER_HOUR
  *   Protokoll:  HOSTILITY_FILE, HOSTILITY_KEEP_DAYS (Angriffe und Spionage für die Spielleitung)
+ *   Seasons:    SEASONS_FILE, SEASON_SAMPLE_TICKS (Messpunkte je Imperium im Season-Archiv)
  *   Betrieb:    BACKUP_DIR, BACKUP_INTERVAL_MINUTES, BACKUP_KEEP, HEALTH_STALL_TICKS, SAVE_WARN_MS
  *   Admin:      ADMIN_ACCOUNTS (kommagetrennte Benutzernamen), ADMIN_LOG_SIZE
  *   Sicherheit: ALLOWED_ORIGINS, TRUST_PROXY, MAX_CONNECTIONS, MAX_CONNECTIONS_PER_IP, MESSAGES_PER_SECOND,
@@ -30,22 +32,13 @@ import { FeedbackStore } from './feedback';
 import { DAY_MS, HostilityStore } from './hostility';
 import { acquireLock, describeHolder, lockFileFor } from './lock';
 import { GameRoom, type RoomOptions } from './room';
+import { SeasonStore } from './seasons';
 import { startGameServer, type SaveStats } from './server';
 import { loadSnapshot, saveSnapshot, setAsideSnapshot } from './storage';
+import { serverVersion } from './version';
 
 function log(message: string): void {
   console.log(`[${new Date().toISOString()}] ${message}`);
-}
-
-/** Version aus package.json des Servers (für /health und das Startprotokoll) */
-function serverVersion(): string {
-  try {
-    const pkg: unknown = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
-    const version = typeof pkg === 'object' && pkg !== null ? (pkg as { version?: unknown }).version : undefined;
-    return typeof version === 'string' ? version : 'unknown';
-  } catch {
-    return 'unknown';
-  }
 }
 
 async function main(): Promise<void> {
@@ -127,10 +120,35 @@ async function main(): Promise<void> {
   const hostilityFile = resolve(config.hostilityFile);
   const hostility = HostilityStore.open(hostilityFile);
   const synced = hostility.reconcile(room.matchId, room.state, Date.now());
+  // Season-Archiv: Chat und Protokoll abgeschlossener Seasons bleiben, Messpunkte alle SEASON_SAMPLE_TICKS Ticks
+  const seasonsFile = resolve(config.seasonsFile);
+  const seasons = SeasonStore.open(seasonsFile);
+  const keptMatchIds = () => {
+    try {
+      return seasons.endedMatchIds();
+    } catch (error) {
+      log(`FEHLER beim Lesen des Season-Archivs: ${String(error)}`);
+      return null;
+    }
+  };
+  let lastSampleTick = -1;
+  const recordSeasonSample = (r: GameRoom) => {
+    const tick = r.state.tick;
+    if (config.seasonSampleTicks === 0 || tick === lastSampleTick || tick % config.seasonSampleTicks !== 0) return;
+    lastSampleTick = tick;
+    try {
+      seasons.addCurrentSamples(r.matchId, r);
+    } catch (error) {
+      log(`FEHLER beim Schreiben der Messpunkte ins Season-Archiv: ${String(error)}`);
+    }
+  };
+  recordSeasonSample(room);
   const pruneHostility = () => {
     if (config.hostilityKeepDays === 0) return;
+    const keep = keptMatchIds();
+    if (keep === null) return;
     try {
-      const removed = hostility.prune(Date.now() - config.hostilityKeepDays * DAY_MS);
+      const removed = hostility.prune(Date.now() - config.hostilityKeepDays * DAY_MS, keep);
       if (removed > 0) log(`Protokoll der Angriffe: ${removed} Einträge älter als ${config.hostilityKeepDays} Tage gelöscht`);
     } catch (error) {
       log(`FEHLER beim Aufräumen des Protokolls der Angriffe: ${String(error)}`);
@@ -138,8 +156,10 @@ async function main(): Promise<void> {
   };
   const pruneChat = () => {
     if (config.chatKeepDays === 0) return;
+    const keep = keptMatchIds();
+    if (keep === null) return;
     try {
-      const removed = chat.prune(Date.now() - config.chatKeepDays * DAY_MS);
+      const removed = chat.prune(Date.now() - config.chatKeepDays * DAY_MS, keep);
       if (removed > 0) log(`Chat: ${removed} Nachrichten älter als ${config.chatKeepDays} Tage gelöscht`);
     } catch (error) {
       log(`FEHLER beim Aufräumen des Chats: ${String(error)}`);
@@ -157,13 +177,17 @@ async function main(): Promise<void> {
       `${synced.added > 0 ? `, ${synced.added} nachgetragen` : ''}${synced.removed > 0 ? `, ${synced.removed} nach Rücksetzen des Spielstands entfernt` : ''}` +
       `, Aufbewahrung ${config.hostilityKeepDays === 0 ? 'unbegrenzt' : `${config.hostilityKeepDays} Tage`})`,
   );
+  log(
+    `Season-Archiv: ${seasonsFile} (${seasons.list().length} archivierte Seasons, ${seasons.sampleCount(room.matchId)} Messpunkte dieser Partie, ` +
+      `${config.seasonSampleTicks === 0 ? 'Messpunkte aus' : `Messpunkt alle ${config.seasonSampleTicks} Ticks`})`,
+  );
 
   // Sicherungen: beim Start (vor jeder Änderung) und dann im Abstand von BACKUP_INTERVAL_MINUTES
   const backupDir = resolve(backupDirFor(config));
   const backups = new BackupService({
     dir: backupDir,
     keep: config.backupKeep,
-    sources: () => [snapshotSource(() => room.snapshot()), sqliteSource('accounts.db', accountsFile), sqliteSource('feedback.db', feedbackFile), sqliteSource('hostility.db', hostilityFile), sqliteSource('chat.db', chatFile)],
+    sources: () => [snapshotSource(() => room.snapshot()), sqliteSource('accounts.db', accountsFile), sqliteSource('feedback.db', feedbackFile), sqliteSource('hostility.db', hostilityFile), sqliteSource('chat.db', chatFile), sqliteSource('seasons.db', seasonsFile)],
     tick: () => room.state.tick,
     log,
   });
@@ -192,7 +216,10 @@ async function main(): Promise<void> {
     adminAccounts: config.adminAccounts,
     tickIntervalMs: config.tickSeconds * 1000,
     room,
-    onChange: save,
+    onChange: (r) => {
+      save(r);
+      recordSeasonSample(r);
+    },
     version,
     healthStallTicks: config.healthStallTicks,
     testTickEndpoint: config.testTickEndpoint,
@@ -217,6 +244,7 @@ async function main(): Promise<void> {
       feedback.close();
       hostility.close();
       chat.close();
+      seasons.close();
       process.exit(0);
     });
   };

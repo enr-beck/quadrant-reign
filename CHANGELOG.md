@@ -4,6 +4,19 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.69.0] - 2026-12-11
+
+### Added
+- **Season archive (preparation for the reset of the live round).** New SQLite database `SEASONS_FILE` (default `seasons.db` next to `DATA_FILE`) with the tables `seasons` (match id, tick, ended/archived time, tick length, server version, number of empires and humans, path of the raw game file), `standings` (final standings per empire: rank, ranking points, name, race, AI/human, account id, quadrants, points split into quadrants/buildings/ships, sum of research levels, research and `stats` as JSON) and `samples` (progress per empire and tick: points, rank, quadrants, credits, titanium). Store in `apps/server/src/seasons.ts` (`SeasonStore`).
+- `npm run season -- archive | end | races [matchId] | list` (`seasonCli.ts`): `archive` stores the current round (repeatable, also while the server runs), adds missing progress samples from the empire history in the save and copies the raw `game.json` to `seasons/<matchId>.json`; `end` (server must be stopped, takes the lock file with the new role `season`) archives the round as ended and sets `game.json` aside, so the next start creates a new game while accounts, chat, attack log and feedback stay; `races` prints the results per race, AI and humans separately (average and best rank, average points and their split, attacks and defenses won/lost). On the VPS as `quadrant-reign-season` (`deploy/setup-server.sh`, which also writes `SEASONS_FILE` into new configurations).
+- The server writes a progress sample per empire every `SEASON_SAMPLE_TICKS` ticks (default 100, `0` = off) into the season archive, so the whole course of a round is kept (the history in the save covers only `EMPIRE_HISTORY_TICKS`).
+- game-core: `getEmpireScoreParts` (points from quadrants, buildings and ships); `getEmpireScore` is their sum.
+
+### Changed
+- Chat and attack/espionage log of ended seasons are no longer deleted after `CHAT_KEEP_DAYS`/`HOSTILITY_KEEP_DAYS` (`prune` takes the match ids to keep).
+- Backups (automatic and `npm run backup`) include `seasons.db`; a full restore puts it back, `--game-only` leaves it unchanged.
+- `serverVersion()` moved to `apps/server/src/version.ts`.
+
 ## [0.68.0] - 2026-12-11
 
 ### Changed
