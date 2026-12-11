@@ -9,6 +9,7 @@ Larger changes and everything that affects the server (server code, protocol, sa
 Small client patch.
 
 ### Changed
+- Language files split by area (internal, no visible change): `apps/web/src/i18n/de.ts` and `en.ts` (about 2,600 lines each) now only assemble the sections from nine area files per language in `i18n/de/` and `i18n/en/` (`game`, `app`, `start`, `help`, `views`, `chat`, `admin`, `reports`, `news`). Every key, text and the key order are unchanged; `de.ts` still defines the `Messages` type, and the English sections are typed as `Messages['<section>']`, so missing keys still fail the type check. CLAUDE.md and the skills `add-ui-text`, `release`, `new-view` and `new-phase` point to the new files. (PR #9)
 - Chat: opening the chat or switching the channel puts the cursor into the message field, so you can type right away. Only with a fine pointer (mouse/touchpad, `(pointer: fine)`), so the on-screen keyboard does not pop up uninvited on touch devices. E2E: focus checked on desktop, no focus checked on Pixel 7 and iPhone 13.
 
 ### Fixed

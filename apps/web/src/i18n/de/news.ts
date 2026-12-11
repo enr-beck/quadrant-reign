@@ -1,0 +1,829 @@
+/** Neuigkeiten (Einträge je Version). Teil der deutschen Texte, zusammengesetzt in ../de.ts. */
+import { added, changed, fixed, type NewsKind } from '../newsItems.ts';
+
+export const news = {
+  intro: 'Was sich im Spiel geändert hat, neueste Version zuerst.',
+  newBadge: 'neu',
+  newHint: 'Es gibt ungelesene Neuigkeiten',
+  version: (version: string) => `Version ${version}`,
+  latest: 'aktuell',
+  kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
+  entries: {
+    '0.74.1': {
+      title: 'Chat: direkt lostippen',
+      items: [
+        changed('Wenn du den Chat öffnest oder den Kanal wechselst, steht der Cursor gleich im Nachrichtenfeld. Auf Smartphones und Tablets bleibt die Tastatur zu, bis du ins Feld tippst.'),
+      ],
+    },
+    '0.74.0': {
+      title: 'KI klärt auch starke Imperien auf',
+      items: [
+        changed('Die KI wählt ihre Aufklärungsziele nicht mehr nach der kleinsten Punktzahl, sondern nach dem ältesten eigenen Bericht. Starke Imperien bleiben so nicht mehr unbeobachtet und werden auch von der KI angegriffen; das Feld der KI-Imperien wird ausgeglichener.'),
+        fixed('Im Chat erscheinen Wappen jetzt vollständig mit ihrem Muster, wie in Rangliste und Galaxie.'),
+      ],
+    },
+    '0.73.0': {
+      title: 'Neue Season',
+      items: [
+        changed('Die Season startet neu, mit fünf KI-Imperien je Rasse. Außerdem eine kleine Korrektur in den Server-Protokollen.'),
+      ],
+    },
+    '0.72.0': {
+      title: 'Schiffswerte ×10, Schiffsverfall, faire Verluste und eine klügere KI',
+      items: [
+        added('Liegt deine Flotte über der Schiffskapazität, verfallen jeden Tick 10 % der überzähligen Schiffe (mindestens eins) aus dem Heimatsektor, anteilig je Schiffstyp. Das gilt nach dem Abriss von Docks ebenso wie nach dem Verlust von Quadranten. Flotten unterwegs und Schiffe im Bau zählen mit, verfallen aber nicht.'),
+        added('Werft und Statusleiste warnen, solange du über der Kapazität liegst, und nennen, wie viele Schiffe zu viel sind. Jeder Verfall erscheint als Meldung.'),
+        added('Der Anteil einer Einrichtung an deinen Quadranten (Kommandozentrale und Einrichtungen) zeigt beim Überfahren oder Antippen den genauen Wert. Bei Späher-Stationen, Geheimdienstzentralen, Konstruktionshallen und Nanitenfabriken steht dort auch, ab wie vielen Gebäuden die volle Wirkung erreicht ist und wie viele noch fehlen.'),
+        changed('Alle Kampf- und Spionagewerte der Schiffe sind zehnmal so groß. Die Rassenboni auf Angriff, Verteidigung und Spionageabwehr stecken jetzt direkt in den Schiffswerten, statt noch einmal obendrauf zu kommen. Die Stärke im Kampf bleibt gleich; nur die Geleitfregatte der Terraner ist durch die Rundung minimal stärker.'),
+        changed('Mitgewachsen sind alle Größen, die in Kampf- oder Spionagekraft rechnen: Planetare Bollwerke geben +1 Verteidigung je Quadrant und Stufe, die Aufträge verlangen 5.000 Verteidigungskraft bzw. 2.500 Spionageabwehr. Ein Schiffswertpunkt bringt ein Zehntel so viele Ranglistenpunkte wie bisher.'),
+        changed('Schiffe der Rassen mit früherem Kampf- oder Spionagebonus zählen dadurch etwas mehr Punkte, weil ihre stärkeren Werte jetzt in die Punktzahl eingehen.'),
+        changed('Kampfverluste werden nicht mehr zu deinen Ungunsten aufgerundet. Bruchteile entscheidet der Zufall: Verlierst du rechnerisch 2,4 Schiffe, sind es 2 und mit 40 % Wahrscheinlichkeit ein drittes. Kleine Flotten gehen so nicht mehr sicher ganz verloren.'),
+        changed('Entlässt du Schiffe, bekommst du 40 % ihres Grundpreises in Credits und Titanium zurück. Die Rückfrage zeigt dir vorher, wie viel.'),
+        changed('Einrichtungen kosten kein Titanium mehr, dafür etwas mehr Credits (z. B. Dock 2.700 statt 1.500 Credits und 300 Titanium). Titanium brauchst du nur noch für Schiffe.'),
+        changed('KI-Imperien richten Minen und Raumhäfen nach ihren Plänen aus: Brauchen ihre Schiffe viel Titanium, bauen sie mehr Minen, sonst mehr Raumhäfen. Bei großer Schieflage reißen sie überzählige ab, und ist die Werft voll, ersetzen sie schwache Schiffe durch deutlich stärkere.'),
+        changed('KI-Imperien erweitern ihr Gebiet erst, wenn ihre Flotte mithält. Sie wachsen dadurch deutlich langsamer und sind für ihre Größe besser gerüstet.'),
+        changed('KI-Imperien bekommen in jeder Partie neue Namen: Sie werden aus Silben im Klang ihrer Rasse zusammengesetzt, manchmal mit einem Beinamen. Laufende Partien behalten ihre bisherigen Namen.'),
+        changed('Die Kommandozentrale zeigt dein Imperium in drei Gruppen: Ressourcen, Gebiet (jetzt mit freien Quadranten) und Einrichtungen. Auf dem Smartphone brechen die Namen der Einrichtungen dadurch seltener um.'),
+        fixed('Leerst du eine eingeklappte Warteschlange, klappt sie für die Rückfrage auf, statt die Frage unsichtbar zu lassen.'),
+        fixed('Prozentwerte brechen nicht mehr zwischen Zahl und %-Zeichen um.'),
+      ],
+    },
+    '0.71.1': {
+      title: 'Kommandozentrale: Anteile der Einrichtungen',
+      items: [
+        added('Die Kommandozentrale zeigt hinter jeder Einrichtung, wie viel Prozent deiner Quadranten sie belegt. Davon hängen ihre Boni ab.'),
+        changed('Hast du alle Aufträge erledigt, erscheint der Glückwunsch nur noch kurz und verschwindet dann aus der Kommandozentrale.'),
+      ],
+    },
+    '0.71.0': {
+      title: 'Wappen im Season-Archiv',
+      items: [
+        added('Die Abschlussrangliste einer Season speichert jetzt auch das Wappen jedes Imperiums. Für die Spielleitung erscheint es in der Season-Ansicht vor dem Namen.'),
+      ],
+    },
+    '0.70.0': {
+      title: 'Seasons im Admin-Bereich',
+      items: [
+        added('Für die Spielleitung: Der Admin-Bereich hat einen neuen Untertab „Seasons“. Er zeigt die laufende Partie und alle archivierten Seasons mit Rangliste, Auswertung je Rasse und dem Verlauf der zehn besten Imperien. Ein Zwischenstand lässt sich dort per Knopfdruck archivieren.'),
+      ],
+    },
+    '0.69.1': {
+      title: 'Admin-Ansicht aufgeräumt',
+      items: [
+        changed('Für die Spielleitung: Die Ansicht eines Imperiums im Admin-Bereich ist jetzt auf Untertabs verteilt (Übersicht, Bearbeiten, Bau & Forschung, Flotte, Angriffe & Spionage, Chat, Änderungen) statt auf einer langen Seite.'),
+      ],
+    },
+    '0.69.0': {
+      title: 'Ergebnisse der Runde bleiben erhalten',
+      items: [
+        added('Vorbereitung auf die nächste Runde: Endet eine Runde, bleiben die Abschlussrangliste und der Verlauf aller Imperien auf dem Server gespeichert, ebenso Chat und Angriffsprotokoll dieser Runde.'),
+      ],
+    },
+    '0.68.0': {
+      title: 'KI legt Rücklagen an',
+      items: [
+        changed('Die KI-Imperien geben nicht mehr fast alles sofort aus: Sie behalten Credits und Titanium für etwa 10 Ticks ihres Einkommens auf Vorrat. Ein Diebstahl bei der KI lohnt sich dadurch deutlich mehr. Umgekehrt bestehlen sich die KI-Imperien jetzt auch untereinander öfter.'),
+      ],
+    },
+    '0.67.1': {
+      title: 'Chat-Hinweise verbessert',
+      items: [
+        fixed('Wenn du einer Partie erneut beitrittst, meldet der Hinweis „neue Nachrichten“ nicht mehr den schon bekannten Chatverlauf, sondern nur wirklich neue Nachrichten – auch solche, die kamen, während du weg warst.'),
+        fixed('„Zum Chat“ im Hinweis öffnet jetzt direkt das Gespräch, aus dem die Nachricht kam.'),
+      ],
+    },
+    '0.67.0': {
+      title: 'Imperiums-Wappen',
+      items: [
+        added('Gestalte beim Start das Wappen deines Imperiums aus Form, Muster, Symbol und drei Farben – oder würfle eins. Es gilt für die ganze Partie, damit dich andere immer wiedererkennen.'),
+        added('Wappen stehen in Rangliste, Galaxie, Aufklärung, Kampf- und Spionageberichten, im Chat und in deiner Kommandozentrale neben dem Namen.'),
+      ],
+    },
+    '0.66.0': {
+      title: 'Berichtsarchiv und Aufklärungsübersicht',
+      items: [
+        added('Unter „Berichte“ zeigt die neue Tafel „Aufklärung“ deinen letzten Aufklärungsstand zu jedem Imperium: Alter des Berichts, Quadranten, Ressourcen und geschätzte Verteidigung und Spionageabwehr. Von dort springst du direkt zu Spionage oder Angriff.'),
+        added('Mit „Verlauf“ siehst du alle bisherigen Aufklärungen eines Imperiums und wie sich Quadranten, Ressourcen und Verteidigung seit dem vorigen Bericht verändert haben – online auch aus dem Archiv.'),
+        added('„Alle Berichte“ zeigt in „Berichte“ nur die Kämpfe und Spionagen mit einem bestimmten Imperium.'),
+        added('Online gehen Kampf- und Spionageberichte nicht mehr verloren: Mit „Ältere Berichte laden“ holst du sie aus dem Archiv des Servers, auch wenn sie längst aus der Liste gefallen sind. Sie stehen auch im Datenexport deines Kontos und lassen sich im Kampfrechner öffnen.'),
+        changed('Die Quadrantenzahl fremder Imperien in Galaxie und Rangliste bleibt sichtbar, auch wenn der Aufklärungsbericht schon aus der Liste gefallen ist.'),
+      ],
+    },
+    '0.65.0': {
+      title: 'Keine Grundabwehr mehr, Kampfberichte ohne genaue Verteidigung',
+      items: [
+        added('Computergegner lernen aus verlorenen Angriffen: Scheitern sie an dir, merken sie sich eine Weile, dass du mindestens so stark warst, und greifen erst mit einer größeren Flotte wieder an.'),
+        changed('Quadranten verteidigen sich nicht mehr selbst. Kampf- und Spionageabwehr kommen nur noch aus deinen Schiffen. Ohne Spionageschiffe gelingt fremde Spionage fast immer, und Aufklärungsberichte über dich sind vollständig.'),
+        changed('Planetare Bollwerke geben jetzt +0,1 Verteidigung je Quadrant und Stufe (bisher +0,5).'),
+        changed('Als Angreifer siehst du im Kampfbericht die Verteidigung des Ziels nicht mehr genau, sondern nur, ob deine Flotte knapp, deutlich oder weit über- bzw. unterlegen war. Genaue Werte liefert ein Aufklärungsbericht. Als Verteidiger siehst du die Angriffskraft weiter genau.'),
+        changed('Die Aufträge für 500 Verteidigungskraft und 250 Spionageabwehr belohnen dich mit 170.000 bzw. 230.000 Credits (bisher 150.000 bzw. 200.000), weil du dafür jetzt mehr Schiffe brauchst.'),
+      ],
+    },
+    '0.64.0': {
+      title: 'Bergung und Konstruktionshallen abgeschwächt',
+      items: [
+        changed('Konstruktionshallen senken die Schiffskosten jetzt um 4 % je Prozent deiner Quadranten mit Hallen (bisher 5 %), höchstens um 60 % (bisher 75 %). Das Maximum erreichst du weiter bei 15 % Hallen. Hallen lohnen sich für Flottenbauer weiterhin, sind aber kein Muss mehr.'),
+        changed('Bergungsteams holen je Stufe 1,5 % des Titaniums deiner zerstörten Kampfschiffe zurück (bisher 5 %), auf Stufe 10 also 15 %.'),
+        changed('Computergegner rauben jetzt schon Reiche mit halb so großen Vorräten je Quadrant aus wie bisher. Wer viel hortet, sollte Ressourcenbunker und Spionageabwehr im Blick behalten.'),
+        fixed('Mit vielen Konstruktionshallen und Bergungsteams brachte ein verlorenes Schiff mehr Titanium zurück, als es gekostet hatte. Absichtlich Schiffe zu verlieren, lohnt sich jetzt nicht mehr.'),
+      ],
+    },
+    '0.63.5': {
+      title: 'Warteschlangen ohne Fehlklicks',
+      items: [
+        added('Warteschlangen und die Listen „Im Bau“ lassen sich über ihre Überschrift einklappen; dein Browser merkt sich das.'),
+        changed('Beim Bauen und Einreihen bleibt der Knopf unter deiner Maus bzw. deinem Finger: Wächst die Warteschlange oder die Liste „Im Bau“ darüber, scrollt die Seite mit. So triffst du beim schnellen Klicken keinen anderen Knopf mehr.'),
+      ],
+    },
+    '0.63.4': {
+      title: 'Icons für Ereignisse, Berichte und Gebäude',
+      items: [
+        changed('Ereignisse in der Kommandozentrale, in den Berichten und in der Rückkehr-Zusammenfassung haben ein Icon für ihre Art, etwa Kampf, Spionage, Bau, Forschung oder Markt.'),
+        changed('Bei Kampf und Spionage zeigt ✓ bzw. ✗, ob es für dich gut oder schlecht ausging.'),
+        changed('Die Berichtsfilter haben Icons; auf dem Smartphone stehen dort nur noch die Icons.'),
+        changed('Jedes Gebäude hat ein eigenes Icon, in der Kommandozentrale und unter „Quadranten“.'),
+      ],
+    },
+    '0.63.3': {
+      title: 'Icons statt Beschriftungen',
+      items: [
+        changed('Die Statusleiste zeigt Icons statt Beschriftungen (Tick, Credits, Titanium, Quadranten, Kapazität, Schutz); der Name erscheint beim Überfahren.'),
+        changed('Kosten und Belohnungen stehen mit Ressourcen-Icons statt „Cr“ und „Ti“; Werft, Galaxie und Kampfrechner zeigen Icons für Angriff, Verteidigung, Spionage und Bauzeit.'),
+        changed('Die Menügruppen, Feedback und Menü haben Icons. Auf dem Smartphone stehen sie nur als Icons in einer Zeile, so bleibt mehr Platz für das Spiel.'),
+      ],
+    },
+    '0.63.2': {
+      title: 'Chat-Datum, eigene Töne und neue Themes',
+      items: [
+        added('Im Chat trennt eine Linie mit dem Datum (oder „Heute“/„Gestern“) die Nachrichten verschiedener Tage.'),
+        added('Unter Menü → Einstellungen wählst du je Ereignisart einen eigenen Ton aus neun Klängen und hörst ihn probe; „Automatisch“ klingt wie bisher.'),
+        added('Fünf neue Farbthemes: Hell Sand, Hell Arktis, Nebel Violett, Bernstein und Hoher Kontrast.'),
+        changed('Im Theme „Hell“ ist das Grün für gute Werte etwas dunkler und damit besser lesbar.'),
+      ],
+    },
+    '0.63.1': {
+      title: 'Hilfe und Neuigkeiten vor dem Spiel',
+      items: [
+        added('Hilfe und Neuigkeiten erreichst du jetzt auch ohne laufendes Spiel: über die Knöpfe auf dem Startbildschirm oder einen Link. Ungelesene Neuigkeiten sind dort markiert.'),
+      ],
+    },
+    '0.63.0': {
+      title: 'Aufklärung nach Überlegenheit',
+      items: [
+        added('Neue Einrichtung Geheimdienstzentrale: Sie stärkt deinen Spionageangriff und deine Spionageabwehr, je größer ihr Anteil an deinen Quadranten ist (+2 % je Prozent, höchstens +40 %).'),
+        changed('Aufklärungsberichte zeigen nur so viel, wie deine Spionage überlegen ist: sonst Quadranten, Einrichtungen und Ressourcen, ab 25 % Überlegenheit auch die Schiffe, ab 50 % auch die Forschung. Das Spionageformular nennt die erwartete Berichtsstufe.'),
+        changed('Die KI kennt dein Imperium nur noch aus ihren Aufklärungsberichten und deiner Punktzahl. Eine starke Spionageabwehr schützt dich damit auch vor KI-Angriffen. Die KI greift seltener, aber gezielter an.'),
+      ],
+    },
+    '0.62.0': {
+      title: 'Konstruktionshallen lohnen sich',
+      items: [
+        changed('Konstruktionshallen senken die Schiffskosten jetzt um 5 % je Prozent deiner Quadranten mit Hallen (bisher 2,5 %), höchstens um 75 % (bisher 50 %). Das Maximum erreichst du schon bei 15 % Hallen statt bei 20 %. Bisher brachte ein Raumhafen auf demselben Platz fast immer mehr; wer viele Schiffe baut, fährt mit Hallen jetzt besser.'),
+        changed('KI-Imperien bauen Konstruktionshallen nur noch, wenn sie sich bei ihren Schiffsausgaben lohnen – dann bis zum Maximum. Sie werden dadurch etwas stärker.'),
+      ],
+    },
+    '0.61.2': {
+      title: 'Mehr Gegner im Einzelspiel',
+      items: [
+        added('Beim Start eines Einzelspiels legst du fest, welche Rassen deine KI-Gegner spielen: reihum wie bisher, zufällig (mit demselben Seed immer gleich) oder für jeden Gegner selbst gewählt.'),
+        changed('Im Einzelspiel kannst du jetzt gegen bis zu 15 KI-Gegner antreten statt höchstens 5.'),
+      ],
+    },
+    '0.61.1': {
+      title: 'Große Zahlen auf einen Blick',
+      items: [
+        changed('Große Zahlen ab 100.000 werden abgekürzt, z. B. 12,3 M statt 12.300.000 – in der Statusleiste, der Kommandozentrale, der Rangliste, der Galaxie, am Markt und bei den Kosten. Die genaue Zahl siehst du beim Darüberfahren; Antippen oder Klicken schaltet zwischen Kurzform und genauer Zahl um.'),
+      ],
+    },
+    '0.61.0': {
+      title: 'Kampfbericht zeigt die Heimkehr deiner Flotte',
+      items: [
+        added('Kampfberichte deiner Angriffe zeigen jetzt, welche Schiffe überlebt haben und bei welchem Tick sie wieder daheim sind – oder dass keines überlebt hat. Auch nach einem verlorenen Angriff kehrt meist ein Teil der Flotte zurück.'),
+      ],
+    },
+    '0.60.4': {
+      title: 'Schiffswerte erklären sich selbst',
+      items: [
+        changed('Werft: Statt des ⓘ am Schiffsnamen erklärt jeder Wert sich selbst. Fahre mit der Maus darüber oder tippe ihn an: Der Hinweis zeigt Grundwert, Boni und endgültigen Wert. Gepunktet unterstrichen sind Werte, auf die ein Bonus wirkt.'),
+        changed('Angriff, Verteidigung und Spionagewerte in der Werft zeigen jetzt den endgültigen Wert mit allen Boni, wie schon Kosten und Bauzeit.'),
+      ],
+    },
+    '0.60.3': {
+      title: 'Benachrichtigungen im Hintergrund',
+      items: [
+        added('Liegt das Spiel im Hintergrund, meldet dein Gerät Angriffe, eigene Kämpfe und Direktnachrichten als System-Benachrichtigung; Antippen öffnet den Bericht bzw. den Chat. Einstellbar je Ereignis in der neuen Spalte „System“ (Einstellungen), nach einmaliger Erlaubnis.'),
+        added('Installierte App: Auf dem App-Symbol steht die Zahl ungelesener Chat-Nachrichten und verpasster Meldungen.'),
+        changed('Mehrere offene Aufträge stehen in der Kommandozentrale nicht mehr untereinander: Mit ‹ und › blätterst du von einem zum nächsten.'),
+        fixed('Der Lautstärke-Schieber reicht bei 100 % bis ganz ans Ende.'),
+      ],
+    },
+    '0.60.2': {
+      title: 'App installieren und Shortcuts',
+      items: [
+        added('Einstellungen → App: Knopf „App installieren“, wo der Browser es anbietet, sonst eine kurze Anleitung (z. B. für iPhone und iPad).'),
+        added('Installierte App: Ein langer Druck auf das Symbol springt direkt zu Kommandozentrale, Werft & Flotte, Galaxie oder Berichten – in deiner Sprache.'),
+        added('Dein Einzelspiel-Stand kann dauerhaft gespeichert werden, damit der Browser ihn nicht beim Aufräumen löscht. In der installierten App geschieht das automatisch.'),
+      ],
+    },
+    '0.60.1': {
+      title: 'Sauberere Updates der App',
+      items: [
+        fixed('Installierte App: Eine neue Version übernimmt erst, wenn du im Hinweis „Jetzt neu laden“ wählst. Vorher konnte sie die alte Fassung mitten im Spiel stören, z. B. ließ sich die Anleitung nicht mehr öffnen. Andere offene Fenster laden dabei ebenfalls neu.'),
+      ],
+    },
+    '0.60.0': {
+      title: 'Schnellere Tests',
+      items: [
+        changed('Hinter den Kulissen: Der Spielserver hat eine Testhilfe bekommen, mit der unsere automatischen Tests schneller laufen. Am Spiel ändert sich nichts.'),
+      ],
+    },
+    '0.59.0': {
+      title: 'Forschungsplätze auf Ebene 3',
+      items: [
+        added('Auf Ebene 3 hast du jetzt 4 Plätze: Höchstens vier der zehn Forschungen kannst du gleichzeitig haben. Tabelle und Baum zeigen, wie viele Plätze belegt sind.'),
+        added('Mit „Aufgeben“ machst du einen Platz frei. Alle Stufen der Forschung gehen verloren, nichts wird erstattet.'),
+        changed('Hast du schon mehr als vier Ebene-3-Forschungen, behältst du alle und kannst sie weiter ausbauen. Neue beginnst du erst, wenn du unter vier bist.'),
+        changed('Die Computer-Imperien wählen je Rasse vier passende Ebene-3-Forschungen.'),
+      ],
+    },
+    '0.58.0': {
+      title: 'Vier neue Forschungen auf Ebene 3',
+      items: [
+        added('Planetare Bollwerke (Verstärkte Schilde 3, Erweiterte Planetenkapazität 2): +0,5 Grundverteidigung je Quadrant und Stufe.'),
+        added('Bergungsteams (Verstärkte Schilde 3, Waffentechnologie 3): Nach jedem Kampf bekommst du je Stufe 5 % des Titaniums deiner zerstörten Kampfschiffe zurück. Der Kampfbericht und der Kampfrechner zeigen die Bergung.'),
+        added('Orbitale Trägerdocks (Dockerweiterung 3, Erweiterte Planetenkapazität 3): +3 % gesamte Schiffskapazität je Stufe.'),
+        added('Invasionsdoktrin (Waffentechnologie 3, Verstärkte Schilde 2): Siege erobern je Stufe 0,5 Prozentpunkte mehr Quadranten.'),
+        changed('Damit führt jede Forschung der Ebene 2 zu einer Forschung der Ebene 3. Hilfe und Formeln nennen die neuen Werte.'),
+      ],
+    },
+    '0.57.2': {
+      title: 'Als App installieren',
+      items: [
+        added('Quadrant Reign lässt sich als App installieren – am Rechner über das Browser-Menü, auf dem Smartphone über „Zum Home-Bildschirm“. Mit eigenem Symbol und einer Leistenfarbe passend zum Theme.'),
+        added('Einmal geöffnet, läuft das Einzelspiel auch ohne Internetverbindung.'),
+      ],
+    },
+    '0.57.1': {
+      title: 'Hinweise mit Text und Ton',
+      items: [
+        added('Bei Angriffen, Kampfberichten, Spionage, Aufträgen, Markthandel und Direktnachrichten erscheint unten ein kurzer Hinweis, auf Wunsch mit Ton. Mehrere Ereignisse eines Ticks werden zusammengefasst.'),
+        added('Neue Ansicht „Einstellungen“ im Menü: je Ereignis Text und Ton an oder aus, Lautstärke und „Alle Töne stumm“.'),
+      ],
+    },
+    '0.57.0': {
+      title: 'Werte und Formeln erklärt',
+      items: [
+        added('In der Werft zeigt ⓘ am Schiffsnamen die effektiven Werte jedes Schiffs – Angriff, Verteidigung, Spionage, Kosten und Bauzeit – und woher sie kommen: Rasse, Forschung und Gebäude.'),
+        added('Neues Hilfe-Thema „Formeln & Zeiten“: deine aktuellen Bau-, Forschungs- und Flugzeiten sowie die Formeln für Punkte, Kampf, Verluste und Spionage.'),
+      ],
+    },
+    '0.56.1': {
+      title: 'Preise im Forschungsbaum',
+      items: [
+        added('Der Forschungsbaum zeigt bei jeder Forschung, was die nächste Stufe kostet – rot, wenn deine Credits nicht reichen.'),
+      ],
+    },
+    '0.56.0': {
+      title: 'Mehrere Aufträge gleichzeitig, Statistik',
+      items: [
+        added('Nach dem Tutorial kannst du mehrere Aufträge gleichzeitig haben. Jeder erscheint, sobald seine Voraussetzungen erfüllt sind, und bleibt, bis du ihn erledigst. Die Kommandozentrale zeigt alle offenen Aufträge.'),
+        added('Fünf neue Aufträge: Nanitenfabriken bauen, Spionageabwehr aufbauen, einen Angriff abwehren, eine Forschung auf Stufe 10 bringen und 500 Quadranten erreichen.'),
+        added('Statistik in den Berichten: deine Angriffe und Spionagemissionen sowie Angriffe und bemerkte Spionage gegen dich – jeweils erfolgreich oder verloren.'),
+        changed('Dein Auftragsstand bleibt erhalten. Neue Aufträge, die du schon erfüllst, werden im nächsten Tick gutgeschrieben.'),
+      ],
+    },
+    '0.55.0': {
+      title: 'Neue Aufträge, höhere Belohnungen',
+      items: [
+        added('Vier neue Aufträge: etwas in eine Warteschlange einreihen, am Markt handeln, eine Verteidigungskraft von 500 aufbauen (bevor dein Anfängerschutz endet) und Siedlungslogistik erforschen.'),
+        changed('Aufträge, für die du baust, kaufst oder forschst, geben jetzt mehr zurück, als sie kosten – zum Beispiel 70.000 Credits für die erste Forschung statt 20.000. Du bleibst bei deinem aktuellen Auftrag; neue Aufträge davor gelten als übersprungen.'),
+      ],
+    },
+    '0.54.1': {
+      title: 'Warteschlangen leeren',
+      items: [
+        added('Jede Warteschlange hat jetzt einen Knopf „Leeren“: Nach einer Rückfrage entfernt er alle Einträge auf einmal. Bezahlt war noch nichts, es geht also nichts verloren.'),
+      ],
+    },
+    '0.54.0': {
+      title: 'Siedlungslogistik',
+      items: [
+        added('Neue Forschung Siedlungslogistik (Ebene 2, nach Wirtschaftsentwicklung 2): Annexionen dauern je Stufe 5 % kürzer, auf Stufe 10 nur noch halb so lange.'),
+        changed('Kolonialverwaltung braucht jetzt Siedlungslogistik 2 und das Pionierprogramm Siedlungslogistik 3 statt Wirtschaftsentwicklung. Bereits erforschte Stufen behältst du.'),
+      ],
+    },
+    '0.53.1': {
+      title: 'Forschungsbaum',
+      items: [
+        added('Die Forschung lässt sich jetzt auch als Baum anzeigen: Linien verbinden jede Forschung mit ihren Voraussetzungen – durchgezogen, wenn die Voraussetzung erfüllt ist, gestrichelt, wenn noch nicht. Tippe eine Forschung an, um sie zu starten oder einzureihen. Oben schaltest du zwischen Tabelle und Baum um.'),
+      ],
+    },
+    '0.53.0': {
+      title: 'Pioniere erschließen Quadranten',
+      items: [
+        added('Neue Forschung Pionierprogramm (nach Wirtschaftsentwicklung 5): Pioniere erschließen kostenlos Quadranten – je Stufe 0,1 pro Tick, bei großen Imperien weniger. Bei 500 Quadranten ist es noch die Hälfte.'),
+        added('Unter „Quadranten annektieren“ siehst du, wie viele Quadranten die Pioniere pro Tick erschließen und wann der nächste dazukommt.'),
+      ],
+    },
+    '0.52.0': {
+      title: 'Spionageaktionen auf Vorrat',
+      items: [
+        added('Neue Forschung Schnelle Einsatzplanung: Jede Stufe bringt 0,1 Spionageaktionen pro Tick dazu; die Bruchteile sammeln sich zu ganzen Aktionen.'),
+        added('Neue Forschung Einsatzreserve: Nicht genutzte Spionageaktionen verfallen nicht mehr ganz – jede Stufe speichert bis zu 5 davon, sodass du später mehrere Missionen auf einmal schicken kannst. Außerdem verlieren gescheiterte feindliche Spione bei dir mehr Schiffe.'),
+        changed('Die Spionage in der Galaxie zeigt, wie viele Aktionen bereitstehen, wie viele du speichern kannst und wie viele pro Tick dazukommen.'),
+      ],
+    },
+    '0.51.0': {
+      title: 'Forschung bis Stufe 10',
+      items: [
+        added('Neue Forschung Dockerweiterung: Jede Stufe gibt jedem Dock einen Platz mehr für Schiffe.'),
+        added('Neue Forschung Spurenanalyse: Jede Stufe gibt 10 % Chance, den Auftraggeber erfolgreicher Spionage gegen dich zu erkennen – auch bei Aufklärung, die du sonst gar nicht bemerkst.'),
+        changed('Alle Forschungen gehen jetzt bis Stufe 10.'),
+        changed('Hyperraumantrieb verkürzt die Flugzeit um 1 Tick je Stufe statt 2, Kolonialverwaltung senkt die Quadrantenkosten um 2,5 % je Stufe statt 5 %. Deine bisherigen Stufen bleiben, wirken aber nur noch halb so stark – du kannst dafür weiterforschen.'),
+      ],
+    },
+    '0.50.0': {
+      title: 'Klügere Forschung der KI',
+      items: [
+        changed('Jedes KI-Imperium forscht jetzt nach einem eigenen Plan, der zu seiner Rasse passt: Drakoniden setzen auf Waffen und Schilde, Nyxari auf Tarnfelder, Umbriten auf ihr Abwehrnetz. Wirtschaftsforschung zieht die KI vor, sobald sie sich schnell bezahlt macht.'),
+        changed('Die KI lässt ihre Forschung nicht mehr liegen, weil Ausbau und Schiffe das Geld vorher ausgeben. Dadurch wachsen KI-Imperien deutlich schneller und sind später besser erforscht. Angriffe und Spionage auf Spieler bleiben etwa so häufig wie bisher.'),
+      ],
+    },
+    '0.49.0': {
+      title: 'Kampfbericht erklärt, Spione mit Flugzeit',
+      items: [
+        added('Der Kampfbericht schlüsselt Angriffs- und Verteidigungskraft auf: Schiffe, Grundverteidigung der Quadranten, Boni und Zufall. Dazu kommen das Kräfteverhältnis und deine Verlustquote. Deine eigenen Boni siehst du einzeln, die des Gegners nur zusammen.'),
+        added('Aufklärungsberichte nennen die geschätzte Verteidigungskraft und Spionageabwehr des Ziels. Spionageberichte zeigen, wie viele Spione wann zurückkehren, und ein Info-Knopf im Spionageformular erklärt Verluste und Rückkehr.'),
+        added('Die Spielleitung sieht bei jedem Imperium alle Details aus dem Spiel und die letzten Nachrichten im allgemeinen Chat. Räume und Direktnachrichten bleiben privat.'),
+        changed('Spione brauchen jetzt 2 Ticks bis zum Ziel und ebenso lange zurück. Den Bericht bekommst du bei Ankunft. Solange sie unterwegs sind, stehen sie bei den Flottenbewegungen und fehlen bei deiner Spionageabwehr.'),
+      ],
+    },
+    '0.48.1': {
+      title: 'Fertige Einrichtungen im Einzelnen',
+      items: [changed('„Während du weg warst“ nennt die fertigen Einrichtungen je Art, z. B. „300× Weltraumhafen, 109× Titanium-Mine“.')],
+    },
+    '0.48.0': {
+      title: 'Notausgang am Markt',
+      items: [
+        added('Sofort mit dem System handeln: Unten auf dem Markt kauft dir das System Titanium jederzeit ab und verkauft es dir – zum schlechtesten erlaubten Preis, dafür ohne Warten und ohne Gebühr. Für Notfälle, wenn gerade kein passendes Angebot da ist.'),
+        changed('Handel mit dem System zählt nicht zum Durchschnittspreis; Angebote anderer Imperien sind fast immer günstiger.'),
+      ],
+    },
+    '0.47.1': {
+      title: 'Mindestflotte, genauere Rückkehr-Übersicht, neue Bilder',
+      items: [
+        added('Kampfrechner: Der Knopf „Mindestflotte“ plant nur so viele Schiffe von daheim ein, wie für einen sicheren Sieg nötig sind – die kleineren zuerst.'),
+        changed('Der Kampfrechner startet mit leerer Flotte und zeigt nur noch Schiffe, die angreifen können.'),
+        changed('„Während du weg warst“ nennt die fertigen Schiffe je Typ und bei der Forschung die Stufe vorher und nachher.'),
+        fixed('Die Bilder in „So wird gespielt“ zeigen wieder die aktuelle Oberfläche.'),
+      ],
+    },
+    '0.47.0': {
+      title: 'Niemand ist mehr außer Reichweite',
+      items: [
+        added('Ein Sieg erobert höchstens so viele Quadranten, wie du selbst hast.'),
+        changed('Der Größenkorridor ist nach oben offen: Größere Imperien kannst du immer angreifen und ausspionieren, egal wie weit sie vorne liegen. Kleinere unter der Hälfte deiner Punkte bleiben geschützt.'),
+        changed('Das Racherecht erlaubt dir jetzt vor allem den Gegenschlag gegen einen Angreifer, der für dich eigentlich zu klein ist.'),
+      ],
+    },
+    '0.46.0': {
+      title: 'Weniger Grundverteidigung, Schutz für Kleinere',
+      items: [
+        added('Größenschutz: Greift dich ein Imperium mit mehr Punkten an, verlierst du weniger Quadranten und Schiffe – gegen einen doppelt so großen Angreifer nur ein Viertel. Kampfbericht und Kampfrechner zeigen ihn an.'),
+        changed('Die Grundverteidigung der Quadranten sinkt von 5 auf 1 je Quadrant. Große Reiche sind damit vor allem so stark wie ihre Flotte.'),
+        changed('Der Anfängerschutz dauert 96 statt 48 Ticks.'),
+      ],
+    },
+    '0.45.2': {
+      title: 'Ankunftszeiten und Erklärungen',
+      items: [
+        added('Beim Annektieren siehst du, in wie vielen Ticks und bei welchem Tick die Quadranten ankommen; beim Angriff, wann die Flotte beim Ziel ist und wann die Überlebenden zurückkehren. Online steht die ungefähre Uhrzeit dabei.'),
+        added('Info-Knöpfe (ⓘ) erklären den Größenkorridor in der Galaxie, für wen der Markt gilt und wozu Angriff und Verteidigung in der Werft dienen. Ein Tippen klappt die Erklärung auf.'),
+        changed('In den Warteschlangen steht bei jedem Eintrag, wann er startet: der oberste mit dem nächsten Tick oder mit dem Grund, warum er wartet, alle anderen nach dem Eintrag darüber.'),
+        fixed('Dauer der Annexion und Flugzeit berücksichtigen jetzt deine Rasse und den Hyperraumantrieb.'),
+      ],
+    },
+    '0.45.1': {
+      title: 'Quadranten in Galaxie und Rangliste',
+      items: [
+        added('Galaxie und Rangliste zeigen eine Spalte „Quadranten“: deine eigene Zahl genau, bei anderen Imperien die Zahl aus deinem letzten Aufklärungsbericht mit seinem Alter und „?“, wenn du sie noch nicht ausspioniert hast.'),
+        changed('Die Spalte „Letzte Aufklärung“ in der Galaxie geht in der neuen Spalte auf.'),
+      ],
+    },
+    '0.45.0': {
+      title: 'Schiffe entlassen',
+      items: [
+        added('In der Werft kannst du Kampf- und Spionageschiffe im Heimatsektor entlassen. Nach einer Rückfrage sind sie weg und die Kapazität ist sofort frei; Kosten werden nicht erstattet.'),
+      ],
+    },
+    '0.44.4': {
+      title: 'Admin-Ansicht mit Untertabs',
+      items: [
+        changed('Für die Spielleitung: Die Admin-Ansicht ist in Untertabs aufgeteilt – Imperien, Angriffe & Spionage, Chat-Meldungen, Feedback und Änderungsprotokoll. Offene Meldungen und ungelesenes Feedback stehen als Zahl am jeweiligen Untertab.'),
+      ],
+    },
+    '0.44.3': {
+      title: 'Aufgeräumtes Menü und Hinweis bei Angriffen',
+      items: [
+        added('Wirst du angegriffen oder ausspioniert, erscheint oben ein deutlicher Hinweis mit Link zum Bericht und Tipps zur Verteidigung; „Militär“ und „Berichte“ zeigen die Zahl neuer feindlicher Aktionen.'),
+        changed('Die Reiter sind in fünf Gruppen sortiert: Imperium, Militär, Handel, Gemeinschaft und Info. Darunter stehen die Reiter der offenen Gruppe; jede Gruppe merkt sich den zuletzt offenen Reiter.'),
+        changed('Sprache, Theme, Konto, Admin und Partie verlassen bzw. Neues Spiel findest du jetzt im „Menü“ rechts; „Feedback“ bleibt direkt daneben.'),
+      ],
+    },
+    '0.44.2': {
+      title: 'Quadrantenkauf weiter oben',
+      items: [
+        changed('Auf der Quadranten-Seite steht „Quadranten annektieren“ jetzt über der Liste der Einrichtungen, direkt unter „Im Bau“ und den Warteschlangen.'),
+      ],
+    },
+    '0.44.1': {
+      title: 'Übersichtlichere Quadranten, Flotten in der Galaxie',
+      items: [
+        added('In der Galaxie siehst du jetzt deine Flottenbewegungen: wohin deine Schiffe unterwegs sind und wann sie ankommen bzw. zurückkehren – online auch mit Uhrzeit, ebenso in der Kommandozentrale.'),
+        changed('Auf der Quadranten-Seite stehen laufende Bauten und Quadrantenkäufe in einer gemeinsamen Liste „Im Bau“ ganz oben, die Warteschlangen direkt darunter. Leere Warteschlangen werden ausgeblendet.'),
+      ],
+    },
+    '0.44.0': {
+      title: 'Abgewehrte Spionage im Detail',
+      items: [
+        added('Wehrst du eine Spionagemission ab, siehst du jetzt, wie viele feindliche Spione geschickt und getötet wurden – im Bericht auch je Schiffstyp. Erfolgreicher Raub und erfolgreiche Sabotage bleiben weiterhin anonym.'),
+      ],
+    },
+    '0.43.0': {
+      title: 'Spionage mit mehreren Schiffstypen',
+      items: [
+        added('Das Formular zeigt die Zahl der ausgewählten Spione und ihren gemeinsamen Spionageangriff; Spionageberichte nennen die entsandten und verlorenen Schiffe je Typ.'),
+        changed('Im Spionageformular wählst du jetzt aus allen deinen Spionageschiffen mit Spionageangriff, wie viele je Typ mitfliegen – auch mehrere Typen gleichzeitig. Bisher ging nur das stärkste Spionageschiff auf Missionen.'),
+      ],
+    },
+    '0.42.0': {
+      title: 'Kampfrechner',
+      items: [
+        added('Neuer Reiter „Kampfrechner“: Er zeigt die Verteidigungskraft eines Gegners und probiert aus, wie viele und welche eigenen Schiffe du für einen Sieg brauchst – mit Siegchance in Prozent, erwarteten Verlusten und eroberten Quadranten. Deine eigenen Boni rechnet er automatisch ein.'),
+        added('Mit „Ins Angriffsformular übernehmen“ landet die ausprobierte Flotte direkt im Angriff auf das gewählte Ziel.'),
+        added('Den Gegner übernimmst du aus einem deiner Aufklärungsberichte, fügst einen kopierten Bericht ein (auch von Mitspielern aus dem Chat) oder gibst Rasse, Quadranten, Schiffe, Forschung und Einrichtungen selbst ein.'),
+        added('Aufklärungsberichte zeigen jetzt auch die Forschung des Ziels und haben die Knöpfe „Bericht kopieren“ und „Im Kampfrechner öffnen“.'),
+      ],
+    },
+    '0.41.3': {
+      title: 'Schiffe nach Art getrennt',
+      items: [
+        changed('Unter „Flottenbewegungen“ und in Spionageberichten stehen Kampf- und Spionageschiffe jetzt getrennt.'),
+      ],
+    },
+    '0.41.2': {
+      title: 'Menü bleibt oben',
+      items: [
+        changed('Am Computer bleiben Statuszeile und Menü beim Scrollen oben am Bildschirm. Auf dem Smartphone scrollen sie wie bisher mit, damit mehr Platz für den Inhalt bleibt.'),
+      ],
+    },
+    '0.41.1': {
+      title: 'Breitere Zahlenfelder',
+      items: [
+        changed('Die Felder für die Anzahl der Schiffe beim Angriff, der Spione und die Titanium-Menge am Markt sind breiter, damit auch große Zahlen ganz zu sehen sind.'),
+      ],
+    },
+    '0.41.0': {
+      title: 'Lebendiger Titanium-Markt',
+      items: [
+        changed('Die KI hat keinen festen Mindestpreis für Titanium mehr: Je größer ihr Überschuss, desto billiger bietet sie an. Der Preis kann jetzt deutlich unter 3,60 fallen.'),
+        changed('Die KI richtet sich nach dem Preis: Ist Titanium billig, baut sie mehr Raumhäfen und kauft mehr ein; ist es teuer, baut sie mehr Minen. Rasse und Forschung (Wirtschaftsentwicklung, Tiefenbohrung) bestimmen, ab wann sich das für sie lohnt.'),
+      ],
+    },
+    '0.40.1': {
+      title: 'Alle Spione auf einmal',
+      items: [
+        added('Beim Spionieren wählt der Knopf „Max“ alle Spione, die gerade daheim sind.'),
+      ],
+    },
+    '0.40.0': {
+      title: 'Drei neue Einrichtungen',
+      items: [
+        added('Nanitenfabrik: Einrichtungen werden billiger (bis −20 %) und schneller fertig (bis −4 Ticks), je mehr deiner Quadranten Nanitenfabriken tragen.'),
+        added('Ressourcenbunker: Je Bunker sind 5.000 Credits und 1.500 Titanium vor fremden Sonden und Dieben sicher.'),
+        added('Untergrundhangar: Je Hangar verlierst du bei einer Verteidigung 4 Kampfschiffe weniger. Der Kampfbericht zeigt, wie viele gerettet wurden.'),
+        fixed('Die Bauzeit der Einrichtungen zeigt jetzt den echten Wert mit Rassenbonus und Nanitenfabriken.'),
+      ],
+    },
+    '0.39.0': {
+      title: 'Eigener Spielserver',
+      items: [
+        added('Online-Partien laufen jetzt auf einem eigenen Spielserver – rund um die Uhr, auch wenn niemand online ist. Neue Versionen kommen automatisch dorthin, vorher wird der Spielstand gesichert.'),
+        changed('Online-Partien laufen jetzt auf einem eigenen Spielserver rund um die Uhr. Die Auswahl der Serveradresse beim Online-Start entfällt – das Spiel verbindet sich immer mit diesem Server.'),
+        changed('Eine gespeicherte Anmeldung bei einem früheren Server wird entfernt. Melde dich einfach neu an bzw. registriere dich neu.'),
+      ],
+    },
+    '0.38.2': {
+      title: 'Emojis im Chat',
+      items: [
+        added('Textsmileys wie :) :( ;) :D :P <3 erscheinen im Chat als Emoji – auch in älteren Nachrichten. Links und Uhrzeiten wie 10:30 bleiben, wie sie sind.'),
+        added('Der 🙂-Knopf neben dem Eingabefeld öffnet eine Auswahl mit Emojis und fügt sie an der Schreibmarke ein.'),
+      ],
+    },
+    '0.38.1': {
+      title: 'Chat-Hinweise und Sprung zum Formular',
+      items: [
+        changed('Ein Klick auf „Spionage“ oder „Angriff“ in der Galaxie springt direkt zum Formular darunter.'),
+        fixed('Kann eine Chatnachricht nicht zugestellt werden (z. B. weil dich der Empfänger blockiert hat), steht der Grund jetzt direkt über dem Eingabefeld statt oben in der Statusleiste, und dein Text bleibt im Eingabefeld.'),
+      ],
+    },
+    '0.38.0': {
+      title: 'Schutz vor Überfällen und gezieltere KI',
+      items: [
+        added('Angriffs-Status: Wer in den letzten 48 Ticks eine Verteidigung verloren hat, ist gelb (einmal) oder rot (mehrmals) und verliert bei weiteren Niederlagen nur die Hälfte bzw. ein Viertel der Quadranten und Schiffe. So richten mehrere Angriffe kurz hintereinander nicht mehr so viel Schaden an.'),
+        added('Die Galaxie zeigt den Angriffs-Status jedes Imperiums und deinen eigenen, der Kampfbericht den des Verteidigers.'),
+        changed('Die KI spioniert gezielter und viel seltener: Aufklärung bei möglichen Angriffszielen, Raub bei reichen und Sabotage bei bedrohlichen Imperien. Jedes Imperium wird höchstens alle 24 Ticks von einer KI ausspioniert.'),
+        changed('Laufende Spielstände bleiben erhalten. Server und Spiel müssen beide auf 0.38.0 sein.'),
+        fixed('Die ersten Tutorial-Aufträge zählen den Startbestand nicht mehr mit: „Baue 5 weitere Weltraumhäfen“ statt „Baue 15 Weltraumhäfen“, ebenso bei Minen und Quadranten.'),
+        fixed('Die KI baut Docks erst, wenn ihre Schiffskapazität knapp wird, und nutzt die Quadranten sonst für andere Einrichtungen.'),
+        fixed('Die KI baut keine Späher-Stationen und Konstruktionshallen mehr, deren Bonus schon voll ist.'),
+      ],
+    },
+    '0.37.0': {
+      title: 'Markt mit Angeboten der Spieler',
+      items: [
+        added('Der Markt ist neu: Statt mit dem System handelst du jetzt mit den anderen Imperien. Stelle Kauf- oder Verkaufsangebote mit deinem eigenen Preis ein oder nimm wartende Angebote an – ganz oder teilweise.'),
+        added('Im Formular gibst du Menge und Höchst- bzw. Mindestpreis an. Es wird sofort mit den günstigsten Verkäufern bzw. den meistbietenden Käufern gehandelt; der Rest wird auf Wunsch zu deinem Angebot. „Übernehmen“ in der Angebotsliste füllt das Formular.'),
+        added('Die Angebotsliste fasst gleiche Preise zusammen und zeigt, wie viele Anbieter es gibt – ohne Namen. Unter „Meine Angebote“ ziehst du eigene Angebote zurück.'),
+        changed('Preise sind bis ±50 % um den Durchschnittspreis der letzten Handel erlaubt. 2 % Gebühr zahlt nur, wer ein Angebot annimmt. Die Ware eines Angebots wird sofort reserviert; Angebote laufen nach 20.160 Ticks ab.'),
+        changed('Die KI handelt über Angebote mit und baut mehr Titanium-Minen. Laufende Spielstände bleiben erhalten, der Markt startet leer.'),
+      ],
+    },
+    '0.36.0': {
+      title: 'Chaträume, Direktnachrichten und Melden',
+      items: [
+        added('Eigene Chaträume: /create legt einen Raum an, /join tritt bei. Räume sind versteckt – beitreten kann, wer den Namen kennt. Jeder Raum bekommt einen eigenen Reiter mit Zähler für ungelesene Nachrichten.'),
+        added('Direktnachrichten an andere Spieler: per Klick auf einen Namen oder mit /msg. Jedes Gespräch hat einen eigenen Reiter.'),
+        added('Lästige Spieler meldest du per Klick auf den Namen oder mit /report an die Spielleitung. /help zeigt alle Befehle.'),
+        changed('Blockieren gilt jetzt auf allen Geräten: Nachrichten des Blockierten siehst du nirgends mehr, und er kann dir keine Direktnachrichten schicken. Die bisherige Blockierliste im Browser entfällt.'),
+      ],
+    },
+    '0.35.0': {
+      title: 'Chat mit längerem Gedächtnis',
+      items: [
+        changed('Der Chat einer Online-Partie wird jetzt 90 Tage aufbewahrt statt nur die letzten 100 Nachrichten. Beim Betreten siehst du wie bisher die neuesten Nachrichten. Löschst du dein Konto, verschwinden alle deine Nachrichten; der Datenexport enthält sie vollständig.'),
+      ],
+    },
+    '0.34.0': {
+      title: 'Spielstände sicher zurückholen',
+      items: [
+        added('Der Spielserver kann jetzt eine frühere Sicherung zuverlässig wiederherstellen, etwa nach einem kaputten Spielstand. Der Stand davor wird dabei automatisch gesichert, damit nichts verloren geht.'),
+      ],
+    },
+    '0.33.0': {
+      title: 'Angriffe und Spionage nachvollziehen',
+      items: [
+        added('Die Spielleitung sieht jetzt alle Angriffe und Spionagemissionen der Partie mit Täter und Ziel, auch bei gelungener Spionage. So lässt sich klären, wer dich bestohlen oder sabotiert hat, wenn du dich meldest. In deinen eigenen Berichten bleibt der Täter gelungener Spionage weiterhin unbekannt.'),
+      ],
+    },
+    '0.32.0': {
+      title: 'Zehn Rassen',
+      items: [
+        added('Vier neue Rassen: Sylphen, Chitari, Pyrarchen und Umbriten. Aus den Eloniden werden die Nyxari.'),
+        added('Neue Boni: kürzere Bau- und Flugzeiten, Recycling zerstörter Schiffe, mehr gegnerische Verluste, mehr Beute beim Diebstahl und höhere Verluste fremder Spione.'),
+        added('Weitere Boni sind schon angekündigt: Bei der Rassenwahl und in der Hilfe stehen sie als „geplant“.'),
+        changed('Alle Rassen haben neue Schiffe mit neuen Werten und Kosten: vier Kampfschiffe und ein oder zwei Spionageschiffe. Auf Missionen geht das Spionageschiff mit dem höchsten Spionageangriff.'),
+        changed('Flotten fliegen jetzt 20 Ticks je Richtung.'),
+        changed('Dafür beginnt ein neues Spiel: Alte Spielstände lassen sich nicht übernehmen.'),
+      ],
+    },
+    '0.31.0': {
+      title: 'Bauen braucht Zeit',
+      items: [
+        changed('Einrichtungen, Schiffe und neue Quadranten brauchen jetzt einheitlich 20 Ticks.'),
+        changed('Gekaufte Quadranten kommen erst nach 20 Ticks dazu. Bezahlt wird sofort, und laufende Käufe zählen beim Preis schon mit. Unter „Quadranten“ und in der Kommandozentrale siehst du, wann sie ankommen.'),
+      ],
+    },
+    '0.30.0': {
+      title: 'Schutz vorzeitig beenden',
+      items: [
+        added('Wer nicht warten will, kann den Anfängerschutz in der Galaxie vorzeitig beenden und sofort angreifen und spionieren – dann aber auch selbst angegriffen werden. Das lässt sich nicht rückgängig machen.'),
+      ],
+    },
+    '0.29.0': {
+      title: 'Sicherer Spielserver',
+      items: [
+        added('Der Spielserver sichert Spielstand und Konten jetzt regelmäßig. Geht etwas schief, lässt sich ein früherer Stand wiederherstellen.'),
+        added('Der Server meldet seinen Zustand für eine Überwachung – bleibt der Tick hängen, fällt das sofort auf.'),
+      ],
+    },
+    '0.28.0': {
+      title: 'Zurückkommen und Feedback',
+      items: [
+        added('„Während du weg warst“: Nach einigen Ticks Abwesenheit fasst eine Übersicht zusammen, was passiert ist – Angriffe, Spionage, fertige Aufträge, Platz und Punkte, mit Links zu den Berichten.'),
+        added('Läuft das Spiel im Hintergrund, zeigt der Tab-Titel neue Angriffe und Spionagefälle an, z. B. „(2) Quadrant Reign“.'),
+        added('Neuer Knopf „Feedback“: Fehler, Ideen und Balancing-Hinweise gehen direkt an die Entwickler – auch aus dem Einzelspiel.'),
+        changed('Verlauf und Kursverlauf reichen jetzt bis zu 1.000 Ticks zurück. Die Wertetabelle unter den Diagrammen baut sich erst beim Aufklappen auf.'),
+      ],
+    },
+    '0.27.0': {
+      title: 'Zwei neue Rassen',
+      items: [
+        added('Korund-Clans: Bergleute und Festungsbauer mit +30 % Titanium, 20 % günstigeren Einrichtungen und +15 % Verteidigung, dafür −15 % Angriff.'),
+        added('Lumen-Orden: Gelehrte mit 25 % günstigerer und 20 % schnellerer Forschung und +10 % Spionageabwehr, dafür −10 % Schiffskapazität.'),
+        added('Beide Rassen haben je vier eigene Kampfschiffe und ein Spionageschiff. Auf dem Server spielen auch KI-Imperien dieser Rassen mit.'),
+        changed('Nachteile einer Rasse sind bei der Rassenwahl und in der Hilfe als „Nachteil“ markiert.'),
+      ],
+    },
+    '0.26.0': {
+      title: 'Konto verwalten',
+      items: [
+        added('Neuer Reiter „Konto“: Dort änderst du dein Passwort. Alle anderen Geräte werden dabei abgemeldet.'),
+        added('Unter „Meine Daten“ lädst du alles herunter, was der Server zu deinem Konto speichert.'),
+        added('Du kannst dein Konto löschen. Dein Imperium spielt dann die KI unter einem KI-Namen weiter, deine Chatnachrichten werden entfernt.'),
+        added('Passwort vergessen? Der Betreiber des Servers kann es zurücksetzen und dir ein Übergangspasswort geben.'),
+      ],
+    },
+    '0.25.0': {
+      title: 'Warteschlangen',
+      items: [
+        added('Für Einrichtungen, Schiffe, Quadranten und Forschung gibt es je eine Warteschlange mit bis zu 10 Einträgen. „Einreihen“ plant einen Auftrag voraus.'),
+        added('Eingereihte Aufträge starten der Reihe nach, sobald Ressourcen und Platz reichen, und werden erst dann bezahlt. Die nächste Forschung beginnt, sobald die laufende fertig ist.'),
+        added('Einträge lassen sich verschieben und entfernen; beim ersten steht, worauf er wartet.'),
+      ],
+    },
+    '0.24.0': {
+      title: 'Konten für Online-Partien',
+      items: [
+        added('Online spielst du jetzt mit einem Konto: Benutzername und Passwort genügen, eine E-Mail-Adresse wird nicht gespeichert.'),
+        added('Mit deinem Konto spielst du dein Imperium auf jedem Gerät weiter. Der Browser merkt sich die Anmeldung; „Abmelden“ beendet sie.'),
+        added('Ein Imperium ohne Konto kannst du nach dem Anmelden einmalig in dein Konto übernehmen.'),
+      ],
+    },
+    '0.23.0': {
+      title: 'Admin: Änderungsprotokoll und Zuschläge',
+      items: [
+        added('Die Admin-Ansicht zeigt ein Änderungsprotokoll: wer wann was an welchem Imperium geändert hat, mit altem und neuem Wert. Im Editor eines Imperiums stehen nur dessen Änderungen.'),
+        added('Felder im Admin-Editor nehmen auch +1000 oder -50 an. Der Server rechnet mit dem Wert beim Speichern; eine Vorschau zeigt das Ergebnis.'),
+      ],
+    },
+    '0.22.0': {
+      title: 'Admin-Ansicht für Online-Partien',
+      items: [
+        added('Neuer Reiter „Admin“ für die Spielleitung einer Online-Partie: alle Imperien mit Punkten, Ressourcen, Quadranten und Schiffen auf einen Blick.'),
+        added('Die Spielleitung kann Credits, Titanium, Quadranten, Einrichtungen und Schiffe eines Imperiums setzen. Wer Admin ist, legt der Server fest; für alle anderen gibt es den Reiter nicht.'),
+        added('Ändert die Spielleitung dein Imperium, steht das unter deinen Ereignissen.'),
+      ],
+    },
+    '0.21.0': {
+      title: 'Links zu Berichten und Neuigkeiten',
+      items: [
+        added('Jeder Bericht hat eine eigene Adresse (#reports/…): Aufklappen setzt sie, die Zurück-Taste klappt wieder zu, nach dem Neuladen bleibt der Bericht offen.'),
+        added('In der Kommandozentrale führen Kämpfe und Spionage unter „Letzte Ereignisse“ direkt zum Bericht.'),
+        added('Jede Version in den Neuigkeiten hat einen Link (#news/…). „Jetzt neu laden“ zeigt nach einem Update gleich, was neu ist.'),
+        fixed('Auf dem Smartphone beginnt das Spiel nach dem Start oben statt auf Höhe des Startknopfs.'),
+        fixed('Auf schmalen Smartphones mit breiter Schrift ist das Server-Feld auf dem Startbildschirm nicht mehr breiter als der Bildschirm.'),
+      ],
+    },
+    '0.20.0': {
+      title: 'Adressen für alle Ansichten',
+      items: [
+        added('Jeder Reiter hat eine eigene Adresse (z. B. #market, #galaxy). Lesezeichen und Links öffnen ihn direkt, nach dem Neuladen bleibst du im selben Reiter.'),
+        added('Die Zurück-Taste des Browsers wechselt zum vorigen Reiter.'),
+        added('Hilfe-Themen haben eigene Adressen wie #help/combat. Ohne laufendes Spiel öffnet sich der verlinkte Reiter nach dem Start.'),
+        changed('„Zurück zum Spiel“ in der Spielanleitung führt in den Reiter, in dem du vorher warst.'),
+      ],
+    },
+    '0.19.0': {
+      title: 'Chat und Baufortschritt',
+      items: [
+        added('Online-Partien haben einen Chat: Im Reiter „Chat“ schreibst du allen Spielern der Partie. Nach dem Beitritt siehst du die letzten Nachrichten.'),
+        added('Ein Zähler am Reiter zeigt ungelesene Nachrichten. „Blockieren“ blendet ein Imperium in deinem Browser aus und lässt sich wieder aufheben.'),
+        added('Quadranten, Werft & Flotte und Forschung zeigen, was gerade gebaut oder erforscht wird, mit Restdauer und Fortschrittsbalken. Online steht dazu die voraussichtliche Uhrzeit.'),
+      ],
+    },
+    '0.18.0': {
+      title: 'Rassen im Detail, Etiketten in den Neuigkeiten',
+      items: [
+        added('Hilfe und Spielanleitung zeigen die Boni jeder Rasse und alle ihre Schiffe mit Angriff, Verteidigung, Kosten und Bauzeit.'),
+        added('Jeder Punkt in den Neuigkeiten zeigt, ob etwas neu ist, geändert oder behoben wurde – auch bei älteren Versionen.'),
+      ],
+    },
+    '0.17.0': {
+      title: 'Spielanleitung im Spiel',
+      items: [
+        added('Eine Spielanleitung mit Screenshots, die alle Ansichten vorstellt. Du erreichst sie über „Spielanleitung“ auf dem Startbildschirm und oben im Reiter „Hilfe“.'),
+        added('Die Anleitung erscheint in der gewählten Sprache. Beim Lesen läuft dein Spiel weiter, „Zurück zum Spiel“ bringt dich in denselben Reiter.'),
+      ],
+    },
+    '0.16.0': {
+      title: 'Hinweis auf neue Versionen',
+      items: [
+        added('Erscheint eine neue Version, während das Spiel offen ist, zeigt ein Hinweis oben auf der Seite einen Link zum Neuladen. Dein Spielstand bleibt dabei erhalten.'),
+        added('„Später“ blendet den Hinweis bis zur nächsten neuen Version aus.'),
+      ],
+    },
+    '0.15.0': {
+      title: 'Racherecht',
+      items: [
+        added('Wirst du angegriffen, darfst du den Angreifer 48 Ticks lang auch außerhalb des Punktekorridors angreifen und ausspionieren, selbst wenn er inzwischen viel größer ist.'),
+        added('Dein erster Gegenangriff verbraucht das Recht. Die Galaxie markiert Ziele mit Racherecht, der Kampfbericht nennt, bis wann es gilt.'),
+      ],
+    },
+    '0.14.0': {
+      title: 'Verlauf deines Imperiums',
+      items: [
+        added('Die Kommandozentrale zeigt, wie sich dein Imperium über die letzten 100 Ticks entwickelt hat: Punkte, Platz in der Rangliste, Quadranten, Credits und Titanium.'),
+        added('Wähle die Kennzahl über die Knöpfe. Zeig oder tippe auf das Diagramm für den Wert eines Ticks, oder öffne die Werte als Tabelle.'),
+      ],
+    },
+    '0.13.0': {
+      title: 'Imperien als Treemap',
+      items: [
+        added('Die Rangliste zeigt alle Imperien als Kacheln: Je mehr Punkte, desto größer die Kachel. Die Farbe steht für die Rasse.'),
+        added('Dein Imperium ist umrandet. Zeig oder tippe auf eine Kachel, um Platz, Rasse und Punkteanteil zu sehen.'),
+      ],
+    },
+    '0.12.0': {
+      title: 'Kursgraph',
+      items: [
+        added('Der Markt zeigt den Kursverlauf der letzten 100 Ticks als Graphen, mit dem Grundkurs zum Vergleich.'),
+        added('Zeig oder tippe auf den Graphen, um den Kurs eines Ticks zu sehen. Alle Werte gibt es auch als Tabelle.'),
+      ],
+    },
+    '0.11.0': {
+      title: 'Neuigkeiten',
+      items: [
+        added('Dieser Reiter: Hier steht, was sich im Spiel geändert hat. Ein „neu“ am Reiter zeigt ungelesene Einträge.'),
+      ],
+    },
+    '0.10.0': {
+      title: 'Markt',
+      items: [
+        added('Reiter „Markt“: Titanium gegen Credits kaufen und verkaufen.'),
+        added('Der Kurs gilt für alle Imperien. Kaufen hebt ihn, Verkaufen senkt ihn, und jeden Tick kehrt er ein Stück zum Grundkurs zurück.'),
+        changed('Auch die KI handelt, wenn ihr Titanium fehlt oder sie zu viel davon hat.'),
+      ],
+    },
+    '0.9.0': {
+      title: 'Aufträge, Tutorial und Hilfe',
+      items: [
+        added('Eine Kette aus Aufträgen mit Belohnungen. Die ersten acht führen als Tutorial durch das Spiel.'),
+        added('Reiter „Hilfe“ mit allen Regeln und einer Suche.'),
+        added('Wer einer laufenden Online-Partie beitritt, bekommt Startkapital und einen längeren Anfängerschutz.'),
+      ],
+    },
+    '0.8.0': {
+      title: 'Forschungsbaum',
+      items: [
+        added('Neue Forschungen: Tarnfelder, Abwehrnetz, Hyperraumantrieb und Kolonialverwaltung.'),
+        changed('Forschung in drei Ebenen mit Voraussetzungen und Höchststufen.'),
+        changed('Rassennamen in Galaxie und Rangliste in der Farbe ihrer Fraktion.'),
+      ],
+    },
+    '0.7.0': {
+      title: 'Stärkere KI, längere Bauzeiten',
+      items: [
+        changed('Die KI wächst schneller und forscht gezielter.'),
+        changed('Bau-, Schiffs- und Forschungszeiten sind doppelt so lang.'),
+        changed('Die Werft trennt Kampf- und Spionageschiffe.'),
+      ],
+    },
+    '0.6.0': {
+      title: 'Rangliste, „Max“ und Smartphone',
+      items: [
+        added('Reiter „Rangliste“ mit allen Imperien nach Punkten.'),
+        added('„Max“ wählt beim Bauen und Annektieren die größte mögliche Anzahl.'),
+        changed('Die Galaxie zeigt zuerst die Ziele, die du gerade angreifen kannst.'),
+        changed('Das Spiel lässt sich bequem auf dem Smartphone spielen.'),
+        changed('Online-Partien sind besser gegen Missbrauch geschützt.'),
+      ],
+    },
+    '0.5.0': {
+      title: 'Sprachen und Themes',
+      items: [
+        added('Das Spiel gibt es auf Deutsch und Englisch.'),
+        added('Vier Farbthemes zur Auswahl.'),
+        changed('Das Spiel heißt jetzt Quadrant Reign.'),
+      ],
+    },
+    '0.4.0': {
+      title: 'Online spielen',
+      items: [
+        added('Online-Partien mit anderen Spielern auf einem gemeinsamen Server.'),
+        added('Nach dem Neuladen geht es automatisch in deiner Partie weiter.'),
+      ],
+    },
+    '0.3.0': {
+      title: 'Die Oberfläche',
+      items: [
+        added('Alle Ansichten zum Spielen: Kommandozentrale, Quadranten, Werft, Forschung, Galaxie und Berichte.'),
+        added('Auto-Tick, und der Spielstand wird im Browser gespeichert.'),
+      ],
+    },
+    '0.2.0': {
+      title: 'Kampf, Spionage und KI',
+      items: [
+        added('Flotten angreifen lassen und Quadranten erobern.'),
+        added('Aufklärung, Diebstahl und Sabotage durch Spionage.'),
+        added('KI-Gegner mit eigener Strategie je Rasse und Schutzregeln für schwächere Imperien.'),
+      ],
+    },
+    '0.1.0': {
+      title: 'Der Anfang',
+      items: [
+        added('Vier Rassen, Einrichtungen, Schiffe und Forschung – das Fundament des Spiels.'),
+      ],
+    },
+  },
+};

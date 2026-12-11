@@ -9,7 +9,7 @@ argument-hint: "<ViewName> [tab-id]"
 ## 1. Aufbau
 - Views liegen in `apps/web/src/views/<Name>.tsx`; neue Reiter in `apps/web/src/tabs.ts` (`TAB_IDS`, ggf. `ONLINE_ONLY_TABS` / `ADMIN_ONLY_TABS` / `ACCOUNT_ONLY_TABS`) und `VIEWS` in `App.tsx` eintragen. Vorhandene ähnliche View als Vorlage nehmen (Formulare: `Galaxy.tsx`/`Calculator.tsx`, Tabellen: `Ranking.tsx`).
 - **Keine Spielregeln im Web:** Berechnungen, Kosten, Grenzwerte kommen aus `@quadrant-reign/game-core` (ggf. dort eine reine Funktion ergänzen, mit Unit-Test). Aktionen laufen über `validateAction` → `applyAction`; Fehlermeldung über `m.reasons[code]`.
-- **Texte:** nur über `de.ts`/`en.ts` (siehe `/add-ui-text`).
+- **Texte:** nur über die Sprachdateien `i18n/de/<bereich>.ts`/`en/<bereich>.ts` (siehe `/add-ui-text`).
 - **Farben:** nur Theme-Variablen `var(--…)` in `styles.css`; keine festen Farbwerte außerhalb von `:root`. Neue Farbe → in `apps/web/src/theme/themes.ts` (`THEME_VARIABLES` und **alle** Themes) und den `blue`-Wert zusätzlich in `:root` (ein Test prüft die Übereinstimmung).
 
 ## 2. Smartphone-Regeln

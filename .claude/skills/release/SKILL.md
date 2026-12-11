@@ -24,7 +24,7 @@ git fetch --tags --quiet; v=$(node -p "require('./package.json').version"); git 
 - **Kein Tag** → es gibt eine **offene Version**. Keine neue Nummer, stattdessen die Änderungen in die offene Version einarbeiten:
   - `package.json`-Dateien und `package-lock.json` bleiben unverändert.
   - Den vorhandenen Abschnitt der offenen Version in `CHANGELOG.md` ergänzen (passende `### Added/Changed/Fixed`-Listen erweitern, nicht doppelt anlegen).
-  - Den vorhandenen Eintrag in `news.entries` (`de.ts`/`en.ts`) ergänzen; den Titel bei Bedarf so anpassen, dass er alle Inhalte abdeckt. Reihenfolge `added` → `changed` → `fixed` beibehalten.
+  - Den vorhandenen Eintrag in `news.entries` (`i18n/de/news.ts`/`i18n/en/news.ts`) ergänzen; den Titel bei Bedarf so anpassen, dass er alle Inhalte abdeckt. Reihenfolge `added` → `changed` → `fixed` beibehalten.
   - `published` in `news.ts` auf die aktuelle Zeit setzen und das Datum im CHANGELOG-Abschnitt passend nachziehen.
   - Bei einer neuen Phase: In deren Phasen-Datei und in der Tabelle in `plan.md` die offene Version eintragen (z. B. „Version 0.72.0“).
   - Danach Schritte 6–8.
@@ -35,7 +35,7 @@ git fetch --tags --quiet; v=$(node -p "require('./package.json').version"); git 
 2. **Version in allen vier `package.json`** setzen: `package.json`, `packages/game-core/package.json`, `apps/web/package.json`, `apps/server/package.json`. Danach im Wurzelverzeichnis `npm install` (nie `npm install -w ...`), damit `package-lock.json` folgt.
 3. **`CHANGELOG.md`** (Englisch, Keep a Changelog): neuen Abschnitt `## [x.y.z] - YYYY-MM-DD` ganz oben über dem bisherigen neuesten einfügen (Datei ist groß: nur die ersten ~15 Zeilen mit `limit` lesen, dann per Edit einfügen), mit `### Added` / `### Changed` / `### Fixed` nach Bedarf. Ausführlich und technisch (Aktionen, Validierungsgründe, Protokollversion, neue Felder), Stil wie die vorhandenen Einträge. Das Datum muss zum Datum von `published` in `news.ts` passen (Zeitzone beachten).
 4. **`apps/web/src/news.ts`**: `{ version: 'x.y.z', published: '<ISO-Zeit mit +01:00>' }` als erstes Element von `NEWS`. `published` muss später als der bisher neueste Eintrag sein. Aktuelle Zeit z. B. per `date -Iseconds` (Git Bash).
-5. **`news.entries` in `apps/web/src/i18n/de.ts` und `en.ts`**: neuen Eintrag ganz oben (Stelle per `grep -n "entries"` finden und nur diesen Ausschnitt lesen):
+5. **`news.entries` in `apps/web/src/i18n/de/news.ts` und `en/news.ts`**: neuen Eintrag ganz oben (Stelle per `grep -n "entries"` finden und nur diesen Ausschnitt lesen):
    ```ts
    'x.y.z': {
      title: 'Kurzer Titel',

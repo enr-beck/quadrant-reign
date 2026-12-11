@@ -1,0 +1,830 @@
+/** News (entries per version). Part of the English texts, assembled in ../en.ts. */
+import type { Messages } from '../de.ts';
+import { added, changed, fixed } from '../newsItems.ts';
+
+export const news: Messages['news'] = {
+  intro: 'What has changed in the game, newest version first.',
+  newBadge: 'new',
+  newHint: 'There is unread news',
+  version: (version: string) => `Version ${version}`,
+  latest: 'current',
+  kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
+  entries: {
+    '0.74.1': {
+      title: 'Chat: start typing right away',
+      items: [
+        changed('When you open the chat or switch channels, the cursor is already in the message field. On phones and tablets the keyboard stays closed until you tap the field.'),
+      ],
+    },
+    '0.74.0': {
+      title: 'AI scouts strong empires too',
+      items: [
+        changed('The AI no longer picks reconnaissance targets by the lowest score, but by its oldest own report. Strong empires no longer go unwatched and get attacked by the AI as well; the field of AI empires becomes more even.'),
+        fixed('Emblems in the chat now appear in full with their pattern, as in the ranking and the galaxy.'),
+      ],
+    },
+    '0.73.0': {
+      title: 'New season',
+      items: [
+        changed('The season starts over, with five AI empires per race. Also a small fix in the server logs.'),
+      ],
+    },
+    '0.72.0': {
+      title: 'Ship values ×10, ship decay, fair losses and a smarter AI',
+      items: [
+        added('If your fleet is over ship capacity, 10 % of the excess ships (at least one) are lost from your home sector every tick, proportionally by ship type. This applies after demolishing docks as well as after losing quadrants. Fleets underway and ships under construction count, but are not lost.'),
+        added('The shipyard and the status bar warn you while you are over capacity and show how many ships are too many. Every decay shows up as a message.'),
+        added('Hovering over or tapping a facility\'s share of your quadrants (command center and facilities) shows the exact value. For scout stations, intelligence centers, construction halls and nanite factories it also shows how many buildings give the full effect and how many are still missing.'),
+        changed('All combat and espionage values of the ships are ten times as large. The race bonuses on attack, defense and espionage defense are now part of the ship values instead of being added on top. Combat strength stays the same; only the Terran escort frigate is very slightly stronger due to rounding.'),
+        changed('Everything measured in combat or espionage power has grown with them: planetary bulwarks give +1 defense per quadrant and level, the missions ask for 5,000 defense power and 2,500 espionage defense. A ship value point gives a tenth of the ranking points it did before.'),
+        changed('Ships of races that used to have a combat or espionage bonus therefore count a little more towards your score, because their stronger values now go into it.'),
+        changed('Combat losses are no longer rounded up against you. Fractions are decided by chance: if you lose 2.4 ships on paper, you lose 2, and a third with a 40 % chance. Small fleets are no longer wiped out for sure.'),
+        changed('When you dismiss ships, you get back 40 % of their base price in credits and titanium. The confirmation shows you how much beforehand.'),
+        changed('Facilities no longer cost titanium, but a few more credits instead (e.g. dock 2,700 instead of 1,500 credits and 300 titanium). You only need titanium for ships now.'),
+        changed('AI empires plan their mines and spaceports: if their ships need a lot of titanium, they build more mines, otherwise more spaceports. If the balance is far off, they demolish the surplus, and when their shipyard is full, they replace weak ships with much stronger ones.'),
+        changed('AI empires only expand their territory when their fleet keeps up. They grow much more slowly and are better armed for their size.'),
+        changed('AI empires get new names in every game: they are put together from syllables that sound like their race, sometimes with an epithet. Running games keep their current names.'),
+        changed('The command center shows your empire in three groups: resources, territory (now with free quadrants) and facilities. Facility names wrap less often on phones.'),
+        fixed('Clearing a collapsed queue now opens it for the confirmation instead of asking out of sight.'),
+        fixed('Percentages no longer break between the number and the % sign.'),
+      ],
+    },
+    '0.71.1': {
+      title: 'Command center: facility shares',
+      items: [
+        added('The command center shows behind every facility what percentage of your quadrants it takes up. Its bonuses depend on that.'),
+        changed('Once you have completed all missions, the congratulations only show for a while and then leave the command center.'),
+      ],
+    },
+    '0.71.0': {
+      title: 'Emblems in the season archive',
+      items: [
+        added('The final ranking of a season now also keeps every empire\'s emblem. For game admins it appears in front of the name in the season view.'),
+      ],
+    },
+    '0.70.0': {
+      title: 'Seasons in the admin area',
+      items: [
+        added('For game admins: the admin area has a new "Seasons" sub-tab. It shows the current game and every archived season with ranking, results per race and the history of the ten best empires. A snapshot can be archived there with one click.'),
+      ],
+    },
+    '0.69.1': {
+      title: 'Tidier admin view',
+      items: [
+        changed('For game admins: the view of an empire in the admin area is now split into sub-tabs (Overview, Edit, Building & research, Fleet, Attacks & espionage, Chat, Changes) instead of one long page.'),
+      ],
+    },
+    '0.69.0': {
+      title: 'Round results are kept',
+      items: [
+        added('Getting ready for the next round: when a round ends, the final ranking and the progress of all empires stay saved on the server, as do the chat and the attack log of that round.'),
+      ],
+    },
+    '0.68.0': {
+      title: 'AI keeps reserves',
+      items: [
+        changed('The AI empires no longer spend almost everything right away: they keep credits and titanium worth about 10 ticks of their income in stock. Stealing from the AI now pays off much more. In turn, the AI empires also steal from each other more often.'),
+      ],
+    },
+    '0.67.1': {
+      title: 'Better chat notices',
+      items: [
+        fixed('When you rejoin a match, the "new messages" notice no longer reports the chat history you already know, only messages that are actually new, including those that arrived while you were away.'),
+        fixed('"Open chat" in the notice now opens the conversation the message came from.'),
+      ],
+    },
+    '0.67.0': {
+      title: 'Empire emblems',
+      items: [
+        added('Design your empire’s emblem at the start from a shape, a pattern, a symbol and three colors – or roll one. It stays the same for the whole game, so other players always recognize you.'),
+        added('Emblems appear next to the name in the ranking, galaxy, intelligence, combat and espionage reports, chat and your command center.'),
+      ],
+    },
+    '0.66.0': {
+      title: 'Report archive and intelligence overview',
+      items: [
+        added('The new “Intelligence” panel under “Reports” shows your latest intelligence on every empire: age of the report, quadrants, resources and estimated defense and spy defense. From there you jump straight to spying or attacking.'),
+        added('“History” shows all your past recon reports on an empire and how its quadrants, resources and defense have changed since the previous report – online also from the archive.'),
+        added('“All reports” shows only the battles and espionage involving one particular empire under “Reports”.'),
+        added('Online, combat and espionage reports are no longer lost: “Load older reports” fetches them from the server archive, even long after they have dropped off the list. They are also part of your account’s data export and open in the combat calculator.'),
+        changed('The quadrant count of other empires in the galaxy and ranking stays visible even after the recon report has dropped off the list.'),
+      ],
+    },
+    '0.65.0': {
+      title: 'No more base defense, combat reports without exact defense',
+      items: [
+        added('AI opponents learn from lost attacks: if they fail against you, they remember for a while that you were at least that strong and only attack again with a bigger fleet.'),
+        changed('Quadrants no longer defend themselves. Combat and spy defense now come only from your ships. Without spy ships, enemy espionage almost always succeeds and recon reports on you are complete.'),
+        changed('Planetary Bulwarks now give +0.1 defense per quadrant and level (was +0.5).'),
+        changed('As the attacker, the combat report no longer shows the target’s exact defense, only whether your fleet was slightly, clearly or far stronger or weaker. Exact values come from a recon report. As the defender you still see the exact attack power.'),
+        changed('The missions for 500 defense power and 250 spy defense now reward 170,000 and 230,000 credits (was 150,000 and 200,000), because they now need more ships.'),
+      ],
+    },
+    '0.64.0': {
+      title: 'Salvage and construction halls weakened',
+      items: [
+        changed('Construction halls now lower ship costs by 4 % per percent of your quadrants with halls (was 5 %), up to 60 % (was 75 %). You still reach the maximum at 15 % halls. Halls still pay off for fleet builders, but they are no longer a must.'),
+        changed('Salvage teams recover 1.5 % of the titanium of your destroyed combat ships per level (was 5 %), so 15 % at level 10.'),
+        changed('Computer opponents now rob empires with half the stock per quadrant they needed before. If you hoard a lot, keep an eye on resource bunkers and espionage defense.'),
+        fixed('With many construction halls and salvage teams, a lost ship returned more titanium than it had cost. Losing ships on purpose no longer pays off.'),
+      ],
+    },
+    '0.63.5': {
+      title: 'Queues without misclicks',
+      items: [
+        added('Queues and the “in progress” lists can be collapsed via their heading; your browser remembers this.'),
+        changed('When you build or queue, the button stays under your mouse or finger: if the queue or the “in progress” list above grows, the page scrolls along. Quick clicks no longer hit a different button.'),
+      ],
+    },
+    '0.63.4': {
+      title: 'Icons for events, reports and buildings',
+      items: [
+        changed('Events in the command center, in the reports and in the return summary have an icon for their kind, such as combat, espionage, construction, research or market.'),
+        changed('For combat and espionage, ✓ or ✗ shows whether it went well or badly for you.'),
+        changed('The report filters have icons; on smartphones they show the icons only.'),
+        changed('Every building has its own icon, in the command center and under “Quadrants”.'),
+      ],
+    },
+    '0.63.3': {
+      title: 'Icons instead of labels',
+      items: [
+        changed('The status bar shows icons instead of labels (tick, credits, titanium, quadrants, capacity, protection); the name appears on hover.'),
+        changed('Costs and rewards use resource icons instead of “Cr” and “Ti”; shipyard, galaxy and combat calculator show icons for attack, defense, espionage and build time.'),
+        changed('The menu groups, Feedback and Menu have icons. On smartphones they appear as icons only in a single row, leaving more room for the game.'),
+      ],
+    },
+    '0.63.2': {
+      title: 'Chat dates, your own tones and new themes',
+      items: [
+        added('In the chat, a line with the date (or “Today”/“Yesterday”) separates messages from different days.'),
+        added('Under Menu → Settings you pick your own tone per event type from nine sounds and preview it; “Automatic” sounds as before.'),
+        added('Five new colour themes: Light Sand, Light Arctic, Nebula Violet, Amber and High Contrast.'),
+        changed('In the “Light” theme the green for good values is slightly darker and easier to read.'),
+      ],
+    },
+    '0.63.1': {
+      title: 'Help and news before playing',
+      items: [
+        added('Help and news are now available without a running game too: via the buttons on the start screen or a link. Unread news is marked there.'),
+      ],
+    },
+    '0.63.0': {
+      title: 'Recon by superiority',
+      items: [
+        added('New facility intelligence center: it strengthens your spy attack and spy defense the larger its share of your quadrants (+2 % per percent, up to +40 %).'),
+        changed('Recon reports only show as much as your espionage is superior: otherwise quadrants, facilities and resources, from 25 % superiority also the ships, from 50 % also the research. The spy form shows the expected report level.'),
+        changed('The AI now only knows your empire from its recon reports and your score. Strong spy defense therefore also protects you from AI attacks. The AI attacks less often, but more deliberately.'),
+      ],
+    },
+    '0.62.0': {
+      title: 'Construction halls pay off',
+      items: [
+        changed('Construction halls now lower ship costs by 5 % per percent of your quadrants with halls (was 2.5 %), up to 75 % (was 50 %). You reach the maximum at 15 % halls instead of 20 %. So far a spaceport on the same spot almost always earned more; if you build many ships, halls now pay off.'),
+        changed('AI empires only build construction halls when they pay off for their ship spending – and then up to the maximum. This makes them somewhat stronger.'),
+      ],
+    },
+    '0.61.2': {
+      title: 'More opponents in single player',
+      items: [
+        added('When starting a single-player game, you decide which races your AI opponents play: in turn as before, random (always the same with the same seed) or chosen for each opponent.'),
+        changed('Single player now allows up to 15 AI opponents instead of at most 5.'),
+      ],
+    },
+    '0.61.1': {
+      title: 'Large numbers at a glance',
+      items: [
+        changed('Numbers from 100,000 up are abbreviated, e.g. 12.3 M instead of 12,300,000 – in the status bar, command center, ranking, galaxy, market and costs. Hover to see the exact number; tapping or clicking toggles between the short form and the exact number.'),
+      ],
+    },
+    '0.61.0': {
+      title: 'Combat report shows your fleet coming home',
+      items: [
+        added('Combat reports of your attacks now show which ships survived and on which tick they are back home – or that none survived. Even after a lost attack, part of the fleet usually returns.'),
+      ],
+    },
+    '0.60.4': {
+      title: 'Ship values explain themselves',
+      items: [
+        changed('Shipyard: instead of the ⓘ next to the ship name, every value explains itself. Hover over it or tap it: the tooltip shows the base value, the bonuses and the final value. Values with a bonus have a dotted underline.'),
+        changed('Attack, defense and spy values in the shipyard now show the final value with all bonuses, like cost and build time already did.'),
+      ],
+    },
+    '0.60.3': {
+      title: 'Notifications in the background',
+      items: [
+        added('While the game is in the background, your device reports attacks, your own battles and direct messages as system notifications; tapping opens the report or the chat. Set per event in the new “System” column (Settings), after granting permission once.'),
+        added('Installed app: the app icon shows the number of unread chat messages and missed notifications.'),
+        changed('Several open missions are no longer listed one below the other in the Command Center: use ‹ and › to flip between them.'),
+        fixed('The volume slider reaches all the way to the end at 100%.'),
+      ],
+    },
+    '0.60.2': {
+      title: 'Install the app and shortcuts',
+      items: [
+        added('Settings → App: an “Install app” button where the browser offers it, otherwise short instructions (e.g. for iPhone and iPad).'),
+        added('Installed app: a long press on the icon jumps straight to Command Center, Shipyard & Fleet, Galaxy or Reports – in your language.'),
+        added('Your single-player game can be stored persistently so the browser does not delete it when cleaning up. The installed app does this automatically.'),
+      ],
+    },
+    '0.60.1': {
+      title: 'Cleaner app updates',
+      items: [
+        fixed('Installed app: a new version only takes over once you choose “Reload now” in the notice. Before, it could disturb the old version mid-game, e.g. the guide would no longer open. Other open windows reload as well.'),
+      ],
+    },
+    '0.60.0': {
+      title: 'Faster tests',
+      items: [
+        changed('Behind the scenes: the game server got a test helper that makes our automated tests run faster. Nothing changes in the game.'),
+      ],
+    },
+    '0.59.0': {
+      title: 'Research slots on tier 3',
+      items: [
+        added('Tier 3 now has 4 slots: you can have at most four of the ten research projects at a time. Table and tree show how many slots are taken.'),
+        added('"Abandon" frees a slot. All levels of that research are lost and nothing is refunded.'),
+        changed('If you already have more than four tier 3 research projects, you keep them all and can raise them further. You can only start a new one once you are below four.'),
+        changed('Computer empires pick four tier 3 research projects that suit their race.'),
+      ],
+    },
+    '0.58.0': {
+      title: 'Four new tier 3 research projects',
+      items: [
+        added('Planetary Bulwarks (Reinforced Shields 3, Extended Planetary Capacity 2): +0.5 base defense per quadrant and level.'),
+        added('Salvage Teams (Reinforced Shields 3, Weapon Technology 3): after every battle you get back 5 % per level of the titanium of your destroyed combat ships. The battle report and the combat calculator show the salvage.'),
+        added('Orbital Carrier Docks (Dock Extension 3, Extended Planetary Capacity 3): +3 % total ship capacity per level.'),
+        added('Invasion Doctrine (Weapon Technology 3, Reinforced Shields 2): victories conquer 0.5 percentage points more quadrants per level.'),
+        changed('Every tier 2 research now leads to a tier 3 research. Help and formulas show the new values.'),
+      ],
+    },
+    '0.57.2': {
+      title: 'Install as an app',
+      items: [
+        added('Quadrant Reign can be installed as an app – on a computer via the browser menu, on a phone via “Add to Home Screen”. With its own icon and a title bar colour matching the theme.'),
+        added('Once opened, the single-player game also runs without an internet connection.'),
+      ],
+    },
+    '0.57.1': {
+      title: 'Notifications with text and sound',
+      items: [
+        added('Attacks, battle reports, espionage, missions, market trades and direct messages show a short notification at the bottom, with sound if you like. Several events in one tick are combined.'),
+        added('New “Settings” view in the menu: text and sound on or off per event, volume and “Mute all sounds”.'),
+      ],
+    },
+    '0.57.0': {
+      title: 'Values and formulas explained',
+      items: [
+        added('In the shipyard, ⓘ next to a ship name shows its effective values – attack, defense, espionage, cost and build time – and where they come from: race, research and buildings.'),
+        added('New help topic “Formulas & durations”: your current build, research and travel times and the formulas for points, combat, losses and espionage.'),
+      ],
+    },
+    '0.56.1': {
+      title: 'Prices in the research tree',
+      items: [
+        added('The research tree shows what the next level of each research costs – in red when your credits are short.'),
+      ],
+    },
+    '0.56.0': {
+      title: 'Several missions at once, statistics',
+      items: [
+        added('After the tutorial you can have several missions at once. Each appears as soon as its requirements are met and stays until you complete it. The command center shows all open missions.'),
+        added('Five new missions: build nanite factories, build up spy defense, repel an attack, bring a research to level 10 and reach 500 quadrants.'),
+        added('Statistics in the reports: your attacks and spy missions as well as attacks and noticed espionage against you – each successful or lost.'),
+        changed('Your mission progress is kept. New missions you already fulfil are credited on the next tick.'),
+      ],
+    },
+    '0.55.0': {
+      title: 'New missions, higher rewards',
+      items: [
+        added('Four new missions: add an order to a queue, trade at the market, build up a defense power of 500 (before your newbie protection ends) and research Settlement Logistics.'),
+        changed('Missions that make you build, buy or research now pay back more than they cost – for example 70,000 credits for the first research instead of 20,000. You stay on your current mission; new missions before it count as skipped.'),
+      ],
+    },
+    '0.54.1': {
+      title: 'Clear queues',
+      items: [
+        added('Every queue now has a "Clear" button: after a confirmation it removes all entries at once. Nothing has been paid yet, so nothing is lost.'),
+      ],
+    },
+    '0.54.0': {
+      title: 'Settlement Logistics',
+      items: [
+        added('New research Settlement Logistics (tier 2, after Economic Development 2): annexations take 5 % less time per level, half as long at level 10.'),
+        changed('Colonial Administration now requires Settlement Logistics 2 and the Pioneer Program Settlement Logistics 3 instead of Economic Development. You keep levels you have already researched.'),
+      ],
+    },
+    '0.53.1': {
+      title: 'Research tree',
+      items: [
+        added('Research can now also be shown as a tree: lines connect each research with its prerequisites – solid when the prerequisite is met, dashed when not yet. Tap a research to start or queue it. Switch between table and tree at the top.'),
+      ],
+    },
+    '0.53.0': {
+      title: 'Pioneers open up quadrants',
+      items: [
+        added('New research Pioneer Program (after Economic Development 5): pioneers open up quadrants for free – 0.1 per tick and level, fewer for large empires. At 500 quadrants it is half as many.'),
+        added('Below "Annex quadrants" you can see how many quadrants your pioneers open up per tick and when the next one arrives.'),
+      ],
+    },
+    '0.52.0': {
+      title: 'Spy actions in reserve',
+      items: [
+        added('New research Rapid Deployment: each level adds 0.1 spy actions per tick; the fractions add up to whole actions.'),
+        added('New research Operations Reserve: unused spy actions are no longer simply lost – each level stores up to 5 of them, so you can send several missions at once later. Failed enemy spies also lose more ships against you.'),
+        changed('Espionage in the galaxy shows how many actions are ready, how many you can store and how many you get per tick.'),
+      ],
+    },
+    '0.51.0': {
+      title: 'Research up to level 10',
+      items: [
+        added('New research Dock Extension: each level gives every dock room for one more ship.'),
+        added('New research Trace Analysis: each level gives a 10% chance to identify the sender of successful espionage against you – even recon you would otherwise not notice at all.'),
+        changed('All research now goes up to level 10.'),
+        changed('Hyperdrive shortens travel time by 1 tick per level instead of 2, colonial administration lowers quadrant costs by 2.5% per level instead of 5%. Your current levels stay but have half the effect – you can research further to make up for it.'),
+      ],
+    },
+    '0.50.0': {
+      title: 'Smarter AI research',
+      items: [
+        changed('Every AI empire now researches by its own plan that suits its race: Drakonids go for weapons and shields, Nyxari for cloaking fields, Umbrites for their defense grid. The AI brings economic research forward as soon as it pays for itself quickly.'),
+        changed('The AI no longer neglects research because building and ships spend the money first. AI empires grow noticeably faster and are better researched later on. Attacks and espionage on players stay about as frequent as before.'),
+      ],
+    },
+    '0.49.0': {
+      title: 'Combat report explained, spies need time',
+      items: [
+        added('The combat report breaks down attack and defense power: ships, quadrant base defense, bonuses and chance. It also shows the balance of forces and your loss rate. You see your own bonuses one by one, the opponent’s only combined.'),
+        added('Recon reports show the estimated defense power and espionage defense of the target. Spy reports show how many spies return and when, and an info button in the spy form explains losses and return.'),
+        added('The game masters see all in-game details of every empire and its latest messages in the general chat. Rooms and direct messages stay private.'),
+        changed('Spies now take 2 ticks to reach the target and as long to return. You get the report on arrival. While they are away, they are listed under fleet movements and do not count towards your espionage defense.'),
+      ],
+    },
+    '0.48.1': {
+      title: 'Finished facilities in detail',
+      items: [changed('"While you were away" lists the finished facilities by type, e.g. "300× Spaceport, 109× Titanium Mine".')],
+    },
+    '0.48.0': {
+      title: 'An emergency exit at the market',
+      items: [
+        added('Trade with the system right away: at the bottom of the market, the system buys titanium from you and sells it to you at any time – at the worst allowed price, but without waiting and without a fee. For emergencies when no matching offer is around.'),
+        changed('Trades with the system do not count towards the average price; offers from other empires are almost always better.'),
+      ],
+    },
+    '0.47.1': {
+      title: 'Minimum fleet, clearer return summary, new pictures',
+      items: [
+        added('Combat calculator: the "Minimum fleet" button plans only as many ships from home as a sure win needs, smaller ones first.'),
+        changed('The combat calculator starts with an empty fleet and only shows ships that can attack.'),
+        changed('"While you were away" lists the finished ships by type and, for research, the level before and after.'),
+        fixed('The pictures in "How to play" show the current interface again.'),
+      ],
+    },
+    '0.47.0': {
+      title: 'Nobody is out of reach anymore',
+      items: [
+        added('A victory conquers at most as many quadrants as you own yourself.'),
+        changed('The size corridor is open upwards: you can always attack and spy on larger empires, however far ahead they are. Smaller empires below half your score stay protected.'),
+        changed('The right of revenge now mainly lets you strike back at an attacker that would otherwise be too small for you.'),
+      ],
+    },
+    '0.46.0': {
+      title: 'Less base defense, protection for smaller empires',
+      items: [
+        added('Size protection: if an empire with more points attacks you, you lose fewer quadrants and ships – only a quarter against an attacker twice your size. The combat report and the combat calculator show it.'),
+        changed('The base defense of quadrants drops from 5 to 1 per quadrant. Large empires are now mostly as strong as their fleet.'),
+        changed('Newbie protection lasts 96 instead of 48 ticks.'),
+      ],
+    },
+    '0.45.2': {
+      title: 'Arrival times and explanations',
+      items: [
+        added('When annexing you see in how many ticks and at which tick the quadrants arrive; when attacking, when the fleet reaches its target and when the survivors return. Online, the approximate clock time is shown too.'),
+        added('Info buttons (ⓘ) explain the size corridor in the galaxy, who shares the market and what attack and defense do in the shipyard. A tap opens the explanation.'),
+        changed('Each queue entry now says when it starts: the top one with the next tick or with the reason it is waiting, all others after the entry above.'),
+        fixed('Annexation time and travel time now take your race and the hyperdrive into account.'),
+      ],
+    },
+    '0.45.1': {
+      title: 'Quadrants in the galaxy and ranking',
+      items: [
+        added('The galaxy and the ranking show a "Quadrants" column: your own count exactly, for other empires the count from your latest recon report with its age, and "?" if you have not spied on them yet.'),
+        changed('The "Last recon" column in the galaxy is merged into the new column.'),
+      ],
+    },
+    '0.45.0': {
+      title: 'Dismiss ships',
+      items: [
+        added('In the shipyard you can dismiss combat and spy ships in your home sector. After a confirmation they are gone and the capacity is free at once; costs are not refunded.'),
+      ],
+    },
+    '0.44.4': {
+      title: 'Admin view with sub-tabs',
+      items: [
+        changed('For game admins: the admin view is split into sub-tabs – empires, attacks & espionage, chat reports, feedback and change log. Open reports and unread feedback are counted on their sub-tab.'),
+      ],
+    },
+    '0.44.3': {
+      title: 'Tidier menu and a notice when you are attacked',
+      items: [
+        added('When you are attacked or spied on, a clear notice appears at the top with a link to the report and tips for your defense; "Military" and "Reports" show the number of new hostile actions.'),
+        changed('The tabs are sorted into five groups: Empire, Military, Trade, Community and Info. Below them are the tabs of the open group; each group remembers the tab you had open last.'),
+        changed('Language, theme, account, admin and leave game or new game are now in the "Menu" on the right; "Feedback" stays right next to it.'),
+      ],
+    },
+    '0.44.2': {
+      title: 'Quadrant purchase moved up',
+      items: [
+        changed('On the quadrants page, “Annex quadrants” now comes before the list of facilities, right below “Under construction” and the queues.'),
+      ],
+    },
+    '0.44.1': {
+      title: 'Tidier quadrants, fleets in the galaxy',
+      items: [
+        added('The galaxy now shows your fleet movements: where your ships are heading and when they arrive or return – online with the time of day, as in the command center.'),
+        changed('On the quadrants page, facilities under construction and quadrant purchases share one list “Under construction” at the top, with the queues right below. Empty queues are hidden.'),
+      ],
+    },
+    '0.44.0': {
+      title: 'Repelled espionage in detail',
+      items: [
+        added('When you repel a spy mission, you now see how many enemy spies were sent and killed – in the report also per ship type. Successful theft and sabotage stay anonymous as before.'),
+      ],
+    },
+    '0.43.0': {
+      title: 'Espionage with several ship types',
+      items: [
+        added('The form shows the number of selected spies and their combined spy attack; spy reports list the ships sent and lost per type.'),
+        changed('In the espionage form you now choose, from all your spy ships with spy attack, how many of each type go along – several types at once. Until now only the strongest spy ship went on missions.'),
+      ],
+    },
+    '0.42.0': {
+      title: 'Combat calculator',
+      items: [
+        added('New "Combat calculator" tab: it shows an opponent’s defense power and lets you try out how many and which of your ships you need to win – with the chance to win in percent, expected losses and conquered quadrants. Your own bonuses are included automatically.'),
+        added('With "Use in attack form" the fleet you tried goes straight into the attack on the chosen target.'),
+        added('Take the opponent from one of your recon reports, paste a copied report (also one from other players in the chat) or enter race, quadrants, ships, research and facilities yourself.'),
+        added('Recon reports now also show the target’s research and have the buttons "Copy report" and "Open in combat calculator".'),
+      ],
+    },
+    '0.41.3': {
+      title: 'Ships grouped by kind',
+      items: [
+        changed('Under "Fleet movements" and in spy reports, combat ships and spy ships are now listed separately.'),
+      ],
+    },
+    '0.41.2': {
+      title: 'Menu stays on top',
+      items: [
+        changed('On a computer, the status bar and the menu stay at the top of the screen while scrolling. On a phone they scroll away as before, leaving more room for the content.'),
+      ],
+    },
+    '0.41.1': {
+      title: 'Wider number fields',
+      items: [
+        changed('The fields for the number of ships when attacking, the number of spies and the titanium amount on the market are wider, so large numbers fit completely.'),
+      ],
+    },
+    '0.41.0': {
+      title: 'A livelier titanium market',
+      items: [
+        changed('The AI no longer has a fixed minimum price for titanium: the bigger its surplus, the cheaper it sells. The price can now drop well below 3.60.'),
+        changed('The AI follows the price: when titanium is cheap it builds more spaceports and buys more; when it is expensive it builds more mines. Race and research (economic development, deep drilling) decide where that pays off for each AI.'),
+      ],
+    },
+    '0.40.1': {
+      title: 'All spies at once',
+      items: [
+        added('When spying, the "Max" button selects all spies currently at home.'),
+      ],
+    },
+    '0.40.0': {
+      title: 'Three new facilities',
+      items: [
+        added('Nanite factory: facilities get cheaper (up to −20%) and finish sooner (up to −4 ticks) the more of your quadrants hold nanite factories.'),
+        added('Resource bunker: each bunker keeps 5,000 credits and 1,500 titanium safe from enemy probes and thieves.'),
+        added('Underground hangar: each hangar saves 4 combat ships when you defend. The combat report shows how many were saved.'),
+        fixed('Facility build times now show the real value including race bonus and nanite factories.'),
+      ],
+    },
+    '0.39.0': {
+      title: 'Own game server',
+      items: [
+        added('Online games now run on their own game server – around the clock, even when nobody is online. New versions are deployed there automatically, after a backup of the game.'),
+        changed('Online games now run on their own game server around the clock. Choosing a server address on the online start screen is gone – the game always connects to this server.'),
+        changed('A saved login for an earlier server is removed. Simply log in or register again.'),
+      ],
+    },
+    '0.38.2': {
+      title: 'Emoji in the chat',
+      items: [
+        added('Text smileys like :) :( ;) :D :P <3 appear as emoji in the chat – in older messages too. Links and times like 10:30 stay as they are.'),
+        added('The 🙂 button next to the input field opens an emoji picker and inserts at the cursor.'),
+      ],
+    },
+    '0.38.1': {
+      title: 'Chat notices and jump to the form',
+      items: [
+        changed('Clicking “Spy” or “Attack” in the galaxy jumps straight to the form below.'),
+        fixed('If a chat message cannot be delivered (for example because the recipient blocked you), the reason now appears right above the input field instead of up in the status bar, and your text stays in the input field.'),
+      ],
+    },
+    '0.38.0': {
+      title: 'Protection against pile-ons and a more focused AI',
+      items: [
+        added('Siege status: an empire that lost a defense in the last 48 ticks is yellow (once) or red (more often) and loses only half or a quarter of the quadrants and ships in further defeats. Several attacks in a row no longer do as much damage.'),
+        added('The galaxy shows the siege status of every empire and your own; the combat report shows the defender\'s.'),
+        changed('The AI spies with a purpose and much less often: recon on possible attack targets, theft on rich and sabotage on threatening empires. Each empire is spied on by an AI at most every 24 ticks.'),
+        changed('Running games are kept. Server and game must both be on 0.38.0.'),
+        fixed('The first tutorial missions no longer count the starting stock: "Build 5 more spaceports" instead of "Build 15 spaceports", likewise for mines and quadrants.'),
+        fixed('The AI only builds docks once its ship capacity runs short and uses the quadrants for other facilities otherwise.'),
+        fixed('The AI no longer builds scout stations or construction halls whose bonus is already full.'),
+      ],
+    },
+    '0.37.0': {
+      title: 'A market of player offers',
+      items: [
+        added('The market is new: instead of trading with the system, you now trade with the other empires. Place buy or sell offers at your own price, or accept waiting offers – completely or in part.'),
+        added('In the form you enter the amount and your maximum or minimum price. You trade at once with the cheapest sellers or the highest bidders; the rest can become your own offer. "Take" in the offer list fills the form.'),
+        added('The offer list groups equal prices and shows how many offers there are – without names. Under "My offers" you withdraw your own offers.'),
+        changed('Prices are allowed within ±50% of the average price of recent trades. Only whoever accepts an offer pays the 2% fee. The goods of an offer are reserved right away; offers expire after 20,160 ticks.'),
+        changed('The AI trades through offers as well and builds more titanium mines. Running games are kept; the market starts empty.'),
+      ],
+    },
+    '0.36.0': {
+      title: 'Chat rooms, direct messages and reports',
+      items: [
+        added('Your own chat rooms: /create makes a room, /join enters one. Rooms are hidden – anyone who knows the name can join. Every room gets its own tab with a counter for unread messages.'),
+        added('Direct messages to other players: click a name or use /msg. Every conversation has its own tab.'),
+        added('Report annoying players to the game masters by clicking their name or with /report. /help lists all commands.'),
+        changed('Blocking now works on all your devices: you no longer see messages from blocked players anywhere, and they cannot send you direct messages. The old block list in the browser is gone.'),
+      ],
+    },
+    '0.35.0': {
+      title: 'A chat with a longer memory',
+      items: [
+        changed('The chat of an online game is now kept for 90 days instead of only the last 100 messages. When you join, you still see the newest messages. If you delete your account, all your messages are removed; the data download contains all of them.'),
+      ],
+    },
+    '0.34.0': {
+      title: 'Restoring the game safely',
+      items: [
+        added('The game server can now reliably restore an earlier backup, for example after a broken save. The state before is backed up automatically, so nothing is lost.'),
+      ],
+    },
+    '0.33.0': {
+      title: 'Tracing attacks and espionage',
+      items: [
+        added('The game admins now see every attack and spy mission of the game with attacker and target, including successful espionage. If you get in touch, they can find out who robbed or sabotaged you. Your own reports still do not name the attacker of successful espionage.'),
+      ],
+    },
+    '0.32.0': {
+      title: 'Ten races',
+      items: [
+        added('Four new races: Sylphs, Chitari, Pyrarchs and Umbrites. The Elonids become the Nyxari.'),
+        added('New bonuses: shorter build and flight times, recycling of destroyed ships, more enemy losses, more loot from theft and higher losses of enemy spies.'),
+        added('More bonuses are already announced: the race selection and the help list them as “planned”.'),
+        changed('All races have new ships with new values and costs: four combat ships and one or two spy ships. Missions use the spy ship with the highest spy attack.'),
+        changed('Fleets now fly 20 ticks each way.'),
+        changed('This needs a new game: old saves cannot be carried over.'),
+      ],
+    },
+    '0.31.0': {
+      title: 'Building takes time',
+      items: [
+        changed('Facilities, ships and new quadrants now all take 20 ticks.'),
+        changed('Bought quadrants arrive only after 20 ticks. You pay right away, and purchases in progress already count towards the price. “Quadrants” and the command center show when they arrive.'),
+      ],
+    },
+    '0.30.0': {
+      title: 'End protection early',
+      items: [
+        added('If you do not want to wait, you can end your newbie protection early in the galaxy and attack and spy right away – but others can then attack you too. This cannot be undone.'),
+      ],
+    },
+    '0.29.0': {
+      title: 'A safer game server',
+      items: [
+        added('The game server now backs up the game and accounts regularly. If something goes wrong, an earlier state can be restored.'),
+        added('The server reports its health for monitoring, so a stuck tick is noticed right away.'),
+      ],
+    },
+    '0.28.0': {
+      title: 'Coming back and feedback',
+      items: [
+        added('"While you were away": after a few ticks away, a summary shows what happened – attacks, espionage, finished orders, rank and points, with links to the reports.'),
+        added('While the game runs in the background, the tab title shows new attacks and spy incidents, for example "(2) Quadrant Reign".'),
+        added('New "Feedback" button: bugs, ideas and balance notes go straight to the developers – from single-player too.'),
+        changed('The history and the market price history now go back up to 1,000 ticks. The value table below the charts is only built when you open it.'),
+      ],
+    },
+    '0.27.0': {
+      title: 'Two new races',
+      items: [
+        added('Korund Clans: miners and fortress builders with +30% titanium, 20% cheaper facilities and +15% defense, but −15% attack.'),
+        added('Lumen Order: scholars with 25% cheaper and 20% faster research and +10% spy defense, but −10% ship capacity.'),
+        added('Both races have four combat ships and one spy ship of their own. AI empires of these races also play on the server.'),
+        changed('A race’s drawbacks are marked as “drawback” in the race selection and in the help.'),
+      ],
+    },
+    '0.26.0': {
+      title: 'Manage your account',
+      items: [
+        added('New “Account” tab: change your password there. All other devices are signed out.'),
+        added('Under “My data” you download everything the server stores about your account.'),
+        added('You can delete your account. The AI then plays on your empire under an AI name, and your chat messages are removed.'),
+        added('Forgot your password? The server operator can reset it and give you a temporary password.'),
+      ],
+    },
+    '0.25.0': {
+      title: 'Queues',
+      items: [
+        added('Facilities, ships, quadrants and research each have a queue with up to 10 entries. “Queue” plans an order ahead.'),
+        added('Queued orders start in order as soon as resources and room allow, and are paid only then. The next research begins as soon as the running one is done.'),
+        added('Entries can be moved and removed; the first one shows what it is waiting for.'),
+      ],
+    },
+    '0.24.0': {
+      title: 'Accounts for online games',
+      items: [
+        added('Online games now use an account: a username and password are enough, no e-mail address is stored.'),
+        added('With your account you can continue your empire on any device. The browser remembers your login; “Log out” ends it.'),
+        added('After logging in, you can move an empire without an account into your account once.'),
+      ],
+    },
+    '0.23.0': {
+      title: 'Admin: change log and additions',
+      items: [
+        added('The admin view shows a change log: who changed what in which empire and when, with the old and new value. An empire’s editor lists only its own changes.'),
+        added('Fields in the admin editor also accept +1000 or -50. The server calculates with the value at the time of saving; a preview shows the result.'),
+      ],
+    },
+    '0.22.0': {
+      title: 'Admin view for online games',
+      items: [
+        added('New “Admin” tab for the game admin of an online game: every empire with its points, resources, quadrants and ships at a glance.'),
+        added('The game admin can set the credits, titanium, quadrants, facilities and ships of an empire. The server decides who is admin; everyone else does not see the tab.'),
+        added('If the game admin changes your empire, it appears in your events.'),
+      ],
+    },
+    '0.21.0': {
+      title: 'Links to reports and news',
+      items: [
+        added('Every report has its own address (#reports/…): expanding it sets the address, the back button collapses it again, and reloading keeps the report open.'),
+        added('In the command center, battles and espionage under “Recent events” lead straight to the report.'),
+        added('Every version in the news has a link (#news/…). After an update, “Reload now” shows right away what is new.'),
+        fixed('On phones the game now starts at the top of the page instead of at the height of the start button.'),
+        fixed('On narrow phones with wide fonts the server field on the start screen is no longer wider than the screen.'),
+      ],
+    },
+    '0.20.0': {
+      title: 'Addresses for every view',
+      items: [
+        added('Every tab has its own address (for example #market, #galaxy). Bookmarks and links open it directly, and reloading keeps you in the same tab.'),
+        added('The browser back button returns to the previous tab.'),
+        added('Help topics have their own addresses such as #help/combat. Without a running game the linked tab opens once you start.'),
+        changed('“Back to the game” in the guide returns to the tab you were on before.'),
+      ],
+    },
+    '0.19.0': {
+      title: 'Chat and build progress',
+      items: [
+        added('Online games have a chat: in the “Chat” tab you write to every player in the game. After joining you see the latest messages.'),
+        added('A counter on the tab shows unread messages. “Block” hides an empire in your browser and can be undone.'),
+        added('Quadrants, Shipyard & Fleet and Research show what is being built or researched, with the remaining time and a progress bar. Online games also show the expected finishing time.'),
+      ],
+    },
+    '0.18.0': {
+      title: 'Races in detail, labels in the news',
+      items: [
+        added('Help and the guide show every race’s bonuses and all of its ships with attack, defense, cost and build time.'),
+        added('Every point in the news shows whether something was added, changed or fixed – older versions included.'),
+      ],
+    },
+    '0.17.0': {
+      title: 'How to play, in the game',
+      items: [
+        added('A guide with screenshots that walks through every view. Open it with “How to play” on the start screen or at the top of the Help tab.'),
+        added('The guide appears in the language you chose. Your game keeps running while you read, and “Back to the game” returns you to the same tab.'),
+      ],
+    },
+    '0.16.0': {
+      title: 'Notice about new versions',
+      items: [
+        added('If a new version comes out while the game is open, a notice at the top of the page offers a link to reload. Your game is kept.'),
+        added('“Later” hides the notice until the next new version.'),
+      ],
+    },
+    '0.15.0': {
+      title: 'Right of revenge',
+      items: [
+        added('If you are attacked, you may attack and spy on the attacker for 48 ticks even outside the score corridor, even if it has grown much larger since.'),
+        added('Your first counter-attack uses up the right. The galaxy marks targets you may take revenge on, and the combat report says how long the right lasts.'),
+      ],
+    },
+    '0.14.0': {
+      title: 'History of your empire',
+      items: [
+        added('The command center shows how your empire developed over the last 100 ticks: points, rank, quadrants, credits and titanium.'),
+        added('Pick the metric with the buttons. Point at or tap the chart for the value of a tick, or open the values as a table.'),
+      ],
+    },
+    '0.13.0': {
+      title: 'Empires as a treemap',
+      items: [
+        added('The ranking shows all empires as tiles: the more points, the bigger the tile. The colour stands for the race.'),
+        added('Your empire is outlined. Point at or tap a tile to see its rank, race and share of points.'),
+      ],
+    },
+    '0.12.0': {
+      title: 'Price chart',
+      items: [
+        added('The market shows the price history of the last 100 ticks as a chart, with the base price for comparison.'),
+        added('Point at or tap the chart to see the price of a tick. All values are also available as a table.'),
+      ],
+    },
+    '0.11.0': {
+      title: 'News',
+      items: [
+        added('This tab: it lists what has changed in the game. A “new” on the tab marks unread entries.'),
+      ],
+    },
+    '0.10.0': {
+      title: 'Market',
+      items: [
+        added('“Market” tab: buy and sell titanium for credits.'),
+        added('All empires share one price. Buying raises it, selling lowers it, and every tick it moves a little back towards the base price.'),
+        changed('The AI trades too when it is short of titanium or has far too much.'),
+      ],
+    },
+    '0.9.0': {
+      title: 'Missions, tutorial and help',
+      items: [
+        added('A chain of missions with rewards. The first eight guide you through the game as a tutorial.'),
+        added('“Help” tab with all the rules and a search.'),
+        added('Players joining a running online game get starting capital and longer newbie protection.'),
+      ],
+    },
+    '0.8.0': {
+      title: 'Research tree',
+      items: [
+        added('New research: cloaking fields, defense grid, hyperdrive and colonial administration.'),
+        changed('Research in three tiers with prerequisites and maximum levels.'),
+        changed('Race names in the galaxy and ranking shown in their faction colour.'),
+      ],
+    },
+    '0.7.0': {
+      title: 'Stronger AI, longer build times',
+      items: [
+        changed('The AI grows faster and researches more purposefully.'),
+        changed('Building, ship and research times are twice as long.'),
+        changed('The shipyard lists combat and spy ships separately.'),
+      ],
+    },
+    '0.6.0': {
+      title: 'Ranking, “Max” and smartphones',
+      items: [
+        added('“Ranking” tab with all empires by score.'),
+        added('“Max” picks the largest possible amount when building or annexing.'),
+        changed('The galaxy shows the targets you can attack right now first.'),
+        changed('The game is easy to play on a smartphone.'),
+        changed('Online games are better protected against abuse.'),
+      ],
+    },
+    '0.5.0': {
+      title: 'Languages and themes',
+      items: [
+        added('The game is available in German and English.'),
+        added('Four colour themes to choose from.'),
+        changed('The game is now called Quadrant Reign.'),
+      ],
+    },
+    '0.4.0': {
+      title: 'Play online',
+      items: [
+        added('Online games with other players on a shared server.'),
+        added('After reloading the page you continue right in your game.'),
+      ],
+    },
+    '0.3.0': {
+      title: 'The interface',
+      items: [
+        added('All views to play: command center, quadrants, shipyard, research, galaxy and reports.'),
+        added('Auto-tick, and the game is saved in the browser.'),
+      ],
+    },
+    '0.2.0': {
+      title: 'Combat, espionage and AI',
+      items: [
+        added('Send fleets to attack and conquer quadrants.'),
+        added('Recon, theft and sabotage through espionage.'),
+        added('AI opponents with their own strategy per race, and protection rules for weaker empires.'),
+      ],
+    },
+    '0.1.0': {
+      title: 'The beginning',
+      items: [
+        added('Four races, facilities, ships and research – the foundation of the game.'),
+      ],
+    },
+  },
+};

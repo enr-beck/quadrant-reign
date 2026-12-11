@@ -5,7 +5,7 @@ import { Num } from './ui';
 
 /**
  * Eigene Strich-Icons (0.63.3, Backlog „Icons statt Textwüste“, Prio 1): 24er-Raster, Strichfarbe `currentColor`,
- * damit sie in jedem Theme die Textfarbe übernehmen. Keine Texte hier: Namen kommen aus de.ts/en.ts.
+ * damit sie in jedem Theme die Textfarbe übernehmen. Keine Texte hier: Namen kommen aus den Sprachdateien (i18n/de, i18n/en).
  */
 const PATHS = {
   credits: ['M5 6.5c0-1.4 3.1-2.5 7-2.5s7 1.1 7 2.5S15.9 9 12 9 5 7.9 5 6.5z', 'M5 6.5v5.5c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6.5', 'M5 12v5.5C5 18.9 8.1 20 12 20s7-1.1 7-2.5V12'],

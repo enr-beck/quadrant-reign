@@ -1,6 +1,6 @@
 /**
  * Zusammengesetzte Anzeigetexte (Ereignisse, Gründe, Boni) in der gewählten Sprache.
- * Reine Darstellung – keine Spielregeln. Die einzelnen Texte liegen in i18n/de.ts und i18n/en.ts.
+ * Reine Darstellung – keine Spielregeln. Die einzelnen Texte liegen in i18n/de/ und i18n/en/ (zusammengesetzt in de.ts und en.ts).
  */
 import {
   getRaceShipStats,

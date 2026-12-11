@@ -40,7 +40,7 @@ Bevor du die Datei schreibst, kläre mit dem User Ziel, Scope und offene Entsche
 - [ ] game-core: <Regel/Aktion> (+ `validateAction`, Werte in `constants.ts`)
 - [ ] Unit-Tests: <Fälle>
 - [ ] Server/Protokoll: <falls nötig>
-- [ ] Web: <Ansicht>, Texte in `de.ts`/`en.ts`
+- [ ] Web: <Ansicht>, Texte in `i18n/de/…`/`en/…`
 - [ ] Hilfe und `docs/gameplay*.md` (`npm run docs` bei Rassen/Schiffen)
 - [ ] Browser-Test Desktop und Smartphone (`mobile.spec.ts`), Screenshots prüfen
 - [ ] Version 0.NN.0 bzw. offene Version 0.XX.0, CHANGELOG, Neuigkeiten (`/release`)
