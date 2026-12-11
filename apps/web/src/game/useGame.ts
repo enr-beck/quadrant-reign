@@ -130,6 +130,8 @@ export interface AdminApi {
 export interface ChatApi {
   /** alle sichtbaren Kanäle, älteste zuerst */
   messages: ChatMessage[];
+  /** zählt jeden nachgeladenen Verlauf (CHAT_HISTORY): Solche Nachrichten sind keine neuen Hinweise wert */
+  historySeq: number;
   rooms: ChatRoomInfo[];
   blocked: ChatBlockedEmpire[];
   /** ungelesene Nachrichten anderer je Kanal */

@@ -150,6 +150,8 @@ export interface OnlineState {
   retries: number;
   /** Chat der Partie (alle sichtbaren Kanäle), älteste zuerst */
   chat: ChatMessage[];
+  /** zählt jeden vom Server geschickten Verlauf hoch (Hinweise behandeln ihn als schon bekannt) */
+  chatHistorySeq: number;
   /** eigene Chaträume */
   chatRooms: ChatRoomInfo[];
   /** von mir blockierte Imperien (auf dem Server gespeichert) */
@@ -253,6 +255,7 @@ export const INITIAL_ONLINE_STATE: OnlineState = {
   notice: null,
   retries: 0,
   chat: [],
+  chatHistorySeq: 0,
   chatRooms: [],
   chatBlocked: [],
   chatResult: null,
@@ -361,6 +364,7 @@ export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineSta
           return {
             ...state,
             chat: mergeChat(state.chat, msg.messages, msg.channel === undefined ? { kind: 'all' } : { kind: 'channel', channel: msg.channel }),
+            chatHistorySeq: state.chatHistorySeq + 1,
           };
         case 'CHAT_MESSAGE':
           return { ...state, chat: mergeChat(state.chat, [msg.message], { kind: 'append' }) };

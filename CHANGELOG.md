@@ -4,6 +4,11 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.67.1] - 2026-12-11
+
+### Fixed
+- **Old chat messages notified as new after rejoining.** The server sends `WELCOME` (with the view) and then `CHAT_HISTORY`. When the history arrived in a later render than the view (common over real network latency), `useNotifications` had already set its chat baseline from the still-empty message list and reported the whole history as new direct messages ("12 new messages …"). `OnlineState.chatHistorySeq` (exposed as `ChatApi.historySeq`) now counts every received `CHAT_HISTORY`. When it changes, the hook takes its chat baseline from a new per-match marker in `localStorage` (`quadrant-reign.chatNotified`, key as `awayGameKey`, see `chatNotified.ts`) holding the highest message ID already handled, so only messages that arrived since the last visit are notified (e.g. a direct message received while offline). Without a stored marker, or with one beyond the history (new match on the server), the whole history counts as known. Live `CHAT_MESSAGE`s still notify as before. Covered by unit tests (reducer, marker storage, `chatBaselineAfterHistory`) and an e2e test that delays `CHAT_HISTORY` via `routeWebSocket` and checks reload without toast, live DM toast, and DM-while-offline toast.
+
 ## [0.67.0] - 2026-12-11
 
 ### Added

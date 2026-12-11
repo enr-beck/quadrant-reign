@@ -71,6 +71,7 @@ const NO_REPORTS: AdminApi['chatReports'] = { entries: [], open: 0, markDone: ()
 function chatApi(messages: ChatMessage[] = [], extra: Partial<ChatApi> = {}): ChatApi {
   return {
     messages,
+    historySeq: 0,
     rooms: [],
     blocked: [],
     unread: {},

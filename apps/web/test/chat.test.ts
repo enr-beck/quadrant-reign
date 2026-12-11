@@ -14,6 +14,7 @@ import {
   unreadByChannel,
 } from '../src/game/chat';
 import { parseChatInput, resolvePlayer, type ChatPlayer } from '../src/game/chatCommands';
+import { CHAT_NOTIFIED_KEY, chatBaselineAfterHistory, loadChatNotified, saveChatNotified } from '../src/game/chatNotified';
 import { INITIAL_ONLINE_STATE, onlineReducer, type OnlineState } from '../src/game/online';
 import type { StorageLike } from '../src/game/persistence';
 
@@ -32,6 +33,36 @@ const msg = (id: number, empireId = 'empire-02', channel = 'general', text = `Na
   sentAt: id,
 });
 const ids = (messages: ChatMessage[]) => messages.map((m) => m.id);
+
+describe('Hinweis-Marke des Chats (0.67.1)', () => {
+  it('speichert je Partie, ignoriert Ungültiges', () => {
+    const storage = memoryStorage();
+    expect(loadChatNotified(storage, 'online|ws://a|empire-01')).toBeNull();
+    saveChatNotified(storage, 'online|ws://a|empire-01', 12);
+    saveChatNotified(storage, 'online|ws://b|empire-01', 3);
+    saveChatNotified(storage, '__proto__', 5);
+    expect(loadChatNotified(storage, 'online|ws://a|empire-01')).toBe(12);
+    expect(loadChatNotified(storage, 'online|ws://b|empire-01')).toBe(3);
+    expect(loadChatNotified(storage, '__proto__')).toBe(5);
+    storage.setItem(CHAT_NOTIFIED_KEY, '{"x": "7", "y": 1.5, "z": 4}');
+    expect([loadChatNotified(storage, 'x'), loadChatNotified(storage, 'y'), loadChatNotified(storage, 'z')]).toEqual([null, null, 4]);
+    storage.setItem(CHAT_NOTIFIED_KEY, 'kaputt');
+    expect(loadChatNotified(storage, 'z')).toBeNull();
+  });
+
+  it('Verlauf: nur Nachrichten nach der Marke sind neu; ohne Marke oder bei neuer Partie keine', () => {
+    const history = [msg(3), msg(5, 'empire-02', DM), msg(8, 'empire-02', DM)];
+    // während der Abwesenheit kam Nachricht 8 dazu
+    expect(chatBaselineAfterHistory(history, 5)).toBe(5);
+    // alles schon bekannt
+    expect(chatBaselineAfterHistory(history, 8)).toBe(8);
+    // erster Besuch in diesem Browser: der ganze Verlauf gilt als bekannt
+    expect(chatBaselineAfterHistory(history, null)).toBe(8);
+    // neue Partie auf dem Server, Nummern beginnen von vorn
+    expect(chatBaselineAfterHistory(history, 40)).toBe(8);
+    expect(chatBaselineAfterHistory([], null)).toBe(0);
+  });
+});
 
 describe('Chat im Browser', () => {
   it('Verlauf: alles ersetzen, einen Kanal ersetzen oder anhängen – ohne Doppelte', () => {
@@ -120,8 +151,11 @@ describe('Chat im Browser', () => {
     const joined: OnlineState = { ...INITIAL_ONLINE_STATE, phase: 'joined' };
     const on = (s: OnlineState, message: ServerMessage) => onlineReducer(s, { type: 'message', message, receivedAt: 0 });
     let s = on(joined, { type: 'CHAT_HISTORY', messages: [msg(1), msg(2, 'empire-02', 'room:handel')] });
+    expect(s.chatHistorySeq).toBe(1);
     s = on(s, { type: 'CHAT_MESSAGE', message: msg(3) });
     expect(ids(s.chat)).toEqual([1, 2, 3]);
+    // Nur nachgeladene Verläufe zählen (Hinweise behandeln sie als bekannt), einzelne neue Nachrichten nicht
+    expect(s.chatHistorySeq).toBe(1);
     // Verlauf eines Raums ersetzt nur diesen
     s = on(s, { type: 'CHAT_HISTORY', channel: 'room:handel', messages: [msg(4, 'empire-02', 'room:handel')] });
     expect(ids(s.chat)).toEqual([1, 3, 4]);
@@ -134,6 +168,7 @@ describe('Chat im Browser', () => {
     // Wiederverbinden: der Verlauf des Servers ersetzt den bisherigen
     s = on(s, { type: 'CHAT_HISTORY', messages: [msg(3), msg(5)] });
     expect(ids(s.chat)).toEqual([3, 5]);
+    expect(s.chatHistorySeq).toBe(3);
     // Chat-Fehler im Spiel: Fehler für den Chat, kein Hinweis in der Statusleiste, keine Trennung
     s = on(s, { type: 'ERROR', code: 'DM_REFUSED' });
     expect(s).toMatchObject({ phase: 'joined', notice: null, chatSendError: { code: 'DM_REFUSED' } });

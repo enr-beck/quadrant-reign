@@ -1444,6 +1444,10 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.67.1': {
+        title: 'No more old messages shown as new',
+        items: [fixed('When you rejoin a match, the "new messages" notice no longer reports the chat history you already know, only messages that are actually new, including those that arrived while you were away.')],
+      },
       '0.67.0': {
         title: 'Empire emblems',
         items: [

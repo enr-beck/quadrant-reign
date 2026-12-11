@@ -218,9 +218,50 @@ test('Online: Chat zwischen zwei Spielern, ungelesen, Verlauf nach Neuladen', as
   await alpha.getByLabel('Nachricht', { exact: true }).press('Enter');
   await expect(betaLog.getByRole('listitem').last()).toContainText('Auf in den Kampf 🚀⚔️');
 
-  // Neuladen: Verlauf kommt vom Server
+  // Direktnachricht, während Beta den Chat offen hat: kein Hinweis nötig
+  await alpha.getByLabel('Nachricht', { exact: true }).fill('/msg Nachtwache Schon bekannt');
+  await alpha.getByLabel('Nachricht', { exact: true }).press('Enter');
+  await expect(beta.getByRole('tab', { name: /^@Funkturm/ }).locator('.badge')).toHaveText('1');
+
+  // Neuladen: Verlauf kommt vom Server, ohne ihn als neue Nachrichten zu melden (0.67.1)
+  const chatToast = beta.getByRole('status', { name: 'Hinweise' }).locator('.toast', { hasText: 'Zum Chat' });
+  await openTab(beta, 'Kommandozentrale');
+  // Über das Internet kommt der Verlauf oft spürbar nach der Sicht: hier künstlich verzögert
+  let historyDelivered = false;
+  await beta.routeWebSocket(/:8788/, (ws) => {
+    const server = ws.connectToServer();
+    server.onMessage((data) => {
+      if (typeof data === 'string' && data.includes('"CHAT_HISTORY"')) {
+        setTimeout(() => {
+          ws.send(data);
+          historyDelivered = true;
+        }, 300);
+      } else ws.send(data);
+    });
+  });
   await beta.reload();
   await expect(beta.getByText('● online')).toBeVisible();
+  await expect.poll(() => historyDelivered).toBe(true);
+  await beta.waitForTimeout(300);
+  await expect(chatToast).toHaveCount(0);
+  // Eine wirklich neue Direktnachricht meldet sich weiterhin
+  await alpha.getByLabel('Nachricht', { exact: true }).fill('/msg Nachtwache Wirklich neu');
+  await alpha.getByLabel('Nachricht', { exact: true }).press('Enter');
+  await expect(chatToast).toContainText('Wirklich neu');
+  // Während Beta weg ist, kommt eine Direktnachricht: Nach der Rückkehr meldet sich genau diese
+  await beta.goto('about:blank');
+  // Alpha hat sein Chat-Kontingent (4 kurz hintereinander, dann 1 je 5 s) aufgebraucht
+  await alpha.waitForTimeout(5_000);
+  await alpha.getByLabel('Nachricht', { exact: true }).fill('/msg Nachtwache Waehrend du weg warst');
+  await alpha.getByLabel('Nachricht', { exact: true }).press('Enter');
+  await alpha.getByRole('tab', { name: /^@Nachtwache/ }).click();
+  await expect(alpha.getByRole('log', { name: 'Chatnachrichten' })).toContainText('Waehrend du weg warst');
+  historyDelivered = false;
+  await beta.goto('/');
+  await expect(beta.getByText('● online')).toBeVisible();
+  await expect.poll(() => historyDelivered).toBe(true);
+  await expect(chatToast).toContainText('Funkturm: Waehrend du weg warst');
+  await expect(chatToast).not.toContainText('neue Nachrichten');
   await openTab(beta, 'Chat');
   await expect(beta.getByRole('log', { name: 'Chatnachrichten' })).toContainText('Hallo <b>Nachtwache</b>!');
 });

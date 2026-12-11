@@ -468,11 +468,12 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
     ],
   );
 
-  const { chat: chatMessages, chatRooms, chatBlocked, chatResult, chatSendError, playerId: chatSelf } = state;
+  const { chat: chatMessages, chatHistorySeq, chatRooms, chatBlocked, chatResult, chatSendError, playerId: chatSelf } = state;
   const chat = useMemo<ChatApi>(() => {
     const unread = chatSelf ? unreadByChannel(chatMessages, chatPrefs, chatSelf) : {};
     return {
       messages: chatMessages,
+      historySeq: chatHistorySeq,
       rooms: chatRooms,
       blocked: chatBlocked,
       unread,
@@ -485,7 +486,7 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
       report: (empireId, reason) => sendChatRequest((requestId) => ({ type: 'CHAT_REPORT', requestId, empireId, reason })),
       markSeen: (channel) => updateChatPrefs((p) => markChannelSeen(p, channel, chatMessages)),
     };
-  }, [chatMessages, chatRooms, chatBlocked, chatResult, chatSendError, chatPrefs, chatSelf, sendChat, sendChatRequest, updateChatPrefs]);
+  }, [chatMessages, chatHistorySeq, chatRooms, chatBlocked, chatResult, chatSendError, chatPrefs, chatSelf, sendChat, sendChatRequest, updateChatPrefs]);
 
   const live = state.phase === 'joined' || state.phase === 'reconnecting';
   const game = useMemo<GameApi | null>(

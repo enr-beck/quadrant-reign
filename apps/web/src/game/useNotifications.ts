@@ -1,14 +1,16 @@
 /**
  * Hinweise zu neuen Ereignissen (0.57.1): vergleicht die Spielersicht mit dem zuletzt gesehenen Stand, fasst neue
  * Ereignisse und Direktnachrichten je Art zusammen, zeigt sie als Toast und spielt den passenden Ton.
- * Beim Laden einer Partie gilt alles Vorhandene als gesehen – Vergangenes zeigt die Rückkehr-Zusammenfassung.
+ * Beim Laden einer Partie gelten Ereignisse als gesehen – Vergangenes zeigt die Rückkehr-Zusammenfassung. Vom Chat
+ * meldet ein nachgeladener Verlauf nur Nachrichten nach der gespeicherten Marke (chatNotified.ts).
  */
 import type { PlayerView } from '@quadrant-reign/game-core';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { awayGameKey } from './away';
+import { chatBaselineAfterHistory, loadChatNotified, saveChatNotified } from './chatNotified';
 import { collectNotifications, soundFor, type NotificationGroup, type NotificationSettings } from './notifications';
 import { playTone } from './sound';
-import type { GameApi } from './useGame';
+import { browserStorage, type GameApi } from './useGame';
 
 export interface Toast extends NotificationGroup {
   id: number;
@@ -33,7 +35,7 @@ export function useNotifications(
   onBatch?: (groups: NotificationGroup[], view: PlayerView) => void,
 ) {
   const [toasts, setToasts] = useState<Toast[]>([]);
-  const seen = useRef<{ key: string; eventId: number; chatId: number } | null>(null);
+  const seen = useRef<{ key: string; eventId: number; chatId: number; historySeq: number } | null>(null);
   const nextId = useRef(1);
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
@@ -42,6 +44,7 @@ export function useNotifications(
 
   const view = game?.view ?? null;
   const messages = game?.online?.chat.messages;
+  const historySeq = game?.online?.chat.historySeq ?? 0;
   const key = game && view ? awayGameKey(game.online, view.playerId) : null;
 
   useEffect(() => {
@@ -50,14 +53,27 @@ export function useNotifications(
       return;
     }
     const latestEvent = view.events.reduce((max, e) => Math.max(max, e.id), 0);
-    const latestChat = (messages ?? []).reduce((max, msg) => Math.max(max, msg.id), 0);
+    const chat = messages ?? [];
+    const latestChat = chat.reduce((max, msg) => Math.max(max, msg.id), 0);
     const last = seen.current;
-    seen.current = { key, eventId: latestEvent, chatId: latestChat };
-    if (!last || last.key !== key) return;
+    const sameGame = last !== null && last.key === key;
+    const storage = browserStorage();
+    // Ab welcher Nachricht es Hinweise gibt: Vor dem ersten Verlauf (bzw. im Einzelspiel) gibt es keinen Chat.
+    // Ein nachgeladener Verlauf (Beitritt, Wiederverbinden; kommt oft erst nach der Sicht) meldet nur, was seit der
+    // gespeicherten Marke dazukam, z. B. Direktnachrichten während der Abwesenheit – nicht den bekannten Verlauf.
+    const chatFrom =
+      historySeq === 0
+        ? latestChat
+        : sameGame && historySeq === last.historySeq
+          ? last.chatId
+          : chatBaselineAfterHistory(chat, storage ? loadChatNotified(storage, key) : null);
+    seen.current = { key, eventId: latestEvent, chatId: latestChat, historySeq };
+    if (historySeq > 0 && storage) saveChatNotified(storage, key, latestChat);
 
-    const events = view.events.filter((e) => e.id > last.eventId);
+    // Ereignisse beim Laden einer Partie zeigt die Rückkehr-Zusammenfassung
+    const events = sameGame ? view.events.filter((e) => e.id > last.eventId) : [];
     // Im offenen Chat sieht man neue Nachrichten ohnehin
-    const fresh = chatOpen ? [] : (messages ?? []).filter((msg) => msg.id > last.chatId);
+    const fresh = chatOpen ? [] : chat.filter((msg) => msg.id > chatFrom);
     if (events.length === 0 && fresh.length === 0) return;
     const s = settingsRef.current;
     const groups = collectNotifications(events, fresh, view.playerId, s);
@@ -66,7 +82,7 @@ export function useNotifications(
     if (tone) playTone(tone, s.volume);
     const shown = groups.filter((g) => s.kinds[g.kind].text).map((g) => ({ ...g, id: nextId.current++, shownAt: Date.now() }));
     if (shown.length > 0) setToasts((list) => [...list, ...shown].slice(-MAX_TOASTS));
-  }, [view, messages, key, chatOpen]);
+  }, [view, messages, historySeq, key, chatOpen]);
 
   const dismiss = useCallback((id: number) => setToasts((list) => list.filter((t) => t.id !== id)), []);
 

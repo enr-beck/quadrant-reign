@@ -1490,6 +1490,10 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.67.1': {
+        title: 'Keine alten Nachrichten mehr als neu',
+        items: [fixed('Wenn du einer Partie erneut beitrittst, meldet der Hinweis „neue Nachrichten“ nicht mehr den schon bekannten Chatverlauf, sondern nur wirklich neue Nachrichten – auch solche, die kamen, während du weg warst.')],
+      },
       '0.67.0': {
         title: 'Imperiums-Wappen',
         items: [
