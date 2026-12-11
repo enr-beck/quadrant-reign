@@ -15,7 +15,7 @@ function game(attackerRace: RaceId, spyActions: number): GameState {
   return updateEmpire(s, B, (e) => ({ ...e, ships: { terranEscortFrigate: 10 }, spyActions }));
 }
 
-describe('Umbriten vernichten Spionageaktionen (Phase 82)', () => {
+describe('Umbriten vernichten Spionageaktionen (Phase 83)', () => {
   it('nur die Umbriten haben den Bonus, mit 50 %', () => {
     expect(RACES.umbrite.modifiers.enemySpyActionsDestroyed).toBe(0.5);
     for (const race of Object.keys(RACES) as RaceId[]) {

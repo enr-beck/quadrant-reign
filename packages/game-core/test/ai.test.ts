@@ -7,6 +7,7 @@ import {
   aiBuildShips,
   aiDocksNeeded,
   aiFleetReadyForAnnex,
+  aiExpansionRush,
   aiSpy,
   chooseSpyTarget,
   aiEstimatedDefense,
@@ -28,6 +29,10 @@ import {
   CONSTRUCTION_HALL_DISCOUNT_PER_PERCENT,
   AI_ANNEX_MAX_GROWTH_PER_TURN,
   AI_ANNEX_MIN_FLEET_SHARE,
+  AI_RUSH_ANNEX_FREE_SHARE,
+  AI_RUSH_ANNEX_MAX_GROWTH_PER_TURN,
+  AI_RUSH_ANNEX_MIN_FLEET_SHARE,
+  AI_RUSH_MAX_RIVAL_SCORE_RATIO,
   AI_PROFILES,
   AI_INTEL_MAX_AGE_TICKS,
   AI_SPY_TARGET_COOLDOWN_TICKS,
@@ -52,6 +57,7 @@ import { applyAction } from '../src/actions';
 import { getFleetAttackPower } from '../src/combat';
 import { getResearchCost, getResearchDuration, isResearchAvailable } from '../src/research';
 import { updateEmpire } from '../src/state';
+import { getEmpireScore } from '../src/protection';
 import { advanceTick } from '../src/tick';
 import type { AiProfile, BuildingId, Empire, GameState, ResearchId } from '../src/types';
 import { makeEmpire, testGame, withKnownIntel } from './helpers';
@@ -249,19 +255,53 @@ describe('KI-Einzelentscheidungen', () => {
     const free = Math.ceil(STARTING_QUADRANTS * AI_ANNEX_FREE_SHARE);
     const s = withFree(free);
     expect(getFreeQuadrants(s.empires[P]!)).toBe(free);
-    expect(aiAnnex(s, P, profile)).toBe(s);
+    expect(aiAnnex(s, P, profile, false)).toBe(s);
   });
 
   it('aiAnnex annektiert schon vor dem letzten freien Quadranten, höchstens um den Wachstumsdeckel', () => {
     const s = withFree(1);
-    const after = getPendingQuadrants(aiAnnex(s, P, profile).empires[P]!);
+    const after = getPendingQuadrants(aiAnnex(s, P, profile, false).empires[P]!);
     expect(after).toBe(Math.floor(STARTING_QUADRANTS * AI_ANNEX_MAX_GROWTH_PER_TURN));
+  });
+
+  it('aiAnnex im Expansionsschub: kauft früher, wächst schneller und braucht weniger Flotte (Phase 82)', () => {
+    // genug frei für den Normalfall, aber nicht für den Schub
+    const free = Math.ceil(STARTING_QUADRANTS * AI_ANNEX_FREE_SHARE);
+    expect(free).toBeLessThan(STARTING_QUADRANTS * AI_RUSH_ANNEX_FREE_SHARE);
+    const s = withFree(free);
+    expect(aiAnnex(s, P, profile, false)).toBe(s);
+    const pending = getPendingQuadrants(aiAnnex(s, P, profile, true).empires[P]!);
+    expect(pending).toBe(Math.floor(STARTING_QUADRANTS * AI_RUSH_ANNEX_MAX_GROWTH_PER_TURN));
+
+    // Flotte zwischen Schub- und Normalanteil des Flottenziels
+    const e = withFree(1, 10_000_000, 0).empires[P]!;
+    const target = e.quadrants * profile.fleetPowerPerQuadrant;
+    let n = 1;
+    while (getFleetAttackPower(e, { terranBattlecruiser: n }) < target * AI_RUSH_ANNEX_MIN_FLEET_SHARE) n++;
+    const mid = { ...e, ships: { terranBattlecruiser: n } };
+    expect(aiFleetReadyForAnnex(mid, profile, AI_RUSH_ANNEX_MIN_FLEET_SHARE)).toBe(true);
+    expect(aiFleetReadyForAnnex(mid, profile, AI_ANNEX_MIN_FLEET_SHARE)).toBe(false);
+  });
+
+  it('aiExpansionRush: nur solange angriffsberechtigte Gegner bei Punkten je Quadrant schwach wirken (Phase 82)', () => {
+    const O = 'empire-02';
+    const base = testGame({ players: ['terran:ai', 'terran'], protectionOver: true });
+    expect(aiExpansionRush(base, P)).toBe(true); // gleich stark
+    const armed = (ships: number) => updateEmpire(base, O, (e) => ({ ...e, ships: { ...e.ships, terranBattlecruiser: ships } }));
+    const ratio = (s: GameState) => getEmpireScore(s.empires[O]!) / s.empires[O]!.quadrants / (getEmpireScore(s.empires[P]!) / s.empires[P]!.quadrants);
+    let ships = 1;
+    while (ratio(armed(ships)) <= AI_RUSH_MAX_RIVAL_SCORE_RATIO) ships *= 2;
+    const strong = armed(ships);
+    expect(aiExpansionRush(strong, P)).toBe(false);
+    // im Anfängerschutz darf der Gegner nicht angreifen: dann zählt er nicht
+    const protectedRival = { ...strong, tick: 0 };
+    expect(aiExpansionRush(protectedRival, P)).toBe(true);
   });
 
   it('aiAnnex kauft nicht weiter, solange ein laufender Kauf genug Platz bringt', () => {
     let s = withFree(1, 10_000_000);
     for (let turn = 0; turn < 20; turn++) {
-      const next = aiAnnex(s, P, profile);
+      const next = aiAnnex(s, P, profile, false);
       if (next === s) break;
       s = next;
     }
@@ -270,7 +310,7 @@ describe('KI-Einzelentscheidungen', () => {
     expect(pending).toBeGreaterThan(0);
     expect(e.quadrants).toBe(STARTING_QUADRANTS);
     expect(getFreeQuadrants(e) + pending).toBeGreaterThanOrEqual((e.quadrants + pending) * AI_ANNEX_FREE_SHARE);
-    expect(aiAnnex(s, P, profile)).toBe(s);
+    expect(aiAnnex(s, P, profile, false)).toBe(s);
   });
 
   it('aiAnnex gibt höchstens annexBudgetShare der verfügbaren Credits aus', () => {

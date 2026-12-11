@@ -221,7 +221,7 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-41-kampfbericht-hangars.png`, fullPage: true });
     });
 
-    test('Getarnter Angriff: Bericht des Verteidigers ohne Angreifer passt auf den Bildschirm (Phase 82)', async ({ page }) => {
+    test('Getarnter Angriff: Bericht des Verteidigers ohne Angreifer passt auf den Bildschirm (Phase 83)', async ({ page }) => {
       await loadSession(page, cloakedAttackSession().session);
       await openTab(page, 'Berichte', 'tap');
       await page.getByRole('button', { name: 'Kampf', exact: true }).tap();

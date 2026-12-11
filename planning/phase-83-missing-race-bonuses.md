@@ -1,6 +1,6 @@
-# Phase 82: Fehlende Rassenboni
+# Phase 83: Fehlende Rassenboni
 
-> Übersicht: [plan.md](plan.md) · Stand: 🚧 umgesetzt, wartet auf Review und Version (Version offen: 0.76.0 ist noch offen (Phase 81 Größenkorridor), Entscheidung beim Versionswechsel) (User, 2026-12-11: „implementiere die verbleibenden fehlenden Rassenboni“; Rest aus [Phase 32](phase-32-races.md))
+> Übersicht: [plan.md](plan.md) · Stand: ✅ abgeschlossen 2026-12-12, Version 0.77.0 (User, 2026-12-11: „implementiere die verbleibenden fehlenden Rassenboni“; Rest aus [Phase 32](phase-32-races.md))
 
 ## Ausgangslage
 Seit Phase 32 standen Boni der Vorlage ohne passende Mechanik als „geplant“ in Rassenwahl, Hilfe und Spielanleitung (`raceGuide.plannedBonuses`): Kollektiv (Schiffsbrut), Lumen (Ausbaustufen, Flottenkommandant), Umbriten (Spionageaktionen vernichten, getarnte Angriffe). Alle übrigen Rassenmodifikatoren wirken bereits.
@@ -14,8 +14,8 @@ Seit Phase 32 standen Boni der Vorlage ohne passende Mechanik als „geplant“ 
 - **Schiffsbrut (Kollektiv, `shipBrood` 0,03):** alle `SHIP_BROOD_INTERVAL_TICKS` = 120 Ticks (1 Std.) kostenlos Sprengdrohnen (`SHIP_BROOD_SHIP`), Anzahl = Quadranten × 3 % abgerundet, höchstens bis zur freien Schiffskapazität. Ereignis `SHIPS_COMPLETED` mit `brood: true`.
 - **Spionageaktionen vernichten (Umbriten, `enemySpyActionsDestroyed` 0,5):** Ein gewonnener Angriff vernichtet 50 % der angesparten ganzen Spionageaktionen des Ziels (kaufmännisch gerundet, Bruchteile bleiben); im Kampfbericht `defenderSpyActionsDestroyed`.
 - **Getarnte Angriffe (Umbriten, `cloakedAttacks` 0,8):** Verteidiger sehen anfliegende Flotten ohnehin nicht, daher heißt „getarnt“: 80 % Chance je Angriff, dass das Ziel den Angreifer nicht erfährt (`attackerId: null` im Bericht des Verteidigers, Bericht `cloaked`) und kein Racherecht bekommt; bei einem Sieg verliert der Angreifer keine Schiffe. Gewürfelt wird nur bei Rassen mit Bonus, der Zufall der übrigen bleibt unverändert.
-- **Protokollversion 36 (zusammen mit Phase 81, 0.76.0):** `CombatReport.attackerId` kann im Bericht des Verteidigers `null` sein (alte Clients würden daran scheitern). Wird 0.76.0 vorher getaggt, auf 37 erhöhen.
-- **Version:** eigene Minor-Version (game-core, Server muss deployt werden), erst nach dem Patch-Release des Users; Nummer beim Versionswechsel nach CLAUDE.md (in die offene Version, falls noch ungetaggt). CHANGELOG/Neuigkeiten/Versionsnummer deshalb noch offen.
+- **Protokollversion 36 → 37:** `CombatReport.attackerId` kann im Bericht des Verteidigers `null` sein (alte Clients würden daran scheitern; 36 war mit 0.76.0 schon veröffentlicht).
+- **Version:** in die offene Version 0.77.0 eingearbeitet, nachdem der User sein Patch-Release 0.76.1 veröffentlicht hatte (Phasennummern 81 und 82 waren inzwischen vergeben).
 
 ## Arbeitspakete
 - [x] Umbriten: Spionageaktionen vernichten (`spyActions.ts`, `combat.ts`), Tests `umbriteSpyActions.test.ts`
@@ -23,7 +23,7 @@ Seit Phase 32 standen Boni der Vorlage ohne passende Mechanik als „geplant“ 
 - [x] Umbriten: getarnte Angriffe (`combat.ts` `settleBattle`/`resolveBattle`, `tick.ts`, `hostility.ts`), Tests `cloakedAttacks.test.ts`
 - [x] Web: Bonustexte (Rassenwahl, Hilfe, Spielanleitung), Kampfbericht (vernichtete Spionageaktionen, Tarnung, unbekannter Angreifer), Ereignistexte; geplante Boni nur noch Lumen
 - [x] `npm run docs`, Unit- und Browser-Tests (Rassenwahl, Startbildschirm mobil, neuer Test „Getarnter Angriff“ mobil)
-- [ ] Version, CHANGELOG, Neuigkeiten (nach dem Patch-Release des Users)
+- [x] Version 0.77.0, CHANGELOG, Neuigkeiten
 - [ ] Optional: Auswirkung per `npm run simulate` messen (v. a. Tarnung ohne Verluste)
 
 ## Statuslog
@@ -32,3 +32,4 @@ Seit Phase 32 standen Boni der Vorlage ohne passende Mechanik als „geplant“ 
 ## Offene Punkte
 - Kampfrechner rechnet weiter ohne Tarnung (erwarteter Wert ohne Glück).
 - Bei einem getarnten, verlorenen Angriff verraten die Verluste im Bericht des Verteidigers die Schiffstypen (und damit die Rasse) des Angreifers.
+- 2026-12-12: master gemergt (Phase 81 Größenkorridor, Phase 82 KI-Expansionsschub), daher Phase 83; in 0.77.0 eingearbeitet, Protokollversion 37.

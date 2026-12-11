@@ -9,6 +9,21 @@ export const news = {
   latest: 'aktuell',
   kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
   entries: {
+    '0.77.0': {
+      title: 'Neue Rassenboni, KI expandiert schneller',
+      items: [
+        added('Tech-Kollektiv: Schiffsbrut. Alle 120 Ticks entstehen kostenlos Sprengdrohnen, so viele wie 3 % deiner Quadranten, solange Platz in der Schiffskapazität ist.'),
+        added('Umbriten: Ein gewonnener Angriff vernichtet die Hälfte der angesparten Spionageaktionen des Ziels.'),
+        added('Umbriten: 80 % ihrer Angriffe sind getarnt. Das Ziel erfährt nicht, wer angegriffen hat, und bekommt kein Racherecht; gewinnen die Umbriten, verlieren sie dabei keine Schiffe. Der Kampfbericht zeigt die Tarnung an.'),
+        changed('KI-Imperien kaufen jetzt deutlich schneller Quadranten, solange die Imperien, die sie angreifen könnten, gemessen an Punkten je Quadrant schwach wirken (höchstens das 1,25-Fache der eigenen). Dann wächst eine KI um bis zu 20 % statt 10 % pro Zug, kauft schon nach, wenn weniger als 40 % statt 20 % ihrer Quadranten frei sind, und braucht dafür nur ein Viertel statt der Hälfte ihrer Zielflotte. Wer stark aufrüstet, bremst die KI-Expansion in seiner Reichweite.'),
+      ],
+    },
+    '0.76.1': {
+      title: 'Galaxie: Flotten und gewähltes Ziel zuerst',
+      items: [
+        changed('Galaxie: Oben stehen jetzt die Flottenbewegungen, danach das gewählte Ziel für Spionage oder Angriff und erst dann die erreichbaren und die nicht erreichbaren Imperien. Das Formular steht damit nicht mehr zwischen den beiden Listen.'),
+      ],
+    },
     '0.76.0': {
       title: 'Größenkorridor nach Raumquadranten',
       items: [

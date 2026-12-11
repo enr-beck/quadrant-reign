@@ -10,6 +10,21 @@ export const news: Messages['news'] = {
   latest: 'current',
   kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
   entries: {
+    '0.77.0': {
+      title: 'New race bonuses, AI expands faster',
+      items: [
+        added('Tech Collective: ship brood. Every 120 ticks free Blast Drones appear, as many as 3 % of your quadrants, as long as there is room in your ship capacity.'),
+        added('Umbrites: a won attack destroys half of the target’s saved spy actions.'),
+        added('Umbrites: 80 % of their attacks are cloaked. The target does not learn who attacked and gets no right of revenge; if the Umbrites win, they lose no ships. The combat report shows the cloak.'),
+        changed('AI empires now buy quadrants much faster as long as the empires that could attack them look weak by score per quadrant (at most 1.25 times their own). Then an AI grows by up to 20 % instead of 10 % per turn, buys more once fewer than 40 % instead of 20 % of its quadrants are free, and only needs a quarter instead of half of its target fleet. Arming up strongly slows down AI expansion within your reach.'),
+      ],
+    },
+    '0.76.1': {
+      title: 'Galaxy: fleets and chosen target first',
+      items: [
+        changed('Galaxy: fleet movements now come first, then the chosen target for espionage or an attack, and only then the reachable and the unreachable empires. The form no longer sits between the two lists.'),
+      ],
+    },
     '0.76.0': {
       title: 'Size corridor by space quadrants',
       items: [

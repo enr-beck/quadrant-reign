@@ -15,7 +15,7 @@ function game(attackerRace: RaceId, seed: number): GameState {
   return updateEmpire(s, B, (e) => ({ ...e, ships: { terranEscortFrigate: 100 } }));
 }
 
-describe('Getarnte Angriffe der Umbriten (Phase 82)', () => {
+describe('Getarnte Angriffe der Umbriten (Phase 83)', () => {
   it('nur die Umbriten haben den Bonus, mit 80 %', () => {
     expect(RACES.umbrite.modifiers.cloakedAttacks).toBe(0.8);
     for (const race of Object.keys(RACES) as RaceId[]) {

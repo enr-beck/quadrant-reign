@@ -85,7 +85,7 @@ export function hangarSession(fleetShips = 60) {
 }
 
 /**
- * Spielstand nach einem getarnten Angriff der Umbriten auf den Spieler (Phase 82): Der Bericht des Verteidigers nennt den
+ * Spielstand nach einem getarnten Angriff der Umbriten auf den Spieler (Phase 83): Der Bericht des Verteidigers nennt den
  * Angreifer nicht und gibt kein Racherecht. Der Zufall wird je Versuch neu gesetzt, bis der Angriff getarnt ist.
  */
 export function cloakedAttackSession() {

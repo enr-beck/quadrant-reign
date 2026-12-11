@@ -116,7 +116,7 @@ function advanceEmpire(empire: Empire, tick: number): { empire: Empire; events: 
     spyActions: refillSpyActions({ race: empire.race, research, spyActions: empire.spyActions }),
   };
 
-  // 6. Schiffsbrut (Phase 82), mit dem Stand nach den Fertigstellungen dieses Ticks
+  // 6. Schiffsbrut (Phase 83), mit dem Stand nach den Fertigstellungen dieses Ticks
   const brood = getShipBrood(advanced, tick);
   if (!brood) return { empire: advanced, events };
   events.push({ type: 'SHIPS_COMPLETED', shipType: brood.shipType, count: brood.count, brood: true });
@@ -124,7 +124,7 @@ function advanceEmpire(empire: Empire, tick: number): { empire: Empire; events: 
 }
 
 /**
- * Schiffe der Schiffsbrut in diesem Tick (Phase 82): nur alle SHIP_BROOD_INTERVAL_TICKS und nur bei Rassen mit Bonus;
+ * Schiffe der Schiffsbrut in diesem Tick (Phase 83): nur alle SHIP_BROOD_INTERVAL_TICKS und nur bei Rassen mit Bonus;
  * Quadranten × Bonus abgerundet, höchstens bis zur freien Kapazität. null, wenn nichts entsteht.
  */
 export function getShipBrood(empire: Empire, tick: number): { shipType: ShipTypeId; count: number } | null {
@@ -161,7 +161,7 @@ function advanceFleets(state: GameState, ownerId: EmpireId, pending: EventEntry[
     } else if (fleet.phase === 'outbound') {
       const battle = resolveBattle(next, ownerId, fleet.targetId, fleet.ships);
       next = battle.state;
-      // Der Verteidiger bekommt Racherecht gegen den Angreifer, ob der Angriff gelingt oder nicht – außer bei Tarnung (Phase 82).
+      // Der Verteidiger bekommt Racherecht gegen den Angreifer, ob der Angriff gelingt oder nicht – außer bei Tarnung (Phase 83).
       const cloaked = battle.report.cloaked === true;
       if (!cloaked) next = updateEmpire(next, fleet.targetId, (d) => grantRevenge(d, ownerId, next.tick));
       // Statistik und Auftrag „Einen Angriff abwehren“ (Phase 56)

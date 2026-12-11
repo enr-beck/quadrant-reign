@@ -38,7 +38,7 @@ export function spendSpyAction(empire: Pick<Empire, 'spyActions'>): number {
 }
 
 /**
- * Vernichtet einen Anteil der angesparten ganzen Spionageaktionen (Phase 82, Rassenbonus enemySpyActionsDestroyed),
+ * Vernichtet einen Anteil der angesparten ganzen Spionageaktionen (Phase 83, Rassenbonus enemySpyActionsDestroyed),
  * kaufmännisch gerundet; ein angesparter Bruchteil bleibt erhalten.
  */
 export function destroySpyActions(
