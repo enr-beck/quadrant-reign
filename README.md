@@ -339,4 +339,4 @@ Every completed phase gets the next minor version `0.<n+1>.0`; versions are numb
 - the in-game news list (`apps/web/src/news.ts`)
 - the news texts in both language files
 
-A completed version is published by pushing the tag `v0.<n>.0` (see *Hosting*).
+A completed version is published by pushing the tag `v0.<n>.0` (see *Hosting*). Every version tag also creates a GitHub release whose notes are the version's CHANGELOG section, plus the sections of older versions that never got a tag of their own.

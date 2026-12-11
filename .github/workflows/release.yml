@@ -1,0 +1,62 @@
+# Creates a GitHub release when a version tag (v0.72.0, …) is pushed, like pages.yml and deploy-server.yml only after
+# a full green E2E run for the tagged commit (e2e-gate.yml). The notes are the version's CHANGELOG.md section plus the
+# sections of older versions that never got a tag of their own, up to the previous tagged version
+# (npm run changelog -w apps/server). Relative links point to the tagged state of the repository.
+# Re-running for an existing release updates its notes.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  e2e-gate:
+    uses: ./.github/workflows/e2e-gate.yml
+    permissions:
+      actions: read
+
+  release:
+    needs: e2e-gate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # all tags, to find versions without a tag of their own
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Tag matches package version
+        run: |
+          expected="v$(node -p "require('./package.json').version")"
+          if [ "$GITHUB_REF_NAME" != "$expected" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $expected"
+            exit 1
+          fi
+      - run: npm ci
+      - name: Release notes from CHANGELOG.md
+        run: |
+          tags="$(git tag -l 'v*' | tr '\n' ' ')"
+          npm run --silent changelog -w apps/server -- "$GITHUB_REF_NAME" \
+            --base "https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/" \
+            --tagged "$tags" > "$RUNNER_TEMP/notes.md"
+      - name: Create or update the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Quadrant Reign ${GITHUB_REF_NAME#v}"
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release edit "$GITHUB_REF_NAME" --title "$title" --notes-file "$RUNNER_TEMP/notes.md"
+          else
+            gh release create "$GITHUB_REF_NAME" --verify-tag --latest --title "$title" --notes-file "$RUNNER_TEMP/notes.md"
+          fi

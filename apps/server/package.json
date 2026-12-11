@@ -11,6 +11,7 @@
     "backup": "tsx src/backupCli.ts",
     "season": "tsx src/seasonCli.ts",
     "simulate": "tsx src/simulateCli.ts",
+    "changelog": "tsx src/changelogCli.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run"
   },
