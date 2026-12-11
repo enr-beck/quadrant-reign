@@ -1444,6 +1444,13 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.67.0': {
+        title: 'Empire emblems',
+        items: [
+          added('Design your empire’s emblem at the start from a shape, a pattern, a symbol and three colors – or roll one. It stays the same for the whole game, so other players always recognize you.'),
+          added('Emblems appear next to the name in the ranking, galaxy, intelligence, combat and espionage reports, chat and your command center.'),
+        ],
+      },
       '0.66.0': {
         title: 'Report archive and intelligence overview',
         items: [

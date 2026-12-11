@@ -1490,6 +1490,13 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.67.0': {
+        title: 'Imperiums-Wappen',
+        items: [
+          added('Gestalte beim Start das Wappen deines Imperiums aus Form, Muster, Symbol und drei Farben – oder würfle eins. Es gilt für die ganze Partie, damit dich andere immer wiedererkennen.'),
+          added('Wappen stehen in Rangliste, Galaxie, Aufklärung, Kampf- und Spionageberichten, im Chat und in deiner Kommandozentrale neben dem Namen.'),
+        ],
+      },
       '0.66.0': {
         title: 'Berichtsarchiv und Aufklärungsübersicht',
         items: [

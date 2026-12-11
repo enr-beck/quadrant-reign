@@ -1,6 +1,6 @@
 # Phase 67: Imperiums-Wappen
 
-> Übersicht: [plan.md](plan.md) · Stand: 🚧 in Arbeit (Backlog „Imperiums-Wappen beim Erstellen“, User 2026-12-10)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ abgeschlossen 2026-12-11 (Version 0.67.0) (Backlog „Imperiums-Wappen beim Erstellen“, User 2026-12-10)
 
 ## Ausgangslage
 Imperien sind nur über Name und Rasse erkennbar. Jedes Imperium soll ein kleines Wappen bekommen – zufällig erzeugt oder beim Erstellen selbst gestaltet – das in Rangliste, Berichten, Chat usw. erscheint.
@@ -31,7 +31,7 @@ Imperien sind nur über Name und Rasse erkennbar. Jedes Imperium soll ein kleine
 - [x] Web: Anzeige – Rangliste, Galaxie (Zieltabellen = Zielwahl), Aufklärungsübersicht in „Berichte“, Chat (16 px vor dem Namen), eigenes Wappen in der Kommandozentrale (Imperiumstafel, 40 px), Kampf- und Spionageberichte (Angreifer, Verteidiger, neue Zeile „Ziel“, enttarnter Auftraggeber; 24 px über `EmpireTag` in `Reports.tsx`)
 - [x] Browser-Tests: ✅ `e2e/emblem.spec.ts` (Gestalten, Farbsperre, Würfeln, gleiches Bild in der Rangliste); ✅ `mobile.spec.ts` „Startbildschirm passt“ deckt den Editor mit ab (mobile/iphone grün); ✅ Galaxie, Kommandozentrale und Berichte in `emblem.spec.ts`; ✅ Online-Beitritt mit eigenem Wappen, Sicht des Mitspielers und Chat-Wappen in `online.spec.ts`; ✅ Screenshots aller Formen im hellen Theme (`emblem.spec.ts`)
 - [x] Hilfe/Anleitung kurz ergänzen (Hilfe „Grundlagen“, `docs/gameplay*.md` „Ein Spiel beginnen“)
-- [ ] Version 0.67.0, CHANGELOG, Neuigkeiten (`/release`)
+- [x] Version 0.67.0, CHANGELOG, Neuigkeiten (`/release`)
 
 ## Statuslog
 - 2026-12-10: Phase angelegt. game-core-Teil umgesetzt (Daten, Aktion, Migration, Tests). Typecheck grün; Unit-Tests grün (game-core 685, Server 185, Web 296). Server und Web nutzen bisher nur die automatisch vergebenen Wappen; noch keine Anzeige.
@@ -43,6 +43,7 @@ Imperien sind nur über Name und Rasse erkennbar. Jedes Imperium soll ein kleine
 - 2026-12-11: Wappen in Kampf- und Spionageberichten. Typecheck, Web-Unit-Tests (296) und Web-Build grün; E2E `emblem.spec.ts` (chromium, 4 Tests) und `mobile.spec.ts` Kampf-/Aufklärungs-/Abwehrbericht (mobile, iphone) grün. Screenshot geprüft.
 - 2026-12-11: Online-Test (Beitritt mit Wappen, Galaxie des Mitspielers, Chat) und Screenshots im hellen Theme. Dabei Fehler gefunden: Symbol „Mond“ war unsichtbar (Innenbogen kleiner als halbe Sehne → SVG skaliert ihn zum selben Halbkreis); neu gezeichnet. Typecheck und Web-Build grün; E2E `emblem.spec.ts` (chromium, 5 Tests, 3× wiederholt) und `online.spec.ts` Wappen-Test grün.
 - 2026-12-11: Hilfe und Spielanleitung ergänzt. Typecheck grün; Unit-Tests grün (game-core 682, Server 186, Web 296); Web-Build und E2E „Hilfe: Themen und Suche“ (chromium) grün. Offen: nur noch Version 0.67.0 (`/release`).
+- 2026-12-11: Version 0.67.0 (package.json, CHANGELOG, Neuigkeiten). Phase abgeschlossen; Tag erst nach grünem vollständigem E2E-Lauf auf `master`.
 
 ## Offene Punkte
-- Hinweis: Auf `master` sind Spielstand- und Protokollversion schon erhöht; vor dem Tag 0.67.0 müssen Server und Web fertig sein.
+- Tag `v0.67.0` (deployt auch den Server: Spielstand 23, Protokoll 32) erst nach vollständigem grünem E2E-Lauf auf `master` und nur auf Wunsch des Users.

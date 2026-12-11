@@ -4,6 +4,16 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.67.0] - 2026-12-11
+
+### Added
+- **Empire emblems** (phase 67). New `Empire.emblem = { shape, pattern, symbol, colors: [field, pattern, symbol] }` with indices only; counts in `constants.ts` (`EMBLEM_SHAPE_COUNT` 5, `EMBLEM_PATTERN_COUNT` 7 with 0 = plain, `EMBLEM_SYMBOL_COUNT` 12, `EMBLEM_COLOR_COUNT` 12). `emblem.ts` provides `isValidEmblem` (indices in range, symbol color ≠ field color, with a pattern also pattern color ≠ field color), `parseEmblem`, `rollEmblem` and `emblemFromKey`, which derives a random emblem from an FNV hash of a key with its own PRNG state, so `state.rng` and all existing sequences stay unchanged. `PlayerSetup.emblem` (optional) is used by `createInitialState`; AI empires and joins without a choice get a random emblem (`seed:id` at game start, `rng:id` in `addEmpire`). Emblems are public (`PublicEmpire.emblem`) and fixed for the whole match: there is no action to change them.
+- **Save format** 22 → 23: existing valid emblems are kept, otherwise one is derived from the empire ID.
+- **Protocol**: `JOIN` takes an optional `emblem`; `parseClientMessage` checks its structure with `parseEmblem`. `Room.createEmpire`/`join`/`joinAccount` validate it with `isValidEmblem` (error code `INVALID_EMBLEM`) and pass it to `addEmpire`; an emblem sent on reconnect is ignored. `PROTOCOL_VERSION` 31 → 32.
+- **Web**: SVG component `Emblem` (5 shapes, 7 patterns clipped to the shape, 12 own symbols; the palette is player data in `components/Emblem.tsx`, the outline uses the theme color; at 16 px without pattern) and `EmblemEditor` on the start screen (single player and online join) with preview, tiles for shape, pattern and symbol, color swatches (colors that would clash with the field are disabled) and "🎲 Random", prefilled with a random emblem.
+- Emblems are shown in the ranking, galaxy target tables, intelligence panel, chat (16 px before the name), the empire panel in the command center (40 px), and in combat and espionage reports (attacker, defender, new "Target" row in spy reports, traced sender).
+- Help ("Basics") and gameplay guide explain emblems.
+
 ## [0.66.0] - 2026-12-10
 
 ### Added

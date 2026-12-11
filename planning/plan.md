@@ -142,7 +142,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 | 64 | Bergung und Konstruktionshallen abschwächen ✅ (abgeschlossen 2026-12-10, Version 0.64.0) | [phase-64-salvage-halls.md](phase-64-salvage-halls.md) |
 | 65 | Keine Grundabwehr und KI lernt aus Kampfberichten ✅ (abgeschlossen 2026-12-10, Version 0.65.0) | [phase-65-no-base-defense.md](phase-65-no-base-defense.md) |
 | 66 | Berichtsarchiv und Aufklärungsübersicht ✅ (abgeschlossen 2026-12-10, Version 0.66.0) | [phase-66-report-archive.md](phase-66-report-archive.md) |
-| 67 | Imperiums-Wappen 🚧 | [phase-67-empire-emblem.md](phase-67-empire-emblem.md) |
+| 67 | Imperiums-Wappen ✅ (abgeschlossen 2026-12-11, Version 0.67.0) | [phase-67-empire-emblem.md](phase-67-empire-emblem.md) |
 
 Laufende bzw. neue Phasen: Zeile in dieser Tabelle ergänzen (Status in der Phasen-Datei pflegen).
 
