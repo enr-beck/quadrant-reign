@@ -163,7 +163,7 @@ export const raceGuide = {
   plannedBonuses: {
     collective: ['Schiffsbrut: regelmäßig neue Kampfschiffe, 3 % deiner Quadranten'],
     lumen: ['−10 % Kosten für Ausbaustufen von Einrichtungen', '−10 % Anforderungen für Beförderungen des Flottenkommandanten'],
-    umbrite: ['erfolgreiche Angriffe vernichten 50 % der angesparten Spionageaktionen des Ziels', '80 % der Angriffe getarnt und ohne eigene Verluste'],
+    umbrite: ['80 % der Angriffe getarnt und ohne eigene Verluste'],
   } satisfies Partial<Record<RaceId, readonly string[]>>,
 };
 
@@ -188,6 +188,7 @@ export const modifiers = {
   enemyLosses: 'gegnerische Kampfverluste',
   theftAmount: 'Beute beim Diebstahl',
   enemySpyLosses: 'Verluste fremder Spione',
+  enemySpyActionsDestroyed: 'vernichtete Spionageaktionen des Ziels bei gewonnenem Angriff',
 } satisfies Record<keyof RaceModifiers, string>;
 
 export const reasons = {

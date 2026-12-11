@@ -60,6 +60,8 @@ export const reports: Messages['reports'] = {
   defenderSalvaged: 'Defender salvage',
   defenderSheltered: 'Saved by underground hangars',
   shelteredValue: (n: N) => `${n} ships`,
+  defenderSpyActionsDestroyed: "Defender's spy actions destroyed",
+  spyActionsValue: (n: N) => `${n} actions`,
   defenderSiege: 'Defender siege status',
   defenderSize: 'Defender size protection',
   siegeValue: (pct: string) => `losses only ${pct}`,

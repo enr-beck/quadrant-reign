@@ -60,6 +60,8 @@ export const reports = {
   defenderSalvaged: 'Bergung Verteidiger',
   defenderSheltered: 'Durch Untergrundhangars gerettet',
   shelteredValue: (n: N) => `${n} Schiffe`,
+  defenderSpyActionsDestroyed: 'Vernichtete Spionageaktionen Verteidiger',
+  spyActionsValue: (n: N) => `${n} Aktionen`,
   defenderSiege: 'Angriffs-Status Verteidiger',
   defenderSize: 'Größenschutz Verteidiger',
   siegeValue: (pct: string) => `Verluste nur ${pct}`,

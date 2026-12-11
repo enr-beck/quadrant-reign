@@ -179,6 +179,8 @@ export interface RaceModifiers {
   theftAmount: number;
   /** Verluste fremder Spione bei misslungenen Missionen gegen diese Rasse (Phase 32) */
   enemySpyLosses: number;
+  /** Anteil der angesparten Spionageaktionen des Ziels, den ein gewonnener Angriff vernichtet (Phase 81) */
+  enemySpyActionsDestroyed: number;
 }
 
 export interface RaceDef {
@@ -689,6 +691,8 @@ export interface CombatReport {
   /** Titanium der Bergungsteams aus den eigenen Verlusten (Phase 58) */
   attackerSalvaged?: number;
   defenderSalvaged?: number;
+  /** Vom Rassenbonus des Angreifers vernichtete Spionageaktionen des Verteidigers (Phase 81), nur wenn > 0 */
+  defenderSpyActionsDestroyed?: number;
 }
 
 /**

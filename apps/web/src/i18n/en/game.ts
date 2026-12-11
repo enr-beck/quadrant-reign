@@ -162,7 +162,7 @@ export const raceGuide: Messages['raceGuide'] = {
   plannedBonuses: {
     collective: ['Spawning: new combat ships at regular intervals, 3% of your quadrants'],
     lumen: ['−10% cost of facility upgrade levels', '−10% requirements for promoting the fleet commander'],
-    umbrite: ["successful attacks destroy 50% of the target's saved spy actions", '80% of attacks cloaked and without own losses'],
+    umbrite: ['80% of attacks cloaked and without own losses'],
   },
 };
 
@@ -187,6 +187,7 @@ export const modifiers: Messages['modifiers'] = {
   enemyLosses: 'enemy combat losses',
   theftAmount: 'loot from theft',
   enemySpyLosses: 'losses of enemy spies',
+  enemySpyActionsDestroyed: "of the target's saved spy actions destroyed by a won attack",
 };
 
 export const reasons: Messages['reasons'] = {

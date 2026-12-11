@@ -3,7 +3,7 @@
  * jede Mission verbraucht eine ganze Aktion. Ohne Forschung entspricht das der festen Zahl an Aktionen je Tick.
  */
 import { BASE_SPY_ACTIONS_PER_TICK, RACES, RESEARCH } from './constants';
-import { ceilSafe, floorSafe, tidyFraction as tidy } from './math';
+import { ceilSafe, floorSafe, roundSafe, tidyFraction as tidy } from './math';
 import type { Empire } from './types';
 
 type SpyActionEmpire = Pick<Empire, 'race' | 'research'>;
@@ -35,4 +35,17 @@ export function refillSpyActions(empire: SpyActionEmpire & Pick<Empire, 'spyActi
 /** Vorrat nach einer Mission. */
 export function spendSpyAction(empire: Pick<Empire, 'spyActions'>): number {
   return tidy(empire.spyActions - 1);
+}
+
+/**
+ * Vernichtet einen Anteil der angesparten ganzen Spionageaktionen (Phase 81, Rassenbonus enemySpyActionsDestroyed),
+ * kaufmännisch gerundet; ein angesparter Bruchteil bleibt erhalten.
+ */
+export function destroySpyActions(
+  empire: Pick<Empire, 'spyActions'>,
+  share: number,
+): { spyActions: number; destroyed: number } {
+  if (share <= 0) return { spyActions: empire.spyActions, destroyed: 0 };
+  const destroyed = Math.min(getAvailableSpyActions(empire), roundSafe(getAvailableSpyActions(empire) * share));
+  return { spyActions: tidy(empire.spyActions - destroyed), destroyed };
 }

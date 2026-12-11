@@ -255,9 +255,9 @@ The tables show the values with the race bonus, and the base value in brackets w
 
 *Fast fleets and an espionage defense that is hard to break.*
 
-**Bonuses:** −8 ticks flight time, +50% losses of enemy spies
+**Bonuses:** −8 ticks flight time, +50% losses of enemy spies, +50% of the target's saved spy actions destroyed by a won attack
 
-**Planned:** successful attacks destroy 50% of the target's saved spy actions, 80% of attacks cloaked and without own losses
+**Planned:** 80% of attacks cloaked and without own losses
 
 <table class="data race-ships">
 <thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Build time</th></tr></thead>

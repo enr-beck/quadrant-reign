@@ -160,6 +160,9 @@ function Details({ view, event, archived = false }: { view: PlayerView; event: G
             </tr>
           )}
           {r.defenderSheltered !== undefined && <tr><th>{t.defenderSheltered}</th><td>{t.shelteredValue(fmt(r.defenderSheltered))}</td></tr>}
+          {r.defenderSpyActionsDestroyed !== undefined && (
+            <tr><th>{t.defenderSpyActionsDestroyed}</th><td>{t.spyActionsValue(fmt(r.defenderSpyActionsDestroyed))}</td></tr>
+          )}
           {r.attackerRecycled !== undefined && <tr><th>{t.attackerRecycled}</th><td>{t.creditsValue(fmt(r.attackerRecycled))}</td></tr>}
           {r.defenderRecycled !== undefined && <tr><th>{t.defenderRecycled}</th><td>{t.creditsValue(fmt(r.defenderRecycled))}</td></tr>}
           {r.attackerSalvaged !== undefined && <tr><th>{t.attackerSalvaged}</th><td>{t.titaniumValue(fmt(r.attackerSalvaged))}</td></tr>}

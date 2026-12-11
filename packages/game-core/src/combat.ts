@@ -24,6 +24,7 @@ import { getFreeQuadrants, getHangarShelter, getScoutStationBonus } from './modi
 import { getEmpireScore, getSiegeLossFactor, getSiegeStatus, getSizeProtectionFactor, recordLostDefense } from './protection';
 import { nextFloat, type RngState } from './rng';
 import { sumShips } from './ships';
+import { destroySpyActions } from './spyActions';
 import { updateEmpire } from './state';
 import type { CombatBreakdown, CombatForceTier, FullCombatBreakdown, CombatProfile, CombatReport, Empire, EmpireId, GameState, PowerBreakdown, ShipCounts, ShipTypeId } from './types';
 
@@ -444,9 +445,17 @@ export function resolveBattle(
       ? { ...e, resources: { credits: e.resources.credits + credits, titanium: e.resources.titanium + titanium } }
       : e;
 
+  // Rassenbonus (Umbriten, Phase 81): Ein gewonnener Angriff vernichtet angesparte Spionageaktionen des Ziels.
+  const spyActionsAfter = destroySpyActions(defender, attackerWon ? RACES[attacker.race].modifiers.enemySpyActionsDestroyed : 0);
+  const defenderSpyActionsDestroyed = spyActionsAfter.destroyed;
+
   let next: GameState = { ...state, rng: rng3 ?? rng2 };
   next = updateEmpire(next, defenderId, (e) => {
-    const after = credit(removeQuadrants({ ...e, ships: defenderResult.survivors }, quadrantsConquered), defenderRecycled, defenderSalvaged);
+    const after = credit(
+      removeQuadrants({ ...e, ships: defenderResult.survivors, spyActions: spyActionsAfter.spyActions }, quadrantsConquered),
+      defenderRecycled,
+      defenderSalvaged,
+    );
     return attackerWon ? recordLostDefense(after, state.tick) : after;
   });
   if (quadrantsConquered > 0 || attackerRecycled > 0 || attackerSalvaged > 0) {
@@ -492,6 +501,7 @@ export function resolveBattle(
       ...(defenderRecycled > 0 ? { defenderRecycled } : {}),
       ...(attackerSalvaged > 0 ? { attackerSalvaged } : {}),
       ...(defenderSalvaged > 0 ? { defenderSalvaged } : {}),
+      ...(defenderSpyActionsDestroyed > 0 ? { defenderSpyActionsDestroyed } : {}),
     },
   };
 }
