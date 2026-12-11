@@ -148,6 +148,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 | 70 | Season-Tab in der Admin-Ansicht ✅ (abgeschlossen 2026-12-11, Version 0.70.0) | [phase-70-admin-seasons.md](phase-70-admin-seasons.md) |
 | 71 | Wappen im Season-Archiv ✅ (abgeschlossen 2026-12-11, Version 0.71.0) | [phase-71-season-emblems.md](phase-71-season-emblems.md) |
 | 72 | KI-Expansion bremsen ✅ (abgeschlossen 2026-12-11, Version 0.72.0) | [phase-72-ai-expansion.md](phase-72-ai-expansion.md) |
+| 73 | Teilerstattung beim Entlassen, Gebäude ohne Titanium ✅ (abgeschlossen 2026-12-11, Version 0.73.0) | [phase-73-dismiss-refund-building-costs.md](phase-73-dismiss-refund-building-costs.md) |
 
 Laufende bzw. neue Phasen: Zeile in dieser Tabelle ergänzen (Status in der Phasen-Datei pflegen).
 
@@ -157,7 +158,7 @@ Seit 2026-12-11 arbeiten wir auf eine neue Season hin: Die Live-Runde wird beend
 
 1. [x] **Ergebnisse der aktuellen Runde sichern** → Phase 69, 0.69.0 (auf dem Server noch ausführen: nach dem Deploy `archive` + `races`, beim Reset `end`) (Season-Archiv: `seasons.db`, rohe `game.json`, Rassen-Auswertung als Vergleichswert, Chat/Protokoll archivierter Seasons nicht mehr löschen, `npm run season -- end` für den Reset).
 2. [x] **KI-Expansion korrigieren** → Phase 72, 0.72.0 (Backlog B „KI greift seit Phase 63 kaum noch an …“): Die KI annektiert statt anzugreifen; mit gleichzeitigem Start zöge sie den Menschen früh davon. Per `npm run simulate` messen und einstellen.
-3. [ ] ⏸ *Erst mit dem User besprechen (2026-12-11), nicht ohne Rücksprache umsetzen:* **Rassenboni in die Schiffswerte** (Backlog B, live #7/#21/#22), **Rundung der Verluste bei Kleinstflotten** und **Teilerstattung beim Entlassen** (Backlog B, live #20; kein Gewinn-Kreislauf mit Hallenrabatt/Recycling): Spielregeln, die zum Start einer Runde geändert werden sollten; gemeinsame Balancing-Phase mit Simulation.
+3. [ ] ⏸ *Erst mit dem User besprechen (2026-12-11), nicht ohne Rücksprache umsetzen:* **Rassenboni in die Schiffswerte** (Backlog B, live #7/#21/#22), **Rundung der Verluste bei Kleinstflotten**: Spielregeln, die zum Start einer Runde geändert werden sollten; gemeinsame Balancing-Phase mit Simulation. Erledigt in Phase 73 (0.73.0): **Teilerstattung beim Entlassen** (40 % des Grundpreises) und **Einrichtungen ohne Titanium** (wertneutral in Credits).
 4. [ ] *Optional:* **Spielende in Minimalform** (Backlog A „Seasons bzw. Spielende“): Endzeitpunkt der Season ankündigen, beim Ende einfrieren und archivieren.
 5. [x] **Admin-Ansicht eines Imperiums auf Unter-Reiter aufteilen** (Backlog C, Patch 0.69.1): erleichtert das Betreuen der neuen Runde.
 6. [ ] *Optional:* **Gemeinsame Bau-Warteschlange** (Backlog A): ändert Spielstand und Protokoll; direkt vor einem Reset ohne Migration möglich, die Season wartet aber nicht darauf.

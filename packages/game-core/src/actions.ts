@@ -18,6 +18,7 @@ import {
   getShipBuildTicks,
   getShipCapacity,
   getShipCost,
+  getShipDismissRefund,
   getUsedCapacity,
 } from './modifiers';
 import { checkAttackRules, checkSpyRules, contextFromState, contextFromView, consumeRevenge, isNewbieProtected, type RuleContext } from './protection';
@@ -259,15 +260,17 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
       }));
     }
     case 'DISMISS_SHIPS': {
+      const refund = getShipDismissRefund(state.empires[action.empireId]!, action.shipType, action.count);
       const next = updateEmpire(state, action.empireId, (e) => {
         const ships = { ...e.ships };
         const left = (ships[action.shipType] ?? 0) - action.count;
         if (left > 0) ships[action.shipType] = left;
         else delete ships[action.shipType];
-        return { ...e, ships };
+        const resources = { ...e.resources, credits: e.resources.credits + refund.credits, titanium: e.resources.titanium + refund.titanium };
+        return { ...e, ships, resources };
       });
       return appendEvents(next, [
-        { empireId: action.empireId, payload: { type: 'SHIPS_DISMISSED', shipType: action.shipType, count: action.count } },
+        { empireId: action.empireId, payload: { type: 'SHIPS_DISMISSED', shipType: action.shipType, count: action.count, refund } },
       ]);
     }
     case 'ABANDON_RESEARCH': {

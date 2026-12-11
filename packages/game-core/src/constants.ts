@@ -132,11 +132,16 @@ export const RACES: Readonly<Record<RaceId, RaceDef>> = {
 // Einrichtungen
 // ---------------------------------------------------------------------------
 
+/**
+ * Einrichtungen kosten seit Phase 73 nur Credits: Der frühere Titanium-Anteil ist zum Marktgrundpreis
+ * (MARKET_BASE_PRICE = 4 Credits) wertneutral aufgeschlagen (z. B. Dock 1.500 Cr + 300 Ti → 2.700 Cr).
+ * costTitanium bleibt im Typ (gemeinsame Kostenrechnung mit Schiffen) und ist überall 0; ein Test sichert das.
+ */
 export const BUILDINGS: Readonly<Record<BuildingId, BuildingDef>> = {
   spaceport: {
     id: 'spaceport',
-    costCredits: 2_000,
-    costTitanium: 100,
+    costCredits: 2_400,
+    costTitanium: 0,
     buildTicks: STANDARD_BUILD_TICKS,
   },
   titaniumMine: {
@@ -147,44 +152,44 @@ export const BUILDINGS: Readonly<Record<BuildingId, BuildingDef>> = {
   },
   dock: {
     id: 'dock',
-    costCredits: 1_500,
-    costTitanium: 300,
+    costCredits: 2_700,
+    costTitanium: 0,
     buildTicks: STANDARD_BUILD_TICKS,
   },
   scoutStation: {
     id: 'scoutStation',
-    costCredits: 3_000,
-    costTitanium: 400,
+    costCredits: 4_600,
+    costTitanium: 0,
     buildTicks: STANDARD_BUILD_TICKS,
   },
   constructionHall: {
     id: 'constructionHall',
-    costCredits: 3_000,
-    costTitanium: 500,
+    costCredits: 5_000,
+    costTitanium: 0,
     buildTicks: STANDARD_BUILD_TICKS,
   },
   naniteFactory: {
     id: 'naniteFactory',
-    costCredits: 3_000,
-    costTitanium: 500,
+    costCredits: 5_000,
+    costTitanium: 0,
     buildTicks: STANDARD_BUILD_TICKS,
   },
   resourceBunker: {
     id: 'resourceBunker',
-    costCredits: 2_000,
-    costTitanium: 400,
+    costCredits: 3_600,
+    costTitanium: 0,
     buildTicks: STANDARD_BUILD_TICKS,
   },
   undergroundHangar: {
     id: 'undergroundHangar',
-    costCredits: 2_500,
-    costTitanium: 600,
+    costCredits: 4_900,
+    costTitanium: 0,
     buildTicks: STANDARD_BUILD_TICKS,
   },
   intelligenceCenter: {
     id: 'intelligenceCenter',
-    costCredits: 3_000,
-    costTitanium: 400,
+    costCredits: 4_600,
+    costTitanium: 0,
     buildTicks: STANDARD_BUILD_TICKS,
   },
 };
@@ -212,6 +217,13 @@ export const INTELLIGENCE_CENTER_BONUS_MAX = 0.4;
  */
 export const CONSTRUCTION_HALL_DISCOUNT_PER_PERCENT = 0.04;
 export const CONSTRUCTION_HALL_DISCOUNT_MAX = 0.6;
+
+/**
+ * Entlassen von Schiffen (Phase 73): Erstattung als Anteil des Grundpreises (inkl. Rassenauf-/abschlag, ohne
+ * Hallenrabatt), in Credits und Titanium. Höchstens 1 − CONSTRUCTION_HALL_DISCOUNT_MAX, weil ein Schiff mindestens so viel
+ * kostet: Bauen und Entlassen bringt so nie Gewinn, auch nicht nach dem Abriss von Hallen (ein Test sichert das).
+ */
+export const SHIP_DISMISS_REFUND_SHARE = 0.4;
 
 /** Nanitenfabrik: −1 % Kosten für Einrichtungen pro % bebauter Quadranten, max. −20 %. */
 export const NANITE_FACTORY_DISCOUNT_PER_PERCENT = 0.01;

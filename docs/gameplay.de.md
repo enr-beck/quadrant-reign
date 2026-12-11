@@ -69,7 +69,7 @@ Jede Einrichtung braucht 20 Ticks Bauzeit. Sind alle Quadranten bebaut, annektie
 
 ![Werft mit Kampf- und Spionageschiffen](screenshots/de/05-shipyard.png)
 
-Jede Rasse hat vier Kampfschiffe und ein oder zwei Spionageschiffe. Schiffe kosten Credits und Titanium, brauchen 20 Ticks Bauzeit (manche Rassen weniger) und belegen **Kapazität**, die von Quadranten und Docks kommt.
+Jede Rasse hat vier Kampfschiffe und ein oder zwei Spionageschiffe. Schiffe kosten Credits und Titanium, brauchen 20 Ticks Bauzeit (manche Rassen weniger) und belegen **Kapazität**, die von Quadranten und Docks kommt. Entlässt du Schiffe im Heimatsektor, bekommst du 40 % ihres Grundpreises zurück (ohne Rabatt der Konstruktionshallen).
 
 ## Rassen und ihre Schiffe
 
@@ -77,7 +77,7 @@ Jede Rasse hat feste Boni, vier eigene Kampfschiffe und ein oder zwei Spionagesc
 
 - **Angriff** und **Verteidigung** gelten für alle Kampfschiffe und kommen zu Forschung und Späher-Stationen hinzu. Mit geringeren **Kampfverlusten** verlierst du in jedem Kampf weniger eigene Schiffe, mit mehr **eroberten Quadranten** gewinnst du bei einem erfolgreichen Angriff mehr Land. Höhere **gegnerische Kampfverluste** kosten den Gegner in jedem Kampf mehr Schiffe. Mit **Recycling** bekommst du nach jedem Kampf einen Anteil am Wert aller zerstörten Schiffe – eigener und fremder – als Credits, auch als Verteidiger.
 - **Spionageangriff** stärkt deine Missionen, **Spionageabwehr** schützt dich vor fremden. Geringere **Spionageverluste** kosten dich weniger Spione je Mission, eine zusätzliche **Spionageaktion** erlaubt eine Mission mehr je Tick. Mehr **Beute beim Diebstahl** erhöht, was ein Raub erbeutet, und höhere **Verluste fremder Spione** machen gescheiterte Missionen gegen dich teurer.
-- **Kostenboni** senken den Preis von Schiffen und neuen Quadranten, zusätzlich zum Rabatt der Konstruktionshallen. Günstigere **Einrichtungskosten** gelten für Credits und Titanium jeder Einrichtung.
+- **Kostenboni** senken den Preis von Schiffen und neuen Quadranten, zusätzlich zum Rabatt der Konstruktionshallen. Günstigere **Einrichtungskosten** gelten für den Preis jeder Einrichtung (Einrichtungen kosten nur Credits).
 - Mehr **Titanium-Produktion** kommt zum Bonus der Tiefenbohrer hinzu. Geringere **Forschungskosten** und kürzere **Forschungsdauer** gelten für jede Stufe jeder Forschung.
 - Als **geplant** markierte Boni gibt es noch nicht im Spiel; sie kommen mit einer späteren Version.
 - Boni in **Ticks** gelten fest: Die **Bauzeit Einrichtungen und Quadranten** verkürzt jeden Bauauftrag und Quadrantenkauf, die **Bauzeit Schiffe** jeden Schiffsauftrag, die **Flugzeit** jeden Hin- und Rückflug. Mindestens 1 Tick bleibt immer.

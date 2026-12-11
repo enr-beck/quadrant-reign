@@ -767,7 +767,8 @@ export type GameEventPayload =
   | { type: 'BUILDINGS_DEMOLISHED'; building: BuildingId; count: number }
   | { type: 'BUILDING_COMPLETED'; building: BuildingId; count: number }
   | { type: 'SHIPS_COMPLETED'; shipType: ShipTypeId; count: number }
-  | { type: 'SHIPS_DISMISSED'; shipType: ShipTypeId; count: number }
+  /** refund seit Phase 73 (fehlt bei älteren Ereignissen) */
+  | { type: 'SHIPS_DISMISSED'; shipType: ShipTypeId; count: number; refund?: Resources }
   | { type: 'RESEARCH_COMPLETED'; research: ResearchId; level: number }
   /** Forschung aufgegeben (Phase 59); `level` = Stufe davor */
   | { type: 'RESEARCH_ABANDONED'; research: ResearchId; level: number }

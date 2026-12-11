@@ -4,11 +4,14 @@ import {
   getShipStatsBreakdown,
   getShipCapacity,
   getShipCost,
+  getShipDismissRefund,
   getUsedCapacity,
+  SHIP_DISMISS_REFUND_SHARE,
   SHIP_TYPE_IDS,
   SHIPS,
   type Empire,
   type PlayerAction,
+  type Resources,
   type ShipKind,
   type ShipTypeId,
 } from '@quadrant-reign/game-core';
@@ -122,7 +125,7 @@ export function Shipyard({ game }: { game: GameApi }) {
                 </td>
                 <td className="actions">
                   {dismissing === id ? (
-                    <DismissConfirm game={game} action={dismiss} onClose={() => setDismissing(null)} />
+                    <DismissConfirm game={game} action={dismiss} refund={getShipDismissRefund(e, id, n)} onClose={() => setDismissing(null)} />
                   ) : (
                     <>
                       <ActionButton game={game} action={{ type: 'BUILD_SHIPS', empireId: playerId, shipType: id, count: n }}>
@@ -162,7 +165,7 @@ export function Shipyard({ game }: { game: GameApi }) {
       <Panel title={t.combatTitle} aside={capacityInfo}>
         {table('combat')}
         <p className="dim small">
-          {t.dismissNote} <InfoButton label={t.statsInfoLabel}>{t.statsInfo}</InfoButton>
+          {t.dismissNote(i18n.fmtPct(SHIP_DISMISS_REFUND_SHARE))} <InfoButton label={t.statsInfoLabel}>{t.statsInfo}</InfoButton>
         </p>
       </Panel>
       <Panel title={t.spyTitle} aside={capacityInfo}>
@@ -173,14 +176,16 @@ export function Shipyard({ game }: { game: GameApi }) {
   );
 }
 
-/** Rückfrage vor dem Entlassen: endgültig und ohne Erstattung. */
+/** Rückfrage vor dem Entlassen: endgültig, mit der Teilerstattung (Phase 73). */
 function DismissConfirm({
   game,
   action,
+  refund,
   onClose,
 }: {
   game: GameApi;
   action: Extract<PlayerAction, { type: 'DISMISS_SHIPS' }>;
+  refund: Resources;
   onClose: () => void;
 }) {
   const { m, fmt } = useI18n();
@@ -188,7 +193,7 @@ function DismissConfirm({
   return (
     <span className="dismiss-confirm">
       <span className="notice-inline" role="alert">
-        {t.dismissConfirm(fmt(action.count), m.ships[action.shipType])}
+        {t.dismissConfirm(fmt(action.count), m.ships[action.shipType], fmt(refund.credits), fmt(refund.titanium))}
       </span>
       <ActionButton game={game} action={action} className="danger" onDone={onClose}>
         {t.dismissFinal}

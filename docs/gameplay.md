@@ -69,7 +69,7 @@ Every facility takes 20 ticks to build. When all quadrants are built on, annex n
 
 ![Shipyard with combat ships and spy ships](screenshots/en/05-shipyard.png)
 
-Every race has four combat ships and one or two spy ships. Ships cost credits and titanium, take 20 ticks to build (fewer for some races) and use up **capacity**, which comes from quadrants and docks.
+Every race has four combat ships and one or two spy ships. Ships cost credits and titanium, take 20 ticks to build (fewer for some races) and use up **capacity**, which comes from quadrants and docks. Dismissing ships in the home sector refunds 40 % of their base price (without the construction hall discount).
 
 ## Races and their ships
 
@@ -77,7 +77,7 @@ Each race has fixed bonuses, four combat ships of its own and one or two spy shi
 
 - **Attack** and **defense** apply to all combat ships and add to research and scout stations. Lower **combat losses** mean you lose fewer of your own ships in every battle; more **conquered quadrants** mean a successful attack wins more land. Higher **enemy combat losses** cost your opponent more ships in every battle. With **recycling** you receive a share of the value of all ships destroyed in a battle – yours and theirs – as credits, also as the defender.
 - **Espionage attack** strengthens your missions, **espionage defense** protects you from those of others. Lower **espionage losses** cost you fewer spies per mission, and an extra **espionage action** allows one more mission per tick. More **loot from theft** raises what a theft takes, and higher **losses of enemy spies** make failed missions against you more costly.
-- **Cost bonuses** lower the price of ships and new quadrants, on top of the construction hall discount. Lower **facility cost** applies to the credits and titanium of every facility.
+- **Cost bonuses** lower the price of ships and new quadrants, on top of the construction hall discount. Lower **facility cost** applies to the price of every facility (facilities cost credits only).
 - More **titanium production** adds to the deep drilling bonus. Lower **research cost** and shorter **research time** apply to every level of every research.
 - Bonuses marked as **planned** are not in the game yet; they will come with a later version.
 - Bonuses in **ticks** are fixed: **build time of facilities and quadrants** shortens every build order and quadrant purchase, **ship build time** every ship order, **flight time** every outbound and return flight. At least 1 tick always remains.

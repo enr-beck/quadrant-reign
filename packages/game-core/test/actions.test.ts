@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { applyAction, validateAction } from '../src/actions';
 import { REASONS } from '../src/reasons';
-import { RACES, STANDARD_BUILD_TICKS, RESEARCH_TIERS, SHIPS, STARTING_CREDITS, STARTING_TITANIUM } from '../src/constants';
+import { BUILDING_IDS, RACES, SHIP_DISMISS_REFUND_SHARE, STANDARD_BUILD_TICKS, RESEARCH_TIERS, SHIPS, STARTING_CREDITS, STARTING_TITANIUM } from '../src/constants';
 import { getAnnexCost, getShipCapacity, getUsedCapacity } from '../src/modifiers';
 import { updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
@@ -86,7 +86,8 @@ describe('BUILD', () => {
     const s = applyAction(newGame(), { type: 'BUILD', empireId: P, building: 'dock', count: 3 });
     const e = s.empires[P]!;
     expect(e.buildQueue).toEqual([{ building: 'dock', count: 3, ticksLeft: TERRAN_BUILD_TICKS }]);
-    expect(e.resources).toEqual({ credits: STARTING_CREDITS - 4500, titanium: STARTING_TITANIUM - 900 });
+    // seit Phase 73 nur Credits (Dock 2.700)
+    expect(e.resources).toEqual({ credits: STARTING_CREDITS - 8100, titanium: STARTING_TITANIUM });
     expect(e.buildings.dock).toBe(0);
   });
 
@@ -99,13 +100,13 @@ describe('BUILD', () => {
     expect(validateAction(s, { type: 'BUILD', empireId: P, building: 'dock', count: 5 }).ok).toBe(true);
   });
 
-  it('lehnt ab bei zu wenig Credits oder Titanium', () => {
+  it('lehnt ab bei zu wenig Credits; Titanium braucht keine Einrichtung (Phase 73)', () => {
     expect(reasonOf(withCredits(newGame(), 1000), { type: 'BUILD', empireId: P, building: 'dock', count: 1 })).toBe(
       REASONS.INSUFFICIENT_CREDITS,
     );
-    expect(reasonOf(withCredits(newGame(), 100_000, 0), { type: 'BUILD', empireId: P, building: 'dock', count: 1 })).toBe(
-      REASONS.INSUFFICIENT_TITANIUM,
-    );
+    for (const building of BUILDING_IDS) {
+      expect(validateAction(withCredits(newGame(), 100_000, 0), { type: 'BUILD', empireId: P, building, count: 1 }).ok).toBe(true);
+    }
   });
 
   it('lehnt unbekannte Gebäude ab', () => {
@@ -137,7 +138,7 @@ describe('DISMISS_SHIPS', () => {
     return updateEmpire(newGame(), P, (e) => ({ ...e, ships }));
   }
 
-  it('entfernt Schiffe im Heimatsektor sofort, ohne Erstattung, und loggt ein Ereignis', () => {
+  it('entfernt Schiffe im Heimatsektor sofort, erstattet SHIP_DISMISS_REFUND_SHARE des Grundpreises und loggt ein Ereignis', () => {
     const s = applyAction(withShips({ terranEscortFrigate: 10, terranNightjar: 3 }), {
       type: 'DISMISS_SHIPS',
       empireId: P,
@@ -145,8 +146,11 @@ describe('DISMISS_SHIPS', () => {
       count: 4,
     });
     expect(s.empires[P]!.ships).toEqual({ terranEscortFrigate: 6, terranNightjar: 3 });
-    expect(s.empires[P]!.resources).toEqual({ credits: STARTING_CREDITS, titanium: STARTING_TITANIUM });
-    expect(s.events[0]).toMatchObject({ type: 'SHIPS_DISMISSED', shipType: 'terranEscortFrigate', count: 4 });
+    // Eskortfregatte 40 Cr + 140 Ti, Terraner ohne Schiffskostenbonus: 4 × 40 % = 64 Cr + 224 Ti
+    const refund = { credits: 64, titanium: 224 };
+    expect(SHIP_DISMISS_REFUND_SHARE).toBe(0.4);
+    expect(s.empires[P]!.resources).toEqual({ credits: STARTING_CREDITS + refund.credits, titanium: STARTING_TITANIUM + refund.titanium });
+    expect(s.events[0]).toMatchObject({ type: 'SHIPS_DISMISSED', shipType: 'terranEscortFrigate', count: 4, refund });
   });
 
   it('entfernt den Eintrag, wenn alle Schiffe eines Typs entlassen werden', () => {

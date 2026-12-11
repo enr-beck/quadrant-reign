@@ -206,7 +206,9 @@ export function describeEvent(i18n: I18n, names: NameSource, event: GameEvent): 
     case 'SHIPS_COMPLETED':
       return t.completed(fmt(event.count), m.ships[event.shipType]);
     case 'SHIPS_DISMISSED':
-      return t.dismissed(fmt(event.count), m.ships[event.shipType]);
+      return event.refund
+        ? t.dismissedRefund(fmt(event.count), m.ships[event.shipType], fmt(event.refund.credits), fmt(event.refund.titanium))
+        : t.dismissed(fmt(event.count), m.ships[event.shipType]);
     case 'RESEARCH_COMPLETED':
       return t.researchCompleted(m.research[event.research].name, fmt(event.level));
     case 'RESEARCH_ABANDONED':

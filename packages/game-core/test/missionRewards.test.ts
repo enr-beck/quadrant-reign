@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { applyAction } from '../src/actions';
 import { getDefensePower } from '../src/combat';
-import { MISSION_REWARD_COST_FACTOR, MISSIONS, RACE_IDS, STATE_VERSION, TUTORIAL_MISSION_COUNT } from '../src/constants';
+import { BUILDINGS, MISSION_REWARD_COST_FACTOR, MISSIONS, RACE_IDS, STATE_VERSION, TUTORIAL_MISSION_COUNT } from '../src/constants';
 import { getMissionProgress } from '../src/missions';
 import { migrateState, updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
@@ -76,7 +76,8 @@ describe('Neue Aufträge (Phase 55)', () => {
     const credits = s.empires[P]!.resources.credits;
     s = advanceTick(s);
     expect(s.empires[P]!.missionsDone).toContain('queueOrder');
-    expect(s.empires[P]!.resources.credits).toBeGreaterThanOrEqual(credits + MISSIONS[indexOf('queueOrder')]!.reward.credits);
+    // Der eingereihte Dock startet im selben Tick und wird bezahlt
+    expect(s.empires[P]!.resources.credits).toBeGreaterThanOrEqual(credits + MISSIONS[indexOf('queueOrder')]!.reward.credits - BUILDINGS.dock.costCredits);
   });
 });
 

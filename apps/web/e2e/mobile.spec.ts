@@ -300,7 +300,7 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       const warden = page.getByRole('row', { name: /Signalwacht/ });
       await warden.getByLabel('Anzahl Signalwacht', { exact: true }).fill('3');
       await warden.getByRole('button', { name: 'Entlassen' }).tap();
-      await expect(warden.getByRole('alert')).toHaveText('3× Signalwacht endgültig entlassen?');
+      await expect(warden.getByRole('alert')).toHaveText('3× Signalwacht endgültig entlassen? Du bekommst 720 Credits und 90 Titanium zurück.');
       await warden.scrollIntoViewIfNeeded();
       await expectMobileLayout(page, width, 'Rückfrage beim Entlassen');
       await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-47-schiffe-entlassen.png`);

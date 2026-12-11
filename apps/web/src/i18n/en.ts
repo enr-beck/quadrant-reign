@@ -302,6 +302,7 @@ export const en: Messages = {
     quadrantsPioneered: (n: N) => `Pioneers opened up ${n} new quadrant(s)`,
     demolished: (n: N, building: string) => `Demolished ${n}× ${building}`,
     dismissed: (n: N, ship: string) => `Dismissed ${n}× ${ship}`,
+    dismissedRefund: (n: N, ship: string, cr: N, ti: N) => `Dismissed ${n}× ${ship}, refunded ${cr} credits and ${ti} titanium`,
     completed: (n: N, what: string) => `${n}× ${what} completed`,
     researchCompleted: (research: string, level: N) => `${research} reached level ${level}`,
     researchAbandoned: (research: string, level: N) => `Abandoned ${research} (level ${level})`,
@@ -653,7 +654,7 @@ export const en: Messages = {
     position: (n: N, total: N) => `Mission ${n} of ${total}`,
     items: {
       buildSpaceports: { title: (n: N) => `Build ${n} more spaceports`, hint: 'Spaceports earn credits every tick. Build them on free quadrants under "Quadrants".' },
-      buildMines: { title: (n: N) => `Build ${n} more titanium mines`, hint: 'Ships and some facilities cost titanium. Mines produce it every tick.' },
+      buildMines: { title: (n: N) => `Build ${n} more titanium mines`, hint: 'Ships need titanium. Mines produce it every tick.' },
       queueOrder: { title: () => 'Add an order to a queue', hint: 'Use "Queue" to plan orders ahead. They start on their own at the end of a tick as soon as resources and room allow – even while you are away.' },
       annexQuadrants: { title: (n: N) => `Annex ${n} more quadrants`, hint: 'Every facility needs its own quadrant. Annex new quadrants under "Quadrants".' },
       firstTrade: { title: () => 'Trade at the market', hint: 'At the market you trade credits and titanium with every empire in the match. Place an offer or trade instantly with the system trader.' },
@@ -705,7 +706,7 @@ export const en: Messages = {
           'Attack and defense apply to all combat ships and add to research and scout stations. Lower combat losses mean you lose fewer of your own ships in every battle; more conquered quadrants mean a successful attack wins more land. Higher enemy combat losses cost your opponent more ships in every battle. With recycling you receive a share of the value of all ships destroyed in a battle – yours and theirs – as credits, also as the defender.',
           'Espionage attack strengthens your missions, espionage defense protects you from those of others. Lower espionage losses cost you fewer spies per mission, and an extra espionage action allows one more mission per tick. More loot from theft raises what a theft takes, even beyond the cap per spy. Higher losses of enemy spies make failed missions against you more costly.',
           'Cost bonuses lower the price of ships and new quadrants, on top of the construction hall discount. Credits production applies to all spaceports, ship capacity to your whole capacity.',
-          'Titanium production applies to all titanium mines and adds to the deep drilling bonus. Lower facility cost reduces the credits and titanium of every facility. Lower research cost and shorter research time apply to every level of every research.',
+          'Titanium production applies to all titanium mines and adds to the deep drilling bonus. Lower facility cost reduces the price of every facility. Lower research cost and shorter research time apply to every level of every research.',
           'Bonuses marked as “planned” are not in the game yet; they will come with a later version.',
           'Bonuses in ticks are fixed: −5 ticks build time of facilities and quadrants shortens every build order and every quadrant purchase by 5 ticks, ship build time every ship order, flight time every outbound and return flight. At least 1 tick always remains.',
           'The tables show the values with the race bonus, and the base value in brackets where it differs. Research, scout stations and construction halls add to them in the game. For spy ships, attack and defense are their espionage attack and espionage defense. Missions can use every spy ship with espionage attack, several types together; all spy ships add to your espionage defense.',
@@ -737,11 +738,11 @@ export const en: Messages = {
       },
       ships: {
         title: 'Ships & shipyard',
-        body: () => [
+        body: (v: HelpValues) => [
           'Each race has four combat ships and one or two spy ships of its own. Combat ships have attack and defense, spy ships have spy attack and spy defense. Combat ships without attack only protect your home sector.',
           'All ships use capacity, including those under construction and in fleets. Quadrants, docks and Extended Planetary Capacity add capacity.',
           '"Max" picks the largest number your resources and capacity allow.',
-          '"Dismiss" gives up ships in your home sector after a confirmation. The capacity is freed at once; costs are not refunded. Ships in fleets or under construction cannot be dismissed.',
+          `"Dismiss" gives up ships in your home sector after a confirmation. The capacity is freed at once, and you get back ${v.dismissRefund} of the base price in credits and titanium (without the construction hall discount). Ships in fleets or under construction cannot be dismissed.`,
         ],
       },
       research: {
@@ -963,10 +964,10 @@ export const en: Messages = {
     count: 'Number',
     note: 'Costs include race and construction hall discounts. Ships in fleets and under construction also use capacity.',
     dismiss: 'Dismiss',
-    dismissConfirm: (n: N, ship: string) => `Dismiss ${n}× ${ship} for good?`,
+    dismissConfirm: (n: N, ship: string, cr: N, ti: N) => `Dismiss ${n}× ${ship} for good? You get back ${cr} credits and ${ti} titanium.`,
     dismissFinal: 'Yes, dismiss',
     cancel: 'Cancel',
-    dismissNote: 'Dismissing gives up ships in the home sector only and refunds nothing; the capacity is freed at once.',
+    dismissNote: (share: N) => `Dismissing gives up ships in the home sector only and refunds ${share} of the base price (without the construction hall discount); the capacity is freed at once.`,
     statsInfoLabel: 'What do attack and defense do?',
     statsInfo:
       'Attack only counts for ships you send out as a fleet. Defense counts for all combat ships in the home sector when you are attacked – fleets under way do not defend. For spy ships the same applies to spy attack (missions) and spy defense (at home). The table shows the final values including race, research and scout stations. Hover over or tap a value to see where it comes from.',
@@ -1527,6 +1528,13 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.73.0': {
+        title: 'Refund when dismissing, facilities for credits only',
+        items: [
+          changed('When you dismiss ships, you get back 40 % of their base price in credits and titanium. The confirmation shows you how much beforehand.'),
+          changed('Facilities no longer cost titanium, but a few more credits instead (e.g. dock 2,700 instead of 1,500 credits and 300 titanium). You only need titanium for ships now.'),
+        ],
+      },
       '0.72.0': {
         title: 'AI empires grow more slowly',
         items: [

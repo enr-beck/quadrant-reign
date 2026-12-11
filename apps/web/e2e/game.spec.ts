@@ -67,7 +67,9 @@ test('Gebäude bauen: Auftrag, Kosten, Fertigstellung', async ({ page }) => {
   const row = page.getByRole('row', { name: /Weltraumhafen/ });
   await row.getByLabel('Anzahl Weltraumhafen', { exact: true }).fill('2');
   await row.getByRole('button', { name: 'Bauen' }).click();
-  await expect(stat(page, 'Credits')).toHaveText('46.000');
+  // 2 × 2.400 Credits, Einrichtungen kosten seit Phase 73 kein Titanium
+  await expect(stat(page, 'Credits')).toHaveText('45.200');
+  await expect(stat(page, 'Titanium')).toHaveText('10.000');
   await expect(row.getByRole('cell').nth(3)).toHaveText('2'); // Im Bau
 
   await ticks(page, 20); // Bauzeit Weltraumhafen (STANDARD_BUILD_TICKS)
@@ -92,9 +94,9 @@ test('Rassenwahl: zehn Rassen ohne Nachteile; Lumen baut günstiger und forscht 
   await expect(page.getByText('E2E-Imperium · Lumen-Orden')).toBeVisible();
   await openTab(page, 'Quadranten');
   const row = page.getByRole('row', { name: /Weltraumhafen/ });
-  await expect(row.getByRole('cell').nth(5)).toContainText('1.000'); // 2.000 Credits − 50 %
+  await expect(row.getByRole('cell').nth(5)).toContainText('1.200'); // 2.400 Credits − 50 %
   await row.getByRole('button', { name: 'Bauen' }).click();
-  await expect(stat(page, 'Credits')).toHaveText('49.000');
+  await expect(stat(page, 'Credits')).toHaveText('48.800');
   await openTab(page, 'Forschung');
   await expect(page.getByText('Dauer je Stufe: 12 Ticks')).toBeVisible(); // 16 Ticks − 25 %
   await expect(page.getByRole('row', { name: /^Waffentechnologie/ })).toContainText('45.000'); // 60.000 − 25 %
@@ -1698,7 +1700,7 @@ test('Kampfrechner: Gegner aus Bericht, Einfügen von Code und Text, Flotte beme
   await expect(page).toHaveURL(/#galaxy$/);
 });
 
-test('Schiffe entlassen: nur im Heimatsektor, mit Rückfrage, ohne Erstattung', async ({ page }) => {
+test('Schiffe entlassen: nur im Heimatsektor, mit Rückfrage, 40 % Erstattung (Phase 73)', async ({ page }) => {
   const { session } = fleetSession();
   await loadSession(page, session);
   await openTab(page, 'Werft & Flotte');
@@ -1712,7 +1714,8 @@ test('Schiffe entlassen: nur im Heimatsektor, mit Rückfrage, ohne Erstattung', 
   const credits = await stat(page, 'Credits').textContent();
   await warden.getByLabel('Anzahl Signalwacht', { exact: true }).fill('3');
   await warden.getByRole('button', { name: 'Entlassen' }).click();
-  await expect(warden.getByRole('alert')).toHaveText('3× Signalwacht endgültig entlassen?');
+  // Signalwacht 600 Cr + 75 Ti, 3 × 40 % = 720 Cr + 90 Ti
+  await expect(warden.getByRole('alert')).toHaveText('3× Signalwacht endgültig entlassen? Du bekommst 720 Credits und 90 Titanium zurück.');
   await page.screenshot({ path: 'e2e-screenshots/60-schiffe-entlassen.png', fullPage: true });
   // Abbrechen lässt alles, wie es war
   await warden.getByRole('button', { name: 'Abbrechen' }).click();
@@ -1723,14 +1726,14 @@ test('Schiffe entlassen: nur im Heimatsektor, mit Rückfrage, ohne Erstattung', 
   await warden.getByRole('button', { name: 'Ja, entlassen' }).click();
   await expect(warden.locator('td[data-label="Heimat"]')).toHaveText('5');
   await expect(warden.getByRole('button', { name: 'Bauen' })).toBeVisible();
-  await expect(stat(page, 'Credits')).toHaveText(credits!);
+  await expect(stat(page, 'Credits')).toHaveText((Number(credits!.replace(/\./g, '')) + 720).toLocaleString('de-DE'));
 
   // Mehr als daheim: Knopf gesperrt
   await warden.getByLabel('Anzahl Signalwacht', { exact: true }).fill('6');
   await expect(warden.getByRole('button', { name: 'Entlassen' })).toBeDisabled();
 
   await openTab(page, 'Kommandozentrale');
-  await expect(page.getByText('3× Signalwacht entlassen')).toBeVisible();
+  await expect(page.getByText('3× Signalwacht entlassen, 720 Credits und 90 Titanium erstattet')).toBeVisible();
 });
 
 test('Icons: Statusleiste, Menügruppen, Kosten und Kennzahl-Spalten (0.63.3)', async ({ page }) => {

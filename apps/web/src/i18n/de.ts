@@ -33,7 +33,7 @@ export interface HelpValues {
   bunkerCredits: N; bunkerTitanium: N; hangarShips: N; intelPerPercent: N; intelMax: N; reconExtended: N; reconFull: N;
   annexBase: N; annexPerQuadrant: N; annexTicks: N; logisticsPerLevel: N; pioneerPerLevel: N; pioneerHalf: N; buildTicks: N;
   tier3Slots: N; tier1Cost: N; tier1Ticks: N; tier2Cost: N; tier2Ticks: N; tier3Cost: N; tier3Ticks: N; researchGrowth: N;
-  travelTicks: N; conquestRate: N; conquestCap: N; minQuadrants: N;
+  travelTicks: N; conquestRate: N; conquestCap: N; minQuadrants: N; dismissRefund: N;
   bulwarkPerLevel: N; salvagePerLevel: N; carrierPerLevel: N; invasionPerLevel: N;
   spyActions: N; rapidActions: N; reserveActions: N; reserveLosses: N; newbieTicks: N; corridorMin: N; /** leer = nach oben offen */ corridorMax: N; cooldown: N; revengeTicks: N; siegeWindow: N; siegeYellow: N; siegeRed: N; sizeDouble: N; spyTravel: N;
   lateShare: N; lateProtectionShare: N; lateMaxProtection: N;
@@ -346,6 +346,7 @@ export const de = {
     quadrantsPioneered: (n: N) => `Pioniere haben ${n} neue(n) Quadranten erschlossen`,
     demolished: (n: N, building: string) => `${n}× ${building} abgerissen`,
     dismissed: (n: N, ship: string) => `${n}× ${ship} entlassen`,
+    dismissedRefund: (n: N, ship: string, cr: N, ti: N) => `${n}× ${ship} entlassen, ${cr} Credits und ${ti} Titanium erstattet`,
     completed: (n: N, what: string) => `${n}× ${what} fertiggestellt`,
     researchCompleted: (research: string, level: N) => `${research} erreicht Stufe ${level}`,
     researchAbandoned: (research: string, level: N) => `${research} (Stufe ${level}) aufgegeben`,
@@ -699,7 +700,7 @@ export const de = {
     position: (n: N, total: N) => `Auftrag ${n} von ${total}`,
     items: {
       buildSpaceports: { title: (n: N) => `Baue ${n} weitere Weltraumhäfen`, hint: 'Weltraumhäfen bringen Credits in jedem Tick. Bau sie unter „Quadranten“ auf freien Quadranten.' },
-      buildMines: { title: (n: N) => `Baue ${n} weitere Titanium-Minen`, hint: 'Schiffe und manche Einrichtungen kosten Titanium. Minen liefern es in jedem Tick.' },
+      buildMines: { title: (n: N) => `Baue ${n} weitere Titanium-Minen`, hint: 'Schiffe brauchen Titanium. Minen liefern es in jedem Tick.' },
       queueOrder: { title: () => 'Reihe einen Auftrag in eine Warteschlange ein', hint: 'Mit „Einreihen“ merkst du Bauaufträge vor. Sie starten von selbst am Ende eines Ticks, sobald Ressourcen und Platz reichen – auch wenn du nicht da bist.' },
       annexQuadrants: { title: (n: N) => `Annektiere ${n} weitere Quadranten`, hint: 'Jede Einrichtung braucht einen eigenen Quadranten. Neue Quadranten annektierst du unter „Quadranten“.' },
       firstTrade: { title: () => 'Handle am Markt', hint: 'Am Markt tauschst du Credits und Titanium mit allen Imperien der Partie. Stelle ein Angebot ein oder handle sofort mit dem System-Händler.' },
@@ -751,7 +752,7 @@ export const de = {
           'Angriff und Verteidigung wirken auf alle Kampfschiffe und kommen zu Forschung und Späher-Stationen hinzu. Mit geringeren Kampfverlusten verlierst du in jedem Kampf weniger eigene Schiffe, mit mehr eroberten Quadranten gewinnst du bei einem erfolgreichen Angriff mehr Land. Höhere gegnerische Kampfverluste kosten deinen Gegner in jedem Kampf mehr Schiffe. Mit Recycling bekommst du nach jedem Kampf einen Anteil am Wert aller zerstörten Schiffe – eigener und fremder – als Credits, auch als Verteidiger.',
           'Spionageangriff stärkt deine Missionen, Spionageabwehr schützt dich vor fremden. Geringere Spionageverluste kosten dich weniger Spione je Mission, und eine zusätzliche Spionageaktion erlaubt eine Mission mehr je Tick. Mehr Beute beim Diebstahl erhöht, was ein Raub erbeutet, auch über die Obergrenze je Spion hinaus. Höhere Verluste fremder Spione machen gescheiterte Missionen gegen dich teurer.',
           'Kostenboni senken den Preis von Schiffen und neuen Quadranten, zusätzlich zum Rabatt der Konstruktionshallen. Die Credits-Produktion gilt für alle Weltraumhäfen, die Schiffskapazität für deine gesamte Kapazität.',
-          'Die Titanium-Produktion gilt für alle Titanium-Minen und kommt zum Bonus der Tiefenbohrer hinzu. Günstigere Einrichtungskosten senken Credits und Titanium jeder Einrichtung. Geringere Forschungskosten und kürzere Forschungsdauer gelten für jede Stufe jeder Forschung.',
+          'Die Titanium-Produktion gilt für alle Titanium-Minen und kommt zum Bonus der Tiefenbohrer hinzu. Günstigere Einrichtungskosten senken den Preis jeder Einrichtung. Geringere Forschungskosten und kürzere Forschungsdauer gelten für jede Stufe jeder Forschung.',
           'Als „geplant“ markierte Boni gibt es noch nicht im Spiel; sie kommen mit einer späteren Version.',
           'Boni in Ticks gelten fest: −5 Ticks Bauzeit Einrichtungen und Quadranten verkürzt jeden Bauauftrag und jeden Quadrantenkauf um 5 Ticks, die Bauzeit Schiffe jeden Schiffsauftrag, die Flugzeit jeden Hin- und Rückflug. Mindestens 1 Tick bleibt immer.',
           'Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn er abweicht. Forschung, Späher-Stationen und Konstruktionshallen kommen im Spiel noch hinzu. Bei Spionageschiffen stehen unter Angriff und Verteidigung ihr Spionageangriff und ihre Spionageabwehr. Auf Missionen gehen alle Spionageschiffe mit Spionageangriff, auch mehrere Typen zusammen; alle Spionageschiffe stärken deine Spionageabwehr.',
@@ -783,11 +784,11 @@ export const de = {
       },
       ships: {
         title: 'Schiffe & Werft',
-        body: () => [
+        body: (v: HelpValues) => [
           'Jede Rasse hat vier eigene Kampfschiffe und ein oder zwei Spionageschiffe. Kampfschiffe haben Angriff und Verteidigung, Spionageschiffe Spionageangriff und -verteidigung. Kampfschiffe ohne Angriff schützen nur deinen Heimatsektor.',
           'Alle Schiffe belegen Kapazität, auch solche im Bau und in Flotten. Mehr Kapazität bringen Quadranten, Docks und Erweiterte Planetenkapazität.',
           '„Max“ wählt die größte Anzahl, die Ressourcen und Kapazität erlauben.',
-          '„Entlassen“ gibt nach einer Rückfrage Schiffe im Heimatsektor auf. Die Kapazität wird sofort frei, Kosten werden nicht erstattet. Schiffe in Flotten und im Bau lassen sich nicht entlassen.',
+          `„Entlassen“ gibt nach einer Rückfrage Schiffe im Heimatsektor auf. Die Kapazität wird sofort frei, und du bekommst ${v.dismissRefund} des Grundpreises in Credits und Titanium zurück (ohne Rabatt der Konstruktionshallen). Schiffe in Flotten und im Bau lassen sich nicht entlassen.`,
         ],
       },
       research: {
@@ -1009,10 +1010,10 @@ export const de = {
     count: 'Anzahl',
     note: 'Kosten enthalten Rassen- und Konstruktionshallen-Rabatte. Schiffe in Flotten und im Bau belegen ebenfalls Kapazität.',
     dismiss: 'Entlassen',
-    dismissConfirm: (n: N, ship: string) => `${n}× ${ship} endgültig entlassen?`,
+    dismissConfirm: (n: N, ship: string, cr: N, ti: N) => `${n}× ${ship} endgültig entlassen? Du bekommst ${cr} Credits und ${ti} Titanium zurück.`,
     dismissFinal: 'Ja, entlassen',
     cancel: 'Abbrechen',
-    dismissNote: 'Entlassen gibt nur Schiffe im Heimatsektor auf und erstattet nichts; die Kapazität wird sofort frei.',
+    dismissNote: (share: N) => `Entlassen gibt nur Schiffe im Heimatsektor auf und erstattet ${share} des Grundpreises (ohne Rabatt der Konstruktionshallen); die Kapazität wird sofort frei.`,
     statsInfoLabel: 'Wozu Angriff und Verteidigung?',
     statsInfo:
       'Angriff zählt nur für Schiffe, die du als Flotte losschickst. Verteidigung zählt für alle Kampfschiffe, die bei einem Angriff im Heimatsektor stehen – Flotten unterwegs verteidigen nicht. Bei Spionageschiffen gilt dasselbe für Spionageangriff (Missionen) und Spionageabwehr (daheim). Die Tabelle zeigt die endgültigen Werte mit Rasse, Forschung und Späher-Stationen. Fahre über einen Wert oder tippe ihn an, um zu sehen, woher er kommt.',
@@ -1573,6 +1574,13 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.73.0': {
+        title: 'Erstattung beim Entlassen, Einrichtungen nur gegen Credits',
+        items: [
+          changed('Entlässt du Schiffe, bekommst du 40 % ihres Grundpreises in Credits und Titanium zurück. Die Rückfrage zeigt dir vorher, wie viel.'),
+          changed('Einrichtungen kosten kein Titanium mehr, dafür etwas mehr Credits (z. B. Dock 2.700 statt 1.500 Credits und 300 Titanium). Titanium brauchst du nur noch für Schiffe.'),
+        ],
+      },
       '0.72.0': {
         title: 'KI-Imperien wachsen langsamer',
         items: [

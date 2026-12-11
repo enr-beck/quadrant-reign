@@ -4,6 +4,15 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.73.0] - 2026-12-11
+
+### Changed
+- **Dismissing ships refunds 40 % of the base price** (phase 73): `DISMISS_SHIPS` now credits `SHIP_DISMISS_REFUND_SHARE` (0.4) of the ship's base price, including the race's combat/spy ship cost modifier but without the construction hall discount, in credits and titanium (rounded down, `getShipDismissRefund`). Since a ship always costs at least `1 − CONSTRUCTION_HALL_DISCOUNT_MAX` (40 %) of its base price, building and dismissing never makes a profit, even after demolishing halls; a unit test checks this for every race and ship. The `SHIPS_DISMISSED` event has a new optional field `refund` (missing in older events). The shipyard confirmation, the event text, the shipyard note and the help show the refund.
+- **Facilities cost credits only** (phase 73): the titanium part of every facility's price moved into its credit price at the base market price (4 credits per titanium), e.g. dock 1,500 Cr + 300 Ti → 2,700 Cr, spaceport 2,000 Cr + 100 Ti → 2,400 Cr, construction hall and nanite factory 3,000 Cr + 500 Ti → 5,000 Cr. `costTitanium` stays in `BuildingDef` and is 0 everywhere. Titanium is now only needed for ships. Help, mission hint and `docs/gameplay*.md` updated.
+- Simulation (`npm run simulate`, 20 AI, 3 seeds): average quadrants per AI at tick 2,000 5,970 → 5,591, still within the target of phase 72. The AI growth unit test (4 AI, 300 ticks) now expects 2.5× the starting quadrants instead of 3.5×.
+
+Protocol version unchanged (only an additional optional event field).
+
 ## [0.72.0] - 2026-12-11
 
 ### Changed

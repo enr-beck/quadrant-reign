@@ -647,12 +647,14 @@ describe('KI-Simulation (4 KI-Imperien, 300 Ticks)', () => {
     for (const e of s.events) if (e.id > seen) { types.add(e.type); seen = e.id; }
   }
 
-  it('alle Imperien wachsen über die Startgröße hinaus, im Schnitt auf mindestens das 3,5-Fache', () => {
+  it('alle Imperien wachsen über die Startgröße hinaus, im Schnitt auf mindestens das 2,5-Fache', () => {
     const empires = Object.values(final.empires);
     for (const e of empires) expect(e.quadrants).toBeGreaterThan(STARTING_QUADRANTS);
     const average = empires.reduce((sum, e) => sum + e.quadrants, 0) / empires.length;
-    // Seit Phase 37 (kein Titanium vom System, mehr Minen) wächst die KI langsamer als vorher (4-fach)
-    expect(average).toBeGreaterThanOrEqual(3.5 * STARTING_QUADRANTS);
+    // Seit Phase 37 (kein Titanium vom System, mehr Minen) wächst die KI langsamer als vorher (4-fach), seit Phase 72
+    // (Annexion an die Flotte gekoppelt) und 73 (Einrichtungen nur gegen Credits, die KI hat anfangs viel Titanium) weiter
+    // bewusst langsamer: Seed 11 erreicht das 2,6-Fache (Phase 72: über 3,5)
+    expect(average).toBeGreaterThanOrEqual(2.5 * STARTING_QUADRANTS);
   });
 
   it('KI forscht, spioniert und kämpft', () => {

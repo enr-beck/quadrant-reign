@@ -29,6 +29,7 @@ import {
   SCOUT_STATION_BONUS_PER_PERCENT,
   INTELLIGENCE_CENTER_BONUS_MAX,
   INTELLIGENCE_CENTER_BONUS_PER_PERCENT,
+  SHIP_DISMISS_REFUND_SHARE,
   SHIP_TYPE_IDS,
   SHIPS,
   SPACEPORT_CREDITS_PER_TICK,
@@ -292,6 +293,17 @@ export function getShipCost(empire: Empire, shipType: ShipTypeId, count: number)
     credits: ceilSafe(def.costCredits * multiplier) * count,
     titanium: ceilSafe(def.costTitanium * multiplier) * count,
   };
+}
+
+/**
+ * Erstattung beim Entlassen von count Schiffen (Phase 73): SHIP_DISMISS_REFUND_SHARE des Grundpreises mit Rassenauf-
+ * bzw. -abschlag, ohne Hallenrabatt, abgerundet.
+ */
+export function getShipDismissRefund(empire: Empire, shipType: ShipTypeId, count: number): Resources {
+  const def = SHIPS[shipType];
+  const raceMods = RACES[empire.race].modifiers;
+  const factor = SHIP_DISMISS_REFUND_SHARE * (1 + (def.kind === 'combat' ? raceMods.combatShipCost : raceMods.spyShipCost));
+  return { credits: floorSafe(def.costCredits * factor * count), titanium: floorSafe(def.costTitanium * factor * count) };
 }
 
 export function getShipBuildTicks(empire: Empire, shipType: ShipTypeId): number {

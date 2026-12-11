@@ -52,11 +52,11 @@ describe('Nanitenfabrik', () => {
     const nanite = makeEmpire('drakonid', { quadrants: 100, buildings: buildings({ naniteFactory: 10 }) });
     const hall = BUILDINGS.constructionHall;
     expect(getBuildingCost(plain, 'constructionHall', 2)).toEqual({ credits: hall.costCredits * 2, titanium: hall.costTitanium * 2 });
-    expect(getBuildingCost(nanite, 'constructionHall', 2)).toEqual({ credits: 2_700 * 2, titanium: 450 * 2 });
+    expect(getBuildingCost(nanite, 'constructionHall', 2)).toEqual({ credits: 4_500 * 2, titanium: 0 });
     expect(getBuildingTicks(nanite, 'spaceport')).toBe(STANDARD_BUILD_TICKS - 2);
     // Lumen −50 % Kosten × Naniten −10 % = 45 % des Preises
     const lumen = makeEmpire('lumen', { quadrants: 100, buildings: buildings({ naniteFactory: 10 }) });
-    expect(getBuildingCost(lumen, 'constructionHall', 1).credits).toBe(1_350);
+    expect(getBuildingCost(lumen, 'constructionHall', 1).credits).toBe(2_250);
     // Sylph −10 Ticks, Naniten −4 Ticks
     const sylph = makeEmpire('sylph', { quadrants: 100, buildings: buildings({ naniteFactory: 20 }) });
     expect(getBuildingTicks(sylph, 'dock')).toBe(STANDARD_BUILD_TICKS - 14);
