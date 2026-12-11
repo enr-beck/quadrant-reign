@@ -8,6 +8,9 @@ Larger changes and everything that affects the server (server code, protocol, sa
 
 Small client patch.
 
+### Added
+- Reports: recon reports get a "Share" button next to "Copy report" where the browser offers the Web Share API (mostly phones), sending the report in the exchange format `[QR-INTEL v1 …]` to the device share menu. Cancelling the share menu does nothing; other errors show the text field for manual copying. Combat reports have no text format yet and get no button. E2E: button hidden without the API, shared title and text checked with a stub; layout checked on Pixel 7 and iPhone 13.
+
 ### Changed
 - Command center: the empire summary (resources, territory, facilities) is always the first panel; the missions panel follows it (before, missions came first). E2E checks the order; documentation screenshots regenerated.
 - Shipyard: an info button next to "Capacity x / y" (in both panels) explains that every ship takes one slot regardless of its size, on purpose: fill up cheaply with small ships, later dismiss them and build big ones. The help section "Ships & shipyard" says the same. Asked for by two players in the chat; E2E checks the button on desktop, Pixel 7 and iPhone 13.

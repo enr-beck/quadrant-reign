@@ -95,6 +95,8 @@ export const reports = {
   research: 'Forschung',
   researchValue: (name: string, level: N) => `${name} (Stufe ${level})`,
   copy: 'Bericht kopieren',
+  share: 'Teilen',
+  shareTitle: (target: string) => `Aufklärung: ${target}`,
   copied: 'Bericht in die Zwischenablage kopiert. Im Kampfrechner oder im Chat einfügen.',
   copyFailed: 'Kopieren nicht möglich. Bitte den Text selbst markieren und kopieren:',
   copyCode: 'Bericht als Text',

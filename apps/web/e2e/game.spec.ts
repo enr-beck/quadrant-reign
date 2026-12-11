@@ -1621,6 +1621,34 @@ test('Rangliste: alle Imperien nach Punkten, eigenes hervorgehoben', async ({ pa
     .toBeGreaterThan(before);
 });
 
+test('Aufklärungsbericht teilen: Knopf nur mit Web Share API, geteilt wird der Bericht als Text', async ({ page }) => {
+  const { session, enemyName } = reconSession();
+  // ohne Web Share API kein Knopf (Desktop-Chromium hat sie je nach Plattform)
+  await page.addInitScript(() => Object.defineProperty(navigator, 'share', { configurable: true, value: undefined }));
+  await loadSession(page, session);
+  await openTab(page, 'Berichte');
+  const open = () => page.getByRole('button', { name: new RegExp(`Aufklärung bei ${enemyName}`) }).click();
+  await open();
+  await expect(page.getByRole('button', { name: 'Bericht kopieren' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Teilen' })).toHaveCount(0);
+
+  // mit Web Share API: geteilt werden Titel und der Bericht im Austauschformat
+  await page.addInitScript(() => {
+    const shared: ShareData[] = [];
+    Object.defineProperty(window, '__shared', { value: shared });
+    Object.defineProperty(navigator, 'share', { configurable: true, value: (data: ShareData) => (shared.push(data), Promise.resolve()) });
+  });
+  await page.reload();
+  await openTab(page, 'Berichte');
+  await open();
+  await page.getByRole('button', { name: 'Teilen' }).click();
+  const shared = await page.evaluate(() => (window as unknown as { __shared: ShareData[] }).__shared);
+  expect(shared).toHaveLength(1);
+  expect(shared[0]!.title).toBe(`Aufklärung: ${enemyName}`);
+  expect(shared[0]!.text).toMatch(/^\[QR-INTEL v1 /);
+  await expect(page.getByRole('textbox', { name: 'Bericht als Text' })).toHaveCount(0);
+});
+
 test('Kampfrechner: Gegner aus Bericht, Einfügen von Code und Text, Flotte bemessen', async ({ page }) => {
   const { session, enemyName, combat } = reconSession();
   const enemyRace = session.state.empires[Object.keys(session.state.empires).find((id) => session.state.empires[id]!.name === enemyName)!]!.race;

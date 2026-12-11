@@ -13,6 +13,7 @@ export const news: Messages['news'] = {
     '0.74.3': {
       title: 'Command center: your empire first',
       items: [
+        added('Reports: on your phone, recon reports can be sent straight to other apps with “Share”, for example to a messenger.'),
         changed('The overview of your empire with resources, territory and facilities now always comes first in the command center; missions follow it.'),
         changed('Shipyard: an ⓘ next to the capacity explains why every ship takes exactly one slot, however big: fill up cheaply with small ships first, replace them with big ones later.'),
       ],

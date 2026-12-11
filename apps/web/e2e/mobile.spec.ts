@@ -235,11 +235,15 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
 
     test('Aufklärungsbericht mit Aktionen und Kampfrechner passen auf den Bildschirm', async ({ page }) => {
       const { session, enemyName } = reconSession();
+      // Teilen-Knopf erscheint nur mit Web Share API: hier nachgebildet, damit alle drei Aktionen auf den Bildschirm müssen
+      await page.addInitScript(() => Object.defineProperty(navigator, 'share', { configurable: true, value: () => Promise.resolve() }));
       await loadSession(page, session);
       await openTab(page, 'Berichte', 'tap');
       await page.getByRole('button', { name: new RegExp(`Aufklärung bei ${enemyName}`) }).tap();
       await expect(page.getByRole('link', { name: 'Im Kampfrechner öffnen' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Teilen' })).toBeVisible();
       await expectMobileLayout(page, width, 'Aufklärungsbericht mit Aktionen');
+      await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-41-bericht-teilen.png`);
       await page.getByRole('link', { name: 'Im Kampfrechner öffnen' }).tap();
       await expect(page.getByRole('status').filter({ hasText: `Bericht über ${enemyName}` })).toBeVisible();
       await page.getByRole('button', { name: 'Flotte leeren' }).tap();

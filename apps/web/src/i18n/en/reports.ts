@@ -95,6 +95,8 @@ export const reports: Messages['reports'] = {
   research: 'Research',
   researchValue: (name: string, level: N) => `${name} (level ${level})`,
   copy: 'Copy report',
+  share: 'Share',
+  shareTitle: (target: string) => `Recon: ${target}`,
   copied: 'Report copied to the clipboard. Paste it into the combat calculator or the chat.',
   copyFailed: 'Copying is not possible. Please select and copy the text yourself:',
   copyCode: 'Report as text',

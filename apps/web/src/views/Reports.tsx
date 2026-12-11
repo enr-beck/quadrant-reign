@@ -251,7 +251,7 @@ function Details({ view, event, archived = false }: { view: PlayerView; event: G
   return null;
 }
 
-/** Aufklärungsbericht kopieren (Austauschformat) und im Kampfrechner öffnen. */
+/** Aufklärungsbericht kopieren oder teilen (Austauschformat) und im Kampfrechner öffnen. */
 function ReconActions({ view, event, archived }: { view: PlayerView; event: Extract<GameEvent, { type: 'SPY_REPORT' }>; archived: boolean }) {
   const { m } = useI18n();
   const t = m.reports;
@@ -270,11 +270,23 @@ function ReconActions({ view, event, archived }: { view: PlayerView; event: Extr
       () => setCopy('failed'),
     );
   };
+  // Teilen-Menü des Geräts (Web Share API), nur wo der Browser es anbietet; Abbrechen durch den Nutzer ist kein Fehler
+  const share = typeof navigator !== 'undefined' && typeof navigator.share === 'function' ? navigator.share.bind(navigator) : undefined;
+  const shareCode = () => {
+    share?.({ title: t.shareTitle(target.name), text: code }).catch((err: unknown) => {
+      if (!(err instanceof DOMException && err.name === 'AbortError')) setCopy('failed');
+    });
+  };
   return (
     <div className="report-actions">
       <button type="button" onClick={copyCode}>
         {t.copy}
       </button>
+      {share && (
+        <button type="button" onClick={shareCode}>
+          {t.share}
+        </button>
+      )}
       <a
         className="button"
         href={routeHash('calculator', String(event.id))}
