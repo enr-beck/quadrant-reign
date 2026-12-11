@@ -17,7 +17,8 @@ import {
 } from '../src/combat';
 import { CONQUEST_MAX_SHARE_OF_OWN, CONQUEST_RATE, MARKET_BASE_PRICE, MIN_EMPIRE_QUADRANTS, QUADRANT_BASE_DEFENSE } from '../src/constants';
 import { updateEmpire } from '../src/state';
-import type { BuildingId, GameState, RaceId } from '../src/types';
+import type { BuildingId, GameState, RaceId, ShipCounts } from '../src/types';
+import { createRng } from '../src/rng';
 import { makeEmpire, testGame } from './helpers';
 
 const noBuildings = (b: Partial<Record<BuildingId, number>> = {}) => ({
@@ -74,9 +75,51 @@ describe('Verluste', () => {
     expect(r.survivors).toEqual({ terranEscortFrigate: 7, terranPatrolFighter: 2, terranNightjar: 5 });
   });
 
-  it('Rundung "ceil" (Verlierer) kostet auch Kleinstflotten mindestens ein Schiff', () => {
-    expect(applyCombatLosses({ terranEscortFrigate: 1 }, 0.3).losses).toEqual({});
-    expect(applyCombatLosses({ terranEscortFrigate: 1 }, 0.3, 'ceil').losses).toEqual({ terranEscortFrigate: 1 });
+  it('ohne PRNG (Kampfrechner) kaufmännisch gerundet, ohne PRNG-Feld im Ergebnis', () => {
+    expect(applyCombatLosses({ terranEscortFrigate: 1 }, 0.3)).toEqual({ survivors: { terranEscortFrigate: 1 }, losses: {} });
+    expect(applyCombatLosses({ terranEscortFrigate: 2 }, 0.3).losses).toEqual({ terranEscortFrigate: 1 });
+  });
+
+  describe('Zufallsrundung mit PRNG (Phase 74)', () => {
+    const lossesOver = (ships: ShipCounts, rate: number, runs: number) => {
+      let rng = createRng(7);
+      const totals: number[] = [];
+      for (let i = 0; i < runs; i++) {
+        const r = applyCombatLosses(ships, rate, rng);
+        rng = r.rng!;
+        totals.push(Object.values(r.losses).reduce((sum, n) => sum + (n ?? 0), 0));
+      }
+      return totals;
+    };
+
+    it('ganzzahliger Anteil geht immer verloren, der Bruchteil mit seiner Wahrscheinlichkeit (höchstens 1 mehr)', () => {
+      // 10 × 0,25 = 2,5 → 2 oder 3
+      const totals = lossesOver({ terranEscortFrigate: 10 }, 0.25, 400);
+      expect(new Set(totals)).toEqual(new Set([2, 3]));
+      const mean = totals.reduce((a, b) => a + b, 0) / totals.length;
+      expect(mean).toBeGreaterThan(2.4);
+      expect(mean).toBeLessThan(2.6);
+    });
+
+    it('Kleinstflotten: ein Schiff geht mit der Rate als Wahrscheinlichkeit verloren, nicht immer und nicht nie', () => {
+      const totals = lossesOver({ terranEscortFrigate: 1 }, 0.3, 400);
+      const share = totals.filter((n) => n === 1).length / totals.length;
+      expect(share).toBeGreaterThan(0.24);
+      expect(share).toBeLessThan(0.36);
+    });
+
+    it('ganzzahlige Verluste verbrauchen keinen Zufall; Spionageschiffe bleiben unberührt', () => {
+      const rng = createRng(3);
+      const r = applyCombatLosses({ terranEscortFrigate: 10, terranNightjar: 5 }, 0.3, rng);
+      expect(r.losses).toEqual({ terranEscortFrigate: 3 });
+      expect(r.survivors).toEqual({ terranEscortFrigate: 7, terranNightjar: 5 });
+      expect(r.rng).toBe(rng);
+    });
+
+    it('deterministisch bei gleichem PRNG-Stand', () => {
+      const ships = { terranEscortFrigate: 7, terranPatrolFighter: 3, terranLineCruiser: 1 };
+      expect(applyCombatLosses(ships, 0.45, createRng(11))).toEqual(applyCombatLosses(ships, 0.45, createRng(11)));
+    });
   });
 
   it('Rate wird auf [0, 1] begrenzt', () => {

@@ -107,10 +107,20 @@ describe('LAUNCH_ATTACK – Ablauf', () => {
   });
 
   it('vollständig vernichtete Flotten kehren nicht zurück', () => {
-    let s = updateEmpire(game(), B, (e) => ({ ...e, ships: { terranBattlecruiser: 200 } }));
-    s = updateEmpire(s, A, (e) => ({ ...e, quadrants: 200 })); // Korridor einhalten
-    s = applyAction(s, attack({ drakonidClawFighter: 1 }));
-    s = runTicks(s, TRAVEL);
+    // Seit Phase 74 geht ein einzelnes Schiff nur mit der Verlustrate als Wahrscheinlichkeit verloren:
+    // den ersten PRNG-Stand nehmen, bei dem der Jäger fällt
+    const run = (rng: number) => {
+      let s = updateEmpire({ ...game(), rng }, B, (e) => ({ ...e, ships: { terranBattlecruiser: 200 } }));
+      s = updateEmpire(s, A, (e) => ({ ...e, quadrants: 200 })); // Korridor einhalten
+      s = applyAction(s, attack({ drakonidClawFighter: 1 }));
+      return runTicks(s, TRAVEL);
+    };
+    const seeds = Array.from({ length: 20 }, (_, i) => i + 1);
+    const seed = seeds.find((rng) => run(rng).empires[A]!.fleets.length === 0);
+    expect(seed).toBeDefined();
+    // ... und es gibt auch Stände, bei denen er den verlorenen Kampf überlebt (früher: Aufrunden, immer vernichtet)
+    expect(seeds.some((rng) => run(rng).empires[A]!.fleets.length === 1)).toBe(true);
+    const s = run(seed!);
     expect(s.empires[A]!.fleets).toEqual([]);
     expect(s.empires[A]!.ships.drakonidClawFighter).toBe(9);
     // Bericht: keine Überlebenden, kein Rückkehr-Tick (Phase 61)

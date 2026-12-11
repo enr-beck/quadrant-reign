@@ -803,7 +803,7 @@ export const en: Messages = {
           ...(v.myBuild === '' ? [] : [`Your durations right now (race, research and buildings included): facility ${v.myBuild} ticks, quadrant purchase ${v.myAnnex} ticks, ships ${v.myShips} ticks, research ${v.myResearch1} / ${v.myResearch2} / ${v.myResearch3} ticks per level (tier 1 / 2 / 3), attack fleet ${v.myFleet} ticks each way, spies ${v.mySpy} ticks each way. Online, a tick lasts as long as the server sets; the forms show the expected time of day.`]),
           `Points: quadrants × ${v.scoreQuadrant} + facilities × ${v.scoreBuilding} + (attack + defense + spy attack + spy defense of all ships, including those under way) × ${v.scoreShipPoint}. The ranking and the points corridor are based on them.`,
           `Attack power: sum of the attack of the ships sent × (1 + race) × (1 + weapon technology) × (1 + scout stations). Defense power: (quadrants × ${v.bulwarkPerLevel} × planetary bulwarks + sum of the defense of all combat ships at home) × (1 + race) × (1 + defense belt) × (1 + scout stations). Each side varies randomly by up to ±${v.combatVariance}. The higher power wins.`,
-          `Losses: the winner loses ${v.winnerLoss} × (loser's power / own power) of its combat ships – the clearer the victory, the fewer. The loser loses ${v.loserLoss} × power ratio, at most ${v.loserMax} (ratio up to ${v.loserCap}). Race, reinforced shields and the opponent's bonus on enemy losses apply on top; for the defender also attack status, size protection and underground hangars.`,
+          `Losses: the winner loses ${v.winnerLoss} × (loser's power / own power) of its combat ships – the clearer the victory, the fewer. The loser loses ${v.loserLoss} × power ratio, at most ${v.loserMax} (ratio up to ${v.loserCap}). Race, reinforced shields and the opponent's bonus on enemy losses apply on top; for the defender also attack status, size protection and underground hangars. Fractions are decided by chance: if a side loses 2.4 ships of a type on paper, it loses 2, and a third with a 40 % chance. So even a single ship is only lost with the loss rate as its probability. The combat calculator shows the rounded expected value.`,
           `Size protection: if the attacker has more points, the defender loses only (defender points / attacker points)^${v.sizeExponent} of the usual ships and quadrants. Conquest: (${v.conquestRate} + ${v.invasionPerLevel} × invasion doctrine) × (1 + race) of the target's quadrants, at most ${v.conquestCap} of your own.`,
           `Espionage: success chance = spy attack / (spy attack + spy defense), between ${v.spyMin} and ${v.spyMax}. Spy attack = sum of the ships sent × (1 + race) × (1 + cloaking fields) × (1 + intelligence centers) × mission factor (recon 1, theft ${v.missionTheft}, sabotage ${v.missionSabotage}). Spy defense = spy defense of all ships at home × (1 + race) × (1 + defense grid) × (1 + intelligence centers). Report level: spy attack / spy defense from ${v.reconExtended} extended, from ${v.reconFull} full. Losses: ${v.spyLossFail} of the spies on failure, ${v.spyLossSuccess} on success, changed by race and research.`,
           'The success chance of espionage is not a chance to win a battle. The combat calculator (#calculator) predicts whether an attack succeeds. The shipyard shows the effective values of your ships; hover over or tap a value to see where it comes from.',
@@ -1528,6 +1528,12 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.74.0': {
+        title: 'Fair losses for small fleets',
+        items: [
+          changed('Combat losses are no longer rounded up against you. Fractions are decided by chance: if you lose 2.4 ships on paper, you lose 2, and a third with a 40 % chance. Small fleets are no longer wiped out for sure.'),
+        ],
+      },
       '0.73.0': {
         title: 'Refund when dismissing, facilities for credits only',
         items: [

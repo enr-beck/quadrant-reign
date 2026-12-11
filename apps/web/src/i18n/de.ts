@@ -849,7 +849,7 @@ export const de = {
           ...(v.myBuild === '' ? [] : [`Deine Dauern jetzt (Rasse, Forschung und Gebäude eingerechnet): Einrichtung ${v.myBuild} Ticks, Quadrantenkauf ${v.myAnnex} Ticks, Schiffe ${v.myShips} Ticks, Forschung ${v.myResearch1} / ${v.myResearch2} / ${v.myResearch3} Ticks je Stufe (Ebene 1 / 2 / 3), Angriffsflotte ${v.myFleet} Ticks je Richtung, Spione ${v.mySpy} Ticks je Richtung. Ein Tick dauert online so lange, wie der Server es vorgibt; die Formulare zeigen die erwartete Uhrzeit.`]),
           `Punkte: Quadranten × ${v.scoreQuadrant} + Einrichtungen × ${v.scoreBuilding} + (Angriff + Verteidigung + Spionageangriff + Spionageabwehr aller Schiffe, auch unterwegs) × ${v.scoreShipPoint}. Danach richten sich Rangliste und Punktekorridor.`,
           `Angriffskraft: Summe des Angriffs der geschickten Schiffe × (1 + Rasse) × (1 + Waffentechnologie) × (1 + Späher-Stationen). Verteidigungskraft: (Quadranten × ${v.bulwarkPerLevel} × Planetare Bollwerke + Summe der Verteidigung aller Kampfschiffe daheim) × (1 + Rasse) × (1 + Verteidigungsgürtel) × (1 + Späher-Stationen). Jede Seite schwankt zufällig um bis zu ±${v.combatVariance}. Die höhere Kraft gewinnt.`,
-          `Verluste: Der Sieger verliert ${v.winnerLoss} × (Kraft des Verlierers / eigene Kraft) seiner Kampfschiffe – je klarer der Sieg, desto weniger. Der Verlierer verliert ${v.loserLoss} × Kräfteverhältnis, höchstens ${v.loserMax} (Verhältnis bis ${v.loserCap}). Darauf wirken Rasse, Verstärkte Schilde und der Bonus des Gegners auf gegnerische Verluste; beim Verteidiger zusätzlich Angriffs-Status, Größenschutz und Untergrundhangars.`,
+          `Verluste: Der Sieger verliert ${v.winnerLoss} × (Kraft des Verlierers / eigene Kraft) seiner Kampfschiffe – je klarer der Sieg, desto weniger. Der Verlierer verliert ${v.loserLoss} × Kräfteverhältnis, höchstens ${v.loserMax} (Verhältnis bis ${v.loserCap}). Darauf wirken Rasse, Verstärkte Schilde und der Bonus des Gegners auf gegnerische Verluste; beim Verteidiger zusätzlich Angriffs-Status, Größenschutz und Untergrundhangars. Bruchteile entscheidet der Zufall: Verliert eine Seite rechnerisch 2,4 Schiffe eines Typs, sind es 2 und mit 40 % Wahrscheinlichkeit ein drittes. Auch ein einzelnes Schiff geht also nur mit der Verlustrate als Wahrscheinlichkeit verloren. Der Kampfrechner zeigt den gerundeten Erwartungswert.`,
           `Größenschutz: Hat der Angreifer mehr Punkte, verliert der Verteidiger nur (Punkte Verteidiger / Punkte Angreifer)^${v.sizeExponent} der üblichen Schiffe und Quadranten. Eroberung: (${v.conquestRate} + ${v.invasionPerLevel} × Invasionsdoktrin) × (1 + Rasse) der Quadranten des Ziels, höchstens ${v.conquestCap} der eigenen.`,
           `Spionage: Erfolgschance = Spionageangriff / (Spionageangriff + Spionageabwehr), zwischen ${v.spyMin} und ${v.spyMax}. Spionageangriff = Summe der geschickten Schiffe × (1 + Rasse) × (1 + Tarnfelder) × (1 + Geheimdienstzentralen) × Missionsfaktor (Aufklärung 1, Raub ${v.missionTheft}, Sabotage ${v.missionSabotage}). Spionageabwehr = Spionageabwehr aller Schiffe daheim × (1 + Rasse) × (1 + Abwehrnetz) × (1 + Geheimdienstzentralen). Berichtsstufe: Spionageangriff / Spionageabwehr ab ${v.reconExtended} erweitert, ab ${v.reconFull} vollständig. Verluste: ${v.spyLossFail} der Spione bei Misserfolg, ${v.spyLossSuccess} bei Erfolg, verändert durch Rasse und Forschung.`,
           'Die Erfolgschance der Spionage ist keine Siegchance im Kampf. Ob ein Angriff gelingt, sagt der Kampfrechner (#calculator) voraus. Die Werft zeigt die effektiven Werte deiner Schiffe; fahre über einen Wert oder tippe ihn an, um zu sehen, woher er kommt.',
@@ -1574,6 +1574,12 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.74.0': {
+        title: 'Faire Verluste für kleine Flotten',
+        items: [
+          changed('Kampfverluste werden nicht mehr zu deinen Ungunsten aufgerundet. Bruchteile entscheidet der Zufall: Verlierst du rechnerisch 2,4 Schiffe, sind es 2 und mit 40 % Wahrscheinlichkeit ein drittes. Kleine Flotten gehen so nicht mehr sicher ganz verloren.'),
+        ],
+      },
       '0.73.0': {
         title: 'Erstattung beim Entlassen, Einrichtungen nur gegen Credits',
         items: [

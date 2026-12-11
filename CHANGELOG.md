@@ -4,6 +4,14 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.74.0] - 2026-12-11
+
+### Changed
+- **Combat losses are rounded randomly** (phase 74): `applyCombatLosses` no longer rounds the loser's losses up per ship type (`'ceil'`) and the winner's to the nearest integer. In a real battle, the integer part of count × rate is lost and the fraction is the probability of losing one more ship of that type, drawn from the seeded PRNG in `GameState` (both sides). On average the losses now equal the loss rate exactly: tiny fleets still pay the full rate on average, but small stacks are no longer wiped out for sure (2 cruisers at 30 % used to lose both). `settleBattle` takes an optional `rng` and returns the advanced one, `resolveBattle` passes the PRNG after the luck rolls; integer losses draw no random number. Without a PRNG (combat calculator) losses are rounded to the nearest integer as the expected value. `LossRounding` was removed. The combat help explains the rule.
+- Simulation (`npm run simulate`, 20 AI, 3 seeds): average quadrants per AI at tick 2,000 5,591 → 5,057.
+
+Protocol version and save format unchanged.
+
 ## [0.73.0] - 2026-12-11
 
 ### Changed

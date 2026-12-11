@@ -19,10 +19,10 @@ import {
   SHIPS,
   WINNER_BASE_LOSS_RATE,
 } from './constants';
-import { ceilSafe, clamp, floorSafe, roundSafe } from './math';
+import { clamp, floorSafe, roundSafe } from './math';
 import { getFreeQuadrants, getHangarShelter, getScoutStationBonus } from './modifiers';
 import { getEmpireScore, getSiegeLossFactor, getSiegeStatus, getSizeProtectionFactor, recordLostDefense } from './protection';
-import { nextFloat } from './rng';
+import { nextFloat, type RngState } from './rng';
 import { updateEmpire } from './state';
 import type { CombatBreakdown, CombatForceTier, FullCombatBreakdown, CombatProfile, CombatReport, Empire, EmpireId, GameState, PowerBreakdown, ShipCounts, ShipTypeId } from './types';
 
@@ -196,29 +196,43 @@ export function getRecycledCredits(empire: Pick<Empire, 'race'>, destroyedValue:
   return floorSafe(destroyedValue * RACES[empire.race].modifiers.recycling);
 }
 
-export type LossRounding = 'round' | 'ceil';
-
 /**
  * Wendet eine Verlustrate auf die Kampfschiffe einer Liste an (Spionageschiffe bleiben unberührt).
- * Der Verlierer rundet auf ('ceil'), damit auch Kleinstflotten nicht verlustfrei angreifen können.
+ * Mit `rng` (echter Kampf, Phase 74) wird je Schiffstyp zufällig gerundet: Der Bruchteil von Anzahl × Rate ist die
+ * Wahrscheinlichkeit für ein zusätzliches verlorenes Schiff. Im Mittel entsprechen die Verluste so genau der Rate,
+ * Kleinstflotten greifen im Mittel nicht verlustfrei an und gehen nicht mehr sicher ganz verloren (vorher rundete der
+ * Verlierer je Typ auf). Ohne `rng` (Kampfrechner) wird kaufmännisch gerundet, der erwartete Wert.
  */
 export function applyCombatLosses(
   ships: ShipCounts,
   rate: number,
-  rounding: LossRounding = 'round',
-): { survivors: ShipCounts; losses: ShipCounts } {
-  const roundFn = rounding === 'ceil' ? ceilSafe : roundSafe;
+  rng?: RngState,
+): { survivors: ShipCounts; losses: ShipCounts; rng?: RngState } {
   const r = clamp(rate, 0, 1);
   const survivors: ShipCounts = {};
   const losses: ShipCounts = {};
+  let state = rng;
   for (const id of SHIP_TYPE_IDS) {
     const count = ships[id] ?? 0;
     if (count === 0) continue;
-    const lost = SHIPS[id].kind === 'combat' ? Math.min(count, roundFn(count * r)) : 0;
+    let lost = 0;
+    if (SHIPS[id].kind === 'combat') {
+      const exact = count * r;
+      if (state === undefined) lost = roundSafe(exact);
+      else {
+        lost = floorSafe(exact);
+        if (exact > lost) {
+          const [roll, after] = nextFloat(state);
+          state = after;
+          if (roll < exact - lost) lost += 1;
+        }
+      }
+      lost = Math.min(count, lost);
+    }
     if (lost > 0) losses[id] = lost;
     if (count - lost > 0) survivors[id] = count - lost;
   }
-  return { survivors, losses };
+  return state === undefined ? { survivors, losses } : { survivors, losses, rng: state };
 }
 
 /**
@@ -326,12 +340,15 @@ export interface BattleSettlement {
   /** Titanium der Bergungsteams aus den eigenen Verlusten (Phase 58) */
   attackerSalvaged: number;
   defenderSalvaged: number;
+  /** PRNG nach der Zufallsrundung der Verluste; nur, wenn settleBattle einen bekommen hat (Phase 74) */
+  rng?: RngState;
 }
 
 /**
  * Verluste, Eroberung und Recycling eines Kampfs bei feststehenden Kräften (Zufall schon eingerechnet).
  * Gemeinsame Grundlage für den echten Kampf und den Kampfrechner. `siegeFactor` (Angriffs-Status) und `sizeFactor`
- * (Größenschutz, Phase 46) senken die Schiffsverluste und die Eroberung des Verteidigers.
+ * (Größenschutz, Phase 46) senken die Schiffsverluste und die Eroberung des Verteidigers. Mit `rng` werden die Verluste
+ * zufällig gerundet (echter Kampf), ohne kaufmännisch (Kampfrechner, erwarteter Wert).
  */
 export function settleBattle(
   attacker: CombatProfile,
@@ -341,6 +358,7 @@ export function settleBattle(
   defensePower: number,
   siegeFactor: number,
   sizeFactor = 1,
+  rng?: RngState,
 ): BattleSettlement {
   const defenderFactor = siegeFactor * sizeFactor;
   const attackerWon = attackPower > defensePower;
@@ -354,12 +372,10 @@ export function settleBattle(
     (1 + RACES[attacker.race].modifiers.enemyLosses) *
     defenderFactor;
 
-  const attackerResult = applyCombatLosses(fleetShips, attackerRate, attackerWon ? 'round' : 'ceil');
+  const { rng: rngAfterAttacker, ...attackerResult } = applyCombatLosses(fleetShips, attackerRate, rng);
+  const { rng: rngAfter, ...defenderLosses } = applyCombatLosses(defender.ships, defenderRate, rngAfterAttacker);
   // Untergrundhangars schützen Schiffe daheim – sie wirken nach allen anderen Faktoren
-  const defenderResult = shelterLosses(
-    applyCombatLosses(defender.ships, defenderRate, attackerWon ? 'ceil' : 'round'),
-    getHangarShelter(defender),
-  );
+  const defenderResult = shelterLosses(defenderLosses, getHangarShelter(defender));
   const quadrantsConquered = attackerWon ? getConquestCount(attacker, defender, defenderFactor) : 0;
 
   const destroyedValue = getShipsValue(attackerResult.losses) + getShipsValue(defenderResult.losses);
@@ -374,6 +390,7 @@ export function settleBattle(
     defenderRecycled: getRecycledCredits(defender, destroyedValue),
     attackerSalvaged: getSalvagedTitanium(attacker, attackerResult.losses),
     defenderSalvaged: getSalvagedTitanium(defender, defenderResult.losses),
+    ...(rngAfter === undefined ? {} : { rng: rngAfter }),
   };
 }
 
@@ -424,6 +441,7 @@ export function resolveBattle(
     defenderRecycled,
     attackerSalvaged,
     defenderSalvaged,
+    rng: rng3,
   } = settleBattle(
     attacker,
     defender,
@@ -432,13 +450,14 @@ export function resolveBattle(
     defensePower,
     siegeFactor,
     sizeFactor,
+    rng2,
   );
   const credit = (e: Empire, credits: number, titanium = 0): Empire =>
     credits > 0 || titanium > 0
       ? { ...e, resources: { credits: e.resources.credits + credits, titanium: e.resources.titanium + titanium } }
       : e;
 
-  let next: GameState = { ...state, rng: rng2 };
+  let next: GameState = { ...state, rng: rng3 ?? rng2 };
   next = updateEmpire(next, defenderId, (e) => {
     const after = credit(removeQuadrants({ ...e, ships: defenderResult.survivors }, quadrantsConquered), defenderRecycled, defenderSalvaged);
     return attackerWon ? recordLostDefense(after, state.tick) : after;
