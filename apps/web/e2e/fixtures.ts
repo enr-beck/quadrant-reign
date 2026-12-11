@@ -4,6 +4,7 @@ import {
   appendEvents,
   applyAction,
   getFleetTravelTicks,
+  getShipCapacity,
   NEWBIE_PROTECTION_TICKS,
   SHIP_TYPE_IDS,
   SHIPS,
@@ -380,5 +381,18 @@ export function pioneerSession() {
     pioneerProgress: 0.5,
     research: { ...e.research, economicDevelopment: 5, pioneerProgram: 10 },
   }));
+  return { session: { ...s, state } };
+}
+
+/**
+ * Flotte 25 Schiffe über der Kapazität, alle als Patrouillenjäger im Heimatsektor (Phase 77):
+ * Werft und Statusleiste warnen, im nächsten Tick verfallen 3 Schiffe (10 % von 25, aufgerundet).
+ */
+export function overCapacitySession() {
+  const s = createSession({ playerName: 'E2E-Imperium', race: 'terran', opponents: 3, seed: 7 });
+  const state = updateEmpire(s.state, s.playerId, (e) => {
+    const base = { ...e, ships: {}, shipQueue: [], fleets: [] };
+    return { ...base, ships: { terranPatrolFighter: getShipCapacity(base) + 25 } };
+  });
   return { session: { ...s, state } };
 }

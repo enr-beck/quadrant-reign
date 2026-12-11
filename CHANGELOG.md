@@ -4,6 +4,19 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.77.0] - 2026-12-11
+
+### Added
+- **Ship decay above capacity** (phase 77): closes the trick of building docks, filling them with ships and demolishing the docks again. When the used capacity (`getUsedCapacity`: home ships, fleets underway and the ship queue) exceeds `getShipCapacity`, `advanceTick` removes `SHIP_OVERCAPACITY_DECAY_RATE` (10 %) of the excess per tick, rounded up, at least 1 ship, at most the ships at home. Applies to any cause of excess, including quadrants lost to conquest.
+- Only home ships decay; fleets and queued orders count toward the excess but are untouched. Losses are split proportionally across combat and spy ship types; the fixed total is distributed by floor shares plus seeded-PRNG picks weighted by the remaining fractions (`distributeLosses`), so results are deterministic per seed. The PRNG is only advanced when there is something to distribute.
+- New module `overcapacity.ts` (`getDecayCount`, `distributeLosses`, `decayOverCapacity`) and `getShipExcess` in `modifiers.ts`. Decay runs after economy, fleets and missions of the tick and before the queues, so docks completed in the same tick prevent it.
+- New event `SHIPS_DECAYED` (`ships`, `excess`), shown as a message with a ship icon and "bad" tone.
+- Web: warning in the shipyard (excess, ships lost next tick, how to fix it), "n too many" under the capacity in the status bar, red capacity meter when overfull; help and `docs/gameplay*.md` describe the rule.
+- `npm run simulate` reports decay ticks and lost ships per group (5 seeds × 600 ticks: AI 7 ticks / 25 ships, players none).
+
+### Changed
+- Protocol version 34 → 35 (new event type in the player view). Save format unchanged; no migration, the rule arrives with the season reset.
+
 ## [0.76.0] - 2026-12-11
 
 ### Changed

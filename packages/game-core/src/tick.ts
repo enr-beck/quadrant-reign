@@ -8,6 +8,7 @@ import { recordEmpireHistory } from './history';
 import { closeMarketTick } from './market';
 import { grantRevenge } from './protection';
 import { completeMissions } from './missions';
+import { decayOverCapacity } from './overcapacity';
 import { resolveSpyMission } from './espionage';
 import { getCreditsPerTick, getFleetTravelTicks, getPioneerQuadrantsPerTick, getTitaniumPerTick } from './modifiers';
 import { floorSafe, tidyFraction } from './math';
@@ -207,10 +208,19 @@ function processQueues(state: GameState, empireId: EmpireId, pending: EventEntry
   return next;
 }
 
+/** Verfall über der Kapazität (Phase 77) für ein Imperium; zieht den PRNG nur, wenn etwas zu verteilen ist. */
+function applyOverCapacityDecay(state: GameState, empireId: EmpireId, pending: EventEntry[]): GameState {
+  const result = decayOverCapacity(state.empires[empireId]!, state.rng);
+  if (countShips(result.losses) === 0) return state;
+  pending.push({ empireId, payload: { type: 'SHIPS_DECAYED', ships: result.losses, excess: result.excess } });
+  return { ...updateEmpire(state, empireId, () => result.empire), rng: result.rng };
+}
+
 /**
  * Rückt das Spiel um einen Tick vor und gibt einen neuen State zurück (Eingabe bleibt unverändert).
  * Reihenfolge: 1. Wirtschaft aller Imperien, Tickende des Markts (Berichte, Verlauf, Ablauf)  2. Flotten aller Imperien  3. erfüllte Aufträge (sortierte IDs)
- * 4. Warteschlangen (sortierte IDs)  5. Messpunkt für den Verlauf jedes Imperiums.
+ * 4. Verfall über der Kapazität (Phase 77; nach Bau, Kampf und Rückkehr dieses Ticks)  5. Warteschlangen (sortierte IDs)
+ * 6. Messpunkt für den Verlauf jedes Imperiums.
  */
 export function advanceTick(state: GameState): GameState {
   const empires = { ...state.empires };
@@ -228,6 +238,7 @@ export function advanceTick(state: GameState): GameState {
     if (next.empires[id]!.fleets.length > 0) next = advanceFleets(next, id, pending);
   }
   for (const id of ids) next = completeMissions(next, id, pending);
+  for (const id of ids) next = applyOverCapacityDecay(next, id, pending);
   // Ereignisse dieses Ticks zuerst, damit gestartete Aufträge danach stehen (applyAction hängt eigene an)
   next = appendEvents(next, pending);
   const queueEvents: EventEntry[] = [];

@@ -18,6 +18,7 @@ import {
   aiBuild,
   aiBuildShips,
   aiResearch,
+  countShips,
   createInitialState,
   getCreditsPerTick,
   getEmpireScore,
@@ -71,6 +72,8 @@ interface RunResult {
   groupOf: Record<EmpireId, Group>;
   raceOf: Record<EmpireId, string>;
   final: GameState;
+  /** Verfall über der Kapazität (Phase 77): Ereignisse und verlorene Schiffe je Gruppe */
+  decay: Record<Group, { events: number; ships: number }>;
 }
 
 /** Spieler mit Verhalten „aktiv“: Ausbau wie die KI ihrer Rasse, aber ohne Angriff, Spionage und Handel. */
@@ -100,10 +103,17 @@ export function runSimulation(seed: number, options: SimulationOptions): RunResu
   });
 
   const actions: HostileAction[] = [];
+  const decay: Record<Group, { events: number; ships: number }> = { KI: { events: 0, ships: 0 }, passiv: { events: 0, ships: 0 }, aktiv: { events: 0, ships: 0 } };
   let lastEventId = 0;
   const collect = () => {
     const fresh = getHostileActions(s, lastEventId);
     actions.push(...fresh);
+    for (const e of s.events) {
+      if (e.id <= lastEventId || e.type !== 'SHIPS_DECAYED') continue;
+      const d = decay[groupOf[e.empireId]!];
+      d.events++;
+      d.ships += countShips(e.ships);
+    }
     lastEventId = s.events.reduce((max, e) => Math.max(max, e.id), lastEventId);
   };
   const theft: TheftSamples = { stock: { KI: [], passiv: [], aktiv: [] }, gain: { KI: [], passiv: [], aktiv: [] }, bunkered: { KI: [], passiv: [], aktiv: [] } };
@@ -115,7 +125,7 @@ export function runSimulation(seed: number, options: SimulationOptions): RunResu
     s = advanceTick(s);
     collect();
   }
-  return { actions, theft, groupOf, raceOf, final: s };
+  return { actions, theft, groupOf, raceOf, final: s, decay };
 }
 
 /** Wert von Credits und Titanium in Credits zum aktuellen Durchschnittspreis. */
@@ -221,6 +231,15 @@ export function formatSimulation(runs: readonly RunResult[], options: Simulation
     const empires = runs.flatMap((r) => Object.values(r.final.empires).filter((e) => r.groupOf[e.id] === group));
     const avg = (f: (e: (typeof empires)[number]) => number) => empires.reduce((sum, e) => sum + f(e), 0) / Math.max(1, empires.length);
     out.push(`  ${group.padEnd(7)} Quadranten ${num(avg((e) => e.quadrants)).padStart(7)}   Punkte ${num(avg(getEmpireScore), 0).padStart(8)}`);
+  }
+  out.push('');
+
+  // 5b. Verfall über der Kapazität (Phase 77)
+  out.push('Verfall über der Kapazität (Summe über alle Seeds): Ticks mit Verfall, verlorene Schiffe');
+  for (const group of GROUPS) {
+    const events = runs.reduce((sum, r) => sum + r.decay[group].events, 0);
+    const ships = runs.reduce((sum, r) => sum + r.decay[group].ships, 0);
+    out.push(`  ${group.padEnd(7)} ${String(events).padStart(6)} Ticks   ${String(ships).padStart(7)} Schiffe`);
   }
   out.push('');
 

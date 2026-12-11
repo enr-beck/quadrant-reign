@@ -299,6 +299,7 @@ export const en: Messages = {
     demolished: (n: N, building: string) => `Demolished ${n}× ${building}`,
     dismissed: (n: N, ship: string) => `Dismissed ${n}× ${ship}`,
     dismissedRefund: (n: N, ship: string, cr: N, ti: N) => `Dismissed ${n}× ${ship}, refunded ${cr} credits and ${ti} titanium`,
+    decayed: (ships: string, excess: N) => `Over ship capacity (${excess} too many): ${ships} lost`,
     completed: (n: N, what: string) => `${n}× ${what} completed`,
     researchCompleted: (research: string, level: N) => `${research} reached level ${level}`,
     researchAbandoned: (research: string, level: N) => `Abandoned ${research} (level ${level})`,
@@ -546,6 +547,7 @@ export const en: Messages = {
     tick: 'Tick',
     quadrants: 'Quadrants',
     capacity: 'Capacity',
+    overCapacity: (n: N) => `${n} too many`,
     protection: 'Protection',
     free: (n: N) => `${n} free`,
     protectedUntil: (n: N) => `until tick ${n}`,
@@ -737,6 +739,7 @@ export const en: Messages = {
         body: (v: HelpValues) => [
           'Each race has four combat ships and one or two spy ships of its own. Combat ships have attack and defense, spy ships have spy attack and spy defense. Combat ships without attack only protect your home sector.',
           'All ships use capacity, including those under construction and in fleets. Quadrants, docks and Extended Planetary Capacity add capacity.',
+          `If you are over capacity (e.g. after demolishing docks or losing quadrants), ${v.overCapacityDecay} of the excess is lost each tick, at least one ship. Only ships in your home sector are affected, proportionally by type; fleets and ships under construction count toward the excess but are not lost.`,
           '"Max" picks the largest number your resources and capacity allow.',
           `"Dismiss" gives up ships in your home sector after a confirmation. The capacity is freed at once, and you get back ${v.dismissRefund} of the base price in credits and titanium (without the construction hall discount). Ships in fleets or under construction cannot be dismissed.`,
         ],
@@ -947,6 +950,8 @@ export const en: Messages = {
     spyTitle: 'Spy ships',
     capacity: (used: N, total: N) => `Capacity ${used} / ${total}`,
     capacityLabel: 'Ship capacity',
+    overCapacity: (excess: N, perTick: N, rate: string) =>
+      `Your fleet is ${excess} ships over capacity. Each tick, ${rate} of the excess (currently ${perTick}) is lost from the ships in your home sector until it fits again. Fix: build docks, dismiss ships or research capacity.`,
     ship: 'Ship',
     attack: 'Att.',
     defense: 'Def.',
@@ -1524,6 +1529,13 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.77.0': {
+        title: 'Ships above capacity decay',
+        items: [
+          added('If your fleet is over ship capacity, 10 % of the excess ships (at least one) are lost from your home sector every tick, proportionally by ship type. This applies after demolishing docks as well as after losing quadrants. Fleets underway and ships under construction count, but are not lost.'),
+          added('The shipyard and the status bar warn you while you are over capacity and show how many ships are too many. Every decay shows up as a message.'),
+        ],
+      },
       '0.76.0': {
         title: 'New names for the AI',
         items: [

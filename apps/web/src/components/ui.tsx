@@ -268,7 +268,7 @@ export function Meter({ value, max, label }: { value: number; max: number; label
   const share = max > 0 ? Math.min(1, value / max) : 0;
   return (
     <span className="meter" role="meter" aria-label={label} aria-valuenow={value} aria-valuemin={0} aria-valuemax={max}>
-      <span className="meter-fill" style={{ width: `${share * 100}%` }} />
+      <span className={value > max ? 'meter-fill over' : 'meter-fill'} style={{ width: `${share * 100}%` }} />
     </span>
   );
 }

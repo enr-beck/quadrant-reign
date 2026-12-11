@@ -1,7 +1,7 @@
 import { expect, test } from './test';
 import type { Locator, Page } from '@playwright/test';
 import { NEWBIE_PROTECTION_TICKS } from '@quadrant-reign/game-core';
-import { basicReconSession, intelHistorySession, fleetArrivingSession, fleetSession, hangarSession, loadSession, lostAttackSession, marketSession, missionSession, pioneerSession, reconSession, researchSlotsSession, researchTreeSession, repelledSpySession, spyPoolSession, siegeSession, tracedSpySession } from './fixtures';
+import { basicReconSession, intelHistorySession, fleetArrivingSession, fleetSession, hangarSession, loadSession, lostAttackSession, marketSession, missionSession, overCapacitySession, pioneerSession, reconSession, researchSlotsSession, researchTreeSession, repelledSpySession, spyPoolSession, siegeSession, tracedSpySession } from './fixtures';
 import { group, nav, nextTick, openMenu, openTab, resetStorage, startLocalGame, tab } from './nav';
 
 // Rein lokale Tests (eigene Seite, eigener localStorage, kein Server): parallel auf alle Worker verteilen.
@@ -1735,6 +1735,25 @@ test('Schiffe entlassen: nur im Heimatsektor, mit Rückfrage, 40 % Erstattung (P
 
   await openTab(page, 'Kommandozentrale');
   await expect(page.getByText('3× Signalwacht entlassen, 720 Credits und 90 Titanium erstattet')).toBeVisible();
+});
+
+test('Über der Kapazität: Warnung in Werft und Statusleiste, Verfall je Tick (Phase 77)', async ({ page }) => {
+  const { session } = overCapacitySession();
+  await loadSession(page, session);
+  const excess = page.getByTestId('over-capacity');
+  await expect(excess).toHaveText('25 zu viel');
+  await expect(stat(page, 'Kapazität')).toHaveClass(/bad/);
+  await openTab(page, 'Werft & Flotte');
+  const warning = page.getByTestId('over-capacity-warning');
+  await expect(warning).toContainText('Deine Flotte liegt 25 Schiffe über der Kapazität.');
+  await expect(warning).toContainText('(jetzt 3)');
+  await page.screenshot({ path: 'e2e-screenshots/77-ueber-kapazitaet.png', fullPage: true });
+
+  await nextTick(page);
+  await expect(excess).toHaveText('22 zu viel');
+  await expect(warning).toContainText('Deine Flotte liegt 22 Schiffe über der Kapazität.');
+  await openTab(page, 'Kommandozentrale');
+  await expect(page.getByText('Über der Schiffskapazität (25 zu viel): 3× Patrouillenjäger verfallen')).toBeVisible();
 });
 
 test('Icons: Statusleiste, Menügruppen, Kosten und Kennzahl-Spalten (0.63.3)', async ({ page }) => {

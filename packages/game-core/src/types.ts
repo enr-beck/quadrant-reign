@@ -764,6 +764,8 @@ export type GameEventPayload =
   | { type: 'SHIPS_COMPLETED'; shipType: ShipTypeId; count: number }
   /** refund seit Phase 73 (fehlt bei älteren Ereignissen) */
   | { type: 'SHIPS_DISMISSED'; shipType: ShipTypeId; count: number; refund?: Resources }
+  /** Verfall über der Kapazität (Phase 77): verlorene Heimatschiffe und der Überschuss vor dem Verfall */
+  | { type: 'SHIPS_DECAYED'; ships: ShipCounts; excess: number }
   | { type: 'RESEARCH_COMPLETED'; research: ResearchId; level: number }
   /** Forschung aufgegeben (Phase 59); `level` = Stufe davor */
   | { type: 'RESEARCH_ABANDONED'; research: ResearchId; level: number }

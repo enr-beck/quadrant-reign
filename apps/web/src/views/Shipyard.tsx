@@ -2,11 +2,15 @@ import { useState } from 'react';
 import {
   getShipBuildTicks,
   getShipStatsBreakdown,
+  countShips,
+  getDecayCount,
   getShipCapacity,
+  getShipExcess,
   getShipCost,
   getShipDismissRefund,
   getUsedCapacity,
   SHIP_DISMISS_REFUND_SHARE,
+  SHIP_OVERCAPACITY_DECAY_RATE,
   SHIP_TYPE_IDS,
   SHIPS,
   type Empire,
@@ -41,6 +45,8 @@ export function Shipyard({ game }: { game: GameApi }) {
 
   const used = getUsedCapacity(e);
   const capacity = getShipCapacity(e);
+  const excess = getShipExcess(e);
+  const homeShips = countShips(e.ships);
   const inFleets = (id: ShipTypeId) => e.fleets.reduce((s, f) => s + (f.ships[id] ?? 0), 0);
   const inQueue = (id: ShipTypeId) => e.shipQueue.filter((o) => o.shipType === id).reduce((s, o) => s + o.count, 0);
   const building = e.shipQueue.map((o, i) => ({
@@ -158,6 +164,11 @@ export function Shipyard({ game }: { game: GameApi }) {
 
   return (
     <div className="grid">
+      {excess > 0 && (
+        <p className="notice wide" role="alert" data-testid="over-capacity-warning">
+          {t.overCapacity(fmt(excess), fmt(getDecayCount(excess, homeShips)), i18n.fmtPct(SHIP_OVERCAPACITY_DECAY_RATE))}
+        </p>
+      )}
       <Panel title={m.inProgress.shipsTitle} collapseId="in-progress-ship">
         <InProgress game={game} items={building} empty={m.inProgress.noShips} />
       </Panel>

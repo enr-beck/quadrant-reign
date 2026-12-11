@@ -33,7 +33,7 @@ export interface HelpValues {
   bunkerCredits: N; bunkerTitanium: N; hangarShips: N; intelPerPercent: N; intelMax: N; reconExtended: N; reconFull: N;
   annexBase: N; annexPerQuadrant: N; annexTicks: N; logisticsPerLevel: N; pioneerPerLevel: N; pioneerHalf: N; buildTicks: N;
   tier3Slots: N; tier1Cost: N; tier1Ticks: N; tier2Cost: N; tier2Ticks: N; tier3Cost: N; tier3Ticks: N; researchGrowth: N;
-  travelTicks: N; conquestRate: N; conquestCap: N; minQuadrants: N; dismissRefund: N;
+  travelTicks: N; conquestRate: N; conquestCap: N; minQuadrants: N; dismissRefund: N; overCapacityDecay: N;
   bulwarkPerLevel: N; salvagePerLevel: N; carrierPerLevel: N; invasionPerLevel: N;
   spyActions: N; rapidActions: N; reserveActions: N; reserveLosses: N; newbieTicks: N; corridorMin: N; /** leer = nach oben offen */ corridorMax: N; cooldown: N; revengeTicks: N; siegeWindow: N; siegeYellow: N; siegeRed: N; sizeDouble: N; spyTravel: N;
   lateShare: N; lateProtectionShare: N; lateMaxProtection: N;
@@ -343,6 +343,7 @@ export const de = {
     demolished: (n: N, building: string) => `${n}× ${building} abgerissen`,
     dismissed: (n: N, ship: string) => `${n}× ${ship} entlassen`,
     dismissedRefund: (n: N, ship: string, cr: N, ti: N) => `${n}× ${ship} entlassen, ${cr} Credits und ${ti} Titanium erstattet`,
+    decayed: (ships: string, excess: N) => `Über der Schiffskapazität (${excess} zu viel): ${ships} verfallen`,
     completed: (n: N, what: string) => `${n}× ${what} fertiggestellt`,
     researchCompleted: (research: string, level: N) => `${research} erreicht Stufe ${level}`,
     researchAbandoned: (research: string, level: N) => `${research} (Stufe ${level}) aufgegeben`,
@@ -592,6 +593,7 @@ export const de = {
     tick: 'Tick',
     quadrants: 'Quadranten',
     capacity: 'Kapazität',
+    overCapacity: (n: N) => `${n} zu viel`,
     protection: 'Schutz',
     free: (n: N) => `${n} frei`,
     protectedUntil: (n: N) => `bis Tick ${n}`,
@@ -783,6 +785,7 @@ export const de = {
         body: (v: HelpValues) => [
           'Jede Rasse hat vier eigene Kampfschiffe und ein oder zwei Spionageschiffe. Kampfschiffe haben Angriff und Verteidigung, Spionageschiffe Spionageangriff und -verteidigung. Kampfschiffe ohne Angriff schützen nur deinen Heimatsektor.',
           'Alle Schiffe belegen Kapazität, auch solche im Bau und in Flotten. Mehr Kapazität bringen Quadranten, Docks und Erweiterte Planetenkapazität.',
+          `Liegst du über der Kapazität (z. B. nach dem Abriss von Docks oder dem Verlust von Quadranten), verfallen jeden Tick ${v.overCapacityDecay} des Überschusses, mindestens ein Schiff. Betroffen sind nur Schiffe im Heimatsektor, anteilig je Typ; Flotten und Aufträge im Bau zählen zum Überschuss, verfallen aber nicht.`,
           '„Max“ wählt die größte Anzahl, die Ressourcen und Kapazität erlauben.',
           `„Entlassen“ gibt nach einer Rückfrage Schiffe im Heimatsektor auf. Die Kapazität wird sofort frei, und du bekommst ${v.dismissRefund} des Grundpreises in Credits und Titanium zurück (ohne Rabatt der Konstruktionshallen). Schiffe in Flotten und im Bau lassen sich nicht entlassen.`,
         ],
@@ -993,6 +996,8 @@ export const de = {
     spyTitle: 'Spionageschiffe',
     capacity: (used: N, total: N) => `Kapazität ${used} / ${total}`,
     capacityLabel: 'Schiffskapazität',
+    overCapacity: (excess: N, perTick: N, rate: string) =>
+      `Deine Flotte liegt ${excess} Schiffe über der Kapazität. Jeden Tick verfallen ${rate} des Überschusses (jetzt ${perTick}) aus den Schiffen im Heimatsektor, bis sie wieder hineinpasst. Abhilfe: Docks bauen, Schiffe entlassen oder Kapazität erforschen.`,
     ship: 'Schiff',
     attack: 'Angr.',
     defense: 'Vert.',
@@ -1570,6 +1575,13 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.77.0': {
+        title: 'Schiffe über der Kapazität verfallen',
+        items: [
+          added('Liegt deine Flotte über der Schiffskapazität, verfallen jeden Tick 10 % der überzähligen Schiffe (mindestens eins) aus dem Heimatsektor, anteilig je Schiffstyp. Das gilt nach dem Abriss von Docks ebenso wie nach dem Verlust von Quadranten. Flotten unterwegs und Schiffe im Bau zählen mit, verfallen aber nicht.'),
+          added('Werft und Statusleiste warnen, solange du über der Kapazität liegst, und nennen, wie viele Schiffe zu viel sind. Jeder Verfall erscheint als Meldung.'),
+        ],
+      },
       '0.76.0': {
         title: 'Neue Namen für die KI',
         items: [

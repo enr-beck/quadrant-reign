@@ -152,7 +152,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 | 74 | Zufallsrundung der Kampfverluste ✅ (abgeschlossen 2026-12-11, Version 0.74.0) | [phase-74-loss-rounding.md](phase-74-loss-rounding.md) |
 | 75 | Schiffswerte ×10, Kampf-Rassenboni in den Schiffen ✅ (abgeschlossen 2026-12-11, Version 0.75.0) | [phase-75-ship-values-x10.md](phase-75-ship-values-x10.md) |
 | 76 | Zufällige KI-Namen aus Präfix und Suffix ✅ (abgeschlossen 2026-12-11, Version 0.76.0) | [phase-76-random-ai-names.md](phase-76-random-ai-names.md) |
-| 77 | Verfall von Schiffen über der Kapazität 🚧 | [phase-77-ship-overcapacity.md](phase-77-ship-overcapacity.md) |
+| 77 | Verfall von Schiffen über der Kapazität ✅ (abgeschlossen 2026-12-11, Version 0.77.0) | [phase-77-ship-overcapacity.md](phase-77-ship-overcapacity.md) |
 
 Laufende bzw. neue Phasen: Zeile in dieser Tabelle ergänzen (Status in der Phasen-Datei pflegen).
 

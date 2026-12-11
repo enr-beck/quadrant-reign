@@ -69,7 +69,7 @@ Jede Einrichtung braucht 20 Ticks Bauzeit. Sind alle Quadranten bebaut, annektie
 
 ![Werft mit Kampf- und Spionageschiffen](screenshots/de/05-shipyard.png)
 
-Jede Rasse hat vier Kampfschiffe und ein oder zwei Spionageschiffe. Schiffe kosten Credits und Titanium, brauchen 20 Ticks Bauzeit (manche Rassen weniger) und belegen **Kapazität**, die von Quadranten und Docks kommt. Entlässt du Schiffe im Heimatsektor, bekommst du 40 % ihres Grundpreises zurück (ohne Rabatt der Konstruktionshallen).
+Jede Rasse hat vier Kampfschiffe und ein oder zwei Spionageschiffe. Schiffe kosten Credits und Titanium, brauchen 20 Ticks Bauzeit (manche Rassen weniger) und belegen **Kapazität**, die von Quadranten und Docks kommt. Entlässt du Schiffe im Heimatsektor, bekommst du 40 % ihres Grundpreises zurück (ohne Rabatt der Konstruktionshallen). Liegt deine Flotte über der Kapazität (nach dem Abriss von Docks oder dem Verlust von Quadranten), verfallen jeden Tick 10 % des Überschusses (mindestens ein Schiff) aus dem Heimatsektor, anteilig je Schiffstyp; Flotten und Aufträge im Bau zählen zum Überschuss, verfallen aber nicht.
 
 ## Rassen und ihre Schiffe
 

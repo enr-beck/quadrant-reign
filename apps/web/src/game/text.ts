@@ -209,6 +209,8 @@ export function describeEvent(i18n: I18n, names: NameSource, event: GameEvent): 
       return event.refund
         ? t.dismissedRefund(fmt(event.count), m.ships[event.shipType], fmt(event.refund.credits), fmt(event.refund.titanium))
         : t.dismissed(fmt(event.count), m.ships[event.shipType]);
+    case 'SHIPS_DECAYED':
+      return t.decayed(shipList(i18n, event.ships), fmt(event.excess));
     case 'RESEARCH_COMPLETED':
       return t.researchCompleted(m.research[event.research].name, fmt(event.level));
     case 'RESEARCH_ABANDONED':
@@ -337,6 +339,8 @@ export function eventTone(event: GameEvent): 'good' | 'bad' | 'neutral' {
       return 'good';
     case 'SPY_INCIDENT':
       return event.success ? 'bad' : 'good';
+    case 'SHIPS_DECAYED':
+      return 'bad';
     default:
       return 'neutral';
   }

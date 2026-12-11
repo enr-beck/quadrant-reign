@@ -260,6 +260,11 @@ export function getUsedCapacity(empire: Empire): number {
   return used;
 }
 
+/** Überzählige Schiffe über der Kapazität (0, solange die Flotte hineinpasst; Phase 77). */
+export function getShipExcess(empire: Empire): number {
+  return Math.max(0, getUsedCapacity(empire) - getShipCapacity(empire));
+}
+
 /** Kosten für `count` Schiffe inkl. Konstruktionshallen- und Rassenrabatt (pro Stück aufgerundet). */
 export function getShipCost(empire: Empire, shipType: ShipTypeId, count: number): Resources {
   const def = SHIPS[shipType];

@@ -3,6 +3,7 @@ import {
   getCreditsPerTick,
   getFreeQuadrants,
   getShipCapacity,
+  getShipExcess,
   getTitaniumPerTick,
   getUsedCapacity,
   isNewbieProtected,
@@ -33,6 +34,7 @@ export function StatusBar({ game }: { game: GameApi }) {
   const { view } = game;
   const e = view.self;
   const protectedNow = isNewbieProtected(view, e);
+  const excess = getShipExcess(e);
   return (
     <div className="statusbar">
       <div className="stat">
@@ -56,9 +58,10 @@ export function StatusBar({ game }: { game: GameApi }) {
       </div>
       <div className="stat">
         <StatLabel icon="capacity" text={t.capacity} />
-        <span className="value">
+        <span className={excess > 0 ? 'value bad' : 'value'}>
           {fmt(getUsedCapacity(e))} / {fmt(getShipCapacity(e))}
         </span>
+        {excess > 0 && <span className="delta bad" data-testid="over-capacity">{t.overCapacity(fmt(excess))}</span>}
       </div>
       <div className="stat">
         <StatLabel icon="protection" text={t.protection} />

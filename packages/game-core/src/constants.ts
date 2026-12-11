@@ -254,6 +254,12 @@ export const UNDERGROUND_HANGAR_SHIPS = 4;
 /** Grundkapazität an Schiffen (Kampf + Spionage) pro Quadrant. */
 export const BASE_SHIP_CAPACITY_PER_QUADRANT = 10;
 
+/**
+ * Verfall über der Kapazität (Phase 77): Liegt die belegte Kapazität (Heimat, Flotten, Bauschleife) über der
+ * Kapazität, verfällt jeden Tick dieser Anteil des Überschusses (aufgerundet, mindestens 1), nur aus den Heimatschiffen.
+ */
+export const SHIP_OVERCAPACITY_DECAY_RATE = 0.1;
+
 /** Kosten des n-ten neuen Quadranten: (BASE + PER_QUADRANT × aktuelle Anzahl) × Rassenfaktor. */
 export const ANNEX_BASE_COST = 1_000;
 export const ANNEX_COST_PER_QUADRANT = 20;

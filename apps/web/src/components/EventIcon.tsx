@@ -22,6 +22,7 @@ export function eventIcon(event: GameEvent): IconName {
       return 'build';
     case 'SHIPS_COMPLETED':
     case 'SHIPS_DISMISSED':
+    case 'SHIPS_DECAYED':
       return 'ship';
     case 'RESEARCH_COMPLETED':
     case 'RESEARCH_ABANDONED':

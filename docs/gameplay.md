@@ -69,7 +69,7 @@ Every facility takes 20 ticks to build. When all quadrants are built on, annex n
 
 ![Shipyard with combat ships and spy ships](screenshots/en/05-shipyard.png)
 
-Every race has four combat ships and one or two spy ships. Ships cost credits and titanium, take 20 ticks to build (fewer for some races) and use up **capacity**, which comes from quadrants and docks. Dismissing ships in the home sector refunds 40 % of their base price (without the construction hall discount).
+Every race has four combat ships and one or two spy ships. Ships cost credits and titanium, take 20 ticks to build (fewer for some races) and use up **capacity**, which comes from quadrants and docks. Dismissing ships in the home sector refunds 40 % of their base price (without the construction hall discount). If your fleet is over capacity (after demolishing docks or losing quadrants), 10 % of the excess (at least one ship) is lost from the home sector every tick, proportionally by ship type; fleets and ships under construction count toward the excess but are not lost.
 
 ## Races and their ships
 

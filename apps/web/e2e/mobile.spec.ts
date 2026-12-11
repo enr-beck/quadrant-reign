@@ -1,7 +1,7 @@
 import { expect, test } from './test';
 import type { Page } from '@playwright/test';
 import { E2E_PASSWORD, registerOnline } from './online-helpers';
-import { attackedSession, basicReconSession, fleetArrivingSession, fleetSession, hangarSession, loadSession, lostAttackSession, missionSession, UNSEEN_HOSTILE_MARKER, marketSession, reconSession, repelledSpySession, researchSlotsSession, researchTreeSession, REWOUND_SEEN_MARKER, siegeSession, unprotectedSession } from './fixtures';
+import { attackedSession, basicReconSession, fleetArrivingSession, fleetSession, hangarSession, loadSession, lostAttackSession, missionSession, overCapacitySession, UNSEEN_HOSTILE_MARKER, marketSession, reconSession, repelledSpySession, researchSlotsSession, researchTreeSession, REWOUND_SEEN_MARKER, siegeSession, unprotectedSession } from './fixtures';
 import { adminSection, empireTab, group, nextTick, openMenu, openTab, resetStorage, startLocalGame, tab } from './nav';
 
 /**
@@ -291,6 +291,19 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await movements.scrollIntoViewIfNeeded();
       await expectMobileLayout(page, width, 'Flottenbewegungen in der Galaxie');
       await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-45-galaxie-flotten.png`);
+    });
+
+    test('Warnung über der Kapazität passt auf den Bildschirm (Phase 77)', async ({ page }) => {
+      const { session } = overCapacitySession();
+      await loadSession(page, session);
+      await expect(page.getByTestId('over-capacity')).toHaveText('25 zu viel');
+      await expectMobileLayout(page, width, 'Statusleiste über der Kapazität');
+      await openTab(page, 'Werft & Flotte', 'tap');
+      const warning = page.getByTestId('over-capacity-warning');
+      await expect(warning).toContainText('25 Schiffe über der Kapazität');
+      await warning.scrollIntoViewIfNeeded();
+      await expectMobileLayout(page, width, 'Warnung über der Kapazität');
+      await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-77-ueber-kapazitaet.png`);
     });
 
     test('Rückfrage beim Entlassen von Schiffen passt auf den Bildschirm', async ({ page }) => {
