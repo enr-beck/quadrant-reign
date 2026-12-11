@@ -46,5 +46,13 @@ Wirtschaftsentwicklung ist die einzige Forschung der Ebene 1 ohne Nachfolger auf
   Simulation (20 KI, 1500 Ticks, 3 Seeds): KI-Schnitt 3426 statt 3439 Quadranten, 89.130 statt 87.312 Punkte,
   Angriffe 6410 statt 6492, auf Spieler 7 wie vorher. Die KI erforscht Siedlungslogistik nur bis 2 (Voraussetzung).
 
+- 2026-12-11: Nachtrag (0.75.0): Wirkung flach statt anteilig. `effectPerLevel` 0,05 → 1, `getAnnexTicks` =
+  max(`MIN_BUILD_TICKS`, Grunddauer − Stufe). Stufe 10: Standard 20 → 10, Terraner 15 → 5, Sylphen 10 → 1 (1 Tick bei den
+  Sylphen ist als Rassenbonus gewollt, Entscheidung des Users). Laufende Annexionen behalten ihre Restzeit (`ticksLeft` wird
+  beim Einreihen gesetzt). Geändert: `constants.ts`, `modifiers.ts`, `settlementLogistics.test.ts`, `Research.tsx`
+  (`ABSOLUTE_EFFECT`), `Help.tsx` (`minTicks`), `i18n/de|en/game.ts` und `help.ts`. Aus einer parallelen Sitzung; landete
+  in Commit a74b833, dessen Message nur die Client-Änderungen von 0.74.4 nennt (Historie bleibt unverändert). Typecheck,
+  Unit-Tests, Web-Build und betroffene E2E-Tests (Chromium) waren dort grün.
+
 ## Offene Punkte
 - Keine.

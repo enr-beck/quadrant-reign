@@ -4,13 +4,16 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
-## [0.74.4] - 2026-12-11
+## [0.75.0] - 2026-12-11
 
-Small client patch.
+Balancing change in game-core (affects the server), plus the client changes first prepared as 0.74.4 (never tagged, merged into this version).
 
 ### Added
 - Reports: combat reports get "Copy report" and, where the browser offers the Web Share API, "Share", as plain text in the chosen language: event line with tick, attacker, defender, combat power (or the attacker's own power plus the force tier, as in the attacker's report), losses on both sides and conquered quadrants. It contains only what the report already shows. Recon and combat reports share one component (`ShareActions` in `Reports.tsx`); the manual copy field is a text area for multi-line text. Text built by `combatReportText` in `game/text.ts` (unit test); E2E checks the shared title and text, the copy fallback and the layout on Pixel 7 and iPhone 13.
 - Start page: a decorative space scene above the logo (own SVG, `components/StartHero.tsx`): star field, planet with ring, moon and two ship silhouettes. Hidden from screen readers, no animation, fixed star positions; all colors from theme variables via CSS classes. E2E checks that stars and planet use the colors of every theme (screenshot per theme) and the start screen layout on phones.
+
+### Changed
+- Settlement Logistics now shortens annexation by a flat 1 tick per level instead of 5 % (minimum 1 tick, `MIN_BUILD_TICKS`): `effectPerLevel` 0.05 → 1, `getAnnexTicks` = max(MIN_BUILD_TICKS, base − level). At level 10 standard races 20 → 10, Terrans 15 → 5, Sylphs 10 → 1 (the 1-tick annexation of the Sylphs is an intended race bonus). Applies to new annex orders; running ones keep their remaining time. Research view and help show the effect in ticks. Note: this change shipped in commit a74b833, whose message only names the client changes (it came from a parallel session and was committed together with them).
 
 ## [0.74.3] - 2026-12-11
 

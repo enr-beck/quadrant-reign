@@ -10,11 +10,12 @@ export const news: Messages['news'] = {
   latest: 'current',
   kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
   entries: {
-    '0.74.4': {
-      title: 'Share combat reports, a space start page',
+    '0.75.0': {
+      title: 'Faster annexation, share combat reports',
       items: [
         added('Reports: combat reports can now be copied and, on your phone, shared too, as easy-to-read text with opponent, combat power, losses and conquered quadrants.'),
         added('Start page: a small space scene with stars, a planet and ships greets you, in the colors of your theme.'),
+        changed('Settlement Logistics now shortens annexing quadrants by 1 tick per level instead of 5 % (at least 1 tick). At level 10 it takes 10 instead of 20 ticks for most races, 5 instead of 15 for Terrans and 1 instead of 10 for Sylphs. This applies to new annexations; running ones keep their remaining time.'),
       ],
     },
     '0.74.3': {
