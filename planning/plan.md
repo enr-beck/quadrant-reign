@@ -153,7 +153,8 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 | 75 | Schiffswerte ×10, Kampf-Rassenboni in den Schiffen ✅ (abgeschlossen 2026-12-11, Version 0.77.0) | [phase-75-ship-values-x10.md](phase-75-ship-values-x10.md) |
 | 76 | Zufällige KI-Namen aus Präfix und Suffix ✅ (abgeschlossen 2026-12-11, Version 0.77.0) | [phase-76-random-ai-names.md](phase-76-random-ai-names.md) |
 | 77 | Verfall von Schiffen über der Kapazität ✅ (abgeschlossen 2026-12-11, Version 0.77.0) | [phase-77-ship-overcapacity.md](phase-77-ship-overcapacity.md) |
-| 78 | Patrouillenjäger der Terraner abschwächen 🚧 | [phase-78-terran-patrol-fighter.md](phase-78-terran-patrol-fighter.md) |
+| 78 | Patrouillenjäger der Terraner abschwächen ⏸ (zurückgestellt, erst Phase 79) | [phase-78-terran-patrol-fighter.md](phase-78-terran-patrol-fighter.md) |
+| 79 | Dynamischer Gebäudemix der KI, Abriss und Schiffstausch 🚧 | [phase-79-ai-dynamic-economy.md](phase-79-ai-dynamic-economy.md) |
 
 Laufende bzw. neue Phasen: Zeile in dieser Tabelle ergänzen (Status in der Phasen-Datei pflegen).
 

@@ -1,6 +1,6 @@
 # Phase 78: Patrouillenjäger der Terraner abschwächen
 
-> Übersicht: [plan.md](plan.md) · Stand: 🚧 in Arbeit (Backlog B „Terraner zu stark?“, Chat; Simulation 2026-12-11; Regeländerung vor dem Season-Start)
+> Übersicht: [plan.md](plan.md) · Stand: ⏸ zurückgestellt bis zur Messung nach Phase 79 (Backlog B „Terraner zu stark?“, Chat; Simulation 2026-12-11; Regeländerung vor dem Season-Start)
 
 ## Ausgangslage
 Spieler melden im Chat: Terraner sind defensiv gespielt sehr stark. Die Simulation (0.77.0, `npm run simulate -- --seeds 10 --ticks 1200 --players 10`) bestätigt das für die KI:
@@ -31,7 +31,23 @@ Ursache: Der **Patrouillenjäger** (Angriff 20, Verteidigung 23, 600 Credits) is
 
 ## Statuslog
 - 2026-12-11: Phase angelegt nach Simulation (Kampfbilanz je KI-Rasse, aktive Spieler je Rasse; Werkzeuge in `simulateCli.ts` seit `04c8d96` und `aa8bbf8`).
+- 2026-12-11: **Verteidigung senken wirkt nicht.** 10 Seeds × 1200 Ticks, `--players 10`; Punkte Terraner-KI / erlittene Angriffe / Angriffe auf Spieler je Imperium: V 23 → 183.851 / 5,9 / 18,3; V 18 → 187.857 / 2,4 / 20,0; V 15 → 185.184 / 4,5 / 18,9. Unterschiede im Rauschen.
+- 2026-12-11: **Diagnose** (temporärer Probe-Test, 3 Seeds × 1200 Ticks, nur KI; Stichprobe aller Angreifer→Ziel-Paare alle 50 Ticks):
+  - Terraner-Flotte am Ende zu 87 % Patrouillenjäger (nach Schiffswertpunkten).
+  - Verteidigung je Quadrant (Median): Terraner 63,7, alle anderen 13–36. Kraft der Angreifer ÷ geschätzte Verteidigung (Median) 0,28, nötig wären 1,15–1,3. Die Senkung auf 15 (−35 %) bringt das nicht annähernd über die Schwelle.
+  - Prüfung gegen Terraner-Ziele: 85 % kein brauchbarer Bericht, 10 % zu stark, 1 % möglich (Drakonid/Pyrarch als Ziel: 10–11 % möglich). Terraner werden auch am seltensten aufgeklärt (435 gegenüber bis zu 1.180).
+  - **Eigentliche Ursache: Der Patrouillenjäger kostet kein Titanium** (600 Cr, 0 Ti). Alle anderen Rassen rüsten mit Titanium-Schiffen und sind durch Titanium begrenzt (Terraner-KI 935 Ti/Tick, aber 1 Mio. Cr/Tick). Die Terraner-KI erreicht ihr Flottenziel (Angriff *und* Verteidigung ≥ `fleetPowerPerQuadrant` × Quadranten) allein mit Credits. Die drei stärksten KI-Rassen sind genau die, deren Hauptschiff nur Credits kostet: Terraner (Patrouillenjäger), Chitari (Brutkreuzer, 4.880 Cr), Lumen (Lichtsucher, 900 Cr).
+
+- 2026-12-11: **Titanium-Kosten, Batch 1** (10 Seeds × 1200 Ticks, `--players 10`, KI-Gebäudemix unverändert). Variante A: Patrouillenjäger 300 Cr + 75 Ti (wertneutral zu `MARKET_BASE_PRICE` 4). Variante B: dazu Lichtsucher 448 Cr + 113 Ti, Brutkreuzer 2.440 Cr + 610 Ti.
+  - Punkte Terraner-KI: heute 183.851 → A 44.712 → B 51.445; Angriffe der Terraner-KI auf Spieler je Imperium 18,3 → 0,4 → 0,8.
+  - Chitari-KI 69.982 → A 59.031 → B 12.062; Lumen-KI 48.152 → 39.158 → 19.216.
+  - Rasse bei gleichem Verhalten (aktive Spieler): Terraner 92.829 → 102.822 → 102.322; Lumen 108.996 → 107.451 → 61.112; Chitari 77.819 → 82.346 → 39.721.
+  - Bewertung: A beseitigt den Ausreißer, ohne die Rasse für Spieler zu schwächen; B ist zu hart für Chitari und Lumen. Offen: ob das am starren Minenanteil der KI liegt (Batch 2 mit 35 % Minen, siehe Phase 79).
+- 2026-12-11: **Fregatten-Strategie** (temporärer Probe-Test, 5 Seeds × 1200 Ticks, 20 KI, je 4 Terraner je Verhalten, greifen nie an): nur Geleitfregatten 122.079 Punkte, 0,1 erlittene Angriffe, 23 Quadranten verloren; bis Tick 400 Fregatten 116.175 / 2,3 / 222; normal 97.706 / 6,8 / 637. Mit Variante A gleiches Bild (F 122.570). Wer genug Verteidigung baut, wird von der KI praktisch nie angegriffen (Angriff erst ab `attackMargin` 1,15–1,3 der geschätzten Verteidigung).
+
+- 2026-12-11: **Zurückgestellt** (User): Erst Phase 79 (dynamischer Gebäudemix der KI) umsetzen, dann ohne Änderung am Patrouillenjäger neu messen. Verschwindet der Ausreißer, wird diese Phase verworfen; sonst Variante A ohne festen Minenanteil. Batch 2 (KI mit 35 % Minen): A 60.802 Punkte Terraner-KI, Chitari 67.208, Lumen 51.076, Angriffe auf Spieler 1,1; B lässt die Chitari auch mit mehr Minen abstürzen (KI 14.045, aktiv 40.736). Fregatten mit 40 % Minen 118.919 Punkte.
 
 ## Offene Punkte
+- **„Schildkröte“ für alle Rassen?** Fast jede Rasse hat ein billiges reines Verteidigungsschiff mit ähnlich viel oder mehr Verteidigung je Credit (Lumen 71 je 1.000 Cr, Sylphen 67, Pyrarch 67 und nur Credits). Nicht Teil dieser Phase; bei Bedarf für alle Rassen messen und als Backlog-Punkt aufnehmen.
 - Reicht der Jäger allein? Korund (Bohrschneider 50 A / 33 V je 1.000 Credits) und Kollektiv (Wachdrohne) werden ebenfalls selten angegriffen, wachsen aber nicht ausreißerhaft; nach der Simulation beobachten.
 - Nach dem Season-Start mit der Rassen-Auswertung der Live-Runde vergleichen (Backlog B).
