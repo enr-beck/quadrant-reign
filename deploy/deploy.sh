@@ -57,6 +57,11 @@ wait_for_health() {
   return 1
 }
 
+# Commands installed by setup-server.sh (needs root): a command added there later only exists after re-running it.
+for cmd in backup season; do
+  [ -x /usr/local/bin/$APP-$cmd ] || echo "::warning::/usr/local/bin/$APP-$cmd is missing – re-run deploy/setup-server.sh on the server as root"
+done
+
 if systemctl is-active --quiet $APP; then
   step "Back up the running game"
   sudo -n -u quadrant /usr/local/bin/$APP-backup
