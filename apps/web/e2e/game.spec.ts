@@ -107,6 +107,10 @@ test('Rassenwahl: zehn Rassen ohne Nachteile; Lumen baut günstiger und forscht 
   await page.getByRole('row', { name: /Weltraumhafen/ }).getByRole('button', { name: 'Bauen' }).click();
   await openTab(page, 'Kommandozentrale');
   await expect(page.locator('.panel', { hasText: 'In Arbeit' }).getByRole('listitem')).toHaveText(['1× Weltraumhafen – noch 10 Tick(s)']);
+  // Die Zusammenfassung des Imperiums steht vor den Aufträgen (0.74.3)
+  const firstPanel = page.locator('.panel').first();
+  await expect(firstPanel.getByRole('heading', { level: 2 })).toContainText('Sylphen');
+  await expect(firstPanel.getByRole('heading', { level: 3 })).toHaveText(['Ressourcen', 'Gebiet', 'Einrichtungen']);
 });
 
 test('mehrere Aufträge desselben Gebäudes im selben Tick erscheinen als eine Zeile', async ({ page }) => {

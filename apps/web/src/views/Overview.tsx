@@ -177,7 +177,6 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
 
   return (
     <div className="grid two">
-      <QuestPanel empire={e} recent={recent} navigate={navigate} />
       <Panel title={`${e.name} · ${m.races[e.race].name}`} aside={<Emblem emblem={e.emblem} size={40} label={m.emblem.title} />}>
         {/* Drei Gruppen als eigene Tabellen: die breite „/ Tick“-Spalte der Ressourcen bestimmt nicht die Breite der Gebäudenamen */}
         <h3 className="kv-group">{t.groups.resources}</h3>
@@ -202,6 +201,9 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
           </tbody>
         </table>
       </Panel>
+
+      {/* Die Zusammenfassung des Imperiums steht immer zuerst (User, 0.74.3), Aufträge danach */}
+      <QuestPanel empire={e} recent={recent} navigate={navigate} />
 
       <Panel title={t.queue}>
         {/* Nach Art gruppiert (Feedback #25); leere Gruppen entfallen */}

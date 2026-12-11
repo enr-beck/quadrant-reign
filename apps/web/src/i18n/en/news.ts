@@ -10,6 +10,12 @@ export const news: Messages['news'] = {
   latest: 'current',
   kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
   entries: {
+    '0.74.3': {
+      title: 'Command center: your empire first',
+      items: [
+        changed('The overview of your empire with resources, territory and facilities now always comes first in the command center; missions follow it.'),
+      ],
+    },
     '0.74.2': {
       title: 'Command center: "In progress" sorted',
       items: [

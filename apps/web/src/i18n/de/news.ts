@@ -9,6 +9,12 @@ export const news = {
   latest: 'aktuell',
   kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
   entries: {
+    '0.74.3': {
+      title: 'Kommandozentrale: dein Imperium zuerst',
+      items: [
+        changed('Die Übersicht deines Imperiums mit Ressourcen, Gebiet und Einrichtungen steht in der Kommandozentrale jetzt immer an erster Stelle, die Aufträge folgen danach.'),
+      ],
+    },
     '0.74.2': {
       title: 'Kommandozentrale: „In Arbeit“ geordnet',
       items: [
