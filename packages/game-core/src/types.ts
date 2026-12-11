@@ -179,12 +179,12 @@ export interface RaceModifiers {
   theftAmount: number;
   /** Verluste fremder Spione bei misslungenen Missionen gegen diese Rasse (Phase 32) */
   enemySpyLosses: number;
-  /** Anteil der angesparten Spionageaktionen des Ziels, den ein gewonnener Angriff vernichtet (Phase 81) */
+  /** Anteil der angesparten Spionageaktionen des Ziels, den ein gewonnener Angriff vernichtet (Phase 82) */
   enemySpyActionsDestroyed: number;
-  /** Schiffsbrut: alle SHIP_BROOD_INTERVAL_TICKS kostenlose Schiffe (SHIP_BROOD_SHIP) als Anteil der Quadranten (Phase 81) */
+  /** Schiffsbrut: alle SHIP_BROOD_INTERVAL_TICKS kostenlose Schiffe (SHIP_BROOD_SHIP) als Anteil der Quadranten (Phase 82) */
   shipBrood: number;
   /**
-   * Chance je Angriff auf Tarnung (Phase 81): Das Ziel erfährt nicht, wer angegriffen hat (kein Racherecht), und bei
+   * Chance je Angriff auf Tarnung (Phase 82): Das Ziel erfährt nicht, wer angegriffen hat (kein Racherecht), und bei
    * einem Sieg verliert der Angreifer keine Schiffe.
    */
   cloakedAttacks: number;
@@ -589,8 +589,10 @@ export interface PublicEmpire {
   race: RaceId;
   isAI: boolean;
   emblem: Emblem;
-  /** Punkte für den Größenkorridor */
+  /** Punkte für Rangliste und Größenschutz */
   score: number;
+  /** Raumquadranten (öffentlich seit Phase 81, Grundlage des Größenkorridors) */
+  quadrants: number;
   protectedUntilTick: number;
   /** Angriffs-Status zum Tick der Sicht (Phase 38) */
   siege: SiegeStatus;
@@ -675,9 +677,9 @@ export interface AiDefenseFloor {
 export type CombatForceTier = 'farInferior' | 'inferior' | 'slightlyInferior' | 'slightlySuperior' | 'superior' | 'farSuperior';
 
 export interface CombatReport {
-  /** null nur im Bericht des Verteidigers bei einem getarnten Angriff (Phase 81) */
+  /** null nur im Bericht des Verteidigers bei einem getarnten Angriff (Phase 82) */
   attackerId: EmpireId | null;
-  /** Getarnter Angriff (Rassenbonus cloakedAttacks, Phase 81) */
+  /** Getarnter Angriff (Rassenbonus cloakedAttacks, Phase 82) */
   cloaked?: true;
   defenderId: EmpireId;
   attackPower: number;
@@ -701,7 +703,7 @@ export interface CombatReport {
   /** Titanium der Bergungsteams aus den eigenen Verlusten (Phase 58) */
   attackerSalvaged?: number;
   defenderSalvaged?: number;
-  /** Vom Rassenbonus des Angreifers vernichtete Spionageaktionen des Verteidigers (Phase 81), nur wenn > 0 */
+  /** Vom Rassenbonus des Angreifers vernichtete Spionageaktionen des Verteidigers (Phase 82), nur wenn > 0 */
   defenderSpyActionsDestroyed?: number;
 }
 
@@ -785,7 +787,7 @@ export type GameEventPayload =
   | { type: 'QUADRANTS_ARRIVED'; count: number; /** von Pionieren erschlossen (Phase 53) statt annektiert */ pioneers?: boolean }
   | { type: 'BUILDINGS_DEMOLISHED'; building: BuildingId; count: number }
   | { type: 'BUILDING_COMPLETED'; building: BuildingId; count: number }
-  | { type: 'SHIPS_COMPLETED'; shipType: ShipTypeId; count: number; /** durch die Schiffsbrut entstanden (Phase 81) */ brood?: boolean }
+  | { type: 'SHIPS_COMPLETED'; shipType: ShipTypeId; count: number; /** durch die Schiffsbrut entstanden (Phase 82) */ brood?: boolean }
   /** refund seit Phase 73 (fehlt bei älteren Ereignissen) */
   | { type: 'SHIPS_DISMISSED'; shipType: ShipTypeId; count: number; refund?: Resources }
   /** Verfall über der Kapazität (Phase 77): verlorene Heimatschiffe und der Überschuss vor dem Verfall */

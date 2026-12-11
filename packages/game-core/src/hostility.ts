@@ -47,7 +47,7 @@ function nameOf(state: GameState, id: EmpireId): string {
  * nur dort steht bei gelungener Spionage, wer es war.
  */
 function toHostileAction(state: GameState, event: GameEvent): HostileAction | null {
-  // Der Bericht des Angreifers nennt ihn immer; nur der des Verteidigers kann getarnt sein (Phase 81)
+  // Der Bericht des Angreifers nennt ihn immer; nur der des Verteidigers kann getarnt sein (Phase 82)
   if (event.type === 'COMBAT' && event.role === 'attacker' && event.report.attackerId !== null) {
     const r = event.report;
     const actorId = event.report.attackerId;

@@ -7,7 +7,7 @@ import { testGame } from './helpers';
 
 const A = 'empire-01';
 
-describe('Schiffsbrut des Kollektivs (Phase 81)', () => {
+describe('Schiffsbrut des Kollektivs (Phase 82)', () => {
   it('nur das Kollektiv hat den Bonus (3 %); jede Rasse mit Bonus hat ein eigenes Kampfschiff dafür', () => {
     expect(RACES.collective.modifiers.shipBrood).toBe(0.03);
     for (const race of Object.keys(RACES) as RaceId[]) {

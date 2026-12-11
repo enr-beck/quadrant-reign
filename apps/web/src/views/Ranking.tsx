@@ -3,7 +3,6 @@ import { Emblem } from '../components/Emblem';
 import { EmpireTreemap } from '../components/EmpireTreemap';
 import { QuadrantCell } from '../components/QuadrantCell';
 import { Num, Panel } from '../components/ui';
-import { knownQuadrants } from '../game/intel';
 import type { GameApi } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
 
@@ -13,7 +12,6 @@ export function Ranking({ game }: { game: GameApi }) {
   const t = m.ranking;
   const { view } = game;
   const ranking = getRanking(view.empires);
-  const quadrantsOf = knownQuadrants(view);
   const own = ranking.find((r) => r.empire.id === view.playerId);
 
   return (
@@ -49,7 +47,7 @@ export function Ranking({ game }: { game: GameApi }) {
                   <td data-label={t.race}><span className={`race-name race-${e.race}`}>{m.races[e.race].name}</span></td>
                   <td className="num" data-label={t.score}><Num value={points} /></td>
                   <td className="num dim" data-label={t.behind}>{behind > 0 ? <>−<Num value={behind} /></> : '–'}</td>
-                  <QuadrantCell known={quadrantsOf(e.id)} />
+                  <QuadrantCell quadrants={e.quadrants} />
                   <td className="dim" data-label={t.status}>{isNewbieProtected(view, e) ? t.protectedUntil(fmt(e.protectedUntilTick)) : ''}</td>
                 </tr>
               );

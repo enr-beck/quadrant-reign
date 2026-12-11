@@ -115,10 +115,10 @@ export const help: Messages['help'] = {
       body: (v: HelpValues) => [
         `Newbie protection: for the first ${v.newbieTicks} ticks nobody can attack or spy on you. You cannot attack anyone during that time either. You can end the protection early in the galaxy; this cannot be undone.`,
         v.corridorMax
-          ? `Score corridor: you can only attack or spy on empires with ${v.corridorMin} to ${v.corridorMax} of your own score.`
-          : `Score corridor: you can attack or spy on empires with at least ${v.corridorMin} of your own score. There is no upper limit.`,
+          ? `Size corridor: you can only attack or spy on empires with ${v.corridorMin} to ${v.corridorMax} of your space quadrants. Score, facilities and ships do not count for it.`
+          : `Size corridor: you can attack or spy on empires with at least ${v.corridorMin} of your space quadrants. There is no upper limit. Score, facilities and ships do not count for it; the galaxy and the ranking show the quadrant count of every empire.`,
         `You can attack the same target again only ${v.cooldown} ticks after your last attack on it.`,
-        `Right of revenge: if you are attacked, you may attack and spy on the attacker for ${v.revengeTicks} ticks even outside the score corridor (that is, even if they are too small). Your first counter-attack uses up the right; newbie protection and the cooldown still apply.`,
+        `Right of revenge: if you are attacked, you may attack and spy on the attacker for ${v.revengeTicks} ticks even outside the size corridor (that is, even if they are too small). Your first counter-attack uses up the right; newbie protection and the cooldown still apply.`,
         `Siege status: counts how often an empire lost a defense in the last ${v.siegeWindow} ticks. White: never, full losses. Yellow: once, in a further lost battle it loses only ${v.siegeYellow} of the usual quadrants and ships. Red: more than once, only ${v.siegeRed}. Repelled attacks do not count. The galaxy shows the status of every empire.`,
         `Size protection: if an empire with more points attacks, the defender loses fewer quadrants and ships – the fewer, the bigger the gap. Against an attacker twice its size it loses only ${v.sizeDouble} of the usual losses. Size protection comes on top of the siege status; the combat report and the combat calculator show it.`,
       ],

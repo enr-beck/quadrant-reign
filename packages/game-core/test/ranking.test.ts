@@ -7,7 +7,7 @@ import { getPlayerView } from '../src/view';
 import { testGame } from './helpers';
 
 function empire(id: string, score: number): PublicEmpire {
-  return { id, name: id.toUpperCase(), race: 'terran', isAI: false, emblem: emblemFromKey(id), score, protectedUntilTick: 0, siege: 'white' };
+  return { id, name: id.toUpperCase(), race: 'terran', isAI: false, emblem: emblemFromKey(id), score, quadrants: 50, protectedUntilTick: 0, siege: 'white' };
 }
 
 const byId = (list: PublicEmpire[]) => Object.fromEntries(list.map((e) => [e.id, e]));

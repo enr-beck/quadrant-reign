@@ -353,7 +353,7 @@ export function settleBattle(
   const attackerWon = attackPower > defensePower;
   const base = attackerWon ? getBaseLossRates(attackPower, defensePower) : getBaseLossRates(defensePower, attackPower);
   // Eigene Verluste: Rasse und Schilde; dazu der Bonus des Gegners auf gegnerische Verluste.
-  // Ein getarnter Angriff (Phase 81) bleibt bei einem Sieg ohne eigene Verluste.
+  // Ein getarnter Angriff (Phase 82) bleibt bei einem Sieg ohne eigene Verluste.
   const attackerRate =
     cloaked && attackerWon
       ? 0
@@ -422,7 +422,7 @@ export function resolveBattle(
   const siegeFactor = getSiegeLossFactor(state, defender);
   // Größenschutz: Gegen einen größeren Angreifer verliert der Verteidiger weniger (Phase 46).
   const sizeFactor = getSizeProtectionFactor(getEmpireScore(attacker), getEmpireScore(defender));
-  // Tarnung (Rassenbonus, Phase 81): nur Rassen mit Bonus würfeln, damit der Zufall der übrigen unverändert bleibt
+  // Tarnung (Rassenbonus, Phase 82): nur Rassen mit Bonus würfeln, damit der Zufall der übrigen unverändert bleibt
   const cloakChance = RACES[attacker.race].modifiers.cloakedAttacks;
   let rngBeforeSettle = rng2;
   let cloaked = false;
@@ -459,7 +459,7 @@ export function resolveBattle(
       ? { ...e, resources: { credits: e.resources.credits + credits, titanium: e.resources.titanium + titanium } }
       : e;
 
-  // Rassenbonus (Umbriten, Phase 81): Ein gewonnener Angriff vernichtet angesparte Spionageaktionen des Ziels.
+  // Rassenbonus (Umbriten, Phase 82): Ein gewonnener Angriff vernichtet angesparte Spionageaktionen des Ziels.
   const spyActionsAfter = destroySpyActions(defender, attackerWon ? RACES[attacker.race].modifiers.enemySpyActionsDestroyed : 0);
   const defenderSpyActionsDestroyed = spyActionsAfter.destroyed;
 

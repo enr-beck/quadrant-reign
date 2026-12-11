@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type RefObject } from 'react';
 import {
   checkCanAttackInView,
   checkCanSpyInView,
-  checkScoreCorridor,
+  checkQuadrantCorridor,
   COMBAT_RANDOM_VARIANCE,
   getAttackCooldownRemaining,
   countSpies,
@@ -11,7 +11,7 @@ import {
   getRevengeTicksLeft,
   getFleetAttackPower,
   getFleetTravelTicks,
-  getScoreCorridor,
+  getQuadrantCorridor,
   getSiegeEndTick,
   getSiegeStatus,
   getAvailableSpyActions,
@@ -44,7 +44,7 @@ import { QuadrantCell } from '../components/QuadrantCell';
 import { TickEta } from '../components/TickEta';
 import { Icon } from '../components/Icon';
 import { ActionButton, ConfirmAction, InfoButton, Num, NumberInput, Panel } from '../components/ui';
-import { estimateDefense, estimateSpyDefense, isLowerBound, knownQuadrants, latestIntel, reconReports } from '../game/intel';
+import { estimateDefense, estimateSpyDefense, isLowerBound, latestIntel, reconReports } from '../game/intel';
 import { routeHash } from '../route';
 import { clearAttackDraft, parseAttackSub, parseSpySub, peekAttackDraft } from '../game/attackDraft';
 import type { Navigate } from '../tabs';
@@ -90,8 +90,9 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
     if (sub !== undefined) navigate('galaxy');
   };
 
-  const ownScore = view.empires[playerId]?.score ?? 0;
-  const corridor = getScoreCorridor(ownScore);
+  // Größenkorridor nach Raumquadranten (Phase 81)
+  const ownQuadrants = view.self.quadrants;
+  const corridor = getQuadrantCorridor(ownQuadrants);
   // Seit Phase 47 ist der Korridor nach oben offen (SIZE_CORRIDOR_MAX = Infinity).
   const corridorOpen = !Number.isFinite(corridor.max);
   const byScore = (a: EmpireId, b: EmpireId) => view.empires[b]!.score - view.empires[a]!.score;
@@ -107,7 +108,7 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
   const blockedReason = (id: EmpireId): string => {
     const e = view.empires[id]!;
     if (isNewbieProtected(view, e)) return t.protectedUntil(fmt(e.protectedUntilTick));
-    const corridorCheck = checkScoreCorridor(ownScore, e.score);
+    const corridorCheck = checkQuadrantCorridor(ownQuadrants, e.quadrants);
     if (!corridorCheck.ok) return reasonText(i18n, corridorCheck);
     return ownProtected ? t.afterOwnProtection : reasonText(i18n, checkCanSpyInView(view, id));
   };
@@ -121,7 +122,6 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
       </td>
     );
   };
-  const quadrantsOf = knownQuadrants(view);
 
   return (
     <div className="grid">
@@ -130,8 +130,8 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
         aside={
           <span className="dim">
             {corridorOpen
-              ? t.corridorRangeOpen(fmt(ownScore), fmt(corridor.min))
-              : t.corridorRange(fmt(ownScore), fmt(corridor.min), fmt(corridor.max))}
+              ? t.corridorRangeOpen(fmt(ownQuadrants), fmt(Math.ceil(corridor.min)))
+              : t.corridorRange(fmt(ownQuadrants), fmt(Math.ceil(corridor.min)), fmt(Math.floor(corridor.max)))}
           </span>
         }
       >
@@ -174,7 +174,7 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
                         </span>
                       )}
                     </td>
-                    <QuadrantCell known={quadrantsOf(id)} />
+                    <QuadrantCell quadrants={view.empires[id]!.quadrants} />
                     <td className="actions">
                       <button onClick={() => setSelected({ target: id, mode: 'spy' })}>{t.spy}</button>
                       <button onClick={() => setSelected({ target: id, mode: 'attack' })}>{t.attack}</button>
@@ -230,7 +230,7 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
                     <td className="num" data-label={t.score}><Num value={e.score} /></td>
                     <td data-label={t.siege}><SiegeBadge status={e.siege} /></td>
                     <td className="dim" data-label={t.reason}>{blockedReason(id)}</td>
-                    <QuadrantCell known={quadrantsOf(id)} />
+                    <QuadrantCell quadrants={view.empires[id]!.quadrants} />
                   </tr>
                 );
               })}

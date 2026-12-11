@@ -9,6 +9,13 @@ export const news = {
   latest: 'aktuell',
   kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
   entries: {
+    '0.76.0': {
+      title: 'Größenkorridor nach Raumquadranten',
+      items: [
+        changed('Test: Der Größenkorridor für Angriff und Spionage richtet sich jetzt nach den Raumquadranten statt nach den Punkten. Ein Ziel braucht mindestens die Hälfte deiner Quadranten, nach oben gibt es weiter keine Grenze. Einrichtungen und Schiffe verschieben den Korridor nicht mehr.'),
+        changed('Die Quadrantenzahl aller Imperien ist jetzt öffentlich und steht in Galaxie und Rangliste, ohne Aufklärung.'),
+      ],
+    },
     '0.75.0': {
       title: 'Schnellere Annexion, Kampfberichte teilen',
       items: [

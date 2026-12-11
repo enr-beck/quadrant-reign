@@ -70,7 +70,7 @@ export interface RaceBonus {
 /** Ein Modifikator als Text, z. B. "+40 % Angriff", "+1 Spionageaktion/Tick" oder "−5 Ticks Flugzeit". */
 function modifierText(i18n: I18n, race: RaceId, key: keyof RaceModifiers, value: number, label: string): string {
   if (key === 'extraSpyActionsPerTick') return `+${value} ${label}`;
-  // Anteile ohne Vorzeichen: „80 % getarnte Angriffe“, „50 % vernichtete Spionageaktionen“ (Phase 81)
+  // Anteile ohne Vorzeichen: „80 % getarnte Angriffe“, „50 % vernichtete Spionageaktionen“ (Phase 82)
   if (key === 'cloakedAttacks' || key === 'enemySpyActionsDestroyed') return `${i18n.fmtPct(value)} ${label}`;
   const broodShip = SHIP_BROOD_SHIP[race];
   if (key === 'shipBrood' && broodShip) {
@@ -238,7 +238,7 @@ export function describeEvent(i18n: I18n, names: NameSource, event: GameEvent): 
           ? t.attackWon(empireName(names, r.defenderId), fmt(r.quadrantsConquered))
           : t.attackRepelled(empireName(names, r.defenderId));
       }
-      // Getarnter Angriff (Phase 81): Angreifer unbekannt
+      // Getarnter Angriff (Phase 82): Angreifer unbekannt
       const attackerId = r.attackerId;
       const text =
         attackerId === null

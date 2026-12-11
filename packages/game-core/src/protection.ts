@@ -72,7 +72,7 @@ function computeScoreParts(empire: ScoreInput): EmpireScoreParts {
   };
 }
 
-/** Punkte eines Imperiums für den Größenkorridor (Flotten unterwegs zählen mit). */
+/** Punkte eines Imperiums für Rangliste und Größenschutz (Flotten unterwegs zählen mit). */
 export function getEmpireScore(empire: Pick<Empire, 'quadrants' | 'buildings' | 'ships' | 'fleets'>): number {
   const parts = getEmpireScoreParts(empire);
   return parts.quadrants + parts.buildings + parts.ships;
@@ -96,6 +96,7 @@ export function toPublicEmpire(empire: Empire, tick: number): PublicEmpire {
     isAI: empire.isAI,
     emblem: empire.emblem,
     score: getEmpireScore(empire),
+    quadrants: empire.quadrants,
     protectedUntilTick: empire.protectedUntilTick,
     siege: getSiegeStatus({ tick }, empire),
   };
@@ -106,22 +107,25 @@ export function isNewbieProtected(state: { tick: number }, empire: { protectedUn
   return state.tick < empire.protectedUntilTick;
 }
 
-/** Punktebereich (einschließlich der Grenzen), in dem Ziele für Angriff und Spionage liegen dürfen. */
-export function getScoreCorridor(ownScore: number): { min: number; max: number } {
-  return { min: ownScore * SIZE_CORRIDOR_MIN, max: ownScore * SIZE_CORRIDOR_MAX };
+/**
+ * Größenkorridor (seit Phase 81 nach Raumquadranten statt Punkten): Bereich der Quadrantenzahl (einschließlich der
+ * Grenzen), in dem Ziele für Angriff und Spionage liegen dürfen.
+ */
+export function getQuadrantCorridor(ownQuadrants: number): { min: number; max: number } {
+  return { min: ownQuadrants * SIZE_CORRIDOR_MIN, max: ownQuadrants * SIZE_CORRIDOR_MAX };
 }
 
-/** Liegen die Zielpunkte im erlaubten Bereich relativ zu den eigenen Punkten? */
-export function checkScoreCorridor(ownScore: number, targetScore: number): ValidationResult {
-  const { min, max } = getScoreCorridor(ownScore);
-  if (targetScore < min) return fail(REASONS.TARGET_TOO_SMALL);
-  if (targetScore > max) return fail(REASONS.TARGET_TOO_LARGE);
+/** Liegt die Quadrantenzahl des Ziels im erlaubten Bereich relativ zur eigenen? */
+export function checkQuadrantCorridor(ownQuadrants: number, targetQuadrants: number): ValidationResult {
+  const { min, max } = getQuadrantCorridor(ownQuadrants);
+  if (targetQuadrants < min) return fail(REASONS.TARGET_TOO_SMALL);
+  if (targetQuadrants > max) return fail(REASONS.TARGET_TOO_LARGE);
   return OK;
 }
 
-/** Liegt das Ziel im erlaubten Punktebereich relativ zum Angreifer? */
-export function checkSizeCorridor(attacker: Empire, target: Empire): ValidationResult {
-  return checkScoreCorridor(getEmpireScore(attacker), getEmpireScore(target));
+/** Liegt das Ziel im erlaubten Quadrantenbereich relativ zum Angreifer? */
+export function checkSizeCorridor(attacker: Pick<Empire, 'quadrants'>, target: Pick<Empire, 'quadrants'>): ValidationResult {
+  return checkQuadrantCorridor(attacker.quadrants, target.quadrants);
 }
 
 /**
@@ -170,7 +174,7 @@ function checkTarget(ctx: RuleContext, targetId: EmpireId): ValidationResult {
   if (isNewbieProtected(ctx, target)) return fail(REASONS.TARGET_PROTECTED);
   // Racherecht hebt nur den Korridor auf; Anfängerschutz und Cooldown gelten weiter.
   if (hasRevengeRight(ctx, ctx.actor, targetId)) return OK;
-  return checkScoreCorridor(getEmpireScore(ctx.actor), target.score);
+  return checkSizeCorridor(ctx.actor, target);
 }
 
 /** Restliche Ticks des Racherechts von `empire` gegen `targetId` (0 = keines). */

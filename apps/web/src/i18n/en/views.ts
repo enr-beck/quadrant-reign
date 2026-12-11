@@ -266,25 +266,21 @@ export const ranking: Messages['ranking'] = {
     rankPoints: (rank: N, points: N) => `#${rank} · ${points} pts`,
     pointsShare: (points: N, share: N) => `${points} points (${share})`,
   },
-  note: 'Score comes from quadrants, facilities and ships (including those under way). Equal scores share a rank; "behind" refers to the next better empire. You only know other empires’ quadrant counts from your recon reports.',
+  note: 'Score comes from quadrants, facilities and ships (including those under way). Equal scores share a rank; "behind" refers to the next better empire. The quadrant count sets the size corridor for attacks and espionage.',
 };
 
 export const quadrantIntel: Messages['quadrantIntel'] = {
   column: 'Quadrants',
-  spied: (n: N) => `~${n}`,
   age: (n: N) => (n === '1' ? '1 tick ago' : `${n} ticks ago`),
   current: 'current',
-  spiedTitle: (tick: N) => `According to your recon report from tick ${tick}`,
-  unknown: '?',
-  unknownTitle: 'Not spied on yet: a successful recon reveals the quadrant count.',
 };
 
 export const galaxy: Messages['galaxy'] = {
   targetsTitle: 'Reachable targets',
   blockedTitle: 'Currently out of reach',
-  corridorRange: (own: N, min: N, max: N) => `Your score: ${own} · reachable: ${min} – ${max}`,
-  corridorRangeOpen: (own: N, min: N) => `Your score: ${own} · reachable: from ${min}`,
-  noTargets: 'No empire without newbie protection is currently within your score range.',
+  corridorRange: (own: N, min: N, max: N) => `Your quadrants: ${own} · reachable: ${min} – ${max} quadrants`,
+  corridorRangeOpen: (own: N, min: N) => `Your quadrants: ${own} · reachable: from ${min} quadrants`,
+  noTargets: 'No empire without newbie protection is currently within your size corridor.',
   ownProtected: (n: N) => `You are under newbie protection until tick ${n}: until then you can neither attack nor spy, and you cannot be attacked.`,
   afterOwnProtection: 'reachable once your newbie protection ends',
   endProtection: 'End protection now',
@@ -300,7 +296,7 @@ export const galaxy: Messages['galaxy'] = {
   attackable: 'attackable',
   cooldown: (n: N) => ` (${n} t)`,
   revenge: (n: N) => `Revenge · ${n} t left`,
-  revengeTitle: 'This empire attacked you. You may attack and spy on it even outside the score corridor; your first counter-attack uses up the right.',
+  revengeTitle: 'This empire attacked you. You may attack and spy on it even outside the size corridor; your first counter-attack uses up the right.',
   siege: 'Siege status',
   siegeLevels: { white: 'White', yellow: 'Yellow', red: 'Red' },
   siegeTitles: {
@@ -317,13 +313,13 @@ export const galaxy: Messages['galaxy'] = {
   player: 'Player',
   corridorInfoLabel: 'Why is there a size corridor?',
   corridorInfo:
-    'The corridor keeps large empires from simply overrunning small ones, and small empires from nibbling at much larger ones without risk. It is based on the score from quadrants, facilities and ships and moves with you as you grow. Exception: with a right of revenge you can attack your attacker even outside the corridor.',
+    'The corridor keeps large empires from simply overrunning small ones, and small empires from nibbling at much larger ones without risk. It is based on the number of space quadrants, not on the score: facilities and ships do not shift it. It moves with you as you grow. Exception: with a right of revenge you can attack your attacker even outside the corridor.',
   corridorInfoOpen:
-    'The corridor keeps large empires from simply overrunning small ones. It has no upper limit: you can always attack larger empires, so nobody can reach safety by score alone. A victory conquers at most as many quadrants as you own yourself. The corridor is based on the score from quadrants, facilities and ships and moves with you as you grow. Exception: with a right of revenge you can attack your attacker even if they are too small.',
+    'The corridor keeps large empires from simply overrunning small ones. It has no upper limit: you can always attack larger empires, so nobody can grow into safety. A victory conquers at most as many quadrants as you own yourself. The corridor is based on the number of space quadrants, not on the score: facilities and ships do not shift it. It moves with you as you grow. Exception: with a right of revenge you can attack your attacker even if they are too small.',
   corridorNote: (min: string, max: string) =>
-    `Scores define the size corridor: attacks and espionage are only allowed against empires with ${min} to ${max} of your score.`,
+    `Space quadrants define the size corridor: attacks and espionage are only allowed against empires with ${min} to ${max} of your quadrant count.`,
   corridorNoteOpen: (min: string) =>
-    `Scores define the size corridor: attacks and espionage are allowed against empires with at least ${min} of your score, with no upper limit.`,
+    `Space quadrants define the size corridor: attacks and espionage are allowed against empires with at least ${min} of your quadrant count, with no upper limit.`,
   spyTitle: (name: string) => `Espionage: ${name}`,
   mission: 'Mission',
   spyAttackValue: 'Spy attack',

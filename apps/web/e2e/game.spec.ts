@@ -1096,7 +1096,7 @@ test('Spionage, Angriff und Kampfbericht', async ({ page }) => {
   const targetsPanel = page.locator('.panel', { hasText: 'Erreichbare Ziele' });
   const blockedPanel = page.locator('.panel', { hasText: 'Derzeit nicht erreichbar' });
   await expect(targetsPanel).toContainText(`Du stehst bis Tick ${NEWBIE_PROTECTION_TICKS} unter Anfängerschutz`);
-  await expect(targetsPanel).toContainText(/Eigene Punkte: [\d.,]+ · erreichbar: ab [\d.,]+/);
+  await expect(targetsPanel).toContainText(/Eigene Quadranten: [\d.,]+ · erreichbar: ab [\d.,]+ Quadranten/);
   await expect(blockedPanel.locator('tbody tr')).toHaveCount(3);
   await expect(blockedPanel.getByRole('button')).toHaveCount(0);
   await page.screenshot({ path: 'e2e-screenshots/12-galaxie-schutz.png', fullPage: true });
@@ -1372,31 +1372,32 @@ test('Abgestufte Aufklärung: Basisbericht ohne Schiffe und Forschung, Geheimdie
   await expect(page.getByText(/Geheimdienstzentrale: \+2\s?% Spionageangriff und Spionageabwehr/)).toBeVisible();
 });
 
-test('Quadrantenzahl in Galaxie und Rangliste: eigene genau, fremde nur aus der Aufklärung', async ({ page }) => {
-  const { session, enemyName } = reconSession();
-  const enemy = Object.values(session.state.empires).find((e) => e.name === enemyName)!;
+test('Quadrantenzahl in Galaxie und Rangliste: öffentlich für alle Imperien, Korridor nach Quadranten (Phase 81)', async ({ page }) => {
+  const { session } = reconSession();
   const own = session.state.empires[session.playerId]!;
+  const others = Object.values(session.state.empires).filter((e) => e.id !== session.playerId);
   await loadSession(page, session);
 
-  // Galaxie: ausspioniertes Ziel mit Zahl und Alter des Berichts, die übrigen unbekannt
+  // Galaxie: jedes fremde Imperium mit genauer Zahl, ohne Aufklärung; Korridorzeile nach eigenen Quadranten
   await openTab(page, 'Galaxie');
-  const targets = page.locator('table.targets');
-  const spied = targets.getByRole('row').filter({ hasText: enemyName }).locator('td[data-label="Quadranten"]');
-  // Bericht bei Ankunft der Spione, danach noch der Rückflug (Phase 49)
-  await expect(spied).toHaveText(`~${enemy.quadrants}vor 2 Ticks`);
-  await expect(spied).toHaveAttribute('title', /Laut deinem Aufklärungsbericht von Tick \d+/);
-  const unknown = page.locator('td[data-label="Quadranten"]', { hasText: '?' });
-  await expect(unknown).toHaveCount(2);
-  await expect(unknown.first()).toHaveAttribute('title', /Noch nicht ausspioniert/);
+  for (const e of others) {
+    await expect(page.getByRole('row').filter({ hasText: e.name }).locator('td[data-label="Quadranten"]')).toHaveText(new Intl.NumberFormat('de-DE').format(e.quadrants));
+  }
+  await expect(page.locator('td[data-label="Quadranten"]', { hasText: '?' })).toHaveCount(0);
+  await expect(page.locator('.panel', { hasText: 'Erreichbare Ziele' })).toContainText(
+    `Eigene Quadranten: ${own.quadrants} · erreichbar: ab ${Math.ceil(own.quadrants / 2)} Quadranten`,
+  );
+  await expect(page.getByText(/Raumquadranten bestimmen den Größenkorridor/)).toBeVisible();
   await page.screenshot({ path: 'e2e-screenshots/56-galaxie-quadranten.png', fullPage: true });
 
-  // Rangliste: eigene Zahl genau, ausspioniertes Imperium mit „~“, die übrigen „?“
+  // Rangliste: eigene und fremde Zahlen genau
   await openTab(page, 'Rangliste');
   const panel = page.locator('.panel', { hasText: 'Rangliste' });
   await expect(panel.locator('tbody tr[aria-current="true"] td[data-label="Quadranten"]')).toHaveText(String(own.quadrants));
-  await expect(panel.getByRole('row').filter({ hasText: enemyName }).locator('td[data-label="Quadranten"]')).toContainText(`~${enemy.quadrants}`);
-  await expect(panel.locator('td[data-label="Quadranten"]', { hasText: '?' })).toHaveCount(2);
-  await expect(panel).toContainText('Fremde Quadrantenzahlen kennst du nur aus deinen Aufklärungsberichten.');
+  for (const e of others) {
+    await expect(panel.getByRole('row').filter({ hasText: e.name }).locator('td[data-label="Quadranten"]')).toHaveText(new Intl.NumberFormat('de-DE').format(e.quadrants));
+  }
+  await expect(panel).toContainText('Die Quadrantenzahl bestimmt den Größenkorridor');
   await page.screenshot({ path: 'e2e-screenshots/57-rangliste-quadranten.png', fullPage: true });
 });
 
