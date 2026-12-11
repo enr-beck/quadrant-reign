@@ -56,6 +56,11 @@ Nur offene Ideen, grob nach Thema gruppiert. Erst bei Beginn bekommen sie eine P
   - Zahlen- und Datumsformate, Pluralregeln (im Russischen mehrere Formen), kyrillische Schrift in der Monospace-Schrift, längere Texte im Smartphone-Layout.
   - Meldungen des Servers (Gründe) kommen schon als Codes und sind damit sprachunabhängig.
 - [ ] **Kommandozentrale: Gruppierung** (User, 2026-12-11): Ressourcen, Quadranten und Gebäude als eigene Gruppen darstellen (der %-Anteil je Gebäude ist seit 0.71.1 da). Smartphone-Layout mitprüfen; bei 360 px brechen die Gebäudenamen heute schon um.
+- [ ] **Kommandozentrale: genauer %-Anteil beim Überfahren** (User, 2026-12-11): Beim Hover (auf dem Smartphone per Antippen, z. B. über das vorhandene `value-tip`) über den Gebäudeanteil eine genauere Prozentzahl zeigen (z. B. eine Nachkommastelle statt gerundet). Zahlenformat über die Sprachdatei; Patch-Version.
+- [ ] **Oberfläche grafisch aufpeppen** (User, 2026-12-11; ergänzt „Icons und Grafiken statt Textwüste“):
+  - Startseite: einfache Weltraum-/Raumschiff-Grafiken (eigene SVGs, z. B. Sternfeld, Planet, Schiffssilhouetten).
+  - Spieloberfläche: Hintergrund je Theme (Verläufe, Muster wie Sterne oder Raster), dezent genug, dass Tabellen und Text lesbar bleiben.
+  - Regeln: Farben nur über Theme-Variablen (`themes.ts` für alle Themes ergänzen), keine festen Farben außerhalb von `:root`; Ladezeit und Kontrast prüfen, `prefers-reduced-motion` bei Animationen beachten; Screenshots aller Themes auf Desktop und Smartphone prüfen.
 - [ ] **Imperiums-Wappen doppelt?** (User, 2026-12-11): Phase 67 prüft nicht, ob ein Wappen schon vergeben ist; zwei Imperien können identisch aussehen (bei der KI per Seed eher selten). Zu klären: stört das (Verwechslung in Rangliste, Galaxie, Berichten), und wenn ja, beim Erstellen/Ändern ablehnen (Validierung in `game-core`, Grund als Code) oder nur warnen bzw. beim Würfeln ein freies wählen.
 
 **D. Server & Daten**
