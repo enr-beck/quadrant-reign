@@ -146,6 +146,12 @@ test('Quadranten, Werft und Forschung zeigen laufende Aufträge mit Restdauer', 
   await buildings.screenshot({ path: 'e2e-screenshots/34-im-bau-quadranten.png' });
   await openTab(page, 'Kommandozentrale');
   await expect(page.locator('.panel', { hasText: 'In Arbeit' }).getByRole('listitem').first()).toHaveText('1 Quadrant(en) – noch 19 Tick(s)');
+  // Nach Art gruppiert (Feedback #25): eigene Überschrift und Liste je Art, leere Gruppen fehlen
+  const inWork = page.locator('.panel', { has: page.getByRole('heading', { name: 'In Arbeit', exact: true }) });
+  await expect(inWork.getByRole('heading', { level: 3 })).toHaveText(['Quadranten', 'Einrichtungen']);
+  await expect(inWork.getByRole('list', { name: 'Quadranten' }).getByRole('listitem')).toHaveText(['1 Quadrant(en) – noch 19 Tick(s)']);
+  await expect(inWork.getByRole('list', { name: 'Einrichtungen' }).getByRole('listitem')).toHaveCount(2);
+  await inWork.screenshot({ path: 'e2e-screenshots/30b-in-arbeit-gruppiert.png' });
   await openTab(page, 'Quadranten');
 
   await openTab(page, 'Werft & Flotte');

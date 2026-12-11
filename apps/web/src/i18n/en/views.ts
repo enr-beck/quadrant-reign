@@ -29,6 +29,7 @@ export const overview: Messages['overview'] = {
     rankValue: (rank: N) => `#${rank}`,
   },
   queue: 'In progress',
+  queueGroups: { quadrants: 'Quadrants', buildings: 'Facilities', ships: 'Ships', research: 'Research' },
   researchItem: 'Research:',
   noQueue: 'Nothing in progress.',
   fleets: 'Fleet movements',

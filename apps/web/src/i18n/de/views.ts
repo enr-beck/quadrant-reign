@@ -28,6 +28,7 @@ export const overview = {
     rankValue: (rank: N) => `${rank}.`,
   },
   queue: 'In Arbeit',
+  queueGroups: { quadrants: 'Quadranten', buildings: 'Einrichtungen', ships: 'Schiffe', research: 'Forschung' },
   researchItem: 'Forschung:',
   noQueue: 'Nichts in Arbeit.',
   fleets: 'Flottenbewegungen',

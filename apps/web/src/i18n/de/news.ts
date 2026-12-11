@@ -9,6 +9,12 @@ export const news = {
   latest: 'aktuell',
   kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
   entries: {
+    '0.74.2': {
+      title: 'Kommandozentrale: „In Arbeit“ geordnet',
+      items: [
+        changed('In der Kommandozentrale stehen laufende Aufträge jetzt nach Art getrennt: Quadranten, Einrichtungen, Schiffe und Forschung, jeweils mit eigener Überschrift.'),
+      ],
+    },
     '0.74.1': {
       title: 'Chat: direkt lostippen',
       items: [

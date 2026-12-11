@@ -171,6 +171,18 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-32-angriffs-status.png`, fullPage: true });
     });
 
+    test('„In Arbeit“ nach Art gruppiert passt auf den Bildschirm (Feedback #25)', async ({ page }) => {
+      await startGame(page);
+      await openTab(page, 'Quadranten', 'tap');
+      await page.getByRole('row', { name: /Weltraumhafen/ }).getByRole('button', { name: 'Bauen' }).tap();
+      await page.locator('.panel', { hasText: 'Quadranten annektieren' }).getByRole('button', { name: 'Annektieren' }).tap();
+      await openTab(page, 'Kommandozentrale', 'tap');
+      const inWork = page.locator('.panel', { has: page.getByRole('heading', { name: 'In Arbeit', exact: true }) });
+      await expect(inWork.getByRole('heading', { level: 3 })).toHaveText(['Quadranten', 'Einrichtungen']);
+      await expectMobileLayout(page, width, 'In Arbeit gruppiert');
+      await inWork.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-30b-in-arbeit.png` });
+    });
+
     test('Mehrere Aufträge und Statistik passen auf den Bildschirm', async ({ page }) => {
       await loadSession(page, missionSession('reach100Quadrants').session);
       await expect(page.locator('.quest')).toHaveCount(1);

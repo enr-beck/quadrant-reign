@@ -11,7 +11,7 @@ import {
   type EmpireSample,
   type GameEvent,
 } from '@quadrant-reign/game-core';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { LineChart } from '../components/LineChart';
 import type { ScaleOptions } from '../components/chartScale';
 import { Meter, Num, Panel } from '../components/ui';
@@ -204,21 +204,33 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
       </Panel>
 
       <Panel title={t.queue}>
-        <ul className="list">
-          {e.annexQueue.map((o, i) => (
-            <li key={`a${i}`}>{m.queue.annexEntry(fmt(o.count))} <span className="dim">– {m.common.ticksLeft(fmt(o.ticksLeft))}</span></li>
+        {/* Nach Art gruppiert (Feedback #25); leere Gruppen entfallen */}
+        {(
+          [
+            ['quadrants', e.annexQueue.map((o) => ({ label: m.queue.annexEntry(fmt(o.count)), ticksLeft: o.ticksLeft }))],
+            ['buildings', e.buildQueue.map((o) => ({ label: m.common.countOf(fmt(o.count), m.buildings[o.building]), ticksLeft: o.ticksLeft }))],
+            ['ships', e.shipQueue.map((o) => ({ label: m.common.countOf(fmt(o.count), m.ships[o.shipType]), ticksLeft: o.ticksLeft }))],
+            ['research', e.activeResearch ? [{ label: m.research[e.activeResearch.research].name, ticksLeft: e.activeResearch.ticksLeft }] : []],
+          ] as const
+        )
+          .filter(([, items]) => items.length > 0)
+          .map(([group, items]) => (
+            <Fragment key={group}>
+              <h3 className="kv-group">{t.queueGroups[group]}</h3>
+              <ul className="list" aria-label={t.queueGroups[group]}>
+                {items.map((item, i) => (
+                  <li key={i}>
+                    {item.label} <span className="dim">– {m.common.ticksLeft(fmt(item.ticksLeft))}</span>
+                  </li>
+                ))}
+              </ul>
+            </Fragment>
           ))}
-          {e.buildQueue.map((o, i) => (
-            <li key={`b${i}`}>{m.common.countOf(fmt(o.count), m.buildings[o.building])} <span className="dim">– {m.common.ticksLeft(fmt(o.ticksLeft))}</span></li>
-          ))}
-          {e.shipQueue.map((o, i) => (
-            <li key={`s${i}`}>{m.common.countOf(fmt(o.count), m.ships[o.shipType])} <span className="dim">– {m.common.ticksLeft(fmt(o.ticksLeft))}</span></li>
-          ))}
-          {e.activeResearch && (
-            <li>{t.researchItem} {m.research[e.activeResearch.research].name} <span className="dim">– {m.common.ticksLeft(fmt(e.activeResearch.ticksLeft))}</span></li>
-          )}
-          {e.annexQueue.length === 0 && e.buildQueue.length === 0 && e.shipQueue.length === 0 && !e.activeResearch && <li className="dim">{t.noQueue}</li>}
-        </ul>
+        {e.annexQueue.length === 0 && e.buildQueue.length === 0 && e.shipQueue.length === 0 && !e.activeResearch && (
+          <ul className="list">
+            <li className="dim">{t.noQueue}</li>
+          </ul>
+        )}
       </Panel>
 
       <Panel title={t.fleets}>

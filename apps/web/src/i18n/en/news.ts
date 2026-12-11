@@ -10,6 +10,12 @@ export const news: Messages['news'] = {
   latest: 'current',
   kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
   entries: {
+    '0.74.2': {
+      title: 'Command center: "In progress" sorted',
+      items: [
+        changed('In the command center, running orders are now listed by kind: quadrants, facilities, ships and research, each with its own heading.'),
+      ],
+    },
     '0.74.1': {
       title: 'Chat: start typing right away',
       items: [
