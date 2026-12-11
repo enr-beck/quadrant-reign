@@ -19,6 +19,8 @@ interface RegisterOptions {
   server?: string;
   /** Smartphone: tippen statt klicken */
   touch?: boolean;
+  /** Zusätzliche Eingaben vor „Imperium gründen“, z. B. das Wappen (Phase 67) */
+  beforeFound?: (page: Page) => Promise<void>;
 }
 
 /** Startbildschirm → Online → Konto anlegen → Imperium gründen; wartet auf „● online“. Liefert den Benutzernamen. */
@@ -37,6 +39,7 @@ export async function registerOnline(page: Page, options: RegisterOptions): Prom
   await expect(page.getByText(`Angemeldet als ${username}`)).toBeVisible();
   await page.getByLabel('Name deines Imperiums').fill(options.empire);
   if (options.race) await page.getByText(options.race, { exact: true }).click();
+  if (options.beforeFound) await options.beforeFound(page);
   await press('Imperium gründen');
   await expect(page.getByText('● online')).toBeVisible();
   return username;

@@ -225,6 +225,45 @@ test('Online: Chat zwischen zwei Spielern, ungelesen, Verlauf nach Neuladen', as
   await expect(beta.getByRole('log', { name: 'Chatnachrichten' })).toContainText('Hallo <b>Nachtwache</b>!');
 });
 
+test('Online: Beitritt mit eigenem Wappen, sichtbar für andere und im Chat (Phase 67)', async ({ browser }) => {
+  const strip = (html: string) => html.replace(/id="[^"]*"|url\(#[^)]*\)/g, '');
+  const context = await browser.newContext();
+  const alpha = await context.newPage();
+  await alpha.goto('/');
+  let chosen = '';
+  await registerOnline(alpha, {
+    empire: 'Wappenträger',
+    race: 'Terraner',
+    beforeFound: async (page) => {
+      const editor = page.getByRole('group', { name: 'Wappen' });
+      await editor.getByRole('button', { name: 'Raute', exact: true }).click();
+      await editor.getByRole('button', { name: 'Ring', exact: true }).click();
+      await editor.getByRole('button', { name: 'Krone', exact: true }).click();
+      await editor.getByRole('button', { name: 'Feldfarbe: Marineblau' }).click();
+      await editor.getByRole('button', { name: 'Musterfarbe: Gold' }).click();
+      await editor.getByRole('button', { name: 'Symbolfarbe: Weiß' }).click();
+      chosen = strip(await editor.getByRole('img', { name: 'Wappen' }).innerHTML());
+    },
+  });
+  // Eigene Rangliste zeigt das gewählte Wappen
+  await openTab(alpha, 'Rangliste');
+  expect(strip(await alpha.locator('tr[aria-current="true"] svg.emblem').innerHTML())).toBe(chosen);
+
+  // Ein zweiter Spieler sieht dasselbe Wappen in der Galaxie
+  const beta = await joinOnline(browser, 'Zuschauer', 'Nyxari');
+  await openTab(beta, 'Galaxie');
+  const row = beta.getByRole('row', { name: /Wappenträger/ });
+  expect(strip(await row.locator('svg.emblem').first().innerHTML())).toBe(chosen);
+
+  // Chat: Wappen vor dem Namen
+  await openTab(alpha, 'Chat');
+  await alpha.getByLabel('Nachricht', { exact: true }).fill('Seht mein Wappen');
+  await alpha.getByLabel('Nachricht', { exact: true }).press('Enter');
+  await openTab(beta, 'Chat');
+  const message = beta.getByRole('log', { name: 'Chatnachrichten' }).getByRole('listitem').filter({ hasText: 'Seht mein Wappen' });
+  await expect(message.locator('svg.emblem')).toHaveCount(1);
+});
+
 test('Online: Chaträume, Direktnachrichten, Blockieren und Melden', async ({ browser }) => {
   const alpha = await joinOnline(browser, 'Raumfahrer', 'Terraner');
   const beta = await joinOnline(browser, 'Sternwind', 'Drakoniden');

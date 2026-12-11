@@ -1,6 +1,7 @@
 import { expect, test } from './test';
 import { openTab, resetStorage } from './nav';
 import { loadSession, lostAttackSession, reconSession } from './fixtures';
+import { SETTINGS_KEY } from '../src/settings';
 
 /** Phase 67: Wappen im Startbildschirm gestalten und in der Rangliste sehen. */
 test('Wappen gestalten, würfeln und in der Rangliste sehen', async ({ page }, info) => {
@@ -77,4 +78,24 @@ test('Kampf- und Spionagebericht zeigen die Wappen', async ({ page }) => {
   await page.getByRole('button', { name: 'Spionage', exact: true }).click();
   await page.getByRole('button', { name: new RegExp(recon.enemyName) }).first().click();
   await expect(page.getByRole('row', { name: new RegExp(`^Ziel .*${recon.enemyName}`) }).locator('svg.emblem')).toHaveCount(1);
+});
+
+test('Alle Formen im hellen Theme (Screenshots)', async ({ page }) => {
+  await resetStorage(page);
+  await page.evaluate((key) => localStorage.setItem(key, JSON.stringify({ language: 'de', theme: 'light' })), SETTINGS_KEY);
+  await page.reload();
+  const editor = page.getByRole('group', { name: 'Wappen' });
+  // Weißes Feld mit Muster: der Rand in Themefarbe muss das Wappen auch auf hellem Grund abgrenzen
+  // Das Startwappen ist zufällig: erst ein Muster wählen, dann erscheint die Musterfarbe sicher
+  await editor.getByRole('button', { name: 'Schräg geteilt', exact: true }).click();
+  await editor.getByRole('button', { name: 'Mond', exact: true }).click();
+  await editor.getByRole('button', { name: 'Feldfarbe: Weiß' }).click();
+  await editor.getByRole('button', { name: 'Musterfarbe: Marineblau' }).click();
+  await editor.getByRole('button', { name: 'Symbolfarbe: Rot' }).click();
+  for (const shape of ['Schild', 'Kreis', 'Sechseck', 'Raute', 'Banner']) {
+    await editor.getByRole('button', { name: shape, exact: true }).click();
+    await expect(editor.getByRole('button', { name: shape, exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await editor.locator('.emblem-preview').screenshot({ path: `e2e-screenshots/emblem-light-${shape}.png` });
+  }
+  await editor.screenshot({ path: 'e2e-screenshots/emblem-light-editor.png' });
 });

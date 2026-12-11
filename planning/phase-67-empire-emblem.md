@@ -29,7 +29,7 @@ Imperien sind nur über Name und Rasse erkennbar. Jedes Imperium soll ein kleine
 - [x] Web: SVG-Komponente `Emblem` (5 Formen, 7 Muster per `clipPath`, 12 eigene Symbole im Stil von `Icon.tsx`; Größen 16/24/64), Palette, Namen der Elemente in `de.ts`/`en.ts`
 - [x] Web: Editor im Startbildschirm (`NewGame.tsx`, auch Online-Beitritt): Vorschau, Wähler (Kacheln ≥ 40 px), Farbfelder, „🎲 Zufall“ (Würfeln im Web darf `Math.random` nutzen), Einzelspiel übergibt `emblem` an `createInitialState`
 - [x] Web: Anzeige – Rangliste, Galaxie (Zieltabellen = Zielwahl), Aufklärungsübersicht in „Berichte“, Chat (16 px vor dem Namen), eigenes Wappen in der Kommandozentrale (Imperiumstafel, 40 px), Kampf- und Spionageberichte (Angreifer, Verteidiger, neue Zeile „Ziel“, enttarnter Auftraggeber; 24 px über `EmpireTag` in `Reports.tsx`)
-- [ ] Browser-Tests: ✅ `e2e/emblem.spec.ts` (Gestalten, Farbsperre, Würfeln, gleiches Bild in der Rangliste); ✅ `mobile.spec.ts` „Startbildschirm passt“ deckt den Editor mit ab (mobile/iphone grün); ✅ Galaxie, Kommandozentrale und Berichte in `emblem.spec.ts`; offen: Online-Beitritt mit Wappen und Chat-Wappen in `online.spec.ts`, Screenshots aller Formen im hellen Theme
+- [x] Browser-Tests: ✅ `e2e/emblem.spec.ts` (Gestalten, Farbsperre, Würfeln, gleiches Bild in der Rangliste); ✅ `mobile.spec.ts` „Startbildschirm passt“ deckt den Editor mit ab (mobile/iphone grün); ✅ Galaxie, Kommandozentrale und Berichte in `emblem.spec.ts`; ✅ Online-Beitritt mit eigenem Wappen, Sicht des Mitspielers und Chat-Wappen in `online.spec.ts`; ✅ Screenshots aller Formen im hellen Theme (`emblem.spec.ts`)
 - [ ] Hilfe/Anleitung kurz ergänzen
 - [ ] Version 0.67.0, CHANGELOG, Neuigkeiten (`/release`)
 
@@ -41,6 +41,7 @@ Imperien sind nur über Name und Rasse erkennbar. Jedes Imperium soll ein kleine
 - 2026-12-11: Wappen in Galaxie, Aufklärungsübersicht und Chat. Typecheck und Web-Build grün; E2E `emblem.spec.ts` (chromium, 2 Tests) und `mobile.spec.ts` Galaxie/Aufklärungsübersicht (mobile, iphone) grün.
 - 2026-12-11: Eigenes Wappen in der Kommandozentrale. Typecheck und Web-Build grün; E2E `emblem.spec.ts` (chromium, 3 Tests) und `mobile.spec.ts` „Update-Hinweis … Start und Spiel“ (mobile, iphone) grün.
 - 2026-12-11: Wappen in Kampf- und Spionageberichten. Typecheck, Web-Unit-Tests (296) und Web-Build grün; E2E `emblem.spec.ts` (chromium, 4 Tests) und `mobile.spec.ts` Kampf-/Aufklärungs-/Abwehrbericht (mobile, iphone) grün. Screenshot geprüft.
+- 2026-12-11: Online-Test (Beitritt mit Wappen, Galaxie des Mitspielers, Chat) und Screenshots im hellen Theme. Dabei Fehler gefunden: Symbol „Mond“ war unsichtbar (Innenbogen kleiner als halbe Sehne → SVG skaliert ihn zum selben Halbkreis); neu gezeichnet. Typecheck und Web-Build grün; E2E `emblem.spec.ts` (chromium, 5 Tests, 3× wiederholt) und `online.spec.ts` Wappen-Test grün.
 
 ## Offene Punkte
 - Hinweis: Auf `master` sind Spielstand- und Protokollversion schon erhöht; vor dem Tag 0.67.0 müssen Server und Web fertig sein.

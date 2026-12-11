@@ -85,7 +85,8 @@ const SYMBOLS: readonly ((color: string) => ReactNode)[] = [
     </g>
   ),
   (c) => <path d="M36 16 23 35h8l-4 14 14-20h-8z" fill={c} />, // Blitz
-  (c) => <path d="M37 19a13 13 0 1 0 0 26a10.5 10.5 0 1 1 0-26z" fill={c} />, // Mond
+  // Mond: Sichel aus Außenbogen (r 13) und Innenbogen (r 12 > halbe Sehne, sonst skaliert SVG ihn zum selben Halbkreis)
+  (c) => <path d="M38 20.5A13 13 0 1 0 38 43.5A12 12 0 0 1 38 20.5z" fill={c} />,
   (c) => <path d="M23 27l8-8 10 3 4 9-5 11-11 2-8-8zm8 2a2 2 0 1 0 0 .1zm6 7a2.5 2.5 0 1 0 0 .1z" fill={c} fillRule="evenodd" />, // Asteroid
 ];
 
