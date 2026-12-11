@@ -1,0 +1,199 @@
+/** Hilfe und Spielanleitung. Teil der deutschen Texte, zusammengesetzt in ../de.ts. */
+
+type N = string;
+
+/** Geschütztes Leerzeichen zwischen Zahl und „%“ in festen Texten */
+const NBSP = String.fromCharCode(160);
+
+/** Zahlenwerte für die Hilfe, bereits formatiert (kommen aus den Konstanten in game-core). */
+export interface HelpValues {
+  startQuadrants: N; startCredits: N; startTitanium: N;
+  spaceportCredits: N; mineTitanium: N; dockCapacity: N; capacityPerQuadrant: N;
+  scoutPerPercent: N; scoutMax: N; hallPerPercent: N; hallMax: N;
+  nanitePerPercent: N; naniteMax: N; nanitePercentPerTick: N; naniteTicksMax: N;
+  bunkerCredits: N; bunkerTitanium: N; hangarShips: N; intelPerPercent: N; intelMax: N; reconExtended: N; reconFull: N;
+  annexBase: N; annexPerQuadrant: N; annexTicks: N; logisticsPerLevel: N; pioneerPerLevel: N; pioneerHalf: N; buildTicks: N;
+  tier3Slots: N; tier1Cost: N; tier1Ticks: N; tier2Cost: N; tier2Ticks: N; tier3Cost: N; tier3Ticks: N; researchGrowth: N;
+  travelTicks: N; conquestRate: N; conquestCap: N; minQuadrants: N; dismissRefund: N; overCapacityDecay: N;
+  bulwarkPerLevel: N; salvagePerLevel: N; carrierPerLevel: N; invasionPerLevel: N;
+  spyActions: N; rapidActions: N; reserveActions: N; reserveLosses: N; newbieTicks: N; corridorMin: N; /** leer = nach oben offen */ corridorMax: N; cooldown: N; revengeTicks: N; siegeWindow: N; siegeYellow: N; siegeRed: N; sizeDouble: N; spyTravel: N;
+  lateShare: N; lateProtectionShare: N; lateMaxProtection: N;
+  tutorialCount: N; missionCount: N;
+  marketBase: N; marketFee: N; marketBand: N; marketMaxOrders: N; marketMinOrder: N; marketLifetime: N; marketReference: N;
+  queueMax: N;
+  myBuild: N; myAnnex: N; myShips: N; myResearch1: N; myResearch2: N; myResearch3: N; myFleet: N; mySpy: N;
+  scoreQuadrant: N; scoreBuilding: N; scoreShipPoint: N;
+  combatVariance: N; winnerLoss: N; loserLoss: N; loserCap: N; loserMax: N; sizeExponent: N;
+  spyMin: N; spyMax: N; missionTheft: N; missionSabotage: N; spyLossFail: N; spyLossSuccess: N;
+}
+
+export const help = {
+  searchLabel: 'Hilfe durchsuchen',
+  searchPlaceholder: 'Suchbegriff, z. B. Spionage',
+  contents: 'Themen',
+  noResults: (q: string) => `Nichts gefunden für „${q}“.`,
+  results: (n: N) => `${n} Thema/Themen gefunden`,
+  topics: {
+    basics: {
+      title: 'Grundlagen',
+      body: (v: HelpValues) => [
+        `Das Spiel läuft in Ticks. In jedem Tick produzieren deine Einrichtungen Credits und Titanium, und laufende Bauvorhaben, Forschungen und Flotten kommen einen Schritt voran.`,
+        `Du startest mit ${v.startQuadrants} Quadranten, ${v.startCredits} Credits und ${v.startTitanium} Titanium. Ziel ist, dein Imperium auszubauen und in der Rangliste aufzusteigen.`,
+        'Beim Start gestaltest du das Wappen deines Imperiums aus Form, Muster, Symbol und drei Farben – oder würfelst eins. Es steht in Rangliste, Galaxie, Berichten und Chat neben deinem Namen und gilt für die ganze Partie; ändern lässt es sich danach nicht, damit dich andere immer wiedererkennen.',
+        'Im Einzelspiel löst du Ticks mit „Nächster Tick“ aus oder schaltest den Auto-Tick ein. Online laufen die Ticks auf dem Server.',
+        'Jeder Reiter hat eine eigene Adresse, z. B. #market für den Markt oder #help/combat für ein Hilfe-Thema. Auch einzelne Berichte (#reports/…) und Versionen der Neuigkeiten (#news/…) haben eine. Lesezeichen und Links führen direkt dorthin, die Zurück-Taste des Browsers wechselt zum vorigen Reiter.',
+        'Kommst du nach einigen Ticks zurück, fasst „Während du weg warst“ über dem Reiter zusammen, was passiert ist: Angriffe, Spionage, fertige Aufträge, Platz und Punkte – mit Links zu den Berichten. Läuft das Spiel in einem Tab im Hintergrund, zeigt der Tab-Titel die Zahl neuer Angriffe und Spionagefälle, z. B. „(2) Quadrant Reign“.',
+        'Bei wichtigen Ereignissen – Angriff, Kampfbericht, Spionage, Auftrag, Markt, Direktnachricht – erscheint unten ein kurzer Hinweis. Im Menü unter „Einstellungen“ legst du je Ereignis fest, ob Text und Ton kommen, und stellst die Lautstärke ein.',
+        'Du kannst das Spiel als App installieren: im Browser-Menü über „App installieren“ bzw. auf dem iPhone über „Teilen → Zum Home-Bildschirm“. Einmal geladen, läuft das Einzelspiel dann auch ohne Internet; Online-Partien brauchen weiterhin eine Verbindung.',
+        'Mit „Feedback“ oben in der Leiste schickst du Fehler, Ideen oder Balancing-Hinweise direkt an die Entwickler – auch aus dem Einzelspiel. Mitgeschickt werden nur Version, Spielmodus, Sprache, Tick, Rasse, Reiter und Bildschirmbreite; der Dialog zeigt sie vorher an.',
+      ],
+    },
+    races: {
+      title: 'Rassen & ihre Schiffe',
+      body: () => [
+        'Die Rasse wählst du beim Start, sie gilt für die ganze Partie. Jede Rasse hat feste Boni, vier eigene Kampfschiffe und ein oder zwei Spionageschiffe. Schiffe anderer Rassen kannst du nicht bauen.',
+        'Angriff und Verteidigung einer Rasse stecken in den Werten ihrer Schiffe. Mit geringeren Kampfverlusten verlierst du in jedem Kampf weniger eigene Schiffe, mit mehr eroberten Quadranten gewinnst du bei einem erfolgreichen Angriff mehr Land. Höhere gegnerische Kampfverluste kosten deinen Gegner in jedem Kampf mehr Schiffe. Mit Recycling bekommst du nach jedem Kampf einen Anteil am Wert aller zerstörten Schiffe – eigener und fremder – als Credits, auch als Verteidiger.',
+        'Spionageangriff und Spionageabwehr stecken in den Werten der Spionageschiffe. Geringere Spionageverluste kosten dich weniger Spione je Mission, und eine zusätzliche Spionageaktion erlaubt eine Mission mehr je Tick. Mehr Beute beim Diebstahl erhöht, was ein Raub erbeutet, auch über die Obergrenze je Spion hinaus. Höhere Verluste fremder Spione machen gescheiterte Missionen gegen dich teurer.',
+        'Kostenboni senken den Preis von Schiffen und neuen Quadranten, zusätzlich zum Rabatt der Konstruktionshallen. Die Credits-Produktion gilt für alle Weltraumhäfen, die Schiffskapazität für deine gesamte Kapazität.',
+        'Die Titanium-Produktion gilt für alle Titanium-Minen und kommt zum Bonus der Tiefenbohrer hinzu. Günstigere Einrichtungskosten senken den Preis jeder Einrichtung. Geringere Forschungskosten und kürzere Forschungsdauer gelten für jede Stufe jeder Forschung.',
+        'Als „geplant“ markierte Boni gibt es noch nicht im Spiel; sie kommen mit einer späteren Version.',
+        'Boni in Ticks gelten fest: −5 Ticks Bauzeit Einrichtungen und Quadranten verkürzt jeden Bauauftrag und jeden Quadrantenkauf um 5 Ticks, die Bauzeit Schiffe jeden Schiffsauftrag, die Flugzeit jeden Hin- und Rückflug. Mindestens 1 Tick bleibt immer.',
+        'Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn er abweicht (Kosten und Bauzeit). Forschung, Späher-Stationen und Konstruktionshallen kommen im Spiel noch hinzu. Bei Spionageschiffen stehen unter Angriff und Verteidigung ihr Spionageangriff und ihre Spionageabwehr. Auf Missionen gehen alle Spionageschiffe mit Spionageangriff, auch mehrere Typen zusammen; alle Spionageschiffe stärken deine Spionageabwehr.',
+      ],
+    },
+    quadrants: {
+      title: 'Quadranten',
+      body: (v: HelpValues) => [
+        'Auf jedem Quadranten steht höchstens eine Einrichtung. Freie Quadranten brauchst du für neue Einrichtungen.',
+        `Neue Quadranten annektierst du gegen Credits. Der nächste kostet ${v.annexBase} Credits plus ${v.annexPerQuadrant} Credits je Quadrant, den du schon besitzt. Rassen und die Forschung Kolonialverwaltung senken die Kosten. Die Quadranten kommen nach ${v.annexTicks} Ticks an (Rassen verkürzen das wie bei Einrichtungen); die Forschung Siedlungslogistik verkürzt die Dauer um ${v.logisticsPerLevel} je Stufe. Mit der Forschung Pionierprogramm kommen außerdem kostenlos Quadranten dazu: je Stufe ${v.pioneerPerLevel} pro Tick, geteilt durch 1 + Quadranten / ${v.pioneerHalf} – bei ${v.pioneerHalf} Quadranten also nur noch halb so viele.`,
+        `Ein Kauf dauert ${v.buildTicks} Ticks: Du bezahlst sofort, die Quadranten kommen danach dazu. Bis dahin kannst du sie weder bebauen noch verlieren. Laufende Käufe zählen beim Preis schon mit, als besäßest du sie bereits.`,
+        'Durch erfolgreiche Angriffe eroberst du Quadranten von anderen Imperien.',
+      ],
+    },
+    buildings: {
+      title: 'Einrichtungen',
+      body: (v: HelpValues) => [
+        `Weltraumhafen: +${v.spaceportCredits} Credits pro Tick. Titanium-Mine: +${v.mineTitanium} Titanium pro Tick.`,
+        `Dock: +${v.dockCapacity} Schiffskapazität. Ohne Docks hast du ${v.capacityPerQuadrant} Plätze je Quadrant. Die Forschung Orbitale Trägerdocks erhöht die gesamte Kapazität um ${v.carrierPerLevel} je Stufe.`,
+        `Späher-Station: +${v.scoutPerPercent} Angriff und Verteidigung je Prozent deiner Quadranten mit Späher-Stationen, höchstens +${v.scoutMax}.`,
+        `Konstruktionshalle: −${v.hallPerPercent} Schiffskosten je Prozent deiner Quadranten mit Konstruktionshallen, höchstens −${v.hallMax}.`,
+        `Nanitenfabrik: −${v.nanitePerPercent} Kosten für Einrichtungen je Prozent deiner Quadranten mit Nanitenfabriken, höchstens −${v.naniteMax}. Je volle ${v.nanitePercentPerTick}${NBSP}% wird jede Einrichtung 1 Tick schneller fertig, höchstens ${v.naniteTicksMax} Ticks.`,
+        `Ressourcenbunker: Je Bunker sind ${v.bunkerCredits} Credits und ${v.bunkerTitanium} Titanium geschützt. Sonden sehen diesen Vorrat nicht, und Spione können ihn nicht stehlen.`,
+        `Untergrundhangar: Je Hangar verlierst du bei einer Verteidigung ${v.hangarShips} Kampfschiffe weniger, die wertvollsten zuerst. Für angreifende Flotten gilt das nicht.`,
+        `Geheimdienstzentrale: +${v.intelPerPercent} Spionageangriff und Spionageabwehr je Prozent deiner Quadranten mit Geheimdienstzentralen, höchstens +${v.intelMax}.`,
+        `Jede Einrichtung braucht ${v.buildTicks} Ticks Bauzeit. Kosten werden beim Auftrag abgezogen, der Quadrant ist ab dann belegt.`,
+        'Abreißen gibt den Quadranten frei, erstattet aber keine Kosten.',
+      ],
+    },
+    ships: {
+      title: 'Schiffe & Werft',
+      body: (v: HelpValues) => [
+        'Jede Rasse hat vier eigene Kampfschiffe und ein oder zwei Spionageschiffe. Kampfschiffe haben Angriff und Verteidigung, Spionageschiffe Spionageangriff und -verteidigung. Kampfschiffe ohne Angriff schützen nur deinen Heimatsektor.',
+        'Alle Schiffe belegen Kapazität, auch solche im Bau und in Flotten. Mehr Kapazität bringen Quadranten, Docks und Erweiterte Planetenkapazität.',
+        `Liegst du über der Kapazität (z. B. nach dem Abriss von Docks oder dem Verlust von Quadranten), verfallen jeden Tick ${v.overCapacityDecay} des Überschusses, mindestens ein Schiff. Betroffen sind nur Schiffe im Heimatsektor, anteilig je Typ; Flotten und Aufträge im Bau zählen zum Überschuss, verfallen aber nicht.`,
+        '„Max“ wählt die größte Anzahl, die Ressourcen und Kapazität erlauben.',
+        `„Entlassen“ gibt nach einer Rückfrage Schiffe im Heimatsektor auf. Die Kapazität wird sofort frei, und du bekommst ${v.dismissRefund} des Grundpreises in Credits und Titanium zurück (ohne Rabatt der Konstruktionshallen). Schiffe in Flotten und im Bau lassen sich nicht entlassen.`,
+      ],
+    },
+    research: {
+      title: 'Forschung',
+      body: (v: HelpValues) => [
+        `Der Forschungsbaum hat drei Ebenen. Ebene 1 kostet ${v.tier1Cost} Credits und dauert ${v.tier1Ticks} Ticks je Stufe, Ebene 2 ${v.tier2Cost} Credits und ${v.tier2Ticks} Ticks, Ebene 3 ${v.tier3Cost} Credits und ${v.tier3Ticks} Ticks.`,
+        `Jede erreichte Stufe verteuert nur die nächste Stufe derselben Forschung, um ${v.researchGrowth} der Grundkosten. Jede Forschung hat eine Höchststufe.`,
+        'Ab Ebene 2 brauchen Forschungen Vorstufen. Es läuft immer nur eine Forschung gleichzeitig.',
+        `Auf Ebene 3 hast du ${v.tier3Slots} Plätze: Eine Forschung belegt ab Stufe 1 oder solange sie läuft einen Platz. Begonnene Forschungen kannst du immer weiter ausbauen. Mit „Aufgeben“ machst du einen Platz frei – die Stufen sind dann weg, nichts wird erstattet.`,
+      ],
+    },
+    queues: {
+      title: 'Warteschlangen',
+      body: (v: HelpValues) => [
+        `Für Einrichtungen, Schiffe, Quadranten und Forschung gibt es je eine Warteschlange mit bis zu ${v.queueMax} Einträgen. „Einreihen“ stellt einen Auftrag ans Ende.`,
+        'Am Ende jedes Ticks startet der erste Eintrag, sobald Ressourcen, freie Quadranten und Schiffskapazität reichen. Erst dann wird bezahlt; Kosten und Bauzeiten sind dieselben wie beim direkten Bauen. Reicht es für mehrere Einträge, starten sie im selben Tick nacheinander.',
+        'Die Einträge starten strikt der Reihe nach: Wartet der erste, warten auch alle dahinter. Mit den Pfeilen änderst du die Reihenfolge, ✕ entfernt einen Eintrag.',
+        'Quadranten kommen zuerst an die Reihe, damit neue Einrichtungen gleich Platz haben. Eine Forschung startet, sobald die laufende fertig ist. Kann eine eingereihte Forschung nie mehr starten (Höchststufe erreicht oder Vorstufe fehlt), wird sie verworfen; das steht unter deinen Ereignissen.',
+      ],
+    },
+    espionage: {
+      title: 'Spionage & Sabotage',
+      body: (v: HelpValues) => [
+        'Aufklärung zeigt Quadranten, Einrichtungen und Ressourcen des Ziels, bei genug Überlegenheit auch Schiffe und Forschung. Ressourcenraub stiehlt einen Teil der Credits und des Titaniums. Sabotage zerstört Kampfschiffe.',
+        'Die Erfolgschance hängt von deinem Spionageangriff gegen die Spionageabwehr des Ziels ab. Raub und Sabotage sind schwerer als Aufklärung. Bei Misserfolg gehen mehr Spione verloren, und das Ziel erfährt, wer es war und wie viele Spione je Typ geschickt und getötet wurden. Erfolgreicher Raub und erfolgreiche Sabotage bleiben anonym, erfolgreiche Aufklärung unbemerkt – außer die Forschung Spurenanalyse des Ziels erkennt den Auftraggeber.',
+        `Du bekommst ${v.spyActions} Spionageaktion(en) pro Tick, manche Rassen eine mehr; jede Mission verbraucht eine. Nicht genutzte Aktionen verfallen, außer die Forschung Einsatzreserve schafft Platz: je Stufe ${v.reserveActions} gespeicherte Aktionen, dazu verlieren fehlgeschlagene feindliche Spione je Stufe ${v.reserveLosses} mehr. Schnelle Einsatzplanung bringt je Stufe ${v.rapidActions} Aktionen pro Tick dazu; Bruchteile sammeln sich zu ganzen Aktionen. Für jede Mission wählst du, wie viele deiner Spionageschiffe mit Spionageangriff mitfliegen, auch mehrere Typen zusammen; ihr Spionageangriff zählt zusammen, Verluste treffen die Typen anteilig.`,
+        `Wie viel ein Aufklärungsbericht enthält, hängt vom Verhältnis deines Spionageangriffs zur Spionageabwehr des Ziels ab: unter ${v.reconExtended} nur Quadranten, Einrichtungen und Ressourcen (Basis), ab ${v.reconExtended} zusätzlich die Schiffe daheim (erweitert), ab ${v.reconFull} auch die Forschung (vollständig). Mehr Spione, Tarnfelder und Geheimdienstzentralen bringen also auch genauere Berichte.`,
+        'Auch die KI kennt dein Imperium nur aus ihren Aufklärungsberichten, ihren Kampfberichten und deiner öffentlichen Punktzahl. Eine starke Spionageabwehr schützt dich deshalb auch vor gezielten Angriffen: Wer dich nicht aufklären kann, muss deine Stärke schätzen. Scheitert ein Angriff der KI an dir, merkt sie sich eine Weile, dass du mindestens so stark warst.',
+        `Spione brauchen ${v.spyTravel} Ticks bis zum Ziel. Erst bei Ankunft wird die Mission ausgeführt: Dann bekommst du den Bericht und bei einem Raub die Beute. Die Überlebenden fliegen ebenso lange zurück. Solange sie unterwegs sind, fehlen sie daheim bei der Spionageabwehr. Deine Missionen stehen bei den Flottenbewegungen; das Ziel bemerkt die Spione erst bei ihrer Ankunft.`,
+      ],
+    },
+    combat: {
+      title: 'Angriff & Kampf',
+      body: (v: HelpValues) => [
+        `Eine Angriffsflotte fliegt ${v.travelTicks} Ticks zum Ziel und genauso lange zurück. Manche Rassen fliegen schneller, der Hyperraumantrieb verkürzt das zusätzlich.`,
+        `Beim Eintreffen kämpft deine Flotte gegen die Kampfschiffe im Heimatsektor des Ziels. Quadranten selbst verteidigen nicht, nur die Forschung Planetare Bollwerke gibt +${v.bulwarkPerLevel} Verteidigung je Quadrant und Stufe. Beide Seiten schwanken leicht zufällig.`,
+        'Der Kampfbericht schlüsselt deine eigene Kraft auf (Schiffe, Planetare Bollwerke, Boni einzeln und Zufall) und zeigt deine Verlustquote. Als Angreifer erfährst du die Verteidigung des Ziels nur als grobe Einschätzung, etwa „knapp unterlegen“ – genaue Werte liefert ein Aufklärungsbericht. Als Verteidiger siehst du die Angriffskraft mit Schiffen, Boni zusammengefasst und Zufall.',
+        'Der Kampfrechner (#calculator) sagt einen Angriff voraus: Übernimm den Gegner aus einem Aufklärungsbericht – aus der Liste, über „Bericht kopieren“ oder als markierten Berichtstext – oder gib Rasse, Quadranten, Schiffe, Forschung und Einrichtungen selbst ein. Er zeigt die Verteidigungskraft, deine Siegchance, die zu erwartenden Verluste und wie viele Schiffe für einen sicheren Sieg fehlen. „Mindestflotte“ plant nur so viele Schiffe von daheim ein, wie dafür nötig sind – die kleineren zuerst. Deine eigenen Boni rechnet er automatisch ein. Mit gewähltem Ziel übernimmt „Ins Angriffsformular übernehmen“ die Flotte in den Angriff.',
+        `Ein Sieg erobert ${v.conquestRate} der Quadranten des Ziels, höchstens aber ${v.conquestCap} deiner eigenen Quadranten. Kein Imperium fällt unter ${v.minQuadrants} Quadranten. Beide Seiten verlieren Schiffe, der Verlierer mehr. Rassen mit Recycling bekommen danach Credits aus den Trümmern. Die Forschung Invasionsdoktrin erhöht die Eroberung um ${v.invasionPerLevel} je Stufe, Bergungsteams holen je Stufe ${v.salvagePerLevel} des Titaniums eigener zerstörter Kampfschiffe zurück.`,
+      ],
+    },
+    protection: {
+      title: 'Schutzregeln',
+      body: (v: HelpValues) => [
+        `Anfängerschutz: Die ersten ${v.newbieTicks} Ticks kannst du weder angegriffen noch ausspioniert werden. Du selbst kannst in dieser Zeit auch niemanden angreifen. In der Galaxie kannst du den Schutz vorzeitig beenden; das lässt sich nicht rückgängig machen.`,
+        v.corridorMax
+          ? `Punktekorridor: Du kannst nur Imperien mit ${v.corridorMin} bis ${v.corridorMax} deiner eigenen Punkte angreifen oder ausspionieren.`
+          : `Punktekorridor: Du kannst Imperien mit mindestens ${v.corridorMin} deiner eigenen Punkte angreifen oder ausspionieren. Nach oben gibt es keine Grenze.`,
+        `Dasselbe Ziel kannst du erst ${v.cooldown} Ticks nach deinem letzten Angriff wieder angreifen.`,
+        `Racherecht: Wirst du angegriffen, darfst du den Angreifer ${v.revengeTicks} Ticks lang auch außerhalb des Punktekorridors (also auch, wenn er zu klein ist) angreifen und ausspionieren. Dein erster Gegenangriff verbraucht das Recht; Anfängerschutz und Wartezeit gelten weiter.`,
+        `Angriffs-Status: Zählt, wie oft ein Imperium in den letzten ${v.siegeWindow} Ticks eine Verteidigung verloren hat. Weiß: keinmal, volle Verluste. Gelb: einmal, bei einem weiteren verlorenen Kampf verliert es nur ${v.siegeYellow} der üblichen Quadranten und Schiffe. Rot: mehrmals, nur noch ${v.siegeRed}. Abgewehrte Angriffe zählen nicht. Die Galaxie zeigt den Status jedes Imperiums.`,
+        `Größenschutz: Greift ein Imperium mit mehr Punkten an, verliert der Verteidiger weniger Quadranten und Schiffe – umso weniger, je größer der Abstand ist. Gegen einen doppelt so großen Angreifer sind es nur ${v.sizeDouble} der üblichen Verluste. Der Größenschutz kommt zum Angriffs-Status hinzu; der Kampfbericht und der Kampfrechner zeigen ihn an.`,
+      ],
+    },
+    formulas: {
+      title: 'Formeln & Zeiten',
+      body: (v: HelpValues) => [
+        ...(v.myBuild === '' ? [] : [`Deine Dauern jetzt (Rasse, Forschung und Gebäude eingerechnet): Einrichtung ${v.myBuild} Ticks, Quadrantenkauf ${v.myAnnex} Ticks, Schiffe ${v.myShips} Ticks, Forschung ${v.myResearch1} / ${v.myResearch2} / ${v.myResearch3} Ticks je Stufe (Ebene 1 / 2 / 3), Angriffsflotte ${v.myFleet} Ticks je Richtung, Spione ${v.mySpy} Ticks je Richtung. Ein Tick dauert online so lange, wie der Server es vorgibt; die Formulare zeigen die erwartete Uhrzeit.`]),
+        `Punkte: Quadranten × ${v.scoreQuadrant} + Einrichtungen × ${v.scoreBuilding} + (Angriff + Verteidigung + Spionageangriff + Spionageabwehr aller Schiffe, auch unterwegs) × ${v.scoreShipPoint}. Danach richten sich Rangliste und Punktekorridor.`,
+        `Angriffskraft: Summe des Angriffs der geschickten Schiffe × (1 + Waffentechnologie) × (1 + Späher-Stationen). Verteidigungskraft: (Quadranten × ${v.bulwarkPerLevel} × Planetare Bollwerke + Summe der Verteidigung aller Kampfschiffe daheim) × (1 + Verteidigungsgürtel) × (1 + Späher-Stationen). Jede Seite schwankt zufällig um bis zu ±${v.combatVariance}. Die höhere Kraft gewinnt.`,
+        `Verluste: Der Sieger verliert ${v.winnerLoss} × (Kraft des Verlierers / eigene Kraft) seiner Kampfschiffe – je klarer der Sieg, desto weniger. Der Verlierer verliert ${v.loserLoss} × Kräfteverhältnis, höchstens ${v.loserMax} (Verhältnis bis ${v.loserCap}). Darauf wirken Rasse, Verstärkte Schilde und der Bonus des Gegners auf gegnerische Verluste; beim Verteidiger zusätzlich Angriffs-Status, Größenschutz und Untergrundhangars. Bruchteile entscheidet der Zufall: Verliert eine Seite rechnerisch 2,4 Schiffe eines Typs, sind es 2 und mit 40 % Wahrscheinlichkeit ein drittes. Auch ein einzelnes Schiff geht also nur mit der Verlustrate als Wahrscheinlichkeit verloren. Der Kampfrechner zeigt den gerundeten Erwartungswert.`,
+        `Größenschutz: Hat der Angreifer mehr Punkte, verliert der Verteidiger nur (Punkte Verteidiger / Punkte Angreifer)^${v.sizeExponent} der üblichen Schiffe und Quadranten. Eroberung: (${v.conquestRate} + ${v.invasionPerLevel} × Invasionsdoktrin) × (1 + Rasse) der Quadranten des Ziels, höchstens ${v.conquestCap} der eigenen.`,
+        `Spionage: Erfolgschance = Spionageangriff / (Spionageangriff + Spionageabwehr), zwischen ${v.spyMin} und ${v.spyMax}. Spionageangriff = Summe der geschickten Schiffe × (1 + Tarnfelder) × (1 + Geheimdienstzentralen) × Missionsfaktor (Aufklärung 1, Raub ${v.missionTheft}, Sabotage ${v.missionSabotage}). Spionageabwehr = Spionageabwehr aller Schiffe daheim × (1 + Abwehrnetz) × (1 + Geheimdienstzentralen). Berichtsstufe: Spionageangriff / Spionageabwehr ab ${v.reconExtended} erweitert, ab ${v.reconFull} vollständig. Verluste: ${v.spyLossFail} der Spione bei Misserfolg, ${v.spyLossSuccess} bei Erfolg, verändert durch Rasse und Forschung.`,
+        'Die Erfolgschance der Spionage ist keine Siegchance im Kampf. Ob ein Angriff gelingt, sagt der Kampfrechner (#calculator) voraus. Die Werft zeigt die effektiven Werte deiner Schiffe; fahre über einen Wert oder tippe ihn an, um zu sehen, woher er kommt.',
+      ],
+    },
+    quests: {
+      title: 'Aufträge & Tutorial',
+      body: (v: HelpValues) => [
+        `Die Kommandozentrale zeigt deine offenen Aufträge. Die ersten ${v.tutorialCount} der ${v.missionCount} Aufträge führen als Tutorial durch das Spiel, einer nach dem anderen.`,
+        'Danach können mehrere Aufträge gleichzeitig offen sein. Jeder erscheint, sobald seine Voraussetzungen erfüllt sind – ein anderer erledigter Auftrag, manchmal auch eine Forschungsstufe. Einmal erschienen, bleibt er, bis du ihn erledigst.',
+        'Ein erfüllter Auftrag wird am Ende des Ticks automatisch belohnt. „Hingehen“ öffnet die passende Ansicht.',
+      ],
+    },
+    market: {
+      title: 'Markt',
+      body: (v: HelpValues) => [
+        'Am Markt handeln die Imperien Titanium gegen Credits untereinander, auch die KI. Wer kaufen oder verkaufen will, stellt ein Angebot mit eigenem Preis ein oder nimmt ein wartendes Angebot an.',
+        'Im Formular wählst du Kaufen oder Verkaufen, die Menge und deinen Höchst- bzw. Mindestpreis. Es wird sofort mit den günstigsten Verkäufern bzw. den meistbietenden Käufern gehandelt, immer zum Preis ihres Angebots. Was übrig bleibt, wird auf Wunsch zu deinem eigenen Angebot. „Übernehmen“ in der Angebotsliste füllt das Formular mit Preis und Menge einer Zeile.',
+        `Wer ein wartendes Angebot annimmt, zahlt ${v.marketFee} Gebühr auf den Credit-Betrag; wer Angebote einstellt, zahlt nichts. Die Ware eines Angebots wird sofort reserviert: Titanium beim Verkauf, Credits beim Kauf. Beim Zurückziehen oder Ablaufen bekommst du den Rest zurück.`,
+        `Preise sind nur bis ${v.marketBand} um den Durchschnittspreis erlaubt. Er ist der Durchschnitt aller Handel der letzten ${v.marketReference} Ticks, gewichtet nach Menge; vor dem ersten Handel gilt ${v.marketBase} Credits je Titanium.`,
+        `Du kannst höchstens ${v.marketMaxOrders} Angebote gleichzeitig haben, jedes über mindestens ${v.marketMinOrder} Titanium. Ein Angebot läuft nach ${v.marketLifetime} Ticks ab. Die Liste zeigt keine Namen, nur wie viele Anbieter es zu einem Preis gibt.`,
+        `Für den Notfall handelt auch das System: Es kauft dir Titanium jederzeit zum niedrigsten erlaubten Preis ab und verkauft es zum höchsten (${v.marketBand} um den Durchschnittspreis), sofort und ohne Gebühr. Das zählt nicht zum Durchschnittspreis. Angebote anderer Imperien sind fast immer günstiger.`,
+      ],
+    },
+    online: {
+      title: 'Online-Partien & Späteinsteiger',
+      body: (v: HelpValues) => [
+        'Online spielen alle in derselben Galaxie. Ticks laufen auf dem Server weiter, auch wenn du nicht verbunden bist. Mit deinem gespeicherten Zugang kehrst du zu deinem Imperium zurück.',
+        'Im Reiter „Chat“ schreibst du allen Spielern der Partie, in eigenen Räumen oder privat. Befehle beginnen mit „/“: /create und /join öffnen einen Raum (beitreten kann, wer den Namen kennt; der Reiter erscheint erst nach dem Beitritt), /msg schreibt eine Direktnachricht, /help zeigt alle Befehle. Ein Klick auf einen Namen bietet Direktnachricht, Blockieren und Melden. Blockierte Imperien siehst du nirgends mehr, und sie können dir nicht direkt schreiben. Meldungen gehen mit den letzten sichtbaren Nachrichten an die Spielleitung.',
+        `Wer einer laufenden Partie beitritt, bekommt einen Ausgleich: Quadranten bis zu ${v.lateShare} des Durchschnitts aller Imperien, Kapital zum Bebauen und einen längeren Anfängerschutz. Dazu kommen ${v.lateProtectionShare} der bisherigen Spieldauer, höchstens ${v.lateMaxProtection} Ticks.`,
+      ],
+    },
+  },
+};
+
+export const gameplay = {
+  title: 'Spielanleitung',
+  link: 'Spielanleitung',
+  helpLink: 'Spielanleitung mit Bildern',
+  helpIntro: 'Ein Rundgang durch alle Ansichten mit Screenshots:',
+  backToGame: 'Zurück zum Spiel',
+  backToStart: 'Zurück zum Start',
+};

@@ -1,0 +1,175 @@
+/** Help and gameplay guide. Part of the English texts, assembled in ../en.ts. */
+import type { HelpValues, Messages } from '../de.ts';
+
+type N = string;
+
+export const help: Messages['help'] = {
+  searchLabel: 'Search help',
+  searchPlaceholder: 'Search term, e.g. spy',
+  contents: 'Topics',
+  noResults: (q: string) => `Nothing found for "${q}".`,
+  results: (n: N) => `${n} topic(s) found`,
+  topics: {
+    basics: {
+      title: 'Basics',
+      body: (v: HelpValues) => [
+        'The game runs in ticks. Every tick your facilities produce credits and titanium, and construction, research and fleets advance one step.',
+        `You start with ${v.startQuadrants} quadrants, ${v.startCredits} credits and ${v.startTitanium} titanium. The goal is to grow your empire and climb the ranking.`,
+        'At the start you design your empire’s emblem from a shape, a pattern, a symbol and three colors – or roll a random one. It appears next to your name in the ranking, galaxy, reports and chat and stays the same for the whole game, so other players always recognize you.',
+        'In a local game you trigger ticks with "Next tick" or turn on auto tick. Online, ticks run on the server.',
+        'Every tab has its own address, for example #market for the market or #help/combat for a help topic. Single reports (#reports/…) and news versions (#news/…) have one too. Bookmarks and links lead straight there, and the browser back button returns to the previous tab.',
+        'When you come back after a few ticks, "While you were away" sums up above the tab what happened: attacks, espionage, finished orders, rank and points – with links to the reports. While the game runs in a background tab, the tab title shows the number of new attacks and spy incidents, for example "(2) Quadrant Reign".',
+        'Important events – attack, battle report, espionage, mission, market, direct message – show a short notification at the bottom. In the menu under “Settings” you choose text and sound per event and set the volume.',
+        'You can install the game as an app: via “Install app” in the browser menu, or on the iPhone via “Share → Add to Home Screen”. Once loaded, the single-player game then also runs without internet; online games still need a connection.',
+        'With "Feedback" in the top bar you send bugs, ideas or balance notes straight to the developers – from single-player too. Only version, game mode, language, tick, race, tab and screen width are sent along; the dialog shows them first.',
+      ],
+    },
+    races: {
+      title: 'Races & their ships',
+      body: () => [
+        'You choose your race at the start, and it stays for the whole game. Each race has fixed bonuses, four combat ships of its own and one or two spy ships. You cannot build the ships of other races.',
+        'A race’s attack and defense are part of its ships’ values. Lower combat losses mean you lose fewer of your own ships in every battle; more conquered quadrants mean a successful attack wins more land. Higher enemy combat losses cost your opponent more ships in every battle. With recycling you receive a share of the value of all ships destroyed in a battle – yours and theirs – as credits, also as the defender.',
+        'Espionage attack and espionage defense are part of the spy ships’ values. Lower espionage losses cost you fewer spies per mission, and an extra espionage action allows one more mission per tick. More loot from theft raises what a theft takes, even beyond the cap per spy. Higher losses of enemy spies make failed missions against you more costly.',
+        'Cost bonuses lower the price of ships and new quadrants, on top of the construction hall discount. Credits production applies to all spaceports, ship capacity to your whole capacity.',
+        'Titanium production applies to all titanium mines and adds to the deep drilling bonus. Lower facility cost reduces the price of every facility. Lower research cost and shorter research time apply to every level of every research.',
+        'Bonuses marked as “planned” are not in the game yet; they will come with a later version.',
+        'Bonuses in ticks are fixed: −5 ticks build time of facilities and quadrants shortens every build order and every quadrant purchase by 5 ticks, ship build time every ship order, flight time every outbound and return flight. At least 1 tick always remains.',
+        'The tables show the values with the race bonus, and the base value in brackets where it differs (cost and build time). Research, scout stations and construction halls add to them in the game. For spy ships, attack and defense are their espionage attack and espionage defense. Missions can use every spy ship with espionage attack, several types together; all spy ships add to your espionage defense.',
+      ],
+    },
+    quadrants: {
+      title: 'Quadrants',
+      body: (v: HelpValues) => [
+        'Each quadrant holds at most one facility. You need free quadrants for new facilities.',
+        `You annex new quadrants for credits. The next one costs ${v.annexBase} credits plus ${v.annexPerQuadrant} credits per quadrant you already own. Races and Colonial Administration lower the cost. The quadrants arrive after ${v.annexTicks} ticks (races shorten this as for facilities); the Settlement Logistics research cuts the time by ${v.logisticsPerLevel} per level. The Pioneer Program research also adds quadrants for free: ${v.pioneerPerLevel} per tick and level, divided by 1 + quadrants / ${v.pioneerHalf} – so only half as many at ${v.pioneerHalf} quadrants.`,
+        `A purchase takes ${v.buildTicks} ticks: you pay right away and the quadrants arrive afterwards. Until then you can neither build on them nor lose them. Purchases in progress already count towards the price as if you owned them.`,
+        'Successful attacks conquer quadrants from other empires.',
+      ],
+    },
+    buildings: {
+      title: 'Facilities',
+      body: (v: HelpValues) => [
+        `Spaceport: +${v.spaceportCredits} credits per tick. Titanium mine: +${v.mineTitanium} titanium per tick.`,
+        `Dock: +${v.dockCapacity} ship capacity. Without docks you have ${v.capacityPerQuadrant} slots per quadrant. The research Orbital Carrier Docks raises total capacity by ${v.carrierPerLevel} per level.`,
+        `Scout station: +${v.scoutPerPercent} attack and defense per percent of your quadrants with scout stations, up to +${v.scoutMax}.`,
+        `Intelligence center: +${v.intelPerPercent} spy attack and spy defense per percent of your quadrants with intelligence centers, up to +${v.intelMax}.`,
+        `Construction hall: −${v.hallPerPercent} ship cost per percent of your quadrants with construction halls, up to −${v.hallMax}.`,
+        `Nanite factory: −${v.nanitePerPercent} facility cost per percent of your quadrants with nanite factories, up to −${v.naniteMax}. Every full ${v.nanitePercentPerTick}% makes each facility finish 1 tick sooner, up to ${v.naniteTicksMax} ticks.`,
+        `Resource bunker: each bunker protects ${v.bunkerCredits} credits and ${v.bunkerTitanium} titanium. Probes cannot see these stocks and spies cannot steal them.`,
+        `Underground hangar: each hangar saves ${v.hangarShips} combat ships when you defend, the most valuable first. It does not apply to attacking fleets.`,
+        `Every facility takes ${v.buildTicks} ticks to build. The cost is paid when you order it, and the quadrant is taken from then on.`,
+        'Demolishing frees the quadrant but refunds nothing.',
+      ],
+    },
+    ships: {
+      title: 'Ships & shipyard',
+      body: (v: HelpValues) => [
+        'Each race has four combat ships and one or two spy ships of its own. Combat ships have attack and defense, spy ships have spy attack and spy defense. Combat ships without attack only protect your home sector.',
+        'All ships use capacity, including those under construction and in fleets. Quadrants, docks and Extended Planetary Capacity add capacity.',
+        `If you are over capacity (e.g. after demolishing docks or losing quadrants), ${v.overCapacityDecay} of the excess is lost each tick, at least one ship. Only ships in your home sector are affected, proportionally by type; fleets and ships under construction count toward the excess but are not lost.`,
+        '"Max" picks the largest number your resources and capacity allow.',
+        `"Dismiss" gives up ships in your home sector after a confirmation. The capacity is freed at once, and you get back ${v.dismissRefund} of the base price in credits and titanium (without the construction hall discount). Ships in fleets or under construction cannot be dismissed.`,
+      ],
+    },
+    research: {
+      title: 'Research',
+      body: (v: HelpValues) => [
+        `The research tree has three tiers. Tier 1 costs ${v.tier1Cost} credits and takes ${v.tier1Ticks} ticks per level, tier 2 ${v.tier2Cost} credits and ${v.tier2Ticks} ticks, tier 3 ${v.tier3Cost} credits and ${v.tier3Ticks} ticks.`,
+        `Each level only makes the next level of the same research more expensive, by ${v.researchGrowth} of the base cost. Every research has a maximum level.`,
+        'From tier 2 on, research needs prerequisites. Only one research runs at a time.',
+        `Tier 3 has ${v.tier3Slots} slots: a research takes a slot from level 1 on or while it is in progress. Started research can always be raised further. "Abandon" frees a slot – its levels are lost and nothing is refunded.`,
+      ],
+    },
+    queues: {
+      title: 'Queues',
+      body: (v: HelpValues) => [
+        `Facilities, ships, quadrants and research each have a queue with up to ${v.queueMax} entries. “Queue” adds an order at the end.`,
+        'At the end of each tick, the first entry starts as soon as resources, free quadrants and ship capacity allow. Only then is it paid; costs and build times are the same as when building directly. If there is enough for several entries, they start one after another in the same tick.',
+        'Entries start strictly in order: while the first one waits, all behind it wait too. The arrows change the order, ✕ removes an entry.',
+        'Quadrants come first, so new facilities have room right away. A research starts as soon as the running one is done. If a queued research can never start (maximum level reached or prerequisite missing), it is dropped; you see this in your events.',
+      ],
+    },
+    espionage: {
+      title: 'Espionage & sabotage',
+      body: (v: HelpValues) => [
+        "Recon shows the target's quadrants, facilities and resources, and with enough superiority also its ships and research. Theft steals part of its credits and titanium. Sabotage destroys combat ships.",
+        "The success chance depends on your spy attack against the target's spy defense. Theft and sabotage are harder than recon. On failure you lose more spies, and the target learns who it was and how many spies of each type were sent and killed. Successful theft and sabotage stay anonymous and successful recon goes unnoticed – unless the target's trace analysis research identifies the sender.",
+        `You get ${v.spyActions} spy action(s) per tick, some races one more; each mission uses one. Unused actions are lost unless the operations reserve research makes room: ${v.reserveActions} stored actions per level, and failed enemy spies lose ${v.reserveLosses} more per level. Rapid deployment adds ${v.rapidActions} actions per tick and level; fractions add up to whole actions. For each mission you choose how many of your spy ships with spy attack go along, several types together; their spy attack adds up and losses hit the types proportionally.`,
+        `How much a recon report contains depends on the ratio of your spy attack to the target's spy defense: below ${v.reconExtended} only quadrants, facilities and resources (basic), from ${v.reconExtended} also the ships at home (extended), from ${v.reconFull} the research as well (full). More spies, cloaking fields and intelligence centers therefore also give you more detailed reports.`,
+        'The AI, too, only knows your empire from its recon reports, its combat reports and your public score. Strong spy defense therefore also protects you from targeted attacks: whoever cannot scout you has to guess your strength. If an AI attack on you fails, it remembers for a while that you were at least that strong.',
+        `Spies take ${v.spyTravel} ticks to reach the target. The mission is carried out on arrival, and that is when you get the report and the loot of a theft. The survivors take as long to return. While they are away, they do not count towards your espionage defense. Your missions are listed under fleet movements; the target only notices the spies when they arrive.`,
+      ],
+    },
+    combat: {
+      title: 'Attack & combat',
+      body: (v: HelpValues) => [
+        `An attack fleet takes ${v.travelTicks} ticks to reach its target and as long to return. Some races fly faster, and hyperdrive shortens this further.`,
+        `On arrival your fleet fights the combat ships in the target's home sector. Quadrants do not defend themselves; only the research Planetary Bulwarks adds +${v.bulwarkPerLevel} defense per quadrant and level. Both sides vary slightly at random.`,
+        'The combat report breaks down your own power (ships, planetary bulwarks, each bonus and chance) and shows your loss rate. As the attacker you learn the target’s defense only as a rough estimate, such as “slightly weaker” – exact values come from a recon report. As the defender you see the attack power with ships, combined bonuses and chance.',
+        'The combat calculator (#calculator) predicts an attack: take the opponent from a recon report – from the list, via “Copy report” or as selected report text – or enter race, quadrants, ships, research and facilities yourself. It shows the defense power, your chance to win, the expected losses and how many ships are missing for a certain victory. “Minimum fleet” plans only as many ships from home as that needs, smaller ones first. Your own bonuses are included automatically. With a target chosen, “Use in attack form” takes the fleet into the attack.',
+        `A victory conquers ${v.conquestRate} of the target's quadrants, but at most ${v.conquestCap} of your own quadrants. No empire drops below ${v.minQuadrants} quadrants. Both sides lose ships, the loser more. Races with recycling then receive credits from the wreckage. The research Invasion Doctrine raises conquest by ${v.invasionPerLevel} per level; Salvage Teams recover ${v.salvagePerLevel} per level of the titanium of your destroyed combat ships.`,
+      ],
+    },
+    protection: {
+      title: 'Protection rules',
+      body: (v: HelpValues) => [
+        `Newbie protection: for the first ${v.newbieTicks} ticks nobody can attack or spy on you. You cannot attack anyone during that time either. You can end the protection early in the galaxy; this cannot be undone.`,
+        v.corridorMax
+          ? `Score corridor: you can only attack or spy on empires with ${v.corridorMin} to ${v.corridorMax} of your own score.`
+          : `Score corridor: you can attack or spy on empires with at least ${v.corridorMin} of your own score. There is no upper limit.`,
+        `You can attack the same target again only ${v.cooldown} ticks after your last attack on it.`,
+        `Right of revenge: if you are attacked, you may attack and spy on the attacker for ${v.revengeTicks} ticks even outside the score corridor (that is, even if they are too small). Your first counter-attack uses up the right; newbie protection and the cooldown still apply.`,
+        `Siege status: counts how often an empire lost a defense in the last ${v.siegeWindow} ticks. White: never, full losses. Yellow: once, in a further lost battle it loses only ${v.siegeYellow} of the usual quadrants and ships. Red: more than once, only ${v.siegeRed}. Repelled attacks do not count. The galaxy shows the status of every empire.`,
+        `Size protection: if an empire with more points attacks, the defender loses fewer quadrants and ships – the fewer, the bigger the gap. Against an attacker twice its size it loses only ${v.sizeDouble} of the usual losses. Size protection comes on top of the siege status; the combat report and the combat calculator show it.`,
+      ],
+    },
+    formulas: {
+      title: 'Formulas & durations',
+      body: (v: HelpValues) => [
+        ...(v.myBuild === '' ? [] : [`Your durations right now (race, research and buildings included): facility ${v.myBuild} ticks, quadrant purchase ${v.myAnnex} ticks, ships ${v.myShips} ticks, research ${v.myResearch1} / ${v.myResearch2} / ${v.myResearch3} ticks per level (tier 1 / 2 / 3), attack fleet ${v.myFleet} ticks each way, spies ${v.mySpy} ticks each way. Online, a tick lasts as long as the server sets; the forms show the expected time of day.`]),
+        `Points: quadrants × ${v.scoreQuadrant} + facilities × ${v.scoreBuilding} + (attack + defense + spy attack + spy defense of all ships, including those under way) × ${v.scoreShipPoint}. The ranking and the points corridor are based on them.`,
+        `Attack power: sum of the attack of the ships sent × (1 + weapon technology) × (1 + scout stations). Defense power: (quadrants × ${v.bulwarkPerLevel} × planetary bulwarks + sum of the defense of all combat ships at home) × (1 + defense belt) × (1 + scout stations). Each side varies randomly by up to ±${v.combatVariance}. The higher power wins.`,
+        `Losses: the winner loses ${v.winnerLoss} × (loser's power / own power) of its combat ships – the clearer the victory, the fewer. The loser loses ${v.loserLoss} × power ratio, at most ${v.loserMax} (ratio up to ${v.loserCap}). Race, reinforced shields and the opponent's bonus on enemy losses apply on top; for the defender also attack status, size protection and underground hangars. Fractions are decided by chance: if a side loses 2.4 ships of a type on paper, it loses 2, and a third with a 40 % chance. So even a single ship is only lost with the loss rate as its probability. The combat calculator shows the rounded expected value.`,
+        `Size protection: if the attacker has more points, the defender loses only (defender points / attacker points)^${v.sizeExponent} of the usual ships and quadrants. Conquest: (${v.conquestRate} + ${v.invasionPerLevel} × invasion doctrine) × (1 + race) of the target's quadrants, at most ${v.conquestCap} of your own.`,
+        `Espionage: success chance = spy attack / (spy attack + spy defense), between ${v.spyMin} and ${v.spyMax}. Spy attack = sum of the ships sent × (1 + cloaking fields) × (1 + intelligence centers) × mission factor (recon 1, theft ${v.missionTheft}, sabotage ${v.missionSabotage}). Spy defense = spy defense of all ships at home × (1 + defense grid) × (1 + intelligence centers). Report level: spy attack / spy defense from ${v.reconExtended} extended, from ${v.reconFull} full. Losses: ${v.spyLossFail} of the spies on failure, ${v.spyLossSuccess} on success, changed by race and research.`,
+        'The success chance of espionage is not a chance to win a battle. The combat calculator (#calculator) predicts whether an attack succeeds. The shipyard shows the effective values of your ships; hover over or tap a value to see where it comes from.',
+      ],
+    },
+    quests: {
+      title: 'Missions & tutorial',
+      body: (v: HelpValues) => [
+        `The command center shows your open missions. The first ${v.tutorialCount} of ${v.missionCount} missions guide you through the game as a tutorial, one after another.`,
+        'After that, several missions can be open at once. Each appears as soon as its requirements are met – another completed mission, sometimes a research level. Once it has appeared, it stays until you complete it.',
+        'A completed mission is rewarded automatically at the end of the tick. "Go there" opens the matching view.',
+      ],
+    },
+    market: {
+      title: 'Market',
+      body: (v: HelpValues) => [
+        'At the market, empires trade titanium for credits with each other, including the AI. To buy or sell, you place an offer at your own price or accept a waiting offer.',
+        'In the form you choose buy or sell, the amount and your maximum or minimum price. You trade at once with the cheapest sellers or the highest bidders, always at the price of their offer. Whatever is left can become your own offer. "Take" in the offer list fills the form with the price and amount of a row.',
+        `Whoever accepts a waiting offer pays a ${v.marketFee} fee on the credit amount; placing offers is free. The goods of an offer are reserved right away: titanium when selling, credits when buying. When you withdraw an offer or it expires, you get the rest back.`,
+        `Prices are only allowed within ${v.marketBand} of the average price. It is the average of all trades in the last ${v.marketReference} ticks, weighted by amount; before the first trade it is ${v.marketBase} credits per titanium.`,
+        `You can have at most ${v.marketMaxOrders} offers at a time, each for at least ${v.marketMinOrder} titanium. An offer expires after ${v.marketLifetime} ticks. The list shows no names, only how many sellers or buyers there are at a price.`,
+        `For emergencies, the system trades too: it buys titanium from you at any time at the lowest allowed price and sells it at the highest (${v.marketBand} around the average price), right away and without a fee. This does not count towards the average price. Offers from other empires are almost always better.`,
+      ],
+    },
+    online: {
+      title: 'Online games & late joiners',
+      body: (v: HelpValues) => [
+        'Online, everyone plays in the same galaxy. Ticks keep running on the server while you are disconnected. Your saved access brings you back to your empire.',
+        'In the “Chat” tab you write to every player in the game, in your own rooms or privately. Commands start with “/”: /create and /join open a room (anyone who knows the name can join; its tab appears only after joining), /msg sends a direct message, /help lists all commands. Clicking a name offers direct message, block and report. You no longer see blocked empires anywhere, and they cannot message you directly. Reports go to the game masters with the latest visible messages.',
+        `Joining a running game gives you a head start: quadrants up to ${v.lateShare} of the average empire, capital to build on them, and longer newbie protection: ${v.lateProtectionShare} of the elapsed game time on top, at most ${v.lateMaxProtection} ticks.`,
+      ],
+    },
+  },
+};
+
+export const gameplay: Messages['gameplay'] = {
+  title: 'How to play',
+  link: 'How to play',
+  helpLink: 'How to play, with pictures',
+  helpIntro: 'A tour of every view with screenshots:',
+  backToGame: 'Back to the game',
+  backToStart: 'Back to the start',
+};

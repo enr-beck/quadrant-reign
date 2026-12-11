@@ -13,7 +13,7 @@ Vision, Architektur, Spielmechaniken und den Phasen-Index findest du in `plannin
 - **`apps/web` (React + Vite Frontend):**
   - Darf aus `packages/game-core` importieren, enthält aber selbst **keine** Spielregeln, Formeln oder Balancing-Werte.
   - Persistenz (`localStorage`), Tick-Timer und UI-State gehören ausschließlich in `apps/web`.
-  - **Texte nur über die Sprachdateien:** Jeder sichtbare Text steht in `apps/web/src/i18n/de.ts` und `en.ts` (auch Namen von Rassen, Einrichtungen, Schiffen, Forschungen). `game-core` enthält keine Anzeigetexte, nur IDs und Zahlen.
+  - **Texte nur über die Sprachdateien:** Jeder sichtbare Text steht in den Sprachdateien unter `apps/web/src/i18n/de/` und `en/` (auch Namen von Rassen, Einrichtungen, Schiffen, Forschungen). Sie sind nach Bereichen getrennt (`game, app, start, help, views, chat, admin, reports, news`.ts) und werden in `de.ts`/`en.ts` zusammengesetzt; `de.ts` legt den Typ `Messages` fest. `game-core` enthält keine Anzeigetexte, nur IDs und Zahlen.
   - **Farben nur über Theme-Variablen:** keine festen Farbwerte in `styles.css` außerhalb von `:root`; neue Farben in `apps/web/src/theme/themes.ts` für alle Themes ergänzen.
 - **`apps/server` (Multiplayer, Node.js + `ws`, gestartet mit `tsx`):**
   - Nutzt exakt dieselben Funktionen (`validateAction`, `applyAction`, `advanceTick`) aus `packages/game-core`; Nachrichtenprotokoll liegt in `game-core/src/protocol.ts`.
@@ -33,7 +33,7 @@ Bekannte Probleme der Umgebung (Windows ohne Python, Shell-Maskierung, Escapes, 
 Jede gelesene Zeile bleibt für den Rest der Sitzung im Kontext und wird bei jeder weiteren Nachricht erneut verarbeitet. Deshalb:
 - **Nie komplett lesen**, sondern erst `grep -n`, dann `Read` mit `offset`/`limit`:
   - `CHANGELOG.md` (über 100 KB): zum Ergänzen nur die ersten ~15 Zeilen lesen (`limit: 15`) und oben einfügen.
-  - `apps/web/src/i18n/de.ts` / `en.ts` (je mehrere tausend Zeilen): Schlüsselpfad per `grep -n` suchen, nur den Abschnitt lesen.
+  - Sprachdateien `apps/web/src/i18n/de/<bereich>.ts` / `en/<bereich>.ts`: Abschnitt per `grep -rn "^export const <abschnitt>" apps/web/src/i18n/de` finden, nur die Bereichsdatei bzw. den Ausschnitt lesen (`news.ts` ist am größten: nur `entries` oben).
   - `packages/game-core/src/constants.ts`, `types.ts`, `protocol.ts`, `apps/server/src/server.ts`, `apps/web/e2e/game.spec.ts`, `apps/server/test/server.test.ts`: nur die betroffene Stelle.
   - `planning/backlog.md` und `planning/phases-done.md`: nur den gesuchten Abschnitt (`grep -n`), nicht die ganze Datei.
   - Alte Phasen-Dateien nur öffnen, wenn die aktuelle Aufgabe genau diese Phase betrifft.
@@ -60,7 +60,7 @@ Jede gelesene Zeile bleibt für den Rest der Sitzung im Kontext und wird bei jed
    - **Version & Changelog:** Größere Änderungen und alles, was den Server betrifft (`apps/server`, Protokoll, Spielstand), sind eine Phase und bekommen die nächste Minor-Version `0.<n+1>.0`. Kleine Änderungen, die nur den Client betreffen, und kleine Bugfixes bekommen die nächste Patch-Version `0.<n>.<m+1>` (z. B. `0.72.1`), auch ohne eigene Phase. **Versionen sind lückenlos** (User, 2026-12-11): Die Nummer folgt der letzten Version, nicht der Phasennummer (bis 0.71.1 waren beide gleich; 0.72.0 enthält die Phasen 72–79). **Neue Version nur, wenn die aktuelle bereits veröffentlicht ist** (Tag `v<version>` existiert); sonst werden Änderungen und neue Phasen in die offene Version eingearbeitet (CHANGELOG- und Neuigkeiten-Eintrag ergänzen, Nummer bleibt). Zu jeder Version gehören:
      - die Versionsnummer in allen `package.json`-Dateien (danach `npm install`, damit `package-lock.json` folgt)
      - ein Eintrag in `CHANGELOG.md`
-     - eine Kurzfassung für Spieler im Reiter „Neuigkeiten“ (`apps/web/src/news.ts` sowie `news.entries` in `de.ts`/`en.ts`)
+     - eine Kurzfassung für Spieler im Reiter „Neuigkeiten“ (`apps/web/src/news.ts` sowie `news.entries` in `i18n/de/news.ts`/`i18n/en/news.ts`)
 
      `news.test.ts` prüft, dass alle Stellen übereinstimmen.
    - **Veröffentlichen:** GitHub Pages baut nur bei einem Versions-Tag `v0.<n>.<m>` (muss zur Version in `package.json` passen). Minor-Tags (`v0.<n>.0`) deployen zusätzlich den Spielserver auf Hetzner (`.github/workflows/deploy-server.yml`, Skripte in `deploy/`). Jeder Versions-Tag erzeugt außerdem ein GitHub-Release (`.github/workflows/release.yml`); sein Text ist der CHANGELOG-Abschnitt der Version plus die Abschnitte älterer Versionen ohne eigenen Tag (`npm run --silent changelog -w apps/server -- <version> --tagged "<tags>"`). Normale Pushes auf `master` veröffentlichen nicht. Tags nur setzen und pushen, wenn der User es verlangt.
