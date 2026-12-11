@@ -450,6 +450,9 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await registerOnline(page, { empire: `Funk ${width}`, touch: true });
       await openTab(page, 'Chat', 'tap');
       const input = page.getByLabel('Nachricht', { exact: true });
+      // Auf Touch-Geräten kein automatischer Fokus: die Bildschirmtastatur soll nicht ungefragt aufspringen
+      await expect(input).toBeVisible();
+      await expect(input).not.toBeFocused();
       await input.fill(`Grüße vom Smartphone mit ${width} px – eine etwas längere Nachricht, die umbrechen muss.`);
       await page.getByRole('button', { name: 'Senden' }).tap();
       await expect(page.getByRole('log', { name: 'Chatnachrichten' })).toContainText(`mit ${width} px`);

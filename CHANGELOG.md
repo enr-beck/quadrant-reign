@@ -4,6 +4,16 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.74.1] - 2026-12-11
+
+Small client patch.
+
+### Changed
+- Chat: opening the chat or switching the channel puts the cursor into the message field, so you can type right away. Only with a fine pointer (mouse/touchpad, `(pointer: fine)`), so the on-screen keyboard does not pop up uninvited on touch devices. E2E: focus checked on desktop, no focus checked on Pixel 7 and iPhone 13.
+
+### Fixed
+- E2E: the chat blocking test no longer depends on messages left in "General" by earlier tests (it failed when run on its own, because an empty channel renders no message log).
+
 ## [0.74.0] - 2026-12-11
 
 Phase 80: the Terran AI outlier. Measured first (10 seeds × 1200 ticks, `--players 10`): the Terran AI had 162,668 points, 1.88× the second-strongest AI race (Lumen 86,417), mainly because other AIs almost never scouted it and therefore never attacked it. Protocol version unchanged.

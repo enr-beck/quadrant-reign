@@ -148,6 +148,13 @@ export function Chat({ game, sub }: { game: GameApi; navigate: Navigate; sub?: s
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sendError, m]);
 
+  // Beim Öffnen des Chats und beim Kanalwechsel direkt schreiben können; nur mit Maus/Touchpad, damit auf
+  // Touch-Geräten nicht ungefragt die Bildschirmtastatur aufspringt
+  const ready = Boolean(online && chat);
+  useEffect(() => {
+    if (ready && window.matchMedia('(pointer: fine)').matches) inputRef.current?.focus({ preventScroll: true });
+  }, [ready, channel]);
+
   if (!online || !chat) return <></>;
 
   const length = [...draft].length;

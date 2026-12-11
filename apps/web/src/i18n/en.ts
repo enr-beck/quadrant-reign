@@ -1534,6 +1534,12 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.74.1': {
+        title: 'Chat: start typing right away',
+        items: [
+          changed('When you open the chat or switch channels, the cursor is already in the message field. On phones and tablets the keyboard stays closed until you tap the field.'),
+        ],
+      },
       '0.74.0': {
         title: 'AI scouts strong empires too',
         items: [

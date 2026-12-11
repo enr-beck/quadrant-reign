@@ -1583,6 +1583,12 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.74.1': {
+        title: 'Chat: direkt lostippen',
+        items: [
+          changed('Wenn du den Chat öffnest oder den Kanal wechselst, steht der Cursor gleich im Nachrichtenfeld. Auf Smartphones und Tablets bleibt die Tastatur zu, bis du ins Feld tippst.'),
+        ],
+      },
       '0.74.0': {
         title: 'KI klärt auch starke Imperien auf',
         items: [

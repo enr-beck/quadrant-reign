@@ -328,6 +328,8 @@ test('Online: Chaträume, Direktnachrichten, Blockieren und Melden', async ({ br
   for (const page of [alpha, beta, gamma]) await openTab(page, 'Chat');
   const input = (page: Page) => page.getByLabel('Nachricht', { exact: true });
   const log = (page: Page) => page.getByRole('log', { name: 'Chatnachrichten' });
+  // Beim Öffnen des Chats steht der Cursor im Nachrichtenfeld (Maus/Touchpad)
+  await expect(input(alpha)).toBeFocused();
 
   // Hilfe und unbekannte Befehle
   await input(alpha).fill('/help');
@@ -389,7 +391,8 @@ test('Online: Chaträume, Direktnachrichten, Blockieren und Melden', async ({ br
   await log(alpha).getByRole('button', { name: 'Zaungast' }).last().click();
   await alpha.getByRole('group', { name: 'Aktionen für Zaungast' }).getByRole('button', { name: 'Blockieren' }).click();
   await expect(alpha.getByRole('status').filter({ hasText: 'Zaungast ist blockiert.' })).toBeVisible();
-  await expect(log(alpha)).not.toContainText('Hallo zusammen');
+  // Ohne andere Nachrichten in „Allgemein“ (Test allein gestartet) fehlt das Protokoll ganz: nach Einträgen fragen
+  await expect(alpha.getByRole('listitem').filter({ hasText: 'Hallo zusammen' })).toHaveCount(0);
   const blockedPanel = alpha.locator('.panel').filter({ has: alpha.getByRole('heading', { name: 'Blockiert' }) });
   await expect(blockedPanel).toContainText('Zaungast');
   await input(gamma).fill('Hörst du mich?');
