@@ -80,6 +80,7 @@ const NO_MODIFIERS: RaceModifiers = {
   theftAmount: 0,
   enemySpyLosses: 0,
   enemySpyActionsDestroyed: 0,
+  shipBrood: 0,
 };
 
 export const RACES: Readonly<Record<RaceId, RaceDef>> = {
@@ -98,7 +99,7 @@ export const RACES: Readonly<Record<RaceId, RaceDef>> = {
   },
   collective: {
     id: 'collective',
-    modifiers: { ...NO_MODIFIERS, combatShipCost: -0.15, annexCost: -0.1, buildingCost: -0.15, shipCapacity: 0.7 },
+    modifiers: { ...NO_MODIFIERS, combatShipCost: -0.15, annexCost: -0.1, buildingCost: -0.15, shipCapacity: 0.7, shipBrood: 0.03 },
   },
   korund: {
     id: 'korund',
@@ -251,6 +252,16 @@ export const UNDERGROUND_HANGAR_SHIPS = 4;
 // ---------------------------------------------------------------------------
 // Quadranten & Kapazität
 // ---------------------------------------------------------------------------
+
+/**
+ * Schiffsbrut (Phase 81, Rassenbonus shipBrood): Alle so viele Ticks (120 = 1 Std. bei 30-s-Ticks) entstehen kostenlos
+ * Schiffe des Typs SHIP_BROOD_SHIP, Anzahl = Quadranten × Bonus (abgerundet), höchstens bis zur freien Schiffskapazität.
+ */
+export const SHIP_BROOD_INTERVAL_TICKS = 120;
+/** Schiffstyp der Schiffsbrut je Rasse; jede Rasse mit shipBrood > 0 braucht einen Eintrag (Test). */
+export const SHIP_BROOD_SHIP: Readonly<Partial<Record<RaceId, ShipTypeId>>> = {
+  collective: 'collectiveBlastDrone',
+};
 
 /** Grundkapazität an Schiffen (Kampf + Spionage) pro Quadrant. */
 export const BASE_SHIP_CAPACITY_PER_QUADRANT = 10;

@@ -145,9 +145,7 @@ The tables show the values with the race bonus, and the base value in brackets w
 
 *Mass: huge fleets of cheap ships.*
 
-**Bonuses:** −10% quadrant cost, +70% ship capacity, −15% combat ship cost, −15% facility cost
-
-**Planned:** Spawning: new combat ships at regular intervals, 3% of your quadrants
+**Bonuses:** −10% quadrant cost, +70% ship capacity, −15% combat ship cost, −15% facility cost, Ship brood: free ships (Blast Drone) every 120 ticks, 3% of your quadrants
 
 <table class="data race-ships">
 <thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Build time</th></tr></thead>

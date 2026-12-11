@@ -181,6 +181,8 @@ export interface RaceModifiers {
   enemySpyLosses: number;
   /** Anteil der angesparten Spionageaktionen des Ziels, den ein gewonnener Angriff vernichtet (Phase 81) */
   enemySpyActionsDestroyed: number;
+  /** Schiffsbrut: alle SHIP_BROOD_INTERVAL_TICKS kostenlose Schiffe (SHIP_BROOD_SHIP) als Anteil der Quadranten (Phase 81) */
+  shipBrood: number;
 }
 
 export interface RaceDef {
@@ -775,7 +777,7 @@ export type GameEventPayload =
   | { type: 'QUADRANTS_ARRIVED'; count: number; /** von Pionieren erschlossen (Phase 53) statt annektiert */ pioneers?: boolean }
   | { type: 'BUILDINGS_DEMOLISHED'; building: BuildingId; count: number }
   | { type: 'BUILDING_COMPLETED'; building: BuildingId; count: number }
-  | { type: 'SHIPS_COMPLETED'; shipType: ShipTypeId; count: number }
+  | { type: 'SHIPS_COMPLETED'; shipType: ShipTypeId; count: number; /** durch die Schiffsbrut entstanden (Phase 81) */ brood?: boolean }
   /** refund seit Phase 73 (fehlt bei älteren Ereignissen) */
   | { type: 'SHIPS_DISMISSED'; shipType: ShipTypeId; count: number; refund?: Resources }
   /** Verfall über der Kapazität (Phase 77): verlorene Heimatschiffe und der Überschuss vor dem Verfall */

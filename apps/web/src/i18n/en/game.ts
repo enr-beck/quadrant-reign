@@ -155,12 +155,12 @@ export const raceGuide: Messages['raceGuide'] = {
   buildTime: 'Build time',
   kinds: { combat: 'Combat', spy: 'Espionage' },
   ticks: (n: N) => `${n} ticks`,
+  shipBrood: (pct: string, ship: string, ticks: N) => `Ship brood: free ships (${ship}) every ${ticks} ticks, ${pct} of your quadrants`,
   withBase: (value: N, base: N) => `${value} (${base})`,
   drawback: (text: string) => `${text} (drawback)`,
   planned: 'Planned',
   plannedItem: (text: string) => `${text} (planned)`,
   plannedBonuses: {
-    collective: ['Spawning: new combat ships at regular intervals, 3% of your quadrants'],
     lumen: ['−10% cost of facility upgrade levels', '−10% requirements for promoting the fleet commander'],
     umbrite: ['80% of attacks cloaked and without own losses'],
   },
@@ -188,6 +188,7 @@ export const modifiers: Messages['modifiers'] = {
   theftAmount: 'loot from theft',
   enemySpyLosses: 'losses of enemy spies',
   enemySpyActionsDestroyed: "of the target's saved spy actions destroyed by a won attack",
+  shipBrood: 'ship brood',
 };
 
 export const reasons: Messages['reasons'] = {
@@ -257,6 +258,7 @@ export const events: Messages['events'] = {
   dismissedRefund: (n: N, ship: string, cr: N, ti: N) => `Dismissed ${n}× ${ship}, refunded ${cr} credits and ${ti} titanium`,
   decayed: (ships: string, excess: N) => `Over ship capacity (${excess} too many): ${ships} lost`,
   completed: (n: N, what: string) => `${n}× ${what} completed`,
+  bred: (n: N, what: string) => `Ship brood: ${n}× ${what} spawned`,
   researchCompleted: (research: string, level: N) => `${research} reached level ${level}`,
   researchAbandoned: (research: string, level: N) => `Abandoned ${research} (level ${level})`,
   marketBought: (titanium: N, credits: N, fee: N) => `Bought ${titanium} titanium for ${credits} credits (plus ${fee} fee)`,
