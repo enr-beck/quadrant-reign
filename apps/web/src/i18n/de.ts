@@ -1490,6 +1490,12 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.68.0': {
+        title: 'KI legt Rücklagen an',
+        items: [
+          changed('Die KI-Imperien geben nicht mehr fast alles sofort aus: Sie behalten Credits und Titanium für etwa 10 Ticks ihres Einkommens auf Vorrat. Ein Diebstahl bei der KI lohnt sich dadurch deutlich mehr. Umgekehrt bestehlen sich die KI-Imperien jetzt auch untereinander öfter.'),
+        ],
+      },
       '0.67.1': {
         title: 'Chat-Hinweise verbessert',
         items: [

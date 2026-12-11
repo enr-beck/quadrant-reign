@@ -14,6 +14,7 @@ import {
   aiResearch,
   aiResearchPaybackTicks,
   aiResearchTarget,
+  aiReserve,
   chooseResearch,
   isSavingForResearch,
   runAiTurn,
@@ -245,7 +246,7 @@ describe('KI-Einzelentscheidungen', () => {
 
   it('aiAnnex gibt höchstens annexBudgetShare der verfügbaren Credits aus', () => {
     // Forschung läuft, damit nicht gespart wird
-    const base = withFree(0, profile.reserveCredits + 10_000);
+    const base = withFree(0, aiReserve(withFree(0).empires[P]!, profile).credits + 10_000);
     const s = updateEmpire(base, P, (e) => ({ ...e, activeResearch: { research: 'weaponTech', ticksLeft: 5 } }));
     const before = s.empires[P]!;
     const after = aiAnnex(s, P, profile).empires[P]!;
@@ -271,7 +272,7 @@ describe('KI-Einzelentscheidungen', () => {
     const e = s.empires[P]!;
     expect(isSavingForResearch(e, profile)).toBe(true);
     const cost = getResearchCost(e, chooseResearch(e, profile)!);
-    const justResearch = updateEmpire(s, P, (x) => ({ ...x, resources: { ...x.resources, credits: profile.reserveCredits + cost } }));
+    const justResearch = updateEmpire(s, P, (x) => ({ ...x, resources: { ...x.resources, credits: aiReserve(x, profile).credits + cost } }));
     expect(aiAnnex(justResearch, P, profile)).toBe(justResearch);
   });
 
@@ -289,15 +290,75 @@ describe('KI-Einzelentscheidungen', () => {
     const e = s.empires[P]!;
     expect(isSavingForResearch(e, profile, s.market.referencePrice)).toBe(true);
     const cost = getResearchCost(e, chooseResearch(e, profile, s.market.referencePrice)!);
-    const justResearch = updateEmpire(s, P, (x) => ({ ...x, resources: { ...x.resources, credits: profile.reserveCredits + cost } }));
+    const justResearch = updateEmpire(s, P, (x) => ({ ...x, resources: { ...x.resources, credits: aiReserve(x, profile).credits + cost } }));
     expect(aiBuild(justResearch, P, profile)).toBe(justResearch);
+  });
+
+  describe('Rücklage (Phase 68)', () => {
+    const rich = (spaceport: number, titaniumMine: number, credits: number, titanium: number): GameState =>
+      updateEmpire(testGame({ players: ['terran:ai'] }), P, (e) => ({
+        ...e,
+        quadrants: Math.max(e.quadrants, spaceport + titaniumMine + 20),
+        resources: { credits, titanium },
+        buildings: { ...e.buildings, spaceport, titaniumMine },
+      }));
+
+    it('wächst mit dem Einkommen, bei Credits mindestens reserveCredits', () => {
+      const small = rich(1, 1, 0, 0).empires[P]!;
+      expect(aiReserve(small, profile).credits).toBe(profile.reserveCredits);
+      const big = rich(400, 200, 0, 0).empires[P]!;
+      expect(getCreditsPerTick(big) * profile.reserveTicks).toBeGreaterThan(profile.reserveCredits);
+      expect(aiReserve(big, profile)).toEqual({
+        credits: Math.ceil(getCreditsPerTick(big) * profile.reserveTicks),
+        titanium: Math.ceil(getTitaniumPerTick(big) * profile.reserveTicks),
+      });
+      expect(aiReserve({ ...small, buildings: { ...small.buildings, titaniumMine: 0 } }, profile).titanium).toBe(0);
+    });
+
+    it('aiBuild und aiBuildShips geben Titanium nicht unter die Rücklage aus', () => {
+      const probe = rich(400, 200, 0, 0).empires[P]!;
+      const reserve = aiReserve(probe, profile);
+      const s = rich(400, 200, 100_000_000, reserve.titanium + 20_000);
+      const built = aiBuild(s, P, profile).empires[P]!;
+      expect(built.buildQueue.length).toBeGreaterThan(0);
+      expect(built.resources.titanium).toBeGreaterThanOrEqual(reserve.titanium);
+      const shipped = aiBuildShips(s, P, profile).empires[P]!;
+      expect(shipped.resources.titanium).toBeGreaterThanOrEqual(reserve.titanium);
+      // genau auf der Rücklage: nichts, was Titanium kostet
+      const atReserve = rich(400, 200, 100_000_000, reserve.titanium);
+      expect(aiBuildShips(atReserve, P, profile).empires[P]!.resources.titanium).toBe(reserve.titanium);
+      expect(aiBuild(atReserve, P, profile).empires[P]!.resources.titanium).toBe(reserve.titanium);
+    });
+
+    it('aiResearch startet erst, wenn die Forschung über der Rücklage bezahlbar ist', () => {
+      const probe = rich(400, 200, 0, 0);
+      const e = probe.empires[P]!;
+      const cost = getResearchCost(e, chooseResearch(e, profile, probe.market.referencePrice)!);
+      const withCredits = (credits: number) => updateEmpire(probe, P, (x) => ({ ...x, resources: { ...x.resources, credits } }));
+      expect(aiResearch(withCredits(aiReserve(e, profile).credits + cost - 1), P, profile).empires[P]!.activeResearch).toBeNull();
+      expect(aiResearch(withCredits(aiReserve(e, profile).credits + cost), P, profile).empires[P]!.activeResearch).not.toBeNull();
+    });
+
+    it('ein KI-Zug gibt nie unter die Rücklage aus', () => {
+      let s = aiGame(7);
+      for (let t = 0; t < 120; t++) {
+        for (const id of Object.keys(s.empires)) {
+          const before = s.empires[id]!;
+          const reserve = aiReserve(before, AI_PROFILES[before.race]);
+          const after = runAiTurn(s, id).empires[id]!;
+          expect(after.resources.credits).toBeGreaterThanOrEqual(Math.min(before.resources.credits, reserve.credits));
+          expect(after.resources.titanium).toBeGreaterThanOrEqual(Math.min(before.resources.titanium, reserve.titanium));
+        }
+        s = advanceTick(runAiTurns(s));
+      }
+    });
   });
 
   it('ein KI-Zug startet die Forschung vor dem Ausbau', () => {
     const s = withFree(5, 0);
     const e = s.empires[P]!;
     const cost = getResearchCost(e, chooseResearch(e, profile, s.market.referencePrice)!);
-    const justResearch = updateEmpire(s, P, (x) => ({ ...x, resources: { ...x.resources, credits: profile.reserveCredits + cost } }));
+    const justResearch = updateEmpire(s, P, (x) => ({ ...x, resources: { ...x.resources, credits: aiReserve(x, profile).credits + cost } }));
     const after = runAiTurn(justResearch, P).empires[P]!;
     expect(after.activeResearch).not.toBeNull();
     expect(after.buildQueue).toEqual(e.buildQueue);

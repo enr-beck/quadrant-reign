@@ -79,6 +79,7 @@ import type {
   KnownIntel,
   PlayerAction,
   ResearchId,
+  Resources,
   ShipCounts,
   ShipTypeId,
   SpyMission,
@@ -106,8 +107,25 @@ function empireOf(state: GameState, id: EmpireId): Empire {
   return e;
 }
 
+/**
+ * Rücklage, die die KI nie ausgibt (Phase 68): reserveTicks Ticks des eigenen Einkommens, bei Credits mindestens
+ * reserveCredits. Sie gilt für alle Ausgaben (Gebäude, Schiffe, Forschung, Quadranten, Markt) und lässt Raub bei der
+ * KI lohnen, weil sie sonst fast nichts auf Vorrat hält.
+ */
+export function aiReserve(empire: Empire, profile: AiProfile): Resources {
+  return {
+    credits: Math.max(profile.reserveCredits, ceilSafe(getCreditsPerTick(empire) * profile.reserveTicks)),
+    titanium: ceilSafe(getTitaniumPerTick(empire) * profile.reserveTicks),
+  };
+}
+
 function spendable(empire: Empire, profile: AiProfile): number {
-  return Math.max(0, empire.resources.credits - profile.reserveCredits);
+  return Math.max(0, empire.resources.credits - aiReserve(empire, profile).credits);
+}
+
+/** Titanium oberhalb der Rücklage (aiReserve). */
+function spendableTitanium(empire: Empire, profile: AiProfile): number {
+  return Math.max(0, empire.resources.titanium - aiReserve(empire, profile).titanium);
 }
 
 /**
@@ -122,20 +140,23 @@ function spendableAfterResearch(state: GameState, empire: Empire, profile: AiPro
 }
 
 /**
- * Größte gültige Anzahl für die Aktion, höchstens `limit` und mit Credits-Kosten innerhalb von `budget`.
+ * Größte gültige Anzahl für die Aktion, höchstens `limit` und mit Kosten innerhalb von `budget` (Credits und Titanium).
  * Sucht über validateAction, damit die KI dieselben Regeln einhält wie Spieler.
  */
 function affordableCount<A extends CountedAction>(
   state: GameState,
   action: A,
   limit: number,
-  budget: number,
-  creditsFor: (count: number) => number,
+  budget: Resources,
+  costFor: (count: number) => Resources,
 ): number {
   if (limit < 1) return 0;
+  const withinBudget = (count: number) => {
+    const cost = costFor(count);
+    return cost.credits <= budget.credits && cost.titanium <= budget.titanium;
+  };
   return getMaxCount(
-    (a: A) =>
-      a.count > limit || creditsFor(a.count) > budget ? { ok: false, reason: REASONS.INVALID_COUNT } : validateAction(state, a),
+    (a: A) => (a.count > limit || !withinBudget(a.count) ? { ok: false, reason: REASONS.INVALID_COUNT } : validateAction(state, a)),
     action,
   );
 }
@@ -313,7 +334,8 @@ export function aiBuild(state: GameState, id: EmpireId, profile: AiProfile): Gam
 
     const building = best;
     const action = { type: 'BUILD', empireId: id, building, count: 1 } as const;
-    const count = affordableCount(s, action, ceilSafe(bestDeficit), spendableAfterResearch(s, e, profile), (n) => getBuildingCost(e, building, n).credits);
+    const budget = { credits: spendableAfterResearch(s, e, profile), titanium: spendableTitanium(e, profile) };
+    const count = affordableCount(s, action, ceilSafe(bestDeficit), budget, (n) => getBuildingCost(e, building, n));
     if (count <= 0) break;
     s = applyAction(s, { ...action, count });
   }
@@ -333,8 +355,8 @@ export function aiAnnex(state: GameState, id: EmpireId, profile: AiProfile): Gam
   if (getFreeQuadrants(e) + pending >= (e.quadrants + pending) * AI_ANNEX_FREE_SHARE) return state;
   const action = { type: 'ANNEX_QUADRANTS', empireId: id, count: 1 } as const;
   const limit = Math.max(1, floorSafe(e.quadrants * AI_ANNEX_MAX_GROWTH_PER_TURN));
-  const budget = spendableAfterResearch(state, e, profile) * profile.annexBudgetShare;
-  const count = affordableCount(state, action, limit, budget, (n) => getAnnexCost(e, n));
+  const budget = { credits: spendableAfterResearch(state, e, profile) * profile.annexBudgetShare, titanium: 0 };
+  const count = affordableCount(state, action, limit, budget, (n) => ({ credits: getAnnexCost(e, n), titanium: 0 }));
   return count > 0 ? applyAction(state, { ...action, count }) : state;
 }
 
@@ -396,7 +418,7 @@ export function aiTrade(state: GameState, id: EmpireId, profile: AiProfile): Gam
     const lowest = breakEven * AI_MARKET_MIN_SELL_FACTOR;
     const priceCents = Math.max(ceilSafe(Math.max(ref * (1 - aiSellDiscount(profile, titanium, target)), lowest) * 100), band.minCents);
     if (priceCents > band.maxCents) return s;
-    const count = floorSafe(titanium - target * AI_TITANIUM_SELL_DOWN_TO);
+    const count = floorSafe(Math.min(titanium - target * AI_TITANIUM_SELL_DOWN_TO, spendableTitanium(e, profile)));
     if (count < MARKET_MIN_ORDER_TITANIUM) return s;
     return tryApply(s, { type: 'PLACE_ORDER', empireId: id, side: 'sell', count, priceCents, keepRest: true });
   }
@@ -487,13 +509,13 @@ export function aiResearch(state: GameState, id: EmpireId, profile: AiProfile): 
   return tryApply(state, { type: 'START_RESEARCH', empireId: id, research });
 }
 
-/** Kauft so viele Schiffe des Typs wie Budget und Kapazität erlauben. */
-function buyShips(state: GameState, id: EmpireId, shipType: ShipTypeId, budget: number, maxCount: number): GameState {
+/** Kauft so viele Schiffe des Typs wie Budget (Credits), Titanium über der Rücklage und Kapazität erlauben. */
+function buyShips(state: GameState, id: EmpireId, profile: AiProfile, shipType: ShipTypeId, budget: number, maxCount: number): GameState {
   const e = empireOf(state, id);
   const unit = getShipCost(e, shipType, 1);
   const freeCapacity = getShipCapacity(e) - getUsedCapacity(e);
   const byCredits = unit.credits > 0 ? floorSafe(budget / unit.credits) : Number.MAX_SAFE_INTEGER;
-  const byTitanium = unit.titanium > 0 ? floorSafe(e.resources.titanium / unit.titanium) : Number.MAX_SAFE_INTEGER;
+  const byTitanium = unit.titanium > 0 ? floorSafe(spendableTitanium(e, profile) / unit.titanium) : Number.MAX_SAFE_INTEGER;
   const count = Math.min(byCredits, byTitanium, freeCapacity, maxCount);
   if (count <= 0) return state;
   return tryApply(state, { type: 'BUILD_SHIPS', empireId: id, shipType, count });
@@ -512,7 +534,7 @@ export function aiBuildShips(state: GameState, id: EmpireId, profile: AiProfile)
   const spyTarget = floorSafe(e.quadrants * profile.spiesPerQuadrant);
   const spyDeficit = spyTarget - (e.ships[spyType] ?? 0) - spiesQueued;
   if (spyDeficit > 0) {
-    s = buyShips(s, id, spyType, spendableAfterResearch(s, e, profile) * profile.shipBudgetShare, spyDeficit);
+    s = buyShips(s, id, profile, spyType, spendableAfterResearch(s, e, profile) * profile.shipBudgetShare, spyDeficit);
     e = empireOf(s, id);
   }
 
@@ -525,8 +547,8 @@ export function aiBuildShips(state: GameState, id: EmpireId, profile: AiProfile)
   const budget = spendableAfterResearch(s, e, profile) * profile.shipBudgetShare;
   for (const shipType of combatShipsByStrength(e, stat)) {
     const unit = getShipCost(e, shipType, 1);
-    if (unit.credits <= budget && unit.titanium <= e.resources.titanium) {
-      return buyShips(s, id, shipType, budget, Number.MAX_SAFE_INTEGER);
+    if (unit.credits <= budget && unit.titanium <= spendableTitanium(e, profile)) {
+      return buyShips(s, id, profile, shipType, budget, Number.MAX_SAFE_INTEGER);
     }
   }
   return s;

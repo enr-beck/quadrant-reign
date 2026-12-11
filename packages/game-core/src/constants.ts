@@ -811,6 +811,7 @@ const BASE_AI_PROFILE: AiProfile = {
   researchPaybackTicks: 80,
   researchSavingTicks: 10,
   reserveCredits: 5_000,
+  reserveTicks: 10,
   fleetPowerPerQuadrant: 10,
   spiesPerQuadrant: 0.2,
   shipBudgetShare: 0.5,

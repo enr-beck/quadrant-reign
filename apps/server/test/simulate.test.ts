@@ -33,7 +33,21 @@ describe('Simulation der KI-Aggressivität', () => {
     expect(raceHeader).toBeGreaterThan(0);
     expect(out[raceHeader + 1]).toMatch(/eD +dD +wT/);
     expect(out.slice(raceHeader + 2).filter((l) => /^ {2}(terran|drakonid|nyxari) /.test(l))).toHaveLength(3);
+    expect(out.join('\n')).not.toContain('Raub-Auswertung');
     expect(runSimulateCommand(['--seeds', '0'], (l) => out.push(l), (l) => err.push(l))).toBe(2);
     expect(err[0]).toMatch(/Aufruf/);
+  });
+
+  it('wertet auf Wunsch Vorrat und Raubbeute je Zielgruppe aus (Phase 68)', () => {
+    const options = { ...DEFAULT_SIMULATION, ticks: 120, ai: 3, players: 1, theft: 40 };
+    const run = runSimulation(1, options);
+    // Stichproben bei Tick 40 und 80: je Ziel ein Vorrat, je KI-Dieb und fremdem Ziel eine Beute
+    expect(run.theft.stock.KI).toHaveLength(2 * 3);
+    expect(run.theft.gain.passiv).toHaveLength(2 * 3);
+    expect(run.theft.gain.KI).toHaveLength(2 * 3 * 2);
+    expect(run.theft.stock.passiv.every((v) => v > 0)).toBe(true);
+    const out: string[] = [];
+    runSimulateCommand(['--ticks', '120', '--seeds', '1', '--ai', '3', '--players', '1', '--theft', '40'], (l) => out.push(l), () => {});
+    expect(out.join('\n')).toMatch(/Raub-Auswertung[\s\S]*passiv +Vorrat/);
   });
 });

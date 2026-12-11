@@ -1444,6 +1444,12 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.68.0': {
+        title: 'AI keeps reserves',
+        items: [
+          changed('The AI empires no longer spend almost everything right away: they keep credits and titanium worth about 10 ticks of their income in stock. Stealing from the AI now pays off much more. In turn, the AI empires also steal from each other more often.'),
+        ],
+      },
       '0.67.1': {
         title: 'Better chat notices',
         items: [

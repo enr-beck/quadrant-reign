@@ -5,6 +5,9 @@
  * Spieler gibt es in zwei Verhalten: „passiv“ (tut nichts, wie ein Neuling, der nur schaut) und
  * „aktiv“ (baut, forscht, rüstet und expandiert wie die KI, greift aber nie an und spioniert nicht).
  * Gezählt werden alle Angriffe und Spionagemissionen über getHostileActions, wie im Server-Protokoll.
+ *   npm run simulate -- --theft 50          zusätzlich Raub-Auswertung (Phase 68), Stichprobe alle 50 Ticks:
+ *                                           ungeschützter Vorrat in Ticks Einkommen und Beute je Raub (KI-Dieb → Ziel)
+ *                                           in Ticks Einkommen des Diebs, je Zielgruppe (Median und 90. Perzentil)
  */
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
@@ -18,11 +21,16 @@ import {
   createInitialState,
   getCreditsPerTick,
   getEmpireScore,
+  getExposedResources,
+  getBunkerProtection,
+  getSpyShipType,
+  getTheftAmount,
   getHostileActions,
   getTitaniumPerTick,
   RACE_IDS,
   RESEARCH_IDS,
   runAiTurns,
+  type Empire,
   type EmpireId,
   type GameState,
   type HostileAction,
@@ -37,16 +45,29 @@ export interface SimulationOptions {
   players: number;
   /** Breite der Zeitabschnitte in der Auswertung */
   bucket: number;
+  /** Raub-Auswertung: Stichprobe alle so viele Ticks (0 = aus) */
+  theft: number;
 }
 
-export const DEFAULT_SIMULATION: SimulationOptions = { ticks: 600, seeds: 5, ai: 20, players: 2, bucket: 100 };
+export const DEFAULT_SIMULATION: SimulationOptions = { ticks: 600, seeds: 5, ai: 20, players: 2, bucket: 100, theft: 0 };
 
 type Group = 'KI' | 'passiv' | 'aktiv';
 const GROUPS: readonly Group[] = ['KI', 'passiv', 'aktiv'];
 const KINDS: readonly HostileKind[] = ['attack', 'recon', 'theft', 'sabotage'];
 
+/** Stichproben der Raub-Auswertung je Zielgruppe (alle in Ticks Einkommen). */
+export interface TheftSamples {
+  /** ungeschützter Vorrat des Ziels in Ticks seines eigenen Einkommens */
+  stock: Record<Group, number[]>;
+  /** Beute eines Raubs (KI-Dieb mit allen Spionageschiffen daheim) in Ticks Einkommen des Diebs */
+  gain: Record<Group, number[]>;
+  /** Anteil des Vorrats, den Ressourcenbunker schützen */
+  bunkered: Record<Group, number[]>;
+}
+
 interface RunResult {
   actions: HostileAction[];
+  theft: TheftSamples;
   groupOf: Record<EmpireId, Group>;
   raceOf: Record<EmpireId, string>;
   final: GameState;
@@ -85,14 +106,44 @@ export function runSimulation(seed: number, options: SimulationOptions): RunResu
     actions.push(...fresh);
     lastEventId = s.events.reduce((max, e) => Math.max(max, e.id), lastEventId);
   };
+  const theft: TheftSamples = { stock: { KI: [], passiv: [], aktiv: [] }, gain: { KI: [], passiv: [], aktiv: [] }, bunkered: { KI: [], passiv: [], aktiv: [] } };
   for (let t = 0; t < options.ticks; t++) {
+    if (options.theft > 0 && t > 0 && t % options.theft === 0) sampleTheft(s, ids, groupOf, theft);
     s = runAiTurns(s);
     for (const id of ids) if (groupOf[id] === 'aktiv') s = peacefulTurn(s, id);
     collect();
     s = advanceTick(s);
     collect();
   }
-  return { actions, groupOf, raceOf, final: s };
+  return { actions, theft, groupOf, raceOf, final: s };
+}
+
+/** Wert von Credits und Titanium in Credits zum aktuellen Durchschnittspreis. */
+const valueOf = (state: GameState, r: { credits: number; titanium: number }) => r.credits + r.titanium * state.market.referencePrice;
+const incomeOf = (state: GameState, e: Empire) => Math.max(1, valueOf(state, { credits: getCreditsPerTick(e), titanium: getTitaniumPerTick(e) }));
+
+/** Eine Stichprobe der Raub-Auswertung: Vorrat jedes Ziels und Beute jedes KI-Diebs bei jedem Ziel. */
+function sampleTheft(state: GameState, ids: readonly EmpireId[], groupOf: Record<EmpireId, Group>, out: TheftSamples): void {
+  const thieves = ids.filter((id) => groupOf[id] === 'KI').map((id) => state.empires[id]!);
+  for (const id of ids) {
+    const target = state.empires[id]!;
+    const group = groupOf[id]!;
+    const total = valueOf(state, target.resources);
+    out.stock[group].push(valueOf(state, getExposedResources(target)) / incomeOf(state, target));
+    out.bunkered[group].push(total > 0 ? valueOf(state, getBunkerProtection(target)) / total : 0);
+    for (const thief of thieves) {
+      if (thief.id === id) continue;
+      const spies = thief.ships[getSpyShipType(thief.race)] ?? 0;
+      out.gain[group].push(valueOf(state, getTheftAmount(thief, target, spies)) / incomeOf(state, thief));
+    }
+  }
+}
+
+/** Perzentil (0–1) einer Liste, ohne sie zu verändern. */
+function percentile(values: readonly number[], p: number): number {
+  if (values.length === 0) return NaN;
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted[Math.min(sorted.length - 1, Math.floor(p * sorted.length))]!;
 }
 
 /** Kurzname einer Forschung für die Tabelle (Anfangsbuchstaben der Wörter, z. B. economicDevelopment → eD). */
@@ -187,10 +238,23 @@ export function formatSimulation(runs: readonly RunResult[], options: Simulation
         `${num(avg(getCreditsPerTick), 0).padStart(6)} ${num(avg(getTitaniumPerTick), 0).padStart(6)} ${num(total).padStart(5)}   ${levels.join(' ')}`,
     );
   }
+
+  // 7. Raub-Auswertung (Phase 68)
+  if (options.theft > 0) {
+    out.push('');
+    out.push(`Raub-Auswertung (Stichprobe alle ${options.theft} Ticks): Median / 90. Perzentil`);
+    out.push('  Vorrat = ungeschützter Vorrat in Ticks eigenen Einkommens; Beute = Raub eines KI-Diebs in Ticks seines Einkommens');
+    for (const group of GROUPS) {
+      const all = (key: keyof TheftSamples) => runs.flatMap((r) => r.theft[key][group]);
+      const pair = (key: keyof TheftSamples, digits: number) =>
+        `${num(percentile(all(key), 0.5), digits).padStart(7)} / ${num(percentile(all(key), 0.9), digits).padEnd(7)}`;
+      out.push(`  ${group.padEnd(7)} Vorrat ${pair('stock', 1)}  Beute ${pair('gain', 2)}  im Bunker ${pct(percentile(all('bunkered'), 0.5), 1)}`);
+    }
+  }
   return out;
 }
 
-const USAGE = 'Aufruf: npm run simulate [-- --ticks N --seeds N --ai N --players N --bucket N]';
+const USAGE = 'Aufruf: npm run simulate [-- --ticks N --seeds N --ai N --players N --bucket N --theft N]';
 
 export function parseSimulationArgs(args: readonly string[]): SimulationOptions | null {
   const options = { ...DEFAULT_SIMULATION };

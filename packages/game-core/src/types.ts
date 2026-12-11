@@ -975,8 +975,10 @@ export interface AiProfile {
   researchPaybackTicks: number;
   /** Die KI spart auf die nächste Forschung, sobald sie höchstens so viele Ticks an Credits-Einnahmen kostet */
   researchSavingTicks: number;
-  /** Credits, die die KI nie ausgibt (Notreserve) */
+  /** Untergrenze der Credits-Rücklage, die die KI nie ausgibt */
   reserveCredits: number;
+  /** Rücklage in Ticks des eigenen Einkommens bei Credits und Titanium (Phase 68), siehe aiReserve */
+  reserveTicks: number;
   /** Angestrebte Angriffskraft der Kampfflotte pro Quadrant; darunter rüstet die KI auf */
   fleetPowerPerQuadrant: number;
   /** Angestrebte Zahl an Spionageschiffen pro Quadrant */

@@ -4,6 +4,15 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.68.0] - 2026-12-11
+
+### Changed
+- **AI resource reserve (live feedback #23).** The AI used to spend almost all its resources every tick; its only reserve was a fixed `reserveCredits` of 5,000 credits and it kept no titanium at all, so stealing from an AI empire yielded next to nothing (median 0.05 ticks of the thief's income). New `aiReserve(empire, profile)` in `ai.ts`: the AI keeps `reserveTicks` (new `AiProfile` field, `10` in `BASE_AI_PROFILE`) ticks of its own income, `getCreditsPerTick` and `getTitaniumPerTick`, with `reserveCredits` as the lower bound for credits. The reserve applies to all AI spending: buildings (`affordableCount` now checks a credits and a titanium budget), ships (`buyShips`/`aiBuildShips` only use titanium above the reserve), research, quadrants and the market (buy budget; sell orders never go below the titanium reserve). No emergency access after lost battles. Game rules, protocol and save format are unchanged.
+- Measured with 3 seeds × 2,000 ticks, 20 AI (candidates 3/5/10 ticks, details in `planning/phase-68-ai-reserve.md`): unprotected AI stock 1.3 → 10.2 ticks of income (median), loot per theft at an AI 0.05 → 0.50 ticks of the thief's income (90th percentile 0.43 → 1.20), share of AI stock in resource bunkers 58 % → 10 %. AI development does not suffer: quadrants per AI 6,296 → 11,595, score 218k → 267k. AI-on-AI thefts rise from 350 to 6,721 because AI targets now pass `AI_SPY_THEFT_MIN_VALUE_PER_QUADRANT`; reconnaissance and sabotage drop accordingly; thefts on active players stay at the previous level.
+
+### Added
+- `npm run simulate -- --theft N`: theft analysis sampled every N ticks: unprotected stock in ticks of the target's own income, loot of a theft by each AI thief (all its spy ships) in ticks of the thief's income, and the bunkered share of stock, each per target group (median and 90th percentile).
+
 ## [0.67.1] - 2026-12-11
 
 ### Fixed
