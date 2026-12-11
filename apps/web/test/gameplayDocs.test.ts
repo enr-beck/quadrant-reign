@@ -71,11 +71,11 @@ describe('Spielanleitung im Spiel', () => {
     expect(de.match(/^### /gm)).toHaveLength(RACE_IDS.length);
     expect(de.match(/<table class="data race-ships">/g)).toHaveLength(RACE_IDS.length);
     expect(de.match(/<tr><td>/g)).toHaveLength(SHIP_TYPE_IDS.length);
-    expect(de).toContain('**Boni:** +15 % Verteidigung, −15 % Quadranten-Kosten, +15 % Schiffskapazität, −5 Ticks Bauzeit Einrichtungen und Quadranten, +15 % Recycling zerstörter Schiffe');
-    expect(de).toContain('**Boni:** +35 % Angriff, +10 % Verteidigung, −30 % Kampfverluste, +20 % eroberte Quadranten, −10 Ticks Flugzeit');
-    // Klauenjäger: Angriff 4 × 1,35; Tech-Kollektiv: Sprengdrohne 1.000 Credits − 15 %; Sylphen: Schiffe 20 − 9 Ticks
-    expect(de).toContain('<td>Klauenjäger</td><td data-label="Art">Kampf</td><td class="num" data-label="Angriff">5,4 (4)</td>');
-    expect(de).toContain('<tr><td>Sprengdrohne</td><td data-label="Art">Kampf</td><td class="num" data-label="Angriff">3</td><td class="num" data-label="Verteidigung">0</td><td class="num" data-label="Credits">850 (1.000)</td>');
+    expect(de).toContain('**Boni:** −15 % Quadranten-Kosten, +15 % Schiffskapazität, −5 Ticks Bauzeit Einrichtungen und Quadranten, +15 % Recycling zerstörter Schiffe');
+    expect(de).toContain('**Boni:** −30 % Kampfverluste, +20 % eroberte Quadranten, −10 Ticks Flugzeit');
+    // Klauenjäger: Angriff 54 (Rassenbonus seit Phase 75 im Schiffswert, keine Klammer); Tech-Kollektiv: Sprengdrohne 1.000 Credits − 15 %; Sylphen: Schiffe 20 − 9 Ticks
+    expect(de).toContain('<td>Klauenjäger</td><td data-label="Art">Kampf</td><td class="num" data-label="Angriff">54</td>');
+    expect(de).toContain('<tr><td>Sprengdrohne</td><td data-label="Art">Kampf</td><td class="num" data-label="Angriff">30</td><td class="num" data-label="Verteidigung">0</td><td class="num" data-label="Credits">850 (1.000)</td>');
     expect(de).toMatch(/<tr><td>Böenjäger<\/td>.*data-label="Bauzeit">11 Ticks/);
     expect(de.split('\n').filter((l) => l.startsWith('**Geplant:** '))).toHaveLength(3);
     expect(docs.de).toContain('<table class="data race-ships">');

@@ -169,8 +169,6 @@ export const en: Messages = {
   },
 
   modifiers: {
-    attack: 'attack',
-    defense: 'defense',
     combatLosses: 'combat losses',
     conqueredQuadrants: 'conquered quadrants',
     creditsProduction: 'credit production',
@@ -178,8 +176,6 @@ export const en: Messages = {
     shipCapacity: 'ship capacity',
     combatShipCost: 'combat ship cost',
     spyShipCost: 'spy ship cost',
-    spyAttack: 'spy attack',
-    spyDefense: 'spy defense',
     spyLosses: 'spy losses',
     extraSpyActionsPerTick: 'spy action/tick',
     titaniumProduction: 'titanium production',
@@ -703,13 +699,13 @@ export const en: Messages = {
         title: 'Races & their ships',
         body: () => [
           'You choose your race at the start, and it stays for the whole game. Each race has fixed bonuses, four combat ships of its own and one or two spy ships. You cannot build the ships of other races.',
-          'Attack and defense apply to all combat ships and add to research and scout stations. Lower combat losses mean you lose fewer of your own ships in every battle; more conquered quadrants mean a successful attack wins more land. Higher enemy combat losses cost your opponent more ships in every battle. With recycling you receive a share of the value of all ships destroyed in a battle – yours and theirs – as credits, also as the defender.',
-          'Espionage attack strengthens your missions, espionage defense protects you from those of others. Lower espionage losses cost you fewer spies per mission, and an extra espionage action allows one more mission per tick. More loot from theft raises what a theft takes, even beyond the cap per spy. Higher losses of enemy spies make failed missions against you more costly.',
+          'A race’s attack and defense are part of its ships’ values. Lower combat losses mean you lose fewer of your own ships in every battle; more conquered quadrants mean a successful attack wins more land. Higher enemy combat losses cost your opponent more ships in every battle. With recycling you receive a share of the value of all ships destroyed in a battle – yours and theirs – as credits, also as the defender.',
+          'Espionage attack and espionage defense are part of the spy ships’ values. Lower espionage losses cost you fewer spies per mission, and an extra espionage action allows one more mission per tick. More loot from theft raises what a theft takes, even beyond the cap per spy. Higher losses of enemy spies make failed missions against you more costly.',
           'Cost bonuses lower the price of ships and new quadrants, on top of the construction hall discount. Credits production applies to all spaceports, ship capacity to your whole capacity.',
           'Titanium production applies to all titanium mines and adds to the deep drilling bonus. Lower facility cost reduces the price of every facility. Lower research cost and shorter research time apply to every level of every research.',
           'Bonuses marked as “planned” are not in the game yet; they will come with a later version.',
           'Bonuses in ticks are fixed: −5 ticks build time of facilities and quadrants shortens every build order and every quadrant purchase by 5 ticks, ship build time every ship order, flight time every outbound and return flight. At least 1 tick always remains.',
-          'The tables show the values with the race bonus, and the base value in brackets where it differs. Research, scout stations and construction halls add to them in the game. For spy ships, attack and defense are their espionage attack and espionage defense. Missions can use every spy ship with espionage attack, several types together; all spy ships add to your espionage defense.',
+          'The tables show the values with the race bonus, and the base value in brackets where it differs (cost and build time). Research, scout stations and construction halls add to them in the game. For spy ships, attack and defense are their espionage attack and espionage defense. Missions can use every spy ship with espionage attack, several types together; all spy ships add to your espionage defense.',
         ],
       },
       quadrants: {
@@ -802,10 +798,10 @@ export const en: Messages = {
         body: (v: HelpValues) => [
           ...(v.myBuild === '' ? [] : [`Your durations right now (race, research and buildings included): facility ${v.myBuild} ticks, quadrant purchase ${v.myAnnex} ticks, ships ${v.myShips} ticks, research ${v.myResearch1} / ${v.myResearch2} / ${v.myResearch3} ticks per level (tier 1 / 2 / 3), attack fleet ${v.myFleet} ticks each way, spies ${v.mySpy} ticks each way. Online, a tick lasts as long as the server sets; the forms show the expected time of day.`]),
           `Points: quadrants × ${v.scoreQuadrant} + facilities × ${v.scoreBuilding} + (attack + defense + spy attack + spy defense of all ships, including those under way) × ${v.scoreShipPoint}. The ranking and the points corridor are based on them.`,
-          `Attack power: sum of the attack of the ships sent × (1 + race) × (1 + weapon technology) × (1 + scout stations). Defense power: (quadrants × ${v.bulwarkPerLevel} × planetary bulwarks + sum of the defense of all combat ships at home) × (1 + race) × (1 + defense belt) × (1 + scout stations). Each side varies randomly by up to ±${v.combatVariance}. The higher power wins.`,
+          `Attack power: sum of the attack of the ships sent × (1 + weapon technology) × (1 + scout stations). Defense power: (quadrants × ${v.bulwarkPerLevel} × planetary bulwarks + sum of the defense of all combat ships at home) × (1 + defense belt) × (1 + scout stations). Each side varies randomly by up to ±${v.combatVariance}. The higher power wins.`,
           `Losses: the winner loses ${v.winnerLoss} × (loser's power / own power) of its combat ships – the clearer the victory, the fewer. The loser loses ${v.loserLoss} × power ratio, at most ${v.loserMax} (ratio up to ${v.loserCap}). Race, reinforced shields and the opponent's bonus on enemy losses apply on top; for the defender also attack status, size protection and underground hangars. Fractions are decided by chance: if a side loses 2.4 ships of a type on paper, it loses 2, and a third with a 40 % chance. So even a single ship is only lost with the loss rate as its probability. The combat calculator shows the rounded expected value.`,
           `Size protection: if the attacker has more points, the defender loses only (defender points / attacker points)^${v.sizeExponent} of the usual ships and quadrants. Conquest: (${v.conquestRate} + ${v.invasionPerLevel} × invasion doctrine) × (1 + race) of the target's quadrants, at most ${v.conquestCap} of your own.`,
-          `Espionage: success chance = spy attack / (spy attack + spy defense), between ${v.spyMin} and ${v.spyMax}. Spy attack = sum of the ships sent × (1 + race) × (1 + cloaking fields) × (1 + intelligence centers) × mission factor (recon 1, theft ${v.missionTheft}, sabotage ${v.missionSabotage}). Spy defense = spy defense of all ships at home × (1 + race) × (1 + defense grid) × (1 + intelligence centers). Report level: spy attack / spy defense from ${v.reconExtended} extended, from ${v.reconFull} full. Losses: ${v.spyLossFail} of the spies on failure, ${v.spyLossSuccess} on success, changed by race and research.`,
+          `Espionage: success chance = spy attack / (spy attack + spy defense), between ${v.spyMin} and ${v.spyMax}. Spy attack = sum of the ships sent × (1 + cloaking fields) × (1 + intelligence centers) × mission factor (recon 1, theft ${v.missionTheft}, sabotage ${v.missionSabotage}). Spy defense = spy defense of all ships at home × (1 + defense grid) × (1 + intelligence centers). Report level: spy attack / spy defense from ${v.reconExtended} extended, from ${v.reconFull} full. Losses: ${v.spyLossFail} of the spies on failure, ${v.spyLossSuccess} on success, changed by race and research.`,
           'The success chance of espionage is not a chance to win a battle. The combat calculator (#calculator) predicts whether an attack succeeds. The shipyard shows the effective values of your ships; hover over or tap a value to see where it comes from.',
         ],
       },
@@ -970,7 +966,7 @@ export const en: Messages = {
     dismissNote: (share: N) => `Dismissing gives up ships in the home sector only and refunds ${share} of the base price (without the construction hall discount); the capacity is freed at once.`,
     statsInfoLabel: 'What do attack and defense do?',
     statsInfo:
-      'Attack only counts for ships you send out as a fleet. Defense counts for all combat ships in the home sector when you are attacked – fleets under way do not defend. For spy ships the same applies to spy attack (missions) and spy defense (at home). The table shows the final values including race, research and scout stations. Hover over or tap a value to see where it comes from.',
+      'Attack only counts for ships you send out as a fleet. Defense counts for all combat ships in the home sector when you are attacked – fleets under way do not defend. For spy ships the same applies to spy attack (missions) and spy defense (at home). The table shows the final values including research and scout stations. Hover over or tap a value to see where it comes from.',
     breakdown: {
       valueLabel: (what: string, ship: string, value: N) => `${what} ${ship}: ${value} – show breakdown`,
       stats: { attack: 'Attack', defense: 'Defense', spyAttack: 'Spy attack', spyDefense: 'Spy defense' },
@@ -983,7 +979,7 @@ export const en: Messages = {
       intelCenters: (v: N) => `intelligence centers ${v}`,
       halls: (v: N) => `construction halls ${v}`,
       min: (v: N) => `at least ${v}`,
-      formula: 'Bonuses multiply: base × (1 + race) × (1 + research) × (1 + buildings: scout stations, for spy values intelligence centers). Costs are rounded up per ship. Theft and sabotage missions weaken spy attack further (see Help, Formulas & durations).',
+      formula: 'Bonuses multiply: base × (1 + research) × (1 + buildings: scout stations, for spy values intelligence centers); the race’s strength is part of the base value. Costs (with the race bonus) are rounded up per ship. Theft and sabotage missions weaken spy attack further (see Help, Formulas & durations).',
     },
   },
 
@@ -1528,6 +1524,14 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.75.0': {
+        title: 'Ship values ×10, race strength in the ships',
+        items: [
+          changed('All combat and espionage values of the ships are ten times as large. The race bonuses on attack, defense and espionage defense are now part of the ship values instead of being added on top. Combat strength stays the same; only the Terran escort frigate is very slightly stronger due to rounding.'),
+          changed('Everything measured in combat or espionage power has grown with them: planetary bulwarks give +1 defense per quadrant and level, the missions ask for 5,000 defense power and 2,500 espionage defense. A ship value point gives a tenth of the ranking points it did before.'),
+          changed('Ships of races that used to have a combat or espionage bonus therefore count a little more towards your score, because their stronger values now go into it.'),
+        ],
+      },
       '0.74.0': {
         title: 'Fair losses for small fleets',
         items: [
@@ -2353,7 +2357,7 @@ export const en: Messages = {
     powerShips: (n: N) => `ships ${n}`,
     powerBase: (n: N) => `planetary bulwarks ${n}`,
     powerBonus: (pct: string) => `bonuses ${pct}`,
-    powerParts: (race: string, research: string, scouts: string) => `race ${race}, research ${research}, scout stations ${scouts}`,
+    powerParts: (research: string, scouts: string) => `research ${research}, scout stations ${scouts}`,
     powerLuck: (factor: string) => `chance ×${factor}`,
     ratio: 'Balance of forces',
     ratioValue: (ratio: string, attackerStronger: boolean) => `${ratio} : 1 for the ${attackerStronger ? 'attacker' : 'defender'}`,

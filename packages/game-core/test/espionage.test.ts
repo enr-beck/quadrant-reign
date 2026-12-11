@@ -45,18 +45,18 @@ const spy = (mission: SpyMission, spies: number | ShipCounts, race: RaceId = 'ny
 describe('Spionage – Formeln', () => {
   it('Spionageangriff: Spionageangriff der Schiffe × Missionsfaktor', () => {
     const e = makeEmpire('nyxari');
-    expect(getSpyAttackPower(e, { nyxariWhisperScout: 10 }, 'recon')).toBeCloseTo(10 * 4);
-    expect(getSpyAttackPower(e, { nyxariWhisperScout: 10 }, 'sabotage')).toBeCloseTo(10 * 4 * 0.4);
+    expect(getSpyAttackPower(e, { nyxariWhisperScout: 10 }, 'recon')).toBeCloseTo(10 * 40);
+    expect(getSpyAttackPower(e, { nyxariWhisperScout: 10 }, 'sabotage')).toBeCloseTo(10 * 40 * 0.4);
   });
 
   it('Spionageangriff gemischter Missionen: Summe über alle Schiffstypen', () => {
     const e = makeEmpire('nyxari');
-    expect(getSpyAttackPower(e, { nyxariWhisperScout: 10, nyxariVeilKeeper: 5 }, 'recon')).toBeCloseTo(10 * 4 + 5 * 2);
+    expect(getSpyAttackPower(e, { nyxariWhisperScout: 10, nyxariVeilKeeper: 5 }, 'recon')).toBeCloseTo(10 * 40 + 5 * 20);
   });
 
   it('Spionageabwehr nur aus den Schiffen, keine Grundabwehr je Quadrant (Phase 65)', () => {
     const e = makeEmpire('nyxari', { quadrants: 50, ships: { nyxariWhisperScout: 10, nyxariVeilKeeper: 10 } });
-    expect(getSpyDefensePower(e)).toBeCloseTo(20);
+    expect(getSpyDefensePower(e)).toBeCloseTo(200);
     expect(getSpyDefensePower({ ...e, ships: {} })).toBe(0);
   });
 

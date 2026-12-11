@@ -61,7 +61,7 @@ export function attackedSessionWithProgress() {
  * Spielstand mit den Einrichtungen aus Phase 40 (10 Nanitenfabriken = 20 %, 2 Ressourcenbunker, 3 Untergrundhangars)
  * und einem verlorenen Kampf als Verteidiger: Die Hangars haben Schiffe gerettet.
  */
-export function hangarSession() {
+export function hangarSession(fleetShips = 60) {
   const s = createSession({ playerName: 'E2E-Imperium', race: 'terran', opponents: 3, seed: 7 });
   const me = s.playerId;
   const enemy = Object.keys(s.state.empires).find((id) => id !== me)!;
@@ -75,8 +75,8 @@ export function hangarSession() {
   const shipType = SHIP_TYPE_IDS.filter((id) => SHIPS[id].race === race && SHIPS[id].kind === 'combat').at(-1)!;
   state = updateEmpire(state, enemy, (e) => ({ ...e, ships: { [shipType]: 10 } }));
   state = applyAction(state, { type: 'LAUNCH_ATTACK', empireId: enemy, targetId: me, ships: { [shipType]: 10 } });
-  // Die Flotte erst unterwegs verstärken, sonst wäre der Spieler zu klein (Punktekorridor) – so sicher ein Sieg
-  state = updateEmpire(state, enemy, (e) => ({ ...e, fleets: e.fleets.map((f) => ({ ...f, ships: { [shipType]: 200 } })) }));
+  // Die Flotte erst unterwegs verstärken, sonst wäre der Spieler zu klein (Punktekorridor) – so sicher ein Sieg. Nicht zu groß: Größenschutz senkt sonst die Verluste unter das, was die Hangars retten (Phase 75: 200 → 60, Drakoniden-Schiffe zählen mehr Punkte)
+  state = updateEmpire(state, enemy, (e) => ({ ...e, fleets: e.fleets.map((f) => ({ ...f, ships: { [shipType]: fleetShips } })) }));
   const travel = getFleetTravelTicks(state.empires[enemy]!);
   for (let i = 0; i < travel; i++) state = advanceTick(state);
   return { session: { ...s, state }, enemyName: state.empires[enemy]!.name };

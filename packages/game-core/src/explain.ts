@@ -19,11 +19,10 @@ import type { Empire, ResearchId, ResearchTier, Resources, ShipTypeId } from './
 /** Ein Kampf- oder Spionagewert je Schiff: Grundwert, Boni als Anteile (multiplikativ) und Ergebnis. */
 export interface StatBreakdown {
   base: number;
-  race: number;
   research: number;
   /** Späher-Stationen (Angriff und Verteidigung im Kampf) bzw. Geheimdienstzentralen (Spionage, Phase 63) */
   buildings: number;
-  /** Grundwert × (1 + Rasse) × (1 + Forschung) × (1 + Gebäude) */
+  /** Grundwert × (1 + Forschung) × (1 + Gebäude); Rassenstärke steckt seit Phase 75 im Grundwert */
   value: number;
 }
 
@@ -54,14 +53,13 @@ export interface ShipStatsBreakdown {
   buildTicks: TicksBreakdown;
 }
 
-const stat = (base: number, parts: { race: number; research: number; scouts?: number; building?: number }): StatBreakdown => {
+const stat = (base: number, parts: { research: number; scouts?: number; building?: number }): StatBreakdown => {
   const buildings = parts.scouts ?? parts.building ?? 0;
   return {
     base,
-    race: parts.race,
     research: parts.research,
     buildings,
-    value: base * (1 + parts.race) * (1 + parts.research) * (1 + buildings),
+    value: base * (1 + parts.research) * (1 + buildings),
   };
 };
 

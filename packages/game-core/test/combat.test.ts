@@ -26,26 +26,28 @@ const noBuildings = (b: Partial<Record<BuildingId, number>> = {}) => ({
 });
 
 describe('Kampfkraft-Multiplikatoren', () => {
-  it('Drakoniden +35 % Angriff, Terraner +15 % Verteidigung', () => {
-    expect(getAttackMultiplier(makeEmpire('drakonid', { buildings: noBuildings() }))).toBeCloseTo(1.35);
-    expect(getDefenseMultiplier(makeEmpire('terran', { buildings: noBuildings() }))).toBeCloseTo(1.15);
+  it('kein Rassenfaktor mehr: die Rassenstärke steckt in den Schiffswerten (Phase 75)', () => {
+    for (const race of ['drakonid', 'terran', 'korund', 'pyrarch'] as RaceId[]) {
+      expect(getAttackMultiplier(makeEmpire(race, { buildings: noBuildings() }))).toBe(1);
+      expect(getDefenseMultiplier(makeEmpire(race, { buildings: noBuildings() }))).toBe(1);
+    }
   });
 
-  it('Rasse, Forschung und Späher-Stationen wirken multiplikativ', () => {
+  it('Forschung und Späher-Stationen wirken multiplikativ', () => {
     const e = makeEmpire('drakonid', { quadrants: 100, buildings: noBuildings({ scoutStation: 10 }) });
     e.research = { ...e.research, weaponTech: 5 };
-    // 1,35 × 1,2 × 1,1
-    expect(getAttackMultiplier(e)).toBeCloseTo(1.782);
+    // 1,2 × 1,1
+    expect(getAttackMultiplier(e)).toBeCloseTo(1.32);
   });
 
   it('Angriffskraft summiert Angriffswerte der gewählten Schiffe', () => {
     const e = makeEmpire('nyxari', { buildings: noBuildings() });
-    expect(getFleetAttackPower(e, { nyxariLightGlider: 10, nyxariSpectralCruiser: 2 })).toBe(28);
+    expect(getFleetAttackPower(e, { nyxariLightGlider: 10, nyxariSpectralCruiser: 2 })).toBe(280);
   });
 
   it('Verteidigung = Heimatschiffe + Grundverteidigung je Quadrant', () => {
     const e = makeEmpire('nyxari', { quadrants: 50, buildings: noBuildings(), ships: { nyxariPrismFrigate: 10 } });
-    expect(getDefensePower(e)).toBe(50 * QUADRANT_BASE_DEFENSE + 30);
+    expect(getDefensePower(e)).toBe(50 * QUADRANT_BASE_DEFENSE + 300);
   });
 
   it('Spionageschiffe tragen nicht zur Verteidigung bei', () => {
@@ -211,17 +213,17 @@ describe('resolveBattle', () => {
     s = updateEmpire(s, A, (e) => ({ ...e, research: { ...e.research, weaponTech: 3 } }));
     const out = resolveBattle(s, A, B, { drakonidFlameCruiser: 12 });
     const { attack, defense } = out.breakdown;
-    expect(attack.ships).toBe(72);
+    expect(attack.ships).toBe(12 * 81);
     expect(attack.base).toBe(0);
-    expect(defense.ships).toBe(120);
+    expect(defense.ships).toBe(40 * 35);
     expect(defense.base).toBe(50 * QUADRANT_BASE_DEFENSE);
     const power = (p: typeof attack) => (p.ships + p.base) * (1 + p.bonus) * p.luck;
     expect(Math.round(power(attack))).toBe(out.report.attackPower);
     expect(Math.round(power(defense))).toBe(out.report.defensePower);
-    // Boni einzeln: Rasse, Forschung, Späher-Stationen
-    expect(attack.parts).toMatchObject({ race: 0.35, scouts: 0 });
+    // Boni einzeln: Forschung, Späher-Stationen (kein Rassenanteil mehr, Phase 75)
+    expect(attack.parts).toMatchObject({ scouts: 0 });
+    expect(attack.parts).not.toHaveProperty('race');
     expect(attack.parts!.research).toBeCloseTo(0.12);
-    expect(defense.parts!.race).toBeCloseTo(0.15);
     expect(defense.parts!.research).toBeGreaterThan(0);
     expect(defense.parts!.scouts).toBeGreaterThan(0);
     expect(1 + defense.bonus).toBeCloseTo(getDefenseMultiplier(s.empires[B]!));

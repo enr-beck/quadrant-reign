@@ -32,37 +32,34 @@ import type { CombatBreakdown, CombatForceTier, FullCombatBreakdown, CombatProfi
 
 /** Einzelne Boni auf eine Kampfkraft als Anteil (0,1 = +10 %). */
 export interface PowerBonusParts {
-  race: number;
   research: number;
   scouts: number;
 }
 
-/** Boni auf den Angriff: Rasse, Waffentechnologie, Späher-Stationen. */
+/** Boni auf den Angriff: Waffentechnologie, Späher-Stationen (Rassenstärke steckt seit Phase 75 in den Schiffswerten). */
 export function getAttackBonusParts(empire: CombatProfile): PowerBonusParts {
   return {
-    race: RACES[empire.race].modifiers.attack,
     research: RESEARCH.weaponTech.effectPerLevel * empire.research.weaponTech,
     scouts: getScoutStationBonus(empire),
   };
 }
 
-/** Boni auf die Verteidigung: Rasse, Verteidigungsgürtel, Späher-Stationen. */
+/** Boni auf die Verteidigung: Verteidigungsgürtel, Späher-Stationen. */
 export function getDefenseBonusParts(empire: CombatProfile): PowerBonusParts {
   return {
-    race: RACES[empire.race].modifiers.defense,
     research: RESEARCH.defenseBelt.effectPerLevel * empire.research.defenseBelt,
     scouts: getScoutStationBonus(empire),
   };
 }
 
-const multiplierOf = (p: PowerBonusParts) => (1 + p.race) * (1 + p.research) * (1 + p.scouts);
+const multiplierOf = (p: PowerBonusParts) => (1 + p.research) * (1 + p.scouts);
 
-/** Multiplikator auf den Angriff: Rasse × Waffentechnologie × Späher-Stationen. */
+/** Multiplikator auf den Angriff: Waffentechnologie × Späher-Stationen. */
 export function getAttackMultiplier(empire: CombatProfile): number {
   return multiplierOf(getAttackBonusParts(empire));
 }
 
-/** Multiplikator auf die Verteidigung: Rasse × Verteidigungsgürtel × Späher-Stationen. */
+/** Multiplikator auf die Verteidigung: Verteidigungsgürtel × Späher-Stationen. */
 export function getDefenseMultiplier(empire: CombatProfile): number {
   return multiplierOf(getDefenseBonusParts(empire));
 }

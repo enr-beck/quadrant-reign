@@ -58,8 +58,6 @@ export const STARTING_BUILDINGS: Readonly<Record<BuildingId, number>> = {
 // ---------------------------------------------------------------------------
 
 const NO_MODIFIERS: RaceModifiers = {
-  attack: 0,
-  defense: 0,
   combatLosses: 0,
   conqueredQuadrants: 0,
   creditsProduction: 0,
@@ -67,8 +65,6 @@ const NO_MODIFIERS: RaceModifiers = {
   shipCapacity: 0,
   combatShipCost: 0,
   spyShipCost: 0,
-  spyAttack: 0,
-  spyDefense: 0,
   spyLosses: 0,
   extraSpyActionsPerTick: 0,
   titaniumProduction: 0,
@@ -88,11 +84,11 @@ export const RACES: Readonly<Record<RaceId, RaceDef>> = {
   // Werte der Rassen seit Phase 32 nach der Vorlage (planning/reference/), eigene Namen
   terran: {
     id: 'terran',
-    modifiers: { ...NO_MODIFIERS, defense: 0.15, annexCost: -0.15, buildingTicks: -5, shipCapacity: 0.15, recycling: 0.15 },
+    modifiers: { ...NO_MODIFIERS, annexCost: -0.15, buildingTicks: -5, shipCapacity: 0.15, recycling: 0.15 },
   },
   drakonid: {
     id: 'drakonid',
-    modifiers: { ...NO_MODIFIERS, attack: 0.35, defense: 0.1, combatLosses: -0.3, travelTicks: -10, conqueredQuadrants: 0.2 },
+    modifiers: { ...NO_MODIFIERS, combatLosses: -0.3, travelTicks: -10, conqueredQuadrants: 0.2 },
   },
   nyxari: {
     id: 'nyxari',
@@ -104,7 +100,7 @@ export const RACES: Readonly<Record<RaceId, RaceDef>> = {
   },
   korund: {
     id: 'korund',
-    modifiers: { ...NO_MODIFIERS, attack: 0.5, combatLosses: -0.4, shipTicks: -5, researchDuration: -0.25 },
+    modifiers: { ...NO_MODIFIERS, combatLosses: -0.4, shipTicks: -5, researchDuration: -0.25 },
   },
   lumen: {
     id: 'lumen',
@@ -120,11 +116,11 @@ export const RACES: Readonly<Record<RaceId, RaceDef>> = {
   },
   pyrarch: {
     id: 'pyrarch',
-    modifiers: { ...NO_MODIFIERS, attack: 0.2, travelTicks: -5, enemyLosses: 0.3, shipCapacity: 0.1 },
+    modifiers: { ...NO_MODIFIERS, travelTicks: -5, enemyLosses: 0.3, shipCapacity: 0.1 },
   },
   umbrite: {
     id: 'umbrite',
-    modifiers: { ...NO_MODIFIERS, travelTicks: -8, spyDefense: 0.5, enemySpyLosses: 0.5 },
+    modifiers: { ...NO_MODIFIERS, travelTicks: -8, enemySpyLosses: 0.5 },
   },
 };
 
@@ -279,85 +275,87 @@ const NO_COMBAT = { attack: 0, defense: 0 };
 
 export const SHIPS: Readonly<Record<ShipTypeId, ShipDef>> = {
   // Werte und Kosten seit Phase 32 nach der Vorlage (planning/reference/), eigene Namen.
+  // Phase 75: Kampf- und Spionagewerte ×10, die früheren Rassenboni auf Angriff/Verteidigung/Spionage sind eingerechnet
+  // (Wert × 10 × (1 + Bonus), x,5 aufgerundet).
   // Reihenfolge je Rasse wie in der Vorlage; das Spionageschiff mit dem höchsten Spionageangriff geht auf Missionen.
 
   // Terraner
-  terranPatrolFighter: combat('terranPatrolFighter', 'terran', { attack: 2, defense: 2, ...NO_SPY, costCredits: 600, costTitanium: 0 }),
-  terranEscortFrigate: combat('terranEscortFrigate', 'terran', { attack: 0, defense: 3, ...NO_SPY, costCredits: 40, costTitanium: 140 }),
-  terranLineCruiser: combat('terranLineCruiser', 'terran', { attack: 5, defense: 6, ...NO_SPY, costCredits: 3_485, costTitanium: 272 }),
-  terranBattlecruiser: combat('terranBattlecruiser', 'terran', { attack: 10, defense: 10, ...NO_SPY, costCredits: 7_480, costTitanium: 1_062 }),
-  terranNightjar: spy('terranNightjar', 'terran', { ...NO_COMBAT, spyAttack: 2, spyDefense: 1, costCredits: 400, costTitanium: 125 }),
-  terranSignalWarden: spy('terranSignalWarden', 'terran', { ...NO_COMBAT, spyAttack: 1, spyDefense: 2, costCredits: 600, costTitanium: 75 }),
+  terranPatrolFighter: combat('terranPatrolFighter', 'terran', { attack: 20, defense: 23, ...NO_SPY, costCredits: 600, costTitanium: 0 }),
+  terranEscortFrigate: combat('terranEscortFrigate', 'terran', { attack: 0, defense: 35, ...NO_SPY, costCredits: 40, costTitanium: 140 }),
+  terranLineCruiser: combat('terranLineCruiser', 'terran', { attack: 50, defense: 69, ...NO_SPY, costCredits: 3_485, costTitanium: 272 }),
+  terranBattlecruiser: combat('terranBattlecruiser', 'terran', { attack: 100, defense: 115, ...NO_SPY, costCredits: 7_480, costTitanium: 1_062 }),
+  terranNightjar: spy('terranNightjar', 'terran', { ...NO_COMBAT, spyAttack: 20, spyDefense: 10, costCredits: 400, costTitanium: 125 }),
+  terranSignalWarden: spy('terranSignalWarden', 'terran', { ...NO_COMBAT, spyAttack: 10, spyDefense: 20, costCredits: 600, costTitanium: 75 }),
 
   // Drakoniden
-  drakonidClawFighter: combat('drakonidClawFighter', 'drakonid', { attack: 4, defense: 0, ...NO_SPY, costCredits: 600, costTitanium: 270 }),
-  drakonidScaleFrigate: combat('drakonidScaleFrigate', 'drakonid', { attack: 0, defense: 3, ...NO_SPY, costCredits: 200, costTitanium: 150 }),
-  drakonidFlameCruiser: combat('drakonidFlameCruiser', 'drakonid', { attack: 6, defense: 4, ...NO_SPY, costCredits: 2_000, costTitanium: 560 }),
-  drakonidWyrmDreadnought: combat('drakonidWyrmDreadnought', 'drakonid', { attack: 10, defense: 8, ...NO_SPY, costCredits: 4_720, costTitanium: 1_344 }),
-  drakonidMistStalker: spy('drakonidMistStalker', 'drakonid', { ...NO_COMBAT, spyAttack: 2, spyDefense: 0, costCredits: 500, costTitanium: 25 }),
-  drakonidHoardWard: spy('drakonidHoardWard', 'drakonid', { ...NO_COMBAT, spyAttack: 1, spyDefense: 2, costCredits: 0, costTitanium: 225 }),
+  drakonidClawFighter: combat('drakonidClawFighter', 'drakonid', { attack: 54, defense: 0, ...NO_SPY, costCredits: 600, costTitanium: 270 }),
+  drakonidScaleFrigate: combat('drakonidScaleFrigate', 'drakonid', { attack: 0, defense: 33, ...NO_SPY, costCredits: 200, costTitanium: 150 }),
+  drakonidFlameCruiser: combat('drakonidFlameCruiser', 'drakonid', { attack: 81, defense: 44, ...NO_SPY, costCredits: 2_000, costTitanium: 560 }),
+  drakonidWyrmDreadnought: combat('drakonidWyrmDreadnought', 'drakonid', { attack: 135, defense: 88, ...NO_SPY, costCredits: 4_720, costTitanium: 1_344 }),
+  drakonidMistStalker: spy('drakonidMistStalker', 'drakonid', { ...NO_COMBAT, spyAttack: 20, spyDefense: 0, costCredits: 500, costTitanium: 25 }),
+  drakonidHoardWard: spy('drakonidHoardWard', 'drakonid', { ...NO_COMBAT, spyAttack: 10, spyDefense: 20, costCredits: 0, costTitanium: 225 }),
 
   // Nyxari
-  nyxariLightGlider: combat('nyxariLightGlider', 'nyxari', { attack: 2, defense: 2, ...NO_SPY, costCredits: 600, costTitanium: 40 }),
-  nyxariPrismFrigate: combat('nyxariPrismFrigate', 'nyxari', { attack: 0, defense: 3, ...NO_SPY, costCredits: 280, costTitanium: 80 }),
-  nyxariSpectralCruiser: combat('nyxariSpectralCruiser', 'nyxari', { attack: 4, defense: 6, ...NO_SPY, costCredits: 2_080, costTitanium: 560 }),
-  nyxariStarArk: combat('nyxariStarArk', 'nyxari', { attack: 7, defense: 7, ...NO_SPY, costCredits: 3_360, costTitanium: 1_320 }),
-  nyxariWhisperScout: spy('nyxariWhisperScout', 'nyxari', { ...NO_COMBAT, spyAttack: 4, spyDefense: 0, costCredits: 400, costTitanium: 200 }),
-  nyxariVeilKeeper: spy('nyxariVeilKeeper', 'nyxari', { ...NO_COMBAT, spyAttack: 2, spyDefense: 2, costCredits: 1_000, costTitanium: 0 }),
+  nyxariLightGlider: combat('nyxariLightGlider', 'nyxari', { attack: 20, defense: 20, ...NO_SPY, costCredits: 600, costTitanium: 40 }),
+  nyxariPrismFrigate: combat('nyxariPrismFrigate', 'nyxari', { attack: 0, defense: 30, ...NO_SPY, costCredits: 280, costTitanium: 80 }),
+  nyxariSpectralCruiser: combat('nyxariSpectralCruiser', 'nyxari', { attack: 40, defense: 60, ...NO_SPY, costCredits: 2_080, costTitanium: 560 }),
+  nyxariStarArk: combat('nyxariStarArk', 'nyxari', { attack: 70, defense: 70, ...NO_SPY, costCredits: 3_360, costTitanium: 1_320 }),
+  nyxariWhisperScout: spy('nyxariWhisperScout', 'nyxari', { ...NO_COMBAT, spyAttack: 40, spyDefense: 0, costCredits: 400, costTitanium: 200 }),
+  nyxariVeilKeeper: spy('nyxariVeilKeeper', 'nyxari', { ...NO_COMBAT, spyAttack: 20, spyDefense: 20, costCredits: 1_000, costTitanium: 0 }),
 
   // Tech-Kollektiv
-  collectiveBlastDrone: combat('collectiveBlastDrone', 'collective', { attack: 3, defense: 0, ...NO_SPY, costCredits: 1_000, costTitanium: 30 }),
-  collectiveGuardDrone: combat('collectiveGuardDrone', 'collective', { attack: 0, defense: 1, ...NO_SPY, costCredits: 0, costTitanium: 30 }),
-  collectiveMonolith: combat('collectiveMonolith', 'collective', { attack: 4, defense: 3, ...NO_SPY, costCredits: 375, costTitanium: 450 }),
-  collectiveConstructColossus: combat('collectiveConstructColossus', 'collective', { attack: 6, defense: 5, ...NO_SPY, costCredits: 2_700, costTitanium: 900 }),
-  collectiveProbeNode: spy('collectiveProbeNode', 'collective', { ...NO_COMBAT, spyAttack: 2, spyDefense: 1, costCredits: 0, costTitanium: 200 }),
-  collectiveCloakNode: spy('collectiveCloakNode', 'collective', { ...NO_COMBAT, spyAttack: 1, spyDefense: 2, costCredits: 800, costTitanium: 0 }),
+  collectiveBlastDrone: combat('collectiveBlastDrone', 'collective', { attack: 30, defense: 0, ...NO_SPY, costCredits: 1_000, costTitanium: 30 }),
+  collectiveGuardDrone: combat('collectiveGuardDrone', 'collective', { attack: 0, defense: 10, ...NO_SPY, costCredits: 0, costTitanium: 30 }),
+  collectiveMonolith: combat('collectiveMonolith', 'collective', { attack: 40, defense: 30, ...NO_SPY, costCredits: 375, costTitanium: 450 }),
+  collectiveConstructColossus: combat('collectiveConstructColossus', 'collective', { attack: 60, defense: 50, ...NO_SPY, costCredits: 2_700, costTitanium: 900 }),
+  collectiveProbeNode: spy('collectiveProbeNode', 'collective', { ...NO_COMBAT, spyAttack: 20, spyDefense: 10, costCredits: 0, costTitanium: 200 }),
+  collectiveCloakNode: spy('collectiveCloakNode', 'collective', { ...NO_COMBAT, spyAttack: 10, spyDefense: 20, costCredits: 800, costTitanium: 0 }),
 
   // Korund-Clans
-  korundDrillCutter: combat('korundDrillCutter', 'korund', { attack: 2, defense: 2, ...NO_SPY, costCredits: 0, costTitanium: 200 }),
-  korundBastionFrigate: combat('korundBastionFrigate', 'korund', { attack: 0, defense: 4, ...NO_SPY, costCredits: 0, costTitanium: 270 }),
-  korundCrystalCruiser: combat('korundCrystalCruiser', 'korund', { attack: 4, defense: 6, ...NO_SPY, costCredits: 0, costTitanium: 960 }),
-  korundMountainFortress: combat('korundMountainFortress', 'korund', { attack: 8, defense: 10, ...NO_SPY, costCredits: 0, costTitanium: 2_560 }),
-  korundTremorProbe: spy('korundTremorProbe', 'korund', { ...NO_COMBAT, spyAttack: 1, spyDefense: 3, costCredits: 0, costTitanium: 450 }),
+  korundDrillCutter: combat('korundDrillCutter', 'korund', { attack: 30, defense: 20, ...NO_SPY, costCredits: 0, costTitanium: 200 }),
+  korundBastionFrigate: combat('korundBastionFrigate', 'korund', { attack: 0, defense: 40, ...NO_SPY, costCredits: 0, costTitanium: 270 }),
+  korundCrystalCruiser: combat('korundCrystalCruiser', 'korund', { attack: 60, defense: 60, ...NO_SPY, costCredits: 0, costTitanium: 960 }),
+  korundMountainFortress: combat('korundMountainFortress', 'korund', { attack: 120, defense: 100, ...NO_SPY, costCredits: 0, costTitanium: 2_560 }),
+  korundTremorProbe: spy('korundTremorProbe', 'korund', { ...NO_COMBAT, spyAttack: 10, spyDefense: 30, costCredits: 0, costTitanium: 450 }),
 
   // Lumen-Orden
-  lumenLightSeeker: combat('lumenLightSeeker', 'lumen', { attack: 4, defense: 0, ...NO_SPY, costCredits: 900, costTitanium: 0 }),
-  lumenArchivistFrigate: combat('lumenArchivistFrigate', 'lumen', { attack: 0, defense: 3, ...NO_SPY, costCredits: 0, costTitanium: 140 }),
-  lumenRefractorCruiser: combat('lumenRefractorCruiser', 'lumen', { attack: 6, defense: 5, ...NO_SPY, costCredits: 0, costTitanium: 850 }),
-  lumenLightCathedral: combat('lumenLightCathedral', 'lumen', { attack: 8, defense: 10, ...NO_SPY, costCredits: 3_876, costTitanium: 1_751 }),
-  lumenGlimmerProbe: spy('lumenGlimmerProbe', 'lumen', { ...NO_COMBAT, spyAttack: 2, spyDefense: 2, costCredits: 1_200, costTitanium: 100 }),
+  lumenLightSeeker: combat('lumenLightSeeker', 'lumen', { attack: 40, defense: 0, ...NO_SPY, costCredits: 900, costTitanium: 0 }),
+  lumenArchivistFrigate: combat('lumenArchivistFrigate', 'lumen', { attack: 0, defense: 30, ...NO_SPY, costCredits: 0, costTitanium: 140 }),
+  lumenRefractorCruiser: combat('lumenRefractorCruiser', 'lumen', { attack: 60, defense: 50, ...NO_SPY, costCredits: 0, costTitanium: 850 }),
+  lumenLightCathedral: combat('lumenLightCathedral', 'lumen', { attack: 80, defense: 100, ...NO_SPY, costCredits: 3_876, costTitanium: 1_751 }),
+  lumenGlimmerProbe: spy('lumenGlimmerProbe', 'lumen', { ...NO_COMBAT, spyAttack: 20, spyDefense: 20, costCredits: 1_200, costTitanium: 100 }),
 
   // Sylphen
-  sylphGustFighter: combat('sylphGustFighter', 'sylph', { attack: 3, defense: 0, ...NO_SPY, costCredits: 0, costTitanium: 120 }),
-  sylphWindShield: combat('sylphWindShield', 'sylph', { attack: 0, defense: 3, ...NO_SPY, costCredits: 0, costTitanium: 150 }),
-  sylphCycloneFrigate: combat('sylphCycloneFrigate', 'sylph', { attack: 5, defense: 5, ...NO_SPY, costCredits: 0, costTitanium: 935 }),
-  sylphHurricaneDreadnought: combat('sylphHurricaneDreadnought', 'sylph', { attack: 9, defense: 9, ...NO_SPY, costCredits: 0, costTitanium: 2_465 }),
-  sylphWhisperwing: spy('sylphWhisperwing', 'sylph', { ...NO_COMBAT, spyAttack: 3, spyDefense: 1, costCredits: 800, costTitanium: 150 }),
-  sylphCalmWarden: spy('sylphCalmWarden', 'sylph', { ...NO_COMBAT, spyAttack: 0, spyDefense: 3, costCredits: 150, costTitanium: 300 }),
+  sylphGustFighter: combat('sylphGustFighter', 'sylph', { attack: 30, defense: 0, ...NO_SPY, costCredits: 0, costTitanium: 120 }),
+  sylphWindShield: combat('sylphWindShield', 'sylph', { attack: 0, defense: 30, ...NO_SPY, costCredits: 0, costTitanium: 150 }),
+  sylphCycloneFrigate: combat('sylphCycloneFrigate', 'sylph', { attack: 50, defense: 50, ...NO_SPY, costCredits: 0, costTitanium: 935 }),
+  sylphHurricaneDreadnought: combat('sylphHurricaneDreadnought', 'sylph', { attack: 90, defense: 90, ...NO_SPY, costCredits: 0, costTitanium: 2_465 }),
+  sylphWhisperwing: spy('sylphWhisperwing', 'sylph', { ...NO_COMBAT, spyAttack: 30, spyDefense: 10, costCredits: 800, costTitanium: 150 }),
+  sylphCalmWarden: spy('sylphCalmWarden', 'sylph', { ...NO_COMBAT, spyAttack: 0, spyDefense: 30, costCredits: 150, costTitanium: 300 }),
 
   // Chitari
-  chitariCarapaceDrone: combat('chitariCarapaceDrone', 'chitari', { attack: 1, defense: 3, ...NO_SPY, costCredits: 100, costTitanium: 200 }),
-  chitariBladewing: combat('chitariBladewing', 'chitari', { attack: 4, defense: 0, ...NO_SPY, costCredits: 400, costTitanium: 160 }),
-  chitariBroodCruiser: combat('chitariBroodCruiser', 'chitari', { attack: 6, defense: 5, ...NO_SPY, costCredits: 4_880, costTitanium: 0 }),
-  chitariHiveQueen: combat('chitariHiveQueen', 'chitari', { attack: 10, defense: 9, ...NO_SPY, costCredits: 4_920, costTitanium: 1_728 }),
-  chitariFeeler: spy('chitariFeeler', 'chitari', { ...NO_COMBAT, spyAttack: 2, spyDefense: 0, costCredits: 300, costTitanium: 50 }),
-  chitariNestGuard: spy('chitariNestGuard', 'chitari', { ...NO_COMBAT, spyAttack: 0, spyDefense: 2, costCredits: 200, costTitanium: 100 }),
+  chitariCarapaceDrone: combat('chitariCarapaceDrone', 'chitari', { attack: 10, defense: 30, ...NO_SPY, costCredits: 100, costTitanium: 200 }),
+  chitariBladewing: combat('chitariBladewing', 'chitari', { attack: 40, defense: 0, ...NO_SPY, costCredits: 400, costTitanium: 160 }),
+  chitariBroodCruiser: combat('chitariBroodCruiser', 'chitari', { attack: 60, defense: 50, ...NO_SPY, costCredits: 4_880, costTitanium: 0 }),
+  chitariHiveQueen: combat('chitariHiveQueen', 'chitari', { attack: 100, defense: 90, ...NO_SPY, costCredits: 4_920, costTitanium: 1_728 }),
+  chitariFeeler: spy('chitariFeeler', 'chitari', { ...NO_COMBAT, spyAttack: 20, spyDefense: 0, costCredits: 300, costTitanium: 50 }),
+  chitariNestGuard: spy('chitariNestGuard', 'chitari', { ...NO_COMBAT, spyAttack: 0, spyDefense: 20, costCredits: 200, costTitanium: 100 }),
 
   // Pyrarchen
-  pyrarchHeatShield: combat('pyrarchHeatShield', 'pyrarch', { attack: 0, defense: 2, ...NO_SPY, costCredits: 300, costTitanium: 0 }),
-  pyrarchSparkFighter: combat('pyrarchSparkFighter', 'pyrarch', { attack: 4, defense: 0, ...NO_SPY, costCredits: 400, costTitanium: 150 }),
-  pyrarchEmberBreaker: combat('pyrarchEmberBreaker', 'pyrarch', { attack: 3, defense: 7, ...NO_SPY, costCredits: 1_575, costTitanium: 825 }),
-  pyrarchFireColossus: combat('pyrarchFireColossus', 'pyrarch', { attack: 12, defense: 6, ...NO_SPY, costCredits: 4_640, costTitanium: 1_000 }),
-  pyrarchSmoketongue: spy('pyrarchSmoketongue', 'pyrarch', { ...NO_COMBAT, spyAttack: 2, spyDefense: 0, costCredits: 660, costTitanium: 0 }),
-  pyrarchAshWatch: spy('pyrarchAshWatch', 'pyrarch', { ...NO_COMBAT, spyAttack: 0, spyDefense: 3, costCredits: 0, costTitanium: 330 }),
+  pyrarchHeatShield: combat('pyrarchHeatShield', 'pyrarch', { attack: 0, defense: 20, ...NO_SPY, costCredits: 300, costTitanium: 0 }),
+  pyrarchSparkFighter: combat('pyrarchSparkFighter', 'pyrarch', { attack: 48, defense: 0, ...NO_SPY, costCredits: 400, costTitanium: 150 }),
+  pyrarchEmberBreaker: combat('pyrarchEmberBreaker', 'pyrarch', { attack: 36, defense: 70, ...NO_SPY, costCredits: 1_575, costTitanium: 825 }),
+  pyrarchFireColossus: combat('pyrarchFireColossus', 'pyrarch', { attack: 144, defense: 60, ...NO_SPY, costCredits: 4_640, costTitanium: 1_000 }),
+  pyrarchSmoketongue: spy('pyrarchSmoketongue', 'pyrarch', { ...NO_COMBAT, spyAttack: 20, spyDefense: 0, costCredits: 660, costTitanium: 0 }),
+  pyrarchAshWatch: spy('pyrarchAshWatch', 'pyrarch', { ...NO_COMBAT, spyAttack: 0, spyDefense: 30, costCredits: 0, costTitanium: 330 }),
 
   // Umbriten
-  umbriteDuskBlade: combat('umbriteDuskBlade', 'umbrite', { attack: 3, defense: 1, ...NO_SPY, costCredits: 650, costTitanium: 80 }),
-  umbriteTwilightScreen: combat('umbriteTwilightScreen', 'umbrite', { attack: 0, defense: 3, ...NO_SPY, costCredits: 500, costTitanium: 50 }),
-  umbriteNightReaver: combat('umbriteNightReaver', 'umbrite', { attack: 7, defense: 3, ...NO_SPY, costCredits: 1_050, costTitanium: 412 }),
-  umbriteDarkThrone: combat('umbriteDarkThrone', 'umbrite', { attack: 10, defense: 8, ...NO_SPY, costCredits: 0, costTitanium: 1_955 }),
-  umbriteListener: spy('umbriteListener', 'umbrite', { ...NO_COMBAT, spyAttack: 2, spyDefense: 0, costCredits: 800, costTitanium: 40 }),
-  umbriteMirage: spy('umbriteMirage', 'umbrite', { ...NO_COMBAT, spyAttack: 0, spyDefense: 3, costCredits: 150, costTitanium: 500 }),
+  umbriteDuskBlade: combat('umbriteDuskBlade', 'umbrite', { attack: 30, defense: 10, ...NO_SPY, costCredits: 650, costTitanium: 80 }),
+  umbriteTwilightScreen: combat('umbriteTwilightScreen', 'umbrite', { attack: 0, defense: 30, ...NO_SPY, costCredits: 500, costTitanium: 50 }),
+  umbriteNightReaver: combat('umbriteNightReaver', 'umbrite', { attack: 70, defense: 30, ...NO_SPY, costCredits: 1_050, costTitanium: 412 }),
+  umbriteDarkThrone: combat('umbriteDarkThrone', 'umbrite', { attack: 100, defense: 80, ...NO_SPY, costCredits: 0, costTitanium: 1_955 }),
+  umbriteListener: spy('umbriteListener', 'umbrite', { ...NO_COMBAT, spyAttack: 20, spyDefense: 0, costCredits: 800, costTitanium: 40 }),
+  umbriteMirage: spy('umbriteMirage', 'umbrite', { ...NO_COMBAT, spyAttack: 0, spyDefense: 45, costCredits: 150, costTitanium: 500 }),
 };
 
 // ---------------------------------------------------------------------------
@@ -416,9 +414,9 @@ export const RESEARCH: Readonly<Record<ResearchId, ResearchDef>> = {
     id: 'colonialAdministration', tier: 3, effectPerLevel: 0.025, maxLevel: 10, requires: [req('settlementLogistics', 2)],
   },
   // Phase 58: Kampf- und Logistikzweig hinter Verstärkten Schilden, Erweiterter Planetenkapazität und Dockerweiterung
-  // +0,1 Verteidigung je Quadrant und Stufe (zu QUADRANT_BASE_DEFENSE); bis 0.64 0,5
+  // +1 Verteidigung je Quadrant und Stufe (zu QUADRANT_BASE_DEFENSE); bis 0.64 0,5, bis 0.74 0,1 (Phase 75: Kraftwerte ×10)
   planetaryBulwarks: {
-    id: 'planetaryBulwarks', tier: 3, effectPerLevel: 0.1, maxLevel: 10, requires: [req('reinforcedShields', 3), req('extendedCapacity', 2)],
+    id: 'planetaryBulwarks', tier: 3, effectPerLevel: 1, maxLevel: 10, requires: [req('reinforcedShields', 3), req('extendedCapacity', 2)],
   },
   // Anteil je Stufe am Titanium eigener zerstörter Kampfschiffe, der nach dem Kampf zurückkommt
   salvageTeams: { id: 'salvageTeams', tier: 3, effectPerLevel: 0.015, maxLevel: 10, requires: [req('reinforcedShields', 3), req('weaponTech', 3)] },
@@ -459,7 +457,8 @@ export const MIN_FLEET_TRAVEL_TICKS = 1;
 
 /**
  * Grundverteidigung pro Quadrant (Planetare Abwehr), unabhängig von Schiffen. Phase 46: 5 → 1, Phase 65: 1 → 0 –
- * Verteidigung kommt nur noch aus Schiffen und Planetaren Bollwerken.
+ * Verteidigung kommt nur noch aus Schiffen und Planetaren Bollwerken. Ein Wert ungleich 0 wäre seit Phase 75
+ * in der Skala der Schiffswerte (×10) anzugeben.
  */
 export const QUADRANT_BASE_DEFENSE = 0;
 
@@ -511,7 +510,7 @@ export const MIN_EMPIRE_QUADRANTS = 10;
 export const BASE_SPY_ACTIONS_PER_TICK = 1;
 /** Einsatzreserve (Phase 52): fehlgeschlagene feindliche Spione verlieren je Stufe diesen Anteil mehr. */
 export const OPERATIONS_RESERVE_ENEMY_SPY_LOSSES = 0.02;
-/** Spionageabwehr pro Quadrant, auch ohne eigene Spionageschiffe. Phase 65: 0,5 → 0 – Abwehr nur noch aus Spionageschiffen. */
+/** Spionageabwehr pro Quadrant, auch ohne eigene Spionageschiffe. Phase 65: 0,5 → 0 – Abwehr nur noch aus Spionageschiffen (Skala seit Phase 75 ×10). */
 export const SPY_BASE_DEFENSE_PER_QUADRANT = 0;
 export const SPY_MIN_SUCCESS_CHANCE = 0.05;
 export const SPY_MAX_SUCCESS_CHANCE = 0.95;
@@ -574,7 +573,7 @@ export const MISSIONS: readonly MissionDef[] = [
   { id: 'buildSpies', goal: { type: 'ships', kind: 'spy', count: 5 }, reward: { credits: 10_000, titanium: 1_000 }, requires: after('firstResearch') },
   { id: 'firstSpyMission', goal: { type: 'spyMissions', count: 1 }, reward: { credits: 15_000, titanium: 0 }, requires: after('buildSpies') },
   // Etwa die Angriffskraft einer KI gleicher Größe (fleetPowerPerQuadrant × Startquadranten), vor dem Ende des Anfängerschutzes
-  { id: 'defendEmpire', goal: { type: 'defensePower', power: 500 }, reward: { credits: 170_000, titanium: 0 }, requires: after('firstSpyMission') },
+  { id: 'defendEmpire', goal: { type: 'defensePower', power: 5_000 }, reward: { credits: 170_000, titanium: 0 }, requires: after('firstSpyMission') },
   { id: 'firstAttack', goal: { type: 'attacks', count: 1 }, reward: { credits: 20_000, titanium: 2_000 }, requires: after('defendEmpire') },
   // Ab hier nach dem Tutorial: mehrere Aufträge gleichzeitig
   { id: 'reach100Quadrants', goal: { type: 'quadrants', count: 100 }, reward: { credits: 100_000, titanium: 4_000 }, requires: after('firstAttack') },
@@ -583,8 +582,8 @@ export const MISSIONS: readonly MissionDef[] = [
   { id: 'buildScoutStations', goal: { type: 'buildings', building: 'scoutStation', count: 10 }, reward: { credits: 40_000, titanium: 5_000 }, requires: after('firstAttack') },
   // Kein Kauf nötig, hängt davon ab, ob man angegriffen wird: feste Belohnung
   { id: 'repelAttack', goal: { type: 'defensesWon', count: 1 }, reward: { credits: 50_000, titanium: 0 }, requires: after('firstAttack') },
-  // Grundwert 0,5 je Quadrant; 250 braucht einige Abwehrschiffe – erst, wenn das Reich groß genug ist, dass sich Spionage lohnt
-  { id: 'spyDefense', goal: { type: 'spyDefensePower', power: 250 }, reward: { credits: 230_000, titanium: 0 }, requires: after('reach100Quadrants') },
+  // 2.500 (Phase 75: ×10) braucht einige Abwehrschiffe – erst, wenn das Reich groß genug ist, dass sich Spionage lohnt
+  { id: 'spyDefense', goal: { type: 'spyDefensePower', power: 2_500 }, reward: { credits: 230_000, titanium: 0 }, requires: after('reach100Quadrants') },
   // Erscheint, sobald die Voraussetzung der Forschung erfüllt ist
   {
     id: 'researchSettlementLogistics',
@@ -674,8 +673,9 @@ export const SCORE_PER_BUILDING = 5;
 /**
  * Punkte je Kampf-/Spionagewert eines Schiffes (attack + defense + spyAttack + spyDefense).
  * Bewusst niedrig: Der Korridor soll vor allem die Imperiumsgröße begrenzen, nicht jede Aufrüstung bestrafen.
+ * Phase 75: 0,25 → 0,025, weil die Schiffswerte ×10 sind.
  */
-export const SCORE_PER_SHIP_POINT = 0.25;
+export const SCORE_PER_SHIP_POINT = 0.025;
 
 // ---------------------------------------------------------------------------
 // KI (Phase 2)
@@ -830,7 +830,7 @@ const BASE_AI_PROFILE: AiProfile = {
   researchSavingTicks: 10,
   reserveCredits: 5_000,
   reserveTicks: 10,
-  fleetPowerPerQuadrant: 10,
+  fleetPowerPerQuadrant: 100,
   spiesPerQuadrant: 0.2,
   shipBudgetShare: 0.5,
   annexBudgetShare: 0.8,
@@ -874,7 +874,7 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
         'invasionDoctrine', 'salvageTeams',
       ],
     ),
-    fleetPowerPerQuadrant: 16,
+    fleetPowerPerQuadrant: 160,
     spiesPerQuadrant: 0.15,
     shipBudgetShare: 0.5,
     attackChancePerTick: 0.3,
@@ -897,7 +897,7 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
         'rapidDeployment', 'operationsReserve',
       ],
     ),
-    fleetPowerPerQuadrant: 6,
+    fleetPowerPerQuadrant: 60,
     spiesPerQuadrant: 0.6,
     spyChancePerTick: 0.4,
     attackChancePerTick: 0.08,
@@ -919,7 +919,7 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
       ],
     ),
     buildingMix: { spaceport: 0.25, titaniumMine: 0.25, dock: 0.15, scoutStation: 0.05, constructionHall: 0.12, naniteFactory: 0.08, resourceBunker: 0.03, undergroundHangar: 0.04, intelligenceCenter: 0.03 },
-    fleetPowerPerQuadrant: 15,
+    fleetPowerPerQuadrant: 150,
   },
   // Starker Angriff, wenig Verluste, Schiffe nur aus Titanium: viele Minen, greifen oft an
   korund: {
@@ -941,7 +941,7 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
     ),
     // Wenig Credits (Schiffe nur aus Titanium) und schnelle Forschung: sparen kürzer, damit der Ausbau nicht stockt
     researchSavingTicks: 6,
-    fleetPowerPerQuadrant: 18,
+    fleetPowerPerQuadrant: 180,
     shipBudgetShare: 0.6,
     attackChancePerTick: 0.25,
     attackMargin: 1.15,
@@ -966,7 +966,7 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
     // Billige und schnelle Forschung: sparen länger darauf und ziehen Wirtschaftsforschung früher vor
     researchPaybackTicks: 120,
     researchSavingTicks: 20,
-    fleetPowerPerQuadrant: 8,
+    fleetPowerPerQuadrant: 80,
     shipBudgetShare: 0.4,
     attackChancePerTick: 0.1,
     marketMargin: 0.08,
@@ -1012,7 +1012,7 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
       ],
     ),
     buildingMix: { spaceport: 0.25, titaniumMine: 0.25, dock: 0.15, scoutStation: 0.1, constructionHall: 0.07, naniteFactory: 0.08, resourceBunker: 0.03, undergroundHangar: 0.04, intelligenceCenter: 0.03 },
-    fleetPowerPerQuadrant: 18,
+    fleetPowerPerQuadrant: 180,
     shipBudgetShare: 0.6,
     attackChancePerTick: 0.25,
     attackMargin: 1.15,
@@ -1034,7 +1034,7 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
       ],
     ),
     buildingMix: { spaceport: 0.25, titaniumMine: 0.25, dock: 0.1, scoutStation: 0.15, constructionHall: 0.07, naniteFactory: 0.08, resourceBunker: 0.03, undergroundHangar: 0.04, intelligenceCenter: 0.03 },
-    fleetPowerPerQuadrant: 15,
+    fleetPowerPerQuadrant: 150,
     attackChancePerTick: 0.2,
     attackMargin: 1.2,
   },

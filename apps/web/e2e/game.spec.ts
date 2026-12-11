@@ -563,8 +563,8 @@ test('Neue Tutorial-Aufträge: Warteschlange, Markt und Verteidigung (Phase 55)'
 
   // Verteidigung: Fortschritt zeigt die aktuelle Verteidigungskraft, Hingehen führt zur Werft
   await loadSession(page, missionSession('defendEmpire').session);
-  await expect(quest).toContainText('Erreiche eine Verteidigungskraft von 500');
-  await expect(quest).toContainText(/\d+ \/ 500/);
+  await expect(quest).toContainText('Erreiche eine Verteidigungskraft von 5.000');
+  await expect(quest).toContainText(/[\d.]+ \/ 5.000/);
   await expect(quest).toContainText('170.000 Cr');
   await page.screenshot({ path: 'e2e-screenshots/62-auftrag-verteidigung.png', fullPage: true });
   await quest.getByRole('button', { name: 'Hingehen' }).click();
@@ -606,9 +606,9 @@ test('Mehrere Aufträge nach dem Tutorial, neue Auftragsziele und Statistik (Pha
 
   // Später: Spionageabwehr in der Werft
   await loadSession(page, missionSession('spyDefense').session);
-  const spy = items.filter({ hasText: 'Erreiche eine Spionageabwehr von 250' });
+  const spy = items.filter({ hasText: 'Erreiche eine Spionageabwehr von 2.500' });
   for (let i = 0; i < 6 && !(await spy.isVisible()); i++) await next.click();
-  await expect(spy).toContainText(/\d+ \/ 250/);
+  await expect(spy).toContainText(/[\d.]+ \/ 2.500/);
   await spy.getByRole('button', { name: 'Hingehen' }).click();
   await expect(tab(page, 'Werft & Flotte')).toHaveAttribute('aria-current', 'page');
 });
@@ -761,7 +761,7 @@ test('Hilfe: Themen und Suche', async ({ page }) => {
   await search.fill('Klauenjäger');
   const races = page.locator('#help-races');
   await expect(races).toBeVisible();
-  await expect(races.getByRole('row', { name: /Klauenjäger/ })).toContainText('5,4 (4)');
+  await expect(races.getByRole('row', { name: /Klauenjäger/ })).toContainText('54');
   await expect(races.locator('mark').first()).toHaveText('Klauenjäger');
   await search.fill('');
   await races.screenshot({ path: 'e2e-screenshots/17-hilfe-rassen.png' });
@@ -1140,7 +1140,7 @@ test('Spionage, Angriff und Kampfbericht', async ({ page }) => {
   await expect(combat).toBeVisible();
   await combat.click();
   // Aufschlüsselung (Phase 49): eigene Boni einzeln; die Verteidigung nur als grobe Stufe (Phase 65)
-  await expect(page.getByRole('row', { name: /^Angriffskraft [\d.]+ = Schiffe [\d.]+ · Boni \+[\d,]+ % \(Rasse \+35 %, Forschung ±0 %, Späher-Stationen [+±][\d,]+ %\) · Zufall ×[\d,]+$/ })).toBeVisible();
+  await expect(page.getByRole('row', { name: /^Angriffskraft [\d.]+ = Schiffe [\d.]+ · Boni [+±][\d,]+ % \(Forschung ±0 %, Späher-Stationen [+±][\d,]+ %\) · Zufall ×[\d,]+$/ })).toBeVisible();
   await expect(page.getByRole('row', { name: /^Verteidigungskraft / })).toHaveCount(0);
   await expect(page.getByRole('row', { name: /^Kräfteverhältnis Deine Flotte war (weit|deutlich|knapp) (überlegen|unterlegen)$/ })).toBeVisible();
   await expect(page.getByText('Die genaue Verteidigung des Ziels zeigt nur ein Aufklärungsbericht.')).toBeVisible();
@@ -1162,13 +1162,13 @@ test('Spionage mit mehreren Schiffstypen: Auswahl, Spionageangriff und Bericht j
   await openTab(page, 'Galaxie');
   await page.locator('table.targets').getByRole('row').filter({ hasText: enemyName }).getByRole('button', { name: 'Spionage' }).click();
   const spyForm = page.locator('.panel', { hasText: 'Mission starten' });
-  // Nachtfalke (Spio-Angriff 2) und Signalwacht (1)
+  // Nachtfalke (Spio-Angriff 20) und Signalwacht (10)
   await expect(spyForm.locator('table.spy-ships tbody tr')).toHaveCount(2);
   await spyForm.getByLabel('Anzahl Nachtfalke', { exact: true }).fill('10');
   await spyForm.getByRole('row', { name: /Signalwacht/ }).getByRole('button', { name: 'Alle' }).click();
   await expect(spyForm.getByLabel('Anzahl Signalwacht', { exact: true })).toHaveValue('8');
   await expect(spyForm).toContainText('18 Spione ausgewählt');
-  await expect(spyForm).toContainText('Spionageangriff: 28');
+  await expect(spyForm).toContainText('Spionageangriff: 280');
   // Erfolgschance der Mission, nicht des Kampfs; Info zu Verlusten und Rückkehr
   await expect(spyForm).toContainText('geschätzte Erfolgschance der Mission');
   await spyForm.getByRole('button', { name: 'Was passiert mit den Spionen?' }).click();
@@ -1467,7 +1467,7 @@ test('Neue Einrichtungen: Wirkung in Quadranten, Hilfe und Kampfbericht mit Unte
   await page.getByRole('button', { name: new RegExp(enemyName) }).first().click();
   await expect(page.getByRole('row', { name: /Durch Untergrundhangars gerettet/ })).toContainText('12 Schiffe');
   // Als Verteidiger: eigene Boni einzeln, die des Angreifers nur zusammen (Phase 49)
-  await expect(page.getByRole('row', { name: /^Verteidigungskraft / })).toContainText(/Boni \+[\d,]+ % \(Rasse \+15 %, Forschung/);
+  await expect(page.getByRole('row', { name: /^Verteidigungskraft / })).toContainText(/Boni [+±][\d,]+ % \(Forschung/);
   await expect(page.getByRole('row', { name: /^Angriffskraft / })).not.toContainText('Rasse');
   await expect(page.getByRole('row', { name: /^Deine Verlustquote / })).toBeVisible();
   // Rückkehr der Flotte steht nur im Bericht des Angreifers (Phase 61)

@@ -17,9 +17,9 @@ describe('getEmpireScore', () => {
     const e = makeEmpire('terran', {
       quadrants: 50,
       buildings: { spaceport: 10, titaniumMine: 5, dock: 0, scoutStation: 0, constructionHall: 0, naniteFactory: 0, resourceBunker: 0, undergroundHangar: 0, intelligenceCenter: 0 },
-      ships: { terranEscortFrigate: 2 }, // je 0 + 3
+      ships: { terranEscortFrigate: 2 }, // je 0 + 35
     });
-    expect(getEmpireScore(e)).toBe(500 + 75 + 6 * 0.25);
+    expect(getEmpireScore(e)).toBe(500 + 75 + 70 * 0.025);
   });
 
   it('teilt die Punkte nach Quadranten, Gebäuden und Schiffen auf', () => {
@@ -28,7 +28,7 @@ describe('getEmpireScore', () => {
       buildings: { spaceport: 10, titaniumMine: 5, dock: 0, scoutStation: 0, constructionHall: 0, naniteFactory: 0, resourceBunker: 0, undergroundHangar: 0, intelligenceCenter: 0 },
       ships: { terranEscortFrigate: 2 },
     });
-    expect(getEmpireScoreParts(e)).toEqual({ quadrants: 500, buildings: 75, ships: 6 * 0.25 });
+    expect(getEmpireScoreParts(e)).toEqual({ quadrants: 500, buildings: 75, ships: 70 * 0.025 });
   });
 
   it('zählt Schiffe in Flotten mit', () => {

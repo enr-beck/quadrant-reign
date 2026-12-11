@@ -81,7 +81,6 @@ export function countSpies(spies: ShipCounts): number {
 
 /** Einzelne Boni auf Spionageangriff bzw. -abwehr als Anteil (0,1 = +10 %); sie werden multipliziert. */
 export interface SpyBonusParts {
-  race: number;
   research: number;
   /** Geheimdienstzentralen (Phase 63) */
   building: number;
@@ -89,19 +88,17 @@ export interface SpyBonusParts {
 
 type SpyBonusSource = Pick<Empire, 'race' | 'research' | 'buildings' | 'quadrants'>;
 
-/** Boni auf den Spionageangriff: Rasse, Tarnfelder, Geheimdienstzentralen (Phase 57 einzeln abrufbar). */
+/** Boni auf den Spionageangriff: Tarnfelder, Geheimdienstzentralen (Phase 57 einzeln abrufbar). */
 export function getSpyAttackBonusParts(empire: SpyBonusSource): SpyBonusParts {
   return {
-    race: RACES[empire.race].modifiers.spyAttack,
     research: RESEARCH.cloakingFields.effectPerLevel * empire.research.cloakingFields,
     building: getIntelligenceCenterBonus(empire),
   };
 }
 
-/** Boni auf die Spionageabwehr: Rasse, Abwehrnetz, Geheimdienstzentralen. */
+/** Boni auf die Spionageabwehr: Abwehrnetz, Geheimdienstzentralen. */
 export function getSpyDefenseBonusParts(empire: SpyBonusSource): SpyBonusParts {
   return {
-    race: RACES[empire.race].modifiers.spyDefense,
     research: RESEARCH.defenseGrid.effectPerLevel * empire.research.defenseGrid,
     building: getIntelligenceCenterBonus(empire),
   };
@@ -109,7 +106,7 @@ export function getSpyDefenseBonusParts(empire: SpyBonusSource): SpyBonusParts {
 
 /** Gesamtfaktor der Boni. */
 export function getSpyBonusFactor(parts: SpyBonusParts): number {
-  return (1 + parts.race) * (1 + parts.research) * (1 + parts.building);
+  return (1 + parts.research) * (1 + parts.building);
 }
 
 /** Spionageangriff einer Mission: Spionageangriff aller geschickten Schiffe mit Rassen-, Forschungs- und Missionsfaktor. */

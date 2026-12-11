@@ -212,8 +212,6 @@ export const de = {
   },
 
   modifiers: {
-    attack: 'Angriff',
-    defense: 'Verteidigung',
     combatLosses: 'Kampfverluste',
     conqueredQuadrants: 'eroberte Quadranten',
     creditsProduction: 'Credits-Produktion',
@@ -221,8 +219,6 @@ export const de = {
     shipCapacity: 'Schiffskapazität',
     combatShipCost: 'Kampfschiff-Kosten',
     spyShipCost: 'Spionageschiff-Kosten',
-    spyAttack: 'Spionageangriff',
-    spyDefense: 'Spionageabwehr',
     spyLosses: 'Spionageverluste',
     extraSpyActionsPerTick: 'Spionageaktion/Tick',
     titaniumProduction: 'Titanium-Produktion',
@@ -749,13 +745,13 @@ export const de = {
         title: 'Rassen & ihre Schiffe',
         body: () => [
           'Die Rasse wählst du beim Start, sie gilt für die ganze Partie. Jede Rasse hat feste Boni, vier eigene Kampfschiffe und ein oder zwei Spionageschiffe. Schiffe anderer Rassen kannst du nicht bauen.',
-          'Angriff und Verteidigung wirken auf alle Kampfschiffe und kommen zu Forschung und Späher-Stationen hinzu. Mit geringeren Kampfverlusten verlierst du in jedem Kampf weniger eigene Schiffe, mit mehr eroberten Quadranten gewinnst du bei einem erfolgreichen Angriff mehr Land. Höhere gegnerische Kampfverluste kosten deinen Gegner in jedem Kampf mehr Schiffe. Mit Recycling bekommst du nach jedem Kampf einen Anteil am Wert aller zerstörten Schiffe – eigener und fremder – als Credits, auch als Verteidiger.',
-          'Spionageangriff stärkt deine Missionen, Spionageabwehr schützt dich vor fremden. Geringere Spionageverluste kosten dich weniger Spione je Mission, und eine zusätzliche Spionageaktion erlaubt eine Mission mehr je Tick. Mehr Beute beim Diebstahl erhöht, was ein Raub erbeutet, auch über die Obergrenze je Spion hinaus. Höhere Verluste fremder Spione machen gescheiterte Missionen gegen dich teurer.',
+          'Angriff und Verteidigung einer Rasse stecken in den Werten ihrer Schiffe. Mit geringeren Kampfverlusten verlierst du in jedem Kampf weniger eigene Schiffe, mit mehr eroberten Quadranten gewinnst du bei einem erfolgreichen Angriff mehr Land. Höhere gegnerische Kampfverluste kosten deinen Gegner in jedem Kampf mehr Schiffe. Mit Recycling bekommst du nach jedem Kampf einen Anteil am Wert aller zerstörten Schiffe – eigener und fremder – als Credits, auch als Verteidiger.',
+          'Spionageangriff und Spionageabwehr stecken in den Werten der Spionageschiffe. Geringere Spionageverluste kosten dich weniger Spione je Mission, und eine zusätzliche Spionageaktion erlaubt eine Mission mehr je Tick. Mehr Beute beim Diebstahl erhöht, was ein Raub erbeutet, auch über die Obergrenze je Spion hinaus. Höhere Verluste fremder Spione machen gescheiterte Missionen gegen dich teurer.',
           'Kostenboni senken den Preis von Schiffen und neuen Quadranten, zusätzlich zum Rabatt der Konstruktionshallen. Die Credits-Produktion gilt für alle Weltraumhäfen, die Schiffskapazität für deine gesamte Kapazität.',
           'Die Titanium-Produktion gilt für alle Titanium-Minen und kommt zum Bonus der Tiefenbohrer hinzu. Günstigere Einrichtungskosten senken den Preis jeder Einrichtung. Geringere Forschungskosten und kürzere Forschungsdauer gelten für jede Stufe jeder Forschung.',
           'Als „geplant“ markierte Boni gibt es noch nicht im Spiel; sie kommen mit einer späteren Version.',
           'Boni in Ticks gelten fest: −5 Ticks Bauzeit Einrichtungen und Quadranten verkürzt jeden Bauauftrag und jeden Quadrantenkauf um 5 Ticks, die Bauzeit Schiffe jeden Schiffsauftrag, die Flugzeit jeden Hin- und Rückflug. Mindestens 1 Tick bleibt immer.',
-          'Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn er abweicht. Forschung, Späher-Stationen und Konstruktionshallen kommen im Spiel noch hinzu. Bei Spionageschiffen stehen unter Angriff und Verteidigung ihr Spionageangriff und ihre Spionageabwehr. Auf Missionen gehen alle Spionageschiffe mit Spionageangriff, auch mehrere Typen zusammen; alle Spionageschiffe stärken deine Spionageabwehr.',
+          'Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn er abweicht (Kosten und Bauzeit). Forschung, Späher-Stationen und Konstruktionshallen kommen im Spiel noch hinzu. Bei Spionageschiffen stehen unter Angriff und Verteidigung ihr Spionageangriff und ihre Spionageabwehr. Auf Missionen gehen alle Spionageschiffe mit Spionageangriff, auch mehrere Typen zusammen; alle Spionageschiffe stärken deine Spionageabwehr.',
         ],
       },
       quadrants: {
@@ -848,10 +844,10 @@ export const de = {
         body: (v: HelpValues) => [
           ...(v.myBuild === '' ? [] : [`Deine Dauern jetzt (Rasse, Forschung und Gebäude eingerechnet): Einrichtung ${v.myBuild} Ticks, Quadrantenkauf ${v.myAnnex} Ticks, Schiffe ${v.myShips} Ticks, Forschung ${v.myResearch1} / ${v.myResearch2} / ${v.myResearch3} Ticks je Stufe (Ebene 1 / 2 / 3), Angriffsflotte ${v.myFleet} Ticks je Richtung, Spione ${v.mySpy} Ticks je Richtung. Ein Tick dauert online so lange, wie der Server es vorgibt; die Formulare zeigen die erwartete Uhrzeit.`]),
           `Punkte: Quadranten × ${v.scoreQuadrant} + Einrichtungen × ${v.scoreBuilding} + (Angriff + Verteidigung + Spionageangriff + Spionageabwehr aller Schiffe, auch unterwegs) × ${v.scoreShipPoint}. Danach richten sich Rangliste und Punktekorridor.`,
-          `Angriffskraft: Summe des Angriffs der geschickten Schiffe × (1 + Rasse) × (1 + Waffentechnologie) × (1 + Späher-Stationen). Verteidigungskraft: (Quadranten × ${v.bulwarkPerLevel} × Planetare Bollwerke + Summe der Verteidigung aller Kampfschiffe daheim) × (1 + Rasse) × (1 + Verteidigungsgürtel) × (1 + Späher-Stationen). Jede Seite schwankt zufällig um bis zu ±${v.combatVariance}. Die höhere Kraft gewinnt.`,
+          `Angriffskraft: Summe des Angriffs der geschickten Schiffe × (1 + Waffentechnologie) × (1 + Späher-Stationen). Verteidigungskraft: (Quadranten × ${v.bulwarkPerLevel} × Planetare Bollwerke + Summe der Verteidigung aller Kampfschiffe daheim) × (1 + Verteidigungsgürtel) × (1 + Späher-Stationen). Jede Seite schwankt zufällig um bis zu ±${v.combatVariance}. Die höhere Kraft gewinnt.`,
           `Verluste: Der Sieger verliert ${v.winnerLoss} × (Kraft des Verlierers / eigene Kraft) seiner Kampfschiffe – je klarer der Sieg, desto weniger. Der Verlierer verliert ${v.loserLoss} × Kräfteverhältnis, höchstens ${v.loserMax} (Verhältnis bis ${v.loserCap}). Darauf wirken Rasse, Verstärkte Schilde und der Bonus des Gegners auf gegnerische Verluste; beim Verteidiger zusätzlich Angriffs-Status, Größenschutz und Untergrundhangars. Bruchteile entscheidet der Zufall: Verliert eine Seite rechnerisch 2,4 Schiffe eines Typs, sind es 2 und mit 40 % Wahrscheinlichkeit ein drittes. Auch ein einzelnes Schiff geht also nur mit der Verlustrate als Wahrscheinlichkeit verloren. Der Kampfrechner zeigt den gerundeten Erwartungswert.`,
           `Größenschutz: Hat der Angreifer mehr Punkte, verliert der Verteidiger nur (Punkte Verteidiger / Punkte Angreifer)^${v.sizeExponent} der üblichen Schiffe und Quadranten. Eroberung: (${v.conquestRate} + ${v.invasionPerLevel} × Invasionsdoktrin) × (1 + Rasse) der Quadranten des Ziels, höchstens ${v.conquestCap} der eigenen.`,
-          `Spionage: Erfolgschance = Spionageangriff / (Spionageangriff + Spionageabwehr), zwischen ${v.spyMin} und ${v.spyMax}. Spionageangriff = Summe der geschickten Schiffe × (1 + Rasse) × (1 + Tarnfelder) × (1 + Geheimdienstzentralen) × Missionsfaktor (Aufklärung 1, Raub ${v.missionTheft}, Sabotage ${v.missionSabotage}). Spionageabwehr = Spionageabwehr aller Schiffe daheim × (1 + Rasse) × (1 + Abwehrnetz) × (1 + Geheimdienstzentralen). Berichtsstufe: Spionageangriff / Spionageabwehr ab ${v.reconExtended} erweitert, ab ${v.reconFull} vollständig. Verluste: ${v.spyLossFail} der Spione bei Misserfolg, ${v.spyLossSuccess} bei Erfolg, verändert durch Rasse und Forschung.`,
+          `Spionage: Erfolgschance = Spionageangriff / (Spionageangriff + Spionageabwehr), zwischen ${v.spyMin} und ${v.spyMax}. Spionageangriff = Summe der geschickten Schiffe × (1 + Tarnfelder) × (1 + Geheimdienstzentralen) × Missionsfaktor (Aufklärung 1, Raub ${v.missionTheft}, Sabotage ${v.missionSabotage}). Spionageabwehr = Spionageabwehr aller Schiffe daheim × (1 + Abwehrnetz) × (1 + Geheimdienstzentralen). Berichtsstufe: Spionageangriff / Spionageabwehr ab ${v.reconExtended} erweitert, ab ${v.reconFull} vollständig. Verluste: ${v.spyLossFail} der Spione bei Misserfolg, ${v.spyLossSuccess} bei Erfolg, verändert durch Rasse und Forschung.`,
           'Die Erfolgschance der Spionage ist keine Siegchance im Kampf. Ob ein Angriff gelingt, sagt der Kampfrechner (#calculator) voraus. Die Werft zeigt die effektiven Werte deiner Schiffe; fahre über einen Wert oder tippe ihn an, um zu sehen, woher er kommt.',
         ],
       },
@@ -1016,7 +1012,7 @@ export const de = {
     dismissNote: (share: N) => `Entlassen gibt nur Schiffe im Heimatsektor auf und erstattet ${share} des Grundpreises (ohne Rabatt der Konstruktionshallen); die Kapazität wird sofort frei.`,
     statsInfoLabel: 'Wozu Angriff und Verteidigung?',
     statsInfo:
-      'Angriff zählt nur für Schiffe, die du als Flotte losschickst. Verteidigung zählt für alle Kampfschiffe, die bei einem Angriff im Heimatsektor stehen – Flotten unterwegs verteidigen nicht. Bei Spionageschiffen gilt dasselbe für Spionageangriff (Missionen) und Spionageabwehr (daheim). Die Tabelle zeigt die endgültigen Werte mit Rasse, Forschung und Späher-Stationen. Fahre über einen Wert oder tippe ihn an, um zu sehen, woher er kommt.',
+      'Angriff zählt nur für Schiffe, die du als Flotte losschickst. Verteidigung zählt für alle Kampfschiffe, die bei einem Angriff im Heimatsektor stehen – Flotten unterwegs verteidigen nicht. Bei Spionageschiffen gilt dasselbe für Spionageangriff (Missionen) und Spionageabwehr (daheim). Die Tabelle zeigt die endgültigen Werte mit Forschung und Späher-Stationen. Fahre über einen Wert oder tippe ihn an, um zu sehen, woher er kommt.',
     breakdown: {
       valueLabel: (what: string, ship: string, value: N) => `${what} ${ship}: ${value} – Herkunft anzeigen`,
       stats: { attack: 'Angriff', defense: 'Verteidigung', spyAttack: 'Spionageangriff', spyDefense: 'Spionageabwehr' },
@@ -1029,7 +1025,7 @@ export const de = {
       intelCenters: (v: N) => `Geheimdienstzentralen ${v}`,
       halls: (v: N) => `Konstruktionshallen ${v}`,
       min: (v: N) => `mindestens ${v}`,
-      formula: 'Boni werden multipliziert: Grundwert × (1 + Rasse) × (1 + Forschung) × (1 + Gebäude: Späher-Stationen, bei Spionagewerten Geheimdienstzentralen). Kosten werden je Stück aufgerundet. Mission „Raub“ und „Sabotage“ schwächen den Spionageangriff zusätzlich (siehe Hilfe, Formeln & Zeiten).',
+      formula: 'Boni werden multipliziert: Grundwert × (1 + Forschung) × (1 + Gebäude: Späher-Stationen, bei Spionagewerten Geheimdienstzentralen); die Stärke der Rasse steckt im Grundwert. Kosten (mit Rassenbonus) werden je Stück aufgerundet. Mission „Raub“ und „Sabotage“ schwächen den Spionageangriff zusätzlich (siehe Hilfe, Formeln & Zeiten).',
     },
   },
 
@@ -1574,6 +1570,14 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.75.0': {
+        title: 'Schiffswerte ×10, Rassenstärke in den Schiffen',
+        items: [
+          changed('Alle Kampf- und Spionagewerte der Schiffe sind zehnmal so groß. Die Rassenboni auf Angriff, Verteidigung und Spionageabwehr stecken jetzt direkt in den Schiffswerten, statt noch einmal obendrauf zu kommen. Die Stärke im Kampf bleibt gleich; nur die Geleitfregatte der Terraner ist durch die Rundung minimal stärker.'),
+          changed('Mitgewachsen sind alle Größen, die in Kampf- oder Spionagekraft rechnen: Planetare Bollwerke geben +1 Verteidigung je Quadrant und Stufe, die Aufträge verlangen 5.000 Verteidigungskraft bzw. 2.500 Spionageabwehr. Ein Schiffswertpunkt bringt ein Zehntel so viele Ranglistenpunkte wie bisher.'),
+          changed('Schiffe der Rassen mit früherem Kampf- oder Spionagebonus zählen dadurch etwas mehr Punkte, weil ihre stärkeren Werte jetzt in die Punktzahl eingehen.'),
+        ],
+      },
       '0.74.0': {
         title: 'Faire Verluste für kleine Flotten',
         items: [
@@ -2399,7 +2403,7 @@ export const de = {
     powerShips: (n: N) => `Schiffe ${n}`,
     powerBase: (n: N) => `Planetare Bollwerke ${n}`,
     powerBonus: (pct: string) => `Boni ${pct}`,
-    powerParts: (race: string, research: string, scouts: string) => `Rasse ${race}, Forschung ${research}, Späher-Stationen ${scouts}`,
+    powerParts: (research: string, scouts: string) => `Forschung ${research}, Späher-Stationen ${scouts}`,
     powerLuck: (factor: string) => `Zufall ×${factor}`,
     ratio: 'Kräfteverhältnis',
     ratioValue: (ratio: string, attackerStronger: boolean) => `${ratio} : 1 für den ${attackerStronger ? 'Angreifer' : 'Verteidiger'}`,

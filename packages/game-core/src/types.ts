@@ -136,10 +136,6 @@ export type ShipKind = 'combat' | 'spy';
  * Ein Wert wirkt immer als Faktor (1 + wert) auf die jeweilige Größe.
  */
 export interface RaceModifiers {
-  /** Angriff aller Kampfschiffe (Phase 2) */
-  attack: number;
-  /** Verteidigung aller Kampfschiffe (Phase 2) */
-  defense: number;
   /** Eigene Kampfverluste (Phase 2) */
   combatLosses: number;
   /** Menge eroberter Quadranten bei Sieg (Phase 2) */
@@ -154,10 +150,6 @@ export interface RaceModifiers {
   combatShipCost: number;
   /** Baukosten von Spionageschiffen */
   spyShipCost: number;
-  /** Spionageangriff (Phase 2) */
-  spyAttack: number;
-  /** Spionageabwehr (Phase 2) */
-  spyDefense: number;
   /** Eigene Spionageverluste (Phase 2) */
   spyLosses: number;
   /** Zusätzliche Spionageaktionen pro Tick, absolut (Phase 2) */
@@ -700,7 +692,7 @@ export interface PowerBreakdown {
   /** Zufallsfaktor des Kampfs (1 = neutral) */
   luck: number;
   /** Einzelne Boni als Anteil; nur für die eigene Seite */
-  parts?: { race: number; research: number; scouts: number };
+  parts?: { research: number; scouts: number };
   /** Anteil der eigenen Kampfschiffe, der verloren ging (vor Untergrundhangars); nur für die eigene Seite */
   lossRate?: number;
 }

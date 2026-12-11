@@ -178,8 +178,6 @@ describe('zusammengesetzte Texte', () => {
       '+50 % Beute beim Diebstahl',
     ]);
     expect(raceBonusLines(EN, 'drakonid')).toEqual([
-      '+35% attack',
-      '+10% defense',
       '−30% combat losses',
       '+20% conquered quadrants',
       '−10 ticks flight time',
@@ -187,6 +185,8 @@ describe('zusammengesetzte Texte', () => {
     expect(raceBonusLines(DE, 'terran')).toContain('−5 Ticks Bauzeit Einrichtungen und Quadranten');
     expect(raceBonusLines(DE, 'pyrarch')).toContain('+30 % gegnerische Kampfverluste');
     expect(raceBonusLines(EN, 'umbrite')).toContain('+50% losses of enemy spies');
+    // Phase 75: Angriff, Verteidigung und Spionage stecken in den Schiffswerten, nicht mehr in den Rassenboni
+    expect(raceBonusLines(DE, 'korund').join()).not.toMatch(/Angriff|Verteidigung|Spionageabwehr/);
   });
 
   it('bei Kosten, Dauer und Ticks ist ein Minus gut: keine Rasse hat derzeit Nachteile', () => {

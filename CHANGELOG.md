@@ -4,6 +4,18 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.75.0] - 2026-12-11
+
+### Changed
+- **Ship values ×10 with the race combat and espionage bonuses included** (phase 75): `attack`, `defense`, `spyAttack` and `spyDefense` of every ship in `SHIPS` are now old value × 10 × (1 + former race bonus), rounded half up (integer arithmetic; only the Terran escort frigate rounds, 34.5 → 35). Affected races: Terrans (defense +15 %), Drakonids (attack +35 %, defense +10 %), Korund (attack +50 %), Pyrarchs (attack +20 %), Umbrites (spy defense +50 %); all other ships are simply ×10. A fixture test (`shipValuesPhase75.test.ts`) checks every ship against its pre-0.75 values.
+- **Race modifiers `attack`, `defense`, `spyAttack`, `spyDefense` removed** from `RaceModifiers`/`NO_MODIFIERS`. `PowerBonusParts`, `SpyBonusParts`, `StatBreakdown` and the report field `PowerBreakdown.parts` no longer have a `race` part; the multipliers are research × buildings only. `getRaceShipStats` returns the ship values unchanged. Race selection, help, shipyard value tips and combat reports no longer show a race share for these values; the help formulas were updated.
+- **Everything measured in combat or espionage power scaled ×10** so balancing stays the same: `fleetPowerPerQuadrant` of the AI profiles (6–18 → 60–180), planetary bulwarks `effectPerLevel` 0.1 → 1, missions `defendEmpire` 500 → 5,000 and `spyDefense` 250 → 2,500, `SCORE_PER_SHIP_POINT` 0.25 → 0.025. Ratios (force tiers, loss rates, recon levels, defense floor) are unchanged.
+- Score: ships of races with a former combat/espionage bonus now give more points (their stronger values count); measured effect +2 to +6 % of total points for those races, none for the others.
+- Simulation (`npm run simulate`, 20 AI, 3 seeds): totals within noise (AI quadrants at tick 600 594 → 591, at tick 2,000 5,057 → 5,182; attack and espionage success rates ±1 point).
+- `npm run docs` regenerated the race tables in `docs/gameplay*.md`.
+
+**Protocol version 33 → 34** (report breakdown shape and ship value scale changed; outdated clients must reload). Save format unchanged; ships are stored as counts.
+
 ## [0.74.0] - 2026-12-11
 
 ### Changed

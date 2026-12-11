@@ -27,10 +27,10 @@ describe('Schiffe je Rasse', () => {
     expect(RACE_IDS.flatMap(getRaceShipTypes).sort()).toEqual([...SHIP_TYPE_IDS].sort());
   });
 
-  it('Werte mit Rassenbonus: Drakoniden-Angriff, Tech-Kollektiv-Kosten', () => {
-    expect(getRaceShipStats('drakonidFlameCruiser')).toMatchObject({ attack: 6 * 1.35, defense: 4 * 1.1, costCredits: 2_000 });
+  it('Werte mit Rassenbonus: Drakoniden-Angriff (seit Phase 75 im Schiffswert), Tech-Kollektiv-Kosten', () => {
+    expect(getRaceShipStats('drakonidFlameCruiser')).toMatchObject({ attack: 81, defense: 44, costCredits: 2_000 });
     // Kollektiv: −15 % Kampfschiffe (aufgerundet), Spionageschiffe ohne Rabatt
-    expect(getRaceShipStats('collectiveBlastDrone')).toMatchObject({ attack: 3, costCredits: 850, costTitanium: 26 });
+    expect(getRaceShipStats('collectiveBlastDrone')).toMatchObject({ attack: 30, costCredits: 850, costTitanium: 26 });
     expect(getRaceShipStats('collectiveProbeNode')).toMatchObject({ costCredits: 0, costTitanium: 200 });
     // Sylphen: Schiffe 9 Ticks schneller
     expect(getRaceShipStats('sylphGustFighter').buildTicks).toBe(STANDARD_BUILD_TICKS - 9);

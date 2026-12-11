@@ -223,7 +223,7 @@ function shipExplanations(i18n: I18n, empire: Empire, shipType: ShipTypeId) {
   const signedTicks = (n: number) => `${n > 0 ? '+' : '−'}${ticks(Math.abs(n))}`;
   const stat = (key: StatKey): ValueExplanation & { value: string } => {
     const s = b[key];
-    const parts = join([s.base > 0 && s.race !== 0 && t.race(fmtSignedPct(s.race)), s.base > 0 && s.research !== 0 && t.research(fmtSignedPct(s.research)), s.base > 0 && s.buildings !== 0 && (key === 'spyAttack' || key === 'spyDefense' ? t.intelCenters : t.scouts)(fmtSignedPct(s.buildings))]);
+    const parts = join([s.base > 0 && s.research !== 0 && t.research(fmtSignedPct(s.research)), s.base > 0 && s.buildings !== 0 && (key === 'spyAttack' || key === 'spyDefense' ? t.intelCenters : t.scouts)(fmtSignedPct(s.buildings))]);
     return { line: t.line(t.stats[key], fmt(s.base), fmtDecimal(s.value), parts), marked: parts !== '', value: fmtDecimal(s.value) };
   };
   const money = (r: { credits: number; titanium: number }) =>

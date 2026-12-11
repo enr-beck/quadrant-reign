@@ -52,9 +52,9 @@ describe('Neue Ebene-3-Forschungen (Phase 58)', () => {
 });
 
 describe('Planetare Bollwerke', () => {
-  it('erhöht die Grundverteidigung je Quadrant um 0,1 je Stufe (Phase 65, vorher 0,5)', () => {
+  it('erhöht die Grundverteidigung je Quadrant um 1 je Stufe (Phase 75 ×10; Phase 65: 0,1, vorher 0,5)', () => {
     expect(getQuadrantBaseDefense(withResearch('drakonid', {}))).toBe(QUADRANT_BASE_DEFENSE);
-    expect(getQuadrantBaseDefense(withResearch('drakonid', { planetaryBulwarks: 10 }))).toBeCloseTo(QUADRANT_BASE_DEFENSE + 1);
+    expect(getQuadrantBaseDefense(withResearch('drakonid', { planetaryBulwarks: 10 }))).toBeCloseTo(QUADRANT_BASE_DEFENSE + 10);
   });
 
   it('fließt in die Verteidigungskraft ein (vor den Multiplikatoren)', () => {

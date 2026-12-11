@@ -50,7 +50,9 @@ describe('Aufschlüsselung der Schiffswerte (Phase 57)', () => {
     const e = makeEmpire('terran');
     for (const id of SHIP_TYPE_IDS.filter((s) => SHIPS[s].race === 'terran')) {
       const b = getShipStatsBreakdown(e, id);
-      expect(b.spyAttack.value).toBeCloseTo(SHIPS[id].spyAttack * (1 + b.spyAttack.race), 9);
+      expect(b.spyAttack.value).toBeCloseTo(SHIPS[id].spyAttack, 9);
+      expect(b.attack.value).toBeCloseTo(SHIPS[id].attack, 9);
+      expect(b.defense.value).toBeCloseTo(SHIPS[id].defense, 9);
     }
   });
 });
