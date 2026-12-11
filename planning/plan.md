@@ -147,14 +147,14 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 | 69 | Season-Archiv ✅ (abgeschlossen 2026-12-11, Version 0.69.0) | [phase-69-season-archive.md](phase-69-season-archive.md) |
 | 70 | Season-Tab in der Admin-Ansicht ✅ (abgeschlossen 2026-12-11, Version 0.70.0) | [phase-70-admin-seasons.md](phase-70-admin-seasons.md) |
 | 71 | Wappen im Season-Archiv ✅ (abgeschlossen 2026-12-11, Version 0.71.0) | [phase-71-season-emblems.md](phase-71-season-emblems.md) |
-| 72 | KI-Expansion bremsen ✅ (abgeschlossen 2026-12-11, Version 0.77.0) | [phase-72-ai-expansion.md](phase-72-ai-expansion.md) |
-| 73 | Teilerstattung beim Entlassen, Gebäude ohne Titanium ✅ (abgeschlossen 2026-12-11, Version 0.77.0) | [phase-73-dismiss-refund-building-costs.md](phase-73-dismiss-refund-building-costs.md) |
-| 74 | Zufallsrundung der Kampfverluste ✅ (abgeschlossen 2026-12-11, Version 0.77.0) | [phase-74-loss-rounding.md](phase-74-loss-rounding.md) |
-| 75 | Schiffswerte ×10, Kampf-Rassenboni in den Schiffen ✅ (abgeschlossen 2026-12-11, Version 0.77.0) | [phase-75-ship-values-x10.md](phase-75-ship-values-x10.md) |
-| 76 | Zufällige KI-Namen aus Präfix und Suffix ✅ (abgeschlossen 2026-12-11, Version 0.77.0) | [phase-76-random-ai-names.md](phase-76-random-ai-names.md) |
-| 77 | Verfall von Schiffen über der Kapazität ✅ (abgeschlossen 2026-12-11, Version 0.77.0) | [phase-77-ship-overcapacity.md](phase-77-ship-overcapacity.md) |
+| 72 | KI-Expansion bremsen ✅ (abgeschlossen 2026-12-11, Version 0.79.0) | [phase-72-ai-expansion.md](phase-72-ai-expansion.md) |
+| 73 | Teilerstattung beim Entlassen, Gebäude ohne Titanium ✅ (abgeschlossen 2026-12-11, Version 0.79.0) | [phase-73-dismiss-refund-building-costs.md](phase-73-dismiss-refund-building-costs.md) |
+| 74 | Zufallsrundung der Kampfverluste ✅ (abgeschlossen 2026-12-11, Version 0.79.0) | [phase-74-loss-rounding.md](phase-74-loss-rounding.md) |
+| 75 | Schiffswerte ×10, Kampf-Rassenboni in den Schiffen ✅ (abgeschlossen 2026-12-11, Version 0.79.0) | [phase-75-ship-values-x10.md](phase-75-ship-values-x10.md) |
+| 76 | Zufällige KI-Namen aus Präfix und Suffix ✅ (abgeschlossen 2026-12-11, Version 0.79.0) | [phase-76-random-ai-names.md](phase-76-random-ai-names.md) |
+| 77 | Verfall von Schiffen über der Kapazität ✅ (abgeschlossen 2026-12-11, Version 0.79.0) | [phase-77-ship-overcapacity.md](phase-77-ship-overcapacity.md) |
 | 78 | Patrouillenjäger der Terraner abschwächen ❌ (verworfen nach Messung in Phase 79) | [phase-78-terran-patrol-fighter.md](phase-78-terran-patrol-fighter.md) |
-| 79 | Dynamischer Gebäudemix der KI, Abriss und Schiffstausch 🚧 | [phase-79-ai-dynamic-economy.md](phase-79-ai-dynamic-economy.md) |
+| 79 | Dynamischer Gebäudemix der KI, Abriss und Schiffstausch ✅ (abgeschlossen 2026-12-11, Version 0.79.0) | [phase-79-ai-dynamic-economy.md](phase-79-ai-dynamic-economy.md) |
 
 Laufende bzw. neue Phasen: Zeile in dieser Tabelle ergänzen (Status in der Phasen-Datei pflegen).
 
@@ -170,7 +170,7 @@ Seit 2026-12-11 arbeiten wir auf eine neue Season hin: Die Live-Runde wird beend
 6. [ ] *Optional:* **Gemeinsame Bau-Warteschlange** (Backlog A): ändert Spielstand und Protokoll; direkt vor einem Reset ohne Migration möglich, die Season wartet aber nicht darauf.
 7. [ ] **Vor dem Reset prüfen** (Durchsicht 2026-12-11):
    - [ ] **Doku neu erzeugen:** `npm run docs` direkt vor dem Tag (Stand 2026-12-11 bei 0.76.0: unverändert). Fließtext in `docs/gameplay*.md` und `README.md` auf Regeländerungen der Phasen 72–76 prüfen (Schiffswerte ×10, Rassenboni in den Schiffen, Erstattung beim Entlassen, Einrichtungen ohne Titanium, Zufallsrundung). Die Screenshots in `docs/screenshots/` zeigen evtl. noch alte Schiffswerte.
-   - [ ] **Nicht veröffentlicht:** Der letzte Tag ist `v0.71.1`, die Phasen 72–77 laufen also noch nicht live (ihre Versionen sind in 0.77.0 zusammengefasst). Der Reset-Tag bringt sie alle auf einmal; vorher vollständigen E2E-Lauf abwarten.
+   - [ ] **Nicht veröffentlicht:** Der letzte Tag ist `v0.71.1`, die Phasen 72–77 laufen also noch nicht live (ihre Versionen sind mit Phase 79 in 0.79.0 zusammengefasst; Phase 78 verworfen). Der Reset-Tag bringt sie alle auf einmal; vorher vollständigen E2E-Lauf abwarten.
    - [ ] **Archiv der Live-Runde:** Aus Phase 69 prüfen, ob `archive` und `races` auf dem Server gelaufen sind (Vergleichswert vom 2026-12-11 bei Tick 5.200 liegt laut Backlog B vor). Beim Reset `end` ausführen, damit der Endstand archiviert wird. Gibt es den Wrapper `quadrant-reign-season` noch nicht, gilt der Hinweis aus Phase 69.
    - [ ] **Spielregeln, die am besten zum Start einer Season kommen** (danach nur mit Migration oder unfair mitten in der Runde), jeweils entscheiden: jetzt oder nächste Season. Backlog A „Schiffe über der Kapazität“ → Phase 77 (Verfall je Tick). Backlog B „Kapazität nach Schiffsgröße“, „Übrige schiffsbezogene Rassenboni“, „Terraner zu stark?“ (→ Phase 78 verworfen; Phase 79 gleicht die Spielerrassen an, die Terraner-KI bleibt stark) und „Lohnt sich Spionage?“ (nur messen, ändert erst bei Bedarf etwas). „Neuer Rohstoff und Spezialschiffe“ ist zu groß für diese Season.
    - [ ] **Beobachtungspunkte nach dem Start** aus den Phasen 72–74 bereithalten: Wachstum KI ↔ Menschen (`seasons.db`), Titanium-Kurs und Minenanteil, Kleinstangriffe. Monitor aus Phase 71: Bis 2026-12-11 gab es nur einen geplanten Lauf (10:46 UTC) und einen manuellen am 10.12., er läuft also weiter unzuverlässig. Vor dem Reset einen externen Uptime-Dienst einrichten oder das bewusst aufschieben.

@@ -1,6 +1,6 @@
 # Phase 76: Zufällige KI-Namen aus Präfix und Suffix
 
-> Übersicht: [plan.md](plan.md) · Stand: ✅ umgesetzt 2026-12-11 (Version 0.77.0 (ursprünglich 0.76.0, nie veröffentlicht)) (Wunsch des Users 2026-12-11, vor dem Start der neuen Runde)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ umgesetzt 2026-12-11 (Version 0.79.0 (ursprünglich 0.76.0, nie veröffentlicht)) (Wunsch des Users 2026-12-11, vor dem Start der neuen Runde)
 
 ## Ausgangslage
 - `AI_EMPIRE_NAMES` (`constants.ts`) hat genau 5 feste Namen je Rasse. Live läuft der Server mit `AI_PER_RACE=5` (laut Notiz vom 2026-12-09, nicht live geprüft): Jede Runde hat dieselben 50 KI-Namen in derselben Zuordnung.

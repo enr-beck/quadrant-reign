@@ -1,6 +1,6 @@
 # Phase 77: Verfall von Schiffen über der Kapazität
 
-> Übersicht: [plan.md](plan.md) · Stand: ✅ umgesetzt 2026-12-11 (Version 0.77.0; Backlog A „Schiffe über der Kapazität“, User 2026-12-11; Regeländerung vor dem Season-Start, Checkliste in `plan.md` Punkt 7)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ umgesetzt 2026-12-11 (Version 0.79.0; Backlog A „Schiffe über der Kapazität“, User 2026-12-11; Regeländerung vor dem Season-Start, Checkliste in `plan.md` Punkt 7)
 
 ## Ausgangslage
 Die Schiffskapazität (`getShipCapacity` in `modifiers.ts`: Grundkapazität je Quadrant + Docks, Forschung „Erweiterte Kapazität“/„Dockerweiterung“/„Trägerdocks“, Rassenbonus) wird nur beim Bauauftrag geprüft (`INSUFFICIENT_CAPACITY` in `actions.ts`). Danach kann die belegte Kapazität (`getUsedCapacity`: Heimatschiffe + Bauschleife + Flotten unterwegs) über der Kapazität liegen, ohne dass etwas passiert:

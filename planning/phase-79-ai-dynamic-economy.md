@@ -1,6 +1,6 @@
 # Phase 79: Dynamischer Gebäudemix der KI, Abriss und Schiffstausch
 
-> Übersicht: [plan.md](plan.md) · Stand: 🚧 in Arbeit (User, 2026-12-11; Folge der Messungen in [Phase 78](phase-78-terran-patrol-fighter.md))
+> Übersicht: [plan.md](plan.md) · Stand: ✅ abgeschlossen 2026-12-11, Version 0.79.0 (User, 2026-12-11; Folge der Messungen in [Phase 78](phase-78-terran-patrol-fighter.md))
 
 ## Ausgangslage
 Der Gebäudemix der KI ist je Rasse fest (`AiProfile.buildingMix` in `constants.ts`, meist 25 % Weltraumhäfen und 25 % Titanium-Minen) und richtet sich nicht nach dem Bedarf. Fehlt Titanium, kauft die KI nur auf dem Markt nach (`aiTrade`). Gebäude baut sie nie ab, Schiffe entlässt sie nie.
@@ -24,7 +24,7 @@ Folgen aus den Messungen in Phase 78:
 - **Abriss nur mit Hysterese:** z. B. erst ab 20 Prozentpunkten Abweichung über 50 Ticks; nie mehr als einen kleinen Teil je Tick. Abriss und Neubau kosten Geld und Bauzeit.
 - **Docks nie unter die belegte Kapazität abreißen** (sonst Verfall aus Phase 77).
 - **Schiffstausch:** nur wenn der Ersatz sofort bezahlbar ist, nur so viele Schiffe, wie der Ersatz an Kapazität braucht, und Angriff/Verteidigung fallen dabei nicht unter das Flottenziel.
-- **Version:** Minor 0.79.0 (KI-Verhalten auf dem Server ändert sich); Protokoll bleibt.
+- **Version:** Minor 0.79.0 (KI-Verhalten auf dem Server ändert sich); Protokoll bleibt. Die unveröffentlichte 0.77.0 (Phasen 72–77) geht darin auf (User, 2026-12-11).
 
 ## Arbeitspakete
 - [x] game-core `ai.ts`: Bedarfsplanung (geplante Ausgaben je Ressource), Zielanteil Minen/Weltraumhäfen, Einbindung in `aiBuild`; Konstanten (Grenzen, Glättung, Hysterese) in `constants.ts`
@@ -32,8 +32,8 @@ Folgen aus den Messungen in Phase 78:
 - [x] Schiffstausch (`DISMISS_SHIPS` + `BUILD_SHIPS`) mit den Bedingungen oben
 - [x] Unit-Tests: Mix folgt dem Bedarf (Credits-Schiff → mehr Häfen, Titanium-Schiff → mehr Minen), Forschung/Gebäude/Quadranten zählen mit, Grenzen und Glättung, kein Umbau bei kleiner Abweichung, Abriss bei anhaltender Schieflage, Docks nie unter Kapazität, Tausch nur mit bezahlbarem Ersatz und ohne Unterschreiten des Flottenziels, Determinismus
 - [x] Simulation (`npm run simulate -- --seeds 10 --ticks 1200 --players 10`): vorher/nachher je KI-Rasse und je Rasse der aktiven Spieler, Kampfbilanz, Verfall über der Kapazität (Phase 78 verworfen)
-- [ ] Doku: Abschnitt zur KI in `docs/gameplay*.md` bzw. Hilfe, falls dort beschrieben
-- [ ] Version 0.79.0, CHANGELOG, Neuigkeiten (`/release`)
+- [x] Doku: geprüft, `docs/gameplay*.md` und Hilfe beschreiben das Wirtschaftsverhalten der KI nicht, keine Änderung nötig
+- [x] Version 0.79.0, CHANGELOG, Neuigkeiten (`/release`)
 
 ## Statuslog
 - 2026-12-11: Phase angelegt (Idee des Users während Phase 78; Bedarf soll auch Gebäude- und Forschungskosten berücksichtigen).
@@ -67,6 +67,7 @@ Folgen aus den Messungen in Phase 78:
   - `simulateCli.ts`: Seeds parallel in `worker_threads` (`--jobs N`, Standard automatisch: je Seed einer, höchstens Kerne − 1; `--jobs 1` wie bisher). `runSimulateCommand` bleibt synchron für die Tests, die Kommandozeile nutzt `runSimulateCommandParallel`.
   - game-core `protection.ts`: Punkte-Cache je Imperium-Objekt (`WeakMap`). Ein Treffer gilt nur, wenn Quadranten, Gebäude, Schiffe und Flotten noch dieselben sind. Grund: Laut CPU-Profil gingen rund 45 % der Zeit in `getEmpireScore` über `validTargets` der KI. Das hilft auch den KI-Zügen auf dem Server.
   - Typecheck grün; Tests game-core 767 (neu `test/scoreCache.test.ts`), Server 206, Web 302 grün.
+- 2026-12-11: **Version 0.79.0** (User): Die unveröffentlichte 0.77.0 (Phasen 72–77, kein Tag seit `v0.71.1`) geht in 0.79.0 auf, wie zuvor 0.72.0–0.76.0 in 0.77.0. CHANGELOG-Abschnitt und Neuigkeit umbenannt und um Phase 79 ergänzt, Phasen 72–77 und `plan.md` verweisen auf 0.79.0. Doku geprüft: `docs/gameplay*.md` und die Hilfe beschreiben das Wirtschaftsverhalten der KI nicht. Nicht getaggt, nicht gepusht.
 
 ## Offene Punkte
 - Reihenfolge (User, 2026-12-11): Phase 79 vor Phase 78. Schritt 1 ist nur die dynamische Aufteilung Minen/Weltraumhäfen (reicht für die Entscheidung über Phase 78), danach Abriss und Schiffstausch.
