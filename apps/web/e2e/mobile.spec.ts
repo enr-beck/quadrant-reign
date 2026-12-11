@@ -381,6 +381,8 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await openTab(page, 'Werft & Flotte', 'tap');
       await page.getByRole('button', { name: 'Wozu Angriff und Verteidigung?' }).tap();
       await expect(page.getByRole('note')).toBeVisible();
+      await page.getByRole('button', { name: 'Warum zählt jedes Schiff gleich?' }).first().tap();
+      await expect(page.getByRole('note').filter({ hasText: 'egal wie groß' })).toBeVisible();
       await expectMobileLayout(page, width, 'Werft mit Info');
       await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-46-info-werft.png`);
     });

@@ -121,6 +121,9 @@ export const shipyard = {
   spyTitle: 'Spionageschiffe',
   capacity: (used: N, total: N) => `Kapazität ${used} / ${total}`,
   capacityLabel: 'Schiffskapazität',
+  capacityInfoLabel: 'Warum zählt jedes Schiff gleich?',
+  capacityInfo:
+    'Jedes Schiff belegt genau einen Platz, egal wie groß es ist. Das ist Absicht: Anfangs füllst du die Docks günstig mit kleinen Schiffen. Wird der Platz knapp, entlässt du kleine Schiffe (ein Teil der Kosten kommt zurück) und baust stattdessen große. So wächst deine Kampfkraft auch ohne neue Docks.',
   overCapacity: (excess: N, perTick: N, rate: string) =>
     `Deine Flotte liegt ${excess} Schiffe über der Kapazität. Jeden Tick verfallen ${rate} des Überschusses (jetzt ${perTick}) aus den Schiffen im Heimatsektor, bis sie wieder hineinpasst. Abhilfe: Docks bauen, Schiffe entlassen oder Kapazität erforschen.`,
   ship: 'Schiff',

@@ -65,7 +65,7 @@ export const help: Messages['help'] = {
       title: 'Ships & shipyard',
       body: (v: HelpValues) => [
         'Each race has four combat ships and one or two spy ships of its own. Combat ships have attack and defense, spy ships have spy attack and spy defense. Combat ships without attack only protect your home sector.',
-        'All ships use capacity, including those under construction and in fleets. Quadrants, docks and Extended Planetary Capacity add capacity.',
+        'All ships use capacity, including those under construction and in fleets. Quadrants, docks and Extended Planetary Capacity add capacity. Every ship takes one slot, however big: fill up cheaply with small ships early on and replace them with big ones later, when space runs short.',
         `If you are over capacity (e.g. after demolishing docks or losing quadrants), ${v.overCapacityDecay} of the excess is lost each tick, at least one ship. Only ships in your home sector are affected, proportionally by type; fleets and ships under construction count toward the excess but are not lost.`,
         '"Max" picks the largest number your resources and capacity allow.',
         `"Dismiss" gives up ships in your home sector after a confirmation. The capacity is freed at once, and you get back ${v.dismissRefund} of the base price in credits and titanium (without the construction hall discount). Ships in fleets or under construction cannot be dismissed.`,

@@ -13,6 +13,7 @@ export const news = {
       title: 'Kommandozentrale: dein Imperium zuerst',
       items: [
         changed('Die Übersicht deines Imperiums mit Ressourcen, Gebiet und Einrichtungen steht in der Kommandozentrale jetzt immer an erster Stelle, die Aufträge folgen danach.'),
+        changed('Werft: Ein ⓘ neben der Kapazität erklärt, warum jedes Schiff genau einen Platz belegt, egal wie groß: erst günstig mit kleinen Schiffen auffüllen, später durch große ersetzen.'),
       ],
     },
     '0.74.2': {

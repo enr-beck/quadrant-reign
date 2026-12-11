@@ -1469,6 +1469,8 @@ test('Zeitpunkte und Erklärungen: Ankunft bei Annexion und Angriff, Info-Knöpf
   await openTab(page, 'Werft & Flotte');
   await page.getByRole('button', { name: 'Wozu Angriff und Verteidigung?' }).click();
   await expect(page.getByRole('note')).toContainText('Flotten unterwegs verteidigen nicht');
+  await page.getByRole('button', { name: 'Warum zählt jedes Schiff gleich?' }).first().click();
+  await expect(page.getByRole('note').filter({ hasText: 'egal wie groß' })).toContainText('ohne neue Docks');
 });
 
 test('Neue Einrichtungen: Wirkung in Quadranten, Hilfe und Kampfbericht mit Untergrundhangars', async ({ page }) => {

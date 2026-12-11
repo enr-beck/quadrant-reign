@@ -122,6 +122,9 @@ export const shipyard: Messages['shipyard'] = {
   spyTitle: 'Spy ships',
   capacity: (used: N, total: N) => `Capacity ${used} / ${total}`,
   capacityLabel: 'Ship capacity',
+  capacityInfoLabel: 'Why does every ship count the same?',
+  capacityInfo:
+    'Every ship takes exactly one slot, however big it is. That is on purpose: early on you fill your docks cheaply with small ships. When space runs short, dismiss small ships (part of the cost comes back) and build big ones instead. That way your fighting power keeps growing without new docks.',
   overCapacity: (excess: N, perTick: N, rate: string) =>
     `Your fleet is ${excess} ships over capacity. Each tick, ${rate} of the excess (currently ${perTick}) is lost from the ships in your home sector until it fits again. Fix: build docks, dismiss ships or research capacity.`,
   ship: 'Ship',

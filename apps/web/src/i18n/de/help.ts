@@ -89,7 +89,7 @@ export const help = {
       title: 'Schiffe & Werft',
       body: (v: HelpValues) => [
         'Jede Rasse hat vier eigene Kampfschiffe und ein oder zwei Spionageschiffe. Kampfschiffe haben Angriff und Verteidigung, Spionageschiffe Spionageangriff und -verteidigung. Kampfschiffe ohne Angriff schützen nur deinen Heimatsektor.',
-        'Alle Schiffe belegen Kapazität, auch solche im Bau und in Flotten. Mehr Kapazität bringen Quadranten, Docks und Erweiterte Planetenkapazität.',
+        'Alle Schiffe belegen Kapazität, auch solche im Bau und in Flotten. Mehr Kapazität bringen Quadranten, Docks und Erweiterte Planetenkapazität. Jedes Schiff belegt einen Platz, egal wie groß: Fülle anfangs günstig mit kleinen Schiffen auf und ersetze sie später durch große, wenn der Platz knapp wird.',
         `Liegst du über der Kapazität (z. B. nach dem Abriss von Docks oder dem Verlust von Quadranten), verfallen jeden Tick ${v.overCapacityDecay} des Überschusses, mindestens ein Schiff. Betroffen sind nur Schiffe im Heimatsektor, anteilig je Typ; Flotten und Aufträge im Bau zählen zum Überschuss, verfallen aber nicht.`,
         '„Max“ wählt die größte Anzahl, die Ressourcen und Kapazität erlauben.',
         `„Entlassen“ gibt nach einer Rückfrage Schiffe im Heimatsektor auf. Die Kapazität wird sofort frei, und du bekommst ${v.dismissRefund} des Grundpreises in Credits und Titanium zurück (ohne Rabatt der Konstruktionshallen). Schiffe in Flotten und im Bau lassen sich nicht entlassen.`,

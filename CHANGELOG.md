@@ -10,6 +10,10 @@ Small client patch.
 
 ### Changed
 - Command center: the empire summary (resources, territory, facilities) is always the first panel; the missions panel follows it (before, missions came first). E2E checks the order; documentation screenshots regenerated.
+- Shipyard: an info button next to "Capacity x / y" (in both panels) explains that every ship takes one slot regardless of its size, on purpose: fill up cheaply with small ships, later dismiss them and build big ones. The help section "Ships & shipyard" says the same. Asked for by two players in the chat; E2E checks the button on desktop, Pixel 7 and iPhone 13.
+
+### Internal
+- E2E: `settings.spec.ts` starts its local games with the shared `startLocalGame` helper instead of its own copy.
 
 ## [0.74.2] - 2026-12-11
 

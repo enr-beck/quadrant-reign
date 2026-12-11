@@ -58,7 +58,8 @@ export function Shipyard({ game }: { game: GameApi }) {
   }));
   const capacityInfo = (
     <span className="capacity">
-      {t.capacity(fmt(used), fmt(capacity))} <Meter value={used} max={capacity} label={t.capacityLabel} />
+      {t.capacity(fmt(used), fmt(capacity))} <Meter value={used} max={capacity} label={t.capacityLabel} />{' '}
+      <InfoButton label={t.capacityInfoLabel}>{t.capacityInfo}</InfoButton>
     </span>
   );
 

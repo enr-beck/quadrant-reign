@@ -14,6 +14,7 @@ export const news: Messages['news'] = {
       title: 'Command center: your empire first',
       items: [
         changed('The overview of your empire with resources, territory and facilities now always comes first in the command center; missions follow it.'),
+        changed('Shipyard: an ⓘ next to the capacity explains why every ship takes exactly one slot, however big: fill up cheaply with small ships first, replace them with big ones later.'),
       ],
     },
     '0.74.2': {

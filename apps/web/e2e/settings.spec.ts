@@ -1,15 +1,10 @@
 import { expect, test } from './test';
 import type { Page } from '@playwright/test';
 import { loadSession, unprotectedSession } from './fixtures';
-import { openMenu, openTab, resetStorage } from './nav';
+import { openMenu, openTab, resetStorage, startLocalGame } from './nav';
 
 const stat = (page: Page, label: string) =>
   page.locator('.stat').filter({ has: page.locator('.label', { hasText: new RegExp('^' + label + '$') }) }).locator('.value');
-
-async function startLocal(page: Page, start = 'Spiel starten') {
-  await page.getByPlaceholder(/zufällig|random/).fill('7');
-  await page.getByRole('button', { name: start }).click();
-}
 
 test.describe('Browsersprache beim ersten Start', () => {
   test.use({ locale: 'en-US' });
@@ -25,7 +20,7 @@ test.describe('Browsersprache beim ersten Start', () => {
 test('Sprache umschalten: Texte und Zahlenformat wechseln sofort und bleiben nach Reload', async ({ page }) => {
   await resetStorage(page);
   await expect(page.getByLabel('Sprache')).toHaveValue('de');
-  await startLocal(page);
+  await startLocalGame(page, { reset: false });
   await expect(stat(page, 'Credits')).toHaveText('50.000');
   await expect(page.getByRole('button', { name: 'Kommandozentrale' })).toBeVisible();
 
@@ -104,7 +99,7 @@ test('Manifest folgt der Sprache, mit Shortcuts in die Reiter', async ({ page, r
 
 test('App installieren: eigener Knopf, sobald der Browser es anbietet', async ({ page }) => {
   await resetStorage(page);
-  await startLocal(page);
+  await startLocalGame(page, { reset: false });
   await openMenu(page);
   await openTab(page, 'Einstellungen');
   const app = page.locator('.install-panel');
