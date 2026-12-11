@@ -16,6 +16,9 @@
 ## Git & Sitzungsbeginn
 - **Der Git-Status im Sitzungskontext ist ein Schnappschuss** und kann veraltet sein (z. B. eine Phase scheint uncommittet, ist aber längst gepusht). Vor Aussagen über offene Änderungen `git status -sb` und `git log --oneline -3 origin/master` frisch abfragen.
 
+- **`gh run list --commit` braucht den vollen Hash** (2026-12-11): Mit dem kurzen Hash (`1be4f42`) kommt eine leere Liste ohne Fehler zurück; eine Warteschleife ruft dann `gh run view` ohne ID auf und bekommt nur die Hilfeseite. Immer `--commit "$(git rev-parse <kurz>)"` verwenden und vor dem Warten prüfen, dass die Run-ID nicht leer ist.
+- **Parallele Sitzungen teilen das Arbeitsverzeichnis** (2026-12-11): nie `git add -A`, nur die eigenen Dateien namentlich stagen (fremde Änderungen landeten sonst in a74b833).
+
 ## Live-Server
 - **Neue Befehle in `deploy/setup-server.sh` kommen nicht per Deployment auf den Server:** Das Skript läuft nur einmal von Hand als root; `deploy.sh` läuft als `deploy` und kann nichts nach `/usr/local/bin` schreiben. So fehlte `quadrant-reign-season` (seit Phase 69 im Skript) bis 2026-12-11 auf dem Server. Umgehung: nach einer Änderung am Skript den betroffenen Abschnitt als root auf dem Server einspielen (oder das ganze Skript erneut ausführen); bis dahin geht `sudo -u quadrant sh -c 'set -a; . /etc/quadrant-reign/env; set +a; cd /opt/quadrant-reign/current/apps/server && node --import tsx src/seasonCli.ts …'`. `deploy.sh` warnt seit 2026-12-11 im Actions-Log, wenn ein solcher Befehl fehlt.
 
