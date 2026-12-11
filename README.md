@@ -165,6 +165,8 @@ npm run season -- end              # end the round: server must be stopped; arch
 
 After `end`, the next server start creates a new game. Accounts, chat, attack log and feedback stay. On the VPS the same commands run as `quadrant-reign-season <command>` (installed by `deploy/setup-server.sh`).
 
+Admins see the same data in the web client under **Admin → Seasons**: the current game (tick, samples, last snapshot) with an **Archive snapshot** button, the list of archived seasons, and per season the ranking, the race summary and the points/rank history of the top 10 empires. For the current game, ranking and race summary come from the live game state. Ending a season stays on the command line.
+
 #### Backups
 
 The server backs up on start and then every `BACKUP_INTERVAL_MINUTES`. Each backup is a folder in `BACKUP_DIR` named after the time (UTC) and tick, e.g. `2026-12-06T04-30-00Z-tick1234`. It contains:

@@ -19,6 +19,8 @@ export interface LineChartProps {
   /** Werte je Tick, ältester zuerst; der letzte gehört zu `lastTick` */
   values: readonly number[];
   lastTick: number;
+  /** Tick je Wert (aufsteigend), wenn die Werte nicht zu aufeinanderfolgenden Ticks gehören (z. B. Messpunkte im Season-Archiv) */
+  sampleTicks?: readonly number[];
   /** Formatiert Achsenwerte, Beschriftungen, Tooltip und Tabelle */
   format: (v: number) => string;
   caption: string;
@@ -37,7 +39,7 @@ export interface LineChartProps {
 }
 
 /** Liniendiagramm über Ticks mit Fadenkreuz, Tooltip, zugänglicher Zusammenfassung und Tabellenansicht. */
-export function LineChart({ values, lastTick, format, caption, summary, valueHeader, unit, reference, invert = false, scale, className }: LineChartProps) {
+export function LineChart({ values, lastTick, sampleTicks, format, caption, summary, valueHeader, unit, reference, invert = false, scale, className }: LineChartProps) {
   const { m, fmt } = useI18n();
   const t = m.chart;
   const [box, width] = useElementWidth<HTMLDivElement>(DEFAULT_WIDTH);
@@ -46,7 +48,9 @@ export function LineChart({ values, lastTick, format, caption, summary, valueHea
   const [tableOpen, setTableOpen] = useState(false);
 
   const n = values.length;
-  const firstTick = lastTick - (n - 1);
+  const tickAt = (i: number) => (sampleTicks ? sampleTicks[i]! : lastTick - (n - 1) + i);
+  const firstTick = tickAt(0);
+  const span = tickAt(n - 1) - firstTick;
   const { min, max, ticks } = niceScale(reference ? [...values, reference.value] : values, scale);
   const last = values[n - 1]!;
   const labelWidth = (s: string) => s.length * CHAR_WIDTH + LABEL_GAP;
@@ -54,7 +58,7 @@ export function LineChart({ values, lastTick, format, caption, summary, valueHea
   const padRight = Math.max(MIN_PAD_RIGHT, labelWidth(format(last)));
   const plotW = width - padLeft - padRight;
   const plotH = HEIGHT - PAD_TOP - PAD_BOTTOM;
-  const x = (i: number) => padLeft + (n > 1 ? (i / (n - 1)) * plotW : plotW);
+  const x = (i: number) => padLeft + (n > 1 ? (sampleTicks && span > 0 ? (tickAt(i) - firstTick) / span : i / (n - 1)) * plotW : plotW);
   const y = (v: number) => {
     const share = (v - min) / (max - min);
     return PAD_TOP + (invert ? share : 1 - share) * plotH;
@@ -64,7 +68,14 @@ export function LineChart({ values, lastTick, format, caption, summary, valueHea
   const onPointer = (ev: PointerEvent<SVGSVGElement>) => {
     const rect = ev.currentTarget.getBoundingClientRect();
     const px = ((ev.clientX - rect.left) / rect.width) * width;
-    const i = n > 1 ? Math.round(((px - padLeft) / plotW) * (n - 1)) : 0;
+    const share = (px - padLeft) / plotW;
+    let i = n > 1 ? Math.round(share * (n - 1)) : 0;
+    if (sampleTicks && n > 1 && span > 0) {
+      // nächster Messpunkt zum Tick unter dem Zeiger
+      const target = firstTick + share * span;
+      i = 0;
+      for (let k = 1; k < n; k++) if (Math.abs(tickAt(k) - target) < Math.abs(tickAt(i) - target)) i = k;
+    }
     setHover(Math.min(n - 1, Math.max(0, i)));
   };
 
@@ -104,7 +115,7 @@ export function LineChart({ values, lastTick, format, caption, summary, valueHea
             </text>
             {n > 1 && (
               <text x={x(n - 1)} y={HEIGHT - 6} textAnchor="end">
-                {t.tick(fmt(lastTick))}
+                {t.tick(fmt(tickAt(n - 1)))}
               </text>
             )}
           </g>
@@ -128,7 +139,7 @@ export function LineChart({ values, lastTick, format, caption, summary, valueHea
             role="status"
             style={{ left: `${Math.max(0, Math.min(x(hover), width - TOOLTIP_WIDTH))}px`, top: `${PAD_TOP}px` }}
           >
-            <strong>{t.tick(fmt(firstTick + hover))}</strong> {format(values[hover]!)}
+            <strong>{t.tick(fmt(tickAt(hover)))}</strong> {format(values[hover]!)}
             {unit ? ` ${unit}` : ''}
           </div>
         )}
@@ -146,7 +157,7 @@ export function LineChart({ values, lastTick, format, caption, summary, valueHea
           <tbody>
             {tableOpen &&
               values
-              .map((v, i) => ({ v, tick: firstTick + i }))
+              .map((v, i) => ({ v, tick: tickAt(i) }))
               .reverse()
               .map(({ v, tick }) => (
                 <tr key={tick}>

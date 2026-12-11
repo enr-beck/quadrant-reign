@@ -33,7 +33,7 @@ argument-hint: "<status|logs|backup|restore|accounts|feedback|config> [...]"
 - Konfiguration ändern (z. B. `TICK_SECONDS`, `AI_PER_RACE`, `ADMIN_ACCOUNTS`): Zeile per `sed -i` ändern, vorher/nachher zeigen, Neustart. Bei dauerhaften Änderungen die Memory-Notiz `hetzner-game-server` aktualisieren.
 - Backup jetzt: `sudo -u quadrant quadrant-reign-backup`
 - **Restore** (überschreibt Spielstand): `sudo -u quadrant quadrant-reign-backup restore <name|latest> [--game-only]` – vorher Liste zeigen und Satz bestätigen lassen; der aktuelle Stand wird automatisch als `…-before-restore` gesichert.
-- Season-Zwischenstand: `sudo -u quadrant quadrant-reign-season archive` (bei laufendem Server möglich).
+- Season-Zwischenstand: `sudo -u quadrant quadrant-reign-season archive` (bei laufendem Server möglich) oder im Web unter Admin → Seasons („Zwischenstand archivieren“, ab 0.70.0); dort auch Rangliste, Rassen-Auswertung und Verlauf ohne SSH.
 - **Season beenden / Reset** (neue Partie): Ankündigung an die Spieler, `systemctl stop quadrant-reign`, `sudo -u quadrant quadrant-reign-backup`, `sudo -u quadrant quadrant-reign-season end` (archiviert und legt `game.json` beiseite), `systemctl start quadrant-reign`, `/health` und Log prüfen („Neue Partie angelegt“). Konten, Chat, Protokoll und Feedback bleiben.
 - Passwort zurücksetzen / Admin setzen: `accountsCli` mit entsprechendem Befehl; temporäres Passwort nur dem User zeigen.
 - Feedback als gelesen markieren: `feedbackCli.ts read <ID|all>`.

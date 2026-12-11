@@ -4,9 +4,18 @@
  * Der volle Spielstand liegt nur als rohe JSON-Datei neben der Datenbank (siehe seasonCli.ts).
  */
 import { mkdirSync } from 'node:fs';
-import { dirname } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { getEmpireScoreParts, getEmpireSamples, getRanking, toPublicEmpire, type EmpireId, type EmpireSample, type PublicEmpire } from '@quadrant-reign/game-core';
+import {
+  getEmpireScoreParts,
+  getEmpireSamples,
+  getRanking,
+  toPublicEmpire,
+  type EmpireId,
+  type EmpireSample,
+  type PublicEmpire,
+  type SeasonRaceSummary,
+} from '@quadrant-reign/game-core';
 import type { RoomSnapshot } from './room';
 
 const SCHEMA_VERSION = 1;
@@ -44,20 +53,46 @@ export interface Standing {
   stats: Record<string, number>;
 }
 
-export interface RaceSummary {
-  race: string;
-  isAI: boolean;
-  count: number;
-  avgRank: number;
-  bestRank: number;
-  avgPoints: number;
-  avgQuadrantPoints: number;
-  avgBuildingPoints: number;
-  avgShipPoints: number;
-  attacksWon: number;
-  attacksLost: number;
-  defensesWon: number;
-  defensesLost: number;
+export type RaceSummary = SeasonRaceSummary;
+
+/** Ordner der rohen Spielstände archivierter Seasons: `seasons/` neben SEASONS_FILE. */
+export function rawDirFor(config: { seasonsFile: string }): string {
+  return join(dirname(resolve(config.seasonsFile)), 'seasons');
+}
+
+/** Rassen-Auswertung einer Rangliste: je Rasse, KI und Menschen getrennt, Menschen zuerst, dann nach Ø Platz. */
+export function summarizeRaces(standings: readonly Standing[]): RaceSummary[] {
+  const groups = new Map<string, Standing[]>();
+  for (const s of standings) {
+    const key = `${s.race}|${s.isAI ? 1 : 0}`;
+    groups.set(key, [...(groups.get(key) ?? []), s]);
+  }
+  const avg = (list: Standing[], pick: (s: Standing) => number) => Math.round((list.reduce((sum, s) => sum + pick(s), 0) / list.length) * 10) / 10;
+  const total = (list: Standing[], stat: string) => list.reduce((sum, s) => sum + (s.stats[stat] ?? 0), 0);
+  return [...groups.values()]
+    .map((list) => ({
+      race: list[0]!.race,
+      isAI: list[0]!.isAI,
+      count: list.length,
+      avgRank: avg(list, (s) => s.rank),
+      bestRank: Math.min(...list.map((s) => s.rank)),
+      avgPoints: avg(list, (s) => s.points),
+      avgQuadrantPoints: avg(list, (s) => s.quadrantPoints),
+      avgBuildingPoints: avg(list, (s) => s.buildingPoints),
+      avgShipPoints: avg(list, (s) => s.shipPoints),
+      attacksWon: total(list, 'attacksWon'),
+      attacksLost: total(list, 'attacksLost'),
+      defensesWon: total(list, 'defensesWon'),
+      defensesLost: total(list, 'defensesLost'),
+    }))
+    .sort((a, b) => Number(a.isAI) - Number(b.isAI) || a.avgRank - b.avgRank || a.race.localeCompare(b.race));
+}
+
+/** Messpunkte ausdünnen: höchstens `max` Werte in gleichem Abstand, der neueste bleibt immer. */
+export function thinSamples<T>(list: readonly T[], max: number): T[] {
+  if (list.length <= max) return [...list];
+  const step = Math.ceil(list.length / Math.max(1, max));
+  return list.filter((_, index) => (list.length - 1 - index) % step === 0);
 }
 
 export interface ArchiveInput {
@@ -317,30 +352,24 @@ export class SeasonStore {
 
   /** Rassen-Auswertung einer archivierten Partie: je Rasse, KI und Menschen getrennt, nach Ø Platz sortiert. */
   raceSummary(matchId: string): RaceSummary[] {
-    const groups = new Map<string, Standing[]>();
-    for (const s of this.standings(matchId)) {
-      const key = `${s.race}|${s.isAI ? 1 : 0}`;
-      groups.set(key, [...(groups.get(key) ?? []), s]);
+    return summarizeRaces(this.standings(matchId));
+  }
+
+  /** Tick des neuesten Messpunkts einer Partie; null ohne Messpunkt. */
+  lastSampleTick(matchId: string): number | null {
+    const row = this.db.prepare('SELECT MAX(tick) AS t FROM samples WHERE match_id = ?').get(matchId) as { t: number | null };
+    return row.t === null ? null : Number(row.t);
+  }
+
+  /** Verlauf (Tick, Punkte, Platz) der genannten Imperien, älteste zuerst, je Imperium auf höchstens `maxPoints` ausgedünnt. */
+  series(matchId: string, empireIds: readonly EmpireId[], maxPoints: number): Map<EmpireId, { tick: number; points: number; rank: number }[]> {
+    const result = new Map<EmpireId, { tick: number; points: number; rank: number }[]>();
+    const select = this.db.prepare('SELECT tick, points, rank FROM samples WHERE match_id = ? AND empire_id = ? ORDER BY tick');
+    for (const id of empireIds) {
+      const rows = (select.all(matchId, id) as { tick: number; points: number; rank: number }[]).map((r) => ({ tick: Number(r.tick), points: Number(r.points), rank: Number(r.rank) }));
+      result.set(id, thinSamples(rows, maxPoints));
     }
-    const avg = (list: Standing[], pick: (s: Standing) => number) => Math.round((list.reduce((sum, s) => sum + pick(s), 0) / list.length) * 10) / 10;
-    const total = (list: Standing[], stat: string) => list.reduce((sum, s) => sum + (s.stats[stat] ?? 0), 0);
-    return [...groups.values()]
-      .map((list) => ({
-        race: list[0]!.race,
-        isAI: list[0]!.isAI,
-        count: list.length,
-        avgRank: avg(list, (s) => s.rank),
-        bestRank: Math.min(...list.map((s) => s.rank)),
-        avgPoints: avg(list, (s) => s.points),
-        avgQuadrantPoints: avg(list, (s) => s.quadrantPoints),
-        avgBuildingPoints: avg(list, (s) => s.buildingPoints),
-        avgShipPoints: avg(list, (s) => s.shipPoints),
-        attacksWon: total(list, 'attacksWon'),
-        attacksLost: total(list, 'attacksLost'),
-        defensesWon: total(list, 'defensesWon'),
-        defensesLost: total(list, 'defensesLost'),
-      }))
-      .sort((a, b) => Number(a.isAI) - Number(b.isAI) || a.avgRank - b.avgRank || a.race.localeCompare(b.race));
+    return result;
   }
 
   close(): void {

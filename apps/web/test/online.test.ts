@@ -321,6 +321,20 @@ describe('onlineReducer – Admin', () => {
     expect(run([connect, welcome, page]).adminHostile).toBeNull();
   });
 
+  it('Antworten der Season-Ansicht: nur für Admins, beim Verlust des Rechts verworfen (Phase 70)', () => {
+    const current = { matchId: 'm', tick: 1, tickSeconds: 60, version: 'x', empires: 2, humans: 1, samples: 0, lastSampleTick: null, archivedAt: null };
+    const overview = msg({ type: 'ADMIN_SEASONS', requestId: 1, available: true, current, seasons: [] });
+    const detail = msg({ type: 'ADMIN_SEASON', requestId: 2, matchId: 'm', live: true, season: null, standings: [], races: [], series: [] });
+    const archived = msg({ type: 'ADMIN_SEASON_ARCHIVED', requestId: 3, season: null });
+    let s = run([connect, adminWelcome, overview, detail, archived]);
+    expect(s.adminSeasons).toEqual({ requestId: 1, available: true, current, seasons: [] });
+    expect(s.adminSeason).toEqual({ requestId: 2, matchId: 'm', live: true, season: null, standings: [], races: [], series: [] });
+    expect(s.adminSeasonArchived).toEqual({ requestId: 3, season: null });
+    s = onlineReducer(s, welcome);
+    expect(s).toMatchObject({ adminSeasons: null, adminSeason: null, adminSeasonArchived: null });
+    expect(run([connect, welcome, overview, detail, archived])).toMatchObject({ adminSeasons: null, adminSeason: null, adminSeasonArchived: null });
+  });
+
   it('Seite aus dem Berichtsarchiv: für alle Spieler, beim neuen Beitritt verworfen (Phase 66)', () => {
     const page = msg({ type: 'REPORTS_PAGE', requestId: 4, events: [], hasMore: false, available: true });
     let s = run([connect, welcome, page]);

@@ -30,6 +30,7 @@ import type { BackupStatus } from './backup';
 import type { FeedbackStore } from './feedback';
 import type { HostilityStore } from './hostility';
 import type { GameRoom } from './room';
+import { archiveCurrent, currentSeason, seasonDetail, toSeasonSummary, type SeasonAdminOptions } from './seasonAdmin';
 import {
   clientIp,
   ConnectionCounter,
@@ -100,6 +101,8 @@ export interface GameServerOptions {
   feedback?: FeedbackStore;
   /** Protokoll der Angriffe und Spionage; ohne Angabe bleibt die Abfrage leer */
   hostility?: HostilityStore;
+  /** Season-Archiv für die Admin-Ansicht (Phase 70); ohne Angabe meldet die Übersicht `available: false` */
+  seasons?: SeasonAdminOptions;
   /** Konten (Benutzernamen) mit Admin-Rechten; ohne Angabe keine */
   adminAccounts?: Iterable<string>;
   /** Wird nach jeder Änderung am Spielstand aufgerufen (Speichern) */
@@ -749,6 +752,53 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     send(socket, { type: 'ADMIN_HOSTILE_LOG', requestId: msg.requestId, ...page });
   }
 
+  /** Season-Übersicht für Admins (Phase 70): laufende Partie und archivierte Seasons. */
+  function handleSeasonsQuery(socket: WebSocket, conn: Connection, msg: Extract<ClientMessage, { type: 'ADMIN_SEASONS_QUERY' }>): void {
+    if (conn.empireId === null) return sendError(socket, 'NOT_JOINED');
+    if (!isAdmin(conn)) return sendError(socket, 'NOT_ADMIN');
+    const store = options.seasons?.store ?? null;
+    const tickSeconds = tickIntervalMs / 1000;
+    const version = options.version ?? 'unknown';
+    try {
+      const seasons = store ? store.list().map(toSeasonSummary) : [];
+      send(socket, { type: 'ADMIN_SEASONS', requestId: msg.requestId, available: store !== null, current: currentSeason(room.snapshot(), room.matchId, store, tickSeconds, version), seasons });
+    } catch (error) {
+      log(`Fehler beim Lesen des Season-Archivs: ${String(error)}`);
+      send(socket, { type: 'ADMIN_SEASONS', requestId: msg.requestId, available: false, current: currentSeason(room.snapshot(), room.matchId, null, tickSeconds, version), seasons: [] });
+    }
+  }
+
+  /** Details einer Season für Admins (Phase 70); die laufende Partie aus dem Spielstand im Speicher. */
+  function handleSeasonQuery(socket: WebSocket, conn: Connection, msg: Extract<ClientMessage, { type: 'ADMIN_SEASON_QUERY' }>): void {
+    if (conn.empireId === null) return sendError(socket, 'NOT_JOINED');
+    if (!isAdmin(conn)) return sendError(socket, 'NOT_ADMIN');
+    let detail;
+    try {
+      detail = seasonDetail(room.snapshot(), room.matchId, options.seasons?.store ?? null, msg.matchId);
+    } catch (error) {
+      log(`Fehler beim Lesen des Season-Archivs: ${String(error)}`);
+      detail = seasonDetail(room.snapshot(), room.matchId, null, msg.matchId);
+    }
+    send(socket, { type: 'ADMIN_SEASON', requestId: msg.requestId, matchId: msg.matchId, ...detail });
+  }
+
+  /** Zwischenstand der laufenden Partie archivieren (Phase 70); `season: null` ohne Archiv oder bei einem Fehler. */
+  function handleSeasonArchive(socket: WebSocket, conn: Connection, msg: Extract<ClientMessage, { type: 'ADMIN_SEASON_ARCHIVE' }>): void {
+    if (conn.empireId === null) return sendError(socket, 'NOT_JOINED');
+    if (!isAdmin(conn)) return sendError(socket, 'NOT_ADMIN');
+    const seasons = options.seasons;
+    let season = null;
+    if (seasons) {
+      try {
+        season = archiveCurrent(seasons, room.snapshot(), room.matchId, now(), tickIntervalMs / 1000, options.version ?? 'unknown');
+        log(`Season-Zwischenstand archiviert von ${conn.account?.username ?? conn.empireId}: ${room.matchId} (Tick ${season.tick}, ${season.empires} Imperien)`);
+      } catch (error) {
+        log(`FEHLER beim Archivieren des Season-Zwischenstands: ${String(error)}`);
+      }
+    }
+    send(socket, { type: 'ADMIN_SEASON_ARCHIVED', requestId: msg.requestId, season });
+  }
+
   /** Eigenes Berichtsarchiv (Phase 66): nur Berichte des eigenen Imperiums, seitenweise. */
   function handleReportsQuery(socket: WebSocket, conn: Connection, msg: Extract<ClientMessage, { type: 'REPORTS_QUERY' }>): void {
     if (conn.empireId === null) return sendError(socket, 'NOT_JOINED');
@@ -845,6 +895,9 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
       else if (msg.type === 'ADMIN_FEEDBACK_READ') handleFeedbackRead(socket, conn, msg);
       else if (msg.type === 'ADMIN_HOSTILE_QUERY') handleHostileQuery(socket, conn, msg);
       else if (msg.type === 'ADMIN_EMPIRE_QUERY') handleEmpireQuery(socket, conn, msg);
+      else if (msg.type === 'ADMIN_SEASONS_QUERY') handleSeasonsQuery(socket, conn, msg);
+      else if (msg.type === 'ADMIN_SEASON_QUERY') handleSeasonQuery(socket, conn, msg);
+      else if (msg.type === 'ADMIN_SEASON_ARCHIVE') handleSeasonArchive(socket, conn, msg);
       else if (msg.type === 'REPORTS_QUERY') handleReportsQuery(socket, conn, msg);
       else handleAction(socket, conn, msg);
     });

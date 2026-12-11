@@ -9,11 +9,11 @@
  * Dateien kommen aus DATA_FILE, SEASONS_FILE, TICK_SECONDS und SEASON_SAMPLE_TICKS, wie beim Server.
  */
 import { copyFileSync, mkdirSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { readConfig, type ServerConfig } from './config';
 import { acquireLock, describeHolder, lockFileFor, processAlive } from './lock';
-import { SeasonStore, type RaceSummary } from './seasons';
+import { rawDirFor, SeasonStore, type RaceSummary } from './seasons';
 import { loadSnapshot, setAsideSnapshot } from './storage';
 import { serverVersion } from './version';
 
@@ -30,10 +30,7 @@ export interface SeasonDeps {
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
-/** Ordner der rohen Spielstände archivierter Seasons: `seasons/` neben SEASONS_FILE. */
-export function rawDirFor(config: Pick<ServerConfig, 'seasonsFile'>): string {
-  return join(dirname(resolve(config.seasonsFile)), 'seasons');
-}
+export { rawDirFor };
 
 function archive(store: SeasonStore, config: SeasonConfig, now: number, ended: boolean, out: (line: string) => void, err: (line: string) => void, deps: SeasonDeps): boolean {
   const dataFile = resolve(config.dataFile);

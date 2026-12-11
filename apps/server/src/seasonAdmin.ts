@@ -1,0 +1,111 @@
+/**
+ * Season-Ansicht der Admins im Web (Phase 70): Übersicht der laufenden Partie und des Archivs, Details einer Season
+ * und Zwischenstand archivieren aus dem Spielstand im Speicher. Das Archiv selbst liegt in seasons.ts.
+ */
+import { mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+import type { CurrentSeason, SeasonSeries, SeasonStanding, SeasonSummary } from '@quadrant-reign/game-core';
+import type { RoomSnapshot } from './room';
+import { standingsFrom, summarizeRaces, type SeasonInfo, type SeasonStore, type Standing } from './seasons';
+import { saveSnapshot } from './storage';
+
+/** Verlauf nur für so viele Imperien von der Spitze der Rangliste (Betriebsgrenze der Antwortgröße). */
+export const SEASON_SERIES_TOP = 10;
+/** Höchstens so viele Messpunkte je Imperium im Verlauf (Betriebsgrenze der Antwortgröße). */
+export const SEASON_SERIES_MAX_POINTS = 200;
+
+/** Was der Server für die Season-Ansicht braucht; ohne Archiv-Datenbank bleibt die Ansicht leer. */
+export interface SeasonAdminOptions {
+  store: SeasonStore;
+  /** Ordner der rohen Spielstände (rawDirFor) */
+  rawDir: string;
+  /** Messpunkte alle so viele Ticks (SEASON_SAMPLE_TICKS) */
+  sampleEvery: number;
+}
+
+export function toSeasonSummary(info: SeasonInfo): SeasonSummary {
+  return {
+    matchId: info.matchId,
+    tick: info.tick,
+    endedAt: info.endedAt,
+    archivedAt: info.archivedAt,
+    tickSeconds: info.tickSeconds,
+    version: info.version,
+    empires: info.empires,
+    humans: info.humans,
+  };
+}
+
+function toSeasonStanding(s: Standing): SeasonStanding {
+  return {
+    rank: s.rank,
+    points: s.points,
+    empireId: s.empireId,
+    name: s.name,
+    race: s.race,
+    isAI: s.isAI,
+    quadrants: s.quadrants,
+    quadrantPoints: s.quadrantPoints,
+    buildingPoints: s.buildingPoints,
+    shipPoints: s.shipPoints,
+    researchLevels: s.researchLevels,
+  };
+}
+
+/** Laufende Partie für die Übersicht. */
+export function currentSeason(snapshot: RoomSnapshot, matchId: string, store: SeasonStore | null, tickSeconds: number, version: string): CurrentSeason {
+  const empires = Object.values(snapshot.state.empires);
+  return {
+    matchId,
+    tick: snapshot.state.tick,
+    tickSeconds,
+    version,
+    empires: empires.length,
+    humans: empires.filter((e) => !e.isAI).length,
+    samples: store ? store.sampleCount(matchId) : 0,
+    lastSampleTick: store ? store.lastSampleTick(matchId) : null,
+    archivedAt: store?.get(matchId)?.archivedAt ?? null,
+  };
+}
+
+export interface SeasonDetail {
+  live: boolean;
+  season: SeasonSummary | null;
+  standings: SeasonStanding[];
+  races: ReturnType<typeof summarizeRaces>;
+  series: SeasonSeries[];
+}
+
+/**
+ * Details einer Season. Die laufende Partie kommt aus dem Spielstand im Speicher (aktuelle Rangliste), eine
+ * archivierte aus der Datenbank. Der Verlauf umfasst die besten SEASON_SERIES_TOP Imperien.
+ */
+export function seasonDetail(snapshot: RoomSnapshot, currentMatchId: string, store: SeasonStore | null, matchId: string): SeasonDetail {
+  const live = matchId === currentMatchId;
+  const info = store?.get(matchId) ?? null;
+  let standings: Standing[] = [];
+  if (live) standings = standingsFrom(snapshot);
+  else if (store && info) standings = store.standings(matchId);
+  const top = standings.slice(0, SEASON_SERIES_TOP);
+  const samples = store && top.length > 0 ? store.series(matchId, top.map((s) => s.empireId), SEASON_SERIES_MAX_POINTS) : new Map<string, never[]>();
+  return {
+    live,
+    season: info ? toSeasonSummary(info) : null,
+    standings: standings.map(toSeasonStanding),
+    races: summarizeRaces(standings),
+    series: top.map((s) => ({ empireId: s.empireId, name: s.name, samples: samples.get(s.empireId) ?? [] })),
+  };
+}
+
+/**
+ * Zwischenstand der laufenden Partie archivieren (wie `npm run season -- archive`, aber aus dem Spielstand im Speicher):
+ * Rangliste ersetzen, fehlende Messpunkte ergänzen, rohen Spielstand nach `<rawDir>/<matchId>.json` schreiben.
+ * Ein früherer Abschluss derselben Partie bleibt bestehen.
+ */
+export function archiveCurrent(options: SeasonAdminOptions, snapshot: RoomSnapshot, matchId: string, now: number, tickSeconds: number, version: string): SeasonSummary {
+  mkdirSync(options.rawDir, { recursive: true });
+  const rawFile = join(options.rawDir, `${matchId}.json`);
+  saveSnapshot(rawFile, snapshot);
+  options.store.archive({ snapshot, matchId, now, ended: false, tickSeconds, version, rawFile }, Math.max(1, options.sampleEvery));
+  return toSeasonSummary(options.store.get(matchId)!);
+}

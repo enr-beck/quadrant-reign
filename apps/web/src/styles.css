@@ -409,6 +409,7 @@ mark { background: var(--highlight-row); color: var(--accent-strong); border-rad
 .admin-preview { color: var(--dim); font-size: 0.8rem; }
 .admin-log-fields { list-style: none; margin: 0; padding: 0; }
 /* Protokoll der Angriffe und Spionage: Filter nebeneinander, auf schmalen Bildschirmen untereinander */
+table.kv.season-current { margin-bottom: 0.8rem; }
 .hostile-filters { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 0 1rem; }
 .hostile-filters .field { margin-bottom: 0.4rem; }
 .hostile-filters select { width: 100%; }

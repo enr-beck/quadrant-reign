@@ -185,6 +185,10 @@ export interface OnlineState {
   adminHostile: HostilePage | null;
   /** letzte Antwort auf eine Abfrage der Details eines Imperiums (nur für Admins) */
   adminEmpire: AdminEmpireDetail | null;
+  /** letzte Antworten der Season-Ansicht (nur für Admins, Phase 70) */
+  adminSeasons: AdminSeasons | null;
+  adminSeason: AdminSeasonDetail | null;
+  adminSeasonArchived: AdminSeasonArchived | null;
   /** letzte Seiten aus dem eigenen Berichtsarchiv (Phase 66), älteste zuerst, höchstens REPORT_PAGES_KEPT */
   reportsPages: ReportsPage[];
 }
@@ -200,6 +204,13 @@ export interface ReportsPage {
   /** false: Der Server führt kein Archiv */
   available: boolean;
 }
+
+/** Season-Übersicht für Admins (Antwort auf ADMIN_SEASONS_QUERY, Phase 70). */
+export type AdminSeasons = Omit<Extract<ServerMessage, { type: 'ADMIN_SEASONS' }>, 'type'>;
+/** Details einer Season für Admins (Antwort auf ADMIN_SEASON_QUERY, Phase 70). */
+export type AdminSeasonDetail = Omit<Extract<ServerMessage, { type: 'ADMIN_SEASON' }>, 'type'>;
+/** Ergebnis von „Zwischenstand archivieren“ (Antwort auf ADMIN_SEASON_ARCHIVE, Phase 70). */
+export type AdminSeasonArchived = Omit<Extract<ServerMessage, { type: 'ADMIN_SEASON_ARCHIVED' }>, 'type'>;
 
 /** Alle Details eines Imperiums für die Admin-Ansicht (Antwort auf ADMIN_EMPIRE_QUERY). */
 export interface AdminEmpireDetail {
@@ -272,6 +283,9 @@ export const INITIAL_ONLINE_STATE: OnlineState = {
   feedbackResult: null,
   adminHostile: null,
   adminEmpire: null,
+  adminSeasons: null,
+  adminSeason: null,
+  adminSeasonArchived: null,
   reportsPages: [],
 };
 
@@ -340,6 +354,9 @@ export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineSta
             adminFeedbackUnread: msg.admin ? state.adminFeedbackUnread : 0,
             adminHostile: msg.admin ? state.adminHostile : null,
             adminEmpire: msg.admin ? state.adminEmpire : null,
+            adminSeasons: msg.admin ? state.adminSeasons : null,
+            adminSeason: msg.admin ? state.adminSeason : null,
+            adminSeasonArchived: msg.admin ? state.adminSeasonArchived : null,
             reportsPages: [],
             adminChatReports: msg.admin ? state.adminChatReports : [],
             adminChatReportsOpen: msg.admin ? state.adminChatReportsOpen : 0,
@@ -393,6 +410,16 @@ export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineSta
           };
         case 'ADMIN_EMPIRE_DETAIL':
           return state.admin ? { ...state, adminEmpire: { requestId: msg.requestId, tick: msg.tick, empire: msg.empire, chat: msg.chat } } : state;
+        case 'ADMIN_SEASONS': {
+          const { type: _type, ...seasons } = msg;
+          return state.admin ? { ...state, adminSeasons: seasons } : state;
+        }
+        case 'ADMIN_SEASON': {
+          const { type: _type, ...season } = msg;
+          return state.admin ? { ...state, adminSeason: season } : state;
+        }
+        case 'ADMIN_SEASON_ARCHIVED':
+          return state.admin ? { ...state, adminSeasonArchived: { requestId: msg.requestId, season: msg.season } } : state;
       }
     }
   }

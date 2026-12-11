@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { request } from 'node:http';
 import { join } from 'node:path';
 import { WebSocket, type ClientOptions } from 'ws';
@@ -8,6 +9,8 @@ import { AccountStore, AuthService } from '../src/accounts';
 import { FeedbackStore } from '../src/feedback';
 import { HostilityStore } from '../src/hostility';
 import { GameRoom } from '../src/room';
+import { SEASON_SERIES_TOP } from '../src/seasonAdmin';
+import { SeasonStore } from '../src/seasons';
 import type { SecurityOptions } from '../src/security';
 import { CLOSE_CODE_POLICY, MAX_MESSAGE_BYTES, startGameServer, type GameServer, type GameServerOptions } from '../src/server';
 
@@ -1216,6 +1219,94 @@ describe('Admin: Details eines Imperiums (Phase 49)', () => {
     const denied = player.next('ERROR');
     player.send({ type: 'ADMIN_EMPIRE_QUERY', requestId: 9, empireId: w.playerId });
     expect((await denied).code).toBe('NOT_ADMIN');
+  });
+});
+
+describe('Admin: Seasons (Phase 70)', () => {
+  it('zeigt laufende Partie und Archiv, liefert Details und archiviert einen Zwischenstand; nur für Admins', async () => {
+    const store = SeasonStore.open(':memory:');
+    const tmp = mkdtempSync(join(tmpdir(), 'qr-seasons-'));
+    const rawDir = join(tmp, 'seasons');
+    await start(60_000, {}, { adminAccounts: ['Cap'], version: '9.9.9', seasons: { store, rawDir, sampleEvery: 100 } });
+    const admin = await connect();
+    await admin.join('Cap', 'collective');
+    const player = await connect();
+    await player.join('Test');
+    store.addCurrentSamples(room.matchId, room);
+    const empires = Object.keys(room.state.empires).length;
+
+    const overview = admin.next('ADMIN_SEASONS');
+    admin.send({ type: 'ADMIN_SEASONS_QUERY', requestId: 1 });
+    expect(await overview).toEqual({
+      type: 'ADMIN_SEASONS',
+      requestId: 1,
+      available: true,
+      current: { matchId: room.matchId, tick: room.state.tick, tickSeconds: 60, version: '9.9.9', empires, humans: 2, samples: empires, lastSampleTick: room.state.tick, archivedAt: null },
+      seasons: [],
+    });
+
+    const live = admin.next('ADMIN_SEASON');
+    admin.send({ type: 'ADMIN_SEASON_QUERY', requestId: 2, matchId: room.matchId });
+    const d = await live;
+    expect(d).toMatchObject({ requestId: 2, matchId: room.matchId, live: true, season: null });
+    expect(d.standings).toHaveLength(empires);
+    expect(d.standings[0]!.rank).toBe(1);
+    expect(d.standings[0]).not.toHaveProperty('stats');
+    expect(d.races.reduce((sum, r) => sum + r.count, 0)).toBe(empires);
+    expect(d.series).toHaveLength(Math.min(SEASON_SERIES_TOP, empires));
+    expect(d.series[0]!.samples).toEqual([{ tick: room.state.tick, points: expect.any(Number), rank: expect.any(Number) }]);
+
+    const archived = admin.next('ADMIN_SEASON_ARCHIVED');
+    admin.send({ type: 'ADMIN_SEASON_ARCHIVE', requestId: 3 });
+    const a = await archived;
+    expect(a.requestId).toBe(3);
+    expect(a.season).toMatchObject({ matchId: room.matchId, tick: room.state.tick, endedAt: null, version: '9.9.9', empires, humans: 2 });
+    expect(existsSync(join(rawDir, `${room.matchId}.json`))).toBe(true);
+    expect(store.get(room.matchId)?.endedAt).toBeNull();
+
+    const after = admin.next('ADMIN_SEASONS');
+    admin.send({ type: 'ADMIN_SEASONS_QUERY', requestId: 4 });
+    const o = await after;
+    expect(o.seasons).toEqual([a.season]);
+    expect(o.seasons[0]).not.toHaveProperty('rawFile');
+    expect(o.current.archivedAt).toBe(a.season!.archivedAt);
+
+    const unknown = admin.next('ADMIN_SEASON');
+    admin.send({ type: 'ADMIN_SEASON_QUERY', requestId: 5, matchId: 'gibt-es-nicht' });
+    expect(await unknown).toEqual({ type: 'ADMIN_SEASON', requestId: 5, matchId: 'gibt-es-nicht', live: false, season: null, standings: [], races: [], series: [] });
+
+    for (const msg of [
+      { type: 'ADMIN_SEASONS_QUERY', requestId: 6 },
+      { type: 'ADMIN_SEASON_QUERY', requestId: 7, matchId: room.matchId },
+      { type: 'ADMIN_SEASON_ARCHIVE', requestId: 8 },
+    ] as const) {
+      const denied = player.next('ERROR');
+      player.send(msg);
+      expect((await denied).code).toBe('NOT_ADMIN');
+    }
+    store.close();
+    rmSync(tmp, { recursive: true, force: true });
+  });
+
+  it('meldet ohne Archiv-Datenbank „nicht verfügbar“ und archiviert nichts', async () => {
+    await start(60_000, {}, { adminAccounts: ['Cap'] });
+    const admin = await connect();
+    await admin.join('Cap', 'collective');
+    const overview = admin.next('ADMIN_SEASONS');
+    admin.send({ type: 'ADMIN_SEASONS_QUERY', requestId: 1 });
+    const o = await overview;
+    expect(o.available).toBe(false);
+    expect(o.seasons).toEqual([]);
+    expect(o.current).toMatchObject({ matchId: room.matchId, samples: 0, lastSampleTick: null, archivedAt: null });
+    const live = admin.next('ADMIN_SEASON');
+    admin.send({ type: 'ADMIN_SEASON_QUERY', requestId: 2, matchId: room.matchId });
+    const d = await live;
+    expect(d.live).toBe(true);
+    expect(d.standings.length).toBeGreaterThan(0);
+    expect(d.series.every((s) => s.samples.length === 0)).toBe(true);
+    const archived = admin.next('ADMIN_SEASON_ARCHIVED');
+    admin.send({ type: 'ADMIN_SEASON_ARCHIVE', requestId: 3 });
+    expect(await archived).toEqual({ type: 'ADMIN_SEASON_ARCHIVED', requestId: 3, season: null });
   });
 });
 

@@ -27,6 +27,8 @@ const HOSTILITY_FILE = join(DATA_DIR, `hostility-${Date.now()}.db`);
 const ADMIN_HOSTILITY_FILE = join(DATA_DIR, `admin-hostility-${Date.now()}.db`);
 const CHAT_FILE = join(DATA_DIR, `chat-${Date.now()}.db`);
 const ADMIN_CHAT_FILE = join(DATA_DIR, `admin-chat-${Date.now()}.db`);
+/** Season-Archiv des Admin-Testservers (Phase 70): je Lauf neu, Messpunkte bei jedem Tick */
+const ADMIN_SEASONS_FILE = join(DATA_DIR, `admin-seasons-${Date.now()}`, 'seasons.db');
 /** Alle Browser-Tests registrieren sich von derselben Adresse */
 // Alle Browser bzw. Seiten verbinden sich von 127.0.0.1; parallele Tests mit mehreren Spielern brauchen mehr als 10 Verbindungen
 const RELAXED_ACCOUNT_LIMITS = {
@@ -127,6 +129,8 @@ export default defineConfig({
         FEEDBACK_FILE: ADMIN_FEEDBACK_FILE,
         HOSTILITY_FILE: ADMIN_HOSTILITY_FILE,
         CHAT_FILE: ADMIN_CHAT_FILE,
+        SEASONS_FILE: ADMIN_SEASONS_FILE,
+        SEASON_SAMPLE_TICKS: '1',
         ...RELAXED_ACCOUNT_LIMITS,
         ...NO_BACKUPS,
       },

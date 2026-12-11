@@ -508,6 +508,24 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-35-admin-editor.png`, fullPage: true });
     });
 
+    test('Admin: Seasons passen auf den Bildschirm', async ({ page }) => {
+      await resetStorage(page);
+      await registerOnline(page, { empire: `Season ${width}`, server: 'ws://localhost:8789', touch: true });
+      for (let i = 0; i < 2; i++) expect((await page.request.post('http://localhost:8789/test/tick')).ok()).toBe(true);
+      await openTab(page, 'Admin', 'tap');
+      await adminSection(page, 'Seasons').tap();
+      await expect(page.getByRole('button', { name: 'Zwischenstand archivieren' })).toBeVisible();
+      await page.getByRole('button', { name: 'Zwischenstand archivieren' }).tap();
+      await expect(page.locator('table.season-list tbody tr').first()).toBeVisible();
+      await expectMobileLayout(page, width, 'Admin-Seasons');
+      await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-38-admin-seasons.png`, fullPage: true });
+      await page.getByRole('link', { name: 'Rangliste und Verlauf' }).tap();
+      await expect(page.locator('table.season-standings')).toBeVisible();
+      await expect(page.locator('.season-chart svg')).toBeVisible();
+      await expectMobileLayout(page, width, 'Admin-Season-Details');
+      await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-39-admin-season-detail.png`, fullPage: true });
+    });
+
     test('Admin: Angriffe & Spionage mit Einträgen passt auf den Bildschirm', async ({ page }) => {
       const suffix = `${width}${Date.now().toString(36).slice(-3)}`;
       const join = async (empire: string) => {

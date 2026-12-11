@@ -9,13 +9,16 @@ import { isArchivedReportType, isHostileKind, type ArchivedReportType } from './
 import type { AdminAction, AdminEmpireChanges, AdminLogEntry, AdminView, Emblem, Empire, EmpireId, GameEvent, HostileFilter, HostileLogEntry, PlayerAction, PlayerView, QueuedOrder, RaceId, ShipCounts, ValidationResult } from './types';
 
 /** Wird bei inkompatiblen Änderungen am Protokoll oder an der PlayerView erhöht. */
-export const PROTOCOL_VERSION = 32;
+export const PROTOCOL_VERSION = 33;
 
 /** Höchstens so viele Einträge liefert eine Abfrage des Protokolls der Angriffe und Spionage (auch der Standard). */
 export const HOSTILE_QUERY_MAX_LIMIT = 100;
 
 /** Höchstens so viele Berichte liefert eine Abfrage des eigenen Berichtsarchivs (auch der Standard, Phase 66). */
 export const REPORT_QUERY_MAX_LIMIT = 50;
+
+/** Längste Kennung einer Partie in ADMIN_SEASON_QUERY (UUIDs haben 36 Zeichen). */
+export const MAX_MATCH_ID_LENGTH = 64;
 
 /** Längste Chatnachricht in Zeichen (nach dem Bereinigen). */
 export const MAX_CHAT_MESSAGE_LENGTH = 300;
@@ -101,6 +104,76 @@ export interface FeedbackEntry {
   empireId: EmpireId | null;
   empireName: string | null;
   read: boolean;
+}
+
+/** Archivierte Season, wie Admins sie sehen (Phase 70); ohne Dateipfade des Servers. */
+export interface SeasonSummary {
+  matchId: string;
+  /** Tick beim Archivieren */
+  tick: number;
+  /** Zeitpunkt des Abschlusses; null bei einem Zwischenstand */
+  endedAt: number | null;
+  archivedAt: number;
+  tickSeconds: number | null;
+  version: string;
+  empires: number;
+  humans: number;
+}
+
+/** Laufende Partie in der Season-Übersicht der Admins (Phase 70). */
+export interface CurrentSeason {
+  matchId: string;
+  tick: number;
+  tickSeconds: number;
+  version: string;
+  empires: number;
+  humans: number;
+  /** Zahl der Messpunkte im Archiv */
+  samples: number;
+  /** Tick des neuesten Messpunkts; null ohne Messpunkt */
+  lastSampleTick: number | null;
+  /** letzter Zwischenstand bzw. Abschluss dieser Partie; null, wenn sie noch nicht archiviert ist */
+  archivedAt: number | null;
+}
+
+/** Platz eines Imperiums in der Rangliste einer Season. */
+export interface SeasonStanding {
+  rank: number;
+  points: number;
+  empireId: EmpireId;
+  name: string;
+  race: string;
+  isAI: boolean;
+  quadrants: number;
+  quadrantPoints: number;
+  buildingPoints: number;
+  shipPoints: number;
+  /** Summe aller Forschungsstufen */
+  researchLevels: number;
+}
+
+/** Rassen-Auswertung einer Season: je Rasse, KI und Menschen getrennt. */
+export interface SeasonRaceSummary {
+  race: string;
+  isAI: boolean;
+  count: number;
+  avgRank: number;
+  bestRank: number;
+  avgPoints: number;
+  avgQuadrantPoints: number;
+  avgBuildingPoints: number;
+  avgShipPoints: number;
+  attacksWon: number;
+  attacksLost: number;
+  defensesWon: number;
+  defensesLost: number;
+}
+
+/** Verlauf eines Imperiums (ausgedünnte Messpunkte, älteste zuerst). */
+export interface SeasonSeries {
+  empireId: EmpireId;
+  name: string;
+  samples: { tick: number; points: number; rank: number }[];
 }
 
 /**
@@ -270,6 +343,12 @@ export type ClientMessage =
   | { type: 'ADMIN_HOSTILE_QUERY'; requestId: number; filter: HostileFilter; beforeId?: number; limit?: number }
   /** Admin: alle Details eines Imperiums und seine letzten Nachrichten im allgemeinen Chat (Phase 49). Antwort ADMIN_EMPIRE_DETAIL. */
   | { type: 'ADMIN_EMPIRE_QUERY'; requestId: number; empireId: EmpireId }
+  /** Admin: laufende Partie und archivierte Seasons (Phase 70). Antwort ADMIN_SEASONS. */
+  | { type: 'ADMIN_SEASONS_QUERY'; requestId: number }
+  /** Admin: Rangliste, Rassen-Auswertung und Verlauf einer Season (auch der laufenden Partie). Antwort ADMIN_SEASON. */
+  | { type: 'ADMIN_SEASON_QUERY'; requestId: number; matchId: string }
+  /** Admin: Zwischenstand der laufenden Partie archivieren (wie `npm run season -- archive`). Antwort ADMIN_SEASON_ARCHIVED. */
+  | { type: 'ADMIN_SEASON_ARCHIVE'; requestId: number }
   /**
    * Ältere eigene Kampf- und Spionageberichte aus dem Archiv des Servers (Phase 66), neueste zuerst: nur Berichte mit
    * kleinerer Ereignis-ID als `beforeEventId`, `limit` höchstens REPORT_QUERY_MAX_LIMIT. Antwort REPORTS_PAGE.
@@ -405,6 +484,25 @@ export type ServerMessage =
    * letzten Nachrichten im allgemeinen Chat, älteste zuerst. Direktnachrichten und Räume bleiben privat.
    */
   | { type: 'ADMIN_EMPIRE_DETAIL'; requestId: number; tick: number; empire: Empire | null; chat: ChatMessage[] }
+  /** nur an Admins: Antwort auf ADMIN_SEASONS_QUERY; `available`: false, wenn der Server kein Season-Archiv führt */
+  | { type: 'ADMIN_SEASONS'; requestId: number; available: boolean; current: CurrentSeason; seasons: SeasonSummary[] }
+  /**
+   * nur an Admins: Antwort auf ADMIN_SEASON_QUERY. Für die laufende Partie kommen Rangliste und Rassen-Auswertung aus dem
+   * aktuellen Spielstand (`live`), sonst aus dem Archiv; `season` null und leere Listen, wenn die Partie unbekannt ist.
+   * `series`: Verlauf der besten Imperien, ausgedünnt.
+   */
+  | {
+      type: 'ADMIN_SEASON';
+      requestId: number;
+      matchId: string;
+      live: boolean;
+      season: SeasonSummary | null;
+      standings: SeasonStanding[];
+      races: SeasonRaceSummary[];
+      series: SeasonSeries[];
+    }
+  /** nur an Admins: Antwort auf ADMIN_SEASON_ARCHIVE; bei Erfolg die archivierte Season */
+  | { type: 'ADMIN_SEASON_ARCHIVED'; requestId: number; season: SeasonSummary | null }
   /**
    * Antwort auf REPORTS_QUERY: archivierte Berichte des eigenen Imperiums, neueste zuerst, in der Fassung der Spielersicht;
    * `hasMore`: es gibt ältere. `available`: false, wenn der Server kein Archiv führt.
@@ -688,6 +786,14 @@ export function parseClientMessage(value: unknown): ClientMessage | null {
       return isFiniteNumber(value.upToId) ? { type: 'ADMIN_FEEDBACK_READ', upToId: value.upToId } : null;
     case 'ADMIN_EMPIRE_QUERY':
       return isFiniteNumber(value.requestId) && isString(value.empireId) ? { type: 'ADMIN_EMPIRE_QUERY', requestId: value.requestId, empireId: value.empireId } : null;
+    case 'ADMIN_SEASONS_QUERY':
+      return isFiniteNumber(value.requestId) ? { type: 'ADMIN_SEASONS_QUERY', requestId: value.requestId } : null;
+    case 'ADMIN_SEASON_QUERY':
+      return isFiniteNumber(value.requestId) && isString(value.matchId) && value.matchId.length > 0 && value.matchId.length <= MAX_MATCH_ID_LENGTH
+        ? { type: 'ADMIN_SEASON_QUERY', requestId: value.requestId, matchId: value.matchId }
+        : null;
+    case 'ADMIN_SEASON_ARCHIVE':
+      return isFiniteNumber(value.requestId) ? { type: 'ADMIN_SEASON_ARCHIVE', requestId: value.requestId } : null;
     case 'ADMIN_HOSTILE_QUERY': {
       const filter = parseHostileFilter(value.filter);
       if (!isFiniteNumber(value.requestId) || !filter) return null;
@@ -731,6 +837,6 @@ export function parseClientMessage(value: unknown): ClientMessage | null {
 /** Liest eine Server-Nachricht (Client-Seite); prüft nur den Typ, der Server gilt als vertrauenswürdig. */
 export function parseServerMessage(value: unknown): ServerMessage | null {
   if (!isRecord(value) || !isString(value.type)) return null;
-  const known = ['AUTH_OK', 'WELCOME', 'TICK_UPDATE', 'STATE_UPDATE', 'ACTION_RESULT', 'ERROR', 'CHAT_HISTORY', 'CHAT_MESSAGE', 'CHAT_STATE', 'CHAT_RESULT', 'ADMIN_CHAT_REPORTS', 'ADMIN_STATE', 'ADMIN_RESULT', 'ACCOUNT_RESULT', 'FEEDBACK_RESULT', 'ADMIN_FEEDBACK', 'ADMIN_HOSTILE_LOG', 'ADMIN_EMPIRE_DETAIL', 'REPORTS_PAGE'];
+  const known = ['AUTH_OK', 'WELCOME', 'TICK_UPDATE', 'STATE_UPDATE', 'ACTION_RESULT', 'ERROR', 'CHAT_HISTORY', 'CHAT_MESSAGE', 'CHAT_STATE', 'CHAT_RESULT', 'ADMIN_CHAT_REPORTS', 'ADMIN_STATE', 'ADMIN_RESULT', 'ACCOUNT_RESULT', 'FEEDBACK_RESULT', 'ADMIN_FEEDBACK', 'ADMIN_HOSTILE_LOG', 'ADMIN_EMPIRE_DETAIL', 'REPORTS_PAGE', 'ADMIN_SEASONS', 'ADMIN_SEASON', 'ADMIN_SEASON_ARCHIVED'];
   return known.includes(value.type) ? (value as unknown as ServerMessage) : null;
 }

@@ -398,6 +398,22 @@ describe('Admin: Details eines Imperiums (Phase 49)', () => {
   });
 });
 
+describe('Admin: Seasons (Phase 70)', () => {
+  it('prüft die Abfragen und kennt die Antworten', () => {
+    expect(parseClientMessage({ type: 'ADMIN_SEASONS_QUERY', requestId: 1, extra: 1 })).toEqual({ type: 'ADMIN_SEASONS_QUERY', requestId: 1 });
+    expect(parseClientMessage({ type: 'ADMIN_SEASONS_QUERY' })).toBeNull();
+    expect(parseClientMessage({ type: 'ADMIN_SEASON_QUERY', requestId: 2, matchId: 'abc' })).toEqual({ type: 'ADMIN_SEASON_QUERY', requestId: 2, matchId: 'abc' });
+    expect(parseClientMessage({ type: 'ADMIN_SEASON_QUERY', requestId: 2, matchId: '' })).toBeNull();
+    expect(parseClientMessage({ type: 'ADMIN_SEASON_QUERY', requestId: 2, matchId: 'x'.repeat(65) })).toBeNull();
+    expect(parseClientMessage({ type: 'ADMIN_SEASON_QUERY', requestId: 2, matchId: 5 })).toBeNull();
+    expect(parseClientMessage({ type: 'ADMIN_SEASON_ARCHIVE', requestId: 3 })).toEqual({ type: 'ADMIN_SEASON_ARCHIVE', requestId: 3 });
+    expect(parseClientMessage({ type: 'ADMIN_SEASON_ARCHIVE', requestId: 'x' })).toBeNull();
+    expect(parseServerMessage({ type: 'ADMIN_SEASONS', requestId: 1, available: true, current: {}, seasons: [] })).not.toBeNull();
+    expect(parseServerMessage({ type: 'ADMIN_SEASON', requestId: 2 })).not.toBeNull();
+    expect(parseServerMessage({ type: 'ADMIN_SEASON_ARCHIVED', requestId: 3, season: null })).not.toBeNull();
+  });
+});
+
 describe('Protokoll der Angriffe und Spionage', () => {
   const q = (over: Record<string, unknown> = {}) => parseClientMessage({ type: 'ADMIN_HOSTILE_QUERY', requestId: 1, filter: {}, ...over });
 

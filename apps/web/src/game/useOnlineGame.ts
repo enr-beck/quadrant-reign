@@ -318,6 +318,18 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
     return requestIdRef.current;
   }, []);
 
+  /** Admin-Anfrage mit neuer Anfrage-Nummer schicken (Season-Ansicht); null ohne Verbindung. */
+  const sendAdminRequest = useCallback((build: (requestId: number) => ClientMessage): number | null => {
+    const socket = socketRef.current;
+    if (stateRef.current.phase !== 'joined' || !socket || socket.readyState !== WebSocket.OPEN) return null;
+    requestIdRef.current += 1;
+    socket.send(JSON.stringify(build(requestIdRef.current)));
+    return requestIdRef.current;
+  }, []);
+  const querySeasons = useCallback(() => sendAdminRequest((requestId) => ({ type: 'ADMIN_SEASONS_QUERY', requestId })), [sendAdminRequest]);
+  const querySeason = useCallback((matchId: string) => sendAdminRequest((requestId) => ({ type: 'ADMIN_SEASON_QUERY', requestId, matchId })), [sendAdminRequest]);
+  const archiveSeason = useCallback(() => sendAdminRequest((requestId) => ({ type: 'ADMIN_SEASON_ARCHIVE', requestId })), [sendAdminRequest]);
+
   // Beim Laden der Seite automatisch fortsetzen, wenn die letzte Online-Partie aktiv war;
   // beim Abbau die Verbindung schließen. (StrictMode baut im Dev-Modus einmal ab und wieder auf –
   // deshalb beides in einem Effekt, damit nach dem Neuaufbau wieder verbunden wird.)
@@ -434,7 +446,7 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
     [username, state.session, accountResult, sendAccount],
   );
 
-  const { admin: isAdmin, adminView, adminLog, adminResult, adminFeedback, adminFeedbackUnread, adminHostile, adminEmpire, adminChatReports, adminChatReportsOpen } = state;
+  const { admin: isAdmin, adminView, adminLog, adminResult, adminFeedback, adminFeedbackUnread, adminHostile, adminEmpire, adminChatReports, adminChatReportsOpen, adminSeasons, adminSeason, adminSeasonArchived } = state;
   const admin = useMemo<AdminApi | null>(
     () =>
       isAdmin
@@ -446,6 +458,14 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
             feedback: { entries: adminFeedback, unread: adminFeedbackUnread, markRead: markFeedbackRead },
             hostile: { last: adminHostile, query: queryHostile },
             empireDetail: { last: adminEmpire, query: queryEmpire },
+            seasons: {
+              overview: adminSeasons,
+              detail: adminSeason,
+              archived: adminSeasonArchived,
+              queryOverview: querySeasons,
+              queryDetail: querySeason,
+              archive: archiveSeason,
+            },
             chatReports: { entries: adminChatReports, open: adminChatReportsOpen, markDone: markChatReportDone },
           }
         : null,
@@ -465,6 +485,12 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
       adminChatReports,
       adminChatReportsOpen,
       markChatReportDone,
+      adminSeasons,
+      adminSeason,
+      adminSeasonArchived,
+      querySeasons,
+      querySeason,
+      archiveSeason,
     ],
   );
 

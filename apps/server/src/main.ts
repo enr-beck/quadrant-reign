@@ -32,7 +32,7 @@ import { FeedbackStore } from './feedback';
 import { DAY_MS, HostilityStore } from './hostility';
 import { acquireLock, describeHolder, lockFileFor } from './lock';
 import { GameRoom, type RoomOptions } from './room';
-import { SeasonStore } from './seasons';
+import { rawDirFor, SeasonStore } from './seasons';
 import { startGameServer, type SaveStats } from './server';
 import { loadSnapshot, saveSnapshot, setAsideSnapshot } from './storage';
 import { serverVersion } from './version';
@@ -213,6 +213,7 @@ async function main(): Promise<void> {
     auth,
     feedback,
     hostility,
+    seasons: { store: seasons, rawDir: rawDirFor(config), sampleEvery: config.seasonSampleTicks },
     adminAccounts: config.adminAccounts,
     tickIntervalMs: config.tickSeconds * 1000,
     room,

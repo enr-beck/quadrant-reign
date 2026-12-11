@@ -22,6 +22,7 @@ import { useI18n } from '../i18n/I18nContext';
 import { routeHash } from '../route';
 import { AdminEmpireDetails, type AdminDetailPart } from './AdminEmpireDetails';
 import { AdminHostility, AdminHostilityForEmpire, HOSTILITY_SUB, parseHostilitySub } from './AdminHostility';
+import { AdminSeasons, parseSeasonsSub, SEASONS_SUB } from './AdminSeasons';
 import type { Navigate } from '../tabs';
 
 type Field = 'credits' | 'titanium' | 'quadrants' | `building:${BuildingId}` | `ship:${ShipTypeId}`;
@@ -281,11 +282,14 @@ export function Admin({ game, navigate, sub }: { game: GameApi; navigate: Naviga
     );
   }
   const hostility = parseHostilitySub(sub);
-  const section: AdminSection = hostility ? 'hostility' : (SECTION_BY_SUB[sub ?? ''] ?? 'empires');
+  const seasons = parseSeasonsSub(sub);
+  const section: AdminSection = hostility ? 'hostility' : seasons ? 'seasons' : (SECTION_BY_SUB[sub ?? ''] ?? 'empires');
   const empireSub = section === 'empires' && sub ? parseEmpireSub(sub) : null;
   const target = empireSub ? admin.view.empires.find((e) => e.id === empireSub.empireId) : undefined;
   let content;
-  if (hostility) {
+  if (seasons) {
+    content = <AdminSeasons admin={admin} {...(seasons.matchId ? { matchId: seasons.matchId } : {})} />;
+  } else if (hostility) {
     content = <AdminHostility key={sub} admin={admin} view={admin.view} {...(hostility.targetId ? { initialTargetId: hostility.targetId } : {})} />;
   } else if (section === 'reports') {
     content = <ChatReportsPanel admin={admin} />;
@@ -311,14 +315,15 @@ export function Admin({ game, navigate, sub }: { game: GameApi; navigate: Naviga
 }
 
 /** Bereiche der Admin-Ansicht als Untertabs; das Unterziel steht in der Adresse (#admin/feedback …). */
-type AdminSection = 'empires' | 'hostility' | 'reports' | 'feedback' | 'log';
-const ADMIN_SECTIONS: readonly AdminSection[] = ['empires', 'hostility', 'reports', 'feedback', 'log'];
+type AdminSection = 'empires' | 'hostility' | 'reports' | 'feedback' | 'log' | 'seasons';
+const ADMIN_SECTIONS: readonly AdminSection[] = ['empires', 'hostility', 'reports', 'feedback', 'log', 'seasons'];
 const SUB_OF_SECTION: Record<AdminSection, string | undefined> = {
   empires: undefined,
   hostility: HOSTILITY_SUB,
   reports: 'chat-reports',
   feedback: 'feedback',
   log: 'log',
+  seasons: SEASONS_SUB,
 };
 const SECTION_BY_SUB: Record<string, AdminSection> = { 'chat-reports': 'reports', feedback: 'feedback', log: 'log' };
 

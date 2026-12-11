@@ -4,6 +4,17 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.70.0] - 2026-12-11
+
+### Added
+- **Seasons in the admin view** (phase 70). New admin sub-tab "Seasons" (`#admin/seasons`, details at `#admin/seasons/<matchId>`) on top of the season archive from 0.69.0:
+  - **Current game**: match ID, tick, tick length, version, empires (humans), number of samples and the tick of the latest one, time of the last snapshot, and an **Archive snapshot** button (same as `npm run season -- archive`, but from the in-memory game state: replaces the standings of this match, adds missing samples from `history`, writes the raw save to `seasons/<matchId>.json`; an earlier end stays). Ending a season stays on the command line.
+  - **Archive**: every archived season (ended or snapshot, tick, empires, version, archived at), the running one marked.
+  - **Season details**: ranking (rank, name, race, AI/human, points split into quadrants, buildings and ships, quadrants, research levels), race summary (as `season -- races`) and a points/rank chart of the top 10 empires. For the current game, ranking and race summary come from the live game state, also without a snapshot.
+- **Protocol**: `ADMIN_SEASONS_QUERY` → `ADMIN_SEASONS` (`available`, `current: CurrentSeason`, `seasons: SeasonSummary[]`), `ADMIN_SEASON_QUERY { matchId }` (at most `MAX_MATCH_ID_LENGTH` = 64 characters) → `ADMIN_SEASON` (`live`, `season`, `standings: SeasonStanding[]`, `races: SeasonRaceSummary[]`, `series: SeasonSeries[]`), `ADMIN_SEASON_ARCHIVE` → `ADMIN_SEASON_ARCHIVED` (`season` or null on failure / without archive). Admins only (`NOT_ADMIN` otherwise); summaries carry no server file paths. `PROTOCOL_VERSION` 32 → 33.
+- **Server**: new module `seasonAdmin.ts` (`currentSeason`, `seasonDetail`, `archiveCurrent`; limits `SEASON_SERIES_TOP` = 10 empires and `SEASON_SERIES_MAX_POINTS` = 200 samples per empire). `SeasonStore` gains `lastSampleTick` and `series` (thinned evenly with `thinSamples`, latest kept); the race summary is the pure function `summarizeRaces`; `rawDirFor` moved to `seasons.ts`. `GameServerOptions.seasons` wires the store; archiving is logged with the admin's account.
+- **Web**: `LineChart` accepts `sampleTicks` for values at irregular ticks (x position, tooltip, table and axis labels follow the tick of each sample).
+
 ## [0.69.1] - 2026-12-11
 
 ### Changed

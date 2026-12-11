@@ -6,7 +6,7 @@ import { getEmpireScore, getRankingPoints } from '@quadrant-reign/game-core';
 import { lockFileFor } from '../src/lock';
 import { GameRoom } from '../src/room';
 import { rawDirFor, runSeasonCommand } from '../src/seasonCli';
-import { SeasonStore, samplesFromHistory, standingsFrom } from '../src/seasons';
+import { SeasonStore, samplesFromHistory, standingsFrom, summarizeRaces, thinSamples } from '../src/seasons';
 import { saveSnapshot } from '../src/storage';
 
 const T0 = Date.UTC(2026, 11, 11, 12, 0, 0);
@@ -110,6 +110,30 @@ describe('SeasonStore', () => {
     const humans = summary.filter((row) => !row.isAI);
     expect(humans).toEqual([expect.objectContaining({ race: 'terran', count: 1 })]);
     expect(summary.at(-1)!.isAI).toBe(true);
+    expect(summarizeRaces(standingsFrom(r.snapshot()))).toEqual(summary);
+  });
+
+  it('liefert den neuesten Messpunkt und den ausgedünnten Verlauf je Imperium (Phase 70)', () => {
+    const store = SeasonStore.open(':memory:');
+    const r = room(0);
+    expect(store.lastSampleTick(r.matchId)).toBeNull();
+    const id = Object.keys(r.state.empires)[0]!;
+    const sample = { points: 1, rank: 1, quadrants: 1, credits: 0, titanium: 0 };
+    store.addSamples(r.matchId, Array.from({ length: 25 }, (_, i) => ({ tick: i * 10, empireId: id, sample: { ...sample, points: i } })));
+    expect(store.lastSampleTick(r.matchId)).toBe(240);
+    const series = store.series(r.matchId, [id, 'fehlt'], 10).get(id)!;
+    expect(series.length).toBeLessThanOrEqual(10);
+    expect(series.at(-1)).toEqual({ tick: 240, points: 24, rank: 1 });
+    expect(series.map((p) => p.tick)).toEqual([...series.map((p) => p.tick)].sort((a, b) => a - b));
+    expect(store.series(r.matchId, ['fehlt'], 10).get('fehlt')).toEqual([]);
+  });
+});
+
+describe('thinSamples', () => {
+  it('lässt kurze Listen unverändert und behält sonst gleichmäßig verteilte Werte samt dem neuesten', () => {
+    expect(thinSamples([1, 2, 3], 5)).toEqual([1, 2, 3]);
+    expect(thinSamples([0, 1, 2, 3, 4, 5, 6, 7, 8, 9], 5)).toEqual([1, 3, 5, 7, 9]);
+    expect(thinSamples([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 5)).toEqual([1, 4, 7, 10]);
   });
 });
 

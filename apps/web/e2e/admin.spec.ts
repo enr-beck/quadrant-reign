@@ -244,6 +244,45 @@ test('Admin: Angriffe & Spionage – Protokoll mit Täter und Ziel, anfliegende 
   await expect(page.locator('table.hostile-log').getByRole('row').filter({ hasText: actorName })).toBeVisible();
 });
 
+test('Admin: Seasons – laufende Partie, Zwischenstand archivieren, Rangliste und Verlauf (Phase 70)', async ({ page }) => {
+  await joinAdminServer(page, 'Seasonleitung');
+  // zwei Messpunkte (SEASON_SAMPLE_TICKS=1 auf dem Admin-Testserver), damit der Verlauf ein Diagramm zeigt
+  await tickNow(page);
+  await tickNow(page);
+  await openTab(page, 'Admin');
+  await adminSection(page, 'Seasons').click();
+  await expect(page).toHaveURL(/#admin\/seasons$/);
+  await expect(page.getByRole('heading', { name: 'Laufende Partie' })).toBeVisible();
+  const facts = page.locator('table.season-current');
+  await expect(facts).toContainText('Tickzeit');
+  await expect(facts).toContainText(/neuester bei Tick [\d.]+/);
+
+  await page.getByRole('button', { name: 'Zwischenstand archivieren' }).click();
+  await expect(page.getByRole('status').filter({ hasText: /Zwischenstand bei Tick [\d.]+ archiviert\./ })).toBeVisible();
+  const list = page.locator('table.season-list');
+  await expect(list.locator('tbody tr').first()).toContainText('Zwischenstand');
+  await expect(list.locator('tbody tr').first()).toContainText('läuft');
+  await expect(facts).not.toContainText('noch keiner');
+
+  // Details der laufenden Partie: Verlauf, Rassen-Auswertung, Rangliste
+  await page.getByRole('link', { name: 'Rangliste und Verlauf' }).click();
+  await expect(page).toHaveURL(/#admin\/seasons\/[0-9a-f-]+$/);
+  await expect(page.getByText('Laufende Partie: Rangliste')).toBeVisible();
+  await expect(page.locator('table.season-standings')).toContainText('Seasonleitung');
+  await expect(page.locator('table.season-races tbody tr').first()).toBeVisible();
+  await expect(page.locator('.season-chart svg')).toBeVisible();
+  await page.getByRole('button', { name: 'Platz', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Platz', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await page.screenshot({ path: 'e2e-screenshots/admin-seasons-detail.png', fullPage: true });
+
+  // zurück und über die Archiv-Liste wieder hinein
+  await page.getByRole('link', { name: /Zurück zu den Seasons/ }).click();
+  await expect(page).toHaveURL(/#admin\/seasons$/);
+  await page.screenshot({ path: 'e2e-screenshots/admin-seasons.png', fullPage: true });
+  await list.locator('tbody tr').first().getByRole('link').click();
+  await expect(page.locator('table.season-standings')).toBeVisible();
+});
+
 test('Admin: Chat-Meldung ansehen und als erledigt markieren', async ({ browser }) => {
   const reporter = await (await browser.newContext()).newPage();
   await joinAdminServer(reporter, 'Melderin');

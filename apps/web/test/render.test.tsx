@@ -64,6 +64,7 @@ function midGame(): Session {
 const NO_FEEDBACK: AdminApi['feedback'] = { entries: [], unread: 0, markRead: () => {} };
 const NO_HOSTILE: AdminApi['hostile'] = { last: null, query: () => 1 };
 const NO_EMPIRE_DETAIL: AdminApi['empireDetail'] = { last: null, query: () => 1 };
+const NO_SEASONS: AdminApi['seasons'] = { overview: null, detail: null, archived: null, queryOverview: () => 1, queryDetail: () => 1, archive: () => 1 };
 
 const NO_REPORTS: AdminApi['chatReports'] = { entries: [], open: 0, markDone: () => {} };
 
@@ -534,7 +535,7 @@ describe('Ansichten rendern ohne Fehler', () => {
       open: 1,
       markDone: () => {},
     };
-    const admin: AdminApi = { view: getAdminView(s.state), log: [], lastResult: null, send: () => 1, feedback: NO_FEEDBACK, hostile: NO_HOSTILE, empireDetail: NO_EMPIRE_DETAIL, chatReports: reports };
+    const admin: AdminApi = { view: getAdminView(s.state), log: [], lastResult: null, send: () => 1, feedback: NO_FEEDBACK, hostile: NO_HOSTILE, empireDetail: NO_EMPIRE_DETAIL, seasons: NO_SEASONS, chatReports: reports };
     // Zähler am Untertab, Meldungen im eigenen Bereich
     const overview = renderToStaticMarkup(<Admin game={api(s, 'online', chatApi(), admin)} navigate={() => {}} />);
     expect(overview).toMatch(/Chat-Meldungen<span class="badge"[^>]*>1<\/span>/);
@@ -576,7 +577,7 @@ describe('Ansichten rendern ohne Fehler', () => {
 
   it('Admin: Tabelle aller Imperien mit Links und Kartenbeschriftung', () => {
     const s = midGame();
-    const admin: AdminApi = { view: getAdminView(s.state), log: [], lastResult: null, send: () => 1, feedback: NO_FEEDBACK, hostile: NO_HOSTILE, empireDetail: NO_EMPIRE_DETAIL, chatReports: NO_REPORTS };
+    const admin: AdminApi = { view: getAdminView(s.state), log: [], lastResult: null, send: () => 1, feedback: NO_FEEDBACK, hostile: NO_HOSTILE, empireDetail: NO_EMPIRE_DETAIL, seasons: NO_SEASONS, chatReports: NO_REPORTS };
     const html = renderToStaticMarkup(<Admin game={api(s, 'online', chatApi(), admin)} navigate={() => {}} />);
     for (const e of Object.values(s.state.empires)) expect(html).toContain(`href="#admin/${e.id}"`);
     expect(html).toContain('data-label="Quadranten"');
@@ -587,6 +588,60 @@ describe('Ansichten rendern ohne Fehler', () => {
     expect(missing).toContain('href="#admin/');
   });
 
+  it('Admin: Seasons – laufende Partie, Archiv und Details mit Kartenbeschriftung (Phase 70)', () => {
+    const s = midGame();
+    const at = Date.UTC(2026, 11, 11, 12);
+    const season = { matchId: 'aaaaaaaa-1111-2222-3333-444444444444', tick: 5200, endedAt: at, archivedAt: at, tickSeconds: 60, version: '0.69.0', empires: 53, humans: 3 };
+    const seasons: AdminApi['seasons'] = {
+      ...NO_SEASONS,
+      overview: {
+        requestId: 1,
+        available: true,
+        current: { matchId: 'bbbbbbbb-1111', tick: 12, tickSeconds: 60, version: '0.70.0', empires: 4, humans: 1, samples: 8, lastSampleTick: 10, archivedAt: null },
+        seasons: [season],
+      },
+      detail: {
+        requestId: 2,
+        matchId: season.matchId,
+        live: false,
+        season,
+        standings: [{ rank: 1, points: 900, empireId: 'empire-01', name: 'Alpha', race: 'terran', isAI: false, quadrants: 700, quadrantPoints: 500, buildingPoints: 300, shipPoints: 100, researchLevels: 12 }],
+        races: [{ race: 'terran', isAI: false, count: 1, avgRank: 1, bestRank: 1, avgPoints: 900, avgQuadrantPoints: 500, avgBuildingPoints: 300, avgShipPoints: 100, attacksWon: 4, attacksLost: 1, defensesWon: 2, defensesLost: 0 }],
+        series: [{ empireId: 'empire-01', name: 'Alpha', samples: [{ tick: 100, points: 50, rank: 3 }, { tick: 200, points: 120, rank: 2 }, { tick: 250, points: 900, rank: 1 }] }],
+      },
+    };
+    const admin: AdminApi = { view: getAdminView(s.state), log: [], lastResult: null, send: () => 1, feedback: NO_FEEDBACK, hostile: NO_HOSTILE, empireDetail: NO_EMPIRE_DETAIL, seasons, chatReports: NO_REPORTS };
+    const game = api(s, 'online', chatApi(), admin);
+    const html = renderToStaticMarkup(<Admin game={game} navigate={() => {}} sub="seasons" />);
+    expect(html).toContain('aria-current="page">Seasons');
+    expect(html).toContain('Laufende Partie');
+    expect(html).toContain('bbbbbbbb-1111');
+    expect(html).toContain('8 (neuester bei Tick 10)');
+    expect(html).toContain('Zwischenstand archivieren');
+    expect(html).toContain('href="#admin/seasons/bbbbbbbb-1111"');
+    expect(html).toContain('href="#admin/seasons/aaaaaaaa-1111-2222-3333-444444444444"');
+    expect(html).toContain('data-label="Stand"');
+    expect(html).toContain('53, davon Menschen: 3');
+
+    const detail = renderToStaticMarkup(<Admin game={game} navigate={() => {}} sub={`seasons/${season.matchId}`} />);
+    expect(detail).toContain('Season aaaaaaaa');
+    expect(detail).toContain('Rangliste');
+    expect(detail).toContain('Rassen-Auswertung');
+    expect(detail).toContain('data-label="Punkte Schiffe"');
+    expect(detail).toContain('data-label="Angriffe gewonnen / verloren"');
+    expect(detail).toContain('4 / 1');
+    expect(detail).toContain('Terraner');
+    expect(detail).toContain('Alpha: 3 Messpunkte');
+    expect(detail).toContain('href="#admin/seasons"');
+
+    // andere Season als die geladene: Ladehinweis; ohne Archiv: Hinweis und kein Knopf
+    expect(renderToStaticMarkup(<Admin game={game} navigate={() => {}} sub="seasons/andere" />)).toContain('Wird geladen');
+    const off: AdminApi = { ...admin, seasons: { ...seasons, overview: { ...seasons.overview!, available: false, seasons: [] } } };
+    const offHtml = renderToStaticMarkup(<Admin game={api(s, 'online', chatApi(), off)} navigate={() => {}} sub="seasons" />);
+    expect(offHtml).toContain('kein Season-Archiv');
+    expect(offHtml).not.toContain('Zwischenstand archivieren');
+  });
+
   it('Admin: Editor mit aktuellen Werten; ohne Recht nur Hinweis', () => {
     const s = midGame();
     const view = getAdminView(s.state);
@@ -595,7 +650,7 @@ describe('Ansichten rendern ohne Fehler', () => {
       { id: 1, at: Date.UTC(2026, 11, 6, 9), tick: 3, adminId: 'empire-04', adminName: 'Cap', targetId: own.id, targetName: own.name, fields: [{ field: 'quadrants' as const, before: 597, after: 1597 }, { field: 'building' as const, id: 'dock' as const, before: 0, after: 2 }] },
       { id: 2, at: Date.UTC(2026, 11, 6, 10), tick: 4, adminId: 'empire-04', adminName: 'Cap', targetId: 'empire-99', targetName: 'Fremd', fields: [] },
     ];
-    const admin: AdminApi = { view, log, lastResult: null, send: () => 1, feedback: NO_FEEDBACK, hostile: NO_HOSTILE, empireDetail: NO_EMPIRE_DETAIL, chatReports: NO_REPORTS };
+    const admin: AdminApi = { view, log, lastResult: null, send: () => 1, feedback: NO_FEEDBACK, hostile: NO_HOSTILE, empireDetail: NO_EMPIRE_DETAIL, seasons: NO_SEASONS, chatReports: NO_REPORTS };
     const html = renderToStaticMarkup(<Admin game={api(s, 'online', chatApi(), admin)} navigate={() => {}} sub={`${s.playerId}/edit`} />);
     expect(html).toContain(`Admin: ${own.name}`);
     expect(html).toContain(`value="${own.quadrants}"`);
@@ -620,7 +675,7 @@ describe('Ansichten rendern ohne Fehler', () => {
   it('Admin: Untertabs, Angriffe & Spionage mit Filtern, Abschnitt im Editor', () => {
     const s = midGame();
     const view = getAdminView(s.state);
-    const admin: AdminApi = { view, log: [], lastResult: null, send: () => 1, feedback: NO_FEEDBACK, hostile: NO_HOSTILE, empireDetail: NO_EMPIRE_DETAIL, chatReports: NO_REPORTS };
+    const admin: AdminApi = { view, log: [], lastResult: null, send: () => 1, feedback: NO_FEEDBACK, hostile: NO_HOSTILE, empireDetail: NO_EMPIRE_DETAIL, seasons: NO_SEASONS, chatReports: NO_REPORTS };
     const game = api(s, 'online', chatApi(), admin);
     const overview = renderToStaticMarkup(<Admin game={game} navigate={() => {}} />);
     // Untertabs: Imperien offen, die anderen Bereiche als Knöpfe
@@ -874,7 +929,7 @@ describe('Phase 28: Rückkehr und Feedback', () => {
       { id: 1, at: Date.UTC(2026, 11, 5, 9), kind: 'idea', text: 'Mehr Karten', context: { version: '0.28.0', mode: 'single', language: 'en', tick: null, race: null, view: null, screen: 'wide' }, username: null, empireId: null, empireName: null, read: true },
     ];
     let marked = 0;
-    const admin: AdminApi = { view: getAdminView(session.state), log: [], lastResult: null, send: () => 1, feedback: { entries, unread: 1, markRead: (id) => void (marked = id) }, hostile: NO_HOSTILE, empireDetail: NO_EMPIRE_DETAIL, chatReports: NO_REPORTS };
+    const admin: AdminApi = { view: getAdminView(session.state), log: [], lastResult: null, send: () => 1, feedback: { entries, unread: 1, markRead: (id) => void (marked = id) }, hostile: NO_HOSTILE, empireDetail: NO_EMPIRE_DETAIL, seasons: NO_SEASONS, chatReports: NO_REPORTS };
     const html = renderToStaticMarkup(<Admin game={api(session, 'online', chatApi(), admin)} navigate={() => {}} sub="feedback" />);
     expect(html).toContain('1 ungelesen');
     expect(html).toContain('Knopf verschwindet');

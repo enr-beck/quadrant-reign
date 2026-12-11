@@ -22,7 +22,7 @@ import {
   type ProtocolErrorCode,
   type ValidationResult,
 } from '@quadrant-reign/game-core';
-import type { AccountResult, AdminEmpireDetail, ChatResult, HostilePage, ReportsPage } from './online';
+import type { AccountResult, AdminEmpireDetail, AdminSeasonArchived, AdminSeasonDetail, AdminSeasons, ChatResult, HostilePage, ReportsPage } from './online';
 import { clearSession, loadSession, migrateLegacyKeys, saveSession, type AutoTickSeconds, type LoadResult, type Session } from './persistence';
 import { createSession, type NewGameOptions } from './setup';
 
@@ -120,6 +120,15 @@ export interface AdminApi {
     last: AdminEmpireDetail | null;
     /** Liefert die Anfrage-Nummer oder null ohne Verbindung */
     query: (empireId: EmpireId) => number | null;
+  };
+  /** Season-Archiv (Phase 70): Übersicht, Details und Zwischenstand archivieren; Abfragen liefern die Anfrage-Nummer oder null */
+  seasons: {
+    overview: AdminSeasons | null;
+    detail: AdminSeasonDetail | null;
+    archived: AdminSeasonArchived | null;
+    queryOverview: () => number | null;
+    queryDetail: (matchId: string) => number | null;
+    archive: () => number | null;
   };
 }
 
