@@ -12,6 +12,9 @@ Argumente: `$ARGUMENTS` (Kurzname in Englisch, kebab-case, z. B. `spy-buildings`
 - Höchste vorhandene Nummer aus `ls planning/phase-*.md` und der Phasen-Tabelle in `planning/plan.md`; neue Nummer = höchste + 1. **Keine Lücken, keine Nummern für bloße Ideen** – Ideen ohne konkreten Beginn gehören unnummeriert in `planning/backlog.md`.
 - Dateiname mit zweistelliger Nummer: `planning/phase-NN-<kurzname>.md`.
 
+## Version vorab prüfen
+Ist die aktuelle Version aus `package.json` noch nicht getaggt (`git fetch --tags --quiet; git tag -l "v<version>"` leer), bekommt die neue Phase **keine eigene Version**: Sie wird in die offene Version eingearbeitet (Details in `/release`). Das in der Vorlage bei „Version“ und im Arbeitspaket so eintragen und dem User kurz sagen.
+
 ## Inhalt klären
 Bevor du die Datei schreibst, kläre mit dem User Ziel, Scope und offene Entscheidungen (bei Unklarheit nachfragen statt raten). Lies dazu die betroffenen Backlog-Punkte in `planning/backlog.md` (Themenabschnitte A–E, per `grep -n` gezielt) und den relevanten Code.
 
@@ -31,7 +34,7 @@ Bevor du die Datei schreibst, kläre mit dem User Ziel, Scope und offene Entsche
 
 ## Entscheidungen
 - **<Thema>:** <Entscheidung und Begründung>
-- **Version:** <Minor 0.NN.0, weil Server/Protokoll/Spielstand betroffen – oder Begründung>; Protokollversion <bleibt/steigt>
+- **Version:** <Minor 0.NN.0, weil Server/Protokoll/Spielstand betroffen – oder: in offene Version 0.XX.0 eingearbeitet, weil noch nicht veröffentlicht>; Protokollversion <bleibt/steigt>
 
 ## Arbeitspakete
 - [ ] game-core: <Regel/Aktion> (+ `validateAction`, Werte in `constants.ts`)
@@ -40,7 +43,7 @@ Bevor du die Datei schreibst, kläre mit dem User Ziel, Scope und offene Entsche
 - [ ] Web: <Ansicht>, Texte in `de.ts`/`en.ts`
 - [ ] Hilfe und `docs/gameplay*.md` (`npm run docs` bei Rassen/Schiffen)
 - [ ] Browser-Test Desktop und Smartphone (`mobile.spec.ts`), Screenshots prüfen
-- [ ] Version 0.NN.0, CHANGELOG, Neuigkeiten (`/release`)
+- [ ] Version 0.NN.0 bzw. offene Version 0.XX.0, CHANGELOG, Neuigkeiten (`/release`)
 
 ## Statuslog
 - YYYY-MM-DD: Phase angelegt.
@@ -59,4 +62,4 @@ Wird ein Backlog-Punkt damit umgesetzt, ihn aus `planning/backlog.md` entfernen 
 
 ## Während und nach der Umsetzung
 - Arbeitspakete abhaken, Statuslog mit Datum und Typecheck-/Testergebnis ergänzen (siehe `/verify`).
-- Bei Abschluss: Stand auf `✅ umgesetzt <Datum> (Version 0.NN.0)`, in der Tabelle in `plan.md` `🚧` durch `✅ (abgeschlossen <Datum>, Version 0.NN.0)` ersetzen.
+- Bei Abschluss: Stand auf `✅ umgesetzt <Datum> (Version 0.NN.0)`, in der Tabelle in `plan.md` `🚧` durch `✅ (abgeschlossen <Datum>, Version 0.NN.0)` ersetzen (bei offener Version deren Nummer statt 0.NN.0).

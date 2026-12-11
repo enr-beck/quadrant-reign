@@ -12,9 +12,26 @@ Argumente: `$ARGUMENTS` (z. B. `patch` oder `minor 45`). Fehlt die Art, entschei
 
 Prüfe bei Unsicherheit mit `git diff --stat` bzw. `git log`, was seit der letzten Version geändert wurde.
 
+## Zuerst: Ist die aktuelle Version schon veröffentlicht?
+
+Eine neue Version (Minor **und** Patch) gibt es nur, wenn die aktuelle Version aus `package.json` bereits veröffentlicht ist, also ihr Tag existiert:
+
+```bash
+git fetch --tags --quiet; v=$(node -p "require('./package.json').version"); git tag -l "v$v"
+```
+
+- **Tag vorhanden** → neue Version wie unten (Schritte 1–8).
+- **Kein Tag** → es gibt eine **offene Version**. Keine neue Nummer, stattdessen die Änderungen in die offene Version einarbeiten:
+  - `package.json`-Dateien und `package-lock.json` bleiben unverändert.
+  - Den vorhandenen Abschnitt der offenen Version in `CHANGELOG.md` ergänzen (passende `### Added/Changed/Fixed`-Listen erweitern, nicht doppelt anlegen).
+  - Den vorhandenen Eintrag in `news.entries` (`de.ts`/`en.ts`) ergänzen; den Titel bei Bedarf so anpassen, dass er alle Inhalte abdeckt. Reihenfolge `added` → `changed` → `fixed` beibehalten.
+  - `published` in `news.ts` auf die aktuelle Zeit setzen und das Datum im CHANGELOG-Abschnitt passend nachziehen.
+  - Bei einer neuen Phase: In deren Phasen-Datei und in der Tabelle in `plan.md` die offene Version eintragen (z. B. „Version 0.77.0, zusammen mit Phase 77“), nicht `0.<Phase>.0`.
+  - Danach Schritte 6–8.
+
 ## Schritte
 
-1. **Aktuelle Version** aus `package.json` lesen, neue Version bestimmen.
+1. **Aktuelle Version** aus `package.json` lesen, neue Version bestimmen (nur wenn ihr Tag existiert, siehe oben).
 2. **Version in allen vier `package.json`** setzen: `package.json`, `packages/game-core/package.json`, `apps/web/package.json`, `apps/server/package.json`. Danach im Wurzelverzeichnis `npm install` (nie `npm install -w ...`), damit `package-lock.json` folgt.
 3. **`CHANGELOG.md`** (Englisch, Keep a Changelog): neuen Abschnitt `## [x.y.z] - YYYY-MM-DD` ganz oben über dem bisherigen neuesten einfügen (Datei ist groß: nur die ersten ~15 Zeilen mit `limit` lesen, dann per Edit einfügen), mit `### Added` / `### Changed` / `### Fixed` nach Bedarf. Ausführlich und technisch (Aktionen, Validierungsgründe, Protokollversion, neue Felder), Stil wie die vorhandenen Einträge. Das Datum muss zum Datum von `published` in `news.ts` passen (Zeitzone beachten).
 4. **`apps/web/src/news.ts`**: `{ version: 'x.y.z', published: '<ISO-Zeit mit +01:00>' }` als erstes Element von `NEWS`. `published` muss später als der bisher neueste Eintrag sein. Aktuelle Zeit z. B. per `date -Iseconds` (Git Bash).
@@ -40,4 +57,4 @@ Prüfe bei Unsicherheit mit `git diff --stat` bzw. `git log`, was seit der letzt
 - Nicht committen, außer der User verlangt es. Commit-Messages auf Englisch, Format wie `Phase 44: <summary> (0.44.0)` bzw. `<summary> (0.44.1)`, direkt auf `master`.
 
 ## Abschluss
-Kurz melden: alte → neue Version, Titel der Neuigkeit (de), Testergebnis.
+Kurz melden: alte → neue Version (bzw. „in offene Version x.y.z eingearbeitet“), Titel der Neuigkeit (de), Testergebnis.
