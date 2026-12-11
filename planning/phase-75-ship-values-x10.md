@@ -24,6 +24,20 @@
 - **Faktor 10 (User, 2026-12-11):** feine Abstufung ohne unhandlich große Zahlen. Exakt wäre erst ×100.
 - **Spionagewerte ebenfalls ×10 mit eingerechneten Spionage-Rassenboni (User, 2026-12-11):** eine einheitliche Regel für alle vier Werte.
 - **Rundung bei x,5 nach oben (User, 2026-12-11).** Betrifft nur die Geleitfregatte der Terraner (34,5 → 35); alle übrigen Werte gehen glatt auf. Gleitkomma-Reste (114,999… → 115) beim Berechnen beachten.
+- **Ranglistenpunkte:** Schiffspunkte = (Angriff + Verteidigung + Spionageangriff + Spionageabwehr) × `SCORE_PER_SHIP_POINT`. Mit eingerechneten Boni bekommen die Schiffe von Drakoniden, Korund, Pyrarchen, Terranern und Umbriten mehr Punkte als heute (z. B. Lindwurm-Schlachtschiff 18 → 22,3 Punkteeinheiten, +24 %). Das betrifft Rangliste, Größenkorridor und Größenschutz. Entscheidung (User, 2026-12-11): **so lassen**, ein stärkeres Schiff bringt mehr Punkte; keine eigene Punktebasis je Schiff.
+  Messung 2026-12-11 (Simulation, 20 KI, 3 Seeds, Messskript nicht im Repo): Anteil der Schiffspunkte an den Gesamtpunkten und Änderung der Gesamtpunkte durch die eingerechneten Boni:
+
+  | Rasse | Schiffsanteil Tick 600 | Änderung Tick 600 | Schiffsanteil Tick 2.000 | Änderung Tick 2.000 |
+  |---|---|---|---|---|
+  | Terraner | 29 % | +2,2 % | 46 % | +3,4 % |
+  | Drakoniden | 20 % | +4,5 % | 14 % | +3,2 % |
+  | Korund | 30 % | +6,3 % | 14 % | +2,8 % |
+  | Pyrarchen | 23 % | +2,1 % | 21 % | +1,7 % |
+  | Umbriten | 14 % | ±0 | 11 % | ±0 (kaum Spionageabwehr-Schiffe) |
+  | übrige | 10–42 % | ±0 | 10–42 % | ±0 |
+
+  Wirkung gering (+2 bis +6 %, später unter +3,5 %).
+- **Kein Hinweis in der Rassenbeschreibung (User, 2026-12-11):** Die Stärke sieht man an den Schiffswerten.
 - **Keine Spielstand-Migration:** Die Änderung kommt vor dem Reset; ein laufender Stand würde mit den neuen Werten weiterlaufen (Schiffe sind Anzahlen, keine Werte).
 - **Version:** Minor 0.75.0 (Spielregeln, Server). Protokollversion: wie in Phase 73 bleiben (Konstanten liegen in Client und Server gemeinsam), bei der Umsetzung prüfen, ob die Rassenmodifikatoren irgendwo über das Protokoll gehen.
 
@@ -77,7 +91,7 @@ Angriff / Verteidigung / Spionageangriff / Spionageabwehr; alle anderen Rassen (
 
 ## Statuslog
 - 2026-12-11: Phase angelegt (Planung, noch keine Umsetzung).
+- 2026-12-11: Ranglistenpunkte gemessen und entschieden (so lassen), kein Hinweis in der Rassenbeschreibung.
 
 ## Offene Punkte
-- **Ranglistenpunkte:** Schiffspunkte = (Angriff + Verteidigung + Spionageangriff + Spionageabwehr) × `SCORE_PER_SHIP_POINT`. Mit eingerechneten Boni bekommen die Schiffe von Drakoniden, Korund, Pyrarchen, Terranern und Umbriten mehr Punkte als heute (z. B. Lindwurm-Schlachtschiff 18 → 22,3 Punkteeinheiten, +24 %). Das betrifft Rangliste, Größenkorridor und Größenschutz. Vor der Umsetzung klären: so lassen (stärkere Schiffe = mehr Punkte, konsequent) oder Punkte weiter aus den Werten ohne Bonus rechnen (dann bräuchte es eine eigene Punktebasis je Schiff).
-- **Anzeige der Rassenstärke:** Ohne Kampfboni zeigt die Rassenwahl bei Drakoniden, Korund, Pyrarchen, Terranern und Umbriten weniger Boni. Eventuell einen Hinweis „starke Angriffsschiffe“ o. ä. in die Rassenbeschreibung aufnehmen.
+- keine (Entscheidungen vor der Umsetzung getroffen)
