@@ -1,6 +1,6 @@
 # Phase 74: Zufallsrundung der Kampfverluste
 
-> Übersicht: [plan.md](plan.md) · Stand: ✅ abgeschlossen 2026-12-11, 0.79.0 (ursprünglich 0.74.0, nie veröffentlicht) (Backlog B „Kleinstflotten und Rundung der Verluste“, Chat, Rest aus Phase 61; Regeländerung vor dem Season-Start)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ abgeschlossen 2026-12-11, 0.72.0 (ursprünglich 0.74.0, nie veröffentlicht) (Backlog B „Kleinstflotten und Rundung der Verluste“, Chat, Rest aus Phase 61; Regeländerung vor dem Season-Start)
 
 ## Ausgangslage
 `applyCombatLosses` rundete die Verluste je Schiffstyp: der Sieger kaufmännisch, der Verlierer auf (`'ceil'`). Das Aufrunden sollte verhindern, dass Kleinstflotten verlustfrei angreifen (1 Jäger × 30 % → 0). Nebenwirkung: Kleine Bestände eines Typs gingen ganz verloren (2 Kreuzer bei 30 % → beide), obwohl die Verlustrate höchstens etwa 60 % beträgt.

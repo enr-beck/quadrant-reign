@@ -34,7 +34,7 @@ Bevor du die Datei schreibst, kläre mit dem User Ziel, Scope und offene Entsche
 
 ## Entscheidungen
 - **<Thema>:** <Entscheidung und Begründung>
-- **Version:** <Minor 0.NN.0, weil Server/Protokoll/Spielstand betroffen – oder: in offene Version 0.XX.0 eingearbeitet, weil noch nicht veröffentlicht>; Protokollversion <bleibt/steigt>
+- **Version:** <nächste Minor-Version 0.NN.0 (lückenlos nach der aktuellen, nicht die Phasennummer), weil Server/Protokoll/Spielstand betroffen – oder: in offene Version 0.XX.0 eingearbeitet, weil noch nicht veröffentlicht>; Protokollversion <bleibt/steigt>
 
 ## Arbeitspakete
 - [ ] game-core: <Regel/Aktion> (+ `validateAction`, Werte in `constants.ts`)

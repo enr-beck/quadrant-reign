@@ -333,10 +333,10 @@ On GitHub, [`.github/workflows/e2e.yml`](.github/workflows/e2e.yml) runs the bro
 
 ## Versions
 
-Every completed phase is a version `0.<phase>.0`. The version appears in four places, which a test keeps in sync:
+Every completed phase gets the next minor version `0.<n+1>.0`; versions are numbered without gaps (up to 0.71.1 the minor number was the phase number, 0.72.0 contains phases 72–79). The version appears in four places, which a test keeps in sync:
 - all `package.json` files
 - `CHANGELOG.md`
 - the in-game news list (`apps/web/src/news.ts`)
 - the news texts in both language files
 
-A completed version is published by pushing the tag `v0.<phase>.0` (see *Hosting*).
+A completed version is published by pushing the tag `v0.<n>.0` (see *Hosting*).

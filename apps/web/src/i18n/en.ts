@@ -1533,7 +1533,7 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
-      '0.79.0': {
+      '0.72.0': {
         title: 'Ship values ×10, ship decay, fair losses and a smarter AI',
         items: [
           added('If your fleet is over ship capacity, 10 % of the excess ships (at least one) are lost from your home sector every tick, proportionally by ship type. This applies after demolishing docks as well as after losing quadrants. Fleets underway and ships under construction count, but are not lost.'),

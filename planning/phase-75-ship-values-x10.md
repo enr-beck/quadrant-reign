@@ -1,6 +1,6 @@
 # Phase 75: Schiffswerte ×10, Kampf-Rassenboni in den Schiffen
 
-> Übersicht: [plan.md](plan.md) · Stand: ✅ abgeschlossen 2026-12-11, Version 0.79.0 (ursprünglich 0.75.0, nie veröffentlicht) (Backlog B „Rassenboni für Angriff/Verteidigung in die Schiffswerte verlegen“, live #7, #21, #22; letzte Regeländerung vor dem Season-Start)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ abgeschlossen 2026-12-11, Version 0.72.0 (ursprünglich 0.75.0, nie veröffentlicht) (Backlog B „Rassenboni für Angriff/Verteidigung in die Schiffswerte verlegen“, live #7, #21, #22; letzte Regeländerung vor dem Season-Start)
 
 ## Ausgangslage
 - Jede Rasse hat eigene Schiffe, dazu wirken Rassenboni auf Angriff/Verteidigung bzw. Spionage: Angriff Drakoniden +35 %, Korund +50 %, Pyrarchen +20 %; Verteidigung Terraner +15 %, Drakoniden +10 %; Spionageabwehr Umbriten +50 % (Spionageangriff: keine Rasse). Die Stärke einer Rasse steckt also doppelt in Schiffswerten und Bonus (Spieler-Feedback live #7, #21, #22).

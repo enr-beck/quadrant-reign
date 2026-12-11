@@ -1,6 +1,6 @@
 # Phase 73: Teilerstattung beim Entlassen, Gebäude ohne Titanium
 
-> Übersicht: [plan.md](plan.md) · Stand: ✅ abgeschlossen 2026-12-11, 0.79.0 (ursprünglich 0.73.0, nie veröffentlicht) (Backlog B „Teilerstattung beim Entlassen“ live #20, Backlog „Gebäude ohne Titanium-Kosten“; Regeländerungen vor dem Season-Start)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ abgeschlossen 2026-12-11, 0.72.0 (ursprünglich 0.73.0, nie veröffentlicht) (Backlog B „Teilerstattung beim Entlassen“ live #20, Backlog „Gebäude ohne Titanium-Kosten“; Regeländerungen vor dem Season-Start)
 
 ## Ausgangslage
 - **Entlassen** (`DISMISS_SHIPS`, Phase 45) gibt Schiffe im Heimatsektor ersatzlos auf. Spieler wünschen eine Teilerstattung (live #20).
