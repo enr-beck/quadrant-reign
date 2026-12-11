@@ -1587,6 +1587,7 @@ export const de = {
         title: 'KI klärt auch starke Imperien auf',
         items: [
           changed('Die KI wählt ihre Aufklärungsziele nicht mehr nach der kleinsten Punktzahl, sondern nach dem ältesten eigenen Bericht. Starke Imperien bleiben so nicht mehr unbeobachtet und werden auch von der KI angegriffen; das Feld der KI-Imperien wird ausgeglichener.'),
+          fixed('Im Chat erscheinen Wappen jetzt vollständig mit ihrem Muster, wie in Rangliste und Galaxie.'),
         ],
       },
       '0.73.0': {

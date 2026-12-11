@@ -15,6 +15,9 @@ Phase 80: the Terran AI outlier. Measured first (10 seeds × 1200 ticks, `--play
 ### Added
 - `npm run simulate -- --diagnose N`: per AI race as target, sampled every N ticks: defense per quadrant, share of AI attackers with a usable report, attack power ÷ estimated and ÷ real defense (median), share ≥ 1.15, and recon missions per empire with success rate.
 
+### Fixed
+- Chat: empire emblems are drawn at 20 px instead of 16 px, so they show their pattern like everywhere else (the `Emblem` component hides the pattern at 16 px and below; e.g. a horizontally split emblem appeared as one colour). Feedback #24; the online E2E test now compares the chat emblem with the chosen one.
+
 ### Notes
 - Not changed: the Terran research plan (no effect, 168k with the default plan) and `annexBudgetShare` of the Terran AI (0.5 → 1.79×, 0.2 → 1.92×: money not spent on annexation goes into ships, which also count as points). The 1.3× target is not reached; further levers are in the backlog.
 

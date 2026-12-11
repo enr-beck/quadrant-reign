@@ -317,6 +317,8 @@ test('Online: Beitritt mit eigenem Wappen, sichtbar für andere und im Chat (Pha
   await openTab(beta, 'Chat');
   const message = beta.getByRole('log', { name: 'Chatnachrichten' }).getByRole('listitem').filter({ hasText: 'Seht mein Wappen' });
   await expect(message.locator('svg.emblem')).toHaveCount(1);
+  // Feedback #24: auch im Chat vollständig, mit Muster (wie in Rangliste und Galaxie)
+  expect(strip(await message.locator('svg.emblem').innerHTML())).toBe(chosen);
 });
 
 test('Online: Chaträume, Direktnachrichten, Blockieren und Melden', async ({ browser }) => {

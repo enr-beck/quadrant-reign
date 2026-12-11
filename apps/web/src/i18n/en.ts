@@ -1538,6 +1538,7 @@ export const en: Messages = {
         title: 'AI scouts strong empires too',
         items: [
           changed('The AI no longer picks reconnaissance targets by the lowest score, but by its oldest own report. Strong empires no longer go unwatched and get attacked by the AI as well; the field of AI empires becomes more even.'),
+          fixed('Emblems in the chat now appear in full with their pattern, as in the ranking and the galaxy.'),
         ],
       },
       '0.73.0': {

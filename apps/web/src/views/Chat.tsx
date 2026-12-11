@@ -314,7 +314,7 @@ export function Chat({ game, sub }: { game: GameApi; navigate: Navigate; sub?: s
                     <time className="dim" dateTime={new Date(msg.sentAt).toISOString()} title={fmtDateTime(new Date(msg.sentAt).toISOString())}>
                       {fmtTime(msg.sentAt)}
                     </time>{' '}
-                    {emblem && <Emblem emblem={emblem} size={16} />}{' '}
+                    {emblem && <Emblem emblem={emblem} size={20} />}{' '}
                     {own ? (
                       <>
                         <strong className={race ? `race-name race-${race}` : undefined}>{msg.name}</strong>
