@@ -243,19 +243,27 @@ export function formatSimulation(runs: readonly RunResult[], options: Simulation
   }
   out.push('');
 
-  // 6. Wirtschaft und Forschung je KI-Rasse am Ende (Phase 50)
-  out.push('Je KI-Rasse am Ende (Durchschnitt): Quadranten, Punkte, Credits/Tick, Titanium/Tick, Forschungsstufen');
-  out.push(`  ${''.padEnd(11)} ${'Quadr.'.padStart(7)} ${'Punkte'.padStart(8)} ${'Cr/T'.padStart(6)} ${'Ti/T'.padStart(6)} ${'Σ F.'.padStart(5)}   ${RESEARCH_IDS.map(researchShort).join(' ')}`);
-  for (const race of RACE_IDS) {
-    const empires = runs.flatMap((r) => Object.values(r.final.empires).filter((e) => r.groupOf[e.id] === 'KI' && e.race === race));
-    if (empires.length === 0) continue;
-    const avg = (f: (e: (typeof empires)[number]) => number) => empires.reduce((sum, e) => sum + f(e), 0) / empires.length;
-    const levels = RESEARCH_IDS.map((r) => num(avg((e) => e.research[r])).padStart(researchShort(r).length));
-    const total = avg((e) => RESEARCH_IDS.reduce((sum, r) => sum + e.research[r], 0));
-    out.push(
-      `  ${race.padEnd(11)} ${num(avg((e) => e.quadrants)).padStart(7)} ${num(avg(getEmpireScore), 0).padStart(8)} ` +
-        `${num(avg(getCreditsPerTick), 0).padStart(6)} ${num(avg(getTitaniumPerTick), 0).padStart(6)} ${num(total).padStart(5)}   ${levels.join(' ')}`,
-    );
+  // 6. Wirtschaft und Forschung je Rasse am Ende: KI (Phase 50) und aktive Spieler (gleiches Verhalten für alle Rassen,
+  // zeigt die Stärke der Rasse ohne KI-Profil; mit --players 10 kommt jede Rasse in jedem Seed vor)
+  const raceTable = (group: Group, title: string) => {
+    out.push(`${title} am Ende (Durchschnitt): Quadranten, Punkte, Credits/Tick, Titanium/Tick, Forschungsstufen`);
+    out.push(`  ${''.padEnd(11)} ${'Quadr.'.padStart(7)} ${'Punkte'.padStart(8)} ${'Cr/T'.padStart(6)} ${'Ti/T'.padStart(6)} ${'Σ F.'.padStart(5)}   ${RESEARCH_IDS.map(researchShort).join(' ')}`);
+    for (const race of RACE_IDS) {
+      const empires = runs.flatMap((r) => Object.values(r.final.empires).filter((e) => r.groupOf[e.id] === group && e.race === race));
+      if (empires.length === 0) continue;
+      const avg = (f: (e: (typeof empires)[number]) => number) => empires.reduce((sum, e) => sum + f(e), 0) / empires.length;
+      const levels = RESEARCH_IDS.map((r) => num(avg((e) => e.research[r])).padStart(researchShort(r).length));
+      const total = avg((e) => RESEARCH_IDS.reduce((sum, r) => sum + e.research[r], 0));
+      out.push(
+        `  ${race.padEnd(11)} ${num(avg((e) => e.quadrants)).padStart(7)} ${num(avg(getEmpireScore), 0).padStart(8)} ` +
+          `${num(avg(getCreditsPerTick), 0).padStart(6)} ${num(avg(getTitaniumPerTick), 0).padStart(6)} ${num(total).padStart(5)}   ${levels.join(' ')}`,
+      );
+    }
+  };
+  raceTable('KI', 'Je KI-Rasse');
+  if (options.players > 0) {
+    out.push('');
+    raceTable('aktiv', 'Je Rasse der aktiven Spieler');
   }
 
   // 7. Raub-Auswertung (Phase 68)

@@ -32,7 +32,12 @@ describe('Simulation der KI-Aggressivität', () => {
     const raceHeader = out.findIndex((l) => l.startsWith('Je KI-Rasse am Ende'));
     expect(raceHeader).toBeGreaterThan(0);
     expect(out[raceHeader + 1]).toMatch(/eD +dD +wT/);
-    expect(out.slice(raceHeader + 2).filter((l) => /^ {2}(terran|drakonid|nyxari) /.test(l))).toHaveLength(3);
+    const aiRows = out.slice(raceHeader + 2, out.indexOf('', raceHeader));
+    expect(aiRows.filter((l) => /^ {2}(terran|drakonid|nyxari) /.test(l))).toHaveLength(3);
+    // Aktive Spieler je Rasse (gleiches Verhalten für alle Rassen): ein aktiver Spieler, also eine Zeile
+    const activeHeader = out.findIndex((l) => l.startsWith('Je Rasse der aktiven Spieler am Ende'));
+    expect(activeHeader).toBeGreaterThan(raceHeader);
+    expect(out.slice(activeHeader + 2).filter((l) => /^ {2}[a-z]+ +\d/.test(l))).toHaveLength(1);
     expect(out.join('\n')).not.toContain('Raub-Auswertung');
     expect(runSimulateCommand(['--seeds', '0'], (l) => out.push(l), (l) => err.push(l))).toBe(2);
     expect(err[0]).toMatch(/Aufruf/);
