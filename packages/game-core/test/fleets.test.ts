@@ -111,7 +111,7 @@ describe('LAUNCH_ATTACK – Ablauf', () => {
     // den ersten PRNG-Stand nehmen, bei dem der Jäger fällt
     const run = (rng: number) => {
       let s = updateEmpire({ ...game(), rng }, B, (e) => ({ ...e, ships: { terranBattlecruiser: 200 } }));
-      s = updateEmpire(s, A, (e) => ({ ...e, quadrants: 200 })); // Korridor einhalten
+      // Korridor nach Quadranten (Phase 81): A und B gleich groß, die Flotte von B zählt nicht
       s = applyAction(s, attack({ drakonidClawFighter: 1 }));
       return runTicks(s, TRAVEL);
     };

@@ -235,7 +235,7 @@ describe('Ansichten rendern ohne Fehler', () => {
   it('Galaxie: erreichbare Ziele mit Aktionen, gesperrte gesammelt mit Grund', () => {
     const html = renderToStaticMarkup(<Galaxy game={game} navigate={() => {}} />);
     expect(html).toContain('Erreichbare Ziele');
-    expect(html).toMatch(/Eigene Punkte: [\d.,]+ · erreichbar: ab [\d.,]+/);
+    expect(html).toMatch(/Eigene Quadranten: [\d.,]+ · erreichbar: ab [\d.,]+ Quadranten/);
     const [targets, blocked = ''] = html.split('Derzeit nicht erreichbar');
     expect(targets).toContain('>Angriff</button>');
     expect(blocked).not.toContain('<button');

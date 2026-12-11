@@ -4,6 +4,15 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.76.0] - 2026-12-11
+
+Phase 81 (trial): the size corridor uses space quadrants instead of score. Affects game rules, the player view and the protocol (version 35 → 36).
+
+### Changed
+- Size corridor for attacks and espionage compares space quadrants instead of score: a target needs at least `SIZE_CORRIDOR_MIN` (50 %) of your quadrants (limit included), still no upper limit; facilities and ships no longer count. Same function for server, client and AI (`getQuadrantCorridor`, `checkQuadrantCorridor`, `checkSizeCorridor` in `protection.ts`, replacing the score versions). Right of revenge still lifts the corridor. The size protection on losses (phase 46) stays score-based.
+- Quadrant counts are public: `PublicEmpire.quadrants` in the player view; galaxy and ranking show the exact number for every empire instead of the recon estimate (`knownQuadrants` removed). Galaxy shows "Your quadrants: N · reachable: from M quadrants"; corridor note, info, help and gameplay guide (de/en) explain the quadrant basis.
+- AI simulation (5 seeds × 1200 ticks, 20 AI, 10 passive and 10 active players): AI almost unchanged (4.63 instead of 4.66 attacks per AI and 100 ticks, 3,213 instead of 3,242 quadrants at the end). New: passive players with 50 quadrants and few buildings or ships are now reachable early (18 attacks, 58 recons, 30 thefts instead of none; first attack at tick 184).
+
 ## [0.75.0] - 2026-12-11
 
 Balancing change in game-core (affects the server), plus the client changes first prepared as 0.74.4 (never tagged, merged into this version).

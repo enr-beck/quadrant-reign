@@ -76,7 +76,7 @@ export function hangarSession(fleetShips = 60) {
   const shipType = SHIP_TYPE_IDS.filter((id) => SHIPS[id].race === race && SHIPS[id].kind === 'combat').at(-1)!;
   state = updateEmpire(state, enemy, (e) => ({ ...e, ships: { [shipType]: 10 } }));
   state = applyAction(state, { type: 'LAUNCH_ATTACK', empireId: enemy, targetId: me, ships: { [shipType]: 10 } });
-  // Die Flotte erst unterwegs verstärken, sonst wäre der Spieler zu klein (Punktekorridor) – so sicher ein Sieg. Nicht zu groß: Größenschutz senkt sonst die Verluste unter das, was die Hangars retten (Phase 75: 200 → 60, Drakoniden-Schiffe zählen mehr Punkte)
+  // Die Flotte erst unterwegs verstärken, sonst wäre der Spieler zu klein (früher Punktekorridor, seit Phase 81 zählen nur Quadranten) – so sicher ein Sieg. Nicht zu groß: Größenschutz senkt sonst die Verluste unter das, was die Hangars retten (Phase 75: 200 → 60, Drakoniden-Schiffe zählen mehr Punkte)
   state = updateEmpire(state, enemy, (e) => ({ ...e, fleets: e.fleets.map((f) => ({ ...f, ships: { [shipType]: fleetShips } })) }));
   const travel = getFleetTravelTicks(state.empires[enemy]!);
   for (let i = 0; i < travel; i++) state = advanceTick(state);

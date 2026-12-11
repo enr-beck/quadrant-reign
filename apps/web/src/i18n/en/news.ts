@@ -10,6 +10,13 @@ export const news: Messages['news'] = {
   latest: 'current',
   kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
   entries: {
+    '0.76.0': {
+      title: 'Size corridor by space quadrants',
+      items: [
+        changed('Trial: the size corridor for attacks and espionage now depends on space quadrants instead of score. A target needs at least half as many quadrants as you; there is still no upper limit. Facilities and ships no longer shift the corridor.'),
+        changed('The quadrant count of every empire is now public and shown in the galaxy and the ranking, without reconnaissance.'),
+      ],
+    },
     '0.75.0': {
       title: 'Faster annexation, share combat reports',
       items: [

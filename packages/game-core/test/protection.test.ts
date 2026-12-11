@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ATTACK_COOLDOWN_TICKS, NEWBIE_PROTECTION_TICKS, SIZE_CORRIDOR_MAX, SIZE_CORRIDOR_MIN } from '../src/constants';
-import { checkCanAttack, checkCanSpy, checkScoreCorridor, getAttackCooldownRemaining, getEmpireScore, getEmpireScoreParts, getScoreCorridor } from '../src/protection';
+import { checkCanAttack, checkCanSpy, checkQuadrantCorridor, getAttackCooldownRemaining, getEmpireScore, getEmpireScoreParts, getQuadrantCorridor, toPublicEmpire } from '../src/protection';
 import { REASONS } from '../src/reasons';
 import { updateEmpire } from '../src/state';
 import type { GameState } from '../src/types';
@@ -88,19 +88,43 @@ describe('checkCanSpy', () => {
   });
 });
 
-describe('getScoreCorridor', () => {
-  it('liefert die Grenzen, die checkScoreCorridor einschließlich anwendet', () => {
+describe('getQuadrantCorridor (Phase 81)', () => {
+  it('liefert die Grenzen, die checkQuadrantCorridor einschließlich anwendet', () => {
     const own = 1000;
-    const { min, max } = getScoreCorridor(own);
+    const { min, max } = getQuadrantCorridor(own);
     expect(min).toBe(own * SIZE_CORRIDOR_MIN);
     expect(max).toBe(own * SIZE_CORRIDOR_MAX);
-    expect(checkScoreCorridor(own, min).ok).toBe(true);
-    expect(checkScoreCorridor(own, min - 0.25)).toEqual({ ok: false, reason: REASONS.TARGET_TOO_SMALL });
+    expect(checkQuadrantCorridor(own, min).ok).toBe(true);
+    expect(checkQuadrantCorridor(own, min - 1)).toEqual({ ok: false, reason: REASONS.TARGET_TOO_SMALL });
   });
 
   it('ist nach oben offen (Phase 47)', () => {
     expect(SIZE_CORRIDOR_MAX).toBe(Infinity);
-    expect(getScoreCorridor(1000).max).toBe(Infinity);
-    expect(checkScoreCorridor(1000, Number.MAX_SAFE_INTEGER).ok).toBe(true);
+    expect(getQuadrantCorridor(1000).max).toBe(Infinity);
+    expect(checkQuadrantCorridor(1000, Number.MAX_SAFE_INTEGER).ok).toBe(true);
+  });
+
+  it('zählt nur Raumquadranten, nicht die Punkte: große Flotte ohne Quadranten bleibt angreifbar', () => {
+    // A und B gleich viele Quadranten, B hat aber eine riesige Flotte (viel mehr Punkte) bzw. A viel mehr Punkte als B
+    const fleetHeavy = updateEmpire(game(), B, (e) => ({ ...e, ships: { ...e.ships, terranEscortFrigate: 50_000 } }));
+    expect(getEmpireScore(fleetHeavy.empires[B]!)).toBeGreaterThan(10 * getEmpireScore(fleetHeavy.empires[A]!));
+    // früher (Punkte): B hätte A nicht angreifen dürfen, A ist nach Punkten viel zu klein
+    expect(checkCanAttack(fleetHeavy, B, A)).toEqual({ ok: true });
+    expect(checkCanSpy(fleetHeavy, B, A)).toEqual({ ok: true });
+
+    // Umgekehrt: Ziel mit vielen Punkten, aber weniger als der Hälfte der Quadranten ist zu klein
+    const own = fleetHeavy.empires[A]!.quadrants;
+    const fewQuadrants = updateEmpire(fleetHeavy, B, (e) => ({ ...e, quadrants: Math.ceil(own * SIZE_CORRIDOR_MIN) - 1 }));
+    expect(getEmpireScore(fewQuadrants.empires[B]!)).toBeGreaterThan(getEmpireScore(fewQuadrants.empires[A]!));
+    expect(failReason(checkCanAttack(fewQuadrants, A, B))).toBe(REASONS.TARGET_TOO_SMALL);
+    expect(failReason(checkCanSpy(fewQuadrants, A, B))).toBe(REASONS.TARGET_TOO_SMALL);
+    // genau an der Grenze erreichbar
+    const atLimit = updateEmpire(fleetHeavy, B, (e) => ({ ...e, quadrants: own * SIZE_CORRIDOR_MIN }));
+    expect(checkCanAttack(atLimit, A, B)).toEqual({ ok: true });
+  });
+
+  it('die öffentliche Sicht enthält die Quadrantenzahl', () => {
+    const s = updateEmpire(game(), B, (e) => ({ ...e, quadrants: 123 }));
+    expect(toPublicEmpire(s.empires[B]!, s.tick).quadrants).toBe(123);
   });
 });

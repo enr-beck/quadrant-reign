@@ -139,10 +139,10 @@ export const help = {
       body: (v: HelpValues) => [
         `Anfängerschutz: Die ersten ${v.newbieTicks} Ticks kannst du weder angegriffen noch ausspioniert werden. Du selbst kannst in dieser Zeit auch niemanden angreifen. In der Galaxie kannst du den Schutz vorzeitig beenden; das lässt sich nicht rückgängig machen.`,
         v.corridorMax
-          ? `Punktekorridor: Du kannst nur Imperien mit ${v.corridorMin} bis ${v.corridorMax} deiner eigenen Punkte angreifen oder ausspionieren.`
-          : `Punktekorridor: Du kannst Imperien mit mindestens ${v.corridorMin} deiner eigenen Punkte angreifen oder ausspionieren. Nach oben gibt es keine Grenze.`,
+          ? `Größenkorridor: Du kannst nur Imperien mit ${v.corridorMin} bis ${v.corridorMax} deiner Raumquadranten angreifen oder ausspionieren. Punkte, Einrichtungen und Schiffe zählen dafür nicht.`
+          : `Größenkorridor: Du kannst Imperien mit mindestens ${v.corridorMin} deiner Raumquadranten angreifen oder ausspionieren. Nach oben gibt es keine Grenze. Punkte, Einrichtungen und Schiffe zählen dafür nicht; die Quadrantenzahl aller Imperien siehst du in Galaxie und Rangliste.`,
         `Dasselbe Ziel kannst du erst ${v.cooldown} Ticks nach deinem letzten Angriff wieder angreifen.`,
-        `Racherecht: Wirst du angegriffen, darfst du den Angreifer ${v.revengeTicks} Ticks lang auch außerhalb des Punktekorridors (also auch, wenn er zu klein ist) angreifen und ausspionieren. Dein erster Gegenangriff verbraucht das Recht; Anfängerschutz und Wartezeit gelten weiter.`,
+        `Racherecht: Wirst du angegriffen, darfst du den Angreifer ${v.revengeTicks} Ticks lang auch außerhalb des Größenkorridors (also auch, wenn er zu klein ist) angreifen und ausspionieren. Dein erster Gegenangriff verbraucht das Recht; Anfängerschutz und Wartezeit gelten weiter.`,
         `Angriffs-Status: Zählt, wie oft ein Imperium in den letzten ${v.siegeWindow} Ticks eine Verteidigung verloren hat. Weiß: keinmal, volle Verluste. Gelb: einmal, bei einem weiteren verlorenen Kampf verliert es nur ${v.siegeYellow} der üblichen Quadranten und Schiffe. Rot: mehrmals, nur noch ${v.siegeRed}. Abgewehrte Angriffe zählen nicht. Die Galaxie zeigt den Status jedes Imperiums.`,
         `Größenschutz: Greift ein Imperium mit mehr Punkten an, verliert der Verteidiger weniger Quadranten und Schiffe – umso weniger, je größer der Abstand ist. Gegen einen doppelt so großen Angreifer sind es nur ${v.sizeDouble} der üblichen Verluste. Der Größenschutz kommt zum Angriffs-Status hinzu; der Kampfbericht und der Kampfrechner zeigen ihn an.`,
       ],

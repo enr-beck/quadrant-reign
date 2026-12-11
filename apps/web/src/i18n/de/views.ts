@@ -265,25 +265,21 @@ export const ranking = {
     rankPoints: (rank: N, points: N) => `${rank}. Platz · ${points} P.`,
     pointsShare: (points: N, share: N) => `${points} Punkte (${share})`,
   },
-  note: 'Punkte ergeben sich aus Quadranten, Einrichtungen und Schiffen (auch unterwegs). Gleiche Punkte teilen sich einen Platz; der Rückstand bezieht sich auf das nächstbessere Imperium. Fremde Quadrantenzahlen kennst du nur aus deinen Aufklärungsberichten.',
+  note: 'Punkte ergeben sich aus Quadranten, Einrichtungen und Schiffen (auch unterwegs). Gleiche Punkte teilen sich einen Platz; der Rückstand bezieht sich auf das nächstbessere Imperium. Die Quadrantenzahl bestimmt den Größenkorridor für Angriff und Spionage.',
 };
 
 export const quadrantIntel = {
   column: 'Quadranten',
-  spied: (n: N) => `~${n}`,
   age: (n: N) => (n === '1' ? 'vor 1 Tick' : `vor ${n} Ticks`),
   current: 'aktuell',
-  spiedTitle: (tick: N) => `Laut deinem Aufklärungsbericht von Tick ${tick}`,
-  unknown: '?',
-  unknownTitle: 'Noch nicht ausspioniert: Eine erfolgreiche Aufklärung zeigt die Quadrantenzahl.',
 };
 
 export const galaxy = {
   targetsTitle: 'Erreichbare Ziele',
   blockedTitle: 'Derzeit nicht erreichbar',
-  corridorRange: (own: N, min: N, max: N) => `Eigene Punkte: ${own} · erreichbar: ${min} – ${max}`,
-  corridorRangeOpen: (own: N, min: N) => `Eigene Punkte: ${own} · erreichbar: ab ${min}`,
-  noTargets: 'Derzeit liegt kein Imperium ohne Anfängerschutz in deinem Punktebereich.',
+  corridorRange: (own: N, min: N, max: N) => `Eigene Quadranten: ${own} · erreichbar: ${min} – ${max} Quadranten`,
+  corridorRangeOpen: (own: N, min: N) => `Eigene Quadranten: ${own} · erreichbar: ab ${min} Quadranten`,
+  noTargets: 'Derzeit liegt kein Imperium ohne Anfängerschutz in deinem Größenkorridor.',
   ownProtected: (n: N) => `Du stehst bis Tick ${n} unter Anfängerschutz: Bis dahin kannst du weder angreifen noch spionieren und wirst selbst nicht angegriffen.`,
   afterOwnProtection: 'erreichbar nach Ende deines Anfängerschutzes',
   endProtection: 'Schutz jetzt beenden',
@@ -299,7 +295,7 @@ export const galaxy = {
   attackable: 'angreifbar',
   cooldown: (n: N) => ` (${n} T)`,
   revenge: (n: N) => `Racherecht · noch ${n} T`,
-  revengeTitle: 'Dieses Imperium hat dich angegriffen. Du darfst es auch außerhalb des Punktekorridors angreifen und ausspionieren; dein erster Gegenangriff verbraucht das Recht.',
+  revengeTitle: 'Dieses Imperium hat dich angegriffen. Du darfst es auch außerhalb des Größenkorridors angreifen und ausspionieren; dein erster Gegenangriff verbraucht das Recht.',
   siege: 'Angriffs-Status',
   siegeLevels: { white: 'Weiß', yellow: 'Gelb', red: 'Rot' },
   siegeTitles: {
@@ -316,13 +312,13 @@ export const galaxy = {
   player: 'Spieler',
   corridorInfoLabel: 'Warum gibt es den Größenkorridor?',
   corridorInfo:
-    'Der Korridor sorgt dafür, dass große Imperien kleine nicht einfach überrollen und kleine nicht ohne Risiko an viel größeren nagen. Er richtet sich nach den Punkten aus Quadranten, Einrichtungen und Schiffen und wandert mit, wenn du wächst. Ausnahme: Mit Racherecht greifst du deinen Angreifer auch außerhalb des Korridors an.',
+    'Der Korridor sorgt dafür, dass große Imperien kleine nicht einfach überrollen und kleine nicht ohne Risiko an viel größeren nagen. Er richtet sich nach der Zahl der Raumquadranten, nicht nach den Punkten: Einrichtungen und Schiffe verschieben ihn nicht. Er wandert mit, wenn du wächst. Ausnahme: Mit Racherecht greifst du deinen Angreifer auch außerhalb des Korridors an.',
   corridorInfoOpen:
-    'Der Korridor sorgt dafür, dass große Imperien kleine nicht einfach überrollen. Nach oben ist er offen: Größere Imperien kannst du immer angreifen, damit sich niemand über Punkte in Sicherheit bringt. Ein Sieg erobert höchstens so viele Quadranten, wie du selbst hast. Der Korridor richtet sich nach den Punkten aus Quadranten, Einrichtungen und Schiffen und wandert mit, wenn du wächst. Ausnahme: Mit Racherecht greifst du deinen Angreifer auch an, wenn er zu klein ist.',
+    'Der Korridor sorgt dafür, dass große Imperien kleine nicht einfach überrollen. Nach oben ist er offen: Größere Imperien kannst du immer angreifen, damit sich niemand durch Wachstum in Sicherheit bringt. Ein Sieg erobert höchstens so viele Quadranten, wie du selbst hast. Der Korridor richtet sich nach der Zahl der Raumquadranten, nicht nach den Punkten: Einrichtungen und Schiffe verschieben ihn nicht. Er wandert mit, wenn du wächst. Ausnahme: Mit Racherecht greifst du deinen Angreifer auch an, wenn er zu klein ist.',
   corridorNote: (min: string, max: string) =>
-    `Punkte bestimmen den Größenkorridor: Angriffe und Spionage sind nur gegen Imperien mit ${min} bis ${max} der eigenen Punkte erlaubt.`,
+    `Raumquadranten bestimmen den Größenkorridor: Angriffe und Spionage sind nur gegen Imperien mit ${min} bis ${max} deiner Quadrantenzahl erlaubt.`,
   corridorNoteOpen: (min: string) =>
-    `Punkte bestimmen den Größenkorridor: Angriffe und Spionage sind gegen Imperien mit mindestens ${min} der eigenen Punkte erlaubt, nach oben ohne Grenze.`,
+    `Raumquadranten bestimmen den Größenkorridor: Angriffe und Spionage sind gegen Imperien mit mindestens ${min} deiner Quadrantenzahl erlaubt, nach oben ohne Grenze.`,
   spyTitle: (name: string) => `Spionage: ${name}`,
   mission: 'Mission',
   spyAttackValue: 'Spio-Angriff',

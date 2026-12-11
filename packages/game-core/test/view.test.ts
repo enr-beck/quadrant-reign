@@ -42,6 +42,7 @@ describe('getPlayerView', () => {
       isAI: true,
       emblem: s.empires[B]!.emblem,
       score: getEmpireScore(s.empires[B]!),
+      quadrants: s.empires[B]!.quadrants,
       protectedUntilTick: NEWBIE_PROTECTION_TICKS,
       siege: 'white',
     });

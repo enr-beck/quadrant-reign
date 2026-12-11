@@ -580,8 +580,10 @@ export interface PublicEmpire {
   race: RaceId;
   isAI: boolean;
   emblem: Emblem;
-  /** Punkte für den Größenkorridor */
+  /** Punkte für Rangliste und Größenschutz */
   score: number;
+  /** Raumquadranten (öffentlich seit Phase 81, Grundlage des Größenkorridors) */
+  quadrants: number;
   protectedUntilTick: number;
   /** Angriffs-Status zum Tick der Sicht (Phase 38) */
   siege: SiegeStatus;

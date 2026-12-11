@@ -664,9 +664,9 @@ export const LATE_JOIN_PROTECTION_PER_TICK = 0.25;
 /** … höchstens so viele Ticks zusätzlich. */
 export const LATE_JOIN_MAX_EXTRA_PROTECTION_TICKS = 96;
 /**
- * Größenkorridor: Ziel-Punkte müssen zwischen MIN und MAX × eigene Punkte liegen. Seit Phase 47 ist er nach oben offen
- * (`Infinity`): Größere dürfen immer angegriffen werden, niemand kann sich über Punkte in Sicherheit bringen. Ein
- * endlicher Wert führt die Obergrenze wieder ein (die Oberfläche zeigt dann wieder einen Bereich).
+ * Größenkorridor für Angriff und Spionage: Die Raumquadranten des Ziels müssen zwischen MIN und MAX × eigene Quadranten
+ * liegen (seit Phase 81; vorher Punkte). Seit Phase 47 ist er nach oben offen (`Infinity`): Größere dürfen immer
+ * angegriffen werden. Ein endlicher Wert führt die Obergrenze wieder ein (die Oberfläche zeigt dann wieder einen Bereich).
  */
 export const SIZE_CORRIDOR_MIN = 0.5;
 export const SIZE_CORRIDOR_MAX = Infinity;
