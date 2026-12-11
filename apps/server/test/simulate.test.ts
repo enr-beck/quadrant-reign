@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { NEWBIE_PROTECTION_TICKS } from '@quadrant-reign/game-core';
-import { DEFAULT_SIMULATION, parseSimulationArgs, runSimulateCommand, runSimulation } from '../src/simulateCli';
+import { DEFAULT_SIMULATION, parseSimulationArgs, runSimulateCommand, runSimulation, simulationJobs } from '../src/simulateCli';
 
 describe('Simulation der KI-Aggressivität', () => {
   it('liest die Optionen und lehnt Unsinn ab', () => {
@@ -9,6 +9,17 @@ describe('Simulation der KI-Aggressivität', () => {
     expect(parseSimulationArgs(['--ticks', '0'])).toBeNull();
     expect(parseSimulationArgs(['--foo', '1'])).toBeNull();
     expect(parseSimulationArgs(['--ticks', 'x'])).toBeNull();
+  });
+
+  it('verteilt die Seeds auf Worker: höchstens je Seed einer, automatisch Kerne − 1', () => {
+    const options = { ...DEFAULT_SIMULATION, seeds: 10 };
+    expect(simulationJobs(options, 16)).toBe(10);
+    expect(simulationJobs({ ...options, seeds: 3 }, 16)).toBe(3);
+    expect(simulationJobs(options, 4)).toBe(3);
+    expect(simulationJobs(options, 1)).toBe(1);
+    expect(simulationJobs({ ...options, jobs: 1 }, 16)).toBe(1);
+    expect(simulationJobs({ ...options, jobs: 4 }, 16)).toBe(4);
+    expect(parseSimulationArgs(['--jobs', '2'])).toMatchObject({ jobs: 2 });
   });
 
   it('ist reproduzierbar und hält den Anfängerschutz ein', () => {

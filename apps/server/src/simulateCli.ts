@@ -8,8 +8,13 @@
  *   npm run simulate -- --theft 50          zusätzlich Raub-Auswertung (Phase 68), Stichprobe alle 50 Ticks:
  *                                           ungeschützter Vorrat in Ticks Einkommen und Beute je Raub (KI-Dieb → Ziel)
  *                                           in Ticks Einkommen des Diebs, je Zielgruppe (Median und 90. Perzentil)
+ *   npm run simulate -- --jobs 4            Seeds parallel in so vielen Worker-Threads (Standard 0 = automatisch:
+ *                                           je Seed einer, höchstens Prozessorkerne − 1; 1 = nacheinander). Ergebnisse
+ *                                           sind unabhängig davon gleich.
  */
+import { availableParallelism } from 'node:os';
 import { pathToFileURL } from 'node:url';
+import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
 import { resolve } from 'node:path';
 import {
   advanceTick,
@@ -51,9 +56,11 @@ export interface SimulationOptions {
   bucket: number;
   /** Raub-Auswertung: Stichprobe alle so viele Ticks (0 = aus) */
   theft: number;
+  /** Worker-Threads für die Seeds (0 = automatisch, 1 = nacheinander); nur auf der Kommandozeile */
+  jobs: number;
 }
 
-export const DEFAULT_SIMULATION: SimulationOptions = { ticks: 600, seeds: 5, ai: 20, players: 2, bucket: 100, theft: 0 };
+export const DEFAULT_SIMULATION: SimulationOptions = { ticks: 600, seeds: 5, ai: 20, players: 2, bucket: 100, theft: 0, jobs: 0 };
 
 type Group = 'KI' | 'passiv' | 'aktiv';
 const GROUPS: readonly Group[] = ['KI', 'passiv', 'aktiv'];
@@ -321,7 +328,7 @@ export function formatSimulation(runs: readonly RunResult[], options: Simulation
   return out;
 }
 
-const USAGE = 'Aufruf: npm run simulate [-- --ticks N --seeds N --ai N --players N --bucket N --theft N]';
+const USAGE = 'Aufruf: npm run simulate [-- --ticks N --seeds N --ai N --players N --bucket N --theft N --jobs N]';
 
 export function parseSimulationArgs(args: readonly string[]): SimulationOptions | null {
   const options = { ...DEFAULT_SIMULATION };
@@ -347,6 +354,67 @@ export function runSimulateCommand(args: readonly string[], out: (line: string) 
   return 0;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  process.exitCode = runSimulateCommand(process.argv.slice(2), (l) => console.log(l), (l) => console.error(l));
+/** Anzahl Worker für die Seeds: --jobs oder automatisch (je Seed einer, höchstens Kerne − 1). */
+export function simulationJobs(options: SimulationOptions, cores: number = availableParallelism()): number {
+  const wanted = options.jobs > 0 ? options.jobs : Math.max(1, cores - 1);
+  return Math.max(1, Math.min(wanted, options.seeds));
+}
+
+interface WorkerTask {
+  simulateSeed: number;
+  options: SimulationOptions;
+}
+
+/** Rechnet einen Seed in einem Worker-Thread (dieselbe Datei, siehe unten). */
+function runSimulationInWorker(seed: number, options: SimulationOptions): Promise<RunResult> {
+  return new Promise((done, fail) => {
+    const task: WorkerTask = { simulateSeed: seed, options };
+    const worker = new Worker(new URL(import.meta.url), { workerData: task });
+    worker.once('message', (result: RunResult) => done(result));
+    worker.once('error', fail);
+    worker.once('exit', (code) => {
+      if (code !== 0) fail(new Error(`Simulation Seed ${seed}: Worker beendet mit Code ${code}`));
+    });
+  });
+}
+
+/** Wie runSimulateCommand, aber die Seeds parallel in Worker-Threads (Kommandozeile). */
+export async function runSimulateCommandParallel(
+  args: readonly string[],
+  out: (line: string) => void,
+  err: (line: string) => void,
+): Promise<number> {
+  const options = parseSimulationArgs(args);
+  if (!options) {
+    err(USAGE);
+    return 2;
+  }
+  const jobs = simulationJobs(options);
+  if (jobs <= 1) return runSimulateCommand(args, out, err);
+  const runs: RunResult[] = new Array<RunResult>(options.seeds);
+  let next = 1;
+  const lane = async () => {
+    while (next <= options.seeds) {
+      const seed = next++;
+      runs[seed - 1] = await runSimulationInWorker(seed, options);
+    }
+  };
+  await Promise.all(Array.from({ length: jobs }, lane));
+  for (const line of formatSimulation(runs, options)) out(line);
+  return 0;
+}
+
+const task = workerData as WorkerTask | undefined;
+if (!isMainThread && parentPort && task?.simulateSeed) {
+  parentPort.postMessage(runSimulation(task.simulateSeed, task.options));
+} else if (isMainThread && process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  runSimulateCommandParallel(process.argv.slice(2), (l) => console.log(l), (l) => console.error(l)).then(
+    (code) => {
+      process.exitCode = code;
+    },
+    (error: unknown) => {
+      console.error(error);
+      process.exitCode = 1;
+    },
+  );
 }

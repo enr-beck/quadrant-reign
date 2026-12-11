@@ -63,6 +63,10 @@ Folgen aus den Messungen in Phase 78:
   - Typecheck grün; game-core 764 Tests (neu `test/aiRebalance.test.ts`, 17), Server 205, Web 302 grün.
   - Messung (gleiche Parameter): 70 abgerissene Gebäude und 60 entlassene Schiffe über alle 10 Seeds (KI), aktive Spieler 0. Ergebnisse praktisch wie nach Schritt 1: Terraner-KI 162.668, Lumen 86.417, Collective 70.989, Nyxari 53.438, Sylphen 50.046, Korund 48.897, Umbrite 40.739, Chitari 38.427, Pyrarch 25.231, Drakoniden 18.972; aktive Spieler 75–125k, im Schnitt 95.498. Angriffe der Terraner-KI auf Spieler je Imperium 4,9. Verfall (KI) 103 Schiffe.
   - Bewertung: Beide Schritte greifen selten. Der dynamische Mix hält die Schieflage meist schon über Neubau klein, und die Kapazität ist dank der Docks (20 % frei) kaum voll. Sie wirken als Sicherheitsnetz, ändern das Kräfteverhältnis aber nicht.
+- 2026-12-11: Schritt 2 committet (`2b07312`). **Laufzeit der Simulation** (User): 10 Seeds × 1200 Ticks von ca. 3 min auf 28 s, Ergebnis bitgleich.
+  - `simulateCli.ts`: Seeds parallel in `worker_threads` (`--jobs N`, Standard automatisch: je Seed einer, höchstens Kerne − 1; `--jobs 1` wie bisher). `runSimulateCommand` bleibt synchron für die Tests, die Kommandozeile nutzt `runSimulateCommandParallel`.
+  - game-core `protection.ts`: Punkte-Cache je Imperium-Objekt (`WeakMap`). Ein Treffer gilt nur, wenn Quadranten, Gebäude, Schiffe und Flotten noch dieselben sind. Grund: Laut CPU-Profil gingen rund 45 % der Zeit in `getEmpireScore` über `validTargets` der KI. Das hilft auch den KI-Zügen auf dem Server.
+  - Typecheck grün; Tests game-core 767 (neu `test/scoreCache.test.ts`), Server 206, Web 302 grün.
 
 ## Offene Punkte
 - Reihenfolge (User, 2026-12-11): Phase 79 vor Phase 78. Schritt 1 ist nur die dynamische Aufteilung Minen/Weltraumhäfen (reicht für die Entscheidung über Phase 78), danach Abriss und Schiffstausch.

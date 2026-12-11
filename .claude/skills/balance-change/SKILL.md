@@ -13,7 +13,7 @@ argument-hint: "<was ändern>"
 ## Vorgehen
 1. **Ist-Stand zeigen:** betroffene Konstanten und wo sie wirken (`grep -rn "<KONSTANTE>" packages/game-core/src`). Bei Wechselwirkungen (Rassenbonus × Forschung × Schiffswert) die effektiven Zahlen vorher/nachher kurz als Tabelle nennen.
 2. **Optional vorher messen** (bei KI-, Kampf-, Spionage- oder Wirtschaftswerten sinnvoll):
-   `npm run simulate -- --ticks 600 --seeds 5` → Ausgabe in den Scratchpad speichern.
+   `npm run simulate -- --ticks 600 --seeds 5` → Ausgabe in den Scratchpad speichern. Seeds laufen parallel in Worker-Threads (`--jobs`, Standard automatisch); 10 Seeds × 1200 Ticks dauern etwa 30 s, also im Vordergrund ausführen.
 3. **Ändern** in `constants.ts`; Kommentar an der Konstante, falls die Begründung nicht offensichtlich ist.
 4. **Tests:** `npm test -w packages/game-core`. Schlagen Tests fehl, weil sie konkrete Zahlen erwarten: prüfen, ob die Erwartung die Regel oder nur den alten Wert testet; Werte aus den Konstanten ableiten statt neue Magic Numbers einzutragen. Für neue Regeln neue Tests.
 5. **Doku:** Bei Änderungen an Rassen oder Schiffen `npm run docs` (aktualisiert die Tabellen in `docs/gameplay.md` und `docs/gameplay.de.md`; ein Unit-Test prüft das). Hilfe-Texte in `de.ts`/`en.ts` prüfen, falls sie Zahlen nennen (`grep` nach dem alten Wert).
