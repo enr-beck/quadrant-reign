@@ -215,13 +215,24 @@ export function formatSimulation(runs: readonly RunResult[], options: Simulation
   }
   out.push('');
 
-  // 4. Angriffe je Rasse des Täters
-  out.push('Angriffe je KI-Rasse (Summe), davon auf Spieler:');
+  // 4. Kampfbilanz je KI-Rasse (je Imperium): eigene Angriffe, Siegquote, davon auf Spieler, erlittene Angriffe
+  // (von allen Tätern), Abwehrquote, eroberte und verlorene Quadranten
+  out.push('Kampfbilanz je KI-Rasse (Durchschnitt je Imperium): Angriffe (Siege), davon auf Spieler, erlitten (abgewehrt), Quadranten erobert / verloren');
   for (const race of RACE_IDS) {
-    const list = runs.flatMap((r) => r.actions.filter((a) => a.kind === 'attack' && r.raceOf[a.actorId] === race && r.groupOf[a.actorId] === 'KI').map((a) => ({ a, r })));
-    if (list.length === 0) continue;
-    const onPlayers = list.filter(({ a, r }) => r.groupOf[a.targetId] !== 'KI').length;
-    out.push(`  ${race.padEnd(11)} ${String(list.length).padStart(5)}   davon auf Spieler ${onPlayers}`);
+    const isRace = (r: RunResult, id: EmpireId) => r.groupOf[id] === 'KI' && r.raceOf[id] === race;
+    const count = runs.reduce((sum, r) => sum + Object.keys(r.groupOf).filter((id) => isRace(r, id)).length, 0);
+    if (count === 0) continue;
+    const attacks = runs.flatMap((r) => r.actions.filter((a) => a.kind === 'attack' && isRace(r, a.actorId)).map((a) => ({ a, r })));
+    const suffered = runs.flatMap((r) => r.actions.filter((a) => a.kind === 'attack' && isRace(r, a.targetId)));
+    const conquered = (list: readonly HostileAction[]) => list.reduce((sum, a) => sum + (a.kind === 'attack' ? a.quadrantsConquered : 0), 0);
+    const won = attacks.filter(({ a }) => a.success).length;
+    const onPlayers = attacks.filter(({ a, r }) => r.groupOf[a.targetId] !== 'KI').length;
+    const repelled = suffered.filter((a) => !a.success).length;
+    const per = (n: number) => num(n / count).padStart(7);
+    out.push(
+      `  ${race.padEnd(11)} ${per(attacks.length)} (${pct(won, attacks.length).padStart(5)})  Spieler ${per(onPlayers)}   ` +
+        `erlitten ${per(suffered.length)} (${pct(repelled, suffered.length).padStart(5)})   Quadr. ${per(conquered(attacks.map(({ a }) => a)))} / ${per(conquered(suffered))}`,
+    );
   }
   out.push('');
 
