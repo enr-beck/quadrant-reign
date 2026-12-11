@@ -16,6 +16,9 @@ Combined release of phases 72–77 (0.72.0–0.76.0 were never published and are
 - Web: warning in the shipyard (excess, ships lost next tick, how to fix it), "n too many" under the capacity in the status bar, red capacity meter when overfull; help and `docs/gameplay*.md` describe the rule.
 - `npm run simulate` reports decay ticks and lost ships per group (5 seeds × 600 ticks: AI 7 ticks / 25 ships, players none).
 
+- **Facility share tooltip**: the share of each facility in the command center and the facilities view is now a value tip (`BuildingShare`) with the exact share (`fmtPctExact`, up to two decimals) and, for percent facilities, the share and building count for the full effect and how many are still missing (`getBuildingEffectCapInfo` in `modifiers.ts`, unit-tested).
+- Shared `ConfirmAction` component in `ui.tsx` for the four two-step confirmations (clear queue, end protection, abandon research, dismiss ships); `Panel` has a `forceOpen` prop.
+
 ### Changed
 - **Ship values ×10 with the race combat and espionage bonuses included** (phase 75): `attack`, `defense`, `spyAttack` and `spyDefense` of every ship in `SHIPS` are now old value × 10 × (1 + former race bonus), rounded half up (integer arithmetic; only the Terran escort frigate rounds, 34.5 → 35). Affected races: Terrans (defense +15 %), Drakonids (attack +35 %, defense +10 %), Korund (attack +50 %), Pyrarchs (attack +20 %), Umbrites (spy defense +50 %); all other ships are simply ×10. A fixture test (`shipValuesPhase75.test.ts`) checks every ship against its pre-0.75 values.
 - **Race modifiers `attack`, `defense`, `spyAttack`, `spyDefense` removed** from `RaceModifiers`/`NO_MODIFIERS`. `PowerBonusParts`, `SpyBonusParts`, `StatBreakdown` and the report field `PowerBreakdown.parts` no longer have a `race` part; the multipliers are research × buildings only. `getRaceShipStats` returns the ship values unchanged. Race selection, help, shipyard value tips and combat reports no longer show a race share for these values; the help formulas were updated.
@@ -36,6 +39,9 @@ Combined release of phases 72–77 (0.72.0–0.76.0 were never published and are
 - Running games keep their names.
 
 **Protocol version 33 → 35** (phase 75: report breakdown shape and ship value scale; phase 77: new event type `SHIPS_DECAYED`; phase 73 adds the optional field `refund` to `SHIPS_DISMISSED`). Outdated clients must reload. Save format unchanged; no migration, the rules arrive with the season reset.
+### Fixed
+- Clearing a collapsed queue showed its confirmation inside the collapsed panel, out of sight; the panel now opens for the confirmation and collapses again on cancel.
+- Percentages no longer wrap between number and `%`: the German `fmtPct` uses a non-breaking space (also in the nanite factory help text and `docs/gameplay.de.md`).
 
 ## [0.71.1] - 2026-12-11
 

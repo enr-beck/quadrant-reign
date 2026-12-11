@@ -40,6 +40,8 @@ export interface I18n {
   fmtPct: (share: number) => string;
   /** Anteil mit Vorzeichen: "+25 %", "−25 %", "±0 %" */
   fmtSignedPct: (share: number) => string;
+  /** Anteil genauer, mit bis zu zwei Nachkommastellen: "12,34 %" bzw. "12.34%" (Tooltips) */
+  fmtPctExact: (share: number) => string;
 }
 
 export function isLanguage(value: unknown): value is Language {
@@ -62,7 +64,8 @@ export function createI18n(lang: Language): I18n {
   const decimalFormat = new Intl.NumberFormat(LOCALES[lang], { maximumFractionDigits: 2 });
   const priceFormat = new Intl.NumberFormat(LOCALES[lang], { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const pctFormat = new Intl.NumberFormat(LOCALES[lang], { maximumFractionDigits: 1 });
-  const pctSuffix = lang === 'de' ? ' %' : '%';
+  const pctExactFormat = new Intl.NumberFormat(LOCALES[lang], { maximumFractionDigits: 2 });
+  const pctSuffix = lang === 'de' ? `${NBSP}%` : '%';
   const fmtPct = (share: number) => `${pctFormat.format(share * 100)}${pctSuffix}`;
   const shortFormat = new Intl.NumberFormat(LOCALES[lang], { maximumFractionDigits: 1 });
   const suffixes = MESSAGES[lang].common.numberSuffixes;
@@ -90,6 +93,7 @@ export function createI18n(lang: Language): I18n {
     fmtDecimal: (value) => decimalFormat.format(value),
     fmtPrice: (value) => priceFormat.format(value),
     fmtPct,
+    fmtPctExact: (share) => `${pctExactFormat.format(share * 100)}${pctSuffix}`,
     fmtSignedPct: (share) => `${share > 0 ? '+' : share < 0 ? '−' : '±'}${fmtPct(Math.abs(share))}`,
   };
   cache.set(lang, i18n);

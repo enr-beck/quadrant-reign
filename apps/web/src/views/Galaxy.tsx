@@ -43,7 +43,7 @@ import { FleetMovements } from '../components/FleetMovements';
 import { QuadrantCell } from '../components/QuadrantCell';
 import { TickEta } from '../components/TickEta';
 import { Icon } from '../components/Icon';
-import { ActionButton, InfoButton, Num, NumberInput, Panel } from '../components/ui';
+import { ActionButton, ConfirmAction, InfoButton, Num, NumberInput, Panel } from '../components/ui';
 import { estimateDefense, estimateSpyDefense, isLowerBound, knownQuadrants, latestIntel, reconReports } from '../game/intel';
 import { routeHash } from '../route';
 import { clearAttackDraft, parseAttackSub, parseSpySub, peekAttackDraft } from '../game/attackDraft';
@@ -257,19 +257,15 @@ function EndProtection({ game }: { game: GameApi }) {
     );
   }
   return (
-    <div className="end-protection">
-      <p className="notice" role="alert">
-        {t.endProtectionConfirm}
-      </p>
-      <div className="row">
-        <ActionButton game={game} action={action} className="danger" onDone={() => setConfirming(false)}>
-          {t.endProtectionFinal}
-        </ActionButton>
-        <button type="button" onClick={() => setConfirming(false)}>
-          {t.cancel}
-        </button>
-      </div>
-    </div>
+    <ConfirmAction
+      className="end-protection"
+      game={game}
+      action={action}
+      message={t.endProtectionConfirm}
+      confirmLabel={t.endProtectionFinal}
+      cancelLabel={t.cancel}
+      onClose={() => setConfirming(false)}
+    />
   );
 }
 

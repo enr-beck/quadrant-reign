@@ -6,22 +6,28 @@ import { useI18n } from '../i18n/I18nContext';
 import { Amount } from './Icon';
 import { useCollapsed } from '../game/collapsed';
 
-/** Mit `collapseId` lässt sich das Panel über die Überschrift einklappen (Zustand je ID gespeichert); `aside` bleibt sichtbar. */
+/**
+ * Mit `collapseId` lässt sich das Panel über die Überschrift einklappen (Zustand je ID gespeichert); `aside` bleibt sichtbar.
+ * `forceOpen` zeigt den Inhalt vorübergehend auch eingeklappt (z. B. für eine Rückfrage), ohne den gespeicherten Zustand zu ändern.
+ */
 export function Panel({
   title,
   children,
   aside,
   wide,
   collapseId,
+  forceOpen = false,
 }: {
   title: string;
   children: ReactNode;
   aside?: ReactNode;
   wide?: boolean;
   collapseId?: string;
+  forceOpen?: boolean;
 }) {
   const { m } = useI18n();
-  const [collapsed, toggle] = useCollapsed(collapseId);
+  const [storedCollapsed, toggle] = useCollapsed(collapseId);
+  const collapsed = storedCollapsed && !forceOpen;
   const classes = ['panel', wide && 'wide', collapsed && 'collapsed'].filter(Boolean).join(' ');
   return (
     <section className={classes}>
@@ -132,6 +138,63 @@ export function ActionButton({
       </button>
       {showReason && reason && <span className="reason">{reason}</span>}
     </span>
+  );
+}
+
+type ConfirmActionProps = {
+  /** Hinweis, was der zweite Klick endgültig auslöst */
+  message: ReactNode;
+  confirmLabel: ReactNode;
+  cancelLabel: ReactNode;
+  /** Schließt die Rückfrage (Abbrechen und nach erfolgreicher Aktion) */
+  onClose: () => void;
+  /** In einer Tabellenzeile neben den Knöpfen statt als eigener Block */
+  inline?: boolean;
+  className?: string;
+} & ({ game: GameApi; action: PlayerAction } | { onConfirm: () => void });
+
+/**
+ * Zweiter Schritt einer Rückfrage („erst Knopf, dann Ja/Abbrechen“): Hinweis, endgültiger Knopf und Abbrechen.
+ * Bestätigt wird entweder eine Spieleraktion (`game` + `action`, geprüft wie bei ActionButton) oder ein eigener Ablauf (`onConfirm`).
+ */
+export function ConfirmAction(props: ConfirmActionProps) {
+  const { message, confirmLabel, cancelLabel, onClose, inline = false, className } = props;
+  const confirm =
+    'action' in props ? (
+      <ActionButton game={props.game} action={props.action} className="danger" onDone={onClose}>
+        {confirmLabel}
+      </ActionButton>
+    ) : (
+      <button type="button" className="danger" onClick={props.onConfirm}>
+        {confirmLabel}
+      </button>
+    );
+  const cancel = (
+    <button type="button" onClick={onClose}>
+      {cancelLabel}
+    </button>
+  );
+  if (inline) {
+    return (
+      <span className={['confirm-inline', className].filter(Boolean).join(' ')}>
+        <span className="notice-inline" role="alert">
+          {message}
+        </span>
+        {confirm}
+        {cancel}
+      </span>
+    );
+  }
+  return (
+    <div className={['confirm-block', className].filter(Boolean).join(' ')}>
+      <p className="notice" role="alert">
+        {message}
+      </p>
+      <div className="row">
+        {confirm}
+        {cancel}
+      </div>
+    </div>
   );
 }
 

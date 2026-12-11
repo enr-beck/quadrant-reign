@@ -21,3 +21,7 @@
 
 ## Hilfsskripte
 - **`npx tsx -e "…"` mit mehrzeiligem Code hing in Git Bash** (2026-12-11, lief bis zum 10-min-Timeout, ohne Ausgabe). Für kurze Proben in game-core stattdessen einen temporären Vitest (`test/zz-probe.test.ts`) anlegen und danach löschen; `console.log` wird von Vitest hier nicht angezeigt, daher die Ausgabe per `writeFileSync` in eine Datei im Scratchpad schreiben.
+
+## Tests
+- **Geschütztes Leerzeichen in Prozentwerten (seit 0.77.0):** `fmtPct` schreibt im Deutschen `25 %` mit NBSP. Playwright normalisiert Leerraum bei Text-Vergleichen, aber nicht bei `toHaveAttribute` (z. B. `title`, `aria-label`) und nicht immer bei Regex: in E2E-Regex `\s%` statt ` %` schreiben. In Unit-Tests die Konstante `NBSP = String.fromCharCode(160)` verwenden.
+- **Cloud-Sitzung (claude.ai):** Die vorinstallierten Playwright-Browser passen nicht zur Projektversion (`chromium_headless_shell-1255` fehlt), WebKit (`iphone`) gibt es nicht. Umgehung: temporäre, nicht eingecheckte Config, die `playwright.config.ts` importiert und je Projekt `launchOptions.executablePath: '/opt/pw-browsers/chromium'` setzt; `iphone` läuft dann nur auf GitHub.

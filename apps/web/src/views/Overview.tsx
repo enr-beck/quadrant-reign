@@ -2,7 +2,6 @@ import {
   BUILDING_IDS,
   getCreditsPerTick,
   getActiveMissions,
-  getBuildingPercent,
   getMissionProgress,
   getTitaniumPerTick,
   MISSIONS,
@@ -15,6 +14,7 @@ import { useState } from 'react';
 import { LineChart } from '../components/LineChart';
 import type { ScaleOptions } from '../components/chartScale';
 import { Meter, Num, Panel } from '../components/ui';
+import { BuildingShare } from '../components/BuildingShare';
 import { EventIcon } from '../components/EventIcon';
 import { Amount, IconText } from '../components/Icon';
 import { questTab } from '../game/quests';
@@ -184,7 +184,7 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
             <tr><th><IconText name="titanium">{m.common.titanium}</IconText></th><td><Num value={e.resources.titanium} /></td><td className="dim">{m.common.perTick(fmtShort(getTitaniumPerTick(e)))}</td></tr>
             <tr><th><IconText name="quadrants">{m.status.quadrants}</IconText></th><td colSpan={2}>{fmt(e.quadrants)}</td></tr>
             {BUILDING_IDS.map((b) => (
-              <tr key={b}><th><IconText name={b}>{m.buildings[b]}</IconText></th><td>{fmt(e.buildings[b])}</td><td className="dim" title={t.buildingShare}>{fmtPct(getBuildingPercent(e, b) / 100)}</td></tr>
+              <tr key={b}><th><IconText name={b}>{m.buildings[b]}</IconText></th><td>{fmt(e.buildings[b])}</td><td className="dim"><BuildingShare empire={e} building={b} /></td></tr>
             ))}
           </tbody>
         </table>

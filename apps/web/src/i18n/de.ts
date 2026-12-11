@@ -46,6 +46,9 @@ export interface HelpValues {
   spyMin: N; spyMax: N; missionTheft: N; missionSabotage: N; spyLossFail: N; spyLossSuccess: N;
 }
 
+/** Geschütztes Leerzeichen zwischen Zahl und „%“ in festen Texten */
+const NBSP = String.fromCharCode(160);
+
 export const de = {
   common: {
     credits: 'Credits',
@@ -772,7 +775,7 @@ export const de = {
           `Dock: +${v.dockCapacity} Schiffskapazität. Ohne Docks hast du ${v.capacityPerQuadrant} Plätze je Quadrant. Die Forschung Orbitale Trägerdocks erhöht die gesamte Kapazität um ${v.carrierPerLevel} je Stufe.`,
           `Späher-Station: +${v.scoutPerPercent} Angriff und Verteidigung je Prozent deiner Quadranten mit Späher-Stationen, höchstens +${v.scoutMax}.`,
           `Konstruktionshalle: −${v.hallPerPercent} Schiffskosten je Prozent deiner Quadranten mit Konstruktionshallen, höchstens −${v.hallMax}.`,
-          `Nanitenfabrik: −${v.nanitePerPercent} Kosten für Einrichtungen je Prozent deiner Quadranten mit Nanitenfabriken, höchstens −${v.naniteMax}. Je volle ${v.nanitePercentPerTick} % wird jede Einrichtung 1 Tick schneller fertig, höchstens ${v.naniteTicksMax} Ticks.`,
+          `Nanitenfabrik: −${v.nanitePerPercent} Kosten für Einrichtungen je Prozent deiner Quadranten mit Nanitenfabriken, höchstens −${v.naniteMax}. Je volle ${v.nanitePercentPerTick}${NBSP}% wird jede Einrichtung 1 Tick schneller fertig, höchstens ${v.naniteTicksMax} Ticks.`,
           `Ressourcenbunker: Je Bunker sind ${v.bunkerCredits} Credits und ${v.bunkerTitanium} Titanium geschützt. Sonden sehen diesen Vorrat nicht, und Spione können ihn nicht stehlen.`,
           `Untergrundhangar: Je Hangar verlierst du bei einer Verteidigung ${v.hangarShips} Kampfschiffe weniger, die wertvollsten zuerst. Für angreifende Flotten gilt das nicht.`,
           `Geheimdienstzentrale: +${v.intelPerPercent} Spionageangriff und Spionageabwehr je Prozent deiner Quadranten mit Geheimdienstzentralen, höchstens +${v.intelMax}.`,
@@ -892,8 +895,7 @@ export const de = {
   },
 
   overview: {
-    buildingShare: 'Anteil an deinen Quadranten',
-    history: {
+        history: {
       title: 'Verlauf',
       metricLabel: 'Kennzahl',
       metrics: {
@@ -966,6 +968,11 @@ export const de = {
     stock: 'Bestand',
     queued: 'Im Bau',
     share: 'Anteil',
+    shareLabel: (building: string, share: N) => `Anteil ${building} an deinen Quadranten: ${share}`,
+    shareExact: (share: N, count: N, quadrants: N) => `${share} = ${count} von ${quadrants} Quadranten`,
+    shareCap: (share: N, buildings: N) => `Volle Wirkung ab ${share} = ${buildings} Gebäude`,
+    shareCapMissing: (missing: N) => `Es fehlen noch ${missing}`,
+    shareCapReached: 'Volle Wirkung erreicht',
     costEach: 'Kosten je Stück',
     buildTime: 'Bauzeit',
     count: 'Anzahl',
@@ -1580,6 +1587,7 @@ export const de = {
         items: [
           added('Liegt deine Flotte über der Schiffskapazität, verfallen jeden Tick 10 % der überzähligen Schiffe (mindestens eins) aus dem Heimatsektor, anteilig je Schiffstyp. Das gilt nach dem Abriss von Docks ebenso wie nach dem Verlust von Quadranten. Flotten unterwegs und Schiffe im Bau zählen mit, verfallen aber nicht.'),
           added('Werft und Statusleiste warnen, solange du über der Kapazität liegst, und nennen, wie viele Schiffe zu viel sind. Jeder Verfall erscheint als Meldung.'),
+          added('Der Anteil einer Einrichtung an deinen Quadranten (Kommandozentrale und Einrichtungen) zeigt beim Überfahren oder Antippen den genauen Wert. Bei Späher-Stationen, Geheimdienstzentralen, Konstruktionshallen und Nanitenfabriken steht dort auch, ab wie vielen Gebäuden die volle Wirkung erreicht ist und wie viele noch fehlen.'),
           changed('Alle Kampf- und Spionagewerte der Schiffe sind zehnmal so groß. Die Rassenboni auf Angriff, Verteidigung und Spionageabwehr stecken jetzt direkt in den Schiffswerten, statt noch einmal obendrauf zu kommen. Die Stärke im Kampf bleibt gleich; nur die Geleitfregatte der Terraner ist durch die Rundung minimal stärker.'),
           changed('Mitgewachsen sind alle Größen, die in Kampf- oder Spionagekraft rechnen: Planetare Bollwerke geben +1 Verteidigung je Quadrant und Stufe, die Aufträge verlangen 5.000 Verteidigungskraft bzw. 2.500 Spionageabwehr. Ein Schiffswertpunkt bringt ein Zehntel so viele Ranglistenpunkte wie bisher.'),
           changed('Schiffe der Rassen mit früherem Kampf- oder Spionagebonus zählen dadurch etwas mehr Punkte, weil ihre stärkeren Werte jetzt in die Punktzahl eingehen.'),
@@ -1588,6 +1596,8 @@ export const de = {
           changed('Einrichtungen kosten kein Titanium mehr, dafür etwas mehr Credits (z. B. Dock 2.700 statt 1.500 Credits und 300 Titanium). Titanium brauchst du nur noch für Schiffe.'),
           changed('KI-Imperien erweitern ihr Gebiet erst, wenn ihre Flotte mithält. Sie wachsen dadurch deutlich langsamer und sind für ihre Größe besser gerüstet.'),
           changed('KI-Imperien bekommen in jeder Partie neue Namen: Sie werden aus Silben im Klang ihrer Rasse zusammengesetzt, manchmal mit einem Beinamen. Laufende Partien behalten ihre bisherigen Namen.'),
+          fixed('Leerst du eine eingeklappte Warteschlange, klappt sie für die Rückfrage auf, statt die Frage unsichtbar zu lassen.'),
+          fixed('Prozentwerte brechen nicht mehr zwischen Zahl und %-Zeichen um.'),
         ],
       },
       '0.71.1': {

@@ -180,7 +180,7 @@ th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
 td.actions { white-space: nowrap; }
 td.actions > * + * { margin-left: 0.35rem; }
 /* Rückfrage beim Entlassen von Schiffen: Text darf umbrechen, Knöpfe bleiben zusammen */
-.dismiss-confirm { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.35rem; white-space: normal; max-width: 22rem; }
+.confirm-inline { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.35rem; white-space: normal; max-width: 22rem; }
 tr.highlight { background: var(--highlight-row); }
 /* Fraktionsname in der Farbe seiner Rasse (Galaxie, Rangliste) */
 .race-terran { color: var(--race-terran); }
@@ -212,9 +212,9 @@ button.icon { min-width: 2.2rem; padding-left: 0.4rem; padding-right: 0.4rem; }
 .queue-head .queue-name { font-weight: 600; }
 .queue-head .queue-status { font-weight: normal; }
 .queue-aside { display: inline-flex; align-items: center; gap: 0.6rem; min-height: calc(1.45rem + 0.5rem + 2px); } /* so hoch wie der Leeren-Knopf: Kopf wächst beim ersten Eintrag nicht */
-.queue-clear { margin-bottom: 0.6rem; }
-.queue-clear .notice { margin: 0 0 0.4rem; }
-.queue-clear .row { gap: 0.5rem; }
+.confirm-block { margin-bottom: 0.6rem; }
+.confirm-block .notice { margin: 0 0 0.4rem; }
+.confirm-block .row { gap: 0.5rem; }
 /* Info-Knopf (ⓘ) mit aufklappbarer Erklärung */
 button.info-button { min-width: 40px; min-height: 40px; padding: 0 0.3rem; vertical-align: middle; }
 .info-text { display: block; margin-top: 0.4rem; padding: 0.5rem 0.7rem; border-left: 3px solid var(--accent); background: var(--highlight-row); color: var(--text); font-size: 0.95rem; }

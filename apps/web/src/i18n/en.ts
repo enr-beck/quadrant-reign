@@ -846,8 +846,7 @@ export const en: Messages = {
   },
 
   overview: {
-    buildingShare: 'Share of your quadrants',
-    history: {
+        history: {
       title: 'History',
       metricLabel: 'Metric',
       metrics: {
@@ -920,6 +919,11 @@ export const en: Messages = {
     stock: 'Built',
     queued: 'Queued',
     share: 'Share',
+    shareLabel: (building: string, share: N) => `Share of ${building} in your quadrants: ${share}`,
+    shareExact: (share: N, count: N, quadrants: N) => `${share} = ${count} of ${quadrants} quadrants`,
+    shareCap: (share: N, buildings: N) => `Full effect from ${share} = ${buildings} buildings`,
+    shareCapMissing: (missing: N) => `${missing} still missing`,
+    shareCapReached: 'Full effect reached',
     costEach: 'Cost each',
     buildTime: 'Build time',
     count: 'Number',
@@ -1534,6 +1538,7 @@ export const en: Messages = {
         items: [
           added('If your fleet is over ship capacity, 10 % of the excess ships (at least one) are lost from your home sector every tick, proportionally by ship type. This applies after demolishing docks as well as after losing quadrants. Fleets underway and ships under construction count, but are not lost.'),
           added('The shipyard and the status bar warn you while you are over capacity and show how many ships are too many. Every decay shows up as a message.'),
+          added('Hovering over or tapping a facility\'s share of your quadrants (command center and facilities) shows the exact value. For scout stations, intelligence centers, construction halls and nanite factories it also shows how many buildings give the full effect and how many are still missing.'),
           changed('All combat and espionage values of the ships are ten times as large. The race bonuses on attack, defense and espionage defense are now part of the ship values instead of being added on top. Combat strength stays the same; only the Terran escort frigate is very slightly stronger due to rounding.'),
           changed('Everything measured in combat or espionage power has grown with them: planetary bulwarks give +1 defense per quadrant and level, the missions ask for 5,000 defense power and 2,500 espionage defense. A ship value point gives a tenth of the ranking points it did before.'),
           changed('Ships of races that used to have a combat or espionage bonus therefore count a little more towards your score, because their stronger values now go into it.'),
@@ -1542,6 +1547,8 @@ export const en: Messages = {
           changed('Facilities no longer cost titanium, but a few more credits instead (e.g. dock 2,700 instead of 1,500 credits and 300 titanium). You only need titanium for ships now.'),
           changed('AI empires only expand their territory when their fleet keeps up. They grow much more slowly and are better armed for their size.'),
           changed('AI empires get new names in every game: they are put together from syllables that sound like their race, sometimes with an epithet. Running games keep their current names.'),
+          fixed('Clearing a collapsed queue now opens it for the confirmation instead of asking out of sight.'),
+          fixed('Percentages no longer break between the number and the % sign.'),
         ],
       },
       '0.71.1': {

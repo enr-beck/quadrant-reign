@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BUILDING_IDS, PERCENT_BUILDINGS, SHIP_TYPE_IDS, SHIPS } from '../src/constants';
-import { getBuildingEffectCap, getPercentBuildingEffect, isPercentBuilding } from '../src/modifiers';
+import { getBuildingEffectCap, getBuildingEffectCapInfo, getPercentBuildingEffect, isPercentBuilding } from '../src/modifiers';
 import { addShips, countShips, normalizeShips, subtractShips, sumShips } from '../src/ships';
 import type { PercentBuildingId, ShipCounts } from '../src/types';
 import { deepFreeze, makeEmpire } from './helpers';
@@ -55,5 +55,16 @@ describe('Prozent-Einrichtungen', () => {
       expect(getPercentBuildingEffect(withCount(cap), id)).toBeCloseTo(max, 10);
       expect(getPercentBuildingEffect(withCount(cap - 1), id)).toBeLessThan(max);
     }
+  });
+
+  it('nennt Anteil, Gebäudezahl und fehlende Gebäude bis zur vollen Wirkung', () => {
+    const base = makeEmpire('terran', { quadrants: 200, buildings: { ...makeEmpire().buildings, constructionHall: 23 } });
+    // Konstruktionshalle: −60 % bei 4 % je Prozent → volle Wirkung ab 15 % = 30 von 200 Quadranten
+    expect(getBuildingEffectCapInfo(base, 'constructionHall')).toEqual({ share: 0.15, buildings: 30, missing: 7 });
+    // Wächst mit den Quadranten, und über der Grenze fehlt nichts mehr
+    expect(getBuildingEffectCapInfo({ ...base, quadrants: 220 }, 'constructionHall')!.buildings).toBe(33);
+    expect(getBuildingEffectCapInfo({ ...base, buildings: { ...base.buildings, constructionHall: 40 } }, 'constructionHall')!.missing).toBe(0);
+    for (const id of ids) expect(getBuildingEffectCapInfo(base, id)!.buildings).toBe(getBuildingEffectCap(base, id));
+    expect(BUILDING_IDS.filter((b) => !isPercentBuilding(b)).map((b) => getBuildingEffectCapInfo(base, b))).toEqual(BUILDING_IDS.filter((b) => !isPercentBuilding(b)).map(() => null));
   });
 });

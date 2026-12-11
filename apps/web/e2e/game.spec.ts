@@ -257,6 +257,19 @@ test('Warteschlangen leeren: Rückfrage, Abbrechen und alle Einträge auf einmal
   await expect(page.getByRole('alert')).toHaveCount(0);
   await expect(queue.getByRole('listitem')).toHaveCount(3);
 
+  // Eingeklappt: die Rückfrage öffnet das Panel vorübergehend und ist sichtbar; Abbrechen klappt es wieder ein
+  const toggle = page.getByRole('button', { name: 'Warteschlange: Einrichtungen', exact: true });
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await page.getByRole('button', { name: 'Warteschlange: Einrichtungen leeren' }).click();
+  await expect(page.getByRole('alert')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Alle entfernen' })).toBeVisible();
+  await page.getByRole('button', { name: 'Abbrechen' }).click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(queue).toHaveCount(0);
+  await toggle.click();
+  await expect(queue.getByRole('listitem')).toHaveCount(3);
+
   // Bestätigen entfernt alle; die leere Warteschlange verschwindet hier ganz
   await page.getByRole('button', { name: 'Warteschlange: Einrichtungen leeren' }).click();
   await page.getByRole('button', { name: 'Alle entfernen' }).click();
@@ -1141,11 +1154,11 @@ test('Spionage, Angriff und Kampfbericht', async ({ page }) => {
   await expect(combat).toBeVisible();
   await combat.click();
   // Aufschlüsselung (Phase 49): eigene Boni einzeln; die Verteidigung nur als grobe Stufe (Phase 65)
-  await expect(page.getByRole('row', { name: /^Angriffskraft [\d.]+ = Schiffe [\d.]+ · Boni [+±][\d,]+ % \(Forschung ±0 %, Späher-Stationen [+±][\d,]+ %\) · Zufall ×[\d,]+$/ })).toBeVisible();
+  await expect(page.getByRole('row', { name: /^Angriffskraft [\d.]+ = Schiffe [\d.]+ · Boni [+±][\d,]+\s% \(Forschung ±0\s%, Späher-Stationen [+±][\d,]+\s%\) · Zufall ×[\d,]+$/ })).toBeVisible();
   await expect(page.getByRole('row', { name: /^Verteidigungskraft / })).toHaveCount(0);
   await expect(page.getByRole('row', { name: /^Kräfteverhältnis Deine Flotte war (weit|deutlich|knapp) (überlegen|unterlegen)$/ })).toBeVisible();
   await expect(page.getByText('Die genaue Verteidigung des Ziels zeigt nur ein Aufklärungsbericht.')).toBeVisible();
-  await expect(page.getByRole('row', { name: /^Deine Verlustquote [\d,]+ % deiner beteiligten Kampfschiffe$/ })).toBeVisible();
+  await expect(page.getByRole('row', { name: /^Deine Verlustquote [\d,]+\s% deiner beteiligten Kampfschiffe$/ })).toBeVisible();
   await page.screenshot({ path: 'e2e-screenshots/14-kampfbericht-aufschluesselung.png', fullPage: true });
   await page.getByRole('button', { name: 'Spionage', exact: true }).click();
   await expect(page.getByRole('button', { name: new RegExp(`Aufklärung bei ${targetName}`) })).toBeVisible();
@@ -1385,7 +1398,7 @@ test('Galaxie: Angriffs-Status je Imperium, eigener Status und Kampfbericht', as
   await expect(status(names.red)).toHaveText('Rot');
   await expect(status(names.yellow)).toHaveText('Gelb');
   await expect(status(names.white)).toHaveText('Weiß');
-  await expect(status(names.yellow)).toHaveAttribute('title', /nur 50 %/);
+  await expect(status(names.yellow)).toHaveAttribute('title', /nur 50\s%/);
   // eigener Status (vor dem Kampf gelb, durch den Kampf gelb oder rot) mit Ende
   await expect(targetsPanel.locator('.own-siege')).toContainText(/Dein Angriffs-Status: (Gelb|Rot) weiß ab Tick \d+/);
   await expect(targetsPanel).toContainText('Weiß = keine, Gelb = eine (Verluste nur 50 %), Rot = mehrere (nur 25 %)');
@@ -1468,7 +1481,7 @@ test('Neue Einrichtungen: Wirkung in Quadranten, Hilfe und Kampfbericht mit Unte
   await page.getByRole('button', { name: new RegExp(enemyName) }).first().click();
   await expect(page.getByRole('row', { name: /Durch Untergrundhangars gerettet/ })).toContainText('12 Schiffe');
   // Als Verteidiger: eigene Boni einzeln, die des Angreifers nur zusammen (Phase 49)
-  await expect(page.getByRole('row', { name: /^Verteidigungskraft / })).toContainText(/Boni [+±][\d,]+ % \(Forschung/);
+  await expect(page.getByRole('row', { name: /^Verteidigungskraft / })).toContainText(/Boni [+±][\d,]+\s% \(Forschung/);
   await expect(page.getByRole('row', { name: /^Angriffskraft / })).not.toContainText('Rasse');
   await expect(page.getByRole('row', { name: /^Deine Verlustquote / })).toBeVisible();
   // Rückkehr der Flotte steht nur im Bericht des Angreifers (Phase 61)
@@ -1523,7 +1536,7 @@ test('Rangliste: Treemap mit Kachel je Imperium, eigenes umrandet, Tooltip und L
   const map = page.locator('.empire-treemap');
   const tiles = map.locator('g.tile');
   await expect(tiles).toHaveCount(4);
-  await expect(map.getByRole('img')).toHaveAttribute('aria-label', /^Größe der 4 Imperien nach Punkten: .+ hat den größten Anteil mit [\d,]+ %, dein Anteil beträgt [\d,]+ %$/);
+  await expect(map.getByRole('img')).toHaveAttribute('aria-label', /^Größe der 4 Imperien nach Punkten: .+ hat den größten Anteil mit [\d,]+\s%, dein Anteil beträgt [\d,]+\s%$/);
 
   // Flächen absteigend wie die Tabelle; Kachelfarbe = Fraktionsfarbe
   const areas = await tiles.locator('rect.fill').evaluateAll((rects) =>
@@ -1541,7 +1554,7 @@ test('Rangliste: Treemap mit Kachel je Imperium, eigenes umrandet, Tooltip und L
   // Tooltip beim Zeigen
   await own.locator('rect.fill').hover();
   await expect(map.locator('.chart-tooltip')).toContainText('E2E-Imperium');
-  await expect(map.locator('.chart-tooltip')).toContainText(/Drakoniden · [\d.]+ Punkte \([\d,]+ %\)/);
+  await expect(map.locator('.chart-tooltip')).toContainText(/Drakoniden · [\d.]+ Punkte \([\d,]+\s%\)/);
   await page.screenshot({ path: 'e2e-screenshots/51-rangliste-treemap.png' });
   await page.mouse.move(0, 0);
   await expect(map.locator('.chart-tooltip')).toHaveCount(0);
@@ -1809,10 +1822,19 @@ test('Gebäude-Icons in Kommandozentrale und Quadranten (0.63.4)', async ({ page
   }
   // 0.71.1: Anteil an den Quadranten hinter jedem Gebäude
   await expect(empire.getByRole('row', { name: /^Weltraumhafen/ }).locator('td').last()).toHaveText(/^\d+(,\d+)?\s%$/);
-  await expect(empire.locator('td[title="Anteil an deinen Quadranten"]')).toHaveCount(9);
+  await expect(empire.getByRole('button', { name: /^Anteil .+ an deinen Quadranten: / })).toHaveCount(9);
+  // Tooltip: genauer Anteil, bei Prozent-Einrichtungen die Gebäude bis zur vollen Wirkung
+  const tip = page.getByRole('tooltip');
+  await empire.getByRole('button', { name: /^Anteil Weltraumhafen an deinen Quadranten: / }).hover();
+  await expect(tip).toHaveText(/^[\d,]+\s% = \d+ von 50 Quadranten$/);
   await openTab(page, 'Quadranten');
   const rows = page.locator('table.data tbody tr');
   await expect(rows.first().locator('td').first().locator('svg.qr-icon')).toBeVisible();
   await expect(rows.locator('td:first-child svg.qr-icon')).toHaveCount(9);
   await page.screenshot({ path: 'e2e-screenshots/63-icons-gebaeude.png' });
+  // Konstruktionshalle: volle Wirkung ab 15 % = 8 von 50 Quadranten
+  await page.getByRole('row', { name: /^Konstruktionshalle/ }).getByRole('button', { name: /^Anteil Konstruktionshalle an deinen Quadranten: / }).hover();
+  await expect(tip).toContainText(/von 50 Quadranten/);
+  await expect(tip).toContainText(/Volle Wirkung ab 15\s% = 8 Gebäude(Es fehlen noch \d+|Volle Wirkung erreicht)$/);
+  await tip.screenshot({ path: 'e2e-screenshots/77-gebaeudeanteil.png' });
 });
