@@ -4,9 +4,9 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
-## [0.77.0] - 2026-12-12
+## [0.78.0] - 2026-12-12
 
-Phase 82: AI expansion rush. Phase 83: missing race bonuses.
+Phase 83: missing race bonuses.
 
 ### Added
 - Race bonus `shipBrood` (Collective 3 %): every `SHIP_BROOD_INTERVAL_TICKS` (120) ticks free ships of `SHIP_BROOD_SHIP` (Collective: Blast Drone), count = quadrants × bonus (floored), capped at free ship capacity. New `getShipBrood(empire, tick)`; event `SHIPS_COMPLETED` with `brood: true`.
@@ -15,9 +15,13 @@ Phase 82: AI expansion rush. Phase 83: missing race bonuses.
 - Race selection, help and gameplay guide list the new bonuses; only Lumen keeps planned bonuses. Combat reports show destroyed spy actions, the cloak and an unknown attacker; event and share texts handle cloaked attacks. E2E for the cloaked defender report on phones.
 - Protocol version 37.
 
+## [0.77.0] - 2026-12-12
+
+Phase 82: AI expansion rush.
+
 ### Changed
 - AI expands faster while the empires that may attack it look weak by score per quadrant. New `aiExpansionRush(state, id)`: true while no empire that passes `checkCanAttack` against the AI has more than `AI_RUSH_MAX_RIVAL_SCORE_RATIO` (1.25) times the AI's own score per quadrant (only public values; no attacker at all also counts). During the rush `aiAnnex` buys once fewer than `AI_RUSH_ANNEX_FREE_SHARE` (40 %, normally 20 %) of its quadrants are free, grows by up to `AI_RUSH_ANNEX_MAX_GROWTH_PER_TURN` (20 %, normally 10 %) per turn and only needs `AI_RUSH_ANNEX_MIN_FLEET_SHARE` (25 %, normally 50 %) of its fleet target. New, unbuilt quadrants lower the AI's own score per quadrant, so the rush tapers off by itself. `aiAnnex` takes an optional `rush` flag, `aiFleetReadyForAnnex` an optional minimum share.
-- Simulation (5 seeds × 600 ticks): AI averages 834 instead of 620 quadrants and 14,827 instead of 11,751 points; attacks on AI empires are unchanged.
+- Simulation (5 seeds × 600 ticks): AI averages 834 instead of 620 quadrants and 14,827 instead of 11,751 points; attacks on AI empires are unchanged. Protocol version unchanged.
 
 ## [0.76.1] - 2026-12-12
 
