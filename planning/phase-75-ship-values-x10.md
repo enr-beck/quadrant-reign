@@ -1,0 +1,83 @@
+# Phase 75: Schiffswerte ×10, Kampf-Rassenboni in den Schiffen
+
+> Übersicht: [plan.md](plan.md) · Stand: 📝 geplant, Umsetzung noch nicht begonnen (Backlog B „Rassenboni für Angriff/Verteidigung in die Schiffswerte verlegen“, live #7, #21, #22; letzte Regeländerung vor dem Season-Start)
+
+## Ausgangslage
+- Jede Rasse hat eigene Schiffe, dazu wirken Rassenboni auf Angriff/Verteidigung bzw. Spionage: Angriff Drakoniden +35 %, Korund +50 %, Pyrarchen +20 %; Verteidigung Terraner +15 %, Drakoniden +10 %; Spionageabwehr Umbriten +50 % (Spionageangriff: keine Rasse). Die Stärke einer Rasse steckt also doppelt in Schiffswerten und Bonus (Spieler-Feedback live #7, #21, #22).
+- Die Schiffswerte sind klein (0–12). Den Bonus einfach in die heutigen Werte einzurechnen, hieße grob zu runden: Geleitfregatte der Terraner 3 × 1,15 = 3,45 → 3 (−13 %) oder 4 (+16 %).
+- **Idee des Users (2026-12-11):** alle Werte mit 10 multiplizieren, damit der Bonus fein eingerechnet werden kann (34,5 → 35, ±1,4 %).
+
+## Ziel & Scope
+- **Alle Schiffswerte ×10:** Angriff, Verteidigung, Spionageangriff, Spionageabwehr aller Schiffe.
+- **Rassenboni einrechnen:** Wert = alter Wert × 10 × (1 + Rassenbonus), bei x,5 aufgerundet; die Werte stehen danach als feste Zahlen in `SHIPS` (`constants.ts`).
+- **Rassenmodifikatoren `attack`, `defense`, `spyAttack`, `spyDefense` entfallen** (Typ `RaceModifiers`, `NO_MODIFIERS`, Bonusanteil „Rasse“ in `getAttackBonusParts`/`getDefenseBonusParts` und in `espionage.ts`, Anzeige in Rassenwahl/Werft/Hilfe).
+- **Alles in Kampf- bzw. Spionagekraft gemessene mitskalieren (×10)**, damit das Balancing gleich bleibt:
+  - `fleetPowerPerQuadrant` aller KI-Profile (6–18 → 60–180)
+  - Forschung Planetare Bollwerke: `effectPerLevel` 0,1 → 1 (Verteidigung je Quadrant und Stufe)
+  - Aufträge: `defendEmpire` Verteidigung 500 → 5.000, `spyDefense` Spionageabwehr 250 → 2.500
+  - `SCORE_PER_SHIP_POINT` 0,25 → 0,025 (Ranglistenpunkte aus Schiffswerten, siehe offene Frage)
+  - `QUADRANT_BASE_DEFENSE` und `SPY_BASE_DEFENSE_PER_QUADRANT` sind 0 (nichts zu tun, Kommentar anpassen)
+  - bei der Umsetzung per `grep` nach weiteren absoluten Kraftwerten suchen (KI-Schwellen, Tests, Hilfe-Zahlen); Verhältnisse (Kräftestufen, Verlustraten, Mindestverteidigung aus Phase 65, Aufklärungsstufen) bleiben unverändert
+- **Nicht** im Scope: Änderung der Stärke einzelner Schiffe oder Rassen über die Rundung hinaus, übrige Rassenboni (Verluste, Kosten, Flugzeit …), Forschungsboni in Prozent.
+
+## Entscheidungen
+- **Faktor 10 (User, 2026-12-11):** feine Abstufung ohne unhandlich große Zahlen. Exakt wäre erst ×100.
+- **Spionagewerte ebenfalls ×10 mit eingerechneten Spionage-Rassenboni (User, 2026-12-11):** eine einheitliche Regel für alle vier Werte.
+- **Rundung bei x,5 nach oben (User, 2026-12-11).** Betrifft nur die Geleitfregatte der Terraner (34,5 → 35); alle übrigen Werte gehen glatt auf. Gleitkomma-Reste (114,999… → 115) beim Berechnen beachten.
+- **Keine Spielstand-Migration:** Die Änderung kommt vor dem Reset; ein laufender Stand würde mit den neuen Werten weiterlaufen (Schiffe sind Anzahlen, keine Werte).
+- **Version:** Minor 0.75.0 (Spielregeln, Server). Protokollversion: wie in Phase 73 bleiben (Konstanten liegen in Client und Server gemeinsam), bei der Umsetzung prüfen, ob die Rassenmodifikatoren irgendwo über das Protokoll gehen.
+
+## Neue Schiffswerte der betroffenen Rassen
+Angriff / Verteidigung / Spionageangriff / Spionageabwehr; alle anderen Rassen (Nyxari, Kollektiv, Lumen, Sylphen, Chitari) einfach ×10.
+
+| Rasse | Schiff | alt | neu |
+|---|---|---|---|
+| Terraner (Vert. +15 %) | Patrouillenjäger | 2/2/0/0 | 20/23/0/0 |
+| | Geleitfregatte | 0/3/0/0 | 0/35 (34,5)/0/0 |
+| | Linienkreuzer | 5/6/0/0 | 50/69/0/0 |
+| | Schlachtkreuzer | 10/10/0/0 | 100/115/0/0 |
+| | Nachtfalke | 0/0/2/1 | 0/0/20/10 |
+| | Signalwacht | 0/0/1/2 | 0/0/10/20 |
+| Drakoniden (Angr. +35 %, Vert. +10 %) | Klauenjäger | 4/0/0/0 | 54/0/0/0 |
+| | Schuppenfregatte | 0/3/0/0 | 0/33/0/0 |
+| | Flammenkreuzer | 6/4/0/0 | 81/44/0/0 |
+| | Lindwurm-Schlachtschiff | 10/8/0/0 | 135/88/0/0 |
+| | Nebelpirscher | 0/0/2/0 | 0/0/20/0 |
+| | Hortwache | 0/0/1/2 | 0/0/10/20 |
+| Korund (Angr. +50 %) | Bohrkutter | 2/2/0/0 | 30/20/0/0 |
+| | Bollwerk-Fregatte | 0/4/0/0 | 0/40/0/0 |
+| | Kristallkreuzer | 4/6/0/0 | 60/60/0/0 |
+| | Bergfestung | 8/10/0/0 | 120/100/0/0 |
+| | Bebensonde | 0/0/1/3 | 0/0/10/30 |
+| Pyrarchen (Angr. +20 %) | Hitzeschild | 0/2/0/0 | 0/20/0/0 |
+| | Funkenjäger | 4/0/0/0 | 48/0/0/0 |
+| | Glutbrecher | 3/7/0/0 | 36/70/0/0 |
+| | Feuerkoloss | 12/6/0/0 | 144/60/0/0 |
+| | Rauchzunge | 0/0/2/0 | 0/0/20/0 |
+| | Aschewacht | 0/0/0/3 | 0/0/0/30 |
+| Umbriten (Spionageabwehr +50 %) | Dämmerklinge | 3/1/0/0 | 30/10/0/0 |
+| | Zwielichtschirm | 0/3/0/0 | 0/30/0/0 |
+| | Nachtreißer | 7/3/0/0 | 70/30/0/0 |
+| | Finsterthron | 10/8/0/0 | 100/80/0/0 |
+| | Lauscher | 0/0/2/0 | 0/0/20/0 |
+| | Trugbild | 0/0/0/3 | 0/0/0/45 |
+
+(Namen aus `de.ts`; maßgeblich sind die IDs in `SHIPS`.)
+
+## Arbeitspakete
+- [ ] Messgrundlage: `npm run simulate` bei 600/2.000 Ticks vorher festhalten (Quadranten, Punkte, Angriffe, Erfolgsquote je Rasse)
+- [ ] game-core: neue Werte in `SHIPS`, Rassenmodifikatoren `attack`/`defense`/`spyAttack`/`spyDefense` entfernen, Bonusanteil „Rasse“ aus Kampf und Spionage entfernen
+- [ ] game-core: Kraftwerte ×10 (`fleetPowerPerQuadrant`, Planetare Bollwerke, Auftragsziele, `SCORE_PER_SHIP_POINT`, Kommentare)
+- [ ] Unit-Tests anpassen (Kampfkraft, Spionage, Aufträge, Punkte, KI) und neue: keine Kampf-/Spionage-Rassenmodifikatoren mehr, Schiffswerte = alt × 10 × (1 + alter Bonus) gerundet (Tabelle als Test-Fixture), Punkte je Imperium bei Rassen ohne Bonus unverändert
+- [ ] Web: Rassenwahl (Bonuszeilen), Werft-Aufschlüsselung (`getShipStatsBreakdown`), Berichte/Kampfrechner (Aufschlüsselung), Hilfe (Kampf, Spionage, Rassenboni), Texte in `de.ts`/`en.ts`
+- [ ] `npm run docs` (Schiffstabellen in `docs/gameplay*.md`), Fließtext zu Rassenboni anpassen
+- [ ] Simulation nachher: Ergebnis darf nur im Rauschen abweichen
+- [ ] Browser-Tests (Werft, Rassenwahl, Kampf, Kampfrechner, Spionage), Desktop und Smartphone, Screenshots prüfen
+- [ ] Version 0.75.0, CHANGELOG, Neuigkeiten
+
+## Statuslog
+- 2026-12-11: Phase angelegt (Planung, noch keine Umsetzung).
+
+## Offene Punkte
+- **Ranglistenpunkte:** Schiffspunkte = (Angriff + Verteidigung + Spionageangriff + Spionageabwehr) × `SCORE_PER_SHIP_POINT`. Mit eingerechneten Boni bekommen die Schiffe von Drakoniden, Korund, Pyrarchen, Terranern und Umbriten mehr Punkte als heute (z. B. Lindwurm-Schlachtschiff 18 → 22,3 Punkteeinheiten, +24 %). Das betrifft Rangliste, Größenkorridor und Größenschutz. Vor der Umsetzung klären: so lassen (stärkere Schiffe = mehr Punkte, konsequent) oder Punkte weiter aus den Werten ohne Bonus rechnen (dann bräuchte es eine eigene Punktebasis je Schiff).
+- **Anzeige der Rassenstärke:** Ohne Kampfboni zeigt die Rassenwahl bei Drakoniden, Korund, Pyrarchen, Terranern und Umbriten weniger Boni. Eventuell einen Hinweis „starke Angriffsschiffe“ o. ä. in die Rassenbeschreibung aufnehmen.
