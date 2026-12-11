@@ -69,6 +69,7 @@ Folgen aus den Messungen in Phase 78:
   - Typecheck grün; Tests game-core 767 (neu `test/scoreCache.test.ts`), Server 206, Web 302 grün.
 - 2026-12-11: **Version 0.79.0** (User): Die unveröffentlichte 0.77.0 (Phasen 72–77, kein Tag seit `v0.71.1`) geht in 0.79.0 auf, wie zuvor 0.72.0–0.76.0 in 0.77.0. CHANGELOG-Abschnitt und Neuigkeit umbenannt und um Phase 79 ergänzt, Phasen 72–77 und `plan.md` verweisen auf 0.79.0. Doku geprüft: `docs/gameplay*.md` und die Hilfe beschreiben das Wirtschaftsverhalten der KI nicht. Nicht getaggt, nicht gepusht.
 - 2026-12-11: **Lückenlose Versionen** (User): statt 0.79.0 jetzt **0.72.0**, die nächste Nummer nach der veröffentlichten 0.71.1. Regel in CLAUDE.md, README, CHANGELOG-Kopf und den Skills `release`, `new-phase` und `server-ops` angepasst: Minor = nächste freie `0.<n+1>.0`, unabhängig von der Phasennummer.
+- 2026-12-11: `24df7b0` gepusht; vollständiger E2E-Lauf (chromium 1/2 und 2/2, mobile, iphone 1/2 und 2/2) und CI grün. **Tag `v0.72.0` erst beim Season-Reset** (User), nicht vorher.
 
 ## Offene Punkte
 - Reihenfolge (User, 2026-12-11): Phase 79 vor Phase 78. Schritt 1 ist nur die dynamische Aufteilung Minen/Weltraumhäfen (reicht für die Entscheidung über Phase 78), danach Abriss und Schiffstausch.
