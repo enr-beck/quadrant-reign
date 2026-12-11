@@ -262,7 +262,21 @@ test('Online: Chat zwischen zwei Spielern, ungelesen, Verlauf nach Neuladen', as
   await expect.poll(() => historyDelivered).toBe(true);
   await expect(chatToast).toContainText('Funkturm: Waehrend du weg warst');
   await expect(chatToast).not.toContainText('neue Nachrichten');
-  await openTab(beta, 'Chat');
+  // Der Hinweis führt direkt in das Gespräch, aus dem die Nachricht kam (0.67.1)
+  await chatToast.getByRole('button', { name: 'Zum Chat' }).click();
+  await expect(beta).toHaveURL(/#chat\/dm%3A/);
+  await expect(beta.getByRole('tab', { name: /^@Funkturm/ })).toHaveAttribute('aria-selected', 'true');
+  await expect(beta.getByRole('log', { name: 'Chatnachrichten' })).toContainText('Waehrend du weg warst');
+  // Präparierte Adressen öffnen keine fremden Räume oder Gespräche und täuschen keine Gesprächspartner vor
+  const ids = decodeURIComponent(new URL(beta.url()).hash).replace('#chat/dm:', '').split(':');
+  for (const hash of ['room:geheim', 'dm:empire-98:empire-99', ...ids.map((id) => ['Spielleitung', id].sort().join(':')).map((c) => `dm:${c}`)]) {
+    await beta.goto('about:blank');
+    await beta.goto(`/#chat/${encodeURIComponent(hash)}`);
+    await expect(beta.getByText('● online')).toBeVisible();
+    await expect(beta.getByRole('tab', { name: 'Allgemein' })).toHaveAttribute('aria-selected', 'true');
+    await expect(beta.getByRole('tab', { name: /geheim|empire-9|Spielleitung/ })).toHaveCount(0);
+  }
+  await beta.getByRole('tab', { name: 'Allgemein' }).click();
   await expect(beta.getByRole('log', { name: 'Chatnachrichten' })).toContainText('Hallo <b>Nachtwache</b>!');
 });
 

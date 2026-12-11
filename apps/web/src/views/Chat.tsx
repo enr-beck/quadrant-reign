@@ -2,6 +2,7 @@ import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type F
 import {
   CHAT_GENERAL,
   dmChannel,
+  dmPartner,
   MAX_CHAT_MESSAGE_LENGTH,
   MAX_REPORT_REASON_LENGTH,
   normalizeRoomName,
@@ -33,16 +34,38 @@ interface Target {
 /**
  * Chat der Online-Partie: Reiter für den allgemeinen Chat, eigene Räume und Direktgespräche; Slash-Befehle im Eingabefeld.
  * Nachrichten erscheinen nur als Text, nie als HTML. Wer was sieht, bestimmt der Server.
+ * `sub` ist ein Kanal aus der Adresse (`#chat/<kanal>`, z. B. vom Hinweis auf eine Direktnachricht): Er ist ausgewählt.
  */
-export function Chat({ game }: { game: GameApi; navigate: Navigate }) {
+export function Chat({ game, sub }: { game: GameApi; navigate: Navigate; sub?: string }) {
   const { m, fmt, fmtTime, fmtDateTime, fmtDate } = useI18n();
   const t = m.chat;
   const online = game.online;
   const chat = online?.chat;
   const self = game.view.playerId;
 
-  const [selected, setSelected] = useState<string>(CHAT_GENERAL);
-  const [openDms, setOpenDms] = useState<string[]>([]);
+  /**
+   * Ein Direktgespräch aus der Adresse bekommt seinen Reiter (auch bevor der Verlauf da ist), aber nur mit einem
+   * menschlichen Imperium dieser Partie – sonst ließe sich per Link ein Reiter mit frei gewähltem Namen vortäuschen.
+   */
+  const dmFromAddress = (channel: string): boolean => {
+    const partner = dmPartner(channel, self);
+    const empire = partner === null ? undefined : game.view.empires[partner];
+    return empire !== undefined && !empire.isAI;
+  };
+  const [selected, setSelected] = useState<string>(sub ?? CHAT_GENERAL);
+  const [openDms, setOpenDms] = useState<string[]>(() => (sub !== undefined && dmFromAddress(sub) ? [sub] : []));
+
+  // Neues Ziel in der Adresse, während der Chat offen ist (z. B. Klick auf eine System-Benachrichtigung)
+  const lastSub = useRef(sub);
+  useEffect(() => {
+    if (sub === lastSub.current) return;
+    lastSub.current = sub;
+    if (sub === undefined) return;
+    setSelected(sub);
+    if (dmFromAddress(sub)) setOpenDms((list) => (list.includes(sub) ? list : [...list, sub]));
+    // nur auf ein neues Ziel in der Adresse reagieren
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sub]);
   const [draft, setDraft] = useState('');
   const [menu, setMenu] = useState<(Target & { messageId: number }) | null>(null);
   const [reportFor, setReportFor] = useState<Target | null>(null);

@@ -31,7 +31,7 @@ export function notificationText(i18n: I18n, view: PlayerView, group: Notificati
   if (message) {
     const preview = message.text.length > MESSAGE_PREVIEW ? `${message.text.slice(0, MESSAGE_PREVIEW)}…` : message.text;
     const body = group.count > 1 ? t.messages(fmt(group.count), message.name, preview) : t.message(message.name, preview);
-    return { title: t.kinds[group.kind], body, target: { tab: 'chat' } };
+    return { title: t.kinds[group.kind], body, target: { tab: 'chat', sub: message.channel } };
   }
   const latest = event ? describeEvent(i18n, view, event) : '';
   const body = group.count > 1 ? t.many(fmt(group.count), t.kinds[group.kind], latest) : latest;
