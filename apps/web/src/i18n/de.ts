@@ -1583,6 +1583,12 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.73.0': {
+        title: 'Neue Season',
+        items: [
+          changed('Die Season startet neu, mit fünf KI-Imperien je Rasse. Außerdem eine kleine Korrektur in den Server-Protokollen.'),
+        ],
+      },
       '0.72.0': {
         title: 'Schiffswerte ×10, Schiffsverfall, faire Verluste und eine klügere KI',
         items: [

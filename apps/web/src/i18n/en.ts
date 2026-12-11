@@ -1534,6 +1534,12 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.73.0': {
+        title: 'New season',
+        items: [
+          changed('The season starts over, with five AI empires per race. Also a small fix in the server logs.'),
+        ],
+      },
       '0.72.0': {
         title: 'Ship values ×10, ship decay, fair losses and a smarter AI',
         items: [

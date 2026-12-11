@@ -24,7 +24,7 @@ Was bekannt ist:
 ## Entscheidungen
 - **Vorgehen** (User, 2026-12-11): erst messen, dann den Hebel entscheiden.
 - **Ziel** (User, 2026-12-11): höchstens 1,3-fach der zweitstärksten KI-Rasse.
-- **Version** (User, 2026-12-11): nicht mehr in 0.72.0, sondern als **0.73.0** nach dem Season-Reset; Protokollversion voraussichtlich unverändert (nur KI-Verhalten).
+- **Version** (User, 2026-12-11): nicht mehr in 0.72.0, sondern als **0.73.0** nach dem Season-Reset; **geändert** (User, 2026-12-11): 0.73.0 wurde vorab als kleines Server-Release (Logzeile) mit erneutem Season-Reset veröffentlicht, Phase 80 kommt damit in **0.74.0**; Protokollversion voraussichtlich unverändert (nur KI-Verhalten).
 - **Reihenfolge mit 0.72.0:** Diagnose (Schritt 1) ändert kein Spielverhalten und darf auf `master`. Änderungen am KI-Verhalten (Schritt 2) erst nach dem Tag `v0.72.0`, oder `v0.72.0` auf den letzten Commit davor setzen (Stand jetzt `13b1994`, E2E grün), damit 0.72.0 genau den getesteten Stand enthält.
 
 ## Arbeitspakete
@@ -34,12 +34,12 @@ Was bekannt ist:
 - [ ] Unit-Tests für geänderte KI-Regeln (Determinismus, keine Mutation)
 - [ ] Simulation vorher/nachher: Punkte je KI-Rasse und je Rasse der aktiven Spieler, Kampfbilanz, Angriffe auf Spieler
 - [ ] Doku prüfen (`docs/gameplay*.md`, Hilfe), falls dort KI-Verhalten beschrieben ist
-- [ ] Version 0.73.0, CHANGELOG, Neuigkeiten (`/release`), erst nach dem Tag `v0.72.0`
-  - In den CHANGELOG von 0.73.0 außerdem (Abschnitt *Fixed*, nur Server): Die Logzeile „Neue Partie angelegt“ nennt jetzt alle KI-Imperien (Start-KIs plus die mit `AI_PER_RACE` ergänzten) statt nur `AI_OPPONENTS`; neu `GameRoom.aiEmpireCount()`. Kein Neuigkeiten-Eintrag nötig.
+- [ ] Version 0.74.0, CHANGELOG, Neuigkeiten (`/release`)
 
 ## Statuslog
 - 2026-12-11: Phase angelegt (Backlog B „Terraner-KI bleibt Ausreißer“).
 - 2026-12-11: `v0.72.0` auf `13b1994` getaggt und veröffentlicht, Season auf dem Live-Server neu gestartet (50 KI-Imperien). Logzeile „Neue Partie angelegt“ für 0.73.0 korrigiert (zählte nur die 3 Start-KIs); Typecheck grün, Unit-Tests 1285/1285 grün.
+- 2026-12-11: 0.73.0 (nur Logzeile) veröffentlicht, Season erneut zurückgesetzt; die am 2026-12-11 um 19:21 UTC gestartete Partie wurde auf Wunsch des Users ohne Archiv verworfen. Phase 80 kommt in 0.74.0.
 
 ## Offene Punkte
 - Wird für die Diagnose `simulateCli.ts` dauerhaft erweitert (z. B. Verteidigung je Quadrant und Aufklärungsquote je KI-Rasse) oder nur ein temporärer Probe-Test? Dauerhaft hilft auch späteren Balancing-Fragen.
