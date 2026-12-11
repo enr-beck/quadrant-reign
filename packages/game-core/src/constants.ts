@@ -768,6 +768,32 @@ export const AI_MIX_PRICE_SLOPE = 2;
 export const AI_MIX_FACTOR_MIN = 0;
 export const AI_MIX_FACTOR_MAX = 1.5;
 /**
+ * Minenanteil nach Bedarf (Phase 79): Die KI schätzt ihre geplanten Ausgaben (Schiffe bis zum Flottenziel, nächste
+ * Forschung, Gebäude für freie und geplante Quadranten, Annexion) je Ressource und glättet sie über etwa
+ * AI_DEMAND_SMOOTHING_TICKS Züge (gleitender Mittelwert). Der Minenanteil unter Minen und Raumhäfen folgt dem
+ * Titanium-Anteil daran (Titanium zum eigenen Gleichgewichtspreis bewertet), danach wirkt der Preisfaktor
+ * (aiMineFactor), begrenzt auf AI_MINE_SHARE_MIN … AI_MINE_SHARE_MAX.
+ */
+export const AI_DEMAND_SMOOTHING_TICKS = 50;
+export const AI_MINE_SHARE_MIN = 0.1;
+export const AI_MINE_SHARE_MAX = 0.6;
+/**
+ * Abriss bei Schieflage (Phase 79): Weicht der Minenanteil unter Minen und Raumhäfen (inkl. Bau) mehr als
+ * AI_DEMOLISH_DEVIATION vom Ziel ab, und zwar AI_DEMOLISH_AFTER_TICKS Züge in Folge in dieselbe Richtung, reißt die KI
+ * ohne freie Quadranten je Zug höchstens AI_DEMOLISH_MAX_SHARE_PER_TURN der beiden (mindestens 1) vom überzähligen Typ
+ * ab, nur bis aufs Ziel und nur, wenn sie den Ersatz sofort bezahlen kann; der Ersatz geht im selben Zug in Bau.
+ */
+export const AI_DEMOLISH_DEVIATION = 0.2;
+export const AI_DEMOLISH_AFTER_TICKS = 50;
+export const AI_DEMOLISH_MAX_SHARE_PER_TURN = 0.02;
+/**
+ * Schiffstausch (Phase 79): Ist weniger als AI_SWAP_FREE_CAPACITY_SHARE der Schiffskapazität frei (mindestens 1 Platz)
+ * und liegt Angriff oder Verteidigung unter dem Flottenziel, entlässt die KI schwache Schiffe daheim, wenn das stärkste
+ * bezahlbare Schiff im fehlenden Wert mindestens AI_SWAP_MIN_GAIN-mal so stark ist.
+ */
+export const AI_SWAP_FREE_CAPACITY_SHARE = 0.02;
+export const AI_SWAP_MIN_GAIN = 2;
+/**
  * Lagerziel nach Preis (Phase 41): AI_TITANIUM_TARGET_PER_QUADRANT wird mit
  * (Gleichgewichtspreis / Durchschnittspreis) ^ ELASTICITY multipliziert, begrenzt auf MIN … MAX.
  */

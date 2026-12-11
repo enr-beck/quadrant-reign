@@ -8,8 +8,13 @@
  *   npm run simulate -- --theft 50          zusätzlich Raub-Auswertung (Phase 68), Stichprobe alle 50 Ticks:
  *                                           ungeschützter Vorrat in Ticks Einkommen und Beute je Raub (KI-Dieb → Ziel)
  *                                           in Ticks Einkommen des Diebs, je Zielgruppe (Median und 90. Perzentil)
+ *   npm run simulate -- --jobs 4            Seeds parallel in so vielen Worker-Threads (Standard 0 = automatisch:
+ *                                           je Seed einer, höchstens Prozessorkerne − 1; 1 = nacheinander). Ergebnisse
+ *                                           sind unabhängig davon gleich.
  */
+import { availableParallelism } from 'node:os';
 import { pathToFileURL } from 'node:url';
+import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
 import { resolve } from 'node:path';
 import {
   advanceTick,
@@ -17,7 +22,10 @@ import {
   aiAnnex,
   aiBuild,
   aiBuildShips,
+  aiDemolish,
   aiResearch,
+  aiSwapShips,
+  aiUpdateDemand,
   countShips,
   createInitialState,
   getCreditsPerTick,
@@ -48,9 +56,11 @@ export interface SimulationOptions {
   bucket: number;
   /** Raub-Auswertung: Stichprobe alle so viele Ticks (0 = aus) */
   theft: number;
+  /** Worker-Threads für die Seeds (0 = automatisch, 1 = nacheinander); nur auf der Kommandozeile */
+  jobs: number;
 }
 
-export const DEFAULT_SIMULATION: SimulationOptions = { ticks: 600, seeds: 5, ai: 20, players: 2, bucket: 100, theft: 0 };
+export const DEFAULT_SIMULATION: SimulationOptions = { ticks: 600, seeds: 5, ai: 20, players: 2, bucket: 100, theft: 0, jobs: 0 };
 
 type Group = 'KI' | 'passiv' | 'aktiv';
 const GROUPS: readonly Group[] = ['KI', 'passiv', 'aktiv'];
@@ -74,14 +84,23 @@ interface RunResult {
   final: GameState;
   /** Verfall über der Kapazität (Phase 77): Ereignisse und verlorene Schiffe je Gruppe */
   decay: Record<Group, { events: number; ships: number }>;
+  /** Abriss und Schiffstausch (Phase 79): abgerissene Gebäude, entlassene Schiffe */
+  rebuild: Record<Group, { demolished: number; dismissed: number }>;
 }
 
-/** Spieler mit Verhalten „aktiv“: Ausbau wie die KI ihrer Rasse, aber ohne Angriff, Spionage und Handel. */
+/**
+ * Spieler mit Verhalten „aktiv“: Ausbau wie die KI ihrer Rasse (seit Phase 79 mit Minenanteil nach Bedarf, Abriss und
+ * Schiffstausch), aber ohne
+ * Angriff, Spionage und Handel.
+ */
 function peacefulTurn(state: GameState, id: EmpireId): GameState {
   const profile = AI_PROFILES[state.empires[id]!.race];
-  let s = aiResearch(state, id, profile);
+  let s = aiUpdateDemand(state, id, profile);
+  s = aiResearch(s, id, profile);
+  s = aiDemolish(s, id, profile);
   s = aiBuild(s, id, profile);
   s = aiBuildShips(s, id, profile);
+  s = aiSwapShips(s, id, profile);
   return aiAnnex(s, id, profile);
 }
 
@@ -104,12 +123,20 @@ export function runSimulation(seed: number, options: SimulationOptions): RunResu
 
   const actions: HostileAction[] = [];
   const decay: Record<Group, { events: number; ships: number }> = { KI: { events: 0, ships: 0 }, passiv: { events: 0, ships: 0 }, aktiv: { events: 0, ships: 0 } };
+  const rebuild: Record<Group, { demolished: number; dismissed: number }> = {
+    KI: { demolished: 0, dismissed: 0 },
+    passiv: { demolished: 0, dismissed: 0 },
+    aktiv: { demolished: 0, dismissed: 0 },
+  };
   let lastEventId = 0;
   const collect = () => {
     const fresh = getHostileActions(s, lastEventId);
     actions.push(...fresh);
     for (const e of s.events) {
-      if (e.id <= lastEventId || e.type !== 'SHIPS_DECAYED') continue;
+      if (e.id <= lastEventId) continue;
+      if (e.type === 'BUILDINGS_DEMOLISHED') rebuild[groupOf[e.empireId]!].demolished += e.count;
+      if (e.type === 'SHIPS_DISMISSED') rebuild[groupOf[e.empireId]!].dismissed += e.count;
+      if (e.type !== 'SHIPS_DECAYED') continue;
       const d = decay[groupOf[e.empireId]!];
       d.events++;
       d.ships += countShips(e.ships);
@@ -125,7 +152,7 @@ export function runSimulation(seed: number, options: SimulationOptions): RunResu
     s = advanceTick(s);
     collect();
   }
-  return { actions, theft, groupOf, raceOf, final: s, decay };
+  return { actions, theft, groupOf, raceOf, final: s, decay, rebuild };
 }
 
 /** Wert von Credits und Titanium in Credits zum aktuellen Durchschnittspreis. */
@@ -215,13 +242,24 @@ export function formatSimulation(runs: readonly RunResult[], options: Simulation
   }
   out.push('');
 
-  // 4. Angriffe je Rasse des Täters
-  out.push('Angriffe je KI-Rasse (Summe), davon auf Spieler:');
+  // 4. Kampfbilanz je KI-Rasse (je Imperium): eigene Angriffe, Siegquote, davon auf Spieler, erlittene Angriffe
+  // (von allen Tätern), Abwehrquote, eroberte und verlorene Quadranten
+  out.push('Kampfbilanz je KI-Rasse (Durchschnitt je Imperium): Angriffe (Siege), davon auf Spieler, erlitten (abgewehrt), Quadranten erobert / verloren');
   for (const race of RACE_IDS) {
-    const list = runs.flatMap((r) => r.actions.filter((a) => a.kind === 'attack' && r.raceOf[a.actorId] === race && r.groupOf[a.actorId] === 'KI').map((a) => ({ a, r })));
-    if (list.length === 0) continue;
-    const onPlayers = list.filter(({ a, r }) => r.groupOf[a.targetId] !== 'KI').length;
-    out.push(`  ${race.padEnd(11)} ${String(list.length).padStart(5)}   davon auf Spieler ${onPlayers}`);
+    const isRace = (r: RunResult, id: EmpireId) => r.groupOf[id] === 'KI' && r.raceOf[id] === race;
+    const count = runs.reduce((sum, r) => sum + Object.keys(r.groupOf).filter((id) => isRace(r, id)).length, 0);
+    if (count === 0) continue;
+    const attacks = runs.flatMap((r) => r.actions.filter((a) => a.kind === 'attack' && isRace(r, a.actorId)).map((a) => ({ a, r })));
+    const suffered = runs.flatMap((r) => r.actions.filter((a) => a.kind === 'attack' && isRace(r, a.targetId)));
+    const conquered = (list: readonly HostileAction[]) => list.reduce((sum, a) => sum + (a.kind === 'attack' ? a.quadrantsConquered : 0), 0);
+    const won = attacks.filter(({ a }) => a.success).length;
+    const onPlayers = attacks.filter(({ a, r }) => r.groupOf[a.targetId] !== 'KI').length;
+    const repelled = suffered.filter((a) => !a.success).length;
+    const per = (n: number) => num(n / count).padStart(7);
+    out.push(
+      `  ${race.padEnd(11)} ${per(attacks.length)} (${pct(won, attacks.length).padStart(5)})  Spieler ${per(onPlayers)}   ` +
+        `erlitten ${per(suffered.length)} (${pct(repelled, suffered.length).padStart(5)})   Quadr. ${per(conquered(attacks.map(({ a }) => a)))} / ${per(conquered(suffered))}`,
+    );
   }
   out.push('');
 
@@ -243,19 +281,36 @@ export function formatSimulation(runs: readonly RunResult[], options: Simulation
   }
   out.push('');
 
-  // 6. Wirtschaft und Forschung je KI-Rasse am Ende (Phase 50)
-  out.push('Je KI-Rasse am Ende (Durchschnitt): Quadranten, Punkte, Credits/Tick, Titanium/Tick, Forschungsstufen');
-  out.push(`  ${''.padEnd(11)} ${'Quadr.'.padStart(7)} ${'Punkte'.padStart(8)} ${'Cr/T'.padStart(6)} ${'Ti/T'.padStart(6)} ${'Σ F.'.padStart(5)}   ${RESEARCH_IDS.map(researchShort).join(' ')}`);
-  for (const race of RACE_IDS) {
-    const empires = runs.flatMap((r) => Object.values(r.final.empires).filter((e) => r.groupOf[e.id] === 'KI' && e.race === race));
-    if (empires.length === 0) continue;
-    const avg = (f: (e: (typeof empires)[number]) => number) => empires.reduce((sum, e) => sum + f(e), 0) / empires.length;
-    const levels = RESEARCH_IDS.map((r) => num(avg((e) => e.research[r])).padStart(researchShort(r).length));
-    const total = avg((e) => RESEARCH_IDS.reduce((sum, r) => sum + e.research[r], 0));
-    out.push(
-      `  ${race.padEnd(11)} ${num(avg((e) => e.quadrants)).padStart(7)} ${num(avg(getEmpireScore), 0).padStart(8)} ` +
-        `${num(avg(getCreditsPerTick), 0).padStart(6)} ${num(avg(getTitaniumPerTick), 0).padStart(6)} ${num(total).padStart(5)}   ${levels.join(' ')}`,
-    );
+  // 5c. Abriss und Schiffstausch (Phase 79)
+  out.push('Abriss und Schiffstausch (Summe über alle Seeds): abgerissene Minen/Raumhäfen, entlassene Schiffe');
+  for (const group of GROUPS) {
+    const demolished = runs.reduce((sum, r) => sum + r.rebuild[group].demolished, 0);
+    const dismissed = runs.reduce((sum, r) => sum + r.rebuild[group].dismissed, 0);
+    out.push(`  ${group.padEnd(7)} ${String(demolished).padStart(7)} Gebäude   ${String(dismissed).padStart(7)} Schiffe`);
+  }
+  out.push('');
+
+  // 6. Wirtschaft und Forschung je Rasse am Ende: KI (Phase 50) und aktive Spieler (gleiches Verhalten für alle Rassen,
+  // zeigt die Stärke der Rasse ohne KI-Profil; mit --players 10 kommt jede Rasse in jedem Seed vor)
+  const raceTable = (group: Group, title: string) => {
+    out.push(`${title} am Ende (Durchschnitt): Quadranten, Punkte, Credits/Tick, Titanium/Tick, Forschungsstufen`);
+    out.push(`  ${''.padEnd(11)} ${'Quadr.'.padStart(7)} ${'Punkte'.padStart(8)} ${'Cr/T'.padStart(6)} ${'Ti/T'.padStart(6)} ${'Σ F.'.padStart(5)}   ${RESEARCH_IDS.map(researchShort).join(' ')}`);
+    for (const race of RACE_IDS) {
+      const empires = runs.flatMap((r) => Object.values(r.final.empires).filter((e) => r.groupOf[e.id] === group && e.race === race));
+      if (empires.length === 0) continue;
+      const avg = (f: (e: (typeof empires)[number]) => number) => empires.reduce((sum, e) => sum + f(e), 0) / empires.length;
+      const levels = RESEARCH_IDS.map((r) => num(avg((e) => e.research[r])).padStart(researchShort(r).length));
+      const total = avg((e) => RESEARCH_IDS.reduce((sum, r) => sum + e.research[r], 0));
+      out.push(
+        `  ${race.padEnd(11)} ${num(avg((e) => e.quadrants)).padStart(7)} ${num(avg(getEmpireScore), 0).padStart(8)} ` +
+          `${num(avg(getCreditsPerTick), 0).padStart(6)} ${num(avg(getTitaniumPerTick), 0).padStart(6)} ${num(total).padStart(5)}   ${levels.join(' ')}`,
+      );
+    }
+  };
+  raceTable('KI', 'Je KI-Rasse');
+  if (options.players > 0) {
+    out.push('');
+    raceTable('aktiv', 'Je Rasse der aktiven Spieler');
   }
 
   // 7. Raub-Auswertung (Phase 68)
@@ -273,7 +328,7 @@ export function formatSimulation(runs: readonly RunResult[], options: Simulation
   return out;
 }
 
-const USAGE = 'Aufruf: npm run simulate [-- --ticks N --seeds N --ai N --players N --bucket N --theft N]';
+const USAGE = 'Aufruf: npm run simulate [-- --ticks N --seeds N --ai N --players N --bucket N --theft N --jobs N]';
 
 export function parseSimulationArgs(args: readonly string[]): SimulationOptions | null {
   const options = { ...DEFAULT_SIMULATION };
@@ -299,6 +354,67 @@ export function runSimulateCommand(args: readonly string[], out: (line: string) 
   return 0;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  process.exitCode = runSimulateCommand(process.argv.slice(2), (l) => console.log(l), (l) => console.error(l));
+/** Anzahl Worker für die Seeds: --jobs oder automatisch (je Seed einer, höchstens Kerne − 1). */
+export function simulationJobs(options: SimulationOptions, cores: number = availableParallelism()): number {
+  const wanted = options.jobs > 0 ? options.jobs : Math.max(1, cores - 1);
+  return Math.max(1, Math.min(wanted, options.seeds));
+}
+
+interface WorkerTask {
+  simulateSeed: number;
+  options: SimulationOptions;
+}
+
+/** Rechnet einen Seed in einem Worker-Thread (dieselbe Datei, siehe unten). */
+function runSimulationInWorker(seed: number, options: SimulationOptions): Promise<RunResult> {
+  return new Promise((done, fail) => {
+    const task: WorkerTask = { simulateSeed: seed, options };
+    const worker = new Worker(new URL(import.meta.url), { workerData: task });
+    worker.once('message', (result: RunResult) => done(result));
+    worker.once('error', fail);
+    worker.once('exit', (code) => {
+      if (code !== 0) fail(new Error(`Simulation Seed ${seed}: Worker beendet mit Code ${code}`));
+    });
+  });
+}
+
+/** Wie runSimulateCommand, aber die Seeds parallel in Worker-Threads (Kommandozeile). */
+export async function runSimulateCommandParallel(
+  args: readonly string[],
+  out: (line: string) => void,
+  err: (line: string) => void,
+): Promise<number> {
+  const options = parseSimulationArgs(args);
+  if (!options) {
+    err(USAGE);
+    return 2;
+  }
+  const jobs = simulationJobs(options);
+  if (jobs <= 1) return runSimulateCommand(args, out, err);
+  const runs: RunResult[] = new Array<RunResult>(options.seeds);
+  let next = 1;
+  const lane = async () => {
+    while (next <= options.seeds) {
+      const seed = next++;
+      runs[seed - 1] = await runSimulationInWorker(seed, options);
+    }
+  };
+  await Promise.all(Array.from({ length: jobs }, lane));
+  for (const line of formatSimulation(runs, options)) out(line);
+  return 0;
+}
+
+const task = workerData as WorkerTask | undefined;
+if (!isMainThread && parentPort && task?.simulateSeed) {
+  parentPort.postMessage(runSimulation(task.simulateSeed, task.options));
+} else if (isMainThread && process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  runSimulateCommandParallel(process.argv.slice(2), (l) => console.log(l), (l) => console.error(l)).then(
+    (code) => {
+      process.exitCode = code;
+    },
+    (error: unknown) => {
+      console.error(error);
+      process.exitCode = 1;
+    },
+  );
 }

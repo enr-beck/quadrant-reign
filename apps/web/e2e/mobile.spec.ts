@@ -194,7 +194,7 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await expect(page.getByText('Bei Verteidigung: aktuell 12 Schiffe weniger Verluste')).toBeVisible();
       await expectMobileLayout(page, width, 'Quadranten mit neuen Einrichtungen');
       await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-40-neue-einrichtungen.png`);
-      // Anteil per Antippen: genauer Wert und Gebäude bis zur vollen Wirkung (0.77.0)
+      // Anteil per Antippen: genauer Wert und Gebäude bis zur vollen Wirkung (0.79.0)
       await page.getByRole('button', { name: /^Anteil Konstruktionshalle an deinen Quadranten: / }).tap();
       await expect(page.getByRole('tooltip')).toContainText('Volle Wirkung ab');
       await expectMobileLayout(page, width, 'Quadranten mit Anteil-Tooltip');

@@ -359,6 +359,16 @@ export interface Empire {
    * älteren Spielständen und bei Spielern.
    */
   aiDefenseFloors?: Partial<Record<EmpireId, AiDefenseFloor>>;
+  /**
+   * Nur KI (Phase 79): geglätteter geplanter Bedarf je Ressource (aiUpdateDemand); bestimmt den Minenanteil. Fehlt bei
+   * Spielern und älteren Spielständen – dann gilt der feste Mix des Profils.
+   */
+  aiDemand?: Resources;
+  /**
+   * Nur KI (Phase 79): Züge in Folge, in denen der Minenanteil um mehr als AI_DEMOLISH_DEVIATION über (positiv) bzw.
+   * unter (negativ) dem Ziel liegt; Grundlage des Abrisses (aiDemolish).
+   */
+  aiImbalanceTicks?: number;
   /** In diesem Tick bereits verbrauchte Spionageaktionen */
   /** Vorrat an Spionageaktionen (Phase 52, Bruchteile möglich); jede Mission verbraucht eine ganze Aktion */
   spyActions: number;

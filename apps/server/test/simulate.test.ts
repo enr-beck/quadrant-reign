@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { NEWBIE_PROTECTION_TICKS } from '@quadrant-reign/game-core';
-import { DEFAULT_SIMULATION, parseSimulationArgs, runSimulateCommand, runSimulation } from '../src/simulateCli';
+import { DEFAULT_SIMULATION, parseSimulationArgs, runSimulateCommand, runSimulation, simulationJobs } from '../src/simulateCli';
 
 describe('Simulation der KI-Aggressivität', () => {
   it('liest die Optionen und lehnt Unsinn ab', () => {
@@ -9,6 +9,17 @@ describe('Simulation der KI-Aggressivität', () => {
     expect(parseSimulationArgs(['--ticks', '0'])).toBeNull();
     expect(parseSimulationArgs(['--foo', '1'])).toBeNull();
     expect(parseSimulationArgs(['--ticks', 'x'])).toBeNull();
+  });
+
+  it('verteilt die Seeds auf Worker: höchstens je Seed einer, automatisch Kerne − 1', () => {
+    const options = { ...DEFAULT_SIMULATION, seeds: 10 };
+    expect(simulationJobs(options, 16)).toBe(10);
+    expect(simulationJobs({ ...options, seeds: 3 }, 16)).toBe(3);
+    expect(simulationJobs(options, 4)).toBe(3);
+    expect(simulationJobs(options, 1)).toBe(1);
+    expect(simulationJobs({ ...options, jobs: 1 }, 16)).toBe(1);
+    expect(simulationJobs({ ...options, jobs: 4 }, 16)).toBe(4);
+    expect(parseSimulationArgs(['--jobs', '2'])).toMatchObject({ jobs: 2 });
   });
 
   it('ist reproduzierbar und hält den Anfängerschutz ein', () => {
@@ -32,7 +43,12 @@ describe('Simulation der KI-Aggressivität', () => {
     const raceHeader = out.findIndex((l) => l.startsWith('Je KI-Rasse am Ende'));
     expect(raceHeader).toBeGreaterThan(0);
     expect(out[raceHeader + 1]).toMatch(/eD +dD +wT/);
-    expect(out.slice(raceHeader + 2).filter((l) => /^ {2}(terran|drakonid|nyxari) /.test(l))).toHaveLength(3);
+    const aiRows = out.slice(raceHeader + 2, out.indexOf('', raceHeader));
+    expect(aiRows.filter((l) => /^ {2}(terran|drakonid|nyxari) /.test(l))).toHaveLength(3);
+    // Aktive Spieler je Rasse (gleiches Verhalten für alle Rassen): ein aktiver Spieler, also eine Zeile
+    const activeHeader = out.findIndex((l) => l.startsWith('Je Rasse der aktiven Spieler am Ende'));
+    expect(activeHeader).toBeGreaterThan(raceHeader);
+    expect(out.slice(activeHeader + 2).filter((l) => /^ {2}[a-z]+ +\d/.test(l))).toHaveLength(1);
     expect(out.join('\n')).not.toContain('Raub-Auswertung');
     expect(runSimulateCommand(['--seeds', '0'], (l) => out.push(l), (l) => err.push(l))).toBe(2);
     expect(err[0]).toMatch(/Aufruf/);

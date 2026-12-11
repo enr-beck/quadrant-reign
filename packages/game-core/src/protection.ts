@@ -31,7 +31,36 @@ export interface EmpireScoreParts {
   ships: number;
 }
 
-export function getEmpireScoreParts(empire: Pick<Empire, 'quadrants' | 'buildings' | 'ships' | 'fleets'>): EmpireScoreParts {
+type ScoreInput = Pick<Empire, 'quadrants' | 'buildings' | 'ships' | 'fleets'>;
+
+/**
+ * Zwischenspeicher der Punkte je Imperium-Objekt (Laufzeit, Phase 79): KI-Züge prüfen jedes Ziel und rechnen sonst
+ * dieselben Punkte tausendfach je Tick neu. Der State ist unveränderlich; ein Treffer gilt trotzdem nur, wenn
+ * Quadranten, Gebäude, Schiffe und Flotten noch dieselben Objekte bzw. Werte sind. Reiner Cache ohne Einfluss auf
+ * Ergebnisse (deterministisch).
+ */
+const scoreCache = new WeakMap<object, { input: ScoreInput; parts: EmpireScoreParts }>();
+
+export function getEmpireScoreParts(empire: ScoreInput): EmpireScoreParts {
+  const hit = scoreCache.get(empire);
+  if (
+    hit &&
+    hit.input.quadrants === empire.quadrants &&
+    hit.input.buildings === empire.buildings &&
+    hit.input.ships === empire.ships &&
+    hit.input.fleets === empire.fleets
+  ) {
+    return { ...hit.parts };
+  }
+  const parts = computeScoreParts(empire);
+  scoreCache.set(empire, {
+    input: { quadrants: empire.quadrants, buildings: empire.buildings, ships: empire.ships, fleets: empire.fleets },
+    parts,
+  });
+  return { ...parts };
+}
+
+function computeScoreParts(empire: ScoreInput): EmpireScoreParts {
   let buildings = 0;
   for (const id of BUILDING_IDS) buildings += empire.buildings[id];
   let ships = shipPoints(empire.ships);
