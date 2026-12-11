@@ -125,6 +125,16 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
 
   return (
     <div className="grid">
+      {/* Reihenfolge (0.76.1): Flottenbewegungen, gewähltes Ziel (Spionage/Angriff), erreichbare, dann nicht erreichbare Ziele */}
+      <Panel title={m.overview.fleets}>
+        <FleetMovements game={game} />
+      </Panel>
+
+      {selected && selected.mode === 'spy' && <SpyPanel game={game} targetId={selected.target} onClose={close} />}
+      {selected && selected.mode === 'attack' && (
+        <AttackPanel key={selected.target} game={game} targetId={selected.target} onClose={close} />
+      )}
+
       <Panel
         title={t.targetsTitle}
         aside={
@@ -198,15 +208,6 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
         </p>
       </Panel>
 
-      {selected && selected.mode === 'spy' && <SpyPanel game={game} targetId={selected.target} onClose={close} />}
-      {selected && selected.mode === 'attack' && (
-        <AttackPanel key={selected.target} game={game} targetId={selected.target} onClose={close} />
-      )}
-
-      <Panel title={m.overview.fleets}>
-        <FleetMovements game={game} />
-      </Panel>
-
       {blocked.length > 0 && (
         <Panel title={t.blockedTitle} aside={<span className="dim">{fmt(blocked.length)}</span>}>
           <table className="data blocked">
@@ -270,8 +271,8 @@ function EndProtection({ game }: { game: GameApi }) {
 }
 
 /**
- * Nach dem Klick auf „Spionage“ oder „Angriff“ zum Eingabefeld des Formulars springen: es steht unter der langen
- * Zieltabelle. Den Fokus setzen nur Geräte mit Maus – auf dem Smartphone würde sonst die Tastatur das Formular verdecken.
+ * Nach dem Klick auf „Spionage“ oder „Angriff“ zum Eingabefeld des Formulars springen: es steht seit 0.76.1 über der
+ * Zieltabelle (nach den Flottenbewegungen). Den Fokus setzen nur Geräte mit Maus – auf dem Smartphone würde sonst die Tastatur das Formular verdecken.
  */
 function useJumpTo(ref: RefObject<HTMLInputElement | null>, targetId: EmpireId) {
   useEffect(() => {

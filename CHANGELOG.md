@@ -4,6 +4,13 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.76.1] - 2026-12-12
+
+Small client patch.
+
+### Changed
+- Galaxy: panel order is now fleet movements, the chosen target (espionage or attack form), reachable targets, unreachable empires. Before, the form and the fleet movements sat between the reachable and the unreachable targets. Clicking "Espionage" or "Attack" still jumps to the form. E2E checks the order with and without a chosen target; phone layouts checked on Pixel 7 and iPhone 13.
+
 ## [0.76.0] - 2026-12-11
 
 Phase 81 (trial): the size corridor uses space quadrants instead of score. Affects game rules, the player view and the protocol (version 35 → 36).

@@ -9,6 +9,12 @@ export const news = {
   latest: 'aktuell',
   kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
   entries: {
+    '0.76.1': {
+      title: 'Galaxie: Flotten und gewähltes Ziel zuerst',
+      items: [
+        changed('Galaxie: Oben stehen jetzt die Flottenbewegungen, danach das gewählte Ziel für Spionage oder Angriff und erst dann die erreichbaren und die nicht erreichbaren Imperien. Das Formular steht damit nicht mehr zwischen den beiden Listen.'),
+      ],
+    },
     '0.76.0': {
       title: 'Größenkorridor nach Raumquadranten',
       items: [

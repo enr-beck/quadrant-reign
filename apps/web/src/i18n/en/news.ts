@@ -10,6 +10,12 @@ export const news: Messages['news'] = {
   latest: 'current',
   kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
   entries: {
+    '0.76.1': {
+      title: 'Galaxy: fleets and chosen target first',
+      items: [
+        changed('Galaxy: fleet movements now come first, then the chosen target for espionage or an attack, and only then the reachable and the unreachable empires. The form no longer sits between the two lists.'),
+      ],
+    },
     '0.76.0': {
       title: 'Size corridor by space quadrants',
       items: [

@@ -1399,6 +1399,29 @@ test('Quadrantenzahl in Galaxie und Rangliste: öffentlich für alle Imperien, K
   await page.screenshot({ path: 'e2e-screenshots/57-rangliste-quadranten.png', fullPage: true });
 });
 
+test('Galaxie: Reihenfolge Flottenbewegungen, gewähltes Ziel, erreichbare und nicht erreichbare Ziele (0.76.1)', async ({ page }) => {
+  const { session, enemyName } = reconSession();
+  await loadSession(page, session);
+  await openTab(page, 'Galaxie');
+  const titles = async () => (await page.locator('main .panel-head h2').allTextContents()).map((s) => s.trim());
+  // ohne gewähltes Ziel: Flottenbewegungen vor den Zielen
+  expect((await titles())[0]).toBe('Flottenbewegungen');
+  expect((await titles())[1]).toBe('Erreichbare Ziele');
+
+  // Spionage gewählt: direkt nach den Flottenbewegungen, vor der Zieltabelle
+  await page.locator('table.targets').getByRole('row').filter({ hasText: enemyName }).getByRole('button', { name: 'Spionage' }).click();
+  await expect(page.locator('main .panel-head h2').nth(1)).toHaveText(`Spionage: ${enemyName}`);
+  const withSpy = await titles();
+  expect(withSpy.slice(0, 3)).toEqual(['Flottenbewegungen', `Spionage: ${enemyName}`, 'Erreichbare Ziele']);
+  const blocked = withSpy.indexOf('Derzeit nicht erreichbar');
+  if (blocked >= 0) expect(blocked).toBeGreaterThan(withSpy.indexOf('Erreichbare Ziele'));
+
+  // Angriff gewählt: gleiche Stelle
+  await page.locator('table.targets').getByRole('row').filter({ hasText: enemyName }).getByRole('button', { name: 'Angriff' }).click();
+  await expect(page.locator('main .panel-head h2').nth(1)).toHaveText(`Angriff: ${enemyName}`);
+  await page.screenshot({ path: 'e2e-screenshots/galaxie-reihenfolge.png', fullPage: true });
+});
+
 test('Galaxie: Angriffs-Status je Imperium, eigener Status und Kampfbericht', async ({ page }) => {
   const { session, names } = siegeSession();
   await loadSession(page, session);
