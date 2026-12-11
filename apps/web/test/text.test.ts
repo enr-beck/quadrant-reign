@@ -9,7 +9,7 @@ import {
   type ProtocolErrorCode,
   MISSIONS,
 } from '@quadrant-reign/game-core';
-import { codeText, describeEvent, hasReportDetails, plannedRaceBonuses, raceBonuses, raceBonusLines, reasonText, shipList, shipListByKind } from '../src/game/text';
+import { codeText, combatReportText, describeEvent, hasReportDetails, plannedRaceBonuses, raceBonuses, raceBonusLines, reasonText, shipList, shipListByKind } from '../src/game/text';
 import { de } from '../src/i18n/de';
 import { en } from '../src/i18n/en';
 import { createI18n, detectLanguage, LANGUAGES } from '../src/i18n/i18n';
@@ -261,6 +261,43 @@ describe('zusammengesetzte Texte', () => {
     expect(describeEvent(EN, names, incident)).toBe('Reconnaissance by Sol Concordia repelled: 20 spies, 6 killed');
     const { spiesSent: _s, spiesLost: _l, ...legacy } = incident;
     expect(describeEvent(DE, names, legacy as GameEvent)).toBe('Aufklärung von Sol Concordia abgewehrt');
+  });
+
+  it('Kampfbericht als Klartext: Ereigniszeile, Beteiligte, Kräfte, Verluste, Eroberung', () => {
+    const names = { empires: { 'empire-01': { name: 'Nova' }, 'empire-02': { name: 'Sol Concordia' } } };
+    const event: Extract<GameEvent, { type: 'COMBAT' }> = {
+      id: 1,
+      tick: 3,
+      empireId: 'empire-02',
+      type: 'COMBAT',
+      role: 'defender',
+      report: {
+        attackerId: 'empire-01',
+        defenderId: 'empire-02',
+        attackPower: 1200,
+        defensePower: 500,
+        attackerWon: true,
+        attackerLosses: { terranPatrolFighter: 2 },
+        defenderLosses: {},
+        quadrantsConquered: 4,
+      },
+    };
+    expect(combatReportText(DE, names, event).split('\n')).toEqual([
+      'T3 ' + describeEvent(DE, names, event),
+      'Angreifer: Nova',
+      'Verteidiger: Sol Concordia',
+      'Kampfkraft: 1.200 gegen 500',
+      'Verluste Angreifer: 2× ' + de.ships.terranPatrolFighter,
+      'Verluste Verteidiger: keine',
+      'Eroberte Quadranten: 4',
+    ]);
+    // Angreifer ohne gegnerische Verteidigung: nur eigene Kraft und Stufe des Kräfteverhältnisses
+    const { defensePower: _d, ...withoutDefense } = event.report;
+    const attack = { ...event, empireId: 'empire-01', role: 'attacker' as const, report: { ...withoutDefense, forceTier: 'superior' as const } };
+    const lines = combatReportText(EN, names, attack).split('\n');
+    expect(lines).toContain('Attack power: 1,200');
+    expect(lines).toContain(en.reports.ratio + ': ' + en.reports.forceTier(en.reports.forceTiers.superior));
+    expect(lines.some((l) => l.startsWith('Combat power'))).toBe(false);
   });
 
   it('nennt den Auftraggeber erfolgreicher Spionage, wenn die Spurenanalyse ihn erkannt hat (Phase 51)', () => {

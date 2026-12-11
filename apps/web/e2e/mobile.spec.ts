@@ -223,10 +223,13 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
 
     test('Kampfbericht des Angreifers mit Stufe statt Verteidigung passt auf den Bildschirm (Phase 65)', async ({ page }) => {
       const { session, enemyName } = lostAttackSession();
+      // Teilen-Knopf nachgebildet, damit Kopieren und Teilen auf den Bildschirm müssen
+      await page.addInitScript(() => Object.defineProperty(navigator, 'share', { configurable: true, value: () => Promise.resolve() }));
       await loadSession(page, session);
       await openTab(page, 'Berichte', 'tap');
       await page.getByRole('button', { name: 'Kampf', exact: true }).tap();
       await page.getByRole('button', { name: new RegExp(enemyName) }).first().tap();
+      await expect(page.getByRole('button', { name: 'Teilen' })).toBeVisible();
       await expect(page.getByTestId('combat-ratio')).toHaveText(/^Deine Flotte war (weit|deutlich|knapp) unterlegen$/);
       await expect(page.getByText('Die genaue Verteidigung des Ziels zeigt nur ein Aufklärungsbericht.')).toBeVisible();
       await expectMobileLayout(page, width, 'Kampfbericht des Angreifers');
@@ -448,6 +451,7 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await expect(page.locator('li.drawback')).toHaveCount(0);
       await expect(page.locator('li.planned')).toHaveCount(5);
       await expect(page.getByRole('region', { name: 'So funktioniert’s' }).locator('li')).toHaveCount(4);
+      await expect(page.getByTestId('start-hero')).toBeVisible();
       await expectMobileLayout(page, width, 'Startbildschirm');
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-00-start.png`, fullPage: true });
       // Rasse je Gegner bei 15 Gegnern

@@ -9,6 +9,13 @@ export const news = {
   latest: 'aktuell',
   kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
   entries: {
+    '0.74.4': {
+      title: 'Kampfberichte teilen, Startseite im Weltraum',
+      items: [
+        added('Berichte: Auch Kampfberichte lassen sich jetzt kopieren und auf dem Smartphone teilen, als gut lesbarer Text mit Gegner, Kampfkraft, Verlusten und eroberten Quadranten.'),
+        added('Startseite: Eine kleine Weltraum-Grafik mit Sternen, Planet und Schiffen begrüßt dich, passend zu deinem Farbthema.'),
+      ],
+    },
     '0.74.3': {
       title: 'Kommandozentrale: dein Imperium zuerst',
       items: [

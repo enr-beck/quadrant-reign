@@ -263,6 +263,16 @@ button.info-button { min-width: 40px; min-height: 40px; padding: 0 0.3rem; verti
 .newgame { max-width: 980px; margin: 0 auto; padding: 3rem 1rem; text-align: center; }
 .newgame form { text-align: left; margin-top: 2rem; }
 .tagline { color: var(--dim); }
+/* Weltraum-Grafik im Startbildschirm (0.74.4): Farben nur aus dem Theme */
+.start-hero { display: block; width: 100%; max-width: 640px; height: auto; margin: 0 auto 0.5rem; }
+.start-hero-star { fill: var(--text); }
+.start-hero-moon { fill: var(--dim); }
+.start-hero-planet { filter: drop-shadow(0 0 10px var(--glow)); stroke: var(--accent); stroke-opacity: 0.35; stroke-width: 1; }
+.start-hero-planet-light { stop-color: var(--accent); }
+.start-hero-planet-dark { stop-color: var(--bg-panel); }
+.start-hero-ring { fill: none; stroke: var(--accent); stroke-width: 2; opacity: 0.6; }
+.start-hero-ship { fill: var(--text); }
+.start-hero-trail { stroke: var(--accent-strong); stroke-width: 2; stroke-linecap: round; opacity: 0.55; }
 .notice { color: var(--warn); }
 .field { display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 1rem; min-width: 0; max-width: 100%; }
 /* size= gibt die Wunschbreite in Zeichen; mit breiten Schriften (Linux, Android) nie breiter als der Platz */
@@ -610,7 +620,8 @@ table.hostile-log td { vertical-align: top; }
 .report-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 0.5rem; }
 .report-actions p { flex-basis: 100%; margin: 0; }
 .copy-fallback { display: grid; gap: 0.25rem; flex-basis: 100%; }
-.copy-fallback input { width: 100%; }
+.copy-fallback input, .copy-fallback textarea { width: 100%; }
+.copy-fallback textarea { padding: 0.4rem 0.6rem; resize: vertical; }
 .report-archive { display: grid; justify-items: start; gap: 0.25rem; margin-top: 0.75rem; }
 .report-archive p { margin: 0; }
 .intel-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }

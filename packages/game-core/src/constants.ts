@@ -406,8 +406,9 @@ export const RESEARCH: Readonly<Record<ResearchId, ResearchDef>> = {
   defenseBelt: { id: 'defenseBelt', tier: 1, effectPerLevel: 0.04, maxLevel: 10, requires: [] },
 
   // Ebene 2
-  // Phase 54: Annexion je Stufe 5 % kürzer (getAnnexTicks); Expansionszweig vor Kolonialverwaltung und Pionierprogramm
-  settlementLogistics: { id: 'settlementLogistics', tier: 2, effectPerLevel: 0.05, maxLevel: 10, requires: [req('economicDevelopment', 2)] },
+  // Phase 54: Annexion je Stufe um effectPerLevel Ticks kürzer (getAnnexTicks, mindestens MIN_BUILD_TICKS); Expansionszweig
+  // vor Kolonialverwaltung und Pionierprogramm. Flach statt anteilig: schnelle Rassen (Sylphen) erreichen 1 Tick – gewollter Bonus.
+  settlementLogistics: { id: 'settlementLogistics', tier: 2, effectPerLevel: 1, maxLevel: 10, requires: [req('economicDevelopment', 2)] },
   reinforcedShields: { id: 'reinforcedShields', tier: 2, effectPerLevel: 0.04, maxLevel: 10, requires: [req('defenseBelt', 2)] },
   modularShipyards: { id: 'modularShipyards', tier: 2, effectPerLevel: 1, maxLevel: 10, requires: [req('deepDrilling', 2)] },
   extendedCapacity: { id: 'extendedCapacity', tier: 2, effectPerLevel: 1, maxLevel: 10, requires: [req('deepDrilling', 2)] },

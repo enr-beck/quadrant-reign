@@ -12,7 +12,7 @@ export interface HelpValues {
   scoutPerPercent: N; scoutMax: N; hallPerPercent: N; hallMax: N;
   nanitePerPercent: N; naniteMax: N; nanitePercentPerTick: N; naniteTicksMax: N;
   bunkerCredits: N; bunkerTitanium: N; hangarShips: N; intelPerPercent: N; intelMax: N; reconExtended: N; reconFull: N;
-  annexBase: N; annexPerQuadrant: N; annexTicks: N; logisticsPerLevel: N; pioneerPerLevel: N; pioneerHalf: N; buildTicks: N;
+  annexBase: N; annexPerQuadrant: N; annexTicks: N; logisticsPerLevel: N; minTicks: N; pioneerPerLevel: N; pioneerHalf: N; buildTicks: N;
   tier3Slots: N; tier1Cost: N; tier1Ticks: N; tier2Cost: N; tier2Ticks: N; tier3Cost: N; tier3Ticks: N; researchGrowth: N;
   travelTicks: N; conquestRate: N; conquestCap: N; minQuadrants: N; dismissRefund: N; overCapacityDecay: N;
   bulwarkPerLevel: N; salvagePerLevel: N; carrierPerLevel: N; invasionPerLevel: N;
@@ -65,7 +65,7 @@ export const help = {
       title: 'Quadranten',
       body: (v: HelpValues) => [
         'Auf jedem Quadranten steht höchstens eine Einrichtung. Freie Quadranten brauchst du für neue Einrichtungen.',
-        `Neue Quadranten annektierst du gegen Credits. Der nächste kostet ${v.annexBase} Credits plus ${v.annexPerQuadrant} Credits je Quadrant, den du schon besitzt. Rassen und die Forschung Kolonialverwaltung senken die Kosten. Die Quadranten kommen nach ${v.annexTicks} Ticks an (Rassen verkürzen das wie bei Einrichtungen); die Forschung Siedlungslogistik verkürzt die Dauer um ${v.logisticsPerLevel} je Stufe. Mit der Forschung Pionierprogramm kommen außerdem kostenlos Quadranten dazu: je Stufe ${v.pioneerPerLevel} pro Tick, geteilt durch 1 + Quadranten / ${v.pioneerHalf} – bei ${v.pioneerHalf} Quadranten also nur noch halb so viele.`,
+        `Neue Quadranten annektierst du gegen Credits. Der nächste kostet ${v.annexBase} Credits plus ${v.annexPerQuadrant} Credits je Quadrant, den du schon besitzt. Rassen und die Forschung Kolonialverwaltung senken die Kosten. Die Quadranten kommen nach ${v.annexTicks} Ticks an (Rassen verkürzen das wie bei Einrichtungen); die Forschung Siedlungslogistik verkürzt die Dauer um ${v.logisticsPerLevel} Tick je Stufe (bis auf ${v.minTicks} Tick). Mit der Forschung Pionierprogramm kommen außerdem kostenlos Quadranten dazu: je Stufe ${v.pioneerPerLevel} pro Tick, geteilt durch 1 + Quadranten / ${v.pioneerHalf} – bei ${v.pioneerHalf} Quadranten also nur noch halb so viele.`,
         `Ein Kauf dauert ${v.buildTicks} Ticks: Du bezahlst sofort, die Quadranten kommen danach dazu. Bis dahin kannst du sie weder bebauen noch verlieren. Laufende Käufe zählen beim Preis schon mit, als besäßest du sie bereits.`,
         'Durch erfolgreiche Angriffe eroberst du Quadranten von anderen Imperien.',
       ],

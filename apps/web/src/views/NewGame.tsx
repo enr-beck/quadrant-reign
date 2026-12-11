@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { PASSWORD_MAX_LENGTH, RACE_IDS, USERNAME_MAX_LENGTH, type Emblem, type RaceId } from '@quadrant-reign/game-core';
 import { EmblemEditor, randomEmblem } from '../components/EmblemEditor';
+import { StartHero } from '../components/StartHero';
 import type { OnlineError, OnlinePhase, OnlineRecord, JoinRequest } from '../game/online';
 import type { LoadResult } from '../game/persistence';
 import { cycleRaces, MAX_OPPONENTS, MIN_OPPONENTS, OPPONENT_RACE_MODES, type NewGameOptions, type OpponentRaceMode } from '../game/setup';
@@ -240,6 +241,7 @@ export function NewGame({
   return (
     <main className="newgame">
       {settingsMenu && <div className="newgame-settings">{settingsMenu}</div>}
+      <StartHero />
       <h1 className="logo">QUADRANT REIGN</h1>
       <p className="tagline">{t.tagline}</p>
       <p className="guide-link">
