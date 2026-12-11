@@ -161,14 +161,15 @@ function advanceFleets(state: GameState, ownerId: EmpireId, pending: EventEntry[
     } else if (fleet.phase === 'outbound') {
       const battle = resolveBattle(next, ownerId, fleet.targetId, fleet.ships);
       next = battle.state;
-      // Der Verteidiger bekommt Racherecht gegen den Angreifer, ob der Angriff gelingt oder nicht.
-      next = updateEmpire(next, fleet.targetId, (d) => grantRevenge(d, ownerId, next.tick));
+      // Der Verteidiger bekommt Racherecht gegen den Angreifer, ob der Angriff gelingt oder nicht – außer bei Tarnung (Phase 81).
+      const cloaked = battle.report.cloaked === true;
+      if (!cloaked) next = updateEmpire(next, fleet.targetId, (d) => grantRevenge(d, ownerId, next.tick));
       // Statistik und Auftrag „Einen Angriff abwehren“ (Phase 56)
       next = countBattle(next, ownerId, fleet.targetId, battle.report.attackerWon);
       // KI merkt sich aus ihrem Bericht (nur Stufe) die Mindestverteidigung des Ziels (Phase 65)
       const attackerReport = combatReportFor('attacker', battle.report);
       next = updateEmpire(next, ownerId, (e) => recordAiDefenseFloor(e, attackerReport, next.tick));
-      const revengeUntil = next.empires[fleet.targetId]!.revengeUntilByTarget[ownerId]!;
+      const revengeUntil = cloaked ? undefined : next.empires[fleet.targetId]!.revengeUntilByTarget[ownerId];
       // Rückkehr der Überlebenden im Bericht des Angreifers (Phase 61), gezählt wie beim Spionagebericht
       const travelTicks = getFleetTravelTicks(state.empires[ownerId]!);
       const hasSurvivors = countShips(battle.survivors) > 0;
@@ -186,7 +187,14 @@ function advanceFleets(state: GameState, ownerId: EmpireId, pending: EventEntry[
         },
         {
           empireId: fleet.targetId,
-          payload: { type: 'COMBAT', role: 'defender', report: battle.report, revengeUntil, breakdown: combatBreakdownFor('defender', battle.breakdown) },
+          payload: {
+            type: 'COMBAT',
+            role: 'defender',
+            // Getarnt: Der Verteidiger erfährt nicht, wer angegriffen hat
+            report: cloaked ? { ...battle.report, attackerId: null } : battle.report,
+            ...(revengeUntil === undefined ? {} : { revengeUntil }),
+            breakdown: combatBreakdownFor('defender', battle.breakdown),
+          },
         },
       );
       if (hasSurvivors) {

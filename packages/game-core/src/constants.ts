@@ -81,6 +81,7 @@ const NO_MODIFIERS: RaceModifiers = {
   enemySpyLosses: 0,
   enemySpyActionsDestroyed: 0,
   shipBrood: 0,
+  cloakedAttacks: 0,
 };
 
 export const RACES: Readonly<Record<RaceId, RaceDef>> = {
@@ -123,7 +124,7 @@ export const RACES: Readonly<Record<RaceId, RaceDef>> = {
   },
   umbrite: {
     id: 'umbrite',
-    modifiers: { ...NO_MODIFIERS, travelTicks: -8, enemySpyLosses: 0.5, enemySpyActionsDestroyed: 0.5 },
+    modifiers: { ...NO_MODIFIERS, travelTicks: -8, enemySpyLosses: 0.5, enemySpyActionsDestroyed: 0.5, cloakedAttacks: 0.8 },
   },
 };
 

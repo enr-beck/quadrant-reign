@@ -183,6 +183,11 @@ export interface RaceModifiers {
   enemySpyActionsDestroyed: number;
   /** Schiffsbrut: alle SHIP_BROOD_INTERVAL_TICKS kostenlose Schiffe (SHIP_BROOD_SHIP) als Anteil der Quadranten (Phase 81) */
   shipBrood: number;
+  /**
+   * Chance je Angriff auf Tarnung (Phase 81): Das Ziel erfährt nicht, wer angegriffen hat (kein Racherecht), und bei
+   * einem Sieg verliert der Angreifer keine Schiffe.
+   */
+  cloakedAttacks: number;
 }
 
 export interface RaceDef {
@@ -670,7 +675,10 @@ export interface AiDefenseFloor {
 export type CombatForceTier = 'farInferior' | 'inferior' | 'slightlyInferior' | 'slightlySuperior' | 'superior' | 'farSuperior';
 
 export interface CombatReport {
-  attackerId: EmpireId;
+  /** null nur im Bericht des Verteidigers bei einem getarnten Angriff (Phase 81) */
+  attackerId: EmpireId | null;
+  /** Getarnter Angriff (Rassenbonus cloakedAttacks, Phase 81) */
+  cloaked?: true;
   defenderId: EmpireId;
   attackPower: number;
   /** Verteidigungskraft; fehlt im Bericht des Angreifers (Phase 65, dort nur forceTier) */

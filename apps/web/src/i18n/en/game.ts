@@ -162,7 +162,6 @@ export const raceGuide: Messages['raceGuide'] = {
   plannedItem: (text: string) => `${text} (planned)`,
   plannedBonuses: {
     lumen: ['−10% cost of facility upgrade levels', '−10% requirements for promoting the fleet commander'],
-    umbrite: ['80% of attacks cloaked and without own losses'],
   },
 };
 
@@ -189,6 +188,7 @@ export const modifiers: Messages['modifiers'] = {
   enemySpyLosses: 'losses of enemy spies',
   enemySpyActionsDestroyed: "of the target's saved spy actions destroyed by a won attack",
   shipBrood: 'ship brood',
+  cloakedAttacks: 'cloaked attacks: attacker unknown, no own losses on a victory',
 };
 
 export const reasons: Messages['reasons'] = {
@@ -278,6 +278,8 @@ export const events: Messages['events'] = {
   attackRepelled: (target: string) => `Attack on ${target} was repelled`,
   defenseLost: (attacker: string, n: N) => `${attacker} defeated us – ${n} quadrants lost`,
   defenseWon: (attacker: string) => `Repelled an attack by ${attacker}`,
+  defenseLostCloaked: (n: N) => `A cloaked attacker defeated us – ${n} quadrants lost`,
+  defenseWonCloaked: 'Repelled a cloaked attack',
   revengeUntil: (tick: N) => ` · right of revenge until tick ${tick}`,
   spyReport: (mission: string, target: string, success: boolean, lost: N, sent: N) =>
     `${mission} on ${target} ${success ? 'succeeded' : 'failed'} – ${lost} of ${sent} spies lost`,

@@ -163,7 +163,6 @@ export const raceGuide = {
   /** Boni der Vorlage, für die es noch keine Mechanik gibt (Phase 32, Brainstorming im Backlog J) */
   plannedBonuses: {
     lumen: ['−10 % Kosten für Ausbaustufen von Einrichtungen', '−10 % Anforderungen für Beförderungen des Flottenkommandanten'],
-    umbrite: ['80 % der Angriffe getarnt und ohne eigene Verluste'],
   } satisfies Partial<Record<RaceId, readonly string[]>>,
 };
 
@@ -190,6 +189,7 @@ export const modifiers = {
   enemySpyLosses: 'Verluste fremder Spione',
   enemySpyActionsDestroyed: 'vernichtete Spionageaktionen des Ziels bei gewonnenem Angriff',
   shipBrood: 'Schiffsbrut',
+  cloakedAttacks: 'getarnte Angriffe: Angreifer unbekannt, bei Sieg ohne eigene Verluste',
 } satisfies Record<keyof RaceModifiers, string>;
 
 export const reasons = {
@@ -281,6 +281,8 @@ export const events = {
   attackRepelled: (target: string) => `Angriff auf ${target} abgewehrt`,
   defenseLost: (attacker: string, n: N) => `${attacker} hat uns besiegt – ${n} Quadranten verloren`,
   defenseWon: (attacker: string) => `Angriff von ${attacker} abgewehrt`,
+  defenseLostCloaked: (n: N) => `Ein getarnter Angreifer hat uns besiegt – ${n} Quadranten verloren`,
+  defenseWonCloaked: 'Getarnten Angriff abgewehrt',
   revengeUntil: (tick: N) => ` · Racherecht bis Tick ${tick}`,
   spyReport: (mission: string, target: string, success: boolean, lost: N, sent: N) =>
     `${mission} bei ${target} ${success ? 'erfolgreich' : 'gescheitert'} – ${lost} von ${sent} Spionen verloren`,

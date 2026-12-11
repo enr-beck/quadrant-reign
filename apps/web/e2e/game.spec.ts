@@ -87,8 +87,10 @@ test('Rassenwahl: zehn Rassen ohne Nachteile; Lumen baut günstiger und forscht 
   await expect(races.filter({ hasText: 'Sylphen' })).toContainText('−10 Ticks Bauzeit Einrichtungen und Quadranten');
   await expect(races.filter({ hasText: 'Terraner' })).toContainText('+15 % Recycling zerstörter Schiffe');
   // Boni der Vorlage ohne Mechanik: als geplant markiert
-  await expect(page.locator('fieldset.races li.planned')).toHaveCount(5);
-  await expect(races.filter({ hasText: 'Umbriten' }).locator('li.planned').last()).toHaveText('80 % der Angriffe getarnt und ohne eigene Verluste (geplant)');
+  await expect(page.locator('fieldset.races li.planned')).toHaveCount(2);
+  await expect(races.filter({ hasText: 'Umbriten' }).locator('li.planned')).toHaveCount(0);
+  await expect(races.filter({ hasText: 'Umbriten' })).toContainText(/80\s%\sgetarnte Angriffe/);
+  await expect(races.filter({ hasText: 'Tech-Kollektiv' })).toContainText('Schiffsbrut: alle 120 Ticks');
   await page.locator('fieldset.races').screenshot({ path: 'e2e-screenshots/38-rassenwahl.png' });
 
   await startGame(page, 'Lumen-Orden');

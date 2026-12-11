@@ -1,7 +1,7 @@
 import { expect, test } from './test';
 import type { Page } from '@playwright/test';
 import { E2E_PASSWORD, registerOnline } from './online-helpers';
-import { attackedSession, basicReconSession, fleetArrivingSession, fleetSession, hangarSession, loadSession, lostAttackSession, missionSession, overCapacitySession, UNSEEN_HOSTILE_MARKER, marketSession, reconSession, repelledSpySession, researchSlotsSession, researchTreeSession, REWOUND_SEEN_MARKER, siegeSession, unprotectedSession } from './fixtures';
+import { attackedSession, basicReconSession, cloakedAttackSession, fleetArrivingSession, fleetSession, hangarSession, loadSession, lostAttackSession, missionSession, overCapacitySession, UNSEEN_HOSTILE_MARKER, marketSession, reconSession, repelledSpySession, researchSlotsSession, researchTreeSession, REWOUND_SEEN_MARKER, siegeSession, unprotectedSession } from './fixtures';
 import { adminSection, empireTab, group, nextTick, openMenu, openTab, resetStorage, startLocalGame, tab } from './nav';
 
 /**
@@ -219,6 +219,17 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await expect(page.getByRole('row', { name: /^Kräfteverhältnis / })).toBeVisible();
       await expectMobileLayout(page, width, 'Kampfbericht mit Hangars');
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-41-kampfbericht-hangars.png`, fullPage: true });
+    });
+
+    test('Getarnter Angriff: Bericht des Verteidigers ohne Angreifer passt auf den Bildschirm (Phase 81)', async ({ page }) => {
+      await loadSession(page, cloakedAttackSession().session);
+      await openTab(page, 'Berichte', 'tap');
+      await page.getByRole('button', { name: 'Kampf', exact: true }).tap();
+      await page.getByRole('button', { name: /Getarnten Angriff abgewehrt/ }).first().tap();
+      await expect(page.getByRole('row', { name: /^Angreifer / })).toContainText('unbekannt (getarnt)');
+      await expect(page.getByRole('row', { name: /^Tarnung / })).toContainText('kein Racherecht');
+      await expectMobileLayout(page, width, 'Kampfbericht nach getarntem Angriff');
+      await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-81-getarnter-angriff.png`, fullPage: true });
     });
 
     test('Kampfbericht des Angreifers mit Stufe statt Verteidigung passt auf den Bildschirm (Phase 65)', async ({ page }) => {
@@ -446,7 +457,7 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await expect(page.getByRole('button', { name: 'Spiel starten' })).toBeVisible();
       await expect(page.locator('fieldset.races label.race')).toHaveCount(10);
       await expect(page.locator('li.drawback')).toHaveCount(0);
-      await expect(page.locator('li.planned')).toHaveCount(5);
+      await expect(page.locator('li.planned')).toHaveCount(2);
       await expect(page.getByRole('region', { name: 'So funktioniert’s' }).locator('li')).toHaveCount(4);
       await expectMobileLayout(page, width, 'Startbildschirm');
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-00-start.png`, fullPage: true });

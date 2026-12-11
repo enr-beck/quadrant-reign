@@ -119,7 +119,11 @@ function Details({ view, event, archived = false }: { view: PlayerView; event: G
       <>
       <table className="kv">
         <tbody>
-          <tr><th>{t.attacker}</th><td><EmpireTag view={view} id={r.attackerId} /></td></tr>
+          <tr>
+            <th>{t.attacker}</th>
+            <td>{r.attackerId === null ? <span className="dim">{t.cloakedAttacker}</span> : <EmpireTag view={view} id={r.attackerId} />}</td>
+          </tr>
+          {r.cloaked && <tr><th>{t.cloaked}</th><td>{event.role === 'attacker' ? t.cloakedOwn : t.cloakedEnemy}</td></tr>}
           <tr><th>{t.defender}</th><td><EmpireTag view={view} id={r.defenderId} /></td></tr>
           {event.breakdown ? (
             <CombatBreakdownRows report={r} breakdown={event.breakdown} role={event.role} />

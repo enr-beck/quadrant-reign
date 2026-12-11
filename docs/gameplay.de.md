@@ -253,9 +253,7 @@ Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn e
 
 *Schnelle Flotten und eine kaum zu durchdringende Spionageabwehr.*
 
-**Boni:** −8 Ticks Flugzeit, +50 % Verluste fremder Spione, +50 % vernichtete Spionageaktionen des Ziels bei gewonnenem Angriff
-
-**Geplant:** 80 % der Angriffe getarnt und ohne eigene Verluste
+**Boni:** −8 Ticks Flugzeit, +50 % Verluste fremder Spione, 50 % vernichtete Spionageaktionen des Ziels bei gewonnenem Angriff, 80 % getarnte Angriffe: Angreifer unbekannt, bei Sieg ohne eigene Verluste
 
 <table class="data race-ships">
 <thead><tr><th>Schiff</th><th>Art</th><th class="num">Angriff</th><th class="num">Verteidigung</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Bauzeit</th></tr></thead>

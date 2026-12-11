@@ -202,12 +202,18 @@ describe('zusammengesetzte Texte', () => {
     for (const race of RACE_IDS) expect(raceBonuses(DE, race).some((b) => b.drawback)).toBe(false);
   });
 
-  it('geplante Boni der Vorlage: nur bei Kollektiv, Lumen und Umbriten, in beiden Sprachen gleich viele', () => {
-    expect(plannedRaceBonuses(DE, 'collective')).toEqual(['Schiffsbrut: regelmäßig neue Kampfschiffe, 3 % deiner Quadranten']);
-    expect(plannedRaceBonuses(EN, 'umbrite')).toContain('80% of attacks cloaked and without own losses');
-    expect(plannedRaceBonuses(DE, 'terran')).toEqual([]);
+  it('geplante Boni der Vorlage: seit Phase 81 nur noch bei Lumen, in beiden Sprachen gleich viele', () => {
+    expect(plannedRaceBonuses(DE, 'collective')).toEqual([]);
+    expect(plannedRaceBonuses(EN, 'umbrite')).toEqual([]);
+    expect(plannedRaceBonuses(DE, 'lumen')).toHaveLength(2);
     for (const race of RACE_IDS) expect(plannedRaceBonuses(EN, race)).toHaveLength(plannedRaceBonuses(DE, race).length);
-    expect(RACE_IDS.filter((r) => plannedRaceBonuses(DE, r).length > 0)).toEqual(['collective', 'lumen', 'umbrite']);
+    expect(RACE_IDS.filter((r) => plannedRaceBonuses(DE, r).length > 0)).toEqual(['lumen']);
+  });
+
+  it('neue Rassenboni (Phase 81): Schiffsbrut, vernichtete Spionageaktionen und Tarnung als Text', () => {
+    expect(raceBonusLines(DE, 'collective')).toContain(`Schiffsbrut: alle 120 Ticks kostenlose Schiffe (Sprengdrohne), Anzahl 3${NBSP}% deiner Quadranten`);
+    expect(raceBonusLines(EN, 'umbrite')).toContain('80% cloaked attacks: attacker unknown, no own losses on a victory');
+    expect(raceBonusLines(EN, 'umbrite')).toContain("50% of the target's saved spy actions destroyed by a won attack");
   });
 
   it('Schiffslisten und Ereignisse in beiden Sprachen', () => {
