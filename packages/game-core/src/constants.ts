@@ -677,6 +677,12 @@ export const SCORE_PER_SHIP_POINT = 0.25;
 export const AI_ANNEX_FREE_SHARE = 0.2;
 /** Höchstens so viele neue Quadranten pro Zug, als Anteil der eigenen Quadranten. */
 export const AI_ANNEX_MAX_GROWTH_PER_TURN = 0.1;
+/**
+ * Die KI annektiert nur, wenn Angriffs- und Verteidigungskraft ihrer Schiffe (inkl. im Bau) mindestens diesen
+ * Anteil ihres Flottenziels (fleetPowerPerQuadrant × Quadranten) erreichen (Phase 72): Sie wächst nicht schneller,
+ * als sie rüstet.
+ */
+export const AI_ANNEX_MIN_FLEET_SHARE = 0.5;
 /** Höchstens so viele Bauaufträge (je einer pro Gebäudetyp) pro Zug. */
 export const AI_MAX_BUILD_ORDERS_PER_TURN = 5;
 /**

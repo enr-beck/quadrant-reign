@@ -4,6 +4,11 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.72.0] - 2026-12-11
+
+### Changed
+- **AI expansion tied to its fleet** (phase 72): the AI only annexes quadrants when the attack and defense power of its ships (including ships under construction) reach at least `AI_ANNEX_MIN_FLEET_SHARE` (0.5) of its fleet target (`fleetPowerPerQuadrant` × quadrants), checked by the new `aiFleetReadyForAnnex`. Before, it annexed whenever less than `AI_ANNEX_FREE_SHARE` of its quadrants were free and grew exponentially regardless of its fleet. Simulation (`npm run simulate`, 20 AI, 3 seeds), average quadrants per AI: tick 600 1,278 → 569, tick 2,000 11,595 → 5,970, tick 3,000 20,829 → 14,697. The target comes from the live round: the active human players had 13,800–26,400 quadrants at tick ~2,200. Game rules for players, protocol and save format are unchanged (protocol version unchanged).
+
 ## [0.71.1] - 2026-12-11
 
 ### Added

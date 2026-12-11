@@ -1527,6 +1527,12 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.72.0': {
+        title: 'AI empires grow more slowly',
+        items: [
+          changed('AI empires only expand their territory when their fleet keeps up. They grow much more slowly and are better armed for their size.'),
+        ],
+      },
       '0.71.1': {
         title: 'Command center: facility shares',
         items: [

@@ -6,6 +6,7 @@ import {
   aiHallsWorthIt,
   aiBuildShips,
   aiDocksNeeded,
+  aiFleetReadyForAnnex,
   aiSpy,
   chooseSpyTarget,
   aiEstimatedDefense,
@@ -26,6 +27,7 @@ import {
   AI_HALL_WORTH_FACTOR,
   CONSTRUCTION_HALL_DISCOUNT_PER_PERCENT,
   AI_ANNEX_MAX_GROWTH_PER_TURN,
+  AI_ANNEX_MIN_FLEET_SHARE,
   AI_PROFILES,
   AI_INTEL_MAX_AGE_TICKS,
   AI_SPY_TARGET_COOLDOWN_TICKS,
@@ -47,6 +49,7 @@ import {
   getTitaniumPerTick,
 } from '../src/modifiers';
 import { applyAction } from '../src/actions';
+import { getFleetAttackPower } from '../src/combat';
 import { getResearchCost, getResearchDuration, isResearchAvailable } from '../src/research';
 import { updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
@@ -206,15 +209,41 @@ describe('KI-Einzelentscheidungen', () => {
     expect(aiDocksNeeded(next)).toBe(0);
   });
 
-  /** Imperium mit `free` freien Quadranten und viel Geld, ohne laufende Forschung. */
-  function withFree(free: number, credits = 10_000_000): GameState {
+  /**
+   * Imperium mit `free` freien Quadranten, viel Geld und `battlecruisers` Schlachtkreuzern (Angriff und Abwehr je 10;
+   * die Vorgabe deckt das Flottenziel für die Annexion), ohne laufende Forschung.
+   */
+  function withFree(free: number, credits = 10_000_000, battlecruisers = 1_000): GameState {
     const s = testGame({ players: ['terran:ai'] });
     return updateEmpire(s, P, (e) => ({
       ...e,
       resources: { ...e.resources, credits },
       buildings: { ...e.buildings, spaceport: e.quadrants - free - e.buildings.titaniumMine },
+      ships: { ...e.ships, terranBattlecruiser: battlecruisers },
     }));
   }
+
+  it('aiAnnex wartet ohne ausreichende Flotte, auch wenn kaum Quadranten frei sind (Phase 72)', () => {
+    const s = withFree(1, 10_000_000, 0);
+    expect(aiFleetReadyForAnnex(s.empires[P]!, profile)).toBe(false);
+    expect(aiAnnex(s, P, profile)).toBe(s);
+  });
+
+  it('aiFleetReadyForAnnex verlangt AI_ANNEX_MIN_FLEET_SHARE des Flottenziels bei Angriff und Abwehr; Schiffe im Bau zählen', () => {
+    const e = withFree(1, 10_000_000, 0).empires[P]!;
+    const required = e.quadrants * profile.fleetPowerPerQuadrant * AI_ANNEX_MIN_FLEET_SHARE;
+    const power = (ships: Empire['ships']) => getFleetAttackPower(e, ships);
+    // kleinste Zahl Schlachtkreuzer, deren Angriffskraft das Ziel erreicht (Abwehr ist je Schiff gleich hoch)
+    let n = 1;
+    while (power({ terranBattlecruiser: n }) < required) n++;
+    expect(aiFleetReadyForAnnex({ ...e, ships: { terranBattlecruiser: n } }, profile)).toBe(true);
+    expect(aiFleetReadyForAnnex({ ...e, ships: { terranBattlecruiser: n - 1 } }, profile)).toBe(false);
+    // nur Abwehr (Eskortfregatten haben Angriff 0) reicht nicht
+    expect(aiFleetReadyForAnnex({ ...e, ships: { terranEscortFrigate: 100_000 } }, profile)).toBe(false);
+    // Schiffe im Bau zählen mit
+    const queued = { ...e, shipQueue: [{ shipType: 'terranBattlecruiser' as const, count: n, ticksLeft: 3 }] };
+    expect(aiFleetReadyForAnnex(queued, profile)).toBe(true);
+  });
 
   it('aiAnnex wartet, solange genug Quadranten frei sind', () => {
     const free = Math.ceil(STARTING_QUADRANTS * AI_ANNEX_FREE_SHARE);

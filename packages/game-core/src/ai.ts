@@ -8,6 +8,7 @@ import { getDefenseMultiplier, getDefensePower, getFleetAttackPower } from './co
 import {
   AI_ANNEX_FREE_SHARE,
   AI_ANNEX_MAX_GROWTH_PER_TURN,
+  AI_ANNEX_MIN_FLEET_SHARE,
   AI_ATTACK_FLEET_SHARE,
   AI_MARKET_BARGAIN_FACTOR,
   AI_MARKET_BUDGET_SHARE,
@@ -191,6 +192,20 @@ function allCombatShips(empire: Empire): ShipCounts {
   return result;
 }
 
+/** Angestrebte Angriffs- bzw. Verteidigungskraft der Schiffe laut Profil (wächst mit den Quadranten). */
+function fleetTargetPower(empire: Empire, profile: AiProfile): number {
+  return empire.quadrants * profile.fleetPowerPerQuadrant;
+}
+
+/**
+ * Hat die Flotte (inkl. Schiffe im Bau) den Anteil AI_ANNEX_MIN_FLEET_SHARE des Flottenziels erreicht, bei Angriff
+ * und Verteidigung? Erst dann annektiert die KI (Phase 72), damit sie nicht schneller wächst, als sie rüstet.
+ */
+export function aiFleetReadyForAnnex(empire: Empire, profile: AiProfile): boolean {
+  const required = fleetTargetPower(empire, profile) * AI_ANNEX_MIN_FLEET_SHARE;
+  return getFleetAttackPower(empire, allCombatShips(empire)) >= required && shipDefensePower(empire) >= required;
+}
+
 // ---------------------------------------------------------------------------
 // Einzelentscheidungen (je eine Funktion, gut testbar)
 // ---------------------------------------------------------------------------
@@ -353,6 +368,7 @@ export function aiAnnex(state: GameState, id: EmpireId, profile: AiProfile): Gam
   const e = empireOf(state, id);
   const pending = getPendingQuadrants(e);
   if (getFreeQuadrants(e) + pending >= (e.quadrants + pending) * AI_ANNEX_FREE_SHARE) return state;
+  if (!aiFleetReadyForAnnex(e, profile)) return state;
   const action = { type: 'ANNEX_QUADRANTS', empireId: id, count: 1 } as const;
   const limit = Math.max(1, floorSafe(e.quadrants * AI_ANNEX_MAX_GROWTH_PER_TURN));
   const budget = { credits: spendableAfterResearch(state, e, profile) * profile.annexBudgetShare, titanium: 0 };
@@ -538,7 +554,7 @@ export function aiBuildShips(state: GameState, id: EmpireId, profile: AiProfile)
     e = empireOf(s, id);
   }
 
-  const targetPower = e.quadrants * profile.fleetPowerPerQuadrant;
+  const targetPower = fleetTargetPower(e, profile);
   let stat: 'attack' | 'defense';
   if (getFleetAttackPower(e, allCombatShips(e)) < targetPower) stat = 'attack';
   else if (shipDefensePower(e) < targetPower) stat = 'defense';

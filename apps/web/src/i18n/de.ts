@@ -1573,6 +1573,12 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.72.0': {
+        title: 'KI-Imperien wachsen langsamer',
+        items: [
+          changed('KI-Imperien erweitern ihr Gebiet erst, wenn ihre Flotte mithält. Sie wachsen dadurch deutlich langsamer und sind für ihre Größe besser gerüstet.'),
+        ],
+      },
       '0.71.1': {
         title: 'Kommandozentrale: Anteile der Einrichtungen',
         items: [
