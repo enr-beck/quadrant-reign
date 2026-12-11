@@ -18,3 +18,6 @@
 
 ## Live-Server
 - **Neue Befehle in `deploy/setup-server.sh` kommen nicht per Deployment auf den Server:** Das Skript läuft nur einmal von Hand als root; `deploy.sh` läuft als `deploy` und kann nichts nach `/usr/local/bin` schreiben. So fehlte `quadrant-reign-season` (seit Phase 69 im Skript) bis 2026-12-11 auf dem Server. Umgehung: nach einer Änderung am Skript den betroffenen Abschnitt als root auf dem Server einspielen (oder das ganze Skript erneut ausführen); bis dahin geht `sudo -u quadrant sh -c 'set -a; . /etc/quadrant-reign/env; set +a; cd /opt/quadrant-reign/current/apps/server && node --import tsx src/seasonCli.ts …'`. `deploy.sh` warnt seit 2026-12-11 im Actions-Log, wenn ein solcher Befehl fehlt.
+
+## Hilfsskripte
+- **`npx tsx -e "…"` mit mehrzeiligem Code hing in Git Bash** (2026-12-11, lief bis zum 10-min-Timeout, ohne Ausgabe). Für kurze Proben in game-core stattdessen einen temporären Vitest (`test/zz-probe.test.ts`) anlegen und danach löschen; `console.log` wird von Vitest hier nicht angezeigt, daher die Ausgabe per `writeFileSync` in eine Datei im Scratchpad schreiben.

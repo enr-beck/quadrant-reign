@@ -3,6 +3,7 @@ export * from './constants';
 export * from './rng';
 export * from './modifiers';
 export * from './state';
+export * from './aiNames';
 export * from './events';
 export * from './actions';
 export * from './tick';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AI_EMPIRE_NAMES, BUILDINGS, RACE_IDS, RACES, RESEARCH, SHIPS, SHIP_TYPE_IDS } from '../src/constants';
+import { BUILDINGS, RACE_IDS, RACES, RESEARCH, SHIPS, SHIP_TYPE_IDS } from '../src/constants';
 
 describe('constants', () => {
   it('enthält keine Anzeigetexte (Namen/Beschreibungen liegen im Frontend)', () => {
@@ -11,12 +11,6 @@ describe('constants', () => {
     }
   });
 
-  it('jede Rasse hat mindestens einen KI-Namen, alle Namen sind eindeutig', () => {
-    const all = RACE_IDS.flatMap((r) => AI_EMPIRE_NAMES[r]);
-    // fünf Namen je Rasse, damit z. B. AI_PER_RACE=5 ohne Zählung („Synthex 2“) auskommt
-    expect(RACE_IDS.every((r) => AI_EMPIRE_NAMES[r].length >= 5)).toBe(true);
-    expect(new Set(all).size).toBe(all.length);
-  });
 
   it('zehn Rassen; jede hat genau 4 Kampfschiffe und 1–2 Spionageschiffe', () => {
     expect(RACE_IDS).toHaveLength(10);

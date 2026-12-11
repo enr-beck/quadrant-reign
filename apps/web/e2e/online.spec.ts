@@ -119,7 +119,7 @@ test('Online: auf Englisch spielen', async ({ browser }) => {
   await expect(page.getByRole('heading', { name: /Delta · Tech Collective/ })).toBeVisible();
   await expect(page.locator('.stat .label', { hasText: 'Next tick' })).toBeVisible();
   await openTab(page, 'Galaxy');
-  await expect(page.getByRole('row', { name: /Sol Concordia/ })).toContainText('Terrans');
+  await expect(page.getByRole('row').filter({ hasText: 'Terrans' }).first()).toBeVisible();
   await page.screenshot({ path: 'e2e-screenshots/43-online-englisch.png', fullPage: true });
 });
 

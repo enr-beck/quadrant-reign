@@ -4,6 +4,15 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get a minor version `0.<phase>.0`. Small client-only changes and small bug fixes get a patch version `0.<phase>.<n>`. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.76.0] - 2026-12-11
+
+### Changed
+- **Random AI empire names** (phase 76): the fixed list `AI_EMPIRE_NAMES` (5 names per race, so every round with `AI_PER_RACE=5` had the same 50 names) is replaced by `AI_NAME_PARTS` with 12 prefixes, 12 suffixes and 8 epithets per race. A name is prefix + suffix, with an epithet in `AI_NAME_EPITHET_CHANCE` (30 %) of the cases; names are at most 16 characters in practice.
+- New module `aiNames.ts`: `randomAiEmpireName`, `pickAiEmpireName` (up to `AI_NAME_MAX_ATTEMPTS` draws, then numbering like "Vyrnath 2"), `aiEmpireNames(seed, races, taken)` for new games and `aiNameRngFrom`. All draws use the seeded PRNG: the same seed gives the same names, every game a different set.
+- `freeAiEmpireName` (late AI via `AI_PER_RACE`, AI takeover on account deletion) derives its own generator from `state.rng` and the race without advancing the game PRNG, so the simulation is unchanged.
+- Server: `aiPlayers(seed, count)` names the initial AI from the match seed. Single player: `buildPlayers` uses the same function and avoids the player's name; the Roman numbering ("Sylvaris II") is gone.
+- Running games keep their names. Protocol version and save format unchanged.
+
 ## [0.75.0] - 2026-12-11
 
 ### Changed

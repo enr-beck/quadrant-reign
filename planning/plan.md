@@ -151,6 +151,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 | 73 | Teilerstattung beim Entlassen, Gebäude ohne Titanium ✅ (abgeschlossen 2026-12-11, Version 0.73.0) | [phase-73-dismiss-refund-building-costs.md](phase-73-dismiss-refund-building-costs.md) |
 | 74 | Zufallsrundung der Kampfverluste ✅ (abgeschlossen 2026-12-11, Version 0.74.0) | [phase-74-loss-rounding.md](phase-74-loss-rounding.md) |
 | 75 | Schiffswerte ×10, Kampf-Rassenboni in den Schiffen ✅ (abgeschlossen 2026-12-11, Version 0.75.0) | [phase-75-ship-values-x10.md](phase-75-ship-values-x10.md) |
+| 76 | Zufällige KI-Namen aus Präfix und Suffix ✅ (abgeschlossen 2026-12-11, Version 0.76.0) | [phase-76-random-ai-names.md](phase-76-random-ai-names.md) |
 
 Laufende bzw. neue Phasen: Zeile in dieser Tabelle ergänzen (Status in der Phasen-Datei pflegen).
 

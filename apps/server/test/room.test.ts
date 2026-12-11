@@ -2,11 +2,14 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { getBuildingCost, initialMarket, isValidEmblem, NEWBIE_PROTECTION_TICKS, STATE_VERSION } from '@quadrant-reign/game-core';
+import { AI_NAME_PARTS, getBuildingCost, initialMarket, isValidEmblem, NEWBIE_PROTECTION_TICKS, STATE_VERSION, type RaceId } from '@quadrant-reign/game-core';
 import { readConfig, DEFAULT_CONFIG } from '../src/config';
 import { aiPlayers, checkSnapshot, GameRoom, SNAPSHOT_FORMAT, type RoomOptions } from '../src/room';
 import { hashToken } from '../src/security';
 import { loadSnapshot, saveSnapshot, setAsideSnapshot } from '../src/storage';
+
+/** Name beginnt mit einem Präfix der Rasse (Phase 76). */
+const hasRacePrefix = (race: RaceId, name: string) => AI_NAME_PARTS[race].prefixes.some((p) => name.startsWith(p));
 
 function options(maxPlayers = 4): RoomOptions {
   let n = 0;
@@ -115,10 +118,14 @@ describe('GameRoom – Aktionen und Ticks', () => {
 
 describe('aiPlayers', () => {
   it('verteilt Rassen reihum und vergibt eindeutige Namen', () => {
-    const players = aiPlayers(12);
+    const players = aiPlayers(42, 12);
     expect(players.slice(0, 4).map((p) => p.race)).toEqual(['terran', 'drakonid', 'nyxari', 'collective']);
     expect(new Set(players.map((p) => p.name)).size).toBe(12);
     expect(players.every((p) => p.isAI)).toBe(true);
+    // Zufällige Namen der Rasse (Phase 76), reproduzierbar aus dem Seed
+    expect(players.every((p) => hasRacePrefix(p.race, p.name))).toBe(true);
+    expect(aiPlayers(42, 12)).toEqual(players);
+    expect(aiPlayers(43, 12).map((p) => p.name)).not.toEqual(players.map((p) => p.name));
   });
 });
 
@@ -135,37 +142,13 @@ describe('GameRoom – KI je Rasse ergänzen', () => {
     // Ein Mensch der Rasse zählt nicht als KI
     expect(r.join('Mensch', 'collective').ok).toBe(true);
     const added = r.ensureAiPerRace(2);
-    expect(added.map((a) => [a.race, a.name])).toEqual([
-      ['terran', 'Unio Terrae'],
-      ['drakonid', 'Khar Vossrak'],
-      ['nyxari', 'Velathen'],
-      ['collective', 'Nexus Septem'],
-      ['collective', 'Synthex'],
-      ['korund', 'Korund Altheim'],
-      ['korund', 'Basaltis'],
-      ['lumen', 'Lumen Aeterna'],
-      ['lumen', 'Ordo Lucis'],
-      ['sylph', 'Aeria Vent'],
-      ['sylph', 'Zephyrion'],
-      ['chitari', "Chi'tar Prime"],
-      ['chitari', 'Vexkara'],
-      ['pyrarch', 'Pyra Ignara'],
-      ['pyrarch', 'Cindral'],
-      ['umbrite', 'Umbra Noctis'],
-      ['umbrite', 'Vespera'],
-    ]);
-    expect(aiByRace(r)).toEqual({
-      terran: ['Sol Concordia', 'Unio Terrae'],
-      drakonid: ['Draconis Ignis', 'Khar Vossrak'],
-      nyxari: ['Nyxara Prime', 'Velathen'],
-      collective: ['Nexus Septem', 'Synthex'],
-      korund: ['Korund Altheim', 'Basaltis'],
-      lumen: ['Lumen Aeterna', 'Ordo Lucis'],
-      sylph: ['Aeria Vent', 'Zephyrion'],
-      chitari: ["Chi'tar Prime", 'Vexkara'],
-      pyrarch: ['Pyra Ignara', 'Cindral'],
-      umbrite: ['Umbra Noctis', 'Vespera'],
-    });
+    // je Rasse auf 2 ergänzt (Kollektiv hat schon den Menschen, der nicht zählt), Namen frei und zur Rasse passend
+    expect(added.map((a) => a.race)).toEqual(['terran', 'drakonid', 'nyxari', 'collective', 'collective', 'korund', 'korund', 'lumen', 'lumen', 'sylph', 'sylph', 'chitari', 'chitari', 'pyrarch', 'pyrarch', 'umbrite', 'umbrite']);
+    expect(added.every((a) => hasRacePrefix(a.race, a.name))).toBe(true);
+    const byRace = aiByRace(r);
+    expect(Object.values(byRace).every((names) => names.length === 2)).toBe(true);
+    const all = Object.values(r.state.empires).map((e) => e.name);
+    expect(new Set(all).size).toBe(all.length);
     const newcomer = r.state.empires[added[0]!.empireId]!;
     expect(newcomer.protectedUntilTick).toBeGreaterThan(r.state.tick);
     expect(r.playerIds()).toHaveLength(1);

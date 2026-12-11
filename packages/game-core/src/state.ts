@@ -1,6 +1,6 @@
+import { aiNameRngFrom, pickAiEmpireName } from './aiNames';
 import { getSpyActionCapacity } from './spyActions';
 import {
-  AI_EMPIRE_NAMES,
   LATE_JOIN_CREDITS_PER_QUADRANT,
   LATE_JOIN_MAX_EXTRA_PROTECTION_TICKS,
   LATE_JOIN_PROTECTION_PER_TICK,
@@ -160,7 +160,8 @@ export function getSortedEmpireIds(state: GameState): EmpireId[] {
 }
 
 /**
- * Erster freier KI-Name der Rasse: erst die Namen aus AI_EMPIRE_NAMES, dann mit Zählung („Synthex 2“).
+ * Freier zufälliger KI-Name der Rasse aus Präfix und Suffix (Phase 76), abgeleitet aus dem PRNG-Zustand der Partie,
+ * ohne ihn zu verbrauchen. Ist nach vielen Versuchen nichts frei, mit Zählung („Vyrnath 2“).
  * `except` ist ein Imperium, dessen eigener Name nicht als belegt gilt.
  */
 export function freeAiEmpireName(state: GameState, race: RaceId, except?: EmpireId): string {
@@ -169,13 +170,7 @@ export function freeAiEmpireName(state: GameState, race: RaceId, except?: Empire
       .filter((e) => e.id !== except)
       .map((e) => e.name),
   );
-  const names = AI_EMPIRE_NAMES[race];
-  for (let round = 0; ; round++) {
-    for (const base of names) {
-      const name = round === 0 ? base : `${base} ${round + 1}`;
-      if (!used.has(name)) return name;
-    }
-  }
+  return pickAiEmpireName(aiNameRngFrom(state.rng, race), race, used)[0];
 }
 
 /**

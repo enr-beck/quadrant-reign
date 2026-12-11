@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { RACE_IDS } from '@quadrant-reign/game-core';
+import { AI_NAME_PARTS, RACE_IDS } from '@quadrant-reign/game-core';
 import { buildPlayers, createSession, MAX_OPPONENTS, MIN_OPPONENTS, opponentRaces } from '../src/game/setup';
 
 describe('setup', () => {
@@ -25,7 +25,8 @@ describe('setup', () => {
   it('Name wird um Leerraum bereinigt; KI-Imperien tragen sprachneutrale Namen', () => {
     const players = buildPlayers({ playerName: '  Ich ', race: 'terran', opponents: 3, seed: 1 });
     expect(players[0]!.name).toBe('Ich');
-    expect(players[1]!.name).toBe('Draconis Ignis');
+    expect(players[1]!.race).toBe('drakonid');
+    expect(AI_NAME_PARTS.drakonid.prefixes.some((p) => players[1]!.name.startsWith(p))).toBe(true);
   });
 
   it('createSession begrenzt die Gegnerzahl auf 3–15 und setzt den Spieler', () => {
@@ -60,8 +61,12 @@ describe('setup', () => {
     expect(races).toEqual(['sylph', 'sylph', 'collective', 'korund']);
   });
 
-  it('mehr Gegner einer Rasse als Namen: römische Zählung', () => {
-    const players = buildPlayers({ playerName: 'Ich', race: 'terran', opponents: 7, seed: 1, raceMode: 'custom', opponentRaces: Array(7).fill('nyxari') });
-    expect(players.slice(1).map((p) => p.name)).toEqual(['Nyxara Prime', 'Velathen', 'Sylvaris', 'Iorin Vael', 'Thalenor', 'Nyxara Prime II', 'Velathen II']);
+  it('viele Gegner einer Rasse: zufällige, eindeutige Namen aus dem Seed (Phase 76)', () => {
+    const opts = { playerName: 'Ich', race: 'terran' as const, opponents: 7, seed: 1, raceMode: 'custom' as const, opponentRaces: Array(7).fill('nyxari') };
+    const names = buildPlayers(opts).slice(1).map((p) => p.name);
+    expect(new Set(names).size).toBe(7);
+    expect(names.every((n) => AI_NAME_PARTS.nyxari.prefixes.some((p) => n.startsWith(p)))).toBe(true);
+    expect(buildPlayers(opts).slice(1).map((p) => p.name)).toEqual(names);
+    expect(buildPlayers({ ...opts, seed: 2 }).slice(1).map((p) => p.name)).not.toEqual(names);
   });
 });

@@ -1072,28 +1072,83 @@ export const ADMIN_MAX_VALUE = 1_000_000_000_000;
 export const MAX_EMPIRE_NAME_LENGTH = 40;
 
 /**
- * Namen der KI-Imperien je Rasse. Sprachneutrale Eigennamen: Imperiumsnamen sind Spieldaten,
- * die alle Spieler gleich sehen, und werden nicht übersetzt.
- */
-/**
  * Anzahl der KI-Gegner im Einzelspiel. Gemessen (0.61.2): mit 15 KI ≈ 3 ms je Tick (KI-Züge + advanceTick)
  * und ≈ 1 MB Spielstand nach 600 Ticks – passt in den Browserspeicher.
  */
 export const SINGLE_PLAYER_MIN_OPPONENTS = 3;
 export const SINGLE_PLAYER_MAX_OPPONENTS = 15;
 
-export const AI_EMPIRE_NAMES: Readonly<Record<RaceId, readonly string[]>> = {
-  terran: ['Sol Concordia', 'Unio Terrae', 'Nova Atlantica', 'Foedus Proxima', 'Res Publica Vega'],
-  drakonid: ['Draconis Ignis', 'Khar Vossrak', 'Azhkar', 'Skarnath', 'Vyrm Tholgar'],
-  nyxari: ['Nyxara Prime', 'Velathen', 'Sylvaris', 'Iorin Vael', 'Thalenor'],
-  collective: ['Nexus Septem', 'Synthex', 'Omikron-12', 'Matrix Delta-9', 'Axiom Prime'],
-  korund: ['Korund Altheim', 'Basaltis', 'Durgan Petra', 'Ferrum Kaldor', 'Obsidian Thrain'],
-  lumen: ['Lumen Aeterna', 'Ordo Lucis', 'Codex Solaris', 'Lux Zenith', 'Aurelion'],
-  sylph: ['Aeria Vent', 'Zephyrion', 'Caelum Aura', 'Ventis Lira', 'Halcyra'],
-  chitari: ["Chi'tar Prime", 'Vexkara', 'Krr-Thassa', 'Mandix Brut', 'Sskarra'],
-  pyrarch: ['Pyra Ignara', 'Cindral', 'Flammark', 'Sol Ardens', 'Embrion'],
-  umbrite: ['Umbra Noctis', 'Vespera', 'Tenebris', 'Crepus Hal', 'Morrowen'],
+/**
+ * Namen der KI-Imperien: sprachneutrale Eigennamen. Imperiumsnamen sind Spieldaten, die alle Spieler gleich sehen,
+ * und werden nicht übersetzt.
+ */
+/** Bausteine eines KI-Namens einer Rasse (Phase 76): Präfix + Suffix ergeben ein Wort, gelegentlich mit Zusatz. */
+export interface AiNameParts {
+  prefixes: readonly string[];
+  suffixes: readonly string[];
+  epithets: readonly string[];
+}
+
+/**
+ * Bausteine der KI-Namen je Rasse (Phase 76, vorher 5 feste Namen je Rasse): je 12 × 12 Grundnamen im Klang der Rasse.
+ * Präfixe beginnen groß, Suffixe klein; der Zusatz steht nach dem Wort („Vyrnath Ignis“).
+ */
+export const AI_NAME_PARTS: Readonly<Record<RaceId, AiNameParts>> = {
+  terran: {
+    prefixes: ['Sol', 'Ter', 'Veg', 'Prox', 'Atlant', 'Concord', 'Aur', 'Nov', 'Centaur', 'Lun', 'Merid', 'Castr'],
+    suffixes: ['ia', 'ara', 'ion', 'ora', 'ica', 'um', 'ea', 'ana', 'ita', 'eon', 'is', 'enna'],
+    epithets: ['Concordia', 'Republica', 'Foedus', 'Unio', 'Prima', 'Libera', 'Nova', 'Magna'],
+  },
+  drakonid: {
+    prefixes: ['Khar', 'Vyr', 'Azh', 'Skar', 'Drak', 'Thol', 'Gor', 'Voss', 'Zhar', 'Krag', 'Rhaz', 'Mor'],
+    suffixes: ['nath', 'rak', 'oth', 'gar', 'ax', 'ur', 'esh', 'kar', 'ok', 'ar', 'ynn', 'mor'],
+    epithets: ['Ignis', 'Draconis', 'Rex', 'Furor', 'Ferox', 'Igniferus', 'Squama', 'Terror'],
+  },
+  nyxari: {
+    prefixes: ['Vel', 'Syl', 'Thal', 'Ior', 'Nyx', 'Ael', 'Lyr', 'Ith', 'Vael', 'Elen', 'Mir', 'Cael'],
+    suffixes: ['athen', 'aris', 'enor', 'ara', 'iel', 'ion', 'orin', 'ethra', 'ys', 'ael', 'iris', 'unel'],
+    epithets: ['Prime', 'Vael', 'Astra', 'Umbrae', 'Lunaris', 'Serena', 'Velata', 'Silvae'],
+  },
+  collective: {
+    prefixes: ['Syn', 'Nex', 'Omi', 'Ax', 'Dat', 'Kern', 'Vekt', 'Prax', 'Cyb', 'Log', 'Matr', 'Quant'],
+    suffixes: ['thex', 'us', 'kron', 'iom', 'ix', 'ion', 'ar', 'ode', 'ex', 'ia', 'um', 'ech'],
+    epithets: ['Prime', 'Delta', 'Sigma', 'Omega', 'Septem', 'Theta', 'Null', 'Kappa'],
+  },
+  korund: {
+    prefixes: ['Dur', 'Kald', 'Bas', 'Ferr', 'Thra', 'Grom', 'Brak', 'Hald', 'Petr', 'Ost', 'Gran', 'Kor'],
+    suffixes: ['gan', 'or', 'heim', 'altis', 'ain', 'und', 'ek', 'ar', 'um', 'ad', 'ost', 'rin'],
+    epithets: ['Petra', 'Ferrum', 'Lapis', 'Magma', 'Saxum', 'Montis', 'Profundis', 'Adamas'],
+  },
+  lumen: {
+    prefixes: ['Lum', 'Aurel', 'Sol', 'Cod', 'Clar', 'Luc', 'Zen', 'Orl', 'Rad', 'Splend', 'Cand', 'Ith'],
+    suffixes: ['ion', 'en', 'aris', 'ith', 'ora', 'ex', 'ium', 'ael', 'an', 'ys', 'entia', 'ar'],
+    epithets: ['Aeterna', 'Lucis', 'Solaris', 'Zenith', 'Sanctum', 'Veritas', 'Ordo', 'Clara'],
+  },
+  sylph: {
+    prefixes: ['Zeph', 'Aer', 'Vent', 'Cael', 'Hal', 'Lir', 'Aur', 'Bris', 'Zir', 'Fen', 'Nim', 'Sif'],
+    suffixes: ['yrion', 'ia', 'is', 'ara', 'cyra', 'ira', 'ael', 'enne', 'os', 'ys', 'alia', 'uma'],
+    epithets: ['Aura', 'Vent', 'Caelum', 'Zephyr', 'Lira', 'Ventis', 'Alba', 'Nimbus'],
+  },
+  chitari: {
+    prefixes: ["Chi'", 'Vex', 'Krr', 'Ssk', 'Mand', 'Thrix', "Kz'", 'Xik', 'Tchk', 'Zzar', 'Kla', 'Rrik'],
+    suffixes: ['tar', 'kara', 'thassa', 'ix', 'arra', 'ik', 'ett', 'ssa', 'ax', 'tik', 'rak', 'ezz'],
+    epithets: ['Prime', 'Brut', 'Nidus', 'Colonia', 'Regina', 'Vespa', 'Formis', 'Chitin'],
+  },
+  pyrarch: {
+    prefixes: ['Pyr', 'Cind', 'Flamm', 'Ign', 'Embr', 'Ard', 'Cal', 'Fulg', 'Brand', 'Ash', 'Vulk', 'Scor'],
+    suffixes: ['ara', 'ral', 'ark', 'ion', 'is', 'ens', 'ax', 'or', 'una', 'eth', 'ix', 'um'],
+    epithets: ['Ignara', 'Ardens', 'Ignis', 'Flamma', 'Cinis', 'Incendia', 'Vulcanis', 'Fervens'],
+  },
+  umbrite: {
+    prefixes: ['Umbr', 'Vesp', 'Teneb', 'Crep', 'Morr', 'Noct', 'Obsc', 'Skot', 'Grav', 'Mal', 'Nihl', 'Calig'],
+    suffixes: ['a', 'era', 'ris', 'us', 'owen', 'is', 'ar', 'eth', 'ion', 'ath', 'ul', 'ira'],
+    epithets: ['Noctis', 'Umbra', 'Tenebris', 'Obscura', 'Crepuscula', 'Silentia', 'Nox', 'Vesperis'],
+  },
 };
+/** Anteil der KI-Namen mit Zusatz (Phase 76). */
+export const AI_NAME_EPITHET_CHANCE = 0.3;
+/** So oft wird ein zufälliger KI-Name gezogen, bevor ein belegter Name mit Zählung versehen wird („Vyrnath 2“). */
+export const AI_NAME_MAX_ATTEMPTS = 50;
 
 // ---------------------------------------------------------------------------
 // Verlauf des eigenen Imperiums

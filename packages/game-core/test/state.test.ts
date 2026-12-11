@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { STARTING_CREDITS, STARTING_QUADRANTS, STARTING_TITANIUM } from '../src/constants';
-import { AI_EMPIRE_NAMES } from '../src/constants';
+import { AI_NAME_PARTS } from '../src/constants';
+import { isRaceName } from './helpers';
 import { abandonEmpire, createInitialState, freeAiEmpireName, getSortedEmpireIds, updateEmpire } from '../src/state';
 
 describe('createInitialState', () => {
@@ -52,7 +53,7 @@ describe('abandonEmpire', () => {
     seed: 3,
     players: [
       { name: 'Mein Reich', race: 'collective', isAI: false },
-      { name: AI_EMPIRE_NAMES.collective[0]!, race: 'collective', isAI: true },
+      { name: 'Synthex', race: 'collective', isAI: true },
       { name: 'Andere', race: 'terran', isAI: false },
     ],
   });
@@ -61,7 +62,9 @@ describe('abandonEmpire', () => {
     const next = abandonEmpire(state, 'empire-01');
     const e = next.empires['empire-01']!;
     expect(e.isAI).toBe(true);
-    expect(e.name).toBe(AI_EMPIRE_NAMES.collective[1]);
+    expect(isRaceName('collective', e.name)).toBe(true);
+    expect(e.name).not.toBe('Mein Reich');
+    expect(e.name).toBe(freeAiEmpireName(state, 'collective', 'empire-01'));
     // alles andere bleibt
     expect(e.quadrants).toBe(state.empires['empire-01']!.quadrants);
     expect(next.empires['empire-03']).toBe(state.empires['empire-03']);
@@ -73,15 +76,20 @@ describe('abandonEmpire', () => {
     expect(state.empires['empire-01']!.isAI).toBe(false);
   });
 
+  it('vergibt keinen belegten Namen; der eigene Name gilt nicht als belegt', () => {
+    const first = createInitialState({ seed: 3, players: [{ name: 'Mensch', race: 'terran', isAI: false }] });
+    const name = freeAiEmpireName(first, 'collective');
+    const taken = updateEmpire(first, 'empire-01', (e) => ({ ...e, name }));
+    expect(freeAiEmpireName(taken, 'collective')).not.toBe(name);
+    expect(freeAiEmpireName(taken, 'collective', 'empire-01')).toBe(name);
+  });
+
   it('zählt weiter, wenn alle KI-Namen der Rasse vergeben sind', () => {
-    const names = AI_EMPIRE_NAMES.collective;
-    const full = createInitialState({
-      seed: 3,
-      players: names.map((name) => ({ name, race: 'collective' as const, isAI: true })),
-    });
-    expect(freeAiEmpireName(full, 'collective')).toBe(`${names[0]} 2`);
-    // der eigene Name gilt nicht als belegt
-    expect(freeAiEmpireName(full, 'collective', 'empire-02')).toBe(names[1]);  });
+    const { prefixes, suffixes, epithets } = AI_NAME_PARTS.collective;
+    const names = prefixes.flatMap((p) => suffixes.flatMap((s) => [p + s, ...epithets.map((e) => `${p + s} ${e}`)]));
+    const full = createInitialState({ seed: 3, players: names.map((name) => ({ name, race: 'collective' as const, isAI: true })) });
+    expect(freeAiEmpireName(full, 'collective')).toMatch(/ 2$/);
+  });
 
   it('wirft bei unbekanntem Imperium', () => {
     expect(() => abandonEmpire(state, 'empire-99')).toThrow();

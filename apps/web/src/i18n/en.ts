@@ -1524,6 +1524,12 @@ export const en: Messages = {
     latest: 'current',
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
+      '0.76.0': {
+        title: 'New names for the AI',
+        items: [
+          changed('AI empires get new names in every game: they are put together from syllables that sound like their race, sometimes with an epithet. Running games keep their current names.'),
+        ],
+      },
       '0.75.0': {
         title: 'Ship values ×10, race strength in the ships',
         items: [

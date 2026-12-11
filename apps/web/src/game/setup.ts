@@ -1,5 +1,5 @@
 import {
-  AI_EMPIRE_NAMES,
+  aiEmpireNames,
   createInitialState,
   createRng,
   nextInt,
@@ -66,25 +66,16 @@ export function opponentRaces(options: NewGameOptions): RaceId[] {
   }
 }
 
-const ROMAN = ['', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
-
 /**
- * Spieler zuerst, dann die KI-Gegner. Gleiche Rassen bekommen die nächsten Namen ihrer Liste;
- * ist die Liste aufgebraucht, beginnt sie mit römischer Zählung von vorn („Sylvaris II“).
+ * Spieler zuerst, dann die KI-Gegner mit zufälligen Namen ihrer Rasse aus dem Seed (Phase 76), verschieden vom Spielernamen.
  */
 export function buildPlayers(options: NewGameOptions): PlayerSetup[] {
   const players: PlayerSetup[] = [
     { name: options.playerName.trim(), race: options.race, isAI: false, ...(options.emblem && isValidEmblem(options.emblem) ? { emblem: options.emblem } : {}) },
   ];
-  const usedPerRace: Partial<Record<RaceId, number>> = {};
-  for (const race of opponentRaces(options)) {
-    const n = usedPerRace[race] ?? 0;
-    usedPerRace[race] = n + 1;
-    const names = AI_EMPIRE_NAMES[race];
-    const round = Math.floor(n / names.length);
-    const base = names[n % names.length]!;
-    players.push({ name: round === 0 ? base : `${base} ${ROMAN[round] ?? round + 1}`, race, isAI: true });
-  }
+  const races = opponentRaces(options);
+  const names = aiEmpireNames(options.seed, races, [players[0]!.name]);
+  races.forEach((race, i) => players.push({ name: names[i]!, race, isAI: true }));
   return players;
 }
 

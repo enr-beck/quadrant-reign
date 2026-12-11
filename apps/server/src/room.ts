@@ -8,10 +8,10 @@ import {
   isValidEmblem,
   adminFieldChanges,
   applyAdminAction,
-  AI_EMPIRE_NAMES,
   advanceTick,
   applyAction,
   createInitialState,
+  aiEmpireNames,
   freeAiEmpireName,
   getAdminView,
   getPlayerView,
@@ -91,18 +91,11 @@ export type JoinResult =
     }
   | { ok: false; code: ProtocolErrorCode };
 
-/** KI-Gegner reihum über alle Rassen. */
-export function aiPlayers(count: number): PlayerSetup[] {
-  const players: PlayerSetup[] = [];
-  for (let i = 0; i < count; i++) {
-    const race = RACE_IDS[i % RACE_IDS.length]!;
-    const names = AI_EMPIRE_NAMES[race];
-    const round = Math.floor(i / RACE_IDS.length);
-    const base = names[round % names.length]!;
-    const suffix = round >= names.length ? ` ${round + 1}` : '';
-    players.push({ name: `${base}${suffix}`, race, isAI: true });
-  }
-  return players;
+/** KI-Gegner reihum über alle Rassen, mit zufälligen Namen aus dem Seed der Partie (Phase 76). */
+export function aiPlayers(seed: number, count: number): PlayerSetup[] {
+  const races = Array.from({ length: count }, (_, i) => RACE_IDS[i % RACE_IDS.length]!);
+  const names = aiEmpireNames(seed, races);
+  return races.map((race, i) => ({ name: names[i]!, race, isAI: true }));
 }
 
 export class GameRoom {
@@ -139,7 +132,7 @@ export class GameRoom {
   /** Neue Partie nur mit KI-Imperien; Menschen treten später bei. */
   static create(seed: number, aiOpponents: number, options: RoomOptions): GameRoom {
     if (aiOpponents < 1) throw new Error('GameRoom.create: mindestens ein KI-Gegner erforderlich');
-    return new GameRoom(createInitialState({ seed, players: aiPlayers(aiOpponents) }), [], options);
+    return new GameRoom(createInitialState({ seed, players: aiPlayers(seed, aiOpponents) }), [], options);
   }
 
   static fromSnapshot(snapshot: RoomSnapshot, options: RoomOptions): GameRoom {

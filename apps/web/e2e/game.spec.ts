@@ -55,8 +55,9 @@ test('Startbildschirm: bis zu 15 KI-Gegner, Rassen je Gegner selbst wählen', as
   await openTab(page, 'Rangliste');
   const rows = page.locator('table.ranking tbody tr');
   await expect(rows).toHaveCount(9);
-  await expect(rows.filter({ hasText: 'Aeria Vent' })).toHaveCount(1);
-  await expect(rows.filter({ hasText: 'Zephyrion' })).toHaveCount(1);
+  // zwei gewählte Sylphen plus eine reihum, alle mit verschiedenen Zufallsnamen (Phase 76, eindeutig per Unit-Test)
+  const sylphs = rows.filter({ has: page.locator('td[data-label="Rasse"]', { hasText: 'Sylphen' }) });
+  await expect(sylphs).toHaveCount(3);
 });
 
 test('Gebäude bauen: Auftrag, Kosten, Fertigstellung', async ({ page }) => {

@@ -1570,6 +1570,12 @@ export const de = {
     latest: 'aktuell',
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
+      '0.76.0': {
+        title: 'Neue Namen für die KI',
+        items: [
+          changed('KI-Imperien bekommen in jeder Partie neue Namen: Sie werden aus Silben im Klang ihrer Rasse zusammengesetzt, manchmal mit einem Beinamen. Laufende Partien behalten ihre bisherigen Namen.'),
+        ],
+      },
       '0.75.0': {
         title: 'Schiffswerte ×10, Rassenstärke in den Schiffen',
         items: [

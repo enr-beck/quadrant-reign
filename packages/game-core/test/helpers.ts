@@ -1,5 +1,5 @@
 import { validateAction } from '../src/actions';
-import { NEWBIE_PROTECTION_TICKS } from '../src/constants';
+import { AI_NAME_PARTS, NEWBIE_PROTECTION_TICKS } from '../src/constants';
 import { createEmpire, createInitialState, updateEmpire, type PlayerSetup } from '../src/state';
 import { advanceTick } from '../src/tick';
 import type { Empire, EmpireId, GameState, PlayerAction, RaceId, ValidationResult } from '../src/types';
@@ -83,4 +83,13 @@ export function withKnownIntel(state: GameState, spyId: EmpireId, targets?: Empi
     };
   }
   return updateEmpire(state, spyId, (e) => ({ ...e, knownIntel }));
+}
+
+/** Passt der Name zu den Bausteinen der Rasse (Präfix + Suffix, optional Zusatz oder Zählung)? */
+export function isRaceName(race: RaceId, name: string): boolean {
+  const parts = AI_NAME_PARTS[race];
+  const [word, extra, ...rest] = name.split(' ');
+  if (rest.length > 0 || word === undefined) return false;
+  if (extra !== undefined && !parts.epithets.includes(extra) && !/^\d+$/.test(extra)) return false;
+  return parts.prefixes.some((p) => word.startsWith(p) && parts.suffixes.includes(word.slice(p.length)));
 }
