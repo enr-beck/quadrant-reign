@@ -1078,7 +1078,7 @@ test('Spionage, Angriff und Kampfbericht', async ({ page }) => {
   const target = targetsPanel.getByRole('row').filter({ hasText: 'angreifbar' }).first();
   await expect(target).toBeVisible();
   await page.screenshot({ path: 'e2e-screenshots/13-galaxie-ziele.png', fullPage: true });
-  const targetName = (await target.getByRole('cell').first().textContent())!;
+  const targetName = (await target.getByRole('cell').first().textContent())!.trim(); // Wappen-SVG davor (Phase 67)
 
   // Aufklärung
   await target.getByRole('button', { name: 'Spionage' }).click();

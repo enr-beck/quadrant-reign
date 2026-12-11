@@ -44,6 +44,7 @@ Imperien sind nur über Name und Rasse erkennbar. Jedes Imperium soll ein kleine
 - 2026-12-11: Online-Test (Beitritt mit Wappen, Galaxie des Mitspielers, Chat) und Screenshots im hellen Theme. Dabei Fehler gefunden: Symbol „Mond“ war unsichtbar (Innenbogen kleiner als halbe Sehne → SVG skaliert ihn zum selben Halbkreis); neu gezeichnet. Typecheck und Web-Build grün; E2E `emblem.spec.ts` (chromium, 5 Tests, 3× wiederholt) und `online.spec.ts` Wappen-Test grün.
 - 2026-12-11: Hilfe und Spielanleitung ergänzt. Typecheck grün; Unit-Tests grün (game-core 682, Server 186, Web 296); Web-Build und E2E „Hilfe: Themen und Suche“ (chromium) grün. Offen: nur noch Version 0.67.0 (`/release`).
 - 2026-12-11: Version 0.67.0 (package.json, CHANGELOG, Neuigkeiten). Phase abgeschlossen; Tag erst nach grünem vollständigem E2E-Lauf auf `master`.
+- 2026-12-11: E2E auf GitHub rot: „Spionage, Angriff und Kampfbericht“ las den Zielnamen per `textContent` aus der Galaxie-Zelle, seit dem Wappen mit führendem Leerzeichen. Test trimmt jetzt; lokal grün.
 
 ## Offene Punkte
 - Tag `v0.67.0` (deployt auch den Server: Spielstand 23, Protokoll 32) erst nach vollständigem grünem E2E-Lauf auf `master` und nur auf Wunsch des Users.
