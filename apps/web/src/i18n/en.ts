@@ -1530,43 +1530,18 @@ export const en: Messages = {
     kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
     entries: {
       '0.77.0': {
-        title: 'Ships above capacity decay',
+        title: 'Ship values ×10, ship decay, fair losses and a slower AI',
         items: [
           added('If your fleet is over ship capacity, 10 % of the excess ships (at least one) are lost from your home sector every tick, proportionally by ship type. This applies after demolishing docks as well as after losing quadrants. Fleets underway and ships under construction count, but are not lost.'),
           added('The shipyard and the status bar warn you while you are over capacity and show how many ships are too many. Every decay shows up as a message.'),
-        ],
-      },
-      '0.76.0': {
-        title: 'New names for the AI',
-        items: [
-          changed('AI empires get new names in every game: they are put together from syllables that sound like their race, sometimes with an epithet. Running games keep their current names.'),
-        ],
-      },
-      '0.75.0': {
-        title: 'Ship values ×10, race strength in the ships',
-        items: [
           changed('All combat and espionage values of the ships are ten times as large. The race bonuses on attack, defense and espionage defense are now part of the ship values instead of being added on top. Combat strength stays the same; only the Terran escort frigate is very slightly stronger due to rounding.'),
           changed('Everything measured in combat or espionage power has grown with them: planetary bulwarks give +1 defense per quadrant and level, the missions ask for 5,000 defense power and 2,500 espionage defense. A ship value point gives a tenth of the ranking points it did before.'),
           changed('Ships of races that used to have a combat or espionage bonus therefore count a little more towards your score, because their stronger values now go into it.'),
-        ],
-      },
-      '0.74.0': {
-        title: 'Fair losses for small fleets',
-        items: [
           changed('Combat losses are no longer rounded up against you. Fractions are decided by chance: if you lose 2.4 ships on paper, you lose 2, and a third with a 40 % chance. Small fleets are no longer wiped out for sure.'),
-        ],
-      },
-      '0.73.0': {
-        title: 'Refund when dismissing, facilities for credits only',
-        items: [
           changed('When you dismiss ships, you get back 40 % of their base price in credits and titanium. The confirmation shows you how much beforehand.'),
           changed('Facilities no longer cost titanium, but a few more credits instead (e.g. dock 2,700 instead of 1,500 credits and 300 titanium). You only need titanium for ships now.'),
-        ],
-      },
-      '0.72.0': {
-        title: 'AI empires grow more slowly',
-        items: [
           changed('AI empires only expand their territory when their fleet keeps up. They grow much more slowly and are better armed for their size.'),
+          changed('AI empires get new names in every game: they are put together from syllables that sound like their race, sometimes with an epithet. Running games keep their current names.'),
         ],
       },
       '0.71.1': {

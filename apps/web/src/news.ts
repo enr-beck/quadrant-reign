@@ -18,11 +18,6 @@ export interface NewsRelease {
 
 export const NEWS: readonly NewsRelease[] = [
   { version: '0.77.0', published: '2026-12-11T17:36:57+01:00' },
-  { version: '0.76.0', published: '2026-12-11T17:13:31+01:00' },
-  { version: '0.75.0', published: '2026-12-11T16:45:00+01:00' },
-  { version: '0.74.0', published: '2026-12-11T16:06:00+01:00' },
-  { version: '0.73.0', published: '2026-12-11T15:55:00+01:00' },
-  { version: '0.72.0', published: '2026-12-11T15:25:00+01:00' },
   { version: '0.71.1', published: '2026-12-11T14:35:00+01:00' },
   { version: '0.71.0', published: '2026-12-11T14:30:00+01:00' },
   { version: '0.70.0', published: '2026-12-11T14:10:00+01:00' },

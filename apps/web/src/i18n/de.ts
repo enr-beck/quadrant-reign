@@ -1576,43 +1576,18 @@ export const de = {
     kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
     entries: {
       '0.77.0': {
-        title: 'Schiffe über der Kapazität verfallen',
+        title: 'Schiffswerte ×10, Schiffsverfall, faire Verluste und eine langsamere KI',
         items: [
           added('Liegt deine Flotte über der Schiffskapazität, verfallen jeden Tick 10 % der überzähligen Schiffe (mindestens eins) aus dem Heimatsektor, anteilig je Schiffstyp. Das gilt nach dem Abriss von Docks ebenso wie nach dem Verlust von Quadranten. Flotten unterwegs und Schiffe im Bau zählen mit, verfallen aber nicht.'),
           added('Werft und Statusleiste warnen, solange du über der Kapazität liegst, und nennen, wie viele Schiffe zu viel sind. Jeder Verfall erscheint als Meldung.'),
-        ],
-      },
-      '0.76.0': {
-        title: 'Neue Namen für die KI',
-        items: [
-          changed('KI-Imperien bekommen in jeder Partie neue Namen: Sie werden aus Silben im Klang ihrer Rasse zusammengesetzt, manchmal mit einem Beinamen. Laufende Partien behalten ihre bisherigen Namen.'),
-        ],
-      },
-      '0.75.0': {
-        title: 'Schiffswerte ×10, Rassenstärke in den Schiffen',
-        items: [
           changed('Alle Kampf- und Spionagewerte der Schiffe sind zehnmal so groß. Die Rassenboni auf Angriff, Verteidigung und Spionageabwehr stecken jetzt direkt in den Schiffswerten, statt noch einmal obendrauf zu kommen. Die Stärke im Kampf bleibt gleich; nur die Geleitfregatte der Terraner ist durch die Rundung minimal stärker.'),
           changed('Mitgewachsen sind alle Größen, die in Kampf- oder Spionagekraft rechnen: Planetare Bollwerke geben +1 Verteidigung je Quadrant und Stufe, die Aufträge verlangen 5.000 Verteidigungskraft bzw. 2.500 Spionageabwehr. Ein Schiffswertpunkt bringt ein Zehntel so viele Ranglistenpunkte wie bisher.'),
           changed('Schiffe der Rassen mit früherem Kampf- oder Spionagebonus zählen dadurch etwas mehr Punkte, weil ihre stärkeren Werte jetzt in die Punktzahl eingehen.'),
-        ],
-      },
-      '0.74.0': {
-        title: 'Faire Verluste für kleine Flotten',
-        items: [
           changed('Kampfverluste werden nicht mehr zu deinen Ungunsten aufgerundet. Bruchteile entscheidet der Zufall: Verlierst du rechnerisch 2,4 Schiffe, sind es 2 und mit 40 % Wahrscheinlichkeit ein drittes. Kleine Flotten gehen so nicht mehr sicher ganz verloren.'),
-        ],
-      },
-      '0.73.0': {
-        title: 'Erstattung beim Entlassen, Einrichtungen nur gegen Credits',
-        items: [
           changed('Entlässt du Schiffe, bekommst du 40 % ihres Grundpreises in Credits und Titanium zurück. Die Rückfrage zeigt dir vorher, wie viel.'),
           changed('Einrichtungen kosten kein Titanium mehr, dafür etwas mehr Credits (z. B. Dock 2.700 statt 1.500 Credits und 300 Titanium). Titanium brauchst du nur noch für Schiffe.'),
-        ],
-      },
-      '0.72.0': {
-        title: 'KI-Imperien wachsen langsamer',
-        items: [
           changed('KI-Imperien erweitern ihr Gebiet erst, wenn ihre Flotte mithält. Sie wachsen dadurch deutlich langsamer und sind für ihre Größe besser gerüstet.'),
+          changed('KI-Imperien bekommen in jeder Partie neue Namen: Sie werden aus Silben im Klang ihrer Rasse zusammengesetzt, manchmal mit einem Beinamen. Laufende Partien behalten ihre bisherigen Namen.'),
         ],
       },
       '0.71.1': {

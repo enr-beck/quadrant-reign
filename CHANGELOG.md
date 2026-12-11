@@ -6,6 +6,8 @@ Larger changes and everything that affects the server (server code, protocol, sa
 
 ## [0.77.0] - 2026-12-11
 
+Combined release of phases 72–77 (0.72.0–0.76.0 were never published and are merged into this version).
+
 ### Added
 - **Ship decay above capacity** (phase 77): closes the trick of building docks, filling them with ships and demolishing the docks again. When the used capacity (`getUsedCapacity`: home ships, fleets underway and the ship queue) exceeds `getShipCapacity`, `advanceTick` removes `SHIP_OVERCAPACITY_DECAY_RATE` (10 %) of the excess per tick, rounded up, at least 1 ship, at most the ships at home. Applies to any cause of excess, including quadrants lost to conquest.
 - Only home ships decay; fleets and queued orders count toward the excess but are untouched. Losses are split proportionally across combat and spy ship types; the fixed total is distributed by floor shares plus seeded-PRNG picks weighted by the remaining fractions (`distributeLosses`), so results are deterministic per seed. The PRNG is only advanced when there is something to distribute.
@@ -15,50 +17,25 @@ Larger changes and everything that affects the server (server code, protocol, sa
 - `npm run simulate` reports decay ticks and lost ships per group (5 seeds × 600 ticks: AI 7 ticks / 25 ships, players none).
 
 ### Changed
-- Protocol version 34 → 35 (new event type in the player view). Save format unchanged; no migration, the rule arrives with the season reset.
-
-## [0.76.0] - 2026-12-11
-
-### Changed
-- **Random AI empire names** (phase 76): the fixed list `AI_EMPIRE_NAMES` (5 names per race, so every round with `AI_PER_RACE=5` had the same 50 names) is replaced by `AI_NAME_PARTS` with 12 prefixes, 12 suffixes and 8 epithets per race. A name is prefix + suffix, with an epithet in `AI_NAME_EPITHET_CHANCE` (30 %) of the cases; names are at most 16 characters in practice.
-- New module `aiNames.ts`: `randomAiEmpireName`, `pickAiEmpireName` (up to `AI_NAME_MAX_ATTEMPTS` draws, then numbering like "Vyrnath 2"), `aiEmpireNames(seed, races, taken)` for new games and `aiNameRngFrom`. All draws use the seeded PRNG: the same seed gives the same names, every game a different set.
-- `freeAiEmpireName` (late AI via `AI_PER_RACE`, AI takeover on account deletion) derives its own generator from `state.rng` and the race without advancing the game PRNG, so the simulation is unchanged.
-- Server: `aiPlayers(seed, count)` names the initial AI from the match seed. Single player: `buildPlayers` uses the same function and avoids the player's name; the Roman numbering ("Sylvaris II") is gone.
-- Running games keep their names. Protocol version and save format unchanged.
-
-## [0.75.0] - 2026-12-11
-
-### Changed
 - **Ship values ×10 with the race combat and espionage bonuses included** (phase 75): `attack`, `defense`, `spyAttack` and `spyDefense` of every ship in `SHIPS` are now old value × 10 × (1 + former race bonus), rounded half up (integer arithmetic; only the Terran escort frigate rounds, 34.5 → 35). Affected races: Terrans (defense +15 %), Drakonids (attack +35 %, defense +10 %), Korund (attack +50 %), Pyrarchs (attack +20 %), Umbrites (spy defense +50 %); all other ships are simply ×10. A fixture test (`shipValuesPhase75.test.ts`) checks every ship against its pre-0.75 values.
 - **Race modifiers `attack`, `defense`, `spyAttack`, `spyDefense` removed** from `RaceModifiers`/`NO_MODIFIERS`. `PowerBonusParts`, `SpyBonusParts`, `StatBreakdown` and the report field `PowerBreakdown.parts` no longer have a `race` part; the multipliers are research × buildings only. `getRaceShipStats` returns the ship values unchanged. Race selection, help, shipyard value tips and combat reports no longer show a race share for these values; the help formulas were updated.
 - **Everything measured in combat or espionage power scaled ×10** so balancing stays the same: `fleetPowerPerQuadrant` of the AI profiles (6–18 → 60–180), planetary bulwarks `effectPerLevel` 0.1 → 1, missions `defendEmpire` 500 → 5,000 and `spyDefense` 250 → 2,500, `SCORE_PER_SHIP_POINT` 0.25 → 0.025. Ratios (force tiers, loss rates, recon levels, defense floor) are unchanged.
 - Score: ships of races with a former combat/espionage bonus now give more points (their stronger values count); measured effect +2 to +6 % of total points for those races, none for the others.
 - Simulation (`npm run simulate`, 20 AI, 3 seeds): totals within noise (AI quadrants at tick 600 594 → 591, at tick 2,000 5,057 → 5,182; attack and espionage success rates ±1 point).
 - `npm run docs` regenerated the race tables in `docs/gameplay*.md`.
-
-**Protocol version 33 → 34** (report breakdown shape and ship value scale changed; outdated clients must reload). Save format unchanged; ships are stored as counts.
-
-## [0.74.0] - 2026-12-11
-
-### Changed
 - **Combat losses are rounded randomly** (phase 74): `applyCombatLosses` no longer rounds the loser's losses up per ship type (`'ceil'`) and the winner's to the nearest integer. In a real battle, the integer part of count × rate is lost and the fraction is the probability of losing one more ship of that type, drawn from the seeded PRNG in `GameState` (both sides). On average the losses now equal the loss rate exactly: tiny fleets still pay the full rate on average, but small stacks are no longer wiped out for sure (2 cruisers at 30 % used to lose both). `settleBattle` takes an optional `rng` and returns the advanced one, `resolveBattle` passes the PRNG after the luck rolls; integer losses draw no random number. Without a PRNG (combat calculator) losses are rounded to the nearest integer as the expected value. `LossRounding` was removed. The combat help explains the rule.
 - Simulation (`npm run simulate`, 20 AI, 3 seeds): average quadrants per AI at tick 2,000 5,591 → 5,057.
-
-Protocol version and save format unchanged.
-
-## [0.73.0] - 2026-12-11
-
-### Changed
 - **Dismissing ships refunds 40 % of the base price** (phase 73): `DISMISS_SHIPS` now credits `SHIP_DISMISS_REFUND_SHARE` (0.4) of the ship's base price, including the race's combat/spy ship cost modifier but without the construction hall discount, in credits and titanium (rounded down, `getShipDismissRefund`). Since a ship always costs at least `1 − CONSTRUCTION_HALL_DISCOUNT_MAX` (40 %) of its base price, building and dismissing never makes a profit, even after demolishing halls; a unit test checks this for every race and ship. The `SHIPS_DISMISSED` event has a new optional field `refund` (missing in older events). The shipyard confirmation, the event text, the shipyard note and the help show the refund.
 - **Facilities cost credits only** (phase 73): the titanium part of every facility's price moved into its credit price at the base market price (4 credits per titanium), e.g. dock 1,500 Cr + 300 Ti → 2,700 Cr, spaceport 2,000 Cr + 100 Ti → 2,400 Cr, construction hall and nanite factory 3,000 Cr + 500 Ti → 5,000 Cr. `costTitanium` stays in `BuildingDef` and is 0 everywhere. Titanium is now only needed for ships. Help, mission hint and `docs/gameplay*.md` updated.
 - Simulation (`npm run simulate`, 20 AI, 3 seeds): average quadrants per AI at tick 2,000 5,970 → 5,591, still within the target of phase 72. The AI growth unit test (4 AI, 300 ticks) now expects 2.5× the starting quadrants instead of 3.5×.
-
-Protocol version unchanged (only an additional optional event field).
-
-## [0.72.0] - 2026-12-11
-
-### Changed
 - **AI expansion tied to its fleet** (phase 72): the AI only annexes quadrants when the attack and defense power of its ships (including ships under construction) reach at least `AI_ANNEX_MIN_FLEET_SHARE` (0.5) of its fleet target (`fleetPowerPerQuadrant` × quadrants), checked by the new `aiFleetReadyForAnnex`. Before, it annexed whenever less than `AI_ANNEX_FREE_SHARE` of its quadrants were free and grew exponentially regardless of its fleet. Simulation (`npm run simulate`, 20 AI, 3 seeds), average quadrants per AI: tick 600 1,278 → 569, tick 2,000 11,595 → 5,970, tick 3,000 20,829 → 14,697. The target comes from the live round: the active human players had 13,800–26,400 quadrants at tick ~2,200. Game rules for players, protocol and save format are unchanged (protocol version unchanged).
+- **Random AI empire names** (phase 76): the fixed list `AI_EMPIRE_NAMES` (5 names per race, so every round with `AI_PER_RACE=5` had the same 50 names) is replaced by `AI_NAME_PARTS` with 12 prefixes, 12 suffixes and 8 epithets per race. A name is prefix + suffix, with an epithet in `AI_NAME_EPITHET_CHANCE` (30 %) of the cases; names are at most 16 characters in practice.
+- New module `aiNames.ts`: `randomAiEmpireName`, `pickAiEmpireName` (up to `AI_NAME_MAX_ATTEMPTS` draws, then numbering like "Vyrnath 2"), `aiEmpireNames(seed, races, taken)` for new games and `aiNameRngFrom`. All draws use the seeded PRNG: the same seed gives the same names, every game a different set.
+- `freeAiEmpireName` (late AI via `AI_PER_RACE`, AI takeover on account deletion) derives its own generator from `state.rng` and the race without advancing the game PRNG, so the simulation is unchanged.
+- Server: `aiPlayers(seed, count)` names the initial AI from the match seed. Single player: `buildPlayers` uses the same function and avoids the player's name; the Roman numbering ("Sylvaris II") is gone.
+- Running games keep their names.
+
+**Protocol version 33 → 35** (phase 75: report breakdown shape and ship value scale; phase 77: new event type `SHIPS_DECAYED`; phase 73 adds the optional field `refund` to `SHIPS_DISMISSED`). Outdated clients must reload. Save format unchanged; no migration, the rules arrive with the season reset.
 
 ## [0.71.1] - 2026-12-11
 

@@ -1,6 +1,6 @@
 # Phase 75: Schiffswerte ×10, Kampf-Rassenboni in den Schiffen
 
-> Übersicht: [plan.md](plan.md) · Stand: ✅ abgeschlossen 2026-12-11, Version 0.75.0 (Backlog B „Rassenboni für Angriff/Verteidigung in die Schiffswerte verlegen“, live #7, #21, #22; letzte Regeländerung vor dem Season-Start)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ abgeschlossen 2026-12-11, Version 0.77.0 (ursprünglich 0.75.0, nie veröffentlicht) (Backlog B „Rassenboni für Angriff/Verteidigung in die Schiffswerte verlegen“, live #7, #21, #22; letzte Regeländerung vor dem Season-Start)
 
 ## Ausgangslage
 - Jede Rasse hat eigene Schiffe, dazu wirken Rassenboni auf Angriff/Verteidigung bzw. Spionage: Angriff Drakoniden +35 %, Korund +50 %, Pyrarchen +20 %; Verteidigung Terraner +15 %, Drakoniden +10 %; Spionageabwehr Umbriten +50 % (Spionageangriff: keine Rasse). Die Stärke einer Rasse steckt also doppelt in Schiffswerten und Bonus (Spieler-Feedback live #7, #21, #22).
@@ -100,6 +100,7 @@ Angriff / Verteidigung / Spionageangriff / Spionageabwehr; alle anderen Rassen (
 - Kraftwerte ×10: `fleetPowerPerQuadrant` (8 Stellen inkl. Basisprofil), Planetare Bollwerke 0,1 → 1, Aufträge 5.000 / 2.500, `SCORE_PER_SHIP_POINT` 0,025. Sonst keine absoluten Kraftwerte im Regelcode gefunden (Spione je Quadrant sind Anzahlen).
 - E2E: Fixture `hangarSession` greift mit 60 statt 200 Lindwürmern an; die Lindwürmer zählen jetzt +24 % Punkte, der Größenschutz senkte die Verluste sonst unter die 12 Schiffe, die die Hangars retten.
 - Simulation (20 KI, 3 Seeds): Tick 600 KI-Quadranten 594 → 591, Angriffe 1.852 → 1.960 (69 % → 69 %); Tick 2.000 KI-Quadranten 5.057 → 5.182 (+2,5 %), Angriffe 7.876 → 8.098 (77 % → 78 %). Ausschläge je Rasse bis ±25 % auch bei Rassen ohne jede Änderung (Sylphen, Nyxari, Kollektiv) in beide Richtungen → Rauschen durch geänderte Zufallsverläufe.
+- 2026-12-11: Unveröffentlichte Versionen 0.72.0–0.76.0 in 0.77.0 zusammengefasst (CHANGELOG, Neuigkeiten); diese Phase erscheint als Teil von 0.77.0.
 
 ## Offene Punkte
 - keine (Entscheidungen vor der Umsetzung getroffen)

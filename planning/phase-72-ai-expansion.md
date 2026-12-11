@@ -1,6 +1,6 @@
 # Phase 72: KI-Expansion bremsen
 
-> Übersicht: [plan.md](plan.md) · Stand: ✅ abgeschlossen 2026-12-11, 0.72.0 (Backlog B „KI greift seit Phase 63 kaum noch an …“, Vorbereitung der neuen Season)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ abgeschlossen 2026-12-11, 0.77.0 (ursprünglich 0.72.0, nie veröffentlicht) (Backlog B „KI greift seit Phase 63 kaum noch an …“, Vorbereitung der neuen Season)
 
 ## Ausgangslage
 Die KI wächst exponentiell. Messung `npm run simulate -- --ticks <N> --seeds 3` (20 KI, Stand 0.71.1), Quadranten je KI im Schnitt:
@@ -70,6 +70,7 @@ Bewertung (0,5):
 - 2026-12-11: Phase angelegt, Ausgangsmessung und Live-Vergleich (siehe oben).
 - 2026-12-11: Kopplung umgesetzt (`aiFleetReadyForAnnex`, `AI_ANNEX_MIN_FLEET_SHARE = 0.5`). Typecheck grün; Unit-Tests game-core 690, Server 205, Web 302 grün.
 - 2026-12-11: Version 0.72.0 (CHANGELOG, Neuigkeiten); news.test, Typecheck, Web-Build und Browser-Tests „Neuigkeiten“ (chromium) grün.
+- 2026-12-11: Unveröffentlichte Versionen 0.72.0–0.76.0 in 0.77.0 zusammengefasst (CHANGELOG, Neuigkeiten); diese Phase erscheint als Teil von 0.77.0.
 
 ## Offene Punkte
 - Nach dem Season-Start die Wachstumskurven von KI und Menschen aus `seasons.db` vergleichen (Messpunkte gibt es jetzt ab Tick 0).

@@ -1,6 +1,6 @@
 # Phase 76: Zufällige KI-Namen aus Präfix und Suffix
 
-> Übersicht: [plan.md](plan.md) · Stand: ✅ umgesetzt 2026-12-11 (Version 0.76.0) (Wunsch des Users 2026-12-11, vor dem Start der neuen Runde)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ umgesetzt 2026-12-11 (Version 0.77.0 (ursprünglich 0.76.0, nie veröffentlicht)) (Wunsch des Users 2026-12-11, vor dem Start der neuen Runde)
 
 ## Ausgangslage
 - `AI_EMPIRE_NAMES` (`constants.ts`) hat genau 5 feste Namen je Rasse. Live läuft der Server mit `AI_PER_RACE=5` (laut Notiz vom 2026-12-09, nicht live geprüft): Jede Runde hat dieselben 50 KI-Namen in derselben Zuordnung.
@@ -33,6 +33,7 @@
 - Beispiel (Seed 20261211, 5 je Rasse): Proxis Unio, Concordica, Rhazar Rex, Sylethra, Quantech Sigma, Ostheim, Clarys Sanctum, Halalia Caelum, Zzarax Chitin, Cindis Incendia, Vespis Obscura … längster Name 16 Zeichen (Grenze 40).
 - E2E: Startbildschirm-Test prüft statt fester Namen drei Sylphen-Zeilen (zwei gewählt, eine reihum); Online-Test sucht eine Terraner-Zeile statt „Sol Concordia“.
 - Hinweis: `tsx -e` mit Mehrzeilen-Code hing in Git Bash (Befehl lief bis zum Timeout); Probe stattdessen als temporärer Vitest mit Ausgabe in eine Datei (Vitest unterdrückt hier `console.log`).
+- 2026-12-11: Unveröffentlichte Versionen 0.72.0–0.76.0 in 0.77.0 zusammengefasst (CHANGELOG, Neuigkeiten); diese Phase erscheint als Teil von 0.77.0.
 
 ## Offene Punkte
 - keine
