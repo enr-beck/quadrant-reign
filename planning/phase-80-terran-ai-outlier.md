@@ -35,9 +35,11 @@ Was bekannt ist:
 - [ ] Simulation vorher/nachher: Punkte je KI-Rasse und je Rasse der aktiven Spieler, Kampfbilanz, Angriffe auf Spieler
 - [ ] Doku prüfen (`docs/gameplay*.md`, Hilfe), falls dort KI-Verhalten beschrieben ist
 - [ ] Version 0.73.0, CHANGELOG, Neuigkeiten (`/release`), erst nach dem Tag `v0.72.0`
+  - In den CHANGELOG von 0.73.0 außerdem (Abschnitt *Fixed*, nur Server): Die Logzeile „Neue Partie angelegt“ nennt jetzt alle KI-Imperien (Start-KIs plus die mit `AI_PER_RACE` ergänzten) statt nur `AI_OPPONENTS`; neu `GameRoom.aiEmpireCount()`. Kein Neuigkeiten-Eintrag nötig.
 
 ## Statuslog
 - 2026-12-11: Phase angelegt (Backlog B „Terraner-KI bleibt Ausreißer“).
+- 2026-12-11: `v0.72.0` auf `13b1994` getaggt und veröffentlicht, Season auf dem Live-Server neu gestartet (50 KI-Imperien). Logzeile „Neue Partie angelegt“ für 0.73.0 korrigiert (zählte nur die 3 Start-KIs); Typecheck grün, Unit-Tests 1285/1285 grün.
 
 ## Offene Punkte
 - Wird für die Diagnose `simulateCli.ts` dauerhaft erweitert (z. B. Verteidigung je Quadrant und Aufklärungsquote je KI-Rasse) oder nur ein temporärer Probe-Test? Dauerhaft hilft auch späteren Balancing-Fragen.

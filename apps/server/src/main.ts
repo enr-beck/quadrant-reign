@@ -78,6 +78,8 @@ async function main(): Promise<void> {
   };
 
   let room: GameRoom;
+  /** Seed einer neu angelegten Partie; geloggt erst nach dem Auffüllen je Rasse, damit die KI-Zahl stimmt. */
+  let newMatchSeed: number | undefined;
   const loaded = loadSnapshot(dataFile);
   if (loaded.status === 'ok') {
     room = GameRoom.fromSnapshot(loaded.snapshot, roomOptions);
@@ -92,14 +94,15 @@ async function main(): Promise<void> {
     const seed = config.seed ?? randomBytes(4).readUInt32LE(0);
     room = GameRoom.create(seed, config.aiOpponents, roomOptions);
     save(room);
-    log(`Neue Partie angelegt (Seed ${seed}, ${config.aiOpponents} KI-Gegner)`);
+    newMatchSeed = seed;
   }
-  if (config.aiPerRace > 0) {
-    const added = room.ensureAiPerRace(config.aiPerRace);
-    if (added.length > 0) {
-      save(room);
-      log(`KI-Imperien ergänzt (${config.aiPerRace} je Rasse): ${added.map((a) => `${a.name} (${a.empireId}, ${a.race})`).join(', ')}`);
-    }
+  const added = config.aiPerRace > 0 ? room.ensureAiPerRace(config.aiPerRace) : [];
+  if (added.length > 0) save(room);
+  if (newMatchSeed !== undefined) {
+    log(`Neue Partie angelegt (Seed ${newMatchSeed}, ${room.aiEmpireCount()} KI-Imperien: ${config.aiOpponents} zum Start, ${added.length} je Rasse ergänzt)`);
+  }
+  if (added.length > 0) {
+    log(`KI-Imperien ergänzt (${config.aiPerRace} je Rasse): ${added.map((a) => `${a.name} (${a.empireId}, ${a.race})`).join(', ')}`);
   }
 
   const accountsFile = resolve(config.accountsFile);

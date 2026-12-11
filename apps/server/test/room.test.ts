@@ -164,6 +164,14 @@ describe('GameRoom – KI je Rasse ergänzen', () => {
     expect(Object.keys(r.state.empires)).toHaveLength(10);
   });
 
+  it('aiEmpireCount zählt Start-KIs und ergänzte KI-Imperien zusammen', () => {
+    const r = room();
+    expect(r.aiEmpireCount()).toBe(3);
+    const added = r.ensureAiPerRace(5);
+    expect(r.aiEmpireCount()).toBe(3 + added.length);
+    expect(r.aiEmpireCount()).toBe(50);
+  });
+
   it('bleibt nach Speichern und Laden erhalten', () => {
     const r = room();
     r.ensureAiPerRace(2);

@@ -158,6 +158,11 @@ export class GameRoom {
     return this.players.map((p) => p.empireId);
   }
 
+  /** Anzahl aller KI-Imperien der Partie (Start-KIs und je Rasse ergänzte). */
+  aiEmpireCount(): number {
+    return Object.values(this.gameState.empires).filter((e) => e.isAI).length;
+  }
+
   /**
    * Ergänzt KI-Imperien, bis jede Rasse mindestens `perRace` davon hat (Reihenfolge RACE_IDS).
    * Sie treten wie späte Spieler bei (Ausgleich aus addEmpire) und zählen nicht gegen maxPlayers.
