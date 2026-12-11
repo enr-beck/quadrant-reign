@@ -27,6 +27,7 @@ const ABSOLUTE_EFFECT: ReadonlySet<ResearchId> = new Set([
   'extendedCapacity',
   'dockExtension',
   'hyperdrive',
+  'settlementLogistics',
   'rapidDeployment',
   'operationsReserve',
   'pioneerProgram',

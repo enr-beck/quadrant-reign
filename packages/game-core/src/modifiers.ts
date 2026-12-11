@@ -222,12 +222,12 @@ export function getBuildingTicks(empire: Empire, building: BuildingId): number {
 
 /**
  * Dauer eines Quadrantenkaufs für das Imperium: Rassenbonus wie bei Einrichtungen, Siedlungslogistik (Phase 54)
- * verkürzt das je Stufe um einen Anteil (aufgerundet).
+ * verkürzt das je Stufe um einen festen Wert in Ticks, höchstens bis MIN_BUILD_TICKS.
  */
 export function getAnnexTicks(empire: Pick<Empire, 'race' | 'research'>): number {
   const base = ANNEX_TICKS + RACES[empire.race].modifiers.buildingTicks;
-  const factor = 1 - RESEARCH.settlementLogistics.effectPerLevel * empire.research.settlementLogistics;
-  return Math.max(MIN_BUILD_TICKS, ceilSafe(base * factor));
+  const reduction = RESEARCH.settlementLogistics.effectPerLevel * empire.research.settlementLogistics;
+  return Math.max(MIN_BUILD_TICKS, base - reduction);
 }
 
 // ---------------------------------------------------------------------------

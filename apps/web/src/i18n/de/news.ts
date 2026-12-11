@@ -9,6 +9,14 @@ export const news = {
   latest: 'aktuell',
   kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
   entries: {
+    '0.75.0': {
+      title: 'Schnellere Annexion, Kampfberichte teilen',
+      items: [
+        added('Berichte: Auch Kampfberichte lassen sich jetzt kopieren und auf dem Smartphone teilen, als gut lesbarer Text mit Gegner, Kampfkraft, Verlusten und eroberten Quadranten.'),
+        added('Startseite: Eine kleine Weltraum-Grafik mit Sternen, Planet und Schiffen begrüßt dich, passend zu deinem Farbthema.'),
+        changed('Siedlungslogistik verkürzt die Annexion von Quadranten jetzt um 1 Tick je Stufe statt um 5 % (mindestens 1 Tick). Auf Stufe 10 dauert sie bei den meisten Rassen 10 statt 20 Ticks, bei den Terranern 5 statt 15 und bei den Sylphen 1 statt 10. Das gilt für neue Annexionen; laufende behalten ihre Restzeit.'),
+      ],
+    },
     '0.74.3': {
       title: 'Kommandozentrale: dein Imperium zuerst',
       items: [

@@ -1651,6 +1651,36 @@ test('Aufklärungsbericht teilen: Knopf nur mit Web Share API, geteilt wird der 
   await expect(page.getByRole('textbox', { name: 'Bericht als Text' })).toHaveCount(0);
 });
 
+test('Kampfbericht teilen und kopieren: Klartext mit Beteiligten und Verlusten, Ersatzfeld mehrzeilig', async ({ page }) => {
+  const { session, enemyName } = lostAttackSession();
+  // Teilen nachgebildet; Zwischenablage fehlt, damit das Ersatzfeld zum Selbstkopieren erscheint
+  await page.addInitScript(() => {
+    const shared: ShareData[] = [];
+    Object.defineProperty(window, '__shared', { value: shared });
+    Object.defineProperty(navigator, 'share', { configurable: true, value: (data: ShareData) => (shared.push(data), Promise.resolve()) });
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined });
+  });
+  await loadSession(page, session);
+  await openTab(page, 'Berichte');
+  await page.getByRole('button', { name: 'Kampf', exact: true }).click();
+  await page.getByRole('button', { name: new RegExp(enemyName) }).first().click();
+  await page.getByRole('button', { name: 'Teilen' }).click();
+  const shared = await page.evaluate(() => (window as unknown as { __shared: ShareData[] }).__shared);
+  expect(shared).toHaveLength(1);
+  expect(shared[0]!.title).toBe(`Kampf gegen ${enemyName}`);
+  const text = shared[0]!.text!;
+  const lines = text.split('\n');
+  expect(lines[0]).toMatch(/^T\d+ /);
+  expect(lines).toContain(`Verteidiger: ${enemyName}`);
+  expect(lines.some((l) => /^Kräfteverhältnis: Deine Flotte war (weit|deutlich|knapp) unterlegen$/.test(l))).toBe(true);
+  expect(lines.some((l) => l.startsWith('Verluste Angreifer: '))).toBe(true);
+
+  await page.getByRole('button', { name: 'Bericht kopieren' }).click();
+  const fallback = page.getByRole('textbox', { name: 'Bericht als Text' });
+  await expect(fallback).toHaveValue(text);
+  expect(await fallback.evaluate((el) => el.tagName)).toBe('TEXTAREA');
+});
+
 test('Kampfrechner: Gegner aus Bericht, Einfügen von Code und Text, Flotte bemessen', async ({ page }) => {
   const { session, enemyName, combat } = reconSession();
   const enemyRace = session.state.empires[Object.keys(session.state.empires).find((id) => session.state.empires[id]!.name === enemyName)!]!.race;

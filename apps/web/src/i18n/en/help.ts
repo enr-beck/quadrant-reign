@@ -41,7 +41,7 @@ export const help: Messages['help'] = {
       title: 'Quadrants',
       body: (v: HelpValues) => [
         'Each quadrant holds at most one facility. You need free quadrants for new facilities.',
-        `You annex new quadrants for credits. The next one costs ${v.annexBase} credits plus ${v.annexPerQuadrant} credits per quadrant you already own. Races and Colonial Administration lower the cost. The quadrants arrive after ${v.annexTicks} ticks (races shorten this as for facilities); the Settlement Logistics research cuts the time by ${v.logisticsPerLevel} per level. The Pioneer Program research also adds quadrants for free: ${v.pioneerPerLevel} per tick and level, divided by 1 + quadrants / ${v.pioneerHalf} – so only half as many at ${v.pioneerHalf} quadrants.`,
+        `You annex new quadrants for credits. The next one costs ${v.annexBase} credits plus ${v.annexPerQuadrant} credits per quadrant you already own. Races and Colonial Administration lower the cost. The quadrants arrive after ${v.annexTicks} ticks (races shorten this as for facilities); the Settlement Logistics research cuts the time by ${v.logisticsPerLevel} tick per level (down to ${v.minTicks} tick). The Pioneer Program research also adds quadrants for free: ${v.pioneerPerLevel} per tick and level, divided by 1 + quadrants / ${v.pioneerHalf} – so only half as many at ${v.pioneerHalf} quadrants.`,
         `A purchase takes ${v.buildTicks} ticks: you pay right away and the quadrants arrive afterwards. Until then you can neither build on them nor lose them. Purchases in progress already count towards the price as if you owned them.`,
         'Successful attacks conquer quadrants from other empires.',
       ],

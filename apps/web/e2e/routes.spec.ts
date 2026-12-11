@@ -177,12 +177,14 @@ test('Bericht über die Adresse: aus der Kommandozentrale, Zurück-Taste, Filter
   await expect(page).toHaveURL(/#reports\/\d+$/);
   await expect(tab(page, 'Berichte')).toHaveAttribute('aria-current', 'page');
   const open = page.locator('.events li[aria-current="true"]');
-  await expect(open.getByRole('button')).toHaveAttribute('aria-expanded', 'true');
+  // Auf-/Zuklappen; der offene Bericht hat weitere Knöpfe (Kopieren, Teilen)
+  const toggle = open.locator('button[aria-expanded]');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   await expect(open).toContainText('Verluste Angreifer');
   const url = page.url();
 
   // Zuklappen ändert die Adresse, die Zurück-Taste klappt wieder auf
-  await open.getByRole('button').click();
+  await toggle.click();
   await expect(page).toHaveURL(/#reports$/);
   await expect(page.locator('.events [aria-expanded="true"]')).toHaveCount(0);
   await page.goBack();

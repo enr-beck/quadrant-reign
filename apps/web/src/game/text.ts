@@ -360,3 +360,27 @@ export function eventTone(event: GameEvent): 'good' | 'bad' | 'neutral' {
       return 'neutral';
   }
 }
+
+/**
+ * Kampfbericht als Klartext zum Kopieren oder Teilen (0.74.4): Ereigniszeile, Beteiligte, Kräfte, Verluste, Eroberung.
+ * Enthält nur, was der Bericht des Spielers schon zeigt (der Angreifer sieht die gegnerische Verteidigung nur als Stufe).
+ */
+export function combatReportText(i18n: I18n, names: NameSource, event: Extract<GameEvent, { type: 'COMBAT' }>): string {
+  const { fmt } = i18n;
+  const t = i18n.m.reports;
+  const r = event.report;
+  const line = (label: string, value: string) => `${label}: ${value}`;
+  const power =
+    r.defensePower !== undefined
+      ? [line(t.power, t.powerVs(fmt(r.attackPower), fmt(r.defensePower)))]
+      : [line(t.attackPower, fmt(r.attackPower)), ...(r.forceTier ? [line(t.ratio, t.forceTier(t.forceTiers[r.forceTier]))] : [])];
+  return [
+    `T${event.tick} ${describeEvent(i18n, names, event)}`,
+    line(t.attacker, empireName(names, r.attackerId)),
+    line(t.defender, empireName(names, r.defenderId)),
+    ...power,
+    line(t.attackerLosses, shipList(i18n, r.attackerLosses)),
+    line(t.defenderLosses, shipList(i18n, r.defenderLosses)),
+    line(t.conquered, fmt(r.quadrantsConquered)),
+  ].join('\n');
+}

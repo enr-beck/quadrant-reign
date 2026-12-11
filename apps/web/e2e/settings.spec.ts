@@ -61,6 +61,43 @@ test('Theme umschalten: Farben wechseln sofort und bleiben nach Reload', async (
   await expect(page.getByLabel('Theme')).toHaveValue('light');
 });
 
+test('Startbildschirm: Weltraum-Grafik dekorativ und in jedem Theme mit dessen Farben', async ({ page }) => {
+  await resetStorage(page);
+  const hero = page.getByTestId('start-hero');
+  await expect(hero).toBeVisible();
+  // rein dekorativ: für Screenreader verborgen, ohne Text
+  await expect(hero).toHaveAttribute('aria-hidden', 'true');
+  expect(await hero.textContent()).toBe('');
+  const colors = () =>
+    page.evaluate(() => {
+      const root = getComputedStyle(document.documentElement);
+      const probe = (color: string) => {
+        const el = document.createElement('div');
+        el.style.color = color;
+        document.body.append(el);
+        const value = getComputedStyle(el).color;
+        el.remove();
+        return value;
+      };
+      return {
+        star: getComputedStyle(document.querySelector('.start-hero-star')!).fill,
+        text: probe(root.getPropertyValue('--text').trim()),
+        planet: getComputedStyle(document.querySelector('.start-hero-planet-light')!).stopColor,
+        accent: probe(root.getPropertyValue('--accent').trim()),
+      };
+    });
+  const themes = await page.getByLabel('Theme').locator('option').evaluateAll((options) => options.map((o) => (o as HTMLOptionElement).value));
+  expect(themes.length).toBeGreaterThan(1);
+  for (const theme of themes) {
+    await page.getByLabel('Theme').selectOption(theme);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    const c = await colors();
+    expect(c.star, theme).toBe(c.text);
+    expect(c.planet, theme).toBe(c.accent);
+    await hero.screenshot({ path: `e2e-screenshots/start-hero-${theme}.png` });
+  }
+});
+
 test('Installierbare App: Manifest, Symbole und Leistenfarbe passend zum Theme', async ({ page, request }) => {
   await resetStorage(page);
   const href = await page.locator('link[rel="manifest"]').getAttribute('href');
