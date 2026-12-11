@@ -27,7 +27,7 @@ Folgen aus den Messungen in Phase 78:
 - **Version:** Minor 0.79.0 (KI-Verhalten auf dem Server ändert sich); Protokoll bleibt.
 
 ## Arbeitspakete
-- [ ] game-core `ai.ts`: Bedarfsplanung (geplante Ausgaben je Ressource), Zielanteil Minen/Weltraumhäfen, Einbindung in `aiBuild`; Konstanten (Grenzen, Glättung, Hysterese) in `constants.ts`
+- [x] game-core `ai.ts`: Bedarfsplanung (geplante Ausgaben je Ressource), Zielanteil Minen/Weltraumhäfen, Einbindung in `aiBuild`; Konstanten (Grenzen, Glättung, Hysterese) in `constants.ts`
 - [ ] Abriss überzähliger Wirtschaftsgebäude (`DEMOLISH` über `validateAction`), mit Hysterese und Kapazitätsschutz für Docks
 - [ ] Schiffstausch (`DISMISS_SHIPS` + `BUILD_SHIPS`) mit den Bedingungen oben
 - [ ] Unit-Tests: Mix folgt dem Bedarf (Credits-Schiff → mehr Häfen, Titanium-Schiff → mehr Minen), Forschung/Gebäude/Quadranten zählen mit, Grenzen und Glättung, kein Umbau bei kleiner Abweichung, Abriss bei anhaltender Schieflage, Docks nie unter Kapazität, Tausch nur mit bezahlbarem Ersatz und ohne Unterschreiten des Flottenziels, Determinismus
@@ -53,9 +53,13 @@ Folgen aus den Messungen in Phase 78:
   - Rasse bei gleichem Verhalten (aktive Spieler), vorher → jetzt: Terraner 92.829 → 105.812, Lumen 108.996 → 125.771, Collective 49.284 → 114.038, Sylphen 94.409 → 103.836, Nyxari 63.640 → 98.178, Korund 73.235 → 91.731, Umbrite 43.434 → 85.271, Chitari 77.819 → 77.175, Drakoniden 31.410 → 75.543, Pyrarch 42.354 → 74.192. Spanne 31–109k → 74–126k; aktive Spieler im Schnitt 67.741 → 95.155 Punkte.
   - Verfall über der Kapazität (KI) 179 Schiffe (vorher 3.701).
   - Bewertung: Als Spielerrasse sind die Terraner jetzt unauffällig, im Mittelfeld. Der Ausreißer betrifft nur die Terraner-KI und bleibt beim 1,9-Fachen der zweitstärksten KI-Rasse. Nach der Regel aus Phase 78 folgt Variante A (Patrouillenjäger 300 Cr + 75 Ti); Entscheidung beim User.
+- 2026-12-11: Schritt 1 committet (`7be3a91`). **Variante A mit dynamischem Mix gemessen** (Patrouillenjäger 300 Cr + 75 Ti nur temporär, danach zurückgesetzt; gleiche Parameter):
+  - KI-Rassen: Terraner 151.270 (ohne A 164.115; vor Phase 79 mit A 44.712), Lumen 82.359, Collective 73.244, Korund 55.720, Sylphen 51.538, Nyxari 45.109, Umbrite 39.789, Chitari 37.570, Pyrarch 24.778, Drakoniden 19.185. Angriffe der Terraner-KI auf Spieler je Imperium 2,4 (ohne A 6,7), Angriffe auf aktive Spieler insgesamt 48 (ohne A 134).
+  - Aktive Spieler: Terraner 110.494 (ohne A 105.812), die anderen Rassen ±3 %.
+  - Bewertung: Mit dynamischem Mix bremst Titanium die Terraner-KI kaum noch, weil sie jetzt genug Minen baut. Variante A wirkte in Phase 78 vor allem über den fehlenden Minenanteil. Der Ausreißer (1,8-Fache von Lumen) hat also eine andere Ursache. Naheliegend (Messung ohne A): Die Terraner-KI wird kaum angegriffen (2,9 erlittene Angriffe je Imperium, 190 verlorene gegenüber 1.584 eroberten Quadranten), vgl. Diagnose in Phase 78 (Verteidigung je Quadrant, `attackMargin`). Die Schiffskosten sind es nicht.
 
 ## Offene Punkte
 - Reihenfolge (User, 2026-12-11): Phase 79 vor Phase 78. Schritt 1 ist nur die dynamische Aufteilung Minen/Weltraumhäfen (reicht für die Entscheidung über Phase 78), danach Abriss und Schiffstausch.
 - ~~Sollen die aktiven Spieler in der Simulation dieselbe dynamische Logik nutzen?~~ Ja (User, 2026-12-11), umgesetzt.
-- Phase 78: Der Terraner-Ausreißer der KI bleibt beim 1,9-Fachen der zweitstärksten KI-Rasse; nach der Regel folgt Variante A. Entscheidung beim User.
+- ~~Phase 78~~: verworfen (User, 2026-12-11), Variante A bringt mit dynamischem Mix kaum etwas. Weiter mit Schritt 2 (Abriss, Schiffstausch).
 - Untergrenze von 10 % Minen hebt den Preisfaktor 0 aus Phase 41 auf (vorher keine neuen Minen bei billigem Titanium). Beobachten, ob der Titaniumpreis dadurch in reinen KI-Partien fällt.
