@@ -181,6 +181,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 | 103 | Kampfrechner mit Fähigkeiten der Spezialschiffe (Bergung, Assimilation, Plünderung, Glutbomber) ✅ (umgesetzt 2026-12-12, Version 0.89.0) | [phase-103-calculator-abilities.md](phase-103-calculator-abilities.md) |
 | 104 | Endrangliste und Hall of Fame (Sieger und komplette Endrangliste beendeter Seasons, Startseite und Rangliste) ✅ (umgesetzt 2026-12-12, Version 0.89.0) | [phase-104-hall-of-fame.md](phase-104-hall-of-fame.md) |
 | 105 | Kleine Lücken: „nicht aufgeklärt“ im Kampfrechner, Hinweis vor Ablauf des Racherechts, Ø Forschungspunkte in der Season-Auswertung ✅ (umgesetzt 2026-12-12, Version 0.89.0) | [phase-105-small-gaps.md](phase-105-small-gaps.md) |
+| 106 | Ranglisten-Karte anklickbar (Kachel öffnet das Imperium in der Galaxie) ✅ (umgesetzt 2026-12-12, Version 0.89.0) | [phase-106-ranking-map-link.md](phase-106-ranking-map-link.md) |
 
 Laufende bzw. neue Phasen: Zeile in dieser Tabelle ergänzen (Status in der Phasen-Datei pflegen).
 

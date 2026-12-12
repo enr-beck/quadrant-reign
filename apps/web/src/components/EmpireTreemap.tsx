@@ -1,6 +1,8 @@
-import { useId, useState } from 'react';
+import { useId, useRef, useState, type MouseEvent, type PointerEvent } from 'react';
 import { RACE_IDS, type EmpireId, type RankingEntry } from '@quadrant-reign/game-core';
+import { empireSub } from '../game/attackDraft';
 import { useI18n } from '../i18n/I18nContext';
+import { routeHash } from '../route';
 import { squarify } from './treemap';
 import { useElementWidth } from './useElementWidth';
 
@@ -28,13 +30,20 @@ function fit(text: string, width: number): string {
   return text.length <= max ? text : `${text.slice(0, Math.max(1, max - 1))}…`;
 }
 
-/** Imperien als Cushion-Treemap: Fläche = Punkte, Farbe = Rasse; das eigene Imperium ist umrandet. */
+/**
+ * Imperien als Cushion-Treemap: Fläche = Punkte, Farbe = Rasse; das eigene Imperium ist umrandet.
+ * Fremde Kacheln sind Links in die Galaxie (Phase 106). Auf Touch-Geräten zeigt der erste Tipp
+ * den Tooltip, erst ein zweiter Tipp auf dieselbe Kachel öffnet die Galaxie.
+ */
 export function EmpireTreemap({ ranking, playerId }: Props) {
   const { m, fmt, fmtShort, fmtPct } = useI18n();
   const t = m.ranking.treemap;
   const gradientId = useId();
   const [box, width] = useElementWidth<HTMLDivElement>(DEFAULT_WIDTH);
   const [hover, setHover] = useState<EmpireId | null>(null);
+  const [touch, setTouch] = useState(false);
+  /** War die Kachel beim letzten Antippen schon ausgewählt? */
+  const armed = useRef(false);
 
   const height = Math.round(Math.min(MAX_HEIGHT, Math.max(MIN_HEIGHT, width * HEIGHT_RATIO)));
   const tiles = squarify(ranking, (r) => r.points, { x: 0, y: 0, w: width, h: height });
@@ -53,7 +62,7 @@ export function EmpireTreemap({ ranking, playerId }: Props) {
           width={width}
           height={height}
           viewBox={`0 0 ${width} ${height}`}
-          role="img"
+          role="group"
           aria-label={t.summary(
             fmt(tiles.length),
             top.empire.name,
@@ -75,14 +84,19 @@ export function EmpireTreemap({ ranking, playerId }: Props) {
             const iw = Math.max(0, w - 2 * GAP);
             const ih = Math.max(0, h - 2 * GAP);
             const select = () => setHover(e.id);
-            return (
-              <g
-                key={e.id}
-                className={`tile${isOwn ? ' own' : ''}${hover === e.id ? ' hovered' : ''}`}
-                data-empire={e.id}
-                onPointerEnter={select}
-                onPointerDown={select}
-              >
+            const press = (ev: PointerEvent) => {
+              const isTouch = ev.pointerType !== 'mouse';
+              armed.current = !isTouch || hover === e.id;
+              setTouch(isTouch);
+              select();
+            };
+            const open = (ev: MouseEvent) => {
+              // Tastatur (detail 0) öffnet sofort; ein Tipp nur, wenn die Kachel schon ausgewählt war
+              if (ev.detail > 0 && !armed.current) ev.preventDefault();
+              armed.current = false;
+            };
+            const tile = (
+              <>
                 <rect className={`fill race-fill race-${e.race}`} x={x + GAP} y={y + GAP} width={iw} height={ih} rx={3} />
                 <rect className="cushion" x={x + GAP} y={y + GAP} width={iw} height={ih} rx={3} fill={`url(#${gradientId})`} />
                 {isOwn && <rect className="own-ring" x={x + GAP + 1.5} y={y + GAP + 1.5} width={Math.max(0, iw - 3)} height={Math.max(0, ih - 3)} rx={2} />}
@@ -96,7 +110,27 @@ export function EmpireTreemap({ ranking, playerId }: Props) {
                     {fit(t.rankPoints(fmt(rank), fmtShort(points)), iw)}
                   </text>
                 )}
+              </>
+            );
+            const className = `tile${isOwn ? ' own' : ''}${hover === e.id ? ' hovered' : ''}`;
+            return isOwn ? (
+              <g key={e.id} className={className} data-empire={e.id} onPointerEnter={select} onPointerDown={select}>
+                {tile}
               </g>
+            ) : (
+              <a
+                key={e.id}
+                className={className}
+                data-empire={e.id}
+                href={routeHash('galaxy', empireSub(e.id))}
+                aria-label={t.open(fmt(rank), e.name)}
+                onPointerEnter={select}
+                onPointerDown={press}
+                onFocus={select}
+                onClick={open}
+              >
+                {tile}
+              </a>
             );
           })}
         </svg>
@@ -105,8 +139,12 @@ export function EmpireTreemap({ ranking, playerId }: Props) {
             className="chart-tooltip"
             role="status"
             style={{
+              width: `${TOOLTIP_W}px`,
               left: `${Math.max(0, Math.min(hovered.x + hovered.w / 2 - TOOLTIP_W / 2, width - TOOLTIP_W))}px`,
-              top: `${Math.min(hovered.y + hovered.h / 2, height - 40)}px`,
+              // In der unteren Hälfte wächst der Tooltip nach oben, damit keine Zeile abgeschnitten wird
+              ...(hovered.y + hovered.h / 2 > height / 2
+                ? { bottom: `${height - (hovered.y + hovered.h / 2)}px` }
+                : { top: `${hovered.y + hovered.h / 2}px` }),
             }}
           >
             <strong>
@@ -114,6 +152,12 @@ export function EmpireTreemap({ ranking, playerId }: Props) {
             </strong>
             <br />
             {m.races[hovered.item.empire.race].name} · {t.pointsShare(fmt(hovered.item.points), fmtPct(hovered.item.points / total))}
+            {hovered.item.empire.id !== playerId && (
+              <>
+                <br />
+                <span className="dim">{touch ? t.tapAgain : t.clickHint}</span>
+              </>
+            )}
           </div>
         )}
       </div>

@@ -220,10 +220,12 @@ describe('Ansichten rendern ohne Fehler', () => {
   it('Rangliste: Treemap mit einer Kachel je Imperium, eigenes umrandet, Legende', () => {
     const html = renderToStaticMarkup(<Ranking game={game} />);
     const n = Object.keys(game.view.empires).length;
-    expect(html.match(/<g class="tile[^"]*" data-empire=/g)).toHaveLength(n);
+    // Eigene Kachel als Gruppe, fremde seit Phase 106 als Link in die Galaxie
+    expect(html.match(/<g class="tile own" data-empire="([^"]+)"/g)).toHaveLength(1);
     expect(html.match(/<g class="tile own" data-empire="([^"]+)"/)![1]).toBe(game.view.playerId);
+    expect(html.match(/<a class="tile" data-empire="[^"]+" href="#galaxy\/empire-[^"]+" aria-label="\d+\. Platz: [^"]+ – in der Galaxie öffnen"/g)).toHaveLength(n - 1);
     expect(html).toContain('class="own-ring"');
-    expect(html).toMatch(/role="img" aria-label="Größe der \d+ Imperien nach Punkten: /);
+    expect(html).toMatch(/role="group" aria-label="Größe der \d+ Imperien nach Punkten: /);
     expect(html).toContain('<ul aria-label="Rassen">');
     expect(html).toContain('<radialGradient');
   });

@@ -37,3 +37,12 @@ export function parseSpySub(sub: string | undefined): EmpireId | null {
   const match = sub === undefined ? null : /^spy-([A-Za-z0-9_-]{1,64})$/.exec(sub);
   return match ? match[1]! : null;
 }
+
+/** Unterziel der Galaxie, das ein Imperium hervorhebt (Phase 106, z. B. aus der Ranglisten-Karte). */
+export const empireSub = (targetId: EmpireId) => `empire-${targetId}`;
+
+/** Ziel aus dem Unterziel `empire-<Ziel>` (sonst null). */
+export function parseEmpireSub(sub: string | undefined): EmpireId | null {
+  const match = sub === undefined ? null : /^empire-([A-Za-z0-9_-]{1,64})$/.exec(sub);
+  return match ? match[1]! : null;
+}

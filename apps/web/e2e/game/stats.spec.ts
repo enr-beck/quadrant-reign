@@ -52,9 +52,10 @@ test('Rangliste: Treemap mit Kachel je Imperium, eigenes umrandet, Tooltip und L
   await startGame(page);
   await openTab(page, 'Rangliste');
   const map = page.locator('.empire-treemap');
-  const tiles = map.locator('g.tile');
+  // Eigene Kachel ist eine Gruppe, fremde sind seit Phase 106 Links in die Galaxie
+  const tiles = map.locator('.tile');
   await expect(tiles).toHaveCount(4);
-  await expect(map.getByRole('img')).toHaveAttribute('aria-label', /^Größe der 4 Imperien nach Punkten: .+ hat den größten Anteil mit [\d,]+\s%, dein Anteil beträgt [\d,]+\s%$/);
+  await expect(map.getByRole('group')).toHaveAttribute('aria-label', /^Größe der 4 Imperien nach Punkten: .+ hat den größten Anteil mit [\d,]+\s%, dein Anteil beträgt [\d,]+\s%$/);
 
   // Flächen absteigend wie die Tabelle; Kachelfarbe = Fraktionsfarbe
   const areas = await tiles.locator('rect.fill').evaluateAll((rects) =>
@@ -81,6 +82,36 @@ test('Rangliste: Treemap mit Kachel je Imperium, eigenes umrandet, Tooltip und L
   const legend = map.getByRole('list', { name: 'Rassen' }).locator('li');
   expect(await legend.count()).toBeGreaterThan(0);
   await expect(legend.filter({ hasText: 'Drakoniden' }).locator('.swatch')).toHaveCSS('background-color', 'rgb(255, 143, 90)');
+});
+
+test('Rangliste: Klick auf eine fremde Kachel öffnet das Imperium in der Galaxie', async ({ page }) => {
+  await startGame(page);
+  await openTab(page, 'Rangliste');
+  const map = page.locator('.empire-treemap');
+  // Eigene Kachel ist kein Link, die drei KI-Gegner schon
+  await expect(map.locator('g.tile.own')).toHaveCount(1);
+  const links = map.getByRole('link', { name: /in der Galaxie öffnen$/ });
+  await expect(links).toHaveCount(3);
+  const first = links.first();
+  const id = await first.getAttribute('data-empire');
+  const name = (await first.getAttribute('aria-label'))!.replace(/^\d+\. Platz: (.+) – in der Galaxie öffnen$/, '$1');
+  await first.locator('rect.fill').hover();
+  await expect(map.locator('.chart-tooltip')).toContainText('Klicken: in der Galaxie öffnen');
+  await first.locator('rect.fill').click();
+  await expect(page).toHaveURL(new RegExp(`#galaxy/empire-${id}$`));
+  const row = page.locator(`tr[data-empire="${id}"]`);
+  await expect(row).toHaveClass(/highlight/);
+  await expect(row).toContainText(name);
+  await expect(row).toBeInViewport();
+  await expect(page.locator('tr.highlight')).toHaveCount(1);
+
+  // Tastatur: Enter auf einer Kachel öffnet sofort
+  await openTab(page, 'Rangliste');
+  const second = await links.nth(1).getAttribute('data-empire');
+  await links.nth(1).focus();
+  await expect(map.locator('.chart-tooltip')).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(new RegExp(`#galaxy/empire-${second}$`));
 });
 
 test('Rangliste: alle Imperien nach Punkten, eigenes hervorgehoben', async ({ page }) => {
