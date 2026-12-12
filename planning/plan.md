@@ -169,7 +169,8 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 | 91 | Allianzen (gründen, einladen, verlassen, gegenseitig nicht angreifbar, Allianz-Kanal) ✅ (umgesetzt 2026-12-12, Version 0.85.0) | [phase-91-alliances.md](phase-91-alliances.md) |
 | 92 | Spezialschiffe, Teil 1 (Forschung Sonderprojekte, Rahmen, Schattenkurier, Tiefenbohrschiff, Leitstern, Sprungkorvette, Nestschiff) ✅ (abgeschlossen 2026-12-12, Version 0.86.0) | [phase-92-special-ships.md](phase-92-special-ships.md) |
 | 93 | Spezialschiffe, Teil 2 (Bergungsträger, Hortplünderer, Assimilator, Glutbomber, Abfangnetz; Rassen-Sperre fällt) ✅ (abgeschlossen 2026-12-12, Version 0.87.0) | [phase-93-special-ships-part-2.md](phase-93-special-ships-part-2.md) |
-| 94 | Große Ansichten aufteilen (Berichte, Admin, Chat, Kampfrechner in Teilkomponenten; Wartung ohne Verhaltensänderung) ✅ (abgeschlossen 2026-12-12, Version 0.87.1) | [phase-94-split-views.md](phase-94-split-views.md) |
+| 94 | Große Ansichten aufteilen (Berichte, Admin, Chat, Kampfrechner in Teilkomponenten; Wartung ohne Verhaltensänderung) ✅ (abgeschlossen 2026-12-12, Version 0.88.0, vorbereitet als 0.87.1) | [phase-94-split-views.md](phase-94-split-views.md) |
+| 95 | Flaky Admin-Mobiltest und schnellere Unit-Tests (Wartung, nur Tests) ✅ (abgeschlossen 2026-12-12, Version 0.88.0, vorbereitet als 0.87.1) | [phase-95-test-stability.md](phase-95-test-stability.md) |
 | 96 | Sicherungen gepackt ablegen (gzip je Datei, alte ungepackte Sets weiter lesbar) ✅ (umgesetzt 2026-12-12, Version 0.88.0) | [phase-96-compressed-backups.md](phase-96-compressed-backups.md) |
 
 Laufende bzw. neue Phasen: Zeile in dieser Tabelle ergänzen (Status in der Phasen-Datei pflegen).
