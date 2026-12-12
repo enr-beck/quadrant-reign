@@ -20,7 +20,7 @@ Vier Dateien sind so groß, dass Claude sie selbst mit `grep` + `offset` nur mü
 - [x] 1. `constants.ts` in Teildateien aufteilen (+ Exportvergleich, balance-change-Skill, CLAUDE.md)
 - [x] 2. `e2e/game.spec.ts` nach Ansichten aufteilen, gemeinsame Helfer auslagern (+ `--list`-Vergleich)
 - [x] 3. `e2e/mobile.spec.ts` aufteilen, WIDTHS-Filter und Parallelität in `playwright.config.ts` anpassen (+ `--list`-Vergleich)
-- [ ] 4. `apps/server/test/server.test.ts` nach Themen aufteilen (+ Testanzahl)
+- [x] 4. `apps/server/test/server.test.ts` nach Themen aufteilen (+ Testanzahl)
 - [ ] CLAUDE.md („Token sparen“, „Smartphone mitprüfen“) und Skills verify, new-view, balance-change, new-phase umstellen
 - [ ] CHANGELOG und Neuigkeiten in 0.88.0 ergänzen (`/release`)
 - [ ] Volle Prüfung: Typecheck, `npm test`, Web-Build, E2E auf GitHub
@@ -30,6 +30,7 @@ Vier Dateien sind so groß, dass Claude sie selbst mit `grep` + `offset` nur mü
 - 2026-12-12: Schritt 1 fertig: `constants.ts` per Skript nach Zeilenbereichen in 13 Teildateien unter `constants/` aufgeteilt (general, races, buildings, ships, research, ids, combat-spy, missions, market, rules, ai, ai-profiles, limits); `constants.ts` nur noch `export *`. Gegenprobe: Exportliste (205 Namen) und SHA-1 aller Werte vorher/nachher identisch. Typecheck ✅, game-core 873/873 ✅. CLAUDE.md und Skills balance-change, verify, new-phase, architecture-check angepasst.
 - 2026-12-12: Schritt 2 fertig: `e2e/game.spec.ts` (66 Tests) per Skript in `e2e/game/` aufgeteilt: start, buildings, research, missions, shipyard, app, market, stats, espionage, combat (je `mode: parallel` wie vorher) + `helpers.ts`. playwright.config/e2e.yml unverändert (testDir `./e2e` rekursiv, chromium ignoriert nur `mobile.spec.ts`, Sharding nach Tests). Gegenprobe `--list`: chromium 126, mobile 95, iphone 95, Titel identisch. Typecheck ✅ (auch `--noUnusedLocals` für e2e/game), `e2e/game/` chromium lokal 66/66 ✅.
 - 2026-12-12: Schritt 3 fertig: `e2e/mobile.spec.ts` (47 Tests je Breite + Spielablauf) in `e2e/mobile/` aufgeteilt: start-nav, build, galaxy, reports, online, admin + `helpers.ts` (WIDTHS, Layoutprüfung, Screenshots, neu `forEachWidth()` mit der bisherigen Schleife aus describe/use/skip). `playwright.config.ts`: `testMatch`/`testIgnore` auf den Ordner `e2e/mobile/` umgestellt, grepInvert der Breiten unverändert; jede Datei behält `mode: parallel`, die Admin-Tests bleiben zusammen in `mobile/admin.spec.ts` (Port 8789 wie bisher parallel geteilt). Gegenprobe: `--list` chromium 126, mobile 95, iphone 95, Titel identisch; Code der Tests zeilenweise (ohne Einrückung) identisch. Lokal `mobile` 95/95 ✅ (iphone nur auf GitHub).
+- 2026-12-12: Schritt 4 fertig: `apps/server/test/server.test.ts` (64 Tests) in `test/server/` aufgeteilt: connection (Verbindung + Schutzmaßnahmen), chat, accounts (Konten + Kontoverwaltung), feedback-reports, admin (Admin, Details, Angriffsprotokoll, Server-Einstellungen), seasons (Admin-Seasons, Season-Ende) + `helpers.ts` (Client, start/connect, `closeAll` statt globalem afterEach, `resetSaves`/`stopServer`, weil importierte Variablen nicht zuweisbar sind; Zertifikat-Pfad `../fixtures`). Gegenprobe `vitest list`: 64 Titel identisch; Typecheck ✅ (auch `--noUnusedLocals`), `vitest run test/server` 64/64 ✅.
 
 ## Offene Punkte
 - (keine)
