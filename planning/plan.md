@@ -190,6 +190,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 | 112 | Passwort-Reset in der Admin-Ansicht (trennt Verbindungen), Konto ohne Imperium löschen ✅ (umgesetzt 2026-12-12, Version 0.89.0) | [phase-112-account-tools.md](phase-112-account-tools.md) |
 | 113 | Limit für before-restore-Sicherungen ✅ (umgesetzt 2026-12-12, Version 0.89.0) | [phase-113-restore-backup-limit.md](phase-113-restore-backup-limit.md) |
 | 114 | KI-Einbruch nach Nexium-Synthese: Raffinerien nach Bedarf statt festem Anteil ✅ (umgesetzt 2026-12-12, Version 0.89.0) | [phase-114-nexium-ai-collapse.md](phase-114-nexium-ai-collapse.md) |
+| 115 | Grenzen der schwachen Spezialschiffe anheben (Bergungsträger, Assimilator, Glutbomber, Abfangnetz), `simulate --special` ✅ (umgesetzt 2026-12-13, Version 0.89.0) | [phase-115-special-ship-caps.md](phase-115-special-ship-caps.md) |
 
 Laufende bzw. neue Phasen: Zeile in dieser Tabelle ergänzen (Status in der Phasen-Datei pflegen).
 

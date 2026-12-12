@@ -95,7 +95,7 @@ The tables show the values with the race bonus, and the base value in brackets w
 
 **Bonuses:** −15% quadrant cost, +15% ship capacity, −5 ticks build time of facilities and quadrants, +15% recycling of destroyed ships
 
-**Special ship:** Salvage Carrier: After a won battle each carrier brings back up to 5 of your destroyed combat ships, at most 15% of the losses (in an attack with the returning fleet, at home immediately)
+**Special ship:** Salvage Carrier: After a won battle each carrier brings back up to 5 of your destroyed combat ships, at most 30% of the losses (in an attack with the returning fleet, at home immediately)
 
 <table class="data race-ships">
 <thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Nexium</th><th class="num">Build time</th></tr></thead>
@@ -158,7 +158,7 @@ The tables show the values with the race bonus, and the base value in brackets w
 
 **Bonuses:** −10% quadrant cost, +70% ship capacity, −15% combat ship cost, −15% facility cost, Ship brood: free ships every tick, 3% of your quadrants, split by the share of your ship types
 
-**Special ship:** Assimilator: After a won battle, 2.5% of the destroyed enemy ships per Assimilator become your own ships (Blast Drone), at most 5%, up to the free capacity
+**Special ship:** Assimilator: After a won battle, 2.5% of the destroyed enemy ships per Assimilator become your own ships (Blast Drone), at most 20%, up to the free capacity
 
 <table class="data race-ships">
 <thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Nexium</th><th class="num">Build time</th></tr></thead>
@@ -261,7 +261,7 @@ The tables show the values with the race bonus, and the base value in brackets w
 
 **Bonuses:** +10% ship capacity, −5 ticks flight time, +30% enemy combat losses, −25% nexium yield of refineries (drawback)
 
-**Special ship:** Cinder Bomber: A won attack also destroys 2 facilities per bomber, at most 6 per battle; no effect on targets below 50% of your points
+**Special ship:** Cinder Bomber: A won attack also destroys 2 facilities per bomber, at most 20 per battle; no effect on targets below 50% of your points
 
 <table class="data race-ships">
 <thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Nexium</th><th class="num">Build time</th></tr></thead>
@@ -282,7 +282,7 @@ The tables show the values with the race bonus, and the base value in brackets w
 
 **Bonuses:** −8 ticks flight time, +50% losses of enemy spies, 50% of the target's saved spy actions destroyed by a won attack, 80% cloaked attacks: attacker unknown, no own losses on a victory
 
-**Special ship:** Interceptor Net: Each net at home gives a 3% chance to intercept an enemy spy mission before it is carried out, at most 20%
+**Special ship:** Interceptor Net: Each net at home gives a 3% chance to intercept an enemy spy mission before it is carried out, at most 30%
 
 <table class="data race-ships">
 <thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Nexium</th><th class="num">Build time</th></tr></thead>

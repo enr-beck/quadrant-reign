@@ -95,7 +95,7 @@ Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn e
 
 **Boni:** −15 % Quadranten-Kosten, +15 % Schiffskapazität, −5 Ticks Bauzeit Einrichtungen und Quadranten, +15 % Recycling zerstörter Schiffe
 
-**Spezialschiff:** Bergungsträger: Nach einem gewonnenen Kampf holt jeder Träger bis zu 5 zerstörte eigene Kampfschiffe zurück, höchstens 15 % der Verluste (im Angriff mit der Rückflotte, daheim sofort)
+**Spezialschiff:** Bergungsträger: Nach einem gewonnenen Kampf holt jeder Träger bis zu 5 zerstörte eigene Kampfschiffe zurück, höchstens 30 % der Verluste (im Angriff mit der Rückflotte, daheim sofort)
 
 <table class="data race-ships">
 <thead><tr><th>Schiff</th><th>Art</th><th class="num">Angriff</th><th class="num">Verteidigung</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Nexium</th><th class="num">Bauzeit</th></tr></thead>
@@ -158,7 +158,7 @@ Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn e
 
 **Boni:** −10 % Quadranten-Kosten, +70 % Schiffskapazität, −15 % Kampfschiff-Kosten, −15 % Einrichtungskosten, Schiffsbrut: jeden Tick kostenlose Schiffe, Anzahl 3 % deiner Quadranten, verteilt nach dem Anteil deiner Schiffstypen
 
-**Spezialschiff:** Assimilator: Nach einem gewonnenen Kampf werden je Assimilator 2,5 % der zerstörten Gegnerschiffe zu eigenen Schiffen (Sprengdrohne), höchstens 5 %, bis zur freien Kapazität
+**Spezialschiff:** Assimilator: Nach einem gewonnenen Kampf werden je Assimilator 2,5 % der zerstörten Gegnerschiffe zu eigenen Schiffen (Sprengdrohne), höchstens 20 %, bis zur freien Kapazität
 
 <table class="data race-ships">
 <thead><tr><th>Schiff</th><th>Art</th><th class="num">Angriff</th><th class="num">Verteidigung</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Nexium</th><th class="num">Bauzeit</th></tr></thead>
@@ -261,7 +261,7 @@ Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn e
 
 **Boni:** +10 % Schiffskapazität, −5 Ticks Flugzeit, +30 % gegnerische Kampfverluste, −25 % Nexium-Ertrag der Raffinerien (Nachteil)
 
-**Spezialschiff:** Glutbomber: Ein gewonnener Angriff zerstört zusätzlich 2 Einrichtungen je Bomber, höchstens 6 je Kampf; wirkt nicht gegen Ziele unter 50 % deiner Punkte
+**Spezialschiff:** Glutbomber: Ein gewonnener Angriff zerstört zusätzlich 2 Einrichtungen je Bomber, höchstens 20 je Kampf; wirkt nicht gegen Ziele unter 50 % deiner Punkte
 
 <table class="data race-ships">
 <thead><tr><th>Schiff</th><th>Art</th><th class="num">Angriff</th><th class="num">Verteidigung</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Nexium</th><th class="num">Bauzeit</th></tr></thead>
@@ -282,7 +282,7 @@ Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn e
 
 **Boni:** −8 Ticks Flugzeit, +50 % Verluste fremder Spione, 50 % vernichtete Spionageaktionen des Ziels bei gewonnenem Angriff, 80 % getarnte Angriffe: Angreifer unbekannt, bei Sieg ohne eigene Verluste
 
-**Spezialschiff:** Abfangnetz: Je Netz im Heimatsektor 3 % Chance, eine feindliche Spionagemission vor der Ausführung abzufangen, höchstens 20 %
+**Spezialschiff:** Abfangnetz: Je Netz im Heimatsektor 3 % Chance, eine feindliche Spionagemission vor der Ausführung abzufangen, höchstens 30 %
 
 <table class="data race-ships">
 <thead><tr><th>Schiff</th><th>Art</th><th class="num">Angriff</th><th class="num">Verteidigung</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Nexium</th><th class="num">Bauzeit</th></tr></thead>

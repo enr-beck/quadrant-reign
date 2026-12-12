@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { NEWBIE_PROTECTION_TICKS } from '@quadrant-reign/game-core';
+import { AI_PROFILES, NEWBIE_PROTECTION_TICKS, RACE_IDS, SHIPS } from '@quadrant-reign/game-core';
 import { DEFAULT_SIMULATION, parseSimulationArgs, runSimulateCommand, runSimulation, simulationJobs } from '../src/simulateCli';
 
 describe('Simulation der KI-Aggressivität', () => {
@@ -52,6 +52,23 @@ describe('Simulation der KI-Aggressivität', () => {
     expect(out.join('\n')).not.toContain('Raub-Auswertung');
     expect(runSimulateCommand(['--seeds', '0'], (l) => out.push(l), (l) => err.push(l))).toBe(2);
     expect(err[0]).toMatch(/Aufruf/);
+  });
+
+  it('vergleicht auf Wunsch wirksame und wirkungslose Spezialschiffe und stellt Profile und Schiffe wieder her (Phase 115)', () => {
+    const profiles = structuredClone(AI_PROFILES);
+    const ships = structuredClone(SHIPS);
+    expect(parseSimulationArgs(['--special', '1'])).toMatchObject({ special: 1 });
+    const out: string[] = [];
+    expect(runSimulateCommand(['--ticks', '300', '--seeds', '1', '--ai', '10', '--players', '0', '--special', '1'], (l) => out.push(l), () => {})).toBe(0);
+    const header = out.findIndex((l) => l.startsWith('Spezialschiffe'));
+    expect(header).toBeGreaterThan(0);
+    // je Rasse eine Zeile im Vergleich und eine in der Wirkung
+    for (const race of RACE_IDS) expect(out.slice(header).filter((l) => l.startsWith(`  ${race} `))).toHaveLength(2);
+    expect(out.slice(header).some((l) => l.includes('Wirkung'))).toBe(true);
+    expect(AI_PROFILES).toEqual(profiles);
+    expect(SHIPS).toEqual(ships);
+    // ohne Option keine Vergleichsausgabe und keine Summen
+    expect(runSimulation(1, { ...DEFAULT_SIMULATION, ticks: 5, ai: 2, players: 0 }).special).toBeUndefined();
   });
 
   it('wertet auf Wunsch Vorrat und Raubbeute je Zielgruppe aus (Phase 68)', () => {

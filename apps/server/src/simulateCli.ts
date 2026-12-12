@@ -14,6 +14,10 @@
  *   npm run simulate -- --jobs 4            Seeds parallel in so vielen Worker-Threads (Standard 0 = automatisch:
  *                                           je Seed einer, höchstens Prozessorkerne − 1; 1 = nacheinander). Ergebnisse
  *                                           sind unabhängig davon gleich.
+ *   npm run simulate -- --special 1         zusätzlich Spezialschiff-Vergleich (Phase 115, simulateSpecial.ts): jeder Seed
+ *                                           zweimal, mit wirksamen und mit wirkungslosen Fähigkeiten bei gleichen Kosten,
+ *                                           Sonderprojekte für alle Rassen früh erzwungen; Quadranten je Rasse, Spezial-
+ *                                           schiffe je Angriff und Wirkung je Fähigkeit (lohnt erst mit --ticks 1500)
  */
 import { availableParallelism } from 'node:os';
 import { pathToFileURL } from 'node:url';
@@ -54,6 +58,7 @@ import {
   type HostileAction,
   type HostileKind,
 } from '@quadrant-reign/game-core';
+import { collectSpecialEvent, collectSpecialFinal, collectSpecialTick, formatSpecial, withSpecialSetup, type SpecialStats, type SpecialVariant } from './simulateSpecial';
 
 export interface SimulationOptions {
   ticks: number;
@@ -69,9 +74,11 @@ export interface SimulationOptions {
   diagnose: number;
   /** Worker-Threads für die Seeds (0 = automatisch, 1 = nacheinander); nur auf der Kommandozeile */
   jobs: number;
+  /** Spezialschiff-Vergleich (Phase 115): 1 = an, 0 = aus */
+  special: number;
 }
 
-export const DEFAULT_SIMULATION: SimulationOptions = { ticks: 600, seeds: 5, ai: 20, players: 2, bucket: 100, theft: 0, diagnose: 0, jobs: 0 };
+export const DEFAULT_SIMULATION: SimulationOptions = { ticks: 600, seeds: 5, ai: 20, players: 2, bucket: 100, theft: 0, diagnose: 0, jobs: 0, special: 0 };
 
 type Group = 'KI' | 'passiv' | 'aktiv';
 const GROUPS: readonly Group[] = ['KI', 'passiv', 'aktiv'];
@@ -110,6 +117,8 @@ interface RunResult {
   decay: Record<Group, { events: number; ships: number }>;
   /** Abriss und Schiffstausch (Phase 79): abgerissene Gebäude, entlassene Schiffe */
   rebuild: Record<Group, { demolished: number; dismissed: number }>;
+  /** Spezialschiff-Vergleich (Phase 115): Summen je KI-Rasse, nur mit --special */
+  special?: SpecialStats;
 }
 
 /**
@@ -128,7 +137,15 @@ function peacefulTurn(state: GameState, id: EmpireId): GameState {
   return aiAnnex(s, id, profile);
 }
 
-export function runSimulation(seed: number, options: SimulationOptions): RunResult {
+/**
+ * Eine Partie. Mit --special läuft sie mit früh erzwungenen Sonderprojekten und, bei `variant` „neutral“, mit
+ * wirkungslosen Fähigkeiten der Spezialschiffe (withSpecialSetup).
+ */
+export function runSimulation(seed: number, options: SimulationOptions, variant: SpecialVariant = 'real'): RunResult {
+  return options.special > 0 ? withSpecialSetup(variant, () => simulate(seed, options)) : simulate(seed, options);
+}
+
+function simulate(seed: number, options: SimulationOptions): RunResult {
   const players: { name: string; race: (typeof RACE_IDS)[number]; isAI: boolean; group: Group }[] = [];
   for (let i = 0; i < options.ai; i++) players.push({ name: `KI ${i + 1}`, race: RACE_IDS[i % RACE_IDS.length]!, isAI: true, group: 'KI' });
   for (const group of ['passiv', 'aktiv'] as const) {
@@ -153,11 +170,14 @@ export function runSimulation(seed: number, options: SimulationOptions): RunResu
     aktiv: { demolished: 0, dismissed: 0 },
   };
   let lastEventId = 0;
+  const special: SpecialStats | undefined = options.special > 0 ? {} : undefined;
+  const isAi = (id: EmpireId) => groupOf[id] === 'KI';
   const collect = () => {
     const fresh = getHostileActions(s, lastEventId);
     actions.push(...fresh);
     for (const e of s.events) {
       if (e.id <= lastEventId) continue;
+      if (special && isAi(e.empireId)) collectSpecialEvent(special, s, e, raceOf[e.empireId]!);
       if (e.type === 'BUILDINGS_DEMOLISHED') rebuild[groupOf[e.empireId]!].demolished += e.count;
       if (e.type === 'SHIPS_DISMISSED') rebuild[groupOf[e.empireId]!].dismissed += e.count;
       if (e.type !== 'SHIPS_DECAYED') continue;
@@ -175,10 +195,12 @@ export function runSimulation(seed: number, options: SimulationOptions): RunResu
     s = runAiTurns(s);
     for (const id of ids) if (groupOf[id] === 'aktiv') s = peacefulTurn(s, id);
     collect();
+    if (special) collectSpecialTick(special, s, isAi);
     s = advanceTick(s);
     collect();
   }
-  return { actions, theft, diagnose, groupOf, raceOf, final: s, decay, rebuild };
+  if (special) collectSpecialFinal(special, s, isAi);
+  return { actions, theft, diagnose, groupOf, raceOf, final: s, decay, rebuild, ...(special ? { special } : {}) };
 }
 
 /** Wert von Credits, Titanium und Nexium in Credits zum aktuellen Durchschnittspreis der Märkte. */
@@ -396,7 +418,7 @@ export function formatSimulation(runs: readonly RunResult[], options: Simulation
   return out;
 }
 
-const USAGE = 'Aufruf: npm run simulate [-- --ticks N --seeds N --ai N --players N --bucket N --theft N --diagnose N --jobs N]';
+const USAGE = 'Aufruf: npm run simulate [-- --ticks N --seeds N --ai N --players N --bucket N --theft N --diagnose N --jobs N --special 1]';
 
 export function parseSimulationArgs(args: readonly string[]): SimulationOptions | null {
   const options = { ...DEFAULT_SIMULATION };
@@ -417,8 +439,12 @@ export function runSimulateCommand(args: readonly string[], out: (line: string) 
     return 2;
   }
   const runs: RunResult[] = [];
-  for (let seed = 1; seed <= options.seeds; seed++) runs.push(runSimulation(seed, options));
-  for (const line of formatSimulation(runs, options)) out(line);
+  const neutral: RunResult[] = [];
+  for (let seed = 1; seed <= options.seeds; seed++) {
+    runs.push(runSimulation(seed, options));
+    if (options.special > 0) neutral.push(runSimulation(seed, options, 'neutral'));
+  }
+  for (const line of formatAll(runs, neutral, options)) out(line);
   return 0;
 }
 
@@ -431,12 +457,20 @@ export function simulationJobs(options: SimulationOptions, cores: number = avail
 interface WorkerTask {
   simulateSeed: number;
   options: SimulationOptions;
+  variant: SpecialVariant;
+}
+
+/** Normale Auswertung (wirksame Läufe), mit --special zusätzlich der Vergleich. */
+function formatAll(runs: readonly RunResult[], neutral: readonly RunResult[], options: SimulationOptions): string[] {
+  const lines = formatSimulation(runs, options);
+  if (options.special <= 0) return lines;
+  return [...lines, ...formatSpecial(runs.map((r) => r.special ?? {}), neutral.map((r) => r.special ?? {}))];
 }
 
 /** Rechnet einen Seed in einem Worker-Thread (dieselbe Datei, siehe unten). */
-function runSimulationInWorker(seed: number, options: SimulationOptions): Promise<RunResult> {
+function runSimulationInWorker(seed: number, options: SimulationOptions, variant: SpecialVariant = 'real'): Promise<RunResult> {
   return new Promise((done, fail) => {
-    const task: WorkerTask = { simulateSeed: seed, options };
+    const task: WorkerTask = { simulateSeed: seed, options, variant };
     const worker = new Worker(new URL(import.meta.url), { workerData: task });
     worker.once('message', (result: RunResult) => done(result));
     worker.once('error', fail);
@@ -460,21 +494,29 @@ export async function runSimulateCommandParallel(
   const jobs = simulationJobs(options);
   if (jobs <= 1) return runSimulateCommand(args, out, err);
   const runs: RunResult[] = new Array<RunResult>(options.seeds);
-  let next = 1;
+  const neutral: RunResult[] = new Array<RunResult>(options.special > 0 ? options.seeds : 0);
+  // je Seed eine Aufgabe, mit --special zusätzlich die neutrale Variante
+  const tasks: { seed: number; variant: SpecialVariant }[] = [];
+  for (let seed = 1; seed <= options.seeds; seed++) {
+    tasks.push({ seed, variant: 'real' });
+    if (options.special > 0) tasks.push({ seed, variant: 'neutral' });
+  }
+  let next = 0;
   const lane = async () => {
-    while (next <= options.seeds) {
-      const seed = next++;
-      runs[seed - 1] = await runSimulationInWorker(seed, options);
+    while (next < tasks.length) {
+      const { seed, variant } = tasks[next++]!;
+      const result = await runSimulationInWorker(seed, options, variant);
+      (variant === 'real' ? runs : neutral)[seed - 1] = result;
     }
   };
-  await Promise.all(Array.from({ length: jobs }, lane));
-  for (const line of formatSimulation(runs, options)) out(line);
+  await Promise.all(Array.from({ length: simulationJobs({ ...options, seeds: tasks.length }) }, lane));
+  for (const line of formatAll(runs, neutral, options)) out(line);
   return 0;
 }
 
 const task = workerData as WorkerTask | undefined;
 if (!isMainThread && parentPort && task?.simulateSeed) {
-  parentPort.postMessage(runSimulation(task.simulateSeed, task.options));
+  parentPort.postMessage(runSimulation(task.simulateSeed, task.options, task.variant));
 } else if (isMainThread && process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   runSimulateCommandParallel(process.argv.slice(2), (l) => console.log(l), (l) => console.error(l)).then(
     (code) => {

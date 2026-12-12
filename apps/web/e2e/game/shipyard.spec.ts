@@ -202,7 +202,7 @@ test('Werft: auch Terraner haben seit Phase 93 ihr Spezialschiff', async ({ page
   await openTab(page, 'Werft & Flotte');
   const panel = page.getByTestId('special-ship');
   await expect(panel.getByRole('row').filter({ hasText: 'Bergungsträger' })).toBeVisible();
-  await expect(panel).toContainText('höchstens 15 % der Verluste');
+  await expect(panel).toContainText('höchstens 30 % der Verluste');
   await expect(page.getByTestId('special-ship-locked')).toBeVisible();
 });
 

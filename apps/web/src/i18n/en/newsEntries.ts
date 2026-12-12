@@ -17,6 +17,7 @@ export const newsEntries: NewsEntries = {
       changed('How many ships underground hangars saved is now only in the defender\'s report; the attacker does not learn it.'),
       changed('If the game master resets your password, you are signed out on all devices at once.'),
       changed('After a season has ended, the ranking is called "Final season ranking".'),
+      changed('Four special ships are stronger: the salvage carrier recovers up to 30 % of your own losses (was 15 %), the assimilator up to 20 % of the destroyed enemy ships (was 5 %), the cinder bomber burns down up to 20 facilities per battle (was 6), and the interceptor net catches up to 30 % of spy missions (was 20 %).'),
       changed('You can now add the salvage carrier to your fleet in the combat calculator.'),
       changed('Whatever a report did not reveal (ships or research) is marked as unknown in the combat calculator; the defense is then a lower bound.'),
       fixed('Pasted text of a basic report with "not revealed" was read as "no ships" in the combat calculator.'),

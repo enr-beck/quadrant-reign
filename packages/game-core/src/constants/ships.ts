@@ -42,22 +42,22 @@ export const JUMP_CORVETTE_SHIPS_PER_CORVETTE = 250;
 /** Nestschiff: alle so viele Ticks je Nestschiff im Heimatsektor so viele Panzerlinge. */
 export const NEST_SHIP_INTERVAL_TICKS = 10;
 export const NEST_SHIP_BROOD = 1;
-/** Bergungsträger (Phase 93): nach einem Sieg je Träger bis zu so viele zerstörte eigene Kampfschiffe zurück, höchstens dieser Anteil der Verluste. */
+/** Bergungsträger (Phase 93, Grenze Phase 115): nach einem Sieg je Träger bis zu so viele zerstörte eigene Kampfschiffe zurück, höchstens dieser Anteil der Verluste. */
 export const SALVAGE_CARRIER_SHIPS_PER_CARRIER = 5;
-export const SALVAGE_CARRIER_MAX_SHARE = 0.15;
+export const SALVAGE_CARRIER_MAX_SHARE = 0.3;
 /** Hortplünderer: Anteil der ungeschützten Vorräte, den ein gewonnener Angriff raubt; Laderaum je Schiff in Credit-Wert (Titanium zum Marktgrundpreis), Nexium ohne Grenze. */
 export const HOARD_RAIDER_SHARE = 0.15;
 export const HOARD_RAIDER_CARGO_PER_SHIP = 10_000;
-/** Assimilator: je Schiff dieser Anteil der zerstörten Gegnerschiffe wird zu eigenen Sprengdrohnen, höchstens MAX_SHARE, bis zur freien Kapazität. */
+/** Assimilator (Grenze Phase 115): je Schiff dieser Anteil der zerstörten Gegnerschiffe wird zu eigenen Sprengdrohnen, höchstens MAX_SHARE, bis zur freien Kapazität. */
 export const ASSIMILATOR_SHARE_PER_SHIP = 0.025;
-export const ASSIMILATOR_MAX_SHARE = 0.05;
-/** Glutbomber: zerstört nach gewonnenem Angriff Einrichtungen; nicht gegen Ziele unter diesem Anteil der eigenen Punkte. */
+export const ASSIMILATOR_MAX_SHARE = 0.2;
+/** Glutbomber (Grenze Phase 115): zerstört nach gewonnenem Angriff Einrichtungen; nicht gegen Ziele unter diesem Anteil der eigenen Punkte. */
 export const EMBER_BOMBER_BUILDINGS_PER_SHIP = 2;
-export const EMBER_BOMBER_MAX_PER_BATTLE = 6;
+export const EMBER_BOMBER_MAX_PER_BATTLE = 20;
 export const EMBER_BOMBER_MIN_SCORE_RATIO = 0.5;
-/** Abfangnetz: je Netz im Heimatsektor diese Chance, eine feindliche Spionagemission abzufangen, höchstens MAX. */
+/** Abfangnetz (Grenze Phase 115): je Netz im Heimatsektor diese Chance, eine feindliche Spionagemission abzufangen, höchstens MAX. */
 export const INTERCEPTOR_NET_CHANCE_PER_NET = 0.03;
-export const INTERCEPTOR_NET_MAX_CHANCE = 0.2;
+export const INTERCEPTOR_NET_MAX_CHANCE = 0.3;
 
 function special(id: ShipTypeId, race: RaceId, kind: ShipDef['kind'], stats: Pick<ShipDef, 'attack' | 'defense' | 'spyAttack' | 'spyDefense'>, ability: ShipAbility): ShipDef {
   return {

@@ -53,15 +53,15 @@ describe('Spezialschiffe Teil 2 (Phase 93): Definitionen', () => {
 });
 
 describe('Bergungsträger', () => {
-  it('je Träger bis zu 5 Schiffe, höchstens 15 % der Verluste, ohne Spezialschiffe', () => {
+  it('je Träger bis zu 5 Schiffe, höchstens SALVAGE_CARRIER_MAX_SHARE der Verluste, ohne Spezialschiffe', () => {
     expect(getRecoveredShips({ terranSalvageCarrier: 2 }, { terranPatrolFighter: 100, terranSalvageCarrier: 1 })).toEqual({
       terranPatrolFighter: 2 * SALVAGE_CARRIER_SHIPS_PER_CARRIER,
     });
-    expect(getRecoveredShips({ terranSalvageCarrier: 1 }, { terranPatrolFighter: 20 })).toEqual({ terranPatrolFighter: 3 });
+    expect(getRecoveredShips({ terranSalvageCarrier: 1 }, { terranPatrolFighter: 10 })).toEqual({ terranPatrolFighter: 3 });
     expect(getRecoveredShips({}, { terranPatrolFighter: 100 })).toEqual({});
     // anteilig auf die Typen verteilt
     const mixed = getRecoveredShips({ terranSalvageCarrier: 4 }, { terranPatrolFighter: 60, terranLineCruiser: 40 });
-    expect(mixed).toEqual({ terranPatrolFighter: 9, terranLineCruiser: 6 });
+    expect(mixed).toEqual({ terranPatrolFighter: 12, terranLineCruiser: 8 });
   });
 
   it('gewonnener Angriff: zurückgeholte Schiffe fliegen mit der Rückflotte heim', () => {
@@ -122,10 +122,11 @@ describe('Hortplünderer', () => {
 });
 
 describe('Assimilator', () => {
-  it('2,5 % je Schiff, höchstens 5 %, bis zur freien Kapazität', () => {
+  it('2,5 % je Schiff, höchstens ASSIMILATOR_MAX_SHARE, bis zur freien Kapazität', () => {
     const losses: ShipCounts = { terranPatrolFighter: 400, terranSalvageCarrier: 1 };
     expect(getAssimilatedShips({ collectiveAssimilator: 1 }, losses, 1_000)).toEqual({ collectiveBlastDrone: 10 });
-    expect(getAssimilatedShips({ collectiveAssimilator: 3 }, losses, 1_000)).toEqual({ collectiveBlastDrone: 400 * ASSIMILATOR_MAX_SHARE });
+    expect(getAssimilatedShips({ collectiveAssimilator: 3 }, losses, 1_000)).toEqual({ collectiveBlastDrone: 30 });
+    expect(getAssimilatedShips({ collectiveAssimilator: 20 }, losses, 1_000)).toEqual({ collectiveBlastDrone: 400 * ASSIMILATOR_MAX_SHARE });
     expect(getAssimilatedShips({ collectiveAssimilator: 3 }, losses, 5)).toEqual({ collectiveBlastDrone: 5 });
     expect(getAssimilatedShips({ collectiveAssimilator: 3 }, losses, 0)).toEqual({});
   });
@@ -141,9 +142,10 @@ describe('Assimilator', () => {
 });
 
 describe('Glutbomber', () => {
-  it('2 Einrichtungen je Bomber, höchstens 6, nicht gegen viel kleinere Ziele', () => {
+  it('2 Einrichtungen je Bomber, höchstens EMBER_BOMBER_MAX_PER_BATTLE, nicht gegen viel kleinere Ziele', () => {
     expect(getScorchCount({ pyrarchEmberBomber: 2 }, 1_000, 1_000)).toBe(4);
-    expect(getScorchCount({ pyrarchEmberBomber: 5 }, 1_000, 1_000)).toBe(EMBER_BOMBER_MAX_PER_BATTLE);
+    expect(getScorchCount({ pyrarchEmberBomber: 5 }, 1_000, 1_000)).toBe(10);
+    expect(getScorchCount({ pyrarchEmberBomber: 50 }, 1_000, 1_000)).toBe(EMBER_BOMBER_MAX_PER_BATTLE);
     expect(getScorchCount({ pyrarchEmberBomber: 5 }, 1_000, 499)).toBe(0);
     expect(getScorchCount({}, 1_000, 1_000)).toBe(0);
   });
@@ -172,7 +174,7 @@ describe('Glutbomber', () => {
 });
 
 describe('Abfangnetz', () => {
-  it('3 % je Netz, höchstens 20 %', () => {
+  it('3 % je Netz, höchstens INTERCEPTOR_NET_MAX_CHANCE', () => {
     expect(getInterceptChance({ ships: { umbriteInterceptorNet: 3 } })).toBeCloseTo(0.09);
     expect(getInterceptChance({ ships: { umbriteInterceptorNet: 10 } })).toBe(INTERCEPTOR_NET_MAX_CHANCE);
     expect(getInterceptChance({ ships: {} })).toBe(0);

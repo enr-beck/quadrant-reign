@@ -19,6 +19,7 @@ export const newsEntries = {
       changed('Wie viele Schiffe Untergrundhangars gerettet haben, steht nur noch im Bericht des Verteidigers; der Angreifer erfährt es nicht.'),
       changed('Setzt die Spielleitung dein Passwort zurück, wirst du auf allen Geräten sofort abgemeldet.'),
       changed('Nach dem Ende einer Season heißt die Rangliste „Endstand der Season“.'),
+      changed('Vier Spezialschiffe wirken stärker: Der Bergungsträger holt bis zu 30 % der eigenen Verluste zurück (statt 15 %), der Assimilator bis zu 20 % der zerstörten Gegnerschiffe (statt 5 %), der Glutbomber brennt bis zu 20 Einrichtungen je Kampf nieder (statt 6), und das Abfangnetz fängt bis zu 30 % der Spionage ab (statt 20 %).'),
       changed('Den Bergungsträger kannst du im Kampfrechner jetzt mit in die Flotte nehmen.'),
       changed('Was ein Bericht nicht aufgeklärt hat (Schiffe oder Forschung), markiert der Kampfrechner als unbekannt; die Verteidigung gilt dann als Untergrenze.'),
       fixed('Eingefügter Text eines Basisberichts mit „nicht aufgeklärt“ wurde im Kampfrechner als „keine Schiffe“ gelesen.'),
