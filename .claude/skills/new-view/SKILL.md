@@ -19,8 +19,8 @@ argument-hint: "<ViewName> [tab-id]"
 - Tabellen mit Klasse `table.data`: **jede** `<td>` bekommt `data-label` mit der Spaltenüberschrift (Kartenansicht auf schmalen Bildschirmen).
 
 ## 3. Tests
-- **Desktop:** Playwright-Test in passender Datei unter `apps/web/e2e/` (oder neue `<thema>.spec.ts`). Tests prüfen deutsche Texte (`locale: 'de-DE'`). Spielstände über `e2e/fixtures.ts`.
-- **Smartphone:** in `apps/web/e2e/mobile.spec.ts` aufnehmen und `expectMobileLayout(page, width, '<wo>')` aufrufen (Projekte `mobile` 412/360 px, `iphone` 390/375 px).
+- **Desktop:** Playwright-Test in passender Datei unter `apps/web/e2e/` (Einzelspiel: `e2e/game/<ansicht>.spec.ts` mit Helfern aus `game/helpers.ts`; Online: `online.spec.ts` usw.; nur für ein neues Thema eine neue `<thema>.spec.ts` mit `test.describe.configure({ mode: 'parallel' })`). Tests prüfen deutsche Texte (`locale: 'de-DE'`). Spielstände über `e2e/fixtures.ts`.
+- **Smartphone:** in der passenden Datei unter `apps/web/e2e/mobile/` (start-nav, build, galaxy, reports, online, admin) innerhalb von `forEachWidth((width) => { … })` aufnehmen und `expectMobileLayout(page, width, '<wo>')` aufrufen (Projekte `mobile` 412/360 px, `iphone` 390/375 px).
 - **Screenshots:** nach `apps/web/e2e-screenshots/` schreiben (Desktop `NN-<name>.png`, mobil `mobile-*-NN-<name>.png`, fortlaufende Nummer wie vorhandene) und **ansehen** auf Darstellungsfehler – nur bei neuen/umgebauten Ansichten oder Fehlern.
 - Hilfe-Texte (`help` in i18n) und `docs/gameplay*.md` ergänzen, wenn Spieler die Funktion verstehen müssen.
 
