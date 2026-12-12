@@ -123,7 +123,7 @@ export const admin = {
 export const adminSeasons = {
   currentTitle: 'Laufende Partie',
   intro:
-    'Ein Zwischenstand speichert Rangliste, Verlauf und Spielstand der laufenden Partie im Season-Archiv; die Partie läuft weiter. Beenden lässt sich eine Season nur auf dem Server (npm run season -- end).',
+    'Ein Zwischenstand speichert Rangliste, Verlauf und Spielstand der laufenden Partie im Season-Archiv; die Partie läuft weiter. Das Ende der Season kündigst du unten an; die nächste Season startet auf dem Server (npm run season -- end, dann Neustart).',
   unavailable: 'Dieser Server führt kein Season-Archiv.',
   loading: 'Wird geladen …',
   matchId: 'Partie',
@@ -142,6 +142,22 @@ export const adminSeasons = {
   archiving: 'Wird archiviert …',
   archived: (tick: N) => `Zwischenstand bei Tick ${tick} archiviert.`,
   archiveFailed: 'Archivieren fehlgeschlagen. Details stehen im Serverlog.',
+  end: 'Season-Ende',
+  noEnd: 'nicht angekündigt',
+  endedOn: (at: N) => `beendet am ${at}`,
+  endTitle: 'Ende der Season',
+  endIntro:
+    'Alle Spieler sehen das angekündigte Ende im Spiel und auf der Startseite. Zum Termin hält der Server die Ticks an, archiviert die Season als beendet und friert die Welt ein. Bis dahin lässt sich das Ende verschieben oder aufheben.',
+  endLabel: 'Ende (deine Ortszeit)',
+  endSet: 'Ende ankündigen',
+  endChange: 'Ende verschieben',
+  endClear: 'Ende aufheben',
+  endSaved: 'Gespeichert. Alle Spieler sehen den neuen Stand.',
+  endErrors: {
+    SEASON_END_IN_PAST: 'Das Ende muss in der Zukunft liegen.',
+    SEASON_END_TOO_FAR: 'Das Ende darf höchstens ein Jahr entfernt sein.',
+  } as Record<string, string>,
+  endReached: (at: N) => `Die Season ist am ${at} zu Ende gegangen. Die nächste Season startet auf dem Server: npm run season -- end, dann Neustart.`,
   showDetails: 'Rangliste und Verlauf',
   listTitle: 'Archiv',
   empty: 'Noch keine Season archiviert.',

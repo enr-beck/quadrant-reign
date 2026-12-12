@@ -4,6 +4,7 @@ import { IconText, type IconName } from './components/Icon';
 import { AwayPanel } from './components/AwayPanel';
 import { FeedbackButton } from './components/FeedbackDialog';
 import { HostileNotice } from './components/HostileNotice';
+import { SeasonEndNotice } from './components/SeasonEndNotice';
 import { SettingsMenu } from './components/SettingsMenu';
 import { StatusBar } from './components/StatusBar';
 import { UpdateBanner } from './components/UpdateBanner';
@@ -433,6 +434,7 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
         </nav>
       </div>
       <main className="content">
+        {game.online && <SeasonEndNotice season={game.online.season} rankingOpen={current === 'ranking'} />}
         {away.summary && (
           <AwayPanel
             summary={away.summary}

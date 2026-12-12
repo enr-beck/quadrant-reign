@@ -22,6 +22,7 @@ import {
   type PlayerView,
   type ProtocolErrorCode,
   type RaceId,
+  type SeasonSchedule,
   type ServerMessage,
   type ValidationResult,
   type Emblem,
@@ -191,6 +192,8 @@ export interface OnlineState {
   adminSeasons: AdminSeasons | null;
   adminSeason: AdminSeasonDetail | null;
   adminSeasonArchived: AdminSeasonArchived | null;
+  /** angekündigtes bzw. erreichtes Ende der Season (Phase 90) */
+  season: SeasonSchedule;
   /** letzte Seiten aus dem eigenen Berichtsarchiv (Phase 66), älteste zuerst, höchstens REPORT_PAGES_KEPT */
   reportsPages: ReportsPage[];
 }
@@ -289,6 +292,7 @@ export const INITIAL_ONLINE_STATE: OnlineState = {
   adminSeasons: null,
   adminSeason: null,
   adminSeasonArchived: null,
+  season: { endsAt: null, endedAt: null },
   reportsPages: [],
 };
 
@@ -352,6 +356,7 @@ export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineSta
             retries: 0,
             admin: msg.admin,
             adminEmpires: msg.adminEmpires,
+            season: msg.season,
             adminView: msg.admin ? state.adminView : null,
             adminLog: msg.admin ? state.adminLog : [],
             adminFeedback: msg.admin ? state.adminFeedback : [],
@@ -365,6 +370,8 @@ export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineSta
             adminChatReports: msg.admin ? state.adminChatReports : [],
             adminChatReportsOpen: msg.admin ? state.adminChatReportsOpen : 0,
           };
+        case 'SEASON_UPDATE':
+          return { ...state, season: msg.season };
         case 'TICK_UPDATE':
           return { ...state, view: msg.view, nextTickAt: event.receivedAt + msg.msUntilNextTick, adminEmpires: msg.adminEmpires };
         case 'STATE_UPDATE':

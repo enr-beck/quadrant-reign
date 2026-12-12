@@ -349,3 +349,44 @@ test('Admin: Chat-Meldung ansehen und als erledigt markieren', async ({ browser 
   await expect(tab(admin, 'Admin').locator('.badge')).toHaveCount(0);
   for (const page of [reporter, admin]) await page.context().close();
 });
+
+test('Admin: Season-Ende ankündigen, im Spiel sehen und wieder aufheben (Phase 90)', async ({ page }) => {
+  await joinAdminServer(page, 'Endleitung');
+  await openTab(page, 'Admin');
+  await adminSection(page, 'Seasons').click();
+  await expect(page.getByRole('heading', { name: 'Ende der Season' })).toBeVisible();
+  await expect(page.getByTestId('season-end-value')).toHaveText('nicht angekündigt');
+  await expect(page.getByTestId('season-end-notice')).toHaveCount(0);
+
+  // in drei Tagen um 18:00 Uhr Ortszeit
+  const end = new Date();
+  end.setDate(end.getDate() + 3);
+  end.setHours(18, 0, 0, 0);
+  const two = (n: number) => String(n).padStart(2, '0');
+  const value = `${end.getFullYear()}-${two(end.getMonth() + 1)}-${two(end.getDate())}T18:00`;
+  await page.getByLabel('Ende (deine Ortszeit)').fill(value);
+  await page.getByRole('button', { name: 'Ende ankündigen' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Gespeichert.' })).toBeVisible();
+  const notice = page.getByTestId('season-end-notice');
+  await expect(notice).toContainText('Die Season endet am');
+  await expect(notice).toContainText(/in [23] Tagen/);
+  await expect(page.getByTestId('season-end-value')).toContainText('18:00');
+  await page.screenshot({ path: 'e2e-screenshots/admin-season-end.png', fullPage: true });
+
+  // im Spiel: Hinweis mit Weg zur Rangliste; in der Rangliste ohne Link
+  await openTab(page, 'Kommandozentrale');
+  await expect(notice.getByRole('link', { name: 'Zur Rangliste' })).toBeVisible();
+  await notice.getByRole('link', { name: 'Zur Rangliste' }).click();
+  await expect(page).toHaveURL(/#ranking$/);
+  await expect(notice.getByRole('link')).toHaveCount(0);
+
+  // Vergangenheit lehnt der Server ab; aufheben entfernt den Hinweis
+  await openTab(page, 'Admin');
+  await adminSection(page, 'Seasons').click();
+  await page.getByLabel('Ende (deine Ortszeit)').fill('2020-01-01T12:00');
+  await page.getByRole('button', { name: 'Ende verschieben' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Das Ende muss in der Zukunft liegen.' })).toBeVisible();
+  await page.getByRole('button', { name: 'Ende aufheben' }).click();
+  await expect(page.getByTestId('season-end-value')).toHaveText('nicht angekündigt');
+  await expect(notice).toHaveCount(0);
+});

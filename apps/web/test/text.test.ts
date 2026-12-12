@@ -131,6 +131,7 @@ describe('zusammengesetzte Texte', () => {
     // Record erzwingt per Typecheck, dass neue Codes hier ergänzt werden.
     const codes: Record<ProtocolErrorCode, true> = {
       INVALID_MESSAGE: true,
+      SEASON_ENDED: true,
       PROTOCOL_MISMATCH: true,
       NOT_JOINED: true,
       ALREADY_JOINED: true,

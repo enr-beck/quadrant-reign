@@ -4,7 +4,7 @@
  */
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import type { CurrentSeason, PublicSeason, SeasonSeries, SeasonStanding, SeasonSummary } from '@quadrant-reign/game-core';
+import type { CurrentSeason, PublicSeason, SeasonSchedule, SeasonSeries, SeasonStanding, SeasonSummary } from '@quadrant-reign/game-core';
 import type { RoomSnapshot } from './room';
 import { standingsFrom, summarizeRaces, type SeasonInfo, type SeasonStore, type Standing } from './seasons';
 import { saveSnapshot } from './storage';
@@ -83,7 +83,7 @@ function archivedStart(info: SeasonInfo): number | null {
 
 /**
  * Öffentliche Season-Übersicht (Phase 88): laufende Partie und die neuesten beendeten Seasons, ohne Kennung und Namen.
- * `plannedEndAt` nur für die laufende Season (SEASON_END_AT).
+ * `plannedEndAt` nur für die laufende, noch nicht beendete Season; ist sie beendet, steht ihr Ende in `endedAt` (Phase 90).
  */
 export function publicSeasons(
   snapshot: RoomSnapshot,
@@ -91,13 +91,13 @@ export function publicSeasons(
   matchId: string,
   store: SeasonStore | null,
   tickSeconds: number,
-  plannedEndAt: number | null,
+  season: SeasonSchedule,
 ): { current: PublicSeason; past: PublicSeason[] } {
   const empires = Object.values(snapshot.state.empires);
   const current: PublicSeason = {
     startedAt,
-    endedAt: null,
-    plannedEndAt,
+    endedAt: season.endedAt,
+    plannedEndAt: season.endedAt === null ? season.endsAt : null,
     tick: snapshot.state.tick,
     tickSeconds,
     humans: empires.filter((e) => !e.isAI).length,
@@ -151,12 +151,20 @@ export function seasonDetail(snapshot: RoomSnapshot, currentMatchId: string, sto
 /**
  * Zwischenstand der laufenden Partie archivieren (wie `npm run season -- archive`, aber aus dem Spielstand im Speicher):
  * Rangliste ersetzen, fehlende Messpunkte ergänzen, rohen Spielstand nach `<rawDir>/<matchId>.json` schreiben.
- * Ein früherer Abschluss derselben Partie bleibt bestehen.
+ * Ein früherer Abschluss derselben Partie bleibt bestehen. Mit `ended` wird die Season als beendet archiviert (Phase 90).
  */
-export function archiveCurrent(options: SeasonAdminOptions, snapshot: RoomSnapshot, matchId: string, now: number, tickSeconds: number, version: string): SeasonSummary {
+export function archiveCurrent(
+  options: SeasonAdminOptions,
+  snapshot: RoomSnapshot,
+  matchId: string,
+  now: number,
+  tickSeconds: number,
+  version: string,
+  ended = false,
+): SeasonSummary {
   mkdirSync(options.rawDir, { recursive: true });
   const rawFile = join(options.rawDir, `${matchId}.json`);
   saveSnapshot(rawFile, snapshot);
-  options.store.archive({ snapshot, matchId, now, ended: false, tickSeconds, version, rawFile }, Math.max(1, options.sampleEvery));
+  options.store.archive({ snapshot, matchId, now, ended, tickSeconds, version, rawFile }, Math.max(1, options.sampleEvery));
   return toSeasonSummary(options.store.get(matchId)!);
 }

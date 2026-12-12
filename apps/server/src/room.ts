@@ -28,6 +28,7 @@ import {
   type EmpireId,
   type GameState,
   type PlayerAction,
+  type SeasonSchedule,
   type PlayerSetup,
   type PlayerView,
   type ProtocolErrorCode,
@@ -63,7 +64,14 @@ export interface RoomSnapshot {
   matchId?: string;
   /** Start der Partie (ms seit 1970, Season-Übersicht); fehlt in Dateien vor Phase 88 */
   startedAt?: number;
+  /** angekündigtes Ende der Season (ms seit 1970, Phase 90); fehlt ohne Termin */
+  endsAt?: number;
+  /** tatsächliches Ende der Season (Phase 90); fehlt, solange sie läuft */
+  endedAt?: number;
 }
+
+/** Reason bzw. Fehlercode, solange die Season beendet ist (Phase 90). */
+export const SEASON_ENDED = 'SEASON_ENDED';
 
 export interface RoomOptions {
   /** Höchstzahl menschlicher Spieler */
@@ -114,6 +122,8 @@ export class GameRoom {
   readonly matchId: string;
   /** Start der Partie (ms seit 1970); bei alten Spielständen beim ersten Laden geschätzt (Phase 88) */
   readonly startedAt: number;
+  private plannedEnd: number | null;
+  private endTime: number | null;
 
   constructor(
     state: GameState,
@@ -122,8 +132,11 @@ export class GameRoom {
     adminLog: readonly AdminLogEntry[] = [],
     matchId: string = randomUUID(),
     startedAt?: number,
+    season: { endsAt?: number; endedAt?: number } = {},
   ) {
     this.matchId = matchId;
+    this.plannedEnd = season.endsAt ?? null;
+    this.endTime = season.endedAt ?? null;
     this.startedAt = startedAt ?? (options.now ?? Date.now)() - state.tick * (options.tickSeconds ?? 0) * 1000;
     this.gameState = state;
     this.players = [...players];
@@ -146,7 +159,10 @@ export class GameRoom {
   }
 
   static fromSnapshot(snapshot: RoomSnapshot, options: RoomOptions): GameRoom {
-    return new GameRoom(snapshot.state, snapshot.players, options, snapshot.adminLog ?? [], snapshot.matchId, snapshot.startedAt);
+    return new GameRoom(snapshot.state, snapshot.players, options, snapshot.adminLog ?? [], snapshot.matchId, snapshot.startedAt, {
+      ...(snapshot.endsAt !== undefined ? { endsAt: snapshot.endsAt } : {}),
+      ...(snapshot.endedAt !== undefined ? { endedAt: snapshot.endedAt } : {}),
+    });
   }
 
   get state(): GameState {
@@ -161,7 +177,36 @@ export class GameRoom {
       adminLog: this.adminLogBook.entries(),
       matchId: this.matchId,
       startedAt: this.startedAt,
+      ...(this.plannedEnd !== null ? { endsAt: this.plannedEnd } : {}),
+      ...(this.endTime !== null ? { endedAt: this.endTime } : {}),
     };
+  }
+
+  /** Angekündigtes und tatsächliches Ende der Season (Phase 90). */
+  get season(): SeasonSchedule {
+    return { endsAt: this.plannedEnd, endedAt: this.endTime };
+  }
+
+  /** Season beendet: keine Ticks, keine Aktionen, keine neuen Imperien; Ansehen, Chat und Berichte gehen weiter. */
+  get ended(): boolean {
+    return this.endTime !== null;
+  }
+
+  /** Ende ankündigen, verschieben oder (null) aufheben; nach dem Ende nicht mehr. Die Prüfung des Zeitpunkts macht der Server. */
+  scheduleEnd(endsAt: number | null): ValidationResult {
+    if (this.ended) return { ok: false, reason: SEASON_ENDED };
+    this.plannedEnd = endsAt;
+    return { ok: true };
+  }
+
+  /** Das angekündigte Ende ist erreicht (`now` ≥ `endsAt`), die Season aber noch nicht beendet. */
+  endDue(now: number): boolean {
+    return !this.ended && this.plannedEnd !== null && now >= this.plannedEnd;
+  }
+
+  /** Season beenden: die Welt bleibt eingefroren, bis der Betreiber eine neue Partie startet. */
+  end(at: number): void {
+    if (!this.ended) this.endTime = at;
   }
 
   /** IDs aller menschlichen Imperien. */
@@ -204,6 +249,7 @@ export class GameRoom {
    * Ohne Wappen vergibt addEmpire ein Zufallswappen; danach ist es im Match nicht mehr änderbar (Phase 67).
    */
   private createEmpire(name: string, race: string, owner: { accountId: number } | { tokenHash: string }, emblem?: unknown): JoinResult & { ok: true } | { ok: false; code: ProtocolErrorCode } {
+    if (this.ended) return { ok: false, code: SEASON_ENDED };
     const cleanName = normalizeEmpireName(name);
     if (!cleanName || !Object.prototype.hasOwnProperty.call(RACES, race)) return { ok: false, code: 'INVALID_NAME' };
     if (emblem !== undefined && !isValidEmblem(emblem)) return { ok: false, code: 'INVALID_EMBLEM' };
@@ -295,6 +341,7 @@ export class GameRoom {
 
   /** Prüft und wendet eine Aktion an; das Imperium kommt immer aus der Verbindung. */
   act(empireId: EmpireId, action: PlayerAction): ValidationResult {
+    if (this.ended) return { ok: false, reason: SEASON_ENDED };
     const own = { ...action, empireId } as PlayerAction;
     const result = validateAction(this.gameState, own);
     if (result.ok) this.gameState = applyAction(this.gameState, own);
@@ -306,6 +353,7 @@ export class GameRoom {
    * Gültige Eingriffe kommen mit altem und neuem Wert je Feld ins Änderungsprotokoll.
    */
   adminAct(adminId: EmpireId, action: AdminAction, at: number): AdminResult {
+    if (this.ended) return { ok: false, reason: SEASON_ENDED };
     const result = validateAdminAction(this.gameState, action);
     if (!result.ok) return result;
     const before = this.gameState;
@@ -334,6 +382,7 @@ export class GameRoom {
 
   /** Ein Spielzug: erst ziehen die KI-Imperien, dann wird der Tick berechnet. */
   tick(): void {
+    if (this.ended) return;
     this.gameState = advanceTick(runAiTurns(this.gameState));
   }
 
@@ -381,8 +430,20 @@ export function checkSnapshot(value: unknown): { ok: true; snapshot: RoomSnapsho
   const matchId = typeof rawMatchId === 'string' && rawMatchId.length > 0 ? rawMatchId : undefined;
   const rawStartedAt = (value as { startedAt?: unknown }).startedAt;
   const startedAt = typeof rawStartedAt === 'number' && Number.isFinite(rawStartedAt) ? rawStartedAt : undefined;
+  const time = (raw: unknown) => (typeof raw === 'number' && Number.isFinite(raw) ? raw : undefined);
+  const endsAt = time((value as { endsAt?: unknown }).endsAt);
+  const endedAt = time((value as { endedAt?: unknown }).endedAt);
   return {
     ok: true,
-    snapshot: { format: SNAPSHOT_FORMAT, state, players, adminLog, ...(matchId ? { matchId } : {}), ...(startedAt !== undefined ? { startedAt } : {}) },
+    snapshot: {
+      format: SNAPSHOT_FORMAT,
+      state,
+      players,
+      adminLog,
+      ...(matchId ? { matchId } : {}),
+      ...(startedAt !== undefined ? { startedAt } : {}),
+      ...(endsAt !== undefined ? { endsAt } : {}),
+      ...(endedAt !== undefined ? { endedAt } : {}),
+    },
   };
 }

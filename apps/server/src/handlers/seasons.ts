@@ -1,15 +1,41 @@
 /** Season-Übersicht, Season-Details und Zwischenstand archivieren für Admins (Phase 70); öffentliche Übersicht (Phase 88). */
 import { archiveCurrent, currentSeason, publicSeasons, seasonDetail, toSeasonSummary } from '../seasonAdmin';
+import type { ValidationResult } from '@quadrant-reign/game-core';
 import type { HandlerTable } from './context';
 
-export const seasonHandlers: HandlerTable<'SEASONS_INFO_QUERY' | 'ADMIN_SEASONS_QUERY' | 'ADMIN_SEASON_QUERY' | 'ADMIN_SEASON_ARCHIVE'> = {
+const DAY_MS = 86_400_000;
+/** Betriebsgrenze: so weit in der Zukunft darf ein angekündigtes Ende höchstens liegen (Tippfehler im Jahr abfangen). */
+export const SEASON_END_MAX_DAYS = 366;
+
+export const seasonHandlers: HandlerTable<'SEASONS_INFO_QUERY' | 'ADMIN_SEASONS_QUERY' | 'ADMIN_SEASON_QUERY' | 'ADMIN_SEASON_ARCHIVE' | 'ADMIN_SEASON_SCHEDULE'> = {
+  /**
+   * Ende der Season ankündigen, verschieben oder aufheben (Phase 90). Der Termin muss in der Zukunft liegen und höchstens
+   * SEASON_END_MAX_DAYS entfernt sein; der Server plant danach den Zeitgeber neu und schickt allen SEASON_UPDATE.
+   */
+  ADMIN_SEASON_SCHEDULE: {
+    needs: 'admin',
+    handle(ctx, socket, conn, msg) {
+      const { room } = ctx;
+      const now = ctx.now();
+      let result: ValidationResult;
+      if (msg.endsAt !== null && msg.endsAt <= now) result = { ok: false, reason: 'SEASON_END_IN_PAST' };
+      else if (msg.endsAt !== null && msg.endsAt > now + SEASON_END_MAX_DAYS * DAY_MS) result = { ok: false, reason: 'SEASON_END_TOO_FAR' };
+      else result = room.scheduleEnd(msg.endsAt);
+      ctx.send(socket, { type: 'ADMIN_RESULT', requestId: msg.requestId, result });
+      if (!result.ok) return;
+      ctx.log(`Season-Ende ${msg.endsAt === null ? 'aufgehoben' : `angekündigt für ${new Date(msg.endsAt).toISOString()}`} von ${conn.account?.username ?? conn.empireId}`);
+      ctx.changed();
+      ctx.seasonScheduleChanged();
+    },
+  },
+
   /** Öffentliche Übersicht für die Startseite: ohne Anmeldung und Beitritt, nur Zahlen und Zeitpunkte (Phase 88). */
   SEASONS_INFO_QUERY: {
     handle(ctx, socket, _conn, msg) {
       const { room } = ctx;
       const tickSeconds = ctx.tickIntervalMs / 1000;
       const info = (store: Parameters<typeof publicSeasons>[3]) =>
-        publicSeasons(room.snapshot(), room.startedAt, room.matchId, store, tickSeconds, ctx.seasonEndAt);
+        publicSeasons(room.snapshot(), room.startedAt, room.matchId, store, tickSeconds, room.season);
       let result;
       try {
         result = info(ctx.seasons?.store ?? null);

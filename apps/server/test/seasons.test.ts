@@ -110,7 +110,7 @@ describe('SeasonStore', () => {
     const live = room(1);
     store.archive({ ...input, snapshot: live.snapshot(), matchId: live.matchId, ended: false, now: T0 + 20_000 }, 10);
 
-    const overview = publicSeasons(live.snapshot(), live.startedAt, live.matchId, store, 30, T0 + 86_400_000);
+    const overview = publicSeasons(live.snapshot(), live.startedAt, live.matchId, store, 30, { endsAt: T0 + 86_400_000, endedAt: null });
     expect(overview.current).toEqual({ startedAt: live.startedAt, endedAt: null, plannedEndAt: T0 + 86_400_000, tick: 1, tickSeconds: 30, humans: 1, empires: 4 });
     expect(overview.past).toEqual([
       { startedAt: T0 + 10_000 - 2 * 60_000, endedAt: T0 + 10_000, plannedEndAt: null, tick: 2, tickSeconds: 60, humans: 1, empires: 4 },
@@ -118,7 +118,12 @@ describe('SeasonStore', () => {
     ]);
     expect(JSON.stringify(overview)).not.toContain(r.matchId);
     // ohne Archiv nur die laufende Season
-    expect(publicSeasons(live.snapshot(), live.startedAt, live.matchId, null, 30, null).past).toEqual([]);
+    expect(publicSeasons(live.snapshot(), live.startedAt, live.matchId, null, 30, { endsAt: null, endedAt: null }).past).toEqual([]);
+    // beendete laufende Partie (Phase 90): Ende statt geplantem Ende
+    expect(publicSeasons(live.snapshot(), live.startedAt, live.matchId, null, 30, { endsAt: T0, endedAt: T0 + 5 }).current).toMatchObject({ endedAt: T0 + 5, plannedEndAt: null });
+    // erneut als beendet archiviert (z. B. `season end` nach dem automatischen Ende): das frühere Ende bleibt
+    store.archive({ ...input, snapshot: live.snapshot(), matchId: live.matchId, ended: true, endedAt: T0 + 30_000, now: T0 + 90_000 }, 10);
+    expect(store.get(live.matchId)).toMatchObject({ endedAt: T0 + 30_000, archivedAt: T0 + 90_000 });
   });
 
   it('archiviert das Wappen je Imperium (Phase 71)', () => {

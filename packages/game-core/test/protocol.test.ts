@@ -150,6 +150,8 @@ describe('parseServerMessage', () => {
   it('erkennt bekannte Typen', () => {
     expect(parseServerMessage({ type: 'ERROR', code: 'NOT_JOINED' })).toEqual({ type: 'ERROR', code: 'NOT_JOINED' });
     expect(parseServerMessage({ type: 'X' })).toBeNull();
+    expect(parseServerMessage({ type: 'SEASON_UPDATE', season: { endsAt: 1, endedAt: null } })).not.toBeNull();
+    expect(parseServerMessage({ type: 'toString' })).toBeNull();
     expect(parseServerMessage('ERROR')).toBeNull();
   });
 });
@@ -408,6 +410,10 @@ describe('Admin: Seasons (Phase 70)', () => {
     expect(parseClientMessage({ type: 'ADMIN_SEASON_QUERY', requestId: 2, matchId: 5 })).toBeNull();
     expect(parseClientMessage({ type: 'ADMIN_SEASON_ARCHIVE', requestId: 3 })).toEqual({ type: 'ADMIN_SEASON_ARCHIVE', requestId: 3 });
     expect(parseClientMessage({ type: 'ADMIN_SEASON_ARCHIVE', requestId: 'x' })).toBeNull();
+    // Phase 90: Ende ankündigen bzw. aufheben
+    expect(parseClientMessage({ type: 'ADMIN_SEASON_SCHEDULE', requestId: 4, endsAt: 1_800_000_000_000 })).toEqual({ type: 'ADMIN_SEASON_SCHEDULE', requestId: 4, endsAt: 1_800_000_000_000 });
+    expect(parseClientMessage({ type: 'ADMIN_SEASON_SCHEDULE', requestId: 4, endsAt: null })).toEqual({ type: 'ADMIN_SEASON_SCHEDULE', requestId: 4, endsAt: null });
+    for (const endsAt of [undefined, -5, 1.5, 'morgen']) expect(parseClientMessage({ type: 'ADMIN_SEASON_SCHEDULE', requestId: 4, endsAt })).toBeNull();
     expect(parseServerMessage({ type: 'ADMIN_SEASONS', requestId: 1, available: true, current: {}, seasons: [] })).not.toBeNull();
     expect(parseServerMessage({ type: 'ADMIN_SEASON', requestId: 2 })).not.toBeNull();
     expect(parseServerMessage({ type: 'ADMIN_SEASON_ARCHIVED', requestId: 3, season: null })).not.toBeNull();

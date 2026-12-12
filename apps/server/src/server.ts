@@ -17,7 +17,7 @@ import type { Connection } from './handlers/context';
 import { dispatch } from './handlers';
 import type { HostilityStore } from './hostility';
 import type { GameRoom } from './room';
-import type { SeasonAdminOptions } from './seasonAdmin';
+import { archiveCurrent, type SeasonAdminOptions } from './seasonAdmin';
 import {
   clientIp,
   ConnectionCounter,
@@ -34,6 +34,9 @@ export const MAX_MESSAGE_BYTES = 16 * 1024;
 
 /** WebSocket-Close-Code „Policy Violation“: Flut von Nachrichten, kein Beitritt, keine Antwort auf Ping */
 export const CLOSE_CODE_POLICY = 1008;
+
+/** Längste Wartezeit, die setTimeout erlaubt (2^31 − 1 ms). */
+const MAX_TIMEOUT_MS = 2_147_483_647;
 
 export { ADMIN_FEEDBACK_LIMIT } from './handlers/createContext';
 
@@ -95,7 +98,10 @@ export interface GameServerOptions {
   onChange?: (room: GameRoom) => void;
   /** Version für /health */
   version?: string;
-  /** geplantes Ende der laufenden Season (ms seit 1970) für die öffentliche Übersicht; ohne Angabe keins (Phase 88) */
+  /**
+   * Vorgabe für das Ende der Season (SEASON_END_AT, ms seit 1970): gilt beim Start nur, wenn die Partie noch kein
+   * angekündigtes Ende hat, nicht beendet ist und der Zeitpunkt in der Zukunft liegt. Sonst legt es ein Admin fest (Phase 90).
+   */
   seasonEndAt?: number | null;
   /** /health meldet „stalled“ nach so vielen Tick-Intervallen ohne erfolgreichen Tick (Standard 3) */
   healthStallTicks?: number;
@@ -143,6 +149,12 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
   let lastTickAt = startedAt;
   const stallMs = (options.healthStallTicks ?? 3) * tickIntervalMs;
 
+  const presetEnd = options.seasonEndAt ?? null;
+  if (presetEnd !== null && room.season.endsAt === null && !room.ended && presetEnd > now()) {
+    room.scheduleEnd(presetEnd);
+    log(`Season-Ende aus SEASON_END_AT übernommen: ${new Date(presetEnd).toISOString()}`);
+  }
+
   const ctx = createContext({
     room,
     auth: options.auth,
@@ -150,7 +162,6 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     hostility: options.hostility ?? null,
     seasons: options.seasons ?? null,
     version: options.version ?? 'unknown',
-    seasonEndAt: options.seasonEndAt ?? null,
     tickIntervalMs,
     clients,
     limits: {
@@ -163,6 +174,10 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     now,
     log,
     msUntilNextTick: () => Math.max(0, nextTickAt - now()),
+    seasonScheduleChanged: () => {
+      schedule();
+      broadcastSeason();
+    },
     adminAccounts: options.adminAccounts ?? [],
     allAdmins: options.allAdmins === true,
     onChange: options.onChange ?? (() => {}),
@@ -172,7 +187,8 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     const t = now();
     const details = options.healthDetails?.() ?? { lastSave: null, lastBackup: null };
     return {
-      status: t - lastTickAt > stallMs ? 'stalled' : 'ok',
+      // Nach dem Season-Ende ruhen die Ticks gewollt (Phase 90).
+      status: !room.ended && t - lastTickAt > stallMs ? 'stalled' : 'ok',
       version: ctx.version,
       protocol: PROTOCOL_VERSION,
       tick: room.state.tick,
@@ -243,7 +259,37 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     wss.handleUpgrade(request, socket, head, (ws) => onConnection(ws, ip));
   });
 
+  function broadcastSeason(): void {
+    const season = room.season;
+    for (const [socket, conn] of clients) {
+      if (conn.empireId !== null) ctx.send(socket, { type: 'SEASON_UPDATE', season });
+    }
+  }
+
+  /**
+   * Angekündigtes Ende erreicht (Phase 90): Season als beendet markieren, speichern, als beendet archivieren und allen
+   * Bescheid geben. Danach laufen keine Ticks mehr; der Betreiber startet die nächste Partie (`season end`, Neustart).
+   */
+  function endSeason(): void {
+    const at = now();
+    room.end(at);
+    log(`Season beendet: ${room.matchId} bei Tick ${room.state.tick}`);
+    ctx.changed();
+    if (options.seasons) {
+      try {
+        const season = archiveCurrent(options.seasons, room.snapshot(), room.matchId, at, tickIntervalMs / 1000, ctx.version, true);
+        log(`Season archiviert: ${room.matchId} (Tick ${season.tick}, ${season.empires} Imperien)`);
+      } catch (error) {
+        log(`FEHLER beim Archivieren der beendeten Season: ${String(error)} – von Hand: npm run season -- end`);
+      }
+    }
+    broadcastSeason();
+    ctx.broadcastAdmin();
+  }
+
   function runTick(): void {
+    if (room.endDue(now())) return endSeason();
+    if (room.ended) return;
     try {
       room.tick();
       lastTickAt = now();
@@ -257,14 +303,25 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     ctx.broadcastAdmin();
   }
 
+  /** Nächster Tick bzw. das angekündigte Ende, je nachdem, was früher kommt; nach dem Ende kein Zeitgeber mehr. */
   function schedule(): void {
     if (timer) clearTimeout(timer);
+    timer = null;
+    if (room.ended) return;
+    const endsAt = room.season.endsAt;
+    const endFirst = endsAt !== null && endsAt <= nextTickAt;
+    const wait = Math.max(0, (endFirst ? endsAt : nextTickAt) - now());
+    // setTimeout erlaubt höchstens ~24,8 Tage; ein weiter entferntes Ende wird unterwegs nur neu geplant.
+    const capped = wait > MAX_TIMEOUT_MS;
     timer = setTimeout(
       () => {
-        runTick();
+        if (capped) {
+          // nur neu planen
+        } else if (endFirst) endSeason();
+        else runTick();
         schedule();
       },
-      Math.max(0, nextTickAt - now()),
+      capped ? MAX_TIMEOUT_MS : wait,
     );
   }
 

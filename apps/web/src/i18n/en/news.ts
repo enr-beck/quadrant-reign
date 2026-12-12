@@ -17,13 +17,15 @@ export const news: Messages['news'] = {
   kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
   entries: {
     '0.85.0': {
-      title: 'New resource: Nexium',
+      title: 'New resource Nexium and seasons with an announced end',
       items: [
         added('Nexium is a rare resource. The research Nexium Synthesis unlocks the refinery, which turns titanium and credits into Nexium every tick. You can pause your refineries under "Quadrants".'),
         added('Tier 3 research from level 6 also costs Nexium.'),
         added('Nexium has its own market: choose the good at the top of the market. The system trader buys and sells Nexium too.'),
         added('Lumen and Korund gain more Nexium, Drakonids and Pyrarchs less.'),
         added('Bunkers protect Nexium, spies can steal it, and extended recon shows the target\'s stock.'),
+        added('The game masters can now announce the end of a season. In the game, a notice above every tab then shows when the season ends and how much time is left; the start page shows the planned end too.'),
+        added('At the announced time the season ends: there are no more ticks, and the ranking at that moment is the final result. You can still log in and look at the ranking, reports and chat until the next season starts.'),
         changed('The status bar shows the change per tick after what the refineries use.'),
       ],
     },

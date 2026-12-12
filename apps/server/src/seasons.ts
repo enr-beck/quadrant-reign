@@ -108,6 +108,8 @@ export interface ArchiveInput {
   matchId: string;
   now: number;
   ended: boolean;
+  /** Ende der Season, falls es vor `now` lag (z. B. automatisches Ende, später per `season end` erneut archiviert; Phase 90) */
+  endedAt?: number;
   tickSeconds: number | null;
   version: string;
   rawFile: string | null;
@@ -315,7 +317,7 @@ export class SeasonStore extends SqliteStore {
     let samplesAdded = 0;
     this.transaction(() => {
       const previous = this.db.prepare('SELECT ended_at FROM seasons WHERE match_id = ?').get(matchId) as { ended_at: number | null } | undefined;
-      const endedAt = input.ended ? input.now : (previous?.ended_at ?? null);
+      const endedAt = input.ended ? (input.endedAt ?? input.now) : (previous?.ended_at ?? null);
       this.db
         .prepare(
           `INSERT INTO seasons (match_id, tick, ended_at, archived_at, tick_seconds, version, empires, humans, raw_file, started_at)

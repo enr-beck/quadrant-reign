@@ -6,6 +6,8 @@ Larger changes and everything that affects the server (server code, protocol, sa
 
 ## [0.85.0] - 2026-12-12
 
+Phase 89 (new resource Nexium) and phase 90 (seasons with an announced end, backlog A "Seasons", minimal form).
+
 ### Added
 - New resource **Nexium** (phase 89, part 1 of the concept in `planning/concept-new-resource-special-ships.md`): `Resources.nexium`, start stock 0.
 - Facility `refinery` (6,000 credits, standard build time) with the new `BuildingDef.requiresResearch`; it can only be built after the new tier-2 research `nexiumSynthesis` (max level 10, requires Deep Drilling 3, +5 % Nexium yield per level). `BUILD` fails with `BUILDING_LOCKED` before that (`isBuildingUnlocked`).
@@ -18,11 +20,19 @@ Larger changes and everything that affects the server (server code, protocol, sa
 - AI: researches Nexium Synthesis before its first Nexium-costing tier-3 step, builds refineries by race mix, buys missing research Nexium from the book or the system trader and sells surplus (`aiTradeNexium`).
 - `getResourcesAfterProduction` and `getResourceDeltaPerTick`: status bar and command centre show the net change per tick (with sign) and a Nexium entry once the empire has Nexium or a refinery.
 - Admin: Nexium field (`ADMIN_SET_EMPIRE`). Help topic "Nexium".
+- Admin view "Seasons": new panel "End of the season" to announce, move or cancel the end of the current season (local date and time). The server accepts only times in the future and at most `SEASON_END_MAX_DAYS` (366) days ahead, logs every change and tells all connected players.
+- In the online game, a notice above the open tab shows the announced end with the remaining time and a link to the ranking; after the end it says that the world is frozen. The status bar shows "Season over" instead of the next tick.
+- At the announced time the server stops the ticks (the timer fires at the end, not at the next tick), marks the season as ended, saves and archives it as ended (ranking, history, raw save) and sends `SEASON_UPDATE` to everyone. Afterwards player actions, admin changes and new empires are refused with `SEASON_ENDED`; players can still log in and see ranking, reports and chat. The next season is started by the operator as before (`npm run season -- end`, then restart); `season end` keeps the server's end time as the archived end. After a restart an ended world stays frozen (no AI added).
+- Protocol version 40 → 41: `ADMIN_SEASON_SCHEDULE { requestId, endsAt | null }` (admin, answer `ADMIN_RESULT`), `SEASON_UPDATE { season }`, `season: SeasonSchedule` (`endsAt`, `endedAt`) in `WELCOME`, error code `SEASON_ENDED`. `parseServerMessage` now checks against a typed record of all server message types.
+- Save format: optional `endsAt` and `endedAt` in the room snapshot.
 
 ### Changed
 - Market amount fields renamed from `titanium` to `amount` (`MarketHistory`, `current`, `pendingFills`, `OrderPlan`, `MarketBookLevel`); the events `MARKET_TRADE`, `SYSTEM_TRADE` and `MARKET_FILL` carry `good` and `amount`, `MARKET_EXPIRED`/`MARKET_CANCELLED` carry `good`.
 - Save format: `STATE_VERSION` 24. The migration from 23 moves `market` to `markets.titanium`, adds an empty Nexium market, Nexium 0, refineries 0, Nexium Synthesis 0 and migrates the market events. Protocol version 41.
 - AI building mixes include the refinery (shares rebalanced to sum to 1). Price chart minimum span scales with the price.
+- `SEASON_END_AT` is now only a preset: it applies at start if the game has no announced end yet, is not ended and the time is in the future (so it does not carry over to the next season once it has passed).
+- The public season overview takes the planned end from the game and shows "ended on …" for a current season that has ended.
+- `/health` stays "ok" after the season end although no ticks run.
 
 ## [0.84.1] - 2026-12-12
 

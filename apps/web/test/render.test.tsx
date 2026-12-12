@@ -68,7 +68,7 @@ function midGame(): Session {
 const NO_FEEDBACK: AdminApi['feedback'] = { entries: [], unread: 0, markRead: () => {} };
 const NO_HOSTILE: AdminApi['hostile'] = { last: null, query: () => 1 };
 const NO_EMPIRE_DETAIL: AdminApi['empireDetail'] = { last: null, query: () => 1 };
-const NO_SEASONS: AdminApi['seasons'] = { overview: null, detail: null, archived: null, queryOverview: () => 1, queryDetail: () => 1, archive: () => 1 };
+const NO_SEASONS: AdminApi['seasons'] = { overview: null, detail: null, archived: null, queryOverview: () => 1, queryDetail: () => 1, archive: () => 1, scheduleEnd: () => 1 };
 
 const NO_REPORTS: AdminApi['chatReports'] = { entries: [], open: 0, markDone: () => {} };
 
@@ -118,6 +118,7 @@ function api(
             adminEmpires: [],
             account,
             reports: { pages: [], query: () => null },
+            season: { endsAt: null, endedAt: null },
           }
         : null,
   };

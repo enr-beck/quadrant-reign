@@ -56,8 +56,6 @@ export interface ServerContext {
   seasons: SeasonAdminOptions | null;
   /** Serverversion (`unknown` ohne Angabe) */
   version: string;
-  /** geplantes Ende der laufenden Season (SEASON_END_AT, ms seit 1970) oder null; nur Anzeige (Phase 88) */
-  seasonEndAt: number | null;
   tickIntervalMs: number;
   clients: Map<WebSocket, Connection>;
   limits: ServerLimits;
@@ -69,6 +67,8 @@ export interface ServerContext {
   isAdmin: (conn: Connection) => boolean;
   /** Imperien von Admin-Konten (Etikett „Admin“ für alle Spieler, Phase 86) */
   adminEmpires: () => EmpireId[];
+  /** Ende der Season angekündigt oder aufgehoben: Zeitgeber neu planen und allen SEASON_UPDATE schicken (Phase 90). */
+  seasonScheduleChanged: () => void;
   /** Nach jeder Änderung am Spielstand: protokollieren, dann speichern. */
   changed: () => void;
   send: (socket: WebSocket, message: ServerMessage) => void;

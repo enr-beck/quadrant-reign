@@ -131,13 +131,18 @@ function OnlineTickInfo({ online }: { online: OnlineInfo }) {
   const { m, fmt } = i18n;
   const t = m.status;
   const seconds = useSecondsUntil(online.nextTickAt);
+  const ended = online.season.endedAt !== null;
   return (
     <div className="controls online">
       <div className="stat">
         <StatLabel icon="tick" text={t.nextTick} />
-        <span className="value" aria-label={t.secondsLabel}>
-          {seconds === null ? '–' : t.seconds(fmt(seconds))}
-        </span>
+        {ended ? (
+          <span className="value">{t.seasonEnded}</span>
+        ) : (
+          <span className="value" aria-label={t.secondsLabel}>
+            {seconds === null ? '–' : t.seconds(fmt(seconds))}
+          </span>
+        )}
         <span className="delta">{t.every(fmt(online.tickIntervalMs / 1000))}</span>
       </div>
       <span className={online.connected ? 'connection good' : 'connection bad'} title={online.serverUrl}>

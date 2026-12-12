@@ -47,7 +47,7 @@ const connect: OnlineEvent = { type: 'connect', request: { url: URL, token: 'geh
 const welcome: OnlineEvent = {
   type: 'message',
   receivedAt: 1_000,
-  message: { type: 'WELCOME', playerId: 'empire-01', token: 'geheim', username: null, view, tickIntervalMs: 30_000, msUntilNextTick: 12_000, admin: false, adminEmpires: [] },
+  message: { type: 'WELCOME', playerId: 'empire-01', token: 'geheim', username: null, view, tickIntervalMs: 30_000, msUntilNextTick: 12_000, admin: false, adminEmpires: [], season: { endsAt: null, endedAt: null } },
 };
 const login: OnlineEvent = { type: 'connect', request: { url: URL, mode: 'login', username: 'Cap', password: 'geheim123' } };
 const authOk = (empireId: string | null): OnlineEvent => ({
@@ -58,7 +58,7 @@ const authOk = (empireId: string | null): OnlineEvent => ({
 const accountWelcome: OnlineEvent = {
   type: 'message',
   receivedAt: 1_000,
-  message: { type: 'WELCOME', playerId: 'empire-01', username: 'Cap', view, tickIntervalMs: 30_000, msUntilNextTick: 12_000, admin: false, adminEmpires: [] },
+  message: { type: 'WELCOME', playerId: 'empire-01', username: 'Cap', view, tickIntervalMs: 30_000, msUntilNextTick: 12_000, admin: false, adminEmpires: [], season: { endsAt: null, endedAt: null } },
 };
 
 describe('onlineReducer', () => {

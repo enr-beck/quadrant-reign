@@ -19,6 +19,7 @@ import {
   type HostileFilter,
   type PlayerAction,
   type PlayerView,
+  type SeasonSchedule,
   type ProtocolErrorCode,
   type ValidationResult,
 } from '@quadrant-reign/game-core';
@@ -58,6 +59,8 @@ export interface OnlineInfo {
   account: AccountApi | null;
   /** Berichtsarchiv des Servers (Phase 66) */
   reports: ReportsApi;
+  /** angekündigtes bzw. erreichtes Ende der Season (Phase 90) */
+  season: SeasonSchedule;
 }
 
 /** Ältere eigene Kampf- und Spionageberichte vom Server nachladen. */
@@ -131,6 +134,8 @@ export interface AdminApi {
     queryOverview: () => number | null;
     queryDetail: (matchId: string) => number | null;
     archive: () => number | null;
+    /** Ende der Season festlegen bzw. mit null aufheben (Phase 90); Antwort in `lastResult` */
+    scheduleEnd: (endsAt: number | null) => number | null;
   };
 }
 

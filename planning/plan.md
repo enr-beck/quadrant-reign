@@ -165,6 +165,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 | 87 | Server-Code vereinfachen (SqliteStore, Verteiltabelle, Handler-Dateien, sendRequest/useRequest) ✅ (abgeschlossen 2026-12-12, Version 0.83.0) | [phase-87-server-simplify.md](phase-87-server-simplify.md) |
 | 88 | Öffentliche Season-Übersicht auf der Startseite ✅ (abgeschlossen 2026-12-12, Version 0.84.0) | [phase-88-season-overview.md](phase-88-season-overview.md) |
 | 89 | Neuer Rohstoff Nexium (Raffinerie, Nexium-Synthese, Markt für zwei Waren) ✅ (abgeschlossen 2026-12-12, Version 0.85.0) | [phase-89-nexium.md](phase-89-nexium.md) |
+| 90 | Seasons mit angekündigtem Ende (Admin kündigt an, Hinweis im Spiel, Einfrieren und Archivieren zum Termin) ✅ (abgeschlossen 2026-12-12, Version 0.85.0) | [phase-90-season-end.md](phase-90-season-end.md) |
 
 Laufende bzw. neue Phasen: Zeile in dieser Tabelle ergänzen (Status in der Phasen-Datei pflegen).
 

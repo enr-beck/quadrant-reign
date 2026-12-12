@@ -289,7 +289,7 @@ export function Admin({ game, navigate, sub }: { game: GameApi; navigate: Naviga
   const target = empireSub ? admin.view.empires.find((e) => e.id === empireSub.empireId) : undefined;
   let content;
   if (seasons) {
-    content = <AdminSeasons admin={admin} {...(seasons.matchId ? { matchId: seasons.matchId } : {})} />;
+    content = <AdminSeasons admin={admin} season={game.online!.season} {...(seasons.matchId ? { matchId: seasons.matchId } : {})} />;
   } else if (hostility) {
     content = <AdminHostility key={sub} admin={admin} view={admin.view} {...(hostility.targetId ? { initialTargetId: hostility.targetId } : {})} />;
   } else if (section === 'reports') {

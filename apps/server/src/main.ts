@@ -14,7 +14,7 @@
  *   Feedback:   FEEDBACK_FILE, FEEDBACK_PER_IP_PER_HOUR, FEEDBACK_PER_HOUR
  *   Protokoll:  HOSTILITY_FILE, HOSTILITY_KEEP_DAYS (Angriffe und Spionage für die Spielleitung)
  *   Seasons:    SEASONS_FILE, SEASON_SAMPLE_TICKS (Messpunkte je Imperium im Season-Archiv),
- *               SEASON_END_AT (geplantes Ende als ISO-Zeit, nur Anzeige auf der Startseite)
+ *               SEASON_END_AT (Vorgabe für das Season-Ende als ISO-Zeit, falls noch keins angekündigt ist; sonst Admin-Ansicht)
  *   Betrieb:    BACKUP_DIR, BACKUP_INTERVAL_MINUTES, BACKUP_KEEP, HEALTH_STALL_TICKS, SAVE_WARN_MS
  *   Admin:      ADMIN_ACCOUNTS (kommagetrennte Benutzernamen), ADMIN_LOG_SIZE
  *   Sicherheit: ALLOWED_ORIGINS, TRUST_PROXY, MAX_CONNECTIONS, MAX_CONNECTIONS_PER_IP, MESSAGES_PER_SECOND,
@@ -98,7 +98,9 @@ async function main(): Promise<void> {
     save(room);
     newMatchSeed = seed;
   }
-  const added = config.aiPerRace > 0 ? room.ensureAiPerRace(config.aiPerRace) : [];
+  // Eine beendete Season bleibt unverändert, bis der Betreiber eine neue Partie startet (Phase 90).
+  const added = config.aiPerRace > 0 && !room.ended ? room.ensureAiPerRace(config.aiPerRace) : [];
+  if (room.ended) log(`Season beendet (${new Date(room.season.endedAt!).toISOString()}): keine Ticks. Neue Partie: npm run season -- end, dann Neustart`);
   if (added.length > 0) save(room);
   if (newMatchSeed !== undefined) {
     log(`Neue Partie angelegt (Seed ${newMatchSeed}, ${room.aiEmpireCount()} KI-Imperien: ${config.aiOpponents} zum Start, ${added.length} je Rasse ergänzt)`);

@@ -2,7 +2,8 @@
  * Season-Archiv auf der Kommandozeile (Phase 69).
  *   npm run season -- archive          Zwischenstand archivieren (auch bei laufendem Server): Abschlussrangliste, fehlende
  *                                      Messpunkte aus dem Verlauf und die rohe game.json nach <Ordner von SEASONS_FILE>/seasons/
- *   npm run season -- end              Runde beenden (nur bei gestopptem Server): archivieren, als beendet markieren und
+ *   npm run season -- end              Runde beenden (nur bei gestopptem Server): archivieren, als beendet markieren (ein vom
+ *                                      Server erreichtes Ende bleibt der Zeitpunkt, Phase 90) und
  *                                      game.json beiseitelegen; der nächste Serverstart legt eine neue Partie an
  *   npm run season -- races [matchId]  Rassen-Auswertung (ohne matchId: zuletzt archivierte Season)
  *   npm run season -- list             archivierte Seasons
@@ -49,7 +50,7 @@ function archive(store: SeasonStore, config: SeasonConfig, now: number, ended: b
   const rawFile = join(rawDir, `${snapshot.matchId}.json`);
   copyFileSync(dataFile, rawFile);
   const result = store.archive(
-    { snapshot, matchId: snapshot.matchId, now, ended, tickSeconds: config.tickSeconds, version: deps.version ?? serverVersion(), rawFile },
+    { snapshot, matchId: snapshot.matchId, now, ended, ...(snapshot.endedAt !== undefined ? { endedAt: snapshot.endedAt } : {}), tickSeconds: config.tickSeconds, version: deps.version ?? serverVersion(), rawFile },
     Math.max(1, config.seasonSampleTicks),
   );
   out(`${ended ? 'Season abgeschlossen' : 'Zwischenstand archiviert'}: ${snapshot.matchId} (Tick ${snapshot.state.tick}, ${result.standings} Imperien, ${result.samplesAdded} Messpunkte ergänzt)`);

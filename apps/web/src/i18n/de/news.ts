@@ -16,13 +16,15 @@ export const news = {
   kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
   entries: {
     '0.85.0': {
-      title: 'Neuer Rohstoff: Nexium',
+      title: 'Neuer Rohstoff Nexium und Seasons mit angekündigtem Ende',
       items: [
         added('Nexium ist ein seltener Rohstoff. Die Forschung Nexium-Synthese schaltet die Raffinerie frei, die jeden Tick Titanium und Credits in Nexium umwandelt. In „Quadranten“ kannst du deine Raffinerien pausieren.'),
         added('Forschungen der Ebene 3 kosten ab Stufe 6 zusätzlich Nexium.'),
         added('Nexium hat einen eigenen Markt: Oben im Markt wählst du die Ware. Auch der System-Händler kauft und verkauft Nexium.'),
         added('Lumen und Korund gewinnen mehr Nexium, Drakoniden und Pyrarchen weniger.'),
         added('Bunker schützen Nexium, Spione können es stehlen, und erweiterte Aufklärung zeigt den Vorrat des Ziels.'),
+        added('Die Spielleitung kann jetzt das Ende einer Season ankündigen. Im Spiel steht dann über jedem Reiter, wann die Season endet und wie lange es noch dauert; die Startseite zeigt das geplante Ende ebenfalls.'),
+        added('Zum angekündigten Zeitpunkt endet die Season: Es gibt keine Ticks mehr, und die Rangliste zu diesem Zeitpunkt ist der Endstand. Du kannst dich weiter anmelden und Rangliste, Berichte und Chat ansehen, bis die nächste Season startet.'),
         changed('Die Statusleiste zeigt die Änderung je Tick nach Abzug dessen, was die Raffinerien verbrauchen.'),
       ],
     },

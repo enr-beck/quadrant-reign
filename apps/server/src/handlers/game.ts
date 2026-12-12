@@ -43,6 +43,7 @@ export const gameHandlers: HandlerTable<'JOIN' | 'ACTION'> = {
         msUntilNextTick: ctx.msUntilNextTick(),
         admin,
         adminEmpires: ctx.adminEmpires(),
+        season: room.season,
       });
       ctx.sendChatState(socket, result.empireId, true);
       if (admin) {
