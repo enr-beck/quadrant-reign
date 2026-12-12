@@ -27,4 +27,4 @@
 - 2026-12-12: Phase angelegt und umgesetzt. Typecheck grün, Unit-Tests 1420/1420 (3 neue in `seasons.test.ts`); kein Web-Code geändert.
 
 ## Offene Punkte
-- Auf dem Live-Server nach dem Deployment von 0.88.0 einmal `sudo -u quadrant quadrant-reign-season drop-reports` bei gestopptem Dienst ausführen, falls dort schon beendete Seasons Berichte haben (`list` zeigt sie).
+- ~~Live-Server nach dem Deployment von 0.88.0: `drop-reports` ausführen~~ erledigt 2026-12-12: Dienst kurz gestoppt, Ausgabe „Keine Berichte beendeter Seasons im Archiv.“ (einzige beendete Season 038bfda7 aus 0.72.0 hatte keine); `hostility.db` bleibt bei 26 MB (laufende Season + Angriffsprotokoll), Dienst wieder aktiv.
