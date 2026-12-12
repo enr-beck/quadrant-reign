@@ -33,6 +33,7 @@ Vier Dateien sind so groß, dass Claude sie selbst mit `grep` + `offset` nur mü
 - 2026-12-12: Schritt 4 fertig: `apps/server/test/server.test.ts` (64 Tests) in `test/server/` aufgeteilt: connection (Verbindung + Schutzmaßnahmen), chat, accounts (Konten + Kontoverwaltung), feedback-reports, admin (Admin, Details, Angriffsprotokoll, Server-Einstellungen), seasons (Admin-Seasons, Season-Ende) + `helpers.ts` (Client, start/connect, `closeAll` statt globalem afterEach, `resetSaves`/`stopServer`, weil importierte Variablen nicht zuweisbar sind; Zertifikat-Pfad `../fixtures`). Gegenprobe `vitest list`: 64 Titel identisch; Typecheck ✅ (auch `--noUnusedLocals`), `vitest run test/server` 64/64 ✅.
 - 2026-12-12: CLAUDE.md („Token sparen“, „Smartphone mitprüfen“), Skills verify, new-view, balance-change, new-phase und `learnings.md` auf die neuen Pfade umgestellt; CHANGELOG 0.88.0 ergänzt, `published` in `news.ts` nachgezogen. Kein Neuigkeiten-Eintrag für Spieler, weil nichts sichtbar ändert (wie Phase 94). Volle Prüfung: Typecheck ✅, `npm test` 112 Dateien / 1.438 Tests ✅, Web-Build ✅; E2E komplett auf GitHub.
 - 2026-12-12: CI und volle E2E-Suite auf dem Branch grün (chromium 2 Shards, mobile, iphone 2 Shards), PR #23 bereit zum Mergen.
+- 2026-12-12: CI und E2E auf `master` für 0373bd1 grün (chromium, mobile, iphone); Tag v0.88.0 gesetzt (enthält Phasen 94–101), Server, Pages und Release erfolgreich (/health: 0.88.0, Protokoll 44, Tick 1279).
 
 ## Offene Punkte
 - (keine)
