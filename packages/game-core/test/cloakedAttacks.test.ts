@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { resolveBattle } from '../src/combat';
+import { combatReportFor, resolveBattle } from '../src/combat';
 import { RACES } from '../src/constants';
 import { updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
+import { toViewEvent } from '../src/view';
 import type { GameState, RaceId } from '../src/types';
 import { testGame } from './helpers';
 
@@ -92,5 +93,54 @@ describe('Getarnte Angriffe der Umbriten (Phase 83)', () => {
       }
     }
     expect(checkedCloaked && checkedOpen).toBe(true);
+  });
+
+  it('Phase 110: der Verteidiger eines getarnten, gescheiterten Angriffs sieht die Verluste nur als Summe', () => {
+    for (let seed = 1; seed <= 40; seed++) {
+      let s = updateEmpire(game('umbrite', seed), B, (e) => ({ ...e, ships: { terranEscortFrigate: 5_000 } }));
+      s = updateEmpire(s, A, (e) => ({
+        ...e,
+        fleets: [{ id: 1, targetId: B, ships: { umbriteDuskBlade: 100 }, phase: 'outbound', ticksLeft: 1 }],
+      }));
+      const next = advanceTick(s);
+      const att = next.events.find((e) => e.type === 'COMBAT' && e.role === 'attacker');
+      const def = next.events.find((e) => e.type === 'COMBAT' && e.role === 'defender');
+      if (att?.type !== 'COMBAT' || def?.type !== 'COMBAT') throw new Error('kein Kampf');
+      if (!att.report.cloaked) continue;
+      const lost = att.report.attackerLosses.umbriteDuskBlade ?? 0;
+      expect(lost).toBeGreaterThan(0);
+      expect(def.report.attackerLosses).toEqual({});
+      expect(def.report.attackerLossesTotal).toBe(lost);
+      expect(att.report).not.toHaveProperty('attackerLossesTotal');
+      return;
+    }
+    throw new Error('kein getarnter Angriff in 40 Seeds');
+  });
+
+  it('Phase 110: ältere gespeicherte Berichte des Verteidigers filtert die Sicht; die Filter sind idempotent', () => {
+    const old = {
+      attackerId: null,
+      cloaked: true as const,
+      defenderId: B,
+      attackPower: 10,
+      defensePower: 20,
+      attackerWon: false,
+      attackerLosses: { umbriteDuskBlade: 7, umbriteDarkThrone: 2 },
+      defenderLosses: {},
+      quadrantsConquered: 0,
+      attackerRecycled: 50,
+      attackerSalvaged: 5,
+    };
+    const view = toViewEvent({ id: 1, empireId: B, type: 'COMBAT', tick: 3, role: 'defender', report: old });
+    if (view.type !== 'COMBAT') throw new Error('typ');
+    expect(view.report.attackerLosses).toEqual({});
+    expect(view.report.attackerLossesTotal).toBe(9);
+    expect(view.report).not.toHaveProperty('attackerRecycled');
+    expect(view.report).not.toHaveProperty('attackerSalvaged');
+    expect(view.report.defensePower).toBe(20);
+    expect(combatReportFor('defender', view.report)).toEqual(view.report);
+    // Ungetarnt bleibt der Bericht des Verteidigers unverändert
+    const open = { ...old, cloaked: undefined, attackerId: A };
+    expect(combatReportFor('defender', open)).toBe(open);
   });
 });

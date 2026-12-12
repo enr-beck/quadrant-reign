@@ -43,6 +43,8 @@ export interface OnlineController {
   state: OnlineState;
   /** gespeicherter Zugang (zum Fortsetzen) */
   savedRecord: OnlineRecord | null;
+  /** Kontoverwaltung, sobald eine Sitzung besteht (auch ohne Imperium, Phase 112) */
+  account: AccountApi | null;
   /** Anmelden, Registrieren oder Imperium ohne Konto per Token */
   join: (request: JoinRequest) => void;
   /** Mit gespeichertem Zugang wieder verbinden (Sitzung, sonst Token) */
@@ -339,6 +341,10 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
     (key: ServerSettingKey, value: number | null) => sendRequest((requestId) => ({ type: 'ADMIN_SETTING_SET', requestId, key, value })),
     [sendRequest],
   );
+  const resetPassword = useCallback(
+    (username: string) => sendRequest((requestId) => ({ type: 'ADMIN_RESET_PASSWORD', requestId, username })),
+    [sendRequest],
+  );
   const scheduleSeasonEnd = useCallback(
     (endsAt: number | null) => sendRequest((requestId) => ({ type: 'ADMIN_SEASON_SCHEDULE', requestId, endsAt })),
     [sendRequest],
@@ -433,7 +439,7 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
     [username, state.session, accountResult, sendRequest],
   );
 
-  const { admin: isAdmin, adminView, adminLog, adminResult, adminFeedback, adminFeedbackUnread, adminHostile, adminEmpire, adminChatReports, adminChatReportsOpen, adminSeasons, adminSeason, adminSeasonArchived, adminSettings } = state;
+  const { admin: isAdmin, adminView, adminLog, adminResult, adminFeedback, adminFeedbackUnread, adminHostile, adminEmpire, adminChatReports, adminChatReportsOpen, adminSeasons, adminSeason, adminSeasonArchived, adminSettings, adminPasswordReset } = state;
   const admin = useMemo<AdminApi | null>(
     () =>
       isAdmin
@@ -456,6 +462,7 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
             },
             chatReports: { entries: adminChatReports, open: adminChatReportsOpen, markDone: markChatReportDone },
             settings: { view: adminSettings, query: querySettings, set: setSetting },
+            accounts: { lastReset: adminPasswordReset, resetPassword },
           }
         : null,
     [
@@ -484,6 +491,8 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
       adminSettings,
       querySettings,
       setSetting,
+      adminPasswordReset,
+      resetPassword,
     ],
   );
 
@@ -540,5 +549,5 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
     [live, state, check, dispatch, dismissNotice, chat, admin, account, reports],
   );
 
-  return { game, state, savedRecord, join, resume, createEmpire, linkEmpire, leave, logout, forget, sendFeedback };
+  return { game, state, savedRecord, account, join, resume, createEmpire, linkEmpire, leave, logout, forget, sendFeedback };
 }

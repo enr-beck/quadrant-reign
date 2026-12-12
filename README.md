@@ -112,6 +112,7 @@ The server is configured through environment variables. The full list is in [`ap
 | `BACKUP_DIR` | `backups` next to `DATA_FILE` | folder for backup sets |
 | `BACKUP_INTERVAL_MINUTES` | `60` | minutes between automatic backups; `0` turns them off (also the one on start) |
 | `BACKUP_KEEP` | `48` | newest backup sets to keep |
+| `BACKUP_KEEP_BEFORE_RESTORE` | `5` | newest `…-before-restore` sets to keep (pruned after each restore) |
 | `HEALTH_STALL_TICKS` | `3` | `/health` reports `stalled` after this many tick intervals without a successful tick |
 | `SAVE_WARN_MS` | `250` | log a warning when saving the game takes longer |
 | `TEST_TICK_ENDPOINT` | off | browser tests only: `POST /test/tick` from localhost runs a tick at once; never enable in production |
@@ -202,7 +203,7 @@ Then start the server again. Players lose everything that happened after the bac
 
 - **Server must be stopped:** while it runs, it holds the lock file `<DATA_FILE>.lock`, and the restore refuses to run. The lock also stops a second server on the same files. A lock left behind by a crashed server is ignored.
 - **Checks first:** every file of the set is unpacked next to its target and checked first. A broken or unknown set changes nothing.
-- **Undo:** the current state is backed up first as `…-before-restore`. These sets are never rotated and are not picked by `latest`, so you can undo with `npm run backup -- restore <name>-before-restore`. Delete them by hand when no longer needed.
+- **Undo:** the current state is backed up first as `…-before-restore`. These sets are not part of the normal rotation and are not picked by `latest`, so you can undo with `npm run backup -- restore <name>-before-restore`. After each restore only the newest `BACKUP_KEEP_BEFORE_RESTORE` (default 5) of them are kept; the set just restored is never deleted.
 - **Server settings:** `settings.json` (changes from the admin area) is backed up, but restored only with `--with-settings`, so an old set does not silently undo current settings such as the tick length. It combines with `--game-only`.
 - **`--game-only`:** keeps password changes and new accounts from after the backup. Empires of accounts deleted since then are taken over by the AI when the server starts.
 

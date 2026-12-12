@@ -233,14 +233,14 @@ export class AuthService {
    * Zurücksetzen durch den Betreiber (Kommandozeile): zufälliges Übergangspasswort, alle Sitzungen enden.
    * null, wenn es den Benutzernamen nicht gibt.
    */
-  async resetPassword(username: string): Promise<{ username: string; password: string } | null> {
+  async resetPassword(username: string): Promise<{ accountId: number; username: string; password: string } | null> {
     const clean = normalizeUsername(username);
     const found = clean ? this.store.findByUsername(clean) : null;
     if (!found) return null;
     const password = randomBytes(RESET_PASSWORD_BYTES).toString('base64url');
     this.store.setPasswordHash(found.id, await hashPassword(password, this.scrypt));
     this.store.deleteSessions(found.id, null);
-    return { username: found.username, password };
+    return { accountId: found.id, username: found.username, password };
   }
 
   /**

@@ -79,4 +79,30 @@ forEachWidth((width) => {
     await expect(page.getByRole('alert')).toContainText('Das Konto wurde gelöscht.');
     await expectMobileLayout(page, width, 'Konto gelöscht');
   });
+
+  test('Konto ohne Imperium löschen passt auf den Bildschirm (Phase 112)', async ({ page }) => {
+    await resetStorage(page);
+    await registerOnline(page, {
+      empire: `Ohne ${width}`,
+      touch: true,
+      beforeFound: async (p) => {
+        await p.getByText('Konto löschen', { exact: true }).tap();
+        const deleteForm = p.getByRole('form', { name: 'Konto löschen' });
+        await deleteForm.getByLabel('Aktuelles Passwort').fill(E2E_PASSWORD);
+        await deleteForm.getByRole('button', { name: 'Konto löschen …' }).tap();
+        await expect(deleteForm.getByRole('alert')).toBeVisible();
+        await expectMobileLayout(p, width, 'Imperium gründen: Konto löschen');
+        await p.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-112-konto-ohne-imperium.png`, fullPage: true });
+        // Rückfrage schließen und das Imperium regulär gründen
+        await deleteForm.getByRole('button', { name: 'Abbrechen' }).tap();
+      },
+    });
+    // Aufräumen: gibt den Platz auf dem Testserver wieder frei
+    await openTab(page, 'Konto', 'tap');
+    const deleteForm = page.getByRole('form', { name: 'Konto löschen' });
+    await deleteForm.getByLabel('Aktuelles Passwort').fill(E2E_PASSWORD);
+    await deleteForm.getByRole('button', { name: 'Konto löschen …' }).tap();
+    await deleteForm.getByRole('button', { name: 'Endgültig löschen' }).tap();
+    await expect(page.getByRole('alert')).toContainText('Das Konto wurde gelöscht.');
+  });
 });

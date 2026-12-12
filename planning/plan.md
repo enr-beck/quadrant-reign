@@ -185,6 +185,10 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 | 107 | Sicherheits-Header im Caddy und Content-Security-Policy des Web-Clients (Meta-Tag im Build, Schutz des Anmelde-Tokens vor XSS) ✅ (umgesetzt 2026-12-12, Version 0.89.0) | [phase-107-security-headers.md](phase-107-security-headers.md) |
 | 108 | Chat: ältere Nachrichten nachladen (Knopf je Kanal, seitenweise vom Server, Blockierte bleiben ausgeblendet) ✅ (umgesetzt 2026-12-12, Version 0.89.0) | [phase-108-chat-history.md](phase-108-chat-history.md) |
 | 109 | Ranglisten-Karte auf dem iPhone (WebKit) antippbar: rote E2E-Läufe auf master seit Phase 106 behoben ✅ (umgesetzt 2026-12-12, Version 0.89.0) | [phase-109-treemap-tap-webkit.md](phase-109-treemap-tap-webkit.md) |
+| 110 | Kampfberichte verraten weniger (getarnter Angriff: Verluste nur als Summe; Untergrundhangars nur beim Verteidiger) ✅ (umgesetzt 2026-12-12, Version 0.89.0) | [phase-110-report-privacy.md](phase-110-report-privacy.md) |
+| 111 | Laufende Aufträge abbrechen (Schiffe mit Erstattung wie Entlassen, sonst ohne) ✅ (umgesetzt 2026-12-12, Version 0.89.0) | [phase-111-cancel-running.md](phase-111-cancel-running.md) |
+| 112 | Passwort-Reset in der Admin-Ansicht (trennt Verbindungen), Konto ohne Imperium löschen ✅ (umgesetzt 2026-12-12, Version 0.89.0) | [phase-112-account-tools.md](phase-112-account-tools.md) |
+| 113 | Limit für before-restore-Sicherungen ✅ (umgesetzt 2026-12-12, Version 0.89.0) | [phase-113-restore-backup-limit.md](phase-113-restore-backup-limit.md) |
 
 Laufende bzw. neue Phasen: Zeile in dieser Tabelle ergänzen (Status in der Phasen-Datei pflegen).
 

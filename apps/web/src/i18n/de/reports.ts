@@ -66,6 +66,7 @@ export const reports = {
   breakdownHint:
     'Kraft = (Schiffe + Planetare Bollwerke) × Boni × Zufall. Der Stärkere gewinnt; je deutlicher das Verhältnis, desto mehr verliert der Schwächere und desto weniger der Sieger.',
   attackerLosses: 'Verluste Angreifer',
+  attackerLossesTotal: (n: N) => `${n} Schiffe (Typen durch die Tarnung unbekannt)`,
   defenderLosses: 'Verluste Verteidiger',
   fleetReturn: 'Rückkehr',
   fleetReturnValue: (ships: string, tick: N) => `${ships} – wieder daheim bei Tick ${tick}`,

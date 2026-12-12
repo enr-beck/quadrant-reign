@@ -211,6 +211,7 @@ tr.locked > td:not(.actions) { opacity: 0.6; }
 .in-progress-name { flex: 1 1 12rem; }
 .in-progress-time { white-space: nowrap; }
 .in-progress .meter { margin-left: 0; }
+.in-progress .confirm-block { flex-basis: 100%; }
 /* Warteschlangen: Name mit Status, rechts Verschieben/Entfernen */
 .queue li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.8rem; }
 .queue-name { flex: 1 1 12rem; }
@@ -699,3 +700,6 @@ tr[data-empire]:focus { outline: none; }
 .alliance-invitations li, .alliance-open-invites li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
 .alliance-found, .alliance-invite { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-end; }
 .alliance-actions { margin-top: 12px; }
+/* Konto löschen auf dem Bildschirm „Imperium gründen“ (Phase 112) */
+.delete-account { margin-top: 1.5rem; }
+.delete-account > summary { cursor: pointer; padding: 0.6rem 0; }

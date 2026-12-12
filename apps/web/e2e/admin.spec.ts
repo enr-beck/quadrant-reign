@@ -426,3 +426,39 @@ test('Admin: Server-Einstellungen ändern, im Verlauf sehen und auf den Standard
   await expect(page.locator('form[data-setting="chatRoomsPerPlayer"] .tag')).toHaveCount(0);
   await expect(history.locator('tbody tr').first()).toContainText('(auf Standard)');
 });
+
+test('Admin: Passwort zurücksetzen trennt den Spieler, das Übergangspasswort gilt (Phase 112)', async ({ page, browser }) => {
+  const player = await (await browser.newContext()).newPage();
+  await player.goto('/');
+  const username = await registerOnline(player, { empire: 'Vergessreich', server: ADMIN_SERVER });
+
+  await joinAdminServer(page, 'Kontoleitung');
+  await openTab(page, 'Admin');
+  await adminSection(page, 'Server').click();
+  const panel = page.locator('.panel', { has: page.getByRole('heading', { name: 'Passwort zurücksetzen' }) });
+  await panel.getByLabel('Benutzername').fill('gibt-es-nicht');
+  await panel.getByRole('button', { name: 'Passwort zurücksetzen …' }).click();
+  await panel.getByRole('button', { name: 'Zurücksetzen', exact: true }).click();
+  await expect(page.getByTestId('password-reset-result')).toHaveText('Ein Konto „gibt-es-nicht“ gibt es nicht.');
+
+  await panel.getByLabel('Benutzername').fill(username);
+  await panel.getByRole('button', { name: 'Passwort zurücksetzen …' }).click();
+  await expect(panel.getByRole('alert')).toContainText('wirklich zurücksetzen?');
+  await panel.getByRole('button', { name: 'Zurücksetzen', exact: true }).click();
+  const result = page.getByTestId('password-reset-result');
+  await expect(result).toContainText(`Neues Übergangspasswort für „${username}“:`);
+  const password = await result.locator('code').textContent();
+  expect(password).toMatch(/^[\w-]{8,}$/);
+  await page.screenshot({ path: 'e2e-screenshots/112-admin-passwort-zuruecksetzen.png', fullPage: true });
+
+  // Der Spieler ist abgemeldet und kommt mit dem Übergangspasswort wieder hinein
+  await expect(player.getByText('● online')).toHaveCount(0);
+  const fresh = await (await browser.newContext()).newPage();
+  await fresh.goto('/');
+  await fresh.getByRole('button', { name: 'Online', exact: true }).click();
+  await fresh.getByLabel('Server').fill(ADMIN_SERVER);
+  await fresh.getByLabel('Benutzername').fill(username);
+  await fresh.getByLabel('Passwort').fill(password!);
+  await fresh.locator('button[type="submit"]', { hasText: 'Anmelden' }).click();
+  await expect(fresh.getByText('● online')).toBeVisible();
+});

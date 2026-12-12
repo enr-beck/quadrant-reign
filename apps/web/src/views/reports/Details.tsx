@@ -13,7 +13,7 @@ import {
   type PowerBreakdown,
 } from '@quadrant-reign/game-core';
 import { estimateDefense, estimateSpyDefense, isLowerBound } from '../../game/intel';
-import { combatReportText, empireName, shipList, SHIP_KINDS } from '../../game/text';
+import { attackerLossesText, combatReportText, empireName, shipList, SHIP_KINDS } from '../../game/text';
 import { useI18n } from '../../i18n/I18nContext';
 import { Emblem } from '../../components/Emblem';
 import { ReconActions, ShareActions } from './ShareActions';
@@ -120,7 +120,7 @@ export function Details({ view, event, archived = false }: { view: PlayerView; e
               </>
             )
           )}
-          <tr><th>{t.attackerLosses}</th><td>{shipList(i18n, r.attackerLosses)}</td></tr>
+          <tr><th>{t.attackerLosses}</th><td>{attackerLossesText(i18n, r)}</td></tr>
           {event.survivors && (
             <tr>
               <th>{t.fleetReturn}</th>

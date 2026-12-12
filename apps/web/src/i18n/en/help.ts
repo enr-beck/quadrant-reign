@@ -56,7 +56,7 @@ export const help: Messages['help'] = {
         `Construction hall: −${v.hallPerPercent} ship cost per percent of your quadrants with construction halls, up to −${v.hallMax}.`,
         `Nanite factory: −${v.nanitePerPercent} facility cost per percent of your quadrants with nanite factories, up to −${v.naniteMax}. Every full ${v.nanitePercentPerTick}% makes each facility finish 1 tick sooner, up to ${v.naniteTicksMax} ticks.`,
         `Resource bunker: each bunker protects ${v.bunkerCredits} credits and ${v.bunkerTitanium} titanium. Probes cannot see these stocks and spies cannot steal them.`,
-        `Underground hangar: each hangar saves ${v.hangarShips} combat ships when you defend, the most valuable first. It does not apply to attacking fleets.`,
+        `Underground hangar: each hangar saves ${v.hangarShips} combat ships when you defend, the most valuable first. It does not apply to attacking fleets. Only your report shows how many ships were saved; the attacker does not learn it.`,
         `Every facility takes ${v.buildTicks} ticks to build. The cost is paid when you order it, and the quadrant is taken from then on.`,
         'Demolishing frees the quadrant but refunds nothing.',
       ],

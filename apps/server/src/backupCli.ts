@@ -6,7 +6,7 @@
  *   npm run backup -- restore <name|latest> --game-only   nur Spielstand und Protokoll der Angriffe; Konten, Feedback, Chat und Season-Archiv bleiben
  *   npm run backup -- restore <name|latest> --with-settings   zusätzlich die Server-Einstellungen aus dem Admin-Bereich (Phase 100);
  *                                                          ohne die Option bleiben die aktuellen Einstellungen, damit ein altes Set sie nicht still zurückdreht
- * Dateien und Ordner kommen aus DATA_FILE, ACCOUNTS_FILE, FEEDBACK_FILE, HOSTILITY_FILE, CHAT_FILE, SEASONS_FILE, SETTINGS_FILE, BACKUP_DIR und BACKUP_KEEP, wie beim Server.
+ * Dateien und Ordner kommen aus DATA_FILE, ACCOUNTS_FILE, FEEDBACK_FILE, HOSTILITY_FILE, CHAT_FILE, SEASONS_FILE, SETTINGS_FILE, BACKUP_DIR, BACKUP_KEEP und BACKUP_KEEP_BEFORE_RESTORE, wie beim Server.
  */
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -78,16 +78,21 @@ function restoreCommand(args: readonly string[], config: ServerConfig, now: numb
     return 1;
   }
   try {
-    const result = restoreBackup(dir, names[0]!, restoreTargets(config, gameOnly, withSettings), { now, keep: config.backupKeep });
+    const result = restoreBackup(dir, names[0]!, restoreTargets(config, gameOnly, withSettings), {
+      now,
+      keep: config.backupKeep,
+      keepBeforeRestore: config.backupKeepBeforeRestore,
+    });
     out(`Wiederhergestellt: ${result.set.name} (Tick ${result.set.tick}, ${new Date(result.set.at).toISOString()})`);
     out(`Ersetzt: ${result.replaced.join(', ')}`);
     if (result.missing.length > 0) out(`Nicht im Set, unverändert: ${result.missing.join(', ')}`);
     if (gameOnly) out('Konten, Feedback, Chat und Season-Archiv bleiben auf dem aktuellen Stand (--game-only).');
     if (!withSettings) out('Server-Einstellungen bleiben auf dem aktuellen Stand (zurückspielen mit --with-settings).');
     if (result.before) {
-      out(`Vorheriger Stand gesichert: ${result.before.name} (wird nicht rotiert)`);
+      out(`Vorheriger Stand gesichert: ${result.before.name} (die neuesten ${config.backupKeepBeforeRestore} dieser Art bleiben)`);
       out(`Rückgängig machen: npm run backup -- restore ${result.before.name}`);
     }
+    if (result.removedBeforeRestore.length > 0) out(`Entfernt (ältere Stände vor dem Wiederherstellen): ${result.removedBeforeRestore.join(', ')}`);
     out('Jetzt den Server starten.');
     return 0;
   } catch (error) {
@@ -118,7 +123,7 @@ export function runBackupCommand(
     const sets = listBackups(dir);
     if (sets.length === 0) out(`Noch keine Sicherungen in ${dir}.`);
     for (const s of sets) {
-      const note = (s.compressed ? '' : '  [ungepackt]') + (s.beforeRestore ? '  [vor Wiederherstellung, ohne Rotation]' : '');
+      const note = (s.compressed ? '' : '  [ungepackt]') + (s.beforeRestore ? '  [vor Wiederherstellung, eigene Rotation]' : '');
       out(`${s.name}  ${new Date(s.at).toISOString()}  Tick ${s.tick}  ${Math.round(s.bytes / 1024)} KB  (${s.files.join(', ')})${note}`);
     }
     return 0;

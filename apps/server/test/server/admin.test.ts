@@ -304,3 +304,46 @@ describe('Server-Einstellungen im Admin-Bereich (Phase 100)', () => {
     expect((await view).settings.history[0]).toMatchObject({ key: 'tickSeconds', before: 120, after: 60, reset: true });
   });
 });
+
+describe('Admin: Passwort zurücksetzen (Phase 112)', () => {
+  it('nur Admins; Übergangspasswort für den Admin, alte Sitzung ungültig, offene Verbindungen getrennt', async () => {
+    await start(60_000, {}, { adminAccounts: ['Cap'] });
+    const admin = await connect();
+    await admin.join('Cap', 'collective');
+    const player = await connect();
+    await player.join('Pilot');
+    const oldSession = player.session!;
+    // Zweites Gerät desselben Kontos, ohne Imperium-Beitritt
+    const second = await connect();
+    await second.resume(oldSession);
+
+    // Spieler ohne Recht
+    const error = player.next('ERROR');
+    player.send({ type: 'ADMIN_RESET_PASSWORD', requestId: 1, username: 'Cap' });
+    expect((await error).code).toBe('NOT_ADMIN');
+
+    // Unbekanntes Konto
+    const unknown = admin.next('ADMIN_PASSWORD_RESET');
+    admin.send({ type: 'ADMIN_RESET_PASSWORD', requestId: 2, username: 'niemand' });
+    expect(await unknown).toMatchObject({ requestId: 2, username: null, password: null });
+
+    const reset = admin.next('ADMIN_PASSWORD_RESET');
+    const playerClosed = player.closed();
+    const secondClosed = second.closed();
+    admin.send({ type: 'ADMIN_RESET_PASSWORD', requestId: 3, username: 'pilot' });
+    const answer = await reset;
+    expect(answer.requestId).toBe(3);
+    expect(answer.username).toBe('Pilot');
+    expect(answer.password).toMatch(/^[\w-]{8,}$/);
+    expect(await playerClosed).toBe(1000);
+    expect(await secondClosed).toBe(1000);
+
+    // Alte Sitzung gilt nicht mehr, das Übergangspasswort schon
+    const again = await connect();
+    const expired = again.next('ERROR');
+    again.send({ type: 'AUTH', protocol: PROTOCOL_VERSION, mode: 'session', session: oldSession });
+    expect((await expired).code).toBe('SESSION_EXPIRED');
+    const fresh = await connect();
+    expect((await fresh.auth('Pilot', answer.password!, 'login')).empireId).not.toBeNull();
+  });
+});

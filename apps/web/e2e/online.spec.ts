@@ -680,7 +680,7 @@ test('Konten: Passwort ändern, Daten herunterladen, Konto löschen', async ({ b
   await expect(deleteForm.getByRole('alert')).toContainText('Wirklich löschen?');
   await second.screenshot({ path: 'e2e-screenshots/49-konto-loeschen.png', fullPage: true });
   await deleteForm.getByRole('button', { name: 'Endgültig löschen' }).click();
-  await expect(second.getByRole('alert')).toHaveText('Das Konto wurde gelöscht. Dein Imperium spielt jetzt die KI weiter.');
+  await expect(second.getByRole('alert')).toHaveText('Das Konto wurde gelöscht. Hatte es ein Imperium, spielt es jetzt die KI weiter.');
   await expect(second).not.toHaveURL(/#account/);
   await expect(second.getByText('Gespeicherte Anmeldung')).toHaveCount(0);
 
@@ -691,3 +691,26 @@ test('Konten: Passwort ändern, Daten herunterladen, Konto löschen', async ({ b
   await expect(second.getByRole('alert')).toHaveText('Benutzername oder Passwort falsch');
 });
 
+
+test('Konto ohne Imperium löschen: auf dem Bildschirm „Imperium gründen“ (Phase 112)', async ({ page }) => {
+  await page.goto('/');
+  const username = uniqueUsername('Ohnereich');
+  await page.getByRole('button', { name: 'Online', exact: true }).click();
+  await page.getByRole('button', { name: 'Registrieren', exact: true }).click();
+  await page.getByLabel('Benutzername').fill(username);
+  await page.getByLabel('Passwort').fill(E2E_PASSWORD);
+  await page.getByRole('button', { name: 'Konto anlegen', exact: true }).click();
+  await expect(page.getByText(`Angemeldet als ${username}`)).toBeVisible();
+
+  await page.getByText('Konto löschen', { exact: true }).click();
+  const deleteForm = page.getByRole('form', { name: 'Konto löschen' });
+  await expect(deleteForm).toContainText('Löscht dein Konto und alle Anmeldungen. Das lässt sich nicht rückgängig machen.');
+  await deleteForm.getByLabel('Aktuelles Passwort').fill(E2E_PASSWORD);
+  await deleteForm.getByRole('button', { name: 'Konto löschen …' }).click();
+  await expect(deleteForm.getByRole('alert')).toHaveText('Wirklich löschen? Das Konto ist dann endgültig weg.');
+  await page.screenshot({ path: 'e2e-screenshots/112-konto-ohne-imperium-loeschen.png', fullPage: true });
+  await deleteForm.getByRole('button', { name: 'Endgültig löschen' }).click();
+  await expect(page.getByRole('alert')).toHaveText('Das Konto wurde gelöscht. Hatte es ein Imperium, spielt es jetzt die KI weiter.');
+
+  await expect(page.getByText(`Angemeldet als ${username}`)).toHaveCount(0);
+});

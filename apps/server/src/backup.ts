@@ -29,7 +29,8 @@ import { loadSnapshot } from './storage';
 
 /**
  * `2026-12-06T04-30-00Z-tick1234`, bei Namensgleichheit mit `-2`, `-3` …
- * Sicherungen vor dem Wiederherstellen heißen `…-tick1234-before-restore` und werden nicht rotiert.
+ * Sicherungen vor dem Wiederherstellen heißen `…-tick1234-before-restore`; sie zählen nicht zur normalen Rotation,
+ * von ihnen bleiben nach jedem Wiederherstellen die neuesten `keepBeforeRestore` (Phase 113).
  */
 const BACKUP_NAME = /^(\d{4})-(\d{2})-(\d{2})T(\d{2})-(\d{2})-(\d{2})Z-tick(\d+)(-before-restore)?(?:-\d+)?$/;
 const BEFORE_RESTORE = '-before-restore';
@@ -241,6 +242,20 @@ export function pruneBackups(dir: string, keep: number, now: number): string[] {
 }
 
 /**
+ * Behält die neuesten `keep` Sicherungen vor einem Wiederherstellen (Phase 113); `protect` (das gerade
+ * zurückgespielte Set) bleibt in jedem Fall. Gibt die gelöschten Namen zurück.
+ */
+export function pruneBeforeRestore(dir: string, keep: number, protect?: string): string[] {
+  const removed: string[] = [];
+  for (const info of listBackups(dir).filter((b) => b.beforeRestore).slice(keep)) {
+    if (info.name === protect) continue;
+    rmSync(join(dir, info.name), { recursive: true, force: true });
+    removed.push(info.name);
+  }
+  return removed;
+}
+
+/**
  * Legt ein Set an und rotiert danach. Wirft bei Fehlern; ein halbes Set bleibt nicht zurück.
  * Die Dateien werden erst geschrieben, dann einzeln gepackt (`compress: false` nur für Tests alter Sets).
  */
@@ -296,6 +311,8 @@ export interface RestoreResult {
   missing: string[];
   /** Sicherung des Stands vor dem Zurückspielen; null, wenn es noch nichts zu sichern gab */
   before: BackupResult | null;
+  /** entfernte ältere Sicherungen „…-before-restore“ (Phase 113) */
+  removedBeforeRestore: string[];
 }
 
 const WAL_SUFFIXES = ['-wal', '-shm'] as const;
@@ -366,7 +383,7 @@ export function restoreBackup(
   dir: string,
   name: string,
   targets: readonly RestoreTarget[],
-  options: { now: number; keep: number },
+  options: { now: number; keep: number; keepBeforeRestore?: number },
 ): RestoreResult {
   const set = findBackup(dir, name);
   if (!set) throw new Error(name === 'latest' ? `Keine Sicherung in ${dir}` : `Sicherung ${name} gibt es nicht in ${dir}`);
@@ -417,7 +434,9 @@ export function restoreBackup(
     for (const s of staged) rmSync(s.tmp, { force: true });
     throw new RestorePartialError(error, replaced, before?.name ?? null);
   }
-  return { set, replaced, missing, before };
+  // Erst nach dem vollständigen Zurückspielen rotieren: das zurückgespielte Set wird dabei nicht gelöscht
+  const removedBeforeRestore = options.keepBeforeRestore === undefined ? [] : pruneBeforeRestore(dir, options.keepBeforeRestore, set.name);
+  return { set, replaced, missing, before, removedBeforeRestore };
 }
 
 /** Fehler beim Ersetzen, nachdem schon Dateien getauscht wurden: Der Stand ist gemischt. */

@@ -480,6 +480,11 @@ export type ClientMessage =
    */
   | { type: 'ADMIN_SETTING_SET'; requestId: number; key: ServerSettingKey; value: number | null }
   /**
+   * Admin: Passwort eines Kontos zurücksetzen (Phase 112). Der Server setzt ein Übergangspasswort, beendet alle Sitzungen
+   * und trennt offene Verbindungen des Kontos. Antwort ADMIN_PASSWORD_RESET.
+   */
+  | { type: 'ADMIN_RESET_PASSWORD'; requestId: number; username: string }
+  /**
    * Ältere eigene Kampf- und Spionageberichte aus dem Archiv des Servers (Phase 66), neueste zuerst: nur Berichte mit
    * kleinerer Ereignis-ID als `beforeEventId`, `limit` höchstens REPORT_QUERY_MAX_LIMIT. Antwort REPORTS_PAGE.
    * Optional nur Berichte über einen Gegner (`opponentId`, siehe getReportOpponent) bzw. einer Art (`reportType`, Phase 67).
@@ -635,6 +640,8 @@ export type ServerMessage =
   | { type: 'ADMIN_SEASONS'; requestId: number; available: boolean; current: CurrentSeason; seasons: SeasonSummary[] }
   /** nur an Admins: Server-Einstellungen (Antwort auf ADMIN_SETTINGS_QUERY und nach jeder Änderung, Phase 100) */
   | { type: 'ADMIN_SETTINGS'; settings: ServerSettingsView }
+  /** nur an den anfragenden Admin (Phase 112): Übergangspasswort; username/password null, wenn es das Konto nicht gibt */
+  | { type: 'ADMIN_PASSWORD_RESET'; requestId: number; username: string | null; password: string | null }
   /**
    * nur an Admins: Antwort auf ADMIN_SEASON_QUERY. Für die laufende Partie kommen Rangliste und Rassen-Auswertung aus dem
    * aktuellen Spielstand (`live`), sonst aus dem Archiv; `season` null und leere Listen, wenn die Partie unbekannt ist.
@@ -752,6 +759,10 @@ export function parseAction(value: unknown): PlayerAction | null {
     }
     case 'QUEUE_REMOVE':
       return isFiniteNumber(value.entryId) ? { type: 'QUEUE_REMOVE', empireId, entryId: value.entryId } : null;
+    case 'CANCEL_RUNNING': {
+      const order = parseQueuedOrder(value.order);
+      return order && isFiniteNumber(value.index) ? { type: 'CANCEL_RUNNING', empireId, order, index: value.index } : null;
+    }
     case 'QUEUE_MOVE':
       return isFiniteNumber(value.entryId) && isString(value.direction)
         ? { type: 'QUEUE_MOVE', empireId, entryId: value.entryId, direction: value.direction as never }
@@ -965,6 +976,10 @@ export function parseClientMessage(value: unknown): ClientMessage | null {
       return isFiniteNumber(value.requestId) ? { type: 'ADMIN_SEASONS_QUERY', requestId: value.requestId } : null;
     case 'ADMIN_SETTINGS_QUERY':
       return { type: 'ADMIN_SETTINGS_QUERY' };
+    case 'ADMIN_RESET_PASSWORD':
+      return isFiniteNumber(value.requestId) && isString(value.username)
+        ? { type: 'ADMIN_RESET_PASSWORD', requestId: value.requestId, username: value.username }
+        : null;
     case 'ADMIN_SETTING_SET':
       return isFiniteNumber(value.requestId) && isServerSettingKey(value.key) && (value.value === null || (typeof value.value === 'number' && Number.isInteger(value.value)))
         ? { type: 'ADMIN_SETTING_SET', requestId: value.requestId, key: value.key, value: value.value }
@@ -1053,6 +1068,7 @@ const SERVER_MESSAGE_TYPES: Record<ServerMessage['type'], true> = {
   REPORTS_PAGE: true,
   ADMIN_SEASONS: true,
   ADMIN_SETTINGS: true,
+  ADMIN_PASSWORD_RESET: true,
   ADMIN_SEASON: true,
   ADMIN_SEASON_ARCHIVED: true,
   SEASONS_INFO: true,

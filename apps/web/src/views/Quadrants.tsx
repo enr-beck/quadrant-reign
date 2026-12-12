@@ -104,12 +104,14 @@ export function Quadrants({ game }: { game: GameApi }) {
       label: m.common.countOf(fmt(o.count), m.buildings[o.building]),
       ticksLeft: o.ticksLeft,
       totalTicks: getBuildingTicks(e, o.building),
+      cancel: { order: { kind: 'building' as const, building: o.building, count: o.count }, index: i },
     })),
     ...e.annexQueue.map((o, i) => ({
       key: `annex-${i}`,
       label: m.queue.annexEntry(fmt(o.count)),
       ticksLeft: o.ticksLeft,
       totalTicks: Math.max(getAnnexTicks(e), o.ticksLeft),
+      cancel: { order: { kind: 'annex' as const, count: o.count }, index: i },
     })),
   ];
 

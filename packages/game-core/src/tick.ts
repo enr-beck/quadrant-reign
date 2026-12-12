@@ -230,7 +230,7 @@ function advanceFleets(state: GameState, ownerId: EmpireId, pending: EventEntry[
             type: 'COMBAT',
             role: 'defender',
             // Getarnt: Der Verteidiger erfährt nicht, wer angegriffen hat
-            report: cloaked ? { ...battle.report, attackerId: null } : battle.report,
+            report: combatReportFor('defender', battle.report),
             ...(revengeUntil === undefined ? {} : { revengeUntil }),
             breakdown: combatBreakdownFor('defender', battle.breakdown),
           },

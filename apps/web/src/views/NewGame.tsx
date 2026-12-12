@@ -8,6 +8,8 @@ import type { LoadResult } from '../game/persistence';
 import { cycleRaces, MAX_OPPONENTS, MIN_OPPONENTS, OPPONENT_RACE_MODES, type NewGameOptions, type OpponentRaceMode } from '../game/setup';
 import { plannedRaceBonuses, raceBonuses, raceSpecialShip } from '../game/text';
 import { useI18n } from '../i18n/I18nContext';
+import type { AccountApi } from '../game/useGame';
+import { DeleteAccountForm } from './Account';
 import { GAMEPLAY_HASH, routeHash } from '../route';
 
 type Mode = 'local' | 'online';
@@ -28,6 +30,8 @@ export interface OnlineJoinProps {
   onLogout: () => void;
   onCreateEmpire: (name: string, race: RaceId, emblem: Emblem) => void;
   onLinkEmpire: () => void;
+  /** Konto (angemeldet ohne Imperium): löschen ohne Spiel (Phase 112) */
+  account: AccountApi | null;
 }
 
 /** Auswahl der Rasse mit Beschreibung, Boni und Spezialschiff. */
@@ -120,6 +124,12 @@ function OnlineStart({ online }: { online: OnlineJoinProps }) {
             {t.createEmpire}
           </button>
         </form>
+        {online.account && (
+          <details className="delete-account">
+            <summary>{i18n.m.account.deleteTitle}</summary>
+            <DeleteAccountForm account={online.account} connected withEmpire={false} />
+          </details>
+        )}
       </>
     );
   }

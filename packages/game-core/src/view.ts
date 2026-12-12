@@ -1,7 +1,7 @@
 /**
  * Gefilterte Spielersicht: was ein einzelner Spieler vom Spielstand sehen darf.
  */
-import { combatBreakdownFor, combatReportFor } from './combat';
+import { combatBreakdownFor, combatReportFor, needsCombatReportFilter } from './combat';
 import { getEmpireEvents } from './events';
 import { allianceIdsByMember, alliancesForView, getAlliances } from './alliances';
 import { getMarketViews } from './market';
@@ -10,16 +10,17 @@ import { getSortedEmpireIds } from './state';
 import type { EmpireId, GameEvent, GameState, PlayerView, PublicEmpire } from './types';
 
 /**
- * Kampfberichte des Angreifers ohne Verteidigungskraft (Phase 65); neue Berichte entstehen schon so, ältere
- * gespeicherte filtert erst die Sicht (auch das Berichtsarchiv des Servers, Phase 66).
+ * Kampfberichte aus Sicht der eigenen Seite (combatReportFor: Phasen 65, 83, 110); neue Berichte entstehen schon so,
+ * ältere gespeicherte filtert erst die Sicht (auch das Berichtsarchiv des Servers, Phase 66).
  */
 export function toViewEvent(event: GameEvent): GameEvent {
-  if (event.type !== 'COMBAT' || event.role !== 'attacker') return event;
-  if (event.report.defensePower === undefined && !event.breakdown?.defense) return event;
+  if (event.type !== 'COMBAT') return event;
+  const breakdown = event.role === 'attacker' && event.breakdown?.defense !== undefined;
+  if (!needsCombatReportFilter(event.role, event.report) && !breakdown) return event;
   return {
     ...event,
-    report: combatReportFor('attacker', event.report),
-    ...(event.breakdown ? { breakdown: combatBreakdownFor('attacker', event.breakdown) } : {}),
+    report: combatReportFor(event.role, event.report),
+    ...(breakdown && event.breakdown ? { breakdown: combatBreakdownFor('attacker', event.breakdown) } : {}),
   };
 }
 

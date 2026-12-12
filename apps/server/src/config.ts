@@ -58,6 +58,8 @@ export interface ServerConfig {
   backupIntervalMinutes: number;
   /** so viele neueste Sicherungssets bleiben erhalten */
   backupKeep: number;
+  /** so viele neueste Sicherungen „…-before-restore“ bleiben nach einem Wiederherstellen (Phase 113) */
+  backupKeepBeforeRestore: number;
   /** /health meldet „stalled“, wenn so viele Tick-Intervalle ohne erfolgreichen Tick vergangen sind */
   healthStallTicks: number;
   /** Vorgabe für das Season-Ende (ms seit 1970), wenn die Partie noch keins hat und es in der Zukunft liegt; null = keine (Phase 88/90) */
@@ -102,6 +104,7 @@ export const DEFAULT_CONFIG: ServerConfig = {
   backupDir: null,
   backupIntervalMinutes: 60,
   backupKeep: 48,
+  backupKeepBeforeRestore: 5,
   healthStallTicks: 3,
   seasonEndAt: null,
   saveWarnMs: 250,
@@ -239,6 +242,7 @@ export function readConfig(env: Record<string, string | undefined>): ServerConfi
     backupDir: env.BACKUP_DIR?.trim() || DEFAULT_CONFIG.backupDir,
     backupIntervalMinutes: setting('backupIntervalMinutes'),
     backupKeep: setting('backupKeep'),
+    backupKeepBeforeRestore: intFrom(env.BACKUP_KEEP_BEFORE_RESTORE, DEFAULT_CONFIG.backupKeepBeforeRestore, 1, 1_000, 'BACKUP_KEEP_BEFORE_RESTORE'),
     healthStallTicks: intFrom(env.HEALTH_STALL_TICKS, DEFAULT_CONFIG.healthStallTicks, 1, 1_000, 'HEALTH_STALL_TICKS'),
     seasonEndAt: timeFrom(env.SEASON_END_AT, 'SEASON_END_AT'),
     saveWarnMs: intFrom(env.SAVE_WARN_MS, DEFAULT_CONFIG.saveWarnMs, 1, 600_000, 'SAVE_WARN_MS'),

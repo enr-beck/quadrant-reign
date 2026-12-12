@@ -733,6 +733,8 @@ export type PlayerAction =
   /** Auftrag ans Ende seiner Warteschlange stellen */
   | { type: 'QUEUE_ADD'; empireId: EmpireId; order: QueuedOrder }
   | { type: 'QUEUE_REMOVE'; empireId: EmpireId; entryId: number }
+  /** Phase 111: laufenden Auftrag abbrechen; index = Position in buildQueue/shipQueue/annexQueue (bei Forschung ohne Bedeutung) */
+  | { type: 'CANCEL_RUNNING'; empireId: EmpireId; order: QueuedOrder; index: number }
   /** Eintrag um eine Position verschieben */
   | { type: 'QUEUE_MOVE'; empireId: EmpireId; entryId: number; direction: QueueDirection }
   /** Eigenen Anfängerschutz sofort und endgültig beenden */
@@ -787,10 +789,13 @@ export interface CombatReport {
   /** nur Angreifer: grobe Einschätzung des Kräfteverhältnisses (Phase 65) */
   forceTier?: CombatForceTier;
   attackerWon: boolean;
+  /** im Bericht des Verteidigers eines getarnten Angriffs leer (Phase 110), dann steht die Summe in attackerLossesTotal */
   attackerLosses: ShipCounts;
+  /** Phase 110: nur im Bericht des Verteidigers eines getarnten Angriffs – Verluste des Angreifers ohne Schiffstypen */
+  attackerLossesTotal?: number;
   defenderLosses: ShipCounts;
   quadrantsConquered: number;
-  /** Kampfschiffe des Verteidigers, die Untergrundhangars vor der Zerstörung bewahrt haben, nur wenn > 0 */
+  /** Kampfschiffe des Verteidigers, die Untergrundhangars vor der Zerstörung bewahrt haben, nur wenn > 0; seit Phase 110 nur im Bericht des Verteidigers */
   defenderSheltered?: number;
   /** Angriffs-Status des Verteidigers vor dem Kampf, nur wenn er die Verluste gesenkt hat (gelb/rot) */
   defenderSiege?: Exclude<SiegeStatus, 'white'>;
@@ -911,6 +916,8 @@ export type GameEventPayload =
   | { type: 'RESEARCH_COMPLETED'; research: ResearchId; level: number }
   /** Forschung aufgegeben (Phase 59); `level` = Stufe davor */
   | { type: 'RESEARCH_ABANDONED'; research: ResearchId; level: number }
+  /** Phase 111: laufender Auftrag abgebrochen; refund nur bei Schiffen */
+  | { type: 'RUNNING_CANCELLED'; order: QueuedOrder; refund?: Resources }
   | { type: 'FLEET_LAUNCHED'; fleetId: number; targetId: EmpireId; ships: ShipCounts; arrivalTick: number; /** nur Spione (Phase 49) */ mission?: SpyMission }
   | { type: 'FLEET_RETURNED'; fleetId: number; ships: ShipCounts; /** nur Spione (Phase 49) */ mission?: SpyMission }
   /** Kampfbericht – je ein Eintrag für Angreifer (role attacker) und Verteidiger (role defender) */

@@ -82,7 +82,7 @@ export const help = {
         `Konstruktionshalle: −${v.hallPerPercent} Schiffskosten je Prozent deiner Quadranten mit Konstruktionshallen, höchstens −${v.hallMax}.`,
         `Nanitenfabrik: −${v.nanitePerPercent} Kosten für Einrichtungen je Prozent deiner Quadranten mit Nanitenfabriken, höchstens −${v.naniteMax}. Je volle ${v.nanitePercentPerTick}${NBSP}% wird jede Einrichtung 1 Tick schneller fertig, höchstens ${v.naniteTicksMax} Ticks.`,
         `Ressourcenbunker: Je Bunker sind ${v.bunkerCredits} Credits und ${v.bunkerTitanium} Titanium geschützt. Sonden sehen diesen Vorrat nicht, und Spione können ihn nicht stehlen.`,
-        `Untergrundhangar: Je Hangar verlierst du bei einer Verteidigung ${v.hangarShips} Kampfschiffe weniger, die wertvollsten zuerst. Für angreifende Flotten gilt das nicht.`,
+        `Untergrundhangar: Je Hangar verlierst du bei einer Verteidigung ${v.hangarShips} Kampfschiffe weniger, die wertvollsten zuerst. Für angreifende Flotten gilt das nicht. Wie viele Schiffe gerettet wurden, steht nur in deinem Bericht; der Angreifer erfährt es nicht.`,
         `Geheimdienstzentrale: +${v.intelPerPercent} Spionageangriff und Spionageabwehr je Prozent deiner Quadranten mit Geheimdienstzentralen, höchstens +${v.intelMax}.`,
         `Jede Einrichtung braucht ${v.buildTicks} Ticks Bauzeit. Kosten werden beim Auftrag abgezogen, der Quadrant ist ab dann belegt.`,
         'Abreißen gibt den Quadranten frei, erstattet aber keine Kosten.',

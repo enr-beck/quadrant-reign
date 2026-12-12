@@ -354,6 +354,7 @@ export function Research({ game }: { game: GameApi }) {
                     label: m.inProgress.researchLevel(m.research[active.research].name, fmt(e.research[active.research] + 1)),
                     ticksLeft: active.ticksLeft,
                     totalTicks: getResearchDuration(e, active.research),
+                    cancel: { order: { kind: 'research' as const, research: active.research }, index: 0 },
                   },
                 ]
               : []

@@ -242,6 +242,13 @@ test('Spielablauf nur mit Tippen: bauen, Max, Rangliste', async ({ page }) => {
   await openTab(page, 'Werft & Flotte', 'tap');
   await expect(page.locator('.in-progress li')).toHaveText([/Patrouillenjäger noch \d+ Tick/]);
   await expectMobileLayout(page, width, 'Im Bau: Werft');
+  // Phase 111: Abbrechen mit Rückfrage passt auf den Bildschirm
+  await page.getByRole('button', { name: /Patrouillenjäger abbrechen$/ }).tap();
+  await expect(page.locator('.in-progress').getByRole('alert')).toContainText('Erstattet werden');
+  await expectMobileLayout(page, width, 'Im Bau: Abbrechen-Rückfrage');
+  await page.locator('.panel', { has: page.locator('.in-progress') }).screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-111-abbrechen.png` });
+  await page.getByRole('button', { name: 'Endgültig abbrechen' }).tap();
+  await expect(page.getByText('Keine Schiffe im Bau.')).toBeVisible();
 
   // Rangliste: eigene Karte hervorgehoben
   await openTab(page, 'Rangliste', 'tap');

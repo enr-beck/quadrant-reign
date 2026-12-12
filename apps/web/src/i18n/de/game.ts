@@ -284,6 +284,7 @@ export const reasons = {
   UNKNOWN_QUEUE_ORDER: 'Unbekannter Auftrag',
   QUEUE_FULL: 'Die Warteschlange ist voll',
   QUEUE_ENTRY_NOT_FOUND: 'Diesen Eintrag gibt es nicht mehr',
+  RUNNING_ORDER_NOT_FOUND: 'Dieser Auftrag läuft nicht mehr',
   QUEUE_CANNOT_MOVE: 'Weiter geht es nicht',
   // Allianzen (Phase 91)
   TARGET_ALLIED: 'Ziel ist in deiner Allianz',
@@ -324,6 +325,8 @@ export const events = {
   bred: (n: N, what: string) => `Schiffsbrut: ${n}× ${what} entstanden`,
   researchCompleted: (research: string, level: N) => `${research} erreicht Stufe ${level}`,
   researchAbandoned: (research: string, level: N) => `${research} (Stufe ${level}) aufgegeben`,
+  runningCancelled: (what: string) => `Laufender Auftrag abgebrochen: ${what}`,
+  runningCancelledRefund: (what: string, cr: N, ti: N) => `Laufender Auftrag abgebrochen: ${what}, ${cr} Credits und ${ti} Titanium erstattet`,
   marketBought: (amount: N, good: string, credits: N, fee: N) => `${amount} ${good} für ${credits} Credits gekauft (zzgl. ${fee} Gebühr)`,
   marketSold: (amount: N, good: string, credits: N, fee: N) => `${amount} ${good} für ${credits} Credits verkauft (abzgl. ${fee} Gebühr)`,
   marketPlaced: (side: TradeSide, amount: N, good: string, price: N) =>

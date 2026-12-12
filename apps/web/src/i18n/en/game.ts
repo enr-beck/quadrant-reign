@@ -277,6 +277,7 @@ export const reasons: Messages['reasons'] = {
   UNKNOWN_QUEUE_ORDER: 'Unknown order',
   QUEUE_FULL: 'The queue is full',
   QUEUE_ENTRY_NOT_FOUND: 'This entry no longer exists',
+  RUNNING_ORDER_NOT_FOUND: 'This order is no longer running',
   QUEUE_CANNOT_MOVE: 'Cannot move further',
   // Alliances (phase 91)
   TARGET_ALLIED: 'Target is in your alliance',
@@ -316,6 +317,8 @@ export const events: Messages['events'] = {
   bred: (n: N, what: string) => `Ship brood: ${n}× ${what} spawned`,
   researchCompleted: (research: string, level: N) => `${research} reached level ${level}`,
   researchAbandoned: (research: string, level: N) => `Abandoned ${research} (level ${level})`,
+  runningCancelled: (what: string) => `Cancelled running order: ${what}`,
+  runningCancelledRefund: (what: string, cr: N, ti: N) => `Cancelled running order: ${what}, refunded ${cr} credits and ${ti} titanium`,
   marketBought: (amount: N, good: string, credits: N, fee: N) => `Bought ${amount} ${good} for ${credits} credits (plus ${fee} fee)`,
   marketSold: (amount: N, good: string, credits: N, fee: N) => `Sold ${amount} ${good} for ${credits} credits (minus ${fee} fee)`,
   marketPlaced: (side: TradeSide, amount: N, good: string, price: N) => `Placed ${side === 'buy' ? 'buy order' : 'sell offer'} for ${amount} ${good} at ${price}`,

@@ -46,7 +46,7 @@ export const online = {
   INVALID_TARGET: 'Diesen Spieler gibt es nicht, oder er nimmt keine Direktnachrichten an',
   INVALID_REPORT: 'Bitte gib einen Grund an (höchstens 300 Zeichen)',
   REPORT_RATE_LIMITED: 'Du hast gerade viele Meldungen geschickt – bitte später erneut versuchen',
-  ACCOUNT_DELETED: 'Das Konto wurde gelöscht. Dein Imperium spielt jetzt die KI weiter.',
+  ACCOUNT_DELETED: 'Das Konto wurde gelöscht. Hatte es ein Imperium, spielt es jetzt die KI weiter.',
   SEASON_ENDED: 'Diese Season ist beendet. Bis zur nächsten Season ist die Welt eingefroren.',
 } satisfies Record<OnlineError | 'NOT_CONNECTED', string>;
 
@@ -164,6 +164,8 @@ export const account = {
     'Löscht dein Konto und alle Anmeldungen. Dein Imperium bleibt in der Galaxie, wird aber unter einem KI-Namen von der KI weitergespielt; deine Chatnachrichten werden entfernt. Das lässt sich nicht rückgängig machen.',
   deleteButton: 'Konto löschen …',
   confirmDelete: 'Wirklich löschen? Das Imperium geht an die KI und das Konto ist endgültig weg.',
+  deleteTextNoEmpire: 'Löscht dein Konto und alle Anmeldungen. Das lässt sich nicht rückgängig machen.',
+  confirmDeleteNoEmpire: 'Wirklich löschen? Das Konto ist dann endgültig weg.',
   deleteFinal: 'Endgültig löschen',
   cancel: 'Abbrechen',
 };

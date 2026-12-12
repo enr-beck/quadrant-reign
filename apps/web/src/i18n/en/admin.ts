@@ -252,6 +252,17 @@ export const adminHostility: Messages['adminHostility'] = {
 };
 
 export const adminSettings: Messages['adminSettings'] = {
+  passwordReset: {
+    title: 'Reset password',
+    intro: 'Sets a random temporary password, ends all sessions of the account and disconnects its open connections. Only you see the password; pass it to the player in a safe way.',
+    username: 'Username',
+    submit: 'Reset password …',
+    confirm: (name: string) => `Really reset the password of “${name}”? The account is signed out everywhere.`,
+    confirmFinal: 'Reset',
+    cancel: 'Cancel',
+    done: (name: string) => `New temporary password for “${name}”:`,
+    notFound: (name: string) => `There is no account “${name}”.`,
+  },
   title: 'Server settings',
   intro: 'These values apply at once and are kept across restarts. The default comes from the server\'s environment variable; “Default” undoes your change.',
   restartNote: 'Port, files, security limits and admin accounts stay environment variables and need a restart.',

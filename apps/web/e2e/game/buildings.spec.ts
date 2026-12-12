@@ -57,7 +57,7 @@ test('Quadranten, Werft und Forschung zeigen laufende Aufträge mit Restdauer', 
   await page.locator('.panel', { hasText: 'Quadranten annektieren' }).getByRole('button', { name: 'Annektieren' }).click();
   await nextTick(page);
   // Was zuerst fertig wird, steht oben; Balken zeigt den Fortschritt
-  await expect(buildings.getByRole('listitem')).toHaveText(['1× Dock noch 18 Tick(s)', '1 Quadrant(en) noch 19 Tick(s)', '2× Weltraumhafen noch 19 Tick(s)']);
+  await expect(buildings.getByRole('listitem')).toHaveText(['1× Dock noch 18 Tick(s) Abbrechen', '1 Quadrant(en) noch 19 Tick(s) Abbrechen', '2× Weltraumhafen noch 19 Tick(s) Abbrechen']);
   await expect(buildings.getByRole('meter', { name: 'Fortschritt: 1× Dock' })).toHaveAttribute('aria-valuenow', '2');
   await buildings.screenshot({ path: 'e2e-screenshots/34-im-bau-quadranten.png' });
   await openTab(page, 'Kommandozentrale');
@@ -74,14 +74,14 @@ test('Quadranten, Werft und Forschung zeigen laufende Aufträge mit Restdauer', 
   const ships = panel(page, 'Schiffe im Bau');
   await expect(ships).toContainText('Keine Schiffe im Bau.');
   await page.getByRole('row', { name: /Klauenjäger/ }).getByRole('button', { name: 'Bauen' }).click();
-  await expect(ships.getByRole('listitem')).toHaveText([/^1× Klauenjäger noch \d+ Tick\(s\)$/]);
+  await expect(ships.getByRole('listitem')).toHaveText([/^1× Klauenjäger noch \d+ Tick\(s\) Abbrechen$/]);
   await page.screenshot({ path: 'e2e-screenshots/35-im-bau-werft.png', fullPage: true });
 
   await ticks(page, 20); // alle Bauaufträge und der Quadrantenkauf fertig, genug Credits für die Forschung
   await openTab(page, 'Forschung');
   await researchRow(page, 'Tiefenbohrer').getByRole('button', { name: 'Erforschen' }).click();
   await nextTick(page);
-  await expect(page.locator('.in-progress li')).toHaveText(['Tiefenbohrer, Stufe 1 noch 15 Tick(s)']);
+  await expect(page.locator('.in-progress li')).toHaveText(['Tiefenbohrer, Stufe 1 noch 15 Tick(s) Abbrechen']);
   await page.locator('.panel').first().screenshot({ path: 'e2e-screenshots/36-in-arbeit-forschung.png' });
 
   // Fertige Aufträge verschwinden aus der Liste; der gekaufte Quadrant ist angekommen
@@ -89,6 +89,43 @@ test('Quadranten, Werft und Forschung zeigen laufende Aufträge mit Restdauer', 
   await expect(buildings).toContainText('Keine Einrichtungen im Bau und keine Quadrantenkäufe unterwegs.');
   await openTab(page, 'Kommandozentrale');
   await expect(page.getByText('1 neue(r) Quadrant(en) gehören jetzt zu deinem Imperium')).toBeVisible();
+});
+
+test('Laufende Aufträge abbrechen: Rückfrage, Erstattung nur bei Schiffen (Phase 111)', async ({ page }) => {
+  await startGame(page);
+
+  await openTab(page, 'Quadranten');
+  const buildings = panel(page, 'Im Bau');
+  await page.getByRole('row', { name: /^Dock/ }).getByRole('button', { name: 'Bauen' }).click();
+  await buildings.getByRole('button', { name: '1× Dock abbrechen' }).click();
+  await expect(buildings.getByRole('alert')).toHaveText('1× Dock abbrechen? Die Kosten werden nicht erstattet.');
+  // Weiterlaufen lassen schließt die Rückfrage
+  await buildings.getByRole('button', { name: 'Weiterlaufen lassen' }).click();
+  await expect(buildings.getByRole('alert')).toHaveCount(0);
+  await buildings.getByRole('button', { name: '1× Dock abbrechen' }).click();
+  await buildings.screenshot({ path: 'e2e-screenshots/111-abbrechen-rueckfrage.png' });
+  await buildings.getByRole('button', { name: 'Endgültig abbrechen' }).click();
+  await expect(buildings).toContainText('Keine Einrichtungen im Bau und keine Quadrantenkäufe unterwegs.');
+
+  await openTab(page, 'Werft & Flotte');
+  const ships = panel(page, 'Schiffe im Bau');
+  await page.getByRole('row', { name: /Klauenjäger/ }).getByRole('button', { name: 'Bauen' }).click();
+  const credits = await stat(page, 'Credits').textContent();
+  await ships.getByRole('button', { name: '1× Klauenjäger abbrechen' }).click();
+  await expect(ships.getByRole('alert')).toHaveText(/^1× Klauenjäger abbrechen\? Erstattet werden [\d.]+ Credits und [\d.]+ Titanium \(wie beim Entlassen\)\.$/);
+  await ships.getByRole('button', { name: 'Endgültig abbrechen' }).click();
+  await expect(ships).toContainText('Keine Schiffe im Bau.');
+  await expect(stat(page, 'Credits')).not.toHaveText(credits!);
+
+  await ticks(page, 20); // genug für die Forschung (wie im Test oben)
+  await openTab(page, 'Forschung');
+  await researchRow(page, 'Tiefenbohrer').getByRole('button', { name: 'Erforschen' }).click();
+  await page.getByRole('button', { name: 'Tiefenbohrer, Stufe 1 abbrechen' }).click();
+  await page.getByRole('button', { name: 'Endgültig abbrechen' }).click();
+  await expect(page.getByText('Gerade läuft keine Forschung.')).toBeVisible();
+
+  await openTab(page, 'Berichte');
+  await expect(page.getByText(/Laufender Auftrag abgebrochen: .*Klauenjäger, [\d.]+ Credits und [\d.]+ Titanium erstattet/)).toBeVisible();
 });
 
 test('Warteschlangen: einreihen, verschieben, entfernen, Start im nächsten Tick', async ({ page }) => {

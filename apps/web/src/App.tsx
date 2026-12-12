@@ -252,6 +252,7 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
           onLogout: online.logout,
           onCreateEmpire: online.createEmpire,
           onLinkEmpire: online.linkEmpire,
+          account: online.account,
         }}
       />
     );

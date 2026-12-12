@@ -65,6 +65,7 @@ export function Shipyard({ game }: { game: GameApi }) {
     ticksLeft: o.ticksLeft,
     // Aufträge behalten ihre Bauzeit; baut der Typ inzwischen schneller, zählt der längere Wert
     totalTicks: Math.max(getShipBuildTicks(e, o.shipType), o.ticksLeft),
+    cancel: { order: { kind: 'ship' as const, shipType: o.shipType, count: o.count }, index: i },
   }));
   const capacityInfo = (
     <span className="capacity">

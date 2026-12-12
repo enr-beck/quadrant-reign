@@ -10,6 +10,7 @@ import {
   RACES,
   SHIPS,
   SHIP_TYPE_IDS,
+  type CombatReport,
   type GameEvent,
   type MissionGoal,
   type QueuedOrder,
@@ -157,6 +158,13 @@ export function hasShipsOfKind(ships: ShipCounts, kind: ShipKind): boolean {
 }
 
 /** Schiffe nach Art getrennt, z. B. „Kampfschiffe: 15× Klauenjäger; Spionageschiffe: 3× Nebelpirscher“ (leere Arten fehlen). */
+/** Verluste des Angreifers; beim getarnten Angriff sieht der Verteidiger nur die Summe (Phase 110). */
+export function attackerLossesText(i18n: I18n, report: CombatReport): string {
+  return report.attackerLossesTotal !== undefined
+    ? i18n.m.reports.attackerLossesTotal(i18n.fmt(report.attackerLossesTotal))
+    : shipList(i18n, report.attackerLosses);
+}
+
 export function shipListByKind(i18n: I18n, ships: ShipCounts): string {
   const parts = SHIP_KINDS.filter((kind) => hasShipsOfKind(ships, kind)).map(
     (kind) => `${i18n.m.common.shipKinds[kind]}: ${shipList(i18n, ships, kind)}`,
@@ -220,6 +228,10 @@ export function describeEvent(i18n: I18n, names: NameSource, event: GameEvent): 
       return t.researchCompleted(m.research[event.research].name, fmt(event.level));
     case 'RESEARCH_ABANDONED':
       return t.researchAbandoned(m.research[event.research].name, fmt(event.level));
+    case 'RUNNING_CANCELLED':
+      return event.refund
+        ? t.runningCancelledRefund(queuedOrderText(i18n, event.order), fmt(event.refund.credits), fmt(event.refund.titanium))
+        : t.runningCancelled(queuedOrderText(i18n, event.order));
     case 'FLEET_LAUNCHED':
       return event.mission
         ? t.spiesLaunched(String(event.fleetId), m.missions[event.mission], empireName(names, event.targetId), String(event.arrivalTick))
@@ -409,7 +421,7 @@ export function combatReportText(i18n: I18n, names: NameSource, event: Extract<G
     line(t.attacker, r.attackerId === null ? t.cloakedAttacker : empireName(names, r.attackerId)),
     line(t.defender, empireName(names, r.defenderId)),
     ...power,
-    line(t.attackerLosses, shipList(i18n, r.attackerLosses)),
+    line(t.attackerLosses, attackerLossesText(i18n, r)),
     line(t.defenderLosses, shipList(i18n, r.defenderLosses)),
     line(t.conquered, fmt(r.quadrantsConquered)),
   ].join('\n');

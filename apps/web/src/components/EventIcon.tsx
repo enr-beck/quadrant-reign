@@ -27,6 +27,8 @@ export function eventIcon(event: GameEvent): IconName {
     case 'RESEARCH_COMPLETED':
     case 'RESEARCH_ABANDONED':
       return 'research';
+    case 'RUNNING_CANCELLED':
+      return event.order.kind === 'building' ? 'build' : event.order.kind === 'ship' ? 'ship' : event.order.kind === 'annex' ? 'quadrants' : 'research';
     case 'QUADRANTS_ANNEXED':
     case 'QUADRANTS_ARRIVED':
       return 'quadrants';

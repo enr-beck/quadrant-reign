@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { applyAction } from '../src/actions';
-import { applyCombatLosses, getShipsValue, resolveBattle, shelterLosses } from '../src/combat';
+import { applyCombatLosses, combatReportFor, getShipsValue, resolveBattle, shelterLosses } from '../src/combat';
 import { BUILDINGS, STANDARD_BUILD_TICKS, STATE_VERSION } from '../src/constants';
 import { getTheftAmount, resolveSpyMission } from '../src/espionage';
 import {
@@ -15,6 +15,7 @@ import {
 } from '../src/modifiers';
 import { migrateState, updateEmpire } from '../src/state';
 import type { BuildingId, GameState, RaceId } from '../src/types';
+import { toViewEvent } from '../src/view';
 import { makeEmpire, testGame } from './helpers';
 
 const buildings = (b: Partial<Record<BuildingId, number>> = {}) => ({
@@ -151,6 +152,12 @@ describe('Untergrundhangar', () => {
     expect(out.report.defenderSheltered).toBe(8);
     expect(out.state.empires[B]!.ships.drakonidFlameCruiser).toBe(100 - lost + 8);
     expect(out.report.attackerLosses).toEqual(without.report.attackerLosses);
+    // Phase 110: nur der Verteidiger erfährt von den Hangars
+    expect(combatReportFor('defender', out.report).defenderSheltered).toBe(8);
+    expect(combatReportFor('attacker', out.report)).not.toHaveProperty('defenderSheltered');
+    const { defensePower: _power, ...withoutPower } = out.report;
+    const stored = toViewEvent({ id: 1, empireId: A, type: 'COMBAT', tick: 1, role: 'attacker', report: withoutPower });
+    expect(stored.type === 'COMBAT' && stored.report).not.toHaveProperty('defenderSheltered');
 
     // Hangars des Angreifers schützen die angreifende Flotte nicht
     const attackerHangars = updateEmpire(base, A, (e) => ({ ...e, buildings: { ...e.buildings, undergroundHangar: 50 } }));

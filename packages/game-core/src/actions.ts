@@ -26,6 +26,7 @@ import { checkAttackRules, checkSpyRules, contextFromState, contextFromView, con
 import { fail, hasOwn, isPositiveInteger, OK, REASONS } from './reasons';
 import { applyCancelOrder, applyPlaceOrder, applySystemTrade, checkCancelOrder, checkPlaceOrder, checkSystemTrade, isTradeGood } from './market';
 import { addToQueue, checkQueueAdd, checkQueueMove, checkQueueRemove, moveInQueue, removeFromQueue } from './queues';
+import { applyCancelRunning, checkCancelRunning } from './running';
 import { checkCanAbandonResearch, checkCanResearch, getResearchCost, getResearchDuration, getResearchNexiumCost } from './research';
 import { normalizeShips, subtractShips } from './ships';
 import { countSpecialShips, getSpecialShipLimit, isSpecialShip } from './specialShips';
@@ -185,6 +186,8 @@ function validateInContext(ctx: RuleContext, action: PlayerAction): ValidationRe
       return checkQueueAdd(empire, action.order);
     case 'QUEUE_REMOVE':
       return checkQueueRemove(empire, action.entryId);
+    case 'CANCEL_RUNNING':
+      return checkCancelRunning(empire, action.order, action.index);
     case 'QUEUE_MOVE':
       return checkQueueMove(empire, action.entryId, action.direction);
     case 'END_PROTECTION':
@@ -365,6 +368,8 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
       return updateEmpire(state, action.empireId, (e) => ({ ...addToQueue(e, action.order), stats: { ...e.stats, queued: e.stats.queued + 1 } }));
     case 'QUEUE_REMOVE':
       return updateEmpire(state, action.empireId, (e) => removeFromQueue(e, action.entryId));
+    case 'CANCEL_RUNNING':
+      return applyCancelRunning(state, action.empireId, action.order, action.index);
     case 'QUEUE_MOVE':
       return updateEmpire(state, action.empireId, (e) => moveInQueue(e, action.entryId, action.direction));
     case 'END_PROTECTION': {

@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from 'react';
 import type { ServerSetting, ServerSettingChange, ServerSettingKey } from '@quadrant-reign/game-core';
-import { Panel } from '../../components/ui';
+import { ConfirmAction, Panel } from '../../components/ui';
 import type { AdminApi } from '../../game/useGame';
 import { codeText } from '../../game/text';
 import { useRequest } from '../../game/useRequest';
@@ -38,7 +38,63 @@ export function AdminSettings({ admin }: { admin: AdminApi }) {
           <SettingsHistory entries={view.history} />
         </Panel>
       )}
+      <PasswordReset admin={admin} />
     </div>
+  );
+}
+
+/** Passwort eines Kontos zurücksetzen (Phase 112): Übergangspasswort nur für diesen Admin, Verbindungen des Kontos enden. */
+function PasswordReset({ admin }: { admin: AdminApi }) {
+  const { m } = useI18n();
+  const t = m.adminSettings.passwordReset;
+  const [name, setName] = useState('');
+  const [confirming, setConfirming] = useState(false);
+  const [asked, setAsked] = useState('');
+  const request = useRequest((username: string) => admin.accounts.resetPassword(username), admin.accounts.lastReset);
+  const inputId = useId();
+  const answer = request.current;
+  const trimmed = name.trim();
+  return (
+    <Panel title={t.title} wide>
+      <p className="dim">{t.intro}</p>
+      <form
+        className="inline"
+        onSubmit={(ev) => {
+          ev.preventDefault();
+          if (trimmed !== '') setConfirming(true);
+        }}
+      >
+        <label htmlFor={inputId}>{t.username}</label>
+        <input id={inputId} type="text" autoComplete="off" value={name} onChange={(ev) => setName(ev.target.value)} />
+        <button type="submit" disabled={trimmed === '' || confirming || request.pending}>
+          {t.submit}
+        </button>
+      </form>
+      {confirming && (
+        <ConfirmAction
+          message={t.confirm(trimmed)}
+          confirmLabel={t.confirmFinal}
+          cancelLabel={t.cancel}
+          onConfirm={() => {
+            setAsked(trimmed);
+            request.run(trimmed);
+            setConfirming(false);
+          }}
+          onClose={() => setConfirming(false)}
+        />
+      )}
+      {answer && (
+        <p role="status" data-testid="password-reset-result">
+          {answer.username !== null && answer.password !== null ? (
+            <>
+              {t.done(answer.username)} <code className="secret">{answer.password}</code>
+            </>
+          ) : (
+            t.notFound(asked)
+          )}
+        </p>
+      )}
+    </Panel>
   );
 }
 

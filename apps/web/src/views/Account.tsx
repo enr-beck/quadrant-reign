@@ -2,7 +2,7 @@ import { useId, useState, type FormEvent } from 'react';
 import { PASSWORD_MAX_LENGTH, isValidPassword } from '@quadrant-reign/game-core';
 import { Panel } from '../components/ui';
 import type { AccountResult } from '../game/online';
-import type { GameApi } from '../game/useGame';
+import type { AccountApi, GameApi } from '../game/useGame';
 import { useRequest } from '../game/useRequest';
 import { useI18n } from '../i18n/I18nContext';
 import type { Navigate } from '../tabs';
@@ -38,9 +38,6 @@ export function Account({ game }: { game: GameApi; navigate: Navigate }) {
   const lastResult = account?.lastResult ?? null;
   const change = useRequest(account?.changePassword ?? offline, lastResult);
   const exportData = useRequest(account?.exportData ?? offline, lastResult);
-  const remove = useRequest(account?.deleteAccount ?? offline, lastResult);
-  const [deletePassword, setDeletePassword] = useState('');
-  const [confirming, setConfirming] = useState(false);
   const hintId = useId();
   const mismatchId = useId();
 
@@ -58,15 +55,6 @@ export function Account({ game }: { game: GameApi; navigate: Navigate }) {
       setNext('');
       setRepeat('');
     }
-  };
-
-  const submitDelete = (ev: FormEvent) => {
-    ev.preventDefault();
-    if (!connected || deletePassword === '') return;
-    if (!confirming) return setConfirming(true);
-    remove.run(deletePassword);
-    setDeletePassword('');
-    setConfirming(false);
   };
 
   return (
@@ -132,8 +120,33 @@ export function Account({ game }: { game: GameApi; navigate: Navigate }) {
       </Panel>
 
       <Panel title={t.deleteTitle}>
+        <DeleteAccountForm account={account} connected={connected} />
+      </Panel>
+    </div>
+  );
+}
+
+/**
+ * Konto löschen mit Passwort und Rückfrage. Auch auf dem Bildschirm „Imperium gründen“ (Phase 112):
+ * ohne Imperium fehlt der Hinweis, dass die KI es übernimmt.
+ */
+export function DeleteAccountForm({ account, connected, withEmpire = true }: { account: AccountApi; connected: boolean; withEmpire?: boolean }) {
+  const { m } = useI18n();
+  const t = m.account;
+  const remove = useRequest(account.deleteAccount, account.lastResult);
+  const [deletePassword, setDeletePassword] = useState('');
+  const [confirming, setConfirming] = useState(false);
+  const submitDelete = (ev: FormEvent) => {
+    ev.preventDefault();
+    if (!connected || deletePassword === '') return;
+    if (!confirming) return setConfirming(true);
+    remove.run(deletePassword);
+    setDeletePassword('');
+    setConfirming(false);
+  };
+  return (
         <form onSubmit={submitDelete} aria-label={t.deleteTitle}>
-          <p className="dim small">{t.deleteText}</p>
+          <p className="dim small">{withEmpire ? t.deleteText : t.deleteTextNoEmpire}</p>
           <label className="field">
             <span>{t.currentPassword}</span>
             <input
@@ -149,7 +162,7 @@ export function Account({ game }: { game: GameApi; navigate: Navigate }) {
           </label>
           {confirming && (
             <p className="notice" role="alert">
-              {t.confirmDelete}
+              {withEmpire ? t.confirmDelete : t.confirmDeleteNoEmpire}
             </p>
           )}
           <div className="row">
@@ -164,7 +177,5 @@ export function Account({ game }: { game: GameApi; navigate: Navigate }) {
           </div>
           <ResultNote answer={remove.current} success="" />
         </form>
-      </Panel>
-    </div>
   );
 }

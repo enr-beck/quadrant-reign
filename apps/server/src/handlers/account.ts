@@ -71,7 +71,31 @@ function exportReports(ctx: ServerContext, empireId: EmpireId | null): GameEvent
   }
 }
 
-export const accountHandlers: HandlerTable<'AUTH' | 'LOGOUT' | 'CHANGE_PASSWORD' | 'DELETE_ACCOUNT' | 'EXPORT_DATA'> = {
+export const accountHandlers: HandlerTable<'AUTH' | 'LOGOUT' | 'CHANGE_PASSWORD' | 'DELETE_ACCOUNT' | 'EXPORT_DATA' | 'ADMIN_RESET_PASSWORD'> = {
+  /**
+   * Passwort-Reset durch einen Admin (Phase 112): wie `accountsCli reset-password`, aber im laufenden Server, sodass
+   * auch offene Verbindungen des Kontos enden. Das Übergangspasswort geht nur an den anfragenden Admin, nicht ins Log.
+   */
+  ADMIN_RESET_PASSWORD: {
+    needs: 'admin',
+    async handle(ctx, socket, conn, msg) {
+      const admin = conn.account?.username ?? conn.empireId;
+      let reset: Awaited<ReturnType<ServerContext['auth']['resetPassword']>> = null;
+      try {
+        reset = await ctx.auth.resetPassword(msg.username);
+      } catch (error) {
+        ctx.log(`Fehler beim Zurücksetzen des Passworts: ${String(error)}`);
+      }
+      if (reset) {
+        ctx.log(`Passwort zurückgesetzt: ${reset.username} von ${admin}`);
+        closeOtherConnections(ctx, socket, reset.accountId, 1000, 'password reset');
+      }
+      if (!ctx.clients.has(socket)) return;
+      ctx.send(socket, { type: 'ADMIN_PASSWORD_RESET', requestId: msg.requestId, username: reset?.username ?? null, password: reset?.password ?? null });
+    },
+  },
+
+
   /** Anmeldung vor dem Beitritt; Passwörter werden asynchron geprüft. */
   AUTH: {
     async handle(ctx, socket, conn, msg) {

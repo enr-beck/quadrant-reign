@@ -78,6 +78,12 @@ export const inProgress: Messages['inProgress'] = {
   researchLevel: (name: string, level: N) => `${name}, level ${level}`,
   progress: (what: string) => `Progress: ${what}`,
   finishAt: (time: string) => `done around ${time}`,
+  cancel: 'Cancel',
+  cancelLabel: (what: string) => `Cancel ${what}`,
+  cancelConfirm: (what: string) => `Cancel ${what}? The costs are not refunded.`,
+  cancelConfirmRefund: (what: string, cr: N, ti: N) => `Cancel ${what}? You get back ${cr} credits and ${ti} titanium (as when dismissing).`,
+  cancelFinal: 'Cancel for good',
+  keep: 'Keep going',
 };
 
 export const quadrants: Messages['quadrants'] = {

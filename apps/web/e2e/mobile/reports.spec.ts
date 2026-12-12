@@ -29,6 +29,8 @@ forEachWidth((width) => {
     await page.getByRole('button', { name: /Getarnten Angriff abgewehrt/ }).first().tap();
     await expect(page.getByRole('row', { name: /^Angreifer / })).toContainText('unbekannt (getarnt)');
     await expect(page.getByRole('row', { name: /^Tarnung / })).toContainText('kein Racherecht');
+    // Phase 110: Verluste des Angreifers nur als Summe, ohne Schiffstypen
+    await expect(page.getByRole('row', { name: /^Verluste Angreifer / })).toContainText(/\d+ Schiffe \(Typen durch die Tarnung unbekannt\)/);
     await expectMobileLayout(page, width, 'Kampfbericht nach getarntem Angriff');
     await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-81-getarnter-angriff.png`, fullPage: true });
   });

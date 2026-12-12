@@ -12,6 +12,7 @@ import {
   findBackup,
   gzipFile,
   pruneBackups,
+  pruneBeforeRestore,
   snapshotFileSource,
   snapshotSource,
   sqliteSource,
@@ -337,7 +338,7 @@ describe('Wiederherstellen', () => {
       `Wiederhergestellt: ${set.name} (Tick 1, 2026-12-06T04:30:00.000Z)`,
       'Ersetzt: game.json, accounts.db, feedback.db, hostility.db, chat.db, seasons.db',
       'Server-Einstellungen bleiben auf dem aktuellen Stand (zurückspielen mit --with-settings).',
-      `Vorheriger Stand gesichert: ${before.name} (wird nicht rotiert)`,
+      `Vorheriger Stand gesichert: ${before.name} (die neuesten 5 dieser Art bleiben)`,
       `Rückgängig machen: npm run backup -- restore ${before.name}`,
       'Jetzt den Server starten.',
     ]);
@@ -481,7 +482,26 @@ describe('Wiederherstellen', () => {
     expect(findBackup(backups, 'latest')?.name).toBe('2026-12-07T07-30-00Z-tick1');
     expect(pruneBackups(backups, 0, T0 + 2 * DAY)).not.toContain(before.name);
     const listed = run(['list'], config).out;
-    expect(listed.find((l) => l.startsWith(before.name))).toMatch(/\[vor Wiederherstellung, ohne Rotation\]$/);
+    expect(listed.find((l) => l.startsWith(before.name))).toMatch(/\[vor Wiederherstellung, eigene Rotation\]$/);
+  });
+
+  it('Phase 113: nach jedem Wiederherstellen bleiben die neuesten BACKUP_KEEP_BEFORE_RESTORE Vorher-Sicherungen', () => {
+    const { config: base, set, backups } = played();
+    expect(readConfig({}).backupKeepBeforeRestore).toBe(5);
+    expect(readConfig({ BACKUP_KEEP_BEFORE_RESTORE: '2' }).backupKeepBeforeRestore).toBe(2);
+    const config = { ...base, backupKeepBeforeRestore: 2 };
+    for (let i = 0; i < 4; i++) expect(run(['restore', set.name], config, T0 + DAY + i * HOUR).code).toBe(0);
+    const before = listBackups(backups).filter((b) => b.beforeRestore);
+    expect(before.map((b) => b.name)).toEqual(['2026-12-07T07-30-00Z-tick1-before-restore', '2026-12-07T06-30-00Z-tick1-before-restore']);
+    // Ein älteres Vorher-Set zurückspielen löscht es nicht, auch wenn es aus der Rotation fiele
+    const oldest = before[1]!.name;
+    const result = run(['restore', oldest], { ...config, backupKeepBeforeRestore: 1 }, T0 + 2 * DAY);
+    expect(result.code).toBe(0);
+    expect(result.out.some((l) => l.startsWith('Entfernt (ältere Stände vor dem Wiederherstellen): '))).toBe(true);
+    const names = listBackups(backups).filter((b) => b.beforeRestore).map((b) => b.name);
+    expect(names).toContain(oldest);
+    expect(names).toHaveLength(2);
+    expect(pruneBeforeRestore(backups, 0)).toHaveLength(2);
   });
 
   it('alte, ungepackte Sets lassen sich weiter auflisten und zurückspielen', () => {

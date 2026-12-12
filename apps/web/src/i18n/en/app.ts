@@ -43,7 +43,7 @@ export const online: Messages['online'] = {
   INVALID_TARGET: 'This player does not exist or does not accept direct messages',
   INVALID_REPORT: 'Please give a reason (at most 300 characters)',
   REPORT_RATE_LIMITED: 'You sent a lot of reports just now – please try again later',
-  ACCOUNT_DELETED: 'The account was deleted. The AI now plays your empire.',
+  ACCOUNT_DELETED: 'The account was deleted. If it had an empire, the AI now plays it.',
   SEASON_ENDED: 'This season has ended. The world stays frozen until the next season.',
 };
 
@@ -160,6 +160,8 @@ export const account: Messages['account'] = {
     'Deletes your account and all sign-ins. Your empire stays in the galaxy but is played on by the AI under an AI name; your chat messages are removed. This cannot be undone.',
   deleteButton: 'Delete account …',
   confirmDelete: 'Really delete? The empire goes to the AI and the account is gone for good.',
+  deleteTextNoEmpire: 'Deletes your account and all sign-ins. This cannot be undone.',
+  confirmDeleteNoEmpire: 'Really delete? The account is then gone for good.',
   deleteFinal: 'Delete for good',
   cancel: 'Cancel',
 };

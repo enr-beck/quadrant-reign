@@ -255,6 +255,17 @@ export const adminHostility = {
 
 /** Server-Einstellungen im Admin-Bereich (Phase 100) */
 export const adminSettings = {
+  passwordReset: {
+    title: 'Passwort zurücksetzen',
+    intro: 'Setzt ein zufälliges Übergangspasswort, beendet alle Sitzungen des Kontos und trennt seine offenen Verbindungen. Das Passwort siehst nur du; gib es dem Spieler auf sicherem Weg weiter.',
+    username: 'Benutzername',
+    submit: 'Passwort zurücksetzen …',
+    confirm: (name: string) => `Passwort von „${name}“ wirklich zurücksetzen? Das Konto wird überall abgemeldet.`,
+    confirmFinal: 'Zurücksetzen',
+    cancel: 'Abbrechen',
+    done: (name: string) => `Neues Übergangspasswort für „${name}“:`,
+    notFound: (name: string) => `Ein Konto „${name}“ gibt es nicht.`,
+  },
   title: 'Server-Einstellungen',
   intro:
     'Diese Werte gelten sofort und bleiben auch nach einem Neustart. Der Standard kommt aus der Umgebungsvariable des Servers; „Standard“ nimmt deine Änderung wieder zurück.',

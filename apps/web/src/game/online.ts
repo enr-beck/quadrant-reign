@@ -202,6 +202,8 @@ export interface OnlineState {
   adminSeasonArchived: AdminSeasonArchived | null;
   /** Server-Einstellungen (nur für Admins, Phase 100); null, bis der Server sie geschickt hat */
   adminSettings: ServerSettingsView | null;
+  /** letztes Übergangspasswort aus „Passwort zurücksetzen“ (nur Admins, Phase 112) */
+  adminPasswordReset: AdminPasswordReset | null;
   /** angekündigtes bzw. erreichtes Ende der Season (Phase 90) */
   season: SeasonSchedule;
   /** letzte Seiten aus dem eigenen Berichtsarchiv (Phase 66), älteste zuerst, höchstens REPORT_PAGES_KEPT */
@@ -226,6 +228,8 @@ export type AdminSeasons = Omit<Extract<ServerMessage, { type: 'ADMIN_SEASONS' }
 export type AdminSeasonDetail = Omit<Extract<ServerMessage, { type: 'ADMIN_SEASON' }>, 'type'>;
 /** Ergebnis von „Zwischenstand archivieren“ (Antwort auf ADMIN_SEASON_ARCHIVE, Phase 70). */
 export type AdminSeasonArchived = Omit<Extract<ServerMessage, { type: 'ADMIN_SEASON_ARCHIVED' }>, 'type'>;
+/** Ergebnis von „Passwort zurücksetzen“ (Antwort auf ADMIN_RESET_PASSWORD, Phase 112). */
+export type AdminPasswordReset = Omit<Extract<ServerMessage, { type: 'ADMIN_PASSWORD_RESET' }>, 'type'>;
 
 /** Alle Details eines Imperiums für die Admin-Ansicht (Antwort auf ADMIN_EMPIRE_QUERY). */
 export interface AdminEmpireDetail {
@@ -305,6 +309,7 @@ export const INITIAL_ONLINE_STATE: OnlineState = {
   adminSeason: null,
   adminSeasonArchived: null,
   adminSettings: null,
+  adminPasswordReset: null,
   season: { endsAt: null, endedAt: null },
   reportsPages: [],
 };
@@ -474,6 +479,8 @@ export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineSta
         }
         case 'ADMIN_SEASON_ARCHIVED':
           return state.admin ? { ...state, adminSeasonArchived: { requestId: msg.requestId, season: msg.season } } : state;
+        case 'ADMIN_PASSWORD_RESET':
+          return state.admin ? { ...state, adminPasswordReset: { requestId: msg.requestId, username: msg.username, password: msg.password } } : state;
       }
     }
   }

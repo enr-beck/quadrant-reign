@@ -25,7 +25,7 @@ import {
   type ProtocolErrorCode,
   type ValidationResult,
 } from '@quadrant-reign/game-core';
-import type { AccountResult, AdminEmpireDetail, AdminSeasonArchived, AdminSeasonDetail, AdminSeasons, ChatResult, HostilePage, ReportsPage } from './online';
+import type { AccountResult, AdminEmpireDetail, AdminPasswordReset, AdminSeasonArchived, AdminSeasonDetail, AdminSeasons, ChatResult, HostilePage, ReportsPage } from './online';
 import { clearSession, loadSession, migrateLegacyKeys, saveSession, type AutoTickSeconds, type LoadResult, type Session } from './persistence';
 import { createSession, type NewGameOptions } from './setup';
 
@@ -144,6 +144,11 @@ export interface AdminApi {
     view: ServerSettingsView | null;
     query: () => void;
     set: (key: ServerSettingKey, value: number | null) => number | null;
+  };
+  /** Passwort eines Kontos zurücksetzen (Phase 112); Antwort in `lastReset` */
+  accounts: {
+    lastReset: AdminPasswordReset | null;
+    resetPassword: (username: string) => number | null;
   };
 }
 

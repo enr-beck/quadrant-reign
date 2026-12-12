@@ -133,13 +133,29 @@ export function getCombatForceTierRange(tier: CombatForceTier): { min: number; m
 }
 
 /**
- * Kampfbericht aus Sicht einer Seite (Phase 65): Der Angreifer sieht statt der Verteidigungskraft nur die Stufe des
- * Kräfteverhältnisses. Gilt auch für ältere gespeicherte Berichte (siehe getPlayerView).
+ * Kampfbericht aus Sicht einer Seite. Der Angreifer sieht statt der Verteidigungskraft nur die Stufe des
+ * Kräfteverhältnisses (Phase 65) und nicht, wie viele Schiffe Untergrundhangars gerettet haben (Phase 110).
+ * Der Verteidiger eines getarnten Angriffs (Phase 83) sieht weder den Angreifer noch – seit Phase 110 – dessen
+ * Verluste nach Schiffstyp (nur die Summe) oder die Rassenboni der Angreiferseite.
+ * Idempotent; gilt auch für ältere gespeicherte Berichte (siehe toViewEvent).
  */
 export function combatReportFor(role: 'attacker' | 'defender', report: CombatReport): CombatReport {
-  if (role === 'defender' || report.defensePower === undefined) return report;
-  const { defensePower, ...rest } = report;
-  return { ...rest, forceTier: getCombatForceTier(report.attackPower, defensePower, report.attackerWon) };
+  if (role === 'defender') {
+    if (!report.cloaked || report.attackerLossesTotal !== undefined) return report;
+    const { attackerRecycled, attackerSalvaged, attackerRecovered, attackerAssimilated, ...rest } = report;
+    return { ...rest, attackerId: null, attackerLosses: {}, attackerLossesTotal: countShips(report.attackerLosses) };
+  }
+  const { defensePower, defenderSheltered, ...rest } = report;
+  return defensePower === undefined
+    ? rest
+    : { ...rest, forceTier: getCombatForceTier(report.attackPower, defensePower, report.attackerWon) };
+}
+
+/** Muss der gespeicherte Bericht für die Sicht dieser Seite noch gefiltert werden? */
+export function needsCombatReportFilter(role: 'attacker' | 'defender', report: CombatReport): boolean {
+  return role === 'attacker'
+    ? report.defensePower !== undefined || report.defenderSheltered !== undefined
+    : report.cloaked === true && report.attackerLossesTotal === undefined;
 }
 
 // ---------------------------------------------------------------------------

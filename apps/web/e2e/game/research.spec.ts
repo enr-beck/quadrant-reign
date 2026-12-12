@@ -27,7 +27,7 @@ test('Forschungsbaum: Ebenen, Voraussetzungen und Start einer Forschung', async 
   await ticks(page, 5);
   const drilling = researchRow(page, 'Tiefenbohrer');
   await drilling.getByRole('button', { name: 'Erforschen' }).click();
-  await expect(page.locator('.in-progress li')).toHaveText('Tiefenbohrer, Stufe 1 noch 16 Tick(s)');
+  await expect(page.locator('.in-progress li')).toHaveText('Tiefenbohrer, Stufe 1 noch 16 Tick(s) Abbrechen');
   await expect(drilling).toHaveClass(/highlight/);
   await page.screenshot({ path: 'e2e-screenshots/06-forschung.png', fullPage: true });
 });

@@ -78,6 +78,12 @@ export const inProgress = {
   researchLevel: (name: string, level: N) => `${name}, Stufe ${level}`,
   progress: (what: string) => `Fortschritt: ${what}`,
   finishAt: (time: string) => `fertig gegen ${time}`,
+  cancel: 'Abbrechen',
+  cancelLabel: (what: string) => `${what} abbrechen`,
+  cancelConfirm: (what: string) => `${what} abbrechen? Die Kosten werden nicht erstattet.`,
+  cancelConfirmRefund: (what: string, cr: N, ti: N) => `${what} abbrechen? Erstattet werden ${cr} Credits und ${ti} Titanium (wie beim Entlassen).`,
+  cancelFinal: 'Endgültig abbrechen',
+  keep: 'Weiterlaufen lassen',
 };
 
 export const quadrants = {

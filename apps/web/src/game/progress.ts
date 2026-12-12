@@ -1,3 +1,4 @@
+import type { QueuedOrder } from '@quadrant-reign/game-core';
 /** Ein laufender Auftrag (Bau, Schiffsbau, Forschung) für die Anzeige „In Arbeit“. */
 export interface WorkItem {
   key: string;
@@ -5,6 +6,8 @@ export interface WorkItem {
   ticksLeft: number;
   /** Gesamtdauer des Auftrags in Ticks, für den Fortschrittsbalken */
   totalTicks: number;
+  /** Phase 111: laufender Auftrag, der sich abbrechen lässt (CANCEL_RUNNING) */
+  cancel?: { order: QueuedOrder; index: number };
 }
 
 /** Nach Restdauer sortiert: was zuerst fertig wird, steht oben. */

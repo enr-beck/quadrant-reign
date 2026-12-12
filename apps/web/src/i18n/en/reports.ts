@@ -65,6 +65,7 @@ export const reports: Messages['reports'] = {
   breakdownHint:
     'Power = (ships + planetary bulwarks) × bonuses × chance. The stronger side wins; the clearer the ratio, the more the weaker side loses and the less the winner loses.',
   attackerLosses: 'Attacker losses',
+  attackerLossesTotal: (n: N) => `${n} ships (types unknown due to the cloak)`,
   defenderLosses: 'Defender losses',
   fleetReturn: 'Return',
   fleetReturnValue: (ships: string, tick: N) => `${ships} – back home on tick ${tick}`,
