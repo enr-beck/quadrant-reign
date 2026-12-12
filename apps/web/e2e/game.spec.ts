@@ -500,8 +500,8 @@ test('Forschung als Baum: Linien zeigen erfüllte und offene Voraussetzungen, Au
 
   const tree = page.getByRole('group', { name: 'Forschungsbaum' });
   for (const tier of ['Ebene 1', 'Ebene 2', 'Ebene 3']) await expect(tree.getByRole('heading', { name: tier })).toBeVisible();
-  // 22 Voraussetzungen: erfüllt sind Tiefenbohrer 2 (dreimal) und Wirtschaftsentwicklung 2 (Siedlungslogistik)
-  await expect(tree.locator('path.research-edge')).toHaveCount(22);
+  // 23 Voraussetzungen (seit Phase 89 mit Tiefenbohrer 3 → Nexium-Synthese): erfüllt sind Tiefenbohrer 2 (dreimal) und Wirtschaftsentwicklung 2 (Siedlungslogistik)
+  await expect(tree.locator('path.research-edge')).toHaveCount(23);
   await expect(tree.locator('path.research-edge.met')).toHaveCount(4);
   for (const edge of ['deepDrilling>modularShipyards', 'deepDrilling>extendedCapacity', 'deepDrilling>dockExtension', 'economicDevelopment>settlementLogistics']) {
     await expect(tree.locator(`path[data-edge="${edge}"]`)).toHaveClass(/met/);
@@ -1584,7 +1584,7 @@ test('Neue Einrichtungen: Wirkung in Quadranten, Hilfe und Kampfbericht mit Unte
   await openTab(page, 'Quadranten');
   const effect = (name: string) => page.getByRole('row', { name: new RegExp(name) });
   await expect(effect('Nanitenfabrik')).toContainText(/Einrichtungen: aktuell −20\s?% Kosten, −4 Ticks Bauzeit/);
-  await expect(effect('Ressourcenbunker')).toContainText(/Geschützt: aktuell [\d.]+ Cr und 3\.000 Ti/);
+  await expect(effect('Ressourcenbunker')).toContainText(/Geschützt: aktuell [\d.]+ Cr, 3\.000 Ti und \d+ Nx/);
   await expect(effect('Untergrundhangar')).toContainText('Bei Verteidigung: aktuell 12 Schiffe weniger Verluste');
   // Bauzeit: 20 Ticks − 5 (Terraner) − 4 (Nanitenfabriken)
   await expect(effect('Weltraumhafen').locator('td[data-label="Bauzeit"]')).toHaveText('11 T');
@@ -1998,13 +1998,13 @@ test('Gebäude-Icons in Kommandozentrale und Quadranten (0.63.4)', async ({ page
   // Gruppen: Ressourcen, Gebiet (mit freien Quadranten), Einrichtungen
   await expect(page.getByRole('table', { name: 'Ressourcen' }).getByRole('row')).toHaveCount(2);
   await expect(page.getByRole('table', { name: 'Gebiet' })).toContainText(/Quadranten\s*50\s*\d+ frei/);
-  await expect(page.getByRole('table', { name: 'Einrichtungen' }).getByRole('row')).toHaveCount(9);
+  await expect(page.getByRole('table', { name: 'Einrichtungen' }).getByRole('row')).toHaveCount(10);
   for (const name of ['Weltraumhafen', 'Konstruktionshalle', 'Geheimdienstzentrale']) {
     await expect(empire.getByRole('row', { name: new RegExp(`^${name}`) }).locator('svg.qr-icon')).toBeVisible();
   }
   // 0.71.1: Anteil an den Quadranten hinter jedem Gebäude
   await expect(empire.getByRole('row', { name: /^Weltraumhafen/ }).locator('td').last()).toHaveText(/^\d+(,\d+)?\s%$/);
-  await expect(empire.getByRole('button', { name: /^Anteil .+ an deinen Quadranten: / })).toHaveCount(9);
+  await expect(empire.getByRole('button', { name: /^Anteil .+ an deinen Quadranten: / })).toHaveCount(10);
   // Tooltip: genauer Anteil, bei Prozent-Einrichtungen die Gebäude bis zur vollen Wirkung
   const tip = page.getByRole('tooltip');
   await empire.getByRole('button', { name: /^Anteil Weltraumhafen an deinen Quadranten: / }).hover();
@@ -2012,7 +2012,7 @@ test('Gebäude-Icons in Kommandozentrale und Quadranten (0.63.4)', async ({ page
   await openTab(page, 'Quadranten');
   const rows = page.locator('table.data tbody tr');
   await expect(rows.first().locator('td').first().locator('svg.qr-icon')).toBeVisible();
-  await expect(rows.locator('td:first-child svg.qr-icon')).toHaveCount(9);
+  await expect(rows.locator('td:first-child svg.qr-icon')).toHaveCount(10);
   await page.screenshot({ path: 'e2e-screenshots/63-icons-gebaeude.png' });
   // Konstruktionshalle: volle Wirkung ab 15 % = 8 von 50 Quadranten
   await page.getByRole('row', { name: /^Konstruktionshalle/ }).getByRole('button', { name: /^Anteil Konstruktionshalle an deinen Quadranten: / }).hover();
