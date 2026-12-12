@@ -4,8 +4,9 @@
  *   general                      allgemeiner Chat
  *   room:<schlüssel>             Raum; Schlüssel = Raumname klein geschrieben
  *   dm:<imperiumA>:<imperiumB>   Direktnachrichten, Imperium-IDs sortiert
+ *   alliance:<id>                Allianz-Kanal (Phase 91), sichtbar für die Mitglieder laut Spielstand
  */
-import type { EmpireId } from './types';
+import type { AllianceId, EmpireId } from './types';
 
 export const CHAT_GENERAL = 'general';
 
@@ -17,7 +18,11 @@ const ROOM_NAME = /^[\p{L}\p{N}_-]+$/u;
 /** Längster Grund einer Meldung in Zeichen (nach dem Bereinigen). */
 export const MAX_REPORT_REASON_LENGTH = 300;
 
-export type ParsedChannel = { kind: 'general' } | { kind: 'room'; key: string } | { kind: 'dm'; a: EmpireId; b: EmpireId };
+export type ParsedChannel =
+  | { kind: 'general' }
+  | { kind: 'room'; key: string }
+  | { kind: 'dm'; a: EmpireId; b: EmpireId }
+  | { kind: 'alliance'; allianceId: AllianceId };
 
 /** Raumname bereinigen: ohne führendes `#` und Leerraum. Gibt Anzeigename und Schlüssel zurück, null bei ungültigem Namen. */
 export function normalizeRoomName(raw: string): { key: string; name: string } | null {
@@ -28,6 +33,9 @@ export function normalizeRoomName(raw: string): { key: string; name: string } | 
 }
 
 export const roomChannel = (key: string): string => `room:${key}`;
+
+/** Kanal einer Allianz (Phase 91). */
+export const allianceChannel = (allianceId: AllianceId): string => `alliance:${allianceId}`;
 
 /** Kanal der Direktnachrichten zweier Imperien (unabhängig von der Reihenfolge). */
 export function dmChannel(a: EmpireId, b: EmpireId): string {
@@ -41,6 +49,10 @@ export function parseChannel(channel: string): ParsedChannel | null {
   if (channel.startsWith('room:')) {
     const room = normalizeRoomName(channel.slice(5));
     return room && room.key === channel.slice(5) ? { kind: 'room', key: room.key } : null;
+  }
+  if (channel.startsWith('alliance:')) {
+    const id = Number(channel.slice(9));
+    return Number.isSafeInteger(id) && id > 0 && allianceChannel(id) === channel ? { kind: 'alliance', allianceId: id } : null;
   }
   if (channel.startsWith('dm:')) {
     const parts = channel.slice(3).split(':');

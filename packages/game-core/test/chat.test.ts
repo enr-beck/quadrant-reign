@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHAT_GENERAL, dmChannel, dmPartner, normalizeRoomName, parseChannel, roomChannel, ROOM_NAME_MAX_LENGTH } from '../src/chat';
+import { allianceChannel, CHAT_GENERAL, dmChannel, dmPartner, normalizeRoomName, parseChannel, roomChannel, ROOM_NAME_MAX_LENGTH } from '../src/chat';
 
 describe('Chat-Kanäle', () => {
   it('Raumnamen: ohne #, Schlüssel klein, nur Buchstaben, Ziffern, - und _', () => {
@@ -27,7 +27,8 @@ describe('Chat-Kanäle', () => {
     expect(parseChannel('general')).toEqual({ kind: 'general' });
     expect(parseChannel(roomChannel('handel'))).toEqual({ kind: 'room', key: 'handel' });
     expect(parseChannel('dm:empire-01:empire-02')).toEqual({ kind: 'dm', a: 'empire-01', b: 'empire-02' });
-    for (const bad of ['', 'room:', 'room:Handel', 'room:a', 'dm:empire-02:empire-01', 'dm:empire-01:empire-01', 'dm:a:b:c', 'dm::x', 'chat']) {
+    expect(parseChannel(allianceChannel(3))).toEqual({ kind: 'alliance', allianceId: 3 });
+    for (const bad of ['alliance:', 'alliance:0', 'alliance:03', 'alliance:1.5', 'alliance:x', '', 'room:', 'room:Handel', 'room:a', 'dm:empire-02:empire-01', 'dm:empire-01:empire-01', 'dm:a:b:c', 'dm::x', 'chat']) {
       expect(parseChannel(bad)).toBeNull();
     }
   });

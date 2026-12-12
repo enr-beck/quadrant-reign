@@ -12,7 +12,9 @@ import {
   applyAction,
   createInitialState,
   aiEmpireNames,
+  findAllianceOf,
   freeAiEmpireName,
+  getAlliances,
   getAdminView,
   getPlayerView,
   migrateState,
@@ -132,7 +134,9 @@ export class GameRoom {
       matchId,
       (id) => {
         const empire = this.gameState.empires[id];
-        return empire ? { name: empire.name, isAI: empire.isAI } : null;
+        if (!empire) return null;
+        const allianceId = findAllianceOf(getAlliances(this.gameState), id)?.id;
+        return { name: empire.name, isAI: empire.isAI, ...(allianceId !== undefined ? { allianceId } : {}) };
       },
       options.chatLimits,
     );

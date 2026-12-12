@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { CHAT_GENERAL, dmChannel, roomChannel, type EmpireId } from '@quadrant-reign/game-core';
+import { allianceChannel, CHAT_GENERAL, dmChannel, roomChannel, type EmpireId } from '@quadrant-reign/game-core';
 import { ChatStore } from '../src/chat';
 import { ChatService, REPORT_CONTEXT_MESSAGES, type ChatEmpire, type ChatLimits } from '../src/chatService';
 import { checkSnapshot, GameRoom, type RoomOptions } from '../src/room';
@@ -347,7 +347,41 @@ describe('Chat-Dienst', () => {
   });
 });
 
+describe('Allianz-Kanal (Phase 91)', () => {
+  it('nur Mitglieder laut Spielstand schreiben und lesen; der Verlauf beim Beitritt enthält ihn', () => {
+    const { chat, empires } = service();
+    empires.set(A, { name: 'Alpha', isAI: false, allianceId: 1 });
+    empires.set(B, { name: 'Beta', isAI: false, allianceId: 1 });
+    const channel = allianceChannel(1);
+    const sent = chat.send(A, channel, 'Nur für uns', 1);
+    if (!sent.ok) throw new Error('Senden');
+    expect(chat.send(C, channel, 'Darf ich?', 2)).toEqual({ ok: false, code: 'NOT_IN_CHANNEL' });
+    expect(chat.canSee(B, sent.message)).toBe(true);
+    expect(chat.canSee(C, sent.message)).toBe(false);
+    expect(texts(chat.history(B))).toEqual(['Nur für uns']);
+    expect(chat.history(C)).toEqual([]);
+    expect(chat.allianceChannelOf(A)).toBe(channel);
+    expect(chat.allianceChannelOf(C)).toBeNull();
+    // Wer die Allianz verlässt, sieht den Kanal nicht mehr
+    empires.set(B, { name: 'Beta', isAI: false });
+    expect(chat.canSee(B, sent.message)).toBe(false);
+  });
+});
+
 describe('Chat im Raum', () => {
+  it('der Allianz-Kanal folgt den Allianzen im Spielstand', () => {
+    const room = GameRoom.create(1, 3, options());
+    const a = room.join('Alpha', 'terran');
+    const b = room.join('Beta', 'terran');
+    if (!a.ok || !b.ok) throw new Error('Beitritt');
+    expect(room.act(a.empireId, { type: 'ALLIANCE_FOUND', empireId: a.empireId, name: 'Sternenbund', tag: 'SB' }).ok).toBe(true);
+    expect(room.chat.send(a.empireId, allianceChannel(1), 'Willkommen', 1).ok).toBe(true);
+    expect(room.chat.send(b.empireId, allianceChannel(1), 'Hallo', 2).ok).toBe(false);
+    room.act(a.empireId, { type: 'ALLIANCE_INVITE', empireId: a.empireId, targetId: b.empireId });
+    room.act(b.empireId, { type: 'ALLIANCE_ACCEPT', empireId: b.empireId, allianceId: 1 });
+    expect(texts(room.chat.channelHistory(b.empireId, allianceChannel(1)))).toEqual(['Willkommen']);
+  });
+
   it('Namen kommen aus dem Spielstand; KI-Imperien bekommen keine Direktnachrichten', () => {
     const room = GameRoom.create(1, 3, options());
     const joined = room.join('Alpha', 'terran');
