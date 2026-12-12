@@ -288,6 +288,24 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
   }
 
   /** Schickt jedem beigetretenen Client seine eigene Sicht. */
+  /** Imperien von Admin-Konten (Etikett „Admin“ für alle Spieler, Phase 86). */
+  function adminEmpires(): EmpireId[] {
+    if (!allAdmins && adminAccounts.size === 0) return [];
+    return room
+      .accountEmpires()
+      .filter(({ accountId }) => {
+        const account = auth.account(accountId);
+        return account !== null && (allAdmins || adminAccounts.has(usernameKey(account.username)));
+      })
+      .map(({ empireId }) => empireId);
+  }
+
+  /** Schickt allen Spielern ihre aktuelle Sicht (STATE_UPDATE). */
+  function broadcastState(except?: WebSocket): void {
+    const admins = adminEmpires();
+    broadcast((id) => ({ type: 'STATE_UPDATE', view: room.view(id), adminEmpires: admins }), except);
+  }
+
   function broadcast(make: (empireId: EmpireId) => ServerMessage, except?: WebSocket): void {
     for (const [socket, conn] of clients) {
       if (conn.empireId !== null && socket !== except) send(socket, make(conn.empireId));
@@ -360,7 +378,8 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
       log(`Fehler im Tick: ${String(error)}`);
     }
     nextTickAt = now() + tickIntervalMs;
-    broadcast((id) => ({ type: 'TICK_UPDATE', view: room.view(id), msUntilNextTick: tickIntervalMs }));
+    const admins = adminEmpires();
+    broadcast((id) => ({ type: 'TICK_UPDATE', view: room.view(id), msUntilNextTick: tickIntervalMs, adminEmpires: admins }));
     broadcastAdmin();
   }
 
@@ -411,6 +430,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
       tickIntervalMs,
       msUntilNextTick: Math.max(0, nextTickAt - now()),
       admin: isAdmin(conn),
+      adminEmpires: adminEmpires(),
     });
     sendChatState(socket, result.empireId, true);
     if (isAdmin(conn)) {
@@ -427,7 +447,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
       log(`Beitritt: ${result.empireId}${account ? ` (Konto ${account.username})` : ''}`);
       changed();
       // Das neue Imperium erscheint bei allen anderen in der Galaxie.
-      broadcast((id) => ({ type: 'STATE_UPDATE', view: room.view(id) }), socket);
+      broadcastState(socket);
       broadcastAdmin();
     }
   }
@@ -445,7 +465,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     send(socket, { type: 'ACTION_RESULT', requestId: msg.requestId, result });
     if (result.ok) {
       changed();
-      broadcast((id) => ({ type: 'STATE_UPDATE', view: room.view(id) }));
+      broadcastState();
       broadcastAdmin();
     }
   }
@@ -469,7 +489,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
       const fields = result.entry.fields.map((f) => `${'id' in f ? `${f.field}:${f.id}` : f.field} ${f.before} → ${f.after}`);
       log(`Admin ${empireId} ändert ${msg.action.targetId} (#${result.entry.id}): ${fields.join(', ') || 'keine Änderung'}`);
       changed();
-      broadcast((id) => ({ type: 'STATE_UPDATE', view: room.view(id) }));
+      broadcastState();
       broadcastAdmin();
     }
   }
@@ -614,7 +634,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     socket.close(1000, 'account deleted');
     if (released !== null) {
       changed();
-      broadcast((id) => ({ type: 'STATE_UPDATE', view: room.view(id) }));
+      broadcastState();
       broadcastAdmin();
       // Nachrichten, Räume und Blockierungen des Imperiums sind weg
       for (const [other, otherConn] of clients) {

@@ -15,6 +15,12 @@ export const news = {
   },
   kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
   entries: {
+    '0.82.0': {
+      title: 'Admin-Etikett',
+      items: [
+        added('Imperien der Spielleitung tragen jetzt ein Etikett „Admin“ am Namen, in der Rangliste, in der Galaxie und im Chat. So erkennst du, wer zur Spielleitung gehört.'),
+      ],
+    },
     '0.81.1': {
       title: 'Galaxie und Rangliste: Quadranten zuerst, Schild am Namen',
       items: [

@@ -219,6 +219,11 @@ export class GameRoom {
     return result.ok ? { ...result, token: newToken } : result;
   }
 
+  /** Imperien mit Konto: je Konto-ID das Imperium (für das Admin-Etikett, Phase 86). */
+  accountEmpires(): { accountId: number; empireId: EmpireId }[] {
+    return this.players.flatMap((p) => (p.accountId === undefined ? [] : [{ accountId: p.accountId, empireId: p.empireId }]));
+  }
+
   /** Imperium eines Kontos in dieser Partie oder null. */
   accountEmpire(accountId: number): EmpireId | null {
     return this.players.find((p) => p.accountId === accountId)?.empireId ?? null;

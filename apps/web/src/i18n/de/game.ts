@@ -4,6 +4,9 @@ import type { BuildingId, RaceId, RaceModifiers, Reason, ResearchId, ShipKind, S
 type N = string;
 
 export const common = {
+  /** Etikett am Imperiumsnamen für Imperien von Admin-Konten (Phase 86) */
+  adminTag: 'Admin',
+  adminTagTitle: 'Dieses Imperium gehört zur Spielleitung (Admin).',
   credits: 'Credits',
   titanium: 'Titanium',
   creditsShort: 'Cr',

@@ -4,6 +4,16 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.82.0] - 2026-12-12
+
+Phase 86: admin label next to the empire name.
+
+### Added
+- Empires whose account is an admin (`ADMIN_ACCOUNTS`, or every account with `allAdmins`) carry an "Admin" label (`.tag.admin-tag`, tooltip) next to their name in the ranking, the galaxy (reachable and unreachable targets) and the chat. New component `AdminTag`, texts `common.adminTag`/`adminTagTitle`. Empires without an account (AI, token-only) never get the label; single player has none.
+
+### Changed
+- Protocol version 38 → 39: `WELCOME`, `TICK_UPDATE` and `STATE_UPDATE` carry `adminEmpires: EmpireId[]`. The server computes it from the room's account → empire mapping (new `GameRoom.accountEmpires()`) and the account names; it is server configuration, not part of `GameState`/`PlayerView`. All `STATE_UPDATE` broadcasts go through the new `broadcastState()`, so other players learn about a joining admin right away. The web client keeps the list in the online state and exposes it as `OnlineInfo.adminEmpires`.
+
 ## [0.81.1] - 2026-12-12
 
 ### Changed

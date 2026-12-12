@@ -52,6 +52,8 @@ export interface OnlineInfo {
   chat: ChatApi;
   /** nur gesetzt, wenn der Server diese Verbindung als Admin führt */
   admin: AdminApi | null;
+  /** Imperien von Admin-Konten, für alle Spieler sichtbar (Etikett „Admin“, Phase 86) */
+  adminEmpires: readonly EmpireId[];
   /** nur mit Konto (Imperien ohne Konto haben keine Kontoverwaltung) */
   account: AccountApi | null;
   /** Berichtsarchiv des Servers (Phase 66) */

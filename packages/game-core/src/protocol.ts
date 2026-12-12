@@ -9,7 +9,7 @@ import { isArchivedReportType, isHostileKind, type ArchivedReportType } from './
 import type { AdminAction, AdminEmpireChanges, AdminLogEntry, AdminView, Emblem, Empire, EmpireId, GameEvent, HostileFilter, HostileLogEntry, PlayerAction, PlayerView, QueuedOrder, RaceId, ShipCounts, ValidationResult } from './types';
 
 /** Wird bei inkompatiblen Änderungen am Protokoll oder an der PlayerView erhöht. */
-export const PROTOCOL_VERSION = 38;
+export const PROTOCOL_VERSION = 39;
 
 /** Höchstens so viele Einträge liefert eine Abfrage des Protokolls der Angriffe und Spionage (auch der Standard). */
 export const HOSTILE_QUERY_MAX_LIMIT = 100;
@@ -445,14 +445,16 @@ export type ServerMessage =
       msUntilNextTick: number;
       /** Verbindung hat Admin-Rechte (Serverkonfiguration ADMIN_ACCOUNTS) */
       admin: boolean;
+      /** Imperien, deren Konto Admin ist (Etikett „Admin“ am Namen, Phase 86) */
+      adminEmpires: EmpireId[];
     }
   /**
    * Anmeldung erfolgreich. `session` ist das Geheimnis für spätere Anmeldungen (ersetzt das Passwort);
    * `empireId` ist das Imperium des Kontos in dieser Partie oder null.
    */
   | { type: 'AUTH_OK'; username: string; session: string; empireId: EmpireId | null; empireName: string | null }
-  | { type: 'TICK_UPDATE'; view: PlayerView; msUntilNextTick: number }
-  | { type: 'STATE_UPDATE'; view: PlayerView }
+  | { type: 'TICK_UPDATE'; view: PlayerView; msUntilNextTick: number; adminEmpires: EmpireId[] }
+  | { type: 'STATE_UPDATE'; view: PlayerView; adminEmpires: EmpireId[] }
   | { type: 'ACTION_RESULT'; requestId: number; result: ValidationResult }
   | { type: 'ERROR'; code: ProtocolErrorCode }
   /**
