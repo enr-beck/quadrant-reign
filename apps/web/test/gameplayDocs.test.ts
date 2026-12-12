@@ -1,10 +1,11 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import docs from 'virtual:gameplay-docs';
 import {
   DOCS_DIR,
   GAMEPLAY_FILES,
+  SCREENSHOT_EXT,
   SCREENSHOT_URL,
   SCREENSHOTS_DIR,
   renderGameplayDoc,
@@ -28,11 +29,11 @@ describe('Spielanleitung im Spiel', () => {
 
   it('wandelt Markdown um und biegt Bildpfade auf den Build um', () => {
     const html = renderGameplayDoc(
-      '# Titel\n\n![Bild](screenshots/de/01-start.png)\n\n<img src="screenshots/de/12-x.png" alt="x" width="300">\n\n| a | b |\n|---|---|\n| 1 | 2 |',
+      '# Titel\n\n![Bild](screenshots/de/01-start.webp)\n\n<img src="screenshots/de/12-x.webp" alt="x" width="300">\n\n| a | b |\n|---|---|\n| 1 | 2 |',
     );
     expect(html).toContain('<h1>Titel</h1>');
-    expect(html).toContain(`<img loading="lazy" src="${SCREENSHOT_URL}de/01-start.png" alt="Bild">`);
-    expect(html).toContain(`<img loading="lazy" src="${SCREENSHOT_URL}de/12-x.png"`);
+    expect(html).toContain(`<img loading="lazy" src="${SCREENSHOT_URL}de/01-start.webp" alt="Bild">`);
+    expect(html).toContain(`<img loading="lazy" src="${SCREENSHOT_URL}de/12-x.webp"`);
     expect(html).toContain('<table>');
     expect(html).not.toContain('src="screenshots/');
   });
@@ -48,6 +49,13 @@ describe('Spielanleitung im Spiel', () => {
     expect(deRefs.every((r) => r.startsWith('de/'))).toBe(true);
     expect(enRefs.every((r) => r.startsWith('en/'))).toBe(true);
     for (const ref of [...deRefs, ...enRefs]) expect(existsSync(join(SCREENSHOTS_DIR, ref)), ref).toBe(true);
+    expect([...deRefs, ...enRefs].every((r) => r.endsWith(SCREENSHOT_EXT))).toBe(true);
+  });
+
+  it('Screenshots liegen nur als WebP vor (kleines Repo; npm run screenshots schreibt WebP)', () => {
+    const files = readdirSync(SCREENSHOTS_DIR, { recursive: true, encoding: 'utf8' }).filter((f) => /\.\w+$/.test(f));
+    expect(files.length).toBeGreaterThan(0);
+    expect(files.filter((f) => !f.endsWith(SCREENSHOT_EXT))).toEqual([]);
   });
 
   it('das virtuelle Modul liefert beide Sprachen ohne GitHub-Abschnitte', () => {

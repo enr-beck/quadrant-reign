@@ -10,7 +10,7 @@ The screenshots show a single-player game at tick 100, as the Terran empire *Nov
 
 ## Starting a game
 
-![Start screen with race selection](screenshots/en/01-start.png)
+![Start screen with race selection](screenshots/en/01-start.webp)
 
 Name your empire and pick one of ten races. Each race has its own bonuses and its own ships:
 
@@ -33,7 +33,7 @@ In single-player you also choose the number of AI opponents and, if you like, a 
 
 ## Command center
 
-![Command center with mission, empire overview, orders, events and history](screenshots/en/02-command-center.png)
+![Command center with mission, empire overview, orders, events and history](screenshots/en/02-command-center.webp)
 
 The command center is your home screen:
 
@@ -45,13 +45,13 @@ The command center is your home screen:
 
 The history switches between points, rank, quadrants, credits and titanium. For the rank, rank 1 is at the top:
 
-![History chart showing the rank over 100 ticks](screenshots/en/03-history-rank.png)
+![History chart showing the rank over 100 ticks](screenshots/en/03-history-rank.webp)
 
 Point at or tap the chart for the value of a single tick. *Values as a table* lists all values.
 
 ## Economy: quadrants and facilities
 
-![Quadrants view with facilities, costs and build orders](screenshots/en/04-quadrants.png)
+![Quadrants view with facilities, costs and build orders](screenshots/en/04-quadrants.webp)
 
 Your empire consists of space **quadrants**. Each quadrant holds one facility:
 
@@ -67,7 +67,7 @@ Every facility takes 20 ticks to build. When all quadrants are built on, annex n
 
 ## Shipyard and fleet
 
-![Shipyard with combat ships and spy ships](screenshots/en/05-shipyard.png)
+![Shipyard with combat ships and spy ships](screenshots/en/05-shipyard.webp)
 
 Every race has four combat ships and one or two spy ships. Ships cost credits and titanium, take 20 ticks to build (fewer for some races) and use up **capacity**, which comes from quadrants and docks. Dismissing ships in the home sector refunds 40 % of their base price (without the construction hall discount). If your fleet is over capacity (after demolishing docks or losing quadrants), 10 % of the excess (at least one ship) is lost from the home sector every tick, proportionally by ship type; fleets and ships under construction count toward the excess but are not lost.
 
@@ -301,7 +301,7 @@ The tables show the values with the race bonus, and the base value in brackets w
 
 ## Research
 
-![Research tree with three tiers](screenshots/en/06-research.png)
+![Research tree with three tiers](screenshots/en/06-research.webp)
 
 The research tree has three tiers. Higher tiers cost more, take longer and need earlier research as a prerequisite. Only one research runs at a time. Each level makes only the next level of the same research more expensive.
 
@@ -311,7 +311,7 @@ Facilities, ships, quadrants and research each have a queue with up to 10 entrie
 
 ## Market
 
-![Market with price chart, form and offer lists](screenshots/en/07-market.png)
+![Market with price chart, form and offer lists](screenshots/en/07-market.webp)
 
 At the market, empires trade titanium for credits with each other, including the AI. In the form you choose buy or sell, the amount and your maximum or minimum price. You trade at once with the cheapest sellers or the highest bidders, at the price of their offer; whatever is left can become your own offer. The lists group equal prices and show how many offers there are, without names; *Take* fills the form with a row. Whoever accepts a waiting offer pays a 2% fee. The goods of an offer are reserved right away and come back when you withdraw it or it expires. Prices are only allowed within ±50% of the average price of recent trades; the chart shows its history.
 
@@ -319,7 +319,7 @@ For emergencies, *Trade with the system right away* at the bottom of the page: t
 
 ## Galaxy: espionage and attacks
 
-![Galaxy with reachable targets and an open attack form](screenshots/en/08-galaxy.png)
+![Galaxy with reachable targets and an open attack form](screenshots/en/08-galaxy.webp)
 
 The galaxy lists the other empires. You may only spy on or attack empires inside your **size corridor**: they need at least half as many space quadrants as you, with no upper limit. Score, facilities and ships do not count for it; the galaxy and the ranking show the quadrant count of every empire. So you can always attack larger empires, and nobody can grow into safety. Newly started empires are protected for a while (you can end your own protection early in the galaxy, but not switch it back on), and after an attack the same target is on cooldown. If someone attacks you, you get a **right of revenge**: for a while you may attack and spy on the attacker even if they are too small for your corridor. The galaxy marks such targets, and your first counter-attack uses the right up.
 
@@ -328,13 +328,13 @@ The galaxy lists the other empires. You may only spy on or attack empires inside
 
 ## Ranking
 
-![Ranking with the empire treemap and the table](screenshots/en/09-ranking.png)
+![Ranking with the empire treemap and the table](screenshots/en/09-ranking.webp)
 
 The ranking orders all empires by score: quadrants, facilities, ships and research. The treemap above the table shows each empire as a tile; its area is the score and its colour the race. Your own empire is outlined.
 
 ## Reports
 
-![Reports filtered to combat, with an opened combat report](screenshots/en/10-reports.png)
+![Reports filtered to combat, with an opened combat report](screenshots/en/10-reports.webp)
 
 Reports collect everything that happened to your empire. Filter by combat, espionage or economy, and open a combat or spy report for the details. A combat report breaks your own power down into ships, planetary bulwarks, bonuses and chance, and shows your loss rate. As the attacker you see the target’s defense only as a rough estimate (such as “slightly weaker”); exact values come from a recon report. As the defender you see the attack power and the exact balance of forces.
 
@@ -350,15 +350,15 @@ While the game runs in a background tab, the tab title counts new attacks on you
 
 ## Help and news
 
-![Help with topics and search](screenshots/en/11-help.png)
+![Help with topics and search](screenshots/en/11-help.webp)
 
 The *Help* tab explains every rule with the game's current numbers and has a full-text search. *News* lists what changed in each version. If a new version is published while the game is open, a notice at the top of the page offers a link to reload; your game is kept.
 
 ## On a smartphone
 
 <p>
-  <img src="screenshots/en/12-mobile-command-center.png" alt="Command center on a smartphone" width="300">
-  <img src="screenshots/en/13-mobile-market.png" alt="Market with price chart on a smartphone" width="300">
+  <img src="screenshots/en/12-mobile-command-center.webp" alt="Command center on a smartphone" width="300">
+  <img src="screenshots/en/13-mobile-market.webp" alt="Market with price chart on a smartphone" width="300">
 </p>
 
 The interface adapts to narrow screens: tables become cards, the tabs scroll sideways and all controls are large enough to tap.

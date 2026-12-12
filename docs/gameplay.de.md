@@ -10,7 +10,7 @@ Die Screenshots zeigen ein Einzelspiel bei Tick 100: das terranische Imperium *N
 
 ## Ein Spiel beginnen
 
-![Startbildschirm mit Rassenwahl](screenshots/de/01-start.png)
+![Startbildschirm mit Rassenwahl](screenshots/de/01-start.webp)
 
 Gib deinem Imperium einen Namen und wähle eine von zehn Rassen. Jede Rasse hat eigene Boni und eigene Schiffe:
 
@@ -33,7 +33,7 @@ Im Einzelspiel wählst du außerdem die Zahl der KI-Gegner und auf Wunsch einen 
 
 ## Kommandozentrale
 
-![Kommandozentrale mit Auftrag, Imperium, Aufträgen in Arbeit, Ereignissen und Verlauf](screenshots/de/02-command-center.png)
+![Kommandozentrale mit Auftrag, Imperium, Aufträgen in Arbeit, Ereignissen und Verlauf](screenshots/de/02-command-center.webp)
 
 Die Kommandozentrale ist deine Startansicht:
 
@@ -45,13 +45,13 @@ Die Kommandozentrale ist deine Startansicht:
 
 Der Verlauf wechselt zwischen Punkten, Platz, Quadranten, Credits und Titanium. Beim Platz steht Platz 1 oben:
 
-![Verlauf des Platzes über 100 Ticks](screenshots/de/03-history-rank.png)
+![Verlauf des Platzes über 100 Ticks](screenshots/de/03-history-rank.webp)
 
 Zeig oder tippe auf das Diagramm für den Wert eines einzelnen Ticks. *Werte als Tabelle* listet alle Werte auf.
 
 ## Wirtschaft: Quadranten und Einrichtungen
 
-![Quadranten mit Einrichtungen, Kosten und Bauaufträgen](screenshots/de/04-quadrants.png)
+![Quadranten mit Einrichtungen, Kosten und Bauaufträgen](screenshots/de/04-quadrants.webp)
 
 Dein Imperium besteht aus Raum**quadranten**. Auf jedem Quadranten steht eine Einrichtung:
 
@@ -67,7 +67,7 @@ Jede Einrichtung braucht 20 Ticks Bauzeit. Sind alle Quadranten bebaut, annektie
 
 ## Werft und Flotte
 
-![Werft mit Kampf- und Spionageschiffen](screenshots/de/05-shipyard.png)
+![Werft mit Kampf- und Spionageschiffen](screenshots/de/05-shipyard.webp)
 
 Jede Rasse hat vier Kampfschiffe und ein oder zwei Spionageschiffe. Schiffe kosten Credits und Titanium, brauchen 20 Ticks Bauzeit (manche Rassen weniger) und belegen **Kapazität**, die von Quadranten und Docks kommt. Entlässt du Schiffe im Heimatsektor, bekommst du 40 % ihres Grundpreises zurück (ohne Rabatt der Konstruktionshallen). Liegt deine Flotte über der Kapazität (nach dem Abriss von Docks oder dem Verlust von Quadranten), verfallen jeden Tick 10 % des Überschusses (mindestens ein Schiff) aus dem Heimatsektor, anteilig je Schiffstyp; Flotten und Aufträge im Bau zählen zum Überschuss, verfallen aber nicht.
 
@@ -301,7 +301,7 @@ Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn e
 
 ## Forschung
 
-![Forschungsbaum mit drei Ebenen](screenshots/de/06-research.png)
+![Forschungsbaum mit drei Ebenen](screenshots/de/06-research.webp)
 
 Der Forschungsbaum hat drei Ebenen. Höhere Ebenen kosten mehr, dauern länger und setzen frühere Forschungen voraus. Es läuft immer nur eine Forschung. Jede Stufe verteuert nur die nächste Stufe derselben Forschung.
 
@@ -311,7 +311,7 @@ Für Einrichtungen, Schiffe, Quadranten und Forschung gibt es je eine Warteschla
 
 ## Markt
 
-![Markt mit Kursgraph, Formular und Angebotslisten](screenshots/de/07-market.png)
+![Markt mit Kursgraph, Formular und Angebotslisten](screenshots/de/07-market.webp)
 
 Auf dem Markt handeln die Imperien Titanium gegen Credits untereinander, auch die KI. Im Formular wählst du Kaufen oder Verkaufen, die Menge und deinen Höchst- bzw. Mindestpreis. Es wird sofort mit den günstigsten Verkäufern bzw. den meistbietenden Käufern gehandelt, zum Preis ihres Angebots; was übrig bleibt, wird auf Wunsch zu deinem eigenen Angebot. Die Listen fassen gleiche Preise zusammen und zeigen, wie viele Anbieter es gibt, ohne Namen; *Übernehmen* füllt das Formular mit einer Zeile. Wer ein wartendes Angebot annimmt, zahlt 2 % Gebühr. Die Ware eines Angebots wird sofort reserviert und kommt beim Zurückziehen oder Ablaufen zurück. Preise sind nur bis ±50 % um den Durchschnittspreis der letzten Handel erlaubt; das Diagramm zeigt seinen Verlauf.
 
@@ -319,7 +319,7 @@ Für den Notfall gibt es unten auf der Seite *Sofort mit dem System handeln*: Da
 
 ## Galaxie: Spionage und Angriffe
 
-![Galaxie mit erreichbaren Zielen und geöffnetem Angriffsformular](screenshots/de/08-galaxy.png)
+![Galaxie mit erreichbaren Zielen und geöffnetem Angriffsformular](screenshots/de/08-galaxy.webp)
 
 Die Galaxie listet die anderen Imperien. Ausspionieren oder angreifen darfst du nur Imperien in deinem **Größenkorridor**: Sie brauchen mindestens die Hälfte deiner Raumquadranten, nach oben gibt es keine Grenze. Punkte, Einrichtungen und Schiffe zählen dafür nicht; die Quadrantenzahl aller Imperien steht in Galaxie und Rangliste. Größere Imperien kannst du also immer angreifen, niemand wächst sich in Sicherheit. Neu gestartete Imperien stehen eine Zeit lang unter Schutz (den eigenen kannst du in der Galaxie vorzeitig beenden, aber nicht wieder einschalten), und nach einem Angriff gilt für dasselbe Ziel eine Wartezeit. Greift dich jemand an, bekommst du ein **Racherecht**: Eine Zeit lang darfst du den Angreifer auch dann angreifen und ausspionieren, wenn er für deinen Korridor zu klein ist. Die Galaxie markiert solche Ziele, und dein erster Gegenangriff verbraucht das Recht.
 
@@ -328,13 +328,13 @@ Die Galaxie listet die anderen Imperien. Ausspionieren oder angreifen darfst du 
 
 ## Rangliste
 
-![Rangliste mit Imperiums-Treemap und Tabelle](screenshots/de/09-ranking.png)
+![Rangliste mit Imperiums-Treemap und Tabelle](screenshots/de/09-ranking.webp)
 
 Die Rangliste ordnet alle Imperien nach Punkten aus Quadranten, Einrichtungen, Schiffen und Forschung. Die Treemap über der Tabelle zeigt jedes Imperium als Kachel: Ihre Fläche sind die Punkte, ihre Farbe die Rasse. Dein eigenes Imperium ist umrandet.
 
 ## Berichte
 
-![Berichte, gefiltert auf Kämpfe, mit geöffnetem Kampfbericht](screenshots/de/10-reports.png)
+![Berichte, gefiltert auf Kämpfe, mit geöffnetem Kampfbericht](screenshots/de/10-reports.webp)
 
 Die Berichte sammeln alles, was deinem Imperium passiert ist. Filtere nach Kampf, Spionage oder Wirtschaft und öffne einen Kampf- oder Spionagebericht für die Einzelheiten. Ein Kampfbericht schlüsselt deine eigene Kraft in Schiffe, Planetare Bollwerke, Boni und Zufall auf und zeigt deine Verlustquote. Als Angreifer siehst du die Verteidigung des Ziels nur als grobe Einschätzung (etwa „knapp unterlegen“), genaue Werte liefert ein Aufklärungsbericht. Als Verteidiger siehst du die Angriffskraft und das genaue Kräfteverhältnis.
 
@@ -350,15 +350,15 @@ Läuft das Spiel in einem Tab im Hintergrund, zählt der Tab-Titel neue Angriffe
 
 ## Hilfe und Neuigkeiten
 
-![Hilfe mit Themen und Suche](screenshots/de/11-help.png)
+![Hilfe mit Themen und Suche](screenshots/de/11-help.webp)
 
 Der Reiter *Hilfe* erklärt jede Regel mit den aktuellen Zahlen des Spiels und hat eine Volltextsuche. *Neuigkeiten* listet, was sich in jeder Version geändert hat. Erscheint eine neue Version, während das Spiel offen ist, bietet ein Hinweis oben auf der Seite einen Link zum Neuladen; dein Spielstand bleibt erhalten.
 
 ## Auf dem Smartphone
 
 <p>
-  <img src="screenshots/de/12-mobile-command-center.png" alt="Kommandozentrale auf dem Smartphone" width="300">
-  <img src="screenshots/de/13-mobile-market.png" alt="Markt mit Kursgraph auf dem Smartphone" width="300">
+  <img src="screenshots/de/12-mobile-command-center.webp" alt="Kommandozentrale auf dem Smartphone" width="300">
+  <img src="screenshots/de/13-mobile-market.webp" alt="Markt mit Kursgraph auf dem Smartphone" width="300">
 </p>
 
 Die Oberfläche passt sich schmalen Bildschirmen an: Tabellen werden zu Karten, die Reiter lassen sich seitlich wischen, und alle Bedienelemente sind groß genug zum Tippen.
