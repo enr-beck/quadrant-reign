@@ -61,4 +61,3 @@
 ## Offene Punkte
 - Live-Feedback abwarten: Stärke von Assimilator (Kollektiv bleibt stärkste KI-Rasse) und Glutbomber.
 - Kampfrechner berücksichtigt die Fähigkeiten nach dem Kampf (Bergung, Plünderung, Assimilation, Glutbomber) nicht.
-- Aus Phase 92 weiter offen: Nexium in Entlassen-Rückfrage und Kosten-Tooltip, Tiefenbohrschiff in der Einnahmenübersicht.

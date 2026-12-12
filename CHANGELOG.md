@@ -4,6 +4,17 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.87.1] - 2026-12-12
+
+Open points of phase 92, client only.
+
+### Added
+- Command center: line "of which Deep Drillers" under the resources with the titanium and Nexium the Deep Drillers at home produce per tick (`getShipProduction`, `overview.shipProduction`).
+
+### Fixed
+- Shipyard: the dismiss prompt names the Nexium refund (`shipyard.dismissConfirm` gains an optional Nexium value), and the cost tooltip shows Nexium; `getShipStatsBreakdown` now reports `cost.base.nexium` from `costNexium` instead of 0.
+- Status bar and command center show the Nexium row also when only Deep Drillers produce Nexium.
+
 ## [0.87.0] - 2026-12-12
 
 Phase 93: special ships, part 2 (the remaining five races, part 3 of the concept in `planning/concept-new-resource-special-ships.md` with adjusted values). Protocol version 43; save format unchanged (25).

@@ -58,6 +58,14 @@ describe('Aufschlüsselung der Schiffswerte (Phase 57)', () => {
   });
 });
 
+describe('Kosten der Spezialschiffe in der Aufschlüsselung (0.87.1)', () => {
+  it('Grundwert enthält die Nexium-Kosten', () => {
+    const b = getShipStatsBreakdown(makeEmpire('korund'), 'korundDeepDriller');
+    expect(b.cost.base.nexium).toBe(SHIPS.korundDeepDriller.costNexium);
+    expect(b.cost.base.nexium).toBeGreaterThan(0);
+  });
+});
+
 describe('Übersicht der Dauern (Phase 57)', () => {
   it('nutzt die Regelfunktionen des Imperiums', () => {
     for (const race of RACE_IDS) {

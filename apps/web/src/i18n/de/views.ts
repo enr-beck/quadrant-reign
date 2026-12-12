@@ -12,6 +12,8 @@ export const chart = {
 
 export const overview = {
   groups: { resources: 'Ressourcen', territory: 'Gebiet', buildings: 'Einrichtungen' },
+  /** Förderung der Tiefenbohrschiffe im Heimatsektor (Phase 92, 0.87.1) */
+  shipProduction: (ti: N, nx: N) => `davon Tiefenbohrschiffe: +${ti} Titanium und +${nx} Nexium je Tick`,
       history: {
     title: 'Verlauf',
     metricLabel: 'Kennzahl',
@@ -158,7 +160,8 @@ export const shipyard = {
     `Schiffsbrut: +${total} Schiffe pro Tick (${pct} deiner ${quadrants} Quadranten), verteilt nach dem Anteil deiner Schiffstypen. Neue Schiffe erscheinen im Heimatsektor.`,
   broodPaused: 'Die Schiffskapazität ist voll: Die Brut ruht, bis wieder Platz frei ist.',
   dismiss: 'Entlassen',
-  dismissConfirm: (n: N, ship: string, cr: N, ti: N) => `${n}× ${ship} endgültig entlassen? Du bekommst ${cr} Credits und ${ti} Titanium zurück.`,
+  dismissConfirm: (n: N, ship: string, cr: N, ti: N, nx?: N) =>
+    `${n}× ${ship} endgültig entlassen? Du bekommst ${cr} Credits${nx === undefined ? ' und' : ','} ${ti} Titanium${nx === undefined ? '' : ` und ${nx} Nexium`} zurück.`,
   dismissFinal: 'Ja, entlassen',
   cancel: 'Abbrechen',
   dismissNote: (share: N) => `Entlassen gibt nur Schiffe im Heimatsektor auf und erstattet ${share} des Grundpreises (ohne Rabatt der Konstruktionshallen); die Kapazität wird sofort frei.`,

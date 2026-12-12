@@ -1,6 +1,6 @@
 import { expect, test } from './test';
 import type { Locator, Page } from '@playwright/test';
-import { NEWBIE_PROTECTION_TICKS } from '@quadrant-reign/game-core';
+import { NEWBIE_PROTECTION_TICKS, updateEmpire } from '@quadrant-reign/game-core';
 import { basicReconSession, broodSession, intelHistorySession, fleetAndSpiesSession, fleetArrivingSession, fleetSession, hangarSession, loadSession, lostAttackSession, marketSession, missionSession, refinerySession, overCapacitySession, pioneerSession, reconSession, researchSlotsSession, researchTreeSession, repelledSpySession, spyPoolSession, siegeSession, specialShipSession, plunderSession, tracedSpySession } from './fixtures';
 import { group, nav, nextTick, openMenu, openTab, resetStorage, startLocalGame, tab } from './nav';
 
@@ -2079,6 +2079,16 @@ test('Werft: auch Terraner haben seit Phase 93 ihr Spezialschiff', async ({ page
   await expect(panel.getByRole('row').filter({ hasText: 'Bergungsträger' })).toBeVisible();
   await expect(panel).toContainText('höchstens 15 % der Verluste');
   await expect(page.getByTestId('special-ship-locked')).toBeVisible();
+});
+
+test('Tiefenbohrschiff: Förderung in der Kommandozentrale, Entlassen nennt Nexium (0.87.1)', async ({ page }) => {
+  const { session } = specialShipSession(true, 'korund');
+  const state = updateEmpire(session.state, session.playerId, (e) => ({ ...e, ships: { korundDeepDriller: 2 } }));
+  await loadSession(page, { ...session, state });
+  await expect(page.getByTestId('ship-production')).toHaveText('davon Tiefenbohrschiffe: +40 Titanium und +2 Nexium je Tick');
+  await openTab(page, 'Werft & Flotte');
+  await page.getByTestId('special-ship').getByRole('button', { name: 'Entlassen' }).click();
+  await expect(page.getByTestId('special-ship')).toContainText(/Du bekommst [\d.]+ Credits, [\d.]+ Titanium und [\d.]+ Nexium zurück\./);
 });
 
 test('Kampfbericht nennt die Beute des Hortplünderers (Phase 93)', async ({ page }) => {

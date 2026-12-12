@@ -67,9 +67,8 @@
 - 2026-12-12: Checks: `npm run typecheck` grün; Vitest game-core 855/855 (davon 18 in `specialShips.test.ts`), web 310/310, server 232/232; Web-Build ok; Playwright chromium (2 neue Werft-Tests, Forschungsbaum jetzt 24 Linien, 31 Werft-/Forschungs-/Spionage-/Kampftests) und mobile/iphone (Spezialschiff, 4 Breiten) grün.
 - 2026-12-12: `npm run simulate`: Sonderprojekte erforscht im Simulationszeitraum nur die Lumen-KI (alle Seeds, aktive Lumen ebenso) und selten Nyxari (0,1); messbarer Einfluss auf Quadranten und Punkte nicht erkennbar. Konzeptwerte bleiben.
 - 2026-12-12: E2E auf GitHub für 744d181 grün (chromium, mobile, iphone); Tag v0.86.0 gesetzt und gepusht. Teil 2 der Spezialschiffe → [Phase 93](phase-93-special-ships-part-2.md).
+- 2026-12-12: Offene Punkte zu Nexium in Entlassen-Rückfrage und Kosten-Tooltip sowie zur Förderung der Tiefenbohrschiffe (Zeile in der Kommandozentrale) als Patch 0.87.1 erledigt.
 
 ## Offene Punkte
 - Die KI erreicht Ebene 3 meist erst spät; ob Spezialschiffe im Live-Spiel zu stark oder zu schwach sind, zeigt erst eine längere Runde (Feedback abwarten).
-- Einnahmenübersicht im Detail (Tooltip der Produktion) nennt die Förderung des Tiefenbohrschiffs nicht eigens; die Statusleiste zählt sie mit.
-- Entlassen-Rückfrage und Kosten-Tooltip in der Werft nennen kein Nexium (nur Credits/Titanium); die Erstattung enthält es.
-- Teil 3: Spezialschiffe der übrigen fünf Rassen, danach fällt die Rassen-Sperre der Forschung.
+- ~~Teil 3: Spezialschiffe der übrigen fünf Rassen~~ → erledigt in [Phase 93](phase-93-special-ships-part-2.md) (0.87.0).

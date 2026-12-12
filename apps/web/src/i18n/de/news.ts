@@ -15,6 +15,13 @@ export const news = {
   },
   kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
   entries: {
+    '0.87.1': {
+      title: 'Nexium bei Spezialschiffen',
+      items: [
+        added('Die Kommandozentrale zeigt, wie viel deine Tiefenbohrschiffe je Tick fördern.'),
+        fixed('Die Rückfrage beim Entlassen und der Kosten-Tooltip in der Werft nennen bei Spezialschiffen jetzt auch Nexium; die Nexium-Anzeige erscheint auch, wenn nur Tiefenbohrschiffe Nexium fördern.'),
+      ],
+    },
     '0.87.0': {
       title: 'Spezialschiffe für alle Rassen',
       items: [

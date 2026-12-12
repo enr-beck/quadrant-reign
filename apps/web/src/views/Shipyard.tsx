@@ -249,7 +249,7 @@ function DismissConfirm({
       inline
       game={game}
       action={action}
-      message={t.dismissConfirm(fmt(action.count), m.ships[action.shipType], fmt(refund.credits), fmt(refund.titanium))}
+      message={t.dismissConfirm(fmt(action.count), m.ships[action.shipType], fmt(refund.credits), fmt(refund.titanium), refund.nexium > 0 ? fmt(refund.nexium) : undefined)}
       confirmLabel={t.dismissFinal}
       cancelLabel={t.cancel}
       onClose={onClose}
@@ -278,8 +278,10 @@ function shipExplanations(i18n: I18n, empire: Empire, shipType: ShipTypeId) {
     const parts = join([s.base > 0 && s.research !== 0 && t.research(fmtSignedPct(s.research)), s.base > 0 && s.buildings !== 0 && (key === 'spyAttack' || key === 'spyDefense' ? t.intelCenters : t.scouts)(fmtSignedPct(s.buildings))]);
     return { line: t.line(t.stats[key], fmt(s.base), fmtDecimal(s.value), parts), marked: parts !== '', value: fmtDecimal(s.value) };
   };
-  const money = (r: { credits: number; titanium: number }) =>
-    r.titanium > 0 ? `${fmt(r.credits)} ${m.common.creditsShort} / ${fmt(r.titanium)} ${m.common.titaniumShort}` : `${fmt(r.credits)} ${m.common.creditsShort}`;
+  const money = (r: { credits: number; titanium: number; nexium: number }) =>
+    [`${fmt(r.credits)} ${m.common.creditsShort}`, r.titanium > 0 && `${fmt(r.titanium)} ${m.common.titaniumShort}`, r.nexium > 0 && `${fmt(r.nexium)} ${m.common.nexiumShort}`]
+      .filter(Boolean)
+      .join(' / ');
   const costParts = join([b.cost.race !== 0 && t.race(fmtSignedPct(b.cost.race)), b.cost.buildings !== 0 && t.halls(fmtSignedPct(-b.cost.buildings))]);
   const bt = b.buildTicks;
   const clamped = bt.base + bt.race + bt.research < bt.min;

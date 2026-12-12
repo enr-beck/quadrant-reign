@@ -13,6 +13,7 @@ export const chart: Messages['chart'] = {
 
 export const overview: Messages['overview'] = {
   groups: { resources: 'Resources', territory: 'Territory', buildings: 'Facilities' },
+  shipProduction: (ti: N, nx: N) => `of which Deep Drillers: +${ti} titanium and +${nx} Nexium per tick`,
       history: {
     title: 'History',
     metricLabel: 'Metric',
@@ -159,7 +160,8 @@ export const shipyard: Messages['shipyard'] = {
     `Ship brood: +${total} ships per tick (${pct} of your ${quadrants} quadrants), split by the share of your ship types. New ships appear in your home sector.`,
   broodPaused: 'Your ship capacity is full: the brood pauses until there is room again.',
   dismiss: 'Dismiss',
-  dismissConfirm: (n: N, ship: string, cr: N, ti: N) => `Dismiss ${n}× ${ship} for good? You get back ${cr} credits and ${ti} titanium.`,
+  dismissConfirm: (n: N, ship: string, cr: N, ti: N, nx?: N) =>
+    `Dismiss ${n}× ${ship} for good? You get back ${cr} credits${nx === undefined ? ' and' : ','} ${ti} titanium${nx === undefined ? '' : ` and ${nx} Nexium`}.`,
   dismissFinal: 'Yes, dismiss',
   cancel: 'Cancel',
   dismissNote: (share: N) => `Dismissing gives up ships in the home sector only and refunds ${share} of the base price (without the construction hall discount); the capacity is freed at once.`,

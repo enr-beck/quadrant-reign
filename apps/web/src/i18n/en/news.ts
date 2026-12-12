@@ -16,6 +16,13 @@ export const news: Messages['news'] = {
   },
   kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
   entries: {
+    '0.87.1': {
+      title: 'Nexium for special ships',
+      items: [
+        added('The command center shows how much your Deep Drillers produce per tick.'),
+        fixed('The dismiss prompt and the cost tooltip in the shipyard now include Nexium for special ships; the Nexium display also appears when only Deep Drillers produce Nexium.'),
+      ],
+    },
     '0.87.0': {
       title: 'Special ships for every race',
       items: [

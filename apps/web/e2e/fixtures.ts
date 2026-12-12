@@ -15,6 +15,7 @@ import {
   withUnlockedMissions,
   type GameEvent,
   type MissionId,
+  type RaceId,
 } from '@quadrant-reign/game-core';
 import { AWAY_KEY } from '../src/game/away';
 import { HOSTILE_SEEN_KEY } from '../src/game/hostileNotice';
@@ -445,8 +446,8 @@ export function broodSession(full = false) {
 }
 
 /** Phase 92: Lumen-Imperium mit 120 Quadranten (2 Spezialschiffe erlaubt), reichlich Rohstoffen und optional Sonderprojekte. */
-export function specialShipSession(researched = true) {
-  const s = createSession({ playerName: 'E2E-Imperium', race: 'lumen', opponents: 3, seed: 7 });
+export function specialShipSession(researched = true, race: RaceId = 'lumen') {
+  const s = createSession({ playerName: 'E2E-Imperium', race, opponents: 3, seed: 7 });
   const state = updateEmpire(s.state, s.playerId, (e) => ({
     ...e,
     quadrants: 120,

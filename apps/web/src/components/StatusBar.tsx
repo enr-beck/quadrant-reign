@@ -4,6 +4,7 @@ import {
   getShipCapacity,
   getShipExcess,
   getResourceDeltaPerTick,
+  getShipProduction,
   getUsedCapacity,
   isNewbieProtected,
 } from '@quadrant-reign/game-core';
@@ -46,7 +47,7 @@ export function StatusBar({ game }: { game: GameApi }) {
   const excess = getShipExcess(e);
   const delta = getResourceDeltaPerTick(e);
   // Nexium erst zeigen, wenn es eine Rolle spielt (Vorrat oder Raffinerie), damit die Leiste am Anfang schlank bleibt
-  const showNexium = e.resources.nexium > 0 || e.buildings.refinery > 0;
+  const showNexium = e.resources.nexium > 0 || e.buildings.refinery > 0 || getShipProduction(e).nexium > 0;
   return (
     <div className="statusbar">
       <div className="stat">
