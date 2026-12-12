@@ -48,9 +48,9 @@ describe('Neue Aufträge (Phase 55)', () => {
 
   it('Angebot und System-Händler zählen für den Markt-Auftrag', () => {
     let s = game();
-    s = applyAction(s, { type: 'SYSTEM_TRADE', empireId: P, side: 'buy', count: 100 });
+    s = applyAction(s, { type: 'SYSTEM_TRADE', empireId: P, good: 'titanium', side: 'buy', count: 100 });
     expect(s.empires[P]!.stats.trades).toBe(1);
-    s = applyAction(s, { type: 'PLACE_ORDER', empireId: P, side: 'sell', count: 100, priceCents: 400, keepRest: true });
+    s = applyAction(s, { type: 'PLACE_ORDER', empireId: P, good: 'titanium', side: 'sell', count: 100, priceCents: 400, keepRest: true });
     expect(s.empires[P]!.stats.trades).toBe(2);
     expect(getMissionProgress(s.empires[P]!, MISSIONS[indexOf('firstTrade')]!.goal).done).toBe(true);
   });

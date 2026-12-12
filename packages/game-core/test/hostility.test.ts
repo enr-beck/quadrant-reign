@@ -36,7 +36,7 @@ const spyReport = (over: Partial<SpyReport> = {}): SpyReport => ({
   success: true,
   spiesSent: 10,
   spiesLost: 1,
-  stolen: { credits: 500, titanium: 20 },
+  stolen: { credits: 500, titanium: 20, nexium: 0 },
   ...over,
 });
 
@@ -55,7 +55,7 @@ describe('getHostileActions', () => {
   it('liest Spionage aus dem Bericht des Täters – mit Täter auch bei Erfolg', () => {
     const s = appendEvents(game(), [
       { empireId: A, payload: { type: 'SPY_REPORT', report: spyReport() } },
-      { empireId: B, payload: { type: 'SPY_INCIDENT', mission: 'theft', success: true, attackerId: null, stolen: { credits: 500, titanium: 20 } } },
+      { empireId: B, payload: { type: 'SPY_INCIDENT', mission: 'theft', success: true, attackerId: null, stolen: { credits: 500, titanium: 20, nexium: 0 } } },
     ]);
     const [action, ...rest] = getHostileActions(s);
     expect(rest).toEqual([]);
@@ -70,7 +70,7 @@ describe('getHostileActions', () => {
       success: true,
       spiesSent: 10,
       spiesLost: 1,
-      stolen: { credits: 500, titanium: 20 },
+      stolen: { credits: 500, titanium: 20, nexium: 0 },
     });
   });
 
@@ -93,7 +93,7 @@ describe('getHostileActions', () => {
   });
 
   it('übernimmt keinen Aufklärungsbericht (nur Erfolg und Spione)', () => {
-    const intel = { resources: { credits: 1, titanium: 2 }, quadrants: 3, buildings: game().empires[B]!.buildings, ships: {}, research: game().empires[B]!.research };
+    const intel = { resources: { credits: 1, titanium: 2, nexium: 0 }, quadrants: 3, buildings: game().empires[B]!.buildings, ships: {}, research: game().empires[B]!.research };
     const s = appendEvents(game(), [{ empireId: A, payload: { type: 'SPY_REPORT', report: spyReport({ mission: 'recon', stolen: undefined, intel }) } }]);
     const action = getHostileActions(s)[0]!;
     expect(action).not.toHaveProperty('intel');

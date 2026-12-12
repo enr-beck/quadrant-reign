@@ -14,7 +14,7 @@ import type { AiProfile, BuildingId, Empire, GameState, RaceId, ShipCounts, Ship
 import { deepFreeze, testGame } from './helpers';
 
 const P = 'empire-01';
-const RICH = { credits: 50_000_000, titanium: 5_000_000 };
+const RICH = { credits: 50_000_000, titanium: 5_000_000, nexium: 0 };
 
 /** 100 Quadranten, alle bebaut: Minen und Raumhäfen wie angegeben, der Rest verteilt. */
 function fullBuildings(titaniumMine: number, spaceport: number): Record<BuildingId, number> {
@@ -29,6 +29,7 @@ function fullBuildings(titaniumMine: number, spaceport: number): Record<Building
     resourceBunker: 4,
     undergroundHangar: 4,
     intelligenceCenter: rest - 46,
+    refinery: 0,
   };
 }
 
@@ -40,8 +41,8 @@ function economyGame(patch: Partial<Empire>): GameState {
   });
 }
 
-const creditsOnly = { credits: 1_000_000, titanium: 0 };
-const titaniumOnly = { credits: 0, titanium: 1_000_000 };
+const creditsOnly = { credits: 1_000_000, titanium: 0, nexium: 0 };
+const titaniumOnly = { credits: 0, titanium: 1_000_000, nexium: 0 };
 
 describe('KI: Abriss bei Schieflage (Phase 79)', () => {
   it('Testaufbau: zu viele Minen gegenüber dem Ziel bei reinem Credits-Bedarf', () => {
@@ -81,7 +82,7 @@ describe('KI: Abriss bei Schieflage (Phase 79)', () => {
   });
 
   it('kein Abriss, wenn der Ersatz nicht sofort bezahlbar ist', () => {
-    const s = economyGame({ resources: { credits: 0, titanium: 0 }, aiDemand: creditsOnly, aiImbalanceTicks: AI_DEMOLISH_AFTER_TICKS });
+    const s = economyGame({ resources: { credits: 0, titanium: 0, nexium: 0 }, aiDemand: creditsOnly, aiImbalanceTicks: AI_DEMOLISH_AFTER_TICKS });
     const e = aiDemolish(s, P, AI_PROFILES.terran).empires[P]!;
     expect(e.buildings).toEqual(s.empires[P]!.buildings);
     expect(e.buildQueue).toEqual([]);
@@ -164,7 +165,7 @@ describe('KI: Schiffstausch (Phase 79)', () => {
   });
 
   it('kein Tausch, wenn der Ersatz nicht sofort bezahlbar ist (Erstattung zählt nicht)', () => {
-    const s = fleetGame('terran', terranWeak, {}, { resources: { credits: 0, titanium: 0 } });
+    const s = fleetGame('terran', terranWeak, {}, { resources: { credits: 0, titanium: 0, nexium: 0 } });
     expect(aiSwapShips(s, P, ambitious(s.empires[P]!))).toBe(s);
   });
 

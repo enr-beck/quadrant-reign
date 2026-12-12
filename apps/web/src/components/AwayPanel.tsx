@@ -49,7 +49,7 @@ export function AwayPanel({ summary: s, view, navigate, onDismiss }: { summary: 
         {s.spyIncidents.count > 0 && (
           <li className="bad">
             {t.spyIncidents(fmt(s.spyIncidents.count))}
-            {(s.spyIncidents.stolen.credits > 0 || s.spyIncidents.stolen.titanium > 0) && (
+            {(s.spyIncidents.stolen.credits > 0 || s.spyIncidents.stolen.titanium > 0 || s.spyIncidents.stolen.nexium > 0) && (
               <span className="dim"> · {t.spyStolen(resourcesText(i18n, s.spyIncidents.stolen))}</span>
             )}
             {s.spyIncidents.shipsDestroyed > 0 && <span className="dim"> · {t.spyDestroyed(fmt(s.spyIncidents.shipsDestroyed))}</span>}

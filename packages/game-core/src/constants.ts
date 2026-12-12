@@ -25,9 +25,10 @@ import type {
   SiegeStatus,
   ShipTypeId,
   SpyMission,
+  TradeGood,
 } from './types';
 
-export const STATE_VERSION = 23;
+export const STATE_VERSION = 24;
 
 /** Standard-Bauzeit in Ticks für jede Einrichtung, jedes Schiff und jeden Quadrantenkauf (Phase 31). */
 export const STANDARD_BUILD_TICKS = 20;
@@ -52,6 +53,7 @@ export const STARTING_BUILDINGS: Readonly<Record<BuildingId, number>> = {
   resourceBunker: 0,
   undergroundHangar: 0,
   intelligenceCenter: 0,
+  refinery: 0,
 };
 
 // ---------------------------------------------------------------------------
@@ -69,6 +71,7 @@ const NO_MODIFIERS: RaceModifiers = {
   spyLosses: 0,
   extraSpyActionsPerTick: 0,
   titaniumProduction: 0,
+  nexiumProduction: 0,
   buildingCost: 0,
   researchCost: 0,
   researchDuration: 0,
@@ -92,7 +95,7 @@ export const RACES: Readonly<Record<RaceId, RaceDef>> = {
   },
   drakonid: {
     id: 'drakonid',
-    modifiers: { ...NO_MODIFIERS, combatLosses: -0.3, travelTicks: -10, conqueredQuadrants: 0.2 },
+    modifiers: { ...NO_MODIFIERS, combatLosses: -0.3, travelTicks: -10, conqueredQuadrants: 0.2, nexiumProduction: -0.25 },
   },
   nyxari: {
     id: 'nyxari',
@@ -104,11 +107,11 @@ export const RACES: Readonly<Record<RaceId, RaceDef>> = {
   },
   korund: {
     id: 'korund',
-    modifiers: { ...NO_MODIFIERS, combatLosses: -0.4, shipTicks: -5, researchDuration: -0.25 },
+    modifiers: { ...NO_MODIFIERS, combatLosses: -0.4, shipTicks: -5, researchDuration: -0.25, nexiumProduction: 0.25 },
   },
   lumen: {
     id: 'lumen',
-    modifiers: { ...NO_MODIFIERS, researchCost: -0.25, buildingCost: -0.5, researchDuration: -0.25 },
+    modifiers: { ...NO_MODIFIERS, researchCost: -0.25, buildingCost: -0.5, researchDuration: -0.25, nexiumProduction: 0.5 },
   },
   sylph: {
     id: 'sylph',
@@ -120,7 +123,7 @@ export const RACES: Readonly<Record<RaceId, RaceDef>> = {
   },
   pyrarch: {
     id: 'pyrarch',
-    modifiers: { ...NO_MODIFIERS, travelTicks: -5, enemyLosses: 0.3, shipCapacity: 0.1 },
+    modifiers: { ...NO_MODIFIERS, travelTicks: -5, enemyLosses: 0.3, shipCapacity: 0.1, nexiumProduction: -0.25 },
   },
   umbrite: {
     id: 'umbrite',
@@ -192,6 +195,14 @@ export const BUILDINGS: Readonly<Record<BuildingId, BuildingDef>> = {
     costTitanium: 0,
     buildTicks: STANDARD_BUILD_TICKS,
   },
+  // Phase 89: wandelt Titanium und Credits in Nexium um (REFINERY_*), erst mit Nexium-Synthese baubar
+  refinery: {
+    id: 'refinery',
+    costCredits: 6_000,
+    costTitanium: 0,
+    buildTicks: STANDARD_BUILD_TICKS,
+    requiresResearch: 'nexiumSynthesis',
+  },
 };
 
 /** Maximal eine Einrichtung pro Quadrant. */
@@ -199,6 +210,15 @@ export const BUILDINGS_PER_QUADRANT = 1;
 
 export const SPACEPORT_CREDITS_PER_TICK = 200;
 export const MINE_TITANIUM_PER_TICK = 50;
+/**
+ * Raffinerie (Phase 89): verbraucht je Tick REFINERY_TITANIUM_PER_TICK Titanium und REFINERY_CREDITS_PER_TICK Credits und
+ * erzeugt REFINERY_NEXIUM_PER_TICK Nexium (× Rassenfaktor × Nexium-Synthese). Fehlt ein Einsatz, läuft sie anteilig.
+ * Startwerte: Einsatz 400 Cr-Wert + entgangener Raumhafen (200 Cr) = 600 Cr für 6 Nexium = 100 Cr je Nexium
+ * (MARKET_START_PRICE.nexium) – ohne Rassenbonus gerade kostendeckend.
+ */
+export const REFINERY_TITANIUM_PER_TICK = 50;
+export const REFINERY_CREDITS_PER_TICK = 200;
+export const REFINERY_NEXIUM_PER_TICK = 6;
 export const DOCK_SHIP_CAPACITY = 20;
 
 /** Späher-Station: +1 % Angriff/Verteidigung pro % bebauter Quadranten, max. +40 %. */
@@ -246,6 +266,8 @@ export const PERCENT_BUILDINGS = {
 /** Ressourcenbunker: so viele Credits und Titanium je Bunker sind vor Sonden und Diebstahl geschützt. */
 export const RESOURCE_BUNKER_CREDITS = 5_000;
 export const RESOURCE_BUNKER_TITANIUM = 1_500;
+/** Phase 89: ≈ 6.000 Cr-Wert beim Startkurs, wie beim Titanium. */
+export const RESOURCE_BUNKER_NEXIUM = 60;
 
 /** Untergrundhangar: so viele Kampfschiffe je Hangar gehen bei der Verteidigung weniger verloren. */
 export const UNDERGROUND_HANGAR_SHIPS = 4;
@@ -454,7 +476,18 @@ export const RESEARCH: Readonly<Record<ResearchId, ResearchDef>> = {
   invasionDoctrine: {
     id: 'invasionDoctrine', tier: 3, effectPerLevel: 0.005, maxLevel: 10, requires: [req('weaponTech', 3), req('reinforcedShields', 2)],
   },
+  // Phase 89 (Ebene 2): Stufe 1 schaltet die Raffinerie frei; jede Stufe +5 % Nexium-Ertrag (wie Tiefenbohrer bei Minen)
+  nexiumSynthesis: { id: 'nexiumSynthesis', tier: 2, effectPerLevel: 0.05, maxLevel: 10, requires: [req('deepDrilling', 3)] },
 };
+
+/**
+ * Nexium-Kosten der Forschung (Phase 89): Stufen ab RESEARCH_NEXIUM_FROM_LEVEL einer Forschung der Ebene
+ * RESEARCH_NEXIUM_TIER kosten zusätzlich RESEARCH_NEXIUM_PER_LEVEL × (Zielstufe − RESEARCH_NEXIUM_FROM_LEVEL + 1) Nexium
+ * (Stufe 6: 500, Stufe 10: 2.500; mit dem Rassenfaktor der Forschungskosten).
+ */
+export const RESEARCH_NEXIUM_TIER: ResearchTier = 3;
+export const RESEARCH_NEXIUM_FROM_LEVEL = 6;
+export const RESEARCH_NEXIUM_PER_LEVEL = 500;
 
 /** Minimale Schiffsbauzeit, auch mit Modularen Werften. */
 export const MIN_SHIP_BUILD_TICKS = 1;
@@ -565,6 +598,8 @@ export const SPY_LOSS_RATE_ON_SUCCESS = 0.05;
 export const THEFT_RATE = 0.05;
 export const THEFT_CREDITS_CAP_PER_SPY = 1_000;
 export const THEFT_TITANIUM_CAP_PER_SPY = 250;
+/** Phase 89: ≈ 1.000 Cr-Wert beim Startkurs, wie bei Credits und Titanium. */
+export const THEFT_NEXIUM_CAP_PER_SPY = 10;
 
 /** Sabotage: Anteil zerstörter Kampfschiffe je Typ, gedeckelt pro eingesetztem Spion. */
 export const SABOTAGE_RATE = 0.05;
@@ -591,44 +626,44 @@ const after = (...missions: MissionId[]): MissionRequirements => ({ missions });
  */
 export const MISSIONS: readonly MissionDef[] = [
   // Die ersten drei Bauziele zählen ab dem Startbestand: „Baue 5 weitere …“ (vorher 15 Häfen, 8 Minen, 60 Quadranten insgesamt)
-  { id: 'buildSpaceports', goal: { type: 'buildings', building: 'spaceport', count: 5, beyondStart: true }, reward: { credits: 15_000, titanium: 0 } },
-  { id: 'buildMines', goal: { type: 'buildings', building: 'titaniumMine', count: 3, beyondStart: true }, reward: { credits: 5_000, titanium: 2_000 }, requires: after('buildSpaceports') },
-  { id: 'queueOrder', goal: { type: 'queued', count: 1 }, reward: { credits: 5_000, titanium: 0 }, requires: after('buildMines') },
-  { id: 'annexQuadrants', goal: { type: 'quadrants', count: 10, beyondStart: true }, reward: { credits: 30_000, titanium: 0 }, requires: after('queueOrder') },
-  { id: 'firstTrade', goal: { type: 'trades', count: 1 }, reward: { credits: 5_000, titanium: 0 }, requires: after('annexQuadrants') },
-  { id: 'buildFleet', goal: { type: 'ships', kind: 'combat', count: 10 }, reward: { credits: 10_000, titanium: 1_000 }, requires: after('firstTrade') },
-  { id: 'firstResearch', goal: { type: 'researchLevels', count: 1 }, reward: { credits: 70_000, titanium: 0 }, requires: after('buildFleet') },
-  { id: 'buildSpies', goal: { type: 'ships', kind: 'spy', count: 5 }, reward: { credits: 10_000, titanium: 1_000 }, requires: after('firstResearch') },
-  { id: 'firstSpyMission', goal: { type: 'spyMissions', count: 1 }, reward: { credits: 15_000, titanium: 0 }, requires: after('buildSpies') },
+  { id: 'buildSpaceports', goal: { type: 'buildings', building: 'spaceport', count: 5, beyondStart: true }, reward: { credits: 15_000, titanium: 0, nexium: 0 } },
+  { id: 'buildMines', goal: { type: 'buildings', building: 'titaniumMine', count: 3, beyondStart: true }, reward: { credits: 5_000, titanium: 2_000, nexium: 0 }, requires: after('buildSpaceports') },
+  { id: 'queueOrder', goal: { type: 'queued', count: 1 }, reward: { credits: 5_000, titanium: 0, nexium: 0 }, requires: after('buildMines') },
+  { id: 'annexQuadrants', goal: { type: 'quadrants', count: 10, beyondStart: true }, reward: { credits: 30_000, titanium: 0, nexium: 0 }, requires: after('queueOrder') },
+  { id: 'firstTrade', goal: { type: 'trades', count: 1 }, reward: { credits: 5_000, titanium: 0, nexium: 0 }, requires: after('annexQuadrants') },
+  { id: 'buildFleet', goal: { type: 'ships', kind: 'combat', count: 10 }, reward: { credits: 10_000, titanium: 1_000, nexium: 0 }, requires: after('firstTrade') },
+  { id: 'firstResearch', goal: { type: 'researchLevels', count: 1 }, reward: { credits: 70_000, titanium: 0, nexium: 0 }, requires: after('buildFleet') },
+  { id: 'buildSpies', goal: { type: 'ships', kind: 'spy', count: 5 }, reward: { credits: 10_000, titanium: 1_000, nexium: 0 }, requires: after('firstResearch') },
+  { id: 'firstSpyMission', goal: { type: 'spyMissions', count: 1 }, reward: { credits: 15_000, titanium: 0, nexium: 0 }, requires: after('buildSpies') },
   // Etwa die Angriffskraft einer KI gleicher Größe (fleetPowerPerQuadrant × Startquadranten), vor dem Ende des Anfängerschutzes
-  { id: 'defendEmpire', goal: { type: 'defensePower', power: 5_000 }, reward: { credits: 170_000, titanium: 0 }, requires: after('firstSpyMission') },
-  { id: 'firstAttack', goal: { type: 'attacks', count: 1 }, reward: { credits: 20_000, titanium: 2_000 }, requires: after('defendEmpire') },
+  { id: 'defendEmpire', goal: { type: 'defensePower', power: 5_000 }, reward: { credits: 170_000, titanium: 0, nexium: 0 }, requires: after('firstSpyMission') },
+  { id: 'firstAttack', goal: { type: 'attacks', count: 1 }, reward: { credits: 20_000, titanium: 2_000, nexium: 0 }, requires: after('defendEmpire') },
   // Ab hier nach dem Tutorial: mehrere Aufträge gleichzeitig
-  { id: 'reach100Quadrants', goal: { type: 'quadrants', count: 100 }, reward: { credits: 100_000, titanium: 4_000 }, requires: after('firstAttack') },
-  { id: 'buildNaniteFactories', goal: { type: 'buildings', building: 'naniteFactory', count: 3 }, reward: { credits: 20_000, titanium: 0 }, requires: after('firstAttack') },
-  { id: 'researchTier2', goal: { type: 'researchTier', tier: 2 }, reward: { credits: 300_000, titanium: 5_000 }, requires: after('firstAttack') },
-  { id: 'buildScoutStations', goal: { type: 'buildings', building: 'scoutStation', count: 10 }, reward: { credits: 40_000, titanium: 5_000 }, requires: after('firstAttack') },
+  { id: 'reach100Quadrants', goal: { type: 'quadrants', count: 100 }, reward: { credits: 100_000, titanium: 4_000, nexium: 0 }, requires: after('firstAttack') },
+  { id: 'buildNaniteFactories', goal: { type: 'buildings', building: 'naniteFactory', count: 3 }, reward: { credits: 20_000, titanium: 0, nexium: 0 }, requires: after('firstAttack') },
+  { id: 'researchTier2', goal: { type: 'researchTier', tier: 2 }, reward: { credits: 300_000, titanium: 5_000, nexium: 0 }, requires: after('firstAttack') },
+  { id: 'buildScoutStations', goal: { type: 'buildings', building: 'scoutStation', count: 10 }, reward: { credits: 40_000, titanium: 5_000, nexium: 0 }, requires: after('firstAttack') },
   // Kein Kauf nötig, hängt davon ab, ob man angegriffen wird: feste Belohnung
-  { id: 'repelAttack', goal: { type: 'defensesWon', count: 1 }, reward: { credits: 50_000, titanium: 0 }, requires: after('firstAttack') },
+  { id: 'repelAttack', goal: { type: 'defensesWon', count: 1 }, reward: { credits: 50_000, titanium: 0, nexium: 0 }, requires: after('firstAttack') },
   // 2.500 (Phase 75: ×10) braucht einige Abwehrschiffe – erst, wenn das Reich groß genug ist, dass sich Spionage lohnt
-  { id: 'spyDefense', goal: { type: 'spyDefensePower', power: 2_500 }, reward: { credits: 230_000, titanium: 0 }, requires: after('reach100Quadrants') },
+  { id: 'spyDefense', goal: { type: 'spyDefensePower', power: 2_500 }, reward: { credits: 230_000, titanium: 0, nexium: 0 }, requires: after('reach100Quadrants') },
   // Erscheint, sobald die Voraussetzung der Forschung erfüllt ist
   {
     id: 'researchSettlementLogistics',
     goal: { type: 'research', research: 'settlementLogistics', level: 1 },
-    reward: { credits: 250_000, titanium: 0 },
+    reward: { credits: 250_000, titanium: 0, nexium: 0 },
     requires: { missions: ['firstAttack'], conditions: [{ type: 'research', research: 'economicDevelopment', level: 2 }] },
   },
-  { id: 'reach200Quadrants', goal: { type: 'quadrants', count: 200 }, reward: { credits: 450_000, titanium: 8_000 }, requires: after('reach100Quadrants') },
-  { id: 'researchTier3', goal: { type: 'researchTier', tier: 3 }, reward: { credits: 500_000, titanium: 10_000 }, requires: after('researchTier2') },
+  { id: 'reach200Quadrants', goal: { type: 'quadrants', count: 200 }, reward: { credits: 450_000, titanium: 8_000, nexium: 0 }, requires: after('reach100Quadrants') },
+  { id: 'researchTier3', goal: { type: 'researchTier', tier: 3 }, reward: { credits: 500_000, titanium: 10_000, nexium: 0 }, requires: after('researchTier2') },
   // Erst, wenn eine Forschung halb ausgebaut ist
   {
     id: 'researchLevel10',
     goal: { type: 'researchMaxLevel', level: 10 },
-    reward: { credits: 1_300_000, titanium: 0 },
+    reward: { credits: 1_300_000, titanium: 0, nexium: 0 },
     requires: { missions: ['researchTier2'], conditions: [{ type: 'researchMaxLevel', level: 5 }] },
   },
-  { id: 'reach500Quadrants', goal: { type: 'quadrants', count: 500 }, reward: { credits: 2_600_000, titanium: 0 }, requires: after('reach200Quadrants') },
+  { id: 'reach500Quadrants', goal: { type: 'quadrants', count: 500 }, reward: { credits: 2_600_000, titanium: 0, nexium: 0 }, requires: after('reach200Quadrants') },
 ];
 /** Anzahl der Aufträge, die zum Tutorial gehören (die ersten in MISSIONS, bis zum ersten Angriff). */
 export const TUTORIAL_MISSION_COUNT = 11;
@@ -639,7 +674,7 @@ export const TUTORIAL_MISSION_COUNT = 11;
 export const MISSION_REWARD_COST_FACTOR = 1.1;
 
 // ---------------------------------------------------------------------------
-// Markt (Credits ↔ Titanium): Angebote der Imperien untereinander (Phase 37)
+// Markt (Credits ↔ Ware): Angebote der Imperien untereinander (Phase 37, seit Phase 89 je Ware ein Markt)
 // ---------------------------------------------------------------------------
 
 /** Anfänglicher Durchschnittspreis (Credits je Titanium), solange noch nicht gehandelt wurde; auch Wert von Titanium in der Kampfbewertung. */
@@ -650,8 +685,12 @@ export const MARKET_PRICE_BAND = 0.5;
 export const MARKET_FEE = 0.02;
 /** Höchstzahl offener Angebote je Imperium. */
 export const MARKET_MAX_OPEN_ORDERS = 10;
-/** Mindestmenge Titanium je Angebot bzw. Handel. */
-export const MARKET_MIN_ORDER_TITANIUM = 100;
+/** Anfänglicher Durchschnittspreis je Ware (Phase 89), solange auf diesem Markt noch nicht gehandelt wurde. */
+export const MARKET_START_PRICE: Readonly<Record<TradeGood, number>> = { titanium: MARKET_BASE_PRICE, nexium: 100 };
+/** Mindestmenge je Angebot bzw. Handel und Ware (≈ 400 Cr-Wert zum Startkurs). */
+export const MARKET_MIN_ORDER: Readonly<Record<TradeGood, number>> = { titanium: 100, nexium: 4 };
+/** Waren mit eigenem Markt, in Anzeigereihenfolge. */
+export const TRADE_GOODS: readonly TradeGood[] = ['titanium', 'nexium'];
 /** Laufzeit eines Angebots in Ticks (≈ 7 Tage beim Standardtakt von 30 s); danach kommt der Rest zurück. */
 export const MARKET_ORDER_LIFETIME_TICKS = 20_160;
 /** Ticks, über die der Durchschnittspreis (mengengewichtet) gebildet wird (≈ 1 Tag beim Standardtakt). */
@@ -805,6 +844,16 @@ export const AI_MIX_FACTOR_MAX = 1.5;
 export const AI_DEMAND_SMOOTHING_TICKS = 50;
 export const AI_MINE_SHARE_MIN = 0.1;
 export const AI_MINE_SHARE_MAX = 0.6;
+
+/**
+ * Nexium (Phase 89): Die KI erforscht Nexium-Synthese bis zu dieser Stufe, bevor sie Forschung mit Nexium-Kosten
+ * beginnt (withNexiumSupply). Sie hält AI_NEXIUM_TARGET_PER_QUADRANT Nexium je Quadrant (mindestens die Kosten der
+ * nächsten Forschung); fehlt Nexium für die nächste Forschung, kauft sie zu (Markt, sonst System-Händler). Über
+ * AI_NEXIUM_SELL_ABOVE × Ziel bietet sie den Überschuss bis zum Ziel zum Durchschnittspreis − marketMargin an.
+ */
+export const AI_NEXIUM_SYNTHESIS_LEVEL = 3;
+export const AI_NEXIUM_TARGET_PER_QUADRANT = 2;
+export const AI_NEXIUM_SELL_ABOVE = 2;
 /**
  * Abriss bei Schieflage (Phase 79): Weicht der Minenanteil unter Minen und Raumhäfen (inkl. Bau) mehr als
  * AI_DEMOLISH_DEVIATION vom Ziel ab, und zwar AI_DEMOLISH_AFTER_TICKS Züge in Folge in dieselbe Richtung, reißt die KI
@@ -871,7 +920,17 @@ export const AI_SPY_MISSION_THRESHOLDS = { recon: 0.4, theft: 0.8 } as const;
  */
 function researchPlan(steps: readonly ResearchStep[], finish: readonly ResearchId[]): ResearchStep[] {
   const order = [...finish, ...RESEARCH_IDS.filter((r) => !finish.includes(r))];
-  return withPrerequisites([...steps, ...order.map((r): ResearchStep => [r, RESEARCH[r].maxLevel])]);
+  return withPrerequisites(withNexiumSupply([...steps, ...order.map((r): ResearchStep => [r, RESEARCH[r].maxLevel])]));
+}
+
+/**
+ * Phase 89: Vor dem ersten Schritt, der Nexium kostet (Ebene RESEARCH_NEXIUM_TIER bis mindestens Stufe
+ * RESEARCH_NEXIUM_FROM_LEVEL), kommt Nexium-Synthese bis AI_NEXIUM_SYNTHESIS_LEVEL – sonst hätte die KI keine Raffinerien.
+ */
+function withNexiumSupply(steps: readonly ResearchStep[]): ResearchStep[] {
+  const first = steps.findIndex(([r, level]) => RESEARCH[r].tier === RESEARCH_NEXIUM_TIER && level >= RESEARCH_NEXIUM_FROM_LEVEL);
+  if (first < 0 || steps.slice(0, first).some(([r]) => r === 'nexiumSynthesis')) return [...steps];
+  return [...steps.slice(0, first), ['nexiumSynthesis', AI_NEXIUM_SYNTHESIS_LEVEL], ...steps.slice(first)];
 }
 
 /**
@@ -893,7 +952,7 @@ function withPrerequisites(steps: readonly ResearchStep[]): ResearchStep[] {
 }
 
 const BASE_AI_PROFILE: AiProfile = {
-  buildingMix: { spaceport: 0.25, titaniumMine: 0.25, dock: 0.1, scoutStation: 0.1, constructionHall: 0.12, naniteFactory: 0.08, resourceBunker: 0.03, undergroundHangar: 0.04, intelligenceCenter: 0.03 },
+  buildingMix: { spaceport: 0.23, titaniumMine: 0.23, dock: 0.1, scoutStation: 0.1, constructionHall: 0.12, naniteFactory: 0.08, resourceBunker: 0.03, undergroundHangar: 0.04, intelligenceCenter: 0.03, refinery: 0.04 },
   researchPlan: researchPlan(
     [['economicDevelopment', 3], ['weaponTech', 2], ['defenseBelt', 2], ['deepDrilling', 2], ['colonialAdministration', 2], ['weaponTech', 4], ['defenseBelt', 4], ['extendedCapacity', 2], ['reinforcedShields', 2]],
     ['economicDevelopment', 'weaponTech', 'defenseBelt', 'deepDrilling', 'colonialAdministration', 'extendedCapacity', 'reinforcedShields', 'modularShipyards', 'defenseGrid', 'cloakingFields', 'hyperdrive'],
@@ -932,7 +991,7 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
   },
   drakonid: {
     ...BASE_AI_PROFILE,
-    buildingMix: { spaceport: 0.25, titaniumMine: 0.25, dock: 0.1, scoutStation: 0.15, constructionHall: 0.07, naniteFactory: 0.08, resourceBunker: 0.03, undergroundHangar: 0.04, intelligenceCenter: 0.03 },
+    buildingMix: { spaceport: 0.24, titaniumMine: 0.24, dock: 0.1, scoutStation: 0.15, constructionHall: 0.07, naniteFactory: 0.08, resourceBunker: 0.03, undergroundHangar: 0.04, intelligenceCenter: 0.03, refinery: 0.02 },
     researchPlan: researchPlan(
       [
         ['weaponTech', 3], ['economicDevelopment', 2], ['defenseBelt', 2], ['reinforcedShields', 2],
@@ -990,13 +1049,13 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
         'carrierDocks', 'planetaryBulwarks',
       ],
     ),
-    buildingMix: { spaceport: 0.25, titaniumMine: 0.25, dock: 0.15, scoutStation: 0.05, constructionHall: 0.12, naniteFactory: 0.08, resourceBunker: 0.03, undergroundHangar: 0.04, intelligenceCenter: 0.03 },
+    buildingMix: { spaceport: 0.23, titaniumMine: 0.23, dock: 0.15, scoutStation: 0.05, constructionHall: 0.12, naniteFactory: 0.08, resourceBunker: 0.03, undergroundHangar: 0.04, intelligenceCenter: 0.03, refinery: 0.04 },
     fleetPowerPerQuadrant: 150,
   },
   // Starker Angriff, wenig Verluste, Schiffe nur aus Titanium: viele Minen, greifen oft an
   korund: {
     ...BASE_AI_PROFILE,
-    buildingMix: { spaceport: 0.2, titaniumMine: 0.35, dock: 0.1, scoutStation: 0.15, constructionHall: 0.02, naniteFactory: 0.08, resourceBunker: 0.03, undergroundHangar: 0.04, intelligenceCenter: 0.03 },
+    buildingMix: { spaceport: 0.17, titaniumMine: 0.32, dock: 0.1, scoutStation: 0.15, constructionHall: 0.02, naniteFactory: 0.08, resourceBunker: 0.03, undergroundHangar: 0.04, intelligenceCenter: 0.03, refinery: 0.06 },
     researchPlan: researchPlan(
       [
         ['economicDevelopment', 2], ['deepDrilling', 3], ['weaponTech', 2], ['deepDrilling', 5],
@@ -1022,6 +1081,8 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
   // Gelehrte: forschen zuerst die Wirtschaft und die Kapazität aus, bauen die Flotte langsamer auf
   lumen: {
     ...BASE_AI_PROFILE,
+    // Phase 89: Raffinerie-Bonus +50 %, daher mehr Raffinerien
+    buildingMix: { ...BASE_AI_PROFILE.buildingMix, spaceport: 0.21, titaniumMine: 0.21, refinery: 0.08 },
     researchPlan: researchPlan(
       [
         ['economicDevelopment', 3], ['deepDrilling', 2], ['colonialAdministration', 2],
@@ -1062,7 +1123,7 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
     ),
     // Bauen sehr schnell: sparen kürzer auf Forschung, damit der Ausbau nicht stockt
     researchSavingTicks: 6,
-    buildingMix: { spaceport: 0.2, titaniumMine: 0.35, dock: 0.1, scoutStation: 0.1, constructionHall: 0.07, naniteFactory: 0.08, resourceBunker: 0.03, undergroundHangar: 0.04, intelligenceCenter: 0.03 },
+    buildingMix: { spaceport: 0.18, titaniumMine: 0.33, dock: 0.1, scoutStation: 0.1, constructionHall: 0.07, naniteFactory: 0.08, resourceBunker: 0.03, undergroundHangar: 0.04, intelligenceCenter: 0.03, refinery: 0.04 },
     spiesPerQuadrant: 0.3,
     spyChancePerTick: 0.25,
     attackChancePerTick: 0.2,
@@ -1083,7 +1144,7 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
         'invasionDoctrine', 'salvageTeams',
       ],
     ),
-    buildingMix: { spaceport: 0.25, titaniumMine: 0.25, dock: 0.15, scoutStation: 0.1, constructionHall: 0.07, naniteFactory: 0.08, resourceBunker: 0.03, undergroundHangar: 0.04, intelligenceCenter: 0.03 },
+    buildingMix: { spaceport: 0.23, titaniumMine: 0.23, dock: 0.15, scoutStation: 0.1, constructionHall: 0.07, naniteFactory: 0.08, resourceBunker: 0.03, undergroundHangar: 0.04, intelligenceCenter: 0.03, refinery: 0.04 },
     fleetPowerPerQuadrant: 180,
     shipBudgetShare: 0.6,
     attackChancePerTick: 0.25,
@@ -1105,7 +1166,7 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
         'invasionDoctrine', 'salvageTeams',
       ],
     ),
-    buildingMix: { spaceport: 0.25, titaniumMine: 0.25, dock: 0.1, scoutStation: 0.15, constructionHall: 0.07, naniteFactory: 0.08, resourceBunker: 0.03, undergroundHangar: 0.04, intelligenceCenter: 0.03 },
+    buildingMix: { spaceport: 0.24, titaniumMine: 0.24, dock: 0.1, scoutStation: 0.15, constructionHall: 0.07, naniteFactory: 0.08, resourceBunker: 0.03, undergroundHangar: 0.04, intelligenceCenter: 0.03, refinery: 0.02 },
     fleetPowerPerQuadrant: 150,
     attackChancePerTick: 0.2,
     attackMargin: 1.2,

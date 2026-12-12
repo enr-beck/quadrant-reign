@@ -80,7 +80,7 @@ describe('Spielanleitung im Spiel', () => {
     expect(de).toContain('<td>Klauenjäger</td><td data-label="Art">Kampf</td><td class="num" data-label="Angriff">54</td>');
     expect(de).toContain('<tr><td>Sprengdrohne</td><td data-label="Art">Kampf</td><td class="num" data-label="Angriff">30</td><td class="num" data-label="Verteidigung">0</td><td class="num" data-label="Credits">850 (1.000)</td>');
     expect(de).toMatch(/<tr><td>Böenjäger<\/td>.*data-label="Bauzeit">11 Ticks/);
-    expect(de.split('\n').filter((l) => l.startsWith('**Geplant:** '))).toHaveLength(1);
+    expect(de.split('\n').filter((l) => l.startsWith('**Geplant:** '))).toHaveLength(0); // Phase 89: keine geplanten Boni mehr
     expect(de).toContain(`**Boni:** −8 Ticks Flugzeit, +50${NBSP}% Verluste fremder Spione, 50${NBSP}% vernichtete Spionageaktionen des Ziels bei gewonnenem Angriff, 80${NBSP}% getarnte Angriffe`);
     expect(docs.de).toContain('<table class="data race-ships">');
   });

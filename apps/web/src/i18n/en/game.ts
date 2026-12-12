@@ -9,8 +9,10 @@ export const common: Messages['common'] = {
   adminTagTitle: 'This empire belongs to the game staff (admin).',
   credits: 'Credits',
   titanium: 'Titanium',
+  nexium: 'Nexium',
   creditsShort: 'Cr',
   titaniumShort: 'Ti',
+  nexiumShort: 'Nx',
   /** Suffixes for abbreviated large numbers: thousand, million, billion, trillion, quadrillion */
   numberSuffixes: ['k', 'M', 'B', 'T', 'Q'],
   /** Hint on abbreviated numbers */
@@ -28,6 +30,7 @@ export const common: Messages['common'] = {
   ticksShort: (n: N) => `${n} t`,
   ticksLeft: (n: N) => `${n} tick(s) left`,
   perTick: (n: N) => `+${n} / tick`,
+  perTickLoss: (n: N) => `−${n} / tick`,
   tick: (n: N) => `Tick ${n}`,
   countOf: (n: N, what: string) => `${n}× ${what}`,
   shipKinds: { combat: 'Combat ships', spy: 'Spy ships' },
@@ -59,6 +62,7 @@ export const buildings: Messages['buildings'] = {
   resourceBunker: 'Resource Bunker',
   undergroundHangar: 'Underground Hangar',
   intelligenceCenter: 'Intelligence Center',
+  refinery: 'Refinery',
 };
 
 export const ships: Messages['ships'] = {
@@ -144,6 +148,7 @@ export const research: Messages['research'] = {
   salvageTeams: { name: 'Salvage Teams', effect: (v: N) => `+${v} of the titanium of your destroyed combat ships returned per level` },
   carrierDocks: { name: 'Orbital Carrier Docks', effect: (v: N) => `+${v} total ship capacity per level` },
   invasionDoctrine: { name: 'Invasion Doctrine', effect: (v: N) => `+${v} of the target's quadrants conquered per level` },
+  nexiumSynthesis: { name: 'Nexium Synthesis', effect: (v: N) => `Unlocks the refinery; +${v} nexium yield per level` },
 };
 
 export const raceGuide: Messages['raceGuide'] = {
@@ -162,9 +167,7 @@ export const raceGuide: Messages['raceGuide'] = {
   drawback: (text: string) => `${text} (drawback)`,
   planned: 'Planned',
   plannedItem: (text: string) => `${text} (planned)`,
-  plannedBonuses: {
-    lumen: ['−10% cost of facility upgrade levels', '−10% requirements for promoting the fleet commander'],
-  },
+  plannedBonuses: {},
 };
 
 export const modifiers: Messages['modifiers'] = {
@@ -178,6 +181,7 @@ export const modifiers: Messages['modifiers'] = {
   spyLosses: 'spy losses',
   extraSpyActionsPerTick: 'spy action/tick',
   titaniumProduction: 'titanium production',
+  nexiumProduction: 'nexium yield of refineries',
   buildingCost: 'facility cost',
   researchCost: 'research cost',
   researchDuration: 'research time',
@@ -203,6 +207,10 @@ export const reasons: Messages['reasons'] = {
   WRONG_RACE: 'Ship type belongs to another race',
   INSUFFICIENT_CREDITS: 'Not enough credits',
   INSUFFICIENT_TITANIUM: 'Not enough titanium',
+  INSUFFICIENT_NEXIUM: 'Not enough nexium',
+  BUILDING_LOCKED: 'This facility needs a research first',
+  UNKNOWN_TRADE_GOOD: 'Unknown good',
+  INVALID_FLAG: 'Invalid switch',
   NO_FREE_QUADRANTS: 'Not enough free quadrants',
   NOT_ENOUGH_BUILDINGS: 'Not enough facilities',
   INSUFFICIENT_CAPACITY: 'Not enough ship capacity',
@@ -263,15 +271,15 @@ export const events: Messages['events'] = {
   bred: (n: N, what: string) => `Ship brood: ${n}× ${what} spawned`,
   researchCompleted: (research: string, level: N) => `${research} reached level ${level}`,
   researchAbandoned: (research: string, level: N) => `Abandoned ${research} (level ${level})`,
-  marketBought: (titanium: N, credits: N, fee: N) => `Bought ${titanium} titanium for ${credits} credits (plus ${fee} fee)`,
-  marketSold: (titanium: N, credits: N, fee: N) => `Sold ${titanium} titanium for ${credits} credits (minus ${fee} fee)`,
-  marketPlaced: (side: TradeSide, titanium: N, price: N) => `Placed ${side === 'buy' ? 'buy order' : 'sell offer'} for ${titanium} titanium at ${price}`,
-  systemTrade: (side: TradeSide, titanium: N, credits: N, price: N) =>
-    `${side === 'buy' ? 'Bought' : 'Sold'} ${titanium} titanium ${side === 'buy' ? 'from' : 'to'} the system for ${credits} credits (${price} per titanium)`,
-  marketFill: (side: TradeSide, titanium: N, price: N, credits: N, remaining: N | null) =>
-    `${side === 'buy' ? 'Buy order' : 'Sell offer'} at ${price}: ${side === 'buy' ? 'bought' : 'sold'} ${titanium} titanium for ${credits} credits${remaining === null ? ', completely filled' : `, ${remaining} still open`}`,
-  marketEnded: (ended: 'expired' | 'cancelled', side: TradeSide, titanium: N, price: N, refund: string) =>
-    `${side === 'buy' ? 'Buy order' : 'Sell offer'} for ${titanium} titanium at ${price} ${ended === 'expired' ? 'expired' : 'withdrawn'} – ${refund} returned`,
+  marketBought: (amount: N, good: string, credits: N, fee: N) => `Bought ${amount} ${good} for ${credits} credits (plus ${fee} fee)`,
+  marketSold: (amount: N, good: string, credits: N, fee: N) => `Sold ${amount} ${good} for ${credits} credits (minus ${fee} fee)`,
+  marketPlaced: (side: TradeSide, amount: N, good: string, price: N) => `Placed ${side === 'buy' ? 'buy order' : 'sell offer'} for ${amount} ${good} at ${price}`,
+  systemTrade: (side: TradeSide, amount: N, good: string, credits: N, price: N) =>
+    `${side === 'buy' ? 'Bought' : 'Sold'} ${amount} ${good} ${side === 'buy' ? 'from' : 'to'} the system for ${credits} credits (${price} per ${good})`,
+  marketFill: (side: TradeSide, amount: N, good: string, price: N, credits: N, remaining: N | null) =>
+    `${side === 'buy' ? 'Buy order' : 'Sell offer'} at ${price}: ${side === 'buy' ? 'bought' : 'sold'} ${amount} ${good} for ${credits} credits${remaining === null ? ', completely filled' : `, ${remaining} still open`}`,
+  marketEnded: (ended: 'expired' | 'cancelled', side: TradeSide, amount: N, good: string, price: N, refund: string) =>
+    `${side === 'buy' ? 'Buy order' : 'Sell offer'} for ${amount} ${good} at ${price} ${ended === 'expired' ? 'expired' : 'withdrawn'} – ${refund} returned`,
   fleetLaunched: (id: N, target: string, tick: N) => `Fleet #${id} launched against ${target} – arrives on tick ${tick}`,
   fleetReturned: (id: N, ships: string) => `Fleet #${id} returned: ${ships}`,
   spiesLaunched: (id: N, mission: string, target: string, tick: N) => `Spies #${id} sent on ${mission} against ${target} – arrive on tick ${tick}`,

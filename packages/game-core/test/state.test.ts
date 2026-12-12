@@ -17,7 +17,7 @@ describe('createInitialState', () => {
     expect(getSortedEmpireIds(state)).toEqual(['empire-01', 'empire-02']);
     const e = state.empires['empire-01']!;
     expect(e.quadrants).toBe(STARTING_QUADRANTS);
-    expect(e.resources).toEqual({ credits: STARTING_CREDITS, titanium: STARTING_TITANIUM });
+    expect(e.resources).toEqual({ credits: STARTING_CREDITS, titanium: STARTING_TITANIUM, nexium: 0 });
     expect(e.research.weaponTech).toBe(0);
     expect(e.activeResearch).toBeNull();
     expect(state.empires['empire-02']!.race).toBe('drakonid');

@@ -51,10 +51,11 @@ export interface AwaySummary {
   reports: GameEvent[];
 }
 
-const NO_RESOURCES: Resources = { credits: 0, titanium: 0 };
+const NO_RESOURCES: Resources = { credits: 0, titanium: 0, nexium: 0 };
 
-function addResources(a: Resources, b: Resources | undefined): Resources {
-  return b ? { credits: a.credits + b.credits, titanium: a.titanium + b.titanium } : a;
+/** Ältere Berichte (vor Phase 89) haben kein Nexium. */
+function addStolen(a: Resources, b: Partial<Resources> | undefined): Resources {
+  return b ? { credits: a.credits + (b.credits ?? 0), titanium: a.titanium + (b.titanium ?? 0), nexium: a.nexium + (b.nexium ?? 0) } : a;
 }
 
 /** Messpunkt zum Tick `tick` (der letzte gehört zum aktuellen Tick); ältester, wenn der Verlauf nicht so weit reicht. */
@@ -105,7 +106,7 @@ export function summarizeSince(view: PlayerView, since: SeenMarker): AwaySummary
         break;
       case 'SPY_INCIDENT':
         summary.spyIncidents.count++;
-        summary.spyIncidents.stolen = addResources(summary.spyIncidents.stolen, e.stolen);
+        summary.spyIncidents.stolen = addStolen(summary.spyIncidents.stolen, e.stolen);
         summary.spyIncidents.shipsDestroyed += e.destroyed ? countShips(e.destroyed) : 0;
         summary.reports.push(e);
         break;

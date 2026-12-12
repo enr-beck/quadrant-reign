@@ -80,17 +80,17 @@ describe('Spionage – Formeln', () => {
   });
 
   it('Raub: Anteil der Ressourcen, gedeckelt pro Spion', () => {
-    const t = makeEmpire('terran', { resources: { credits: 100_000, titanium: 10_000 } });
+    const t = makeEmpire('terran', { resources: { credits: 100_000, titanium: 10_000, nexium: 0 } });
     const thief = makeEmpire('terran');
-    expect(getTheftAmount(thief, t, 100)).toEqual({ credits: 5_000, titanium: 500 });
-    expect(getTheftAmount(thief, t, 1)).toEqual({ credits: 1_000, titanium: 250 });
+    expect(getTheftAmount(thief, t, 100)).toEqual({ credits: 5_000, titanium: 500, nexium: 0 });
+    expect(getTheftAmount(thief, t, 1)).toEqual({ credits: 1_000, titanium: 250, nexium: 0 });
   });
 
   it('Nyxari erbeuten 50 % mehr, auch über die Obergrenze je Spion', () => {
-    const t = makeEmpire('terran', { resources: { credits: 100_000, titanium: 10_000 } });
+    const t = makeEmpire('terran', { resources: { credits: 100_000, titanium: 10_000, nexium: 0 } });
     const thief = makeEmpire('nyxari');
-    expect(getTheftAmount(thief, t, 100)).toEqual({ credits: 7_500, titanium: 750 });
-    expect(getTheftAmount(thief, t, 1)).toEqual({ credits: 1_500, titanium: 375 });
+    expect(getTheftAmount(thief, t, 100)).toEqual({ credits: 7_500, titanium: 750, nexium: 0 });
+    expect(getTheftAmount(thief, t, 1)).toEqual({ credits: 1_500, titanium: 375, nexium: 0 });
   });
 
   it('Umbriten: fremde Spione verlieren bei Misserfolg 50 % mehr, bei Erfolg nicht', () => {

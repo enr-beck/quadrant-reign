@@ -70,7 +70,7 @@ describe('getPlayerView', () => {
   });
 
   it('verrät gegnerische Werte auch nicht in der Serialisierung', () => {
-    const s = updateEmpire(game(), B, (e) => ({ ...e, resources: { credits: 987_654_321, titanium: 1 } }));
+    const s = updateEmpire(game(), B, (e) => ({ ...e, resources: { credits: 987_654_321, titanium: 1, nexium: 0 } }));
     const json = JSON.stringify(getPlayerView(s, A));
     expect(json).not.toContain('987654321');
     expect(JSON.parse(json)).toEqual(getPlayerView(s, A));
@@ -152,7 +152,7 @@ describe('addEmpire', () => {
     const e = state.empires[empireId]!;
     expect(getLateJoinBonus(start)).toEqual({ quadrants: 0, credits: 0, titanium: 0, protectionTicks: 0 });
     expect(e.quadrants).toBe(STARTING_QUADRANTS);
-    expect(e.resources).toEqual({ credits: STARTING_CREDITS, titanium: STARTING_TITANIUM });
+    expect(e.resources).toEqual({ credits: STARTING_CREDITS, titanium: STARTING_TITANIUM, nexium: 0 });
     expect(e.protectedUntilTick).toBe(NEWBIE_PROTECTION_TICKS);
   });
 

@@ -456,7 +456,7 @@ export function resolveBattle(
   );
   const credit = (e: Empire, credits: number, titanium = 0): Empire =>
     credits > 0 || titanium > 0
-      ? { ...e, resources: { credits: e.resources.credits + credits, titanium: e.resources.titanium + titanium } }
+      ? { ...e, resources: { ...e.resources, credits: e.resources.credits + credits, titanium: e.resources.titanium + titanium } }
       : e;
 
   // Rassenbonus (Umbriten, Phase 83): Ein gewonnener Angriff vernichtet angesparte Spionageaktionen des Ziels.

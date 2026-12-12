@@ -17,7 +17,7 @@ function newGame(race: 'terran' | 'collective' = 'terran'): GameState {
 }
 
 function withCredits(state: GameState, credits: number, titanium = STARTING_TITANIUM): GameState {
-  return updateEmpire(state, P, (e) => ({ ...e, resources: { credits, titanium } }));
+  return updateEmpire(state, P, (e) => ({ ...e, resources: { credits, titanium, nexium: 0 } }));
 }
 
 describe('validateAction – allgemein', () => {
@@ -87,7 +87,7 @@ describe('BUILD', () => {
     const e = s.empires[P]!;
     expect(e.buildQueue).toEqual([{ building: 'dock', count: 3, ticksLeft: TERRAN_BUILD_TICKS }]);
     // seit Phase 73 nur Credits (Dock 2.700)
-    expect(e.resources).toEqual({ credits: STARTING_CREDITS - 8100, titanium: STARTING_TITANIUM });
+    expect(e.resources).toEqual({ credits: STARTING_CREDITS - 8100, titanium: STARTING_TITANIUM, nexium: 0 });
     expect(e.buildings.dock).toBe(0);
   });
 
@@ -104,8 +104,10 @@ describe('BUILD', () => {
     expect(reasonOf(withCredits(newGame(), 1000), { type: 'BUILD', empireId: P, building: 'dock', count: 1 })).toBe(
       REASONS.INSUFFICIENT_CREDITS,
     );
+    // Die Raffinerie braucht zusätzlich Nexium-Synthese (Phase 89)
+    const unlocked = updateEmpire(withCredits(newGame(), 100_000, 0), P, (e) => ({ ...e, research: { ...e.research, nexiumSynthesis: 1 } }));
     for (const building of BUILDING_IDS) {
-      expect(validateAction(withCredits(newGame(), 100_000, 0), { type: 'BUILD', empireId: P, building, count: 1 }).ok).toBe(true);
+      expect(validateAction(unlocked, { type: 'BUILD', empireId: P, building, count: 1 }).ok).toBe(true);
     }
   });
 
@@ -147,9 +149,9 @@ describe('DISMISS_SHIPS', () => {
     });
     expect(s.empires[P]!.ships).toEqual({ terranEscortFrigate: 6, terranNightjar: 3 });
     // Eskortfregatte 40 Cr + 140 Ti, Terraner ohne Schiffskostenbonus: 4 × 40 % = 64 Cr + 224 Ti
-    const refund = { credits: 64, titanium: 224 };
+    const refund = { credits: 64, titanium: 224, nexium: 0 };
     expect(SHIP_DISMISS_REFUND_SHARE).toBe(0.4);
-    expect(s.empires[P]!.resources).toEqual({ credits: STARTING_CREDITS + refund.credits, titanium: STARTING_TITANIUM + refund.titanium });
+    expect(s.empires[P]!.resources).toEqual({ credits: STARTING_CREDITS + refund.credits, titanium: STARTING_TITANIUM + refund.titanium, nexium: 0 });
     expect(s.events[0]).toMatchObject({ type: 'SHIPS_DISMISSED', shipType: 'terranEscortFrigate', count: 4, refund });
   });
 
@@ -200,7 +202,7 @@ describe('BUILD_SHIPS', () => {
     const e = s.empires[P]!;
     expect(e.shipQueue).toEqual([{ shipType: 'collectiveGuardDrone', count: 2, ticksLeft: SHIPS.collectiveGuardDrone.buildTicks }]);
     // Schutzdrohne: 0 Credits, 30 Titanium × 0,85 → 26 je Stück
-    expect(e.resources).toEqual({ credits: STARTING_CREDITS, titanium: STARTING_TITANIUM - 52 });
+    expect(e.resources).toEqual({ credits: STARTING_CREDITS, titanium: STARTING_TITANIUM - 52, nexium: 0 });
   });
 
   it('nutzt die verkürzte Bauzeit durch Modulare Werften', () => {

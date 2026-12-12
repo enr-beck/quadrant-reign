@@ -1,7 +1,7 @@
 import { expect, test } from './test';
 import type { Page } from '@playwright/test';
 import { E2E_PASSWORD, registerOnline } from './online-helpers';
-import { attackedSession, basicReconSession, broodSession, cloakedAttackSession, fleetAndSpiesSession, fleetArrivingSession, fleetSession, hangarSession, loadSession, lostAttackSession, missionSession, overCapacitySession, UNSEEN_HOSTILE_MARKER, marketSession, reconSession, repelledSpySession, researchSlotsSession, researchTreeSession, REWOUND_SEEN_MARKER, siegeSession, unprotectedSession } from './fixtures';
+import { attackedSession, basicReconSession, broodSession, cloakedAttackSession, fleetAndSpiesSession, fleetArrivingSession, fleetSession, hangarSession, loadSession, lostAttackSession, missionSession, overCapacitySession, UNSEEN_HOSTILE_MARKER, marketSession, reconSession, refinerySession, repelledSpySession, researchSlotsSession, researchTreeSession, REWOUND_SEEN_MARKER, siegeSession, unprotectedSession } from './fixtures';
 import { adminSection, empireTab, group, nextTick, openMenu, openTab, resetStorage, startLocalGame, tab } from './nav';
 
 /**
@@ -482,12 +482,26 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-37-markt.png`);
     });
 
+    test('Raffinerien und Nexium-Markt passen auf den Bildschirm', async ({ page }) => {
+      await loadSession(page, refinerySession());
+      await openTab(page, 'Quadranten', 'tap');
+      const pause = page.getByRole('button', { name: 'Raffinerien pausieren' });
+      await pause.scrollIntoViewIfNeeded();
+      await expect(pause).toBeVisible();
+      await expectMobileLayout(page, width, 'Raffinerien');
+      await openTab(page, 'Markt', 'tap');
+      await page.getByRole('button', { name: 'Nexium', exact: true }).tap();
+      await expect(page.getByText('Durchschnittspreis je Nexium:')).toBeVisible();
+      await expectMobileLayout(page, width, 'Nexium-Markt');
+      await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-38-markt-nexium.png`);
+    });
+
     test('Startbildschirm passt auf den Bildschirm', async ({ page }) => {
       await resetStorage(page);
       await expect(page.getByRole('button', { name: 'Spiel starten' })).toBeVisible();
       await expect(page.locator('fieldset.races label.race')).toHaveCount(10);
-      await expect(page.locator('li.drawback')).toHaveCount(0);
-      await expect(page.locator('li.planned')).toHaveCount(2);
+      await expect(page.locator('li.drawback')).toHaveCount(2);
+      await expect(page.locator('li.planned')).toHaveCount(0);
       await expect(page.getByRole('region', { name: 'So funktioniert’s' }).locator('li')).toHaveCount(4);
       await expect(page.getByTestId('start-hero')).toBeVisible();
       await expectMobileLayout(page, width, 'Startbildschirm');

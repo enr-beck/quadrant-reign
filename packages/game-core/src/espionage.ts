@@ -3,6 +3,7 @@
  * die Mission wirkt bei Ankunft, die Überlebenden fliegen ebenso lange zurück.
  * Zufall ausschließlich über den PRNG im GameState.
  */
+import { addResources } from './resources';
 import {
   RESEARCH,
   OPERATIONS_RESERVE_ENEMY_SPY_LOSSES,
@@ -23,6 +24,7 @@ import {
   THEFT_CREDITS_CAP_PER_SPY,
   THEFT_RATE,
   THEFT_TITANIUM_CAP_PER_SPY,
+  THEFT_NEXIUM_CAP_PER_SPY,
 } from './constants';
 import type { EventEntry } from './events';
 import { ceilSafe, clamp, floorSafe, roundSafe } from './math';
@@ -167,6 +169,7 @@ export function getTheftAmount(thief: Empire, target: Empire, spies: number): Re
   return {
     credits: Math.min(floorSafe(exposed.credits * THEFT_RATE * factor), floorSafe(spies * THEFT_CREDITS_CAP_PER_SPY * factor), exposed.credits),
     titanium: Math.min(floorSafe(exposed.titanium * THEFT_RATE * factor), floorSafe(spies * THEFT_TITANIUM_CAP_PER_SPY * factor), exposed.titanium),
+    nexium: Math.min(floorSafe(exposed.nexium * THEFT_RATE * factor), floorSafe(spies * THEFT_NEXIUM_CAP_PER_SPY * factor), exposed.nexium),
   };
 }
 
@@ -215,10 +218,12 @@ export function getSabotageDamage(target: Empire, spies: number): ShipCounts {
   return destroyed;
 }
 
-function snapshot(target: Empire, level: ReconLevel): SpyIntel {
+/** Inhalt eines Aufklärungsberichts der Stufe level. */
+export function getReconSnapshot(target: Empire, level: ReconLevel): SpyIntel {
+  // Vorrat in Ressourcenbunkern sieht die Sonde nicht; Nexium erst ab Stufe „erweitert“ (Phase 89)
+  const { nexium, ...basic } = getExposedResources(target);
   return {
-    // Vorrat in Ressourcenbunkern sieht die Sonde nicht
-    resources: getExposedResources(target),
+    resources: level !== 'basic' ? { ...basic, nexium } : basic,
     quadrants: target.quadrants,
     buildings: { ...target.buildings },
     ...(level !== 'basic' ? { ships: { ...target.ships } } : {}),
@@ -257,7 +262,7 @@ export function resolveSpyMission(
   let stolen: Resources | undefined;
   let destroyed: ShipCounts | undefined;
   if (success) {
-    if (mission === 'recon') report.intel = snapshot(target, getReconLevel(attackPower, defensePower));
+    if (mission === 'recon') report.intel = getReconSnapshot(target, getReconLevel(attackPower, defensePower));
     if (mission === 'theft') report.stolen = stolen = getTheftAmount(attacker, target, spies);
     if (mission === 'sabotage') report.destroyed = destroyed = getSabotageDamage(target, spies);
   }
@@ -282,14 +287,14 @@ export function resolveSpyMission(
   if (stolen) {
     next = updateEmpire(next, attackerId, (e) => ({
       ...e,
-      resources: { credits: e.resources.credits + stolen.credits, titanium: e.resources.titanium + stolen.titanium },
+      resources: addResources(e.resources, stolen),
     }));
   }
   if (stolen || destroyed) {
     next = updateEmpire(next, targetId, (e) => ({
       ...e,
       resources: stolen
-        ? { credits: e.resources.credits - stolen.credits, titanium: e.resources.titanium - stolen.titanium }
+        ? addResources(e.resources, stolen, -1)
         : e.resources,
       ships: destroyed ? subtractShips(e.ships, destroyed) : e.ships,
     }));

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTick, initialMarket, STATE_VERSION } from '@quadrant-reign/game-core';
+import { advanceTick, initialMarkets, STATE_VERSION } from '@quadrant-reign/game-core';
 import {
   clearSession,
   LEGACY_STORAGE_KEYS,
@@ -68,7 +68,7 @@ describe('persistence', () => {
     expect(r.status).toBe('ok');
     if (r.status !== 'ok') return;
     expect(r.session.state.version).toBe(STATE_VERSION);
-    expect(r.session.state.market).toEqual(initialMarket());
+    expect(r.session.state.markets).toEqual(initialMarkets());
   });
 
   it('setzt ungültige Auto-Tick-Werte auf 0 zurück', () => {

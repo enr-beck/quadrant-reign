@@ -109,7 +109,7 @@ The tables show the values with the race bonus, and the base value in brackets w
 
 *An offensive warrior race with fast fleets.*
 
-**Bonuses:** −30% combat losses, +20% conquered quadrants, −10 ticks flight time
+**Bonuses:** −30% combat losses, +20% conquered quadrants, −10 ticks flight time, −25% nexium yield of refineries (drawback)
 
 <table class="data race-ships">
 <thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Build time</th></tr></thead>
@@ -163,7 +163,7 @@ The tables show the values with the race bonus, and the base value in brackets w
 
 *Tough fighters with ships of pure titanium.*
 
-**Bonuses:** −40% combat losses, −25% research time, −5 ticks ship build time
+**Bonuses:** −40% combat losses, +25% nexium yield of refineries, −25% research time, −5 ticks ship build time
 
 <table class="data race-ships">
 <thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Build time</th></tr></thead>
@@ -180,9 +180,7 @@ The tables show the values with the race bonus, and the base value in brackets w
 
 *Scholars with cheap facilities and fast research.*
 
-**Bonuses:** −50% facility cost, −25% research cost, −25% research time
-
-**Planned:** −10% cost of facility upgrade levels, −10% requirements for promoting the fleet commander
+**Bonuses:** +50% nexium yield of refineries, −50% facility cost, −25% research cost, −25% research time
 
 <table class="data race-ships">
 <thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Build time</th></tr></thead>
@@ -235,7 +233,7 @@ The tables show the values with the race bonus, and the base value in brackets w
 
 *Fire warriors who inflict heavy enemy losses.*
 
-**Bonuses:** +10% ship capacity, −5 ticks flight time, +30% enemy combat losses
+**Bonuses:** +10% ship capacity, −5 ticks flight time, +30% enemy combat losses, −25% nexium yield of refineries (drawback)
 
 <table class="data race-ships">
 <thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Build time</th></tr></thead>

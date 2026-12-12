@@ -16,6 +16,17 @@ export const news: Messages['news'] = {
   },
   kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
   entries: {
+    '0.85.0': {
+      title: 'New resource: Nexium',
+      items: [
+        added('Nexium is a rare resource. The research Nexium Synthesis unlocks the refinery, which turns titanium and credits into Nexium every tick. You can pause your refineries under "Quadrants".'),
+        added('Tier 3 research from level 6 also costs Nexium.'),
+        added('Nexium has its own market: choose the good at the top of the market. The system trader buys and sells Nexium too.'),
+        added('Lumen and Korund gain more Nexium, Drakonids and Pyrarchs less.'),
+        added('Bunkers protect Nexium, spies can steal it, and extended recon shows the target\'s stock.'),
+        changed('The status bar shows the change per tick after what the refineries use.'),
+      ],
+    },
     '0.84.1': {
       title: 'Siege status on the name too',
       items: [

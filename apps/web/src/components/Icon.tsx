@@ -10,6 +10,8 @@ import { Num } from './ui';
 const PATHS = {
   credits: ['M5 6.5c0-1.4 3.1-2.5 7-2.5s7 1.1 7 2.5S15.9 9 12 9 5 7.9 5 6.5z', 'M5 6.5v5.5c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6.5', 'M5 12v5.5C5 18.9 8.1 20 12 20s7-1.1 7-2.5V12'],
   titanium: ['M2.5 18 6.5 8h11l4 10z', 'M6.5 8 9 13h6l2.5-5', 'M9 13 7.5 18', 'M15 13l1.5 5'],
+  // Nexium (Phase 89): Kristall
+  nexium: ['M12 2.5 18 9l-6 12.5L6 9z', 'M6 9h12', 'M9.5 9 12 21.5 14.5 9', 'M9.5 9 12 2.5 14.5 9'],
   tick: ['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18', 'M12 7v5l3.5 2'],
   quadrants: ['M4 4h16v16H4z', 'M12 4v16', 'M4 12h16'],
   capacity: ['M12 3 20.5 7.5v9L12 21l-8.5-4.5v-9z', 'M3.5 7.5 12 12l8.5-4.5', 'M12 12v9'],
@@ -43,6 +45,8 @@ const PATHS = {
   naniteFactory: ['M12 3.5l6.5 3.75v7.5L12 18.5l-6.5-3.75v-7.5z', 'M12 8.5l3 1.75v3.5L12 15.5l-3-1.75v-3.5z', 'M12 18.5v3', 'M18.5 14.75l2.5 1.5', 'M5.5 14.75 3 16.25'],
   resourceBunker: ['M4 4.5h16v14H4z', 'M12 8a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7', 'M12 11.5h3.5', 'M6.5 18.5v2', 'M17.5 18.5v2'],
   undergroundHangar: ['M2.5 20.5 9 7l3 5 2.5-3.5 7 12z', 'M10 20.5v-4a2 2 0 0 1 4 0v4'],
+  // Raffinerie (Phase 89): Destillierkolonne mit Rohr
+  refinery: ['M6 21V7.5a2.5 2.5 0 0 1 5 0V21', 'M3 21h18', 'M11 11h4.5V21', 'M15.5 14H19v7', 'M8.5 2.5v2.5', 'M6 13h5', 'M6 17h5'],
   intelligenceCenter: ['M3 12.5h18', 'M6.5 12.5 8 6.5c2.5 1 5.5 1 8 0l1.5 6', 'M8.5 14.3a2.2 2.2 0 1 0 0 4.4a2.2 2.2 0 1 0 0-4.4', 'M15.5 14.3a2.2 2.2 0 1 0 0 4.4a2.2 2.2 0 1 0 0-4.4', 'M10.7 16.5h2.6'],
 } as const satisfies Record<string, readonly string[]> & Record<BuildingId, readonly string[]>;
 
@@ -80,9 +84,9 @@ export function IconText({ name, children, textClass }: { name: IconName; childr
 }
 
 /** Menge einer Ressource: Zahl (lange Zahlen abgekürzt, mit `exact` immer ausgeschrieben) und Ressourcen-Icon statt „Cr“/„Ti“. */
-export function Amount({ resource, value, exact = false }: { resource: 'credits' | 'titanium'; value: number; exact?: boolean }) {
+export function Amount({ resource, value, exact = false }: { resource: 'credits' | 'titanium' | 'nexium'; value: number; exact?: boolean }) {
   const { m, fmt } = useI18n();
-  const short = resource === 'credits' ? m.common.creditsShort : m.common.titaniumShort;
+  const short = { credits: m.common.creditsShort, titanium: m.common.titaniumShort, nexium: m.common.nexiumShort }[resource];
   return (
     <span className="amount">
       {exact ? fmt(value) : <Num value={value} />} <Icon name={resource} label={short} title={m.common[resource]} />

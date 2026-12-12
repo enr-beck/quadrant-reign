@@ -4,6 +4,8 @@ import { LineChart } from './LineChart';
 
 /** Kleinste Achsenspanne in Credits, damit ein ruhiger Kurs nicht über die ganze Höhe springt. */
 const MIN_PRICE_SPAN = 0.5;
+/** … bei teuren Waren (Nexium) als Anteil des Durchschnittspreises. */
+const MIN_PRICE_SPAN_SHARE = 0.1;
 
 interface Props {
   market: MarketView;
@@ -28,7 +30,7 @@ export function PriceChart({ market, lastTick }: Props) {
       valueHeader={t.priceHeader}
       unit={m.common.creditsShort}
       reference={{ value: market.referencePrice, label: t.base }}
-      scale={{ minSpan: MIN_PRICE_SPAN }}
+      scale={{ minSpan: Math.max(MIN_PRICE_SPAN, market.referencePrice * MIN_PRICE_SPAN_SHARE) }}
     />
   );
 }

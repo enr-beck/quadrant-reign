@@ -19,6 +19,10 @@ import {
   RACES,
   RESOURCE_BUNKER_CREDITS,
   RESOURCE_BUNKER_TITANIUM,
+  RESOURCE_BUNKER_NEXIUM,
+  REFINERY_CREDITS_PER_TICK,
+  REFINERY_NEXIUM_PER_TICK,
+  REFINERY_TITANIUM_PER_TICK,
   UNDERGROUND_HANGAR_SHIPS,
   RESEARCH,
   PERCENT_BUILDINGS,
@@ -66,6 +70,88 @@ export function getCreditsPerTick(empire: Empire): number {
 
 export function getTitaniumPerTick(empire: Empire): number {
   return floorSafe(empire.buildings.titaniumMine * MINE_TITANIUM_PER_TICK * getTitaniumMultiplier(empire));
+}
+
+/** Faktor auf den Nexium-Ertrag der Raffinerien (Phase 89): Rassenbonus + Nexium-Synthese. */
+export function getNexiumMultiplier(empire: Empire): number {
+  return (
+    1 +
+    RACES[empire.race].modifiers.nexiumProduction +
+    RESEARCH.nexiumSynthesis.effectPerLevel * empire.research.nexiumSynthesis
+  );
+}
+
+/** Umwandlung aller Raffinerien in einem Tick: Einsatz an Credits und Titanium und Ertrag an Nexium. */
+export interface RefineryRun {
+  credits: number;
+  titanium: number;
+  nexium: number;
+  /** Anteil der vollen Umwandlung (0 … 1); unter 1, wenn ein Einsatz fehlte */
+  share: number;
+}
+
+/** Was die Raffinerien bei voller Auslastung je Tick verbrauchen und erzeugen (ohne Pause und Vorrat). */
+export function getRefineryCapacity(empire: Empire): RefineryRun {
+  const n = empire.buildings.refinery;
+  return {
+    credits: n * REFINERY_CREDITS_PER_TICK,
+    titanium: n * REFINERY_TITANIUM_PER_TICK,
+    nexium: floorSafe(n * REFINERY_NEXIUM_PER_TICK * getNexiumMultiplier(empire)),
+    share: n > 0 ? 1 : 0,
+  };
+}
+
+/**
+ * Umwandlung dieses Ticks aus dem Vorrat `available` (Phase 89): voll, wenn beide Einsätze reichen, sonst anteilig nach
+ * dem knapperen Einsatz; Einsätze aufgerundet, Ertrag abgerundet. Pausiert oder ohne Raffinerien: nichts.
+ */
+export function getRefineryRun(empire: Empire, available: Pick<Resources, 'credits' | 'titanium'>): RefineryRun {
+  const full = getRefineryCapacity(empire);
+  if (empire.refineriesPaused || full.share === 0) return { credits: 0, titanium: 0, nexium: 0, share: 0 };
+  const share = Math.max(0, Math.min(1, available.credits / full.credits, available.titanium / full.titanium));
+  if (share >= 1) return full;
+  return {
+    credits: Math.min(available.credits, ceilSafe(full.credits * share)),
+    titanium: Math.min(available.titanium, ceilSafe(full.titanium * share)),
+    nexium: floorSafe(full.nexium * share),
+    share,
+  };
+}
+
+/**
+ * Vorrat nach der Produktion und den Raffinerien des nächsten Ticks (Phase 89): Produktion kommt dazu, die Raffinerien
+ * wandeln danach aus dem neuen Vorrat um. Grundlage für advanceTick und für die Anzeige der Änderung je Tick.
+ */
+export function getResourcesAfterProduction(empire: Empire): { resources: Resources; refined: RefineryRun } {
+  const produced = {
+    credits: empire.resources.credits + getCreditsPerTick(empire),
+    titanium: empire.resources.titanium + getTitaniumPerTick(empire),
+  };
+  const refined = getRefineryRun(empire, produced);
+  return {
+    resources: {
+      credits: produced.credits - refined.credits,
+      titanium: produced.titanium - refined.titanium,
+      nexium: empire.resources.nexium + refined.nexium,
+    },
+    refined,
+  };
+}
+
+/** Änderung des Vorrats im nächsten Tick durch Produktion und Raffinerien (ohne Bauaufträge, Handel und Kämpfe). */
+export function getResourceDeltaPerTick(empire: Empire): Resources {
+  const { resources } = getResourcesAfterProduction(empire);
+  return {
+    credits: resources.credits - empire.resources.credits,
+    titanium: resources.titanium - empire.resources.titanium,
+    nexium: resources.nexium - empire.resources.nexium,
+  };
+}
+
+/** Darf diese Einrichtung schon gebaut werden (Forschungsvoraussetzung, Phase 89)? */
+export function isBuildingUnlocked(empire: Pick<Empire, 'research'>, building: BuildingId): boolean {
+  const required = BUILDINGS[building].requiresResearch;
+  return !required || empire.research[required] > 0;
 }
 
 /**
@@ -126,6 +212,7 @@ export function getBunkerProtection(empire: Empire): Resources {
   return {
     credits: Math.min(empire.resources.credits, bunkers * RESOURCE_BUNKER_CREDITS),
     titanium: Math.min(empire.resources.titanium, bunkers * RESOURCE_BUNKER_TITANIUM),
+    nexium: Math.min(empire.resources.nexium, bunkers * RESOURCE_BUNKER_NEXIUM),
   };
 }
 
@@ -135,6 +222,7 @@ export function getExposedResources(empire: Empire): Resources {
   return {
     credits: Math.max(0, empire.resources.credits - protectedRes.credits),
     titanium: Math.max(0, empire.resources.titanium - protectedRes.titanium),
+    nexium: Math.max(0, empire.resources.nexium - protectedRes.nexium),
   };
 }
 
@@ -238,7 +326,7 @@ export function getAnnexTicks(empire: Pick<Empire, 'race' | 'research'>): number
 export function getBuildingCost(empire: Empire, building: BuildingId, count: number): Resources {
   const def = BUILDINGS[building];
   const factor = (1 + RACES[empire.race].modifiers.buildingCost) * (1 - getNaniteFactoryDiscount(empire));
-  return { credits: ceilSafe(def.costCredits * factor) * count, titanium: ceilSafe(def.costTitanium * factor) * count };
+  return { credits: ceilSafe(def.costCredits * factor) * count, titanium: ceilSafe(def.costTitanium * factor) * count, nexium: 0 };
 }
 
 // ---------------------------------------------------------------------------
@@ -286,6 +374,7 @@ export function getShipCost(empire: Empire, shipType: ShipTypeId, count: number)
   return {
     credits: ceilSafe(def.costCredits * multiplier) * count,
     titanium: ceilSafe(def.costTitanium * multiplier) * count,
+    nexium: 0,
   };
 }
 
@@ -297,7 +386,7 @@ export function getShipDismissRefund(empire: Empire, shipType: ShipTypeId, count
   const def = SHIPS[shipType];
   const raceMods = RACES[empire.race].modifiers;
   const factor = SHIP_DISMISS_REFUND_SHARE * (1 + (def.kind === 'combat' ? raceMods.combatShipCost : raceMods.spyShipCost));
-  return { credits: floorSafe(def.costCredits * factor * count), titanium: floorSafe(def.costTitanium * factor * count) };
+  return { credits: floorSafe(def.costCredits * factor * count), titanium: floorSafe(def.costTitanium * factor * count), nexium: 0 };
 }
 
 export function getShipBuildTicks(empire: Empire, shipType: ShipTypeId): number {

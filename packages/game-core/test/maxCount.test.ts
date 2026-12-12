@@ -14,7 +14,7 @@ function game(resources?: Resources): GameState {
   return testGame({ players: ['terran', 'drakonid:ai'], empires: resources ? { [P]: { resources } } : {} });
 }
 
-const RICH: Resources = { credits: 1e12, titanium: 1e12 };
+const RICH: Resources = { credits: 1e12, titanium: 1e12, nexium: 0 };
 const validateIn = (state: GameState) => (a: CountedAction) => validateAction(state, a);
 
 /** Die gefundene Anzahl ist erlaubt, eine mehr nicht. */
@@ -48,7 +48,7 @@ describe('getMaxCount', () => {
 
   it('Gebäude: begrenzt durch Ressourcen', () => {
     const one = getBuildingCost(game().empires[P]!, 'titaniumMine', 1);
-    const s = game({ credits: one.credits * 3 + 1, titanium: one.titanium * 3 + 1 });
+    const s = game({ credits: one.credits * 3 + 1, titanium: one.titanium * 3 + 1, nexium: 0 });
     const action: CountedAction = { type: 'BUILD', empireId: P, building: 'titaniumMine', count: 1 };
     expect(getMaxCount(validateIn(s), action)).toBe(3);
   });
@@ -64,24 +64,24 @@ describe('getMaxCount', () => {
     expectTight(rich, action, byCapacity);
 
     const cost = getShipCost(e, ship, 1);
-    const poor = game({ credits: cost.credits * 2, titanium: cost.titanium * 2 });
+    const poor = game({ credits: cost.credits * 2, titanium: cost.titanium * 2, nexium: 0 });
     expect(getMaxCount(validateIn(poor), action)).toBe(2);
   });
 
   it('Quadranten: steigende Kosten werden berücksichtigt', () => {
-    const s = game({ credits: 5_000_000, titanium: 0 });
+    const s = game({ credits: 5_000_000, titanium: 0, nexium: 0 });
     const action: CountedAction = { type: 'ANNEX_QUADRANTS', empireId: P, count: 1 };
     expectTight(s, action, getMaxCount(validateIn(s), action));
   });
 
   it('liefert 0, wenn nicht einmal ein Stück geht', () => {
-    const s = game({ credits: 0, titanium: 0 });
+    const s = game({ credits: 0, titanium: 0, nexium: 0 });
     expect(getMaxCount(validateIn(s), { type: 'ANNEX_QUADRANTS', empireId: P, count: 1 })).toBe(0);
     expect(getMaxCount(validateIn(s), { type: 'BUILD', empireId: P, building: 'dock', count: 1 })).toBe(0);
   });
 
   it('Spielersicht und voller Stand liefern dieselbe Anzahl', () => {
-    const s = game({ credits: 3_000_000, titanium: 400_000 });
+    const s = game({ credits: 3_000_000, titanium: 400_000, nexium: 0 });
     const view = getPlayerView(s, P);
     const actions: CountedAction[] = [
       { type: 'ANNEX_QUADRANTS', empireId: P, count: 1 },

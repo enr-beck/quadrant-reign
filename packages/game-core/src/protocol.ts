@@ -9,7 +9,7 @@ import { isArchivedReportType, isHostileKind, type ArchivedReportType } from './
 import type { AdminAction, AdminEmpireChanges, AdminLogEntry, AdminView, Emblem, Empire, EmpireId, GameEvent, HostileFilter, HostileLogEntry, PlayerAction, PlayerView, QueuedOrder, RaceId, ShipCounts, ValidationResult } from './types';
 
 /** Wird bei inkompatiblen Änderungen am Protokoll oder an der PlayerView erhöht. */
-export const PROTOCOL_VERSION = 40;
+export const PROTOCOL_VERSION = 41;
 
 /** Höchstens so viele Einträge liefert eine Abfrage des Protokolls der Angriffe und Spionage (auch der Standard). */
 export const HOSTILE_QUERY_MAX_LIMIT = 100;
@@ -609,13 +609,25 @@ export function parseAction(value: unknown): PlayerAction | null {
         : null;
     }
     case 'PLACE_ORDER':
-      return isString(value.side) && isFiniteNumber(value.count) && isFiniteNumber(value.priceCents) && typeof value.keepRest === 'boolean'
-        ? { type: 'PLACE_ORDER', empireId, side: value.side as never, count: value.count, priceCents: value.priceCents, keepRest: value.keepRest }
+      return isString(value.good) && isString(value.side) && isFiniteNumber(value.count) && isFiniteNumber(value.priceCents) && typeof value.keepRest === 'boolean'
+        ? {
+            type: 'PLACE_ORDER',
+            empireId,
+            good: value.good as never,
+            side: value.side as never,
+            count: value.count,
+            priceCents: value.priceCents,
+            keepRest: value.keepRest,
+          }
         : null;
     case 'SYSTEM_TRADE':
-      return isString(value.side) && isFiniteNumber(value.count) ? { type: 'SYSTEM_TRADE', empireId, side: value.side as never, count: value.count } : null;
+      return isString(value.good) && isString(value.side) && isFiniteNumber(value.count)
+        ? { type: 'SYSTEM_TRADE', empireId, good: value.good as never, side: value.side as never, count: value.count }
+        : null;
     case 'CANCEL_ORDER':
-      return isFiniteNumber(value.orderId) ? { type: 'CANCEL_ORDER', empireId, orderId: value.orderId } : null;
+      return isString(value.good) && isFiniteNumber(value.orderId) ? { type: 'CANCEL_ORDER', empireId, good: value.good as never, orderId: value.orderId } : null;
+    case 'SET_REFINERIES_PAUSED':
+      return typeof value.paused === 'boolean' ? { type: 'SET_REFINERIES_PAUSED', empireId, paused: value.paused } : null;
     case 'QUEUE_ADD': {
       const order = parseQueuedOrder(value.order);
       return order ? { type: 'QUEUE_ADD', empireId, order } : null;
@@ -671,7 +683,7 @@ export function parseAdminAction(value: unknown): AdminAction | null {
 
 function parseAdminChanges(raw: Record<string, unknown>): AdminEmpireChanges | null {
   const changes: AdminEmpireChanges = {};
-  for (const key of ['credits', 'titanium', 'quadrants'] as const) {
+  for (const key of ['credits', 'titanium', 'nexium', 'quadrants'] as const) {
     const parsed = optionalNumber(raw[key]);
     if (!parsed.ok) return null;
     if (parsed.value !== undefined) changes[key] = parsed.value;

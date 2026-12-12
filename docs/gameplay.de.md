@@ -109,7 +109,7 @@ Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn e
 
 *Offensive Kriegerrasse mit schnellen Flotten.*
 
-**Boni:** −30 % Kampfverluste, +20 % eroberte Quadranten, −10 Ticks Flugzeit
+**Boni:** −30 % Kampfverluste, +20 % eroberte Quadranten, −10 Ticks Flugzeit, −25 % Nexium-Ertrag der Raffinerien (Nachteil)
 
 <table class="data race-ships">
 <thead><tr><th>Schiff</th><th>Art</th><th class="num">Angriff</th><th class="num">Verteidigung</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Bauzeit</th></tr></thead>
@@ -163,7 +163,7 @@ Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn e
 
 *Harte Kämpfer mit Schiffen aus reinem Titanium.*
 
-**Boni:** −40 % Kampfverluste, −25 % Forschungsdauer, −5 Ticks Bauzeit Schiffe
+**Boni:** −40 % Kampfverluste, +25 % Nexium-Ertrag der Raffinerien, −25 % Forschungsdauer, −5 Ticks Bauzeit Schiffe
 
 <table class="data race-ships">
 <thead><tr><th>Schiff</th><th>Art</th><th class="num">Angriff</th><th class="num">Verteidigung</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Bauzeit</th></tr></thead>
@@ -180,9 +180,7 @@ Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn e
 
 *Gelehrte mit billigen Einrichtungen und schneller Forschung.*
 
-**Boni:** −50 % Einrichtungskosten, −25 % Forschungskosten, −25 % Forschungsdauer
-
-**Geplant:** −10 % Kosten für Ausbaustufen von Einrichtungen, −10 % Anforderungen für Beförderungen des Flottenkommandanten
+**Boni:** +50 % Nexium-Ertrag der Raffinerien, −50 % Einrichtungskosten, −25 % Forschungskosten, −25 % Forschungsdauer
 
 <table class="data race-ships">
 <thead><tr><th>Schiff</th><th>Art</th><th class="num">Angriff</th><th class="num">Verteidigung</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Bauzeit</th></tr></thead>
@@ -235,7 +233,7 @@ Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn e
 
 *Feuerkrieger, die dem Gegner schwere Verluste zufügen.*
 
-**Boni:** +10 % Schiffskapazität, −5 Ticks Flugzeit, +30 % gegnerische Kampfverluste
+**Boni:** +10 % Schiffskapazität, −5 Ticks Flugzeit, +30 % gegnerische Kampfverluste, −25 % Nexium-Ertrag der Raffinerien (Nachteil)
 
 <table class="data race-ships">
 <thead><tr><th>Schiff</th><th>Art</th><th class="num">Angriff</th><th class="num">Verteidigung</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Bauzeit</th></tr></thead>

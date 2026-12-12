@@ -19,7 +19,7 @@ import { makeEmpire, testGame } from './helpers';
 
 const buildings = (b: Partial<Record<BuildingId, number>> = {}) => ({
   spaceport: 0, titaniumMine: 0, dock: 0, scoutStation: 0, constructionHall: 0,
-  naniteFactory: 0, resourceBunker: 0, undergroundHangar: 0, intelligenceCenter: 0, ...b,
+  naniteFactory: 0, resourceBunker: 0, undergroundHangar: 0, intelligenceCenter: 0, refinery: 0, ...b,
 });
 
 const A = 'empire-01';
@@ -51,8 +51,8 @@ describe('Nanitenfabrik', () => {
     const plain = makeEmpire('drakonid', { quadrants: 100 });
     const nanite = makeEmpire('drakonid', { quadrants: 100, buildings: buildings({ naniteFactory: 10 }) });
     const hall = BUILDINGS.constructionHall;
-    expect(getBuildingCost(plain, 'constructionHall', 2)).toEqual({ credits: hall.costCredits * 2, titanium: hall.costTitanium * 2 });
-    expect(getBuildingCost(nanite, 'constructionHall', 2)).toEqual({ credits: 4_500 * 2, titanium: 0 });
+    expect(getBuildingCost(plain, 'constructionHall', 2)).toEqual({ credits: hall.costCredits * 2, titanium: hall.costTitanium * 2, nexium: 0 });
+    expect(getBuildingCost(nanite, 'constructionHall', 2)).toEqual({ credits: 4_500 * 2, titanium: 0, nexium: 0 });
     expect(getBuildingTicks(nanite, 'spaceport')).toBe(STANDARD_BUILD_TICKS - 2);
     // Lumen −50 % Kosten × Naniten −10 % = 45 % des Preises
     const lumen = makeEmpire('lumen', { quadrants: 100, buildings: buildings({ naniteFactory: 10 }) });
@@ -81,27 +81,27 @@ describe('Nanitenfabrik', () => {
 
 describe('Ressourcenbunker', () => {
   it('schützt je Bunker 5.000 Credits und 1.500 Titanium, höchstens den Vorrat', () => {
-    const e = makeEmpire('terran', { resources: { credits: 100_000, titanium: 2_000 }, buildings: buildings({ resourceBunker: 2 }) });
-    expect(getBunkerProtection(e)).toEqual({ credits: 10_000, titanium: 2_000 });
-    expect(getExposedResources(e)).toEqual({ credits: 90_000, titanium: 0 });
+    const e = makeEmpire('terran', { resources: { credits: 100_000, titanium: 2_000, nexium: 0 }, buildings: buildings({ resourceBunker: 2 }) });
+    expect(getBunkerProtection(e)).toEqual({ credits: 10_000, titanium: 2_000, nexium: 0 });
+    expect(getExposedResources(e)).toEqual({ credits: 90_000, titanium: 0, nexium: 0 });
   });
 
   it('Raub nimmt nur aus dem ungeschützten Vorrat', () => {
     const thief = makeEmpire('terran');
-    const open = makeEmpire('terran', { resources: { credits: 100_000, titanium: 10_000 } });
-    const bunkered = makeEmpire('terran', { resources: { credits: 100_000, titanium: 10_000 }, buildings: buildings({ resourceBunker: 10 }) });
-    expect(getTheftAmount(thief, open, 100)).toEqual({ credits: 5_000, titanium: 500 });
+    const open = makeEmpire('terran', { resources: { credits: 100_000, titanium: 10_000, nexium: 0 } });
+    const bunkered = makeEmpire('terran', { resources: { credits: 100_000, titanium: 10_000, nexium: 0 }, buildings: buildings({ resourceBunker: 10 }) });
+    expect(getTheftAmount(thief, open, 100)).toEqual({ credits: 5_000, titanium: 500, nexium: 0 });
     // 50.000 Cr und 0 kt ungeschützt
-    expect(getTheftAmount(thief, bunkered, 100)).toEqual({ credits: 2_500, titanium: 0 });
-    const all = makeEmpire('terran', { resources: { credits: 20_000, titanium: 5_000 }, buildings: buildings({ resourceBunker: 4 }) });
-    expect(getTheftAmount(makeEmpire('nyxari'), all, 1_000)).toEqual({ credits: 0, titanium: 0 });
+    expect(getTheftAmount(thief, bunkered, 100)).toEqual({ credits: 2_500, titanium: 0, nexium: 0 });
+    const all = makeEmpire('terran', { resources: { credits: 20_000, titanium: 5_000, nexium: 0 }, buildings: buildings({ resourceBunker: 4 }) });
+    expect(getTheftAmount(makeEmpire('nyxari'), all, 1_000)).toEqual({ credits: 0, titanium: 0, nexium: 0 });
   });
 
   it('die Sonde sieht den Vorrat in Bunkern nicht', () => {
     let s = updateEmpire(game('nyxari', 'terran'), A, (e) => ({ ...e, ships: { nyxariWhisperScout: 1_000 } }));
     s = updateEmpire(s, B, (e) => ({
       ...e,
-      resources: { credits: 30_000, titanium: 4_000 },
+      resources: { credits: 30_000, titanium: 4_000, nexium: 0 },
       buildings: { ...e.buildings, resourceBunker: 2 },
     }));
     // Erfolg finden: verschiedene Seeds probieren
@@ -109,7 +109,7 @@ describe('Ressourcenbunker', () => {
       const next = resolveSpyMission({ ...s, rng }, A, B, 'recon', { nyxariWhisperScout: 1_000 });
       const report = next.events.map((ev) => ev.payload).find((p) => p.type === 'SPY_REPORT' && p.report.success);
       if (report?.type !== 'SPY_REPORT') continue;
-      expect(report.report.intel!.resources).toEqual({ credits: 20_000, titanium: 1_000 });
+      expect(report.report.intel!.resources).toEqual({ credits: 20_000, titanium: 1_000, nexium: 0 });
       expect(report.report.intel!.buildings.resourceBunker).toBe(2);
       return;
     }
