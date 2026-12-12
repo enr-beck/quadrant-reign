@@ -19,6 +19,17 @@ const POINTS_MIN_H = 40;
 /** Grobe Zeichenbreite der Kachelschrift, um Namen passend zu kürzen */
 const CHAR_W = 7.2;
 const TOOLTIP_W = 220;
+/** Ein Antippen ohne folgenden click (z. B. Wischen) verfällt nach dieser Zeit. */
+const GESTURE_MS = 1000;
+
+/** Ein Antippen bzw. Klicken, von pointerdown/touchstart bis zum click. */
+interface Gesture {
+  id: EmpireId;
+  /** War die Kachel schon vor diesem Antippen ausgewählt? */
+  wasSelected: boolean;
+  touch: boolean;
+  at: number;
+}
 
 interface Props {
   ranking: readonly RankingEntry[];
@@ -40,10 +51,27 @@ export function EmpireTreemap({ ranking, playerId }: Props) {
   const t = m.ranking.treemap;
   const gradientId = useId();
   const [box, width] = useElementWidth<HTMLDivElement>(DEFAULT_WIDTH);
-  const [hover, setHover] = useState<EmpireId | null>(null);
+  const [hover, setHoverState] = useState<EmpireId | null>(null);
   const [touch, setTouch] = useState(false);
-  /** War die Kachel beim letzten Antippen schon ausgewählt? */
-  const armed = useRef(false);
+  /** Aktuelle Auswahl ohne Verzögerung durch React-Renderzyklen */
+  const hoverRef = useRef<EmpireId | null>(null);
+  const setHover = (id: EmpireId | null) => {
+    hoverRef.current = id;
+    setHoverState(id);
+  };
+  /**
+   * Laufendes Antippen. WebKit liefert bei einem Tipp nicht immer Pointer-Events mit
+   * pointerType "touch" (Phase 109), deshalb zählen auch touchstart und notfalls der click selbst.
+   */
+  const gesture = useRef<Gesture | null>(null);
+  const begin = (id: EmpireId, isTouch: boolean) => {
+    const g = gesture.current;
+    const now = performance.now();
+    if (g && g.id === id && now - g.at < GESTURE_MS) g.touch ||= isTouch;
+    else gesture.current = { id, wasSelected: hoverRef.current === id, touch: isTouch, at: now };
+    setTouch(gesture.current?.touch ?? isTouch);
+    setHover(id);
+  };
 
   const height = Math.round(Math.min(MAX_HEIGHT, Math.max(MIN_HEIGHT, width * HEIGHT_RATIO)));
   const tiles = squarify(ranking, (r) => r.points, { x: 0, y: 0, w: width, h: height });
@@ -69,7 +97,10 @@ export function EmpireTreemap({ ranking, playerId }: Props) {
             fmtPct(top.points / total),
             own ? fmtPct(Math.max(0, own.points) / total) : fmtPct(0),
           )}
-          onPointerLeave={() => setHover(null)}
+          // Nur die Maus blendet beim Verlassen aus: nach einem Tipp feuert WebKit pointerleave und nähme den Tooltip sonst sofort wieder weg
+          onPointerLeave={(ev) => {
+            if (ev.pointerType === 'mouse') setHover(null);
+          }}
         >
           <defs>
             <radialGradient id={gradientId} cx="0.42" cy="0.38" r="0.75">
@@ -84,16 +115,22 @@ export function EmpireTreemap({ ranking, playerId }: Props) {
             const iw = Math.max(0, w - 2 * GAP);
             const ih = Math.max(0, h - 2 * GAP);
             const select = () => setHover(e.id);
-            const press = (ev: PointerEvent) => {
-              const isTouch = ev.pointerType !== 'mouse';
-              armed.current = !isTouch || hover === e.id;
-              setTouch(isTouch);
-              select();
+            // Maus-Hover wählt aus; bei Touch erst das Antippen, sonst wäre die Kachel beim ersten Tipp schon ausgewählt
+            const enter = (ev: PointerEvent) => {
+              if (ev.pointerType === 'mouse') select();
             };
+            const press = (ev: PointerEvent) => begin(e.id, ev.pointerType !== 'mouse');
+            const touchStart = () => begin(e.id, true);
             const open = (ev: MouseEvent) => {
-              // Tastatur (detail 0) öffnet sofort; ein Tipp nur, wenn die Kachel schon ausgewählt war
-              if (ev.detail > 0 && !armed.current) ev.preventDefault();
-              armed.current = false;
+              // Ohne vorheriges pointerdown/touchstart (z. B. synthetischer Tipp) wie ein Antippen behandeln
+              const g = gesture.current ?? { id: e.id, wasSelected: hoverRef.current === e.id, touch: true, at: 0 };
+              gesture.current = null;
+              // Tastatur (detail 0) und Maus öffnen sofort; ein Tipp nur, wenn die Kachel schon ausgewählt war
+              if (ev.detail > 0 && g.touch && !g.wasSelected) {
+                ev.preventDefault();
+                setTouch(true);
+                select();
+              }
             };
             const tile = (
               <>
@@ -114,7 +151,7 @@ export function EmpireTreemap({ ranking, playerId }: Props) {
             );
             const className = `tile${isOwn ? ' own' : ''}${hover === e.id ? ' hovered' : ''}`;
             return isOwn ? (
-              <g key={e.id} className={className} data-empire={e.id} onPointerEnter={select} onPointerDown={select}>
+              <g key={e.id} className={className} data-empire={e.id} onPointerEnter={enter} onPointerDown={select} onTouchStart={select} onClick={select}>
                 {tile}
               </g>
             ) : (
@@ -124,8 +161,9 @@ export function EmpireTreemap({ ranking, playerId }: Props) {
                 data-empire={e.id}
                 href={routeHash('galaxy', empireSub(e.id))}
                 aria-label={t.open(fmt(rank), e.name)}
-                onPointerEnter={select}
+                onPointerEnter={enter}
                 onPointerDown={press}
+                onTouchStart={touchStart}
                 onFocus={select}
                 onClick={open}
               >
