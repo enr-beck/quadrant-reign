@@ -8,7 +8,7 @@ import { createServer as createHttpServer, type IncomingMessage, type Server as 
 import { createServer as createHttpsServer } from 'node:https';
 import type { Duplex } from 'node:stream';
 import { WebSocketServer, type WebSocket } from 'ws';
-import { parseClientMessage, PROTOCOL_VERSION } from '@quadrant-reign/game-core';
+import { parseClientMessage, PROTOCOL_VERSION, type ServerMessage } from '@quadrant-reign/game-core';
 import type { AuthService } from './accounts';
 import type { BackupStatus } from './backup';
 import type { FeedbackStore } from './feedback';
@@ -17,7 +17,9 @@ import type { Connection } from './handlers/context';
 import { dispatch } from './handlers';
 import type { HostilityStore } from './hostility';
 import type { GameRoom } from './room';
+import { DEFAULT_CONFIG } from './config';
 import { archiveCurrent, type SeasonAdminOptions } from './seasonAdmin';
+import { ServerSettings, settingDefaults } from './settings';
 import {
   clientIp,
   ConnectionCounter,
@@ -81,8 +83,14 @@ export interface GameServerOptions {
   host?: string;
   /** Mit Zertifikat läuft der Server als wss:// */
   tls?: TlsCredentials;
+  /** Tickdauer beim Start; danach gilt die Einstellung `tickSeconds` (Phase 100) */
   tickIntervalMs: number;
   room: GameRoom;
+  /**
+   * Einstellungen, die Admins zur Laufzeit ändern (Phase 100). Der Server wendet Tickdauer, Spielerzahl, KI je Rasse und
+   * Chat-Grenzen selbst an; Aufbewahrung, Sicherungen und Messpunkte übernimmt main.ts. Ohne Angabe nur im Speicher.
+   */
+  settings?: ServerSettings;
   security?: Partial<SecurityOptions>;
   /** Konten und Sitzungen */
   auth: AuthService;
@@ -136,7 +144,10 @@ function rejectUpgrade(socket: Duplex, status: number, text: string): void {
 }
 
 export function startGameServer(options: GameServerOptions): Promise<GameServer> {
-  const { room, tickIntervalMs } = options;
+  const { room } = options;
+  let tickIntervalMs = options.tickIntervalMs;
+  const settings =
+    options.settings ?? new ServerSettings(settingDefaults({ ...DEFAULT_CONFIG, tickSeconds: Math.max(1, Math.round(tickIntervalMs / 1000)) }));
   const security: SecurityOptions = { ...DEFAULT_SECURITY, ...options.security };
   const now = options.now ?? Date.now;
   const log = options.log ?? (() => {});
@@ -147,7 +158,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
   const startedAt = now();
   /** letzter erfolgreicher Tick; ein Tick, der nur Fehler wirft, zählt nicht */
   let lastTickAt = startedAt;
-  const stallMs = (options.healthStallTicks ?? 3) * tickIntervalMs;
+  const stallTicks = options.healthStallTicks ?? 3;
 
   const presetEnd = options.seasonEndAt ?? null;
   if (presetEnd !== null && room.season.endsAt === null && !room.ended && presetEnd > now()) {
@@ -162,7 +173,8 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     hostility: options.hostility ?? null,
     seasons: options.seasons ?? null,
     version: options.version ?? 'unknown',
-    tickIntervalMs,
+    tickIntervalMs: () => tickIntervalMs,
+    settings,
     clients,
     limits: {
       newEmpires: new SlidingWindowLimiter(security.newEmpiresPerIpPerHour, HOUR_MS),
@@ -188,7 +200,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     const details = options.healthDetails?.() ?? { lastSave: null, lastBackup: null };
     return {
       // Nach dem Season-Ende ruhen die Ticks gewollt (Phase 90).
-      status: !room.ended && t - lastTickAt > stallMs ? 'stalled' : 'ok',
+      status: !room.ended && t - lastTickAt > stallTicks * tickIntervalMs ? 'stalled' : 'ok',
       version: ctx.version,
       protocol: PROTOCOL_VERSION,
       tick: room.state.tick,
@@ -326,6 +338,43 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
       capped ? MAX_TIMEOUT_MS : wait,
     );
   }
+
+  /**
+   * Tickdauer zur Laufzeit ändern (Phase 100): Der nächste Tick kommt eine neue Dauer nach dem letzten (bzw. sofort,
+   * wenn das schon vorbei ist). Alle Clients bekommen die neue Dauer, die laufende Season merkt sich die Änderung.
+   */
+  function setTickInterval(ms: number): void {
+    const lastBase = nextTickAt - tickIntervalMs;
+    tickIntervalMs = ms;
+    nextTickAt = Math.max(now(), lastBase + ms);
+    if (!room.ended && !room.tickChanged) {
+      room.markTickChanged();
+      ctx.changed();
+    }
+    schedule();
+    const timing: ServerMessage = { type: 'TICK_TIMING', tickIntervalMs, msUntilNextTick: Math.max(0, nextTickAt - now()) };
+    for (const [socket, conn] of clients) if (conn.empireId !== null) ctx.send(socket, timing);
+  }
+
+  settings.onChange((key, value) => {
+    try {
+      if (key === 'tickSeconds') setTickInterval(value * 1000);
+      else if (key === 'maxPlayers') room.setMaxPlayers(value);
+      else if (key === 'chatHistory') room.chat.setLimits({ history: value });
+      else if (key === 'chatRoomsPerPlayer') room.chat.setLimits({ roomsPerPlayer: value });
+      else if (key === 'chatReportsPerHour') room.chat.setLimits({ reportsPerHour: value });
+      else if (key === 'aiPerRace' && value > 0 && !room.ended) {
+        const added = room.ensureAiPerRace(value);
+        if (added.length > 0) {
+          log(`KI-Imperien ergänzt (${value} je Rasse): ${added.map((a) => `${a.name} (${a.empireId}, ${a.race})`).join(', ')}`);
+          ctx.changed();
+          ctx.broadcastState();
+        }
+      }
+    } catch (error) {
+      log(`FEHLER beim Anwenden der Einstellung ${key}=${value}: ${String(error)}`);
+    }
+  });
 
   function onConnection(socket: WebSocket, ip: string): void {
     const conn: Connection = {

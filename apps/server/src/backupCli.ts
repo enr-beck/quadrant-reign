@@ -10,6 +10,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createBackup, listBackups, RestorePartialError, restoreBackup, snapshotFileSource, sqliteSource, type BackupSource, type RestoreTarget } from './backup';
 import { backupDirFor, readConfig, type ServerConfig } from './config';
+import { withStoredSettings } from './settings';
 import { acquireLock, describeHolder, lockFileFor, processAlive } from './lock';
 import { loadSnapshot } from './storage';
 
@@ -132,7 +133,7 @@ export function runBackupCommand(
 
 if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   try {
-    process.exitCode = runBackupCommand(process.argv.slice(2), readConfig(process.env), Date.now(), console.log, console.error);
+    process.exitCode = runBackupCommand(process.argv.slice(2), withStoredSettings(readConfig(process.env), console.error), Date.now(), console.log, console.error);
   } catch (error: unknown) {
     console.error(error);
     process.exit(1);

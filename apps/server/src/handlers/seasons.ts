@@ -33,7 +33,7 @@ export const seasonHandlers: HandlerTable<'SEASONS_INFO_QUERY' | 'ADMIN_SEASONS_
   SEASONS_INFO_QUERY: {
     handle(ctx, socket, _conn, msg) {
       const { room } = ctx;
-      const tickSeconds = ctx.tickIntervalMs / 1000;
+      const tickSeconds = ctx.tickIntervalMs() / 1000;
       const info = (store: Parameters<typeof publicSeasons>[3]) =>
         publicSeasons(room.snapshot(), room.startedAt, room.matchId, store, tickSeconds, room.season);
       let result;
@@ -54,7 +54,7 @@ export const seasonHandlers: HandlerTable<'SEASONS_INFO_QUERY' | 'ADMIN_SEASONS_
     handle(ctx, socket, _conn, msg) {
       const { room } = ctx;
       const store = ctx.seasons?.store ?? null;
-      const tickSeconds = ctx.tickIntervalMs / 1000;
+      const tickSeconds = ctx.tickIntervalMs() / 1000;
       try {
         const seasons = store ? store.list().map(toSeasonSummary) : [];
         ctx.send(socket, {
@@ -101,7 +101,7 @@ export const seasonHandlers: HandlerTable<'SEASONS_INFO_QUERY' | 'ADMIN_SEASONS_
       let season = null;
       if (seasons) {
         try {
-          season = archiveCurrent(seasons, room.snapshot(), room.matchId, ctx.now(), ctx.tickIntervalMs / 1000, ctx.version);
+          season = archiveCurrent(seasons, room.snapshot(), room.matchId, ctx.now(), ctx.tickIntervalMs() / 1000, ctx.version);
           ctx.log(`Season-Zwischenstand archiviert von ${conn.account?.username ?? conn.empireId}: ${room.matchId} (Tick ${season.tick}, ${season.empires} Imperien)`);
         } catch (error) {
           ctx.log(`FEHLER beim Archivieren des Season-Zwischenstands: ${String(error)}`);

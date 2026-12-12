@@ -400,6 +400,21 @@ describe('Admin: Details eines Imperiums (Phase 49)', () => {
   });
 });
 
+describe('Admin: Server-Einstellungen (Phase 100)', () => {
+  it('prüft Schlüssel und ganze Zahlen; null setzt zurück', () => {
+    expect(parseClientMessage({ type: 'ADMIN_SETTINGS_QUERY', extra: 1 })).toEqual({ type: 'ADMIN_SETTINGS_QUERY' });
+    expect(parseClientMessage({ type: 'ADMIN_SETTING_SET', requestId: 1, key: 'tickSeconds', value: 60 })).toEqual({ type: 'ADMIN_SETTING_SET', requestId: 1, key: 'tickSeconds', value: 60 });
+    expect(parseClientMessage({ type: 'ADMIN_SETTING_SET', requestId: 1, key: 'tickSeconds', value: null })).toEqual({ type: 'ADMIN_SETTING_SET', requestId: 1, key: 'tickSeconds', value: null });
+    expect(parseClientMessage({ type: 'ADMIN_SETTING_SET', requestId: 1, key: 'tickSeconds', value: 1.5 })).toBeNull();
+    expect(parseClientMessage({ type: 'ADMIN_SETTING_SET', requestId: 1, key: 'tickSeconds', value: '60' })).toBeNull();
+    expect(parseClientMessage({ type: 'ADMIN_SETTING_SET', requestId: 1, key: 'port', value: 80 })).toBeNull();
+    expect(parseClientMessage({ type: 'ADMIN_SETTING_SET', requestId: 1, key: 'adminAccounts', value: 1 })).toBeNull();
+    expect(parseClientMessage({ type: 'ADMIN_SETTING_SET', key: 'tickSeconds', value: 60 })).toBeNull();
+    expect(parseServerMessage({ type: 'TICK_TIMING', tickIntervalMs: 1000, msUntilNextTick: 10 })).not.toBeNull();
+    expect(parseServerMessage({ type: 'ADMIN_SETTINGS', settings: { settings: [], history: [] } })).not.toBeNull();
+  });
+});
+
 describe('Admin: Seasons (Phase 70)', () => {
   it('prüft die Abfragen und kennt die Antworten', () => {
     expect(parseClientMessage({ type: 'ADMIN_SEASONS_QUERY', requestId: 1, extra: 1 })).toEqual({ type: 'ADMIN_SEASONS_QUERY', requestId: 1 });

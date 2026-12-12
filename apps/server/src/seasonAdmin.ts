@@ -19,7 +19,7 @@ export interface SeasonAdminOptions {
   store: SeasonStore;
   /** Ordner der rohen Spielstände (rawDirFor) */
   rawDir: string;
-  /** Messpunkte alle so viele Ticks (SEASON_SAMPLE_TICKS) */
+  /** Messpunkte alle so viele Ticks (SEASON_SAMPLE_TICKS; Admins können es zur Laufzeit ändern, Phase 100) */
   sampleEvery: number;
 }
 
@@ -30,6 +30,7 @@ export function toSeasonSummary(info: SeasonInfo): SeasonSummary {
     endedAt: info.endedAt,
     archivedAt: info.archivedAt,
     tickSeconds: info.tickSeconds,
+    tickChanged: info.tickChanged,
     version: info.version,
     empires: info.empires,
     humans: info.humans,
@@ -61,6 +62,7 @@ export function currentSeason(snapshot: RoomSnapshot, matchId: string, store: Se
     matchId,
     tick: snapshot.state.tick,
     tickSeconds,
+    tickChanged: snapshot.tickChanged === true,
     version,
     empires: empires.length,
     humans: empires.filter((e) => !e.isAI).length,
@@ -100,6 +102,7 @@ export function publicSeasons(
     plannedEndAt: season.endedAt === null ? season.endsAt : null,
     tick: snapshot.state.tick,
     tickSeconds,
+    tickChanged: snapshot.tickChanged === true,
     humans: empires.filter((e) => !e.isAI).length,
     empires: empires.length,
   };
@@ -113,6 +116,7 @@ export function publicSeasons(
       plannedEndAt: null,
       tick: info.tick,
       tickSeconds: info.tickSeconds,
+      tickChanged: info.tickChanged,
       humans: info.humans,
       empires: info.empires,
     }));

@@ -633,6 +633,16 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-35-admin-editor.png`, fullPage: true });
     });
 
+    test('Admin: Server-Einstellungen passen auf den Bildschirm (Phase 100)', async ({ page }) => {
+      await resetStorage(page);
+      await registerOnline(page, { empire: `Server ${width}`, server: 'ws://localhost:8789', touch: true });
+      await openTab(page, 'Admin', 'tap');
+      await adminSection(page, 'Server').tap();
+      await expect(page.locator('form[data-setting="tickSeconds"]')).toBeVisible();
+      await expectMobileLayout(page, width, 'Admin-Server-Einstellungen');
+      await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-40-admin-server.png`, fullPage: true });
+    });
+
     test('Admin: Seasons passen auf den Bildschirm', async ({ page }) => {
       await resetStorage(page);
       await registerOnline(page, { empire: `Season ${width}`, server: 'ws://localhost:8789', touch: true });

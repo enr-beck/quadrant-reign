@@ -39,6 +39,7 @@ export const newGame: Messages['newGame'] = {
     unknown: 'unknown',
     everySeconds: (n: N) => `${n} s`,
     everyMinutes: (n: N) => `${n} min`,
+    tickChanged: (value: string) => `${value} (changed)`,
   },
   savedEmpire: 'Saved empire',
   onServer: (url: string) => `on ${url}`,

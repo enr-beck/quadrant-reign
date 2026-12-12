@@ -9,7 +9,7 @@ import { newGame, quests } from './en/start.ts';
 import { help, gameplay } from './en/help.ts';
 import { chart, overview, queue, inProgress, quadrants, shipyard, market, researchView, ranking, quadrantIntel, galaxy, alliance } from './en/views.ts';
 import { chat } from './en/chat.ts';
-import { adminChatReports, adminFeedback, adminDetail, admin, adminSeasons, adminHostility } from './en/admin.ts';
+import { adminChatReports, adminFeedback, adminDetail, admin, adminSeasons, adminHostility, adminSettings } from './en/admin.ts';
 import { reports, calculator } from './en/reports.ts';
 import { news } from './en/news.ts';
 
@@ -58,6 +58,7 @@ export const en: Messages = {
   admin,
   adminSeasons,
   adminHostility,
+  adminSettings,
   update,
   install,
   news,

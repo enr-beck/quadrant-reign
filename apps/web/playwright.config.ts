@@ -29,6 +29,9 @@ const CHAT_FILE = join(DATA_DIR, `chat-${Date.now()}.db`);
 const ADMIN_CHAT_FILE = join(DATA_DIR, `admin-chat-${Date.now()}.db`);
 /** Season-Archiv des Admin-Testservers (Phase 70): je Lauf neu, Messpunkte bei jedem Tick */
 const ADMIN_SEASONS_FILE = join(DATA_DIR, `admin-seasons-${Date.now()}`, 'seasons.db');
+/** Server-Einstellungen aus dem Admin-Bereich (Phase 100): je Server und Lauf eine eigene Datei, sonst teilen sich beide Server settings.json im Ordner */
+const SETTINGS_FILE = join(DATA_DIR, `settings-${Date.now()}.json`);
+const ADMIN_SETTINGS_FILE = join(DATA_DIR, `admin-settings-${Date.now()}.json`);
 /** Alle Browser-Tests registrieren sich von derselben Adresse */
 // Alle Browser bzw. Seiten verbinden sich von 127.0.0.1; parallele Tests mit mehreren Spielern brauchen mehr als 10 Verbindungen
 const RELAXED_ACCOUNT_LIMITS = {
@@ -106,6 +109,7 @@ export default defineConfig({
         FEEDBACK_FILE,
         HOSTILITY_FILE,
         CHAT_FILE,
+        SETTINGS_FILE,
         ...RELAXED_ACCOUNT_LIMITS,
         ...NO_BACKUPS,
       },
@@ -133,6 +137,7 @@ export default defineConfig({
         CHAT_FILE: ADMIN_CHAT_FILE,
         SEASONS_FILE: ADMIN_SEASONS_FILE,
         SEASON_SAMPLE_TICKS: '1',
+        SETTINGS_FILE: ADMIN_SETTINGS_FILE,
         ...RELAXED_ACCOUNT_LIMITS,
         ...NO_BACKUPS,
       },

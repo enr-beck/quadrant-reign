@@ -70,6 +70,8 @@ export interface RoomSnapshot {
   endsAt?: number;
   /** tatsächliches Ende der Season (Phase 90); fehlt, solange sie läuft */
   endedAt?: number;
+  /** Tickdauer wurde in dieser Season geändert (Phase 100); fehlt sonst */
+  tickChanged?: true;
 }
 
 /** Reason bzw. Fehlercode, solange die Season beendet ist (Phase 90). */
@@ -126,6 +128,9 @@ export class GameRoom {
   readonly startedAt: number;
   private plannedEnd: number | null;
   private endTime: number | null;
+  private tickDurationChanged: boolean;
+  /** Höchstzahl menschlicher Spieler; ändert sich mit den Admin-Einstellungen (Phase 100) */
+  private maxPlayers: number;
 
   constructor(
     state: GameState,
@@ -134,9 +139,11 @@ export class GameRoom {
     adminLog: readonly AdminLogEntry[] = [],
     matchId: string = randomUUID(),
     startedAt?: number,
-    season: { endsAt?: number; endedAt?: number } = {},
+    season: { endsAt?: number; endedAt?: number; tickChanged?: boolean } = {},
   ) {
     this.matchId = matchId;
+    this.tickDurationChanged = season.tickChanged === true;
+    this.maxPlayers = options.maxPlayers;
     this.plannedEnd = season.endsAt ?? null;
     this.endTime = season.endedAt ?? null;
     this.startedAt = startedAt ?? (options.now ?? Date.now)() - state.tick * (options.tickSeconds ?? 0) * 1000;
@@ -166,6 +173,7 @@ export class GameRoom {
     return new GameRoom(snapshot.state, snapshot.players, options, snapshot.adminLog ?? [], snapshot.matchId, snapshot.startedAt, {
       ...(snapshot.endsAt !== undefined ? { endsAt: snapshot.endsAt } : {}),
       ...(snapshot.endedAt !== undefined ? { endedAt: snapshot.endedAt } : {}),
+      ...(snapshot.tickChanged ? { tickChanged: true } : {}),
     });
   }
 
@@ -183,7 +191,23 @@ export class GameRoom {
       startedAt: this.startedAt,
       ...(this.plannedEnd !== null ? { endsAt: this.plannedEnd } : {}),
       ...(this.endTime !== null ? { endedAt: this.endTime } : {}),
+      ...(this.tickDurationChanged ? { tickChanged: true as const } : {}),
     };
+  }
+
+  /** Tickdauer wurde in dieser Season geändert (Season-Archiv zeigt sie dann als „geändert“, Phase 100). */
+  get tickChanged(): boolean {
+    return this.tickDurationChanged;
+  }
+
+  /** Tickdauer geändert: für die laufende Season festhalten; nach dem Ende nicht mehr. */
+  markTickChanged(): void {
+    if (!this.ended) this.tickDurationChanged = true;
+  }
+
+  /** Höchstzahl menschlicher Spieler ändern; wer schon beigetreten ist, bleibt (Phase 100). */
+  setMaxPlayers(max: number): void {
+    this.maxPlayers = max;
   }
 
   /** Angekündigtes und tatsächliches Ende der Season (Phase 90). */
@@ -257,7 +281,7 @@ export class GameRoom {
     const cleanName = normalizeEmpireName(name);
     if (!cleanName || !Object.prototype.hasOwnProperty.call(RACES, race)) return { ok: false, code: 'INVALID_NAME' };
     if (emblem !== undefined && !isValidEmblem(emblem)) return { ok: false, code: 'INVALID_EMBLEM' };
-    if (this.players.length >= this.options.maxPlayers) return { ok: false, code: 'GAME_FULL' };
+    if (this.players.length >= this.maxPlayers) return { ok: false, code: 'GAME_FULL' };
     const { state, empireId } = addEmpire(this.gameState, { name: cleanName, race: race as RaceId, isAI: false, ...(emblem !== undefined ? { emblem } : {}) });
     this.gameState = state;
     if ('accountId' in owner) this.players.push({ tokenHash: null, empireId, accountId: owner.accountId });
@@ -437,6 +461,7 @@ export function checkSnapshot(value: unknown): { ok: true; snapshot: RoomSnapsho
   const time = (raw: unknown) => (typeof raw === 'number' && Number.isFinite(raw) ? raw : undefined);
   const endsAt = time((value as { endsAt?: unknown }).endsAt);
   const endedAt = time((value as { endedAt?: unknown }).endedAt);
+  const tickChanged = (value as { tickChanged?: unknown }).tickChanged === true;
   return {
     ok: true,
     snapshot: {
@@ -448,6 +473,7 @@ export function checkSnapshot(value: unknown): { ok: true; snapshot: RoomSnapsho
       ...(startedAt !== undefined ? { startedAt } : {}),
       ...(endsAt !== undefined ? { endsAt } : {}),
       ...(endedAt !== undefined ? { endedAt } : {}),
+      ...(tickChanged ? { tickChanged: true as const } : {}),
     },
   };
 }

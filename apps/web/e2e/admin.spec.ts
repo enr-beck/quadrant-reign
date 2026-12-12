@@ -390,3 +390,39 @@ test('Admin: Season-Ende ankündigen, im Spiel sehen und wieder aufheben (Phase 
   await expect(page.getByTestId('season-end-value')).toHaveText('nicht angekündigt');
   await expect(notice).toHaveCount(0);
 });
+
+test('Admin: Server-Einstellungen ändern, im Verlauf sehen und auf den Standard zurücksetzen (Phase 100)', async ({ page }) => {
+  // Der Admin-Testserver wird geteilt: nur eine Grenze ändern, die kein anderer Test braucht, und am Ende zurücksetzen
+  await joinAdminServer(page, 'Serverleitung');
+  await openTab(page, 'Admin');
+  await adminSection(page, 'Server').click();
+  await expect(page).toHaveURL(/#admin\/server$/);
+  await expect(page.getByRole('heading', { name: 'Server-Einstellungen' })).toBeVisible();
+  const tick = page.locator('form[data-setting="tickSeconds"]');
+  await expect(tick.getByLabel('Tickdauer (Sekunden)')).toHaveValue('10');
+  await expect(tick).toContainText('Standard: 10');
+
+  const rooms = page.locator('form[data-setting="chatRoomsPerPlayer"]');
+  const input = rooms.getByLabel('Chaträume je Spieler');
+  await expect(input).toHaveValue('10');
+  // außerhalb der Grenzen: Hinweis, Speichern gesperrt
+  await input.fill('0');
+  await expect(rooms).toContainText('Ganze Zahl von 1 bis 100');
+  await expect(rooms.getByRole('button', { name: 'Speichern' })).toBeDisabled();
+  await input.fill('12');
+  await rooms.getByRole('button', { name: 'Speichern' }).click();
+  await expect(rooms.getByRole('status')).toHaveText('Gespeichert.');
+  await expect(rooms.locator('.tag')).toHaveText('geändert');
+  const history = page.locator('table.settings-history');
+  await expect(history.locator('tbody tr').first()).toContainText('Chaträume je Spieler');
+  await expect(history.locator('tbody tr').first()).toContainText('10 → 12');
+  await page.screenshot({ path: 'e2e-screenshots/admin-server-settings.png', fullPage: true });
+
+  // bleibt nach dem Neuladen (Server speichert die Überschreibung)
+  await page.reload();
+  await expect(page.locator('form[data-setting="chatRoomsPerPlayer"]').getByLabel('Chaträume je Spieler')).toHaveValue('12');
+  await page.locator('form[data-setting="chatRoomsPerPlayer"]').getByRole('button', { name: 'Standard' }).click();
+  await expect(page.locator('form[data-setting="chatRoomsPerPlayer"]').getByLabel('Chaträume je Spieler')).toHaveValue('10');
+  await expect(page.locator('form[data-setting="chatRoomsPerPlayer"] .tag')).toHaveCount(0);
+  await expect(history.locator('tbody tr').first()).toContainText('(auf Standard)');
+});

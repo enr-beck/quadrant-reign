@@ -12,6 +12,7 @@ import { feedbackHandlers } from './feedback';
 import { gameHandlers } from './game';
 import { reportHandlers } from './reports';
 import { seasonHandlers } from './seasons';
+import { settingsHandlers } from './settings';
 
 export const HANDLERS: HandlerTable<ClientMessageType> = {
   ...accountHandlers,
@@ -20,6 +21,7 @@ export const HANDLERS: HandlerTable<ClientMessageType> = {
   ...feedbackHandlers,
   ...adminHandlers,
   ...seasonHandlers,
+  ...settingsHandlers,
   ...reportHandlers,
 };
 

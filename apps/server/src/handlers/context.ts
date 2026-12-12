@@ -10,6 +10,7 @@ import type { FeedbackStore } from '../feedback';
 import type { HostilityStore } from '../hostility';
 import type { GameRoom } from '../room';
 import type { SeasonAdminOptions } from '../seasonAdmin';
+import type { ServerSettings } from '../settings';
 import type { SlidingWindowLimiter, TokenBucket } from '../security';
 
 /** Zustand einer Verbindung. */
@@ -56,7 +57,10 @@ export interface ServerContext {
   seasons: SeasonAdminOptions | null;
   /** Serverversion (`unknown` ohne Angabe) */
   version: string;
-  tickIntervalMs: number;
+  /** aktuelle Tickdauer; Admins können sie zur Laufzeit ändern (Phase 100) */
+  tickIntervalMs: () => number;
+  /** Einstellungen, die Admins zur Laufzeit ändern (Phase 100) */
+  settings: ServerSettings;
   clients: Map<WebSocket, Connection>;
   limits: ServerLimits;
   now: () => number;
@@ -81,6 +85,8 @@ export interface ServerContext {
   broadcastAdmin: () => void;
   /** Schickt allen verbundenen Admins das neueste Feedback. */
   broadcastAdminFeedback: () => void;
+  /** Schickt allen verbundenen Admins die Server-Einstellungen (Phase 100). */
+  broadcastAdminSettings: () => void;
   /** Schickt allen verbundenen Admins die Chat-Meldungen. */
   broadcastAdminChatReports: () => void;
   adminFeedbackMessage: () => ServerMessage | null;

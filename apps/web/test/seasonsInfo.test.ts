@@ -20,7 +20,7 @@ function fakeSocket() {
   return { socket, sent, isClosed: () => closed };
 }
 
-const current: PublicSeason = { startedAt: 1, endedAt: null, plannedEndAt: null, tick: 7, tickSeconds: 900, humans: 3, empires: 53 };
+const current: PublicSeason = { startedAt: 1, endedAt: null, plannedEndAt: null, tick: 7, tickSeconds: 900, tickChanged: false, humans: 3, empires: 53 };
 
 describe('Season-Übersicht der Startseite (Phase 88)', () => {
   it('fragt nach dem Öffnen ab, liefert die Antwort und schließt', async () => {

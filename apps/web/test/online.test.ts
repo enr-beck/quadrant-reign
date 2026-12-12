@@ -92,6 +92,20 @@ describe('onlineReducer', () => {
     expect(updated.adminEmpires).toEqual([]);
   });
 
+  it('Tickdauer geändert: neue Dauer und nächster Tick; Einstellungen nur für Admins (Phase 100)', () => {
+    const s = run([
+      connect,
+      welcome,
+      { type: 'message', receivedAt: 5_000, message: { type: 'TICK_TIMING', tickIntervalMs: 60_000, msUntilNextTick: 40_000 } },
+    ]);
+    expect(s.tickIntervalMs).toBe(60_000);
+    expect(s.nextTickAt).toBe(45_000);
+    const settings = { settings: [], history: [] };
+    expect(run([{ type: 'message', receivedAt: 0, message: { type: 'ADMIN_SETTINGS', settings } }], s).adminSettings).toBeNull();
+    const admin = run([connect, { ...welcome, message: { ...(welcome as { message: object }).message, admin: true } } as OnlineEvent]);
+    expect(run([{ type: 'message', receivedAt: 0, message: { type: 'ADMIN_SETTINGS', settings } }], admin).adminSettings).toBe(settings);
+  });
+
   it('abgelehnte Aktionen und Protokollfehler im Spiel werden zum Hinweis', () => {
     let s = run([connect, welcome]);
     s = onlineReducer(s, {
@@ -326,7 +340,7 @@ describe('onlineReducer – Admin', () => {
   });
 
   it('Antworten der Season-Ansicht: nur für Admins, beim Verlust des Rechts verworfen (Phase 70)', () => {
-    const current = { matchId: 'm', tick: 1, tickSeconds: 60, version: 'x', empires: 2, humans: 1, samples: 0, lastSampleTick: null, archivedAt: null };
+    const current = { matchId: 'm', tick: 1, tickSeconds: 60, tickChanged: false, version: 'x', empires: 2, humans: 1, samples: 0, lastSampleTick: null, archivedAt: null };
     const overview = msg({ type: 'ADMIN_SEASONS', requestId: 1, available: true, current, seasons: [] });
     const detail = msg({ type: 'ADMIN_SEASON', requestId: 2, matchId: 'm', live: true, season: null, standings: [], races: [], series: [] });
     const archived = msg({ type: 'ADMIN_SEASON_ARCHIVED', requestId: 3, season: null });

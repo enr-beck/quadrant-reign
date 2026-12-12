@@ -9,7 +9,7 @@ import { isArchivedReportType, isHostileKind, type ArchivedReportType } from './
 import type { AdminAction, AdminEmpireChanges, AdminLogEntry, AdminView, Emblem, Empire, EmpireId, GameEvent, HostileFilter, HostileLogEntry, PlayerAction, PlayerView, QueuedOrder, RaceId, ShipCounts, ValidationResult } from './types';
 
 /** Wird bei inkompatiblen Änderungen am Protokoll oder an der PlayerView erhöht. */
-export const PROTOCOL_VERSION = 43;
+export const PROTOCOL_VERSION = 44;
 
 /** Höchstens so viele Einträge liefert eine Abfrage des Protokolls der Angriffe und Spionage (auch der Standard). */
 export const HOSTILE_QUERY_MAX_LIMIT = 100;
@@ -106,6 +106,58 @@ export interface FeedbackEntry {
   read: boolean;
 }
 
+/**
+ * Server-Einstellungen, die ein Admin zur Laufzeit ändern kann (Phase 100). Standard ist der Wert aus der
+ * Umgebungsvariable; eine Änderung speichert der Server als Überschreibung. Alles andere (Port, Dateien, Sicherheit,
+ * Admin-Konten) bleibt Umgebungsvariable mit Neustart.
+ */
+export const SERVER_SETTING_KEYS = [
+  'tickSeconds',
+  'maxPlayers',
+  'aiPerRace',
+  'chatHistory',
+  'chatRoomsPerPlayer',
+  'chatReportsPerHour',
+  'chatKeepDays',
+  'hostilityKeepDays',
+  'backupIntervalMinutes',
+  'backupKeep',
+  'seasonSampleTicks',
+] as const;
+export type ServerSettingKey = (typeof SERVER_SETTING_KEYS)[number];
+
+export function isServerSettingKey(value: unknown): value is ServerSettingKey {
+  return typeof value === 'string' && (SERVER_SETTING_KEYS as readonly string[]).includes(value);
+}
+
+/** Eine Einstellung mit gültigem Wert, Standard (Umgebungsvariable) und erlaubtem Bereich. */
+export interface ServerSetting {
+  key: ServerSettingKey;
+  value: number;
+  defaultValue: number;
+  min: number;
+  max: number;
+  /** ein Admin hat den Standard überschrieben */
+  overridden: boolean;
+}
+
+/** Änderung einer Einstellung; `after` null = auf den Standard zurückgesetzt (gilt dann `value`). */
+export interface ServerSettingChange {
+  at: number;
+  /** Benutzername des Admins */
+  admin: string;
+  key: ServerSettingKey;
+  before: number;
+  after: number;
+  reset: boolean;
+}
+
+export interface ServerSettingsView {
+  settings: ServerSetting[];
+  /** neueste zuerst */
+  history: ServerSettingChange[];
+}
+
 /** Archivierte Season, wie Admins sie sehen (Phase 70); ohne Dateipfade des Servers. */
 export interface SeasonSummary {
   matchId: string;
@@ -115,6 +167,8 @@ export interface SeasonSummary {
   endedAt: number | null;
   archivedAt: number;
   tickSeconds: number | null;
+  /** Tickdauer wurde während der Season geändert; `tickSeconds` ist dann die zuletzt gültige (Phase 100) */
+  tickChanged: boolean;
   version: string;
   empires: number;
   humans: number;
@@ -125,6 +179,8 @@ export interface CurrentSeason {
   matchId: string;
   tick: number;
   tickSeconds: number;
+  /** Tickdauer wurde in dieser Season schon geändert (Phase 100) */
+  tickChanged: boolean;
   version: string;
   empires: number;
   humans: number;
@@ -151,6 +207,8 @@ export interface PublicSeason {
   tick: number;
   /** Sekunden je Tick; null, wenn ein altes Archiv ihn nicht kennt */
   tickSeconds: number | null;
+  /** Tickdauer wurde während der Season geändert; `tickSeconds` ist die zuletzt gültige (Phase 100) */
+  tickChanged: boolean;
   /** menschliche Spieler */
   humans: number;
   /** alle Imperien einschließlich KI */
@@ -390,6 +448,13 @@ export type ClientMessage =
    * Server die Ticks an und archiviert die Season als beendet. Antwort ADMIN_RESULT; danach SEASON_UPDATE an alle.
    */
   | { type: 'ADMIN_SEASON_SCHEDULE'; requestId: number; endsAt: number | null }
+  /** Admin: Server-Einstellungen abfragen (Phase 100). Antwort ADMIN_SETTINGS. */
+  | { type: 'ADMIN_SETTINGS_QUERY' }
+  /**
+   * Admin: Einstellung ändern oder mit null auf den Standard zurücksetzen (Phase 100). Antwort ADMIN_RESULT;
+   * danach ADMIN_SETTINGS an alle Admins und bei der Tickdauer TICK_TIMING an alle.
+   */
+  | { type: 'ADMIN_SETTING_SET'; requestId: number; key: ServerSettingKey; value: number | null }
   /**
    * Ältere eigene Kampf- und Spionageberichte aus dem Archiv des Servers (Phase 66), neueste zuerst: nur Berichte mit
    * kleinerer Ereignis-ID als `beforeEventId`, `limit` höchstens REPORT_QUERY_MAX_LIMIT. Antwort REPORTS_PAGE.
@@ -497,6 +562,8 @@ export type ServerMessage =
   | { type: 'TICK_UPDATE'; view: PlayerView; msUntilNextTick: number; adminEmpires: EmpireId[] }
   /** an alle: das Ende der Season wurde angekündigt, geändert, aufgehoben oder ist erreicht (Phase 90) */
   | { type: 'SEASON_UPDATE'; season: SeasonSchedule }
+  /** Tickdauer geändert (Phase 100): neue Dauer und Zeit bis zum nächsten Tick */
+  | { type: 'TICK_TIMING'; tickIntervalMs: number; msUntilNextTick: number }
   | { type: 'STATE_UPDATE'; view: PlayerView; adminEmpires: EmpireId[] }
   | { type: 'ACTION_RESULT'; requestId: number; result: ValidationResult }
   | { type: 'ERROR'; code: ProtocolErrorCode }
@@ -537,6 +604,8 @@ export type ServerMessage =
   | { type: 'ADMIN_EMPIRE_DETAIL'; requestId: number; tick: number; empire: Empire | null; chat: ChatMessage[] }
   /** nur an Admins: Antwort auf ADMIN_SEASONS_QUERY; `available`: false, wenn der Server kein Season-Archiv führt */
   | { type: 'ADMIN_SEASONS'; requestId: number; available: boolean; current: CurrentSeason; seasons: SeasonSummary[] }
+  /** nur an Admins: Server-Einstellungen (Antwort auf ADMIN_SETTINGS_QUERY und nach jeder Änderung, Phase 100) */
+  | { type: 'ADMIN_SETTINGS'; settings: ServerSettingsView }
   /**
    * nur an Admins: Antwort auf ADMIN_SEASON_QUERY. Für die laufende Partie kommen Rangliste und Rassen-Auswertung aus dem
    * aktuellen Spielstand (`live`), sonst aus dem Archiv; `season` null und leere Listen, wenn die Partie unbekannt ist.
@@ -861,6 +930,12 @@ export function parseClientMessage(value: unknown): ClientMessage | null {
       return isFiniteNumber(value.requestId) && isString(value.empireId) ? { type: 'ADMIN_EMPIRE_QUERY', requestId: value.requestId, empireId: value.empireId } : null;
     case 'ADMIN_SEASONS_QUERY':
       return isFiniteNumber(value.requestId) ? { type: 'ADMIN_SEASONS_QUERY', requestId: value.requestId } : null;
+    case 'ADMIN_SETTINGS_QUERY':
+      return { type: 'ADMIN_SETTINGS_QUERY' };
+    case 'ADMIN_SETTING_SET':
+      return isFiniteNumber(value.requestId) && isServerSettingKey(value.key) && (value.value === null || (typeof value.value === 'number' && Number.isInteger(value.value)))
+        ? { type: 'ADMIN_SETTING_SET', requestId: value.requestId, key: value.key, value: value.value }
+        : null;
     case 'SEASONS_INFO_QUERY':
       return isFiniteNumber(value.requestId) ? { type: 'SEASONS_INFO_QUERY', requestId: value.requestId } : null;
     case 'ADMIN_SEASON_QUERY':
@@ -925,6 +1000,7 @@ const SERVER_MESSAGE_TYPES: Record<ServerMessage['type'], true> = {
   WELCOME: true,
   TICK_UPDATE: true,
   SEASON_UPDATE: true,
+  TICK_TIMING: true,
   STATE_UPDATE: true,
   ACTION_RESULT: true,
   ERROR: true,
@@ -942,6 +1018,7 @@ const SERVER_MESSAGE_TYPES: Record<ServerMessage['type'], true> = {
   ADMIN_EMPIRE_DETAIL: true,
   REPORTS_PAGE: true,
   ADMIN_SEASONS: true,
+  ADMIN_SETTINGS: true,
   ADMIN_SEASON: true,
   ADMIN_SEASON_ARCHIVED: true,
   SEASONS_INFO: true,

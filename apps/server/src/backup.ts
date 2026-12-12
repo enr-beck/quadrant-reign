@@ -414,7 +414,7 @@ export class BackupService {
   private last: BackupStatus | null = null;
 
   constructor(
-    private readonly options: {
+    private options: {
       dir: string;
       keep: number;
       sources: () => readonly BackupSource[];
@@ -442,5 +442,10 @@ export class BackupService {
 
   status(): BackupStatus | null {
     return this.last;
+  }
+
+  /** Zahl behaltener Sets ändern (Admin-Einstellungen, Phase 100); ältere fallen bei der nächsten Sicherung weg. */
+  setKeep(keep: number): void {
+    this.options = { ...this.options, keep };
   }
 }

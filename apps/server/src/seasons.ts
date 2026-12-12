@@ -31,6 +31,8 @@ export interface SeasonInfo {
   /** Start der Partie aus dem Spielstand; null bei Archiven vor Phase 88 */
   startedAt: number | null;
   tickSeconds: number | null;
+  /** Tickdauer wurde während der Season geändert (Phase 100); `tickSeconds` ist die zuletzt gültige */
+  tickChanged: boolean;
   version: string;
   empires: number;
   humans: number;
@@ -171,6 +173,7 @@ interface SeasonRow {
   archived_at: number;
   started_at: number | null;
   tick_seconds: number | null;
+  tick_changed: number;
   version: string;
   empires: number;
   humans: number;
@@ -185,6 +188,7 @@ function toSeason(row: SeasonRow): SeasonInfo {
     archivedAt: row.archived_at,
     startedAt: row.started_at,
     tickSeconds: row.tick_seconds,
+    tickChanged: row.tick_changed === 1,
     version: row.version,
     empires: row.empires,
     humans: row.humans,
@@ -271,6 +275,10 @@ const MIGRATIONS = [
   `
   ALTER TABLE seasons ADD COLUMN started_at INTEGER;
   `,
+  // Phase 100: Tickdauer während der Season geändert (Admin-Einstellungen)
+  `
+  ALTER TABLE seasons ADD COLUMN tick_changed INTEGER NOT NULL DEFAULT 0;
+  `,
 ];
 
 export class SeasonStore extends SqliteStore {
@@ -320,13 +328,14 @@ export class SeasonStore extends SqliteStore {
       const endedAt = input.ended ? (input.endedAt ?? input.now) : (previous?.ended_at ?? null);
       this.db
         .prepare(
-          `INSERT INTO seasons (match_id, tick, ended_at, archived_at, tick_seconds, version, empires, humans, raw_file, started_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          `INSERT INTO seasons (match_id, tick, ended_at, archived_at, tick_seconds, version, empires, humans, raw_file, started_at, tick_changed)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
            ON CONFLICT(match_id) DO UPDATE SET tick = excluded.tick, ended_at = excluded.ended_at, archived_at = excluded.archived_at,
              tick_seconds = excluded.tick_seconds, version = excluded.version, empires = excluded.empires, humans = excluded.humans,
-             raw_file = COALESCE(excluded.raw_file, seasons.raw_file), started_at = COALESCE(excluded.started_at, seasons.started_at)`,
+             raw_file = COALESCE(excluded.raw_file, seasons.raw_file), started_at = COALESCE(excluded.started_at, seasons.started_at),
+             tick_changed = MAX(excluded.tick_changed, seasons.tick_changed)`,
         )
-        .run(matchId, snapshot.state.tick, endedAt, input.now, input.tickSeconds, input.version, standings.length, humans, input.rawFile, snapshot.startedAt ?? null);
+        .run(matchId, snapshot.state.tick, endedAt, input.now, input.tickSeconds, input.version, standings.length, humans, input.rawFile, snapshot.startedAt ?? null, snapshot.tickChanged ? 1 : 0);
       this.db.prepare('DELETE FROM standings WHERE match_id = ?').run(matchId);
       const insert = this.db.prepare(
         `INSERT INTO standings (match_id, empire_id, rank, points, name, race, is_ai, account_id, quadrants, quadrant_points,

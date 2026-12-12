@@ -56,7 +56,7 @@ export type ChatSendResult = { ok: true; message: ChatMessage } | { ok: false; c
 export type ChatOpResult = { ok: true; channel?: string } | { ok: false; code: ProtocolErrorCode };
 
 export class ChatService {
-  private readonly limits: ChatLimits;
+  private limits: ChatLimits;
 
   constructor(
     private readonly store: ChatStore,
@@ -69,6 +69,11 @@ export class ChatService {
       roomsPerPlayer: limits.roomsPerPlayer ?? DEFAULT_CHAT_ROOMS_PER_PLAYER,
       reportsPerHour: limits.reportsPerHour ?? DEFAULT_CHAT_REPORTS_PER_HOUR,
     };
+  }
+
+  /** Grenzen zur Laufzeit ändern (Admin-Einstellungen, Phase 100); fehlende Werte bleiben. */
+  setLimits(limits: Partial<ChatLimits>): void {
+    this.limits = { ...this.limits, ...limits };
   }
 
   /** Anderes, existierendes Imperium (Ziel von Direktnachricht, Blockieren, Melden). */

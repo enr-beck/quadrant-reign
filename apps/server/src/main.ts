@@ -16,7 +16,10 @@
  *   Seasons:    SEASONS_FILE, SEASON_SAMPLE_TICKS (Messpunkte je Imperium im Season-Archiv),
  *               SEASON_END_AT (Vorgabe für das Season-Ende als ISO-Zeit, falls noch keins angekündigt ist; sonst Admin-Ansicht)
  *   Betrieb:    BACKUP_DIR, BACKUP_INTERVAL_MINUTES, BACKUP_KEEP, HEALTH_STALL_TICKS, SAVE_WARN_MS
- *   Admin:      ADMIN_ACCOUNTS (kommagetrennte Benutzernamen), ADMIN_LOG_SIZE
+ *   Admin:      ADMIN_ACCOUNTS (kommagetrennte Benutzernamen), ADMIN_LOG_SIZE,
+ *               SETTINGS_FILE (Überschreibungen aus dem Admin-Bereich, Phase 100; Standard settings.json neben DATA_FILE)
+ * Tickdauer, Spielerzahl, KI je Rasse, Chat-Grenzen, Aufbewahrung, Sicherungen und Messpunkte können Admins zur Laufzeit
+ * ändern (SETTING_RANGES in config.ts); die Umgebungsvariable ist dann nur noch der Standard.
  *   Sicherheit: ALLOWED_ORIGINS, TRUST_PROXY, MAX_CONNECTIONS, MAX_CONNECTIONS_PER_IP, MESSAGES_PER_SECOND,
  *               MESSAGE_BURST, NEW_EMPIRES_PER_IP_PER_HOUR, LOGIN_ATTEMPTS_PER_IP_PER_HOUR, ACCOUNTS_PER_IP_PER_HOUR, CHAT_MESSAGES_PER_MINUTE, CHAT_BURST,
  *               JOIN_TIMEOUT_SECONDS, HEARTBEAT_SECONDS,
@@ -36,6 +39,7 @@ import { GameRoom, type RoomOptions } from './room';
 import { rawDirFor, SeasonStore } from './seasons';
 import { startGameServer, type SaveStats } from './server';
 import { loadSnapshot, saveSnapshot, setAsideSnapshot } from './storage';
+import { ServerSettings, settingDefaults } from './settings';
 import { serverVersion } from './version';
 
 function log(message: string): void {
@@ -43,20 +47,27 @@ function log(message: string): void {
 }
 
 async function main(): Promise<void> {
-  const config = readConfig(process.env);
+  const envConfig = readConfig(process.env);
   const version = serverVersion();
-  const dataFile = resolve(config.dataFile);
+  const dataFile = resolve(envConfig.dataFile);
 
   // Sperrdatei: kein zweiter Server und kein Wiederherstellen auf denselben Dateien
   mkdirSync(dirname(dataFile), { recursive: true });
   const lockFile = lockFileFor(dataFile);
-  const lock = acquireLock(lockFile, { pid: process.pid, role: 'server', startedAt: Date.now(), port: config.port });
+  const lock = acquireLock(lockFile, { pid: process.pid, role: 'server', startedAt: Date.now(), port: envConfig.port });
   if (!lock.ok) {
     console.error(`Start abgebrochen: ${describeHolder(lock.holder)} nutzt bereits ${dataFile}.`);
     console.error(`Ist das sicher nicht der Fall, die Sperrdatei ${lockFile} löschen.`);
     process.exit(1);
   }
   process.on('exit', lock.release);
+
+  // Überschreibungen aus dem Admin-Bereich (Phase 100): gelten vor den Umgebungsvariablen
+  const settingsFile = resolve(envConfig.settingsFile);
+  const settings = ServerSettings.open(settingsFile, settingDefaults(envConfig), log);
+  for (const o of settings.overridden()) log(`Einstellung aus dem Admin-Bereich: ${o.key} = ${o.value} (Standard ${o.defaultValue})`);
+  /** Konfiguration mit den Werten beim Start; die zur Laufzeit änderbaren immer über `settings.get` lesen */
+  const config = { ...envConfig, ...Object.fromEntries(settings.overridden().map((o) => [o.key, o.value])) };
 
   let lastSave: SaveStats | null = null;
   /** Speichern mit Messung; zu langsames Speichern landet als Warnung im Log */
@@ -141,7 +152,8 @@ async function main(): Promise<void> {
   let lastSampleTick = -1;
   const recordSeasonSample = (r: GameRoom) => {
     const tick = r.state.tick;
-    if (config.seasonSampleTicks === 0 || tick === lastSampleTick || tick % config.seasonSampleTicks !== 0) return;
+    const every = settings.get('seasonSampleTicks');
+    if (every === 0 || tick === lastSampleTick || tick % every !== 0) return;
     lastSampleTick = tick;
     try {
       seasons.addCurrentSamples(r.matchId, r);
@@ -151,23 +163,25 @@ async function main(): Promise<void> {
   };
   recordSeasonSample(room);
   const pruneHostility = () => {
-    if (config.hostilityKeepDays === 0) return;
+    const keepDays = settings.get('hostilityKeepDays');
+    if (keepDays === 0) return;
     const keep = keptMatchIds();
     if (keep === null) return;
     try {
-      const removed = hostility.prune(Date.now() - config.hostilityKeepDays * DAY_MS, keep);
-      if (removed > 0) log(`Protokoll der Angriffe: ${removed} Einträge älter als ${config.hostilityKeepDays} Tage gelöscht`);
+      const removed = hostility.prune(Date.now() - keepDays * DAY_MS, keep);
+      if (removed > 0) log(`Protokoll der Angriffe: ${removed} Einträge älter als ${keepDays} Tage gelöscht`);
     } catch (error) {
       log(`FEHLER beim Aufräumen des Protokolls der Angriffe: ${String(error)}`);
     }
   };
   const pruneChat = () => {
-    if (config.chatKeepDays === 0) return;
+    const keepDays = settings.get('chatKeepDays');
+    if (keepDays === 0) return;
     const keep = keptMatchIds();
     if (keep === null) return;
     try {
-      const removed = chat.prune(Date.now() - config.chatKeepDays * DAY_MS, keep);
-      if (removed > 0) log(`Chat: ${removed} Nachrichten älter als ${config.chatKeepDays} Tage gelöscht`);
+      const removed = chat.prune(Date.now() - keepDays * DAY_MS, keep);
+      if (removed > 0) log(`Chat: ${removed} Nachrichten älter als ${keepDays} Tage gelöscht`);
     } catch (error) {
       log(`FEHLER beim Aufräumen des Chats: ${String(error)}`);
     }
@@ -199,18 +213,33 @@ async function main(): Promise<void> {
     log,
   });
   let backupTimer: ReturnType<typeof setInterval> | null = null;
+  /** Zeitgeber der Sicherungen (neu) starten; beim Ändern im Admin-Bereich ohne sofortige Sicherung */
+  const startBackupTimer = (minutes: number) => {
+    if (backupTimer) clearInterval(backupTimer);
+    backupTimer = minutes > 0 ? setInterval(() => backups.run(), minutes * 60_000) : null;
+  };
   if (config.backupIntervalMinutes > 0) {
     log(`Sicherungen: ${backupDir} (alle ${config.backupIntervalMinutes} min, die neuesten ${config.backupKeep} bleiben)`);
     backups.run();
-    backupTimer = setInterval(() => backups.run(), config.backupIntervalMinutes * 60_000);
   } else {
     log('Automatische Sicherungen aus (BACKUP_INTERVAL_MINUTES=0)');
   }
+  startBackupTimer(config.backupIntervalMinutes);
 
   const { security } = config;
   if (security.allowedOrigins === '*') log('WARNUNG: ALLOWED_ORIGINS=* – jede Webseite darf sich verbinden');
   if (security.trustProxy) log('TRUST_PROXY aktiv: Client-IP aus X-Forwarded-For (nur hinter eigenem Proxy verwenden!)');
   const tls = config.tls ? { cert: readFileSync(config.tls.certFile), key: readFileSync(config.tls.keyFile) } : undefined;
+
+  const seasonOptions = { store: seasons, rawDir: rawDirFor(config), sampleEvery: config.seasonSampleTicks };
+  // Änderungen aus dem Admin-Bereich, die nicht der Spielserver selbst anwendet (Phase 100)
+  settings.onChange((key, value) => {
+    if (key === 'hostilityKeepDays') pruneHostility();
+    else if (key === 'chatKeepDays') pruneChat();
+    else if (key === 'backupIntervalMinutes') startBackupTimer(value);
+    else if (key === 'backupKeep') backups.setKeep(value);
+    else if (key === 'seasonSampleTicks') seasonOptions.sampleEvery = value;
+  });
 
   const server = await startGameServer({
     port: config.port,
@@ -220,7 +249,8 @@ async function main(): Promise<void> {
     auth,
     feedback,
     hostility,
-    seasons: { store: seasons, rawDir: rawDirFor(config), sampleEvery: config.seasonSampleTicks },
+    seasons: seasonOptions,
+    settings,
     seasonEndAt: config.seasonEndAt,
     adminAccounts: config.adminAccounts,
     tickIntervalMs: config.tickSeconds * 1000,

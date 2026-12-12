@@ -1,6 +1,6 @@
 /** Serverkonfiguration aus Umgebungsvariablen (mit Standardwerten). */
 import { dirname, join } from 'node:path';
-import { normalizeUsername } from '@quadrant-reign/game-core';
+import { normalizeUsername, type ServerSettingKey } from '@quadrant-reign/game-core';
 import { DEFAULT_SECURITY, type OriginPolicy, type SecurityOptions } from './security';
 
 export interface TlsFiles {
@@ -28,6 +28,8 @@ export interface ServerConfig {
   chatFile: string;
   /** so viele Tage bleiben Chatnachrichten gespeichert; 0 = unbegrenzt */
   chatKeepDays: number;
+  /** Datei der Server-Einstellungen, die Admins zur Laufzeit ändern (Phase 100); ohne Angabe `settings.json` neben dem Spielstand */
+  settingsFile: string;
   /** Seed für eine neue Partie; ohne Angabe zufällig */
   seed: number | null;
   /** Konten mit Admin-Rechten (Benutzernamen); leer = kein Admin */
@@ -85,6 +87,7 @@ export const DEFAULT_CONFIG: ServerConfig = {
   chatReportsPerHour: 5,
   chatFile: 'data/chat.db',
   chatKeepDays: 90,
+  settingsFile: join('data', 'settings.json'),
   seed: null,
   adminAccounts: [],
   accountsFile: 'data/accounts.db',
@@ -105,6 +108,24 @@ export const DEFAULT_CONFIG: ServerConfig = {
   testTickEndpoint: false,
   testAllAdmins: false,
   security: DEFAULT_SECURITY,
+};
+
+/**
+ * Einstellungen, die Admins zur Laufzeit ändern können (Phase 100): Umgebungsvariable des Standardwerts und erlaubter
+ * Bereich. Dieselben Grenzen gelten beim Start (readConfig) und für Änderungen im Admin-Bereich.
+ */
+export const SETTING_RANGES: Record<ServerSettingKey, { env: string; min: number; max: number }> = {
+  tickSeconds: { env: 'TICK_SECONDS', min: 1, max: 86_400 },
+  maxPlayers: { env: 'MAX_PLAYERS', min: 1, max: 64 },
+  aiPerRace: { env: 'AI_PER_RACE', min: 0, max: 5 },
+  chatHistory: { env: 'CHAT_HISTORY', min: 0, max: 10_000 },
+  chatRoomsPerPlayer: { env: 'CHAT_ROOMS_PER_PLAYER', min: 1, max: 100 },
+  chatReportsPerHour: { env: 'CHAT_REPORTS_PER_HOUR', min: 1, max: 100 },
+  chatKeepDays: { env: 'CHAT_KEEP_DAYS', min: 0, max: 36_500 },
+  hostilityKeepDays: { env: 'HOSTILITY_KEEP_DAYS', min: 0, max: 36_500 },
+  backupIntervalMinutes: { env: 'BACKUP_INTERVAL_MINUTES', min: 0, max: 10_080 },
+  backupKeep: { env: 'BACKUP_KEEP', min: 1, max: 10_000 },
+  seasonSampleTicks: { env: 'SEASON_SAMPLE_TICKS', min: 0, max: 100_000 },
 };
 
 /** Ordner der Sicherungen: BACKUP_DIR oder `backups` neben dem Spielstand. */
@@ -184,34 +205,40 @@ function tlsFrom(env: Record<string, string | undefined>): TlsFiles | null {
 
 export function readConfig(env: Record<string, string | undefined>): ServerConfig {
   const d = DEFAULT_SECURITY;
+  const setting = (key: ServerSettingKey) => {
+    const r = SETTING_RANGES[key];
+    return intFrom(env[r.env], DEFAULT_CONFIG[key], r.min, r.max, r.env);
+  };
   return {
     port: intFrom(env.PORT, DEFAULT_CONFIG.port, 0, 65_535, 'PORT'),
     host: env.HOST?.trim() || DEFAULT_CONFIG.host,
-    tickSeconds: intFrom(env.TICK_SECONDS, DEFAULT_CONFIG.tickSeconds, 1, 86_400, 'TICK_SECONDS'),
+    tickSeconds: setting('tickSeconds'),
     dataFile: env.DATA_FILE?.trim() || DEFAULT_CONFIG.dataFile,
     aiOpponents: intFrom(env.AI_OPPONENTS, DEFAULT_CONFIG.aiOpponents, 1, 12, 'AI_OPPONENTS'),
-    aiPerRace: intFrom(env.AI_PER_RACE, DEFAULT_CONFIG.aiPerRace, 0, 5, 'AI_PER_RACE'),
-    maxPlayers: intFrom(env.MAX_PLAYERS, DEFAULT_CONFIG.maxPlayers, 1, 64, 'MAX_PLAYERS'),
-    chatHistory: intFrom(env.CHAT_HISTORY, DEFAULT_CONFIG.chatHistory, 0, 10_000, 'CHAT_HISTORY'),
-    chatRoomsPerPlayer: intFrom(env.CHAT_ROOMS_PER_PLAYER, DEFAULT_CONFIG.chatRoomsPerPlayer, 1, 100, 'CHAT_ROOMS_PER_PLAYER'),
-    chatReportsPerHour: intFrom(env.CHAT_REPORTS_PER_HOUR, DEFAULT_CONFIG.chatReportsPerHour, 1, 100, 'CHAT_REPORTS_PER_HOUR'),
+    aiPerRace: setting('aiPerRace'),
+    maxPlayers: setting('maxPlayers'),
+    chatHistory: setting('chatHistory'),
+    chatRoomsPerPlayer: setting('chatRoomsPerPlayer'),
+    chatReportsPerHour: setting('chatReportsPerHour'),
     chatFile: env.CHAT_FILE?.trim() || DEFAULT_CONFIG.chatFile,
-    chatKeepDays: intFrom(env.CHAT_KEEP_DAYS, DEFAULT_CONFIG.chatKeepDays, 0, 36_500, 'CHAT_KEEP_DAYS'),
+    chatKeepDays: setting('chatKeepDays'),
+    // ohne SETTINGS_FILE neben dem Spielstand (wie SEASONS_FILE)
+    settingsFile: env.SETTINGS_FILE?.trim() || join(dirname(env.DATA_FILE?.trim() || DEFAULT_CONFIG.dataFile), 'settings.json'),
     seed: env.SEED?.trim() ? intFrom(env.SEED, 0, 0, 2 ** 32 - 1, 'SEED') : null,
     adminAccounts: adminAccountsFrom(env.ADMIN_ACCOUNTS),
     accountsFile: env.ACCOUNTS_FILE?.trim() || DEFAULT_CONFIG.accountsFile,
     feedbackFile: env.FEEDBACK_FILE?.trim() || DEFAULT_CONFIG.feedbackFile,
     hostilityFile: env.HOSTILITY_FILE?.trim() || DEFAULT_CONFIG.hostilityFile,
-    hostilityKeepDays: intFrom(env.HOSTILITY_KEEP_DAYS, DEFAULT_CONFIG.hostilityKeepDays, 0, 36_500, 'HOSTILITY_KEEP_DAYS'),
+    hostilityKeepDays: setting('hostilityKeepDays'),
     // ohne SEASONS_FILE neben dem Spielstand, damit das Archiv bei relativem Standard nicht im Release-Ordner landet
     seasonsFile: env.SEASONS_FILE?.trim() || join(dirname(env.DATA_FILE?.trim() || DEFAULT_CONFIG.dataFile), 'seasons.db'),
-    seasonSampleTicks: intFrom(env.SEASON_SAMPLE_TICKS, DEFAULT_CONFIG.seasonSampleTicks, 0, 100_000, 'SEASON_SAMPLE_TICKS'),
+    seasonSampleTicks: setting('seasonSampleTicks'),
     sessionDays: intFrom(env.SESSION_DAYS, DEFAULT_CONFIG.sessionDays, 1, 3650, 'SESSION_DAYS'),
     adminLogSize: intFrom(env.ADMIN_LOG_SIZE, DEFAULT_CONFIG.adminLogSize, 0, 100_000, 'ADMIN_LOG_SIZE'),
     tls: tlsFrom(env),
     backupDir: env.BACKUP_DIR?.trim() || DEFAULT_CONFIG.backupDir,
-    backupIntervalMinutes: intFrom(env.BACKUP_INTERVAL_MINUTES, DEFAULT_CONFIG.backupIntervalMinutes, 0, 10_080, 'BACKUP_INTERVAL_MINUTES'),
-    backupKeep: intFrom(env.BACKUP_KEEP, DEFAULT_CONFIG.backupKeep, 1, 10_000, 'BACKUP_KEEP'),
+    backupIntervalMinutes: setting('backupIntervalMinutes'),
+    backupKeep: setting('backupKeep'),
     healthStallTicks: intFrom(env.HEALTH_STALL_TICKS, DEFAULT_CONFIG.healthStallTicks, 1, 1_000, 'HEALTH_STALL_TICKS'),
     seasonEndAt: timeFrom(env.SEASON_END_AT, 'SEASON_END_AT'),
     saveWarnMs: intFrom(env.SAVE_WARN_MS, DEFAULT_CONFIG.saveWarnMs, 1, 600_000, 'SAVE_WARN_MS'),

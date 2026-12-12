@@ -17,6 +17,7 @@ import { copyFileSync, existsSync, mkdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { readConfig, type ServerConfig } from './config';
+import { withStoredSettings } from './settings';
 import { HostilityStore } from './hostility';
 import { acquireLock, describeHolder, lockFileFor, processAlive } from './lock';
 import { rawDirFor, SeasonStore, type RaceSummary } from './seasons';
@@ -231,7 +232,7 @@ export function runSeasonCommand(
 
 if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   try {
-    process.exitCode = runSeasonCommand(process.argv.slice(2), readConfig(process.env), Date.now(), console.log, console.error);
+    process.exitCode = runSeasonCommand(process.argv.slice(2), withStoredSettings(readConfig(process.env), console.error), Date.now(), console.log, console.error);
   } catch (error: unknown) {
     console.error(error);
     process.exit(1);
