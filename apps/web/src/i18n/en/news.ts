@@ -20,6 +20,7 @@ export const news: Messages['news'] = {
       title: 'Nexium for special ships',
       items: [
         added('The command center shows how much your Deep Drillers produce per tick.'),
+        changed('The pictures in the game guide are smaller and load faster.'),
         fixed('The dismiss prompt and the cost tooltip in the shipyard now include Nexium for special ships; the Nexium display also appears when only Deep Drillers produce Nexium.'),
       ],
     },

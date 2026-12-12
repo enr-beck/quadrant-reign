@@ -4,11 +4,11 @@ A tick-based space strategy game for the browser. You grow an empire of space qu
 
 The idea comes from classic browser games of the early 2000s. Names, texts and graphics are original.
 
-![Command center at tick 100: mission, empire overview, events and the history chart](docs/screenshots/en/02-command-center.png)
+![Command center at tick 100: mission, empire overview, events and the history chart](docs/screenshots/en/02-command-center.webp)
 
 <p>
-  <img src="docs/screenshots/en/07-market.png" alt="Market with price chart" width="49%">
-  <img src="docs/screenshots/en/09-ranking.png" alt="Ranking with the empire treemap" width="49%">
+  <img src="docs/screenshots/en/07-market.webp" alt="Market with price chart" width="49%">
+  <img src="docs/screenshots/en/09-ranking.webp" alt="Ranking with the empire treemap" width="49%">
 </p>
 
 [**How the game plays**](docs/gameplay.md) ([Deutsch](docs/gameplay.de.md)): a tour of every view with screenshots. The game shows the same guide under “How to play”.

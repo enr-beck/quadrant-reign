@@ -1,4 +1,5 @@
-import { expect, type Page } from '@playwright/test';
+import { writeFileSync } from 'node:fs';
+import { expect, type Locator, type Page } from '@playwright/test';
 import { SAVE_KEY } from '../src/game/persistence';
 import { de } from '../src/i18n/de';
 import { en } from '../src/i18n/en';
@@ -14,6 +15,49 @@ export const MESSAGES = { de, en } as const;
 
 /** Zielordner der Doku-Screenshots einer Sprache (relativ zu apps/web) */
 export const shotsDir = (lang: Language) => `../../docs/screenshots/${lang}`;
+
+/**
+ * Qualität der WebP-Screenshots (0–1). WebP statt PNG hält das Repo klein (etwa ein Drittel der Größe);
+ * 0.85 lässt Schrift und Linien scharf.
+ */
+const WEBP_QUALITY = 0.85;
+
+/**
+ * Speichert ein PNG als WebP. Playwright kann nur PNG und JPEG aufnehmen, deshalb wandelt der Browser
+ * selbst um (Canvas in einer leeren Seite, unabhängig vom Spiel).
+ */
+async function saveWebp(page: Page, png: Buffer, path: string) {
+  if (!path.endsWith('.webp')) throw new Error(`Screenshots als .webp ablegen: ${path}`);
+  const blank = await page.context().newPage();
+  try {
+    const webp = await blank.evaluate(
+      async ([b64, quality]) => {
+        const img = new Image();
+        img.src = `data:image/png;base64,${b64}`;
+        await img.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        canvas.getContext('2d')!.drawImage(img, 0, 0);
+        const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/webp', quality));
+        if (!blob || blob.type !== 'image/webp') throw new Error('Browser kann kein WebP erzeugen');
+        const bytes = new Uint8Array(await blob.arrayBuffer());
+        let bin = '';
+        for (const b of bytes) bin += String.fromCharCode(b);
+        return btoa(bin);
+      },
+      [png.toString('base64'), WEBP_QUALITY] as const,
+    );
+    writeFileSync(path, Buffer.from(webp, 'base64'));
+  } finally {
+    await blank.close();
+  }
+}
+
+/** Screenshot des sichtbaren Fensters bzw. eines Elements als WebP */
+export async function shoot(page: Page, path: string, target: Page | Locator = page) {
+  await saveWebp(page, await target.screenshot(), path);
+}
 
 const save = JSON.stringify({ format: 1, savedAt: 0, session: createDemoSession() });
 
@@ -58,6 +102,6 @@ export async function shootPage(page: Page, path: string) {
   const size = page.viewportSize()!;
   const height = await page.evaluate(() => document.documentElement.scrollHeight);
   await page.setViewportSize({ width: size.width, height: Math.max(size.height, height) });
-  await page.screenshot({ path });
+  await shoot(page, path);
   await page.setViewportSize(size);
 }

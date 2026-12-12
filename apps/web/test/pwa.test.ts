@@ -26,7 +26,7 @@ describe('PWA: Service Worker', () => {
     expect(isPrecached('icons/icon-192.png')).toBe(true);
     expect(isPrecached('version.json')).toBe(false);
     expect(isPrecached('sw.js')).toBe(false);
-    expect(isPrecached('gameplay/screenshots/de/01-start.png')).toBe(false);
+    expect(isPrecached('gameplay/screenshots/de/01-start.webp')).toBe(false);
   });
 
   it('Cache-Name enthält den Build, die Liste beginnt mit der Startseite', () => {

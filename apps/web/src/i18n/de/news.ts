@@ -19,6 +19,7 @@ export const news = {
       title: 'Nexium bei Spezialschiffen',
       items: [
         added('Die Kommandozentrale zeigt, wie viel deine Tiefenbohrschiffe je Tick fördern.'),
+        changed('Die Bilder der Spielanleitung sind kleiner und laden schneller.'),
         fixed('Die Rückfrage beim Entlassen und der Kosten-Tooltip in der Werft nennen bei Spezialschiffen jetzt auch Nexium; die Nexium-Anzeige erscheint auch, wenn nur Tiefenbohrschiffe Nexium fördern.'),
       ],
     },
