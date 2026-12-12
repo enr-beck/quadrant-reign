@@ -4,57 +4,46 @@
  * Der Spielstand bleibt in game.json; dort verweist ein Spieler über accountId auf sein Konto.
  */
 import { randomBytes } from 'node:crypto';
-import { mkdirSync } from 'node:fs';
-import { dirname } from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
+import type { DatabaseSync } from 'node:sqlite';
 import { isValidPassword, normalizeUsername, usernameKey, type AccountExport, type ProtocolErrorCode } from '@quadrant-reign/game-core';
 import { DEFAULT_SCRYPT, hashPassword, verifyPassword, type ScryptParams } from './passwords';
 import { hashToken } from './security';
+import { openDatabase, SqliteStore } from './sqlite';
 
 export interface Account {
   id: number;
   username: string;
 }
 
-const SCHEMA_VERSION = 1;
+/** Schema-Migrationen: Eintrag `i` hebt die Datenbank von Version `i` auf `i + 1`. */
+const MIGRATIONS = [
+  `
+  CREATE TABLE IF NOT EXISTS accounts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username TEXT NOT NULL,
+    username_key TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS sessions (
+    token_hash TEXT PRIMARY KEY,
+    account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+    created_at INTEGER NOT NULL,
+    expires_at INTEGER NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS sessions_account ON sessions(account_id);
+  `,
+];
 
 /** Datenzugriff ohne Logik: Konten anlegen und finden, Sitzungen verwalten. */
-export class AccountStore {
-  private constructor(private readonly db: DatabaseSync) {
-    const version = (db.prepare('PRAGMA user_version').get() as { user_version: number }).user_version;
-    if (version > SCHEMA_VERSION) throw new Error(`Kontendatenbank ist neuer als dieser Server (Version ${version})`);
-    if (version < 1) {
-      db.exec(`
-        CREATE TABLE IF NOT EXISTS accounts (
-          id INTEGER PRIMARY KEY AUTOINCREMENT,
-          username TEXT NOT NULL,
-          username_key TEXT NOT NULL UNIQUE,
-          password_hash TEXT NOT NULL,
-          created_at INTEGER NOT NULL
-        );
-        CREATE TABLE IF NOT EXISTS sessions (
-          token_hash TEXT PRIMARY KEY,
-          account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
-          created_at INTEGER NOT NULL,
-          expires_at INTEGER NOT NULL
-        );
-        CREATE INDEX IF NOT EXISTS sessions_account ON sessions(account_id);
-        PRAGMA user_version = ${SCHEMA_VERSION};
-      `);
-    }
+export class AccountStore extends SqliteStore {
+  private constructor(db: DatabaseSync) {
+    super(db, 'Kontendatenbank', MIGRATIONS);
   }
 
   /** Öffnet (oder erzeugt) die Datenbank; `:memory:` für Tests. */
   static open(file: string): AccountStore {
-    if (file !== ':memory:') mkdirSync(dirname(file), { recursive: true });
-    const db = new DatabaseSync(file);
-    db.exec('PRAGMA foreign_keys = ON;');
-    if (file !== ':memory:') db.exec('PRAGMA journal_mode = WAL;');
-    return new AccountStore(db);
-  }
-
-  close(): void {
-    this.db.close();
+    return new AccountStore(openDatabase(file, { foreignKeys: true }));
   }
 
   /** Legt ein Konto an; null, wenn der Name (ohne Groß-/Kleinschreibung) vergeben ist. */

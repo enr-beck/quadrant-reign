@@ -9,9 +9,7 @@
  * Spionagebericht vollständig beim Empfänger, in der Fassung seiner Spielersicht, damit er nicht mit dem Limit
  * der Ereignisse im Spielstand verloren geht.
  */
-import { mkdirSync } from 'node:fs';
-import { dirname } from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
+import type { DatabaseSync } from 'node:sqlite';
 import {
   getHostileActions,
   HOSTILE_QUERY_MAX_LIMIT,
@@ -29,8 +27,7 @@ import {
   type HostileLogEntry,
   type HostileOutcome,
 } from '@quadrant-reign/game-core';
-
-const SCHEMA_VERSION = 2;
+import { openDatabase, SqliteStore } from './sqlite';
 
 export const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -111,75 +108,66 @@ export interface HostilePage {
   hasMore: boolean;
 }
 
-export class HostilityStore {
-  private constructor(private readonly db: DatabaseSync) {
-    const version = (db.prepare('PRAGMA user_version').get() as { user_version: number }).user_version;
-    if (version > SCHEMA_VERSION) throw new Error(`Protokolldatenbank ist neuer als dieser Server (Version ${version})`);
-    if (version < 1) {
-      db.exec(`
-        CREATE TABLE IF NOT EXISTS hostility (
-          id INTEGER PRIMARY KEY AUTOINCREMENT,
-          match_id TEXT NOT NULL,
-          event_id INTEGER NOT NULL,
-          created_at INTEGER NOT NULL,
-          tick INTEGER NOT NULL,
-          kind TEXT NOT NULL,
-          actor_id TEXT NOT NULL,
-          actor_name TEXT NOT NULL,
-          target_id TEXT NOT NULL,
-          target_name TEXT NOT NULL,
-          success INTEGER NOT NULL,
-          details TEXT NOT NULL,
-          UNIQUE (match_id, event_id)
-        );
-        CREATE INDEX IF NOT EXISTS hostility_target ON hostility(match_id, target_id, id);
-        CREATE INDEX IF NOT EXISTS hostility_actor ON hostility(match_id, actor_id, id);
-        CREATE INDEX IF NOT EXISTS hostility_created ON hostility(created_at);
-        -- zuletzt erfasste Ereignis-ID je Partie; bleibt, auch wenn alte Einträge gelöscht werden
-        CREATE TABLE IF NOT EXISTS hostility_progress (
-          match_id TEXT PRIMARY KEY,
-          last_event_id INTEGER NOT NULL
-        );
-      `);
-    }
-    if (version < 2) {
-      db.exec(`
-        -- Berichtsarchiv der Spieler (Phase 66): das Ereignis als JSON, wie es der Empfänger sieht
-        CREATE TABLE IF NOT EXISTS reports (
-          match_id TEXT NOT NULL,
-          event_id INTEGER NOT NULL,
-          empire_id TEXT NOT NULL,
-          -- Gegner aus Sicht des Empfängers (getReportOpponent), NULL wenn unbekannt; für den Verlauf je Ziel
-          opponent_id TEXT,
-          created_at INTEGER NOT NULL,
-          tick INTEGER NOT NULL,
-          type TEXT NOT NULL,
-          event TEXT NOT NULL,
-          PRIMARY KEY (match_id, event_id)
-        );
-        CREATE INDEX IF NOT EXISTS reports_empire ON reports(match_id, empire_id, event_id);
-        CREATE INDEX IF NOT EXISTS reports_opponent ON reports(match_id, empire_id, opponent_id, event_id);
-        CREATE INDEX IF NOT EXISTS reports_created ON reports(created_at);
-        -- eigener Fortschritt: beim Umstieg auf Schema 2 werden die noch im Spielstand vorhandenen Berichte nachgetragen
-        CREATE TABLE IF NOT EXISTS reports_progress (
-          match_id TEXT PRIMARY KEY,
-          last_event_id INTEGER NOT NULL
-        );
-      `);
-    }
-    if (version < SCHEMA_VERSION) db.exec(`PRAGMA user_version = ${SCHEMA_VERSION};`);
+/** Schema-Migrationen: Eintrag `i` hebt die Datenbank von Version `i` auf `i + 1`. */
+const MIGRATIONS = [
+  `
+  CREATE TABLE IF NOT EXISTS hostility (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    match_id TEXT NOT NULL,
+    event_id INTEGER NOT NULL,
+    created_at INTEGER NOT NULL,
+    tick INTEGER NOT NULL,
+    kind TEXT NOT NULL,
+    actor_id TEXT NOT NULL,
+    actor_name TEXT NOT NULL,
+    target_id TEXT NOT NULL,
+    target_name TEXT NOT NULL,
+    success INTEGER NOT NULL,
+    details TEXT NOT NULL,
+    UNIQUE (match_id, event_id)
+  );
+  CREATE INDEX IF NOT EXISTS hostility_target ON hostility(match_id, target_id, id);
+  CREATE INDEX IF NOT EXISTS hostility_actor ON hostility(match_id, actor_id, id);
+  CREATE INDEX IF NOT EXISTS hostility_created ON hostility(created_at);
+  -- zuletzt erfasste Ereignis-ID je Partie; bleibt, auch wenn alte Einträge gelöscht werden
+  CREATE TABLE IF NOT EXISTS hostility_progress (
+    match_id TEXT PRIMARY KEY,
+    last_event_id INTEGER NOT NULL
+  );
+  `,
+  `
+  -- Berichtsarchiv der Spieler (Phase 66): das Ereignis als JSON, wie es der Empfänger sieht
+  CREATE TABLE IF NOT EXISTS reports (
+    match_id TEXT NOT NULL,
+    event_id INTEGER NOT NULL,
+    empire_id TEXT NOT NULL,
+    -- Gegner aus Sicht des Empfängers (getReportOpponent), NULL wenn unbekannt; für den Verlauf je Ziel
+    opponent_id TEXT,
+    created_at INTEGER NOT NULL,
+    tick INTEGER NOT NULL,
+    type TEXT NOT NULL,
+    event TEXT NOT NULL,
+    PRIMARY KEY (match_id, event_id)
+  );
+  CREATE INDEX IF NOT EXISTS reports_empire ON reports(match_id, empire_id, event_id);
+  CREATE INDEX IF NOT EXISTS reports_opponent ON reports(match_id, empire_id, opponent_id, event_id);
+  CREATE INDEX IF NOT EXISTS reports_created ON reports(created_at);
+  -- eigener Fortschritt: beim Umstieg auf Schema 2 werden die noch im Spielstand vorhandenen Berichte nachgetragen
+  CREATE TABLE IF NOT EXISTS reports_progress (
+    match_id TEXT PRIMARY KEY,
+    last_event_id INTEGER NOT NULL
+  );
+  `,
+];
+
+export class HostilityStore extends SqliteStore {
+  private constructor(db: DatabaseSync) {
+    super(db, 'Protokolldatenbank', MIGRATIONS);
   }
 
   /** Öffnet (oder erzeugt) die Datenbank; `:memory:` für Tests. */
   static open(file: string): HostilityStore {
-    if (file !== ':memory:') mkdirSync(dirname(file), { recursive: true });
-    const db = new DatabaseSync(file);
-    if (file !== ':memory:') db.exec('PRAGMA journal_mode = WAL;');
-    return new HostilityStore(db);
-  }
-
-  close(): void {
-    this.db.close();
+    return new HostilityStore(openDatabase(file));
   }
 
   /** Zuletzt erfasste Ereignis-ID der Partie (0 = noch nichts erfasst). */
@@ -229,15 +217,10 @@ export class HostilityStore {
       return 0;
     }
     const insert = this.db.prepare('INSERT OR IGNORE INTO reports (match_id, event_id, empire_id, opponent_id, created_at, tick, type, event) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
-    this.db.exec('BEGIN');
-    try {
+    this.transaction(() => {
       for (const e of events) insert.run(matchId, e.id, e.empireId, getReportOpponent(e), now, e.tick, e.type, JSON.stringify(toViewEvent(e)));
       this.setLastReportEventId(matchId, Math.max(last, after));
-      this.db.exec('COMMIT');
-    } catch (error) {
-      this.db.exec('ROLLBACK');
-      throw error;
-    }
+    });
     return events.length;
   }
 
@@ -307,17 +290,12 @@ export class HostilityStore {
       `INSERT OR IGNORE INTO hostility (match_id, event_id, created_at, tick, kind, actor_id, actor_name, target_id, target_name, success, details)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     );
-    this.db.exec('BEGIN');
-    try {
+    this.transaction(() => {
       for (const a of actions) {
         insert.run(matchId, a.eventId, now, a.tick, a.kind, a.actorId, a.actorName, a.targetId, a.targetName, a.success ? 1 : 0, detailsOf(a));
       }
       this.setLastEventId(matchId, actions[actions.length - 1]!.eventId);
-      this.db.exec('COMMIT');
-    } catch (error) {
-      this.db.exec('ROLLBACK');
-      throw error;
-    }
+    });
     return actions.length;
   }
 

@@ -4,15 +4,12 @@
  * Blockierungen je Imperium und Meldungen an die Spielleitung.
  * Bis Phase 34 stand der Chat in game.json; dieses Feld wird beim Laden ignoriert (nicht übernommen).
  */
-import { mkdirSync } from 'node:fs';
-import { dirname } from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
+import type { DatabaseSync } from 'node:sqlite';
 import { CHAT_GENERAL, dmPartner, roomChannel, type ChatMessage, type ChatReport, type ChatRoomInfo, type EmpireId } from '@quadrant-reign/game-core';
+import { openDatabase, SqliteStore } from './sqlite';
 
 /** Standard für die Zahl der Nachrichten je Kanal, die ein Spieler beim Beitritt bekommt (Serverkonfiguration CHAT_HISTORY). */
 export const DEFAULT_CHAT_HISTORY = 100;
-
-const SCHEMA_VERSION = 2;
 
 interface MessageRow {
   id: number;
@@ -63,95 +60,72 @@ function toReport(r: ReportRow): ChatReport {
 
 export type JoinRoomResult = 'joined' | 'already' | 'not_found';
 
-export class ChatStore {
-  private constructor(private readonly db: DatabaseSync) {
-    const version = (db.prepare('PRAGMA user_version').get() as { user_version: number }).user_version;
-    if (version > SCHEMA_VERSION) throw new Error(`Chat-Datenbank ist neuer als dieser Server (Version ${version})`);
-    if (version < 1) {
-      db.exec(`
-        CREATE TABLE IF NOT EXISTS chat (
-          id INTEGER PRIMARY KEY AUTOINCREMENT,
-          match_id TEXT NOT NULL,
-          empire_id TEXT NOT NULL,
-          name TEXT NOT NULL,
-          text TEXT NOT NULL,
-          sent_at INTEGER NOT NULL
-        );
-        CREATE INDEX IF NOT EXISTS chat_match ON chat(match_id, id);
-        CREATE INDEX IF NOT EXISTS chat_empire ON chat(match_id, empire_id);
-        CREATE INDEX IF NOT EXISTS chat_sent ON chat(sent_at);
-      `);
-    }
-    if (version < 2) {
-      // Phase 36: Kanäle, Räume, Blockierungen, Meldungen; bisherige Nachrichten gehören zum allgemeinen Chat
-      db.exec(`
-        BEGIN;
-        ALTER TABLE chat ADD COLUMN channel TEXT NOT NULL DEFAULT '${CHAT_GENERAL}';
-        CREATE INDEX IF NOT EXISTS chat_channel ON chat(match_id, channel, id);
-        CREATE TABLE IF NOT EXISTS chat_rooms (
-          match_id TEXT NOT NULL,
-          room_key TEXT NOT NULL,
-          name TEXT NOT NULL,
-          created_by TEXT NOT NULL,
-          created_at INTEGER NOT NULL,
-          PRIMARY KEY (match_id, room_key)
-        );
-        CREATE TABLE IF NOT EXISTS chat_members (
-          match_id TEXT NOT NULL,
-          room_key TEXT NOT NULL,
-          empire_id TEXT NOT NULL,
-          joined_at INTEGER NOT NULL,
-          PRIMARY KEY (match_id, room_key, empire_id)
-        );
-        CREATE INDEX IF NOT EXISTS chat_members_empire ON chat_members(match_id, empire_id);
-        CREATE TABLE IF NOT EXISTS chat_blocks (
-          match_id TEXT NOT NULL,
-          blocker_id TEXT NOT NULL,
-          blocked_id TEXT NOT NULL,
-          created_at INTEGER NOT NULL,
-          PRIMARY KEY (match_id, blocker_id, blocked_id)
-        );
-        CREATE TABLE IF NOT EXISTS chat_reports (
-          id INTEGER PRIMARY KEY AUTOINCREMENT,
-          match_id TEXT NOT NULL,
-          created_at INTEGER NOT NULL,
-          reporter_id TEXT NOT NULL,
-          reporter_name TEXT,
-          reported_id TEXT NOT NULL,
-          reported_name TEXT NOT NULL,
-          reason TEXT NOT NULL,
-          context TEXT NOT NULL,
-          handled_at INTEGER
-        );
-        CREATE INDEX IF NOT EXISTS chat_reports_match ON chat_reports(match_id, id);
-        PRAGMA user_version = ${SCHEMA_VERSION};
-        COMMIT;
-      `);
-    }
+/** Schema-Migrationen: Eintrag `i` hebt die Datenbank von Version `i` auf `i + 1`. */
+const MIGRATIONS = [
+  `
+  CREATE TABLE IF NOT EXISTS chat (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    match_id TEXT NOT NULL,
+    empire_id TEXT NOT NULL,
+    name TEXT NOT NULL,
+    text TEXT NOT NULL,
+    sent_at INTEGER NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS chat_match ON chat(match_id, id);
+  CREATE INDEX IF NOT EXISTS chat_empire ON chat(match_id, empire_id);
+  CREATE INDEX IF NOT EXISTS chat_sent ON chat(sent_at);
+  `,
+  // Phase 36: Kanäle, Räume, Blockierungen, Meldungen; bisherige Nachrichten gehören zum allgemeinen Chat
+  `
+  ALTER TABLE chat ADD COLUMN channel TEXT NOT NULL DEFAULT '${CHAT_GENERAL}';
+  CREATE INDEX IF NOT EXISTS chat_channel ON chat(match_id, channel, id);
+  CREATE TABLE IF NOT EXISTS chat_rooms (
+    match_id TEXT NOT NULL,
+    room_key TEXT NOT NULL,
+    name TEXT NOT NULL,
+    created_by TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY (match_id, room_key)
+  );
+  CREATE TABLE IF NOT EXISTS chat_members (
+    match_id TEXT NOT NULL,
+    room_key TEXT NOT NULL,
+    empire_id TEXT NOT NULL,
+    joined_at INTEGER NOT NULL,
+    PRIMARY KEY (match_id, room_key, empire_id)
+  );
+  CREATE INDEX IF NOT EXISTS chat_members_empire ON chat_members(match_id, empire_id);
+  CREATE TABLE IF NOT EXISTS chat_blocks (
+    match_id TEXT NOT NULL,
+    blocker_id TEXT NOT NULL,
+    blocked_id TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY (match_id, blocker_id, blocked_id)
+  );
+  CREATE TABLE IF NOT EXISTS chat_reports (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    match_id TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    reporter_id TEXT NOT NULL,
+    reporter_name TEXT,
+    reported_id TEXT NOT NULL,
+    reported_name TEXT NOT NULL,
+    reason TEXT NOT NULL,
+    context TEXT NOT NULL,
+    handled_at INTEGER
+  );
+  CREATE INDEX IF NOT EXISTS chat_reports_match ON chat_reports(match_id, id);
+  `,
+];
+
+export class ChatStore extends SqliteStore {
+  private constructor(db: DatabaseSync) {
+    super(db, 'Chat-Datenbank', MIGRATIONS);
   }
 
   /** Öffnet (oder erzeugt) die Datenbank; `:memory:` für Tests. */
   static open(file: string): ChatStore {
-    if (file !== ':memory:') mkdirSync(dirname(file), { recursive: true });
-    const db = new DatabaseSync(file);
-    if (file !== ':memory:') db.exec('PRAGMA journal_mode = WAL;');
-    return new ChatStore(db);
-  }
-
-  close(): void {
-    this.db.close();
-  }
-
-  private transaction<T>(work: () => T): T {
-    this.db.exec('BEGIN');
-    try {
-      const result = work();
-      this.db.exec('COMMIT');
-      return result;
-    } catch (error) {
-      this.db.exec('ROLLBACK');
-      throw error;
-    }
+    return new ChatStore(openDatabase(file));
   }
 
   // --- Nachrichten -----------------------------------------------------------

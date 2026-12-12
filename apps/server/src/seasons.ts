@@ -3,9 +3,8 @@
  * archivierte Partien, deren Chat und Protokoll nicht mehr nach Ablauf der Frist gelöscht werden.
  * Der volle Spielstand liegt nur als rohe JSON-Datei neben der Datenbank (siehe seasonCli.ts).
  */
-import { mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
+import type { DatabaseSync } from 'node:sqlite';
 import {
   getEmpireScoreParts,
   getEmpireSamples,
@@ -20,9 +19,7 @@ import {
   type SeasonRaceSummary,
 } from '@quadrant-reign/game-core';
 import type { RoomSnapshot } from './room';
-
-/** 1 = Phase 69, 2 = Phase 71 (Wappen in standings) */
-const SCHEMA_VERSION = 3;
+import { openDatabase, SqliteStore } from './sqlite';
 
 export interface SeasonInfo {
   matchId: string;
@@ -212,76 +209,67 @@ function readEmblem(json: unknown): Emblem | null {
   }
 }
 
-export class SeasonStore {
-  private constructor(private readonly db: DatabaseSync) {
-    const version = (db.prepare('PRAGMA user_version').get() as { user_version: number }).user_version;
-    if (version > SCHEMA_VERSION) throw new Error(`Season-Datenbank ist neuer als dieser Server (Version ${version})`);
-    if (version < 1) {
-      db.exec(`
-        CREATE TABLE IF NOT EXISTS seasons (
-          match_id TEXT PRIMARY KEY,
-          tick INTEGER NOT NULL,
-          ended_at INTEGER,
-          archived_at INTEGER NOT NULL,
-          tick_seconds INTEGER,
-          version TEXT NOT NULL,
-          empires INTEGER NOT NULL,
-          humans INTEGER NOT NULL,
-          raw_file TEXT
-        );
-        CREATE TABLE IF NOT EXISTS standings (
-          match_id TEXT NOT NULL,
-          empire_id TEXT NOT NULL,
-          rank INTEGER NOT NULL,
-          points INTEGER NOT NULL,
-          name TEXT NOT NULL,
-          race TEXT NOT NULL,
-          is_ai INTEGER NOT NULL,
-          account_id INTEGER,
-          quadrants INTEGER NOT NULL,
-          quadrant_points INTEGER NOT NULL,
-          building_points INTEGER NOT NULL,
-          ship_points INTEGER NOT NULL,
-          research_levels INTEGER NOT NULL,
-          research TEXT NOT NULL,
-          stats TEXT NOT NULL,
-          PRIMARY KEY (match_id, empire_id)
-        );
-        CREATE INDEX IF NOT EXISTS standings_account ON standings(account_id);
-        CREATE TABLE IF NOT EXISTS samples (
-          match_id TEXT NOT NULL,
-          tick INTEGER NOT NULL,
-          empire_id TEXT NOT NULL,
-          points INTEGER NOT NULL,
-          rank INTEGER NOT NULL,
-          quadrants INTEGER NOT NULL,
-          credits INTEGER NOT NULL,
-          titanium INTEGER NOT NULL,
-          PRIMARY KEY (match_id, empire_id, tick)
-        );
-        PRAGMA user_version = 1;
-      `);
-    }
-    if (version < 2) {
-      db.exec(`
-        ALTER TABLE standings ADD COLUMN emblem TEXT;
-        PRAGMA user_version = 2;
-      `);
-    }
-    if (version < 3) {
-      // Phase 85: Forschung zählt zu den Punkten; ältere Ranglisten hatten keine Forschungspunkte
-      db.exec(`
-        ALTER TABLE standings ADD COLUMN research_points INTEGER NOT NULL DEFAULT 0;
-        PRAGMA user_version = 3;
-      `);
-    }
+/** Schema-Migrationen: Eintrag `i` hebt die Datenbank von Version `i` auf `i + 1` (1 = Phase 69, 2 = Phase 71 Wappen in standings, 3 = Phase 85). */
+const MIGRATIONS = [
+  `
+  CREATE TABLE IF NOT EXISTS seasons (
+    match_id TEXT PRIMARY KEY,
+    tick INTEGER NOT NULL,
+    ended_at INTEGER,
+    archived_at INTEGER NOT NULL,
+    tick_seconds INTEGER,
+    version TEXT NOT NULL,
+    empires INTEGER NOT NULL,
+    humans INTEGER NOT NULL,
+    raw_file TEXT
+  );
+  CREATE TABLE IF NOT EXISTS standings (
+    match_id TEXT NOT NULL,
+    empire_id TEXT NOT NULL,
+    rank INTEGER NOT NULL,
+    points INTEGER NOT NULL,
+    name TEXT NOT NULL,
+    race TEXT NOT NULL,
+    is_ai INTEGER NOT NULL,
+    account_id INTEGER,
+    quadrants INTEGER NOT NULL,
+    quadrant_points INTEGER NOT NULL,
+    building_points INTEGER NOT NULL,
+    ship_points INTEGER NOT NULL,
+    research_levels INTEGER NOT NULL,
+    research TEXT NOT NULL,
+    stats TEXT NOT NULL,
+    PRIMARY KEY (match_id, empire_id)
+  );
+  CREATE INDEX IF NOT EXISTS standings_account ON standings(account_id);
+  CREATE TABLE IF NOT EXISTS samples (
+    match_id TEXT NOT NULL,
+    tick INTEGER NOT NULL,
+    empire_id TEXT NOT NULL,
+    points INTEGER NOT NULL,
+    rank INTEGER NOT NULL,
+    quadrants INTEGER NOT NULL,
+    credits INTEGER NOT NULL,
+    titanium INTEGER NOT NULL,
+    PRIMARY KEY (match_id, empire_id, tick)
+  );
+  `,
+  `
+  ALTER TABLE standings ADD COLUMN emblem TEXT;
+  `,
+  // Phase 85: Forschung zählt zu den Punkten; ältere Ranglisten hatten keine Forschungspunkte
+  `
+  ALTER TABLE standings ADD COLUMN research_points INTEGER NOT NULL DEFAULT 0;
+  `,
+];
+
+export class SeasonStore extends SqliteStore {
+  private constructor(db: DatabaseSync) {
+    super(db, 'Season-Datenbank', MIGRATIONS);
   }
 
   static open(file: string): SeasonStore {
-    if (file !== ':memory:') mkdirSync(dirname(file), { recursive: true });
-    const db = new DatabaseSync(file);
-    if (file !== ':memory:') db.exec('PRAGMA journal_mode = WAL');
-    return new SeasonStore(db);
+    return new SeasonStore(openDatabase(file));
   }
 
   /** Messpunkte eines Ticks; ein schon vorhandener Messpunkt bleibt unverändert. Gibt die Zahl neuer Zeilen zurück. */
@@ -407,20 +395,5 @@ export class SeasonStore {
       result.set(id, thinSamples(rows, maxPoints));
     }
     return result;
-  }
-
-  close(): void {
-    this.db.close();
-  }
-
-  private transaction(run: () => void): void {
-    this.db.exec('BEGIN');
-    try {
-      run();
-      this.db.exec('COMMIT');
-    } catch (error) {
-      this.db.exec('ROLLBACK');
-      throw error;
-    }
   }
 }
