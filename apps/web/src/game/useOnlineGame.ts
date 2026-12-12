@@ -333,6 +333,10 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
   const querySeasons = useCallback(() => sendRequest((requestId) => ({ type: 'ADMIN_SEASONS_QUERY', requestId })), [sendRequest]);
   const querySeason = useCallback((matchId: string) => sendRequest((requestId) => ({ type: 'ADMIN_SEASON_QUERY', requestId, matchId })), [sendRequest]);
   const archiveSeason = useCallback(() => sendRequest((requestId) => ({ type: 'ADMIN_SEASON_ARCHIVE', requestId })), [sendRequest]);
+  const scheduleSeasonEnd = useCallback(
+    (endsAt: number | null) => sendRequest((requestId) => ({ type: 'ADMIN_SEASON_SCHEDULE', requestId, endsAt })),
+    [sendRequest],
+  );
 
   // Beim Laden der Seite automatisch fortsetzen, wenn die letzte Online-Partie aktiv war;
   // beim Abbau die Verbindung schließen. (StrictMode baut im Dev-Modus einmal ab und wieder auf –
@@ -442,6 +446,7 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
               queryOverview: querySeasons,
               queryDetail: querySeason,
               archive: archiveSeason,
+              scheduleEnd: scheduleSeasonEnd,
             },
             chatReports: { entries: adminChatReports, open: adminChatReportsOpen, markDone: markChatReportDone },
           }
@@ -468,6 +473,7 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
       querySeasons,
       querySeason,
       archiveSeason,
+      scheduleSeasonEnd,
     ],
   );
 
@@ -512,6 +518,7 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
               adminEmpires: state.adminEmpires,
               account,
               reports,
+              season: state.season,
             },
           }
         : null,

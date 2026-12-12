@@ -16,6 +16,13 @@ export const news: Messages['news'] = {
   },
   kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
   entries: {
+    '0.85.0': {
+      title: 'Seasons with an announced end',
+      items: [
+        added('The game masters can now announce the end of a season. In the game, a notice above every tab then shows when the season ends and how much time is left; the start page shows the planned end too.'),
+        added('At the announced time the season ends: there are no more ticks, and the ranking at that moment is the final result. You can still log in and look at the ranking, reports and chat until the next season starts.'),
+      ],
+    },
     '0.84.1': {
       title: 'Siege status on the name too',
       items: [

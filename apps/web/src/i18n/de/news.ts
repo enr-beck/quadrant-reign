@@ -15,6 +15,13 @@ export const news = {
   },
   kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
   entries: {
+    '0.85.0': {
+      title: 'Seasons mit angekündigtem Ende',
+      items: [
+        added('Die Spielleitung kann jetzt das Ende einer Season ankündigen. Im Spiel steht dann über jedem Reiter, wann die Season endet und wie lange es noch dauert; die Startseite zeigt das geplante Ende ebenfalls.'),
+        added('Zum angekündigten Zeitpunkt endet die Season: Es gibt keine Ticks mehr, und die Rangliste zu diesem Zeitpunkt ist der Endstand. Du kannst dich weiter anmelden und Rangliste, Berichte und Chat ansehen, bis die nächste Season startet.'),
+      ],
+    },
     '0.84.1': {
       title: 'Angriffs-Status auch am Namen',
       items: [

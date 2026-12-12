@@ -602,6 +602,14 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await expect(page.locator('table.season-list tbody tr').first()).toBeVisible();
       await expectMobileLayout(page, width, 'Admin-Seasons');
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-38-admin-seasons.png`, fullPage: true });
+      // Phase 90: Ende ankündigen; Hinweis und Formular passen, danach wieder aufheben
+      await page.getByLabel('Ende (deine Ortszeit)').fill(`${new Date().getFullYear() + 1}-01-01T12:00`);
+      await page.getByRole('button', { name: 'Ende ankündigen' }).tap();
+      await expect(page.getByTestId('season-end-notice')).toBeVisible();
+      await expectMobileLayout(page, width, 'Admin-Season-Ende');
+      await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-38b-season-end.png`, fullPage: true });
+      await page.getByRole('button', { name: 'Ende aufheben' }).tap();
+      await expect(page.getByTestId('season-end-notice')).toHaveCount(0);
       await page.getByRole('link', { name: 'Rangliste und Verlauf' }).tap();
       await expect(page.locator('table.season-standings')).toBeVisible();
       await expect(page.locator('.season-chart svg')).toBeVisible();

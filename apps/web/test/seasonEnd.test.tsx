@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createInitialState, getPlayerView, type PlayerView } from '@quadrant-reign/game-core';
+import { remainingText, SeasonEndNotice } from '../src/components/SeasonEndNotice';
+import { INITIAL_ONLINE_STATE, onlineReducer } from '../src/game/online';
+import { de } from '../src/i18n/de';
+import { toLocalInput } from '../src/views/AdminSeasons';
+
+const HOUR = 3_600_000;
+
+describe('Season-Ende im Client (Phase 90)', () => {
+  it('Restzeit in der größten sinnvollen Einheit', () => {
+    const t = de.seasonEnd;
+    expect(remainingText(t, 3 * 24 * HOUR + 5)).toBe('in 3 Tagen');
+    expect(remainingText(t, 47 * HOUR)).toBe('in 47 Stunden');
+    expect(remainingText(t, 2 * HOUR)).toBe('in 2 Stunden');
+    expect(remainingText(t, 90 * 60_000)).toBe('in 90 Minuten');
+    expect(remainingText(t, 10_000)).toBe('in 1 Minute');
+    expect(remainingText(t, 0)).toBe('in Kürze');
+  });
+
+  it('Hinweis nur mit angekündigtem oder erreichtem Ende', () => {
+    expect(renderToStaticMarkup(<SeasonEndNotice season={{ endsAt: null, endedAt: null }} rankingOpen={false} />)).toBe('');
+    const announced = renderToStaticMarkup(<SeasonEndNotice season={{ endsAt: Date.now() + 5 * 24 * HOUR - 60_000, endedAt: null }} rankingOpen={false} />);
+    expect(announced).toContain('Die Season endet am');
+    expect(announced).toContain('in 4 Tagen');
+    expect(announced).toContain('href="#ranking"');
+    const ended = renderToStaticMarkup(<SeasonEndNotice season={{ endsAt: 1, endedAt: 2 }} rankingOpen />);
+    expect(ended).toContain('zu Ende gegangen');
+    expect(ended).toContain('season-end-notice ended');
+    expect(ended).not.toContain('href="#ranking"');
+  });
+
+  it('WELCOME und SEASON_UPDATE setzen den Stand der Season', () => {
+    const view: PlayerView = getPlayerView(createInitialState({ seed: 1, players: [{ name: 'Ich', race: 'terran', isAI: false }] }), 'empire-01');
+    expect(INITIAL_ONLINE_STATE.season).toEqual({ endsAt: null, endedAt: null });
+    const joined = onlineReducer(INITIAL_ONLINE_STATE, {
+      type: 'message',
+      receivedAt: 0,
+      message: { type: 'WELCOME', playerId: 'empire-01', username: 'Cap', view, tickIntervalMs: 30_000, msUntilNextTick: 1, admin: false, adminEmpires: [], season: { endsAt: 50, endedAt: null } },
+    });
+    expect(joined.season).toEqual({ endsAt: 50, endedAt: null });
+    const ended = onlineReducer(joined, { type: 'message', receivedAt: 1, message: { type: 'SEASON_UPDATE', season: { endsAt: 50, endedAt: 51 } } });
+    expect(ended.season).toEqual({ endsAt: 50, endedAt: 51 });
+  });
+
+  it('Wert für das Datumsfeld in Ortszeit', () => {
+    const at = new Date(2027, 2, 1, 18, 5).getTime();
+    expect(toLocalInput(at)).toBe('2027-03-01T18:05');
+    expect(new Date(toLocalInput(at)).getTime()).toBe(at);
+  });
+});

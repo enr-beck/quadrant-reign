@@ -33,6 +33,7 @@ export const newGame: Messages['newGame'] = {
     started: 'Started',
     plannedEnd: 'Planned end',
     noPlannedEnd: 'open',
+    endedOn: (at: string) => `ended on ${at}`,
     ended: 'Ended',
     past: 'Finished seasons',
     unknown: 'unknown',

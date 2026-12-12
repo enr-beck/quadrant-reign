@@ -9,7 +9,7 @@ import { isArchivedReportType, isHostileKind, type ArchivedReportType } from './
 import type { AdminAction, AdminEmpireChanges, AdminLogEntry, AdminView, Emblem, Empire, EmpireId, GameEvent, HostileFilter, HostileLogEntry, PlayerAction, PlayerView, QueuedOrder, RaceId, ShipCounts, ValidationResult } from './types';
 
 /** Wird bei inkompatiblen Änderungen am Protokoll oder an der PlayerView erhöht. */
-export const PROTOCOL_VERSION = 40;
+export const PROTOCOL_VERSION = 41;
 
 /** Höchstens so viele Einträge liefert eine Abfrage des Protokolls der Angriffe und Spionage (auch der Standard). */
 export const HOSTILE_QUERY_MAX_LIMIT = 100;
@@ -145,7 +145,7 @@ export interface PublicSeason {
   startedAt: number | null;
   /** Ende der Season; null, solange sie läuft (bzw. bei einem archivierten Zwischenstand) */
   endedAt: number | null;
-  /** geplantes Ende aus der Serverkonfiguration SEASON_END_AT; nur bei der laufenden Season, sonst null */
+  /** angekündigtes Ende (Admin-Ansicht, Phase 90); nur bei der laufenden, noch nicht beendeten Season, sonst null */
   plannedEndAt: number | null;
   /** Tick der laufenden Partie bzw. beim Abschluss */
   tick: number;
@@ -155,6 +155,15 @@ export interface PublicSeason {
   humans: number;
   /** alle Imperien einschließlich KI */
   empires: number;
+}
+
+/**
+ * Angekündigtes Ende der laufenden Season (Phase 90), ms seit 1970. `endsAt`: geplantes Ende, null ohne Termin;
+ * `endedAt`: tatsächliches Ende, null, solange sie läuft. Nach dem Ende ist die Welt eingefroren (keine Ticks, keine Aktionen).
+ */
+export interface SeasonSchedule {
+  endsAt: number | null;
+  endedAt: number | null;
 }
 
 /** Platz eines Imperiums in der Rangliste einer Season. */
@@ -377,6 +386,11 @@ export type ClientMessage =
   /** Admin: Zwischenstand der laufenden Partie archivieren (wie `npm run season -- archive`). Antwort ADMIN_SEASON_ARCHIVED. */
   | { type: 'ADMIN_SEASON_ARCHIVE'; requestId: number }
   /**
+   * Admin: Ende der laufenden Season festlegen (ms seit 1970) oder mit null aufheben (Phase 90). Zum Termin hält der
+   * Server die Ticks an und archiviert die Season als beendet. Antwort ADMIN_RESULT; danach SEASON_UPDATE an alle.
+   */
+  | { type: 'ADMIN_SEASON_SCHEDULE'; requestId: number; endsAt: number | null }
+  /**
    * Ältere eigene Kampf- und Spionageberichte aus dem Archiv des Servers (Phase 66), neueste zuerst: nur Berichte mit
    * kleinerer Ereignis-ID als `beforeEventId`, `limit` höchstens REPORT_QUERY_MAX_LIMIT. Antwort REPORTS_PAGE.
    * Optional nur Berichte über einen Gegner (`opponentId`, siehe getReportOpponent) bzw. einer Art (`reportType`, Phase 67).
@@ -450,7 +464,9 @@ export type ProtocolErrorCode =
   /** Grund einer Meldung leer oder zu lang */
   | 'INVALID_REPORT'
   /** zu viele Meldungen in der letzten Stunde */
-  | 'REPORT_RATE_LIMITED';
+  | 'REPORT_RATE_LIMITED'
+  /** die Season ist beendet: keine neuen Imperien mehr (Phase 90) */
+  | 'SEASON_ENDED';
 
 export type ChatRoomOp = 'create' | 'join' | 'leave';
 
@@ -470,6 +486,8 @@ export type ServerMessage =
       admin: boolean;
       /** Imperien, deren Konto Admin ist (Etikett „Admin“ am Namen, Phase 86) */
       adminEmpires: EmpireId[];
+      /** angekündigtes bzw. erreichtes Ende der Season (Phase 90) */
+      season: SeasonSchedule;
     }
   /**
    * Anmeldung erfolgreich. `session` ist das Geheimnis für spätere Anmeldungen (ersetzt das Passwort);
@@ -477,6 +495,8 @@ export type ServerMessage =
    */
   | { type: 'AUTH_OK'; username: string; session: string; empireId: EmpireId | null; empireName: string | null }
   | { type: 'TICK_UPDATE'; view: PlayerView; msUntilNextTick: number; adminEmpires: EmpireId[] }
+  /** an alle: das Ende der Season wurde angekündigt, geändert, aufgehoben oder ist erreicht (Phase 90) */
+  | { type: 'SEASON_UPDATE'; season: SeasonSchedule }
   | { type: 'STATE_UPDATE'; view: PlayerView; adminEmpires: EmpireId[] }
   | { type: 'ACTION_RESULT'; requestId: number; result: ValidationResult }
   | { type: 'ERROR'; code: ProtocolErrorCode }
@@ -827,6 +847,10 @@ export function parseClientMessage(value: unknown): ClientMessage | null {
         : null;
     case 'ADMIN_SEASON_ARCHIVE':
       return isFiniteNumber(value.requestId) ? { type: 'ADMIN_SEASON_ARCHIVE', requestId: value.requestId } : null;
+    case 'ADMIN_SEASON_SCHEDULE':
+      return isFiniteNumber(value.requestId) && (value.endsAt === null || isPositiveInt(value.endsAt))
+        ? { type: 'ADMIN_SEASON_SCHEDULE', requestId: value.requestId, endsAt: value.endsAt }
+        : null;
     case 'ADMIN_HOSTILE_QUERY': {
       const filter = parseHostileFilter(value.filter);
       if (!isFiniteNumber(value.requestId) || !filter) return null;
@@ -870,6 +894,33 @@ export function parseClientMessage(value: unknown): ClientMessage | null {
 /** Liest eine Server-Nachricht (Client-Seite); prüft nur den Typ, der Server gilt als vertrauenswürdig. */
 export function parseServerMessage(value: unknown): ServerMessage | null {
   if (!isRecord(value) || !isString(value.type)) return null;
-  const known = ['AUTH_OK', 'WELCOME', 'TICK_UPDATE', 'STATE_UPDATE', 'ACTION_RESULT', 'ERROR', 'CHAT_HISTORY', 'CHAT_MESSAGE', 'CHAT_STATE', 'CHAT_RESULT', 'ADMIN_CHAT_REPORTS', 'ADMIN_STATE', 'ADMIN_RESULT', 'ACCOUNT_RESULT', 'FEEDBACK_RESULT', 'ADMIN_FEEDBACK', 'ADMIN_HOSTILE_LOG', 'ADMIN_EMPIRE_DETAIL', 'REPORTS_PAGE', 'ADMIN_SEASONS', 'ADMIN_SEASON', 'ADMIN_SEASON_ARCHIVED', 'SEASONS_INFO'];
-  return known.includes(value.type) ? (value as unknown as ServerMessage) : null;
+  return Object.prototype.hasOwnProperty.call(SERVER_MESSAGE_TYPES, value.type) ? (value as unknown as ServerMessage) : null;
 }
+
+/** Alle Nachrichtentypen des Servers; der Record erzwingt per Typecheck, dass ein neuer Typ hier ergänzt wird (Phase 90). */
+const SERVER_MESSAGE_TYPES: Record<ServerMessage['type'], true> = {
+  AUTH_OK: true,
+  WELCOME: true,
+  TICK_UPDATE: true,
+  SEASON_UPDATE: true,
+  STATE_UPDATE: true,
+  ACTION_RESULT: true,
+  ERROR: true,
+  CHAT_HISTORY: true,
+  CHAT_MESSAGE: true,
+  CHAT_STATE: true,
+  CHAT_RESULT: true,
+  ADMIN_CHAT_REPORTS: true,
+  ADMIN_STATE: true,
+  ADMIN_RESULT: true,
+  ACCOUNT_RESULT: true,
+  FEEDBACK_RESULT: true,
+  ADMIN_FEEDBACK: true,
+  ADMIN_HOSTILE_LOG: true,
+  ADMIN_EMPIRE_DETAIL: true,
+  REPORTS_PAGE: true,
+  ADMIN_SEASONS: true,
+  ADMIN_SEASON: true,
+  ADMIN_SEASON_ARCHIVED: true,
+  SEASONS_INFO: true,
+};

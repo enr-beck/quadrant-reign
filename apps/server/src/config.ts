@@ -58,7 +58,7 @@ export interface ServerConfig {
   backupKeep: number;
   /** /health meldet „stalled“, wenn so viele Tick-Intervalle ohne erfolgreichen Tick vergangen sind */
   healthStallTicks: number;
-  /** geplantes Ende der laufenden Season (ms seit 1970) für die Übersicht auf der Startseite; null = keins. Nur Anzeige (Phase 88). */
+  /** Vorgabe für das Season-Ende (ms seit 1970), wenn die Partie noch keins hat und es in der Zukunft liegt; null = keine (Phase 88/90) */
   seasonEndAt: number | null;
   /** Speichern, das länger dauert, wird als Warnung geloggt */
   saveWarnMs: number;

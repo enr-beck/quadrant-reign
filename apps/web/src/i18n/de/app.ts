@@ -47,6 +47,7 @@ export const online = {
   INVALID_REPORT: 'Bitte gib einen Grund an (höchstens 300 Zeichen)',
   REPORT_RATE_LIMITED: 'Du hast gerade viele Meldungen geschickt – bitte später erneut versuchen',
   ACCOUNT_DELETED: 'Das Konto wurde gelöscht. Dein Imperium spielt jetzt die KI weiter.',
+  SEASON_ENDED: 'Diese Season ist beendet. Bis zur nächsten Season ist die Welt eingefroren.',
 } satisfies Record<OnlineError | 'NOT_CONNECTED', string>;
 
 export const away = {
@@ -266,6 +267,18 @@ export const status = {
   online: '● online',
   reconnecting: '○ Verbindung wird wiederhergestellt …',
   dismiss: 'Hinweis schließen',
+  seasonEnded: 'Season beendet',
+};
+
+/** Hinweis auf das angekündigte bzw. erreichte Ende der Season (Phase 90). */
+export const seasonEnd = {
+  announced: (at: N, remaining: N) => `Die Season endet am ${at} (${remaining}). Dann zählt der Stand der Rangliste.`,
+  ended: (at: N) => `Die Season ist am ${at} zu Ende gegangen. Die Welt ist eingefroren; Rangliste, Berichte und Chat bleiben bis zur nächsten Season sichtbar.`,
+  rankingLink: 'Zur Rangliste',
+  inDays: (n: number) => (n === 1 ? 'in 1 Tag' : `in ${n} Tagen`),
+  inHours: (n: number) => (n === 1 ? 'in 1 Stunde' : `in ${n} Stunden`),
+  inMinutes: (n: number) => (n === 1 ? 'in 1 Minute' : `in ${n} Minuten`),
+  soon: 'in Kürze',
 };
 
 export const emblem = {

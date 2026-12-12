@@ -1,9 +1,10 @@
 import { useEffect, useId, useState } from 'react';
-import type { SeasonRaceSummary, SeasonSeries, SeasonStanding, SeasonSummary } from '@quadrant-reign/game-core';
+import type { SeasonRaceSummary, SeasonSchedule, SeasonSeries, SeasonStanding, SeasonSummary } from '@quadrant-reign/game-core';
 import { Emblem } from '../components/Emblem';
 import { LineChart } from '../components/LineChart';
 import { Panel } from '../components/ui';
 import type { AdminApi } from '../game/useGame';
+import { codeText } from '../game/text';
 import { useRequest } from '../game/useRequest';
 import type { Messages } from '../i18n/de';
 import { useI18n } from '../i18n/I18nContext';
@@ -32,11 +33,69 @@ function raceName(m: Messages, race: string): string {
 }
 
 /** Season-Bereich der Admin-Ansicht: Übersicht mit Archiv oder Details einer Season. */
-export function AdminSeasons({ admin, matchId }: { admin: AdminApi; matchId?: string }) {
-  return matchId ? <SeasonDetailView key={matchId} admin={admin} matchId={matchId} /> : <SeasonsOverview admin={admin} />;
+export function AdminSeasons({ admin, season, matchId }: { admin: AdminApi; season: SeasonSchedule; matchId?: string }) {
+  return matchId ? <SeasonDetailView key={matchId} admin={admin} matchId={matchId} /> : <SeasonsOverview admin={admin} season={season} />;
 }
 
-function SeasonsOverview({ admin }: { admin: AdminApi }) {
+/** Zeitpunkt (ms) als Wert eines `datetime-local`-Felds in der Ortszeit des Browsers: "2027-03-01T18:00". */
+export function toLocalInput(ms: number): string {
+  const d = new Date(ms);
+  const two = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}T${two(d.getHours())}:${two(d.getMinutes())}`;
+}
+
+/** Ende der Season ankündigen, verschieben oder aufheben (Phase 90). Prüfung und Grenzen macht der Server. */
+function SeasonEndForm({ admin, season }: { admin: AdminApi; season: SeasonSchedule }) {
+  const i18n = useI18n();
+  const { m, fmtDateTime } = i18n;
+  const t = m.adminSeasons;
+  const [value, setValue] = useState(() => (season.endsAt !== null ? toLocalInput(season.endsAt) : ''));
+  const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
+  const request = useRequest(admin.seasons.scheduleEnd, admin.lastResult, (answer) =>
+    setNotice(answer.result.ok ? { ok: true, text: t.endSaved } : { ok: false, text: t.endErrors[answer.result.reason] ?? codeText(i18n, answer.result.reason) }),
+  );
+  const date = (at: number) => fmtDateTime(new Date(at).toISOString());
+  const inputId = useId();
+
+  if (season.endedAt !== null) return <p className="notice">{t.endReached(date(season.endedAt))}</p>;
+  const parsed = value ? new Date(value).getTime() : Number.NaN;
+  const submit = (endsAt: number | null) => {
+    setNotice(null);
+    request.run(endsAt);
+  };
+  return (
+    <form
+      className="season-end-form"
+      onSubmit={(ev) => {
+        ev.preventDefault();
+        if (Number.isFinite(parsed)) submit(parsed);
+      }}
+    >
+      <p className="dim">{t.endIntro}</p>
+      <div className="field">
+        <label htmlFor={inputId}>{t.endLabel}</label>
+        <input id={inputId} type="datetime-local" value={value} onChange={(ev) => setValue(ev.target.value)} />
+      </div>
+      <div className="admin-actions">
+        <button className="primary" type="submit" disabled={request.pending || !Number.isFinite(parsed)}>
+          {season.endsAt === null ? t.endSet : t.endChange}
+        </button>
+        {season.endsAt !== null && (
+          <button type="button" disabled={request.pending} onClick={() => submit(null)}>
+            {t.endClear}
+          </button>
+        )}
+      </div>
+      {notice && (
+        <p className={notice.ok ? 'good' : 'notice'} role="status">
+          {notice.text}
+        </p>
+      )}
+    </form>
+  );
+}
+
+function SeasonsOverview({ admin, season }: { admin: AdminApi; season: SeasonSchedule }) {
   const { m, fmt, fmtDateTime } = useI18n();
   const t = m.adminSeasons;
   const { overview, archived, queryOverview, archive } = admin.seasons;
@@ -104,6 +163,12 @@ function SeasonsOverview({ admin }: { admin: AdminApi }) {
               <th>{t.lastArchive}</th>
               <td>{c.archivedAt === null ? t.never : date(c.archivedAt)}</td>
             </tr>
+            <tr>
+              <th>{t.end}</th>
+              <td data-testid="season-end-value">
+                {season.endedAt !== null ? t.endedOn(date(season.endedAt)) : season.endsAt !== null ? date(season.endsAt) : t.noEnd}
+              </td>
+            </tr>
           </tbody>
         </table>
         {!overview.available && <p className="notice">{t.unavailable}</p>}
@@ -122,6 +187,9 @@ function SeasonsOverview({ admin }: { admin: AdminApi }) {
             {notice.text}
           </p>
         )}
+      </Panel>
+      <Panel title={t.endTitle} wide>
+        <SeasonEndForm admin={admin} season={season} />
       </Panel>
       {overview.available && (
         <Panel title={t.listTitle} wide>

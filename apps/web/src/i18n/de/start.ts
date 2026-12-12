@@ -34,6 +34,7 @@ export const newGame = {
     started: 'Gestartet',
     plannedEnd: 'Geplantes Ende',
     noPlannedEnd: 'offen',
+    endedOn: (at: string) => `beendet am ${at}`,
     ended: 'Beendet',
     past: 'Beendete Seasons',
     unknown: 'unbekannt',

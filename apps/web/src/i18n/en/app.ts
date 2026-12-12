@@ -44,6 +44,7 @@ export const online: Messages['online'] = {
   INVALID_REPORT: 'Please give a reason (at most 300 characters)',
   REPORT_RATE_LIMITED: 'You sent a lot of reports just now – please try again later',
   ACCOUNT_DELETED: 'The account was deleted. The AI now plays your empire.',
+  SEASON_ENDED: 'This season has ended. The world stays frozen until the next season.',
 };
 
 export const away: Messages['away'] = {
@@ -262,6 +263,17 @@ export const status: Messages['status'] = {
   online: '● online',
   reconnecting: '○ Reconnecting …',
   dismiss: 'Dismiss notice',
+  seasonEnded: 'Season over',
+};
+
+export const seasonEnd: Messages['seasonEnd'] = {
+  announced: (at: N, remaining: N) => `The season ends on ${at} (${remaining}). The ranking at that moment is final.`,
+  ended: (at: N) => `The season ended on ${at}. The world is frozen; ranking, reports and chat stay visible until the next season.`,
+  rankingLink: 'Go to ranking',
+  inDays: (n: number) => (n === 1 ? 'in 1 day' : `in ${n} days`),
+  inHours: (n: number) => (n === 1 ? 'in 1 hour' : `in ${n} hours`),
+  inMinutes: (n: number) => (n === 1 ? 'in 1 minute' : `in ${n} minutes`),
+  soon: 'shortly',
 };
 
 export const emblem: Messages['emblem'] = {

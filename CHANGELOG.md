@@ -4,6 +4,22 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.85.0] - 2026-12-12
+
+Phase 90: seasons with an announced end (backlog A "Seasons", minimal form).
+
+### Added
+- Admin view "Seasons": new panel "End of the season" to announce, move or cancel the end of the current season (local date and time). The server accepts only times in the future and at most `SEASON_END_MAX_DAYS` (366) days ahead, logs every change and tells all connected players.
+- In the online game, a notice above the open tab shows the announced end with the remaining time and a link to the ranking; after the end it says that the world is frozen. The status bar shows "Season over" instead of the next tick.
+- At the announced time the server stops the ticks (the timer fires at the end, not at the next tick), marks the season as ended, saves and archives it as ended (ranking, history, raw save) and sends `SEASON_UPDATE` to everyone. Afterwards player actions, admin changes and new empires are refused with `SEASON_ENDED`; players can still log in and see ranking, reports and chat. The next season is started by the operator as before (`npm run season -- end`, then restart); `season end` keeps the server's end time as the archived end. After a restart an ended world stays frozen (no AI added).
+- Protocol version 40 → 41: `ADMIN_SEASON_SCHEDULE { requestId, endsAt | null }` (admin, answer `ADMIN_RESULT`), `SEASON_UPDATE { season }`, `season: SeasonSchedule` (`endsAt`, `endedAt`) in `WELCOME`, error code `SEASON_ENDED`. `parseServerMessage` now checks against a typed record of all server message types.
+- Save format: optional `endsAt` and `endedAt` in the room snapshot.
+
+### Changed
+- `SEASON_END_AT` is now only a preset: it applies at start if the game has no announced end yet, is not ended and the time is in the future (so it does not carry over to the next season once it has passed).
+- The public season overview takes the planned end from the game and shows "ended on …" for a current season that has ended.
+- `/health` stays "ok" after the season end although no ticks run.
+
 ## [0.84.1] - 2026-12-12
 
 ### Changed

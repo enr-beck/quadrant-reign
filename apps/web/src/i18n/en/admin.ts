@@ -124,7 +124,7 @@ export const admin: Messages['admin'] = {
 export const adminSeasons: Messages['adminSeasons'] = {
   currentTitle: 'Current game',
   intro:
-    'A snapshot stores the ranking, history and save of the current game in the season archive; the game keeps running. A season can only be ended on the server (npm run season -- end).',
+    'A snapshot stores the ranking, history and save of the current game in the season archive; the game keeps running. Announce the end of the season below; the next season is started on the server (npm run season -- end, then restart).',
   unavailable: 'This server keeps no season archive.',
   loading: 'Loading …',
   matchId: 'Game',
@@ -143,6 +143,22 @@ export const adminSeasons: Messages['adminSeasons'] = {
   archiving: 'Archiving …',
   archived: (tick: N) => `Snapshot archived at tick ${tick}.`,
   archiveFailed: 'Archiving failed. See the server log for details.',
+  end: 'Season end',
+  noEnd: 'not announced',
+  endedOn: (at: N) => `ended on ${at}`,
+  endTitle: 'End of the season',
+  endIntro:
+    'All players see the announced end in the game and on the start page. At that time the server stops the ticks, archives the season as ended and freezes the world. Until then you can move or cancel the end.',
+  endLabel: 'End (your local time)',
+  endSet: 'Announce end',
+  endChange: 'Move end',
+  endClear: 'Cancel end',
+  endSaved: 'Saved. All players see the new state.',
+  endErrors: {
+    SEASON_END_IN_PAST: 'The end must be in the future.',
+    SEASON_END_TOO_FAR: 'The end may be at most one year away.',
+  },
+  endReached: (at: N) => `The season ended on ${at}. The next season is started on the server: npm run season -- end, then restart.`,
   showDetails: 'Ranking and history',
   listTitle: 'Archive',
   empty: 'No season archived yet.',

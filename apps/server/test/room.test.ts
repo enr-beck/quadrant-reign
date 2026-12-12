@@ -223,6 +223,43 @@ describe('GameRoom – Kennung der Partie', () => {
   });
 });
 
+describe('GameRoom – Season-Ende (Phase 90)', () => {
+  it('kündigt das Ende an, beendet die Season und friert die Welt ein; Speichern und Laden behalten beides', () => {
+    const r = room();
+    const join = r.joinAccount(1, 'Sol', 'terran');
+    expect(join.ok).toBe(true);
+    const empireId = join.ok ? join.empireId : '';
+    expect(r.season).toEqual({ endsAt: null, endedAt: null });
+    expect(r.endDue(Date.now())).toBe(false);
+    expect(r.scheduleEnd(1000)).toEqual({ ok: true });
+    expect(r.endDue(999)).toBe(false);
+    expect(r.endDue(1000)).toBe(true);
+    r.end(1005);
+    expect(r.ended).toBe(true);
+    expect(r.endDue(2000)).toBe(false);
+    r.end(3000);
+    expect(r.season).toEqual({ endsAt: 1000, endedAt: 1005 });
+
+    r.tick();
+    expect(r.state.tick).toBe(0);
+    expect(r.act(empireId, { type: 'END_PROTECTION', empireId })).toEqual({ ok: false, reason: 'SEASON_ENDED' });
+    expect(r.adminAct(empireId, { type: 'ADMIN_SET_EMPIRE', targetId: empireId, changes: { credits: 5 } }, 1)).toEqual({ ok: false, reason: 'SEASON_ENDED' });
+    expect(r.scheduleEnd(null)).toEqual({ ok: false, reason: 'SEASON_ENDED' });
+    expect(r.joinAccount(2, 'Spät', 'terran')).toEqual({ ok: false, code: 'SEASON_ENDED' });
+    // Wiederverbinden des eigenen Imperiums geht weiter (Ansehen, Chat, Berichte)
+    expect(r.joinAccount(1, 'Sol', 'terran')).toEqual({ ok: true, empireId, rejoined: true });
+
+    const checked = checkSnapshot(JSON.parse(JSON.stringify(r.snapshot())));
+    expect(checked.ok && [checked.snapshot.endsAt, checked.snapshot.endedAt]).toEqual([1000, 1005]);
+    const loaded = GameRoom.fromSnapshot(checked.ok ? checked.snapshot : r.snapshot(), options());
+    expect(loaded.season).toEqual({ endsAt: 1000, endedAt: 1005 });
+    // ohne Ende: keine Felder in der Datei; ungültige Werte werden ignoriert
+    expect(room().snapshot()).not.toHaveProperty('endsAt');
+    const bad = checkSnapshot({ ...JSON.parse(JSON.stringify(room().snapshot())), endsAt: 'morgen' });
+    expect(bad.ok && 'endsAt' in bad.snapshot).toBe(false);
+  });
+});
+
 describe('Speichern und Laden', () => {
   let dir: string | null = null;
   const tempFile = () => {

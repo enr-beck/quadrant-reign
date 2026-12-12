@@ -46,7 +46,9 @@ export function SeasonOverview({ serverUrl }: { serverUrl: string }) {
           <td className="num" data-label={t.tick}>{fmt(s.tick)}</td>
           <td data-label={t.tickDuration}>{tickLength(s.tickSeconds)}</td>
           <td data-label={t.started}>{time(s.startedAt)}</td>
-          <td data-label={t.plannedEnd}>{s.plannedEndAt === null ? t.noPlannedEnd : time(s.plannedEndAt)}</td>
+          <td data-label={t.plannedEnd}>
+            {s.endedAt !== null ? t.endedOn(time(s.endedAt)) : s.plannedEndAt === null ? t.noPlannedEnd : time(s.plannedEndAt)}
+          </td>
         </tr>
       </tbody>
     </table>
