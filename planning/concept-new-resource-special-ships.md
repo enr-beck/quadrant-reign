@@ -1,6 +1,6 @@
 # Konzept: Neuer Rohstoff und rassenspezifische Spezialschiffe
 
-> Übersicht: [plan.md](plan.md) · Backlog A, Thema 4 ([backlog.md](backlog.md)) · Stand: ✅ Konzept entschieden (Enrico, 2026-12-12), noch kein Spielcode. Noch keine Phasennummer: Die Umsetzung (3 Phasen, siehe Teil 3) bekommt ihre Nummern erst beim Start.
+> Übersicht: [plan.md](plan.md) · Backlog A, Thema 4 ([backlog.md](backlog.md)) · Stand: ✅ Konzept entschieden (Enrico, 2026-12-12), noch kein Spielcode. Teil 1 → [Phase 89](phase-89-nexium.md); Teil 2 und 3 bekommen ihre Nummern erst beim Start.
 
 Rohstoff: **Nexium**. Alle Zahlen sind Startwerte für `npm run simulate`, keine fertigen Balancing-Werte.
 
