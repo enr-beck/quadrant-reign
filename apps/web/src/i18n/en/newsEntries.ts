@@ -4,16 +4,11 @@ import { added, changed, fixed } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
   '0.89.0': {
-    title: 'Hall of fame',
+    title: 'Hall of fame and combat calculator with special ships',
     items: [
       added('Hall of fame: for every ended season you see the winner and the complete final ranking, on the start page and in the game under Ranking.'),
-      changed('After a season has ended, the ranking is called "Final season ranking".'),
-    ],
-  },
-  '0.88.2': {
-    title: 'Combat calculator with special ships',
-    items: [
       added('The combat calculator shows what special ships do after the battle: ships recovered by salvage carriers, assimilated ships, the loot of hoard raiders and the facilities burned down by cinder bombers.'),
+      changed('After a season has ended, the ranking is called "Final season ranking".'),
       changed('You can now add the salvage carrier to your fleet in the combat calculator.'),
     ],
   },

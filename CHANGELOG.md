@@ -6,19 +6,13 @@ Larger changes and everything that affects the server (server code, protocol, sa
 
 ## [0.89.0] - 2026-12-12
 
-Phase 104: final ranking and hall of fame. Server and protocol change (protocol 45); save format unchanged.
+Phases 103 and 104: combat calculator with special ship abilities (client) and final ranking with hall of fame (server and protocol 45); save format unchanged. 0.88.2 was not tagged, so phase 103 is part of this version.
 
 ### Added
 - Hall of fame: for every ended season the winner (rank 1 of the final ranking, AI empires included; several on a tie) and the complete final ranking (rank, empire with emblem and AI tag, race, quadrants, points), collapsed in a `<details>` element. Shown on the start page below the season overview and in the game in the ranking tab (online only, `OnlineHallOfFame`, fetched over a short own connection like the start page).
 - Ranking tab: after the season has ended the frozen ranking is titled "Final season ranking" with a note.
 - Protocol 45: `PublicSeason.standings: PublicStanding[]` in `SEASONS_INFO` (empty while a season runs). `PublicStanding` carries only rank, points, name, race, emblem, AI flag and quadrants, no empire or account ids. The server fills it from the archive for past seasons and from the game state for the current season once it has ended.
 - game-core: `getSeasonWinners()` and `SEASON_WINNER_RANK` in `ranking.ts`.
-
-## [0.88.2] - 2026-12-12
-
-Client only (phase 103): the combat calculator includes the abilities of the special ships after the battle. Protocol and save format unchanged.
-
-### Added
 - Combat calculator: the expected outcome lists what the special ships of the winning side do after the battle, with the same formulas as the real battle: ships recovered by salvage carriers (own or the enemy's), ships assimilated by assimilators (limited by free ship capacity), loot of hoard raiders from the enemy's unprotected stockpile in the loaded report ("unknown" without a report), and facilities burned down by cinder bombers (largest stock first, "none" if the target has less than `EMBER_BOMBER_MIN_SCORE_RATIO` of your points).
 - game-core: `getBattleAftermath()` (shared by `resolveBattle` and `simulateCombat`), `CombatSimulation.aftermath`, `getCalculatorShipTypes()`; `simulateCombat` options `attackerFreeCapacity` and `defenderResources`.
 

@@ -16,7 +16,7 @@ Nach dem Season-Ende (Phase 90) zeigt nur die eingefrorene Rangliste den Endstan
 - **Transport:** Erweiterung von `SEASONS_INFO` (`PublicSeason.standings`), keine neue Nachricht; im Spiel holt `OnlineHallOfFame` die Übersicht über eine kurze eigene Verbindung wie die Startseite und lädt neu, wenn die Season endet.
 - **Datenschutz:** `PublicStanding` nur mit dem, was die Rangliste im Spiel ohnehin zeigt (Platz, Punkte, Name, Rasse, Wappen, KI, Quadranten), ohne Imperiums- oder Konto-Kennungen.
 - **Anzeige:** Endrangliste in `<details>` eingeklappt (lange Listen mit vielen KI-Imperien), Sieger darüber; `table.data` mit `data-label` für die Kartenansicht.
-- **Version:** Minor 0.89.0 (Server und Protokoll 44 → 45); Spielstand unverändert. Liegt nach 0.88.2 (Phase 103, PR #25). Ist 0.88.2 beim Mergen noch nicht getaggt, werden beide Einträge zu 0.89.0 zusammengelegt.
+- **Version:** Minor 0.89.0 (Server und Protokoll 44 → 45); Spielstand unverändert. Enthält auch Phase 103 (PR #25 gemergt, 0.88.2 war ungetaggt; Einträge zusammengelegt).
 
 ## Arbeitspakete
 - [x] game-core: `PublicStanding`, `PublicSeason.standings`, `PROTOCOL_VERSION` 45, `getSeasonWinners`/`SEASON_WINNER_RANK`
