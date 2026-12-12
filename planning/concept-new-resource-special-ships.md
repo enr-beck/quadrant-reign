@@ -57,29 +57,42 @@ Arbeitsname des Rohstoffs: **Nexium** (Alternativen: Aetherit, Quantenkristall, 
 - Kampfbericht und Werft zeigen die Fähigkeit und ihre Wirkung (eigene Zeile im Bericht).
 - KI: je Fähigkeit eine einfache Heuristik (wann bauen, wann mitschicken), Gewichtung in `AI_PROFILES`.
 
-### Vorschläge je Rasse (17 Schiffe, Kern = ★)
-| Rasse | Schiff (Arbeitsname) | Fähigkeit | Aufwand |
+### Vorschläge je Rasse (Enrico, 2026-12-12: zunächst **ein** Spezialschiff je Rasse, ein zweites evtl. später)
+Je Rasse 2–3 Kandidaten zur Wahl, ★ = Empfehlung. Die nicht gewählten bleiben Kandidaten für das spätere zweite Schiff.
+
+| Rasse | Kandidat | Fähigkeit | Aufwand |
 |---|---|---|---|
 | Terraner | ★ Bergungsträger | Reparatur nach dem Kampf: bringt je Schiff bis zu 3 zerstörte eigene Kampfschiffe zurück (höchstens 25 % der Verluste) | mittel |
-| Terraner | Kolonieträger | Expedition: kehrt nicht zurück, erschließt 2–4 Quadranten (Seeded-PRNG) ohne Annexionskosten (Backlog „Quadranten per Expedition“) | mittel |
+| Terraner | Kolonieträger | Expedition: kehrt nicht zurück, erschließt 2–4 Quadranten (Seeded-PRNG) ohne Annexionskosten | mittel |
+| Terraner | Handelsfrachter | Je Frachter −0,2 Prozentpunkte Marktgebühr und engere Spanne beim System-Händler (belebt den Handel) | niedrig |
 | Drakoniden | ★ Hortplünderer | Plünderung: ein gewonnener Angriff raubt Credits/Titanium/Nexium bis zur Ladekapazität (Bunker schützt) | mittel |
-| Drakoniden | Sturmdrache | Erstschlag: vor dem Kampf zerstört er einen Anteil der gegnerischen Abfangjäger (kleinste Schiffe zuerst) | hoch |
+| Drakoniden | Sturmdrache | Erstschlag: zerstört vor dem Kampf einen Anteil der kleinsten gegnerischen Schiffe | hoch |
 | Nyxari | ★ Schattenkurier | Diebstahl mit ihm umgeht 50 % des Bunkers und kann Nexium erbeuten | niedrig |
 | Nyxari | Spiegelauge | Aufklärung mit ihm erreicht immer die volle Stufe (inkl. Warteschlangen und Forschung) | niedrig |
 | Tech-Kollektiv | ★ Assimilator | Nach gewonnenem Kampf werden 10 % der zerstörten Gegnerschiffe zu eigenen Sprengdrohnen (bis zur freien Kapazität) | mittel |
 | Tech-Kollektiv | Schwarmknoten | Mobiles Dock: +40 Schiffskapazität je Knoten | niedrig |
+| Tech-Kollektiv | Replikatorkern | Verstärkt die Schiffsbrut um +1 Prozentpunkt je Kern (höchstens +3) | niedrig |
 | Korund-Clans | ★ Tiefenbohrschiff | Fördert zu Hause selbst 1 Nexium und 20 Titanium je Tick (Produktion ohne Quadrant) | niedrig |
 | Korund-Clans | Festungsbrecher | Belagerung: Planetare Bollwerke und Basisverteidigung des Ziels zählen nur halb | mittel |
 | Lumen-Orden | ★ Leitstern | Flottenkommandant: +2 % Angriff und Verteidigung der Flotte, in der er fliegt (höchstens 1 je 100 Schiffe zählt) | niedrig |
 | Lumen-Orden | Observatorium | −2 % Forschungsdauer je Schiff zu Hause (höchstens −20 %) | niedrig |
 | Sylphen | ★ Sprungkorvette | Halbiert die Flugzeit einer Flotte mit mindestens 1 Korvette je 20 Schiffe | niedrig |
+| Sylphen | Böenkurier | Spionagemissionen mit ihm brauchen 1 statt 2 Ticks hin und zurück | niedrig |
 | Chitari | ★ Nestschiff | Vermehrung: alle 120 Ticks 1 Panzerling je Nestschiff (bis zur freien Kapazität) | niedrig |
-| Chitari | Landungsbrut | Eroberte Quadranten behalten ihre Einrichtung (sonst zerstört) | mittel |
+| Chitari | Landungsbrut | Eroberte Quadranten behalten ihre Einrichtung | mittel |
 | Pyrarchen | ★ Glutbomber | Verbrannte Erde: ein gewonnener Angriff zerstört zusätzlich 1 Einrichtung je Bomber auf nicht eroberten Quadranten | mittel |
+| Pyrarchen | Flammenwall | In der Verteidigung verliert der Angreifer vor dem Kampf 1 % seiner Schiffe je Flammenwall (höchstens 10 %) | mittel |
 | Umbriten | ★ Abfangnetz | Abfangen von Spionage: je Netz +3 % Chance (höchstens 30 %), dass eine feindliche Mission vor der Ausführung abgefangen wird | mittel |
 | Umbriten | Schattenkreuzer | Unsichtbar für fremde Aufklärung (fehlt in Berichten und in der KI-Schätzung) | niedrig |
 
-Schlanke Fassung: nur die 10 ★-Schiffe.
+## Namensvorschläge
+| Was | Vorschläge |
+|---|---|
+| Rohstoff | Nexium, Aetherit, Quantenkristall, Voidstein, Solarit, Kryonit, Prismit, Astralerz |
+| Gebäude (Veredlung) | Raffinerie, Veredelungsanlage, Kristallschmiede, Fusionsraffinerie, Transmutator, Verdichter |
+| Forschung 1 (schaltet das Gebäude frei) | Materietransmutation, Kristallsynthese, Exotische Materie, Subraum-Veredlung, Nexium-Extraktion |
+| Forschung 2 (schaltet die Spezialschiffe frei) | Sonderprojekte, Prototypenbau, Geheimwerften, Meisterwerften, Flaggschiff-Doktrin, Erbe der Ahnen |
+| Oberbegriff der Schiffe | Spezialschiffe, Prototypen, Flaggschiffe, Meisterschiffe |
 
 ## Teil 3: Umsetzung in Phasen
 1. **Rohstoff:** Nexium im Spielstand, Forschung, Einrichtung (Variante wählen), Diebstahl/Bunker/Aufklärung, zweites Orderbuch + System-Händler, KI-Wirtschaft (Raffinerie-Anteil wie `AI_MINE_SHARE_*`, Nexium-Handel). Protokollversion und `STATE_VERSION` erhöhen; am besten zum Season-Start, dann ohne Migration.
@@ -89,6 +102,6 @@ Schlanke Fassung: nur die 10 ★-Schiffe.
 ## Offene Entscheidungen für Enrico
 1. Welche Rohstoff-Variante (A, B, C, D oder Kombination)? Empfehlung B + C.
 2. Name des Rohstoffs.
-3. Schlanke (10) oder volle (17) Schiffsliste, und welche Schiffe tauschen?
+3. Welcher Kandidat je Rasse? (Entschieden: ein Schiff je Rasse.)
 4. Darf Nexium im Kampf erbeutet werden (nur mit Plünderer) oder bleibt Raub ausschließlich Spionage?
 5. Sonderprojekte als Forschungsplatz der Ebene 3 oder außerhalb der Plätze?
