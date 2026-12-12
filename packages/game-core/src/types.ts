@@ -133,7 +133,13 @@ export type ShipTypeId =
   | 'korundDeepDriller'
   | 'lumenGuidingStar'
   | 'sylphJumpCorvette'
-  | 'chitariNestShip';
+  | 'chitariNestShip'
+  // Phase 93
+  | 'terranSalvageCarrier'
+  | 'drakonidHoardRaider'
+  | 'collectiveAssimilator'
+  | 'pyrarchEmberBomber'
+  | 'umbriteInterceptorNet';
 
 export type EmpireId = string;
 
@@ -152,7 +158,13 @@ export type ShipAbility =
   | { kind: 'homeProduction'; titanium: number; nexium: number }
   | { kind: 'fleetCommand'; bonus: number; perShips: number }
   | { kind: 'jumpDrive'; travelFactor: number; perShips: number }
-  | { kind: 'nest'; ship: ShipTypeId; count: number; intervalTicks: number };
+  | { kind: 'nest'; ship: ShipTypeId; count: number; intervalTicks: number }
+  // Phase 93
+  | { kind: 'salvage'; shipsPerCarrier: number; maxShare: number }
+  | { kind: 'plunder'; share: number; cargoPerShip: number }
+  | { kind: 'assimilate'; ship: ShipTypeId; sharePerShip: number; maxShare: number }
+  | { kind: 'scorch'; buildingsPerShip: number; maxPerBattle: number; minScoreRatio: number }
+  | { kind: 'interceptSpy'; chancePerShip: number; maxChance: number };
 
 // ---------------------------------------------------------------------------
 // Definitionen (statische Spieldaten in constants.ts)
@@ -792,6 +804,16 @@ export interface CombatReport {
   defenderSalvaged?: number;
   /** Vom Rassenbonus des Angreifers vernichtete Spionageaktionen des Verteidigers (Phase 83), nur wenn > 0 */
   defenderSpyActionsDestroyed?: number;
+  /** Phase 93, Bergungsträger: nach dem Sieg zurückgeholte eigene Kampfschiffe (Angreifer: fliegen mit der Rückflotte heim) */
+  attackerRecovered?: ShipCounts;
+  defenderRecovered?: ShipCounts;
+  /** Phase 93, Assimilator: aus zerstörten Gegnerschiffen gewonnene eigene Schiffe */
+  attackerAssimilated?: ShipCounts;
+  defenderAssimilated?: ShipCounts;
+  /** Phase 93, Hortplünderer: Beute des siegreichen Angreifers aus den ungeschützten Vorräten */
+  plundered?: Resources;
+  /** Phase 93, Glutbomber: zusätzlich zerstörte Einrichtungen des Verteidigers */
+  buildingsBurned?: Partial<Record<BuildingId, number>>;
 }
 
 /**
@@ -866,6 +888,8 @@ export interface SpyReport {
   stolen?: Resources;
   /** Phase 92: Anteil der Bunker, den Schattenkuriere beim Diebstahl umgangen haben */
   bunkerBypass?: number;
+  /** Phase 93: vom Abfangnetz des Ziels vor der Ausführung abgefangen (zählt als gescheitert) */
+  intercepted?: boolean;
   /** nur bei erfolgreicher Sabotage */
   destroyed?: ShipCounts;
   /** Tick, an dem die überlebenden Spione wieder daheim sind (Phase 49; fehlt, wenn keiner überlebt hat, und in älteren Berichten) */
@@ -917,6 +941,8 @@ export type GameEventPayload =
       attackerId: EmpireId | null;
       /** Erfolgreiche Spionage, deren Auftraggeber die Spurenanalyse erkannt hat (Phase 51); attackerId ist dann gesetzt */
       traced?: boolean;
+      /** Phase 93: vom eigenen Abfangnetz abgefangen */
+      intercepted?: boolean;
       stolen?: Resources;
       destroyed?: ShipCounts;
       spiesSent?: number;

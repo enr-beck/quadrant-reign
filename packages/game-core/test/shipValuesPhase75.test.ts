@@ -7,7 +7,7 @@ import type { RaceId, ShipTypeId } from '../src/types';
  * Fixture: Werte bis 0.74 (Angriff, Verteidigung, Spionageangriff, Spionageabwehr) und die damaligen Boni.
  */
 /** Spezialschiffe (Phase 92) haben keine Werte von vor Phase 75 */
-type SpecialShipId = 'nyxariShadowCourier' | 'korundDeepDriller' | 'lumenGuidingStar' | 'sylphJumpCorvette' | 'chitariNestShip';
+type SpecialShipId = 'nyxariShadowCourier' | 'korundDeepDriller' | 'lumenGuidingStar' | 'sylphJumpCorvette' | 'chitariNestShip' | 'terranSalvageCarrier' | 'drakonidHoardRaider' | 'collectiveAssimilator' | 'pyrarchEmberBomber' | 'umbriteInterceptorNet';
 const OLD_STATS: Record<Exclude<ShipTypeId, SpecialShipId>, [number, number, number, number]> = {
   terranPatrolFighter: [2, 2, 0, 0],
   terranEscortFrigate: [0, 3, 0, 0],

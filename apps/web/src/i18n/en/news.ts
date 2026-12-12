@@ -16,6 +16,15 @@ export const news: Messages['news'] = {
   },
   kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
   entries: {
+    '0.87.0': {
+      title: 'Special ships for every race',
+      items: [
+        added('Every race now has its special ship: the Salvage Carrier (Terrans) brings back destroyed ships after a win, the Hoard Raider (Drakonids) loots stock including Nexium, the Assimilator (Tech Collective) turns destroyed enemy ships into your own Blast Drones, the Cinder Bomber (Pyrarchs) burns down facilities and the Interceptor Net (Umbrites) intercepts enemy spying.'),
+        added('Battle and spy reports show what the special ships achieved.'),
+        changed('The research Special Projects is now open to every race. The Cinder Bomber has no effect on targets with less than half your points.'),
+        fixed('The announced season end was sometimes recorded a millisecond too early.'),
+      ],
+    },
     '0.86.0': {
       title: 'Special ships',
       items: [

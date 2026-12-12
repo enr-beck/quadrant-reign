@@ -431,5 +431,15 @@ export function abilityText(i18n: I18n, id: ShipTypeId): string {
       return t.jumpDrive(fmtSignedPct(a.travelFactor - 1), fmt(a.perShips));
     case 'nest':
       return t.nest(fmt(a.intervalTicks), fmt(a.count), i18n.m.ships[a.ship]);
+    case 'salvage':
+      return t.salvage(fmt(a.shipsPerCarrier), fmtPct(a.maxShare));
+    case 'plunder':
+      return t.plunder(fmtPct(a.share), fmt(a.cargoPerShip));
+    case 'assimilate':
+      return t.assimilate(fmtPct(a.sharePerShip), fmtPct(a.maxShare), i18n.m.ships[a.ship]);
+    case 'scorch':
+      return t.scorch(fmt(a.buildingsPerShip), fmt(a.maxPerBattle), fmtPct(a.minScoreRatio));
+    case 'interceptSpy':
+      return t.interceptSpy(fmtPct(a.chancePerShip), fmtPct(a.maxChance));
   }
 }

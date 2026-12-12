@@ -1026,19 +1026,23 @@ export function aiSpy(state: GameState, id: EmpireId, profile: AiProfile): GameS
   return tryApply(s, { type: 'SPY', empireId: id, targetId, mission: sentMission, spies });
 }
 
+/** Fähigkeiten von Spezialschiffen, die in der Angriffsflotte wirken: solche Schiffe schickt die KI alle mit (Phase 92/93). */
+const FLEET_ABILITIES: ReadonlySet<string> = new Set(['fleetCommand', 'jumpDrive', 'salvage', 'plunder', 'assimilate', 'scorch']);
+
 /** Anteil der Heimat-Kampfschiffe, den die KI auf einen Angriff schickt. */
 export function chooseAttackFleet(empire: Empire): ShipCounts {
   const fleet: ShipCounts = {};
   for (const id of SHIP_TYPE_IDS) {
     const n = empire.ships[id] ?? 0;
-    // Reine Verteidiger (Angriff 0) bleiben daheim
-    if (n === 0 || SHIPS[id].kind !== 'combat' || SHIPS[id].attack === 0) continue;
-    // Leitsterne und Sprungkorvetten (Phase 92) fliegen alle mit, ihre Wirkung hängt an der Flotte
+    if (n === 0 || SHIPS[id].kind !== 'combat') continue;
+    // Spezialschiffe, deren Wirkung an der Flotte hängt, fliegen alle mit (auch ohne Angriff, z. B. der Bergungsträger)
     const kind = SHIPS[id].ability?.kind;
-    if (kind === 'fleetCommand' || kind === 'jumpDrive') {
+    if (kind && FLEET_ABILITIES.has(kind)) {
       fleet[id] = n;
       continue;
     }
+    // Reine Verteidiger (Angriff 0) bleiben daheim
+    if (SHIPS[id].attack === 0) continue;
     const send = floorSafe(n * AI_ATTACK_FLEET_SHARE);
     if (send > 0) fleet[id] = send;
   }

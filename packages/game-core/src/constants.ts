@@ -346,6 +346,22 @@ export const JUMP_CORVETTE_SHIPS_PER_CORVETTE = 250;
 /** Nestschiff: alle so viele Ticks je Nestschiff im Heimatsektor so viele Panzerlinge. */
 export const NEST_SHIP_INTERVAL_TICKS = 10;
 export const NEST_SHIP_BROOD = 1;
+/** Bergungsträger (Phase 93): nach einem Sieg je Träger bis zu so viele zerstörte eigene Kampfschiffe zurück, höchstens dieser Anteil der Verluste. */
+export const SALVAGE_CARRIER_SHIPS_PER_CARRIER = 5;
+export const SALVAGE_CARRIER_MAX_SHARE = 0.15;
+/** Hortplünderer: Anteil der ungeschützten Vorräte, den ein gewonnener Angriff raubt; Laderaum je Schiff in Credit-Wert (Titanium zum Marktgrundpreis), Nexium ohne Grenze. */
+export const HOARD_RAIDER_SHARE = 0.15;
+export const HOARD_RAIDER_CARGO_PER_SHIP = 10_000;
+/** Assimilator: je Schiff dieser Anteil der zerstörten Gegnerschiffe wird zu eigenen Sprengdrohnen, höchstens MAX_SHARE, bis zur freien Kapazität. */
+export const ASSIMILATOR_SHARE_PER_SHIP = 0.025;
+export const ASSIMILATOR_MAX_SHARE = 0.05;
+/** Glutbomber: zerstört nach gewonnenem Angriff Einrichtungen; nicht gegen Ziele unter diesem Anteil der eigenen Punkte. */
+export const EMBER_BOMBER_BUILDINGS_PER_SHIP = 2;
+export const EMBER_BOMBER_MAX_PER_BATTLE = 6;
+export const EMBER_BOMBER_MIN_SCORE_RATIO = 0.5;
+/** Abfangnetz: je Netz im Heimatsektor diese Chance, eine feindliche Spionagemission abzufangen, höchstens MAX. */
+export const INTERCEPTOR_NET_CHANCE_PER_NET = 0.03;
+export const INTERCEPTOR_NET_MAX_CHANCE = 0.2;
 
 function special(id: ShipTypeId, race: RaceId, kind: ShipDef['kind'], stats: Pick<ShipDef, 'attack' | 'defense' | 'spyAttack' | 'spyDefense'>, ability: ShipAbility): ShipDef {
   return {
@@ -378,6 +394,7 @@ export const SHIPS: Readonly<Record<ShipTypeId, ShipDef>> = {
   terranBattlecruiser: combat('terranBattlecruiser', 'terran', { attack: 100, defense: 115, ...NO_SPY, costCredits: 7_480, costTitanium: 1_062 }),
   terranNightjar: spy('terranNightjar', 'terran', { ...NO_COMBAT, spyAttack: 20, spyDefense: 10, costCredits: 400, costTitanium: 125 }),
   terranSignalWarden: spy('terranSignalWarden', 'terran', { ...NO_COMBAT, spyAttack: 10, spyDefense: 20, costCredits: 600, costTitanium: 75 }),
+  terranSalvageCarrier: special('terranSalvageCarrier', 'terran', 'combat', { attack: 0, defense: 30, ...NO_SPY }, { kind: 'salvage', shipsPerCarrier: SALVAGE_CARRIER_SHIPS_PER_CARRIER, maxShare: SALVAGE_CARRIER_MAX_SHARE }),
 
   // Drakoniden
   drakonidClawFighter: combat('drakonidClawFighter', 'drakonid', { attack: 54, defense: 0, ...NO_SPY, costCredits: 600, costTitanium: 270 }),
@@ -386,6 +403,7 @@ export const SHIPS: Readonly<Record<ShipTypeId, ShipDef>> = {
   drakonidWyrmDreadnought: combat('drakonidWyrmDreadnought', 'drakonid', { attack: 135, defense: 88, ...NO_SPY, costCredits: 4_720, costTitanium: 1_344 }),
   drakonidMistStalker: spy('drakonidMistStalker', 'drakonid', { ...NO_COMBAT, spyAttack: 20, spyDefense: 0, costCredits: 500, costTitanium: 25 }),
   drakonidHoardWard: spy('drakonidHoardWard', 'drakonid', { ...NO_COMBAT, spyAttack: 10, spyDefense: 20, costCredits: 0, costTitanium: 225 }),
+  drakonidHoardRaider: special('drakonidHoardRaider', 'drakonid', 'combat', { attack: 20, defense: 20, ...NO_SPY }, { kind: 'plunder', share: HOARD_RAIDER_SHARE, cargoPerShip: HOARD_RAIDER_CARGO_PER_SHIP }),
 
   // Nyxari
   nyxariLightGlider: combat('nyxariLightGlider', 'nyxari', { attack: 20, defense: 20, ...NO_SPY, costCredits: 600, costTitanium: 40 }),
@@ -403,6 +421,7 @@ export const SHIPS: Readonly<Record<ShipTypeId, ShipDef>> = {
   collectiveConstructColossus: combat('collectiveConstructColossus', 'collective', { attack: 60, defense: 50, ...NO_SPY, costCredits: 2_700, costTitanium: 900 }),
   collectiveProbeNode: spy('collectiveProbeNode', 'collective', { ...NO_COMBAT, spyAttack: 20, spyDefense: 10, costCredits: 0, costTitanium: 200 }),
   collectiveCloakNode: spy('collectiveCloakNode', 'collective', { ...NO_COMBAT, spyAttack: 10, spyDefense: 20, costCredits: 800, costTitanium: 0 }),
+  collectiveAssimilator: special('collectiveAssimilator', 'collective', 'combat', { attack: 20, defense: 20, ...NO_SPY }, { kind: 'assimilate', ship: 'collectiveBlastDrone', sharePerShip: ASSIMILATOR_SHARE_PER_SHIP, maxShare: ASSIMILATOR_MAX_SHARE }),
 
   // Korund-Clans
   korundDrillCutter: combat('korundDrillCutter', 'korund', { attack: 30, defense: 20, ...NO_SPY, costCredits: 0, costTitanium: 200 }),
@@ -445,6 +464,7 @@ export const SHIPS: Readonly<Record<ShipTypeId, ShipDef>> = {
   pyrarchFireColossus: combat('pyrarchFireColossus', 'pyrarch', { attack: 144, defense: 60, ...NO_SPY, costCredits: 4_640, costTitanium: 1_000 }),
   pyrarchSmoketongue: spy('pyrarchSmoketongue', 'pyrarch', { ...NO_COMBAT, spyAttack: 20, spyDefense: 0, costCredits: 660, costTitanium: 0 }),
   pyrarchAshWatch: spy('pyrarchAshWatch', 'pyrarch', { ...NO_COMBAT, spyAttack: 0, spyDefense: 30, costCredits: 0, costTitanium: 330 }),
+  pyrarchEmberBomber: special('pyrarchEmberBomber', 'pyrarch', 'combat', { attack: 30, defense: 10, ...NO_SPY }, { kind: 'scorch', buildingsPerShip: EMBER_BOMBER_BUILDINGS_PER_SHIP, maxPerBattle: EMBER_BOMBER_MAX_PER_BATTLE, minScoreRatio: EMBER_BOMBER_MIN_SCORE_RATIO }),
 
   // Umbriten
   umbriteDuskBlade: combat('umbriteDuskBlade', 'umbrite', { attack: 30, defense: 10, ...NO_SPY, costCredits: 650, costTitanium: 80 }),
@@ -453,6 +473,7 @@ export const SHIPS: Readonly<Record<ShipTypeId, ShipDef>> = {
   umbriteDarkThrone: combat('umbriteDarkThrone', 'umbrite', { attack: 100, defense: 80, ...NO_SPY, costCredits: 0, costTitanium: 1_955 }),
   umbriteListener: spy('umbriteListener', 'umbrite', { ...NO_COMBAT, spyAttack: 20, spyDefense: 0, costCredits: 800, costTitanium: 40 }),
   umbriteMirage: spy('umbriteMirage', 'umbrite', { ...NO_COMBAT, spyAttack: 0, spyDefense: 45, costCredits: 150, costTitanium: 500 }),
+  umbriteInterceptorNet: special('umbriteInterceptorNet', 'umbrite', 'spy', { ...NO_COMBAT, spyAttack: 0, spyDefense: 20 }, { kind: 'interceptSpy', chancePerShip: INTERCEPTOR_NET_CHANCE_PER_NET, maxChance: INTERCEPTOR_NET_MAX_CHANCE }),
 };
 
 // ---------------------------------------------------------------------------

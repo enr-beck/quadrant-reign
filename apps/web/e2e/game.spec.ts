@@ -1,7 +1,7 @@
 import { expect, test } from './test';
 import type { Locator, Page } from '@playwright/test';
 import { NEWBIE_PROTECTION_TICKS } from '@quadrant-reign/game-core';
-import { basicReconSession, broodSession, intelHistorySession, fleetAndSpiesSession, fleetArrivingSession, fleetSession, hangarSession, loadSession, lostAttackSession, marketSession, missionSession, refinerySession, overCapacitySession, pioneerSession, reconSession, researchSlotsSession, researchTreeSession, repelledSpySession, spyPoolSession, siegeSession, specialShipSession, tracedSpySession } from './fixtures';
+import { basicReconSession, broodSession, intelHistorySession, fleetAndSpiesSession, fleetArrivingSession, fleetSession, hangarSession, loadSession, lostAttackSession, marketSession, missionSession, refinerySession, overCapacitySession, pioneerSession, reconSession, researchSlotsSession, researchTreeSession, repelledSpySession, spyPoolSession, siegeSession, specialShipSession, plunderSession, tracedSpySession } from './fixtures';
 import { group, nav, nextTick, openMenu, openTab, resetStorage, startLocalGame, tab } from './nav';
 
 // Rein lokale Tests (eigene Seite, eigener localStorage, kein Server): parallel auf alle Worker verteilen.
@@ -2072,11 +2072,23 @@ test('Werft: Spezialschiff mit Fähigkeit, Freischaltung und Höchstzahl (Phase 
   await page.screenshot({ path: 'e2e-screenshots/92-spezialschiff.png', fullPage: true });
 });
 
-test('Werft: Rasse ohne Spezialschiff sieht das geplante (Phase 92)', async ({ page }) => {
+test('Werft: auch Terraner haben seit Phase 93 ihr Spezialschiff', async ({ page }) => {
   await loadSession(page, overCapacitySession().session);
   await openTab(page, 'Werft & Flotte');
-  await expect(page.getByTestId('special-ship-planned')).toContainText('Geplant: Bergungsträger');
-  await expect(page.getByTestId('special-ship')).toHaveCount(0);
+  const panel = page.getByTestId('special-ship');
+  await expect(panel.getByRole('row').filter({ hasText: 'Bergungsträger' })).toBeVisible();
+  await expect(panel).toContainText('höchstens 15 % der Verluste');
+  await expect(page.getByTestId('special-ship-locked')).toBeVisible();
+});
+
+test('Kampfbericht nennt die Beute des Hortplünderers (Phase 93)', async ({ page }) => {
+  const { session, enemyName } = plunderSession();
+  await loadSession(page, session);
+  await openTab(page, 'Berichte');
+  await page.getByRole('button', { name: 'Kampf', exact: true }).click();
+  await page.getByRole('button', { name: new RegExp(enemyName) }).first().click();
+  await expect(page.getByRole('row', { name: /Geplündert \(Hortplünderer\)/ })).toContainText('Nexium');
+  await page.screenshot({ path: 'e2e-screenshots/93-kampfbericht-pluenderung.png', fullPage: true });
 });
 
 test('Werft zeigt ohne Schiffsbrut keine Brut-Spalte', async ({ page }) => {

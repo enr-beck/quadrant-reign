@@ -71,7 +71,7 @@ Jede Einrichtung braucht 20 Ticks Bauzeit. Sind alle Quadranten bebaut, annektie
 
 Jede Rasse hat vier Kampfschiffe und ein oder zwei Spionageschiffe. Schiffe kosten Credits und Titanium, brauchen 20 Ticks Bauzeit (manche Rassen weniger) und belegen **Kapazität**, die von Quadranten und Docks kommt. Entlässt du Schiffe im Heimatsektor, bekommst du 40 % ihres Grundpreises zurück (ohne Rabatt der Konstruktionshallen). Liegt deine Flotte über der Kapazität (nach dem Abriss von Docks oder dem Verlust von Quadranten), verfallen jeden Tick 10 % des Überschusses (mindestens ein Schiff) aus dem Heimatsektor, anteilig je Schiffstyp; Flotten und Aufträge im Bau zählen zum Überschuss, verfallen aber nicht.
 
-Dazu kommt ein **Spezialschiff** je Rasse mit einer eigenen Fähigkeit (siehe die Rassen unten). Die Forschung Sonderprojekte schaltet es frei; es kostet zusätzlich Nexium, belegt 5 Plätze Kapazität, und je volle 50 Quadranten ist eines erlaubt (mindestens eines). Fünf Rassen bekommen ihres erst mit einer späteren Version.
+Dazu kommt ein **Spezialschiff** je Rasse mit einer eigenen Fähigkeit (siehe die Rassen unten). Die Forschung Sonderprojekte schaltet es frei; es kostet zusätzlich Nexium, belegt 5 Plätze Kapazität, und je volle 50 Quadranten ist eines erlaubt (mindestens eines).
 
 ## Rassen und ihre Schiffe
 
@@ -95,7 +95,7 @@ Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn e
 
 **Boni:** −15 % Quadranten-Kosten, +15 % Schiffskapazität, −5 Ticks Bauzeit Einrichtungen und Quadranten, +15 % Recycling zerstörter Schiffe
 
-**Spezialschiff (Geplant):** Bergungsträger: holt nach dem Kampf einen Teil der zerstörten eigenen Kampfschiffe zurück
+**Spezialschiff:** Bergungsträger: Nach einem gewonnenen Kampf holt jeder Träger bis zu 5 zerstörte eigene Kampfschiffe zurück, höchstens 15 % der Verluste (im Angriff mit der Rückflotte, daheim sofort)
 
 <table class="data race-ships">
 <thead><tr><th>Schiff</th><th>Art</th><th class="num">Angriff</th><th class="num">Verteidigung</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Nexium</th><th class="num">Bauzeit</th></tr></thead>
@@ -106,6 +106,7 @@ Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn e
 <tr><td>Schlachtkreuzer</td><td data-label="Art">Kampf</td><td class="num" data-label="Angriff">100</td><td class="num" data-label="Verteidigung">115</td><td class="num" data-label="Credits">7.480</td><td class="num" data-label="Titanium">1.062</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Bauzeit">20 Ticks</td></tr>
 <tr><td>Nachtfalke</td><td data-label="Art">Spionage</td><td class="num" data-label="Angriff">20</td><td class="num" data-label="Verteidigung">10</td><td class="num" data-label="Credits">400</td><td class="num" data-label="Titanium">125</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Bauzeit">20 Ticks</td></tr>
 <tr><td>Signalwacht</td><td data-label="Art">Spionage</td><td class="num" data-label="Angriff">10</td><td class="num" data-label="Verteidigung">20</td><td class="num" data-label="Credits">600</td><td class="num" data-label="Titanium">75</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Bauzeit">20 Ticks</td></tr>
+<tr><td>Bergungsträger</td><td data-label="Art">Spezialschiff</td><td class="num" data-label="Angriff">0</td><td class="num" data-label="Verteidigung">30</td><td class="num" data-label="Credits">2.000</td><td class="num" data-label="Titanium">500</td><td class="num" data-label="Nexium">300</td><td class="num" data-label="Bauzeit">40 Ticks</td></tr>
 </tbody>
 </table>
 
@@ -115,7 +116,7 @@ Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn e
 
 **Boni:** −30 % Kampfverluste, +20 % eroberte Quadranten, −10 Ticks Flugzeit, −25 % Nexium-Ertrag der Raffinerien (Nachteil)
 
-**Spezialschiff (Geplant):** Hortplünderer: ein gewonnener Angriff raubt einen Teil der ungeschützten Vorräte
+**Spezialschiff:** Hortplünderer: Ein gewonnener Angriff raubt 15 % der ungeschützten Vorräte; Credits und Titanium bis 10.000 Credit-Wert je Schiff, Nexium ohne Grenze
 
 <table class="data race-ships">
 <thead><tr><th>Schiff</th><th>Art</th><th class="num">Angriff</th><th class="num">Verteidigung</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Nexium</th><th class="num">Bauzeit</th></tr></thead>
@@ -126,6 +127,7 @@ Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn e
 <tr><td>Lindwurm-Schlachtschiff</td><td data-label="Art">Kampf</td><td class="num" data-label="Angriff">135</td><td class="num" data-label="Verteidigung">88</td><td class="num" data-label="Credits">4.720</td><td class="num" data-label="Titanium">1.344</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Bauzeit">20 Ticks</td></tr>
 <tr><td>Nebelpirscher</td><td data-label="Art">Spionage</td><td class="num" data-label="Angriff">20</td><td class="num" data-label="Verteidigung">0</td><td class="num" data-label="Credits">500</td><td class="num" data-label="Titanium">25</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Bauzeit">20 Ticks</td></tr>
 <tr><td>Hortwache</td><td data-label="Art">Spionage</td><td class="num" data-label="Angriff">10</td><td class="num" data-label="Verteidigung">20</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">225</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Bauzeit">20 Ticks</td></tr>
+<tr><td>Hortplünderer</td><td data-label="Art">Spezialschiff</td><td class="num" data-label="Angriff">20</td><td class="num" data-label="Verteidigung">20</td><td class="num" data-label="Credits">2.000</td><td class="num" data-label="Titanium">500</td><td class="num" data-label="Nexium">300</td><td class="num" data-label="Bauzeit">40 Ticks</td></tr>
 </tbody>
 </table>
 
@@ -156,7 +158,7 @@ Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn e
 
 **Boni:** −10 % Quadranten-Kosten, +70 % Schiffskapazität, −15 % Kampfschiff-Kosten, −15 % Einrichtungskosten, Schiffsbrut: jeden Tick kostenlose Schiffe, Anzahl 3 % deiner Quadranten, verteilt nach dem Anteil deiner Schiffstypen
 
-**Spezialschiff (Geplant):** Assimilator: nach gewonnenem Kampf werden zerstörte Gegnerschiffe zu eigenen Sprengdrohnen
+**Spezialschiff:** Assimilator: Nach einem gewonnenen Kampf werden je Assimilator 2,5 % der zerstörten Gegnerschiffe zu eigenen Schiffen (Sprengdrohne), höchstens 5 %, bis zur freien Kapazität
 
 <table class="data race-ships">
 <thead><tr><th>Schiff</th><th>Art</th><th class="num">Angriff</th><th class="num">Verteidigung</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Nexium</th><th class="num">Bauzeit</th></tr></thead>
@@ -167,6 +169,7 @@ Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn e
 <tr><td>Konstrukt-Koloss</td><td data-label="Art">Kampf</td><td class="num" data-label="Angriff">60</td><td class="num" data-label="Verteidigung">50</td><td class="num" data-label="Credits">2.295 (2.700)</td><td class="num" data-label="Titanium">765 (900)</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Bauzeit">20 Ticks</td></tr>
 <tr><td>Sondenknoten</td><td data-label="Art">Spionage</td><td class="num" data-label="Angriff">20</td><td class="num" data-label="Verteidigung">10</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">200</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Bauzeit">20 Ticks</td></tr>
 <tr><td>Tarnknoten</td><td data-label="Art">Spionage</td><td class="num" data-label="Angriff">10</td><td class="num" data-label="Verteidigung">20</td><td class="num" data-label="Credits">800</td><td class="num" data-label="Titanium">0</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Bauzeit">20 Ticks</td></tr>
+<tr><td>Assimilator</td><td data-label="Art">Spezialschiff</td><td class="num" data-label="Angriff">20</td><td class="num" data-label="Verteidigung">20</td><td class="num" data-label="Credits">1.700 (2.000)</td><td class="num" data-label="Titanium">425 (500)</td><td class="num" data-label="Nexium">255 (300)</td><td class="num" data-label="Bauzeit">40 Ticks</td></tr>
 </tbody>
 </table>
 
@@ -258,7 +261,7 @@ Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn e
 
 **Boni:** +10 % Schiffskapazität, −5 Ticks Flugzeit, +30 % gegnerische Kampfverluste, −25 % Nexium-Ertrag der Raffinerien (Nachteil)
 
-**Spezialschiff (Geplant):** Glutbomber: ein gewonnener Angriff zerstört zusätzlich Einrichtungen
+**Spezialschiff:** Glutbomber: Ein gewonnener Angriff zerstört zusätzlich 2 Einrichtungen je Bomber, höchstens 6 je Kampf; wirkt nicht gegen Ziele unter 50 % deiner Punkte
 
 <table class="data race-ships">
 <thead><tr><th>Schiff</th><th>Art</th><th class="num">Angriff</th><th class="num">Verteidigung</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Nexium</th><th class="num">Bauzeit</th></tr></thead>
@@ -269,6 +272,7 @@ Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn e
 <tr><td>Feuerkoloss</td><td data-label="Art">Kampf</td><td class="num" data-label="Angriff">144</td><td class="num" data-label="Verteidigung">60</td><td class="num" data-label="Credits">4.640</td><td class="num" data-label="Titanium">1.000</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Bauzeit">20 Ticks</td></tr>
 <tr><td>Rauchzunge</td><td data-label="Art">Spionage</td><td class="num" data-label="Angriff">20</td><td class="num" data-label="Verteidigung">0</td><td class="num" data-label="Credits">660</td><td class="num" data-label="Titanium">0</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Bauzeit">20 Ticks</td></tr>
 <tr><td>Aschewacht</td><td data-label="Art">Spionage</td><td class="num" data-label="Angriff">0</td><td class="num" data-label="Verteidigung">30</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">330</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Bauzeit">20 Ticks</td></tr>
+<tr><td>Glutbomber</td><td data-label="Art">Spezialschiff</td><td class="num" data-label="Angriff">30</td><td class="num" data-label="Verteidigung">10</td><td class="num" data-label="Credits">2.000</td><td class="num" data-label="Titanium">500</td><td class="num" data-label="Nexium">300</td><td class="num" data-label="Bauzeit">40 Ticks</td></tr>
 </tbody>
 </table>
 
@@ -278,7 +282,7 @@ Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn e
 
 **Boni:** −8 Ticks Flugzeit, +50 % Verluste fremder Spione, 50 % vernichtete Spionageaktionen des Ziels bei gewonnenem Angriff, 80 % getarnte Angriffe: Angreifer unbekannt, bei Sieg ohne eigene Verluste
 
-**Spezialschiff (Geplant):** Abfangnetz: fängt feindliche Spionagemissionen vor der Ausführung ab
+**Spezialschiff:** Abfangnetz: Je Netz im Heimatsektor 3 % Chance, eine feindliche Spionagemission vor der Ausführung abzufangen, höchstens 20 %
 
 <table class="data race-ships">
 <thead><tr><th>Schiff</th><th>Art</th><th class="num">Angriff</th><th class="num">Verteidigung</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Nexium</th><th class="num">Bauzeit</th></tr></thead>
@@ -289,6 +293,7 @@ Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn e
 <tr><td>Finsterthron</td><td data-label="Art">Kampf</td><td class="num" data-label="Angriff">100</td><td class="num" data-label="Verteidigung">80</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">1.955</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Bauzeit">20 Ticks</td></tr>
 <tr><td>Lauscher</td><td data-label="Art">Spionage</td><td class="num" data-label="Angriff">20</td><td class="num" data-label="Verteidigung">0</td><td class="num" data-label="Credits">800</td><td class="num" data-label="Titanium">40</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Bauzeit">20 Ticks</td></tr>
 <tr><td>Trugbild</td><td data-label="Art">Spionage</td><td class="num" data-label="Angriff">0</td><td class="num" data-label="Verteidigung">45</td><td class="num" data-label="Credits">150</td><td class="num" data-label="Titanium">500</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Bauzeit">20 Ticks</td></tr>
+<tr><td>Abfangnetz</td><td data-label="Art">Spezialschiff</td><td class="num" data-label="Angriff">0</td><td class="num" data-label="Verteidigung">20</td><td class="num" data-label="Credits">2.000</td><td class="num" data-label="Titanium">500</td><td class="num" data-label="Nexium">300</td><td class="num" data-label="Bauzeit">40 Ticks</td></tr>
 </tbody>
 </table>
 

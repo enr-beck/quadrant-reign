@@ -129,6 +129,11 @@ export const ships: Messages['ships'] = {
   lumenGuidingStar: 'Guiding Star',
   sylphJumpCorvette: 'Jump Corvette',
   chitariNestShip: 'Nest Ship',
+  terranSalvageCarrier: 'Salvage Carrier',
+  drakonidHoardRaider: 'Hoard Raider',
+  collectiveAssimilator: 'Assimilator',
+  pyrarchEmberBomber: 'Cinder Bomber',
+  umbriteInterceptorNet: 'Interceptor Net',
 };
 
 export const research: Messages['research'] = {
@@ -182,13 +187,11 @@ export const raceGuide: Messages['raceGuide'] = {
     fleetCommand: (pct: string, per: string) => `${pct} attack and defense of the fleet it flies in (at home for the defense); at most 1 Guiding Star counts per started ${per} ships`,
     jumpDrive: (pct: string, per: string) => `Fleet flight time ${pct} if at least 1 corvette per started ${per} ships flies along`,
     nest: (ticks: string, count: string, ship: string) => `Every ${ticks} ticks ${count} ${ship} per Nest Ship at home, up to the free capacity`,
-  },
-  plannedSpecial: {
-    terran: 'Salvage Carrier: brings back part of your destroyed combat ships after a battle',
-    drakonid: 'Hoard Raider: a won attack loots part of the unprotected stock',
-    collective: 'Assimilator: after a won battle, destroyed enemy ships become your own Blast Drones',
-    pyrarch: 'Ember Bomber: a won attack also destroys facilities',
-    umbrite: 'Interceptor Net: intercepts enemy spy missions before they are carried out',
+    salvage: (per: string, pct: string) => `After a won battle each carrier brings back up to ${per} of your destroyed combat ships, at most ${pct} of the losses (in an attack with the returning fleet, at home immediately)`,
+    plunder: (pct: string, cargo: string) => `A won attack loots ${pct} of the unprotected stock; credits and titanium up to ${cargo} credit value per ship, Nexium without limit`,
+    assimilate: (pct: string, max: string, ship: string) => `After a won battle, ${pct} of the destroyed enemy ships per Assimilator become your own ships (${ship}), at most ${max}, up to the free capacity`,
+    scorch: (per: string, max: string, pct: string) => `A won attack also destroys ${per} facilities per bomber, at most ${max} per battle; no effect on targets below ${pct} of your points`,
+    interceptSpy: (pct: string, max: string) => `Each net at home gives a ${pct} chance to intercept an enemy spy mission before it is carried out, at most ${max}`,
   },
 };
 
@@ -233,7 +236,7 @@ export const reasons: Messages['reasons'] = {
   BUILDING_LOCKED: 'This facility needs a research first',
   SHIP_LOCKED: 'This special ship needs the research Special Projects first',
   SPECIAL_SHIP_LIMIT: 'Your number of quadrants allows no more special ships (1 per 50 quadrants)',
-  RESEARCH_NOT_FOR_RACE: 'The special ship of your race does not exist yet',
+  RESEARCH_NOT_FOR_RACE: 'This research is not available to your race',
   UNKNOWN_TRADE_GOOD: 'Unknown good',
   INVALID_FLAG: 'Invalid switch',
   NO_FREE_QUADRANTS: 'Not enough free quadrants',

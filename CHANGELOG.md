@@ -4,6 +4,28 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.87.0] - 2026-12-12
+
+Phase 93: special ships, part 2 (the remaining five races, part 3 of the concept in `planning/concept-new-resource-special-ships.md` with adjusted values). Protocol version 43; save format unchanged (25).
+
+### Added
+- Five more special ships (2,000 credits + 500 titanium + 300 Nexium, 40 ticks, capacity 5, limit as before): `terranSalvageCarrier` (0/30), `drakonidHoardRaider` (20/20), `collectiveAssimilator` (20/20), `pyrarchEmberBomber` (30/10), `umbriteInterceptorNet` (spy 0/20).
+- New `ShipAbility` kinds and constants: `salvage` (`SALVAGE_CARRIER_*`), `plunder` (`HOARD_RAIDER_*`), `assimilate` (`ASSIMILATOR_*`), `scorch` (`EMBER_BOMBER_*`), `interceptSpy` (`INTERCEPTOR_NET_*`); helpers `getRecoveredShips`, `getAssimilatedShips`, `getPlunder`, `getScorchCount`, `burnBuildings`, `getInterceptChance`.
+- Salvage Carrier: after a won battle the surviving carriers of the winner bring back up to 5 destroyed own combat ships each, at most 15 % of the losses; attackers get them with the returning fleet, defenders at home immediately (`CombatReport.attackerRecovered`/`defenderRecovered`).
+- Hoard Raider: a won attack loots 15 % of the defender's unprotected stock; credits and titanium within 10,000 credit value cargo per surviving raider (titanium at `MARKET_BASE_PRICE`), Nexium uncapped (`CombatReport.plundered`).
+- Assimilator: after a won battle 2.5 % per surviving Assimilator (at most 5 %) of the destroyed regular enemy ships become Blast Drones, up to free capacity (`attackerAssimilated`/`defenderAssimilated`).
+- Cinder Bomber: a won attack destroys 2 facilities per surviving bomber (largest stock first), at most 6 per battle, no effect on targets below 50 % of the attacker's ranking score (`CombatReport.buildingsBurned`).
+- Interceptor Net: each net at home gives a 3 % chance (at most 20 %) to intercept an enemy spy mission before it is carried out; it counts as failed (losses, stats and reports as usual) and both sides learn it (`SpyReport.intercepted`, `SPY_INCIDENT.intercepted`). The extra roll only happens when the target has nets.
+- AI sends all special ships with a fleet ability (also the Salvage Carrier without attack) on attacks; the Interceptor Net stays home.
+- Web: battle report rows for recovered, assimilated, plundered and burned, spy report rows for interceptions; shipyard, race guide, help and `docs/gameplay*.md` cover all ten ships.
+
+### Changed
+- Special Projects is open to every race; the shipyard no longer shows planned special ships (`raceGuide.plannedSpecial` removed).
+- `PROTOCOL_VERSION` 43.
+
+### Fixed
+- Server: the season ends only once the announced time has really passed; `setTimeout` could fire about 1 ms early, so `endedAt` could lie before `endsAt` (flaky server test in the v0.86.0 deploy).
+
 ## [0.86.0] - 2026-12-12
 
 Phase 92: special ships, part 1 (part 2 of the concept in `planning/concept-new-resource-special-ships.md`). Protocol version 42, save format version 25.

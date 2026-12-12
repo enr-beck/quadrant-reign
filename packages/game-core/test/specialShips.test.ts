@@ -7,6 +7,7 @@ import {
   DEEP_DRILLER_NEXIUM_PER_TICK,
   DEEP_DRILLER_TITANIUM_PER_TICK,
   GUIDING_STAR_BONUS,
+  RACE_IDS,
   RESEARCH,
   SHIPS,
   SPECIAL_SHIP_CAPACITY,
@@ -54,13 +55,11 @@ describe('Forschung Sonderprojekte (Phase 92)', () => {
     expect(checkCanResearch({ ...e, research: { ...e.research, nexiumSynthesis: 2 } }, 'specialProjects').ok).toBe(true);
   });
 
-  it('nur für Rassen mit Spezialschiff; die übrigen folgen in Teil 3', () => {
-    const withShip: RaceId[] = ['nyxari', 'korund', 'lumen', 'sylph', 'chitari'];
-    for (const race of withShip) expect(getSpecialShipType(race), race).toBeDefined();
-    for (const race of ['terran', 'drakonid', 'collective', 'pyrarch', 'umbrite'] as RaceId[]) {
-      expect(getSpecialShipType(race)).toBeUndefined();
+  it('seit Phase 93 hat jede Rasse ein Spezialschiff und kann Sonderprojekte erforschen', () => {
+    for (const race of RACE_IDS) {
+      expect(getSpecialShipType(race), race).toBeDefined();
       const e = makeEmpire(race, { resources: { credits: 1_000_000, titanium: 0, nexium: 0 } });
-      expect(checkCanResearch({ ...e, research: { ...e.research, nexiumSynthesis: 2 } }, 'specialProjects')).toEqual({
+      expect(checkCanResearch({ ...e, research: { ...e.research, nexiumSynthesis: 2 } }, 'specialProjects'), race).not.toEqual({
         ok: false,
         reason: REASONS.RESEARCH_NOT_FOR_RACE,
       });

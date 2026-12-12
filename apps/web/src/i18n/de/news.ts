@@ -15,6 +15,15 @@ export const news = {
   },
   kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
   entries: {
+    '0.87.0': {
+      title: 'Spezialschiffe für alle Rassen',
+      items: [
+        added('Jetzt hat jede Rasse ihr Spezialschiff: Bergungsträger (Terraner) holt nach einem Sieg zerstörte eigene Schiffe zurück, Hortplünderer (Drakoniden) raubt Vorräte samt Nexium, Assimilator (Tech-Kollektiv) macht zerstörte Gegnerschiffe zu eigenen Sprengdrohnen, Glutbomber (Pyrarchen) brennt Einrichtungen nieder und Abfangnetz (Umbriten) fängt feindliche Spionage ab.'),
+        added('Kampf- und Spionageberichte zeigen, was die Spezialschiffe bewirkt haben.'),
+        changed('Die Forschung Sonderprojekte steht damit allen Rassen offen. Der Glutbomber wirkt nicht gegen Ziele mit weniger als der Hälfte deiner Punkte.'),
+        fixed('Das angekündigte Season-Ende wurde manchmal eine Millisekunde zu früh vermerkt.'),
+      ],
+    },
     '0.86.0': {
       title: 'Spezialschiffe',
       items: [

@@ -212,8 +212,9 @@ export function Shipyard({ game }: { game: GameApi }) {
         {table('spy')}
         <p className="dim small">{t.note}</p>
       </Panel>
-      <Panel title={t.specialTitle} aside={capacityInfo}>
-        {special ? (
+      {/* Seit Phase 93 hat jede Rasse ihr Spezialschiff */}
+      {special && (
+        <Panel title={t.specialTitle} aside={capacityInfo}>
           <div data-testid="special-ship">
             {table(SHIPS[special].kind, special)}
             <p className="small">{abilityText(i18n, special)}</p>
@@ -223,12 +224,8 @@ export function Shipyard({ game }: { game: GameApi }) {
             </p>
             {e.research.specialProjects < 1 && <p className="dim small" data-testid="special-ship-locked">{t.specialLocked}</p>}
           </div>
-        ) : (
-          <p className="dim small" data-testid="special-ship-planned">
-            {t.specialPlanned(m.raceGuide.plannedSpecial[e.race as keyof typeof m.raceGuide.plannedSpecial] ?? '')}
-          </p>
-        )}
-      </Panel>
+        </Panel>
+      )}
     </div>
   );
 }

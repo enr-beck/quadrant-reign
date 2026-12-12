@@ -171,6 +171,14 @@ function Details({ view, event, archived = false }: { view: PlayerView; event: G
           {r.defenderRecycled !== undefined && <tr><th>{t.defenderRecycled}</th><td>{t.creditsValue(fmt(r.defenderRecycled))}</td></tr>}
           {r.attackerSalvaged !== undefined && <tr><th>{t.attackerSalvaged}</th><td>{t.titaniumValue(fmt(r.attackerSalvaged))}</td></tr>}
           {r.defenderSalvaged !== undefined && <tr><th>{t.defenderSalvaged}</th><td>{t.titaniumValue(fmt(r.defenderSalvaged))}</td></tr>}
+          {r.attackerRecovered && <tr><th>{t.attackerRecovered}</th><td>{shipList(i18n, r.attackerRecovered)}</td></tr>}
+          {r.defenderRecovered && <tr><th>{t.defenderRecovered}</th><td>{shipList(i18n, r.defenderRecovered)}</td></tr>}
+          {r.attackerAssimilated && <tr><th>{t.attackerAssimilated}</th><td>{shipList(i18n, r.attackerAssimilated)}</td></tr>}
+          {r.defenderAssimilated && <tr><th>{t.defenderAssimilated}</th><td>{shipList(i18n, r.defenderAssimilated)}</td></tr>}
+          {r.plundered && <tr><th>{t.plundered}</th><td>{t.resourcesValue(fmt(r.plundered.credits), fmt(r.plundered.titanium), r.plundered.nexium ? fmt(r.plundered.nexium) : undefined)}</td></tr>}
+          {r.buildingsBurned && (
+            <tr><th>{t.buildingsBurned}</th><td>{BUILDING_IDS.filter((b) => (r.buildingsBurned![b] ?? 0) > 0).map((b) => m.common.countOf(fmt(r.buildingsBurned![b]!), m.buildings[b])).join(', ')}</td></tr>
+          )}
         </tbody>
       </table>
       {event.breakdown && <p className="dim small">{t.breakdownHint}</p>}
@@ -200,6 +208,7 @@ function Details({ view, event, archived = false }: { view: PlayerView; event: G
         <tbody>
           <tr><th>{t.target}</th><td><EmpireTag view={view} id={r.targetId} /></td></tr>
           <tr><th>{t.spies}</th><td>{t.spiesSentLost(fmt(r.spiesSent), fmt(r.spiesLost))}</td></tr>
+          {r.intercepted && <tr><th>{t.intercepted}</th><td data-testid="spy-intercepted">{t.interceptedValue}</td></tr>}
           {r.sent && <tr><th>{t.spiesSent}</th><td>{shipList(i18n, r.sent)}</td></tr>}
           {r.lost && r.spiesLost > 0 && <tr><th>{t.spiesLost}</th><td>{shipList(i18n, r.lost)}</td></tr>}
           {r.returnTick !== undefined && (
@@ -250,6 +259,7 @@ function Details({ view, event, archived = false }: { view: PlayerView; event: G
           {event.success && event.attackerId && (
             <tr><th>{t.tracedAttacker}</th><td><EmpireTag view={view} id={event.attackerId} /></td></tr>
           )}
+          {event.intercepted && <tr><th>{t.intercepted}</th><td>{t.interceptedOwn}</td></tr>}
           {event.spiesSent !== undefined && event.spiesLost !== undefined && (
             <tr><th>{t.enemySpies}</th><td>{t.enemySpiesValue(fmt(event.spiesSent), fmt(event.spiesLost))}</td></tr>
           )}

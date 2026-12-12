@@ -130,6 +130,12 @@ export const ships = {
   lumenGuidingStar: 'Leitstern',
   sylphJumpCorvette: 'Sprungkorvette',
   chitariNestShip: 'Nestschiff',
+  // Phase 93
+  terranSalvageCarrier: 'Bergungsträger',
+  drakonidHoardRaider: 'Hortplünderer',
+  collectiveAssimilator: 'Assimilator',
+  pyrarchEmberBomber: 'Glutbomber',
+  umbriteInterceptorNet: 'Abfangnetz',
 } satisfies Record<ShipTypeId, string>;
 
 /** `effect` bekommt die Wirkung pro Stufe (Prozent bereits formatiert bzw. Anzahl) */
@@ -186,15 +192,12 @@ export const raceGuide = {
     fleetCommand: (pct: string, per: N) => `${pct} Angriff und Verteidigung der Flotte, in der er fliegt (daheim für die Verteidigung); je angefangene ${per} Schiffe wirkt höchstens 1 Leitstern`,
     jumpDrive: (pct: string, per: N) => `Flugzeit der Flotte ${pct}, wenn mindestens 1 Korvette je angefangene ${per} Schiffe mitfliegt`,
     nest: (ticks: N, count: N, ship: string) => `Alle ${ticks} Ticks ${count} ${ship} je Nestschiff im Heimatsektor, bis zur freien Kapazität`,
+    salvage: (per: N, pct: string) => `Nach einem gewonnenen Kampf holt jeder Träger bis zu ${per} zerstörte eigene Kampfschiffe zurück, höchstens ${pct} der Verluste (im Angriff mit der Rückflotte, daheim sofort)`,
+    plunder: (pct: string, cargo: N) => `Ein gewonnener Angriff raubt ${pct} der ungeschützten Vorräte; Credits und Titanium bis ${cargo} Credit-Wert je Schiff, Nexium ohne Grenze`,
+    assimilate: (pct: string, max: string, ship: string) => `Nach einem gewonnenen Kampf werden je Assimilator ${pct} der zerstörten Gegnerschiffe zu eigenen Schiffen (${ship}), höchstens ${max}, bis zur freien Kapazität`,
+    scorch: (per: N, max: N, pct: string) => `Ein gewonnener Angriff zerstört zusätzlich ${per} Einrichtungen je Bomber, höchstens ${max} je Kampf; wirkt nicht gegen Ziele unter ${pct} deiner Punkte`,
+    interceptSpy: (pct: string, max: string) => `Je Netz im Heimatsektor ${pct} Chance, eine feindliche Spionagemission vor der Ausführung abzufangen, höchstens ${max}`,
   },
-  /** Spezialschiffe der Rassen, die erst in Teil 3 kommen */
-  plannedSpecial: {
-    terran: 'Bergungsträger: holt nach dem Kampf einen Teil der zerstörten eigenen Kampfschiffe zurück',
-    drakonid: 'Hortplünderer: ein gewonnener Angriff raubt einen Teil der ungeschützten Vorräte',
-    collective: 'Assimilator: nach gewonnenem Kampf werden zerstörte Gegnerschiffe zu eigenen Sprengdrohnen',
-    pyrarch: 'Glutbomber: ein gewonnener Angriff zerstört zusätzlich Einrichtungen',
-    umbrite: 'Abfangnetz: fängt feindliche Spionagemissionen vor der Ausführung ab',
-  } satisfies Partial<Record<RaceId, string>>,
 };
 
 export const modifiers = {
@@ -238,7 +241,7 @@ export const reasons = {
   BUILDING_LOCKED: 'Diese Einrichtung braucht zuerst eine Forschung',
   SHIP_LOCKED: 'Dieses Spezialschiff braucht zuerst die Forschung Sonderprojekte',
   SPECIAL_SHIP_LIMIT: 'Mehr Spezialschiffe erlaubt deine Quadrantenzahl nicht (1 je 50 Quadranten)',
-  RESEARCH_NOT_FOR_RACE: 'Für deine Rasse gibt es das Spezialschiff noch nicht',
+  RESEARCH_NOT_FOR_RACE: 'Diese Forschung steht deiner Rasse nicht zur Verfügung',
   UNKNOWN_TRADE_GOOD: 'Unbekannte Ware',
   INVALID_FLAG: 'Ungültiger Schalter',
   NO_FREE_QUADRANTS: 'Nicht genug freie Quadranten',

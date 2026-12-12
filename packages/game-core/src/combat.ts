@@ -20,14 +20,15 @@ import {
   WINNER_BASE_LOSS_RATE,
 } from './constants';
 import { clamp, floorSafe, roundSafe } from './math';
-import { getFreeQuadrants, getHangarShelter, getScoutStationBonus } from './modifiers';
+import { getExposedResources, getFreeQuadrants, getHangarShelter, getScoutStationBonus, getShipCapacity, getUsedCapacity } from './modifiers';
 import { getEmpireScore, getSiegeLossFactor, getSiegeStatus, getSizeProtectionFactor, recordLostDefense } from './protection';
+import { addResources } from './resources';
 import { nextFloat, type RngState } from './rng';
-import { sumShips } from './ships';
-import { getCommandBonus } from './specialShips';
+import { addShips, countShips, sumShips } from './ships';
+import { burnBuildings, getAssimilatedShips, getCapacityUse, getCommandBonus, getPlunder, getRecoveredShips, getScorchCount } from './specialShips';
 import { destroySpyActions } from './spyActions';
 import { updateEmpire } from './state';
-import type { CombatBreakdown, CombatForceTier, FullCombatBreakdown, CombatProfile, CombatReport, Empire, EmpireId, GameState, PowerBreakdown, ShipCounts, ShipTypeId } from './types';
+import type { BuildingId, CombatBreakdown, CombatForceTier, FullCombatBreakdown, CombatProfile, CombatReport, Empire, EmpireId, GameState, PowerBreakdown, ShipCounts, ShipTypeId } from './types';
 
 // ---------------------------------------------------------------------------
 // Kampfkraft
@@ -468,24 +469,48 @@ export function resolveBattle(
   const spyActionsAfter = destroySpyActions(defender, attackerWon ? RACES[attacker.race].modifiers.enemySpyActionsDestroyed : 0);
   const defenderSpyActionsDestroyed = spyActionsAfter.destroyed;
 
+  // Spezialschiffe nach dem Kampf (Phase 93): Fähigkeiten wirken nur für die Siegerseite und nur mit überlebenden Schiffen.
+  // Freie Kapazität vor dem Kampf zuzüglich der eigenen Verluste (die angreifende Flotte zählt hier noch mit).
+  const freeAfter = (e: Empire, losses: ShipCounts) => getShipCapacity(e) - getUsedCapacity(e) + getCapacityUse(losses);
+  const winnerSurvivors = attackerWon ? attackerResult.survivors : defenderResult.survivors;
+  const recovered = getRecoveredShips(winnerSurvivors, attackerWon ? attackerResult.losses : defenderResult.losses);
+  const assimilated = attackerWon
+    ? getAssimilatedShips(winnerSurvivors, defenderResult.losses, freeAfter(attacker, attackerResult.losses) - getCapacityUse(recovered))
+    : getAssimilatedShips(winnerSurvivors, attackerResult.losses, freeAfter(defender, defenderResult.losses) - getCapacityUse(recovered));
+  const gained = addShips(recovered, assimilated);
+  const plundered = attackerWon ? getPlunder(attackerResult.survivors, getExposedResources(defender), MARKET_BASE_PRICE) : undefined;
+  const scorch = attackerWon ? getScorchCount(attackerResult.survivors, getEmpireScore(attacker), getEmpireScore(defender)) : 0;
+  let buildingsBurned: Partial<Record<BuildingId, number>> | undefined;
+
   let next: GameState = { ...state, rng: rng3 ?? rngBeforeSettle };
   next = updateEmpire(next, defenderId, (e) => {
-    const after = credit(
-      removeQuadrants({ ...e, ships: defenderResult.survivors, spyActions: spyActionsAfter.spyActions }, quadrantsConquered),
+    const ships = attackerWon ? defenderResult.survivors : addShips(defenderResult.survivors, gained);
+    let after = credit(
+      removeQuadrants({ ...e, ships, spyActions: spyActionsAfter.spyActions }, quadrantsConquered),
       defenderRecycled,
       defenderSalvaged,
     );
+    if (plundered) after = { ...after, resources: addResources(after.resources, plundered, -1) };
+    if (scorch > 0) {
+      const burn = burnBuildings(after.buildings, scorch);
+      if (Object.keys(burn.burned).length > 0) buildingsBurned = burn.burned;
+      after = { ...after, buildings: burn.buildings };
+    }
     return attackerWon ? recordLostDefense(after, state.tick) : after;
   });
-  if (quadrantsConquered > 0 || attackerRecycled > 0 || attackerSalvaged > 0) {
-    next = updateEmpire(next, attackerId, (e) =>
-      credit({ ...e, quadrants: e.quadrants + quadrantsConquered }, attackerRecycled, attackerSalvaged),
-    );
+  if (quadrantsConquered > 0 || attackerRecycled > 0 || attackerSalvaged > 0 || plundered) {
+    next = updateEmpire(next, attackerId, (e) => {
+      const after = credit({ ...e, quadrants: e.quadrants + quadrantsConquered }, attackerRecycled, attackerSalvaged);
+      return plundered ? { ...after, resources: addResources(after.resources, plundered) } : after;
+    });
   }
+  const recoveredReport = countShips(recovered) > 0 ? recovered : undefined;
+  const assimilatedReport = countShips(assimilated) > 0 ? assimilated : undefined;
 
   return {
     state: next,
-    survivors: attackerResult.survivors,
+    // Zurückgeholte und assimilierte Schiffe des siegreichen Angreifers fliegen mit der Rückflotte heim
+    survivors: attackerWon ? addShips(attackerResult.survivors, gained) : attackerResult.survivors,
     breakdown: {
       attack: {
         ships: getRawAttack(fleetShips),
@@ -522,6 +547,10 @@ export function resolveBattle(
       ...(attackerSalvaged > 0 ? { attackerSalvaged } : {}),
       ...(defenderSalvaged > 0 ? { defenderSalvaged } : {}),
       ...(defenderSpyActionsDestroyed > 0 ? { defenderSpyActionsDestroyed } : {}),
+      ...(recoveredReport ? (attackerWon ? { attackerRecovered: recoveredReport } : { defenderRecovered: recoveredReport }) : {}),
+      ...(assimilatedReport ? (attackerWon ? { attackerAssimilated: assimilatedReport } : { defenderAssimilated: assimilatedReport }) : {}),
+      ...(plundered ? { plundered } : {}),
+      ...(buildingsBurned ? { buildingsBurned } : {}),
     },
   };
 }

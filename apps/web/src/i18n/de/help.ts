@@ -101,7 +101,7 @@ export const help = {
     specialShips: {
       title: 'Spezialschiffe',
       body: (v: HelpValues) => [
-        `Jede Rasse hat ein eigenes Spezialschiff mit einer besonderen Fähigkeit; welches, steht in der Werft und bei den Rassen. Fünf Rassen bekommen ihres erst mit einer späteren Version, bis dahin ist es dort als geplant beschrieben.`,
+        `Jede Rasse hat ein eigenes Spezialschiff mit einer besonderen Fähigkeit; welches, steht in der Werft und bei den Rassen.`,
         `Freigeschaltet wird es mit der Forschung Sonderprojekte (Ebene 3, ab Nexium-Synthese Stufe ${v.specialRequiresLevel}). Ein Spezialschiff kostet ${v.specialCredits} Credits, ${v.specialTitanium} Titanium und ${v.specialNexium} Nexium, braucht ${v.specialTicks} Ticks Bauzeit und belegt ${v.specialCapacity} Plätze Schiffskapazität.`,
         `Je volle ${v.specialPerQuadrants} Quadranten darfst du ein Spezialschiff haben, mindestens eines; Schiffe daheim, in Flotten und im Bau zählen mit. Verlierst du Quadranten, behältst du vorhandene Spezialschiffe, kannst aber keine neuen bauen.`,
         'Spezialschiffe kämpfen mit schwachen Werten mit und können zerstört werden. Die Schiffsbrut erzeugt keine Spezialschiffe.',

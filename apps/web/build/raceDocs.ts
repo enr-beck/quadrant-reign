@@ -21,10 +21,7 @@ export function renderRaceDocs(lang: Language): string {
   const i18n = createI18n(lang);
   const parts = RACE_IDS.map((race) => {
     const special = getSpecialShipType(race);
-    const planned = i18n.m.raceGuide.plannedSpecial[race as keyof typeof i18n.m.raceGuide.plannedSpecial];
-    const specialLine = special
-      ? `**${i18n.m.raceGuide.specialShip}:** ${i18n.m.ships[special]}: ${abilityText(i18n, special)}`
-      : planned && `**${i18n.m.raceGuide.specialShip} (${i18n.m.raceGuide.planned}):** ${planned}`;
+    const specialLine = special && `**${i18n.m.raceGuide.specialShip}:** ${i18n.m.ships[special]}: ${abilityText(i18n, special)}`;
     const { columns, numeric, rows } = raceShipTable(i18n, race);
     const cls = (i: number) => (numeric[i] ? ' class="num"' : '');
     const head = columns.map((c, i) => `<th${cls(i)}>${escapeHtml(c)}</th>`).join('');

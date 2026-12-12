@@ -71,7 +71,7 @@ Every facility takes 20 ticks to build. When all quadrants are built on, annex n
 
 Every race has four combat ships and one or two spy ships. Ships cost credits and titanium, take 20 ticks to build (fewer for some races) and use up **capacity**, which comes from quadrants and docks. Dismissing ships in the home sector refunds 40 % of their base price (without the construction hall discount). If your fleet is over capacity (after demolishing docks or losing quadrants), 10 % of the excess (at least one ship) is lost from the home sector every tick, proportionally by ship type; fleets and ships under construction count toward the excess but are not lost.
 
-On top of that each race has a **special ship** with its own ability (see the races below). The research Special Projects unlocks it; it also costs Nexium, uses 5 capacity slots, and one is allowed per full 50 quadrants (at least one). Five races get theirs only with a later version.
+On top of that each race has a **special ship** with its own ability (see the races below). The research Special Projects unlocks it; it also costs Nexium, uses 5 capacity slots, and one is allowed per full 50 quadrants (at least one).
 
 ## Races and their ships
 
@@ -95,7 +95,7 @@ The tables show the values with the race bonus, and the base value in brackets w
 
 **Bonuses:** −15% quadrant cost, +15% ship capacity, −5 ticks build time of facilities and quadrants, +15% recycling of destroyed ships
 
-**Special ship (Planned):** Salvage Carrier: brings back part of your destroyed combat ships after a battle
+**Special ship:** Salvage Carrier: After a won battle each carrier brings back up to 5 of your destroyed combat ships, at most 15% of the losses (in an attack with the returning fleet, at home immediately)
 
 <table class="data race-ships">
 <thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Nexium</th><th class="num">Build time</th></tr></thead>
@@ -106,6 +106,7 @@ The tables show the values with the race bonus, and the base value in brackets w
 <tr><td>Battlecruiser</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">100</td><td class="num" data-label="Defense">115</td><td class="num" data-label="Credits">7,480</td><td class="num" data-label="Titanium">1,062</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
 <tr><td>Nightjar</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">20</td><td class="num" data-label="Defense">10</td><td class="num" data-label="Credits">400</td><td class="num" data-label="Titanium">125</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
 <tr><td>Signal Warden</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">10</td><td class="num" data-label="Defense">20</td><td class="num" data-label="Credits">600</td><td class="num" data-label="Titanium">75</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Salvage Carrier</td><td data-label="Type">Special ship</td><td class="num" data-label="Attack">0</td><td class="num" data-label="Defense">30</td><td class="num" data-label="Credits">2,000</td><td class="num" data-label="Titanium">500</td><td class="num" data-label="Nexium">300</td><td class="num" data-label="Build time">40 ticks</td></tr>
 </tbody>
 </table>
 
@@ -115,7 +116,7 @@ The tables show the values with the race bonus, and the base value in brackets w
 
 **Bonuses:** −30% combat losses, +20% conquered quadrants, −10 ticks flight time, −25% nexium yield of refineries (drawback)
 
-**Special ship (Planned):** Hoard Raider: a won attack loots part of the unprotected stock
+**Special ship:** Hoard Raider: A won attack loots 15% of the unprotected stock; credits and titanium up to 10,000 credit value per ship, Nexium without limit
 
 <table class="data race-ships">
 <thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Nexium</th><th class="num">Build time</th></tr></thead>
@@ -126,6 +127,7 @@ The tables show the values with the race bonus, and the base value in brackets w
 <tr><td>Wyrm Dreadnought</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">135</td><td class="num" data-label="Defense">88</td><td class="num" data-label="Credits">4,720</td><td class="num" data-label="Titanium">1,344</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
 <tr><td>Mist Stalker</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">20</td><td class="num" data-label="Defense">0</td><td class="num" data-label="Credits">500</td><td class="num" data-label="Titanium">25</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
 <tr><td>Hoard Ward</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">10</td><td class="num" data-label="Defense">20</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">225</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Hoard Raider</td><td data-label="Type">Special ship</td><td class="num" data-label="Attack">20</td><td class="num" data-label="Defense">20</td><td class="num" data-label="Credits">2,000</td><td class="num" data-label="Titanium">500</td><td class="num" data-label="Nexium">300</td><td class="num" data-label="Build time">40 ticks</td></tr>
 </tbody>
 </table>
 
@@ -156,7 +158,7 @@ The tables show the values with the race bonus, and the base value in brackets w
 
 **Bonuses:** −10% quadrant cost, +70% ship capacity, −15% combat ship cost, −15% facility cost, Ship brood: free ships every tick, 3% of your quadrants, split by the share of your ship types
 
-**Special ship (Planned):** Assimilator: after a won battle, destroyed enemy ships become your own Blast Drones
+**Special ship:** Assimilator: After a won battle, 2.5% of the destroyed enemy ships per Assimilator become your own ships (Blast Drone), at most 5%, up to the free capacity
 
 <table class="data race-ships">
 <thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Nexium</th><th class="num">Build time</th></tr></thead>
@@ -167,6 +169,7 @@ The tables show the values with the race bonus, and the base value in brackets w
 <tr><td>Construct Colossus</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">60</td><td class="num" data-label="Defense">50</td><td class="num" data-label="Credits">2,295 (2,700)</td><td class="num" data-label="Titanium">765 (900)</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
 <tr><td>Probe Node</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">20</td><td class="num" data-label="Defense">10</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">200</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
 <tr><td>Cloak Node</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">10</td><td class="num" data-label="Defense">20</td><td class="num" data-label="Credits">800</td><td class="num" data-label="Titanium">0</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Assimilator</td><td data-label="Type">Special ship</td><td class="num" data-label="Attack">20</td><td class="num" data-label="Defense">20</td><td class="num" data-label="Credits">1,700 (2,000)</td><td class="num" data-label="Titanium">425 (500)</td><td class="num" data-label="Nexium">255 (300)</td><td class="num" data-label="Build time">40 ticks</td></tr>
 </tbody>
 </table>
 
@@ -258,7 +261,7 @@ The tables show the values with the race bonus, and the base value in brackets w
 
 **Bonuses:** +10% ship capacity, −5 ticks flight time, +30% enemy combat losses, −25% nexium yield of refineries (drawback)
 
-**Special ship (Planned):** Ember Bomber: a won attack also destroys facilities
+**Special ship:** Cinder Bomber: A won attack also destroys 2 facilities per bomber, at most 6 per battle; no effect on targets below 50% of your points
 
 <table class="data race-ships">
 <thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Nexium</th><th class="num">Build time</th></tr></thead>
@@ -269,6 +272,7 @@ The tables show the values with the race bonus, and the base value in brackets w
 <tr><td>Fire Colossus</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">144</td><td class="num" data-label="Defense">60</td><td class="num" data-label="Credits">4,640</td><td class="num" data-label="Titanium">1,000</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
 <tr><td>Smoketongue</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">20</td><td class="num" data-label="Defense">0</td><td class="num" data-label="Credits">660</td><td class="num" data-label="Titanium">0</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
 <tr><td>Ash Watch</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">0</td><td class="num" data-label="Defense">30</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">330</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Cinder Bomber</td><td data-label="Type">Special ship</td><td class="num" data-label="Attack">30</td><td class="num" data-label="Defense">10</td><td class="num" data-label="Credits">2,000</td><td class="num" data-label="Titanium">500</td><td class="num" data-label="Nexium">300</td><td class="num" data-label="Build time">40 ticks</td></tr>
 </tbody>
 </table>
 
@@ -278,7 +282,7 @@ The tables show the values with the race bonus, and the base value in brackets w
 
 **Bonuses:** −8 ticks flight time, +50% losses of enemy spies, 50% of the target's saved spy actions destroyed by a won attack, 80% cloaked attacks: attacker unknown, no own losses on a victory
 
-**Special ship (Planned):** Interceptor Net: intercepts enemy spy missions before they are carried out
+**Special ship:** Interceptor Net: Each net at home gives a 3% chance to intercept an enemy spy mission before it is carried out, at most 20%
 
 <table class="data race-ships">
 <thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Nexium</th><th class="num">Build time</th></tr></thead>
@@ -289,6 +293,7 @@ The tables show the values with the race bonus, and the base value in brackets w
 <tr><td>Dark Throne</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">100</td><td class="num" data-label="Defense">80</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">1,955</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
 <tr><td>Listener</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">20</td><td class="num" data-label="Defense">0</td><td class="num" data-label="Credits">800</td><td class="num" data-label="Titanium">40</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
 <tr><td>Mirage</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">0</td><td class="num" data-label="Defense">45</td><td class="num" data-label="Credits">150</td><td class="num" data-label="Titanium">500</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Interceptor Net</td><td data-label="Type">Special ship</td><td class="num" data-label="Attack">0</td><td class="num" data-label="Defense">20</td><td class="num" data-label="Credits">2,000</td><td class="num" data-label="Titanium">500</td><td class="num" data-label="Nexium">300</td><td class="num" data-label="Build time">40 ticks</td></tr>
 </tbody>
 </table>
 

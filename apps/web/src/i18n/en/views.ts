@@ -134,7 +134,6 @@ export const shipyard: Messages['shipyard'] = {
   specialLimit: (n: N, max: N, per: N) => `${n} of at most ${max} special ships (1 per ${per} quadrants; home, fleets and construction count).`,
   specialCapacity: (n: N) => `Uses ${n} slots of ship capacity.`,
   specialLocked: 'Needs the research Special Projects (tier 3, from Nexium Synthesis 2).',
-  specialPlanned: (text: string) => `Planned: ${text}. Comes with a later version.`,
   capacity: (used: N, total: N) => `Capacity ${used} / ${total}`,
   capacityLabel: 'Ship capacity',
   capacityInfoLabel: 'Why does every ship count the same?',

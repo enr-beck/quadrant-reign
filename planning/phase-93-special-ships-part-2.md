@@ -1,6 +1,6 @@
 # Phase 93: Spezialschiffe, Teil 2 (komplexe Fähigkeiten der übrigen fünf Rassen)
 
-> Übersicht: [plan.md](plan.md) · Stand: 🚧 angelegt, Umsetzung noch nicht begonnen (Teil 3 Punkt 3 von [concept-new-resource-special-ships.md](concept-new-resource-special-ships.md), Fortsetzung von [Phase 92](phase-92-special-ships.md))
+> Übersicht: [plan.md](plan.md) · Stand: 🚧 umgesetzt, noch nicht veröffentlicht (Version 0.87.0) (Teil 3 Punkt 3 von [concept-new-resource-special-ships.md](concept-new-resource-special-ships.md), Fortsetzung von [Phase 92](phase-92-special-ships.md))
 
 ## Ausgangslage
 - Seit Phase 92 (0.86.0) gibt es den Rahmen für Spezialschiffe: Forschung Sonderprojekte (Ebene 3, eine Stufe, braucht Nexium-Synthese 2), `ShipDef.ability`, Grenze 1 je volle 50 Quadranten (mindestens 1), Kapazität 5, Kosten 2.000 Cr + 500 Ti + 300 Nexium, 40 Ticks, Werft-Panel, KI-Bau (`aiBuildSpecialShips`). Umgesetzt sind Schattenkurier, Tiefenbohrschiff, Leitstern, Sprungkorvette und Nestschiff.
@@ -25,31 +25,38 @@
 ## Entscheidungen
 - **Varianten** (User, 2026-12-12): alle fünf Schiffe aus dem Konzept, jeweils in der entschärften bzw. gestärkten Fassung (siehe Tabelle).
 - **Umfang** (User, 2026-12-12): eine Phase für alle fünf, damit die Rassen-Sperre in einem Schritt fällt.
-- **Werte:** Kosten, Bauzeit, Kapazität und Grenze wie in Phase 92; Kampfwerte „niedrig“ wie dort (Vorschlag: Bergungsträger 0/30, Hortplünderer 20/20, Assimilator 20/20, Glutbomber 30/10, Abfangnetz Spionage 0/20). Feinschliff per `npm run simulate`.
+- **Werte:** Kosten, Bauzeit, Kapazität und Grenze wie in Phase 92; Kampfwerte Bergungsträger 0/30, Hortplünderer 20/20, Assimilator 20/20, Glutbomber 30/10, Abfangnetz Spionage 0/20 (Art „spy“, bleibt daheim).
+- **Bergungsträger** (User, 2026-12-12): wirkt für die Siegerseite im Angriff (zurückgeholte Schiffe fliegen mit der Rückflotte) und in der Verteidigung (sofort daheim); nur überlebende Träger zählen, Spezialschiffe werden nicht zurückgeholt, anteilig auf die Schiffstypen verteilt.
+- **Hortplünderer** (User, 2026-12-12): Laderaum in Credit-Wert, Titanium zum festen `MARKET_BASE_PRICE`; Beute aus den ungeschützten Vorräten vor dem Kampf, sofort gutgeschrieben (wie Recycling).
+- **Assimilator** (Umsetzung): wirkt für die Siegerseite (Angriff und Verteidigung); freie Kapazität = Kapazität − belegt + eigene Verluste − zurückgeholte Schiffe.
+- **Glutbomber** (User, 2026-12-12): größter Bestand zuerst (wie beim Quadrantverlust, ohne Zufall), Schutz nach Rangpunkten (`getEmpireScore`) vor dem Kampf; wirkt nach dem Quadrantverlust.
+- **Abfangnetz** (User, 2026-12-12): abgefangene Mission zählt wie eine gescheiterte (Verluste inkl. Umbriten-Bonus, Statistik, Berichte); gewürfelt nur, wenn das Ziel Netze hat. `STATE_VERSION` bleibt 25 (keine neuen Pflichtfelder).
 - **Version:** 0.87.0 (Minor, weil Spielstand, Protokoll und Server betroffen; 0.86.0 ist veröffentlicht). Protokollversion steigt (43); `STATE_VERSION` steigt nur, falls ein neues Pflichtfeld nötig ist.
 
 ## Arbeitspakete
-- [ ] game-core Typen & Konstanten: fünf Schiffe in `SHIPS`, neue `ShipAbility`-Arten (`salvage`, `plunder`, `assimilate`, `scorch`, `interceptSpy`), Werte in `constants.ts`
-- [ ] Bergungsträger: nach gewonnenem Kampf Rückholung in `resolveBattle`/Rückflug (`combat.ts`, `tick.ts`)
-- [ ] Hortplünderer: Beute nach gewonnenem Angriff, Bunker beachtet, Laderaum für Cr/Ti, Nexium ohne Grenze (`combat.ts`, Ressourcen beim Verteidiger abziehen)
-- [ ] Assimilator: Sprengdrohnen aus zerstörten Gegnerschiffen, bis zur freien Kapazität
-- [ ] Glutbomber: Einrichtungen auf nicht eroberten Quadranten zerstören, Obergrenze je Kampf, Punkte-Schutzregel; Verteidiger-Bericht
-- [ ] Abfangnetz: Abfangchance in `resolveSpyMission` vor der Ausführung (Seeded-PRNG), Berichte für beide Seiten
-- [ ] Rassen-Sperre von Sonderprojekte aufheben; KI-Profile und Heuristiken (`withSpecialProjects`, `chooseAttackFleet`, `aiBuildSpecialShips`)
-- [ ] Unit-Tests: jede Fähigkeit mit Grenzfällen (Niederlage ohne Wirkung, Obergrenzen, Bunker, Kapazität, Punkte-Schutz, PRNG-Determinismus), KI, ggf. Migration
-- [ ] Server/Protokoll: `PROTOCOL_VERSION` 43, Server-Tests anpassen
-- [ ] Web: Berichte (Kampf, Spionage, Verteidiger), Werft (geplant → Schiff), `raceGuide.plannedSpecial` entfernen; Texte in `i18n/de/…`/`en/…`
-- [ ] Hilfe und `docs/gameplay*.md` (`npm run docs`, Schiffe geändert)
-- [ ] Balancing per `npm run simulate`, Ergebnis im Statuslog
-- [ ] Browser-Test Desktop und Smartphone (`mobile.spec.ts`: Werft für eine der neuen Rassen, Bericht mit Fähigkeitszeile), Screenshots prüfen
-- [ ] Version 0.87.0, CHANGELOG, Neuigkeiten (`/release`)
+- [x] game-core Typen & Konstanten: fünf Schiffe in `SHIPS`, neue `ShipAbility`-Arten (`salvage`, `plunder`, `assimilate`, `scorch`, `interceptSpy`), Werte in `constants.ts`
+- [x] Bergungsträger: nach gewonnenem Kampf Rückholung in `resolveBattle`/Rückflug (`combat.ts`, `tick.ts`)
+- [x] Hortplünderer: Beute nach gewonnenem Angriff, Bunker beachtet, Laderaum für Cr/Ti, Nexium ohne Grenze (`combat.ts`, Ressourcen beim Verteidiger abziehen)
+- [x] Assimilator: Sprengdrohnen aus zerstörten Gegnerschiffen, bis zur freien Kapazität
+- [x] Glutbomber: Einrichtungen auf nicht eroberten Quadranten zerstören, Obergrenze je Kampf, Punkte-Schutzregel; Verteidiger-Bericht
+- [x] Abfangnetz: Abfangchance in `resolveSpyMission` vor der Ausführung (Seeded-PRNG), Berichte für beide Seiten
+- [x] Rassen-Sperre von Sonderprojekte aufheben; KI-Profile und Heuristiken (`withSpecialProjects`, `chooseAttackFleet`, `aiBuildSpecialShips`)
+- [x] Unit-Tests: jede Fähigkeit mit Grenzfällen (Niederlage ohne Wirkung, Obergrenzen, Bunker, Kapazität, Punkte-Schutz, PRNG-Determinismus), KI, ggf. Migration
+- [x] Server/Protokoll: `PROTOCOL_VERSION` 43, Server-Tests anpassen
+- [x] Web: Berichte (Kampf, Spionage, Verteidiger), Werft (geplant → Schiff), `raceGuide.plannedSpecial` entfernen; Texte in `i18n/de/…`/`en/…`
+- [x] Hilfe und `docs/gameplay*.md` (`npm run docs`, Schiffe geändert)
+- [x] Balancing per `npm run simulate`, Ergebnis im Statuslog
+- [x] Browser-Test Desktop und Smartphone (`mobile.spec.ts`: Werft für eine der neuen Rassen, Bericht mit Fähigkeitszeile), Screenshots prüfen
+- [x] Version 0.87.0, CHANGELOG, Neuigkeiten (`/release`)
 
 ## Statuslog
 - 2026-12-12: Phase angelegt. Varianten der fünf Schiffe und Umfang (eine Phase) mit dem User geklärt.
+- 2026-12-12: Umsetzung. game-core: fünf Schiffe, `ShipAbility` `salvage`/`plunder`/`assimilate`/`scorch`/`interceptSpy`, Helfer in `specialShips.ts`, Wirkung in `resolveBattle` und `resolveSpyMission`, KI schickt Schiffe mit Flottenwirkung mit (`FLEET_ABILITIES`), Rassen-Sperre fällt von selbst (alle Rassen haben ein Schiff), `PROTOCOL_VERSION` 43. Web: Namen, Fähigkeitstexte, Berichtszeilen (zurückgeholt, assimiliert, geplündert, niedergebrannt, abgefangen), „geplant“ entfernt, Hilfe/Anleitung, `npm run docs`, Screenshots. Zusätzlich die Korrektur am Season-Ende (Server).
+- 2026-12-12: E2E-Fixtures `hangarSession`/`lostAttackSession` nahmen „das letzte Kampfschiff der Rasse“ – das war jetzt das Spezialschiff; schließen Spezialschiffe aus.
+- 2026-12-12: Checks: `npm run typecheck` grün; Vitest 1413/1413 (game-core 871, davon 16 in `specialShipsPhase93.test.ts`); Web-Build ok; Playwright chromium (game, gameplay, revenge, return-feedback: 74/74, neu: Terraner-Werft, Kampfbericht mit Plünderung) und mobile/iphone (Spezialschiff, Berichte: 40/40) grün.
+- 2026-12-12: `npm run simulate`: Sonderprojekte erforschen jetzt Terraner (0,9), Lumen (1) und selten Nyxari (0,1); Terraner enden mit weniger Quadranten (849 statt 974), weil Forschung in Nexium/Sonderprojekte geht. Übrige Rassen im Rahmen der Streuung. Werte bleiben.
 
 ## Offene Punkte
-- In 0.87.0 mit aufnehmen (CHANGELOG „Fixed“): Season-Ende wartet, bis der angekündigte Zeitpunkt wirklich erreicht ist (`setTimeout` feuerte ~1 ms zu früh, `endedAt` lag vor `endsAt`; ließ den Server-Test beim Deploy von v0.86.0 scheitern).
-- Bergungsträger: Rückholung sofort in den Heimatsektor oder mit der Rückflotte? (Vorschlag: mit der Rückflotte.)
-- Hortplünderer: Laderaum je Schiff für Credits/Titanium in Cr-Wert (Titanium umgerechnet zum Marktpreis oder fester Faktor?).
-- Glutbomber: Welche Einrichtungen zuerst (zufällig per PRNG oder nach Wert)? Zählt die Punkte-Schutzregel nach Rangliste oder Kampfkraft?
-- Abfangnetz: Verliert der Angreifer bei einer abgefangenen Mission Spione wie bei einer gescheiterten (inkl. Umbriten-Bonus +50 %)?
+- Live-Feedback abwarten: Stärke von Assimilator (Kollektiv bleibt stärkste KI-Rasse) und Glutbomber.
+- Kampfrechner berücksichtigt die Fähigkeiten nach dem Kampf (Bergung, Plünderung, Assimilation, Glutbomber) nicht.
+- Aus Phase 92 weiter offen: Nexium in Entlassen-Rückfrage und Kosten-Tooltip, Tiefenbohrschiff in der Einnahmenübersicht.

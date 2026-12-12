@@ -31,7 +31,7 @@ import { ceilSafe, clamp, floorSafe, roundSafe } from './math';
 import { getExposedResources, getIntelligenceCenterBonus } from './modifiers';
 import { nextFloat } from './rng';
 import { countShips, subtractShips, sumShips } from './ships';
-import { getBunkerBypass, isSpecialShip } from './specialShips';
+import { getBunkerBypass, getInterceptChance, isSpecialShip } from './specialShips';
 import { updateEmpire } from './state';
 import type {
   Empire,
@@ -253,12 +253,22 @@ export function resolveSpyMission(
   const attackPower = getSpyAttackPower(attacker, sent, mission);
   const defensePower = getSpyDefensePower(target);
   const chance = getSpySuccessChance(attackPower, defensePower);
-  const [roll, rng] = nextFloat(state.rng);
-  const success = roll < chance;
+  const [roll, rngRoll] = nextFloat(state.rng);
+  // Abfangnetz des Ziels (Phase 93): gewürfelt wird nur mit Netzen, damit sich die Zufallsfolge ohne sie nicht ändert.
+  // Eine abgefangene Mission zählt als gescheitert (Verluste, Berichte und Statistik wie dort).
+  const interceptChance = getInterceptChance(target);
+  let rng = rngRoll;
+  let intercepted = false;
+  if (interceptChance > 0) {
+    const [interceptRoll, rngIntercept] = nextFloat(rngRoll);
+    rng = rngIntercept;
+    intercepted = interceptRoll < interceptChance;
+  }
+  const success = !intercepted && roll < chance;
   const spiesLost = getSpyLosses(attacker, spies, success, target);
   const lost = distributeSpyLosses(sent, spiesLost);
 
-  const report: SpyReport = { attackerId, targetId, mission, success, spiesSent: spies, spiesLost, sent: { ...sent }, lost };
+  const report: SpyReport = { attackerId, targetId, mission, success, spiesSent: spies, spiesLost, sent: { ...sent }, lost, ...(intercepted ? { intercepted: true } : {}) };
   if (spiesLost < spies) report.returnTick = state.tick + SPY_TRAVEL_TICKS;
   let stolen: Resources | undefined;
   let destroyed: ShipCounts | undefined;
@@ -333,6 +343,7 @@ export function resolveSpyMission(
         success,
         attackerId: success && !traced ? null : attackerId,
         ...(traced ? { traced: true } : {}),
+        ...(intercepted ? { intercepted: true } : {}),
         ...(stolen ? { stolen } : {}),
         ...(destroyed ? { destroyed } : {}),
         ...(success ? {} : { spiesSent: spies, spiesLost, sent: { ...sent }, lost }),

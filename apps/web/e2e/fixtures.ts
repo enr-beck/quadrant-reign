@@ -74,7 +74,7 @@ export function hangarSession(fleetShips = 60) {
     buildings: { ...e.buildings, spaceport: 5, titaniumMine: 5, naniteFactory: 10, resourceBunker: 2, undergroundHangar: 3 },
   }));
   const race = state.empires[enemy]!.race;
-  const shipType = SHIP_TYPE_IDS.filter((id) => SHIPS[id].race === race && SHIPS[id].kind === 'combat').at(-1)!;
+  const shipType = SHIP_TYPE_IDS.filter((id) => SHIPS[id].race === race && SHIPS[id].kind === 'combat' && !SHIPS[id].ability).at(-1)!;
   state = updateEmpire(state, enemy, (e) => ({ ...e, ships: { [shipType]: 10 } }));
   state = applyAction(state, { type: 'LAUNCH_ATTACK', empireId: enemy, targetId: me, ships: { [shipType]: 10 } });
   // Die Flotte erst unterwegs verstärken, sonst wäre der Spieler zu klein (früher Punktekorridor, seit Phase 81 zählen nur Quadranten) – so sicher ein Sieg. Nicht zu groß: Größenschutz senkt sonst die Verluste unter das, was die Hangars retten (Phase 75: 200 → 60, Drakoniden-Schiffe zählen mehr Punkte)
@@ -117,7 +117,7 @@ export function lostAttackSession() {
   let state = { ...s.state, tick: NEWBIE_PROTECTION_TICKS };
   state = updateEmpire(state, me, (e) => ({ ...e, ships: { terranEscortFrigate: 50 } }));
   const race = state.empires[enemy]!.race;
-  const shipType = SHIP_TYPE_IDS.filter((id) => SHIPS[id].race === race && SHIPS[id].kind === 'combat').at(-1)!;
+  const shipType = SHIP_TYPE_IDS.filter((id) => SHIPS[id].race === race && SHIPS[id].kind === 'combat' && !SHIPS[id].ability).at(-1)!;
   state = updateEmpire(state, enemy, (e) => ({ ...e, ships: { [shipType]: 30 } }));
   state = applyAction(state, { type: 'LAUNCH_ATTACK', empireId: me, targetId: enemy, ships: { terranEscortFrigate: 50 } });
   const travel = getFleetTravelTicks(state.empires[me]!);
@@ -457,6 +457,21 @@ export function specialShipSession(researched = true) {
     research: { ...e.research, specialProjects: researched ? 1 : 0 },
   }));
   return { session: { ...s, state } };
+}
+
+/** Phase 93: Drakoniden-Angriff mit Hortplünderer auf ein KI-Imperium mit Vorräten; der Kampf ist schon geschlagen. */
+export function plunderSession() {
+  const s = createSession({ playerName: 'E2E-Imperium', race: 'drakonid', opponents: 3, seed: 7 });
+  const me = s.playerId;
+  const enemy = Object.keys(s.state.empires).find((id) => id !== me)!;
+  let state = { ...s.state, tick: NEWBIE_PROTECTION_TICKS };
+  state = updateEmpire(state, enemy, (e) => ({ ...e, ships: {}, resources: { credits: 300_000, titanium: 80_000, nexium: 2_000 } }));
+  const ships = { drakonidWyrmDreadnought: 60, drakonidHoardRaider: 1 };
+  state = updateEmpire(state, me, (e) => ({ ...e, ships, research: { ...e.research, specialProjects: 1 } }));
+  state = applyAction(state, { type: 'LAUNCH_ATTACK', empireId: me, targetId: enemy, ships });
+  const travel = getFleetTravelTicks(state.empires[me]!, ships);
+  for (let i = 0; i < travel; i++) state = advanceTick(state);
+  return { session: { ...s, state }, enemyName: state.empires[enemy]!.name };
 }
 
 export function overCapacitySession() {
