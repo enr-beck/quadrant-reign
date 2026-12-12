@@ -17,7 +17,7 @@ Vier Dateien sind so groß, dass Claude sie selbst mit `grep` + `offset` nur mü
 - **Version:** in offene Version 0.88.0 eingearbeitet (noch nicht getaggt), kein Tag; Protokollversion bleibt.
 
 ## Arbeitspakete
-- [ ] 1. `constants.ts` in Teildateien aufteilen (+ Exportvergleich, balance-change-Skill, CLAUDE.md)
+- [x] 1. `constants.ts` in Teildateien aufteilen (+ Exportvergleich, balance-change-Skill, CLAUDE.md)
 - [ ] 2. `e2e/game.spec.ts` nach Ansichten aufteilen, gemeinsame Helfer auslagern (+ `--list`-Vergleich)
 - [ ] 3. `e2e/mobile.spec.ts` aufteilen, WIDTHS-Filter und Parallelität in `playwright.config.ts` anpassen (+ `--list`-Vergleich)
 - [ ] 4. `apps/server/test/server.test.ts` nach Themen aufteilen (+ Testanzahl)
@@ -27,6 +27,7 @@ Vier Dateien sind so groß, dass Claude sie selbst mit `grep` + `offset` nur mü
 
 ## Statuslog
 - 2026-12-12: Phase angelegt (Branch `feature/claude-phase-101-split-large-files`), Aufteilungsplan für `constants.ts` Enrico vorgelegt.
+- 2026-12-12: Schritt 1 fertig: `constants.ts` per Skript nach Zeilenbereichen in 13 Teildateien unter `constants/` aufgeteilt (general, races, buildings, ships, research, ids, combat-spy, missions, market, rules, ai, ai-profiles, limits); `constants.ts` nur noch `export *`. Gegenprobe: Exportliste (205 Namen) und SHA-1 aller Werte vorher/nachher identisch. Typecheck ✅, game-core 873/873 ✅. CLAUDE.md und Skills balance-change, verify, new-phase, architecture-check angepasst.
 
 ## Offene Punkte
-- Warten auf OK zum Aufteilungsplan von `constants.ts`.
+- (keine)

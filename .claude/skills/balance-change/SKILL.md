@@ -1,20 +1,20 @@
 ---
 name: balance-change
-description: Change Quadrant Reign balancing (costs, build times, production, race bonuses, ship stats, combat/espionage factors, AI aggression) only in packages/game-core/src/constants.ts, regenerate docs/gameplay*.md with npm run docs, adjust tests, and optionally compare AI behavior before/after with npm run simulate. Use when the user wants something cheaper, stronger, faster, rebalanced, or reports something as over/underpowered.
+description: Change Quadrant Reign balancing (costs, build times, production, race bonuses, ship stats, combat/espionage factors, AI aggression) only in the topic files under packages/game-core/src/constants/, regenerate docs/gameplay*.md with npm run docs, adjust tests, and optionally compare AI behavior before/after with npm run simulate. Use when the user wants something cheaper, stronger, faster, rebalanced, or reports something as over/underpowered.
 argument-hint: "<was ändern>"
 ---
 
 # Balancing ändern
 
 ## Regeln
-- Alle Werte stehen in `packages/game-core/src/constants.ts`. Keine Magic Numbers in Reducern, Tick-, Kampf-, Spionage-, KI- oder UI-Dateien – fehlt eine Konstante, dort anlegen und benennen.
+- Alle Werte stehen in den Teildateien unter `packages/game-core/src/constants/` (`general`, `races`, `buildings` inkl. Quadranten/Kapazität, `ships` inkl. Spezialschiffe, `research`, `combat-spy` inkl. Schutzregeln, `missions`, `market`, `rules` mit Späteinsteiger/Größenkorridor/Punkten, `ai`, `ai-profiles`, `limits` mit Admin/Namen/Allianzen/Wappen, `ids`); `constants.ts` sammelt sie nur per `export *`. Nur die betroffene Teildatei lesen (`grep -rn "<NAME>" packages/game-core/src/constants`). Neue Konstanten in die thematisch passende Teildatei; Abhängigkeiten zwischen Teildateien nur in eine Richtung (z. B. `general` → `buildings`/`ships`, ID-Listen in `ids.ts`), keine Zyklen. Keine Magic Numbers in Reducern, Tick-, Kampf-, Spionage-, KI- oder UI-Dateien – fehlt eine Konstante, dort anlegen und benennen.
 - Das Web zeigt Werte nur an (aus game-core), es rechnet nicht selbst.
 
 ## Vorgehen
 1. **Ist-Stand zeigen:** betroffene Konstanten und wo sie wirken (`grep -rn "<KONSTANTE>" packages/game-core/src`). Bei Wechselwirkungen (Rassenbonus × Forschung × Schiffswert) die effektiven Zahlen vorher/nachher kurz als Tabelle nennen.
 2. **Optional vorher messen** (bei KI-, Kampf-, Spionage- oder Wirtschaftswerten sinnvoll):
    `npm run simulate -- --ticks 600 --seeds 5` → Ausgabe in den Scratchpad speichern. Seeds laufen parallel in Worker-Threads (`--jobs`, Standard automatisch); 10 Seeds × 1200 Ticks dauern etwa 30 s, also im Vordergrund ausführen.
-3. **Ändern** in `constants.ts`; Kommentar an der Konstante, falls die Begründung nicht offensichtlich ist.
+3. **Ändern** in der Teildatei unter `constants/`; Kommentar an der Konstante, falls die Begründung nicht offensichtlich ist.
 4. **Tests:** `npm test -w packages/game-core`. Schlagen Tests fehl, weil sie konkrete Zahlen erwarten: prüfen, ob die Erwartung die Regel oder nur den alten Wert testet; Werte aus den Konstanten ableiten statt neue Magic Numbers einzutragen. Für neue Regeln neue Tests.
 5. **Doku:** Bei Änderungen an Rassen oder Schiffen `npm run docs` (aktualisiert die Tabellen in `docs/gameplay.md` und `docs/gameplay.de.md`; ein Unit-Test prüft das). Hilfe-Texte in `de.ts`/`en.ts` prüfen, falls sie Zahlen nennen (`grep` nach dem alten Wert).
 6. **Browser-Tests mit betroffenen Werten finden** (die gezielte Auswahl nach Ansichten in `/verify` findet sie nicht): In `apps/web/e2e/*.ts` und den Test-Szenen in `apps/web/e2e/fixtures.ts` per `grep` nach den alten Werten suchen, so wie sie angezeigt werden (z. B. `150.000`), und nach Begriffen der geänderten Regel. Außerdem Tests mit Kampf-, Spionage- oder Siegchancen-Erwartungen (`Sicherer Sieg`, `Kein Sieg möglich`, `winChance`, Szenen wie `reconSession`), wenn sich Kampf- oder Spionagekraft ändert. Diese Tests lokal gezielt mitlaufen lassen (chromium, bei mobile.spec auch mobile/iphone). Die komplette Suite bleibt GitHub überlassen; ohne diese Suche fallen solche Brüche (z. B. Auftragsbelohnungen, Kampfrechner-Szenen) erst in CI auf.

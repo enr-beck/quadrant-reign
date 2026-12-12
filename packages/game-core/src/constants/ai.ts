@@ -1,0 +1,162 @@
+// ---------------------------------------------------------------------------
+// KI (Phase 2)
+// ---------------------------------------------------------------------------
+
+/**
+ * Die KI annektiert, sobald weniger freie Quadranten übrig sind als dieser Anteil ihrer Quadranten
+ * (sie wartet nicht, bis alles bebaut ist). Laufende Käufe zählen als frei; wegen der Wartezeit
+ * (ANNEX_TICKS) kauft sie früher nach.
+ */
+export const AI_ANNEX_FREE_SHARE = 0.2;
+/** Höchstens so viele neue Quadranten pro Zug, als Anteil der eigenen Quadranten. */
+export const AI_ANNEX_MAX_GROWTH_PER_TURN = 0.1;
+/**
+ * Die KI annektiert nur, wenn Angriffs- und Verteidigungskraft ihrer Schiffe (inkl. im Bau) mindestens diesen
+ * Anteil ihres Flottenziels (fleetPowerPerQuadrant × Quadranten) erreichen (Phase 72): Sie wächst nicht schneller,
+ * als sie rüstet.
+ */
+export const AI_ANNEX_MIN_FLEET_SHARE = 0.5;
+/**
+ * Expansionsschub (Phase 82): Solange kein Imperium, das die KI angreifen darf, mehr Punkte je Quadrant hat als dieser
+ * Faktor × ihre eigenen, wirken die Gegner schwach und die KI kauft schneller Quadranten (AI_RUSH_*-Werte statt
+ * AI_ANNEX_*). Neue Quadranten senken ihre eigenen Punkte je Quadrant, sodass sich der Schub von selbst abschwächt.
+ */
+export const AI_RUSH_MAX_RIVAL_SCORE_RATIO = 1.25;
+/** Im Expansionsschub: annektieren, sobald weniger als dieser Anteil der Quadranten frei ist (statt AI_ANNEX_FREE_SHARE). */
+export const AI_RUSH_ANNEX_FREE_SHARE = 0.4;
+/** Im Expansionsschub: Wachstumsdeckel pro Zug (statt AI_ANNEX_MAX_GROWTH_PER_TURN). */
+export const AI_RUSH_ANNEX_MAX_GROWTH_PER_TURN = 0.2;
+/** Im Expansionsschub: nötiger Anteil des Flottenziels (statt AI_ANNEX_MIN_FLEET_SHARE). */
+export const AI_RUSH_ANNEX_MIN_FLEET_SHARE = 0.25;
+/** Höchstens so viele Bauaufträge (je einer pro Gebäudetyp) pro Zug. */
+export const AI_MAX_BUILD_ORDERS_PER_TURN = 5;
+/**
+ * Docks baut die KI erst, wenn weniger als dieser Anteil ihrer Schiffskapazität frei ist (Docks im Bau
+ * zählen mit), und nur so viele, bis der Anteil wieder frei ist – höchstens bis zum Dock-Anteil im Mix.
+ * Den ungenutzten Dock-Anteil verteilt sie auf die übrigen Einrichtungen.
+ */
+export const AI_DOCK_FREE_CAPACITY_SHARE = 0.2;
+
+/**
+ * Konstruktionshallen (Phase 62): Die KI baut sie bis zur Wirkungsgrenze, wenn eine Halle je Tick mindestens
+ * so viel spart, wie ein Raumhafen auf demselben Quadranten einbringt (× diesem Faktor); sonst baut sie keine
+ * weiteren. Gespart werden Schiffskosten: shipBudgetShare × (Credits + Titanium × Kurs) je Tick.
+ */
+export const AI_HALL_WORTH_FACTOR = 1;
+/** Anteil der eigenen Kampfschiffe, die die KI auf einen Angriff schickt. */
+export const AI_ATTACK_FLEET_SHARE = 0.8;
+/** KI-Handel: angestrebter Titanium-Vorrat je Quadrant. Unter der Hälfte davon kauft sie Titanium. */
+export const AI_TITANIUM_TARGET_PER_QUADRANT = 100;
+/**
+ * Über diesem Vielfachen des Ziels bietet die KI Titanium an, bis zum zweiten Vielfachen hinunter.
+ * Seit Phase 37 kaufen andere Imperien dieses Titanium (vorher das System); niedrigere Schwellen geben dem Markt Angebote.
+ */
+export const AI_TITANIUM_SELL_ABOVE = 2;
+export const AI_TITANIUM_SELL_DOWN_TO = 1.5;
+/** Anteil der verfügbaren Credits, den die KI höchstens für Titanium ausgibt. */
+export const AI_MARKET_BUDGET_SHARE = 0.3;
+/**
+ * Die KI kauft höchstens bis zu diesem Vielfachen ihres Gleichgewichtspreises (getTitaniumBreakEvenPrice):
+ * Noch teurer lohnt sich Kaufen nicht, weil eigene Minen günstiger fördern (Phase 41).
+ */
+export const AI_MARKET_MAX_BUY_FACTOR = 1.25;
+/**
+ * Verkaufsrabatt der KI auf den Durchschnittspreis (Phase 41): marketMargin des Profils plus dieser Anteil je
+ * Vielfachem des Ziels über AI_TITANIUM_SELL_ABOVE, höchstens AI_SELL_MAX_DISCOUNT (Preisband gilt zusätzlich).
+ */
+export const AI_SELL_DISCOUNT_PER_SURPLUS = 0.15;
+export const AI_SELL_MAX_DISCOUNT = 0.3;
+/**
+ * Die KI verkauft nie unter diesem Vielfachen ihres Gleichgewichtspreises. Ohne diese Grenze fällt der Preis in
+ * reinen KI-Partien immer weiter, weil KIs mehr fördern als verbrauchen (Langzeitsimulation Phase 41).
+ */
+export const AI_MARKET_MIN_SELL_FACTOR = 0.5;
+/** Schnäppchen: Verkaufsangebote bis zu diesem Vielfachen von min(Durchschnittspreis, Gleichgewichtspreis) kauft die KI auch ohne Mangel. */
+export const AI_MARKET_BARGAIN_FACTOR = 0.8;
+/**
+ * Gebäude-Mix nach Preis (Phase 41): Der Minen-Anteil des Profils wird mit
+ * 1 + SLOPE × (Durchschnittspreis / Gleichgewichtspreis − 1) multipliziert, begrenzt auf MIN … MAX;
+ * der Raumhafen-Anteil gleicht aus (Summe beider bleibt). Mit SLOPE 2 baut die KI bei halbem
+ * Gleichgewichtspreis keine neuen Minen mehr.
+ */
+export const AI_MIX_PRICE_SLOPE = 2;
+export const AI_MIX_FACTOR_MIN = 0;
+export const AI_MIX_FACTOR_MAX = 1.5;
+/**
+ * Minenanteil nach Bedarf (Phase 79): Die KI schätzt ihre geplanten Ausgaben (Schiffe bis zum Flottenziel, nächste
+ * Forschung, Gebäude für freie und geplante Quadranten, Annexion) je Ressource und glättet sie über etwa
+ * AI_DEMAND_SMOOTHING_TICKS Züge (gleitender Mittelwert). Der Minenanteil unter Minen und Raumhäfen folgt dem
+ * Titanium-Anteil daran (Titanium zum eigenen Gleichgewichtspreis bewertet), danach wirkt der Preisfaktor
+ * (aiMineFactor), begrenzt auf AI_MINE_SHARE_MIN … AI_MINE_SHARE_MAX.
+ */
+export const AI_DEMAND_SMOOTHING_TICKS = 50;
+export const AI_MINE_SHARE_MIN = 0.1;
+export const AI_MINE_SHARE_MAX = 0.6;
+
+/**
+ * Nexium (Phase 89): Die KI erforscht Nexium-Synthese bis zu dieser Stufe, bevor sie Forschung mit Nexium-Kosten
+ * beginnt (withNexiumSupply). Sie hält AI_NEXIUM_TARGET_PER_QUADRANT Nexium je Quadrant (mindestens die Kosten der
+ * nächsten Forschung); fehlt Nexium für die nächste Forschung, kauft sie zu (Markt, sonst System-Händler). Über
+ * AI_NEXIUM_SELL_ABOVE × Ziel bietet sie den Überschuss bis zum Ziel zum Durchschnittspreis − marketMargin an.
+ */
+export const AI_NEXIUM_SYNTHESIS_LEVEL = 3;
+export const AI_NEXIUM_TARGET_PER_QUADRANT = 2;
+export const AI_NEXIUM_SELL_ABOVE = 2;
+/**
+ * Abriss bei Schieflage (Phase 79): Weicht der Minenanteil unter Minen und Raumhäfen (inkl. Bau) mehr als
+ * AI_DEMOLISH_DEVIATION vom Ziel ab, und zwar AI_DEMOLISH_AFTER_TICKS Züge in Folge in dieselbe Richtung, reißt die KI
+ * ohne freie Quadranten je Zug höchstens AI_DEMOLISH_MAX_SHARE_PER_TURN der beiden (mindestens 1) vom überzähligen Typ
+ * ab, nur bis aufs Ziel und nur, wenn sie den Ersatz sofort bezahlen kann; der Ersatz geht im selben Zug in Bau.
+ */
+export const AI_DEMOLISH_DEVIATION = 0.2;
+export const AI_DEMOLISH_AFTER_TICKS = 50;
+export const AI_DEMOLISH_MAX_SHARE_PER_TURN = 0.02;
+/**
+ * Schiffstausch (Phase 79): Ist weniger als AI_SWAP_FREE_CAPACITY_SHARE der Schiffskapazität frei (mindestens 1 Platz)
+ * und liegt Angriff oder Verteidigung unter dem Flottenziel, entlässt die KI schwache Schiffe daheim, wenn das stärkste
+ * bezahlbare Schiff im fehlenden Wert mindestens AI_SWAP_MIN_GAIN-mal so stark ist.
+ */
+export const AI_SWAP_FREE_CAPACITY_SHARE = 0.02;
+export const AI_SWAP_MIN_GAIN = 2;
+/**
+ * Lagerziel nach Preis (Phase 41): AI_TITANIUM_TARGET_PER_QUADRANT wird mit
+ * (Gleichgewichtspreis / Durchschnittspreis) ^ ELASTICITY multipliziert, begrenzt auf MIN … MAX.
+ */
+export const AI_TARGET_PRICE_ELASTICITY = 1;
+export const AI_TARGET_FACTOR_MIN = 0.5;
+export const AI_TARGET_FACTOR_MAX = 2;
+/** Eigene Angebote, die älter sind, zieht die KI zurück und stellt sie bei Bedarf zum aktuellen Preis neu ein. */
+export const AI_MARKET_ORDER_MAX_AGE_TICKS = 120;
+/** Anteil der eigenen Spionageschiffe, die die KI auf eine Mission schickt. */
+export const AI_SPY_SHARE_PER_MISSION = 0.5;
+/**
+ * Gezielte Spionage der KI (Phase 38, seit Phase 63 nur nach eigenen Berichten): Die gewürfelte Mission braucht ein
+ * passendes Ziel; findet sie keines, klärt die KI stattdessen auf.
+ * - Aufklärung: Ziele ohne brauchbaren Bericht (keiner, älter als AI_INTEL_MAX_AGE_TICKS oder ohne Schiffe) –
+ *   das mit der kleinsten öffentlichen Punktzahl.
+ * - Raub: Ziele mit mindestens AI_SPY_THEFT_MIN_VALUE_PER_QUADRANT Vorrat je Quadrant laut Bericht (Credits +
+ *   Titanium zum Grundkurs) – das reichste.
+ * - Sabotage: Ziele, deren Kampfschiffe laut Bericht mehr Angriffskraft haben als die eigene Verteidigung – das stärkste.
+ * Ein Ziel, das irgendeine KI in den letzten AI_SPY_TARGET_COOLDOWN_TICKS ausspioniert hat, lassen alle KI aus –
+ * so bekommt kein Imperium Berichte im Minutentakt (Spieler sind davon nicht eingeschränkt).
+ * Raubschwelle bis 0.63.5 2.000: Typisch sind 300–600 Vorrat je Quadrant, mit den Hallen aus Phase 64 erreichte kein Reich
+ * mehr 2.000 (KI-Raub 0). Mit 1.000 (Simulation 20 KI, 5 Seeds, 600 Ticks): 87 Raubzüge über die ganze Partie verteilt,
+ * 4–14 % der Reiche über der Schwelle (vorher 63, fast nur Tick 100–300).
+ */
+export const AI_SPY_THEFT_MIN_VALUE_PER_QUADRANT = 1_000;
+export const AI_SPY_TARGET_COOLDOWN_TICKS = 24;
+/** Ältester Aufklärungsbericht, nach dem die KI noch angreift, stiehlt oder sabotiert (Phase 63). */
+export const AI_INTEL_MAX_AGE_TICKS = 60;
+/**
+ * Fehlen im Bericht die Schiffe (Basisstufe), schätzt die KI sie aus der öffentlichen Punktzahl (guessShipsFromScore).
+ * Darin stecken auch Spionageschiffe und Flotten unterwegs; die KI rechnet deshalb nur diesen Anteil als Kampfschiffe daheim.
+ */
+export const AI_GUESS_HOME_COMBAT_SHARE = 0.4;
+/**
+ * Mindestverteidigung aus einem verlorenen Angriff (Phase 65): Der Kampfbericht zeigt nur die Stufe des
+ * Kräfteverhältnisses; die KI leitet daraus die kleinste mögliche Verteidigung ab (eigene Angriffskraft ÷ obere
+ * Stufengrenze ÷ größtmögliches Glück des Verteidigers) und nimmt sie bis AI_INTEL_MAX_AGE_TICKS als Untergrenze.
+ */
+export const AI_DEFENSE_FLOOR_MAX_AGE_TICKS = AI_INTEL_MAX_AGE_TICKS;
+/** Wahrscheinlichkeitsgrenzen für die Missionswahl der KI: < recon → Aufklärung, < theft → Raub, sonst Sabotage. */
+export const AI_SPY_MISSION_THRESHOLDS = { recon: 0.4, theft: 0.8 } as const;

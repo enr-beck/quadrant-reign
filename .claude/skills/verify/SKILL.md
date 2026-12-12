@@ -24,7 +24,7 @@ Argumente: `$ARGUMENTS`. Ohne Argument den Umfang aus den Änderungen ableiten:
    - **Gezielt** die betroffenen Tests aus `apps/web` heraus: `npx playwright test e2e/<datei>.spec.ts -g "<Testname>" --project=chromium` – Spec-Dateien bzw. Tests nach den geänderten Ansichten wählen (`grep -n "openTab(page, '<Reiter>'" e2e/*.spec.ts`), neue Tests immer mitnehmen. Bei Layout-/Darstellungsänderungen zusätzlich `--project=mobile --project=iphone` (die passenden Tests in `mobile.spec.ts`).
    - Komplette Suite (`npm run e2e`, mehrere Minuten, Timeout 600000 ms) nur bei Argument `all`, auf Wunsch des Users oder bei Änderungen, die viele Ansichten betreffen (Navigation, globale Styles, `App.tsx`). Sonst läuft sie nach dem Push auf GitHub.
    - `npm run build -w apps/web`
-4. Hat sich `packages/game-core/src/constants.ts` bei Rassen oder Schiffen geändert und schlägt der Docs-Test fehl: `npm run docs` ausführen und Schritt 2 wiederholen.
+4. Haben sich `packages/game-core/src/constants/races.ts` oder `ships.ts` geändert und schlägt der Docs-Test fehl: `npm run docs` ausführen und Schritt 2 wiederholen.
 
 Brich nicht beim ersten Fehler ab, wenn die übrigen Schritte unabhängig sind (Typecheck-Fehler → Tests trotzdem laufen lassen), damit der User ein vollständiges Bild bekommt.
 

@@ -23,7 +23,7 @@ Vision, Architektur, Spielmechaniken und den Phasen-Index findest du in `plannin
 
 ## Code-Konventionen
 - **TypeScript:** `strict: true`, kein `any` ohne explizite Begründung.
-- **Zentrales Balancing:** Alle Kosten, Bauzeiten, Produktionsraten, Rassenboni und Formelfaktoren gehören in `packages/game-core/src/constants.ts` – keine Magic Numbers in Reducer-, Tick- oder UI-Dateien. Nach Änderungen an Rassen oder Schiffen `npm run docs` ausführen (Tabellen in `docs/gameplay*.md`, ein Unit-Test prüft das).
+- **Zentrales Balancing:** Alle Kosten, Bauzeiten, Produktionsraten, Rassenboni und Formelfaktoren gehören in die Teildateien unter `packages/game-core/src/constants/` (`general`, `races`, `buildings` inkl. Quadranten/Kapazität, `ships` inkl. Spezialschiffe, `research`, `combat-spy` inkl. Schutzregeln, `missions`, `market`, `rules` mit Späteinsteiger/Größenkorridor/Punkten, `ai`, `ai-profiles`, `limits` mit Admin/Namen/Allianzen/Wappen, `ids`); `constants.ts` sammelt sie nur per `export *` – keine Magic Numbers in Reducer-, Tick- oder UI-Dateien. Nach Änderungen an Rassen oder Schiffen `npm run docs` ausführen (Tabellen in `docs/gameplay*.md`, ein Unit-Test prüft das).
 - **Validierung:** Jede Spieleraktion muss zuerst `validateAction(state, action)` durchlaufen (liefert `{ ok: true } | { ok: false, reason: string }`), bevor `applyAction()` den State ändert.
 
 ## Entwicklungsumgebung (Learnings)
@@ -34,7 +34,8 @@ Jede gelesene Zeile bleibt für den Rest der Sitzung im Kontext und wird bei jed
 - **Nie komplett lesen**, sondern erst `grep -n`, dann `Read` mit `offset`/`limit`:
   - `CHANGELOG.md` (über 100 KB): zum Ergänzen nur die ersten ~15 Zeilen lesen (`limit: 15`) und oben einfügen.
   - Sprachdateien `apps/web/src/i18n/de/<bereich>.ts` / `en/<bereich>.ts`: Abschnitt per `grep -rn "^export const <abschnitt>" apps/web/src/i18n/de` finden, nur die Bereichsdatei bzw. den Ausschnitt lesen (`newsEntries.ts` ist am größten: nur die ersten Einträge oben).
-  - `packages/game-core/src/constants.ts`, `types.ts`, `protocol.ts`, `apps/server/src/server.ts`, `apps/web/e2e/game.spec.ts`, `apps/server/test/server.test.ts`: nur die betroffene Stelle.
+  - Balancing: nur die passende Teildatei unter `packages/game-core/src/constants/` lesen (Konstante per `grep -rn "NAME" packages/game-core/src/constants` finden), nie alle.
+  - `types.ts`, `protocol.ts`, `apps/server/src/server.ts`, `apps/web/e2e/game.spec.ts`, `apps/server/test/server.test.ts`: nur die betroffene Stelle.
   - `planning/backlog.md` und `planning/phases-done.md`: nur den gesuchten Abschnitt (`grep -n`), nicht die ganze Datei.
   - Alte Phasen-Dateien nur öffnen, wenn die aktuelle Aufgabe genau diese Phase betrifft.
 - **Nicht lesen/durchsuchen:** `package-lock.json`, `node_modules/`, `dist/`, `docs/screenshots/`, `e2e-results/`, `playwright-report/`, Build-Ausgaben.

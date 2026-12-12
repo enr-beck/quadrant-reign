@@ -16,7 +16,7 @@ Umfang: `$ARGUMENTS` – `diff` (Standard: `git diff HEAD` plus neue, unversioni
 | 2 | Keine React/DOM/Node/Netz-Imports in game-core | `from ['"](react|node:|fs|path|ws|http)` und `\b(window|document|localStorage|process)\.` in `packages/game-core/src` |
 | 3 | Keine Anzeigetexte in game-core | String-Literale mit Leerzeichen/Umlauten in `packages/game-core/src` (außer Kommentaren, IDs, Fehlercodes) |
 | 4 | Keine Mutation des States | `state\.[a-zA-Z.\[\]]+\s*=[^=]` / `\.push\(` auf State-Objekten in `applyAction`/`advanceTick`-Pfaden – Treffer im Kontext prüfen |
-| 5 | Keine Magic Numbers in game-core außerhalb `constants.ts` | Zahlen ≠ 0/1/-1/2/100 in Reducern, Kampf, Spionage, KI – im Kontext prüfen |
+| 5 | Keine Magic Numbers in game-core außerhalb `constants.ts` und `constants/` | Zahlen ≠ 0/1/-1/2/100 in Reducern, Kampf, Spionage, KI – im Kontext prüfen |
 | 6 | Keine Spielregeln/Balancing im Web | Formeln oder Zahlen zu Kosten, Boni, Bauzeiten in `apps/web/src` (statt Import aus game-core) |
 | 7 | Keine Texte im Web außerhalb i18n | JSX-Text bzw. `aria-label=`/`title=`/`placeholder=` mit Literal in `apps/web/src/**/*.tsx` |
 | 8 | Farben nur über Theme | `#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(` in `apps/web/src/styles.css` außerhalb des `:root`-Blocks und in `.tsx` |
