@@ -106,6 +106,8 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
       <td>
         <Emblem emblem={e.emblem} size={24} /> {e.name}
         {game.online && !e.isAI && <span className="tag">{t.player}</span>}
+        {/* Angriffs-Status seit 0.81.1 als Etikett am Namen, nur wenn eingeschränkt (gelb/rot) */}
+        {e.siege !== 'white' && <> <SiegeBadge status={e.siege} labelled /></>}
       </td>
     );
   };
@@ -143,9 +145,8 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
               <tr>
                 <th>{t.empire}</th>
                 <th>{t.race}</th>
-                <th className="num">{t.score}</th>
                 <th className="num">{m.quadrantIntel.column}</th>
-                <th>{t.siege}</th>
+                <th className="num">{t.score}</th>
                 <th>{t.status}</th>
                 <th />
               </tr>
@@ -160,9 +161,8 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
                   <tr key={id} className={selected?.target === id ? 'highlight' : undefined}>
                     {nameCell(id)}
                     <td data-label={t.race}><span className={`race-name race-${e.race}`}>{m.races[e.race].name}</span></td>
-                    <td className="num" data-label={t.score}><Num value={e.score} /></td>
                     <QuadrantCell quadrants={e.quadrants} />
-                    <td data-label={t.siege}><SiegeBadge status={e.siege} /></td>
+                    <td className="num" data-label={t.score}><Num value={e.score} /></td>
                     {/* Seit 0.80.2 nur Einschränkungen; leer = sofort angreifbar (auf dem Smartphone ausgeblendet) */}
                     <td className="dim" data-label={t.status}>
                       {!attack.ok && reasonText(i18n, attack)}
@@ -186,7 +186,7 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
         {targets.length > 0 && <p className="dim small">{t.statusNote}</p>}
         <p className="own-siege">
           {t.ownSiege} <SiegeBadge status={ownSiege} />
-          {ownSiegeEnd !== null && <span className="dim"> {t.ownSiegeUntil(fmt(ownSiegeEnd))}</span>}
+          {ownSiegeEnd !== null && <span className="dim"> {t.ownSiegeUntil(fmt(ownSiegeEnd), fmtPct(SIEGE_LOSS_FACTOR.white))}</span>}
         </p>
         <p className="dim small">
           {corridorOpen ? t.corridorNoteOpen(fmtPct(SIZE_CORRIDOR_MIN)) : t.corridorNote(fmtPct(SIZE_CORRIDOR_MIN), fmtPct(SIZE_CORRIDOR_MAX))}{' '}
@@ -204,9 +204,8 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
               <tr>
                 <th>{t.empire}</th>
                 <th>{t.race}</th>
-                <th className="num">{t.score}</th>
                 <th className="num">{m.quadrantIntel.column}</th>
-                <th>{t.siege}</th>
+                <th className="num">{t.score}</th>
                 <th>{t.reason}</th>
               </tr>
             </thead>
@@ -217,9 +216,8 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
                   <tr key={id}>
                     {nameCell(id)}
                     <td data-label={t.race}><span className={`race-name race-${e.race}`}>{m.races[e.race].name}</span></td>
-                    <td className="num" data-label={t.score}><Num value={e.score} /></td>
                     <QuadrantCell quadrants={e.quadrants} />
-                    <td data-label={t.siege}><SiegeBadge status={e.siege} /></td>
+                    <td className="num" data-label={t.score}><Num value={e.score} /></td>
                     <td className="dim" data-label={t.reason}>{blockedReason(id)}</td>
                   </tr>
                 );

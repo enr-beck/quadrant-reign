@@ -270,7 +270,7 @@ export const ranking = {
     rankPoints: (rank: N, points: N) => `${rank}. Platz · ${points} P.`,
     pointsShare: (points: N, share: N) => `${points} Punkte (${share})`,
   },
-  note: 'Punkte ergeben sich aus Quadranten, Einrichtungen, Schiffen (auch unterwegs) und Forschung. Gleiche Punkte teilen sich einen Platz; der Rückstand bezieht sich auf das nächstbessere Imperium. Die Quadrantenzahl bestimmt den Größenkorridor für Angriff und Spionage.',
+  note: 'Punkte ergeben sich aus Quadranten, Einrichtungen, Schiffen (auch unterwegs) und Forschung. Gleiche Punkte teilen sich einen Platz; der Rückstand bezieht sich auf das nächstbessere Imperium. Die Quadrantenzahl bestimmt den Größenkorridor für Angriff und Spionage. Ein Schild mit Prozentwert neben dem Namen ist der Angriffs-Status wie in der Galaxie: der Anteil, den das Imperium bei einer weiteren Niederlage noch verliert.',
 };
 
 export const quadrantIntel = {
@@ -309,9 +309,9 @@ export const galaxy = {
     red: (w: N, pct: string) => `Mehrere verlorene Verteidigungen in den letzten ${w} Ticks: verliert bei einer weiteren Niederlage nur ${pct} der Quadranten und Schiffe`,
   },
   ownSiege: 'Dein Angriffs-Status:',
-  ownSiegeUntil: (tick: N) => `weiß ab Tick ${tick}`,
+  ownSiegeUntil: (tick: N, full: string) => `wieder ${full} ab Tick ${tick}`,
   siegeNote: (w: N, yellow: string, red: string) =>
-    `Angriffs-Status: verlorene Verteidigungen der letzten ${w} Ticks. Weiß = keine, Gelb = eine (Verluste nur ${yellow}), Rot = mehrere (nur ${red}).`,
+    `Angriffs-Status (Schild neben dem Namen): So viel verliert ein Imperium bei einer weiteren Niederlage noch. Nach einer verlorenen Verteidigung in den letzten ${w} Ticks ${yellow}, nach mehreren ${red}; ohne Schild voll.`,
   spy: 'Spionage',
   attack: 'Angriff',
   player: 'Spieler',

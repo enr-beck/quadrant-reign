@@ -165,13 +165,13 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await loadSession(page, siegeSession().session);
       await openTab(page, 'Galaxie', 'tap');
       await expect(page.locator('.own-siege .siege')).toBeVisible();
-      // Kartenansicht: Status-Zelle beschriftet
-      await expect(page.locator('td[data-label="Angriffs-Status"]').first()).toBeVisible();
+      // Angriffs-Status als Etikett am Namen (0.81.1)
+      await expect(page.locator('table.targets td:first-child .siege').first()).toBeVisible();
       await expectMobileLayout(page, width, 'Galaxie mit Angriffs-Status');
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-32-angriffs-status.png`, fullPage: true });
-      // Rangliste mit Angriffs-Status (0.80.1)
+      // Rangliste mit Angriffs-Status am Namen (0.81.1)
       await openTab(page, 'Rangliste', 'tap');
-      await expect(page.locator('table.ranking td[data-label="Angriffs-Status"] .siege').first()).toBeVisible();
+      await expect(page.locator('table.ranking td:nth-child(2) .siege').first()).toBeVisible();
       await expectMobileLayout(page, width, 'Rangliste mit Angriffs-Status');
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-33-rangliste-status.png`, fullPage: true });
     });

@@ -16,6 +16,13 @@ export const news: Messages['news'] = {
   },
   kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
   entries: {
+    '0.81.1': {
+      title: 'Galaxy and ranking: quadrants first, shield next to the name',
+      items: [
+        changed('The galaxy and the ranking now show quadrants before the score.'),
+        changed('The siege status no longer has its own column: a shield with a percentage right next to the empire name shows how much the empire still loses in a further defeat (50 % or 25 %). Without a shield it loses fully as usual. The tooltip explains the value; your own status is still shown below the targets.'),
+      ],
+    },
     '0.81.0': {
       title: 'Points for research, ship brood in the shipyard',
       items: [

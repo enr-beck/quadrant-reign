@@ -1448,24 +1448,30 @@ test('Galaxie: Angriffs-Status je Imperium, eigener Status und Kampfbericht', as
   await loadSession(page, session);
   await openTab(page, 'Galaxie');
   const targetsPanel = page.locator('.panel', { hasText: 'Erreichbare Ziele' });
-  await expect(targetsPanel.getByRole('columnheader', { name: 'Angriffs-Status' })).toBeVisible();
-  const status = (name: string) => targetsPanel.getByRole('row').filter({ hasText: name }).locator('.siege');
-  await expect(status(names.red)).toHaveText('Rot');
-  await expect(status(names.yellow)).toHaveText('Gelb');
-  await expect(status(names.white)).toHaveText('Weiß');
+  // 0.81.1: keine eigene Spalte mehr, Schild mit Prozentwert am Namen, nur gelb/rot
+  await expect(targetsPanel.getByRole('columnheader', { name: 'Angriffs-Status' })).toHaveCount(0);
+  const status = (name: string) => targetsPanel.getByRole('row').filter({ hasText: name }).locator('td').first().locator('.siege');
+  await expect(status(names.red)).toHaveText(/25\s%/);
+  await expect(status(names.red)).toHaveClass(/siege-red/);
+  await expect(status(names.yellow)).toHaveText(/50\s%/);
+  await expect(status(names.yellow)).toHaveClass(/siege-yellow/);
+  await expect(status(names.white)).toHaveCount(0);
   await expect(status(names.yellow)).toHaveAttribute('title', /nur 50\s%/);
-  // 0.80.1: Punkte direkt neben den Quadranten
+  // 0.81.1: Quadranten vor den Punkten
   const headers = await targetsPanel.getByRole('columnheader').allTextContents();
-  expect(headers.indexOf('Quadranten')).toBe(headers.indexOf('Punkte') + 1);
+  expect(headers.indexOf('Punkte')).toBe(headers.indexOf('Quadranten') + 1);
   // auch in der Rangliste
   await openTab(page, 'Rangliste');
   const ranking = page.locator('.panel', { hasText: 'Rangliste' });
-  await expect(ranking.getByRole('row').filter({ hasText: names.red }).locator('.siege')).toHaveText('Rot');
-  await expect(ranking.getByRole('row').filter({ hasText: names.yellow }).locator('.siege')).toHaveText('Gelb');
+  await expect(ranking.getByRole('row').filter({ hasText: names.red }).locator('td').nth(1).locator('.siege')).toHaveText(/25\s%/);
+  await expect(ranking.getByRole('row').filter({ hasText: names.yellow }).locator('td').nth(1).locator('.siege')).toHaveText(/50\s%/);
+  await expect(ranking.getByRole('row').filter({ hasText: names.white }).locator('.siege')).toHaveCount(0);
+  const rankingHeaders = await ranking.getByRole('columnheader').allTextContents();
+  expect(rankingHeaders.indexOf('Punkte')).toBe(rankingHeaders.indexOf('Quadranten') + 1);
   await openTab(page, 'Galaxie');
   // eigener Status (vor dem Kampf gelb, durch den Kampf gelb oder rot) mit Ende
-  await expect(targetsPanel.locator('.own-siege')).toContainText(/Dein Angriffs-Status: (Gelb|Rot) weiß ab Tick \d+/);
-  await expect(targetsPanel).toContainText('Weiß = keine, Gelb = eine (Verluste nur 50 %), Rot = mehrere (nur 25 %)');
+  await expect(targetsPanel.locator('.own-siege')).toContainText(/Dein Angriffs-Status:\s+(50|25)\s% wieder 100\s% ab Tick \d+/);
+  await expect(targetsPanel).toContainText(/einer verlorenen Verteidigung in den letzten \d+ Ticks 50\s%, nach mehreren 25\s%; ohne Schild voll/);
   await page.screenshot({ path: 'e2e-screenshots/15-galaxie-angriffs-status.png', fullPage: true });
 
   // Kampfbericht: der Spieler war als Verteidiger gelb
@@ -1639,7 +1645,7 @@ test('Rangliste: alle Imperien nach Punkten, eigenes hervorgehoben', async ({ pa
   await expect(rows).toHaveCount(4); // eigenes Imperium + 3 KI-Gegner (Standard)
 
   // Punkte absteigend, Plätze passend
-  const scores = (await rows.locator('td:nth-child(4)').allTextContents()).map((s) => Number(s.replace(/\D/g, '')));
+  const scores = (await rows.locator('td[data-label="Punkte"]').allTextContents()).map((s) => Number(s.replace(/\D/g, '')));
   expect(scores).toEqual([...scores].sort((a, b) => b - a));
   await expect(rows.first().locator('td').first()).toHaveText('1.');
 
@@ -1662,19 +1668,19 @@ test('Rangliste: alle Imperien nach Punkten, eigenes hervorgehoben', async ({ pa
   const ownRank = (await own.locator('td').first().textContent())!.replace('.', '');
   await expect(panel.getByText(`Dein Platz: ${ownRank} von 4`)).toBeVisible();
   await expect(rows.filter({ hasText: 'KI' })).toHaveCount(3);
-  // Angriffs-Status wie in der Galaxie (0.80.1)
-  await expect(panel.getByRole('columnheader', { name: 'Angriffs-Status' })).toBeVisible();
-  await expect(rows.locator('td[data-label="Angriffs-Status"] .siege')).toHaveCount(4);
+  // Angriffs-Status seit 0.81.1 nur als Etikett am Namen (zu Beginn ist niemand eingeschränkt)
+  await expect(panel.getByRole('columnheader', { name: 'Angriffs-Status' })).toHaveCount(0);
+  await expect(rows.locator('.siege')).toHaveCount(0);
   await page.screenshot({ path: 'e2e-screenshots/50-rangliste.png', fullPage: true });
 
   // Punkte ändern sich mit dem Spiel: gekaufte Quadranten erhöhen die eigenen Punkte, sobald sie angekommen sind
-  const before = Number((await own.locator('td:nth-child(4)').textContent())!.replace(/\D/g, ''));
+  const before = Number((await own.locator('td[data-label="Punkte"]').textContent())!.replace(/\D/g, ''));
   await openTab(page, 'Quadranten');
   await page.locator('.panel', { hasText: 'Quadranten annektieren' }).getByRole('button', { name: 'Annektieren' }).click();
   await ticks(page, 20); // ANNEX_TICKS
   await openTab(page, 'Rangliste');
   await expect
-    .poll(async () => Number((await own.locator('td:nth-child(4)').textContent())!.replace(/\D/g, '')))
+    .poll(async () => Number((await own.locator('td[data-label="Punkte"]').textContent())!.replace(/\D/g, '')))
     .toBeGreaterThan(before);
 });
 

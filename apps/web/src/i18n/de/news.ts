@@ -15,6 +15,13 @@ export const news = {
   },
   kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
   entries: {
+    '0.81.1': {
+      title: 'Galaxie und Rangliste: Quadranten zuerst, Schild am Namen',
+      items: [
+        changed('Galaxie und Rangliste zeigen die Quadranten jetzt vor den Punkten.'),
+        changed('Der Angriffs-Status hat keine eigene Spalte mehr: Ein Schild mit Prozentwert direkt neben dem Imperiumsnamen zeigt, wie viel ein Imperium bei einer weiteren Niederlage noch verliert (50 % oder 25 %). Ohne Schild verliert es wie gewohnt voll. Der Tooltip erklärt den Wert, dein eigener Status steht wie bisher unter den Zielen.'),
+      ],
+    },
     '0.81.0': {
       title: 'Punkte für Forschung, Schiffsbrut in der Werft',
       items: [

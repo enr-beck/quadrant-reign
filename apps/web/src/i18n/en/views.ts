@@ -271,7 +271,7 @@ export const ranking: Messages['ranking'] = {
     rankPoints: (rank: N, points: N) => `#${rank} · ${points} pts`,
     pointsShare: (points: N, share: N) => `${points} points (${share})`,
   },
-  note: 'Score comes from quadrants, facilities, ships (including those under way) and research. Equal scores share a rank; "behind" refers to the next better empire. The quadrant count sets the size corridor for attacks and espionage.',
+  note: 'Score comes from quadrants, facilities, ships (including those under way) and research. Equal scores share a rank; "behind" refers to the next better empire. The quadrant count sets the size corridor for attacks and espionage. A shield with a percentage next to the name is the siege status as in the galaxy: the share the empire still loses in a further defeat.',
 };
 
 export const quadrantIntel: Messages['quadrantIntel'] = {
@@ -310,9 +310,9 @@ export const galaxy: Messages['galaxy'] = {
     red: (w: N, pct: string) => `Several lost defenses in the last ${w} ticks: loses only ${pct} of the quadrants and ships in a further defeat`,
   },
   ownSiege: 'Your siege status:',
-  ownSiegeUntil: (tick: N) => `white from tick ${tick}`,
+  ownSiegeUntil: (tick: N, full: string) => `back to ${full} from tick ${tick}`,
   siegeNote: (w: N, yellow: string, red: string) =>
-    `Siege status: lost defenses in the last ${w} ticks. White = none, yellow = one (losses only ${yellow}), red = several (only ${red}).`,
+    `Siege status (shield next to the name): how much an empire still loses in a further defeat. After one lost defense in the last ${w} ticks ${yellow}, after several ${red}; no shield means full losses.`,
   spy: 'Spy',
   attack: 'Attack',
   player: 'Player',

@@ -28,10 +28,9 @@ export function Ranking({ game }: { game: GameApi }) {
               <th className="num">{t.rank}</th>
               <th>{t.empire}</th>
               <th>{t.race}</th>
+              <th className="num">{m.quadrantIntel.column}</th>
               <th className="num">{t.score}</th>
               <th className="num">{t.behind}</th>
-              <th className="num">{m.quadrantIntel.column}</th>
-              <th>{m.galaxy.siege}</th>
               <th>{t.status}</th>
             </tr>
           </thead>
@@ -45,12 +44,13 @@ export function Ranking({ game }: { game: GameApi }) {
                     <Emblem emblem={e.emblem} size={24} /> {e.name}
                     {isOwn && <span className="tag">{t.you}</span>}
                     {e.isAI && <span className="tag">{t.ai}</span>}
+                    {/* Angriffs-Status seit 0.81.1 als Etikett am Namen, nur wenn eingeschränkt (gelb/rot) */}
+                    {e.siege !== 'white' && <> <SiegeBadge status={e.siege} labelled /></>}
                   </td>
                   <td data-label={t.race}><span className={`race-name race-${e.race}`}>{m.races[e.race].name}</span></td>
+                  <QuadrantCell quadrants={e.quadrants} />
                   <td className="num" data-label={t.score}><Num value={points} /></td>
                   <td className="num dim" data-label={t.behind}>{behind > 0 ? <>−<Num value={behind} /></> : '–'}</td>
-                  <QuadrantCell quadrants={e.quadrants} />
-                  <td data-label={m.galaxy.siege}><SiegeBadge status={e.siege} /></td>
                   <td className="dim" data-label={t.status}>{isNewbieProtected(view, e) ? t.protectedUntil(fmt(e.protectedUntilTick)) : ''}</td>
                 </tr>
               );

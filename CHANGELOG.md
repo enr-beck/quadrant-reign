@@ -4,6 +4,13 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.81.1] - 2026-12-12
+
+### Changed
+- Galaxy (reachable and unreachable targets) and ranking: the "Quadrants" column now comes before "Score" (ranking: rank, empire, race, quadrants, score, behind, status).
+- Siege status: the separate "Siege status" column (ranking since 0.80.1) is gone. `SiegeBadge` now shows the `defense` shield icon and the share of quadrants and ships still lost in a further defeat (`SIEGE_LOSS_FACTOR`: 50 % yellow, 25 % red) instead of the words white/yellow/red; the colour stays as a hint, the tooltip is unchanged. In the galaxy and the ranking it sits next to the empire name and only for yellow and red (new prop `labelled`: invisible name "Siege status" for screen readers). The own status reads e.g. "Your siege status: [shield] 50 % back to 100 % from tick N" (`ownSiegeUntil` takes the full percentage). Siege note and ranking note explain the shield. Battle reports, combat calculator and admin details keep the colour names.
+- E2E: ranking score cells are located by `data-label` instead of the column index.
+
 ## [0.81.0] - 2026-12-12
 
 Phase 85: research counts towards the score; ship brood shown in the shipyard (phase 84 follow-up).
