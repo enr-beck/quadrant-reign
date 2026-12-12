@@ -118,7 +118,7 @@ describe('KI-Einzelentscheidungen', () => {
     return updateEmpire(s, P, (e) => ({
       ...e,
       ships: { drakonidClawFighter: count },
-      resources: { credits: 10_000_000, titanium: 10_000_000 },
+      resources: { credits: 10_000_000, titanium: 10_000_000, nexium: 0 },
     }));
   }
 
@@ -149,7 +149,7 @@ describe('KI-Einzelentscheidungen', () => {
     // Raumhafen und Mine teilen sich den Überschuss im Verhältnis ihres Mix
     expect(targets.spaceport / targets.titaniumMine).toBeCloseTo(profile.buildingMix.spaceport / profile.buildingMix.titaniumMine);
     // Mix fast nur aus Stationen: Stationen bis zur Grenze, der Rest an die anderen
-    const scoutHeavy = { ...profile, buildingMix: { spaceport: 0.05, titaniumMine: 0.05, dock: 0, scoutStation: 0.9, constructionHall: 0, naniteFactory: 0, resourceBunker: 0, undergroundHangar: 0, intelligenceCenter: 0 } };
+    const scoutHeavy = { ...profile, buildingMix: { spaceport: 0.05, titaniumMine: 0.05, dock: 0, scoutStation: 0.9, constructionHall: 0, naniteFactory: 0, resourceBunker: 0, undergroundHangar: 0, intelligenceCenter: 0, refinery: 0 } };
     const heavy = aiBuildingTargets(e, scoutHeavy);
     expect(heavy.scoutStation).toBe(getBuildingEffectCap(e, 'scoutStation'));
     expect(heavy.spaceport + heavy.titaniumMine + heavy.constructionHall).toBeCloseTo(e.quadrants - heavy.scoutStation);
@@ -357,8 +357,8 @@ describe('KI-Einzelentscheidungen', () => {
     const base = withFree(5, 0);
     const s = updateEmpire(base, P, (e) => ({ ...e, quadrants: 300, buildings: { ...e.buildings, spaceport: 295 - e.buildings.titaniumMine } }));
     const e = s.empires[P]!;
-    expect(isSavingForResearch(e, profile, s.market.referencePrice)).toBe(true);
-    const cost = getResearchCost(e, chooseResearch(e, profile, s.market.referencePrice)!);
+    expect(isSavingForResearch(e, profile, s.markets.titanium.referencePrice)).toBe(true);
+    const cost = getResearchCost(e, chooseResearch(e, profile, s.markets.titanium.referencePrice)!);
     const justResearch = updateEmpire(s, P, (x) => ({ ...x, resources: { ...x.resources, credits: aiReserve(x, profile).credits + cost } }));
     expect(aiBuild(justResearch, P, profile)).toBe(justResearch);
   });
@@ -368,7 +368,7 @@ describe('KI-Einzelentscheidungen', () => {
       updateEmpire(testGame({ players: ['terran:ai'] }), P, (e) => ({
         ...e,
         quadrants: Math.max(e.quadrants, spaceport + titaniumMine + 20),
-        resources: { credits, titanium },
+        resources: { credits, titanium, nexium: 0 },
         buildings: { ...e.buildings, spaceport, titaniumMine },
       }));
 
@@ -380,6 +380,7 @@ describe('KI-Einzelentscheidungen', () => {
       expect(aiReserve(big, profile)).toEqual({
         credits: Math.ceil(getCreditsPerTick(big) * profile.reserveTicks),
         titanium: Math.ceil(getTitaniumPerTick(big) * profile.reserveTicks),
+        nexium: 0,
       });
       expect(aiReserve({ ...small, buildings: { ...small.buildings, titaniumMine: 0 } }, profile).titanium).toBe(0);
     });
@@ -402,7 +403,7 @@ describe('KI-Einzelentscheidungen', () => {
     it('aiResearch startet erst, wenn die Forschung über der Rücklage bezahlbar ist', () => {
       const probe = rich(400, 200, 0, 0);
       const e = probe.empires[P]!;
-      const cost = getResearchCost(e, chooseResearch(e, profile, probe.market.referencePrice)!);
+      const cost = getResearchCost(e, chooseResearch(e, profile, probe.markets.titanium.referencePrice)!);
       const withCredits = (credits: number) => updateEmpire(probe, P, (x) => ({ ...x, resources: { ...x.resources, credits } }));
       expect(aiResearch(withCredits(aiReserve(e, profile).credits + cost - 1), P, profile).empires[P]!.activeResearch).toBeNull();
       expect(aiResearch(withCredits(aiReserve(e, profile).credits + cost), P, profile).empires[P]!.activeResearch).not.toBeNull();
@@ -426,7 +427,7 @@ describe('KI-Einzelentscheidungen', () => {
   it('ein KI-Zug startet die Forschung vor dem Ausbau', () => {
     const s = withFree(5, 0);
     const e = s.empires[P]!;
-    const cost = getResearchCost(e, chooseResearch(e, profile, s.market.referencePrice)!);
+    const cost = getResearchCost(e, chooseResearch(e, profile, s.markets.titanium.referencePrice)!);
     const justResearch = updateEmpire(s, P, (x) => ({ ...x, resources: { ...x.resources, credits: aiReserve(x, profile).credits + cost } }));
     const after = runAiTurn(justResearch, P).empires[P]!;
     expect(after.activeResearch).not.toBeNull();
@@ -494,7 +495,7 @@ describe('KI-Einzelentscheidungen', () => {
       const s = updateEmpire(s0, P, (e) => ({ ...e, buildings: { ...e.buildings, spaceport: 0, titaniumMine: 100 } }));
       const p = withPlan([['weaponTech', 1], ['deepDrilling', 10]]);
       const e = s.empires[P]!;
-      const payback = aiResearchPaybackTicks(e, 'deepDrilling', s.market.referencePrice);
+      const payback = aiResearchPaybackTicks(e, 'deepDrilling', s.markets.titanium.referencePrice);
       const started = (ticks: number) => aiResearch(s, P, { ...p, researchPaybackTicks: ticks }).empires[P]!.activeResearch?.research;
       expect(started(payback + 0.5)).toBe('deepDrilling');
       expect(started(payback - 0.5)).toBe('weaponTech');
@@ -544,7 +545,7 @@ describe('KI-Einzelentscheidungen', () => {
   /** Ein KI-Imperium der Rasse mit viel Geld und Titanium und den angegebenen Schiffen. */
   function shipGame(race: 'drakonid' | 'korund', ships: GameState['empires'][string]['ships']): GameState {
     const s = testGame({ players: [`${race}:ai`] });
-    return updateEmpire(s, P, (e) => ({ ...e, ships, resources: { credits: 1_000_000, titanium: 1_000_000 } }));
+    return updateEmpire(s, P, (e) => ({ ...e, ships, resources: { credits: 1_000_000, titanium: 1_000_000, nexium: 0 } }));
   }
 
   it('aiBuildShips baut Verteidiger, sobald die Angriffskraft das Ziel erreicht', () => {
@@ -580,7 +581,7 @@ describe('Gezielte KI-Spionage', () => {
   }
   const withShips = (s: GameState, id: string, ships: GameState['empires'][string]['ships']) => updateEmpire(s, id, (e) => ({ ...e, ships }));
   const withStock = (s: GameState, id: string, credits: number) =>
-    updateEmpire(s, id, (e) => ({ ...e, resources: { credits, titanium: 0 } }));
+    updateEmpire(s, id, (e) => ({ ...e, resources: { credits, titanium: 0, nexium: 0 } }));
 
   it('Aufklärung: Ziele ohne brauchbaren Bericht, nie aufgeklärte zuerst, dann der älteste Bericht (Phase 80)', () => {
     // B ist mit Abstand am stärksten (höchste Punktzahl) und wird trotzdem nicht übergangen

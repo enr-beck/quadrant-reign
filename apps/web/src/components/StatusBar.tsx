@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
 import {
-  getCreditsPerTick,
   getFreeQuadrants,
   getShipCapacity,
   getShipExcess,
-  getTitaniumPerTick,
+  getResourceDeltaPerTick,
   getUsedCapacity,
   isNewbieProtected,
 } from '@quadrant-reign/game-core';
@@ -19,6 +18,16 @@ import { Num } from './ui';
  * Beschriftung eines Werts der Statusleiste (0.63.3): sichtbar nur das Icon, der Name steht als unsichtbarer Text
  * (Screenreader, Tests) und als Hinweis beim Überfahren daneben. Spart auf dem Smartphone die Zeile über jedem Wert.
  */
+/** Änderung je Tick mit Vorzeichen; die Raffinerien können Credits und Titanium ins Minus drehen. */
+function Delta({ value }: { value: number }) {
+  return (
+    <span className="delta">
+      {value < 0 ? '−' : '+'}
+      <Num value={Math.abs(value)} />
+    </span>
+  );
+}
+
 function StatLabel({ icon, text }: { icon: IconName; text: string }) {
   return (
     <span className="label" title={text}>
@@ -35,6 +44,9 @@ export function StatusBar({ game }: { game: GameApi }) {
   const e = view.self;
   const protectedNow = isNewbieProtected(view, e);
   const excess = getShipExcess(e);
+  const delta = getResourceDeltaPerTick(e);
+  // Nexium erst zeigen, wenn es eine Rolle spielt (Vorrat oder Raffinerie), damit die Leiste am Anfang schlank bleibt
+  const showNexium = e.resources.nexium > 0 || e.buildings.refinery > 0;
   return (
     <div className="statusbar">
       <div className="stat">
@@ -44,13 +56,20 @@ export function StatusBar({ game }: { game: GameApi }) {
       <div className="stat">
         <StatLabel icon="credits" text={m.common.credits} />
         <span className="value"><Num value={e.resources.credits} /></span>
-        <span className="delta">+<Num value={getCreditsPerTick(e)} /></span>
+        <Delta value={delta.credits} />
       </div>
       <div className="stat">
         <StatLabel icon="titanium" text={m.common.titanium} />
         <span className="value"><Num value={e.resources.titanium} /></span>
-        <span className="delta">+<Num value={getTitaniumPerTick(e)} /></span>
+        <Delta value={delta.titanium} />
       </div>
+      {showNexium && (
+        <div className="stat">
+          <StatLabel icon="nexium" text={m.common.nexium} />
+          <span className="value"><Num value={e.resources.nexium} /></span>
+          <Delta value={delta.nexium} />
+        </div>
+      )}
       <div className="stat">
         <StatLabel icon="quadrants" text={t.quadrants} />
         <span className="value">{fmt(e.quadrants)}</span>

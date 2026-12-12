@@ -261,20 +261,22 @@ export function describeEvent(i18n: I18n, names: NameSource, event: GameEvent): 
           );
     case 'MARKET_TRADE': {
       const price = i18n.fmtPrice(event.priceCents / 100);
-      const traded = event.titanium > 0 ? (event.side === 'buy' ? t.marketBought : t.marketSold)(fmt(event.titanium), fmt(event.credits), fmt(event.fee)) : '';
-      const placed = event.placed > 0 ? t.marketPlaced(event.side, fmt(event.placed), price) : '';
+      const good = m.common[event.good];
+      const traded = event.amount > 0 ? (event.side === 'buy' ? t.marketBought : t.marketSold)(fmt(event.amount), good, fmt(event.credits), fmt(event.fee)) : '';
+      const placed = event.placed > 0 ? t.marketPlaced(event.side, fmt(event.placed), good, price) : '';
       return [traded, placed].filter(Boolean).join(' · ');
     }
     case 'SYSTEM_TRADE':
-      return t.systemTrade(event.side, fmt(event.titanium), fmt(event.credits), i18n.fmtPrice(event.priceCents / 100));
+      return t.systemTrade(event.side, fmt(event.amount), m.common[event.good], fmt(event.credits), i18n.fmtPrice(event.priceCents / 100));
     case 'MARKET_FILL':
-      return t.marketFill(event.side, fmt(event.titanium), i18n.fmtPrice(event.priceCents / 100), fmt(event.credits), event.remaining > 0 ? fmt(event.remaining) : null);
+      return t.marketFill(event.side, fmt(event.amount), m.common[event.good], i18n.fmtPrice(event.priceCents / 100), fmt(event.credits), event.remaining > 0 ? fmt(event.remaining) : null);
     case 'MARKET_EXPIRED':
     case 'MARKET_CANCELLED':
       return t.marketEnded(
         event.type === 'MARKET_EXPIRED' ? 'expired' : 'cancelled',
         event.side,
         fmt(event.remaining),
+        m.common[event.good],
         i18n.fmtPrice(event.priceCents / 100),
         nonZeroResourcesText(i18n, event.refund),
       );
@@ -327,6 +329,8 @@ export function missionTarget(goal: MissionGoal): number {
 export function resourcesText({ m, fmt }: I18n, r: Resources): string {
   const parts = [`${fmt(r.credits)} ${m.common.creditsShort}`];
   if (r.titanium > 0) parts.push(`${fmt(r.titanium)} ${m.common.titaniumShort}`);
+  // ältere Berichte (vor Phase 89) haben kein Nexium
+  if ((r.nexium ?? 0) > 0) parts.push(`${fmt(r.nexium)} ${m.common.nexiumShort}`);
   return parts.join(' · ');
 }
 
@@ -335,6 +339,7 @@ export function nonZeroResourcesText({ m, fmt }: I18n, r: Resources): string {
   const parts: string[] = [];
   if (r.credits > 0) parts.push(`${fmt(r.credits)} ${m.common.creditsShort}`);
   if (r.titanium > 0) parts.push(`${fmt(r.titanium)} ${m.common.titaniumShort}`);
+  if ((r.nexium ?? 0) > 0) parts.push(`${fmt(r.nexium)} ${m.common.nexiumShort}`);
   return parts.length > 0 ? parts.join(' · ') : `0 ${m.common.creditsShort}`;
 }
 

@@ -13,7 +13,7 @@ import {
   type PlayerView,
   type RaceId,
   type ResearchId,
-  type Resources,
+  type IntelResources,
   type ShipCounts,
 } from '@quadrant-reign/game-core';
 import { de, type Messages } from '../i18n/de';
@@ -26,7 +26,7 @@ export interface ParsedReportText {
   /** Ziel, falls ein bekannter Imperiumsname im Text steht */
   targetId?: EmpireId;
   quadrants?: number;
-  resources?: Resources;
+  resources?: IntelResources;
   ships: ShipCounts;
   buildings: Partial<Record<BuildingId, number>>;
   research: Partial<Record<ResearchId, number>>;

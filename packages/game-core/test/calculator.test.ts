@@ -169,7 +169,7 @@ describe('formatIntel / parseIntel', () => {
     targetId: 'empire-07',
     tick: 588,
     quadrants: 240,
-    resources: { credits: 12_345, titanium: 678 },
+    resources: { credits: 12_345, titanium: 678, nexium: 90 },
     buildings: { ...zeros<BuildingId>(BUILDING_IDS), spaceport: 80, scoutStation: 12, undergroundHangar: 3 },
     ships: { nyxariLightGlider: 150, nyxariSpectralCruiser: 7 },
     research: { ...zeros<ResearchId>(RESEARCH_IDS), defenseBelt: 4, weaponTech: 2 },

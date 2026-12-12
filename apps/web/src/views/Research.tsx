@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import {
   getMissingRequirements,
   getResearchCost,
+  getResearchNexiumCost,
   getResearchDuration,
   getResearchSlots,
   getUsedResearchSlots,
@@ -137,7 +138,7 @@ function ResearchRow({ game, id }: { game: GameApi; id: ResearchId }) {
         {isResearchMaxed(e, id) ? (
           <span className="dim">{t.maxed}</span>
         ) : (
-          <Cost cost={{ credits: getResearchCost(e, id), titanium: 0 }} available={e.resources} />
+          <Cost cost={{ credits: getResearchCost(e, id), titanium: 0, nexium: getResearchNexiumCost(e, id) }} available={e.resources} />
         )}
       </td>
       <td data-label={t.requires}>
@@ -291,7 +292,7 @@ function ResearchTree({ game }: { game: GameApi }) {
                     <span className="research-node-name">{m.research[id].name}</span>
                     <span className="research-node-level">{t.levelOf(fmt(e.research[id]), fmt(RESEARCH[id].maxLevel))}</span>
                     <span className="research-node-cost">
-                      {state === 'maxed' ? t.maxed : <Cost cost={{ credits: getResearchCost(e, id), titanium: 0 }} available={e.resources} />}
+                      {state === 'maxed' ? t.maxed : <Cost cost={{ credits: getResearchCost(e, id), titanium: 0, nexium: getResearchNexiumCost(e, id) }} available={e.resources} />}
                     </span>
                   </button>
                 );

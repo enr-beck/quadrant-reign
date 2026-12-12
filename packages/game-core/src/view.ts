@@ -3,7 +3,7 @@
  */
 import { combatBreakdownFor, combatReportFor } from './combat';
 import { getEmpireEvents } from './events';
-import { getMarketView } from './market';
+import { getMarketViews } from './market';
 import { toPublicEmpire } from './protection';
 import { getSortedEmpireIds } from './state';
 import type { EmpireId, GameEvent, GameState, PlayerView, PublicEmpire } from './types';
@@ -27,7 +27,7 @@ export function getPlayerView(state: GameState, playerId: EmpireId): PlayerView 
   if (!self) throw new Error(`getPlayerView: unbekanntes Imperium ${playerId}`);
   const empires: Record<EmpireId, PublicEmpire> = {};
   for (const id of getSortedEmpireIds(state)) empires[id] = toPublicEmpire(state.empires[id]!, state.tick);
-  return { tick: state.tick, playerId, self, empires, events: getEmpireEvents(state, playerId).map(toViewEvent), market: getMarketView(state.market, playerId) };
+  return { tick: state.tick, playerId, self, empires, events: getEmpireEvents(state, playerId).map(toViewEvent), markets: getMarketViews(state.markets, playerId) };
 }
 
 /** Sortierte Imperiums-IDs der Sicht. */

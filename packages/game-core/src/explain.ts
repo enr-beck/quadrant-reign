@@ -75,7 +75,7 @@ export function getShipStatsBreakdown(empire: Empire, shipType: ShipTypeId): Shi
     spyAttack: stat(def.spyAttack, getSpyAttackBonusParts(empire)),
     spyDefense: stat(def.spyDefense, getSpyDefenseBonusParts(empire)),
     cost: {
-      base: { credits: def.costCredits, titanium: def.costTitanium },
+      base: { credits: def.costCredits, titanium: def.costTitanium, nexium: 0 },
       race: def.kind === 'combat' ? raceMods.combatShipCost : raceMods.spyShipCost,
       buildings: getConstructionHallDiscount(empire),
       value: getShipCost(empire, shipType, 1),

@@ -19,12 +19,13 @@ import {
   getShipCost,
   getShipDismissRefund,
   getUsedCapacity,
+  isBuildingUnlocked,
 } from './modifiers';
 import { checkAttackRules, checkSpyRules, contextFromState, contextFromView, consumeRevenge, isNewbieProtected, type RuleContext } from './protection';
 import { fail, hasOwn, isPositiveInteger, OK, REASONS } from './reasons';
-import { applyCancelOrder, applyPlaceOrder, applySystemTrade, checkCancelOrder, checkPlaceOrder, checkSystemTrade } from './market';
+import { applyCancelOrder, applyPlaceOrder, applySystemTrade, checkCancelOrder, checkPlaceOrder, checkSystemTrade, isTradeGood } from './market';
 import { addToQueue, checkQueueAdd, checkQueueMove, checkQueueRemove, moveInQueue, removeFromQueue } from './queues';
-import { checkCanAbandonResearch, checkCanResearch, getResearchCost, getResearchDuration } from './research';
+import { checkCanAbandonResearch, checkCanResearch, getResearchCost, getResearchDuration, getResearchNexiumCost } from './research';
 import { normalizeShips, subtractShips } from './ships';
 import { updateEmpire } from './state';
 import type { Empire, EmpireId, GameState, PlayerAction, PlayerView, Resources, ShipCounts, ValidationResult } from './types';
@@ -77,6 +78,7 @@ function enqueue<T extends { count: number; ticksLeft: number }>(
 function checkAffordable(empire: Empire, cost: Resources): ValidationResult {
   if (empire.resources.credits < cost.credits) return fail(REASONS.INSUFFICIENT_CREDITS);
   if (empire.resources.titanium < cost.titanium) return fail(REASONS.INSUFFICIENT_TITANIUM);
+  if (empire.resources.nexium < cost.nexium) return fail(REASONS.INSUFFICIENT_NEXIUM);
   return OK;
 }
 
@@ -84,6 +86,7 @@ function pay(empire: Empire, cost: Resources): Resources {
   return {
     credits: empire.resources.credits - cost.credits,
     titanium: empire.resources.titanium - cost.titanium,
+    nexium: empire.resources.nexium - cost.nexium,
   };
 }
 
@@ -107,11 +110,12 @@ function validateInContext(ctx: RuleContext, action: PlayerAction): ValidationRe
   switch (action.type) {
     case 'ANNEX_QUADRANTS': {
       if (!isPositiveInteger(action.count)) return fail(REASONS.INVALID_COUNT);
-      return checkAffordable(empire, { credits: getAnnexCost(empire, action.count), titanium: 0 });
+      return checkAffordable(empire, { credits: getAnnexCost(empire, action.count), titanium: 0, nexium: 0 });
     }
     case 'BUILD': {
       if (!hasOwn(BUILDINGS, action.building)) return fail(REASONS.UNKNOWN_BUILDING);
       if (!isPositiveInteger(action.count)) return fail(REASONS.INVALID_COUNT);
+      if (!isBuildingUnlocked(empire, action.building)) return fail(REASONS.BUILDING_LOCKED);
       if (action.count > getFreeQuadrants(empire)) return fail(REASONS.NO_FREE_QUADRANTS);
       return checkAffordable(empire, getBuildingCost(empire, action.building, action.count));
     }
@@ -159,12 +163,17 @@ function validateInContext(ctx: RuleContext, action: PlayerAction): ValidationRe
       return OK;
     }
     case 'PLACE_ORDER':
+      if (!isTradeGood(action.good)) return fail(REASONS.UNKNOWN_TRADE_GOOD);
       if (typeof action.keepRest !== 'boolean') return fail(REASONS.INVALID_VALUE);
-      return checkPlaceOrder(empire, ctx.market, action.side, action.count, action.priceCents, action.keepRest);
+      return checkPlaceOrder(empire, action.good, ctx.market(action.good), action.side, action.count, action.priceCents, action.keepRest);
     case 'CANCEL_ORDER':
-      return checkCancelOrder(ctx.market, action.orderId);
+      if (!isTradeGood(action.good)) return fail(REASONS.UNKNOWN_TRADE_GOOD);
+      return checkCancelOrder(ctx.market(action.good), action.orderId);
     case 'SYSTEM_TRADE':
-      return checkSystemTrade(empire, ctx.market, action.side, action.count);
+      if (!isTradeGood(action.good)) return fail(REASONS.UNKNOWN_TRADE_GOOD);
+      return checkSystemTrade(empire, action.good, ctx.market(action.good), action.side, action.count);
+    case 'SET_REFINERIES_PAUSED':
+      return typeof action.paused === 'boolean' ? OK : fail(REASONS.INVALID_FLAG);
     case 'QUEUE_ADD':
       return checkQueueAdd(empire, action.order);
     case 'QUEUE_REMOVE':
@@ -196,7 +205,7 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
       const cost = getAnnexCost(state.empires[action.empireId]!, action.count);
       const next = updateEmpire(state, action.empireId, (e) => ({
         ...e,
-        resources: pay(e, { credits: cost, titanium: 0 }),
+        resources: pay(e, { credits: cost, titanium: 0, nexium: 0 }),
         annexQueue: enqueue(e.annexQueue, { count: action.count, ticksLeft: getAnnexTicks(e) }, () => true),
       }));
       return appendEvents(next, [
@@ -264,7 +273,7 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
     case 'START_RESEARCH': {
       return updateEmpire(state, action.empireId, (e) => ({
         ...e,
-        resources: pay(e, { credits: getResearchCost(e, action.research), titanium: 0 }),
+        resources: pay(e, { credits: getResearchCost(e, action.research), titanium: 0, nexium: getResearchNexiumCost(e, action.research) }),
         activeResearch: { research: action.research, ticksLeft: getResearchDuration(e, action.research) },
       }));
     }
@@ -327,11 +336,16 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
       ]);
     }
     case 'PLACE_ORDER':
-      return countTrade(applyPlaceOrder(state, action.empireId, action.side, action.count, action.priceCents, action.keepRest), action.empireId);
+      return countTrade(
+        applyPlaceOrder(state, action.empireId, action.good, action.side, action.count, action.priceCents, action.keepRest),
+        action.empireId,
+      );
     case 'CANCEL_ORDER':
-      return applyCancelOrder(state, action.orderId);
+      return applyCancelOrder(state, action.good, action.orderId);
     case 'SYSTEM_TRADE':
-      return countTrade(applySystemTrade(state, action.empireId, action.side, action.count), action.empireId);
+      return countTrade(applySystemTrade(state, action.empireId, action.good, action.side, action.count), action.empireId);
+    case 'SET_REFINERIES_PAUSED':
+      return updateEmpire(state, action.empireId, (e) => ({ ...e, refineriesPaused: action.paused }));
     case 'QUEUE_ADD':
       return updateEmpire(state, action.empireId, (e) => ({ ...addToQueue(e, action.order), stats: { ...e.stats, queued: e.stats.queued + 1 } }));
     case 'QUEUE_REMOVE':

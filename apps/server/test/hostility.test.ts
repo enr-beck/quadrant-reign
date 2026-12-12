@@ -35,7 +35,7 @@ function spy(actor: string, target: string, mission: SpyMission, success = true)
         success,
         spiesSent: 10,
         spiesLost: success ? 1 : 3,
-        ...(success && mission === 'theft' ? { stolen: { credits: 900, titanium: 40 } } : {}),
+        ...(success && mission === 'theft' ? { stolen: { credits: 900, titanium: 40, nexium: 0 } } : {}),
         ...(success && mission === 'sabotage' ? { destroyed: { terranPatrolFighter: 2 } } : {}),
       },
     },
@@ -94,7 +94,7 @@ describe('HostilityStore – erfassen', () => {
       success: true,
       spiesSent: 10,
       spiesLost: 1,
-      stolen: { credits: 900, titanium: 40 },
+      stolen: { credits: 900, titanium: 40, nexium: 0 },
     });
     expect(page.entries[1]).toMatchObject({
       kind: 'attack',

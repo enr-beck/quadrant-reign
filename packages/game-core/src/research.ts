@@ -3,7 +3,17 @@
  * Jede Forschung gehört zu einer Ebene (RESEARCH_TIERS) mit eigenen Grundkosten und eigener Dauer;
  * jede erreichte Stufe verteuert nur die nächste Stufe derselben Forschung.
  */
-import { RACES, RESEARCH, RESEARCH_COST_GROWTH_PER_LEVEL, RESEARCH_IDS, RESEARCH_TIER_SLOTS, RESEARCH_TIERS } from './constants';
+import {
+  RACES,
+  RESEARCH,
+  RESEARCH_COST_GROWTH_PER_LEVEL,
+  RESEARCH_IDS,
+  RESEARCH_NEXIUM_FROM_LEVEL,
+  RESEARCH_NEXIUM_PER_LEVEL,
+  RESEARCH_NEXIUM_TIER,
+  RESEARCH_TIER_SLOTS,
+  RESEARCH_TIERS,
+} from './constants';
 import { ceilSafe } from './math';
 import { fail, OK, REASONS } from './reasons';
 import type { Empire, ResearchId, ResearchRequirement, ResearchTier, ValidationResult } from './types';
@@ -13,6 +23,17 @@ export function getResearchCost(empire: Empire, id: ResearchId): number {
   const def = RESEARCH[id];
   const raceFactor = 1 + RACES[empire.race].modifiers.researchCost;
   return ceilSafe(RESEARCH_TIERS[def.tier].baseCost * (1 + RESEARCH_COST_GROWTH_PER_LEVEL * empire.research[id]) * raceFactor);
+}
+
+/**
+ * Nexium-Kosten der nächsten Stufe (Phase 89): nur Ebene RESEARCH_NEXIUM_TIER ab Zielstufe RESEARCH_NEXIUM_FROM_LEVEL,
+ * mit dem Rassenfaktor der Forschungskosten (aufgerundet); sonst 0.
+ */
+export function getResearchNexiumCost(empire: Empire, id: ResearchId): number {
+  const target = empire.research[id] + 1;
+  if (RESEARCH[id].tier !== RESEARCH_NEXIUM_TIER || target < RESEARCH_NEXIUM_FROM_LEVEL) return 0;
+  const raceFactor = 1 + RACES[empire.race].modifiers.researchCost;
+  return ceilSafe(RESEARCH_NEXIUM_PER_LEVEL * (target - RESEARCH_NEXIUM_FROM_LEVEL + 1) * raceFactor);
 }
 
 /** Dauer einer Stufe dieser Forschung in Ticks (mit Rassenmodifikator aufgerundet, mindestens 1). */
@@ -89,6 +110,7 @@ export function checkCanResearch(empire: Empire, id: ResearchId): ValidationResu
   if (getMissingRequirements(empire, id).length > 0) return fail(REASONS.RESEARCH_LOCKED);
   if (!hasFreeResearchSlot(empire, id)) return fail(REASONS.RESEARCH_SLOTS_FULL);
   if (empire.resources.credits < getResearchCost(empire, id)) return fail(REASONS.INSUFFICIENT_CREDITS);
+  if (empire.resources.nexium < getResearchNexiumCost(empire, id)) return fail(REASONS.INSUFFICIENT_NEXIUM);
   return OK;
 }
 

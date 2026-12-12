@@ -309,13 +309,13 @@ describe('Speichern und Laden', () => {
     const file = tempFile();
     const snap = room().snapshot();
     saveSnapshot(file, snap);
-    const { market: _market, ...rest } = snap.state;
+    const { markets: _markets, ...rest } = snap.state;
     writeFileSync(file, JSON.stringify({ ...snap, state: { ...rest, version: 11, market: { price: 5, history: [5] } } }));
     const loaded = loadSnapshot(file);
     expect(loaded.status).toBe('ok');
     if (loaded.status !== 'ok') return;
     expect(loaded.snapshot.state.version).toBe(STATE_VERSION);
-    expect(loaded.snapshot.state.market).toEqual(initialMarket());
+    expect(loaded.snapshot.state.markets).toEqual({ titanium: initialMarket('titanium'), nexium: initialMarket('nexium') });
     expect(loaded.snapshot.state.empires).toEqual(snap.state.empires);
   });
 

@@ -211,7 +211,7 @@ function Details({ view, event, archived = false }: { view: PlayerView; event: G
           {r.intel && (
             <>
               <tr><th>{t.reconLevel}</th><td>{t.reconLevels[getIntelLevel(r.intel)]}</td></tr>
-              <tr><th>{t.resources}</th><td>{t.resourcesValue(fmt(r.intel.resources.credits), fmt(r.intel.resources.titanium))}</td></tr>
+              <tr><th>{t.resources}</th><td>{t.resourcesValue(fmt(r.intel.resources.credits), fmt(r.intel.resources.titanium), r.intel.resources.nexium === undefined ? undefined : fmt(r.intel.resources.nexium))}</td></tr>
               <tr><th>{t.quadrants}</th><td>{fmt(r.intel.quadrants)}</td></tr>
               {target && (
                 <>

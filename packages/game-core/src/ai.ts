@@ -53,7 +53,9 @@ import {
   BUILDING_IDS,
   MARKET_BASE_PRICE,
   MARKET_FEE,
-  MARKET_MIN_ORDER_TITANIUM,
+  MARKET_MIN_ORDER,
+  AI_NEXIUM_SELL_ABOVE,
+  AI_NEXIUM_TARGET_PER_QUADRANT,
   MINE_TITANIUM_PER_TICK,
   RESEARCH,
   SHIP_TYPE_IDS,
@@ -77,11 +79,12 @@ import {
   getShipCost,
   getTitaniumBreakEvenPrice,
   getUsedCapacity,
+  isBuildingUnlocked,
 } from './modifiers';
 import { checkCanAttack, checkCanSpy, getEmpireScore, hasRevengeRight } from './protection';
-import { getPriceBand, planOrder, sortOrders } from './market';
+import { getPriceBand, getSystemTradeQuote, planOrder, sortOrders } from './market';
 import { REASONS } from './reasons';
-import { getResearchCost, getResearchDuration, isResearchAvailable } from './research';
+import { getResearchCost, getResearchDuration, getResearchNexiumCost, isResearchAvailable } from './research';
 import { nextFloat } from './rng';
 import { sumShips } from './ships';
 import { getSortedEmpireIds, updateEmpire } from './state';
@@ -131,6 +134,7 @@ export function aiReserve(empire: Empire, profile: AiProfile): Resources {
   return {
     credits: Math.max(profile.reserveCredits, ceilSafe(getCreditsPerTick(empire) * profile.reserveTicks)),
     titanium: ceilSafe(getTitaniumPerTick(empire) * profile.reserveTicks),
+    nexium: 0,
   };
 }
 
@@ -149,7 +153,7 @@ function spendableTitanium(empire: Empire, profile: AiProfile): number {
  * bezahlbar ist – sie ist durch ihre Dauer begrenzt, jeder Tick ohne laufende Forschung ist verloren (Phase 50).
  */
 function spendableAfterResearch(state: GameState, empire: Empire, profile: AiProfile): number {
-  const price = state.market.referencePrice;
+  const price = state.markets.titanium.referencePrice;
   const next = isSavingForResearch(empire, profile, price) ? chooseResearch(empire, profile, price) : null;
   return Math.max(0, spendable(empire, profile) - (next ? getResearchCost(empire, next) : 0));
 }
@@ -278,7 +282,7 @@ export function aiPriceAdjustedMix(empire: Empire, profile: AiProfile, reference
 // ---------------------------------------------------------------------------
 
 function addCost(sum: Resources, cost: Resources, factor: number): Resources {
-  return { credits: sum.credits + cost.credits * factor, titanium: sum.titanium + cost.titanium * factor };
+  return { credits: sum.credits + cost.credits * factor, titanium: sum.titanium + cost.titanium * factor, nexium: sum.nexium + cost.nexium * factor };
 }
 
 /** Quadranten, um die die KI im nächsten Expansionsschritt höchstens wächst (wie aiAnnex). */
@@ -292,7 +296,7 @@ export function aiPlannedGrowth(empire: Empire): number {
  * Verteidigungsschiff (Bruchteile erlaubt, damit der Bedarf stetig bleibt).
  */
 function aiShipDemand(empire: Empire, profile: AiProfile, quadrants: number): Resources {
-  let demand: Resources = { credits: 0, titanium: 0 };
+  let demand: Resources = { credits: 0, titanium: 0, nexium: 0 };
   const spyType = getSpyShipType(empire.race);
   const spies = (empire.ships[spyType] ?? 0) + empire.shipQueue.filter((o) => o.shipType === spyType).reduce((sum, o) => sum + o.count, 0);
   const spyDeficit = floorSafe(quadrants * profile.spiesPerQuadrant) - spies;
@@ -341,7 +345,7 @@ export function aiPlannedDemand(
 ): Resources {
   const growth = aiPlannedGrowth(empire);
   let demand = aiShipDemand(empire, profile, empire.quadrants + growth);
-  demand = addCost(demand, { credits: aiResearchDemand(empire, profile, titaniumPrice), titanium: 0 }, 1);
+  demand = addCost(demand, { credits: aiResearchDemand(empire, profile, titaniumPrice), titanium: 0, nexium: 0 }, 1);
 
   const mix = profile.buildingMix;
   const mixTotal = BUILDING_IDS.reduce((sum, b) => sum + mix[b], 0);
@@ -349,7 +353,7 @@ export function aiPlannedDemand(
   if (mixTotal > 0 && buildings > 0) {
     for (const b of BUILDING_IDS) demand = addCost(demand, getBuildingCost(empire, b, 1), (buildings * mix[b]) / mixTotal);
   }
-  return addCost(demand, { credits: getAnnexCost(empire, growth), titanium: 0 }, 1);
+  return addCost(demand, { credits: getAnnexCost(empire, growth), titanium: 0, nexium: 0 }, 1);
 }
 
 /**
@@ -368,10 +372,12 @@ export function aiDemandMineShare(empire: Empire, demand: Resources): number | n
  */
 export function aiUpdateDemand(state: GameState, id: EmpireId, profile: AiProfile): GameState {
   const e = empireOf(state, id);
-  const now = aiPlannedDemand(e, profile, state.market.referencePrice);
+  const now = aiPlannedDemand(e, profile, state.markets.titanium.referencePrice);
   const prev = e.aiDemand;
   const blend = (old: number, next: number) => old + (next - old) / AI_DEMAND_SMOOTHING_TICKS;
-  const aiDemand = prev ? { credits: blend(prev.credits, now.credits), titanium: blend(prev.titanium, now.titanium) } : now;
+  const aiDemand = prev
+    ? { credits: blend(prev.credits, now.credits), titanium: blend(prev.titanium, now.titanium), nexium: blend(prev.nexium, now.nexium) }
+    : now;
   return updateEmpire(state, id, (x) => ({ ...x, aiDemand }));
 }
 
@@ -384,7 +390,7 @@ export function aiUpdateDemand(state: GameState, id: EmpireId, profile: AiProfil
 export function aiDemolish(state: GameState, id: EmpireId, profile: AiProfile): GameState {
   const e = empireOf(state, id);
   if (!e.aiDemand) return state;
-  const targets = aiBuildingTargets(e, profile, state.market.referencePrice);
+  const targets = aiBuildingTargets(e, profile, state.markets.titanium.referencePrice);
   const mines = e.buildings.titaniumMine + queuedBuildings(e, 'titaniumMine');
   const pair = mines + e.buildings.spaceport + queuedBuildings(e, 'spaceport');
   const targetPair = targets.titaniumMine + targets.spaceport;
@@ -461,7 +467,9 @@ export function aiBuildingTargets(
   const targets = { dock: dockTarget } as Record<BuildingId, number>;
 
   let remaining = Math.max(0, empire.quadrants - Math.max(dockTarget, docksHave));
-  const open = new Set(BUILDING_IDS.filter((b) => b !== 'dock'));
+  const open = new Set(BUILDING_IDS.filter((b) => b !== 'dock' && isBuildingUnlocked(empire, b)));
+  // Noch nicht freigeschaltete Einrichtungen (Raffinerie, Phase 89): keine; ihr Anteil geht an die anderen
+  for (const b of BUILDING_IDS) if (!isBuildingUnlocked(empire, b)) targets[b] = 0;
   // Konstruktionshallen nach Rechnung statt Mix: bis zur Wirkungsgrenze, wenn sie sich lohnen, sonst keine weiteren
   const hallsHave = empire.buildings.constructionHall + queuedBuildings(empire, 'constructionHall');
   const hallCap = getBuildingEffectCap(empire, 'constructionHall') ?? 0;
@@ -496,7 +504,7 @@ export function aiBuild(state: GameState, id: EmpireId, profile: AiProfile): Gam
     const e = empireOf(s, id);
     if (getFreeQuadrants(e) <= 0) break;
 
-    const targets = aiBuildingTargets(e, profile, s.market.referencePrice);
+    const targets = aiBuildingTargets(e, profile, s.markets.titanium.referencePrice);
     let best: BuildingId | null = null;
     let bestDeficit = 0;
     for (const b of BUILDING_IDS) {
@@ -515,7 +523,7 @@ export function aiBuild(state: GameState, id: EmpireId, profile: AiProfile): Gam
 
     const building = best;
     const action = { type: 'BUILD', empireId: id, building, count: 1 } as const;
-    const budget = { credits: spendableAfterResearch(s, e, profile), titanium: spendableTitanium(e, profile) };
+    const budget = { credits: spendableAfterResearch(s, e, profile), titanium: spendableTitanium(e, profile), nexium: 0 };
     const count = affordableCount(s, action, ceilSafe(bestDeficit), budget, (n) => getBuildingCost(e, building, n));
     if (count <= 0) break;
     s = applyAction(s, { ...action, count });
@@ -558,8 +566,8 @@ export function aiAnnex(state: GameState, id: EmpireId, profile: AiProfile, rush
   const action = { type: 'ANNEX_QUADRANTS', empireId: id, count: 1 } as const;
   const growth = rush ? AI_RUSH_ANNEX_MAX_GROWTH_PER_TURN : AI_ANNEX_MAX_GROWTH_PER_TURN;
   const limit = Math.max(1, floorSafe(e.quadrants * growth));
-  const budget = { credits: spendableAfterResearch(state, e, profile) * profile.annexBudgetShare, titanium: 0 };
-  const count = affordableCount(state, action, limit, budget, (n) => ({ credits: getAnnexCost(e, n), titanium: 0 }));
+  const budget = { credits: spendableAfterResearch(state, e, profile) * profile.annexBudgetShare, titanium: 0, nexium: 0 };
+  const count = affordableCount(state, action, limit, budget, (n) => ({ credits: getAnnexCost(e, n), titanium: 0, nexium: 0 }));
   return count > 0 ? applyAction(state, { ...action, count }) : state;
 }
 
@@ -570,11 +578,11 @@ export function aiAnnex(state: GameState, id: EmpireId, profile: AiProfile, rush
 function aiCancelOrders(state: GameState, id: EmpireId, target: number): GameState {
   let s = state;
   const titanium = empireOf(s, id).resources.titanium;
-  for (const order of state.market.orders) {
+  for (const order of state.markets.titanium.orders) {
     if (order.empireId !== id) continue;
     const stale = state.tick - order.createdTick >= AI_MARKET_ORDER_MAX_AGE_TICKS;
     if (stale || (order.side === 'buy' && titanium >= target)) {
-      s = tryApply(s, { type: 'CANCEL_ORDER', empireId: id, orderId: order.id });
+      s = tryApply(s, { type: 'CANCEL_ORDER', empireId: id, good: 'titanium', orderId: order.id });
     }
   }
   return s;
@@ -597,14 +605,14 @@ export function aiSellDiscount(profile: AiProfile, titanium: number, target: num
  * Je Seite hat sie höchstens ein offenes Angebot.
  */
 export function aiTrade(state: GameState, id: EmpireId, profile: AiProfile): GameState {
-  const ref = state.market.referencePrice;
+  const ref = state.markets.titanium.referencePrice;
   const target = aiTitaniumTarget(empireOf(state, id), ref);
   const s = aiCancelOrders(state, id, target);
   const e = empireOf(s, id);
   const titanium = e.resources.titanium;
   const breakEven = getTitaniumBreakEvenPrice(e);
   const band = getPriceBand(ref);
-  const hasOrder = (side: TradeSide) => s.market.orders.some((o) => o.empireId === id && o.side === side);
+  const hasOrder = (side: TradeSide) => s.markets.titanium.orders.some((o) => o.empireId === id && o.side === side);
   const budgetCount = (priceCents: number) =>
     floorSafe((spendable(e, profile) * AI_MARKET_BUDGET_SHARE) / ((priceCents / 100) * (1 + MARKET_FEE)));
 
@@ -613,8 +621,8 @@ export function aiTrade(state: GameState, id: EmpireId, profile: AiProfile): Gam
     const priceCents = Math.min(floorSafe(Math.min(ref * (1 + profile.marketMargin), breakEven * AI_MARKET_MAX_BUY_FACTOR) * 100), band.maxCents);
     if (priceCents < band.minCents) return s;
     const count = Math.min(floorSafe(target - titanium), budgetCount(priceCents));
-    if (count < MARKET_MIN_ORDER_TITANIUM) return s;
-    return tryApply(s, { type: 'PLACE_ORDER', empireId: id, side: 'buy', count, priceCents, keepRest: true });
+    if (count < MARKET_MIN_ORDER.titanium) return s;
+    return tryApply(s, { type: 'PLACE_ORDER', empireId: id, good: 'titanium', side: 'buy', count, priceCents, keepRest: true });
   }
   if (titanium > target * AI_TITANIUM_SELL_ABOVE) {
     if (hasOrder('sell')) return s;
@@ -622,17 +630,75 @@ export function aiTrade(state: GameState, id: EmpireId, profile: AiProfile): Gam
     const priceCents = Math.max(ceilSafe(Math.max(ref * (1 - aiSellDiscount(profile, titanium, target)), lowest) * 100), band.minCents);
     if (priceCents > band.maxCents) return s;
     const count = floorSafe(Math.min(titanium - target * AI_TITANIUM_SELL_DOWN_TO, spendableTitanium(e, profile)));
-    if (count < MARKET_MIN_ORDER_TITANIUM) return s;
-    return tryApply(s, { type: 'PLACE_ORDER', empireId: id, side: 'sell', count, priceCents, keepRest: true });
+    if (count < MARKET_MIN_ORDER.titanium) return s;
+    return tryApply(s, { type: 'PLACE_ORDER', empireId: id, good: 'titanium', side: 'sell', count, priceCents, keepRest: true });
   }
   // Schnäppchen: nur sofort Handelbares, kein eigenes Angebot
   const limitCents = floorSafe(Math.min(ref, breakEven) * AI_MARKET_BARGAIN_FACTOR * 100);
   if (titanium >= target * AI_TITANIUM_SELL_DOWN_TO || limitCents < band.minCents) return s;
-  const book = sortOrders(s.market.orders.filter((o) => o.empireId !== id));
-  const available = planOrder(book, 'buy', Number.MAX_SAFE_INTEGER, limitCents).titanium;
+  const book = sortOrders(s.markets.titanium.orders.filter((o) => o.empireId !== id));
+  const available = planOrder(book, 'buy', Number.MAX_SAFE_INTEGER, limitCents).amount;
   const count = Math.min(available, floorSafe(target * AI_TITANIUM_SELL_DOWN_TO - titanium), budgetCount(limitCents));
-  if (count < MARKET_MIN_ORDER_TITANIUM) return s;
-  return tryApply(s, { type: 'PLACE_ORDER', empireId: id, side: 'buy', count, priceCents: limitCents, keepRest: false });
+  if (count < MARKET_MIN_ORDER.titanium) return s;
+  return tryApply(s, { type: 'PLACE_ORDER', empireId: id, good: 'titanium', side: 'buy', count, priceCents: limitCents, keepRest: false });
+}
+
+/**
+ * Nexium-Vorrat, den die KI anstrebt (Phase 89): AI_NEXIUM_TARGET_PER_QUADRANT je Quadrant, mindestens die Nexium-Kosten
+ * der nächsten Forschung laut Plan.
+ */
+export function aiNexiumTarget(empire: Empire, profile: AiProfile, titaniumPrice: number): number {
+  const next = empire.activeResearch ? null : chooseResearch(empire, profile, titaniumPrice);
+  return Math.max(empire.quadrants * AI_NEXIUM_TARGET_PER_QUADRANT, next ? getResearchNexiumCost(empire, next) : 0);
+}
+
+/**
+ * Nexium-Handel der KI (Phase 89): Fehlt Nexium für die nächste Forschung, kauft sie den Fehlbetrag sofort – erst
+ * wartende Angebote bis zum Preis des System-Händlers, den Rest beim System-Händler (höchstens AI_MARKET_BUDGET_SHARE
+ * der verfügbaren Credits). Über AI_NEXIUM_SELL_ABOVE × Ziel bietet sie den Überschuss bis zum Ziel zum
+ * Durchschnittspreis − marketMargin an (ein offenes Angebot; veraltete zieht sie zurück).
+ */
+export function aiTradeNexium(state: GameState, id: EmpireId, profile: AiProfile): GameState {
+  let s = state;
+  for (const order of state.markets.nexium.orders) {
+    if (order.empireId === id && state.tick - order.createdTick >= AI_MARKET_ORDER_MAX_AGE_TICKS) {
+      s = tryApply(s, { type: 'CANCEL_ORDER', empireId: id, good: 'nexium', orderId: order.id });
+    }
+  }
+  const e = empireOf(s, id);
+  const market = s.markets.nexium;
+  const ref = market.referencePrice;
+  const band = getPriceBand(ref);
+  const nexium = e.resources.nexium;
+  const next = e.activeResearch ? null : chooseResearch(e, profile, s.markets.titanium.referencePrice);
+  const missing = next ? getResearchNexiumCost(e, next) - nexium : 0;
+
+  if (missing > 0) {
+    let budget = floorSafe(spendable(e, profile) * AI_MARKET_BUDGET_SHARE);
+    const book = sortOrders(market.orders.filter((o) => o.empireId !== id));
+    const plan = planOrder(book, 'buy', missing, band.maxCents);
+    let bought = 0;
+    if (plan.amount >= MARKET_MIN_ORDER.nexium && plan.credits + plan.fee <= budget) {
+      const before = s;
+      s = tryApply(s, { type: 'PLACE_ORDER', empireId: id, good: 'nexium', side: 'buy', count: plan.amount, priceCents: band.maxCents, keepRest: false });
+      if (s !== before) {
+        bought = plan.amount;
+        budget -= plan.credits + plan.fee;
+      }
+    }
+    const rest = missing - bought;
+    if (rest > 0 && getSystemTradeQuote(ref, 'buy', rest).credits <= budget) {
+      s = tryApply(s, { type: 'SYSTEM_TRADE', empireId: id, good: 'nexium', side: 'buy', count: rest });
+    }
+    return s;
+  }
+
+  const target = aiNexiumTarget(e, profile, s.markets.titanium.referencePrice);
+  if (nexium <= target * AI_NEXIUM_SELL_ABOVE || market.orders.some((o) => o.empireId === id && o.side === 'sell')) return s;
+  const priceCents = Math.max(ceilSafe(ref * (1 - profile.marketMargin) * 100), band.minCents);
+  const count = floorSafe(nexium - target);
+  if (count < MARKET_MIN_ORDER.nexium || priceCents > band.maxCents) return s;
+  return tryApply(s, { type: 'PLACE_ORDER', empireId: id, good: 'nexium', side: 'sell', count, priceCents, keepRest: true });
 }
 
 /**
@@ -707,8 +773,9 @@ export function chooseResearch(
 export function aiResearch(state: GameState, id: EmpireId, profile: AiProfile): GameState {
   const e = empireOf(state, id);
   if (e.activeResearch) return state;
-  const research = chooseResearch(e, profile, state.market.referencePrice);
+  const research = chooseResearch(e, profile, state.markets.titanium.referencePrice);
   if (!research || spendable(e, profile) < getResearchCost(e, research)) return state;
+  if (e.resources.nexium < getResearchNexiumCost(e, research)) return state;
   return tryApply(state, { type: 'START_RESEARCH', empireId: id, research });
 }
 
@@ -987,7 +1054,7 @@ export function aiAttack(state: GameState, id: EmpireId, profile: AiProfile): Ga
 // ---------------------------------------------------------------------------
 
 /**
- * Ein vollständiger KI-Zug für ein Imperium. Reihenfolge: Bedarfsplanung → Forschung → Abriss → Ausbau → Handel →
+ * Ein vollständiger KI-Zug für ein Imperium. Reihenfolge: Bedarfsplanung → Forschung → Abriss → Ausbau → Handel (Titanium, Nexium) →
  * Schiffe → Schiffstausch → Expansion
  * → Spionage → Angriff. Forschung kommt zuerst, weil sie nur durch ihre Dauer begrenzt ist (Phase 50); Expansion
  * kommt nach Flotte, damit sie nicht alles aufbraucht.
@@ -1000,6 +1067,7 @@ export function runAiTurn(state: GameState, id: EmpireId): GameState {
   s = aiDemolish(s, id, profile);
   s = aiBuild(s, id, profile);
   s = aiTrade(s, id, profile);
+  s = aiTradeNexium(s, id, profile);
   s = aiBuildShips(s, id, profile);
   s = aiSwapShips(s, id, profile);
   s = aiAnnex(s, id, profile);

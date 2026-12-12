@@ -323,6 +323,12 @@ export function Cost({ cost, available }: { cost: Resources; available: Resource
           · <Amount resource="titanium" value={cost.titanium} />
         </span>
       )}
+      {cost.nexium > 0 && (
+        <span className={cost.nexium > available.nexium ? 'short' : undefined}>
+          {' '}
+          · <Amount resource="nexium" value={cost.nexium} />
+        </span>
+      )}
     </span>
   );
 }

@@ -112,7 +112,7 @@ describe('Berichte mit eigener Adresse', () => {
     expect(hasReportDetails({ ...base, type: 'SPY_INCIDENT', mission: 'sabotage', success: false, attackerId: null })).toBe(false);
     const repelled = { ...base, type: 'SPY_INCIDENT', mission: 'recon', success: false, attackerId: 'empire-02', spiesSent: 20, spiesLost: 6, sent: { terranNightjar: 20 }, lost: { terranNightjar: 6 } } as const;
     expect(hasReportDetails(repelled)).toBe(true);
-    expect(hasReportDetails({ ...base, type: 'MARKET_TRADE', side: 'buy', titanium: 100, credits: 400, fee: 8, placed: 0, priceCents: 400 })).toBe(false);
+    expect(hasReportDetails({ ...base, type: 'MARKET_TRADE', good: 'titanium', side: 'buy', amount: 100, credits: 400, fee: 8, placed: 0, priceCents: 400 })).toBe(false);
   });
 });
 
@@ -185,6 +185,7 @@ describe('zusammengesetzte Texte', () => {
       '−30% combat losses',
       '+20% conquered quadrants',
       '−10 ticks flight time',
+      '−25% nexium yield of refineries (drawback)',
     ]);
     expect(raceBonusLines(DE, 'terran')).toContain('−5 Ticks Bauzeit Einrichtungen und Quadranten');
     expect(raceBonusLines(DE, 'pyrarch')).toContain(`+30${NBSP}% gegnerische Kampfverluste`);
@@ -193,22 +194,23 @@ describe('zusammengesetzte Texte', () => {
     expect(raceBonusLines(DE, 'korund').join()).not.toMatch(/Angriff|Verteidigung|Spionageabwehr/);
   });
 
-  it('bei Kosten, Dauer und Ticks ist ein Minus gut: keine Rasse hat derzeit Nachteile', () => {
+  it('bei Kosten, Dauer und Ticks ist ein Minus gut; Nachteile hat nur die Nexium-Ausbeute', () => {
     expect(raceBonuses(EN, 'sylph').map((b) => [b.text, b.drawback])).toEqual([
       ['+1 spy action/tick', false],
       ['−10 ticks build time of facilities and quadrants', false],
       ['−9 ticks ship build time', false],
       ['−5 ticks flight time', false],
     ]);
-    for (const race of RACE_IDS) expect(raceBonuses(DE, race).some((b) => b.drawback)).toBe(false);
+    // Phase 89: weniger Nexium-Ausbeute ist der einzige Nachteil (Drakonid, Pyrarch)
+    const withDrawback = RACE_IDS.filter((race) => raceBonuses(DE, race).some((b) => b.drawback));
+    expect(withDrawback.sort()).toEqual(['drakonid', 'pyrarch']);
   });
 
-  it('geplante Boni der Vorlage: seit Phase 83 nur noch bei Lumen, in beiden Sprachen gleich viele', () => {
-    expect(plannedRaceBonuses(DE, 'collective')).toEqual([]);
-    expect(plannedRaceBonuses(EN, 'umbrite')).toEqual([]);
-    expect(plannedRaceBonuses(DE, 'lumen')).toHaveLength(2);
-    for (const race of RACE_IDS) expect(plannedRaceBonuses(EN, race)).toHaveLength(plannedRaceBonuses(DE, race).length);
-    expect(RACE_IDS.filter((r) => plannedRaceBonuses(DE, r).length > 0)).toEqual(['lumen']);
+  it('geplante Boni der Vorlage: seit Phase 89 keine mehr (Lumen hat stattdessen den Nexium-Bonus)', () => {
+    for (const race of RACE_IDS) {
+      expect(plannedRaceBonuses(DE, race)).toEqual([]);
+      expect(plannedRaceBonuses(EN, race)).toEqual([]);
+    }
   });
 
   it('neue Rassenboni (Phase 83/84): Schiffsbrut, vernichtete Spionageaktionen und Tarnung als Text', () => {

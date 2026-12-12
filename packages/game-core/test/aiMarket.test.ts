@@ -34,8 +34,8 @@ function withResearch(research: Partial<Empire['research']>, quadrants = 100): E
 
 function aiGame(credits: number, titanium: number, referencePrice: number, research: Partial<Empire['research']> = {}): GameState {
   let s = testGame({ seed: 3, players: ['terran:ai', 'terran:ai'] });
-  s = updateEmpire(s, A, (e) => ({ ...e, resources: { credits, titanium }, research: { ...e.research, ...research } }));
-  return { ...s, market: { ...s.market, referencePrice } };
+  s = updateEmpire(s, A, (e) => ({ ...e, resources: { credits, titanium, nexium: 0 }, research: { ...e.research, ...research } }));
+  return { ...s, markets: { ...s.markets, titanium: { ...s.markets.titanium, referencePrice } } };
 }
 
 describe('Gleichgewichtspreis (Phase 41)', () => {
@@ -125,7 +125,7 @@ describe('Lagerziel und Handel nach Preis (Phase 41)', () => {
   it('verkauft großen Überschuss auch unter 3,60 – aber nie unter dem Preisband', () => {
     const ref = 3.5;
     const s = aiGame(0, 1_000_000, ref);
-    const [o] = aiTrade(s, A, profile).market.orders;
+    const [o] = aiTrade(s, A, profile).markets.titanium.orders;
     expect(o).toMatchObject({ side: 'sell' });
     expect(o!.priceCents).toBeLessThan(360);
     expect(o!.priceCents).toBeGreaterThanOrEqual(getPriceBand(ref).minCents);
@@ -133,16 +133,16 @@ describe('Lagerziel und Handel nach Preis (Phase 41)', () => {
 
   it('verkauft nie unter AI_MARKET_MIN_SELL_FACTOR × eigener Gleichgewichtspreis; mit Tiefenbohrung billiger', () => {
     const ref = 2;
-    const plain = aiTrade(aiGame(0, 1_000_000, ref), A, profile).market.orders[0]!;
-    const drill = aiTrade(aiGame(0, 1_000_000, ref, { deepDrilling: RESEARCH.deepDrilling.maxLevel }), A, profile).market.orders[0]!;
+    const plain = aiTrade(aiGame(0, 1_000_000, ref), A, profile).markets.titanium.orders[0]!;
+    const drill = aiTrade(aiGame(0, 1_000_000, ref, { deepDrilling: RESEARCH.deepDrilling.maxLevel }), A, profile).markets.titanium.orders[0]!;
     expect(plain.priceCents).toBe(Math.ceil(MARKET_BASE_PRICE * AI_MARKET_MIN_SELL_FACTOR * 100));
     expect(drill.priceCents).toBeLessThan(plain.priceCents);
   });
 
   it('kauft mit Wirtschaftsforschung auch teureres Titanium', () => {
     const ref = MARKET_BASE_PRICE * 1.4;
-    const plain = aiTrade(aiGame(1_000_000, 0, ref), A, profile).market.orders[0]!;
-    const eco = aiTrade(aiGame(1_000_000, 0, ref, { economicDevelopment: RESEARCH.economicDevelopment.maxLevel }), A, profile).market.orders[0]!;
+    const plain = aiTrade(aiGame(1_000_000, 0, ref), A, profile).markets.titanium.orders[0]!;
+    const eco = aiTrade(aiGame(1_000_000, 0, ref, { economicDevelopment: RESEARCH.economicDevelopment.maxLevel }), A, profile).markets.titanium.orders[0]!;
     expect(plain.priceCents).toBe(Math.floor(MARKET_BASE_PRICE * AI_MARKET_MAX_BUY_FACTOR * 100));
     expect(eco.priceCents).toBeGreaterThan(plain.priceCents);
   });
@@ -154,9 +154,9 @@ describe('Lagerziel und Handel nach Preis (Phase 41)', () => {
     // Vorrat zwischen Ziel und Verkaufsziel: kein Mangel, aber Schnäppchenkauf möglich
     const ready = updateEmpire(s, A, (e) => ({ ...e, resources: { ...e.resources, titanium: target } }));
     const limit = Math.floor(ref * AI_MARKET_BARGAIN_FACTOR * 100);
-    const seller = updateEmpire(ready, 'empire-02', (e) => ({ ...e, isAI: false, resources: { credits: 0, titanium: 10_000 } }));
+    const seller = updateEmpire(ready, 'empire-02', (e) => ({ ...e, isAI: false, resources: { credits: 0, titanium: 10_000, nexium: 0 } }));
     const offered = aiTrade(
-      { ...seller, market: { ...seller.market, orders: [{ id: 1, empireId: 'empire-02', side: 'sell', priceCents: limit, remaining: 500, createdTick: 0 }], nextOrderId: 2 } },
+      { ...seller, markets: { ...seller.markets, titanium: { ...seller.markets.titanium, orders: [{ id: 1, empireId: 'empire-02', side: 'sell', priceCents: limit, remaining: 500, createdTick: 0 }], nextOrderId: 2 } } },
       A,
       profile,
     );
@@ -173,7 +173,7 @@ describe('Langzeitsimulation nur mit KIs (Phase 41)', () => {
     const prices: number[] = [];
     for (let i = 0; i < 3_000; i++) {
       s = advanceTick(runAiTurns(s));
-      prices.push(s.market.referencePrice);
+      prices.push(s.markets.titanium.referencePrice);
     }
     // alter fester Mindestpreis: 3,60
     expect(prices.at(-1)!).toBeLessThan(3.6);

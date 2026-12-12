@@ -31,7 +31,7 @@ function rich(research: Partial<Record<ResearchId, number>> = {}): GameState {
   const s = testGame({ players: ['terran', 'drakonid'] });
   return updateEmpire(s, P, (e) => ({
     ...e,
-    resources: { credits: 10_000_000, titanium: 0 },
+    resources: { credits: 10_000_000, titanium: 0, nexium: 0 },
     research: { ...e.research, ...research },
   }));
 }
@@ -94,7 +94,7 @@ describe('Kosten und Dauer', () => {
 
   it('Lumen-Orden: eine gestartete Forschung läuft entsprechend kürzer', () => {
     let s = testGame({ players: ['lumen'] });
-    s = updateEmpire(s, P, (e) => ({ ...e, resources: { credits: 1_000_000, titanium: 0 } }));
+    s = updateEmpire(s, P, (e) => ({ ...e, resources: { credits: 1_000_000, titanium: 0, nexium: 0 } }));
     s = applyAction(s, { type: 'START_RESEARCH', empireId: P, research: 'weaponTech' });
     expect(s.empires[P]!.resources.credits).toBe(1_000_000 - 45_000);
     for (let i = 0; i < 11; i++) s = advanceTick(s);
@@ -137,7 +137,7 @@ describe('Voraussetzungen und Höchststufe', () => {
   });
 
   it('prüft in fester Reihenfolge: laufende Forschung, Höchststufe, Voraussetzung, Credits', () => {
-    const e = makeEmpire('terran', { resources: { credits: 0, titanium: 0 } });
+    const e = makeEmpire('terran', { resources: { credits: 0, titanium: 0, nexium: 0 } });
     expect(checkCanResearch(e, 'hyperdrive')).toEqual({ ok: false, reason: REASONS.RESEARCH_LOCKED });
     expect(checkCanResearch(e, 'weaponTech')).toEqual({ ok: false, reason: REASONS.INSUFFICIENT_CREDITS });
     const busy = { ...e, activeResearch: { research: 'weaponTech' as const, ticksLeft: 3 } };

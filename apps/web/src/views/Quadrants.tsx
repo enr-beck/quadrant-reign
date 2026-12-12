@@ -5,6 +5,8 @@ import {
   getAnnexTicks,
   getBuildingCost,
   getBuildingTicks,
+  getRefineryCapacity,
+  getResourcesAfterProduction,
   getBunkerProtection,
   getConstructionHallDiscount,
   getHangarShelter,
@@ -17,6 +19,9 @@ import {
   getScoutStationBonus,
   getIntelligenceCenterBonus,
   MINE_TITANIUM_PER_TICK,
+  REFINERY_CREDITS_PER_TICK,
+  REFINERY_NEXIUM_PER_TICK,
+  REFINERY_TITANIUM_PER_TICK,
   SPACEPORT_CREDITS_PER_TICK,
   type BuildingId,
   type Empire,
@@ -49,13 +54,34 @@ function effectText({ m, fmt, fmtSignedPct }: I18n, id: BuildingId, e: Empire): 
       return t.naniteFactory(fmtSignedPct(-getNaniteFactoryDiscount(e)), fmt(getNaniteFactoryTicks(e)));
     case 'resourceBunker': {
       const p = getBunkerProtection(e);
-      return t.resourceBunker(fmt(p.credits), fmt(p.titanium));
+      return t.resourceBunker(fmt(p.credits), fmt(p.titanium), fmt(p.nexium));
     }
     case 'undergroundHangar':
       return t.undergroundHangar(fmt(getHangarShelter(e)));
     case 'intelligenceCenter':
       return t.intelligenceCenter(fmtSignedPct(getIntelligenceCenterBonus(e)));
+    case 'refinery':
+      return t.refinery(fmt(REFINERY_TITANIUM_PER_TICK), fmt(REFINERY_CREDITS_PER_TICK), fmt(REFINERY_NEXIUM_PER_TICK));
   }
+}
+
+/** Raffinerien (Phase 89): Umwandlung des nächsten Ticks und Pausenschalter; erst sichtbar, wenn eine steht. */
+function RefineryPanel({ game }: { game: GameApi }) {
+  const { m, fmt, fmtPct } = useI18n();
+  const t = m.quadrants.refineries;
+  const e = game.view.self;
+  const paused = e.refineriesPaused;
+  const run = paused ? getRefineryCapacity(e) : getResourcesAfterProduction(e).refined;
+  return (
+    <Panel title={t.title}>
+      <p data-testid="refinery-status">{paused ? t.paused : t.running(fmt(run.titanium), fmt(run.credits), fmt(run.nexium))}</p>
+      {!paused && run.share < 1 && <p className="dim small">{t.partial(fmtPct(run.share))}</p>}
+      <ActionButton game={game} action={{ type: 'SET_REFINERIES_PAUSED', empireId: game.view.playerId, paused: !paused }}>
+        {paused ? t.resume : t.pause}
+      </ActionButton>
+      <p className="dim small">{t.note}</p>
+    </Panel>
+  );
 }
 
 export function Quadrants({ game }: { game: GameApi }) {
@@ -106,7 +132,7 @@ export function Quadrants({ game }: { game: GameApi }) {
             onChange={setAnnexCount}
           />
           <span>
-            {t.cost} <Cost cost={{ credits: getAnnexCost(e, annexCount), titanium: 0 }} available={e.resources} />
+            {t.cost} <Cost cost={{ credits: getAnnexCost(e, annexCount), titanium: 0, nexium: 0 }} available={e.resources} />
           </span>
           <ActionButton game={game} showReason action={{ type: 'ANNEX_QUADRANTS', empireId: playerId, count: annexCount }}>
             {t.annex}
@@ -179,6 +205,7 @@ export function Quadrants({ game }: { game: GameApi }) {
         </table>
         <p className="dim small">{t.note}</p>
       </Panel>
+      {e.buildings.refinery > 0 && <RefineryPanel game={game} />}
     </div>
   );
 }

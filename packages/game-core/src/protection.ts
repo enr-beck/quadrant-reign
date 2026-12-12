@@ -23,7 +23,7 @@ import {
 import { fail, hasOwn, OK, REASONS } from './reasons';
 import { getMarketView } from './market';
 import { sumShips } from './ships';
-import type { Empire, EmpireId, GameState, PlayerView, PublicEmpire, ResearchId, ShipCounts, SiegeStatus, ValidationResult, MarketView } from './types';
+import type { Empire, EmpireId, GameState, PlayerView, PublicEmpire, ResearchId, ShipCounts, SiegeStatus, ValidationResult, MarketView, TradeGood } from './types';
 
 function shipPoints(ships: ShipCounts): number {
   return sumShips(ships, (id) => SHIPS[id].attack + SHIPS[id].defense + SHIPS[id].spyAttack + SHIPS[id].spyDefense);
@@ -158,8 +158,8 @@ export function checkSizeCorridor(attacker: Pick<Empire, 'quadrants'>, target: P
  */
 export interface RuleContext {
   tick: number;
-  /** Markt aus Sicht des Handelnden (auf dem vollen Stand erst beim ersten Zugriff berechnet) */
-  readonly market: MarketView;
+  /** Markt einer Ware aus Sicht des Handelnden (auf dem vollen Stand erst beim ersten Zugriff berechnet) */
+  market: (good: TradeGood) => MarketView;
   actor: Empire;
   target: (id: EmpireId) => PublicEmpire | undefined;
 }
@@ -167,13 +167,9 @@ export interface RuleContext {
 export function contextFromState(state: GameState, actorId: EmpireId): RuleContext | undefined {
   const actor = hasOwn(state.empires, actorId) ? state.empires[actorId] : undefined;
   if (!actor) return undefined;
-  let market: MarketView | undefined;
   return {
     tick: state.tick,
-    get market() {
-      market ??= getMarketView(state.market, actorId);
-      return market;
-    },
+    market: (good) => getMarketView(state.markets[good], actorId),
     actor,
     target: (id) => (hasOwn(state.empires, id) ? toPublicEmpire(state.empires[id]!, state.tick) : undefined),
   };
@@ -182,7 +178,7 @@ export function contextFromState(state: GameState, actorId: EmpireId): RuleConte
 export function contextFromView(view: PlayerView): RuleContext {
   return {
     tick: view.tick,
-    market: view.market,
+    market: (good) => view.markets[good],
     actor: view.self,
     target: (id) => (hasOwn(view.empires, id) ? view.empires[id] : undefined),
   };

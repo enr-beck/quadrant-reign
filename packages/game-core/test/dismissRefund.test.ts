@@ -18,6 +18,7 @@ describe('Erstattung beim Entlassen (Phase 73)', () => {
     expect(getShipDismissRefund(e, 'terranLineCruiser', 3)).toEqual({
       credits: Math.floor(def.costCredits * SHIP_DISMISS_REFUND_SHARE * 3),
       titanium: Math.floor(def.costTitanium * SHIP_DISMISS_REFUND_SHARE * 3),
+      nexium: 0,
     });
   });
 
@@ -27,6 +28,7 @@ describe('Erstattung beim Entlassen (Phase 73)', () => {
     expect(getShipDismissRefund(e, 'collectiveMonolith', 10)).toEqual({
       credits: Math.floor(def.costCredits * SHIP_DISMISS_REFUND_SHARE * 0.85 * 10),
       titanium: Math.floor(def.costTitanium * SHIP_DISMISS_REFUND_SHARE * 0.85 * 10),
+      nexium: 0,
     });
   });
 

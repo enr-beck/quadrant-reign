@@ -20,8 +20,8 @@ function withEmpire(state: GameState, change: (e: Empire) => Partial<Empire>): G
   return updateEmpire(state, P, (e) => ({ ...e, ...change(e) }));
 }
 
-const rich = (state: GameState) => withEmpire(state, () => ({ resources: { credits: 100_000_000, titanium: 10_000_000 } }));
-const broke = (state: GameState) => withEmpire(state, () => ({ resources: { credits: 0, titanium: 0 } }));
+const rich = (state: GameState) => withEmpire(state, () => ({ resources: { credits: 100_000_000, titanium: 10_000_000, nexium: 0 } }));
+const broke = (state: GameState) => withEmpire(state, () => ({ resources: { credits: 0, titanium: 0, nexium: 0 } }));
 
 function add(state: GameState, order: QueuedOrder): GameState {
   return applyAction(state, { type: 'QUEUE_ADD', empireId: P, order });
@@ -161,7 +161,7 @@ describe('Warteschlangen – Abarbeiten im Tick', () => {
     const income = getCreditsPerTick(empire(s));
     // Kostet mehr als ein Tick Produktion, der zweite Eintrag wäre bezahlbar
     const expensive = Math.ceil((3 * income) / BUILDINGS.dock.costCredits);
-    s = withEmpire(s, (e) => ({ quadrants: e.quadrants + expensive + 10, resources: { credits: 0, titanium: 1_000_000 } }));
+    s = withEmpire(s, (e) => ({ quadrants: e.quadrants + expensive + 10, resources: { credits: 0, titanium: 1_000_000, nexium: 0 } }));
     s = add(s, { kind: 'building', building: 'dock', count: expensive });
     s = add(s, { kind: 'building', building: 'titaniumMine', count: 1 });
     let next = advanceTick(s);

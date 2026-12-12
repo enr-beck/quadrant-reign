@@ -93,7 +93,7 @@ describe('KI: Minen und Raumhäfen nach Bedarf (Phase 79)', () => {
     const withShips = aiPlannedDemand(e, profile);
     const withoutShips = aiPlannedDemand(e, { ...profile, fleetPowerPerQuadrant: 0 });
     const attacker = SHIPS[strongestAttacker(race)];
-    const ships = { credits: withShips.credits - withoutShips.credits, titanium: withShips.titanium - withoutShips.titanium };
+    const ships = { credits: withShips.credits - withoutShips.credits, titanium: withShips.titanium - withoutShips.titanium, nexium: 0 };
     expect(ships.credits).toBeGreaterThan(0);
     expect(ships.titanium / ships.credits).toBeCloseTo(attacker.costTitanium / attacker.costCredits, 2);
   });
@@ -146,16 +146,16 @@ describe('KI: Minen und Raumhäfen nach Bedarf (Phase 79)', () => {
       const e = makeEmpire(race);
       const price = getTitaniumBreakEvenPrice(e);
       // Bedarf, den eine Mine und ein Raumhafen dieser Rasse gleich gut decken → halbe-halbe
-      expect(aiDemandMineShare(e, { credits: price * 100, titanium: 100 })).toBeCloseTo(0.5, 9);
+      expect(aiDemandMineShare(e, { credits: price * 100, titanium: 100, nexium: 0 })).toBeCloseTo(0.5, 9);
     }
-    expect(aiDemandMineShare(makeEmpire(), { credits: 0, titanium: 0 })).toBeNull();
+    expect(aiDemandMineShare(makeEmpire(), { credits: 0, titanium: 0, nexium: 0 })).toBeNull();
   });
 
   it('Grenzen: Minenanteil bleibt zwischen AI_MINE_SHARE_MIN und AI_MINE_SHARE_MAX', () => {
     const profile = AI_PROFILES.terran;
     const base = makeEmpire('terran');
-    const onlyCredits = { ...base, aiDemand: { credits: 1_000_000, titanium: 0 } };
-    const onlyTitanium = { ...base, aiDemand: { credits: 0, titanium: 1_000_000 } };
+    const onlyCredits = { ...base, aiDemand: { credits: 1_000_000, titanium: 0, nexium: 0 } };
+    const onlyTitanium = { ...base, aiDemand: { credits: 0, titanium: 1_000_000, nexium: 0 } };
     expect(mineShareOfPair(onlyCredits, profile)).toBeCloseTo(AI_MINE_SHARE_MIN, 9);
     expect(mineShareOfPair(onlyTitanium, profile)).toBeCloseTo(AI_MINE_SHARE_MAX, 9);
     // auch ein hoher Titaniumpreis hebt den Anteil nicht über die Grenze
@@ -167,7 +167,7 @@ describe('KI: Minen und Raumhäfen nach Bedarf (Phase 79)', () => {
 
   it('der Preisfaktor aus Phase 41 wirkt weiter innerhalb der Grenzen', () => {
     const profile = AI_PROFILES.terran;
-    const e = { ...makeEmpire('terran'), aiDemand: { credits: 1_000, titanium: 100 } };
+    const e = { ...makeEmpire('terran'), aiDemand: { credits: 1_000, titanium: 100, nexium: 0 } };
     const breakEven = getTitaniumBreakEvenPrice(e);
     expect(mineShareOfPair(e, profile, breakEven * 1.2)).toBeGreaterThan(mineShareOfPair(e, profile, breakEven));
   });
@@ -183,10 +183,10 @@ describe('KI: Minen und Raumhäfen nach Bedarf (Phase 79)', () => {
   it('Glättung: erster Zug übernimmt den Bedarf, danach 1/AI_DEMAND_SMOOTHING_TICKS je Zug', () => {
     const profile = AI_PROFILES[titaniumRace];
     const s = testGame({ players: [`${titaniumRace}:ai`] });
-    const now = aiPlannedDemand(s.empires[P]!, profile, s.market.referencePrice);
+    const now = aiPlannedDemand(s.empires[P]!, profile, s.markets.titanium.referencePrice);
     expect(aiUpdateDemand(s, P, profile).empires[P]!.aiDemand).toEqual(now);
 
-    const zero = testGame({ players: [`${titaniumRace}:ai`], empires: { [P]: { aiDemand: { credits: 0, titanium: 0 } } } });
+    const zero = testGame({ players: [`${titaniumRace}:ai`], empires: { [P]: { aiDemand: { credits: 0, titanium: 0, nexium: 0 } } } });
     const smoothed = aiUpdateDemand(zero, P, profile).empires[P]!.aiDemand!;
     expect(smoothed.credits).toBeCloseTo(now.credits / AI_DEMAND_SMOOTHING_TICKS, 6);
     expect(smoothed.titanium).toBeCloseTo(now.titanium / AI_DEMAND_SMOOTHING_TICKS, 6);
@@ -194,11 +194,11 @@ describe('KI: Minen und Raumhäfen nach Bedarf (Phase 79)', () => {
 
   it('Glättung: ein kurzer Ausschlag verschiebt den Minenanteil nur wenig', () => {
     const profile = AI_PROFILES.terran;
-    const steady = { credits: 10_000, titanium: 0 };
+    const steady = { credits: 10_000, titanium: 0, nexium: 0 };
     const s = testGame({ players: ['terran:ai'], empires: { [P]: { aiDemand: steady } } });
     const e = s.empires[P]!;
     // Ein Zug mit reinem Titanium-Bedarf: neuer Mittelwert statt Sprung auf die Obergrenze
-    const spike = { ...e, aiDemand: { credits: steady.credits * (1 - 1 / AI_DEMAND_SMOOTHING_TICKS), titanium: 10_000 / AI_DEMAND_SMOOTHING_TICKS } };
+    const spike = { ...e, aiDemand: { credits: steady.credits * (1 - 1 / AI_DEMAND_SMOOTHING_TICKS), titanium: 10_000 / AI_DEMAND_SMOOTHING_TICKS, nexium: 0 } };
     expect(mineShareOfPair(spike, profile)).toBeLessThan(0.5 * AI_MINE_SHARE_MAX);
   });
 
@@ -208,8 +208,8 @@ describe('KI: Minen und Raumhäfen nach Bedarf (Phase 79)', () => {
     const next = runAiTurn(s, P);
     const e = next.empires[P]!;
     expect(e.aiDemand).toBeDefined();
-    const price = next.market.referencePrice;
-    const targets = aiBuildingTargets({ ...e, aiDemand: { credits: 0, titanium: 1 } }, AI_PROFILES[race], price);
+    const price = next.markets.titanium.referencePrice;
+    const targets = aiBuildingTargets({ ...e, aiDemand: { credits: 0, titanium: 1, nexium: 0 } }, AI_PROFILES[race], price);
     const fixed = aiBuildingTargets({ ...e, aiDemand: undefined }, AI_PROFILES[race], price);
     expect(targets.titaniumMine).toBeGreaterThan(fixed.titaniumMine);
     expect(targets.titaniumMine + targets.spaceport).toBeCloseTo(fixed.titaniumMine + fixed.spaceport, 9);

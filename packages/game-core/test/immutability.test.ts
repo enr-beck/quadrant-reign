@@ -10,7 +10,7 @@ const P = 'empire-01';
 
 function richGame(seed = 42): GameState {
   const s = testGame({ seed, players: ['collective', 'nyxari:ai'] });
-  return updateEmpire(s, P, (e) => ({ ...e, resources: { credits: 10_000_000, titanium: 1_000_000 }, ships: { collectiveBlastDrone: 5 } }));
+  return updateEmpire(s, P, (e) => ({ ...e, resources: { credits: 10_000_000, titanium: 1_000_000, nexium: 0 }, ships: { collectiveBlastDrone: 5 } }));
 }
 
 const SCRIPT: PlayerAction[] = [

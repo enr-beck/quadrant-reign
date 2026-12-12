@@ -16,7 +16,7 @@ const TIER3 = RESEARCH_IDS.filter((id) => RESEARCH[id].tier === 3);
 function game(tier3: Partial<Record<ResearchId, number>> = {}, patch: Partial<Empire> = {}): GameState {
   return updateEmpire(testGame(), A, (e) => ({
     ...e,
-    resources: { credits: 100_000_000, titanium: 0 },
+    resources: { credits: 100_000_000, titanium: 0, nexium: 0 },
     research: { ...e.research, ...PREREQS, ...tier3 },
     ...patch,
   }));

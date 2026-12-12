@@ -37,7 +37,8 @@ describe('Neue Ebene-3-Forschungen (Phase 58)', () => {
   });
 
   it('jede Ebene-2-Forschung führt jetzt zu mindestens einer Ebene-3-Forschung', () => {
-    const tier2 = (Object.keys(RESEARCH) as ResearchId[]).filter((id) => RESEARCH[id].tier === 2);
+    // Nexium-Synthese (Phase 89) schaltet die Raffinerie frei; Ebene 3 hängt erst mit den Spezialschiffen daran
+    const tier2 = (Object.keys(RESEARCH) as ResearchId[]).filter((id) => RESEARCH[id].tier === 2 && id !== 'nexiumSynthesis');
     for (const id of tier2) {
       const leadsTo = (Object.keys(RESEARCH) as ResearchId[]).filter((t) => RESEARCH[t].requires.some((r) => r.research === id));
       expect(leadsTo.length, id).toBeGreaterThan(0);

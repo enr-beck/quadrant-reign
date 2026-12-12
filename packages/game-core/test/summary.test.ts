@@ -73,12 +73,12 @@ describe('summarizeSince', () => {
     ]);
     s = tickWith(s, [
       { type: 'COMBAT', role: 'attacker', report: report({ attackerId: P, defenderId: E, attackerLosses: { terranEscortFrigate: 1 }, quadrantsConquered: 5 }) },
-      { type: 'SPY_INCIDENT', mission: 'theft', success: true, attackerId: null, stolen: { credits: 1000, titanium: 20 } },
+      { type: 'SPY_INCIDENT', mission: 'theft', success: true, attackerId: null, stolen: { credits: 1000, titanium: 20, nexium: 0 } },
       { type: 'SPY_INCIDENT', mission: 'sabotage', success: true, attackerId: null, destroyed: { terranEscortFrigate: 2 } },
       { type: 'SPY_REPORT', report: { attackerId: P, targetId: E, mission: 'recon', success: true, spiesSent: 3, spiesLost: 0 } },
       { type: 'SHIPS_COMPLETED', shipType: 'terranEscortFrigate', count: 5 },
       { type: 'RESEARCH_COMPLETED', research: 'weaponTech', level: 1 },
-      { type: 'MISSION_COMPLETED', mission: 'buildSpaceports', reward: { credits: 1, titanium: 0 } },
+      { type: 'MISSION_COMPLETED', mission: 'buildSpaceports', reward: { credits: 1, titanium: 0, nexium: 0 } },
       { type: 'QUEUE_DROPPED', order: { kind: 'annex', count: 1 }, reason: 'X' },
     ]);
     const view = getPlayerView(s, P);
@@ -89,7 +89,7 @@ describe('summarizeSince', () => {
     expect(sum.complete).toBe(true);
     expect(sum.defense).toEqual({ battles: 2, repelled: 1, shipsLost: 5, quadrantsLost: 4 });
     expect(sum.offense).toEqual({ battles: 1, won: 1, shipsLost: 1, quadrantsConquered: 5 });
-    expect(sum.spyIncidents).toEqual({ count: 2, stolen: { credits: 1000, titanium: 20 }, shipsDestroyed: 2 });
+    expect(sum.spyIncidents).toEqual({ count: 2, stolen: { credits: 1000, titanium: 20, nexium: 0 }, shipsDestroyed: 2 });
     expect(sum.spyReports).toEqual({ count: 1, successful: 1 });
     expect(sum.completed).toEqual({
       quadrants: 0,
