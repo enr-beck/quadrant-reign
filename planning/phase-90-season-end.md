@@ -16,7 +16,7 @@ Seit Phase 69/70 gibt es das Season-Archiv und die Admin-Ansicht, seit Phase 88 
 - **Ankündigung** (Vorschlag, ohne Widerspruch): Admin-Ansicht „Seasons“, Hinweis über dem offenen Reiter im Onlinespiel, Startseite.
 - `SEASON_END_AT` bleibt nur Vorgabe beim Start (wenn noch kein Ende angekündigt, nicht beendet und in der Zukunft), damit ein abgelaufener Wert nicht in die nächste Season wandert.
 - Betriebsgrenze `SEASON_END_MAX_DAYS` = 366 im Server-Handler (fängt Tippfehler im Jahr ab), keine Balancing-Konstante.
-- Version 0.85.0, Protokoll 41 (Server, Protokoll und Spielstand betroffen).
+- Version 0.85.0, Protokoll 41 (Server, Protokoll und Spielstand betroffen), beides zusammen mit Phase 89, weil 0.85.0 beim Zusammenführen noch nicht veröffentlicht war.
 
 ## Arbeitspakete
 - [x] Protokoll: `ADMIN_SEASON_SCHEDULE`, `SEASON_UPDATE`, `SeasonSchedule` in `WELCOME`, Fehlercode `SEASON_ENDED`, `parseServerMessage` mit typisiertem Record
@@ -27,6 +27,8 @@ Seit Phase 69/70 gibt es das Season-Archiv und die Admin-Ansicht, seit Phase 88 
 
 ## Statuslog
 - 2026-12-12: Phase angelegt und umgesetzt. Typecheck grün, Unit-Tests grün (siehe PR). Browser-Tests: `admin.spec.ts` „Season“ (2) und `online.spec.ts` komplett (13) auf chromium, `mobile.spec.ts` „Seasons passen“ und „Startbildschirm“ auf mobile (412/360) grün; `iphone` läuft nur auf GitHub. Screenshots geprüft.
+- 2026-12-12: master mit Phase 89 (0.85.0, Protokoll 41, noch ohne Tag) zusammengeführt. Laut Versionsregel landet Phase 90 in der offenen Version 0.85.0 (gemeinsamer CHANGELOG- und Neuigkeiten-Eintrag), Protokoll bleibt 41. Typecheck grün, Unit-Tests 1.356 grün, Browser-Tests „Season“ (admin, mobile) grün.
+- 2026-12-12: Zusammen mit Phase 91 (Allianzen) auf master gemergt; alle drei Phasen in 0.85.0, Protokoll 41. Typecheck grün, Unit-Tests 1379 grün, Browser-Tests (Allianz, Season, Nexium, Markt, online, mobile/iphone) grün.
 
 ## Offene Punkte
 - Admin-Knopf „Neue Season starten“ (Partie im laufenden Betrieb austauschen) – bewusst nicht in dieser Phase.
