@@ -16,6 +16,12 @@ export const news: Messages['news'] = {
   },
   kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
   entries: {
+    '0.82.0': {
+      title: 'Tidied-up game server',
+      items: [
+        changed('Behind the scenes: the game server and the online connection have been reorganised so that future updates arrive faster and with fewer bugs. Nothing changes in the game for you.'),
+      ],
+    },
     '0.81.1': {
       title: 'Galaxy and ranking: quadrants first, shield next to the name',
       items: [
