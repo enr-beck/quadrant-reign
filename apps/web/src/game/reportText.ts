@@ -35,6 +35,8 @@ export interface ParsedReportText {
   research: Partial<Record<ResearchId, number>>;
   /** Schiffe mehrerer Rassen im Text: die Rasse ist die mit den meisten Schiffstypen */
   raceConflict: boolean;
+  /** Im Bericht als „nicht aufgeklärt“ markiert (Basisbericht, Phase 105): Werte unbekannt, nicht 0 */
+  unrevealed: { ships: boolean; research: boolean };
 }
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -68,11 +70,25 @@ const MARK_B = '#B#';
 
 const unique = (values: string[]) => [...new Set(values)];
 
+/** Kennzeichen für nicht Aufgeklärtes: der Text vor dem Gedankenstrich („nicht aufgeklärt“), damit auch gekürzte Kopien passen. */
+const notRevealedMark = (m: Messages) => m.reports.notRevealed.split(' – ')[0]!.trim();
+
 /** Erkennt die Felder eines angezeigten Aufklärungsberichts; null, wenn nichts davon im Text steht. */
 export function parseReportText(text: string, view?: PlayerView): ParsedReportText | null {
   const langs = loadedLanguages();
-  const result: ParsedReportText = { ships: {}, buildings: {}, research: {}, raceConflict: false };
+  const result: ParsedReportText = { ships: {}, buildings: {}, research: {}, raceConflict: false, unrevealed: { ships: false, research: false } };
   let found = false;
+
+  // „nicht aufgeklärt“ in der Zeile der Schiffe bzw. der Forschung (Bericht oder Galaxie-Aufklärung)
+  for (const line of text.split(/\r?\n/u)) {
+    const m = langs.find((l) => line.includes(notRevealedMark(l)));
+    if (!m) continue;
+    const label = line.trimStart();
+    if (label.startsWith(m.reports.research)) result.unrevealed.research = true;
+    else if (label.startsWith(m.reports.shipsRow) || label.startsWith(m.galaxy.shipsLabel)) result.unrevealed.ships = true;
+    else continue; // z. B. „mindestens … (Schiffe oder Forschung nicht aufgeklärt)“ bei der geschätzten Verteidigung
+    found = true;
+  }
 
   const races = new Map<RaceId, number>();
   for (const id of SHIP_TYPE_IDS) {

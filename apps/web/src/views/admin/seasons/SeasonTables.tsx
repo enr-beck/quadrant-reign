@@ -78,6 +78,7 @@ export function RaceTable({ races }: { races: readonly SeasonRaceSummary[] }) {
           <th className="num">{t.avgQuadrantPoints}</th>
           <th className="num">{t.avgBuildingPoints}</th>
           <th className="num">{t.avgShipPoints}</th>
+          <th className="num">{t.avgResearchPoints}</th>
           <th className="num">{t.attacks}</th>
           <th className="num">{t.defenses}</th>
         </tr>
@@ -107,6 +108,9 @@ export function RaceTable({ races }: { races: readonly SeasonRaceSummary[] }) {
             </td>
             <td className="num" data-label={t.avgShipPoints}>
               {fmt(r.avgShipPoints)}
+            </td>
+            <td className="num" data-label={t.avgResearchPoints}>
+              {fmt(r.avgResearchPoints)}
             </td>
             <td className="num" data-label={t.attacks}>
               {t.wonLost(fmt(r.attacksWon), fmt(r.attacksLost))}

@@ -4,6 +4,7 @@
 import {
   ATTACK_COOLDOWN_TICKS,
   REVENGE_TICKS,
+  REVENGE_WARNING_TICKS,
   BUILDING_IDS,
   SIEGE_LOSS_FACTOR,
   SIEGE_WINDOW_TICKS,
@@ -215,6 +216,20 @@ export function getRevengeTicksLeft(state: { tick: number }, empire: Empire, tar
 
 export function hasRevengeRight(state: { tick: number }, empire: Empire, targetId: EmpireId): boolean {
   return getRevengeTicksLeft(state, empire, targetId) > 0;
+}
+
+/**
+ * Racherechte, die bald ablaufen (Phase 105): noch höchstens REVENGE_WARNING_TICKS Ticks, das kürzeste zuerst.
+ * `until` ist der erste Tick ohne Racherecht.
+ */
+export function getExpiringRevenge(state: { tick: number }, empire: Empire): { targetId: EmpireId; until: number; ticksLeft: number }[] {
+  const result: { targetId: EmpireId; until: number; ticksLeft: number }[] = [];
+  for (const [targetId, until] of Object.entries(empire.revengeUntilByTarget)) {
+    if (until === undefined) continue;
+    const ticksLeft = until - state.tick;
+    if (ticksLeft > 0 && ticksLeft <= REVENGE_WARNING_TICKS) result.push({ targetId, until, ticksLeft });
+  }
+  return result.sort((a, b) => a.ticksLeft - b.ticksLeft || a.targetId.localeCompare(b.targetId));
 }
 
 /** Racherecht des Verteidigers gegen den Angreifer nach einem Kampf in Tick `tick`. */

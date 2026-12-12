@@ -272,6 +272,8 @@ export interface SeasonRaceSummary {
   avgQuadrantPoints: number;
   avgBuildingPoints: number;
   avgShipPoints: number;
+  /** Phase 105; 0 bei Ranglisten vor Phase 85 */
+  avgResearchPoints: number;
   attacksWon: number;
   attacksLost: number;
   defensesWon: number;

@@ -28,7 +28,7 @@ import { DefenseSummary, EnemyFields } from './calculator/EnemyFields';
 import { FleetPanel } from './calculator/FleetPanel';
 import { ResultPanel } from './calculator/ResultPanel';
 import { SourcePicker } from './calculator/SourcePicker';
-import { attackTypes, homeFleet, initialState, rememberState, type CalcState, type Message } from './calculator/state';
+import { attackTypes, homeFleet, initialState, NOTHING_UNKNOWN, rememberState, type CalcState, type Message } from './calculator/state';
 
 export function Calculator({ game, navigate, sub }: { game: GameApi; navigate: Navigate; sub?: string }) {
   const i18n = useI18n();
@@ -52,15 +52,23 @@ export function Calculator({ game, navigate, sub }: { game: GameApi; navigate: N
     if (patch.fleet) setMinimumShort(false);
     setState((s) => ({ ...s, ...patch }));
   };
-  const setEnemy = (patch: Partial<CombatProfile>) => setState((s) => ({ ...s, enemy: { ...s.enemy, ...patch }, sourceEventId: null }));
+  const setEnemy = (patch: Partial<CombatProfile>) =>
+    setState((s) => ({
+      ...s,
+      enemy: { ...s.enemy, ...patch },
+      sourceEventId: null,
+      // Eigene Eingabe ersetzt das Unbekannte
+      unknown: { ships: s.unknown.ships && !patch.ships, research: s.unknown.research && !patch.research },
+    }));
 
   /** Bekanntes fremdes Imperium (sonst undefined) */
   const knownTarget = (id: EmpireId | undefined) => (id !== undefined && id !== view.playerId ? view.empires[id] : undefined);
 
   const applySnapshot = (snapshot: IntelSnapshot, eventId: number | null, lines: string[]) => {
     const target = knownTarget(snapshot.targetId);
-    setState((s) => ({ ...s, enemy: intelToProfile(snapshot), enemyResources: snapshot.resources, siege: target?.siege ?? 'white', sourceEventId: eventId, targetId: target?.id ?? null }));
-    // Nicht aufgeklärte Schiffe oder Forschung (Phase 63) stehen auf 0
+    const unknown = { ships: !snapshot.ships, research: !snapshot.research };
+    setState((s) => ({ ...s, enemy: intelToProfile(snapshot), enemyResources: snapshot.resources, siege: target?.siege ?? 'white', sourceEventId: eventId, targetId: target?.id ?? null, unknown }));
+    // Nicht aufgeklärte Schiffe oder Forschung (Phase 63) stehen auf 0 und gelten als unbekannt (Phase 105)
     setMessage({ tone: 'good', lines: snapshot.ships && snapshot.research ? lines : [...lines, t.loadedPartial] });
   };
 
@@ -115,8 +123,9 @@ export function Calculator({ game, navigate, sub }: { game: GameApi; navigate: N
       Object.keys(parsed.research).length > 0 ? t.pasteParts.research : null,
     ].filter((p): p is string => p !== null);
     const target = knownTarget(parsed.targetId);
-    setState((s) => ({ ...s, enemy: next, enemyResources: parsed.resources ?? null, siege: target?.siege ?? s.siege, sourceEventId: null, targetId: target?.id ?? null }));
-    setMessage({ tone: 'warn', lines: [t.pasteText(parts.join(', ')), ...(parsed.raceConflict ? [t.raceConflict] : [])] });
+    setState((s) => ({ ...s, enemy: next, enemyResources: parsed.resources ?? null, siege: target?.siege ?? s.siege, sourceEventId: null, targetId: target?.id ?? null, unknown: parsed.unrevealed }));
+    const unrevealed = parsed.unrevealed.ships || parsed.unrevealed.research;
+    setMessage({ tone: 'warn', lines: [t.pasteText(parts.join(', ')), ...(parsed.raceConflict ? [t.raceConflict] : []), ...(unrevealed ? [t.loadedPartial] : [])] });
   };
 
   /** Schiffe, die zur Rasse passen (die anderer Rassen fallen weg) */
@@ -195,9 +204,10 @@ export function Calculator({ game, navigate, sub }: { game: GameApi; navigate: N
           onChangeRace={changeRace}
           onSiege={(s) => update({ siege: s })}
           setEnemy={setEnemy}
-          onClear={() => setState((s) => ({ ...s, enemy: emptyCombatProfile(s.enemy.race), enemyResources: null, siege: 'white', sourceEventId: null, targetId: null }))}
+          unknown={state.unknown}
+          onClear={() => setState((s) => ({ ...s, enemy: emptyCombatProfile(s.enemy.race), enemyResources: null, siege: 'white', sourceEventId: null, targetId: null, unknown: NOTHING_UNKNOWN }))}
         />
-        <DefenseSummary sim={sim} scoreFromGalaxy={targetEmpire !== undefined} enemyScore={enemyScore} ownScore={ownScore} />
+        <DefenseSummary sim={sim} unknown={state.unknown.ships || state.unknown.research} scoreFromGalaxy={targetEmpire !== undefined} enemyScore={enemyScore} ownScore={ownScore} />
       </Panel>
       <FleetPanel
         ownTypes={ownTypes}

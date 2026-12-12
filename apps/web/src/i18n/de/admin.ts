@@ -198,6 +198,7 @@ export const adminSeasons = {
   avgQuadrantPoints: 'Ø Punkte Quadranten',
   avgBuildingPoints: 'Ø Punkte Gebäude',
   avgShipPoints: 'Ø Punkte Schiffe',
+  avgResearchPoints: 'Ø Punkte Forschung',
   attacks: 'Angriffe gewonnen / verloren',
   defenses: 'Verteidigungen gewonnen / verloren',
   wonLost: (won: N, lost: N) => `${won} / ${lost}`,

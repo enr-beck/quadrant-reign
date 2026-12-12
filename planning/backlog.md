@@ -28,7 +28,7 @@ Nur offene Ideen, grob nach Thema gruppiert. Erst bei Beginn bekommen sie eine P
 - [ ] **Laufende Bauaufträge abbrechen** (offener Punkt aus Phase 1): Heute lässt sich nur eine laufende Forschung abbrechen (`ABANDON_RESEARCH`); laufende Gebäude, Schiffe und Annexionen nicht (`QUEUE_REMOVE` entfernt nur Wartende). Klären: Erstattung ganz, teilweise oder gar nicht? Neue Aktion → Protokoll, Minor-Version.
 - [ ] **Urlaubsmodus** (offener Punkt aus Phase 2): Imperium für eine begrenzte Zeit einfrieren (nicht angreifbar, keine Produktion bzw. kein Bau). Klären: Mindest- und Höchstdauer, Sperrfrist danach, Missbrauch (Urlaub kurz vor einem Angriff).
 - [ ] **Dauerhaft inaktive Spieler** (offener Punkt aus Phase 4): Inaktive Imperien bleiben heute unbegrenzt in der Partie. Regel nach X Tagen ohne Anmeldung (z. B. als Ziel markieren, Schutz aufheben, in KI-Steuerung übergeben oder entfernen). Spielregel-Entscheidung.
-- [ ] **Hinweis beim Ablauf des Racherechts** (offener Punkt aus Phase 15): Das Racherecht verfällt still. Ereignis oder Hinweis kurz vor bzw. beim Ablauf.
+- [x] **Hinweis beim Ablauf des Racherechts** ✅ [Phase 105](phase-105-small-gaps.md) (0.89.0) (offener Punkt aus Phase 15): Das Racherecht verfällt still. Ereignis oder Hinweis kurz vor bzw. beim Ablauf.
 - [ ] **Getarnter Angriff verrät die Rasse** (offener Punkt aus Phase 83): Bei einem getarnten, verlorenen Angriff zeigen die Verluste im Bericht des Verteidigers die Schiffstypen und damit die Rasse des Angreifers. Klären, ob die Verluste dann nur als Summe erscheinen.
 - [ ] **„Durch Untergrundhangars gerettet“ im Bericht des Angreifers** (offener Punkt aus Phase 65): Der Angreifer erfährt so, dass das Ziel Hangars hat. Zur Diskussion: nur dem Verteidiger zeigen.
 - [ ] **Spionage-Rechner** (offener Punkt aus Phase 42): Wie der Kampfrechner, für Erfolgschance und erwartete Verluste einer Spionagemission (Formeln nur in game-core).
@@ -81,7 +81,7 @@ Nur offene Ideen, grob nach Thema gruppiert. Erst bei Beginn bekommen sie eine P
 - [ ] **Galaxie: Inhalte der Spalte „Status“ als Label?** (User, 2026-12-12): Bestandsaufnahme, was alles in der Status-Spalte erscheinen kann (seit 0.80.2 nur Einschränkungen wie Wartezeit, Racherecht). Prüfen, ob sich das wie der Angriffs-Status (0.81.1) als Label neben dem Namen zeigen lässt und die Spalte dann entfallen kann.
 - [ ] **Ranglisten-Karte anklickbar** (offener Punkt aus Phase 13): Klick auf eine Kachel führt zum Imperium in der Galaxie (Spionage, Angriff).
 - [ ] **Forschungsbaum als Grafik** (offener Punkt aus Phase 8): Heute Tabellen je Ebene; als Grafik mit Linien zwischen Voraussetzungen.
-- [ ] **Eingefügter Basisbericht: „nicht aufgeklärt“** (offener Punkt aus Phase 63, kleiner Fehler): `parseReportText` erkennt „nicht aufgeklärt“ nicht eigens, die Schiffe zählen dann als keine. Im Kampfrechner als unbekannt behandeln bzw. darauf hinweisen.
+- [x] **Eingefügter Basisbericht: „nicht aufgeklärt“** ✅ [Phase 105](phase-105-small-gaps.md) (0.89.0) (offener Punkt aus Phase 63, kleiner Fehler): `parseReportText` erkennt „nicht aufgeklärt“ nicht eigens, die Schiffe zählen dann als keine. Im Kampfrechner als unbekannt behandeln bzw. darauf hinweisen.
 - [ ] **Englische Texte gegenlesen lassen** (offener Punkt aus Phase 5): von einem Muttersprachler.
 
 **D. Server & Daten**
@@ -95,7 +95,7 @@ Nur offene Ideen, grob nach Thema gruppiert. Erst bei Beginn bekommen sie eine P
 - [ ] **Laufzeit der Marktaufträge unabhängig von der Tickdauer** (offener Punkt aus Phase 37): Die Laufzeit in Ticks ist an den Standardtakt von 30 s gebunden; seit Phase 100 ist die Tickdauer zur Laufzeit einstellbar, die Dauer in Tagen ändert sich dann mit.
 - [ ] **Angriffsprotokoll auswerten** (offener Punkt aus Phase 33): Auswertungen über Zeiträume, Warnungen bei auffälligem Verhalten (z. B. Mehrfachkonten), Abfrage per Kommandozeile.
 - [ ] **Seasons vergleichen und exportieren** (offener Punkt aus Phase 70): Vergleich laufende ↔ archivierte Season je Rasse, CSV-Export.
-- [ ] **Ø Forschungspunkte je Rasse in der Rassen-Auswertung** (offener Punkt aus Phase 85, klein): `summarizeRaces` bzw. `season races` zeigen Quadranten-, Gebäude- und Schiffspunkte, aber keine Forschungspunkte.
+- [x] **Ø Forschungspunkte je Rasse in der Rassen-Auswertung** ✅ [Phase 105](phase-105-small-gaps.md) (0.89.0) (offener Punkt aus Phase 85, klein): `summarizeRaces` bzw. `season races` zeigen Quadranten-, Gebäude- und Schiffspunkte, aber keine Forschungspunkte.
 - [ ] **Sicherungen extern ablegen** (offener Punkt aus Phase 29): zusätzlich an einen anderen Ort kopieren (anderer Rechner oder Cloud).
 - [ ] **Speicherplatz der Sicherungen** (offener Punkt aus Phasen 34/96): Nach der Umstellung auf gepackte Sicherungen den Platz in `BACKUP_DIR` prüfen (`du -sh`). „before-restore“-Sets werden nie rotiert; bei Bedarf ein eigenes Limit.
 - [ ] **Eigene Domain statt sslip.io** (offener Punkt aus Phase 39): vor echten Spielern entscheiden, gespeicherte Anmeldungen hängen an der Adresse.

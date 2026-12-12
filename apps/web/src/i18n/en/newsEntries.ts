@@ -8,8 +8,11 @@ export const newsEntries: NewsEntries = {
     items: [
       added('Hall of fame: for every ended season you see the winner and the complete final ranking, on the start page and in the game under Ranking.'),
       added('The combat calculator shows what special ships do after the battle: ships recovered by salvage carriers, assimilated ships, the loot of hoard raiders and the facilities burned down by cinder bombers.'),
+      added('When a right of revenge is about to expire, a notice shows the time left and a button to attack.'),
       changed('After a season has ended, the ranking is called "Final season ranking".'),
       changed('You can now add the salvage carrier to your fleet in the combat calculator.'),
+      changed('Whatever a report did not reveal (ships or research) is marked as unknown in the combat calculator; the defense is then a lower bound.'),
+      fixed('Pasted text of a basic report with "not revealed" was read as "no ships" in the combat calculator.'),
     ],
   },
   '0.88.1': {

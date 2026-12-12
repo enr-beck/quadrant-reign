@@ -1,6 +1,6 @@
 import { expect, test } from '../test';
 import { NEWBIE_PROTECTION_TICKS } from '@quadrant-reign/game-core';
-import { loadSession, lostAttackSession, reconSession, siegeSession, plunderSession, raiderHomeSession } from '../fixtures';
+import { basicReconSession, loadSession, lostAttackSession, reconSession, revengeExpiringSession, siegeSession, plunderSession, raiderHomeSession } from '../fixtures';
 import { nextTick, openTab } from '../nav';
 import { startGame, stat, expectFitsDigits, ticks, panel } from './helpers';
 
@@ -464,6 +464,56 @@ test('Kampfrechner zeigt die Beute des Hortplünderers, ohne Vorräte als unbeka
   // Ohne Bericht sind die Vorräte unbekannt
   await page.getByRole('button', { name: 'Gegner leeren' }).click();
   await expect(loot).toContainText('unbekannt');
+});
+
+test('Kampfrechner: nicht aufgeklärte Schiffe und Forschung gelten als unbekannt (Phase 105)', async ({ page }) => {
+  const { session, enemyName } = basicReconSession();
+  await loadSession(page, session);
+  await openTab(page, 'Berichte');
+  await page.getByRole('button', { name: new RegExp(`Aufklärung bei ${enemyName}`) }).click();
+  await page.getByRole('link', { name: 'Im Kampfrechner öffnen' }).click();
+  await expect(page.locator('main').getByRole('status')).toContainText('als unbekannt markiert');
+  await expect(page.locator('.calc-ships-unknown')).toContainText('Schiffe unbekannt');
+  await expect(page.locator('.calc-research-unknown')).toContainText('Forschung unbekannt');
+  await expect(page.locator('.calc-defense-unknown')).toContainText('Untergrenze');
+  await page.screenshot({ path: 'e2e-screenshots/105-kampfrechner-unbekannt.png', fullPage: true });
+  // Eigene Eingabe ersetzt das Unbekannte
+  await page.locator('table.calc-enemy-ships').getByRole('spinbutton').first().fill('5');
+  await expect(page.locator('.calc-ships-unknown')).toHaveCount(0);
+  await expect(page.locator('.calc-research-unknown')).toBeVisible();
+  await page.getByRole('spinbutton', { name: 'Verteidigungsgürtel (Stufe)' }).fill('1');
+  await expect(page.locator('.calc-defense-unknown')).toHaveCount(0);
+
+  // Markierter Text eines Basisberichts: „nicht aufgeklärt“ wird erkannt, nicht als 0 Schiffe gelesen
+  await page.getByRole('button', { name: 'Gegner leeren' }).click();
+  await page
+    .getByPlaceholder(/Bericht oder markierten Berichtstext/)
+    .fill(`Aufklärung bei ${enemyName}\nQuadranten\t1.234\nSchiffe\tnicht aufgeklärt – Spionage nicht überlegen genug\nForschung\tnicht aufgeklärt – Spionage nicht überlegen genug`);
+  await page.getByRole('button', { name: 'Übernehmen', exact: true }).click();
+  await expect(page.locator('main').getByRole('status')).toContainText('als unbekannt markiert');
+  await expect(page.locator('.calc-ships-unknown')).toBeVisible();
+  await expect(page.locator('.calc-research-unknown')).toBeVisible();
+  await expect(page.getByRole('spinbutton', { name: 'Quadranten' })).toHaveValue('1234');
+  // Leeren hebt die Markierung auf
+  await page.getByRole('button', { name: 'Gegner leeren' }).click();
+  await expect(page.locator('.calc-unknown')).toHaveCount(0);
+});
+
+test('Hinweis kurz vor Ablauf des Racherechts: Angriff öffnen, ausblenden (Phase 105)', async ({ page }) => {
+  const { session, enemyName } = revengeExpiringSession();
+  await loadSession(page, session);
+  const notice = page.getByRole('status').filter({ has: page.getByRole('heading', { name: 'Racherecht läuft bald ab' }) });
+  await expect(notice).toContainText(new RegExp(`Gegen ${enemyName}: endet in \\d+ Tick\\(s\\), bei Tick \\d+`));
+  await page.screenshot({ path: 'e2e-screenshots/105-racherecht-hinweis.png', fullPage: true });
+  await notice.getByRole('button', { name: 'Angreifen' }).click();
+  await expect(page).toHaveURL(/#galaxy\/attack-[\w-]+$/);
+  await expect(page.locator('.panel', { hasText: `Angriff: ${enemyName}` })).toBeVisible();
+  // Ausblenden gilt auch nach dem Neuladen
+  await notice.getByRole('button', { name: 'Ausblenden' }).click();
+  await expect(notice).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole('navigation', { name: 'Ansichten' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Racherecht läuft bald ab' })).toHaveCount(0);
 });
 
 test('Kampfbericht nennt die Beute des Hortplünderers (Phase 93)', async ({ page }) => {

@@ -33,7 +33,12 @@ export interface CalcState {
   targetId: EmpireId | null;
   /** Spieler, zu dem der Stand gehört (anderes Imperium → neu beginnen) */
   playerId: EmpireId;
+  /** Im Bericht nicht aufgeklärt (Phase 105): die Eingaben stehen auf 0, die echten Werte sind unbekannt */
+  unknown: Unknown;
 }
+
+export type Unknown = { ships: boolean; research: boolean };
+export const NOTHING_UNKNOWN: Unknown = { ships: false, research: false };
 
 /** Stand über Reiterwechsel hinweg (nur im Speicher, nicht im Spielstand). */
 let saved: CalcState | null = null;
@@ -54,5 +59,5 @@ export const homeFleet = (view: PlayerView): Fleet => {
 export function initialState(view: PlayerView): CalcState {
   if (saved && saved.playerId === view.playerId) return saved;
   const otherRace = RACE_IDS.find((r) => r !== view.self.race) ?? view.self.race;
-  return { enemy: emptyCombatProfile(otherRace), enemyResources: null, siege: 'white', fleet: {}, sourceEventId: null, targetId: null, playerId: view.playerId };
+  return { enemy: emptyCombatProfile(otherRace), enemyResources: null, siege: 'white', fleet: {}, sourceEventId: null, targetId: null, playerId: view.playerId, unknown: NOTHING_UNKNOWN };
 }

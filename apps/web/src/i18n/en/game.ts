@@ -374,3 +374,11 @@ export const hostileNotice: Messages['hostileNotice'] = {
   dismiss: 'Seen',
   badgeHint: (n: N) => `${n} new hostile action(s)`,
 };
+
+export const revengeNotice: Messages['revengeNotice'] = {
+  title: 'Right of revenge expiring soon',
+  entry: (attacker: string) => `Against ${attacker}: ends`,
+  attack: 'Attack',
+  hint: 'While the right of revenge lasts, you may attack and spy on the attacker even outside the size corridor. Afterwards the normal rules apply again.',
+  dismiss: 'Hide',
+};

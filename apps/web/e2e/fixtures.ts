@@ -7,6 +7,7 @@ import {
   getFleetTravelTicks,
   getShipCapacity,
   NEWBIE_PROTECTION_TICKS,
+  REVENGE_WARNING_TICKS,
   SHIP_TYPE_IDS,
   SHIPS,
   SPY_TRAVEL_TICKS,
@@ -42,6 +43,15 @@ export function attackedSession() {
   for (let i = 0; i < travel; i++) state = advanceTick(state);
   state = updateEmpire(state, me, (e) => ({ ...e, quadrants: e.quadrants * 100 }));
   return { session: { ...s, state }, enemyName: state.empires[enemy]!.name, combatTick: state.tick };
+}
+
+/** Wie attackedSession, aber das Racherecht gegen den Angreifer läuft in wenigen Ticks ab (Phase 105). */
+export function revengeExpiringSession() {
+  const a = attackedSession();
+  const { state, playerId } = a.session;
+  const enemy = Object.keys(state.empires).find((id) => state.empires[id]!.name === a.enemyName)!;
+  const next = updateEmpire(state, playerId, (e) => ({ ...e, revengeUntilByTarget: { [enemy]: state.tick + REVENGE_WARNING_TICKS - 2 } }));
+  return { ...a, session: { ...a.session, state: next } };
 }
 
 /** Wie attackedSession, zusätzlich mit fertigen Einrichtungen, Schiffen und Forschung seit dem Angriff (für „Während du weg warst“). */

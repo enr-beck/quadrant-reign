@@ -149,7 +149,7 @@ function dropReportsCommand(store: SeasonStore, config: SeasonConfig, now: numbe
   return withLock(config, now, 'Löschen der Berichte', err, deps, () => (dropReports(config, matchId !== undefined ? [matchId] : ended, out, err) ? 0 : 1));
 }
 
-const RACE_HEADER = ['Rasse', 'Art', 'Anz.', 'Ø Platz', 'Bester', 'Ø Punkte', 'Ø Quadr.', 'Ø Geb.', 'Ø Schiffe', 'Angr. +/−', 'Vert. +/−'];
+const RACE_HEADER = ['Rasse', 'Art', 'Anz.', 'Ø Platz', 'Bester', 'Ø Punkte', 'Ø Quadr.', 'Ø Geb.', 'Ø Schiffe', 'Ø Forsch.', 'Angr. +/−', 'Vert. +/−'];
 
 function raceRow(r: RaceSummary): string[] {
   return [
@@ -162,6 +162,7 @@ function raceRow(r: RaceSummary): string[] {
     String(r.avgQuadrantPoints),
     String(r.avgBuildingPoints),
     String(r.avgShipPoints),
+    String(r.avgResearchPoints),
     `${r.attacksWon}/${r.attacksLost}`,
     `${r.defensesWon}/${r.defensesLost}`,
   ];

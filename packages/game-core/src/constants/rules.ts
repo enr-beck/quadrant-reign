@@ -27,6 +27,8 @@ export const ATTACK_COOLDOWN_TICKS = 12;
  * des Größenkorridors angreifen und ausspionieren. Ein Gegenangriff verbraucht das Recht.
  */
 export const REVENGE_TICKS = 48;
+/** Hinweis an den Spieler, wenn ein Racherecht in höchstens so vielen Ticks abläuft (Phase 105). */
+export const REVENGE_WARNING_TICKS = 12;
 
 /**
  * Angriffs-Status (Phase 38): Verlorene Verteidigungen der letzten SIEGE_WINDOW_TICKS bestimmen den Status

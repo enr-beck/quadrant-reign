@@ -63,6 +63,37 @@ describe('parseReportText', () => {
     expect(parsed).toMatchObject({ race: 'nyxari', targetId: 'empire-02', quadrants: 50, ships: {} });
   });
 
+  for (const lang of LANGUAGES) {
+    it(`${lang}: Basisbericht mit „nicht aufgeklärt“ markiert Schiffe und Forschung als unbekannt (Phase 105)`, () => {
+      const i18n = createI18n(lang);
+      const { m, fmt } = i18n;
+      const t = m.reports;
+      const text = [
+        'T7',
+        `${t.quadrants}\t${fmt(1_234)}`,
+        `${t.buildings}\t${BUILDING_IDS.map((b) => m.common.countOf(fmt(b === 'spaceport' ? 40 : 0), m.buildings[b])).join(', ')}`,
+        `${t.estimatedDefense}\t${t.estimateAtLeast(fmt(500))}`,
+        `${t.shipsRow}\t${t.notRevealed}`,
+        `${t.research}\t${t.notRevealed}`,
+      ].join('\n');
+      const parsed = parseReportText(text);
+      expect(parsed).toMatchObject({ quadrants: 1_234, ships: {}, research: {}, unrevealed: { ships: true, research: true } });
+      expect(parsed!.buildings.spaceport).toBe(40);
+    });
+  }
+
+  it('nur die Forschung nicht aufgeklärt; die Zeile der geschätzten Verteidigung zählt nicht', () => {
+    const { m } = createI18n('de');
+    const text = [`${m.reports.estimatedDefense}\t${m.reports.estimateAtLeast('10')}`, `${m.reports.research}\t${m.reports.notRevealed}`].join('\n');
+    expect(parseReportText(text)!.unrevealed).toEqual({ ships: false, research: true });
+    expect(parseReportText(m.reports.estimateAtLeast('10'))).toBeNull();
+  });
+
+  it('Galaxie-Aufklärung: „Schiffe: nicht aufgeklärt …“', () => {
+    const { m } = createI18n('en');
+    expect(parseReportText(`${m.galaxy.shipsLabel} ${m.reports.notRevealed}`)!.unrevealed).toEqual({ ships: true, research: false });
+  });
+
   it('Text ohne Berichtsfelder ergibt null', () => {
     expect(parseReportText('Hallo, wie geht es?')).toBeNull();
     expect(parseReportText('')).toBeNull();

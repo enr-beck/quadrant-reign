@@ -4,6 +4,7 @@ import { IconText, type IconName } from './components/Icon';
 import { AwayPanel } from './components/AwayPanel';
 import { FeedbackButton } from './components/FeedbackDialog';
 import { HostileNotice } from './components/HostileNotice';
+import { RevengeNotice } from './components/RevengeNotice';
 import { SeasonEndNotice } from './components/SeasonEndNotice';
 import { SettingsMenu } from './components/SettingsMenu';
 import { StatusBar } from './components/StatusBar';
@@ -12,6 +13,7 @@ import { useHeightVar } from './components/useHeightVar';
 import { feedbackContext, sendFeedbackOnce, type FeedbackDraft } from './game/feedback';
 import { defaultServerUrl, serverSelectionEnabled } from './game/online';
 import { useHostileNotice } from './game/hostileNotice';
+import { useRevengeNotice } from './game/revengeNotice';
 import { useAway } from './game/useAway';
 import { browserStorage, useLocalGame, type GameApi } from './game/useGame';
 import { useOnlineGame } from './game/useOnlineGame';
@@ -122,6 +124,7 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
   const infoPage = game === null && route.kind === 'tab' && (route.tab === 'help' || route.tab === 'news') ? route.tab : null;
   const away = useAway(game);
   const hostile = useHostileNotice(game);
+  const revenge = useRevengeNotice(game);
   const { settings } = useSettingsContext();
   const background = useBackgroundAlerts(i18n, settings.notifications, game?.online?.chat.unreadTotal ?? 0);
   const notifications = useNotifications(game, settings.notifications, route.kind === 'tab' && route.tab === 'chat', background.onBatch);
@@ -451,6 +454,7 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
         {!away.summary && hostileCount > 0 && current !== 'reports' && (
           <HostileNotice events={hostile.events} view={game.view} navigate={navigate} onSeen={hostile.markSeen} />
         )}
+        {!away.summary && revenge.entries.length > 0 && <RevengeNotice entries={revenge.entries} game={game} navigate={navigate} onDismiss={revenge.dismiss} />}
         <View game={game} navigate={navigate} sub={current === tab ? sub : undefined} />
       </main>
       <Toasts toasts={notifications.toasts} view={game.view} navigate={navigate} onDismiss={notifications.dismiss} />

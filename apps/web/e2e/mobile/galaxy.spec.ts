@@ -1,5 +1,5 @@
 import { expect, test } from '../test';
-import { attackedSession, fleetSession, loadSession, reconSession, siegeSession } from '../fixtures';
+import { attackedSession, fleetSession, loadSession, reconSession, revengeExpiringSession, siegeSession } from '../fixtures';
 import { openTab } from '../nav';
 import { startGame, screenshot, expectMobileLayout, forEachWidth } from './helpers';
 
@@ -16,6 +16,13 @@ forEachWidth((width) => {
     await expect(page.locator('.tag.revenge')).toBeVisible();
     await expectMobileLayout(page, width, 'Galaxie mit Racherecht');
     await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-30-racherecht.png`, fullPage: true });
+  });
+
+  test('Hinweis vor Ablauf des Racherechts passt auf den Bildschirm (Phase 105)', async ({ page }) => {
+    await loadSession(page, revengeExpiringSession().session);
+    await expect(page.getByRole('heading', { name: 'Racherecht läuft bald ab' })).toBeVisible();
+    await expectMobileLayout(page, width, 'Hinweis Racherecht');
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-105-racherecht-hinweis.png`, fullPage: true });
   });
 
   test('Galaxie mit Angriffs-Status passt auf den Bildschirm', async ({ page }) => {
