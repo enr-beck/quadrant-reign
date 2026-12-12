@@ -172,6 +172,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 | 94 | Große Ansichten aufteilen (Berichte, Admin, Chat, Kampfrechner in Teilkomponenten; Wartung ohne Verhaltensänderung) ✅ (abgeschlossen 2026-12-12, Version 0.88.0, vorbereitet als 0.87.1) | [phase-94-split-views.md](phase-94-split-views.md) |
 | 95 | Flaky Admin-Mobiltest und schnellere Unit-Tests (Wartung, nur Tests) ✅ (abgeschlossen 2026-12-12, Version 0.88.0, vorbereitet als 0.87.1) | [phase-95-test-stability.md](phase-95-test-stability.md) |
 | 96 | Sicherungen gepackt ablegen (gzip je Datei, alte ungepackte Sets weiter lesbar) ✅ (umgesetzt 2026-12-12, Version 0.88.0) | [phase-96-compressed-backups.md](phase-96-compressed-backups.md) |
+| 97 | Berichtsarchiv beendeter Seasons löschen (`season end`, `drop-reports`; Angriffsprotokoll bleibt) ✅ (umgesetzt 2026-12-12, Version 0.88.0) | [phase-97-season-report-cleanup.md](phase-97-season-report-cleanup.md) |
 
 Laufende bzw. neue Phasen: Zeile in dieser Tabelle ergänzen (Status in der Phasen-Datei pflegen).
 

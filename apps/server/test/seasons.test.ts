@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { getEmpireScore, getRankingPoints, getResearchScore } from '@quadrant-reign/game-core';
+import { HostilityStore } from '../src/hostility';
 import { lockFileFor } from '../src/lock';
 import { GameRoom } from '../src/room';
 import { publicSeasons } from '../src/seasonAdmin';
@@ -41,7 +42,7 @@ function setup(ticks = 0) {
   return { dir, room: r, config };
 }
 
-function run(args: string[], config: ReturnType<typeof setup>['config'], now = T0, deps = {}) {
+function run(args: string[], config: ReturnType<typeof setup>['config'] & { hostilityFile?: string }, now = T0, deps = {}) {
   const out: string[] = [];
   const err: string[] = [];
   const code = runSeasonCommand(args, config, now, (l) => out.push(l), (l) => err.push(l), { version: '0.69.0', ...deps });
@@ -276,6 +277,81 @@ describe('npm run season', () => {
     expect(run(['races', 'unbekannt'], config).code).toBe(1);
     expect(run([], config).code).toBe(2);
     expect(run(['archive', 'x'], config).code).toBe(2);
+  });
+
+  /** Berichtsarchiv mit `n` Berichten je Partie und einem Eintrag im Angriffsprotokoll je Partie (direkt in die Tabellen). */
+  function fillHostility(file: string, matches: Record<string, number>): void {
+    HostilityStore.open(file).close();
+    const db = new DatabaseSync(file);
+    const payload = 'x'.repeat(2000);
+    for (const [matchId, n] of Object.entries(matches)) {
+      for (let i = 1; i <= n; i++) {
+        db.prepare("INSERT INTO reports (match_id, event_id, empire_id, opponent_id, created_at, tick, type, event) VALUES (?, ?, 'e1', NULL, ?, ?, 'combat', ?)").run(matchId, i, T0, i, payload);
+      }
+      db.prepare("INSERT INTO hostility (match_id, event_id, created_at, tick, kind, actor_id, actor_name, target_id, target_name, success, details) VALUES (?, 1, ?, 1, 'attack', 'e1', 'A', 'e2', 'B', 1, '{}')").run(matchId, T0);
+    }
+    db.close();
+  }
+
+  function counts(file: string) {
+    const store = HostilityStore.open(file);
+    try {
+      return { reports: store.reportCounts(), log: store.count() };
+    } finally {
+      store.close();
+    }
+  }
+
+  it('end (Phase 97): löscht das Berichtsarchiv der Season, Angriffsprotokoll und andere Partien bleiben', () => {
+    const { dir, room: r, config } = setup(3);
+    const hostilityFile = join(dir, 'hostility.db');
+    fillHostility(hostilityFile, { [r.matchId]: 500, andere: 2 });
+    const before = readFileSync(hostilityFile).length;
+    const result = run(['end'], { ...config, hostilityFile });
+    expect(result.err).toEqual([]);
+    expect(result.code).toBe(0);
+    expect(result.out).toContain(`Berichtsarchiv der Season ${r.matchId} gelöscht: 500 Berichte`);
+    expect(result.out.some((l) => /hostility\.db: \d+\.\d MB → \d+\.\d MB$/.test(l))).toBe(true);
+    expect(counts(hostilityFile)).toEqual({ reports: [{ matchId: 'andere', reports: 2 }], log: 2 });
+    expect(readFileSync(hostilityFile).length).toBeLessThan(before);
+  });
+
+  it('end --keep-reports: Berichtsarchiv bleibt', () => {
+    const { dir, room: r, config } = setup(3);
+    const hostilityFile = join(dir, 'hostility.db');
+    fillHostility(hostilityFile, { [r.matchId]: 3 });
+    const result = run(['end', '--keep-reports'], { ...config, hostilityFile });
+    expect(result.code).toBe(0);
+    expect(result.out).toContain('Berichtsarchiv der Season bleibt (--keep-reports).');
+    expect(counts(hostilityFile).reports).toEqual([{ matchId: r.matchId, reports: 3 }]);
+    expect(run(['end', '--other'], { ...config, hostilityFile }).code).toBe(2);
+  });
+
+  it('drop-reports: nur beendete Seasons, nur bei gestopptem Server', () => {
+    const { dir, room: r, config } = setup(3);
+    const hostilityFile = join(dir, 'hostility.db');
+    const cfg = { ...config, hostilityFile };
+    fillHostility(hostilityFile, { [r.matchId]: 4, laufend: 1 });
+    expect(run(['end', '--keep-reports'], cfg).code).toBe(0);
+
+    // nicht beendete Partie wird abgelehnt
+    const notEnded = run(['drop-reports', 'laufend'], cfg);
+    expect(notEnded.code).toBe(1);
+    expect(notEnded.err[0]).toContain('nicht als beendet archiviert');
+
+    // laufender Server
+    writeFileSync(lockFileFor(config.dataFile), JSON.stringify({ pid: 4242, role: 'server', startedAt: T0 }));
+    const locked = run(['drop-reports'], cfg, T0, { alive: () => true });
+    expect(locked.code).toBe(1);
+    expect(locked.err[0]).toMatch(/^Löschen der Berichte abgebrochen: .*Erst den Server beenden\.$/);
+    rmSync(lockFileFor(config.dataFile));
+
+    // ohne matchId: alle beendeten
+    const all = run(['drop-reports'], cfg);
+    expect(all.code).toBe(0);
+    expect(all.out[0]).toBe(`Berichtsarchiv der Season ${r.matchId} gelöscht: 4 Berichte`);
+    expect(counts(hostilityFile).reports).toEqual([{ matchId: 'laufend', reports: 1 }]);
+    expect(run(['drop-reports', r.matchId], cfg).out).toEqual(['Keine Berichte beendeter Seasons im Archiv.']);
   });
 
   it('archive: meldet fehlenden Spielstand', () => {

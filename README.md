@@ -154,16 +154,18 @@ npm run simulate -- --ticks 1000 --seeds 3 --ai 30 --players 4 --bucket 100
 
 #### Seasons (ending a round)
 
-The season archive (`SEASONS_FILE`) keeps the results of a round after the server is reset: one row per season, the final standings of every empire (rank, points split into quadrants, buildings and ships, race, AI or human, account, research and statistics) and a progress sample per empire every `SEASON_SAMPLE_TICKS` ticks. The full game is kept as a raw copy in `seasons/<matchId>.json` next to the database. Chat and attack log of ended seasons are no longer deleted after `CHAT_KEEP_DAYS`/`HOSTILITY_KEEP_DAYS`.
+The season archive (`SEASONS_FILE`) keeps the results of a round after the server is reset: one row per season, the final standings of every empire (rank, points split into quadrants, buildings and ships, race, AI or human, account, research and statistics) and a progress sample per empire every `SEASON_SAMPLE_TICKS` ticks. The full game is kept as a raw copy in `seasons/<matchId>.json` next to the database. Chat and attack log of ended seasons are no longer deleted after `CHAT_KEEP_DAYS`/`HOSTILITY_KEEP_DAYS`. The players' report archive of a season (table `reports` in `HOSTILITY_FILE`) is deleted by `end`, because nobody can open it after the season and it is the largest part of that database.
 
 ```sh
 npm run season -- archive          # snapshot of the running round (also while the server is running)
 npm run season -- races [matchId]  # results per race, AI and humans separately (default: last archived season)
 npm run season -- list             # archived seasons
-npm run season -- end              # end the round: server must be stopped; archives, then sets game.json aside
+npm run season -- end              # end the round: server must be stopped; archives, sets game.json aside and deletes the season's report archive
+npm run season -- end --keep-reports   # the same, but the report archive stays
+npm run season -- drop-reports [matchId]   # delete the report archive of ended seasons later (default: all ended), server stopped
 ```
 
-After `end`, the next server start creates a new game. Accounts, chat, attack log and feedback stay. On the VPS the same commands run as `quadrant-reign-season <command>` (installed by `deploy/setup-server.sh`).
+After `end`, the next server start creates a new game. Accounts, chat, attack log and feedback stay. Deleting reports also compacts the database (`VACUUM`) and prints its size before and after. On the VPS the same commands run as `quadrant-reign-season <command>` (installed by `deploy/setup-server.sh`).
 
 Admins see the same data in the web client under **Admin → Seasons**: the current game (tick, samples, last snapshot) with an **Archive snapshot** button, the list of archived seasons, and per season the ranking, the race summary and the points/rank history of the top 10 empires. For the current game, ranking and race summary come from the live game state. Ending a season stays on the command line.
 

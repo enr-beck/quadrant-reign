@@ -5,22 +5,28 @@
  *   npm run season -- end              Runde beenden (nur bei gestopptem Server): archivieren, als beendet markieren (ein vom
  *                                      Server erreichtes Ende bleibt der Zeitpunkt, Phase 90) und
  *                                      game.json beiseitelegen; der nächste Serverstart legt eine neue Partie an
+ *   npm run season -- end --keep-reports   wie end, aber das Berichtsarchiv der Spieler dieser Season bleibt; sonst wird es
+ *                                      aus HOSTILITY_FILE gelöscht (Phase 97; das Angriffsprotokoll bleibt immer)
+ *   npm run season -- drop-reports [matchId]   Berichtsarchiv beendeter Seasons nachträglich löschen (ohne matchId: alle
+ *                                      beendeten), nur bei gestopptem Server
  *   npm run season -- races [matchId]  Rassen-Auswertung (ohne matchId: zuletzt archivierte Season)
  *   npm run season -- list             archivierte Seasons
- * Dateien kommen aus DATA_FILE, SEASONS_FILE, TICK_SECONDS und SEASON_SAMPLE_TICKS, wie beim Server.
+ * Dateien kommen aus DATA_FILE, SEASONS_FILE, HOSTILITY_FILE, TICK_SECONDS und SEASON_SAMPLE_TICKS, wie beim Server.
  */
-import { copyFileSync, mkdirSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { readConfig, type ServerConfig } from './config';
+import { HostilityStore } from './hostility';
 import { acquireLock, describeHolder, lockFileFor, processAlive } from './lock';
 import { rawDirFor, SeasonStore, type RaceSummary } from './seasons';
 import { loadSnapshot, setAsideSnapshot } from './storage';
 import { serverVersion } from './version';
 
-const USAGE = 'Aufruf: npm run season -- archive | end | races [matchId] | list';
+const USAGE = 'Aufruf: npm run season -- archive | end [--keep-reports] | drop-reports [matchId] | races [matchId] | list';
 
-type SeasonConfig = Pick<ServerConfig, 'dataFile' | 'seasonsFile' | 'tickSeconds' | 'seasonSampleTicks'>;
+/** `hostilityFile` fehlt nur in Tests, die das Berichtsarchiv nicht betreffen. */
+type SeasonConfig = Pick<ServerConfig, 'dataFile' | 'seasonsFile' | 'tickSeconds' | 'seasonSampleTicks'> & Partial<Pick<ServerConfig, 'hostilityFile'>>;
 
 /** Für Tests: eigene PID, Prüfung laufender Prozesse und Version. */
 export interface SeasonDeps {
@@ -33,17 +39,18 @@ const message = (error: unknown) => (error instanceof Error ? error.message : St
 
 export { rawDirFor };
 
-function archive(store: SeasonStore, config: SeasonConfig, now: number, ended: boolean, out: (line: string) => void, err: (line: string) => void, deps: SeasonDeps): boolean {
+/** Archiviert die Partie aus DATA_FILE; gibt ihre Kennung zurück oder null bei einem Fehler. */
+function archive(store: SeasonStore, config: SeasonConfig, now: number, ended: boolean, out: (line: string) => void, err: (line: string) => void, deps: SeasonDeps): string | null {
   const dataFile = resolve(config.dataFile);
   const loaded = loadSnapshot(dataFile);
   if (loaded.status !== 'ok') {
     err(loaded.status === 'none' ? `Kein Spielstand in ${dataFile}.` : `Spielstand ${dataFile} ist ${loaded.status === 'corrupt' ? 'beschädigt' : 'inkompatibel'}.`);
-    return false;
+    return null;
   }
   const { snapshot } = loaded;
   if (snapshot.matchId === undefined) {
     err('Der Spielstand hat noch keine Kennung der Partie (matchId). Den Server einmal starten, dann erneut archivieren.');
-    return false;
+    return null;
   }
   const rawDir = rawDirFor(config);
   mkdirSync(rawDir, { recursive: true });
@@ -55,26 +62,90 @@ function archive(store: SeasonStore, config: SeasonConfig, now: number, ended: b
   );
   out(`${ended ? 'Season abgeschlossen' : 'Zwischenstand archiviert'}: ${snapshot.matchId} (Tick ${snapshot.state.tick}, ${result.standings} Imperien, ${result.samplesAdded} Messpunkte ergänzt)`);
   out(`Spielstand abgelegt: ${rawFile}`);
+  return snapshot.matchId;
+}
+
+const MB = 1024 * 1024;
+const mb = (bytes: number) => (bytes / MB).toFixed(1);
+
+/**
+ * Löscht das Berichtsarchiv der Spieler für diese Partien aus HOSTILITY_FILE und verkleinert die Datei.
+ * Der Aufrufer hält die Sperrdatei (kein Server läuft). Gibt false bei einem Fehler zurück.
+ */
+function dropReports(config: SeasonConfig, matchIds: readonly string[], out: (line: string) => void, err: (line: string) => void): boolean {
+  if (config.hostilityFile === undefined) return true;
+  const file = resolve(config.hostilityFile);
+  if (!existsSync(file)) return true;
+  const sizeBefore = statSync(file).size;
+  try {
+    const store = HostilityStore.open(file);
+    try {
+      let removed = 0;
+      for (const matchId of matchIds) {
+        const n = store.dropReports(matchId);
+        if (n > 0) out(`Berichtsarchiv der Season ${matchId} gelöscht: ${n} Berichte`);
+        removed += n;
+      }
+      if (removed === 0) {
+        out('Keine Berichte beendeter Seasons im Archiv.');
+        return true;
+      }
+      store.compact();
+    } finally {
+      store.close();
+    }
+  } catch (error) {
+    err(`Berichtsarchiv nicht gelöscht: ${message(error)}`);
+    return false;
+  }
+  out(`${file}: ${mb(sizeBefore)} MB → ${mb(statSync(file).size)} MB`);
   return true;
 }
 
-function endCommand(store: SeasonStore, config: SeasonConfig, now: number, out: (line: string) => void, err: (line: string) => void, deps: SeasonDeps): number {
+/** Führt `work` mit der Sperrdatei aus; läuft ein Server, bricht es mit Meldung ab. */
+function withLock(config: SeasonConfig, now: number, what: string, err: (line: string) => void, deps: SeasonDeps, work: () => number): number {
   const dataFile = resolve(config.dataFile);
-  const lockFile = lockFileFor(dataFile);
-  const lock = acquireLock(lockFile, { pid: deps.pid ?? process.pid, role: 'season', startedAt: now }, deps.alive ?? processAlive);
+  const lock = acquireLock(lockFileFor(dataFile), { pid: deps.pid ?? process.pid, role: 'season', startedAt: now }, deps.alive ?? processAlive);
   if (!lock.ok) {
-    err(`Season-Abschluss abgebrochen: ${describeHolder(lock.holder)} nutzt ${dataFile}. Erst den Server beenden.`);
+    err(`${what} abgebrochen: ${describeHolder(lock.holder)} nutzt ${dataFile}. Erst den Server beenden.`);
     return 1;
   }
   try {
-    if (!archive(store, config, now, true, out, err, deps)) return 1;
-    const aside = setAsideSnapshot(dataFile, now);
-    out(`Spielstand beiseitegelegt: ${aside}`);
-    out('Konten, Chat, Protokoll und Feedback bleiben. Der nächste Serverstart legt eine neue Partie an.');
-    return 0;
+    return work();
   } finally {
     lock.release();
   }
+}
+
+function endCommand(store: SeasonStore, config: SeasonConfig, now: number, keepReports: boolean, out: (line: string) => void, err: (line: string) => void, deps: SeasonDeps): number {
+  return withLock(config, now, 'Season-Abschluss', err, deps, () => {
+    const matchId = archive(store, config, now, true, out, err, deps);
+    if (matchId === null) return 1;
+    const aside = setAsideSnapshot(resolve(config.dataFile), now);
+    out(`Spielstand beiseitegelegt: ${aside}`);
+    if (keepReports) out('Berichtsarchiv der Season bleibt (--keep-reports).');
+    else if (!dropReports(config, [matchId], out, err)) {
+      err(`Die Season ist trotzdem beendet. Nachholen mit: npm run season -- drop-reports ${matchId}`);
+      return 1;
+    }
+    out('Konten, Chat, Angriffsprotokoll und Feedback bleiben. Der nächste Serverstart legt eine neue Partie an.');
+    return 0;
+  });
+}
+
+/** Berichtsarchiv beendeter Seasons nachträglich löschen; die laufende Partie ist nie dabei, da sie nicht beendet ist. */
+function dropReportsCommand(store: SeasonStore, config: SeasonConfig, now: number, args: readonly string[], out: (line: string) => void, err: (line: string) => void, deps: SeasonDeps): number {
+  const ended = store.endedMatchIds();
+  const matchId = args[0];
+  if (matchId !== undefined && !ended.includes(matchId)) {
+    err(`Season ${matchId} ist nicht als beendet archiviert. Beendete zeigt: npm run season -- list`);
+    return 1;
+  }
+  if (config.hostilityFile === undefined) {
+    err('HOSTILITY_FILE fehlt in der Konfiguration.');
+    return 1;
+  }
+  return withLock(config, now, 'Löschen der Berichte', err, deps, () => (dropReports(config, matchId !== undefined ? [matchId] : ended, out, err) ? 0 : 1));
 }
 
 const RACE_HEADER = ['Rasse', 'Art', 'Anz.', 'Ø Platz', 'Bester', 'Ø Punkte', 'Ø Quadr.', 'Ø Geb.', 'Ø Schiffe', 'Angr. +/−', 'Vert. +/−'];
@@ -127,15 +198,21 @@ export function runSeasonCommand(
   deps: SeasonDeps = {},
 ): number {
   const [command, ...rest] = args;
-  const valid = (command === 'archive' || command === 'end' || command === 'list') ? rest.length === 0 : command === 'races' && rest.length <= 1;
+  const valid =
+    command === 'archive' || command === 'list'
+      ? rest.length === 0
+      : command === 'end'
+        ? rest.length === 0 || (rest.length === 1 && rest[0] === '--keep-reports')
+        : (command === 'races' || command === 'drop-reports') && rest.length <= 1;
   if (!valid) {
     err(USAGE);
     return 2;
   }
   const store = SeasonStore.open(resolve(config.seasonsFile));
   try {
-    if (command === 'archive') return archive(store, config, now, false, out, err, deps) ? 0 : 1;
-    if (command === 'end') return endCommand(store, config, now, out, err, deps);
+    if (command === 'archive') return archive(store, config, now, false, out, err, deps) !== null ? 0 : 1;
+    if (command === 'end') return endCommand(store, config, now, rest[0] === '--keep-reports', out, err, deps);
+    if (command === 'drop-reports') return dropReportsCommand(store, config, now, rest, out, err, deps);
     if (command === 'races') return racesCommand(store, rest, out, err);
     const seasons = store.list();
     if (seasons.length === 0) out('Noch keine Season archiviert.');
