@@ -7,7 +7,6 @@ import {
   getRaceShipTypes,
   MISSIONS,
   RACES,
-  SHIP_BROOD_PERIOD_TICKS,
   SHIPS,
   SHIP_TYPE_IDS,
   type GameEvent,
@@ -71,7 +70,7 @@ function modifierText(i18n: I18n, key: keyof RaceModifiers, value: number, label
   if (key === 'extraSpyActionsPerTick') return `+${value} ${label}`;
   // Anteile ohne Vorzeichen: „80 % getarnte Angriffe“, „50 % vernichtete Spionageaktionen“ (Phase 83)
   if (key === 'cloakedAttacks' || key === 'enemySpyActionsDestroyed') return `${i18n.fmtPct(value)} ${label}`;
-  if (key === 'shipBrood') return i18n.m.raceGuide.shipBrood(i18n.fmtPct(value), i18n.fmt(SHIP_BROOD_PERIOD_TICKS));
+  if (key === 'shipBrood') return i18n.m.raceGuide.shipBrood(i18n.fmtPct(value));
   if (TICK_MODIFIERS.has(key)) {
     const signed = `${value > 0 ? '+' : '−'}${i18n.fmt(Math.abs(value))}`;
     return `${i18n.m.raceGuide.ticks(signed)} ${label}`;

@@ -211,7 +211,7 @@ describe('zusammengesetzte Texte', () => {
   });
 
   it('neue Rassenboni (Phase 83/84): Schiffsbrut, vernichtete Spionageaktionen und Tarnung als Text', () => {
-    expect(raceBonusLines(DE, 'collective')).toContain(`Schiffsbrut: je 120 Ticks kostenlose Schiffe, Anzahl 3${NBSP}% deiner Quadranten, laufend jeden Tick und verteilt nach dem Anteil deiner Schiffstypen`);
+    expect(raceBonusLines(DE, 'collective')).toContain(`Schiffsbrut: jeden Tick kostenlose Schiffe, Anzahl 3${NBSP}% deiner Quadranten, verteilt nach dem Anteil deiner Schiffstypen`);
     expect(raceBonusLines(EN, 'umbrite')).toContain('80% cloaked attacks: attacker unknown, no own losses on a victory');
     expect(raceBonusLines(EN, 'umbrite')).toContain("50% of the target's saved spy actions destroyed by a won attack");
   });

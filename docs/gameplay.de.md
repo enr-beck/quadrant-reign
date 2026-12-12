@@ -145,7 +145,7 @@ Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn e
 
 *Masse: riesige Flotten aus billigen Schiffen.*
 
-**Boni:** −10 % Quadranten-Kosten, +70 % Schiffskapazität, −15 % Kampfschiff-Kosten, −15 % Einrichtungskosten, Schiffsbrut: je 120 Ticks kostenlose Schiffe, Anzahl 3 % deiner Quadranten, laufend jeden Tick und verteilt nach dem Anteil deiner Schiffstypen
+**Boni:** −10 % Quadranten-Kosten, +70 % Schiffskapazität, −15 % Kampfschiff-Kosten, −15 % Einrichtungskosten, Schiffsbrut: jeden Tick kostenlose Schiffe, Anzahl 3 % deiner Quadranten, verteilt nach dem Anteil deiner Schiffstypen
 
 <table class="data race-ships">
 <thead><tr><th>Schiff</th><th>Art</th><th class="num">Angriff</th><th class="num">Verteidigung</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Bauzeit</th></tr></thead>

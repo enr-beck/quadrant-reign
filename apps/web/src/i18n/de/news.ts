@@ -9,6 +9,12 @@ export const news = {
   latest: 'aktuell',
   kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
   entries: {
+    '0.80.0': {
+      title: 'Stärkere Schiffsbrut',
+      items: [
+        changed('Tech-Kollektiv: Die Schiffsbrut bringt jetzt jeden Tick kostenlose Schiffe in Höhe von 3 % deiner Quadranten statt 3 % pro 120 Ticks, also 120-mal so viele. Bei 250 Quadranten sind das 7,5 Schiffe pro Tick, bis deine Schiffskapazität voll ist.'),
+      ],
+    },
     '0.79.0': {
       title: 'Schiffsbrut jeden Tick',
       items: [

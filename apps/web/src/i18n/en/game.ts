@@ -155,7 +155,7 @@ export const raceGuide: Messages['raceGuide'] = {
   buildTime: 'Build time',
   kinds: { combat: 'Combat', spy: 'Espionage' },
   ticks: (n: N) => `${n} ticks`,
-  shipBrood: (pct: string, ticks: N) => `Ship brood: free ships every ${ticks} ticks, ${pct} of your quadrants, added each tick and split by the share of your ship types`,
+  shipBrood: (pct: string) => `Ship brood: free ships every tick, ${pct} of your quadrants, split by the share of your ship types`,
   withBase: (value: N, base: N) => `${value} (${base})`,
   drawback: (text: string) => `${text} (drawback)`,
   planned: 'Planned',

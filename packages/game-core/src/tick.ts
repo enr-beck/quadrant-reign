@@ -2,7 +2,7 @@ import { refillSpyActions } from './spyActions';
 import { applyAction, validateAction } from './actions';
 import { recordAiDefenseFloor } from './aiDefenseFloor';
 import { combatBreakdownFor, combatReportFor, resolveBattle } from './combat';
-import { RACES, SHIP_BROOD_FALLBACK_SHIP, SHIP_BROOD_PERIOD_TICKS, SHIPS, SPY_TRAVEL_TICKS } from './constants';
+import { RACES, SHIP_BROOD_FALLBACK_SHIP, SHIPS, SPY_TRAVEL_TICKS } from './constants';
 import { appendEvents, type EventEntry } from './events';
 import { recordEmpireHistory } from './history';
 import { closeMarketTick } from './market';
@@ -123,7 +123,7 @@ function advanceEmpire(empire: Empire, tick: number): { empire: Empire; events: 
 }
 
 /**
- * Schiffsbrut eines Ticks (Phase 84): Quadranten × Rassenbonus / SHIP_BROOD_PERIOD_TICKS Schiffe, aufgeteilt nach dem
+ * Schiffsbrut eines Ticks (Phase 84, seit 0.80.0 je Tick): Quadranten × Rassenbonus Schiffe, aufgeteilt nach dem
  * Anteil jedes Typs an allen eigenen Schiffen (Heimatsektor und Flotten); ohne Schiffe SHIP_BROOD_FALLBACK_SHIP.
  * Bruchteile werden je Typ in broodProgress angesammelt; ganze Schiffe entstehen im Heimatsektor, höchstens bis zur
  * freien Kapazität, darüber hinaus verfallen sie (der Bruchteil bleibt). null bei Rassen ohne Bonus.
@@ -132,7 +132,7 @@ export function getShipBrood(empire: Empire): { bred: ShipCounts; progress: Part
   const bonus = RACES[empire.race].modifiers.shipBrood;
   const fallback = SHIP_BROOD_FALLBACK_SHIP[empire.race];
   if (bonus <= 0 || !fallback) return null;
-  const perTick = (empire.quadrants * bonus) / SHIP_BROOD_PERIOD_TICKS;
+  const perTick = empire.quadrants * bonus;
   const owned = empire.fleets.reduce((sum, fleet) => addShips(sum, fleet.ships), empire.ships);
   const ownedTotal = countShips(owned);
   let free = Math.max(0, getShipCapacity(empire) - getUsedCapacity(empire));

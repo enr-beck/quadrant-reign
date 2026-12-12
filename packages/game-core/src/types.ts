@@ -181,7 +181,7 @@ export interface RaceModifiers {
   enemySpyLosses: number;
   /** Anteil der angesparten Spionageaktionen des Ziels, den ein gewonnener Angriff vernichtet (Phase 83) */
   enemySpyActionsDestroyed: number;
-  /** Schiffsbrut (Phase 84): kostenlose Schiffe je Stunde als Anteil der Quadranten, nach Anteil der Schiffstypen verteilt */
+  /** Schiffsbrut (Phase 84): kostenlose Schiffe je Tick als Anteil der Quadranten, nach Anteil der Schiffstypen verteilt */
   shipBrood: number;
   /**
    * Chance je Angriff auf Tarnung (Phase 83): Das Ziel erfährt nicht, wer angegriffen hat (kein Racherecht), und bei

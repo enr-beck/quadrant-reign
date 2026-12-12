@@ -159,7 +159,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 | 81 | Angriffskorridor nach Raumquadranten statt Punkten ✅ (abgeschlossen 2026-12-11, Version 0.76.0, testweise) | [phase-81-quadrant-corridor.md](phase-81-quadrant-corridor.md) |
 | 82 | KI-Expansionsschub gegen schwach wirkende Gegner ✅ (abgeschlossen 2026-12-12, Version 0.77.0) | [phase-82-ai-expansion-rush.md](phase-82-ai-expansion-rush.md) |
 | 83 | Fehlende Rassenboni (Schiffsbrut, Tarnung, Spionageaktionen vernichten) ✅ (abgeschlossen 2026-12-12, Version 0.78.0) | [phase-83-missing-race-bonuses.md](phase-83-missing-race-bonuses.md) |
-| 84 | Schiffsbrut jeden Tick, verteilt nach Schiffstypen ✅ (abgeschlossen 2026-12-12, Version 0.79.0) | [phase-84-ship-brood-per-tick.md](phase-84-ship-brood-per-tick.md) |
+| 84 | Schiffsbrut jeden Tick, verteilt nach Schiffstypen ✅ (abgeschlossen 2026-12-12, Version 0.79.0, Nachtrag 0.80.0) | [phase-84-ship-brood-per-tick.md](phase-84-ship-brood-per-tick.md) |
 
 Laufende bzw. neue Phasen: Zeile in dieser Tabelle ergänzen (Status in der Phasen-Datei pflegen).
 

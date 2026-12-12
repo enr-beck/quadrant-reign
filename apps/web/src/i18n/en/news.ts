@@ -10,6 +10,12 @@ export const news: Messages['news'] = {
   latest: 'current',
   kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
   entries: {
+    '0.80.0': {
+      title: 'Stronger ship brood',
+      items: [
+        changed('Tech Collective: the ship brood now yields free ships worth 3% of your quadrants every tick instead of 3% per 120 ticks, so 120 times as many. With 250 quadrants that is 7.5 ships per tick until your ship capacity is full.'),
+      ],
+    },
     '0.79.0': {
       title: 'Ship brood every tick',
       items: [

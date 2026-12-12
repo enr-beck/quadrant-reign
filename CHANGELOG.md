@@ -4,6 +4,13 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.80.0] - 2026-12-12
+
+Phase 84 follow-up: ship brood per tick.
+
+### Changed
+- Ship brood (Tech Collective, `shipBrood` 0.03) now adds quadrants × 3 % ships **every tick** instead of quadrants × 3 % per 120 ticks (user decision). `SHIP_BROOD_PERIOD_TICKS` was removed; distribution by ship type share, fraction accumulation in `Empire.broodProgress`, the capacity cap and the Blast Drone fallback stay as in 0.79.0. Race bonus text and `docs/gameplay*.md` updated. Protocol version stays 37, `STATE_VERSION` stays 23.
+
 ## [0.79.0] - 2026-12-12
 
 Phase 84: ship brood every tick, split by ship types.

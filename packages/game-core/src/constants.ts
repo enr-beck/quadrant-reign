@@ -258,11 +258,6 @@ export const UNDERGROUND_HANGAR_SHIPS = 4;
 /** Grundkapazität an Schiffen (Kampf + Spionage) pro Quadrant. */
 export const BASE_SHIP_CAPACITY_PER_QUADRANT = 10;
 
-/**
- * Schiffsbrut (Phase 84, Rassenbonus shipBrood): Je SHIP_BROOD_PERIOD_TICKS (120 = 1 Std. bei 30-s-Ticks) entstehen
- * Quadranten × Bonus kostenlose Schiffe, gleichmäßig auf jeden Tick verteilt.
- */
-export const SHIP_BROOD_PERIOD_TICKS = 120;
 /** Schiffstyp der Schiffsbrut, solange das Imperium gar keine Schiffe hat; jede Rasse mit shipBrood > 0 braucht einen Eintrag (Test). */
 export const SHIP_BROOD_FALLBACK_SHIP: Readonly<Partial<Record<RaceId, ShipTypeId>>> = {
   collective: 'collectiveBlastDrone',
