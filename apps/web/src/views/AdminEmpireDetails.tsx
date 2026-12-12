@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect } from 'react';
 import {
   getCreditsPerTick,
   getActiveMissions,
@@ -15,6 +15,7 @@ import { Panel } from '../components/ui';
 import type { AdminEmpireDetail } from '../game/online';
 import { empireName, missionTarget, queuedOrderText, shipList, shipListByKind, SHIP_KINDS } from '../game/text';
 import type { AdminApi } from '../game/useGame';
+import { useRequest } from '../game/useRequest';
 import { useI18n } from '../i18n/I18nContext';
 
 /**
@@ -22,18 +23,13 @@ import { useI18n } from '../i18n/I18nContext';
  * Es zählt nur die Antwort auf die eigene, zuletzt gestellte Anfrage.
  */
 function useEmpireDetail(admin: AdminApi, empireId: EmpireId): AdminEmpireDetail | null {
-  const { query, last } = admin.empireDetail;
   const tick = admin.view?.tick ?? 0;
-  const requestId = useRef<number | null>(null);
-  const [detail, setDetail] = useState<AdminEmpireDetail | null>(null);
+  const { run, result: detail, reset } = useRequest(admin.empireDetail.query, admin.empireDetail.last);
   useEffect(() => {
-    requestId.current = query(empireId);
-  }, [query, empireId, tick]);
-  useEffect(() => {
-    if (last && last.requestId === requestId.current) setDetail(last);
-  }, [last]);
+    run(empireId);
+  }, [run, empireId, tick]);
   // Anderes Imperium: alte Details nicht weiter zeigen
-  useEffect(() => setDetail(null), [empireId]);
+  useEffect(() => reset(), [reset, empireId]);
   return detail !== null && (detail.empire === null || detail.empire.id === empireId) ? detail : null;
 }
 

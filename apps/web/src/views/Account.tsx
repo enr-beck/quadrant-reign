@@ -1,22 +1,26 @@
 import { useId, useState, type FormEvent } from 'react';
-import { PASSWORD_MAX_LENGTH, isValidPassword, type AccountRequestKind } from '@quadrant-reign/game-core';
+import { PASSWORD_MAX_LENGTH, isValidPassword } from '@quadrant-reign/game-core';
 import { Panel } from '../components/ui';
-import type { AccountApi, GameApi } from '../game/useGame';
+import type { AccountResult } from '../game/online';
+import type { GameApi } from '../game/useGame';
+import { useRequest } from '../game/useRequest';
 import { useI18n } from '../i18n/I18nContext';
 import type { Navigate } from '../tabs';
 
-/** Hinweis zum Ergebnis einer eigenen Anfrage (nur, wenn die Antwort zu ihr gehört). */
-function ResultNote({ account, requestId, request, success }: { account: AccountApi; requestId: number | null; request: AccountRequestKind; success: string }) {
+/** ohne Konto: keine Anfrage möglich */
+const offline = () => null;
+
+/** Hinweis zum Ergebnis der eigenen, zuletzt gestellten Anfrage. */
+function ResultNote({ answer, success }: { answer: AccountResult | null; success: string }) {
   const { m } = useI18n();
-  const last = account.lastResult;
-  if (requestId === null || !last || last.requestId !== requestId || last.request !== request) return null;
-  return last.result.ok ? (
+  if (!answer) return null;
+  return answer.result.ok ? (
     <p className="good" role="status">
       {success}
     </p>
   ) : (
     <p className="notice" role="alert">
-      {m.online[last.result.code]}
+      {m.online[answer.result.code]}
     </p>
   );
 }
@@ -31,11 +35,12 @@ export function Account({ game }: { game: GameApi; navigate: Navigate }) {
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
   const [repeat, setRepeat] = useState('');
-  const [changeId, setChangeId] = useState<number | null>(null);
-  const [exportId, setExportId] = useState<number | null>(null);
+  const lastResult = account?.lastResult ?? null;
+  const change = useRequest(account?.changePassword ?? offline, lastResult);
+  const exportData = useRequest(account?.exportData ?? offline, lastResult);
+  const remove = useRequest(account?.deleteAccount ?? offline, lastResult);
   const [deletePassword, setDeletePassword] = useState('');
   const [confirming, setConfirming] = useState(false);
-  const [deleteId, setDeleteId] = useState<number | null>(null);
   const hintId = useId();
   const mismatchId = useId();
 
@@ -48,9 +53,7 @@ export function Account({ game }: { game: GameApi; navigate: Navigate }) {
   const submitChange = (ev: FormEvent) => {
     ev.preventDefault();
     if (!canChange) return;
-    const id = account.changePassword(current, next);
-    setChangeId(id);
-    if (id !== null) {
+    if (change.run(current, next) !== null) {
       setCurrent('');
       setNext('');
       setRepeat('');
@@ -61,7 +64,7 @@ export function Account({ game }: { game: GameApi; navigate: Navigate }) {
     ev.preventDefault();
     if (!connected || deletePassword === '') return;
     if (!confirming) return setConfirming(true);
-    setDeleteId(account.deleteAccount(deletePassword));
+    remove.run(deletePassword);
     setDeletePassword('');
     setConfirming(false);
   };
@@ -116,16 +119,16 @@ export function Account({ game }: { game: GameApi; navigate: Navigate }) {
           <button className="primary" type="submit" disabled={!canChange}>
             {t.changePassword}
           </button>
-          <ResultNote account={account} requestId={changeId} request="changePassword" success={t.passwordChanged} />
+          <ResultNote answer={change.current} success={t.passwordChanged} />
         </form>
       </Panel>
 
       <Panel title={t.exportTitle}>
         <p className="dim small">{t.exportText}</p>
-        <button disabled={!connected} onClick={() => setExportId(account.exportData())}>
+        <button disabled={!connected} onClick={() => exportData.run()}>
           {t.exportButton}
         </button>
-        <ResultNote account={account} requestId={exportId} request="exportData" success={t.exported} />
+        <ResultNote answer={exportData.current} success={t.exported} />
       </Panel>
 
       <Panel title={t.deleteTitle}>
@@ -159,7 +162,7 @@ export function Account({ game }: { game: GameApi; navigate: Navigate }) {
               </button>
             )}
           </div>
-          <ResultNote account={account} requestId={deleteId} request="deleteAccount" success="" />
+          <ResultNote answer={remove.current} success="" />
         </form>
       </Panel>
     </div>

@@ -103,6 +103,21 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
     return true;
   };
 
+  /**
+   * Anfrage mit neuer Anfrage-Nummer schicken; gibt die Nummer zurück, mit der die Ansicht die Antwort erkennt.
+   * null ohne offene Verbindung oder wenn die Voraussetzung fehlt: `joined` = einem Imperium beigetreten, `session` = angemeldet.
+   */
+  const sendRequest = useCallback((make: (requestId: number) => ClientMessage, needs: 'joined' | 'session' = 'joined'): number | null => {
+    const socket = socketRef.current;
+    const current = stateRef.current;
+    const ready = needs === 'joined' ? current.phase === 'joined' : current.session !== null;
+    if (!ready || !socket || socket.readyState !== WebSocket.OPEN) return null;
+    requestIdRef.current += 1;
+    const requestId = requestIdRef.current;
+    socket.send(JSON.stringify(make(requestId)));
+    return requestId;
+  }, []);
+
   /** Konto gelöscht (hier oder auf einem anderen Gerät): Zugang vergessen, zurück zum Startbildschirm. */
   const accountGone = useCallback(() => {
     const record = savedRef.current;
@@ -261,74 +276,63 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
 
   const forget = useCallback(() => storeRecord(null), [storeRecord]);
 
-  const sendFeedback = useCallback((draft: FeedbackDraft, context: FeedbackContext): Promise<FeedbackOutcome> | null => {
-    const socket = socketRef.current;
-    if (stateRef.current.phase !== 'joined' || !socket || socket.readyState !== WebSocket.OPEN) return null;
-    requestIdRef.current += 1;
-    const requestId = requestIdRef.current;
-    return new Promise((resolve) => {
-      const waiters = feedbackWaiters.current;
-      const timer = window.setTimeout(() => settle({ ok: false, code: 'CONNECTION_FAILED' }), FEEDBACK_TIMEOUT_MS);
-      function settle(outcome: FeedbackOutcome) {
-        window.clearTimeout(timer);
-        waiters.delete(requestId);
-        resolve(outcome);
-      }
-      waiters.set(requestId, settle);
-      socket.send(JSON.stringify(feedbackMessage(requestId, draft, context)));
-    });
-  }, []);
+  const sendFeedback = useCallback(
+    (draft: FeedbackDraft, context: FeedbackContext): Promise<FeedbackOutcome> | null => {
+      let pending: Promise<FeedbackOutcome> | null = null;
+      sendRequest((requestId) => {
+        // Warten auf die Antwort beginnt, bevor die Nachricht hinausgeht
+        pending = new Promise((resolve) => {
+          const waiters = feedbackWaiters.current;
+          const timer = window.setTimeout(() => settle({ ok: false, code: 'CONNECTION_FAILED' }), FEEDBACK_TIMEOUT_MS);
+          function settle(outcome: FeedbackOutcome) {
+            window.clearTimeout(timer);
+            waiters.delete(requestId);
+            resolve(outcome);
+          }
+          waiters.set(requestId, settle);
+        });
+        return feedbackMessage(requestId, draft, context);
+      });
+      return pending;
+    },
+    [sendRequest],
+  );
 
   const markFeedbackRead = useCallback((upToId: number) => {
     send(socketRef.current, { type: 'ADMIN_FEEDBACK_READ', upToId });
   }, []);
 
-  const queryHostile = useCallback((filter: HostileFilter, beforeId?: number, limit?: number): number | null => {
-    const socket = socketRef.current;
-    if (stateRef.current.phase !== 'joined' || !socket || socket.readyState !== WebSocket.OPEN) return null;
-    requestIdRef.current += 1;
-    const msg: ClientMessage = { type: 'ADMIN_HOSTILE_QUERY', requestId: requestIdRef.current, filter };
-    if (beforeId !== undefined) msg.beforeId = beforeId;
-    if (limit !== undefined) msg.limit = limit;
-    socket.send(JSON.stringify(msg));
-    return requestIdRef.current;
-  }, []);
+  const queryHostile = useCallback(
+    (filter: HostileFilter, beforeId?: number, limit?: number) =>
+      sendRequest((requestId) => ({
+        type: 'ADMIN_HOSTILE_QUERY',
+        requestId,
+        filter,
+        ...(beforeId !== undefined ? { beforeId } : {}),
+        ...(limit !== undefined ? { limit } : {}),
+      })),
+    [sendRequest],
+  );
 
-  const queryReports = useCallback((options: ReportsQuery = {}): number | null => {
-    const socket = socketRef.current;
-    if (stateRef.current.phase !== 'joined' || !socket || socket.readyState !== WebSocket.OPEN) return null;
-    requestIdRef.current += 1;
-    const msg: ClientMessage = { type: 'REPORTS_QUERY', requestId: requestIdRef.current };
-    if (options.beforeEventId !== undefined) msg.beforeEventId = options.beforeEventId;
-    if (options.opponentId !== undefined) msg.opponentId = options.opponentId;
-    if (options.reportType !== undefined) msg.reportType = options.reportType;
-    if (options.limit !== undefined) msg.limit = options.limit;
-    socket.send(JSON.stringify(msg));
-    return requestIdRef.current;
-  }, []);
+  const queryReports = useCallback(
+    (options: ReportsQuery = {}) =>
+      sendRequest((requestId) => ({
+        type: 'REPORTS_QUERY',
+        requestId,
+        ...(options.beforeEventId !== undefined ? { beforeEventId: options.beforeEventId } : {}),
+        ...(options.opponentId !== undefined ? { opponentId: options.opponentId } : {}),
+        ...(options.reportType !== undefined ? { reportType: options.reportType } : {}),
+        ...(options.limit !== undefined ? { limit: options.limit } : {}),
+      })),
+    [sendRequest],
+  );
   const { reportsPages } = state;
   const reports = useMemo(() => ({ pages: reportsPages, query: queryReports }), [reportsPages, queryReports]);
 
-  const queryEmpire = useCallback((empireId: EmpireId): number | null => {
-    const socket = socketRef.current;
-    if (stateRef.current.phase !== 'joined' || !socket || socket.readyState !== WebSocket.OPEN) return null;
-    requestIdRef.current += 1;
-    const msg: ClientMessage = { type: 'ADMIN_EMPIRE_QUERY', requestId: requestIdRef.current, empireId };
-    socket.send(JSON.stringify(msg));
-    return requestIdRef.current;
-  }, []);
-
-  /** Admin-Anfrage mit neuer Anfrage-Nummer schicken (Season-Ansicht); null ohne Verbindung. */
-  const sendAdminRequest = useCallback((build: (requestId: number) => ClientMessage): number | null => {
-    const socket = socketRef.current;
-    if (stateRef.current.phase !== 'joined' || !socket || socket.readyState !== WebSocket.OPEN) return null;
-    requestIdRef.current += 1;
-    socket.send(JSON.stringify(build(requestIdRef.current)));
-    return requestIdRef.current;
-  }, []);
-  const querySeasons = useCallback(() => sendAdminRequest((requestId) => ({ type: 'ADMIN_SEASONS_QUERY', requestId })), [sendAdminRequest]);
-  const querySeason = useCallback((matchId: string) => sendAdminRequest((requestId) => ({ type: 'ADMIN_SEASON_QUERY', requestId, matchId })), [sendAdminRequest]);
-  const archiveSeason = useCallback(() => sendAdminRequest((requestId) => ({ type: 'ADMIN_SEASON_ARCHIVE', requestId })), [sendAdminRequest]);
+  const queryEmpire = useCallback((empireId: EmpireId) => sendRequest((requestId) => ({ type: 'ADMIN_EMPIRE_QUERY', requestId, empireId })), [sendRequest]);
+  const querySeasons = useCallback(() => sendRequest((requestId) => ({ type: 'ADMIN_SEASONS_QUERY', requestId })), [sendRequest]);
+  const querySeason = useCallback((matchId: string) => sendRequest((requestId) => ({ type: 'ADMIN_SEASON_QUERY', requestId, matchId })), [sendRequest]);
+  const archiveSeason = useCallback(() => sendRequest((requestId) => ({ type: 'ADMIN_SEASON_ARCHIVE', requestId })), [sendRequest]);
 
   // Beim Laden der Seite automatisch fortsetzen, wenn die letzte Online-Partie aktiv war;
   // beim Abbau die Verbindung schließen. (StrictMode baut im Dev-Modus einmal ab und wieder auf –
@@ -362,14 +366,11 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
   const dispatch = useCallback(
     (action: PlayerAction): ValidationResult => {
       const result = check(action);
-      const socket = socketRef.current;
       if (!result.ok) return result;
-      if (!socket || socket.readyState !== WebSocket.OPEN) return { ok: false, reason: NOT_CONNECTED };
-      requestIdRef.current += 1;
-      socket.send(JSON.stringify({ type: 'ACTION', requestId: requestIdRef.current, action }));
+      if (sendRequest((requestId) => ({ type: 'ACTION', requestId, action })) === null) return { ok: false, reason: NOT_CONNECTED };
       return result;
     },
-    [check],
+    [check, sendRequest],
   );
 
   const dismissNotice = useCallback(() => dispatchEvent({ type: 'dismissNotice' }), []);
@@ -400,35 +401,11 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
     return true;
   }, []);
 
-  /** Raum-, Blockier- und Meldebefehle: nur beigetreten und mit offener Verbindung. */
-  const sendChatRequest = useCallback((make: (requestId: number) => ClientMessage): number | null => {
-    const socket = socketRef.current;
-    if (stateRef.current.phase !== 'joined' || !socket || socket.readyState !== WebSocket.OPEN) return null;
-    requestIdRef.current += 1;
-    socket.send(JSON.stringify(make(requestIdRef.current)));
-    return requestIdRef.current;
-  }, []);
-
   const markChatReportDone = useCallback((id: number) => {
     send(socketRef.current, { type: 'ADMIN_CHAT_REPORT_DONE', id });
   }, []);
 
-  const sendAdmin = useCallback((action: AdminAction): number | null => {
-    const socket = socketRef.current;
-    if (stateRef.current.phase !== 'joined' || !socket || socket.readyState !== WebSocket.OPEN) return null;
-    requestIdRef.current += 1;
-    socket.send(JSON.stringify({ type: 'ADMIN_ACTION', requestId: requestIdRef.current, action }));
-    return requestIdRef.current;
-  }, []);
-
-  /** Kontoverwaltung: nur angemeldet und mit offener Verbindung. */
-  const sendAccount = useCallback((make: (requestId: number) => object): number | null => {
-    const socket = socketRef.current;
-    if (!stateRef.current.session || !socket || socket.readyState !== WebSocket.OPEN) return null;
-    requestIdRef.current += 1;
-    socket.send(JSON.stringify(make(requestIdRef.current)));
-    return requestIdRef.current;
-  }, []);
+  const sendAdmin = useCallback((action: AdminAction) => sendRequest((requestId) => ({ type: 'ADMIN_ACTION', requestId, action })), [sendRequest]);
 
   const { username, accountResult } = state;
   const account = useMemo<AccountApi | null>(
@@ -438,12 +415,12 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
             username,
             lastResult: accountResult,
             changePassword: (currentPassword, newPassword) =>
-              sendAccount((requestId) => ({ type: 'CHANGE_PASSWORD', requestId, currentPassword, newPassword })),
-            exportData: () => sendAccount((requestId) => ({ type: 'EXPORT_DATA', requestId })),
-            deleteAccount: (password) => sendAccount((requestId) => ({ type: 'DELETE_ACCOUNT', requestId, password })),
+              sendRequest((requestId) => ({ type: 'CHANGE_PASSWORD', requestId, currentPassword, newPassword }), 'session'),
+            exportData: () => sendRequest((requestId) => ({ type: 'EXPORT_DATA', requestId }), 'session'),
+            deleteAccount: (password) => sendRequest((requestId) => ({ type: 'DELETE_ACCOUNT', requestId, password }), 'session'),
           }
         : null,
-    [username, state.session, accountResult, sendAccount],
+    [username, state.session, accountResult, sendRequest],
   );
 
   const { admin: isAdmin, adminView, adminLog, adminResult, adminFeedback, adminFeedbackUnread, adminHostile, adminEmpire, adminChatReports, adminChatReportsOpen, adminSeasons, adminSeason, adminSeasonArchived } = state;
@@ -507,12 +484,12 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
       lastResult: chatResult,
       sendError: chatSendError,
       send: sendChat,
-      room: (op, room) => sendChatRequest((requestId) => ({ type: 'CHAT_ROOM', requestId, op, room })),
-      block: (empireId, block) => sendChatRequest((requestId) => ({ type: 'CHAT_BLOCK', requestId, empireId, block })),
-      report: (empireId, reason) => sendChatRequest((requestId) => ({ type: 'CHAT_REPORT', requestId, empireId, reason })),
+      room: (op, room) => sendRequest((requestId) => ({ type: 'CHAT_ROOM', requestId, op, room })),
+      block: (empireId, block) => sendRequest((requestId) => ({ type: 'CHAT_BLOCK', requestId, empireId, block })),
+      report: (empireId, reason) => sendRequest((requestId) => ({ type: 'CHAT_REPORT', requestId, empireId, reason })),
       markSeen: (channel) => updateChatPrefs((p) => markChannelSeen(p, channel, chatMessages)),
     };
-  }, [chatMessages, chatHistorySeq, chatRooms, chatBlocked, chatResult, chatSendError, chatPrefs, chatSelf, sendChat, sendChatRequest, updateChatPrefs]);
+  }, [chatMessages, chatHistorySeq, chatRooms, chatBlocked, chatResult, chatSendError, chatPrefs, chatSelf, sendChat, sendRequest, updateChatPrefs]);
 
   const live = state.phase === 'joined' || state.phase === 'reconnecting';
   const game = useMemo<GameApi | null>(
