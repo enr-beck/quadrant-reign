@@ -2,6 +2,11 @@ import { SIEGE_LOSS_FACTOR, SIEGE_WINDOW_TICKS, type SiegeStatus } from '@quadra
 import { useI18n } from '../i18n/I18nContext';
 import { Icon } from './Icon';
 
+/** Klasse für den Imperiumsnamen: bei gelbem bzw. rotem Angriffs-Status in derselben Farbe wie das Schild (0.84.1). */
+export function siegeNameClass(status: SiegeStatus): string | undefined {
+  return status === 'white' ? undefined : `siege-${status}`;
+}
+
 /**
  * Angriffs-Status als Etikett: Schild und der Anteil, den das Imperium bei einer weiteren Niederlage noch verliert
  * (seit 0.81.1 statt „Weiß/Gelb/Rot“; die Farbe bleibt als Zusatz). Der Tooltip erklärt die Wirkung.

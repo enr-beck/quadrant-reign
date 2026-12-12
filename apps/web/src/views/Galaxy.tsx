@@ -41,7 +41,7 @@ import { AdminTag } from '../components/AdminTag';
 import { Emblem } from '../components/Emblem';
 import { FleetMovements } from '../components/FleetMovements';
 import { QuadrantCell } from '../components/QuadrantCell';
-import { SiegeBadge } from '../components/SiegeBadge';
+import { SiegeBadge, siegeNameClass } from '../components/SiegeBadge';
 import { TickEta } from '../components/TickEta';
 import { Icon } from '../components/Icon';
 import { ActionButton, ConfirmAction, InfoButton, Num, NumberInput, Panel } from '../components/ui';
@@ -105,7 +105,7 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
     const e = view.empires[id]!;
     return (
       <td>
-        <Emblem emblem={e.emblem} size={24} /> {e.name}
+        <Emblem emblem={e.emblem} size={24} /> <span className={siegeNameClass(e.siege)}>{e.name}</span>
         {game.online && !e.isAI && <span className="tag">{t.player}</span>}
         <AdminTag game={game} empireId={id} />
         {/* Angriffs-Status seit 0.81.1 als Etikett am Namen, nur wenn eingeschränkt (gelb/rot) */}

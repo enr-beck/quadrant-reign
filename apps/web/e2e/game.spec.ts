@@ -1457,6 +1457,12 @@ test('Galaxie: Angriffs-Status je Imperium, eigener Status und Kampfbericht', as
   await expect(status(names.yellow)).toHaveClass(/siege-yellow/);
   await expect(status(names.white)).toHaveCount(0);
   await expect(status(names.yellow)).toHaveAttribute('title', /nur 50\s%/);
+  // 0.84.1: auch der Name in der Farbe des Angriffs-Status (gleiche Farbe wie das Schild)
+  const nameOf = (name: string) => targetsPanel.getByRole('row').filter({ hasText: name }).locator('td').first().getByText(name, { exact: true });
+  await expect(nameOf(names.red)).toHaveClass('siege-red');
+  await expect(nameOf(names.yellow)).toHaveClass('siege-yellow');
+  expect(await nameOf(names.red).evaluate((el) => getComputedStyle(el).color)).toBe(await status(names.red).evaluate((el) => getComputedStyle(el).color));
+  await expect(nameOf(names.white)).not.toHaveClass(/siege-/);
   // 0.81.1: Quadranten vor den Punkten
   const headers = await targetsPanel.getByRole('columnheader').allTextContents();
   expect(headers.indexOf('Punkte')).toBe(headers.indexOf('Quadranten') + 1);
@@ -1466,6 +1472,7 @@ test('Galaxie: Angriffs-Status je Imperium, eigener Status und Kampfbericht', as
   await expect(ranking.getByRole('row').filter({ hasText: names.red }).locator('td').nth(1).locator('.siege')).toHaveText(/25\s%/);
   await expect(ranking.getByRole('row').filter({ hasText: names.yellow }).locator('td').nth(1).locator('.siege')).toHaveText(/50\s%/);
   await expect(ranking.getByRole('row').filter({ hasText: names.white }).locator('.siege')).toHaveCount(0);
+  await expect(ranking.getByRole('row').filter({ hasText: names.red }).locator('td').nth(1).getByText(names.red, { exact: true })).toHaveClass('siege-red');
   const rankingHeaders = await ranking.getByRole('columnheader').allTextContents();
   expect(rankingHeaders.indexOf('Punkte')).toBe(rankingHeaders.indexOf('Quadranten') + 1);
   await openTab(page, 'Galaxie');

@@ -15,6 +15,12 @@ export const news = {
   },
   kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
   entries: {
+    '0.84.1': {
+      title: 'Angriffs-Status auch am Namen',
+      items: [
+        changed('In Galaxie und Rangliste steht der Name eines Imperiums mit gelbem oder rotem Angriffs-Status jetzt in derselben Farbe wie sein Schild. So fällt auf einen Blick auf, wer bei einer weiteren Niederlage weniger verliert.'),
+      ],
+    },
     '0.84.0': {
       title: 'Season-Übersicht auf der Startseite',
       items: [

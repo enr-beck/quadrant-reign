@@ -16,6 +16,12 @@ export const news: Messages['news'] = {
   },
   kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
   entries: {
+    '0.84.1': {
+      title: 'Siege status on the name too',
+      items: [
+        changed('In the galaxy and the ranking, the name of an empire with a yellow or red siege status is now shown in the same colour as its shield, so you can see at a glance who loses less in a further defeat.'),
+      ],
+    },
     '0.84.0': {
       title: 'Season overview on the start page',
       items: [

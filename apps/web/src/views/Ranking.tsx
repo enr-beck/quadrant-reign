@@ -3,7 +3,7 @@ import { AdminTag } from '../components/AdminTag';
 import { Emblem } from '../components/Emblem';
 import { EmpireTreemap } from '../components/EmpireTreemap';
 import { QuadrantCell } from '../components/QuadrantCell';
-import { SiegeBadge } from '../components/SiegeBadge';
+import { SiegeBadge, siegeNameClass } from '../components/SiegeBadge';
 import { Num, Panel } from '../components/ui';
 import type { GameApi } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
@@ -42,7 +42,7 @@ export function Ranking({ game }: { game: GameApi }) {
                 <tr key={e.id} className={isOwn ? 'highlight' : undefined} aria-current={isOwn ? 'true' : undefined}>
                   <td className="num rank">{fmt(rank)}.</td>
                   <td>
-                    <Emblem emblem={e.emblem} size={24} /> {e.name}
+                    <Emblem emblem={e.emblem} size={24} /> <span className={siegeNameClass(e.siege)}>{e.name}</span>
                     {isOwn && <span className="tag">{t.you}</span>}
                     {e.isAI && <span className="tag">{t.ai}</span>}
                     <AdminTag game={game} empireId={e.id} />
