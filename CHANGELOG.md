@@ -6,13 +6,14 @@ Larger changes and everything that affects the server (server code, protocol, sa
 
 ## [0.87.1] - 2026-12-12
 
-Open points of phase 92 and the split of large views (phase 94), client only.
+Open points of phase 92, the split of large views (phase 94) and test stability (phase 95), client only.
 
 ### Added
 - Command center: line "of which Deep Drillers" under the resources with the titanium and Nexium the Deep Drillers at home produce per tick (`getShipProduction`, `overview.shipProduction`).
 
 ### Changed
 - Code: the Reports, Admin, Chat and Combat Calculator views and the admin season area are split into smaller components under `views/reports/`, `views/admin/` (`views/admin/seasons/`), `views/chat/` and `views/calculator/` (phase 94); behavior is unchanged.
+- Tests (phase 95): the mobile admin "Attacks & Espionage" E2E test triggers the spies' arrival itself and checks the log entry instead of the fleet in flight, because the parallel admin seasons test ticks the shared admin test server (the test was flaky). The AI long-run market simulation in `aiMarket.test.ts` runs 800 ticks locally and the full 3,000 only in CI (`longSimulations`), so a local `npm test` takes about 19 instead of 24 seconds.
 
 ### Fixed
 - Shipyard: the dismiss prompt names the Nexium refund (`shipyard.dismissConfirm` gains an optional Nexium value), and the cost tooltip shows Nexium; `getShipStatsBreakdown` now reports `cost.base.nexium` from `costNexium` instead of 0.

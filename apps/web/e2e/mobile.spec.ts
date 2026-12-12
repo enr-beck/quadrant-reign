@@ -1,5 +1,6 @@
 import { expect, test } from './test';
 import type { Page } from '@playwright/test';
+import { SPY_TRAVEL_TICKS } from '@quadrant-reign/game-core';
 import { E2E_PASSWORD, registerOnline } from './online-helpers';
 import { attackedSession, basicReconSession, broodSession, cloakedAttackSession, fleetAndSpiesSession, fleetArrivingSession, fleetSession, hangarSession, loadSession, lostAttackSession, missionSession, overCapacitySession, UNSEEN_HOSTILE_MARKER, marketSession, reconSession, refinerySession, repelledSpySession, researchSlotsSession, researchTreeSession, REWOUND_SEEN_MARKER, siegeSession, specialShipSession, unprotectedSession } from './fixtures';
 import { adminSection, empireTab, group, nextTick, openMenu, openTab, resetStorage, startLocalGame, tab } from './nav';
@@ -708,11 +709,13 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await openTab(page, 'Admin', 'tap');
       await adminSection(page, 'Angriffe & Spionage').tap();
       await page.getByLabel('Täter').selectOption({ label: `Spion ${suffix}` });
-      // Die Spione brauchen zwei Ticks (Phase 49): Hier stehen sie im Anflug; den Protokolleintrag nach
-      // der Ankunft prüft admin.spec.ts
-      const fleets = page.locator('table.hostile-fleets');
-      await expect(fleets).toContainText(`Ziel ${suffix}`);
-      await expect(fleets.getByRole('row').filter({ hasText: 'Spione (Ressourcenraub)' })).toContainText('60× Nachtfalke');
+      // Die Spione brauchen zwei Ticks (Phase 49). Auf „im Anflug“ ist kein Verlass: Der Seasons-Test der
+      // anderen Breite läuft parallel und löst auf demselben Admin-Server Ticks aus (Phase 95). Daher die
+      // Ankunft selbst auslösen und den Protokolleintrag prüfen; die Flotten im Anflug prüft admin.spec.ts.
+      for (let i = 0; i < SPY_TRAVEL_TICKS; i++) expect((await page.request.post('http://localhost:8789/test/tick')).ok()).toBe(true);
+      const theft = page.locator('table.hostile-log').getByRole('row').filter({ hasText: 'Ressourcenraub' });
+      await expect(theft).toContainText(`Ziel ${suffix}`);
+      await expect(theft).toContainText(/60 Spione geschickt/);
       await expectMobileLayout(page, width, 'Admin: Angriffe & Spionage');
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-37-admin-angriffe.png`, fullPage: true });
     });
