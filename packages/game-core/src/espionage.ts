@@ -31,6 +31,7 @@ import { ceilSafe, clamp, floorSafe, roundSafe } from './math';
 import { getExposedResources, getIntelligenceCenterBonus } from './modifiers';
 import { nextFloat } from './rng';
 import { countShips, subtractShips, sumShips } from './ships';
+import { getBunkerBypass, isSpecialShip } from './specialShips';
 import { updateEmpire } from './state';
 import type {
   Empire,
@@ -62,7 +63,7 @@ export function getSpyShipType(race: RaceId): ShipTypeId {
   let agent: ShipTypeId | undefined;
   for (const id of SHIP_TYPE_IDS) {
     const def = SHIPS[id];
-    if (def.race !== race || def.kind !== 'spy') continue;
+    if (def.race !== race || def.kind !== 'spy' || isSpecialShip(id)) continue;
     if (agent === undefined || def.spyAttack > SHIPS[agent].spyAttack) agent = id;
   }
   if (!agent) throw new Error(`getSpyShipType: kein Spionageschiff für ${race}`);
@@ -163,9 +164,9 @@ export function getSpyLosses(empire: Empire, spies: number, success: boolean, ta
  * Beute eines erfolgreichen Diebstahls; der Rassenbonus des Diebs (theftAmount) erhöht Anteil und Obergrenzen.
  * Gestohlen wird nur aus dem Vorrat außerhalb der Ressourcenbunker.
  */
-export function getTheftAmount(thief: Empire, target: Empire, spies: number): Resources {
+export function getTheftAmount(thief: Empire, target: Empire, spies: number, bunkerBypass = 0): Resources {
   const factor = 1 + RACES[thief.race].modifiers.theftAmount;
-  const exposed = getExposedResources(target);
+  const exposed = getExposedResources(target, bunkerBypass);
   return {
     credits: Math.min(floorSafe(exposed.credits * THEFT_RATE * factor), floorSafe(spies * THEFT_CREDITS_CAP_PER_SPY * factor), exposed.credits),
     titanium: Math.min(floorSafe(exposed.titanium * THEFT_RATE * factor), floorSafe(spies * THEFT_TITANIUM_CAP_PER_SPY * factor), exposed.titanium),
@@ -263,7 +264,11 @@ export function resolveSpyMission(
   let destroyed: ShipCounts | undefined;
   if (success) {
     if (mission === 'recon') report.intel = getReconSnapshot(target, getReconLevel(attackPower, defensePower));
-    if (mission === 'theft') report.stolen = stolen = getTheftAmount(attacker, target, spies);
+    if (mission === 'theft') {
+      const bypass = getBunkerBypass(sent);
+      report.stolen = stolen = getTheftAmount(attacker, target, spies, bypass);
+      if (bypass > 0) report.bunkerBypass = bypass;
+    }
     if (mission === 'sabotage') report.destroyed = destroyed = getSabotageDamage(target, spies);
   }
 

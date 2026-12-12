@@ -15,6 +15,16 @@ export const news = {
   },
   kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
   entries: {
+    '0.86.0': {
+      title: 'Spezialschiffe',
+      items: [
+        added('Die Forschung Sonderprojekte (Ebene 3) schaltet das Spezialschiff deiner Rasse frei: Schattenkurier (Nyxari), Tiefenbohrschiff (Korund-Clans), Leitstern (Lumen-Orden), Sprungkorvette (Sylphen) und Nestschiff (Chitari). Jedes hat eine eigene Fähigkeit und kostet zusätzlich Nexium.'),
+        added('Je volle 50 Quadranten darfst du ein Spezialschiff haben (mindestens eines); es belegt 5 Plätze Kapazität. Die Werft zeigt es in einem eigenen Bereich mit Fähigkeit und Grenze, die Hilfe erklärt die Regeln.'),
+        added('Die übrigen fünf Rassen bekommen ihr Spezialschiff mit einer späteren Version; Werft und Rassenführer beschreiben es schon als geplant.'),
+        added('Der Kampfbericht nennt den Bonus der Leitsterne, der Spionagebericht den Anteil der Bunker, den Schattenkuriere umgangen haben.'),
+        fixed('Der Spionagebericht nennt erbeutetes Nexium jetzt mit.'),
+      ],
+    },
     '0.85.0': {
       title: 'Nexium, Season-Ende und Allianzen',
       items: [

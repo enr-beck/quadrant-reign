@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { applyAction } from '../src/actions';
 import { removeQuadrants } from '../src/combat';
-import { ANNEX_TICKS, BUILDINGS, MAX_EVENTS_PER_EMPIRE, RESEARCH_TIERS, SHIPS, STARTING_CREDITS, STARTING_TITANIUM, STANDARD_BUILD_TICKS } from '../src/constants';
+import { ANNEX_TICKS, BUILDINGS, MAX_EVENTS_PER_EMPIRE, RESEARCH_TIERS, SHIPS, STARTING_CREDITS, STARTING_TITANIUM, SPECIAL_SHIP_BUILD_TICKS, STANDARD_BUILD_TICKS } from '../src/constants';
 import { getCreditsPerTick, getFreeQuadrants } from '../src/modifiers';
 import { getResearchCost } from '../src/research';
 import { updateEmpire } from '../src/state';
@@ -64,7 +64,8 @@ describe('advanceTick – Gebäude-Bauschleife', () => {
 
   it('alle Einrichtungen und Schiffe haben die Standard-Bauzeit', () => {
     for (const b of Object.values(BUILDINGS)) expect(b.buildTicks).toBe(STANDARD_BUILD_TICKS);
-    for (const ship of Object.values(SHIPS)) expect(ship.buildTicks).toBe(STANDARD_BUILD_TICKS);
+    // Spezialschiffe (Phase 92) dauern länger
+    for (const ship of Object.values(SHIPS)) expect(ship.buildTicks).toBe(ship.ability ? SPECIAL_SHIP_BUILD_TICKS : STANDARD_BUILD_TICKS);
     expect(ANNEX_TICKS).toBe(STANDARD_BUILD_TICKS);
     expect(STANDARD_BUILD_TICKS).toBe(20);
   });

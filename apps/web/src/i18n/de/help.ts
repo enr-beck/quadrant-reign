@@ -23,6 +23,7 @@ export interface HelpValues {
   queueMax: N;
   refineryCost: N; refineryTitanium: N; refineryCredits: N; refineryNexium: N; nexiumRequiresLevel: N; nexiumSynthesisPerLevel: N;
   researchNexiumFrom: N; researchNexiumPerLevel: N; bunkerNexium: N; theftNexium: N; nexiumMarketBase: N; nexiumMinOrder: N;
+  specialCredits: N; specialTitanium: N; specialNexium: N; specialTicks: N; specialCapacity: N; specialPerQuadrants: N; specialRequiresLevel: N;
   myBuild: N; myAnnex: N; myShips: N; myResearch1: N; myResearch2: N; myResearch3: N; myFleet: N; mySpy: N;
   scoreQuadrant: N; scoreBuilding: N; scoreShipPoint: N; scoreResearch: N;
   combatVariance: N; winnerLoss: N; loserLoss: N; loserCap: N; loserMax: N; sizeExponent: N;
@@ -95,6 +96,15 @@ export const help = {
         `Gebraucht wird Nexium für Forschungen der Ebene 3: Ab Stufe ${v.researchNexiumFrom} kostet jede Stufe zusätzlich Nexium, beginnend mit ${v.researchNexiumPerLevel} und mit jeder Stufe um so viel mehr.`,
         `Der Rohstoffbunker schützt je Bunker ${v.bunkerNexium} Nexium. Diebstahl erbeutet höchstens ${v.theftNexium} Nexium je Spion. Erweiterte Aufklärung zeigt den Nexium-Vorrat des Ziels.`,
         `Nexium hat einen eigenen Markt mit Startpreis ${v.nexiumMarketBase} Credits; Angebote umfassen mindestens ${v.nexiumMinOrder} Nexium.`,
+      ],
+    },
+    specialShips: {
+      title: 'Spezialschiffe',
+      body: (v: HelpValues) => [
+        `Jede Rasse hat ein eigenes Spezialschiff mit einer besonderen Fähigkeit; welches, steht in der Werft und bei den Rassen. Fünf Rassen bekommen ihres erst mit einer späteren Version, bis dahin ist es dort als geplant beschrieben.`,
+        `Freigeschaltet wird es mit der Forschung Sonderprojekte (Ebene 3, ab Nexium-Synthese Stufe ${v.specialRequiresLevel}). Ein Spezialschiff kostet ${v.specialCredits} Credits, ${v.specialTitanium} Titanium und ${v.specialNexium} Nexium, braucht ${v.specialTicks} Ticks Bauzeit und belegt ${v.specialCapacity} Plätze Schiffskapazität.`,
+        `Je volle ${v.specialPerQuadrants} Quadranten darfst du ein Spezialschiff haben, mindestens eines; Schiffe daheim, in Flotten und im Bau zählen mit. Verlierst du Quadranten, behältst du vorhandene Spezialschiffe, kannst aber keine neuen bauen.`,
+        'Spezialschiffe kämpfen mit schwachen Werten mit und können zerstört werden. Die Schiffsbrut erzeugt keine Spezialschiffe.',
       ],
     },
     ships: {

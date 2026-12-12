@@ -16,6 +16,16 @@ export const news: Messages['news'] = {
   },
   kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
   entries: {
+    '0.86.0': {
+      title: 'Special ships',
+      items: [
+        added('The research Special Projects (tier 3) unlocks the special ship of your race: Shadow Courier (Nyxari), Deep Driller (Korund Clans), Guiding Star (Lumen Order), Jump Corvette (Sylphs) and Nest Ship (Chitari). Each has its own ability and also costs Nexium.'),
+        added('You may have one special ship per full 50 quadrants (at least one); it uses 5 capacity slots. The shipyard shows it in its own section with ability and limit, and the help explains the rules.'),
+        added('The other five races get their special ship with a later version; the shipyard and the race guide already describe it as planned.'),
+        added('The battle report shows the Guiding Star bonus, the spy report the share of the bunkers that Shadow Couriers got past.'),
+        fixed('The spy report now includes stolen Nexium.'),
+      ],
+    },
     '0.85.0': {
       title: 'Nexium, season end and alliances',
       items: [

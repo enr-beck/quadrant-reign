@@ -124,6 +124,12 @@ export const ships = {
   umbriteDarkThrone: 'Finsterthron',
   umbriteListener: 'Lauscher',
   umbriteMirage: 'Trugbild',
+  // Spezialschiffe (Phase 92)
+  nyxariShadowCourier: 'Schattenkurier',
+  korundDeepDriller: 'Tiefenbohrschiff',
+  lumenGuidingStar: 'Leitstern',
+  sylphJumpCorvette: 'Sprungkorvette',
+  chitariNestShip: 'Nestschiff',
 } satisfies Record<ShipTypeId, string>;
 
 /** `effect` bekommt die Wirkung pro Stufe (Prozent bereits formatiert bzw. Anzahl) */
@@ -150,6 +156,7 @@ export const research = {
   carrierDocks: { name: 'Orbitale Trägerdocks', effect: (v: N) => `+${v} gesamte Schiffskapazität pro Stufe` },
   invasionDoctrine: { name: 'Invasionsdoktrin', effect: (v: N) => `+${v} der Quadranten des Ziels bei Eroberung pro Stufe` },
   nexiumSynthesis: { name: 'Nexium-Synthese', effect: (v: N) => `Schaltet die Raffinerie frei; +${v} Nexium-Ertrag pro Stufe` },
+  specialProjects: { name: 'Sonderprojekte', effect: () => 'Schaltet das Spezialschiff deiner Rasse frei' },
 } satisfies Record<ResearchId, { name: string; effect: (v: N) => string }>;
 
 export const raceGuide = {
@@ -170,6 +177,24 @@ export const raceGuide = {
   plannedItem: (text: string) => `${text} (geplant)`,
   /** Boni der Vorlage, für die es noch keine Mechanik gibt (Phase 32); seit Phase 89 keine mehr (Lumen bekommt Nexium) */
   plannedBonuses: {} satisfies Partial<Record<RaceId, readonly string[]>>,
+  /** Spezialschiffe (Phase 92) */
+  specialShip: 'Spezialschiff',
+  nexium: 'Nexium',
+  abilities: {
+    bunkerBypass: (pct: string) => `Diebstahl mit ihm umgeht ${pct} der Ressourcenbunker (alle Rohstoffe)`,
+    homeProduction: (ti: N, nx: N) => `Fördert im Heimatsektor je Tick ${ti} Titanium und ${nx} Nexium`,
+    fleetCommand: (pct: string, per: N) => `${pct} Angriff und Verteidigung der Flotte, in der er fliegt (daheim für die Verteidigung); je angefangene ${per} Schiffe wirkt höchstens 1 Leitstern`,
+    jumpDrive: (pct: string, per: N) => `Flugzeit der Flotte ${pct}, wenn mindestens 1 Korvette je angefangene ${per} Schiffe mitfliegt`,
+    nest: (ticks: N, count: N, ship: string) => `Alle ${ticks} Ticks ${count} ${ship} je Nestschiff im Heimatsektor, bis zur freien Kapazität`,
+  },
+  /** Spezialschiffe der Rassen, die erst in Teil 3 kommen */
+  plannedSpecial: {
+    terran: 'Bergungsträger: holt nach dem Kampf einen Teil der zerstörten eigenen Kampfschiffe zurück',
+    drakonid: 'Hortplünderer: ein gewonnener Angriff raubt einen Teil der ungeschützten Vorräte',
+    collective: 'Assimilator: nach gewonnenem Kampf werden zerstörte Gegnerschiffe zu eigenen Sprengdrohnen',
+    pyrarch: 'Glutbomber: ein gewonnener Angriff zerstört zusätzlich Einrichtungen',
+    umbrite: 'Abfangnetz: fängt feindliche Spionagemissionen vor der Ausführung ab',
+  } satisfies Partial<Record<RaceId, string>>,
 };
 
 export const modifiers = {
@@ -211,6 +236,9 @@ export const reasons = {
   INSUFFICIENT_TITANIUM: 'Nicht genug Titanium',
   INSUFFICIENT_NEXIUM: 'Nicht genug Nexium',
   BUILDING_LOCKED: 'Diese Einrichtung braucht zuerst eine Forschung',
+  SHIP_LOCKED: 'Dieses Spezialschiff braucht zuerst die Forschung Sonderprojekte',
+  SPECIAL_SHIP_LIMIT: 'Mehr Spezialschiffe erlaubt deine Quadrantenzahl nicht (1 je 50 Quadranten)',
+  RESEARCH_NOT_FOR_RACE: 'Für deine Rasse gibt es das Spezialschiff noch nicht',
   UNKNOWN_TRADE_GOOD: 'Unbekannte Ware',
   INVALID_FLAG: 'Ungültiger Schalter',
   NO_FREE_QUADRANTS: 'Nicht genug freie Quadranten',

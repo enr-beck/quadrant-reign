@@ -53,7 +53,8 @@ export type ResearchId =
   | 'salvageTeams'
   | 'carrierDocks'
   | 'invasionDoctrine'
-  | 'nexiumSynthesis';
+  | 'nexiumSynthesis'
+  | 'specialProjects';
 
 /** Ebene im Forschungsbaum; höhere Ebenen sind teurer, dauern länger und haben Voraussetzungen. */
 export type ResearchTier = 1 | 2 | 3;
@@ -126,11 +127,32 @@ export type ShipTypeId =
   | 'umbriteNightReaver'
   | 'umbriteDarkThrone'
   | 'umbriteListener'
-  | 'umbriteMirage';
+  | 'umbriteMirage'
+  // Spezialschiffe (Phase 92; Schiffe der übrigen Rassen folgen in Teil 3)
+  | 'nyxariShadowCourier'
+  | 'korundDeepDriller'
+  | 'lumenGuidingStar'
+  | 'sylphJumpCorvette'
+  | 'chitariNestShip';
 
 export type EmpireId = string;
 
 export type ShipKind = 'combat' | 'spy';
+
+/**
+ * Fähigkeit eines Spezialschiffs (Phase 92). Die Werte stehen in constants.ts; jede Art hat ihre eigene Regel:
+ * - bunkerBypass: Diebstahl mit mindestens einem solchen Schiff umgeht den Anteil `share` der Ressourcenbunker
+ * - homeProduction: jedes Schiff im Heimatsektor fördert je Tick `titanium` und `nexium` (ohne Boni)
+ * - fleetCommand: je Schiff +`bonus` auf Angriff und Verteidigung seiner Schiffsgruppe; höchstens 1 je `perShips` Schiffe zählt
+ * - jumpDrive: Flugzeit × `travelFactor`, wenn mindestens 1 solches Schiff je `perShips` Schiffe mitfliegt
+ * - nest: alle `intervalTicks` Ticks je Schiff im Heimatsektor `count` Schiffe vom Typ `ship` (bis zur freien Kapazität)
+ */
+export type ShipAbility =
+  | { kind: 'bunkerBypass'; share: number }
+  | { kind: 'homeProduction'; titanium: number; nexium: number }
+  | { kind: 'fleetCommand'; bonus: number; perShips: number }
+  | { kind: 'jumpDrive'; travelFactor: number; perShips: number }
+  | { kind: 'nest'; ship: ShipTypeId; count: number; intervalTicks: number };
 
 // ---------------------------------------------------------------------------
 // Definitionen (statische Spieldaten in constants.ts)
@@ -218,7 +240,13 @@ export interface ShipDef {
   spyDefense: number;
   costCredits: number;
   costTitanium: number;
+  /** Nexium-Kosten (Phase 92; nur Spezialschiffe) */
+  costNexium: number;
   buildTicks: number;
+  /** Belegte Schiffskapazität je Schiff (Spezialschiffe mehr als 1) */
+  capacity: number;
+  /** Fähigkeit; nur Spezialschiffe haben eine */
+  ability?: ShipAbility;
 }
 
 export interface ResearchRequirement {
@@ -583,7 +611,7 @@ export interface MarketView {
 }
 
 export interface GameState {
-  version: 24;
+  version: 25;
   tick: number;
   rng: RngState;
   empires: Record<EmpireId, Empire>;
@@ -780,7 +808,7 @@ export interface PowerBreakdown {
   /** Zufallsfaktor des Kampfs (1 = neutral) */
   luck: number;
   /** Einzelne Boni als Anteil; nur für die eigene Seite */
-  parts?: { research: number; scouts: number };
+  parts?: { research: number; scouts: number; /** Leitsterne (Phase 92); fehlt in älteren Berichten */ command?: number };
   /** Anteil der eigenen Kampfschiffe, der verloren ging (vor Untergrundhangars); nur für die eigene Seite */
   lossRate?: number;
 }
@@ -836,6 +864,8 @@ export interface SpyReport {
   intel?: SpyIntel;
   /** nur bei erfolgreichem Raub */
   stolen?: Resources;
+  /** Phase 92: Anteil der Bunker, den Schattenkuriere beim Diebstahl umgangen haben */
+  bunkerBypass?: number;
   /** nur bei erfolgreicher Sabotage */
   destroyed?: ShipCounts;
   /** Tick, an dem die überlebenden Spione wieder daheim sind (Phase 49; fehlt, wenn keiner überlebt hat, und in älteren Berichten) */

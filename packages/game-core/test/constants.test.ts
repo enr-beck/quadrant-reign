@@ -15,7 +15,9 @@ describe('constants', () => {
   it('zehn Rassen; jede hat genau 4 Kampfschiffe und 1–2 Spionageschiffe', () => {
     expect(RACE_IDS).toHaveLength(10);
     for (const race of RACE_IDS) {
-      const ships = SHIP_TYPE_IDS.map((id) => SHIPS[id]).filter((s) => s.race === race);
+      // Spezialschiffe (Phase 92) zählen extra: höchstens eines je Rasse
+      expect(SHIP_TYPE_IDS.filter((id) => SHIPS[id].race === race && SHIPS[id].ability).length).toBeLessThanOrEqual(1);
+      const ships = SHIP_TYPE_IDS.map((id) => SHIPS[id]).filter((s) => s.race === race && !s.ability);
       expect(ships.filter((s) => s.kind === 'combat')).toHaveLength(4);
       expect(ships.filter((s) => s.kind === 'spy').length).toBeGreaterThanOrEqual(1);
       expect(ships.filter((s) => s.kind === 'spy').length).toBeLessThanOrEqual(2);

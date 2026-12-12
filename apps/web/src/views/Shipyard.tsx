@@ -3,6 +3,11 @@ import {
   getShipBuildTicks,
   getShipStatsBreakdown,
   countShips,
+  countSpecialShips,
+  getSpecialShipLimit,
+  getSpecialShipType,
+  isSpecialShip,
+  SPECIAL_SHIP_QUADRANTS_PER_SHIP,
   getDecayCount,
   getShipCapacity,
   getShipBroodRate,
@@ -27,7 +32,7 @@ import { QueuePanel } from '../components/QueuePanel';
 import { ActionButton, ConfirmAction, CountInput, Cost, InfoButton, Meter, Panel, ValueTip } from '../components/ui';
 import { Icon } from '../components/Icon';
 import type { GameApi } from '../game/useGame';
-import { reasonText } from '../game/text';
+import { abilityText, reasonText } from '../game/text';
 import type { I18n } from '../i18n/i18n';
 import { useI18n } from '../i18n/I18nContext';
 
@@ -68,8 +73,10 @@ export function Shipyard({ game }: { game: GameApi }) {
     </span>
   );
 
-  const table = (kind: ShipKind) => {
-    const ships = SHIP_TYPE_IDS.filter((id) => SHIPS[id].race === e.race && SHIPS[id].kind === kind);
+  // Spezialschiff der Rasse (Phase 92): eigenes Panel, nicht in den Tabellen der normalen Schiffe
+  const special = getSpecialShipType(e.race);
+  const table = (kind: ShipKind, only?: ShipTypeId) => {
+    const ships = only ? [only] : SHIP_TYPE_IDS.filter((id) => SHIPS[id].race === e.race && SHIPS[id].kind === kind && !isSpecialShip(id));
     const stats = STAT_COLUMNS[kind];
     return (
       <table className="data">
@@ -204,6 +211,23 @@ export function Shipyard({ game }: { game: GameApi }) {
       <Panel title={t.spyTitle} aside={capacityInfo}>
         {table('spy')}
         <p className="dim small">{t.note}</p>
+      </Panel>
+      <Panel title={t.specialTitle} aside={capacityInfo}>
+        {special ? (
+          <div data-testid="special-ship">
+            {table(SHIPS[special].kind, special)}
+            <p className="small">{abilityText(i18n, special)}</p>
+            <p className="dim small" data-testid="special-ship-limit">
+              {t.specialLimit(fmt(countSpecialShips(e)), fmt(getSpecialShipLimit(e)), fmt(SPECIAL_SHIP_QUADRANTS_PER_SHIP))}{' '}
+              {t.specialCapacity(fmt(SHIPS[special].capacity))}
+            </p>
+            {e.research.specialProjects < 1 && <p className="dim small" data-testid="special-ship-locked">{t.specialLocked}</p>}
+          </div>
+        ) : (
+          <p className="dim small" data-testid="special-ship-planned">
+            {t.specialPlanned(m.raceGuide.plannedSpecial[e.race as keyof typeof m.raceGuide.plannedSpecial] ?? '')}
+          </p>
+        )}
       </Panel>
     </div>
   );

@@ -24,6 +24,7 @@ import { getFreeQuadrants, getHangarShelter, getScoutStationBonus } from './modi
 import { getEmpireScore, getSiegeLossFactor, getSiegeStatus, getSizeProtectionFactor, recordLostDefense } from './protection';
 import { nextFloat, type RngState } from './rng';
 import { sumShips } from './ships';
+import { getCommandBonus } from './specialShips';
 import { destroySpyActions } from './spyActions';
 import { updateEmpire } from './state';
 import type { CombatBreakdown, CombatForceTier, FullCombatBreakdown, CombatProfile, CombatReport, Empire, EmpireId, GameState, PowerBreakdown, ShipCounts, ShipTypeId } from './types';
@@ -36,13 +37,16 @@ import type { CombatBreakdown, CombatForceTier, FullCombatBreakdown, CombatProfi
 export interface PowerBonusParts {
   research: number;
   scouts: number;
+  /** Leitsterne der Schiffsgruppe (Phase 92) */
+  command: number;
 }
 
 /** Boni auf den Angriff: Waffentechnologie, Späher-Stationen (Rassenstärke steckt seit Phase 75 in den Schiffswerten). */
-export function getAttackBonusParts(empire: CombatProfile): PowerBonusParts {
+export function getAttackBonusParts(empire: CombatProfile, ships: ShipCounts = {}): PowerBonusParts {
   return {
     research: RESEARCH.weaponTech.effectPerLevel * empire.research.weaponTech,
     scouts: getScoutStationBonus(empire),
+    command: getCommandBonus(ships),
   };
 }
 
@@ -51,14 +55,15 @@ export function getDefenseBonusParts(empire: CombatProfile): PowerBonusParts {
   return {
     research: RESEARCH.defenseBelt.effectPerLevel * empire.research.defenseBelt,
     scouts: getScoutStationBonus(empire),
+    command: getCommandBonus(empire.ships),
   };
 }
 
-const multiplierOf = (p: PowerBonusParts) => (1 + p.research) * (1 + p.scouts);
+const multiplierOf = (p: PowerBonusParts) => (1 + p.research) * (1 + p.scouts) * (1 + p.command);
 
 /** Multiplikator auf den Angriff: Waffentechnologie × Späher-Stationen. */
-export function getAttackMultiplier(empire: CombatProfile): number {
-  return multiplierOf(getAttackBonusParts(empire));
+export function getAttackMultiplier(empire: CombatProfile, ships: ShipCounts = {}): number {
+  return multiplierOf(getAttackBonusParts(empire, ships));
 }
 
 /** Multiplikator auf die Verteidigung: Verteidigungsgürtel × Späher-Stationen. */
@@ -78,7 +83,7 @@ function getRawShipDefense(empire: CombatProfile): number {
 
 /** Angriffskraft einer Schiffsauswahl des Imperiums (ohne Zufall). */
 export function getFleetAttackPower(empire: CombatProfile, ships: ShipCounts): number {
-  return getRawAttack(ships) * getAttackMultiplier(empire);
+  return getRawAttack(ships) * getAttackMultiplier(empire, ships);
 }
 
 /** Grundverteidigung je Quadrant: Grundwert + Planetare Bollwerke (Phase 58). */
@@ -415,7 +420,7 @@ export function resolveBattle(
   const variance = (roll: number) => 1 + (2 * roll - 1) * COMBAT_RANDOM_VARIANCE;
   const attackPower = getFleetAttackPower(attacker, fleetShips) * variance(rollA);
   const defensePower = getDefensePower(defender) * variance(rollD);
-  const attackParts = getAttackBonusParts(attacker);
+  const attackParts = getAttackBonusParts(attacker, fleetShips);
   const defenseParts = getDefenseBonusParts(defender);
   // Angriffs-Status vor dem Kampf: Im gelben und roten Status verliert der Verteidiger weniger (Phase 38).
   const siege = getSiegeStatus(state, defender);

@@ -17,7 +17,8 @@ describe('Aufschlüsselung der Schiffswerte (Phase 57)', () => {
   it('stimmt für jede Rasse und jedes eigene Schiff mit den Regelfunktionen überein', () => {
     for (const race of RACE_IDS) {
       const e = researched(race);
-      for (const id of SHIP_TYPE_IDS.filter((s) => SHIPS[s].race === race)) {
+      // Spezialschiffe ohne Leitstern-Bonus des einzelnen Schiffs (eigener Test in specialShips.test.ts)
+      for (const id of SHIP_TYPE_IDS.filter((s) => SHIPS[s].race === race && !SHIPS[s].ability)) {
         const b = getShipStatsBreakdown(e, id);
         expect(b.attack.value).toBeCloseTo(getFleetAttackPower(e, { [id]: 1 }), 9);
         // Verteidigung eines Schiffs = Verteidigungskraft mit diesem Schiff minus ohne (Grundverteidigung fällt weg)

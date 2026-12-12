@@ -101,7 +101,8 @@ describe('Spionage – Formeln', () => {
   });
 
   it('auf Missionen gehen alle Spionageschiffe mit Spionageangriff', () => {
-    expect(getSpyAgentTypes('nyxari')).toEqual(['nyxariWhisperScout', 'nyxariVeilKeeper']);
+    // Phase 92: auch der Schattenkurier geht auf Missionen
+    expect(getSpyAgentTypes('nyxari')).toEqual(['nyxariWhisperScout', 'nyxariVeilKeeper', 'nyxariShadowCourier']);
     expect(getSpyAgentTypes('terran')).toEqual(['terranNightjar', 'terranSignalWarden']);
     expect(getSpyAgentTypes('sylph')).toEqual(['sylphWhisperwing']); // Ruhewächter: kein Spionageangriff
     for (const race of RACE_IDS) {

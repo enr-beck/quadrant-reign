@@ -444,6 +444,21 @@ export function broodSession(full = false) {
   return { session: { ...s, state } };
 }
 
+/** Phase 92: Lumen-Imperium mit 120 Quadranten (2 Spezialschiffe erlaubt), reichlich Rohstoffen und optional Sonderprojekte. */
+export function specialShipSession(researched = true) {
+  const s = createSession({ playerName: 'E2E-Imperium', race: 'lumen', opponents: 3, seed: 7 });
+  const state = updateEmpire(s.state, s.playerId, (e) => ({
+    ...e,
+    quadrants: 120,
+    ships: {},
+    shipQueue: [],
+    fleets: [],
+    resources: { credits: 100_000, titanium: 100_000, nexium: 5_000 },
+    research: { ...e.research, specialProjects: researched ? 1 : 0 },
+  }));
+  return { session: { ...s, state } };
+}
+
 export function overCapacitySession() {
   const s = createSession({ playerName: 'E2E-Imperium', race: 'terran', opponents: 3, seed: 7 });
   const state = updateEmpire(s.state, s.playerId, (e) => {

@@ -3,8 +3,8 @@
  * docs/gameplay*.md aus game-core und den Sprachdateien. `npm run docs` schreibt ihn neu, ein Unit-Test
  * prüft, dass die Dateien aktuell sind.
  */
-import { RACE_IDS } from '@quadrant-reign/game-core';
-import { plannedRaceBonuses, raceBonusLines, raceShipTable } from '../src/game/text';
+import { getSpecialShipType, RACE_IDS } from '@quadrant-reign/game-core';
+import { abilityText, plannedRaceBonuses, raceBonusLines, raceShipTable } from '../src/game/text';
 import { createI18n, type Language } from '../src/i18n/i18n';
 
 export const RACES_START = '<!-- races:start -->';
@@ -20,6 +20,11 @@ const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
 export function renderRaceDocs(lang: Language): string {
   const i18n = createI18n(lang);
   const parts = RACE_IDS.map((race) => {
+    const special = getSpecialShipType(race);
+    const planned = i18n.m.raceGuide.plannedSpecial[race as keyof typeof i18n.m.raceGuide.plannedSpecial];
+    const specialLine = special
+      ? `**${i18n.m.raceGuide.specialShip}:** ${i18n.m.ships[special]}: ${abilityText(i18n, special)}`
+      : planned && `**${i18n.m.raceGuide.specialShip} (${i18n.m.raceGuide.planned}):** ${planned}`;
     const { columns, numeric, rows } = raceShipTable(i18n, race);
     const cls = (i: number) => (numeric[i] ? ' class="num"' : '');
     const head = columns.map((c, i) => `<th${cls(i)}>${escapeHtml(c)}</th>`).join('');
@@ -39,6 +44,7 @@ export function renderRaceDocs(lang: Language): string {
       ...(plannedRaceBonuses(i18n, race).length > 0
         ? [`**${i18n.m.raceGuide.planned}:** ${plannedRaceBonuses(i18n, race).join(', ')}`, '']
         : []),
+      ...(specialLine ? [specialLine, ''] : []),
       '<table class="data race-ships">',
       `<thead><tr>${head}</tr></thead>`,
       '<tbody>',

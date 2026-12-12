@@ -28,6 +28,7 @@ import { applyCancelOrder, applyPlaceOrder, applySystemTrade, checkCancelOrder, 
 import { addToQueue, checkQueueAdd, checkQueueMove, checkQueueRemove, moveInQueue, removeFromQueue } from './queues';
 import { checkCanAbandonResearch, checkCanResearch, getResearchCost, getResearchDuration, getResearchNexiumCost } from './research';
 import { normalizeShips, subtractShips } from './ships';
+import { countSpecialShips, getSpecialShipLimit, isSpecialShip } from './specialShips';
 import { updateEmpire } from './state';
 import type { Empire, EmpireId, GameState, PlayerAction, PlayerView, Resources, ShipCounts, ValidationResult } from './types';
 
@@ -130,7 +131,12 @@ function validateInContext(ctx: RuleContext, action: PlayerAction): ValidationRe
       if (!hasOwn(SHIPS, action.shipType)) return fail(REASONS.UNKNOWN_SHIP_TYPE);
       if (SHIPS[action.shipType].race !== empire.race) return fail(REASONS.WRONG_RACE);
       if (!isPositiveInteger(action.count)) return fail(REASONS.INVALID_COUNT);
-      if (getUsedCapacity(empire) + action.count > getShipCapacity(empire)) {
+      // Spezialschiffe (Phase 92): erst mit Sonderprojekte, höchstens bis zur Grenze (vorhandene darüber bleiben)
+      if (isSpecialShip(action.shipType)) {
+        if (empire.research.specialProjects < 1) return fail(REASONS.SHIP_LOCKED);
+        if (countSpecialShips(empire) + action.count > getSpecialShipLimit(empire)) return fail(REASONS.SPECIAL_SHIP_LIMIT);
+      }
+      if (getUsedCapacity(empire) + action.count * SHIPS[action.shipType].capacity > getShipCapacity(empire)) {
         return fail(REASONS.INSUFFICIENT_CAPACITY);
       }
       return checkAffordable(empire, getShipCost(empire, action.shipType, action.count));
@@ -288,7 +294,7 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
     }
     case 'LAUNCH_ATTACK': {
       const ships = normalizeShips(action.ships);
-      const travelTicks = getFleetTravelTicks(state.empires[action.empireId]!);
+      const travelTicks = getFleetTravelTicks(state.empires[action.empireId]!, ships);
       const fleetId = state.nextFleetId;
       const next = updateEmpire({ ...state, nextFleetId: fleetId + 1 }, action.empireId, (e) => {
         return {

@@ -21,6 +21,7 @@ import type {
   ResearchStep,
   ResearchTier,
   ResearchTierDef,
+  ShipAbility,
   ShipDef,
   SiegeStatus,
   ShipTypeId,
@@ -28,7 +29,7 @@ import type {
   TradeGood,
 } from './types';
 
-export const STATE_VERSION = 24;
+export const STATE_VERSION = 25;
 
 /** Standard-Bauzeit in Ticks für jede Einrichtung, jedes Schiff und jeden Quadrantenkauf (Phase 31). */
 export const STANDARD_BUILD_TICKS = 20;
@@ -309,14 +310,56 @@ export const MIN_BUILD_TICKS = 1;
 // ---------------------------------------------------------------------------
 
 /** Schiffswerte; ohne Angabe gilt die Standard-Bauzeit. */
-type ShipStats = Omit<ShipDef, 'id' | 'race' | 'kind' | 'buildTicks'> & { buildTicks?: number };
+type ShipStats = Omit<ShipDef, 'id' | 'race' | 'kind' | 'buildTicks' | 'costNexium' | 'capacity' | 'ability'> & { buildTicks?: number };
 
 function combat(id: ShipTypeId, race: RaceId, stats: ShipStats): ShipDef {
-  return { id, race, kind: 'combat', buildTicks: STANDARD_BUILD_TICKS, ...stats };
+  return { id, race, kind: 'combat', buildTicks: STANDARD_BUILD_TICKS, costNexium: 0, capacity: 1, ...stats };
 }
 
 function spy(id: ShipTypeId, race: RaceId, stats: ShipStats): ShipDef {
-  return { id, race, kind: 'spy', buildTicks: STANDARD_BUILD_TICKS, ...stats };
+  return { id, race, kind: 'spy', buildTicks: STANDARD_BUILD_TICKS, costNexium: 0, capacity: 1, ...stats };
+}
+
+// Spezialschiffe (Phase 92, Konzept planning/concept-new-resource-special-ships.md, Teil 2): Startwerte vor der Simulation
+/** Kosten je Spezialschiff (≈ 34.000 Cr-Wert bei Titanium 4 Cr und Nexium 100 Cr). */
+export const SPECIAL_SHIP_COST_CREDITS = 2_000;
+export const SPECIAL_SHIP_COST_TITANIUM = 500;
+export const SPECIAL_SHIP_COST_NEXIUM = 300;
+export const SPECIAL_SHIP_BUILD_TICKS = 40;
+/** Belegte Schiffskapazität je Spezialschiff. */
+export const SPECIAL_SHIP_CAPACITY = 5;
+/** Grenze: höchstens 1 Spezialschiff je so viele Quadranten (Heimat, Flotten und Bauschleife zählen). */
+export const SPECIAL_SHIP_QUADRANTS_PER_SHIP = 50;
+/** … aber mindestens so viele, auch bei kleinen Imperien. */
+export const SPECIAL_SHIP_MIN_LIMIT = 1;
+/** Schattenkurier: Anteil der Ressourcenbunker, den ein Diebstahl mit ihm umgeht. */
+export const SHADOW_COURIER_BUNKER_BYPASS = 0.5;
+/** Tiefenbohrschiff: Förderung je Schiff im Heimatsektor und Tick (ohne Boni). */
+export const DEEP_DRILLER_TITANIUM_PER_TICK = 20;
+export const DEEP_DRILLER_NEXIUM_PER_TICK = 1;
+/** Leitstern: Bonus je zählendem Schiff auf Angriff und Verteidigung seiner Schiffsgruppe; 1 zählt je so viele Schiffe. */
+export const GUIDING_STAR_BONUS = 0.02;
+export const GUIDING_STAR_SHIPS_PER_STAR = 100;
+/** Sprungkorvette: Faktor auf die Flugzeit, wenn mindestens 1 Korvette je so viele Schiffe mitfliegt. */
+export const JUMP_CORVETTE_TRAVEL_FACTOR = 0.5;
+export const JUMP_CORVETTE_SHIPS_PER_CORVETTE = 250;
+/** Nestschiff: alle so viele Ticks je Nestschiff im Heimatsektor so viele Panzerlinge. */
+export const NEST_SHIP_INTERVAL_TICKS = 10;
+export const NEST_SHIP_BROOD = 1;
+
+function special(id: ShipTypeId, race: RaceId, kind: ShipDef['kind'], stats: Pick<ShipDef, 'attack' | 'defense' | 'spyAttack' | 'spyDefense'>, ability: ShipAbility): ShipDef {
+  return {
+    id,
+    race,
+    kind,
+    ...stats,
+    costCredits: SPECIAL_SHIP_COST_CREDITS,
+    costTitanium: SPECIAL_SHIP_COST_TITANIUM,
+    costNexium: SPECIAL_SHIP_COST_NEXIUM,
+    buildTicks: SPECIAL_SHIP_BUILD_TICKS,
+    capacity: SPECIAL_SHIP_CAPACITY,
+    ability,
+  };
 }
 
 const NO_SPY = { spyAttack: 0, spyDefense: 0 };
@@ -351,6 +394,7 @@ export const SHIPS: Readonly<Record<ShipTypeId, ShipDef>> = {
   nyxariStarArk: combat('nyxariStarArk', 'nyxari', { attack: 70, defense: 70, ...NO_SPY, costCredits: 3_360, costTitanium: 1_320 }),
   nyxariWhisperScout: spy('nyxariWhisperScout', 'nyxari', { ...NO_COMBAT, spyAttack: 40, spyDefense: 0, costCredits: 400, costTitanium: 200 }),
   nyxariVeilKeeper: spy('nyxariVeilKeeper', 'nyxari', { ...NO_COMBAT, spyAttack: 20, spyDefense: 20, costCredits: 1_000, costTitanium: 0 }),
+  nyxariShadowCourier: special('nyxariShadowCourier', 'nyxari', 'spy', { ...NO_COMBAT, spyAttack: 20, spyDefense: 0 }, { kind: 'bunkerBypass', share: SHADOW_COURIER_BUNKER_BYPASS }),
 
   // Tech-Kollektiv
   collectiveBlastDrone: combat('collectiveBlastDrone', 'collective', { attack: 30, defense: 0, ...NO_SPY, costCredits: 1_000, costTitanium: 30 }),
@@ -366,6 +410,7 @@ export const SHIPS: Readonly<Record<ShipTypeId, ShipDef>> = {
   korundCrystalCruiser: combat('korundCrystalCruiser', 'korund', { attack: 60, defense: 60, ...NO_SPY, costCredits: 0, costTitanium: 960 }),
   korundMountainFortress: combat('korundMountainFortress', 'korund', { attack: 120, defense: 100, ...NO_SPY, costCredits: 0, costTitanium: 2_560 }),
   korundTremorProbe: spy('korundTremorProbe', 'korund', { ...NO_COMBAT, spyAttack: 10, spyDefense: 30, costCredits: 0, costTitanium: 450 }),
+  korundDeepDriller: special('korundDeepDriller', 'korund', 'combat', { attack: 0, defense: 30, ...NO_SPY }, { kind: 'homeProduction', titanium: DEEP_DRILLER_TITANIUM_PER_TICK, nexium: DEEP_DRILLER_NEXIUM_PER_TICK }),
 
   // Lumen-Orden
   lumenLightSeeker: combat('lumenLightSeeker', 'lumen', { attack: 40, defense: 0, ...NO_SPY, costCredits: 900, costTitanium: 0 }),
@@ -373,6 +418,7 @@ export const SHIPS: Readonly<Record<ShipTypeId, ShipDef>> = {
   lumenRefractorCruiser: combat('lumenRefractorCruiser', 'lumen', { attack: 60, defense: 50, ...NO_SPY, costCredits: 0, costTitanium: 850 }),
   lumenLightCathedral: combat('lumenLightCathedral', 'lumen', { attack: 80, defense: 100, ...NO_SPY, costCredits: 3_876, costTitanium: 1_751 }),
   lumenGlimmerProbe: spy('lumenGlimmerProbe', 'lumen', { ...NO_COMBAT, spyAttack: 20, spyDefense: 20, costCredits: 1_200, costTitanium: 100 }),
+  lumenGuidingStar: special('lumenGuidingStar', 'lumen', 'combat', { attack: 20, defense: 20, ...NO_SPY }, { kind: 'fleetCommand', bonus: GUIDING_STAR_BONUS, perShips: GUIDING_STAR_SHIPS_PER_STAR }),
 
   // Sylphen
   sylphGustFighter: combat('sylphGustFighter', 'sylph', { attack: 30, defense: 0, ...NO_SPY, costCredits: 0, costTitanium: 120 }),
@@ -381,6 +427,7 @@ export const SHIPS: Readonly<Record<ShipTypeId, ShipDef>> = {
   sylphHurricaneDreadnought: combat('sylphHurricaneDreadnought', 'sylph', { attack: 90, defense: 90, ...NO_SPY, costCredits: 0, costTitanium: 2_465 }),
   sylphWhisperwing: spy('sylphWhisperwing', 'sylph', { ...NO_COMBAT, spyAttack: 30, spyDefense: 10, costCredits: 800, costTitanium: 150 }),
   sylphCalmWarden: spy('sylphCalmWarden', 'sylph', { ...NO_COMBAT, spyAttack: 0, spyDefense: 30, costCredits: 150, costTitanium: 300 }),
+  sylphJumpCorvette: special('sylphJumpCorvette', 'sylph', 'combat', { attack: 20, defense: 20, ...NO_SPY }, { kind: 'jumpDrive', travelFactor: JUMP_CORVETTE_TRAVEL_FACTOR, perShips: JUMP_CORVETTE_SHIPS_PER_CORVETTE }),
 
   // Chitari
   chitariCarapaceDrone: combat('chitariCarapaceDrone', 'chitari', { attack: 10, defense: 30, ...NO_SPY, costCredits: 100, costTitanium: 200 }),
@@ -389,6 +436,7 @@ export const SHIPS: Readonly<Record<ShipTypeId, ShipDef>> = {
   chitariHiveQueen: combat('chitariHiveQueen', 'chitari', { attack: 100, defense: 90, ...NO_SPY, costCredits: 4_920, costTitanium: 1_728 }),
   chitariFeeler: spy('chitariFeeler', 'chitari', { ...NO_COMBAT, spyAttack: 20, spyDefense: 0, costCredits: 300, costTitanium: 50 }),
   chitariNestGuard: spy('chitariNestGuard', 'chitari', { ...NO_COMBAT, spyAttack: 0, spyDefense: 20, costCredits: 200, costTitanium: 100 }),
+  chitariNestShip: special('chitariNestShip', 'chitari', 'combat', { attack: 0, defense: 30, ...NO_SPY }, { kind: 'nest', ship: 'chitariCarapaceDrone', count: NEST_SHIP_BROOD, intervalTicks: NEST_SHIP_INTERVAL_TICKS }),
 
   // Pyrarchen
   pyrarchHeatShield: combat('pyrarchHeatShield', 'pyrarch', { attack: 0, defense: 20, ...NO_SPY, costCredits: 300, costTitanium: 0 }),
@@ -478,6 +526,8 @@ export const RESEARCH: Readonly<Record<ResearchId, ResearchDef>> = {
   },
   // Phase 89 (Ebene 2): Stufe 1 schaltet die Raffinerie frei; jede Stufe +5 % Nexium-Ertrag (wie Tiefenbohrer bei Minen)
   nexiumSynthesis: { id: 'nexiumSynthesis', tier: 2, effectPerLevel: 0.05, maxLevel: 10, requires: [req('deepDrilling', 3)] },
+  // Phase 92: reine Freischaltung des Spezialschiffs der eigenen Rasse (eine Stufe, belegt einen Platz der Ebene 3)
+  specialProjects: { id: 'specialProjects', tier: 3, effectPerLevel: 0, maxLevel: 1, requires: [req('nexiumSynthesis', 2)] },
 };
 
 /**
@@ -971,7 +1021,7 @@ const BASE_AI_PROFILE: AiProfile = {
   marketMargin: 0.05,
 };
 
-export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
+const AI_PROFILES_WITHOUT_SPECIAL: Readonly<Record<RaceId, AiProfile>> = {
   terran: {
     ...BASE_AI_PROFILE,
     researchPlan: researchPlan(
@@ -1193,6 +1243,24 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = {
     attackChancePerTick: 0.15,
   },
 };
+
+/**
+ * Phase 92: Rassen mit Spezialschiff erforschen Sonderprojekte vor ihrem ersten Ebene-3-Schritt (samt Nexium-Synthese 2
+ * als Voraussetzung, damit sie Raffinerien bauen und Nexium für die Schiffe haben).
+ */
+function withSpecialProjects(steps: readonly ResearchStep[], race: RaceId): ResearchStep[] {
+  if (!SHIP_TYPE_IDS.some((id) => SHIPS[id].race === race && SHIPS[id].ability)) return [...steps];
+  const first = steps.findIndex(([r]) => RESEARCH[r].tier === 3);
+  const at = first < 0 ? steps.length : first;
+  return withPrerequisites([...steps.slice(0, at), ['specialProjects', 1], ...steps.slice(at)]);
+}
+
+export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = Object.fromEntries(
+  RACE_IDS.map((race) => {
+    const profile = AI_PROFILES_WITHOUT_SPECIAL[race];
+    return [race, { ...profile, researchPlan: withSpecialProjects(profile.researchPlan, race) }];
+  }),
+) as unknown as Record<RaceId, AiProfile>;
 
 // ---------------------------------------------------------------------------
 // Multiplayer

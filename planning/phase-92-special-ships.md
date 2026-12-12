@@ -1,6 +1,6 @@
 # Phase 92: Spezialschiffe, Teil 1 (Rahmen und einfache Fähigkeiten)
 
-> Übersicht: [plan.md](plan.md) · Stand: 🚧 angelegt, Umsetzung noch nicht begonnen (Teil 2 von [concept-new-resource-special-ships.md](concept-new-resource-special-ships.md), Backlog A „Neuer Rohstoff und rassenspezifische Spezialschiffe“)
+> Übersicht: [plan.md](plan.md) · Stand: 🚧 umgesetzt, noch nicht veröffentlicht (Version 0.86.0) (Teil 2 von [concept-new-resource-special-ships.md](concept-new-resource-special-ships.md), Backlog A „Neuer Rohstoff und rassenspezifische Spezialschiffe“)
 
 ## Ausgangslage
 - Seit Phase 89 (0.85.0) gibt es Nexium: Raffinerie, Forschung Nexium-Synthese, Markt und System-Händler. Verwendet wird es bisher nur für Ebene-3-Forschungen ab Stufe 6; in der Simulation erforscht die KI Nexium-Synthese deshalb erst im Spätspiel.
@@ -34,33 +34,41 @@
 - **Kampfrolle** (User, 2026-12-12): Spezialschiffe kämpfen mit niedrigen eigenen Werten mit und können zerstört werden. Leitstern und Sprungkorvette fliegen in der Flotte, Tiefenbohrschiff und Nestschiff verteidigen zu Hause, der Schattenkurier ist ein Spionageschiff und trägt das Risiko der Spione.
 - **Über der Grenze** (User, 2026-12-12): Verliert ein Imperium Quadranten und liegt über der Grenze, bleiben vorhandene Spezialschiffe erhalten; neue können erst gebaut werden, wenn die Grenze es wieder erlaubt. Kein Verfall.
 - **Werte** (User, 2026-12-12): Startwerte aus dem Konzept (2.000 Cr + 500 Ti + 300 Nexium, 40 Ticks Bauzeit, 5 Kapazität), Feinschliff nur per `npm run simulate`, Ergebnis im Statuslog.
+- **Sonderprojekte** (Umsetzung): eine Stufe, reine Freischaltung (`maxLevel` 1, `effectPerLevel` 0). Für Rassen ohne Spezialschiff steht die Forschung im Baum, ist aber mit `RESEARCH_NOT_FOR_RACE` gesperrt.
+- **Werte der Schiffe** (Umsetzung): Schattenkurier Spionage 20/0; Tiefenbohrschiff und Nestschiff 0/30; Leitstern und Sprungkorvette 20/20. Punkte wie bei allen Schiffen aus Angriff + Verteidigung.
+- **Schattenkurier** (Umsetzung): fliegt als normales Spionageschiff in der Mission mit (`ships` der Spionageaktion); schon ein Kurier unter den Spionen bringt die 50 % beim Diebstahl, der Spionagebericht nennt den Anteil (`bunkerBypass`). Die KI schickt beim Diebstahl alle Kuriere von zu Hause mit.
+- **Leitstern** (Umsetzung): Bonus = min(Leitsterne, ⌈Schiffe/100⌉) × 2 % als eigener Teil `command` der Kampfkraft (Bericht: „Leitsterne +x %“), für Angriffsflotte und Heimatverteidigung.
+- **Sprungkorvette** (Umsetzung): Flugzeit ⌈Basis × 0,5⌉ (mindestens die Mindestflugzeit), wenn Korvetten ≥ ⌈Schiffe/250⌉; gilt für Hin- und Rückflug der Flotte bzw. der Überlebenden.
+- **Nestschiff** (Umsetzung): fester Takt `tick % 10 === 0`, kein Zähler; Spezialschiffe sind von der Schiffsbrut des Tech-Kollektivs ausgenommen. `STATE_VERSION` 25 nur wegen `research.specialProjects` (Migration 24 → 25).
 - **Version:** 0.86.0 (Minor, weil Spielstand, Protokoll und Server betroffen; 0.85.0 ist veröffentlicht). Protokollversion steigt (42); `STATE_VERSION` steigt nur, falls ein neues Pflichtfeld nötig ist (z. B. Zähler für das Nestschiff), sonst optionale Felder ohne Migration.
 
 ## Arbeitspakete
-- [ ] game-core Typen & Konstanten: `ShipDef` mit Nexium-Kosten und `ability`, `ShipKind`/Kennzeichen „Spezialschiff“, Forschung `specialProjects` (Ebene 3, braucht `nexiumSynthesis` 2), fünf Schiffe in `SHIPS`, `SPECIAL_SHIP_*` (Grenze je Quadranten, Kapazität), Fähigkeitswerte
-- [ ] game-core Bau: `BUILD_SHIPS`/Warteschlange prüft Forschung, Rassen-Sperre, Grenze (inkl. Schiffe im Bau) und Nexium; Kosten-/Max-Berechnung (`maxCount`, `calculator.ts`) mit Nexium
-- [ ] Fähigkeiten:
-  - [ ] Schattenkurier: Diebstahl mit Kurier umgeht 50 % des Bunkers (`espionage.ts`)
-  - [ ] Tiefenbohrschiff: Produktion zu Hause (`modifiers.ts`/`tick.ts`, Einnahmenübersicht `explain.ts`/`summary.ts`)
-  - [ ] Leitstern: Kampfkraft-Bonus der Flotte mit Obergrenze je 100 Schiffe (`combat.ts`)
-  - [ ] Sprungkorvette: halbe Flugzeit bei genug Korvetten (`getFleetTravelTicks`)
-  - [ ] Nestschiff: alle 10 Ticks Panzerlinge bis zur freien Kapazität (`tick.ts`, Seeded-PRNG nicht nötig)
-- [ ] Kampfbericht und Spielersicht: Wirkung der Fähigkeiten im Bericht (Leitstern-Bonus, Sprungkorvette in der Flottenansicht, Schattenkurier im Spionagebericht)
-- [ ] game-core KI: Nexium-Synthese und Sonderprojekte in der Forschungsplanung, Spezialschiff-Anteil, Mitschicken von Leitstern/Korvette, Kurier bei Diebstahl; `AI_PROFILES`
-- [ ] Unit-Tests: Freischaltung und Rassen-Sperre, Grenze (inkl. im Bau, über der Grenze nach Quadratverlust), Nexium-Kosten, jede Fähigkeit mit Grenzfällen, Kampf mit Verlust von Spezialschiffen, KI baut und nutzt sie, ggf. Migration
-- [ ] Server/Protokoll: `PROTOCOL_VERSION` 42, Server-Tests anpassen
-- [ ] Web: Werft mit Spezialschiff (Fähigkeit, Grenze, Nexium-Kosten, „geplant“ bei gesperrten Rassen), Forschung, Kampf- und Spionagebericht, Flottenansicht; Texte in `i18n/de/…`/`en/…`, Icons
-- [ ] Hilfe und `docs/gameplay*.md` (`npm run docs`, Schiffe geändert)
-- [ ] Balancing per `npm run simulate` (Kosten, Amortisation von Tiefenbohrschiff und Nestschiff, KI-Nutzung), Ergebnis im Statuslog
-- [ ] Browser-Test Desktop und Smartphone (`mobile.spec.ts`: Werft mit Spezialschiff, Bericht), Screenshots prüfen
-- [ ] Version 0.86.0, CHANGELOG, Neuigkeiten (`/release`)
+- [x] game-core Typen & Konstanten: `ShipDef` mit Nexium-Kosten und `ability`, `ShipKind`/Kennzeichen „Spezialschiff“, Forschung `specialProjects` (Ebene 3, braucht `nexiumSynthesis` 2), fünf Schiffe in `SHIPS`, `SPECIAL_SHIP_*` (Grenze je Quadranten, Kapazität), Fähigkeitswerte
+- [x] game-core Bau: `BUILD_SHIPS`/Warteschlange prüft Forschung, Rassen-Sperre, Grenze (inkl. Schiffe im Bau) und Nexium; Kosten-/Max-Berechnung (`maxCount`, `calculator.ts`) mit Nexium
+- [x] Fähigkeiten:
+  - [x] Schattenkurier: Diebstahl mit Kurier umgeht 50 % des Bunkers (`espionage.ts`)
+  - [x] Tiefenbohrschiff: Produktion zu Hause (`modifiers.ts`/`tick.ts`, Einnahmenübersicht `explain.ts`/`summary.ts`)
+  - [x] Leitstern: Kampfkraft-Bonus der Flotte mit Obergrenze je 100 Schiffe (`combat.ts`)
+  - [x] Sprungkorvette: halbe Flugzeit bei genug Korvetten (`getFleetTravelTicks`)
+  - [x] Nestschiff: alle 10 Ticks Panzerlinge bis zur freien Kapazität (`tick.ts`, Seeded-PRNG nicht nötig)
+- [x] Kampfbericht und Spielersicht: Wirkung der Fähigkeiten im Bericht (Leitstern-Bonus, Sprungkorvette in der Flottenansicht, Schattenkurier im Spionagebericht)
+- [x] game-core KI: Nexium-Synthese und Sonderprojekte in der Forschungsplanung, Spezialschiff-Anteil, Mitschicken von Leitstern/Korvette, Kurier bei Diebstahl; `AI_PROFILES`
+- [x] Unit-Tests: Freischaltung und Rassen-Sperre, Grenze (inkl. im Bau, über der Grenze nach Quadratverlust), Nexium-Kosten, jede Fähigkeit mit Grenzfällen, Kampf mit Verlust von Spezialschiffen, KI baut und nutzt sie, ggf. Migration
+- [x] Server/Protokoll: `PROTOCOL_VERSION` 42, Server-Tests anpassen
+- [x] Web: Werft mit Spezialschiff (Fähigkeit, Grenze, Nexium-Kosten, „geplant“ bei gesperrten Rassen), Forschung, Kampf- und Spionagebericht, Flottenansicht; Texte in `i18n/de/…`/`en/…`, Icons
+- [x] Hilfe und `docs/gameplay*.md` (`npm run docs`, Schiffe geändert)
+- [x] Balancing per `npm run simulate` (Kosten, Amortisation von Tiefenbohrschiff und Nestschiff, KI-Nutzung), Ergebnis im Statuslog
+- [x] Browser-Test Desktop und Smartphone (`mobile.spec.ts`: Werft mit Spezialschiff, Bericht), Screenshots prüfen
+- [x] Version 0.86.0, CHANGELOG, Neuigkeiten (`/release`)
 
 ## Statuslog
 - 2026-12-12: Phase angelegt. Entscheidungen zu Rassen ohne Schiff, Kampfrolle, Grenze und Werten mit dem User geklärt.
+- 2026-12-12: Umsetzung. game-core: Typen, Konstanten, `specialShips.ts`, Bau-Validierung (`SHIP_LOCKED`, `SPECIAL_SHIP_LIMIT`), Fähigkeiten in Kampf, Spionage, Produktion, Flugzeit und Tick, KI (`withSpecialProjects`, `aiBuildSpecialShips`), Migration 24 → 25, `PROTOCOL_VERSION` 42. Web: Werft-Panel „Spezialschiff“ (Fähigkeit, Grenze, Sperre, „geplant“), Nexium-Spalte und Spezialschiff-Zeile im Rassenführer, Leitsterne im Kampfkraft-Bericht, Bunker-Umgehung und Nexium-Beute im Spionagebericht, Hilfethema „Spezialschiffe“, `npm run docs`.
+- 2026-12-12: Checks: `npm run typecheck` grün; Vitest game-core 855/855 (davon 18 in `specialShips.test.ts`), web 310/310, server 232/232; Web-Build ok; Playwright chromium (2 neue Werft-Tests, Forschungsbaum jetzt 24 Linien, 31 Werft-/Forschungs-/Spionage-/Kampftests) und mobile/iphone (Spezialschiff, 4 Breiten) grün.
+- 2026-12-12: `npm run simulate`: Sonderprojekte erforscht im Simulationszeitraum nur die Lumen-KI (alle Seeds, aktive Lumen ebenso) und selten Nyxari (0,1); messbarer Einfluss auf Quadranten und Punkte nicht erkennbar. Konzeptwerte bleiben.
 
 ## Offene Punkte
-- Sonderprojekte: nur eine Stufe (reine Freischaltung) oder mehrere Stufen mit Wirkung? Vorschlag: eine Stufe; bei der Umsetzung festlegen.
-- Konkrete Kampf- und Spionagewerte der fünf Schiffe („niedrig“) und ihre Punkte in der Rangliste.
-- Schattenkurier: Wie wird er mitgeschickt (eigenes Feld in der Diebstahl-Mission oder als Teil der Spionageflotte) und wie viele Kuriere braucht ein Diebstahl?
-- Nestschiff: Zähler je Imperium oder fester Takt über die Tick-Nummer (alle 10 Ticks) – entscheidet, ob eine Migration nötig ist.
-- KI: Heute erreicht sie Nexium erst im Spätspiel; für Spezialschiffe muss sie Nexium-Synthese früher erforschen (Wirkung auf das übrige Balancing per Simulation prüfen).
+- Die KI erreicht Ebene 3 meist erst spät; ob Spezialschiffe im Live-Spiel zu stark oder zu schwach sind, zeigt erst eine längere Runde (Feedback abwarten).
+- Einnahmenübersicht im Detail (Tooltip der Produktion) nennt die Förderung des Tiefenbohrschiffs nicht eigens; die Statusleiste zählt sie mit.
+- Entlassen-Rückfrage und Kosten-Tooltip in der Werft nennen kein Nexium (nur Credits/Titanium); die Erstattung enthält es.
+- Teil 3: Spezialschiffe der übrigen fünf Rassen, danach fällt die Rassen-Sperre der Forschung.

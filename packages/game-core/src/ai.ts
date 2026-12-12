@@ -87,6 +87,7 @@ import { REASONS } from './reasons';
 import { getResearchCost, getResearchDuration, getResearchNexiumCost, isResearchAvailable } from './research';
 import { nextFloat } from './rng';
 import { sumShips } from './ships';
+import { countSpecialShips, getSpecialShipLimit, getSpecialShipType, isSpecialShip } from './specialShips';
 import { getSortedEmpireIds, updateEmpire } from './state';
 import type {
   AiProfile,
@@ -182,7 +183,7 @@ function affordableCount<A extends CountedAction>(
 
 /** Kampfschiffe der eigenen Rasse mit dem Wert stat > 0, vom stärksten zum schwächsten. */
 function combatShipsByStrength(empire: Empire, stat: 'attack' | 'defense'): ShipTypeId[] {
-  return SHIP_TYPE_IDS.filter((id) => SHIPS[id].race === empire.race && SHIPS[id].kind === 'combat' && SHIPS[id][stat] > 0).sort(
+  return SHIP_TYPE_IDS.filter((id) => SHIPS[id].race === empire.race && SHIPS[id].kind === 'combat' && SHIPS[id][stat] > 0 && !isSpecialShip(id)).sort(
     (a, b) => SHIPS[b][stat] - SHIPS[a][stat],
   );
 }
@@ -649,7 +650,25 @@ export function aiTrade(state: GameState, id: EmpireId, profile: AiProfile): Gam
  */
 export function aiNexiumTarget(empire: Empire, profile: AiProfile, titaniumPrice: number): number {
   const next = empire.activeResearch ? null : chooseResearch(empire, profile, titaniumPrice);
-  return Math.max(empire.quadrants * AI_NEXIUM_TARGET_PER_QUADRANT, next ? getResearchNexiumCost(empire, next) : 0);
+  return Math.max(empire.quadrants * AI_NEXIUM_TARGET_PER_QUADRANT, next ? getResearchNexiumCost(empire, next) : 0, specialShipNexiumNeed(empire));
+}
+
+/** Nexium für das nächste Spezialschiff, solange die KI noch eines bauen darf (Phase 92); sonst 0. */
+function specialShipNexiumNeed(empire: Empire): number {
+  const type = getSpecialShipType(empire.race);
+  if (!type || empire.research.specialProjects < 1 || countSpecialShips(empire) >= getSpecialShipLimit(empire)) return 0;
+  return getShipCost(empire, type, 1).nexium;
+}
+
+/**
+ * Spezialschiffe der KI (Phase 92): eines je Zug, solange die Grenze es erlaubt und Ressourcen samt Nexium sowie
+ * Kapazität reichen (validateAction prüft alles). Vor den übrigen Schiffen, damit die Kapazität nicht schon belegt ist.
+ */
+export function aiBuildSpecialShips(state: GameState, id: EmpireId): GameState {
+  const e = empireOf(state, id);
+  const type = getSpecialShipType(e.race);
+  if (!type || e.research.specialProjects < 1 || countSpecialShips(e) >= getSpecialShipLimit(e)) return state;
+  return tryApply(state, { type: 'BUILD_SHIPS', empireId: id, shipType: type, count: 1 });
 }
 
 /**
@@ -857,7 +876,7 @@ export function aiSwapShips(state: GameState, id: EmpireId, profile: AiProfile):
   if (!best) return state;
   const bestPower = shipPower(e, best, stat);
   const weak = SHIP_TYPE_IDS.filter(
-    (t) => (e.ships[t] ?? 0) > 0 && SHIPS[t].kind === 'combat' && shipPower(e, t, stat) * AI_SWAP_MIN_GAIN <= bestPower,
+    (t) => (e.ships[t] ?? 0) > 0 && SHIPS[t].kind === 'combat' && !isSpecialShip(t) && shipPower(e, t, stat) * AI_SWAP_MIN_GAIN <= bestPower,
   ).sort((a, b) => shipPower(e, a, stat) - shipPower(e, b, stat) || shipPower(e, a, other) - shipPower(e, b, other))[0];
   if (!weak) return state;
 
@@ -988,11 +1007,14 @@ export function aiSpy(state: GameState, id: EmpireId, profile: AiProfile): GameS
   const spyType = getSpyShipType(e.race);
   const available = e.ships[spyType] ?? 0;
   if (available === 0) return s;
-  const spies = { [spyType]: Math.max(1, floorSafe(available * AI_SPY_SHARE_PER_MISSION)) };
+  const spies: ShipCounts = { [spyType]: Math.max(1, floorSafe(available * AI_SPY_SHARE_PER_MISSION)) };
 
   [r, s] = roll(s);
   const mission: SpyMission =
     r < AI_SPY_MISSION_THRESHOLDS.recon ? 'recon' : r < AI_SPY_MISSION_THRESHOLDS.theft ? 'theft' : 'sabotage';
+  // Schattenkuriere (Phase 92) fliegen bei jedem Raub mit
+  const courier = getSpecialShipType(e.race);
+  if (courier && SHIPS[courier].ability?.kind === 'bunkerBypass' && (e.ships[courier] ?? 0) > 0) spies[courier] = e.ships[courier];
   // Ohne passendes Ziel für Raub oder Sabotage sammelt die KI Berichte (Phase 63)
   let targetId = chooseSpyTarget(s, id, profile, mission);
   let sentMission = mission;
@@ -1011,6 +1033,12 @@ export function chooseAttackFleet(empire: Empire): ShipCounts {
     const n = empire.ships[id] ?? 0;
     // Reine Verteidiger (Angriff 0) bleiben daheim
     if (n === 0 || SHIPS[id].kind !== 'combat' || SHIPS[id].attack === 0) continue;
+    // Leitsterne und Sprungkorvetten (Phase 92) fliegen alle mit, ihre Wirkung hängt an der Flotte
+    const kind = SHIPS[id].ability?.kind;
+    if (kind === 'fleetCommand' || kind === 'jumpDrive') {
+      fleet[id] = n;
+      continue;
+    }
     const send = floorSafe(n * AI_ATTACK_FLEET_SHARE);
     if (send > 0) fleet[id] = send;
   }
@@ -1068,6 +1096,7 @@ export function runAiTurn(state: GameState, id: EmpireId): GameState {
   s = aiBuild(s, id, profile);
   s = aiTrade(s, id, profile);
   s = aiTradeNexium(s, id, profile);
+  s = aiBuildSpecialShips(s, id);
   s = aiBuildShips(s, id, profile);
   s = aiSwapShips(s, id, profile);
   s = aiAnnex(s, id, profile);

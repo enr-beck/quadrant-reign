@@ -15,6 +15,7 @@ import {
   RESEARCH_TIERS,
 } from './constants';
 import { ceilSafe } from './math';
+import { getSpecialShipType } from './specialShips';
 import { fail, OK, REASONS } from './reasons';
 import type { Empire, ResearchId, ResearchRequirement, ResearchTier, ValidationResult } from './types';
 
@@ -100,13 +101,25 @@ export function checkCanAbandonResearch(empire: Empire, id: ResearchId): Validat
 
 /** Freigeschaltet, noch nicht auf Höchststufe und ein Platz frei – unabhängig von Kosten und laufender Forschung. */
 export function isResearchAvailable(empire: Empire, id: ResearchId): boolean {
-  return !isResearchMaxed(empire, id) && getMissingRequirements(empire, id).length === 0 && hasFreeResearchSlot(empire, id);
+  return (
+    isResearchForRace(empire, id) &&
+    !isResearchMaxed(empire, id) &&
+    getMissingRequirements(empire, id).length === 0 &&
+    hasFreeResearchSlot(empire, id)
+  );
+}
+
+/** Sonderprojekte gibt es nur für Rassen, deren Spezialschiff schon existiert (Phase 92); alle übrigen Forschungen für alle. */
+export function isResearchForRace(empire: Pick<Empire, 'race'>, id: ResearchId): boolean {
+  return id !== 'specialProjects' || getSpecialShipType(empire.race) !== undefined;
 }
 
 /** Regeln für START_RESEARCH (ohne Prüfung auf eine unbekannte ID). */
 export function checkCanResearch(empire: Empire, id: ResearchId): ValidationResult {
   if (empire.activeResearch) return fail(REASONS.RESEARCH_IN_PROGRESS);
   if (isResearchMaxed(empire, id)) return fail(REASONS.RESEARCH_MAX_LEVEL);
+  // Sonderprojekte nur für Rassen, deren Spezialschiff es schon gibt (Phase 92; die übrigen folgen in Teil 3)
+  if (!isResearchForRace(empire, id)) return fail(REASONS.RESEARCH_NOT_FOR_RACE);
   if (getMissingRequirements(empire, id).length > 0) return fail(REASONS.RESEARCH_LOCKED);
   if (!hasFreeResearchSlot(empire, id)) return fail(REASONS.RESEARCH_SLOTS_FULL);
   if (empire.resources.credits < getResearchCost(empire, id)) return fail(REASONS.INSUFFICIENT_CREDITS);

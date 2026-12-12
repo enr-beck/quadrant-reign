@@ -1,7 +1,7 @@
 import { expect, test } from './test';
 import type { Locator, Page } from '@playwright/test';
 import { NEWBIE_PROTECTION_TICKS } from '@quadrant-reign/game-core';
-import { basicReconSession, broodSession, intelHistorySession, fleetAndSpiesSession, fleetArrivingSession, fleetSession, hangarSession, loadSession, lostAttackSession, marketSession, missionSession, refinerySession, overCapacitySession, pioneerSession, reconSession, researchSlotsSession, researchTreeSession, repelledSpySession, spyPoolSession, siegeSession, tracedSpySession } from './fixtures';
+import { basicReconSession, broodSession, intelHistorySession, fleetAndSpiesSession, fleetArrivingSession, fleetSession, hangarSession, loadSession, lostAttackSession, marketSession, missionSession, refinerySession, overCapacitySession, pioneerSession, reconSession, researchSlotsSession, researchTreeSession, repelledSpySession, spyPoolSession, siegeSession, specialShipSession, tracedSpySession } from './fixtures';
 import { group, nav, nextTick, openMenu, openTab, resetStorage, startLocalGame, tab } from './nav';
 
 // Rein lokale Tests (eigene Seite, eigener localStorage, kein Server): parallel auf alle Worker verteilen.
@@ -500,8 +500,8 @@ test('Forschung als Baum: Linien zeigen erfüllte und offene Voraussetzungen, Au
 
   const tree = page.getByRole('group', { name: 'Forschungsbaum' });
   for (const tier of ['Ebene 1', 'Ebene 2', 'Ebene 3']) await expect(tree.getByRole('heading', { name: tier })).toBeVisible();
-  // 23 Voraussetzungen (seit Phase 89 mit Tiefenbohrer 3 → Nexium-Synthese): erfüllt sind Tiefenbohrer 2 (dreimal) und Wirtschaftsentwicklung 2 (Siedlungslogistik)
-  await expect(tree.locator('path.research-edge')).toHaveCount(23);
+  // 24 Voraussetzungen (Phase 89: Tiefenbohrer 3 → Nexium-Synthese, Phase 92: Nexium-Synthese 2 → Sonderprojekte): erfüllt sind Tiefenbohrer 2 (dreimal) und Wirtschaftsentwicklung 2 (Siedlungslogistik)
+  await expect(tree.locator('path.research-edge')).toHaveCount(24);
   await expect(tree.locator('path.research-edge.met')).toHaveCount(4);
   for (const edge of ['deepDrilling>modularShipyards', 'deepDrilling>extendedCapacity', 'deepDrilling>dockExtension', 'economicDevelopment>settlementLogistics']) {
     await expect(tree.locator(`path[data-edge="${edge}"]`)).toHaveClass(/met/);
@@ -2049,6 +2049,34 @@ test('Werft zeigt die Schiffsbrut des Tech-Kollektivs je Schiffstyp und ruht bei
   await loadSession(page, broodSession(true).session);
   await openTab(page, 'Werft & Flotte');
   await expect(page.getByTestId('ship-brood')).toContainText('Die Brut ruht');
+});
+
+test('Werft: Spezialschiff mit Fähigkeit, Freischaltung und Höchstzahl (Phase 92)', async ({ page }) => {
+  await loadSession(page, specialShipSession(false).session);
+  await openTab(page, 'Werft & Flotte');
+  const panel = page.getByTestId('special-ship');
+  await expect(panel.getByRole('row').filter({ hasText: 'Leitstern' })).toBeVisible();
+  await expect(panel).toContainText('Angriff und Verteidigung der Flotte');
+  await expect(page.getByTestId('special-ship-limit')).toContainText('0 von höchstens 2 Spezialschiffen');
+  await expect(page.getByTestId('special-ship-locked')).toBeVisible();
+  await expect(panel.getByRole('button', { name: 'Bauen' })).toBeDisabled();
+  // Nicht in der Tabelle der normalen Kampfschiffe
+  const combat = page.locator('.panel', { has: page.getByRole('heading', { name: 'Kampfschiffe', exact: true }) });
+  await expect(combat.getByRole('row').filter({ hasText: 'Leitstern' })).toHaveCount(0);
+
+  await loadSession(page, specialShipSession().session);
+  await openTab(page, 'Werft & Flotte');
+  await expect(page.getByTestId('special-ship-locked')).toHaveCount(0);
+  await page.getByTestId('special-ship').getByRole('button', { name: 'Bauen' }).click();
+  await expect(page.getByTestId('special-ship-limit')).toContainText('1 von höchstens 2 Spezialschiffen');
+  await page.screenshot({ path: 'e2e-screenshots/92-spezialschiff.png', fullPage: true });
+});
+
+test('Werft: Rasse ohne Spezialschiff sieht das geplante (Phase 92)', async ({ page }) => {
+  await loadSession(page, overCapacitySession().session);
+  await openTab(page, 'Werft & Flotte');
+  await expect(page.getByTestId('special-ship-planned')).toContainText('Geplant: Bergungsträger');
+  await expect(page.getByTestId('special-ship')).toHaveCount(0);
 });
 
 test('Werft zeigt ohne Schiffsbrut keine Brut-Spalte', async ({ page }) => {

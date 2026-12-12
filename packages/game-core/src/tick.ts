@@ -19,6 +19,7 @@ import {
   getUsedCapacity,
 } from './modifiers';
 import { floorSafe, tidyFraction } from './math';
+import { getNestBrood, isSpecialShip } from './specialShips';
 import { isQueueWaitingReason, orderOf, QUEUE_KINDS, queuedOrderAction } from './queues';
 import { addShips, countShips } from './ships';
 import { getSortedEmpireIds, updateEmpire } from './state';
@@ -115,8 +116,10 @@ function advanceEmpire(empire: Empire, tick: number): { empire: Empire; events: 
 
   // 6. Schiffsbrut (Phase 84), mit dem Stand nach den Fertigstellungen dieses Ticks; ohne Ereignis (sonst jeden Tick eines)
   const brood = getShipBrood(advanced);
-  if (!brood) return { empire: advanced, events };
-  return { empire: { ...advanced, ships: addShips(advanced.ships, brood.bred), broodProgress: brood.progress }, events };
+  const bred = brood ? { ...advanced, ships: addShips(advanced.ships, brood.bred), broodProgress: brood.progress } : advanced;
+  // 7. Nestschiffe (Phase 92): jeden NEST_SHIP_INTERVAL_TICKS-ten Tick Panzerlinge bis zur freien Kapazität; ohne Ereignis
+  const nest = getNestBrood(bred, tick, getShipCapacity(bred) - getUsedCapacity(bred));
+  return { empire: countShips(nest) > 0 ? { ...bred, ships: addShips(bred.ships, nest) } : bred, events };
 }
 
 /**
@@ -132,9 +135,12 @@ export function getShipBroodRate(
   if (bonus <= 0 || !fallback) return null;
   const perTick = empire.quadrants * bonus;
   const owned = empire.fleets.reduce((sum, fleet) => addShips(sum, fleet.ships), empire.ships);
-  const ownedTotal = countShips(owned);
+  // ohne Spezialschiffe (Phase 92), damit sich die Anteile der übrigen Typen weiter zu 1 summieren
+  const ownedTotal = (Object.keys(SHIPS) as ShipTypeId[]).reduce((sum, id) => sum + (isSpecialShip(id) ? 0 : (owned[id] ?? 0)), 0);
   const byType: Partial<Record<ShipTypeId, number>> = {};
   for (const shipType of Object.keys(SHIPS) as ShipTypeId[]) {
+    // Spezialschiffe (Phase 92) brüten nicht nach
+    if (isSpecialShip(shipType)) continue;
     const share = ownedTotal > 0 ? (owned[shipType] ?? 0) / ownedTotal : shipType === fallback ? 1 : 0;
     if (share > 0) byType[shipType] = perTick * share;
   }
@@ -182,7 +188,7 @@ function advanceFleets(state: GameState, ownerId: EmpireId, pending: EventEntry[
     }
     if (fleet.phase === 'outbound' && areAllied(next, ownerId, fleet.targetId)) {
       // Inzwischen verbündet (Phase 91): kein Kampf und keine Mission, die Flotte kehrt um
-      const travelTicks = fleet.mission ? SPY_TRAVEL_TICKS : getFleetTravelTicks(state.empires[ownerId]!);
+      const travelTicks = fleet.mission ? SPY_TRAVEL_TICKS : getFleetTravelTicks(state.empires[ownerId]!, fleet.ships);
       remaining.push({ ...fleet, phase: 'returning', ticksLeft: travelTicks });
     } else if (fleet.phase === 'outbound' && fleet.mission) {
       const spy = resolveSpyMission(next, ownerId, fleet.targetId, fleet.mission, fleet.ships);
@@ -204,7 +210,7 @@ function advanceFleets(state: GameState, ownerId: EmpireId, pending: EventEntry[
       next = updateEmpire(next, ownerId, (e) => recordAiDefenseFloor(e, attackerReport, next.tick));
       const revengeUntil = cloaked ? undefined : next.empires[fleet.targetId]!.revengeUntilByTarget[ownerId];
       // Rückkehr der Überlebenden im Bericht des Angreifers (Phase 61), gezählt wie beim Spionagebericht
-      const travelTicks = getFleetTravelTicks(state.empires[ownerId]!);
+      const travelTicks = getFleetTravelTicks(state.empires[ownerId]!, battle.survivors);
       const hasSurvivors = countShips(battle.survivors) > 0;
       pending.push(
         {

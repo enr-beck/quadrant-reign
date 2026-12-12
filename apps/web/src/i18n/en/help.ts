@@ -71,6 +71,15 @@ export const help: Messages['help'] = {
         `Nexium has its own market with a starting price of ${v.nexiumMarketBase} credits; offers cover at least ${v.nexiumMinOrder} Nexium.`,
       ],
     },
+    specialShips: {
+      title: 'Special ships',
+      body: (v: HelpValues) => [
+        `Every race has its own special ship with a special ability; the shipyard and the race guide show which. Five races get theirs only with a later version; until then it is described there as planned.`,
+        `It is unlocked by the research Special Projects (tier 3, from Nexium Synthesis level ${v.specialRequiresLevel}). A special ship costs ${v.specialCredits} credits, ${v.specialTitanium} titanium and ${v.specialNexium} Nexium, takes ${v.specialTicks} ticks to build and uses ${v.specialCapacity} slots of ship capacity.`,
+        `You may have one special ship per full ${v.specialPerQuadrants} quadrants, at least one; ships at home, in fleets and under construction count. If you lose quadrants, you keep existing special ships but cannot build new ones.`,
+        'Special ships fight along with weak values and can be destroyed. Ship brood never produces special ships.',
+      ],
+    },
     ships: {
       title: 'Ships & shipyard',
       body: (v: HelpValues) => [

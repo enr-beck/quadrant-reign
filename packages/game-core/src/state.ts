@@ -239,7 +239,16 @@ export function migrateState(state: { version?: unknown; empires?: unknown }): G
   if (state.version === 21) return migrateState(migrateFrom21(state));
   if (state.version === 22) return migrateState(migrateFrom22(state));
   if (state.version === 23) return migrateState(migrateFrom23(state));
+  if (state.version === 24) return migrateState(migrateFrom24(state));
   return null;
+}
+
+/** Spielstand 24 → 25 (Phase 92): Forschung Sonderprojekte (Stufe 0) für alle Imperien; Spezialschiffe sind neue Typen ohne Pflichtfelder. */
+function migrateFrom24(state: object): object {
+  const old = state as { empires: Record<EmpireId, Empire> };
+  const empires: Record<EmpireId, Empire> = {};
+  for (const [id, e] of Object.entries(old.empires)) empires[id] = { ...e, research: { ...e.research, specialProjects: e.research.specialProjects ?? 0 } };
+  return { ...old, version: 25, empires };
 }
 
 function migrateFrom11(state: object): object {

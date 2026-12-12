@@ -3,6 +3,7 @@ export * from './constants';
 export * from './rng';
 export * from './ships';
 export * from './modifiers';
+export * from './specialShips';
 export * from './overcapacity';
 export * from './state';
 export * from './aiNames';

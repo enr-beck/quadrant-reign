@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getDefensePower, getFleetAttackPower } from '../src/combat';
 import { applyAction } from '../src/actions';
+import { getCommandBonus } from '../src/specialShips';
 import { BUILDINGS, FLEET_TRAVEL_TICKS, RACE_IDS, SHIPS, SHIP_TYPE_IDS, STANDARD_BUILD_TICKS } from '../src/constants';
 import { getSpyAttackPower, getSpyDefensePower, getSpyShipType } from '../src/espionage';
 import {
@@ -20,8 +21,12 @@ describe('Schiffe je Rasse', () => {
     for (const race of RACE_IDS) {
       const ids = getRaceShipTypes(race);
       const kinds = ids.map((id) => SHIPS[id].kind);
-      expect(kinds.slice(0, 4)).toEqual(['combat', 'combat', 'combat', 'combat']);
-      expect(kinds.slice(4).every((k) => k === 'spy')).toBe(true);
+      const plain = ids.filter((id) => !SHIPS[id].ability);
+      expect(plain.slice(0, 4).map((id) => SHIPS[id].kind)).toEqual(['combat', 'combat', 'combat', 'combat']);
+      expect(plain.slice(4).every((id) => SHIPS[id].kind === 'spy')).toBe(true);
+      // Spezialschiff (Phase 92) zuletzt
+      expect(ids.slice(plain.length).every((id) => SHIPS[id].ability)).toBe(true);
+      void kinds;
       expect(ids.every((id) => SHIPS[id].race === race)).toBe(true);
     }
     expect(RACE_IDS.flatMap(getRaceShipTypes).sort()).toEqual([...SHIP_TYPE_IDS].sort());
@@ -41,10 +46,12 @@ describe('Schiffe je Rasse', () => {
       const def = SHIPS[id];
       const e = makeEmpire(def.race, { quadrants: 0, buildings: { spaceport: 0, titaniumMine: 0, dock: 0, scoutStation: 0, constructionHall: 0, naniteFactory: 0, resourceBunker: 0, undergroundHangar: 0, intelligenceCenter: 0, refinery: 0 } });
       const stats = getRaceShipStats(id);
-      expect(getShipCost(e, id, 1)).toEqual({ credits: stats.costCredits, titanium: stats.costTitanium, nexium: 0 });
+      expect(getShipCost(e, id, 1)).toEqual({ credits: stats.costCredits, titanium: stats.costTitanium, nexium: stats.costNexium });
       expect(getShipBuildTicks(e, id)).toBe(stats.buildTicks);
-      expect(getFleetAttackPower(e, { [id]: 1 })).toBeCloseTo(stats.attack);
-      expect(getDefensePower({ ...e, ships: { [id]: 1 } })).toBeCloseTo(stats.defense);
+      // Leitstern: sein eigener Bonus (+2 %) kommt dazu (Phase 92)
+      const command = 1 + getCommandBonus({ [id]: 1 });
+      expect(getFleetAttackPower(e, { [id]: 1 })).toBeCloseTo(stats.attack * command);
+      expect(getDefensePower({ ...e, ships: { [id]: 1 } })).toBeCloseTo(stats.defense * command);
       expect(getSpyDefensePower({ ...e, ships: { [id]: 1 } })).toBeCloseTo(stats.spyDefense);
       if (def.kind === 'spy') expect(getSpyAttackPower(e, { [id]: 1 }, 'recon')).toBeCloseTo(stats.spyAttack);
     }

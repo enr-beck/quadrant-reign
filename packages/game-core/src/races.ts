@@ -10,13 +10,20 @@ export interface RaceShipStats {
   spyDefense: number;
   costCredits: number;
   costTitanium: number;
+  /** Nexium (nur Spezialschiffe, Phase 92) */
+  costNexium: number;
   buildTicks: number;
 }
 
-/** Schiffe einer Rasse in der Reihenfolge der Konstanten: Kampfschiffe, dann die Spionageschiffe. */
+/** Schiffe einer Rasse in der Reihenfolge der Konstanten: Kampfschiffe, dann die Spionageschiffe, zuletzt das Spezialschiff (Phase 92). */
 export function getRaceShipTypes(race: RaceId): ShipTypeId[] {
   const own = SHIP_TYPE_IDS.filter((id) => SHIPS[id].race === race);
-  return [...own.filter((id) => SHIPS[id].kind === 'combat'), ...own.filter((id) => SHIPS[id].kind === 'spy')];
+  const plain = own.filter((id) => !SHIPS[id].ability);
+  return [
+    ...plain.filter((id) => SHIPS[id].kind === 'combat'),
+    ...plain.filter((id) => SHIPS[id].kind === 'spy'),
+    ...own.filter((id) => SHIPS[id].ability),
+  ];
 }
 
 /**
@@ -34,6 +41,7 @@ export function getRaceShipStats(shipType: ShipTypeId): RaceShipStats {
     spyDefense: def.spyDefense,
     costCredits: ceilSafe(def.costCredits * costFactor),
     costTitanium: ceilSafe(def.costTitanium * costFactor),
+    costNexium: ceilSafe(def.costNexium * costFactor),
     buildTicks: Math.max(MIN_SHIP_BUILD_TICKS, def.buildTicks + mods.shipTicks),
   };
 }

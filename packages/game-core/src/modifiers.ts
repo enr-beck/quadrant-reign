@@ -33,8 +33,8 @@ import {
   MIN_FLEET_TRAVEL_TICKS,
 } from './constants';
 import { ceilSafe, floorSafe, tidyFraction } from './math';
-import { countShips } from './ships';
-import type { BuildingId, Empire, PercentBuildingId, Resources, ShipTypeId } from './types';
+import { getCapacityUse, getJumpTravelFactor, getShipProduction } from './specialShips';
+import type { BuildingId, Empire, PercentBuildingId, Resources, ShipCounts, ShipTypeId } from './types';
 
 /** Anteil eines Gebäudetyps an allen Quadranten in Prozent (0–100). */
 export function getBuildingPercent(empire: Pick<Empire, 'buildings' | 'quadrants'>, building: BuildingId): number {
@@ -123,16 +123,18 @@ export function getRefineryRun(empire: Empire, available: Pick<Resources, 'credi
  * wandeln danach aus dem neuen Vorrat um. Grundlage für advanceTick und für die Anzeige der Änderung je Tick.
  */
 export function getResourcesAfterProduction(empire: Empire): { resources: Resources; refined: RefineryRun } {
+  // Tiefenbohrschiffe (Phase 92) fördern zusätzlich, ohne Boni
+  const drilled = getShipProduction(empire);
   const produced = {
     credits: empire.resources.credits + getCreditsPerTick(empire),
-    titanium: empire.resources.titanium + getTitaniumPerTick(empire),
+    titanium: empire.resources.titanium + getTitaniumPerTick(empire) + drilled.titanium,
   };
   const refined = getRefineryRun(empire, produced);
   return {
     resources: {
       credits: produced.credits - refined.credits,
       titanium: produced.titanium - refined.titanium,
-      nexium: empire.resources.nexium + refined.nexium,
+      nexium: empire.resources.nexium + drilled.nexium + refined.nexium,
     },
     refined,
   };
@@ -217,12 +219,14 @@ export function getBunkerProtection(empire: Empire): Resources {
 }
 
 /** Vorrat außerhalb der Ressourcenbunker – nur dieser ist für Sonden sichtbar und kann gestohlen werden. */
-export function getExposedResources(empire: Empire): Resources {
+export function getExposedResources(empire: Empire, bunkerBypass = 0): Resources {
   const protectedRes = getBunkerProtection(empire);
+  // Schattenkurier (Phase 92): ein Teil des Bunkers zählt beim Diebstahl nicht
+  const kept = 1 - bunkerBypass;
   return {
-    credits: Math.max(0, empire.resources.credits - protectedRes.credits),
-    titanium: Math.max(0, empire.resources.titanium - protectedRes.titanium),
-    nexium: Math.max(0, empire.resources.nexium - protectedRes.nexium),
+    credits: Math.max(0, empire.resources.credits - floorSafe(protectedRes.credits * kept)),
+    titanium: Math.max(0, empire.resources.titanium - floorSafe(protectedRes.titanium * kept)),
+    nexium: Math.max(0, empire.resources.nexium - floorSafe(protectedRes.nexium * kept)),
   };
 }
 
@@ -295,9 +299,12 @@ export function getTicksToNextPioneerQuadrant(empire: Pick<Empire, 'quadrants' |
 }
 
 /** Flugzeit einer Angriffsflotte je Richtung; Rasse und Hyperraumantrieb verkürzen sie. */
-export function getFleetTravelTicks(empire: Empire): number {
+export function getFleetTravelTicks(empire: Empire, ships: ShipCounts = {}): number {
   const reduction = RESEARCH.hyperdrive.effectPerLevel * empire.research.hyperdrive;
-  return Math.max(MIN_FLEET_TRAVEL_TICKS, FLEET_TRAVEL_TICKS + RACES[empire.race].modifiers.travelTicks - reduction);
+  const base = Math.max(MIN_FLEET_TRAVEL_TICKS, FLEET_TRAVEL_TICKS + RACES[empire.race].modifiers.travelTicks - reduction);
+  // Sprungkorvetten (Phase 92) verkürzen die Flugzeit der Flotte, in der sie fliegen
+  const factor = getJumpTravelFactor(ships);
+  return factor < 1 ? Math.max(MIN_FLEET_TRAVEL_TICKS, ceilSafe(base * factor)) : base;
 }
 
 /** Bauzeit einer Einrichtung für das Imperium (Rassenbonus und Nanitenfabriken). */
@@ -354,9 +361,10 @@ export function getShipCapacity(empire: Empire): number {
 
 /** Belegte Kapazität: Heimatschiffe + Bauschleife + Schiffe in Flotten (Kampf und Spionage). */
 export function getUsedCapacity(empire: Empire): number {
-  let used = countShips(empire.ships);
-  for (const order of empire.shipQueue) used += order.count;
-  for (const fleet of empire.fleets) used += countShips(fleet.ships);
+  // Spezialschiffe belegen mehr als einen Platz (Phase 92)
+  let used = getCapacityUse(empire.ships);
+  for (const order of empire.shipQueue) used += order.count * SHIPS[order.shipType].capacity;
+  for (const fleet of empire.fleets) used += getCapacityUse(fleet.ships);
   return used;
 }
 
@@ -374,7 +382,7 @@ export function getShipCost(empire: Empire, shipType: ShipTypeId, count: number)
   return {
     credits: ceilSafe(def.costCredits * multiplier) * count,
     titanium: ceilSafe(def.costTitanium * multiplier) * count,
-    nexium: 0,
+    nexium: ceilSafe(def.costNexium * multiplier) * count,
   };
 }
 
@@ -386,7 +394,11 @@ export function getShipDismissRefund(empire: Empire, shipType: ShipTypeId, count
   const def = SHIPS[shipType];
   const raceMods = RACES[empire.race].modifiers;
   const factor = SHIP_DISMISS_REFUND_SHARE * (1 + (def.kind === 'combat' ? raceMods.combatShipCost : raceMods.spyShipCost));
-  return { credits: floorSafe(def.costCredits * factor * count), titanium: floorSafe(def.costTitanium * factor * count), nexium: 0 };
+  return {
+    credits: floorSafe(def.costCredits * factor * count),
+    titanium: floorSafe(def.costTitanium * factor * count),
+    nexium: floorSafe(def.costNexium * factor * count),
+  };
 }
 
 export function getShipBuildTicks(empire: Empire, shipType: ShipTypeId): number {

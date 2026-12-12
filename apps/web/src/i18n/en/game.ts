@@ -124,6 +124,11 @@ export const ships: Messages['ships'] = {
   umbriteDarkThrone: 'Dark Throne',
   umbriteListener: 'Listener',
   umbriteMirage: 'Mirage',
+  nyxariShadowCourier: 'Shadow Courier',
+  korundDeepDriller: 'Deep Driller',
+  lumenGuidingStar: 'Guiding Star',
+  sylphJumpCorvette: 'Jump Corvette',
+  chitariNestShip: 'Nest Ship',
 };
 
 export const research: Messages['research'] = {
@@ -149,6 +154,7 @@ export const research: Messages['research'] = {
   carrierDocks: { name: 'Orbital Carrier Docks', effect: (v: N) => `+${v} total ship capacity per level` },
   invasionDoctrine: { name: 'Invasion Doctrine', effect: (v: N) => `+${v} of the target's quadrants conquered per level` },
   nexiumSynthesis: { name: 'Nexium Synthesis', effect: (v: N) => `Unlocks the refinery; +${v} nexium yield per level` },
+  specialProjects: { name: 'Special Projects', effect: () => 'Unlocks the special ship of your race' },
 };
 
 export const raceGuide: Messages['raceGuide'] = {
@@ -168,6 +174,22 @@ export const raceGuide: Messages['raceGuide'] = {
   planned: 'Planned',
   plannedItem: (text: string) => `${text} (planned)`,
   plannedBonuses: {},
+  specialShip: 'Special ship',
+  nexium: 'Nexium',
+  abilities: {
+    bunkerBypass: (pct: string) => `Theft with it gets past ${pct} of the resource bunkers (all resources)`,
+    homeProduction: (ti: string, nx: string) => `Produces ${ti} titanium and ${nx} Nexium per tick at home`,
+    fleetCommand: (pct: string, per: string) => `${pct} attack and defense of the fleet it flies in (at home for the defense); at most 1 Guiding Star counts per started ${per} ships`,
+    jumpDrive: (pct: string, per: string) => `Fleet flight time ${pct} if at least 1 corvette per started ${per} ships flies along`,
+    nest: (ticks: string, count: string, ship: string) => `Every ${ticks} ticks ${count} ${ship} per Nest Ship at home, up to the free capacity`,
+  },
+  plannedSpecial: {
+    terran: 'Salvage Carrier: brings back part of your destroyed combat ships after a battle',
+    drakonid: 'Hoard Raider: a won attack loots part of the unprotected stock',
+    collective: 'Assimilator: after a won battle, destroyed enemy ships become your own Blast Drones',
+    pyrarch: 'Ember Bomber: a won attack also destroys facilities',
+    umbrite: 'Interceptor Net: intercepts enemy spy missions before they are carried out',
+  },
 };
 
 export const modifiers: Messages['modifiers'] = {
@@ -209,6 +231,9 @@ export const reasons: Messages['reasons'] = {
   INSUFFICIENT_TITANIUM: 'Not enough titanium',
   INSUFFICIENT_NEXIUM: 'Not enough nexium',
   BUILDING_LOCKED: 'This facility needs a research first',
+  SHIP_LOCKED: 'This special ship needs the research Special Projects first',
+  SPECIAL_SHIP_LIMIT: 'Your number of quadrants allows no more special ships (1 per 50 quadrants)',
+  RESEARCH_NOT_FOR_RACE: 'The special ship of your race does not exist yet',
   UNKNOWN_TRADE_GOOD: 'Unknown good',
   INVALID_FLAG: 'Invalid switch',
   NO_FREE_QUADRANTS: 'Not enough free quadrants',

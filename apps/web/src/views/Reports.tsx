@@ -42,7 +42,7 @@ function PowerParts({ power }: { power: PowerBreakdown }) {
   const parts = [t.powerShips(fmt(power.ships))];
   if (power.base > 0) parts.push(t.powerBase(fmt(power.base)));
   let bonus = t.powerBonus(fmtSignedPct(power.bonus));
-  if (power.parts) bonus += ` (${t.powerParts(fmtSignedPct(power.parts.research), fmtSignedPct(power.parts.scouts))})`;
+  if (power.parts) bonus += ` (${t.powerParts(fmtSignedPct(power.parts.research), fmtSignedPct(power.parts.scouts))}${power.parts.command ? t.powerCommand(fmtSignedPct(power.parts.command)) : ''})`;
   parts.push(bonus, t.powerLuck(fmtDecimal(power.luck)));
   return <span className="power-parts">{parts.join(' · ')}</span>;
 }
@@ -206,7 +206,8 @@ function Details({ view, event, archived = false }: { view: PlayerView; event: G
             <tr><th>{t.spiesReturn}</th><td>{t.spiesReturnValue(fmt(r.spiesSent - r.spiesLost), fmt(r.returnTick))}</td></tr>
           )}
           {r.sent && r.spiesLost === r.spiesSent && <tr><th>{t.spiesReturn}</th><td>{t.spiesNoReturn}</td></tr>}
-          {r.stolen && <tr><th>{t.loot}</th><td>{t.resourcesValue(fmt(r.stolen.credits), fmt(r.stolen.titanium))}</td></tr>}
+          {r.stolen && <tr><th>{t.loot}</th><td>{t.resourcesValue(fmt(r.stolen.credits), fmt(r.stolen.titanium), r.stolen.nexium ? fmt(r.stolen.nexium) : undefined)}</td></tr>}
+          {r.bunkerBypass ? <tr><th>{t.bunkerBypassRow}</th><td>{t.bunkerBypass(i18n.fmtPct(r.bunkerBypass))}</td></tr> : null}
           {r.destroyed && <tr><th>{t.destroyed}</th><td>{shipList(i18n, r.destroyed)}</td></tr>}
           {r.intel && (
             <>
@@ -254,7 +255,7 @@ function Details({ view, event, archived = false }: { view: PlayerView; event: G
           )}
           {event.sent && <tr><th>{t.enemySpiesSent}</th><td>{shipList(i18n, event.sent)}</td></tr>}
           {event.lost && (event.spiesLost ?? 0) > 0 && <tr><th>{t.enemySpiesKilled}</th><td>{shipList(i18n, event.lost)}</td></tr>}
-          {event.stolen && <tr><th>{t.stolen}</th><td>{t.resourcesValue(fmt(event.stolen.credits), fmt(event.stolen.titanium))}</td></tr>}
+          {event.stolen && <tr><th>{t.stolen}</th><td>{t.resourcesValue(fmt(event.stolen.credits), fmt(event.stolen.titanium), event.stolen.nexium ? fmt(event.stolen.nexium) : undefined)}</td></tr>}
           {event.destroyed && <tr><th>{t.destroyed}</th><td>{shipList(i18n, event.destroyed)}</td></tr>}
         </tbody>
       </table>

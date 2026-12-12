@@ -117,8 +117,8 @@ export function raceShipTable(i18n: I18n, race: RaceId): RaceShipTable {
   const value = (withBonus: number, base: number, format: (n: number) => string) =>
     withBonus === base ? format(withBonus) : t.withBase(format(withBonus), format(base));
   return {
-    columns: [t.ship, t.kind, t.attack, t.defense, t.credits, t.titanium, t.buildTime],
-    numeric: [false, false, true, true, true, true, true],
+    columns: [t.ship, t.kind, t.attack, t.defense, t.credits, t.titanium, t.nexium, t.buildTime],
+    numeric: [false, false, true, true, true, true, true, true],
     rows: getRaceShipTypes(race).map((id) => {
       const def = SHIPS[id];
       const stats = getRaceShipStats(id);
@@ -127,11 +127,12 @@ export function raceShipTable(i18n: I18n, race: RaceId): RaceShipTable {
         id,
         cells: [
           i18n.m.ships[id],
-          t.kinds[def.kind],
+          def.ability ? t.specialShip : t.kinds[def.kind],
           spy ? value(stats.spyAttack, def.spyAttack, i18n.fmtDecimal) : value(stats.attack, def.attack, i18n.fmtDecimal),
           spy ? value(stats.spyDefense, def.spyDefense, i18n.fmtDecimal) : value(stats.defense, def.defense, i18n.fmtDecimal),
           value(stats.costCredits, def.costCredits, i18n.fmt),
           value(stats.costTitanium, def.costTitanium, i18n.fmt),
+          def.costNexium > 0 ? value(stats.costNexium, def.costNexium, i18n.fmt) : '–',
           t.ticks(i18n.fmt(stats.buildTicks)),
         ],
       };
@@ -411,4 +412,24 @@ export function combatReportText(i18n: I18n, names: NameSource, event: Extract<G
     line(t.defenderLosses, shipList(i18n, r.defenderLosses)),
     line(t.conquered, fmt(r.quadrantsConquered)),
   ].join('\n');
+}
+
+/** Fähigkeit eines Spezialschiffs (Phase 92) als Satz, Werte aus game-core; leer bei normalen Schiffen. */
+export function abilityText(i18n: I18n, id: ShipTypeId): string {
+  const a = SHIPS[id].ability;
+  if (!a) return '';
+  const { fmt, fmtPct, fmtSignedPct } = i18n;
+  const t = i18n.m.raceGuide.abilities;
+  switch (a.kind) {
+    case 'bunkerBypass':
+      return t.bunkerBypass(fmtPct(a.share));
+    case 'homeProduction':
+      return t.homeProduction(fmt(a.titanium), fmt(a.nexium));
+    case 'fleetCommand':
+      return t.fleetCommand(fmtSignedPct(a.bonus), fmt(a.perShips));
+    case 'jumpDrive':
+      return t.jumpDrive(fmtSignedPct(a.travelFactor - 1), fmt(a.perShips));
+    case 'nest':
+      return t.nest(fmt(a.intervalTicks), fmt(a.count), i18n.m.ships[a.ship]);
+  }
 }

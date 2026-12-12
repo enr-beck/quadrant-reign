@@ -129,6 +129,11 @@ export const quadrants = {
 export const shipyard = {
   combatTitle: 'Kampfschiffe',
   spyTitle: 'Spionageschiffe',
+  specialTitle: 'Spezialschiff',
+  specialLimit: (n: N, max: N, per: N) => `${n} von höchstens ${max} Spezialschiffen (1 je ${per} Quadranten, Heimat, Flotten und Bau zählen).`,
+  specialCapacity: (n: N) => `Belegt ${n} Plätze Schiffskapazität.`,
+  specialLocked: 'Braucht die Forschung Sonderprojekte (Ebene 3, ab Nexium-Synthese 2).',
+  specialPlanned: (text: string) => `Geplant: ${text}. Kommt mit einer späteren Version.`,
   capacity: (used: N, total: N) => `Kapazität ${used} / ${total}`,
   capacityLabel: 'Schiffskapazität',
   capacityInfoLabel: 'Warum zählt jedes Schiff gleich?',

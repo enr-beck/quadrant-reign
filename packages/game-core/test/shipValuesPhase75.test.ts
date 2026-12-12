@@ -6,7 +6,9 @@ import type { RaceId, ShipTypeId } from '../src/types';
  * Phase 75: Schiffswerte ×10, die früheren Rassenboni auf Angriff/Verteidigung/Spionage sind eingerechnet.
  * Fixture: Werte bis 0.74 (Angriff, Verteidigung, Spionageangriff, Spionageabwehr) und die damaligen Boni.
  */
-const OLD_STATS: Record<ShipTypeId, [number, number, number, number]> = {
+/** Spezialschiffe (Phase 92) haben keine Werte von vor Phase 75 */
+type SpecialShipId = 'nyxariShadowCourier' | 'korundDeepDriller' | 'lumenGuidingStar' | 'sylphJumpCorvette' | 'chitariNestShip';
+const OLD_STATS: Record<Exclude<ShipTypeId, SpecialShipId>, [number, number, number, number]> = {
   terranPatrolFighter: [2, 2, 0, 0],
   terranEscortFrigate: [0, 3, 0, 0],
   terranLineCruiser: [5, 6, 0, 0],
@@ -77,15 +79,17 @@ const OLD_BONUS_PERCENT: Partial<Record<RaceId, [number, number, number, number]
 };
 
 const OLD_SCORE_PER_SHIP_POINT = 0.25;
+/** Spezialschiffe (Phase 92) gab es vor Phase 75 nicht */
+const PLAIN_SHIPS = SHIP_TYPE_IDS.filter((id): id is Exclude<ShipTypeId, SpecialShipId> => !SHIPS[id].ability);
 const KEYS = ['attack', 'defense', 'spyAttack', 'spyDefense'] as const;
 
 describe('Schiffswerte ×10 mit eingerechneten Rassenboni (Phase 75)', () => {
   it('Fixture deckt alle Schiffe ab', () => {
-    expect(Object.keys(OLD_STATS).sort()).toEqual([...SHIP_TYPE_IDS].sort());
+    expect(Object.keys(OLD_STATS).sort()).toEqual(PLAIN_SHIPS.sort());
   });
 
   it('neuer Wert = alter Wert × 10 × (1 + Bonus), bei x,5 aufgerundet', () => {
-    for (const id of SHIP_TYPE_IDS) {
+    for (const id of PLAIN_SHIPS) {
       const bonus = OLD_BONUS_PERCENT[SHIPS[id].race] ?? [0, 0, 0, 0];
       KEYS.forEach((key, i) => {
         // ganzzahlig gerechnet, damit 34,5 nicht als 34,4999… abgerundet wird
@@ -105,7 +109,7 @@ describe('Schiffswerte ×10 mit eingerechneten Rassenboni (Phase 75)', () => {
   });
 
   it('Schiffspunkte bei Rassen ohne früheren Bonus unverändert', () => {
-    for (const id of SHIP_TYPE_IDS.filter((s) => OLD_BONUS_PERCENT[SHIPS[s].race] === undefined)) {
+    for (const id of PLAIN_SHIPS.filter((s) => OLD_BONUS_PERCENT[SHIPS[s].race] === undefined)) {
       const def = SHIPS[id];
       const now = (def.attack + def.defense + def.spyAttack + def.spyDefense) * SCORE_PER_SHIP_POINT;
       const before = OLD_STATS[id].reduce((a, b) => a + b, 0) * OLD_SCORE_PER_SHIP_POINT;

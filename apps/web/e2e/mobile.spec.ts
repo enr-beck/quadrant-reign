@@ -1,7 +1,7 @@
 import { expect, test } from './test';
 import type { Page } from '@playwright/test';
 import { E2E_PASSWORD, registerOnline } from './online-helpers';
-import { attackedSession, basicReconSession, broodSession, cloakedAttackSession, fleetAndSpiesSession, fleetArrivingSession, fleetSession, hangarSession, loadSession, lostAttackSession, missionSession, overCapacitySession, UNSEEN_HOSTILE_MARKER, marketSession, reconSession, refinerySession, repelledSpySession, researchSlotsSession, researchTreeSession, REWOUND_SEEN_MARKER, siegeSession, unprotectedSession } from './fixtures';
+import { attackedSession, basicReconSession, broodSession, cloakedAttackSession, fleetAndSpiesSession, fleetArrivingSession, fleetSession, hangarSession, loadSession, lostAttackSession, missionSession, overCapacitySession, UNSEEN_HOSTILE_MARKER, marketSession, reconSession, refinerySession, repelledSpySession, researchSlotsSession, researchTreeSession, REWOUND_SEEN_MARKER, siegeSession, specialShipSession, unprotectedSession } from './fixtures';
 import { adminSection, empireTab, group, nextTick, openMenu, openTab, resetStorage, startLocalGame, tab } from './nav';
 
 /**
@@ -494,6 +494,16 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await expect(page.getByText('Durchschnittspreis je Nexium:')).toBeVisible();
       await expectMobileLayout(page, width, 'Nexium-Markt');
       await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-38-markt-nexium.png`);
+    });
+
+    test('Spezialschiff in der Werft passt auf den Bildschirm (Phase 92)', async ({ page }) => {
+      await loadSession(page, specialShipSession().session);
+      await openTab(page, 'Werft & Flotte', 'tap');
+      const panel = page.getByTestId('special-ship');
+      await panel.scrollIntoViewIfNeeded();
+      await expect(panel).toContainText('Leitstern');
+      await expectMobileLayout(page, width, 'Spezialschiff');
+      await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-39-spezialschiff.png`);
     });
 
     test('Startbildschirm passt auf den Bildschirm', async ({ page }) => {

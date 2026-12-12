@@ -4,6 +4,28 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.86.0] - 2026-12-12
+
+Phase 92: special ships, part 1 (part 2 of the concept in `planning/concept-new-resource-special-ships.md`). Protocol version 42, save format version 25.
+
+### Added
+- Research **Special Projects** (`specialProjects`): tier 3, single level, requires Nexium Synthesis 2, takes a tier 3 slot. Races without a special ship yet (terran, drakonid, collective, pyrarch, umbrite) cannot start it (`RESEARCH_NOT_FOR_RACE`, `isResearchForRace`).
+- Five **special ships**, one per race: `nyxariShadowCourier` (spy 20/0), `korundDeepDriller` (0/30), `lumenGuidingStar` (20/20), `sylphJumpCorvette` (20/20), `chitariNestShip` (0/30). Cost 2,000 credits + 500 titanium + 300 Nexium (race cost modifiers apply), 40 ticks base build time, 5 capacity each.
+- `ShipDef` gains `costNexium`, `capacity` and an optional `ability` (`ShipAbility`: `bunkerBypass`, `homeProduction`, `fleetCommand`, `jumpDrive`, `nest`); all values in `constants.ts` (`SPECIAL_SHIP_*`, `SHADOW_COURIER_*`, `DEEP_DRILLER_*`, `GUIDING_STAR_*`, `JUMP_CORVETTE_*`, `NEST_SHIP_*`).
+- New module `specialShips.ts`: `isSpecialShip`, `getSpecialShipType`, `getCapacityUse`, `getSpecialShipLimit`, `countSpecialShips`, `getCommandBonus`, `getJumpTravelFactor`, `getShipProduction`, `getNestBrood`, `getBunkerBypass`.
+- Abilities: Shadow Courier among the spies of a theft lets it ignore 50 % of the resource bunker protection (`getExposedResources(empire, bunkerBypass)`, `SpyReport.bunkerBypass`); Deep Driller produces 20 titanium and 1 Nexium per tick at home; Guiding Star adds +2 % attack and defense per star, at most one per started 100 ships (`PowerBreakdown.parts.command`); Jump Corvette halves fleet travel time if there is at least one per started 250 ships (outbound, recall and return); Nest Ship breeds 1 Chitari Carapace Drone every 10 ticks (`tick % 10`) up to free capacity.
+- `BUILD_SHIPS` checks the research (`SHIP_LOCKED`) and the limit of one special ship per full 50 quadrants, at least one, counting home, fleets and queue (`SPECIAL_SHIP_LIMIT`). Above the limit after losing quadrants, existing ships stay. Capacity checks weigh ships by `capacity`.
+- AI: Special Projects inserted before the first tier 3 step of every race profile that has a special ship, Nexium target includes the ship's cost, `aiBuildSpecialShips` builds one per turn within the limit, Guiding Stars and Jump Corvettes join attack fleets, Shadow Couriers join thefts.
+- Web: "Special ship" panel in the shipyard (ability, limit, lock note, or the planned ship of the race), Nexium column and special ship line in the race guide and `docs/gameplay*.md`, Guiding Star share in the battle power breakdown, bunker bypass row in the spy report, help topic "Special ships".
+
+### Changed
+- Save format version 25: migration 24 → 25 adds `research.specialProjects` (0).
+- `PROTOCOL_VERSION` 42.
+- Ship brood of the Tech Collective never produces special ships, and the weak-ship swap and spy ship choice of the AI skip them.
+
+### Fixed
+- The spy report and the defender's theft notice now show stolen Nexium.
+
 ## [0.85.0] - 2026-12-12
 
 Phase 89 (new resource Nexium), phase 90 (seasons with an announced end, backlog A "Seasons", minimal form) and phase 91 (alliances, minimal scope with an alliance chat channel). Protocol version 41 covers all three.

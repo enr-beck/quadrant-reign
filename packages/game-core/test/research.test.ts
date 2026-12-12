@@ -168,7 +168,8 @@ describe('Wirkung der neuen Forschungen', () => {
   });
 
   it('alle Forschungen haben Höchststufe 10 (Phase 51)', () => {
-    for (const id of RESEARCH_IDS) expect(RESEARCH[id].maxLevel).toBe(10);
+    // Ausnahme seit Phase 92: Sonderprojekte ist eine reine Freischaltung mit einer Stufe
+    for (const id of RESEARCH_IDS) expect(RESEARCH[id].maxLevel).toBe(id === 'specialProjects' ? 1 : 10);
   });
 
   it('Stufe 10: Kolonialverwaltung −25 %, Hyperraumantrieb −10 Ticks, Drakoniden am Minimum', () => {

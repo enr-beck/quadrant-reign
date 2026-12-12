@@ -71,6 +71,8 @@ Every facility takes 20 ticks to build. When all quadrants are built on, annex n
 
 Every race has four combat ships and one or two spy ships. Ships cost credits and titanium, take 20 ticks to build (fewer for some races) and use up **capacity**, which comes from quadrants and docks. Dismissing ships in the home sector refunds 40 % of their base price (without the construction hall discount). If your fleet is over capacity (after demolishing docks or losing quadrants), 10 % of the excess (at least one ship) is lost from the home sector every tick, proportionally by ship type; fleets and ships under construction count toward the excess but are not lost.
 
+On top of that each race has a **special ship** with its own ability (see the races below). The research Special Projects unlocks it; it also costs Nexium, uses 5 capacity slots, and one is allowed per full 50 quadrants (at least one). Five races get theirs only with a later version.
+
 ## Races and their ships
 
 Each race has fixed bonuses, four combat ships of its own and one or two spy ships. What the bonuses do:
@@ -93,15 +95,17 @@ The tables show the values with the race bonus, and the base value in brackets w
 
 **Bonuses:** −15% quadrant cost, +15% ship capacity, −5 ticks build time of facilities and quadrants, +15% recycling of destroyed ships
 
+**Special ship (Planned):** Salvage Carrier: brings back part of your destroyed combat ships after a battle
+
 <table class="data race-ships">
-<thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Build time</th></tr></thead>
+<thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Nexium</th><th class="num">Build time</th></tr></thead>
 <tbody>
-<tr><td>Patrol Fighter</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">20</td><td class="num" data-label="Defense">23</td><td class="num" data-label="Credits">600</td><td class="num" data-label="Titanium">0</td><td class="num" data-label="Build time">20 ticks</td></tr>
-<tr><td>Escort Frigate</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">0</td><td class="num" data-label="Defense">35</td><td class="num" data-label="Credits">40</td><td class="num" data-label="Titanium">140</td><td class="num" data-label="Build time">20 ticks</td></tr>
-<tr><td>Line Cruiser</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">50</td><td class="num" data-label="Defense">69</td><td class="num" data-label="Credits">3,485</td><td class="num" data-label="Titanium">272</td><td class="num" data-label="Build time">20 ticks</td></tr>
-<tr><td>Battlecruiser</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">100</td><td class="num" data-label="Defense">115</td><td class="num" data-label="Credits">7,480</td><td class="num" data-label="Titanium">1,062</td><td class="num" data-label="Build time">20 ticks</td></tr>
-<tr><td>Nightjar</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">20</td><td class="num" data-label="Defense">10</td><td class="num" data-label="Credits">400</td><td class="num" data-label="Titanium">125</td><td class="num" data-label="Build time">20 ticks</td></tr>
-<tr><td>Signal Warden</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">10</td><td class="num" data-label="Defense">20</td><td class="num" data-label="Credits">600</td><td class="num" data-label="Titanium">75</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Patrol Fighter</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">20</td><td class="num" data-label="Defense">23</td><td class="num" data-label="Credits">600</td><td class="num" data-label="Titanium">0</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Escort Frigate</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">0</td><td class="num" data-label="Defense">35</td><td class="num" data-label="Credits">40</td><td class="num" data-label="Titanium">140</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Line Cruiser</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">50</td><td class="num" data-label="Defense">69</td><td class="num" data-label="Credits">3,485</td><td class="num" data-label="Titanium">272</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Battlecruiser</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">100</td><td class="num" data-label="Defense">115</td><td class="num" data-label="Credits">7,480</td><td class="num" data-label="Titanium">1,062</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Nightjar</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">20</td><td class="num" data-label="Defense">10</td><td class="num" data-label="Credits">400</td><td class="num" data-label="Titanium">125</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Signal Warden</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">10</td><td class="num" data-label="Defense">20</td><td class="num" data-label="Credits">600</td><td class="num" data-label="Titanium">75</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
 </tbody>
 </table>
 
@@ -111,15 +115,17 @@ The tables show the values with the race bonus, and the base value in brackets w
 
 **Bonuses:** −30% combat losses, +20% conquered quadrants, −10 ticks flight time, −25% nexium yield of refineries (drawback)
 
+**Special ship (Planned):** Hoard Raider: a won attack loots part of the unprotected stock
+
 <table class="data race-ships">
-<thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Build time</th></tr></thead>
+<thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Nexium</th><th class="num">Build time</th></tr></thead>
 <tbody>
-<tr><td>Claw Fighter</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">54</td><td class="num" data-label="Defense">0</td><td class="num" data-label="Credits">600</td><td class="num" data-label="Titanium">270</td><td class="num" data-label="Build time">20 ticks</td></tr>
-<tr><td>Scale Frigate</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">0</td><td class="num" data-label="Defense">33</td><td class="num" data-label="Credits">200</td><td class="num" data-label="Titanium">150</td><td class="num" data-label="Build time">20 ticks</td></tr>
-<tr><td>Flame Cruiser</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">81</td><td class="num" data-label="Defense">44</td><td class="num" data-label="Credits">2,000</td><td class="num" data-label="Titanium">560</td><td class="num" data-label="Build time">20 ticks</td></tr>
-<tr><td>Wyrm Dreadnought</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">135</td><td class="num" data-label="Defense">88</td><td class="num" data-label="Credits">4,720</td><td class="num" data-label="Titanium">1,344</td><td class="num" data-label="Build time">20 ticks</td></tr>
-<tr><td>Mist Stalker</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">20</td><td class="num" data-label="Defense">0</td><td class="num" data-label="Credits">500</td><td class="num" data-label="Titanium">25</td><td class="num" data-label="Build time">20 ticks</td></tr>
-<tr><td>Hoard Ward</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">10</td><td class="num" data-label="Defense">20</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">225</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Claw Fighter</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">54</td><td class="num" data-label="Defense">0</td><td class="num" data-label="Credits">600</td><td class="num" data-label="Titanium">270</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Scale Frigate</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">0</td><td class="num" data-label="Defense">33</td><td class="num" data-label="Credits">200</td><td class="num" data-label="Titanium">150</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Flame Cruiser</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">81</td><td class="num" data-label="Defense">44</td><td class="num" data-label="Credits">2,000</td><td class="num" data-label="Titanium">560</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Wyrm Dreadnought</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">135</td><td class="num" data-label="Defense">88</td><td class="num" data-label="Credits">4,720</td><td class="num" data-label="Titanium">1,344</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Mist Stalker</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">20</td><td class="num" data-label="Defense">0</td><td class="num" data-label="Credits">500</td><td class="num" data-label="Titanium">25</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Hoard Ward</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">10</td><td class="num" data-label="Defense">20</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">225</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
 </tbody>
 </table>
 
@@ -129,15 +135,18 @@ The tables show the values with the race bonus, and the base value in brackets w
 
 **Bonuses:** −20% quadrant cost, −50% spy losses, +1 spy action/tick, +50% loot from theft
 
+**Special ship:** Shadow Courier: Theft with it gets past 50% of the resource bunkers (all resources)
+
 <table class="data race-ships">
-<thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Build time</th></tr></thead>
+<thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Nexium</th><th class="num">Build time</th></tr></thead>
 <tbody>
-<tr><td>Light Glider</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">20</td><td class="num" data-label="Defense">20</td><td class="num" data-label="Credits">600</td><td class="num" data-label="Titanium">40</td><td class="num" data-label="Build time">20 ticks</td></tr>
-<tr><td>Prism Frigate</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">0</td><td class="num" data-label="Defense">30</td><td class="num" data-label="Credits">280</td><td class="num" data-label="Titanium">80</td><td class="num" data-label="Build time">20 ticks</td></tr>
-<tr><td>Spectral Cruiser</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">40</td><td class="num" data-label="Defense">60</td><td class="num" data-label="Credits">2,080</td><td class="num" data-label="Titanium">560</td><td class="num" data-label="Build time">20 ticks</td></tr>
-<tr><td>Star Ark</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">70</td><td class="num" data-label="Defense">70</td><td class="num" data-label="Credits">3,360</td><td class="num" data-label="Titanium">1,320</td><td class="num" data-label="Build time">20 ticks</td></tr>
-<tr><td>Whisper Scout</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">40</td><td class="num" data-label="Defense">0</td><td class="num" data-label="Credits">400</td><td class="num" data-label="Titanium">200</td><td class="num" data-label="Build time">20 ticks</td></tr>
-<tr><td>Veil Keeper</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">20</td><td class="num" data-label="Defense">20</td><td class="num" data-label="Credits">1,000</td><td class="num" data-label="Titanium">0</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Light Glider</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">20</td><td class="num" data-label="Defense">20</td><td class="num" data-label="Credits">600</td><td class="num" data-label="Titanium">40</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Prism Frigate</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">0</td><td class="num" data-label="Defense">30</td><td class="num" data-label="Credits">280</td><td class="num" data-label="Titanium">80</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Spectral Cruiser</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">40</td><td class="num" data-label="Defense">60</td><td class="num" data-label="Credits">2,080</td><td class="num" data-label="Titanium">560</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Star Ark</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">70</td><td class="num" data-label="Defense">70</td><td class="num" data-label="Credits">3,360</td><td class="num" data-label="Titanium">1,320</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Whisper Scout</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">40</td><td class="num" data-label="Defense">0</td><td class="num" data-label="Credits">400</td><td class="num" data-label="Titanium">200</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Veil Keeper</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">20</td><td class="num" data-label="Defense">20</td><td class="num" data-label="Credits">1,000</td><td class="num" data-label="Titanium">0</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Shadow Courier</td><td data-label="Type">Special ship</td><td class="num" data-label="Attack">20</td><td class="num" data-label="Defense">0</td><td class="num" data-label="Credits">2,000</td><td class="num" data-label="Titanium">500</td><td class="num" data-label="Nexium">300</td><td class="num" data-label="Build time">40 ticks</td></tr>
 </tbody>
 </table>
 
@@ -147,15 +156,17 @@ The tables show the values with the race bonus, and the base value in brackets w
 
 **Bonuses:** −10% quadrant cost, +70% ship capacity, −15% combat ship cost, −15% facility cost, Ship brood: free ships every tick, 3% of your quadrants, split by the share of your ship types
 
+**Special ship (Planned):** Assimilator: after a won battle, destroyed enemy ships become your own Blast Drones
+
 <table class="data race-ships">
-<thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Build time</th></tr></thead>
+<thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Nexium</th><th class="num">Build time</th></tr></thead>
 <tbody>
-<tr><td>Blast Drone</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">30</td><td class="num" data-label="Defense">0</td><td class="num" data-label="Credits">850 (1,000)</td><td class="num" data-label="Titanium">26 (30)</td><td class="num" data-label="Build time">20 ticks</td></tr>
-<tr><td>Guard Drone</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">0</td><td class="num" data-label="Defense">10</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">26 (30)</td><td class="num" data-label="Build time">20 ticks</td></tr>
-<tr><td>Monolith</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">40</td><td class="num" data-label="Defense">30</td><td class="num" data-label="Credits">319 (375)</td><td class="num" data-label="Titanium">383 (450)</td><td class="num" data-label="Build time">20 ticks</td></tr>
-<tr><td>Construct Colossus</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">60</td><td class="num" data-label="Defense">50</td><td class="num" data-label="Credits">2,295 (2,700)</td><td class="num" data-label="Titanium">765 (900)</td><td class="num" data-label="Build time">20 ticks</td></tr>
-<tr><td>Probe Node</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">20</td><td class="num" data-label="Defense">10</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">200</td><td class="num" data-label="Build time">20 ticks</td></tr>
-<tr><td>Cloak Node</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">10</td><td class="num" data-label="Defense">20</td><td class="num" data-label="Credits">800</td><td class="num" data-label="Titanium">0</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Blast Drone</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">30</td><td class="num" data-label="Defense">0</td><td class="num" data-label="Credits">850 (1,000)</td><td class="num" data-label="Titanium">26 (30)</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Guard Drone</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">0</td><td class="num" data-label="Defense">10</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">26 (30)</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Monolith</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">40</td><td class="num" data-label="Defense">30</td><td class="num" data-label="Credits">319 (375)</td><td class="num" data-label="Titanium">383 (450)</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Construct Colossus</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">60</td><td class="num" data-label="Defense">50</td><td class="num" data-label="Credits">2,295 (2,700)</td><td class="num" data-label="Titanium">765 (900)</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Probe Node</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">20</td><td class="num" data-label="Defense">10</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">200</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Cloak Node</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">10</td><td class="num" data-label="Defense">20</td><td class="num" data-label="Credits">800</td><td class="num" data-label="Titanium">0</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
 </tbody>
 </table>
 
@@ -165,14 +176,17 @@ The tables show the values with the race bonus, and the base value in brackets w
 
 **Bonuses:** −40% combat losses, +25% nexium yield of refineries, −25% research time, −5 ticks ship build time
 
+**Special ship:** Deep Driller: Produces 20 titanium and 1 Nexium per tick at home
+
 <table class="data race-ships">
-<thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Build time</th></tr></thead>
+<thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Nexium</th><th class="num">Build time</th></tr></thead>
 <tbody>
-<tr><td>Drill Cutter</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">30</td><td class="num" data-label="Defense">20</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">200</td><td class="num" data-label="Build time">15 ticks</td></tr>
-<tr><td>Bastion Frigate</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">0</td><td class="num" data-label="Defense">40</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">270</td><td class="num" data-label="Build time">15 ticks</td></tr>
-<tr><td>Crystal Cruiser</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">60</td><td class="num" data-label="Defense">60</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">960</td><td class="num" data-label="Build time">15 ticks</td></tr>
-<tr><td>Mountain Fortress</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">120</td><td class="num" data-label="Defense">100</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">2,560</td><td class="num" data-label="Build time">15 ticks</td></tr>
-<tr><td>Tremor Probe</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">10</td><td class="num" data-label="Defense">30</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">450</td><td class="num" data-label="Build time">15 ticks</td></tr>
+<tr><td>Drill Cutter</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">30</td><td class="num" data-label="Defense">20</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">200</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">15 ticks</td></tr>
+<tr><td>Bastion Frigate</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">0</td><td class="num" data-label="Defense">40</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">270</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">15 ticks</td></tr>
+<tr><td>Crystal Cruiser</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">60</td><td class="num" data-label="Defense">60</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">960</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">15 ticks</td></tr>
+<tr><td>Mountain Fortress</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">120</td><td class="num" data-label="Defense">100</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">2,560</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">15 ticks</td></tr>
+<tr><td>Tremor Probe</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">10</td><td class="num" data-label="Defense">30</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">450</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">15 ticks</td></tr>
+<tr><td>Deep Driller</td><td data-label="Type">Special ship</td><td class="num" data-label="Attack">0</td><td class="num" data-label="Defense">30</td><td class="num" data-label="Credits">2,000</td><td class="num" data-label="Titanium">500</td><td class="num" data-label="Nexium">300</td><td class="num" data-label="Build time">35 ticks</td></tr>
 </tbody>
 </table>
 
@@ -182,14 +196,17 @@ The tables show the values with the race bonus, and the base value in brackets w
 
 **Bonuses:** +50% nexium yield of refineries, −50% facility cost, −25% research cost, −25% research time
 
+**Special ship:** Guiding Star: +2% attack and defense of the fleet it flies in (at home for the defense); at most 1 Guiding Star counts per started 100 ships
+
 <table class="data race-ships">
-<thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Build time</th></tr></thead>
+<thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Nexium</th><th class="num">Build time</th></tr></thead>
 <tbody>
-<tr><td>Light Seeker</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">40</td><td class="num" data-label="Defense">0</td><td class="num" data-label="Credits">900</td><td class="num" data-label="Titanium">0</td><td class="num" data-label="Build time">20 ticks</td></tr>
-<tr><td>Archivist Frigate</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">0</td><td class="num" data-label="Defense">30</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">140</td><td class="num" data-label="Build time">20 ticks</td></tr>
-<tr><td>Refractor Cruiser</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">60</td><td class="num" data-label="Defense">50</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">850</td><td class="num" data-label="Build time">20 ticks</td></tr>
-<tr><td>Light Cathedral</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">80</td><td class="num" data-label="Defense">100</td><td class="num" data-label="Credits">3,876</td><td class="num" data-label="Titanium">1,751</td><td class="num" data-label="Build time">20 ticks</td></tr>
-<tr><td>Glimmer Probe</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">20</td><td class="num" data-label="Defense">20</td><td class="num" data-label="Credits">1,200</td><td class="num" data-label="Titanium">100</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Light Seeker</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">40</td><td class="num" data-label="Defense">0</td><td class="num" data-label="Credits">900</td><td class="num" data-label="Titanium">0</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Archivist Frigate</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">0</td><td class="num" data-label="Defense">30</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">140</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Refractor Cruiser</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">60</td><td class="num" data-label="Defense">50</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">850</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Light Cathedral</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">80</td><td class="num" data-label="Defense">100</td><td class="num" data-label="Credits">3,876</td><td class="num" data-label="Titanium">1,751</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Glimmer Probe</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">20</td><td class="num" data-label="Defense">20</td><td class="num" data-label="Credits">1,200</td><td class="num" data-label="Titanium">100</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Guiding Star</td><td data-label="Type">Special ship</td><td class="num" data-label="Attack">20</td><td class="num" data-label="Defense">20</td><td class="num" data-label="Credits">2,000</td><td class="num" data-label="Titanium">500</td><td class="num" data-label="Nexium">300</td><td class="num" data-label="Build time">40 ticks</td></tr>
 </tbody>
 </table>
 
@@ -199,15 +216,18 @@ The tables show the values with the race bonus, and the base value in brackets w
 
 **Bonuses:** +1 spy action/tick, −10 ticks build time of facilities and quadrants, −9 ticks ship build time, −5 ticks flight time
 
+**Special ship:** Jump Corvette: Fleet flight time −50% if at least 1 corvette per started 250 ships flies along
+
 <table class="data race-ships">
-<thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Build time</th></tr></thead>
+<thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Nexium</th><th class="num">Build time</th></tr></thead>
 <tbody>
-<tr><td>Gust Fighter</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">30</td><td class="num" data-label="Defense">0</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">120</td><td class="num" data-label="Build time">11 ticks</td></tr>
-<tr><td>Wind Shield</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">0</td><td class="num" data-label="Defense">30</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">150</td><td class="num" data-label="Build time">11 ticks</td></tr>
-<tr><td>Cyclone Frigate</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">50</td><td class="num" data-label="Defense">50</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">935</td><td class="num" data-label="Build time">11 ticks</td></tr>
-<tr><td>Hurricane Dreadnought</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">90</td><td class="num" data-label="Defense">90</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">2,465</td><td class="num" data-label="Build time">11 ticks</td></tr>
-<tr><td>Whisperwing</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">30</td><td class="num" data-label="Defense">10</td><td class="num" data-label="Credits">800</td><td class="num" data-label="Titanium">150</td><td class="num" data-label="Build time">11 ticks</td></tr>
-<tr><td>Calm Warden</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">0</td><td class="num" data-label="Defense">30</td><td class="num" data-label="Credits">150</td><td class="num" data-label="Titanium">300</td><td class="num" data-label="Build time">11 ticks</td></tr>
+<tr><td>Gust Fighter</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">30</td><td class="num" data-label="Defense">0</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">120</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">11 ticks</td></tr>
+<tr><td>Wind Shield</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">0</td><td class="num" data-label="Defense">30</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">150</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">11 ticks</td></tr>
+<tr><td>Cyclone Frigate</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">50</td><td class="num" data-label="Defense">50</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">935</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">11 ticks</td></tr>
+<tr><td>Hurricane Dreadnought</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">90</td><td class="num" data-label="Defense">90</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">2,465</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">11 ticks</td></tr>
+<tr><td>Whisperwing</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">30</td><td class="num" data-label="Defense">10</td><td class="num" data-label="Credits">800</td><td class="num" data-label="Titanium">150</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">11 ticks</td></tr>
+<tr><td>Calm Warden</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">0</td><td class="num" data-label="Defense">30</td><td class="num" data-label="Credits">150</td><td class="num" data-label="Titanium">300</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">11 ticks</td></tr>
+<tr><td>Jump Corvette</td><td data-label="Type">Special ship</td><td class="num" data-label="Attack">20</td><td class="num" data-label="Defense">20</td><td class="num" data-label="Credits">2,000</td><td class="num" data-label="Titanium">500</td><td class="num" data-label="Nexium">300</td><td class="num" data-label="Build time">31 ticks</td></tr>
 </tbody>
 </table>
 
@@ -217,15 +237,18 @@ The tables show the values with the race bonus, and the base value in brackets w
 
 **Bonuses:** −60% combat losses, +40% conquered quadrants, +10% ship capacity
 
+**Special ship:** Nest Ship: Every 10 ticks 1 Carapace Drone per Nest Ship at home, up to the free capacity
+
 <table class="data race-ships">
-<thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Build time</th></tr></thead>
+<thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Nexium</th><th class="num">Build time</th></tr></thead>
 <tbody>
-<tr><td>Carapace Drone</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">10</td><td class="num" data-label="Defense">30</td><td class="num" data-label="Credits">100</td><td class="num" data-label="Titanium">200</td><td class="num" data-label="Build time">20 ticks</td></tr>
-<tr><td>Bladewing</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">40</td><td class="num" data-label="Defense">0</td><td class="num" data-label="Credits">400</td><td class="num" data-label="Titanium">160</td><td class="num" data-label="Build time">20 ticks</td></tr>
-<tr><td>Brood Cruiser</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">60</td><td class="num" data-label="Defense">50</td><td class="num" data-label="Credits">4,880</td><td class="num" data-label="Titanium">0</td><td class="num" data-label="Build time">20 ticks</td></tr>
-<tr><td>Hive Queen</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">100</td><td class="num" data-label="Defense">90</td><td class="num" data-label="Credits">4,920</td><td class="num" data-label="Titanium">1,728</td><td class="num" data-label="Build time">20 ticks</td></tr>
-<tr><td>Feeler</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">20</td><td class="num" data-label="Defense">0</td><td class="num" data-label="Credits">300</td><td class="num" data-label="Titanium">50</td><td class="num" data-label="Build time">20 ticks</td></tr>
-<tr><td>Nest Guard</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">0</td><td class="num" data-label="Defense">20</td><td class="num" data-label="Credits">200</td><td class="num" data-label="Titanium">100</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Carapace Drone</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">10</td><td class="num" data-label="Defense">30</td><td class="num" data-label="Credits">100</td><td class="num" data-label="Titanium">200</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Bladewing</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">40</td><td class="num" data-label="Defense">0</td><td class="num" data-label="Credits">400</td><td class="num" data-label="Titanium">160</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Brood Cruiser</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">60</td><td class="num" data-label="Defense">50</td><td class="num" data-label="Credits">4,880</td><td class="num" data-label="Titanium">0</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Hive Queen</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">100</td><td class="num" data-label="Defense">90</td><td class="num" data-label="Credits">4,920</td><td class="num" data-label="Titanium">1,728</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Feeler</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">20</td><td class="num" data-label="Defense">0</td><td class="num" data-label="Credits">300</td><td class="num" data-label="Titanium">50</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Nest Guard</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">0</td><td class="num" data-label="Defense">20</td><td class="num" data-label="Credits">200</td><td class="num" data-label="Titanium">100</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Nest Ship</td><td data-label="Type">Special ship</td><td class="num" data-label="Attack">0</td><td class="num" data-label="Defense">30</td><td class="num" data-label="Credits">2,000</td><td class="num" data-label="Titanium">500</td><td class="num" data-label="Nexium">300</td><td class="num" data-label="Build time">40 ticks</td></tr>
 </tbody>
 </table>
 
@@ -235,15 +258,17 @@ The tables show the values with the race bonus, and the base value in brackets w
 
 **Bonuses:** +10% ship capacity, −5 ticks flight time, +30% enemy combat losses, −25% nexium yield of refineries (drawback)
 
+**Special ship (Planned):** Ember Bomber: a won attack also destroys facilities
+
 <table class="data race-ships">
-<thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Build time</th></tr></thead>
+<thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Nexium</th><th class="num">Build time</th></tr></thead>
 <tbody>
-<tr><td>Heat Shield</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">0</td><td class="num" data-label="Defense">20</td><td class="num" data-label="Credits">300</td><td class="num" data-label="Titanium">0</td><td class="num" data-label="Build time">20 ticks</td></tr>
-<tr><td>Spark Fighter</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">48</td><td class="num" data-label="Defense">0</td><td class="num" data-label="Credits">400</td><td class="num" data-label="Titanium">150</td><td class="num" data-label="Build time">20 ticks</td></tr>
-<tr><td>Ember Breaker</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">36</td><td class="num" data-label="Defense">70</td><td class="num" data-label="Credits">1,575</td><td class="num" data-label="Titanium">825</td><td class="num" data-label="Build time">20 ticks</td></tr>
-<tr><td>Fire Colossus</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">144</td><td class="num" data-label="Defense">60</td><td class="num" data-label="Credits">4,640</td><td class="num" data-label="Titanium">1,000</td><td class="num" data-label="Build time">20 ticks</td></tr>
-<tr><td>Smoketongue</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">20</td><td class="num" data-label="Defense">0</td><td class="num" data-label="Credits">660</td><td class="num" data-label="Titanium">0</td><td class="num" data-label="Build time">20 ticks</td></tr>
-<tr><td>Ash Watch</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">0</td><td class="num" data-label="Defense">30</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">330</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Heat Shield</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">0</td><td class="num" data-label="Defense">20</td><td class="num" data-label="Credits">300</td><td class="num" data-label="Titanium">0</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Spark Fighter</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">48</td><td class="num" data-label="Defense">0</td><td class="num" data-label="Credits">400</td><td class="num" data-label="Titanium">150</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Ember Breaker</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">36</td><td class="num" data-label="Defense">70</td><td class="num" data-label="Credits">1,575</td><td class="num" data-label="Titanium">825</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Fire Colossus</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">144</td><td class="num" data-label="Defense">60</td><td class="num" data-label="Credits">4,640</td><td class="num" data-label="Titanium">1,000</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Smoketongue</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">20</td><td class="num" data-label="Defense">0</td><td class="num" data-label="Credits">660</td><td class="num" data-label="Titanium">0</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Ash Watch</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">0</td><td class="num" data-label="Defense">30</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">330</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
 </tbody>
 </table>
 
@@ -253,15 +278,17 @@ The tables show the values with the race bonus, and the base value in brackets w
 
 **Bonuses:** −8 ticks flight time, +50% losses of enemy spies, 50% of the target's saved spy actions destroyed by a won attack, 80% cloaked attacks: attacker unknown, no own losses on a victory
 
+**Special ship (Planned):** Interceptor Net: intercepts enemy spy missions before they are carried out
+
 <table class="data race-ships">
-<thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Build time</th></tr></thead>
+<thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Nexium</th><th class="num">Build time</th></tr></thead>
 <tbody>
-<tr><td>Dusk Blade</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">30</td><td class="num" data-label="Defense">10</td><td class="num" data-label="Credits">650</td><td class="num" data-label="Titanium">80</td><td class="num" data-label="Build time">20 ticks</td></tr>
-<tr><td>Twilight Screen</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">0</td><td class="num" data-label="Defense">30</td><td class="num" data-label="Credits">500</td><td class="num" data-label="Titanium">50</td><td class="num" data-label="Build time">20 ticks</td></tr>
-<tr><td>Night Reaver</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">70</td><td class="num" data-label="Defense">30</td><td class="num" data-label="Credits">1,050</td><td class="num" data-label="Titanium">412</td><td class="num" data-label="Build time">20 ticks</td></tr>
-<tr><td>Dark Throne</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">100</td><td class="num" data-label="Defense">80</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">1,955</td><td class="num" data-label="Build time">20 ticks</td></tr>
-<tr><td>Listener</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">20</td><td class="num" data-label="Defense">0</td><td class="num" data-label="Credits">800</td><td class="num" data-label="Titanium">40</td><td class="num" data-label="Build time">20 ticks</td></tr>
-<tr><td>Mirage</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">0</td><td class="num" data-label="Defense">45</td><td class="num" data-label="Credits">150</td><td class="num" data-label="Titanium">500</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Dusk Blade</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">30</td><td class="num" data-label="Defense">10</td><td class="num" data-label="Credits">650</td><td class="num" data-label="Titanium">80</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Twilight Screen</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">0</td><td class="num" data-label="Defense">30</td><td class="num" data-label="Credits">500</td><td class="num" data-label="Titanium">50</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Night Reaver</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">70</td><td class="num" data-label="Defense">30</td><td class="num" data-label="Credits">1,050</td><td class="num" data-label="Titanium">412</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Dark Throne</td><td data-label="Type">Combat</td><td class="num" data-label="Attack">100</td><td class="num" data-label="Defense">80</td><td class="num" data-label="Credits">0</td><td class="num" data-label="Titanium">1,955</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Listener</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">20</td><td class="num" data-label="Defense">0</td><td class="num" data-label="Credits">800</td><td class="num" data-label="Titanium">40</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
+<tr><td>Mirage</td><td data-label="Type">Espionage</td><td class="num" data-label="Attack">0</td><td class="num" data-label="Defense">45</td><td class="num" data-label="Credits">150</td><td class="num" data-label="Titanium">500</td><td class="num" data-label="Nexium">–</td><td class="num" data-label="Build time">20 ticks</td></tr>
 </tbody>
 </table>
 
