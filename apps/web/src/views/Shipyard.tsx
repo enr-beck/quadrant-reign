@@ -171,6 +171,10 @@ export function Shipyard({ game }: { game: GameApi }) {
           {t.overCapacity(fmt(excess), fmt(getDecayCount(excess, homeShips)), i18n.fmtPct(SHIP_OVERCAPACITY_DECAY_RATE))}
         </p>
       )}
+      {/* Eigene Flotten unterwegs auch hier (Feedback #26, 0.78.1), seit 0.80.1 ganz oben */}
+      <Panel title={m.overview.fleets}>
+        <FleetMovements game={game} />
+      </Panel>
       <Panel title={m.inProgress.shipsTitle} collapseId="in-progress-ship">
         <InProgress game={game} items={building} empty={m.inProgress.noShips} />
       </Panel>
@@ -184,10 +188,6 @@ export function Shipyard({ game }: { game: GameApi }) {
       <Panel title={t.spyTitle} aside={capacityInfo}>
         {table('spy')}
         <p className="dim small">{t.note}</p>
-      </Panel>
-      {/* Eigene Flotten unterwegs auch hier, nicht nur in Kommandozentrale und Galaxie (Feedback #26, 0.78.1) */}
-      <Panel title={m.overview.fleets}>
-        <FleetMovements game={game} />
       </Panel>
     </div>
   );

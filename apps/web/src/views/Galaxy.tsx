@@ -35,12 +35,12 @@ import {
   type EmpireId,
   type ShipCounts,
   type ShipTypeId,
-  type SiegeStatus,
   type SpyMission,
 } from '@quadrant-reign/game-core';
 import { Emblem } from '../components/Emblem';
 import { FleetMovements } from '../components/FleetMovements';
 import { QuadrantCell } from '../components/QuadrantCell';
+import { SiegeBadge } from '../components/SiegeBadge';
 import { TickEta } from '../components/TickEta';
 import { Icon } from '../components/Icon';
 import { ActionButton, ConfirmAction, InfoButton, Num, NumberInput, Panel } from '../components/ui';
@@ -55,19 +55,6 @@ import { useI18n } from '../i18n/I18nContext';
 type Mode = 'spy' | 'attack';
 
 const MISSIONS = Object.keys(SPY_MISSION_FACTORS) as SpyMission[];
-
-/** Angriffs-Status als farbiges Etikett; der Tooltip erklärt die Wirkung. */
-function SiegeBadge({ status }: { status: SiegeStatus }) {
-  const { m, fmt, fmtPct } = useI18n();
-  const t = m.galaxy;
-  const window = fmt(SIEGE_WINDOW_TICKS);
-  const title = status === 'white' ? t.siegeTitles.white(window) : t.siegeTitles[status](window, fmtPct(SIEGE_LOSS_FACTOR[status]));
-  return (
-    <span className={`siege siege-${status}`} title={title}>
-      {t.siegeLevels[status]}
-    </span>
-  );
-}
 
 export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navigate; sub?: string }) {
   const i18n = useI18n();
@@ -157,9 +144,9 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
                 <th>{t.empire}</th>
                 <th>{t.race}</th>
                 <th className="num">{t.score}</th>
+                <th className="num">{m.quadrantIntel.column}</th>
                 <th>{t.siege}</th>
                 <th>{t.status}</th>
-                <th className="num">{m.quadrantIntel.column}</th>
                 <th />
               </tr>
             </thead>
@@ -174,6 +161,7 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
                     {nameCell(id)}
                     <td data-label={t.race}><span className={`race-name race-${e.race}`}>{m.races[e.race].name}</span></td>
                     <td className="num" data-label={t.score}><Num value={e.score} /></td>
+                    <QuadrantCell quadrants={e.quadrants} />
                     <td data-label={t.siege}><SiegeBadge status={e.siege} /></td>
                     <td className={attack.ok ? 'good' : 'dim'} data-label={t.status}>
                       {attack.ok ? t.attackable : reasonText(i18n, attack)}
@@ -184,7 +172,6 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
                         </span>
                       )}
                     </td>
-                    <QuadrantCell quadrants={view.empires[id]!.quadrants} />
                     <td className="actions">
                       <button onClick={() => setSelected({ target: id, mode: 'spy' })}>{t.spy}</button>
                       <button onClick={() => setSelected({ target: id, mode: 'attack' })}>{t.attack}</button>
@@ -216,9 +203,9 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
                 <th>{t.empire}</th>
                 <th>{t.race}</th>
                 <th className="num">{t.score}</th>
+                <th className="num">{m.quadrantIntel.column}</th>
                 <th>{t.siege}</th>
                 <th>{t.reason}</th>
-                <th className="num">{m.quadrantIntel.column}</th>
               </tr>
             </thead>
             <tbody>
@@ -229,9 +216,9 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
                     {nameCell(id)}
                     <td data-label={t.race}><span className={`race-name race-${e.race}`}>{m.races[e.race].name}</span></td>
                     <td className="num" data-label={t.score}><Num value={e.score} /></td>
+                    <QuadrantCell quadrants={e.quadrants} />
                     <td data-label={t.siege}><SiegeBadge status={e.siege} /></td>
                     <td className="dim" data-label={t.reason}>{blockedReason(id)}</td>
-                    <QuadrantCell quadrants={view.empires[id]!.quadrants} />
                   </tr>
                 );
               })}

@@ -4,6 +4,16 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.80.1] - 2026-12-12
+
+Small client-only changes from the user's to-do list.
+
+### Changed
+- News: ten versions per page, newest first, with “Previous”/“Next” buttons above and below the list; a link to a version (`#news/<version>`) opens the page that contains it.
+- Galaxy: the points column now sits directly next to the quadrants column in both target tables.
+- Ranking: new column with the attack status (white/yellow/red), the same badge and tooltip as in the galaxy (`SiegeBadge` moved to its own component).
+- Shipyard & Fleet: fleet movements are now the first panel, above the ships under construction.
+
 ## [0.80.0] - 2026-12-12
 
 Phase 84 follow-up: ship brood per tick.

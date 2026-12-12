@@ -33,7 +33,7 @@ import { Reports } from '../src/views/Reports';
 import Gameplay from '../src/views/Gameplay';
 import { Help } from '../src/views/Help';
 import { Market } from '../src/views/Market';
-import { News } from '../src/views/News';
+import { News, NEWS_PAGE_SIZE } from '../src/views/News';
 import { Research } from '../src/views/Research';
 import { Shipyard } from '../src/views/Shipyard';
 import { StatusBar } from '../src/components/StatusBar';
@@ -477,19 +477,25 @@ describe('Ansichten rendern ohne Fehler', () => {
     expect(html).not.toContain('Bergung Verteidiger');
   });
 
-  it('Neuigkeiten: jede Version mit eigener Adresse', () => {
-    const html = renderToStaticMarkup(<News game={api(midGame())} navigate={() => {}} />);
+  it('Neuigkeiten: jede Version mit eigener Adresse, zehn je Seite, Sprung auf die Seite der Version', () => {
+    const first = renderToStaticMarkup(<News game={api(midGame())} navigate={() => {}} />);
+    expect(first.match(/class="panel news-entry"/g)).toHaveLength(NEWS_PAGE_SIZE);
+    expect(first).not.toContain('Version 0.1.0');
+    expect(first).toContain('Seite 1 von');
+    const html = renderToStaticMarkup(<News game={api(midGame())} navigate={() => {}} sub="0.1.0" />);
     expect(html).toContain('<a href="#news/0.1.0">Version 0.1.0</a> · <time');
+    expect(html).not.toContain('<span class="badge">aktuell</span>');
   });
 
   it('Neuigkeiten: Art jedes Punkts und Zeitpunkt der Veröffentlichung', () => {
-    const html = renderToStaticMarkup(<News game={api(midGame())} navigate={() => {}} />);
+    const html = renderToStaticMarkup(<News game={api(midGame())} navigate={() => {}} sub="0.17.0" />);
     expect(html).toContain('<time dateTime="2026-12-05T21:21:49+01:00">');
     expect(html).toContain('<span class="news-kind added">Neu</span> Eine Spielanleitung mit Screenshots');
-    expect(html).toContain('<span class="news-kind changed">Geändert</span> Das Spiel heißt jetzt Quadrant Reign.');
+    const v05 = renderToStaticMarkup(<News game={api(midGame())} navigate={() => {}} sub="0.5.0" />);
+    expect(v05).toContain('<span class="news-kind changed">Geändert</span> Das Spiel heißt jetzt Quadrant Reign.');
     const en = renderToStaticMarkup(
       <I18nContext.Provider value={createI18n('en')}>
-        <News game={api(midGame())} navigate={() => {}} />
+        <News game={api(midGame())} navigate={() => {}} sub="0.5.0" />
       </I18nContext.Provider>,
     );
     expect(en).toContain('<span class="news-kind changed">Changed</span> The game is now called Quadrant Reign.');

@@ -1025,17 +1025,33 @@ test('Neuigkeiten: Hinweis bis zum Öffnen, Versionen neueste zuerst', async ({ 
   await expect(newsTab.locator('.badge')).toHaveText('neu');
   await newsTab.click();
   const entries = page.locator('.news-entry');
-  expect(await entries.count()).toBeGreaterThan(5);
+  // 0.80.1: zehn Versionen je Seite, Blättern mit „Vorherige“/„Nächste“
+  await expect(entries).toHaveCount(10);
   await expect(entries.first()).toContainText('aktuell');
   // Datum und Uhrzeit des Commits, in der Zeitzone des Browsers
   await expect(entries.first()).toContainText(/Version \d+\.\d+\.\d+ · \d{1,2}\.\d{1,2}\.\d{4}, \d{1,2}:\d{2}/);
+  expect(await page.locator('.news-item').count()).toBe(await page.locator('.news-kind').count());
+  await expect(newsTab.locator('.badge')).toHaveCount(0);
+  await page.screenshot({ path: 'e2e-screenshots/10-neuigkeiten.png', fullPage: true });
+
+  // Blättern: erste Seite ohne „Vorherige“, zweite Seite mit älteren Versionen und ohne „aktuell“
+  const pager = page.getByRole('navigation', { name: 'Seiten der Neuigkeiten' }).first();
+  await expect(pager.getByRole('button', { name: /Vorherige/ })).toBeDisabled();
+  await expect(pager).toContainText(/Seite 1 von \d+/);
+  const newest = (await entries.first().locator('h2').textContent())!;
+  await pager.getByRole('button', { name: /Nächste/ }).click();
+  await expect(pager).toContainText(/Seite 2 von \d+/);
+  await expect(entries.first().locator('h2')).not.toHaveText(newest);
+  await expect(page.locator('.news-entry .badge')).toHaveCount(0);
+  await pager.getByRole('button', { name: /Vorherige/ }).click();
+  await expect(entries.first().locator('h2')).toHaveText(newest);
+  // bis zur letzten Seite: dort die älteste Version, „Nächste“ gesperrt
+  const next = pager.getByRole('button', { name: /Nächste/ });
+  while (await next.isEnabled()) await next.click();
+  await expect(entries.last()).toContainText('Version 0.1.0');
   // Jeder Punkt mit Art; 0.8.0: erst „Neu“, dann „Geändert“
   const v08 = entries.filter({ hasText: 'Version 0.8.0' });
   await expect(v08.locator('.news-kind')).toHaveText(['Neu', 'Geändert', 'Geändert']);
-  expect(await page.locator('.news-item').count()).toBe(await page.locator('.news-kind').count());
-  await expect(entries.last()).toContainText('Version 0.1.0');
-  await expect(newsTab.locator('.badge')).toHaveCount(0);
-  await page.screenshot({ path: 'e2e-screenshots/10-neuigkeiten.png', fullPage: true });
 
   // Gelesen bleibt gelesen
   await page.reload();
@@ -1435,6 +1451,15 @@ test('Galaxie: Angriffs-Status je Imperium, eigener Status und Kampfbericht', as
   await expect(status(names.yellow)).toHaveText('Gelb');
   await expect(status(names.white)).toHaveText('Weiß');
   await expect(status(names.yellow)).toHaveAttribute('title', /nur 50\s%/);
+  // 0.80.1: Punkte direkt neben den Quadranten
+  const headers = await targetsPanel.getByRole('columnheader').allTextContents();
+  expect(headers.indexOf('Quadranten')).toBe(headers.indexOf('Punkte') + 1);
+  // auch in der Rangliste
+  await openTab(page, 'Rangliste');
+  const ranking = page.locator('.panel', { hasText: 'Rangliste' });
+  await expect(ranking.getByRole('row').filter({ hasText: names.red }).locator('.siege')).toHaveText('Rot');
+  await expect(ranking.getByRole('row').filter({ hasText: names.yellow }).locator('.siege')).toHaveText('Gelb');
+  await openTab(page, 'Galaxie');
   // eigener Status (vor dem Kampf gelb, durch den Kampf gelb oder rot) mit Ende
   await expect(targetsPanel.locator('.own-siege')).toContainText(/Dein Angriffs-Status: (Gelb|Rot) weiß ab Tick \d+/);
   await expect(targetsPanel).toContainText('Weiß = keine, Gelb = eine (Verluste nur 50 %), Rot = mehrere (nur 25 %)');
@@ -1634,6 +1659,9 @@ test('Rangliste: alle Imperien nach Punkten, eigenes hervorgehoben', async ({ pa
   const ownRank = (await own.locator('td').first().textContent())!.replace('.', '');
   await expect(panel.getByText(`Dein Platz: ${ownRank} von 4`)).toBeVisible();
   await expect(rows.filter({ hasText: 'KI' })).toHaveCount(3);
+  // Angriffs-Status wie in der Galaxie (0.80.1)
+  await expect(panel.getByRole('columnheader', { name: 'Angriffs-Status' })).toBeVisible();
+  await expect(rows.locator('td[data-label="Angriffs-Status"] .siege')).toHaveCount(4);
   await page.screenshot({ path: 'e2e-screenshots/50-rangliste.png', fullPage: true });
 
   // Punkte ändern sich mit dem Spiel: gekaufte Quadranten erhöhen die eigenen Punkte, sobald sie angekommen sind
@@ -1945,6 +1973,8 @@ test('Werft & Flotte: zeigt die eigenen Flottenbewegungen mit Angriffs- und Spio
   await openTab(page, 'Werft & Flotte');
   const movements = page.locator('.panel', { has: page.getByRole('heading', { name: 'Flottenbewegungen', exact: true }) });
   await expect(movements.getByRole('listitem')).toHaveCount(2);
+  // 0.80.1: ganz oben, vor den Schiffen im Bau
+  await expect(page.locator('main .panel h2').first()).toHaveText('Flottenbewegungen');
   await expect(movements.getByRole('listitem').filter({ hasText: 'Spione (Aufklärung)' })).toContainText(`→ ${enemyName}`);
   await expect(movements.getByRole('listitem').filter({ hasText: 'Spione (Aufklärung)' })).toContainText('5× Nachtfalke');
   await expect(movements.getByRole('listitem').filter({ hasText: 'Linienkreuzer' })).toContainText('30× Linienkreuzer');

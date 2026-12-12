@@ -169,6 +169,11 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await expect(page.locator('td[data-label="Angriffs-Status"]').first()).toBeVisible();
       await expectMobileLayout(page, width, 'Galaxie mit Angriffs-Status');
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-32-angriffs-status.png`, fullPage: true });
+      // Rangliste mit Angriffs-Status (0.80.1)
+      await openTab(page, 'Rangliste', 'tap');
+      await expect(page.locator('table.ranking td[data-label="Angriffs-Status"] .siege').first()).toBeVisible();
+      await expectMobileLayout(page, width, 'Rangliste mit Angriffs-Status');
+      await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-33-rangliste-status.png`, fullPage: true });
     });
 
     test('„In Arbeit“ nach Art gruppiert passt auf den Bildschirm (Feedback #25)', async ({ page }) => {
@@ -676,6 +681,10 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await page.getByRole('link', { name: /^Neuigkeiten/ }).tap();
       await expect(page.locator('.news-entry').first()).toBeVisible();
       await expectMobileLayout(page, width, 'Neuigkeiten ohne Spiel');
+      // Blättern (0.80.1): Knöpfe groß genug, zweite Seite passt ebenfalls
+      await page.getByRole('button', { name: /Nächste/ }).first().tap();
+      await expect(page.getByRole('navigation', { name: 'Seiten der Neuigkeiten' }).first()).toContainText('Seite 2');
+      await expectMobileLayout(page, width, 'Neuigkeiten Seite 2');
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-631-neuigkeiten.png` });
       await page.getByRole('link', { name: 'Zurück zum Start' }).first().tap();
       await page.getByRole('link', { name: 'Hilfe', exact: true }).tap();

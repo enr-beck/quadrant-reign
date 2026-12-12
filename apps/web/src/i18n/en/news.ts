@@ -8,8 +8,23 @@ export const news: Messages['news'] = {
   newHint: 'There is unread news',
   version: (version: string) => `Version ${version}`,
   latest: 'current',
+  pager: {
+    label: 'News pages',
+    previous: '‹ Previous',
+    next: 'Next ›',
+    page: (page: string, total: string) => `Page ${page} of ${total}`,
+  },
   kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
   entries: {
+    '0.80.1': {
+      title: 'Tidier lists',
+      items: [
+        changed('News: ten versions per page, newest first; use “Previous” and “Next” to browse older versions.'),
+        changed('Galaxy: points now sit right next to quadrants.'),
+        changed('Ranking: new column with the attack status (white, yellow, red), as in the galaxy.'),
+        changed('Shipyard & Fleet: your fleets in flight are now at the very top.'),
+      ],
+    },
     '0.80.0': {
       title: 'Stronger ship brood',
       items: [

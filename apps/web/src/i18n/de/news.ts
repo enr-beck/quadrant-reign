@@ -7,8 +7,23 @@ export const news = {
   newHint: 'Es gibt ungelesene Neuigkeiten',
   version: (version: string) => `Version ${version}`,
   latest: 'aktuell',
+  pager: {
+    label: 'Seiten der Neuigkeiten',
+    previous: '‹ Vorherige',
+    next: 'Nächste ›',
+    page: (page: string, total: string) => `Seite ${page} von ${total}`,
+  },
   kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
   entries: {
+    '0.80.1': {
+      title: 'Übersichtlichere Listen',
+      items: [
+        changed('Neuigkeiten: zehn Versionen je Seite, neueste zuerst; mit „Vorherige“ und „Nächste“ blätterst du zu älteren Versionen.'),
+        changed('Galaxie: Die Punkte stehen jetzt direkt neben den Quadranten.'),
+        changed('Rangliste: neue Spalte mit dem Angriffs-Status (Weiß, Gelb, Rot) wie in der Galaxie.'),
+        changed('Werft & Flotte: Deine Flotten unterwegs stehen jetzt ganz oben.'),
+      ],
+    },
     '0.80.0': {
       title: 'Stärkere Schiffsbrut',
       items: [

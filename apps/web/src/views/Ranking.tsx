@@ -2,6 +2,7 @@ import { getRanking, isNewbieProtected } from '@quadrant-reign/game-core';
 import { Emblem } from '../components/Emblem';
 import { EmpireTreemap } from '../components/EmpireTreemap';
 import { QuadrantCell } from '../components/QuadrantCell';
+import { SiegeBadge } from '../components/SiegeBadge';
 import { Num, Panel } from '../components/ui';
 import type { GameApi } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
@@ -30,6 +31,7 @@ export function Ranking({ game }: { game: GameApi }) {
               <th className="num">{t.score}</th>
               <th className="num">{t.behind}</th>
               <th className="num">{m.quadrantIntel.column}</th>
+              <th>{m.galaxy.siege}</th>
               <th>{t.status}</th>
             </tr>
           </thead>
@@ -48,6 +50,7 @@ export function Ranking({ game }: { game: GameApi }) {
                   <td className="num" data-label={t.score}><Num value={points} /></td>
                   <td className="num dim" data-label={t.behind}>{behind > 0 ? <>−<Num value={behind} /></> : '–'}</td>
                   <QuadrantCell quadrants={e.quadrants} />
+                  <td data-label={m.galaxy.siege}><SiegeBadge status={e.siege} /></td>
                   <td className="dim" data-label={t.status}>{isNewbieProtected(view, e) ? t.protectedUntil(fmt(e.protectedUntilTick)) : ''}</td>
                 </tr>
               );

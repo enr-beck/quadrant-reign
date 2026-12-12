@@ -322,6 +322,8 @@ button.info-button { min-width: 40px; min-height: 40px; padding: 0 0.3rem; verti
 /* Art eines Punkts in den Neuigkeiten */
 .news-entry ul { list-style: none; padding-left: 0; }
 .news-item { margin: 0.35rem 0; }
+.pager { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 0.75rem; }
+.news-pager-bottom .pager { margin-top: 0; }
 .news-kind { display: inline-block; min-width: 5.2rem; text-align: center; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; border: 1px solid currentColor; border-radius: 3px; padding: 0 0.3rem; margin-right: 0.3rem; vertical-align: 0.1em; }
 .news-kind.added { color: var(--good); }
 .news-kind.changed { color: var(--accent); }
