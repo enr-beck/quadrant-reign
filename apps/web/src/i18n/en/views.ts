@@ -307,6 +307,9 @@ export const ranking: Messages['ranking'] = {
       `Size of the ${n} empires by score: ${top} has the largest share with ${topShare}, your share is ${ownShare}`,
     rankPoints: (rank: N, points: N) => `#${rank} · ${points} pts`,
     pointsShare: (points: N, share: N) => `${points} points (${share})`,
+    open: (rank: N, name: string) => `#${rank}: ${name} – open in the galaxy`,
+    clickHint: 'Click to open in the galaxy',
+    tapAgain: 'Tap again to open in the galaxy',
   },
   note: 'Score comes from quadrants, facilities, ships (including those under way) and research. Equal scores share a rank; "behind" refers to the next better empire. The quadrant count sets the size corridor for attacks and espionage. A shield with a percentage next to the name is the siege status as in the galaxy: the share the empire still loses in a further defeat.',
 };

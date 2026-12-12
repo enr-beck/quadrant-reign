@@ -586,8 +586,13 @@ table.hostile-log td { vertical-align: top; }
 .empire-treemap .cushion { pointer-events: none; }
 .empire-treemap .own-ring { fill: none; stroke: var(--text); stroke-width: 3; pointer-events: none; }
 .empire-treemap .tile.hovered .fill { filter: brightness(1.15); }
+.empire-treemap a.tile { cursor: pointer; }
+.empire-treemap a.tile:focus { outline: none; }
+.empire-treemap a.tile:focus-visible .fill { stroke: var(--accent); stroke-width: 2; }
+tr[data-empire]:focus { outline: none; }
 .empire-treemap .label { fill: var(--bg); font-size: 12px; font-weight: 600; pointer-events: none; }
 .empire-treemap .label.points { font-weight: 400; }
+.empire-treemap .chart-tooltip { white-space: normal; box-sizing: border-box; }
 .treemap-legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; align-items: center; margin-top: 0.4rem; }
 .treemap-legend ul { display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; list-style: none; margin: 0; padding: 0; }
 .treemap-legend li { display: inline-flex; align-items: center; gap: 0.35rem; }

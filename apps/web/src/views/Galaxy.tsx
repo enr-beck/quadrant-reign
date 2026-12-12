@@ -48,7 +48,7 @@ import { Icon } from '../components/Icon';
 import { ActionButton, ConfirmAction, InfoButton, Num, NumberInput, Panel } from '../components/ui';
 import { estimateDefense, estimateSpyDefense, isLowerBound, latestIntel, reconReports } from '../game/intel';
 import { routeHash } from '../route';
-import { clearAttackDraft, parseAttackSub, parseSpySub, peekAttackDraft } from '../game/attackDraft';
+import { clearAttackDraft, parseAttackSub, parseEmpireSub, parseSpySub, peekAttackDraft } from '../game/attackDraft';
 import type { Navigate } from '../tabs';
 import type { GameApi } from '../game/useGame';
 import { reasonText, shipList } from '../game/text';
@@ -74,6 +74,15 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
     else if (spyTarget !== null && view.empires[spyTarget] && spyTarget !== playerId) setSelected({ target: spyTarget, mode: 'spy' });
     // nur beim Wechsel des Unterziels
   }, [attackTarget, spyTarget]);
+  // #galaxy/empire-<Ziel> (Ranglisten-Karte, Phase 106): Zeile des Imperiums hervorheben und anzeigen
+  const focusTarget = parseEmpireSub(sub);
+  const rowClass = (id: EmpireId) => (selected?.target === id || focusTarget === id ? 'highlight' : undefined);
+  useEffect(() => {
+    if (focusTarget === null) return;
+    const row = document.querySelector<HTMLElement>(`tr[data-empire="${CSS.escape(focusTarget)}"]`);
+    row?.scrollIntoView({ block: 'center' });
+    row?.focus({ preventScroll: true });
+  }, [focusTarget]);
   const close = () => {
     setSelected(null);
     if (sub !== undefined) navigate('galaxy');
@@ -164,7 +173,7 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
                 const cooldown = getAttackCooldownRemaining(view, me, id);
                 const revenge = getRevengeTicksLeft(view, me, id);
                 return (
-                  <tr key={id} className={selected?.target === id ? 'highlight' : undefined}>
+                  <tr key={id} className={rowClass(id)} data-empire={id} tabIndex={focusTarget === id ? -1 : undefined}>
                     {nameCell(id)}
                     <td data-label={t.race}><span className={`race-name race-${e.race}`}>{m.races[e.race].name}</span></td>
                     <QuadrantCell quadrants={e.quadrants} />
@@ -219,7 +228,7 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
               {blocked.map((id) => {
                 const e = view.empires[id]!;
                 return (
-                  <tr key={id}>
+                  <tr key={id} className={rowClass(id)} data-empire={id} tabIndex={focusTarget === id ? -1 : undefined}>
                     {nameCell(id)}
                     <td data-label={t.race}><span className={`race-name race-${e.race}`}>{m.races[e.race].name}</span></td>
                     <QuadrantCell quadrants={e.quadrants} />

@@ -40,6 +40,30 @@ forEachWidth((width) => {
     await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-33-rangliste-status.png`, fullPage: true });
   });
 
+  test('Ranglisten-Karte: zweimal tippen öffnet das Imperium in der Galaxie', async ({ page }) => {
+    const { session, enemyName } = reconSession();
+    await loadSession(page, session);
+    await openTab(page, 'Rangliste', 'tap');
+    const map = page.locator('.empire-treemap');
+    const tile = map.getByRole('link', { name: new RegExp(`: ${enemyName} – in der Galaxie öffnen$`) });
+    // Erster Tipp zeigt nur den Tooltip
+    await tile.locator('rect.fill').tap();
+    await expect(map.locator('.chart-tooltip')).toContainText('Nochmals tippen: in der Galaxie öffnen');
+    await expect(page).toHaveURL(/#ranking/);
+    await expectMobileLayout(page, width, 'Ranglisten-Karte mit Tooltip');
+    await map.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-34-rangliste-tooltip.png` });
+    // Zweiter Tipp öffnet die Galaxie mit hervorgehobener Zeile, von dort weiter zur Spionage
+    await tile.locator('rect.fill').tap();
+    await expect(page).toHaveURL(/#galaxy\/empire-/);
+    const row = page.locator('table.targets tr.highlight');
+    await expect(row).toContainText(enemyName);
+    await expect(row).toBeInViewport();
+    await expectMobileLayout(page, width, 'Galaxie mit hervorgehobenem Imperium');
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-34-rangliste-galaxie.png` });
+    await row.getByRole('button', { name: 'Spionage' }).tap();
+    await expect(page.locator('.panel', { hasText: 'Mission starten' })).toBeVisible();
+  });
+
   test('Spionageformular mit mehreren Schiffstypen passt auf den Bildschirm', async ({ page }) => {
     const { session, enemyName } = reconSession();
     await loadSession(page, session);

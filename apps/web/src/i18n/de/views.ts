@@ -307,6 +307,9 @@ export const ranking = {
       `Größe der ${n} Imperien nach Punkten: ${top} hat den größten Anteil mit ${topShare}, dein Anteil beträgt ${ownShare}`,
     rankPoints: (rank: N, points: N) => `${rank}. Platz · ${points} P.`,
     pointsShare: (points: N, share: N) => `${points} Punkte (${share})`,
+    open: (rank: N, name: string) => `${rank}. Platz: ${name} – in der Galaxie öffnen`,
+    clickHint: 'Klicken: in der Galaxie öffnen',
+    tapAgain: 'Nochmals tippen: in der Galaxie öffnen',
   },
   note: 'Punkte ergeben sich aus Quadranten, Einrichtungen, Schiffen (auch unterwegs) und Forschung. Gleiche Punkte teilen sich einen Platz; der Rückstand bezieht sich auf das nächstbessere Imperium. Die Quadrantenzahl bestimmt den Größenkorridor für Angriff und Spionage. Ein Schild mit Prozentwert neben dem Namen ist der Angriffs-Status wie in der Galaxie: der Anteil, den das Imperium bei einer weiteren Niederlage noch verliert.',
 };
