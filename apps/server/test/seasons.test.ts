@@ -245,6 +245,20 @@ describe('SeasonStore', () => {
     expect(summarizeRaces(standingsFrom(r.snapshot()))).toEqual(summary);
   });
 
+  it('nennt die Ø Forschungspunkte je Rasse (Phase 105)', () => {
+    const r = room(3);
+    const standings = standingsFrom(r.snapshot());
+    const human = standings.find((s) => !s.isAI)!;
+    const changed = standings.map((s) => (s === human ? { ...s, researchPoints: 123 } : s));
+    const row = summarizeRaces(changed).find((row) => !row.isAI)!;
+    expect(row.avgResearchPoints).toBe(123);
+    const ai = summarizeRaces(changed).filter((row) => row.isAI);
+    for (const group of ai) {
+      const list = standings.filter((s) => s.isAI && s.race === group.race);
+      expect(group.avgResearchPoints).toBeCloseTo(list.reduce((sum, s) => sum + s.researchPoints, 0) / list.length, 1);
+    }
+  });
+
   it('liefert den neuesten Messpunkt und den ausgedünnten Verlauf je Imperium (Phase 70)', () => {
     const store = SeasonStore.open(':memory:');
     const r = room(0);

@@ -94,6 +94,11 @@ forEachWidth((width) => {
     await expect(page.getByRole('row', { name: /^Berichtsstufe Basis$/ })).toBeVisible();
     await expectMobileLayout(page, width, 'Basis-Aufklärungsbericht');
     await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-63-aufklaerung-basis.png`);
+    // Im Kampfrechner gelten Schiffe und Forschung als unbekannt (Phase 105)
+    await page.getByRole('link', { name: 'Im Kampfrechner öffnen' }).tap();
+    await expect(page.locator('.calc-ships-unknown')).toBeVisible();
+    await expectMobileLayout(page, width, 'Kampfrechner mit unbekannten Werten');
+    await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-105-kampfrechner-unbekannt.png`);
   });
 
   test('Bericht über abgewehrte Spionage passt auf den Bildschirm', async ({ page }) => {

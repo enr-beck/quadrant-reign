@@ -384,3 +384,11 @@ export const hostileNotice = {
   dismiss: 'Gesehen',
   badgeHint: (n: N) => `${n} neue feindliche Aktion(en)`,
 };
+
+export const revengeNotice = {
+  title: 'Racherecht läuft bald ab',
+  entry: (attacker: string) => `Gegen ${attacker}: endet`,
+  attack: 'Angreifen',
+  hint: 'Solange das Racherecht gilt, darfst du den Angreifer auch außerhalb des Größenkorridors angreifen und ausspionieren. Danach gelten wieder die normalen Regeln.',
+  dismiss: 'Ausblenden',
+};

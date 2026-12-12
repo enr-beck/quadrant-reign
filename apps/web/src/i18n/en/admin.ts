@@ -196,6 +196,7 @@ export const adminSeasons: Messages['adminSeasons'] = {
   avgQuadrantPoints: 'Ø quadrant points',
   avgBuildingPoints: 'Ø building points',
   avgShipPoints: 'Ø ship points',
+  avgResearchPoints: 'Ø research points',
   attacks: 'Attacks won / lost',
   defenses: 'Defenses won / lost',
   wonLost: (won: N, lost: N) => `${won} / ${lost}`,

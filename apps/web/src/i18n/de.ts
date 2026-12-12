@@ -7,7 +7,7 @@
  * in fester Reihenfolge zusammengesetzt. Neue Abschnitte im passenden Bereich anlegen
  * und hier sowie in en.ts eintragen.
  */
-import { common, races, buildings, ships, research, raceGuide, modifiers, reasons, missions, events, hostileNotice } from './de/game.ts';
+import { common, races, buildings, ships, research, raceGuide, modifiers, reasons, missions, events, hostileNotice, revengeNotice } from './de/game.ts';
 import { online, away, feedback, app, account, settings, notify, status, seasonEnd, emblem, update, install } from './de/app.ts';
 import { newGame, quests } from './de/start.ts';
 import { help, gameplay } from './de/help.ts';
@@ -32,6 +32,7 @@ export const de = {
   missions,
   events,
   hostileNotice,
+  revengeNotice,
   away,
   feedback,
   app,

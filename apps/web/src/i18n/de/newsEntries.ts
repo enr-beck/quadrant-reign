@@ -10,8 +10,11 @@ export const newsEntries = {
     items: [
       added('Hall of Fame: Für jede beendete Season siehst du den Sieger und die komplette Endrangliste, auf der Startseite und im Spiel unter Rangliste.'),
       added('Der Kampfrechner zeigt, was Spezialschiffe nach dem Kampf bewirken: zurückgeholte Schiffe der Bergungsträger, assimilierte Schiffe, die Beute der Hortplünderer und die von Glutbombern niedergebrannten Einrichtungen.'),
+      added('Läuft ein Racherecht bald ab, erscheint ein Hinweis mit der Restzeit und einem Knopf zum Angriff.'),
       changed('Nach dem Ende einer Season heißt die Rangliste „Endstand der Season“.'),
       changed('Den Bergungsträger kannst du im Kampfrechner jetzt mit in die Flotte nehmen.'),
+      changed('Was ein Bericht nicht aufgeklärt hat (Schiffe oder Forschung), markiert der Kampfrechner als unbekannt; die Verteidigung gilt dann als Untergrenze.'),
+      fixed('Eingefügter Text eines Basisberichts mit „nicht aufgeklärt“ wurde im Kampfrechner als „keine Schiffe“ gelesen.'),
     ],
   },
   '0.88.1': {

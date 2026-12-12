@@ -3,7 +3,7 @@
  * The texts are split by area into `en/<area>.ts` and assembled here.
  */
 import type { Messages } from './de.ts';
-import { common, races, buildings, ships, research, raceGuide, modifiers, reasons, missions, events, hostileNotice } from './en/game.ts';
+import { common, races, buildings, ships, research, raceGuide, modifiers, reasons, missions, events, hostileNotice, revengeNotice } from './en/game.ts';
 import { online, away, feedback, app, account, settings, notify, status, seasonEnd, emblem, update, install } from './en/app.ts';
 import { newGame, quests } from './en/start.ts';
 import { help, gameplay } from './en/help.ts';
@@ -26,6 +26,7 @@ export const en: Messages = {
   missions,
   events,
   hostileNotice,
+  revengeNotice,
   away,
   feedback,
   app,

@@ -2,7 +2,7 @@ import { getRaceShipStats, getRaceShipTypes, RACE_IDS, SHIPS, type CombatProfile
 import { Icon } from '../../components/Icon';
 import { NumberInput } from '../../components/ui';
 import { useI18n } from '../../i18n/I18nContext';
-import { DEFENDER_BUILDINGS, DEFENDER_RESEARCH, SIEGE_LEVELS } from './state';
+import { DEFENDER_BUILDINGS, DEFENDER_RESEARCH, SIEGE_LEVELS, type Unknown } from './state';
 
 /** Eingaben zum Gegner: Ziel, Rasse, Quadranten, Belagerung, Schiffe, Forschung und Einrichtungen. */
 export function EnemyFields({
@@ -14,6 +14,7 @@ export function EnemyFields({
   onChangeRace,
   onSiege,
   setEnemy,
+  unknown,
   onClear,
 }: {
   view: PlayerView;
@@ -24,6 +25,7 @@ export function EnemyFields({
   onChangeRace: (race: RaceId) => void;
   onSiege: (siege: SiegeStatus) => void;
   setEnemy: (patch: Partial<CombatProfile>) => void;
+  unknown: Unknown;
   onClear: () => void;
 }) {
   const { m, fmtDecimal } = useI18n();
@@ -74,6 +76,7 @@ export function EnemyFields({
         </button>
       </div>
 
+      {unknown.ships && <p className="calc-unknown calc-ships-unknown">{t.shipsUnknown}</p>}
       <table className="data calc-enemy-ships">
         <thead>
           <tr>
@@ -101,6 +104,7 @@ export function EnemyFields({
       </table>
 
       <h3>{t.researchBuildings}</h3>
+      {unknown.research && <p className="calc-unknown calc-research-unknown">{t.researchUnknown}</p>}
       <div className="inline calc-fields">
         {DEFENDER_RESEARCH.map((id) => (
           <label key={id}>
@@ -122,11 +126,14 @@ export function EnemyFields({
 /** Geschätzte Verteidigung des Gegners und Größenschutz. */
 export function DefenseSummary({
   sim,
+  unknown,
   scoreFromGalaxy,
   enemyScore,
   ownScore,
 }: {
   sim: CombatSimulation;
+  /** Schiffe oder Forschung im Bericht nicht aufgeklärt: die Werte sind eine Untergrenze */
+  unknown: boolean;
   scoreFromGalaxy: boolean;
   enemyScore: number;
   ownScore: number;
@@ -136,6 +143,7 @@ export function DefenseSummary({
   return (
     <>
       <h3>{t.defenseTitle}</h3>
+      {unknown && <p className="calc-unknown calc-defense-unknown">{t.defenseUnknown}</p>}
       <table className="kv calc-defense">
         <tbody>
           <tr>

@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { applyAction, validateAction } from '../src/actions';
 import { aiAttack } from '../src/ai';
-import { AI_PROFILES, REVENGE_TICKS } from '../src/constants';
+import { AI_PROFILES, REVENGE_TICKS, REVENGE_WARNING_TICKS } from '../src/constants';
 import {
   checkCanAttack,
   checkCanAttackInView,
   checkCanSpy,
+  getExpiringRevenge,
   getRevengeTicksLeft,
   hasRevengeRight,
 } from '../src/protection';
@@ -146,5 +147,29 @@ describe('KI und Racherecht', () => {
     const s = updateEmpire(aiGame(), A, (e) => ({ ...e, revengeUntilByTarget: { [B]: aiGame().tick + 10 } }));
     const fleet = aiAttack(s, A, profile).empires[A]!.fleets;
     expect(fleet.at(-1)!.targetId).toBe(B);
+  });
+});
+
+describe('Racherecht läuft bald ab (Phase 105)', () => {
+  it('nennt nur Racherechte mit höchstens REVENGE_WARNING_TICKS Restticks, das kürzeste zuerst', () => {
+    const state = game();
+    const t = state.tick;
+    const s = updateEmpire(state, B, (e) => ({
+      ...e,
+      revengeUntilByTarget: { [A]: t + REVENGE_WARNING_TICKS, [C]: t + 1, 'empire-04': t + REVENGE_WARNING_TICKS + 1, 'empire-05': t },
+    }));
+    expect(getExpiringRevenge(s, s.empires[B]!)).toEqual([
+      { targetId: C, until: t + 1, ticksLeft: 1 },
+      { targetId: A, until: t + REVENGE_WARNING_TICKS, ticksLeft: REVENGE_WARNING_TICKS },
+    ]);
+  });
+
+  it('ein frisches Racherecht nach dem Kampf gilt noch nicht als ablaufend, kurz vor Ende schon', () => {
+    const s = afterAttack();
+    expect(getExpiringRevenge(s, s.empires[B]!)).toEqual([]);
+    const late = runTicks(s, REVENGE_TICKS - REVENGE_WARNING_TICKS);
+    expect(getExpiringRevenge(late, late.empires[B]!).map((r) => r.targetId)).toEqual([A]);
+    const over = runTicks(late, REVENGE_WARNING_TICKS);
+    expect(getExpiringRevenge(over, over.empires[B]!)).toEqual([]);
   });
 });

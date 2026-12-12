@@ -89,6 +89,7 @@ export function summarizeRaces(standings: readonly Standing[]): RaceSummary[] {
       avgQuadrantPoints: avg(list, (s) => s.quadrantPoints),
       avgBuildingPoints: avg(list, (s) => s.buildingPoints),
       avgShipPoints: avg(list, (s) => s.shipPoints),
+      avgResearchPoints: avg(list, (s) => s.researchPoints),
       attacksWon: total(list, 'attacksWon'),
       attacksLost: total(list, 'attacksLost'),
       defensesWon: total(list, 'defensesWon'),

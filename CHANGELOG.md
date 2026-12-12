@@ -6,7 +6,7 @@ Larger changes and everything that affects the server (server code, protocol, sa
 
 ## [0.89.0] - 2026-12-12
 
-Phases 103 and 104: combat calculator with special ship abilities (client) and final ranking with hall of fame (server and protocol 45); save format unchanged. 0.88.2 was not tagged, so phase 103 is part of this version.
+Phases 103, 104 and 105: combat calculator with special ship abilities (client), final ranking with hall of fame (server and protocol 45) and small gaps in calculator, right of revenge and season race summary; save format unchanged. 0.88.2 was not tagged, so phase 103 is part of this version.
 
 ### Added
 - Hall of fame: for every ended season the winner (rank 1 of the final ranking, AI empires included; several on a tie) and the complete final ranking (rank, empire with emblem and AI tag, race, quadrants, points), collapsed in a `<details>` element. Shown on the start page below the season overview and in the game in the ranking tab (online only, `OnlineHallOfFame`, fetched over a short own connection like the start page).
@@ -15,9 +15,15 @@ Phases 103 and 104: combat calculator with special ship abilities (client) and f
 - game-core: `getSeasonWinners()` and `SEASON_WINNER_RANK` in `ranking.ts`.
 - Combat calculator: the expected outcome lists what the special ships of the winning side do after the battle, with the same formulas as the real battle: ships recovered by salvage carriers (own or the enemy's), ships assimilated by assimilators (limited by free ship capacity), loot of hoard raiders from the enemy's unprotected stockpile in the loaded report ("unknown" without a report), and facilities burned down by cinder bombers (largest stock first, "none" if the target has less than `EMBER_BOMBER_MIN_SCORE_RATIO` of your points).
 - game-core: `getBattleAftermath()` (shared by `resolveBattle` and `simulateCombat`), `CombatSimulation.aftermath`, `getCalculatorShipTypes()`; `simulateCombat` options `attackerFreeCapacity` and `defenderResources`.
+- Notice when a right of revenge is about to expire (phase 105): above the open tab, as soon as a right of revenge has at most `REVENGE_WARNING_TICKS` (12) ticks left, with remaining time, an "Attack" button that opens the attack form and "Hide" (remembered per right of revenge in `localStorage`). game-core: `getExpiringRevenge()` in `protection.ts`. Client only, no new event in the save.
+- Season race summary (phase 105): average research points per race (`SeasonRaceSummary.avgResearchPoints`, new field, still protocol 45 since 0.89.0 is unreleased), in `season races` and in the admin area "Seasons".
 
 ### Changed
 - Combat calculator: the own fleet also offers the salvage carrier (no attack of its own, but its ability works after a won battle).
+- Combat calculator (phase 105): ships or research that a report did not reveal are marked as unknown (note at the input, defense marked as a lower bound) instead of silently counting as 0. Entering a value yourself removes the mark.
+
+### Fixed
+- Combat calculator (phase 105): pasted text of a basic recon report with "not revealed" was read as "no ships"; `parseReportText` now recognises it (`unrevealed`).
 - `getShipCapacity`/`getDockShipCapacity` accept a combat profile (only race, quadrants, research and facilities are needed).
 
 ## [0.88.1] - 2026-12-12

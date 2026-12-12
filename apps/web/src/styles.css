@@ -603,6 +603,10 @@ table.hostile-log td { vertical-align: top; }
 .hostile-notice.lost { border-color: var(--bad); }
 .hostile-notice.lost h2 { color: var(--bad); }
 .hostile-notice.repelled { border-color: var(--warn); }
+/* Racherecht läuft bald ab (Phase 105) */
+.revenge-notice { margin-bottom: 1rem; border-color: var(--warn); }
+.revenge-notice h2 { color: var(--warn); }
+.revenge-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 0.8rem; }
 .away-sub { margin-top: 0.8rem; }
 .away-idle p { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.8rem; }
 .away-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: flex-end; margin-top: 0.6rem; }
@@ -635,6 +639,7 @@ table.hostile-log td { vertical-align: top; }
 .calc-paste textarea:focus { outline: 1px solid var(--accent); outline-offset: 1px; }
 .calc-message p { margin: 0.15rem 0; }
 .calc-fields { margin: 0.75rem 0; }
+.calc-unknown { color: var(--warn); margin: 0.5rem 0; }
 .calc-verdict { font-size: 1.1rem; }
 .calc-verdict .warn { color: var(--warn); }
 .report-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 0.5rem; }
