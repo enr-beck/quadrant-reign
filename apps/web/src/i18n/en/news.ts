@@ -16,6 +16,12 @@ export const news: Messages['news'] = {
   },
   kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
   entries: {
+    '0.80.2': {
+      title: 'Calmer target list',
+      items: [
+        changed('Galaxy: “Status” now only shows restrictions such as a cooldown or a right of revenge. An empty field means: attackable right away.'),
+      ],
+    },
     '0.80.1': {
       title: 'Tidier lists',
       items: [

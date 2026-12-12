@@ -292,7 +292,7 @@ export const galaxy = {
   score: 'Punkte',
   status: 'Status',
   protectedUntil: (n: N) => `Anfängerschutz bis Tick ${n}`,
-  attackable: 'angreifbar',
+  statusNote: 'Ohne Eintrag unter „Status“ ist ein Ziel sofort angreifbar; dort stehen nur Einschränkungen wie Wartezeit oder Racherecht.',
   cooldown: (n: N) => ` (${n} T)`,
   revenge: (n: N) => `Racherecht · noch ${n} T`,
   revengeTitle: 'Dieses Imperium hat dich angegriffen. Du darfst es auch außerhalb des Größenkorridors angreifen und ausspionieren; dein erster Gegenangriff verbraucht das Recht.',

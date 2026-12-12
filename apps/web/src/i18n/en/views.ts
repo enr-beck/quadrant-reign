@@ -293,7 +293,7 @@ export const galaxy: Messages['galaxy'] = {
   score: 'Score',
   status: 'Status',
   protectedUntil: (n: N) => `Newcomer protection until tick ${n}`,
-  attackable: 'attackable',
+  statusNote: 'An empty “Status” means the target can be attacked right away; it only lists restrictions such as a cooldown or a right of revenge.',
   cooldown: (n: N) => ` (${n} t)`,
   revenge: (n: N) => `Revenge · ${n} t left`,
   revengeTitle: 'This empire attacked you. You may attack and spy on it even outside the size corridor; your first counter-attack uses up the right.',

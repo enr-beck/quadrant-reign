@@ -1119,8 +1119,10 @@ test('Spionage, Angriff und Kampfbericht', async ({ page }) => {
 
   // Anfängerschutz abwarten: jetzt stehen Gegner unter den erreichbaren Zielen
   await ticks(page, NEWBIE_PROTECTION_TICKS);
-  const target = targetsPanel.getByRole('row').filter({ hasText: 'angreifbar' }).first();
+  // 0.80.2: angreifbare Ziele haben eine leere Status-Spalte
+  const target = targetsPanel.locator('tbody tr').filter({ has: page.locator('td[data-label="Status"]:empty') }).first();
   await expect(target).toBeVisible();
+  await expect(targetsPanel.getByText('Ohne Eintrag unter „Status“ ist ein Ziel sofort angreifbar', { exact: false })).toBeVisible();
   await page.screenshot({ path: 'e2e-screenshots/13-galaxie-ziele.png', fullPage: true });
   const targetName = (await target.getByRole('cell').first().textContent())!.trim(); // Wappen-SVG davor (Phase 67)
 

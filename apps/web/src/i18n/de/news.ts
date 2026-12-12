@@ -15,6 +15,12 @@ export const news = {
   },
   kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
   entries: {
+    '0.80.2': {
+      title: 'Ruhigere Zielliste',
+      items: [
+        changed('Galaxie: Unter „Status“ stehen nur noch Einschränkungen wie Wartezeit oder Racherecht. Ein leeres Feld heißt: sofort angreifbar.'),
+      ],
+    },
     '0.80.1': {
       title: 'Übersichtlichere Listen',
       items: [

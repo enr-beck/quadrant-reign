@@ -163,8 +163,9 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
                     <td className="num" data-label={t.score}><Num value={e.score} /></td>
                     <QuadrantCell quadrants={e.quadrants} />
                     <td data-label={t.siege}><SiegeBadge status={e.siege} /></td>
-                    <td className={attack.ok ? 'good' : 'dim'} data-label={t.status}>
-                      {attack.ok ? t.attackable : reasonText(i18n, attack)}
+                    {/* Seit 0.80.2 nur Einschränkungen; leer = sofort angreifbar (auf dem Smartphone ausgeblendet) */}
+                    <td className="dim" data-label={t.status}>
+                      {!attack.ok && reasonText(i18n, attack)}
                       {cooldown > 0 && t.cooldown(fmt(cooldown))}
                       {revenge > 0 && (
                         <span className="tag revenge" title={t.revengeTitle}>
@@ -182,6 +183,7 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
             </tbody>
           </table>
         )}
+        {targets.length > 0 && <p className="dim small">{t.statusNote}</p>}
         <p className="own-siege">
           {t.ownSiege} <SiegeBadge status={ownSiege} />
           {ownSiegeEnd !== null && <span className="dim"> {t.ownSiegeUntil(fmt(ownSiegeEnd))}</span>}
