@@ -10,6 +10,12 @@ export const news: Messages['news'] = {
   latest: 'current',
   kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
   entries: {
+    '0.78.1': {
+      title: 'Fleet movements in the shipyard',
+      items: [
+        changed('Shipyard & Fleet: your fleets underway, spy fleets included, are now also listed here under “Fleet movements”, with target, outbound or returning, time left and ships.'),
+      ],
+    },
     '0.78.0': {
       title: 'New race bonuses',
       items: [

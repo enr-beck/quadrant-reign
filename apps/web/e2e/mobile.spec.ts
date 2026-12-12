@@ -1,7 +1,7 @@
 import { expect, test } from './test';
 import type { Page } from '@playwright/test';
 import { E2E_PASSWORD, registerOnline } from './online-helpers';
-import { attackedSession, basicReconSession, cloakedAttackSession, fleetArrivingSession, fleetSession, hangarSession, loadSession, lostAttackSession, missionSession, overCapacitySession, UNSEEN_HOSTILE_MARKER, marketSession, reconSession, repelledSpySession, researchSlotsSession, researchTreeSession, REWOUND_SEEN_MARKER, siegeSession, unprotectedSession } from './fixtures';
+import { attackedSession, basicReconSession, cloakedAttackSession, fleetAndSpiesSession, fleetArrivingSession, fleetSession, hangarSession, loadSession, lostAttackSession, missionSession, overCapacitySession, UNSEEN_HOSTILE_MARKER, marketSession, reconSession, repelledSpySession, researchSlotsSession, researchTreeSession, REWOUND_SEEN_MARKER, siegeSession, unprotectedSession } from './fixtures';
 import { adminSection, empireTab, group, nextTick, openMenu, openTab, resetStorage, startLocalGame, tab } from './nav';
 
 /**
@@ -314,6 +314,18 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await expect(movements.getByRole('listitem').filter({ hasText: 'Spione (Aufklärung)' })).toContainText(`→ ${enemyName}`);
       await movements.scrollIntoViewIfNeeded();
       await expectMobileLayout(page, width, 'Spione unterwegs');
+    });
+
+    test('Flottenbewegungen unter Werft & Flotte passen auf den Bildschirm (0.78.1)', async ({ page }) => {
+      const { session, enemyName } = fleetAndSpiesSession();
+      await loadSession(page, session);
+      await openTab(page, 'Werft & Flotte', 'tap');
+      const movements = page.locator('.panel', { has: page.getByRole('heading', { name: 'Flottenbewegungen', exact: true }) });
+      await expect(movements.getByRole('listitem')).toHaveCount(2);
+      await expect(movements.getByRole('listitem').filter({ hasText: 'Spione (Aufklärung)' })).toContainText(`→ ${enemyName}`);
+      await movements.scrollIntoViewIfNeeded();
+      await expectMobileLayout(page, width, 'Flottenbewegungen in der Werft');
+      await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-46-werft-flotten.png`);
     });
 
     test('Flottenbewegungen in der Galaxie passen auf den Bildschirm', async ({ page }) => {

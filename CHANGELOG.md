@@ -4,6 +4,13 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.78.1] - 2026-12-12
+
+Small client patch.
+
+### Changed
+- Shipyard & Fleet: new panel "Fleet movements" below the ship tables, using the shared `FleetMovements` component (own fleets underway with target, outbound or returning, ticks left and ships by kind, including spy missions). Before, they were only listed in the command center and the galaxy (player feedback live #26). E2E with an attack and a spy fleet underway on desktop and on phones (Pixel 7, iPhone 13).
+
 ## [0.78.0] - 2026-12-12
 
 Phase 83: missing race bonuses.

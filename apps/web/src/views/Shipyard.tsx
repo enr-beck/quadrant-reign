@@ -19,6 +19,7 @@ import {
   type ShipKind,
   type ShipTypeId,
 } from '@quadrant-reign/game-core';
+import { FleetMovements } from '../components/FleetMovements';
 import { InProgress } from '../components/InProgress';
 import { QueuePanel } from '../components/QueuePanel';
 import { ActionButton, ConfirmAction, CountInput, Cost, InfoButton, Meter, Panel, ValueTip } from '../components/ui';
@@ -183,6 +184,10 @@ export function Shipyard({ game }: { game: GameApi }) {
       <Panel title={t.spyTitle} aside={capacityInfo}>
         {table('spy')}
         <p className="dim small">{t.note}</p>
+      </Panel>
+      {/* Eigene Flotten unterwegs auch hier, nicht nur in Kommandozentrale und Galaxie (Feedback #26, 0.78.1) */}
+      <Panel title={m.overview.fleets}>
+        <FleetMovements game={game} />
       </Panel>
     </div>
   );

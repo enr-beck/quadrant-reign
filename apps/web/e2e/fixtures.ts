@@ -247,6 +247,15 @@ export function fleetSession() {
   return { ...recon, session: { ...session, state } };
 }
 
+/** Wie fleetSession, zusätzlich sind 5 Spione auf Aufklärung beim selben Ziel unterwegs (0.78.1). */
+export function fleetAndSpiesSession() {
+  const fleet = fleetSession();
+  const { session } = fleet;
+  const enemy = Object.keys(session.state.empires).find((id) => id !== session.playerId)!;
+  const state = applyAction(session.state, { type: 'SPY', empireId: session.playerId, targetId: enemy, mission: 'recon', spies: { terranNightjar: 5 } });
+  return { ...fleet, session: { ...session, state } };
+}
+
 /**
  * Wie fleetSession, die Flotte kommt aber schon im nächsten Tick an: Die Ticks davor rechnet Node,
  * statt dass der Test bis zu 20-mal auf „Nächster Tick“ tippt.

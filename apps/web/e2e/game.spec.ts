@@ -1,7 +1,7 @@
 import { expect, test } from './test';
 import type { Locator, Page } from '@playwright/test';
 import { NEWBIE_PROTECTION_TICKS } from '@quadrant-reign/game-core';
-import { basicReconSession, intelHistorySession, fleetArrivingSession, fleetSession, hangarSession, loadSession, lostAttackSession, marketSession, missionSession, overCapacitySession, pioneerSession, reconSession, researchSlotsSession, researchTreeSession, repelledSpySession, spyPoolSession, siegeSession, tracedSpySession } from './fixtures';
+import { basicReconSession, intelHistorySession, fleetAndSpiesSession, fleetArrivingSession, fleetSession, hangarSession, loadSession, lostAttackSession, marketSession, missionSession, overCapacitySession, pioneerSession, reconSession, researchSlotsSession, researchTreeSession, repelledSpySession, spyPoolSession, siegeSession, tracedSpySession } from './fixtures';
 import { group, nav, nextTick, openMenu, openTab, resetStorage, startLocalGame, tab } from './nav';
 
 // Rein lokale Tests (eigene Seite, eigener localStorage, kein Server): parallel auf alle Worker verteilen.
@@ -90,7 +90,7 @@ test('Rassenwahl: zehn Rassen ohne Nachteile; Lumen baut günstiger und forscht 
   await expect(page.locator('fieldset.races li.planned')).toHaveCount(2);
   await expect(races.filter({ hasText: 'Umbriten' }).locator('li.planned')).toHaveCount(0);
   await expect(races.filter({ hasText: 'Umbriten' })).toContainText(/80\s%\sgetarnte Angriffe/);
-  await expect(races.filter({ hasText: 'Tech-Kollektiv' })).toContainText('Schiffsbrut: alle 120 Ticks');
+  await expect(races.filter({ hasText: 'Tech-Kollektiv' })).toContainText('Schiffsbrut: jeder Schiffstyp im Heimatsektor');
   await page.locator('fieldset.races').screenshot({ path: 'e2e-screenshots/38-rassenwahl.png' });
 
   await startGame(page, 'Lumen-Orden');
@@ -1937,4 +1937,15 @@ test('Gebäude-Icons in Kommandozentrale und Quadranten (0.63.4)', async ({ page
   await expect(tip).toContainText(/von 50 Quadranten/);
   await expect(tip).toContainText(/Volle Wirkung ab 15\s% = 8 Gebäude(Es fehlen noch \d+|Volle Wirkung erreicht)$/);
   await tip.screenshot({ path: 'e2e-screenshots/77-gebaeudeanteil.png' });
+});
+
+test('Werft & Flotte: zeigt die eigenen Flottenbewegungen mit Angriffs- und Spionageflotte (Feedback #26, 0.78.1)', async ({ page }) => {
+  const { session, enemyName } = fleetAndSpiesSession();
+  await loadSession(page, session);
+  await openTab(page, 'Werft & Flotte');
+  const movements = page.locator('.panel', { has: page.getByRole('heading', { name: 'Flottenbewegungen', exact: true }) });
+  await expect(movements.getByRole('listitem')).toHaveCount(2);
+  await expect(movements.getByRole('listitem').filter({ hasText: 'Spione (Aufklärung)' })).toContainText(`→ ${enemyName}`);
+  await expect(movements.getByRole('listitem').filter({ hasText: 'Spione (Aufklärung)' })).toContainText('5× Nachtfalke');
+  await expect(movements.getByRole('listitem').filter({ hasText: 'Linienkreuzer' })).toContainText('30× Linienkreuzer');
 });

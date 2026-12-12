@@ -9,6 +9,12 @@ export const news = {
   latest: 'aktuell',
   kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
   entries: {
+    '0.78.1': {
+      title: 'Flottenbewegungen in der Werft',
+      items: [
+        changed('Werft & Flotte: Deine Flotten unterwegs, auch Spionageflotten, stehen jetzt auch hier unter „Flottenbewegungen“, mit Ziel, Hin- oder Rückflug, Restdauer und Schiffen.'),
+      ],
+    },
     '0.78.0': {
       title: 'Neue Rassenboni',
       items: [
