@@ -2,10 +2,27 @@
  * Sicherungssets: je Sicherung ein Ordner `<Zeit UTC>-tick<N>` mit Spielstand und Datenbanken.
  * Geschrieben wird erst in `<Name>.tmp`, dann umbenannt – ein Absturz hinterlässt kein halbes Set.
  * Die Rotation löscht nur Ordner im eigenen Namensschema; fremde Dateien im Ordner bleiben.
+ * Seit Phase 96 liegt jede Datei gzip-gepackt im Set (`game.json.gz`, `accounts.db.gz` …); ältere, ungepackte
+ * Sets lassen sich weiter auflisten und zurückspielen.
  */
-import { copyFileSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import {
+  closeSync,
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  openSync,
+  readdirSync,
+  readFileSync,
+  readSync,
+  renameSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+  writeSync,
+} from 'node:fs';
 import { dirname, join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { gunzipSync, gzipSync } from 'node:zlib';
 import type { RoomSnapshot } from './room';
 import { loadSnapshot } from './storage';
 
@@ -17,6 +34,58 @@ const BACKUP_NAME = /^(\d{4})-(\d{2})-(\d{2})T(\d{2})-(\d{2})-(\d{2})Z-tick(\d+)
 const BEFORE_RESTORE = '-before-restore';
 /** Liegengebliebene `.tmp`-Ordner erst nach dieser Zeit entfernen (ein anderer Prozess könnte gerade sichern) */
 export const STALE_TMP_MS = 60 * 60 * 1000;
+
+/** Endung gepackter Dateien im Set. */
+export const GZIP_SUFFIX = '.gz';
+/** Größe der Abschnitte beim Packen: begrenzt den Speicherbedarf auch bei großen Datenbanken. */
+const GZIP_CHUNK_BYTES = 16 * 1024 * 1024;
+
+/**
+ * Packt `file` nach `file.gz` und löscht das Original. Jeder Abschnitt wird ein eigenes gzip-Glied;
+ * `gunzip`, `zcat` und `zlib` lesen aufeinanderfolgende Glieder als eine Datei.
+ */
+export function gzipFile(file: string, chunkBytes = GZIP_CHUNK_BYTES): void {
+  const input = openSync(file, 'r');
+  let output: number | null = null;
+  try {
+    output = openSync(file + GZIP_SUFFIX, 'w');
+    const chunk = Buffer.allocUnsafe(chunkBytes);
+    let written = false;
+    for (let n = readSync(input, chunk); n > 0; n = readSync(input, chunk)) {
+      writeSync(output, gzipSync(chunk.subarray(0, n)));
+      written = true;
+    }
+    if (!written) writeSync(output, gzipSync(Buffer.alloc(0)));
+  } catch (error) {
+    if (output !== null) closeSync(output);
+    output = null;
+    rmSync(file + GZIP_SUFFIX, { force: true });
+    throw error;
+  } finally {
+    closeSync(input);
+    if (output !== null) closeSync(output);
+  }
+  rmSync(file);
+}
+
+/** Pfad einer Datei im Set: gepackt (`<name>.gz`) oder, bei älteren Sets, ungepackt; null, wenn sie fehlt. */
+export function setFilePath(setDir: string, name: string): string | null {
+  const packed = join(setDir, name + GZIP_SUFFIX);
+  if (existsSync(packed)) return packed;
+  const plain = join(setDir, name);
+  return existsSync(plain) ? plain : null;
+}
+
+/** Schreibt eine Datei des Sets entpackt nach `target`. */
+function extractSetFile(source: string, target: string): void {
+  if (source.endsWith(GZIP_SUFFIX)) writeFileSync(target, gunzipSync(readFileSync(source)));
+  else copyFileSync(source, target);
+}
+
+/** Name der Datei im Set ohne die Endung `.gz` (so heißt sie auch beim Zurückspielen). */
+function logicalName(file: string): string {
+  return file.endsWith(GZIP_SUFFIX) ? file.slice(0, -GZIP_SUFFIX.length) : file;
+}
 
 export function backupName(now: number, tick: number): string {
   const iso = new Date(now).toISOString().slice(0, 19).replace(/:/g, '-');
@@ -78,11 +147,17 @@ export interface BackupInfo {
   tick: number;
   /** vor einem Wiederherstellen angelegt; fällt nicht unter die Rotation */
   beforeRestore: boolean;
+  /** Dateien des Sets, ohne die Endung `.gz` */
   files: string[];
+  /** Platz auf der Platte */
   bytes: number;
+  /** Dateien liegen gepackt vor (seit Phase 96); false bei älteren Sets */
+  compressed: boolean;
 }
 
 export interface BackupResult extends BackupInfo {
+  /** Größe der Dateien vor dem Packen */
+  rawBytes: number;
   ms: number;
   /** durch die Rotation gelöschte Sets */
   removed: string[];
@@ -103,9 +178,10 @@ function setInfo(dir: string, name: string): BackupInfo | null {
   const parsed = parseName(name);
   const path = join(dir, name);
   if (!parsed || !statSync(path).isDirectory()) return null;
-  const files = readdirSync(path).sort();
-  const bytes = files.reduce((sum, f) => sum + statSync(join(path, f)).size, 0);
-  return { name, ...parsed, files, bytes };
+  const stored = readdirSync(path);
+  const bytes = stored.reduce((sum, f) => sum + statSync(join(path, f)).size, 0);
+  const files = stored.map(logicalName).sort();
+  return { name, ...parsed, files, bytes, compressed: stored.some((f) => f.endsWith(GZIP_SUFFIX)) };
 }
 
 /** Alle Sets im eigenen Namensschema, neueste zuerst. */
@@ -139,11 +215,14 @@ export function pruneBackups(dir: string, keep: number, now: number): string[] {
   return removed;
 }
 
-/** Legt ein Set an und rotiert danach. Wirft bei Fehlern; ein halbes Set bleibt nicht zurück. */
+/**
+ * Legt ein Set an und rotiert danach. Wirft bei Fehlern; ein halbes Set bleibt nicht zurück.
+ * Die Dateien werden erst geschrieben, dann einzeln gepackt (`compress: false` nur für Tests alter Sets).
+ */
 export function createBackup(
   dir: string,
   sources: readonly BackupSource[],
-  options: { now: number; tick: number; keep: number; clock?: () => number; beforeRestore?: boolean },
+  options: { now: number; tick: number; keep: number; clock?: () => number; beforeRestore?: boolean; compress?: boolean },
 ): BackupResult {
   const clock = options.clock ?? (() => performance.now());
   const started = clock();
@@ -153,10 +232,15 @@ export function createBackup(
   for (let n = 2; existsSync(join(dir, name)) || existsSync(join(dir, `${name}.tmp`)); n++) name = `${base}-${n}`;
   const tmp = join(dir, `${name}.tmp`);
   mkdirSync(tmp);
+  let rawBytes = 0;
   try {
     let written = 0;
     for (const source of sources) if (source.write(join(tmp, source.name))) written++;
     if (written === 0) throw new Error('Nichts zu sichern: keine der Dateien ist vorhanden');
+    for (const file of readdirSync(tmp)) {
+      rawBytes += statSync(join(tmp, file)).size;
+      if (options.compress !== false) gzipFile(join(tmp, file));
+    }
     renameSync(tmp, join(dir, name));
   } catch (error) {
     rmSync(tmp, { recursive: true, force: true });
@@ -164,7 +248,7 @@ export function createBackup(
   }
   const info = setInfo(dir, name)!;
   const removed = pruneBackups(dir, options.keep, options.now);
-  return { ...info, ms: clock() - started, removed };
+  return { ...info, rawBytes, ms: clock() - started, removed };
 }
 
 // ---------------------------------------------------------------------------
@@ -244,8 +328,9 @@ function currentFileSource(target: RestoreTarget): BackupSource {
 
 /**
  * Spielt ein Set zurück. Der Aufrufer stellt sicher, dass kein Server läuft (Sperrdatei).
- * Ablauf: Set prüfen → aktuellen Stand sichern (ohne Rotation) → alle Dateien neben die Ziele kopieren →
- * erst dann WAL-Dateien der Ziele entfernen und umbenennen. Ein Fehler beim Prüfen oder Kopieren ändert nichts.
+ * Ablauf: alle Dateien des Sets entpackt neben die Ziele legen und prüfen → aktuellen Stand sichern (ohne Rotation) →
+ * erst dann WAL-Dateien der Ziele entfernen und umbenennen. Ein Fehler beim Entpacken, Prüfen oder Sichern ändert nichts.
+ * Gepackte und ältere, ungepackte Sets werden gleich behandelt.
  */
 export function restoreBackup(
   dir: string,
@@ -259,23 +344,29 @@ export function restoreBackup(
   const present = targets.filter((t) => set.files.includes(t.name));
   const missing = targets.filter((t) => !set.files.includes(t.name)).map((t) => t.name);
   if (!present.some((t) => t.kind === 'snapshot')) throw new Error(`Im Set ${set.name} fehlt der Spielstand (game.json)`);
-  for (const t of present) checkSetFile(join(setDir, t.name), t);
 
-  const snapshotTarget = targets.find((t) => t.kind === 'snapshot');
-  const current = snapshotTarget ? loadSnapshot(snapshotTarget.file) : null;
-  const tick = current?.status === 'ok' ? current.snapshot.state.tick : 0;
-  const before = targets.some((t) => existsSync(t.file))
-    ? createBackup(dir, targets.map(currentFileSource), { now: options.now, tick, keep: options.keep, beforeRestore: true })
-    : null;
-
+  // erst alles entpackt neben die Ziele legen und prüfen; ein Fehler hier ändert nichts
   const staged: { target: RestoreTarget; tmp: string }[] = [];
+  let before: BackupResult | null;
   try {
     for (const target of present) {
       mkdirSync(dirname(target.file), { recursive: true });
       const tmp = `${target.file}.restore-tmp`;
-      copyFileSync(join(setDir, target.name), tmp);
       staged.push({ target, tmp });
+      try {
+        extractSetFile(setFilePath(setDir, target.name)!, tmp);
+      } catch (error) {
+        throw new Error(`${target.name} im Set lässt sich nicht entpacken (${error instanceof Error ? error.message : String(error)})`);
+      }
+      checkSetFile(tmp, target);
     }
+
+    const snapshotTarget = targets.find((t) => t.kind === 'snapshot');
+    const current = snapshotTarget ? loadSnapshot(snapshotTarget.file) : null;
+    const tick = current?.status === 'ok' ? current.snapshot.state.tick : 0;
+    before = targets.some((t) => existsSync(t.file))
+      ? createBackup(dir, targets.map(currentFileSource), { now: options.now, tick, keep: options.keep, beforeRestore: true })
+      : null;
   } catch (error) {
     for (const s of staged) rmSync(s.tmp, { force: true });
     throw error;
@@ -288,8 +379,8 @@ export function restoreBackup(
       renameSync(tmp, target.file);
       replaced.push(target.name);
       for (const suffix of WAL_SUFFIXES) {
-        const walFile = join(setDir, target.name + suffix);
-        if (existsSync(walFile)) copyFileSync(walFile, target.file + suffix);
+        const walFile = setFilePath(setDir, target.name + suffix);
+        if (walFile) extractSetFile(walFile, target.file + suffix);
       }
     }
   } catch (error) {
@@ -339,7 +430,7 @@ export class BackupService {
     try {
       const result = createBackup(this.options.dir, this.options.sources(), { now, tick: this.options.tick(), keep: this.options.keep });
       const removed = result.removed.length > 0 ? `, ${result.removed.length} alte entfernt` : '';
-      log(`Sicherung angelegt: ${result.name} (${Math.round(result.bytes / 1024)} KB, ${Math.round(result.ms)} ms${removed})`);
+      log(`Sicherung angelegt: ${result.name} (${Math.round(result.bytes / 1024)} KB gepackt aus ${Math.round(result.rawBytes / 1024)} KB, ${Math.round(result.ms)} ms${removed})`);
       this.last = { at: now, ok: true, name: result.name, error: null };
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);

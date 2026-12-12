@@ -3,12 +3,14 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { gunzipSync, gzipSync } from 'node:zlib';
 import {
   BackupService,
   backupName,
   createBackup,
   listBackups,
   findBackup,
+  gzipFile,
   pruneBackups,
   snapshotFileSource,
   snapshotSource,
@@ -40,6 +42,11 @@ function room(): GameRoom {
   return GameRoom.create(1, 3, { maxPlayers: 4, createToken: () => 't' });
 }
 
+/** Inhalt einer gepackten Datei im Set */
+function unpack(file: string): Buffer {
+  return gunzipSync(readFileSync(`${file}.gz`));
+}
+
 /** Datenbank mit einer Tabelle und Zeilen, im WAL-Modus wie die echten Speicher */
 function sampleDb(file: string, rows: number): DatabaseSync {
   const db = new DatabaseSync(file);
@@ -67,12 +74,41 @@ describe('Sicherungssets', () => {
     // fehlende Datenbank wird übersprungen
     expect(result.files).toEqual(['accounts.db', 'game.json']);
     const set = join(dir, 'backups', result.name);
-    expect(JSON.parse(readFileSync(join(set, 'game.json'), 'utf8')).state.tick).toBe(0);
-    const copy = new DatabaseSync(join(set, 'accounts.db'), { readOnly: true });
+    // gepackt abgelegt, Namen in `files` ohne .gz
+    expect(readdirSync(set).sort()).toEqual(['accounts.db.gz', 'game.json.gz']);
+    expect(result.compressed).toBe(true);
+    expect(JSON.parse(unpack(join(set, 'game.json')).toString('utf8')).state.tick).toBe(0);
+    writeFileSync(join(dir, 'kopie.db'), unpack(join(set, 'accounts.db')));
+    const copy = new DatabaseSync(join(dir, 'kopie.db'), { readOnly: true });
     expect(copy.prepare('SELECT count(*) AS n FROM t').get()).toEqual({ n: 3 });
     copy.close();
-    expect(readdirSync(set).some((f) => f.endsWith('-wal'))).toBe(false);
+    expect(readdirSync(set).some((f) => f.includes('-wal'))).toBe(false);
     expect(result.bytes).toBeGreaterThan(0);
+    expect(result.rawBytes).toBeGreaterThan(result.bytes);
+  });
+
+  it('packt in Abschnitten; die Glieder ergeben entpackt wieder die Datei', () => {
+    const dir = tempDir();
+    const file = join(dir, 'daten.bin');
+    const data = Buffer.from(Array.from({ length: 10_000 }, (_, i) => `Zeile ${i}\n`).join(''));
+    writeFileSync(file, data);
+    gzipFile(file, 4096);
+    expect(existsSync(file)).toBe(false);
+    expect(gunzipSync(readFileSync(`${file}.gz`)).equals(data)).toBe(true);
+    // leere Datei: gültige, leere gzip-Datei
+    const empty = join(dir, 'leer.bin');
+    writeFileSync(empty, '');
+    gzipFile(empty);
+    expect(gunzipSync(readFileSync(`${empty}.gz`)).length).toBe(0);
+  });
+
+  it('ungepackt (alte Sets): gleiche Dateinamen, in der Liste erkennbar', () => {
+    const dir = tempDir();
+    const result = createBackup(dir, [snapshotSource(() => room().snapshot())], { now: T0, tick: 0, keep: 10, compress: false });
+    expect(readdirSync(join(dir, result.name))).toEqual(['game.json']);
+    expect(result.files).toEqual(['game.json']);
+    expect(result.compressed).toBe(false);
+    expect(result.rawBytes).toBe(result.bytes);
   });
 
   it('kein halbes Set: Fehler einer Datei entfernt den Zwischenordner', () => {
@@ -159,7 +195,7 @@ describe('Sicherungen im Server', () => {
     });
     expect(service.status()).toBeNull();
     expect(service.run()).toEqual({ at: T0, ok: true, name: '2026-12-06T04-30-00Z-tick0', error: null });
-    expect(lines[0]).toMatch(/^Sicherung angelegt: 2026-12-06T04-30-00Z-tick0 \(\d+ KB, \d+ ms\)$/);
+    expect(lines[0]).toMatch(/^Sicherung angelegt: 2026-12-06T04-30-00Z-tick0 \(\d+ KB gepackt aus \d+ KB, \d+ ms\)$/);
     fail = true;
     expect(service.run()).toEqual({ at: T0, ok: false, name: null, error: 'kein Platz' });
     expect(service.status()?.ok).toBe(false);
@@ -190,7 +226,7 @@ describe('npm run backup', () => {
     const err: string[] = [];
     for (let i = 0; i < 3; i++) expect(runBackupCommand([], config, T0 + i * HOUR, (l) => out.push(l), (l) => err.push(l))).toBe(0);
     expect(err).toEqual([]);
-    expect(out[0]).toMatch(/Sicherung angelegt: .*2026-12-06T04-30-00Z-tick1 \(accounts\.db, game\.json; \d+ KB\)/);
+    expect(out[0]).toMatch(/Sicherung angelegt: .*2026-12-06T04-30-00Z-tick1 \(accounts\.db, game\.json; \d+ KB gepackt aus \d+ KB\)/);
     expect(out.at(-1)).toBe('Entfernt (älter als die neuesten 2): 2026-12-06T04-30-00Z-tick1');
     const listed: string[] = [];
     expect(runBackupCommand(['list'], config, T0, (l) => listed.push(l), () => {})).toBe(0);
@@ -351,17 +387,28 @@ describe('Wiederherstellen', () => {
   it('kaputtes Set wird vor jeder Änderung erkannt', () => {
     const { config, set, backups } = played();
     writeFileSync(join(backups, set.name, 'game.json'), '{kaputt');
+    rmSync(join(backups, set.name, 'game.json.gz'));
     const broken = run(['restore', set.name], config);
     expect(broken.code).toBe(1);
     expect(broken.err[0]).toBe('Wiederherstellen fehlgeschlagen: game.json im Set ist nicht brauchbar (corrupt)');
     expect(tickOf(config.dataFile)).toBe(3);
 
     const { set: other, backups: otherBackups, config: otherConfig } = played();
-    writeFileSync(join(otherBackups, other.name, 'accounts.db'), 'keine Datenbank');
+    writeFileSync(join(otherBackups, other.name, 'accounts.db.gz'), gzipSync(Buffer.from('keine Datenbank')));
     const badDb = run(['restore', other.name], otherConfig);
     expect(badDb.code).toBe(1);
     expect(badDb.err[0]).toMatch(/^Wiederherstellen fehlgeschlagen: accounts\.db im Set ist keine lesbare Datenbank/);
     expect(rows(otherConfig.accountsFile)).toBe(3);
+
+    // kaputte gzip-Datei: Fehler vor jeder Änderung, keine Zwischendateien
+    writeFileSync(join(otherBackups, other.name, 'chat.db.gz'), 'kein gzip');
+    rmSync(join(otherBackups, other.name, 'accounts.db.gz'));
+    const badGz = run(['restore', other.name], otherConfig);
+    expect(badGz.code).toBe(1);
+    expect(badGz.err[0]).toMatch(/^Wiederherstellen fehlgeschlagen: chat\.db im Set lässt sich nicht entpacken/);
+    expect(rows(otherConfig.chatFile)).toBe(3);
+    expect(readdirSync(join(otherConfig.dataFile, '..')).filter((f) => f.endsWith('.restore-tmp'))).toEqual([]);
+    expect(listBackups(otherBackups).some((b) => b.beforeRestore)).toBe(false);
   });
 
   it('Datei fehlt im Set: bleibt unverändert und wird genannt', () => {
@@ -380,7 +427,7 @@ describe('Wiederherstellen', () => {
     expect(tickOf(config.dataFile)).toBe(1);
     const before = listBackups(backups).find((b) => b.beforeRestore)!;
     expect(before.tick).toBe(0);
-    expect(readFileSync(join(backups, before.name, 'game.json'), 'utf8')).toBe('{kaputt');
+    expect(unpack(join(backups, before.name, 'game.json')).toString('utf8')).toBe('{kaputt');
   });
 
   it('Sicherungen vor dem Wiederherstellen: nicht rotiert, nicht „latest“, in der Liste markiert', () => {
@@ -396,5 +443,28 @@ describe('Wiederherstellen', () => {
     expect(pruneBackups(backups, 0, T0 + 2 * DAY)).not.toContain(before.name);
     const listed = run(['list'], config).out;
     expect(listed.find((l) => l.startsWith(before.name))).toMatch(/\[vor Wiederherstellung, ohne Rotation\]$/);
+  });
+
+  it('alte, ungepackte Sets lassen sich weiter auflisten und zurückspielen', () => {
+    const { config, set, backups } = played();
+    // Set wie vor Phase 96: dieselben Dateien, ungepackt
+    const old = createBackup(backups, fileSources(config), { now: T0 + HOUR, tick: 3, keep: 10, compress: false });
+    expect(readdirSync(join(backups, old.name)).some((f) => f.endsWith('.gz'))).toBe(false);
+    const listed = run(['list'], config).out;
+    expect(listed.find((l) => l.startsWith(old.name))).toMatch(/\(accounts\.db, chat\.db, feedback\.db, game\.json, hostility\.db, seasons\.db\) {2}\[ungepackt\]$/);
+    expect(listed.filter((l) => l.includes('[ungepackt]'))).toHaveLength(1);
+
+    // erst das gepackte Set (Tick 1), dann das ungepackte (Tick 3)
+    expect(run(['restore', set.name], config).code).toBe(0);
+    expect(tickOf(config.dataFile)).toBe(1);
+    expect(rows(config.accountsFile)).toBe(1);
+    const { code, out, err } = run(['restore', old.name], config, T0 + 2 * DAY);
+    expect(err).toEqual([]);
+    expect(code).toBe(0);
+    expect(out[0]).toBe(`Wiederhergestellt: ${old.name} (Tick 3, 2026-12-06T05:30:00.000Z)`);
+    expect(tickOf(config.dataFile)).toBe(3);
+    expect(rows(config.accountsFile)).toBe(3);
+    // die Vorher-Sicherung ist gepackt
+    expect(listBackups(backups).filter((b) => b.beforeRestore).every((b) => b.compressed)).toBe(true);
   });
 });

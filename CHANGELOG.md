@@ -4,14 +4,16 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
-## [0.87.1] - 2026-12-12
+## [0.88.0] - 2026-12-12
 
-Open points of phase 92, the split of large views (phase 94) and test stability (phase 95), client only.
+Open points of phase 92, the split of large views (phase 94), test stability (phase 95) and compressed backups (phase 96). First prepared as the client patch 0.87.1 (never tagged); phase 96 changes the server, so the open version becomes a minor version. Protocol and save format unchanged.
 
 ### Added
 - Command center: line "of which Deep Drillers" under the resources with the titanium and Nexium the Deep Drillers at home produce per tick (`getShipProduction`, `overview.shipProduction`).
 
 ### Changed
+- Server backups are stored gzip-compressed, one file per database or save (`game.json.gz`, `accounts.db.gz` …), about a seventh of the previous size (on the live server roughly 1.8 GB → 250 MB for 48 sets). Files are compressed in 16 MiB parts (`gzipFile` in `backup.ts`), each a gzip member, so memory stays bounded; `gunzip`/`zcat` read them as one file. The log and `npm run backup` show the packed and the raw size (phase 96).
+- `npm run backup -- restore` unpacks every file next to its target and checks it before anything is replaced; sets from before 0.88.0 (uncompressed) can still be listed and restored, `list` marks them `[ungepackt]`.
 - Code: the Reports, Admin, Chat and Combat Calculator views and the admin season area are split into smaller components under `views/reports/`, `views/admin/` (`views/admin/seasons/`), `views/chat/` and `views/calculator/` (phase 94); behavior is unchanged.
 - Tests (phase 95): the mobile admin "Attacks & Espionage" E2E test triggers the spies' arrival itself and checks the log entry instead of the fleet in flight, because the parallel admin seasons test ticks the shared admin test server (the test was flaky). The AI long-run market simulation in `aiMarket.test.ts` runs 800 ticks locally and the full 3,000 only in CI (`longSimulations`), so a local `npm test` takes about 19 instead of 24 seconds.
 

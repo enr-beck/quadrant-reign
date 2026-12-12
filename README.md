@@ -170,8 +170,10 @@ Admins see the same data in the web client under **Admin → Seasons**: the curr
 #### Backups
 
 The server backs up on start and then every `BACKUP_INTERVAL_MINUTES`. Each backup is a folder in `BACKUP_DIR` named after the time (UTC) and tick, e.g. `2026-12-06T04-30-00Z-tick1234`. It contains:
-- `game.json`: the game from memory
-- `accounts.db`, `feedback.db`, `hostility.db`, `chat.db`, `seasons.db`: consistent copies of the databases
+- `game.json.gz`: the game from memory
+- `accounts.db.gz`, `feedback.db.gz`, `hostility.db.gz`, `chat.db.gz`, `seasons.db.gz`: consistent copies of the databases
+
+Every file is gzip-compressed (about a seventh of the size); `gunzip -k` or `zcat` unpacks one by hand. Sets from before 0.88.0 hold the same files uncompressed; `list` marks them `[ungepackt]`, and `restore` reads both kinds.
 
 The newest `BACKUP_KEEP` sets are kept. Older sets are deleted, but only folders with this naming scheme: other files in the folder stay. Backups contain password and session hashes, so keep the folder as private as `data/`.
 
@@ -191,7 +193,7 @@ npm run backup -- restore <name> --game-only      # only the game and the attack
 Then start the server again. Players lose everything that happened after the backup.
 
 - **Server must be stopped:** while it runs, it holds the lock file `<DATA_FILE>.lock`, and the restore refuses to run. The lock also stops a second server on the same files. A lock left behind by a crashed server is ignored.
-- **Checks first:** every file of the set is checked first. A broken or unknown set changes nothing.
+- **Checks first:** every file of the set is unpacked next to its target and checked first. A broken or unknown set changes nothing.
 - **Undo:** the current state is backed up first as `…-before-restore`. These sets are never rotated and are not picked by `latest`, so you can undo with `npm run backup -- restore <name>-before-restore`. Delete them by hand when no longer needed.
 - **`--game-only`:** keeps password changes and new accounts from after the backup. Empires of accounts deleted since then are taken over by the AI when the server starts.
 
