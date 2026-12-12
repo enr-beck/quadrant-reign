@@ -55,6 +55,9 @@ import {
   MARKET_FEE,
   MARKET_MIN_ORDER,
   AI_NEXIUM_SELL_ABOVE,
+  AI_REFINERY_BUILD_BELOW,
+  AI_REFINERY_DEFICIT_TICKS,
+  REFINERY_NEXIUM_PER_TICK,
   AI_NEXIUM_TARGET_PER_QUADRANT,
   MINE_TITANIUM_PER_TICK,
   RESEARCH,
@@ -471,6 +474,17 @@ export function aiBuildingTargets(
   const open = new Set(BUILDING_IDS.filter((b) => b !== 'dock' && isBuildingUnlocked(empire, b)));
   // Noch nicht freigeschaltete Einrichtungen (Raffinerie, Phase 89): keine; ihr Anteil geht an die anderen
   for (const b of BUILDING_IDS) if (!isBuildingUnlocked(empire, b)) targets[b] = 0;
+  // Raffinerien nach Bedarf (Phase 114, AI_REFINERY_*): weitere erst unter AI_REFINERY_BUILD_BELOW × Nexium-Ziel und nur
+  // für den Fehlbetrag, höchstens bis zum Mix-Anteil; der Rest ihres Anteils geht an die anderen Einrichtungen.
+  if (open.has('refinery')) {
+    const have = empire.buildings.refinery + queuedBuildings(empire, 'refinery');
+    const target = aiNexiumTarget(empire, profile, referencePrice);
+    const deficit = target - empire.resources.nexium;
+    const extra = empire.resources.nexium < target * AI_REFINERY_BUILD_BELOW ? ceilSafe(deficit / (REFINERY_NEXIUM_PER_TICK * AI_REFINERY_DEFICIT_TICKS)) : 0;
+    targets.refinery = Math.max(0, Math.min(mix.refinery * empire.quadrants, have + extra));
+    remaining = Math.max(0, remaining - targets.refinery);
+    open.delete('refinery');
+  }
   // Konstruktionshallen nach Rechnung statt Mix: bis zur Wirkungsgrenze, wenn sie sich lohnen, sonst keine weiteren
   const hallsHave = empire.buildings.constructionHall + queuedBuildings(empire, 'constructionHall');
   const hallCap = getBuildingEffectCap(empire, 'constructionHall') ?? 0;
@@ -669,6 +683,21 @@ export function aiBuildSpecialShips(state: GameState, id: EmpireId): GameState {
   const type = getSpecialShipType(e.race);
   if (!type || e.research.specialProjects < 1 || countSpecialShips(e) >= getSpecialShipLimit(e)) return state;
   return tryApply(state, { type: 'BUILD_SHIPS', empireId: id, shipType: type, count: 1 });
+}
+
+/**
+ * Raffinerien pausieren (Phase 114): Deckt der Nexium-Vorrat das Ziel (aiNexiumTarget), pausiert die KI ihre Raffinerien
+ * und spart deren Einsatz an Titanium und Credits; unter AI_REFINERY_BUILD_BELOW × Ziel laufen sie wieder. Dazwischen
+ * bleibt der Zustand, damit sie nicht jeden Tick umschaltet.
+ */
+export function aiPauseRefineries(state: GameState, id: EmpireId, profile: AiProfile): GameState {
+  const e = empireOf(state, id);
+  if (e.buildings.refinery <= 0) return state;
+  const target = aiNexiumTarget(e, profile, state.markets.titanium.referencePrice);
+  const nexium = e.resources.nexium;
+  if (!e.refineriesPaused && nexium >= target) return tryApply(state, { type: 'SET_REFINERIES_PAUSED', empireId: id, paused: true });
+  if (e.refineriesPaused && nexium < target * AI_REFINERY_BUILD_BELOW) return tryApply(state, { type: 'SET_REFINERIES_PAUSED', empireId: id, paused: false });
+  return state;
 }
 
 /**
@@ -1087,6 +1116,7 @@ export function aiAttack(state: GameState, id: EmpireId, profile: AiProfile): Ga
 
 /**
  * Ein vollständiger KI-Zug für ein Imperium. Reihenfolge: Bedarfsplanung → Forschung → Abriss → Ausbau → Handel (Titanium, Nexium) →
+ * Raffinerien pausieren →
  * Schiffe → Schiffstausch → Expansion
  * → Spionage → Angriff. Forschung kommt zuerst, weil sie nur durch ihre Dauer begrenzt ist (Phase 50); Expansion
  * kommt nach Flotte, damit sie nicht alles aufbraucht.
@@ -1100,6 +1130,7 @@ export function runAiTurn(state: GameState, id: EmpireId): GameState {
   s = aiBuild(s, id, profile);
   s = aiTrade(s, id, profile);
   s = aiTradeNexium(s, id, profile);
+  s = aiPauseRefineries(s, id, profile);
   s = aiBuildSpecialShips(s, id);
   s = aiBuildShips(s, id, profile);
   s = aiSwapShips(s, id, profile);

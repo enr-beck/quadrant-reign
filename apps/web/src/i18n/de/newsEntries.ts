@@ -22,6 +22,7 @@ export const newsEntries = {
       changed('Den Bergungsträger kannst du im Kampfrechner jetzt mit in die Flotte nehmen.'),
       changed('Was ein Bericht nicht aufgeklärt hat (Schiffe oder Forschung), markiert der Kampfrechner als unbekannt; die Verteidigung gilt dann als Untergrenze.'),
       fixed('Eingefügter Text eines Basisberichts mit „nicht aufgeklärt“ wurde im Kampfrechner als „keine Schiffe“ gelesen.'),
+      fixed('Computergegner bauen Raffinerien nur noch, wenn sie Nexium brauchen, und pausieren sie bei vollem Lager. Bisher fraßen zu viele Raffinerien ihr Titanium auf, und manche Rassen hörten in längeren Runden fast auf zu wachsen. Die KI wird dadurch im späteren Verlauf einer Season stärker.'),
     ],
   },
   '0.88.1': {

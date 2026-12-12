@@ -189,6 +189,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 | 111 | Laufende Aufträge abbrechen (Schiffe mit Erstattung wie Entlassen, sonst ohne) ✅ (umgesetzt 2026-12-12, Version 0.89.0) | [phase-111-cancel-running.md](phase-111-cancel-running.md) |
 | 112 | Passwort-Reset in der Admin-Ansicht (trennt Verbindungen), Konto ohne Imperium löschen ✅ (umgesetzt 2026-12-12, Version 0.89.0) | [phase-112-account-tools.md](phase-112-account-tools.md) |
 | 113 | Limit für before-restore-Sicherungen ✅ (umgesetzt 2026-12-12, Version 0.89.0) | [phase-113-restore-backup-limit.md](phase-113-restore-backup-limit.md) |
+| 114 | KI-Einbruch nach Nexium-Synthese: Raffinerien nach Bedarf statt festem Anteil ✅ (umgesetzt 2026-12-12, Version 0.89.0) | [phase-114-nexium-ai-collapse.md](phase-114-nexium-ai-collapse.md) |
 
 Laufende bzw. neue Phasen: Zeile in dieser Tabelle ergänzen (Status in der Phasen-Datei pflegen).
 

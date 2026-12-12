@@ -20,6 +20,7 @@ export const newsEntries: NewsEntries = {
       changed('You can now add the salvage carrier to your fleet in the combat calculator.'),
       changed('Whatever a report did not reveal (ships or research) is marked as unknown in the combat calculator; the defense is then a lower bound.'),
       fixed('Pasted text of a basic report with "not revealed" was read as "no ships" in the combat calculator.'),
+      fixed('AI opponents only build refineries when they need Nexium and pause them when their stock is full. Too many refineries used up their titanium, and some races almost stopped growing in longer rounds. The AI therefore gets stronger later in a season.'),
     ],
   },
   '0.88.1': {

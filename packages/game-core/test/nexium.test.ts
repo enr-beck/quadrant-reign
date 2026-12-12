@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { applyAction, validateAction } from '../src/actions';
-import { aiBuildingTargets, aiTradeNexium } from '../src/ai';
+import { aiBuildingTargets, aiNexiumTarget, aiPauseRefineries, aiTradeNexium } from '../src/ai';
 import {
   AI_PROFILES,
+  AI_REFINERY_BUILD_BELOW,
+  AI_REFINERY_DEFICIT_TICKS,
   MARKET_MIN_ORDER,
   MARKET_START_PRICE,
   REFINERY_CREDITS_PER_TICK,
@@ -303,6 +305,45 @@ describe('KI und Nexium', () => {
     expect(aiBuildingTargets(e, profile).refinery).toBe(0);
     const unlocked = { ...e, research: { ...e.research, nexiumSynthesis: 1 } };
     expect(aiBuildingTargets(unlocked, profile).refinery).toBeGreaterThan(0);
+  });
+
+  it('plant Raffinerien nach Nexium-Bedarf statt nach festem Anteil (Phase 114)', () => {
+    const profile = AI_PROFILES.korund;
+    const base = makeEmpire('korund', { quadrants: 2_000 });
+    const e: Empire = { ...base, research: { ...base.research, nexiumSynthesis: 2 }, buildings: { ...base.buildings, refinery: 3 } };
+    const target = aiNexiumTarget(e, profile, 4);
+    const withNexium = (nexium: number) => aiBuildingTargets({ ...e, resources: { ...e.resources, nexium } }, profile, 4);
+    // leer: nur so viele zusätzlich, wie den Fehlbetrag in AI_REFINERY_DEFICIT_TICKS decken – weit unter dem Mix-Anteil
+    const empty = withNexium(0);
+    expect(empty.refinery).toBe(3 + Math.ceil(target / (REFINERY_NEXIUM_PER_TICK * AI_REFINERY_DEFICIT_TICKS)));
+    expect(empty.refinery).toBeLessThan(2_000 * profile.buildingMix.refinery);
+    // knapp unter dem Ziel, aber über AI_REFINERY_BUILD_BELOW: keine weiteren
+    const near = withNexium(target * (AI_REFINERY_BUILD_BELOW + 0.1));
+    expect(near.refinery).toBe(3);
+    expect(withNexium(target * 3).refinery).toBe(3);
+    // der nicht gebrauchte Anteil geht an die anderen Einrichtungen
+    const others = (t: Record<string, number>) => t.titaniumMine! + t.spaceport!;
+    expect(others(near)).toBeGreaterThan(others(empty));
+  });
+
+  it('pausiert Raffinerien bei gedecktem Nexium-Ziel und startet sie erst unter der Hälfte wieder (Phase 114)', () => {
+    const profile = AI_PROFILES.korund;
+    const game = (nexium: number, paused: boolean) =>
+      updateEmpire(testGame({ players: ['korund:ai'] }), A, (e) => ({
+        ...e,
+        quadrants: 100,
+        refineriesPaused: paused,
+        buildings: { ...e.buildings, refinery: 2 },
+        research: { ...e.research, nexiumSynthesis: 2 },
+        resources: { credits: 10_000, titanium: 10_000, nexium },
+      }));
+    const target = aiNexiumTarget(game(0, false).empires[A]!, profile, game(0, false).markets.titanium.referencePrice);
+    const paused = (s: GameState) => aiPauseRefineries(s, A, profile).empires[A]!.refineriesPaused;
+    expect(paused(game(target, false))).toBe(true);
+    expect(paused(game(target - 1, false))).toBe(false);
+    // Hysterese: zwischen der Hälfte und dem Ziel bleibt die Pause
+    expect(paused(game(target * (AI_REFINERY_BUILD_BELOW + 0.1), true))).toBe(true);
+    expect(paused(game(target * AI_REFINERY_BUILD_BELOW - 1, true))).toBe(false);
   });
 
   it('erforscht Nexium-Synthese, bevor ein Forschungsschritt Nexium kostet', () => {

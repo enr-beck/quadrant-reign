@@ -103,6 +103,13 @@ export const AI_NEXIUM_SYNTHESIS_LEVEL = 3;
 export const AI_NEXIUM_TARGET_PER_QUADRANT = 2;
 export const AI_NEXIUM_SELL_ABOVE = 2;
 /**
+ * Raffinerien nach Bedarf (Phase 114): Neue plant die KI erst, wenn der Nexium-Vorrat unter AI_REFINERY_BUILD_BELOW ×
+ * Ziel fällt, und dann nur so viele, dass der Fehlbetrag in etwa AI_REFINERY_DEFICIT_TICKS Ticks gedeckt ist
+ * (höchstens bis zum Mix-Anteil). Sonst verbrauchen sie dauerhaft Titanium, das reinen Titanium-Rassen für die Flotte fehlt.
+ */
+export const AI_REFINERY_BUILD_BELOW = 0.5;
+export const AI_REFINERY_DEFICIT_TICKS = 100;
+/**
  * Abriss bei Schieflage (Phase 79): Weicht der Minenanteil unter Minen und Raumhäfen (inkl. Bau) mehr als
  * AI_DEMOLISH_DEVIATION vom Ziel ab, und zwar AI_DEMOLISH_AFTER_TICKS Züge in Folge in dieselbe Richtung, reißt die KI
  * ohne freie Quadranten je Zug höchstens AI_DEMOLISH_MAX_SHARE_PER_TURN der beiden (mindestens 1) vom überzähligen Typ
