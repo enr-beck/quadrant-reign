@@ -3,6 +3,7 @@ import { AdminTag } from '../components/AdminTag';
 import { AllianceTag } from '../components/AllianceTag';
 import { Emblem } from '../components/Emblem';
 import { EmpireTreemap } from '../components/EmpireTreemap';
+import { OnlineHallOfFame } from '../components/HallOfFame';
 import { QuadrantCell } from '../components/QuadrantCell';
 import { SiegeBadge, siegeNameClass } from '../components/SiegeBadge';
 import { Num, Panel } from '../components/ui';
@@ -16,13 +17,16 @@ export function Ranking({ game }: { game: GameApi }) {
   const { view } = game;
   const ranking = getRanking(view.empires);
   const own = ranking.find((r) => r.empire.id === view.playerId);
+  // Nach dem Ende der Season (Phase 90) ist die eingefrorene Rangliste der Endstand (Phase 104)
+  const endedAt = game.online?.season.endedAt ?? null;
 
   return (
     <div className="grid">
       <Panel
-        title={t.title}
+        title={endedAt !== null ? t.finalTitle : t.title}
         aside={own && <span className="dim">{t.ownRank(fmt(own.rank), fmt(ranking.length))}</span>}
       >
+        {endedAt !== null && <p className="season-final-note">{t.finalNote}</p>}
         <EmpireTreemap ranking={ranking} playerId={view.playerId} />
         <table className="data ranking">
           <thead>
@@ -63,6 +67,12 @@ export function Ranking({ game }: { game: GameApi }) {
         </table>
         <p className="dim small">{t.note}</p>
       </Panel>
+      {game.online && (
+        <Panel title={t.hallOfFame.title} wide>
+          <OnlineHallOfFame serverUrl={game.online.serverUrl} refreshKey={endedAt} />
+          <p className="dim small">{t.hallOfFame.note}</p>
+        </Panel>
+      )}
     </div>
   );
 }

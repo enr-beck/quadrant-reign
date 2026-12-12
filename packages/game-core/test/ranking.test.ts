@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { emblemFromKey } from '../src/emblem';
 import { toPublicEmpire } from '../src/protection';
-import { getRanking } from '../src/ranking';
+import { getRanking, getSeasonWinners } from '../src/ranking';
 import type { PublicEmpire } from '../src/types';
 import { getPlayerView } from '../src/view';
 import { testGame } from './helpers';
@@ -58,5 +58,13 @@ describe('getRanking mit Bruchteilen', () => {
       ['b', 2, 1076, 125],
       ['d', 2, 1076, 125],
     ]);
+  });
+});
+
+describe('getSeasonWinners (Phase 104)', () => {
+  it('Platz 1 der Endrangliste, auch KI; bei Gleichstand mehrere', () => {
+    expect(getSeasonWinners([{ rank: 1, isAI: true }, { rank: 2, isAI: false }])).toEqual([{ rank: 1, isAI: true }]);
+    expect(getSeasonWinners([{ rank: 1 }, { rank: 1 }, { rank: 3 }])).toHaveLength(2);
+    expect(getSeasonWinners([])).toEqual([]);
   });
 });

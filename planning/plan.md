@@ -179,6 +179,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 | 101 | Große Dateien aufteilen (constants.ts, game.spec.ts, mobile.spec.ts, server.test.ts; nur Code verschieben) ✅ (umgesetzt 2026-12-12, Version 0.88.0) | [phase-101-split-large-files.md](phase-101-split-large-files.md) |
 | 102 | Fähigkeiten der Spezialschiffe in Spielanleitung, Rassenwahl und Forschung anzeigen ✅ (umgesetzt 2026-12-12, Version 0.88.1) | [phase-102-special-ship-abilities.md](phase-102-special-ship-abilities.md) |
 | 103 | Kampfrechner mit Fähigkeiten der Spezialschiffe (Bergung, Assimilation, Plünderung, Glutbomber) ✅ (umgesetzt 2026-12-12, Version 0.88.2) | [phase-103-calculator-abilities.md](phase-103-calculator-abilities.md) |
+| 104 | Endrangliste und Hall of Fame (Sieger und komplette Endrangliste beendeter Seasons, Startseite und Rangliste) ✅ (umgesetzt 2026-12-12, Version 0.89.0) | [phase-104-hall-of-fame.md](phase-104-hall-of-fame.md) |
 
 Laufende bzw. neue Phasen: Zeile in dieser Tabelle ergänzen (Status in der Phasen-Datei pflegen).
 

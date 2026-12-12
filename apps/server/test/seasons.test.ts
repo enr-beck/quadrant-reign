@@ -127,8 +127,8 @@ describe('SeasonStore', () => {
     store.archive({ ...input, snapshot: live.snapshot(), matchId: live.matchId, ended: false, now: T0 + 20_000 }, 10);
 
     const overview = publicSeasons(live.snapshot(), live.startedAt, live.matchId, store, 30, { endsAt: T0 + 86_400_000, endedAt: null });
-    expect(overview.current).toEqual({ startedAt: live.startedAt, endedAt: null, plannedEndAt: T0 + 86_400_000, tick: 1, tickSeconds: 30, tickChanged: false, humans: 1, empires: 4 });
-    expect(overview.past).toEqual([
+    expect(overview.current).toEqual({ startedAt: live.startedAt, endedAt: null, plannedEndAt: T0 + 86_400_000, tick: 1, tickSeconds: 30, tickChanged: false, humans: 1, empires: 4, standings: [] });
+    expect(overview.past.map(({ standings: _s, ...rest }) => rest)).toEqual([
       { startedAt: T0 + 10_000 - 2 * 60_000, endedAt: T0 + 10_000, plannedEndAt: null, tick: 2, tickSeconds: 60, tickChanged: false, humans: 1, empires: 4 },
       { startedAt: r.startedAt, endedAt: T0, plannedEndAt: null, tick: 3, tickSeconds: 60, tickChanged: false, humans: 1, empires: 4 },
     ]);
@@ -140,6 +140,34 @@ describe('SeasonStore', () => {
     // erneut als beendet archiviert (z. B. `season end` nach dem automatischen Ende): das frühere Ende bleibt
     store.archive({ ...input, snapshot: live.snapshot(), matchId: live.matchId, ended: true, endedAt: T0 + 30_000, now: T0 + 90_000 }, 10);
     expect(store.get(live.matchId)).toMatchObject({ endedAt: T0 + 30_000, archivedAt: T0 + 90_000 });
+  });
+
+  it('Phase 104: komplette Endrangliste beendeter Seasons, ohne Kennungen; laufende erst nach dem Ende', () => {
+    const store = SeasonStore.open(':memory:');
+    const r = room(3);
+    store.archive({ snapshot: r.snapshot(), matchId: r.matchId, now: T0, ended: true, tickSeconds: 60, version: '0.89.0', rawFile: null }, 10);
+    const live = room(1);
+    const running = publicSeasons(live.snapshot(), live.startedAt, live.matchId, store, 30, { endsAt: null, endedAt: null });
+    expect(running.current.standings).toEqual([]);
+    const [past] = running.past;
+    const standings = standingsFrom(r.snapshot());
+    expect(past!.standings).toHaveLength(standings.length);
+    expect(past!.standings.map((s) => s.rank)).toEqual(standings.map((s) => s.rank));
+    expect(past!.standings[0]).toEqual({
+      rank: standings[0]!.rank,
+      points: standings[0]!.points,
+      name: standings[0]!.name,
+      race: standings[0]!.race,
+      emblem: standings[0]!.emblem,
+      isAI: standings[0]!.isAI,
+      quadrants: standings[0]!.quadrants,
+    });
+    const json = JSON.stringify(running);
+    expect(json).not.toContain(r.matchId);
+    expect(json).not.toContain('empire-0');
+    // beendete laufende Partie: Endstand aus dem Spielstand
+    const ended = publicSeasons(live.snapshot(), live.startedAt, live.matchId, null, 30, { endsAt: T0, endedAt: T0 + 5 });
+    expect(ended.current.standings.map((s) => s.name)).toEqual(standingsFrom(live.snapshot()).map((s) => s.name));
   });
 
   it('archiviert das Wappen je Imperium (Phase 71)', () => {

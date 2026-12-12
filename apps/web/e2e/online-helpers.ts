@@ -44,3 +44,35 @@ export async function registerOnline(page: Page, options: RegisterOptions): Prom
   await expect(page.getByText('● online')).toBeVisible();
   return username;
 }
+
+/**
+ * Hall of Fame (Phase 104): Der Testserver hat keine beendete Season. Diese Route beantwortet SEASONS_INFO_QUERY
+ * mit einer laufenden und einer beendeten Season (12 Imperien, Sieger ist ein KI-Imperium); alles andere geht zum Server.
+ */
+export async function routeHallOfFame(page: Page): Promise<void> {
+  const races = ['collective', 'terran', 'drakonid', 'lumen'];
+  const standings = Array.from({ length: 12 }, (_, i) => ({
+    rank: i + 1,
+    points: 50_000 - i * 3_000,
+    name: i === 0 ? 'Schwarm Omega' : i === 1 ? 'Ruhmreich' : `Imperium ${i + 1}`,
+    race: races[i % races.length]!,
+    emblem: null,
+    isAI: i !== 1,
+    quadrants: 400 - i * 20,
+  }));
+  const base = { plannedEndAt: null, tick: 900, tickSeconds: 900, tickChanged: false, humans: 3, empires: 12 };
+  const reply = {
+    type: 'SEASONS_INFO',
+    current: { ...base, startedAt: Date.UTC(2026, 11, 1), endedAt: null, plannedEndAt: Date.UTC(2030, 0, 1), tick: 10, standings: [] },
+    past: [{ ...base, startedAt: Date.UTC(2026, 10, 1), endedAt: Date.UTC(2026, 10, 30, 18), standings }],
+  };
+  await page.routeWebSocket(/:8788/, (ws) => {
+    const server = ws.connectToServer();
+    ws.onMessage((data) => {
+      if (typeof data === 'string' && data.includes('"SEASONS_INFO_QUERY"')) {
+        const { requestId } = JSON.parse(data) as { requestId: number };
+        ws.send(JSON.stringify({ ...reply, requestId }));
+      } else server.send(data);
+    });
+  });
+}

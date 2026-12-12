@@ -32,5 +32,5 @@ Seit Phase 69/70 gibt es das Season-Archiv und die Admin-Ansicht, seit Phase 88 
 
 ## Offene Punkte
 - Admin-Knopf „Neue Season starten“ (Partie im laufenden Betrieb austauschen) – bewusst nicht in dieser Phase.
-- Endrangliste für Spieler bzw. Hall of Fame nach dem Ende (heute zeigt die eingefrorene Rangliste den Endstand).
+- ✅ Endrangliste für Spieler bzw. Hall of Fame nach dem Ende → [Phase 104](phase-104-hall-of-fame.md) (0.89.0).
 - Nach dem Mergen: Ende auf dem Live-Server in der Admin-Ansicht ankündigen, sobald ein Termin feststeht.

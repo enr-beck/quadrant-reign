@@ -5,6 +5,13 @@
 import { added, changed, fixed } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.89.0': {
+    title: 'Hall of Fame',
+    items: [
+      added('Hall of Fame: Für jede beendete Season siehst du den Sieger und die komplette Endrangliste, auf der Startseite und im Spiel unter Rangliste.'),
+      changed('Nach dem Ende einer Season heißt die Rangliste „Endstand der Season“.'),
+    ],
+  },
   '0.88.2': {
     title: 'Kampfrechner mit Spezialschiffen',
     items: [

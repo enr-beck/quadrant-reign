@@ -284,6 +284,22 @@ export const ranking: Messages['ranking'] = {
   you: 'You',
   ai: 'AI',
   protectedUntil: (n: N) => `Newbie protection until tick ${n}`,
+  // Phase 104: final ranking and hall of fame
+  finalTitle: 'Final season ranking',
+  finalNote: 'The season has ended. This ranking is the final standing; the winners are in the hall of fame.',
+  hallOfFame: {
+    title: 'Hall of fame',
+    loading: 'Loading hall of fame …',
+    failed: 'The hall of fame is not available right now.',
+    empty: 'No season has ended yet. The winners appear here once the first season ends.',
+    season: (from: string, to: string) => `Season ${from} to ${to}`,
+    winners: 'Winners',
+    winner: 'Winner:',
+    points: (n: N) => `${n} points`,
+    final: (n: N) => `Final ranking (${n} empires)`,
+    unknown: 'unknown',
+    note: 'The winner is rank 1 of the final ranking, AI empires included; a tie on points gives several winners.',
+  },
   treemap: {
     caption: 'Area = score, colour = race',
     legend: 'Races',

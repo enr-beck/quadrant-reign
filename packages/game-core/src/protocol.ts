@@ -9,7 +9,7 @@ import { isArchivedReportType, isHostileKind, type ArchivedReportType } from './
 import type { AdminAction, AdminEmpireChanges, AdminLogEntry, AdminView, Emblem, Empire, EmpireId, GameEvent, HostileFilter, HostileLogEntry, PlayerAction, PlayerView, QueuedOrder, RaceId, ShipCounts, ValidationResult } from './types';
 
 /** Wird bei inkompatiblen Änderungen am Protokoll oder an der PlayerView erhöht. */
-export const PROTOCOL_VERSION = 44;
+export const PROTOCOL_VERSION = 45;
 
 /** Höchstens so viele Einträge liefert eine Abfrage des Protokolls der Angriffe und Spionage (auch der Standard). */
 export const HOSTILE_QUERY_MAX_LIMIT = 100;
@@ -193,8 +193,23 @@ export interface CurrentSeason {
 }
 
 /**
- * Season in der öffentlichen Übersicht auf der Startseite (Phase 88): nur Zahlen und Zeitpunkte (ms seit 1970),
- * keine Kennung und keine Namen.
+ * Platz in der öffentlichen Endrangliste einer beendeten Season (Phase 104): nur, was die Rangliste im Spiel ohnehin
+ * zeigt, ohne Kennungen von Imperium oder Konto.
+ */
+export interface PublicStanding {
+  rank: number;
+  points: number;
+  name: string;
+  race: string;
+  /** null bei Ranglisten, die vor Phase 71 archiviert wurden */
+  emblem: Emblem | null;
+  isAI: boolean;
+  quadrants: number;
+}
+
+/**
+ * Season in der öffentlichen Übersicht auf der Startseite (Phase 88): Zahlen und Zeitpunkte (ms seit 1970), keine Kennung.
+ * Beendete Seasons bringen seit Phase 104 ihren Endstand mit (Hall of Fame).
  */
 export interface PublicSeason {
   /** Start der Partie; geschätzt bei Partien vor Phase 88, null, wenn auch das nicht geht (Archiv ohne Tickdauer) */
@@ -213,6 +228,8 @@ export interface PublicSeason {
   humans: number;
   /** alle Imperien einschließlich KI */
   empires: number;
+  /** Endrangliste (Phase 104), alle Imperien nach Platz; leer, solange die Season läuft. Sieger: `getSeasonWinners` */
+  standings: PublicStanding[];
 }
 
 /**

@@ -4,6 +4,16 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.89.0] - 2026-12-12
+
+Phase 104: final ranking and hall of fame. Server and protocol change (protocol 45); save format unchanged.
+
+### Added
+- Hall of fame: for every ended season the winner (rank 1 of the final ranking, AI empires included; several on a tie) and the complete final ranking (rank, empire with emblem and AI tag, race, quadrants, points), collapsed in a `<details>` element. Shown on the start page below the season overview and in the game in the ranking tab (online only, `OnlineHallOfFame`, fetched over a short own connection like the start page).
+- Ranking tab: after the season has ended the frozen ranking is titled "Final season ranking" with a note.
+- Protocol 45: `PublicSeason.standings: PublicStanding[]` in `SEASONS_INFO` (empty while a season runs). `PublicStanding` carries only rank, points, name, race, emblem, AI flag and quadrants, no empire or account ids. The server fills it from the archive for past seasons and from the game state for the current season once it has ended.
+- game-core: `getSeasonWinners()` and `SEASON_WINNER_RANK` in `ranking.ts`.
+
 ## [0.88.2] - 2026-12-12
 
 Client only (phase 103): the combat calculator includes the abilities of the special ships after the battle. Protocol and save format unchanged.
