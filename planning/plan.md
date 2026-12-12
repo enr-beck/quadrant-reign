@@ -168,7 +168,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 | 90 | Seasons mit angekündigtem Ende (Admin kündigt an, Hinweis im Spiel, Einfrieren und Archivieren zum Termin) ✅ (abgeschlossen 2026-12-12, Version 0.85.0) | [phase-90-season-end.md](phase-90-season-end.md) |
 | 91 | Allianzen (gründen, einladen, verlassen, gegenseitig nicht angreifbar, Allianz-Kanal) ✅ (umgesetzt 2026-12-12, Version 0.85.0) | [phase-91-alliances.md](phase-91-alliances.md) |
 | 92 | Spezialschiffe, Teil 1 (Forschung Sonderprojekte, Rahmen, Schattenkurier, Tiefenbohrschiff, Leitstern, Sprungkorvette, Nestschiff) ✅ (abgeschlossen 2026-12-12, Version 0.86.0) | [phase-92-special-ships.md](phase-92-special-ships.md) |
-| 93 | Spezialschiffe, Teil 2 (Bergungsträger, Hortplünderer, Assimilator, Glutbomber, Abfangnetz; Rassen-Sperre fällt) 🚧 (Version 0.87.0) | [phase-93-special-ships-part-2.md](phase-93-special-ships-part-2.md) |
+| 93 | Spezialschiffe, Teil 2 (Bergungsträger, Hortplünderer, Assimilator, Glutbomber, Abfangnetz; Rassen-Sperre fällt) ✅ (abgeschlossen 2026-12-12, Version 0.87.0) | [phase-93-special-ships-part-2.md](phase-93-special-ships-part-2.md) |
 
 Laufende bzw. neue Phasen: Zeile in dieser Tabelle ergänzen (Status in der Phasen-Datei pflegen).
 

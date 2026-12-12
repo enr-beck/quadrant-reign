@@ -1,6 +1,6 @@
 # Phase 93: Spezialschiffe, Teil 2 (komplexe Fähigkeiten der übrigen fünf Rassen)
 
-> Übersicht: [plan.md](plan.md) · Stand: 🚧 umgesetzt, noch nicht veröffentlicht (Version 0.87.0) (Teil 3 Punkt 3 von [concept-new-resource-special-ships.md](concept-new-resource-special-ships.md), Fortsetzung von [Phase 92](phase-92-special-ships.md))
+> Übersicht: [plan.md](plan.md) · Stand: ✅ umgesetzt 2026-12-12 (Version 0.87.0) (Teil 3 Punkt 3 von [concept-new-resource-special-ships.md](concept-new-resource-special-ships.md), Fortsetzung von [Phase 92](phase-92-special-ships.md))
 
 ## Ausgangslage
 - Seit Phase 92 (0.86.0) gibt es den Rahmen für Spezialschiffe: Forschung Sonderprojekte (Ebene 3, eine Stufe, braucht Nexium-Synthese 2), `ShipDef.ability`, Grenze 1 je volle 50 Quadranten (mindestens 1), Kapazität 5, Kosten 2.000 Cr + 500 Ti + 300 Nexium, 40 Ticks, Werft-Panel, KI-Bau (`aiBuildSpecialShips`). Umgesetzt sind Schattenkurier, Tiefenbohrschiff, Leitstern, Sprungkorvette und Nestschiff.
@@ -55,6 +55,8 @@
 - 2026-12-12: E2E-Fixtures `hangarSession`/`lostAttackSession` nahmen „das letzte Kampfschiff der Rasse“ – das war jetzt das Spezialschiff; schließen Spezialschiffe aus.
 - 2026-12-12: Checks: `npm run typecheck` grün; Vitest 1413/1413 (game-core 871, davon 16 in `specialShipsPhase93.test.ts`); Web-Build ok; Playwright chromium (game, gameplay, revenge, return-feedback: 74/74, neu: Terraner-Werft, Kampfbericht mit Plünderung) und mobile/iphone (Spezialschiff, Berichte: 40/40) grün.
 - 2026-12-12: `npm run simulate`: Sonderprojekte erforschen jetzt Terraner (0,9), Lumen (1) und selten Nyxari (0,1); Terraner enden mit weniger Quadranten (849 statt 974), weil Forschung in Nexium/Sonderprojekte geht. Übrige Rassen im Rahmen der Streuung. Werte bleiben.
+
+- 2026-12-12: CI und E2E auf GitHub für 5a11066 grün (chromium, mobile, iphone); Tag v0.87.0 gesetzt, Server, Pages und Release erfolgreich (/health: 0.87.0, Protokoll 43, Tick 1199).
 
 ## Offene Punkte
 - Live-Feedback abwarten: Stärke von Assimilator (Kollektiv bleibt stärkste KI-Rasse) und Glutbomber.
