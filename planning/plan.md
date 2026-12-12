@@ -162,7 +162,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 | 84 | Schiffsbrut jeden Tick, verteilt nach Schiffstypen ✅ (abgeschlossen 2026-12-12, Version 0.79.0, Nachtrag 0.80.0) | [phase-84-ship-brood-per-tick.md](phase-84-ship-brood-per-tick.md) |
 | 85 | Punkte für Forschungen ✅ (abgeschlossen 2026-12-12, Version 0.81.0) | [phase-85-research-score.md](phase-85-research-score.md) |
 | 86 | Admin-Label am Imperiumsnamen ✅ (abgeschlossen 2026-12-12, Version 0.82.0) | [phase-86-admin-label.md](phase-86-admin-label.md) |
-| 87 | Server-Code vereinfachen (SqliteStore, Verteiltabelle, Handler-Dateien, sendRequest/useRequest) 🔍 (Version 0.83.0, PR offen) | [phase-87-server-simplify.md](phase-87-server-simplify.md) |
+| 87 | Server-Code vereinfachen (SqliteStore, Verteiltabelle, Handler-Dateien, sendRequest/useRequest) ✅ (abgeschlossen 2026-12-12, Version 0.83.0) | [phase-87-server-simplify.md](phase-87-server-simplify.md) |
 
 Laufende bzw. neue Phasen: Zeile in dieser Tabelle ergänzen (Status in der Phasen-Datei pflegen).
 

@@ -1,6 +1,6 @@
 # Phase 87: Server-Code vereinfachen
 
-> Übersicht: [plan.md](plan.md) · Stand: 🔍 umgesetzt, wartet auf Review (PR), Version 0.83.0 (Backlog E „Code vereinfachen“, Punkte 2 und 3; User, 2026-12-12)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ abgeschlossen 2026-12-12, Version 0.83.0 (PR #12) (Backlog E „Code vereinfachen“, Punkte 2 und 3; User, 2026-12-12)
 
 ## Ausgangslage
 Die Code-Durchsicht vom 2026-12-10/11 (Backlog E) fand im Server und im Online-Client viel Wiederholung:
@@ -40,7 +40,8 @@ Die Code-Durchsicht vom 2026-12-10/11 (Backlog E) fand im Server und im Online-C
 ## Statuslog
 - 2026-12-12: Phase angelegt und umgesetzt. `startGameServer` von ~960 auf ~370 Zeilen (`server.ts`), Handler in 10 Dateien. Typecheck grün, Unit-Tests 99 Dateien / 1317 Tests grün (Server 14 Dateien / 221), Web-Build grün, Playwright chromium: `online.spec.ts` + `admin.spec.ts` 18/18, `return-feedback.spec.ts` 6/6. Volle E2E-Suite läuft auf GitHub nach dem Merge.
 - 2026-12-12: `master` mit Phase 86 (Admin-Label, 0.82.0, veröffentlicht) zusammengeführt; diese Phase wird zu 87 / 0.83.0. `adminEmpires` in den Handler-Kontext übernommen. Typecheck grün, Unit-Tests 99 / 1318 grün, Playwright chromium `online` + `admin` + `return-feedback` 25/25.
+- 2026-12-12: PR #12 gemergt; Nachtrag auf `master` 87dd1c9 (sqlite.test schließt die Datenbank, Windows EPERM). E2E auf `master` grün, Tag `v0.83.0` vorhanden. Phase abgeschlossen.
 
 ## Offene Punkte
 - Große Ansichten aufteilen (Backlog E, Punkt e) bleibt offen.
-- Nach dem Merge: volle E2E-Suite auf `master` abwarten, dann Tag `v0.83.0` nur auf Wunsch des Users (Minor-Tag deployt den Spielserver).
+- ~~Nach dem Merge: E2E auf `master` und Tag `v0.83.0`~~ erledigt (E2E grün, Tag gesetzt).
