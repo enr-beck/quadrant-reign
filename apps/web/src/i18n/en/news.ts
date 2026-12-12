@@ -16,10 +16,16 @@ export const news: Messages['news'] = {
   },
   kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
   entries: {
-    '0.82.0': {
+    '0.83.0': {
       title: 'Tidied-up game server',
       items: [
         changed('Behind the scenes: the game server and the online connection have been reorganised so that future updates arrive faster and with fewer bugs. Nothing changes in the game for you.'),
+      ],
+    },
+    '0.82.0': {
+      title: 'Admin label',
+      items: [
+        added('Empires of the game staff now carry an “Admin” label next to their name in the ranking, the galaxy and the chat, so you can see who belongs to the staff.'),
       ],
     },
     '0.81.1': {

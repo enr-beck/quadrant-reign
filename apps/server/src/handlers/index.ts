@@ -1,5 +1,5 @@
 /**
- * Verteiltabelle der Client-Nachrichten (Phase 86): je Nachrichtentyp ein Handler samt Voraussetzung.
+ * Verteiltabelle der Client-Nachrichten (Phase 87): je Nachrichtentyp ein Handler samt Voraussetzung.
  * Der Typ `HandlerTable<ClientMessageType>` erzwingt, dass jeder Typ des Protokolls genau einen Eintrag hat.
  */
 import type { WebSocket } from 'ws';

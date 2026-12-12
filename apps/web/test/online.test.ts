@@ -47,7 +47,7 @@ const connect: OnlineEvent = { type: 'connect', request: { url: URL, token: 'geh
 const welcome: OnlineEvent = {
   type: 'message',
   receivedAt: 1_000,
-  message: { type: 'WELCOME', playerId: 'empire-01', token: 'geheim', username: null, view, tickIntervalMs: 30_000, msUntilNextTick: 12_000, admin: false },
+  message: { type: 'WELCOME', playerId: 'empire-01', token: 'geheim', username: null, view, tickIntervalMs: 30_000, msUntilNextTick: 12_000, admin: false, adminEmpires: [] },
 };
 const login: OnlineEvent = { type: 'connect', request: { url: URL, mode: 'login', username: 'Cap', password: 'geheim123' } };
 const authOk = (empireId: string | null): OnlineEvent => ({
@@ -58,7 +58,7 @@ const authOk = (empireId: string | null): OnlineEvent => ({
 const accountWelcome: OnlineEvent = {
   type: 'message',
   receivedAt: 1_000,
-  message: { type: 'WELCOME', playerId: 'empire-01', username: 'Cap', view, tickIntervalMs: 30_000, msUntilNextTick: 12_000, admin: false },
+  message: { type: 'WELCOME', playerId: 'empire-01', username: 'Cap', view, tickIntervalMs: 30_000, msUntilNextTick: 12_000, admin: false, adminEmpires: [] },
 };
 
 describe('onlineReducer', () => {
@@ -81,11 +81,15 @@ describe('onlineReducer', () => {
     const s = run([
       connect,
       welcome,
-      { type: 'message', receivedAt: 50_000, message: { type: 'TICK_UPDATE', view: laterView, msUntilNextTick: 30_000 } },
+      { type: 'message', receivedAt: 50_000, message: { type: 'TICK_UPDATE', view: laterView, msUntilNextTick: 30_000, adminEmpires: ['empire-02'] } },
     ]);
     expect(s.view).toBe(laterView);
     expect(s.nextTickAt).toBe(80_000);
-    expect(run([{ type: 'message', receivedAt: 0, message: { type: 'STATE_UPDATE', view } }], s).view).toBe(view);
+    // Phase 86: Admin-Imperien kommen mit jeder Zustandsnachricht
+    expect(s.adminEmpires).toEqual(['empire-02']);
+    const updated = run([{ type: 'message', receivedAt: 0, message: { type: 'STATE_UPDATE', view, adminEmpires: [] } }], s);
+    expect(updated.view).toBe(view);
+    expect(updated.adminEmpires).toEqual([]);
   });
 
   it('abgelehnte Aktionen und Protokollfehler im Spiel werden zum Hinweis', () => {

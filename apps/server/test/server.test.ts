@@ -766,6 +766,27 @@ describe('Admin', () => {
     expect(player.messages.some((m) => m.type === 'ADMIN_STATE')).toBe(false);
   });
 
+  it('Phase 86: alle Spieler erfahren, welche Imperien Admin-Konten gehören', async () => {
+    await start(60_000, {}, { adminAccounts: ['Cap'] });
+    const player = await connect();
+    const playerWelcome = await player.join('Test');
+    expect(playerWelcome.adminEmpires).toEqual([]);
+
+    // Admin tritt bei: Spieler bekommt die Liste mit der neuen Sicht
+    const admin = await connect();
+    const update = player.next('STATE_UPDATE');
+    const adminWelcome = await admin.join('Cap', 'collective');
+    expect(adminWelcome.adminEmpires).toEqual([adminWelcome.playerId]);
+    expect((await update).adminEmpires).toEqual([adminWelcome.playerId]);
+
+    // auch mit jedem Tick, nie das Imperium ohne Admin-Konto
+    const tick = player.next('TICK_UPDATE');
+    server!.tickNow();
+    const tickMessage = await tick;
+    expect(tickMessage.adminEmpires).toEqual([adminWelcome.playerId]);
+    expect(tickMessage.adminEmpires).not.toContain(playerWelcome.playerId);
+  });
+
   it('Admin ändert ein Imperium: Ergebnis, Speichern, neue Sicht für alle', async () => {
     const logs: string[] = [];
     await start(60_000, {}, { adminAccounts: ['Cap'], log: (m) => logs.push(m) });

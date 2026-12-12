@@ -249,7 +249,8 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
       log(`Fehler im Tick: ${String(error)}`);
     }
     nextTickAt = now() + tickIntervalMs;
-    ctx.broadcast((id) => ({ type: 'TICK_UPDATE', view: room.view(id), msUntilNextTick: tickIntervalMs }));
+    const admins = ctx.adminEmpires();
+    ctx.broadcast((id) => ({ type: 'TICK_UPDATE', view: room.view(id), msUntilNextTick: tickIntervalMs, adminEmpires: admins }));
     ctx.broadcastAdmin();
   }
 

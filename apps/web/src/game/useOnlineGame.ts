@@ -509,6 +509,7 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
               dismissNotice,
               chat,
               admin,
+              adminEmpires: state.adminEmpires,
               account,
               reports,
             },

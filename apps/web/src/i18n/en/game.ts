@@ -5,6 +5,8 @@ import type { Messages } from '../de.ts';
 type N = string;
 
 export const common: Messages['common'] = {
+  adminTag: 'Admin',
+  adminTagTitle: 'This empire belongs to the game staff (admin).',
   credits: 'Credits',
   titanium: 'Titanium',
   creditsShort: 'Cr',

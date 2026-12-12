@@ -1,6 +1,6 @@
-# Phase 86: Server-Code vereinfachen
+# Phase 87: Server-Code vereinfachen
 
-> Übersicht: [plan.md](plan.md) · Stand: 🔍 umgesetzt, wartet auf Review (PR), Version 0.82.0 (Backlog E „Code vereinfachen“, Punkte 2 und 3; User, 2026-12-12)
+> Übersicht: [plan.md](plan.md) · Stand: 🔍 umgesetzt, wartet auf Review (PR), Version 0.83.0 (Backlog E „Code vereinfachen“, Punkte 2 und 3; User, 2026-12-12)
 
 ## Ausgangslage
 Die Code-Durchsicht vom 2026-12-10/11 (Backlog E) fand im Server und im Online-Client viel Wiederholung:
@@ -26,7 +26,7 @@ Die Code-Durchsicht vom 2026-12-10/11 (Backlog E) fand im Server und im Online-C
 - **`sendRequest(make, needs = 'joined')`**: `needs: 'session'` für die Kontoverwaltung (angemeldet genügt). Auch Aktionen (`ACTION`) und Feedback laufen darüber.
 - **`useRequest(send, last, onResult?)`** liefert `run`, `requestId`, `pending`, `result` (letzte Antwort auf eine eigene Anfrage, bleibt beim nächsten Laden stehen), `current` (nur die Antwort auf die letzte Anfrage) und `reset`. `onResult` läuft genau einmal je Antwort.
 - **Berichtsarchiv bleibt eigen:** `useArchive` sammelt Seiten je Schlüssel (Imperium, Ziel) aus einer Liste von Antworten; die laufende Anfrage gehört dort zum Archivzustand und wird beim Schlüsselwechsel verworfen. Eine Umstellung brächte keine Vereinfachung.
-- **Version:** 0.82.0 (Server betroffen, v0.81.1 ist veröffentlicht); Protokollversion und `STATE_VERSION` bleiben.
+- **Version:** 0.83.0 (Server betroffen, v0.82.0 ist veröffentlicht; ursprünglich als Phase 86 / 0.82.0 begonnen, parallel vergab eine andere Sitzung diese Nummern an das Admin-Label); Protokollversion und `STATE_VERSION` bleiben.
 
 ## Arbeitspakete
 - [x] `apps/server/src/sqlite.ts`: `openDatabase`, `SqliteStore` (Migrationen, `transaction`, `close`); fünf Stores umgestellt
@@ -35,11 +35,12 @@ Die Code-Durchsicht vom 2026-12-10/11 (Backlog E) fand im Server und im Online-C
 - [x] Unit-Test `test/handlers.test.ts` (Voraussetzung je Nachrichtentyp)
 - [x] Web: `sendRequest` in `useOnlineGame.ts`, `game/useRequest.ts`; `Account.tsx`, `Admin.tsx`, `AdminEmpireDetails.tsx`, `AdminSeasons.tsx`
 - [x] Browser-Tests der betroffenen Abläufe (`online.spec.ts`, `admin.spec.ts`, `return-feedback.spec.ts`, chromium)
-- [x] Version 0.82.0, CHANGELOG, Neuigkeiten
+- [x] Version 0.83.0, CHANGELOG, Neuigkeiten
 
 ## Statuslog
 - 2026-12-12: Phase angelegt und umgesetzt. `startGameServer` von ~960 auf ~370 Zeilen (`server.ts`), Handler in 10 Dateien. Typecheck grün, Unit-Tests 99 Dateien / 1317 Tests grün (Server 14 Dateien / 221), Web-Build grün, Playwright chromium: `online.spec.ts` + `admin.spec.ts` 18/18, `return-feedback.spec.ts` 6/6. Volle E2E-Suite läuft auf GitHub nach dem Merge.
+- 2026-12-12: `master` mit Phase 86 (Admin-Label, 0.82.0, veröffentlicht) zusammengeführt; diese Phase wird zu 87 / 0.83.0. `adminEmpires` in den Handler-Kontext übernommen. Typecheck grün, Unit-Tests 99 / 1318 grün, Playwright chromium `online` + `admin` + `return-feedback` 25/25.
 
 ## Offene Punkte
 - Große Ansichten aufteilen (Backlog E, Punkt e) bleibt offen.
-- Nach dem Merge: volle E2E-Suite auf `master` abwarten, dann Tag `v0.82.0` nur auf Wunsch des Users (Minor-Tag deployt den Spielserver).
+- Nach dem Merge: volle E2E-Suite auf `master` abwarten, dann Tag `v0.83.0` nur auf Wunsch des Users (Minor-Tag deployt den Spielserver).

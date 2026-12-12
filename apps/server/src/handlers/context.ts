@@ -1,5 +1,5 @@
 /**
- * Gemeinsamer Kontext der Nachrichten-Handler (Phase 86): Verbindungszustand, Spielraum, Datenbanken,
+ * Gemeinsamer Kontext der Nachrichten-Handler (Phase 87): Verbindungszustand, Spielraum, Datenbanken,
  * Limits und die Bausteine zum Senden und Verteilen. `server.ts` baut ihn einmal je Server auf;
  * die Handler in diesem Ordner sind reine Funktionen über diesem Kontext.
  */
@@ -65,6 +65,8 @@ export interface ServerContext {
   msUntilNextTick: () => number;
   /** Admin ist ein angemeldetes Konto aus ADMIN_ACCOUNTS, das einem Imperium beigetreten ist. */
   isAdmin: (conn: Connection) => boolean;
+  /** Imperien von Admin-Konten (Etikett „Admin“ für alle Spieler, Phase 86) */
+  adminEmpires: () => EmpireId[];
   /** Nach jeder Änderung am Spielstand: protokollieren, dann speichern. */
   changed: () => void;
   send: (socket: WebSocket, message: ServerMessage) => void;

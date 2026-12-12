@@ -4,9 +4,9 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
-## [0.82.0] - 2026-12-12
+## [0.83.0] - 2026-12-12
 
-Phase 86: server code simplified without changing behaviour (backlog E, items 2 and 3).
+Phase 87: server code simplified without changing behaviour (backlog E, items 2 and 3).
 
 ### Changed
 - Server: new base class `SqliteStore` (`apps/server/src/sqlite.ts`) for the five SQLite stores (`AccountStore`, `ChatStore`, `FeedbackStore`, `HostilityStore`, `SeasonStore`). `openDatabase(file, { foreignKeys })` creates the folder and enables WAL (not for `:memory:`); the constructor runs the schema migrations from a `MIGRATIONS` list (entry `i` lifts `user_version` from `i` to `i + 1`, each in its own transaction) and rejects newer databases with the same messages as before; `transaction()` and `close()` are shared. `HostilityStore` no longer writes `BEGIN`/`COMMIT`/`ROLLBACK` by hand. Schema versions are unchanged (accounts 1, chat 2, feedback 1, hostility 2, seasons 3).
@@ -14,7 +14,17 @@ Phase 86: server code simplified without changing behaviour (backlog E, items 2 
 - Server: `startGameServer` shrinks from ~960 to ~370 lines (HTTP, upgrade checks, tick timer, connection lifecycle). The handlers live in `handlers/{account,game,chat,feedback,admin,seasons,reports}.ts` and share a `ServerContext` (`handlers/context.ts`, built by `handlers/createContext.ts`) with the room, stores, limits and the send/broadcast helpers; new `broadcastState(except?)` replaces the repeated "state update + admin overview" pair.
 - Web: `useOnlineGame` sends every request through one `sendRequest(make, needs)` (`joined` or `session`) instead of eight copies that counted the request id by hand (`sendChatRequest`, `sendAccount`, `sendAdminRequest`, `queryHostile`, `queryReports`, `queryEmpire`, `sendAdmin`, `dispatch`, feedback).
 - Web: new hook `useRequest(send, last, onResult?)` (`game/useRequest.ts`) matches answers to the own latest request (`run`, `pending`, `result`, `current`, `reset`); used by the account view, the admin empire editor and details, and the admin season overview and detail. The report archive keeps its own paging state.
-- Protocol version and save format are unchanged.
+- Protocol version (39) and save format are unchanged; the admin label from 0.82.0 (`adminEmpires`) moved into the shared context (`ServerContext.adminEmpires`, used by `broadcastState`, the tick and `WELCOME`).
+
+## [0.82.0] - 2026-12-12
+
+Phase 86: admin label next to the empire name.
+
+### Added
+- Empires whose account is an admin (`ADMIN_ACCOUNTS`, or every account with `allAdmins`) carry an "Admin" label (`.tag.admin-tag`, tooltip) next to their name in the ranking, the galaxy (reachable and unreachable targets) and the chat. New component `AdminTag`, texts `common.adminTag`/`adminTagTitle`. Empires without an account (AI, token-only) never get the label; single player has none.
+
+### Changed
+- Protocol version 38 → 39: `WELCOME`, `TICK_UPDATE` and `STATE_UPDATE` carry `adminEmpires: EmpireId[]`. The server computes it from the room's account → empire mapping (new `GameRoom.accountEmpires()`) and the account names; it is server configuration, not part of `GameState`/`PlayerView`. All `STATE_UPDATE` broadcasts go through the new `broadcastState()`, so other players learn about a joining admin right away. The web client keeps the list in the online state and exposes it as `OnlineInfo.adminEmpires`.
 
 ## [0.81.1] - 2026-12-12
 

@@ -115,6 +115,7 @@ function api(
             dismissNotice: () => {},
             chat,
             admin,
+            adminEmpires: [],
             account,
             reports: { pages: [], query: () => null },
           }

@@ -24,6 +24,17 @@ export function createContext(options: ContextOptions): ServerContext {
   const isAdmin = (conn: Connection): boolean =>
     conn.empireId !== null && conn.account !== null && (allAdmins || adminAccounts.has(usernameKey(conn.account.username)));
 
+  function adminEmpires(): EmpireId[] {
+    if (!allAdmins && adminAccounts.size === 0) return [];
+    return room
+      .accountEmpires()
+      .filter(({ accountId }) => {
+        const account = options.auth.account(accountId);
+        return account !== null && (allAdmins || adminAccounts.has(usernameKey(account.username)));
+      })
+      .map(({ empireId }) => empireId);
+  }
+
   /** Neue Angriffe und Spionage ins Protokoll; ein Fehler dort darf Tick und Aktionen nicht aufhalten. */
   function recordHostility(): void {
     if (!hostility) return;
@@ -83,6 +94,7 @@ export function createContext(options: ContextOptions): ServerContext {
     log,
     msUntilNextTick: options.msUntilNextTick,
     isAdmin,
+    adminEmpires,
     changed() {
       recordHostility();
       options.onChange(room);
@@ -91,7 +103,8 @@ export function createContext(options: ContextOptions): ServerContext {
     sendError: (socket, code) => send(socket, { type: 'ERROR', code }),
     broadcast,
     broadcastState(except) {
-      broadcast((id) => ({ type: 'STATE_UPDATE', view: room.view(id) }), except);
+      const admins = adminEmpires();
+      broadcast((id) => ({ type: 'STATE_UPDATE', view: room.view(id), adminEmpires: admins }), except);
       broadcastAdmin();
     },
     broadcastAdmin,

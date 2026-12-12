@@ -9,6 +9,7 @@ import {
   type ChatMessage,
   type EmpireId,
 } from '@quadrant-reign/game-core';
+import { AdminTag } from '../components/AdminTag';
 import { Emblem } from '../components/Emblem';
 import { Panel } from '../components/ui';
 import { chatDayBreaks, chatTabs, messagesIn, type ChatDayBreak, type ChatTab } from '../game/chat';
@@ -338,6 +339,7 @@ export function Chat({ game, sub }: { game: GameApi; navigate: Navigate; sub?: s
                         {msg.name}
                       </button>
                     )}
+                    <AdminTag game={game} empireId={msg.empireId} />
                   </span>
                   <span className="chat-text">{replaceEmoticons(msg.text)}</span>
                   {menuOpen && (

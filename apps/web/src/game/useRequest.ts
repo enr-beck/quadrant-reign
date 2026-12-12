@@ -21,7 +21,7 @@ export interface RequestState<R extends RequestAnswer, A extends unknown[]> {
 }
 
 /**
- * Anfrage an den Server, deren Antwort über die Anfrage-Nummer erkannt wird (Phase 86).
+ * Anfrage an den Server, deren Antwort über die Anfrage-Nummer erkannt wird (Phase 87).
  * `last` ist die letzte Antwort dieser Art, die der Client bekommen hat – auch auf Anfragen anderer Ansichten;
  * es zählt nur die Antwort auf die eigene, zuletzt gestellte Anfrage. `onResult` läuft einmal, wenn sie eintrifft.
  */

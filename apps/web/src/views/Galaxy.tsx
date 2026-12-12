@@ -37,6 +37,7 @@ import {
   type ShipTypeId,
   type SpyMission,
 } from '@quadrant-reign/game-core';
+import { AdminTag } from '../components/AdminTag';
 import { Emblem } from '../components/Emblem';
 import { FleetMovements } from '../components/FleetMovements';
 import { QuadrantCell } from '../components/QuadrantCell';
@@ -106,6 +107,7 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
       <td>
         <Emblem emblem={e.emblem} size={24} /> {e.name}
         {game.online && !e.isAI && <span className="tag">{t.player}</span>}
+        <AdminTag game={game} empireId={id} />
         {/* Angriffs-Status seit 0.81.1 als Etikett am Namen, nur wenn eingeschränkt (gelb/rot) */}
         {e.siege !== 'white' && <> <SiegeBadge status={e.siege} labelled /></>}
       </td>

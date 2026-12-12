@@ -141,6 +141,25 @@ test('Admin: alle Details eines Imperiums mit Forschung, Aufträgen, Flotten und
   await expect(chat).toContainText('Räume und Direktnachrichten bleiben privat');
 });
 
+test('Admin-Etikett am Imperiumsnamen in Rangliste und Chat (Phase 86)', async ({ page }) => {
+  await joinAdminServer(page, 'Etikett-Admin');
+  await openTab(page, 'Rangliste');
+  const ranking = page.locator('table.ranking');
+  const own = ranking.locator('tbody tr[aria-current="true"]');
+  await expect(own.locator('.admin-tag')).toHaveText('Admin');
+  await expect(own.locator('.admin-tag')).toHaveAttribute('title', /Spielleitung/);
+  // KI-Imperien haben kein Konto und damit kein Etikett
+  await expect(ranking.locator('tbody tr').filter({ hasText: 'KI' }).locator('.admin-tag')).toHaveCount(0);
+  await page.screenshot({ path: 'e2e-screenshots/61-admin-etikett-rangliste.png', fullPage: true });
+
+  // Chat: eigene Nachricht trägt das Etikett
+  await openTab(page, 'Chat');
+  await page.getByLabel('Nachricht', { exact: true }).fill('Hallo von der Spielleitung');
+  await page.getByRole('button', { name: 'Senden' }).click();
+  const msg = page.locator('.chat-msg').filter({ hasText: 'Hallo von der Spielleitung' });
+  await expect(msg.locator('.admin-tag')).toHaveText('Admin');
+});
+
 test('Admin-Reiter fehlt ohne Admin-Recht und im Einzelspiel', async ({ page }) => {
   await resetStorage(page);
   await registerOnline(page, { empire: 'Ohne Recht' });
@@ -152,6 +171,10 @@ test('Admin-Reiter fehlt ohne Admin-Recht und im Einzelspiel', async ({ page }) 
   // Direkter Aufruf fällt auf die Kommandozentrale zurück
   await page.evaluate(() => (location.hash = '#admin'));
   await expect(page.getByRole('heading', { name: /Ohne Recht/ })).toBeVisible();
+  // Phase 86: ohne Admin-Konto kein Admin-Etikett in der Rangliste
+  await openTab(page, 'Rangliste');
+  await expect(page.locator('table.ranking tbody tr')).not.toHaveCount(0);
+  await expect(page.locator('table.ranking .admin-tag')).toHaveCount(0);
 
   await openMenu(page);
   await page.getByRole('button', { name: 'Partie verlassen' }).click();

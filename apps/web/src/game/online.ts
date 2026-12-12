@@ -168,6 +168,8 @@ export interface OnlineState {
   adminChatReportsOpen: number;
   /** Verbindung hat Admin-Rechte (vom Server bestimmt) */
   admin: boolean;
+  /** Imperien von Admin-Konten (Etikett „Admin“, Phase 86) */
+  adminEmpires: EmpireId[];
   /** Übersicht aller Imperien, nur für Admins */
   adminView: AdminView | null;
   /** Änderungsprotokoll der Spielleitung, älteste zuerst (nur für Admins) */
@@ -274,6 +276,7 @@ export const INITIAL_ONLINE_STATE: OnlineState = {
   adminChatReports: [],
   adminChatReportsOpen: 0,
   admin: false,
+  adminEmpires: [],
   adminView: null,
   adminLog: [],
   adminResult: null,
@@ -348,6 +351,7 @@ export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineSta
             error: null,
             retries: 0,
             admin: msg.admin,
+            adminEmpires: msg.adminEmpires,
             adminView: msg.admin ? state.adminView : null,
             adminLog: msg.admin ? state.adminLog : [],
             adminFeedback: msg.admin ? state.adminFeedback : [],
@@ -362,9 +366,9 @@ export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineSta
             adminChatReportsOpen: msg.admin ? state.adminChatReportsOpen : 0,
           };
         case 'TICK_UPDATE':
-          return { ...state, view: msg.view, nextTickAt: event.receivedAt + msg.msUntilNextTick };
+          return { ...state, view: msg.view, nextTickAt: event.receivedAt + msg.msUntilNextTick, adminEmpires: msg.adminEmpires };
         case 'STATE_UPDATE':
-          return { ...state, view: msg.view };
+          return { ...state, view: msg.view, adminEmpires: msg.adminEmpires };
         case 'ACTION_RESULT':
           return msg.result.ok ? state : { ...state, notice: msg.result.reason };
         case 'ERROR':
