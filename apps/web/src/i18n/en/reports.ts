@@ -234,6 +234,16 @@ export const calculator: Messages['calculator'] = {
   conquered: 'Quadrants conquered',
   salvaged: 'Own salvage',
   salvagedValue: (n: N) => `${n} titanium`,
+  // Phase 103: special ships after the battle
+  recoveredOwn: 'Recovered (salvage carriers)',
+  recoveredEnemy: 'Recovered by the enemy (salvage carriers)',
+  assimilatedOwn: 'Assimilated',
+  assimilatedEnemy: 'Assimilated by the enemy',
+  plundered: 'Loot (hoard raiders)',
+  plunderUnknown: 'unknown: enemy stockpile not scouted',
+  scorched: 'Burned down (cinder bombers)',
+  scorchCount: (n: N) => `${n} facilities (those with the most levels)`,
+  scorchBlocked: (pct: string) => `none: the target has less than ${pct} of your points`,
   note: (pct: string) =>
     `Attack and defense each vary by ±${pct}. The calculator uses the game's formulas; the result is only as accurate as the details about the opponent. Fleets currently away do not count towards defense. Score corridor, protection, travel time and ship capacity are only checked by the real attack.`,
 };

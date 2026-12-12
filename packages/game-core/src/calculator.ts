@@ -5,16 +5,31 @@
 import { BUILDING_IDS, COMBAT_RANDOM_VARIANCE, RACE_IDS, RACES, RESEARCH_IDS, SHIP_TYPE_IDS, SHIPS, SIEGE_LOSS_FACTOR } from './constants';
 import {
   getAttackMultiplier,
+  getBattleAftermath,
   getDefenseMultiplier,
   getDefensePower,
   getFleetAttackPower,
   settleBattle,
+  type BattleAftermath,
   type BattleSettlement,
 } from './combat';
-import { getScoutStationBonus } from './modifiers';
+import { getScoutStationBonus, getShipCapacity } from './modifiers';
 import { sumShips } from './ships';
-import { getSizeProtectionFactor } from './protection';
-import type { BuildingId, CombatProfile, EmpireId, RaceId, ResearchId, ShipCounts, ShipTypeId, SiegeStatus, SpyIntel } from './types';
+import { getCapacityUse, burnBuildings } from './specialShips';
+import { getEmpireScore, getSizeProtectionFactor } from './protection';
+import type {
+  BuildingId,
+  CombatProfile,
+  EmpireId,
+  IntelResources,
+  RaceId,
+  ResearchId,
+  ShipAbility,
+  ShipCounts,
+  ShipTypeId,
+  SiegeStatus,
+  SpyIntel,
+} from './types';
 
 // ---------------------------------------------------------------------------
 // Siegwahrscheinlichkeit
@@ -76,8 +91,43 @@ export interface CombatSimulation {
   sizeFactor: number;
   /** Ergebnis bei mittlerem Zufall (beide Faktoren 1) */
   expected: BattleSettlement;
+  /** Fähigkeiten der Spezialschiffe nach dem Kampf bei mittlerem Zufall (Phase 103) */
+  aftermath: CombatAftermath;
   /** Je eigenem Kampfschiffstyp: so viele zusätzlich (zur Flotte) machen den Sieg sicher; 0 = schon sicher */
   extraForSureWin: Partial<Record<ShipTypeId, number>>;
+}
+
+/** Wirkung der Spezialschiffe im Kampfrechner, ergänzt um Hinweise für die Anzeige. */
+export interface CombatAftermath extends BattleAftermath {
+  /** Einrichtungen, die die Glutbomber nach den Angaben zum Gegner zerstören (größter Bestand zuerst) */
+  buildingsBurned: Partial<Record<BuildingId, number>>;
+  /** Glutbomber überleben den Sieg, das Ziel ist aber zu klein (unter minScoreRatio der eigenen Punkte) */
+  scorchBlocked: boolean;
+  /** Hortplünderer überleben den Sieg, die Vorräte des Gegners sind aber nicht bekannt */
+  plunderUnknown: boolean;
+}
+
+/** Fähigkeiten nach dem Kampf, die im Kampfrechner zählen (Phase 103). */
+const AFTERMATH_ABILITIES: readonly ShipAbility['kind'][] = ['salvage', 'assimilate', 'plunder', 'scorch'];
+
+const hasAbility = (ships: ShipCounts, kind: ShipAbility['kind']): boolean =>
+  SHIP_TYPE_IDS.some((id) => (ships[id] ?? 0) > 0 && SHIPS[id].ability?.kind === kind);
+
+/**
+ * Schiffe einer Rasse, die im Kampfrechner in die Angriffsflotte können: Kampfschiffe mit Angriff und Spezialschiffe,
+ * deren Fähigkeit nach dem Kampf wirkt (z. B. der Bergungsträger ohne eigenen Angriff).
+ */
+export function getCalculatorShipTypes(race: RaceId): ShipTypeId[] {
+  return SHIP_TYPE_IDS.filter((id) => {
+    const def = SHIPS[id];
+    if (def.race !== race || def.kind !== 'combat') return false;
+    return def.attack > 0 || (def.ability !== undefined && AFTERMATH_ABILITIES.includes(def.ability.kind));
+  });
+}
+
+/** Geschätzte freie Kapazität aus einem Profil (Flotten und Bauschleife unbekannt). */
+function profileFreeCapacity(profile: CombatProfile): number {
+  return getShipCapacity(profile) - getCapacityUse(profile.ships);
 }
 
 /** Kampfschiffe einer Rasse, die angreifen können. */
@@ -96,6 +146,10 @@ export interface SimulateCombatOptions {
   attackerScore?: number;
   defenderScore?: number;
   variance?: number;
+  /** Freie Schiffskapazität des Angreifers mit der Flotte daheim (für Assimilation); sonst aus dem Profil geschätzt */
+  attackerFreeCapacity?: number;
+  /** Ungeschützte Vorräte des Verteidigers, wie Sonden sie sehen (für die Plünderung); fehlen sie, bleibt die Beute offen */
+  defenderResources?: IntelResources;
 }
 
 export function simulateCombat(
@@ -131,6 +185,7 @@ export function simulateCombat(
     extraForSureWin[id] = n;
   }
 
+  const expected = settleBattle(attacker, defender, fleet, attackPower, defensePower, SIEGE_LOSS_FACTOR[siege], sizeFactor);
   return {
     attackPower,
     attackMin: attackPower * lo,
@@ -146,8 +201,40 @@ export function simulateCombat(
     defenderScoutBonus: getScoutStationBonus(defender),
     winChance: getWinChance(attackPower, defensePower, variance),
     sizeFactor,
-    expected: settleBattle(attacker, defender, fleet, attackPower, defensePower, SIEGE_LOSS_FACTOR[siege], sizeFactor),
+    expected,
+    aftermath: simulateAftermath(attacker, defender, expected, options),
     extraForSureWin,
+  };
+}
+
+/** Fähigkeiten der Spezialschiffe nach dem erwarteten Kampf, mit denselben Formeln wie `resolveBattle`. */
+function simulateAftermath(
+  attacker: CombatProfile,
+  defender: CombatProfile,
+  expected: BattleSettlement,
+  options: SimulateCombatOptions,
+): CombatAftermath {
+  const attackerScore = options.attackerScore ?? getEmpireScore({ ...attacker, fleets: [] });
+  const defenderScore = options.defenderScore ?? getEmpireScore({ ...defender, fleets: [] });
+  const known = options.defenderResources;
+  const exposed = { credits: known?.credits ?? 0, titanium: known?.titanium ?? 0, nexium: known?.nexium ?? 0 };
+  const result = getBattleAftermath(
+    expected,
+    options.attackerFreeCapacity ?? profileFreeCapacity(attacker),
+    profileFreeCapacity(defender),
+    exposed,
+    attackerScore,
+    defenderScore,
+  );
+  const survivors = expected.attackerWon ? expected.attackerResult.survivors : {};
+  const plunderUnknown = known === undefined && hasAbility(survivors, 'plunder');
+  const { plundered, ...rest } = result;
+  return {
+    ...rest,
+    ...(plundered && !plunderUnknown ? { plundered } : {}),
+    buildingsBurned: result.scorch > 0 ? burnBuildings(defender.buildings, result.scorch).burned : {},
+    scorchBlocked: result.scorch === 0 && hasAbility(survivors, 'scorch'),
+    plunderUnknown,
   };
 }
 

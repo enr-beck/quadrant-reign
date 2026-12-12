@@ -1,11 +1,11 @@
 import {
   emptyCombatProfile,
-  getRaceShipTypes,
+  getCalculatorShipTypes,
   RACE_IDS,
-  SHIPS,
   type BuildingId,
   type CombatProfile,
   type EmpireId,
+  type IntelResources,
   type PlayerView,
   type RaceId,
   type ResearchId,
@@ -23,6 +23,8 @@ export type Message = { tone: 'good' | 'warn'; lines: string[] };
 
 export interface CalcState {
   enemy: CombatProfile;
+  /** Ungeschützte Vorräte des Gegners aus dem Bericht (für die Plünderung); null = unbekannt */
+  enemyResources: IntelResources | null;
   siege: SiegeStatus;
   fleet: Fleet;
   /** Bericht, aus dem der Gegner stammt (für die Auswahlliste) */
@@ -40,8 +42,8 @@ export function rememberState(state: CalcState): void {
   saved = state;
 }
 
-/** Eigene Kampfschiffe, die angreifen können (Schiffe ohne Angriff tragen zum Sieg nichts bei). */
-export const attackTypes = (race: RaceId): ShipTypeId[] => getRaceShipTypes(race).filter((id) => SHIPS[id].kind === 'combat' && SHIPS[id].attack > 0);
+/** Eigene Kampfschiffe, die angreifen können, und Spezialschiffe mit Wirkung nach dem Kampf (Phase 103). */
+export const attackTypes = (race: RaceId): ShipTypeId[] => getCalculatorShipTypes(race);
 
 export const homeFleet = (view: PlayerView): Fleet => {
   const fleet: Fleet = {};
@@ -52,5 +54,5 @@ export const homeFleet = (view: PlayerView): Fleet => {
 export function initialState(view: PlayerView): CalcState {
   if (saved && saved.playerId === view.playerId) return saved;
   const otherRace = RACE_IDS.find((r) => r !== view.self.race) ?? view.self.race;
-  return { enemy: emptyCombatProfile(otherRace), siege: 'white', fleet: {}, sourceEventId: null, targetId: null, playerId: view.playerId };
+  return { enemy: emptyCombatProfile(otherRace), enemyResources: null, siege: 'white', fleet: {}, sourceEventId: null, targetId: null, playerId: view.playerId };
 }

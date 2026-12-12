@@ -4,6 +4,8 @@ import {
   getEmpireScore,
   getMinimumFleetForSureWin,
   getRaceShipTypes,
+  getShipCapacity,
+  getUsedCapacity,
   intelToProfile,
   parseIntel,
   simulateCombat,
@@ -57,7 +59,7 @@ export function Calculator({ game, navigate, sub }: { game: GameApi; navigate: N
 
   const applySnapshot = (snapshot: IntelSnapshot, eventId: number | null, lines: string[]) => {
     const target = knownTarget(snapshot.targetId);
-    setState((s) => ({ ...s, enemy: intelToProfile(snapshot), siege: target?.siege ?? 'white', sourceEventId: eventId, targetId: target?.id ?? null }));
+    setState((s) => ({ ...s, enemy: intelToProfile(snapshot), enemyResources: snapshot.resources, siege: target?.siege ?? 'white', sourceEventId: eventId, targetId: target?.id ?? null }));
     // Nicht aufgeklärte Schiffe oder Forschung (Phase 63) stehen auf 0
     setMessage({ tone: 'good', lines: snapshot.ships && snapshot.research ? lines : [...lines, t.loadedPartial] });
   };
@@ -113,7 +115,7 @@ export function Calculator({ game, navigate, sub }: { game: GameApi; navigate: N
       Object.keys(parsed.research).length > 0 ? t.pasteParts.research : null,
     ].filter((p): p is string => p !== null);
     const target = knownTarget(parsed.targetId);
-    setState((s) => ({ ...s, enemy: next, siege: target?.siege ?? s.siege, sourceEventId: null, targetId: target?.id ?? null }));
+    setState((s) => ({ ...s, enemy: next, enemyResources: parsed.resources ?? null, siege: target?.siege ?? s.siege, sourceEventId: null, targetId: target?.id ?? null }));
     setMessage({ tone: 'warn', lines: [t.pasteText(parts.join(', ')), ...(parsed.raceConflict ? [t.raceConflict] : [])] });
   };
 
@@ -157,7 +159,14 @@ export function Calculator({ game, navigate, sub }: { game: GameApi; navigate: N
   const targetEmpire = state.targetId !== null ? view.empires[state.targetId] : undefined;
   const ownScore = view.empires[view.playerId]?.score ?? getEmpireScore(me);
   const enemyScore = targetEmpire?.score ?? getEmpireScore({ ...enemy, fleets: [] });
-  const sim = simulateCombat(me, enemy, fleetShips, { siege, attackerScore: ownScore, defenderScore: enemyScore });
+  const sim = simulateCombat(me, enemy, fleetShips, {
+    siege,
+    attackerScore: ownScore,
+    defenderScore: enemyScore,
+    // Spezialschiffe nach dem Kampf (Phase 103): eigene freie Kapazität und die Vorräte aus dem Bericht
+    attackerFreeCapacity: getShipCapacity(me) - getUsedCapacity(me),
+    ...(state.enemyResources ? { defenderResources: state.enemyResources } : {}),
+  });
   const chooseMinimum = () => {
     const minimum = getMinimumFleetForSureWin(me, enemy, me.ships);
     update({ fleet: minimum.fleet });
@@ -186,7 +195,7 @@ export function Calculator({ game, navigate, sub }: { game: GameApi; navigate: N
           onChangeRace={changeRace}
           onSiege={(s) => update({ siege: s })}
           setEnemy={setEnemy}
-          onClear={() => setState((s) => ({ ...s, enemy: emptyCombatProfile(s.enemy.race), siege: 'white', sourceEventId: null, targetId: null }))}
+          onClear={() => setState((s) => ({ ...s, enemy: emptyCombatProfile(s.enemy.race), enemyResources: null, siege: 'white', sourceEventId: null, targetId: null }))}
         />
         <DefenseSummary sim={sim} scoreFromGalaxy={targetEmpire !== undefined} enemyScore={enemyScore} ownScore={ownScore} />
       </Panel>

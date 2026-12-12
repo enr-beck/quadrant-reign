@@ -1,6 +1,6 @@
-import { COMBAT_RANDOM_VARIANCE, type CombatSimulation } from '@quadrant-reign/game-core';
+import { BUILDING_IDS, COMBAT_RANDOM_VARIANCE, countShips, EMBER_BOMBER_MIN_SCORE_RATIO, type CombatSimulation } from '@quadrant-reign/game-core';
 import { Panel } from '../../components/ui';
-import { shipList } from '../../game/text';
+import { resourcesText, shipList } from '../../game/text';
 import { useI18n } from '../../i18n/I18nContext';
 
 /** Siegchance, erwarteter Ausgang und Übernahme ins Angriffsformular. */
@@ -23,6 +23,11 @@ export function ResultPanel({
   const { m, fmt, fmtPct } = i18n;
   const t = m.calculator;
   const verdict = sim.winChance >= 1 ? 'sure' : sim.winChance >= 0.5 ? 'likely' : sim.winChance > 0 ? 'unlikely' : 'none';
+  const { aftermath } = sim;
+  const won = sim.expected.attackerWon;
+  const burned = BUILDING_IDS.filter((b) => (aftermath.buildingsBurned[b] ?? 0) > 0)
+    .map((b) => m.common.countOf(fmt(aftermath.buildingsBurned[b]!), m.buildings[b]))
+    .join(', ');
   const verdictTone = verdict === 'sure' ? 'good' : verdict === 'none' ? 'bad' : 'warn';
   return (
     <Panel title={t.resultTitle} wide>
@@ -63,6 +68,38 @@ export function ResultPanel({
               <tr><th>{t.conquered}</th><td>{fmt(sim.expected.quadrantsConquered)}</td></tr>
               {sim.expected.attackerSalvaged > 0 && (
                 <tr><th>{t.salvaged}</th><td>{t.salvagedValue(fmt(sim.expected.attackerSalvaged))}</td></tr>
+              )}
+              {countShips(aftermath.recovered) > 0 && (
+                <tr className="calc-recovered">
+                  <th>{won ? t.recoveredOwn : t.recoveredEnemy}</th>
+                  <td>{shipList(i18n, aftermath.recovered)}</td>
+                </tr>
+              )}
+              {countShips(aftermath.assimilated) > 0 && (
+                <tr className="calc-assimilated">
+                  <th>{won ? t.assimilatedOwn : t.assimilatedEnemy}</th>
+                  <td>{shipList(i18n, aftermath.assimilated)}</td>
+                </tr>
+              )}
+              {(aftermath.plundered || aftermath.plunderUnknown) && (
+                <tr className="calc-plundered">
+                  <th>{t.plundered}</th>
+                  <td>{aftermath.plundered ? resourcesText(i18n, aftermath.plundered) : <span className="dim">{t.plunderUnknown}</span>}</td>
+                </tr>
+              )}
+              {(aftermath.scorch > 0 || aftermath.scorchBlocked) && (
+                <tr className="calc-scorched">
+                  <th>{t.scorched}</th>
+                  <td>
+                    {aftermath.scorchBlocked ? (
+                      <span className="dim">{t.scorchBlocked(fmtPct(EMBER_BOMBER_MIN_SCORE_RATIO))}</span>
+                    ) : burned !== '' ? (
+                      burned
+                    ) : (
+                      t.scorchCount(fmt(aftermath.scorch))
+                    )}
+                  </td>
+                </tr>
               )}
               {sim.sizeFactor < 1 && (
                 <tr><th>{t.sizeProtection}</th><td>{t.sizeValue(fmtPct(sim.sizeFactor), fmt(ownScore))}</td></tr>

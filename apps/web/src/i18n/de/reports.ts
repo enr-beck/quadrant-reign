@@ -235,6 +235,16 @@ export const calculator = {
   conquered: 'Eroberte Quadranten',
   salvaged: 'Eigene Bergung',
   salvagedValue: (n: N) => `${n} Titanium`,
+  // Phase 103: Spezialschiffe nach dem Kampf
+  recoveredOwn: 'Zurückgeholt (Bergungsträger)',
+  recoveredEnemy: 'Zurückgeholt vom Gegner (Bergungsträger)',
+  assimilatedOwn: 'Assimiliert',
+  assimilatedEnemy: 'Assimiliert vom Gegner',
+  plundered: 'Beute (Hortplünderer)',
+  plunderUnknown: 'unbekannt: Vorräte des Gegners nicht aufgeklärt',
+  scorched: 'Niedergebrannt (Glutbomber)',
+  scorchCount: (n: N) => `${n} Einrichtungen (die mit dem größten Bestand)`,
+  scorchBlocked: (pct: string) => `keine: Das Ziel hat weniger als ${pct} deiner Punkte`,
   note: (pct: string) =>
     `Angriff und Verteidigung schwanken je um ±${pct}. Der Rechner nutzt die Formeln des Spiels; das Ergebnis stimmt so weit wie die Angaben zum Gegner. Flotten, die gerade unterwegs sind, zählen nicht zur Verteidigung. Punktekorridor, Schutz, Flugzeit und Schiffskapazität prüft erst der echte Angriff.`,
 };
