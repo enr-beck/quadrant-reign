@@ -10,6 +10,7 @@ import {
   type HostileFilter,
   type PlayerAction,
   type RaceId,
+  type ServerSettingKey,
   type ValidationResult,
   type Emblem,
 } from '@quadrant-reign/game-core';
@@ -333,6 +334,11 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
   const querySeasons = useCallback(() => sendRequest((requestId) => ({ type: 'ADMIN_SEASONS_QUERY', requestId })), [sendRequest]);
   const querySeason = useCallback((matchId: string) => sendRequest((requestId) => ({ type: 'ADMIN_SEASON_QUERY', requestId, matchId })), [sendRequest]);
   const archiveSeason = useCallback(() => sendRequest((requestId) => ({ type: 'ADMIN_SEASON_ARCHIVE', requestId })), [sendRequest]);
+  const querySettings = useCallback(() => send(socketRef.current, { type: 'ADMIN_SETTINGS_QUERY' }), []);
+  const setSetting = useCallback(
+    (key: ServerSettingKey, value: number | null) => sendRequest((requestId) => ({ type: 'ADMIN_SETTING_SET', requestId, key, value })),
+    [sendRequest],
+  );
   const scheduleSeasonEnd = useCallback(
     (endsAt: number | null) => sendRequest((requestId) => ({ type: 'ADMIN_SEASON_SCHEDULE', requestId, endsAt })),
     [sendRequest],
@@ -427,7 +433,7 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
     [username, state.session, accountResult, sendRequest],
   );
 
-  const { admin: isAdmin, adminView, adminLog, adminResult, adminFeedback, adminFeedbackUnread, adminHostile, adminEmpire, adminChatReports, adminChatReportsOpen, adminSeasons, adminSeason, adminSeasonArchived } = state;
+  const { admin: isAdmin, adminView, adminLog, adminResult, adminFeedback, adminFeedbackUnread, adminHostile, adminEmpire, adminChatReports, adminChatReportsOpen, adminSeasons, adminSeason, adminSeasonArchived, adminSettings } = state;
   const admin = useMemo<AdminApi | null>(
     () =>
       isAdmin
@@ -449,6 +455,7 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
               scheduleEnd: scheduleSeasonEnd,
             },
             chatReports: { entries: adminChatReports, open: adminChatReportsOpen, markDone: markChatReportDone },
+            settings: { view: adminSettings, query: querySettings, set: setSetting },
           }
         : null,
     [
@@ -474,6 +481,9 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
       querySeason,
       archiveSeason,
       scheduleSeasonEnd,
+      adminSettings,
+      querySettings,
+      setSetting,
     ],
   );
 

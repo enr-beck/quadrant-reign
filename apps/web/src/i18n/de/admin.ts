@@ -1,5 +1,7 @@
 /** Verwaltung (Admin). Teil der deutschen Texte, zusammengesetzt in ../de.ts. */
 
+import type { ServerSettingKey } from '@quadrant-reign/game-core';
+
 type N = string;
 
 export const adminChatReports = {
@@ -81,6 +83,7 @@ export const admin = {
     feedback: 'Feedback',
     log: 'Änderungsprotokoll',
     seasons: 'Seasons',
+    server: 'Server',
   },
   intro: 'Alle Imperien der Partie. Wähle ein Imperium, um seine Werte zu ändern. Jede Änderung wird auf dem Server protokolliert und dem Imperium als Ereignis gemeldet.',
   noAccess: 'Für diese Ansicht fehlen die Admin-Rechte.',
@@ -130,6 +133,8 @@ export const adminSeasons = {
   tick: 'Tick',
   tickSeconds: 'Tickzeit',
   seconds: (s: N) => `${s} s`,
+  /** Tickdauer während der Season geändert (Phase 100) */
+  tickChanged: (value: string) => `${value} (geändert)`,
   version: 'Version',
   empires: 'Imperien',
   empiresValue: (all: N, humans: N) => `${all}, davon Menschen: ${humans}`,
@@ -245,4 +250,52 @@ export const adminHostility = {
   ships: 'Schiffe',
   arrival: 'Ankunft',
   arrivesIn: (ticks: N) => `in ${ticks} Ticks`,
+};
+
+/** Server-Einstellungen im Admin-Bereich (Phase 100) */
+export const adminSettings = {
+  title: 'Server-Einstellungen',
+  intro:
+    'Diese Werte gelten sofort und bleiben auch nach einem Neustart. Der Standard kommt aus der Umgebungsvariable des Servers; „Standard“ nimmt deine Änderung wieder zurück.',
+  restartNote: 'Port, Dateien, Sicherheitsgrenzen und Admin-Konten bleiben Umgebungsvariablen und brauchen einen Neustart.',
+  loading: 'Einstellungen werden geladen …',
+  labels: {
+    tickSeconds: 'Tickdauer (Sekunden)',
+    maxPlayers: 'Höchstzahl Spieler',
+    aiPerRace: 'KI-Imperien je Rasse (mindestens)',
+    chatHistory: 'Chat-Verlauf beim Beitritt (Nachrichten je Kanal)',
+    chatRoomsPerPlayer: 'Chaträume je Spieler',
+    chatReportsPerHour: 'Meldungen je Spieler und Stunde',
+    chatKeepDays: 'Chat aufbewahren (Tage, 0 = unbegrenzt)',
+    hostilityKeepDays: 'Angriffsprotokoll aufbewahren (Tage, 0 = unbegrenzt)',
+    backupIntervalMinutes: 'Sicherung alle … Minuten (0 = aus)',
+    backupKeep: 'Behaltene Sicherungen',
+    seasonSampleTicks: 'Messpunkt im Season-Archiv alle … Ticks (0 = aus)',
+  } satisfies Record<ServerSettingKey, string>,
+  hints: {
+    tickSeconds:
+      'Der nächste Tick kommt die neue Dauer nach dem letzten. Bau-, Forschungs- und Flugzeiten zählen in Ticks und dauern entsprechend länger oder kürzer. Die laufende Season gilt im Archiv dann als „geändert“.',
+    maxPlayers: 'Gilt für neue Imperien; wer schon spielt, bleibt.',
+    aiPerRace: 'Erhöhen ergänzt fehlende KI-Imperien sofort; Senken entfernt keine.',
+    backupKeep: 'Ältere Sicherungen werden bei der nächsten Sicherung gelöscht.',
+  } as Partial<Record<ServerSettingKey, string>>,
+  defaultValue: (value: N) => `Standard: ${value}`,
+  range: (min: N, max: N) => `erlaubt ${min}–${max}`,
+  overridden: 'geändert',
+  save: 'Speichern',
+  reset: 'Standard',
+  saved: 'Gespeichert.',
+  invalid: (min: N, max: N) => `Ganze Zahl von ${min} bis ${max}`,
+  errors: {
+    SETTING_OUT_OF_RANGE: 'Der Wert liegt außerhalb des erlaubten Bereichs.',
+    SETTINGS_SAVE_FAILED: 'Der Server konnte die Einstellungen nicht speichern.',
+  } as Record<string, string>,
+  historyTitle: 'Verlauf',
+  historyEmpty: 'Noch keine Änderungen.',
+  historyTime: 'Zeit',
+  historyAdmin: 'Admin',
+  historySetting: 'Einstellung',
+  historyChange: 'Änderung',
+  historyValue: (before: N, after: N) => `${before} → ${after}`,
+  historyReset: 'auf Standard',
 };

@@ -432,6 +432,12 @@ mark { background: var(--highlight-row); color: var(--accent-strong); border-rad
 .admin-ok { color: var(--good); }
 .admin-preview { color: var(--dim); font-size: 0.8rem; }
 .admin-log-fields { list-style: none; margin: 0; padding: 0; }
+/* Server-Einstellungen (Phase 100): je Einstellung ein Formular, auf breiten Bildschirmen zwei Spalten */
+.server-settings { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: 0 1.5rem; }
+.server-setting { border-top: 1px solid var(--line); padding: 0.8rem 0; min-width: 0; }
+.server-setting .field { margin-bottom: 0.5rem; }
+.server-setting .field small { text-transform: none; }
+.server-setting p { margin: 0.5rem 0 0; }
 /* Protokoll der Angriffe und Spionage: Filter nebeneinander, auf schmalen Bildschirmen untereinander */
 table.kv.season-current { margin-bottom: 0.8rem; }
 .hostile-filters { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 0 1rem; }

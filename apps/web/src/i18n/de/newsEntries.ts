@@ -11,6 +11,7 @@ export const newsEntries = {
       added('Die Kommandozentrale zeigt, wie viel deine Tiefenbohrschiffe je Tick fördern.'),
       changed('Das Spiel startet schneller: Es lädt nur noch die Texte deiner Sprache, die Neuigkeiten erst, wenn du ihren Reiter öffnest.'),
       changed('Die Bilder der Spielanleitung sind kleiner und laden schneller.'),
+      changed('Die Spielleitung kann die Tickdauer und weitere Server-Einstellungen jetzt im laufenden Spiel ändern; die Statusleiste zeigt eine neue Tickdauer sofort.'),
       fixed('Die Rückfrage beim Entlassen und der Kosten-Tooltip in der Werft nennen bei Spezialschiffen jetzt auch Nexium; die Nexium-Anzeige erscheint auch, wenn nur Tiefenbohrschiffe Nexium fördern.'),
     ],
   },

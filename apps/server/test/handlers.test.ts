@@ -29,6 +29,8 @@ describe('Verteiltabelle der Client-Nachrichten', () => {
       ADMIN_SEASON_QUERY: 'admin',
       ADMIN_SEASON_ARCHIVE: 'admin',
       ADMIN_SEASON_SCHEDULE: 'admin',
+      ADMIN_SETTINGS_QUERY: 'admin',
+      ADMIN_SETTING_SET: 'admin',
     });
   });
 });

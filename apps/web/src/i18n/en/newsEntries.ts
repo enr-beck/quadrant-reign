@@ -9,6 +9,7 @@ export const newsEntries: NewsEntries = {
       added('The command center shows how much your Deep Drillers produce per tick.'),
       changed('The game starts faster: it only loads the texts of your language, and the news only when you open their tab.'),
       changed('The pictures in the game guide are smaller and load faster.'),
+      changed('Admins can now change the tick length and other server settings while the game runs; the status bar shows a new tick length at once.'),
       fixed('The dismiss prompt and the cost tooltip in the shipyard now include Nexium for special ships; the Nexium display also appears when only Deep Drillers produce Nexium.'),
     ],
   },

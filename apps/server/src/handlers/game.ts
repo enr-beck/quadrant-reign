@@ -39,7 +39,7 @@ export const gameHandlers: HandlerTable<'JOIN' | 'ACTION'> = {
         ...(result.token !== undefined ? { token: result.token } : {}),
         username: account?.username ?? null,
         view: room.view(result.empireId),
-        tickIntervalMs: ctx.tickIntervalMs,
+        tickIntervalMs: ctx.tickIntervalMs(),
         msUntilNextTick: ctx.msUntilNextTick(),
         admin,
         adminEmpires: ctx.adminEmpires(),

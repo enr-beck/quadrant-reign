@@ -24,6 +24,7 @@ import {
   type RaceId,
   type SeasonSchedule,
   type ServerMessage,
+  type ServerSettingsView,
   type ValidationResult,
   type Emblem,
 } from '@quadrant-reign/game-core';
@@ -192,6 +193,8 @@ export interface OnlineState {
   adminSeasons: AdminSeasons | null;
   adminSeason: AdminSeasonDetail | null;
   adminSeasonArchived: AdminSeasonArchived | null;
+  /** Server-Einstellungen (nur für Admins, Phase 100); null, bis der Server sie geschickt hat */
+  adminSettings: ServerSettingsView | null;
   /** angekündigtes bzw. erreichtes Ende der Season (Phase 90) */
   season: SeasonSchedule;
   /** letzte Seiten aus dem eigenen Berichtsarchiv (Phase 66), älteste zuerst, höchstens REPORT_PAGES_KEPT */
@@ -292,6 +295,7 @@ export const INITIAL_ONLINE_STATE: OnlineState = {
   adminSeasons: null,
   adminSeason: null,
   adminSeasonArchived: null,
+  adminSettings: null,
   season: { endsAt: null, endedAt: null },
   reportsPages: [],
 };
@@ -366,12 +370,17 @@ export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineSta
             adminSeasons: msg.admin ? state.adminSeasons : null,
             adminSeason: msg.admin ? state.adminSeason : null,
             adminSeasonArchived: msg.admin ? state.adminSeasonArchived : null,
+            adminSettings: msg.admin ? state.adminSettings : null,
             reportsPages: [],
             adminChatReports: msg.admin ? state.adminChatReports : [],
             adminChatReportsOpen: msg.admin ? state.adminChatReportsOpen : 0,
           };
         case 'SEASON_UPDATE':
           return { ...state, season: msg.season };
+        case 'TICK_TIMING':
+          return { ...state, tickIntervalMs: msg.tickIntervalMs, nextTickAt: event.receivedAt + msg.msUntilNextTick };
+        case 'ADMIN_SETTINGS':
+          return state.admin ? { ...state, adminSettings: msg.settings } : state;
         case 'TICK_UPDATE':
           return { ...state, view: msg.view, nextTickAt: event.receivedAt + msg.msUntilNextTick, adminEmpires: msg.adminEmpires };
         case 'STATE_UPDATE':

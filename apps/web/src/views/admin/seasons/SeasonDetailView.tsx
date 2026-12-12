@@ -61,7 +61,7 @@ export function SeasonDetailView({ admin, matchId }: { admin: AdminApi; matchId:
               {s.tickSeconds !== null && (
                 <tr>
                   <th>{t.tickSeconds}</th>
-                  <td>{t.seconds(fmt(s.tickSeconds))}</td>
+                  <td>{s.tickChanged ? t.tickChanged(t.seconds(fmt(s.tickSeconds))) : t.seconds(fmt(s.tickSeconds))}</td>
                 </tr>
               )}
               <tr>

@@ -40,6 +40,7 @@ export const newGame = {
     unknown: 'unbekannt',
     everySeconds: (n: N) => `${n} s`,
     everyMinutes: (n: N) => `${n} min`,
+    tickChanged: (value: string) => `${value} (geändert)`,
   },
   savedEmpire: 'Gespeichertes Imperium',
   onServer: (url: string) => `auf ${url}`,

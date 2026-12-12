@@ -20,6 +20,8 @@ import {
   type PlayerAction,
   type PlayerView,
   type SeasonSchedule,
+  type ServerSettingKey,
+  type ServerSettingsView,
   type ProtocolErrorCode,
   type ValidationResult,
 } from '@quadrant-reign/game-core';
@@ -136,6 +138,12 @@ export interface AdminApi {
     archive: () => number | null;
     /** Ende der Season festlegen bzw. mit null aufheben (Phase 90); Antwort in `lastResult` */
     scheduleEnd: (endsAt: number | null) => number | null;
+  };
+  /** Server-Einstellungen (Phase 100): Abfrage, Ändern bzw. mit null Zurücksetzen; Antwort in `lastResult` */
+  settings: {
+    view: ServerSettingsView | null;
+    query: () => void;
+    set: (key: ServerSettingKey, value: number | null) => number | null;
   };
 }
 

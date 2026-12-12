@@ -6,9 +6,13 @@ Larger changes and everything that affects the server (server code, protocol, sa
 
 ## [0.88.0] - 2026-12-12
 
-Open points of phase 92, the split of large views (phase 94), test stability (phase 95), compressed backups (phase 96), deleting the report archive at season end (phase 97), WebP screenshots (phase 98) and loading only the active language (phase 99). First prepared as the client patch 0.87.1 (never tagged); phase 96 changes the server, so the open version becomes a minor version. Protocol and save format unchanged.
+Open points of phase 92, the split of large views (phase 94), test stability (phase 95), compressed backups (phase 96), deleting the report archive at season end (phase 97), WebP screenshots (phase 98) and loading only the active language (phase 99) and server settings in the admin area (phase 100). First prepared as the client patch 0.87.1 (never tagged); phase 96 changes the server, so the open version becomes a minor version. Protocol version 44 (phase 100); save format unchanged (25, the new optional field `tickChanged` is read by older code as absent).
 
 ### Added
+- Admin area "Server" (`#admin/server`, phase 100): admins change the tick length, maximum players, minimum AI empires per race, chat limits (history, rooms per player, reports per hour), retention of chat and attack log, backup interval and kept backups and the season archive sample interval while the server runs. The environment variable stays the default; changes are stored as overrides in `SETTINGS_FILE` (default `settings.json` next to `DATA_FILE`), survive restarts, can be reset to the default and are listed with admin, old and new value in a history (last 100) and in the server log. Ranges are `SETTING_RANGES` in `config.ts`, the same as at startup. Port, host, TLS, files, seed, security limits, allowed origins and `ADMIN_ACCOUNTS` stay environment-only.
+- Protocol: `ADMIN_SETTINGS_QUERY`, `ADMIN_SETTING_SET` (answer `ADMIN_RESULT`, then `ADMIN_SETTINGS` to all admins) and `TICK_TIMING` (new tick length and time to the next tick for all clients). A new tick length applies at once: the next tick comes the new length after the last one.
+- Season archive: `tick_changed` (seasons.db schema 5) marks seasons whose tick length was changed while running; admin season views and the public season overview show the last tick length as "(changed)". `npm run season` and `npm run backup` read the stored overrides (read-only).
+- Backups include `settings.json` (server and `npm run backup`). `npm run backup -- restore` keeps the current settings unless `--with-settings` is given, so an old set does not silently undo them; the file in the set is checked before anything is replaced.
 - Command center: line "of which Deep Drillers" under the resources with the titanium and Nexium the Deep Drillers at home produce per tick (`getShipProduction`, `overview.shipProduction`).
 
 ### Changed

@@ -26,6 +26,8 @@ export function SeasonOverview({ serverUrl }: { serverUrl: string }) {
   const time = (ms: number | null) => (ms === null ? t.unknown : fmtDateTime(new Date(ms).toISOString()));
   const tickLength = (seconds: number | null) =>
     seconds === null ? t.unknown : seconds >= 60 && seconds % 60 === 0 ? t.everyMinutes(fmt(seconds / 60)) : t.everySeconds(fmt(seconds));
+  /** zuletzt gültige Tickdauer, bei einer Änderung während der Season markiert (Phase 100) */
+  const tickText = (s: PublicSeason) => (s.tickChanged ? t.tickChanged(tickLength(s.tickSeconds)) : tickLength(s.tickSeconds));
 
   const current = (s: PublicSeason) => (
     <table className="data seasons-current">
@@ -44,7 +46,7 @@ export function SeasonOverview({ serverUrl }: { serverUrl: string }) {
           <td className="num" data-label={t.players}>{fmt(s.humans)}</td>
           <td className="num" data-label={t.empires}>{fmt(s.empires)}</td>
           <td className="num" data-label={t.tick}>{fmt(s.tick)}</td>
-          <td data-label={t.tickDuration}>{tickLength(s.tickSeconds)}</td>
+          <td data-label={t.tickDuration}>{tickText(s)}</td>
           <td data-label={t.started}>{time(s.startedAt)}</td>
           <td data-label={t.plannedEnd}>
             {s.endedAt !== null ? t.endedOn(time(s.endedAt)) : s.plannedEndAt === null ? t.noPlannedEnd : time(s.plannedEndAt)}
@@ -87,7 +89,7 @@ export function SeasonOverview({ serverUrl }: { serverUrl: string }) {
                       <td data-label={t.ended}>{time(s.endedAt)}</td>
                       <td className="num" data-label={t.players}>{fmt(s.humans)}</td>
                       <td className="num" data-label={t.empires}>{fmt(s.empires)}</td>
-                      <td data-label={t.tickDuration}>{tickLength(s.tickSeconds)}</td>
+                      <td data-label={t.tickDuration}>{tickText(s)}</td>
                     </tr>
                   ))}
                 </tbody>

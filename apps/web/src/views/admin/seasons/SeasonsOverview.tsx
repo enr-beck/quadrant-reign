@@ -57,7 +57,7 @@ export function SeasonsOverview({ admin, season }: { admin: AdminApi; season: Se
             </tr>
             <tr>
               <th>{t.tickSeconds}</th>
-              <td>{t.seconds(fmt(c.tickSeconds))}</td>
+              <td>{c.tickChanged ? t.tickChanged(t.seconds(fmt(c.tickSeconds))) : t.seconds(fmt(c.tickSeconds))}</td>
             </tr>
             <tr>
               <th>{t.version}</th>

@@ -175,6 +175,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 | 97 | Berichtsarchiv beendeter Seasons löschen (`season end`, `drop-reports`; Angriffsprotokoll bleibt) ✅ (umgesetzt 2026-12-12, Version 0.88.0) | [phase-97-season-report-cleanup.md](phase-97-season-report-cleanup.md) |
 | 98 | Screenshots als WebP statt PNG (Repo wächst langsamer; Historie bleibt) ✅ (umgesetzt 2026-12-12, Version 0.88.0) | [phase-98-webp-screenshots.md](phase-98-webp-screenshots.md) |
 | 99 | Nur aktive Sprache laden (Sprachen und Neuigkeiten als eigene Bündel bei Bedarf; nur Client) ✅ (umgesetzt 2026-12-12, Version 0.88.0) | [phase-99-lazy-locales.md](phase-99-lazy-locales.md) |
+| 100 | Server-Einstellungen im Admin-Bereich (Tickdauer, Spielerzahl, KI je Rasse, Chat-Grenzen, Aufbewahrung, Sicherungen, Messpunkte zur Laufzeit) ✅ (umgesetzt 2026-12-12, Version 0.88.0) | [phase-100-server-settings.md](phase-100-server-settings.md) |
 
 Laufende bzw. neue Phasen: Zeile in dieser Tabelle ergänzen (Status in der Phasen-Datei pflegen).
 

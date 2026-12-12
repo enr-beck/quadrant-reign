@@ -7,7 +7,7 @@ import type { Connection, ServerContext } from './context';
 /** So viele neueste Feedback-Einträge bekommt die Admin-Ansicht */
 export const ADMIN_FEEDBACK_LIMIT = 100;
 
-export interface ContextOptions extends Pick<ServerContext, 'room' | 'auth' | 'feedback' | 'hostility' | 'seasons' | 'version' | 'tickIntervalMs' | 'clients' | 'limits' | 'now' | 'log' | 'msUntilNextTick' | 'seasonScheduleChanged'> {
+export interface ContextOptions extends Pick<ServerContext, 'room' | 'auth' | 'feedback' | 'hostility' | 'seasons' | 'version' | 'tickIntervalMs' | 'settings' | 'clients' | 'limits' | 'now' | 'log' | 'msUntilNextTick' | 'seasonScheduleChanged'> {
   /** Konten (Benutzernamen) mit Admin-Rechten */
   adminAccounts: Iterable<string>;
   /** Nur für Browser-Tests: jedes beigetretene Konto hat Admin-Rechte */
@@ -88,6 +88,7 @@ export function createContext(options: ContextOptions): ServerContext {
     seasons: options.seasons,
     version: options.version,
     tickIntervalMs: options.tickIntervalMs,
+    settings: options.settings,
     clients,
     limits: options.limits,
     now,
@@ -111,6 +112,7 @@ export function createContext(options: ContextOptions): ServerContext {
     broadcastAdmin,
     broadcastAdminFeedback: () => sendToAdmins(adminFeedbackMessage),
     broadcastAdminChatReports: () => sendToAdmins(adminChatReportsMessage),
+    broadcastAdminSettings: () => sendToAdmins(() => ({ type: 'ADMIN_SETTINGS', settings: options.settings.view() })),
     adminFeedbackMessage,
     adminChatReportsMessage,
     sendChatState,

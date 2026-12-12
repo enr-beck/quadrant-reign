@@ -13,6 +13,8 @@ import { SEASON_SERIES_TOP } from '../src/seasonAdmin';
 import { SeasonStore } from '../src/seasons';
 import type { SecurityOptions } from '../src/security';
 import { CLOSE_CODE_POLICY, MAX_MESSAGE_BYTES, startGameServer, type GameServer, type GameServerOptions } from '../src/server';
+import { ServerSettings, settingDefaults } from '../src/settings';
+import { DEFAULT_CONFIG } from '../src/config';
 
 /** Testclient: sammelt Nachrichten und wartet gezielt auf bestimmte Typen. */
 class Client {
@@ -1309,7 +1311,7 @@ describe('Admin: Seasons (Phase 70)', () => {
       type: 'ADMIN_SEASONS',
       requestId: 1,
       available: true,
-      current: { matchId: room.matchId, tick: room.state.tick, tickSeconds: 60, version: '9.9.9', empires, humans: 2, samples: empires, lastSampleTick: room.state.tick, archivedAt: null },
+      current: { matchId: room.matchId, tick: room.state.tick, tickSeconds: 60, tickChanged: false, version: '9.9.9', empires, humans: 2, samples: empires, lastSampleTick: room.state.tick, archivedAt: null },
       seasons: [],
     });
 
@@ -1598,5 +1600,73 @@ describe('Season-Ende (Phase 90)', () => {
     server = null;
     await start(60_000, {}, { seasonEndAt: Date.now() - 1000 });
     expect(room.season).toEqual({ endsAt: null, endedAt: null });
+  });
+});
+
+describe('Server-Einstellungen im Admin-Bereich (Phase 100)', () => {
+  it('nur Admins; Tickdauer gilt sofort für Zeitgeber und Clients, Spielerzahl und KI je Rasse ebenso', async () => {
+    const settings = new ServerSettings({ ...settingDefaults(DEFAULT_CONFIG), tickSeconds: 60, maxPlayers: 4 });
+    await start(60_000, {}, { adminAccounts: ['Cap'], settings });
+    const admin = await connect();
+    await admin.join('Cap', 'collective');
+    const player = await connect();
+    await player.join('Test');
+
+    const denied = player.next('ERROR');
+    player.send({ type: 'ADMIN_SETTINGS_QUERY' });
+    expect((await denied).code).toBe('NOT_ADMIN');
+    let view = admin.next('ADMIN_SETTINGS');
+    admin.send({ type: 'ADMIN_SETTINGS_QUERY' });
+    expect((await view).settings.settings.find((s) => s.key === 'tickSeconds')).toEqual({ key: 'tickSeconds', value: 60, defaultValue: 60, min: 1, max: 86_400, overridden: false });
+
+    // außerhalb der Grenzen abgelehnt, nichts geändert
+    let result = admin.next('ADMIN_RESULT');
+    admin.send({ type: 'ADMIN_SETTING_SET', requestId: 1, key: 'tickSeconds', value: 0 });
+    expect((await result).result).toEqual({ ok: false, reason: 'SETTING_OUT_OF_RANGE' });
+    expect(settings.get('tickSeconds')).toBe(60);
+
+    // Tickdauer 120 s: alle bekommen die neue Dauer, der nächste Tick liegt 120 s nach dem letzten
+    const before = server!.nextTickAt();
+    const timing = player.next('TICK_TIMING');
+    view = admin.next('ADMIN_SETTINGS');
+    result = admin.next('ADMIN_RESULT');
+    admin.send({ type: 'ADMIN_SETTING_SET', requestId: 2, key: 'tickSeconds', value: 120 });
+    expect((await result).result).toEqual({ ok: true });
+    const t = await timing;
+    expect(t.tickIntervalMs).toBe(120_000);
+    expect(t.msUntilNextTick).toBeGreaterThan(60_000);
+    expect(server!.nextTickAt()).toBe(before + 60_000);
+    const changed = (await view).settings;
+    expect(changed.settings.find((s) => s.key === 'tickSeconds')).toMatchObject({ value: 120, defaultValue: 60, overridden: true });
+    expect(changed.history[0]).toMatchObject({ admin: 'Cap', key: 'tickSeconds', before: 60, after: 120, reset: false });
+    expect(room.tickChanged).toBe(true);
+    expect(room.snapshot().tickChanged).toBe(true);
+    // neue Spieler bekommen die neue Dauer schon beim Beitritt
+    const late = await connect();
+    expect((await late.join('Spaet')).tickIntervalMs).toBe(120_000);
+
+    // Höchstzahl Spieler: mit 3 Spielern ist bei 3 Schluss
+    result = admin.next('ADMIN_RESULT');
+    admin.send({ type: 'ADMIN_SETTING_SET', requestId: 3, key: 'maxPlayers', value: 3 });
+    expect((await result).result).toEqual({ ok: true });
+    const full = await connect();
+    await full.auth('Voll');
+    const fullError = full.next('ERROR');
+    full.send({ type: 'JOIN', protocol: PROTOCOL_VERSION, name: 'Voll', race: 'terran' });
+    expect((await fullError).code).toBe('GAME_FULL');
+
+    // KI je Rasse erhöhen ergänzt fehlende KI-Imperien sofort
+    const aiBefore = room.aiEmpireCount();
+    result = admin.next('ADMIN_RESULT');
+    admin.send({ type: 'ADMIN_SETTING_SET', requestId: 4, key: 'aiPerRace', value: 1 });
+    expect((await result).result).toEqual({ ok: true });
+    expect(room.aiEmpireCount()).toBeGreaterThan(aiBefore);
+
+    // zurücksetzen: wieder 60 s, Verlauf vermerkt es
+    const back = player.next('TICK_TIMING');
+    view = admin.next('ADMIN_SETTINGS');
+    admin.send({ type: 'ADMIN_SETTING_SET', requestId: 5, key: 'tickSeconds', value: null });
+    expect((await back).tickIntervalMs).toBe(60_000);
+    expect((await view).settings.history[0]).toMatchObject({ key: 'tickSeconds', before: 120, after: 60, reset: true });
   });
 });

@@ -190,6 +190,7 @@ To restore a set, stop the server, then:
 npm run backup -- restore latest                  # the newest set
 npm run backup -- restore <name>                  # a set from the list
 npm run backup -- restore <name> --game-only      # only the game and the attack log; accounts, feedback, chat and season archive stay current
+npm run backup -- restore <name> --with-settings  # also the server settings from the admin area (settings.json)
 ```
 
 Then start the server again. Players lose everything that happened after the backup.
@@ -197,6 +198,7 @@ Then start the server again. Players lose everything that happened after the bac
 - **Server must be stopped:** while it runs, it holds the lock file `<DATA_FILE>.lock`, and the restore refuses to run. The lock also stops a second server on the same files. A lock left behind by a crashed server is ignored.
 - **Checks first:** every file of the set is unpacked next to its target and checked first. A broken or unknown set changes nothing.
 - **Undo:** the current state is backed up first as `…-before-restore`. These sets are never rotated and are not picked by `latest`, so you can undo with `npm run backup -- restore <name>-before-restore`. Delete them by hand when no longer needed.
+- **Server settings:** `settings.json` (changes from the admin area) is backed up, but restored only with `--with-settings`, so an old set does not silently undo current settings such as the tick length. It combines with `--game-only`.
 - **`--game-only`:** keeps password changes and new accounts from after the backup. Empires of accounts deleted since then are taken over by the AI when the server starts.
 
 #### Status check
