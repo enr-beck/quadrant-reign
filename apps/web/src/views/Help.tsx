@@ -96,7 +96,7 @@ import {
   type Empire,
 } from '@quadrant-reign/game-core';
 import { Panel } from '../components/ui';
-import { plannedRaceBonuses, raceBonusLines, raceShipTable } from '../game/text';
+import { plannedRaceBonuses, raceBonusLines, raceShipTable, raceSpecialShip } from '../game/text';
 import type { GameApi } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
 import type { HelpValues, Messages } from '../i18n/de';
@@ -253,20 +253,24 @@ function helpValues({ fmt, fmtDecimal, fmtPct, fmtPrice }: I18n, self: Empire | 
 
 type RaceGuideEntry = ReturnType<typeof raceGuide>[number];
 
-/** Je Rasse: Name, Beschreibung, Boni und Schiffstabelle (Zahlen aus game-core). */
+/** Je Rasse: Name, Beschreibung, Boni, Spezialschiff mit Fähigkeit und Schiffstabelle (Zahlen aus game-core). */
 function raceGuide(i18n: I18n) {
-  return RACE_IDS.map((id) => ({
-    id,
-    name: i18n.m.races[id].name,
-    description: i18n.m.races[id].description,
-    bonuses: `${i18n.m.raceGuide.bonuses}: ${raceBonusLines(i18n, id).join(', ')}`,
-    planned: plannedRaceBonuses(i18n, id).length > 0 ? `${i18n.m.raceGuide.planned}: ${plannedRaceBonuses(i18n, id).join(', ')}` : null,
-    table: raceShipTable(i18n, id),
-  }));
+  return RACE_IDS.map((id) => {
+    const special = raceSpecialShip(i18n, id);
+    return {
+      id,
+      name: i18n.m.races[id].name,
+      description: i18n.m.races[id].description,
+      bonuses: `${i18n.m.raceGuide.bonuses}: ${raceBonusLines(i18n, id).join(', ')}`,
+      planned: plannedRaceBonuses(i18n, id).length > 0 ? `${i18n.m.raceGuide.planned}: ${plannedRaceBonuses(i18n, id).join(', ')}` : null,
+      special: special ? i18n.m.raceGuide.specialShipLine(special.name, special.ability) : null,
+      table: raceShipTable(i18n, id),
+    };
+  });
 }
 
 function raceTexts(race: RaceGuideEntry): string[] {
-  return [race.name, race.description, race.bonuses, race.planned ?? '', ...race.table.rows.flatMap((r) => r.cells)];
+  return [race.name, race.description, race.bonuses, race.planned ?? '', race.special ?? '', ...race.table.rows.flatMap((r) => r.cells)];
 }
 
 function RaceDetails({ race, query }: { race: RaceGuideEntry; query: string }) {
@@ -277,6 +281,7 @@ function RaceDetails({ race, query }: { race: RaceGuideEntry; query: string }) {
       <p className="dim">{highlight(race.description, query)}</p>
       <p>{highlight(race.bonuses, query)}</p>
       {race.planned && <p className="dim planned">{highlight(race.planned, query)}</p>}
+      {race.special && <p className="race-special">{highlight(race.special, query)}</p>}
       <table className="data race-ships">
         <thead>
           <tr>

@@ -3,6 +3,13 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.88.1': {
+    title: 'Special ships of all races at a glance',
+    items: [
+      added('The race selection and the game guide (races and their ships) name the special ship of every race with its ability.'),
+      changed('The research Special Projects names the special ship of your race and what it does.'),
+    ],
+  },
   '0.88.0': {
     title: 'Nexium for special ships',
     items: [

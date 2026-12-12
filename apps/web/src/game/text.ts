@@ -4,6 +4,7 @@
  */
 import {
   getRaceShipStats,
+  getSpecialShipType,
   getRaceShipTypes,
   MISSIONS,
   RACES,
@@ -412,6 +413,12 @@ export function combatReportText(i18n: I18n, names: NameSource, event: Extract<G
     line(t.defenderLosses, shipList(i18n, r.defenderLosses)),
     line(t.conquered, fmt(r.quadrantsConquered)),
   ].join('\n');
+}
+
+/** Spezialschiff einer Rasse mit Name und Fähigkeit (Phase 102); null, wenn die Rasse keins hat. */
+export function raceSpecialShip(i18n: I18n, race: RaceId): { name: string; ability: string } | null {
+  const id = getSpecialShipType(race);
+  return id ? { name: i18n.m.ships[id], ability: abilityText(i18n, id) } : null;
 }
 
 /** Fähigkeit eines Spezialschiffs (Phase 92) als Satz, Werte aus game-core; leer bei normalen Schiffen. */

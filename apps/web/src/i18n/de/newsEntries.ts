@@ -5,6 +5,13 @@
 import { added, changed, fixed } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.88.1': {
+    title: 'Spezialschiffe aller Rassen im Blick',
+    items: [
+      added('Die Rassenwahl und die Spielanleitung (Rassen & ihre Schiffe) nennen das Spezialschiff jeder Rasse mit seiner Fähigkeit.'),
+      changed('Die Forschung Sonderprojekte nennt das Spezialschiff deiner Rasse und was es kann.'),
+    ],
+  },
   '0.88.0': {
     title: 'Nexium bei Spezialschiffen',
     items: [

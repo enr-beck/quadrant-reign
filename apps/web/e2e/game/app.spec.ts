@@ -136,7 +136,11 @@ test('Hilfe: Themen und Suche', async ({ page }) => {
   await expect(races).toBeVisible();
   await expect(races.getByRole('row', { name: /Klauenjäger/ })).toContainText('54');
   await expect(races.locator('mark').first()).toHaveText('Klauenjäger');
+  // Phase 102: Spezialschiff jeder Rasse mit Fähigkeit, ebenfalls durchsuchbar
+  await search.fill('Bergungsträger');
+  await expect(races.locator('.race-special').filter({ hasText: 'Bergungsträger' })).toContainText('Nach einem gewonnenen Kampf');
   await search.fill('');
+  await expect(races.locator('.race-special')).toHaveCount(10);
   await races.screenshot({ path: 'e2e-screenshots/17-hilfe-rassen.png' });
 
   await search.fill('xyz-gibt-es-nicht');

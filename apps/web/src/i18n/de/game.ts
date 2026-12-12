@@ -185,6 +185,10 @@ export const raceGuide = {
   plannedBonuses: {} satisfies Partial<Record<RaceId, readonly string[]>>,
   /** Spezialschiffe (Phase 92) */
   specialShip: 'Spezialschiff',
+  /** Spezialschiff einer Rasse mit Fähigkeit (Phase 102: Spielanleitung, Rassenwahl) */
+  specialShipLine: (ship: string, ability: string) => `Spezialschiff ${ship}: ${ability}`,
+  /** Wirkung der Forschung Sonderprojekte mit dem Spezialschiff der eigenen Rasse (Phase 102) */
+  unlocksSpecialShip: (ship: string, ability: string) => `Schaltet das Spezialschiff deiner Rasse frei, ${ship}: ${ability}`,
   nexium: 'Nexium',
   abilities: {
     bunkerBypass: (pct: string) => `Diebstahl mit ihm umgeht ${pct} der Ressourcenbunker (alle Rohstoffe)`,

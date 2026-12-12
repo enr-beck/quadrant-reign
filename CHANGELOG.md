@@ -4,6 +4,18 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.88.1] - 2026-12-12
+
+Client only (phase 102): the abilities of the special ships are shown outside the shipyard as well. Protocol and save format unchanged.
+
+### Added
+- Race selection (local and online): every race card lists its special ship with its ability ("Special ship Guiding Star: …", `li.special-ship`).
+- Game guide, "Races and their ships": a line with the special ship and its ability above each race's ship table (`.race-special`), included in the help search. The help text on special ships already promised this.
+
+### Changed
+- Research table: the effect of Special Projects names the special ship of the player's own race with its ability instead of the generic text.
+- New helper `raceSpecialShip(i18n, race)` in `game/text.ts` (name and ability via `abilityText`), used by the three views; texts `raceGuide.specialShipLine` and `raceGuide.unlocksSpecialShip` in German and English.
+
 ## [0.88.0] - 2026-12-12
 
 Open points of phase 92, the split of large views (phase 94), test stability (phase 95), compressed backups (phase 96), deleting the report archive at season end (phase 97), WebP screenshots (phase 98) loading only the active language (phase 99), server settings in the admin area (phase 100) and the split of large source and test files (phase 101). First prepared as the client patch 0.87.1 (never tagged); phase 96 changes the server, so the open version becomes a minor version. Protocol version 44 (phase 100); save format unchanged (25, the new optional field `tickChanged` is read by older code as absent).

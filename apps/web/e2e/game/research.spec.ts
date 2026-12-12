@@ -1,5 +1,5 @@
 import { expect, test } from '../test';
-import { loadSession, researchSlotsSession, researchTreeSession } from '../fixtures';
+import { loadSession, researchSlotsSession, researchTreeSession, specialShipSession } from '../fixtures';
 import { openTab } from '../nav';
 import { startGame, ticks, researchRow } from './helpers';
 
@@ -123,4 +123,12 @@ test('Forschung als Baum: Linien zeigen erfüllte und offene Voraussetzungen, Au
   await page.reload();
   await openTab(page, 'Forschung');
   await expect(page.getByRole('group', { name: 'Forschungsbaum' })).toBeVisible();
+});
+
+test('Sonderprojekte nennen das Spezialschiff der eigenen Rasse mit Fähigkeit (Phase 102)', async ({ page }) => {
+  await loadSession(page, specialShipSession(false).session);
+  await openTab(page, 'Forschung');
+  const row = researchRow(page, 'Sonderprojekte');
+  await expect(row).toContainText('Schaltet das Spezialschiff deiner Rasse frei, Leitstern: ');
+  await expect(row).toContainText('Angriff und Verteidigung der Flotte');
 });
