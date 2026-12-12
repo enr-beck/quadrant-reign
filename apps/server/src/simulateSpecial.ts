@@ -13,6 +13,7 @@ import {
   RACE_IDS,
   SHIPS,
   countShips,
+  getEmpireScore,
   getNestBrood,
   getShipCapacity,
   getShipProduction,
@@ -171,6 +172,7 @@ export function collectSpecialFinal(stats: SpecialStats, state: GameState, isAi:
     if (!isAi(e.id)) continue;
     add(stats, e.race, 'empires', 1);
     add(stats, e.race, 'quadrants', e.quadrants);
+    add(stats, e.race, 'score', getEmpireScore(e));
     add(stats, e.race, 'specialHome', specialCount(e.ships));
   }
 }
@@ -219,20 +221,23 @@ export function formatSpecial(real: readonly SpecialStats[], neutralRuns: readon
   const r = merge(real);
   const n = merge(neutralRuns);
   const out = ['', `Spezialschiffe (${real.length} Seeds, Sonderprojekte erzwungen; wirksam gegen neutral bei gleichen Kosten)`];
-  out.push(`  ${''.padEnd(11)} ${'Q neutral'.padStart(9)} ${'Q wirksam'.padStart(9)} ${'Diff'.padStart(7)} ${'Spez.'.padStart(6)}   ${'Angr.'.padStart(5)} ${'mit Sp.'.padStart(7)} ${'Ø Flotte'.padStart(8)} ${'Ø Sp.'.padStart(6)}`);
+  out.push(`  ${''.padEnd(11)} ${'Q neutral'.padStart(9)} ${'Q wirksam'.padStart(9)} ${'Diff'.padStart(7)} ${'P neutral'.padStart(9)} ${'P wirksam'.padStart(9)} ${'Diff'.padStart(7)} ${'Spez.'.padStart(6)}   ${'Angr.'.padStart(5)} ${'mit Sp.'.padStart(7)} ${'Ø Flotte'.padStart(8)} ${'Ø Sp.'.padStart(6)}`);
   for (const race of RACE_IDS) {
     const gr = (k: string) => r[race]?.[k] ?? 0;
     const gn = (k: string) => n[race]?.[k] ?? 0;
-    const qr = gr('quadrants') / Math.max(1, gr('empires'));
-    const qn = gn('quadrants') / Math.max(1, gn('empires'));
-    const diff = qn > 0 ? `${qr >= qn ? '+' : ''}${num((qr / qn - 1) * 100, 1)} %` : '–';
+    const avg = (g: (k: string) => number, k: string) => g(k) / Math.max(1, g('empires'));
+    const change = (now: number, before: number) => (before > 0 ? `${now >= before ? '+' : ''}${num((now / before - 1) * 100, 1)} %` : '–');
+    const qr = avg(gr, 'quadrants');
+    const qn = avg(gn, 'quadrants');
+    const sr = avg(gr, 'score');
+    const sn = avg(gn, 'score');
     out.push(
-      `  ${race.padEnd(11)} ${num(qn).padStart(9)} ${num(qr).padStart(9)} ${diff.padStart(7)} ${num(gr('specialHome') / Math.max(1, gr('empires')), 0).padStart(6)}   ` +
+      `  ${race.padEnd(11)} ${num(qn).padStart(9)} ${num(qr).padStart(9)} ${change(qr, qn).padStart(7)} ${num(sn).padStart(9)} ${num(sr).padStart(9)} ${change(sr, sn).padStart(7)} ${num(gr('specialHome') / Math.max(1, gr('empires')), 0).padStart(6)}   ` +
         `${num(gr('attacks') / Math.max(1, gr('empires'))).padStart(5)} ${pct(gr('attacksWithSpecial'), gr('attacks')).padStart(7)} ` +
         `${num(gr('fleetShips') / Math.max(1, gr('attacks'))).padStart(8)} ${num(gr('fleetSpecial') / Math.max(1, gr('attacksWithSpecial')), 1).padStart(6)}`,
     );
   }
-  out.push('  (Q = Quadranten je KI am Ende; Spez. = Spezialschiffe zu Hause am Ende; Angr. = Angriffe je KI; Ø Sp. = Spezialschiffe je Angriff, wenn dabei)');
+  out.push('  (Q = Quadranten, P = Punkte je KI am Ende; Spez. = Spezialschiffe zu Hause am Ende; Angr. = Angriffe je KI; Ø Sp. = Spezialschiffe je Angriff, wenn dabei)');
   out.push('', '  Wirkung (wirksame Läufe):');
   for (const race of RACE_IDS) out.push(`  ${race.padEnd(11)} ${abilityLine(race, (k) => r[race]?.[k] ?? 0, (k) => n[race]?.[k] ?? 0)}`);
   return out;

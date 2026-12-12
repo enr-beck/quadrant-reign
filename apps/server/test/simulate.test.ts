@@ -65,6 +65,8 @@ describe('Simulation der KI-Aggressivität', () => {
     // je Rasse eine Zeile im Vergleich und eine in der Wirkung
     for (const race of RACE_IDS) expect(out.slice(header).filter((l) => l.startsWith(`  ${race} `))).toHaveLength(2);
     expect(out.slice(header).some((l) => l.includes('Wirkung'))).toBe(true);
+    // bewertet nach Quadranten und Punkten
+    expect(out[header + 1]).toMatch(/Q wirksam.*P wirksam/);
     expect(AI_PROFILES).toEqual(profiles);
     expect(SHIPS).toEqual(ships);
     // ohne Option keine Vergleichsausgabe und keine Summen
