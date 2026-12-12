@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import type { StorageLike } from '../src/game/persistence';
 import { de } from '../src/i18n/de';
 import { en } from '../src/i18n/en';
+import { newsEntries as deEntries } from '../src/i18n/de/newsEntries';
+import { newsEntries as enEntries } from '../src/i18n/en/newsEntries';
 import { createI18n } from '../src/i18n/i18n';
 import { NEWS_KINDS } from '../src/i18n/newsItems';
 import { hasUnseenNews, LATEST_VERSION, loadSeenVersion, markNewsSeen, NEWS, NEWS_SEEN_KEY, releaseDate } from '../src/news';
@@ -39,13 +41,13 @@ describe('Neuigkeiten', () => {
 
   it('jeder Punkt hat eine Art (Neu, Geändert, Behoben), in beiden Sprachen gleich und in dieser Reihenfolge', () => {
     for (const { version } of NEWS) {
-      const kinds = de.news.entries[version].items.map((item) => item.kind);
-      expect(en.news.entries[version].items.map((item) => item.kind), version).toEqual(kinds);
+      const kinds = deEntries[version].items.map((item) => item.kind);
+      expect(enEntries[version].items.map((item) => item.kind), version).toEqual(kinds);
       expect(kinds.every((k) => NEWS_KINDS.includes(k)), version).toBe(true);
       const order = kinds.map((k) => NEWS_KINDS.indexOf(k));
       expect(order, version).toEqual([...order].sort((a, b) => a - b));
       // Das Etikett nennt die Art: der Text wiederholt sie nicht
-      for (const item of [...de.news.entries[version].items, ...en.news.entries[version].items]) {
+      for (const item of [...deEntries[version].items, ...enEntries[version].items]) {
         expect(item.text, version).not.toMatch(/^(Neu|New|Geändert|Changed|Behoben|Fixed):/);
       }
     }
@@ -61,11 +63,11 @@ describe('Neuigkeiten', () => {
 
   it('jede Version hat Titel und Punkte in beiden Sprachen – und nur diese', () => {
     const versions = NEWS.map((n) => n.version).sort();
-    for (const messages of [de, en]) {
-      expect(Object.keys(messages.news.entries).sort()).toEqual(versions);
+    for (const entries of [deEntries, enEntries]) {
+      expect(Object.keys(entries).sort()).toEqual(versions);
       for (const v of versions) {
-        expect(messages.news.entries[v].title.length).toBeGreaterThan(0);
-        expect(messages.news.entries[v].items.length).toBeGreaterThan(0);
+        expect(entries[v].title.length).toBeGreaterThan(0);
+        expect(entries[v].items.length).toBeGreaterThan(0);
       }
     }
   });

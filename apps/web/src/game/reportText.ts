@@ -16,10 +16,13 @@ import {
   type IntelResources,
   type ShipCounts,
 } from '@quadrant-reign/game-core';
-import { de, type Messages } from '../i18n/de';
-import { en } from '../i18n/en';
+import type { Messages } from '../i18n/de';
+import { LANGUAGES, loadedMessages } from '../i18n/i18n';
 
-const LANGS: readonly Messages[] = [de, en];
+/** Namen aller bereits geladenen Sprachen; der Aufrufer lädt vorher alle (`loadMessages`). */
+function loadedLanguages(): readonly Messages[] {
+  return LANGUAGES.map(loadedMessages).filter((m): m is Messages => m !== undefined);
+}
 
 export interface ParsedReportText {
   race?: RaceId;
@@ -67,25 +70,26 @@ const unique = (values: string[]) => [...new Set(values)];
 
 /** Erkennt die Felder eines angezeigten Aufklärungsberichts; null, wenn nichts davon im Text steht. */
 export function parseReportText(text: string, view?: PlayerView): ParsedReportText | null {
+  const langs = loadedLanguages();
   const result: ParsedReportText = { ships: {}, buildings: {}, research: {}, raceConflict: false };
   let found = false;
 
   const races = new Map<RaceId, number>();
   for (const id of SHIP_TYPE_IDS) {
-    const n = countBefore(text, unique(LANGS.map((m) => m.ships[id])));
+    const n = countBefore(text, unique(langs.map((m) => m.ships[id])));
     if (n === null) continue;
     found = true;
     if (n > 0) result.ships[id] = n;
     races.set(SHIPS[id].race, (races.get(SHIPS[id].race) ?? 0) + 1);
   }
   for (const id of BUILDING_IDS) {
-    const n = countBefore(text, unique(LANGS.map((m) => m.buildings[id])));
+    const n = countBefore(text, unique(langs.map((m) => m.buildings[id])));
     if (n === null) continue;
     found = true;
     result.buildings[id] = n;
   }
   for (const id of RESEARCH_IDS) {
-    for (const m of LANGS) {
+    for (const m of langs) {
       const pattern = escape(m.reports.researchValue(m.research[id].name, MARK_A)).replace(MARK_A, '(\\d+)');
       const match = new RegExp(pattern, 'u').exec(text);
       if (match) {
@@ -95,12 +99,12 @@ export function parseReportText(text: string, view?: PlayerView): ParsedReportTe
       }
     }
   }
-  const quadrants = labeledNumber(text, unique(LANGS.map((m) => m.reports.quadrants)));
+  const quadrants = labeledNumber(text, unique(langs.map((m) => m.reports.quadrants)));
   if (quadrants !== null) {
     found = true;
     result.quadrants = quadrants;
   }
-  for (const m of LANGS) {
+  for (const m of langs) {
     const pattern = escape(m.reports.resourcesValue(MARK_A, MARK_B)).replace(MARK_A, NUM).replace(MARK_B, NUM);
     const match = new RegExp(pattern, 'iu').exec(text);
     if (match) {

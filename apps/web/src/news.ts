@@ -1,11 +1,11 @@
 /**
  * Versionen für den Reiter „Neuigkeiten“ (neueste zuerst). Die Texte stehen in den Sprachdateien
- * (`news.entries`), die ausführliche Fassung in CHANGELOG.md.
+ * (`newsEntries` in i18n/<sprache>/newsEntries.ts), die ausführliche Fassung in CHANGELOG.md.
  */
 import type { StorageLike } from './game/persistence';
-import type { Messages } from './i18n/de';
+import type { NewsEntries } from './i18n/de/newsEntries';
 
-export type NewsVersion = keyof Messages['news']['entries'];
+export type NewsVersion = keyof NewsEntries;
 
 export interface NewsRelease {
   version: NewsVersion;
@@ -17,7 +17,7 @@ export interface NewsRelease {
 }
 
 export const NEWS: readonly NewsRelease[] = [
-  { version: '0.88.0', published: '2026-12-12T18:15:00+01:00' },
+  { version: '0.88.0', published: '2026-12-12T18:25:00+01:00' },
   { version: '0.87.0', published: '2026-12-12T06:10:00+01:00' },
   { version: '0.86.0', published: '2026-12-12T05:46:00+01:00' },
   { version: '0.85.0', published: '2026-12-12T05:04:00+01:00' },

@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Panel } from '../components/ui';
 import type { GameApi } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
+import { loadedNewsEntries, loadNewsEntries, type Language } from '../i18n/i18n';
+import type { NewsEntries } from '../i18n/de/newsEntries';
 import { NEWS } from '../news';
 import { routeHash } from '../route';
 import type { Navigate } from '../tabs';
@@ -15,10 +17,39 @@ function pageOf(version: string | undefined): number {
   return index < 0 ? 0 : Math.floor(index / NEWS_PAGE_SIZE);
 }
 
+/**
+ * Einträge der Neuigkeiten in der Sprache `lang`; sie sind ein eigenes Bündel und werden erst hier geladen.
+ * `'failed'` nach einem Ladefehler, `retry` versucht es erneut.
+ */
+function useNewsEntries(lang: Language): { entries: NewsEntries | undefined; failed: boolean; retry: () => void } {
+  const [, setLoaded] = useState(0);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const entries = loadedNewsEntries(lang);
+  useEffect(() => {
+    if (loadedNewsEntries(lang)) return;
+    let active = true;
+    setFailed(false);
+    loadNewsEntries(lang).then(
+      () => {
+        if (active) setLoaded((n) => n + 1);
+      },
+      () => {
+        if (active) setFailed(true);
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [lang, attempt]);
+  return { entries, failed: failed && !entries, retry: () => setAttempt((n) => n + 1) };
+}
+
 /** Neuigkeiten, neueste zuerst, je Seite zehn Versionen; `sub` ist eine Version aus der Adresse (`#news/0.20.0`), zu der gesprungen wird. */
 export function News({ navigate, sub }: { game?: GameApi; navigate: Navigate; sub?: string }) {
-  const { m, fmt, fmtDateTime } = useI18n();
+  const { m, fmt, fmtDateTime, lang } = useI18n();
   const t = m.news;
+  const { entries, failed, retry } = useNewsEntries(lang);
   const pages = Math.max(1, Math.ceil(NEWS.length / NEWS_PAGE_SIZE));
   const [page, setPage] = useState(() => pageOf(sub));
   useEffect(() => {
@@ -27,7 +58,7 @@ export function News({ navigate, sub }: { game?: GameApi; navigate: Navigate; su
   }, [sub]);
   useEffect(() => {
     if (sub) document.getElementById(`news-${sub}`)?.scrollIntoView({ block: 'start' });
-  }, [sub, page]);
+  }, [sub, page, entries]);
 
   const goTo = (next: number) => {
     setPage(next);
@@ -53,9 +84,22 @@ export function News({ navigate, sub }: { game?: GameApi; navigate: Navigate; su
       <Panel title={m.app.tabs.news}>
         <p className="dim">{t.intro}</p>
         {pages > 1 && pager}
+        {!entries && !failed && (
+          <p className="dim" role="status">
+            {t.loading}
+          </p>
+        )}
+        {failed && (
+          <p className="notice" role="alert">
+            {t.loadFailed}{' '}
+            <button type="button" onClick={retry}>
+              {t.retry}
+            </button>
+          </p>
+        )}
       </Panel>
-      {NEWS.slice(start, start + NEWS_PAGE_SIZE).map(({ version, published }, i) => {
-        const entry = t.entries[version];
+      {entries && NEWS.slice(start, start + NEWS_PAGE_SIZE).map(({ version, published }, i) => {
+        const entry = entries[version];
         return (
           <section key={version} className="panel news-entry" aria-labelledby={`news-${version}`}>
             <header className="panel-head">
@@ -77,7 +121,7 @@ export function News({ navigate, sub }: { game?: GameApi; navigate: Navigate; su
           </section>
         );
       })}
-      {pages > 1 && <div className="panel news-pager-bottom">{pager}</div>}
+      {entries && pages > 1 && <div className="panel news-pager-bottom">{pager}</div>}
     </div>
   );
 }
