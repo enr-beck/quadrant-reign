@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
+import { contentSecurityPolicyPlugin } from './build/contentSecurityPolicy.ts';
 import { gameplayDocsPlugin } from './build/gameplayDocs.ts';
 import { manifestPlugin } from './build/manifest.ts';
 import { serviceWorkerPlugin } from './build/serviceWorker.ts';
@@ -37,7 +38,19 @@ function versionFile(): Plugin {
 export default defineConfig({
   // Relative Pfade: Der Build läuft unter jedem Unterpfad, z. B. GitHub Pages (https://<name>.github.io/<repo>/)
   base: './',
-  plugins: [react(), versionFile(), gameplayDocsPlugin(), manifestPlugin(), serviceWorkerPlugin(`${BUILD_INFO.version}-${BUILD_INFO.build}`)],
+  plugins: [
+    react(),
+    versionFile(),
+    gameplayDocsPlugin(),
+    manifestPlugin(),
+    serviceWorkerPlugin(`${BUILD_INFO.version}-${BUILD_INFO.build}`),
+    // Content-Security-Policy als Meta-Tag (Phase 107). Die Serveradresse kommt wie im CI (pages.yml) und in
+    // playwright.config.ts aus der Umgebung, nicht aus .env-Dateien.
+    contentSecurityPolicyPlugin({
+      gameServerUrl: process.env.VITE_GAME_SERVER_URL,
+      serverSelection: process.env.VITE_SERVER_SELECTION === 'true',
+    }),
+  ],
   build: {
     rolldownOptions: {
       output: {

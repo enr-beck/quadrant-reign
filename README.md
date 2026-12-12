@@ -287,6 +287,8 @@ ssh root@<ip> bash /root/setup-server.sh <ip-with-dashes>.sslip.io https://<user
 
 The configuration is `/etc/quadrant-reign/env` (same variables as above). The script creates it once and never overwrites it. Restart the service after a change.
 
+**Security headers:** The Caddyfile written by the script sends HSTS, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` and a Content-Security-Policy that allows nothing (`default-src 'none'`), because Caddy only serves the WebSocket and `/health`. The web client comes from GitHub Pages, which cannot set headers: its Content-Security-Policy is a `<meta>` tag that the build puts into `index.html` ([`apps/web/build/contentSecurityPolicy.ts`](apps/web/build/contentSecurityPolicy.ts)); it allows only the own origin and the game server from `VITE_GAME_SERVER_URL`. Deployments do not change the Caddyfile: after a change, run `setup-server.sh` again as root.
+
 **Automatic deployment:** [`.github/workflows/deploy-server.yml`](.github/workflows/deploy-server.yml) deploys the server on **minor version tags** (`v0.39.0`, …) and on manual runs (`gh workflow run deploy-server.yml`). Patch tags only publish the web interface; the server keeps running. Repository settings:
 
 | Name | Kind | Content |

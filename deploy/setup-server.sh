@@ -185,8 +185,21 @@ if ! apt-get install -y -q caddy; then
   apt-get update -q
   apt-get install -y -q caddy
 fi
+# Security headers (phase 107). Caddy serves only the WebSocket and /health; the web client comes from GitHub Pages,
+# which cannot set headers, so its Content-Security-Policy is a <meta> tag in index.html (apps/web/build/).
+# Here nothing may be embedded, run or loaded: the server delivers no page. Removing a header (-Server) defers the block.
 cat > /etc/caddy/Caddyfile <<EOF
 $SITE {
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		Content-Security-Policy "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		Cross-Origin-Resource-Policy "same-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+		-Server
+	}
 	reverse_proxy 127.0.0.1:$PORT
 }
 EOF

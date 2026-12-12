@@ -6,7 +6,11 @@ Larger changes and everything that affects the server (server code, protocol, sa
 
 ## [0.89.0] - 2026-12-12
 
-Phases 103, 104 and 105: combat calculator with special ship abilities (client), final ranking with hall of fame (server and protocol 45) and small gaps in calculator, right of revenge and season race summary; save format unchanged. 0.88.2 was not tagged, so phase 103 is part of this version.
+Phases 103 to 107: combat calculator with special ship abilities (client), final ranking with hall of fame (server and protocol 45), small gaps in calculator, right of revenge and season race summary, clickable ranking map, and security headers with a Content-Security-Policy (deployment and client build); save format unchanged. 0.88.2 was not tagged, so phase 103 is part of this version.
+
+### Security
+- Content-Security-Policy for the web client (phase 107). GitHub Pages cannot send headers, so the build puts it into `index.html` as a `<meta>` tag right after `<meta charset>`: scripts, styles, fonts, the service worker and the manifest only from the own origin, images also as `data:` and `blob:`, connections only to the own origin and the game server origin from `VITE_GAME_SERVER_URL` (any `ws:`/`wss:` only with `VITE_SERVER_SELECTION`, which the tests use), no plugins, no `<base>`, no form targets; plus `<meta name="referrer" content="no-referrer">`. Injected script from an XSS could no longer send the login token to a foreign server. Not in the dev server (Vite needs inline scripts there).
+- Caddy (`deploy/setup-server.sh`) sends security headers for the game server: HSTS, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Cross-Origin-Resource-Policy: same-origin`, a restrictive `Permissions-Policy` and `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'` (it serves no page, only the WebSocket and `/health`); the `Server` header is removed. Server deployments do not touch the Caddyfile: run `setup-server.sh` again as root once.
 
 ### Added
 - Hall of fame: for every ended season the winner (rank 1 of the final ranking, AI empires included; several on a tie) and the complete final ranking (rank, empire with emblem and AI tag, race, quadrants, points), collapsed in a `<details>` element. Shown on the start page below the season overview and in the game in the ranking tab (online only, `OnlineHallOfFame`, fetched over a short own connection like the start page).
