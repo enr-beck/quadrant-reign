@@ -1,0 +1,162 @@
+import { getRaceShipStats, getRaceShipTypes, RACE_IDS, SHIPS, type CombatProfile, type CombatSimulation, type EmpireId, type PlayerView, type RaceId, type SiegeStatus } from '@quadrant-reign/game-core';
+import { Icon } from '../../components/Icon';
+import { NumberInput } from '../../components/ui';
+import { useI18n } from '../../i18n/I18nContext';
+import { DEFENDER_BUILDINGS, DEFENDER_RESEARCH, SIEGE_LEVELS } from './state';
+
+/** Eingaben zum Gegner: Ziel, Rasse, Quadranten, Belagerung, Schiffe, Forschung und Einrichtungen. */
+export function EnemyFields({
+  view,
+  enemy,
+  siege,
+  targetId,
+  onChooseTarget,
+  onChangeRace,
+  onSiege,
+  setEnemy,
+  onClear,
+}: {
+  view: PlayerView;
+  enemy: CombatProfile;
+  siege: SiegeStatus;
+  targetId: EmpireId | null;
+  onChooseTarget: (id: string) => void;
+  onChangeRace: (race: RaceId) => void;
+  onSiege: (siege: SiegeStatus) => void;
+  setEnemy: (patch: Partial<CombatProfile>) => void;
+  onClear: () => void;
+}) {
+  const { m, fmtDecimal } = useI18n();
+  const t = m.calculator;
+  const targetOptions = Object.values(view.empires)
+    .filter((e) => e.id !== view.playerId)
+    .sort((a, b) => a.name.localeCompare(b.name));
+  const enemyShipTypes = getRaceShipTypes(enemy.race).filter((id) => SHIPS[id].kind === 'combat' || SHIPS[id].defense > 0);
+  return (
+    <>
+      <div className="inline calc-fields">
+        <label>
+          {t.target}{' '}
+          <select value={targetId ?? ''} onChange={(e) => onChooseTarget(e.target.value)}>
+            <option value="">{t.targetNone}</option>
+            {targetOptions.map((e) => (
+              <option key={e.id} value={e.id}>
+                {e.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          {t.race}{' '}
+          <select value={enemy.race} onChange={(e) => onChangeRace(e.target.value as RaceId)}>
+            {RACE_IDS.map((r) => (
+              <option key={r} value={r}>
+                {m.races[r].name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          {t.quadrants} <NumberInput wide label={t.quadrants} value={enemy.quadrants} onChange={(v) => setEnemy({ quadrants: v })} />
+        </label>
+        <label>
+          {t.siege}{' '}
+          <select value={siege} onChange={(e) => onSiege(e.target.value as SiegeStatus)}>
+            {SIEGE_LEVELS.map((s) => (
+              <option key={s} value={s}>
+                {m.galaxy.siegeLevels[s]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button type="button" onClick={onClear}>
+          {t.clearEnemy}
+        </button>
+      </div>
+
+      <table className="data calc-enemy-ships">
+        <thead>
+          <tr>
+            <th>{t.ship}</th>
+            <th className="num"><Icon name="defense" label={t.defenseValue} /></th>
+            <th>{t.count}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {enemyShipTypes.map((id) => (
+            <tr key={id}>
+              <td>{m.ships[id]}</td>
+              <td className="num" data-label={t.defenseValue}>{fmtDecimal(getRaceShipStats(id).defense)}</td>
+              <td className="actions" data-label={t.count}>
+                <NumberInput
+                  wide
+                  label={m.common.count(m.ships[id])}
+                  value={enemy.ships[id] ?? 0}
+                  onChange={(v) => setEnemy({ ships: { ...enemy.ships, [id]: v } })}
+                />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <h3>{t.researchBuildings}</h3>
+      <div className="inline calc-fields">
+        {DEFENDER_RESEARCH.map((id) => (
+          <label key={id}>
+            {t.level(m.research[id].name)}{' '}
+            <NumberInput label={t.level(m.research[id].name)} value={enemy.research[id]} onChange={(v) => setEnemy({ research: { ...enemy.research, [id]: v } })} />
+          </label>
+        ))}
+        {DEFENDER_BUILDINGS.map((id) => (
+          <label key={id}>
+            {m.buildings[id]}{' '}
+            <NumberInput wide label={m.buildings[id]} value={enemy.buildings[id]} onChange={(v) => setEnemy({ buildings: { ...enemy.buildings, [id]: v } })} />
+          </label>
+        ))}
+      </div>
+    </>
+  );
+}
+
+/** Geschätzte Verteidigung des Gegners und Größenschutz. */
+export function DefenseSummary({
+  sim,
+  scoreFromGalaxy,
+  enemyScore,
+  ownScore,
+}: {
+  sim: CombatSimulation;
+  scoreFromGalaxy: boolean;
+  enemyScore: number;
+  ownScore: number;
+}) {
+  const { m, fmt, fmtPct, fmtDecimal } = useI18n();
+  const t = m.calculator;
+  return (
+    <>
+      <h3>{t.defenseTitle}</h3>
+      <table className="kv calc-defense">
+        <tbody>
+          <tr>
+            <th>{t.defensePower}</th>
+            <td>
+              <strong>{fmt(sim.defensePower)}</strong> <span className="dim">({t.range(fmt(sim.defenseMin), fmt(sim.defenseMax))})</span>
+            </td>
+          </tr>
+          <tr><th>{t.fromShips}</th><td>{fmt(sim.defenseFromShips)}</td></tr>
+          <tr><th>{t.fromQuadrants}</th><td>{fmt(sim.defenseFromQuadrants)}</td></tr>
+          <tr><th>{t.defenseFactor}</th><td>{t.factor(fmtDecimal(sim.defenseMultiplier))}</td></tr>
+          <tr>
+            <th>{t.enemyScore}</th>
+            <td>{scoreFromGalaxy ? t.scoreFromGalaxy(fmt(enemyScore)) : t.scoreEstimated(fmt(enemyScore))}</td>
+          </tr>
+          <tr>
+            <th>{t.sizeProtection}</th>
+            <td>{sim.sizeFactor < 1 ? t.sizeValue(fmtPct(sim.sizeFactor), fmt(ownScore)) : t.sizeNone(fmt(ownScore))}</td>
+          </tr>
+        </tbody>
+      </table>
+    </>
+  );
+}

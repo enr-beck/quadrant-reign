@@ -6,10 +6,13 @@ Larger changes and everything that affects the server (server code, protocol, sa
 
 ## [0.87.1] - 2026-12-12
 
-Open points of phase 92, client only.
+Open points of phase 92 and the split of large views (phase 94), client only.
 
 ### Added
 - Command center: line "of which Deep Drillers" under the resources with the titanium and Nexium the Deep Drillers at home produce per tick (`getShipProduction`, `overview.shipProduction`).
+
+### Changed
+- Code: the Reports, Admin, Chat and Combat Calculator views and the admin season area are split into smaller components under `views/reports/`, `views/admin/` (`views/admin/seasons/`), `views/chat/` and `views/calculator/` (phase 94); behavior is unchanged.
 
 ### Fixed
 - Shipyard: the dismiss prompt names the Nexium refund (`shipyard.dismissConfirm` gains an optional Nexium value), and the cost tooltip shows Nexium; `getShipStatsBreakdown` now reports `cost.base.nexium` from `costNexium` instead of 0.

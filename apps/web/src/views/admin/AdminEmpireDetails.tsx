@@ -11,12 +11,12 @@ import {
   type AdminView,
   type EmpireId,
 } from '@quadrant-reign/game-core';
-import { Panel } from '../components/ui';
-import type { AdminEmpireDetail } from '../game/online';
-import { empireName, missionTarget, queuedOrderText, shipList, shipListByKind, SHIP_KINDS } from '../game/text';
-import type { AdminApi } from '../game/useGame';
-import { useRequest } from '../game/useRequest';
-import { useI18n } from '../i18n/I18nContext';
+import { Panel } from '../../components/ui';
+import type { AdminEmpireDetail } from '../../game/online';
+import { empireName, missionTarget, queuedOrderText, shipList, shipListByKind, SHIP_KINDS } from '../../game/text';
+import type { AdminApi } from '../../game/useGame';
+import { useRequest } from '../../game/useRequest';
+import { useI18n } from '../../i18n/I18nContext';
 
 /**
  * Lädt die Details eines Imperiums vom Server: beim Öffnen und bei jedem Tick neu.
