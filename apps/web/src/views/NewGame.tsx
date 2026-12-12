@@ -6,7 +6,7 @@ import { StartHero } from '../components/StartHero';
 import type { OnlineError, OnlinePhase, OnlineRecord, JoinRequest } from '../game/online';
 import type { LoadResult } from '../game/persistence';
 import { cycleRaces, MAX_OPPONENTS, MIN_OPPONENTS, OPPONENT_RACE_MODES, type NewGameOptions, type OpponentRaceMode } from '../game/setup';
-import { plannedRaceBonuses, raceBonuses } from '../game/text';
+import { plannedRaceBonuses, raceBonuses, raceSpecialShip } from '../game/text';
 import { useI18n } from '../i18n/I18nContext';
 import { GAMEPLAY_HASH, routeHash } from '../route';
 
@@ -30,9 +30,13 @@ export interface OnlineJoinProps {
   onLinkEmpire: () => void;
 }
 
-/** Auswahl der Rasse mit Beschreibung und Boni. */
+/** Auswahl der Rasse mit Beschreibung, Boni und Spezialschiff. */
 function RacePicker({ race, onChange }: { race: RaceId; onChange: (race: RaceId) => void }) {
   const i18n = useI18n();
+  const specialLine = (id: RaceId) => {
+    const special = raceSpecialShip(i18n, id);
+    return special ? i18n.m.raceGuide.specialShipLine(special.name, special.ability) : null;
+  };
   return (
     <fieldset className="races">
       <legend>{i18n.m.newGame.race}</legend>
@@ -52,6 +56,7 @@ function RacePicker({ race, onChange }: { race: RaceId; onChange: (race: RaceId)
                 {i18n.m.raceGuide.plannedItem(text)}
               </li>
             ))}
+            {specialLine(id) && <li className="special-ship">{specialLine(id)}</li>}
           </ul>
         </label>
       ))}

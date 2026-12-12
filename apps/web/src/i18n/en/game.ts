@@ -180,6 +180,8 @@ export const raceGuide: Messages['raceGuide'] = {
   plannedItem: (text: string) => `${text} (planned)`,
   plannedBonuses: {},
   specialShip: 'Special ship',
+  specialShipLine: (ship: string, ability: string) => `Special ship ${ship}: ${ability}`,
+  unlocksSpecialShip: (ship: string, ability: string) => `Unlocks the special ship of your race, ${ship}: ${ability}`,
   nexium: 'Nexium',
   abilities: {
     bunkerBypass: (pct: string) => `Theft with it gets past ${pct} of the resource bunkers (all resources)`,

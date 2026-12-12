@@ -76,6 +76,7 @@ forEachWidth((width) => {
     await expect(page.locator('fieldset.races label.race')).toHaveCount(10);
     await expect(page.locator('li.drawback')).toHaveCount(2);
     await expect(page.locator('li.planned')).toHaveCount(0);
+    await expect(page.locator('li.special-ship')).toHaveCount(10);
     await expect(page.getByRole('region', { name: 'So funktioniert’s' }).locator('li')).toHaveCount(4);
     await expect(page.getByTestId('start-hero')).toBeVisible();
     await expectMobileLayout(page, width, 'Startbildschirm');

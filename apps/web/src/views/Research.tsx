@@ -10,6 +10,7 @@ import {
   isResearchMaxed,
   RESEARCH,
   RESEARCH_IDS,
+  type RaceId,
   type ResearchId,
   type ResearchTier,
 } from '@quadrant-reign/game-core';
@@ -20,6 +21,7 @@ import type { GameApi } from '../game/useGame';
 import { browserStorage } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
 import type { I18n } from '../i18n/i18n';
+import { raceSpecialShip } from '../game/text';
 import { edgePath, TREE_TIERS, treeColumns, treeEdges } from './researchTree';
 
 /** Prozentwerte als Prozent, absolute Werte (Ticks, Kapazität) als Zahl. */
@@ -66,7 +68,11 @@ function saveViewMode(mode: ViewMode): void {
   }
 }
 
-function effectText({ m, fmtDecimal, fmtPct }: I18n, id: ResearchId): string {
+function effectText(i18n: I18n, id: ResearchId, race: RaceId): string {
+  const { m, fmtDecimal, fmtPct } = i18n;
+  // Sonderprojekte nennen das Spezialschiff der eigenen Rasse mit seiner Fähigkeit (Phase 102)
+  const special = id === 'specialProjects' ? raceSpecialShip(i18n, race) : null;
+  if (special) return m.raceGuide.unlocksSpecialShip(special.name, special.ability);
   const v = RESEARCH[id].effectPerLevel;
   return m.research[id].effect(ABSOLUTE_EFFECT.has(id) ? fmtDecimal(v) : fmtPct(v));
 }
@@ -132,7 +138,7 @@ function ResearchRow({ game, id }: { game: GameApi; id: ResearchId }) {
   return (
     <tr className={className}>
       <td>{m.research[id].name}</td>
-      <td className="dim" data-label={t.effect}>{effectText(i18n, id)}</td>
+      <td className="dim" data-label={t.effect}>{effectText(i18n, id, e.race)}</td>
       <td className="num" data-label={t.level}>{t.levelOf(fmt(e.research[id]), fmt(def.maxLevel))}</td>
       <td data-label={t.cost}>
         {isResearchMaxed(e, id) ? (
