@@ -62,28 +62,44 @@ Je Rasse 2–3 Kandidaten zur Wahl, ★ = Empfehlung. Die nicht gewählten bleib
 
 | Rasse | Kandidat | Fähigkeit | Aufwand |
 |---|---|---|---|
-| Terraner | ★ Bergungsträger | Reparatur nach dem Kampf: bringt je Schiff bis zu 3 zerstörte eigene Kampfschiffe zurück (höchstens 25 % der Verluste) | mittel |
+| Terraner | ★ Bergungsträger | Reparatur nach dem Kampf: bringt je Schiff bis zu 5 zerstörte eigene Kampfschiffe zurück (höchstens 25 % der Verluste) | mittel |
 | Terraner | Kolonieträger | Expedition: kehrt nicht zurück, erschließt 2–4 Quadranten (Seeded-PRNG) ohne Annexionskosten | mittel |
 | Terraner | Handelsfrachter | Je Frachter −0,2 Prozentpunkte Marktgebühr und engere Spanne beim System-Händler (belebt den Handel) | niedrig |
-| Drakoniden | ★ Hortplünderer | Plünderung: ein gewonnener Angriff raubt Credits/Titanium/Nexium bis zur Ladekapazität (Bunker schützt) | mittel |
+| Drakoniden | ★ Hortplünderer | Plünderung: ein gewonnener Angriff raubt 10 % der ungeschützten Vorräte, höchstens 10.000 Cr-Wert Laderaum je Schiff (Bunker schützt) | mittel |
 | Drakoniden | Sturmdrache | Erstschlag: zerstört vor dem Kampf einen Anteil der kleinsten gegnerischen Schiffe | hoch |
 | Nyxari | ★ Schattenkurier | Diebstahl mit ihm umgeht 50 % des Bunkers und kann Nexium erbeuten | niedrig |
 | Nyxari | Spiegelauge | Aufklärung mit ihm erreicht immer die volle Stufe (inkl. Warteschlangen und Forschung) | niedrig |
-| Tech-Kollektiv | ★ Assimilator | Nach gewonnenem Kampf werden 10 % der zerstörten Gegnerschiffe zu eigenen Sprengdrohnen (bis zur freien Kapazität) | mittel |
+| Tech-Kollektiv | ★ Assimilator | Nach gewonnenem Kampf werden je Assimilator 2,5 % (höchstens 10 %) der zerstörten Gegnerschiffe zu eigenen Sprengdrohnen (bis zur freien Kapazität) | mittel |
 | Tech-Kollektiv | Schwarmknoten | Mobiles Dock: +40 Schiffskapazität je Knoten | niedrig |
 | Tech-Kollektiv | Replikatorkern | Verstärkt die Schiffsbrut um +1 Prozentpunkt je Kern (höchstens +3) | niedrig |
 | Korund-Clans | ★ Tiefenbohrschiff | Fördert zu Hause selbst 1 Nexium und 20 Titanium je Tick (Produktion ohne Quadrant) | niedrig |
 | Korund-Clans | Festungsbrecher | Belagerung: Planetare Bollwerke und Basisverteidigung des Ziels zählen nur halb | mittel |
 | Lumen-Orden | ★ Leitstern | Flottenkommandant: +2 % Angriff und Verteidigung der Flotte, in der er fliegt (höchstens 1 je 100 Schiffe zählt) | niedrig |
 | Lumen-Orden | Observatorium | −2 % Forschungsdauer je Schiff zu Hause (höchstens −20 %) | niedrig |
-| Sylphen | ★ Sprungkorvette | Halbiert die Flugzeit einer Flotte mit mindestens 1 Korvette je 20 Schiffe | niedrig |
+| Sylphen | ★ Sprungkorvette | Halbiert die Flugzeit einer Flotte mit mindestens 1 Korvette je 250 Schiffe | niedrig |
 | Sylphen | Böenkurier | Spionagemissionen mit ihm brauchen 1 statt 2 Ticks hin und zurück | niedrig |
-| Chitari | ★ Nestschiff | Vermehrung: alle 120 Ticks 1 Panzerling je Nestschiff (bis zur freien Kapazität) | niedrig |
+| Chitari | ★ Nestschiff | Vermehrung: alle 10 Ticks 1 Panzerling je Nestschiff (bis zur freien Kapazität) | niedrig |
 | Chitari | Landungsbrut | Eroberte Quadranten behalten ihre Einrichtung | mittel |
-| Pyrarchen | ★ Glutbomber | Verbrannte Erde: ein gewonnener Angriff zerstört zusätzlich 1 Einrichtung je Bomber auf nicht eroberten Quadranten | mittel |
+| Pyrarchen | ★ Glutbomber | Verbrannte Erde: ein gewonnener Angriff zerstört zusätzlich 2 Einrichtungen je Bomber auf nicht eroberten Quadranten | mittel |
 | Pyrarchen | Flammenwall | In der Verteidigung verliert der Angreifer vor dem Kampf 1 % seiner Schiffe je Flammenwall (höchstens 10 %) | mittel |
 | Umbriten | ★ Abfangnetz | Abfangen von Spionage: je Netz +3 % Chance (höchstens 30 %), dass eine feindliche Mission vor der Ausführung abgefangen wird | mittel |
 | Umbriten | Schattenkreuzer | Unsichtbar für fremde Aufklärung (fehlt in Berichten und in der KI-Schätzung) | niedrig |
+
+### Beispielrechnung (Startwerte, vor der Simulation)
+Annahmen: Imperium mit 200 Quadranten → höchstens 4 Spezialschiffe (1 je 50 Quadranten). Ein Spezialschiff kostet 2.000 Cr + 500 Ti + 300 Nexium ≈ 22.000 Cr-Wert (Ti 4 Cr, Nexium 60 Cr), 4 Stück ≈ 88.000 Cr und 20 Kapazität. Flotte rund 1.000 Kampfschiffe, Kampfkraft ≈ 50.000. Sieger verliert ~10 %, Verlierer ~30 % der Schiffe. 1 Tick = 30 s, 120 Ticks = 1 Std.
+
+| Schiff | Wirkung mit 4 Schiffen |
+|---|---|
+| Bergungsträger | Sieg mit 100 Verlusten → 20 Schiffe zurück (höchstens 25). Bei Linienkreuzern (≈ 4.600 Cr-Wert) ≈ 92.000 Cr je Kampf: nach einem Kampf bezahlt |
+| Hortplünderer | Ziel mit 150.000 Cr, 10 Bunkern (50.000 geschützt) → 10 % von 100.000 = 10.000 Cr Beute je Sieg (Laderaum 40.000 reicht); ≈ 9 Siege bis bezahlt, gedacht für Dauerangriffe |
+| Schattenkurier | Diebstahl beim selben Ziel: ungeschützt 125.000 statt 100.000 → Beute 9.400 statt 7.500 Cr (+25 %, mit Nyxari-Bonus +50 %) |
+| Assimilator | Sieg, Gegner verliert 300 Schiffe → 30 Sprengdrohnen (≈ 34.000 Cr-Wert) je Kampf |
+| Tiefenbohrschiff | 4 Nexium + 80 Ti je Tick ≈ 560 Cr/Tick ≈ 67.000 Cr/Std. (≈ 2,8 Minen, ohne Quadrant); bezahlt nach ≈ 160 Ticks (1,3 Std.) |
+| Leitstern | Flotte 1.000 Schiffe: 4 zählen (Grenze 10) → +8 % ≈ +4.000 Kampfkraft; kippt knappe Kämpfe (Verhältnis 0,95 → 1,03) |
+| Sprungkorvette | deckt 1.000 Schiffe; Flugzeit Sylphen 15 → 8 Ticks, Hin- und Rückflug 30 → 16 Ticks (15 → 8 Min.), also fast doppelt so viele Angriffe pro Stunde |
+| Nestschiff | 4 Panzerlinge je 10 Ticks = 48/Std. ≈ 43.000 Cr-Wert/Std., 1.150 Schiffe/Tag (bis zur Kapazität); zum Vergleich: Kollektiv-Schiffsbrut bei 200 Quadranten 6/Tick = 720/Std. |
+| Glutbomber | Sieg zerstört zusätzlich 8 Einrichtungen ≈ 30.000 Cr Schaden + 20 Ticks Neubau beim Gegner |
+| Abfangnetz | 12 % Abfangchance: von 50 feindlichen Missionen am Tag scheitern 6 zusätzlich (wie eine gescheiterte Mission, mit Spionverlusten und Umbriten-Bonus) |
 
 ## Namensvorschläge
 | Was | Vorschläge |
