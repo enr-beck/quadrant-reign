@@ -15,7 +15,7 @@ export const news = {
   },
   kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
   entries: {
-    '0.87.1': {
+    '0.88.0': {
       title: 'Nexium bei Spezialschiffen',
       items: [
         added('Die Kommandozentrale zeigt, wie viel deine Tiefenbohrschiffe je Tick fördern.'),

@@ -16,7 +16,7 @@ export const news: Messages['news'] = {
   },
   kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
   entries: {
-    '0.87.1': {
+    '0.88.0': {
       title: 'Nexium for special ships',
       items: [
         added('The command center shows how much your Deep Drillers produce per tick.'),

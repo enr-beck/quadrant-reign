@@ -107,7 +107,7 @@ export function runBackupCommand(
     const sets = listBackups(dir);
     if (sets.length === 0) out(`Noch keine Sicherungen in ${dir}.`);
     for (const s of sets) {
-      const note = s.beforeRestore ? '  [vor Wiederherstellung, ohne Rotation]' : '';
+      const note = (s.compressed ? '' : '  [ungepackt]') + (s.beforeRestore ? '  [vor Wiederherstellung, ohne Rotation]' : '');
       out(`${s.name}  ${new Date(s.at).toISOString()}  Tick ${s.tick}  ${Math.round(s.bytes / 1024)} KB  (${s.files.join(', ')})${note}`);
     }
     return 0;
@@ -121,7 +121,7 @@ export function runBackupCommand(
   const tick = loaded.status === 'ok' ? loaded.snapshot.state.tick : 0;
   try {
     const result = createBackup(dir, fileSources(config), { now, tick, keep: config.backupKeep });
-    out(`Sicherung angelegt: ${resolve(dir, result.name)} (${result.files.join(', ')}; ${Math.round(result.bytes / 1024)} KB)`);
+    out(`Sicherung angelegt: ${resolve(dir, result.name)} (${result.files.join(', ')}; ${Math.round(result.bytes / 1024)} KB gepackt aus ${Math.round(result.rawBytes / 1024)} KB)`);
     if (result.removed.length > 0) out(`Entfernt (älter als die neuesten ${config.backupKeep}): ${result.removed.join(', ')}`);
     return 0;
   } catch (error) {
