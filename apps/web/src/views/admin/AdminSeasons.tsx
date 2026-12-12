@@ -1,14 +1,14 @@
 import { useEffect, useId, useState } from 'react';
 import type { SeasonRaceSummary, SeasonSchedule, SeasonSeries, SeasonStanding, SeasonSummary } from '@quadrant-reign/game-core';
-import { Emblem } from '../components/Emblem';
-import { LineChart } from '../components/LineChart';
-import { Panel } from '../components/ui';
-import type { AdminApi } from '../game/useGame';
-import { codeText } from '../game/text';
-import { useRequest } from '../game/useRequest';
-import type { Messages } from '../i18n/de';
-import { useI18n } from '../i18n/I18nContext';
-import { routeHash } from '../route';
+import { Emblem } from '../../components/Emblem';
+import { LineChart } from '../../components/LineChart';
+import { Panel } from '../../components/ui';
+import type { AdminApi } from '../../game/useGame';
+import { codeText } from '../../game/text';
+import { useRequest } from '../../game/useRequest';
+import type { Messages } from '../../i18n/de';
+import { useI18n } from '../../i18n/I18nContext';
+import { routeHash } from '../../route';
 
 /** Unterziel der Season-Ansicht: `#admin/seasons` bzw. `#admin/seasons/<matchId>` (Phase 70). */
 export const SEASONS_SUB = 'seasons';

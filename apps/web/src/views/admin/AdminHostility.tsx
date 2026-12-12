@@ -1,12 +1,12 @@
 import { useId, useMemo, useState } from 'react';
 import { HOSTILE_KINDS, type AdminFleet, type AdminView, type EmpireId, type HostileFilter, type HostileKind, type HostileLogEntry } from '@quadrant-reign/game-core';
-import { Panel } from '../components/ui';
-import { useHostileLog } from '../game/hostility';
-import { shipList } from '../game/text';
-import type { AdminApi } from '../game/useGame';
-import type { Messages } from '../i18n/de';
-import { useI18n } from '../i18n/I18nContext';
-import { routeHash } from '../route';
+import { Panel } from '../../components/ui';
+import { useHostileLog } from '../../game/hostility';
+import { shipList } from '../../game/text';
+import type { AdminApi } from '../../game/useGame';
+import type { Messages } from '../../i18n/de';
+import { useI18n } from '../../i18n/I18nContext';
+import { routeHash } from '../../route';
 
 /** Unterziel der Admin-Ansicht: `#admin/hostility` bzw. `#admin/hostility/<Ziel>` */
 export const HOSTILITY_SUB = 'hostility';

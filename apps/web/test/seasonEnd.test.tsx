@@ -4,7 +4,7 @@ import { createInitialState, getPlayerView, type PlayerView } from '@quadrant-re
 import { remainingText, SeasonEndNotice } from '../src/components/SeasonEndNotice';
 import { INITIAL_ONLINE_STATE, onlineReducer } from '../src/game/online';
 import { de } from '../src/i18n/de';
-import { toLocalInput } from '../src/views/AdminSeasons';
+import { toLocalInput } from '../src/views/admin/AdminSeasons';
 
 const HOUR = 3_600_000;
 

@@ -14,7 +14,7 @@ describe('Unterziele der Galaxie', () => {
 
 describe('Unterziel „alle Berichte zu einem Imperium“ (Phase 66)', () => {
   it('hin und zurück, nur gültige IDs', async () => {
-    const { parseReportsWithSub, reportsWithSub } = await import('../src/views/Reports');
+    const { parseReportsWithSub, reportsWithSub } = await import('../src/views/reports/archive');
     expect(parseReportsWithSub(reportsWithSub('empire-04'))).toBe('empire-04');
     expect(parseReportsWithSub('12')).toBeNull();
     expect(parseReportsWithSub('with-')).toBeNull();
