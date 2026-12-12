@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, inject, it } from 'vitest';
 import { aiBuildingTargets, aiMineFactor, aiPriceAdjustedMix, aiSellDiscount, aiTitaniumTarget, aiTrade, runAiTurns } from '../src/ai';
 import {
   AI_MARKET_BARGAIN_FACTOR,
@@ -164,6 +164,20 @@ describe('Lagerziel und Handel nach Preis (Phase 41)', () => {
   });
 });
 
+/**
+ * Ticks der Langzeitsimulation. Der Preis fällt in den ersten ~300 Ticks und ist danach fast stabil (seed 7,
+ * gemessen 2026-12-12). Lokal reichen deshalb 800 Ticks (~5 s); im CI (`longSimulations`, GitHub setzt `CI`) läuft die volle
+ * Länge von 3000 Ticks (~20 s), damit auch späte Ausschläge auffallen (Phase 95).
+ */
+const LONG_RUN_TICKS = inject('longSimulations') ? 3_000 : 800;
+
+declare module 'vitest' {
+  export interface ProvidedContext {
+    /** Aus `vitest.config.ts`: im CI lange Simulationen in voller Länge */
+    longSimulations: boolean;
+  }
+}
+
 describe('Langzeitsimulation nur mit KIs (Phase 41)', () => {
   it('der Preis fällt bei reichlich Titanium unter den alten Mindestpreis, bricht aber nicht ein', () => {
     let s = createInitialState({
@@ -171,7 +185,7 @@ describe('Langzeitsimulation nur mit KIs (Phase 41)', () => {
       players: (['terran', 'korund', 'lumen', 'sylph', 'drakonid', 'nyxari'] as const).map((race, i) => ({ name: `KI ${i}`, race, isAI: true })),
     });
     const prices: number[] = [];
-    for (let i = 0; i < 3_000; i++) {
+    for (let i = 0; i < LONG_RUN_TICKS; i++) {
       s = advanceTick(runAiTurns(s));
       prices.push(s.markets.titanium.referencePrice);
     }
