@@ -95,7 +95,8 @@ export function Chat({ game, sub }: { game: GameApi; navigate: Navigate; sub?: s
 
   const messages = chat?.messages ?? [];
   const names = (id: EmpireId) => game.view.empires[id]?.name;
-  const tabs = chatTabs(messages, chat?.rooms ?? [], self, names, openDms);
+  const ownAlliance = game.view.alliances.find((a) => a.members.includes(self));
+  const tabs = chatTabs(messages, chat?.rooms ?? [], self, names, openDms, ownAlliance);
   const tab: ChatTab = tabs.find((x) => x.channel === selected) ?? tabs[0]!;
   const channel = tab.channel;
   const shown = messagesIn(messages, channel);
@@ -256,9 +257,17 @@ export function Chat({ game, sub }: { game: GameApi; navigate: Navigate; sub?: s
   };
 
   const raceOf = (msg: ChatMessage) => game.view.empires[msg.empireId]?.race;
-  const tabLabel = (x: ChatTab) => (x.kind === 'general' ? t.general : x.kind === 'room' ? t.roomTab(x.name) : t.dmTab(x.name));
-  const placeholder = tab.kind === 'general' ? t.placeholderGeneral : tab.kind === 'room' ? t.placeholderRoom(tab.name) : t.placeholderDm(tab.name);
-  const empty = tab.kind === 'general' ? t.empty : tab.kind === 'room' ? t.emptyRoom : t.emptyDm(tab.name);
+  const tabLabel = (x: ChatTab) =>
+    x.kind === 'general' ? t.general : x.kind === 'room' ? t.roomTab(x.name) : x.kind === 'alliance' ? t.allianceTab(x.tag) : t.dmTab(x.name);
+  const placeholder =
+    tab.kind === 'general'
+      ? t.placeholderGeneral
+      : tab.kind === 'room'
+        ? t.placeholderRoom(tab.name)
+        : tab.kind === 'alliance'
+          ? t.placeholderAlliance(tab.tag)
+          : t.placeholderDm(tab.name);
+  const empty = tab.kind === 'general' ? t.empty : tab.kind === 'room' ? t.emptyRoom : tab.kind === 'alliance' ? t.emptyAlliance : t.emptyDm(tab.name);
 
   return (
     <div className="grid chat">
@@ -299,6 +308,7 @@ export function Chat({ game, sub }: { game: GameApi; navigate: Navigate; sub?: s
           </div>
         )}
         {tab.kind === 'dm' && <p className="dim small">{t.dmInfo(tab.name)}</p>}
+        {tab.kind === 'alliance' && <p className="dim small">{t.allianceInfo(tab.name, fmt(tab.members))}</p>}
         {shown.length === 0 ? (
           <p className="dim chat-empty">{empty}</p>
         ) : (

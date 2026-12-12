@@ -11,7 +11,7 @@ import { common, races, buildings, ships, research, raceGuide, modifiers, reason
 import { online, away, feedback, app, account, settings, notify, status, emblem, update, install } from './de/app.ts';
 import { newGame, quests } from './de/start.ts';
 import { help, gameplay } from './de/help.ts';
-import { chart, overview, queue, inProgress, quadrants, shipyard, market, researchView, ranking, quadrantIntel, galaxy } from './de/views.ts';
+import { chart, overview, queue, inProgress, quadrants, shipyard, market, researchView, ranking, quadrantIntel, galaxy, alliance } from './de/views.ts';
 import { chat } from './de/chat.ts';
 import { adminChatReports, adminFeedback, adminDetail, admin, adminSeasons, adminHostility } from './de/admin.ts';
 import { reports, calculator } from './de/reports.ts';
@@ -54,6 +54,7 @@ export const de = {
   ranking,
   quadrantIntel,
   galaxy,
+  alliance,
   gameplay,
   chat,
   adminChatReports,

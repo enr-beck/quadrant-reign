@@ -242,6 +242,21 @@ export const reasons = {
   QUEUE_FULL: 'Die Warteschlange ist voll',
   QUEUE_ENTRY_NOT_FOUND: 'Diesen Eintrag gibt es nicht mehr',
   QUEUE_CANNOT_MOVE: 'Weiter geht es nicht',
+  // Allianzen (Phase 91)
+  TARGET_ALLIED: 'Ziel ist in deiner Allianz',
+  ALLIANCE_AI_EXCLUDED: 'Allianzen gibt es nur zwischen Spielern, nicht mit der KI',
+  ALREADY_IN_ALLIANCE: 'Bereits in einer Allianz',
+  NOT_IN_ALLIANCE: 'Du bist in keiner Allianz',
+  NOT_ALLIANCE_FOUNDER: 'Nur der Gründer der Allianz darf das',
+  INVALID_ALLIANCE_NAME: 'Name: 3 bis 30 Zeichen',
+  INVALID_ALLIANCE_TAG: 'Kürzel: 2 bis 5 Buchstaben oder Ziffern',
+  ALLIANCE_NAME_TAKEN: 'Diesen Allianznamen gibt es schon',
+  ALLIANCE_TAG_TAKEN: 'Dieses Kürzel gibt es schon',
+  ALLIANCE_FULL: 'Die Allianz ist voll (Einladungen zählen mit)',
+  ALLIANCE_NOT_FOUND: 'Diese Allianz gibt es nicht mehr',
+  ALREADY_INVITED: 'Bereits eingeladen',
+  NOT_INVITED: 'Keine Einladung vorhanden',
+  NOT_ALLIANCE_MEMBER: 'Kein Mitglied deiner Allianz',
 } satisfies Record<Reason, string>;
 
 export const missions = {
@@ -298,6 +313,21 @@ export const events = {
   protectionEnded: 'Du hast deinen Anfängerschutz vorzeitig beendet',
   queueStarted: (what: string) => `Warteschlange: ${what} gestartet`,
   queueDropped: (what: string, reason: string) => `Warteschlange: ${what} verworfen – ${reason}`,
+  /** Allianz-Ereignisse (Phase 91); `alliance` = „Name [Kürzel]“ */
+  alliance: {
+    founded: (alliance: string) => `Allianz ${alliance} gegründet`,
+    invited: (alliance: string, by: string) => `${by} lädt dich in die Allianz ${alliance} ein`,
+    joinedSelf: (alliance: string) => `Du bist der Allianz ${alliance} beigetreten`,
+    joined: (alliance: string, who: string) => `${who} ist der Allianz ${alliance} beigetreten`,
+    declined: (alliance: string, who: string) => `${who} hat die Einladung in die Allianz ${alliance} abgelehnt`,
+    leftSelf: (alliance: string) => `Du hast die Allianz ${alliance} verlassen`,
+    left: (alliance: string, who: string) => `${who} hat die Allianz ${alliance} verlassen`,
+    kickedSelf: (alliance: string) => `Du wurdest aus der Allianz ${alliance} entfernt`,
+    kicked: (alliance: string, who: string) => `${who} wurde aus der Allianz ${alliance} entfernt`,
+    dissolved: (alliance: string) => `Die Allianz ${alliance} ist aufgelöst`,
+    founderSelf: (alliance: string) => `Du führst jetzt die Allianz ${alliance}`,
+    founder: (alliance: string, who: string) => `${who} führt jetzt die Allianz ${alliance}`,
+  },
 };
 
 export const hostileNotice = {

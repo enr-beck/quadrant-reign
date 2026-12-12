@@ -2,7 +2,7 @@
  * Chat im Browser ohne React und ohne Netzwerk: Verlauf je Kanal zusammenführen, Reiter, Lesemarken und Zähler.
  * Was jemand sehen darf (Räume, Direktnachrichten, Blockierungen), entscheidet der Server; hier wird nur angezeigt.
  */
-import { CHAT_GENERAL, dmPartner, parseChannel, roomChannel, type ChatMessage, type ChatRoomInfo, type EmpireId } from '@quadrant-reign/game-core';
+import { allianceChannel, CHAT_GENERAL, dmPartner, parseChannel, roomChannel, type Alliance, type ChatMessage, type ChatRoomInfo, type EmpireId } from '@quadrant-reign/game-core';
 import type { StorageLike } from './persistence';
 
 export const CHAT_KEY = 'quadrant-reign.chat';
@@ -97,6 +97,13 @@ export function keepJoinedRooms(messages: ChatMessage[], rooms: readonly ChatRoo
   return kept.length === messages.length ? messages : kept;
 }
 
+/** Nachrichten früherer Allianzen blendet der Client aus (Phase 91); der Server schickt sie ohnehin nicht mehr. */
+export function keepOwnAlliance(messages: ChatMessage[], allianceId: number | undefined): ChatMessage[] {
+  const own = allianceId === undefined ? null : allianceChannel(allianceId);
+  const kept = messages.filter((m) => parseChannel(m.channel)?.kind !== 'alliance' || m.channel === own);
+  return kept.length === messages.length ? messages : kept;
+}
+
 export function messagesIn(messages: readonly ChatMessage[], channel: string): ChatMessage[] {
   return messages.filter((m) => m.channel === channel);
 }
@@ -133,10 +140,11 @@ export function markChannelSeen(prefs: ChatPrefs, channel: string, messages: rea
 export type ChatTab =
   | { channel: string; kind: 'general' }
   | { channel: string; kind: 'room'; name: string; members: number }
+  | { channel: string; kind: 'alliance'; name: string; tag: string; members: number }
   | { channel: string; kind: 'dm'; partnerId: EmpireId; name: string };
 
 /**
- * Reiter: allgemein, eigene Räume (nach Namen), dann Direktgespräche (aus dem Verlauf und gerade geöffnete),
+ * Reiter: allgemein, die eigene Allianz, eigene Räume (nach Namen), dann Direktgespräche (aus dem Verlauf und gerade geöffnete),
  * jeweils unter dem aktuellen Namen des Gesprächspartners.
  */
 export function chatTabs(
@@ -145,8 +153,10 @@ export function chatTabs(
   selfId: EmpireId,
   names: (id: EmpireId) => string | undefined,
   openDms: readonly string[] = [],
+  alliance?: Alliance,
 ): ChatTab[] {
   const tabs: ChatTab[] = [{ channel: CHAT_GENERAL, kind: 'general' }];
+  if (alliance) tabs.push({ channel: allianceChannel(alliance.id), kind: 'alliance', name: alliance.name, tag: alliance.tag, members: alliance.members.length });
   for (const room of [...rooms].sort((a, b) => a.name.localeCompare(b.name))) {
     tabs.push({ channel: roomChannel(room.key), kind: 'room', name: room.name, members: room.members });
   }

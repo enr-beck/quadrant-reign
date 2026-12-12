@@ -1,5 +1,6 @@
 import { getRanking, isNewbieProtected } from '@quadrant-reign/game-core';
 import { AdminTag } from '../components/AdminTag';
+import { AllianceTag } from '../components/AllianceTag';
 import { Emblem } from '../components/Emblem';
 import { EmpireTreemap } from '../components/EmpireTreemap';
 import { QuadrantCell } from '../components/QuadrantCell';
@@ -45,6 +46,7 @@ export function Ranking({ game }: { game: GameApi }) {
                     <Emblem emblem={e.emblem} size={24} /> <span className={siegeNameClass(e.siege)}>{e.name}</span>
                     {isOwn && <span className="tag">{t.you}</span>}
                     {e.isAI && <span className="tag">{t.ai}</span>}
+                    <AllianceTag game={game} empireId={e.id} />
                     <AdminTag game={game} empireId={e.id} />
                     {/* Angriffs-Status seit 0.81.1 als Etikett am Namen, nur wenn eingeschränkt (gelb/rot) */}
                     {e.siege !== 'white' && <> <SiegeBadge status={e.siege} labelled /></>}
