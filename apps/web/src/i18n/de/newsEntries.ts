@@ -5,6 +5,13 @@
 import { added, changed, fixed } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.88.2': {
+    title: 'Kampfrechner mit Spezialschiffen',
+    items: [
+      added('Der Kampfrechner zeigt, was Spezialschiffe nach dem Kampf bewirken: zurückgeholte Schiffe der Bergungsträger, assimilierte Schiffe, die Beute der Hortplünderer und die von Glutbombern niedergebrannten Einrichtungen.'),
+      changed('Den Bergungsträger kannst du im Kampfrechner jetzt mit in die Flotte nehmen.'),
+    ],
+  },
   '0.88.1': {
     title: 'Spezialschiffe aller Rassen im Blick',
     items: [

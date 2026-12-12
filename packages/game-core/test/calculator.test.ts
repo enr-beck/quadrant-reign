@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   emptyCombatProfile,
   formatIntel,
+  getCalculatorShipTypes,
   getMinimumFleetForSureWin,
   getWinChance,
   intelToProfile,
@@ -10,7 +11,20 @@ import {
   type IntelSnapshot,
 } from '../src/calculator';
 import { getDefensePower, getFleetAttackPower, resolveBattle } from '../src/combat';
-import { BUILDING_IDS, QUADRANT_BASE_DEFENSE, RESEARCH, RESEARCH_IDS } from '../src/constants';
+import {
+  ASSIMILATOR_SHARE_PER_SHIP,
+  BUILDING_IDS,
+  EMBER_BOMBER_BUILDINGS_PER_SHIP,
+  EMBER_BOMBER_MAX_PER_BATTLE,
+  HOARD_RAIDER_CARGO_PER_SHIP,
+  HOARD_RAIDER_SHARE,
+  QUADRANT_BASE_DEFENSE,
+  RESEARCH,
+  RESEARCH_IDS,
+  SALVAGE_CARRIER_MAX_SHARE,
+  SALVAGE_CARRIER_SHIPS_PER_CARRIER,
+} from '../src/constants';
+import { countShips } from '../src/ships';
 import { updateEmpire } from '../src/state';
 import type { BuildingId, CombatProfile, ResearchId } from '../src/types';
 import { testGame } from './helpers';
@@ -225,5 +239,78 @@ describe('formatIntel / parseIntel', () => {
     const empty = emptyCombatProfile('terran');
     expect(Object.keys(empty.buildings)).toEqual(BUILDING_IDS);
     expect(Object.values(empty.research).every((v) => v === 0)).toBe(true);
+  });
+});
+
+describe('simulateCombat: Spezialschiffe nach dem Kampf (Phase 103)', () => {
+  const weak = (race: CombatProfile['race'], extra: Partial<CombatProfile> = {}) => profile({ race, quadrants: 50, ...extra });
+
+  it('getCalculatorShipTypes: Angriffsschiffe und Spezialschiffe mit Wirkung nach dem Kampf', () => {
+    const terran = getCalculatorShipTypes('terran');
+    expect(terran).toContain('terranSalvageCarrier');
+    expect(terran).toContain('terranLineCruiser');
+    expect(terran).not.toContain('terranEscortFrigate');
+    expect(getCalculatorShipTypes('korund')).not.toContain('korundDeepDriller');
+    expect(getCalculatorShipTypes('chitari')).not.toContain('chitariNestShip');
+    expect(getCalculatorShipTypes('drakonid')).toContain('drakonidHoardRaider');
+  });
+
+  it('Bergungsträger holen nach einem Sieg eigene Verluste zurück, auch als Verteidiger', () => {
+    const attacker = profile({ race: 'terran', ships: { terranLineCruiser: 400, terranSalvageCarrier: 10 } });
+    const sim = simulateCombat(attacker, weak('drakonid', { ships: { drakonidFlameCruiser: 400 } }), attacker.ships);
+    expect(sim.expected.attackerWon).toBe(true);
+    const lost = sim.expected.attackerResult.losses.terranLineCruiser ?? 0;
+    expect(lost).toBeGreaterThan(0);
+    expect(sim.aftermath.recovered.terranLineCruiser).toBe(Math.min(10 * SALVAGE_CARRIER_SHIPS_PER_CARRIER, Math.floor(lost * SALVAGE_CARRIER_MAX_SHARE)));
+
+    const defender = profile({ race: 'terran', ships: { terranLineCruiser: 400, terranSalvageCarrier: 10 } });
+    const lostAttack = simulateCombat(profile({ race: 'drakonid' }), defender, { drakonidFlameCruiser: 50 });
+    expect(lostAttack.expected.attackerWon).toBe(false);
+    expect(countShips(lostAttack.aftermath.recovered)).toBeLessThanOrEqual(countShips(lostAttack.expected.defenderResult.losses));
+  });
+
+  it('Hortplünderer: Beute aus den bekannten Vorräten, ohne Bericht offen', () => {
+    const attacker = profile({ race: 'drakonid', ships: { drakonidFlameCruiser: 200, drakonidHoardRaider: 2 } });
+    const defender = weak('terran');
+    const withRes = simulateCombat(attacker, defender, attacker.ships, { defenderResources: { credits: 100_000, titanium: 0, nexium: 400 } });
+    expect(withRes.aftermath.plundered).toEqual({ credits: 100_000 * HOARD_RAIDER_SHARE, titanium: 0, nexium: 400 * HOARD_RAIDER_SHARE });
+    expect(withRes.aftermath.plunderUnknown).toBe(false);
+    const unknown = simulateCombat(attacker, defender, attacker.ships);
+    expect(unknown.aftermath.plundered).toBeUndefined();
+    expect(unknown.aftermath.plunderUnknown).toBe(true);
+    // Laderaum begrenzt Credits und Titanium
+    const big = simulateCombat(attacker, defender, attacker.ships, { defenderResources: { credits: 1_000_000, titanium: 0 } });
+    expect(big.aftermath.plundered?.credits).toBe(2 * HOARD_RAIDER_CARGO_PER_SHIP);
+  });
+
+  it('Assimilatoren übernehmen gegnerische Verluste bis zur freien Kapazität', () => {
+    const attacker = profile({ race: 'collective', ships: { collectiveMonolith: 500, collectiveAssimilator: 2 } });
+    const defender = weak('terran', { ships: { terranLineCruiser: 100 } });
+    const sim = simulateCombat(attacker, defender, attacker.ships, { attackerFreeCapacity: 10_000 });
+    const enemyLost = countShips(sim.expected.defenderResult.losses);
+    expect(enemyLost).toBeGreaterThan(0);
+    expect(sim.aftermath.assimilated.collectiveBlastDrone).toBe(Math.floor(enemyLost * 2 * ASSIMILATOR_SHARE_PER_SHIP) || undefined);
+    const full = simulateCombat(attacker, defender, attacker.ships, { attackerFreeCapacity: -1_000 });
+    expect(countShips(full.aftermath.assimilated)).toBe(0);
+  });
+
+  it('Glutbomber zerstören Einrichtungen mit dem größten Bestand, nicht gegen zu kleine Ziele', () => {
+    const attacker = profile({ race: 'pyrarch', ships: { pyrarchFireColossus: 100, pyrarchEmberBomber: 2 } });
+    const defender = weak('terran', { buildings: { ...zeros<BuildingId>(BUILDING_IDS), spaceport: 5, dock: 3 } });
+    const sim = simulateCombat(attacker, defender, attacker.ships, { attackerScore: 1_000, defenderScore: 800 });
+    expect(sim.aftermath.scorch).toBe(Math.min(2 * EMBER_BOMBER_BUILDINGS_PER_SHIP, EMBER_BOMBER_MAX_PER_BATTLE));
+    expect(sim.aftermath.buildingsBurned).toEqual({ spaceport: 3, dock: 1 });
+    const small = simulateCombat(attacker, defender, attacker.ships, { attackerScore: 1_000, defenderScore: 100 });
+    expect(small.aftermath.scorch).toBe(0);
+    expect(small.aftermath.scorchBlocked).toBe(true);
+  });
+
+  it('nach einer Niederlage wirkt beim Angreifer nichts', () => {
+    const attacker = profile({ race: 'pyrarch', ships: { pyrarchEmberBomber: 1 } });
+    const sim = simulateCombat(attacker, profile({ race: 'terran', ships: { terranLineCruiser: 500 } }), attacker.ships);
+    expect(sim.expected.attackerWon).toBe(false);
+    expect(sim.aftermath.scorch).toBe(0);
+    expect(sim.aftermath.scorchBlocked).toBe(false);
+    expect(sim.aftermath.plunderUnknown).toBe(false);
   });
 });

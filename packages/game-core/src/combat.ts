@@ -28,7 +28,7 @@ import { addShips, countShips, sumShips } from './ships';
 import { burnBuildings, getAssimilatedShips, getCapacityUse, getCommandBonus, getPlunder, getRecoveredShips, getScorchCount } from './specialShips';
 import { destroySpyActions } from './spyActions';
 import { updateEmpire } from './state';
-import type { BuildingId, CombatBreakdown, CombatForceTier, FullCombatBreakdown, CombatProfile, CombatReport, Empire, EmpireId, GameState, PowerBreakdown, ShipCounts, ShipTypeId } from './types';
+import type { BuildingId, CombatBreakdown, CombatForceTier, FullCombatBreakdown, CombatProfile, CombatReport, Empire, EmpireId, GameState, PowerBreakdown, Resources, ShipCounts, ShipTypeId } from './types';
 
 // ---------------------------------------------------------------------------
 // Kampfkraft
@@ -392,6 +392,42 @@ export function settleBattle(
   };
 }
 
+/** Wirkung der Spezialschiffe nach dem Kampf (Phase 93); gemeinsame Grundlage für Kampf und Kampfrechner (Phase 103). */
+export interface BattleAftermath {
+  /** Von den Bergungsträgern der Siegerseite zurückgeholte eigene Schiffe */
+  recovered: ShipCounts;
+  /** Von den Assimilatoren der Siegerseite übernommene Schiffe */
+  assimilated: ShipCounts;
+  /** Beute der Hortplünderer (nur bei einem Sieg des Angreifers) */
+  plundered?: Resources;
+  /** Zahl der Einrichtungen, die die Glutbomber zerstören (nur bei einem Sieg des Angreifers) */
+  scorch: number;
+}
+
+/**
+ * Fähigkeiten der Spezialschiffe nach dem Kampf: wirken nur für die Siegerseite und nur mit überlebenden Schiffen.
+ * `attackerFree`/`defenderFree` ist die freie Kapazität vor dem Kampf (die angreifende Flotte zählt dabei als belegt);
+ * die eigenen Verluste werden frei. `exposed` sind die ungeschützten Vorräte des Verteidigers.
+ */
+export function getBattleAftermath(
+  settlement: Pick<BattleSettlement, 'attackerWon' | 'attackerResult' | 'defenderResult'>,
+  attackerFree: number,
+  defenderFree: number,
+  exposed: Resources,
+  attackerScore: number,
+  defenderScore: number,
+): BattleAftermath {
+  const { attackerWon, attackerResult, defenderResult } = settlement;
+  const winnerSurvivors = attackerWon ? attackerResult.survivors : defenderResult.survivors;
+  const recovered = getRecoveredShips(winnerSurvivors, attackerWon ? attackerResult.losses : defenderResult.losses);
+  const assimilated = attackerWon
+    ? getAssimilatedShips(winnerSurvivors, defenderResult.losses, attackerFree + getCapacityUse(attackerResult.losses) - getCapacityUse(recovered))
+    : getAssimilatedShips(winnerSurvivors, attackerResult.losses, defenderFree + getCapacityUse(defenderResult.losses) - getCapacityUse(recovered));
+  const plundered = attackerWon ? getPlunder(attackerResult.survivors, exposed, MARKET_BASE_PRICE) : undefined;
+  const scorch = attackerWon ? getScorchCount(attackerResult.survivors, attackerScore, defenderScore) : 0;
+  return { recovered, assimilated, ...(plundered ? { plundered } : {}), scorch };
+}
+
 export interface BattleOutcome {
   state: GameState;
   /** Überlebende Schiffe der Angriffsflotte (fliegen zurück) */
@@ -469,17 +505,16 @@ export function resolveBattle(
   const spyActionsAfter = destroySpyActions(defender, attackerWon ? RACES[attacker.race].modifiers.enemySpyActionsDestroyed : 0);
   const defenderSpyActionsDestroyed = spyActionsAfter.destroyed;
 
-  // Spezialschiffe nach dem Kampf (Phase 93): Fähigkeiten wirken nur für die Siegerseite und nur mit überlebenden Schiffen.
-  // Freie Kapazität vor dem Kampf zuzüglich der eigenen Verluste (die angreifende Flotte zählt hier noch mit).
-  const freeAfter = (e: Empire, losses: ShipCounts) => getShipCapacity(e) - getUsedCapacity(e) + getCapacityUse(losses);
-  const winnerSurvivors = attackerWon ? attackerResult.survivors : defenderResult.survivors;
-  const recovered = getRecoveredShips(winnerSurvivors, attackerWon ? attackerResult.losses : defenderResult.losses);
-  const assimilated = attackerWon
-    ? getAssimilatedShips(winnerSurvivors, defenderResult.losses, freeAfter(attacker, attackerResult.losses) - getCapacityUse(recovered))
-    : getAssimilatedShips(winnerSurvivors, attackerResult.losses, freeAfter(defender, defenderResult.losses) - getCapacityUse(recovered));
+  // Spezialschiffe nach dem Kampf (Phase 93); die angreifende Flotte zählt in der freien Kapazität noch mit.
+  const { recovered, assimilated, plundered, scorch } = getBattleAftermath(
+    { attackerWon, attackerResult, defenderResult },
+    getShipCapacity(attacker) - getUsedCapacity(attacker),
+    getShipCapacity(defender) - getUsedCapacity(defender),
+    getExposedResources(defender),
+    getEmpireScore(attacker),
+    getEmpireScore(defender),
+  );
   const gained = addShips(recovered, assimilated);
-  const plundered = attackerWon ? getPlunder(attackerResult.survivors, getExposedResources(defender), MARKET_BASE_PRICE) : undefined;
-  const scorch = attackerWon ? getScorchCount(attackerResult.survivors, getEmpireScore(attacker), getEmpireScore(defender)) : 0;
   let buildingsBurned: Partial<Record<BuildingId, number>> | undefined;
 
   let next: GameState = { ...state, rng: rng3 ?? rngBeforeSettle };

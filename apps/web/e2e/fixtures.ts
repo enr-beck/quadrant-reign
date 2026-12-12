@@ -475,6 +475,17 @@ export function plunderSession() {
   return { session: { ...s, state }, enemyName: state.empires[enemy]!.name };
 }
 
+/** Drakoniden mit Hortplünderern und Schlachtschiffen daheim, für die Beute im Kampfrechner (Phase 103). */
+export function raiderHomeSession() {
+  const s = createSession({ playerName: 'E2E-Imperium', race: 'drakonid', opponents: 3, seed: 7 });
+  const state = updateEmpire({ ...s.state, tick: NEWBIE_PROTECTION_TICKS }, s.playerId, (e) => ({
+    ...e,
+    ships: { drakonidWyrmDreadnought: 60, drakonidHoardRaider: 1 },
+    research: { ...e.research, specialProjects: 1 },
+  }));
+  return { session: { ...s, state } };
+}
+
 export function overCapacitySession() {
   const s = createSession({ playerName: 'E2E-Imperium', race: 'terran', opponents: 3, seed: 7 });
   const state = updateEmpire(s.state, s.playerId, (e) => {

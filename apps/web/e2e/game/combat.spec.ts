@@ -1,6 +1,6 @@
 import { expect, test } from '../test';
 import { NEWBIE_PROTECTION_TICKS } from '@quadrant-reign/game-core';
-import { loadSession, lostAttackSession, reconSession, siegeSession, plunderSession } from '../fixtures';
+import { loadSession, lostAttackSession, reconSession, siegeSession, plunderSession, raiderHomeSession } from '../fixtures';
 import { nextTick, openTab } from '../nav';
 import { startGame, stat, expectFitsDigits, ticks, panel } from './helpers';
 
@@ -445,6 +445,25 @@ test('Kampfrechner: Gegner aus Bericht, Einfügen von Code und Text, Flotte beme
   // Schließen räumt die Adresse auf; erneutes Öffnen startet leer
   await attackPanel.getByRole('button', { name: 'Schließen' }).click();
   await expect(page).toHaveURL(/#galaxy$/);
+});
+
+test('Kampfrechner zeigt die Beute des Hortplünderers, ohne Vorräte als unbekannt (Phase 103)', async ({ page }) => {
+  const { session } = raiderHomeSession();
+  await loadSession(page, session);
+  await openTab(page, 'Kampfrechner');
+  await page.getByPlaceholder(/Bericht oder markierten Berichtstext/).fill('[QR-INTEL v1 race=terran q=40 cr=300000 ti=80000 nx=2000 b=scoutStation:0 s=terranPatrolFighter:5]');
+  await page.getByRole('button', { name: 'Übernehmen', exact: true }).click();
+  await expect(page.locator('main').getByRole('status')).toContainText('Übernommen: kopierter Bericht.');
+  await page.getByRole('button', { name: 'Alle Schiffe daheim' }).click();
+  await expect(page.locator('.calc-verdict')).toContainText('Sicherer Sieg');
+  const loot = page.locator('table.calc-expected tr.calc-plundered');
+  await expect(loot).toContainText('Beute (Hortplünderer)');
+  // 15 % der Vorräte, Credits und Titanium durch den Laderaum begrenzt, Nexium ohne Grenze
+  await expect(loot).toContainText('300 Nx');
+  await page.screenshot({ path: 'e2e-screenshots/103-kampfrechner-beute.png', fullPage: true });
+  // Ohne Bericht sind die Vorräte unbekannt
+  await page.getByRole('button', { name: 'Gegner leeren' }).click();
+  await expect(loot).toContainText('unbekannt');
 });
 
 test('Kampfbericht nennt die Beute des Hortplünderers (Phase 93)', async ({ page }) => {

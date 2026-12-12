@@ -3,6 +3,13 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.88.2': {
+    title: 'Combat calculator with special ships',
+    items: [
+      added('The combat calculator shows what special ships do after the battle: ships recovered by salvage carriers, assimilated ships, the loot of hoard raiders and the facilities burned down by cinder bombers.'),
+      changed('You can now add the salvage carrier to your fleet in the combat calculator.'),
+    ],
+  },
   '0.88.1': {
     title: 'Special ships of all races at a glance',
     items: [
