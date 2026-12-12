@@ -24,6 +24,7 @@ Die Fähigkeit des Spezialschiffs stand nur in der Werft, und nur für die eigen
 
 ## Statuslog
 - 2026-12-12: Phase angelegt und umgesetzt. Typecheck grün; Unit-Tests web grün; Build grün; Playwright chromium (start, app, research, shipyard: 27/27) und mobile (start-nav: 25/25) grün. `iphone` (WebKit) läuft nur auf GitHub (Cloud-Sitzung ohne WebKit).
+- 2026-12-12: CI und E2E auf `master` für e38280b grün (chromium, mobile, iphone); Tag v0.88.1 gesetzt, Pages und Release erfolgreich (Patch, kein Server-Deployment). Keine nach dem Deployment fälligen Punkte.
 
 ## Offene Punkte
 - Kampfrechner: übrige Fähigkeiten (Plünderung, Assimilation, Glutbomber) – Backlog.
