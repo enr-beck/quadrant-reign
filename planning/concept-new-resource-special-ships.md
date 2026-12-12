@@ -1,6 +1,6 @@
 # Konzept: Neuer Rohstoff und rassenspezifische Spezialschiffe
 
-> Übersicht: [plan.md](plan.md) · Backlog A, Thema 4 ([backlog.md](backlog.md)) · Stand: 📝 Konzept zur Auswahl (2026-12-12), noch kein Spielcode. Phasennummer(n) werden erst bei der Umsetzung vergeben (parallel läuft ein Server-Refactoring).
+> Übersicht: [plan.md](plan.md) · Backlog A, Thema 4 ([backlog.md](backlog.md)) · Stand: 📝 Konzept zur Auswahl (2026-12-12), noch kein Spielcode. Vorgesehen als Phase 87 (86 = Server-Refactoring); weitere Phasen bei der Umsetzung.
 
 Arbeitsname des Rohstoffs: **Nexium** (Alternativen: Aetherit, Quantenkristall, Voidstein). Alle Zahlen sind Startwerte für `npm run simulate`, keine fertigen Balancing-Werte.
 
