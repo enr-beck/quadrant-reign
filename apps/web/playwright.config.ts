@@ -62,22 +62,23 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      testIgnore: /mobile\.spec\.ts/,
+      // Smartphone-Tests liegen in e2e/mobile/ (Phase 101) und laufen nur in den Projekten mobile und iphone
+      testIgnore: /e2e[\\/]mobile[\\/]/,
       use: { ...devices['Desktop Chrome'], viewport: { width: 1400, height: 900 }, locale: 'de-DE' },
     },
     {
       // Smartphone: Chromium mit Pixel-7-Profil (Touch, mobiler User-Agent, 412 px breit)
       name: 'mobile',
-      testMatch: /mobile\.spec\.ts/,
-      // Nur die eigenen Breiten (mobile.spec.ts, WIDTHS): ausgefiltert statt übersprungen, damit `--shard` gleichmäßig teilt
+      testMatch: /e2e[\\/]mobile[\\/].*\.spec\.ts$/,
+      // Nur die eigenen Breiten (e2e/mobile/helpers.ts, WIDTHS): ausgefiltert statt übersprungen, damit `--shard` gleichmäßig teilt
       grepInvert: /Smartphone (390|375) px/,
       use: { ...devices['Pixel 7'], locale: 'de-DE' },
     },
     {
       // iPhone: WebKit (Engine von Safari) mit iPhone-13-Profil. Kein echtes iOS-Safari –
-      // iOS-Eigenheiten wie das Zoomen in kleine Eingabefelder prüft mobile.spec.ts eigens.
+      // iOS-Eigenheiten wie das Zoomen in kleine Eingabefelder prüfen die Tests in e2e/mobile/ eigens.
       name: 'iphone',
-      testMatch: /mobile\.spec\.ts/,
+      testMatch: /e2e[\\/]mobile[\\/].*\.spec\.ts$/,
       grepInvert: /Smartphone (412|360) px/,
       use: { ...devices['iPhone 13'], locale: 'de-DE' },
     },

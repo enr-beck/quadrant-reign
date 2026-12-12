@@ -37,12 +37,12 @@ Bevor du die Datei schreibst, kläre mit dem User Ziel, Scope und offene Entsche
 - **Version:** <nächste Minor-Version 0.NN.0 (lückenlos nach der aktuellen, nicht die Phasennummer), weil Server/Protokoll/Spielstand betroffen – oder: in offene Version 0.XX.0 eingearbeitet, weil noch nicht veröffentlicht>; Protokollversion <bleibt/steigt>
 
 ## Arbeitspakete
-- [ ] game-core: <Regel/Aktion> (+ `validateAction`, Werte in `constants.ts`)
+- [ ] game-core: <Regel/Aktion> (+ `validateAction`, Werte in `constants/<teil>.ts`)
 - [ ] Unit-Tests: <Fälle>
 - [ ] Server/Protokoll: <falls nötig>
 - [ ] Web: <Ansicht>, Texte in `i18n/de/…`/`en/…`
 - [ ] Hilfe und `docs/gameplay*.md` (`npm run docs` bei Rassen/Schiffen)
-- [ ] Browser-Test Desktop und Smartphone (`mobile.spec.ts`), Screenshots prüfen
+- [ ] Browser-Test Desktop und Smartphone (`e2e/mobile/<bereich>.spec.ts`), Screenshots prüfen
 - [ ] Version 0.NN.0 bzw. offene Version 0.XX.0, CHANGELOG, Neuigkeiten (`/release`)
 
 ## Statuslog

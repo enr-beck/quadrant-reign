@@ -1,0 +1,102 @@
+import { expect, test } from '../test';
+import { attackedSession, fleetSession, loadSession, reconSession, siegeSession } from '../fixtures';
+import { openTab } from '../nav';
+import { startGame, screenshot, expectMobileLayout, forEachWidth } from './helpers';
+
+// Smartphone: Galaxie, Angriff, Spionageformular und Anfängerschutz
+
+// Die Tests sind unabhängig (eigene Seite, eigene Online-Namen): parallel auf alle Worker verteilen.
+// Sonst liefe die ganze Datei in einem Worker, und die Smartphone-Jobs in CI wären die langsamsten.
+test.describe.configure({ mode: 'parallel' });
+
+forEachWidth((width) => {
+  test('Galaxie mit Racherecht passt auf den Bildschirm', async ({ page }) => {
+    await loadSession(page, attackedSession().session);
+    await openTab(page, 'Galaxie', 'tap');
+    await expect(page.locator('.tag.revenge')).toBeVisible();
+    await expectMobileLayout(page, width, 'Galaxie mit Racherecht');
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-30-racherecht.png`, fullPage: true });
+  });
+
+  test('Galaxie mit Angriffs-Status passt auf den Bildschirm', async ({ page }) => {
+    await loadSession(page, siegeSession().session);
+    await openTab(page, 'Galaxie', 'tap');
+    await expect(page.locator('.own-siege .siege')).toBeVisible();
+    // Angriffs-Status als Etikett am Namen (0.81.1)
+    await expect(page.locator('table.targets td:first-child .siege').first()).toBeVisible();
+    await expectMobileLayout(page, width, 'Galaxie mit Angriffs-Status');
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-32-angriffs-status.png`, fullPage: true });
+    // Rangliste mit Angriffs-Status am Namen (0.81.1)
+    await openTab(page, 'Rangliste', 'tap');
+    await expect(page.locator('table.ranking td:nth-child(2) .siege').first()).toBeVisible();
+    await expectMobileLayout(page, width, 'Rangliste mit Angriffs-Status');
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-33-rangliste-status.png`, fullPage: true });
+  });
+
+  test('Spionageformular mit mehreren Schiffstypen passt auf den Bildschirm', async ({ page }) => {
+    const { session, enemyName } = reconSession();
+    await loadSession(page, session);
+    await openTab(page, 'Galaxie', 'tap');
+    await page.locator('table.targets').getByRole('row').filter({ hasText: enemyName }).getByRole('button', { name: 'Spionage' }).tap();
+    const spyForm = page.locator('.panel', { hasText: 'Mission starten' });
+    await expect(spyForm.getByLabel('Anzahl Nachtfalke', { exact: true })).toBeInViewport();
+    await spyForm.getByRole('row', { name: /Signalwacht/ }).getByRole('button', { name: 'Alle' }).tap();
+    await expect(spyForm).toContainText('18 Spione ausgewählt');
+    await spyForm.getByRole('button', { name: 'Was passiert mit den Spionen?' }).tap();
+    await expect(page.getByRole('note')).toBeVisible();
+    await expectMobileLayout(page, width, 'Spionageformular');
+    await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-43-spionage.png`);
+    // Spione fliegen los und stehen bei den Flottenbewegungen (Phase 49)
+    await spyForm.getByRole('button', { name: 'Mission starten' }).tap();
+    const movements = page.locator('.panel', { has: page.getByRole('heading', { name: 'Flottenbewegungen', exact: true }) });
+    await expect(movements.getByRole('listitem').filter({ hasText: 'Spione (Aufklärung)' })).toContainText(`→ ${enemyName}`);
+    await movements.scrollIntoViewIfNeeded();
+    await expectMobileLayout(page, width, 'Spione unterwegs');
+  });
+
+  test('Flottenbewegungen in der Galaxie passen auf den Bildschirm', async ({ page }) => {
+    const { session, enemyName } = fleetSession();
+    await loadSession(page, session);
+    await openTab(page, 'Galaxie', 'tap');
+    const movements = page.locator('.panel', { has: page.getByRole('heading', { name: 'Flottenbewegungen', exact: true }) });
+    await expect(movements.getByRole('listitem')).toContainText(`→ ${enemyName}`);
+    await expect(movements.getByRole('listitem')).toContainText('30× Linienkreuzer');
+    await movements.scrollIntoViewIfNeeded();
+    await expectMobileLayout(page, width, 'Flottenbewegungen in der Galaxie');
+    await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-45-galaxie-flotten.png`);
+  });
+
+  test('Info-Knöpfe, Ankunftszeiten und Angriffsformular passen auf den Bildschirm', async ({ page }) => {
+    const { session, names } = siegeSession();
+    await loadSession(page, session);
+    await openTab(page, 'Galaxie', 'tap');
+    await page.getByRole('button', { name: 'Warum gibt es den Größenkorridor?' }).tap();
+    await expect(page.getByRole('note')).toBeVisible();
+    await page.locator('.panel', { hasText: 'Erreichbare Ziele' }).getByRole('row').filter({ hasText: names.white }).getByRole('button', { name: 'Angriff' }).tap();
+    await expect(page.getByText('Rückkehr der Überlebenden:')).toBeVisible();
+    await expectMobileLayout(page, width, 'Galaxie mit Info und Angriffsformular');
+    await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-45-info-angriff.png`);
+    await openTab(page, 'Quadranten', 'tap');
+    await expect(page.getByText('Ankunft der Quadranten:')).toBeVisible();
+    await expectMobileLayout(page, width, 'Quadranten mit Ankunftszeit');
+    await openTab(page, 'Werft & Flotte', 'tap');
+    await page.getByRole('button', { name: 'Wozu Angriff und Verteidigung?' }).tap();
+    await expect(page.getByRole('note')).toBeVisible();
+    await page.getByRole('button', { name: 'Warum zählt jedes Schiff gleich?' }).first().tap();
+    await expect(page.getByRole('note').filter({ hasText: 'egal wie groß' })).toBeVisible();
+    await expectMobileLayout(page, width, 'Werft mit Info');
+    await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-46-info-werft.png`);
+  });
+
+  test('Rückfrage zum Beenden des Anfängerschutzes passt auf den Bildschirm', async ({ page }) => {
+    await startGame(page);
+    await openTab(page, 'Galaxie', 'tap');
+    await expectMobileLayout(page, width, 'Galaxie im Anfängerschutz');
+    await page.getByRole('button', { name: 'Schutz jetzt beenden' }).tap();
+    await expect(page.getByRole('button', { name: 'Ja, Schutz endgültig beenden' })).toBeVisible();
+    await expectMobileLayout(page, width, 'Schutz beenden: Rückfrage');
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-40-schutz-beenden.png`, fullPage: true });
+    await page.getByRole('button', { name: 'Ja, Schutz endgültig beenden' }).tap();
+    await expect(page.getByRole('button', { name: 'Schutz jetzt beenden' })).toHaveCount(0);
+  });
+});

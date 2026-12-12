@@ -1,0 +1,274 @@
+import { expect, test } from '../test';
+import { NEWBIE_PROTECTION_TICKS } from '@quadrant-reign/game-core';
+import { fleetArrivingSession, fleetSession, loadSession, lostAttackSession, researchTreeSession } from '../fixtures';
+import { group, nav, nextTick, openMenu, openTab, tab } from '../nav';
+import { startGame, stat } from './helpers';
+
+// Einzelspiel: Navigation, Hilfe, Neuigkeiten, Benachrichtigungen, Zahlen und Icons
+// Rein lokale Tests (eigene Seite, eigener localStorage, kein Server): parallel auf alle Worker verteilen.
+// Sonst liefe die ganze Datei in einem Worker und bestimmte die Dauer des Chromium-Jobs in CI.
+test.describe.configure({ mode: 'parallel' });
+
+test('Große Zahlen: abgekürzt mit genauer Zahl als Tooltip, Antippen schaltet um', async ({ page }) => {
+  // 1.000.000 Credits (researchTreeSession)
+  await loadSession(page, researchTreeSession().session);
+  const credits = page.locator('.statusbar .stat').filter({ hasText: 'Credits' }).locator('.value .num-short');
+  await expect(credits).toHaveText('1 M');
+  await expect(credits).toHaveAttribute('title', 'Genau: 1.000.000');
+  await credits.click();
+  await expect(credits).toHaveText('1.000.000');
+  await credits.press('Enter');
+  await expect(credits).toHaveText('1 M');
+  // Kleine Zahlen bleiben genau und ohne Umschalter
+  await expect(page.locator('.statusbar .stat').filter({ hasText: 'Titanium' }).locator('.value .num-short')).toHaveCount(0);
+});
+
+test('Benachrichtigungen: Hinweis zum Kampf, Bericht öffnen, Einstellungen', async ({ page }) => {
+  const { session } = fleetSession();
+  await loadSession(page, session);
+  const toasts = page.getByRole('status', { name: 'Hinweise' });
+  const battle = toasts.locator('.toast', { hasText: 'Kampf' });
+  // Die Flotte ist unterwegs: Ticks auslösen, bis der Kampf gemeldet wird
+  for (let i = 0; i < 20 && !(await battle.isVisible()); i++) await nextTick(page);
+  await expect(battle).toBeVisible();
+  await page.screenshot({ path: 'e2e-screenshots/67-hinweis.png' });
+  await battle.getByRole('button', { name: 'Bericht' }).click();
+  await expect(tab(page, 'Berichte')).toHaveAttribute('aria-current', 'page');
+  await expect(battle).toHaveCount(0);
+
+  // Einstellungen: Text für Kämpfe aus, Fertigmeldungen an – bleibt nach dem Neuladen
+  await openMenu(page);
+  await openTab(page, 'Einstellungen');
+  const kampf = page.getByRole('button', { name: 'Text bei: Kampf', exact: true });
+  await expect(kampf).toHaveAttribute('aria-pressed', 'true');
+  await kampf.click();
+  await page.getByRole('button', { name: 'Text bei: Fertig' }).click();
+  // Klang je Art (0.63.2): Auswahl mit „Automatisch“ als Voreinstellung, Probehören
+  const angriffKlang = page.getByRole('combobox', { name: 'Klang bei: Angriff auf dich' });
+  await expect(angriffKlang).toHaveValue('auto');
+  await angriffKlang.selectOption({ label: 'Sirene' });
+  await expect(page.getByRole('button', { name: 'Klang probehören: Angriff auf dich' })).toBeEnabled();
+  await page.getByRole('button', { name: 'Klang probehören: Angriff auf dich' }).click();
+  await page.getByRole('button', { name: 'Alle Töne stumm' }).click();
+  await expect(page.getByRole('button', { name: 'Ton testen' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Klang probehören: Angriff auf dich' })).toBeDisabled();
+  await page.screenshot({ path: 'e2e-screenshots/68-einstellungen.png', fullPage: true });
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Text bei: Kampf', exact: true })).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByRole('button', { name: 'Text bei: Fertig' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('combobox', { name: 'Klang bei: Angriff auf dich' })).toHaveValue('siren');
+});
+
+test('Fenster im Hintergrund: System-Benachrichtigung zum Kampf und Zahl auf dem App-Symbol', async ({ page }) => {
+  // Browser-Schnittstellen nachgebildet: Erlaubnis erteilt, Benachrichtigungen und Zähler werden mitgeschrieben,
+  // die Sichtbarkeit des Fensters steuert der Test
+  await page.addInitScript(() => {
+    type Note = { title: string; body: string; hash: string; tag: string };
+    const w = window as unknown as { notes: Note[]; badge: number[]; lastNote?: { onclick: (() => void) | null }; setHidden: (h: boolean) => void };
+    w.notes = [];
+    w.badge = [];
+    class FakeNotification {
+      static permission = 'granted';
+      static requestPermission = async () => 'granted';
+      onclick: (() => void) | null = null;
+      constructor(title: string, options: NotificationOptions) {
+        w.notes.push({ title, body: options.body ?? '', hash: (options.data as { hash: string }).hash, tag: options.tag ?? '' });
+        w.lastNote = this;
+      }
+      close() {}
+    }
+    (window as unknown as { Notification: unknown }).Notification = FakeNotification;
+    const nav = navigator as unknown as { setAppBadge: (n: number) => Promise<void>; clearAppBadge: () => Promise<void> };
+    nav.setAppBadge = async (n) => void w.badge.push(n);
+    nav.clearAppBadge = async () => void w.badge.push(0);
+    let hidden = false;
+    Object.defineProperty(document, 'visibilityState', { get: () => (hidden ? 'hidden' : 'visible') });
+    w.setHidden = (h) => {
+      hidden = h;
+      document.dispatchEvent(new Event('visibilitychange'));
+    };
+  });
+  await loadSession(page, fleetArrivingSession().session);
+  const notes = () => page.evaluate(() => (window as unknown as { notes: { title: string; body: string; hash: string; tag: string }[] }).notes);
+  const lastBadge = () => page.evaluate(() => (window as unknown as { badge: number[] }).badge.at(-1));
+
+  // Fenster in den Hintergrund, dann Ticks bis zum Kampf
+  await page.evaluate(() => (window as unknown as { setHidden: (h: boolean) => void }).setHidden(true));
+  for (let i = 0; i < 5 && !(await notes()).some((n) => n.title === 'Kampf'); i++) await nextTick(page);
+  const battle = (await notes()).find((n) => n.title === 'Kampf');
+  expect(battle).toMatchObject({ tag: 'quadrant-reign-combat', hash: expect.stringMatching(/^#reports\/\d+$/) });
+  expect(battle!.body.length).toBeGreaterThan(0);
+  expect(await lastBadge()).toBeGreaterThan(0);
+
+  // Antippen öffnet den Bericht; zurück im Fenster verschwindet die Zahl
+  await page.evaluate(() => (window as unknown as { lastNote: { onclick: () => void } }).lastNote.onclick());
+  await expect(tab(page, 'Berichte')).toHaveAttribute('aria-current', 'page');
+  await page.evaluate(() => (window as unknown as { setHidden: (h: boolean) => void }).setHidden(false));
+  await expect.poll(lastBadge).toBe(0);
+
+  // Einstellungen zeigen die Erlaubnis
+  await openMenu(page);
+  await openTab(page, 'Einstellungen');
+  await expect(page.locator('.notify-permission')).toContainText('System-Benachrichtigungen sind erlaubt.');
+  await expect(page.getByRole('button', { name: 'System-Benachrichtigung bei: Kampf' })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('Hilfe: Themen und Suche', async ({ page }) => {
+  await startGame(page);
+  await openTab(page, 'Hilfe');
+  const topics = page.locator('.help-topic');
+  const all = await topics.count();
+  expect(all).toBeGreaterThan(5);
+  // Zahlen kommen aus den Konstanten
+  await expect(page.locator('#help-protection')).toContainText(`Die ersten ${NEWBIE_PROTECTION_TICKS} Ticks`);
+
+  const search = page.getByLabel('Hilfe durchsuchen');
+  await search.fill('Sabotage');
+  await expect(page.locator('main').getByRole('status')).toHaveText(/Thema\/Themen gefunden/);
+  expect(await topics.count()).toBeLessThan(all);
+  await expect(page.locator('#help-espionage')).toBeVisible();
+  await expect(page.locator('#help-espionage mark').first()).toHaveText('Sabotage');
+  await page.screenshot({ path: 'e2e-screenshots/08-hilfe-suche.png', fullPage: true });
+
+  // Rassen: auch Schiffsnamen in den Tabellen sind durchsuchbar
+  await search.fill('Klauenjäger');
+  const races = page.locator('#help-races');
+  await expect(races).toBeVisible();
+  await expect(races.getByRole('row', { name: /Klauenjäger/ })).toContainText('54');
+  await expect(races.locator('mark').first()).toHaveText('Klauenjäger');
+  await search.fill('');
+  await races.screenshot({ path: 'e2e-screenshots/17-hilfe-rassen.png' });
+
+  await search.fill('xyz-gibt-es-nicht');
+  await expect(page.locator('main').getByRole('status')).toHaveText('Nichts gefunden für „xyz-gibt-es-nicht“.');
+  await expect(topics).toHaveCount(0);
+});
+
+test('Navigation: Gruppen mit Reitern, zuletzt offener Reiter je Gruppe, Menü rechts', async ({ page }) => {
+  await startGame(page);
+  const groups = nav(page).locator('.tab-groups button');
+  await expect(groups).toHaveText(['Imperium', 'Militär', 'Handel', 'Gemeinschaft', /^Info/]);
+  await expect(group(page, 'Imperium')).toHaveAttribute('aria-pressed', 'true');
+  await expect(nav(page).locator('.tab-list button')).toHaveText(['Kommandozentrale', 'Quadranten', 'Werft & Flotte', 'Forschung']);
+
+  // Gruppe öffnet ihren ersten Reiter; die zweite Zeile zeigt deren Reiter
+  await group(page, 'Militär').click();
+  await expect(page).toHaveURL(/#galaxy$/);
+  await expect(nav(page).locator('.tab-list button')).toHaveText(['Galaxie', 'Kampfrechner', 'Berichte']);
+  await tab(page, 'Kampfrechner').click();
+  // Zurück in eine Gruppe: dort der zuletzt offene Reiter
+  await group(page, 'Imperium').click();
+  await expect(tab(page, 'Kommandozentrale')).toHaveAttribute('aria-current', 'page');
+  await group(page, 'Militär').click();
+  await expect(tab(page, 'Kampfrechner')).toHaveAttribute('aria-current', 'page');
+
+  // Menü: Sprache, Theme und Neues Spiel; schließt mit Escape und bei Klick außerhalb
+  const menu = nav(page).getByRole('button', { name: 'Menü', exact: true });
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.getByLabel('Theme')).toHaveCount(0);
+  await menu.click();
+  await expect(page.getByLabel('Sprache')).toBeVisible();
+  await expect(page.getByLabel('Theme')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Neues Spiel' })).toBeVisible();
+  await page.screenshot({ path: 'e2e-screenshots/73-menue.png' });
+  await page.keyboard.press('Escape');
+  await expect(page.getByLabel('Theme')).toHaveCount(0);
+  await menu.click();
+  await page.locator('main').click({ position: { x: 5, y: 5 } });
+  await expect(page.getByLabel('Theme')).toHaveCount(0);
+  // Feedback bleibt direkt erreichbar
+  await expect(nav(page).getByRole('button', { name: 'Feedback' })).toBeVisible();
+});
+
+test('Neuigkeiten: Hinweis bis zum Öffnen, Versionen neueste zuerst', async ({ page }) => {
+  await startGame(page);
+  const newsTab = tab(page, 'Neuigkeiten');
+  // Hinweis an der geschlossenen Gruppe „Info“ und am Reiter darin
+  await expect(group(page, 'Info').locator('.badge')).toHaveText('neu');
+  // Chat gibt es nur online: die Gruppe „Gemeinschaft“ hat nur die Rangliste
+  await openTab(page, 'Rangliste');
+  await expect(tab(page, 'Chat')).toHaveCount(0);
+
+  await group(page, 'Info').click();
+  await expect(newsTab.locator('.badge')).toHaveText('neu');
+  await newsTab.click();
+  const entries = page.locator('.news-entry');
+  // 0.80.1: zehn Versionen je Seite, Blättern mit „Vorherige“/„Nächste“
+  await expect(entries).toHaveCount(10);
+  await expect(entries.first()).toContainText('aktuell');
+  // Datum und Uhrzeit des Commits, in der Zeitzone des Browsers
+  await expect(entries.first()).toContainText(/Version \d+\.\d+\.\d+ · \d{1,2}\.\d{1,2}\.\d{4}, \d{1,2}:\d{2}/);
+  expect(await page.locator('.news-item').count()).toBe(await page.locator('.news-kind').count());
+  await expect(newsTab.locator('.badge')).toHaveCount(0);
+  await page.screenshot({ path: 'e2e-screenshots/10-neuigkeiten.png', fullPage: true });
+
+  // Blättern: erste Seite ohne „Vorherige“, zweite Seite mit älteren Versionen und ohne „aktuell“
+  const pager = page.getByRole('navigation', { name: 'Seiten der Neuigkeiten' }).first();
+  await expect(pager.getByRole('button', { name: /Vorherige/ })).toBeDisabled();
+  await expect(pager).toContainText(/Seite 1 von \d+/);
+  const newest = (await entries.first().locator('h2').textContent())!;
+  await pager.getByRole('button', { name: /Nächste/ }).click();
+  await expect(pager).toContainText(/Seite 2 von \d+/);
+  await expect(entries.first().locator('h2')).not.toHaveText(newest);
+  await expect(page.locator('.news-entry .badge')).toHaveCount(0);
+  await pager.getByRole('button', { name: /Vorherige/ }).click();
+  await expect(entries.first().locator('h2')).toHaveText(newest);
+  // bis zur letzten Seite: dort die älteste Version, „Nächste“ gesperrt
+  const next = pager.getByRole('button', { name: /Nächste/ });
+  while (await next.isEnabled()) await next.click();
+  await expect(entries.last()).toContainText('Version 0.1.0');
+  // Jeder Punkt mit Art; 0.8.0: erst „Neu“, dann „Geändert“ (per Adresse, die Seite hängt von der Zahl der Versionen ab)
+  await page.goto('/#news/0.8.0');
+  const v08 = page.locator('[id="news-0.8.0"]').locator('xpath=ancestor::section[1]');
+  await expect(v08.locator('.news-kind')).toHaveText(['Neu', 'Geändert', 'Geändert']);
+
+  // Gelesen bleibt gelesen
+  await page.reload();
+  await expect(tab(page, 'Neuigkeiten').locator('.badge')).toHaveCount(0);
+  await expect(group(page, 'Info').locator('.badge')).toHaveCount(0);
+});
+
+test('Icons: Statusleiste, Menügruppen, Kosten und Kennzahl-Spalten (0.63.3)', async ({ page }) => {
+  await startGame(page);
+  // Statusleiste: Icon statt Beschriftung, der Name bleibt zugänglich und erscheint beim Überfahren
+  const labels = page.locator('.statusbar .stat .label');
+  await expect(labels).toHaveCount(6);
+  await expect(labels.locator('svg.qr-icon')).toHaveCount(6);
+  await expect(labels.first()).toHaveAttribute('title', 'Tick');
+  await expect(stat(page, 'Credits')).toBeVisible();
+  // Menügruppen, Feedback und Menü: Icon vor dem Text, Name unverändert
+  for (const name of ['Imperium', 'Militär', 'Handel', 'Gemeinschaft', 'Info', 'Feedback', 'Menü']) {
+    await expect(group(page, name).locator('svg.qr-icon')).toBeVisible();
+  }
+  // Kosten: Zahl mit Ressourcen-Icon statt „Cr“/„Ti“, „Cr“ bleibt als unsichtbarer Text
+  await openTab(page, 'Werft & Flotte');
+  const cost = page.locator('table.data .cost').first();
+  await expect(cost.locator('.amount .icon-glyph[title="Credits"]')).toBeVisible();
+  await expect(cost).toContainText('Cr');
+  // Kennzahl-Spalten: Icon im Kopf, Kürzel als zugänglicher Name, voller Name als Hinweis
+  const head = page.locator('table.data').first().locator('thead');
+  await expect(head.locator('.icon-glyph[title="Angriff"]')).toBeVisible();
+  await expect(head.locator('.icon-glyph[title="Verteidigung"]')).toBeVisible();
+  await expect(head.getByText('Bauzeit')).toBeAttached();
+  await page.screenshot({ path: 'e2e-screenshots/63-icons-werft.png' });
+});
+
+test('Icons für Ereignisarten, Ausgang ✓/✗ und Berichtsfilter (0.63.4)', async ({ page }) => {
+  const { session, enemyName } = lostAttackSession();
+  await loadSession(page, session);
+  // Kommandozentrale: jedes Ereignis hat ein Art-Icon; der verlorene Angriff ein ✗ mit zugänglichem Namen
+  const recent = page.locator('.panel', { hasText: 'Letzte Ereignisse' }).locator('li');
+  await expect(recent.first().locator('.event-icons svg.qr-icon').first()).toBeVisible();
+  const lost = recent.filter({ hasText: enemyName }).filter({ has: page.locator('.event-outcome') }).first();
+  await expect(lost.locator('.event-outcome.bad')).toBeVisible();
+  await expect(lost).toContainText('Für dich verloren');
+  // Berichte: Filter mit Icon, Name bleibt; die Liste zeigt dieselben Icons
+  await openTab(page, 'Berichte');
+  const combat = page.getByRole('button', { name: 'Kampf', exact: true });
+  await expect(combat.locator('svg.qr-icon')).toBeVisible();
+  await combat.click();
+  const items = page.locator('ul.events > li');
+  await expect(items.first().locator('.event-icons')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Alle', exact: true }).locator('svg')).toHaveCount(0);
+  await page.screenshot({ path: 'e2e-screenshots/63-icons-berichte.png' });
+});

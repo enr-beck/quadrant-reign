@@ -1,0 +1,314 @@
+import { expect, test } from '../test';
+import { hangarSession, loadSession, pioneerSession } from '../fixtures';
+import { nextTick, openTab } from '../nav';
+import { startGame, stat, ticks, panel, researchRow, pickMax, expectNoMax } from './helpers';
+
+// Einzelspiel: Einrichtungen, Quadranten und Warteschlangen
+// Rein lokale Tests (eigene Seite, eigener localStorage, kein Server): parallel auf alle Worker verteilen.
+// Sonst liefe die ganze Datei in einem Worker und bestimmte die Dauer des Chromium-Jobs in CI.
+test.describe.configure({ mode: 'parallel' });
+
+test('Gebäude bauen: Auftrag, Kosten, Fertigstellung', async ({ page }) => {
+  await startGame(page);
+  await expect(stat(page, 'Credits')).toHaveText('50.000');
+
+  await openTab(page, 'Quadranten');
+  const row = page.getByRole('row', { name: /Weltraumhafen/ });
+  await row.getByLabel('Anzahl Weltraumhafen', { exact: true }).fill('2');
+  await row.getByRole('button', { name: 'Bauen' }).click();
+  // 2 × 2.400 Credits, Einrichtungen kosten seit Phase 73 kein Titanium
+  await expect(stat(page, 'Credits')).toHaveText('45.200');
+  await expect(stat(page, 'Titanium')).toHaveText('10.000');
+  await expect(row.getByRole('cell').nth(3)).toHaveText('2'); // Im Bau
+
+  await ticks(page, 20); // Bauzeit Weltraumhafen (STANDARD_BUILD_TICKS)
+  await expect(row.getByRole('cell').nth(2)).toHaveText('12'); // Bestand
+  await openTab(page, 'Kommandozentrale');
+  await expect(page.getByText('2× Weltraumhafen fertiggestellt')).toBeVisible();
+});
+
+test('mehrere Aufträge desselben Gebäudes im selben Tick erscheinen als eine Zeile', async ({ page }) => {
+  await startGame(page);
+  await openTab(page, 'Quadranten');
+  const build = page.getByRole('row', { name: /Weltraumhafen/ }).getByRole('button', { name: 'Bauen' });
+  for (let i = 0; i < 3; i++) await build.click();
+  await nextTick(page);
+  await build.click(); // neuer Tick → eigener Auftrag
+
+  await openTab(page, 'Kommandozentrale');
+  const orders = page.locator('.panel', { hasText: 'In Arbeit' }).getByRole('listitem');
+  await expect(orders).toHaveText(['3× Weltraumhafen – noch 19 Tick(s)', '1× Weltraumhafen – noch 20 Tick(s)']);
+  await page.locator('.panel', { hasText: 'In Arbeit' }).screenshot({ path: 'e2e-screenshots/30-auftraege.png' });
+});
+
+test('Quadranten, Werft und Forschung zeigen laufende Aufträge mit Restdauer', async ({ page }) => {
+  await startGame(page);
+
+  await openTab(page, 'Quadranten');
+  // Bauten und Quadrantenkäufe in einer gemeinsamen Liste; leere Warteschlangen sind ausgeblendet
+  const buildings = panel(page, 'Im Bau');
+  await expect(buildings).toContainText('Keine Einrichtungen im Bau und keine Quadrantenkäufe unterwegs.');
+  await expect(page.getByRole('heading', { name: /^Warteschlange:/ })).toHaveCount(0);
+  await page.getByRole('row', { name: /Dock/ }).getByRole('button', { name: 'Bauen' }).click();
+  await nextTick(page);
+  await page.getByRole('row', { name: /Weltraumhafen/ }).getByLabel('Anzahl Weltraumhafen', { exact: true }).fill('2');
+  await page.getByRole('row', { name: /Weltraumhafen/ }).getByRole('button', { name: 'Bauen' }).click();
+  // Quadrantenkauf: sofort bezahlt, kommt nach 20 Ticks (ANNEX_TICKS)
+  await page.locator('.panel', { hasText: 'Quadranten annektieren' }).getByRole('button', { name: 'Annektieren' }).click();
+  await nextTick(page);
+  // Was zuerst fertig wird, steht oben; Balken zeigt den Fortschritt
+  await expect(buildings.getByRole('listitem')).toHaveText(['1× Dock noch 18 Tick(s)', '1 Quadrant(en) noch 19 Tick(s)', '2× Weltraumhafen noch 19 Tick(s)']);
+  await expect(buildings.getByRole('meter', { name: 'Fortschritt: 1× Dock' })).toHaveAttribute('aria-valuenow', '2');
+  await buildings.screenshot({ path: 'e2e-screenshots/34-im-bau-quadranten.png' });
+  await openTab(page, 'Kommandozentrale');
+  await expect(page.locator('.panel', { hasText: 'In Arbeit' }).getByRole('listitem').first()).toHaveText('1 Quadrant(en) – noch 19 Tick(s)');
+  // Nach Art gruppiert (Feedback #25): eigene Überschrift und Liste je Art, leere Gruppen fehlen
+  const inWork = page.locator('.panel', { has: page.getByRole('heading', { name: 'In Arbeit', exact: true }) });
+  await expect(inWork.getByRole('heading', { level: 3 })).toHaveText(['Quadranten', 'Einrichtungen']);
+  await expect(inWork.getByRole('list', { name: 'Quadranten' }).getByRole('listitem')).toHaveText(['1 Quadrant(en) – noch 19 Tick(s)']);
+  await expect(inWork.getByRole('list', { name: 'Einrichtungen' }).getByRole('listitem')).toHaveCount(2);
+  await inWork.screenshot({ path: 'e2e-screenshots/30b-in-arbeit-gruppiert.png' });
+  await openTab(page, 'Quadranten');
+
+  await openTab(page, 'Werft & Flotte');
+  const ships = panel(page, 'Schiffe im Bau');
+  await expect(ships).toContainText('Keine Schiffe im Bau.');
+  await page.getByRole('row', { name: /Klauenjäger/ }).getByRole('button', { name: 'Bauen' }).click();
+  await expect(ships.getByRole('listitem')).toHaveText([/^1× Klauenjäger noch \d+ Tick\(s\)$/]);
+  await page.screenshot({ path: 'e2e-screenshots/35-im-bau-werft.png', fullPage: true });
+
+  await ticks(page, 20); // alle Bauaufträge und der Quadrantenkauf fertig, genug Credits für die Forschung
+  await openTab(page, 'Forschung');
+  await researchRow(page, 'Tiefenbohrer').getByRole('button', { name: 'Erforschen' }).click();
+  await nextTick(page);
+  await expect(page.locator('.in-progress li')).toHaveText(['Tiefenbohrer, Stufe 1 noch 15 Tick(s)']);
+  await page.locator('.panel').first().screenshot({ path: 'e2e-screenshots/36-in-arbeit-forschung.png' });
+
+  // Fertige Aufträge verschwinden aus der Liste; der gekaufte Quadrant ist angekommen
+  await openTab(page, 'Quadranten');
+  await expect(buildings).toContainText('Keine Einrichtungen im Bau und keine Quadrantenkäufe unterwegs.');
+  await openTab(page, 'Kommandozentrale');
+  await expect(page.getByText('1 neue(r) Quadrant(en) gehören jetzt zu deinem Imperium')).toBeVisible();
+});
+
+test('Warteschlangen: einreihen, verschieben, entfernen, Start im nächsten Tick', async ({ page }) => {
+  await startGame(page);
+  await openTab(page, 'Quadranten');
+  const queue = page.getByRole('list', { name: 'Warteschlange: Einrichtungen' });
+  await expect(queue).toHaveCount(0); // leere Warteschlange ausgeblendet
+
+  const dock = page.getByRole('row', { name: /^Dock/ });
+  await dock.getByLabel('Anzahl Dock', { exact: true }).fill('2');
+  await dock.getByRole('button', { name: 'Einreihen' }).click();
+  const port = page.getByRole('row', { name: /Weltraumhafen/ });
+  await port.getByRole('button', { name: 'Einreihen' }).click();
+  await expect(queue.getByRole('listitem')).toHaveCount(2);
+  await expect(queue.getByRole('listitem').first()).toContainText('2× Dock');
+  await expect(queue.getByRole('listitem').first()).toContainText('startet mit dem nächsten Tick');
+  await expect(queue.getByRole('listitem').nth(1)).toContainText('startet nach dem Eintrag darüber');
+  await expect(stat(page, 'Credits')).toHaveText('50.000'); // bezahlt wird erst beim Start
+
+  // Quadranten einreihen: eigene Warteschlange
+  await page.getByLabel('Anzahl Quadranten', { exact: true }).fill('3');
+  await page.locator('.panel').filter({ hasText: 'Quadranten annektieren' }).getByRole('button', { name: 'Einreihen' }).click();
+  await expect(page.getByRole('list', { name: 'Warteschlange: Quadranten' })).toContainText('3 Quadrant(en)');
+  await page.screenshot({ path: 'e2e-screenshots/14-warteschlangen.png', fullPage: true });
+
+  // Verschieben und Entfernen
+  await expect(page.getByRole('button', { name: '2× Dock nach oben' })).toBeDisabled();
+  await page.getByRole('button', { name: '1× Weltraumhafen nach oben' }).click();
+  await expect(queue.getByRole('listitem').first()).toContainText('1× Weltraumhafen');
+  await page.getByRole('button', { name: '2× Dock entfernen' }).click();
+  await expect(queue.getByRole('listitem')).toHaveCount(1);
+
+  // Nächster Tick: Eintrag startet und wird bezahlt
+  await nextTick(page);
+  await expect(queue).toHaveCount(0);
+  await expect(port.getByRole('cell').nth(3)).toHaveText('1'); // Im Bau
+  await openTab(page, 'Kommandozentrale');
+  await expect(page.getByText('Warteschlange: 1× Weltraumhafen gestartet')).toBeVisible();
+
+  // Forschung: zwei Stufen vormerken, die erste wartet auf Credits
+  await openTab(page, 'Forschung');
+  const weapons = page.getByRole('row', { name: /^Waffentechnologie/ });
+  await weapons.getByRole('button', { name: 'Einreihen' }).click();
+  await weapons.getByRole('button', { name: 'Einreihen' }).click();
+  const research = page.getByRole('list', { name: 'Warteschlange: Forschung' });
+  await expect(research.getByRole('listitem')).toHaveCount(2);
+  await expect(research.getByRole('listitem').first()).toContainText('Waffentechnologie, Stufe 1');
+  await expect(research.getByRole('listitem').first()).toContainText('wartet: Nicht genug Credits');
+  await expect(research.getByRole('listitem').last()).toContainText('Waffentechnologie, Stufe 2');
+  await page.screenshot({ path: 'e2e-screenshots/15-warteschlange-forschung.png', fullPage: true });
+});
+
+test('Warteschlangen leeren: Rückfrage, Abbrechen und alle Einträge auf einmal entfernen', async ({ page }) => {
+  await startGame(page);
+  await openTab(page, 'Quadranten');
+  for (const name of [/^Dock/, /Weltraumhafen/, /Titanium-Mine/]) {
+    await page.getByRole('row', { name }).getByRole('button', { name: 'Einreihen' }).click();
+  }
+  const queue = page.getByRole('list', { name: 'Warteschlange: Einrichtungen' });
+  await expect(queue.getByRole('listitem')).toHaveCount(3);
+
+  // Abbrechen lässt alles stehen
+  await page.getByRole('button', { name: 'Warteschlange: Einrichtungen leeren' }).click();
+  await expect(page.getByRole('alert')).toHaveText('Alle 3 Einträge aus dieser Warteschlange entfernen? Bezahlt ist noch nichts, es geht also nichts verloren.');
+  await page.screenshot({ path: 'e2e-screenshots/16-warteschlange-leeren.png', fullPage: true });
+  await page.getByRole('button', { name: 'Abbrechen' }).click();
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await expect(queue.getByRole('listitem')).toHaveCount(3);
+
+  // Eingeklappt: die Rückfrage öffnet das Panel vorübergehend und ist sichtbar; Abbrechen klappt es wieder ein
+  const toggle = page.getByRole('button', { name: 'Warteschlange: Einrichtungen', exact: true });
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await page.getByRole('button', { name: 'Warteschlange: Einrichtungen leeren' }).click();
+  await expect(page.getByRole('alert')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Alle entfernen' })).toBeVisible();
+  await page.getByRole('button', { name: 'Abbrechen' }).click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(queue).toHaveCount(0);
+  await toggle.click();
+  await expect(queue.getByRole('listitem')).toHaveCount(3);
+
+  // Bestätigen entfernt alle; die leere Warteschlange verschwindet hier ganz
+  await page.getByRole('button', { name: 'Warteschlange: Einrichtungen leeren' }).click();
+  await page.getByRole('button', { name: 'Alle entfernen' }).click();
+  await expect(queue).toHaveCount(0);
+  await expect(stat(page, 'Credits')).toHaveText('50.000');
+
+  // Quadranten-Warteschlange getrennt
+  await page.getByLabel('Anzahl Quadranten', { exact: true }).fill('3');
+  const annexPanel = page.locator('.panel').filter({ hasText: 'Quadranten annektieren' });
+  await annexPanel.getByRole('button', { name: 'Einreihen' }).click();
+  await annexPanel.getByRole('button', { name: 'Einreihen' }).click();
+  await expect(page.getByRole('list', { name: 'Warteschlange: Quadranten' }).getByRole('listitem')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Warteschlange: Quadranten leeren' }).click();
+  await page.getByRole('button', { name: 'Alle entfernen' }).click();
+  await expect(page.getByRole('list', { name: 'Warteschlange: Quadranten' })).toHaveCount(0);
+
+  // Forschung: leere Warteschlange bleibt sichtbar, aber ohne Knopf
+  await openTab(page, 'Forschung');
+  const weapons = page.getByRole('row', { name: /^Waffentechnologie/ });
+  await weapons.getByRole('button', { name: 'Einreihen' }).click();
+  await weapons.getByRole('button', { name: 'Einreihen' }).click();
+  await page.getByRole('button', { name: 'Warteschlange: Forschung leeren' }).click();
+  await page.getByRole('button', { name: 'Alle entfernen' }).click();
+  await expect(page.getByText('Nichts eingereiht.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Warteschlange: Forschung leeren' })).toHaveCount(0);
+});
+
+test('Pionierprogramm: Rate in den Quadranten, neuer Quadrant mit Meldung', async ({ page }) => {
+  await loadSession(page, pioneerSession().session);
+  await openTab(page, 'Quadranten');
+  const annex = page.locator('.panel', { hasText: 'Quadranten annektieren' });
+  // Stufe 10 bei 50 Quadranten: 1 / (1 + 50 / 500) ≈ 0,91 je Tick; ein halber ist schon erschlossen
+  await expect(annex).toContainText('Pioniere erschließen 0,91 Quadranten pro Tick – der nächste in etwa 1 Tick(s).');
+  await page.screenshot({ path: 'e2e-screenshots/60-pionierprogramm.png', fullPage: true });
+  await nextTick(page);
+  await expect(stat(page, 'Quadranten')).toHaveText('51');
+  await openTab(page, 'Berichte');
+  await expect(page.getByText('Pioniere haben 1 neue(n) Quadranten erschlossen')).toBeVisible();
+  await openTab(page, 'Forschung');
+  await expect(researchRow(page, 'Pionierprogramm')).toContainText('+0,1 Quadranten pro Tick und Stufe, weniger bei großen Imperien');
+});
+
+test('Max wählt die höchstmögliche Anzahl für Schiffe, Gebäude und Quadranten', async ({ page }) => {
+  await startGame(page);
+
+  // Schiffe: Max bauen – danach ist das Limit (Kapazität oder Ressourcen) erreicht
+  await openTab(page, 'Werft & Flotte');
+  const shipRow = page.getByRole('row', { name: /Klauenjäger/ });
+  expect(await pickMax(shipRow, 'Anzahl Klauenjäger')).toBeGreaterThan(1);
+  await page.screenshot({ path: 'e2e-screenshots/41-max-werft.png', fullPage: true });
+  await shipRow.getByRole('button', { name: 'Bauen' }).click();
+  await expectNoMax(shipRow, 'Anzahl Klauenjäger');
+
+  // Gebäude (neues Spiel, da Max alle Ressourcen nutzt): Max setzen, bauen – danach geht keines mehr
+  await startGame(page);
+  await openTab(page, 'Quadranten');
+  const row = page.getByRole('row', { name: /Titanium-Mine/ });
+  const built = await pickMax(row, 'Anzahl Titanium-Mine');
+  expect(built).toBeGreaterThan(0);
+  await page.screenshot({ path: 'e2e-screenshots/40-max-quadranten.png', fullPage: true });
+  await row.getByRole('button', { name: 'Bauen' }).click();
+  await expect(row.getByRole('cell').nth(3)).toHaveText(String(built)); // Im Bau
+  await expectNoMax(row, 'Anzahl Titanium-Mine');
+
+  // Quadranten (neues Spiel): Max kaufen – danach reicht es für keinen weiteren
+  await startGame(page);
+  await openTab(page, 'Quadranten');
+  const annexPanel = page.locator('.panel', { hasText: 'Quadranten annektieren' });
+  expect(await pickMax(annexPanel, 'Anzahl Quadranten')).toBeGreaterThan(0);
+  await annexPanel.getByRole('button', { name: 'Annektieren' }).click();
+  await expectNoMax(annexPanel, 'Anzahl Quadranten');
+});
+
+test('gesperrte Aktionen zeigen den Grund', async ({ page }) => {
+  await startGame(page);
+  await openTab(page, 'Forschung');
+  const button = researchRow(page, 'Waffentechnologie').getByRole('button', { name: 'Erforschen' });
+  await expect(button).toBeDisabled();
+  await expect(button).toHaveAttribute('title', 'Nicht genug Credits');
+
+  await openTab(page, 'Quadranten');
+  await page.getByLabel('Anzahl Quadranten', { exact: true }).fill('500');
+  await expect(page.getByText('Nicht genug Credits')).toBeVisible();
+});
+
+test('Neue Einrichtungen: Wirkung in Quadranten, Hilfe und Kampfbericht mit Untergrundhangars', async ({ page }) => {
+  const { session, enemyName } = hangarSession();
+  await loadSession(page, session);
+  await openTab(page, 'Quadranten');
+  const effect = (name: string) => page.getByRole('row', { name: new RegExp(name) });
+  await expect(effect('Nanitenfabrik')).toContainText(/Einrichtungen: aktuell −20\s?% Kosten, −4 Ticks Bauzeit/);
+  await expect(effect('Ressourcenbunker')).toContainText(/Geschützt: aktuell [\d.]+ Cr, 3\.000 Ti und \d+ Nx/);
+  await expect(effect('Untergrundhangar')).toContainText('Bei Verteidigung: aktuell 12 Schiffe weniger Verluste');
+  // Bauzeit: 20 Ticks − 5 (Terraner) − 4 (Nanitenfabriken)
+  await expect(effect('Weltraumhafen').locator('td[data-label="Bauzeit"]')).toHaveText('11 T');
+  await page.screenshot({ path: 'e2e-screenshots/40-neue-einrichtungen.png', fullPage: true });
+
+  await openTab(page, 'Hilfe');
+  await expect(page.getByText(/Ressourcenbunker: Je Bunker sind 5\.000 Credits und 1\.500 Titanium geschützt/)).toBeVisible();
+
+  await openTab(page, 'Berichte');
+  await page.getByRole('button', { name: 'Kampf', exact: true }).click();
+  await page.getByRole('button', { name: new RegExp(enemyName) }).first().click();
+  await expect(page.getByRole('row', { name: /Durch Untergrundhangars gerettet/ })).toContainText('12 Schiffe');
+  // Als Verteidiger: eigene Boni einzeln, die des Angreifers nur zusammen (Phase 49)
+  await expect(page.getByRole('row', { name: /^Verteidigungskraft / })).toContainText(/Boni [+±][\d,]+\s% \(Forschung/);
+  await expect(page.getByRole('row', { name: /^Angriffskraft / })).not.toContainText('Rasse');
+  await expect(page.getByRole('row', { name: /^Deine Verlustquote / })).toBeVisible();
+  // Rückkehr der Flotte steht nur im Bericht des Angreifers (Phase 61)
+  await expect(page.getByRole('row', { name: /^Rückkehr / })).toHaveCount(0);
+  await page.screenshot({ path: 'e2e-screenshots/41-kampfbericht-hangars.png', fullPage: true });
+});
+
+test('Gebäude-Icons in Kommandozentrale und Quadranten (0.63.4)', async ({ page }) => {
+  await startGame(page);
+  const empire = page.locator('table.empire-kv');
+  // Gruppen: Ressourcen, Gebiet (mit freien Quadranten), Einrichtungen
+  await expect(page.getByRole('table', { name: 'Ressourcen' }).getByRole('row')).toHaveCount(2);
+  await expect(page.getByRole('table', { name: 'Gebiet' })).toContainText(/Quadranten\s*50\s*\d+ frei/);
+  await expect(page.getByRole('table', { name: 'Einrichtungen' }).getByRole('row')).toHaveCount(10);
+  for (const name of ['Weltraumhafen', 'Konstruktionshalle', 'Geheimdienstzentrale']) {
+    await expect(empire.getByRole('row', { name: new RegExp(`^${name}`) }).locator('svg.qr-icon')).toBeVisible();
+  }
+  // 0.71.1: Anteil an den Quadranten hinter jedem Gebäude
+  await expect(empire.getByRole('row', { name: /^Weltraumhafen/ }).locator('td').last()).toHaveText(/^\d+(,\d+)?\s%$/);
+  await expect(empire.getByRole('button', { name: /^Anteil .+ an deinen Quadranten: / })).toHaveCount(10);
+  // Tooltip: genauer Anteil, bei Prozent-Einrichtungen die Gebäude bis zur vollen Wirkung
+  const tip = page.getByRole('tooltip');
+  await empire.getByRole('button', { name: /^Anteil Weltraumhafen an deinen Quadranten: / }).hover();
+  await expect(tip).toHaveText(/^[\d,]+\s% = \d+ von 50 Quadranten$/);
+  await openTab(page, 'Quadranten');
+  const rows = page.locator('table.data tbody tr');
+  await expect(rows.first().locator('td').first().locator('svg.qr-icon')).toBeVisible();
+  await expect(rows.locator('td:first-child svg.qr-icon')).toHaveCount(10);
+  await page.screenshot({ path: 'e2e-screenshots/63-icons-gebaeude.png' });
+  // Konstruktionshalle: volle Wirkung ab 15 % = 8 von 50 Quadranten
+  await page.getByRole('row', { name: /^Konstruktionshalle/ }).getByRole('button', { name: /^Anteil Konstruktionshalle an deinen Quadranten: / }).hover();
+  await expect(tip).toContainText(/von 50 Quadranten/);
+  await expect(tip).toContainText(/Volle Wirkung ab 15\s% = 8 Gebäude(Es fehlen noch \d+|Volle Wirkung erreicht)$/);
+  await tip.screenshot({ path: 'e2e-screenshots/77-gebaeudeanteil.png' });
+});

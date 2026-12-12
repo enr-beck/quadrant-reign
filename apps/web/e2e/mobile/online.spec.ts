@@ -1,0 +1,82 @@
+import { expect, test } from '../test';
+import { E2E_PASSWORD, registerOnline } from '../online-helpers';
+import { openTab, resetStorage } from '../nav';
+import { expectMobileLayout, forEachWidth } from './helpers';
+
+// Smartphone: Chat, Allianz und Konto (Online-Server)
+
+// Die Tests sind unabhängig (eigene Seite, eigene Online-Namen): parallel auf alle Worker verteilen.
+// Sonst liefe die ganze Datei in einem Worker, und die Smartphone-Jobs in CI wären die langsamsten.
+test.describe.configure({ mode: 'parallel' });
+
+forEachWidth((width) => {
+  test('Chat passt auf den Bildschirm', async ({ page }) => {
+    await resetStorage(page);
+    await registerOnline(page, { empire: `Funk ${width}`, touch: true });
+    await openTab(page, 'Chat', 'tap');
+    const input = page.getByLabel('Nachricht', { exact: true });
+    // Auf Touch-Geräten kein automatischer Fokus: die Bildschirmtastatur soll nicht ungefragt aufspringen
+    await expect(input).toBeVisible();
+    await expect(input).not.toBeFocused();
+    await input.fill(`Grüße vom Smartphone mit ${width} px – eine etwas längere Nachricht, die umbrechen muss.`);
+    await page.getByRole('button', { name: 'Senden' }).tap();
+    await expect(page.getByRole('log', { name: 'Chatnachrichten' })).toContainText(`mit ${width} px`);
+    await expect(page.getByRole('log', { name: 'Chatnachrichten' }).getByRole('separator', { name: 'Heute' })).toBeVisible();
+    await page.getByRole('button', { name: 'Emoji einfügen' }).tap();
+    await page.getByRole('group', { name: 'Emojis' }).getByRole('button', { name: '👍' }).tap();
+    await expect(input).toHaveValue('👍');
+    await expectMobileLayout(page, width, 'Chat mit Emojis');
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-33-chat.png` });
+    await page.getByRole('button', { name: 'Emoji einfügen' }).tap();
+    await input.fill('');
+
+    // Raum mit eigenem Reiter, Befehlshilfe
+    const room = `Funk-${test.info().project.name}-${width}`;
+    await input.fill(`/create ${room}`);
+    await page.getByRole('button', { name: 'Senden' }).tap();
+    await expect(page.getByRole('tab', { name: `#${room}` })).toHaveAttribute('aria-selected', 'true');
+    await input.fill('Nachricht im Raum');
+    await page.getByRole('button', { name: 'Senden' }).tap();
+    await expect(page.getByRole('log', { name: 'Chatnachrichten' })).toContainText('Nachricht im Raum');
+    await input.fill('/help');
+    await page.getByRole('button', { name: 'Senden' }).tap();
+    await expect(page.getByRole('heading', { name: 'Chat-Befehle' })).toBeVisible();
+    await expectMobileLayout(page, width, 'Chat mit Raum und Hilfe');
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-34-chat-raum.png`, fullPage: true });
+  });
+
+  test('Allianz passt auf den Bildschirm (Phase 91)', async ({ page }) => {
+    await resetStorage(page);
+    const tag = `M${Date.now().toString(36).slice(-4).toUpperCase()}`;
+    await registerOnline(page, { empire: `Bund ${width} ${tag}`, touch: true });
+    await openTab(page, 'Allianz', 'tap');
+    await expect(page.getByRole('heading', { name: 'Allianz gründen' })).toBeVisible();
+    await expectMobileLayout(page, width, 'Allianz gründen');
+    await page.getByLabel('Name', { exact: true }).fill(`Smartphone-Bund ${tag}`);
+    await page.getByLabel('Kürzel').fill(tag);
+    await page.getByRole('button', { name: 'Gründen' }).tap();
+    await expect(page.getByRole('heading', { name: `Smartphone-Bund ${tag} [${tag}]` })).toBeVisible();
+    // Kartenansicht der Mitglieder ist beschriftet
+    await expect(page.locator('table.alliance-members td[data-label="Rolle"]')).toHaveText('Gründer');
+    await expectMobileLayout(page, width, 'Eigene Allianz');
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-35-allianz.png`, fullPage: true });
+  });
+
+  test('Konto passt auf den Bildschirm', async ({ page }) => {
+    await resetStorage(page);
+    await registerOnline(page, { empire: `Konto ${width}`, touch: true });
+    await openTab(page, 'Konto', 'tap');
+    await expect(page.getByRole('heading', { name: 'Passwort ändern' })).toBeVisible();
+    await expectMobileLayout(page, width, 'Konto');
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-36-konto.png`, fullPage: true });
+    // Rückfrage beim Löschen; danach Startbildschirm (gibt den Platz auf dem Testserver wieder frei)
+    const deleteForm = page.getByRole('form', { name: 'Konto löschen' });
+    await deleteForm.getByLabel('Aktuelles Passwort').fill(E2E_PASSWORD);
+    await deleteForm.getByRole('button', { name: 'Konto löschen …' }).tap();
+    await expect(deleteForm.getByRole('button', { name: 'Endgültig löschen' })).toBeVisible();
+    await expectMobileLayout(page, width, 'Konto löschen');
+    await deleteForm.getByRole('button', { name: 'Endgültig löschen' }).tap();
+    await expect(page.getByRole('alert')).toContainText('Das Konto wurde gelöscht.');
+    await expectMobileLayout(page, width, 'Konto gelöscht');
+  });
+});

@@ -16,15 +16,15 @@ Argumente: `$ARGUMENTS`. Ohne Argument den Umfang aus den Änderungen ableiten:
 ## Schritte (aus dem Wurzelverzeichnis, nacheinander)
 
 1. `npm run typecheck 2>&1 | tail -30`
-2. `npm test 2>&1 | tail -40` (bei Fehlern gezielt den fehlschlagenden Test mit `npx vitest run <datei>` erneut laufen lassen)
+2. `npm test 2>&1 | tail -40` (bei Fehlern gezielt den fehlschlagenden Test mit `npx vitest run <datei>` erneut laufen lassen; Spielserver-Tests liegen nach Thema in `apps/server/test/server/`)
 3. Nur web-Umfang:
    - **Vorher prüfen, ob `npm run dev` oder ein Spielserver läuft** – dann startet der Playwright-Testserver nicht. Unter Windows z. B. in PowerShell:
      `Get-CimInstance Win32_Process -Filter "name='node.exe'" | Select-Object ProcessId, CommandLine`
      Läuft `vite` bzw. `tsx src/main.ts` außerhalb der Tests: den User fragen, ob er beendet werden darf – nicht ungefragt beenden.
-   - **Gezielt** die betroffenen Tests aus `apps/web` heraus: `npx playwright test e2e/<datei>.spec.ts -g "<Testname>" --project=chromium` – Spec-Dateien bzw. Tests nach den geänderten Ansichten wählen (`grep -n "openTab(page, '<Reiter>'" e2e/*.spec.ts`), neue Tests immer mitnehmen. Bei Layout-/Darstellungsänderungen zusätzlich `--project=mobile --project=iphone` (die passenden Tests in `mobile.spec.ts`).
+   - **Gezielt** die betroffenen Tests aus `apps/web` heraus: `npx playwright test e2e/<datei>.spec.ts -g "<Testname>" --project=chromium` – Spec-Dateien bzw. Tests nach den geänderten Ansichten wählen (`grep -rn "openTab(page, '<Reiter>'" e2e --include=*.spec.ts`; Einzelspiel-Tests liegen nach Ansicht in `e2e/game/`, z. B. `e2e/game/market.spec.ts`), neue Tests immer mitnehmen. Bei Layout-/Darstellungsänderungen zusätzlich `--project=mobile --project=iphone` (die passenden Tests in `e2e/mobile/<bereich>.spec.ts`).
    - Komplette Suite (`npm run e2e`, mehrere Minuten, Timeout 600000 ms) nur bei Argument `all`, auf Wunsch des Users oder bei Änderungen, die viele Ansichten betreffen (Navigation, globale Styles, `App.tsx`). Sonst läuft sie nach dem Push auf GitHub.
    - `npm run build -w apps/web`
-4. Hat sich `packages/game-core/src/constants.ts` bei Rassen oder Schiffen geändert und schlägt der Docs-Test fehl: `npm run docs` ausführen und Schritt 2 wiederholen.
+4. Haben sich `packages/game-core/src/constants/races.ts` oder `ships.ts` geändert und schlägt der Docs-Test fehl: `npm run docs` ausführen und Schritt 2 wiederholen.
 
 Brich nicht beim ersten Fehler ab, wenn die übrigen Schritte unabhängig sind (Typecheck-Fehler → Tests trotzdem laufen lassen), damit der User ein vollständiges Bild bekommt.
 
@@ -39,7 +39,7 @@ Kompakte Tabelle, z. B.:
 |---|---|
 | Typecheck | ✅ |
 | Unit-Tests | ✅ 812 passed |
-| E2E (gezielt: game.spec „Rangliste“, chromium) | ❌ 2 failed (…) |
+| E2E (gezielt: game/stats.spec „Rangliste“, chromium) | ❌ 2 failed (…) |
 | Build | ✅ |
 
 Im Ergebnis sagen, welche E2E-Tests lokal liefen und dass die komplette Suite auf GitHub läuft.
