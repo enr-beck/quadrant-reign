@@ -48,6 +48,7 @@
 - 2026-12-12: Phase angelegt. Varianten der fünf Schiffe und Umfang (eine Phase) mit dem User geklärt.
 
 ## Offene Punkte
+- In 0.87.0 mit aufnehmen (CHANGELOG „Fixed“): Season-Ende wartet, bis der angekündigte Zeitpunkt wirklich erreicht ist (`setTimeout` feuerte ~1 ms zu früh, `endedAt` lag vor `endsAt`; ließ den Server-Test beim Deploy von v0.86.0 scheitern).
 - Bergungsträger: Rückholung sofort in den Heimatsektor oder mit der Rückflotte? (Vorschlag: mit der Rückflotte.)
 - Hortplünderer: Laderaum je Schiff für Credits/Titanium in Cr-Wert (Titanium umgerechnet zum Marktpreis oder fester Faktor?).
 - Glutbomber: Welche Einrichtungen zuerst (zufällig per PRNG oder nach Wert)? Zählt die Punkte-Schutzregel nach Rangliste oder Kampfkraft?

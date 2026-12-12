@@ -317,8 +317,10 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
       () => {
         if (capped) {
           // nur neu planen
-        } else if (endFirst) endSeason();
-        else runTick();
+        } else if (endFirst) {
+          // setTimeout kann ~1 ms zu früh feuern: erst beenden, wenn das Ende wirklich erreicht ist, sonst neu planen
+          if (room.endDue(now())) endSeason();
+        } else runTick();
         schedule();
       },
       capped ? MAX_TIMEOUT_MS : wait,
