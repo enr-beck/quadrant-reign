@@ -1,5 +1,10 @@
 # Quadrant Reign
 
+[![CI](https://github.com/enr-beck/quadrant-reign/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/enr-beck/quadrant-reign/actions/workflows/ci.yml?query=branch%3Amaster)
+[![E2E](https://github.com/enr-beck/quadrant-reign/actions/workflows/e2e.yml/badge.svg?branch=master)](https://github.com/enr-beck/quadrant-reign/actions/workflows/e2e.yml?query=branch%3Amaster)
+[![Release](https://github.com/enr-beck/quadrant-reign/actions/workflows/release.yml/badge.svg)](https://github.com/enr-beck/quadrant-reign/actions/workflows/release.yml)
+[![Deploy server](https://github.com/enr-beck/quadrant-reign/actions/workflows/deploy-server.yml/badge.svg)](https://github.com/enr-beck/quadrant-reign/actions/workflows/deploy-server.yml)
+
 A tick-based space strategy game for the browser. You grow an empire of space quadrants, build facilities, assemble fleets, research technologies, spy, trade on the market and attack other empires. Play alone against AI opponents or online with others on a shared server.
 
 The idea comes from classic browser games of the early 2000s. Names, texts and graphics are original.
