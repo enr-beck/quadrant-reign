@@ -16,12 +16,17 @@ export const news: Messages['news'] = {
   },
   kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
   entries: {
-    '0.86.0': {
-      title: 'Alliances',
+    '0.85.0': {
+      title: 'New resource Nexium, and alliances',
       items: [
-        added('New “Alliance” tab (Community): found an alliance with a name and tag and invite up to four more players. Members cannot attack or spy on each other. The tag appears next to the name in the ranking and the galaxy.'),
-        added('Every alliance has its own chat channel that only its members can see.'),
-        added('The founder invites and removes members. If the founder leaves, the longest-standing member takes over. The AI is never in an alliance.'),
+        added('Nexium is a rare resource. The research Nexium Synthesis unlocks the refinery, which turns titanium and credits into Nexium every tick. You can pause your refineries under "Quadrants".'),
+        added('Tier 3 research from level 6 also costs Nexium.'),
+        added('Nexium has its own market: choose the good at the top of the market. The system trader buys and sells Nexium too.'),
+        added('Lumen and Korund gain more Nexium, Drakonids and Pyrarchs less.'),
+        added('Bunkers protect Nexium, spies can steal it, and extended recon shows the target\'s stock.'),
+        added('Alliances: in the new “Alliance” tab (Community) you found an alliance with a name and tag and invite up to four more players. Members cannot attack or spy on each other. The tag appears next to the name in the ranking and the galaxy.'),
+        added('Every alliance has its own chat channel that only its members can see. The founder invites and removes members; if the founder leaves, the longest-standing member takes over. The AI is never in an alliance.'),
+        changed('The status bar shows the change per tick after what the refineries use.'),
       ],
     },
     '0.84.1': {

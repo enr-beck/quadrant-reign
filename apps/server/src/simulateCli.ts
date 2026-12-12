@@ -181,8 +181,9 @@ export function runSimulation(seed: number, options: SimulationOptions): RunResu
   return { actions, theft, diagnose, groupOf, raceOf, final: s, decay, rebuild };
 }
 
-/** Wert von Credits und Titanium in Credits zum aktuellen Durchschnittspreis. */
-const valueOf = (state: GameState, r: { credits: number; titanium: number }) => r.credits + r.titanium * state.market.referencePrice;
+/** Wert von Credits, Titanium und Nexium in Credits zum aktuellen Durchschnittspreis der Märkte. */
+const valueOf = (state: GameState, r: { credits: number; titanium: number; nexium?: number }) =>
+  r.credits + r.titanium * state.markets.titanium.referencePrice + (r.nexium ?? 0) * state.markets.nexium.referencePrice;
 const incomeOf = (state: GameState, e: Empire) => Math.max(1, valueOf(state, { credits: getCreditsPerTick(e), titanium: getTitaniumPerTick(e) }));
 
 /** Eine Stichprobe der Raub-Auswertung: Vorrat jedes Ziels und Beute jedes KI-Diebs bei jedem Ziel. */

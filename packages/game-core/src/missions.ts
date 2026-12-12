@@ -3,6 +3,7 @@
  * gleichzeitig aktiv sein. Die ersten TUTORIAL_MISSION_COUNT bilden als Tutorial eine Kette. Freischalten und Gutschrift
  * passieren am Ende jedes Ticks.
  */
+import { addResources } from './resources';
 import { getDefensePower } from './combat';
 import { getSpyDefensePower } from './espionage';
 import { MISSIONS, RESEARCH, RESEARCH_IDS, SHIPS, STARTING_BUILDINGS, STARTING_QUADRANTS } from './constants';
@@ -141,7 +142,7 @@ export function completeMissions(state: GameState, id: EmpireId, pending: EventE
       ...empire,
       missionsDone: [...empire.missionsDone, ...finishedIds],
       missionsActive: empire.missionsActive.filter((m) => !finishedIds.includes(m)),
-      resources: { credits: empire.resources.credits + reward.credits, titanium: empire.resources.titanium + reward.titanium },
+      resources: addResources(empire.resources, reward),
     }));
     for (const m of finished) pending.push({ empireId: id, payload: { type: 'MISSION_COMPLETED', mission: m.id, reward: m.reward } });
   }

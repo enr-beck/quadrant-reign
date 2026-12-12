@@ -16,7 +16,7 @@ import { STARTING_BUILDINGS, SHIPS } from '../src/constants';
 import { makeEmpire } from './helpers';
 
 const buildings = (b: Partial<typeof STARTING_BUILDINGS>) => ({
-  spaceport: 0, titaniumMine: 0, dock: 0, scoutStation: 0, constructionHall: 0, naniteFactory: 0, resourceBunker: 0, undergroundHangar: 0, intelligenceCenter: 0, ...b,
+  spaceport: 0, titaniumMine: 0, dock: 0, scoutStation: 0, constructionHall: 0, naniteFactory: 0, resourceBunker: 0, undergroundHangar: 0, intelligenceCenter: 0, refinery: 0, ...b,
 });
 
 describe('Produktion', () => {
@@ -128,14 +128,14 @@ describe('Schiffe', () => {
 
   it('Schiffskosten ohne Rabatte', () => {
     const e = makeEmpire('terran', { buildings: buildings({}) });
-    expect(getShipCost(e, 'terranEscortFrigate', 3)).toEqual({ credits: 120, titanium: 420 });
+    expect(getShipCost(e, 'terranEscortFrigate', 3)).toEqual({ credits: 120, titanium: 420, nexium: 0 });
   });
 
   it('Kollektiv: −15 % Kampfschiffe, Spionageschiffe ohne Rabatt', () => {
     const e = makeEmpire('collective', { buildings: buildings({}) });
     // 2700 × 0,85 = 2295; 900 × 0,85 = 765
-    expect(getShipCost(e, 'collectiveConstructColossus', 1)).toEqual({ credits: 2295, titanium: 765 });
-    expect(getShipCost(e, 'collectiveProbeNode', 1)).toEqual({ credits: 0, titanium: 200 });
+    expect(getShipCost(e, 'collectiveConstructColossus', 1)).toEqual({ credits: 2295, titanium: 765, nexium: 0 });
+    expect(getShipCost(e, 'collectiveProbeNode', 1)).toEqual({ credits: 0, titanium: 200, nexium: 0 });
   });
 
   it('Konstruktionshallen und Rassenrabatt wirken multiplikativ', () => {

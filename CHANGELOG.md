@@ -4,19 +4,35 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
-## [0.86.0] - 2026-12-12
-
-Phase 91: alliances (minimal scope with an alliance chat channel).
+## [0.85.0] - 2026-12-12
 
 ### Added
+- New resource **Nexium** (phase 89, part 1 of the concept in `planning/concept-new-resource-special-ships.md`): `Resources.nexium`, start stock 0.
+- Facility `refinery` (6,000 credits, standard build time) with the new `BuildingDef.requiresResearch`; it can only be built after the new tier-2 research `nexiumSynthesis` (max level 10, requires Deep Drilling 3, +5 % Nexium yield per level). `BUILD` fails with `BUILDING_LOCKED` before that (`isBuildingUnlocked`).
+- Each refinery converts 50 titanium + 200 credits into 6 Nexium per tick, after production (`getRefineryRun`, `getRefineryCapacity`). If an input runs short, the conversion runs partially by the scarcer input (inputs rounded up, yield rounded down).
+- Race factor `nexiumProduction` in `RaceModifiers`: Lumen +50 %, Korund +25 %, Drakonid and Pyrarch −25 % (shown as drawbacks in the race selection).
+- New action `SET_REFINERIES_PAUSED { paused }` (`Empire.refineriesPaused`, invalid values fail with `INVALID_FLAG`). Refinery panel in "Quadrants" with the next tick's conversion and a pause switch.
+- Tier-3 research from level 6 also costs Nexium: 500 × (target level − 5), with the race research cost factor (`getResearchNexiumCost`, `INSUFFICIENT_NEXIUM`).
+- Second market for Nexium: `GameState.markets` and `PlayerView.markets` are now `Record<TradeGood, …>` with `TradeGood = 'titanium' | 'nexium'`. The Nexium market starts at 100 credits (`MARKET_START_PRICE`), minimum order 4 (`MARKET_MIN_ORDER` per good), same fee, band and lifetime. `PLACE_ORDER`, `CANCEL_ORDER` and `SYSTEM_TRADE` carry `good` (`UNKNOWN_TRADE_GOOD`). The market view has a good selector.
+- Resource bunker protects 60 Nexium each; theft takes Nexium too, at most 10 per spy; recon from level "extended" shows the Nexium stock (`IntelResources.nexium` optional, calculator code field `nx=`).
+- AI: researches Nexium Synthesis before its first Nexium-costing tier-3 step, builds refineries by race mix, buys missing research Nexium from the book or the system trader and sells surplus (`aiTradeNexium`).
+- `getResourcesAfterProduction` and `getResourceDeltaPerTick`: status bar and command centre show the net change per tick (with sign) and a Nexium entry once the empire has Nexium or a refinery.
+- Admin: Nexium field (`ADMIN_SET_EMPIRE`). Help topic "Nexium".
+
+### Changed
+- Market amount fields renamed from `titanium` to `amount` (`MarketHistory`, `current`, `pendingFills`, `OrderPlan`, `MarketBookLevel`); the events `MARKET_TRADE`, `SYSTEM_TRADE` and `MARKET_FILL` carry `good` and `amount`, `MARKET_EXPIRED`/`MARKET_CANCELLED` carry `good`.
+- Save format: `STATE_VERSION` 24. The migration from 23 moves `market` to `markets.titanium`, adds an empty Nexium market, Nexium 0, refineries 0, Nexium Synthesis 0 and migrates the market events. Protocol version 41.
+- AI building mixes include the refinery (shares rebalanced to sum to 1). Price chart minimum span scales with the price.
+
+### Added (phase 91: alliances)
 - Alliances of human players (`packages/game-core/src/alliances.ts`): found (name 3–30 characters, tag 2–5 letters or digits, both unique ignoring case), invite and withdraw an invitation, accept or decline, leave, remove a member. Roles: founder (invites, withdraws, removes) and member. Up to `ALLIANCE_MAX_MEMBERS` (5) members; open invitations count towards the limit. When the founder leaves, the longest-standing member takes over; when the last member leaves, the alliance is dissolved. AI empires are never in an alliance; an empire taken over by the AI (account deleted) leaves its alliance and all invitations.
 - Protection rule: attacks, espionage and sabotage against members of the own alliance are invalid (`TARGET_ALLIED`, checked in `protection.ts` for the full state and the player view). A fleet or spy mission that was launched before the two empires became allies turns back on arrival without combat.
 - New actions `ALLIANCE_FOUND`, `ALLIANCE_INVITE`, `ALLIANCE_CANCEL_INVITE`, `ALLIANCE_ACCEPT`, `ALLIANCE_DECLINE`, `ALLIANCE_LEAVE`, `ALLIANCE_KICK` with their rejection reasons, and the event `ALLIANCE` (founded, invited, joined, declined, left, kicked, dissolved, new founder) for the empires concerned.
-- Player view: `alliances` (all alliances; invitations only in full for the own alliance, otherwise only the one addressed to the viewer) and `allianceId` on public empires. Protocol version 41 → 42.
+- Player view: `alliances` (all alliances; invitations only in full for the own alliance, otherwise only the one addressed to the viewer) and `allianceId` on public empires. Protocol version 41 (shared with the Nexium changes of this version).
 - Chat: alliance channel `alliance:<id>`, visible to the members according to the game state. Joining an alliance sends its history; a member who leaves no longer sees it (the client hides messages of former alliances). Reports include the alliance channel as context.
 - Web: new tab "Alliance" in the "Community" group (online only): invitations with accept/decline, founding form, member table with roles and removal (founder), invite form and open invitations, leave with confirmation, link to the alliance chat, and a list of all alliances with member count and summed score. Alliance tags next to empire names in the ranking and the galaxy; allies are listed as unreachable with the reason "in your alliance". Alliance tab in the chat directly after "General".
 
-### Changed
+### Changed (phase 91: alliances)
 - Save format: `alliances` and `nextAllianceId` are optional in the game state, so older saves load unchanged (`STATE_VERSION` stays 23).
 
 ## [0.84.1] - 2026-12-12

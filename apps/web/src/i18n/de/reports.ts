@@ -93,7 +93,7 @@ export const reports = {
   enemySpiesSent: 'Geschickt',
   tracedAttacker: 'Auftraggeber (Spurenanalyse)',
   enemySpiesKilled: 'Getötet',
-  resourcesValue: (cr: N, ti: N) => `${cr} Credits, ${ti} Titanium`,
+  resourcesValue: (cr: N, ti: N, nx?: N) => `${cr} Credits, ${ti} Titanium${nx === undefined ? '' : `, ${nx} Nexium`}`,
   destroyed: 'Zerstört',
   resources: 'Ressourcen',
   quadrants: 'Quadranten',

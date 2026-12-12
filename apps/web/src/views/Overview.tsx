@@ -1,10 +1,9 @@
 import {
   BUILDING_IDS,
-  getCreditsPerTick,
   getFreeQuadrants,
   getActiveMissions,
   getMissionProgress,
-  getTitaniumPerTick,
+  getResourceDeltaPerTick,
   MISSIONS,
   TUTORIAL_MISSION_COUNT,
   type Empire,
@@ -174,6 +173,8 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
   const { view } = game;
   const e = view.self;
   const recent = view.events.slice(-RECENT_EVENTS).reverse();
+  const delta = getResourceDeltaPerTick(e);
+  const perTick = (v: number) => (v < 0 ? m.common.perTickLoss : m.common.perTick)(fmtShort(Math.abs(v)));
 
   return (
     <div className="grid two">
@@ -182,8 +183,11 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
         <h3 className="kv-group">{t.groups.resources}</h3>
         <table className="kv empire-kv" aria-label={t.groups.resources}>
           <tbody>
-            <tr><th><IconText name="credits">{m.common.credits}</IconText></th><td><Num value={e.resources.credits} /></td><td className="dim">{m.common.perTick(fmtShort(getCreditsPerTick(e)))}</td></tr>
-            <tr><th><IconText name="titanium">{m.common.titanium}</IconText></th><td><Num value={e.resources.titanium} /></td><td className="dim">{m.common.perTick(fmtShort(getTitaniumPerTick(e)))}</td></tr>
+            <tr><th><IconText name="credits">{m.common.credits}</IconText></th><td><Num value={e.resources.credits} /></td><td className="dim">{perTick(delta.credits)}</td></tr>
+            <tr><th><IconText name="titanium">{m.common.titanium}</IconText></th><td><Num value={e.resources.titanium} /></td><td className="dim">{perTick(delta.titanium)}</td></tr>
+            {(e.resources.nexium > 0 || e.buildings.refinery > 0) && (
+              <tr><th><IconText name="nexium">{m.common.nexium}</IconText></th><td><Num value={e.resources.nexium} /></td><td className="dim">{perTick(delta.nexium)}</td></tr>
+            )}
           </tbody>
         </table>
         <h3 className="kv-group">{t.groups.territory}</h3>

@@ -24,7 +24,7 @@ import type {
   ValidationResult,
 } from './types';
 
-const SCALARS = ['credits', 'titanium', 'quadrants'] as const;
+const SCALARS = ['credits', 'titanium', 'nexium', 'quadrants'] as const;
 
 const isAdminValue = (value: unknown): value is number =>
   typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= ADMIN_MAX_VALUE;
@@ -76,6 +76,7 @@ function changedEmpire(empire: Empire, changes: AdminEmpireChanges): Empire {
   const resources = {
     credits: changes.credits ?? empire.resources.credits,
     titanium: changes.titanium ?? empire.resources.titanium,
+    nexium: changes.nexium ?? empire.resources.nexium,
   };
   const buildings = { ...empire.buildings };
   for (const [id, count] of Object.entries(changes.buildings ?? {})) buildings[id as BuildingId] = count;

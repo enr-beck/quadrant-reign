@@ -164,8 +164,8 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 | 86 | Admin-Label am Imperiumsnamen ✅ (abgeschlossen 2026-12-12, Version 0.82.0) | [phase-86-admin-label.md](phase-86-admin-label.md) |
 | 87 | Server-Code vereinfachen (SqliteStore, Verteiltabelle, Handler-Dateien, sendRequest/useRequest) ✅ (abgeschlossen 2026-12-12, Version 0.83.0) | [phase-87-server-simplify.md](phase-87-server-simplify.md) |
 | 88 | Öffentliche Season-Übersicht auf der Startseite ✅ (abgeschlossen 2026-12-12, Version 0.84.0) | [phase-88-season-overview.md](phase-88-season-overview.md) |
-| 89 | Neuer Rohstoff Nexium (Raffinerie, Nexium-Synthese, Markt für zwei Waren) 🚧 | [phase-89-nexium.md](phase-89-nexium.md) |
-| 91 | Allianzen (gründen, einladen, verlassen, gegenseitig nicht angreifbar, Allianz-Kanal) ✅ (umgesetzt 2026-12-12, Version 0.86.0 vorläufig) | [phase-91-alliances.md](phase-91-alliances.md) |
+| 89 | Neuer Rohstoff Nexium (Raffinerie, Nexium-Synthese, Markt für zwei Waren) ✅ (abgeschlossen 2026-12-12, Version 0.85.0) | [phase-89-nexium.md](phase-89-nexium.md) |
+| 91 | Allianzen (gründen, einladen, verlassen, gegenseitig nicht angreifbar, Allianz-Kanal) ✅ (umgesetzt 2026-12-12, Version 0.85.0) | [phase-91-alliances.md](phase-91-alliances.md) |
 
 Laufende bzw. neue Phasen: Zeile in dieser Tabelle ergänzen (Status in der Phasen-Datei pflegen).
 

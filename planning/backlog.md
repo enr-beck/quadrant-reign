@@ -14,7 +14,7 @@ Nur offene Ideen, grob nach Thema gruppiert. Erst bei Beginn bekommen sie eine P
   - Die Tickzeit ist schon Serverkonfiguration (`TICK_SECONDS`). Dazu kommen eine Serverauswahl im Web (Name, Tempo, Spielerzahl je Welt) und eventuell je Welt eigene Werte wie Anfängerschutz oder Bauzeiten in Ticks; dafür müsste ein Teil des Balancings je Welt konfigurierbar werden und nicht nur in `constants.ts` stehen.
   - Mit Konten kann ein Konto in mehreren Welten je ein Imperium haben.
   - Zu bedenken: Bei langen Ticks dauern Flüge sehr lange, offensive Rassen (Drakoniden) passen dann schlecht; die Rassenbalance hängt vom Tempo ab.
-- [ ] **Allianzen ausbauen** (Soziales; Grundumfang mit Gründen, Einladen, Verlassen, Gründer/Mitglied, Schutz unter Verbündeten und Allianz-Kanal → Phase 91, 0.86.0). Offen:
+- [ ] **Allianzen ausbauen** (Soziales; Grundumfang mit Gründen, Einladen, Verlassen, Gründer/Mitglied, Schutz unter Verbündeten und Allianz-Kanal → Phase 91, 0.85.0). Offen:
   - Weitere Rollen und Rechte (z. B. Stellvertreter, der einladen darf), Allianz-Rangliste, Allianzen der KI.
   - Racherecht für Allianzmitglieder des Opfers (der Teil für das Opfer selbst ist Phase 15): In dieser Zeit gilt für sie ein erweiterter Korridor gegen den Angreifer. Schutzregel in `protection.ts`, braucht Tests.
   - Moderation bzw. Sanktionen für gemeldete Nachrichten (Moderationsansicht).

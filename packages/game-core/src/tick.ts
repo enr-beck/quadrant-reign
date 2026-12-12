@@ -12,11 +12,10 @@ import { decayOverCapacity } from './overcapacity';
 import { areAllied } from './alliances';
 import { resolveSpyMission } from './espionage';
 import {
-  getCreditsPerTick,
   getFleetTravelTicks,
   getPioneerQuadrantsPerTick,
+  getResourcesAfterProduction,
   getShipCapacity,
-  getTitaniumPerTick,
   getUsedCapacity,
 } from './modifiers';
 import { floorSafe, tidyFraction } from './math';
@@ -27,18 +26,15 @@ import type { Empire, EmpireId, Fleet, GameEventPayload, GameState, ShipCounts, 
 
 /**
  * Berechnet einen Tick für ein Imperium. Reihenfolge:
- * 1. Produktion (mit dem Stand vor den Fertigstellungen dieses Ticks)
+ * 1. Produktion (mit dem Stand vor den Fertigstellungen dieses Ticks), danach Raffinerien aus dem neuen Vorrat
  * 2. Ankunft gekaufter Quadranten  3. Gebäude-Bauschleife  4. Schiffs-Bauschleife  5. Forschung  6. Schiffsbrut
  * `tick` ist die Nummer des neuen Ticks.
  */
 function advanceEmpire(empire: Empire, tick: number): { empire: Empire; events: GameEventPayload[] } {
   const events: GameEventPayload[] = [];
 
-  // 1. Produktion
-  const resources = {
-    credits: empire.resources.credits + getCreditsPerTick(empire),
-    titanium: empire.resources.titanium + getTitaniumPerTick(empire),
-  };
+  // 1. Produktion; die Raffinerien (Phase 89) wandeln aus dem Vorrat nach der Produktion um
+  const { resources } = getResourcesAfterProduction(empire);
 
   // 2. Gekaufte Quadranten kommen an (vor den Gebäuden, damit der Platz sofort nutzbar ist)
   let quadrants = empire.quadrants;

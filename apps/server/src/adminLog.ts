@@ -55,7 +55,7 @@ function checkField(raw: unknown): AdminFieldChange | null {
   if (typeof raw !== 'object' || raw === null) return null;
   const f = raw as Record<string, unknown>;
   if (!isNum(f.before) || !isNum(f.after)) return null;
-  if (f.field === 'credits' || f.field === 'titanium' || f.field === 'quadrants') {
+  if (f.field === 'credits' || f.field === 'titanium' || f.field === 'nexium' || f.field === 'quadrants') {
     return { field: f.field, before: f.before, after: f.after };
   }
   if ((f.field === 'building' || f.field === 'ship') && isStr(f.id)) {

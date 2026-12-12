@@ -41,9 +41,9 @@ export function createDemoSession(): Session {
   const other = Object.keys(state.empires).find((id) => id !== me)!;
   for (let i = 0; i < AI_TICKS; i++) {
     // Wellenförmiger Handel mit einem anderen Imperium, damit der Kursgraph und die Angebotslisten etwas zeigen
-    const priceCents = Math.round(state.market.referencePrice * (1 + TRADE_WAVE * Math.sin(i / 9)) * 100);
-    state = tryAction(state, { type: 'PLACE_ORDER', empireId: other, side: 'sell', count: TRADE_AMOUNT, priceCents, keepRest: true });
-    state = tryAction(state, { type: 'PLACE_ORDER', empireId: me, side: 'buy', count: TRADE_AMOUNT, priceCents, keepRest: false });
+    const priceCents = Math.round(state.markets.titanium.referencePrice * (1 + TRADE_WAVE * Math.sin(i / 9)) * 100);
+    state = tryAction(state, { type: 'PLACE_ORDER', good: 'titanium', empireId: other, side: 'sell', count: TRADE_AMOUNT, priceCents, keepRest: true });
+    state = tryAction(state, { type: 'PLACE_ORDER', good: 'titanium', empireId: me, side: 'buy', count: TRADE_AMOUNT, priceCents, keepRest: false });
     state = advanceTick(runAiTurns(state));
   }
   state = updateEmpire(state, me, (e) => ({ ...e, isAI: false }));
@@ -63,9 +63,9 @@ export function createDemoSession(): Session {
     state = advanceTick(runAiTurns(state));
   }
   // Offene Angebote für die Listen und „Meine Angebote“
-  const ref = Math.round(state.market.referencePrice * 100);
-  state = tryAction(state, { type: 'PLACE_ORDER', empireId: me, side: 'sell', count: 1_500, priceCents: ref + 40, keepRest: true });
-  state = tryAction(state, { type: 'PLACE_ORDER', empireId: me, side: 'buy', count: 2_000, priceCents: ref - 30, keepRest: true });
-  state = tryAction(state, { type: 'PLACE_ORDER', empireId: other, side: 'sell', count: 3_000, priceCents: ref + 20, keepRest: true });
+  const ref = Math.round(state.markets.titanium.referencePrice * 100);
+  state = tryAction(state, { type: 'PLACE_ORDER', good: 'titanium', empireId: me, side: 'sell', count: 1_500, priceCents: ref + 40, keepRest: true });
+  state = tryAction(state, { type: 'PLACE_ORDER', good: 'titanium', empireId: me, side: 'buy', count: 2_000, priceCents: ref - 30, keepRest: true });
+  state = tryAction(state, { type: 'PLACE_ORDER', good: 'titanium', empireId: other, side: 'sell', count: 3_000, priceCents: ref + 20, keepRest: true });
   return { ...session, state };
 }

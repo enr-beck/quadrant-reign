@@ -21,6 +21,8 @@ export interface HelpValues {
   tutorialCount: N; missionCount: N;
   marketBase: N; marketFee: N; marketBand: N; marketMaxOrders: N; marketMinOrder: N; marketLifetime: N; marketReference: N;
   queueMax: N;
+  refineryCost: N; refineryTitanium: N; refineryCredits: N; refineryNexium: N; nexiumRequiresLevel: N; nexiumSynthesisPerLevel: N;
+  researchNexiumFrom: N; researchNexiumPerLevel: N; bunkerNexium: N; theftNexium: N; nexiumMarketBase: N; nexiumMinOrder: N;
   myBuild: N; myAnnex: N; myShips: N; myResearch1: N; myResearch2: N; myResearch3: N; myFleet: N; mySpy: N;
   scoreQuadrant: N; scoreBuilding: N; scoreShipPoint: N; scoreResearch: N;
   combatVariance: N; winnerLoss: N; loserLoss: N; loserCap: N; loserMax: N; sizeExponent: N;
@@ -83,6 +85,16 @@ export const help = {
         `Geheimdienstzentrale: +${v.intelPerPercent} Spionageangriff und Spionageabwehr je Prozent deiner Quadranten mit Geheimdienstzentralen, höchstens +${v.intelMax}.`,
         `Jede Einrichtung braucht ${v.buildTicks} Ticks Bauzeit. Kosten werden beim Auftrag abgezogen, der Quadrant ist ab dann belegt.`,
         'Abreißen gibt den Quadranten frei, erstattet aber keine Kosten.',
+      ],
+    },
+    nexium: {
+      title: 'Nexium',
+      body: (v: HelpValues) => [
+        `Nexium ist ein seltener Rohstoff, den keine Mine fördert. Die Forschung Nexium-Synthese (ab Tiefenbohrer Stufe ${v.nexiumRequiresLevel}) schaltet die Raffinerie frei; sie kostet ${v.refineryCost} Credits und belegt wie jede Einrichtung einen Quadranten.`,
+        `Jede Raffinerie wandelt je Tick ${v.refineryTitanium} Titanium und ${v.refineryCredits} Credits in ${v.refineryNexium} Nexium um, nach der Produktion. Jede Stufe Nexium-Synthese bringt ${v.nexiumSynthesisPerLevel} mehr Ertrag, und die Rassen gewinnen unterschiedlich viel. Reichen Titanium oder Credits nicht, arbeiten die Raffinerien anteilig; in „Quadranten“ kannst du sie pausieren.`,
+        `Gebraucht wird Nexium für Forschungen der Ebene 3: Ab Stufe ${v.researchNexiumFrom} kostet jede Stufe zusätzlich Nexium, beginnend mit ${v.researchNexiumPerLevel} und mit jeder Stufe um so viel mehr.`,
+        `Der Rohstoffbunker schützt je Bunker ${v.bunkerNexium} Nexium. Diebstahl erbeutet höchstens ${v.theftNexium} Nexium je Spion. Erweiterte Aufklärung zeigt den Nexium-Vorrat des Ziels.`,
+        `Nexium hat einen eigenen Markt mit Startpreis ${v.nexiumMarketBase} Credits; Angebote umfassen mindestens ${v.nexiumMinOrder} Nexium.`,
       ],
     },
     ships: {
@@ -170,7 +182,7 @@ export const help = {
     market: {
       title: 'Markt',
       body: (v: HelpValues) => [
-        'Am Markt handeln die Imperien Titanium gegen Credits untereinander, auch die KI. Wer kaufen oder verkaufen will, stellt ein Angebot mit eigenem Preis ein oder nimmt ein wartendes Angebot an.',
+        'Am Markt handeln die Imperien Titanium gegen Credits untereinander, auch die KI. Wer kaufen oder verkaufen will, stellt ein Angebot mit eigenem Preis ein oder nimmt ein wartendes Angebot an. Nexium hat einen eigenen Markt mit denselben Regeln; oben wählst du die Ware.',
         'Im Formular wählst du Kaufen oder Verkaufen, die Menge und deinen Höchst- bzw. Mindestpreis. Es wird sofort mit den günstigsten Verkäufern bzw. den meistbietenden Käufern gehandelt, immer zum Preis ihres Angebots. Was übrig bleibt, wird auf Wunsch zu deinem eigenen Angebot. „Übernehmen“ in der Angebotsliste füllt das Formular mit Preis und Menge einer Zeile.',
         `Wer ein wartendes Angebot annimmt, zahlt ${v.marketFee} Gebühr auf den Credit-Betrag; wer Angebote einstellt, zahlt nichts. Die Ware eines Angebots wird sofort reserviert: Titanium beim Verkauf, Credits beim Kauf. Beim Zurückziehen oder Ablaufen bekommst du den Rest zurück.`,
         `Preise sind nur bis ${v.marketBand} um den Durchschnittspreis erlaubt. Er ist der Durchschnitt aller Handel der letzten ${v.marketReference} Ticks, gewichtet nach Menge; vor dem ersten Handel gilt ${v.marketBase} Credits je Titanium.`,

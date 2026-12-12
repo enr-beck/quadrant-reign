@@ -382,7 +382,7 @@ function SpyPanel({ game, targetId, onClose }: { game: GameApi; targetId: Empire
       {intel && (
         <div className="intel">
           <h3>{t.reconReport(fmt(intel.tick))}</h3>
-          <p>{t.reconSummary(fmt(intel.intel.quadrants), fmt(intel.intel.resources.credits), fmt(intel.intel.resources.titanium))}</p>
+          <p>{t.reconSummary(fmt(intel.intel.quadrants), fmt(intel.intel.resources.credits), fmt(intel.intel.resources.titanium), intel.intel.resources.nexium === undefined ? undefined : fmt(intel.intel.resources.nexium))}</p>
           <p>
             {t.shipsLabel} {intel.intel.ships ? shipList(i18n, intel.intel.ships) : <span className="dim">{m.reports.notRevealed}</span>}
           </p>

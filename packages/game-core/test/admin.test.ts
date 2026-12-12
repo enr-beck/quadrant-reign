@@ -26,7 +26,7 @@ describe('Admin: Imperium ändern', () => {
     );
     const e = next.empires[P]!;
     expect(e.quadrants).toBe(before.quadrants + 1000);
-    expect(e.resources).toEqual({ credits: 5, titanium: before.resources.titanium });
+    expect(e.resources).toEqual({ credits: 5, titanium: before.resources.titanium, nexium: 0 });
     expect(e.buildings).toEqual({ ...before.buildings, dock: 3 });
     expect(e.ships[ship]).toBe(7);
     expect(e.research).toBe(before.research);
@@ -65,7 +65,7 @@ describe('Admin: Imperium ändern', () => {
       expect(reasonOf(state, set({ buildings: { dock: bad } })), String(bad)).toBe('INVALID_VALUE');
     }
     expect(reasonOf(state, set({ quadrants: 0 }))).toBe('INVALID_VALUE');
-    expect(reasonOf(state, set({ credits: 0, titanium: ADMIN_MAX_VALUE }))).toBeUndefined();
+    expect(reasonOf(state, set({ credits: 0, titanium: ADMIN_MAX_VALUE, nexium: 0 }))).toBeUndefined();
   });
 
   it('nur bekannte Einrichtungen und Schiffe der eigenen Rasse', () => {
@@ -108,7 +108,7 @@ describe('Admin: Zuschläge (deltas)', () => {
     const next = applyAdminAction(state, add({ quadrants: 1000, credits: -500, buildings: { dock: 2 }, ships: { [ship]: 3 } }, { titanium: 7 }));
     const n = next.empires[P]!;
     expect(n.quadrants).toBe(e.quadrants + 1000);
-    expect(n.resources).toEqual({ credits: e.resources.credits - 500, titanium: 7 });
+    expect(n.resources).toEqual({ credits: e.resources.credits - 500, titanium: 7, nexium: 0 });
     expect(n.buildings.dock).toBe(e.buildings.dock + 2);
     expect(n.ships[ship]).toBe(3);
     // Ereignis mit aufgelösten absoluten Werten

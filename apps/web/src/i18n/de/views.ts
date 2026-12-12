@@ -102,11 +102,21 @@ export const quadrants = {
     scoutStation: (pct: string) => `Angriff/Verteidigung: aktuell ${pct}`,
     constructionHall: (pct: string) => `Schiffskosten: aktuell ${pct}`,
     naniteFactory: (pct: string, ticks: N) => `Einrichtungen: aktuell ${pct} Kosten, −${ticks} Ticks Bauzeit`,
-    resourceBunker: (cr: N, ti: N) => `Geschützt: aktuell ${cr} Cr und ${ti} Ti`,
+    resourceBunker: (cr: N, ti: N, nx: N) => `Geschützt: aktuell ${cr} Cr, ${ti} Ti und ${nx} Nx`,
     undergroundHangar: (n: N) => `Bei Verteidigung: aktuell ${n} Schiffe weniger Verluste`,
     intelligenceCenter: (pct: string) => `Spionageangriff/-abwehr: aktuell ${pct}`,
+    refinery: (ti: N, cr: N, nx: N) => `−${ti} Ti und −${cr} Cr → +${nx} Nexium/Tick (vor Boni)`,
   } satisfies Record<BuildingId, (...v: string[]) => string>,
   note: 'Pro Quadrant ist eine Einrichtung möglich. Kosten werden beim Auftrag sofort abgezogen; Abriss erstattet nichts.',
+  refineries: {
+    title: 'Raffinerien',
+    running: (ti: N, cr: N, nx: N) => `Nächster Tick: −${ti} Ti und −${cr} Cr → +${nx} Nexium`,
+    partial: (pct: string) => `Titanium oder Credits reichen nur für ${pct} der Umwandlung.`,
+    paused: 'Pausiert: Titanium und Credits bleiben im Vorrat, es entsteht kein Nexium.',
+    pause: 'Raffinerien pausieren',
+    resume: 'Raffinerien fortsetzen',
+    note: 'Die Raffinerien wandeln jeden Tick nach der Produktion um. Fehlt ein Einsatz, arbeiten sie anteilig.',
+  },
   annexTitle: 'Quadranten annektieren',
   annexCount: 'Anzahl Quadranten',
   cost: 'Kosten:',
@@ -168,23 +178,25 @@ export const shipyard = {
 };
 
 export const market = {
-  reference: 'Durchschnittspreis je Titanium:',
+  /** Phase 89: je Ware ein Markt */
+  goodLabel: 'Ware',
+  reference: (good: string) => `Durchschnittspreis je ${good}:`,
   infoLabel: 'Für wen gilt der Markt?',
   info: 'Der Markt gehört zur ganzen Partie: Online handeln alle Spieler und KI-Imperien derselben Partie miteinander, im Einzelspiel du und deine KI-Gegner. Den Preis bestimmen die Angebote und Handel der Imperien, nicht das System. Für den Notfall kauft und verkauft das System selbst zu schlechten Kursen; das zählt nicht zum Preis.',
   band: (min: N, max: N) => `Erlaubte Preise: ${min} bis ${max} Credits`,
   trade: 'Handeln',
   sideLabel: 'Handelsart',
   side: { buy: 'Kaufen', sell: 'Verkaufen' } satisfies Record<TradeSide, string>,
-  amount: 'Menge Titanium',
-  limit: { buy: 'Höchstpreis je Titanium', sell: 'Mindestpreis je Titanium' } satisfies Record<TradeSide, string>,
+  amount: (good: string) => `Menge ${good}`,
+  limit: { buy: (good: string) => `Höchstpreis je ${good}`, sell: (good: string) => `Mindestpreis je ${good}` } satisfies Record<TradeSide, (good: string) => string>,
   keepRest: 'Rest als Angebot einstellen',
   submit: { buy: 'Kaufen', sell: 'Verkaufen' } satisfies Record<TradeSide, string>,
   preview: {
     none: 'Kein passendes Angebot zum sofortigen Handel',
-    buy: (titanium: N, credits: N, fee: N) => `Sofort: ${titanium} Titanium für ${credits} Cr zzgl. ${fee} Cr Gebühr`,
-    sell: (titanium: N, credits: N, fee: N) => `Sofort: ${titanium} Titanium für ${credits} Cr abzgl. ${fee} Cr Gebühr`,
-    rest: (titanium: N, price: N, reserved: string) => `Als Angebot: ${titanium} Titanium zu ${price} (reserviert ${reserved})`,
-    dropped: (titanium: N) => `Ohne Angebot: ${titanium} Titanium werden nicht gehandelt`,
+    buy: (amount: N, good: string, credits: N, fee: N) => `Sofort: ${amount} ${good} für ${credits} Cr zzgl. ${fee} Cr Gebühr`,
+    sell: (amount: N, good: string, credits: N, fee: N) => `Sofort: ${amount} ${good} für ${credits} Cr abzgl. ${fee} Cr Gebühr`,
+    rest: (amount: N, good: string, price: N, reserved: string) => `Als Angebot: ${amount} ${good} zu ${price} (reserviert ${reserved})`,
+    dropped: (amount: N, good: string) => `Ohne Angebot: ${amount} ${good} werden nicht gehandelt`,
   },
   book: { sell: 'Verkaufsangebote', buy: 'Kaufgesuche' } satisfies Record<TradeSide, string>,
   bookEmpty: { sell: 'Zurzeit keine Verkaufsangebote.', buy: 'Zurzeit keine Kaufgesuche.' } satisfies Record<TradeSide, string>,
@@ -206,8 +218,11 @@ export const market = {
   cancelLabel: (side: TradeSide, price: N) => `${side === 'buy' ? 'Kaufgesuch' : 'Verkaufsangebot'} zu ${price} zurückziehen`,
   system: {
     title: 'Sofort mit dem System handeln',
-    intro: (buy: N, sell: N) => `Für den Notfall: Das System kauft dir Titanium zu ${buy} ab und verkauft es zu ${sell} Credits – jederzeit, aber zum schlechtesten Preis des erlaubten Bereichs. Angebote anderer Imperien sind fast immer günstiger.`,
-    preview: { buy: (titanium: N, credits: N) => `${titanium} Titanium für ${credits} Cr kaufen`, sell: (titanium: N, credits: N) => `${titanium} Titanium für ${credits} Cr verkaufen` } satisfies Record<TradeSide, (titanium: N, credits: N) => string>,
+    intro: (buy: N, sell: N, good: string) => `Für den Notfall: Das System kauft dir ${good} zu ${buy} ab und verkauft es zu ${sell} Credits – jederzeit, aber zum schlechtesten Preis des erlaubten Bereichs. Angebote anderer Imperien sind fast immer günstiger.`,
+    preview: {
+      buy: (amount: N, good: string, credits: N) => `${amount} ${good} für ${credits} Cr kaufen`,
+      sell: (amount: N, good: string, credits: N) => `${amount} ${good} für ${credits} Cr verkaufen`,
+    } satisfies Record<TradeSide, (amount: N, good: string, credits: N) => string>,
     submit: { buy: 'Vom System kaufen', sell: 'An das System verkaufen' } satisfies Record<TradeSide, string>,
     note: 'Zählt nicht zum Durchschnittspreis und nicht zum Kursverlauf.',
   },
@@ -218,8 +233,8 @@ export const market = {
     base: 'Durchschnittspreis',
     priceHeader: 'Preis',
   },
-  note: (fee: N, maxOrders: N, minOrder: N, lifetime: N) =>
-    `Wer ein wartendes Angebot annimmt, zahlt ${fee} Gebühr. Angebote reservieren die Ware sofort; höchstens ${maxOrders} gleichzeitig, je mindestens ${minOrder} Titanium, Laufzeit ${lifetime} Ticks.`,
+  note: (fee: N, maxOrders: N, minOrder: N, good: string, lifetime: N) =>
+    `Wer ein wartendes Angebot annimmt, zahlt ${fee} Gebühr. Angebote reservieren die Ware sofort; höchstens ${maxOrders} gleichzeitig je Ware, je mindestens ${minOrder} ${good}, Laufzeit ${lifetime} Ticks.`,
 };
 
 export const researchView = {
@@ -338,7 +353,7 @@ export const galaxy = {
   spyInfo: (ticks: N, successLoss: string, failLoss: string) =>
     `Die Spione fliegen ${ticks} Ticks zum Ziel. Gelingt die Mission, gehen etwa ${successLoss} von ihnen verloren, misslingt sie, etwa ${failLoss} – manche Rassen verlieren mehr oder weniger. Die Überlebenden fliegen ${ticks} Ticks zurück und stehen dann wieder für Missionen und deine Spionageabwehr bereit. Der Bericht nennt Verluste und Rückkehr.`,
   reconReport: (tick: N) => `Aufklärungsbericht (Tick ${tick})`,
-  reconSummary: (q: N, cr: N, ti: N) => `${q} Quadranten · ${cr} Credits · ${ti} Titanium`,
+  reconSummary: (q: N, cr: N, ti: N, nx?: N) => `${q} Quadranten · ${cr} Credits · ${ti} Titanium${nx === undefined ? '' : ` · ${nx} Nexium`}`,
   shipsLabel: 'Schiffe:',
   expectedLevel: (level: string) => `erwartete Berichtsstufe: ${level}`,
   defenseAtLeast: (n: N) => `mindestens ≈ ${n}`,

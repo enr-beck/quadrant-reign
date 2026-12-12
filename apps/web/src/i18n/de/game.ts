@@ -9,8 +9,10 @@ export const common = {
   adminTagTitle: 'Dieses Imperium gehört zur Spielleitung (Admin).',
   credits: 'Credits',
   titanium: 'Titanium',
+  nexium: 'Nexium',
   creditsShort: 'Cr',
   titaniumShort: 'Ti',
+  nexiumShort: 'Nx',
   /** Kürzel für abgekürzte große Zahlen: Tausend, Million, Milliarde, Billion, Billiarde */
   numberSuffixes: ['k', 'M', 'B', 'T', 'Q'],
   /** Hinweis an abgekürzten Zahlen */
@@ -28,6 +30,7 @@ export const common = {
   ticksShort: (n: N) => `${n} T`,
   ticksLeft: (n: N) => `noch ${n} Tick(s)`,
   perTick: (n: N) => `+${n} / Tick`,
+  perTickLoss: (n: N) => `−${n} / Tick`,
   tick: (n: N) => `Tick ${n}`,
   countOf: (n: N, what: string) => `${n}× ${what}`,
   shipKinds: { combat: 'Kampfschiffe', spy: 'Spionageschiffe' } satisfies Record<ShipKind, string>,
@@ -59,6 +62,7 @@ export const buildings = {
   resourceBunker: 'Ressourcenbunker',
   undergroundHangar: 'Untergrundhangar',
   intelligenceCenter: 'Geheimdienstzentrale',
+  refinery: 'Raffinerie',
 } satisfies Record<BuildingId, string>;
 
 export const ships = {
@@ -145,6 +149,7 @@ export const research = {
   salvageTeams: { name: 'Bergungsteams', effect: (v: N) => `+${v} des Titaniums eigener zerstörter Kampfschiffe zurück pro Stufe` },
   carrierDocks: { name: 'Orbitale Trägerdocks', effect: (v: N) => `+${v} gesamte Schiffskapazität pro Stufe` },
   invasionDoctrine: { name: 'Invasionsdoktrin', effect: (v: N) => `+${v} der Quadranten des Ziels bei Eroberung pro Stufe` },
+  nexiumSynthesis: { name: 'Nexium-Synthese', effect: (v: N) => `Schaltet die Raffinerie frei; +${v} Nexium-Ertrag pro Stufe` },
 } satisfies Record<ResearchId, { name: string; effect: (v: N) => string }>;
 
 export const raceGuide = {
@@ -163,10 +168,8 @@ export const raceGuide = {
   drawback: (text: string) => `${text} (Nachteil)`,
   planned: 'Geplant',
   plannedItem: (text: string) => `${text} (geplant)`,
-  /** Boni der Vorlage, für die es noch keine Mechanik gibt (Phase 32, Brainstorming im Backlog J) */
-  plannedBonuses: {
-    lumen: ['−10 % Kosten für Ausbaustufen von Einrichtungen', '−10 % Anforderungen für Beförderungen des Flottenkommandanten'],
-  } satisfies Partial<Record<RaceId, readonly string[]>>,
+  /** Boni der Vorlage, für die es noch keine Mechanik gibt (Phase 32); seit Phase 89 keine mehr (Lumen bekommt Nexium) */
+  plannedBonuses: {} satisfies Partial<Record<RaceId, readonly string[]>>,
 };
 
 export const modifiers = {
@@ -180,6 +183,7 @@ export const modifiers = {
   spyLosses: 'Spionageverluste',
   extraSpyActionsPerTick: 'Spionageaktion/Tick',
   titaniumProduction: 'Titanium-Produktion',
+  nexiumProduction: 'Nexium-Ertrag der Raffinerien',
   buildingCost: 'Einrichtungskosten',
   researchCost: 'Forschungskosten',
   researchDuration: 'Forschungsdauer',
@@ -205,6 +209,10 @@ export const reasons = {
   WRONG_RACE: 'Schiffstyp gehört zu einer anderen Rasse',
   INSUFFICIENT_CREDITS: 'Nicht genug Credits',
   INSUFFICIENT_TITANIUM: 'Nicht genug Titanium',
+  INSUFFICIENT_NEXIUM: 'Nicht genug Nexium',
+  BUILDING_LOCKED: 'Diese Einrichtung braucht zuerst eine Forschung',
+  UNKNOWN_TRADE_GOOD: 'Unbekannte Ware',
+  INVALID_FLAG: 'Ungültiger Schalter',
   NO_FREE_QUADRANTS: 'Nicht genug freie Quadranten',
   NOT_ENOUGH_BUILDINGS: 'Nicht genug Einrichtungen vorhanden',
   INSUFFICIENT_CAPACITY: 'Schiffskapazität reicht nicht',
@@ -281,16 +289,16 @@ export const events = {
   bred: (n: N, what: string) => `Schiffsbrut: ${n}× ${what} entstanden`,
   researchCompleted: (research: string, level: N) => `${research} erreicht Stufe ${level}`,
   researchAbandoned: (research: string, level: N) => `${research} (Stufe ${level}) aufgegeben`,
-  marketBought: (titanium: N, credits: N, fee: N) => `${titanium} Titanium für ${credits} Credits gekauft (zzgl. ${fee} Gebühr)`,
-  marketSold: (titanium: N, credits: N, fee: N) => `${titanium} Titanium für ${credits} Credits verkauft (abzgl. ${fee} Gebühr)`,
-  marketPlaced: (side: TradeSide, titanium: N, price: N) =>
-    `${side === 'buy' ? 'Kaufgesuch' : 'Verkaufsangebot'} über ${titanium} Titanium zu ${price} eingestellt`,
-  systemTrade: (side: TradeSide, titanium: N, credits: N, price: N) =>
-    `${titanium} Titanium ${side === 'buy' ? 'vom System gekauft' : 'an das System verkauft'} für ${credits} Credits (${price} je Titanium)`,
-  marketFill: (side: TradeSide, titanium: N, price: N, credits: N, remaining: N | null) =>
-    `${side === 'buy' ? 'Kaufgesuch' : 'Verkaufsangebot'} zu ${price}: ${titanium} Titanium ${side === 'buy' ? 'gekauft' : 'verkauft'} für ${credits} Credits${remaining === null ? ', vollständig erfüllt' : `, noch ${remaining} offen`}`,
-  marketEnded: (ended: 'expired' | 'cancelled', side: TradeSide, titanium: N, price: N, refund: string) =>
-    `${side === 'buy' ? 'Kaufgesuch' : 'Verkaufsangebot'} über ${titanium} Titanium zu ${price} ${ended === 'expired' ? 'abgelaufen' : 'zurückgezogen'} – ${refund} zurück`,
+  marketBought: (amount: N, good: string, credits: N, fee: N) => `${amount} ${good} für ${credits} Credits gekauft (zzgl. ${fee} Gebühr)`,
+  marketSold: (amount: N, good: string, credits: N, fee: N) => `${amount} ${good} für ${credits} Credits verkauft (abzgl. ${fee} Gebühr)`,
+  marketPlaced: (side: TradeSide, amount: N, good: string, price: N) =>
+    `${side === 'buy' ? 'Kaufgesuch' : 'Verkaufsangebot'} über ${amount} ${good} zu ${price} eingestellt`,
+  systemTrade: (side: TradeSide, amount: N, good: string, credits: N, price: N) =>
+    `${amount} ${good} ${side === 'buy' ? 'vom System gekauft' : 'an das System verkauft'} für ${credits} Credits (${price} je ${good})`,
+  marketFill: (side: TradeSide, amount: N, good: string, price: N, credits: N, remaining: N | null) =>
+    `${side === 'buy' ? 'Kaufgesuch' : 'Verkaufsangebot'} zu ${price}: ${amount} ${good} ${side === 'buy' ? 'gekauft' : 'verkauft'} für ${credits} Credits${remaining === null ? ', vollständig erfüllt' : `, noch ${remaining} offen`}`,
+  marketEnded: (ended: 'expired' | 'cancelled', side: TradeSide, amount: N, good: string, price: N, refund: string) =>
+    `${side === 'buy' ? 'Kaufgesuch' : 'Verkaufsangebot'} über ${amount} ${good} zu ${price} ${ended === 'expired' ? 'abgelaufen' : 'zurückgezogen'} – ${refund} zurück`,
   fleetLaunched: (id: N, target: string, tick: N) => `Flotte #${id} gegen ${target} gestartet – Ankunft Tick ${tick}`,
   fleetReturned: (id: N, ships: string) => `Flotte #${id} zurückgekehrt: ${ships}`,
   spiesLaunched: (id: N, mission: string, target: string, tick: N) => `Spione #${id} zur ${mission} bei ${target} gestartet – Ankunft Tick ${tick}`,

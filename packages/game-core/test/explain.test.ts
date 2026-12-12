@@ -39,7 +39,7 @@ describe('Aufschlüsselung der Schiffswerte (Phase 57)', () => {
     expect(b.attack.base).toBe(SHIPS[id].attack);
     expect(b.attack.research).toBeCloseTo(RESEARCH.weaponTech.effectPerLevel * 3, 9);
     expect(b.attack.buildings).toBeGreaterThan(0);
-    expect(b.cost.base).toEqual({ credits: SHIPS[id].costCredits, titanium: SHIPS[id].costTitanium });
+    expect(b.cost.base).toEqual({ credits: SHIPS[id].costCredits, titanium: SHIPS[id].costTitanium, nexium: 0 });
     expect(b.cost.buildings).toBeGreaterThan(0);
     expect(b.buildTicks.research).toBe(-RESEARCH.modularShipyards.effectPerLevel * 2);
     // Spionagewerte haben keinen Gebäudebonus

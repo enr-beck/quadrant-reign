@@ -61,6 +61,16 @@ export const help: Messages['help'] = {
         'Demolishing frees the quadrant but refunds nothing.',
       ],
     },
+    nexium: {
+      title: 'Nexium',
+      body: (v: HelpValues) => [
+        `Nexium is a rare resource that no mine extracts. The research Nexium Synthesis (from Deep Drilling level ${v.nexiumRequiresLevel}) unlocks the refinery; it costs ${v.refineryCost} credits and, like every facility, occupies a quadrant.`,
+        `Each refinery converts ${v.refineryTitanium} titanium and ${v.refineryCredits} credits into ${v.refineryNexium} Nexium per tick, after production. Each level of Nexium Synthesis adds ${v.nexiumSynthesisPerLevel} yield, and races gain different amounts. If titanium or credits run short, refineries work partially; you can pause them under "Quadrants".`,
+        `Nexium is needed for tier 3 research: from level ${v.researchNexiumFrom} each level also costs Nexium, starting at ${v.researchNexiumPerLevel} and rising by that much per level.`,
+        `Each resource bunker protects ${v.bunkerNexium} Nexium. Theft takes at most ${v.theftNexium} Nexium per spy. Extended recon shows the target's Nexium stock.`,
+        `Nexium has its own market with a starting price of ${v.nexiumMarketBase} credits; offers cover at least ${v.nexiumMinOrder} Nexium.`,
+      ],
+    },
     ships: {
       title: 'Ships & shipyard',
       body: (v: HelpValues) => [
@@ -146,7 +156,7 @@ export const help: Messages['help'] = {
     market: {
       title: 'Market',
       body: (v: HelpValues) => [
-        'At the market, empires trade titanium for credits with each other, including the AI. To buy or sell, you place an offer at your own price or accept a waiting offer.',
+        'At the market, empires trade titanium for credits with each other, including the AI. To buy or sell, you place an offer at your own price or accept a waiting offer. Nexium has its own market with the same rules; choose the good at the top.',
         'In the form you choose buy or sell, the amount and your maximum or minimum price. You trade at once with the cheapest sellers or the highest bidders, always at the price of their offer. Whatever is left can become your own offer. "Take" in the offer list fills the form with the price and amount of a row.',
         `Whoever accepts a waiting offer pays a ${v.marketFee} fee on the credit amount; placing offers is free. The goods of an offer are reserved right away: titanium when selling, credits when buying. When you withdraw an offer or it expires, you get the rest back.`,
         `Prices are only allowed within ${v.marketBand} of the average price. It is the average of all trades in the last ${v.marketReference} ticks, weighted by amount; before the first trade it is ${v.marketBase} credits per titanium.`,

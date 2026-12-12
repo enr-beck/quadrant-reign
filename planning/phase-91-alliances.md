@@ -1,6 +1,6 @@
 # Phase 91: Allianzen
 
-> Übersicht: [plan.md](plan.md) · Stand: ✅ umgesetzt 2026-12-12, PR offen (Version 0.86.0 vorläufig) (User, 2026-12-12, Backlog A „Allianzen“)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ umgesetzt 2026-12-12, PR offen (Version 0.85.0, zusammen mit Nexium) (User, 2026-12-12, Backlog A „Allianzen“)
 
 ## Ausgangslage
 Spieler können sich nur über Chat-Räume absprechen; nichts im Spiel bildet Bündnisse ab. Der Backlog-Eintrag „Allianzen“ sieht vor: gründen, einladen, verlassen, Rollen; Mitglieder sind gegenseitig nicht angreifbar; dazu Racherecht für Verbündete des Opfers, Allianz-Kanäle im Chat und Moderation. Seit Phase 87 (Handler-Dateien, Verteiltabelle, `SqliteStore`) ist der Server-Teil deutlich einfacher.
@@ -16,7 +16,7 @@ Spieler können sich nur über Chat-Räume absprechen; nichts im Spiel bildet B�
 - **Später:** Racherecht für Verbündete, weitere Rollen/Rechte, Moderationsansicht, KI-Allianzen, Allianz-Rangliste.
 
 ## Abstimmung mit parallelen Phasen
-- Phase 89 (Nexium, geplant 0.85.0, Protokoll 41) und Phase 90 (Seasons-Ende, Branch mit 0.85.0, Protokoll 41) laufen parallel. Phase 91 nimmt deshalb **vorläufig 0.86.0 und Protokoll 42**; je nach Merge-Reihenfolge beim Mergen anpassen (package.json-Dateien, package-lock, CHANGELOG, `news.ts`, `news.entries`, `PROTOCOL_VERSION`). Keine Spielstand-Migration nötig.
+- Phase 89 (Nexium) ist mit 0.85.0 und Protokoll 41 auf master, aber noch nicht getaggt. Nach der Regel „neue Version nur, wenn die aktuelle veröffentlicht ist“ geht Phase 91 mit in **0.85.0** (eigener Abschnitt im CHANGELOG, Punkte im Neuigkeiten-Eintrag) und teilt **Protokoll 41**. Keine Spielstand-Migration nötig (`STATE_VERSION` 24 von Nexium).
 
 ## Arbeitspakete
 - [x] Umfang mit dem User klären
@@ -24,13 +24,13 @@ Spieler können sich nur über Chat-Räume absprechen; nichts im Spiel bildet B�
 - [x] KI: keine Änderung nötig
 - [x] Server/Protokoll: Spielersicht mit Allianzen, Allianz-Kanal; Server-Tests (chat, server)
 - [x] Web: Ansicht „Allianz“, Kürzel in Rangliste/Galaxie, Texte `i18n/de`/`en`, Playwright Desktop (`online.spec.ts`) und Smartphone (`mobile.spec.ts`)
-- [x] Version 0.86.0 (vorläufig), CHANGELOG, Neuigkeiten
+- [x] Version 0.85.0 (mit Nexium), CHANGELOG, Neuigkeiten
 
 ## Statuslog
 - 2026-12-12: Phase angelegt, Branch `feature/claude-phase-91-alliances` von master (nach 0.84.1). Phase 90 ist für den Seasons-Thread reserviert.
 - 2026-12-12: Umgesetzt. Typecheck grün, Unit-Tests 1.347 grün (game-core 18 neu, Server Chat/Server-Test, Web Chat/Text). Browser-Tests: `online.spec.ts` „Allianz …“ (chromium) und `mobile.spec.ts` „Allianz passt …“ sowie Menü-Tests (mobile 412/360) grün; Web-Build grün.
 
 ## Offene Punkte
-- Versions- und Protokollnummer nach der Merge-Reihenfolge mit Phase 89/90 anpassen.
+- Phase 90 (Seasons-Ende) nutzt ebenfalls 0.85.0/Protokoll 41; wird sie nach Phase 91 gemergt, gehört auch sie in die offene Version.
 - `iphone` (WebKit) läuft nur auf GitHub; lokal geprüft: chromium und mobile (412/360), Screenshots angesehen.
 - Später (Backlog „Allianzen ausbauen“): Racherecht für Verbündete, weitere Rollen, Moderationsansicht, Allianz-Rangliste.

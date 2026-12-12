@@ -26,11 +26,11 @@ import { AdminHostility, AdminHostilityForEmpire, HOSTILITY_SUB, parseHostilityS
 import { AdminSeasons, parseSeasonsSub, SEASONS_SUB } from './AdminSeasons';
 import type { Navigate } from '../tabs';
 
-type Field = 'credits' | 'titanium' | 'quadrants' | `building:${BuildingId}` | `ship:${ShipTypeId}`;
+type Field = 'credits' | 'titanium' | 'nexium' | 'quadrants' | `building:${BuildingId}` | `ship:${ShipTypeId}`;
 
 /** Aktueller Wert eines Felds im Imperium. */
 function currentValue(e: AdminEmpire, field: Field): number {
-  if (field === 'credits' || field === 'titanium') return e.resources[field];
+  if (field === 'credits' || field === 'titanium' || field === 'nexium') return e.resources[field];
   if (field === 'quadrants') return e.quadrants;
   const [kind, id] = field.split(':') as ['building' | 'ship', string];
   return kind === 'building' ? (e.buildings[id as BuildingId] ?? 0) : (e.ships[id as ShipTypeId] ?? 0);
@@ -52,7 +52,7 @@ export interface AdminDraftChanges {
 }
 
 function put(target: AdminEmpireChanges, field: Field, value: number): void {
-  if (field === 'credits' || field === 'titanium' || field === 'quadrants') target[field] = value;
+  if (field === 'credits' || field === 'titanium' || field === 'nexium' || field === 'quadrants') target[field] = value;
   else {
     const [kind, id] = field.split(':') as ['building' | 'ship', string];
     if (kind === 'building') target.buildings = { ...target.buildings, [id]: value };
@@ -529,6 +529,7 @@ function AdminEmpire({ admin, empire: e, part, navigate }: { admin: AdminApi; em
               <div className="admin-fields">
                 {input('credits', m.common.credits)}
                 {input('titanium', m.common.titanium)}
+                {input('nexium', m.common.nexium)}
                 {input('quadrants', t.quadrants)}
               </div>
             </fieldset>

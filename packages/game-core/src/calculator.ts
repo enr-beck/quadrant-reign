@@ -222,6 +222,8 @@ export function formatIntel(intel: IntelSnapshot): string {
     `q=${intel.quadrants}`,
     `cr=${intel.resources.credits}`,
     `ti=${intel.resources.titanium}`,
+    // Nexium (Phase 89) nur, wenn aufgeklärt (ab Stufe „erweitert“)
+    ...(intel.resources.nexium !== undefined ? [`nx=${intel.resources.nexium}`] : []),
     `b=${pairs(BUILDING_IDS, intel.buildings)}`,
     // Nicht aufgeklärte Teile (Phase 63) fehlen im Code
     ...(intel.ships ? [`s=${pairs(SHIP_TYPE_IDS, intel.ships)}`] : []),
@@ -279,7 +281,9 @@ export function parseIntel(text: string): ParseIntelResult {
   const quadrants = parseCount(fields.get('q') ?? '');
   const credits = parseCount(fields.get('cr') ?? '0');
   const titanium = parseCount(fields.get('ti') ?? '0');
-  if (quadrants === null || credits === null || titanium === null) return { ok: false, reason: 'INVALID' };
+  const nxText = fields.get('nx');
+  const nexium = nxText === undefined ? undefined : parseCount(nxText);
+  if (quadrants === null || credits === null || titanium === null || nexium === null) return { ok: false, reason: 'INVALID' };
 
   const unknown: string[] = [];
   const b = parsePairs<BuildingId>(fields.get('b') ?? '', BUILDING_IDS, unknown);
@@ -290,7 +294,7 @@ export function parseIntel(text: string): ParseIntelResult {
   if (!b || s === null || r === null) return { ok: false, reason: 'INVALID' };
 
   const buildings = Object.fromEntries(BUILDING_IDS.map((id) => [id, b[id] ?? 0])) as Record<BuildingId, number>;
-  const intel: IntelSnapshot = { race: race as RaceId, quadrants, resources: { credits, titanium }, buildings };
+  const intel: IntelSnapshot = { race: race as RaceId, quadrants, resources: { credits, titanium, ...(nexium !== undefined ? { nexium } : {}) }, buildings };
   if (s) {
     const ships: ShipCounts = {};
     for (const id of SHIP_TYPE_IDS) if ((s[id] ?? 0) > 0) ships[id] = s[id]!;

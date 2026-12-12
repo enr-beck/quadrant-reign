@@ -4,7 +4,7 @@
 import { combatBreakdownFor, combatReportFor } from './combat';
 import { getEmpireEvents } from './events';
 import { allianceIdsByMember, alliancesForView, getAlliances } from './alliances';
-import { getMarketView } from './market';
+import { getMarketViews } from './market';
 import { toPublicEmpire } from './protection';
 import { getSortedEmpireIds } from './state';
 import type { EmpireId, GameEvent, GameState, PlayerView, PublicEmpire } from './types';
@@ -36,7 +36,7 @@ export function getPlayerView(state: GameState, playerId: EmpireId): PlayerView 
     self,
     empires,
     events: getEmpireEvents(state, playerId).map(toViewEvent),
-    market: getMarketView(state.market, playerId),
+    markets: getMarketViews(state.markets, playerId),
     alliances: alliancesForView(alliances, playerId),
   };
 }

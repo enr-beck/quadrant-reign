@@ -103,11 +103,21 @@ export const quadrants: Messages['quadrants'] = {
     scoutStation: (pct: string) => `Attack/defense: currently ${pct}`,
     constructionHall: (pct: string) => `Ship cost: currently ${pct}`,
     naniteFactory: (pct: string, ticks: N) => `Facilities: currently ${pct} cost, −${ticks} ticks build time`,
-    resourceBunker: (cr: N, ti: N) => `Protected: currently ${cr} Cr and ${ti} Ti`,
+    resourceBunker: (cr: N, ti: N, nx: N) => `Protected: currently ${cr} Cr, ${ti} Ti and ${nx} Nx`,
     undergroundHangar: (n: N) => `When defending: currently ${n} fewer ships lost`,
     intelligenceCenter: (pct: string) => `Spy attack/defense: currently ${pct}`,
+    refinery: (ti: N, cr: N, nx: N) => `−${ti} Ti and −${cr} Cr → +${nx} nexium/tick (before bonuses)`,
   },
   note: 'Each quadrant holds one facility. Costs are paid when ordering; demolishing refunds nothing.',
+  refineries: {
+    title: 'Refineries',
+    running: (ti: N, cr: N, nx: N) => `Next tick: −${ti} Ti and −${cr} Cr → +${nx} Nexium`,
+    partial: (pct: string) => `Titanium or credits only cover ${pct} of the conversion.`,
+    paused: 'Paused: titanium and credits stay in stock, no Nexium is made.',
+    pause: 'Pause refineries',
+    resume: 'Resume refineries',
+    note: 'Refineries convert every tick after production. If an input runs short, they work partially.',
+  },
   annexTitle: 'Annex quadrants',
   annexCount: 'Number of quadrants',
   cost: 'Cost:',
@@ -169,23 +179,25 @@ export const shipyard: Messages['shipyard'] = {
 };
 
 export const market: Messages['market'] = {
-  reference: 'Average price per titanium:',
+  /** Phase 89: one market per good */
+  goodLabel: 'Good',
+  reference: (good: string) => `Average price per ${good}:`,
   infoLabel: 'Who shares the market?',
   info: 'The market belongs to the whole match: online, all players and AI empires of the same match trade with each other; in single player, you and your AI opponents. The price comes from the empires’ orders and trades, not from the system. For emergencies, the system itself buys and sells at poor prices; that does not count towards the price.',
   band: (min: N, max: N) => `Allowed prices: ${min} to ${max} credits`,
   trade: 'Trade',
   sideLabel: 'Trade type',
   side: { buy: 'Buy', sell: 'Sell' },
-  amount: 'Titanium amount',
-  limit: { buy: 'Maximum price per titanium', sell: 'Minimum price per titanium' },
+  amount: (good: string) => `${good} amount`,
+  limit: { buy: (good: string) => `Maximum price per ${good}`, sell: (good: string) => `Minimum price per ${good}` },
   keepRest: 'Place the rest as an offer',
   submit: { buy: 'Buy', sell: 'Sell' },
   preview: {
     none: 'No matching offer to trade right away',
-    buy: (titanium: N, credits: N, fee: N) => `Right away: ${titanium} titanium for ${credits} Cr plus ${fee} Cr fee`,
-    sell: (titanium: N, credits: N, fee: N) => `Right away: ${titanium} titanium for ${credits} Cr minus ${fee} Cr fee`,
-    rest: (titanium: N, price: N, reserved: string) => `As an offer: ${titanium} titanium at ${price} (reserves ${reserved})`,
-    dropped: (titanium: N) => `Without an offer: ${titanium} titanium are not traded`,
+    buy: (amount: N, good: string, credits: N, fee: N) => `Right away: ${amount} ${good} for ${credits} Cr plus ${fee} Cr fee`,
+    sell: (amount: N, good: string, credits: N, fee: N) => `Right away: ${amount} ${good} for ${credits} Cr minus ${fee} Cr fee`,
+    rest: (amount: N, good: string, price: N, reserved: string) => `As an offer: ${amount} ${good} at ${price} (reserves ${reserved})`,
+    dropped: (amount: N, good: string) => `Without an offer: ${amount} ${good} are not traded`,
   },
   book: { sell: 'Sell offers', buy: 'Buy orders' },
   bookEmpty: { sell: 'No sell offers at the moment.', buy: 'No buy orders at the moment.' },
@@ -207,8 +219,11 @@ export const market: Messages['market'] = {
   cancelLabel: (side: TradeSide, price: N) => `Withdraw ${side === 'buy' ? 'buy order' : 'sell offer'} at ${price}`,
   system: {
     title: 'Trade with the system right away',
-    intro: (buy: N, sell: N) => `For emergencies: the system buys titanium from you at ${buy} and sells it at ${sell} credits – any time, but at the worst price of the allowed range. Offers from other empires are almost always better.`,
-    preview: { buy: (titanium: N, credits: N) => `Buy ${titanium} titanium for ${credits} Cr`, sell: (titanium: N, credits: N) => `Sell ${titanium} titanium for ${credits} Cr` } satisfies Record<TradeSide, (titanium: N, credits: N) => string>,
+    intro: (buy: N, sell: N, good: string) => `For emergencies: the system buys ${good} from you at ${buy} and sells it at ${sell} credits – any time, but at the worst price of the allowed range. Offers from other empires are almost always better.`,
+    preview: {
+      buy: (amount: N, good: string, credits: N) => `Buy ${amount} ${good} for ${credits} Cr`,
+      sell: (amount: N, good: string, credits: N) => `Sell ${amount} ${good} for ${credits} Cr`,
+    } satisfies Record<TradeSide, (amount: N, good: string, credits: N) => string>,
     submit: { buy: 'Buy from the system', sell: 'Sell to the system' } satisfies Record<TradeSide, string>,
     note: 'Does not count towards the average price or the price history.',
   },
@@ -219,8 +234,8 @@ export const market: Messages['market'] = {
     base: 'Average price',
     priceHeader: 'Price',
   },
-  note: (fee: N, maxOrders: N, minOrder: N, lifetime: N) =>
-    `Whoever accepts a waiting offer pays a ${fee} fee. Offers reserve the goods right away; at most ${maxOrders} at a time, each at least ${minOrder} titanium, running for ${lifetime} ticks.`,
+  note: (fee: N, maxOrders: N, minOrder: N, good: string, lifetime: N) =>
+    `Whoever accepts a waiting offer pays a ${fee} fee. Offers reserve the goods right away; at most ${maxOrders} at a time per good, each at least ${minOrder} ${good}, running for ${lifetime} ticks.`,
 };
 
 export const researchView: Messages['researchView'] = {
@@ -339,7 +354,7 @@ export const galaxy: Messages['galaxy'] = {
   spyInfo: (ticks: N, successLoss: string, failLoss: string) =>
     `The spies take ${ticks} ticks to reach the target. If the mission succeeds, about ${successLoss} of them are lost, if it fails, about ${failLoss} – some races lose more or fewer. The survivors take ${ticks} ticks to return and are then available again for missions and your espionage defense. The report shows losses and return.`,
   reconReport: (tick: N) => `Recon report (tick ${tick})`,
-  reconSummary: (q: N, cr: N, ti: N) => `${q} quadrants · ${cr} credits · ${ti} titanium`,
+  reconSummary: (q: N, cr: N, ti: N, nx?: N) => `${q} quadrants · ${cr} credits · ${ti} titanium${nx === undefined ? '' : ` · ${nx} Nexium`}`,
   shipsLabel: 'Ships:',
   expectedLevel: (level: string) => `expected report level: ${level}`,
   defenseAtLeast: (n: N) => `at least ≈ ${n}`,

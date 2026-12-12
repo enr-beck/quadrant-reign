@@ -18,10 +18,25 @@ import {
 import { removeFromAlliances } from './alliances';
 import { emblemFromKey, isValidEmblem } from './emblem';
 import { getEmpireSamples, startEmpireHistory } from './history';
-import { initialMarket } from './market';
+import { initialMarket, initialMarkets } from './market';
 import { withUnlockedMissions } from './missions';
 import { createRng } from './rng';
-import type { Emblem, Empire, EmpireId, EmpireQueues, EmpireStats, GameState, MissionId, RaceId, ResearchId } from './types';
+import type {
+  Emblem,
+  Empire,
+  EmpireId,
+  EmpireQueues,
+  EmpireStats,
+  GameEvent,
+  GameState,
+  MarketPendingFill,
+  MarketState,
+  MissionId,
+  RaceId,
+  ResearchId,
+  Resources,
+  TradeGood,
+} from './types';
 
 export interface PlayerSetup {
   name: string;
@@ -50,7 +65,7 @@ export function createEmpire(id: EmpireId, setup: PlayerSetup): Empire {
     race: setup.race,
     isAI: setup.isAI,
     emblem: setup.emblem ?? emblemFromKey(id),
-    resources: { credits: STARTING_CREDITS, titanium: STARTING_TITANIUM },
+    resources: { credits: STARTING_CREDITS, titanium: STARTING_TITANIUM, nexium: 0 },
     quadrants: STARTING_QUADRANTS,
     buildings: { ...STARTING_BUILDINGS },
     ships: {},
@@ -71,6 +86,7 @@ export function createEmpire(id: EmpireId, setup: PlayerSetup): Empire {
     // Neue Imperien starten mit vollem Vorrat (ohne Forschung = Aktionen je Tick)
     spyActions: getSpyActionCapacity({ race: setup.race, research }),
     pioneerProgress: 0,
+    refineriesPaused: false,
     missionsDone: [],
     // Aufträge ohne Voraussetzungen (der erste Tutorial-Auftrag)
     missionsActive: MISSIONS.filter((m) => !m.requires).map((m) => m.id),
@@ -101,7 +117,7 @@ export function createInitialState(setup: GameSetup): GameState {
     events: [],
     nextEventId: 1,
     nextFleetId: 1,
-    market: initialMarket(),
+    markets: initialMarkets(),
   };
 }
 
@@ -147,6 +163,7 @@ export function addEmpire(state: GameState, setup: PlayerSetup): { state: GameSt
     resources: {
       credits: base.resources.credits + bonus.credits,
       titanium: base.resources.titanium + bonus.titanium,
+      nexium: 0,
     },
     protectedUntilTick: state.tick + NEWBIE_PROTECTION_TICKS + bonus.protectionTicks,
   };
@@ -221,6 +238,7 @@ export function migrateState(state: { version?: unknown; empires?: unknown }): G
   if (state.version === 20) return migrateState(migrateFrom20(state));
   if (state.version === 21) return migrateState(migrateFrom21(state));
   if (state.version === 22) return migrateState(migrateFrom22(state));
+  if (state.version === 23) return migrateState(migrateFrom23(state));
   return null;
 }
 
@@ -231,7 +249,8 @@ function migrateFrom11(state: object): object {
     version: 12,
     // Ereignistyp TRADE gibt es nicht mehr
     events: old.events.filter((e) => e.type !== 'TRADE'),
-    market: initialMarket(),
+    // Titanium-Markt in der Form bis Spielstand 23 (migrateFrom23 stellt um)
+    market: { ...initialMarket('titanium'), history: { titanium: [], credits: [] }, current: { titanium: 0, credits: 0 } },
   };
 }
 
@@ -306,6 +325,84 @@ function migrateFrom22(state: object): object {
     empires[id] = { ...empire, emblem };
   }
   return { ...old, version: 23, empires };
+}
+
+/** Markt bis Spielstand 23: Mengen hießen `titanium`. */
+interface MarketStateV23 extends Omit<MarketState, 'history' | 'current' | 'pendingFills'> {
+  history: { titanium: number[]; credits: number[] };
+  current: { titanium: number; credits: number };
+  pendingFills: (Omit<MarketPendingFill, 'amount'> & { titanium: number })[];
+}
+
+/** Ressourcen in Ereignissen bis Spielstand 23 (ohne Nexium) ergänzen. */
+function withNexium<T extends object | undefined>(r: T): T {
+  return r && typeof r === 'object' && !('nexium' in r) ? { ...r, nexium: 0 } : r;
+}
+
+/** Marktereignis bis Spielstand 23: Menge in `titanium`, kein Feld `good`. */
+function migrateEventFrom23(event: GameEvent): GameEvent {
+  const e = event as GameEvent & { titanium?: number; refund?: object; stolen?: object; reward?: object };
+  switch (e.type) {
+    case 'MARKET_TRADE':
+    case 'SYSTEM_TRADE':
+    case 'MARKET_FILL': {
+      const { titanium, ...rest } = e;
+      return 'good' in e ? e : ({ ...rest, good: 'titanium', amount: titanium ?? 0 } as GameEvent);
+    }
+    case 'MARKET_EXPIRED':
+    case 'MARKET_CANCELLED':
+      return { ...e, good: 'good' in e ? e.good : 'titanium', refund: withNexium(e.refund) } as GameEvent;
+    default: {
+      let next: GameEvent = e;
+      if ('stolen' in e && e.stolen) next = { ...next, stolen: withNexium(e.stolen) } as GameEvent;
+      if ('reward' in e && e.reward) next = { ...next, reward: withNexium(e.reward) } as GameEvent;
+      return next;
+    }
+  }
+}
+
+/**
+ * Phase 89: Nexium – Vorrat 0, Raffinerie und Nexium-Synthese mit 0, Raffinerien laufen; der Titanium-Markt wird zu
+ * `markets.titanium` (Mengenfelder heißen `amount`), dazu ein leerer Nexium-Markt zum Startkurs. Ressourcen in
+ * Ereignissen bekommen Nexium 0, Marktereignisse `good: 'titanium'` und `amount`.
+ */
+function migrateFrom23(state: object): object {
+  type OldEmpire = Omit<Empire, 'resources' | 'refineriesPaused' | 'aiDemand'> & {
+    resources: Omit<Resources, 'nexium'>;
+    aiDemand?: Omit<Resources, 'nexium'>;
+  };
+  const { market, ...old } = state as {
+    empires: Record<EmpireId, OldEmpire>;
+    market?: MarketStateV23;
+    markets?: Record<TradeGood, MarketState>;
+    events: GameEvent[];
+  };
+  const empires: Record<EmpireId, Empire> = {};
+  for (const [id, { aiDemand, ...empire }] of Object.entries(old.empires)) {
+    empires[id] = {
+      ...empire,
+      // Vorhandene Werte bleiben (z. B. bei Ständen, die aus neueren zurückgebaut wurden)
+      resources: { nexium: 0, ...empire.resources },
+      buildings: { ...empire.buildings, refinery: empire.buildings.refinery ?? 0 },
+      research: { ...empire.research, nexiumSynthesis: empire.research.nexiumSynthesis ?? 0 },
+      refineriesPaused: (empire as Partial<Empire>).refineriesPaused ?? false,
+      ...(aiDemand ? { aiDemand: { ...aiDemand, nexium: 0 } } : {}),
+    };
+  }
+  if (!market) return { ...old, version: 24, empires, markets: old.markets ?? initialMarkets() };
+  const titanium: MarketState = {
+    ...market,
+    history: { amount: market.history.titanium, credits: market.history.credits },
+    current: { amount: market.current.titanium, credits: market.current.credits },
+    pendingFills: market.pendingFills.map(({ titanium: amount, ...fill }) => ({ ...fill, amount })),
+  };
+  return {
+    ...old,
+    version: 24,
+    empires,
+    events: old.events.map(migrateEventFrom23),
+    markets: { titanium, nexium: initialMarket('nexium') },
+  };
 }
 
 /** Alle Zähler auf 0 – Grundlage für neue Imperien und Migrationen. */

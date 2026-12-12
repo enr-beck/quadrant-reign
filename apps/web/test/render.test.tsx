@@ -170,11 +170,11 @@ describe('Ansichten rendern ohne Fehler', () => {
 
   it('Markt: Kursgraph mit Linie, Grundkurs, Beschreibung und Tabelle', () => {
     const html = renderToStaticMarkup(<Market game={game} />);
-    const { history } = game.view.market;
-    expect(history.titanium.length).toBeGreaterThan(1);
+    const { history } = game.view.markets.titanium;
+    expect(history.amount.length).toBeGreaterThan(1);
     expect(html).toMatch(/<path class="series" d="M[^"]+"/);
     // ein Punkt je abgeschlossenem Tick plus der laufende Tick
-    expect(html.match(/<path class="series" d="([^"]+)"/)![1]!.split(' ')).toHaveLength(history.titanium.length + 1);
+    expect(html.match(/<path class="series" d="([^"]+)"/)![1]!.split(' ')).toHaveLength(history.amount.length + 1);
     expect(html).toContain('class="base"');
     expect(html).toMatch(/role="img" aria-label="Kursverlauf von Tick \d+ bis \d+: zwischen/);
     // Tabellenzeilen erst beim Aufklappen (bis zu 1.000 Werte)
@@ -204,7 +204,7 @@ describe('Ansichten rendern ohne Fehler', () => {
     const P = session.playerId;
     const done = updateEmpire(session.state, P, (e) => ({ ...e, missionsDone: MISSIONS.map((q) => q.id), missionsActive: [] }));
     const last = MISSIONS[MISSIONS.length - 1]!.id;
-    const fresh = { ...session, state: { ...done, events: [...done.events, { id: 9_999, tick: done.tick, empireId: P, type: 'MISSION_COMPLETED' as const, mission: last, reward: { credits: 1, titanium: 0 } }] } };
+    const fresh = { ...session, state: { ...done, events: [...done.events, { id: 9_999, tick: done.tick, empireId: P, type: 'MISSION_COMPLETED' as const, mission: last, reward: { credits: 1, titanium: 0, nexium: 0 } }] } };
     expect(renderToStaticMarkup(<Overview game={api(fresh)} navigate={() => {}} />)).toContain('Alle Aufträge erledigt');
     // später: der Abschluss ist aus den letzten Ereignissen verschwunden
     const later = { ...session, state: { ...done, events: done.events.filter((ev) => ev.type !== 'MISSION_COMPLETED') } };
@@ -308,8 +308,8 @@ describe('Ansichten rendern ohne Fehler', () => {
     expect(help).toContain('Rassen &amp; ihre Schiffe');
     expect(help).toContain(`Boni: −30${NBSP}% Kampfverluste, +20${NBSP}% eroberte Quadranten, −10 Ticks Flugzeit`);
     expect(help).toContain('<td class="num" data-label="Angriff">54</td>');
-    expect(help).toContain('<p class="dim planned">Geplant: −10 % Kosten für Ausbaustufen von Einrichtungen, −10 % Anforderungen für Beförderungen des Flottenkommandanten</p>');
-    expect(help.match(/class="dim planned"/g)).toHaveLength(1);
+    // Phase 89: keine geplanten Boni mehr
+    expect(help).not.toContain('class="dim planned"');
     expect(help).toContain('<td class="num" data-label="Credits">850 (1.000)</td>');
   });
 
@@ -396,7 +396,7 @@ describe('Ansichten rendern ohne Fehler', () => {
     expect(page.indexOf('>Quadranten annektieren<')).toBeLessThan(page.indexOf('>Einrichtungen<'));
     expect(page.indexOf('>Im Bau<')).toBeGreaterThan(-1);
 
-    let state = updateEmpire(s.state, P, (e) => ({ ...e, resources: { credits: 0, titanium: 0 }, activeResearch: { research: 'weaponTech', ticksLeft: 4 } }));
+    let state = updateEmpire(s.state, P, (e) => ({ ...e, resources: { credits: 0, titanium: 0, nexium: 0 }, activeResearch: { research: 'weaponTech', ticksLeft: 4 } }));
     const add = (order: PlayerAction & { type: 'QUEUE_ADD' }) => (state = applyAction(state, order));
     add({ type: 'QUEUE_ADD', empireId: P, order: { kind: 'building', building: 'dock', count: 2 } });
     add({ type: 'QUEUE_ADD', empireId: P, order: { kind: 'building', building: 'spaceport', count: 5 } });
@@ -760,7 +760,7 @@ describe('Ansichten rendern ohne Fehler', () => {
   it('Admin: Tabelle der Angriffe und Spionage und anfliegende Flotten mit Kartenbeschriftung', () => {
     const at = Date.UTC(2026, 11, 6, 9);
     const entries: HostileLogEntry[] = [
-      { id: 3, at, eventId: 9, tick: 40, actorId: 'empire-01', actorName: 'Velathen', targetId: 'empire-15', targetName: 'Pseudophobia', success: true, kind: 'theft', spiesSent: 1399, spiesLost: 35, stolen: { credits: 10519, titanium: 249136 } },
+      { id: 3, at, eventId: 9, tick: 40, actorId: 'empire-01', actorName: 'Velathen', targetId: 'empire-15', targetName: 'Pseudophobia', success: true, kind: 'theft', spiesSent: 1399, spiesLost: 35, stolen: { credits: 10519, titanium: 249136, nexium: 0 } },
       { id: 2, at, eventId: 8, tick: 39, actorId: 'empire-02', actorName: 'Basaltis', targetId: 'empire-15', targetName: 'Pseudophobia', success: false, kind: 'attack', attackerLosses: { terranPatrolFighter: 3 }, defenderLosses: {}, quadrantsConquered: 0 },
       { id: 1, at, eventId: 7, tick: 38, actorId: 'empire-03', actorName: 'Elonis', targetId: 'empire-15', targetName: 'Pseudophobia', success: true, kind: 'sabotage', spiesSent: 10, spiesLost: 0, destroyed: { terranLineCruiser: 2 } },
     ];

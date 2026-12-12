@@ -25,7 +25,7 @@ export function empireFromIntel(
   const base = createEmpire(target.id, { name: target.name, race: target.race, isAI: target.isAI });
   return {
     ...base,
-    resources: known.intel.resources,
+    resources: { nexium: 0, ...known.intel.resources },
     quadrants: known.intel.quadrants,
     buildings: { ...base.buildings, ...known.intel.buildings },
     ships: known.intel.ships ?? {},

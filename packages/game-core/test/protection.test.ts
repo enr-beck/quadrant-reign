@@ -16,7 +16,7 @@ describe('getEmpireScore', () => {
   it('gewichtet Quadranten, Gebäude und Schiffswerte', () => {
     const e = makeEmpire('terran', {
       quadrants: 50,
-      buildings: { spaceport: 10, titaniumMine: 5, dock: 0, scoutStation: 0, constructionHall: 0, naniteFactory: 0, resourceBunker: 0, undergroundHangar: 0, intelligenceCenter: 0 },
+      buildings: { spaceport: 10, titaniumMine: 5, dock: 0, scoutStation: 0, constructionHall: 0, naniteFactory: 0, resourceBunker: 0, undergroundHangar: 0, intelligenceCenter: 0, refinery: 0 },
       ships: { terranEscortFrigate: 2 }, // je 0 + 35
     });
     expect(getEmpireScore(e)).toBe(500 + 75 + 70 * 0.025);
@@ -25,7 +25,7 @@ describe('getEmpireScore', () => {
   it('teilt die Punkte nach Quadranten, Gebäuden und Schiffen auf', () => {
     const e = makeEmpire('terran', {
       quadrants: 50,
-      buildings: { spaceport: 10, titaniumMine: 5, dock: 0, scoutStation: 0, constructionHall: 0, naniteFactory: 0, resourceBunker: 0, undergroundHangar: 0, intelligenceCenter: 0 },
+      buildings: { spaceport: 10, titaniumMine: 5, dock: 0, scoutStation: 0, constructionHall: 0, naniteFactory: 0, resourceBunker: 0, undergroundHangar: 0, intelligenceCenter: 0, refinery: 0 },
       ships: { terranEscortFrigate: 2 },
     });
     expect(getEmpireScoreParts(e)).toEqual({ quadrants: 500, buildings: 75, ships: 70 * 0.025, research: 0 });

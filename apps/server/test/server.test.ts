@@ -1380,7 +1380,7 @@ describe('Admin: Seasons (Phase 70)', () => {
 
 describe('Protokoll der Angriffe und Spionage', () => {
   const spyReport = (attackerId: string, targetId: string) =>
-    ({ type: 'SPY_REPORT', report: { attackerId, targetId, mission: 'theft', success: true, spiesSent: 5, spiesLost: 0, stolen: { credits: 100, titanium: 0 } } }) as const;
+    ({ type: 'SPY_REPORT', report: { attackerId, targetId, mission: 'theft', success: true, spiesSent: 5, spiesLost: 0, stolen: { credits: 100, titanium: 0, nexium: 0 } } }) as const;
 
   it('erfasst nach jedem Tick und jeder Aktion; nur Admins fragen ab, gefiltert und seitenweise', async () => {
     const store = HostilityStore.open(':memory:');
@@ -1411,7 +1411,7 @@ describe('Protokoll der Angriffe und Spionage', () => {
 
     const filtered = admin.next('ADMIN_HOSTILE_LOG');
     admin.send({ type: 'ADMIN_HOSTILE_QUERY', requestId: 4, filter: { targetId: 'empire-05' }, limit: 1 });
-    expect((await filtered).entries).toMatchObject([{ actorName: expect.any(String), targetName: 'Test', stolen: { credits: 100, titanium: 0 } }]);
+    expect((await filtered).entries).toMatchObject([{ actorName: expect.any(String), targetName: 'Test', stolen: { credits: 100, titanium: 0, nexium: 0 } }]);
 
     const older = admin.next('ADMIN_HOSTILE_LOG');
     admin.send({ type: 'ADMIN_HOSTILE_QUERY', requestId: 5, filter: {}, limit: 1, beforeId: page.entries[1]!.id });

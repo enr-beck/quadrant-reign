@@ -161,15 +161,28 @@ export function marketSession() {
   const me = s.playerId;
   const [a, b] = Object.keys(s.state.empires).filter((id) => id !== me);
   let state = s.state;
-  for (const id of [a!, b!]) state = updateEmpire(state, id, (e) => ({ ...e, resources: { credits: 100_000, titanium: 100_000 } }));
+  for (const id of [a!, b!]) state = updateEmpire(state, id, (e) => ({ ...e, resources: { credits: 100_000, titanium: 100_000, nexium: 0 } }));
   const order = (empireId: string, side: 'buy' | 'sell', count: number, priceCents: number) =>
-    applyAction(state, { type: 'PLACE_ORDER', empireId, side, count, priceCents, keepRest: true });
+    applyAction(state, { type: 'PLACE_ORDER', empireId, good: 'titanium', side, count, priceCents, keepRest: true });
   state = order(a!, 'sell', 1_500, 420);
   state = order(b!, 'sell', 1_000, 420);
   state = order(a!, 'sell', 800, 450);
   state = order(b!, 'buy', 1_200, 380);
   state = order(a!, 'buy', 500, 360);
   state = order(me, 'sell', 1_000, 500);
+  return { ...s, state };
+}
+
+/** Phase 89: Der Spieler hat Nexium-Synthese, zwei Raffinerien und etwas Nexium auf Vorrat. */
+export function refinerySession() {
+  const s = createSession({ playerName: 'E2E-Imperium', race: 'terran', opponents: 3, seed: 7 });
+  const state = updateEmpire(s.state, s.playerId, (e) => ({
+    ...e,
+    quadrants: e.quadrants + 2,
+    resources: { ...e.resources, nexium: 50 },
+    buildings: { ...e.buildings, refinery: 2 },
+    research: { ...e.research, deepDrilling: 3, nexiumSynthesis: 1 },
+  }));
   return { ...s, state };
 }
 

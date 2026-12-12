@@ -1,7 +1,7 @@
 import { expect, test } from './test';
 import type { Locator, Page } from '@playwright/test';
 import { NEWBIE_PROTECTION_TICKS } from '@quadrant-reign/game-core';
-import { basicReconSession, broodSession, intelHistorySession, fleetAndSpiesSession, fleetArrivingSession, fleetSession, hangarSession, loadSession, lostAttackSession, marketSession, missionSession, overCapacitySession, pioneerSession, reconSession, researchSlotsSession, researchTreeSession, repelledSpySession, spyPoolSession, siegeSession, tracedSpySession } from './fixtures';
+import { basicReconSession, broodSession, intelHistorySession, fleetAndSpiesSession, fleetArrivingSession, fleetSession, hangarSession, loadSession, lostAttackSession, marketSession, missionSession, refinerySession, overCapacitySession, pioneerSession, reconSession, researchSlotsSession, researchTreeSession, repelledSpySession, spyPoolSession, siegeSession, tracedSpySession } from './fixtures';
 import { group, nav, nextTick, openMenu, openTab, resetStorage, startLocalGame, tab } from './nav';
 
 // Rein lokale Tests (eigene Seite, eigener localStorage, kein Server): parallel auf alle Worker verteilen.
@@ -79,16 +79,17 @@ test('Gebäude bauen: Auftrag, Kosten, Fertigstellung', async ({ page }) => {
   await expect(page.getByText('2× Weltraumhafen fertiggestellt')).toBeVisible();
 });
 
-test('Rassenwahl: zehn Rassen ohne Nachteile; Lumen baut günstiger und forscht schneller, Sylphen bauen schneller', async ({ page }) => {
+test('Rassenwahl: zehn Rassen, Nachteile nur bei der Nexium-Ausbeute; Lumen baut günstiger und forscht schneller, Sylphen bauen schneller', async ({ page }) => {
   await resetStorage(page);
   const races = page.locator('fieldset.races label.race');
   await expect(races).toHaveCount(10);
-  await expect(page.locator('fieldset.races li.drawback')).toHaveCount(0);
+  // Phase 89: Drakoniden und Pyrarchen gewinnen weniger Nexium – die einzigen Nachteile
+  await expect(page.locator('fieldset.races li.drawback')).toHaveCount(2);
+  await expect(races.filter({ hasText: 'Drakoniden' }).locator('li.drawback')).toHaveCount(1);
   await expect(races.filter({ hasText: 'Sylphen' })).toContainText('−10 Ticks Bauzeit Einrichtungen und Quadranten');
   await expect(races.filter({ hasText: 'Terraner' })).toContainText('+15 % Recycling zerstörter Schiffe');
-  // Boni der Vorlage ohne Mechanik: als geplant markiert
-  await expect(page.locator('fieldset.races li.planned')).toHaveCount(2);
-  await expect(races.filter({ hasText: 'Umbriten' }).locator('li.planned')).toHaveCount(0);
+  // Boni der Vorlage ohne Mechanik: seit Phase 89 keine mehr
+  await expect(page.locator('fieldset.races li.planned')).toHaveCount(0);
   await expect(races.filter({ hasText: 'Umbriten' })).toContainText(/80\s%\sgetarnte Angriffe/);
   await expect(races.filter({ hasText: 'Tech-Kollektiv' })).toContainText('Schiffsbrut: jeden Tick kostenlose Schiffe');
   await page.locator('fieldset.races').screenshot({ path: 'e2e-screenshots/38-rassenwahl.png' });
@@ -933,6 +934,43 @@ test('Markt: Angebotsliste zusammengefasst, Übernehmen und Teilkauf', async ({ 
 
   await openTab(page, 'Berichte');
   await expect(page.getByText('1.000 Titanium für 4.200 Credits gekauft (zzgl. 84 Gebühr)')).toBeVisible();
+});
+
+test('Nexium: Raffinerien umwandeln und pausieren, eigener Markt mit Systemhandel (Phase 89)', async ({ page }) => {
+  await loadSession(page, refinerySession());
+  // Zwei Raffinerien mit Nexium-Synthese 1: 2 × 6 × 1,05 = 12 Nexium aus 100 Ti und 400 Cr je Tick
+  await expect(stat(page, 'Nexium')).toHaveText('50');
+  await openTab(page, 'Quadranten');
+  const refineries = panel(page, 'Raffinerien');
+  await expect(page.getByTestId('refinery-status')).toHaveText('Nächster Tick: −100 Ti und −400 Cr → +12 Nexium');
+  await page.screenshot({ path: 'e2e-screenshots/40-raffinerien.png', fullPage: true });
+  await ticks(page, 1);
+  await expect(stat(page, 'Nexium')).toHaveText('62');
+
+  // Pausiert: nichts wird umgewandelt
+  await refineries.getByRole('button', { name: 'Raffinerien pausieren' }).click();
+  await expect(page.getByTestId('refinery-status')).toHaveText('Pausiert: Titanium und Credits bleiben im Vorrat, es entsteht kein Nexium.');
+  await ticks(page, 1);
+  await expect(stat(page, 'Nexium')).toHaveText('62');
+  await refineries.getByRole('button', { name: 'Raffinerien fortsetzen' }).click();
+  await expect(refineries.getByRole('button', { name: 'Raffinerien pausieren' })).toBeVisible();
+
+  // Eigener Markt: Startpreis 100, das System kauft zu 50 und verkauft zu 150
+  await openTab(page, 'Markt');
+  await panel(page, 'Markt').getByRole('button', { name: 'Nexium', exact: true }).click();
+  await expect(page.getByText('Durchschnittspreis je Nexium:')).toBeVisible();
+  await expect(page.getByTestId('market-price')).toHaveText('100,00 Cr');
+  await expect(panel(page, 'Handeln').getByLabel('Höchstpreis je Nexium')).toHaveValue('100,00');
+  const system = panel(page, 'Sofort mit dem System handeln');
+  await expect(system).toContainText('Das System kauft dir Nexium zu 50,00 ab und verkauft es zu 150,00 Credits');
+  await expect(page.getByTestId('system-preview')).toHaveText('40 Nexium für 2.000 Cr verkaufen');
+  await page.screenshot({ path: 'e2e-screenshots/41-markt-nexium.png', fullPage: true });
+  await system.getByRole('button', { name: 'An das System verkaufen' }).click();
+  await expect(stat(page, 'Nexium')).toHaveText('22');
+
+  await openTab(page, 'Berichte');
+  await page.getByRole('button', { name: 'Wirtschaft', exact: true }).click();
+  await expect(page.getByText('40 Nexium an das System verkauft für 2.000 Credits (50,00 je Nexium)')).toBeVisible();
 });
 
 test('Verlauf: Kennzahl wählen, Tooltip, Platz mit Platz 1 oben, Tabelle', async ({ page }) => {
