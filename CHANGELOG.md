@@ -4,6 +4,21 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.86.0] - 2026-12-12
+
+Phase 91: alliances (minimal scope with an alliance chat channel).
+
+### Added
+- Alliances of human players (`packages/game-core/src/alliances.ts`): found (name 3–30 characters, tag 2–5 letters or digits, both unique ignoring case), invite and withdraw an invitation, accept or decline, leave, remove a member. Roles: founder (invites, withdraws, removes) and member. Up to `ALLIANCE_MAX_MEMBERS` (5) members; open invitations count towards the limit. When the founder leaves, the longest-standing member takes over; when the last member leaves, the alliance is dissolved. AI empires are never in an alliance; an empire taken over by the AI (account deleted) leaves its alliance and all invitations.
+- Protection rule: attacks, espionage and sabotage against members of the own alliance are invalid (`TARGET_ALLIED`, checked in `protection.ts` for the full state and the player view). A fleet or spy mission that was launched before the two empires became allies turns back on arrival without combat.
+- New actions `ALLIANCE_FOUND`, `ALLIANCE_INVITE`, `ALLIANCE_CANCEL_INVITE`, `ALLIANCE_ACCEPT`, `ALLIANCE_DECLINE`, `ALLIANCE_LEAVE`, `ALLIANCE_KICK` with their rejection reasons, and the event `ALLIANCE` (founded, invited, joined, declined, left, kicked, dissolved, new founder) for the empires concerned.
+- Player view: `alliances` (all alliances; invitations only in full for the own alliance, otherwise only the one addressed to the viewer) and `allianceId` on public empires. Protocol version 41 → 42.
+- Chat: alliance channel `alliance:<id>`, visible to the members according to the game state. Joining an alliance sends its history; a member who leaves no longer sees it (the client hides messages of former alliances). Reports include the alliance channel as context.
+- Web: new tab "Alliance" in the "Community" group (online only): invitations with accept/decline, founding form, member table with roles and removal (founder), invite form and open invitations, leave with confirmation, link to the alliance chat, and a list of all alliances with member count and summed score. Alliance tags next to empire names in the ranking and the galaxy; allies are listed as unreachable with the reason "in your alliance". Alliance tab in the chat directly after "General".
+
+### Changed
+- Save format: `alliances` and `nextAllianceId` are optional in the game state, so older saves load unchanged (`STATE_VERSION` stays 23).
+
 ## [0.84.1] - 2026-12-12
 
 ### Changed

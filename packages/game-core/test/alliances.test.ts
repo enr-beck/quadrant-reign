@@ -99,7 +99,7 @@ describe('Einladen, annehmen, ablehnen', () => {
   });
 
   it('offene Einladungen zählen zur Obergrenze', () => {
-    const players = Array.from({ length: ALLIANCE_MAX_MEMBERS + 1 }, () => 'terran');
+    const players = Array.from({ length: ALLIANCE_MAX_MEMBERS + 1 }, () => 'terran' as const);
     let s = act(testGame({ players, protectionOver: true }), found());
     for (let i = 2; i <= ALLIANCE_MAX_MEMBERS; i++) s = act(s, invite(`empire-0${i}`));
     expect(reasonOf(s, invite(`empire-0${ALLIANCE_MAX_MEMBERS + 1}`))).toBe(REASONS.ALLIANCE_FULL);

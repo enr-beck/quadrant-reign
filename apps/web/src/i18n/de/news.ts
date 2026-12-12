@@ -15,6 +15,14 @@ export const news = {
   },
   kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
   entries: {
+    '0.86.0': {
+      title: 'Allianzen',
+      items: [
+        added('Neu im Reiter „Allianz“ (Gemeinschaft): Gründe mit Name und Kürzel eine Allianz und lade bis zu vier weitere Spieler ein. Mitglieder können sich nicht angreifen und nicht ausspionieren. Das Kürzel steht in Rangliste und Galaxie neben dem Namen.'),
+        added('Jede Allianz hat einen eigenen Kanal im Chat, den nur ihre Mitglieder sehen.'),
+        added('Der Gründer lädt ein und entfernt Mitglieder. Verlässt er die Allianz, übernimmt das am längsten dabei gebliebene Mitglied. Die KI ist in keiner Allianz.'),
+      ],
+    },
     '0.84.1': {
       title: 'Angriffs-Status auch am Namen',
       items: [

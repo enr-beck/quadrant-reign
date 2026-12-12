@@ -542,6 +542,23 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-34-chat-raum.png`, fullPage: true });
     });
 
+    test('Allianz passt auf den Bildschirm (Phase 91)', async ({ page }) => {
+      await resetStorage(page);
+      const tag = `M${Date.now().toString(36).slice(-4).toUpperCase()}`;
+      await registerOnline(page, { empire: `Bund ${width} ${tag}`, touch: true });
+      await openTab(page, 'Allianz', 'tap');
+      await expect(page.getByRole('heading', { name: 'Allianz gründen' })).toBeVisible();
+      await expectMobileLayout(page, width, 'Allianz gründen');
+      await page.getByLabel('Name', { exact: true }).fill(`Smartphone-Bund ${tag}`);
+      await page.getByLabel('Kürzel').fill(tag);
+      await page.getByRole('button', { name: 'Gründen' }).tap();
+      await expect(page.getByRole('heading', { name: `Smartphone-Bund ${tag} [${tag}]` })).toBeVisible();
+      // Kartenansicht der Mitglieder ist beschriftet
+      await expect(page.locator('table.alliance-members td[data-label="Rolle"]')).toHaveText('Gründer');
+      await expectMobileLayout(page, width, 'Eigene Allianz');
+      await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-35-allianz.png`, fullPage: true });
+    });
+
     test('Konto passt auf den Bildschirm', async ({ page }) => {
       await resetStorage(page);
       await registerOnline(page, { empire: `Konto ${width}`, touch: true });

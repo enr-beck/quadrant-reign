@@ -336,6 +336,64 @@ test('Online: Beitritt mit eigenem Wappen, sichtbar für andere und im Chat (Pha
   expect(strip(await message.locator('svg.emblem').innerHTML())).toBe(chosen);
 });
 
+test('Online: Allianz gründen, einladen, beitreten, Allianz-Chat und Schutz (Phase 91)', async ({ browser }) => {
+  // Kürzel und Name je Lauf neu: Allianzen bleiben auf dem Testserver bestehen (auch bei Wiederholungen)
+  const tag = `A${Date.now().toString(36).slice(-4).toUpperCase()}`;
+  const allianceName = `Bund ${tag}`;
+  const alpha = await joinOnline(browser, `Gründer ${tag}`, 'Terraner');
+  const beta = await joinOnline(browser, `Gast ${tag}`, 'Drakoniden');
+
+  await openTab(alpha, 'Allianz');
+  await expect(alpha.getByRole('heading', { name: 'Allianz gründen' })).toBeVisible();
+  await alpha.getByLabel('Name', { exact: true }).fill(allianceName);
+  await alpha.getByLabel('Kürzel').fill('x');
+  await expect(alpha.getByText('Kürzel: 2 bis 5 Buchstaben oder Ziffern')).toBeVisible();
+  await alpha.getByLabel('Kürzel').fill(tag);
+  await alpha.getByRole('button', { name: 'Gründen' }).click();
+  await expect(alpha.getByRole('heading', { name: `${allianceName} [${tag}]` })).toBeVisible();
+
+  // Einladen: Beta steht in der Auswahl
+  await alpha.getByLabel('Spieler').selectOption({ label: `Gast ${tag}` });
+  await alpha.getByRole('button', { name: 'Einladen', exact: true }).click();
+  await expect(alpha.locator('.alliance-open-invites')).toContainText(`Gast ${tag}`);
+
+  await openTab(beta, 'Allianz');
+  const invitation = beta.locator('.alliance-invitations li').filter({ hasText: `${allianceName} [${tag}]` });
+  await expect(invitation).toBeVisible();
+  await beta.screenshot({ path: 'e2e-screenshots/45-online-allianz-einladung.png', fullPage: true });
+  await invitation.getByRole('button', { name: 'Annehmen' }).click();
+  await expect(beta.getByRole('heading', { name: `${allianceName} [${tag}]` })).toBeVisible();
+  await expect(beta.locator('table.alliance-members')).toContainText(`Gründer ${tag}`);
+  await expect(beta.getByText('Einladen und Entfernen darf nur der Gründer.')).toBeVisible();
+  await expect(alpha.locator('table.alliance-members tbody tr')).toHaveCount(2);
+  await alpha.screenshot({ path: 'e2e-screenshots/46-online-allianz.png', fullPage: true });
+
+  // Kürzel in der Rangliste, Verbündete sind in der Galaxie nicht erreichbar
+  await openTab(alpha, 'Rangliste');
+  await expect(alpha.getByRole('row', { name: new RegExp(`Gast ${tag}`) })).toContainText(`[${tag}]`);
+  await openTab(alpha, 'Galaxie');
+  await expect(alpha.getByRole('row', { name: new RegExp(`Gast ${tag}`) })).toContainText('Ziel ist in deiner Allianz');
+
+  // Allianz-Chat: Beta kommt über den Knopf hin, Alpha liest mit
+  await beta.getByRole('button', { name: 'Zum Allianz-Chat' }).click();
+  await expect(beta.getByRole('tab', { name: `[${tag}]` })).toHaveAttribute('aria-selected', 'true');
+  await beta.getByLabel('Nachricht', { exact: true }).fill('Nur für die Allianz');
+  await beta.getByLabel('Nachricht', { exact: true }).press('Enter');
+  await openTab(alpha, 'Chat');
+  await alpha.getByRole('tab', { name: new RegExp(`^\\[${tag}\\]`) }).click();
+  await expect(alpha.getByRole('log', { name: 'Chatnachrichten' })).toContainText('Nur für die Allianz');
+
+  // Beta verlässt die Allianz: Alpha ist wieder allein, der Allianz-Reiter verschwindet bei Beta
+  await openTab(beta, 'Allianz');
+  await beta.getByRole('button', { name: 'Allianz verlassen' }).click();
+  await beta.getByRole('button', { name: 'Ja, verlassen' }).click();
+  await expect(beta.getByRole('heading', { name: 'Allianz gründen' })).toBeVisible();
+  await openTab(alpha, 'Allianz');
+  await expect(alpha.locator('table.alliance-members tbody tr')).toHaveCount(1);
+  await openTab(beta, 'Chat');
+  await expect(beta.getByRole('tab', { name: `[${tag}]` })).toHaveCount(0);
+});
+
 test('Online: Chaträume, Direktnachrichten, Blockieren und Melden', async ({ browser }) => {
   const alpha = await joinOnline(browser, 'Raumfahrer', 'Terraner');
   const beta = await joinOnline(browser, 'Sternwind', 'Drakoniden');

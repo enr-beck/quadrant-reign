@@ -16,6 +16,14 @@ export const news: Messages['news'] = {
   },
   kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
   entries: {
+    '0.86.0': {
+      title: 'Alliances',
+      items: [
+        added('New “Alliance” tab (Community): found an alliance with a name and tag and invite up to four more players. Members cannot attack or spy on each other. The tag appears next to the name in the ranking and the galaxy.'),
+        added('Every alliance has its own chat channel that only its members can see.'),
+        added('The founder invites and removes members. If the founder leaves, the longest-standing member takes over. The AI is never in an alliance.'),
+      ],
+    },
     '0.84.1': {
       title: 'Siege status on the name too',
       items: [
