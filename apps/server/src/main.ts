@@ -29,7 +29,7 @@ import { randomBytes } from 'node:crypto';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { AccountStore, AuthService } from './accounts';
-import { BackupService, snapshotSource, sqliteSource } from './backup';
+import { BackupService, settingsSource, snapshotSource, sqliteSource } from './backup';
 import { ChatStore } from './chat';
 import { backupDirFor, readConfig } from './config';
 import { FeedbackStore } from './feedback';
@@ -208,7 +208,7 @@ async function main(): Promise<void> {
   const backups = new BackupService({
     dir: backupDir,
     keep: config.backupKeep,
-    sources: () => [snapshotSource(() => room.snapshot()), sqliteSource('accounts.db', accountsFile), sqliteSource('feedback.db', feedbackFile), sqliteSource('hostility.db', hostilityFile), sqliteSource('chat.db', chatFile), sqliteSource('seasons.db', seasonsFile)],
+    sources: () => [snapshotSource(() => room.snapshot()), sqliteSource('accounts.db', accountsFile), sqliteSource('feedback.db', feedbackFile), sqliteSource('hostility.db', hostilityFile), sqliteSource('chat.db', chatFile), sqliteSource('seasons.db', seasonsFile), settingsSource(settingsFile)],
     tick: () => room.state.tick,
     log,
   });

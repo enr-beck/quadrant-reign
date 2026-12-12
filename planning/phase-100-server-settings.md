@@ -16,6 +16,7 @@ Alle Server-Einstellungen kamen aus Umgebungsvariablen (`apps/server/src/config.
 - **Verlauf:** eigener Verlauf in der Einstellungsdatei statt im Änderungsprotokoll der Spielleitung (das gehört zur Partie im Spielstand und erwartet ein Ziel-Imperium); zusätzlich Server-Log.
 - **Tickdauer:** nächster Tick = letzter Tick + neue Dauer (sofort, wenn das schon vorbei ist); `TICK_TIMING` an alle Clients; `/health` rechnet mit der aktuellen Dauer. Der Spielstand merkt sich `tickChanged`, das Season-Archiv `tick_changed` (Schema 5); Season-Ansichten zeigen „(geändert)“, weil pro Season nur eine Tickdauer gespeichert wird.
 - **KI je Rasse:** Erhöhen ergänzt sofort; Senken entfernt keine. **Spielerzahl:** gilt für neue Beitritte. **Sicherungen:** Zeitgeber neu, ohne Sofort-Sicherung; weniger behaltene Sets werden bei der nächsten Sicherung gelöscht.
+- **Sicherungen (Enrico, 2026-12-12):** `settings.json` wird mitgesichert; `restore` spielt sie nur mit `--with-settings` zurück, damit ein altes Set die aktuellen Einstellungen nicht still zurückdreht (kombinierbar mit `--game-only`).
 - **Kommandozeilen:** `season` und `backup` lesen die Überschreibungen nur (`withStoredSettings`).
 - **Version:** in offene Version 0.88.0 eingearbeitet (nicht getaggt).
 
@@ -26,10 +27,12 @@ Alle Server-Einstellungen kamen aus Umgebungsvariablen (`apps/server/src/config.
 - [x] Web: `views/admin/AdminSettings.tsx`, Texte de/en, `TICK_TIMING` im Reducer, „(geändert)“ in Season-Ansichten
 - [x] Browser-Tests: `admin.spec.ts` (chromium), `mobile.spec.ts` (mobile 360/412); Screenshots geprüft
 - [x] CHANGELOG, Neuigkeiten (0.88.0)
+- [x] Sicherung von `settings.json`, `restore --with-settings` (+ Test in `backup.test.ts`, README)
 
 ## Statuslog
 - 2026-12-12: Phase angelegt und umgesetzt. Typecheck grün, `npx vitest run` 107 Dateien grün, Web-Build grün, Playwright `admin.spec.ts` (Server-Einstellungen, Season-Ende) chromium und `mobile.spec.ts` (Server-Einstellungen) mobile grün; `iphone` läuft nur auf GitHub (kein WebKit in der Cloud-Sitzung).
 
+- 2026-12-12: Nachtrag Sicherung von `settings.json` und `restore --with-settings`; Typecheck und alle Unit-Tests grün.
+
 ## Offene Punkte
-- `settings.json` ist noch nicht Teil der Sicherungen (`backup.ts`); bei einem Wiederherstellen bleiben die Überschreibungen, wie sie sind.
 - Playwright-Konfiguration setzt je Testserver ein eigenes `SETTINGS_FILE`, sonst teilen sich beide Server `settings.json` im temporären Ordner.

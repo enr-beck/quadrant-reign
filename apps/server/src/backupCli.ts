@@ -4,19 +4,22 @@
  *   npm run backup -- list                            vorhandene Sets, neueste zuerst
  *   npm run backup -- restore <name|latest>           ein Set zurückspielen (nur bei gestopptem Server)
  *   npm run backup -- restore <name|latest> --game-only   nur Spielstand und Protokoll der Angriffe; Konten, Feedback, Chat und Season-Archiv bleiben
- * Dateien und Ordner kommen aus DATA_FILE, ACCOUNTS_FILE, FEEDBACK_FILE, HOSTILITY_FILE, CHAT_FILE, SEASONS_FILE, BACKUP_DIR und BACKUP_KEEP, wie beim Server.
+ *   npm run backup -- restore <name|latest> --with-settings   zusätzlich die Server-Einstellungen aus dem Admin-Bereich (Phase 100);
+ *                                                          ohne die Option bleiben die aktuellen Einstellungen, damit ein altes Set sie nicht still zurückdreht
+ * Dateien und Ordner kommen aus DATA_FILE, ACCOUNTS_FILE, FEEDBACK_FILE, HOSTILITY_FILE, CHAT_FILE, SEASONS_FILE, SETTINGS_FILE, BACKUP_DIR und BACKUP_KEEP, wie beim Server.
  */
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { createBackup, listBackups, RestorePartialError, restoreBackup, snapshotFileSource, sqliteSource, type BackupSource, type RestoreTarget } from './backup';
+import { createBackup, listBackups, RestorePartialError, restoreBackup, SETTINGS_SET_FILE, settingsSource, snapshotFileSource, sqliteSource, type BackupSource, type RestoreTarget } from './backup';
 import { backupDirFor, readConfig, type ServerConfig } from './config';
 import { withStoredSettings } from './settings';
 import { acquireLock, describeHolder, lockFileFor, processAlive } from './lock';
 import { loadSnapshot } from './storage';
 
-const USAGE = 'Aufruf: npm run backup [-- list | -- restore <name|latest> [--game-only]]';
+const USAGE = 'Aufruf: npm run backup [-- list | -- restore <name|latest> [--game-only] [--with-settings]]';
+const RESTORE_FLAGS = new Set(['--game-only', '--with-settings']);
 
-type FileConfig = Pick<ServerConfig, 'dataFile' | 'accountsFile' | 'feedbackFile' | 'hostilityFile' | 'chatFile' | 'seasonsFile'>;
+type FileConfig = Pick<ServerConfig, 'dataFile' | 'accountsFile' | 'feedbackFile' | 'hostilityFile' | 'chatFile' | 'seasonsFile' | 'settingsFile'>;
 
 /** Die Dateien eines Sets aus den Dateien auf der Platte. */
 export function fileSources(config: FileConfig): BackupSource[] {
@@ -27,11 +30,15 @@ export function fileSources(config: FileConfig): BackupSource[] {
     sqliteSource('hostility.db', resolve(config.hostilityFile)),
     sqliteSource('chat.db', resolve(config.chatFile)),
     sqliteSource('seasons.db', resolve(config.seasonsFile)),
+    settingsSource(resolve(config.settingsFile)),
   ];
 }
 
-/** Was zurückgespielt wird: alles oder nur Spielstand und Protokoll der Angriffe (das zum Spielstand gehört); der Chat bleibt dann wie Konten und Feedback. */
-export function restoreTargets(config: FileConfig, gameOnly: boolean): RestoreTarget[] {
+/**
+ * Was zurückgespielt wird: alles oder nur Spielstand und Protokoll der Angriffe (das zum Spielstand gehört); der Chat bleibt dann wie Konten und Feedback.
+ * Die Server-Einstellungen nur mit `withSettings` (Phase 100).
+ */
+export function restoreTargets(config: FileConfig, gameOnly: boolean, withSettings = false): RestoreTarget[] {
   const targets: RestoreTarget[] = [
     { name: 'game.json', file: resolve(config.dataFile), kind: 'snapshot' },
     { name: 'accounts.db', file: resolve(config.accountsFile), kind: 'sqlite' },
@@ -40,7 +47,8 @@ export function restoreTargets(config: FileConfig, gameOnly: boolean): RestoreTa
     { name: 'chat.db', file: resolve(config.chatFile), kind: 'sqlite' },
     { name: 'seasons.db', file: resolve(config.seasonsFile), kind: 'sqlite' },
   ];
-  return gameOnly ? targets.filter((t) => t.name === 'game.json' || t.name === 'hostility.db') : targets;
+  const chosen = gameOnly ? targets.filter((t) => t.name === 'game.json' || t.name === 'hostility.db') : targets;
+  return withSettings ? [...chosen, { name: SETTINGS_SET_FILE, file: resolve(config.settingsFile), kind: 'settings' }] : chosen;
 }
 
 /** Für Tests: eigene PID und Prüfung, ob ein Prozess läuft. */
@@ -54,12 +62,13 @@ const message = (error: unknown) => (error instanceof Error ? error.message : St
 function restoreCommand(args: readonly string[], config: ServerConfig, now: number, out: (line: string) => void, err: (line: string) => void, deps: CommandDeps): number {
   const flags = args.filter((a) => a.startsWith('--'));
   const names = args.filter((a) => !a.startsWith('--'));
-  if (names.length !== 1 || flags.some((f) => f !== '--game-only')) {
+  if (names.length !== 1 || flags.some((f) => !RESTORE_FLAGS.has(f))) {
     err(USAGE);
     err('Vorhandene Sicherungen zeigt: npm run backup -- list');
     return 2;
   }
   const gameOnly = flags.includes('--game-only');
+  const withSettings = flags.includes('--with-settings');
   const dir = resolve(backupDirFor(config));
   const dataFile = resolve(config.dataFile);
   const lockFile = lockFileFor(dataFile);
@@ -69,11 +78,12 @@ function restoreCommand(args: readonly string[], config: ServerConfig, now: numb
     return 1;
   }
   try {
-    const result = restoreBackup(dir, names[0]!, restoreTargets(config, gameOnly), { now, keep: config.backupKeep });
+    const result = restoreBackup(dir, names[0]!, restoreTargets(config, gameOnly, withSettings), { now, keep: config.backupKeep });
     out(`Wiederhergestellt: ${result.set.name} (Tick ${result.set.tick}, ${new Date(result.set.at).toISOString()})`);
     out(`Ersetzt: ${result.replaced.join(', ')}`);
     if (result.missing.length > 0) out(`Nicht im Set, unverändert: ${result.missing.join(', ')}`);
     if (gameOnly) out('Konten, Feedback, Chat und Season-Archiv bleiben auf dem aktuellen Stand (--game-only).');
+    if (!withSettings) out('Server-Einstellungen bleiben auf dem aktuellen Stand (zurückspielen mit --with-settings).');
     if (result.before) {
       out(`Vorheriger Stand gesichert: ${result.before.name} (wird nicht rotiert)`);
       out(`Rückgängig machen: npm run backup -- restore ${result.before.name}`);

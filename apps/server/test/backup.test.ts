@@ -20,6 +20,7 @@ import {
 } from '../src/backup';
 import { fileSources, runBackupCommand } from '../src/backupCli';
 import { backupDirFor, readConfig, type ServerConfig } from '../src/config';
+import { ServerSettings, settingDefaults, withStoredSettings } from '../src/settings';
 import { lockFileFor } from '../src/lock';
 import { GameRoom } from '../src/room';
 import { saveSnapshot } from '../src/storage';
@@ -233,7 +234,7 @@ describe('npm run backup', () => {
     expect(listed).toHaveLength(2);
     expect(listed[0]).toMatch(/^2026-12-06T06-30-00Z-tick1 {2}2026-12-06T06:30:00\.000Z {2}Tick 1 {2}\d+ KB {2}\(accounts\.db, game\.json\)$/);
     expect(readdirSync(join(dir, 'backups'))).toHaveLength(2);
-    expect(fileSources(config).map((s) => s.name)).toEqual(['game.json', 'accounts.db', 'feedback.db', 'hostility.db', 'chat.db', 'seasons.db']);
+    expect(fileSources(config).map((s) => s.name)).toEqual(['game.json', 'accounts.db', 'feedback.db', 'hostility.db', 'chat.db', 'seasons.db', 'settings.json']);
   });
 
   it('meldet Fehler und falsche Aufrufe', () => {
@@ -243,7 +244,7 @@ describe('npm run backup', () => {
     expect(runBackupCommand([], config, T0, () => {}, (l) => err.push(l))).toBe(1);
     expect(err[0]).toMatch(/^Sicherung fehlgeschlagen: Spielstand .* ist nicht lesbar \(corrupt\)$/);
     expect(runBackupCommand(['restore'], config, T0, () => {}, (l) => err.push(l))).toBe(2);
-    expect(err[1]).toBe('Aufruf: npm run backup [-- list | -- restore <name|latest> [--game-only]]');
+    expect(err[1]).toBe('Aufruf: npm run backup [-- list | -- restore <name|latest> [--game-only] [--with-settings]]');
     expect(runBackupCommand(['sonstwas'], config, T0, () => {}, (l) => err.push(l))).toBe(2);
     expect(runBackupCommand(['restore', 'latest', '--alles'], config, T0, () => {}, (l) => err.push(l))).toBe(2);
     const empty = readConfig({ DATA_FILE: join(tempDir(), 'game.json') });
@@ -335,6 +336,7 @@ describe('Wiederherstellen', () => {
     expect(out).toEqual([
       `Wiederhergestellt: ${set.name} (Tick 1, 2026-12-06T04:30:00.000Z)`,
       'Ersetzt: game.json, accounts.db, feedback.db, hostility.db, chat.db, seasons.db',
+      'Server-Einstellungen bleiben auf dem aktuellen Stand (zurückspielen mit --with-settings).',
       `Vorheriger Stand gesichert: ${before.name} (wird nicht rotiert)`,
       `Rückgängig machen: npm run backup -- restore ${before.name}`,
       'Jetzt den Server starten.',
@@ -357,6 +359,43 @@ describe('Wiederherstellen', () => {
     expect(rows(config.accountsFile)).toBe(3);
     expect(rows(config.chatFile)).toBe(3);
     expect(rows(config.chatFile)).toBe(3);
+  });
+
+  it('Server-Einstellungen (Phase 100): gesichert, aber nur mit --with-settings zurückgespielt', () => {
+    const dir = tempDir();
+    const config = readConfig({ DATA_FILE: join(dir, 'game.json'), BACKUP_KEEP: '5' });
+    const r = room();
+    saveSnapshot(config.dataFile, r.snapshot());
+    const settingsAt = (tickSeconds: number) => new ServerSettings(settingDefaults(config), config.settingsFile).set('tickSeconds', tickSeconds, 'Cap', T0);
+    settingsAt(60);
+    const created: string[] = [];
+    expect(runBackupCommand([], config, T0, (l) => created.push(l), () => {})).toBe(0);
+    expect(created[0]).toContain('settings.json');
+    const [set] = listBackups(join(dir, 'backups'));
+    expect(set!.files).toContain('settings.json');
+
+    // danach geändert: ohne Option bleibt der neue Wert
+    settingsAt(120);
+    const plain = run(['restore', set!.name], config, T0 + HOUR);
+    expect(plain.code).toBe(0);
+    expect(plain.out[1]).not.toContain('settings.json');
+    expect(withStoredSettings(config, () => {}).tickSeconds).toBe(120);
+
+    // mit Option zurück auf 60; das Vorher-Set enthält die Einstellungen von eben
+    const full = run(['restore', set!.name, '--with-settings'], config, T0 + 2 * HOUR);
+    expect(full.code).toBe(0);
+    expect(full.out[1]).toContain('settings.json');
+    expect(full.out.join('\n')).not.toContain('--with-settings).');
+    expect(withStoredSettings(config, () => {}).tickSeconds).toBe(60);
+    const before = listBackups(join(dir, 'backups')).find((b) => b.beforeRestore && b.files.includes('settings.json'));
+    expect(before).toBeDefined();
+
+    // kaputte Einstellungen im Set: nichts wird ersetzt
+    const broken = createBackup(join(dir, 'backups'), [{ name: 'game.json', write: (t) => (writeFileSync(t, readFileSync(config.dataFile)), true) }, { name: 'settings.json', write: (t) => (writeFileSync(t, 'kaputt'), true) }], { now: T0 + 3 * HOUR, tick: 0, keep: 10 });
+    const bad = run(['restore', broken.name, '--with-settings'], config, T0 + 4 * HOUR);
+    expect(bad.code).toBe(1);
+    expect(bad.err[0]).toContain('settings.json im Set ist nicht lesbar');
+    expect(withStoredSettings(config, () => {}).tickSeconds).toBe(60);
   });
 
   it('bricht ab, solange der Server läuft, und ändert nichts', () => {

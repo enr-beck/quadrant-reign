@@ -24,6 +24,7 @@ import { dirname, join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import type { RoomSnapshot } from './room';
+import { parseStoredSettings } from './settings';
 import { loadSnapshot } from './storage';
 
 /**
@@ -117,6 +118,30 @@ export function snapshotFileSource(file: string): BackupSource {
       const loaded = loadSnapshot(file);
       if (loaded.status === 'none') return false;
       if (loaded.status !== 'ok') throw new Error(`Spielstand ${file} ist nicht lesbar (${loaded.status})`);
+      copyFileSync(file, target);
+      return true;
+    },
+  };
+}
+
+/** Name der Server-Einstellungen im Set (Phase 100) */
+export const SETTINGS_SET_FILE = 'settings.json';
+
+/** Lesbare Einstellungsdatei (Phase 100)? Unbekannte oder ungültige Einträge stören nicht, die fallen beim Laden weg. */
+function isSettingsFile(file: string): boolean {
+  try {
+    return parseStoredSettings(JSON.parse(readFileSync(file, 'utf8')), () => {}) !== null;
+  } catch {
+    return false;
+  }
+}
+
+/** Server-Einstellungen aus dem Admin-Bereich (Phase 100); fehlt die Datei, gibt es nichts zu sichern. */
+export function settingsSource(file: string): BackupSource {
+  return {
+    name: SETTINGS_SET_FILE,
+    write: (target) => {
+      if (!existsSync(file)) return false;
       copyFileSync(file, target);
       return true;
     },
@@ -259,7 +284,8 @@ export function createBackup(
 export interface RestoreTarget {
   name: string;
   file: string;
-  kind: 'snapshot' | 'sqlite';
+  /** `settings`: Server-Einstellungen (Phase 100), nur auf Wunsch zurückgespielt */
+  kind: 'snapshot' | 'sqlite' | 'settings';
 }
 
 export interface RestoreResult {
@@ -286,6 +312,10 @@ function checkSetFile(path: string, target: RestoreTarget): void {
   if (target.kind === 'snapshot') {
     const loaded = loadSnapshot(path);
     if (loaded.status !== 'ok') throw new Error(`${target.name} im Set ist nicht brauchbar (${loaded.status})`);
+    return;
+  }
+  if (target.kind === 'settings') {
+    if (!isSettingsFile(path)) throw new Error(`${target.name} im Set ist nicht lesbar`);
     return;
   }
   let result: string;
