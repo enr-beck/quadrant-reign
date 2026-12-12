@@ -15,6 +15,13 @@ export const news = {
   },
   kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
   entries: {
+    '0.81.0': {
+      title: 'Punkte für Forschung, Schiffsbrut in der Werft',
+      items: [
+        added('Tech-Kollektiv: Die Werft zeigt jetzt, wie viele Schiffe die Schiffsbrut pro Tick bringt, insgesamt und je Schiffstyp in der Spalte „Brut/Tick“. Ist die Schiffskapazität voll, steht dort, dass die Brut ruht.'),
+        changed('Forschung zählt jetzt zu deinen Punkten: Jede erforschte Stufe bringt Punkte nach ihren Kosten, die erste Stufe einer Ebene-1-Forschung zum Beispiel 24, eine komplett erforschte Ebene-1-Forschung 510 und eine komplette Ebene-3-Forschung 2.550. Ein Rassenrabatt auf Forschung kostet dich keine Punkte. Das wirkt auf Rangliste und Größenschutz, nicht auf den Größenkorridor (der richtet sich weiter nach Quadranten).'),
+      ],
+    },
     '0.80.2': {
       title: 'Ruhigere Zielliste',
       items: [

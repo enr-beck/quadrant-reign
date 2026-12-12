@@ -300,7 +300,7 @@ The galaxy lists the other empires. You may only spy on or attack empires inside
 
 ![Ranking with the empire treemap and the table](screenshots/en/09-ranking.png)
 
-The ranking orders all empires by score: quadrants, facilities and ships. The treemap above the table shows each empire as a tile; its area is the score and its colour the race. Your own empire is outlined.
+The ranking orders all empires by score: quadrants, facilities, ships and research. The treemap above the table shows each empire as a tile; its area is the score and its colour the race. Your own empire is outlined.
 
 ## Reports
 

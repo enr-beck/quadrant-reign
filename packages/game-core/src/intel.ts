@@ -6,6 +6,7 @@ import { BUILDING_IDS, SCORE_PER_BUILDING, SCORE_PER_QUADRANT, SCORE_PER_SHIP_PO
 import { getDefensePower } from './combat';
 import { getSpyDefensePower } from './espionage';
 import { ceilSafe } from './math';
+import { getResearchScore } from './protection';
 import { createEmpire } from './state';
 import type { Empire, KnownIntel, RaceId, ResearchId, ShipCounts, SpyIntel } from './types';
 
@@ -46,7 +47,7 @@ export function estimateSpyDefenseFromIntel(target: IntelTarget, known: KnownInt
 
 /**
  * Vorsichtige Schätzung der Schiffe, wenn der Bericht keine enthält (Basisstufe): Die öffentliche Punktzahl minus
- * Quadranten und Gebäude laut Bericht ergibt die Schiffspunkte (inkl. Flotten unterwegs und Spionageschiffe).
+ * Quadranten, Gebäude und (falls bekannt) Forschung laut Bericht ergibt die Schiffspunkte (inkl. Flotten unterwegs und Spionageschiffe).
  * Sie werden gleichmäßig auf die Kampfschiffe der Rasse mit Verteidigung verteilt (gleich viele Punkte je Typ).
  * Flotten unterwegs und Spionageschiffe zählen mit, die Schätzung liegt also eher zu hoch. Nutzt nur, was auch ein
  * Spieler weiß. `combatShare` (0 … 1) ist der Anteil der Punkte, den man Kampfschiffen daheim zuschreibt.
@@ -54,7 +55,9 @@ export function estimateSpyDefenseFromIntel(target: IntelTarget, known: KnownInt
 export function guessShipsFromScore(race: RaceId, publicScore: number, intel: SpyIntel, combatShare = 1): ShipCounts {
   let buildings = 0;
   for (const id of BUILDING_IDS) buildings += intel.buildings[id] ?? 0;
-  const shipPoints = combatShare * (publicScore - intel.quadrants * SCORE_PER_QUADRANT - buildings * SCORE_PER_BUILDING) / SCORE_PER_SHIP_POINT;
+  // Forschung nur abziehen, wenn der Bericht sie enthält; sonst liegt die Schätzung etwas höher (Phase 85)
+  const research = intel.research ? getResearchScore(intel.research) : 0;
+  const shipPoints = combatShare * (publicScore - intel.quadrants * SCORE_PER_QUADRANT - buildings * SCORE_PER_BUILDING - research) / SCORE_PER_SHIP_POINT;
   const types = SHIP_TYPE_IDS.filter((id) => SHIPS[id].race === race && SHIPS[id].kind === 'combat' && SHIPS[id].defense > 0);
   const ships: ShipCounts = {};
   if (types.length === 0 || shipPoints <= 0) return ships;

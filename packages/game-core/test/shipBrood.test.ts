@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { RACES, SHIP_BROOD_FALLBACK_SHIP, SHIPS } from '../src/constants';
 import { getShipCapacity } from '../src/modifiers';
-import { advanceTick, getShipBrood } from '../src/tick';
+import { advanceTick, getShipBrood, getShipBroodRate } from '../src/tick';
 import type { Fleet, RaceId } from '../src/types';
 import { testGame } from './helpers';
 
@@ -31,6 +31,17 @@ describe('Schiffsbrut des Kollektivs (Phase 84: je Tick 3 % der Quadranten, Type
     const fleet = { ships: { collectiveGuardDrone: 10 } } as unknown as Fleet;
     const e = { ...s.empires[A]!, fleets: [fleet], broodProgress: { collectiveGuardDrone: 0.75 } };
     expect(getShipBrood(e)).toEqual({ bred: { collectiveGuardDrone: 1 }, progress: { collectiveBlastDrone: 0.75, collectiveGuardDrone: 0.5 } });
+  });
+
+  it('getShipBroodRate: Rate je Typ vor der Kapazitätsgrenze, freie Plätze; null bei anderen Rassen', () => {
+    const s = testGame({ players: ['collective'], empires: { [A]: { quadrants: 100, ships: { collectiveBlastDrone: 30, collectiveGuardDrone: 10 } } } });
+    const e = s.empires[A]!;
+    expect(getShipBroodRate(e)).toEqual({ perTick: 3, byType: { collectiveBlastDrone: 2.25, collectiveGuardDrone: 0.75 }, free: getShipCapacity(e) - 40 });
+    const full = { ...e, ships: { collectiveBlastDrone: getShipCapacity(e) + 5 } };
+    expect(getShipBroodRate(full)).toMatchObject({ perTick: 3, free: 0 });
+    expect(getShipBroodRate({ ...e, ships: {} })!.byType).toEqual({ collectiveBlastDrone: 3 });
+    const t = testGame({ players: ['terran'], empires: { [A]: { quadrants: 100 } } });
+    expect(getShipBroodRate(t.empires[A]!)).toBeNull();
   });
 
   it('ohne Schiffe entstehen Sprengdrohnen', () => {

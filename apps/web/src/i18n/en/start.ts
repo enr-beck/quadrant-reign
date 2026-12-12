@@ -13,7 +13,7 @@ export const newGame: Messages['newGame'] = {
       'Research technologies, build a fleet and trade on the market.',
       'Spy on other empires and attack them to take their quadrants. Beginner protection keeps you out of all fights at first.',
     ],
-    goal: 'Goal: grow faster than your rivals and climb the ranking. Points come from quadrants, facilities and ships.',
+    goal: 'Goal: grow faster than your rivals and climb the ranking. Points come from quadrants, facilities, ships and research.',
     more: 'More on the basics',
   },
   incompatible: 'The saved game is from an older version and was discarded.',

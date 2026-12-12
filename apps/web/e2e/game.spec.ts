@@ -1,7 +1,7 @@
 import { expect, test } from './test';
 import type { Locator, Page } from '@playwright/test';
 import { NEWBIE_PROTECTION_TICKS } from '@quadrant-reign/game-core';
-import { basicReconSession, intelHistorySession, fleetAndSpiesSession, fleetArrivingSession, fleetSession, hangarSession, loadSession, lostAttackSession, marketSession, missionSession, overCapacitySession, pioneerSession, reconSession, researchSlotsSession, researchTreeSession, repelledSpySession, spyPoolSession, siegeSession, tracedSpySession } from './fixtures';
+import { basicReconSession, broodSession, intelHistorySession, fleetAndSpiesSession, fleetArrivingSession, fleetSession, hangarSession, loadSession, lostAttackSession, marketSession, missionSession, overCapacitySession, pioneerSession, reconSession, researchSlotsSession, researchTreeSession, repelledSpySession, spyPoolSession, siegeSession, tracedSpySession } from './fixtures';
 import { group, nav, nextTick, openMenu, openTab, resetStorage, startLocalGame, tab } from './nav';
 
 // Rein lokale Tests (eigene Seite, eigener localStorage, kein Server): parallel auf alle Worker verteilen.
@@ -1049,8 +1049,9 @@ test('Neuigkeiten: Hinweis bis zum Öffnen, Versionen neueste zuerst', async ({ 
   const next = pager.getByRole('button', { name: /Nächste/ });
   while (await next.isEnabled()) await next.click();
   await expect(entries.last()).toContainText('Version 0.1.0');
-  // Jeder Punkt mit Art; 0.8.0: erst „Neu“, dann „Geändert“
-  const v08 = entries.filter({ hasText: 'Version 0.8.0' });
+  // Jeder Punkt mit Art; 0.8.0: erst „Neu“, dann „Geändert“ (per Adresse, die Seite hängt von der Zahl der Versionen ab)
+  await page.goto('/#news/0.8.0');
+  const v08 = page.locator('[id="news-0.8.0"]').locator('xpath=ancestor::section[1]');
   await expect(v08.locator('.news-kind')).toHaveText(['Neu', 'Geändert', 'Geändert']);
 
   // Gelesen bleibt gelesen
@@ -1980,4 +1981,28 @@ test('Werft & Flotte: zeigt die eigenen Flottenbewegungen mit Angriffs- und Spio
   await expect(movements.getByRole('listitem').filter({ hasText: 'Spione (Aufklärung)' })).toContainText(`→ ${enemyName}`);
   await expect(movements.getByRole('listitem').filter({ hasText: 'Spione (Aufklärung)' })).toContainText('5× Nachtfalke');
   await expect(movements.getByRole('listitem').filter({ hasText: 'Linienkreuzer' })).toContainText('30× Linienkreuzer');
+});
+
+test('Werft zeigt die Schiffsbrut des Tech-Kollektivs je Schiffstyp und ruht bei voller Kapazität (Phase 84)', async ({ page }) => {
+  await loadSession(page, broodSession().session);
+  await openTab(page, 'Werft & Flotte');
+  const note = page.getByTestId('ship-brood');
+  await expect(note).toContainText('Schiffsbrut: +3 Schiffe pro Tick');
+  await expect(note).toContainText('deiner 100 Quadranten');
+  await expect(note).not.toContainText('ruht');
+  const combat = page.locator('.panel', { has: page.getByRole('heading', { name: 'Kampfschiffe', exact: true }) });
+  await expect(combat.getByRole('columnheader', { name: 'Brut/Tick' })).toBeVisible();
+  await expect(combat.getByRole('row').filter({ hasText: 'Sprengdrohne' }).locator('td[data-label="Brut/Tick"]')).toHaveText('+2,25');
+  await expect(combat.getByRole('row').filter({ hasText: 'Schutzdrohne' }).locator('td[data-label="Brut/Tick"]')).toHaveText('+0,75');
+
+  await loadSession(page, broodSession(true).session);
+  await openTab(page, 'Werft & Flotte');
+  await expect(page.getByTestId('ship-brood')).toContainText('Die Brut ruht');
+});
+
+test('Werft zeigt ohne Schiffsbrut keine Brut-Spalte', async ({ page }) => {
+  await loadSession(page, overCapacitySession().session);
+  await openTab(page, 'Werft & Flotte');
+  await expect(page.getByRole('columnheader', { name: 'Brut/Tick' })).toHaveCount(0);
+  await expect(page.getByTestId('ship-brood')).toHaveCount(0);
 });

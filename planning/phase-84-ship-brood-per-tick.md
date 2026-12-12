@@ -24,6 +24,7 @@ Seit [Phase 83](phase-83-missing-race-bonuses.md) erzeugte die Schiffsbrut des K
 - [x] Web: Bonustext (`raceGuide.shipBrood`), `npm run docs`
 - [x] Browser-Test Rassenwahl (Bonustext, `game.spec.ts`) und `text.test.ts` angepasst
 - [x] Version 0.79.0, CHANGELOG, Neuigkeiten
+- [x] Anzeige in der Werft (User, 2026-12-12): Spalte „Brut/Tick“ je Schiffstyp und Hinweis mit der Gesamtmenge je Tick bzw. „Brut ruht“ bei voller Kapazität; Rechnung in `getShipBroodRate` (game-core), Tests in `shipBrood.test.ts`, `game.spec.ts` und `mobile.spec.ts`
 - [ ] Optional: Auswirkung per `npm run simulate` messen
 
 ## Statuslog
@@ -31,7 +32,7 @@ Seit [Phase 83](phase-83-missing-race-bonuses.md) erzeugte die Schiffsbrut des K
 - 2026-12-12: Regel auf Wunsch des Users umgebaut: Menge wieder nach Quadranten (3 %/Std., je Tick verteilt), Typen nach Anteil an allen eigenen Schiffen.
 - 2026-12-12: Version 0.79.0 (nach 0.78.1 der parallelen Sitzung). Typecheck ok, Unit-Tests 97 Dateien grün, Playwright Rassenwahl (chromium) und Startbildschirm (mobile 360/412) grün.
 - 2026-12-12: Nachtrag 0.80.0 (User: „nicht 3 % pro 120 Ticks, sondern pro Tick“): Menge = Quadranten × 3 % je Tick, `SHIP_BROOD_PERIOD_TICKS` entfällt. Bei 250 Quadranten 7,5 Schiffe je Tick (≈ 900/Std.), praktisch begrenzt durch die Schiffskapazität. Typecheck ok, Unit-Tests 97 Dateien / 1.307 Tests grün, Web-Build ok, Playwright Rassenwahl (chromium) grün.
+- 2026-12-12: Brut-Anzeige in der Werft. Typecheck ok, Unit-Tests 97 Dateien / 1.313 Tests grün, Web-Build ok, Playwright: zwei neue Werft-Tests (chromium) und „Schiffsbrut in der Werft“ (mobile 360/412, iphone 375/390) grün, Screenshot 360 px geprüft. In Version 0.81.0 (zusammen mit Phase 85) eingearbeitet.
 
 ## Offene Punkte
 - Bei sehr kleinem Anteil eines Typs kann der Bruchteil je Tick unter der Rundung von `tidyFraction` (6 Nachkommastellen) liegen und verfallen (praktisch bedeutungslos).
-- Der Spieler sieht die Brut nur am Schiffsbestand; eine Anzeige (z. B. „+x Schiffe/Std.“ in der Werft) wäre möglich.

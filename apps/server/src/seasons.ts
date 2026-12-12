@@ -22,7 +22,7 @@ import {
 import type { RoomSnapshot } from './room';
 
 /** 1 = Phase 69, 2 = Phase 71 (Wappen in standings) */
-const SCHEMA_VERSION = 2;
+const SCHEMA_VERSION = 3;
 
 export interface SeasonInfo {
   matchId: string;
@@ -53,6 +53,8 @@ export interface Standing {
   quadrantPoints: number;
   buildingPoints: number;
   shipPoints: number;
+  /** Phase 85; 0 bei Ranglisten, die vorher archiviert wurden */
+  researchPoints: number;
   /** Summe aller Forschungsstufen */
   researchLevels: number;
   research: Record<string, number>;
@@ -136,6 +138,7 @@ export function standingsFrom(snapshot: RoomSnapshot): Standing[] {
       quadrantPoints: Math.round(parts.quadrants),
       buildingPoints: Math.round(parts.buildings),
       shipPoints: Math.round(parts.ships),
+      researchPoints: Math.round(parts.research),
       researchLevels: Object.values(research).reduce((sum, level) => sum + level, 0),
       research,
       stats: { ...empire.stats },
@@ -265,6 +268,13 @@ export class SeasonStore {
         PRAGMA user_version = 2;
       `);
     }
+    if (version < 3) {
+      // Phase 85: Forschung zählt zu den Punkten; ältere Ranglisten hatten keine Forschungspunkte
+      db.exec(`
+        ALTER TABLE standings ADD COLUMN research_points INTEGER NOT NULL DEFAULT 0;
+        PRAGMA user_version = 3;
+      `);
+    }
   }
 
   static open(file: string): SeasonStore {
@@ -322,13 +332,13 @@ export class SeasonStore {
       this.db.prepare('DELETE FROM standings WHERE match_id = ?').run(matchId);
       const insert = this.db.prepare(
         `INSERT INTO standings (match_id, empire_id, rank, points, name, race, is_ai, account_id, quadrants, quadrant_points,
-           building_points, ship_points, research_levels, research, stats, emblem) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+           building_points, ship_points, research_levels, research, stats, emblem, research_points) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       );
       for (const s of standings) {
         insert.run(
           matchId, s.empireId, s.rank, s.points, s.name, s.race, s.isAI ? 1 : 0, s.accountId, s.quadrants, s.quadrantPoints,
           s.buildingPoints, s.shipPoints, s.researchLevels, JSON.stringify(s.research), JSON.stringify(s.stats),
-          s.emblem ? JSON.stringify(s.emblem) : null,
+          s.emblem ? JSON.stringify(s.emblem) : null, s.researchPoints,
         );
       }
     });
@@ -365,6 +375,7 @@ export class SeasonStore {
       quadrantPoints: Number(r.quadrant_points),
       buildingPoints: Number(r.building_points),
       shipPoints: Number(r.ship_points),
+      researchPoints: Number(r.research_points ?? 0),
       researchLevels: Number(r.research_levels),
       research: parseNumbers(String(r.research)),
       stats: parseNumbers(String(r.stats)),

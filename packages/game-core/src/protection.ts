@@ -10,6 +10,11 @@ import {
   SCORE_PER_BUILDING,
   SCORE_PER_QUADRANT,
   SCORE_PER_SHIP_POINT,
+  SCORE_RESEARCH_CREDITS_PER_POINT,
+  RESEARCH,
+  RESEARCH_COST_GROWTH_PER_LEVEL,
+  RESEARCH_IDS,
+  RESEARCH_TIERS,
   SHIPS,
   SIZE_CORRIDOR_MAX,
   SIZE_PROTECTION_EXPONENT,
@@ -18,20 +23,36 @@ import {
 import { fail, hasOwn, OK, REASONS } from './reasons';
 import { getMarketView } from './market';
 import { sumShips } from './ships';
-import type { Empire, EmpireId, GameState, PlayerView, PublicEmpire, ShipCounts, SiegeStatus, ValidationResult, MarketView } from './types';
+import type { Empire, EmpireId, GameState, PlayerView, PublicEmpire, ResearchId, ShipCounts, SiegeStatus, ValidationResult, MarketView } from './types';
 
 function shipPoints(ships: ShipCounts): number {
   return sumShips(ships, (id) => SHIPS[id].attack + SHIPS[id].defense + SHIPS[id].spyAttack + SHIPS[id].spyDefense);
 }
 
-/** Punkte eines Imperiums aufgeteilt nach Quadranten, Gebäuden und Schiffen (Flotten unterwegs zählen mit). */
+/**
+ * Forschungspunkte (Phase 85): Summe der Grundkosten aller erreichten Stufen (ohne Rassenmodifikator) geteilt durch
+ * SCORE_RESEARCH_CREDITS_PER_POINT. Stufe k (ab 1) kostet baseCost × (1 + Wachstum × (k − 1)).
+ */
+export function getResearchScore(research: Partial<Record<ResearchId, number>>): number {
+  let credits = 0;
+  for (const id of RESEARCH_IDS) {
+    const level = research[id] ?? 0;
+    if (level <= 0) continue;
+    credits += RESEARCH_TIERS[RESEARCH[id].tier].baseCost * (level + (RESEARCH_COST_GROWTH_PER_LEVEL * level * (level - 1)) / 2);
+  }
+  return credits / SCORE_RESEARCH_CREDITS_PER_POINT;
+}
+
+/** Punkte eines Imperiums aufgeteilt nach Quadranten, Gebäuden, Schiffen (Flotten unterwegs zählen mit) und Forschung. */
 export interface EmpireScoreParts {
   quadrants: number;
   buildings: number;
   ships: number;
+  /** Phase 85 */
+  research: number;
 }
 
-type ScoreInput = Pick<Empire, 'quadrants' | 'buildings' | 'ships' | 'fleets'>;
+type ScoreInput = Pick<Empire, 'quadrants' | 'buildings' | 'ships' | 'fleets' | 'research'>;
 
 /**
  * Zwischenspeicher der Punkte je Imperium-Objekt (Laufzeit, Phase 79): KI-Züge prüfen jedes Ziel und rechnen sonst
@@ -48,13 +69,14 @@ export function getEmpireScoreParts(empire: ScoreInput): EmpireScoreParts {
     hit.input.quadrants === empire.quadrants &&
     hit.input.buildings === empire.buildings &&
     hit.input.ships === empire.ships &&
-    hit.input.fleets === empire.fleets
+    hit.input.fleets === empire.fleets &&
+    hit.input.research === empire.research
   ) {
     return { ...hit.parts };
   }
   const parts = computeScoreParts(empire);
   scoreCache.set(empire, {
-    input: { quadrants: empire.quadrants, buildings: empire.buildings, ships: empire.ships, fleets: empire.fleets },
+    input: { quadrants: empire.quadrants, buildings: empire.buildings, ships: empire.ships, fleets: empire.fleets, research: empire.research },
     parts,
   });
   return { ...parts };
@@ -69,13 +91,14 @@ function computeScoreParts(empire: ScoreInput): EmpireScoreParts {
     quadrants: empire.quadrants * SCORE_PER_QUADRANT,
     buildings: buildings * SCORE_PER_BUILDING,
     ships: ships * SCORE_PER_SHIP_POINT,
+    research: getResearchScore(empire.research),
   };
 }
 
-/** Punkte eines Imperiums für Rangliste und Größenschutz (Flotten unterwegs zählen mit). */
-export function getEmpireScore(empire: Pick<Empire, 'quadrants' | 'buildings' | 'ships' | 'fleets'>): number {
+/** Punkte eines Imperiums für Rangliste und Größenschutz (Flotten unterwegs und Forschung zählen mit). */
+export function getEmpireScore(empire: ScoreInput): number {
   const parts = getEmpireScoreParts(empire);
-  return parts.quadrants + parts.buildings + parts.ships;
+  return parts.quadrants + parts.buildings + parts.ships + parts.research;
 }
 
 /**

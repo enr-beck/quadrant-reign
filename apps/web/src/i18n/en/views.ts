@@ -139,6 +139,11 @@ export const shipyard: Messages['shipyard'] = {
   queued: 'Queued',
   count: 'Number',
   note: 'Costs include race and construction hall discounts. Ships in fleets and under construction also use capacity.',
+  brood: 'Brood/tick',
+  broodPerTick: (n: string) => `+${n}`,
+  broodNote: (total: string, pct: string, quadrants: N) =>
+    `Ship brood: +${total} ships per tick (${pct} of your ${quadrants} quadrants), split by the share of your ship types. New ships appear in your home sector.`,
+  broodPaused: 'Your ship capacity is full: the brood pauses until there is room again.',
   dismiss: 'Dismiss',
   dismissConfirm: (n: N, ship: string, cr: N, ti: N) => `Dismiss ${n}× ${ship} for good? You get back ${cr} credits and ${ti} titanium.`,
   dismissFinal: 'Yes, dismiss',
@@ -266,7 +271,7 @@ export const ranking: Messages['ranking'] = {
     rankPoints: (rank: N, points: N) => `#${rank} · ${points} pts`,
     pointsShare: (points: N, share: N) => `${points} points (${share})`,
   },
-  note: 'Score comes from quadrants, facilities and ships (including those under way). Equal scores share a rank; "behind" refers to the next better empire. The quadrant count sets the size corridor for attacks and espionage.',
+  note: 'Score comes from quadrants, facilities, ships (including those under way) and research. Equal scores share a rank; "behind" refers to the next better empire. The quadrant count sets the size corridor for attacks and espionage.',
 };
 
 export const quadrantIntel: Messages['quadrantIntel'] = {

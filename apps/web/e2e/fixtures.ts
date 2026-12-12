@@ -420,6 +420,17 @@ export function pioneerSession() {
  * Flotte 25 Schiffe über der Kapazität, alle als Patrouillenjäger im Heimatsektor (Phase 77):
  * Werft und Statusleiste warnen, im nächsten Tick verfallen 3 Schiffe (10 % von 25, aufgerundet).
  */
+/** Tech-Kollektiv mit 100 Quadranten, 30 Spreng- und 10 Schutzdrohnen (Schiffsbrut, Phase 84); `full` füllt die Kapazität. */
+export function broodSession(full = false) {
+  const s = createSession({ playerName: 'E2E-Imperium', race: 'collective', opponents: 3, seed: 7 });
+  const state = updateEmpire(s.state, s.playerId, (e) => {
+    const base = { ...e, quadrants: 100, ships: {}, shipQueue: [], fleets: [] };
+    const guard = full ? getShipCapacity(base) - 30 : 10;
+    return { ...base, ships: { collectiveBlastDrone: 30, collectiveGuardDrone: guard } };
+  });
+  return { session: { ...s, state } };
+}
+
 export function overCapacitySession() {
   const s = createSession({ playerName: 'E2E-Imperium', race: 'terran', opponents: 3, seed: 7 });
   const state = updateEmpire(s.state, s.playerId, (e) => {

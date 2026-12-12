@@ -5,12 +5,14 @@ import {
   countShips,
   getDecayCount,
   getShipCapacity,
+  getShipBroodRate,
   getShipExcess,
   getShipCost,
   getShipDismissRefund,
   getUsedCapacity,
   SHIP_DISMISS_REFUND_SHARE,
   SHIP_OVERCAPACITY_DECAY_RATE,
+  RACES,
   SHIP_TYPE_IDS,
   SHIPS,
   type Empire,
@@ -48,6 +50,8 @@ export function Shipyard({ game }: { game: GameApi }) {
   const capacity = getShipCapacity(e);
   const excess = getShipExcess(e);
   const homeShips = countShips(e.ships);
+  // Schiffsbrut (Phase 84): erwartete Schiffe je Tick, nur bei Rassen mit Bonus
+  const brood = getShipBroodRate(e);
   const inFleets = (id: ShipTypeId) => e.fleets.reduce((s, f) => s + (f.ships[id] ?? 0), 0);
   const inQueue = (id: ShipTypeId) => e.shipQueue.filter((o) => o.shipType === id).reduce((s, o) => s + o.count, 0);
   const building = e.shipQueue.map((o, i) => ({
@@ -80,6 +84,7 @@ export function Shipyard({ game }: { game: GameApi }) {
             <th className="num">{t.home}</th>
             {kind === 'combat' && <th className="num">{t.away}</th>}
             <th className="num">{t.queued}</th>
+            {brood && <th className="num">{t.brood}</th>}
             <th>{t.count}</th>
             <th />
           </tr>
@@ -122,6 +127,11 @@ export function Shipyard({ game }: { game: GameApi }) {
                   <td className="num" data-label={t.away}>{inFleets(id) ? fmt(inFleets(id)) : '–'}</td>
                 )}
                 <td className="num" data-label={t.queued}>{inQueue(id) ? fmt(inQueue(id)) : '–'}</td>
+                {brood && (
+                  <td className="num" data-label={t.brood}>
+                    {brood.byType[id] ? t.broodPerTick(i18n.fmtDecimal(brood.byType[id])) : '–'}
+                  </td>
+                )}
                 <td data-label={t.count}>
                   <CountInput
                     game={game}
@@ -181,6 +191,12 @@ export function Shipyard({ game }: { game: GameApi }) {
       <QueuePanel game={game} kind="ship" />
       <Panel title={t.combatTitle} aside={capacityInfo}>
         {table('combat')}
+        {brood && (
+          <p className="dim small" data-testid="ship-brood">
+            {t.broodNote(i18n.fmtDecimal(brood.perTick), i18n.fmtPct(RACES[e.race].modifiers.shipBrood), fmt(e.quadrants))}
+            {brood.free === 0 && <> {t.broodPaused}</>}
+          </p>
+        )}
         <p className="dim small">
           {t.dismissNote(i18n.fmtPct(SHIP_DISMISS_REFUND_SHARE))} <InfoButton label={t.statsInfoLabel}>{t.statsInfo}</InfoButton>
         </p>

@@ -123,25 +123,41 @@ function advanceEmpire(empire: Empire, tick: number): { empire: Empire; events: 
 }
 
 /**
- * Schiffsbrut eines Ticks (Phase 84, seit 0.80.0 je Tick): Quadranten × Rassenbonus Schiffe, aufgeteilt nach dem
- * Anteil jedes Typs an allen eigenen Schiffen (Heimatsektor und Flotten); ohne Schiffe SHIP_BROOD_FALLBACK_SHIP.
- * Bruchteile werden je Typ in broodProgress angesammelt; ganze Schiffe entstehen im Heimatsektor, höchstens bis zur
- * freien Kapazität, darüber hinaus verfallen sie (der Bruchteil bleibt). null bei Rassen ohne Bonus.
+ * Brut-Rate (Phase 84, seit 0.80.0 je Tick): Quadranten × Rassenbonus Schiffe je Tick, aufgeteilt nach dem Anteil jedes
+ * Typs an allen eigenen Schiffen (Heimatsektor und Flotten); ohne Schiffe alles als SHIP_BROOD_FALLBACK_SHIP.
+ * Rate vor der Kapazitätsgrenze; `free` = freie Plätze (0 = die Brut ruht). null bei Rassen ohne Bonus.
  */
-export function getShipBrood(empire: Empire): { bred: ShipCounts; progress: Partial<Record<ShipTypeId, number>> } | null {
+export function getShipBroodRate(
+  empire: Empire,
+): { perTick: number; byType: Partial<Record<ShipTypeId, number>>; free: number } | null {
   const bonus = RACES[empire.race].modifiers.shipBrood;
   const fallback = SHIP_BROOD_FALLBACK_SHIP[empire.race];
   if (bonus <= 0 || !fallback) return null;
   const perTick = empire.quadrants * bonus;
   const owned = empire.fleets.reduce((sum, fleet) => addShips(sum, fleet.ships), empire.ships);
   const ownedTotal = countShips(owned);
-  let free = Math.max(0, getShipCapacity(empire) - getUsedCapacity(empire));
+  const byType: Partial<Record<ShipTypeId, number>> = {};
+  for (const shipType of Object.keys(SHIPS) as ShipTypeId[]) {
+    const share = ownedTotal > 0 ? (owned[shipType] ?? 0) / ownedTotal : shipType === fallback ? 1 : 0;
+    if (share > 0) byType[shipType] = perTick * share;
+  }
+  return { perTick, byType, free: Math.max(0, getShipCapacity(empire) - getUsedCapacity(empire)) };
+}
+
+/**
+ * Schiffsbrut eines Ticks (Phase 84): die Rate aus getShipBroodRate; Bruchteile werden je Typ in broodProgress
+ * angesammelt; ganze Schiffe entstehen im Heimatsektor, höchstens bis zur freien Kapazität, darüber hinaus verfallen
+ * sie (der Bruchteil bleibt). null bei Rassen ohne Bonus.
+ */
+export function getShipBrood(empire: Empire): { bred: ShipCounts; progress: Partial<Record<ShipTypeId, number>> } | null {
+  const rate = getShipBroodRate(empire);
+  if (!rate) return null;
+  let free = rate.free;
   const bred: ShipCounts = {};
   const progress: Partial<Record<ShipTypeId, number>> = {};
   // feste Reihenfolge (SHIPS), damit die Verteilung knapper Kapazität deterministisch ist
   for (const shipType of Object.keys(SHIPS) as ShipTypeId[]) {
-    const share = ownedTotal > 0 ? (owned[shipType] ?? 0) / ownedTotal : shipType === fallback ? 1 : 0;
-    const total = tidyFraction((empire.broodProgress?.[shipType] ?? 0) + perTick * share);
+    const total = tidyFraction((empire.broodProgress?.[shipType] ?? 0) + (rate.byType[shipType] ?? 0));
     const whole = floorSafe(total);
     const granted = Math.min(free, whole);
     free -= granted;

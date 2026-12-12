@@ -13,7 +13,7 @@ export const newGame = {
       'Erforsche Technologien, baue eine Flotte und handle auf dem Markt.',
       'Spioniere andere Imperien aus und greife sie an, um ihnen Quadranten abzunehmen. Der Anfängerschutz hält dich anfangs aus allen Kämpfen heraus.',
     ],
-    goal: 'Ziel: Wachse schneller als die Konkurrenz und steige in der Rangliste auf. Punkte gibt es für Quadranten, Einrichtungen und Schiffe.',
+    goal: 'Ziel: Wachse schneller als die Konkurrenz und steige in der Rangliste auf. Punkte gibt es für Quadranten, Einrichtungen, Schiffe und Forschung.',
     more: 'Mehr zu den Grundlagen',
   },
   incompatible: 'Der gespeicherte Spielstand stammt aus einer älteren Version und wurde verworfen.',

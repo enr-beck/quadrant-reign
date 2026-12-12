@@ -3,7 +3,7 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSy
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { getEmpireScore, getRankingPoints } from '@quadrant-reign/game-core';
+import { getEmpireScore, getRankingPoints, getResearchScore } from '@quadrant-reign/game-core';
 import { lockFileFor } from '../src/lock';
 import { GameRoom } from '../src/room';
 import { rawDirFor, runSeasonCommand } from '../src/seasonCli';
@@ -60,7 +60,8 @@ describe('standingsFrom', () => {
     for (const s of standings) {
       const empire = r.state.empires[s.empireId]!;
       expect(s.points).toBe(getRankingPoints(getEmpireScore(empire)));
-      expect(Math.abs(s.quadrantPoints + s.buildingPoints + s.shipPoints - s.points)).toBeLessThanOrEqual(2);
+      expect(Math.abs(s.quadrantPoints + s.buildingPoints + s.shipPoints + s.researchPoints - s.points)).toBeLessThanOrEqual(3);
+      expect(s.researchPoints).toBe(Math.round(getResearchScore(empire.research)));
       expect(s.stats).toEqual(empire.stats);
       expect(s.researchLevels).toBe(Object.values(empire.research).reduce((a, b) => a + b, 0));
     }
@@ -112,7 +113,7 @@ describe('SeasonStore', () => {
     first.close();
     // Stand vor Phase 71 nachstellen: Spalte entfernen, Schema-Version 1
     const raw = new DatabaseSync(file);
-    raw.exec('ALTER TABLE standings DROP COLUMN emblem; PRAGMA user_version = 1;');
+    raw.exec('ALTER TABLE standings DROP COLUMN emblem; ALTER TABLE standings DROP COLUMN research_points; PRAGMA user_version = 1;');
     raw.close();
     const store = SeasonStore.open(file);
     expect(store.standings(r.matchId).map((s) => s.emblem)).toEqual([null, null, null, null]);
@@ -120,8 +121,31 @@ describe('SeasonStore', () => {
     expect(store.standings(r.matchId).every((s) => s.emblem !== null)).toBe(true);
     store.close();
     const check = new DatabaseSync(file);
-    expect((check.prepare('PRAGMA user_version').get() as { user_version: number }).user_version).toBe(2);
+    expect((check.prepare('PRAGMA user_version').get() as { user_version: number }).user_version).toBe(3);
     check.close();
+  });
+
+  it('migriert eine Datenbank mit Schema 2: alte Zeilen mit 0 Forschungspunkten, neues Archivieren mit Forschungspunkten (Phase 85)', () => {
+    const file = join(tempDir(), 'seasons.db');
+    const r = room(1);
+    const researched = { ...r.snapshot() };
+    const [id, empire] = Object.entries(researched.state.empires)[0]!;
+    researched.state = { ...researched.state, empires: { ...researched.state.empires, [id]: { ...empire, research: { ...empire.research, weaponTech: 2 } } } };
+    const input = { snapshot: researched, matchId: r.matchId, now: T0, ended: false, tickSeconds: 60, version: '0.80.0', rawFile: null };
+    const first = SeasonStore.open(file);
+    first.archive(input, 10);
+    first.close();
+    // Stand vor Phase 85 nachstellen: Spalte entfernen, Schema-Version 2
+    const raw = new DatabaseSync(file);
+    raw.exec('ALTER TABLE standings DROP COLUMN research_points; PRAGMA user_version = 2;');
+    raw.close();
+    const store = SeasonStore.open(file);
+    expect(store.standings(r.matchId).every((s) => s.researchPoints === 0)).toBe(true);
+    store.archive({ ...input, now: T0 + 1 }, 10);
+    const row = store.standings(r.matchId).find((s) => s.empireId === id)!;
+    expect(row.researchPoints).toBe(Math.round(getResearchScore({ weaponTech: 2 })));
+    expect(row.researchPoints).toBeGreaterThan(0);
+    store.close();
   });
 
   it('schreibt Messpunkte nur einmal je Tick und Imperium', () => {

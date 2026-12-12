@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ATTACK_COOLDOWN_TICKS, NEWBIE_PROTECTION_TICKS, SIZE_CORRIDOR_MAX, SIZE_CORRIDOR_MIN } from '../src/constants';
-import { checkCanAttack, checkCanSpy, checkQuadrantCorridor, getAttackCooldownRemaining, getEmpireScore, getEmpireScoreParts, getQuadrantCorridor, toPublicEmpire } from '../src/protection';
+import { ATTACK_COOLDOWN_TICKS, NEWBIE_PROTECTION_TICKS, RESEARCH_TIERS, SCORE_RESEARCH_CREDITS_PER_POINT, SIZE_CORRIDOR_MAX, SIZE_CORRIDOR_MIN } from '../src/constants';
+import { checkCanAttack, checkCanSpy, checkQuadrantCorridor, getAttackCooldownRemaining, getEmpireScore, getEmpireScoreParts, getQuadrantCorridor, getResearchScore, toPublicEmpire } from '../src/protection';
 import { REASONS } from '../src/reasons';
 import { updateEmpire } from '../src/state';
 import type { GameState } from '../src/types';
@@ -28,7 +28,42 @@ describe('getEmpireScore', () => {
       buildings: { spaceport: 10, titaniumMine: 5, dock: 0, scoutStation: 0, constructionHall: 0, naniteFactory: 0, resourceBunker: 0, undergroundHangar: 0, intelligenceCenter: 0 },
       ships: { terranEscortFrigate: 2 },
     });
-    expect(getEmpireScoreParts(e)).toEqual({ quadrants: 500, buildings: 75, ships: 70 * 0.025 });
+    expect(getEmpireScoreParts(e)).toEqual({ quadrants: 500, buildings: 75, ships: 70 * 0.025, research: 0 });
+  });
+
+  describe('Forschungspunkte (Phase 85)', () => {
+    const tier1 = RESEARCH_TIERS[1].baseCost / SCORE_RESEARCH_CREDITS_PER_POINT;
+    const tier3 = RESEARCH_TIERS[3].baseCost / SCORE_RESEARCH_CREDITS_PER_POINT;
+
+    it('jede Stufe zählt mit ihren Grundkosten: Stufe 1 = Grundkosten, jede weitere 25 % mehr', () => {
+      expect(getResearchScore({})).toBe(0);
+      expect(getResearchScore({ economicDevelopment: 1 })).toBe(tier1);
+      expect(getResearchScore({ economicDevelopment: 2 })).toBe(tier1 * (1 + 1.25));
+      // 10 Stufen: 10 + 0,25 × (0 + 1 + … + 9) = 21,25 × Grundkosten
+      expect(getResearchScore({ economicDevelopment: 10 })).toBeCloseTo(tier1 * 21.25);
+      expect(getResearchScore({ economicDevelopment: 10 })).toBeCloseTo(510);
+      expect(getResearchScore({ hyperdrive: 1 })).toBe(tier3);
+      expect(getResearchScore({ economicDevelopment: 1, hyperdrive: 1 })).toBe(tier1 + tier3);
+    });
+
+    it('zählt in Gesamtpunkten und Aufteilung, unabhängig vom Rassenrabatt auf Forschungskosten', () => {
+      const plain = makeEmpire('terran', { quadrants: 50 });
+      for (const race of ['terran', 'lumen'] as const) {
+        const base = makeEmpire(race, { quadrants: 50 });
+        const researched = { ...base, research: { ...base.research, economicDevelopment: 2, weaponTech: 1 } };
+        expect(getEmpireScoreParts(researched).research).toBe(tier1 * 3.25);
+        expect(getEmpireScore(researched)).toBe(getEmpireScore(base) + tier1 * 3.25);
+      }
+      expect(getEmpireScoreParts(plain).research).toBe(0);
+    });
+
+    it('rechnet neu, wenn sich nur die Forschung ändert (Cache)', () => {
+      const e = makeEmpire('terran', { quadrants: 50 });
+      const before = getEmpireScore(e);
+      const next = { ...e, research: { ...e.research, weaponTech: 1 } };
+      expect(getEmpireScore(next)).toBe(before + tier1);
+      expect(getEmpireScore(e)).toBe(before);
+    });
   });
 
   it('zählt Schiffe in Flotten mit', () => {

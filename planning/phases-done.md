@@ -388,6 +388,7 @@
 > Wortlaut der Einträge, wie er im Backlog stand. Offene Punkte stehen weiter in [backlog.md](backlog.md).
 
 ### Backlog A.–D. (Balancing & KI, Forschung, Einstieg, Markt)
+- [x] **Punkte für Forschungen?** (User, 2026-12-12): Heute zählen nur Quadranten, Einrichtungen und Schiffe. Forschungen mitzuzählen belohnt Forscher in der Rangliste; Punkte bestimmen aber nur noch die Rangliste (der Korridor hängt seit Phase 81 an den Quadranten), also kein Einfluss auf Angreifbarkeit. Klären: Gewicht je Stufe (z. B. nach Kosten wie bei Einrichtungen), Auswirkung auf die KI-Zielwahl (nutzt Punkte je Quadrant). Änderung an `score` in game-core → Minor-Version. → Phase 85 (0.81.0).
 **A. Balancing & KI** – umgesetzt als Phase 7.
 
 **B. Forschung ausbauen** – umgesetzt als Phase 8.

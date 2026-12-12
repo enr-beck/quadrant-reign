@@ -138,6 +138,11 @@ export const shipyard = {
   queued: 'Im Bau',
   count: 'Anzahl',
   note: 'Kosten enthalten Rassen- und Konstruktionshallen-Rabatte. Schiffe in Flotten und im Bau belegen ebenfalls Kapazität.',
+  brood: 'Brut/Tick',
+  broodPerTick: (n: string) => `+${n}`,
+  broodNote: (total: string, pct: string, quadrants: N) =>
+    `Schiffsbrut: +${total} Schiffe pro Tick (${pct} deiner ${quadrants} Quadranten), verteilt nach dem Anteil deiner Schiffstypen. Neue Schiffe erscheinen im Heimatsektor.`,
+  broodPaused: 'Die Schiffskapazität ist voll: Die Brut ruht, bis wieder Platz frei ist.',
   dismiss: 'Entlassen',
   dismissConfirm: (n: N, ship: string, cr: N, ti: N) => `${n}× ${ship} endgültig entlassen? Du bekommst ${cr} Credits und ${ti} Titanium zurück.`,
   dismissFinal: 'Ja, entlassen',
@@ -265,7 +270,7 @@ export const ranking = {
     rankPoints: (rank: N, points: N) => `${rank}. Platz · ${points} P.`,
     pointsShare: (points: N, share: N) => `${points} Punkte (${share})`,
   },
-  note: 'Punkte ergeben sich aus Quadranten, Einrichtungen und Schiffen (auch unterwegs). Gleiche Punkte teilen sich einen Platz; der Rückstand bezieht sich auf das nächstbessere Imperium. Die Quadrantenzahl bestimmt den Größenkorridor für Angriff und Spionage.',
+  note: 'Punkte ergeben sich aus Quadranten, Einrichtungen, Schiffen (auch unterwegs) und Forschung. Gleiche Punkte teilen sich einen Platz; der Rückstand bezieht sich auf das nächstbessere Imperium. Die Quadrantenzahl bestimmt den Größenkorridor für Angriff und Spionage.',
 };
 
 export const quadrantIntel = {

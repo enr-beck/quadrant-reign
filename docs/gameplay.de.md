@@ -300,7 +300,7 @@ Die Galaxie listet die anderen Imperien. Ausspionieren oder angreifen darfst du 
 
 ![Rangliste mit Imperiums-Treemap und Tabelle](screenshots/de/09-ranking.png)
 
-Die Rangliste ordnet alle Imperien nach Punkten aus Quadranten, Einrichtungen und Schiffen. Die Treemap über der Tabelle zeigt jedes Imperium als Kachel: Ihre Fläche sind die Punkte, ihre Farbe die Rasse. Dein eigenes Imperium ist umrandet.
+Die Rangliste ordnet alle Imperien nach Punkten aus Quadranten, Einrichtungen, Schiffen und Forschung. Die Treemap über der Tabelle zeigt jedes Imperium als Kachel: Ihre Fläche sind die Punkte, ihre Farbe die Rasse. Dein eigenes Imperium ist umrandet.
 
 ## Berichte
 

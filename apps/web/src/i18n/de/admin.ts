@@ -165,6 +165,7 @@ export const adminSeasons = {
   quadrantPoints: 'Punkte Quadranten',
   buildingPoints: 'Punkte Gebäude',
   shipPoints: 'Punkte Schiffe',
+  researchPoints: 'Punkte Forschung',
   quadrants: 'Quadranten',
   research: 'Forschungsstufen',
   racesTitle: 'Rassen-Auswertung',

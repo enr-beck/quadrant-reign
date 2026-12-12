@@ -704,6 +704,12 @@ export const SCORE_PER_BUILDING = 5;
  * Phase 75: 0,25 → 0,025, weil die Schiffswerte ×10 sind.
  */
 export const SCORE_PER_SHIP_POINT = 0.025;
+/**
+ * Punkte für Forschung (Phase 85): Jede erreichte Stufe zählt mit ihren Grundkosten (ohne Rassenmodifikator)
+ * geteilt durch diesen Wert. Zum Vergleich: Einrichtungen ~500 Credits je Punkt, Quadranten im Spätspiel ~4000.
+ * Ebene 1 Stufe 1 = 24 Punkte, Ebene 1 komplett = 510, Ebene 3 komplett = 2550.
+ */
+export const SCORE_RESEARCH_CREDITS_PER_POINT = 2_500;
 
 // ---------------------------------------------------------------------------
 // KI (Phase 2)

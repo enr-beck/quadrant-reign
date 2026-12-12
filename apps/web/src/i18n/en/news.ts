@@ -16,6 +16,13 @@ export const news: Messages['news'] = {
   },
   kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
   entries: {
+    '0.81.0': {
+      title: 'Points for research, ship brood in the shipyard',
+      items: [
+        added('Tech Collective: the shipyard now shows how many ships the ship brood adds per tick, in total and per ship type in the column "Brood/tick". When your ship capacity is full, it says that the brood pauses.'),
+        changed('Research now counts towards your score: every researched level adds points according to its cost, e.g. 24 for the first level of a tier 1 research, 510 for a complete tier 1 research and 2,550 for a complete tier 3 research. A race discount on research does not cost you points. This affects the ranking and size protection, not the size corridor (still based on quadrants).'),
+      ],
+    },
     '0.80.2': {
       title: 'Calmer target list',
       items: [

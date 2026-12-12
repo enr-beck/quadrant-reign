@@ -49,6 +49,7 @@ function toSeasonStanding(s: Standing): SeasonStanding {
     quadrantPoints: s.quadrantPoints,
     buildingPoints: s.buildingPoints,
     shipPoints: s.shipPoints,
+    researchPoints: s.researchPoints,
     researchLevels: s.researchLevels,
   };
 }

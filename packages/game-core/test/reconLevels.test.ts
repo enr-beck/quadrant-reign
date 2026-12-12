@@ -153,6 +153,18 @@ describe('Schätzung aus einem Bericht', () => {
     const half = guessShipsFromScore(target.race, getEmpireScore(target), intel, 0.5);
     for (const id of Object.keys(guess) as (keyof typeof guess)[]) expect(half[id]!).toBeLessThanOrEqual(Math.ceil(guess[id]! / 2));
   });
+
+  it('Forschung in der Punktzahl (Phase 85): abgezogen, wenn der Bericht sie enthält, sonst Schätzung höher', () => {
+    const s = game();
+    const base = s.empires[B]!;
+    const target = { ...base, ships: {}, research: { ...base.research, economicDevelopment: 5, defenseBelt: 3 } };
+    const score = getEmpireScore(target);
+    const intel: SpyIntel = { resources: target.resources, quadrants: target.quadrants, buildings: target.buildings };
+    // Forschung bekannt: keine Schiffspunkte übrig, also keine Schiffe
+    expect(guessShipsFromScore(target.race, score, { ...intel, research: target.research })).toEqual({});
+    // Forschung unbekannt: die Forschungspunkte werden als Schiffe geschätzt (vorsichtig zu hoch)
+    expect(Object.keys(guessShipsFromScore(target.race, score, intel)).length).toBeGreaterThan(0);
+  });
 });
 
 describe('Austauschcode mit nicht aufgeklärten Teilen', () => {

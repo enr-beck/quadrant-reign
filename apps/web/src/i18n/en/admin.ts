@@ -166,6 +166,7 @@ export const adminSeasons: Messages['adminSeasons'] = {
   quadrantPoints: 'Quadrant points',
   buildingPoints: 'Building points',
   shipPoints: 'Ship points',
+  researchPoints: 'Research points',
   quadrants: 'Quadrants',
   research: 'Research levels',
   racesTitle: 'Race summary',

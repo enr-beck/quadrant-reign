@@ -279,6 +279,7 @@ function StandingsTable({ standings }: { standings: readonly SeasonStanding[] })
           <th className="num">{t.quadrantPoints}</th>
           <th className="num">{t.buildingPoints}</th>
           <th className="num">{t.shipPoints}</th>
+          <th className="num">{t.researchPoints}</th>
           <th className="num">{t.quadrants}</th>
           <th className="num">{t.research}</th>
         </tr>
@@ -305,6 +306,9 @@ function StandingsTable({ standings }: { standings: readonly SeasonStanding[] })
             </td>
             <td className="num" data-label={t.shipPoints}>
               {fmt(s.shipPoints)}
+            </td>
+            <td className="num" data-label={t.researchPoints}>
+              {fmt(s.researchPoints)}
             </td>
             <td className="num" data-label={t.quadrants}>
               {fmt(s.quadrants)}
