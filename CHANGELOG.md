@@ -406,7 +406,7 @@ Combined release of phases 72–77 and 79 (developed under the unpublished inter
 
 ### Changed
 - **AI resource reserve (live feedback #23).** The AI used to spend almost all its resources every tick; its only reserve was a fixed `reserveCredits` of 5,000 credits and it kept no titanium at all, so stealing from an AI empire yielded next to nothing (median 0.05 ticks of the thief's income). New `aiReserve(empire, profile)` in `ai.ts`: the AI keeps `reserveTicks` (new `AiProfile` field, `10` in `BASE_AI_PROFILE`) ticks of its own income, `getCreditsPerTick` and `getTitaniumPerTick`, with `reserveCredits` as the lower bound for credits. The reserve applies to all AI spending: buildings (`affordableCount` now checks a credits and a titanium budget), ships (`buyShips`/`aiBuildShips` only use titanium above the reserve), research, quadrants and the market (buy budget; sell orders never go below the titanium reserve). No emergency access after lost battles. Game rules, protocol and save format are unchanged.
-- Measured with 3 seeds × 2,000 ticks, 20 AI (candidates 3/5/10 ticks, details in `planning/phase-68-ai-reserve.md`): unprotected AI stock 1.3 → 10.2 ticks of income (median), loot per theft at an AI 0.05 → 0.50 ticks of the thief's income (90th percentile 0.43 → 1.20), share of AI stock in resource bunkers 58 % → 10 %. AI development does not suffer: quadrants per AI 6,296 → 11,595, score 218k → 267k. AI-on-AI thefts rise from 350 to 6,721 because AI targets now pass `AI_SPY_THEFT_MIN_VALUE_PER_QUADRANT`; reconnaissance and sabotage drop accordingly; thefts on active players stay at the previous level.
+- Measured with 3 seeds × 2,000 ticks, 20 AI (candidates 3/5/10 ticks, details in `planning/phase-068-ai-reserve.md`): unprotected AI stock 1.3 → 10.2 ticks of income (median), loot per theft at an AI 0.05 → 0.50 ticks of the thief's income (90th percentile 0.43 → 1.20), share of AI stock in resource bunkers 58 % → 10 %. AI development does not suffer: quadrants per AI 6,296 → 11,595, score 218k → 267k. AI-on-AI thefts rise from 350 to 6,721 because AI targets now pass `AI_SPY_THEFT_MIN_VALUE_PER_QUADRANT`; reconnaissance and sabotage drop accordingly; thefts on active players stay at the previous level.
 
 ### Added
 - `npm run simulate -- --theft N`: theft analysis sampled every N ticks: unprotected stock in ticks of the target's own income, loot of a theft by each AI thief (all its spy ships) in ticks of the thief's income, and the bunkered share of stock, each per target group (median and 90th percentile).
@@ -801,7 +801,7 @@ Protocol version and save format unchanged. Existing empires with more than 15 %
 - **Conquest limit** (phase 47): a victory conquers at most `CONQUEST_MAX_SHARE_OF_OWN` (1 = 100%) of the attacker's own quadrants (`getConquestCount` now takes `Pick<Empire, 'race' | 'quadrants'>`). Without a race bonus it only applies against targets more than ten times as large; it prevents an empire from multiplying its size with a single win. Applies to combat and combat calculator alike.
 
 ### Notes
-- Checked by simulation (20 AI, 2 passive and 2 peaceful players, 5 seeds × 3,000 ticks; details in `planning/phase-47-open-corridor-upward.md`): practically neutral in an AI-only world (about 20 more upward attacks out of ~26,700, the AI only attacks weakly defended larger empires). Protocol version unchanged.
+- Checked by simulation (20 AI, 2 passive and 2 peaceful players, 5 seeds × 3,000 ticks; details in `planning/phase-047-open-corridor-upward.md`): practically neutral in an AI-only world (about 20 more upward attacks out of ~26,700, the AI only attacks weakly defended larger empires). Protocol version unchanged.
 
 ## [0.46.0] - 2026-12-08
 
@@ -815,7 +815,7 @@ Protocol version and save format unchanged. Existing empires with more than 15 %
 - Help: base defense value and size protection.
 
 ### Notes
-- Checked by simulation (20 AI, 2 passive and 2 peaceful players, 5 seeds × 3,000 ticks; details in `planning/phase-46-base-defense-size-protection.md`): about 2.9× as many attacks as before, much smaller gaps between empires (Gini of AI quadrants 0.25 instead of 0.41), passive newcomers keep 49 of 50 quadrants (37 before).
+- Checked by simulation (20 AI, 2 passive and 2 peaceful players, 5 seeds × 3,000 ticks; details in `planning/phase-046-base-defense-size-protection.md`): about 2.9× as many attacks as before, much smaller gaps between empires (Gini of AI quadrants 0.25 instead of 0.41), passive newcomers keep 49 of 50 quadrants (37 before).
 
 ## [0.45.2] - 2026-12-08
 

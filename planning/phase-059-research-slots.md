@@ -1,6 +1,6 @@
 # Phase 59: Forschungsplätze auf Ebene 3
 
-> Übersicht: [plan.md](plan.md) · Stand: ✅ umgesetzt 2026-12-09 (Version 0.59.0) (Wunsch des Betreibers, 2026-12-09; Prüfung in [Phase 58](phase-58-tier3-research.md))
+> Übersicht: [plan.md](plan.md) · Stand: ✅ umgesetzt 2026-12-09 (Version 0.59.0) (Wunsch des Betreibers, 2026-12-09; Prüfung in [Phase 58](phase-058-tier3-research.md))
 
 ## Ausgangslage
 Forschung begrenzt heute nur die Zeit: Alle 210 Stufen dauern etwa 5.900 Ticks. In langen Runden haben am Ende alle

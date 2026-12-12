@@ -1,6 +1,6 @@
 # Phase 26: Benutzerkonten (Stufe 2)
 
-> Übersicht: [plan.md](plan.md) · Stand: ✅ abgeschlossen (0.26.0) · Vorgänger: [phase-24-accounts.md](phase-24-accounts.md)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ abgeschlossen (0.26.0) · Vorgänger: [phase-024-accounts.md](phase-024-accounts.md)
 
 ## Ziel & Scope
 Spieler verwalten ihr Konto selbst, und der Betreiber kann bei vergessenem Passwort helfen. Dazu gehören die Datenschutzrechte auf Auskunft und Löschung (DSGVO).

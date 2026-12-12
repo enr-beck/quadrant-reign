@@ -1,6 +1,6 @@
 # Phase 79: Dynamischer Gebäudemix der KI, Abriss und Schiffstausch
 
-> Übersicht: [plan.md](plan.md) · Stand: ✅ abgeschlossen 2026-12-11, Version 0.72.0 (User, 2026-12-11; Folge der Messungen in [Phase 78](phase-78-terran-patrol-fighter.md))
+> Übersicht: [plan.md](plan.md) · Stand: ✅ abgeschlossen 2026-12-11, Version 0.72.0 (User, 2026-12-11; Folge der Messungen in [Phase 78](phase-078-terran-patrol-fighter.md))
 
 ## Ausgangslage
 Der Gebäudemix der KI ist je Rasse fest (`AiProfile.buildingMix` in `constants.ts`, meist 25 % Weltraumhäfen und 25 % Titanium-Minen) und richtet sich nicht nach dem Bedarf. Fehlt Titanium, kauft die KI nur auf dem Markt nach (`aiTrade`). Gebäude baut sie nie ab, Schiffe entlässt sie nie.

@@ -47,7 +47,7 @@ Ursache: Der **Patrouillenjäger** (Angriff 20, Verteidigung 23, 600 Credits) is
 
 - 2026-12-11: **Zurückgestellt** (User): Erst Phase 79 (dynamischer Gebäudemix der KI) umsetzen, dann ohne Änderung am Patrouillenjäger neu messen. Verschwindet der Ausreißer, wird diese Phase verworfen; sonst Variante A ohne festen Minenanteil. Batch 2 (KI mit 35 % Minen): A 60.802 Punkte Terraner-KI, Chitari 67.208, Lumen 51.076, Angriffe auf Spieler 1,1; B lässt die Chitari auch mit mehr Minen abstürzen (KI 14.045, aktiv 40.736). Fregatten mit 40 % Minen 118.919 Punkte.
 
-- 2026-12-11: **Verworfen** (User). Mit dem dynamischen Gebäudemix aus Phase 79 bremst Titanium die Terraner-KI kaum noch: Variante A senkt sie nur von 164.115 auf 151.270 Punkte (1,8-Fache der zweitstärksten KI-Rasse), als Spielerrasse liegen die Terraner im Mittelfeld. Der Ausreißer kommt nicht von den Schiffskosten; Messungen in [Phase 79](phase-79-ai-dynamic-economy.md). Der Patrouillenjäger bleibt bei 600 Cr.
+- 2026-12-11: **Verworfen** (User). Mit dem dynamischen Gebäudemix aus Phase 79 bremst Titanium die Terraner-KI kaum noch: Variante A senkt sie nur von 164.115 auf 151.270 Punkte (1,8-Fache der zweitstärksten KI-Rasse), als Spielerrasse liegen die Terraner im Mittelfeld. Der Ausreißer kommt nicht von den Schiffskosten; Messungen in [Phase 79](phase-079-ai-dynamic-economy.md). Der Patrouillenjäger bleibt bei 600 Cr.
 
 ## Offene Punkte
 - **Terraner-KI weiter beim 1,8- bis 1,9-Fachen** der zweitstärksten KI-Rasse: wird kaum angegriffen (Verteidigung je Quadrant, `attackMargin` der Angreifer). Bei Bedarf eigene Untersuchung über die Angriffsschwelle der KI, nicht über die Schiffskosten.

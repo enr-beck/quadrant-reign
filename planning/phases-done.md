@@ -4,7 +4,7 @@
 
 
 ### Phase 1: Projekt-Setup & `game-core` Fundament ✅ (abgeschlossen 2026-12-05)
-> Detailplan & Stand: [phase-01-game-core.md](phase-01-game-core.md)
+> Detailplan & Stand: [phase-001-game-core.md](phase-001-game-core.md)
 
 - Monorepo/Workspace einrichten (`packages/game-core`, `apps/web`, Vitest).
 - Deterministischen PRNG (Seed im `GameState`) anlegen, damit Simulationen reproduzierbar sind.
@@ -14,7 +14,7 @@
 - Unit-Tests für Produktion, Kostenmodifikatoren, Bauschleifen und Validierung schreiben.
 
 ### Phase 2: Kampf, Spionage & KI-Gegner ✅ (abgeschlossen 2026-12-05)
-> Detailplan & Stand: [phase-02-combat-ai.md](phase-02-combat-ai.md)
+> Detailplan & Stand: [phase-002-combat-ai.md](phase-002-combat-ai.md)
 
 - Flottenbewegungen (Anflug-Ticks), Kampfauflösung (`combat.ts`) und Spionageaktionen (`espionage.ts`) in `game-core` implementieren.
 - Schutzmechaniken (Größenkorridor, Anfängerschutz, Angriffs-Cooldown) ergänzen.
@@ -22,7 +22,7 @@
 - Unit-Tests für Kampfformeln, Spionage-Wahrscheinlichkeiten und Schutzregeln schreiben.
 
 ### Phase 3: Spielbares Web-Frontend (`apps/web`) ✅ (abgeschlossen 2026-12-05)
-> Detailplan & Stand: [phase-03-web-ui.md](phase-03-web-ui.md)
+> Detailplan & Stand: [phase-003-web-ui.md](phase-003-web-ui.md)
 
 - Klassisches, übersichtliches Strategie-UI im Retro-Sci-Fi-Stil (dunkles Theme, klare Tabellen, kompakte Statusleiste).
 - Ansichten:
@@ -37,7 +37,7 @@
 - Steuerung: Manueller Button „Nächster Tick“ + optionaler Auto-Tick-Timer (z. B. 5s / 15s / 60s) + `localStorage`-Savegame + Reset/Neues Spiel.
 
 ### Phase 4: Backend & WebSockets (Multiplayer) ✅ (abgeschlossen 2026-12-05)
-> Detailplan & Stand: [phase-04-multiplayer-server.md](phase-04-multiplayer-server.md)
+> Detailplan & Stand: [phase-004-multiplayer-server.md](phase-004-multiplayer-server.md)
 
 - `apps/server` mit Node.js/Bun + TypeScript + `ws` aufsetzen.
 - Gemeinsames Nachrichtenprotokoll (`ClientMessage` / `ServerEvent`) definieren.
@@ -45,27 +45,27 @@
 - Umgesetzt mit gefilterter Spielersicht (`PlayerView`) und Online-Modus im Web-Frontend.
 
 ### Phase 5: Mehrsprachigkeit & Themes ✅ (abgeschlossen 2026-12-05)
-> Detailplan & Stand: [phase-05-i18n-themes.md](phase-05-i18n-themes.md)
+> Detailplan & Stand: [phase-005-i18n-themes.md](phase-005-i18n-themes.md)
 
 - Deutsch und Englisch (Standard nach Browsersprache), umschaltbar.
 - Vier Farbthemes: Retro-Sci-Fi Blau (Standard), Terminal Grün, Imperial Rot/Gold, Hell.
 - Auswahl auf dem Startbildschirm und im Spiel, gespeichert im Browser.
 
 ### Phase 6: Absicherung des Online-Modus ✅ (abgeschlossen 2026-12-05)
-> Detailplan & Stand: [phase-06-server-security.md](phase-06-server-security.md)
+> Detailplan & Stand: [phase-006-server-security.md](phase-006-server-security.md)
 
 - Origin-Prüfung, Verbindungs- und Nachrichtenlimits, Beitrittslimit pro IP, Heartbeat.
 - Tokens nur gehasht gespeichert; TLS direkt im Server oder hinter einem Reverse-Proxy.
 
 ### Phase 7: Balancing & KI ✅ (abgeschlossen 2026-12-05)
-> Detailplan & Stand: [phase-07-balancing-ai.md](phase-07-balancing-ai.md)
+> Detailplan & Stand: [phase-007-balancing-ai.md](phase-007-balancing-ai.md)
 
 - KI expandiert schneller: annektiert, bevor alle Quadranten bebaut sind, und baut Gebäude in größeren Aufträgen.
 - Längere Bauzeiten: Gebäude, Schiffe und Forschung brauchen doppelt so viele Ticks.
 - Werft zeigt Kampf- und Spionageschiffe in getrennten Tabellen.
 
 ### Phase 8: Forschungsbaum ✅ (abgeschlossen 2026-12-05)
-> Detailplan & Stand: [phase-08-research-tree.md](phase-08-research-tree.md)
+> Detailplan & Stand: [phase-008-research-tree.md](phase-008-research-tree.md)
 
 - 11 Technologien auf 3 Ebenen mit Voraussetzungen und Höchststufen. Kosten und Dauer hängen von der Ebene ab, jede Stufe verteuert nur dieselbe Forschung.
 - Neu: Tarnfelder, Abwehrnetz, Hyperraumantrieb, Kolonialverwaltung.
@@ -73,88 +73,88 @@
 - Nebenbei: Rassennamen in Galaxie und Rangliste in einer Fraktionsfarbe.
 
 ### Phase 9: Einstieg – Aufträge, Tutorial, Hilfe, Späteinsteiger ✅ (abgeschlossen 2026-12-05)
-> Detailplan & Stand: [phase-09-onboarding.md](phase-09-onboarding.md)
+> Detailplan & Stand: [phase-009-onboarding.md](phase-009-onboarding.md)
 
 - Feste Auftragskette mit Belohnungen (13 Aufträge); die ersten 8 sind das Tutorial. Aufträge gelten nur für Spieler, nicht für die KI.
 - Reiter „Hilfe“ mit Themen und Suche; alle Zahlen kommen aus den Konstanten.
 - Späteinsteiger in laufenden Partien bekommen Quadranten bis zur Hälfte des Durchschnitts, Kapital zum Bebauen und einen längeren Anfängerschutz.
 
 ### Phase 10: Markt ✅ (abgeschlossen 2026-12-05)
-> Detailplan & Stand: [phase-10-market.md](phase-10-market.md)
+> Detailplan & Stand: [phase-010-market.md](phase-010-market.md)
 
 - Reiter „Markt“: Titanium gegen Credits kaufen und verkaufen, zu einem gemeinsamen Kurs für alle Imperien.
 - Der Kurs reagiert auf Angebot und Nachfrage, hat Grenzen und kehrt jeden Tick ein Stück zum Grundkurs zurück. Auf jeden Handel kommt eine Gebühr.
 - Die KI kauft bei Titanium-Mangel und verkauft großen Überschuss.
 
 ### Phase 11: Dokumentation & Neuigkeiten ✅ (abgeschlossen 2026-12-05)
-> Detailplan & Stand: [phase-11-docs-news.md](phase-11-docs-news.md)
+> Detailplan & Stand: [phase-011-docs-news.md](phase-011-docs-news.md)
 
 - `README.md` und `CHANGELOG.md` im Projektwurzelverzeichnis; der Changelog fasst die bisherigen Commits je Phase zusammen.
 - Reiter „Neuigkeiten“ im Spiel mit denselben Versionen, mit Hinweis auf ungelesene Einträge.
 
 ### Phase 12: Kursgraph am Markt ✅ (abgeschlossen 2026-12-05)
-> Detailplan & Stand: [phase-12-price-chart.md](phase-12-price-chart.md)
+> Detailplan & Stand: [phase-012-price-chart.md](phase-012-price-chart.md)
 
 - Der Spielkern speichert den Schlusskurs der letzten Ticks; der Markt-Reiter zeigt ihn als Liniendiagramm.
 
 ### Phase 13: Imperien als Cushion-Treemap ✅ (abgeschlossen 2026-12-05)
-> Detailplan & Stand: [phase-13-treemap.md](phase-13-treemap.md)
+> Detailplan & Stand: [phase-013-treemap.md](phase-013-treemap.md)
 
 - Die Rangliste zeigt über der Tabelle alle Imperien als Cushion-Treemap: Die Fläche entspricht den Punkten, die Farbe der Rasse.
 
 ### Phase 14: Verlaufsdiagramme für das eigene Imperium ✅ (abgeschlossen 2026-12-05)
-> Detailplan & Stand: [phase-14-empire-history.md](phase-14-empire-history.md)
+> Detailplan & Stand: [phase-014-empire-history.md](phase-014-empire-history.md)
 
 - Der Spielkern speichert je Imperium einen Messpunkt pro Tick (Punkte, Platz, Quadranten, Credits, Titanium); die Kommandozentrale zeigt ihn als Liniendiagramm.
 
 ### Phase 15: Racherecht ✅ (abgeschlossen 2026-12-05)
-> Detailplan & Stand: [phase-15-revenge.md](phase-15-revenge.md)
+> Detailplan & Stand: [phase-015-revenge.md](phase-015-revenge.md)
 
 - Wer angegriffen wurde, darf den Angreifer für eine begrenzte Zeit auch außerhalb des Punktekorridors angreifen und ausspionieren; ein Gegenangriff verbraucht das Recht.
 
 ### Phase 16: Hinweis auf neue Versionen ✅ (abgeschlossen 2026-12-05)
-> Detailplan & Stand: [phase-16-update-notice.md](phase-16-update-notice.md)
+> Detailplan & Stand: [phase-016-update-notice.md](phase-016-update-notice.md)
 
 - Erscheint eine neue Version, während das Spiel offen ist, zeigt der Browser einen Hinweis mit Link zum Neuladen; der Spielstand bleibt erhalten.
 
 ### Phase 17: Spielanleitung im Spiel ✅ (abgeschlossen 2026-12-05)
-> Detailplan & Stand: [phase-17-gameplay-page.md](phase-17-gameplay-page.md)
+> Detailplan & Stand: [phase-017-gameplay-page.md](phase-017-gameplay-page.md)
 
 - Die Anleitung aus `docs/gameplay.md` als Seite im Spiel, auf Deutsch und Englisch mit Screenshots je Sprache, erreichbar vom Startbildschirm und aus der Hilfe.
 
 ### Phase 18: Art der Änderung in den Neuigkeiten ✅ (abgeschlossen 2026-12-05)
-> Detailplan & Stand: [phase-18-news-labels.md](phase-18-news-labels.md)
+> Detailplan & Stand: [phase-018-news-labels.md](phase-018-news-labels.md)
 
 - Jeder Punkt im Reiter „Neuigkeiten“ trägt ein Etikett Neu, Geändert oder Behoben, auch die älteren Versionen. Jede Version zeigt Datum und Uhrzeit ihres Commits.
 - Dazu veröffentlicht: Rassen und Schiffe in Hilfe und Spielanleitung (Nachtrag zu Phase 17).
 
 ### Phase 19: Chat (kleine Fassung) ✅ (abgeschlossen 2026-12-05)
-> Detailplan & Stand: [phase-19-chat.md](phase-19-chat.md)
+> Detailplan & Stand: [phase-019-chat.md](phase-019-chat.md)
 
 - Globaler Chat je Online-Partie über die bestehende WebSocket-Verbindung, mit Verlauf der letzten Nachrichten, Ratenbegrenzung und Blockieren im eigenen Browser. Allianz-/Direktnachrichten, Melden und Moderation folgen mit den Konten.
 
 ### Phase 20: Ansichten über die Adresse erreichbar ✅ (abgeschlossen 2026-12-05)
-> Detailplan & Stand: [phase-20-hash-routes.md](phase-20-hash-routes.md)
+> Detailplan & Stand: [phase-020-hash-routes.md](phase-020-hash-routes.md)
 
 - Jeder Reiter hat einen eigenen Hash (`#market`, `#galaxy` …), Hilfe-Themen einen Unterpfad (`#help/combat`). Lesezeichen, Links von außen, Zurück-Taste und Neuladen führen in den richtigen Reiter.
 
 ### Phase 21: Direkte Links zu Berichten und Neuigkeiten ✅ (abgeschlossen 2026-12-06)
-> Detailplan & Stand: [phase-21-report-links.md](phase-21-report-links.md)
+> Detailplan & Stand: [phase-021-report-links.md](phase-021-report-links.md)
 
 - `#reports/<id>` öffnet einen Bericht, `#news/<version>` springt zu einer Version. Ereignisse in der Kommandozentrale führen zum Bericht, „Jetzt neu laden“ nach einem Update zu den Neuigkeiten der neuen Version. Auf dem Smartphone beginnt das Spiel nach dem Start oben.
 
 ### Phase 22: Admin-Oberfläche ✅ (abgeschlossen 2026-12-06)
-> Detailplan & Stand: [phase-22-admin.md](phase-22-admin.md)
+> Detailplan & Stand: [phase-022-admin.md](phase-022-admin.md)
 
 - Admin-Ansicht in Online-Partien: alle Imperien mit ihren Werten sehen und Credits, Titanium, Quadranten, Einrichtungen und Schiffe ändern. Admin sind die Imperien aus der Serverkonfiguration `ADMIN_EMPIRES` (zunächst nur „Cap“). Betroffene Spieler sehen ein Ereignis.
 
 ### Phase 23: Admin – Änderungsprotokoll und Hinzufügen ✅ (abgeschlossen 2026-12-06)
-> Detailplan & Stand: [phase-23-admin-log.md](phase-23-admin-log.md)
+> Detailplan & Stand: [phase-023-admin-log.md](phase-023-admin-log.md)
 
 - Die Admin-Ansicht zeigt ein Protokoll aller Änderungen (wer, wann, welches Imperium, alter und neuer Wert). Felder nehmen auch Zuschläge wie `+1000` an; gerechnet wird auf dem Server.
 
 ### Phase 24: Benutzerkonten ✅ (Stufe 1 abgeschlossen 2026-12-06; Voraussetzung für Premium)
-> Detailplan & Stand: [phase-24-accounts.md](phase-24-accounts.md)
+> Detailplan & Stand: [phase-024-accounts.md](phase-024-accounts.md)
 
 - **Stufe 1 (diese Phase):** Benutzername und Passwort (ohne E-Mail), Konten und Sitzungen in SQLite (`node:sqlite`), Imperien gehören Konten, bestehende Token-Imperien lassen sich übernehmen, Admin je Konto.
 - **Stufe 2:** in Phase 26 (Passwort ändern und zurücksetzen, Konto löschen, Datenexport). E-Mail erst, wenn sie gebraucht wird.
@@ -167,80 +167,80 @@
 - Persistenz voraussichtlich mit einer Datenbank statt JSON-Datei (Konten, Sitzungen, später Zahlungen).
 
 ### Phase 25: Warteschlangen ✅ (abgeschlossen 2026-12-06)
-> Detailplan & Stand: [phase-25-queues.md](phase-25-queues.md)
+> Detailplan & Stand: [phase-025-queues.md](phase-025-queues.md)
 
 - Je eine Warteschlange für Einrichtungen, Schiffe, Quadranten und Forschung mit höchstens 10 Einträgen. Einträge starten strikt der Reihe nach, sobald Ressourcen und Platz reichen; Kosten und Bauzeiten bleiben gleich. Entfernen und Verschieben möglich.
 - Vorerst für alle Spieler. Später können sie zur Premium-Funktion werden (siehe Premium-Account unten; Prüfung auf dem Server, game-core bleibt gleich).
 
 ### Phase 26: Benutzerkonten – Stufe 2 ✅ (abgeschlossen 2026-12-06)
-> Detailplan & Stand: [phase-26-accounts-2.md](phase-26-accounts-2.md)
+> Detailplan & Stand: [phase-026-accounts-2.md](phase-026-accounts-2.md)
 
 - Passwort ändern (andere Sitzungen enden), Zurücksetzen durch den Betreiber per Kommandozeile (`npm run accounts -- reset-password <Name>`), Datenexport als JSON und Konto löschen (die KI übernimmt das Imperium unter einem KI-Namen, Chatnachrichten werden entfernt). Neuer Reiter „Konto“.
 
 ### Phase 27: Neue Rassen – Korund-Clans und Lumen-Orden ✅ (abgeschlossen 2026-12-06)
-> Detailplan & Stand: [phase-27-races.md](phase-27-races.md)
+> Detailplan & Stand: [phase-027-races.md](phase-027-races.md)
 
 - Zwei neue Rassen mit neuen Hebeln: Korund-Clans (Titanium, günstigere Einrichtungen, Verteidigung; Nachteil Angriff) und Lumen-Orden (billigere und schnellere Forschung, Spionageabwehr; Nachteil Schiffskapazität). Je vier Kampfschiffe und ein Spionageschiff, KI-Profile, Fraktionsfarben.
 
 ### Phase 28: Rückkehr-Zusammenfassung und Feedback ✅ (abgeschlossen 2026-12-06)
-> Detailplan & Stand: [phase-28-return-feedback.md](phase-28-return-feedback.md)
+> Detailplan & Stand: [phase-028-return-feedback.md](phase-028-return-feedback.md)
 
 - „Während du weg warst“: Zusammenfassung beim Zurückkehren (Angriffe, Spionage, fertige Aufträge, Rang) und Hinweis im Browser-Tab bei Angriffen.
 - Feedback aus dem Spiel an den Server (auch aus dem Einzelspiel), Anzeige in der Admin-Ansicht und per `npm run feedback`.
 
 ### Phase 29: Betrieb absichern – Backups und Statusabfrage ✅ (abgeschlossen 2026-12-06)
-> Detailplan & Stand: [phase-29-operations.md](phase-29-operations.md)
+> Detailplan & Stand: [phase-029-operations.md](phase-029-operations.md)
 
 - Automatische Sicherungen von Spielstand, Konten- und Feedback-Datenbank mit Rotation; `npm run backup` für Sicherungen von Hand.
 - Statusabfrage `GET /health` für eine Überwachung von außen (Tick hängt → 503).
 - Speicherdauer und -größe messen; Warnung bei langsamem Speichern.
 
 ### Phase 30: Anfängerschutz vorzeitig beenden ✅ (abgeschlossen 2026-12-06)
-> Detailplan & Stand: [phase-30-end-protection.md](phase-30-end-protection.md)
+> Detailplan & Stand: [phase-030-end-protection.md](phase-030-end-protection.md)
 
 - Spieler können ihren eigenen Anfängerschutz in der Galaxie mit Rückfrage vorzeitig beenden; danach sofort angreifbar und angriffsfähig, nicht umkehrbar.
 
 ### Phase 31: Einheitliche Bauzeiten und Quadrantenkauf mit Dauer ✅ (abgeschlossen 2026-12-06)
-> Detailplan & Stand: [phase-31-build-times.md](phase-31-build-times.md)
+> Detailplan & Stand: [phase-031-build-times.md](phase-031-build-times.md)
 
 - Einrichtungen, Schiffe und Quadrantenkäufe dauern einheitlich 20 Ticks; gekaufte Quadranten kommen erst danach dazu.
 - Überarbeitung der Rassen, Schiffe und Boni folgt als Phase 32.
 
 ### Phase 32: Rassen, Schiffe und Boni überarbeiten ✅ (abgeschlossen 2026-12-06)
-> Detailplan & Stand: [phase-32-races.md](phase-32-races.md)
+> Detailplan & Stand: [phase-032-races.md](phase-032-races.md)
 
 - 10 Rassen (6 bisherige, 4 neue); Schiffswerte, Schiffskosten und Rassenboni genau wie in der Vorlage, Namen und Texte eigene. Neue IDs, alte Spielstände werden verworfen (neues Spiel).
 - Neue Bonusarten: kürzere Bau- und Flugzeiten, Recycling, mehr gegnerische Verluste, mehr Beute beim Diebstahl. Angriffe dauern 20 Ticks je Richtung.
 - Vorlage: alte Spieldokumentation in `planning/reference/` (nicht im Repo). Boni ohne passende Mechanik (z. B. getarnte Angriffe) folgen nach einem Brainstorming.
 
 ### Phase 33: Admin – Angriffe und Spionage nachvollziehen ✅ (abgeschlossen 2026-12-06)
-> Detailplan & Stand: [phase-33-admin-hostility.md](phase-33-admin-hostility.md)
+> Detailplan & Stand: [phase-033-admin-hostility.md](phase-033-admin-hostility.md)
 
 - Dauerhaftes Protokoll aller Angriffe und Spionagemissionen auf dem Server (Täter, Ziel, Art, Ergebnis, Tick, Uhrzeit). Es wird aus den vorhandenen Ereignissen gespeist und ist nicht auf 100 Ereignisse je Imperium begrenzt.
 - Admin-Bereich „Angriffe & Spionage“ mit Filtern nach Ziel, Täter und Art sowie den anfliegenden Flotten; im Editor eines Imperiums die Angriffe auf dieses Imperium und von ihm aus.
 - Spieler sehen nichts Neues; Täter erfolgreicher Spionage bleiben für sie unbekannt.
 
 ### Phase 34: Sicherung wiederherstellen (Kommandozeile) ✅ (abgeschlossen 2026-12-07)
-> Detailplan & Stand: [phase-34-backup-restore.md](phase-34-backup-restore.md). Wunsch des Users vom 2026-12-07.
+> Detailplan & Stand: [phase-034-backup-restore.md](phase-034-backup-restore.md). Wunsch des Users vom 2026-12-07.
 
 - `npm run backup -- restore <name|latest>` spielt ein Sicherungsset aus Phase 29 zurück, nur bei gestopptem Server (Sperrdatei `<DATA_FILE>.lock`, die auch einen zweiten Server verhindert).
 - Vorher automatisch eine Sicherung des aktuellen Stands (`…-before-restore`, ohne Rotation); das Set wird erst geprüft, die Dateien erst kopiert und dann ersetzt, alte WAL-Dateien entfernt.
 - Standardmäßig das ganze Set, optional nur Spielstand und Angriffsprotokoll (`--game-only`), damit Konten aktuell bleiben. Imperien seither gelöschter Konten übernimmt beim Start die KI.
 
 ### Phase 35: Chat in SQLite ✅ (abgeschlossen 2026-12-07)
-> Detailplan & Stand: [phase-35-chat-db.md](phase-35-chat-db.md). Wunsch des Users vom 2026-12-07 (Backlog L).
+> Detailplan & Stand: [phase-035-chat-db.md](phase-035-chat-db.md). Wunsch des Users vom 2026-12-07 (Backlog L).
 
 - Chat der Partie in einer eigenen Datenbank (`CHAT_FILE`, Standard `data/chat.db`) statt im Spielstand; Aufbewahrung `CHAT_KEEP_DAYS` (Standard 90 Tage), beim Beitritt weiter die letzten `CHAT_HISTORY` Nachrichten.
 - `game.json` enthält keinen Chat mehr (altes Feld wird ignoriert, keine Übernahme); Sicherungen und `restore` kennen `chat.db` (`--game-only` lässt den Chat stehen).
 
 ### Phase 36: Chaträume, Direktnachrichten, Blockieren und Melden ✅ (abgeschlossen 2026-12-07)
-> Detailplan & Stand: [phase-36-chat-rooms.md](phase-36-chat-rooms.md). Wunsch des Users vom 2026-12-07 (Backlog E, Teil Chat).
+> Detailplan & Stand: [phase-036-chat-rooms.md](phase-036-chat-rooms.md). Wunsch des Users vom 2026-12-07 (Backlog E, Teil Chat).
 
 - Slash-Befehle im Chat; versteckte Räume (`/create`, `/join`, `/leave`), Reiter erst nach dem Beitritt.
 - Direktnachrichten; Blockieren auf dem Server (Nachrichten ausgeblendet, keine Direktnachrichten vom Blockierten); Melden an die Spielleitung mit Admin-Ansicht.
 
 ### Phase 37: Markt mit Angeboten der Spieler (Orderbuch) ✅ (abgeschlossen 2026-12-07)
-> Detailplan & Stand: [phase-37-order-book.md](phase-37-order-book.md). Wunsch des Users vom 2026-12-07 (Backlog D).
+> Detailplan & Stand: [phase-037-order-book.md](phase-037-order-book.md). Wunsch des Users vom 2026-12-07 (Backlog D).
 
 - Der Handel mit dem System zu einem gemeinsamen Kurs entfällt. Imperien stellen Kauf- und Verkaufsangebote (Titanium ↔ Credits) mit eigenem Preis ein.
 - Sortierte Liste aller Angebote: günstigste Verkäufer und meistbietende Käufer zuerst. Gleiche Preise stehen in einer Zeile mit der Anzahl der Anbieter, ohne Namen.
@@ -250,7 +250,7 @@
 - Die KI handelt über Angebote mit und baut mehr Titanium-Minen. Alte Marktdaten werden nicht übernommen.
 
 ### Phase 38: Spieler-Feedback – Tutorial-Aufträge und KI-Aggressivität ✅ (abgeschlossen 2026-12-07)
-> Detailplan & Stand: [phase-38-player-feedback.md](phase-38-player-feedback.md). Wunsch des Users vom 2026-12-07 (Backlog K, Feedback #2, #3, #4).
+> Detailplan & Stand: [phase-038-player-feedback.md](phase-038-player-feedback.md). Wunsch des Users vom 2026-12-07 (Backlog K, Feedback #2, #3, #4).
 
 - Tutorial-Aufträge für Häfen, Minen und Quadranten zählen den Startbestand nicht mehr mit.
 - KI-Angriffe per Simulation messen (`npm run simulate`).
@@ -259,63 +259,63 @@
 - Die KI-Bau-Fixes nach 0.37.0 (Docks, Prozent-Einrichtungen) gehen mit dieser Version online.
 
 ### Phase 39: Spielserver auf Hetzner mit automatischem Deployment ✅ (abgeschlossen 2026-12-08)
-> Detailplan & Stand: [phase-39-server-hosting.md](phase-39-server-hosting.md). Wunsch des Users vom 2026-12-07.
+> Detailplan & Stand: [phase-039-server-hosting.md](phase-039-server-hosting.md). Wunsch des Users vom 2026-12-07.
 
 - Spielserver rund um die Uhr auf Hetzner Cloud (CPX02, Helsinki) hinter Caddy unter `wss://5-222-85-223.sslip.io`.
 - Einrichtungsskript, systemd-Dienst, Releases mit Rollback, Backup vor jedem Deployment.
 - GitHub Actions deployt den Server bei Minor-Tags per SSH; die Weboberfläche verbindet sich fest mit dem Server (keine Serverwahl mehr).
 
 ### Phase 40: Neue Einrichtungen – Nanitenfabrik, Ressourcenbunker, Untergrundhangar ✅ (abgeschlossen 2026-12-08)
-> Detailplan & Stand: [phase-40-buildings.md](phase-40-buildings.md). Wunsch des Users vom 2026-12-08.
+> Detailplan & Stand: [phase-040-buildings.md](phase-040-buildings.md). Wunsch des Users vom 2026-12-08.
 
 - Nanitenfabrik: günstigere und schnellere Einrichtungen (bis −20 % Kosten, −4 Ticks).
 - Ressourcenbunker: je Bunker 5.000 Credits und 1.500 Titanium vor Sonden und Diebstahl geschützt.
 - Untergrundhangar: je Hangar 4 Schiffe weniger Verluste bei der Verteidigung.
 
 ### Phase 41: KI-Marktdynamik – Titaniumpreis mit Angebot und Nachfrage ✅ (abgeschlossen 2026-12-08)
-> Detailplan & Stand: [phase-41-ai-market.md](phase-41-ai-market.md). Wunsch des Users vom 2026-12-08.
+> Detailplan & Stand: [phase-041-ai-market.md](phase-041-ai-market.md). Wunsch des Users vom 2026-12-08.
 
 - Kein fester KI-Mindestpreis mehr; Verkaufsrabatt wächst mit dem Lagerüberschuss.
 - KI baut je nach Preis mehr Raumhäfen oder Minen und passt ihr Titanium-Lagerziel an – gemessen an ihrem eigenen Gleichgewichtspreis (Rasse und Forschung).
 
 ### Phase 42: Kampfrechner ✅ (abgeschlossen 2026-12-08)
-> Detailplan & Stand: [phase-42-combat-calculator.md](phase-42-combat-calculator.md). Wunsch des Users vom 2026-12-08.
+> Detailplan & Stand: [phase-042-combat-calculator.md](phase-042-combat-calculator.md). Wunsch des Users vom 2026-12-08.
 
 - Gegner (Rasse, Quadranten, Schiffe, Forschung, Gebäude) eingeben oder aus einem Aufklärungsbericht übernehmen (Auswahl oder Copy & Paste).
 - Zeigt die Verteidigungskraft und probiert eigene Flotten mit allen eigenen Boni durch: Siegwahrscheinlichkeit, Verluste, Eroberung.
 
 ### Phase 43: Spionage mit mehreren Schiffstypen ✅ (abgeschlossen 2026-12-08)
-> Detailplan & Stand: [phase-43-spy-ship-selection.md](phase-43-spy-ship-selection.md). Spieler-Feedback #5 und lokal #10.
+> Detailplan & Stand: [phase-043-spy-ship-selection.md](phase-043-spy-ship-selection.md). Spieler-Feedback #5 und lokal #10.
 
 - Spionagemissionen mit allen eigenen Spionageschiffen mit Spionageangriff, auch mehrere Typen gleichzeitig; Auswahl je Typ wie beim Angriff.
 
 ### Phase 44: Abgewehrte Spionage im Detail ✅ (abgeschlossen 2026-12-08)
-> Detailplan & Stand: [phase-44-repelled-spy-details.md](phase-44-repelled-spy-details.md). Spieler-Feedback #6, Wunsch eines Mitspielers vom 2026-12-08.
+> Detailplan & Stand: [phase-044-repelled-spy-details.md](phase-044-repelled-spy-details.md). Spieler-Feedback #6, Wunsch eines Mitspielers vom 2026-12-08.
 
 - Bei abgewehrter Spionage sieht das Opfer geschickte und getötete Spione (Summe und je Schiffstyp); erfolgreiche Missionen bleiben anonym.
 
 ### Phase 45: Schiffe entlassen ✅ (abgeschlossen 2026-12-08, Version 0.45.0)
-> Detailplan & Stand: [phase-45-dismiss-ships.md](phase-45-dismiss-ships.md). Spieler-Feedback live #8.
+> Detailplan & Stand: [phase-045-dismiss-ships.md](phase-045-dismiss-ships.md). Spieler-Feedback live #8.
 
 - Kampf- und Spionageschiffe im Heimatsektor in der Werft entlassen (mit Rückfrage, ohne Erstattung); neue Aktion `DISMISS_SHIPS`, Protokollversion 19.
 
 ### Phase 46: Weniger Grundverteidigung, Größenschutz, längerer Anfängerschutz ✅ (abgeschlossen 2026-12-08, Version 0.46.0)
-> Detailplan & Stand: [phase-46-base-defense-size-protection.md](phase-46-base-defense-size-protection.md). Idee des Betreibers, per Simulation geprüft.
+> Detailplan & Stand: [phase-046-base-defense-size-protection.md](phase-046-base-defense-size-protection.md). Idee des Betreibers, per Simulation geprüft.
 
 - Grundverteidigung 1 statt 5 je Quadrant; größerer Angreifer → Verteidiger verliert nur (1/r)² an Schiffen und Quadranten; Anfängerschutz 96 statt 48 Ticks.
 
 ### Phase 47: Größenkorridor nach oben öffnen ✅ (abgeschlossen 2026-12-08, Version 0.47.0)
-> Detailplan & Stand: [phase-47-open-corridor-upward.md](phase-47-open-corridor-upward.md). Backlog N „Angriffsschutz nur nach unten“, Q „Korridor nach oben“, live im Chat bestätigt.
+> Detailplan & Stand: [phase-047-open-corridor-upward.md](phase-047-open-corridor-upward.md). Backlog N „Angriffsschutz nur nach unten“, Q „Korridor nach oben“, live im Chat bestätigt.
 
 - Obergrenze des Korridors entfällt für Angriff und Spionage (`SIZE_CORRIDOR_MAX = Infinity`), Untergrenze 50 % bleibt; Eroberung je Sieg höchstens 100 % der eigenen Quadranten.
 
 ### Phase 48: System-Händler als Notausgang am Markt ✅ (abgeschlossen 2026-12-09, Version 0.48.0)
-> Detailplan & Stand: [phase-48-system-trader.md](phase-48-system-trader.md). Spieler-Feedback live #17 (Backlog R).
+> Detailplan & Stand: [phase-048-system-trader.md](phase-048-system-trader.md). Spieler-Feedback live #17 (Backlog R).
 
 - Das System kauft Titanium zum unteren und verkauft zum oberen Rand des Preisbands (±50 %), sofort und ohne Angebot; zählt nicht in den Durchschnittspreis, die KI nutzt es vorerst nicht.
 
 ### Phase 49: Admin-Details, Spionage mit Flugzeit und erklärter Kampfbericht ✅ (abgeschlossen 2026-12-09, Version 0.49.0)
-> Detailplan & Stand: [phase-49-admin-empire-details.md](phase-49-admin-empire-details.md). Wunsch des Betreibers, Spieler-Feedback (Backlog R).
+> Detailplan & Stand: [phase-049-admin-empire-details.md](phase-049-admin-empire-details.md). Wunsch des Betreibers, Spieler-Feedback (Backlog R).
 
 - Admin-Detailansicht mit allem aus dem Spielstand (Forschung, Flotten, Aufträge, Warteschlangen, Schutz, Produktion) und den letzten Nachrichten im allgemeinen Chat; neue Abfrage `ADMIN_EMPIRE_QUERY`.
 - Spione fliegen 2 Ticks hin und zurück (`SPY_TRAVEL_TICKS`); die Mission wirkt bei Ankunft, unterwegs fehlen sie bei der Spionageabwehr.
@@ -323,61 +323,61 @@
 - Aufklärungsbericht mit geschätzter Verteidigungskraft und Spionageabwehr; Spionagebericht mit Rückkehr der Spione, Info-Knopf im Spionageformular.
 
 ### Phase 50: KI-Forschungsstrategien je Rasse ✅ (abgeschlossen 2026-12-09, Version 0.50.0)
-> Detailplan & Stand: [phase-50-ai-research-strategies.md](phase-50-ai-research-strategies.md). Wunsch des Betreibers.
+> Detailplan & Stand: [phase-050-ai-research-strategies.md](phase-050-ai-research-strategies.md). Wunsch des Betreibers.
 
 - Forschungsplan je Rasse statt „niedrigste Stufe zuerst“, Wirtschaftsforschung nach Amortisation, Sparschwelle je Profil; Simulation zeigt Forschung und Wirtschaft je Rasse.
 
 ### Phase 51: Alle Forschungen bis Stufe 10 ✅ (abgeschlossen 2026-12-09, Version 0.51.0)
-> Detailplan & Stand: [phase-51-research-max-level.md](phase-51-research-max-level.md). Wunsch des Betreibers.
+> Detailplan & Stand: [phase-051-research-max-level.md](phase-051-research-max-level.md). Wunsch des Betreibers.
 
 - Höchststufe 10 für alle Forschungen; Hyperraumantrieb −1 Tick und Kolonialverwaltung −2,5 % je Stufe.
 - Aus der Vorlage: Dockerweiterung (+1 Kapazität je Dock und Stufe) und Spurenanalyse (10 % je Stufe, den Auftraggeber erfolgreicher Spionage zu erkennen).
 
 ### Phase 52: Spionage-Aktionspool ✅ (abgeschlossen 2026-12-09, Version 0.52.0)
-> Detailplan & Stand: [phase-52-spy-action-pool.md](phase-52-spy-action-pool.md). Wunsch des Betreibers, Backlog J.
+> Detailplan & Stand: [phase-052-spy-action-pool.md](phase-052-spy-action-pool.md). Wunsch des Betreibers, Backlog J.
 
 - Spionageaktionen als Vorrat statt fester Zahl je Tick; Forschungen Schnelle Einsatzplanung (+0,1 Aktionen je Tick und Stufe) und Einsatzreserve (+5 gespeicherte Aktionen je Stufe, höhere Verluste feindlicher Spione).
 
 ### Phase 53: Pionierprogramm ✅ (abgeschlossen 2026-12-09, Version 0.53.0)
-> Detailplan & Stand: [phase-53-pioneer-program.md](phase-53-pioneer-program.md). Wunsch des Betreibers, Backlog J.
+> Detailplan & Stand: [phase-053-pioneer-program.md](phase-053-pioneer-program.md). Wunsch des Betreibers, Backlog J.
 
 - Forschung Pionierprogramm: kostenlose Quadranten je Tick, mit wachsender Imperiumsgröße weniger.
 
 ### Phase 54: Siedlungslogistik ✅ (abgeschlossen 2026-12-09, Version 0.54.0)
-> Detailplan & Stand: [phase-54-settlement-logistics.md](phase-54-settlement-logistics.md). Wunsch des Betreibers (aus der Baumansicht 0.53.1), Backlog P „Forschungsbaum ausbauen“.
+> Detailplan & Stand: [phase-054-settlement-logistics.md](phase-054-settlement-logistics.md). Wunsch des Betreibers (aus der Baumansicht 0.53.1), Backlog P „Forschungsbaum ausbauen“.
 
 - Neue Forschung Ebene 2 nach Wirtschaftsentwicklung: Annexion schneller; Voraussetzung für Kolonialverwaltung und Pionierprogramm.
 
 ### Phase 55: Aufträge – neue Ziele und kostendeckende Belohnungen ✅ (abgeschlossen 2026-12-09, Version 0.55.0)
-> Detailplan & Stand: [phase-55-missions.md](phase-55-missions.md). Wunsch des Betreibers, Backlog N „Tutorial-Auftrag Verteidigung“ (lokal #7).
+> Detailplan & Stand: [phase-055-missions.md](phase-055-missions.md). Wunsch des Betreibers, Backlog N „Tutorial-Auftrag Verteidigung“ (lokal #7).
 
 - Belohnungen mindestens 110 % der Kosten (gerundet), neue Aufträge Warteschlange, Markt, Verteidigung, Siedlungslogistik.
 
 ### Phase 56: Weitere Aufträge, parallele Aufträge und Statistik ✅ (abgeschlossen 2026-12-09)
-> Detailplan & Stand: [phase-56-more-missions.md](phase-56-more-missions.md). Wunsch des Betreibers, Backlog S „Weitere Aufträge“.
+> Detailplan & Stand: [phase-056-more-missions.md](phase-056-more-missions.md). Wunsch des Betreibers, Backlog S „Weitere Aufträge“.
 
 - Aufträge mit Voraussetzungen (erledigte Aufträge, Bedingungen im Spiel), nach dem Tutorial mehrere gleichzeitig.
 - Nanitenfabriken, Spionageabwehr, Forschung auf Stufe 10, 500 Quadranten, Angriff abwehren.
 - Statistik der Angriffe und Spionage (eigene und gegen dich) in den Berichten. Version 0.56.0.
 
 ### Phase 57: Werte, Formeln und Zeiten offenlegen ✅ (abgeschlossen 2026-12-09, Version 0.57.0)
-> Detailplan & Stand: [phase-57-explain-values.md](phase-57-explain-values.md). Wunsch des Betreibers, Backlog P/Q (Verständlichkeit).
+> Detailplan & Stand: [phase-057-explain-values.md](phase-057-explain-values.md). Wunsch des Betreibers, Backlog P/Q (Verständlichkeit).
 
 - Effektive Schiffswerte mit Aufschlüsselung per ⓘ in der Werft.
 - Hilfe-Thema „Formeln & Zeiten“ mit eigenen Dauern und den Formeln für Punkte, Kampf, Verluste und Spionage.
 
 ### Phase 58: Neue Ebene-3-Forschungen ✅ (abgeschlossen 2026-12-09, Version 0.58.0)
-> Detailplan & Stand: [phase-58-tier3-research.md](phase-58-tier3-research.md). Wunsch des Betreibers.
+> Detailplan & Stand: [phase-058-tier3-research.md](phase-058-tier3-research.md). Wunsch des Betreibers.
 
 - Planetare Bollwerke, Bergungsteams, Orbitale Trägerdocks und Invasionsdoktrin setzen die Ebene-2-Sackgassen fort.
 
 ### Phase 59: Forschungsplätze auf Ebene 3 ✅ (abgeschlossen 2026-12-09, Version 0.59.0)
-> Detailplan & Stand: [phase-59-research-slots.md](phase-59-research-slots.md). Wunsch des Betreibers (Prüfung in Phase 58).
+> Detailplan & Stand: [phase-059-research-slots.md](phase-059-research-slots.md). Wunsch des Betreibers (Prüfung in Phase 58).
 
 - Höchstens 4 der 10 Ebene-3-Forschungen je Imperium; Forschungen lassen sich ohne Erstattung aufgeben.
 
 ### Phase 60: Test-Tick für Browser-Tests ✅ (abgeschlossen 2026-12-09, Version 0.60.0)
-> Detailplan & Stand: [phase-60-test-tick.md](phase-60-test-tick.md). Wunsch des Betreibers (E2E-Tests beschleunigen).
+> Detailplan & Stand: [phase-060-test-tick.md](phase-060-test-tick.md). Wunsch des Betreibers (E2E-Tests beschleunigen).
 
 - Serveroption `TEST_TICK_ENDPOINT`: `POST /test/tick` von localhost löst sofort einen Tick aus; nur für Browser-Tests.
 
@@ -558,8 +558,8 @@ Grundlage: Manifest, Symbole, Service Worker und Einzelspiel offline (0.57.2), T
 - **Übersicht der vergangenen Spionageberichte** (User, 2026-12-10) → Phase 66 (0.66.0): Tafel „Aufklärung“ in „Berichte“ und Berichtsarchiv in SQLite mit „Ältere Berichte laden“. Der Verlauf je Ziel bleibt im Backlog.
 - **Verlauf der Aufklärung je Ziel** (User, 2026-12-10) → Phase 66 (0.66.0), Variante B: aus dem Berichtsarchiv (Filter nach Gegner und Art) statt im Spielstand. Archiv im Einzelspiel steht weiter unter „Einzelspiel-Stand in IndexedDB“.
 - **Grund-Spionageabwehr ohne Spione erklären** (live #19) → überholt durch Phase 65 (0.65.0): Es gibt keine Grundabwehr der Quadranten mehr (`SPY_BASE_DEFENSE_PER_QUADRANT` = 0); ohne Spionageschiffe gelingt fremde Spionage fast immer. Verworfen am 2026-12-10.
-- **Imperiums-Wappen beim Erstellen** (User, 2026-12-10) → Phase 67 (in Arbeit): Vorschlag samt Details übernommen in [phase-67-empire-emblem.md](phase-67-empire-emblem.md).
-- **Lohnt sich Ressourcenraub mit Spionagesonden?** (live #23) → Phase 68 (in Arbeit), Variante 1 „KI hält eine Rücklage“: [phase-68-ai-reserve.md](phase-68-ai-reserve.md). Wortlaut und Messung vom 2026-12-11:
+- **Imperiums-Wappen beim Erstellen** (User, 2026-12-10) → Phase 67 (in Arbeit): Vorschlag samt Details übernommen in [phase-067-empire-emblem.md](phase-067-empire-emblem.md).
+- **Lohnt sich Ressourcenraub mit Spionagesonden?** (live #23) → Phase 68 (in Arbeit), Variante 1 „KI hält eine Rücklage“: [phase-068-ai-reserve.md](phase-068-ai-reserve.md). Wortlaut und Messung vom 2026-12-11:
   - **Lohnt sich Ressourcenraub mit Spionagesonden?** (live #23): KI-Imperien geben fast alle Ressourcen jeden Tick aus, daher ist kaum etwas zu holen (vgl. 0.64.0: Imperien halten typischerweise nur 300–600 Vorrat je Quadrant, die KI-Raubschwelle wurde deshalb auf 1.000 gesenkt). Per Simulation erwartete Beute (`THEFT_RATE`, `THEFT_*_CAP_PER_SPY`, Ressourcenbunker) gegen die Sondenverluste bei Aufklärung und Raub rechnen, möglichst auch mit Vorratswerten aus der Live-Runde. Mögliche Hebel: Raubquote bzw. Obergrenzen je Spion anheben oder die KI eine Rücklage halten lassen.
   - **Gemessen 2026-12-11** (eigenes Analyseskript außerhalb des Repos, 3 Seeds × 2.000 Ticks, 20 KI + 2 passive Spieler; alle 50 Ticks jedes Paar KI-Dieb → Ziel mit den echten Formeln, beste Spionzahl aus 1–20.000, Werte = Credits + Titanium × 4): Der Raub bei der KI lohnt sich praktisch nicht. Der Gewinn je Raub inkl. Aufklärung liegt im Median bei 0,00 Ticks Einkommen des Diebs, bei den besten 10 % bei 0,05–0,26; nur 41–62 % der Paare bringen überhaupt Gewinn. Ursache: Die KI hält im Median nur 0,4–2,8 Ticks ihres Einkommens auf Vorrat, `THEFT_RATE` (5 %) holt davon also etwa 0,1 Tick. Bei passiven Spielern (Vorrat 180–2.000 Ticks Einkommen) bringt jeder Raub dagegen 0,35–2,4 Ticks Einkommen des Diebs, immer mit Gewinn.
   - Die Obergrenzen je Spion greifen kaum, begrenzend ist die Raubquote. Die Hälfte der KI-Imperien hat keine Spionageabwehr, dann erreichen 2–20 Spione schon die Höchstchance von 95 %; jeder weitere Spion kostet nur (5 % Verlust auch bei Erfolg). Wer alle Spione schickt, macht im Median Verlust.
@@ -586,12 +586,12 @@ Grundlage: Manifest, Symbole, Service Worker und Einzelspiel offline (0.57.2), T
 - [x] **Gebäudeanteil-Tooltip: Gebäude bis zum Maximalbonus** (User, 2026-12-11): Der Tooltip zum Gebäudeanteil soll zeigen, wie viele Gebäude dieser Einrichtung für den maximalen Bonus nötig sind (bzw. wie viele noch fehlen), z. B. „Max. −60 % bei 15 % = 34 Gebäude, noch 7“. Berechnung aus `max`/`perPercent` (Prozent-Einrichtungen in `constants.ts`) und Quadrantenzahl als Funktion in `game-core` (mit Unit-Test), nicht in der UI; wächst mit jedem neuen Quadranten. Passt gut zusammen mit „genauer %-Anteil beim Überfahren“ (gleiches `value-tip`). Texte in `de.ts`/`en.ts`; Patch-Version. → 0.72.0 (`getBuildingEffectCapInfo`, Tooltip in zwei Zeilen).
 - [x] **%-Zeichen nicht umbrechen** (User, 2026-12-11): Beim Anteil der Einrichtungen und bei Bonuswerten von Einrichtungen/Forschungen bricht das %-Zeichen in eine eigene Zeile um. Zahl und Einheit untrennbar machen (geschütztes Leerzeichen als benannte Konstante, siehe `learnings.md`, oder ohne Leerzeichen über das Zahlenformat der Sprachdatei); bei 360 px prüfen. Patch. → 0.72.0 (`fmtPct` mit geschütztem Leerzeichen).
 - [x] **Bestätigung beim Leeren einer eingeklappten Warteschlange unsichtbar** (User, 2026-12-11, Bug): Die Sicherheitsabfrage erscheint im eingeklappten Bereich und ist daher nicht zu sehen. Beim Leeren die Warteschlange aufklappen oder die Abfrage neben dem Knopf außerhalb des eingeklappten Bereichs zeigen; Browser-Test. Patch. Am besten zusammen mit der gemeinsamen Komponente `ConfirmAction` beheben (Abschnitt Wartung, „Code vereinfachen“ Punkt 5). → 0.72.0 (`ConfirmAction`, `Panel.forceOpen`).
-- [x] **Terraner-KI bleibt Ausreißer** → Phase 80 (in Planung) (User, 2026-12-11; Messungen in [Phase 78](phase-78-terran-patrol-fighter.md) und [Phase 79](phase-79-ai-dynamic-economy.md)): Mit dem dynamischen Gebäudemix aus Phase 79 hat die Terraner-KI 162.668 Punkte (10 Seeds × 1200 Ticks, `--players 10`), das 1,9-Fache der zweitstärksten KI-Rasse (Lumen 86.417). Details in [phase-80-terran-ai-outlier.md](phase-80-terran-ai-outlier.md).
+- [x] **Terraner-KI bleibt Ausreißer** → Phase 80 (in Planung) (User, 2026-12-11; Messungen in [Phase 78](phase-078-terran-patrol-fighter.md) und [Phase 79](phase-079-ai-dynamic-economy.md)): Mit dem dynamischen Gebäudemix aus Phase 79 hat die Terraner-KI 162.668 Punkte (10 Seeds × 1200 Ticks, `--players 10`), das 1,9-Fache der zweitstärksten KI-Rasse (Lumen 86.417). Details in [phase-080-terran-ai-outlier.md](phase-080-terran-ai-outlier.md).
 - [x] **Admins mit Label „Admin“ kennzeichnen** → Phase 86 (User, 2026-12-12): Imperien von Admin-Konten zeigen ein Label neben dem Namen (Rangliste, Galaxie, ggf. Chat). Klären: Steht die Admin-Rolle schon in der Spielersicht (`getPlayerView`)? Falls nicht, braucht es ein Feld im Protokoll → Server betroffen → Minor-Version. Etikett-Stil wie beim Angriffs-Status (`SiegeBadge`, 0.81.1) bzw. `.tag`.
 - [x] **Übersicht der Server bzw. Seasons** → Phase 88 (User, 2026-12-12): öffentliche Liste der laufenden Welten/Seasons mit Spielerzahl, Tickdauer, Start und geplantem Ende (z. B. auf der Startseite vor dem Beitritt). Die Admins haben eine Season-Übersicht seit Phase 70; dazu kommt eine öffentliche Abfrage ohne Login (neue Nachricht im Protokoll oder `/health`-ähnlicher HTTP-Endpunkt) → Server → Minor-Version. Ein geplantes Ende gibt es noch nicht (siehe „Seasons bzw. Spielende“), dafür Konfiguration ergänzen. Grundlage für die Serverauswahl aus „Welten mit eigenem Tempo“.
 
 ### Aufgeräumt am 2026-12-12 (Stand 0.87.1)
-- [x] **Neuer Rohstoff und rassenspezifische Spezialschiffe** (User, 2026-12-11; führt „Forschung, die Neues freischaltet“ und „Brainstorming Sonderboni der Rassen“ weiter): Zwei neue Forschungen. (1) Eine Forschung schaltet eine neue Einrichtung frei, die einen dritten Rohstoff neben Credits und Titanium fördert. (2) Eine Forschung (evtl. mit dem neuen Rohstoff als Voraussetzung) schaltet je Rasse 1–2 Spezialschiffe mit außergewöhnlichen Fähigkeiten frei. Ziel ist auch, Markt und Handel zu beleben: Der Rohstoff wird auf dem Spielermarkt und beim System-Händler gehandelt (Phase 37 hatte weitere Waren bewusst verschoben). **Konzept entschieden (Enrico, 2026-12-12):** [concept-new-resource-special-ships.md](concept-new-resource-special-ships.md) – Nexium aus der Raffinerie (Veredlung) mit Rassenunterschieden, ein Spezialschiff je Rasse, Einführung sofort mit Migration; Umsetzung in 3 Phasen; Teil 1 (Rohstoff) → [Phase 89](phase-89-nexium.md), Teil 2 → [Phase 92](phase-92-special-ships.md) (0.86.0), Teil 3 → [Phase 93](phase-93-special-ships-part-2.md) (0.87.0). Rest (Beobachten, Kampfrechner) steht weiter im Backlog.
+- [x] **Neuer Rohstoff und rassenspezifische Spezialschiffe** (User, 2026-12-11; führt „Forschung, die Neues freischaltet“ und „Brainstorming Sonderboni der Rassen“ weiter): Zwei neue Forschungen. (1) Eine Forschung schaltet eine neue Einrichtung frei, die einen dritten Rohstoff neben Credits und Titanium fördert. (2) Eine Forschung (evtl. mit dem neuen Rohstoff als Voraussetzung) schaltet je Rasse 1–2 Spezialschiffe mit außergewöhnlichen Fähigkeiten frei. Ziel ist auch, Markt und Handel zu beleben: Der Rohstoff wird auf dem Spielermarkt und beim System-Händler gehandelt (Phase 37 hatte weitere Waren bewusst verschoben). **Konzept entschieden (Enrico, 2026-12-12):** [concept-new-resource-special-ships.md](concept-new-resource-special-ships.md) – Nexium aus der Raffinerie (Veredlung) mit Rassenunterschieden, ein Spezialschiff je Rasse, Einführung sofort mit Migration; Umsetzung in 3 Phasen; Teil 1 (Rohstoff) → [Phase 89](phase-089-nexium.md), Teil 2 → [Phase 92](phase-092-special-ships.md) (0.86.0), Teil 3 → [Phase 93](phase-093-special-ships-part-2.md) (0.87.0). Rest (Beobachten, Kampfrechner) steht weiter im Backlog.
   - KI: Sie muss die Forschungen, die Einrichtung, den Rohstoff und die Schiffe sinnvoll nutzen, sonst fällt sie zurück. Balancing per `npm run simulate`.
   - Umfang: Spielstand, Protokoll, Server und viele Texte ändern sich. Eher mehrere Phasen (Rohstoff + Einrichtung + Handel zuerst, Spezialschiffe danach). Am einfachsten zu Beginn einer Season, weil dann keine Migration nötig ist.
 - [~] **Forschung, die Neues freischaltet** (doslow, Rest von „Forschungsbaum ausbauen“; Ebene 3, Siedlungslogistik und Forschungsplätze sind mit den Phasen 54, 58 und 59 umgesetzt): Forschungen, die gebaute Dinge direkt weiterentwickeln, z. B. Schiffstyp-Verbesserungen, Gebäude-Upgrades, Abhängigkeiten Forschung → neue Schiffe/Gebäude. → teilweise umgesetzt (Phasen 89/92); Rest als „Forschung, die Gebautes weiterentwickelt“ im Backlog.
@@ -602,7 +602,7 @@ Grundlage: Manifest, Symbole, Service Worker und Einzelspiel offline (0.57.2), T
 - [x] **Angriffs-Status als Label neben dem Imperiumsnamen** → erledigt in 0.81.1 (User, 2026-12-12): Spalte „Angriffs-Status“ in Galaxie und Rangliste entfällt; am Namen ein Schild mit Prozentwert (Verlustanteil bei weiterer Niederlage, 50 %/25 %), nur bei Gelb/Rot. Berichte, Kampfrechner und Admin-Details zeigen weiter die Farbnamen.
 - [x] **⚠ Hohe Priorität: Code vereinfachen** (Code-Durchsicht 2026-12-10): Doppelungen in Server, Online-Client, Tests und CSS abbauen, ohne Verhalten zu ändern. Empfohlene Reihenfolge:
   1. ~~**Test-Helfer**~~ → **erledigt 2026-12-10** (ohne Version, nur Tests): `game-core/test/helpers.ts` hat jetzt `testGame({ seed, players: ['terran', 'drakonid:ai', …], tick, protectionOver, empires })`, `reasonOf`, `failReason` und `runTicks`. Alle Tests außer `state.test.ts` (prüft `createInitialState` selbst) und einer KI-Langzeitsimulation in `aiMarket.test.ts` nutzen sie (38 Dateien, netto −221 Zeilen). E2E: `resetStorage`, `startLocalGame` und `nextTick` liegen in `e2e/nav.ts`. `tickNow` (admin) bleibt getrennt: Es löst einen Server-Tick per HTTP aus und klickt keinen Knopf.
-  2. ~~**Basisklasse `SqliteStore`**~~ → **erledigt in Phase 87 / 0.83.0** ([phase-87-server-simplify.md](phase-87-server-simplify.md)):
+  2. ~~**Basisklasse `SqliteStore`**~~ → **erledigt in Phase 87 / 0.83.0** ([phase-087-server-simplify.md](phase-087-server-simplify.md)):
      - Was sich wiederholt: `AccountStore`, `ChatStore`, `FeedbackStore` und `HostilityStore` haben jeweils dasselbe `static open()` (Ordner, WAL außer `:memory:`), dieselbe `user_version`-Migration im Konstruktor und dasselbe `close()`. `hostility.ts` migriert anders als die übrigen Stores und schreibt `BEGIN`/`COMMIT`/`ROLLBACK` zweimal von Hand, während `chat.ts` dafür `transaction()` hat.
      - Ziel: eine Basis mit `protected db`, `close()`, `transaction()`, `migrate(migrations[])` (Index = Version) und `openDatabase(file, { foreignKeys })`. Spart etwa 80–100 Zeilen.
   3. ~~**Server-Nachrichtenverteilung als Tabelle**~~ → **erledigt in Phase 87 / 0.83.0** (`handlers/index.ts`, `sendRequest` in `useOnlineGame.ts`):
