@@ -7,7 +7,7 @@
  *   npm run season -- archive | end | races | list   (Season-Archiv, Runde beenden, siehe seasonCli.ts)
  *   Sperrdatei <DATA_FILE>.lock: solange der Server läuft, startet kein zweiter und kein Wiederherstellen
  * Statusabfrage: GET /health (JSON; HTTP 503, wenn der Tick hängt)
- * Umgebungsvariablen (Übersicht in planning/phase-06-server-security.md):
+ * Umgebungsvariablen (Übersicht in planning/phase-006-server-security.md):
  *   Spiel:      PORT, HOST, TICK_SECONDS, DATA_FILE, AI_OPPONENTS, AI_PER_RACE, MAX_PLAYERS, SEED
  *   Chat:       CHAT_FILE, CHAT_KEEP_DAYS, CHAT_HISTORY (Nachrichten je Kanal beim Beitritt), CHAT_ROOMS_PER_PLAYER, CHAT_REPORTS_PER_HOUR
  *   Konten:     ACCOUNTS_FILE, SESSION_DAYS

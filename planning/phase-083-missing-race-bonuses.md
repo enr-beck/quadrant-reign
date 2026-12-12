@@ -1,6 +1,6 @@
 # Phase 83: Fehlende Rassenboni
 
-> Übersicht: [plan.md](plan.md) · Stand: ✅ abgeschlossen 2026-12-12, Version 0.78.0 (User, 2026-12-11: „implementiere die verbleibenden fehlenden Rassenboni“; Rest aus [Phase 32](phase-32-races.md))
+> Übersicht: [plan.md](plan.md) · Stand: ✅ abgeschlossen 2026-12-12, Version 0.78.0 (User, 2026-12-11: „implementiere die verbleibenden fehlenden Rassenboni“; Rest aus [Phase 32](phase-032-races.md))
 
 ## Ausgangslage
 Seit Phase 32 standen Boni der Vorlage ohne passende Mechanik als „geplant“ in Rassenwahl, Hilfe und Spielanleitung (`raceGuide.plannedBonuses`): Kollektiv (Schiffsbrut), Lumen (Ausbaustufen, Flottenkommandant), Umbriten (Spionageaktionen vernichten, getarnte Angriffe). Alle übrigen Rassenmodifikatoren wirken bereits.

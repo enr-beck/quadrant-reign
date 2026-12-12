@@ -1,6 +1,6 @@
 ---
 name: new-phase
-description: Start a new Quadrant Reign phase - pick the next contiguous phase number, create planning/phase-<NN>-<kurzname>.md from the standard template and add a row to the phase table in planning/plan.md. Use before implementing a larger change or anything touching the server, or when the user says "neue Phase", "Phase anlegen", "Phase planen".
+description: Start a new Quadrant Reign phase - pick the next contiguous phase number, create planning/phase-<NNN>-<kurzname>.md from the standard template and add a row to the phase table in planning/plan.md. Use before implementing a larger change or anything touching the server, or when the user says "neue Phase", "Phase anlegen", "Phase planen".
 argument-hint: "<kurzname> [Titel]"
 ---
 
@@ -10,7 +10,7 @@ Argumente: `$ARGUMENTS` (Kurzname in Englisch, kebab-case, z. B. `spy-buildings`
 
 ## Nummer bestimmen
 - Höchste vorhandene Nummer aus `ls planning/phase-*.md` und der Phasen-Tabelle in `planning/plan.md`; neue Nummer = höchste + 1. **Keine Lücken, keine Nummern für bloße Ideen** – Ideen ohne konkreten Beginn gehören unnummeriert in `planning/backlog.md`.
-- Dateiname mit zweistelliger Nummer: `planning/phase-NN-<kurzname>.md`.
+- Dateiname mit dreistelliger Nummer (führende Nullen): `planning/phase-NNN-<kurzname>.md`, z. B. `phase-101-<kurzname>.md`. Der Branch heißt weiterhin `feature/claude-phase-<nr>-<kurzname>` (Nummer ohne führende Nullen).
 
 ## Version vorab prüfen
 Ist die aktuelle Version aus `package.json` noch nicht getaggt (`git fetch --tags --quiet; git tag -l "v<version>"` leer), bekommt die neue Phase **keine eigene Version**: Sie wird in die offene Version eingearbeitet (Details in `/release`). Das in der Vorlage bei „Version“ und im Arbeitspaket so eintragen und dem User kurz sagen.
@@ -18,7 +18,7 @@ Ist die aktuelle Version aus `package.json` noch nicht getaggt (`git fetch --tag
 ## Inhalt klären
 Bevor du die Datei schreibst, kläre mit dem User Ziel, Scope und offene Entscheidungen (bei Unklarheit nachfragen statt raten). Lies dazu die betroffenen Backlog-Punkte in `planning/backlog.md` (Themenabschnitte A–E, per `grep -n` gezielt) und den relevanten Code.
 
-## Vorlage (auf Deutsch, Stil wie `phase-44-repelled-spy-details.md`)
+## Vorlage (auf Deutsch, Stil wie `phase-044-repelled-spy-details.md`)
 
 ```markdown
 # Phase NN: <Titel>
@@ -56,7 +56,7 @@ Bevor du die Datei schreibst, kläre mit dem User Ziel, Scope und offene Entsche
 In `planning/plan.md` (Abschnitt 4) eine Zeile am Ende der Phasen-Tabelle ergänzen (`plan.md` ist klein, nur diesen Abschnitt lesen):
 
 ```markdown
-| NN | <Titel> 🚧 | [phase-NN-<kurzname>.md](phase-NN-<kurzname>.md) |
+| NN | <Titel> 🚧 | [phase-NNN-<kurzname>.md](phase-NNN-<kurzname>.md) |
 ```
 Wird ein Backlog-Punkt damit umgesetzt, ihn aus `planning/backlog.md` entfernen und mit „→ Phase NN“ unter „Erledigte und verworfene Backlog-Einträge“ in `planning/phases-done.md` anhängen (Stelle per `grep -n` finden, nicht die ganze Datei lesen). Das Backlog enthält nur offene Punkte.
 

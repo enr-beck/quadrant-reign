@@ -121,7 +121,7 @@ Root-Scripts:
   Deep-freeze-Tests für `applyAction`/`advanceTick`; „gleicher Seed + gleiche Aktionen ⇒ identischer State nach N Ticks“; JSON-Roundtrip.
   `apps/web` minimal (Vite + React): State in `useState`, Ressourcen/Tick/letzte Events anzeigen, Button „Nächster Tick“.
   Grep-Check: kein `Math.random`, keine `react`/`window`/`document`-Nutzung in `packages/game-core`.
-  `phase-01-game-core.md` + `plan.md` final aktualisieren.
+  `phase-001-game-core.md` + `plan.md` final aktualisieren.
 
 **Pflicht nach jedem AP:** `npm run typecheck` + `npm test` → Ergebnis ins Statuslog.
 
@@ -131,7 +131,7 @@ Root-Scripts:
 
 | Datum | AP | Was | Typecheck | Tests |
 |---|---|---|---|---|
-| 2026-12-05 | – | Phase-1-Plan erstellt (`planning/phase-01-game-core.md`) | – | – |
+| 2026-12-05 | – | Phase-1-Plan erstellt (`planning/phase-001-game-core.md`) | – | – |
 | 2026-12-05 | AP1 | npm workspaces, `tsconfig.base.json`, game-core mit Vitest, Smoke-Test | ✅ | ✅ 1/1 |
 | 2026-12-05 | AP2 | `rng.ts` (mulberry32, rein funktional) | ✅ | ✅ 8/8 |
 | 2026-12-05 | AP3 | `types.ts`, `constants.ts` (4 Rassen, 5 Gebäude, 20 Schiffe, 7 Forschungen) | ✅ | ✅ 12/12 |

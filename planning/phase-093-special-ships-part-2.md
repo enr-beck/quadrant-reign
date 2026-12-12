@@ -1,6 +1,6 @@
 # Phase 93: Spezialschiffe, Teil 2 (komplexe Fähigkeiten der übrigen fünf Rassen)
 
-> Übersicht: [plan.md](plan.md) · Stand: ✅ umgesetzt 2026-12-12 (Version 0.87.0) (Teil 3 Punkt 3 von [concept-new-resource-special-ships.md](concept-new-resource-special-ships.md), Fortsetzung von [Phase 92](phase-92-special-ships.md))
+> Übersicht: [plan.md](plan.md) · Stand: ✅ umgesetzt 2026-12-12 (Version 0.87.0) (Teil 3 Punkt 3 von [concept-new-resource-special-ships.md](concept-new-resource-special-ships.md), Fortsetzung von [Phase 92](phase-092-special-ships.md))
 
 ## Ausgangslage
 - Seit Phase 92 (0.86.0) gibt es den Rahmen für Spezialschiffe: Forschung Sonderprojekte (Ebene 3, eine Stufe, braucht Nexium-Synthese 2), `ShipDef.ability`, Grenze 1 je volle 50 Quadranten (mindestens 1), Kapazität 5, Kosten 2.000 Cr + 500 Ti + 300 Nexium, 40 Ticks, Werft-Panel, KI-Bau (`aiBuildSpecialShips`). Umgesetzt sind Schattenkurier, Tiefenbohrschiff, Leitstern, Sprungkorvette und Nestschiff.

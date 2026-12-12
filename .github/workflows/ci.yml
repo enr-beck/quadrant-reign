@@ -59,6 +59,13 @@ jobs:
             echo "::error::Fixed color outside :root - add it to apps/web/src/theme/themes.ts for all themes"
             exit 1
           fi
+      - name: Phase plan files use three-digit numbers
+        run: |
+          # planning/phase-<nr>-<name>.md must use a zero-padded three-digit number (e.g. phase-007-..., phase-101-...).
+          if ls planning | grep -E '^phase-[0-9]+-' | grep -vE '^phase-[0-9]{3}-'; then
+            echo "::error::Rename the phase plan file to a three-digit number, e.g. planning/phase-101-<name>.md"
+            exit 1
+          fi
 
   checks:
     name: Typecheck, unit tests, build

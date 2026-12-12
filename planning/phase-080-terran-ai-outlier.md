@@ -1,6 +1,6 @@
 # Phase 80: Terraner-KI-Ausreißer
 
-> Übersicht: [plan.md](plan.md) · Stand: ✅ abgeschlossen 2026-12-11, Version 0.74.0 (neutrale KI-Aufklärung; Ziel 1,3× nicht erreicht, Rest im Backlog) (Backlog B „Terraner-KI bleibt Ausreißer“, User 2026-12-11; Messungen in [Phase 78](phase-78-terran-patrol-fighter.md) und [Phase 79](phase-79-ai-dynamic-economy.md))
+> Übersicht: [plan.md](plan.md) · Stand: ✅ abgeschlossen 2026-12-11, Version 0.74.0 (neutrale KI-Aufklärung; Ziel 1,3× nicht erreicht, Rest im Backlog) (Backlog B „Terraner-KI bleibt Ausreißer“, User 2026-12-11; Messungen in [Phase 78](phase-078-terran-patrol-fighter.md) und [Phase 79](phase-079-ai-dynamic-economy.md))
 
 ## Ausgangslage
 Nach Phase 79 (Gebäudemix nach Bedarf, 10 Seeds × 1200 Ticks, `--players 10`) hat die Terraner-KI 162.668 Punkte. Das ist das 1,9-Fache der zweitstärksten KI-Rasse (Lumen 86.417). Als Spielerrasse liegen die Terraner im Mittelfeld (aktive Spieler 75–125k), der Ausreißer betrifft also nur das Verhalten der KI.

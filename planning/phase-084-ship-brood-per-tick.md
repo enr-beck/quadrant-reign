@@ -3,7 +3,7 @@
 > Übersicht: [plan.md](plan.md) · Stand: ✅ abgeschlossen 2026-12-12, Version 0.79.0, Nachtrag 0.80.0 (User, 2026-12-12: „die Brut-Eigenschaft soll angepasst werden … jeden Tick ausgelöst werden und Schiffe anteilig von den aktuellen Schiffen erzeugen“)
 
 ## Ausgangslage
-Seit [Phase 83](phase-83-missing-race-bonuses.md) erzeugte die Schiffsbrut des Kollektivs alle 120 Ticks kostenlose Sprengdrohnen, Anzahl = Quadranten × 3 % abgerundet. Sie kam stoßweise, brachte kleinen Reichen (unter 34 Quadranten) nichts und erzeugte immer nur einen Schiffstyp.
+Seit [Phase 83](phase-083-missing-race-bonuses.md) erzeugte die Schiffsbrut des Kollektivs alle 120 Ticks kostenlose Sprengdrohnen, Anzahl = Quadranten × 3 % abgerundet. Sie kam stoßweise, brachte kleinen Reichen (unter 34 Quadranten) nichts und erzeugte immer nur einen Schiffstyp.
 
 ## Ziel & Scope
 - Schiffsbrut wirkt jeden Tick; die Menge hängt weiter von den Quadranten ab, die Schiffstypen vom Anteil an der eigenen Flotte.
