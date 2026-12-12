@@ -1,6 +1,6 @@
 # Phase 92: Spezialschiffe, Teil 1 (Rahmen und einfache Fähigkeiten)
 
-> Übersicht: [plan.md](plan.md) · Stand: 🚧 umgesetzt, noch nicht veröffentlicht (Version 0.86.0) (Teil 2 von [concept-new-resource-special-ships.md](concept-new-resource-special-ships.md), Backlog A „Neuer Rohstoff und rassenspezifische Spezialschiffe“)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ umgesetzt 2026-12-12 (Version 0.86.0) (Teil 2 von [concept-new-resource-special-ships.md](concept-new-resource-special-ships.md), Backlog A „Neuer Rohstoff und rassenspezifische Spezialschiffe“)
 
 ## Ausgangslage
 - Seit Phase 89 (0.85.0) gibt es Nexium: Raffinerie, Forschung Nexium-Synthese, Markt und System-Händler. Verwendet wird es bisher nur für Ebene-3-Forschungen ab Stufe 6; in der Simulation erforscht die KI Nexium-Synthese deshalb erst im Spätspiel.
@@ -66,6 +66,7 @@
 - 2026-12-12: Umsetzung. game-core: Typen, Konstanten, `specialShips.ts`, Bau-Validierung (`SHIP_LOCKED`, `SPECIAL_SHIP_LIMIT`), Fähigkeiten in Kampf, Spionage, Produktion, Flugzeit und Tick, KI (`withSpecialProjects`, `aiBuildSpecialShips`), Migration 24 → 25, `PROTOCOL_VERSION` 42. Web: Werft-Panel „Spezialschiff“ (Fähigkeit, Grenze, Sperre, „geplant“), Nexium-Spalte und Spezialschiff-Zeile im Rassenführer, Leitsterne im Kampfkraft-Bericht, Bunker-Umgehung und Nexium-Beute im Spionagebericht, Hilfethema „Spezialschiffe“, `npm run docs`.
 - 2026-12-12: Checks: `npm run typecheck` grün; Vitest game-core 855/855 (davon 18 in `specialShips.test.ts`), web 310/310, server 232/232; Web-Build ok; Playwright chromium (2 neue Werft-Tests, Forschungsbaum jetzt 24 Linien, 31 Werft-/Forschungs-/Spionage-/Kampftests) und mobile/iphone (Spezialschiff, 4 Breiten) grün.
 - 2026-12-12: `npm run simulate`: Sonderprojekte erforscht im Simulationszeitraum nur die Lumen-KI (alle Seeds, aktive Lumen ebenso) und selten Nyxari (0,1); messbarer Einfluss auf Quadranten und Punkte nicht erkennbar. Konzeptwerte bleiben.
+- 2026-12-12: E2E auf GitHub für 744d181 grün (chromium, mobile, iphone); Tag v0.86.0 gesetzt und gepusht. Teil 2 der Spezialschiffe → [Phase 93](phase-93-special-ships-part-2.md).
 
 ## Offene Punkte
 - Die KI erreicht Ebene 3 meist erst spät; ob Spezialschiffe im Live-Spiel zu stark oder zu schwach sind, zeigt erst eine längere Runde (Feedback abwarten).
