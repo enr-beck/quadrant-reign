@@ -176,6 +176,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 | 98 | Screenshots als WebP statt PNG (Repo wächst langsamer; Historie bleibt) ✅ (umgesetzt 2026-12-12, Version 0.88.0) | [phase-098-webp-screenshots.md](phase-098-webp-screenshots.md) |
 | 99 | Nur aktive Sprache laden (Sprachen und Neuigkeiten als eigene Bündel bei Bedarf; nur Client) ✅ (umgesetzt 2026-12-12, Version 0.88.0) | [phase-099-lazy-locales.md](phase-099-lazy-locales.md) |
 | 100 | Server-Einstellungen im Admin-Bereich (Tickdauer, Spielerzahl, KI je Rasse, Chat-Grenzen, Aufbewahrung, Sicherungen, Messpunkte zur Laufzeit) ✅ (umgesetzt 2026-12-12, Version 0.88.0) | [phase-100-server-settings.md](phase-100-server-settings.md) |
+| 101 | Große Dateien aufteilen (constants.ts, game.spec.ts, mobile.spec.ts, server.test.ts; nur Code verschieben) 🚧 | [phase-101-split-large-files.md](phase-101-split-large-files.md) |
 
 Laufende bzw. neue Phasen: Zeile in dieser Tabelle ergänzen (Status in der Phasen-Datei pflegen).
 

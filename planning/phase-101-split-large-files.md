@@ -1,0 +1,32 @@
+# Phase 101: Große Dateien aufteilen
+
+> Übersicht: [plan.md](plan.md) · Stand: 🚧 in Arbeit (Wartung, Wunsch von Enrico)
+
+## Ausgangslage
+Vier Dateien sind so groß, dass Claude sie selbst mit `grep` + `offset` nur mühsam gezielt lesen kann: `packages/game-core/src/constants.ts` (~80 KB), `apps/web/e2e/game.spec.ts` (~134 KB, 67 Tests), `apps/web/e2e/mobile.spec.ts` (~64 KB) und `apps/server/test/server.test.ts` (~74 KB).
+
+## Ziel & Scope
+- Die vier Dateien nach Themen in kleinere Dateien aufteilen, damit künftig nur der betroffene Teil gelesen werden muss.
+- **Keine Verhaltensänderung:** nur Code verschieben, keine Werte, Tests oder Imports im übrigen Code ändern.
+- CLAUDE.md und die Skills `verify`, `new-view`, `balance-change`, `new-phase` auf die neuen Pfade umstellen.
+- **Nicht** im Scope: Inhaltliche Änderungen an Tests oder Balancing.
+
+## Entscheidungen
+- **constants.ts:** bleibt Sammeldatei mit `export * from './constants/<teil>'`; Teildateien unter `packages/game-core/src/constants/`, Abhängigkeiten nur in eine Richtung, nicht exportierte Helfer bleiben dort, wo sie gebraucht werden.
+- **Gegenproben:** Exportliste von `constants` vorher/nachher identisch; `playwright test --list` je Projekt (chromium, mobile, iphone) gleiche Titel; gleiche Testanzahl im Server-Workspace.
+- **Version:** in offene Version 0.88.0 eingearbeitet (noch nicht getaggt), kein Tag; Protokollversion bleibt.
+
+## Arbeitspakete
+- [ ] 1. `constants.ts` in Teildateien aufteilen (+ Exportvergleich, balance-change-Skill, CLAUDE.md)
+- [ ] 2. `e2e/game.spec.ts` nach Ansichten aufteilen, gemeinsame Helfer auslagern (+ `--list`-Vergleich)
+- [ ] 3. `e2e/mobile.spec.ts` aufteilen, WIDTHS-Filter und Parallelität in `playwright.config.ts` anpassen (+ `--list`-Vergleich)
+- [ ] 4. `apps/server/test/server.test.ts` nach Themen aufteilen (+ Testanzahl)
+- [ ] CLAUDE.md („Token sparen“, „Smartphone mitprüfen“) und Skills verify, new-view, balance-change, new-phase umstellen
+- [ ] CHANGELOG und Neuigkeiten in 0.88.0 ergänzen (`/release`)
+- [ ] Volle Prüfung: Typecheck, `npm test`, Web-Build, E2E auf GitHub
+
+## Statuslog
+- 2026-12-12: Phase angelegt (Branch `feature/claude-phase-101-split-large-files`), Aufteilungsplan für `constants.ts` Enrico vorgelegt.
+
+## Offene Punkte
+- Warten auf OK zum Aufteilungsplan von `constants.ts`.
