@@ -186,6 +186,19 @@ describe('Chat', () => {
     expect(parseClientMessage({ type: 'CHAT_SEND' })).toBeNull();
   });
 
+  it('ältere Chatnachrichten (Phase 108)', () => {
+    expect(parseClientMessage({ type: 'CHAT_OLDER', requestId: 3, channel: 'general', beforeId: 21, extra: 1 })).toEqual({
+      type: 'CHAT_OLDER',
+      requestId: 3,
+      channel: 'general',
+      beforeId: 21,
+    });
+    expect(parseClientMessage({ type: 'CHAT_OLDER', requestId: 3, channel: 'general', beforeId: 0 })).toBeNull();
+    expect(parseClientMessage({ type: 'CHAT_OLDER', requestId: 3, channel: 'general', beforeId: 1.5 })).toBeNull();
+    expect(parseClientMessage({ type: 'CHAT_OLDER', requestId: 3, channel: 'kein-kanal', beforeId: 5 })).toBeNull();
+    expect(parseClientMessage({ type: 'CHAT_OLDER', channel: 'general', beforeId: 5 })).toBeNull();
+  });
+
   it('Räume, Blockieren, Melden und erledigte Meldungen', () => {
     expect(parseClientMessage({ type: 'CHAT_ROOM', requestId: 1, op: 'join', room: '#Handel' })).toEqual({
       type: 'CHAT_ROOM',

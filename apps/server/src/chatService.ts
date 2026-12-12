@@ -8,6 +8,7 @@
 import {
   allianceChannel,
   CHAT_GENERAL,
+  CHAT_OLDER_PAGE_SIZE,
   dmChannel,
   normalizeChatText,
   normalizeReportReason,
@@ -139,6 +140,22 @@ export class ChatService {
     if (!this.seesChannel(viewer, channel)) return [];
     const blocked = new Set(this.store.blockedBy(this.matchId, viewer));
     return this.store.recent(this.matchId, channel, this.limits.history).filter((m) => !blocked.has(m.empireId));
+  }
+
+  /**
+   * Ältere Nachrichten eines Kanals vor `beforeId` für `viewer` (Phase 108), ohne Blockierte. `nextBeforeId` ist die
+   * kleinste gelesene ID, auch wenn diese Nachricht blockiert ist, oder null, wenn davor nichts mehr kommt.
+   */
+  older(viewer: EmpireId, channel: string, beforeId: number): { messages: ChatMessage[]; nextBeforeId: number | null } {
+    if (!this.seesChannel(viewer, channel)) return { messages: [], nextBeforeId: null };
+    // eine Nachricht mehr lesen: Gibt es sie, kommt noch etwas
+    const rows = this.store.before(this.matchId, channel, beforeId, CHAT_OLDER_PAGE_SIZE + 1);
+    const page = rows.length > CHAT_OLDER_PAGE_SIZE ? rows.slice(1) : rows;
+    const blocked = new Set(this.store.blockedBy(this.matchId, viewer));
+    return {
+      messages: page.filter((m) => !blocked.has(m.empireId)),
+      nextBeforeId: rows.length > CHAT_OLDER_PAGE_SIZE ? page[0]!.id : null,
+    };
   }
 
   /** Verlauf beim Beitritt: die letzten Nachrichten jedes sichtbaren Kanals, nach ID. */

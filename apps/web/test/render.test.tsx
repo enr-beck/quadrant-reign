@@ -91,6 +91,9 @@ function chatApi(messages: ChatMessage[] = [], extra: Partial<ChatApi> = {}): Ch
     block: () => 1,
     report: () => 1,
     markSeen: () => {},
+    older: {},
+    olderLoaded: null,
+    loadOlder: () => 1,
     ...extra,
   };
 }

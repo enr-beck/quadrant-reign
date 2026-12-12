@@ -154,6 +154,13 @@ export interface OnlineState {
   chat: ChatMessage[];
   /** zählt jeden vom Server geschickten Verlauf hoch (Hinweise behandeln ihn als schon bekannt) */
   chatHistorySeq: number;
+  /**
+   * Nachladen älterer Nachrichten je Kanal (Phase 108): ID für die nächste Anfrage oder null am Anfang des Verlaufs.
+   * Fehlt ein Kanal, gilt die älteste Nachricht im Client; ein neuer Verlauf vom Server setzt den Kanal zurück.
+   */
+  chatOlder: Record<string, number | null>;
+  /** zuletzt beantwortete Anfrage CHAT_OLDER (die Ansicht beendet damit das Laden) */
+  chatOlderLoaded: { requestId: number; channel: string } | null;
   /** eigene Chaträume */
   chatRooms: ChatRoomInfo[];
   /** von mir blockierte Imperien (auf dem Server gespeichert) */
@@ -275,6 +282,8 @@ export const INITIAL_ONLINE_STATE: OnlineState = {
   retries: 0,
   chat: [],
   chatHistorySeq: 0,
+  chatOlder: {},
+  chatOlderLoaded: null,
   chatRooms: [],
   chatBlocked: [],
   chatResult: null,
@@ -307,6 +316,20 @@ export type OnlineEvent =
   /** Verbindung beenden; `error` erklärt auf dem Startbildschirm, warum (z. B. Konto gelöscht) */
   | { type: 'leave'; error?: OnlineError }
   | { type: 'dismissNotice' };
+
+/** Kopie mit gesetztem Schlüssel; Kanalnamen kommen vom Server, daher als gewöhnliche Eigenschaft. */
+function withKey<T>(record: Record<string, T>, key: string, value: T): Record<string, T> {
+  const copy = { ...record };
+  Object.defineProperty(copy, key, { value, enumerable: true, writable: true, configurable: true });
+  return copy;
+}
+
+function withoutKey<T>(record: Record<string, T>, key: string): Record<string, T> {
+  if (!Object.prototype.hasOwnProperty.call(record, key)) return record;
+  const copy = { ...record };
+  delete copy[key];
+  return copy;
+}
 
 export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineState {
   switch (event.type) {
@@ -402,6 +425,14 @@ export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineSta
             ...state,
             chat: mergeChat(state.chat, msg.messages, msg.channel === undefined ? { kind: 'all' } : { kind: 'channel', channel: msg.channel }),
             chatHistorySeq: state.chatHistorySeq + 1,
+            chatOlder: msg.channel === undefined ? {} : withoutKey(state.chatOlder, msg.channel),
+          };
+        case 'CHAT_OLDER_PAGE':
+          return {
+            ...state,
+            chat: mergeChat(state.chat, msg.messages, { kind: 'older' }),
+            chatOlder: withKey(state.chatOlder, msg.channel, msg.nextBeforeId),
+            chatOlderLoaded: { requestId: msg.requestId, channel: msg.channel },
           };
         case 'CHAT_MESSAGE':
           return { ...state, chat: mergeChat(state.chat, [msg.message], { kind: 'append' }) };

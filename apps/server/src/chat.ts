@@ -147,6 +147,15 @@ export class ChatStore extends SqliteStore {
     return rows.reverse().map(toMessage);
   }
 
+  /** Bis zu `limit` Nachrichten eines Kanals mit kleinerer ID als `beforeId`, älteste zuerst (Phase 108). */
+  before(matchId: string, channel: string, beforeId: number, limit: number): ChatMessage[] {
+    if (limit <= 0) return [];
+    const rows = this.db
+      .prepare(`SELECT ${MESSAGE_COLUMNS} FROM chat WHERE match_id = ? AND channel = ? AND id < ? ORDER BY id DESC LIMIT ?`)
+      .all(matchId, channel, beforeId, limit) as unknown as MessageRow[];
+    return rows.reverse().map(toMessage);
+  }
+
   /** Direktkanäle, an denen das Imperium beteiligt ist (mit mindestens einer Nachricht). */
   dmChannels(matchId: string, empireId: EmpireId): string[] {
     const rows = this.db.prepare("SELECT DISTINCT channel FROM chat WHERE match_id = ? AND channel LIKE 'dm:%'").all(matchId) as { channel: string }[];
