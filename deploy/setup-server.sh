@@ -121,7 +121,7 @@ chmod 755 /usr/local/bin/$APP-backup
 step "Season command (runs as $SERVICE_USER with the server configuration)"
 cat > /usr/local/bin/$APP-season <<EOF
 #!/bin/sh
-# Season archive CLI of the active release: $APP-season [archive | end | races [matchId] | list]
+# Season archive CLI of the active release: $APP-season [archive | end [--keep-reports] | drop-reports [matchId] | races [matchId] | list]
 set -e
 set -a
 . $CONF_DIR/env

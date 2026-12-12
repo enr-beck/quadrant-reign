@@ -346,6 +346,25 @@ export class HostilityStore extends SqliteStore {
     return Number(this.db.prepare('DELETE FROM hostility WHERE created_at < ? AND match_id NOT IN (SELECT value FROM json_each(?))').run(before, keep).changes);
   }
 
+  /**
+   * Berichtsarchiv der Spieler einer Partie löschen (Phase 97, beim Season-Ende); das Angriffsprotokoll bleibt.
+   * Gibt die Anzahl gelöschter Berichte zurück. Den Platz gibt erst `compact()` frei.
+   */
+  dropReports(matchId: string): number {
+    return Number(this.db.prepare('DELETE FROM reports WHERE match_id = ?').run(matchId).changes);
+  }
+
+  /** Partien mit Berichten im Archiv und ihre Anzahl. */
+  reportCounts(): { matchId: string; reports: number }[] {
+    return this.db.prepare('SELECT match_id AS matchId, COUNT(*) AS reports FROM reports GROUP BY match_id ORDER BY match_id').all() as { matchId: string; reports: number }[];
+  }
+
+  /** Gibt freien Platz an das Dateisystem zurück (VACUUM); nur ohne laufenden Server. */
+  compact(): void {
+    this.db.exec('VACUUM');
+    this.db.exec('PRAGMA wal_checkpoint(TRUNCATE)');
+  }
+
   /** Anzahl aller Einträge (für das Startprotokoll). */
   count(): number {
     return (this.db.prepare('SELECT COUNT(*) AS n FROM hostility').get() as { n: number }).n;
