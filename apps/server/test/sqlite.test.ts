@@ -58,7 +58,13 @@ describe('SqliteStore', () => {
     expect(current.count()).toBe(1);
     current.close();
 
-    expect(() => new TestStore(openDatabase(file), MIGRATIONS.slice(0, 1))).toThrow('Testdatenbank ist neuer als dieser Server (Version 2)');
+    // Die Datenbank selbst schließen: unter Windows lässt sich das Verzeichnis sonst nicht löschen (EPERM).
+    const db = openDatabase(file);
+    try {
+      expect(() => new TestStore(db, MIGRATIONS.slice(0, 1))).toThrow('Testdatenbank ist neuer als dieser Server (Version 2)');
+    } finally {
+      db.close();
+    }
   });
 
   it('nimmt eine fehlgeschlagene Transaktion vollständig zurück', () => {
