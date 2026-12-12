@@ -30,7 +30,7 @@
 - **Version:** 0.85.0 (Minor, weil Spielstand, Protokoll und Server betroffen). 0.84.1 ist noch nicht getaggt und soll **vor Beginn der Umsetzung** veröffentlicht werden (User, 2026-12-12); danach gilt 0.85.0. Protokollversion steigt (41), `STATE_VERSION` steigt (24).
 
 ## Arbeitspakete
-- [ ] Vorab: 0.84.1 taggen (E2E auf master grün und vollständig prüfen), erst dann Umsetzung beginnen
+- [x] Vorab: 0.84.1 getaggt (2026-12-12, auf d90a67b, E2E vollständig grün)
 - [ ] game-core Typen & Konstanten: `nexium` in `Resources`/`Empire`, Einrichtung `refinery`, Forschung `nexiumSynthesis`, `REFINERY_*`, Rassenfaktor in `RACES`, `RESOURCE_BUNKER_NEXIUM`, `THEFT_NEXIUM_CAP_PER_SPY`, `MARKET_NEXIUM_START_PRICE`, Nexium-Kosten Ebene 3 ab Stufe 6
 - [ ] game-core Tick: Raffinerie-Umwandlung (anteilig, Pause, Rassenfaktor, Modifikatoren) in `tick.ts`/`modifiers.ts`; Einnahmenübersicht (`summary.ts`, `explain.ts`, `calculator.ts`)
 - [ ] game-core Aktionen: `SET_REFINERY_PAUSED` mit `validateAction`; Bau der Raffinerie nur mit Forschung; Forschungskosten mit Nexium
@@ -49,6 +49,7 @@
 
 ## Statuslog
 - 2026-12-12: Phase angelegt (Konzept entschieden, Version geklärt: 0.84.1 vorher taggen, dann 0.85.0).
+- 2026-12-12: Tag v0.84.1 gesetzt und gepusht (Pages und Release gestartet). Umsetzung kann beginnen.
 
 ## Offene Punkte
 - Alte Marktereignisse mit Feld `titanium`: migrieren oder beim Lesen deuten.
