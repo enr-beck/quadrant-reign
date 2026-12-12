@@ -3,12 +3,9 @@
  * Konto und Imperium kommen vom Server aus der Verbindung; Einzelspieler schicken ohne beides.
  * Beim Löschen eines Kontos bleibt sein Feedback ohne Konto, Imperium und Namen erhalten.
  */
-import { mkdirSync } from 'node:fs';
-import { dirname } from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
+import type { DatabaseSync } from 'node:sqlite';
 import { FEEDBACK_KINDS, parseFeedbackContext, type EmpireId, type FeedbackContext, type FeedbackEntry, type FeedbackKind } from '@quadrant-reign/game-core';
-
-const SCHEMA_VERSION = 1;
+import { openDatabase, SqliteStore } from './sqlite';
 
 /** Neues Feedback, schon geprüft und bereinigt. */
 export interface NewFeedback {
@@ -58,40 +55,33 @@ function toEntry(row: Row): FeedbackEntry {
 
 const COLUMNS = 'id, created_at, kind, text, context, username, empire_id, empire_name, read_at';
 
-export class FeedbackStore {
-  private constructor(private readonly db: DatabaseSync) {
-    const version = (db.prepare('PRAGMA user_version').get() as { user_version: number }).user_version;
-    if (version > SCHEMA_VERSION) throw new Error(`Feedback-Datenbank ist neuer als dieser Server (Version ${version})`);
-    if (version < 1) {
-      db.exec(`
-        CREATE TABLE IF NOT EXISTS feedback (
-          id INTEGER PRIMARY KEY AUTOINCREMENT,
-          created_at INTEGER NOT NULL,
-          kind TEXT NOT NULL,
-          text TEXT NOT NULL,
-          context TEXT NOT NULL,
-          account_id INTEGER,
-          username TEXT,
-          empire_id TEXT,
-          empire_name TEXT,
-          read_at INTEGER
-        );
-        CREATE INDEX IF NOT EXISTS feedback_account ON feedback(account_id);
-        PRAGMA user_version = ${SCHEMA_VERSION};
-      `);
-    }
+/** Schema-Migrationen: Eintrag `i` hebt die Datenbank von Version `i` auf `i + 1`. */
+const MIGRATIONS = [
+  `
+  CREATE TABLE IF NOT EXISTS feedback (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    created_at INTEGER NOT NULL,
+    kind TEXT NOT NULL,
+    text TEXT NOT NULL,
+    context TEXT NOT NULL,
+    account_id INTEGER,
+    username TEXT,
+    empire_id TEXT,
+    empire_name TEXT,
+    read_at INTEGER
+  );
+  CREATE INDEX IF NOT EXISTS feedback_account ON feedback(account_id);
+  `,
+];
+
+export class FeedbackStore extends SqliteStore {
+  private constructor(db: DatabaseSync) {
+    super(db, 'Feedback-Datenbank', MIGRATIONS);
   }
 
   /** Öffnet (oder erzeugt) die Datenbank; `:memory:` für Tests. */
   static open(file: string): FeedbackStore {
-    if (file !== ':memory:') mkdirSync(dirname(file), { recursive: true });
-    const db = new DatabaseSync(file);
-    if (file !== ':memory:') db.exec('PRAGMA journal_mode = WAL;');
-    return new FeedbackStore(db);
-  }
-
-  close(): void {
-    this.db.close();
+    return new FeedbackStore(openDatabase(file));
   }
 
   add(f: NewFeedback): FeedbackEntry {

@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import {
   BUILDING_IDS,
   SHIP_TYPE_IDS,
@@ -17,6 +17,7 @@ import {
 import { Panel } from '../components/ui';
 import { reasonText } from '../game/text';
 import type { AdminApi, GameApi } from '../game/useGame';
+import { useRequest } from '../game/useRequest';
 import type { Messages } from '../i18n/de';
 import { useI18n } from '../i18n/I18nContext';
 import { routeHash } from '../route';
@@ -431,21 +432,17 @@ function AdminEmpire({ admin, empire: e, part, navigate }: { admin: AdminApi; em
   const { m, fmt } = i18n;
   const t = m.admin;
   const [draft, setDraft] = useState<Partial<Record<Field, string>>>({});
-  const [pending, setPending] = useState<number | null>(null);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
 
   // Antwort des Servers auf die eigene Anfrage
-  const last = admin.lastResult;
-  useEffect(() => {
-    if (pending === null || !last || last.requestId !== pending) return;
-    setPending(null);
-    if (last.result.ok) {
+  const save = useRequest(admin.send, admin.lastResult, (answer) => {
+    if (answer.result.ok) {
       setDraft({});
       setMessage({ ok: true, text: t.saved });
     } else {
-      setMessage({ ok: false, text: reasonText(i18n, last.result) });
+      setMessage({ ok: false, text: reasonText(i18n, answer.result) });
     }
-  }, [last, pending, i18n, t.saved]);
+  });
 
   const ships = SHIP_TYPE_IDS.filter((id) => SHIPS[id].race === e.race);
   const value = (field: Field) => draft[field] ?? String(currentValue(e, field));
@@ -457,11 +454,10 @@ function AdminEmpire({ admin, empire: e, part, navigate }: { admin: AdminApi; em
     if (draftChanges === null) return setMessage({ ok: false, text: m.reasons.INVALID_VALUE });
     if (!changed) return setMessage({ ok: false, text: m.reasons.NO_CHANGES });
     const { changes, deltas } = draftChanges;
-    const requestId = admin.send(
+    const requestId = save.run(
       isEmpty(deltas) ? { type: 'ADMIN_SET_EMPIRE', targetId: e.id, changes } : { type: 'ADMIN_SET_EMPIRE', targetId: e.id, changes, deltas },
     );
     if (requestId === null) return setMessage({ ok: false, text: m.online.NOT_CONNECTED });
-    setPending(requestId);
     setMessage(null);
   };
 
@@ -546,8 +542,8 @@ function AdminEmpire({ admin, empire: e, part, navigate }: { admin: AdminApi; em
             </fieldset>
             <p className="dim small">{t.hint}</p>
             <div className="admin-actions">
-              <button type="submit" className="primary" disabled={pending !== null || !changed}>
-                {pending !== null ? t.saving : t.save}
+              <button type="submit" className="primary" disabled={save.pending || !changed}>
+                {save.pending ? t.saving : t.save}
               </button>
               <button type="button" disabled={Object.keys(draft).length === 0} onClick={() => (setDraft({}), setMessage(null))}>
                 {t.reset}

@@ -28,4 +28,5 @@
 
 ## Tests
 - **Geschütztes Leerzeichen in Prozentwerten (seit 0.72.0):** `fmtPct` schreibt im Deutschen `25 %` mit NBSP. Playwright normalisiert Leerraum bei Text-Vergleichen, aber nicht bei `toHaveAttribute` (z. B. `title`, `aria-label`) und nicht immer bei Regex: in E2E-Regex `\s%` statt ` %` schreiben. In Unit-Tests die Konstante `NBSP = String.fromCharCode(160)` verwenden.
+- **Cloud-Sitzung: `npm install` schreibt `package-lock.json` um** (2026-12-12): Das npm der Cloud-Sitzung ergänzt `"peer": true` und entfernt `libc`-Angaben (andere npm-Version als auf dem Entwicklungsrechner). Für eine reine Versionsänderung die Lock-Datei verwerfen und nur die Workspace-Versionen per `sed -i 's/"version": "<alt>"/"version": "<neu>"/' package-lock.json` anpassen (5 Treffer).
 - **Cloud-Sitzung (claude.ai):** Die vorinstallierten Playwright-Browser passen nicht zur Projektversion (`chromium_headless_shell-1255` fehlt), WebKit (`iphone`) gibt es nicht. Umgehung: temporäre, nicht eingecheckte Config, die `playwright.config.ts` importiert und je Projekt `launchOptions.executablePath: '/opt/pw-browsers/chromium'` setzt; `iphone` läuft dann nur auf GitHub.

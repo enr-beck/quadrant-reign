@@ -1,0 +1,125 @@
+/** Baut den Handler-Kontext: Senden und Verteilen an die verbundenen Clients, Admin-Prüfung, Protokoll und Speichern. */
+import type { WebSocket } from 'ws';
+import { parseChannel, usernameKey, type EmpireId, type ServerMessage } from '@quadrant-reign/game-core';
+import type { GameRoom } from '../room';
+import type { Connection, ServerContext } from './context';
+
+/** So viele neueste Feedback-Einträge bekommt die Admin-Ansicht */
+export const ADMIN_FEEDBACK_LIMIT = 100;
+
+export interface ContextOptions extends Pick<ServerContext, 'room' | 'auth' | 'feedback' | 'hostility' | 'seasons' | 'version' | 'tickIntervalMs' | 'clients' | 'limits' | 'now' | 'log' | 'msUntilNextTick'> {
+  /** Konten (Benutzernamen) mit Admin-Rechten */
+  adminAccounts: Iterable<string>;
+  /** Nur für Browser-Tests: jedes beigetretene Konto hat Admin-Rechte */
+  allAdmins: boolean;
+  /** Wird nach jeder Änderung am Spielstand aufgerufen (Speichern) */
+  onChange: (room: GameRoom) => void;
+}
+
+export function createContext(options: ContextOptions): ServerContext {
+  const { room, clients, feedback, hostility, now, log } = options;
+  const adminAccounts = new Set([...options.adminAccounts].map(usernameKey));
+  const allAdmins = options.allAdmins;
+
+  const isAdmin = (conn: Connection): boolean =>
+    conn.empireId !== null && conn.account !== null && (allAdmins || adminAccounts.has(usernameKey(conn.account.username)));
+
+  function adminEmpires(): EmpireId[] {
+    if (!allAdmins && adminAccounts.size === 0) return [];
+    return room
+      .accountEmpires()
+      .filter(({ accountId }) => {
+        const account = options.auth.account(accountId);
+        return account !== null && (allAdmins || adminAccounts.has(usernameKey(account.username)));
+      })
+      .map(({ empireId }) => empireId);
+  }
+
+  /** Neue Angriffe und Spionage ins Protokoll; ein Fehler dort darf Tick und Aktionen nicht aufhalten. */
+  function recordHostility(): void {
+    if (!hostility) return;
+    try {
+      hostility.record(room.matchId, room.state, now());
+    } catch (error) {
+      log(`Fehler im Protokoll der Angriffe: ${String(error)}`);
+    }
+  }
+
+  function send(socket: WebSocket, message: ServerMessage): void {
+    if (socket.readyState === socket.OPEN) socket.send(JSON.stringify(message));
+  }
+
+  function broadcast(make: (empireId: EmpireId) => ServerMessage, except?: WebSocket): void {
+    for (const [socket, conn] of clients) {
+      if (conn.empireId !== null && socket !== except) send(socket, make(conn.empireId));
+    }
+  }
+
+  /** Schickt allen verbundenen Admins eine Nachricht, die erst beim ersten Admin erzeugt wird (null = nichts senden). */
+  function sendToAdmins(make: () => ServerMessage | null): void {
+    let message: ServerMessage | null | undefined;
+    for (const [socket, conn] of clients) {
+      if (!isAdmin(conn)) continue;
+      if (message === undefined) message = make();
+      if (message) send(socket, message);
+    }
+  }
+
+  function broadcastAdmin(): void {
+    if (!allAdmins && adminAccounts.size === 0) return;
+    sendToAdmins(() => ({ type: 'ADMIN_STATE', admin: room.adminView(), log: room.adminLog() }));
+  }
+
+  const adminFeedbackMessage = (): ServerMessage | null =>
+    feedback ? { type: 'ADMIN_FEEDBACK', entries: feedback.list(ADMIN_FEEDBACK_LIMIT), unread: feedback.unreadCount() } : null;
+
+  const adminChatReportsMessage = (): ServerMessage => ({ type: 'ADMIN_CHAT_REPORTS', reports: room.chat.reports(), open: room.chat.openReports() });
+
+  function sendChatState(socket: WebSocket, empireId: EmpireId, history = false): void {
+    send(socket, { type: 'CHAT_STATE', ...room.chat.state(empireId) });
+    if (history) send(socket, { type: 'CHAT_HISTORY', messages: room.chat.history(empireId) });
+  }
+
+  return {
+    room,
+    auth: options.auth,
+    feedback,
+    hostility,
+    seasons: options.seasons,
+    version: options.version,
+    tickIntervalMs: options.tickIntervalMs,
+    clients,
+    limits: options.limits,
+    now,
+    log,
+    msUntilNextTick: options.msUntilNextTick,
+    isAdmin,
+    adminEmpires,
+    changed() {
+      recordHostility();
+      options.onChange(room);
+    },
+    send,
+    sendError: (socket, code) => send(socket, { type: 'ERROR', code }),
+    broadcast,
+    broadcastState(except) {
+      const admins = adminEmpires();
+      broadcast((id) => ({ type: 'STATE_UPDATE', view: room.view(id), adminEmpires: admins }), except);
+      broadcastAdmin();
+    },
+    broadcastAdmin,
+    broadcastAdminFeedback: () => sendToAdmins(adminFeedbackMessage),
+    broadcastAdminChatReports: () => sendToAdmins(adminChatReportsMessage),
+    adminFeedbackMessage,
+    adminChatReportsMessage,
+    sendChatState,
+    sendRoomMembersState(channel, except) {
+      const parsed = parseChannel(channel);
+      if (parsed?.kind !== 'room') return;
+      const members = new Set(room.chat.roomMembers(parsed.key));
+      for (const [socket, conn] of clients) {
+        if (socket !== except && conn.empireId !== null && members.has(conn.empireId)) sendChatState(socket, conn.empireId);
+      }
+    },
+  };
+}

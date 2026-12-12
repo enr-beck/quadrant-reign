@@ -15,6 +15,12 @@ export const news = {
   },
   kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
   entries: {
+    '0.83.0': {
+      title: 'Aufgeräumter Spielserver',
+      items: [
+        changed('Hinter den Kulissen: Der Spielserver und die Online-Verbindung sind neu geordnet, damit künftige Neuerungen schneller und mit weniger Fehlern kommen. Für dich ändert sich am Spiel nichts.'),
+      ],
+    },
     '0.82.0': {
       title: 'Admin-Etikett',
       items: [

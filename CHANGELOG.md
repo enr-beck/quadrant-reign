@@ -4,6 +4,18 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.83.0] - 2026-12-12
+
+Phase 87: server code simplified without changing behaviour (backlog E, items 2 and 3).
+
+### Changed
+- Server: new base class `SqliteStore` (`apps/server/src/sqlite.ts`) for the five SQLite stores (`AccountStore`, `ChatStore`, `FeedbackStore`, `HostilityStore`, `SeasonStore`). `openDatabase(file, { foreignKeys })` creates the folder and enables WAL (not for `:memory:`); the constructor runs the schema migrations from a `MIGRATIONS` list (entry `i` lifts `user_version` from `i` to `i + 1`, each in its own transaction) and rejects newer databases with the same messages as before; `transaction()` and `close()` are shared. `HostilityStore` no longer writes `BEGIN`/`COMMIT`/`ROLLBACK` by hand. Schema versions are unchanged (accounts 1, chat 2, feedback 1, hostility 2, seasons 3).
+- Server: client messages are dispatched through a table (`apps/server/src/handlers/index.ts`) instead of an `if/else` chain. Each entry declares `needs: 'joined' | 'admin'`; the dispatcher answers `NOT_JOINED` / `NOT_ADMIN` in one place (previously 22 copies). The type `HandlerTable<ClientMessage['type']>` enforces one handler per protocol message type. A rejected admin request is now logged for every admin message type (`Admin-Anfrage abgelehnt (kein Admin): <type> von <empire> (<ip>)`), not only for `ADMIN_ACTION`.
+- Server: `startGameServer` shrinks from ~960 to ~370 lines (HTTP, upgrade checks, tick timer, connection lifecycle). The handlers live in `handlers/{account,game,chat,feedback,admin,seasons,reports}.ts` and share a `ServerContext` (`handlers/context.ts`, built by `handlers/createContext.ts`) with the room, stores, limits and the send/broadcast helpers; new `broadcastState(except?)` replaces the repeated "state update + admin overview" pair.
+- Web: `useOnlineGame` sends every request through one `sendRequest(make, needs)` (`joined` or `session`) instead of eight copies that counted the request id by hand (`sendChatRequest`, `sendAccount`, `sendAdminRequest`, `queryHostile`, `queryReports`, `queryEmpire`, `sendAdmin`, `dispatch`, feedback).
+- Web: new hook `useRequest(send, last, onResult?)` (`game/useRequest.ts`) matches answers to the own latest request (`run`, `pending`, `result`, `current`, `reset`); used by the account view, the admin empire editor and details, and the admin season overview and detail. The report archive keeps its own paging state.
+- Protocol version (39) and save format are unchanged; the admin label from 0.82.0 (`adminEmpires`) moved into the shared context (`ServerContext.adminEmpires`, used by `broadcastState`, the tick and `WELCOME`).
+
 ## [0.82.0] - 2026-12-12
 
 Phase 86: admin label next to the empire name.

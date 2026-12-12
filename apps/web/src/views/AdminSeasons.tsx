@@ -1,9 +1,10 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import type { SeasonRaceSummary, SeasonSeries, SeasonStanding, SeasonSummary } from '@quadrant-reign/game-core';
 import { Emblem } from '../components/Emblem';
 import { LineChart } from '../components/LineChart';
 import { Panel } from '../components/ui';
 import type { AdminApi } from '../game/useGame';
+import { useRequest } from '../game/useRequest';
 import type { Messages } from '../i18n/de';
 import { useI18n } from '../i18n/I18nContext';
 import { routeHash } from '../route';
@@ -39,8 +40,6 @@ function SeasonsOverview({ admin }: { admin: AdminApi }) {
   const { m, fmt, fmtDateTime } = useI18n();
   const t = m.adminSeasons;
   const { overview, archived, queryOverview, archive } = admin.seasons;
-  const pendingArchive = useRef<number | null>(null);
-  const [archiving, setArchiving] = useState(false);
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
   const date = (at: number) => fmtDateTime(new Date(at).toISOString());
 
@@ -48,18 +47,14 @@ function SeasonsOverview({ admin }: { admin: AdminApi }) {
     queryOverview();
   }, [queryOverview]);
 
-  useEffect(() => {
-    if (!archived || archived.requestId !== pendingArchive.current) return;
-    pendingArchive.current = null;
-    setArchiving(false);
-    setNotice(archived.season ? { ok: true, text: t.archived(fmt(archived.season.tick)) } : { ok: false, text: t.archiveFailed });
+  const archiveRequest = useRequest(archive, archived, (answer) => {
+    setNotice(answer.season ? { ok: true, text: t.archived(fmt(answer.season.tick)) } : { ok: false, text: t.archiveFailed });
     queryOverview();
-  }, [archived]);
+  });
+  const archiving = archiveRequest.pending;
 
   const onArchive = () => {
-    const requestId = archive();
-    pendingArchive.current = requestId;
-    setArchiving(requestId !== null);
+    archiveRequest.run();
     setNotice(null);
   };
 
@@ -184,12 +179,12 @@ function SeasonDetailView({ admin, matchId }: { admin: AdminApi; matchId: string
   const { m, fmt, fmtDateTime } = useI18n();
   const t = m.adminSeasons;
   const { detail, queryDetail } = admin.seasons;
-  const requestId = useRef<number | null>(null);
+  const { run, requestId } = useRequest(queryDetail, detail);
   useEffect(() => {
-    requestId.current = queryDetail(matchId);
-  }, [matchId, queryDetail]);
+    run(matchId);
+  }, [matchId, run]);
   // vor der ersten Anfrage (erstes Rendern) genügt eine Antwort zu derselben Season
-  const loaded = detail !== null && detail.matchId === matchId && (requestId.current === null || detail.requestId === requestId.current);
+  const loaded = detail !== null && detail.matchId === matchId && (requestId === null || detail.requestId === requestId);
 
   const back = (
     <p>

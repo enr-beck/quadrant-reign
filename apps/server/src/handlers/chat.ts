@@ -1,0 +1,66 @@
+/** Chat: Nachrichten, Räume, Blockieren und Melden. */
+import type { WebSocket } from 'ws';
+import type { ProtocolErrorCode } from '@quadrant-reign/game-core';
+import type { HandlerTable, ServerContext } from './context';
+
+function chatResult(
+  ctx: ServerContext,
+  socket: WebSocket,
+  requestId: number,
+  result: { ok: true; channel?: string } | { ok: false; code: ProtocolErrorCode },
+): void {
+  ctx.send(socket, { type: 'CHAT_RESULT', requestId, result: result.ok ? { ok: true, ...(result.channel !== undefined ? { channel: result.channel } : {}) } : result });
+}
+
+export const chatHandlers: HandlerTable<'CHAT_SEND' | 'CHAT_ROOM' | 'CHAT_BLOCK' | 'CHAT_REPORT'> = {
+  CHAT_SEND: {
+    needs: 'joined',
+    handle(ctx, socket, conn, msg) {
+      const { room } = ctx;
+      if (!conn.chatBucket.take(ctx.now())) return ctx.sendError(socket, 'CHAT_RATE_LIMITED');
+      const result = room.chat.send(conn.empireId, msg.channel, msg.text, ctx.now());
+      if (!result.ok) return ctx.sendError(socket, result.code);
+      // Jeder bekommt nur, was er sehen darf (Raum, Direktnachricht, Blockierungen)
+      for (const [other, otherConn] of ctx.clients) {
+        if (otherConn.empireId !== null && room.chat.canSee(otherConn.empireId, result.message)) ctx.send(other, { type: 'CHAT_MESSAGE', message: result.message });
+      }
+    },
+  },
+
+  /** Raum anlegen, betreten oder verlassen; danach Räume und Verlauf des Raums an den Spieler, Mitgliederzahl an die anderen. */
+  CHAT_ROOM: {
+    needs: 'joined',
+    handle(ctx, socket, conn, msg) {
+      const { room } = ctx;
+      const empireId = conn.empireId;
+      if (!conn.chatBucket.take(ctx.now())) return chatResult(ctx, socket, msg.requestId, { ok: false, code: 'CHAT_RATE_LIMITED' });
+      const result = room.chat.room(empireId, msg.op, msg.room, ctx.now());
+      chatResult(ctx, socket, msg.requestId, result);
+      if (!result.ok || result.channel === undefined) return;
+      ctx.sendChatState(socket, empireId);
+      if (msg.op !== 'leave') ctx.send(socket, { type: 'CHAT_HISTORY', channel: result.channel, messages: room.chat.channelHistory(empireId, result.channel) });
+      ctx.sendRoomMembersState(result.channel, socket);
+    },
+  },
+
+  /** Blockieren wirkt auf den ganzen Verlauf: der Spieler bekommt ihn neu. */
+  CHAT_BLOCK: {
+    needs: 'joined',
+    handle(ctx, socket, conn, msg) {
+      const result = ctx.room.chat.block(conn.empireId, msg.empireId, msg.block, ctx.now());
+      chatResult(ctx, socket, msg.requestId, result);
+      if (result.ok) ctx.sendChatState(socket, conn.empireId, true);
+    },
+  },
+
+  CHAT_REPORT: {
+    needs: 'joined',
+    handle(ctx, socket, conn, msg) {
+      const result = ctx.room.chat.report(conn.empireId, msg.empireId, msg.reason, ctx.now());
+      chatResult(ctx, socket, msg.requestId, result.ok ? { ok: true } : result);
+      if (!result.ok) return;
+      ctx.log(`Chat-Meldung #${result.id}: ${conn.empireId} meldet ${msg.empireId}`);
+      ctx.broadcastAdminChatReports();
+    },
+  },
+};
