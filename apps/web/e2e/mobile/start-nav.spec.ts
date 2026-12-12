@@ -1,0 +1,237 @@
+import { expect, test } from '../test';
+import { attackedSession, fleetArrivingSession, loadSession, UNSEEN_HOSTILE_MARKER, REWOUND_SEEN_MARKER, unprotectedSession } from '../fixtures';
+import { group, nextTick, openMenu, openTab, resetStorage, tab } from '../nav';
+import { TABS, startGame, screenshot, expectMobileLayout, forEachWidth } from './helpers';
+
+// Smartphone: Start, Navigation, Menü, Hinweise, Hilfe, Spielanleitung, Rückkehr und Spielablauf nur mit Tippen
+
+// Die Tests sind unabhängig (eigene Seite, eigene Online-Namen): parallel auf alle Worker verteilen.
+// Sonst liefe die ganze Datei in einem Worker, und die Smartphone-Jobs in CI wären die langsamsten.
+test.describe.configure({ mode: 'parallel' });
+
+forEachWidth((width) => {
+  test('Update-Hinweis passt auf den Bildschirm, Start und Spiel', async ({ page }) => {
+    await page.route('**/version.json*', (route) => route.fulfill({ json: { version: '9.9.9', build: 'e2e-new-build' } }));
+    await startGame(page);
+    const banner = page.getByRole('status', { name: 'Neue Version' });
+    await expect(banner).toBeVisible();
+    await expectMobileLayout(page, width, 'Update-Hinweis im Spiel');
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-31-update.png` });
+  });
+
+  test('Menügruppen, Feedback und Menü stehen als Icons in einer Zeile (0.63.3)', async ({ page }) => {
+    await startGame(page);
+    const names = ['Imperium', 'Militär', 'Handel', 'Gemeinschaft', 'Info', 'Feedback', 'Menü'];
+    const tops = await Promise.all(names.map(async (name) => (await group(page, name).boundingBox())!.y));
+    expect(new Set(tops.map((y) => Math.round(y))).size, tops.join(', ')).toBe(1);
+    // Statusleiste: Icon neben dem Wert, keine eigene Beschriftungszeile mehr
+    const stat = page.locator('.statusbar .stat').nth(1);
+    const [label, value] = await Promise.all([stat.locator('.label').boundingBox(), stat.locator('.value').boundingBox()]);
+    expect(label!.x + label!.width).toBeLessThanOrEqual(value!.x);
+    await expectMobileLayout(page, width, 'Icons in Statusleiste und Menü');
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-63-icons.png` });
+  });
+
+  test('Menü und Angriffshinweis passen auf den Bildschirm', async ({ page }) => {
+    const { session, enemyName } = attackedSession();
+    await loadSession(page, session, UNSEEN_HOSTILE_MARKER);
+    const notice = page.getByRole('alert', { name: 'Feindliche Aktionen gegen dein Imperium' });
+    await expect(notice).toContainText(enemyName);
+    await expectMobileLayout(page, width, 'Angriffshinweis');
+    await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-46-angriffshinweis.png`);
+    // Menü aufklappen: alles im Bildschirm, Bedienelemente groß genug
+    await openMenu(page, 'tap');
+    await expect(page.getByLabel('Theme')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Neues Spiel' })).toBeInViewport();
+    await expectMobileLayout(page, width, 'Menü offen');
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-47-menue.png` });
+    await openTab(page, 'Berichte', 'tap');
+    await expect(notice).toHaveCount(0);
+  });
+
+  test('Hinweis und Einstellungen passen auf den Bildschirm', async ({ page }) => {
+    await loadSession(page, fleetArrivingSession().session);
+    const battle = page.getByRole('status', { name: 'Hinweise' }).locator('.toast', { hasText: 'Kampf' });
+    for (let i = 0; i < 3 && !(await battle.isVisible()); i++) await nextTick(page, 'tap');
+    await expect(battle).toBeVisible();
+    await expectMobileLayout(page, width, 'Hinweis zum Kampf');
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-67-hinweis.png` });
+    await battle.getByRole('button', { name: 'Hinweis schließen' }).tap();
+    await openMenu(page, 'tap');
+    await openTab(page, 'Einstellungen', 'tap');
+    await expect(page.getByRole('button', { name: 'Ton bei: Angriff auf dich' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('td[data-label="Ton"]').first()).toBeVisible();
+    await expect(page.getByRole('combobox', { name: 'Klang bei: Angriff auf dich' })).toBeVisible();
+    const app = page.locator('.install-panel');
+    await app.scrollIntoViewIfNeeded();
+    // WebKit mit iPhone-Profil: Anleitung für den Home-Bildschirm; Chromium ohne Installationsangebot: Hinweis aufs Browsermenü
+    await expect(app).toContainText(test.info().project.name === 'iphone' ? 'Zum Home-Bildschirm' : 'über sein Menü');
+    await expectMobileLayout(page, width, 'Einstellungen');
+    await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-68-einstellungen.png`);
+  });
+
+  test('Startbildschirm passt auf den Bildschirm', async ({ page }) => {
+    await resetStorage(page);
+    await expect(page.getByRole('button', { name: 'Spiel starten' })).toBeVisible();
+    await expect(page.locator('fieldset.races label.race')).toHaveCount(10);
+    await expect(page.locator('li.drawback')).toHaveCount(2);
+    await expect(page.locator('li.planned')).toHaveCount(0);
+    await expect(page.getByRole('region', { name: 'So funktioniert’s' }).locator('li')).toHaveCount(4);
+    await expect(page.getByTestId('start-hero')).toBeVisible();
+    await expectMobileLayout(page, width, 'Startbildschirm');
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-00-start.png`, fullPage: true });
+    // Rasse je Gegner bei 15 Gegnern
+    await page.getByLabel('Gegner (KI)').selectOption('15');
+    await page.getByLabel('Rassen der Gegner').selectOption('custom');
+    await expect(page.getByRole('group', { name: 'Rasse je Gegner' }).getByRole('combobox')).toHaveCount(15);
+    await expectMobileLayout(page, width, 'Startbildschirm Gegnerrassen');
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-00-gegnerrassen.png`, fullPage: true });
+    await page.getByRole('button', { name: 'Online', exact: true }).tap();
+    // Season-Übersicht (Phase 88) als Kartenansicht
+    await expect(page.locator('table.seasons-current td[data-label="Tickdauer"]')).toBeVisible();
+    await expectMobileLayout(page, width, 'Startbildschirm Online');
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-01-anmelden.png`, fullPage: true });
+    await page.getByRole('button', { name: 'Registrieren', exact: true }).tap();
+    await expectMobileLayout(page, width, 'Registrieren');
+  });
+
+  test('Spielanleitung passt auf den Bildschirm', async ({ page }) => {
+    await resetStorage(page);
+    await page.getByRole('link', { name: 'Spielanleitung' }).tap();
+    const doc = page.locator('article.gameplay-doc');
+    await expect(doc).toBeVisible();
+    // Alle Bilder laden, damit ihre Breite in die Prüfung eingeht
+    // (eager statt lazy: alle laden gleichzeitig, ohne dass der Test zu jedem Bild scrollt)
+    await doc.locator('img').evaluateAll((imgs) => imgs.forEach((img) => ((img as HTMLImageElement).loading = 'eager')));
+    await expect
+      .poll(() => doc.locator('img').evaluateAll((imgs) => imgs.every((img) => (img as HTMLImageElement).complete && (img as HTMLImageElement).naturalWidth > 0)))
+      .toBe(true);
+    await expectMobileLayout(page, width, 'Spielanleitung');
+    // Ganze Seite ist für WebKit zu hoch (> 32.767 px): Ausschnitt mit den Rassentabellen als Karten
+    await doc.getByRole('heading', { name: 'Drakoniden' }).scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-32-spielanleitung.png` });
+    await page.getByRole('link', { name: 'Zurück zum Start' }).first().tap();
+    await expect(page.getByRole('button', { name: 'Spiel starten' })).toBeVisible();
+  });
+
+  test('Hilfe und Neuigkeiten ohne Spiel passen auf den Bildschirm', async ({ page }) => {
+    await resetStorage(page);
+    await expectMobileLayout(page, width, 'Startbildschirm mit Links');
+    await page.getByRole('link', { name: /^Neuigkeiten/ }).tap();
+    await expect(page.locator('.news-entry').first()).toBeVisible();
+    await expectMobileLayout(page, width, 'Neuigkeiten ohne Spiel');
+    // Blättern (0.80.1): Knöpfe groß genug, zweite Seite passt ebenfalls
+    await page.getByRole('button', { name: /Nächste/ }).first().tap();
+    await expect(page.getByRole('navigation', { name: 'Seiten der Neuigkeiten' }).first()).toContainText('Seite 2');
+    await expectMobileLayout(page, width, 'Neuigkeiten Seite 2');
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-631-neuigkeiten.png` });
+    await page.getByRole('link', { name: 'Zurück zum Start' }).first().tap();
+    await page.getByRole('link', { name: 'Hilfe', exact: true }).tap();
+    await expect(page.getByRole('navigation', { name: 'Themen' })).toBeVisible();
+    await expectMobileLayout(page, width, 'Hilfe ohne Spiel');
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-631-hilfe.png` });
+    await page.getByRole('link', { name: 'Zurück zum Start' }).first().tap();
+    await expect(page.getByRole('button', { name: 'Spiel starten' })).toBeVisible();
+  });
+
+  test('Spiel beginnt nach dem Start oben', async ({ page }) => {
+    await startGame(page);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  });
+
+  test('Rückkehr-Zusammenfassung und Feedback-Dialog passen auf den Bildschirm', async ({ page }) => {
+    await loadSession(page, attackedSession().session, REWOUND_SEEN_MARKER);
+    await expect(page.getByRole('region', { name: 'Während du weg warst' })).toBeVisible();
+    await expectMobileLayout(page, width, 'Während du weg warst');
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-38-weg.png` });
+    await page.getByRole('button', { name: 'Feedback', exact: true }).tap();
+    const dialog = page.getByRole('dialog', { name: 'Feedback an die Entwickler' });
+    await expect(dialog).toBeVisible();
+    await dialog.getByLabel('Deine Nachricht').fill('Vom Smartphone');
+    await expectMobileLayout(page, width, 'Feedback-Dialog');
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-39-feedback.png` });
+  });
+
+  test('Direktaufruf und Zurück-Taste halten den offenen Reiter sichtbar', async ({ page }) => {
+    await startGame(page);
+    // Reiter einer anderen Gruppe direkt aufrufen: Gruppe und Reiter sind offen und sichtbar
+    await page.goto('/#news');
+    // Nach dem Start steht die Seite noch beim Startknopf: nach oben, geprüft wird die Tab-Leiste
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(tab(page, 'Neuigkeiten')).toHaveAttribute('aria-current', 'page');
+    await expect(tab(page, 'Neuigkeiten')).toBeInViewport();
+    await expect(group(page, 'Info')).toHaveAttribute('aria-pressed', 'true');
+    // Wechsel per Adresse in eine andere Gruppe, dann mit der Zurück-Taste zurück
+    await page.evaluate(() => (location.hash = '#quadrants'));
+    await expect(tab(page, 'Quadranten')).toHaveAttribute('aria-current', 'page');
+    await expect(tab(page, 'Neuigkeiten')).toHaveCount(0);
+    await page.goBack();
+    await expect(tab(page, 'Neuigkeiten')).toHaveAttribute('aria-current', 'page');
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(tab(page, 'Neuigkeiten')).toBeInViewport();
+    await expectMobileLayout(page, width, 'Direktaufruf Neuigkeiten');
+  });
+
+  test('Kopfzeile scrollt auf dem Smartphone mit (nur auf dem Desktop fixiert)', async ({ page }) => {
+    await startGame(page);
+    await openTab(page, 'Hilfe', 'tap');
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await expect(page.locator('.statusbar')).not.toBeInViewport();
+  });
+
+  test('alle Ansichten passen auf den Bildschirm', async ({ page }) => {
+    // Lang (jede Ansicht mit Layoutprüfung und Screenshot)
+    test.slow();
+    // Anfängerschutz vorbei, damit die Galaxie Ziele und ein Angriffsformular zeigt
+    await loadSession(page, unprotectedSession());
+    await expect(page.getByRole('button', { name: /Nächster Tick/ })).toBeVisible();
+    for (const [i, name] of TABS.entries()) {
+      await openTab(page, name, 'tap');
+      await expect(tab(page, name)).toHaveAttribute('aria-current', 'page');
+      await expect(tab(page, name)).toBeInViewport();
+      if (name === 'Galaxie') await page.getByRole('button', { name: 'Angriff' }).first().tap();
+      await expectMobileLayout(page, width, name);
+      await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-${i + 1}-${name.replace(/\W+/g, '_')}.png`);
+    }
+  });
+});
+
+test('Spielablauf nur mit Tippen: bauen, Max, Rangliste', async ({ page }) => {
+  await startGame(page);
+
+  // Schiffe bauen
+  await openTab(page, 'Werft & Flotte', 'tap');
+  const fighter = page.getByRole('row', { name: /Patrouillenjäger/ });
+  await fighter.getByLabel('Anzahl Patrouillenjäger', { exact: true }).fill('3');
+  await fighter.getByRole('button', { name: 'Bauen' }).tap();
+  await expect(fighter.locator('td[data-label="Im Bau"]')).toHaveText('3');
+
+  // Quadrant kaufen (kommt bei den Terranern nach 20 − 5 Ticks)
+  await openTab(page, 'Quadranten', 'tap');
+  await page.locator('.panel', { hasText: 'Quadranten annektieren' }).getByRole('button', { name: 'Annektieren' }).tap();
+
+  // Einrichtung bauen: Karte der Titanium-Mine, Max wählen (nutzt alle Credits), bauen
+  const mine = page.getByRole('row', { name: /Titanium-Mine/ });
+  await mine.getByRole('button', { name: 'Höchstwert für Anzahl Titanium-Mine' }).tap();
+  await expect(mine.getByLabel('Anzahl Titanium-Mine', { exact: true })).not.toHaveValue('1');
+  await mine.getByRole('button', { name: 'Bauen' }).tap();
+  await expect(mine.locator('td[data-label="Im Bau"]')).not.toHaveText('–');
+
+  // Laufende Aufträge mit Restdauer passen auf den Bildschirm
+  const width = page.viewportSize()!.width;
+  // Bauten und Quadrantenkäufe in einer Liste (gleiche Restdauer: nach Bezeichnung sortiert)
+  const working = page.locator('.in-progress li');
+  await expect(working).toHaveCount(2);
+  await expect(working.filter({ hasText: /Titanium-Mine noch 15 Tick/ })).toHaveCount(1);
+  await expect(working.filter({ hasText: /1 Quadrant\(en\) noch 15 Tick/ })).toHaveCount(1);
+  await expectMobileLayout(page, width, 'Im Bau: Quadranten');
+  await page.locator('.panel').first().screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-21-im-bau.png` });
+  await openTab(page, 'Werft & Flotte', 'tap');
+  await expect(page.locator('.in-progress li')).toHaveText([/Patrouillenjäger noch \d+ Tick/]);
+  await expectMobileLayout(page, width, 'Im Bau: Werft');
+
+  // Rangliste: eigene Karte hervorgehoben
+  await openTab(page, 'Rangliste', 'tap');
+  await expect(page.locator('tbody tr[aria-current="true"]')).toContainText('Du');
+  await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-20-rangliste.png`, fullPage: true });
+});
