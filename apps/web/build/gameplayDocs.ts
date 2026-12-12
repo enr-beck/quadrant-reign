@@ -14,6 +14,8 @@ export const SCREENSHOTS_DIR = join(DOCS_DIR, 'screenshots');
 export const GAMEPLAY_FILES = { de: 'gameplay.de.md', en: 'gameplay.md' } as const;
 /** Adresse der Screenshots im Spiel, relativ zur Seite */
 export const SCREENSHOT_URL = './gameplay/screenshots/';
+/** Dateiendung der Screenshots (WebP statt PNG seit 0.88.0, hält das Repo klein) */
+export const SCREENSHOT_EXT = '.webp';
 
 const VIRTUAL_ID = 'virtual:gameplay-docs';
 const RESOLVED_ID = `\0${VIRTUAL_ID}`;
@@ -41,12 +43,12 @@ function renderAll(): Record<keyof typeof GAMEPLAY_FILES, string> {
   };
 }
 
-/** Alle Screenshot-Dateien als Pfade relativ zu docs/screenshots, z. B. „de/01-start.png“. */
+/** Alle Screenshot-Dateien als Pfade relativ zu docs/screenshots, z. B. „de/01-start.webp“. */
 function listScreenshots(): string[] {
   if (!existsSync(SCREENSHOTS_DIR)) return [];
   return readdirSync(SCREENSHOTS_DIR, { recursive: true, encoding: 'utf8' })
     .map((f) => f.split(sep).join('/'))
-    .filter((f) => f.endsWith('.png'));
+    .filter((f) => f.endsWith(SCREENSHOT_EXT));
 }
 
 export function gameplayDocsPlugin(): Plugin {
@@ -65,11 +67,11 @@ export function gameplayDocsPlugin(): Plugin {
       server.middlewares.use('/gameplay/screenshots/', (req, res, next) => {
         const rel = decodeURIComponent((req.url ?? '').split('?')[0]!).replace(/^\/+/, '');
         const file = normalize(join(SCREENSHOTS_DIR, rel));
-        if (!/^[\w/-]+\.png$/.test(rel) || !file.startsWith(SCREENSHOTS_DIR) || !existsSync(file) || !statSync(file).isFile()) {
+        if (!/^[\w/-]+\.webp$/.test(rel) || !file.startsWith(SCREENSHOTS_DIR) || !existsSync(file) || !statSync(file).isFile()) {
           next();
           return;
         }
-        res.setHeader('Content-Type', 'image/png');
+        res.setHeader('Content-Type', 'image/webp');
         createReadStream(file).pipe(res);
       });
     },

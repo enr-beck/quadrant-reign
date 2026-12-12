@@ -31,7 +31,7 @@ test('Spielanleitung vom Startbildschirm, auf Englisch, und zurück', async ({ p
   await page.evaluate((key) => localStorage.setItem(key, JSON.stringify({ language: 'en', theme: 'blue' })), SETTINGS_KEY);
   await page.reload();
   await expect(guide(page).getByRole('heading', { level: 1 })).toHaveText('How Quadrant Reign plays');
-  await expect(guide(page).locator('img').first()).toHaveAttribute('src', './gameplay/screenshots/en/01-start.png');
+  await expect(guide(page).locator('img').first()).toHaveAttribute('src', './gameplay/screenshots/en/01-start.webp');
 
   await page.getByRole('link', { name: 'Back to the start' }).first().click();
   await expect(page.getByRole('button', { name: 'Start game' })).toBeVisible();

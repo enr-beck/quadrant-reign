@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { SETTINGS_KEY } from '../src/settings';
-import { LANGS, MESSAGES, openDemo, openTab, shootPage, shotsDir } from './load';
+import { LANGS, MESSAGES, openDemo, openTab, shoot, shootPage, shotsDir } from './load';
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** Fester Textanfang einer Meldung, z. B. „Angriff auf “ aus attackRepelled(name) */
@@ -21,16 +21,16 @@ for (const lang of LANGS) {
     );
     await page.reload();
     await page.getByLabel(m.newGame.name).fill('Nova Dominion');
-    await shootPage(page, `${SHOTS}/01-start.png`);
+    await shootPage(page, `${SHOTS}/01-start.webp`);
   });
 
   test(`Ansichten einer laufenden Partie (${lang})`, async ({ page }) => {
     await openDemo(page, lang);
 
-    await shootPage(page, `${SHOTS}/02-command-center.png`);
+    await shootPage(page, `${SHOTS}/02-command-center.webp`);
     const history = page.locator('.panel').filter({ has: page.getByRole('heading', { name: m.overview.history.title }) });
     await history.getByRole('button', { name: m.overview.history.metrics.rank }).click();
-    await history.screenshot({ path: `${SHOTS}/03-history-rank.png` });
+    await shoot(page, `${SHOTS}/03-history-rank.webp`, history);
 
     const views = [
       ['quadrants', '04-quadrants'],
@@ -49,7 +49,7 @@ for (const lang of LANGS) {
         const all = page.getByRole('button', { name: m.galaxy.all, exact: true }).and(page.locator(':enabled'));
         for (let i = 0; i < (await all.count()); i++) await all.nth(i).click();
       }
-      await shootPage(page, `${SHOTS}/${file}.png`);
+      await shootPage(page, `${SHOTS}/${file}.webp`);
     }
 
     // Berichte: nur Kämpfe, mit aufgeklapptem eigenen Kampfbericht
@@ -58,10 +58,10 @@ for (const lang of LANGS) {
     // Seit 0.63.4 steht das Ergebnis-Icon (z. B. „Für dich verloren“) vor dem Text
     const ownAttack = new RegExp(`^T\\d+ (?:.+ )?${escape(prefixOf(m.events.attackRepelled))}`);
     await page.getByRole('button', { name: ownAttack }).first().click();
-    await shootPage(page, `${SHOTS}/10-reports.png`);
+    await shootPage(page, `${SHOTS}/10-reports.webp`);
 
     await openTab(page, lang, 'help');
     await expect(page.getByRole('searchbox').or(page.getByRole('textbox')).first()).toBeVisible();
-    await page.screenshot({ path: `${SHOTS}/11-help.png` });
+    await shoot(page, `${SHOTS}/11-help.webp`);
   });
 }

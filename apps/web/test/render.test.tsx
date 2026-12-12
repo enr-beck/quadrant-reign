@@ -319,7 +319,7 @@ describe('Ansichten rendern ohne Fehler', () => {
   it('Spielanleitung je Sprache, mit Rückweg ins Spiel oder zum Start', () => {
     const de = renderToStaticMarkup(<Gameplay inGame backHref="#market" />);
     expect(de).toContain('<h1>So spielt sich Quadrant Reign</h1>');
-    expect(de).toContain('src="./gameplay/screenshots/de/02-command-center.png"');
+    expect(de).toContain('src="./gameplay/screenshots/de/02-command-center.webp"');
     // Rückweg in den zuletzt offenen Reiter
     expect(de).toContain('<a class="button" href="#market">Zurück zum Spiel</a>');
     const en = renderToStaticMarkup(
@@ -327,7 +327,7 @@ describe('Ansichten rendern ohne Fehler', () => {
         <Gameplay inGame={false} />
       </I18nContext.Provider>,
     );
-    expect(en).toContain('src="./gameplay/screenshots/en/02-command-center.png"');
+    expect(en).toContain('src="./gameplay/screenshots/en/02-command-center.webp"');
     expect(en).toContain('<a class="button" href="#">Back to the start</a>');
     expect(en).not.toContain('Zurück');
   });
