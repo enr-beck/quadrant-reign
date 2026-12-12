@@ -297,6 +297,34 @@ export function describeEvent(i18n: I18n, names: NameSource, event: GameEvent): 
       return t.queueDropped(queuedOrderText(i18n, event.order), codeText(i18n, event.reason));
     case 'PROTECTION_ENDED':
       return t.protectionEnded;
+    case 'ALLIANCE':
+      return allianceEventText(i18n, names, event);
+  }
+}
+
+/** Allianz-Ereignis (Phase 91): aus Sicht des Empfängers, „du“, wenn es um ihn selbst geht. */
+function allianceEventText(i18n: I18n, names: NameSource, event: Extract<GameEvent, { type: 'ALLIANCE' }>): string {
+  const t = i18n.m.events.alliance;
+  const label = i18n.m.alliance.label(event.name, event.tag);
+  const self = event.subjectId === event.empireId;
+  const who = empireName(names, event.subjectId);
+  switch (event.change) {
+    case 'founded':
+      return t.founded(label);
+    case 'invited':
+      return t.invited(label, event.byId ? empireName(names, event.byId) : '?');
+    case 'joined':
+      return self ? t.joinedSelf(label) : t.joined(label, who);
+    case 'declined':
+      return t.declined(label, who);
+    case 'left':
+      return self ? t.leftSelf(label) : t.left(label, who);
+    case 'kicked':
+      return self ? t.kickedSelf(label) : t.kicked(label, who);
+    case 'dissolved':
+      return t.dissolved(label);
+    case 'founderChanged':
+      return self ? t.founderSelf(label) : t.founder(label, who);
   }
 }
 

@@ -317,3 +317,18 @@ describe('zusammengesetzte Texte', () => {
     expect(describeEvent(DE, names, { ...traced, attackerId: null, traced: undefined } as GameEvent)).toContain('Täter unbekannt');
   });
 });
+
+describe('Allianz-Ereignisse (Phase 91)', () => {
+  const names = { empires: { 'empire-01': { name: 'Liga von Sol' }, 'empire-02': { name: 'Beta' } } };
+  const base = { id: 1, tick: 4, type: 'ALLIANCE', allianceId: 1, name: 'Sternenbund', tag: 'SB' } as const;
+  it('schreibt aus Sicht des Empfängers, „du“ wenn es um ihn selbst geht', () => {
+    const joined: GameEvent = { ...base, empireId: 'empire-01', change: 'joined', subjectId: 'empire-02' };
+    expect(describeEvent(DE, names, joined)).toBe('Beta ist der Allianz Sternenbund [SB] beigetreten');
+    expect(describeEvent(DE, names, { ...joined, empireId: 'empire-02' })).toBe('Du bist der Allianz Sternenbund [SB] beigetreten');
+    const invited: GameEvent = { ...base, empireId: 'empire-02', change: 'invited', subjectId: 'empire-02', byId: 'empire-01' };
+    expect(describeEvent(EN, names, invited)).toBe('Liga von Sol invites you to the alliance Sternenbund [SB]');
+    expect(describeEvent(DE, names, { ...base, empireId: 'empire-02', change: 'kicked', subjectId: 'empire-02', byId: 'empire-01' })).toBe(
+      'Du wurdest aus der Allianz Sternenbund [SB] entfernt',
+    );
+  });
+});

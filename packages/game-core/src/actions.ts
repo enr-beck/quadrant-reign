@@ -1,3 +1,4 @@
+import { applyAllianceAction, checkAllianceAction } from './alliances';
 import { getAvailableSpyActions, spendSpyAction } from './spyActions';
 import {
   BUILDINGS,
@@ -182,6 +183,14 @@ function validateInContext(ctx: RuleContext, action: PlayerAction): ValidationRe
       return checkQueueMove(empire, action.entryId, action.direction);
     case 'END_PROTECTION':
       return isNewbieProtected(ctx, empire) ? OK : fail(REASONS.NOT_PROTECTED);
+    case 'ALLIANCE_FOUND':
+    case 'ALLIANCE_INVITE':
+    case 'ALLIANCE_CANCEL_INVITE':
+    case 'ALLIANCE_KICK':
+    case 'ALLIANCE_ACCEPT':
+    case 'ALLIANCE_DECLINE':
+    case 'ALLIANCE_LEAVE':
+      return checkAllianceAction(ctx, action);
     default: {
       const unknown: never = action;
       void unknown;
@@ -357,6 +366,14 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
       const next = updateEmpire(state, action.empireId, (e) => ({ ...e, protectedUntilTick: state.tick }));
       return appendEvents(next, [{ empireId: action.empireId, payload: { type: 'PROTECTION_ENDED' } }]);
     }
+    case 'ALLIANCE_FOUND':
+    case 'ALLIANCE_INVITE':
+    case 'ALLIANCE_CANCEL_INVITE':
+    case 'ALLIANCE_KICK':
+    case 'ALLIANCE_ACCEPT':
+    case 'ALLIANCE_DECLINE':
+    case 'ALLIANCE_LEAVE':
+      return applyAllianceAction(state, action);
   }
 }
 

@@ -248,6 +248,21 @@ export const reasons: Messages['reasons'] = {
   QUEUE_FULL: 'The queue is full',
   QUEUE_ENTRY_NOT_FOUND: 'This entry no longer exists',
   QUEUE_CANNOT_MOVE: 'Cannot move further',
+  // Alliances (phase 91)
+  TARGET_ALLIED: 'Target is in your alliance',
+  ALLIANCE_AI_EXCLUDED: 'Alliances are only between players, not with the AI',
+  ALREADY_IN_ALLIANCE: 'Already in an alliance',
+  NOT_IN_ALLIANCE: 'You are not in an alliance',
+  NOT_ALLIANCE_FOUNDER: 'Only the alliance founder can do this',
+  INVALID_ALLIANCE_NAME: 'Name: 3 to 30 characters',
+  INVALID_ALLIANCE_TAG: 'Tag: 2 to 5 letters or digits',
+  ALLIANCE_NAME_TAKEN: 'This alliance name is taken',
+  ALLIANCE_TAG_TAKEN: 'This tag is taken',
+  ALLIANCE_FULL: 'The alliance is full (invitations count)',
+  ALLIANCE_NOT_FOUND: 'This alliance no longer exists',
+  ALREADY_INVITED: 'Already invited',
+  NOT_INVITED: 'No invitation',
+  NOT_ALLIANCE_MEMBER: 'Not a member of your alliance',
 };
 
 export const missions: Messages['missions'] = {
@@ -302,6 +317,20 @@ export const events: Messages['events'] = {
   protectionEnded: 'You ended your newbie protection early',
   queueStarted: (what: string) => `Queue: ${what} started`,
   queueDropped: (what: string, reason: string) => `Queue: ${what} dropped – ${reason}`,
+  alliance: {
+    founded: (alliance: string) => `Alliance ${alliance} founded`,
+    invited: (alliance: string, by: string) => `${by} invites you to the alliance ${alliance}`,
+    joinedSelf: (alliance: string) => `You joined the alliance ${alliance}`,
+    joined: (alliance: string, who: string) => `${who} joined the alliance ${alliance}`,
+    declined: (alliance: string, who: string) => `${who} declined the invitation to the alliance ${alliance}`,
+    leftSelf: (alliance: string) => `You left the alliance ${alliance}`,
+    left: (alliance: string, who: string) => `${who} left the alliance ${alliance}`,
+    kickedSelf: (alliance: string) => `You were removed from the alliance ${alliance}`,
+    kicked: (alliance: string, who: string) => `${who} was removed from the alliance ${alliance}`,
+    dissolved: (alliance: string) => `The alliance ${alliance} has been dissolved`,
+    founderSelf: (alliance: string) => `You now lead the alliance ${alliance}`,
+    founder: (alliance: string, who: string) => `${who} now leads the alliance ${alliance}`,
+  },
 };
 
 export const hostileNotice: Messages['hostileNotice'] = {

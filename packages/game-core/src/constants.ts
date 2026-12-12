@@ -1204,6 +1204,15 @@ export const ADMIN_MAX_VALUE = 1_000_000_000_000;
 /** Maximale Länge eines Imperiumsnamens (nach Bereinigung) */
 export const MAX_EMPIRE_NAME_LENGTH = 40;
 
+/** Allianzen (Phase 91): höchstens so viele Mitglieder einschließlich Gründer; offene Einladungen zählen mit. */
+export const ALLIANCE_MAX_MEMBERS = 5;
+/** Länge des Allianznamens in Zeichen (nach Bereinigung) */
+export const ALLIANCE_NAME_MIN_LENGTH = 3;
+export const ALLIANCE_NAME_MAX_LENGTH = 30;
+/** Länge des Allianz-Kürzels (nur Buchstaben und Ziffern) */
+export const ALLIANCE_TAG_MIN_LENGTH = 2;
+export const ALLIANCE_TAG_MAX_LENGTH = 5;
+
 /**
  * Anzahl der KI-Gegner im Einzelspiel. Gemessen (0.61.2): mit 15 KI ≈ 3 ms je Tick (KI-Züge + advanceTick)
  * und ≈ 1 MB Spielstand nach 600 Ticks – passt in den Browserspeicher.

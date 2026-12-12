@@ -30,7 +30,7 @@ import {
   type OnlineRecord,
   type OnlineState,
 } from './online';
-import { EMPTY_CHAT_PREFS, loadChatPrefs, markChannelSeen, saveChatPrefs, totalUnread, unreadByChannel, type ChatPrefs } from './chat';
+import { EMPTY_CHAT_PREFS, keepOwnAlliance, loadChatPrefs, markChannelSeen, saveChatPrefs, totalUnread, unreadByChannel, type ChatPrefs } from './chat';
 import { browserStorage, type AccountApi, type AdminApi, type ChatApi, type GameApi, type ReportsQuery } from './useGame';
 
 /** Ablehnungsgrund, wenn gerade keine Verbindung besteht (nur im Frontend). */
@@ -477,7 +477,9 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
     ],
   );
 
-  const { chat: chatMessages, chatHistorySeq, chatRooms, chatBlocked, chatResult, chatSendError, playerId: chatSelf } = state;
+  const { chat: allChatMessages, chatHistorySeq, chatRooms, chatBlocked, chatResult, chatSendError, playerId: chatSelf } = state;
+  const ownAllianceId = chatSelf ? state.view?.empires[chatSelf]?.allianceId : undefined;
+  const chatMessages = useMemo(() => keepOwnAlliance(allChatMessages, ownAllianceId), [allChatMessages, ownAllianceId]);
   const chat = useMemo<ChatApi>(() => {
     const unread = chatSelf ? unreadByChannel(chatMessages, chatPrefs, chatSelf) : {};
     return {

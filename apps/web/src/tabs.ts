@@ -1,8 +1,8 @@
 /** Reiter des Spiels in der angezeigten Reihenfolge. */
-export const TAB_IDS = ['overview', 'quadrants', 'shipyard', 'research', 'market', 'galaxy', 'calculator', 'ranking', 'reports', 'chat', 'help', 'news', 'settings', 'account', 'admin'] as const;
+export const TAB_IDS = ['overview', 'quadrants', 'shipyard', 'research', 'market', 'galaxy', 'calculator', 'ranking', 'alliance', 'reports', 'chat', 'help', 'news', 'settings', 'account', 'admin'] as const;
 
 /** Reiter, die es nur in Online-Partien gibt */
-export const ONLINE_ONLY_TABS: readonly TabId[] = ['chat', 'account', 'admin'];
+export const ONLINE_ONLY_TABS: readonly TabId[] = ['alliance', 'chat', 'account', 'admin'];
 
 /** Reiter nur mit Konto (nicht für Imperien ohne Konto) */
 export const ACCOUNT_ONLY_TABS: readonly TabId[] = ['account'];
@@ -24,7 +24,7 @@ export const TAB_GROUPS: readonly TabGroup[] = [
   { id: 'empire', tabs: ['overview', 'quadrants', 'shipyard', 'research'] },
   { id: 'military', tabs: ['galaxy', 'calculator', 'reports'] },
   { id: 'trade', tabs: ['market'] },
-  { id: 'community', tabs: ['ranking', 'chat'] },
+  { id: 'community', tabs: ['ranking', 'alliance', 'chat'] },
   { id: 'info', tabs: ['help', 'news'] },
 ];
 

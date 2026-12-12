@@ -38,6 +38,7 @@ import { NewGame } from './views/NewGame';
 import { News } from './views/News';
 import { Overview } from './views/Overview';
 import { Quadrants } from './views/Quadrants';
+import { Alliance } from './views/Alliance';
 import { Ranking } from './views/Ranking';
 import { InfoPage } from './views/InfoPage';
 import { Reports } from './views/Reports';
@@ -62,6 +63,7 @@ const VIEWS: Record<TabId, ViewComponent> = {
   galaxy: Galaxy,
   calculator: Calculator,
   ranking: Ranking,
+  alliance: Alliance,
   reports: Reports,
   help: Help,
   news: News,

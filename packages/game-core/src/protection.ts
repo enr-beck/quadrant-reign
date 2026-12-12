@@ -20,10 +20,11 @@ import {
   SIZE_PROTECTION_EXPONENT,
   SIZE_CORRIDOR_MIN,
 } from './constants';
+import { allianceIdsByMember, findAllianceOf, getAlliances } from './alliances';
 import { fail, hasOwn, OK, REASONS } from './reasons';
 import { getMarketView } from './market';
 import { sumShips } from './ships';
-import type { Empire, EmpireId, GameState, PlayerView, PublicEmpire, ResearchId, ShipCounts, SiegeStatus, ValidationResult, MarketView, TradeGood } from './types';
+import type { Alliance, AllianceId, Empire, EmpireId, GameState, PlayerView, PublicEmpire, ResearchId, ShipCounts, SiegeStatus, ValidationResult, MarketView, TradeGood } from './types';
 
 function shipPoints(ships: ShipCounts): number {
   return sumShips(ships, (id) => SHIPS[id].attack + SHIPS[id].defense + SHIPS[id].spyAttack + SHIPS[id].spyDefense);
@@ -111,7 +112,7 @@ export function getSizeProtectionFactor(attackerScore: number, defenderScore: nu
 }
 
 /** Öffentliche Daten eines Imperiums (für alle Spieler sichtbar) zum Tick `tick`. */
-export function toPublicEmpire(empire: Empire, tick: number): PublicEmpire {
+export function toPublicEmpire(empire: Empire, tick: number, allianceId?: AllianceId): PublicEmpire {
   return {
     id: empire.id,
     name: empire.name,
@@ -122,6 +123,7 @@ export function toPublicEmpire(empire: Empire, tick: number): PublicEmpire {
     quadrants: empire.quadrants,
     protectedUntilTick: empire.protectedUntilTick,
     siege: getSiegeStatus({ tick }, empire),
+    ...(allianceId !== undefined ? { allianceId } : {}),
   };
 }
 
@@ -162,16 +164,21 @@ export interface RuleContext {
   market: (good: TradeGood) => MarketView;
   actor: Empire;
   target: (id: EmpireId) => PublicEmpire | undefined;
+  /** Allianzen (Phase 91); aus der Spielersicht mit gefilterten Einladungen */
+  alliances: readonly Alliance[];
 }
 
 export function contextFromState(state: GameState, actorId: EmpireId): RuleContext | undefined {
   const actor = hasOwn(state.empires, actorId) ? state.empires[actorId] : undefined;
   if (!actor) return undefined;
+  const alliances = getAlliances(state);
+  const allianceIds = allianceIdsByMember(alliances);
   return {
     tick: state.tick,
     market: (good) => getMarketView(state.markets[good], actorId),
     actor,
-    target: (id) => (hasOwn(state.empires, id) ? toPublicEmpire(state.empires[id]!, state.tick) : undefined),
+    target: (id) => (hasOwn(state.empires, id) ? toPublicEmpire(state.empires[id]!, state.tick, allianceIds.get(id)) : undefined),
+    alliances,
   };
 }
 
@@ -181,6 +188,7 @@ export function contextFromView(view: PlayerView): RuleContext {
     market: (good) => view.markets[good],
     actor: view.self,
     target: (id) => (hasOwn(view.empires, id) ? view.empires[id] : undefined),
+    alliances: view.alliances ?? [],
   };
 }
 
@@ -189,6 +197,9 @@ function checkTarget(ctx: RuleContext, targetId: EmpireId): ValidationResult {
   const target = ctx.target(targetId);
   if (!target) return fail(REASONS.UNKNOWN_TARGET);
   if (ctx.actor.id === targetId) return fail(REASONS.SELF_TARGET);
+  // Allianzmitglieder greifen sich nicht an und spionieren sich nicht aus (Phase 91)
+  const own = findAllianceOf(ctx.alliances, ctx.actor.id);
+  if (own?.members.includes(targetId)) return fail(REASONS.TARGET_ALLIED);
   if (isNewbieProtected(ctx, ctx.actor)) return fail(REASONS.ATTACKER_PROTECTED);
   if (isNewbieProtected(ctx, target)) return fail(REASONS.TARGET_PROTECTED);
   // Racherecht hebt nur den Korridor auf; Anfängerschutz und Cooldown gelten weiter.

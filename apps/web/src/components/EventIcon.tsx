@@ -46,6 +46,8 @@ export function eventIcon(event: GameEvent): IconName {
       return 'admin';
     case 'PROTECTION_ENDED':
       return 'protection';
+    case 'ALLIANCE':
+      return 'community';
   }
 }
 

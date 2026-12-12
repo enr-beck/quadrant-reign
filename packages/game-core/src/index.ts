@@ -34,3 +34,4 @@ export * from './calculator';
 export * from './explain';
 export * from './intel';
 export * from './emblem';
+export * from './alliances';

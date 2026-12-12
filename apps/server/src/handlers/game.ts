@@ -79,6 +79,11 @@ export const gameHandlers: HandlerTable<'JOIN' | 'ACTION'> = {
       if (result.ok) {
         ctx.changed();
         ctx.broadcastState();
+        // Neu in einer Allianz (Phase 91): bisheriger Verlauf des Allianz-Kanals
+        if (msg.action.type === 'ALLIANCE_ACCEPT') {
+          const channel = ctx.room.chat.allianceChannelOf(conn.empireId);
+          if (channel) ctx.send(socket, { type: 'CHAT_HISTORY', channel, messages: ctx.room.chat.channelHistory(conn.empireId, channel) });
+        }
       }
     },
   },

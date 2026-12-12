@@ -114,6 +114,7 @@ export const app: Messages['app'] = {
     galaxy: 'Galaxy',
     calculator: 'Combat calculator',
     ranking: 'Ranking',
+    alliance: 'Alliance',
     help: 'Help',
     news: 'News',
     reports: 'Reports',

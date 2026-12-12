@@ -38,6 +38,7 @@ import {
   type SpyMission,
 } from '@quadrant-reign/game-core';
 import { AdminTag } from '../components/AdminTag';
+import { AllianceTag } from '../components/AllianceTag';
 import { Emblem } from '../components/Emblem';
 import { FleetMovements } from '../components/FleetMovements';
 import { QuadrantCell } from '../components/QuadrantCell';
@@ -95,6 +96,8 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
   /** Warum ein Imperium gerade nicht erreichbar ist – aus Sicht des Ziels, nicht des eigenen Schutzes. */
   const blockedReason = (id: EmpireId): string => {
     const e = view.empires[id]!;
+    // Verbündete (Phase 91) zuerst: Das gilt unabhängig von Schutz und Korridor
+    if (e.allianceId !== undefined && e.allianceId === view.empires[playerId]?.allianceId) return m.reasons.TARGET_ALLIED;
     if (isNewbieProtected(view, e)) return t.protectedUntil(fmt(e.protectedUntilTick));
     const corridorCheck = checkQuadrantCorridor(ownQuadrants, e.quadrants);
     if (!corridorCheck.ok) return reasonText(i18n, corridorCheck);
@@ -107,6 +110,7 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
       <td>
         <Emblem emblem={e.emblem} size={24} /> <span className={siegeNameClass(e.siege)}>{e.name}</span>
         {game.online && !e.isAI && <span className="tag">{t.player}</span>}
+        <AllianceTag game={game} empireId={id} />
         <AdminTag game={game} empireId={id} />
         {/* Angriffs-Status seit 0.81.1 als Etikett am Namen, nur wenn eingeschränkt (gelb/rot) */}
         {e.siege !== 'white' && <> <SiegeBadge status={e.siege} labelled /></>}

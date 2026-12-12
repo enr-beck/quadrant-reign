@@ -667,3 +667,9 @@ table.hostile-log td { vertical-align: top; }
 .chat-day::before, .chat-day::after { content: ''; flex: 1; border-top: 1px solid var(--line); }
 .notify-sound { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
 .notify-sound select { width: auto; max-width: 100%; }
+
+/* Allianz (Phase 91) */
+.alliance-invitations, .alliance-open-invites { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.alliance-invitations li, .alliance-open-invites li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.alliance-found, .alliance-invite { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-end; }
+.alliance-actions { margin-top: 12px; }

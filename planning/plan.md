@@ -166,6 +166,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 | 88 | Öffentliche Season-Übersicht auf der Startseite ✅ (abgeschlossen 2026-12-12, Version 0.84.0) | [phase-88-season-overview.md](phase-88-season-overview.md) |
 | 89 | Neuer Rohstoff Nexium (Raffinerie, Nexium-Synthese, Markt für zwei Waren) ✅ (abgeschlossen 2026-12-12, Version 0.85.0) | [phase-89-nexium.md](phase-89-nexium.md) |
 | 90 | Seasons mit angekündigtem Ende (Admin kündigt an, Hinweis im Spiel, Einfrieren und Archivieren zum Termin) ✅ (abgeschlossen 2026-12-12, Version 0.85.0) | [phase-90-season-end.md](phase-90-season-end.md) |
+| 91 | Allianzen (gründen, einladen, verlassen, gegenseitig nicht angreifbar, Allianz-Kanal) ✅ (umgesetzt 2026-12-12, Version 0.85.0) | [phase-91-alliances.md](phase-91-alliances.md) |
 
 Laufende bzw. neue Phasen: Zeile in dieser Tabelle ergänzen (Status in der Phasen-Datei pflegen).
 

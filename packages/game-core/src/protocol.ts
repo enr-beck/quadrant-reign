@@ -659,7 +659,17 @@ export function parseAction(value: unknown): PlayerAction | null {
         ? { type: 'QUEUE_MOVE', empireId, entryId: value.entryId, direction: value.direction as never }
         : null;
     case 'END_PROTECTION':
-      return { type: 'END_PROTECTION', empireId };
+    case 'ALLIANCE_LEAVE':
+      return { type: value.type, empireId };
+    case 'ALLIANCE_FOUND':
+      return isString(value.name) && isString(value.tag) ? { type: 'ALLIANCE_FOUND', empireId, name: value.name, tag: value.tag } : null;
+    case 'ALLIANCE_INVITE':
+    case 'ALLIANCE_CANCEL_INVITE':
+    case 'ALLIANCE_KICK':
+      return isString(value.targetId) ? { type: value.type, empireId, targetId: value.targetId } : null;
+    case 'ALLIANCE_ACCEPT':
+    case 'ALLIANCE_DECLINE':
+      return isFiniteNumber(value.allianceId) ? { type: value.type, empireId, allianceId: value.allianceId } : null;
     default:
       return null;
   }

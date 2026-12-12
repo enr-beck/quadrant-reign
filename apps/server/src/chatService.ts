@@ -6,6 +6,7 @@
  * jeweils ohne Nachrichten von Imperien, die der Betrachter blockiert hat.
  */
 import {
+  allianceChannel,
   CHAT_GENERAL,
   dmChannel,
   normalizeChatText,
@@ -47,6 +48,8 @@ export interface ChatLimits {
 export interface ChatEmpire {
   name: string;
   isAI: boolean;
+  /** Allianz laut Spielstand (Phase 91); bestimmt den Allianz-Kanal */
+  allianceId?: number;
 }
 
 export type ChatSendResult = { ok: true; message: ChatMessage } | { ok: false; code: ProtocolErrorCode };
@@ -81,6 +84,7 @@ export class ChatService {
     const parsed = parseChannel(channel);
     if (!parsed) return { ok: false, code: 'NOT_IN_CHANNEL' };
     if (parsed.kind === 'room' && !this.store.isMember(this.matchId, parsed.key, sender)) return { ok: false, code: 'NOT_IN_CHANNEL' };
+    if (parsed.kind === 'alliance' && self.allianceId !== parsed.allianceId) return { ok: false, code: 'NOT_IN_CHANNEL' };
     if (parsed.kind === 'dm') {
       if (parsed.a !== sender && parsed.b !== sender) return { ok: false, code: 'NOT_IN_CHANNEL' };
       const partnerId = parsed.a === sender ? parsed.b : parsed.a;
@@ -98,6 +102,7 @@ export class ChatService {
     if (!parsed) return false;
     if (parsed.kind === 'general') return true;
     if (parsed.kind === 'room') return this.store.isMember(this.matchId, parsed.key, viewer);
+    if (parsed.kind === 'alliance') return this.empire(viewer)?.allianceId === parsed.allianceId;
     return parsed.a === viewer || parsed.b === viewer;
   }
 
@@ -107,10 +112,18 @@ export class ChatService {
     return this.seesChannel(viewer, message.channel);
   }
 
+  /** Allianz-Kanal von `viewer`, falls er in einer Allianz ist. */
+  allianceChannelOf(viewer: EmpireId): string | null {
+    const allianceId = this.empire(viewer)?.allianceId;
+    return allianceId === undefined ? null : allianceChannel(allianceId);
+  }
+
   /** Alle Kanäle, die `viewer` sieht. */
   private channels(viewer: EmpireId): string[] {
+    const alliance = this.allianceChannelOf(viewer);
     return [
       CHAT_GENERAL,
+      ...(alliance ? [alliance] : []),
       ...this.store.roomsOf(this.matchId, viewer).map((r) => roomChannel(r.key)),
       ...this.store.dmChannels(this.matchId, viewer),
     ];
@@ -176,6 +189,7 @@ export class ChatService {
     const channels = [
       CHAT_GENERAL,
       dmChannel(reporterId, targetId),
+      ...(this.allianceChannelOf(reporterId) ? [this.allianceChannelOf(reporterId)!] : []),
       ...this.store.roomsOf(this.matchId, reporterId).map((r) => roomChannel(r.key)),
     ];
     const context = this.store.fromEmpireIn(this.matchId, targetId, channels, REPORT_CONTEXT_MESSAGES);

@@ -229,6 +229,34 @@ describe('Spielserver über WebSocket', () => {
     expect((await rejected).result).toEqual({ ok: false, reason: 'NO_FREE_QUADRANTS' });
   });
 
+  it('Allianz (Phase 91): Beitritt liefert den Verlauf des Allianz-Kanals, Nachrichten nur an Mitglieder', async () => {
+    await start();
+    const a = await connect();
+    const b = await connect();
+    const c = await connect();
+    const wa = await a.join('Alpha');
+    const wb = await b.join('Beta');
+    await c.join('Gamma');
+    const act = async (client: Client, requestId: number, action: Record<string, unknown>) => {
+      const result = client.next('ACTION_RESULT');
+      client.send({ type: 'ACTION', requestId, action });
+      expect((await result).result).toEqual({ ok: true });
+    };
+    await act(a, 1, { type: 'ALLIANCE_FOUND', empireId: wa.playerId, name: 'Sternenbund', tag: 'SB' });
+    const own = a.next('CHAT_MESSAGE');
+    a.send({ type: 'CHAT_SEND', channel: 'alliance:1', text: 'Willkommen' });
+    expect((await own).message.text).toBe('Willkommen');
+    await act(a, 2, { type: 'ALLIANCE_INVITE', empireId: wa.playerId, targetId: wb.playerId });
+    const history = b.next('CHAT_HISTORY');
+    await act(b, 3, { type: 'ALLIANCE_ACCEPT', empireId: wb.playerId, allianceId: 1 });
+    const h = await history;
+    expect(h.channel).toBe('alliance:1');
+    expect(h.messages.map((m) => m.text)).toEqual(['Willkommen']);
+    const error = c.next('ERROR');
+    c.send({ type: 'CHAT_SEND', channel: 'alliance:1', text: 'Darf ich?' });
+    expect((await error).code).toBe('NOT_IN_CHANNEL');
+  });
+
   it('Tick schickt jedem Spieler seine Sicht und den nächsten Tick-Zeitpunkt', async () => {
     const s = await start();
     const a = await connect();

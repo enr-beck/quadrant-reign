@@ -9,6 +9,7 @@ import { closeMarketTick } from './market';
 import { grantRevenge } from './protection';
 import { completeMissions } from './missions';
 import { decayOverCapacity } from './overcapacity';
+import { areAllied } from './alliances';
 import { resolveSpyMission } from './espionage';
 import {
   getFleetTravelTicks,
@@ -179,7 +180,11 @@ function advanceFleets(state: GameState, ownerId: EmpireId, pending: EventEntry[
       remaining.push({ ...fleet, ticksLeft });
       continue;
     }
-    if (fleet.phase === 'outbound' && fleet.mission) {
+    if (fleet.phase === 'outbound' && areAllied(next, ownerId, fleet.targetId)) {
+      // Inzwischen verbündet (Phase 91): kein Kampf und keine Mission, die Flotte kehrt um
+      const travelTicks = fleet.mission ? SPY_TRAVEL_TICKS : getFleetTravelTicks(state.empires[ownerId]!);
+      remaining.push({ ...fleet, phase: 'returning', ticksLeft: travelTicks });
+    } else if (fleet.phase === 'outbound' && fleet.mission) {
       const spy = resolveSpyMission(next, ownerId, fleet.targetId, fleet.mission, fleet.ships);
       next = spy.state;
       pending.push(...spy.events);

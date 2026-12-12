@@ -6,6 +6,7 @@ import {
   chatTabs,
   EMPTY_CHAT_PREFS,
   keepJoinedRooms,
+  keepOwnAlliance,
   loadChatPrefs,
   markChannelSeen,
   mergeChat,
@@ -101,6 +102,20 @@ describe('Chat im Browser', () => {
     expect(markChannelSeen(seen, 'room:leer', messages)).toBe(seen);
     // Neue Partie auf dem Server: Nummern wieder klein, alte Lesemarke gilt nicht
     expect(unreadByChannel([msg(1)], { seen: { general: 50 } }, 'empire-01')).toEqual({ general: 1 });
+  });
+
+  it('Allianz-Kanal (Phase 91): Reiter direkt nach „Allgemein“, Nachrichten früherer Allianzen ausgeblendet', () => {
+    const alliance = { id: 2, name: 'Sternenbund', tag: 'SB', founderId: 'empire-01', members: ['empire-01', 'empire-02'], invites: [], foundedTick: 1 };
+    const tabs = chatTabs([], [{ key: 'alpha', name: 'Alpha', members: 3 }], 'empire-01', () => undefined, [], alliance);
+    expect(tabs.slice(0, 2)).toEqual([
+      { channel: 'general', kind: 'general' },
+      { channel: 'alliance:2', kind: 'alliance', name: 'Sternenbund', tag: 'SB', members: 2 },
+    ]);
+    const messages = [msg(1, 'empire-02', 'alliance:1'), msg(2, 'empire-02', 'alliance:2'), msg(3)];
+    expect(ids(keepOwnAlliance(messages, 2))).toEqual([2, 3]);
+    expect(ids(keepOwnAlliance(messages, undefined))).toEqual([3]);
+    const plain = [msg(3)];
+    expect(keepOwnAlliance(plain, undefined)).toBe(plain);
   });
 
   it('Reiter: allgemein, Räume nach Namen, Direktgespräche mit aktuellem Namen', () => {

@@ -117,6 +117,7 @@ export const app = {
     galaxy: 'Galaxie',
     calculator: 'Kampfrechner',
     ranking: 'Rangliste',
+    alliance: 'Allianz',
     help: 'Hilfe',
     news: 'Neuigkeiten',
     reports: 'Berichte',
