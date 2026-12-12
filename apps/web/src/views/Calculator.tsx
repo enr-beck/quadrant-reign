@@ -16,10 +16,11 @@ import {
 import { Panel } from '../components/ui';
 import { attackSub, setAttackDraft } from '../game/attackDraft';
 import { reconReports } from '../game/intel';
-import { parseReportText } from '../game/reportText';
+import { parseReportText, type ParsedReportText } from '../game/reportText';
 import type { GameApi } from '../game/useGame';
 import { findStashedReport } from '../game/reportStash';
 import { useI18n } from '../i18n/I18nContext';
+import { LANGUAGES, loadMessages } from '../i18n/i18n';
 import type { Navigate } from '../tabs';
 import { DefenseSummary, EnemyFields } from './calculator/EnemyFields';
 import { FleetPanel } from './calculator/FleetPanel';
@@ -87,7 +88,11 @@ export function Calculator({ game, navigate, sub }: { game: GameApi; navigate: N
       setMessage({ tone: 'warn', lines: [code.reason === 'UNSUPPORTED_VERSION' ? t.pasteUnsupported : t.pasteInvalid] });
       return;
     }
-    const parsed = parseReportText(pasted, view);
+    // Markierter Text kann in jeder Sprache sein: erst alle Sprachen laden (gelingt das nicht, gelten die geladenen)
+    void Promise.allSettled(LANGUAGES.map(loadMessages)).then(() => applyParsed(parseReportText(pasted, view)));
+  };
+
+  const applyParsed = (parsed: ParsedReportText | null) => {
     if (!parsed) {
       setMessage({ tone: 'warn', lines: [t.pasteNotFound] });
       return;

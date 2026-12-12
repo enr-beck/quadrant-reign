@@ -23,4 +23,4 @@ argument-hint: "<Bereich.schlüssel> [deutscher Text]"
 4. Im Component über `const { m } = useI18n()` (aus `../i18n/I18nContext`) als `m.<bereich>.<schlüssel>` verwenden, wie die umliegenden Views.
 5. Prüfen: `npm run typecheck`; gibt es Texttests (`apps/web/test/text.test.ts` u. a.) für den Bereich, ergänzen. Bestehende E2E-Tests suchen nach deutschen Texten – bei Umformulierungen `grep -rn "<alter Text>" apps/web/e2e` und mitziehen.
 
-Für Neuigkeiten-Einträge (`news.entries`) stattdessen `/release` verwenden.
+Für Neuigkeiten-Einträge (`newsEntries` in `i18n/<sprache>/newsEntries.ts`) stattdessen `/release` verwenden.

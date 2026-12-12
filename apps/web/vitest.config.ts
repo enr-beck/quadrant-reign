@@ -10,5 +10,7 @@ export default defineConfig({
   },
   test: {
     include: ['test/**/*.test.ts', 'test/**/*.test.tsx'],
+    // Im Spiel lädt main.tsx die Texte nach; Tests haben beide Sprachen von Anfang an
+    setupFiles: ['test/setup.ts'],
   },
 });

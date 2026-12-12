@@ -46,6 +46,30 @@ test('Sprache umschalten: Texte und Zahlenformat wechseln sofort und bleiben nac
   await expect(page.getByRole('button', { name: 'Kommandozentrale' })).toBeVisible();
 });
 
+test('Nur die gewählte Sprache wird geladen, die Neuigkeiten erst mit ihrem Reiter', async ({ page }) => {
+  await resetStorage(page);
+  // Nach dem Zurücksetzen frisch laden und alle Anfragen mitschreiben (Dev-Server: Quelldateien, Build: Bündel)
+  const requested: string[] = [];
+  page.on('request', (request) => requested.push(new URL(request.url()).pathname));
+  const english = (path: string) => /\/i18n\/en(\.ts|\/)|\/assets\/en-/.test(path);
+  const newsEntries = (path: string) => path.includes('newsEntries');
+  await page.reload();
+  await startLocalGame(page, { reset: false });
+  expect(requested.filter(english)).toEqual([]);
+  expect(requested.filter(newsEntries)).toEqual([]);
+
+  await openTab(page, 'Neuigkeiten');
+  await expect(page.locator('.news-entry').first()).toContainText('aktuell');
+  expect(requested.filter(newsEntries).length).toBeGreaterThan(0);
+  expect(requested.filter(english)).toEqual([]);
+
+  // Sprachwechsel lädt Englisch nach, auch die englischen Neuigkeiten
+  await openMenu(page);
+  await page.getByLabel('Sprache').selectOption('en');
+  await expect(page.locator('.news-entry').first()).toContainText('current');
+  expect(requested.filter(english).length).toBeGreaterThan(0);
+});
+
 test('Theme umschalten: Farben wechseln sofort und bleiben nach Reload', async ({ page }) => {
   await resetStorage(page);
   const background = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--bg').trim());

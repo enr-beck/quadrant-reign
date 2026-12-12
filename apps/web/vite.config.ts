@@ -41,13 +41,11 @@ export default defineConfig({
   build: {
     rolldownOptions: {
       output: {
-        // Ein Bündel wäre > 500 kB (Vite-Warnung). Bibliotheken und Sprachdateien ändern sich selten bzw. getrennt
-        // vom Spielcode und bleiben so zwischen Versionen öfter im Browser-Cache.
+        // Ein Bündel wäre > 500 kB (Vite-Warnung). Bibliotheken ändern sich selten und bleiben so zwischen Versionen
+        // öfter im Browser-Cache. Die Sprachdateien sind keine feste Gruppe: Jede Sprache und ihre Neuigkeiten werden
+        // per import() erst bei Bedarf geladen und bilden dadurch eigene Bündel (i18n/i18n.ts).
         codeSplitting: {
-          groups: [
-            { name: 'vendor', test: /node_modules/ },
-            { name: 'i18n', test: /[\\/]src[\\/]i18n[\\/]/ },
-          ],
+          groups: [{ name: 'vendor', test: /node_modules/ }],
         },
       },
     },

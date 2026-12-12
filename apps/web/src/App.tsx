@@ -17,7 +17,7 @@ import { browserStorage, useLocalGame, type GameApi } from './game/useGame';
 import { useOnlineGame } from './game/useOnlineGame';
 import type { FeedbackContext } from '@quadrant-reign/game-core';
 import { I18nContext, useI18n } from './i18n/I18nContext';
-import { createI18n } from './i18n/i18n';
+import { useLanguageI18n } from './i18n/useLanguageI18n';
 import { hasUnseenNews, LATEST_VERSION, loadSeenVersion, markNewsSeen } from './news';
 import { routeHash, useRoute } from './route';
 import { CURRENT_BUILD, useUpdateCheck } from './update';
@@ -84,7 +84,7 @@ const SERVER_SELECTION = serverSelectionEnabled(import.meta.env);
 
 export function App() {
   const [settings, setSettings] = useSettings();
-  const i18n = useMemo(() => createI18n(settings.language), [settings.language]);
+  const i18n = useLanguageI18n(settings.language);
   const { update, dismiss } = useUpdateCheck();
   const settingsContext = useMemo(() => ({ settings, setSettings }), [settings, setSettings]);
   return (
