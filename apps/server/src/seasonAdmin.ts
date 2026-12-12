@@ -4,7 +4,7 @@
  */
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import type { CurrentSeason, PublicSeason, SeasonSchedule, SeasonSeries, SeasonStanding, SeasonSummary } from '@quadrant-reign/game-core';
+import type { CurrentSeason, PublicSeason, PublicStanding, SeasonSchedule, SeasonSeries, SeasonStanding, SeasonSummary } from '@quadrant-reign/game-core';
 import type { RoomSnapshot } from './room';
 import { standingsFrom, summarizeRaces, type SeasonInfo, type SeasonStore, type Standing } from './seasons';
 import { saveSnapshot } from './storage';
@@ -55,6 +55,15 @@ function toSeasonStanding(s: Standing): SeasonStanding {
   };
 }
 
+function toPublicStanding(s: Standing): PublicStanding {
+  return { rank: s.rank, points: s.points, name: s.name, race: s.race, emblem: s.emblem, isAI: s.isAI, quadrants: s.quadrants };
+}
+
+/** Endrangliste einer beendeten Season für die Hall of Fame (Phase 104), ohne Kennungen. */
+function publicFinal(standings: readonly Standing[]): Pick<PublicSeason, 'standings'> {
+  return { standings: standings.map(toPublicStanding) };
+}
+
 /** Laufende Partie für die Übersicht. */
 export function currentSeason(snapshot: RoomSnapshot, matchId: string, store: SeasonStore | null, tickSeconds: number, version: string): CurrentSeason {
   const empires = Object.values(snapshot.state.empires);
@@ -84,8 +93,9 @@ function archivedStart(info: SeasonInfo): number | null {
 }
 
 /**
- * Öffentliche Season-Übersicht (Phase 88): laufende Partie und die neuesten beendeten Seasons, ohne Kennung und Namen.
+ * Öffentliche Season-Übersicht (Phase 88): laufende Partie und die neuesten beendeten Seasons, ohne Kennung.
  * `plannedEndAt` nur für die laufende, noch nicht beendete Season; ist sie beendet, steht ihr Ende in `endedAt` (Phase 90).
+ * Beendete Seasons bringen ihren Endstand mit (Phase 104): die laufende aus dem Spielstand, frühere aus dem Archiv.
  */
 export function publicSeasons(
   snapshot: RoomSnapshot,
@@ -105,6 +115,7 @@ export function publicSeasons(
     tickChanged: snapshot.tickChanged === true,
     humans: empires.filter((e) => !e.isAI).length,
     empires: empires.length,
+    ...(season.endedAt !== null ? publicFinal(standingsFrom(snapshot)) : { standings: [] }),
   };
   const past = (store ? store.list() : [])
     .filter((info) => info.endedAt !== null && info.matchId !== matchId)
@@ -119,6 +130,7 @@ export function publicSeasons(
       tickChanged: info.tickChanged,
       humans: info.humans,
       empires: info.empires,
+      ...publicFinal(store!.standings(info.matchId)),
     }));
   return { current, past };
 }

@@ -284,6 +284,22 @@ export const ranking = {
   you: 'Du',
   ai: 'KI',
   protectedUntil: (n: N) => `Anfängerschutz bis Tick ${n}`,
+  // Phase 104: Endrangliste und Hall of Fame
+  finalTitle: 'Endstand der Season',
+  finalNote: 'Die Season ist beendet. Diese Rangliste ist der Endstand; die Sieger stehen in der Hall of Fame.',
+  hallOfFame: {
+    title: 'Hall of Fame',
+    loading: 'Lade Hall of Fame …',
+    failed: 'Die Hall of Fame ist gerade nicht erreichbar.',
+    empty: 'Noch keine beendete Season. Die Sieger erscheinen hier, sobald die erste Season endet.',
+    season: (from: string, to: string) => `Season ${from} bis ${to}`,
+    winners: 'Sieger',
+    winner: 'Sieger:',
+    points: (n: N) => `${n} Punkte`,
+    final: (n: N) => `Endrangliste (${n} Imperien)`,
+    unknown: 'unbekannt',
+    note: 'Sieger ist Platz 1 der Endrangliste, auch ein KI-Imperium; bei Punktgleichstand gibt es mehrere Sieger.',
+  },
   treemap: {
     caption: 'Fläche = Punkte, Farbe = Rasse',
     legend: 'Rassen',

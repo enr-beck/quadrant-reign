@@ -4,6 +4,14 @@
  */
 import type { EmpireId, PublicEmpire } from './types';
 
+/** Platz des Siegers einer Season (Phase 104): der Erste der Endrangliste, auch ein KI-Imperium. */
+export const SEASON_WINNER_RANK = 1;
+
+/** Sieger einer Season aus ihrer Endrangliste (Phase 104): alle auf Platz 1, bei Punktgleichstand mehrere. */
+export function getSeasonWinners<T extends { rank: number }>(standings: readonly T[]): T[] {
+  return standings.filter((s) => s.rank === SEASON_WINNER_RANK);
+}
+
 export interface RankingEntry {
   /** Platz ab 1; gleiche Punkte teilen sich den Platz (1, 2, 2, 4) */
   rank: number;

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { PublicSeason } from '@quadrant-reign/game-core';
 import { fetchSeasonsInfo, type SeasonsInfoOutcome } from '../game/seasonsInfo';
+import { endedSeasons, HallOfFame } from './HallOfFame';
 import { useI18n } from '../i18n/I18nContext';
 
 /**
@@ -96,6 +97,7 @@ export function SeasonOverview({ serverUrl }: { serverUrl: string }) {
               </table>
             </>
           )}
+          {endedSeasons(info.current, info.past).length > 0 && <HallOfFame seasons={endedSeasons(info.current, info.past)} />}
         </>
       )}
     </section>

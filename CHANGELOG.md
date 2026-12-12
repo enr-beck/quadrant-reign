@@ -4,11 +4,15 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
-## [0.88.2] - 2026-12-12
+## [0.89.0] - 2026-12-12
 
-Client only (phase 103): the combat calculator includes the abilities of the special ships after the battle. Protocol and save format unchanged.
+Phases 103 and 104: combat calculator with special ship abilities (client) and final ranking with hall of fame (server and protocol 45); save format unchanged. 0.88.2 was not tagged, so phase 103 is part of this version.
 
 ### Added
+- Hall of fame: for every ended season the winner (rank 1 of the final ranking, AI empires included; several on a tie) and the complete final ranking (rank, empire with emblem and AI tag, race, quadrants, points), collapsed in a `<details>` element. Shown on the start page below the season overview and in the game in the ranking tab (online only, `OnlineHallOfFame`, fetched over a short own connection like the start page).
+- Ranking tab: after the season has ended the frozen ranking is titled "Final season ranking" with a note.
+- Protocol 45: `PublicSeason.standings: PublicStanding[]` in `SEASONS_INFO` (empty while a season runs). `PublicStanding` carries only rank, points, name, race, emblem, AI flag and quadrants, no empire or account ids. The server fills it from the archive for past seasons and from the game state for the current season once it has ended.
+- game-core: `getSeasonWinners()` and `SEASON_WINNER_RANK` in `ranking.ts`.
 - Combat calculator: the expected outcome lists what the special ships of the winning side do after the battle, with the same formulas as the real battle: ships recovered by salvage carriers (own or the enemy's), ships assimilated by assimilators (limited by free ship capacity), loot of hoard raiders from the enemy's unprotected stockpile in the loaded report ("unknown" without a report), and facilities burned down by cinder bombers (largest stock first, "none" if the target has less than `EMBER_BOMBER_MIN_SCORE_RATIO` of your points).
 - game-core: `getBattleAftermath()` (shared by `resolveBattle` and `simulateCombat`), `CombatSimulation.aftermath`, `getCalculatorShipTypes()`; `simulateCombat` options `attackerFreeCapacity` and `defenderResources`.
 

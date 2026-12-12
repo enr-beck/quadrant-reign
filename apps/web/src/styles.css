@@ -369,6 +369,14 @@ mark { background: var(--highlight-row); color: var(--accent-strong); border-rad
 .season-overview { max-width: 640px; margin: 1.5rem auto 0; padding: 0.9rem 1.1rem; text-align: left; background: var(--bg-panel); border: 1px solid var(--line); border-radius: 4px; }
 .season-overview h2 { margin: 0 0 0.5rem; font-size: 1.05rem; }
 .season-overview h3 { margin: 0.8rem 0 0.3rem; font-size: 0.9rem; color: var(--dim); }
+/* Hall of Fame (Phase 104): Sieger je beendeter Season, Endrangliste eingeklappt */
+.hall-of-fame h4 { margin: 0.7rem 0 0.2rem; font-size: 0.9rem; }
+.hof-winners { list-style: none; padding: 0; margin: 0 0 0.3rem; }
+.hof-winner { color: var(--accent-strong); }
+.hof-details summary { cursor: pointer; color: var(--dim); min-height: 40px; display: flex; align-items: center; gap: 0.4rem; }
+.hof-details summary::before { content: '▸'; }
+.hof-details[open] summary::before { content: '▾'; }
+.season-final-note { color: var(--warn); margin: 0 0 0.5rem; }
 .intro ol { margin: 0; padding-left: 1.3rem; display: flex; flex-direction: column; gap: 0.3rem; }
 .intro-goal { margin: 0.7rem 0 0.4rem; color: var(--accent); }
 .intro-more { display: inline-flex; align-items: center; min-height: 40px; }

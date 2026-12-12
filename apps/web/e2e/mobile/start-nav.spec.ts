@@ -1,6 +1,7 @@
 import { expect, test } from '../test';
 import { attackedSession, fleetArrivingSession, loadSession, UNSEEN_HOSTILE_MARKER, REWOUND_SEEN_MARKER, unprotectedSession } from '../fixtures';
 import { group, nextTick, openMenu, openTab, resetStorage, tab } from '../nav';
+import { routeHallOfFame } from '../online-helpers';
 import { TABS, startGame, screenshot, expectMobileLayout, forEachWidth } from './helpers';
 
 // Smartphone: Start, Navigation, Menü, Hinweise, Hilfe, Spielanleitung, Rückkehr und Spielablauf nur mit Tippen
@@ -94,6 +95,17 @@ forEachWidth((width) => {
     await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-01-anmelden.png`, fullPage: true });
     await page.getByRole('button', { name: 'Registrieren', exact: true }).tap();
     await expectMobileLayout(page, width, 'Registrieren');
+  });
+
+  test('Hall of Fame auf der Startseite passt auf den Bildschirm (Phase 104)', async ({ page }) => {
+    await routeHallOfFame(page);
+    await resetStorage(page);
+    await page.getByRole('button', { name: 'Online', exact: true }).tap();
+    const hof = page.getByRole('region', { name: 'Hall of Fame' });
+    await hof.getByText('Endrangliste (12 Imperien)').tap();
+    await expect(hof.locator('table.hof-standings td[data-label="Punkte"]').first()).toBeVisible();
+    await expectMobileLayout(page, width, 'Hall of Fame');
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-104-hall-of-fame.png`, fullPage: true });
   });
 
   test('Spielanleitung passt auf den Bildschirm', async ({ page }) => {
