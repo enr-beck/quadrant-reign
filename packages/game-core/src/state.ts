@@ -15,6 +15,7 @@ import {
   STARTING_TITANIUM,
   STATE_VERSION,
 } from './constants';
+import { removeFromAlliances } from './alliances';
 import { emblemFromKey, isValidEmblem } from './emblem';
 import { getEmpireSamples, startEmpireHistory } from './history';
 import { initialMarket } from './market';
@@ -181,7 +182,8 @@ export function abandonEmpire(state: GameState, empireId: EmpireId): GameState {
   const empire = state.empires[empireId];
   if (!empire) throw new Error(`abandonEmpire: unbekanntes Imperium ${empireId}`);
   const name = freeAiEmpireName(state, empire.race, empireId);
-  return updateEmpire(state, empireId, (e) => ({ ...e, isAI: true, name }));
+  // Die KI ist in keiner Allianz (Phase 91)
+  return updateEmpire(removeFromAlliances(state, empireId), empireId, (e) => ({ ...e, isAI: true, name }));
 }
 
 /** Gibt einen neuen State zurück, in dem das Imperium durch `update(empire)` ersetzt ist. */

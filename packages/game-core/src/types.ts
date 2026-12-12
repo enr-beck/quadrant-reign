@@ -578,7 +578,37 @@ export interface GameState {
   nextEventId: number;
   nextFleetId: number;
   market: MarketState;
+  /** Allianzen (Phase 91); fehlt bei älteren Spielständen und solange keine gegründet wurde */
+  alliances?: Alliance[];
+  /** ID für die nächste Allianz (fehlt = 1) */
+  nextAllianceId?: number;
 }
+
+// ---------------------------------------------------------------------------
+// Allianzen (Phase 91)
+// ---------------------------------------------------------------------------
+
+export type AllianceId = number;
+
+/**
+ * Bündnis menschlicher Spieler: Mitglieder greifen sich gegenseitig nicht an und spionieren sich nicht aus.
+ * Rollen: Gründer (lädt ein, zieht Einladungen zurück, entfernt Mitglieder) und Mitglied.
+ */
+export interface Alliance {
+  id: AllianceId;
+  name: string;
+  /** Kürzel, z. B. in Rangliste und Galaxie */
+  tag: string;
+  founderId: EmpireId;
+  /** Mitglieder in der Reihenfolge des Beitritts (inkl. Gründer) */
+  members: EmpireId[];
+  /** Eingeladene Imperien, die noch nicht angenommen haben */
+  invites: EmpireId[];
+  foundedTick: number;
+}
+
+/** Was im Allianz-Ereignis passiert ist (Ereignis ALLIANCE). */
+export type AllianceChange = 'founded' | 'invited' | 'joined' | 'declined' | 'left' | 'kicked' | 'dissolved' | 'founderChanged';
 
 // ---------------------------------------------------------------------------
 // Spielersicht (was ein einzelner Spieler sehen darf)
@@ -598,6 +628,8 @@ export interface PublicEmpire {
   protectedUntilTick: number;
   /** Angriffs-Status zum Tick der Sicht (Phase 38) */
   siege: SiegeStatus;
+  /** Allianz des Imperiums (Phase 91); fehlt ohne Allianz */
+  allianceId?: AllianceId;
 }
 
 /**
@@ -612,6 +644,8 @@ export interface PlayerView {
   empires: Record<EmpireId, PublicEmpire>;
   events: GameEvent[];
   market: MarketView;
+  /** Alle Allianzen (Phase 91); Einladungen nur bei der eigenen Allianz vollständig, sonst höchstens die an dich */
+  alliances: Alliance[];
 }
 
 // ---------------------------------------------------------------------------
@@ -646,7 +680,14 @@ export type PlayerAction =
   /** Eintrag um eine Position verschieben */
   | { type: 'QUEUE_MOVE'; empireId: EmpireId; entryId: number; direction: QueueDirection }
   /** Eigenen Anfängerschutz sofort und endgültig beenden */
-  | { type: 'END_PROTECTION'; empireId: EmpireId };
+  | { type: 'END_PROTECTION'; empireId: EmpireId }
+  /** Allianzen (Phase 91): gründen (Name und Kürzel werden bereinigt) */
+  | { type: 'ALLIANCE_FOUND'; empireId: EmpireId; name: string; tag: string }
+  /** Gründer lädt ein bzw. zieht eine Einladung zurück, entfernt ein Mitglied */
+  | { type: 'ALLIANCE_INVITE' | 'ALLIANCE_CANCEL_INVITE' | 'ALLIANCE_KICK'; empireId: EmpireId; targetId: EmpireId }
+  /** Eingeladener nimmt an bzw. lehnt ab */
+  | { type: 'ALLIANCE_ACCEPT' | 'ALLIANCE_DECLINE'; empireId: EmpireId; allianceId: AllianceId }
+  | { type: 'ALLIANCE_LEAVE'; empireId: EmpireId };
 
 export type SpyMission = 'recon' | 'theft' | 'sabotage';
 
@@ -855,7 +896,12 @@ export type GameEventPayload =
   /** Warteschlange hat einen Auftrag verworfen, der nicht mehr starten kann */
   | { type: 'QUEUE_DROPPED'; order: QueuedOrder; reason: string }
   /** Der Spieler hat seinen Anfängerschutz vorzeitig beendet */
-  | { type: 'PROTECTION_ENDED' };
+  | { type: 'PROTECTION_ENDED' }
+  /**
+   * Allianz (Phase 91): `subjectId` ist das Imperium, um das es geht (eingeladen, beigetreten, gegangen, entfernt,
+   * neuer Gründer); `byId` wer gehandelt hat. Name und Kürzel zum Zeitpunkt des Ereignisses.
+   */
+  | { type: 'ALLIANCE'; change: AllianceChange; allianceId: AllianceId; name: string; tag: string; subjectId: EmpireId; byId?: EmpireId };
 
 export type GameEvent = EventBase & GameEventPayload;
 
