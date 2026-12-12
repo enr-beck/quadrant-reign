@@ -12,7 +12,7 @@ function chatResult(
   ctx.send(socket, { type: 'CHAT_RESULT', requestId, result: result.ok ? { ok: true, ...(result.channel !== undefined ? { channel: result.channel } : {}) } : result });
 }
 
-export const chatHandlers: HandlerTable<'CHAT_SEND' | 'CHAT_ROOM' | 'CHAT_BLOCK' | 'CHAT_REPORT'> = {
+export const chatHandlers: HandlerTable<'CHAT_SEND' | 'CHAT_ROOM' | 'CHAT_OLDER' | 'CHAT_BLOCK' | 'CHAT_REPORT'> = {
   CHAT_SEND: {
     needs: 'joined',
     handle(ctx, socket, conn, msg) {
@@ -40,6 +40,15 @@ export const chatHandlers: HandlerTable<'CHAT_SEND' | 'CHAT_ROOM' | 'CHAT_BLOCK'
       ctx.sendChatState(socket, empireId);
       if (msg.op !== 'leave') ctx.send(socket, { type: 'CHAT_HISTORY', channel: result.channel, messages: room.chat.channelHistory(empireId, result.channel) });
       ctx.sendRoomMembersState(result.channel, socket);
+    },
+  },
+
+  /** Ältere Nachrichten eines Kanals (Phase 108); was der Spieler nicht sehen darf, bleibt leer. */
+  CHAT_OLDER: {
+    needs: 'joined',
+    handle(ctx, socket, conn, msg) {
+      const page = ctx.room.chat.older(conn.empireId, msg.channel, msg.beforeId);
+      ctx.send(socket, { type: 'CHAT_OLDER_PAGE', requestId: msg.requestId, channel: msg.channel, ...page });
     },
   },
 

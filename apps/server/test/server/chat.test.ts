@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { saves, start, connect, closeAll, resetSaves } from './helpers';
+import { CHAT_OLDER_PAGE_SIZE } from '@quadrant-reign/game-core';
+import { saves, start, connect, closeAll, resetSaves, room } from './helpers';
 
 // Spielserver: Chat
 afterEach(closeAll);
@@ -156,6 +157,47 @@ describe('Chat', () => {
     const unblocked = b.next('CHAT_HISTORY');
     b.send({ type: 'CHAT_BLOCK', requestId: 2, empireId: wa.playerId, block: false });
     expect((await unblocked).messages.map((m) => m.text)).toEqual(['psst', 'an alle']);
+  });
+
+  it('ältere Nachrichten seitenweise nachladen, ohne Blockierte und nur aus sichtbaren Kanälen (Phase 108)', async () => {
+    await start();
+    const a = await connect();
+    const wa = await a.join('Alpha');
+    const b = await connect();
+    const wb = await b.join('Beta');
+    const c = await connect();
+    await c.join('Gamma');
+    // 120 Nachrichten direkt über den Dienst (die Ratenbegrenzung je Verbindung gilt hier nicht)
+    for (let i = 1; i <= 120; i++) room.chat.send(i % 2 === 1 ? wa.playerId : wb.playerId, 'general', `n${i}`, 1_000 + i);
+    const dm = wa.playerId < wb.playerId ? `dm:${wa.playerId}:${wb.playerId}` : `dm:${wb.playerId}:${wa.playerId}`;
+    room.chat.send(wa.playerId, dm, 'geheim', 2_000);
+
+    const older = async (client: typeof a, requestId: number, channel: string, beforeId: number) => {
+      const page = client.next('CHAT_OLDER_PAGE');
+      client.send({ type: 'CHAT_OLDER', requestId, channel, beforeId });
+      const msg = await page;
+      expect(msg.requestId).toBe(requestId);
+      expect(msg.channel).toBe(channel);
+      return { ids: msg.messages.map((m) => m.id), next: msg.nextBeforeId };
+    };
+    const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
+
+    // Seite für Seite bis zum Anfang, älteste zuerst
+    expect(CHAT_OLDER_PAGE_SIZE).toBe(50);
+    expect(await older(a, 1, 'general', 121)).toEqual({ ids: range(71, 120), next: 71 });
+    expect(await older(a, 2, 'general', 71)).toEqual({ ids: range(21, 70), next: 21 });
+    expect(await older(a, 3, 'general', 21)).toEqual({ ids: range(1, 20), next: null });
+    expect(await older(a, 4, 'general', 1)).toEqual({ ids: [], next: null });
+
+    // Beta blockiert Alpha: Alphas Nachrichten fehlen, geblättert wird trotzdem bis zur kleinsten gelesenen ID
+    b.send({ type: 'CHAT_BLOCK', requestId: 5, empireId: wa.playerId, block: true });
+    await b.next('CHAT_HISTORY');
+    expect(await older(b, 6, 'general', 71)).toEqual({ ids: range(21, 70).filter((id) => id % 2 === 0), next: 21 });
+
+    // Fremde Direktgespräche und Räume ohne Mitgliedschaft bleiben leer
+    expect(await older(a, 7, dm, 200)).toEqual({ ids: [121], next: null });
+    expect(await older(c, 8, dm, 200)).toEqual({ ids: [], next: null });
+    expect(await older(c, 9, 'room:handel', 200)).toEqual({ ids: [], next: null });
   });
 
   it('Melden: Admins bekommen die Meldung mit Kontext und markieren sie als erledigt', async () => {

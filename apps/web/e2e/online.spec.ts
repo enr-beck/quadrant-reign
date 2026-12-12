@@ -526,6 +526,50 @@ test('Online: Chaträume, Direktnachrichten, Blockieren und Melden', async ({ br
   for (const page of [alpha, beta, gamma]) await page.context().close();
 });
 
+test('Online: ältere Chatnachrichten nachladen (Phase 108)', async ({ browser }) => {
+  const alpha = await joinOnline(browser, 'Chronist', 'Terraner');
+  await openTab(alpha, 'Chat');
+  const input = (page: Page) => page.getByLabel('Nachricht', { exact: true });
+  const room = `archiv${Date.now() % 100_000}`;
+  await input(alpha).fill(`/create #${room}`);
+  await input(alpha).press('Enter');
+  await expect(alpha.getByRole('tab', { name: `#${room}` })).toHaveAttribute('aria-selected', 'true');
+  // Raum anlegen und drei Nachrichten passen in den Burst der Chat-Ratenbegrenzung (4)
+  for (const n of [1, 2, 3]) {
+    await input(alpha).fill(`Eintrag ${n}`);
+    await input(alpha).press('Enter');
+    await expect(alpha.getByRole('log', { name: 'Chatnachrichten' })).toContainText(`Eintrag ${n}`);
+  }
+
+  // Beta bekommt beim Betreten nur die letzte Nachricht (wie bei einem langen Verlauf über der Grenze des Servers);
+  // die älteren holt der Knopf vom echten Server
+  const context = await browser.newContext();
+  const beta = await context.newPage();
+  await beta.routeWebSocket(/:8788/, (ws) => {
+    const server = ws.connectToServer();
+    server.onMessage((data) => {
+      if (typeof data === 'string' && data.includes('"CHAT_HISTORY"') && data.includes(`"room:${room}"`)) {
+        const msg = JSON.parse(data) as { messages: unknown[] };
+        ws.send(JSON.stringify({ ...msg, messages: msg.messages.slice(-1) }));
+      } else ws.send(data);
+    });
+  });
+  await beta.goto('/');
+  await beta.getByRole('button', { name: 'Online' }).click();
+  await registerOnline(beta, { empire: 'Spaetleser', race: 'Nyxari' });
+  await openTab(beta, 'Chat');
+  await input(beta).fill(`/join #${room}`);
+  await input(beta).press('Enter');
+  const log = beta.getByRole('log', { name: 'Chatnachrichten' });
+  await expect(log).toContainText('Eintrag 3');
+  await expect(log).not.toContainText('Eintrag 1');
+  await beta.getByRole('button', { name: 'Ältere Nachrichten laden' }).click();
+  await expect(log.locator('.chat-text')).toHaveText(['Eintrag 1', 'Eintrag 2', 'Eintrag 3']);
+  await expect(beta.getByText('Anfang des Verlaufs')).toBeVisible();
+  await expect(beta.getByRole('button', { name: 'Ältere Nachrichten laden' })).toHaveCount(0);
+  await beta.screenshot({ path: 'e2e-screenshots/49b-chat-aeltere.png', fullPage: true });
+});
+
 test('Konten: Anmelden auf einem zweiten Gerät, Abmelden, falsches Passwort', async ({ browser }) => {
   const first = await (await browser.newContext()).newPage();
   await first.goto('/');

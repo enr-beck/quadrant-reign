@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { CHAT_GENERAL, dmChannel, dmPartner, MAX_CHAT_MESSAGE_LENGTH, normalizeRoomName, type EmpireId } from '@quadrant-reign/game-core';
 import { Panel } from '../components/ui';
-import { chatDayBreaks, chatTabs, messagesIn, type ChatTab } from '../game/chat';
+import { CHAT_CLIENT_MAX, chatDayBreaks, chatTabs, messagesIn, type ChatTab } from '../game/chat';
 import { parseChatInput, type ChatPlayer } from '../game/chatCommands';
 import type { GameApi } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
@@ -63,6 +63,9 @@ export function Chat({ game, sub }: { game: GameApi; navigate: Navigate; sub?: s
   /** Zuletzt gesendete Nachricht – kommt zurück ins Eingabefeld, wenn der Server sie ablehnt. */
   const lastSent = useRef<{ channel: string; text: string } | null>(null);
   const logRef = useRef<HTMLOListElement>(null);
+  /** Laufende Anfrage nach älteren Nachrichten und die Scrollposition davor (Phase 108) */
+  const [loadingOlder, setLoadingOlder] = useState<{ requestId: number; channel: string } | null>(null);
+  const olderAnchor = useRef<{ channel: string; scrollTop: number; scrollHeight: number } | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const messages = chat?.messages ?? [];
@@ -92,6 +95,19 @@ export function Chat({ game, sub }: { game: GameApi; navigate: Navigate; sub?: s
     const log = logRef.current;
     if (log) log.scrollTop = log.scrollHeight;
   }, [channel, lastId]);
+
+  // Ältere Nachrichten sind da: Leseposition halten (sie kommen oberhalb dazu) und das Laden beenden
+  const olderLoaded = chat?.olderLoaded ?? null;
+  useLayoutEffect(() => {
+    if (!olderLoaded || olderLoaded.requestId !== loadingOlder?.requestId) return;
+    const anchor = olderAnchor.current;
+    const log = logRef.current;
+    if (anchor && log && anchor.channel === channel) log.scrollTop = anchor.scrollTop + (log.scrollHeight - anchor.scrollHeight);
+    olderAnchor.current = null;
+    setLoadingOlder(null);
+    // nur auf eine neue Antwort reagieren
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [olderLoaded]);
 
   // Antwort des Servers auf einen eigenen Befehl
   const lastResult = chat?.lastResult ?? null;
@@ -157,6 +173,19 @@ export function Chat({ game, sub }: { game: GameApi; navigate: Navigate; sub?: s
   const block = (target: Target, value: boolean) => {
     request(chat.block(target.id, value), { kind: value ? 'block' : 'unblock', label: target.name });
     setMenu(null);
+  };
+
+  /** Nächste Anfrage nach älteren Nachrichten: Wert des Servers oder die älteste angezeigte Nachricht; null am Anfang */
+  const olderCursor = Object.prototype.hasOwnProperty.call(chat.older, channel) ? chat.older[channel]! : (shown[0]?.id ?? null);
+  const atLimit = shown.length >= CHAT_CLIENT_MAX;
+  const loadingHere = loadingOlder !== null && loadingOlder.channel === channel;
+  const loadOlder = () => {
+    if (olderCursor === null || loadingHere) return;
+    const requestId = chat.loadOlder(channel, olderCursor);
+    if (requestId === null) return;
+    const log = logRef.current;
+    olderAnchor.current = log ? { channel, scrollTop: log.scrollTop, scrollHeight: log.scrollHeight } : null;
+    setLoadingOlder({ requestId, channel });
   };
 
   const roomLabel = (raw: string) => normalizeRoomName(raw)?.name ?? raw.replace(/^#/, '');
@@ -262,6 +291,18 @@ export function Chat({ game, sub }: { game: GameApi; navigate: Navigate; sub?: s
         {shown.length === 0 ? (
           <p className="dim chat-empty">{empty}</p>
         ) : (
+          <>
+          <div className="chat-older">
+            {atLimit ? (
+              <span className="dim small">{t.historyLimit(fmt(CHAT_CLIENT_MAX))}</span>
+            ) : olderCursor === null ? (
+              <span className="dim small">{t.historyStart}</span>
+            ) : (
+              <button type="button" onClick={loadOlder} disabled={!online.connected || loadingHere}>
+                {loadingHere ? t.loadingOlder : t.loadOlder}
+              </button>
+            )}
+          </div>
           <ChatLog
             game={game}
             shown={shown}
@@ -274,6 +315,7 @@ export function Chat({ game, sub }: { game: GameApi; navigate: Navigate; sub?: s
             onBlock={(target) => block(target, true)}
             onReport={startReport}
           />
+          </>
         )}
         {!online.connected && (
           <p className="notice" role="status">

@@ -487,7 +487,7 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
     ],
   );
 
-  const { chat: allChatMessages, chatHistorySeq, chatRooms, chatBlocked, chatResult, chatSendError, playerId: chatSelf } = state;
+  const { chat: allChatMessages, chatHistorySeq, chatOlder, chatOlderLoaded, chatRooms, chatBlocked, chatResult, chatSendError, playerId: chatSelf } = state;
   const ownAllianceId = chatSelf ? state.view?.empires[chatSelf]?.allianceId : undefined;
   const chatMessages = useMemo(() => keepOwnAlliance(allChatMessages, ownAllianceId), [allChatMessages, ownAllianceId]);
   const chat = useMemo<ChatApi>(() => {
@@ -506,8 +506,11 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
       block: (empireId, block) => sendRequest((requestId) => ({ type: 'CHAT_BLOCK', requestId, empireId, block })),
       report: (empireId, reason) => sendRequest((requestId) => ({ type: 'CHAT_REPORT', requestId, empireId, reason })),
       markSeen: (channel) => updateChatPrefs((p) => markChannelSeen(p, channel, chatMessages)),
+      older: chatOlder,
+      olderLoaded: chatOlderLoaded,
+      loadOlder: (channel, beforeId) => sendRequest((requestId) => ({ type: 'CHAT_OLDER', requestId, channel, beforeId })),
     };
-  }, [chatMessages, chatHistorySeq, chatRooms, chatBlocked, chatResult, chatSendError, chatPrefs, chatSelf, sendChat, sendRequest, updateChatPrefs]);
+  }, [chatMessages, chatHistorySeq, chatOlder, chatOlderLoaded, chatRooms, chatBlocked, chatResult, chatSendError, chatPrefs, chatSelf, sendChat, sendRequest, updateChatPrefs]);
 
   const live = state.phase === 'joined' || state.phase === 'reconnecting';
   const game = useMemo<GameApi | null>(

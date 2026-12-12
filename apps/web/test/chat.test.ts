@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { ChatMessage, ServerMessage } from '@quadrant-reign/game-core';
 import {
   CHAT_CLIENT_LIMIT,
+  CHAT_CLIENT_MAX,
   CHAT_KEY,
   chatTabs,
   EMPTY_CHAT_PREFS,
@@ -79,6 +80,28 @@ describe('Chat im Browser', () => {
     expect(merged).toHaveLength(CHAT_CLIENT_LIMIT + 1);
     expect(merged[0]!.channel).toBe(DM);
     expect(merged[1]!.id).toBe(6);
+  });
+
+  it('nachgeladene ältere Nachrichten bleiben bei neuen Nachrichten erhalten, bis CHAT_CLIENT_MAX (Phase 108)', () => {
+    const recent = Array.from({ length: CHAT_CLIENT_LIMIT }, (_, i) => msg(1001 + i));
+    const page = Array.from({ length: 50 }, (_, i) => msg(951 + i));
+    let merged = mergeChat(recent, [...page, msg(1001)], { kind: 'older' });
+    expect(merged).toHaveLength(CHAT_CLIENT_LIMIT + 50);
+    expect(merged[0]!.id).toBe(951);
+    // eine neue Nachricht verdrängt die nachgeladenen nicht
+    merged = mergeChat(merged, [msg(2000)], { kind: 'append' });
+    expect(merged).toHaveLength(CHAT_CLIENT_LIMIT + 51);
+    expect(merged[0]!.id).toBe(951);
+    // ein neuer Verlauf des Kanals ersetzt alles und gilt wieder mit CHAT_CLIENT_LIMIT
+    expect(mergeChat(merged, merged, { kind: 'channel', channel: 'general' })).toHaveLength(CHAT_CLIENT_LIMIT);
+    // höchstens CHAT_CLIENT_MAX je Kanal, die neuesten bleiben
+    const full = Array.from({ length: CHAT_CLIENT_MAX }, (_, i) => msg(5001 + i));
+    const capped = mergeChat(full, [msg(1)], { kind: 'older' });
+    expect(capped).toHaveLength(CHAT_CLIENT_MAX);
+    expect(capped[0]!.id).toBe(5001);
+    const appended = mergeChat(full, [msg(9999)], { kind: 'append' });
+    expect(appended).toHaveLength(CHAT_CLIENT_MAX);
+    expect(appended.at(-1)!.id).toBe(9999);
   });
 
   it('verlassene Räume verschwinden aus dem Verlauf', () => {
@@ -193,6 +216,25 @@ describe('Chat im Browser', () => {
     expect(on({ ...s, admin: true }, { type: 'ADMIN_CHAT_REPORTS', reports: [report], open: 1 })).toMatchObject({ adminChatReports: [report], adminChatReportsOpen: 1 });
     const fresh = onlineReducer(s, { type: 'connect', request: { url: 'ws://x', token: 't' } });
     expect(fresh).toMatchObject({ chat: [], chatRooms: [], chatBlocked: [], chatResult: null });
+  });
+
+  it('Reducer: ältere Nachrichten je Kanal mit Stand des Nachladens; neuer Verlauf setzt ihn zurück (Phase 108)', () => {
+    const joined: OnlineState = { ...INITIAL_ONLINE_STATE, phase: 'joined' };
+    const on = (s: OnlineState, message: ServerMessage) => onlineReducer(s, { type: 'message', message, receivedAt: 0 });
+    let s = on(joined, { type: 'CHAT_HISTORY', messages: [msg(10), msg(11, 'empire-02', DM)] });
+    expect(s.chatOlder).toEqual({});
+    s = on(s, { type: 'CHAT_OLDER_PAGE', requestId: 4, channel: 'general', messages: [msg(8), msg(9)], nextBeforeId: 7 });
+    expect(ids(s.chat)).toEqual([8, 9, 10, 11]);
+    expect(s.chatOlder).toEqual({ general: 7 });
+    expect(s.chatOlderLoaded).toEqual({ requestId: 4, channel: 'general' });
+    s = on(s, { type: 'CHAT_OLDER_PAGE', requestId: 5, channel: DM, messages: [], nextBeforeId: null });
+    expect(s.chatOlder).toEqual({ general: 7, [DM]: null });
+    // Kanalverlauf vom Server: nur dieser Kanal beginnt von vorn
+    s = on(s, { type: 'CHAT_HISTORY', channel: DM, messages: [msg(11, 'empire-02', DM)] });
+    expect(s.chatOlder).toEqual({ general: 7 });
+    s = on(s, { type: 'CHAT_HISTORY', messages: [msg(10)] });
+    expect(s.chatOlder).toEqual({});
+    expect(onlineReducer(s, { type: 'connect', request: { url: 'ws://x', token: 't' } })).toMatchObject({ chatOlder: {}, chatOlderLoaded: null });
   });
 });
 

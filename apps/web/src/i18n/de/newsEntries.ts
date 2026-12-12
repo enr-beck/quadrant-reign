@@ -12,6 +12,7 @@ export const newsEntries = {
       added('Der Kampfrechner zeigt, was Spezialschiffe nach dem Kampf bewirken: zurückgeholte Schiffe der Bergungsträger, assimilierte Schiffe, die Beute der Hortplünderer und die von Glutbombern niedergebrannten Einrichtungen.'),
       added('Läuft ein Racherecht bald ab, erscheint ein Hinweis mit der Restzeit und einem Knopf zum Angriff.'),
       added('Die Karte in der Rangliste ist anklickbar: Eine Kachel öffnet das Imperium in der Galaxie, von dort geht es weiter zu Spionage oder Angriff. Auf dem Smartphone zweimal tippen.'),
+      added('Im Chat holt „Ältere Nachrichten laden“ frühere Nachrichten eines Gesprächs nach, bis zum Anfang des Verlaufs.'),
       changed('Nach dem Ende einer Season heißt die Rangliste „Endstand der Season“.'),
       changed('Den Bergungsträger kannst du im Kampfrechner jetzt mit in die Flotte nehmen.'),
       changed('Was ein Bericht nicht aufgeklärt hat (Schiffe oder Forschung), markiert der Kampfrechner als unbekannt; die Verteidigung gilt dann als Untergrenze.'),

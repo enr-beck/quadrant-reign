@@ -20,6 +20,9 @@ export const REPORT_QUERY_MAX_LIMIT = 50;
 /** Längste Kennung einer Partie in ADMIN_SEASON_QUERY (UUIDs haben 36 Zeichen). */
 export const MAX_MATCH_ID_LENGTH = 64;
 
+/** So viele ältere Chatnachrichten liefert der Server je Anfrage CHAT_OLDER (Phase 108). */
+export const CHAT_OLDER_PAGE_SIZE = 50;
+
 /** Längste Chatnachricht in Zeichen (nach dem Bereinigen). */
 export const MAX_CHAT_MESSAGE_LENGTH = 300;
 
@@ -429,6 +432,8 @@ export type ClientMessage =
   | { type: 'CHAT_SEND'; channel: string; text: string }
   /** Raum anlegen, betreten oder verlassen. Antwort CHAT_RESULT, bei Erfolg auch CHAT_STATE (und CHAT_HISTORY des Raums). */
   | { type: 'CHAT_ROOM'; requestId: number; op: ChatRoomOp; room: string }
+  /** Ältere Nachrichten eines sichtbaren Kanals mit kleinerer ID als `beforeId` (Phase 108). Antwort CHAT_OLDER_PAGE. */
+  | { type: 'CHAT_OLDER'; requestId: number; channel: string; beforeId: number }
   /** Imperium blockieren oder freigeben. Antwort CHAT_RESULT und CHAT_STATE. */
   | { type: 'CHAT_BLOCK'; requestId: number; empireId: EmpireId; block: boolean }
   /** Imperium an die Spielleitung melden. Antwort CHAT_RESULT. */
@@ -592,6 +597,11 @@ export type ServerMessage =
    */
   | { type: 'CHAT_HISTORY'; messages: ChatMessage[]; channel?: string }
   | { type: 'CHAT_MESSAGE'; message: ChatMessage }
+  /**
+   * Antwort auf CHAT_OLDER: höchstens CHAT_OLDER_PAGE_SIZE Nachrichten, älteste zuerst, ohne Blockierte. `nextBeforeId` ist
+   * der Wert für die nächste Anfrage (kleinste gelesene ID) oder null, wenn der Verlauf hier beginnt.
+   */
+  | { type: 'CHAT_OLDER_PAGE'; requestId: number; channel: string; messages: ChatMessage[]; nextBeforeId: number | null }
   /** eigene Räume und Blockierliste; nach WELCOME und nach jeder Änderung */
   | { type: 'CHAT_STATE'; rooms: ChatRoomInfo[]; blocked: ChatBlockedEmpire[] }
   /** Antwort auf CHAT_ROOM, CHAT_BLOCK und CHAT_REPORT; `channel` = betretener oder angelegter Raum */
@@ -922,6 +932,10 @@ export function parseClientMessage(value: unknown): ClientMessage | null {
       return isFiniteNumber(value.requestId) && isString(value.room) && (value.op === 'create' || value.op === 'join' || value.op === 'leave')
         ? { type: 'CHAT_ROOM', requestId: value.requestId, op: value.op, room: value.room }
         : null;
+    case 'CHAT_OLDER':
+      return isFiniteNumber(value.requestId) && isString(value.channel) && parseChannel(value.channel) && isPositiveInt(value.beforeId)
+        ? { type: 'CHAT_OLDER', requestId: value.requestId, channel: value.channel, beforeId: value.beforeId }
+        : null;
     case 'CHAT_BLOCK':
       return isFiniteNumber(value.requestId) && isString(value.empireId) && typeof value.block === 'boolean'
         ? { type: 'CHAT_BLOCK', requestId: value.requestId, empireId: value.empireId, block: value.block }
@@ -1025,6 +1039,7 @@ const SERVER_MESSAGE_TYPES: Record<ServerMessage['type'], true> = {
   ERROR: true,
   CHAT_HISTORY: true,
   CHAT_MESSAGE: true,
+  CHAT_OLDER_PAGE: true,
   CHAT_STATE: true,
   CHAT_RESULT: true,
   ADMIN_CHAT_REPORTS: true,

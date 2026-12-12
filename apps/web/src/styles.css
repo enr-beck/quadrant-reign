@@ -407,6 +407,8 @@ mark { background: var(--highlight-row); color: var(--accent-strong); border-rad
 .chat-tabs { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0.6rem 0 0.4rem; }
 .chat-tabs button { display: inline-flex; align-items: center; gap: 0.35rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chat-channel-info { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 0.8rem; }
+.chat-older { margin-top: 0.6rem; text-align: center; }
+.chat-older + .chat-log { margin-top: 0.4rem; }
 .chat-name { background: none; border: none; padding: 0; font: inherit; font-weight: 700; color: inherit; text-decoration: underline dotted; text-underline-offset: 3px; }
 .chat-menu { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 0.4rem; padding-top: 0.3rem; }
 .chat-report label { display: flex; flex-direction: column; gap: 0.3rem; }

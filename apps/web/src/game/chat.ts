@@ -10,6 +10,9 @@ export const CHAT_KEY = 'quadrant-reign.chat';
 /** Höchstens so viele Nachrichten je Kanal hält der Client (der Server schickt ohnehin nur seinen Verlauf). */
 export const CHAT_CLIENT_LIMIT = 200;
 
+/** Mit nachgeladenen älteren Nachrichten (Phase 108) hält der Client je Kanal höchstens so viele. */
+export const CHAT_CLIENT_MAX = 1000;
+
 /** Einstellungen des Chats für einen Server: höchste gelesene Nachrichten-ID je Kanal. */
 export interface ChatPrefs {
   seen: Record<string, number>;
@@ -65,19 +68,26 @@ export function saveChatPrefs(storage: StorageLike, serverUrl: string, prefs: Ch
 }
 
 /** Wie neue Nachrichten den bisherigen Verlauf ändern. */
-export type ChatMergeScope = { kind: 'all' } | { kind: 'channel'; channel: string } | { kind: 'append' };
+export type ChatMergeScope = { kind: 'all' } | { kind: 'channel'; channel: string } | { kind: 'append' } | { kind: 'older' };
 
 /**
- * Übernimmt Nachrichten des Servers: ganzer Verlauf (ersetzt alles), Verlauf eines Kanals (ersetzt nur diesen)
- * oder eine neue Nachricht (ohne Doppelte). Je Kanal bleiben die letzten CHAT_CLIENT_LIMIT.
+ * Übernimmt Nachrichten des Servers: ganzer Verlauf (ersetzt alles), Verlauf eines Kanals (ersetzt nur diesen),
+ * eine neue Nachricht oder nachgeladene ältere Nachrichten (jeweils ohne Doppelte). Je Kanal bleiben die letzten
+ * CHAT_CLIENT_LIMIT; was der Spieler selbst nachgeladen hat, verdrängt eine neue Nachricht nicht (bis CHAT_CLIENT_MAX).
  */
 export function mergeChat(current: readonly ChatMessage[], incoming: readonly ChatMessage[], scope: ChatMergeScope): ChatMessage[] {
   const base = scope.kind === 'all' ? [] : scope.kind === 'channel' ? current.filter((m) => m.channel !== scope.channel) : current;
   const known = new Set(base.map((m) => m.id));
   const merged = [...base, ...incoming.filter((m) => !known.has(m.id))].sort((a, b) => a.id - b.id);
-  const perChannel = new Map<string, number>();
-  for (const m of merged) perChannel.set(m.channel, (perChannel.get(m.channel) ?? 0) + 1);
-  if ([...perChannel.values()].every((n) => n <= CHAT_CLIENT_LIMIT)) return merged;
+  const countIn = (list: readonly ChatMessage[]) => {
+    const counts = new Map<string, number>();
+    for (const m of list) counts.set(m.channel, (counts.get(m.channel) ?? 0) + 1);
+    return counts;
+  };
+  const before = countIn(base);
+  // Mehr als CHAT_CLIENT_LIMIT hat ein Kanal nur durch Nachladen: dann wächst er bis CHAT_CLIENT_MAX weiter
+  const limitOf = (channel: string) => (scope.kind === 'older' || (before.get(channel) ?? 0) > CHAT_CLIENT_LIMIT ? CHAT_CLIENT_MAX : CHAT_CLIENT_LIMIT);
+  if ([...countIn(merged)].every(([channel, n]) => n <= limitOf(channel))) return merged;
   // von hinten zählen: die neuesten bleiben
   const kept: ChatMessage[] = [];
   const counts = new Map<string, number>();
@@ -85,7 +95,7 @@ export function mergeChat(current: readonly ChatMessage[], incoming: readonly Ch
     const m = merged[i]!;
     const n = (counts.get(m.channel) ?? 0) + 1;
     counts.set(m.channel, n);
-    if (n <= CHAT_CLIENT_LIMIT) kept.push(m);
+    if (n <= limitOf(m.channel)) kept.push(m);
   }
   return kept.reverse();
 }

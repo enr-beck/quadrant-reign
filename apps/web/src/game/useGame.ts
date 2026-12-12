@@ -173,6 +173,15 @@ export interface ChatApi {
   report: (empireId: EmpireId, reason: string) => number | null;
   /** Alle bisherigen Nachrichten eines Kanals als gelesen merken */
   markSeen: (channel: string) => void;
+  /**
+   * Ältere Nachrichten je Kanal (Phase 108): ID für die nächste Anfrage oder null am Anfang des Verlaufs;
+   * fehlt der Kanal, gilt seine älteste Nachricht im Client.
+   */
+  older: Record<string, number | null>;
+  /** zuletzt beantwortete Anfrage nach älteren Nachrichten */
+  olderLoaded: { requestId: number; channel: string } | null;
+  /** Fragt ältere Nachrichten eines Kanals vor `beforeId` an; Anfrage-Nummer oder null ohne Verbindung */
+  loadOlder: (channel: string, beforeId: number) => number | null;
 }
 
 /**
