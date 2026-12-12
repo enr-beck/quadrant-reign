@@ -2,7 +2,7 @@ import { refillSpyActions } from './spyActions';
 import { applyAction, validateAction } from './actions';
 import { recordAiDefenseFloor } from './aiDefenseFloor';
 import { combatBreakdownFor, combatReportFor, resolveBattle } from './combat';
-import { RACES, SHIP_BROOD_INTERVAL_TICKS, SHIP_BROOD_SHIP, SPY_TRAVEL_TICKS } from './constants';
+import { RACES, SHIP_BROOD_FALLBACK_SHIP, SHIP_BROOD_PERIOD_TICKS, SHIPS, SPY_TRAVEL_TICKS } from './constants';
 import { appendEvents, type EventEntry } from './events';
 import { recordEmpireHistory } from './history';
 import { closeMarketTick } from './market';
@@ -116,24 +116,40 @@ function advanceEmpire(empire: Empire, tick: number): { empire: Empire; events: 
     spyActions: refillSpyActions({ race: empire.race, research, spyActions: empire.spyActions }),
   };
 
-  // 6. Schiffsbrut (Phase 83), mit dem Stand nach den Fertigstellungen dieses Ticks
-  const brood = getShipBrood(advanced, tick);
+  // 6. Schiffsbrut (Phase 84), mit dem Stand nach den Fertigstellungen dieses Ticks; ohne Ereignis (sonst jeden Tick eines)
+  const brood = getShipBrood(advanced);
   if (!brood) return { empire: advanced, events };
-  events.push({ type: 'SHIPS_COMPLETED', shipType: brood.shipType, count: brood.count, brood: true });
-  return { empire: { ...advanced, ships: addShips(advanced.ships, { [brood.shipType]: brood.count }) }, events };
+  return { empire: { ...advanced, ships: addShips(advanced.ships, brood.bred), broodProgress: brood.progress }, events };
 }
 
 /**
- * Schiffe der Schiffsbrut in diesem Tick (Phase 83): nur alle SHIP_BROOD_INTERVAL_TICKS und nur bei Rassen mit Bonus;
- * Quadranten × Bonus abgerundet, höchstens bis zur freien Kapazität. null, wenn nichts entsteht.
+ * Schiffsbrut eines Ticks (Phase 84): Quadranten × Rassenbonus / SHIP_BROOD_PERIOD_TICKS Schiffe, aufgeteilt nach dem
+ * Anteil jedes Typs an allen eigenen Schiffen (Heimatsektor und Flotten); ohne Schiffe SHIP_BROOD_FALLBACK_SHIP.
+ * Bruchteile werden je Typ in broodProgress angesammelt; ganze Schiffe entstehen im Heimatsektor, höchstens bis zur
+ * freien Kapazität, darüber hinaus verfallen sie (der Bruchteil bleibt). null bei Rassen ohne Bonus.
  */
-export function getShipBrood(empire: Empire, tick: number): { shipType: ShipTypeId; count: number } | null {
-  const share = RACES[empire.race].modifiers.shipBrood;
-  const shipType = SHIP_BROOD_SHIP[empire.race];
-  if (share <= 0 || !shipType || tick <= 0 || tick % SHIP_BROOD_INTERVAL_TICKS !== 0) return null;
-  const free = Math.max(0, getShipCapacity(empire) - getUsedCapacity(empire));
-  const count = Math.min(free, floorSafe(empire.quadrants * share));
-  return count > 0 ? { shipType, count } : null;
+export function getShipBrood(empire: Empire): { bred: ShipCounts; progress: Partial<Record<ShipTypeId, number>> } | null {
+  const bonus = RACES[empire.race].modifiers.shipBrood;
+  const fallback = SHIP_BROOD_FALLBACK_SHIP[empire.race];
+  if (bonus <= 0 || !fallback) return null;
+  const perTick = (empire.quadrants * bonus) / SHIP_BROOD_PERIOD_TICKS;
+  const owned = empire.fleets.reduce((sum, fleet) => addShips(sum, fleet.ships), empire.ships);
+  const ownedTotal = countShips(owned);
+  let free = Math.max(0, getShipCapacity(empire) - getUsedCapacity(empire));
+  const bred: ShipCounts = {};
+  const progress: Partial<Record<ShipTypeId, number>> = {};
+  // feste Reihenfolge (SHIPS), damit die Verteilung knapper Kapazität deterministisch ist
+  for (const shipType of Object.keys(SHIPS) as ShipTypeId[]) {
+    const share = ownedTotal > 0 ? (owned[shipType] ?? 0) / ownedTotal : shipType === fallback ? 1 : 0;
+    const total = tidyFraction((empire.broodProgress?.[shipType] ?? 0) + perTick * share);
+    const whole = floorSafe(total);
+    const granted = Math.min(free, whole);
+    free -= granted;
+    if (granted > 0) bred[shipType] = granted;
+    const rest = tidyFraction(Math.max(0, total - whole));
+    if (rest > 0) progress[shipType] = rest;
+  }
+  return { bred, progress };
 }
 
 /**

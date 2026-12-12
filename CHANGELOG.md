@@ -4,6 +4,15 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.79.0] - 2026-12-12
+
+Phase 84: ship brood every tick, split by ship types.
+
+### Changed
+- Ship brood (Tech Collective, race modifier `shipBrood` 0.03): instead of quadrants × 3 % Blast Drones every 120 ticks, `getShipBrood` now runs every tick and adds quadrants × 3 % / `SHIP_BROOD_PERIOD_TICKS` (120) ships, split by each ship type's share of all own ships (home sector and fleets underway). Fractions accumulate per ship type in the new optional field `Empire.broodProgress` (no state migration, `STATE_VERSION` stays 23). Whole ships appear in the home sector up to the free ship capacity; whole ships beyond it are dropped, the fraction stays. Without any ships the brood yields `SHIP_BROOD_FALLBACK_SHIP` (Blast Drone). `SHIP_BROOD_INTERVAL_TICKS` and `SHIP_BROOD_SHIP` were removed.
+- The brood no longer emits a `SHIPS_COMPLETED` event (one per tick would trigger construction notifications and fill the event log); `brood?: boolean` stays in the event type for old logs. Protocol version stays 37.
+- Race bonus text, help and `docs/gameplay*.md` describe the new rule; unit tests in `shipBrood.test.ts`.
+
 ## [0.78.1] - 2026-12-12
 
 Small client patch.

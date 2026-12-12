@@ -210,8 +210,8 @@ describe('zusammengesetzte Texte', () => {
     expect(RACE_IDS.filter((r) => plannedRaceBonuses(DE, r).length > 0)).toEqual(['lumen']);
   });
 
-  it('neue Rassenboni (Phase 83): Schiffsbrut, vernichtete Spionageaktionen und Tarnung als Text', () => {
-    expect(raceBonusLines(DE, 'collective')).toContain(`Schiffsbrut: alle 120 Ticks kostenlose Schiffe (Sprengdrohne), Anzahl 3${NBSP}% deiner Quadranten`);
+  it('neue Rassenboni (Phase 83/84): Schiffsbrut, vernichtete Spionageaktionen und Tarnung als Text', () => {
+    expect(raceBonusLines(DE, 'collective')).toContain(`Schiffsbrut: je 120 Ticks kostenlose Schiffe, Anzahl 3${NBSP}% deiner Quadranten, laufend jeden Tick und verteilt nach dem Anteil deiner Schiffstypen`);
     expect(raceBonusLines(EN, 'umbrite')).toContain('80% cloaked attacks: attacker unknown, no own losses on a victory');
     expect(raceBonusLines(EN, 'umbrite')).toContain("50% of the target's saved spy actions destroyed by a won attack");
   });

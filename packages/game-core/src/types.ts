@@ -181,7 +181,7 @@ export interface RaceModifiers {
   enemySpyLosses: number;
   /** Anteil der angesparten Spionageaktionen des Ziels, den ein gewonnener Angriff vernichtet (Phase 83) */
   enemySpyActionsDestroyed: number;
-  /** Schiffsbrut: alle SHIP_BROOD_INTERVAL_TICKS kostenlose Schiffe (SHIP_BROOD_SHIP) als Anteil der Quadranten (Phase 83) */
+  /** Schiffsbrut (Phase 84): kostenlose Schiffe je Stunde als Anteil der Quadranten, nach Anteil der Schiffstypen verteilt */
   shipBrood: number;
   /**
    * Chance je Angriff auf Tarnung (Phase 83): Das Ziel erfährt nicht, wer angegriffen hat (kein Racherecht), und bei
@@ -383,6 +383,8 @@ export interface Empire {
   spyActions: number;
   /** Bruchteil eines Quadranten, den Pioniere schon erschlossen haben (Phase 53, 0 … < 1) */
   pioneerProgress: number;
+  /** Schiffsbrut (Phase 84): angesammelter Bruchteil je Schiffstyp (0 … < 1); fehlt bei Rassen ohne Bonus und alten Spielständen */
+  broodProgress?: Partial<Record<ShipTypeId, number>>;
   /** Erledigte Aufträge (Phase 56) */
   missionsDone: MissionId[];
   /** Freigeschaltete, noch offene Aufträge in der Reihenfolge ihrer Freischaltung (Phase 56) */
@@ -787,7 +789,7 @@ export type GameEventPayload =
   | { type: 'QUADRANTS_ARRIVED'; count: number; /** von Pionieren erschlossen (Phase 53) statt annektiert */ pioneers?: boolean }
   | { type: 'BUILDINGS_DEMOLISHED'; building: BuildingId; count: number }
   | { type: 'BUILDING_COMPLETED'; building: BuildingId; count: number }
-  | { type: 'SHIPS_COMPLETED'; shipType: ShipTypeId; count: number; /** durch die Schiffsbrut entstanden (Phase 83) */ brood?: boolean }
+  | { type: 'SHIPS_COMPLETED'; shipType: ShipTypeId; count: number; /** durch die Schiffsbrut entstanden (Phase 83; seit Phase 84 ohne Ereignis, nur in alten Protokollen) */ brood?: boolean }
   /** refund seit Phase 73 (fehlt bei älteren Ereignissen) */
   | { type: 'SHIPS_DISMISSED'; shipType: ShipTypeId; count: number; refund?: Resources }
   /** Verfall über der Kapazität (Phase 77): verlorene Heimatschiffe und der Überschuss vor dem Verfall */

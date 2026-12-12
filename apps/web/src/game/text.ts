@@ -7,9 +7,8 @@ import {
   getRaceShipTypes,
   MISSIONS,
   RACES,
+  SHIP_BROOD_PERIOD_TICKS,
   SHIPS,
-  SHIP_BROOD_INTERVAL_TICKS,
-  SHIP_BROOD_SHIP,
   SHIP_TYPE_IDS,
   type GameEvent,
   type MissionGoal,
@@ -68,14 +67,11 @@ export interface RaceBonus {
 }
 
 /** Ein Modifikator als Text, z. B. "+40 % Angriff", "+1 Spionageaktion/Tick" oder "−5 Ticks Flugzeit". */
-function modifierText(i18n: I18n, race: RaceId, key: keyof RaceModifiers, value: number, label: string): string {
+function modifierText(i18n: I18n, key: keyof RaceModifiers, value: number, label: string): string {
   if (key === 'extraSpyActionsPerTick') return `+${value} ${label}`;
   // Anteile ohne Vorzeichen: „80 % getarnte Angriffe“, „50 % vernichtete Spionageaktionen“ (Phase 83)
   if (key === 'cloakedAttacks' || key === 'enemySpyActionsDestroyed') return `${i18n.fmtPct(value)} ${label}`;
-  const broodShip = SHIP_BROOD_SHIP[race];
-  if (key === 'shipBrood' && broodShip) {
-    return i18n.m.raceGuide.shipBrood(i18n.fmtPct(value), i18n.m.ships[broodShip], i18n.fmt(SHIP_BROOD_INTERVAL_TICKS));
-  }
+  if (key === 'shipBrood') return i18n.m.raceGuide.shipBrood(i18n.fmtPct(value), i18n.fmt(SHIP_BROOD_PERIOD_TICKS));
   if (TICK_MODIFIERS.has(key)) {
     const signed = `${value > 0 ? '+' : '−'}${i18n.fmt(Math.abs(value))}`;
     return `${i18n.m.raceGuide.ticks(signed)} ${label}`;
@@ -91,7 +87,7 @@ export function raceBonuses(i18n: I18n, race: RaceId): RaceBonus[] {
     .filter((k) => mods[k] !== 0)
     .map((k) => ({
       key: k,
-      text: modifierText(i18n, race, k, mods[k], labels[k]),
+      text: modifierText(i18n, k, mods[k], labels[k]),
       drawback: LOWER_IS_BETTER.has(k) ? mods[k] > 0 : mods[k] < 0,
     }))
     .sort((a, b) => Number(a.drawback) - Number(b.drawback));

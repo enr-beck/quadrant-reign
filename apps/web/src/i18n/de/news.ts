@@ -9,6 +9,12 @@ export const news = {
   latest: 'aktuell',
   kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
   entries: {
+    '0.79.0': {
+      title: 'Schiffsbrut jeden Tick',
+      items: [
+        changed('Tech-Kollektiv: Die Schiffsbrut wirkt jetzt laufend jeden Tick statt einmal pro Stunde. Die Menge bleibt 3 % deiner Quadranten pro 120 Ticks, Bruchteile werden angesammelt, sodass auch kleine Reiche Schiffe bekommen. Welche Schiffe entstehen, richtet sich nach dem Anteil deiner Schiffstypen (auch der Flotten unterwegs); ohne Schiffe entstehen Sprengdrohnen. Die neuen Schiffe erscheinen ohne eigene Meldung im Heimatsektor, solange Platz in der Schiffskapazität ist.'),
+      ],
+    },
     '0.78.1': {
       title: 'Flottenbewegungen in der Werft',
       items: [

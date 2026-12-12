@@ -10,6 +10,12 @@ export const news: Messages['news'] = {
   latest: 'current',
   kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
   entries: {
+    '0.79.0': {
+      title: 'Ship brood every tick',
+      items: [
+        changed('Tech Collective: the ship brood now works continuously every tick instead of once per hour. The amount stays 3% of your quadrants per 120 ticks; fractions add up, so small empires get ships too. Which ships appear depends on the share of your ship types (fleets underway included); without any ships you get Blast Drones. The new ships appear in your home sector without a separate notice, as long as there is room in your ship capacity.'),
+      ],
+    },
     '0.78.1': {
       title: 'Fleet movements in the shipyard',
       items: [

@@ -155,7 +155,7 @@ export const raceGuide = {
   buildTime: 'Bauzeit',
   kinds: { combat: 'Kampf', spy: 'Spionage' } satisfies Record<ShipKind, string>,
   ticks: (n: N) => `${n} Ticks`,
-  shipBrood: (pct: string, ship: string, ticks: N) => `Schiffsbrut: alle ${ticks} Ticks kostenlose Schiffe (${ship}), Anzahl ${pct} deiner Quadranten`,
+  shipBrood: (pct: string, ticks: N) => `Schiffsbrut: je ${ticks} Ticks kostenlose Schiffe, Anzahl ${pct} deiner Quadranten, laufend jeden Tick und verteilt nach dem Anteil deiner Schiffstypen`,
   withBase: (value: N, base: N) => `${value} (${base})`,
   drawback: (text: string) => `${text} (Nachteil)`,
   planned: 'Geplant',

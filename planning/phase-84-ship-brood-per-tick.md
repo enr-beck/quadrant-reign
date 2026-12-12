@@ -1,0 +1,36 @@
+# Phase 84: Schiffsbrut jeden Tick, verteilt nach Schiffstypen
+
+> Übersicht: [plan.md](plan.md) · Stand: ✅ abgeschlossen 2026-12-12, Version 0.79.0 (User, 2026-12-12: „die Brut-Eigenschaft soll angepasst werden … jeden Tick ausgelöst werden und Schiffe anteilig von den aktuellen Schiffen erzeugen“)
+
+## Ausgangslage
+Seit [Phase 83](phase-83-missing-race-bonuses.md) erzeugte die Schiffsbrut des Kollektivs alle 120 Ticks kostenlose Sprengdrohnen, Anzahl = Quadranten × 3 % abgerundet. Sie kam stoßweise, brachte kleinen Reichen (unter 34 Quadranten) nichts und erzeugte immer nur einen Schiffstyp.
+
+## Ziel & Scope
+- Schiffsbrut wirkt jeden Tick; die Menge hängt weiter von den Quadranten ab, die Schiffstypen vom Anteil an der eigenen Flotte.
+- **Nicht** im Scope: eigene Anzeige des Brut-Fortschritts.
+
+## Entscheidungen (User, 2026-12-12)
+- **Menge:** wie bisher Quadranten × `shipBrood` (3 %) je `SHIP_BROOD_PERIOD_TICKS` (120 Ticks = 1 Std.), aber gleichmäßig auf jeden Tick verteilt (Quadranten × 0,025 % je Tick). Erste Fassung (Anzahl × 0,05 % je Tick, Wachstum nach Flottengröße) hat der User am selben Tag verworfen.
+- **Schiffstypen:** nach dem Anteil jedes Typs an allen eigenen Schiffen, Heimatsektor **und** Flotten (Kampf- und Spionageschiffe); neue Schiffe entstehen im Heimatsektor. Ohne jedes Schiff: `SHIP_BROOD_FALLBACK_SHIP` (Sprengdrohne).
+- **Bruchteile:** werden je Schiffstyp in `Empire.broodProgress` angesammelt (optionales Feld, daher keine Migration, `STATE_VERSION` bleibt 23).
+- **Deckel:** ganze Schiffe nur bis zur freien Schiffskapazität (Reihenfolge der Typen wie in `SHIPS`); was nicht hineinpasst, verfällt, der Bruchteil bleibt.
+- **Kein Ereignis** mehr für die Brut: Ein `SHIPS_COMPLETED` je Tick würde Bau-Benachrichtigungen auslösen und das Ereignisprotokoll (`MAX_EVENTS_PER_EMPIRE` 100) füllen. `brood?: boolean` bleibt im Typ für alte Protokolle.
+- `SHIP_BROOD_INTERVAL_TICKS` → `SHIP_BROOD_PERIOD_TICKS`, `SHIP_BROOD_SHIP` → `SHIP_BROOD_FALLBACK_SHIP`.
+- **Version:** 0.79.0 (Minor, Spielregel auf dem Server); Protokollversion bleibt 37 (nur ein optionales Feld kommt hinzu).
+
+## Arbeitspakete
+- [x] game-core: `getShipBrood` in `tick.ts`, Wert in `constants.ts`, Feld `broodProgress` in `types.ts`
+- [x] Unit-Tests: `shipBrood.test.ts` (Menge je Tick, Verteilung nach Anteil inkl. Flotten, Ersatzschiff, Deckel, andere Rassen, 120 Ticks per advanceTick ohne Ereignis)
+- [x] Web: Bonustext (`raceGuide.shipBrood`), `npm run docs`
+- [x] Browser-Test Rassenwahl (Bonustext, `game.spec.ts`) und `text.test.ts` angepasst
+- [x] Version 0.79.0, CHANGELOG, Neuigkeiten
+- [ ] Optional: Auswirkung per `npm run simulate` messen
+
+## Statuslog
+- 2026-12-12: Phase angelegt und umgesetzt. Typecheck ok, Unit-Tests 97 Dateien / 1.306 Tests grün, Web-Build ok, Playwright „Rassenwahl“ (chromium) grün. Version noch offen (parallele Sitzung bereitet 0.78.1 vor).
+- 2026-12-12: Regel auf Wunsch des Users umgebaut: Menge wieder nach Quadranten (3 %/Std., je Tick verteilt), Typen nach Anteil an allen eigenen Schiffen.
+- 2026-12-12: Version 0.79.0 (nach 0.78.1 der parallelen Sitzung). Typecheck ok, Unit-Tests 97 Dateien grün, Playwright Rassenwahl (chromium) und Startbildschirm (mobile 360/412) grün.
+
+## Offene Punkte
+- Bei sehr kleinem Anteil eines Typs kann der Bruchteil je Tick unter der Rundung von `tidyFraction` (6 Nachkommastellen) liegen und verfallen (praktisch bedeutungslos).
+- Der Spieler sieht die Brut nur am Schiffsbestand; eine Anzeige (z. B. „+x Schiffe/Std.“ in der Werft) wäre möglich.

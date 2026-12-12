@@ -90,7 +90,7 @@ test('Rassenwahl: zehn Rassen ohne Nachteile; Lumen baut günstiger und forscht 
   await expect(page.locator('fieldset.races li.planned')).toHaveCount(2);
   await expect(races.filter({ hasText: 'Umbriten' }).locator('li.planned')).toHaveCount(0);
   await expect(races.filter({ hasText: 'Umbriten' })).toContainText(/80\s%\sgetarnte Angriffe/);
-  await expect(races.filter({ hasText: 'Tech-Kollektiv' })).toContainText('Schiffsbrut: alle 120 Ticks');
+  await expect(races.filter({ hasText: 'Tech-Kollektiv' })).toContainText('Schiffsbrut: je 120 Ticks kostenlose Schiffe');
   await page.locator('fieldset.races').screenshot({ path: 'e2e-screenshots/38-rassenwahl.png' });
 
   await startGame(page, 'Lumen-Orden');
