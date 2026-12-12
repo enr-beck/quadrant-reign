@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { PASSWORD_MAX_LENGTH, RACE_IDS, USERNAME_MAX_LENGTH, type Emblem, type RaceId } from '@quadrant-reign/game-core';
 import { EmblemEditor, randomEmblem } from '../components/EmblemEditor';
+import { SeasonOverview } from '../components/SeasonOverview';
 import { StartHero } from '../components/StartHero';
 import type { OnlineError, OnlinePhase, OnlineRecord, JoinRequest } from '../game/online';
 import type { LoadResult } from '../game/persistence';
@@ -285,7 +286,11 @@ export function NewGame({
       </nav>
 
       {mode === 'online' ? (
-        <OnlineStart online={online} />
+        <>
+          <OnlineStart online={online} />
+          {/* Phase 88: laufende und beendete Seasons des Servers, ohne Anmeldung */}
+          <SeasonOverview serverUrl={online.defaultUrl} />
+        </>
       ) : (
         <form
           onSubmit={(ev) => {

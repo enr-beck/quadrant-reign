@@ -4,7 +4,7 @@
  */
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import type { CurrentSeason, SeasonSeries, SeasonStanding, SeasonSummary } from '@quadrant-reign/game-core';
+import type { CurrentSeason, PublicSeason, SeasonSeries, SeasonStanding, SeasonSummary } from '@quadrant-reign/game-core';
 import type { RoomSnapshot } from './room';
 import { standingsFrom, summarizeRaces, type SeasonInfo, type SeasonStore, type Standing } from './seasons';
 import { saveSnapshot } from './storage';
@@ -68,6 +68,55 @@ export function currentSeason(snapshot: RoomSnapshot, matchId: string, store: Se
     lastSampleTick: store ? store.lastSampleTick(matchId) : null,
     archivedAt: store?.get(matchId)?.archivedAt ?? null,
   };
+}
+
+
+/** So viele beendete Seasons zeigt die öffentliche Übersicht auf der Startseite (Phase 88). */
+export const PUBLIC_PAST_SEASONS = 10;
+
+/** Start einer archivierten Season: gespeichert oder geschätzt als Ende (bzw. Archivzeit) − Tick × Tickdauer. */
+function archivedStart(info: SeasonInfo): number | null {
+  if (info.startedAt !== null) return info.startedAt;
+  if (info.tickSeconds === null) return null;
+  return (info.endedAt ?? info.archivedAt) - info.tick * info.tickSeconds * 1000;
+}
+
+/**
+ * Öffentliche Season-Übersicht (Phase 88): laufende Partie und die neuesten beendeten Seasons, ohne Kennung und Namen.
+ * `plannedEndAt` nur für die laufende Season (SEASON_END_AT).
+ */
+export function publicSeasons(
+  snapshot: RoomSnapshot,
+  startedAt: number,
+  matchId: string,
+  store: SeasonStore | null,
+  tickSeconds: number,
+  plannedEndAt: number | null,
+): { current: PublicSeason; past: PublicSeason[] } {
+  const empires = Object.values(snapshot.state.empires);
+  const current: PublicSeason = {
+    startedAt,
+    endedAt: null,
+    plannedEndAt,
+    tick: snapshot.state.tick,
+    tickSeconds,
+    humans: empires.filter((e) => !e.isAI).length,
+    empires: empires.length,
+  };
+  const past = (store ? store.list() : [])
+    .filter((info) => info.endedAt !== null && info.matchId !== matchId)
+    .sort((a, b) => b.endedAt! - a.endedAt!)
+    .slice(0, PUBLIC_PAST_SEASONS)
+    .map((info): PublicSeason => ({
+      startedAt: archivedStart(info),
+      endedAt: info.endedAt,
+      plannedEndAt: null,
+      tick: info.tick,
+      tickSeconds: info.tickSeconds,
+      humans: info.humans,
+      empires: info.empires,
+    }));
+  return { current, past };
 }
 
 export interface SeasonDetail {

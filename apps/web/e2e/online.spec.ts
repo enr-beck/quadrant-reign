@@ -78,6 +78,21 @@ test('Online: zweites Fenster übernimmt, Verlassen und Fortsetzen', async ({ br
   await expect(second.getByRole('heading', { name: /Gamma · Drakoniden/ })).toBeVisible();
 });
 
+test('Online: Season-Übersicht auf der Startseite, ohne Anmeldung (Phase 88)', async ({ page }) => {
+  await page.goto('/');
+  // Einzelspiel: keine Abfrage, kein Abschnitt
+  await expect(page.getByRole('region', { name: 'Season-Übersicht' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Online' }).click();
+  const overview = page.getByRole('region', { name: 'Season-Übersicht' });
+  await expect(overview.getByRole('heading', { name: 'Laufende Season' })).toBeVisible();
+  const row = overview.locator('table.seasons-current tbody tr');
+  await expect(row.locator('td[data-label="Tickdauer"]')).toHaveText('2 s');
+  await expect(row.locator('td[data-label="Geplantes Ende"]')).toContainText('2030');
+  await expect(row.locator('td[data-label="Gestartet"]')).toContainText(/\d{4}/);
+  expect(Number(await row.locator('td[data-label="Imperien (mit KI)"]').textContent())).toBeGreaterThanOrEqual(3);
+  await page.screenshot({ path: 'e2e-screenshots/05-start-season-uebersicht.png', fullPage: true });
+});
+
 test('Online: Server nicht erreichbar', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Online' }).click();

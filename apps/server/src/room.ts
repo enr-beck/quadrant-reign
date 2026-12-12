@@ -61,6 +61,8 @@ export interface RoomSnapshot {
   adminLog?: AdminLogEntry[];
   /** Kennung der Partie (Protokoll der Angriffe und Spionage); fehlt in Dateien vor Phase 33 */
   matchId?: string;
+  /** Start der Partie (ms seit 1970, Season-Übersicht); fehlt in Dateien vor Phase 88 */
+  startedAt?: number;
 }
 
 export interface RoomOptions {
@@ -74,6 +76,10 @@ export interface RoomOptions {
   chat?: ChatStore;
   /** gespeicherte Einträge im Änderungsprotokoll (Standard DEFAULT_ADMIN_LOG_SIZE) */
   adminLogSize?: number;
+  /** Zeitquelle für den Start einer neuen Partie (Standard Date.now) */
+  now?: () => number;
+  /** Sekunden je Tick: schätzt den Start alter Spielstände ohne `startedAt` als jetzt − Tick × Tickdauer (Standard 0) */
+  tickSeconds?: number;
 }
 
 export type AdminResult = { ok: true; entry: AdminLogEntry } | { ok: false; reason: string };
@@ -106,6 +112,8 @@ export class GameRoom {
   private readonly adminLogBook: AdminLog;
   /** Kennung der Partie; neu bei jeder neuen Partie, bleibt beim Laden erhalten */
   readonly matchId: string;
+  /** Start der Partie (ms seit 1970); bei alten Spielständen beim ersten Laden geschätzt (Phase 88) */
+  readonly startedAt: number;
 
   constructor(
     state: GameState,
@@ -113,8 +121,10 @@ export class GameRoom {
     private readonly options: RoomOptions,
     adminLog: readonly AdminLogEntry[] = [],
     matchId: string = randomUUID(),
+    startedAt?: number,
   ) {
     this.matchId = matchId;
+    this.startedAt = startedAt ?? (options.now ?? Date.now)() - state.tick * (options.tickSeconds ?? 0) * 1000;
     this.gameState = state;
     this.players = [...players];
     this.chat = new ChatService(
@@ -136,7 +146,7 @@ export class GameRoom {
   }
 
   static fromSnapshot(snapshot: RoomSnapshot, options: RoomOptions): GameRoom {
-    return new GameRoom(snapshot.state, snapshot.players, options, snapshot.adminLog ?? [], snapshot.matchId);
+    return new GameRoom(snapshot.state, snapshot.players, options, snapshot.adminLog ?? [], snapshot.matchId, snapshot.startedAt);
   }
 
   get state(): GameState {
@@ -150,6 +160,7 @@ export class GameRoom {
       players: this.players.map((p) => ({ ...p })),
       adminLog: this.adminLogBook.entries(),
       matchId: this.matchId,
+      startedAt: this.startedAt,
     };
   }
 
@@ -368,5 +379,10 @@ export function checkSnapshot(value: unknown): { ok: true; snapshot: RoomSnapsho
   const adminLog = checkAdminLog((value as { adminLog?: unknown }).adminLog);
   const rawMatchId = (value as { matchId?: unknown }).matchId;
   const matchId = typeof rawMatchId === 'string' && rawMatchId.length > 0 ? rawMatchId : undefined;
-  return { ok: true, snapshot: { format: SNAPSHOT_FORMAT, state, players, adminLog, ...(matchId ? { matchId } : {}) } };
+  const rawStartedAt = (value as { startedAt?: unknown }).startedAt;
+  const startedAt = typeof rawStartedAt === 'number' && Number.isFinite(rawStartedAt) ? rawStartedAt : undefined;
+  return {
+    ok: true,
+    snapshot: { format: SNAPSHOT_FORMAT, state, players, adminLog, ...(matchId ? { matchId } : {}), ...(startedAt !== undefined ? { startedAt } : {}) },
+  };
 }

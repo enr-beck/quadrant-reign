@@ -15,6 +15,12 @@ export const news = {
   },
   kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
   entries: {
+    '0.84.0': {
+      title: 'Season-Übersicht auf der Startseite',
+      items: [
+        added('Unter „Online“ zeigt die Startseite jetzt schon vor der Anmeldung die laufende Season: Spieler, Imperien, aktueller Tick, Tickdauer, Start und geplantes Ende. Darunter stehen die beendeten Seasons mit Start, Ende und Spielerzahl.'),
+      ],
+    },
     '0.83.0': {
       title: 'Aufgeräumter Spielserver',
       items: [

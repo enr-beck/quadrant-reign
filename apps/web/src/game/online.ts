@@ -403,6 +403,9 @@ export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineSta
           return { ...state, accountResult: { requestId: msg.requestId, request: msg.request, result: msg.result } };
         case 'FEEDBACK_RESULT':
           return { ...state, feedbackResult: { requestId: msg.requestId, result: msg.result } };
+        case 'SEASONS_INFO':
+          // nur für die eigene kurze Verbindung der Startseite (seasonsInfo.ts), nicht für das laufende Spiel
+          return state;
         case 'ADMIN_FEEDBACK':
           return state.admin ? { ...state, adminFeedback: msg.entries, adminFeedbackUnread: msg.unread } : state;
         case 'ADMIN_HOSTILE_LOG':

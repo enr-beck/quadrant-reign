@@ -95,6 +95,8 @@ export interface GameServerOptions {
   onChange?: (room: GameRoom) => void;
   /** Version für /health */
   version?: string;
+  /** geplantes Ende der laufenden Season (ms seit 1970) für die öffentliche Übersicht; ohne Angabe keins (Phase 88) */
+  seasonEndAt?: number | null;
   /** /health meldet „stalled“ nach so vielen Tick-Intervallen ohne erfolgreichen Tick (Standard 3) */
   healthStallTicks?: number;
   /** Nur für Browser-Tests: `POST /test/tick` von localhost führt sofort einen Tick aus (Standard aus) */
@@ -148,6 +150,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     hostility: options.hostility ?? null,
     seasons: options.seasons ?? null,
     version: options.version ?? 'unknown',
+    seasonEndAt: options.seasonEndAt ?? null,
     tickIntervalMs,
     clients,
     limits: {

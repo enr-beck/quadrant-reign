@@ -1,0 +1,64 @@
+import { describe, expect, it } from 'vitest';
+import { parseClientMessage, type PublicSeason } from '@quadrant-reign/game-core';
+import type { SocketLike } from '../src/game/feedback';
+import { fetchSeasonsInfo } from '../src/game/seasonsInfo';
+
+/** Steuerbarer Socket: Test löst open/message/close selbst aus. */
+function fakeSocket() {
+  const sent: string[] = [];
+  let closed = false;
+  const socket: SocketLike = {
+    onopen: null,
+    onmessage: null,
+    onerror: null,
+    onclose: null,
+    send: (d) => void sent.push(d),
+    close: () => {
+      closed = true;
+    },
+  };
+  return { socket, sent, isClosed: () => closed };
+}
+
+const current: PublicSeason = { startedAt: 1, endedAt: null, plannedEndAt: null, tick: 7, tickSeconds: 900, humans: 3, empires: 53 };
+
+describe('Season-Übersicht der Startseite (Phase 88)', () => {
+  it('fragt nach dem Öffnen ab, liefert die Antwort und schließt', async () => {
+    const f = fakeSocket();
+    let url = '';
+    const p = fetchSeasonsInfo('ws://server', { createSocket: (u) => ((url = u), f.socket) });
+    f.socket.onopen!();
+    const query = JSON.parse(f.sent[0]!) as unknown;
+    // die Anfrage besteht die Prüfung des Servers
+    expect(parseClientMessage(query)).toEqual({ type: 'SEASONS_INFO_QUERY', requestId: 1 });
+    f.socket.onmessage!({ data: 'kein json' });
+    f.socket.onmessage!({ data: JSON.stringify({ type: 'SEASONS_INFO', requestId: 1, current, past: [] }) });
+    await expect(p).resolves.toEqual({ ok: true, current, past: [] });
+    expect(url).toBe('ws://server');
+    expect(f.isClosed()).toBe(true);
+  });
+
+  it('Fehler, Verbindungsabbruch und Zeitüberschreitung: ok false', async () => {
+    const a = fakeSocket();
+    const pa = fetchSeasonsInfo('ws://server', { createSocket: () => a.socket });
+    a.socket.onmessage!({ data: JSON.stringify({ type: 'ERROR', code: 'VERSION_MISMATCH' }) });
+    await expect(pa).resolves.toEqual({ ok: false });
+
+    const b = fakeSocket();
+    const pb = fetchSeasonsInfo('ws://server', { createSocket: () => b.socket });
+    b.socket.onclose!();
+    await expect(pb).resolves.toEqual({ ok: false });
+
+    const c = fakeSocket();
+    await expect(fetchSeasonsInfo('ws://server', { createSocket: () => c.socket, timeoutMs: 5 })).resolves.toEqual({ ok: false });
+    expect(c.isClosed()).toBe(true);
+
+    await expect(
+      fetchSeasonsInfo('ws://server', {
+        createSocket: () => {
+          throw new Error('ungültige Adresse');
+        },
+      }),
+    ).resolves.toEqual({ ok: false });
+  });
+});

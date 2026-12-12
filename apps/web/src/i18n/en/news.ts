@@ -16,6 +16,12 @@ export const news: Messages['news'] = {
   },
   kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
   entries: {
+    '0.84.0': {
+      title: 'Season overview on the start page',
+      items: [
+        added('Under “Online”, the start page now shows the current season before you log in: players, empires, current tick, tick length, start and planned end. Finished seasons are listed below with start, end and number of players.'),
+      ],
+    },
     '0.83.0': {
       title: 'Tidied-up game server',
       items: [

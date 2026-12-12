@@ -58,6 +58,8 @@ export interface ServerConfig {
   backupKeep: number;
   /** /health meldet „stalled“, wenn so viele Tick-Intervalle ohne erfolgreichen Tick vergangen sind */
   healthStallTicks: number;
+  /** geplantes Ende der laufenden Season (ms seit 1970) für die Übersicht auf der Startseite; null = keins. Nur Anzeige (Phase 88). */
+  seasonEndAt: number | null;
   /** Speichern, das länger dauert, wird als Warnung geloggt */
   saveWarnMs: number;
   /**
@@ -98,6 +100,7 @@ export const DEFAULT_CONFIG: ServerConfig = {
   backupIntervalMinutes: 60,
   backupKeep: 48,
   healthStallTicks: 3,
+  seasonEndAt: null,
   saveWarnMs: 250,
   testTickEndpoint: false,
   testAllAdmins: false,
@@ -161,6 +164,16 @@ function adminAccountsFrom(value: string | undefined): string[] {
   return list;
 }
 
+/** ISO-Zeitpunkt wie `2027-03-01T18:00:00+01:00`; leer = kein geplantes Ende. */
+function timeFrom(value: string | undefined, name: string): number | null {
+  const v = value?.trim();
+  if (!v) return null;
+  // nur vollständige ISO-Angaben mit Datum, damit z. B. „morgen“ oder reine Zahlen nicht still als Zeit gelten
+  const ms = /^\d{4}-\d{2}-\d{2}/.test(v) ? Date.parse(v) : NaN;
+  if (!Number.isFinite(ms)) throw new Error(`Ungültiger Wert für ${name}: "${value}" (erwartet ISO-Zeit wie 2027-03-01T18:00:00+01:00)`);
+  return ms;
+}
+
 function tlsFrom(env: Record<string, string | undefined>): TlsFiles | null {
   const certFile = env.TLS_CERT_FILE?.trim();
   const keyFile = env.TLS_KEY_FILE?.trim();
@@ -200,6 +213,7 @@ export function readConfig(env: Record<string, string | undefined>): ServerConfi
     backupIntervalMinutes: intFrom(env.BACKUP_INTERVAL_MINUTES, DEFAULT_CONFIG.backupIntervalMinutes, 0, 10_080, 'BACKUP_INTERVAL_MINUTES'),
     backupKeep: intFrom(env.BACKUP_KEEP, DEFAULT_CONFIG.backupKeep, 1, 10_000, 'BACKUP_KEEP'),
     healthStallTicks: intFrom(env.HEALTH_STALL_TICKS, DEFAULT_CONFIG.healthStallTicks, 1, 1_000, 'HEALTH_STALL_TICKS'),
+    seasonEndAt: timeFrom(env.SEASON_END_AT, 'SEASON_END_AT'),
     saveWarnMs: intFrom(env.SAVE_WARN_MS, DEFAULT_CONFIG.saveWarnMs, 1, 600_000, 'SAVE_WARN_MS'),
     testTickEndpoint: boolFrom(env.TEST_TICK_ENDPOINT, DEFAULT_CONFIG.testTickEndpoint, 'TEST_TICK_ENDPOINT'),
     testAllAdmins: boolFrom(env.TEST_ALL_ADMINS, DEFAULT_CONFIG.testAllAdmins, 'TEST_ALL_ADMINS'),

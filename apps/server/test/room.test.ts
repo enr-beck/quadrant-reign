@@ -191,6 +191,27 @@ describe('GameRoom – Kennung der Partie', () => {
     expect(GameRoom.fromSnapshot(a.snapshot(), options()).matchId).toBe(a.matchId);
   });
 
+  it('Phase 88: neue Partie merkt sich ihren Start; alte Spielstände bekommen einen geschätzten', () => {
+    const T = Date.UTC(2026, 11, 12, 10, 0, 0);
+    const fresh = GameRoom.create(42, 3, { ...options(), now: () => T });
+    expect(fresh.startedAt).toBe(T);
+    const checked = checkSnapshot(JSON.parse(JSON.stringify(fresh.snapshot())));
+    expect(checked.ok && checked.snapshot.startedAt).toBe(T);
+    expect(GameRoom.fromSnapshot(fresh.snapshot(), { ...options(), now: () => T + 999_999 }).startedAt).toBe(T);
+
+    // ohne startedAt: jetzt − Tick × Tickdauer
+    for (let i = 0; i < 5; i++) fresh.tick();
+    const { startedAt: _gone, ...legacy } = fresh.snapshot();
+    const legacyChecked = checkSnapshot(JSON.parse(JSON.stringify(legacy)));
+    expect(legacyChecked.ok).toBe(true);
+    if (!legacyChecked.ok) return;
+    expect(legacyChecked.snapshot).not.toHaveProperty('startedAt');
+    const loaded = GameRoom.fromSnapshot(legacyChecked.snapshot, { ...options(), now: () => T + 3_600_000, tickSeconds: 60 });
+    expect(loaded.startedAt).toBe(T + 3_600_000 - 5 * 60_000);
+    // ungültiger Wert zählt als fehlend
+    expect(checkSnapshot({ ...JSON.parse(JSON.stringify(legacy)), startedAt: 'gestern' }).ok && 'startedAt' in legacyChecked.snapshot).toBe(false);
+  });
+
   it('Spielstand vor Phase 33 ohne matchId: wird geladen und bekommt eine neue', () => {
     const { matchId: _old, ...legacy } = room().snapshot();
     const checked = checkSnapshot(JSON.parse(JSON.stringify(legacy)));
@@ -459,6 +480,16 @@ describe('GameRoom – Admin', () => {
     const r = room();
     r.join('Test', 'terran');
     expect(r.adminView().empires.map((e) => e.id).sort()).toEqual(['empire-01', 'empire-02', 'empire-03', 'empire-04']);
+  });
+});
+
+describe('readConfig – Season-Ende (Phase 88)', () => {
+  it('liest SEASON_END_AT als ISO-Zeit, leer = kein Ende, sonst Fehler', () => {
+    expect(readConfig({}).seasonEndAt).toBeNull();
+    expect(readConfig({ SEASON_END_AT: '2027-03-01T18:00:00+01:00' }).seasonEndAt).toBe(Date.UTC(2027, 2, 1, 17, 0, 0));
+    expect(readConfig({ SEASON_END_AT: '  ' }).seasonEndAt).toBeNull();
+    expect(() => readConfig({ SEASON_END_AT: 'morgen' })).toThrow(/SEASON_END_AT/);
+    expect(() => readConfig({ SEASON_END_AT: '1700000000000' })).toThrow(/SEASON_END_AT/);
   });
 });
 

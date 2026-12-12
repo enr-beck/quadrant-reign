@@ -13,7 +13,8 @@
  *   Konten:     ACCOUNTS_FILE, SESSION_DAYS
  *   Feedback:   FEEDBACK_FILE, FEEDBACK_PER_IP_PER_HOUR, FEEDBACK_PER_HOUR
  *   Protokoll:  HOSTILITY_FILE, HOSTILITY_KEEP_DAYS (Angriffe und Spionage für die Spielleitung)
- *   Seasons:    SEASONS_FILE, SEASON_SAMPLE_TICKS (Messpunkte je Imperium im Season-Archiv)
+ *   Seasons:    SEASONS_FILE, SEASON_SAMPLE_TICKS (Messpunkte je Imperium im Season-Archiv),
+ *               SEASON_END_AT (geplantes Ende als ISO-Zeit, nur Anzeige auf der Startseite)
  *   Betrieb:    BACKUP_DIR, BACKUP_INTERVAL_MINUTES, BACKUP_KEEP, HEALTH_STALL_TICKS, SAVE_WARN_MS
  *   Admin:      ADMIN_ACCOUNTS (kommagetrennte Benutzernamen), ADMIN_LOG_SIZE
  *   Sicherheit: ALLOWED_ORIGINS, TRUST_PROXY, MAX_CONNECTIONS, MAX_CONNECTIONS_PER_IP, MESSAGES_PER_SECOND,
@@ -75,6 +76,7 @@ async function main(): Promise<void> {
     chatLimits: { history: config.chatHistory, roomsPerPlayer: config.chatRoomsPerPlayer, reportsPerHour: config.chatReportsPerHour },
     chat,
     adminLogSize: config.adminLogSize,
+    tickSeconds: config.tickSeconds,
   };
 
   let room: GameRoom;
@@ -84,8 +86,8 @@ async function main(): Promise<void> {
   if (loaded.status === 'ok') {
     room = GameRoom.fromSnapshot(loaded.snapshot, roomOptions);
     log(`Partie geladen: Tick ${room.state.tick}, ${room.playerIds().length} Spieler (${dataFile})`);
-    // Spielstand vor Phase 33: die neue Kennung der Partie gleich festhalten
-    if (loaded.snapshot.matchId === undefined) save(room);
+    // Spielstand vor Phase 33 bzw. 88: neue Kennung bzw. geschätzten Start der Partie gleich festhalten
+    if (loaded.snapshot.matchId === undefined || loaded.snapshot.startedAt === undefined) save(room);
   } else {
     if (loaded.status !== 'none') {
       const backup = setAsideSnapshot(dataFile, Date.now());
@@ -217,6 +219,7 @@ async function main(): Promise<void> {
     feedback,
     hostility,
     seasons: { store: seasons, rawDir: rawDirFor(config), sampleEvery: config.seasonSampleTicks },
+    seasonEndAt: config.seasonEndAt,
     adminAccounts: config.adminAccounts,
     tickIntervalMs: config.tickSeconds * 1000,
     room,

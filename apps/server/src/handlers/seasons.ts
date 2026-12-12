@@ -1,8 +1,27 @@
-/** Season-Übersicht, Season-Details und Zwischenstand archivieren für Admins (Phase 70). */
-import { archiveCurrent, currentSeason, seasonDetail, toSeasonSummary } from '../seasonAdmin';
+/** Season-Übersicht, Season-Details und Zwischenstand archivieren für Admins (Phase 70); öffentliche Übersicht (Phase 88). */
+import { archiveCurrent, currentSeason, publicSeasons, seasonDetail, toSeasonSummary } from '../seasonAdmin';
 import type { HandlerTable } from './context';
 
-export const seasonHandlers: HandlerTable<'ADMIN_SEASONS_QUERY' | 'ADMIN_SEASON_QUERY' | 'ADMIN_SEASON_ARCHIVE'> = {
+export const seasonHandlers: HandlerTable<'SEASONS_INFO_QUERY' | 'ADMIN_SEASONS_QUERY' | 'ADMIN_SEASON_QUERY' | 'ADMIN_SEASON_ARCHIVE'> = {
+  /** Öffentliche Übersicht für die Startseite: ohne Anmeldung und Beitritt, nur Zahlen und Zeitpunkte (Phase 88). */
+  SEASONS_INFO_QUERY: {
+    handle(ctx, socket, _conn, msg) {
+      const { room } = ctx;
+      const tickSeconds = ctx.tickIntervalMs / 1000;
+      const info = (store: Parameters<typeof publicSeasons>[3]) =>
+        publicSeasons(room.snapshot(), room.startedAt, room.matchId, store, tickSeconds, ctx.seasonEndAt);
+      let result;
+      try {
+        result = info(ctx.seasons?.store ?? null);
+      } catch (error) {
+        // Archiv nicht lesbar: wenigstens die laufende Season zeigen
+        ctx.log(`Fehler beim Lesen des Season-Archivs: ${String(error)}`);
+        result = info(null);
+      }
+      ctx.send(socket, { type: 'SEASONS_INFO', requestId: msg.requestId, ...result });
+    },
+  },
+
   /** Laufende Partie und archivierte Seasons. */
   ADMIN_SEASONS_QUERY: {
     needs: 'admin',

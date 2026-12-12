@@ -4,6 +4,16 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.84.0] - 2026-12-12
+
+Phase 88: public season overview on the start page.
+
+### Added
+- Start page, "Online": section "Season overview" (`SeasonOverview`) with the server's current season (players, empires incl. AI, tick, tick length, start, planned end) and up to `PUBLIC_PAST_SEASONS` (10) finished seasons from the archive (start, end, players, empires, tick length), newest first. Shown before logging in; single player makes no request. Tables use `data-label` for the card view on narrow screens.
+- Protocol version 39 → 40: `SEASONS_INFO_QUERY { requestId }` → `SEASONS_INFO { requestId, current, past }` with the new type `PublicSeason` (`startedAt`, `endedAt`, `plannedEndAt`, `tick`, `tickSeconds`, `humans`, `empires`; no match id, no names). Allowed without authentication or joining (dispatch table entry without `needs`); origin check, connection and message limits apply as for every connection. The web client asks over a short connection of its own (`fetchSeasonsInfo`, like `sendFeedbackOnce`) and closes it after the answer.
+- Server configuration `SEASON_END_AT` (ISO time such as `2027-03-01T18:00:00+01:00`; empty = none): planned end of the current season, display only – the season does not end automatically.
+- Save format: `startedAt` in the room snapshot (start of the match). Save files without it get an estimate on first load (now − tick × `TICK_SECONDS`), which is saved right away. Season archive: schema migration 4 adds `seasons.started_at`; archives without it estimate the start from end (or archive time) − tick × tick length.
+
 ## [0.83.0] - 2026-12-12
 
 Phase 87: server code simplified without changing behaviour (backlog E, items 2 and 3).

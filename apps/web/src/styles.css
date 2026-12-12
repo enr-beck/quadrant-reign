@@ -365,6 +365,10 @@ mark { background: var(--highlight-row); color: var(--accent-strong); border-rad
 /* Kurzerklärung auf dem Startbildschirm */
 .intro { max-width: 640px; margin: 1.5rem auto 0; padding: 0.9rem 1.1rem; text-align: left; background: var(--bg-panel); border: 1px solid var(--line); border-radius: 4px; }
 .intro h2 { margin: 0 0 0.5rem; font-size: 1.05rem; }
+/* Öffentliche Season-Übersicht im Online-Bereich der Startseite (Phase 88) */
+.season-overview { max-width: 640px; margin: 1.5rem auto 0; padding: 0.9rem 1.1rem; text-align: left; background: var(--bg-panel); border: 1px solid var(--line); border-radius: 4px; }
+.season-overview h2 { margin: 0 0 0.5rem; font-size: 1.05rem; }
+.season-overview h3 { margin: 0.8rem 0 0.3rem; font-size: 0.9rem; color: var(--dim); }
 .intro ol { margin: 0; padding-left: 1.3rem; display: flex; flex-direction: column; gap: 0.3rem; }
 .intro-goal { margin: 0.7rem 0 0.4rem; color: var(--accent); }
 .intro-more { display: inline-flex; align-items: center; min-height: 40px; }

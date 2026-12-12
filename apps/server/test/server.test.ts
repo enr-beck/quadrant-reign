@@ -766,6 +766,25 @@ describe('Admin', () => {
     expect(player.messages.some((m) => m.type === 'ADMIN_STATE')).toBe(false);
   });
 
+  it('Phase 88: öffentliche Season-Übersicht ohne Anmeldung und Beitritt', async () => {
+    const endAt = Date.UTC(2027, 2, 1, 17, 0, 0);
+    await start(60_000, {}, { seasonEndAt: endAt });
+    const player = await connect();
+    await player.join('Test');
+
+    // neue Verbindung ohne Beitritt: Antwort mit der laufenden Season, ohne Kennung der Partie
+    const guest = await connect();
+    const reply = guest.next('SEASONS_INFO');
+    guest.send({ type: 'SEASONS_INFO_QUERY', requestId: 5 });
+    const info = await reply;
+    expect(info.requestId).toBe(5);
+    expect(info.current).toMatchObject({ endedAt: null, plannedEndAt: endAt, tick: 0, tickSeconds: 60, humans: 1, empires: 4 });
+    expect(info.current.startedAt).toBe(room.startedAt);
+    expect(info.past).toEqual([]);
+    expect(JSON.stringify(info)).not.toContain(room.matchId);
+    expect(guest.messages.some((m) => m.type === 'ERROR')).toBe(false);
+  });
+
   it('Phase 86: alle Spieler erfahren, welche Imperien Admin-Konten gehören', async () => {
     await start(60_000, {}, { adminAccounts: ['Cap'] });
     const player = await connect();

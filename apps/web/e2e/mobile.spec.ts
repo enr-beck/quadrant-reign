@@ -499,6 +499,8 @@ for (const width of [...WIDTHS.chromium, ...WIDTHS.webkit]) {
       await expectMobileLayout(page, width, 'Startbildschirm Gegnerrassen');
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-00-gegnerrassen.png`, fullPage: true });
       await page.getByRole('button', { name: 'Online', exact: true }).tap();
+      // Season-Übersicht (Phase 88) als Kartenansicht
+      await expect(page.locator('table.seasons-current td[data-label="Tickdauer"]')).toBeVisible();
       await expectMobileLayout(page, width, 'Startbildschirm Online');
       await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-01-anmelden.png`, fullPage: true });
       await page.getByRole('button', { name: 'Registrieren', exact: true }).tap();

@@ -56,6 +56,8 @@ export interface ServerContext {
   seasons: SeasonAdminOptions | null;
   /** Serverversion (`unknown` ohne Angabe) */
   version: string;
+  /** geplantes Ende der laufenden Season (SEASON_END_AT, ms seit 1970) oder null; nur Anzeige (Phase 88) */
+  seasonEndAt: number | null;
   tickIntervalMs: number;
   clients: Map<WebSocket, Connection>;
   limits: ServerLimits;

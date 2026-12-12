@@ -98,6 +98,8 @@ export default defineConfig({
         AI_OPPONENTS: '3',
         MAX_PLAYERS: '32',
         SEED: '5',
+        // Phase 88: geplantes Ende für die Season-Übersicht auf der Startseite (nur Anzeige)
+        SEASON_END_AT: '2030-01-01T12:00:00+01:00',
         // Alle Browser-Tests treten von derselben Adresse bei
         NEW_EMPIRES_PER_IP_PER_HOUR: '100',
         ACCOUNTS_FILE,

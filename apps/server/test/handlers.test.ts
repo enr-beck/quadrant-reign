@@ -12,6 +12,8 @@ describe('Verteiltabelle der Client-Nachrichten', () => {
       EXPORT_DATA: 'none',
       JOIN: 'none',
       FEEDBACK: 'none',
+      // Phase 88: öffentliche Season-Übersicht der Startseite
+      SEASONS_INFO_QUERY: 'none',
       ACTION: 'joined',
       CHAT_SEND: 'joined',
       CHAT_ROOM: 'joined',
