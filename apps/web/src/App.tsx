@@ -28,25 +28,12 @@ import { SettingsContext, useSettings, useSettingsContext } from './useSettings'
 import { Toasts } from './components/Toasts';
 import { useBackgroundAlerts } from './game/useBackgroundAlerts';
 import { useNotifications } from './game/useNotifications';
-import { SettingsView } from './views/Settings';
 import { ACCOUNT_ONLY_TABS, ADMIN_ONLY_TABS, MENU_TABS, ONLINE_ONLY_TABS, TAB_GROUPS, TAB_IDS, tabGroupOf, type Navigate, type TabGroupId, type TabId } from './tabs';
+// Kontoansicht nicht nachgeladen: Der Startbildschirm braucht ihr Löschformular ohnehin
 import { Account } from './views/Account';
-import { Calculator } from './views/Calculator';
-import { Admin } from './views/Admin';
-import { Chat } from './views/Chat';
-import { Galaxy } from './views/Galaxy';
-import { Help } from './views/Help';
-import { Market } from './views/Market';
 import { NewGame } from './views/NewGame';
-import { News } from './views/News';
 import { Overview } from './views/Overview';
-import { Quadrants } from './views/Quadrants';
-import { Alliance } from './views/Alliance';
-import { Ranking } from './views/Ranking';
 import { InfoPage } from './views/InfoPage';
-import { Reports } from './views/Reports';
-import { Research } from './views/Research';
-import { Shipyard } from './views/Shipyard';
 
 /** Icons der Menügruppen (0.63.3); auf dem Smartphone stehen nur die Icons, der Name bleibt zugänglich. */
 const GROUP_ICONS: Record<TabGroupId, IconName> = { empire: 'empire', military: 'military', trade: 'trade', community: 'community', info: 'info' };
@@ -55,7 +42,31 @@ const GROUP_ICONS: Record<TabGroupId, IconName> = { empire: 'empire', military: 
 const Gameplay = lazy(() => import('./views/Gameplay'));
 
 /** `sub`: Unterziel aus der Adresse, z. B. das Hilfe-Thema bei `#help/combat` */
-type ViewComponent = (p: { game: GameApi; navigate: Navigate; sub?: string }) => React.JSX.Element;
+type ViewProps = { game: GameApi; navigate: Navigate; sub?: string };
+type ViewComponent = React.ComponentType<ViewProps>;
+
+/**
+ * Ansichten als eigene Chunks (0.90.0): Beim Start lädt nur, was der Startbildschirm und die Übersicht brauchen;
+ * die übrigen Reiter laden beim ersten Öffnen (der Service Worker hält sie vorab im Cache, auch offline).
+ */
+function lazyView(load: () => Promise<ViewComponent>): ViewComponent {
+  return lazy(async () => ({ default: await load() }));
+}
+const Quadrants = lazyView(() => import('./views/Quadrants').then((m) => m.Quadrants));
+const Shipyard = lazyView(() => import('./views/Shipyard').then((m) => m.Shipyard));
+const Research = lazyView(() => import('./views/Research').then((m) => m.Research));
+const Market = lazyView(() => import('./views/Market').then((m) => m.Market));
+const Galaxy = lazyView(() => import('./views/Galaxy').then((m) => m.Galaxy));
+const Calculator = lazyView(() => import('./views/Calculator').then((m) => m.Calculator));
+const Ranking = lazyView(() => import('./views/Ranking').then((m) => m.Ranking));
+const Alliance = lazyView(() => import('./views/Alliance').then((m) => m.Alliance));
+const Reports = lazyView(() => import('./views/Reports').then((m) => m.Reports));
+const Chat = lazyView(() => import('./views/Chat').then((m) => m.Chat));
+const SettingsView = lazyView(() => import('./views/Settings').then((m) => m.SettingsView));
+const Admin = lazyView(() => import('./views/Admin').then((m) => m.Admin));
+/** Hilfe und Neuigkeiten erscheinen auch ohne Spiel (Infoseite vom Startbildschirm) */
+const Help = lazy(() => import('./views/Help').then((m) => ({ default: m.Help })));
+const News = lazy(() => import('./views/News').then((m) => ({ default: m.News })));
 
 const VIEWS: Record<TabId, ViewComponent> = {
   overview: Overview,
@@ -221,7 +232,9 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
     const InfoView = infoPage === 'help' ? Help : News;
     return (
       <InfoPage title={m.app.tabs[infoPage]} settingsMenu={<HeaderMenu>{settingsMenu}</HeaderMenu>}>
-        <InfoView navigate={navigate} sub={sub} />
+        <Suspense fallback={null}>
+          <InfoView navigate={navigate} sub={sub} />
+        </Suspense>
       </InfoPage>
     );
   }
@@ -457,7 +470,12 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
           <HostileNotice events={hostile.events} view={game.view} navigate={navigate} onSeen={hostile.markSeen} />
         )}
         {!away.summary && revenge.entries.length > 0 && <RevengeNotice entries={revenge.entries} game={game} navigate={navigate} onDismiss={revenge.dismiss} />}
-        <View game={game} navigate={navigate} sub={current === tab ? sub : undefined} />
+        <Suspense fallback={null}>
+          {/* Erscheint erst, wenn die nachgeladene Ansicht fertig ist; Browsertests warten darauf (`openTab`) */}
+          <div className="view" data-view={m.app.tabs[current]}>
+            <View game={game} navigate={navigate} sub={current === tab ? sub : undefined} />
+          </div>
+        </Suspense>
       </main>
       <Toasts toasts={notifications.toasts} view={game.view} navigate={navigate} onDismiss={notifications.dismiss} />
     </div>

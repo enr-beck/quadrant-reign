@@ -137,7 +137,7 @@ test('Quadrantenzahl in Galaxie und Rangliste: öffentlich für alle Imperien, K
   await expect(page.locator('.panel', { hasText: 'Erreichbare Ziele' })).toContainText(
     `Eigene Quadranten: ${own.quadrants} · erreichbar: ab ${Math.ceil(own.quadrants / 2)} Quadranten`,
   );
-  await expect(page.getByText(/Raumquadranten bestimmen den Größenkorridor/)).toBeVisible();
+  await expect(page.getByText(/Quadranten bestimmen den Größenkorridor/)).toBeVisible();
   await page.screenshot({ path: 'e2e-screenshots/56-galaxie-quadranten.png', fullPage: true });
 
   // Rangliste: eigene und fremde Zahlen genau
@@ -196,7 +196,7 @@ test('Galaxie: Angriffs-Status je Imperium, eigener Status und Kampfbericht', as
   await expect(nameOf(names.white)).not.toHaveClass(/siege-/);
   // 0.81.1: Quadranten vor den Punkten
   const headers = await targetsPanel.getByRole('columnheader').allTextContents();
-  expect(headers.indexOf('Punkte')).toBe(headers.indexOf('Quadranten') + 1);
+  expect(headers.indexOf('Punkte')).toBe(headers.indexOf('Q') + 1);
   // auch in der Rangliste
   await openTab(page, 'Rangliste');
   const ranking = page.locator('.panel', { hasText: 'Rangliste' });
@@ -205,7 +205,7 @@ test('Galaxie: Angriffs-Status je Imperium, eigener Status und Kampfbericht', as
   await expect(ranking.getByRole('row').filter({ hasText: names.white }).locator('.siege')).toHaveCount(0);
   await expect(ranking.getByRole('row').filter({ hasText: names.red }).locator('td').nth(1).getByText(names.red, { exact: true })).toHaveClass('siege-red');
   const rankingHeaders = await ranking.getByRole('columnheader').allTextContents();
-  expect(rankingHeaders.indexOf('Punkte')).toBe(rankingHeaders.indexOf('Quadranten') + 1);
+  expect(rankingHeaders.indexOf('Punkte')).toBe(rankingHeaders.indexOf('Q') + 1);
   await openTab(page, 'Galaxie');
   // eigener Status (vor dem Kampf gelb, durch den Kampf gelb oder rot) mit Ende
   await expect(targetsPanel.locator('.own-siege')).toContainText(/Dein Angriffs-Status:\s+(50|25)\s% wieder 100\s% ab Tick \d+/);

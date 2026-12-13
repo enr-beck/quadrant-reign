@@ -26,6 +26,7 @@ export const newsEntries = {
       changed('Die Hilfe ist übersichtlicher: Die Themen sind in Gruppen sortiert, und es wird immer nur ein Thema angezeigt – mit Links zum vorherigen und nächsten. Bei den Rassen wählst du eine Rasse aus, statt alle zehn untereinander zu sehen. Die Suche zeigt weiterhin alle passenden Themen.'),
       changed('Jedes Hilfe-Thema beginnt jetzt mit „Kurz gesagt“ und den wichtigsten Werten; der ausführliche Text steht aufklappbar unter „Alle Details“. Bedienung und Einstellungen haben ein eigenes Thema.'),
       changed('Ändern sich mehrere Spielwerte, stellen die Neuigkeiten alten und neuen Wert jetzt untereinander gegenüber, statt sie im Satz aufzuzählen – auch bei älteren Einträgen wie den Spezialschiffen in 0.89.0.'),
+      changed('Das Spiel startet schneller: Die einzelnen Reiter werden erst geladen, wenn du sie zum ersten Mal öffnest. Als installierte App funktioniert weiterhin alles auch offline.'),
       fixed('Auf dem iPhone schließt sich ein angetipptes Wert-Fenster jetzt, sobald du woanders hintippst. Bisher blieb es offen, und beim nächsten Antippen lagen zwei übereinander.'),
     ],
   },

@@ -15,7 +15,7 @@
  *   Reiter öffnen; ist keins offen, ein neues mit der Adresse öffnen.
  */
 import { readdirSync, statSync, writeFileSync } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import { join, relative, resolve, sep } from 'node:path';
 import type { Plugin, ResolvedConfig } from 'vite';
 import { NAVIGATE_MESSAGE, SKIP_WAITING_MESSAGE } from '../src/swMessages.ts';
 
@@ -113,7 +113,7 @@ export function serviceWorkerPlugin(build: string): Plugin {
       config = resolved;
     },
     closeBundle() {
-      const outDir = join(config.root, config.build.outDir);
+      const outDir = resolve(config.root, config.build.outDir);
       writeFileSync(join(outDir, 'sw.js'), serviceWorkerSource(build, listFiles(outDir).sort()));
     },
   };

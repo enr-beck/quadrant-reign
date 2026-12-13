@@ -24,6 +24,7 @@ export const newsEntries: NewsEntries = {
       changed('The help is clearer: topics are sorted into groups, and only one topic is shown at a time – with links to the previous and next one. For races you pick one race instead of seeing all ten in a row. The search still shows all matching topics.'),
       changed('Every help topic now starts with “In short” and the key values; the full text can be expanded under “All details”. Controls and settings have a topic of their own.'),
       changed('When several game values change, the news now list old and new values side by side instead of naming them in a sentence – including older entries such as the special ships in 0.89.0.'),
+      changed('The game starts faster: each tab is only loaded when you open it for the first time. As an installed app everything still works offline.'),
       fixed('On iPhone a tapped value popup now closes as soon as you tap elsewhere. Before it stayed open, and the next tap stacked two of them.'),
     ],
   },

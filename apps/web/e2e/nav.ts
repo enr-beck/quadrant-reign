@@ -85,6 +85,8 @@ export async function openTab(page: Page, name: string, how: 'click' | 'tap' = '
     await group(page, parent)[how]();
   }
   await target[how]();
+  // Reiter laden als eigene Chunks nach (0.90.0): warten, bis die Ansicht gerendert ist
+  await expect(page.locator(`main .view[data-view="${name}"]`)).toBeAttached();
 }
 
 /** Öffnet das Menü rechts (Sprache, Theme, Konto, Admin, Partie verlassen …), falls es noch zu ist. */

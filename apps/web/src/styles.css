@@ -156,6 +156,8 @@ th .icon-glyph { font-size: 1rem; vertical-align: middle; }
 .app-menu-panel .settings-menu select { width: 100%; }
 .app-menu-panel > button { text-align: left; }
 .content { padding-top: 1rem; }
+/* Hülle der aktiven Ansicht (Markierung für nachgeladene Reiter), ohne eigene Box */
+.view { display: contents; }
 /* Desktop: Statuszeile und Menü bleiben beim Scrollen oben (unter einem eventuellen Update-Banner).
    Der Hintergrund ist derselbe feste Verlauf wie die Seite, damit die Leiste nahtlos aussieht. */
 @media (min-width: 721px) and (min-height: 500px) {
