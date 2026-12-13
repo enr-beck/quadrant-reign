@@ -37,6 +37,12 @@ export const overview = {
   arrival: (n: N) => `Ankunft in ${n} Tick(s)`,
   returning: (n: N) => `Rückkehr in ${n} Tick(s)`,
   noFleets: 'Keine Flotten unterwegs.',
+  recall: 'Zurückrufen',
+  recallLabel: (id: N) => `Flotte #${id} zurückrufen`,
+  recallConfirm: (id: N, ticks: N) =>
+    `Flotte #${id} zurückrufen? Rückkehr in ${ticks} Tick(s). Racherecht und Angriffssperre auf das Ziel bleiben verbraucht.`,
+  recallFinal: 'Ja, zurückrufen',
+  recallCancel: 'Weiterfliegen',
   spyMission: (mission: string) => `Spione (${mission})`,
   around: (time: string) => `gegen ${time}`,
   home: 'Im Heimatsektor:',

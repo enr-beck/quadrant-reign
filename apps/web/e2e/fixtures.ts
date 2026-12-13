@@ -153,6 +153,18 @@ export function lostAttackSession() {
   return { session: { ...s, state }, enemyName: state.empires[enemy]!.name, returnTick: state.tick + travel };
 }
 
+/** Eigene Angriffsflotte seit zwei Ticks auf dem Hinflug (Phase 119: Rückruf). */
+export function outboundFleetSession() {
+  const s = createSession({ playerName: 'E2E-Imperium', race: 'terran', opponents: 3, seed: 7 });
+  const me = s.playerId;
+  const enemy = Object.keys(s.state.empires).find((id) => id !== me)!;
+  let state = { ...s.state, tick: NEWBIE_PROTECTION_TICKS };
+  state = updateEmpire(state, me, (e) => ({ ...e, ships: { terranEscortFrigate: 50 } }));
+  state = applyAction(state, { type: 'LAUNCH_ATTACK', empireId: me, targetId: enemy, ships: { terranEscortFrigate: 50 } });
+  for (let i = 0; i < 2; i++) state = advanceTick(state);
+  return { session: { ...s, state }, enemyName: state.empires[enemy]!.name, returnTick: state.tick + 2 };
+}
+
 /**
  * Spielstand nach dem Anfängerschutz mit Angriffs-Status (Phase 38): Das erste KI-Imperium greift den Spieler an,
  * während dieser gelb ist (eine verlorene Verteidigung kurz vorher). Danach ist das zweite KI-Imperium rot,

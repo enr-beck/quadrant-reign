@@ -1,6 +1,6 @@
 import { expect, test } from '../test';
 import { NEWBIE_PROTECTION_TICKS } from '@quadrant-reign/game-core';
-import { basicReconSession, loadSession, lostAttackSession, reconSession, revengeExpiringSession, siegeSession, plunderSession, raiderHomeSession } from '../fixtures';
+import { basicReconSession, loadSession, lostAttackSession, outboundFleetSession, reconSession, revengeExpiringSession, siegeSession, plunderSession, raiderHomeSession } from '../fixtures';
 import { nextTick, openTab } from '../nav';
 import { startGame, stat, expectFitsDigits, ticks, panel } from './helpers';
 
@@ -564,4 +564,28 @@ test('Kampfbericht nennt die Beute des Hortplünderers (Phase 93)', async ({ pag
   await page.getByRole('button', { name: new RegExp(enemyName) }).first().click();
   await expect(page.getByRole('row', { name: /Geplündert \(Hortplünderer\)/ })).toContainText('Nexium');
   await page.screenshot({ path: 'e2e-screenshots/93-kampfbericht-pluenderung.png', fullPage: true });
+});
+
+test('Flotte auf dem Hinflug zurückrufen: Rückfrage, Rückkehr ohne Kampf (Phase 119)', async ({ page }) => {
+  const { session, enemyName, returnTick } = outboundFleetSession();
+  await loadSession(page, session);
+  await openTab(page, 'Galaxie');
+  const fleet = panel(page, 'Flottenbewegungen').getByTestId('fleet-1');
+  await expect(fleet).toContainText(enemyName);
+  await fleet.getByRole('button', { name: 'Flotte #1 zurückrufen' }).click();
+  await expect(fleet.getByRole('alert')).toContainText('Rückkehr in 2 Tick(s)');
+  await page.screenshot({ path: 'e2e-screenshots/119-flotte-zurueckrufen.png', fullPage: true });
+  // Weiterfliegen schließt die Rückfrage, ohne etwas zu ändern
+  await fleet.getByRole('button', { name: 'Weiterfliegen' }).click();
+  await fleet.getByRole('button', { name: 'Flotte #1 zurückrufen' }).click();
+  await fleet.getByRole('button', { name: 'Ja, zurückrufen' }).click();
+  await expect(fleet).toContainText('Rückkehr in 2 Tick(s)');
+  await expect(fleet.getByRole('button', { name: 'Flotte #1 zurückrufen' })).toHaveCount(0);
+  await openTab(page, 'Berichte');
+  await expect(page.getByText(`Flotte #1 auf dem Weg zu ${enemyName} zurückgerufen – Rückkehr Tick ${returnTick.toLocaleString('de-DE')}`)).toBeVisible();
+  await nextTick(page);
+  await nextTick(page);
+  await expect(page.getByText(/Flotte #1 zurückgekehrt: 50× Geleitfregatte/)).toBeVisible();
+  await page.getByRole('button', { name: 'Kampf', exact: true }).click();
+  await expect(page.getByRole('button', { name: new RegExp(enemyName) })).toHaveCount(0);
 });

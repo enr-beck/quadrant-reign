@@ -37,6 +37,12 @@ export const overview: Messages['overview'] = {
   arrival: (n: N) => `arrives in ${n} tick(s)`,
   returning: (n: N) => `returns in ${n} tick(s)`,
   noFleets: 'No fleets underway.',
+  recall: 'Recall',
+  recallLabel: (id: N) => `Recall fleet #${id}`,
+  recallConfirm: (id: N, ticks: N) =>
+    `Recall fleet #${id}? It returns in ${ticks} tick(s). Revenge right and attack cooldown on the target stay used.`,
+  recallFinal: 'Yes, recall',
+  recallCancel: 'Keep flying',
   spyMission: (mission: string) => `Spies (${mission})`,
   around: (time: string) => `around ${time}`,
   home: 'In home sector:',

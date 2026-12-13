@@ -9,7 +9,7 @@ import { isArchivedReportType, isHostileKind, type ArchivedReportType } from './
 import type { AdminAction, AdminEmpireChanges, AdminLogEntry, AdminView, Emblem, Empire, EmpireId, GameEvent, HostileFilter, HostileLogEntry, PlayerAction, PlayerView, QueuedOrder, RaceId, ShipCounts, ValidationResult } from './types';
 
 /** Wird bei inkompatiblen Änderungen am Protokoll oder an der PlayerView erhöht. */
-export const PROTOCOL_VERSION = 46;
+export const PROTOCOL_VERSION = 47;
 
 /** Höchstens so viele Einträge liefert eine Abfrage des Protokolls der Angriffe und Spionage (auch der Standard). */
 export const HOSTILE_QUERY_MAX_LIMIT = 100;
@@ -747,6 +747,8 @@ export function parseAction(value: unknown): PlayerAction | null {
       const ships = parseShips(value.ships);
       return isString(value.targetId) && ships ? { type: 'LAUNCH_ATTACK', empireId, targetId: value.targetId, ships } : null;
     }
+    case 'RECALL_FLEET':
+      return isFiniteNumber(value.fleetId) ? { type: 'RECALL_FLEET', empireId, fleetId: value.fleetId } : null;
     case 'SPY': {
       const spies = parseShips(value.spies);
       return isString(value.targetId) && isString(value.mission) && spies

@@ -1,6 +1,6 @@
 # Phase 119: Flotten zurückrufen
 
-> Übersicht: [plan.md](plan.md) · Stand: 🚧 in Arbeit (Backlog „Flotten zurückrufen“, User 2026-12-11; Spieler-Feedback #28)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ umgesetzt 2026-12-14 (Version 0.92.0) (Backlog „Flotten zurückrufen“, User 2026-12-11; Spieler-Feedback #28)
 
 ## Ausgangslage
 Eine gestartete Flotte (Angriff oder Spionagemission) fliegt unaufhaltsam zum Ziel. Wer sich verschätzt hat (Ziel inzwischen stärker, falsches Ziel, Flotte daheim gebraucht), kann nichts mehr tun. Spieler und User haben sich unabhängig voneinander einen Rückruf gewünscht.
@@ -25,17 +25,19 @@ Heute beim Start (`LAUNCH_ATTACK` in `actions.ts`): Racherecht wird verbraucht (
 - **Version:** nächste Minor-Version 0.92.0 (0.91.6 ist getaggt), weil neue Aktion, Protokoll und Server betroffen; Protokollversion prüfen und ggf. erhöhen.
 
 ## Arbeitspakete
-- [ ] game-core: Aktion `RECALL_FLEET` in `types.ts`, `validateAction` + `applyAction`, Ereignis `FLEET_RECALLED`; Rückflugdauer aus geflogenen Ticks (ggf. Startreisezeit an der Flotte speichern, Spielstand-Migration beachten)
-- [ ] Unit-Tests: Angriff zurückrufen (Rückflugdauer, Schiffe kommen heim, kein Kampf), Spione zurückrufen (keine Mission, kein Bericht), fremde/unbekannte Flotte, Flotte auf dem Rückflug, Racherecht/Sperre bleiben, kein Feindseligkeitseintrag
-- [ ] Server/Protokoll: Aktion zulassen (Protokoll-Validierung), Spielersicht unverändert
-- [ ] Web: Button in der Flottenübersicht, Bestätigung, Ereignis in Berichten/Verlauf; Texte in `i18n/de/…`/`en/…` (Aktion, Reasons, Ereignis)
-- [ ] Hilfe und `docs/gameplay*.md` (Abschnitt Flotten/Angriff)
-- [ ] Browser-Test Desktop (`e2e/game/combat.spec.ts` bzw. `espionage.spec.ts`) und Smartphone (`e2e/mobile/…`), Screenshots prüfen
-- [ ] Version 0.92.0, CHANGELOG, Neuigkeiten (`/release`)
+- [x] game-core: Aktion `RECALL_FLEET` in `types.ts`, `validateAction` + `applyAction`, Ereignis `FLEET_RECALLED`; Rückflugdauer aus geflogenen Ticks (ggf. Startreisezeit an der Flotte speichern, Spielstand-Migration beachten)
+- [x] Unit-Tests: Angriff zurückrufen (Rückflugdauer, Schiffe kommen heim, kein Kampf), Spione zurückrufen (keine Mission, kein Bericht), fremde/unbekannte Flotte, Flotte auf dem Rückflug, Racherecht/Sperre bleiben, kein Feindseligkeitseintrag
+- [x] Server/Protokoll: Aktion zulassen (Protokoll-Validierung), Spielersicht unverändert
+- [x] Web: Button in der Flottenübersicht, Bestätigung, Ereignis in Berichten/Verlauf; Texte in `i18n/de/…`/`en/…` (Aktion, Reasons, Ereignis)
+- [x] Hilfe und `docs/gameplay*.md` (Abschnitt Flotten/Angriff)
+- [x] Browser-Test Desktop (`e2e/game/combat.spec.ts` bzw. `espionage.spec.ts`) und Smartphone (`e2e/mobile/…`), Screenshots prüfen
+- [x] Version 0.92.0, CHANGELOG, Neuigkeiten (`/release`)
 
 ## Statuslog
 - 2026-12-14: Phase angelegt; Entscheidungen zu Spionage, Startfolgen und Begrenzung mit dem User geklärt.
+- 2026-12-14: Umgesetzt. `RECALL_FLEET` + `FLEET_RECALLED`, `Fleet.travelTicks` (optional, alte Flotten rechnen per `getRecallTicks` nach), Reasons `UNKNOWN_FLEET`/`FLEET_NOT_OUTBOUND`, Protokollversion 46 → 47. Web: Knopf „Zurückrufen“ mit Rückfrage in `FleetMovements` (Galaxie, Übersicht, Werft), Ereignistexte, Hilfe, `docs/gameplay*.md`. Typecheck grün, Unit-Tests 1522/1522 (neu: `fleetRecall.test.ts`, Protokoll-Fälle), Web-Build ok, E2E `game/combat.spec.ts` (Rückruf + Haupttest) chromium, `mobile/galaxy.spec.ts` Rückruf auf mobile und iphone grün; Screenshots geprüft, Dokumentations-Screenshots unverändert.
 
 ## Offene Punkte
-- Speichert die Flotte ihre Startreisezeit nicht, muss sie ergänzt werden (alte Spielstände: Fallback, z. B. Rückflug = verbleibende Hinflugzeit oder Neuberechnung).
-- Wo genau steht die Flottenübersicht im Web (Ansicht prüfen), und wie zeigt sie Spione?
+- Erledigt: Startreisezeit wird jetzt an der Flotte gespeichert (Fallback für alte Spielstände: Neuberechnung).
+- Erledigt: Flottenübersicht ist die gemeinsame Komponente `FleetMovements`; Spione werden dort mit Mission angezeigt und sind ebenfalls zurückrufbar.
+- Später möglich: KI ruft Flotten zurück (z. B. wenn das Ziel inzwischen deutlich stärker ist).

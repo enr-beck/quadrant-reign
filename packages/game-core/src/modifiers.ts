@@ -3,6 +3,7 @@
  * Keine Zustandsänderungen – alle Werte werden aus einem Empire abgeleitet.
  */
 import {
+  SPY_TRAVEL_TICKS,
   ANNEX_BASE_COST,
   ANNEX_TICKS,
   ANNEX_COST_PER_QUADRANT,
@@ -34,7 +35,7 @@ import {
 } from './constants';
 import { ceilSafe, floorSafe, tidyFraction } from './math';
 import { getCapacityUse, getJumpTravelFactor, getShipProduction } from './specialShips';
-import type { BuildingId, Empire, PercentBuildingId, Resources, ShipCounts, ShipTypeId } from './types';
+import type { BuildingId, Empire, Fleet, PercentBuildingId, Resources, ShipCounts, ShipTypeId } from './types';
 
 /** Anteil eines Gebäudetyps an allen Quadranten in Prozent (0–100). */
 export function getBuildingPercent(empire: Pick<Empire, 'buildings' | 'quadrants'>, building: BuildingId): number {
@@ -305,6 +306,15 @@ export function getFleetTravelTicks(empire: Empire, ships: ShipCounts = {}): num
   // Sprungkorvetten (Phase 92) verkürzen die Flugzeit der Flotte, in der sie fliegen
   const factor = getJumpTravelFactor(ships);
   return factor < 1 ? Math.max(MIN_FLEET_TRAVEL_TICKS, ceilSafe(base * factor)) : base;
+}
+
+/**
+ * Rückflugdauer einer zurückgerufenen Flotte (Phase 119): so lange wie der bisherige Hinflug, mindestens MIN_FLEET_TRAVEL_TICKS.
+ * Ältere Flotten ohne gespeicherte Flugdauer rechnen sie mit dem heutigen Stand nach.
+ */
+export function getRecallTicks(empire: Empire, fleet: Fleet): number {
+  const outbound = fleet.travelTicks ?? (fleet.mission ? SPY_TRAVEL_TICKS : getFleetTravelTicks(empire, fleet.ships));
+  return Math.max(MIN_FLEET_TRAVEL_TICKS, outbound - fleet.ticksLeft);
 }
 
 /** Bauzeit einer Einrichtung für das Imperium (Rassenbonus und Nanitenfabriken). */

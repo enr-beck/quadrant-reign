@@ -194,7 +194,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 | 116 | Größenschutz nach Quadranten statt Punkten (Feedback #27) ✅ (umgesetzt 2026-12-13, Version 0.90.0) | [phase-116-size-protection-quadrants.md](phase-116-size-protection-quadrants.md) |
 | 117 | Allianz-Rangliste (Punkte, Quadranten, Mitglieder) ✅ (umgesetzt 2026-12-13, Version 0.90.0) | [phase-117-alliance-ranking.md](phase-117-alliance-ranking.md) |
 | 118 | Chat: Reaktionen mit Emojis (fester Satz, Chips mit Anzahl, alle Kanäle; Hinweis bei Reaktionen in 0.91.1) ✅ (umgesetzt 2026-12-13, Version 0.91.0) | [phase-118-chat-reactions.md](phase-118-chat-reactions.md) |
-| 119 | Flotten zurückrufen (Angriffe und Spione, Startfolgen bleiben; Feedback #28) 🚧 | [phase-119-fleet-recall.md](phase-119-fleet-recall.md) |
+| 119 | Flotten zurückrufen (Angriffe und Spione, Startfolgen bleiben; Feedback #28) ✅ (umgesetzt 2026-12-14, Version 0.92.0) | [phase-119-fleet-recall.md](phase-119-fleet-recall.md) |
 
 Laufende bzw. neue Phasen: Zeile in dieser Tabelle ergänzen (Status in der Phasen-Datei pflegen).
 

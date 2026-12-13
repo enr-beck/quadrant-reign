@@ -12,6 +12,7 @@ export function eventIcon(event: GameEvent): IconName {
     case 'COMBAT':
       return 'attack';
     case 'FLEET_LAUNCHED':
+    case 'FLEET_RECALLED':
     case 'FLEET_RETURNED':
       return event.mission ? 'spyAttack' : 'ship';
     case 'SPY_REPORT':

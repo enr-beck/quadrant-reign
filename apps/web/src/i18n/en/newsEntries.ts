@@ -3,6 +3,12 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.92.0': {
+    title: 'Recall fleets',
+    items: [
+      added('You can recall fleets and spies on their way out under fleet movements. They turn back without a battle and take as long to return as they have already been flying. The revenge right and the attack cooldown on the target stay used.'),
+    ],
+  },
   '0.91.6': {
     title: 'Number right next to the buttons',
     items: [

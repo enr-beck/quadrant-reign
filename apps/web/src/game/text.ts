@@ -191,6 +191,7 @@ export type EventCategory = 'economy' | 'combat' | 'espionage';
 export function eventCategory(event: GameEvent): EventCategory {
   switch (event.type) {
     case 'FLEET_LAUNCHED':
+    case 'FLEET_RECALLED':
     case 'FLEET_RETURNED':
       return event.mission ? 'espionage' : 'combat';
     case 'COMBAT':
@@ -236,6 +237,10 @@ export function describeEvent(i18n: I18n, names: NameSource, event: GameEvent): 
       return event.mission
         ? t.spiesLaunched(String(event.fleetId), m.missions[event.mission], empireName(names, event.targetId), String(event.arrivalTick))
         : t.fleetLaunched(String(event.fleetId), empireName(names, event.targetId), String(event.arrivalTick));
+    case 'FLEET_RECALLED':
+      return event.mission
+        ? t.spiesRecalled(String(event.fleetId), empireName(names, event.targetId), String(event.returnTick))
+        : t.fleetRecalled(String(event.fleetId), empireName(names, event.targetId), String(event.returnTick));
     case 'FLEET_RETURNED':
       return event.mission
         ? t.spiesReturned(String(event.fleetId), shipList(i18n, event.ships))

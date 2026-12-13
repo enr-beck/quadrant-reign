@@ -19,6 +19,7 @@ import {
   getShipCapacity,
   getShipCost,
   getShipDismissRefund,
+  getRecallTicks,
   getUsedCapacity,
   isBuildingUnlocked,
 } from './modifiers';
@@ -160,6 +161,11 @@ function validateInContext(ctx: RuleContext, action: PlayerAction): ValidationRe
       const allowed = checkAttackRules(ctx, action.targetId);
       if (!allowed.ok) return allowed;
       return checkFleetShips(empire, action.ships);
+    }
+    case 'RECALL_FLEET': {
+      const fleet = empire.fleets.find((f) => f.id === action.fleetId);
+      if (!fleet) return fail(REASONS.UNKNOWN_FLEET);
+      return fleet.phase === 'outbound' ? OK : fail(REASONS.FLEET_NOT_OUTBOUND);
     }
     case 'SPY': {
       if (!hasOwn(SPY_MISSION_FACTORS, action.mission)) return fail(REASONS.UNKNOWN_SPY_MISSION);
@@ -305,7 +311,7 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
           ships: subtractShips(e.ships, ships),
           fleets: [
             ...e.fleets,
-            { id: fleetId, targetId: action.targetId, ships, phase: 'outbound', ticksLeft: travelTicks },
+            { id: fleetId, targetId: action.targetId, ships, phase: 'outbound', ticksLeft: travelTicks, travelTicks },
           ],
           lastAttackTickByTarget: { ...e.lastAttackTickByTarget, [action.targetId]: state.tick },
           stats: { ...e.stats, attacks: e.stats.attacks + 1 },
@@ -324,6 +330,30 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
         },
       ]);
     }
+    case 'RECALL_FLEET': {
+      // Phase 119: Die Flotte kehrt um; der Rückflug dauert so lange wie der bisherige Hinflug.
+      // Racherecht, Angriffssperre und Statistik vom Start bleiben bewusst bestehen.
+      const empire = state.empires[action.empireId]!;
+      const fleet = empire.fleets.find((f) => f.id === action.fleetId)!;
+      const returnTicks = getRecallTicks(empire, fleet);
+      const next = updateEmpire(state, action.empireId, (e) => ({
+        ...e,
+        fleets: e.fleets.map((f) => (f.id === fleet.id ? { ...f, phase: 'returning' as const, ticksLeft: returnTicks } : f)),
+      }));
+      return appendEvents(next, [
+        {
+          empireId: action.empireId,
+          payload: {
+            type: 'FLEET_RECALLED',
+            fleetId: fleet.id,
+            targetId: fleet.targetId,
+            ships: fleet.ships,
+            returnTick: state.tick + returnTicks,
+            ...(fleet.mission ? { mission: fleet.mission } : {}),
+          },
+        },
+      ]);
+    }
     case 'SPY': {
       // Spione fliegen los; die Mission wird bei Ankunft in advanceTick ausgeführt (Phase 49).
       const spies = normalizeShips(action.spies);
@@ -333,7 +363,7 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
         ships: subtractShips(e.ships, spies),
         fleets: [
           ...e.fleets,
-          { id: fleetId, targetId: action.targetId, ships: spies, phase: 'outbound', ticksLeft: SPY_TRAVEL_TICKS, mission: action.mission },
+          { id: fleetId, targetId: action.targetId, ships: spies, phase: 'outbound', ticksLeft: SPY_TRAVEL_TICKS, travelTicks: SPY_TRAVEL_TICKS, mission: action.mission },
         ],
         spyActions: spendSpyAction(e),
         stats: { ...e.stats, spyMissions: e.stats.spyMissions + 1 },

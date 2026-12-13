@@ -1,5 +1,5 @@
 import { expect, test } from '../test';
-import { allianceSession, attackedSession, fleetSession, loadSession, reconSession, revengeExpiringSession, siegeSession } from '../fixtures';
+import { allianceSession, attackedSession, fleetSession, loadSession, outboundFleetSession, reconSession, revengeExpiringSession, siegeSession } from '../fixtures';
 import { openTab } from '../nav';
 import { startGame, screenshot, expectMobileLayout, forEachWidth } from './helpers';
 
@@ -16,6 +16,17 @@ forEachWidth((width) => {
     await expect(page.locator('.tag.revenge')).toBeVisible();
     await expectMobileLayout(page, width, 'Galaxie mit Racherecht');
     await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-30-racherecht.png`, fullPage: true });
+  });
+
+  test('Flotte zurückrufen: Knopf und Rückfrage passen auf den Bildschirm (Phase 119)', async ({ page }) => {
+    await loadSession(page, outboundFleetSession().session);
+    await openTab(page, 'Galaxie', 'tap');
+    const fleet = page.getByTestId('fleet-1');
+    await expectMobileLayout(page, width, 'Flotte mit Rückruf-Knopf');
+    await fleet.getByRole('button', { name: 'Flotte #1 zurückrufen' }).tap();
+    await expect(fleet.getByRole('button', { name: 'Ja, zurückrufen' })).toBeVisible();
+    await expectMobileLayout(page, width, 'Rückfrage Rückruf');
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-119-rueckruf.png`, fullPage: true });
   });
 
   test('Hinweis vor Ablauf des Racherechts passt auf den Bildschirm (Phase 105)', async ({ page }) => {

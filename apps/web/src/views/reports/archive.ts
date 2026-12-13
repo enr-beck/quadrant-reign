@@ -43,7 +43,7 @@ export function parseReportsWithSub(sub: string | undefined): EmpireId | null {
 
 /** Imperium, um das es in einem Ereignis geht: Gegner eines Berichts oder Ziel einer gestarteten Flotte. */
 export function eventOpponent(event: GameEvent): EmpireId | null {
-  return getReportOpponent(event) ?? (event.type === 'FLEET_LAUNCHED' ? event.targetId : null);
+  return getReportOpponent(event) ?? (event.type === 'FLEET_LAUNCHED' || event.type === 'FLEET_RECALLED' ? event.targetId : null);
 }
 
 /**

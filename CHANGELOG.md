@@ -4,6 +4,18 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.92.0] - 2026-12-14
+
+Phase 119 (fleet recall, player feedback #28). Protocol version 46 → 47; save format compatible (new optional field).
+
+### Added
+- New action `RECALL_FLEET { empireId, fleetId }`: an own fleet on its outbound flight turns back, attack fleets and spy missions (recon, theft, sabotage) alike. The return flight takes as long as the outbound flight so far (`getRecallTicks`, at least `MIN_FLEET_TRAVEL_TICKS`). No battle, no spy mission and no report or hostility entry for the target.
+- Effects of the launch stay: the revenge right stays consumed, the per-target attack cooldown (`lastAttackTickByTarget`) and the attack/spy statistics are kept, so launching and recalling cannot reset them.
+- Validation reasons `UNKNOWN_FLEET` (no own fleet with this id) and `FLEET_NOT_OUTBOUND` (already returning).
+- Event `FLEET_RECALLED { fleetId, targetId, ships, returnTick, mission? }` for the sender's reports (combat or espionage category, opponent filter).
+- `Fleet.travelTicks`: outbound flight time stored at launch; fleets from older saves recompute it from the current state.
+- Fleet movements (galaxy, overview, shipyard): “Recall” button for outbound fleets with an inline confirmation showing the return time and that revenge right and cooldown stay used. Help (attack) and `docs/gameplay*.md` describe the recall.
+
 ## [0.91.6] - 2026-12-14
 
 Client only; protocol version and save format unchanged.

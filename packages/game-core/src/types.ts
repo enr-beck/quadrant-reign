@@ -350,6 +350,8 @@ export interface Fleet {
   ships: ShipCounts;
   phase: FleetPhase;
   ticksLeft: number;
+  /** Flugdauer des Hinflugs beim Start (Phase 119, für den Rückruf); fehlt bei älteren Spielständen */
+  travelTicks?: number;
   /** Nur bei Spionen: die Mission, die bei Ankunft ausgeführt wird */
   mission?: SpyMission;
 }
@@ -726,6 +728,7 @@ export type PlayerAction =
   /** Forschung einer Ebene mit Plätzen aufgeben (Phase 59): Stufe fällt auf 0, keine Erstattung */
   | { type: 'ABANDON_RESEARCH'; empireId: EmpireId; research: ResearchId }
   | { type: 'LAUNCH_ATTACK'; empireId: EmpireId; targetId: EmpireId; ships: ShipCounts }
+  | { type: 'RECALL_FLEET'; empireId: EmpireId; fleetId: number }
   /** Spionagemission mit den gewählten Spionageschiffen je Typ (nur Typen mit Spionageangriff) */
   | { type: 'SPY'; empireId: EmpireId; targetId: EmpireId; mission: SpyMission; spies: ShipCounts }
   /**
@@ -928,6 +931,7 @@ export type GameEventPayload =
   /** Phase 111: laufender Auftrag abgebrochen; refund nur bei Schiffen */
   | { type: 'RUNNING_CANCELLED'; order: QueuedOrder; refund?: Resources }
   | { type: 'FLEET_LAUNCHED'; fleetId: number; targetId: EmpireId; ships: ShipCounts; arrivalTick: number; /** nur Spione (Phase 49) */ mission?: SpyMission }
+  | { type: 'FLEET_RECALLED'; fleetId: number; targetId: EmpireId; ships: ShipCounts; returnTick: number; /** nur Spione */ mission?: SpyMission }
   | { type: 'FLEET_RETURNED'; fleetId: number; ships: ShipCounts; /** nur Spione (Phase 49) */ mission?: SpyMission }
   /** Kampfbericht – je ein Eintrag für Angreifer (role attacker) und Verteidiger (role defender) */
   | {

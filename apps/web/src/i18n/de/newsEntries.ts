@@ -5,6 +5,12 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.92.0': {
+    title: 'Flotten zurückrufen',
+    items: [
+      added('Flotten und Spione auf dem Hinflug kannst du bei den Flottenbewegungen zurückrufen. Sie kehren ohne Kampf um und brauchen für den Rückweg so lange, wie sie schon unterwegs waren. Racherecht und Angriffssperre auf das Ziel bleiben dabei verbraucht.'),
+    ],
+  },
   '0.91.6': {
     title: 'Anzahl direkt vor den Knöpfen',
     items: [
