@@ -24,6 +24,8 @@ import { browserStorage } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
 import type { I18n } from '../i18n/i18n';
 import { raceSpecialShip } from '../game/text';
+import { ResearchArt } from '../components/ResearchArt';
+import { useIllustrations } from '../useSettings';
 import { edgePath, TREE_TIERS, treeColumns, treeEdges } from './researchTree';
 
 /** Prozentwerte als Prozent, absolute Werte (Ticks, Kapazität) als Zahl. */
@@ -161,15 +163,25 @@ function ResearchRow({ game, id }: { game: GameApi; id: ResearchId }) {
   const { playerId, self: e } = game.view;
   const def = RESEARCH[id];
   const missing = getMissingRequirements(e, id);
+  const illustrations = useIllustrations();
   const [confirming, setConfirming] = useState(false);
   const canAbandon = getResearchSlots(def.tier) !== null && e.research[id] > 0;
   const className =
     e.activeResearch?.research === id ? 'highlight' : missing.length > 0 || !hasFreeResearchSlot(e, id) ? 'locked' : undefined;
   return (
     <tr className={className}>
-      <td>{m.research[id].name}</td>
+      <td>
+        {illustrations ? (
+          <div className="art-cell">
+            <ResearchArt research={id} />
+            <span>{m.research[id].name}</span>
+          </div>
+        ) : (
+          m.research[id].name
+        )}
+      </td>
       <td className="dim" data-label={t.effect}>{effectText(i18n, id, e.race)}</td>
-      <td className="num" data-label={t.level}>{t.levelOf(fmt(e.research[id]), fmt(def.maxLevel))}</td>
+      <td className="num research-level" data-label={t.level}>{t.levelOf(fmt(e.research[id]), fmt(def.maxLevel))}</td>
       <td data-label={t.cost}>
         {isResearchMaxed(e, id) ? (
           <span className="dim">{t.maxed}</span>

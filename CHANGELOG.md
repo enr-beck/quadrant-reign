@@ -4,6 +4,16 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.90.1] - 2026-12-13
+
+Client only; protocol version and save format unchanged.
+
+### Added
+- Extra graphics for research: each of the 23 research projects gets its own small illustration (own SVG scenes in `components/ResearchArt.tsx`, 96×64 grid like the building graphics, colors only from theme variables via the shared `ba-*` classes), e.g. a drilling rig reaching glowing ore for Deep Drilling, a half-cloaked ship for Cloaking Fields, a ship mid-jump for Hyperdrive or a blueprint marked with a star for Special Projects. In the table view the picture stands next to the research name in every row; in the tree view it appears in the detail table of the selected research (the tree nodes stay compact). The pictures are decorative (`aria-hidden`) and follow the existing “Display” setting (Automatic / On / Off).
+
+### Fixed
+- Research tables: the level column (“0 / 10”) no longer wraps onto two lines when the other columns are wide.
+
 ## [0.90.0] - 2026-12-13
 
 Phases 116 and 117: size protection counts quadrants instead of points (player feedback #27) and an alliance ranking (client); protocol version and save format unchanged. Also optional extra graphics for buildings and ships (client).

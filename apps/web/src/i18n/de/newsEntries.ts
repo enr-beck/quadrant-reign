@@ -5,6 +5,13 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.90.1': {
+    title: 'Bilder für die Forschung',
+    items: [
+      added('Jede Forschung hat jetzt ein eigenes Bild, z. B. einen Bohrturm für den Tiefenbohrer, ein halb getarntes Schiff für die Tarnfelder oder einen Bauplan für die Sonderprojekte. In der Tabelle steht es neben dem Namen, im Baum bei der ausgewählten Forschung. Wie die Bilder für Gebäude und Schiffe lässt es sich unter Einstellungen → Darstellung an- oder ausschalten.'),
+      fixed('Forschung: Die Stufe („0 / 10“) bricht nicht mehr auf zwei Zeilen um.'),
+    ],
+  },
   '0.90.0': {
     title: 'Bilder, bessere Hilfe und Allianz-Rangliste',
     items: [

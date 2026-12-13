@@ -291,9 +291,10 @@ button.info-button { min-width: 40px; min-height: 40px; padding: 0 0.3rem; verti
 .start-hero-ship { fill: var(--text); }
 .start-hero-trail { stroke: var(--accent-strong); stroke-width: 2; stroke-linecap: round; opacity: 0.55; }
 
-/* Zusatzgrafiken für Gebäude und Schiffe (BuildingArt.tsx, ShipArt.tsx), abschaltbar in den Einstellungen */
+/* Zusatzgrafiken für Gebäude, Schiffe und Forschungen (BuildingArt.tsx, ShipArt.tsx, ResearchArt.tsx), abschaltbar in den Einstellungen */
 .art-cell { display: flex; flex-direction: column; align-items: flex-start; gap: 0.3rem; }
-.building-art, .ship-art {
+.research-level { white-space: nowrap; }
+.building-art, .ship-art, .research-art {
   display: block; width: 96px; height: 64px; flex: none;
   background: var(--bg); border: 1px solid var(--line); border-radius: 4px;
   stroke-linejoin: round; stroke-linecap: round;
@@ -630,7 +631,7 @@ table.hostile-log td { vertical-align: top; }
   table.data td:first-child { color: var(--accent-strong); font-weight: 600; border-bottom: 1px solid var(--line); padding-bottom: 0.35rem; margin-bottom: 0.2rem; }
   table.data td.actions { text-align: right; padding-top: 0.4rem; }
   .art-cell { flex-direction: row; align-items: center; gap: 0.6rem; }
-  .building-art, .ship-art { width: 72px; height: 48px; }
+  .building-art, .ship-art, .research-art { width: 72px; height: 48px; }
   table.data td.actions > * { margin-top: 0.25rem; }
   /* Rangliste: Platz und Name gemeinsam als Kartenkopf */
   table.data td.rank { display: inline-block; border-bottom: none; margin: 0; padding-right: 0.5rem; }

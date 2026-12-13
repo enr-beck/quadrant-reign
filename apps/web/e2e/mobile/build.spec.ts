@@ -10,7 +10,7 @@ import { startGame, screenshot, expectMobileLayout, forEachWidth } from './helpe
 test.describe.configure({ mode: 'parallel' });
 
 forEachWidth((width) => {
-  test('Zusatzgrafiken für Gebäude und Schiffe: automatisch aus, eingeschaltet passen sie auf den Bildschirm (0.90.0)', async ({ page }) => {
+  test('Zusatzgrafiken für Gebäude, Schiffe und Forschungen: automatisch aus, eingeschaltet passen sie auf den Bildschirm (0.90.0)', async ({ page }) => {
     await startGame(page);
     await openTab(page, 'Quadranten', 'tap');
     await expect(page.getByRole('row', { name: /Weltraumhafen/ })).toBeVisible();
@@ -37,6 +37,12 @@ forEachWidth((width) => {
     expect(box.width).toBeGreaterThanOrEqual(40);
     await expectMobileLayout(page, width, 'Werft mit Schiffsgrafiken');
     await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-90-schiffe-grafiken.png`);
+
+    // Forschung: Grafik je Forschung in der Tabelle (0.90.1)
+    await openTab(page, 'Forschung', 'tap');
+    await expect(page.getByTestId('research-art')).toHaveCount(23);
+    await expectMobileLayout(page, width, 'Forschung mit Grafiken');
+    await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-90-forschung-grafiken.png`);
 
     // Hilfe: Flotte je Rasse über der Schiffstabelle
     await openTab(page, 'Hilfe', 'tap');

@@ -148,3 +148,20 @@ test('Forschung: Tooltip an den Kosten nennt Grundkosten, Stufe, Nexium und Daue
   await expect(tip).toContainText('Ab Stufe 6 kostet jede Stufe zusätzlich Nexium.');
   await tip.screenshot({ path: 'e2e-screenshots/research-cost-tooltip.png' });
 });
+
+test('Zusatzgrafiken für Forschungen: in der Tabelle je Forschung, im Baum bei der gewählten Forschung (0.90.1)', async ({ page }) => {
+  await loadSession(page, researchTreeSession().session);
+  await openTab(page, 'Forschung');
+  const arts = page.getByTestId('research-art');
+  await expect(arts).toHaveCount(23);
+  // Grafik verborgen: der Zellname bleibt der Forschungsname
+  await expect(researchRow(page, 'Tiefenbohrer').getByTestId('research-art')).toHaveCount(1);
+  await page.screenshot({ path: 'e2e-screenshots/90-forschung-grafiken.png', fullPage: true });
+
+  await page.getByRole('group', { name: 'Ansicht' }).getByRole('button', { name: 'Baum' }).click();
+  const tree = page.getByRole('group', { name: 'Forschungsbaum' });
+  await tree.locator('[data-research="hyperdrive"]').click();
+  await expect(arts).toHaveCount(1);
+  await expect(page.locator('table.research-selected').getByTestId('research-art')).toHaveCount(1);
+  await page.locator('table.research-selected').screenshot({ path: 'e2e-screenshots/90-forschung-baum-grafik.png' });
+});
