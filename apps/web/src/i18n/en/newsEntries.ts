@@ -3,6 +3,12 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.91.4': {
+    title: 'Spy ships away',
+    items: [
+      fixed('The shipyard now also shows in the “Away” column how many spy ships are currently on a mission.'),
+    ],
+  },
   '0.91.3': {
     title: 'Pattern behind the header too',
     items: [

@@ -17,6 +17,7 @@ export interface NewsRelease {
 }
 
 export const NEWS: readonly NewsRelease[] = [
+  { version: '0.91.4', published: '2026-12-13T23:43:00+01:00' },
   { version: '0.91.3', published: '2026-12-13T23:32:00+01:00' },
   { version: '0.91.2', published: '2026-12-13T23:17:00+01:00' },
   { version: '0.91.1', published: '2026-12-13T22:50:00+01:00' },

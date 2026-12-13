@@ -100,7 +100,7 @@ export function Shipyard({ game }: { game: GameApi }) {
             <th>{t.costEach}</th>
             <th className="num"><Icon name="buildTime" label={t.buildTime} /></th>
             <th className="num">{t.home}</th>
-            {kind === 'combat' && <th className="num">{t.away}</th>}
+            <th className="num">{t.away}</th>
             <th className="num">{t.queued}</th>
             {brood && <th className="num">{t.brood}</th>}
             <th>{t.count}</th>
@@ -150,9 +150,7 @@ export function Shipyard({ game }: { game: GameApi }) {
                   </ValueTip>
                 </td>
                 <td className="num" data-label={t.home}>{fmt(e.ships[id] ?? 0)}</td>
-                {kind === 'combat' && (
-                  <td className="num" data-label={t.away}>{inFleets(id) ? fmt(inFleets(id)) : '–'}</td>
-                )}
+                <td className="num" data-label={t.away}>{inFleets(id) ? fmt(inFleets(id)) : '–'}</td>
                 <td className="num" data-label={t.queued}>{inQueue(id) ? fmt(inQueue(id)) : '–'}</td>
                 {brood && (
                   <td className="num" data-label={t.brood}>

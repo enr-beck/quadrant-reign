@@ -5,6 +5,12 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.91.4': {
+    title: 'Spionageschiffe unterwegs',
+    items: [
+      fixed('Die Werft zeigt jetzt auch bei Spionageschiffen in der Spalte „Unterwegs“, wie viele gerade auf Mission sind.'),
+    ],
+  },
   '0.91.3': {
     title: 'Muster auch hinter der Kopfzeile',
     items: [
