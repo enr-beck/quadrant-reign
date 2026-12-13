@@ -14,6 +14,7 @@ export const help: Messages['help'] = {
   next: (title: string) => `${title} →`,
   topicNav: 'Previous and next topic',
   raceSelect: 'Choose race',
+  openTopic: (title: string) => `Help: ${title}`,
   topics: {
     basics: {
       title: 'Basics',

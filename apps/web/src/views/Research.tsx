@@ -193,6 +193,7 @@ function ResearchTables({ game }: { game: GameApi }) {
       {TIERS.map((tier) => (
         <Panel
           key={tier}
+          help={tier === 1 ? 'research' : undefined}
           title={t.tier(fmt(tier))}
           aside={
             <span className="dim">
@@ -262,7 +263,7 @@ function ResearchTree({ game }: { game: GameApi }) {
             : 'open';
 
   return (
-    <Panel title={t.treeTitle}>
+    <Panel help="research" title={t.treeTitle}>
       <div className="research-tree" ref={box} role="group" aria-label={t.treeTitle} style={{ gridTemplateColumns: `repeat(${TIERS.length}, minmax(0, 1fr))` }}>
         <svg className="research-tree-lines" aria-hidden="true" focusable="false">
           {EDGES.map((edge) => {

@@ -52,7 +52,7 @@ function QuestPanel({ empire, recent, navigate }: { empire: Empire; recent: read
   const index = Math.min(selected, Math.max(0, active.length - 1));
   const shown = active.slice(index, index + 1);
   return (
-    <Panel
+    <Panel help="quests"
       title={t.title(fmt(empire.missionsDone.length), fmt(MISSIONS.length))}
       aside={inTutorial ? <span className="tag">{t.tutorial}</span> : undefined}
     >

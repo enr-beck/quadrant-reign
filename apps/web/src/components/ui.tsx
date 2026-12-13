@@ -5,10 +5,16 @@ import { reasonText } from '../game/text';
 import { useI18n } from '../i18n/I18nContext';
 import { Amount } from './Icon';
 import { useCollapsed } from '../game/collapsed';
+import type { Messages } from '../i18n/de';
+import { routeHash } from '../route';
+
+/** Thema der Hilfe (`#help/<thema>`). */
+export type HelpTopicId = keyof Messages['help']['topics'];
 
 /**
  * Mit `collapseId` lässt sich das Panel über die Überschrift einklappen (Zustand je ID gespeichert); `aside` bleibt sichtbar.
  * `forceOpen` zeigt den Inhalt vorübergehend auch eingeklappt (z. B. für eine Rückfrage), ohne den gespeicherten Zustand zu ändern.
+ * `help` setzt neben die Überschrift ein „?“, das zum passenden Thema der Hilfe springt.
  */
 export function Panel({
   title,
@@ -17,6 +23,7 @@ export function Panel({
   wide,
   collapseId,
   forceOpen = false,
+  help,
 }: {
   title: string;
   children: ReactNode;
@@ -24,6 +31,7 @@ export function Panel({
   wide?: boolean;
   collapseId?: string;
   forceOpen?: boolean;
+  help?: HelpTopicId;
 }) {
   const { m } = useI18n();
   const [storedCollapsed, toggle] = useCollapsed(collapseId);
@@ -44,6 +52,11 @@ export function Panel({
             title
           )}
         </h2>
+        {help && (
+          <a className="help-link" href={routeHash('help', help)} aria-label={m.help.openTopic(m.help.topics[help].title)} title={m.help.openTopic(m.help.topics[help].title)}>
+            ?
+          </a>
+        )}
         {aside}
       </header>
       {!collapsed && children}

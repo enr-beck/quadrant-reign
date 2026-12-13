@@ -29,7 +29,7 @@ export function FleetPanel({
   const { m, fmt, fmtDecimal } = useI18n();
   const t = m.calculator;
   return (
-    <Panel title={t.fleetTitle} wide>
+    <Panel help="combat" title={t.fleetTitle} wide>
       <table className="data calc-fleet">
         <thead>
           <tr>

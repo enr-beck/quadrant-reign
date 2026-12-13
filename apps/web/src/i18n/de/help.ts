@@ -41,6 +41,7 @@ export const help = {
   next: (title: string) => `${title} →`,
   topicNav: 'Vorheriges und nächstes Thema',
   raceSelect: 'Rasse wählen',
+  openTopic: (title: string) => `Hilfe: ${title}`,
   topics: {
     basics: {
       title: 'Grundlagen',

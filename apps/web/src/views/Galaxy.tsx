@@ -139,7 +139,7 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
         <AttackPanel key={selected.target} game={game} targetId={selected.target} onClose={close} />
       )}
 
-      <Panel
+      <Panel help="protection"
         title={t.targetsTitle}
         aside={
           <span className="dim">
@@ -322,7 +322,7 @@ function SpyPanel({ game, targetId, onClose }: { game: GameApi; targetId: Empire
   const expectedLevel = spyDefense !== null && mission === 'recon' && count > 0 ? getReconLevel(power, spyDefense) : null;
 
   return (
-    <Panel title={t.spyTitle(target.name)} aside={<button onClick={onClose}>{m.common.close}</button>}>
+    <Panel help="espionage" title={t.spyTitle(target.name)} aside={<button onClick={onClose}>{m.common.close}</button>}>
       {!allowed.ok && <p className="reason">{reasonText(i18n, allowed)}</p>}
       <div className="inline">
         <label>
@@ -428,7 +428,7 @@ function AttackPanel({ game, targetId, onClose }: { game: GameApi; targetId: Emp
   const report = intel ? reconReports(view).find((r) => r.targetId === targetId) : undefined;
 
   return (
-    <Panel title={t.attackTitle(target.name)} aside={<button onClick={onClose}>{m.common.close}</button>}>
+    <Panel help="combat" title={t.attackTitle(target.name)} aside={<button onClick={onClose}>{m.common.close}</button>}>
       <table className="data">
         <thead>
           <tr>

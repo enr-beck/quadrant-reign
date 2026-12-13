@@ -30,6 +30,11 @@ forEachWidth((width) => {
 
     await openTab(page, 'Werft & Flotte', 'tap');
     await expect(page.getByTestId('ship-art')).toHaveCount(7);
+    // „?“ neben den Überschriften: Tippfläche groß genug (0.90.0)
+    const helpLink = page.getByRole('link', { name: 'Hilfe: Schiffe & Werft' });
+    const box = (await helpLink.boundingBox())!;
+    expect(box.height).toBeGreaterThanOrEqual(40);
+    expect(box.width).toBeGreaterThanOrEqual(40);
     await expectMobileLayout(page, width, 'Werft mit Schiffsgrafiken');
     await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-90-schiffe-grafiken.png`);
 

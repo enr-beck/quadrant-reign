@@ -30,6 +30,7 @@ export function QueuePanel({ game, kind, hideEmpty = false }: { game: GameApi; k
   return (
     <Panel
       title={title}
+      help="queues"
       collapseId={`queue-${kind}`}
       forceOpen={confirming}
       aside={

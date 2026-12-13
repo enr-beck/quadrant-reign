@@ -289,7 +289,7 @@ export function Market({ game }: { game: GameApi }) {
 
   return (
     <div className="grid two">
-      <Panel title={m.app.tabs.market} wide>
+      <Panel help="market" title={m.app.tabs.market} wide>
         <span className="filters" role="group" aria-label={t.goodLabel}>
           {GOODS.map((g) => (
             <button key={g} type="button" className={good === g ? 'active' : undefined} aria-pressed={good === g} onClick={() => selectGood(g)}>

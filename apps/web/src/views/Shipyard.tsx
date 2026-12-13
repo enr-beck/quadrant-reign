@@ -209,7 +209,7 @@ export function Shipyard({ game }: { game: GameApi }) {
         <InProgress game={game} items={building} empty={m.inProgress.noShips} />
       </Panel>
       <QueuePanel game={game} kind="ship" />
-      <Panel title={t.combatTitle} aside={capacityInfo}>
+      <Panel help="ships" title={t.combatTitle} aside={capacityInfo}>
         {table('combat')}
         {brood && (
           <p className="dim small" data-testid="ship-brood">
@@ -221,13 +221,13 @@ export function Shipyard({ game }: { game: GameApi }) {
           {t.dismissNote(i18n.fmtPct(SHIP_DISMISS_REFUND_SHARE))} <InfoButton label={t.statsInfoLabel}>{t.statsInfo}</InfoButton>
         </p>
       </Panel>
-      <Panel title={t.spyTitle} aside={capacityInfo}>
+      <Panel help="espionage" title={t.spyTitle} aside={capacityInfo}>
         {table('spy')}
         <p className="dim small">{t.note}</p>
       </Panel>
       {/* Seit Phase 93 hat jede Rasse ihr Spezialschiff */}
       {special && (
-        <Panel title={t.specialTitle} aside={capacityInfo}>
+        <Panel help="specialShips" title={t.specialTitle} aside={capacityInfo}>
           <div data-testid="special-ship">
             {table(SHIPS[special].kind, special)}
             <p className="small">{abilityText(i18n, special)}</p>

@@ -75,7 +75,7 @@ function RefineryPanel({ game }: { game: GameApi }) {
   const paused = e.refineriesPaused;
   const run = paused ? getRefineryCapacity(e) : getResourcesAfterProduction(e).refined;
   return (
-    <Panel title={t.title}>
+    <Panel help="nexium" title={t.title}>
       <p data-testid="refinery-status">{paused ? t.paused : t.running(fmt(run.titanium), fmt(run.credits), fmt(run.nexium))}</p>
       {!paused && run.share < 1 && <p className="dim small">{t.partial(fmtPct(run.share))}</p>}
       <ActionButton game={game} action={{ type: 'SET_REFINERIES_PAUSED', empireId: game.view.playerId, paused: !paused }}>
@@ -127,7 +127,7 @@ export function Quadrants({ game }: { game: GameApi }) {
       <QueuePanel game={game} kind="building" hideEmpty />
       <QueuePanel game={game} kind="annex" hideEmpty />
 
-      <Panel title={t.annexTitle}>
+      <Panel help="quadrants" title={t.annexTitle}>
         <div className="inline">
           <CountInput
             game={game}
@@ -155,7 +155,7 @@ export function Quadrants({ game }: { game: GameApi }) {
         )}
       </Panel>
 
-      <Panel title={t.title} aside={<span className="dim">{t.free(fmt(getFreeQuadrants(e)), fmt(e.quadrants))}</span>}>
+      <Panel help="buildings" title={t.title} aside={<span className="dim">{t.free(fmt(getFreeQuadrants(e)), fmt(e.quadrants))}</span>}>
         <table className="data">
           <thead>
             <tr>

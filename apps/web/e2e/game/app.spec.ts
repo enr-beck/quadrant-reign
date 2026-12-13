@@ -113,6 +113,27 @@ test('Fenster im Hintergrund: System-Benachrichtigung zum Kampf und Zahl auf dem
   await expect(page.getByRole('button', { name: 'System-Benachrichtigung bei: Kampf' })).toHaveAttribute('aria-pressed', 'true');
 });
 
+test('„?“ in den Ansichten springt zum passenden Hilfe-Thema', async ({ page }) => {
+  await startGame(page);
+  await openTab(page, 'Werft & Flotte');
+  await expect(page.getByRole('link', { name: 'Hilfe: Spionage & Sabotage' })).toBeVisible();
+  await page.getByRole('link', { name: 'Hilfe: Schiffe & Werft' }).click();
+  await expect(page).toHaveURL(/#help\/ships$/);
+  await expect(tab(page, 'Hilfe')).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('#help-ships')).toBeInViewport();
+  await expect(page.getByRole('navigation', { name: 'Themen' }).getByRole('link', { name: 'Schiffe & Werft' })).toHaveAttribute('aria-current', 'page');
+  // Zurück in die Ansicht
+  await page.goBack();
+  await expect(tab(page, 'Werft & Flotte')).toHaveAttribute('aria-current', 'page');
+
+  await openTab(page, 'Quadranten');
+  await page.getByRole('link', { name: 'Hilfe: Einrichtungen' }).click();
+  await expect(page.locator('#help-buildings')).toBeInViewport();
+  await openTab(page, 'Markt');
+  await page.getByRole('link', { name: 'Hilfe: Markt' }).click();
+  await expect(page.locator('#help-market')).toBeInViewport();
+});
+
 test('Hilfe: Themen und Suche', async ({ page }) => {
   await startGame(page);
   await openTab(page, 'Hilfe');

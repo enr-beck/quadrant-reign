@@ -22,7 +22,7 @@ export function Ranking({ game }: { game: GameApi }) {
 
   return (
     <div className="grid">
-      <Panel
+      <Panel help="formulas"
         title={endedAt !== null ? t.finalTitle : t.title}
         aside={own && <span className="dim">{t.ownRank(fmt(own.rank), fmt(ranking.length))}</span>}
       >
