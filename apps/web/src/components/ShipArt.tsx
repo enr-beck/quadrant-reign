@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { SHIP_TYPE_IDS, SHIPS, type RaceId, type ShipDef, type ShipTypeId } from '@quadrant-reign/game-core';
 import { STARS } from './BuildingArt';
+import { Homeworld } from './HomeworldArt';
 
 /**
  * Zusatzgrafiken für Schiffe (0.90.0, Backlog „Oberfläche grafisch aufpeppen“): Baukasten aus Rumpf je Rasse × Rolle.
@@ -399,12 +400,13 @@ const FLEET_SLOTS: Record<ShipLook, { x: number; y: number; scale: number }[]> =
   spyDefense: [{ x: 28, y: 22, scale: 0.28 }],
 };
 
-/** Flotte einer Rasse in Formation (Rassenauswahl, Hilfe): alle Schiffe der Rasse in einer Szene. */
+/** Flotte einer Rasse in Formation (Rassenauswahl, Hilfe): alle Schiffe der Rasse in einer Szene, vor ihrer Heimatwelt (0.90.6). */
 export function RaceFleet({ race }: { race: RaceId }) {
   const ships = SHIP_TYPE_IDS.filter((id) => SHIPS[id].race === race);
   return (
     <svg className={`race-fleet race-${race}`} viewBox="0 0 240 72" aria-hidden="true" focusable="false" data-testid="race-fleet">
       <Stars width={240} />
+      <Homeworld race={race} />
       {ships.flatMap((id) => FLEET_SLOTS[ROLE[id]].map((slot, i) => <Ship key={`${id}-${i}`} ship={id} {...slot} />))}
     </svg>
   );

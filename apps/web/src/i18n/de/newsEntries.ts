@@ -9,6 +9,7 @@ export const newsEntries = {
     title: 'Reaktionen im Chat',
     items: [
       added('Reagiere im Chat auf Nachrichten mit 👍 ❤️ 😂 😮 😢 oder 🔥 – im allgemeinen Chat, in Räumen, Direktgesprächen und im Allianz-Kanal. Unter der Nachricht siehst du jede Reaktion mit ihrer Anzahl; deine eigene ist hervorgehoben und lässt sich per Tippen ein- und ausschalten. Wer reagiert hat, zeigt der Tooltip bzw. langes Drücken. Je Nachricht kannst du bis zu drei verschiedene Reaktionen vergeben.'),
+      added('Bei der Rassenwahl und in der Hilfe startet jede Flotte jetzt vor ihrer Heimatwelt: von der Vulkanwelt der Drakoniden bis zur verfinsterten Welt der Umbriten. Zu sehen mit eingeschalteten Zusatzgrafiken.'),
     ],
   },
   '0.90.5': {

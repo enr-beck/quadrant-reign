@@ -50,7 +50,9 @@ export async function layoutReport(page: Page, width: number): Promise<LayoutRep
       const box = el.getBoundingClientRect();
       // Innerhalb einer seitlich scrollenden Leiste (Tab-Leiste) ist das gewollt
       // rechter und (seit 0.90.0) linker Rand: justify-content: flex-end schiebt zu breiten Inhalt sonst unbemerkt nach links hinaus
-      if (box.width > 0 && (box.right + window.scrollX > edge + 0.5 || box.left + window.scrollX < -0.5) && !el.closest('.tab-list')) {
+      // Teile einer SVG-Grafik schneidet ihr <svg> ab (overflow nicht visible, z. B. die Heimatwelt am linken Bildrand seit 0.90.6): dort zählt nur das <svg> selbst
+      const clippedBySvg = el instanceof SVGElement && !(el instanceof SVGSVGElement) && !!el.ownerSVGElement && getComputedStyle(el.ownerSVGElement).overflow !== 'visible';
+      if (box.width > 0 && !clippedBySvg && (box.right + window.scrollX > edge + 0.5 || box.left + window.scrollX < -0.5) && !el.closest('.tab-list')) {
         beyondEdge.push(`${describe(el)} ${Math.round(box.left)}–${Math.round(box.right)}`);
       }
       if ((style.overflowX === 'auto' || style.overflowX === 'scroll') && el.scrollWidth > el.clientWidth + 1 && !el.classList.contains('tab-list')) {

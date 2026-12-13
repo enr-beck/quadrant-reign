@@ -7,6 +7,7 @@ export const newsEntries: NewsEntries = {
     title: 'Reactions in the chat',
     items: [
       added('React to chat messages with 👍 ❤️ 😂 😮 😢 or 🔥 – in the general chat, rooms, direct messages and the alliance channel. Below the message you see each reaction with its count; yours is highlighted and a tap turns it on or off. The tooltip or a long press shows who reacted. You can give up to three different reactions per message.'),
+      added('In race selection and the help, every fleet now sets out from its homeworld: from the volcanic world of the Drakonids to the eclipsed world of the Umbrites. Shown with illustrations turned on.'),
     ],
   },
   '0.90.5': {

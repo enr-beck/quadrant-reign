@@ -14,9 +14,11 @@ Phase 118 (`planning/phase-118-chat-reactions.md`). Protocol version 45 → 46; 
 - Server: table `chat_reactions (match_id, message_id, empire_id, emoji, created_at)` in `chat.db` (migration 3), `ChatStore` methods to add, remove, count and read reactions, `ChatService.react`/`reactionsOf`. Names come from the game state at read time. Reactions of empires the viewer has blocked are left out of counts and lists, so the update is computed per recipient. Own reactions are part of the account data export (`chatReactions`, format 5).
 - Server configuration: separate per-connection rate limit for reactions, `CHAT_REACTIONS_PER_MINUTE` (30) and `CHAT_REACTION_BURST` (10); exceeding it answers `CHAT_RATE_LIMITED`.
 - Web: chips below each message with emoji and count (`ChatReactions.tsx`); the own reaction is highlighted (`aria-pressed`) and a tap toggles it; the tooltip and `aria-label` list who reacted, a long press (500 ms) shows the list as a line. A 😊 button opens the picker (visible on hover with a fine pointer, always on touch; 40 px targets on touch). Chat help explains reactions. Playwright tests in `e2e/online/chat.spec.ts` and `e2e/mobile/online.spec.ts`.
+- Homeworlds (client only): new `Homeworld` component (`apps/web/src/components/HomeworldArt.tsx`) draws each race's home planet at the left edge of the fleet scene (`RaceFleet`, race selection and help), behind the ships. One motif per race matching its emblem (shipyard ring, volcanic cracks, city lights on the night side, grid net, mining trenches, light rings, cloud bands, honeycomb, lava world next to a red sun, eclipse). Coloured via `--race-color`, `--warn`, `--bad` and `--bg` (`hw-*` classes in `styles.css`); follows the illustrations setting like the fleet. Playwright check in `e2e/game/start.spec.ts`.
 
 ### Changed
 - Reactions disappear with their message: when an empty room is deleted, when an account is deleted (reactions on its messages and all reactions it gave) and when old messages are pruned (orphaned reactions are removed). Reports keep their message snapshot without reactions.
+- Mobile layout check (`e2e/mobile/helpers.ts`): parts of an SVG graphic that its `<svg>` clips no longer count as beyond the screen edge; the `<svg>` itself is still checked.
 
 ## [0.90.5] - 2026-12-13
 

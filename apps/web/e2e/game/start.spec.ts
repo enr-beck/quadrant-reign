@@ -52,6 +52,9 @@ test('Rassenwahl: zehn Rassen, Nachteile nur bei der Nexium-Ausbeute; Lumen baut
   await expect(races.filter({ hasText: 'Lumen' }).locator('li.special-ship')).toContainText('Spezialschiff Leitstern: ');
   // 0.90.0: Flotte jeder Rasse als Grafik (Zusatzgrafiken, automatisch an auf großen Bildschirmen)
   await expect(page.getByTestId('race-fleet')).toHaveCount(10);
+  // 0.90.6: jede Flotte startet vor ihrer Heimatwelt
+  await expect(page.locator('fieldset.races [data-testid="homeworld"]')).toHaveCount(10);
+  await expect(races.filter({ hasText: 'Pyrarchen' }).getByTestId('homeworld')).toHaveAttribute('data-race', 'pyrarch');
   await page.locator('fieldset.races').screenshot({ path: 'e2e-screenshots/90-rassenwahl-flotten.png' });
   // Schalter auch im Einstellungsmenü der Startseite
   const graphics = page.getByLabel('Zusatzgrafiken für Gebäude und Schiffe');
