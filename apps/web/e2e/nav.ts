@@ -4,9 +4,14 @@ import { expect } from './test';
 /** Leert den `localStorage` und lädt neu (bzw. öffnet `path`): Startbildschirm ohne gespeicherte Partie. */
 export async function resetStorage(page: Page, path?: string): Promise<void> {
   await page.goto('/');
-  await page.evaluate(() => window.localStorage.clear());
-  if (path === undefined) await page.reload();
-  else await page.goto(path);
+  // Eine geladene Partie speichert sich beim Einhängen erneut; läuft das erst nach dem Leeren
+  // (langsame CI-Runner), ist sie nach dem Neuladen wieder da. Dann noch einmal leeren.
+  await expect(async () => {
+    await page.evaluate(() => window.localStorage.clear());
+    if (path === undefined) await page.reload();
+    else await page.goto(path);
+    expect(await page.evaluate(() => window.localStorage.getItem('quadrant-reign.save'))).toBeNull();
+  }).toPass({ timeout: 10_000 });
 }
 
 export interface LocalGameOptions {
