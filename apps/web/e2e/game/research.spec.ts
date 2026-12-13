@@ -14,6 +14,8 @@ test('Forschungsbaum: Ebenen, Voraussetzungen und Start einer Forschung', async 
   for (const tier of ['Ebene 1', 'Ebene 2', 'Ebene 3']) {
     await expect(page.locator('.panel h2', { hasText: tier })).toBeVisible();
   }
+  // Den Ebenen-Umschalter gibt es nur auf dem Smartphone (0.90.1); am Desktop stehen alle Ebenen untereinander
+  await expect(page.getByRole('group', { name: 'Ebene', exact: true })).toBeHidden();
   await expect(page.getByText('Gerade läuft keine Forschung.')).toBeVisible();
 
   // Ebene 2 ist gesperrt und nennt die fehlende Vorstufe

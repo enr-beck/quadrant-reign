@@ -289,6 +289,8 @@ export const researchView: Messages['researchView'] = {
   viewLabel: 'View',
   viewTable: 'Table',
   viewTree: 'Tree',
+  /** Tier switch in the table view, smartphones only (0.90.1) */
+  tierLabel: 'Tier',
   treeTitle: 'Research tree',
   treeHint: 'Tap a research to see and start it below. Solid line: prerequisite met, dashed: not met yet.',
   state: { running: 'In progress', maxed: 'Max level reached', locked: 'Prerequisites not met yet', full: 'All slots of this tier are taken', open: 'Available' },

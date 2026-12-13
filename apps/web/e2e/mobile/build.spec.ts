@@ -280,6 +280,27 @@ forEachWidth((width) => {
     await expect(page.locator('.research-slots').first()).toHaveText('Plätze: 3 / 4');
   });
 
+  test('Forschung: Umschalter zeigt je eine Ebene (0.90.1)', async ({ page }) => {
+    await startGame(page);
+    await openTab(page, 'Forschung', 'tap');
+    const tiers = page.getByRole('group', { name: 'Ebene', exact: true });
+    const heading = (tier: string) => page.locator('.panel h2', { hasText: tier });
+    // Neues Spiel: nur in Ebene 1 ist etwas erforschbar
+    await expect(tiers.getByRole('button', { name: 'Ebene 1' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(heading('Ebene 1')).toBeVisible();
+    await expect(heading('Ebene 2')).toBeHidden();
+    await expect(heading('Ebene 3')).toBeHidden();
+    await tiers.getByRole('button', { name: 'Ebene 3' }).tap();
+    await expect(heading('Ebene 3')).toBeVisible();
+    await expect(heading('Ebene 1')).toBeHidden();
+    await expectMobileLayout(page, width, 'Forschung Ebene 3');
+    await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-63-forschung-ebene.png`);
+    // Mit Fortschritt springt der Umschalter auf die höchste Ebene mit Erforschbarem
+    await loadSession(page, researchSlotsSession().session);
+    await openTab(page, 'Forschung', 'tap');
+    await expect(tiers.getByRole('button', { name: 'Ebene 3' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
   test('Forschungsbaum passt auf den Bildschirm', async ({ page }) => {
     await loadSession(page, researchTreeSession().session);
     await openTab(page, 'Forschung', 'tap');

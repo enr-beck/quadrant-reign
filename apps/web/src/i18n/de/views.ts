@@ -289,6 +289,8 @@ export const researchView = {
   viewLabel: 'Ansicht',
   viewTable: 'Tabelle',
   viewTree: 'Baum',
+  /** Umschalter der Ebenen in der Tabellenansicht, nur auf dem Smartphone (0.90.1) */
+  tierLabel: 'Ebene',
   treeTitle: 'Forschungsbaum',
   treeHint: 'Tippe eine Forschung an, um sie unten zu sehen und zu starten. Durchgezogene Linie: Voraussetzung erfüllt, gestrichelt: noch nicht erfüllt.',
   state: { running: 'Läuft gerade', maxed: 'Höchststufe erreicht', locked: 'Voraussetzungen noch nicht erfüllt', full: 'Alle Plätze der Ebene belegt', open: 'Verfügbar' },

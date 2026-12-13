@@ -10,6 +10,7 @@ export const newsEntries = {
     items: [
       added('Jede Forschung hat jetzt ein eigenes Bild, z. B. einen Bohrturm für den Tiefenbohrer, ein halb getarntes Schiff für die Tarnfelder oder einen Bauplan für die Sonderprojekte. In der Tabelle steht es neben dem Namen, im Baum bei der ausgewählten Forschung. Wie die Bilder für Gebäude und Schiffe lässt es sich unter Einstellungen → Darstellung an- oder ausschalten.'),
       added('Hilfe: Das neue Thema „Strategien“ stellt sieben Spielstile vor – Wirtschaftsaufbau, früher Angriff, Spionage & Raub, Masse statt Klasse, Verteidigung, Handel und Technologie – jeweils mit Vorgehen, Schwachpunkt und passenden Rassen. Eine Tabelle zeigt, was gegen welche Strategie hilft, und bei jeder Rasse stehen ihre passenden Strategien.'),
+      changed('Forschung auf dem Smartphone: Ein Umschalter zeigt jeweils nur eine Ebene statt alle drei untereinander, das spart viel Scrollen. Vorausgewählt ist die Ebene deiner laufenden Forschung, sonst die höchste, in der du etwas erforschen kannst. Am großen Bildschirm bleibt alles wie bisher.'),
       fixed('Forschung: Die Stufe („0 / 10“) bricht nicht mehr auf zwei Zeilen um.'),
     ],
   },

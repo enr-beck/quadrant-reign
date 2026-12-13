@@ -226,15 +226,35 @@ function ResearchRow({ game, id }: { game: GameApi; id: ResearchId }) {
   );
 }
 
+/**
+ * Ebene, die der Umschalter auf dem Smartphone zuerst zeigt: die der laufenden Forschung,
+ * sonst die höchste Ebene mit etwas Erforschbarem (Voraussetzungen erfüllt, nicht ausgebaut), sonst Ebene 1.
+ */
+function initialTier(e: Empire): ResearchTier {
+  if (e.activeResearch) return RESEARCH[e.activeResearch.research].tier;
+  const open = RESEARCH_IDS.filter((id) => !isResearchMaxed(e, id) && getMissingRequirements(e, id).length === 0);
+  return [...TIERS].reverse().find((tier) => open.some((id) => RESEARCH[id].tier === tier)) ?? TIERS[0]!;
+}
+
 function ResearchTables({ game }: { game: GameApi }) {
   const { m, fmt } = useI18n();
   const t = m.researchView;
   const e = game.view.self;
+  // Auf dem Smartphone nur eine Ebene zeigen (per CSS, `research-tier-hidden`); am Desktop bleiben alle sichtbar
+  const [shown, setShown] = useState<ResearchTier>(() => initialTier(e));
   return (
     <>
+      <div className="filters research-tier-switch" role="group" aria-label={t.tierLabel}>
+        {TIERS.map((tier) => (
+          <button key={tier} type="button" className={tier === shown ? 'active' : undefined} aria-pressed={tier === shown} onClick={() => setShown(tier)}>
+            {t.tier(fmt(tier))}
+          </button>
+        ))}
+      </div>
       {TIERS.map((tier) => (
         <Panel
           key={tier}
+          className={tier === shown ? undefined : 'research-tier-hidden'}
           help={tier === 1 ? 'research' : undefined}
           title={t.tier(fmt(tier))}
           aside={

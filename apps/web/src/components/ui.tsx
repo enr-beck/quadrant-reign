@@ -25,6 +25,7 @@ export function Panel({
   collapseId,
   forceOpen = false,
   help,
+  className,
 }: {
   title: string;
   children: ReactNode;
@@ -33,11 +34,13 @@ export function Panel({
   collapseId?: string;
   forceOpen?: boolean;
   help?: HelpTopicId;
+  /** Zusätzliche Klasse am Panel, z. B. um es per CSS nur auf schmalen Bildschirmen auszublenden */
+  className?: string;
 }) {
   const { m } = useI18n();
   const [storedCollapsed, toggle] = useCollapsed(collapseId);
   const collapsed = storedCollapsed && !forceOpen;
-  const classes = ['panel', wide && 'wide', collapsed && 'collapsed'].filter(Boolean).join(' ');
+  const classes = ['panel', wide && 'wide', collapsed && 'collapsed', className].filter(Boolean).join(' ');
   return (
     <section className={classes}>
       <header className="panel-head">
