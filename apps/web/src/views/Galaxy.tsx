@@ -14,6 +14,9 @@ import {
   getQuadrantCorridor,
   getSiegeEndTick,
   getSiegeStatus,
+  getConquestPreview,
+  CONQUEST_MAX_SHARE_OF_OWN,
+  MIN_EMPIRE_QUADRANTS,
   getAvailableSpyActions,
   getSpyActionCapacity,
   getSpyActionsPerTick,
@@ -32,7 +35,9 @@ import {
   SIZE_CORRIDOR_MAX,
   SIZE_CORRIDOR_MIN,
   SPY_MISSION_FACTORS,
+  type Empire,
   type EmpireId,
+  type SiegeStatus,
   type ShipCounts,
   type ShipTypeId,
   type SpyMission,
@@ -45,7 +50,7 @@ import { QuadrantCell } from '../components/QuadrantCell';
 import { SiegeBadge, siegeNameClass } from '../components/SiegeBadge';
 import { TickEta } from '../components/TickEta';
 import { Icon } from '../components/Icon';
-import { ActionButton, ConfirmAction, InfoButton, Num, NumberInput, Panel } from '../components/ui';
+import { ActionButton, ConfirmAction, InfoButton, Num, NumberInput, Panel, ValueTip } from '../components/ui';
 import { estimateDefense, estimateSpyDefense, isLowerBound, latestIntel, reconReports } from '../game/intel';
 import { routeHash } from '../route';
 import { clearAttackDraft, parseAttackSub, parseEmpireSub, parseSpySub, peekAttackDraft } from '../game/attackDraft';
@@ -162,6 +167,7 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
                 <th>{t.race}</th>
                 <th className="num">{m.quadrantIntel.column}</th>
                 <th className="num">{t.score}</th>
+                <th className="num">{t.conquest.column}</th>
                 <th>{t.status}</th>
                 <th />
               </tr>
@@ -178,6 +184,7 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
                     <td data-label={t.race}><span className={`race-name race-${e.race}`}>{m.races[e.race].name}</span></td>
                     <QuadrantCell quadrants={e.quadrants} />
                     <td className="num" data-label={t.score}><Num value={e.score} /></td>
+                    <td className="num" data-label={t.conquest.column}><ConquestTip attacker={me} target={e} /></td>
                     {/* Seit 0.80.2 nur Einschränkungen; leer = sofort angreifbar (auf dem Smartphone ausgeblendet) */}
                     <td className="dim" data-label={t.status}>
                       {!attack.ok && reasonText(i18n, attack)}
@@ -474,6 +481,9 @@ function AttackPanel({ game, targetId, onClose }: { game: GameApi; targetId: Emp
           <span className="dim">{t.defenseUnknown}</span>
         )}
       </p>
+      <p>
+        {t.conquest.formLabel} <ConquestTip attacker={me} target={target} />
+      </p>
       {report && (
         <p>
           <a href={routeHash('calculator', String(report.eventId))}>{t.openCalculator}</a>
@@ -494,5 +504,38 @@ function AttackPanel({ game, targetId, onClose }: { game: GameApi; targetId: Emp
         {t.launch}
       </ActionButton>
     </Panel>
+  );
+}
+
+/** Eroberung bei einem Sieg (0.90.0): „≈ n“ mit allen Faktoren im Tooltip; nur öffentliche Daten des Ziels. */
+function ConquestTip({ attacker, target }: { attacker: Empire; target: Pick<Empire, 'quadrants' | 'name'> & { siege: SiegeStatus } }) {
+  const { m, fmt, fmtPct, fmtSignedPct } = useI18n();
+  const t = m.galaxy.conquest;
+  const p = getConquestPreview(attacker, target);
+  const lines = [
+    t.rate(fmtPct(p.rate), fmt(p.defenderQuadrants)),
+    p.race !== 0 && t.race(fmtSignedPct(p.race)),
+    p.siegeFactor < 1 && t.siege(fmtPct(p.siegeFactor)),
+    p.sizeFactor < 1 && t.size(fmtPct(p.sizeFactor)),
+    p.limitedBy === 'cap' && t.cap(fmtPct(CONQUEST_MAX_SHARE_OF_OWN), fmt(p.cap)),
+    p.limitedBy === 'minimum' && t.minimum(fmt(MIN_EMPIRE_QUADRANTS)),
+  ].filter((line): line is string => typeof line === 'string');
+  return (
+    <ValueTip
+      marked
+      label={t.label(target.name, fmt(p.count))}
+      tip={
+        <>
+          {lines.map((line) => (
+            <span key={line} className="line">{line}</span>
+          ))}
+          <span className="line"><strong>{t.total(fmt(p.count))}</strong></span>
+          {p.defenderLossFactor < 1 && <span className="line">{t.losses(fmtPct(p.defenderLossFactor))}</span>}
+          <span className="line dim">{t.note}</span>
+        </>
+      }
+    >
+      {t.value(fmt(p.count))}
+    </ValueTip>
   );
 }

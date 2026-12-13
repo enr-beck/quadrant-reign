@@ -423,6 +423,21 @@ export const galaxy: Messages['galaxy'] = {
   attackArrival: 'Arrival at target:',
   attackReturn: 'Survivors return:',
   launch: 'Launch fleet',
+  conquest: {
+    column: 'If won',
+    formLabel: 'Conquest if you win:',
+    value: (n: N) => `≈ ${n}`,
+    label: (name: string, n: N) => `Conquest if you defeat ${name}: about ${n} ${n === '1' ? 'quadrant' : 'quadrants'} – show breakdown`,
+    rate: (pct: string, n: N) => `Base share: ${pct} of ${n} quadrants`,
+    race: (pct: string) => `Race: ${pct}`,
+    siege: (pct: string) => `Target's attack status: ${pct}`,
+    size: (pct: string) => `Size protection (target is smaller): ${pct}`,
+    cap: (pct: string, n: N) => `At most ${pct} of your quadrants: ${n}`,
+    minimum: (n: N) => `The target keeps at least ${n} quadrants`,
+    total: (n: N) => `If you win ≈ ${n} ${n === '1' ? 'quadrant' : 'quadrants'}`,
+    losses: (pct: string) => `Target's ship losses: ${pct} of normal`,
+    note: 'As of now: quadrants and attack status may still change before arrival.',
+  },
 };
 
 export const alliance: Messages['alliance'] = {

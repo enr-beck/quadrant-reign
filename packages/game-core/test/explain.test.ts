@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { RACE_IDS, RACES, REFINERY_CREDITS_PER_TICK, RESEARCH, RESEARCH_TIERS, SHIP_TYPE_IDS, SHIPS, SPACEPORT_CREDITS_PER_TICK, SPY_TRAVEL_TICKS, STANDARD_BUILD_TICKS } from '../src/constants';
-import { getDefensePower, getFleetAttackPower } from '../src/combat';
+import { MIN_EMPIRE_QUADRANTS, RACE_IDS, RACES, SIEGE_LOSS_FACTOR, SIZE_PROTECTION_EXPONENT, REFINERY_CREDITS_PER_TICK, RESEARCH, RESEARCH_TIERS, SHIP_TYPE_IDS, SHIPS, SPACEPORT_CREDITS_PER_TICK, SPY_TRAVEL_TICKS, STANDARD_BUILD_TICKS } from '../src/constants';
+import { getConquestCount, getConquestRate, getDefensePower, getFleetAttackPower } from '../src/combat';
 import { getSpyAttackPower, getSpyDefensePower } from '../src/espionage';
-import { getDurationOverview, getProductionBreakdown, getShipStatsBreakdown } from '../src/explain';
+import { getConquestPreview, getDurationOverview, getProductionBreakdown, getShipStatsBreakdown } from '../src/explain';
+import { getSizeProtectionFactor } from '../src/protection';
 import { getShipProduction } from '../src/specialShips';
 import { getAnnexTicks, getCreditsPerTick, getFleetTravelTicks, getResourceDeltaPerTick, getShipBuildTicks, getShipCost } from '../src/modifiers';
 import { makeEmpire } from './helpers';
@@ -123,5 +124,41 @@ describe('Aufschlüsselung der Produktion (0.90.0)', () => {
     expect(b.titanium.refinery).toBe(0);
     expect(b.nexium.produced).toBe(0);
     expect(b.nexium.total).toBe(getShipProduction(e).nexium);
+  });
+});
+
+describe('Vorschau der Eroberung (0.90.0)', () => {
+  const SIEGES = ['white', 'yellow', 'red'] as const;
+  it('ergibt dieselbe Zahl wie die Eroberung im Kampf, für jede Rasse, Größe und jeden Angriffs-Status', () => {
+    for (const race of RACE_IDS) {
+      for (const [own, target] of [[340, 260], [100, 300], [50, 50], [500, 30], [40, 400]] as const) {
+        for (const siege of SIEGES) {
+          const attacker = makeEmpire(race, { quadrants: own });
+          attacker.research = { ...attacker.research, invasionDoctrine: 2 };
+          const p = getConquestPreview(attacker, { quadrants: target, siege });
+          const factor = SIEGE_LOSS_FACTOR[siege] * getSizeProtectionFactor(own, target);
+          expect(p.count).toBe(getConquestCount(attacker, { quadrants: target }, factor));
+          expect(p.defenderLossFactor).toBeCloseTo(factor, 12);
+          expect(p.rate).toBe(getConquestRate(attacker));
+        }
+      }
+    }
+  });
+
+  it('nennt Größenschutz, Obergrenze und Mindestgröße', () => {
+    const big = makeEmpire('terran', { quadrants: 340 });
+    const p = getConquestPreview(big, { quadrants: 260, siege: 'white' });
+    expect(p.sizeFactor).toBeCloseTo((260 / 340) ** SIZE_PROTECTION_EXPONENT, 12);
+    expect(p.limitedBy).toBeNull();
+    // Kleiner Angreifer: kein Größenschutz, Obergrenze nach eigenen Quadranten
+    const small = makeEmpire('terran', { quadrants: 20 });
+    const capped = getConquestPreview(small, { quadrants: 2000, siege: 'white' });
+    expect(capped.sizeFactor).toBe(1);
+    expect(capped.limitedBy).toBe('cap');
+    expect(capped.count).toBe(capped.cap);
+    // Ziel an der Mindestgröße: nichts zu erobern
+    const tiny = getConquestPreview(big, { quadrants: MIN_EMPIRE_QUADRANTS, siege: 'white' });
+    expect(tiny.count).toBe(0);
+    expect(tiny.limitedBy).toBe('minimum');
   });
 });

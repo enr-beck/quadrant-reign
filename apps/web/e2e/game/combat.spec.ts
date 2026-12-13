@@ -286,6 +286,35 @@ test('Kampfbericht des Angreifers: Überlebende und Rückkehr-Tick', async ({ pa
   await page.screenshot({ path: 'e2e-screenshots/62-kampfbericht-rueckkehr.png', fullPage: true });
 });
 
+test('Galaxie: Eroberung bei einem Sieg je Ziel, mit Angriffs-Status im Tooltip (0.90.0)', async ({ page }) => {
+  const { session, names } = siegeSession();
+  await loadSession(page, session);
+  await openTab(page, 'Galaxie');
+  const targetsPanel = page.locator('.panel', { hasText: 'Erreichbare Ziele' });
+  await expect(targetsPanel.getByRole('columnheader', { name: 'Bei Sieg' })).toBeVisible();
+  const conquest = (name: string) => targetsPanel.getByRole('button', { name: new RegExp(`^Eroberung bei einem Sieg über ${name}: etwa \\d+ Quadrant(en)?`) });
+  // Rotes Ziel: nur noch 25 % – im Tooltip aufgeschlüsselt
+  await expect(conquest(names.red)).toHaveText(/^≈ \d+$/);
+  await conquest(names.red).click();
+  const tip = page.getByRole('tooltip');
+  await expect(tip).toContainText(/Grundanteil: 10\s% von \d+ Quadranten/);
+  await expect(tip).toContainText(/Angriffs-Status des Ziels: 25\s%/);
+  await expect(tip).toContainText(/Bei einem Sieg ≈ \d+ Quadrant(en)?/);
+  await expect(tip).toContainText(/Schiffsverluste des Ziels: 25\s% der üblichen/);
+  await page.screenshot({ path: 'e2e-screenshots/galaxie-eroberung.png' });
+  await page.keyboard.press('Escape');
+  // Weißes Ziel: keine Zeile zum Angriffs-Status
+  await conquest(names.white).click();
+  await expect(page.getByRole('tooltip')).not.toContainText('Angriffs-Status des Ziels');
+  await page.keyboard.press('Escape');
+  // Dieselbe Zahl im Angriffsformular
+  const count = (await conquest(names.yellow).textContent())!;
+  await targetsPanel.getByRole('row').filter({ hasText: names.yellow }).getByRole('button', { name: 'Angriff' }).click();
+  const form = page.locator('.panel', { hasText: `Angriff: ${names.yellow}` });
+  await expect(form.getByText('Eroberung bei einem Sieg:')).toBeVisible();
+  await expect(form.getByRole('button', { name: /^Eroberung bei einem Sieg über/ })).toHaveText(count);
+});
+
 test('Anfängerschutz vorzeitig beenden: Rückfrage, dann sofort Ziele', async ({ page }) => {
   await startGame(page);
   await openTab(page, 'Galaxie');

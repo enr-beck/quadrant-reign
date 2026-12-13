@@ -424,6 +424,22 @@ export const galaxy = {
   attackArrival: 'Ankunft beim Ziel:',
   attackReturn: 'Rückkehr der Überlebenden:',
   launch: 'Flotte entsenden',
+  // Vorschau der Eroberung (0.90.0)
+  conquest: {
+    column: 'Bei Sieg',
+    formLabel: 'Eroberung bei einem Sieg:',
+    value: (n: N) => `≈ ${n}`,
+    label: (name: string, n: N) => `Eroberung bei einem Sieg über ${name}: etwa ${n} ${n === '1' ? 'Quadrant' : 'Quadranten'} – Aufschlüsselung anzeigen`,
+    rate: (pct: string, n: N) => `Grundanteil: ${pct} von ${n} Quadranten`,
+    race: (pct: string) => `Rasse: ${pct}`,
+    siege: (pct: string) => `Angriffs-Status des Ziels: ${pct}`,
+    size: (pct: string) => `Größenschutz (das Ziel ist kleiner): ${pct}`,
+    cap: (pct: string, n: N) => `Höchstens ${pct} deiner Quadranten: ${n}`,
+    minimum: (n: N) => `Das Ziel behält mindestens ${n} Quadranten`,
+    total: (n: N) => `Bei einem Sieg ≈ ${n} ${n === '1' ? 'Quadrant' : 'Quadranten'}`,
+    losses: (pct: string) => `Schiffsverluste des Ziels: ${pct} der üblichen`,
+    note: 'Stand jetzt: Bis zur Ankunft können sich Quadranten und Angriffs-Status noch ändern.',
+  },
 };
 
 /** Allianz (Phase 91) */

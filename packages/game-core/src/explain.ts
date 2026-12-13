@@ -2,8 +2,8 @@
  * Erklärte Werte (Phase 57): Woraus sich die effektiven Werte eines Schiffs und die Dauern eines Imperiums
  * zusammensetzen. Nur Ableitungen aus den Regelfunktionen – der Client zeigt sie an, rechnet aber nichts selbst.
  */
-import { MINE_TITANIUM_PER_TICK, MIN_SHIP_BUILD_TICKS, RACES, REFINERY_NEXIUM_PER_TICK, RESEARCH, RESEARCH_TIERS, SHIP_TYPE_IDS, SHIPS, SPACEPORT_CREDITS_PER_TICK, SPY_TRAVEL_TICKS } from './constants';
-import { getAttackBonusParts, getDefenseBonusParts, type PowerBonusParts } from './combat';
+import { CONQUEST_MAX_SHARE_OF_OWN, MIN_EMPIRE_QUADRANTS, MINE_TITANIUM_PER_TICK, MIN_SHIP_BUILD_TICKS, SIEGE_LOSS_FACTOR, RACES, REFINERY_NEXIUM_PER_TICK, RESEARCH, RESEARCH_TIERS, SHIP_TYPE_IDS, SHIPS, SPACEPORT_CREDITS_PER_TICK, SPY_TRAVEL_TICKS } from './constants';
+import { getAttackBonusParts, getConquestCount, getConquestRate, getDefenseBonusParts, type PowerBonusParts } from './combat';
 import { getSpyAttackBonusParts, getSpyDefenseBonusParts } from './espionage';
 import {
   getAnnexTicks,
@@ -17,9 +17,11 @@ import {
   getShipBuildTicks,
   getShipCost,
 } from './modifiers';
+import { floorSafe } from './math';
+import { getSizeProtectionFactor } from './protection';
 import { getResearchDuration } from './research';
 import { getShipProduction } from './specialShips';
-import type { Empire, ResearchId, ResearchTier, Resources, ShipTypeId } from './types';
+import type { Empire, ResearchId, ResearchTier, Resources, ShipTypeId, SiegeStatus } from './types';
 
 /** Ein Kampf- oder Spionagewert je Schiff: Grundwert, Boni als Anteile (multiplikativ) und Ergebnis. */
 export interface StatBreakdown {
@@ -202,5 +204,54 @@ export function getProductionBreakdown(empire: Empire): Record<keyof Resources, 
       refinery: 0,
       total: delta.nexium,
     },
+  };
+}
+
+/** Vorschau der Eroberung bei einem Sieg (0.90.0): alle Faktoren aus öffentlichen Daten, wie `getConquestCount` im Kampf. */
+export interface ConquestPreview {
+  defenderQuadrants: number;
+  /** Grundanteil inkl. Invasionsdoktrin */
+  rate: number;
+  /** Rassenbonus auf eroberte Quadranten (Anteil) */
+  race: number;
+  siege: SiegeStatus;
+  siegeFactor: number;
+  /** Größenschutz (1, wenn der Angreifer nicht größer ist) */
+  sizeFactor: number;
+  /** Faktor auf die Schiffsverluste des Verteidigers (Angriffs-Status × Größenschutz) */
+  defenderLossFactor: number;
+  /** Höchstens so viele Quadranten (Anteil an den eigenen) */
+  cap: number;
+  /** So viele kann das Ziel abgeben, ohne unter die Mindestgröße zu fallen */
+  available: number;
+  /** Eroberte Quadranten bei einem Sieg */
+  count: number;
+  /** Was die Zahl begrenzt hat, sonst null */
+  limitedBy: 'cap' | 'minimum' | null;
+}
+
+export function getConquestPreview(
+  attacker: Pick<Empire, 'race' | 'quadrants' | 'research'>,
+  defender: { quadrants: number; siege: SiegeStatus },
+): ConquestPreview {
+  const siegeFactor = SIEGE_LOSS_FACTOR[defender.siege];
+  const sizeFactor = getSizeProtectionFactor(attacker.quadrants, defender.quadrants);
+  const factor = siegeFactor * sizeFactor;
+  const count = getConquestCount(attacker, defender, factor);
+  const cap = floorSafe(attacker.quadrants * CONQUEST_MAX_SHARE_OF_OWN);
+  const available = Math.max(0, defender.quadrants - MIN_EMPIRE_QUADRANTS);
+  const uncapped = Math.max(1, floorSafe(defender.quadrants * getConquestRate(attacker) * (1 + RACES[attacker.race].modifiers.conqueredQuadrants) * factor));
+  return {
+    defenderQuadrants: defender.quadrants,
+    rate: getConquestRate(attacker),
+    race: RACES[attacker.race].modifiers.conqueredQuadrants,
+    siege: defender.siege,
+    siegeFactor,
+    sizeFactor,
+    defenderLossFactor: factor,
+    cap,
+    available,
+    count,
+    limitedBy: count >= uncapped ? null : count === available ? 'minimum' : 'cap',
   };
 }
