@@ -149,6 +149,9 @@ export const shipyard = {
   combatTitle: 'Kampfschiffe',
   spyTitle: 'Spionageschiffe',
   specialTitle: 'Spezialschiff',
+  /** Umschalter der Schiffsarten, nur auf dem Smartphone (0.90.1) */
+  sectionLabel: 'Schiffsart',
+  sections: { combat: 'Kampf', spy: 'Spionage', special: 'Spezial' },
   specialLimit: (n: N, max: N, per: N) => `${n} von höchstens ${max} Spezialschiffen (1 je ${per} Quadranten, Heimat, Flotten und Bau zählen).`,
   specialCapacity: (n: N) => `Belegt ${n} Plätze Schiffskapazität.`,
   specialLocked: 'Braucht die Forschung Sonderprojekte (Ebene 3, ab Nexium-Synthese 2).',

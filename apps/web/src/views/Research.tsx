@@ -240,11 +240,11 @@ function ResearchTables({ game }: { game: GameApi }) {
   const { m, fmt } = useI18n();
   const t = m.researchView;
   const e = game.view.self;
-  // Auf dem Smartphone nur eine Ebene zeigen (per CSS, `research-tier-hidden`); am Desktop bleiben alle sichtbar
+  // Auf dem Smartphone nur eine Ebene zeigen (per CSS, `mobile-hidden`); am Desktop bleiben alle sichtbar
   const [shown, setShown] = useState<ResearchTier>(() => initialTier(e));
   return (
     <>
-      <div className="filters research-tier-switch" role="group" aria-label={t.tierLabel}>
+      <div className="filters mobile-switch" role="group" aria-label={t.tierLabel}>
         {TIERS.map((tier) => (
           <button key={tier} type="button" className={tier === shown ? 'active' : undefined} aria-pressed={tier === shown} onClick={() => setShown(tier)}>
             {t.tier(fmt(tier))}
@@ -254,7 +254,7 @@ function ResearchTables({ game }: { game: GameApi }) {
       {TIERS.map((tier) => (
         <Panel
           key={tier}
-          className={tier === shown ? undefined : 'research-tier-hidden'}
+          className={tier === shown ? undefined : 'mobile-hidden'}
           help={tier === 1 ? 'research' : undefined}
           title={t.tier(fmt(tier))}
           aside={

@@ -163,6 +163,8 @@ forEachWidth((width) => {
     const { session } = fleetSession();
     await loadSession(page, session);
     await openTab(page, 'Werft & Flotte', 'tap');
+    // Spionageschiffe stehen auf dem Smartphone hinter dem Umschalter (0.90.1)
+    await page.getByRole('group', { name: 'Schiffsart' }).getByRole('button', { name: 'Spionage' }).tap();
     const warden = page.getByRole('row', { name: /Signalwacht/ });
     await warden.getByLabel('Anzahl Signalwacht', { exact: true }).fill('3');
     await warden.getByRole('button', { name: 'Entlassen' }).tap();
@@ -220,9 +222,29 @@ forEachWidth((width) => {
     await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-38-markt-nexium.png`);
   });
 
+  test('Werft: Umschalter zeigt je eine Schiffsart (0.90.1)', async ({ page }) => {
+    await startGame(page);
+    await openTab(page, 'Werft & Flotte', 'tap');
+    const kinds = page.getByRole('group', { name: 'Schiffsart' });
+    const heading = (title: string) => page.locator('.panel h2', { hasText: title });
+    await expect(kinds.getByRole('button')).toHaveText(['Kampf', 'Spionage', 'Spezial']);
+    await expect(kinds.getByRole('button', { name: 'Kampf' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(heading('Kampfschiffe')).toBeVisible();
+    await expect(heading('Spionageschiffe')).toBeHidden();
+    await expect(heading('Spezialschiff')).toBeHidden();
+    // Flotten, „In Arbeit“ und Warteschlange bleiben bei jeder Schiffsart sichtbar
+    await kinds.getByRole('button', { name: 'Spionage' }).tap();
+    await expect(heading('Spionageschiffe')).toBeVisible();
+    await expect(heading('Kampfschiffe')).toBeHidden();
+    await expect(page.getByRole('list', { name: 'Warteschlange: Schiffe' }).or(page.getByText('Nichts eingereiht.')).first()).toBeVisible();
+    await expectMobileLayout(page, width, 'Werft Spionageschiffe');
+    await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-64-werft-spionage.png`);
+  });
+
   test('Spezialschiff in der Werft passt auf den Bildschirm (Phase 92)', async ({ page }) => {
     await loadSession(page, specialShipSession().session);
     await openTab(page, 'Werft & Flotte', 'tap');
+    await page.getByRole('group', { name: 'Schiffsart' }).getByRole('button', { name: 'Spezial' }).tap();
     const panel = page.getByTestId('special-ship');
     await panel.scrollIntoViewIfNeeded();
     await expect(panel).toContainText('Leitstern');

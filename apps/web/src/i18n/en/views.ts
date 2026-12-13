@@ -149,6 +149,8 @@ export const shipyard: Messages['shipyard'] = {
   combatTitle: 'Combat ships',
   spyTitle: 'Spy ships',
   specialTitle: 'Special ship',
+  sectionLabel: 'Ship type',
+  sections: { combat: 'Combat', spy: 'Spy', special: 'Special' },
   specialLimit: (n: N, max: N, per: N) => `${n} of at most ${max} special ships (1 per ${per} quadrants; home, fleets and construction count).`,
   specialCapacity: (n: N) => `Uses ${n} slots of ship capacity.`,
   specialLocked: 'Needs the research Special Projects (tier 3, from Nexium Synthesis 2).',

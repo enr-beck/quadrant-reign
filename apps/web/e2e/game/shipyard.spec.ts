@@ -12,6 +12,9 @@ test.describe.configure({ mode: 'parallel' });
 test('Schiffe einreihen: Knopf bleibt stehen, Warteschlange und Bauliste einklappbar', async ({ page }) => {
   await startGame(page);
   await openTab(page, 'Werft & Flotte');
+  // Den Umschalter der Schiffsarten gibt es nur auf dem Smartphone (0.90.1)
+  await expect(page.getByRole('group', { name: 'Schiffsart' })).toBeHidden();
+  await expect(page.locator('.panel h2', { hasText: 'Spionageschiffe' })).toBeVisible();
   const add = page.getByRole('row', { name: /Klauenjäger/ }).getByRole('button', { name: 'Einreihen' });
   const queue = page.getByRole('list', { name: 'Warteschlange: Schiffe' });
   const y = async () => (await add.boundingBox())!.y;

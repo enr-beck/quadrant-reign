@@ -44,6 +44,10 @@ const STAT_COLUMNS = {
   spy: ['spyAttack', 'spyDefense'],
 } as const satisfies Record<ShipKind, readonly string[]>;
 
+/** Abschnitte der Werft, zwischen denen der Umschalter auf dem Smartphone wechselt */
+const SHIP_SECTIONS = ['combat', 'spy', 'special'] as const;
+type ShipSection = (typeof SHIP_SECTIONS)[number];
+
 export function Shipyard({ game }: { game: GameApi }) {
   const i18n = useI18n();
   const { m, fmt } = i18n;
@@ -52,6 +56,9 @@ export function Shipyard({ game }: { game: GameApi }) {
   const [counts, setCounts] = useState<Partial<Record<ShipTypeId, number>>>({});
   /** Schiffstyp, dessen Entlassung gerade bestätigt werden muss */
   const [dismissing, setDismissing] = useState<ShipTypeId | null>(null);
+  /** Auf dem Smartphone sichtbare Schiffsart (0.90.1, per CSS `mobile-hidden`); am Desktop stehen alle untereinander */
+  const [shownKind, setShownKind] = useState<ShipSection>('combat');
+  const hiddenUnless = (kind: ShipSection) => (kind === shownKind ? undefined : 'mobile-hidden');
 
   const used = getUsedCapacity(e);
   const capacity = getShipCapacity(e);
@@ -209,7 +216,14 @@ export function Shipyard({ game }: { game: GameApi }) {
         <InProgress game={game} items={building} empty={m.inProgress.noShips} />
       </Panel>
       <QueuePanel game={game} kind="ship" />
-      <Panel help="ships" title={t.combatTitle} aside={capacityInfo}>
+      <div className="filters mobile-switch" role="group" aria-label={t.sectionLabel}>
+        {SHIP_SECTIONS.filter((kind) => kind !== 'special' || special).map((kind) => (
+          <button key={kind} type="button" className={kind === shownKind ? 'active' : undefined} aria-pressed={kind === shownKind} onClick={() => setShownKind(kind)}>
+            {t.sections[kind]}
+          </button>
+        ))}
+      </div>
+      <Panel help="ships" title={t.combatTitle} aside={capacityInfo} className={hiddenUnless('combat')}>
         {table('combat')}
         {brood && (
           <p className="dim small" data-testid="ship-brood">
@@ -221,13 +235,13 @@ export function Shipyard({ game }: { game: GameApi }) {
           {t.dismissNote(i18n.fmtPct(SHIP_DISMISS_REFUND_SHARE))} <InfoButton label={t.statsInfoLabel}>{t.statsInfo}</InfoButton>
         </p>
       </Panel>
-      <Panel help="espionage" title={t.spyTitle} aside={capacityInfo}>
+      <Panel help="espionage" title={t.spyTitle} aside={capacityInfo} className={hiddenUnless('spy')}>
         {table('spy')}
         <p className="dim small">{t.note}</p>
       </Panel>
       {/* Seit Phase 93 hat jede Rasse ihr Spezialschiff */}
       {special && (
-        <Panel help="specialShips" title={t.specialTitle} aside={capacityInfo}>
+        <Panel help="specialShips" title={t.specialTitle} aside={capacityInfo} className={hiddenUnless('special')}>
           <div data-testid="special-ship">
             {table(SHIPS[special].kind, special)}
             <p className="small">{abilityText(i18n, special)}</p>

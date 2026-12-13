@@ -9,6 +9,7 @@ export const newsEntries: NewsEntries = {
       added('Every research project now has its own picture, e.g. a drilling rig for Deep Drilling, a half-cloaked ship for Cloaking Fields or a blueprint for Special Projects. In the table it stands next to the name, in the tree next to the selected research. Like the pictures for buildings and ships you can switch it on or off under Settings → Display.'),
       added('Help: the new topic “Strategies” presents seven play styles – economic growth, early attack, espionage & theft, quantity over quality, defense, trade and technology – each with how it works, its weak spot and the races that suit it. A table shows what works against which strategy, and every race lists the strategies that suit it.'),
       changed('Research on smartphones: a switch shows one tier at a time instead of all three stacked, which saves a lot of scrolling. It starts on the tier of your running research, otherwise the highest tier where you can research something. On large screens nothing changes.'),
+      changed('Shipyard on smartphones: a switch “Combat | Spy | Special” shows only the chosen ship type. Fleets, ships in progress and the queue always stay visible. On large screens nothing changes.'),
       changed('News: older versions are collapsed and show only their title; tap it to expand. “Expand all” opens the whole page. To go with this, the titles of older versions now name all important changes.'),
       fixed('Research: the level (“0 / 10”) no longer wraps onto two lines.'),
     ],
