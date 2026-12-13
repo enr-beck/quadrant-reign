@@ -21,6 +21,8 @@ for (const lang of LANGS) {
     );
     await page.reload();
     await page.getByLabel(m.newGame.name).fill('Nova Dominion');
+    // Weißes Symbol: Das gewürfelte Wappen (rotes Feld, magentafarbenes Symbol) ließ die Symbol-Kacheln leer aussehen.
+    await page.getByRole('button', { name: `${m.emblem.symbolColor}: ${m.emblem.colors[10]}`, exact: true }).click();
     await shootPage(page, `${SHOTS}/01-start.webp`);
   });
 
