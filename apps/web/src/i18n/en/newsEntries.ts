@@ -3,6 +3,12 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.91.6': {
+    title: 'Number right next to the buttons',
+    items: [
+      fixed('In tables, the number field now sits right next to the buttons, without a gap in between.'),
+    ],
+  },
   '0.91.5': {
     title: 'Tables at full width',
     items: [

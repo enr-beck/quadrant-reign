@@ -5,6 +5,12 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.91.6': {
+    title: 'Anzahl direkt vor den Knöpfen',
+    items: [
+      fixed('Das Anzahl-Feld steht in den Tabellen jetzt direkt vor den Knöpfen, ohne Lücke dazwischen.'),
+    ],
+  },
   '0.91.5': {
     title: 'Tabellen in voller Breite',
     items: [
