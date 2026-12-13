@@ -4,6 +4,13 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.90.4] - 2026-12-13
+
+Client only; protocol version and save format unchanged.
+
+### Changed
+- Command center on wide screens (`min-width: 1100px`): the overview grid (`.grid.overview`) uses three columns. The active mission panel (`.quest-panel`) moves to the top across the full width via CSS `order` (DOM order and the narrow layout stay unchanged: empire summary first). The empire panel spans the full width and splits into three columns: resources and territory in the first, facilities over the other two. Facilities remain a single table (`.empire-buildings`); its `tbody` becomes a column-flow grid with `--rows` = half the building count and every row uses `subgrid`, so table semantics and the row count stay intact. Below, "In progress", "Fleet movements" and "Recent events" stand side by side; the history chart keeps the full width. New Playwright test in `e2e/game/buildings.spec.ts`.
+
 ## [0.90.3] - 2026-12-13
 
 Client only; protocol version and save format unchanged.

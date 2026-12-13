@@ -195,6 +195,21 @@ table.kv.empire-kv th { width: auto; }
 table.kv.empire-kv td { white-space: nowrap; }
 .kv-group { margin: 0.9rem 0 0.2rem; }
 .kv-group:first-of-type { margin-top: 0.2rem; }
+.empire-col.buildings > .kv-group:first-of-type { margin-top: 0.9rem; }
+/* Kommandozentrale auf breiten Bildschirmen (0.90.4): Auftrag oben über die ganze Breite, Imperium dreispaltig
+   (Ressourcen/Gebiet, Einrichtungen auf zwei Spalten), darunter Fortschritt, Flotten und Ereignisse nebeneinander.
+   Die Einrichtungen bleiben eine Tabelle; tbody wird ein Raster, jede Zeile nutzt per subgrid dieselben Spalten. */
+@media (min-width: 1100px) {
+  .grid.overview { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid.overview > .quest-panel { grid-column: 1 / -1; order: -1; }
+  .grid.overview > .empire-panel { grid-column: 1 / -1; }
+  .empire-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 2rem; align-items: start; }
+  .empire-col.buildings { grid-column: span 2; }
+  .empire-col.buildings > .kv-group:first-of-type { margin-top: 0.2rem; }
+  .empire-buildings tbody { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr) auto auto); grid-template-rows: repeat(var(--rows), auto); grid-auto-flow: column; }
+  .empire-buildings tr { display: grid; grid-column: span 3; grid-template-columns: subgrid; }
+  .empire-buildings tr:not(.second) > td:last-child { margin-right: 2rem; }
+}
 /* Lange Wörter (z. B. „Verteidigungskraft (geschätzt)“) brechen auf schmalen Bildschirmen statt seitlich zu überlaufen */
 table.kv th, table.kv td { overflow-wrap: anywhere; hyphens: auto; }
 th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }

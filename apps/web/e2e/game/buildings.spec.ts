@@ -331,6 +331,37 @@ test('Neue Einrichtungen: Wirkung in Quadranten, Hilfe und Kampfbericht mit Unte
   await page.screenshot({ path: 'e2e-screenshots/41-kampfbericht-hangars.png', fullPage: true });
 });
 
+test('Kommandozentrale auf dem Desktop: Auftrag oben, Imperium dreispaltig, Panels nebeneinander (0.90.4)', async ({ page }) => {
+  await startGame(page);
+  const box = async (sel: string) => (await page.locator(sel).first().boundingBox())!;
+  const quest = await box('.quest-panel');
+  const empire = await box('.empire-panel');
+  // Auftrag steht ganz oben und ist so breit wie das Imperium
+  expect(quest.y).toBeLessThan(empire.y);
+  expect(Math.abs(quest.width - empire.width)).toBeLessThan(2);
+  // Ressourcen in Spalte 1, Einrichtungen rechts daneben auf zwei Spalten (eine Tabelle mit 10 Zeilen)
+  const resources = (await page.getByRole('table', { name: 'Ressourcen' }).boundingBox())!;
+  const buildings = page.getByRole('table', { name: 'Einrichtungen' });
+  const buildingsBox = (await buildings.boundingBox())!;
+  expect(buildingsBox.x).toBeGreaterThan(resources.x + resources.width);
+  const rows = buildings.getByRole('row');
+  await expect(rows).toHaveCount(10);
+  const first = (await rows.nth(0).boundingBox())!;
+  const sixth = (await rows.nth(5).boundingBox())!;
+  expect(Math.abs(first.y - sixth.y)).toBeLessThan(2);
+  expect(sixth.x).toBeGreaterThan(first.x + first.width - 1);
+  // Fortschritt, Flotten und Ereignisse nebeneinander
+  const panels = await Promise.all(['In Arbeit', 'Flottenbewegungen', 'Letzte Ereignisse'].map((title) =>
+    page.locator('section.panel').filter({ has: page.getByRole('heading', { name: title, exact: true }) }).boundingBox(),
+  ));
+  expect(panels[0]!.y).toBeGreaterThan(empire.y + empire.height);
+  expect(Math.abs(panels[0]!.y - panels[1]!.y)).toBeLessThan(2);
+  expect(Math.abs(panels[0]!.y - panels[2]!.y)).toBeLessThan(2);
+  expect(panels[1]!.x).toBeGreaterThan(panels[0]!.x + panels[0]!.width);
+  expect(panels[2]!.x).toBeGreaterThan(panels[1]!.x + panels[1]!.width);
+  await page.screenshot({ path: 'e2e-screenshots/96-kommandozentrale-desktop.png', fullPage: true });
+});
+
 test('Gebäude-Icons in Kommandozentrale und Quadranten (0.63.4)', async ({ page }) => {
   await startGame(page);
   const empire = page.locator('table.empire-kv');

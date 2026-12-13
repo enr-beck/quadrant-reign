@@ -5,6 +5,12 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.90.4': {
+    title: 'Kommandozentrale auf großen Bildschirmen',
+    items: [
+      changed('Auf großen Bildschirmen nutzt die Kommandozentrale die Breite besser: Der aktuelle Auftrag steht ganz oben, dein Imperium dreispaltig mit den Einrichtungen auf zwei Spalten, darunter „In Arbeit“, Flottenbewegungen und letzte Ereignisse nebeneinander.'),
+    ],
+  },
   '0.90.3': {
     title: 'Dauer in der Forschungs-Warteschlange',
     items: [

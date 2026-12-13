@@ -3,6 +3,12 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.90.4': {
+    title: 'Command center on large screens',
+    items: [
+      changed('On large screens the command center makes better use of the width: the current mission sits at the top, your empire in three columns with facilities split over two, and below it "In progress", fleet movements and recent events side by side.'),
+    ],
+  },
   '0.90.3': {
     title: 'Durations in the research queue',
     items: [

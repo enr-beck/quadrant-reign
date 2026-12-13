@@ -11,7 +11,7 @@ import {
   type EmpireSample,
   type GameEvent,
 } from '@quadrant-reign/game-core';
-import { Fragment, useState } from 'react';
+import { Fragment, useState, type CSSProperties } from 'react';
 import { LineChart } from '../components/LineChart';
 import type { ScaleOptions } from '../components/chartScale';
 import { Meter, Num, Panel } from '../components/ui';
@@ -41,7 +41,7 @@ function QuestPanel({ empire, recent, navigate }: { empire: Empire; recent: read
   if (empire.missionsDone.length >= MISSIONS.length) {
     if (!recent.some((ev) => ev.type === 'MISSION_COMPLETED')) return null;
     return (
-      <Panel title={t.allDoneTitle}>
+      <Panel title={t.allDoneTitle} className="quest-panel">
         <p className="dim">{t.allDone}</p>
       </Panel>
     );
@@ -53,6 +53,7 @@ function QuestPanel({ empire, recent, navigate }: { empire: Empire; recent: read
   const shown = active.slice(index, index + 1);
   return (
     <Panel help="quests"
+      className="quest-panel"
       title={t.title(fmt(empire.missionsDone.length), fmt(MISSIONS.length))}
       aside={inTutorial ? <span className="tag">{t.tutorial}</span> : undefined}
     >
@@ -166,6 +167,8 @@ function HistoryPanel({ empire, tick }: { empire: Empire; tick: number }) {
 }
 
 const RECENT_EVENTS = 10;
+/** Zeilen je Spalte, wenn die Einrichtungen auf breiten Bildschirmen zweispaltig stehen */
+const buildingRows = Math.ceil(BUILDING_IDS.length / 2);
 
 export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate }) {
   const i18n = useI18n();
@@ -179,9 +182,12 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
   const perTick = (v: number) => (v < 0 ? m.common.perTickLoss : m.common.perTick)(fmtShort(Math.abs(v)));
 
   return (
-    <div className="grid two">
-      <Panel title={`${e.name} · ${m.races[e.race].name}`} aside={<Emblem emblem={e.emblem} size={40} label={m.emblem.title} />}>
-        {/* Drei Gruppen als eigene Tabellen: die breite „/ Tick“-Spalte der Ressourcen bestimmt nicht die Breite der Gebäudenamen */}
+    <div className="grid two overview">
+      <Panel className="empire-panel" title={`${e.name} · ${m.races[e.race].name}`} aside={<Emblem emblem={e.emblem} size={40} label={m.emblem.title} />}>
+        {/* Drei Gruppen als eigene Tabellen: die breite „/ Tick“-Spalte der Ressourcen bestimmt nicht die Breite der Gebäudenamen.
+            Auf breiten Bildschirmen (0.90.4) stehen Ressourcen und Gebiet in der ersten Spalte, die Einrichtungen auf zwei Spalten verteilt. */}
+        <div className="empire-cols">
+        <div className="empire-col">
         <h3 className="kv-group">{t.groups.resources}</h3>
         <table className="kv empire-kv" aria-label={t.groups.resources}>
           <tbody>
@@ -201,17 +207,22 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
             <tr><th><IconText name="quadrants">{m.status.quadrants}</IconText></th><td>{fmt(e.quadrants)}</td><td className="dim">{m.status.free(fmt(getFreeQuadrants(e)))}</td></tr>
           </tbody>
         </table>
+        </div>
+        <div className="empire-col buildings">
         <h3 className="kv-group">{t.groups.buildings}</h3>
-        <table className="kv empire-kv" aria-label={t.groups.buildings}>
-          <tbody>
-            {BUILDING_IDS.map((b) => (
-              <tr key={b}><th><IconText name={b}>{m.buildings[b]}</IconText></th><td>{fmt(e.buildings[b])}</td><td className="dim"><BuildingShare empire={e} building={b} /></td></tr>
+        <table className="kv empire-kv empire-buildings" aria-label={t.groups.buildings}>
+          <tbody style={{ '--rows': buildingRows } as CSSProperties}>
+            {BUILDING_IDS.map((b, i) => (
+              <tr key={b} className={i >= buildingRows ? 'second' : undefined}><th><IconText name={b}>{m.buildings[b]}</IconText></th><td>{fmt(e.buildings[b])}</td><td className="dim"><BuildingShare empire={e} building={b} /></td></tr>
             ))}
           </tbody>
         </table>
+        </div>
+        </div>
       </Panel>
 
-      {/* Die Zusammenfassung des Imperiums steht immer zuerst (User, 0.74.3), Aufträge danach */}
+      {/* Die Zusammenfassung des Imperiums steht immer zuerst (User, 0.74.3), Aufträge danach;
+          auf breiten Bildschirmen steht der Auftrag über die ganze Breite ganz oben (User, 0.90.4, per CSS-order) */}
       <QuestPanel empire={e} recent={recent} navigate={navigate} />
 
       <Panel title={t.queue}>
