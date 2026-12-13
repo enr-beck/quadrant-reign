@@ -71,7 +71,7 @@ describe('Simulation der KI-Aggressivität', () => {
     expect(SHIPS).toEqual(ships);
     // ohne Option keine Vergleichsausgabe und keine Summen
     expect(runSimulation(1, { ...DEFAULT_SIMULATION, ticks: 5, ai: 2, players: 0 }).special).toBeUndefined();
-  });
+  }, 60_000); // zwei Varianten mit je 10 KI über 300 Ticks, auf CI-Runnern deutlich über 5 s
 
   it('wertet auf Wunsch Vorrat und Raubbeute je Zielgruppe aus (Phase 68)', () => {
     const options = { ...DEFAULT_SIMULATION, ticks: 120, ai: 3, players: 1, theft: 40 };
