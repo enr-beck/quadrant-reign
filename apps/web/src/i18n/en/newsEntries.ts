@@ -8,6 +8,7 @@ export const newsEntries: NewsEntries = {
     items: [
       added('Pictures for buildings and ships: under “Quadrants” every building has its own picture, in the shipyard every ship – each race with its own style, the size shows the role, special ships show their ability. In the race selection and the help you see each race\'s fleet. Under Settings → Display you can switch them on or off; automatically they only appear on large screens.'),
       added('Alliance ranking: the “Ranking” tab now also lists all alliances by points, with members and quadrants. Points and quadrants are the sum of all members; your alliance is highlighted.'),
+      added('New light theme “Biosphere Green”. The theme picker is now grouped into “Dark” and “Light”; the former “Light” is now called “Lab Grey” and is neutral grey, “Light Sand” is now “Desert Sand”, “Light Arctic” is now “Polar Violet”.'),
       changed('Size protection now counts quadrants instead of points, just like the choice of attack targets. A large fleet or a lot of research no longer lowers your own conquest: with 340 against 260 quadrants you now conquer 15 instead of 9 quadrants. Against an empire twice its size the defender still loses only a quarter.'),
       changed('The combat calculator shows your and your opponent\'s quadrants for size protection.'),
       changed('On smartphones, language, theme and graphics on the start page and info pages are now in the menu, like in the game. This leaves more room at the top.'),

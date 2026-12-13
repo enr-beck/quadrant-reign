@@ -48,8 +48,8 @@ describe('Einstellungen', () => {
 });
 
 describe('Themes', () => {
-  it('es gibt neun Themes', () => {
-    expect(THEME_IDS).toEqual(['blue', 'terminal', 'imperial', 'light', 'sand', 'arctic', 'nebula', 'amber', 'contrast']);
+  it('es gibt zehn Themes', () => {
+    expect(THEME_IDS).toEqual(['blue', 'terminal', 'imperial', 'light', 'sand', 'arctic', 'biosphere', 'nebula', 'amber', 'contrast']);
   });
 
   it('jedes Theme hat genug Kontrast für Text, Zustände, Knöpfe und Rassenfarben', () => {

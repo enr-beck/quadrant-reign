@@ -169,13 +169,15 @@ export const account: Messages['account'] = {
 export const settings: Messages['settings'] = {
   language: 'Language',
   theme: 'Theme',
+  themeGroups: { dark: 'Dark', light: 'Light' },
   themes: {
     blue: 'Retro Sci-Fi Blue',
     terminal: 'Terminal Green',
     imperial: 'Imperial Red/Gold',
-    light: 'Light',
-    sand: 'Light Sand',
-    arctic: 'Light Arctic',
+    light: 'Lab Grey',
+    sand: 'Desert Sand',
+    arctic: 'Polar Violet',
+    biosphere: 'Biosphere Green',
     nebula: 'Nebula Violet',
     amber: 'Amber',
     contrast: 'High Contrast',

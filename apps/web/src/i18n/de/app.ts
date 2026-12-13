@@ -173,13 +173,16 @@ export const account = {
 export const settings = {
   language: 'Sprache',
   theme: 'Theme',
+  /** Gruppen der Theme-Auswahl nach Helligkeit */
+  themeGroups: { dark: 'Dunkel', light: 'Hell' },
   themes: {
     blue: 'Retro-Sci-Fi Blau',
     terminal: 'Terminal Grün',
     imperial: 'Imperial Rot/Gold',
-    light: 'Hell',
-    sand: 'Hell Sand',
-    arctic: 'Hell Arktis',
+    light: 'Labor Grau',
+    sand: 'Wüste Sand',
+    arctic: 'Polar Violett',
+    biosphere: 'Biosphäre Grün',
     nebula: 'Nebel Violett',
     amber: 'Bernstein',
     contrast: 'Hoher Kontrast',

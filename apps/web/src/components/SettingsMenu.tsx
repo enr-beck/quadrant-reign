@@ -1,7 +1,7 @@
 import { useI18n } from '../i18n/I18nContext';
 import { LANGUAGE_NAMES, LANGUAGES, type Language } from '../i18n/i18n';
 import type { Settings } from '../settings';
-import { THEME_IDS, type ThemeId } from '../theme/themes';
+import { THEME_IDS, THEMES, type ThemeId } from '../theme/themes';
 
 type IllustrationsChoice = 'auto' | 'on' | 'off';
 
@@ -34,10 +34,14 @@ export function SettingsMenu({ settings, onChange }: { settings: Settings; onCha
           value={settings.theme}
           onChange={(e) => onChange({ ...settings, theme: e.target.value as ThemeId })}
         >
-          {THEME_IDS.map((t) => (
-            <option key={t} value={t}>
-              {m.settings.themes[t]}
-            </option>
+          {(['dark', 'light'] as const).map((scheme) => (
+            <optgroup key={scheme} label={m.settings.themeGroups[scheme]}>
+              {THEME_IDS.filter((t) => THEMES[t].scheme === scheme).map((t) => (
+                <option key={t} value={t}>
+                  {m.settings.themes[t]}
+                </option>
+              ))}
+            </optgroup>
           ))}
         </select>
       </label>

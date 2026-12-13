@@ -76,9 +76,13 @@ test('Theme umschalten: Farben wechseln sofort und bleiben nach Reload', async (
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'blue');
   expect(await background()).toBe('#070b14');
 
+  // Auswahl nach Helligkeit gruppiert
+  await expect(page.getByLabel('Theme').locator('optgroup')).toHaveCount(2);
+  await expect(page.getByLabel('Theme').locator('optgroup[label="Hell"] option')).toHaveText(['Labor Grau', 'Wüste Sand', 'Polar Violett', 'Biosphäre Grün']);
+
   await page.getByLabel('Theme').selectOption('light');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-  expect(await background()).toBe('#eef2f8');
+  expect(await background()).toBe('#f1f1ef');
 
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
@@ -189,7 +193,7 @@ test('Sichtprüfung: alle Themes auf Startbildschirm, Kommandozentrale und Galax
   await openTab(page, 'Quadranten');
   await page.getByRole('row', { name: /Weltraumhafen/ }).getByRole('button', { name: 'Bauen' }).click();
 
-  for (const theme of ['blue', 'terminal', 'imperial', 'light', 'sand', 'arctic', 'nebula', 'amber', 'contrast']) {
+  for (const theme of ['blue', 'terminal', 'imperial', 'light', 'sand', 'arctic', 'biosphere', 'nebula', 'amber', 'contrast']) {
     await openMenu(page);
     await page.getByLabel('Theme').selectOption(theme);
     await openTab(page, 'Kommandozentrale');
@@ -201,7 +205,7 @@ test('Sichtprüfung: alle Themes auf Startbildschirm, Kommandozentrale und Galax
   page.once('dialog', (d) => void d.accept());
   await openMenu(page);
   await page.getByRole('button', { name: 'Neues Spiel' }).click();
-  for (const theme of ['blue', 'terminal', 'imperial', 'light', 'sand', 'arctic', 'nebula', 'amber', 'contrast']) {
+  for (const theme of ['blue', 'terminal', 'imperial', 'light', 'sand', 'arctic', 'biosphere', 'nebula', 'amber', 'contrast']) {
     await page.getByLabel('Theme').selectOption(theme);
     await page.screenshot({ path: `e2e-screenshots/62-${theme}-start.png`, fullPage: true });
   }
