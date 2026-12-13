@@ -173,6 +173,17 @@ forEachWidth((width) => {
     await expect(page.locator('#help-faq .help-faq > div')).toHaveCount(11);
     await expectMobileLayout(page, width, 'Hilfe: Häufige Fragen');
     await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-631b-hilfe-faq.png`, fullPage: true });
+    // Erste Schritte und Glossar (0.90.0): ohne Spiel nichts abgehakt, dafür ein Link zum Startbildschirm
+    await page.getByRole('navigation', { name: 'Themen' }).getByRole('link', { name: 'Erste Schritte' }).tap();
+    await expect(page.locator('#help-firstSteps .help-steps > li')).toHaveCount(6);
+    await expect(page.locator('#help-firstSteps li.done')).toHaveCount(0);
+    await expect(page.locator('#help-firstSteps').getByRole('link', { name: 'Zum Startbildschirm' })).toBeVisible();
+    await expectMobileLayout(page, width, 'Hilfe: Erste Schritte');
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-631c-hilfe-erste-schritte.png`, fullPage: true });
+    await page.getByRole('navigation', { name: 'Themen' }).getByRole('link', { name: 'Glossar' }).tap();
+    await expect(page.locator('#help-glossary .help-glossary > div')).toHaveCount(20);
+    await expectMobileLayout(page, width, 'Hilfe: Glossar');
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-631d-hilfe-glossar.png`, fullPage: true });
     await page.getByRole('link', { name: 'Zurück zum Start' }).first().tap();
     await expect(page.getByRole('button', { name: 'Spiel starten' })).toBeVisible();
   });

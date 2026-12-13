@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { applyAction } from '../src/actions';
-import { MISSIONS, STARTING_BUILDINGS, STARTING_QUADRANTS, TUTORIAL_MISSION_COUNT } from '../src/constants';
-import { getActiveMissions, getMissionProgress, isMissionUnlocked } from '../src/missions';
+import { FIRST_STEPS, MISSIONS, STARTING_BUILDINGS, STARTING_QUADRANTS, TUTORIAL_MISSION_COUNT } from '../src/constants';
+import { getActiveMissions, getFirstSteps, getMissionProgress, isMissionUnlocked } from '../src/missions';
 import { updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
 import type { Empire, GameState, MissionId } from '../src/types';
@@ -189,5 +189,32 @@ describe('Gutschrift im Tick', () => {
     s = applyAction(s, { type: 'SPY', empireId: P, targetId: AI, mission: 'recon', spies: { terranNightjar: 1 } });
     s = applyAction(s, { type: 'LAUNCH_ATTACK', empireId: P, targetId: AI, ships: { terranPatrolFighter: 5 } });
     expect(s.empires[P]!.stats).toMatchObject({ spyMissions: 1, attacks: 1, queued: 0, trades: 0 });
+  });
+});
+
+describe('Erste Schritte (0.90.0)', () => {
+  const steps = (e: Empire) => Object.fromEntries(getFirstSteps(e).map((s) => [s.id, s.done]));
+
+  it('verweisen nur auf Tutorial-Aufträge, in ihrer Reihenfolge, und haben eindeutige IDs', () => {
+    expect(new Set(FIRST_STEPS.map((s) => s.id)).size).toBe(FIRST_STEPS.length);
+    const order = FIRST_STEPS.flatMap((s) => s.missions).map(indexOf);
+    for (const i of order) expect(i >= 0 && i < TUTORIAL_MISSION_COUNT).toBe(true);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+  });
+
+  it('am Start ist nur das Imperium erledigt', () => {
+    expect(steps(game().empires[P]!)).toEqual({ empire: true, economy: false, quadrants: false, fleet: false, research: false, protection: false });
+  });
+
+  it('ein gutgeschriebener Auftrag hakt seinen Schritt ab, bei mehreren erst alle', () => {
+    const e = game().empires[P]!;
+    expect(steps({ ...e, missionsDone: ['buildSpaceports'] }).economy).toBe(false);
+    expect(steps({ ...e, missionsDone: ['buildSpaceports', 'buildMines', 'annexQuadrants'] })).toMatchObject({ economy: true, quadrants: true, fleet: false });
+  });
+
+  it('ein schon erfülltes Ziel zählt auch ohne Gutschrift', () => {
+    const e = game().empires[P]!;
+    expect(steps({ ...e, quadrants: STARTING_QUADRANTS + 10 }).quadrants).toBe(true);
+    expect(steps({ ...e, quadrants: STARTING_QUADRANTS + 9 }).quadrants).toBe(false);
   });
 });

@@ -94,7 +94,69 @@ export const help = {
       a: (v: HelpValues) => `Wer einer laufenden Partie beitritt, bekommt einen Ausgleich: Quadranten bis zu ${v.lateShare} des Durchschnitts, Kapital zum Bebauen und einen längeren Anfängerschutz. So können auch Späteinsteiger noch mithalten.`,
     },
   },
+  /** Erste Schritte (0.90.0): Checkliste in der Reihenfolge von FIRST_STEPS (game-core), je Schritt ein Thema (FIRST_STEP_TOPICS in Help.tsx) */
+  firstStepsLabel: 'Checkliste für den Einstieg',
+  firstStepDone: 'erledigt',
+  firstStepsNext: 'Danach führen dich die Tutorial-Aufträge weiter:',
+  firstStepsCommand: 'Aufträge in der Kommandozentrale',
+  firstStepsStart: 'Zum Startbildschirm',
+  firstStepItems: {
+    empire: {
+      title: 'Imperium gründen',
+      text: (v: HelpValues) => `Auf dem Startbildschirm wählst du Rasse, Namen und Wappen. Du beginnst mit ${v.startQuadrants} Quadranten, ${v.startCredits} Credits und ${v.startTitanium} Titanium.`,
+    },
+    economy: {
+      title: 'Weltraumhäfen und Titanium-Minen bauen',
+      text: (v: HelpValues) => `Ein Weltraumhafen bringt ${v.spaceportCredits} Credits je Tick, eine Titanium-Mine ${v.mineTitanium} Titanium. Jede Einrichtung belegt einen freien Quadranten.`,
+    },
+    quadrants: {
+      title: 'Quadranten annektieren',
+      text: (v: HelpValues) => `Neue Quadranten geben Platz für weitere Einrichtungen und je ${v.capacityPerQuadrant} Plätze Schiffskapazität. Mit den Warteschlangen planst du mehrere Aufträge im Voraus.`,
+    },
+    fleet: {
+      title: 'Docks und Kampfschiffe bauen',
+      text: (v: HelpValues) => `Jedes Dock bringt ${v.dockCapacity} Plätze Schiffskapazität. Kampfschiffe im Heimatsektor verteidigen dein Imperium automatisch.`,
+    },
+    research: {
+      title: 'Erste Forschung starten',
+      text: (v: HelpValues) => `Eine Stufe auf Ebene 1 kostet ${v.tier1Cost} Credits und dauert ${v.tier1Ticks} Ticks. Forschung verbessert dein Imperium dauerhaft.`,
+    },
+    protection: {
+      title: 'Anfängerschutz nutzen',
+      text: (v: HelpValues) => `Die ersten ${v.newbieTicks} Ticks kann dich niemand angreifen oder ausspionieren. Stelle bis dahin eine Verteidigung auf.`,
+    },
+  },
+  /** Glossar (0.90.0): Begriffe wie in den Ansichten, je Sprache alphabetisch angezeigt, je Begriff ein Thema (GLOSSARY_TOPICS in Help.tsx) */
+  glossaryLabel: 'Fachbegriffe',
+  glossaryItems: {
+    tick: { term: 'Tick', text: () => 'Ein Spielschritt. In jedem Tick produzieren deine Einrichtungen Rohstoffe, und Aufträge, Forschungen und Flotten kommen einen Schritt voran.' },
+    quadrant: { term: 'Quadrant', text: () => 'Ein Stück Land deines Imperiums, kurz Q. Auf jedem Quadranten steht höchstens eine Einrichtung.' },
+    capacity: { term: 'Schiffskapazität', text: (v: HelpValues) => `Wie viele Schiffe du haben darfst: ${v.capacityPerQuadrant} Plätze je Quadrant und ${v.dockCapacity} je Dock. Jedes Schiff belegt einen Platz, auch im Bau und unterwegs.` },
+    corridor: { term: 'Größenkorridor', text: () => 'Die Spanne an Quadranten, in der ein Imperium liegen muss, damit du es angreifen oder ausspionieren kannst.' },
+    sizeProtection: { term: 'Größenschutz', text: () => 'Greift ein größeres Imperium an, verliert der Verteidiger weniger Quadranten und Schiffe – umso weniger, je größer der Abstand ist.' },
+    attackStatus: { term: 'Angriffs-Status', text: (v: HelpValues) => `Weiß, Gelb oder Rot: wie oft ein Imperium in den letzten ${v.siegeWindow} Ticks eine Verteidigung verloren hat. Bei Gelb und Rot verliert es bei weiteren Angriffen weniger.` },
+    revenge: { term: 'Racherecht', text: (v: HelpValues) => `Nach einem Angriff darfst du den Angreifer ${v.revengeTicks} Ticks lang auch außerhalb des Größenkorridors angreifen und ausspionieren.` },
+    spyAttack: { term: 'Spionageangriff', text: () => 'Die Stärke deiner Spione bei einer Mission. Er entscheidet zusammen mit der Spionageabwehr des Ziels über den Erfolg.' },
+    spyDefense: { term: 'Spionageabwehr', text: () => 'Die Stärke der Spionageschiffe daheim gegen fremde Spione.' },
+    power: { term: 'Kraft', text: () => 'Angriffskraft bzw. Verteidigungskraft: die Summe der Schiffswerte mit allen Boni. Im Kampf gewinnt die höhere Kraft.' },
+    newbieProtection: { term: 'Anfängerschutz', text: (v: HelpValues) => `Die ersten ${v.newbieTicks} Ticks kann ein neues Imperium weder angegriffen noch ausspioniert werden und selbst nicht angreifen.` },
+    lateJoiner: { term: 'Späteinsteiger', text: () => 'Wer einer laufenden Online-Partie beitritt. Als Ausgleich gibt es mehr Quadranten, Kapital und einen längeren Anfängerschutz.' },
+    nexium: { term: 'Nexium', text: () => 'Seltener Rohstoff aus Raffinerien, gebraucht für hohe Forschungsstufen und Spezialschiffe.' },
+    queue: { term: 'Warteschlange', text: (v: HelpValues) => `Bis zu ${v.queueMax} eingereihte Aufträge je Bereich. Sie starten der Reihe nach, sobald Ressourcen und Platz reichen.` },
+    cooldown: { term: 'Wartezeit', text: (v: HelpValues) => `Dasselbe Ziel kannst du erst ${v.cooldown} Ticks nach deinem letzten Angriff wieder angreifen.` },
+    spyAction: { term: 'Spionageaktion', text: (v: HelpValues) => `Jede Spionagemission verbraucht eine. Du bekommst ${v.spyActions} je Tick; nicht genutzte verfallen.` },
+    reportLevel: { term: 'Berichtsstufe', text: () => 'Wie viel ein Aufklärungsbericht zeigt (Basis, erweitert, vollständig). Sie hängt von deinem Spionageangriff im Verhältnis zur Spionageabwehr des Ziels ab.' },
+    specialShip: { term: 'Spezialschiff', text: () => 'Ein Schiff je Rasse mit einer besonderen Fähigkeit, freigeschaltet durch die Forschung Sonderprojekte.' },
+    homeSector: { term: 'Heimatsektor', text: () => 'Wo deine Schiffe stehen, wenn sie nicht unterwegs sind. Nur Kampfschiffe im Heimatsektor verteidigen.' },
+    score: { term: 'Punkte', text: () => 'Wert deines Imperiums aus Quadranten, Einrichtungen, Schiffen und Forschung. Danach richtet sich die Rangliste.' },
+  },
   topics: {
+    firstSteps: {
+      title: 'Erste Schritte',
+      summary: () => ['Die wichtigsten Schritte für den Anfang, der Reihe nach. Jeder Schritt führt zum passenden Thema; im Spiel siehst du, was schon erledigt ist.'],
+      facts: () => [],
+      body: () => [],
+    },
     basics: {
       title: 'Grundlagen',
       summary: (v: HelpValues) => [
@@ -432,6 +494,12 @@ export const help = {
     faq: {
       title: 'Häufige Fragen',
       summary: () => ['Antworten auf Fragen, die Spieler oft stellen. Jede Antwort führt zum passenden Thema mit allen Details.'],
+      facts: () => [],
+      body: () => [],
+    },
+    glossary: {
+      title: 'Glossar',
+      summary: () => ['Fachbegriffe des Spiels kurz erklärt, alphabetisch. Jeder Begriff führt zum Thema mit allen Details.'],
       facts: () => [],
       body: () => [],
     },

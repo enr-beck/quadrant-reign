@@ -6,12 +6,12 @@
 import { addResources } from './resources';
 import { getDefensePower } from './combat';
 import { getSpyDefensePower } from './espionage';
-import { MISSIONS, RESEARCH, RESEARCH_IDS, SHIPS, STARTING_BUILDINGS, STARTING_QUADRANTS } from './constants';
+import { FIRST_STEPS, MISSIONS, RESEARCH, RESEARCH_IDS, SHIPS, STARTING_BUILDINGS, STARTING_QUADRANTS } from './constants';
 import { floorSafe } from './math';
 import type { EventEntry } from './events';
 import { sumShips } from './ships';
 import { updateEmpire } from './state';
-import type { Empire, EmpireId, GameState, MissionDef, MissionGoal, MissionId } from './types';
+import type { Empire, EmpireId, FirstStepId, GameState, MissionDef, MissionGoal, MissionId } from './types';
 
 export interface MissionProgress {
   current: number;
@@ -113,6 +113,15 @@ export function getMissionProgress(empire: Empire, goal: MissionGoal): MissionPr
       break;
   }
   return { current: Math.min(current, target), target, done: current >= target };
+}
+
+/**
+ * Checkliste „Erste Schritte“ (0.90.0): je Schritt, ob er erledigt ist. Ein Auftrag zählt als erledigt, wenn er gutgeschrieben
+ * ist oder sein Ziel gerade erfüllt ist (z. B. Schiffe gebaut, bevor der Auftrag erschienen ist).
+ */
+export function getFirstSteps(empire: Empire): { id: FirstStepId; done: boolean }[] {
+  const missionDone = (id: MissionId) => empire.missionsDone.includes(id) || getMissionProgress(empire, getMission(id).goal).done;
+  return FIRST_STEPS.map((step) => ({ id: step.id, done: step.missions.every(missionDone) }));
 }
 
 /**

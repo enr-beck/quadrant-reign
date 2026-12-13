@@ -1,4 +1,4 @@
-import type { MissionDef, MissionId, MissionRequirements } from '../types';
+import type { FirstStepDef, MissionDef, MissionId, MissionRequirements } from '../types';
 
 // ---------------------------------------------------------------------------
 // Aufträge – feste Kette; die ersten acht führen als Tutorial durch das Spiel
@@ -55,6 +55,19 @@ export const MISSIONS: readonly MissionDef[] = [
 ];
 /** Anzahl der Aufträge, die zum Tutorial gehören (die ersten in MISSIONS, bis zum ersten Angriff). */
 export const TUTORIAL_MISSION_COUNT = 11;
+/**
+ * Checkliste „Erste Schritte“ in der Hilfe (0.90.0), in der Reihenfolge des Tutorials. Jeder Schritt gilt als erledigt,
+ * sobald seine Tutorial-Aufträge erledigt sind; „empire“ (Imperium gegründet) hat keinen und ist mit Spielstand immer erledigt.
+ * „protection“: den Anfängerschutz nutzen, um eine Verteidigung aufzustellen (Auftrag defendEmpire).
+ */
+export const FIRST_STEPS: readonly FirstStepDef[] = [
+  { id: 'empire', missions: [] },
+  { id: 'economy', missions: ['buildSpaceports', 'buildMines'] },
+  { id: 'quadrants', missions: ['annexQuadrants'] },
+  { id: 'fleet', missions: ['buildFleet'] },
+  { id: 'research', missions: ['firstResearch'] },
+  { id: 'protection', missions: ['defendEmpire'] },
+];
 /**
  * Phase 55: Aufträge, für die man baut, kauft oder forscht, geben mindestens so viel zurück, wie sie der teuersten Rasse
  * auf dem billigsten Weg kosten, mal diesem Faktor (Titanium zu MARKET_BASE_PRICE). Geprüft im Unit-Test missionRewards.

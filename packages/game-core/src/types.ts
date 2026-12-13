@@ -511,6 +511,15 @@ export type MissionId =
   | 'reach500Quadrants'
   | 'repelAttack';
 
+/** Schritte der Checkliste „Erste Schritte“ in der Hilfe (0.90.0). */
+export type FirstStepId = 'empire' | 'economy' | 'quadrants' | 'fleet' | 'research' | 'protection';
+
+/** Ein Schritt ist erledigt, wenn alle seine Tutorial-Aufträge erledigt oder ihre Ziele gerade erfüllt sind. */
+export interface FirstStepDef {
+  id: FirstStepId;
+  missions: readonly MissionId[];
+}
+
 export type MissionGoal =
   /**
    * Fertige Einrichtungen eines Typs. Mit beyondStart zählen nur die über den Startbestand

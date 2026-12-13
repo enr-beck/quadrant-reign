@@ -1,6 +1,6 @@
 import { expect, test } from '../test';
 import { NEWBIE_PROTECTION_TICKS } from '@quadrant-reign/game-core';
-import { fleetArrivingSession, fleetSession, loadSession, lostAttackSession, researchTreeSession } from '../fixtures';
+import { fleetArrivingSession, fleetSession, loadSession, lostAttackSession, reconSession, researchTreeSession } from '../fixtures';
 import { group, nav, nextTick, openMenu, openTab, tab } from '../nav';
 import { startGame, stat } from './helpers';
 
@@ -170,6 +170,50 @@ test('Hilfe: Häufige Fragen mit Links zum passenden Thema (0.90.0)', async ({ p
   await expect(page.locator('#help-faq mark').first()).toHaveText('keine Spione mehr');
 });
 
+test('Hilfe: Erste Schritte nach Spielstand abgehakt (0.90.0)', async ({ page }) => {
+  // 30 Linienkreuzer daheim: Schritt „Docks und Kampfschiffe“ ist erfüllt, Wirtschaft noch nicht
+  await loadSession(page, reconSession().session);
+  await openTab(page, 'Hilfe');
+  const contents = page.getByRole('navigation', { name: 'Themen' });
+  await expect(contents.getByRole('link').first()).toHaveText('Erste Schritte');
+  await contents.getByRole('link', { name: 'Erste Schritte' }).click();
+  await expect(page).toHaveURL(/#help\/firstSteps$/);
+  const topic = page.locator('#help-firstSteps');
+  const steps = topic.getByRole('list', { name: 'Checkliste für den Einstieg' }).getByRole('listitem');
+  await expect(steps).toHaveCount(6);
+  await expect(topic.locator('.help-details')).toHaveCount(0);
+  await expect(steps.filter({ hasText: 'Imperium gründen' })).toContainText('erledigt');
+  await expect(steps.filter({ hasText: 'Docks und Kampfschiffe' })).toContainText('erledigt');
+  await expect(steps.filter({ hasText: 'Weltraumhäfen' })).not.toContainText('erledigt');
+  await expect(topic.locator('li.done')).toHaveCount(2);
+  // Im Spiel kein Link zum Startbildschirm, dafür zu den Aufträgen
+  await expect(topic.getByRole('link', { name: 'Zum Startbildschirm' })).toHaveCount(0);
+  await expect(topic.getByRole('link', { name: 'Aufträge in der Kommandozentrale' })).toHaveAttribute('href', '#overview');
+  await expect(topic.getByRole('link', { name: 'Spielanleitung mit Bildern' })).toHaveAttribute('href', '#gameplay');
+  await page.screenshot({ path: 'e2e-screenshots/08-hilfe-erste-schritte.png', fullPage: true });
+  await steps.filter({ hasText: 'Weltraumhäfen' }).getByRole('link', { name: 'Mehr dazu: Einrichtungen' }).click();
+  await expect(page).toHaveURL(/#help\/buildings$/);
+});
+
+test('Hilfe: Glossar alphabetisch, verlinkt und durchsuchbar (0.90.0)', async ({ page }) => {
+  await startGame(page);
+  await openTab(page, 'Hilfe');
+  await page.getByRole('navigation', { name: 'Themen' }).getByRole('link', { name: 'Glossar' }).click();
+  await expect(page).toHaveURL(/#help\/glossary$/);
+  const glossary = page.locator('#help-glossary');
+  const terms = await glossary.locator('.help-glossary dt').allTextContents();
+  expect(terms.length).toBe(20);
+  expect(terms).toEqual([...terms].sort((a, b) => a.localeCompare(b, 'de')));
+  expect(terms[0]).toBe('Anfängerschutz');
+  await expect(glossary.locator('.help-glossary dd a')).toHaveCount(20);
+  await page.screenshot({ path: 'e2e-screenshots/08-hilfe-glossar.png', fullPage: true });
+  await glossary.locator('.help-glossary > div').filter({ hasText: 'Racherecht' }).getByRole('link', { name: 'Mehr dazu: Schutzregeln' }).click();
+  await expect(page).toHaveURL(/#help\/protection$/);
+  // Die Suche findet auch Begriffe des Glossars
+  await page.getByLabel('Hilfe durchsuchen').fill('Berichtsstufe');
+  await expect(page.locator('#help-glossary mark').first()).toHaveText('Berichtsstufe');
+});
+
 test('Hilfe: Themen und Suche', async ({ page }) => {
   await startGame(page);
   await openTab(page, 'Hilfe');
@@ -188,6 +232,8 @@ test('Hilfe: Themen und Suche', async ({ page }) => {
   await expect(page).toHaveURL(/#help\/interface$/);
   await pager.getByRole('link', { name: /Häufige Fragen/ }).click();
   await expect(page).toHaveURL(/#help\/faq$/);
+  await pager.getByRole('link', { name: /Glossar/ }).click();
+  await expect(page).toHaveURL(/#help\/glossary$/);
   await pager.getByRole('link', { name: /Rassen/ }).click();
   await expect(page).toHaveURL(/#help\/races$/);
   await expect(topics).toHaveCount(1);

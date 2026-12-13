@@ -39,7 +39,7 @@ describe('Wörterbücher', () => {
     const enKeys = leaves(en).map(([k]) => k);
     expect(enKeys).toEqual(deKeys);
     // Ausnahme: Themen der Hilfe ohne Faktenkasten liefern eine leere Liste, die Häufigen Fragen haben keinen Detailtext
-    for (const [key, value] of [...leaves(de), ...leaves(en)]) if (!/^help\.topics\.(\w+\.facts|faq\.body)$/.test(key)) expect(value.trim(), key).not.toBe('');
+    for (const [key, value] of [...leaves(de), ...leaves(en)]) if (!/^help\.topics\.(\w+\.facts|(faq|firstSteps|glossary)\.body)$/.test(key)) expect(value.trim(), key).not.toBe('');
   });
 
   it('decken alle IDs aus dem Kern ab', () => {

@@ -55,6 +55,7 @@ import {
   MARKET_REFERENCE_TICKS,
   MIN_EMPIRE_QUADRANTS,
   MINE_TITANIUM_PER_TICK,
+  FIRST_STEPS,
   MISSIONS,
   QUEUE_MAX_ENTRIES,
   RACE_IDS,
@@ -93,7 +94,9 @@ import {
   SPY_MISSION_FACTORS,
   WINNER_BASE_LOSS_RATE,
   getDurationOverview,
+  getFirstSteps,
   type Empire,
+  type FirstStepId,
   type RaceId,
 } from '@quadrant-reign/game-core';
 import { Panel } from '../components/ui';
@@ -113,6 +116,42 @@ type GroupId = keyof Messages['help']['groups'];
 
 type FaqId = keyof Messages['help']['faqItems'];
 
+type GlossaryId = keyof Messages['help']['glossaryItems'];
+
+/** Erste Schritte (0.90.0): je Schritt das Thema mit allen Details (vollständig, sonst Typfehler); Reihenfolge aus FIRST_STEPS. */
+const FIRST_STEP_TOPICS: Readonly<Record<FirstStepId, TopicId>> = {
+  empire: 'races',
+  economy: 'buildings',
+  quadrants: 'quadrants',
+  fleet: 'ships',
+  research: 'research',
+  protection: 'protection',
+};
+
+/** Glossar (0.90.0): je Begriff das Thema mit allen Details; angezeigt alphabetisch in der gewählten Sprache. */
+const GLOSSARY_TOPICS: Readonly<Record<GlossaryId, TopicId>> = {
+  tick: 'basics',
+  quadrant: 'quadrants',
+  capacity: 'ships',
+  corridor: 'protection',
+  sizeProtection: 'protection',
+  attackStatus: 'protection',
+  revenge: 'protection',
+  spyAttack: 'espionage',
+  spyDefense: 'espionage',
+  power: 'combat',
+  newbieProtection: 'protection',
+  lateJoiner: 'online',
+  nexium: 'nexium',
+  queue: 'queues',
+  cooldown: 'protection',
+  spyAction: 'espionage',
+  reportLevel: 'espionage',
+  specialShip: 'specialShips',
+  homeSector: 'combat',
+  score: 'formulas',
+};
+
 /** Häufige Fragen (0.90.0) in Anzeigereihenfolge, je Frage das Thema mit allen Details (vollständig, sonst Typfehler). */
 const FAQ_TOPICS: Readonly<Record<FaqId, TopicId>> = {
   attacked: 'interface',
@@ -130,7 +169,7 @@ const FAQ_TOPICS: Readonly<Record<FaqId, TopicId>> = {
 
 /** Themen in Gruppen (0.90.0): links als Inhaltsverzeichnis, rechts nur das gewählte Thema. */
 const TOPIC_GROUPS: readonly { id: GroupId; topics: readonly TopicId[] }[] = [
-  { id: 'start', topics: ['basics', 'interface', 'faq', 'races', 'quests'] },
+  { id: 'start', topics: ['firstSteps', 'basics', 'interface', 'faq', 'glossary', 'races', 'quests'] },
   { id: 'build', topics: ['quadrants', 'buildings', 'research', 'queues', 'nexium'] },
   { id: 'military', topics: ['ships', 'specialShips', 'combat', 'espionage', 'protection'] },
   { id: 'more', topics: ['market', 'formulas', 'online'] },
@@ -140,9 +179,11 @@ const TOPIC_IDS: readonly TopicId[] = TOPIC_GROUPS.flatMap((g) => g.topics);
 
 /** Verwandte Themen je Thema („Siehe auch“, 0.90.0). */
 const RELATED: Record<TopicId, readonly TopicId[]> = {
+  firstSteps: ['basics', 'quests', 'interface'],
   basics: ['interface', 'races', 'quests'],
   interface: ['basics', 'online'],
   faq: ['basics', 'combat', 'espionage'],
+  glossary: ['basics', 'faq', 'protection'],
   races: ['ships', 'specialShips'],
   quests: ['basics', 'queues'],
   quadrants: ['buildings', 'queues', 'combat'],
@@ -393,7 +434,7 @@ function RaceGuide({ races, query, chosen, choose, label }: { races: RaceGuideEn
 /** Hilfe; ohne `game` (eigene Seite vor dem Spiel) entfallen die eigenen Werte. */
 export function Help({ game, sub }: { game?: GameApi; navigate: Navigate; sub?: string }) {
   const i18n = useI18n();
-  const { m, fmt } = i18n;
+  const { m, fmt, lang } = i18n;
   const t = m.help;
   const [query, setQuery] = useState('');
   // „Alle Details“ bleibt beim Themenwechsel offen bzw. zu; bei einer Suche immer offen
@@ -408,6 +449,19 @@ export function Help({ game, sub }: { game?: GameApi; navigate: Navigate; sub?: 
   const values = helpValues(i18n, game?.view.self);
   const races = raceGuide(i18n);
   const faq = (Object.entries(FAQ_TOPICS) as [FaqId, TopicId][]).map(([id, topic]) => ({ id, topic, question: t.faqItems[id].q, answer: t.faqItems[id].a(values) }));
+  // Mit Spielstand abgehakt (game-core), ohne Spiel nur die Liste
+  const done = game ? getFirstSteps(game.view.self) : FIRST_STEPS.map((step) => ({ id: step.id, done: false }));
+  const firstSteps = done.map(({ id, done }) => ({ id, done, topic: FIRST_STEP_TOPICS[id], title: t.firstStepItems[id].title, text: t.firstStepItems[id].text(values) }));
+  const glossary = (Object.entries(GLOSSARY_TOPICS) as [GlossaryId, TopicId][])
+    .map(([id, topic]) => ({ id, topic, term: t.glossaryItems[id].term, text: t.glossaryItems[id].text(values) }))
+    .sort((a, b) => a.term.localeCompare(b.term, lang));
+  // Auch Listen außerhalb von „Alle Details“ sind durchsuchbar
+  const extras: Partial<Record<TopicId, string[]>> = {
+    races: races.flatMap(raceTexts),
+    faq: faq.flatMap((f) => [f.question, f.answer]),
+    firstSteps: firstSteps.flatMap((s) => [s.title, s.text]),
+    glossary: glossary.flatMap((g) => [g.term, g.text]),
+  };
   const topics = TOPIC_IDS.map((id) => ({
     id,
     title: t.topics[id].title,
@@ -415,8 +469,7 @@ export function Help({ game, sub }: { game?: GameApi; navigate: Navigate; sub?: 
     // Leere Werte (eigene Dauern ohne Spielstand) entfallen
     facts: t.topics[id].facts(values).filter(([, value]) => value !== ''),
     body: t.topics[id].body(values),
-    // Rassen: auch Namen, Boni und Schiffe sind durchsuchbar
-    extra: id === 'races' ? races.flatMap(raceTexts) : id === 'faq' ? faq.flatMap((f) => [f.question, f.answer]) : [],
+    extra: extras[id] ?? [],
   }));
   const matches = q ? topics.filter((topic) => [topic.title, ...topic.summary, ...topic.facts.flat(), ...topic.body, ...topic.extra].some((s) => s.toLowerCase().includes(q))) : topics;
   // Ohne Suche nur das gewählte Thema, mit Suche alle Treffer untereinander
@@ -506,6 +559,56 @@ export function Help({ game, sub }: { game?: GameApi; navigate: Navigate; sub?: 
                         <dt>{highlight(f.question, q)}</dt>
                         <dd>
                           {highlight(f.answer, q)} <a {...link(f.topic)}>{t.faqMore(t.topics[f.topic].title)}</a>
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+                {topic.id === 'firstSteps' && (
+                  <>
+                    <ol className="help-steps" aria-label={t.firstStepsLabel}>
+                      {firstSteps.map((s, i) => (
+                        <li key={s.id} className={s.done ? 'done' : undefined}>
+                          <span className="help-step-mark" aria-hidden="true">
+                            {s.done ? '✓' : fmt(i + 1)}
+                          </span>
+                          <div>
+                            <strong>{highlight(s.title, q)}</strong>
+                            {s.done && <span className="help-step-done"> · {t.firstStepDone}</span>}
+                            <p>
+                              {highlight(s.text, q)} <a {...link(s.topic)}>{t.faqMore(t.topics[s.topic].title)}</a>
+                              {s.id === 'empire' && !game && (
+                                <>
+                                  {' · '}
+                                  <a href="#">{t.firstStepsStart}</a>
+                                </>
+                              )}
+                            </p>
+                          </div>
+                        </li>
+                      ))}
+                    </ol>
+                    <p className="help-steps-next">
+                      {t.firstStepsNext}{' '}
+                      {game && (
+                        <>
+                          <a href={routeHash('overview')}>{t.firstStepsCommand}</a>
+                          {' · '}
+                        </>
+                      )}
+                      <a {...link('quests')}>{t.topics.quests.title}</a>
+                      {' · '}
+                      <a href={GAMEPLAY_HASH}>{m.gameplay.helpLink}</a>
+                    </p>
+                  </>
+                )}
+                {topic.id === 'glossary' && (
+                  <dl className="help-faq help-glossary" aria-label={t.glossaryLabel}>
+                    {glossary.map((g) => (
+                      <div key={g.id}>
+                        <dt>{highlight(g.term, q)}</dt>
+                        <dd>
+                          {highlight(g.text, q)} <a {...link(g.topic)}>{t.faqMore(t.topics[g.topic].title)}</a>
                         </dd>
                       </div>
                     ))}

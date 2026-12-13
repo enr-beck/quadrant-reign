@@ -67,7 +67,67 @@ export const help: Messages['help'] = {
       a: (v: HelpValues) => `Whoever joins a running game gets compensation: quadrants up to ${v.lateShare} of the average, capital to build on and longer newbie protection. That way late joiners can still keep up.`,
     },
   },
+  firstStepsLabel: 'Checklist for getting started',
+  firstStepDone: 'done',
+  firstStepsNext: 'After that, the tutorial missions guide you on:',
+  firstStepsCommand: 'Missions in the command center',
+  firstStepsStart: 'To the start screen',
+  firstStepItems: {
+    empire: {
+      title: 'Found your empire',
+      text: (v: HelpValues) => `On the start screen you choose race, name and emblem. You start with ${v.startQuadrants} quadrants, ${v.startCredits} credits and ${v.startTitanium} titanium.`,
+    },
+    economy: {
+      title: 'Build spaceports and titanium mines',
+      text: (v: HelpValues) => `A spaceport yields ${v.spaceportCredits} credits per tick, a titanium mine ${v.mineTitanium} titanium. Every facility takes up a free quadrant.`,
+    },
+    quadrants: {
+      title: 'Annex quadrants',
+      text: (v: HelpValues) => `New quadrants give room for more facilities and ${v.capacityPerQuadrant} slots of ship capacity each. With the queues you plan several orders ahead.`,
+    },
+    fleet: {
+      title: 'Build docks and combat ships',
+      text: (v: HelpValues) => `Each dock adds ${v.dockCapacity} slots of ship capacity. Combat ships in your home sector defend your empire automatically.`,
+    },
+    research: {
+      title: 'Start your first research',
+      text: (v: HelpValues) => `A level on tier 1 costs ${v.tier1Cost} credits and takes ${v.tier1Ticks} ticks. Research improves your empire permanently.`,
+    },
+    protection: {
+      title: 'Use your newbie protection',
+      text: (v: HelpValues) => `For the first ${v.newbieTicks} ticks nobody can attack or spy on you. Set up a defense before then.`,
+    },
+  },
+  glossaryLabel: 'Game terms',
+  glossaryItems: {
+    tick: { term: 'Tick', text: () => 'One game step. In every tick your facilities produce resources, and orders, research and fleets move one step forward.' },
+    quadrant: { term: 'Quadrant', text: () => 'A piece of land of your empire, Q for short. Each quadrant holds at most one facility.' },
+    capacity: { term: 'Ship capacity', text: (v: HelpValues) => `How many ships you may have: ${v.capacityPerQuadrant} slots per quadrant and ${v.dockCapacity} per dock. Every ship takes up one slot, also while being built and on the way.` },
+    corridor: { term: 'Size corridor', text: () => 'The range of quadrants an empire must be in for you to attack or spy on it.' },
+    sizeProtection: { term: 'Size protection', text: () => 'When a larger empire attacks, the defender loses fewer quadrants and ships – the fewer, the bigger the gap.' },
+    attackStatus: { term: 'Attack status', text: (v: HelpValues) => `White, yellow or red: how often an empire lost a defense in the last ${v.siegeWindow} ticks. On yellow and red it loses less in further attacks.` },
+    revenge: { term: 'Right of revenge', text: (v: HelpValues) => `After an attack you may attack and spy on the attacker for ${v.revengeTicks} ticks, even outside your size corridor.` },
+    spyAttack: { term: 'Spy attack', text: () => 'The strength of your spies on a mission. Together with the target’s spy defense it decides whether the mission succeeds.' },
+    spyDefense: { term: 'Spy defense', text: () => 'The strength of the spy ships at home against foreign spies.' },
+    power: { term: 'Power', text: () => 'Attack power or defense power: the sum of the ship values with all bonuses. In battle the higher power wins.' },
+    newbieProtection: { term: 'Newbie protection', text: (v: HelpValues) => `For the first ${v.newbieTicks} ticks a new empire can neither be attacked nor spied on, and cannot attack itself.` },
+    lateJoiner: { term: 'Late joiner', text: () => 'Someone who joins a running online game. As compensation they get more quadrants, capital and a longer newbie protection.' },
+    nexium: { term: 'Nexium', text: () => 'Rare resource from refineries, needed for high research levels and special ships.' },
+    queue: { term: 'Queue', text: (v: HelpValues) => `Up to ${v.queueMax} queued orders per area. They start in order as soon as resources and space suffice.` },
+    cooldown: { term: 'Cooldown', text: (v: HelpValues) => `You can attack the same target again only ${v.cooldown} ticks after your last attack.` },
+    spyAction: { term: 'Spy action', text: (v: HelpValues) => `Every spy mission uses one. You get ${v.spyActions} per tick; unused ones expire.` },
+    reportLevel: { term: 'Report level', text: () => 'How much a recon report shows (basic, extended, full). It depends on your spy attack relative to the target’s spy defense.' },
+    specialShip: { term: 'Special ship', text: () => 'One ship per race with a special ability, unlocked by the research Special Projects.' },
+    homeSector: { term: 'Home sector', text: () => 'Where your ships are when they are not on the way. Only combat ships in the home sector defend.' },
+    score: { term: 'Score', text: () => 'Value of your empire from quadrants, facilities, ships and research. The ranking is based on it.' },
+  },
   topics: {
+    firstSteps: {
+      title: 'First steps',
+      summary: () => ['The most important steps for the start, in order. Each step leads to the matching topic; in a game you see what is already done.'],
+      facts: () => [],
+      body: () => [],
+    },
     basics: {
       title: 'Basics',
       summary: (v: HelpValues) => [
@@ -405,6 +465,12 @@ export const help: Messages['help'] = {
     faq: {
       title: 'FAQ',
       summary: () => ['Answers to questions players often ask. Each answer leads to the matching topic with all details.'],
+      facts: () => [],
+      body: () => [],
+    },
+    glossary: {
+      title: 'Glossary',
+      summary: () => ['Game terms explained briefly, in alphabetical order. Each term leads to the topic with all details.'],
       facts: () => [],
       body: () => [],
     },
