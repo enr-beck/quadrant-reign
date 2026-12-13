@@ -28,6 +28,7 @@ Nach dem Season-Ende (Phase 90) zeigt nur die eingefrorene Rangliste den Endstan
 
 ## Statuslog
 - 2026-12-12: Phase angelegt und umgesetzt. Typecheck grün; Unit-Tests 1449/1449; Build grün; Playwright chromium (online.spec „Hall of Fame|Season-Übersicht“ 3/3) und mobile (start-nav „Hall of Fame|Startbildschirm“ 4/4) grün. `iphone` läuft nur auf GitHub.
+- 2026-12-13: Nach dem Deploy von v0.89.0 von Enrico geprüft: Die Startseite zeigt die Endrangliste der bisher einzigen beendeten Season, wie vorgesehen.
 
 ## Offene Punkte
-- Nach dem Deployment (Minor-Tag): Startseite des Live-Servers öffnen; bis zum ersten Season-Ende steht dort nur „Noch keine beendete Season“ in der Rangliste.
+- keine

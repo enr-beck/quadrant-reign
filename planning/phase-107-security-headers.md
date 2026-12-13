@@ -29,7 +29,7 @@ Wichtig für den Scope: **Caddy liefert den Web-Client nicht aus.** Er steht nur
 - [x] Prüfung am gebauten Client (siehe Statuslog)
 
 ## Prüfung nach dem Einspielen (für Enrico)
-1. Als root auf dem Server `setup-server.sh` erneut ausführen (Aufruf wie in der README), danach `curl -sI https://5-222-85-223.sslip.io/health`: `strict-transport-security`, `content-security-policy`, `x-content-type-options` vorhanden, kein `server: Caddy`.
+1. Caddyfile einspielen (README: `setup-server.sh` erneut als root oder nur das Caddyfile ersetzen; erledigt 2026-12-13), danach `curl -sI https://5-222-85-223.sslip.io/health`: `strict-transport-security`, `content-security-policy`, `x-content-type-options` vorhanden, kein `server: Caddy`.
 2. Nach dem nächsten Versions-Tag (Pages): Quelltext von `index.html` zeigt den CSP-Meta-Tag mit `connect-src 'self' wss://5-222-85-223.sslip.io`.
 3. Im Browser (Desktop und Handy) anmelden, Imperium spielen, Chat, Spielanleitung mit Bildern, Bericht teilen, Spielstand herunterladen; in den Entwicklertools (Konsole) keine Meldung „Refused to … Content Security Policy“.
 4. App-Installation (PWA) und Update-Hinweis funktionieren weiter.
