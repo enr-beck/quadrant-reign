@@ -207,14 +207,14 @@ export const accountHandlers: HandlerTable<'AUTH' | 'LOGOUT' | 'CHANGE_PASSWORD'
       if (!conn.account || !data) return sendAccountResult(ctx, socket, msg.requestId, 'exportData', { ok: false, code: 'NOT_AUTHENTICATED' });
       const empireId = room.accountEmpire(conn.account.id);
       const game =
-        empireId === null ? { empire: null, chat: [], chatRooms: [], chatBlocked: [], chatReports: [], adminLog: [] } : room.exportEmpire(empireId);
+        empireId === null ? { empire: null, chat: [], chatRooms: [], chatBlocked: [], chatReports: [], chatReactions: [], adminLog: [] } : room.exportEmpire(empireId);
       ctx.send(socket, {
         type: 'ACCOUNT_RESULT',
         requestId: msg.requestId,
         request: 'exportData',
         result: { ok: true },
         export: {
-          format: 4,
+          format: 5,
           exportedAt: ctx.now(),
           ...data,
           ...game,

@@ -168,6 +168,7 @@ describe('zusammengesetzte Texte', () => {
       INVALID_TARGET: true,
       INVALID_REPORT: true,
       REPORT_RATE_LIMITED: true,
+      REACTION_LIMIT: true,
     };
     for (const code of Object.keys(codes)) {
       expect(codeText(DE, code)).not.toBe(code);

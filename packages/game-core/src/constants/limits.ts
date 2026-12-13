@@ -20,6 +20,13 @@ export const ALLIANCE_TAG_MIN_LENGTH = 2;
 export const ALLIANCE_TAG_MAX_LENGTH = 5;
 
 /**
+ * Reaktionen im Chat (Phase 118): fester Satz in Anzeigereihenfolge (nur Kennungen, das Emoji kennt das Web) und
+ * höchstens so viele verschiedene Reaktionen eines Imperiums auf eine Nachricht.
+ */
+export const CHAT_REACTIONS = ['like', 'love', 'laugh', 'wow', 'sad', 'fire'] as const;
+export const CHAT_REACTIONS_PER_MESSAGE = 3;
+
+/**
  * Anzahl der KI-Gegner im Einzelspiel. Gemessen (0.61.2): mit 15 KI ≈ 3 ms je Tick (KI-Züge + advanceTick)
  * und ≈ 1 MB Spielstand nach 600 Ticks – passt in den Browserspeicher.
  */

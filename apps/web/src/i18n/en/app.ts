@@ -43,6 +43,7 @@ export const online: Messages['online'] = {
   INVALID_TARGET: 'This player does not exist or does not accept direct messages',
   INVALID_REPORT: 'Please give a reason (at most 300 characters)',
   REPORT_RATE_LIMITED: 'You sent a lot of reports just now – please try again later',
+  REACTION_LIMIT: 'No more different reactions on this message – remove one first',
   ACCOUNT_DELETED: 'The account was deleted. If it had an empire, the AI now plays it.',
   SEASON_ENDED: 'This season has ended. The world stays frozen until the next season.',
 };

@@ -18,6 +18,7 @@ describe('Verteiltabelle der Client-Nachrichten', () => {
       CHAT_SEND: 'joined',
       CHAT_ROOM: 'joined',
       CHAT_OLDER: 'joined',
+      CHAT_REACT: 'joined',
       CHAT_BLOCK: 'joined',
       CHAT_REPORT: 'joined',
       REPORTS_QUERY: 'joined',

@@ -2,6 +2,7 @@
  * Emojis im Chat: Textsmileys wie :( werden bei der Anzeige zum Emoji, die Nachricht selbst bleibt unverändert
  * (Server, Verlauf und Meldungen behalten den getippten Text). Dazu die Auswahl hinter dem Emoji-Knopf.
  */
+import type { ChatReactionId } from '@quadrant-reign/game-core';
 
 /** Textsmileys und ihr Emoji; ein Smiley gilt nur als eigenes Wort (z. B. nicht in „http://“). */
 export const EMOTICONS: readonly { emoji: string; codes: readonly string[] }[] = [
@@ -24,6 +25,16 @@ export const EMOTICONS: readonly { emoji: string; codes: readonly string[] }[] =
   { emoji: '❤️', codes: ['<3'] },
   { emoji: '💔', codes: ['</3'] },
 ];
+
+/** Emoji der Chat-Reaktionen (Phase 118); Protokoll und Server kennen nur die Kennungen. */
+export const REACTION_EMOJI: Readonly<Record<ChatReactionId, string>> = {
+  like: '👍',
+  love: '❤️',
+  laugh: '😂',
+  wow: '😮',
+  sad: '😢',
+  fire: '🔥',
+};
 
 /** Auswahl hinter dem Emoji-Knopf: die Smileys von oben und ein paar passende zum Spiel */
 export const EMOJI_PICKER: readonly string[] = [

@@ -6,7 +6,15 @@
  *   dm:<imperiumA>:<imperiumB>   Direktnachrichten, Imperium-IDs sortiert
  *   alliance:<id>                Allianz-Kanal (Phase 91), sichtbar für die Mitglieder laut Spielstand
  */
+import { CHAT_REACTIONS } from './constants/limits';
 import type { AllianceId, EmpireId } from './types';
+
+/** Kennung einer Reaktion aus dem festen Satz (Phase 118). */
+export type ChatReactionId = (typeof CHAT_REACTIONS)[number];
+
+export function isChatReaction(value: unknown): value is ChatReactionId {
+  return typeof value === 'string' && (CHAT_REACTIONS as readonly string[]).includes(value);
+}
 
 export const CHAT_GENERAL = 'general';
 

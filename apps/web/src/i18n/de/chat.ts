@@ -64,6 +64,12 @@ export const chat = {
   helpEmoji: 'Textsmileys wie :) :( ;) :D :P <3 erscheinen im Chat als Emoji. Weitere Emojis gibt es hinter dem 🙂-Knopf neben dem Eingabefeld.',
   emojiButton: 'Emoji einfügen',
   emojiPicker: 'Emojis',
+  helpReactions: 'Reaktionen: Der 😊-Knopf an einer Nachricht (am Computer beim Darüberfahren) bietet 👍 ❤️ 😂 😮 😢 🔥. Ein Tippen auf eine Reaktion unter der Nachricht schaltet deine eigene ein oder aus; wer reagiert hat, zeigt der Tooltip bzw. langes Drücken.',
+  react: 'Reagieren',
+  reactionPicker: 'Reaktion wählen',
+  reactionNames: { like: 'Daumen hoch', love: 'Herz', laugh: 'Lachen', wow: 'Staunen', sad: 'Traurig', fire: 'Feuer' },
+  reactionChip: (name: string, n: N, who: string) => `${name}: ${n} – ${who}`,
+  reactionWho: (glyph: string, who: string) => `${glyph} ${who}`,
   done: {
     create: (room: string) => `Raum #${room} angelegt.`,
     join: (room: string) => `Raum #${room} beigetreten.`,

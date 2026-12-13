@@ -260,6 +260,8 @@ export function readConfig(env: Record<string, string | undefined>): ServerConfi
       accountsPerIpPerHour: intFrom(env.ACCOUNTS_PER_IP_PER_HOUR, d.accountsPerIpPerHour, 1, 10_000, 'ACCOUNTS_PER_IP_PER_HOUR'),
       chatMessagesPerMinute: intFrom(env.CHAT_MESSAGES_PER_MINUTE, d.chatMessagesPerMinute, 1, 6_000, 'CHAT_MESSAGES_PER_MINUTE'),
       chatBurst: intFrom(env.CHAT_BURST, d.chatBurst, 1, 1_000, 'CHAT_BURST'),
+      chatReactionsPerMinute: intFrom(env.CHAT_REACTIONS_PER_MINUTE, d.chatReactionsPerMinute, 1, 6_000, 'CHAT_REACTIONS_PER_MINUTE'),
+      chatReactionBurst: intFrom(env.CHAT_REACTION_BURST, d.chatReactionBurst, 1, 1_000, 'CHAT_REACTION_BURST'),
       feedbackPerIpPerHour: intFrom(env.FEEDBACK_PER_IP_PER_HOUR, d.feedbackPerIpPerHour, 1, 1_000, 'FEEDBACK_PER_IP_PER_HOUR'),
       feedbackPerHour: intFrom(env.FEEDBACK_PER_HOUR, d.feedbackPerHour, 1, 100_000, 'FEEDBACK_PER_HOUR'),
       joinTimeoutMs: intFrom(env.JOIN_TIMEOUT_SECONDS, d.joinTimeoutMs / 1000, 1, 3600, 'JOIN_TIMEOUT_SECONDS') * 1000,

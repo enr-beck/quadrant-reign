@@ -262,3 +262,77 @@ test('Online: ältere Chatnachrichten nachladen (Phase 108)', async ({ browser }
   await expect(beta.getByRole('button', { name: 'Ältere Nachrichten laden' })).toHaveCount(0);
   await beta.screenshot({ path: 'e2e-screenshots/49b-chat-aeltere.png', fullPage: true });
 });
+
+test('Online: Reaktionen auf Chatnachrichten (Phase 118)', async ({ browser }) => {
+  const alpha = await joinOnline(browser, 'Leuchtfeuer', 'Terraner');
+  const beta = await joinOnline(browser, 'Kometenjäger', 'Drakoniden');
+  for (const page of [alpha, beta]) await openTab(page, 'Chat');
+  const input = (page: Page) => page.getByLabel('Nachricht', { exact: true });
+  const log = (page: Page) => page.getByRole('log', { name: 'Chatnachrichten' });
+  const room = `reakt${Date.now() % 100_000}`;
+  await input(alpha).fill(`/create ${room}`);
+  await input(alpha).press('Enter');
+  await expect(alpha.getByRole('tab', { name: `#${room}` })).toHaveAttribute('aria-selected', 'true');
+  await input(beta).fill(`/join ${room}`);
+  await input(beta).press('Enter');
+  await expect(beta.getByRole('tab', { name: `#${room}` })).toHaveAttribute('aria-selected', 'true');
+  await input(alpha).fill('Wer greift mit an?');
+  await input(alpha).press('Enter');
+
+  // Beta reagiert über die Auswahl an der Nachricht
+  const betaMsg = log(beta).getByRole('listitem').filter({ hasText: 'Wer greift mit an?' });
+  await betaMsg.hover();
+  await betaMsg.getByRole('button', { name: 'Reagieren' }).click();
+  const picker = betaMsg.getByRole('group', { name: 'Reaktion wählen' });
+  await expect(picker.getByRole('button')).toHaveCount(6);
+  await picker.getByRole('button', { name: 'Daumen hoch' }).click();
+  await expect(picker).toHaveCount(0);
+  const betaLike = betaMsg.getByRole('button', { name: /^Daumen hoch: 1/ });
+  await expect(betaLike).toHaveAttribute('aria-pressed', 'true');
+  await expect(betaLike).toHaveAccessibleName('Daumen hoch: 1 – du');
+
+  // Alpha sieht den Chip mit Anzahl und Tooltip und schaltet die eigene Reaktion per Tippen ein und aus
+  const alphaMsg = log(alpha).getByRole('listitem').filter({ hasText: 'Wer greift mit an?' });
+  const alphaLike = alphaMsg.locator('.chat-reaction');
+  await expect(alphaLike).toHaveText('👍 1');
+  await expect(alphaLike).toHaveAttribute('aria-pressed', 'false');
+  await expect(alphaLike).toHaveAttribute('title', 'Kometenjäger');
+  await alphaLike.click();
+  await expect(alphaLike).toHaveText('👍 2');
+  await expect(alphaLike).toHaveAttribute('aria-pressed', 'true');
+  await expect(betaMsg.locator('.chat-reaction')).toHaveAccessibleName('Daumen hoch: 2 – du, Leuchtfeuer');
+  await alphaLike.click();
+  await expect(alphaLike).toHaveText('👍 1');
+  await expect(alphaLike).toHaveAttribute('aria-pressed', 'false');
+
+  // Langes Drücken zeigt die Reagierenden als Zeile und schaltet nichts um
+  const box = (await alphaLike.boundingBox())!;
+  await alpha.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await alpha.mouse.down();
+  await alpha.waitForTimeout(700);
+  await alpha.mouse.up();
+  await expect(alphaMsg.locator('.chat-reactors')).toHaveText('👍 Kometenjäger');
+  await expect(alphaLike).toHaveAttribute('aria-pressed', 'false');
+
+  // Höchstens drei verschiedene Reaktionen je Nachricht und Konto
+  for (const name of ['Herz', 'Feuer']) {
+    await betaMsg.hover();
+    await betaMsg.getByRole('button', { name: 'Reagieren' }).click();
+    await picker.getByRole('button', { name }).click();
+    await expect(betaMsg.getByRole('button', { name: new RegExp(`^${name}: 1`) })).toBeVisible();
+  }
+  await betaMsg.hover();
+  await betaMsg.getByRole('button', { name: 'Reagieren' }).click();
+  await expect(picker.getByRole('button', { name: 'Lachen' })).toBeDisabled();
+  await expect(picker.getByRole('button', { name: 'Herz' })).toBeEnabled();
+  await expect(alphaMsg.locator('.chat-reaction')).toHaveText(['👍 1', '❤️ 1', '🔥 1']);
+  await beta.screenshot({ path: 'e2e-screenshots/49c-chat-reaktionen.png', fullPage: true });
+  await alpha.screenshot({ path: 'e2e-screenshots/49d-chat-reaktionen-andere.png', fullPage: true });
+
+  // Nach dem Neuladen kommen die Reaktionen mit dem Verlauf
+  await alpha.reload();
+  await expect(alpha.getByText('● online')).toBeVisible();
+  await openTab(alpha, 'Chat');
+  await alpha.getByRole('tab', { name: `#${room}` }).click();
+  await expect(log(alpha).getByRole('listitem').filter({ hasText: 'Wer greift mit an?' }).locator('.chat-reaction')).toHaveText(['👍 1', '❤️ 1', '🔥 1']);
+});

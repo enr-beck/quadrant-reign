@@ -38,6 +38,23 @@ forEachWidth((width) => {
     await input.fill('Nachricht im Raum');
     await page.getByRole('button', { name: 'Senden' }).tap();
     await expect(page.getByRole('log', { name: 'Chatnachrichten' })).toContainText('Nachricht im Raum');
+
+    // Reaktionen (Phase 118): Knopf, Auswahl und Chips mit Tippfläche ≥ 40 px, kein seitliches Scrollen
+    const msg = page.getByRole('log', { name: 'Chatnachrichten' }).getByRole('listitem').filter({ hasText: 'Nachricht im Raum' });
+    await msg.getByRole('button', { name: 'Reagieren' }).tap();
+    const picker = msg.getByRole('group', { name: 'Reaktion wählen' });
+    await expect(picker.getByRole('button')).toHaveCount(6);
+    await expectMobileLayout(page, width, 'Chat mit Reaktionsauswahl');
+    await picker.getByRole('button', { name: 'Feuer' }).tap();
+    await msg.getByRole('button', { name: 'Reagieren' }).tap();
+    await picker.getByRole('button', { name: 'Daumen hoch' }).tap();
+    await expect(msg.locator('.chat-reaction')).toHaveText(['👍 1', '🔥 1']);
+    await expect(msg.locator('.chat-reaction').first()).toHaveAttribute('aria-pressed', 'true');
+    await expectMobileLayout(page, width, 'Chat mit Reaktionen');
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-34b-chat-reaktionen.png` });
+    await msg.locator('.chat-reaction').last().tap();
+    await expect(msg.locator('.chat-reaction')).toHaveText(['👍 1']);
+
     await input.fill('/help');
     await page.getByRole('button', { name: 'Senden' }).tap();
     await expect(page.getByRole('heading', { name: 'Chat-Befehle' })).toBeVisible();

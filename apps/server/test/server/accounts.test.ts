@@ -196,7 +196,7 @@ describe('Kontoverwaltung', () => {
     const msg = await result;
     expect(msg).toMatchObject({ requestId: 9, request: 'exportData', result: { ok: true } });
     const data = msg.export!;
-    expect(data.format).toBe(4);
+    expect(data.format).toBe(5);
     expect(data.reports).toHaveLength(1);
     expect(data.reports[0]).toMatchObject({ empireId: w.playerId, type: 'SPY_REPORT' });
     expect(data).toMatchObject({ chatRooms: [], chatBlocked: [], chatReports: [] });

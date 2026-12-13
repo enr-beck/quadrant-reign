@@ -2,14 +2,14 @@
  * Nachrichtenprotokoll zwischen Client und Server (JSON über WebSocket).
  * Reine Typen und Strukturprüfung – keine Netzwerkbibliothek.
  */
-import { MAX_REPORT_REASON_LENGTH, parseChannel } from './chat';
+import { isChatReaction, MAX_REPORT_REASON_LENGTH, parseChannel, type ChatReactionId } from './chat';
 import { MAX_EMPIRE_NAME_LENGTH } from './constants';
 import { parseEmblem } from './emblem';
 import { isArchivedReportType, isHostileKind, type ArchivedReportType } from './hostility';
 import type { AdminAction, AdminEmpireChanges, AdminLogEntry, AdminView, Emblem, Empire, EmpireId, GameEvent, HostileFilter, HostileLogEntry, PlayerAction, PlayerView, QueuedOrder, RaceId, ShipCounts, ValidationResult } from './types';
 
 /** Wird bei inkompatiblen Änderungen am Protokoll oder an der PlayerView erhöht. */
-export const PROTOCOL_VERSION = 45;
+export const PROTOCOL_VERSION = 46;
 
 /** Höchstens so viele Einträge liefert eine Abfrage des Protokolls der Angriffe und Spionage (auch der Standard). */
 export const HOSTILE_QUERY_MAX_LIMIT = 100;
@@ -37,6 +37,15 @@ export interface ChatMessage {
   text: string;
   /** Serverzeit in ms seit Epoche */
   sentAt: number;
+  /** Reaktionen (Phase 118): nur Emojis mit mindestens einer Reaktion, in der Reihenfolge von CHAT_REACTIONS; fehlt = keine */
+  reactions?: ChatReaction[];
+}
+
+/** Reaktionen mit einem Emoji auf eine Nachricht; ohne Imperien, die der Empfänger blockiert hat. */
+export interface ChatReaction {
+  emoji: ChatReactionId;
+  /** Reagierende in der Reihenfolge ihrer Reaktion; Namen aus dem Spielstand */
+  by: { empireId: EmpireId; name: string }[];
 }
 
 /** Ein Raum, in dem der Spieler Mitglied ist. */
@@ -381,8 +390,11 @@ export type AccountRequestKind = 'changePassword' | 'exportData' | 'deleteAccoun
  * ohne Geheimnisse (keine Passwort- und Sitzungs-Hashes).
  */
 export interface AccountExport {
-  /** 2: mit Feedback (Phase 28); 3: Chat mit Kanälen, Räume, Blockierliste und Meldungen (Phase 36); 4: mit Berichtsarchiv (Phase 66) */
-  format: 4;
+  /**
+   * 2: mit Feedback (Phase 28); 3: Chat mit Kanälen, Räume, Blockierliste und Meldungen (Phase 36); 4: mit Berichtsarchiv (Phase 66);
+   * 5: mit eigenen Chat-Reaktionen (Phase 118)
+   */
+  format: 5;
   /** Serverzeit in ms seit Epoche */
   exportedAt: number;
   account: { username: string; createdAt: number };
@@ -398,6 +410,8 @@ export interface AccountExport {
   chatBlocked: ChatBlockedEmpire[];
   /** Meldungen, die das Imperium geschickt hat */
   chatReports: { at: number; reportedName: string; reason: string }[];
+  /** eigene Reaktionen auf Chatnachrichten (Phase 118), älteste zuerst */
+  chatReactions: { at: number; messageId: number; emoji: ChatReactionId }[];
   /** Einträge im Änderungsprotokoll der Spielleitung, die das Imperium betreffen oder von ihm stammen */
   adminLog: AdminLogEntry[];
   /** alle archivierten Kampf- und Spionageberichte des Imperiums, älteste zuerst (Phase 66) */
@@ -434,6 +448,8 @@ export type ClientMessage =
   | { type: 'CHAT_ROOM'; requestId: number; op: ChatRoomOp; room: string }
   /** Ältere Nachrichten eines sichtbaren Kanals mit kleinerer ID als `beforeId` (Phase 108). Antwort CHAT_OLDER_PAGE. */
   | { type: 'CHAT_OLDER'; requestId: number; channel: string; beforeId: number }
+  /** Reaktion auf eine sichtbare Nachricht setzen (on) oder entfernen (Phase 118). Ohne Antwort; Fehler als ERROR. */
+  | { type: 'CHAT_REACT'; messageId: number; emoji: ChatReactionId; on: boolean }
   /** Imperium blockieren oder freigeben. Antwort CHAT_RESULT und CHAT_STATE. */
   | { type: 'CHAT_BLOCK'; requestId: number; empireId: EmpireId; block: boolean }
   /** Imperium an die Spielleitung melden. Antwort CHAT_RESULT. */
@@ -559,6 +575,8 @@ export type ProtocolErrorCode =
   | 'INVALID_REPORT'
   /** zu viele Meldungen in der letzten Stunde */
   | 'REPORT_RATE_LIMITED'
+  /** schon CHAT_REACTIONS_PER_MESSAGE verschiedene Reaktionen auf diese Nachricht (Phase 118) */
+  | 'REACTION_LIMIT'
   /** die Season ist beendet: keine neuen Imperien mehr (Phase 90) */
   | 'SEASON_ENDED';
 
@@ -602,6 +620,8 @@ export type ServerMessage =
    */
   | { type: 'CHAT_HISTORY'; messages: ChatMessage[]; channel?: string }
   | { type: 'CHAT_MESSAGE'; message: ChatMessage }
+  /** Reaktionen einer Nachricht haben sich geändert (Phase 118); an jeden, der die Nachricht sieht, ohne seine Blockierten */
+  | { type: 'CHAT_REACTIONS'; messageId: number; channel: string; reactions: ChatReaction[] }
   /**
    * Antwort auf CHAT_OLDER: höchstens CHAT_OLDER_PAGE_SIZE Nachrichten, älteste zuerst, ohne Blockierte. `nextBeforeId` ist
    * der Wert für die nächste Anfrage (kleinste gelesene ID) oder null, wenn der Verlauf hier beginnt.
@@ -947,6 +967,10 @@ export function parseClientMessage(value: unknown): ClientMessage | null {
       return isFiniteNumber(value.requestId) && isString(value.channel) && parseChannel(value.channel) && isPositiveInt(value.beforeId)
         ? { type: 'CHAT_OLDER', requestId: value.requestId, channel: value.channel, beforeId: value.beforeId }
         : null;
+    case 'CHAT_REACT':
+      return isPositiveInt(value.messageId) && isChatReaction(value.emoji) && typeof value.on === 'boolean'
+        ? { type: 'CHAT_REACT', messageId: value.messageId, emoji: value.emoji, on: value.on }
+        : null;
     case 'CHAT_BLOCK':
       return isFiniteNumber(value.requestId) && isString(value.empireId) && typeof value.block === 'boolean'
         ? { type: 'CHAT_BLOCK', requestId: value.requestId, empireId: value.empireId, block: value.block }
@@ -1054,6 +1078,7 @@ const SERVER_MESSAGE_TYPES: Record<ServerMessage['type'], true> = {
   ERROR: true,
   CHAT_HISTORY: true,
   CHAT_MESSAGE: true,
+  CHAT_REACTIONS: true,
   CHAT_OLDER_PAGE: true,
   CHAT_STATE: true,
   CHAT_RESULT: true,

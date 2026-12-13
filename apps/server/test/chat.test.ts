@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { allianceChannel, CHAT_GENERAL, dmChannel, roomChannel, type EmpireId } from '@quadrant-reign/game-core';
+import { allianceChannel, CHAT_GENERAL, CHAT_REACTIONS_PER_MESSAGE, dmChannel, roomChannel, type EmpireId } from '@quadrant-reign/game-core';
 import { ChatStore } from '../src/chat';
 import { ChatService, REPORT_CONTEXT_MESSAGES, type ChatEmpire, type ChatLimits } from '../src/chatService';
 import { checkSnapshot, GameRoom, type RoomOptions } from '../src/room';
@@ -419,5 +419,102 @@ describe('Chat im Raum', () => {
     expect(loaded.state.tick).toBe(room.state.tick);
     expect(store.count()).toBe(0);
     expect(loaded.snapshot()).not.toHaveProperty('chat');
+  });
+});
+
+describe('Reaktionen (Phase 118)', () => {
+  const send = (chat: ChatService, from: EmpireId, channel: string, text: string, at: number) => {
+    const sent = chat.send(from, channel, text, at);
+    if (!sent.ok) throw new Error(`Senden: ${sent.code}`);
+    return sent.message;
+  };
+
+  it('setzen und entfernen, Reihenfolge des Satzes, Namen aus dem Spielstand, Grenze je Nachricht und Konto', () => {
+    const { chat, empires } = service();
+    const msg = send(chat, A, CHAT_GENERAL, 'Angriff um 20 Uhr', 1);
+    expect(chat.react(B, msg.id, 'fire', true, 2)).toMatchObject({ ok: true, changed: true });
+    expect(chat.react(C, msg.id, 'like', true, 3)).toMatchObject({ ok: true, changed: true });
+    expect(chat.react(B, msg.id, 'like', true, 4)).toMatchObject({ ok: true, changed: true });
+    // doppelt setzen ändert nichts
+    expect(chat.react(B, msg.id, 'like', true, 5)).toMatchObject({ ok: true, changed: false });
+    expect(chat.reactionsOf(A, msg.id)).toEqual([
+      { emoji: 'like', by: [{ empireId: C, name: 'Gamma' }, { empireId: B, name: 'Beta' }] },
+      { emoji: 'fire', by: [{ empireId: B, name: 'Beta' }] },
+    ]);
+    // Umbenennung erscheint sofort
+    empires.set(B, { name: 'Beta Prime', isAI: false });
+    expect(chat.reactionsOf(A, msg.id)[1]!.by[0]!.name).toBe('Beta Prime');
+
+    expect(chat.react(B, msg.id, 'wow', true, 6)).toMatchObject({ ok: true, changed: true });
+    expect(CHAT_REACTIONS_PER_MESSAGE).toBe(3);
+    expect(chat.react(B, msg.id, 'sad', true, 7)).toEqual({ ok: false, code: 'REACTION_LIMIT' });
+    expect(chat.react(B, msg.id, 'fire', false, 8)).toMatchObject({ ok: true, changed: true });
+    expect(chat.react(B, msg.id, 'fire', false, 9)).toMatchObject({ ok: true, changed: false });
+    expect(chat.react(B, msg.id, 'sad', true, 10)).toMatchObject({ ok: true, changed: true });
+    expect(chat.reactionsOf(C, msg.id).map((r) => r.emoji)).toEqual(['like', 'wow', 'sad']);
+
+    // Verlauf und Nachladen liefern die Reaktionen mit; Nachrichten ohne Reaktionen bleiben ohne Feld
+    const plain = send(chat, B, CHAT_GENERAL, 'ok', 11);
+    const history = chat.channelHistory(C, CHAT_GENERAL);
+    expect(history.find((m) => m.id === msg.id)?.reactions?.map((r) => r.emoji)).toEqual(['like', 'wow', 'sad']);
+    expect(history.find((m) => m.id === plain.id)).not.toHaveProperty('reactions');
+    expect(chat.older(C, CHAT_GENERAL, plain.id).messages[0]!.reactions).toHaveLength(3);
+  });
+
+  it('nur auf sichtbare Nachrichten: Direktgespräche, Räume und Allianz-Kanal', () => {
+    const { chat, empires } = service();
+    const dm = send(chat, A, dmChannel(A, B), 'psst', 1);
+    expect(chat.react(B, dm.id, 'love', true, 2)).toMatchObject({ ok: true });
+    expect(chat.react(C, dm.id, 'love', true, 3)).toEqual({ ok: false, code: 'NOT_IN_CHANNEL' });
+    expect(chat.react(C, 999, 'love', true, 3)).toEqual({ ok: false, code: 'NOT_IN_CHANNEL' });
+
+    chat.room(A, 'create', 'Handel', 4);
+    const inRoom = send(chat, A, roomChannel('handel'), 'Erz gegen Kristall', 5);
+    expect(chat.react(B, inRoom.id, 'like', true, 6)).toEqual({ ok: false, code: 'NOT_IN_CHANNEL' });
+    chat.room(B, 'join', 'Handel', 7);
+    expect(chat.react(B, inRoom.id, 'like', true, 8)).toMatchObject({ ok: true });
+
+    empires.set(A, { name: 'Alpha', isAI: false, allianceId: 1 });
+    empires.set(B, { name: 'Beta', isAI: false, allianceId: 1 });
+    const ally = send(chat, A, allianceChannel(1), 'Nur für uns', 9);
+    expect(chat.react(B, ally.id, 'laugh', true, 10)).toMatchObject({ ok: true });
+    expect(chat.react(C, ally.id, 'laugh', true, 11)).toEqual({ ok: false, code: 'NOT_IN_CHANNEL' });
+    expect(chat.history(B).find((m) => m.id === ally.id)?.reactions).toEqual([{ emoji: 'laugh', by: [{ empireId: B, name: 'Beta' }] }]);
+  });
+
+  it('Reaktionen Blockierter zählen für den Blockierenden nicht', () => {
+    const { chat } = service();
+    const msg = send(chat, A, CHAT_GENERAL, 'hallo', 1);
+    chat.react(B, msg.id, 'like', true, 2);
+    chat.react(C, msg.id, 'like', true, 3);
+    chat.block(A, C, true, 4);
+    expect(chat.reactionsOf(A, msg.id)).toEqual([{ emoji: 'like', by: [{ empireId: B, name: 'Beta' }] }]);
+    expect(chat.reactionsOf(B, msg.id)[0]!.by).toHaveLength(2);
+    chat.react(B, msg.id, 'like', false, 5);
+    expect(chat.reactionsOf(A, msg.id)).toEqual([]);
+  });
+
+  it('verschwinden mit ihrer Nachricht: leerer Raum, gelöschtes Konto, Aufräumen; Export enthält die eigenen', () => {
+    const { chat, store } = service();
+    chat.room(A, 'create', 'Handel', 1);
+    const inRoom = send(chat, A, roomChannel('handel'), 'weg', 2);
+    chat.react(A, inRoom.id, 'like', true, 3);
+    const fromB = send(chat, B, CHAT_GENERAL, 'von Beta', 4);
+    const fromC = send(chat, C, CHAT_GENERAL, 'von Gamma', 5);
+    chat.react(A, fromB.id, 'love', true, 6);
+    chat.react(C, fromB.id, 'love', true, 7);
+    chat.react(B, fromC.id, 'wow', true, 8);
+    expect(chat.exportFor(B).chatReactions).toEqual([{ at: 8, messageId: fromC.id, emoji: 'wow' }]);
+
+    chat.room(A, 'leave', 'Handel', 9);
+    expect(store.reactions('m1', [inRoom.id])).toEqual([]);
+
+    // Beta löscht sein Konto: Reaktionen auf seine Nachricht und seine eigenen sind weg
+    chat.removeEmpire(B);
+    expect(store.reactions('m1', [fromB.id, fromC.id])).toEqual([]);
+
+    chat.react(A, fromC.id, 'fire', true, 10);
+    store.prune(6);
+    expect(store.reactions('m1', [fromC.id])).toEqual([]);
   });
 });

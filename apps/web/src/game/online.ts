@@ -28,7 +28,7 @@ import {
   type ValidationResult,
   type Emblem,
 } from '@quadrant-reign/game-core';
-import { keepJoinedRooms, mergeChat } from './chat';
+import { applyReactions, keepJoinedRooms, mergeChat } from './chat';
 import type { StorageLike } from './persistence';
 
 // ---------------------------------------------------------------------------
@@ -441,6 +441,8 @@ export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineSta
           };
         case 'CHAT_MESSAGE':
           return { ...state, chat: mergeChat(state.chat, [msg.message], { kind: 'append' }) };
+        case 'CHAT_REACTIONS':
+          return { ...state, chat: applyReactions(state.chat, msg.messageId, msg.reactions) };
         case 'CHAT_STATE':
           return { ...state, chatRooms: msg.rooms, chatBlocked: msg.blocked, chat: keepJoinedRooms(state.chat, msg.rooms) };
         case 'CHAT_RESULT':

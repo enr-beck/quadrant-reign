@@ -12,7 +12,7 @@ function chatResult(
   ctx.send(socket, { type: 'CHAT_RESULT', requestId, result: result.ok ? { ok: true, ...(result.channel !== undefined ? { channel: result.channel } : {}) } : result });
 }
 
-export const chatHandlers: HandlerTable<'CHAT_SEND' | 'CHAT_ROOM' | 'CHAT_OLDER' | 'CHAT_BLOCK' | 'CHAT_REPORT'> = {
+export const chatHandlers: HandlerTable<'CHAT_SEND' | 'CHAT_ROOM' | 'CHAT_OLDER' | 'CHAT_REACT' | 'CHAT_BLOCK' | 'CHAT_REPORT'> = {
   CHAT_SEND: {
     needs: 'joined',
     handle(ctx, socket, conn, msg) {
@@ -49,6 +49,23 @@ export const chatHandlers: HandlerTable<'CHAT_SEND' | 'CHAT_ROOM' | 'CHAT_OLDER'
     handle(ctx, socket, conn, msg) {
       const page = ctx.room.chat.older(conn.empireId, msg.channel, msg.beforeId);
       ctx.send(socket, { type: 'CHAT_OLDER_PAGE', requestId: msg.requestId, channel: msg.channel, ...page });
+    },
+  },
+
+  /** Reaktion setzen oder entfernen (Phase 118); jeder, der die Nachricht sieht, bekommt die Reaktionen ohne seine Blockierten. */
+  CHAT_REACT: {
+    needs: 'joined',
+    handle(ctx, socket, conn, msg) {
+      const { room } = ctx;
+      if (!conn.reactionBucket.take(ctx.now())) return ctx.sendError(socket, 'CHAT_RATE_LIMITED');
+      const result = room.chat.react(conn.empireId, msg.messageId, msg.emoji, msg.on, ctx.now());
+      if (!result.ok) return ctx.sendError(socket, result.code);
+      if (!result.changed) return;
+      const { message } = result;
+      for (const [other, otherConn] of ctx.clients) {
+        if (otherConn.empireId === null || !room.chat.canSee(otherConn.empireId, message)) continue;
+        ctx.send(other, { type: 'CHAT_REACTIONS', messageId: message.id, channel: message.channel, reactions: room.chat.reactionsOf(otherConn.empireId, message.id) });
+      }
     },
   },
 

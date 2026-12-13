@@ -4,6 +4,7 @@ import {
   parseServerMessage,
   validateActionInView,
   type AdminAction,
+  type ChatReactionId,
   type ClientMessage,
   type EmpireId,
   type FeedbackContext,
@@ -417,6 +418,13 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
     return true;
   }, []);
 
+  const reactChat = useCallback((messageId: number, emoji: ChatReactionId, on: boolean): boolean => {
+    const socket = socketRef.current;
+    if (stateRef.current.phase !== 'joined' || !socket || socket.readyState !== WebSocket.OPEN) return false;
+    socket.send(JSON.stringify({ type: 'CHAT_REACT', messageId, emoji, on } satisfies ClientMessage));
+    return true;
+  }, []);
+
   const markChatReportDone = useCallback((id: number) => {
     send(socketRef.current, { type: 'ADMIN_CHAT_REPORT_DONE', id });
   }, []);
@@ -511,6 +519,7 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
       lastResult: chatResult,
       sendError: chatSendError,
       send: sendChat,
+      react: reactChat,
       room: (op, room) => sendRequest((requestId) => ({ type: 'CHAT_ROOM', requestId, op, room })),
       block: (empireId, block) => sendRequest((requestId) => ({ type: 'CHAT_BLOCK', requestId, empireId, block })),
       report: (empireId, reason) => sendRequest((requestId) => ({ type: 'CHAT_REPORT', requestId, empireId, reason })),
@@ -519,7 +528,7 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
       olderLoaded: chatOlderLoaded,
       loadOlder: (channel, beforeId) => sendRequest((requestId) => ({ type: 'CHAT_OLDER', requestId, channel, beforeId })),
     };
-  }, [chatMessages, chatHistorySeq, chatOlder, chatOlderLoaded, chatRooms, chatBlocked, chatResult, chatSendError, chatPrefs, chatSelf, sendChat, sendRequest, updateChatPrefs]);
+  }, [chatMessages, chatHistorySeq, chatOlder, chatOlderLoaded, chatRooms, chatBlocked, chatResult, chatSendError, chatPrefs, chatSelf, sendChat, reactChat, sendRequest, updateChatPrefs]);
 
   const live = state.phase === 'joined' || state.phase === 'reconnecting';
   const game = useMemo<GameApi | null>(

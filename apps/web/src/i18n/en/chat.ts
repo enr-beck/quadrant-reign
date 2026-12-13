@@ -65,6 +65,12 @@ export const chat: Messages['chat'] = {
   helpEmoji: 'Text smileys like :) :( ;) :D :P <3 appear as emoji in the chat. More emoji are behind the 🙂 button next to the input field.',
   emojiButton: 'Insert emoji',
   emojiPicker: 'Emoji',
+  helpReactions: 'Reactions: the 😊 button on a message (on a computer when hovering) offers 👍 ❤️ 😂 😮 😢 🔥. Tapping a reaction below the message turns your own on or off; the tooltip or a long press shows who reacted.',
+  react: 'React',
+  reactionPicker: 'Choose a reaction',
+  reactionNames: { like: 'Thumbs up', love: 'Heart', laugh: 'Laughing', wow: 'Surprised', sad: 'Sad', fire: 'Fire' },
+  reactionChip: (name: string, n: N, who: string) => `${name}: ${n} – ${who}`,
+  reactionWho: (glyph: string, who: string) => `${glyph} ${who}`,
   done: {
     create: (room: string) => `Created room #${room}.`,
     join: (room: string) => `Joined room #${room}.`,

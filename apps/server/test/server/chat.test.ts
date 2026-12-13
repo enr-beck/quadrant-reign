@@ -200,6 +200,70 @@ describe('Chat', () => {
     expect(await older(c, 9, 'room:handel', 200)).toEqual({ ids: [], next: null });
   });
 
+  it('Reaktionen: an alle, die die Nachricht sehen, im Verlauf beim Beitritt, Emoji nur aus dem Satz (Phase 118)', async () => {
+    await start();
+    const a = await connect();
+    const wa = await a.join('Alpha');
+    const b = await connect();
+    const wb = await b.join('Beta');
+    const c = await connect();
+    await c.join('Gamma');
+
+    const sent = b.next('CHAT_MESSAGE');
+    a.send({ type: 'CHAT_SEND', channel: 'general', text: 'Wer kommt mit?' });
+    const { message } = await sent;
+    await c.next('CHAT_MESSAGE');
+
+    const toA = a.next('CHAT_REACTIONS');
+    const toB = b.next('CHAT_REACTIONS');
+    const toC = c.next('CHAT_REACTIONS');
+    b.send({ type: 'CHAT_REACT', messageId: message.id, emoji: 'like', on: true });
+    const update = await toA;
+    expect(update).toMatchObject({ messageId: message.id, channel: 'general', reactions: [{ emoji: 'like', by: [{ empireId: wb.playerId, name: 'Beta' }] }] });
+    expect((await toC).reactions).toEqual(update.reactions);
+    expect((await toB).reactions).toEqual(update.reactions);
+
+    // Emoji außerhalb des Satzes wird schon beim Lesen der Nachricht verworfen
+    b.send({ type: 'CHAT_REACT', messageId: message.id, emoji: '💩', on: true });
+    expect((await b.next('ERROR')).code).toBe('INVALID_MESSAGE');
+
+    // Grenze je Nachricht und Konto
+    const react = async (emoji: 'love' | 'fire', on: boolean) => {
+      const own = b.next('CHAT_REACTIONS');
+      b.send({ type: 'CHAT_REACT', messageId: message.id, emoji, on });
+      return own;
+    };
+    await react('love', true);
+    await react('fire', true);
+    b.send({ type: 'CHAT_REACT', messageId: message.id, emoji: 'sad', on: true });
+    expect((await b.next('ERROR')).code).toBe('REACTION_LIMIT');
+
+    // Direktgespräch: Unbeteiligte dürfen nicht reagieren und bekommen keine Aktualisierung
+    const dm = wa.playerId < wb.playerId ? `dm:${wa.playerId}:${wb.playerId}` : `dm:${wb.playerId}:${wa.playerId}`;
+    const dmMsg = b.next('CHAT_MESSAGE');
+    a.send({ type: 'CHAT_SEND', channel: dm, text: 'psst' });
+    const secret = (await dmMsg).message;
+    c.send({ type: 'CHAT_REACT', messageId: secret.id, emoji: 'wow', on: true });
+    expect((await c.next('ERROR')).code).toBe('NOT_IN_CHANNEL');
+    const dmUpdate = a.next('CHAT_REACTIONS');
+    const dmOwn = b.next('CHAT_REACTIONS');
+    b.send({ type: 'CHAT_REACT', messageId: secret.id, emoji: 'wow', on: true });
+    expect((await dmUpdate).channel).toBe(dm);
+    await dmOwn;
+    expect(c.messages.some((m) => m.type === 'CHAT_REACTIONS' && m.messageId === secret.id)).toBe(false);
+
+    // Ausschalten
+    const off = c.next('CHAT_REACTIONS');
+    await react('fire', false);
+    expect((await off).reactions.map((r) => r.emoji)).toEqual(['like', 'love']);
+
+    // Wer neu verbindet, bekommt die Reaktionen mit dem Verlauf
+    const d = await connect();
+    const history = d.next('CHAT_HISTORY');
+    await d.join('Delta');
+    expect((await history).messages.find((m) => m.id === message.id)?.reactions?.map((r) => r.emoji)).toEqual(['like', 'love']);
+  });
+
   it('Melden: Admins bekommen die Meldung mit Kontext und markieren sie als erledigt', async () => {
     await start(60_000, {}, { adminAccounts: ['Chefin'] });
     const admin = await connect();

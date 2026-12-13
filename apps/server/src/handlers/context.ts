@@ -26,6 +26,8 @@ export interface Connection {
   bucket: TokenBucket;
   /** eigene, strengere Grenze für Chatnachrichten */
   chatBucket: TokenBucket;
+  /** eigene Grenze für Chat-Reaktionen (Phase 118) */
+  reactionBucket: TokenBucket;
   /** verworfene Nachrichten in Folge */
   dropped: number;
   /** hat seit dem letzten Ping geantwortet */

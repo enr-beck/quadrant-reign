@@ -4,6 +4,20 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.91.0] - 2026-12-13
+
+Phase 118 (`planning/phase-118-chat-reactions.md`). Protocol version 45 → 46; chat database schema 3; account export format 5. Save format unchanged.
+
+### Added
+- Chat reactions: players react to any chat message they can see (general chat, rooms, direct messages, alliance channel) with one emoji from a fixed set. The set and the limit are shared rules in `constants/limits.ts`: `CHAT_REACTIONS` (`like`, `love`, `laugh`, `wow`, `sad`, `fire`; protocol and database carry these ids, only the web client maps them to emoji in `REACTION_EMOJI`) and `CHAT_REACTIONS_PER_MESSAGE` (3 different reactions per empire and message). `isChatReaction` and the type `ChatReactionId` live in `game-core/src/chat.ts`.
+- Protocol: client message `CHAT_REACT { messageId, emoji, on }` (no reply; errors as `ERROR`), server message `CHAT_REACTIONS { messageId, channel, reactions }` to every connection that can see the message, and the optional field `ChatMessage.reactions` (`ChatReaction[]` = `{ emoji, by: { empireId, name }[] }`, only emoji with at least one reaction, in set order). `CHAT_HISTORY` (join, entering a room, unblocking) and `CHAT_OLDER_PAGE` include the reactions. New error code `REACTION_LIMIT`; unknown or invisible messages answer `NOT_IN_CHANNEL` so message ids cannot be probed. `parseClientMessage` rejects ids outside the set.
+- Server: table `chat_reactions (match_id, message_id, empire_id, emoji, created_at)` in `chat.db` (migration 3), `ChatStore` methods to add, remove, count and read reactions, `ChatService.react`/`reactionsOf`. Names come from the game state at read time. Reactions of empires the viewer has blocked are left out of counts and lists, so the update is computed per recipient. Own reactions are part of the account data export (`chatReactions`, format 5).
+- Server configuration: separate per-connection rate limit for reactions, `CHAT_REACTIONS_PER_MINUTE` (30) and `CHAT_REACTION_BURST` (10); exceeding it answers `CHAT_RATE_LIMITED`.
+- Web: chips below each message with emoji and count (`ChatReactions.tsx`); the own reaction is highlighted (`aria-pressed`) and a tap toggles it; the tooltip and `aria-label` list who reacted, a long press (500 ms) shows the list as a line. A 😊 button opens the picker (visible on hover with a fine pointer, always on touch; 40 px targets on touch). Chat help explains reactions. Playwright tests in `e2e/online/chat.spec.ts` and `e2e/mobile/online.spec.ts`.
+
+### Changed
+- Reactions disappear with their message: when an empty room is deleted, when an account is deleted (reactions on its messages and all reactions it gave) and when old messages are pruned (orphaned reactions are removed). Reports keep their message snapshot without reactions.
+
 ## [0.90.5] - 2026-12-13
 
 Client only; protocol version and save format unchanged.

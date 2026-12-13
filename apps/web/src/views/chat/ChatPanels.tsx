@@ -66,6 +66,7 @@ export function ChatHelpPanel({ onClose }: { onClose: () => void }) {
       <p className="dim small">{t.helpNames}</p>
       <p className="dim small">{t.helpSlash}</p>
       <p className="dim small">{t.helpEmoji}</p>
+      <p className="dim small">{t.helpReactions}</p>
     </Panel>
   );
 }

@@ -98,6 +98,7 @@ The server is configured through environment variables. The full list is in [`ap
 | `CHAT_ROOMS_PER_PLAYER` | `10` | chat rooms a player can be in at the same time |
 | `CHAT_REPORTS_PER_HOUR` | `5` | reports a player can send per hour |
 | `CHAT_MESSAGES_PER_MINUTE` / `CHAT_BURST` | `12` / `4` | chat rate per connection |
+| `CHAT_REACTIONS_PER_MINUTE` / `CHAT_REACTION_BURST` | `30` / `10` | chat reaction rate per connection |
 | `ADMIN_LOG_SIZE` | `200` | admin changes kept in the change log (saved with the game) |
 | `ACCOUNTS_FILE` | `data/accounts.db` | SQLite database with accounts and sessions (password and session hashes only) |
 | `SESSION_DAYS` | `30` | days a login stays valid without use |

@@ -88,6 +88,7 @@ function chatApi(messages: ChatMessage[] = [], extra: Partial<ChatApi> = {}): Ch
     lastResult: null,
     sendError: null,
     send: () => true,
+    react: () => true,
     room: () => 1,
     block: () => 1,
     report: () => 1,

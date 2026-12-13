@@ -5,6 +5,12 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.91.0': {
+    title: 'Reaktionen im Chat',
+    items: [
+      added('Reagiere im Chat auf Nachrichten mit 👍 ❤️ 😂 😮 😢 oder 🔥 – im allgemeinen Chat, in Räumen, Direktgesprächen und im Allianz-Kanal. Unter der Nachricht siehst du jede Reaktion mit ihrer Anzahl; deine eigene ist hervorgehoben und lässt sich per Tippen ein- und ausschalten. Wer reagiert hat, zeigt der Tooltip bzw. langes Drücken. Je Nachricht kannst du bis zu drei verschiedene Reaktionen vergeben.'),
+    ],
+  },
   '0.90.5': {
     title: 'Embleme für alle Rassen',
     items: [

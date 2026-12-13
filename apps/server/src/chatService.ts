@@ -9,6 +9,8 @@ import {
   allianceChannel,
   CHAT_GENERAL,
   CHAT_OLDER_PAGE_SIZE,
+  CHAT_REACTIONS,
+  CHAT_REACTIONS_PER_MESSAGE,
   dmChannel,
   normalizeChatText,
   normalizeReportReason,
@@ -18,6 +20,8 @@ import {
   type AccountExport,
   type ChatBlockedEmpire,
   type ChatMessage,
+  type ChatReaction,
+  type ChatReactionId,
   type ChatReport,
   type ChatRoomInfo,
   type ChatRoomOp,
@@ -54,6 +58,7 @@ export interface ChatEmpire {
 }
 
 export type ChatSendResult = { ok: true; message: ChatMessage } | { ok: false; code: ProtocolErrorCode };
+export type ChatReactResult = { ok: true; message: ChatMessage; changed: boolean } | { ok: false; code: ProtocolErrorCode };
 export type ChatOpResult = { ok: true; channel?: string } | { ok: false; code: ProtocolErrorCode };
 
 export class ChatService {
@@ -102,6 +107,56 @@ export class ChatService {
     return { ok: true, message: this.store.add(this.matchId, channel, sender, self.name, clean, now) };
   }
 
+  /**
+   * Reaktion setzen oder entfernen (Phase 118). Nur auf Nachrichten, die das Imperium sieht; höchstens
+   * CHAT_REACTIONS_PER_MESSAGE verschiedene Emojis je Nachricht. `changed` = false, wenn sich nichts geändert hat.
+   */
+  react(empireId: EmpireId, messageId: number, emoji: ChatReactionId, on: boolean, now: number): ChatReactResult {
+    if (!this.empire(empireId)) return { ok: false, code: 'INVALID_TARGET' };
+    const message = this.store.message(this.matchId, messageId);
+    if (!message || !this.canSee(empireId, message)) return { ok: false, code: 'NOT_IN_CHANNEL' };
+    if (!on) return { ok: true, message, changed: this.store.removeReaction(this.matchId, messageId, empireId, emoji) };
+    if (this.store.reactions(this.matchId, [messageId]).some((r) => r.empireId === empireId && r.emoji === emoji)) return { ok: true, message, changed: false };
+    if (this.store.reactionCount(this.matchId, messageId, empireId) >= CHAT_REACTIONS_PER_MESSAGE) return { ok: false, code: 'REACTION_LIMIT' };
+    return { ok: true, message, changed: this.store.addReaction(this.matchId, messageId, empireId, emoji, now) };
+  }
+
+  /** Reaktionen der Nachrichten für `viewer`, ohne Imperien, die er blockiert hat (nur Emojis mit Reaktionen). */
+  private reactionsFor(viewer: EmpireId, messageIds: readonly number[]): Map<number, ChatReaction[]> {
+    const blocked = new Set(this.store.blockedBy(this.matchId, viewer));
+    const byMessage = new Map<number, Map<ChatReactionId, ChatReaction['by']>>();
+    for (const row of this.store.reactions(this.matchId, messageIds)) {
+      if (blocked.has(row.empireId)) continue;
+      let emojis = byMessage.get(row.messageId);
+      if (!emojis) byMessage.set(row.messageId, (emojis = new Map()));
+      let by = emojis.get(row.emoji);
+      if (!by) emojis.set(row.emoji, (by = []));
+      by.push({ empireId: row.empireId, name: this.empire(row.empireId)?.name ?? row.empireId });
+    }
+    const result = new Map<number, ChatReaction[]>();
+    for (const [messageId, emojis] of byMessage) {
+      result.set(
+        messageId,
+        CHAT_REACTIONS.filter((emoji) => emojis.has(emoji)).map((emoji) => ({ emoji, by: emojis.get(emoji)! })),
+      );
+    }
+    return result;
+  }
+
+  /** Reaktionen einer Nachricht für `viewer` (Aktualisierung CHAT_REACTIONS). */
+  reactionsOf(viewer: EmpireId, messageId: number): ChatReaction[] {
+    return this.reactionsFor(viewer, [messageId]).get(messageId) ?? [];
+  }
+
+  /** Hängt die Reaktionen an die Nachrichten (nur dort, wo es welche gibt). */
+  private withReactions(viewer: EmpireId, messages: ChatMessage[]): ChatMessage[] {
+    const reactions = this.reactionsFor(viewer, messages.map((m) => m.id));
+    return messages.map((m) => {
+      const list = reactions.get(m.id);
+      return list && list.length > 0 ? { ...m, reactions: list } : m;
+    });
+  }
+
   /** Sieht `viewer` diesen Kanal (allgemein, Raum als Mitglied, eigene Direktnachrichten)? */
   private seesChannel(viewer: EmpireId, channel: string): boolean {
     const parsed = parseChannel(channel);
@@ -139,7 +194,7 @@ export class ChatService {
   channelHistory(viewer: EmpireId, channel: string): ChatMessage[] {
     if (!this.seesChannel(viewer, channel)) return [];
     const blocked = new Set(this.store.blockedBy(this.matchId, viewer));
-    return this.store.recent(this.matchId, channel, this.limits.history).filter((m) => !blocked.has(m.empireId));
+    return this.withReactions(viewer, this.store.recent(this.matchId, channel, this.limits.history).filter((m) => !blocked.has(m.empireId)));
   }
 
   /**
@@ -153,7 +208,7 @@ export class ChatService {
     const page = rows.length > CHAT_OLDER_PAGE_SIZE ? rows.slice(1) : rows;
     const blocked = new Set(this.store.blockedBy(this.matchId, viewer));
     return {
-      messages: page.filter((m) => !blocked.has(m.empireId)),
+      messages: this.withReactions(viewer, page.filter((m) => !blocked.has(m.empireId))),
       nextBeforeId: rows.length > CHAT_OLDER_PAGE_SIZE ? page[0]!.id : null,
     };
   }
@@ -242,12 +297,13 @@ export class ChatService {
   }
 
   /** Chatdaten eines Imperiums für den Datenexport. */
-  exportFor(empireId: EmpireId): Pick<AccountExport, 'chat' | 'chatRooms' | 'chatBlocked' | 'chatReports'> {
+  exportFor(empireId: EmpireId): Pick<AccountExport, 'chat' | 'chatRooms' | 'chatBlocked' | 'chatReports' | 'chatReactions'> {
     return {
       chat: this.store.fromEmpire(this.matchId, empireId),
       chatRooms: this.store.roomsOf(this.matchId, empireId).map((r) => r.name),
       chatBlocked: this.state(empireId).blocked,
       chatReports: this.store.reportsBy(this.matchId, empireId),
+      chatReactions: this.store.reactionsBy(this.matchId, empireId),
     };
   }
 }

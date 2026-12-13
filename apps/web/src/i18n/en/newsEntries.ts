@@ -3,6 +3,12 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.91.0': {
+    title: 'Reactions in the chat',
+    items: [
+      added('React to chat messages with 👍 ❤️ 😂 😮 😢 or 🔥 – in the general chat, rooms, direct messages and the alliance channel. Below the message you see each reaction with its count; yours is highlighted and a tap turns it on or off. The tooltip or a long press shows who reacted. You can give up to three different reactions per message.'),
+    ],
+  },
   '0.90.5': {
     title: 'Emblems for every race',
     items: [

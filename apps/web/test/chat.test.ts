@@ -236,6 +236,21 @@ describe('Chat im Browser', () => {
     expect(s.chatOlder).toEqual({});
     expect(onlineReducer(s, { type: 'connect', request: { url: 'ws://x', token: 't' } })).toMatchObject({ chatOlder: {}, chatOlderLoaded: null });
   });
+
+  it('Reducer: Reaktionen ersetzen die der Nachricht, leere Liste entfernt sie, Unbekanntes ändert nichts (Phase 118)', () => {
+    const joined: OnlineState = { ...INITIAL_ONLINE_STATE, phase: 'joined' };
+    const on = (s: OnlineState, message: ServerMessage) => onlineReducer(s, { type: 'message', message, receivedAt: 0 });
+    let s = on(joined, { type: 'CHAT_HISTORY', messages: [msg(1), msg(2)] });
+    const like = [{ emoji: 'like' as const, by: [{ empireId: 'empire-03', name: 'Gamma' }] }];
+    s = on(s, { type: 'CHAT_REACTIONS', messageId: 2, channel: 'general', reactions: like });
+    expect(s.chat[1]!.reactions).toEqual(like);
+    expect(s.chat[0]).not.toHaveProperty('reactions');
+    const before = s.chat;
+    s = on(s, { type: 'CHAT_REACTIONS', messageId: 99, channel: 'general', reactions: like });
+    expect(s.chat).toBe(before);
+    s = on(s, { type: 'CHAT_REACTIONS', messageId: 2, channel: 'general', reactions: [] });
+    expect(s.chat[1]).not.toHaveProperty('reactions');
+  });
 });
 
 describe('Chat-Befehle', () => {

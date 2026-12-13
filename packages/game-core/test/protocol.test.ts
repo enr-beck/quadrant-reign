@@ -199,6 +199,15 @@ describe('Chat', () => {
     expect(parseClientMessage({ type: 'CHAT_OLDER', channel: 'general', beforeId: 5 })).toBeNull();
   });
 
+  it('Reaktionen nur aus dem festen Satz (Phase 118)', () => {
+    expect(parseClientMessage({ type: 'CHAT_REACT', messageId: 7, emoji: 'like', on: true, extra: 1 })).toEqual({ type: 'CHAT_REACT', messageId: 7, emoji: 'like', on: true });
+    expect(parseClientMessage({ type: 'CHAT_REACT', messageId: 7, emoji: 'fire', on: false })).toEqual({ type: 'CHAT_REACT', messageId: 7, emoji: 'fire', on: false });
+    expect(parseClientMessage({ type: 'CHAT_REACT', messageId: 7, emoji: '👍', on: true })).toBeNull();
+    expect(parseClientMessage({ type: 'CHAT_REACT', messageId: 7, emoji: 'toString', on: true })).toBeNull();
+    expect(parseClientMessage({ type: 'CHAT_REACT', messageId: 0, emoji: 'like', on: true })).toBeNull();
+    expect(parseClientMessage({ type: 'CHAT_REACT', messageId: 7, emoji: 'like', on: 'ja' })).toBeNull();
+  });
+
   it('Räume, Blockieren, Melden und erledigte Meldungen', () => {
     expect(parseClientMessage({ type: 'CHAT_ROOM', requestId: 1, op: 'join', room: '#Handel' })).toEqual({
       type: 'CHAT_ROOM',

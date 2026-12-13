@@ -2,10 +2,11 @@
  * Chat einer Partie in SQLite (node:sqlite, CHAT_FILE). Kein Teil des Spielstands: jede Zeile kennt ihre Partie (matchId).
  * Schema 2 (Phase 36): Nachrichten mit Kanal (allgemein, Raum, Direktnachricht), Räume mit Mitgliedern,
  * Blockierungen je Imperium und Meldungen an die Spielleitung.
+ * Schema 3 (Phase 118): Reaktionen (Nachricht, Imperium, Emoji); sie verschwinden mit ihrer Nachricht.
  * Bis Phase 34 stand der Chat in game.json; dieses Feld wird beim Laden ignoriert (nicht übernommen).
  */
 import type { DatabaseSync } from 'node:sqlite';
-import { CHAT_GENERAL, dmPartner, roomChannel, type ChatMessage, type ChatReport, type ChatRoomInfo, type EmpireId } from '@quadrant-reign/game-core';
+import { CHAT_GENERAL, dmPartner, roomChannel, type ChatMessage, type ChatReactionId, type ChatReport, type ChatRoomInfo, type EmpireId } from '@quadrant-reign/game-core';
 import { openDatabase, SqliteStore } from './sqlite';
 
 /** Standard für die Zahl der Nachrichten je Kanal, die ein Spieler beim Beitritt bekommt (Serverkonfiguration CHAT_HISTORY). */
@@ -59,6 +60,13 @@ function toReport(r: ReportRow): ChatReport {
 }
 
 export type JoinRoomResult = 'joined' | 'already' | 'not_found';
+
+/** Eine gespeicherte Reaktion (Phase 118). */
+export interface ReactionRow {
+  messageId: number;
+  empireId: EmpireId;
+  emoji: ChatReactionId;
+}
 
 /** Schema-Migrationen: Eintrag `i` hebt die Datenbank von Version `i` auf `i + 1`. */
 const MIGRATIONS = [
@@ -115,6 +123,18 @@ const MIGRATIONS = [
     handled_at INTEGER
   );
   CREATE INDEX IF NOT EXISTS chat_reports_match ON chat_reports(match_id, id);
+  `,
+  // Phase 118: Reaktionen mit Emojis aus dem festen Satz
+  `
+  CREATE TABLE IF NOT EXISTS chat_reactions (
+    match_id TEXT NOT NULL,
+    message_id INTEGER NOT NULL,
+    empire_id TEXT NOT NULL,
+    emoji TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY (match_id, message_id, empire_id, emoji)
+  );
+  CREATE INDEX IF NOT EXISTS chat_reactions_empire ON chat_reactions(match_id, empire_id);
   `,
 ];
 
@@ -178,6 +198,56 @@ export class ChatStore extends SqliteStore {
     return rows.reverse().map(toMessage);
   }
 
+  /** Eine Nachricht der Partie, oder null. */
+  message(matchId: string, id: number): ChatMessage | null {
+    const row = this.db.prepare(`SELECT ${MESSAGE_COLUMNS} FROM chat WHERE match_id = ? AND id = ?`).get(matchId, id) as MessageRow | undefined;
+    return row ? toMessage(row) : null;
+  }
+
+  // --- Reaktionen (Phase 118) ---------------------------------------------------
+
+  /** Setzt eine Reaktion; false, wenn es sie schon gab. */
+  addReaction(matchId: string, messageId: number, empireId: EmpireId, emoji: ChatReactionId, now: number): boolean {
+    const result = this.db
+      .prepare('INSERT OR IGNORE INTO chat_reactions (match_id, message_id, empire_id, emoji, created_at) VALUES (?, ?, ?, ?, ?)')
+      .run(matchId, messageId, empireId, emoji, now);
+    return Number(result.changes) > 0;
+  }
+
+  /** Entfernt eine Reaktion; false, wenn es sie nicht gab. */
+  removeReaction(matchId: string, messageId: number, empireId: EmpireId, emoji: ChatReactionId): boolean {
+    const result = this.db.prepare('DELETE FROM chat_reactions WHERE match_id = ? AND message_id = ? AND empire_id = ? AND emoji = ?').run(matchId, messageId, empireId, emoji);
+    return Number(result.changes) > 0;
+  }
+
+  /** Verschiedene Reaktionen eines Imperiums auf eine Nachricht. */
+  reactionCount(matchId: string, messageId: number, empireId: EmpireId): number {
+    return (this.db.prepare('SELECT count(*) AS n FROM chat_reactions WHERE match_id = ? AND message_id = ? AND empire_id = ?').get(matchId, messageId, empireId) as { n: number }).n;
+  }
+
+  /** Reaktionen auf die angegebenen Nachrichten, in der Reihenfolge, in der sie gesetzt wurden. */
+  reactions(matchId: string, messageIds: readonly number[]): ReactionRow[] {
+    if (messageIds.length === 0) return [];
+    return this.db
+      .prepare(
+        `SELECT message_id AS messageId, empire_id AS empireId, emoji FROM chat_reactions
+         WHERE match_id = ? AND message_id IN (SELECT value FROM json_each(?)) ORDER BY created_at, rowid`,
+      )
+      .all(matchId, JSON.stringify(messageIds)) as unknown as ReactionRow[];
+  }
+
+  /** Eigene Reaktionen für den Datenexport, älteste zuerst. */
+  reactionsBy(matchId: string, empireId: EmpireId): { at: number; messageId: number; emoji: ChatReactionId }[] {
+    return this.db
+      .prepare('SELECT created_at AS at, message_id AS messageId, emoji FROM chat_reactions WHERE match_id = ? AND empire_id = ? ORDER BY created_at, rowid')
+      .all(matchId, empireId) as unknown as { at: number; messageId: number; emoji: ChatReactionId }[];
+  }
+
+  /** Reaktionen, deren Nachricht es nicht mehr gibt. */
+  private dropOrphanReactions(): void {
+    this.db.prepare('DELETE FROM chat_reactions WHERE NOT EXISTS (SELECT 1 FROM chat c WHERE c.id = chat_reactions.message_id)').run();
+  }
+
   count(matchId?: string): number {
     const row = (matchId === undefined
       ? this.db.prepare('SELECT count(*) AS n FROM chat').get()
@@ -219,6 +289,7 @@ export class ChatStore extends SqliteStore {
   private deleteRoomIfEmpty(matchId: string, key: string): void {
     if (this.db.prepare('SELECT 1 FROM chat_members WHERE match_id = ? AND room_key = ?').get(matchId, key)) return;
     this.db.prepare('DELETE FROM chat_rooms WHERE match_id = ? AND room_key = ?').run(matchId, key);
+    this.db.prepare('DELETE FROM chat_reactions WHERE match_id = ? AND message_id IN (SELECT id FROM chat WHERE match_id = ? AND channel = ?)').run(matchId, matchId, roomChannel(key));
     this.db.prepare('DELETE FROM chat WHERE match_id = ? AND channel = ?').run(matchId, roomChannel(key));
   }
 
@@ -309,11 +380,12 @@ export class ChatStore extends SqliteStore {
   // --- Aufräumen ------------------------------------------------------------------------
 
   /**
-   * Konto gelöscht: Nachrichten, Raummitgliedschaften (leere Räume verschwinden) und Blockierungen in beide Richtungen
+   * Konto gelöscht: Nachrichten, alle vergebenen und erhaltenen Reaktionen, Raummitgliedschaften (leere Räume verschwinden) und Blockierungen in beide Richtungen
    * entfernen. Meldungen bleiben für die Spielleitung, ohne Namen des Melders.
    */
   removeEmpire(matchId: string, empireId: EmpireId): void {
     this.transaction(() => {
+      this.db.prepare('DELETE FROM chat_reactions WHERE match_id = ? AND (empire_id = ? OR message_id IN (SELECT id FROM chat WHERE match_id = ? AND empire_id = ?))').run(matchId, empireId, matchId, empireId);
       this.db.prepare('DELETE FROM chat WHERE match_id = ? AND empire_id = ?').run(matchId, empireId);
       const rooms = this.db.prepare('SELECT room_key FROM chat_members WHERE match_id = ? AND empire_id = ?').all(matchId, empireId) as { room_key: string }[];
       this.db.prepare('DELETE FROM chat_members WHERE match_id = ? AND empire_id = ?').run(matchId, empireId);
@@ -324,12 +396,13 @@ export class ChatStore extends SqliteStore {
   }
 
   /**
-   * Löscht Nachrichten und erledigte Meldungen, die älter als `before` sind; gibt die Zahl der Nachrichten zurück.
+   * Löscht Nachrichten (samt ihren Reaktionen) und erledigte Meldungen, die älter als `before` sind; gibt die Zahl der Nachrichten zurück.
    * Partien in `keepMatchIds` (abgeschlossene Seasons, Phase 69) bleiben vollständig erhalten.
    */
   prune(before: number, keepMatchIds: readonly string[] = []): number {
     const keep = JSON.stringify(keepMatchIds);
     const removed = Number(this.db.prepare('DELETE FROM chat WHERE sent_at < ? AND match_id NOT IN (SELECT value FROM json_each(?))').run(before, keep).changes);
+    if (removed > 0) this.dropOrphanReactions();
     this.db.prepare('DELETE FROM chat_reports WHERE handled_at IS NOT NULL AND created_at < ? AND match_id NOT IN (SELECT value FROM json_each(?))').run(before, keep);
     return removed;
   }

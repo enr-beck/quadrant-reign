@@ -1,11 +1,12 @@
-import { Fragment, type RefObject } from 'react';
-import type { ChatMessage, EmpireId } from '@quadrant-reign/game-core';
+import { Fragment, useState, type RefObject } from 'react';
+import type { ChatMessage, ChatReactionId, EmpireId } from '@quadrant-reign/game-core';
 import { AdminTag } from '../../components/AdminTag';
 import { Emblem } from '../../components/Emblem';
 import type { ChatDayBreak } from '../../game/chat';
 import { replaceEmoticons } from '../../game/emoticons';
 import type { GameApi } from '../../game/useGame';
 import { useI18n } from '../../i18n/I18nContext';
+import { ChatReactions } from './ChatReactions';
 
 /** Wem gerade das Namensmenü bzw. das Meldeformular gilt. */
 export interface Target {
@@ -43,6 +44,9 @@ export function ChatLog({
   const { m, fmtTime, fmtDateTime, fmtDate } = useI18n();
   const t = m.chat;
   const self = game.view.playerId;
+  // Reaktionen (Phase 118): offene Auswahl und per Langdruck gezeigte Reagierende, je eine Nachricht
+  const [picker, setPicker] = useState<number | null>(null);
+  const [who, setWho] = useState<{ messageId: number; emoji: ChatReactionId } | null>(null);
   const dayLabel = (b: ChatDayBreak) => (b.kind === 'today' ? t.today : b.kind === 'yesterday' ? t.yesterday : fmtDate(b.day));
   return (
     <ol className="chat-log" ref={logRef} role="log" aria-label={t.logLabel} aria-live="polite">
@@ -85,6 +89,18 @@ export function ChatLog({
               <AdminTag game={game} empireId={msg.empireId} />
             </span>
             <span className="chat-text">{replaceEmoticons(msg.text)}</span>
+            {game.online?.chat && (
+              <ChatReactions
+                message={msg}
+                self={self}
+                connected={connected}
+                pickerOpen={picker === msg.id}
+                setPickerOpen={(open) => setPicker(open ? msg.id : null)}
+                shownWho={who?.messageId === msg.id ? who.emoji : null}
+                setShownWho={(emoji) => setWho(emoji === null ? null : { messageId: msg.id, emoji })}
+                onReact={(emoji, on) => game.online?.chat?.react(msg.id, emoji, on)}
+              />
+            )}
             {menuOpen && (
               <div className="chat-menu" role="group" aria-label={t.nameMenu(msg.name)}>
                 {!game.view.empires[msg.empireId]?.isAI && (

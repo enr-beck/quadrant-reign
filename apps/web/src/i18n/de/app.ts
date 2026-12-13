@@ -46,6 +46,7 @@ export const online = {
   INVALID_TARGET: 'Diesen Spieler gibt es nicht, oder er nimmt keine Direktnachrichten an',
   INVALID_REPORT: 'Bitte gib einen Grund an (höchstens 300 Zeichen)',
   REPORT_RATE_LIMITED: 'Du hast gerade viele Meldungen geschickt – bitte später erneut versuchen',
+  REACTION_LIMIT: 'Mehr verschiedene Reaktionen auf diese Nachricht gehen nicht – nimm erst eine zurück',
   ACCOUNT_DELETED: 'Das Konto wurde gelöscht. Hatte es ein Imperium, spielt es jetzt die KI weiter.',
   SEASON_ENDED: 'Diese Season ist beendet. Bis zur nächsten Season ist die Welt eingefroren.',
 } satisfies Record<OnlineError | 'NOT_CONNECTED', string>;

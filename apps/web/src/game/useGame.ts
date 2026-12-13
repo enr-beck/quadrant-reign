@@ -11,6 +11,7 @@ import {
   type ChatBlockedEmpire,
   type ChatMessage,
   type ChatReport,
+  type ChatReactionId,
   type ChatRoomInfo,
   type ChatRoomOp,
   type ArchivedReportType,
@@ -172,6 +173,8 @@ export interface ChatApi {
   sendError: { code: ProtocolErrorCode; seq: number } | null;
   /** Schickt eine Nachricht in einen Kanal; false ohne Verbindung */
   send: (channel: string, text: string) => boolean;
+  /** Reaktion auf eine Nachricht setzen oder entfernen (Phase 118); false ohne Verbindung */
+  react: (messageId: number, emoji: ChatReactionId, on: boolean) => boolean;
   /** Die Befehle liefern die Anfrage-Nummer oder null ohne Verbindung. */
   room: (op: ChatRoomOp, name: string) => number | null;
   block: (empireId: EmpireId, block: boolean) => number | null;

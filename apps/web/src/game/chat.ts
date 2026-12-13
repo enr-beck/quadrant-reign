@@ -2,7 +2,7 @@
  * Chat im Browser ohne React und ohne Netzwerk: Verlauf je Kanal zusammenführen, Reiter, Lesemarken und Zähler.
  * Was jemand sehen darf (Räume, Direktnachrichten, Blockierungen), entscheidet der Server; hier wird nur angezeigt.
  */
-import { allianceChannel, CHAT_GENERAL, dmPartner, parseChannel, roomChannel, type Alliance, type ChatMessage, type ChatRoomInfo, type EmpireId } from '@quadrant-reign/game-core';
+import { allianceChannel, CHAT_GENERAL, dmPartner, parseChannel, roomChannel, type Alliance, type ChatMessage, type ChatReaction, type ChatRoomInfo, type EmpireId } from '@quadrant-reign/game-core';
 import type { StorageLike } from './persistence';
 
 export const CHAT_KEY = 'quadrant-reign.chat';
@@ -98,6 +98,16 @@ export function mergeChat(current: readonly ChatMessage[], incoming: readonly Ch
     if (n <= limitOf(m.channel)) kept.push(m);
   }
   return kept.reverse();
+}
+
+/** Neue Reaktionen einer Nachricht (Phase 118); unbekannte Nachrichten ändern nichts, leere Liste entfernt das Feld. */
+export function applyReactions(messages: ChatMessage[], messageId: number, reactions: ChatReaction[]): ChatMessage[] {
+  const index = messages.findIndex((m) => m.id === messageId);
+  if (index < 0) return messages;
+  const { reactions: _old, ...rest } = messages[index]!;
+  const next = [...messages];
+  next[index] = reactions.length > 0 ? { ...rest, reactions } : rest;
+  return next;
 }
 
 /** Nach dem Verlassen eines Raums: dessen Nachrichten verschwinden. */

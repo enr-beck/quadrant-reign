@@ -570,6 +570,25 @@ mark { background: var(--highlight-row); color: var(--accent-strong); border-rad
 .chat-emoji-toggle { font-size: 1.1rem; line-height: 1; min-width: 40px; }
 .chat-emojis { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 0.25rem; }
 .chat-emojis button { font-size: 1.25rem; line-height: 1; min-width: 40px; min-height: 40px; padding: 0.2rem; }
+/* Reaktionen (Phase 118): Chips unter der Nachricht, eigene hervorgehoben; der Knopf erscheint am Computer beim Darüberfahren */
+/* ohne Reaktionen steht nur der Knopf rechts neben dem Text, mit Reaktionen bzw. offener Auswahl eine eigene Zeile */
+.chat-reactions { flex: 0 0 auto; margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; }
+.chat-reactions.wide { flex-basis: 100%; margin-left: 0; padding-top: 0.15rem; }
+.chat-reaction { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.1rem 0.5rem; border-radius: 999px; font-size: 0.9rem; line-height: 1.2; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.chat-reaction.own { border-color: var(--accent); color: var(--accent-strong); background: var(--active-bg); }
+.chat-reaction-count { font-variant-numeric: tabular-nums; }
+.chat-react-toggle { padding: 0.1rem 0.4rem; border-radius: 999px; font-size: 0.9rem; line-height: 1.2; color: var(--dim); }
+.chat-reactors { flex-basis: 100%; margin: 0; }
+.chat-reaction-picker { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.chat-reaction-picker button { font-size: 1.25rem; line-height: 1; min-width: 40px; min-height: 40px; padding: 0.2rem; }
+.chat-reaction-picker button[aria-pressed='true'] { border-color: var(--accent); background: var(--active-bg); }
+@media (hover: hover) and (pointer: fine) {
+  .chat-react-toggle { opacity: 0; transition: opacity 0.15s; }
+  .chat-msg:hover .chat-react-toggle, .chat-msg:focus-within .chat-react-toggle, .chat-react-toggle[aria-expanded='true'] { opacity: 1; }
+}
+@media (pointer: coarse) {
+  .chat-reaction, .chat-react-toggle { min-width: 40px; justify-content: center; }
+}
 .chat-blocked { list-style: none; padding: 0; margin: 0.4rem 0 0; display: flex; flex-direction: column; gap: 0.4rem; }
 .chat-blocked li { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
 
