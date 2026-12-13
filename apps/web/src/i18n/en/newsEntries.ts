@@ -8,6 +8,8 @@ export const newsEntries: NewsEntries = {
     items: [
       added('When someone reacts to your chat message, a notice shows the name, the emoji and your message; “Open chat” opens the conversation. Under Settings → Notifications you can add a sound or a system notification, or turn it off, like the other notices.'),
       added('The race selection cards show a faint pattern of their race in the background, such as scales for the Drakonids or honeycomb for the Chitari. Shown with illustrations turned on.'),
+      added('Arrange the command center yourself: “Arrange” lets you choose the order of the panels and, on wide screens, their width from 1 to 3 columns. The layout is kept; “Default” restores the original one.'),
+      added('Clicking “QUADRANT REIGN” at the top left takes you back to the command center.'),
     ],
   },
   '0.91.0': {
