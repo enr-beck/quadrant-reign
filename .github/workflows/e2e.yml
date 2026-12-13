@@ -3,7 +3,7 @@
 # Free for public repositories. To save time it skips planning/docs-only pushes and cancels outdated runs.
 # The three Playwright projects run as parallel jobs, each installing only the browser it needs.
 # Each project is split into separate jobs: chromium into three groups (game, online, rest; see
-# CHROMIUM_GROUPS in apps/web/playwright.config.ts), mobile and iphone into two shards each.
+# CHROMIUM_GROUPS in apps/web/playwright.config.ts), mobile into two shards, iphone into three (iphone 1/2 was the slowest job, ~3:50).
 #
 # Choosing projects: a marker in the (last) commit message limits the run, e.g. "[e2e: chromium]" or
 # "[e2e: mobile, iphone]". Without a marker all projects run. Manual runs take the same list in the
@@ -78,7 +78,7 @@ jobs:
           // mobile and iphone use --shard (whole files, balanced by luck of the file order). chromium uses
           // groups from playwright.config.ts (E2E_GROUP), because --shard put all slow online tests into one job.
           const groups = { chromium: ['game', 'online', 'rest'] };
-          const shards = { mobile: 2, iphone: 2 };
+          const shards = { mobile: 2, iphone: 3 };
           const include = names.flatMap((project) => {
             const base = { project, browser: all[project], group: '', shard: '1/1' };
             if (groups[project]) {
