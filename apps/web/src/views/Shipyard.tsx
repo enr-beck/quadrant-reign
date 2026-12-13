@@ -109,7 +109,7 @@ export function Shipyard({ game }: { game: GameApi }) {
             return (
               <tr key={id}>
                 <td>
-                  {illustrations && !isSpecialShip(id) ? (
+                  {illustrations ? (
                     <div className="art-cell">
                       <ShipArt ship={id} />
                       <span>{m.ships[id]}</span>

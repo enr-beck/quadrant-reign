@@ -29,9 +29,17 @@ forEachWidth((width) => {
     await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-90-gebaeude-grafiken.png`);
 
     await openTab(page, 'Werft & Flotte', 'tap');
-    await expect(page.getByTestId('ship-art')).toHaveCount(6);
+    await expect(page.getByTestId('ship-art')).toHaveCount(7);
     await expectMobileLayout(page, width, 'Werft mit Schiffsgrafiken');
     await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-90-schiffe-grafiken.png`);
+
+    // Hilfe: Flotte je Rasse über der Schiffstabelle
+    await openTab(page, 'Hilfe', 'tap');
+    const races = page.locator('#help-races');
+    await expect(races.getByTestId('race-fleet')).toHaveCount(10);
+    await expectMobileLayout(page, width, 'Hilfe mit Rassenflotten');
+    await races.getByTestId('race-fleet').first().scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-90-hilfe-flotten.png` });
   });
 
   test('„In Arbeit“ nach Art gruppiert passt auf den Bildschirm (Feedback #25)', async ({ page }) => {

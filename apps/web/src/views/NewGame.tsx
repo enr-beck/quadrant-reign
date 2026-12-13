@@ -11,6 +11,8 @@ import { useI18n } from '../i18n/I18nContext';
 import type { AccountApi } from '../game/useGame';
 import { DeleteAccountForm } from './Account';
 import { GAMEPLAY_HASH, routeHash } from '../route';
+import { RaceFleet } from '../components/ShipArt';
+import { useIllustrations } from '../useSettings';
 
 type Mode = 'local' | 'online';
 
@@ -37,6 +39,7 @@ export interface OnlineJoinProps {
 /** Auswahl der Rasse mit Beschreibung, Boni und Spezialschiff. */
 function RacePicker({ race, onChange }: { race: RaceId; onChange: (race: RaceId) => void }) {
   const i18n = useI18n();
+  const illustrations = useIllustrations();
   const specialLine = (id: RaceId) => {
     const special = raceSpecialShip(i18n, id);
     return special ? i18n.m.raceGuide.specialShipLine(special.name, special.ability) : null;
@@ -48,6 +51,7 @@ function RacePicker({ race, onChange }: { race: RaceId; onChange: (race: RaceId)
         <label key={id} className={id === race ? 'race selected' : 'race'}>
           <input type="radio" name="race" value={id} checked={id === race} onChange={() => onChange(id)} />
           <strong>{i18n.m.races[id].name}</strong>
+          {illustrations && <RaceFleet race={id} />}
           <em>{i18n.m.races[id].description}</em>
           <ul>
             {raceBonuses(i18n, id).map((b) => (

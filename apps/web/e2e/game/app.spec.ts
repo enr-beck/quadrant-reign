@@ -135,6 +135,7 @@ test('Hilfe: Themen und Suche', async ({ page }) => {
   const races = page.locator('#help-races');
   await expect(races).toBeVisible();
   await expect(races.getByRole('row', { name: /Klauenjäger/ })).toContainText('54');
+  await expect(races.getByTestId('race-fleet')).toHaveCount(10); // Flotte je Rasse (0.90.0)
   await expect(races.locator('mark').first()).toHaveText('Klauenjäger');
   // Phase 102: Spezialschiff jeder Rasse mit Fähigkeit, ebenfalls durchsuchbar
   await search.fill('Bergungsträger');

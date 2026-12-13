@@ -50,6 +50,9 @@ test('Rassenwahl: zehn Rassen, Nachteile nur bei der Nexium-Ausbeute; Lumen baut
   // Phase 102: jede Rasse nennt ihr Spezialschiff mit Fähigkeit
   await expect(page.locator('fieldset.races li.special-ship')).toHaveCount(10);
   await expect(races.filter({ hasText: 'Lumen' }).locator('li.special-ship')).toContainText('Spezialschiff Leitstern: ');
+  // 0.90.0: Flotte jeder Rasse als Grafik (Zusatzgrafiken, automatisch an auf großen Bildschirmen)
+  await expect(page.getByTestId('race-fleet')).toHaveCount(10);
+  await page.locator('fieldset.races').screenshot({ path: 'e2e-screenshots/90-rassenwahl-flotten.png' });
   await expect(races.filter({ hasText: 'Lumen' }).locator('li.special-ship')).toContainText('Angriff und Verteidigung der Flotte');
   await page.locator('fieldset.races').screenshot({ path: 'e2e-screenshots/38-rassenwahl.png' });
 

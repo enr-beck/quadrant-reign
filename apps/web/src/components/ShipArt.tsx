@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { SHIPS, type RaceId, type ShipTypeId } from '@quadrant-reign/game-core';
+import { SHIP_TYPE_IDS, SHIPS, type RaceId, type ShipDef, type ShipTypeId } from '@quadrant-reign/game-core';
 import { STARS } from './BuildingArt';
 
 /**
@@ -7,7 +7,7 @@ import { STARS } from './BuildingArt';
  * Jede Rasse hat eine eigene Formensprache (Rumpf in einem gemeinsamen Raster, Bug bei x = +40, Heck bei x = −38),
  * die Rolle bestimmt Größe und Anbauten (Rotte, Schildbogen, Sensorkegel, Störring, Triebwerke).
  * Farben über CSS-Klassen (`ba-*`, Umriss in der Rassenfarbe `--race-<id>`). Rein dekorativ, Name steht daneben.
- * Spezialschiffe bekommen später eigene Einzelgrafiken (Schritt 2) und haben hier noch keine.
+ * Spezialschiffe: Rumpf der Rasse mit einem Anbau, der die Fähigkeit zeigt (ABILITY_MARKS). RaceFleet zeigt alle Schiffe einer Rasse in Formation.
  */
 
 /** Darstellungsrolle eines Schiffs: nur für das Bild, keine Spielregel (die Werte stehen in game-core). */
@@ -178,19 +178,23 @@ const HULLS: Record<RaceId, ReactNode> = {
   ),
 };
 
+/** Darstellung je Schiff: normale Rolle oder Spezialschiff */
+type ShipLook = ShipRole | 'special';
+
 /** Größe je Rolle (Faktor auf das lokale Raster) */
-const SCALE: Record<ShipRole, number> = {
+const SCALE: Record<ShipLook, number> = {
   fighter: 0.36,
   guard: 0.52,
   cruiser: 0.72,
   capital: 0.92,
   spyAttack: 0.5,
   spyDefense: 0.5,
+  special: 0.6,
 };
 
 /** Triebwerk: Glut am Heck und Abgasstrahl; Großkampfschiffe haben drei. */
-function Engines({ role }: { role: ShipRole }) {
-  const ys = role === 'capital' ? [-6, 0, 6] : [0];
+function Engines({ look }: { look: ShipLook }) {
+  const ys = look === 'capital' ? [-6, 0, 6] : [0];
   return (
     <>
       {ys.map((y) => (
@@ -204,8 +208,8 @@ function Engines({ role }: { role: ShipRole }) {
 }
 
 /** Anbau je Rolle, im selben lokalen Raster wie der Rumpf */
-function RoleMark({ role }: { role: ShipRole }) {
-  switch (role) {
+function RoleMark({ look }: { look: ShipLook }) {
+  switch (look) {
     case 'guard':
       // Schildbogen vor dem Bug
       return <path className="ba-signal" d="M48-26A34 34 0 0 1 48 26" />;
@@ -225,36 +229,183 @@ function RoleMark({ role }: { role: ShipRole }) {
   }
 }
 
-function Ship({ race, role, x, y, scale }: { race: RaceId; role: ShipRole; x: number; y: number; scale: number }) {
+type AbilityKind = NonNullable<ShipDef['ability']>['kind'];
+
+/** Spezialschiffe (Schritt 2): Anbau, der die Fähigkeit zeigt; im lokalen Raster, vor dem Rumpf gezeichnet = `back`, danach = `front`. */
+const ABILITY_MARKS: Record<AbilityKind, { back?: ReactNode; front?: ReactNode }> = {
+  // Bergungsträger: Greifarme schleppen ein Wrack
+  salvage: {
+    back: (
+      <>
+        <path className="ba-detail" d="M-4 10-14 30M8 10 0 30" />
+        <path className="ba-wreck" d="M-26 30-4 28 2 35-6 38-12 44-22 41z" />
+        <path className="ba-detail" d="M-16 31-12 37" />
+      </>
+    ),
+  },
+  // Hortplünderer: großer Laderaum mit Beute unter dem Rumpf
+  plunder: {
+    front: (
+      <>
+        <path className="ba-body" d="M-22 14H18V30H-22z" />
+        <path className="ba-detail" d="M-8 14V30M6 14V30" />
+        <path className="ba-glow" d="M-19 18h8v8h-8zM-5 18h8v8h-8zM9 18h6v8H9z" />
+      </>
+    ),
+  },
+  // Schattenkurier: halb durchsichtig (siehe Klasse ba-ghost), Bewegungsschlieren
+  bunkerBypass: {
+    back: <path className="ba-signal ba-dashed" d="M-44-14H-70M-48 0H-80M-44 14H-70" />,
+  },
+  // Assimilator: Ranken greifen nach einer Drohne vor dem Bug
+  assimilate: {
+    front: (
+      <>
+        <path className="ba-signal" d="M38-5Q52-20 62-9M38 5Q52 20 62 9M40 0H58" />
+        <path className="ba-wreck" d="M60-6H72V6H60z" />
+      </>
+    ),
+  },
+  // Tiefenbohrschiff: Bohrkopf am Bug, Gesteinssplitter
+  homeProduction: {
+    front: (
+      <>
+        <path className="ba-body" d="M38-11 64 0 38 11z" />
+        <path className="ba-detail" d="M44-8 48 8M51-5 54 5M57-2.5 59 2.5" />
+        <circle className="ba-glow" cx="70" cy="-8" r="2" />
+        <circle className="ba-glow" cx="74" cy="6" r="1.5" />
+        <circle className="ba-glow" cx="68" cy="12" r="1.2" />
+      </>
+    ),
+  },
+  // Leitstern: strahlender Stern über dem Schiff, Begleiter in Formation
+  fleetCommand: {
+    back: (
+      <>
+        <path className="ba-signal ba-dashed" d="M0-28V-18M-8-26-4-18M8-26 4-18" />
+        <path className="ba-trail" d="M-58-26l8 4-8 4M-58 18l8 4-8 4" />
+      </>
+    ),
+    front: <path className="ba-light" d="M0-48 3-40 11-37 3-34 0-26-3-34-11-37-3-40z" />,
+  },
+  // Sprungkorvette: Sprungring hinter dem Heck
+  jumpDrive: {
+    back: (
+      <>
+        <ellipse className="ba-scan" cx="-56" cy="0" rx="7" ry="24" />
+        <ellipse className="ba-signal" cx="-56" cy="0" rx="7" ry="24" />
+        <path className="ba-signal ba-dashed" d="M-48-12H-30M-48 12H-30" />
+      </>
+    ),
+  },
+  // Nestschiff: Brutkapseln auf dem Rücken, ein Panzerling schlüpft
+  nest: {
+    front: (
+      <>
+        <ellipse className="ba-glow" cx="-22" cy="-15" rx="5" ry="4" />
+        <ellipse className="ba-glow" cx="-11" cy="-17" rx="5" ry="4" />
+        <ellipse className="ba-glow" cx="0" cy="-15" rx="5" ry="4" />
+        <ellipse className="ba-body" cx="22" cy="30" rx="7" ry="5" />
+        <ellipse className="ba-body" cx="31" cy="30" rx="4" ry="3.5" />
+        <path className="ba-detail" d="M2-12 18 24" />
+      </>
+    ),
+  },
+  // Glutbomber: fallende Glutbomben
+  scorch: {
+    front: (
+      <>
+        <path className="ba-trail" d="M-10 16V24M4 22V32M18 28V40" />
+        <circle className="ba-flame" cx="-10" cy="27" r="3.5" />
+        <circle className="ba-flame" cx="4" cy="35" r="3.5" />
+        <circle className="ba-flame" cx="18" cy="43" r="3.5" />
+      </>
+    ),
+  },
+  // Abfangnetz: aufgespanntes Netz mit gefangener Sonde
+  interceptSpy: {
+    front: (
+      <>
+        <path className="ba-signal" d="M42-18 70-30V30L42 18z" />
+        <path className="ba-detail" d="M56-24V24M42-6 70-10M42 6 70 10M49-21 49 21M63-27 63 27" />
+        <circle className="ba-wreck" cx="60" cy="-2" r="4" />
+      </>
+    ),
+  },
+};
+
+/** Ein Schiff im Raster der Grafik: Rumpf der Rasse, Triebwerke, Anbau der Rolle bzw. Fähigkeit. */
+function Ship({ ship, x, y, scale }: { ship: ShipTypeId; x: number; y: number; scale: number }) {
+  const def = SHIPS[ship];
+  const look = ROLE[ship];
+  const marks = look === 'special' && def.ability ? ABILITY_MARKS[def.ability.kind] : {};
+  const ghost = def.ability?.kind === 'bunkerBypass';
   return (
     <g transform={`translate(${x} ${y}) scale(${scale})`}>
-      <Engines role={role} />
-      {HULLS[race]}
-      <RoleMark role={role} />
+      {marks.back}
+      <g className={ghost ? 'ba-ghost' : undefined}>
+        <Engines look={look} />
+        {HULLS[def.race]}
+      </g>
+      <RoleMark look={look} />
+      {marks.front}
     </g>
   );
 }
 
-/** Bild eines Schiffs oder `null` für Spezialschiffe (noch ohne eigene Grafik). */
+/** Sternenhimmel über die ganze Breite (Muster aus BuildingArt wiederholt, nur innerhalb des Bildes) */
+function Stars({ width }: { width: number }) {
+  const copies = Math.ceil(width / 96);
+  return (
+    <>
+      {Array.from({ length: copies }, (_, i) =>
+        STARS.filter(([x]) => x + i * 96 < width).map(([x, y]) => (
+          <circle key={`${i}-${x}-${y}`} className="ba-star" cx={x + i * 96} cy={y + (i % 2) * 20} r="0.8" />
+        )),
+      )}
+    </>
+  );
+}
+
+/** Bild eines Schiffs (Werft) */
 export function ShipArt({ ship }: { ship: ShipTypeId }) {
-  const role = ROLE[ship];
-  if (role === 'special') return null;
+  const look = ROLE[ship];
   const race = SHIPS[ship].race;
-  const scale = SCALE[role];
+  const scale = SCALE[look];
   return (
     <svg className={`ship-art race-${race}`} viewBox="0 0 96 64" aria-hidden="true" focusable="false" data-testid="ship-art">
-      {STARS.map(([x, y]) => (
-        <circle key={`${x}-${y}`} className="ba-star" cx={x} cy={y} r="0.8" />
-      ))}
-      {role === 'fighter' ? (
+      <Stars width={96} />
+      {look === 'fighter' ? (
         // Jäger fliegen als Rotte
         <>
-          <Ship race={race} role={role} x={42} y={44} scale={scale} />
-          <Ship race={race} role={role} x={58} y={22} scale={scale} />
+          <Ship ship={ship} x={42} y={44} scale={scale} />
+          <Ship ship={ship} x={58} y={22} scale={scale} />
         </>
       ) : (
-        <Ship race={race} role={role} x={role === 'spyAttack' ? 40 : 48} y={32} scale={scale} />
+        <Ship ship={ship} x={look === 'spyAttack' ? 40 : look === 'special' ? 44 : 48} y={32} scale={scale} />
       )}
+    </svg>
+  );
+}
+
+/** Platz in der Flottenreihe (Schritt 3): x/y-Mitte und Größe je Darstellung, Formation fliegt nach rechts. */
+const FLEET_SLOTS: Record<ShipLook, { x: number; y: number; scale: number }[]> = {
+  capital: [{ x: 120, y: 38, scale: 0.55 }],
+  cruiser: [{ x: 170, y: 22, scale: 0.42 }],
+  guard: [{ x: 172, y: 56, scale: 0.34 }],
+  fighter: [{ x: 214, y: 30, scale: 0.22 }, { x: 222, y: 46, scale: 0.22 }],
+  special: [{ x: 72, y: 20, scale: 0.36 }],
+  spyAttack: [{ x: 30, y: 52, scale: 0.28 }],
+  spyDefense: [{ x: 28, y: 22, scale: 0.28 }],
+};
+
+/** Flotte einer Rasse in Formation (Rassenauswahl, Hilfe): alle Schiffe der Rasse in einer Szene. */
+export function RaceFleet({ race }: { race: RaceId }) {
+  const ships = SHIP_TYPE_IDS.filter((id) => SHIPS[id].race === race);
+  return (
+    <svg className={`race-fleet race-${race}`} viewBox="0 0 240 72" aria-hidden="true" focusable="false" data-testid="race-fleet">
+      <Stars width={240} />
+      {ships.flatMap((id) => FLEET_SLOTS[ROLE[id]].map((slot, i) => <Ship key={`${id}-${i}`} ship={id} {...slot} />))}
     </svg>
   );
 }

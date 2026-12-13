@@ -357,10 +357,10 @@ test('Zusatzgrafiken für Gebäude und Schiffe: automatisch an, in den Einstellu
   await expect(arts).toHaveCount(10);
   const table = page.locator('.panel', { has: page.getByRole('row', { name: /Weltraumhafen/ }) });
   await table.screenshot({ path: 'e2e-screenshots/90-gebaeude-grafiken.png' });
-  // Werft: 6 normale Schiffe der Drakoniden mit Bild, das Spezialschiff (eigene Tafel) noch ohne
+  // Werft: alle 7 Schiffe der Drakoniden mit Bild, auch das Spezialschiff in seiner Tafel
   await openTab(page, 'Werft & Flotte');
   const shipArts = page.getByTestId('ship-art');
-  await expect(shipArts).toHaveCount(6);
+  await expect(shipArts).toHaveCount(7);
   await page.screenshot({ path: 'e2e-screenshots/90-schiffe-grafiken.png', fullPage: true });
 
   await openMenu(page);
