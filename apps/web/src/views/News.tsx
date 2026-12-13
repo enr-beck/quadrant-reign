@@ -52,9 +52,18 @@ export function News({ navigate, sub }: { game?: GameApi; navigate: Navigate; su
   const { entries, failed, retry } = useNewsEntries(lang);
   const pages = Math.max(1, Math.ceil(NEWS.length / NEWS_PAGE_SIZE));
   const [page, setPage] = useState(() => pageOf(sub));
+  // Aufgeklappt (0.90.1): die neueste Version und das Sprungziel aus der Adresse; ältere Versionen nur als Kopfzeile
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set([NEWS[0]?.version, sub].filter((v): v is string => !!v)));
+  const toggle = (version: string) =>
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(version)) next.add(version);
+      return next;
+    });
   useEffect(() => {
     if (!sub) return;
     setPage(pageOf(sub));
+    setExpanded((prev) => (prev.has(sub) ? prev : new Set(prev).add(sub)));
   }, [sub]);
   useEffect(() => {
     if (sub) document.getElementById(`news-${sub}`)?.scrollIntoView({ block: 'start' });
@@ -69,6 +78,16 @@ export function News({ navigate, sub }: { game?: GameApi; navigate: Navigate; su
   const start = page * NEWS_PAGE_SIZE;
   const shown = NEWS.slice(start, start + NEWS_PAGE_SIZE);
   // Älteste bis neueste Version der Seite (die Liste steht neueste zuerst)
+  const allOpen = shown.every((n) => expanded.has(n.version));
+  const setAll = (open: boolean) =>
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      for (const n of shown) {
+        if (open) next.add(n.version);
+        else next.delete(n.version);
+      }
+      return next;
+    });
   const oldest = shown[shown.length - 1]?.version;
   const newest = shown[0]?.version;
   const pager = (
@@ -90,6 +109,13 @@ export function News({ navigate, sub }: { game?: GameApi; navigate: Navigate; su
     <div className="grid news">
       <Panel title={m.app.tabs.news}>
         <p className="dim">{t.intro}</p>
+        {entries && (
+          <p>
+            <button type="button" onClick={() => setAll(!allOpen)}>
+              {allOpen ? t.collapseAll : t.expandAll}
+            </button>
+          </p>
+        )}
         {pages > 1 && pager}
         {!entries && !failed && (
           <p className="dim" role="status">
@@ -107,10 +133,18 @@ export function News({ navigate, sub }: { game?: GameApi; navigate: Navigate; su
       </Panel>
       {entries && shown.map(({ version, published }, i) => {
         const entry = entries[version];
+        const open = expanded.has(version);
         return (
-          <section key={version} className="panel news-entry" aria-labelledby={`news-${version}`}>
+          <section key={version} className={open ? 'panel news-entry' : 'panel news-entry collapsed'} aria-labelledby={`news-${version}`}>
             <header className="panel-head">
-              <h2 id={`news-${version}`}>{entry.title}</h2>
+              <h2 id={`news-${version}`}>
+                <button type="button" className="panel-toggle" aria-expanded={open} title={open ? m.common.collapse : m.common.expand} onClick={() => toggle(version)}>
+                  <span className="panel-toggle-mark" aria-hidden="true">
+                    {open ? '▾' : '▸'}
+                  </span>
+                  {entry.title}
+                </button>
+              </h2>
               <span className="dim">
                 <a href={routeHash('news', version)}>{t.version(version)}</a>
                 {' · '}
@@ -118,31 +152,33 @@ export function News({ navigate, sub }: { game?: GameApi; navigate: Navigate; su
                 {start + i === 0 && <span className="badge">{t.latest}</span>}
               </span>
             </header>
-            <ul>
-              {entry.items.map((item) => (
-                <li key={item.text} className="news-item">
-                  <span className={`news-kind ${item.kind}`}>{t.kinds[item.kind]}</span> {item.text}
-                  {item.values && (
-                    <ul className="news-values" aria-label={t.values.label}>
-                      {item.values.map((v) => (
-                        <li key={v.label} className="news-value">
-                          <span className="news-value-label">{v.label}</span>{' '}
-                          <span className="news-value-change">
-                            <span className="sr-only">{t.values.before} </span>
-                            <span className="news-value-before">{v.before}</span>
-                            <span className="news-value-arrow" aria-hidden="true">
-                              {' → '}
+            {open && (
+              <ul>
+                {entry.items.map((item) => (
+                  <li key={item.text} className="news-item">
+                    <span className={`news-kind ${item.kind}`}>{t.kinds[item.kind]}</span> {item.text}
+                    {item.values && (
+                      <ul className="news-values" aria-label={t.values.label}>
+                        {item.values.map((v) => (
+                          <li key={v.label} className="news-value">
+                            <span className="news-value-label">{v.label}</span>{' '}
+                            <span className="news-value-change">
+                              <span className="sr-only">{t.values.before} </span>
+                              <span className="news-value-before">{v.before}</span>
+                              <span className="news-value-arrow" aria-hidden="true">
+                                {' → '}
+                              </span>
+                              <span className="sr-only">, {t.values.after} </span>
+                              <span className="news-value-after">{v.after}</span>
                             </span>
-                            <span className="sr-only">, {t.values.after} </span>
-                            <span className="news-value-after">{v.after}</span>
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </li>
-              ))}
-            </ul>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
           </section>
         );
       })}

@@ -6,16 +6,17 @@ import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
   '0.90.1': {
-    title: 'Bilder für die Forschung und Strategie-Tipps',
+    title: 'Forschungsbilder, Strategie-Tipps und kürzere Seiten',
     items: [
       added('Jede Forschung hat jetzt ein eigenes Bild, z. B. einen Bohrturm für den Tiefenbohrer, ein halb getarntes Schiff für die Tarnfelder oder einen Bauplan für die Sonderprojekte. In der Tabelle steht es neben dem Namen, im Baum bei der ausgewählten Forschung. Wie die Bilder für Gebäude und Schiffe lässt es sich unter Einstellungen → Darstellung an- oder ausschalten.'),
       added('Hilfe: Das neue Thema „Strategien“ stellt sieben Spielstile vor – Wirtschaftsaufbau, früher Angriff, Spionage & Raub, Masse statt Klasse, Verteidigung, Handel und Technologie – jeweils mit Vorgehen, Schwachpunkt und passenden Rassen. Eine Tabelle zeigt, was gegen welche Strategie hilft, und bei jeder Rasse stehen ihre passenden Strategien.'),
       changed('Forschung auf dem Smartphone: Ein Umschalter zeigt jeweils nur eine Ebene statt alle drei untereinander, das spart viel Scrollen. Vorausgewählt ist die Ebene deiner laufenden Forschung, sonst die höchste, in der du etwas erforschen kannst. Am großen Bildschirm bleibt alles wie bisher.'),
+      changed('Neuigkeiten: Ältere Versionen sind eingeklappt und zeigen nur ihre Überschrift, ein Tippen darauf klappt sie auf. „Alle aufklappen“ öffnet die ganze Seite. Die Überschriften älterer Versionen nennen dafür jetzt alle wichtigen Änderungen.'),
       fixed('Forschung: Die Stufe („0 / 10“) bricht nicht mehr auf zwei Zeilen um.'),
     ],
   },
   '0.90.0': {
-    title: 'Bilder, bessere Hilfe und Allianz-Rangliste',
+    title: 'Bilder, Allianz-Rangliste, Größenschutz nach Quadranten und bessere Hilfe',
     items: [
       added('Bilder für Gebäude und Schiffe: Unter „Quadranten“ hat jedes Gebäude ein eigenes Bild, in der Werft jedes Schiff – jede Rasse mit eigenem Baustil, die Größe zeigt die Rolle, Spezialschiffe zeigen ihre Fähigkeit. Bei der Rassenwahl und in der Hilfe siehst du die Flotte jeder Rasse. Unter Einstellungen → Darstellung kannst du sie an- oder ausschalten; automatisch erscheinen sie nur auf großen Bildschirmen.'),
       added('Allianz-Rangliste: Im Reiter „Rangliste“ stehen jetzt auch alle Allianzen nach Punkten, mit Mitgliedern und Quadranten. Punkte und Quadranten sind die Summe aller Mitglieder; deine Allianz ist hervorgehoben.'),
@@ -40,7 +41,7 @@ export const newsEntries = {
     ],
   },
   '0.89.0': {
-    title: 'Hall of Fame und Kampfrechner mit Spezialschiffen',
+    title: 'Hall of Fame, stärkere Spezialschiffe und Aufträge abbrechen',
     items: [
       added('Hall of Fame: Für jede beendete Season siehst du den Sieger und die komplette Endrangliste, auf der Startseite und im Spiel unter Rangliste.'),
       added('Der Kampfrechner zeigt, was Spezialschiffe nach dem Kampf bewirken: zurückgeholte Schiffe der Bergungsträger, assimilierte Schiffe, die Beute der Hortplünderer und die von Glutbombern niedergebrannten Einrichtungen.'),
@@ -73,7 +74,7 @@ export const newsEntries = {
     ],
   },
   '0.88.0': {
-    title: 'Nexium bei Spezialschiffen',
+    title: 'Nexium bei Spezialschiffen und schnellerer Start',
     items: [
       added('Die Kommandozentrale zeigt, wie viel deine Tiefenbohrschiffe je Tick fördern.'),
       changed('Das Spiel startet schneller: Es lädt nur noch die Texte deiner Sprache, die Neuigkeiten erst, wenn du ihren Reiter öffnest.'),
@@ -213,7 +214,7 @@ export const newsEntries = {
     ],
   },
   '0.76.0': {
-    title: 'Größenkorridor nach Raumquadranten',
+    title: 'Größenkorridor nach Quadranten, Quadrantenzahl öffentlich',
     items: [
       changed('Test: Der Größenkorridor für Angriff und Spionage richtet sich jetzt nach den Raumquadranten statt nach den Punkten. Ein Ziel braucht mindestens die Hälfte deiner Quadranten, nach oben gibt es weiter keine Grenze. Einrichtungen und Schiffe verschieben den Korridor nicht mehr.'),
       changed('Die Quadrantenzahl aller Imperien ist jetzt öffentlich und steht in Galaxie und Rangliste, ohne Aufklärung.'),
@@ -232,7 +233,7 @@ export const newsEntries = {
     ],
   },
   '0.74.3': {
-    title: 'Kommandozentrale: dein Imperium zuerst',
+    title: 'Kommandozentrale: dein Imperium zuerst, Kapazität erklärt',
     items: [
       added('Berichte: Aufklärungsberichte lassen sich auf dem Smartphone über „Teilen“ direkt an andere Apps schicken, zum Beispiel an einen Messenger.'),
       changed('Die Übersicht deines Imperiums mit Ressourcen, Gebiet und Einrichtungen steht in der Kommandozentrale jetzt immer an erster Stelle, die Aufträge folgen danach.'),
@@ -265,7 +266,7 @@ export const newsEntries = {
     ],
   },
   '0.72.0': {
-    title: 'Schiffswerte ×10, Schiffsverfall, faire Verluste und eine klügere KI',
+    title: 'Schiffswerte ×10, Schiffsverfall, Einrichtungen ohne Titanium und eine klügere KI',
     items: [
       added('Liegt deine Flotte über der Schiffskapazität, verfallen jeden Tick 10 % der überzähligen Schiffe (mindestens eins) aus dem Heimatsektor, anteilig je Schiffstyp. Das gilt nach dem Abriss von Docks ebenso wie nach dem Verlust von Quadranten. Flotten unterwegs und Schiffe im Bau zählen mit, verfallen aber nicht.'),
       added('Werft und Statusleiste warnen, solange du über der Kapazität liegst, und nennen, wie viele Schiffe zu viel sind. Jeder Verfall erscheint als Meldung.'),
@@ -353,7 +354,7 @@ export const newsEntries = {
     ],
   },
   '0.65.0': {
-    title: 'Keine Grundabwehr mehr, Kampfberichte ohne genaue Verteidigung',
+    title: 'Keine Grundabwehr mehr, Kampfberichte ohne genaue Verteidigung, lernende KI',
     items: [
       added('Computergegner lernen aus verlorenen Angriffen: Scheitern sie an dir, merken sie sich eine Weile, dass du mindestens so stark warst, und greifen erst mit einer größeren Flotte wieder an.'),
       changed('Quadranten verteidigen sich nicht mehr selbst. Kampf- und Spionageabwehr kommen nur noch aus deinen Schiffen. Ohne Spionageschiffe gelingt fremde Spionage fast immer, und Aufklärungsberichte über dich sind vollständig.'),
@@ -366,7 +367,7 @@ export const newsEntries = {
     ],
   },
   '0.64.0': {
-    title: 'Bergung und Konstruktionshallen abgeschwächt',
+    title: 'Bergung und Konstruktionshallen abgeschwächt, KI raubt früher',
     items: [
       changed('Konstruktionshallen senken die Schiffskosten weniger stark. Das Maximum erreichst du weiter bei 15 % Hallen. Hallen lohnen sich für Flottenbauer weiterhin, sind aber kein Muss mehr.', [
         value('Senkung je Prozent deiner Quadranten mit Hallen', '5 %', '4 %'),
@@ -417,7 +418,7 @@ export const newsEntries = {
     ],
   },
   '0.63.0': {
-    title: 'Aufklärung nach Überlegenheit',
+    title: 'Geheimdienstzentrale und Aufklärung nach Überlegenheit',
     items: [
       added('Neue Einrichtung Geheimdienstzentrale: Sie stärkt deinen Spionageangriff und deine Spionageabwehr, je größer ihr Anteil an deinen Quadranten ist (+2 % je Prozent, höchstens +40 %).'),
       changed('Aufklärungsberichte zeigen nur so viel, wie deine Spionage überlegen ist: sonst Quadranten, Einrichtungen und Ressourcen, ab 25 % Überlegenheit auch die Schiffe, ab 50 % auch die Forschung. Das Spionageformular nennt die erwartete Berichtsstufe.'),
@@ -587,7 +588,7 @@ export const newsEntries = {
     ],
   },
   '0.51.0': {
-    title: 'Forschung bis Stufe 10',
+    title: 'Zwei neue Forschungen, alle bis Stufe 10',
     items: [
       added('Neue Forschung Dockerweiterung: Jede Stufe gibt jedem Dock einen Platz mehr für Schiffe.'),
       added('Neue Forschung Spurenanalyse: Jede Stufe gibt 10 % Chance, den Auftraggeber erfolgreicher Spionage gegen dich zu erkennen – auch bei Aufklärung, die du sonst gar nicht bemerkst.'),
@@ -619,7 +620,7 @@ export const newsEntries = {
     items: [changed('„Während du weg warst“ nennt die fertigen Einrichtungen je Art, z. B. „300× Weltraumhafen, 109× Titanium-Mine“.')],
   },
   '0.48.0': {
-    title: 'Notausgang am Markt',
+    title: 'Sofort mit dem System handeln',
     items: [
       added('Sofort mit dem System handeln: Unten auf dem Markt kauft dir das System Titanium jederzeit ab und verkauft es dir – zum schlechtesten erlaubten Preis, dafür ohne Warten und ohne Gebühr. Für Notfälle, wenn gerade kein passendes Angebot da ist.'),
       changed('Handel mit dem System zählt nicht zum Durchschnittspreis; Angebote anderer Imperien sind fast immer günstiger.'),
@@ -833,7 +834,7 @@ export const newsEntries = {
     ],
   },
   '0.32.0': {
-    title: 'Zehn Rassen',
+    title: 'Zehn Rassen, neue Schiffe und Neustart',
     items: [
       added('Vier neue Rassen: Sylphen, Chitari, Pyrarchen und Umbriten. Aus den Eloniden werden die Nyxari.'),
       added('Neue Boni: kürzere Bau- und Flugzeiten, Recycling zerstörter Schiffe, mehr gegnerische Verluste, mehr Beute beim Diebstahl und höhere Verluste fremder Spione.'),
@@ -1046,7 +1047,7 @@ export const newsEntries = {
     ],
   },
   '0.5.0': {
-    title: 'Sprachen und Themes',
+    title: 'Sprachen, Themes und neuer Name',
     items: [
       added('Das Spiel gibt es auf Deutsch und Englisch.'),
       added('Vier Farbthemes zur Auswahl.'),

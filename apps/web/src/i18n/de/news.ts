@@ -13,6 +13,9 @@ export const news = {
   loading: 'Neuigkeiten werden geladen …',
   loadFailed: 'Die Neuigkeiten konnten nicht geladen werden. Bitte prüfe deine Verbindung.',
   retry: 'Erneut versuchen',
+  /** Ältere Versionen sind eingeklappt (0.90.1) */
+  expandAll: 'Alle aufklappen',
+  collapseAll: 'Alle einklappen',
   pager: {
     label: 'Seiten der Neuigkeiten',
     previous: '‹ Vorherige',

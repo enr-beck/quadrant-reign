@@ -388,6 +388,20 @@ test('Neuigkeiten: Hinweis bis zum Öffnen, Versionen neueste zuerst', async ({ 
   // Datum und Uhrzeit des Commits, in der Zeitzone des Browsers
   await expect(entries.first()).toContainText(/Version \d+\.\d+\.\d+ · \d{1,2}\.\d{1,2}\.\d{4}, \d{1,2}:\d{2}/);
   expect(await page.locator('.news-item').count()).toBe(await page.locator('.news-kind').count());
+  // 0.90.1: nur die neueste Version ist aufgeklappt, ältere zeigen nur die Kopfzeile
+  const toggles = entries.locator('h2 button');
+  await expect(toggles.first()).toHaveAttribute('aria-expanded', 'true');
+  await expect(entries.nth(1).locator('.news-item')).toHaveCount(0);
+  await toggles.nth(1).click();
+  await expect(toggles.nth(1)).toHaveAttribute('aria-expanded', 'true');
+  await expect(entries.nth(1).locator('.news-item').first()).toBeVisible();
+  await toggles.first().click();
+  await expect(entries.first().locator('.news-item')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Alle aufklappen' }).click();
+  await expect(entries.locator('h2 button[aria-expanded="false"]')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Alle einklappen' }).click();
+  await expect(page.locator('.news-item')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Alle aufklappen' }).click();
   await expect(newsTab.locator('.badge')).toHaveCount(0);
   await page.screenshot({ path: 'e2e-screenshots/10-neuigkeiten.png', fullPage: true });
 

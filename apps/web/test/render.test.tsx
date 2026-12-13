@@ -497,7 +497,9 @@ describe('Ansichten rendern ohne Fehler', () => {
 
   it('Neuigkeiten: jede Version mit eigener Adresse, zehn je Seite, Sprung auf die Seite der Version', () => {
     const first = renderToStaticMarkup(<News game={api(midGame())} navigate={() => {}} />);
-    expect(first.match(/class="panel news-entry"/g)).toHaveLength(NEWS_PAGE_SIZE);
+    expect(first.match(/class="panel news-entry( collapsed)?"/g)).toHaveLength(NEWS_PAGE_SIZE);
+    // Nur die neueste Version ist aufgeklappt (0.90.1)
+    expect(first.match(/class="panel news-entry"/g)).toHaveLength(1);
     expect(first).not.toContain('Version 0.1.0');
     expect(first).toContain('Seite 1 von');
     const html = renderToStaticMarkup(<News game={api(midGame())} navigate={() => {}} sub="0.1.0" />);

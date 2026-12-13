@@ -158,6 +158,11 @@ forEachWidth((width) => {
     await page.getByRole('link', { name: /^Neuigkeiten/ }).tap();
     await expect(page.locator('.news-entry').first()).toBeVisible();
     await expectMobileLayout(page, width, 'Neuigkeiten ohne Spiel');
+    // Ältere Versionen eingeklappt (0.90.1): Kopfzeile antippen klappt auf
+    const second = page.locator('.news-entry').nth(1);
+    await second.locator('h2 button').tap();
+    await expect(second.locator('.news-item').first()).toBeVisible();
+    await expectMobileLayout(page, width, 'Neuigkeiten aufgeklappt');
     // Blättern (0.80.1): Knöpfe groß genug, zweite Seite passt ebenfalls
     await page.getByRole('button', { name: /Nächste/ }).first().tap();
     await expect(page.getByRole('navigation', { name: 'Seiten der Neuigkeiten' }).first()).toContainText('Seite 2');

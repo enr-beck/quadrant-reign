@@ -14,6 +14,8 @@ Client only; protocol version and save format unchanged.
 
 ### Changed
 - Research table view on smartphones (≤ 720 px): a tier switch (“Tier 1 / 2 / 3”, `role="group"`, 44 px buttons) shows one tier panel at a time instead of all three stacked, cutting the page from about 8 to 3 screen heights at 412 px. The other tiers are only hidden by CSS (`research-tier-hidden`), so desktop keeps all tiers and the DOM is unchanged; the switch starts on the tier of the running research, otherwise the highest tier with something researchable (requirements met, not maxed), otherwise tier 1. `Panel` takes an optional `className` for this.
+- News tab: only the newest version (and a version opened by link, `#news/<version>`) is expanded; older versions show just their title row, which is a toggle button (`aria-expanded`, same style as collapsible panels). “Expand all” / “Collapse all” works on the current page; the state is not stored. Cuts the page from about 10 to 2 screen heights on smartphones.
+- News titles of 14 older versions (0.5.0–0.90.1) reworded so that a collapsed entry names all important changes, e.g. 0.90.0 now mentions size protection by quadrants and 0.89.0 the stronger special ships.
 
 ### Fixed
 - Research tables: the level column (“0 / 10”) no longer wraps onto two lines when the other columns are wide.

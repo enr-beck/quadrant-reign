@@ -10,6 +10,8 @@ export const news: Messages['news'] = {
   loading: 'Loading news …',
   loadFailed: 'The news could not be loaded. Please check your connection.',
   retry: 'Try again',
+  expandAll: 'Expand all',
+  collapseAll: 'Collapse all',
   pager: {
     label: 'News pages',
     previous: '‹ Previous',

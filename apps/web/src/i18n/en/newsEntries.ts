@@ -4,16 +4,17 @@ import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
   '0.90.1': {
-    title: 'Pictures for research and strategy tips',
+    title: 'Research pictures, strategy tips and shorter pages',
     items: [
       added('Every research project now has its own picture, e.g. a drilling rig for Deep Drilling, a half-cloaked ship for Cloaking Fields or a blueprint for Special Projects. In the table it stands next to the name, in the tree next to the selected research. Like the pictures for buildings and ships you can switch it on or off under Settings → Display.'),
       added('Help: the new topic “Strategies” presents seven play styles – economic growth, early attack, espionage & theft, quantity over quality, defense, trade and technology – each with how it works, its weak spot and the races that suit it. A table shows what works against which strategy, and every race lists the strategies that suit it.'),
       changed('Research on smartphones: a switch shows one tier at a time instead of all three stacked, which saves a lot of scrolling. It starts on the tier of your running research, otherwise the highest tier where you can research something. On large screens nothing changes.'),
+      changed('News: older versions are collapsed and show only their title; tap it to expand. “Expand all” opens the whole page. To go with this, the titles of older versions now name all important changes.'),
       fixed('Research: the level (“0 / 10”) no longer wraps onto two lines.'),
     ],
   },
   '0.90.0': {
-    title: 'Graphics, better help and alliance ranking',
+    title: 'Graphics, alliance ranking, size protection by quadrants and better help',
     items: [
       added('Pictures for buildings and ships: under “Quadrants” every building has its own picture, in the shipyard every ship – each race with its own style, the size shows the role, special ships show their ability. In the race selection and the help you see each race\'s fleet. Under Settings → Display you can switch them on or off; automatically they only appear on large screens.'),
       added('Alliance ranking: the “Ranking” tab now also lists all alliances by points, with members and quadrants. Points and quadrants are the sum of all members; your alliance is highlighted.'),
@@ -38,7 +39,7 @@ export const newsEntries: NewsEntries = {
     ],
   },
   '0.89.0': {
-    title: 'Hall of fame and combat calculator with special ships',
+    title: 'Hall of fame, stronger special ships and cancelling orders',
     items: [
       added('Hall of fame: for every ended season you see the winner and the complete final ranking, on the start page and in the game under Ranking.'),
       added('The combat calculator shows what special ships do after the battle: ships recovered by salvage carriers, assimilated ships, the loot of hoard raiders and the facilities burned down by cinder bombers.'),
@@ -71,7 +72,7 @@ export const newsEntries: NewsEntries = {
     ],
   },
   '0.88.0': {
-    title: 'Nexium for special ships',
+    title: 'Nexium for special ships and a faster start',
     items: [
       added('The command center shows how much your Deep Drillers produce per tick.'),
       changed('The game starts faster: it only loads the texts of your language, and the news only when you open their tab.'),
@@ -211,7 +212,7 @@ export const newsEntries: NewsEntries = {
     ],
   },
   '0.76.0': {
-    title: 'Size corridor by space quadrants',
+    title: 'Size corridor by quadrants, quadrant counts public',
     items: [
       changed('Trial: the size corridor for attacks and espionage now depends on space quadrants instead of score. A target needs at least half as many quadrants as you; there is still no upper limit. Facilities and ships no longer shift the corridor.'),
       changed('The quadrant count of every empire is now public and shown in the galaxy and the ranking, without reconnaissance.'),
@@ -230,7 +231,7 @@ export const newsEntries: NewsEntries = {
     ],
   },
   '0.74.3': {
-    title: 'Command center: your empire first',
+    title: 'Command center: your empire first, capacity explained',
     items: [
       added('Reports: on your phone, recon reports can be sent straight to other apps with “Share”, for example to a messenger.'),
       changed('The overview of your empire with resources, territory and facilities now always comes first in the command center; missions follow it.'),
@@ -263,7 +264,7 @@ export const newsEntries: NewsEntries = {
     ],
   },
   '0.72.0': {
-    title: 'Ship values ×10, ship decay, fair losses and a smarter AI',
+    title: 'Ship values ×10, ship decay, facilities without titanium and a smarter AI',
     items: [
       added('If your fleet is over ship capacity, 10 % of the excess ships (at least one) are lost from your home sector every tick, proportionally by ship type. This applies after demolishing docks as well as after losing quadrants. Fleets underway and ships under construction count, but are not lost.'),
       added('The shipyard and the status bar warn you while you are over capacity and show how many ships are too many. Every decay shows up as a message.'),
@@ -351,7 +352,7 @@ export const newsEntries: NewsEntries = {
     ],
   },
   '0.65.0': {
-    title: 'No more base defense, combat reports without exact defense',
+    title: 'No more base defense, combat reports without exact defense, a learning AI',
     items: [
       added('AI opponents learn from lost attacks: if they fail against you, they remember for a while that you were at least that strong and only attack again with a bigger fleet.'),
       changed('Quadrants no longer defend themselves. Combat and spy defense now come only from your ships. Without spy ships, enemy espionage almost always succeeds and recon reports on you are complete.'),
@@ -364,7 +365,7 @@ export const newsEntries: NewsEntries = {
     ],
   },
   '0.64.0': {
-    title: 'Salvage and construction halls weakened',
+    title: 'Salvage and construction halls weakened, AI raids earlier',
     items: [
       changed('Construction halls lower ship costs less. You still reach the maximum at 15 % halls. Halls still pay off for fleet builders, but they are no longer a must.', [
         value('Reduction per percent of your quadrants with halls', '5 %', '4 %'),
@@ -415,7 +416,7 @@ export const newsEntries: NewsEntries = {
     ],
   },
   '0.63.0': {
-    title: 'Recon by superiority',
+    title: 'Intelligence center and recon by superiority',
     items: [
       added('New facility intelligence center: it strengthens your spy attack and spy defense the larger its share of your quadrants (+2 % per percent, up to +40 %).'),
       changed('Recon reports only show as much as your espionage is superior: otherwise quadrants, facilities and resources, from 25 % superiority also the ships, from 50 % also the research. The spy form shows the expected report level.'),
@@ -585,7 +586,7 @@ export const newsEntries: NewsEntries = {
     ],
   },
   '0.51.0': {
-    title: 'Research up to level 10',
+    title: 'Two new research projects, all up to level 10',
     items: [
       added('New research Dock Extension: each level gives every dock room for one more ship.'),
       added('New research Trace Analysis: each level gives a 10% chance to identify the sender of successful espionage against you – even recon you would otherwise not notice at all.'),
@@ -617,7 +618,7 @@ export const newsEntries: NewsEntries = {
     items: [changed('"While you were away" lists the finished facilities by type, e.g. "300× Spaceport, 109× Titanium Mine".')],
   },
   '0.48.0': {
-    title: 'An emergency exit at the market',
+    title: 'Trade instantly with the system',
     items: [
       added('Trade with the system right away: at the bottom of the market, the system buys titanium from you and sells it to you at any time – at the worst allowed price, but without waiting and without a fee. For emergencies when no matching offer is around.'),
       changed('Trades with the system do not count towards the average price; offers from other empires are almost always better.'),
@@ -831,7 +832,7 @@ export const newsEntries: NewsEntries = {
     ],
   },
   '0.32.0': {
-    title: 'Ten races',
+    title: 'Ten races, new ships and a fresh start',
     items: [
       added('Four new races: Sylphs, Chitari, Pyrarchs and Umbrites. The Elonids become the Nyxari.'),
       added('New bonuses: shorter build and flight times, recycling of destroyed ships, more enemy losses, more loot from theft and higher losses of enemy spies.'),
@@ -1044,7 +1045,7 @@ export const newsEntries: NewsEntries = {
     ],
   },
   '0.5.0': {
-    title: 'Languages and themes',
+    title: 'Languages, themes and a new name',
     items: [
       added('The game is available in German and English.'),
       added('Four colour themes to choose from.'),
