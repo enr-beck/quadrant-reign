@@ -1,4 +1,5 @@
 import { expect, test } from '../test';
+import { allianceSession, loadSession } from '../fixtures';
 import { openTab } from '../nav';
 import { startGame, ticks } from './helpers';
 
@@ -148,6 +149,8 @@ test('Rangliste: alle Imperien nach Punkten, eigenes hervorgehoben', async ({ pa
   // Angriffs-Status seit 0.81.1 nur als Etikett am Namen (zu Beginn ist niemand eingeschränkt)
   await expect(panel.getByRole('columnheader', { name: 'Angriffs-Status' })).toHaveCount(0);
   await expect(rows.locator('.siege')).toHaveCount(0);
+  // Im Einzelspiel ohne Allianzen keine Allianz-Rangliste (Phase 117)
+  await expect(page.getByRole('heading', { name: 'Allianzen' })).toHaveCount(0);
   await page.screenshot({ path: 'e2e-screenshots/50-rangliste.png', fullPage: true });
 
   // Punkte ändern sich mit dem Spiel: gekaufte Quadranten erhöhen die eigenen Punkte, sobald sie angekommen sind
@@ -159,4 +162,43 @@ test('Rangliste: alle Imperien nach Punkten, eigenes hervorgehoben', async ({ pa
   await expect
     .poll(async () => Number((await own.locator('td[data-label="Punkte"]').textContent())!.replace(/\D/g, '')))
     .toBeGreaterThan(before);
+});
+
+test('Allianz-Rangliste: Allianzen nach Punkten mit Quadranten und Mitgliedern, eigene hervorgehoben (Phase 117)', async ({ page }) => {
+  const { session, me, ally, others } = allianceSession();
+  await loadSession(page, session);
+  await openTab(page, 'Rangliste');
+  const panel = page.locator('.panel').filter({ has: page.getByRole('heading', { name: 'Allianzen' }) });
+  const rows = panel.locator('tbody tr');
+  await expect(rows).toHaveCount(2);
+  // Summen aus der Imperiums-Rangliste: Punkte und Quadranten je Mitglied
+  const empireRows = page.locator('table.ranking:not(.alliance-ranking) tbody tr');
+  const numberIn = async (name: string, label: string) =>
+    Number((await empireRows.filter({ hasText: name }).locator(`td[data-label="${label}"]`).textContent())!.replace(/\D/g, ''));
+  const sum = async (ids: string[], label: string) => {
+    let total = 0;
+    for (const id of ids) total += await numberIn(session.state.empires[id]!.name, label);
+    return total;
+  };
+  const nebel = rows.nth(0);
+  const stern = rows.nth(1);
+  await expect(nebel).toContainText('1.');
+  await expect(nebel).toContainText('Nebelpakt [NP]');
+  await expect(stern).toContainText('2.');
+  await expect(stern).toContainText('Sternenbund [SB]');
+  await expect(nebel.locator('td[data-label="Mitglieder"]')).toHaveText('2');
+  await expect(stern.locator('td[data-label="Mitglieder"]')).toHaveText('2');
+  const fmt = (n: number) => n.toLocaleString('de-DE');
+  await expect(nebel.locator('td[data-label="Punkte"]')).toHaveText(fmt(await sum(others, 'Punkte')));
+  await expect(stern.locator('td[data-label="Punkte"]')).toHaveText(fmt(await sum([me, ally], 'Punkte')));
+  await expect(nebel.locator('td[data-label="Quadranten"]')).toHaveText(fmt(await sum(others, 'Quadranten')));
+  await expect(stern.locator('td[data-label="Quadranten"]')).toHaveText(fmt(await sum([me, ally], 'Quadranten')));
+  // Rückstand auf die bessere Allianz, eigene hervorgehoben und in der Kopfzeile
+  await expect(nebel.locator('td[data-label="Rückstand"]')).toHaveText('–');
+  await expect(stern.locator('td[data-label="Rückstand"]')).toHaveText('−' + fmt((await sum(others, 'Punkte')) - (await sum([me, ally], 'Punkte'))));
+  await expect(stern).toHaveAttribute('aria-current', 'true');
+  await expect(stern).toContainText('Deine');
+  await expect(panel.getByText('Deine Allianz: Platz 2 von 2')).toBeVisible();
+  await expect(stern.locator('td[data-label="Mitglieder"]')).toHaveAttribute('title', new RegExp('E2E-Imperium'));
+  await panel.screenshot({ path: 'e2e-screenshots/117-allianz-rangliste.png' });
 });

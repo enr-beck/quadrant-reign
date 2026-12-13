@@ -290,6 +290,16 @@ export const ranking = {
   you: 'Du',
   ai: 'KI',
   protectedUntil: (n: N) => `Anfängerschutz bis Tick ${n}`,
+  // Phase 117: Allianz-Rangliste
+  alliances: {
+    title: 'Allianzen',
+    ownRank: (rank: N, total: N) => `Deine Allianz: Platz ${rank} von ${total}`,
+    alliance: 'Allianz',
+    members: 'Mitglieder',
+    yours: 'Deine',
+    empty: 'Noch gibt es keine Allianz. Gründen kannst du eine im Reiter „Allianz“.',
+    note: 'Punkte und Quadranten sind die Summe aller Mitglieder.',
+  },
   // Phase 104: Endrangliste und Hall of Fame
   finalTitle: 'Endstand der Season',
   finalNote: 'Die Season ist beendet. Diese Rangliste ist der Endstand; die Sieger stehen in der Hall of Fame.',

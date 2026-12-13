@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { emblemFromKey } from '../src/emblem';
 import { toPublicEmpire } from '../src/protection';
-import { getRanking, getSeasonWinners } from '../src/ranking';
-import type { PublicEmpire } from '../src/types';
+import { getAllianceRanking, getRanking, getSeasonWinners } from '../src/ranking';
+import type { Alliance, PublicEmpire } from '../src/types';
 import { getPlayerView } from '../src/view';
 import { testGame } from './helpers';
 
@@ -66,5 +66,30 @@ describe('getSeasonWinners (Phase 104)', () => {
     expect(getSeasonWinners([{ rank: 1, isAI: true }, { rank: 2, isAI: false }])).toEqual([{ rank: 1, isAI: true }]);
     expect(getSeasonWinners([{ rank: 1 }, { rank: 1 }, { rank: 3 }])).toHaveLength(2);
     expect(getSeasonWinners([])).toEqual([]);
+  });
+});
+
+describe('getAllianceRanking (Phase 117)', () => {
+  const alliance = (id: number, name: string, members: string[]): Alliance => ({ id, name, tag: name.toUpperCase(), founderId: members[0]!, members, invites: [], foundedTick: 0 });
+  const withQuadrants = (e: PublicEmpire, quadrants: number): PublicEmpire => ({ ...e, quadrants });
+
+  it('summiert gerundete Punkte und Quadranten der Mitglieder, sortiert nach Punkten', () => {
+    const empires = byId([withQuadrants(empire('a', 100.4), 120), withQuadrants(empire('b', 200.5), 80), withQuadrants(empire('c', 500), 300), empire('d', 50)]);
+    const ranking = getAllianceRanking([alliance(1, 'x', ['a', 'b']), alliance(2, 'y', ['c'])], empires);
+    expect(ranking.map((r) => [r.alliance.name, r.rank, r.points, r.quadrants, r.members, r.behind])).toEqual([
+      ['y', 1, 500, 300, 1, 0],
+      ['x', 2, 301, 200, 2, 199],
+    ]);
+  });
+
+  it('gleiche Punkte teilen sich den Platz (Reihenfolge nach ID), fehlende Mitglieder zählen nicht', () => {
+    const empires = byId([empire('a', 100), empire('b', 100), empire('c', 300)]);
+    const ranking = getAllianceRanking([alliance(3, 'z', ['a', 'gone']), alliance(2, 'w', ['b']), alliance(1, 'v', ['c'])], empires);
+    expect(ranking.map((r) => [r.alliance.name, r.rank, r.members, r.behind])).toEqual([
+      ['v', 1, 1, 0],
+      ['w', 2, 1, 200],
+      ['z', 2, 1, 200],
+    ]);
+    expect(getAllianceRanking([], empires)).toEqual([]);
   });
 });

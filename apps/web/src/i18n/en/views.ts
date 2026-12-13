@@ -290,6 +290,16 @@ export const ranking: Messages['ranking'] = {
   you: 'You',
   ai: 'AI',
   protectedUntil: (n: N) => `Newbie protection until tick ${n}`,
+  // Phase 117: alliance ranking
+  alliances: {
+    title: 'Alliances',
+    ownRank: (rank: N, total: N) => `Your alliance: rank ${rank} of ${total}`,
+    alliance: 'Alliance',
+    members: 'Members',
+    yours: 'Yours',
+    empty: 'There is no alliance yet. You can found one in the “Alliance” tab.',
+    note: 'Points and quadrants are the sum of all members.',
+  },
   // Phase 104: final ranking and hall of fame
   finalTitle: 'Final season ranking',
   finalNote: 'The season has ended. This ranking is the final standing; the winners are in the hall of fame.',

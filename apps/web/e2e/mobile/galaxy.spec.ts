@@ -1,5 +1,5 @@
 import { expect, test } from '../test';
-import { attackedSession, fleetSession, loadSession, reconSession, revengeExpiringSession, siegeSession } from '../fixtures';
+import { allianceSession, attackedSession, fleetSession, loadSession, reconSession, revengeExpiringSession, siegeSession } from '../fixtures';
 import { openTab } from '../nav';
 import { startGame, screenshot, expectMobileLayout, forEachWidth } from './helpers';
 
@@ -38,6 +38,16 @@ forEachWidth((width) => {
     await expect(page.locator('table.ranking td:nth-child(2) .siege').first()).toBeVisible();
     await expectMobileLayout(page, width, 'Rangliste mit Angriffs-Status');
     await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-33-rangliste-status.png`, fullPage: true });
+  });
+
+  test('Allianz-Rangliste als Karten (Phase 117)', async ({ page }) => {
+    await loadSession(page, allianceSession().session);
+    await openTab(page, 'Rangliste', 'tap');
+    const panel = page.locator('.panel').filter({ has: page.getByRole('heading', { name: 'Allianzen' }) });
+    await expect(panel.locator('tbody tr')).toHaveCount(2);
+    await panel.scrollIntoViewIfNeeded();
+    await expectMobileLayout(page, width, 'Allianz-Rangliste');
+    await panel.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-117-allianz-rangliste.png` });
   });
 
   test('Ranglisten-Karte: zweimal tippen öffnet das Imperium in der Galaxie', async ({ page }) => {

@@ -1,4 +1,4 @@
-import { getRanking, isNewbieProtected } from '@quadrant-reign/game-core';
+import { getAllianceRanking, getRanking, isNewbieProtected } from '@quadrant-reign/game-core';
 import { AdminTag } from '../components/AdminTag';
 import { AllianceTag } from '../components/AllianceTag';
 import { Emblem } from '../components/Emblem';
@@ -67,6 +67,7 @@ export function Ranking({ game }: { game: GameApi }) {
         </table>
         <p className="dim small">{t.note}</p>
       </Panel>
+      <AllianceRanking game={game} />
       {game.online && (
         <Panel title={t.hallOfFame.title} wide>
           <OnlineHallOfFame serverUrl={game.online.serverUrl} refreshKey={endedAt} />
@@ -74,5 +75,62 @@ export function Ranking({ game }: { game: GameApi }) {
         </Panel>
       )}
     </div>
+  );
+}
+
+/**
+ * Allianz-Rangliste (Phase 117): Punkte und Quadranten aller Mitglieder summiert, die eigene Allianz hervorgehoben.
+ * Nur, wenn es Allianzen gibt oder online gespielt wird (im Einzelspiel gibt es keine).
+ */
+function AllianceRanking({ game }: { game: GameApi }) {
+  const { m, fmt } = useI18n();
+  const t = m.ranking;
+  const a = t.alliances;
+  const { view } = game;
+  const ranking = getAllianceRanking(view.alliances, view.empires);
+  if (ranking.length === 0 && !game.online) return null;
+  const own = ranking.find((r) => r.alliance.members.includes(view.playerId));
+
+  return (
+    <Panel title={a.title} aside={own && <span className="dim">{a.ownRank(fmt(own.rank), fmt(ranking.length))}</span>}>
+      {ranking.length === 0 ? (
+        <p className="dim">{a.empty}</p>
+      ) : (
+        <>
+          <table className="data ranking alliance-ranking">
+            <thead>
+              <tr>
+                <th className="num">{t.rank}</th>
+                <th>{a.alliance}</th>
+                <th className="num">{a.members}</th>
+                <th className="num">{m.quadrantIntel.column}</th>
+                <th className="num">{t.score}</th>
+                <th className="num">{t.behind}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ranking.map(({ rank, alliance, points, quadrants, members, behind }) => {
+                const isOwn = alliance === own?.alliance;
+                const names = alliance.members.map((id) => view.empires[id]?.name).filter((n) => n !== undefined).join(', ');
+                return (
+                  <tr key={alliance.id} className={isOwn ? 'highlight' : undefined} aria-current={isOwn ? 'true' : undefined}>
+                    <td className="num rank">{fmt(rank)}.</td>
+                    <td>
+                      {alliance.name} <span className="tag alliance-tag">[{alliance.tag}]</span>
+                      {isOwn && <span className="tag">{a.yours}</span>}
+                    </td>
+                    <td className="num" data-label={a.members} title={names}>{fmt(members)}</td>
+                    <QuadrantCell quadrants={quadrants} />
+                    <td className="num" data-label={t.score}><Num value={points} /></td>
+                    <td className="num dim" data-label={t.behind}>{behind > 0 ? <>−<Num value={behind} /></> : '–'}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          <p className="dim small">{a.note}</p>
+        </>
+      )}
+    </Panel>
   );
 }

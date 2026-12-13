@@ -6,7 +6,10 @@ Larger changes and everything that affects the server (server code, protocol, sa
 
 ## [0.90.0] - 2026-12-13
 
-Phase 116: size protection counts quadrants instead of points (player feedback #27); protocol version and save format unchanged.
+Phases 116 and 117: size protection counts quadrants instead of points (player feedback #27) and an alliance ranking (client); protocol version and save format unchanged.
+
+### Added
+- Alliance ranking (phase 117): the “Ranking” tab gets an “Alliances” section listing all alliances by points, with members, quadrants and the gap to the next better alliance; your own alliance is highlighted and its rank shown in the header. Points and quadrants are the sums over all members (points as rounded in the empire ranking); equal points share a rank. New pure function `getAllianceRanking(alliances, empires)` in `game-core/src/ranking.ts` working on the public player view, so no server or protocol change. The section is hidden in single-player games without alliances and shows a hint online while none exists.
 
 ### Changed
 - Size protection (`getSizeProtectionFactor`, phase 46) now compares the quadrants of attacker and defender instead of their points, like the attack corridor since 0.76.0. The defender still loses only (defender ÷ attacker)^`SIZE_PROTECTION_EXPONENT` (unchanged 2) of the usual ship losses and conquest. Before, an attacker with a large fleet or much research conquered far less than its quadrant lead suggested: live, a won attack with about 340 against 260 quadrants took 9 instead of 26 quadrants; it now takes 15. Fleet and research no longer reduce the attacker's own conquest.

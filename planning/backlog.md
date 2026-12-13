@@ -16,7 +16,7 @@ Nur offene Ideen, grob nach Thema gruppiert. Erst bei Beginn bekommen sie eine P
   - Mit Konten kann ein Konto in mehreren Welten je ein Imperium haben.
   - Zu bedenken: Bei langen Ticks dauern Flüge sehr lange, offensive Rassen (Drakoniden) passen dann schlecht; die Rassenbalance hängt vom Tempo ab.
 - [ ] **Allianzen ausbauen** (Soziales; Grundumfang mit Gründen, Einladen, Verlassen, Gründer/Mitglied, Schutz unter Verbündeten und Allianz-Kanal → Phase 91, 0.85.0). Offen:
-  - Weitere Rollen und Rechte (z. B. Stellvertreter, der einladen darf), Allianz-Rangliste, Allianzen der KI.
+  - Weitere Rollen und Rechte (z. B. Stellvertreter, der einladen darf), Allianzen der KI. (Allianz-Rangliste → Phase 117, 0.90.0)
   - Racherecht für Allianzmitglieder des Opfers (der Teil für das Opfer selbst ist Phase 15): In dieser Zeit gilt für sie ein erweiterter Korridor gegen den Angreifer. Schutzregel in `protection.ts`, braucht Tests.
   - Moderation bzw. Sanktionen für gemeldete Nachrichten (Moderationsansicht).
 - [ ] **Achievements (Erfolge)** (User): Dauerhafte Abzeichen für besondere Leistungen, unabhängig von der Auftragskette, z. B. erster gewonnener Angriff, 10 abgewehrte Angriffe, eine Forschung auf Stufe 10, alle Forschungen ausgeforscht, 1.000 Quadranten, Platz 1 der Rangliste, erfolgreicher Ressourcenraub. Anzeige in einer eigenen Ansicht und evtl. neben dem Namen in Rangliste und Galaxie. Offen: Belohnungen (eher nur Ehre, damit sie das Balancing nicht verschieben), je Partie oder je Konto (je Konto braucht Server und Datenbank, passend zu den Seasons), welche Zähler neu in `EmpireStats` müssen. Eigene Phase.

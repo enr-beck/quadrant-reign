@@ -4,8 +4,9 @@ import { added, changed, fixed } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
   '0.90.0': {
-    title: 'Size protection by quadrants',
+    title: 'Alliance ranking and size protection by quadrants',
     items: [
+      added('Alliance ranking: the “Ranking” tab now also lists all alliances by points, with members and quadrants. Points and quadrants are the sum of all members; your alliance is highlighted.'),
       changed('Size protection now counts quadrants instead of points, just like the choice of attack targets. A large fleet or a lot of research no longer lowers your own conquest: with 340 against 260 quadrants you now conquer 15 instead of 9 quadrants. Against an empire twice its size the defender still loses only a quarter.'),
       changed('The combat calculator shows your and your opponent\'s quadrants for size protection.'),
     ],

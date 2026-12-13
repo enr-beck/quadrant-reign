@@ -96,6 +96,23 @@ export function hangarSession(fleetShips = 60) {
 }
 
 /**
+ * Zwei Allianzen für die Allianz-Rangliste (Phase 117): der Spieler mit einem Gegner („Sternenbund“) und die beiden
+ * übrigen Gegner („Nebelpakt“), deren Punkte und Quadranten deutlich höher sind.
+ */
+export function allianceSession() {
+  const s = createSession({ playerName: 'E2E-Imperium', race: 'terran', opponents: 3, seed: 7 });
+  const me = s.playerId;
+  const [ally, ...others] = Object.keys(s.state.empires).filter((id) => id !== me).sort();
+  let state = s.state;
+  for (const id of others) state = updateEmpire(state, id, (e) => ({ ...e, quadrants: e.quadrants * 3 }));
+  const alliances = [
+    { id: 1, name: 'Sternenbund', tag: 'SB', founderId: me, members: [me, ally!], invites: [], foundedTick: 0 },
+    { id: 2, name: 'Nebelpakt', tag: 'NP', founderId: others[0]!, members: others, invites: [], foundedTick: 0 },
+  ];
+  return { session: { ...s, state: { ...state, alliances } }, me, ally: ally!, others };
+}
+
+/**
  * Spielstand nach einem getarnten Angriff der Umbriten auf den Spieler (Phase 83): Der Bericht des Verteidigers nennt den
  * Angreifer nicht und gibt kein Racherecht. Der Zufall wird je Versuch neu gesetzt, bis der Angriff getarnt ist.
  */
