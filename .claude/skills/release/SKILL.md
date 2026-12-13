@@ -1,6 +1,6 @@
 ---
 name: release
-description: Bump the Quadrant Reign version (next minor 0.<n+1>.0 or patch 0.<n>.<m+1>, numbered without gaps) and update every place that must match - all package.json files, package-lock.json, CHANGELOG.md, apps/web/src/news.ts and newsEntries in i18n/de|en/newsEntries.ts - then verify with news.test.ts. Use when a phase or a fix is finished and needs a version, or when the user says "release", "Version erhöhen", "Changelog", "Neuigkeiten".
+description: Bump the Quadrant Reign version (next minor 0.<n+1>.0 or patch 0.<n>.<m+1>, numbered without gaps) and update every place that must match - all package.json files, package-lock.json, CHANGELOG.md, apps/web/src/news.ts and newsEntries in i18n/de|en/newsEntries.ts, refresh the screenshots shown in the guide and help (npm run screenshots, check what changed) - then verify with news.test.ts. Use when a phase or a fix is finished and needs a version, or when the user says "release", "Version erhöhen", "Changelog", "Neuigkeiten".
 argument-hint: "[minor|patch] [Kurzbeschreibung]"
 ---
 
@@ -27,7 +27,7 @@ git fetch --tags --quiet; v=$(node -p "require('./package.json').version"); git 
   - Den vorhandenen Eintrag in `newsEntries` (`i18n/de/newsEntries.ts`/`i18n/en/newsEntries.ts`) ergänzen; den Titel bei Bedarf so anpassen, dass er alle Inhalte abdeckt. Reihenfolge `added` → `changed` → `fixed` beibehalten.
   - `published` in `news.ts` auf die aktuelle Zeit setzen und das Datum im CHANGELOG-Abschnitt passend nachziehen.
   - Bei einer neuen Phase: In deren Phasen-Datei und in der Tabelle in `plan.md` die offene Version eintragen (z. B. „Version 0.72.0“).
-  - Danach Schritte 6–8.
+  - Danach Schritte 6–8 (Schritt 6, die Screenshots, gehört immer dazu).
 
 ## Schritte
 
@@ -48,15 +48,25 @@ git fetch --tags --quiet; v=$(node -p "require('./package.json').version"); git 
    ```
    - Reihenfolge immer `added` → `changed` → `fixed`; dieselben Arten in derselben Reihenfolge in beiden Sprachen.
    - Text für **Spieler**: kurz, ohne Code-Begriffe, Du-Form im Deutschen; Text nicht mit „Neu:“/„Fixed:“ o. ä. beginnen.
-6. **Screenshots der Anleitung**: Haben sich seit dem letzten Lauf Ansichten sichtbar geändert (Navigation, Panels, Texte), `npm run screenshots` ausführen (schreibt `docs/screenshots/de|en` als WebP, nie PNG; die Anleitung „So wird gespielt“ zeigt sie). Schlägt das Skript fehl, `apps/web/screenshots/*.ts` anpassen. Eine Auswahl der Bilder ansehen und mit committen.
+6. **Screenshots von Anleitung und Hilfe – bei jedem Release Pflicht** (User, 2026-12-13): bei jeder neuen Version, beim Einarbeiten in eine offene Version und noch einmal vor jedem Tag. Die Bilder in `docs/screenshots/de|en` (WebP, nie PNG) zeigen die Anleitung „So wird gespielt“, die Hilfe (Link zur Anleitung, Bild `11-help`) und das README.
+   1. `npm run screenshots` im Wurzelverzeichnis ausführen (Playwright, Desktop + Pixel 7, Deutsch und Englisch, ~20 s). Läuft `npm run dev`, vorher beenden. Schlägt das Skript fehl, `apps/web/screenshots/*.ts` anpassen (z. B. geänderte Beschriftungen, neue Ladezustände).
+   2. Geänderte Bilder ermitteln: `git status --short docs/screenshots`. Die WebP-Kodierung ist deterministisch: Unveränderte Ansichten ergeben exakt dieselbe Datei, jeder Eintrag in der Liste ist also eine echte Änderung der Darstellung.
+   3. **Plausibilität prüfen**, bevor committet wird – Größen alt/neu vergleichen:
+      ```bash
+      for f in $(git diff --name-only -- docs/screenshots); do echo "$f $(git cat-file -s HEAD:$f) -> $(stat -c %s $f)"; done
+      ```
+      Schrumpft ein Bild stark (unter etwa die Hälfte), ist es fast immer leer oder unvollständig fotografiert (Beispiel 0.90.1: nachgeladene Ansichten waren beim Foto noch nicht gerendert; `openTab` in `screenshots/load.ts` wartet seitdem auf `main .view[data-view=…]`). Diese Bilder und eine kleine Auswahl der übrigen geänderten ansehen (je Sprache höchstens zwei); bewusst kleinere Bilder (weniger Inhalt in der Ansicht) im Abschluss kurz begründen.
+   4. Nichts geändert → im Abschluss „Screenshots aktuell“ melden. Sonst die geänderten Bilder (und ggf. Skriptanpassungen) mit `git add docs/screenshots apps/web/screenshots` stagen und mit committen: bei einer neuen Version im Release-Commit, sonst als eigener Commit `Refresh documentation screenshots (<version>)`.
 7. **Planung**: Bei Minor-Version Statuslog/Stand in `planning/phase-<nr>-*.md` (dreistellige Nummer, z. B. `phase-101-*.md`) und die Zeile in der Phasen-Tabelle von `planning/plan.md` aktualisieren (Version, abgeschlossen).
 8. **Prüfen**: `npx vitest run apps/web/test/news.test.ts` (aus dem Wurzelverzeichnis bzw. `-w apps/web`), danach `npm run typecheck`. Bei Fehlern korrigieren, bis alles grün ist.
 
 ## Nicht tun
-- **Keine Tags** setzen oder pushen (`v0.x.y` löst Deployment auf GitHub Pages bzw. Hetzner und ein GitHub-Release mit dem CHANGELOG-Abschnitt aus) – nur wenn der User es ausdrücklich verlangt, und erst, wenn der E2E-Lauf auf GitHub für den Commit grün ist und alle drei Projekte enthielt, also kein Teillauf mit `[e2e: …]` in der Commit-Message war (`gh run list --workflow=e2e.yml --limit 3`; sonst `gh workflow run e2e.yml`). Vorher den Titel der Neuigkeit prüfen (Abschnitt „Vor dem Tag“).
+- **Keine Tags** setzen oder pushen (`v0.x.y` löst Deployment auf GitHub Pages bzw. Hetzner und ein GitHub-Release mit dem CHANGELOG-Abschnitt aus) – nur wenn der User es ausdrücklich verlangt, und erst, wenn der E2E-Lauf auf GitHub für den Commit grün ist und alle drei Projekte enthielt, also kein Teillauf mit `[e2e: …]` in der Commit-Message war (`gh run list --workflow=e2e.yml --limit 3`; sonst `gh workflow run e2e.yml`). Vorher Screenshots und Titel der Neuigkeit prüfen (Abschnitt „Vor dem Tag“).
 - Nicht committen, außer der User verlangt es.
 
-## Vor dem Tag: Titel der Neuigkeit prüfen
+## Vor dem Tag: Screenshots und Titel der Neuigkeit prüfen
+Zuerst Schritt 6 (Screenshots) auf dem zu taggenden Stand ausführen. Geänderte Bilder committen und pushen und erst taggen, wenn der E2E-Lauf für diesen Commit grün ist.
+
 In eine offene Version kommen oft noch viele Änderungen nach dem ersten Eintrag; der Titel beschreibt dann nur noch den Anfang. Deshalb vor jedem Tag (bzw. wenn der User „Release“/Veröffentlichen verlangt):
 1. Den Titel der Version in `i18n/de/newsEntries.ts` und `en/newsEntries.ts` mit allen `items` des Eintrags und `git log --oneline v<letzter Tag>..HEAD` vergleichen.
 2. Deckt er die Inhalte nicht mehr ab, die Spieler am deutlichsten bemerken, dem User 2–3 kurze Titelvorschläge (de/en) mit Empfehlung nennen und erst nach seiner Wahl in beiden Sprachen ändern; passt er noch, das kurz bestätigen.
@@ -68,4 +78,4 @@ In eine offene Version kommen oft noch viele Änderungen nach dem ersten Eintrag
 3. **Planung**: Statuslog-Zeile mit Commit, Tag, Workflow-Ergebnis und `/health` in die Phasen-Datei, committen und pushen (`Planning: phase <nr> released as v<version>`). Commit-Messages auf Englisch, Format wie `Phase 44: <summary> (0.44.0)` bzw. `<summary> (0.44.1)`, direkt auf `master`.
 
 ## Abschluss
-Kurz melden: alte → neue Version (bzw. „in offene Version x.y.z eingearbeitet“), Titel der Neuigkeit (de), Testergebnis.
+Kurz melden: alte → neue Version (bzw. „in offene Version x.y.z eingearbeitet“), Titel der Neuigkeit (de), Testergebnis und Screenshots (welche geändert bzw. „aktuell“).
