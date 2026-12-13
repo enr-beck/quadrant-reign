@@ -131,7 +131,7 @@ export function SettingsView(_props: { game: GameApi; navigate: Navigate; sub?: 
   );
 }
 
-/** Darstellung (0.90.0): Zusatzgrafiken für Gebäude automatisch, an oder aus. */
+/** Darstellung (0.90.0): Zusatzgrafiken für Gebäude automatisch, an oder aus; Rassenmuster im Hintergrund an/aus (0.91.2). */
 function DisplayPanel() {
   const { m } = useI18n();
   const t = m.settings;
@@ -161,6 +161,21 @@ function DisplayPanel() {
         })}
       </div>
       <p className="dim small">{t.illustrationsHint}</p>
+      <div className="inline" role="group" aria-label={t.racePattern} data-testid="race-pattern-setting">
+        <span>{t.racePattern}</span>
+        {[true, false].map((on) => (
+          <button
+            key={String(on)}
+            type="button"
+            className={settings.racePattern === on ? 'toggle active' : 'toggle'}
+            aria-pressed={settings.racePattern === on}
+            onClick={() => setSettings({ ...settings, racePattern: on })}
+          >
+            {on ? t.illustrationsOn : t.illustrationsOff}
+          </button>
+        ))}
+      </div>
+      <p className="dim small">{t.racePatternHint}</p>
     </Panel>
   );
 }

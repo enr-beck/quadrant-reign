@@ -197,6 +197,9 @@ export const settings = {
   illustrationsOff: 'Aus',
   /** Eintrag der kompakten Auswahl im Einstellungsmenü (Startseite, Spielmenü) */
   illustrationsChoice: (choice: string) => `Grafiken: ${choice}`,
+  /** Muster der eigenen Rasse im Spielhintergrund (0.91.2) */
+  racePattern: 'Muster deiner Rasse im Hintergrund',
+  racePatternHint: 'Legt im Spiel das Muster deiner Rasse dezent hinter die Panels. Nur zu sehen, wenn die Zusatzgrafiken an sind.',
   illustrationsHint: 'Zeigt in den Ansichten „Quadranten“ und „Werft“ zu jedem Gebäude und Schiff ein Bild. „Automatisch“ zeigt die Bilder auf großen Bildschirmen und blendet sie auf dem Smartphone aus. Gilt für diesen Browser.',
 };
 

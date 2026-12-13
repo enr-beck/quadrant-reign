@@ -353,8 +353,8 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
 
   return (
     <div className="app">
-      {/* Muster der eigenen Rasse dezent im Hintergrund (0.91.1), nur mit Zusatzgrafiken */}
-      {illustrations && <div className={`race-backdrop race-${game.view.self.race}`} data-testid="race-backdrop" aria-hidden="true" />}
+      {/* Muster der eigenen Rasse dezent im Hintergrund (0.91.1), nur mit Zusatzgrafiken, einzeln abschaltbar (0.91.2) */}
+      {illustrations && settings.racePattern && <div className={`race-backdrop race-${game.view.self.race}`} data-testid="race-backdrop" aria-hidden="true" />}
       <div className="app-head" ref={headRef}>
         <header className="top">
           <a className="logo small logo-link" href={routeHash('overview')} title={m.app.logoTitle}>

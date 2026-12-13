@@ -190,6 +190,8 @@ export const settings: Messages['settings'] = {
   illustrationsOn: 'On',
   illustrationsOff: 'Off',
   illustrationsChoice: (choice: string) => `Graphics: ${choice}`,
+  racePattern: 'Pattern of your race in the background',
+  racePatternHint: 'Places the pattern of your race faintly behind the panels in the game. Only shown with illustrations turned on.',
   illustrationsHint: 'Shows a picture of each building and ship in the Quadrants and Shipyard views. “Automatic” shows the pictures on large screens and hides them on smartphones. Applies to this browser.',
 };
 

@@ -3,6 +3,12 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.91.2': {
+    title: 'Background pattern can be turned off',
+    items: [
+      added('The pattern of your race in the game background can now be turned off on its own: under Settings → Display, independently of the other illustrations.'),
+    ],
+  },
   '0.91.1': {
     title: 'Notice for reactions',
     items: [

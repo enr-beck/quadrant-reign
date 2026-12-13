@@ -4,6 +4,13 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.91.2] - 2026-12-13
+
+Client only; protocol version and save format unchanged.
+
+### Added
+- Setting “Pattern of your race in the background” (Settings → Display, on/off, default on): new field `racePattern` in the display settings (`settings.ts`, stored per browser). The game background pattern from 0.91.1 needs both illustrations and this setting. Unit test in `test/settings.test.ts`, Playwright check in `e2e/game/buildings.spec.ts`.
+
 ## [0.91.1] - 2026-12-13
 
 Client only; protocol version and save format unchanged. Follow-up to phase 118.

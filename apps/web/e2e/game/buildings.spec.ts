@@ -455,6 +455,16 @@ test('Zusatzgrafiken für Gebäude und Schiffe: automatisch an, in den Einstellu
   await openTab(page, 'Einstellungen');
   const setting = page.getByTestId('illustrations-setting');
   await expect(setting.getByRole('button', { name: 'Automatisch' })).toHaveAttribute('aria-pressed', 'true');
+  // 0.91.2: Rassenmuster im Hintergrund einzeln abschaltbar, bleibt nach dem Neuladen aus
+  const pattern = page.getByTestId('race-pattern-setting');
+  await expect(pattern.getByRole('button', { name: 'An' })).toHaveAttribute('aria-pressed', 'true');
+  await pattern.getByRole('button', { name: 'Aus' }).click();
+  await expect(backdrop).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByTestId('race-pattern-setting').getByRole('button', { name: 'Aus' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(backdrop).toHaveCount(0);
+  await page.getByTestId('race-pattern-setting').getByRole('button', { name: 'An' }).click();
+  await expect(backdrop).toHaveCount(1);
   await setting.getByRole('button', { name: 'Aus' }).click();
   await expect(setting.getByRole('button', { name: 'Aus' })).toHaveAttribute('aria-pressed', 'true');
   await page.locator('.panel', { has: setting }).screenshot({ path: 'e2e-screenshots/90-einstellung-darstellung.png' });

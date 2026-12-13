@@ -14,6 +14,8 @@ export interface Settings {
   notifications: NotificationSettings;
   /** Zusatzgrafiken für Gebäude (0.90.0): `null` = automatisch nach Bildschirmbreite, sonst fest an/aus. */
   illustrations: boolean | null;
+  /** Muster der eigenen Rasse im Spielhintergrund (0.91.2): einzeln abschaltbar, wirkt nur mit Zusatzgrafiken. */
+  racePattern: boolean;
 }
 
 /** Gespeicherte Einstellungen; fehlende oder ungültige Werte → Browsersprache bzw. Standard-Theme. */
@@ -31,6 +33,7 @@ export function loadSettings(storage: StorageLike | null, preferredLanguages: re
     theme: isThemeId(stored.theme) ? stored.theme : DEFAULT_THEME,
     notifications: parseNotificationSettings(stored.notifications),
     illustrations: typeof stored.illustrations === 'boolean' ? stored.illustrations : null,
+    racePattern: typeof stored.racePattern === 'boolean' ? stored.racePattern : true,
   };
 }
 

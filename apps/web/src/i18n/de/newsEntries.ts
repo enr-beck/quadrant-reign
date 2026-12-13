@@ -5,6 +5,12 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.91.2': {
+    title: 'Hintergrundmuster abschaltbar',
+    items: [
+      added('Das Muster deiner Rasse im Spielhintergrund lässt sich jetzt einzeln abschalten: unter Einstellungen → Darstellung, unabhängig von den übrigen Zusatzgrafiken.'),
+    ],
+  },
   '0.91.1': {
     title: 'Hinweis bei Reaktionen',
     items: [
