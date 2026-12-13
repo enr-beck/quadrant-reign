@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Browser, type Page } from '@playwright/test';
 
 export const E2E_PASSWORD = 'e2e-passwort';
 
@@ -75,4 +75,20 @@ export async function routeHallOfFame(page: Page): Promise<void> {
       } else server.send(data);
     });
   });
+}
+
+/** Wert einer Kennzahl in der Statusleiste (z. B. „Credits“, „Tick“) */
+export const stat = (page: Page, label: string) =>
+  page.locator('.stat').filter({ has: page.locator('.label', { hasText: new RegExp('^' + label + '$') }) }).locator('.value');
+export const tickOf = async (page: Page) => Number((await stat(page, 'Tick').textContent())!.replace(/\./g, ''));
+
+/** Neuer Browser-Kontext (eigener localStorage = eigener Spieler): Konto anlegen und Imperium gründen. */
+export async function joinOnline(browser: Browser, name: string, race: string): Promise<Page> {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Online' }).click();
+  await expect(page.getByLabel('Server')).toHaveValue('ws://localhost:8788');
+  await registerOnline(page, { empire: name, race });
+  return page;
 }

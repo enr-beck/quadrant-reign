@@ -4,6 +4,9 @@ import { attackedSession, attackedSessionWithProgress, loadSession, REWOUND_SEEN
 import { registerOnline } from './online-helpers';
 import { adminSection, group, openMenu, openTab, resetStorage, tab } from './nav';
 
+// Teilt sich Zustand des Admin-Testservers (Imperien, Ticks, Einstellungen): nacheinander in einem Worker.
+test.describe.configure({ mode: 'default' });
+
 
 test('Während du weg warst: Zusammenfassung nach dem Zurückkehren, Bericht öffnen, schließen', async ({ page }) => {
   const { session, enemyName } = attackedSessionWithProgress();

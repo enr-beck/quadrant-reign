@@ -3,6 +3,9 @@ import { openTab, resetStorage } from './nav';
 import { loadSession, lostAttackSession, reconSession } from './fixtures';
 import { SETTINGS_KEY } from '../src/settings';
 
+// Kleine Datei, bisher nacheinander geprüft: bleibt in einem Worker (fullyParallel gilt sonst überall).
+test.describe.configure({ mode: 'default' });
+
 /** Phase 67: Wappen im Startbildschirm gestalten und in der Rangliste sehen. */
 test('Wappen gestalten, würfeln und in der Rangliste sehen', async ({ page }, info) => {
   await resetStorage(page);

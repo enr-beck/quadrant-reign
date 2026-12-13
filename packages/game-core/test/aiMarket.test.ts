@@ -165,9 +165,10 @@ describe('Lagerziel und Handel nach Preis (Phase 41)', () => {
 });
 
 /**
- * Ticks der Langzeitsimulation. Der Preis fällt in den ersten ~300 Ticks und ist danach fast stabil (seed 7,
- * gemessen 2026-12-12). Lokal reichen deshalb 800 Ticks (~5 s); im CI (`longSimulations`, GitHub setzt `CI`) läuft die volle
- * Länge von 3000 Ticks (~20 s), damit auch späte Ausschläge auffallen (Phase 95).
+ * Ticks der Langzeitsimulation. Der Preis fällt in den ersten ~250 Ticks (4,00 → 2,39), bleibt bis etwa Tick 2000
+ * konstant und steigt danach wieder (2,80 bei Tick 3000; seed 7, gemessen 2026-12-13). Lokal reichen 800 Ticks (~4 s)
+ * für den Fall des Preises; im CI (`longSimulations`, GitHub setzt `CI`) läuft die volle Länge von 3000 Ticks
+ * (~15 s lokal, ~29 s im CI), damit auch die späte Phase abgedeckt ist (Phase 95). Nicht kürzen, ohne neu zu messen.
  */
 const LONG_RUN_TICKS = inject('longSimulations') ? 3_000 : 800;
 

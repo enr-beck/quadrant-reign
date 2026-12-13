@@ -4,6 +4,9 @@ import { SPY_TRAVEL_TICKS } from '@quadrant-reign/game-core';
 import { registerOnline } from './online-helpers';
 import { adminSection, empireTab, group, openMenu, openTab, resetStorage, tab } from './nav';
 
+// Teilt sich Zustand des Admin-Testservers (Imperien, Ticks, Einstellungen): nacheinander in einem Worker.
+test.describe.configure({ mode: 'default' });
+
 /** Admin-Testserver (playwright.config.ts): jedes beitretende Imperium ist dort Admin. */
 const ADMIN_SERVER = 'ws://localhost:8789';
 /** Löst auf dem Admin-Testserver sofort einen Tick aus (TEST_TICK_ENDPOINT in playwright.config.ts). */

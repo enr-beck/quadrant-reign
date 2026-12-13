@@ -3,6 +3,9 @@ import type { Page } from '@playwright/test';
 import { SETTINGS_KEY } from '../src/settings';
 import { openTab, resetStorage } from './nav';
 
+// Kleine Datei, bisher nacheinander geprüft: bleibt in einem Worker (fullyParallel gilt sonst überall).
+test.describe.configure({ mode: 'default' });
+
 const guide = (page: Page) => page.locator('article.gameplay-doc');
 const tickText = (page: Page) => page.locator('.statusbar .stat').first().locator('.value');
 

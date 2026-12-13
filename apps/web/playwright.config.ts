@@ -13,6 +13,24 @@ const ADMIN_SERVER_TICK_SECONDS = 10;
 /** So viele Imperien passen auf den Admin-Testserver; alle Konten haben dort Admin-Rechte (TEST_ALL_ADMINS) */
 const ADMIN_SERVER_PLAYERS = 32;
 const CI = !!process.env.CI;
+
+/**
+ * Teilmengen des Chromium-Projekts für parallele CI-Jobs (`E2E_GROUP`, .github/workflows/e2e.yml). `--shard` teilt
+ * die nach Pfad sortierte Liste nur nach Anzahl in zusammenhängende Stücke; die langsamen Online-Tests lagen dann alle
+ * im letzten Shard. Die Gruppen sind nach gemessener Dauer geschnitten; `rest` ist alles Übrige, damit eine neue
+ * Datei nie herausfällt. Ohne `E2E_GROUP` (lokal) läuft das ganze Projekt.
+ */
+const CHROMIUM_GAME = /e2e[\\/]game[\\/][^\\/]+\.spec\.ts$/;
+const CHROMIUM_ONLINE = /e2e[\\/](online[\\/][^\\/]+|admin|return-feedback)\.spec\.ts$/;
+const MOBILE_DIR = /e2e[\\/]mobile[\\/]/;
+const CHROMIUM_GROUPS: Record<string, { testMatch?: RegExp; testIgnore: RegExp[] }> = {
+  game: { testMatch: CHROMIUM_GAME, testIgnore: [MOBILE_DIR] },
+  online: { testMatch: CHROMIUM_ONLINE, testIgnore: [MOBILE_DIR] },
+  rest: { testIgnore: [MOBILE_DIR, CHROMIUM_GAME, CHROMIUM_ONLINE] },
+};
+const E2E_GROUP = process.env.E2E_GROUP;
+if (E2E_GROUP && !(E2E_GROUP in CHROMIUM_GROUPS)) throw new Error(`Unbekannte E2E_GROUP "${E2E_GROUP}" (${Object.keys(CHROMIUM_GROUPS).join(', ')})`);
+const chromiumFiles = E2E_GROUP ? CHROMIUM_GROUPS[E2E_GROUP]! : { testIgnore: [MOBILE_DIR] };
 const DATA_DIR = join(tmpdir(), 'quadrant-reign-e2e');
 const DATA_FILE = join(DATA_DIR, `game-${Date.now()}.json`);
 const ADMIN_DATA_FILE = join(DATA_DIR, `admin-${Date.now()}.json`);
@@ -46,7 +64,10 @@ const NO_BACKUPS = { BACKUP_INTERVAL_MINUTES: '0' };
 export default defineConfig({
   testDir: './e2e',
   outputDir: './e2e-results',
-  fullyParallel: false,
+  // Tests einzeln auf Worker und CI-Shards verteilen (sonst teilt `--shard` nach ganzen Dateien, und eine große
+  // Datei bestimmt die Dauer ihres Jobs). Dateien, deren Tests sich einen Server-Zustand teilen, setzen selbst
+  // `test.describe.configure({ mode: 'default' })` und laufen dann wie bisher nacheinander in einem Worker.
+  fullyParallel: true,
   // CI (.github/workflows/e2e.yml): ein vergessenes test.only bricht ab; ein einmaliger Fehlschlag
   // wird wiederholt und als „flaky“ gemeldet; HTML-Bericht zum Herunterladen
   forbidOnly: CI,
@@ -62,8 +83,9 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      // Smartphone-Tests liegen in e2e/mobile/ (Phase 101) und laufen nur in den Projekten mobile und iphone
-      testIgnore: /e2e[\\/]mobile[\\/]/,
+      // Smartphone-Tests liegen in e2e/mobile/ (Phase 101) und laufen nur in den Projekten mobile und iphone;
+      // in CI wählt E2E_GROUP eine Teilmenge (siehe CHROMIUM_GROUPS)
+      ...chromiumFiles,
       use: { ...devices['Desktop Chrome'], viewport: { width: 1400, height: 900 }, locale: 'de-DE' },
     },
     {

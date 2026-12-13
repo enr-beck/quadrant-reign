@@ -4,6 +4,9 @@ import { REVENGE_TICKS } from '@quadrant-reign/game-core';
 import { attackedSession, loadSession } from './fixtures';
 import { openTab } from './nav';
 
+// Kleine Datei, bisher nacheinander geprüft: bleibt in einem Worker (fullyParallel gilt sonst überall).
+test.describe.configure({ mode: 'default' });
+
 test('Racherecht: Bericht, Markierung in der Galaxie, Gegenangriff verbraucht es', async ({ page }) => {
   const { session, enemyName, combatTick } = attackedSession();
   await loadSession(page, session);

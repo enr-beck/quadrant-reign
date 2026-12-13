@@ -2,6 +2,9 @@ import { expect, test } from './test';
 import type { Page } from '@playwright/test';
 import { resetStorage } from './nav';
 
+// Kleine Datei, bisher nacheinander geprüft: bleibt in einem Worker (fullyParallel gilt sonst überall).
+test.describe.configure({ mode: 'default' });
+
 const NEW_BUILD = { version: '9.9.9', build: 'e2e-new-build' };
 
 /** Der Server meldet ab jetzt eine neue Version. */

@@ -2,7 +2,8 @@
 # Runs on pushes to master that touch the app, and manually (gh workflow run e2e.yml).
 # Free for public repositories. To save time it skips planning/docs-only pushes and cancels outdated runs.
 # The three Playwright projects run as parallel jobs, each installing only the browser it needs.
-# Each project is split into shards that run as separate jobs (chromium 3, mobile 2, iphone 2).
+# Each project is split into separate jobs: chromium into three groups (game, online, rest; see
+# CHROMIUM_GROUPS in apps/web/playwright.config.ts), mobile and iphone into two shards each.
 #
 # Choosing projects: a marker in the (last) commit message limits the run, e.g. "[e2e: chromium]" or
 # "[e2e: mobile, iphone]". Without a marker all projects run. Manual runs take the same list in the
@@ -72,14 +73,20 @@ jobs:
           if (unknown.length > 0) console.log(`::warning::Unknown e2e projects ignored: ${unknown.join(', ')}`);
           names = names.filter((n) => n in all);
           if (names.length === 0) names = Object.keys(all);
-          // Shards per project, so that every job finishes in about 2.5 minutes (measured 2026-12-13:
-          // chromium ≈ 12 min of tests, mobile ≈ 8 min, iphone ≈ 7.5 min, each shard runs 2 workers)
-          const shards = { chromium: 3, mobile: 2, iphone: 2 };
+          // Jobs per project, so that every job finishes in about 2.5 minutes (measured 2026-12-13:
+          // chromium ≈ 12 min of tests, mobile ≈ 8 min, iphone ≈ 7.5 min, each job runs 2 workers).
+          // mobile and iphone use --shard (whole files, balanced by luck of the file order). chromium uses
+          // groups from playwright.config.ts (E2E_GROUP), because --shard put all slow online tests into one job.
+          const groups = { chromium: ['game', 'online', 'rest'] };
+          const shards = { mobile: 2, iphone: 2 };
           const include = names.flatMap((project) => {
+            const base = { project, browser: all[project], group: '', shard: '1/1' };
+            if (groups[project]) {
+              return groups[project].map((group) => ({ ...base, group, label: `${project} ${group}`, artifact: `${project}-${group}` }));
+            }
             const total = shards[project] || 1;
             return Array.from({ length: total }, (_, i) => ({
-              project,
-              browser: all[project],
+              ...base,
               shard: `${i + 1}/${total}`,
               label: total > 1 ? `${project} ${i + 1}/${total}` : project,
               artifact: total > 1 ? `${project}-${i + 1}` : project,
@@ -160,6 +167,8 @@ jobs:
           # passed as environment variables, never interpolated into the script
           GREP: ${{ inputs.grep }}
           TRACE: ${{ inputs.trace }}
+          # chromium: subset of the project (CHROMIUM_GROUPS in playwright.config.ts); empty = whole project
+          E2E_GROUP: ${{ matrix.group }}
         run: |
           args=()
           if [ -n "$GREP" ]; then args+=(-g "$GREP" --pass-with-no-tests); fi
