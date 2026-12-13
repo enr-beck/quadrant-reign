@@ -97,6 +97,8 @@ forEachWidth((width) => {
     const { session, enemyName } = hangarSession();
     await loadSession(page, session);
     await openTab(page, 'Quadranten', 'tap');
+    // Hangar und Konstruktionshalle stehen auf dem Smartphone in der Gruppe „Flotte“ (0.90.1)
+    await page.getByRole('group', { name: 'Gruppe', exact: true }).getByRole('button', { name: 'Flotte' }).tap();
     await expect(page.getByText('Bei Verteidigung: aktuell 12 Schiffe weniger Verluste')).toBeVisible();
     await expectMobileLayout(page, width, 'Quadranten mit neuen Einrichtungen');
     await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-40-neue-einrichtungen.png`);
@@ -252,10 +254,30 @@ forEachWidth((width) => {
     await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-39-spezialschiff.png`);
   });
 
+  test('Quadranten: Umschalter zeigt je eine Gruppe von Einrichtungen (0.90.1)', async ({ page }) => {
+    await startGame(page);
+    await openTab(page, 'Quadranten', 'tap');
+    const groups = page.getByRole('group', { name: 'Gruppe', exact: true });
+    const row = (name: RegExp) => page.getByRole('row', { name });
+    await expect(groups.getByRole('button')).toHaveText(['Wirtschaft', 'Flotte', 'Spionage']);
+    await expect(groups.getByRole('button', { name: 'Wirtschaft' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(row(/Weltraumhafen/)).toBeVisible();
+    await expect(row(/^Dock/)).toBeHidden();
+    await groups.getByRole('button', { name: 'Spionage' }).tap();
+    await expect(row(/Geheimdienstzentrale/)).toBeVisible();
+    await expect(row(/Weltraumhafen/)).toBeHidden();
+    // Annektieren bleibt bei jeder Gruppe sichtbar
+    await expect(page.locator('.panel h2', { hasText: 'Quadranten annektieren' })).toBeVisible();
+    await expectMobileLayout(page, width, 'Quadranten Spionage');
+    await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-65-quadranten-spionage.png`);
+  });
+
   test('Warteschlangen passen auf den Bildschirm', async ({ page }) => {
     await startGame(page);
     await openTab(page, 'Quadranten', 'tap');
-    for (const name of [/^Dock/, /Weltraumhafen/, /Titanium-Mine/]) {
+    const groups = page.getByRole('group', { name: 'Gruppe', exact: true });
+    for (const [group, name] of [['Flotte', /^Dock/], ['Wirtschaft', /Weltraumhafen/], ['Wirtschaft', /Titanium-Mine/]] as const) {
+      await groups.getByRole('button', { name: group }).tap();
       const add = page.getByRole('row', { name }).getByRole('button', { name: 'Einreihen' });
       await add.scrollIntoViewIfNeeded();
       const y = (await add.boundingBox())!.y;

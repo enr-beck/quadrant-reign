@@ -13,6 +13,9 @@ test('Gebäude bauen: Auftrag, Kosten, Fertigstellung', async ({ page }) => {
   await expect(stat(page, 'Credits')).toHaveText('50.000');
 
   await openTab(page, 'Quadranten');
+  // Den Umschalter der Einrichtungen gibt es nur auf dem Smartphone (0.90.1); am Desktop stehen alle in einer Tabelle
+  await expect(page.getByRole('group', { name: 'Gruppe', exact: true })).toBeHidden();
+  await expect(page.getByRole('row', { name: /Geheimdienstzentrale/ })).toBeVisible();
   const row = page.getByRole('row', { name: /Weltraumhafen/ });
   await row.getByLabel('Anzahl Weltraumhafen', { exact: true }).fill('2');
   await row.getByRole('button', { name: 'Bauen' }).click();

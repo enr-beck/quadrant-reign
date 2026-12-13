@@ -679,12 +679,13 @@ table.hostile-log td { vertical-align: top; }
 .research-node.running { border-color: var(--accent); background: var(--highlight-row); }
 .research-node[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--accent), 0 0 10px var(--glow-soft); }
 .research-selected { margin-top: 0.4rem; }
-/* Umschalter nur auf dem Smartphone (0.90.1): Ebenen der Forschung, Schiffsarten der Werft; dort steht je ein Panel statt aller */
+/* Umschalter nur auf dem Smartphone (0.90.1): Ebenen der Forschung, Schiffsarten der Werft, Gruppen der Einrichtungen; dort steht je ein Panel bzw. eine Gruppe statt aller */
 .mobile-switch { display: none; }
 @media (max-width: 720px) {
   .mobile-switch { display: flex; }
   .mobile-switch button { flex: 1 1 0; min-height: 44px; }
-  .panel.mobile-hidden { display: none; }
+  .panel .mobile-switch { margin-bottom: 0.6rem; }
+  .panel.mobile-hidden, table.data tr.mobile-hidden { display: none; }
 }
 @media (max-width: 720px) {
   .research-tree { column-gap: 1.1rem; }

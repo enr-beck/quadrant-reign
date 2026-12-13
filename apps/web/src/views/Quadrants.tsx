@@ -121,6 +121,22 @@ function RefineryPanel({ game }: { game: GameApi }) {
   );
 }
 
+/** Gruppen der Einrichtungen für den Umschalter auf dem Smartphone (0.90.1, nur Darstellung) */
+const BUILDING_GROUPS = ['economy', 'fleet', 'espionage'] as const;
+type BuildingGroup = (typeof BUILDING_GROUPS)[number];
+const BUILDING_GROUP: Readonly<Record<BuildingId, BuildingGroup>> = {
+  spaceport: 'economy',
+  titaniumMine: 'economy',
+  refinery: 'economy',
+  naniteFactory: 'economy',
+  resourceBunker: 'economy',
+  dock: 'fleet',
+  constructionHall: 'fleet',
+  undergroundHangar: 'fleet',
+  scoutStation: 'espionage',
+  intelligenceCenter: 'espionage',
+};
+
 export function Quadrants({ game }: { game: GameApi }) {
   const i18n = useI18n();
   const { m, fmt, fmtDecimal, fmtPct } = i18n;
@@ -131,6 +147,8 @@ export function Quadrants({ game }: { game: GameApi }) {
     Object.fromEntries(BUILDING_IDS.map((b) => [b, 1])) as Record<BuildingId, number>,
   );
   const [annexCount, setAnnexCount] = useState(1);
+  /** Auf dem Smartphone sichtbare Gruppe (per CSS `mobile-hidden`); am Desktop stehen alle Einrichtungen in einer Tabelle */
+  const [shownGroup, setShownGroup] = useState<BuildingGroup>('economy');
   const illustrations = useIllustrations();
 
   const queued = (b: BuildingId) => e.buildQueue.filter((o) => o.building === b).reduce((s, o) => s + o.count, 0);
@@ -191,6 +209,13 @@ export function Quadrants({ game }: { game: GameApi }) {
       </Panel>
 
       <Panel help="buildings" title={t.title} aside={<span className="dim">{t.free(fmt(getFreeQuadrants(e)), fmt(e.quadrants))}</span>}>
+        <div className="filters mobile-switch" role="group" aria-label={t.groupLabel}>
+          {BUILDING_GROUPS.map((g) => (
+            <button key={g} type="button" className={g === shownGroup ? 'active' : undefined} aria-pressed={g === shownGroup} onClick={() => setShownGroup(g)}>
+              {t.groups[g]}
+            </button>
+          ))}
+        </div>
         <table className="data">
           <thead>
             <tr>
@@ -210,7 +235,7 @@ export function Quadrants({ game }: { game: GameApi }) {
               const n = counts[b];
               const setN = (v: number) => setCounts((c) => ({ ...c, [b]: v }));
               return (
-                <tr key={b}>
+                <tr key={b} className={BUILDING_GROUP[b] === shownGroup ? undefined : 'mobile-hidden'}>
                   <td>
                     {illustrations ? (
                       <div className="art-cell">

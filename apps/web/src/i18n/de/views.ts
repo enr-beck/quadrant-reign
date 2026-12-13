@@ -88,6 +88,9 @@ export const inProgress = {
 
 export const quadrants = {
   title: 'Einrichtungen',
+  /** Umschalter der Einrichtungen, nur auf dem Smartphone (0.90.1) */
+  groupLabel: 'Gruppe',
+  groups: { economy: 'Wirtschaft', fleet: 'Flotte', espionage: 'Spionage' },
   free: (free: N, total: N) => `${free} von ${total} Quadranten frei`,
   building: 'Einrichtung',
   effect: 'Wirkung',

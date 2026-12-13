@@ -88,6 +88,8 @@ export const inProgress: Messages['inProgress'] = {
 
 export const quadrants: Messages['quadrants'] = {
   title: 'Facilities',
+  groupLabel: 'Group',
+  groups: { economy: 'Economy', fleet: 'Fleet', espionage: 'Espionage' },
   free: (free: N, total: N) => `${free} of ${total} quadrants free`,
   building: 'Facility',
   effect: 'Effect',
