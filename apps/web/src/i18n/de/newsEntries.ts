@@ -9,6 +9,7 @@ export const newsEntries = {
     title: 'Hinweis bei Reaktionen',
     items: [
       added('Reagiert jemand auf deine Chatnachricht, erscheint ein Hinweis mit Name, Emoji und deiner Nachricht; „Zum Chat“ führt direkt ins Gespräch. Unter Einstellungen → Benachrichtigungen kannst du ihn wie die anderen Hinweise mit Ton oder als System-Benachrichtigung einstellen oder abschalten.'),
+      added('Die Karten der Rassenwahl zeigen im Hintergrund ein dezentes Muster ihrer Rasse, etwa Schuppen bei den Drakoniden oder Waben bei den Chitari. Zu sehen mit eingeschalteten Zusatzgrafiken.'),
     ],
   },
   '0.91.0': {

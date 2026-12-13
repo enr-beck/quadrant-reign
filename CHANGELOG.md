@@ -10,6 +10,7 @@ Client only; protocol version and save format unchanged. Follow-up to phase 118.
 
 ### Added
 - Notice for reactions to own chat messages: new notification kind `reactions` (`NOTIFY_KINDS`; default text on, sound and system notification off; configurable in Settings → Notifications like the other kinds). `ownReactions`/`freshReactions` in `game/notifications.ts` compare the reactions of other empires on own messages with the last known state; only messages that were already known count, so loaded older messages and a new chat history (join, reconnect) do not raise notices, and reactions given while offline are not reported. As with direct messages there is no notice while the chat is open. The toast text (`notify.reaction`/`notify.reactions`) names the reactor, the emoji and a preview of the message; "Open chat" opens its channel. Unit test in `test/notifications.test.ts`, Playwright check in `e2e/online/chat.spec.ts`.
+- Race patterns: in race selection each race card shows a faint background pattern of its race (grid, scales, veil streaks, circuit traces, riveted plates, constellation, wind swooshes, honeycomb, embers, noise). Pure CSS: an SVG tile per race as `--race-pattern` data URI, used as mask over `--race-color` on `.race::before` and faded towards the bottom with a gradient mask (`mask-composite: intersect`), stronger on the selected card. Shown only with illustrations on (`.races.with-patterns`); cards now carry their `race-<id>` class. Playwright check in `e2e/game/start.spec.ts`.
 
 ## [0.91.0] - 2026-12-13
 

@@ -7,6 +7,7 @@ export const newsEntries: NewsEntries = {
     title: 'Notice for reactions',
     items: [
       added('When someone reacts to your chat message, a notice shows the name, the emoji and your message; “Open chat” opens the conversation. Under Settings → Notifications you can add a sound or a system notification, or turn it off, like the other notices.'),
+      added('The race selection cards show a faint pattern of their race in the background, such as scales for the Drakonids or honeycomb for the Chitari. Shown with illustrations turned on.'),
     ],
   },
   '0.91.0': {

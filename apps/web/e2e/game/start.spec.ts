@@ -55,12 +55,17 @@ test('Rassenwahl: zehn Rassen, Nachteile nur bei der Nexium-Ausbeute; Lumen baut
   // 0.90.6: jede Flotte startet vor ihrer Heimatwelt
   await expect(page.locator('fieldset.races [data-testid="homeworld"]')).toHaveCount(10);
   await expect(races.filter({ hasText: 'Pyrarchen' }).getByTestId('homeworld')).toHaveAttribute('data-race', 'pyrarch');
+  // 0.91.1: Muster der Rasse im Hintergrund jeder Karte (CSS-Maske über der Rassenfarbe), nur mit Zusatzgrafiken
+  await expect(page.locator('fieldset.races')).toHaveClass(/with-patterns/);
+  const chitariPattern = await races.filter({ hasText: 'Chitari' }).evaluate((el) => getComputedStyle(el, '::before').getPropertyValue('--race-pattern'));
+  expect(chitariPattern).toContain('data:image/svg+xml');
   await page.locator('fieldset.races').screenshot({ path: 'e2e-screenshots/90-rassenwahl-flotten.png' });
   // Schalter auch im Einstellungsmenü der Startseite
   const graphics = page.getByLabel('Zusatzgrafiken für Gebäude und Schiffe');
   await expect(graphics).toHaveValue('auto');
   await graphics.selectOption('off');
   await expect(page.getByTestId('race-fleet')).toHaveCount(0);
+  await expect(page.locator('fieldset.races')).not.toHaveClass(/with-patterns/);
   // Emblem je Rasse (0.90.5) bleibt auch ohne Zusatzgrafiken sichtbar
   await expect(page.locator('fieldset.races [data-testid="race-emblem"]')).toHaveCount(10);
   await expect(races.filter({ hasText: 'Umbriten' }).getByTestId('race-emblem')).toHaveAttribute('data-race', 'umbrite');

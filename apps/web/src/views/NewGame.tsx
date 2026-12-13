@@ -46,10 +46,10 @@ function RacePicker({ race, onChange }: { race: RaceId; onChange: (race: RaceId)
     return special ? i18n.m.raceGuide.specialShipLine(special.name, special.ability) : null;
   };
   return (
-    <fieldset className="races">
+    <fieldset className={illustrations ? 'races with-patterns' : 'races'}>
       <legend>{i18n.m.newGame.race}</legend>
       {RACE_IDS.map((id) => (
-        <label key={id} className={id === race ? 'race selected' : 'race'}>
+        <label key={id} className={`race race-${id}${id === race ? ' selected' : ''}`} data-testid="race-card">
           <input type="radio" name="race" value={id} checked={id === race} onChange={() => onChange(id)} />
           <span className="race-title">
             <RaceEmblem race={id} size={32} />
