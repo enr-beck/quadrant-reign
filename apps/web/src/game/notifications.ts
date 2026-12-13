@@ -3,9 +3,9 @@
  * Hinweis auslösen, wie sie je Tick zusammengefasst werden und wie die Einstellungen gespeichert sind.
  * Nur Anzeige – ob ein Ereignis feindlich ist, entscheidet game-core (isIncomingHostile).
  */
-import { isIncomingHostile, type ChatMessage, type EmpireId, type GameEvent } from '@quadrant-reign/game-core';
+import { isIncomingHostile, type ChatMessage, type ChatReactionId, type EmpireId, type GameEvent } from '@quadrant-reign/game-core';
 
-export const NOTIFY_KINDS = ['attacked', 'combat', 'espionage', 'construction', 'missions', 'market', 'messages'] as const;
+export const NOTIFY_KINDS = ['attacked', 'combat', 'espionage', 'construction', 'missions', 'market', 'messages', 'reactions'] as const;
 export type NotifyKind = (typeof NOTIFY_KINDS)[number];
 
 /** Klang eines Hinweises: Gefahr, Erfolg oder neutral. */
@@ -56,6 +56,7 @@ export const DEFAULT_NOTIFICATIONS: NotificationSettings = {
     missions: { text: true, sound: false, system: false, tone: 'auto' },
     market: { text: true, sound: false, system: false, tone: 'auto' },
     messages: { text: true, sound: true, system: true, tone: 'auto' },
+    reactions: { text: true, sound: false, system: false, tone: 'auto' },
   },
   volume: 0.5,
   muted: false,
@@ -121,7 +122,49 @@ export interface NotificationGroup {
   /** neuestes Ereignis der Art (für Text und Link); bei Direktnachrichten die neueste Nachricht */
   event?: GameEvent;
   message?: ChatMessage;
+  /** bei Reaktionen auf eigene Nachrichten (Phase 118) die neueste */
+  reaction?: ChatReactionNotice;
   count: number;
+}
+
+/** Ein anderes Imperium hat auf eine eigene Nachricht reagiert (Phase 118). */
+export interface ChatReactionNotice {
+  message: ChatMessage;
+  emoji: ChatReactionId;
+  empireId: EmpireId;
+  name: string;
+}
+
+/** Bekannte Reaktionen anderer je eigener Nachricht (Schlüssel `imperium|emoji`); auch eigene Nachrichten ohne Reaktion. */
+export type OwnReactions = Map<number, Set<string>>;
+
+export function ownReactions(messages: readonly ChatMessage[], selfId: EmpireId): OwnReactions {
+  const result: OwnReactions = new Map();
+  for (const msg of messages) {
+    if (msg.empireId !== selfId) continue;
+    const keys = new Set<string>();
+    for (const r of msg.reactions ?? []) for (const b of r.by) if (b.empireId !== selfId) keys.add(`${b.empireId}|${r.emoji}`);
+    result.set(msg.id, keys);
+  }
+  return result;
+}
+
+/**
+ * Neue Reaktionen anderer auf eigene Nachrichten seit `before`. Nur Nachrichten, die schon bekannt waren: Nachgeladene
+ * ältere Nachrichten bringen ihre Reaktionen mit, die sind nicht neu.
+ */
+export function freshReactions(before: OwnReactions, messages: readonly ChatMessage[], selfId: EmpireId): ChatReactionNotice[] {
+  const result: ChatReactionNotice[] = [];
+  for (const msg of messages) {
+    const known = msg.empireId === selfId ? before.get(msg.id) : undefined;
+    if (!known) continue;
+    for (const r of msg.reactions ?? []) {
+      for (const b of r.by) {
+        if (b.empireId !== selfId && !known.has(`${b.empireId}|${r.emoji}`)) result.push({ message: msg, emoji: r.emoji, empireId: b.empireId, name: b.name });
+      }
+    }
+  }
+  return result;
 }
 
 const TONE_RANK: Record<NotifyTone, number> = { alert: 2, good: 1, info: 0 };
@@ -135,9 +178,10 @@ export function collectNotifications(
   messages: readonly ChatMessage[],
   selfId: EmpireId,
   settings: NotificationSettings,
+  reactions: readonly ChatReactionNotice[] = [],
 ): NotificationGroup[] {
   const groups = new Map<NotifyKind, NotificationGroup>();
-  const add = (kind: NotifyKind, tone: NotifyTone, item: { event?: GameEvent; message?: ChatMessage }) => {
+  const add = (kind: NotifyKind, tone: NotifyTone, item: { event?: GameEvent; message?: ChatMessage; reaction?: ChatReactionNotice }) => {
     const c = settings.kinds[kind];
     if (!c.text && !c.sound && !c.system) return;
     const g = groups.get(kind);
@@ -149,6 +193,7 @@ export function collectNotifications(
     if (TONE_RANK[tone] > TONE_RANK[g.tone]) g.tone = tone;
     if (item.event && (!g.event || item.event.id > g.event.id)) g.event = item.event;
     if (item.message && (!g.message || item.message.id > g.message.id)) g.message = item.message;
+    if (item.reaction) g.reaction = item.reaction;
   };
   for (const e of events) {
     const kind = notifyKindOf(e);
@@ -157,6 +202,7 @@ export function collectNotifications(
   for (const msg of messages) {
     if (msg.channel.startsWith('dm:') && msg.empireId !== selfId) add('messages', 'info', { message: msg });
   }
+  for (const reaction of reactions) add('reactions', 'info', { reaction });
   return NOTIFY_KINDS.flatMap((k) => (groups.has(k) ? [groups.get(k)!] : []));
 }
 

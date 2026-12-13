@@ -5,6 +5,12 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.91.1': {
+    title: 'Hinweis bei Reaktionen',
+    items: [
+      added('Reagiert jemand auf deine Chatnachricht, erscheint ein Hinweis mit Name, Emoji und deiner Nachricht; „Zum Chat“ führt direkt ins Gespräch. Unter Einstellungen → Benachrichtigungen kannst du ihn wie die anderen Hinweise mit Ton oder als System-Benachrichtigung einstellen oder abschalten.'),
+    ],
+  },
   '0.91.0': {
     title: 'Reaktionen im Chat',
     items: [

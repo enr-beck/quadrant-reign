@@ -174,6 +174,7 @@ const PREVIEW_AUTO_TONE: Record<NotifyKind, NotifyTone> = {
   missions: 'good',
   market: 'info',
   messages: 'info',
+  reactions: 'info',
 };
 
 /** Schalter als Knopf (wie „Rest als Angebot“ am Markt): groß genug zum Antippen, im Stil des Themes. */

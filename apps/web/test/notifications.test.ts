@@ -3,6 +3,8 @@ import type { ChatMessage, CombatReport, GameEvent } from '@quadrant-reign/game-
 import {
   collectNotifications,
   DEFAULT_NOTIFICATIONS,
+  freshReactions,
+  ownReactions,
   notifyKindOf,
   parseNotificationSettings,
   countNotifications,
@@ -72,6 +74,30 @@ describe('Benachrichtigungen: Einordnung und Zusammenfassen', () => {
     const groups = collectNotifications([b1, b2, a], [], SELF, allOn);
     expect(groups.map((g) => g.kind)).toEqual(['attacked', 'construction']);
     expect(groups[1]).toMatchObject({ count: 2, event: b2 });
+  });
+
+  it('Reaktionen anderer auf eigene Nachrichten: nur neue, nur auf bekannte Nachrichten (Phase 118)', () => {
+    const mine = (id: number, reactions: ChatMessage['reactions']): ChatMessage => ({ ...msg(id, 'general', SELF), text: `Meine ${id}`, ...(reactions ? { reactions } : {}) });
+    const beta = { empireId: 'empire-02', name: 'Beta' };
+    const me = { empireId: SELF, name: 'Ich' };
+    const before = ownReactions([mine(1, [{ emoji: 'like', by: [beta] }]), mine(2, undefined), msg(3, 'general')], SELF);
+    expect([...before.keys()]).toEqual([1, 2]);
+    const now = [
+      // dieselbe Reaktion wie vorher, dazu eine eigene: nichts Neues
+      mine(1, [{ emoji: 'like', by: [beta, me] }]),
+      mine(2, [{ emoji: 'fire', by: [beta] }]),
+      // fremde Nachricht und nachgeladene eigene Nachricht mit Reaktionen zählen nicht
+      { ...msg(3, 'general'), reactions: [{ emoji: 'love' as const, by: [beta] }] },
+      mine(0, [{ emoji: 'sad', by: [beta] }]),
+    ];
+    const fresh = freshReactions(before, now, SELF);
+    expect(fresh).toEqual([{ message: now[1], emoji: 'fire', empireId: 'empire-02', name: 'Beta' }]);
+    const groups = collectNotifications([], [], SELF, DEFAULT_NOTIFICATIONS, fresh);
+    expect(groups).toMatchObject([{ kind: 'reactions', count: 1, reaction: { emoji: 'fire' } }]);
+    // Standard: nur Text, kein Ton
+    expect(soundFor(groups, DEFAULT_NOTIFICATIONS)).toBeNull();
+    const off = { ...DEFAULT_NOTIFICATIONS, kinds: { ...DEFAULT_NOTIFICATIONS.kinds, reactions: { text: false, sound: false, system: false, tone: 'auto' as const } } };
+    expect(collectNotifications([], [], SELF, off, fresh)).toEqual([]);
   });
 
   it('meldet nur fremde Direktnachrichten, keine eigenen und keine im allgemeinen Chat', () => {

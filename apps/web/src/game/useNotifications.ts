@@ -8,7 +8,7 @@ import type { PlayerView } from '@quadrant-reign/game-core';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { awayGameKey } from './away';
 import { chatBaselineAfterHistory, loadChatNotified, saveChatNotified } from './chatNotified';
-import { collectNotifications, soundFor, type NotificationGroup, type NotificationSettings } from './notifications';
+import { collectNotifications, freshReactions, ownReactions, soundFor, type NotificationGroup, type NotificationSettings, type OwnReactions } from './notifications';
 import { playTone } from './sound';
 import { browserStorage, type GameApi } from './useGame';
 
@@ -37,6 +37,8 @@ export function useNotifications(
   const [toasts, setToasts] = useState<Toast[]>([]);
   const seen = useRef<{ key: string; eventId: number; chatId: number; historySeq: number } | null>(null);
   const nextId = useRef(1);
+  /** bekannte Reaktionen anderer auf eigene Nachrichten (Phase 118) */
+  const reactionsSeen = useRef<OwnReactions | null>(null);
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
   const onBatchRef = useRef(onBatch);
@@ -67,6 +69,9 @@ export function useNotifications(
         : sameGame && historySeq === last.historySeq
           ? last.chatId
           : chatBaselineAfterHistory(chat, storage ? loadChatNotified(storage, key) : null);
+    // Reaktionen auf eigene Nachrichten: nur solange kein neuer Verlauf kam (der bringt bekannte Reaktionen mit)
+    const reactionsBefore = sameGame && historySeq === last.historySeq ? reactionsSeen.current : null;
+    reactionsSeen.current = ownReactions(chat, view.playerId);
     seen.current = { key, eventId: latestEvent, chatId: latestChat, historySeq };
     if (historySeq > 0 && storage) saveChatNotified(storage, key, latestChat);
 
@@ -74,9 +79,10 @@ export function useNotifications(
     const events = sameGame ? view.events.filter((e) => e.id > last.eventId) : [];
     // Im offenen Chat sieht man neue Nachrichten ohnehin
     const fresh = chatOpen ? [] : chat.filter((msg) => msg.id > chatFrom);
-    if (events.length === 0 && fresh.length === 0) return;
+    const reactions = chatOpen || !reactionsBefore ? [] : freshReactions(reactionsBefore, chat, view.playerId);
+    if (events.length === 0 && fresh.length === 0 && reactions.length === 0) return;
     const s = settingsRef.current;
-    const groups = collectNotifications(events, fresh, view.playerId, s);
+    const groups = collectNotifications(events, fresh, view.playerId, s, reactions);
     if (groups.length > 0) onBatchRef.current?.(groups, view);
     const tone = soundFor(groups, s);
     if (tone) playTone(tone, s.volume);

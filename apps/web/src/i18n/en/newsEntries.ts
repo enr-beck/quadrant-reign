@@ -3,6 +3,12 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.91.1': {
+    title: 'Notice for reactions',
+    items: [
+      added('When someone reacts to your chat message, a notice shows the name, the emoji and your message; “Open chat” opens the conversation. Under Settings → Notifications you can add a sound or a system notification, or turn it off, like the other notices.'),
+    ],
+  },
   '0.91.0': {
     title: 'Reactions in the chat',
     items: [

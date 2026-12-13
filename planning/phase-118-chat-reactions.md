@@ -37,11 +37,17 @@ Im Online-Chat (allgemein, Allianz, Räume, Direktgespräche) kann man nur mit e
 - 2026-12-13: Phase angelegt.
 - 2026-12-13: Umgesetzt. Typecheck grün, Unit-Tests 1.508/1.508 grün (neu: Protokoll `CHAT_REACT`, Dienst/Datenbank in `test/chat.test.ts` mit Allianz-Kanal, Direktgespräch, Blockierten, Löschen und Export, WebSocket-Test in `test/server/chat.test.ts`, Reducer in `apps/web/test/chat.test.ts`), Web-Build grün. Playwright: `online/chat.spec.ts` (chromium, 4/4, neu „Reaktionen auf Chatnachrichten“), `online/accounts.spec.ts -g "Daten herunterladen"` (chromium, Exportformat 5), `mobile/online.spec.ts -g "Chat passt"` (mobile 2/2, iphone 2/2). Screenshots angesehen (Desktop mit offener Auswahl und Grenze, 360 px mit Chips und Knopf neben dem Text). Doku-Screenshots aufgefrischt (Rassen-Embleme aus 0.90.5 in Start, Galaxie, Rangliste).
 
+- 2026-12-13: Nachtrag 0.91.1 (Hinweis bei Reaktionen). Typecheck grün, Unit-Tests grün (Web 336/336, neu in `notifications.test.ts`), Web-Build grün; Playwright `online/chat.spec.ts` (chromium 4/4, Reaktionstest prüft den Hinweis und „Zum Chat“), `game/app.spec.ts -g "Benachrichtigungen|Fenster im Hintergrund"` (chromium 2/2), `mobile/start-nav.spec.ts -g "Hinweis und Einstellungen"` und `mobile/online.spec.ts -g "Chat passt"` (mobile und iphone je 4/4). Screenshot des Hinweises angesehen.
+
 ## Implementierungsnotizen
 - Reaktionen hängen an `ChatMessage.reactions` und werden in `ChatService.withReactions` je Betrachter angehängt (ein SQL-Aufruf je Verlauf über `json_each`).
 - Der 😊-Knopf steht ohne Reaktionen rechts neben dem Text (kein zusätzlicher Platz je Nachricht); mit Reaktionen oder offener Auswahl bekommt die Leiste eine eigene Zeile (Klasse `wide`). Am Computer erscheint er erst beim Darüberfahren bzw. mit Tastaturfokus (`hover: hover` und `pointer: fine`).
 - Langdruck über eigene Pointer-Zeitmessung (500 ms), weil iOS bei langem Drücken auf Knöpfe kein `contextmenu` auslöst; das folgende Klick-Ereignis schaltet dann nichts um. Auf Touch-Geräten testet Playwright den Langdruck nicht (keine Halte-Geste), am Desktop per Maus.
 - Eigener Ratenbegrenzer für Reaktionen (`CHAT_REACTIONS_PER_MINUTE`, `CHAT_REACTION_BURST`), siehe Entscheidungen.
 
+## Nachtrag 0.91.1: Hinweis bei Reaktionen auf eigene Nachrichten (User, 2026-12-13)
+- Neue Benachrichtigungsart `reactions` (Standard: Text an, Ton und System aus; in den Einstellungen wie die übrigen Arten). Erkennung nur im Client: `ownReactions` merkt sich die Reaktionen anderer auf eigene Nachrichten, `freshReactions` meldet neue. Nur bereits bekannte Nachrichten zählen (nachgeladene ältere bringen ihre Reaktionen mit), ein neuer Verlauf setzt nur den Stand. Bei offenem Chat kein Hinweis (wie bei Direktnachrichten). Kein Zähler „ungelesen“ für Reaktionen.
+- Patch-Version 0.91.1, weil v0.91.0 inzwischen getaggt ist und nur der Client betroffen ist.
+
 ## Offene Punkte
-- Reaktionen auf eigene Nachrichten zählen nicht als ungelesen; ob ein Hinweis darauf gewünscht ist, nach Rückmeldung der Spieler entscheiden.
+- Reaktionen, die während der Abwesenheit kamen, werden nicht gemeldet (der Client kennt den vorherigen Stand nicht). Bei Bedarf eine Lesemarke je Server wie `chatNotified` ergänzen.

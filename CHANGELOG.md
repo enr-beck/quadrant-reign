@@ -4,6 +4,13 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.91.1] - 2026-12-13
+
+Client only; protocol version and save format unchanged. Follow-up to phase 118.
+
+### Added
+- Notice for reactions to own chat messages: new notification kind `reactions` (`NOTIFY_KINDS`; default text on, sound and system notification off; configurable in Settings → Notifications like the other kinds). `ownReactions`/`freshReactions` in `game/notifications.ts` compare the reactions of other empires on own messages with the last known state; only messages that were already known count, so loaded older messages and a new chat history (join, reconnect) do not raise notices, and reactions given while offline are not reported. As with direct messages there is no notice while the chat is open. The toast text (`notify.reaction`/`notify.reactions`) names the reactor, the emoji and a preview of the message; "Open chat" opens its channel. Unit test in `test/notifications.test.ts`, Playwright check in `e2e/online/chat.spec.ts`.
+
 ## [0.91.0] - 2026-12-13
 
 Phase 118 (`planning/phase-118-chat-reactions.md`). Protocol version 45 → 46; chat database schema 3; account export format 5. Save format unchanged.

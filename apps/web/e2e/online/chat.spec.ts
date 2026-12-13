@@ -264,6 +264,7 @@ test('Online: ältere Chatnachrichten nachladen (Phase 108)', async ({ browser }
 });
 
 test('Online: Reaktionen auf Chatnachrichten (Phase 118)', async ({ browser }) => {
+  test.setTimeout(60_000);
   const alpha = await joinOnline(browser, 'Leuchtfeuer', 'Terraner');
   const beta = await joinOnline(browser, 'Kometenjäger', 'Drakoniden');
   for (const page of [alpha, beta]) await openTab(page, 'Chat');
@@ -328,6 +329,8 @@ test('Online: Reaktionen auf Chatnachrichten (Phase 118)', async ({ browser }) =
   await expect(alphaMsg.locator('.chat-reaction')).toHaveText(['👍 1', '❤️ 1', '🔥 1']);
   await beta.screenshot({ path: 'e2e-screenshots/49c-chat-reaktionen.png', fullPage: true });
   await alpha.screenshot({ path: 'e2e-screenshots/49d-chat-reaktionen-andere.png', fullPage: true });
+  await betaMsg.getByRole('button', { name: 'Reagieren' }).click();
+  await expect(picker).toHaveCount(0);
 
   // Nach dem Neuladen kommen die Reaktionen mit dem Verlauf
   await alpha.reload();
@@ -335,4 +338,19 @@ test('Online: Reaktionen auf Chatnachrichten (Phase 118)', async ({ browser }) =
   await openTab(alpha, 'Chat');
   await alpha.getByRole('tab', { name: `#${room}` }).click();
   await expect(log(alpha).getByRole('listitem').filter({ hasText: 'Wer greift mit an?' }).locator('.chat-reaction')).toHaveText(['👍 1', '❤️ 1', '🔥 1']);
+
+  // Hinweis bei einer neuen Reaktion auf die eigene Nachricht, solange der Chat nicht offen ist; „Zum Chat“ öffnet den Raum
+  await openTab(alpha, 'Kommandozentrale');
+  await betaMsg.getByRole('button', { name: /^Feuer: 1/ }).click();
+  await expect(betaMsg.locator('.chat-reaction')).toHaveCount(2);
+  await betaMsg.hover();
+  await betaMsg.getByRole('button', { name: 'Reagieren' }).click();
+  await picker.getByRole('button', { name: 'Lachen' }).click();
+  const toast = alpha.getByRole('status', { name: 'Hinweise' }).locator('.toast', { hasText: 'Reaktion' });
+  await expect(toast).toContainText('Kometenjäger hat mit 😂 auf „Wer greift mit an?“ reagiert');
+  await expect(toast).toHaveCount(1);
+  await alpha.screenshot({ path: 'e2e-screenshots/49e-chat-reaktion-hinweis.png' });
+  await toast.getByRole('button', { name: 'Zum Chat' }).click();
+  await expect(alpha.getByRole('tab', { name: `#${room}` })).toHaveAttribute('aria-selected', 'true');
+  await expect(log(alpha).getByRole('listitem').filter({ hasText: 'Wer greift mit an?' }).locator('.chat-reaction')).toHaveText(['👍 1', '❤️ 1', '😂 1']);
 });

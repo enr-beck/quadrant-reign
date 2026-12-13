@@ -5,6 +5,7 @@
 import type { PlayerView } from '@quadrant-reign/game-core';
 import type { I18n } from '../i18n/i18n';
 import type { TabId } from '../tabs';
+import { REACTION_EMOJI } from './emoticons';
 import type { NotificationGroup } from './notifications';
 import { describeEvent, hasReportDetails } from './text';
 
@@ -27,9 +28,16 @@ export interface NotificationText {
 export function notificationText(i18n: I18n, view: PlayerView, group: NotificationGroup): NotificationText {
   const { m, fmt } = i18n;
   const t = m.notify;
-  const { event, message } = group;
+  const { event, message, reaction } = group;
+  const previewOf = (text: string) => (text.length > MESSAGE_PREVIEW ? `${text.slice(0, MESSAGE_PREVIEW)}…` : text);
+  if (reaction) {
+    const glyph = REACTION_EMOJI[reaction.emoji];
+    const preview = previewOf(reaction.message.text);
+    const body = group.count > 1 ? t.reactions(fmt(group.count), reaction.name, glyph, preview) : t.reaction(reaction.name, glyph, preview);
+    return { title: t.kinds[group.kind], body, target: { tab: 'chat', sub: reaction.message.channel } };
+  }
   if (message) {
-    const preview = message.text.length > MESSAGE_PREVIEW ? `${message.text.slice(0, MESSAGE_PREVIEW)}…` : message.text;
+    const preview = previewOf(message.text);
     const body = group.count > 1 ? t.messages(fmt(group.count), message.name, preview) : t.message(message.name, preview);
     return { title: t.kinds[group.kind], body, target: { tab: 'chat', sub: message.channel } };
   }
