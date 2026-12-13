@@ -44,6 +44,19 @@ forEachWidth((width) => {
     await expectMobileLayout(page, width, 'Forschung mit Grafiken');
     await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-90-forschung-grafiken.png`);
 
+    // Forschungsbaum: Vorschaubild je Knoten über dem Namen (0.90.2), Knoten überlappen sich nicht
+    await page.getByRole('group', { name: 'Ansicht' }).getByRole('button', { name: 'Baum' }).tap();
+    const tree = page.getByRole('group', { name: 'Forschungsbaum' });
+    await expect(tree.getByTestId('research-art')).toHaveCount(23);
+    await expectMobileLayout(page, width, 'Forschungsbaum mit Vorschaubildern');
+    const nodes = await tree.locator('.research-node').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON() as DOMRect));
+    for (const [i, a] of nodes.entries()) {
+      for (const b of nodes.slice(i + 1)) {
+        expect(a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom, 'Knoten überlappen').toBe(false);
+      }
+    }
+    await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-90-forschungsbaum-grafiken.png`);
+
     // Hilfe: Flotte je Rasse über der Schiffstabelle
     await openTab(page, 'Hilfe', 'tap');
     await expectMobileLayout(page, width, 'Hilfe mit Themengruppen');

@@ -312,6 +312,7 @@ function ResearchTree({ game }: { game: GameApi }) {
     return () => observer.disconnect();
   }, [measure]);
 
+  const illustrations = useIllustrations();
   const missing = new Map(RESEARCH_IDS.map((id) => [id, getMissingRequirements(e, id)]));
   const stateOf = (id: ResearchId): NodeState =>
     e.activeResearch?.research === id
@@ -352,16 +353,19 @@ function ResearchTree({ game }: { game: GameApi }) {
                       if (el) nodes.current.set(id, el);
                       else nodes.current.delete(id);
                     }}
-                    className={`research-node ${state === 'full' ? 'locked full' : state}`}
+                    className={`research-node ${state === 'full' ? 'locked full' : state}${illustrations ? ' with-art' : ''}`}
                     data-research={id}
                     aria-pressed={selected === id}
                     title={t.state[state]}
                     onClick={() => setSelected(id)}
                   >
+                    {illustrations && <ResearchArt research={id} />}
                     <span className="research-node-name">{m.research[id].name}</span>
-                    <span className="research-node-level">{t.levelOf(fmt(e.research[id]), fmt(RESEARCH[id].maxLevel))}</span>
-                    <span className="research-node-cost">
-                      {state === 'maxed' ? t.maxed : <Cost cost={{ credits: getResearchCost(e, id), titanium: 0, nexium: getResearchNexiumCost(e, id) }} available={e.resources} />}
+                    <span className="research-node-meta">
+                      <span className="research-node-level">{t.levelOf(fmt(e.research[id]), fmt(RESEARCH[id].maxLevel))}</span>
+                      <span className="research-node-cost">
+                        {state === 'maxed' ? t.maxed : <Cost cost={{ credits: getResearchCost(e, id), titanium: 0, nexium: getResearchNexiumCost(e, id) }} available={e.resources} />}
+                      </span>
                     </span>
                   </button>
                 );

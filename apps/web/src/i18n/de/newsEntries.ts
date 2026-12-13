@@ -5,6 +5,12 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.90.2': {
+    title: 'Bilder im Forschungsbaum',
+    items: [
+      changed('Im Forschungsbaum zeigt jetzt jede Kachel links das Bild der Forschung, rechts daneben den Namen und darunter Stufe und Kosten in einer Zeile – so findest du dich schneller zurecht und der Baum wird kompakter. Auf dem Smartphone steht das Bild über dem Namen. Wie alle Bilder lässt es sich unter Einstellungen → Darstellung an- oder ausschalten.'),
+    ],
+  },
   '0.90.1': {
     title: 'Forschungsbilder, Strategie-Tipps und kürzere Seiten',
     items: [

@@ -4,6 +4,14 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.90.2] - 2026-12-13
+
+Client only; protocol version and save format unchanged.
+
+### Changed
+- Research tree: every node shows its research illustration as a 48×32 px thumbnail (`ResearchArt`, half the size of the table pictures) alone in a left column over the full tile height (`.research-node.with-art`, CSS grid); on the right the name, below it level and cost in one line (`.research-node-meta`, wraps in narrow columns; also without pictures). On screens ≤ 720 px the thumbnail sits above the text because the three columns are narrow. It follows the same “Graphics” setting as the other illustrations (`useIllustrations`; automatic = wide screens only), the picture of the selected research below the tree stays. The SVG is decorative (`aria-hidden`), so node names for screen readers and tests are unchanged; the connecting lines follow the taller nodes because they are measured from the DOM.
+- Browser tests: `game/research.spec.ts` expects 23 thumbnails in the tree (48 px wide) plus the selected picture; `mobile/build.spec.ts` checks the tree with illustrations switched on for layout and overlapping nodes at all four phone widths.
+
 ## [0.90.1] - 2026-12-13
 
 Client only; protocol version and save format unchanged.

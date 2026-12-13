@@ -3,6 +3,12 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.90.2': {
+    title: 'Pictures in the research tree',
+    items: [
+      changed('In the research tree every tile now shows the picture of the project on the left, with the name next to it and level and cost in one line below – easier to find your way around, and the tree gets more compact. On smartphones the picture sits above the name. Like all pictures you can switch it on or off under Settings → Display.'),
+    ],
+  },
   '0.90.1': {
     title: 'Research pictures, strategy tips and shorter pages',
     items: [

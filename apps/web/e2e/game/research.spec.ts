@@ -151,7 +151,7 @@ test('Forschung: Tooltip an den Kosten nennt Grundkosten, Stufe, Nexium und Daue
   await tip.screenshot({ path: 'e2e-screenshots/research-cost-tooltip.png' });
 });
 
-test('Zusatzgrafiken für Forschungen: in der Tabelle je Forschung, im Baum bei der gewählten Forschung (0.90.1)', async ({ page }) => {
+test('Zusatzgrafiken für Forschungen: in der Tabelle je Forschung, im Baum je Knoten und bei der gewählten Forschung (0.90.1/0.90.2)', async ({ page }) => {
   await loadSession(page, researchTreeSession().session);
   await openTab(page, 'Forschung');
   const arts = page.getByTestId('research-art');
@@ -163,7 +163,24 @@ test('Zusatzgrafiken für Forschungen: in der Tabelle je Forschung, im Baum bei 
   await page.getByRole('group', { name: 'Ansicht' }).getByRole('button', { name: 'Baum' }).click();
   const tree = page.getByRole('group', { name: 'Forschungsbaum' });
   await tree.locator('[data-research="hyperdrive"]').click();
-  await expect(arts).toHaveCount(1);
+  // je Knoten ein Vorschaubild (0.90.2), dazu das große Bild der gewählten Forschung
+  await expect(tree.getByTestId('research-art')).toHaveCount(23);
+  // Das Bild ist dekorativ: der Knoten heißt weiter nach der Forschung
+  await expect(tree.getByRole('button', { name: /^Hyperraumantrieb/ })).toHaveAttribute('aria-pressed', 'true');
+  // Bild allein links; rechts daneben oben der Name, darunter Stufe und Kosten in einer Zeile
+  const hyper = tree.locator('[data-research="hyperdrive"]');
+  const thumb = (await hyper.getByTestId('research-art').boundingBox())!;
+  expect(Math.round(thumb.width)).toBe(48);
+  const name = (await hyper.locator('.research-node-name').boundingBox())!;
+  const level = (await hyper.locator('.research-node-level').boundingBox())!;
+  const cost = (await hyper.locator('.research-node-cost').boundingBox())!;
+  for (const box of [name, level, cost]) expect(box.x).toBeGreaterThanOrEqual(thumb.x + thumb.width);
+  expect(Math.round(level.x)).toBe(Math.round(name.x));
+  expect(level.y).toBeGreaterThanOrEqual(name.y + name.height - 1);
+  expect(cost.x).toBeGreaterThan(level.x + level.width);
+  expect(Math.abs(cost.y + cost.height / 2 - (level.y + level.height / 2))).toBeLessThan(6);
+  await expect(arts).toHaveCount(24);
   await expect(page.locator('table.research-selected').getByTestId('research-art')).toHaveCount(1);
   await page.locator('table.research-selected').screenshot({ path: 'e2e-screenshots/90-forschung-baum-grafik.png' });
+  await tree.screenshot({ path: 'e2e-screenshots/90-forschung-baum-vorschaubilder.png' });
 });
