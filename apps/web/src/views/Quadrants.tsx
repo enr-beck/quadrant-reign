@@ -178,7 +178,7 @@ export function Quadrants({ game }: { game: GameApi }) {
                 <tr key={b}>
                   <td>
                     {illustrations ? (
-                      <div className="building-cell">
+                      <div className="art-cell">
                         <BuildingArt building={b} />
                         <IconText name={b}>{m.buildings[b]}</IconText>
                       </div>

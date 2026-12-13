@@ -350,13 +350,18 @@ test('Gebäude-Icons in Kommandozentrale und Quadranten (0.63.4)', async ({ page
   await tip.screenshot({ path: 'e2e-screenshots/77-gebaeudeanteil.png' });
 });
 
-test('Zusatzgrafiken für Gebäude: automatisch an, in den Einstellungen abschaltbar (0.90.0)', async ({ page }) => {
+test('Zusatzgrafiken für Gebäude und Schiffe: automatisch an, in den Einstellungen abschaltbar (0.90.0)', async ({ page }) => {
   await startGame(page);
   await openTab(page, 'Quadranten');
   const arts = page.getByTestId('building-art');
   await expect(arts).toHaveCount(10);
   const table = page.locator('.panel', { has: page.getByRole('row', { name: /Weltraumhafen/ }) });
   await table.screenshot({ path: 'e2e-screenshots/90-gebaeude-grafiken.png' });
+  // Werft: 6 normale Schiffe der Drakoniden mit Bild, das Spezialschiff (eigene Tafel) noch ohne
+  await openTab(page, 'Werft & Flotte');
+  const shipArts = page.getByTestId('ship-art');
+  await expect(shipArts).toHaveCount(6);
+  await page.screenshot({ path: 'e2e-screenshots/90-schiffe-grafiken.png', fullPage: true });
 
   await openMenu(page);
   await openTab(page, 'Einstellungen');
@@ -371,4 +376,7 @@ test('Zusatzgrafiken für Gebäude: automatisch an, in den Einstellungen abschal
   await openTab(page, 'Quadranten');
   await expect(page.getByRole('row', { name: /Weltraumhafen/ })).toBeVisible();
   await expect(arts).toHaveCount(0);
+  await openTab(page, 'Werft & Flotte');
+  await expect(page.getByRole('row', { name: /Klauenjäger/ })).toBeVisible();
+  await expect(shipArts).toHaveCount(0);
 });

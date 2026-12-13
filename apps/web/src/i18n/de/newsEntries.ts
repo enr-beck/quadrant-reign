@@ -8,7 +8,7 @@ export const newsEntries = {
   '0.90.0': {
     title: 'Allianz-Rangliste und Größenschutz nach Quadranten',
     items: [
-      added('Bilder für Gebäude: In der Ansicht „Quadranten“ hat jedes Gebäude jetzt ein eigenes Bild. Unter Einstellungen → Darstellung kannst du sie an- oder ausschalten; automatisch erscheinen sie nur auf großen Bildschirmen.'),
+      added('Bilder für Gebäude und Schiffe: Unter „Quadranten“ hat jedes Gebäude ein eigenes Bild, in der Werft jedes Schiff – jede Rasse mit eigenem Baustil, die Größe zeigt die Rolle. Unter Einstellungen → Darstellung kannst du sie an- oder ausschalten; automatisch erscheinen sie nur auf großen Bildschirmen.'),
       added('Allianz-Rangliste: Im Reiter „Rangliste“ stehen jetzt auch alle Allianzen nach Punkten, mit Mitgliedern und Quadranten. Punkte und Quadranten sind die Summe aller Mitglieder; deine Allianz ist hervorgehoben.'),
       changed('Der Größenschutz zählt jetzt Quadranten statt Punkte, wie schon die Auswahl der Angriffsziele. Eine große Flotte oder viel Forschung senkt also nicht mehr deine eigene Eroberung: Bei 340 gegen 260 Quadranten eroberst du 15 statt bisher 9 Quadranten. Gegen ein doppelt so großes Imperium verliert der Verteidiger weiterhin nur ein Viertel.'),
       changed('Der Kampfrechner zeigt beim Größenschutz deine und die gegnerischen Quadranten.'),

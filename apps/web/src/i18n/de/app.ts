@@ -185,11 +185,11 @@ export const settings = {
     contrast: 'Hoher Kontrast',
   } satisfies Record<ThemeId, string>,
   displayTitle: 'Darstellung',
-  illustrations: 'Zusatzgrafiken für Gebäude',
+  illustrations: 'Zusatzgrafiken für Gebäude und Schiffe',
   illustrationsAuto: 'Automatisch',
   illustrationsOn: 'An',
   illustrationsOff: 'Aus',
-  illustrationsHint: 'Zeigt in der Ansicht „Quadranten“ zu jedem Gebäude ein Bild. „Automatisch“ zeigt die Bilder auf großen Bildschirmen und blendet sie auf dem Smartphone aus. Gilt für diesen Browser.',
+  illustrationsHint: 'Zeigt in den Ansichten „Quadranten“ und „Werft“ zu jedem Gebäude und Schiff ein Bild. „Automatisch“ zeigt die Bilder auf großen Bildschirmen und blendet sie auf dem Smartphone aus. Gilt für diesen Browser.',
 };
 
 export const notify = {

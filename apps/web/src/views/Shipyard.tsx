@@ -31,6 +31,8 @@ import { InProgress } from '../components/InProgress';
 import { QueuePanel } from '../components/QueuePanel';
 import { ActionButton, ConfirmAction, CountInput, Cost, InfoButton, Meter, Panel, ValueTip } from '../components/ui';
 import { Icon } from '../components/Icon';
+import { ShipArt } from '../components/ShipArt';
+import { useIllustrations } from '../useSettings';
 import type { GameApi } from '../game/useGame';
 import { abilityText, reasonText } from '../game/text';
 import type { I18n } from '../i18n/i18n';
@@ -57,6 +59,7 @@ export function Shipyard({ game }: { game: GameApi }) {
   const homeShips = countShips(e.ships);
   // Schiffsbrut (Phase 84): erwartete Schiffe je Tick, nur bei Rassen mit Bonus
   const brood = getShipBroodRate(e);
+  const illustrations = useIllustrations();
   const inFleets = (id: ShipTypeId) => e.fleets.reduce((s, f) => s + (f.ships[id] ?? 0), 0);
   const inQueue = (id: ShipTypeId) => e.shipQueue.filter((o) => o.shipType === id).reduce((s, o) => s + o.count, 0);
   const building = e.shipQueue.map((o, i) => ({
@@ -105,7 +108,16 @@ export function Shipyard({ game }: { game: GameApi }) {
             const explain = shipExplanations(i18n, e, id);
             return (
               <tr key={id}>
-                <td>{m.ships[id]}</td>
+                <td>
+                  {illustrations && !isSpecialShip(id) ? (
+                    <div className="art-cell">
+                      <ShipArt ship={id} />
+                      <span>{m.ships[id]}</span>
+                    </div>
+                  ) : (
+                    m.ships[id]
+                  )}
+                </td>
                 {stats.map((s) => {
                   const x = explain.stat(s);
                   return (

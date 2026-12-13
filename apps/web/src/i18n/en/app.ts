@@ -181,11 +181,11 @@ export const settings: Messages['settings'] = {
     contrast: 'High Contrast',
   },
   displayTitle: 'Display',
-  illustrations: 'Extra graphics for buildings',
+  illustrations: 'Extra graphics for buildings and ships',
   illustrationsAuto: 'Automatic',
   illustrationsOn: 'On',
   illustrationsOff: 'Off',
-  illustrationsHint: 'Shows a picture of each building in the Quadrants view. “Automatic” shows the pictures on large screens and hides them on smartphones. Applies to this browser.',
+  illustrationsHint: 'Shows a picture of each building and ship in the Quadrants and Shipyard views. “Automatic” shows the pictures on large screens and hides them on smartphones. Applies to this browser.',
 };
 
 export const notify: Messages['notify'] = {

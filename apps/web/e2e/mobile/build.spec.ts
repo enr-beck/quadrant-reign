@@ -10,7 +10,7 @@ import { startGame, screenshot, expectMobileLayout, forEachWidth } from './helpe
 test.describe.configure({ mode: 'parallel' });
 
 forEachWidth((width) => {
-  test('Zusatzgrafiken für Gebäude: automatisch aus, eingeschaltet passen sie auf den Bildschirm (0.90.0)', async ({ page }) => {
+  test('Zusatzgrafiken für Gebäude und Schiffe: automatisch aus, eingeschaltet passen sie auf den Bildschirm (0.90.0)', async ({ page }) => {
     await startGame(page);
     await openTab(page, 'Quadranten', 'tap');
     await expect(page.getByRole('row', { name: /Weltraumhafen/ })).toBeVisible();
@@ -27,6 +27,11 @@ forEachWidth((width) => {
     await expect(page.getByTestId('building-art')).toHaveCount(10);
     await expectMobileLayout(page, width, 'Quadranten mit Gebäudegrafiken');
     await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-90-gebaeude-grafiken.png`);
+
+    await openTab(page, 'Werft & Flotte', 'tap');
+    await expect(page.getByTestId('ship-art')).toHaveCount(6);
+    await expectMobileLayout(page, width, 'Werft mit Schiffsgrafiken');
+    await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-90-schiffe-grafiken.png`);
   });
 
   test('„In Arbeit“ nach Art gruppiert passt auf den Bildschirm (Feedback #25)', async ({ page }) => {

@@ -7,8 +7,8 @@ import type { BuildingId } from '@quadrant-reign/game-core';
  * Rein dekorativ (für Screenreader verborgen): Der Gebäudename steht daneben. Abschaltbar in den Einstellungen.
  */
 
-/** Feste Sterne im Hintergrund, in allen Szenen gleich */
-const STARS: readonly (readonly [number, number])[] = [
+/** Feste Sterne im Hintergrund, in allen Szenen gleich (auch in ShipArt) */
+export const STARS: readonly (readonly [number, number])[] = [
   [7, 7], [19, 13], [33, 5], [46, 11], [61, 6], [72, 15], [85, 5], [91, 19], [53, 18], [26, 21],
 ];
 
