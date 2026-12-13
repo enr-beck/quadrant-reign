@@ -256,11 +256,18 @@ export const newsEntries: NewsEntries = {
       added('The shipyard and the status bar warn you while you are over capacity and show how many ships are too many. Every decay shows up as a message.'),
       added('Hovering over or tapping a facility\'s share of your quadrants (command center and facilities) shows the exact value. For scout stations, intelligence centers, construction halls and nanite factories it also shows how many buildings give the full effect and how many are still missing.'),
       changed('All combat and espionage values of the ships are ten times as large. The race bonuses on attack, defense and espionage defense are now part of the ship values instead of being added on top. Combat strength stays the same; only the Terran escort frigate is very slightly stronger due to rounding.'),
-      changed('Everything measured in combat or espionage power has grown with them: planetary bulwarks give +1 defense per quadrant and level, the missions ask for 5,000 defense power and 2,500 espionage defense. A ship value point gives a tenth of the ranking points it did before.'),
+      changed('Everything measured in combat or espionage power has grown with them. A ship value point gives a tenth of the ranking points it did before.', [
+        value('Planetary bulwarks: defense per quadrant and level', '+0.1', '+1'),
+        value('Mission defense power', '500', '5,000'),
+        value('Mission espionage defense', '250', '2,500'),
+      ]),
       changed('Ships of races that used to have a combat or espionage bonus therefore count a little more towards your score, because their stronger values now go into it.'),
       changed('Combat losses are no longer rounded up against you. Fractions are decided by chance: if you lose 2.4 ships on paper, you lose 2, and a third with a 40 % chance. Small fleets are no longer wiped out for sure.'),
       changed('When you dismiss ships, you get back 40 % of their base price in credits and titanium. The confirmation shows you how much beforehand.'),
-      changed('Facilities no longer cost titanium, but a few more credits instead (e.g. dock 2,700 instead of 1,500 credits and 300 titanium). You only need titanium for ships now.'),
+      changed('Facilities no longer cost titanium, but a few more credits instead. You only need titanium for ships now. For example the dock:', [
+        value('Credits', '1,500', '2,700'),
+        value('Titanium', '300', 'none'),
+      ]),
       changed('AI empires plan their mines and spaceports: if their ships need a lot of titanium, they build more mines, otherwise more spaceports. If the balance is far off, they demolish the surplus, and when their shipyard is full, they replace weak ships with much stronger ones.'),
       changed('AI empires only expand their territory when their fleet keeps up. They grow much more slowly and are better armed for their size.'),
       changed('AI empires get new names in every game: they are put together from syllables that sound like their race, sometimes with an epithet. Running games keep their current names.'),
@@ -337,7 +344,10 @@ export const newsEntries: NewsEntries = {
       changed('Quadrants no longer defend themselves. Combat and spy defense now come only from your ships. Without spy ships, enemy espionage almost always succeeds and recon reports on you are complete.'),
       changed('Planetary Bulwarks now give +0.1 defense per quadrant and level (was +0.5).'),
       changed('As the attacker, the combat report no longer shows the target’s exact defense, only whether your fleet was slightly, clearly or far stronger or weaker. Exact values come from a recon report. As the defender you still see the exact attack power.'),
-      changed('The missions for 500 defense power and 250 spy defense now reward 170,000 and 230,000 credits (was 150,000 and 200,000), because they now need more ships.'),
+      changed('Two missions reward more credits, because they now need more ships:', [
+        value('500 defense power', '150,000', '170,000'),
+        value('250 spy defense', '200,000', '230,000'),
+      ]),
     ],
   },
   '0.64.0': {

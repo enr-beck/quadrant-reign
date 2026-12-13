@@ -258,11 +258,18 @@ export const newsEntries = {
       added('Werft und Statusleiste warnen, solange du über der Kapazität liegst, und nennen, wie viele Schiffe zu viel sind. Jeder Verfall erscheint als Meldung.'),
       added('Der Anteil einer Einrichtung an deinen Quadranten (Kommandozentrale und Einrichtungen) zeigt beim Überfahren oder Antippen den genauen Wert. Bei Späher-Stationen, Geheimdienstzentralen, Konstruktionshallen und Nanitenfabriken steht dort auch, ab wie vielen Gebäuden die volle Wirkung erreicht ist und wie viele noch fehlen.'),
       changed('Alle Kampf- und Spionagewerte der Schiffe sind zehnmal so groß. Die Rassenboni auf Angriff, Verteidigung und Spionageabwehr stecken jetzt direkt in den Schiffswerten, statt noch einmal obendrauf zu kommen. Die Stärke im Kampf bleibt gleich; nur die Geleitfregatte der Terraner ist durch die Rundung minimal stärker.'),
-      changed('Mitgewachsen sind alle Größen, die in Kampf- oder Spionagekraft rechnen: Planetare Bollwerke geben +1 Verteidigung je Quadrant und Stufe, die Aufträge verlangen 5.000 Verteidigungskraft bzw. 2.500 Spionageabwehr. Ein Schiffswertpunkt bringt ein Zehntel so viele Ranglistenpunkte wie bisher.'),
+      changed('Mitgewachsen sind alle Größen, die in Kampf- oder Spionagekraft rechnen. Ein Schiffswertpunkt bringt ein Zehntel so viele Ranglistenpunkte wie bisher.', [
+        value('Planetare Bollwerke: Verteidigung je Quadrant und Stufe', '+0,1', '+1'),
+        value('Auftrag Verteidigungskraft', '500', '5.000'),
+        value('Auftrag Spionageabwehr', '250', '2.500'),
+      ]),
       changed('Schiffe der Rassen mit früherem Kampf- oder Spionagebonus zählen dadurch etwas mehr Punkte, weil ihre stärkeren Werte jetzt in die Punktzahl eingehen.'),
       changed('Kampfverluste werden nicht mehr zu deinen Ungunsten aufgerundet. Bruchteile entscheidet der Zufall: Verlierst du rechnerisch 2,4 Schiffe, sind es 2 und mit 40 % Wahrscheinlichkeit ein drittes. Kleine Flotten gehen so nicht mehr sicher ganz verloren.'),
       changed('Entlässt du Schiffe, bekommst du 40 % ihres Grundpreises in Credits und Titanium zurück. Die Rückfrage zeigt dir vorher, wie viel.'),
-      changed('Einrichtungen kosten kein Titanium mehr, dafür etwas mehr Credits (z. B. Dock 2.700 statt 1.500 Credits und 300 Titanium). Titanium brauchst du nur noch für Schiffe.'),
+      changed('Einrichtungen kosten kein Titanium mehr, dafür etwas mehr Credits. Titanium brauchst du nur noch für Schiffe. Zum Beispiel beim Dock:', [
+        value('Credits', '1.500', '2.700'),
+        value('Titanium', '300', 'keine'),
+      ]),
       changed('KI-Imperien richten Minen und Raumhäfen nach ihren Plänen aus: Brauchen ihre Schiffe viel Titanium, bauen sie mehr Minen, sonst mehr Raumhäfen. Bei großer Schieflage reißen sie überzählige ab, und ist die Werft voll, ersetzen sie schwache Schiffe durch deutlich stärkere.'),
       changed('KI-Imperien erweitern ihr Gebiet erst, wenn ihre Flotte mithält. Sie wachsen dadurch deutlich langsamer und sind für ihre Größe besser gerüstet.'),
       changed('KI-Imperien bekommen in jeder Partie neue Namen: Sie werden aus Silben im Klang ihrer Rasse zusammengesetzt, manchmal mit einem Beinamen. Laufende Partien behalten ihre bisherigen Namen.'),
@@ -339,7 +346,10 @@ export const newsEntries = {
       changed('Quadranten verteidigen sich nicht mehr selbst. Kampf- und Spionageabwehr kommen nur noch aus deinen Schiffen. Ohne Spionageschiffe gelingt fremde Spionage fast immer, und Aufklärungsberichte über dich sind vollständig.'),
       changed('Planetare Bollwerke geben jetzt +0,1 Verteidigung je Quadrant und Stufe (bisher +0,5).'),
       changed('Als Angreifer siehst du im Kampfbericht die Verteidigung des Ziels nicht mehr genau, sondern nur, ob deine Flotte knapp, deutlich oder weit über- bzw. unterlegen war. Genaue Werte liefert ein Aufklärungsbericht. Als Verteidiger siehst du die Angriffskraft weiter genau.'),
-      changed('Die Aufträge für 500 Verteidigungskraft und 250 Spionageabwehr belohnen dich mit 170.000 bzw. 230.000 Credits (bisher 150.000 bzw. 200.000), weil du dafür jetzt mehr Schiffe brauchst.'),
+      changed('Zwei Aufträge belohnen dich mit mehr Credits, weil du dafür jetzt mehr Schiffe brauchst:', [
+        value('500 Verteidigungskraft', '150.000', '170.000'),
+        value('250 Spionageabwehr', '200.000', '230.000'),
+      ]),
     ],
   },
   '0.64.0': {
