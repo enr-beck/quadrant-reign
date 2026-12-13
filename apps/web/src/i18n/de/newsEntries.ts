@@ -6,7 +6,7 @@ import { added, changed, fixed } from '../newsItems.ts';
 
 export const newsEntries = {
   '0.90.0': {
-    title: 'Allianz-Rangliste und Größenschutz nach Quadranten',
+    title: 'Bilder, bessere Hilfe und Allianz-Rangliste',
     items: [
       added('Bilder für Gebäude und Schiffe: Unter „Quadranten“ hat jedes Gebäude ein eigenes Bild, in der Werft jedes Schiff – jede Rasse mit eigenem Baustil, die Größe zeigt die Rolle, Spezialschiffe zeigen ihre Fähigkeit. Bei der Rassenwahl und in der Hilfe siehst du die Flotte jeder Rasse. Unter Einstellungen → Darstellung kannst du sie an- oder ausschalten; automatisch erscheinen sie nur auf großen Bildschirmen.'),
       added('Allianz-Rangliste: Im Reiter „Rangliste“ stehen jetzt auch alle Allianzen nach Punkten, mit Mitgliedern und Quadranten. Punkte und Quadranten sind die Summe aller Mitglieder; deine Allianz ist hervorgehoben.'),

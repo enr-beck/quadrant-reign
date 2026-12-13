@@ -4,7 +4,7 @@ import { added, changed, fixed } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
   '0.90.0': {
-    title: 'Alliance ranking and size protection by quadrants',
+    title: 'Graphics, better help and alliance ranking',
     items: [
       added('Pictures for buildings and ships: under “Quadrants” every building has its own picture, in the shipyard every ship – each race with its own style, the size shows the role, special ships show their ability. In the race selection and the help you see each race\'s fleet. Under Settings → Display you can switch them on or off; automatically they only appear on large screens.'),
       added('Alliance ranking: the “Ranking” tab now also lists all alliances by points, with members and quadrants. Points and quadrants are the sum of all members; your alliance is highlighted.'),

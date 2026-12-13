@@ -53,8 +53,14 @@ git fetch --tags --quiet; v=$(node -p "require('./package.json').version"); git 
 8. **Prüfen**: `npx vitest run apps/web/test/news.test.ts` (aus dem Wurzelverzeichnis bzw. `-w apps/web`), danach `npm run typecheck`. Bei Fehlern korrigieren, bis alles grün ist.
 
 ## Nicht tun
-- **Keine Tags** setzen oder pushen (`v0.x.y` löst Deployment auf GitHub Pages bzw. Hetzner und ein GitHub-Release mit dem CHANGELOG-Abschnitt aus) – nur wenn der User es ausdrücklich verlangt, und erst, wenn der E2E-Lauf auf GitHub für den Commit grün ist und alle drei Projekte enthielt, also kein Teillauf mit `[e2e: …]` in der Commit-Message war (`gh run list --workflow=e2e.yml --limit 3`; sonst `gh workflow run e2e.yml`).
+- **Keine Tags** setzen oder pushen (`v0.x.y` löst Deployment auf GitHub Pages bzw. Hetzner und ein GitHub-Release mit dem CHANGELOG-Abschnitt aus) – nur wenn der User es ausdrücklich verlangt, und erst, wenn der E2E-Lauf auf GitHub für den Commit grün ist und alle drei Projekte enthielt, also kein Teillauf mit `[e2e: …]` in der Commit-Message war (`gh run list --workflow=e2e.yml --limit 3`; sonst `gh workflow run e2e.yml`). Vorher den Titel der Neuigkeit prüfen (Abschnitt „Vor dem Tag“).
 - Nicht committen, außer der User verlangt es.
+
+## Vor dem Tag: Titel der Neuigkeit prüfen
+In eine offene Version kommen oft noch viele Änderungen nach dem ersten Eintrag; der Titel beschreibt dann nur noch den Anfang. Deshalb vor jedem Tag (bzw. wenn der User „Release“/Veröffentlichen verlangt):
+1. Den Titel der Version in `i18n/de/newsEntries.ts` und `en/newsEntries.ts` mit allen `items` des Eintrags und `git log --oneline v<letzter Tag>..HEAD` vergleichen.
+2. Deckt er die Inhalte nicht mehr ab, die Spieler am deutlichsten bemerken, dem User 2–3 kurze Titelvorschläge (de/en) mit Empfehlung nennen und erst nach seiner Wahl in beiden Sprachen ändern; passt er noch, das kurz bestätigen.
+3. Danach `news.test.ts` laufen lassen und die Änderung committen, bevor getaggt wird.
 
 ## Nach dem Tag (nur wenn der User das Veröffentlichen verlangt hat)
 1. **Workflows abwarten**: Release, Pages und bei Minor-Tags Deploy server (`gh run list --limit 5`, dann `gh run watch <id> --exit-status`); bei Minor-Tags `curl -s https://5-222-85-223.sslip.io/health` → neue Version.
