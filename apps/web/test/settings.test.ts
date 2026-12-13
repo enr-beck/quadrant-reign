@@ -67,12 +67,32 @@ describe('Themes', () => {
       for (const bg of [v.bg, v['bg-panel'], v['bg-row']]) {
         expect(ratio(v.text, bg), `${id}: text`).toBeGreaterThanOrEqual(7);
         expect(ratio(v.dim, bg), `${id}: dim`).toBeGreaterThanOrEqual(4.5);
-        for (const name of ['accent', 'good', 'bad', 'warn'] as const) expect(ratio(v[name], bg), `${id}: ${name}`).toBeGreaterThanOrEqual(4.5);
+        for (const name of ['accent', 'good', 'bad', 'warn', 'news-added', 'news-changed', 'news-fixed'] as const) expect(ratio(v[name], bg), `${id}: ${name}`).toBeGreaterThanOrEqual(4.5);
       }
       expect(ratio(v['primary-text'], v['primary-bg']), `${id}: primary`).toBeGreaterThanOrEqual(4.5);
       expect(ratio(v.text, v['control-bg']), `${id}: control`).toBeGreaterThanOrEqual(7);
       for (const name of THEME_VARIABLES.filter((n) => n.startsWith('race-'))) {
         expect(ratio(v[name], v['bg-panel']), `${id}: ${name}`).toBeGreaterThanOrEqual(3);
+      }
+    }
+  });
+
+  it('die drei Arten im Reiter Neuigkeiten haben je Theme klar verschiedene Farbtöne', () => {
+    const hue = (hex: string) => {
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number];
+      const max = Math.max(r, g, b);
+      const d = max - Math.min(r, g, b);
+      const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+      return (h * 60 + 360) % 360;
+    };
+    for (const id of THEME_IDS) {
+      const v = THEMES[id].vars;
+      const hues = (['news-added', 'news-changed', 'news-fixed'] as const).map((n) => hue(v[n]));
+      for (let i = 0; i < 3; i++) {
+        for (let j = i + 1; j < 3; j++) {
+          const diff = Math.abs(hues[i]! - hues[j]!);
+          expect(Math.min(diff, 360 - diff), `${id}: ${i}/${j}`).toBeGreaterThanOrEqual(40);
+        }
       }
     }
   });

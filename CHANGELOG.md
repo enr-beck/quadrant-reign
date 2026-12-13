@@ -21,6 +21,9 @@ Phases 116 and 117: size protection counts quadrants instead of points (player f
 - Help links in the views (client): `Panel` takes an optional `help` topic and shows a small “?” next to the heading that opens `#help/<topic>`; used in 15 panels (buildings, annexing, refinery, ship, spy and special ship lists, queues, research, market, attack and spy forms, reachable targets, combat calculator, quests, ranking). The tap area is 40 px on touch screens.
 - Measured with `npm run simulate` (6 seeds × 600 ticks, compared with points², points¹ and quadrants¹): among AI empires the quadrant and point ratios are nearly equal (≈ 1.4), so conquest per win (8.8 → 9.0), final AI sizes and attacks on players stay within noise; exponent 1 was rejected because it would halve small empires' ship protection.
 
+### Fixed
+- News tab: the “New”, “Changed” and “Fixed” labels have their own theme colors (`news-added`, `news-changed`, `news-fixed`) instead of reusing good/accent/warn, which looked almost the same in Terminal Green (New/Changed) and in Imperial, Amber, High Contrast and Sand (Changed/Fixed). A unit test checks that the three hues differ clearly and meet contrast in every theme.
+
 ## [0.89.0] - 2026-12-12
 
 Phases 103 to 115: combat calculator with special ship abilities (client), final ranking with hall of fame (server and protocol 45), small gaps in calculator, right of revenge and season race summary, clickable ranking map, security headers with a Content-Security-Policy (deployment and client build), loading older chat messages (server and protocol 45), fixed WebKit taps on the ranking map, combat reports that reveal less, cancelling running orders, password reset in the admin area and deleting an account without an empire, a limit for before-restore backups, AI refineries planned by Nexium demand, and higher caps for four special ships; save format unchanged. 0.88.2 was not tagged, so phase 103 is part of this version.

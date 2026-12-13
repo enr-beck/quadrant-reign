@@ -38,6 +38,9 @@
   --race-umbrite: #a3aed0;
   --cushion-light: rgba(255, 255, 255, 0.45);
   --cushion-shadow: rgba(0, 0, 0, 0.55);
+  --news-added: #6fe3a1;
+  --news-changed: #5fd4ff;
+  --news-fixed: #ffc46b;
   color-scheme: dark;
   font-family: ui-monospace, 'Cascadia Mono', 'JetBrains Mono', Consolas, monospace;
   font-size: 14px;
@@ -363,9 +366,9 @@ button.info-button { min-width: 40px; min-height: 40px; padding: 0 0.3rem; verti
 .pager { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 0.75rem; }
 .news-pager-bottom .pager { margin-top: 0; }
 .news-kind { display: inline-block; min-width: 5.2rem; text-align: center; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; border: 1px solid currentColor; border-radius: 3px; padding: 0 0.3rem; margin-right: 0.3rem; vertical-align: 0.1em; }
-.news-kind.added { color: var(--good); }
-.news-kind.changed { color: var(--accent); }
-.news-kind.fixed { color: var(--warn); }
+.news-kind.added { color: var(--news-added); }
+.news-kind.changed { color: var(--news-changed); }
+.news-kind.fixed { color: var(--news-fixed); }
 .tag.revenge { color: var(--warn); border-color: var(--warn); white-space: nowrap; }
 /* Angriffs-Status (Phase 38): weiß neutral, gelb Warnfarbe, rot Gefahrfarbe */
 .siege { display: inline-block; font-size: 0.75rem; border: 1px solid var(--line); border-radius: 3px; padding: 0 0.35rem; white-space: nowrap; color: var(--dim); }

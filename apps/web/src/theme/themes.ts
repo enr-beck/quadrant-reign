@@ -45,6 +45,10 @@ export const THEME_VARIABLES = [
   'race-umbrite',
   'cushion-light',
   'cushion-shadow',
+  // Kategorien im Reiter Neuigkeiten: drei klar unterscheidbare Farbtöne je Theme
+  'news-added',
+  'news-changed',
+  'news-fixed',
 ] as const;
 
 export type ThemeVariable = (typeof THEME_VARIABLES)[number];
@@ -96,6 +100,9 @@ export const THEMES: Record<ThemeId, Theme> = {
       'race-umbrite': '#a3aed0',
       'cushion-light': 'rgba(255, 255, 255, 0.45)',
       'cushion-shadow': 'rgba(0, 0, 0, 0.55)',
+      'news-added': '#6fe3a1',
+      'news-changed': '#5fd4ff',
+      'news-fixed': '#ffc46b',
     },
   },
   terminal: {
@@ -138,6 +145,9 @@ export const THEMES: Record<ThemeId, Theme> = {
       'race-umbrite': '#a3aed0',
       'cushion-light': 'rgba(255, 255, 255, 0.45)',
       'cushion-shadow': 'rgba(0, 0, 0, 0.55)',
+      'news-added': '#7dff9a',
+      'news-changed': '#5fd8ff',
+      'news-fixed': '#ffa94d',
     },
   },
   imperial: {
@@ -180,6 +190,9 @@ export const THEMES: Record<ThemeId, Theme> = {
       'race-umbrite': '#a3aed0',
       'cushion-light': 'rgba(255, 255, 255, 0.45)',
       'cushion-shadow': 'rgba(0, 0, 0, 0.55)',
+      'news-added': '#a3d97c',
+      'news-changed': '#7cc4ff',
+      'news-fixed': '#ffa04d',
     },
   },
   /** Labor Grau (0.90.0, vorher „Hell“): neutrales Grau ohne Farbstich mit Petrol als Akzent */
@@ -223,6 +236,9 @@ export const THEMES: Record<ThemeId, Theme> = {
       'race-umbrite': '#475569',
       'cushion-light': 'rgba(255, 255, 255, 0.4)',
       'cushion-shadow': 'rgba(0, 0, 0, 0.4)',
+      'news-added': '#157a3a',
+      'news-changed': '#0f6b78',
+      'news-fixed': '#955800',
     },
   },
   /** Sand (0.63.2): helles, warmes Pergament mit Braun und Petrol */
@@ -266,6 +282,9 @@ export const THEMES: Record<ThemeId, Theme> = {
       'race-umbrite': '#475569',
       'cushion-light': 'rgba(255, 255, 255, 0.4)',
       'cushion-shadow': 'rgba(0, 0, 0, 0.4)',
+      'news-added': '#2f6b1c',
+      'news-changed': '#1d5a96',
+      'news-fixed': '#9a4a12',
     },
   },
   /** Arktis (0.63.2): kühles, helles Eisblau mit Violett als Akzent */
@@ -309,6 +328,9 @@ export const THEMES: Record<ThemeId, Theme> = {
       'race-umbrite': '#475569',
       'cushion-light': 'rgba(255, 255, 255, 0.4)',
       'cushion-shadow': 'rgba(0, 0, 0, 0.4)',
+      'news-added': '#0f7a45',
+      'news-changed': '#5b3cc4',
+      'news-fixed': '#8f5200',
     },
   },
   /** Biosphäre Grün (0.90.0): helles Mintgrün mit Waldgrün als Akzent; „gut“ ist hier Blau, damit es sich vom Akzent abhebt */
@@ -352,6 +374,9 @@ export const THEMES: Record<ThemeId, Theme> = {
       'race-umbrite': '#475569',
       'cushion-light': 'rgba(255, 255, 255, 0.4)',
       'cushion-shadow': 'rgba(0, 0, 0, 0.4)',
+      'news-added': '#1a5fb4',
+      'news-changed': '#1f6f4a',
+      'news-fixed': '#8f5200',
     },
   },
   /** Nebel (0.63.2): Violett und Magenta auf tiefem Indigo */
@@ -395,6 +420,9 @@ export const THEMES: Record<ThemeId, Theme> = {
       'race-umbrite': '#b3bddc',
       'cushion-light': 'rgba(255, 255, 255, 0.45)',
       'cushion-shadow': 'rgba(0, 0, 0, 0.55)',
+      'news-added': '#7ee8b0',
+      'news-changed': '#d58bff',
+      'news-fixed': '#ffc977',
     },
   },
   /** Bernstein (0.63.2): warmer Monochrom-Monitor, Gegenstück zu Terminal Grün */
@@ -438,6 +466,9 @@ export const THEMES: Record<ThemeId, Theme> = {
       'race-umbrite': '#b3bddc',
       'cushion-light': 'rgba(255, 255, 255, 0.45)',
       'cushion-shadow': 'rgba(0, 0, 0, 0.55)',
+      'news-added': '#c8e66a',
+      'news-changed': '#7cc8ff',
+      'news-fixed': '#ff9a4f',
     },
   },
   /** Hoher Kontrast (0.63.2): Schwarz, Weiß und Gelb für gute Lesbarkeit */
@@ -481,6 +512,9 @@ export const THEMES: Record<ThemeId, Theme> = {
       'race-umbrite': '#c8d0ea',
       'cushion-light': 'rgba(255, 255, 255, 0.45)',
       'cushion-shadow': 'rgba(0, 0, 0, 0.6)',
+      'news-added': '#5dff7a',
+      'news-changed': '#6ecbff',
+      'news-fixed': '#ffb000',
     },
   },
 };
