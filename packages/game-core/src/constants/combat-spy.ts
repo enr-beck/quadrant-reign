@@ -17,8 +17,9 @@ export const MIN_FLEET_TRAVEL_TICKS = 1;
 export const QUADRANT_BASE_DEFENSE = 0;
 
 /**
- * Größenschutz (Phase 46): Ist der Angreifer r-mal so groß wie der Verteidiger (Punkte, r > 1), verliert der Verteidiger
- * nur (1/r)^Exponent seiner Schiffs- und Quadrantenverluste – bei doppelt so großem Angreifer und Exponent 2 also 25 %.
+ * Größenschutz (Phase 46): Ist der Angreifer r-mal so groß wie der Verteidiger (Quadranten seit Phase 116, vorher
+ * Punkte; r > 1), verliert der Verteidiger nur (1/r)^Exponent seiner Schiffs- und Quadrantenverluste – bei doppelt so
+ * großem Angreifer und Exponent 2 also 25 %.
  */
 export const SIZE_PROTECTION_EXPONENT = 2;
 

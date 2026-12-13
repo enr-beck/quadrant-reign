@@ -5,6 +5,13 @@
 import { added, changed, fixed } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.90.0': {
+    title: 'Größenschutz nach Quadranten',
+    items: [
+      changed('Der Größenschutz zählt jetzt Quadranten statt Punkte, wie schon die Auswahl der Angriffsziele. Eine große Flotte oder viel Forschung senkt also nicht mehr deine eigene Eroberung: Bei 340 gegen 260 Quadranten eroberst du 15 statt bisher 9 Quadranten. Gegen ein doppelt so großes Imperium verliert der Verteidiger weiterhin nur ein Viertel.'),
+      changed('Der Kampfrechner zeigt beim Größenschutz deine und die gegnerischen Quadranten.'),
+    ],
+  },
   '0.89.0': {
     title: 'Hall of Fame und Kampfrechner mit Spezialschiffen',
     items: [

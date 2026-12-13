@@ -105,11 +105,12 @@ export function getEmpireScore(empire: ScoreInput): number {
 
 /**
  * Größenschutz (Phase 46): Faktor auf die Schiffs- und Quadrantenverluste des Verteidigers, wenn der Angreifer mehr
- * Punkte hat – (Verteidiger / Angreifer)^SIZE_PROTECTION_EXPONENT, sonst 1.
+ * Quadranten hat – (Verteidiger / Angreifer)^SIZE_PROTECTION_EXPONENT, sonst 1. Seit Phase 116 nach Quadranten wie der
+ * Angriffskorridor (vorher Punkte: Flotte und Forschung des Angreifers senkten seine Eroberung).
  */
-export function getSizeProtectionFactor(attackerScore: number, defenderScore: number): number {
-  if (attackerScore <= defenderScore || attackerScore <= 0) return 1;
-  return Math.pow(Math.max(0, defenderScore) / attackerScore, SIZE_PROTECTION_EXPONENT);
+export function getSizeProtectionFactor(attackerQuadrants: number, defenderQuadrants: number): number {
+  if (attackerQuadrants <= defenderQuadrants || attackerQuadrants <= 0) return 1;
+  return Math.pow(Math.max(0, defenderQuadrants) / attackerQuadrants, SIZE_PROTECTION_EXPONENT);
 }
 
 /** Öffentliche Daten eines Imperiums (für alle Spieler sichtbar) zum Tick `tick`. */

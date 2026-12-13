@@ -479,7 +479,7 @@ export function resolveBattle(
   const siege = getSiegeStatus(state, defender);
   const siegeFactor = getSiegeLossFactor(state, defender);
   // Größenschutz: Gegen einen größeren Angreifer verliert der Verteidiger weniger (Phase 46).
-  const sizeFactor = getSizeProtectionFactor(getEmpireScore(attacker), getEmpireScore(defender));
+  const sizeFactor = getSizeProtectionFactor(attacker.quadrants, defender.quadrants);
   // Tarnung (Rassenbonus, Phase 83): nur Rassen mit Bonus würfeln, damit der Zufall der übrigen unverändert bleibt
   const cloakChance = RACES[attacker.race].modifiers.cloakedAttacks;
   let rngBeforeSettle = rng2;

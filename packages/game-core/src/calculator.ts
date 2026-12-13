@@ -142,7 +142,10 @@ function attackShipTypes(race: RaceId): ShipTypeId[] {
 export interface SimulateCombatOptions {
   /** Angriffs-Status des Verteidigers (senkt nur seine Verluste und die Eroberung) */
   siege?: SiegeStatus;
-  /** Punkte beider Seiten für den Größenschutz; fehlen sie, wirkt keiner */
+  /** Quadranten beider Seiten für den Größenschutz (Phase 116); fehlen sie, wirkt keiner */
+  attackerQuadrants?: number;
+  defenderQuadrants?: number;
+  /** Punkte beider Seiten für die Glutbomber-Untergrenze; fehlen sie, aus den Profilen ohne Flotten unterwegs */
   attackerScore?: number;
   defenderScore?: number;
   variance?: number;
@@ -160,8 +163,8 @@ export function simulateCombat(
 ): CombatSimulation {
   const { siege = 'white', variance = COMBAT_RANDOM_VARIANCE } = options;
   const sizeFactor =
-    options.attackerScore !== undefined && options.defenderScore !== undefined
-      ? getSizeProtectionFactor(options.attackerScore, options.defenderScore)
+    options.attackerQuadrants !== undefined && options.defenderQuadrants !== undefined
+      ? getSizeProtectionFactor(options.attackerQuadrants, options.defenderQuadrants)
       : 1;
   const lo = 1 - variance;
   const hi = 1 + variance;

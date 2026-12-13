@@ -7,14 +7,16 @@ import { useI18n } from '../../i18n/I18nContext';
 export function ResultPanel({
   sim,
   hasFleet,
-  ownScore,
+  ownQuadrants,
+  enemyQuadrants,
   hasTarget,
   overHome,
   onAttack,
 }: {
   sim: CombatSimulation;
   hasFleet: boolean;
-  ownScore: number;
+  ownQuadrants: number;
+  enemyQuadrants: number;
   hasTarget: boolean;
   overHome: boolean;
   onAttack: () => void;
@@ -102,7 +104,7 @@ export function ResultPanel({
                 </tr>
               )}
               {sim.sizeFactor < 1 && (
-                <tr><th>{t.sizeProtection}</th><td>{t.sizeValue(fmtPct(sim.sizeFactor), fmt(ownScore))}</td></tr>
+                <tr><th>{t.sizeProtection}</th><td>{t.sizeValue(fmtPct(sim.sizeFactor), fmt(ownQuadrants), fmt(enemyQuadrants))}</td></tr>
               )}
             </tbody>
           </table>

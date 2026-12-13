@@ -164,12 +164,17 @@ export function Calculator({ game, navigate, sub }: { game: GameApi; navigate: N
   for (const id of ownTypes) if ((fleet[id] ?? 0) > 0) fleetShips[id] = fleet[id]!;
   const hasFleet = Object.keys(fleetShips).length > 0;
   const overHome = ownTypes.some((id) => (fleet[id] ?? 0) > (me.ships[id] ?? 0));
-  // Punkte für den Größenschutz: eigene aus der Galaxie, die des Gegners aus der Galaxie oder geschätzt aus den Eingaben
+  // Größenschutz nach Quadranten (Phase 116): die des Gegners aus der Galaxie, sonst aus den Eingaben. Punkte
+  // (eigene und gegnerische aus der Galaxie oder geschätzt) braucht nur noch die Glutbomber-Untergrenze.
   const targetEmpire = state.targetId !== null ? view.empires[state.targetId] : undefined;
   const ownScore = view.empires[view.playerId]?.score ?? getEmpireScore(me);
   const enemyScore = targetEmpire?.score ?? getEmpireScore({ ...enemy, fleets: [] });
+  const ownQuadrants = me.quadrants;
+  const enemyQuadrants = targetEmpire?.quadrants ?? enemy.quadrants;
   const sim = simulateCombat(me, enemy, fleetShips, {
     siege,
+    attackerQuadrants: ownQuadrants,
+    defenderQuadrants: enemyQuadrants,
     attackerScore: ownScore,
     defenderScore: enemyScore,
     // Spezialschiffe nach dem Kampf (Phase 103): eigene freie Kapazität und die Vorräte aus dem Bericht
@@ -207,7 +212,7 @@ export function Calculator({ game, navigate, sub }: { game: GameApi; navigate: N
           unknown={state.unknown}
           onClear={() => setState((s) => ({ ...s, enemy: emptyCombatProfile(s.enemy.race), enemyResources: null, siege: 'white', sourceEventId: null, targetId: null, unknown: NOTHING_UNKNOWN }))}
         />
-        <DefenseSummary sim={sim} unknown={state.unknown.ships || state.unknown.research} scoreFromGalaxy={targetEmpire !== undefined} enemyScore={enemyScore} ownScore={ownScore} />
+        <DefenseSummary sim={sim} unknown={state.unknown.ships || state.unknown.research} scoreFromGalaxy={targetEmpire !== undefined} enemyScore={enemyScore} ownQuadrants={ownQuadrants} enemyQuadrants={enemyQuadrants} />
       </Panel>
       <FleetPanel
         ownTypes={ownTypes}
@@ -220,7 +225,7 @@ export function Calculator({ game, navigate, sub }: { game: GameApi; navigate: N
         onMinimum={chooseMinimum}
         onAllHome={() => update({ fleet: homeFleet(view) })}
       />
-      <ResultPanel sim={sim} hasFleet={hasFleet} ownScore={ownScore} hasTarget={state.targetId !== null} overHome={overHome} onAttack={toAttack} />
+      <ResultPanel sim={sim} hasFleet={hasFleet} ownQuadrants={ownQuadrants} enemyQuadrants={enemyQuadrants} hasTarget={state.targetId !== null} overHome={overHome} onAttack={toAttack} />
     </div>
   );
 }

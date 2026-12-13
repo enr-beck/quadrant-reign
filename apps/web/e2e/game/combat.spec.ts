@@ -497,6 +497,14 @@ test('Kampfrechner: nicht aufgeklärte Schiffe und Forschung gelten als unbekann
   // Leeren hebt die Markierung auf
   await page.getByRole('button', { name: 'Gegner leeren' }).click();
   await expect(page.locator('.calc-unknown')).toHaveCount(0);
+
+  // Größenschutz nach Quadranten (Phase 116): halb so viele wie die eigenen → 25 %, gleich viele → keiner
+  const own = session.state.empires[session.playerId]!.quadrants;
+  const sizeRow = page.locator('table.calc-defense').getByRole('row', { name: /Größenschutz/ });
+  await page.getByRole('spinbutton', { name: 'Quadranten' }).fill(String(own / 2));
+  await expect(sizeRow).toContainText(new RegExp(`Gegner verliert nur 25\\s%\\s\\(Quadranten: deine ${own}, seine ${own / 2}\\)`));
+  await page.getByRole('spinbutton', { name: 'Quadranten' }).fill(String(own));
+  await expect(sizeRow).toContainText(`keiner – du hast nicht mehr Quadranten (deine ${own}, seine ${own})`);
 });
 
 test('Hinweis kurz vor Ablauf des Racherechts: Angriff öffnen, ausblenden (Phase 105)', async ({ page }) => {

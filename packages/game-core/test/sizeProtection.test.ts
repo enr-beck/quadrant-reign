@@ -20,6 +20,15 @@ describe('getSizeProtectionFactor (Phase 46)', () => {
     expect(getSizeProtectionFactor(1_500, 1_000)).toBeCloseTo((1 / 1.5) ** 2);
     expect(getSizeProtectionFactor(1_000, 0)).toBe(0);
   });
+
+  it('Beispiel aus Feedback #27: 340 gegen 260 Quadranten erobert 15 statt 26', () => {
+    const factor = getSizeProtectionFactor(340, 260);
+    expect(factor).toBeCloseTo((260 / 340) ** 2);
+    // Terraner ohne Eroberungsbonus und ohne Invasionsdoktrin
+    const attacker = { ...testGame({ seed: 1, players: ['terran'] }).empires['empire-01']!, quadrants: 340 };
+    expect(getConquestCount(attacker, { quadrants: 260 })).toBe(26);
+    expect(getConquestCount(attacker, { quadrants: 260 }, factor)).toBe(15);
+  });
 });
 
 describe('Kampf mit Größenschutz', () => {
@@ -37,7 +46,6 @@ describe('Kampf mit Größenschutz', () => {
 
   it('gleich große Gegner: kein Größenschutz, kein Feld im Bericht', () => {
     const s = game(200);
-    expect(getEmpireScore(s.empires[A]!)).toBeLessThanOrEqual(getEmpireScore(s.empires[B]!));
     const out = resolveBattle(s, A, B, fleet);
     expect(out.report.attackerWon).toBe(true);
     expect(out.report.defenderSizeFactor).toBeUndefined();
@@ -47,8 +55,8 @@ describe('Kampf mit Größenschutz', () => {
   it('größerer Angreifer: Verteidiger verliert weniger Quadranten und Schiffe', () => {
     const equal = resolveBattle(game(200), A, B, fleet);
     const s = game(2_000);
-    const factor = getSizeProtectionFactor(getEmpireScore(s.empires[A]!), getEmpireScore(s.empires[B]!));
-    expect(factor).toBeLessThan(0.5);
+    const factor = getSizeProtectionFactor(2_000, 200);
+    expect(factor).toBeCloseTo(0.01);
     const out = resolveBattle(s, A, B, fleet);
     expect(out.report.attackerWon).toBe(true);
     expect(out.report.defenderSizeFactor).toBeCloseTo(factor);
@@ -60,8 +68,8 @@ describe('Kampf mit Größenschutz', () => {
   });
 
   it('wirkt zusammen mit dem Angriffs-Status (Faktoren multiplizieren sich)', () => {
-    const s = game(2_000, [195]); // gelb
-    const factor = getSizeProtectionFactor(getEmpireScore(s.empires[A]!), getEmpireScore(s.empires[B]!));
+    const s = game(400, [195]); // gelb
+    const factor = getSizeProtectionFactor(400, 200);
     const out = resolveBattle(s, A, B, fleet);
     expect(out.report.defenderSiege).toBe('yellow');
     expect(out.report.quadrantsConquered).toBe(getConquestCount(s.empires[A]!, s.empires[B]!, factor * SIEGE_LOSS_FACTOR.yellow));
@@ -75,12 +83,22 @@ describe('Kampf mit Größenschutz', () => {
     expect(settleBattle(...args)).toEqual(settleBattle(...args, 1));
   });
 
-  it('der Kampfrechner rechnet mit denselben Punkten wie der Kampf', () => {
-    const s = game(2_000);
+  it('mehr Punkte ohne mehr Quadranten: kein Größenschutz (Phase 116)', () => {
+    let s = game(200);
+    s = updateEmpire(s, A, (e) => ({ ...e, ships: { ...e.ships, drakonidWyrmDreadnought: 5_000 } }));
+    expect(getEmpireScore(s.empires[A]!)).toBeGreaterThan(2 * getEmpireScore(s.empires[B]!));
+    const out = resolveBattle(s, A, B, fleet);
+    expect(out.report.attackerWon).toBe(true);
+    expect(out.report.defenderSizeFactor).toBeUndefined();
+    expect(out.report.quadrantsConquered).toBe(getConquestCount(s.empires[A]!, s.empires[B]!));
+  });
+
+  it('der Kampfrechner rechnet mit denselben Quadranten wie der Kampf', () => {
+    const s = game(400);
     const a = s.empires[A]!;
     const d = s.empires[B]!;
-    const sim = simulateCombat(a, d, fleet, { attackerScore: getEmpireScore(a), defenderScore: getEmpireScore(d) });
-    expect(sim.sizeFactor).toBeCloseTo(getSizeProtectionFactor(getEmpireScore(a), getEmpireScore(d)));
+    const sim = simulateCombat(a, d, fleet, { attackerQuadrants: a.quadrants, defenderQuadrants: d.quadrants });
+    expect(sim.sizeFactor).toBeCloseTo(0.25);
     expect(sim.expected.quadrantsConquered).toBe(resolveBattle(s, A, B, fleet).report.quadrantsConquered);
     expect(simulateCombat(a, d, fleet).sizeFactor).toBe(1);
   });

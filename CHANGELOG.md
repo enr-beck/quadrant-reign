@@ -4,6 +4,15 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.90.0] - 2026-12-13
+
+Phase 116: size protection counts quadrants instead of points (player feedback #27); protocol version and save format unchanged.
+
+### Changed
+- Size protection (`getSizeProtectionFactor`, phase 46) now compares the quadrants of attacker and defender instead of their points, like the attack corridor since 0.76.0. The defender still loses only (defender ÷ attacker)^`SIZE_PROTECTION_EXPONENT` (unchanged 2) of the usual ship losses and conquest. Before, an attacker with a large fleet or much research conquered far less than its quadrant lead suggested: live, a won attack with about 340 against 260 quadrants took 9 instead of 26 quadrants; it now takes 15. Fleet and research no longer reduce the attacker's own conquest.
+- Combat calculator: `simulateCombat` takes `attackerQuadrants`/`defenderQuadrants` for size protection (the defender's quadrants from the galaxy when a target is chosen, otherwise from the input); `attackerScore`/`defenderScore` remain only for the ember bomber minimum. The size protection row shows both quadrant counts instead of the own points. Help texts updated (de/en).
+- Measured with `npm run simulate` (6 seeds × 600 ticks, compared with points², points¹ and quadrants¹): among AI empires the quadrant and point ratios are nearly equal (≈ 1.4), so conquest per win (8.8 → 9.0), final AI sizes and attacks on players stay within noise; exponent 1 was rejected because it would halve small empires' ship protection.
+
 ## [0.89.0] - 2026-12-12
 
 Phases 103 to 115: combat calculator with special ship abilities (client), final ranking with hall of fame (server and protocol 45), small gaps in calculator, right of revenge and season race summary, clickable ranking map, security headers with a Content-Security-Policy (deployment and client build), loading older chat messages (server and protocol 45), fixed WebKit taps on the ranking map, combat reports that reveal less, cancelling running orders, password reset in the admin area and deleting an account without an empire, a limit for before-restore backups, AI refineries planned by Nexium demand, and higher caps for four special ships; save format unchanged. 0.88.2 was not tagged, so phase 103 is part of this version.

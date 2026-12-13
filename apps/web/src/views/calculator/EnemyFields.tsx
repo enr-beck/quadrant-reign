@@ -129,14 +129,16 @@ export function DefenseSummary({
   unknown,
   scoreFromGalaxy,
   enemyScore,
-  ownScore,
+  ownQuadrants,
+  enemyQuadrants,
 }: {
   sim: CombatSimulation;
   /** Schiffe oder Forschung im Bericht nicht aufgeklärt: die Werte sind eine Untergrenze */
   unknown: boolean;
   scoreFromGalaxy: boolean;
   enemyScore: number;
-  ownScore: number;
+  ownQuadrants: number;
+  enemyQuadrants: number;
 }) {
   const { m, fmt, fmtPct, fmtDecimal } = useI18n();
   const t = m.calculator;
@@ -161,7 +163,9 @@ export function DefenseSummary({
           </tr>
           <tr>
             <th>{t.sizeProtection}</th>
-            <td>{sim.sizeFactor < 1 ? t.sizeValue(fmtPct(sim.sizeFactor), fmt(ownScore)) : t.sizeNone(fmt(ownScore))}</td>
+            <td>{sim.sizeFactor < 1
+                ? t.sizeValue(fmtPct(sim.sizeFactor), fmt(ownQuadrants), fmt(enemyQuadrants))
+                : t.sizeNone(fmt(ownQuadrants), fmt(enemyQuadrants))}</td>
           </tr>
         </tbody>
       </table>
