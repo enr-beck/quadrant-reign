@@ -146,6 +146,14 @@ jobs:
             apt-${{ matrix.browser }}-
       - name: Install browser system libraries
         run: |
+          # Only the Ubuntu archive is needed for the browser libraries. Third-party sources of the runner image
+          # (packages.microsoft.com, 403 "no longer signed" on 2026-12-13) can make apt-get update and with it
+          # playwright install-deps fail, so every source file that does not point to the Ubuntu archive is removed.
+          for f in /etc/apt/sources.list.d/*; do
+            [ -f "$f" ] || continue
+            grep -qE 'archive\.ubuntu\.com|security\.ubuntu\.com|ports\.ubuntu\.com|apt-mirrors' "$f" || sudo rm -v "$f"
+          done
+          grep -rhE '^(deb |URIs:)' /etc/apt/sources.list /etc/apt/sources.list.d/ 2>/dev/null | sort -u || true
           echo 'APT::Keep-Downloaded-Packages "true";' | sudo tee /etc/apt/apt.conf.d/99keep-debs > /dev/null
           sudo rm -f /etc/apt/apt.conf.d/docker-clean
           mkdir -p ~/.cache/apt-debs
