@@ -4,7 +4,7 @@ import { AllianceTag } from '../components/AllianceTag';
 import { Emblem } from '../components/Emblem';
 import { EmpireTreemap } from '../components/EmpireTreemap';
 import { OnlineHallOfFame } from '../components/HallOfFame';
-import { QuadrantCell } from '../components/QuadrantCell';
+import { QuadrantCell, QuadrantHeader } from '../components/QuadrantCell';
 import { SiegeBadge, siegeNameClass } from '../components/SiegeBadge';
 import { Num, Panel, ValueTip } from '../components/ui';
 import type { GameApi } from '../game/useGame';
@@ -34,7 +34,7 @@ export function Ranking({ game }: { game: GameApi }) {
               <th className="num">{t.rank}</th>
               <th>{t.empire}</th>
               <th>{t.race}</th>
-              <th className="num">{m.quadrantIntel.column}</th>
+              <QuadrantHeader />
               <th className="num">{t.score}</th>
               <th className="num">{t.behind}</th>
               <th>{t.status}</th>
@@ -103,7 +103,7 @@ function AllianceRanking({ game }: { game: GameApi }) {
                 <th className="num">{t.rank}</th>
                 <th>{a.alliance}</th>
                 <th className="num">{a.members}</th>
-                <th className="num">{m.quadrantIntel.column}</th>
+                <QuadrantHeader />
                 <th className="num">{t.score}</th>
                 <th className="num">{t.behind}</th>
               </tr>

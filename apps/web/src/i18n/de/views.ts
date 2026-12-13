@@ -405,13 +405,13 @@ export const galaxy = {
   player: 'Spieler',
   corridorInfoLabel: 'Warum gibt es den Größenkorridor?',
   corridorInfo:
-    'Der Korridor sorgt dafür, dass große Imperien kleine nicht einfach überrollen und kleine nicht ohne Risiko an viel größeren nagen. Er richtet sich nach der Zahl der Raumquadranten, nicht nach den Punkten: Einrichtungen und Schiffe verschieben ihn nicht. Er wandert mit, wenn du wächst. Ausnahme: Mit Racherecht greifst du deinen Angreifer auch außerhalb des Korridors an.',
+    'Der Korridor sorgt dafür, dass große Imperien kleine nicht einfach überrollen und kleine nicht ohne Risiko an viel größeren nagen. Er richtet sich nach der Zahl der Quadranten, nicht nach den Punkten: Einrichtungen und Schiffe verschieben ihn nicht. Er wandert mit, wenn du wächst. Ausnahme: Mit Racherecht greifst du deinen Angreifer auch außerhalb des Korridors an.',
   corridorInfoOpen:
-    'Der Korridor sorgt dafür, dass große Imperien kleine nicht einfach überrollen. Nach oben ist er offen: Größere Imperien kannst du immer angreifen, damit sich niemand durch Wachstum in Sicherheit bringt. Ein Sieg erobert höchstens so viele Quadranten, wie du selbst hast. Der Korridor richtet sich nach der Zahl der Raumquadranten, nicht nach den Punkten: Einrichtungen und Schiffe verschieben ihn nicht. Er wandert mit, wenn du wächst. Ausnahme: Mit Racherecht greifst du deinen Angreifer auch an, wenn er zu klein ist.',
+    'Der Korridor sorgt dafür, dass große Imperien kleine nicht einfach überrollen. Nach oben ist er offen: Größere Imperien kannst du immer angreifen, damit sich niemand durch Wachstum in Sicherheit bringt. Ein Sieg erobert höchstens so viele Quadranten, wie du selbst hast. Der Korridor richtet sich nach der Zahl der Quadranten, nicht nach den Punkten: Einrichtungen und Schiffe verschieben ihn nicht. Er wandert mit, wenn du wächst. Ausnahme: Mit Racherecht greifst du deinen Angreifer auch an, wenn er zu klein ist.',
   corridorNote: (min: string, max: string) =>
-    `Raumquadranten bestimmen den Größenkorridor: Angriffe und Spionage sind nur gegen Imperien mit ${min} bis ${max} deiner Quadrantenzahl erlaubt.`,
+    `Quadranten bestimmen den Größenkorridor: Angriffe und Spionage sind nur gegen Imperien mit ${min} bis ${max} deiner Quadrantenzahl erlaubt.`,
   corridorNoteOpen: (min: string) =>
-    `Raumquadranten bestimmen den Größenkorridor: Angriffe und Spionage sind gegen Imperien mit mindestens ${min} deiner Quadrantenzahl erlaubt, nach oben ohne Grenze.`,
+    `Quadranten bestimmen den Größenkorridor: Angriffe und Spionage sind gegen Imperien mit mindestens ${min} deiner Quadrantenzahl erlaubt, nach oben ohne Grenze.`,
   spyTitle: (name: string) => `Spionage: ${name}`,
   mission: 'Mission',
   spyAttackValue: 'Spio-Angriff',

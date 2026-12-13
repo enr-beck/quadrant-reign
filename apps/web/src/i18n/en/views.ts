@@ -404,13 +404,13 @@ export const galaxy: Messages['galaxy'] = {
   player: 'Player',
   corridorInfoLabel: 'Why is there a size corridor?',
   corridorInfo:
-    'The corridor keeps large empires from simply overrunning small ones, and small empires from nibbling at much larger ones without risk. It is based on the number of space quadrants, not on the score: facilities and ships do not shift it. It moves with you as you grow. Exception: with a right of revenge you can attack your attacker even outside the corridor.',
+    'The corridor keeps large empires from simply overrunning small ones, and small empires from nibbling at much larger ones without risk. It is based on the number of quadrants, not on the score: facilities and ships do not shift it. It moves with you as you grow. Exception: with a right of revenge you can attack your attacker even outside the corridor.',
   corridorInfoOpen:
-    'The corridor keeps large empires from simply overrunning small ones. It has no upper limit: you can always attack larger empires, so nobody can grow into safety. A victory conquers at most as many quadrants as you own yourself. The corridor is based on the number of space quadrants, not on the score: facilities and ships do not shift it. It moves with you as you grow. Exception: with a right of revenge you can attack your attacker even if they are too small.',
+    'The corridor keeps large empires from simply overrunning small ones. It has no upper limit: you can always attack larger empires, so nobody can grow into safety. A victory conquers at most as many quadrants as you own yourself. The corridor is based on the number of quadrants, not on the score: facilities and ships do not shift it. It moves with you as you grow. Exception: with a right of revenge you can attack your attacker even if they are too small.',
   corridorNote: (min: string, max: string) =>
-    `Space quadrants define the size corridor: attacks and espionage are only allowed against empires with ${min} to ${max} of your quadrant count.`,
+    `Quadrants define the size corridor: attacks and espionage are only allowed against empires with ${min} to ${max} of your quadrant count.`,
   corridorNoteOpen: (min: string) =>
-    `Space quadrants define the size corridor: attacks and espionage are allowed against empires with at least ${min} of your quadrant count, with no upper limit.`,
+    `Quadrants define the size corridor: attacks and espionage are allowed against empires with at least ${min} of your quadrant count, with no upper limit.`,
   spyTitle: (name: string) => `Espionage: ${name}`,
   mission: 'Mission',
   spyAttackValue: 'Spy attack',

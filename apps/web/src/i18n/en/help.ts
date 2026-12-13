@@ -129,6 +129,7 @@ export const help: Messages['help'] = {
         'You annex new quadrants for credits or conquer them in battle. Each one costs a bit more than the last.',
       ],
       facts: (v: HelpValues) => [
+        ['Short form', 'Q'],
         ['Price of the next quadrant', `${v.annexBase} credits + ${v.annexPerQuadrant} per quadrant`],
         ['Duration of a purchase', `${v.annexTicks} ticks`],
         ['Your duration now', v.myAnnex && `${v.myAnnex} ticks`],
@@ -329,8 +330,8 @@ export const help: Messages['help'] = {
       body: (v: HelpValues) => [
         `Newbie protection: for the first ${v.newbieTicks} ticks nobody can attack or spy on you. You cannot attack anyone during that time either. You can end the protection early in the galaxy; this cannot be undone.`,
         v.corridorMax
-          ? `Size corridor: you can only attack or spy on empires with ${v.corridorMin} to ${v.corridorMax} of your space quadrants. Score, facilities and ships do not count for it.`
-          : `Size corridor: you can attack or spy on empires with at least ${v.corridorMin} of your space quadrants. There is no upper limit. Score, facilities and ships do not count for it; the galaxy and the ranking show the quadrant count of every empire.`,
+          ? `Size corridor: you can only attack or spy on empires with ${v.corridorMin} to ${v.corridorMax} of your quadrants. Score, facilities and ships do not count for it.`
+          : `Size corridor: you can attack or spy on empires with at least ${v.corridorMin} of your quadrants. There is no upper limit. Score, facilities and ships do not count for it; the galaxy and the ranking show the quadrant count of every empire.`,
         `You can attack the same target again only ${v.cooldown} ticks after your last attack on it.`,
         `Right of revenge: if you are attacked, you may attack and spy on the attacker for ${v.revengeTicks} ticks even outside the size corridor (that is, even if they are too small). Your first counter-attack uses up the right; newbie protection and the cooldown still apply.`,
         `Siege status: counts how often an empire lost a defense in the last ${v.siegeWindow} ticks. White: never, full losses. Yellow: once, in a further lost battle it loses only ${v.siegeYellow} of the usual quadrants and ships. Red: more than once, only ${v.siegeRed}. Repelled attacks do not count. The galaxy shows the status of every empire.`,

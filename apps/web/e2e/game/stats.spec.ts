@@ -127,6 +127,12 @@ test('Rangliste: alle Imperien nach Punkten, eigenes hervorgehoben', async ({ pa
   expect(scores).toEqual([...scores].sort((a, b) => b - a));
   await expect(rows.first().locator('td').first()).toHaveText('1.');
 
+  // Spaltenkopf Quadranten als Kürzel „Q“ mit vollem Namen im Tooltip; die Zellen behalten den vollen Namen (0.90.0)
+  const qHeader = panel.getByRole('columnheader', { name: 'Quadranten', exact: true });
+  await expect(qHeader).toHaveText('Q');
+  await expect(qHeader.locator('abbr')).toHaveAttribute('title', 'Quadranten');
+  await expect(rows.first().locator('td[data-label="Quadranten"]')).toHaveText(/^[\d.]+$/);
+
   // Eigene Punkte mit Aufteilung (0.90.0), fremde ohne
   const ownRow = rows.filter({ has: page.locator('.tag', { hasText: 'Du' }) });
   await ownRow.getByRole('button', { name: /^Deine Punkte: [\d.]+ – Aufteilung anzeigen$/ }).click();

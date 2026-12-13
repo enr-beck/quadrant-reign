@@ -9,3 +9,17 @@ export function QuadrantCell({ quadrants }: { quadrants: number }) {
     </td>
   );
 }
+
+/**
+ * Spaltenkopf „Q“ für Quadranten (0.90.0): spart Platz in Tabellen mit vielen Zahlenspalten.
+ * Der volle Name steht im Tooltip und als zugänglicher Name; die Kartenansicht nutzt ihn per data-label.
+ */
+export function QuadrantHeader() {
+  const { m } = useI18n();
+  const full = m.quadrantIntel.column;
+  return (
+    <th className="num" aria-label={full}>
+      <abbr title={full}>{m.common.quadrantsShort}</abbr>
+    </th>
+  );
+}

@@ -13,6 +13,8 @@ export const common = {
   creditsShort: 'Cr',
   titaniumShort: 'Ti',
   nexiumShort: 'Nx',
+  /** Kürzel für Quadranten, z. B. in Tabellenköpfen */
+  quadrantsShort: 'Q',
   /** Kürzel für abgekürzte große Zahlen: Tausend, Million, Milliarde, Billion, Billiarde */
   numberSuffixes: ['k', 'M', 'B', 'T', 'Q'],
   /** Hinweis an abgekürzten Zahlen */

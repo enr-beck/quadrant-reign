@@ -3,6 +3,7 @@ import { getSeasonWinners, isRaceId, type PublicSeason, type PublicStanding } fr
 import { fetchSeasonsInfo } from '../game/seasonsInfo';
 import { useI18n } from '../i18n/I18nContext';
 import { Emblem } from './Emblem';
+import { QuadrantCell, QuadrantHeader } from './QuadrantCell';
 
 /** Beendete Seasons mit Endrangliste (Phase 104): die beendete laufende zuerst, dann das Archiv (neueste zuerst). */
 export function endedSeasons(current: PublicSeason, past: readonly PublicSeason[]): PublicSeason[] {
@@ -50,7 +51,7 @@ export function HallOfFame({ seasons, showTitle = true }: { seasons: readonly Pu
                     <th className="num">{m.ranking.rank}</th>
                     <th>{m.ranking.empire}</th>
                     <th>{m.ranking.race}</th>
-                    <th className="num">{m.quadrantIntel.column}</th>
+                    <QuadrantHeader />
                     <th className="num">{m.ranking.score}</th>
                   </tr>
                 </thead>
@@ -60,7 +61,7 @@ export function HallOfFame({ seasons, showTitle = true }: { seasons: readonly Pu
                       <td className="num rank" data-label={m.ranking.rank}>{fmt(s.rank)}.</td>
                       <td data-label={m.ranking.empire}>{name(s)}</td>
                       <td data-label={m.ranking.race}>{raceName(s.race)}</td>
-                      <td className="num" data-label={m.quadrantIntel.column}>{fmt(s.quadrants)}</td>
+                      <QuadrantCell quadrants={s.quadrants} />
                       <td className="num" data-label={m.ranking.score}>{fmt(s.points)}</td>
                     </tr>
                   ))}

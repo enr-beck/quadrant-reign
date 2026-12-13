@@ -16,6 +16,7 @@ export const newsEntries: NewsEntries = {
       added('New help topic “FAQ” under “Getting started”: answers to questions you sent us as feedback – for example why a clear win brings only a few quadrants, how to defend yourself or where to see your fleets. Each answer leads to the matching topic.'),
       changed('Size protection now counts quadrants instead of points, just like the choice of attack targets. A large fleet or a lot of research no longer lowers your own conquest: with 340 against 260 quadrants you now conquer 15 instead of 9 quadrants. Against an empire twice its size the defender still loses only a quarter.'),
       changed('The combat calculator shows your and your opponent\'s quadrants for size protection.'),
+      changed('Quadrants now have the short form “Q”: in the galaxy, ranking and Hall of Fame the column is just “Q”, with the full name in the tooltip. The help now always says “quadrants” instead of sometimes “space quadrants”.'),
       changed('On smartphones, language, theme and graphics on the start page and info pages are now in the menu, like in the game. This leaves more room at the top.'),
       changed('In the news, “Page x of y” is now followed by the versions on that page.'),
       changed('The help is clearer: topics are sorted into groups, and only one topic is shown at a time – with links to the previous and next one. For races you pick one race instead of seeing all ten in a row. The search still shows all matching topics.'),

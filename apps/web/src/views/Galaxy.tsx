@@ -46,7 +46,7 @@ import { AdminTag } from '../components/AdminTag';
 import { AllianceTag } from '../components/AllianceTag';
 import { Emblem } from '../components/Emblem';
 import { FleetMovements } from '../components/FleetMovements';
-import { QuadrantCell } from '../components/QuadrantCell';
+import { QuadrantCell, QuadrantHeader } from '../components/QuadrantCell';
 import { SiegeBadge, siegeNameClass } from '../components/SiegeBadge';
 import { TickEta } from '../components/TickEta';
 import { Icon } from '../components/Icon';
@@ -165,7 +165,7 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
               <tr>
                 <th>{t.empire}</th>
                 <th>{t.race}</th>
-                <th className="num">{m.quadrantIntel.column}</th>
+                <QuadrantHeader />
                 <th className="num">{t.score}</th>
                 <th className="num">{t.conquest.column}</th>
                 <th>{t.status}</th>
@@ -226,7 +226,7 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
               <tr>
                 <th>{t.empire}</th>
                 <th>{t.race}</th>
-                <th className="num">{m.quadrantIntel.column}</th>
+                <QuadrantHeader />
                 <th className="num">{t.score}</th>
                 <th>{t.reason}</th>
               </tr>

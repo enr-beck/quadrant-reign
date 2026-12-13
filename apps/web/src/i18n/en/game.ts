@@ -13,6 +13,8 @@ export const common: Messages['common'] = {
   creditsShort: 'Cr',
   titaniumShort: 'Ti',
   nexiumShort: 'Nx',
+  /** Short form of quadrants, e.g. in table headers */
+  quadrantsShort: 'Q',
   /** Suffixes for abbreviated large numbers: thousand, million, billion, trillion, quadrillion */
   numberSuffixes: ['k', 'M', 'B', 'T', 'Q'],
   /** Hint on abbreviated numbers */
