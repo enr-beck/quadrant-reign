@@ -435,6 +435,11 @@ test('Gebäude-Icons in Kommandozentrale und Quadranten (0.63.4)', async ({ page
 
 test('Zusatzgrafiken für Gebäude und Schiffe: automatisch an, in den Einstellungen abschaltbar (0.90.0)', async ({ page }) => {
   await startGame(page);
+  // 0.91.1: Muster der eigenen Rasse (Drakoniden) dezent im Hintergrund des Spiels
+  const backdrop = page.getByTestId('race-backdrop');
+  await expect(backdrop).toHaveClass(/race-drakonid/);
+  expect(await backdrop.evaluate((el) => getComputedStyle(el).getPropertyValue('--race-pattern'))).toContain('data:image/svg+xml');
+  await page.screenshot({ path: 'e2e-screenshots/90-rassenmuster-hintergrund.png' });
   await openTab(page, 'Quadranten');
   const arts = page.getByTestId('building-art');
   await expect(arts).toHaveCount(10);
@@ -459,6 +464,7 @@ test('Zusatzgrafiken für Gebäude und Schiffe: automatisch an, in den Einstellu
   await openTab(page, 'Quadranten');
   await expect(page.getByRole('row', { name: /Weltraumhafen/ })).toBeVisible();
   await expect(arts).toHaveCount(0);
+  await expect(backdrop).toHaveCount(0);
   await openTab(page, 'Werft & Flotte');
   await expect(page.getByRole('row', { name: /Klauenjäger/ })).toBeVisible();
   await expect(shipArts).toHaveCount(0);

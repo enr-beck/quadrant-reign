@@ -24,7 +24,7 @@ import { useLanguageI18n } from './i18n/useLanguageI18n';
 import { hasUnseenNews, LATEST_VERSION, loadSeenVersion, markNewsSeen } from './news';
 import { routeHash, useRoute } from './route';
 import { CURRENT_BUILD, useUpdateCheck } from './update';
-import { SettingsContext, useSettings, useSettingsContext } from './useSettings';
+import { SettingsContext, useIllustrations, useSettings, useSettingsContext } from './useSettings';
 import { Toasts } from './components/Toasts';
 import { useBackgroundAlerts } from './game/useBackgroundAlerts';
 import { useNotifications } from './game/useNotifications';
@@ -138,6 +138,7 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
   const hostile = useHostileNotice(game);
   const revenge = useRevengeNotice(game);
   const { settings } = useSettingsContext();
+  const illustrations = useIllustrations();
   const background = useBackgroundAlerts(i18n, settings.notifications, game?.online?.chat.unreadTotal ?? 0);
   const notifications = useNotifications(game, settings.notifications, route.kind === 'tab' && route.tab === 'chat', background.onBatch);
   // Zuletzt offener Reiter je Gruppe: ein Klick auf die Gruppe führt dorthin zurück
@@ -352,6 +353,8 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
 
   return (
     <div className="app">
+      {/* Muster der eigenen Rasse dezent im Hintergrund (0.91.1), nur mit Zusatzgrafiken */}
+      {illustrations && <div className={`race-backdrop race-${game.view.self.race}`} data-testid="race-backdrop" aria-hidden="true" />}
       <div className="app-head" ref={headRef}>
         <header className="top">
           <a className="logo small logo-link" href={routeHash('overview')} title={m.app.logoTitle}>

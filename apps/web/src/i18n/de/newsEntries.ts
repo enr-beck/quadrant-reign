@@ -12,6 +12,7 @@ export const newsEntries = {
       added('Die Karten der Rassenwahl zeigen im Hintergrund ein dezentes Muster ihrer Rasse, etwa Schuppen bei den Drakoniden oder Waben bei den Chitari. Zu sehen mit eingeschalteten Zusatzgrafiken.'),
       added('Ordne die Kommandozentrale selbst an: Über „Anordnen“ wählst du für jedes Panel die Reihenfolge und auf breiten Bildschirmen die Breite von 1 bis 3 Spalten. Die Anordnung bleibt gespeichert, „Standard“ stellt die ursprüngliche wieder her.'),
       added('Ein Klick auf „QUADRANT REIGN“ oben links führt zurück in die Kommandozentrale.'),
+      added('Auch im Spiel liegt das Muster deiner Rasse jetzt dezent im Hintergrund hinter den Panels. Zu sehen mit eingeschalteten Zusatzgrafiken.'),
     ],
   },
   '0.91.0': {

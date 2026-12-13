@@ -10,6 +10,7 @@ export const newsEntries: NewsEntries = {
       added('The race selection cards show a faint pattern of their race in the background, such as scales for the Drakonids or honeycomb for the Chitari. Shown with illustrations turned on.'),
       added('Arrange the command center yourself: “Arrange” lets you choose the order of the panels and, on wide screens, their width from 1 to 3 columns. The layout is kept; “Default” restores the original one.'),
       added('Clicking “QUADRANT REIGN” at the top left takes you back to the command center.'),
+      added('In the game, too, the pattern of your race now lies faintly in the background behind the panels. Shown with illustrations turned on.'),
     ],
   },
   '0.91.0': {
