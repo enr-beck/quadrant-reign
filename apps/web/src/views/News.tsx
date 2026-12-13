@@ -66,18 +66,25 @@ export function News({ navigate, sub }: { game?: GameApi; navigate: Navigate; su
     if (sub) navigate('news');
     window.scrollTo({ top: 0 });
   };
+  const start = page * NEWS_PAGE_SIZE;
+  const shown = NEWS.slice(start, start + NEWS_PAGE_SIZE);
+  // Älteste bis neueste Version der Seite (die Liste steht neueste zuerst)
+  const oldest = shown[shown.length - 1]?.version;
+  const newest = shown[0]?.version;
   const pager = (
     <nav className="pager" aria-label={t.pager.label}>
       <button type="button" onClick={() => goTo(page - 1)} disabled={page === 0}>
         {t.pager.previous}
       </button>
-      <span className="dim">{t.pager.page(fmt(page + 1), fmt(pages))}</span>
+      <span className="dim pager-info">
+        {t.pager.page(fmt(page + 1), fmt(pages))}
+        {oldest && newest && <span className="pager-range">{t.pager.range(oldest, newest)}</span>}
+      </span>
       <button type="button" onClick={() => goTo(page + 1)} disabled={page >= pages - 1}>
         {t.pager.next}
       </button>
     </nav>
   );
-  const start = page * NEWS_PAGE_SIZE;
 
   return (
     <div className="grid news">
@@ -98,7 +105,7 @@ export function News({ navigate, sub }: { game?: GameApi; navigate: Navigate; su
           </p>
         )}
       </Panel>
-      {entries && NEWS.slice(start, start + NEWS_PAGE_SIZE).map(({ version, published }, i) => {
+      {entries && shown.map(({ version, published }, i) => {
         const entry = entries[version];
         return (
           <section key={version} className="panel news-entry" aria-labelledby={`news-${version}`}>

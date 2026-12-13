@@ -19,6 +19,7 @@ export const newsEntries = {
       changed('Der Größenschutz zählt jetzt Quadranten statt Punkte, wie schon die Auswahl der Angriffsziele. Eine große Flotte oder viel Forschung senkt also nicht mehr deine eigene Eroberung: Bei 340 gegen 260 Quadranten eroberst du 15 statt bisher 9 Quadranten. Gegen ein doppelt so großes Imperium verliert der Verteidiger weiterhin nur ein Viertel.'),
       changed('Der Kampfrechner zeigt beim Größenschutz deine und die gegnerischen Quadranten.'),
       changed('Auf dem Smartphone liegen Sprache, Theme und Grafiken auf der Startseite und den Infoseiten jetzt im Menü, wie im Spiel. So bleibt oben mehr Platz.'),
+      changed('Bei den Neuigkeiten steht unter „Seite x von y“ jetzt, welche Versionen auf der Seite sind.'),
       changed('Die Hilfe ist übersichtlicher: Die Themen sind in Gruppen sortiert, und es wird immer nur ein Thema angezeigt – mit Links zum vorherigen und nächsten. Bei den Rassen wählst du eine Rasse aus, statt alle zehn untereinander zu sehen. Die Suche zeigt weiterhin alle passenden Themen.'),
       changed('Jedes Hilfe-Thema beginnt jetzt mit „Kurz gesagt“ und den wichtigsten Werten; der ausführliche Text steht aufklappbar unter „Alle Details“. Bedienung und Einstellungen haben ein eigenes Thema.'),
       fixed('Auf dem iPhone schließt sich ein angetipptes Wert-Fenster jetzt, sobald du woanders hintippst. Bisher blieb es offen, und beim nächsten Antippen lagen zwei übereinander.'),

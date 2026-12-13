@@ -323,6 +323,9 @@ test('Neuigkeiten: Hinweis bis zum Öffnen, Versionen neueste zuerst', async ({ 
   const pager = page.getByRole('navigation', { name: 'Seiten der Neuigkeiten' }).first();
   await expect(pager.getByRole('button', { name: /Vorherige/ })).toBeDisabled();
   await expect(pager).toContainText(/Seite 1 von \d+/);
+  // Versionsbereich der Seite: älteste bis neueste, die neueste ist der oberste Eintrag
+  const newestVersion = (await entries.first().locator('.panel-head a').textContent())!.replace('Version ', '');
+  await expect(pager.locator('.pager-range')).toHaveText(new RegExp(`^v\\d+\\.\\d+\\.\\d+ bis v${newestVersion.replace(/\./g, '\\.')}$`));
   const newest = (await entries.first().locator('h2').textContent())!;
   await pager.getByRole('button', { name: /Nächste/ }).click();
   await expect(pager).toContainText(/Seite 2 von \d+/);
@@ -334,6 +337,7 @@ test('Neuigkeiten: Hinweis bis zum Öffnen, Versionen neueste zuerst', async ({ 
   const next = pager.getByRole('button', { name: /Nächste/ });
   while (await next.isEnabled()) await next.click();
   await expect(entries.last()).toContainText('Version 0.1.0');
+  await expect(pager.locator('.pager-range')).toContainText(/^v0\.1\.0/);
   // Jeder Punkt mit Art; 0.8.0: erst „Neu“, dann „Geändert“ (per Adresse, die Seite hängt von der Zahl der Versionen ab)
   await page.goto('/#news/0.8.0');
   const v08 = page.locator('[id="news-0.8.0"]').locator('xpath=ancestor::section[1]');

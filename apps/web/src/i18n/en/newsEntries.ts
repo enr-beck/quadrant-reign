@@ -17,6 +17,7 @@ export const newsEntries: NewsEntries = {
       changed('Size protection now counts quadrants instead of points, just like the choice of attack targets. A large fleet or a lot of research no longer lowers your own conquest: with 340 against 260 quadrants you now conquer 15 instead of 9 quadrants. Against an empire twice its size the defender still loses only a quarter.'),
       changed('The combat calculator shows your and your opponent\'s quadrants for size protection.'),
       changed('On smartphones, language, theme and graphics on the start page and info pages are now in the menu, like in the game. This leaves more room at the top.'),
+      changed('In the news, “Page x of y” is now followed by the versions on that page.'),
       changed('The help is clearer: topics are sorted into groups, and only one topic is shown at a time – with links to the previous and next one. For races you pick one race instead of seeing all ten in a row. The search still shows all matching topics.'),
       changed('Every help topic now starts with “In short” and the key values; the full text can be expanded under “All details”. Controls and settings have a topic of their own.'),
       fixed('On iPhone a tapped value popup now closes as soon as you tap elsewhere. Before it stayed open, and the next tap stacked two of them.'),
