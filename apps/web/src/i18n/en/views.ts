@@ -42,6 +42,20 @@ export const overview: Messages['overview'] = {
   home: 'In home sector:',
   recent: 'Recent events',
   noEvents: 'No events yet.',
+  layout: {
+    edit: 'Arrange',
+    editTitle: 'Arrange panels: choose order and width',
+    done: 'Done',
+    reset: 'Default',
+    hint: 'Use ▲ and ▼ to change the order and 1 to 3 to set the width in columns. On narrower screens wide panels span the full width.',
+    controlsLabel: (panel: N) => `Layout: ${panel}`,
+    up: (panel: N) => `Move ${panel} up`,
+    down: (panel: N) => `Move ${panel} down`,
+    spanLabel: 'Columns',
+    span: (n: N) => `${n} column(s)`,
+    hidden: 'Currently empty, hidden until there is content.',
+    panels: { empire: 'Empire', quest: 'Missions', queue: 'In progress', fleets: 'Fleet movements', recent: 'Recent events', history: 'History' },
+  },
 };
 
 export const queue: Messages['queue'] = {

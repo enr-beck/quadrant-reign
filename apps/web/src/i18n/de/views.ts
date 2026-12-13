@@ -42,6 +42,21 @@ export const overview = {
   home: 'Im Heimatsektor:',
   recent: 'Letzte Ereignisse',
   noEvents: 'Noch keine Ereignisse.',
+  /** Eigene Anordnung der Panels (0.91.1) */
+  layout: {
+    edit: 'Anordnen',
+    editTitle: 'Panels anordnen: Reihenfolge und Breite wählen',
+    done: 'Fertig',
+    reset: 'Standard',
+    hint: 'Mit ▲ und ▼ die Reihenfolge ändern, mit 1 bis 3 die Breite in Spalten wählen. Auf schmaleren Bildschirmen stehen breite Panels über die ganze Breite.',
+    controlsLabel: (panel: N) => `Anordnung: ${panel}`,
+    up: (panel: N) => `${panel} nach oben`,
+    down: (panel: N) => `${panel} nach unten`,
+    spanLabel: 'Spalten',
+    span: (n: N) => `${n} Spalte(n)`,
+    hidden: 'Derzeit ohne Inhalt, wird dann ausgeblendet.',
+    panels: { empire: 'Imperium', quest: 'Aufträge', queue: 'In Arbeit', fleets: 'Flottenbewegungen', recent: 'Letzte Ereignisse', history: 'Verlauf' },
+  },
 };
 
 export const queue = {

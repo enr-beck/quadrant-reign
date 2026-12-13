@@ -125,6 +125,7 @@ export const app: Messages['app'] = {
     admin: 'Admin',
   },
   tabsLabel: 'Views',
+  logoTitle: 'Go to command center',
   groups: {
     empire: 'Empire',
     military: 'Military',

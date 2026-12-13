@@ -128,6 +128,8 @@ export const app = {
     admin: 'Admin',
   },
   tabsLabel: 'Ansichten',
+  /** Klick auf den Namen im Kopf öffnet die Kommandozentrale (0.91.1) */
+  logoTitle: 'Zur Kommandozentrale',
   groups: {
     empire: 'Imperium',
     military: 'Militär',

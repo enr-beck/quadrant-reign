@@ -196,7 +196,7 @@ describe('Ansichten rendern ohne Fehler', () => {
     const html = renderToStaticMarkup(<Overview game={game} navigate={() => {}} />);
     const { history } = game.view.self;
     expect(history.length).toBeGreaterThan(1);
-    expect(html).toContain('<section class="panel wide">');
+    expect(html).toContain('<div class="overview-slot span-3" data-panel="history">');
     expect(html).toMatch(/role="group" aria-label="Kennzahl"/);
     expect(html.match(/aria-pressed="(true|false)"/g)).toHaveLength(5);
     expect(html).toMatch(/<button class="active" aria-pressed="true">Punkte<\/button>/);

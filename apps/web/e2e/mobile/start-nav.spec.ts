@@ -264,6 +264,17 @@ forEachWidth((width) => {
     await expect(page.locator('.statusbar')).not.toBeInViewport();
   });
 
+  test('Kommandozentrale anordnen passt auf den Bildschirm (0.91.1)', async ({ page }) => {
+    await startGame(page);
+    await page.getByRole('button', { name: 'Anordnen' }).tap();
+    await expect(page.locator('.overview-slot-controls').first()).toBeVisible();
+    await expectMobileLayout(page, width, 'Kommandozentrale anordnen');
+    await page.getByRole('button', { name: 'Flottenbewegungen nach oben' }).tap();
+    await page.getByRole('button', { name: 'Fertig' }).tap();
+    await expect(page.locator('.overview-slot').nth(2)).toHaveAttribute('data-panel', 'fleets');
+    await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-kommandozentrale-anordnen.png`);
+  });
+
   test('alle Ansichten passen auf den Bildschirm', async ({ page }) => {
     // Lang (jede Ansicht mit Layoutprüfung und Screenshot)
     test.slow();

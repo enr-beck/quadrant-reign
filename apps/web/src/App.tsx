@@ -354,7 +354,9 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
     <div className="app">
       <div className="app-head" ref={headRef}>
         <header className="top">
-          <span className="logo small">QUADRANT REIGN</span>
+          <a className="logo small logo-link" href={routeHash('overview')} title={m.app.logoTitle}>
+            QUADRANT REIGN
+          </a>
           <StatusBar game={game} />
         </header>
         <nav className="tabs" aria-label={m.app.tabsLabel}>

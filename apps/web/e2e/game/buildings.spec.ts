@@ -362,6 +362,48 @@ test('Kommandozentrale auf dem Desktop: Auftrag oben, Imperium dreispaltig, Pane
   await page.screenshot({ path: 'e2e-screenshots/96-kommandozentrale-desktop.png', fullPage: true });
 });
 
+test('Kommandozentrale anordnen: Reihenfolge und Spalten wählen, gemerkt, Standard; Logo führt zurück (0.91.1)', async ({ page }) => {
+  await startGame(page);
+  const slots = page.locator('.grid.overview > .overview-slot');
+  const slot = (id: string) => page.locator(`.overview-slot[data-panel="${id}"]`);
+  await page.getByRole('button', { name: 'Anordnen' }).click();
+  // Im Bearbeiten-Modus beginnt die Anordnung mit der sichtbaren Standardanordnung (Auftrag oben)
+  await expect(slots.first()).toHaveAttribute('data-panel', 'quest');
+  await expect(page.getByRole('button', { name: 'Aufträge nach oben' })).toBeDisabled();
+  // Letzte Ereignisse ganz nach oben schieben und über alle drei Spalten ziehen
+  for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'Letzte Ereignisse nach oben' }).click();
+  await expect(slots.first()).toHaveAttribute('data-panel', 'recent');
+  await slot('recent').getByRole('button', { name: '3 Spalte(n)' }).click();
+  // Imperium nur auf zwei Spalten, Flotten daneben in der dritten
+  await slot('empire').getByRole('button', { name: '2 Spalte(n)' }).click();
+  await page.screenshot({ path: 'e2e-screenshots/96b-kommandozentrale-anordnen.png', fullPage: true });
+  await page.getByRole('button', { name: 'Fertig' }).click();
+  await expect(page.locator('.overview-slot-controls')).toHaveCount(0);
+  const recent = (await slot('recent').boundingBox())!;
+  const empire = (await slot('empire').boundingBox())!;
+  const quest = (await slot('quest').boundingBox())!;
+  expect(recent.y).toBeLessThan(quest.y);
+  expect(Math.abs(recent.width - quest.width)).toBeLessThan(2);
+  expect(empire.width).toBeLessThan(quest.width * 0.75);
+  expect(empire.width).toBeGreaterThan(quest.width * 0.55);
+  // Im schmaleren Platz stehen die Einrichtungen unter den Ressourcen statt daneben (Container-Abfrage)
+  const resources = (await page.getByRole('table', { name: 'Ressourcen' }).boundingBox())!;
+  const buildings = (await page.getByRole('table', { name: 'Einrichtungen' }).boundingBox())!;
+  expect(buildings.y).toBeGreaterThan(resources.y + resources.height);
+  // Nach dem Neuladen bleibt die Anordnung
+  await page.reload();
+  await expect(slots.first()).toHaveAttribute('data-panel', 'recent');
+  // Name im Kopf führt aus einer anderen Ansicht zurück in die Kommandozentrale
+  await openTab(page, 'Forschung');
+  await page.getByRole('link', { name: 'QUADRANT REIGN' }).click();
+  await expect(page).toHaveURL(/#overview$/);
+  // Standard stellt die ursprüngliche Anordnung wieder her
+  await page.getByRole('button', { name: 'Anordnen' }).click();
+  await page.getByRole('button', { name: 'Standard' }).click();
+  await expect(slots.first()).toHaveAttribute('data-panel', 'quest');
+  expect(Math.abs((await slot('empire').boundingBox())!.width - quest.width)).toBeLessThan(2);
+});
+
 test('Gebäude-Icons in Kommandozentrale und Quadranten (0.63.4)', async ({ page }) => {
   await startGame(page);
   const empire = page.locator('table.empire-kv');

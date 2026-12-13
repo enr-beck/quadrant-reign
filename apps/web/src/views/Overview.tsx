@@ -11,7 +11,7 @@ import {
   type EmpireSample,
   type GameEvent,
 } from '@quadrant-reign/game-core';
-import { Fragment, useState, type CSSProperties } from 'react';
+import { Fragment, useState, type CSSProperties, type ReactNode } from 'react';
 import { LineChart } from '../components/LineChart';
 import type { ScaleOptions } from '../components/chartScale';
 import { Meter, Num, Panel } from '../components/ui';
@@ -26,20 +26,34 @@ import { describeEvent, eventTone, hasReportDetails, missionTarget, shipList, SH
 import { useI18n } from '../i18n/I18nContext';
 import { routeHash } from '../route';
 import type { Navigate } from '../tabs';
+import {
+  defaultOverviewLayout,
+  moveOverviewPanel,
+  OVERVIEW_SPANS,
+  setOverviewSpan,
+  useOverviewLayout,
+  type OverviewLayout,
+  type OverviewPanelId,
+} from '../game/overviewLayout';
 
 /**
  * Aktive Aufträge mit Fortschritt, Belohnung und Sprung in die passende Ansicht (Phase 56: mehrere gleichzeitig).
  * Sind mehrere offen, zeigt das Panel einen davon; ‹ und › blättern (am Ende geht es von vorn los, 0.60.3).
  * Sind alle erledigt, erscheint der Glückwunsch nur, solange der Abschluss unter „Letzte Ereignisse“ steht (0.71.1).
  */
+/** Sind alle Aufträge erledigt, bleibt das Panel nur, solange der Abschluss unter „Letzte Ereignisse“ steht. */
+function questPanelVisible(empire: Empire, recent: readonly GameEvent[]): boolean {
+  return empire.missionsDone.length < MISSIONS.length || recent.some((ev) => ev.type === 'MISSION_COMPLETED');
+}
+
 function QuestPanel({ empire, recent, navigate }: { empire: Empire; recent: readonly GameEvent[]; navigate: Navigate }) {
   const i18n = useI18n();
   const { m, fmt } = i18n;
   const t = m.quests;
   const active = getActiveMissions(empire);
   const [selected, setSelected] = useState(0);
+  if (!questPanelVisible(empire, recent)) return null;
   if (empire.missionsDone.length >= MISSIONS.length) {
-    if (!recent.some((ev) => ev.type === 'MISSION_COMPLETED')) return null;
     return (
       <Panel title={t.allDoneTitle} className="quest-panel">
         <p className="dim">{t.allDone}</p>
@@ -132,7 +146,6 @@ function HistoryPanel({ empire, tick }: { empire: Empire; tick: number }) {
   return (
     <Panel
       title={t.title}
-      wide
       aside={
         <span className="filters metric-switch" role="group" aria-label={t.metricLabel}>
           {METRICS.map((id) => (
@@ -180,9 +193,16 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
   const delta = getResourceDeltaPerTick(e);
   const shipProduction = getShipProduction(e);
   const perTick = (v: number) => (v < 0 ? m.common.perTickLoss : m.common.perTick)(fmtShort(Math.abs(v)));
+  const [savedLayout, saveLayout] = useOverviewLayout();
+  const [editing, setEditing] = useState(false);
+  const startEditing = () => {
+    // Ohne eigene Anordnung beginnt die Bearbeitung mit der Standardanordnung, die gerade zu sehen ist
+    if (!savedLayout) saveLayout(defaultOverviewLayout(window.matchMedia(WIDE_QUERY).matches));
+    setEditing(true);
+  };
 
-  return (
-    <div className="grid two overview">
+  const panels: Record<OverviewPanelId, ReactNode> = {
+    empire: (
       <Panel className="empire-panel" title={`${e.name} · ${m.races[e.race].name}`} aside={<Emblem emblem={e.emblem} size={40} label={m.emblem.title} />}>
         {/* Drei Gruppen als eigene Tabellen: die breite „/ Tick“-Spalte der Ressourcen bestimmt nicht die Breite der Gebäudenamen.
             Auf breiten Bildschirmen (0.90.4) stehen Ressourcen und Gebiet in der ersten Spalte, die Einrichtungen auf zwei Spalten verteilt. */}
@@ -220,11 +240,9 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
         </div>
         </div>
       </Panel>
-
-      {/* Die Zusammenfassung des Imperiums steht immer zuerst (User, 0.74.3), Aufträge danach;
-          auf breiten Bildschirmen steht der Auftrag über die ganze Breite ganz oben (User, 0.90.4, per CSS-order) */}
-      <QuestPanel empire={e} recent={recent} navigate={navigate} />
-
+    ),
+    quest: <QuestPanel empire={e} recent={recent} navigate={navigate} />,
+    queue: (
       <Panel title={t.queue}>
         {/* Nach Art gruppiert (Feedback #25); leere Gruppen entfallen */}
         {(
@@ -254,7 +272,8 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
           </ul>
         )}
       </Panel>
-
+    ),
+    fleets: (
       <Panel title={t.fleets}>
         <FleetMovements game={game} />
         <p className="dim">{t.home}</p>
@@ -266,7 +285,8 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
           ))}
         </ul>
       </Panel>
-
+    ),
+    recent: (
       <Panel title={t.recent}>
         <ul className="list events">
           {recent.map((ev) => (
@@ -282,8 +302,87 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
           {recent.length === 0 && <li className="dim">{t.noEvents}</li>}
         </ul>
       </Panel>
+    ),
+    history: <HistoryPanel empire={e} tick={view.tick} />,
+  };
+  const visible: Record<OverviewPanelId, boolean> = {
+    empire: true,
+    quest: questPanelVisible(e, recent),
+    queue: true,
+    fleets: true,
+    recent: true,
+    history: e.history.length > 0,
+  };
 
-      <HistoryPanel empire={e} tick={view.tick} />
+  return (
+    <>
+      <OverviewToolbar editing={editing} onEdit={startEditing} onDone={() => setEditing(false)} onReset={() => saveLayout(defaultOverviewLayout(window.matchMedia(WIDE_QUERY).matches))} />
+      {/* Ohne eigene Anordnung: Imperium zuerst (User, 0.74.3), auf breiten Bildschirmen der Auftrag ganz oben (User, 0.90.4, per CSS-order) */}
+      <div className={['grid two overview', savedLayout ? 'custom-layout' : undefined, editing ? 'editing' : undefined].filter(Boolean).join(' ')}>
+        {(savedLayout ?? defaultOverviewLayout(false)).map(({ id, span }, index, layout) => {
+          if (!visible[id] && !editing) return null;
+          return (
+            <div key={id} className={`overview-slot span-${span}`} data-panel={id}>
+              {editing && <SlotControls layout={layout} id={id} span={span} index={index} onChange={saveLayout} />}
+              {visible[id] ? panels[id] : <p className="dim overview-hidden">{t.layout.hidden}</p>}
+            </div>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
+/** Ab dieser Breite steht die Kommandozentrale dreispaltig (wie in styles.css). */
+const WIDE_QUERY = '(min-width: 1100px)';
+
+/** „Anordnen“ bzw. im Bearbeiten-Modus Hinweis, „Standard“ und „Fertig“. */
+function OverviewToolbar({ editing, onEdit, onDone, onReset }: { editing: boolean; onEdit: () => void; onDone: () => void; onReset: () => void }) {
+  const { m } = useI18n();
+  const t = m.overview.layout;
+  return (
+    <div className={editing ? 'overview-toolbar editing' : 'overview-toolbar'}>
+      {editing ? (
+        <>
+          <p className="dim small">{t.hint}</p>
+          <span className="overview-toolbar-actions">
+            <button type="button" onClick={onReset}>{t.reset}</button>
+            <button type="button" className="primary" onClick={onDone}>{t.done}</button>
+          </span>
+        </>
+      ) : (
+        <button type="button" className="overview-edit" title={t.editTitle} onClick={onEdit}>
+          {t.edit}
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** Steuerung eines Panels im Bearbeiten-Modus: Reihenfolge (▲/▼) und Breite in Spalten. */
+function SlotControls({ layout, id, span, index, onChange }: { layout: OverviewLayout; id: OverviewPanelId; span: number; index: number; onChange: (next: OverviewLayout) => void }) {
+  const { m, fmt } = useI18n();
+  const t = m.overview.layout;
+  const name = t.panels[id];
+  return (
+    <div className="overview-slot-controls" role="group" aria-label={t.controlsLabel(name)}>
+      <strong>{name}</strong>
+      <span className="filters" role="group" aria-label={t.spanLabel}>
+        <span className="dim small">{t.spanLabel}</span>
+        {OVERVIEW_SPANS.map((n) => (
+          <button key={n} type="button" className={n === span ? 'active' : undefined} aria-pressed={n === span} aria-label={t.span(fmt(n))} title={t.span(fmt(n))} onClick={() => onChange(setOverviewSpan(layout, id, n))}>
+            {fmt(n)}
+          </button>
+        ))}
+      </span>
+      <span className="filters">
+        <button type="button" className="icon" aria-label={t.up(name)} title={t.up(name)} disabled={index === 0} onClick={() => onChange(moveOverviewPanel(layout, id, -1))}>
+          ▲
+        </button>
+        <button type="button" className="icon" aria-label={t.down(name)} title={t.down(name)} disabled={index === layout.length - 1} onClick={() => onChange(moveOverviewPanel(layout, id, 1))}>
+          ▼
+        </button>
+      </span>
     </div>
   );
 }

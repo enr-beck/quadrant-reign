@@ -58,6 +58,9 @@ p { margin: 0.5rem 0; }
 
 .logo { font-size: 2.4rem; letter-spacing: 0.3em; color: var(--accent); text-shadow: 0 0 12px var(--glow); }
 .logo.small { font-size: 1rem; letter-spacing: 0.25em; white-space: nowrap; }
+/* Name im Kopf als Link zur Kommandozentrale (0.91.1): sieht aus wie das Logo */
+a.logo-link { text-decoration: none; }
+a.logo-link:hover, a.logo-link:focus-visible { text-shadow: 0 0 18px var(--glow); }
 
 /* Buttons & Inputs */
 button, select, input, textarea {
@@ -196,13 +199,30 @@ table.kv.empire-kv td { white-space: nowrap; }
 .kv-group { margin: 0.9rem 0 0.2rem; }
 .kv-group:first-of-type { margin-top: 0.2rem; }
 .empire-col.buildings > .kv-group:first-of-type { margin-top: 0.9rem; }
+/* Kommandozentrale: jedes Panel steht in einem Platz mit wählbarer Breite (0.91.1); unter 1100 px stehen
+   2 und 3 Spalten über die ganze Breite, darüber gilt span-2 als zwei der drei Spalten (siehe unten). */
+.overview-slot { display: flex; flex-direction: column; gap: 0.4rem; min-width: 0; }
+.overview-slot > .panel { flex: 1; }
+.overview-slot.span-2, .overview-slot.span-3 { grid-column: 1 / -1; }
+.overview-toolbar { display: flex; justify-content: flex-end; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.6rem; }
+.overview-toolbar.editing { justify-content: space-between; padding: 0.5rem 0.75rem; border: 1px dashed var(--accent); border-radius: 4px; }
+.overview-toolbar.editing p { margin: 0; flex: 1 1 18rem; }
+.overview-toolbar-actions { display: flex; gap: 0.5rem; }
+.grid.overview.editing .overview-slot { outline: 1px dashed var(--accent); outline-offset: 3px; border-radius: 4px; }
+.overview-slot-controls { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; flex-wrap: wrap; }
+.overview-slot-controls .filters { align-items: center; }
+.overview-hidden { margin: 0; padding: 0.9rem 1rem; border: 1px dashed var(--line); border-radius: 4px; }
 /* Kommandozentrale auf breiten Bildschirmen (0.90.4): Auftrag oben über die ganze Breite, Imperium dreispaltig
    (Ressourcen/Gebiet, Einrichtungen auf zwei Spalten), darunter Fortschritt, Flotten und Ereignisse nebeneinander.
    Die Einrichtungen bleiben eine Tabelle; tbody wird ein Raster, jede Zeile nutzt per subgrid dieselben Spalten. */
 @media (min-width: 1100px) {
   .grid.overview { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .grid.overview > .quest-panel { grid-column: 1 / -1; order: -1; }
-  .grid.overview > .empire-panel { grid-column: 1 / -1; }
+  .grid.overview:not(.custom-layout) > [data-panel='quest'] { order: -1; }
+  .overview-slot.span-2 { grid-column: span 2; }
+}
+/* Imperium dreispaltig, sobald sein Platz breit genug ist (0.91.1: nach Panelbreite statt Fensterbreite, wegen wählbarer Spalten) */
+.overview-slot { container: overview-slot / inline-size; }
+@container overview-slot (min-width: 900px) {
   .empire-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 2rem; align-items: start; }
   .empire-col.buildings { grid-column: span 2; }
   .empire-col.buildings > .kv-group:first-of-type { margin-top: 0.2rem; }
