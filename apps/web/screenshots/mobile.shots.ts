@@ -1,5 +1,4 @@
-import { test } from '@playwright/test';
-import { LANGS, openDemo, openTab, shoot, shotsDir } from './load';
+import { LANGS, openDemo, openTab, shoot, shotsDir, test } from './load';
 
 for (const lang of LANGS) {
   test(`Smartphone: Kommandozentrale und Markt (${lang})`, async ({ page }) => {

@@ -1,5 +1,5 @@
 import { writeFileSync } from 'node:fs';
-import { expect, type Locator, type Page } from '@playwright/test';
+import { expect, test as base, type Locator, type Page } from '@playwright/test';
 import { SAVE_KEY } from '../src/game/persistence';
 import { de } from '../src/i18n/de';
 import { en } from '../src/i18n/en';
@@ -8,6 +8,26 @@ import { LATEST_VERSION, NEWS_SEEN_KEY } from '../src/news';
 import { SETTINGS_KEY } from '../src/settings';
 import { tabGroupOf, type TabId } from '../src/tabs';
 import { createDemoSession } from './demoGame';
+
+/**
+ * Fester Zufall in der Seite: `Math.random` wird vor jedem Laden durch mulberry32 mit festem Startwert ersetzt.
+ * Sonst würfelt z. B. der Startbildschirm bei jedem Lauf ein anderes Wappen (`randomEmblem`), und `01-start.webp`
+ * ändert sich ohne echte Änderung der Darstellung. Nur hier im Screenshot-Skript, nicht im Spiel.
+ */
+export const test = base.extend({
+  page: async ({ page }, use) => {
+    await page.addInitScript(() => {
+      let a = 20261213;
+      Math.random = () => {
+        a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    });
+    await use(page);
+  },
+});
 
 /** Je Oberflächensprache ein Satz Screenshots */
 export const LANGS = ['en', 'de'] as const satisfies readonly Language[];

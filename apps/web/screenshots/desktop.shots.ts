@@ -1,6 +1,6 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 import { SETTINGS_KEY } from '../src/settings';
-import { LANGS, MESSAGES, openDemo, openTab, shoot, shootPage, shotsDir } from './load';
+import { LANGS, MESSAGES, openDemo, openTab, shoot, shootPage, shotsDir, test } from './load';
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** Fester Textanfang einer Meldung, z. B. „Angriff auf “ aus attackRepelled(name) */
