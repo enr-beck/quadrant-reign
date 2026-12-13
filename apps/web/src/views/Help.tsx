@@ -108,6 +108,7 @@ import type { I18n } from '../i18n/i18n';
 import { GAMEPLAY_HASH, routeHash } from '../route';
 import type { Navigate } from '../tabs';
 import { RaceFleet } from '../components/ShipArt';
+import { RaceEmblem } from '../components/RaceEmblem';
 import { useIllustrations } from '../useSettings';
 
 type TopicId = keyof Messages['help']['topics'];
@@ -380,7 +381,10 @@ function RaceDetails({ race, query }: { race: RaceGuideEntry; query: string }) {
   const { columns, numeric, rows } = race.table;
   return (
     <section className="race-guide" aria-labelledby={`race-${race.id}`}>
-      <h3 id={`race-${race.id}`}>{highlight(race.name, query)}</h3>
+      <h3 id={`race-${race.id}`} className="race-title">
+        <RaceEmblem race={race.id} size={28} />
+        {highlight(race.name, query)}
+      </h3>
       {illustrations && <RaceFleet race={race.id} />}
       <p className="dim">{highlight(race.description, query)}</p>
       <p>{highlight(race.bonuses, query)}</p>

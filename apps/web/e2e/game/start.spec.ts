@@ -58,6 +58,9 @@ test('Rassenwahl: zehn Rassen, Nachteile nur bei der Nexium-Ausbeute; Lumen baut
   await expect(graphics).toHaveValue('auto');
   await graphics.selectOption('off');
   await expect(page.getByTestId('race-fleet')).toHaveCount(0);
+  // Emblem je Rasse (0.90.5) bleibt auch ohne Zusatzgrafiken sichtbar
+  await expect(page.locator('fieldset.races [data-testid="race-emblem"]')).toHaveCount(10);
+  await expect(races.filter({ hasText: 'Umbriten' }).getByTestId('race-emblem')).toHaveAttribute('data-race', 'umbrite');
   await graphics.selectOption('auto');
   await expect(races.filter({ hasText: 'Lumen' }).locator('li.special-ship')).toContainText('Angriff und Verteidigung der Flotte');
   await page.locator('fieldset.races').screenshot({ path: 'e2e-screenshots/38-rassenwahl.png' });

@@ -5,6 +5,7 @@ import { Emblem } from '../components/Emblem';
 import { EmpireTreemap } from '../components/EmpireTreemap';
 import { OnlineHallOfFame } from '../components/HallOfFame';
 import { QuadrantCell, QuadrantHeader } from '../components/QuadrantCell';
+import { RaceLabel } from '../components/RaceEmblem';
 import { SiegeBadge, siegeNameClass } from '../components/SiegeBadge';
 import { Num, Panel, ValueTip } from '../components/ui';
 import type { GameApi } from '../game/useGame';
@@ -55,7 +56,7 @@ export function Ranking({ game }: { game: GameApi }) {
                     {/* Angriffs-Status seit 0.81.1 als Etikett am Namen, nur wenn eingeschränkt (gelb/rot) */}
                     {e.siege !== 'white' && <> <SiegeBadge status={e.siege} labelled /></>}
                   </td>
-                  <td data-label={t.race}><span className={`race-name race-${e.race}`}>{m.races[e.race].name}</span></td>
+                  <td data-label={t.race}><RaceLabel race={e.race} /></td>
                   <QuadrantCell quadrants={e.quadrants} />
                   <td className="num" data-label={t.score}>{isOwn ? <OwnScore empire={view.self} points={points} /> : <Num value={points} />}</td>
                   <td className="num dim" data-label={t.behind}>{behind > 0 ? <>−<Num value={behind} /></> : '–'}</td>

@@ -5,6 +5,12 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.90.5': {
+    title: 'Embleme für alle Rassen',
+    items: [
+      added('Jede Rasse hat jetzt ein eigenes Emblem in ihrer Farbe: bei der Rassenwahl, in der Hilfe, in der Rangliste und in der Galaxie. So erkennst du auf einen Blick, welche Rasse ein Imperium spielt.'),
+    ],
+  },
   '0.90.4': {
     title: 'Kommandozentrale auf großen Bildschirmen',
     items: [

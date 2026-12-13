@@ -12,6 +12,7 @@ import type { AccountApi } from '../game/useGame';
 import { DeleteAccountForm } from './Account';
 import { GAMEPLAY_HASH, routeHash } from '../route';
 import { RaceFleet } from '../components/ShipArt';
+import { RaceEmblem } from '../components/RaceEmblem';
 import { useIllustrations } from '../useSettings';
 
 type Mode = 'local' | 'online';
@@ -50,7 +51,10 @@ function RacePicker({ race, onChange }: { race: RaceId; onChange: (race: RaceId)
       {RACE_IDS.map((id) => (
         <label key={id} className={id === race ? 'race selected' : 'race'}>
           <input type="radio" name="race" value={id} checked={id === race} onChange={() => onChange(id)} />
-          <strong>{i18n.m.races[id].name}</strong>
+          <span className="race-title">
+            <RaceEmblem race={id} size={32} />
+            <strong>{i18n.m.races[id].name}</strong>
+          </span>
           {illustrations && <RaceFleet race={id} />}
           <em>{i18n.m.races[id].description}</em>
           <ul>

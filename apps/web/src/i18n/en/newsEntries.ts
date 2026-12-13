@@ -3,6 +3,12 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.90.5': {
+    title: 'Emblems for every race',
+    items: [
+      added('Every race now has its own emblem in its colour: in race selection, the help, the ranking and the galaxy. You can see at a glance which race an empire plays.'),
+    ],
+  },
   '0.90.4': {
     title: 'Command center on large screens',
     items: [

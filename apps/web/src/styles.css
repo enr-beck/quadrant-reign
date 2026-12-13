@@ -337,6 +337,18 @@ button.info-button { min-width: 40px; min-height: 40px; padding: 0 0.3rem; verti
 .ba-ghost { opacity: 0.55; }
 /* Flotte einer Rasse in Formation (Rassenauswahl, Hilfe) */
 .race-fleet { display: block; width: 100%; max-width: 360px; height: auto; aspect-ratio: 240 / 72; background: var(--bg); border: 1px solid var(--line); border-radius: 4px; stroke-linejoin: round; stroke-linecap: round; }
+/* Emblem je Rasse (RaceEmblem): Rassenfarbe über die Klasse race-<id>; klein mit kräftigeren Linien */
+.race-emblem { flex: none; vertical-align: -0.2em; stroke-linejoin: round; stroke-linecap: round; }
+.re-body { fill: var(--race-color); fill-opacity: 0.2; stroke: var(--race-color); stroke-width: 1.7; }
+.re-detail { fill: none; stroke: var(--race-color); stroke-width: 1.1; stroke-opacity: 0.75; }
+.re-glow { fill: var(--race-color); fill-opacity: 0.85; }
+.re-corona { fill: var(--race-color); fill-opacity: 0.35; }
+.re-shade { fill: var(--bg); fill-opacity: 0.8; stroke: var(--race-color); stroke-width: 1.7; }
+.re-dashed { stroke-dasharray: 2 4; }
+.race-emblem.small .re-body, .race-emblem.small .re-shade { stroke-width: 2.6; }
+.race-emblem.small .re-detail { stroke-width: 1.8; }
+.race-label { display: inline-flex; align-items: center; gap: 0.35em; }
+.race .race-title, .race-guide .race-title { display: flex; align-items: center; gap: 0.5rem; }
 .notice { color: var(--warn); }
 .field { display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 1rem; min-width: 0; max-width: 100%; }
 /* size= gibt die Wunschbreite in Zeichen; mit breiten Schriften (Linux, Android) nie breiter als der Platz */

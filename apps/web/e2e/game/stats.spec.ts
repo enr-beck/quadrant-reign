@@ -126,6 +126,9 @@ test('Rangliste: alle Imperien nach Punkten, eigenes hervorgehoben', async ({ pa
   const scores = (await rows.locator('td[data-label="Punkte"]').allTextContents()).map((s) => Number(s.replace(/\D/g, '')));
   expect(scores).toEqual([...scores].sort((a, b) => b - a));
   await expect(rows.first().locator('td').first()).toHaveText('1.');
+  // Emblem der Rasse vor dem Namen (0.90.5), dekorativ: der Name bleibt der Zellentext
+  await expect(rows.locator('td[data-label="Rasse"] [data-testid="race-emblem"]')).toHaveCount(4);
+  await expect(rows.first().locator('td[data-label="Rasse"]')).toHaveText(/^\S/);
 
   // Spaltenkopf Quadranten als Kürzel „Q“ mit vollem Namen im Tooltip; die Zellen behalten den vollen Namen (0.90.0)
   const qHeader = panel.getByRole('columnheader', { name: 'Quadranten', exact: true });

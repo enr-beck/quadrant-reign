@@ -1,4 +1,5 @@
 import { Panel } from '../../components/ui';
+import { RaceLabel } from '../../components/RaceEmblem';
 import type { AdminApi } from '../../game/useGame';
 import { useI18n } from '../../i18n/I18nContext';
 import { routeHash } from '../../route';
@@ -39,7 +40,7 @@ export function AdminTable({ admin, missing }: { admin: AdminApi; missing: boole
                     <span className="dim small admin-id">{e.id}</span>
                   </td>
                   <td data-label={t.race}>
-                    <span className={`race-name race-${e.race}`}>{m.races[e.race].name}</span>
+                    <RaceLabel race={e.race} />
                   </td>
                   <td className="num" data-label={t.points}>{fmt(e.points)}</td>
                   <td className="num" data-label={m.common.credits}>{fmt(e.resources.credits)}</td>

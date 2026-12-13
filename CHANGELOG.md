@@ -4,6 +4,13 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.90.5] - 2026-12-13
+
+Client only; protocol version and save format unchanged.
+
+### Added
+- Race emblems: new `RaceEmblem` component (`apps/web/src/components/RaceEmblem.tsx`), one inline SVG symbol per race on a 48-unit grid in the shape language of the ship hulls, coloured via `--race-color` (`re-*` classes in `styles.css`, bolder strokes at 24 px and below). Shown in race selection (32 px), the race guide in the help (28 px) and, via `RaceLabel`, before the race name in the ranking, galaxy and admin tables. Unlike the optional illustrations the emblem is always shown; it is decorative (`aria-hidden`) because the name stands next to it. Playwright checks in `e2e/game/start.spec.ts`, `e2e/game/stats.spec.ts` and `e2e/mobile/start-nav.spec.ts`.
+
 ## [0.90.4] - 2026-12-13
 
 Client only; protocol version and save format unchanged.

@@ -83,6 +83,8 @@ forEachWidth((width) => {
     await expect(page.locator('fieldset.races label.race')).toHaveCount(10);
     // automatisch aus auf dem Smartphone
     await expect(page.getByTestId('race-fleet')).toHaveCount(0);
+    // Emblem je Rasse (0.90.5) auch ohne Zusatzgrafiken
+    await expect(page.locator('fieldset.races [data-testid="race-emblem"]')).toHaveCount(10);
     // Sprache, Theme und Grafiken liegen eingeklappt im Menü (Burger), nicht offen im Kopf
     await expect(page.getByLabel('Theme')).toHaveCount(0);
     const menu = page.getByRole('button', { name: 'Menü', exact: true });

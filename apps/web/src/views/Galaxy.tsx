@@ -47,6 +47,7 @@ import { AllianceTag } from '../components/AllianceTag';
 import { Emblem } from '../components/Emblem';
 import { FleetMovements } from '../components/FleetMovements';
 import { QuadrantCell, QuadrantHeader } from '../components/QuadrantCell';
+import { RaceLabel } from '../components/RaceEmblem';
 import { SiegeBadge, siegeNameClass } from '../components/SiegeBadge';
 import { TickEta } from '../components/TickEta';
 import { Icon } from '../components/Icon';
@@ -181,7 +182,7 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
                 return (
                   <tr key={id} className={rowClass(id)} data-empire={id} tabIndex={focusTarget === id ? -1 : undefined}>
                     {nameCell(id)}
-                    <td data-label={t.race}><span className={`race-name race-${e.race}`}>{m.races[e.race].name}</span></td>
+                    <td data-label={t.race}><RaceLabel race={e.race} /></td>
                     <QuadrantCell quadrants={e.quadrants} />
                     <td className="num" data-label={t.score}><Num value={e.score} /></td>
                     <td className="num" data-label={t.conquest.column}><ConquestTip attacker={me} target={e} /></td>
@@ -237,7 +238,7 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
                 return (
                   <tr key={id} className={rowClass(id)} data-empire={id} tabIndex={focusTarget === id ? -1 : undefined}>
                     {nameCell(id)}
-                    <td data-label={t.race}><span className={`race-name race-${e.race}`}>{m.races[e.race].name}</span></td>
+                    <td data-label={t.race}><RaceLabel race={e.race} /></td>
                     <QuadrantCell quadrants={e.quadrants} />
                     <td className="num" data-label={t.score}><Num value={e.score} /></td>
                     <td className="dim" data-label={t.reason}>{blockedReason(id)}</td>
