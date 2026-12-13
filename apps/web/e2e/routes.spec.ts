@@ -3,6 +3,9 @@ import type { Page } from '@playwright/test';
 import { attackedSession, loadSession } from './fixtures';
 import { group, openMenu, openTab, resetStorage, startLocalGame, tab } from './nav';
 
+// Jeder Test nutzt nur die eigene Seite. Sonst liefe die ganze Datei in einem Worker und bestimmte die Dauer des Chromium-Jobs in CI.
+test.describe.configure({ mode: 'parallel' });
+
 /** Ansichten über die Adresse: Reiter-Hash, Zurück-Taste, Neuladen, Direktaufruf. */
 
 const startButton = (page: Page) => page.getByRole('button', { name: 'Spiel starten' });

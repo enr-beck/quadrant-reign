@@ -4,6 +4,10 @@ import type { Browser, Page } from '@playwright/test';
 import { E2E_PASSWORD, registerOnline, routeHallOfFame, uniqueUsername } from './online-helpers';
 import { group, openMenu, openTab, tab } from './nav';
 
+// Jeder Test legt eigene Konten und Imperien an. Sonst liefe die ganze Datei (≈ 3 min) in einem Worker
+// und bestimmte die Dauer des Chromium-Jobs in CI.
+test.describe.configure({ mode: 'parallel' });
+
 const stat = (page: Page, label: string) =>
   page.locator('.stat').filter({ has: page.locator('.label', { hasText: new RegExp('^' + label + '$') }) }).locator('.value');
 const tickOf = async (page: Page) => Number((await stat(page, 'Tick').textContent())!.replace(/\./g, ''));

@@ -3,6 +3,9 @@ import type { Page } from '@playwright/test';
 import { loadSession, unprotectedSession } from './fixtures';
 import { openMenu, openTab, resetStorage, startLocalGame } from './nav';
 
+// Nur Client-Einstellungen in der eigenen Seite. Sonst liefe die ganze Datei in einem Worker und bestimmte die Dauer des Chromium-Jobs in CI.
+test.describe.configure({ mode: 'parallel' });
+
 const stat = (page: Page, label: string) =>
   page.locator('.stat').filter({ has: page.locator('.label', { hasText: new RegExp('^' + label + '$') }) }).locator('.value');
 
