@@ -3,6 +3,12 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.91.3': {
+    title: 'Pattern behind the header too',
+    items: [
+      fixed('The pattern of your race now also lies behind the status bar and menu instead of ending there.'),
+    ],
+  },
   '0.91.2': {
     title: 'Background pattern can be turned off',
     items: [

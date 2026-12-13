@@ -440,6 +440,10 @@ test('Zusatzgrafiken für Gebäude und Schiffe: automatisch an, in den Einstellu
   await expect(backdrop).toHaveClass(/race-drakonid/);
   expect(await backdrop.evaluate((el) => getComputedStyle(el).getPropertyValue('--race-pattern'))).toContain('data:image/svg+xml');
   await page.screenshot({ path: 'e2e-screenshots/90-rassenmuster-hintergrund.png' });
+  // 0.91.3: auch hinter der fixierten Kopfzeile, nach dem Scrollen
+  await page.evaluate(() => window.scrollTo(0, 400));
+  await expect(page.locator('.app-head-backdrop')).toBeVisible();
+  await page.screenshot({ path: 'e2e-screenshots/90-rassenmuster-kopfzeile.png' });
   await openTab(page, 'Quadranten');
   const arts = page.getByTestId('building-art');
   await expect(arts).toHaveCount(10);

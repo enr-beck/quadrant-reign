@@ -5,6 +5,12 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.91.3': {
+    title: 'Muster auch hinter der Kopfzeile',
+    items: [
+      fixed('Das Muster deiner Rasse liegt jetzt auch hinter Statuszeile und Menü, statt dort zu enden.'),
+    ],
+  },
   '0.91.2': {
     title: 'Hintergrundmuster abschaltbar',
     items: [

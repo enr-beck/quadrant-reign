@@ -139,6 +139,7 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
   const revenge = useRevengeNotice(game);
   const { settings } = useSettingsContext();
   const illustrations = useIllustrations();
+  const racePattern = illustrations && settings.racePattern;
   const background = useBackgroundAlerts(i18n, settings.notifications, game?.online?.chat.unreadTotal ?? 0);
   const notifications = useNotifications(game, settings.notifications, route.kind === 'tab' && route.tab === 'chat', background.onBatch);
   // Zuletzt offener Reiter je Gruppe: ein Klick auf die Gruppe führt dorthin zurück
@@ -354,8 +355,14 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
   return (
     <div className="app">
       {/* Muster der eigenen Rasse dezent im Hintergrund (0.91.1), nur mit Zusatzgrafiken, einzeln abschaltbar (0.91.2) */}
-      {illustrations && settings.racePattern && <div className={`race-backdrop race-${game.view.self.race}`} data-testid="race-backdrop" aria-hidden="true" />}
+      {racePattern && <div className={`race-backdrop race-${game.view.self.race}`} data-testid="race-backdrop" aria-hidden="true" />}
       <div className="app-head" ref={headRef}>
+        {/* Auch hinter der fixierten Kopfzeile (0.91.3): dieselbe fensterfeste Ebene, auf den Kopf zugeschnitten, damit das Muster nahtlos anschließt */}
+        {racePattern && (
+          <div className="app-head-backdrop" aria-hidden="true">
+            <div className={`race-backdrop race-${game.view.self.race}`} />
+          </div>
+        )}
         <header className="top">
           <a className="logo small logo-link" href={routeHash('overview')} title={m.app.logoTitle}>
             QUADRANT REIGN

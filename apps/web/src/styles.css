@@ -161,10 +161,14 @@ th .icon-glyph { font-size: 1rem; vertical-align: middle; }
 .content { padding-top: 1rem; }
 /* Hülle der aktiven Ansicht (Markierung für nachgeladene Reiter), ohne eigene Box */
 .view { display: contents; }
+/* Nur auf dem Desktop nötig: ohne fixierte Kopfzeile liegt das Muster der Seite schon dahinter */
+.app-head-backdrop { display: none; }
 /* Desktop: Statuszeile und Menü bleiben beim Scrollen oben (unter einem eventuellen Update-Banner).
    Der Hintergrund ist derselbe feste Verlauf wie die Seite, damit die Leiste nahtlos aussieht. */
 @media (min-width: 721px) and (min-height: 500px) {
   .app-head { position: sticky; top: var(--banner-height, 0px); z-index: 15; background: radial-gradient(ellipse at top, var(--bg-top) 0%, var(--bg) 60%) fixed; }
+  /* Rassenmuster hinter der Kopfzeile (0.91.3): clip-path schneidet die fensterfeste Ebene auf die Kopfzeile zu */
+  .app-head-backdrop { display: block; position: absolute; inset: 0; z-index: -1; pointer-events: none; clip-path: inset(0); }
   html { scroll-padding-top: calc(var(--app-head-height, 0px) + var(--banner-height, 0px) + 0.5rem); }
 }
 

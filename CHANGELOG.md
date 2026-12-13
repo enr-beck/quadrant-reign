@@ -4,6 +4,13 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.91.3] - 2026-12-13
+
+Client only; protocol version and save format unchanged.
+
+### Fixed
+- The race pattern in the game background now also shows behind the status bar and menu rows. On desktop the header is sticky with an opaque background; it now contains its own copy of the viewport-fixed pattern layer (`.app-head-backdrop`, clipped to the header with `clip-path: inset(0)`), so the pattern continues seamlessly while scrolled content stays hidden. Playwright check in `e2e/game/buildings.spec.ts`.
+
 ## [0.91.2] - 2026-12-13
 
 Client only; protocol version and save format unchanged.
