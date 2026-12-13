@@ -15,6 +15,7 @@ export function FleetPanel({
   setFleet,
   onMinimum,
   onAllHome,
+  className,
 }: {
   ownTypes: readonly ShipTypeId[];
   home: ShipCounts;
@@ -25,11 +26,13 @@ export function FleetPanel({
   setFleet: (fleet: Fleet) => void;
   onMinimum: () => void;
   onAllHome: () => void;
+  /** z. B. `mobile-hidden`, wenn auf dem Smartphone die Gegner-Eingabe gewählt ist */
+  className?: string;
 }) {
   const { m, fmt, fmtDecimal } = useI18n();
   const t = m.calculator;
   return (
-    <Panel help="combat" title={t.fleetTitle} wide>
+    <Panel help="combat" title={t.fleetTitle} wide className={className}>
       <table className="data calc-fleet">
         <thead>
           <tr>

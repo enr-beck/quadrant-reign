@@ -19,11 +19,17 @@ import { notificationPermission, requestNotificationPermission, type PermissionS
 import { useSettingsContext } from '../useSettings';
 
 /** Einstellungen (0.57.1): Text- und Tonbenachrichtigungen je Ereignisart, Lautstärke und „alles stumm“; App installieren und Speicher (0.60.2). */
+/** Spalten der Benachrichtigungen, zwischen denen der Umschalter auf dem Smartphone wechselt (0.90.1) */
+const NOTIFY_COLUMNS = ['text', 'sound', 'system'] as const;
+type NotifyColumn = (typeof NOTIFY_COLUMNS)[number];
+
 export function SettingsView(_props: { game: GameApi; navigate: Navigate; sub?: string }) {
   const { m, fmtPct } = useI18n();
   const t = m.notify;
   const { settings, setSettings } = useSettingsContext();
   const n = settings.notifications;
+  const [shownColumn, setShownColumn] = useState<NotifyColumn>('text');
+  const hiddenUnless = (col: NotifyColumn) => (col === shownColumn ? undefined : 'mobile-hidden');
   const update = (next: NotificationSettings) => setSettings({ ...settings, notifications: next });
   const setChannel = (kind: NotifyKind, change: Partial<NotifyChannel>) =>
     update({ ...n, kinds: { ...n.kinds, [kind]: { ...n.kinds[kind], ...change } } });
@@ -32,6 +38,13 @@ export function SettingsView(_props: { game: GameApi; navigate: Navigate; sub?: 
     <div className="grid">
       <Panel title={t.settingsTitle}>
         <p className="dim">{t.settingsIntro}</p>
+        <div className="filters mobile-switch" role="group" aria-label={t.columnLabel}>
+          {NOTIFY_COLUMNS.map((col) => (
+            <button key={col} type="button" className={col === shownColumn ? 'active' : undefined} aria-pressed={col === shownColumn} onClick={() => setShownColumn(col)}>
+              {col === 'text' ? t.textHeader : col === 'sound' ? t.soundHeader : t.systemHeader}
+            </button>
+          ))}
+        </div>
         <table className="data notify-settings">
           <thead>
             <tr>
@@ -48,10 +61,10 @@ export function SettingsView(_props: { game: GameApi; navigate: Navigate; sub?: 
                   {t.kinds[kind]}
                   <span className="dim small"> – {t.kindHints[kind]}</span>
                 </td>
-                <td data-label={t.textHeader}>
+                <td data-label={t.textHeader} className={hiddenUnless('text')}>
                   <Toggle on={n.kinds[kind].text} label={t.textFor(t.kinds[kind])} onChange={(text) => setChannel(kind, { text })} />
                 </td>
-                <td data-label={t.soundHeader}>
+                <td data-label={t.soundHeader} className={hiddenUnless('sound')}>
                   <div className="notify-sound">
                     <Toggle on={n.kinds[kind].sound} label={t.soundFor(t.kinds[kind])} onChange={(sound) => setChannel(kind, { sound })} />
                     <select
@@ -79,7 +92,7 @@ export function SettingsView(_props: { game: GameApi; navigate: Navigate; sub?: 
                     </button>
                   </div>
                 </td>
-                <td data-label={t.systemHeader}>
+                <td data-label={t.systemHeader} className={hiddenUnless('system')}>
                   <Toggle on={n.kinds[kind].system} label={t.systemFor(t.kinds[kind])} onChange={(system) => setChannel(kind, { system })} />
                 </td>
               </tr>

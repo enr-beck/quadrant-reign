@@ -162,6 +162,8 @@ export const reports = {
 export const calculator = {
   title: 'Kampfrechner',
   enemyTitle: 'Gegner',
+  /** Umschalter Gegner / Eigene Flotte, nur auf dem Smartphone (0.90.1) */
+  sectionLabel: 'Eingabe',
   source: 'Aus eigenem Bericht übernehmen',
   sourcePick: 'Bericht wählen …',
   sourceOption: (tick: N, name: string) => `T${tick} – ${name}`,

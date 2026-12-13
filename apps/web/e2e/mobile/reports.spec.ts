@@ -63,6 +63,12 @@ forEachWidth((width) => {
     await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-41-bericht-teilen.png`);
     await page.getByRole('link', { name: 'Im Kampfrechner öffnen' }).tap();
     await expect(page.getByRole('status').filter({ hasText: `Bericht über ${enemyName}` })).toBeVisible();
+    // Umschalter Gegner / Eigene Flotte (0.90.1); das Ergebnis bleibt sichtbar
+    const sections = page.getByRole('group', { name: 'Eingabe' });
+    await expect(sections.getByRole('button', { name: 'Gegner' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('table.calc-fleet')).toBeHidden();
+    await sections.getByRole('button', { name: 'Eigene Flotte' }).tap();
+    await expect(page.locator('table.calc-enemy-ships')).toBeHidden();
     await page.getByRole('button', { name: 'Flotte leeren' }).tap();
     await page.locator('table.calc-fleet').getByRole('spinbutton').first().fill('1');
     await page.getByRole('button', { name: /weitere .* einplanen/ }).first().tap();

@@ -30,10 +30,15 @@ import { ResultPanel } from './calculator/ResultPanel';
 import { SourcePicker } from './calculator/SourcePicker';
 import { attackTypes, homeFleet, initialState, NOTHING_UNKNOWN, rememberState, type CalcState, type Message } from './calculator/state';
 
+/** Eingaben, zwischen denen der Umschalter auf dem Smartphone wechselt (0.90.1); das Ergebnis bleibt immer sichtbar */
+const CALC_SECTIONS = ['enemy', 'fleet'] as const;
+type CalcSection = (typeof CALC_SECTIONS)[number];
+
 export function Calculator({ game, navigate, sub }: { game: GameApi; navigate: Navigate; sub?: string }) {
   const i18n = useI18n();
   const { m, fmt } = i18n;
   const t = m.calculator;
+  const [shownSection, setShownSection] = useState<CalcSection>('enemy');
   const { view } = game;
   const me = view.self;
   const reports = reconReports(view);
@@ -189,7 +194,14 @@ export function Calculator({ game, navigate, sub }: { game: GameApi; navigate: N
 
   return (
     <div className="grid calculator">
-      <Panel title={t.enemyTitle} wide>
+      <div className="filters mobile-switch" role="group" aria-label={t.sectionLabel}>
+        {CALC_SECTIONS.map((s) => (
+          <button key={s} type="button" className={s === shownSection ? 'active' : undefined} aria-pressed={s === shownSection} onClick={() => setShownSection(s)}>
+            {s === 'enemy' ? t.enemyTitle : t.fleetTitle}
+          </button>
+        ))}
+      </div>
+      <Panel title={t.enemyTitle} wide className={shownSection === 'enemy' ? undefined : 'mobile-hidden'}>
         <SourcePicker
           view={view}
           reports={reports}
@@ -224,6 +236,7 @@ export function Calculator({ game, navigate, sub }: { game: GameApi; navigate: N
         setFleet={(f) => update({ fleet: f })}
         onMinimum={chooseMinimum}
         onAllHome={() => update({ fleet: homeFleet(view) })}
+        className={shownSection === 'fleet' ? undefined : 'mobile-hidden'}
       />
       <ResultPanel sim={sim} hasFleet={hasFleet} ownQuadrants={ownQuadrants} enemyQuadrants={enemyQuadrants} hasTarget={state.targetId !== null} overHome={overHome} onAttack={toAttack} />
     </div>

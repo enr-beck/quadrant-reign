@@ -161,6 +161,7 @@ export const reports: Messages['reports'] = {
 export const calculator: Messages['calculator'] = {
   title: 'Combat calculator',
   enemyTitle: 'Opponent',
+  sectionLabel: 'Input',
   source: 'Take from your own report',
   sourcePick: 'Choose a report …',
   sourceOption: (tick: N, name: string) => `T${tick} – ${name}`,

@@ -226,6 +226,8 @@ export const notify = {
   settingsTitle: 'Benachrichtigungen',
   settingsIntro: 'Bei wichtigen Ereignissen erscheint unten ein kurzer Hinweis, auf Wunsch mit Ton. Mehrere Ereignisse derselben Art in einem Tick werden zusammengefasst. Die Einstellungen gelten für diesen Browser.',
   kindHeader: 'Ereignis',
+  /** Umschalter der Spalten, nur auf dem Smartphone (0.90.1) */
+  columnLabel: 'Art des Hinweises',
   textHeader: 'Text',
   soundHeader: 'Ton',
   systemHeader: 'System',

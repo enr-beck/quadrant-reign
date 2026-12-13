@@ -220,6 +220,7 @@ export const notify: Messages['notify'] = {
   settingsTitle: 'Notifications',
   settingsIntro: 'For important events a short notification appears at the bottom, with sound if you like. Several events of the same kind in one tick are combined. The settings apply to this browser.',
   kindHeader: 'Event',
+  columnLabel: 'Notification type',
   textHeader: 'Text',
   soundHeader: 'Sound',
   systemHeader: 'System',

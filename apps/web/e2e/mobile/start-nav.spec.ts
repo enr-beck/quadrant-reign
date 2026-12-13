@@ -60,8 +60,15 @@ forEachWidth((width) => {
     await battle.getByRole('button', { name: 'Hinweis schließen' }).tap();
     await openMenu(page, 'tap');
     await openTab(page, 'Einstellungen', 'tap');
-    await expect(page.getByRole('button', { name: 'Ton bei: Angriff auf dich' })).toHaveAttribute('aria-pressed', 'true');
+    // Spalten-Umschalter (0.90.1): je Karte nur Text, Ton oder System
+    const columns = page.getByRole('group', { name: 'Art des Hinweises' });
+    await expect(columns.getByRole('button', { name: 'Text' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('td[data-label="Text"]').first()).toBeVisible();
+    await expect(page.locator('td[data-label="Ton"]').first()).toBeHidden();
+    await columns.getByRole('button', { name: 'Ton' }).tap();
     await expect(page.locator('td[data-label="Ton"]').first()).toBeVisible();
+    await expect(page.locator('td[data-label="Text"]').first()).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Ton bei: Angriff auf dich' })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByRole('combobox', { name: 'Klang bei: Angriff auf dich' })).toBeVisible();
     const app = page.locator('.install-panel');
     await app.scrollIntoViewIfNeeded();

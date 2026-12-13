@@ -456,6 +456,9 @@ test('Kampfrechner: Gegner aus Bericht, Einfügen von Code und Text, Flotte beme
   await openTab(page, 'Galaxie');
   await openTab(page, 'Kampfrechner');
   await expect(enemyShips.getByRole('spinbutton').first()).toHaveValue('40');
+  // Den Umschalter Gegner / Eigene Flotte gibt es nur auf dem Smartphone (0.90.1)
+  await expect(page.getByRole('group', { name: 'Eingabe' })).toBeHidden();
+  await expect(page.locator('table.calc-fleet')).toBeVisible();
 
   // Flotte ins Angriffsformular übernehmen: erst mit Ziel möglich, höchstens die Schiffe daheim
   const toAttack = page.getByRole('button', { name: 'Ins Angriffsformular übernehmen' });

@@ -52,6 +52,9 @@ test('Benachrichtigungen: Hinweis zum Kampf, Bericht öffnen, Einstellungen', as
   // Einstellungen: Text für Kämpfe aus, Fertigmeldungen an – bleibt nach dem Neuladen
   await openMenu(page);
   await openTab(page, 'Einstellungen');
+  // Den Spalten-Umschalter gibt es nur auf dem Smartphone (0.90.1)
+  await expect(page.getByRole('group', { name: 'Art des Hinweises' })).toBeHidden();
+  await expect(page.locator('td[data-label="System"]').first()).toBeVisible();
   const kampf = page.getByRole('button', { name: 'Text bei: Kampf', exact: true });
   await expect(kampf).toHaveAttribute('aria-pressed', 'true');
   await kampf.click();
