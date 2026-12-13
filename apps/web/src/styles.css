@@ -374,6 +374,13 @@ button.info-button { min-width: 40px; min-height: 40px; padding: 0 0.3rem; verti
 .news-kind.added { color: var(--news-added); }
 .news-kind.changed { color: var(--news-changed); }
 .news-kind.fixed { color: var(--news-fixed); }
+/* Geänderte Spielwerte: Bezeichnung links, „vorher → jetzt“ rechts; auf schmalen Bildschirmen bricht der Wert unter die Bezeichnung */
+.news-entry .news-values { display: grid; gap: 0.4rem; margin: 0.35rem 0 0.1rem; padding: 0.35rem 0.6rem; border-left: 2px solid var(--news-changed); }
+.news-entry .news-value { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 1rem; margin: 0; }
+.news-value-change { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.news-value-before { color: var(--dim); text-decoration: line-through; }
+.news-value-arrow { color: var(--dim); }
+.news-value-after { font-weight: 600; }
 .tag.revenge { color: var(--warn); border-color: var(--warn); white-space: nowrap; }
 /* Angriffs-Status (Phase 38): weiß neutral, gelb Warnfarbe, rot Gefahrfarbe */
 .siege { display: inline-block; font-size: 0.75rem; border: 1px solid var(--line); border-radius: 3px; padding: 0 0.35rem; white-space: nowrap; color: var(--dim); }

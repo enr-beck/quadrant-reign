@@ -342,6 +342,16 @@ test('Neuigkeiten: Hinweis bis zum Öffnen, Versionen neueste zuerst', async ({ 
   await page.goto('/#news/0.8.0');
   const v08 = page.locator('[id="news-0.8.0"]').locator('xpath=ancestor::section[1]');
   await expect(v08.locator('.news-kind')).toHaveText(['Neu', 'Geändert', 'Geändert']);
+  // Geänderte Spielwerte stehen als „vorher → jetzt“ unter dem Punkt (0.89.0: vier Spezialschiffe)
+  await page.goto('/#news/0.89.0');
+  const values = page.locator('[id="news-0.89.0"]').locator('xpath=ancestor::section[1]').locator('.news-value');
+  await expect(values).toHaveCount(4);
+  await expect(values.first().locator('.news-value-label')).toHaveText('Bergungsträger: eigene Verluste zurückgeholt');
+  await expect(values.first().locator('.news-value-before')).toHaveText('15 %');
+  await expect(values.first().locator('.news-value-after')).toHaveText('30 %');
+  // Für Screenreader: „vorher …, jetzt …“ statt des Pfeils
+  await expect(values.first().locator('.sr-only')).toHaveText(['vorher', ', jetzt']);
+  await expect(values.first().locator('.news-value-arrow')).toHaveAttribute('aria-hidden', 'true');
 
   // Gelesen bleibt gelesen
   await page.reload();

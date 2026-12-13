@@ -122,6 +122,24 @@ export function News({ navigate, sub }: { game?: GameApi; navigate: Navigate; su
               {entry.items.map((item) => (
                 <li key={item.text} className="news-item">
                   <span className={`news-kind ${item.kind}`}>{t.kinds[item.kind]}</span> {item.text}
+                  {item.values && (
+                    <ul className="news-values" aria-label={t.values.label}>
+                      {item.values.map((v) => (
+                        <li key={v.label} className="news-value">
+                          <span className="news-value-label">{v.label}</span>{' '}
+                          <span className="news-value-change">
+                            <span className="sr-only">{t.values.before} </span>
+                            <span className="news-value-before">{v.before}</span>
+                            <span className="news-value-arrow" aria-hidden="true">
+                              {' → '}
+                            </span>
+                            <span className="sr-only">, {t.values.after} </span>
+                            <span className="news-value-after">{v.after}</span>
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </li>
               ))}
             </ul>

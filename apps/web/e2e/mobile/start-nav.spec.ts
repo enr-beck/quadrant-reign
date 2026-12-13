@@ -215,6 +215,23 @@ forEachWidth((width) => {
     await expectMobileLayout(page, width, 'Direktaufruf Neuigkeiten');
   });
 
+  test('Neuigkeiten: geänderte Werte passen auf den Bildschirm', async ({ page }) => {
+    await startGame(page);
+    await page.goto('/#news/0.89.0');
+    const values = page.locator('[id="news-0.89.0"]').locator('xpath=ancestor::section[1]').locator('.news-values');
+    await values.scrollIntoViewIfNeeded();
+    await expect(values.locator('.news-value')).toHaveCount(4);
+    // „vorher → jetzt“ bleibt beisammen und innerhalb der Liste
+    const box = (await values.boundingBox())!;
+    for (const change of await values.locator('.news-value-change').all()) {
+      const b = (await change.boundingBox())!;
+      expect(b.x + b.width).toBeLessThanOrEqual(box.x + box.width + 1);
+      expect(b.height).toBeLessThan(30);
+    }
+    await expectMobileLayout(page, width, 'Neuigkeiten mit geänderten Werten');
+    await values.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-news-values.png` });
+  });
+
   test('Kopfzeile scrollt auf dem Smartphone mit (nur auf dem Desktop fixiert)', async ({ page }) => {
     await startGame(page);
     await openTab(page, 'Hilfe', 'tap');

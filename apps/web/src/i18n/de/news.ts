@@ -20,5 +20,10 @@ export const news = {
     page: (page: string, total: string) => `Seite ${page} von ${total}`,
     range: (from: string, to: string) => (from === to ? `v${from}` : `v${from} bis v${to}`),
   },
+  values: {
+    label: 'Geänderte Werte',
+    before: 'vorher',
+    after: 'jetzt',
+  },
   kinds: { added: 'Neu', changed: 'Geändert', fixed: 'Behoben' } satisfies Record<NewsKind, string>,
 };

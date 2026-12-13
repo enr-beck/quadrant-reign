@@ -54,6 +54,27 @@ describe('Neuigkeiten', () => {
     for (const messages of [de, en]) expect(Object.keys(messages.news.kinds)).toEqual([...NEWS_KINDS]);
   });
 
+  it('geänderte Werte: in beiden Sprachen gleich viele, ab zwei je Punkt, mit eindeutiger Bezeichnung und echtem Unterschied', () => {
+    let withValues = 0;
+    for (const { version } of NEWS) {
+      deEntries[version].items.forEach((item, i) => {
+        const other = enEntries[version].items[i]!;
+        expect(other.values?.length, `${version} #${i}`).toBe(item.values?.length);
+        for (const values of [item.values, other.values]) {
+          if (!values) continue;
+          expect(values.length, `${version} #${i}: ein einzelner Wert gehört in den Satz`).toBeGreaterThanOrEqual(2);
+          expect(new Set(values.map((v) => v.label)).size, version).toBe(values.length);
+          for (const v of values) {
+            expect(v.label && v.before && v.after, version).toBeTruthy();
+            expect(v.before, `${version}: ${v.label}`).not.toBe(v.after);
+          }
+        }
+        if (item.values) withValues++;
+      });
+    }
+    expect(withValues).toBeGreaterThan(0);
+  });
+
   it('Datum und Uhrzeit der Veröffentlichung in der Zeitzone des Spielers', () => {
     const release = NEWS.find((n) => n.version === '0.17.0')!;
     expect(releaseDate(release)).toBe('2026-12-05');

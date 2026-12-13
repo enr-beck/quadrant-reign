@@ -2,7 +2,7 @@
  * Neuigkeiten: Einträge je Version, neueste zuerst (deutsch). Eigenes Bündel, das erst beim Öffnen des
  * Reiters „Neuigkeiten“ geladen wird. Diese Datei legt den Typ `NewsEntries` fest.
  */
-import { added, changed, fixed } from '../newsItems.ts';
+import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
   '0.90.0': {
@@ -22,6 +22,7 @@ export const newsEntries = {
       changed('Bei den Neuigkeiten steht unter „Seite x von y“ jetzt, welche Versionen auf der Seite sind.'),
       changed('Die Hilfe ist übersichtlicher: Die Themen sind in Gruppen sortiert, und es wird immer nur ein Thema angezeigt – mit Links zum vorherigen und nächsten. Bei den Rassen wählst du eine Rasse aus, statt alle zehn untereinander zu sehen. Die Suche zeigt weiterhin alle passenden Themen.'),
       changed('Jedes Hilfe-Thema beginnt jetzt mit „Kurz gesagt“ und den wichtigsten Werten; der ausführliche Text steht aufklappbar unter „Alle Details“. Bedienung und Einstellungen haben ein eigenes Thema.'),
+      changed('Ändern sich mehrere Spielwerte, stellen die Neuigkeiten alten und neuen Wert jetzt untereinander gegenüber, statt sie im Satz aufzuzählen – auch bei älteren Einträgen wie den Spezialschiffen in 0.89.0.'),
       fixed('Auf dem iPhone schließt sich ein angetipptes Wert-Fenster jetzt, sobald du woanders hintippst. Bisher blieb es offen, und beim nächsten Antippen lagen zwei übereinander.'),
     ],
   },
@@ -39,7 +40,12 @@ export const newsEntries = {
       changed('Wie viele Schiffe Untergrundhangars gerettet haben, steht nur noch im Bericht des Verteidigers; der Angreifer erfährt es nicht.'),
       changed('Setzt die Spielleitung dein Passwort zurück, wirst du auf allen Geräten sofort abgemeldet.'),
       changed('Nach dem Ende einer Season heißt die Rangliste „Endstand der Season“.'),
-      changed('Vier Spezialschiffe wirken stärker: Der Bergungsträger holt bis zu 30 % der eigenen Verluste zurück (statt 15 %), der Assimilator bis zu 20 % der zerstörten Gegnerschiffe (statt 5 %), der Glutbomber brennt bis zu 20 Einrichtungen je Kampf nieder (statt 6), und das Abfangnetz fängt bis zu 30 % der Spionage ab (statt 20 %).'),
+      changed('Vier Spezialschiffe wirken stärker, jeweils als Höchstwert:', [
+        value('Bergungsträger: eigene Verluste zurückgeholt', '15 %', '30 %'),
+        value('Assimilator: zerstörte Gegnerschiffe übernommen', '5 %', '20 %'),
+        value('Glutbomber: Einrichtungen je Kampf niedergebrannt', '6', '20'),
+        value('Abfangnetz: Spionage abgefangen', '20 %', '30 %'),
+      ]),
       changed('Den Bergungsträger kannst du im Kampfrechner jetzt mit in die Flotte nehmen.'),
       changed('Was ein Bericht nicht aufgeklärt hat (Schiffe oder Forschung), markiert der Kampfrechner als unbekannt; die Verteidigung gilt dann als Untergrenze.'),
       fixed('Eingefügter Text eines Basisberichts mit „nicht aufgeklärt“ wurde im Kampfrechner als „keine Schiffe“ gelesen.'),
@@ -180,7 +186,11 @@ export const newsEntries = {
   '0.77.0': {
     title: 'KI expandiert schneller',
     items: [
-      changed('KI-Imperien kaufen jetzt deutlich schneller Quadranten, solange die Imperien, die sie angreifen könnten, gemessen an Punkten je Quadrant schwach wirken (höchstens das 1,25-Fache der eigenen). Dann wächst eine KI um bis zu 20 % statt 10 % pro Zug, kauft schon nach, wenn weniger als 40 % statt 20 % ihrer Quadranten frei sind, und braucht dafür nur ein Viertel statt der Hälfte ihrer Zielflotte. Wer stark aufrüstet, bremst die KI-Expansion in seiner Reichweite.'),
+      changed('KI-Imperien kaufen jetzt deutlich schneller Quadranten, solange die Imperien, die sie angreifen könnten, gemessen an Punkten je Quadrant schwach wirken (höchstens das 1,25-Fache der eigenen). Wer stark aufrüstet, bremst die KI-Expansion in seiner Reichweite. Werte in dieser Lage:', [
+        value('Wachstum je Zug (höchstens)', '10 %', '20 %'),
+        value('Kauft nach, wenn weniger Quadranten frei sind als', '20 %', '40 %'),
+        value('Nötiger Anteil der Zielflotte', 'die Hälfte', 'ein Viertel'),
+      ]),
     ],
   },
   '0.76.1': {
@@ -201,7 +211,11 @@ export const newsEntries = {
     items: [
       added('Berichte: Auch Kampfberichte lassen sich jetzt kopieren und auf dem Smartphone teilen, als gut lesbarer Text mit Gegner, Kampfkraft, Verlusten und eroberten Quadranten.'),
       added('Startseite: Eine kleine Weltraum-Grafik mit Sternen, Planet und Schiffen begrüßt dich, passend zu deinem Farbthema.'),
-      changed('Siedlungslogistik verkürzt die Annexion von Quadranten jetzt um 1 Tick je Stufe statt um 5 % (mindestens 1 Tick). Auf Stufe 10 dauert sie bei den meisten Rassen 10 statt 20 Ticks, bei den Terranern 5 statt 15 und bei den Sylphen 1 statt 10. Das gilt für neue Annexionen; laufende behalten ihre Restzeit.'),
+      changed('Siedlungslogistik verkürzt die Annexion von Quadranten jetzt um 1 Tick je Stufe statt um 5 % (mindestens 1 Tick). Das gilt für neue Annexionen; laufende behalten ihre Restzeit. Dauer auf Stufe 10:', [
+        value('Die meisten Rassen', '20 Ticks', '10 Ticks'),
+        value('Terraner', '15 Ticks', '5 Ticks'),
+        value('Sylphen', '10 Ticks', '1 Tick'),
+      ]),
     ],
   },
   '0.74.3': {
@@ -331,7 +345,10 @@ export const newsEntries = {
   '0.64.0': {
     title: 'Bergung und Konstruktionshallen abgeschwächt',
     items: [
-      changed('Konstruktionshallen senken die Schiffskosten jetzt um 4 % je Prozent deiner Quadranten mit Hallen (bisher 5 %), höchstens um 60 % (bisher 75 %). Das Maximum erreichst du weiter bei 15 % Hallen. Hallen lohnen sich für Flottenbauer weiterhin, sind aber kein Muss mehr.'),
+      changed('Konstruktionshallen senken die Schiffskosten weniger stark. Das Maximum erreichst du weiter bei 15 % Hallen. Hallen lohnen sich für Flottenbauer weiterhin, sind aber kein Muss mehr.', [
+        value('Senkung je Prozent deiner Quadranten mit Hallen', '5 %', '4 %'),
+        value('Höchstens', '75 %', '60 %'),
+      ]),
       changed('Bergungsteams holen je Stufe 1,5 % des Titaniums deiner zerstörten Kampfschiffe zurück (bisher 5 %), auf Stufe 10 also 15 %.'),
       changed('Computergegner rauben jetzt schon Reiche mit halb so großen Vorräten je Quadrant aus wie bisher. Wer viel hortet, sollte Ressourcenbunker und Spionageabwehr im Blick behalten.'),
       fixed('Mit vielen Konstruktionshallen und Bergungsteams brachte ein verlorenes Schiff mehr Titanium zurück, als es gekostet hatte. Absichtlich Schiffe zu verlieren, lohnt sich jetzt nicht mehr.'),
@@ -387,7 +404,11 @@ export const newsEntries = {
   '0.62.0': {
     title: 'Konstruktionshallen lohnen sich',
     items: [
-      changed('Konstruktionshallen senken die Schiffskosten jetzt um 5 % je Prozent deiner Quadranten mit Hallen (bisher 2,5 %), höchstens um 75 % (bisher 50 %). Das Maximum erreichst du schon bei 15 % Hallen statt bei 20 %. Bisher brachte ein Raumhafen auf demselben Platz fast immer mehr; wer viele Schiffe baut, fährt mit Hallen jetzt besser.'),
+      changed('Konstruktionshallen senken die Schiffskosten stärker. Bisher brachte ein Raumhafen auf demselben Platz fast immer mehr; wer viele Schiffe baut, fährt mit Hallen jetzt besser.', [
+        value('Senkung je Prozent deiner Quadranten mit Hallen', '2,5 %', '5 %'),
+        value('Höchstens', '50 %', '75 %'),
+        value('Maximum erreicht bei Hallen-Anteil', '20 %', '15 %'),
+      ]),
       changed('KI-Imperien bauen Konstruktionshallen nur noch, wenn sie sich bei ihren Schiffsausgaben lohnen – dann bis zum Maximum. Sie werden dadurch etwas stärker.'),
     ],
   },
@@ -548,7 +569,10 @@ export const newsEntries = {
       added('Neue Forschung Dockerweiterung: Jede Stufe gibt jedem Dock einen Platz mehr für Schiffe.'),
       added('Neue Forschung Spurenanalyse: Jede Stufe gibt 10 % Chance, den Auftraggeber erfolgreicher Spionage gegen dich zu erkennen – auch bei Aufklärung, die du sonst gar nicht bemerkst.'),
       changed('Alle Forschungen gehen jetzt bis Stufe 10.'),
-      changed('Hyperraumantrieb verkürzt die Flugzeit um 1 Tick je Stufe statt 2, Kolonialverwaltung senkt die Quadrantenkosten um 2,5 % je Stufe statt 5 %. Deine bisherigen Stufen bleiben, wirken aber nur noch halb so stark – du kannst dafür weiterforschen.'),
+      changed('Zwei Forschungen wirken je Stufe nur noch halb so stark. Deine bisherigen Stufen bleiben – du kannst dafür weiterforschen.', [
+        value('Hyperraumantrieb: kürzere Flugzeit je Stufe', '2 Ticks', '1 Tick'),
+        value('Kolonialverwaltung: günstigere Quadranten je Stufe', '5 %', '2,5 %'),
+      ]),
     ],
   },
   '0.50.0': {

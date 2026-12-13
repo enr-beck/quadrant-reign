@@ -1,6 +1,6 @@
 /** News entries per version, newest first (English). Separate bundle, loaded when the news tab opens. */
 import type { NewsEntries } from '../de/newsEntries.ts';
-import { added, changed, fixed } from '../newsItems.ts';
+import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
   '0.90.0': {
@@ -20,6 +20,7 @@ export const newsEntries: NewsEntries = {
       changed('In the news, “Page x of y” is now followed by the versions on that page.'),
       changed('The help is clearer: topics are sorted into groups, and only one topic is shown at a time – with links to the previous and next one. For races you pick one race instead of seeing all ten in a row. The search still shows all matching topics.'),
       changed('Every help topic now starts with “In short” and the key values; the full text can be expanded under “All details”. Controls and settings have a topic of their own.'),
+      changed('When several game values change, the news now list old and new values side by side instead of naming them in a sentence – including older entries such as the special ships in 0.89.0.'),
       fixed('On iPhone a tapped value popup now closes as soon as you tap elsewhere. Before it stayed open, and the next tap stacked two of them.'),
     ],
   },
@@ -37,7 +38,12 @@ export const newsEntries: NewsEntries = {
       changed('How many ships underground hangars saved is now only in the defender\'s report; the attacker does not learn it.'),
       changed('If the game master resets your password, you are signed out on all devices at once.'),
       changed('After a season has ended, the ranking is called "Final season ranking".'),
-      changed('Four special ships are stronger: the salvage carrier recovers up to 30 % of your own losses (was 15 %), the assimilator up to 20 % of the destroyed enemy ships (was 5 %), the cinder bomber burns down up to 20 facilities per battle (was 6), and the interceptor net catches up to 30 % of spy missions (was 20 %).'),
+      changed('Four special ships are stronger, each as a maximum:', [
+        value('Salvage carrier: own losses recovered', '15 %', '30 %'),
+        value('Assimilator: destroyed enemy ships taken over', '5 %', '20 %'),
+        value('Cinder bomber: facilities burned down per battle', '6', '20'),
+        value('Interceptor net: spy missions caught', '20 %', '30 %'),
+      ]),
       changed('You can now add the salvage carrier to your fleet in the combat calculator.'),
       changed('Whatever a report did not reveal (ships or research) is marked as unknown in the combat calculator; the defense is then a lower bound.'),
       fixed('Pasted text of a basic report with "not revealed" was read as "no ships" in the combat calculator.'),
@@ -178,7 +184,11 @@ export const newsEntries: NewsEntries = {
   '0.77.0': {
     title: 'AI expands faster',
     items: [
-      changed('AI empires now buy quadrants much faster as long as the empires that could attack them look weak by score per quadrant (at most 1.25 times their own). Then an AI grows by up to 20 % instead of 10 % per turn, buys more once fewer than 40 % instead of 20 % of its quadrants are free, and only needs a quarter instead of half of its target fleet. Arming up strongly slows down AI expansion within your reach.'),
+      changed('AI empires now buy quadrants much faster as long as the empires that could attack them look weak by score per quadrant (at most 1.25 times their own). Arming up strongly slows down AI expansion within your reach. Values in that case:', [
+        value('Growth per turn (at most)', '10 %', '20 %'),
+        value('Buys more once free quadrants drop below', '20 %', '40 %'),
+        value('Share of target fleet needed', 'half', 'a quarter'),
+      ]),
     ],
   },
   '0.76.1': {
@@ -199,7 +209,11 @@ export const newsEntries: NewsEntries = {
     items: [
       added('Reports: combat reports can now be copied and, on your phone, shared too, as easy-to-read text with opponent, combat power, losses and conquered quadrants.'),
       added('Start page: a small space scene with stars, a planet and ships greets you, in the colors of your theme.'),
-      changed('Settlement Logistics now shortens annexing quadrants by 1 tick per level instead of 5 % (at least 1 tick). At level 10 it takes 10 instead of 20 ticks for most races, 5 instead of 15 for Terrans and 1 instead of 10 for Sylphs. This applies to new annexations; running ones keep their remaining time.'),
+      changed('Settlement Logistics now shortens annexing quadrants by 1 tick per level instead of 5 % (at least 1 tick). This applies to new annexations; running ones keep their remaining time. Duration at level 10:', [
+        value('Most races', '20 ticks', '10 ticks'),
+        value('Terrans', '15 ticks', '5 ticks'),
+        value('Sylphs', '10 ticks', '1 tick'),
+      ]),
     ],
   },
   '0.74.3': {
@@ -329,7 +343,10 @@ export const newsEntries: NewsEntries = {
   '0.64.0': {
     title: 'Salvage and construction halls weakened',
     items: [
-      changed('Construction halls now lower ship costs by 4 % per percent of your quadrants with halls (was 5 %), up to 60 % (was 75 %). You still reach the maximum at 15 % halls. Halls still pay off for fleet builders, but they are no longer a must.'),
+      changed('Construction halls lower ship costs less. You still reach the maximum at 15 % halls. Halls still pay off for fleet builders, but they are no longer a must.', [
+        value('Reduction per percent of your quadrants with halls', '5 %', '4 %'),
+        value('At most', '75 %', '60 %'),
+      ]),
       changed('Salvage teams recover 1.5 % of the titanium of your destroyed combat ships per level (was 5 %), so 15 % at level 10.'),
       changed('Computer opponents now rob empires with half the stock per quadrant they needed before. If you hoard a lot, keep an eye on resource bunkers and espionage defense.'),
       fixed('With many construction halls and salvage teams, a lost ship returned more titanium than it had cost. Losing ships on purpose no longer pays off.'),
@@ -385,7 +402,11 @@ export const newsEntries: NewsEntries = {
   '0.62.0': {
     title: 'Construction halls pay off',
     items: [
-      changed('Construction halls now lower ship costs by 5 % per percent of your quadrants with halls (was 2.5 %), up to 75 % (was 50 %). You reach the maximum at 15 % halls instead of 20 %. So far a spaceport on the same spot almost always earned more; if you build many ships, halls now pay off.'),
+      changed('Construction halls lower ship costs more. So far a spaceport on the same spot almost always earned more; if you build many ships, halls now pay off.', [
+        value('Reduction per percent of your quadrants with halls', '2.5 %', '5 %'),
+        value('At most', '50 %', '75 %'),
+        value('Maximum reached at a hall share of', '20 %', '15 %'),
+      ]),
       changed('AI empires only build construction halls when they pay off for their ship spending – and then up to the maximum. This makes them somewhat stronger.'),
     ],
   },
@@ -546,7 +567,10 @@ export const newsEntries: NewsEntries = {
       added('New research Dock Extension: each level gives every dock room for one more ship.'),
       added('New research Trace Analysis: each level gives a 10% chance to identify the sender of successful espionage against you – even recon you would otherwise not notice at all.'),
       changed('All research now goes up to level 10.'),
-      changed('Hyperdrive shortens travel time by 1 tick per level instead of 2, colonial administration lowers quadrant costs by 2.5% per level instead of 5%. Your current levels stay but have half the effect – you can research further to make up for it.'),
+      changed('Two research topics now have half the effect per level. Your current levels stay – you can research further to make up for it.', [
+        value('Hyperdrive: shorter travel time per level', '2 ticks', '1 tick'),
+        value('Colonial administration: cheaper quadrants per level', '5 %', '2.5 %'),
+      ]),
     ],
   },
   '0.50.0': {

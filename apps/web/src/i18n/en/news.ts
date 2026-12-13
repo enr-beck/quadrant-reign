@@ -17,5 +17,10 @@ export const news: Messages['news'] = {
     page: (page: string, total: string) => `Page ${page} of ${total}`,
     range: (from: string, to: string) => (from === to ? `v${from}` : `v${from} to v${to}`),
   },
+  values: {
+    label: 'Changed values',
+    before: 'before',
+    after: 'now',
+  },
   kinds: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
 };
