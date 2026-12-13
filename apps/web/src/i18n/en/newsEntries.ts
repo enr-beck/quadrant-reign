@@ -3,6 +3,12 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.91.5': {
+    title: 'Tables at full width',
+    items: [
+      fixed('On desktop, tables now use the full width: the buttons sit at the right edge and the values spread across the remaining space.'),
+    ],
+  },
   '0.91.4': {
     title: 'Spy ships away',
     items: [

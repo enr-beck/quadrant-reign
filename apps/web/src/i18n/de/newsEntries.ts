@@ -5,6 +5,12 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.91.5': {
+    title: 'Tabellen in voller Breite',
+    items: [
+      fixed('Tabellen nutzen am Desktop jetzt die volle Breite: Die Knöpfe stehen am rechten Rand, die Werte verteilen sich auf den übrigen Platz.'),
+    ],
+  },
   '0.91.4': {
     title: 'Spionageschiffe unterwegs',
     items: [
