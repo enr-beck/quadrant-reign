@@ -46,6 +46,54 @@ export const help = {
   facts: 'Wichtige Werte',
   details: 'Alle Details',
   seeAlso: 'Siehe auch',
+  /** Häufige Fragen (0.90.0): aus Spieler-Feedback; jede Antwort verweist auf ihr Thema (FAQ_TOPICS in Help.tsx) */
+  faqMore: (title: string) => `Mehr dazu: ${title}`,
+  faqItems: {
+    attacked: {
+      q: 'Woran merke ich, dass ich angegriffen wurde?',
+      a: () => 'Bei einem Angriff oder einer Spionage erscheint unten ein Hinweis, auf Wunsch mit Ton. Kommst du nach einer Weile zurück, fasst „Während du weg warst“ alles zusammen, und im Hintergrund zählt der Tab-Titel neue Angriffe mit. Alle Kampf- und Spionageberichte stehen unter „Berichte“.',
+    },
+    defend: {
+      q: 'Wie verteidige ich mich?',
+      a: () => 'Du musst nichts auslösen: Alle Kampfschiffe in deinem Heimatsektor verteidigen automatisch mit ihrer Verteidigung. Schiffe, die gerade unterwegs sind, fehlen dabei. Gegen Spione helfen Spionageschiffe daheim. Ressourcenbunker schützen einen Teil der Vorräte, Untergrundhangars einen Teil der Schiffe.',
+    },
+    conquest: {
+      q: 'Warum habe ich trotz klarem Sieg nur wenige Quadranten erobert?',
+      a: (v: HelpValues) => `Ein Sieg erobert ${v.conquestRate} der Quadranten des Ziels, nicht mehr – egal wie deutlich er ausfällt. Weniger wird es durch den Angriffs-Status des Ziels (oft angegriffen), den Größenschutz (du hast mehr Quadranten als das Ziel), die Obergrenze von ${v.conquestCap} deiner Quadranten und die Mindestgröße von ${v.minQuadrants} Quadranten. Die Galaxie zeigt vorher in der Spalte „Bei Sieg“, wie viele es ungefähr werden.`,
+    },
+    noSpies: {
+      q: 'Ich habe keine Spione mehr – warum wurde trotzdem eine Spionage abgewehrt?',
+      a: (v: HelpValues) => `Keine Mission gelingt sicher: Selbst gegen ein Ziel ohne jede Spionageabwehr liegt die Erfolgschance bei höchstens ${v.spyMax}. Den Rest wehrt das Ziel ab, auch ganz ohne Spione.`,
+    },
+    theft: {
+      q: 'Lohnt sich ein Ressourcenraub?',
+      a: () => 'Ein Raub stiehlt einen Teil der Vorräte, die nicht im Bunker geschützt sind. Viele Imperien, vor allem die KI, geben ihre Ressourcen schnell wieder aus. Kläre das Ziel deshalb vorher auf: Der Bericht zeigt, wie viel dort lagert. Raub ist schwerer als Aufklärung und kostet bei Misserfolg mehr Spione.',
+    },
+    raceBonus: {
+      q: 'Wozu Rassenboni, wenn jede Rasse eigene Schiffe hat?',
+      a: () => 'Die Kampf- und Spionagestärke einer Rasse steckt bereits in den Werten ihrer Schiffe. Die Boni betreffen andere Dinge, etwa Produktion, Kosten, Bauzeiten, Kapazität oder Verluste. In der Werft zeigt ein Tipp auf einen Wert, woraus er sich zusammensetzt.',
+    },
+    fleets: {
+      q: 'Wo sehe ich, welche Flotten gerade unterwegs sind?',
+      a: () => 'Unter „Werft & Flotte“ stehen deine Angriffsflotten und Spionagemissionen mit Ziel und Ankunft, ebenso in der Galaxie bei den Flottenbewegungen.',
+    },
+    dismiss: {
+      q: 'Kann ich Schiffe wieder loswerden?',
+      a: (v: HelpValues) => `Ja: „Entlassen“ in der Werft gibt Schiffe im Heimatsektor nach einer Rückfrage auf. Die Kapazität wird sofort frei, und du bekommst ${v.dismissRefund} des Grundpreises zurück. Schiffe unterwegs oder im Bau lassen sich nicht entlassen.`,
+    },
+    market: {
+      q: 'Handle ich am Markt nur für mich?',
+      a: () => 'Nein: Der Markt gehört zur ganzen Partie. Online handelst du mit allen Spielern und KI-Imperien, im Einzelspiel mit deinen KI-Gegnern. Brauchst du sofort Titanium oder Credits, handelt auch das System – aber zu schlechteren Preisen.',
+    },
+    queues: {
+      q: 'In welcher Reihenfolge starten eingereihte Aufträge?',
+      a: () => 'Streng der Reihe nach, sobald Ressourcen und Platz reichen; bezahlt wird erst beim Start. Quadranten kommen zuerst an die Reihe, damit neue Einrichtungen gleich Platz haben. Die Reihenfolge änderst du in der Warteschlange mit den Pfeilen.',
+    },
+    lateJoin: {
+      q: 'Warum hat ein neues Imperium so viele Quadranten und langen Schutz?',
+      a: (v: HelpValues) => `Wer einer laufenden Partie beitritt, bekommt einen Ausgleich: Quadranten bis zu ${v.lateShare} des Durchschnitts, Kapital zum Bebauen und einen längeren Anfängerschutz. So können auch Späteinsteiger noch mithalten.`,
+    },
+  },
   topics: {
     basics: {
       title: 'Grundlagen',
@@ -379,6 +427,12 @@ export const help = {
         `Du kannst höchstens ${v.marketMaxOrders} Angebote gleichzeitig haben, jedes über mindestens ${v.marketMinOrder} Titanium. Ein Angebot läuft nach ${v.marketLifetime} Ticks ab. Die Liste zeigt keine Namen, nur wie viele Anbieter es zu einem Preis gibt.`,
         `Für den Notfall handelt auch das System: Es kauft dir Titanium jederzeit zum niedrigsten erlaubten Preis ab und verkauft es zum höchsten (${v.marketBand} um den Durchschnittspreis), sofort und ohne Gebühr. Das zählt nicht zum Durchschnittspreis. Angebote anderer Imperien sind fast immer günstiger.`,
       ],
+    },
+    faq: {
+      title: 'Häufige Fragen',
+      summary: () => ['Antworten auf Fragen, die Spieler oft stellen. Jede Antwort führt zum passenden Thema mit allen Details.'],
+      facts: () => [],
+      body: () => [],
     },
     online: {
       title: 'Online-Partien & Späteinsteiger',

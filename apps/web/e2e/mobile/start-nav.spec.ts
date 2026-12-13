@@ -168,6 +168,11 @@ forEachWidth((width) => {
     await expect(page.getByRole('navigation', { name: 'Themen' })).toBeVisible();
     await expectMobileLayout(page, width, 'Hilfe ohne Spiel');
     await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-631-hilfe.png` });
+    // Häufige Fragen (0.90.0)
+    await page.getByRole('navigation', { name: 'Themen' }).getByRole('link', { name: 'Häufige Fragen' }).tap();
+    await expect(page.locator('#help-faq .help-faq > div')).toHaveCount(11);
+    await expectMobileLayout(page, width, 'Hilfe: Häufige Fragen');
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-631b-hilfe-faq.png`, fullPage: true });
     await page.getByRole('link', { name: 'Zurück zum Start' }).first().tap();
     await expect(page.getByRole('button', { name: 'Spiel starten' })).toBeVisible();
   });

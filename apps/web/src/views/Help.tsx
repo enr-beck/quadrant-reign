@@ -111,9 +111,26 @@ type TopicId = keyof Messages['help']['topics'];
 
 type GroupId = keyof Messages['help']['groups'];
 
+type FaqId = keyof Messages['help']['faqItems'];
+
+/** Häufige Fragen (0.90.0) in Anzeigereihenfolge, je Frage das Thema mit allen Details (vollständig, sonst Typfehler). */
+const FAQ_TOPICS: Readonly<Record<FaqId, TopicId>> = {
+  attacked: 'interface',
+  defend: 'combat',
+  conquest: 'combat',
+  noSpies: 'espionage',
+  theft: 'espionage',
+  raceBonus: 'races',
+  fleets: 'ships',
+  dismiss: 'ships',
+  market: 'market',
+  queues: 'queues',
+  lateJoin: 'online',
+};
+
 /** Themen in Gruppen (0.90.0): links als Inhaltsverzeichnis, rechts nur das gewählte Thema. */
 const TOPIC_GROUPS: readonly { id: GroupId; topics: readonly TopicId[] }[] = [
-  { id: 'start', topics: ['basics', 'interface', 'races', 'quests'] },
+  { id: 'start', topics: ['basics', 'interface', 'faq', 'races', 'quests'] },
   { id: 'build', topics: ['quadrants', 'buildings', 'research', 'queues', 'nexium'] },
   { id: 'military', topics: ['ships', 'specialShips', 'combat', 'espionage', 'protection'] },
   { id: 'more', topics: ['market', 'formulas', 'online'] },
@@ -125,6 +142,7 @@ const TOPIC_IDS: readonly TopicId[] = TOPIC_GROUPS.flatMap((g) => g.topics);
 const RELATED: Record<TopicId, readonly TopicId[]> = {
   basics: ['interface', 'races', 'quests'],
   interface: ['basics', 'online'],
+  faq: ['basics', 'combat', 'espionage'],
   races: ['ships', 'specialShips'],
   quests: ['basics', 'queues'],
   quadrants: ['buildings', 'queues', 'combat'],
@@ -389,6 +407,7 @@ export function Help({ game, sub }: { game?: GameApi; navigate: Navigate; sub?: 
 
   const values = helpValues(i18n, game?.view.self);
   const races = raceGuide(i18n);
+  const faq = (Object.entries(FAQ_TOPICS) as [FaqId, TopicId][]).map(([id, topic]) => ({ id, topic, question: t.faqItems[id].q, answer: t.faqItems[id].a(values) }));
   const topics = TOPIC_IDS.map((id) => ({
     id,
     title: t.topics[id].title,
@@ -397,7 +416,7 @@ export function Help({ game, sub }: { game?: GameApi; navigate: Navigate; sub?: 
     facts: t.topics[id].facts(values).filter(([, value]) => value !== ''),
     body: t.topics[id].body(values),
     // Rassen: auch Namen, Boni und Schiffe sind durchsuchbar
-    extra: id === 'races' ? races.flatMap(raceTexts) : [],
+    extra: id === 'races' ? races.flatMap(raceTexts) : id === 'faq' ? faq.flatMap((f) => [f.question, f.answer]) : [],
   }));
   const matches = q ? topics.filter((topic) => [topic.title, ...topic.summary, ...topic.facts.flat(), ...topic.body, ...topic.extra].some((s) => s.toLowerCase().includes(q))) : topics;
   // Ohne Suche nur das gewählte Thema, mit Suche alle Treffer untereinander
@@ -480,19 +499,33 @@ export function Help({ game, sub }: { game?: GameApi; navigate: Navigate; sub?: 
                     </dl>
                   </section>
                 )}
+                {topic.id === 'faq' && (
+                  <dl className="help-faq">
+                    {faq.map((f) => (
+                      <div key={f.id}>
+                        <dt>{highlight(f.question, q)}</dt>
+                        <dd>
+                          {highlight(f.answer, q)} <a {...link(f.topic)}>{t.faqMore(t.topics[f.topic].title)}</a>
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
                 {topic.id === 'races' && <RaceGuide races={races} query={q} chosen={race} choose={setRace} label={t.raceSelect} />}
-                <details
-                  className="help-details"
-                  open={q !== '' || detailsOpen}
-                  onToggle={(ev) => {
-                    if (q === '') setDetailsOpen(ev.currentTarget.open);
-                  }}
-                >
-                  <summary>{t.details}</summary>
-                  {topic.body.map((paragraph, i) => (
-                    <p key={i}>{highlight(paragraph, q)}</p>
-                  ))}
-                </details>
+                {topic.body.length > 0 && (
+                  <details
+                    className="help-details"
+                    open={q !== '' || detailsOpen}
+                    onToggle={(ev) => {
+                      if (q === '') setDetailsOpen(ev.currentTarget.open);
+                    }}
+                  >
+                    <summary>{t.details}</summary>
+                    {topic.body.map((paragraph, i) => (
+                      <p key={i}>{highlight(paragraph, q)}</p>
+                    ))}
+                  </details>
+                )}
                 {!q && (
                   <p className="help-see-also">
                     {t.seeAlso}:{' '}

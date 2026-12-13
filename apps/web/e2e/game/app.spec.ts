@@ -147,6 +147,29 @@ test('„?“ in den Ansichten springt zum passenden Hilfe-Thema', async ({ page
   await expect(page.locator('#help-market')).toBeInViewport();
 });
 
+test('Hilfe: Häufige Fragen mit Links zum passenden Thema (0.90.0)', async ({ page }) => {
+  await startGame(page);
+  await openTab(page, 'Hilfe');
+  await page.getByRole('navigation', { name: 'Themen' }).getByRole('link', { name: 'Häufige Fragen' }).click();
+  await expect(page).toHaveURL(/#help\/faq$/);
+  const faq = page.locator('#help-faq');
+  const items = faq.locator('.help-faq > div');
+  await expect(items).toHaveCount(11);
+  // Keine leeren „Alle Details“, jede Antwort hat einen Link
+  await expect(faq.locator('.help-details')).toHaveCount(0);
+  await expect(faq.locator('.help-faq dd a')).toHaveCount(11);
+  const conquest = items.filter({ hasText: 'trotz klarem Sieg' });
+  await expect(conquest).toContainText('Bei Sieg');
+  await page.screenshot({ path: 'e2e-screenshots/08-hilfe-faq.png', fullPage: true });
+  await conquest.getByRole('link', { name: 'Mehr dazu: Angriff & Kampf' }).click();
+  await expect(page).toHaveURL(/#help\/combat$/);
+  await expect(page.locator('#help-combat')).toBeVisible();
+  // Die Suche findet auch Fragen und Antworten
+  await page.getByLabel('Hilfe durchsuchen').fill('keine Spione mehr');
+  await expect(page.locator('#help-faq')).toBeVisible();
+  await expect(page.locator('#help-faq mark').first()).toHaveText('keine Spione mehr');
+});
+
 test('Hilfe: Themen und Suche', async ({ page }) => {
   await startGame(page);
   await openTab(page, 'Hilfe');
@@ -163,6 +186,8 @@ test('Hilfe: Themen und Suche', async ({ page }) => {
   const pager = page.getByRole('navigation', { name: 'Vorheriges und nächstes Thema' });
   await pager.getByRole('link', { name: /Bedienung/ }).click();
   await expect(page).toHaveURL(/#help\/interface$/);
+  await pager.getByRole('link', { name: /Häufige Fragen/ }).click();
+  await expect(page).toHaveURL(/#help\/faq$/);
   await pager.getByRole('link', { name: /Rassen/ }).click();
   await expect(page).toHaveURL(/#help\/races$/);
   await expect(topics).toHaveCount(1);

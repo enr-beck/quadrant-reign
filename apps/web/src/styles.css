@@ -417,6 +417,11 @@ button.info-button { min-width: 40px; min-height: 40px; padding: 0 0.3rem; verti
 .help-facts dl > div { display: contents; }
 .help-facts dt { color: var(--dim); }
 .help-facts dd { margin: 0; font-weight: bold; }
+/* Häufige Fragen (0.90.0): Frage fett, Antwort darunter mit Link zum Thema */
+.help-faq { margin: 0.9rem 0; }
+.help-faq > div + div { margin-top: 0.8rem; padding-top: 0.8rem; border-top: 1px solid var(--line); }
+.help-faq dt { font-weight: bold; }
+.help-faq dd { margin: 0.3rem 0 0; }
 .help-details { margin-top: 0.9rem; border-top: 1px solid var(--line); padding-top: 0.5rem; }
 .help-details > summary { cursor: pointer; color: var(--accent); padding: 0.2rem 0; }
 @media (pointer: coarse) {

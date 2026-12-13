@@ -19,6 +19,54 @@ export const help: Messages['help'] = {
   facts: 'Key values',
   details: 'All details',
   seeAlso: 'See also',
+  /** Frequently asked questions (0.90.0): from player feedback; each answer links to its topic (FAQ_TOPICS in Help.tsx) */
+  faqMore: (title: string) => `More: ${title}`,
+  faqItems: {
+    attacked: {
+      q: 'How do I notice that I was attacked?',
+      a: () => 'An attack or spy mission shows a notice at the bottom, with a sound if you like. When you come back after a while, “While you were away” sums everything up, and in the background the tab title counts new attacks. All combat and spy reports are under “Reports”.',
+    },
+    defend: {
+      q: 'How do I defend myself?',
+      a: () => 'You do not have to trigger anything: all combat ships in your home sector defend automatically with their defense. Ships that are on the way are missing. Spy ships at home help against spies. Resource bunkers protect part of your stock, underground hangars part of your ships.',
+    },
+    conquest: {
+      q: 'Why did I conquer only a few quadrants despite a clear win?',
+      a: (v: HelpValues) => `A win conquers ${v.conquestRate} of the target's quadrants, no more – however clear it is. It gets smaller through the target's attack status (attacked often), size protection (you have more quadrants than the target), the cap of ${v.conquestCap} of your quadrants and the minimum size of ${v.minQuadrants} quadrants. The galaxy shows in the “If won” column roughly how many it will be.`,
+    },
+    noSpies: {
+      q: 'I have no spies left – why was a spy mission still repelled?',
+      a: (v: HelpValues) => `No mission is certain: even against a target without any spy defense the chance of success is at most ${v.spyMax}. The target repels the rest, even without spies.`,
+    },
+    theft: {
+      q: 'Is resource theft worth it?',
+      a: () => 'A theft steals part of the stock that is not protected in bunkers. Many empires, especially the AI, spend their resources quickly. So scout the target first: the report shows how much is stored there. Theft is harder than reconnaissance and costs more spies when it fails.',
+    },
+    raceBonus: {
+      q: 'Why race bonuses if every race has its own ships?',
+      a: () => 'A race’s combat and spy strength is already part of its ship values. The bonuses affect other things such as production, costs, build times, capacity or losses. In the shipyard, tapping a value shows what it is made of.',
+    },
+    fleets: {
+      q: 'Where do I see which fleets are on the way?',
+      a: () => 'Under “Shipyard & Fleet” you find your attack fleets and spy missions with target and arrival, and also in the galaxy under fleet movements.',
+    },
+    dismiss: {
+      q: 'Can I get rid of ships again?',
+      a: (v: HelpValues) => `Yes: “Dismiss” in the shipyard gives up ships in your home sector after a confirmation. The capacity is freed at once and you get ${v.dismissRefund} of the base price back. Ships on the way or under construction cannot be dismissed.`,
+    },
+    market: {
+      q: 'Do I trade only for myself on the market?',
+      a: () => 'No: the market belongs to the whole game. Online you trade with all players and AI empires, in single player with your AI opponents. If you need titanium or credits right away, the system trades too – but at worse prices.',
+    },
+    queues: {
+      q: 'In which order do queued orders start?',
+      a: () => 'Strictly in order, as soon as resources and space suffice; you pay only when they start. Quadrants come first so new facilities have space right away. You change the order in the queue with the arrows.',
+    },
+    lateJoin: {
+      q: 'Why does a new empire have so many quadrants and long protection?',
+      a: (v: HelpValues) => `Whoever joins a running game gets compensation: quadrants up to ${v.lateShare} of the average, capital to build on and longer newbie protection. That way late joiners can still keep up.`,
+    },
+  },
   topics: {
     basics: {
       title: 'Basics',
@@ -352,6 +400,12 @@ export const help: Messages['help'] = {
         `You can have at most ${v.marketMaxOrders} offers at a time, each for at least ${v.marketMinOrder} titanium. An offer expires after ${v.marketLifetime} ticks. The list shows no names, only how many sellers or buyers there are at a price.`,
         `For emergencies, the system trades too: it buys titanium from you at any time at the lowest allowed price and sells it at the highest (${v.marketBand} around the average price), right away and without a fee. This does not count towards the average price. Offers from other empires are almost always better.`,
       ],
+    },
+    faq: {
+      title: 'FAQ',
+      summary: () => ['Answers to questions players often ask. Each answer leads to the matching topic with all details.'],
+      facts: () => [],
+      body: () => [],
     },
     online: {
       title: 'Online games & late joiners',
