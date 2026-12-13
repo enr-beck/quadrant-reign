@@ -92,6 +92,8 @@ export async function openTab(page: Page, lang: Language, id: TabId) {
     await navButton(page, m.app.groups[group]).click();
   }
   await target.click();
+  // Reiter laden als eigene Chunks nach (0.90.0): warten, bis die Ansicht gerendert ist
+  await expect(page.locator(`main .view[data-view="${m.app.tabs[id]}"]`)).toBeAttached();
 }
 
 /**
