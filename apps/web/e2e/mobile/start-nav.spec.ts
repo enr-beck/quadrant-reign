@@ -71,6 +71,31 @@ forEachWidth((width) => {
     await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-68-einstellungen.png`);
   });
 
+  test('Startseite: Einstellungen im Menü, Zusatzgrafiken schon vor dem Spiel einschalten (0.90.0)', async ({ page }) => {
+    await resetStorage(page);
+    await expect(page.locator('fieldset.races label.race')).toHaveCount(10);
+    // automatisch aus auf dem Smartphone
+    await expect(page.getByTestId('race-fleet')).toHaveCount(0);
+    // Sprache, Theme und Grafiken liegen eingeklappt im Menü (Burger), nicht offen im Kopf
+    await expect(page.getByLabel('Theme')).toHaveCount(0);
+    const menu = page.getByRole('button', { name: 'Menü', exact: true });
+    await menu.tap();
+    await expect(menu).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByLabel('Sprache')).toBeVisible();
+    await expect(page.getByLabel('Theme')).toBeVisible();
+    await expectMobileLayout(page, width, 'Startseite mit offenem Menü');
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-90-start-menue.png` });
+    await page.getByLabel('Zusatzgrafiken für Gebäude und Schiffe').selectOption('on');
+    await expect(page.getByTestId('race-fleet')).toHaveCount(10);
+    // Antippen außerhalb schließt das Menü
+    await page.locator('fieldset.races legend').tap();
+    await expect(page.getByLabel('Theme')).toHaveCount(0);
+    await expectMobileLayout(page, width, 'Startbildschirm mit Rassenflotten');
+    await page.locator('fieldset.races label.race').first().screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-90-rassenwahl-flotte.png` });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-90-start-kopf.png` });
+  });
+
   test('Startbildschirm passt auf den Bildschirm', async ({ page }) => {
     await resetStorage(page);
     await expect(page.getByRole('button', { name: 'Spiel starten' })).toBeVisible();

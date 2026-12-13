@@ -7,6 +7,7 @@ import { HostileNotice } from './components/HostileNotice';
 import { RevengeNotice } from './components/RevengeNotice';
 import { SeasonEndNotice } from './components/SeasonEndNotice';
 import { SettingsMenu } from './components/SettingsMenu';
+import { HeaderMenu } from './components/HeaderMenu';
 import { StatusBar } from './components/StatusBar';
 import { UpdateBanner } from './components/UpdateBanner';
 import { useHeightVar } from './components/useHeightVar';
@@ -211,7 +212,7 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
   if (showGameplay) {
     return (
       <Suspense fallback={null}>
-        <Gameplay inGame={game !== null} backHref={backHash} settingsMenu={settingsMenu} />
+        <Gameplay inGame={game !== null} backHref={backHash} settingsMenu={<HeaderMenu>{settingsMenu}</HeaderMenu>} />
       </Suspense>
     );
   }
@@ -219,7 +220,7 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
   if (infoPage) {
     const InfoView = infoPage === 'help' ? Help : News;
     return (
-      <InfoPage title={m.app.tabs[infoPage]} settingsMenu={settingsMenu}>
+      <InfoPage title={m.app.tabs[infoPage]} settingsMenu={<HeaderMenu>{settingsMenu}</HeaderMenu>}>
         <InfoView navigate={navigate} sub={sub} />
       </InfoPage>
     );
@@ -232,7 +233,7 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
         settingsMenu={
           <>
             {feedbackButton}
-            {settingsMenu}
+            <HeaderMenu>{settingsMenu}</HeaderMenu>
           </>
         }
         startOnline={loggedOut || accountDeleted}

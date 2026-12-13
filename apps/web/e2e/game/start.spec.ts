@@ -53,6 +53,12 @@ test('Rassenwahl: zehn Rassen, Nachteile nur bei der Nexium-Ausbeute; Lumen baut
   // 0.90.0: Flotte jeder Rasse als Grafik (Zusatzgrafiken, automatisch an auf großen Bildschirmen)
   await expect(page.getByTestId('race-fleet')).toHaveCount(10);
   await page.locator('fieldset.races').screenshot({ path: 'e2e-screenshots/90-rassenwahl-flotten.png' });
+  // Schalter auch im Einstellungsmenü der Startseite
+  const graphics = page.getByLabel('Zusatzgrafiken für Gebäude und Schiffe');
+  await expect(graphics).toHaveValue('auto');
+  await graphics.selectOption('off');
+  await expect(page.getByTestId('race-fleet')).toHaveCount(0);
+  await graphics.selectOption('auto');
   await expect(races.filter({ hasText: 'Lumen' }).locator('li.special-ship')).toContainText('Angriff und Verteidigung der Flotte');
   await page.locator('fieldset.races').screenshot({ path: 'e2e-screenshots/38-rassenwahl.png' });
 

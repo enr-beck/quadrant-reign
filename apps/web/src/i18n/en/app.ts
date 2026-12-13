@@ -185,6 +185,7 @@ export const settings: Messages['settings'] = {
   illustrationsAuto: 'Automatic',
   illustrationsOn: 'On',
   illustrationsOff: 'Off',
+  illustrationsChoice: (choice: string) => `Graphics: ${choice}`,
   illustrationsHint: 'Shows a picture of each building and ship in the Quadrants and Shipyard views. “Automatic” shows the pictures on large screens and hides them on smartphones. Applies to this browser.',
 };
 

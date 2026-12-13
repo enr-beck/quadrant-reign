@@ -189,6 +189,8 @@ export const settings = {
   illustrationsAuto: 'Automatisch',
   illustrationsOn: 'An',
   illustrationsOff: 'Aus',
+  /** Eintrag der kompakten Auswahl im Einstellungsmenü (Startseite, Spielmenü) */
+  illustrationsChoice: (choice: string) => `Grafiken: ${choice}`,
   illustrationsHint: 'Zeigt in den Ansichten „Quadranten“ und „Werft“ zu jedem Gebäude und Schiff ein Bild. „Automatisch“ zeigt die Bilder auf großen Bildschirmen und blendet sie auf dem Smartphone aus. Gilt für diesen Browser.',
 };
 

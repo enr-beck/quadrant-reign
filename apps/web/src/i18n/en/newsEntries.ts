@@ -10,6 +10,7 @@ export const newsEntries: NewsEntries = {
       added('Alliance ranking: the “Ranking” tab now also lists all alliances by points, with members and quadrants. Points and quadrants are the sum of all members; your alliance is highlighted.'),
       changed('Size protection now counts quadrants instead of points, just like the choice of attack targets. A large fleet or a lot of research no longer lowers your own conquest: with 340 against 260 quadrants you now conquer 15 instead of 9 quadrants. Against an empire twice its size the defender still loses only a quarter.'),
       changed('The combat calculator shows your and your opponent\'s quadrants for size protection.'),
+      changed('On smartphones, language, theme and graphics on the start page and info pages are now in the menu, like in the game. This leaves more room at the top.'),
     ],
   },
   '0.89.0': {

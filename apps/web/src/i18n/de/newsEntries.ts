@@ -12,6 +12,7 @@ export const newsEntries = {
       added('Allianz-Rangliste: Im Reiter „Rangliste“ stehen jetzt auch alle Allianzen nach Punkten, mit Mitgliedern und Quadranten. Punkte und Quadranten sind die Summe aller Mitglieder; deine Allianz ist hervorgehoben.'),
       changed('Der Größenschutz zählt jetzt Quadranten statt Punkte, wie schon die Auswahl der Angriffsziele. Eine große Flotte oder viel Forschung senkt also nicht mehr deine eigene Eroberung: Bei 340 gegen 260 Quadranten eroberst du 15 statt bisher 9 Quadranten. Gegen ein doppelt so großes Imperium verliert der Verteidiger weiterhin nur ein Viertel.'),
       changed('Der Kampfrechner zeigt beim Größenschutz deine und die gegnerischen Quadranten.'),
+      changed('Auf dem Smartphone liegen Sprache, Theme und Grafiken auf der Startseite und den Infoseiten jetzt im Menü, wie im Spiel. So bleibt oben mehr Platz.'),
     ],
   },
   '0.89.0': {
