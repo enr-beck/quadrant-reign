@@ -1,5 +1,5 @@
 /**
- * Anzeige-Einstellungen (Sprache, Theme, Benachrichtigungen) – unabhängig vom Spielstand gespeichert.
+ * Anzeige-Einstellungen (Sprache, Theme, Benachrichtigungen, Zusatzgrafiken) – unabhängig vom Spielstand gespeichert.
  */
 import { parseNotificationSettings, type NotificationSettings } from './game/notifications';
 import type { StorageLike } from './game/persistence';
@@ -12,6 +12,8 @@ export interface Settings {
   language: Language;
   theme: ThemeId;
   notifications: NotificationSettings;
+  /** Zusatzgrafiken für Gebäude (0.90.0): `null` = automatisch nach Bildschirmbreite, sonst fest an/aus. */
+  illustrations: boolean | null;
 }
 
 /** Gespeicherte Einstellungen; fehlende oder ungültige Werte → Browsersprache bzw. Standard-Theme. */
@@ -28,6 +30,7 @@ export function loadSettings(storage: StorageLike | null, preferredLanguages: re
     language: isLanguage(stored.language) ? stored.language : detectLanguage(preferredLanguages),
     theme: isThemeId(stored.theme) ? stored.theme : DEFAULT_THEME,
     notifications: parseNotificationSettings(stored.notifications),
+    illustrations: typeof stored.illustrations === 'boolean' ? stored.illustrations : null,
   };
 }
 

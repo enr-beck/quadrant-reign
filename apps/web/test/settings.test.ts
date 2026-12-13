@@ -18,22 +18,32 @@ function memoryStorage(): StorageLike {
 
 describe('Einstellungen', () => {
   it('ohne gespeicherte Werte: Browsersprache und Standard-Theme', () => {
-    expect(loadSettings(memoryStorage(), ['de-DE'])).toEqual({ language: 'de', theme: 'blue', notifications });
-    expect(loadSettings(null, ['es'])).toEqual({ language: 'en', theme: 'blue', notifications });
+    expect(loadSettings(memoryStorage(), ['de-DE'])).toEqual({ language: 'de', theme: 'blue', notifications, illustrations: null });
+    expect(loadSettings(null, ['es'])).toEqual({ language: 'en', theme: 'blue', notifications, illustrations: null });
   });
 
   it('gespeicherte Werte haben Vorrang vor der Browsersprache', () => {
     const storage = memoryStorage();
-    saveSettings(storage, { language: 'en', theme: 'terminal', notifications });
-    expect(loadSettings(storage, ['de'])).toEqual({ language: 'en', theme: 'terminal', notifications });
+    saveSettings(storage, { language: 'en', theme: 'terminal', notifications, illustrations: null });
+    expect(loadSettings(storage, ['de'])).toEqual({ language: 'en', theme: 'terminal', notifications, illustrations: null });
+  });
+
+  it('Zusatzgrafiken: fest an/aus wird gespeichert, sonst automatisch (null)', () => {
+    const storage = memoryStorage();
+    saveSettings(storage, { language: 'de', theme: 'blue', notifications, illustrations: false });
+    expect(loadSettings(storage, ['de']).illustrations).toBe(false);
+    saveSettings(storage, { language: 'de', theme: 'blue', notifications, illustrations: true });
+    expect(loadSettings(storage, ['de']).illustrations).toBe(true);
+    storage.setItem(SETTINGS_KEY, JSON.stringify({ illustrations: 'ja' }));
+    expect(loadSettings(storage, ['de']).illustrations).toBeNull();
   });
 
   it('ungültige oder defekte Werte fallen auf Standardwerte zurück', () => {
     const storage = memoryStorage();
     storage.setItem(SETTINGS_KEY, JSON.stringify({ language: 'fr', theme: 'pink' }));
-    expect(loadSettings(storage, ['de'])).toEqual({ language: 'de', theme: 'blue', notifications });
+    expect(loadSettings(storage, ['de'])).toEqual({ language: 'de', theme: 'blue', notifications, illustrations: null });
     storage.setItem(SETTINGS_KEY, '{kaputt');
-    expect(loadSettings(storage, ['en'])).toEqual({ language: 'en', theme: 'blue', notifications });
+    expect(loadSettings(storage, ['en'])).toEqual({ language: 'en', theme: 'blue', notifications, illustrations: null });
   });
 });
 

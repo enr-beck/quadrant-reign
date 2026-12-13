@@ -1,6 +1,6 @@
 import { expect, test } from '../test';
 import { hangarSession, loadSession, pioneerSession } from '../fixtures';
-import { nextTick, openTab } from '../nav';
+import { nextTick, openMenu, openTab } from '../nav';
 import { startGame, stat, ticks, panel, researchRow, pickMax, expectNoMax } from './helpers';
 
 // Einzelspiel: Einrichtungen, Quadranten und Warteschlangen
@@ -348,4 +348,27 @@ test('Gebäude-Icons in Kommandozentrale und Quadranten (0.63.4)', async ({ page
   await expect(tip).toContainText(/von 50 Quadranten/);
   await expect(tip).toContainText(/Volle Wirkung ab 15\s% = 8 Gebäude(Es fehlen noch \d+|Volle Wirkung erreicht)$/);
   await tip.screenshot({ path: 'e2e-screenshots/77-gebaeudeanteil.png' });
+});
+
+test('Zusatzgrafiken für Gebäude: automatisch an, in den Einstellungen abschaltbar (0.90.0)', async ({ page }) => {
+  await startGame(page);
+  await openTab(page, 'Quadranten');
+  const arts = page.getByTestId('building-art');
+  await expect(arts).toHaveCount(10);
+  const table = page.locator('.panel', { has: page.getByRole('row', { name: /Weltraumhafen/ }) });
+  await table.screenshot({ path: 'e2e-screenshots/90-gebaeude-grafiken.png' });
+
+  await openMenu(page);
+  await openTab(page, 'Einstellungen');
+  const setting = page.getByTestId('illustrations-setting');
+  await expect(setting.getByRole('button', { name: 'Automatisch' })).toHaveAttribute('aria-pressed', 'true');
+  await setting.getByRole('button', { name: 'Aus' }).click();
+  await expect(setting.getByRole('button', { name: 'Aus' })).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('.panel', { has: setting }).screenshot({ path: 'e2e-screenshots/90-einstellung-darstellung.png' });
+
+  // bleibt nach dem Neuladen gespeichert
+  await page.reload();
+  await openTab(page, 'Quadranten');
+  await expect(page.getByRole('row', { name: /Weltraumhafen/ })).toBeVisible();
+  await expect(arts).toHaveCount(0);
 });

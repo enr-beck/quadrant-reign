@@ -6,9 +6,10 @@ Larger changes and everything that affects the server (server code, protocol, sa
 
 ## [0.90.0] - 2026-12-13
 
-Phases 116 and 117: size protection counts quadrants instead of points (player feedback #27) and an alliance ranking (client); protocol version and save format unchanged.
+Phases 116 and 117: size protection counts quadrants instead of points (player feedback #27) and an alliance ranking (client); protocol version and save format unchanged. Also optional extra graphics for buildings (client).
 
 ### Added
+- Extra graphics for buildings: in the “Quadrants” view each of the 10 buildings shows a small illustration next to its name (own SVG scenes in `components/BuildingArt.tsx`, colors only from theme variables). New “Display” panel in the settings with Automatic / On / Off, stored in this browser (`illustrations` in the settings, `null` = automatic). Automatic shows the pictures on screens wider than 720 px and hides them on smartphones; the small building icons always stay.
 - Alliance ranking (phase 117): the “Ranking” tab gets an “Alliances” section listing all alliances by points, with members, quadrants and the gap to the next better alliance; your own alliance is highlighted and its rank shown in the header. Points and quadrants are the sums over all members (points as rounded in the empire ranking); equal points share a rank. New pure function `getAllianceRanking(alliances, empires)` in `game-core/src/ranking.ts` working on the public player view, so no server or protocol change. The section is hidden in single-player games without alliances and shows a hint online while none exists.
 
 ### Changed

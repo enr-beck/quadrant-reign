@@ -36,6 +36,34 @@ export function useSettings(): [Settings, (s: Settings) => void] {
   return [settings, setSettings];
 }
 
+/** Ab dieser Breite zeigt „Automatisch“ die Zusatzgrafiken; passt zur Kartenansicht der Tabellen (styles.css, max-width: 720px). */
+const WIDE_SCREEN_QUERY = '(min-width: 721px)';
+
+function isWideScreen(): boolean {
+  return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(WIDE_SCREEN_QUERY).matches;
+}
+
+/** Ob die „Automatisch“-Einstellung gerade Zusatzgrafiken zeigt (folgt Größenänderungen und dem Drehen des Geräts). */
+export function useWideScreen(): boolean {
+  const [wide, setWide] = useState(isWideScreen);
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const query = window.matchMedia(WIDE_SCREEN_QUERY);
+    const update = () => setWide(query.matches);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+  return wide;
+}
+
+/** Zusatzgrafiken anzeigen? Fest eingestellt oder automatisch nach Bildschirmbreite (auch ohne SettingsContext, z. B. in Render-Tests). */
+export function useIllustrations(): boolean {
+  const ctx = useContext(SettingsContext);
+  const wide = useWideScreen();
+  return ctx?.settings.illustrations ?? wide;
+}
+
 /** Einstellungen und Setter für Ansichten tief im Baum (z. B. Benachrichtigungen in der Ansicht „Einstellungen“). */
 export const SettingsContext = createContext<{ settings: Settings; setSettings: (s: Settings) => void } | null>(null);
 

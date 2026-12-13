@@ -84,6 +84,7 @@ Nur offene Ideen, grob nach Thema gruppiert. Erst bei Beginn bekommen sie eine P
 - [ ] **Oberfläche grafisch aufpeppen** (User, 2026-12-11; ergänzt „Icons und Grafiken statt Textwüste“):
   - ~~Startseite: einfache Weltraum-/Raumschiff-Grafiken~~ → **erledigt in 0.74.4** (`StartHero.tsx`: Sternfeld, Planet mit Ring, Mond, zwei Schiffe; Farben aus dem Theme).
   - Spieloberfläche: Hintergrund je Theme (Verläufe, Muster wie Sterne oder Raster), dezent genug, dass Tabellen und Text lesbar bleiben.
+  - **Gebäude → erledigt in 0.90.0** (`BuildingArt.tsx`, 10 Szenen in der Gebäudetabelle unter „Quadranten“; Einstellungen → Darstellung: Automatisch/An/Aus, automatisch an ab 721 px). Offen: Schiffe je Rolle, Bilder evtl. auch an weiteren Stellen (Kommandozentrale, Berichte).
   - **Zusatzgrafiken für Gebäude (evtl. Schiffe) mit Einstellung zum Abschalten** (User, 2026-12-13): Illustrationen je Gebäude, z. B. in der Detail-/Info-Ansicht; Schiffe zunächst je Rolle (siehe 6 Schiffsrollen-Icons oben) statt 56 Einzelbilder. Eigene SVGs mit Farben aus den Theme-Variablen.
     - Schalter in den Einstellungen (`Settings.tsx`, `Toggle`), gespeichert in `localStorage` wie Theme/Sprache → reiner Client-Patch. Erst zusammen mit den ersten Grafiken einbauen, nicht vorher.
     - Nur die *zusätzlichen* Illustrationen sind abschaltbar; die kleinen Icons (Ressourcen, Kennzahlen, Gebäude-Icons aus 0.63.4) ersetzen auf dem Smartphone Text und bleiben immer sichtbar.

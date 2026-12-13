@@ -30,11 +30,13 @@ import { InProgress } from '../components/InProgress';
 import { QueuePanel } from '../components/QueuePanel';
 import { TickEta } from '../components/TickEta';
 import { IconText } from '../components/Icon';
+import { BuildingArt } from '../components/BuildingArt';
 import { BuildingShare } from '../components/BuildingShare';
 import { ActionButton, CountInput, Cost, Panel } from '../components/ui';
 import type { GameApi } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
 import type { I18n } from '../i18n/i18n';
+import { useIllustrations } from '../useSettings';
 
 /** Wirkungsbeschreibung je Einrichtung (Werte aus game-core, nur Darstellung). */
 function effectText({ m, fmt, fmtSignedPct }: I18n, id: BuildingId, e: Empire): string {
@@ -94,6 +96,7 @@ export function Quadrants({ game }: { game: GameApi }) {
     Object.fromEntries(BUILDING_IDS.map((b) => [b, 1])) as Record<BuildingId, number>,
   );
   const [annexCount, setAnnexCount] = useState(1);
+  const illustrations = useIllustrations();
 
   const queued = (b: BuildingId) => e.buildQueue.filter((o) => o.building === b).reduce((s, o) => s + o.count, 0);
 
@@ -173,7 +176,16 @@ export function Quadrants({ game }: { game: GameApi }) {
               const setN = (v: number) => setCounts((c) => ({ ...c, [b]: v }));
               return (
                 <tr key={b}>
-                  <td><IconText name={b}>{m.buildings[b]}</IconText></td>
+                  <td>
+                    {illustrations ? (
+                      <div className="building-cell">
+                        <BuildingArt building={b} />
+                        <IconText name={b}>{m.buildings[b]}</IconText>
+                      </div>
+                    ) : (
+                      <IconText name={b}>{m.buildings[b]}</IconText>
+                    )}
+                  </td>
                   <td className="dim" data-label={t.effect}>{effectText(i18n, b, e)}</td>
                   <td className="num" data-label={t.stock}>{fmt(e.buildings[b])}</td>
                   <td className="num" data-label={t.queued}>{queued(b) > 0 ? fmt(queued(b)) : '–'}</td>

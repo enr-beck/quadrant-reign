@@ -112,8 +112,43 @@ export function SettingsView(_props: { game: GameApi; navigate: Navigate; sub?: 
         <p className="dim small">{t.browserHint}</p>
         <SystemPermission />
       </Panel>
+      <DisplayPanel />
       <InstallPanel />
     </div>
+  );
+}
+
+/** Darstellung (0.90.0): Zusatzgrafiken für Gebäude automatisch, an oder aus. */
+function DisplayPanel() {
+  const { m } = useI18n();
+  const t = m.settings;
+  const { settings, setSettings } = useSettingsContext();
+  const choices: { value: boolean | null; label: string }[] = [
+    { value: null, label: t.illustrationsAuto },
+    { value: true, label: t.illustrationsOn },
+    { value: false, label: t.illustrationsOff },
+  ];
+  return (
+    <Panel title={t.displayTitle}>
+      <div className="inline" role="group" aria-label={t.illustrations} data-testid="illustrations-setting">
+        <span>{t.illustrations}</span>
+        {choices.map((c) => {
+          const active = settings.illustrations === c.value;
+          return (
+            <button
+              key={c.label}
+              type="button"
+              className={active ? 'toggle active' : 'toggle'}
+              aria-pressed={active}
+              onClick={() => setSettings({ ...settings, illustrations: c.value })}
+            >
+              {c.label}
+            </button>
+          );
+        })}
+      </div>
+      <p className="dim small">{t.illustrationsHint}</p>
+    </Panel>
   );
 }
 

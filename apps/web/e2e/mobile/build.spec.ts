@@ -1,6 +1,6 @@
 import { expect, test } from '../test';
 import { broodSession, fleetAndSpiesSession, fleetSession, hangarSession, loadSession, missionSession, overCapacitySession, marketSession, refinerySession, researchSlotsSession, researchTreeSession, siegeSession, specialShipSession } from '../fixtures';
-import { openTab } from '../nav';
+import { openMenu, openTab } from '../nav';
 import { startGame, screenshot, expectMobileLayout, forEachWidth } from './helpers';
 
 // Smartphone: Bauen, Warteschlangen, Werft, Forschung, Aufträge und Markt
@@ -10,6 +10,25 @@ import { startGame, screenshot, expectMobileLayout, forEachWidth } from './helpe
 test.describe.configure({ mode: 'parallel' });
 
 forEachWidth((width) => {
+  test('Zusatzgrafiken für Gebäude: automatisch aus, eingeschaltet passen sie auf den Bildschirm (0.90.0)', async ({ page }) => {
+    await startGame(page);
+    await openTab(page, 'Quadranten', 'tap');
+    await expect(page.getByRole('row', { name: /Weltraumhafen/ })).toBeVisible();
+    await expect(page.getByTestId('building-art')).toHaveCount(0);
+
+    await openMenu(page, 'tap');
+    await openTab(page, 'Einstellungen', 'tap');
+    const setting = page.getByTestId('illustrations-setting');
+    await setting.getByRole('button', { name: 'An' }).tap();
+    await expectMobileLayout(page, width, 'Einstellungen mit Darstellung');
+    await page.locator('.panel', { has: setting }).screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-90-darstellung.png` });
+
+    await openTab(page, 'Quadranten', 'tap');
+    await expect(page.getByTestId('building-art')).toHaveCount(10);
+    await expectMobileLayout(page, width, 'Quadranten mit Gebäudegrafiken');
+    await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-90-gebaeude-grafiken.png`);
+  });
+
   test('„In Arbeit“ nach Art gruppiert passt auf den Bildschirm (Feedback #25)', async ({ page }) => {
     await startGame(page);
     await openTab(page, 'Quadranten', 'tap');

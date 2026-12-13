@@ -180,6 +180,12 @@ export const settings: Messages['settings'] = {
     amber: 'Amber',
     contrast: 'High Contrast',
   },
+  displayTitle: 'Display',
+  illustrations: 'Extra graphics for buildings',
+  illustrationsAuto: 'Automatic',
+  illustrationsOn: 'On',
+  illustrationsOff: 'Off',
+  illustrationsHint: 'Shows a picture of each building in the Quadrants view. “Automatic” shows the pictures on large screens and hides them on smartphones. Applies to this browser.',
 };
 
 export const notify: Messages['notify'] = {

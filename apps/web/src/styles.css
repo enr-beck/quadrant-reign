@@ -274,6 +274,24 @@ button.info-button { min-width: 40px; min-height: 40px; padding: 0 0.3rem; verti
 .start-hero-ring { fill: none; stroke: var(--accent); stroke-width: 2; opacity: 0.6; }
 .start-hero-ship { fill: var(--text); }
 .start-hero-trail { stroke: var(--accent-strong); stroke-width: 2; stroke-linecap: round; opacity: 0.55; }
+
+/* Zusatzgrafiken für Gebäude (BuildingArt.tsx), abschaltbar in den Einstellungen */
+.building-cell { display: flex; flex-direction: column; align-items: flex-start; gap: 0.3rem; }
+.building-art {
+  display: block; width: 96px; height: 64px; flex: none;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 4px;
+  stroke-linejoin: round; stroke-linecap: round;
+}
+.ba-star { fill: var(--dim); opacity: 0.7; }
+.ba-ground { fill: none; stroke: var(--dim); stroke-width: 1; opacity: 0.6; }
+.ba-body { fill: var(--bg-row); stroke: var(--accent); stroke-width: 1.4; }
+.ba-ring { fill: none; stroke: var(--accent); stroke-width: 3; }
+.ba-detail { fill: none; stroke: var(--accent); stroke-width: 1; opacity: 0.75; }
+.ba-hole { fill: var(--bg); stroke: var(--accent); stroke-width: 1.2; }
+.ba-light { fill: var(--warn); }
+.ba-glow { fill: var(--accent-strong); opacity: 0.8; }
+.ba-flame { fill: var(--warn); stroke: var(--bad); stroke-width: 0.8; }
+.ba-signal { fill: none; stroke: var(--accent-strong); stroke-width: 1.4; opacity: 0.8; }
 .notice { color: var(--warn); }
 .field { display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 1rem; min-width: 0; max-width: 100%; }
 /* size= gibt die Wunschbreite in Zeichen; mit breiten Schriften (Linux, Android) nie breiter als der Platz */
@@ -519,6 +537,8 @@ table.hostile-log td { vertical-align: top; }
   table.data td:empty { display: none; }
   table.data td:first-child { color: var(--accent-strong); font-weight: 600; border-bottom: 1px solid var(--line); padding-bottom: 0.35rem; margin-bottom: 0.2rem; }
   table.data td.actions { text-align: right; padding-top: 0.4rem; }
+  .building-cell { flex-direction: row; align-items: center; gap: 0.6rem; }
+  .building-art { width: 72px; height: 48px; }
   table.data td.actions > * { margin-top: 0.25rem; }
   /* Rangliste: Platz und Name gemeinsam als Kartenkopf */
   table.data td.rank { display: inline-block; border-bottom: none; margin: 0; padding-right: 0.5rem; }
