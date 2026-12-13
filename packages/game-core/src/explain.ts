@@ -2,18 +2,23 @@
  * Erklärte Werte (Phase 57): Woraus sich die effektiven Werte eines Schiffs und die Dauern eines Imperiums
  * zusammensetzen. Nur Ableitungen aus den Regelfunktionen – der Client zeigt sie an, rechnet aber nichts selbst.
  */
-import { MIN_SHIP_BUILD_TICKS, RACES, RESEARCH, RESEARCH_TIERS, SHIP_TYPE_IDS, SHIPS, SPY_TRAVEL_TICKS } from './constants';
+import { MINE_TITANIUM_PER_TICK, MIN_SHIP_BUILD_TICKS, RACES, REFINERY_NEXIUM_PER_TICK, RESEARCH, RESEARCH_TIERS, SHIP_TYPE_IDS, SHIPS, SPACEPORT_CREDITS_PER_TICK, SPY_TRAVEL_TICKS } from './constants';
 import { getAttackBonusParts, getDefenseBonusParts, type PowerBonusParts } from './combat';
 import { getSpyAttackBonusParts, getSpyDefenseBonusParts } from './espionage';
 import {
   getAnnexTicks,
   getBuildingTicks,
   getConstructionHallDiscount,
+  getCreditsPerTick,
   getFleetTravelTicks,
+  getResourceDeltaPerTick,
+  getResourcesAfterProduction,
+  getTitaniumPerTick,
   getShipBuildTicks,
   getShipCost,
 } from './modifiers';
 import { getResearchDuration } from './research';
+import { getShipProduction } from './specialShips';
 import type { Empire, ResearchId, ResearchTier, Resources, ShipTypeId } from './types';
 
 /** Ein Kampf- oder Spionagewert je Schiff: Grundwert, Boni als Anteile (multiplikativ) und Ergebnis. */
@@ -125,5 +130,77 @@ export function getDurationOverview(empire: Empire): DurationOverview {
     research: Object.fromEntries(tiers.map((tier) => [tier, getResearchDuration(empire, researchOfTier(tier))])) as Record<ResearchTier, number>,
     fleetTravel: getFleetTravelTicks(empire),
     spyTravel: SPY_TRAVEL_TICKS,
+  };
+}
+
+/** Produktion einer Ressource je Tick, aufgeschlüsselt für die Statusleiste (0.90.0). */
+export interface ProductionBreakdown {
+  /** Erzeugende Einrichtung: Weltraumhafen, Titanium-Mine bzw. Raffinerie (Nexium) */
+  building: 'spaceport' | 'titaniumMine' | 'refinery';
+  count: number;
+  perBuilding: number;
+  /** Anzahl × Ertrag je Einrichtung, vor den Boni */
+  base: number;
+  /** Rassenbonus als Anteil (0,1 = +10 %; negativ = Nachteil) */
+  race: number;
+  /** Forschung, die den Ertrag steigert, mit Stufe und Anteil */
+  research: { id: ResearchId; level: number; bonus: number };
+  /** Ertrag der Einrichtungen mit Boni (abgerundet; Nexium: tatsächliche Umwandlung, auch anteilig oder pausiert) */
+  produced: number;
+  /** Förderung durch Schiffe (Tiefenbohrschiffe), ohne Boni */
+  ships: number;
+  /** Verbrauch der Raffinerien (negativ, nur Credits und Titanium) */
+  refinery: number;
+  /** Änderung des Vorrats im nächsten Tick, wie in der Statusleiste */
+  total: number;
+}
+
+/**
+ * Woraus sich die Änderung von Credits, Titanium und Nexium im nächsten Tick zusammensetzt: Einrichtungen mit Rassen- und
+ * Forschungsbonus, Förderschiffe und die Raffinerien. `total` entspricht `getResourceDeltaPerTick`.
+ */
+export function getProductionBreakdown(empire: Empire): Record<keyof Resources, ProductionBreakdown> {
+  const { refined } = getResourcesAfterProduction(empire);
+  const delta = getResourceDeltaPerTick(empire);
+  const drilled = getShipProduction(empire);
+  const race = RACES[empire.race].modifiers;
+  const research = (id: ResearchId) => ({ id, level: empire.research[id], bonus: RESEARCH[id].effectPerLevel * empire.research[id] });
+  return {
+    credits: {
+      building: 'spaceport',
+      count: empire.buildings.spaceport,
+      perBuilding: SPACEPORT_CREDITS_PER_TICK,
+      base: empire.buildings.spaceport * SPACEPORT_CREDITS_PER_TICK,
+      race: race.creditsProduction,
+      research: research('economicDevelopment'),
+      produced: getCreditsPerTick(empire),
+      ships: 0,
+      refinery: 0 - refined.credits,
+      total: delta.credits,
+    },
+    titanium: {
+      building: 'titaniumMine',
+      count: empire.buildings.titaniumMine,
+      perBuilding: MINE_TITANIUM_PER_TICK,
+      base: empire.buildings.titaniumMine * MINE_TITANIUM_PER_TICK,
+      race: race.titaniumProduction,
+      research: research('deepDrilling'),
+      produced: getTitaniumPerTick(empire),
+      ships: drilled.titanium,
+      refinery: 0 - refined.titanium,
+      total: delta.titanium,
+    },
+    nexium: {
+      building: 'refinery',
+      count: empire.buildings.refinery,
+      perBuilding: REFINERY_NEXIUM_PER_TICK,
+      base: empire.buildings.refinery * REFINERY_NEXIUM_PER_TICK,
+      race: race.nexiumProduction,
+      research: research('nexiumSynthesis'),
+      produced: refined.nexium,
+      ships: drilled.nexium,
+      refinery: 0,
+      total: delta.nexium,
+    },
   };
 }

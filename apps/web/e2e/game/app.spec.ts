@@ -9,18 +9,31 @@ import { startGame, stat } from './helpers';
 // Sonst liefe die ganze Datei in einem Worker und bestimmte die Dauer des Chromium-Jobs in CI.
 test.describe.configure({ mode: 'parallel' });
 
-test('Große Zahlen: abgekürzt mit genauer Zahl als Tooltip, Antippen schaltet um', async ({ page }) => {
+test('Große Zahlen: abgekürzt, die genaue Zahl steht im Tooltip der Statusleiste', async ({ page }) => {
   // 1.000.000 Credits (researchTreeSession)
   await loadSession(page, researchTreeSession().session);
-  const credits = page.locator('.statusbar .stat').filter({ hasText: 'Credits' }).locator('.value .num-short');
-  await expect(credits).toHaveText('1 M');
-  await expect(credits).toHaveAttribute('title', 'Genau: 1.000.000');
+  const credits = page.locator('.statusbar .stat').filter({ hasText: 'Credits' });
+  await expect(credits.locator('.value')).toHaveText('1 M');
+  await credits.getByRole('button').click();
+  await expect(page.getByRole('tooltip')).toContainText('Genau: 1.000.000');
+  // Kleine Zahlen bleiben genau, ohne Zeile „Genau“
+  await page.locator('.statusbar .stat').filter({ hasText: 'Titanium' }).getByRole('button').click();
+  await expect(page.getByRole('tooltip')).not.toContainText('Genau');
+});
+
+test('Statusleiste: Antippen zeigt, woher die Änderung je Tick kommt (0.90.0)', async ({ page }) => {
+  await startGame(page);
+  const credits = page.getByRole('button', { name: /^Credits: \+[\d.]+ je Tick – Herkunft anzeigen$/ });
+  const delta = (await page.locator('.statusbar .stat').filter({ hasText: 'Credits' }).locator('.delta').textContent())!;
   await credits.click();
-  await expect(credits).toHaveText('1.000.000');
-  await credits.press('Enter');
-  await expect(credits).toHaveText('1 M');
-  // Kleine Zahlen bleiben genau und ohne Umschalter
-  await expect(page.locator('.statusbar .stat').filter({ hasText: 'Titanium' }).locator('.value .num-short')).toHaveCount(0);
+  const tip = page.getByRole('tooltip');
+  await expect(tip).toContainText(/\d+ × Weltraumhafen à [\d.]+: [\d.]+/);
+  await expect(tip).toContainText(`Änderung je Tick: ${delta}`);
+  await page.screenshot({ path: 'e2e-screenshots/statusleiste-produktion.png' });
+  await page.keyboard.press('Escape');
+  await expect(tip).toHaveCount(0);
+  await page.getByRole('button', { name: /^Titanium: / }).hover();
+  await expect(page.getByRole('tooltip')).toContainText('Titanium-Mine');
 });
 
 test('Benachrichtigungen: Hinweis zum Kampf, Bericht öffnen, Einstellungen', async ({ page }) => {
@@ -172,6 +185,9 @@ test('Hilfe: Themen und Suche', async ({ page }) => {
   await page.locator('#help-combat .help-details > summary').click();
   await expect(page.locator('#help-combat .help-details')).not.toHaveAttribute('open', '');
   // Bedienung ist ein eigenes Thema (0.90.0)
+  // Siehe auch: verwandte Themen (0.90.0)
+  await page.locator('#help-combat .help-see-also').getByRole('link', { name: 'Schutzregeln' }).click();
+  await expect(page).toHaveURL(/#help\/protection$/);
   await contents.getByRole('link', { name: 'Bedienung & Einstellungen' }).click();
   await expect(page.locator('#help-interface')).toContainText('Während du weg warst');
 

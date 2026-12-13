@@ -271,6 +271,18 @@ export const status = {
   free: (n: N) => `${n} frei`,
   protectedUntil: (n: N) => `bis Tick ${n}`,
   unprotected: 'keiner',
+  // Herkunft der Änderung je Tick (0.90.0)
+  production: {
+    label: (resource: string, value: string) => `${resource}: ${value} je Tick – Herkunft anzeigen`,
+    buildings: (count: N, name: string, per: N, base: N) => `${count} × ${name} à ${per}: ${base}`,
+    race: (pct: string) => `Rasse: ${pct}`,
+    research: (name: string, level: N, pct: string) => `${name} Stufe ${level}: ${pct}`,
+    produced: (n: N) => `Ertrag: ${n}`,
+    ships: (n: N) => `Förderschiffe: +${n}`,
+    refinery: (n: N) => `Raffinerien: −${n}`,
+    paused: 'Raffinerien pausiert',
+    total: (n: string) => `Änderung je Tick: ${n}`,
+  },
   nextTickButton: 'Nächster Tick ▸',
   auto: 'Auto',
   autoOff: 'aus',

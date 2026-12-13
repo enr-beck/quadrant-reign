@@ -1,4 +1,4 @@
-import { getAllianceRanking, getRanking, isNewbieProtected } from '@quadrant-reign/game-core';
+import { getAllianceRanking, getEmpireScoreParts, getRanking, isNewbieProtected, type Empire } from '@quadrant-reign/game-core';
 import { AdminTag } from '../components/AdminTag';
 import { AllianceTag } from '../components/AllianceTag';
 import { Emblem } from '../components/Emblem';
@@ -6,7 +6,7 @@ import { EmpireTreemap } from '../components/EmpireTreemap';
 import { OnlineHallOfFame } from '../components/HallOfFame';
 import { QuadrantCell } from '../components/QuadrantCell';
 import { SiegeBadge, siegeNameClass } from '../components/SiegeBadge';
-import { Num, Panel } from '../components/ui';
+import { Num, Panel, ValueTip } from '../components/ui';
 import type { GameApi } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
 
@@ -57,7 +57,7 @@ export function Ranking({ game }: { game: GameApi }) {
                   </td>
                   <td data-label={t.race}><span className={`race-name race-${e.race}`}>{m.races[e.race].name}</span></td>
                   <QuadrantCell quadrants={e.quadrants} />
-                  <td className="num" data-label={t.score}><Num value={points} /></td>
+                  <td className="num" data-label={t.score}>{isOwn ? <OwnScore empire={view.self} points={points} /> : <Num value={points} />}</td>
                   <td className="num dim" data-label={t.behind}>{behind > 0 ? <>−<Num value={behind} /></> : '–'}</td>
                   <td className="dim" data-label={t.status}>{isNewbieProtected(view, e) ? t.protectedUntil(fmt(e.protectedUntilTick)) : ''}</td>
                 </tr>
@@ -132,5 +132,33 @@ function AllianceRanking({ game }: { game: GameApi }) {
         </>
       )}
     </Panel>
+  );
+}
+
+/** Eigene Punkte mit Aufteilung nach Quadranten, Einrichtungen, Schiffen und Forschung (0.90.0); fremde nur als Summe. */
+function OwnScore({ empire, points }: { empire: Empire; points: number }) {
+  const { m, fmt, fmtShort } = useI18n();
+  const t = m.ranking.scoreTip;
+  const full = fmt(points);
+  const short = fmtShort(points);
+  const parts = getEmpireScoreParts(empire);
+  const n = (value: number) => fmt(Math.round(value));
+  return (
+    <ValueTip
+      marked
+      label={t.label(fmt(points))}
+      tip={
+        <>
+          {short !== full && <span className="line">{m.common.exactNumber(full)}</span>}
+          <span className="line">{t.quadrants(n(parts.quadrants))}</span>
+          <span className="line">{t.buildings(n(parts.buildings))}</span>
+          <span className="line">{t.ships(n(parts.ships))}</span>
+          <span className="line">{t.research(n(parts.research))}</span>
+          <span className="line dim">{t.formula}</span>
+        </>
+      }
+    >
+      {short}
+    </ValueTip>
   );
 }

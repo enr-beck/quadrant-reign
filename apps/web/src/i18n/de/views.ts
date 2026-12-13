@@ -290,6 +290,15 @@ export const ranking = {
   you: 'Du',
   ai: 'KI',
   protectedUntil: (n: N) => `Anfängerschutz bis Tick ${n}`,
+  // Aufteilung der eigenen Punkte (0.90.0)
+  scoreTip: {
+    label: (n: N) => `Deine Punkte: ${n} – Aufteilung anzeigen`,
+    quadrants: (n: N) => `Quadranten: ${n}`,
+    buildings: (n: N) => `Einrichtungen: ${n}`,
+    ships: (n: N) => `Schiffe: ${n}`,
+    research: (n: N) => `Forschung: ${n}`,
+    formula: 'Formel unter Hilfe → Formeln & Zeiten',
+  },
   // Phase 117: Allianz-Rangliste
   alliances: {
     title: 'Allianzen',

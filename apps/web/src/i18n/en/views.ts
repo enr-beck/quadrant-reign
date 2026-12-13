@@ -290,6 +290,14 @@ export const ranking: Messages['ranking'] = {
   you: 'You',
   ai: 'AI',
   protectedUntil: (n: N) => `Newbie protection until tick ${n}`,
+  scoreTip: {
+    label: (n: N) => `Your score: ${n} – show breakdown`,
+    quadrants: (n: N) => `Quadrants: ${n}`,
+    buildings: (n: N) => `Facilities: ${n}`,
+    ships: (n: N) => `Ships: ${n}`,
+    research: (n: N) => `Research: ${n}`,
+    formula: 'Formula under Help → Formulas & durations',
+  },
   // Phase 117: alliance ranking
   alliances: {
     title: 'Alliances',

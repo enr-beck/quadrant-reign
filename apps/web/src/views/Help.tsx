@@ -121,6 +121,27 @@ const TOPIC_GROUPS: readonly { id: GroupId; topics: readonly TopicId[] }[] = [
 
 const TOPIC_IDS: readonly TopicId[] = TOPIC_GROUPS.flatMap((g) => g.topics);
 
+/** Verwandte Themen je Thema („Siehe auch“, 0.90.0). */
+const RELATED: Record<TopicId, readonly TopicId[]> = {
+  basics: ['interface', 'races', 'quests'],
+  interface: ['basics', 'online'],
+  races: ['ships', 'specialShips'],
+  quests: ['basics', 'queues'],
+  quadrants: ['buildings', 'queues', 'combat'],
+  buildings: ['quadrants', 'nexium', 'ships'],
+  research: ['nexium', 'specialShips', 'formulas'],
+  queues: ['buildings', 'research'],
+  nexium: ['buildings', 'research', 'market'],
+  ships: ['specialShips', 'combat', 'races'],
+  specialShips: ['nexium', 'ships', 'races'],
+  combat: ['protection', 'espionage', 'formulas'],
+  espionage: ['combat', 'buildings', 'formulas'],
+  protection: ['combat', 'online'],
+  market: ['nexium', 'quadrants'],
+  formulas: ['combat', 'espionage', 'research'],
+  online: ['protection', 'interface'],
+};
+
 function isTopic(id: string | undefined): id is TopicId {
   return TOPIC_IDS.includes(id as TopicId);
 }
@@ -472,6 +493,17 @@ export function Help({ game, sub }: { game?: GameApi; navigate: Navigate; sub?: 
                     <p key={i}>{highlight(paragraph, q)}</p>
                   ))}
                 </details>
+                {!q && (
+                  <p className="help-see-also">
+                    {t.seeAlso}:{' '}
+                    {RELATED[topic.id].map((id, i) => (
+                      <span key={id}>
+                        {i > 0 && ' · '}
+                        <a {...link(id)}>{t.topics[id].title}</a>
+                      </span>
+                    ))}
+                  </p>
+                )}
                 {!q && (
                   <nav className="help-pager" aria-label={t.topicNav}>
                     {prev ? <a {...link(prev.id)}>{t.previous(prev.title)}</a> : <span />}

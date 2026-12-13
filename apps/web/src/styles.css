@@ -133,6 +133,9 @@ th .icon-glyph { font-size: 1rem; vertical-align: middle; }
 .stat .value { grid-column: 2; font-size: 1.05rem; color: var(--accent-strong); }
 .stat .delta { grid-column: 2; font-size: 0.75rem; color: var(--good); }
 .stat .value.bad, .stat .delta.bad { color: var(--bad); }
+/* Vorrat und Änderung als ein Knopf mit der Herkunft der Änderung (0.90.0) */
+.stat > .value-tip { grid-column: 2; display: block; min-width: 0; }
+.stat .value-tip-button { display: grid; justify-items: start; }
 .controls { margin-left: auto; display: flex; gap: 0.5rem; align-items: center; }
 .autotick { display: flex; gap: 0.35rem; align-items: center; color: var(--dim); }
 
@@ -399,6 +402,8 @@ button.info-button { min-width: 40px; min-height: 40px; padding: 0 0.3rem; verti
 .help-contents a { color: var(--accent); display: block; padding: 0.15rem 0.4rem; border-radius: 3px; text-decoration: none; }
 .help-contents a:hover { text-decoration: underline; }
 .help-contents a[aria-current='page'] { color: var(--accent-strong); background: var(--highlight-row); font-weight: bold; }
+.help-see-also { margin: 0.9rem 0 0; color: var(--dim); }
+.help-see-also a { color: var(--accent); }
 .help-pager { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem 1rem; margin-top: 1rem; padding-top: 0.6rem; border-top: 1px solid var(--line); }
 .help-pager a { color: var(--accent); }
 .race-picker { flex-wrap: wrap; margin-top: 1rem; }

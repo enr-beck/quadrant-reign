@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import {
   getFreeQuadrants,
+  getProductionBreakdown,
+  type ProductionBreakdown,
+  type Resources,
   getShipCapacity,
   getShipExcess,
-  getResourceDeltaPerTick,
   getShipProduction,
   getUsedCapacity,
   isNewbieProtected,
@@ -13,18 +15,56 @@ import type { GameApi, LocalControls, OnlineInfo } from '../game/useGame';
 import { codeText } from '../game/text';
 import { useI18n } from '../i18n/I18nContext';
 import { Icon, type IconName } from './Icon';
-import { Num } from './ui';
+import { ValueTip } from './ui';
 
 /**
  * Beschriftung eines Werts der Statusleiste (0.63.3): sichtbar nur das Icon, der Name steht als unsichtbarer Text
  * (Screenreader, Tests) und als Hinweis beim Überfahren daneben. Spart auf dem Smartphone die Zeile über jedem Wert.
  */
+/** Vorrat und Änderung je Tick; antippen bzw. überfahren zeigt, woher die Änderung kommt (0.90.0). */
+function ResourceValue({ resource, amount, breakdown }: { resource: keyof Resources; amount: number; breakdown: ProductionBreakdown }) {
+  const i18n = useI18n();
+  const { m, fmt, fmtShort, fmtSignedPct } = i18n;
+  const t = m.status.production;
+  const b = breakdown;
+  const signed = `${b.total < 0 ? '−' : '+'}${fmt(Math.abs(b.total))}`;
+  // Große Vorräte abgekürzt; die genaue Zahl steht als erste Zeile im Tooltip (kein Umschalter im Knopf)
+  const full = fmt(amount);
+  const short = fmtShort(amount);
+  const lines = [
+    short !== full && m.common.exactNumber(full),
+    b.count > 0 && t.buildings(fmt(b.count), m.buildings[b.building], fmt(b.perBuilding), fmt(b.base)),
+    b.count > 0 && b.race !== 0 && t.race(fmtSignedPct(b.race)),
+    b.count > 0 && b.research.level > 0 && t.research(m.research[b.research.id].name, fmt(b.research.level), fmtSignedPct(b.research.bonus)),
+    b.count > 0 && t.produced(fmt(b.produced)),
+    b.ships > 0 && t.ships(fmt(b.ships)),
+    b.refinery < 0 && t.refinery(fmt(-b.refinery)),
+  ].filter((line): line is string => typeof line === 'string');
+  return (
+    <ValueTip
+      label={t.label(m.common[resource], signed)}
+      tip={
+        <>
+          {lines.map((line) => (
+            <span key={line} className="line">{line}</span>
+          ))}
+          <span className="line"><strong>{t.total(signed)}</strong></span>
+        </>
+      }
+    >
+      <span className="value">{short}</span>
+      <Delta value={b.total} />
+    </ValueTip>
+  );
+}
+
 /** Änderung je Tick mit Vorzeichen; die Raffinerien können Credits und Titanium ins Minus drehen. */
 function Delta({ value }: { value: number }) {
+  const { fmtShort } = useI18n();
   return (
     <span className="delta">
       {value < 0 ? '−' : '+'}
-      <Num value={Math.abs(value)} />
+      {fmtShort(Math.abs(value))}
     </span>
   );
 }
@@ -45,7 +85,7 @@ export function StatusBar({ game }: { game: GameApi }) {
   const e = view.self;
   const protectedNow = isNewbieProtected(view, e);
   const excess = getShipExcess(e);
-  const delta = getResourceDeltaPerTick(e);
+  const production = getProductionBreakdown(e);
   // Nexium erst zeigen, wenn es eine Rolle spielt (Vorrat oder Raffinerie), damit die Leiste am Anfang schlank bleibt
   const showNexium = e.resources.nexium > 0 || e.buildings.refinery > 0 || getShipProduction(e).nexium > 0;
   return (
@@ -56,19 +96,16 @@ export function StatusBar({ game }: { game: GameApi }) {
       </div>
       <div className="stat">
         <StatLabel icon="credits" text={m.common.credits} />
-        <span className="value"><Num value={e.resources.credits} /></span>
-        <Delta value={delta.credits} />
+        <ResourceValue resource="credits" amount={e.resources.credits} breakdown={production.credits} />
       </div>
       <div className="stat">
         <StatLabel icon="titanium" text={m.common.titanium} />
-        <span className="value"><Num value={e.resources.titanium} /></span>
-        <Delta value={delta.titanium} />
+        <ResourceValue resource="titanium" amount={e.resources.titanium} breakdown={production.titanium} />
       </div>
       {showNexium && (
         <div className="stat">
           <StatLabel icon="nexium" text={m.common.nexium} />
-          <span className="value"><Num value={e.resources.nexium} /></span>
-          <Delta value={delta.nexium} />
+          <ResourceValue resource="nexium" amount={e.resources.nexium} breakdown={production.nexium} />
         </div>
       )}
       <div className="stat">

@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { RACE_IDS, RESEARCH, RESEARCH_TIERS, SHIP_TYPE_IDS, SHIPS, SPY_TRAVEL_TICKS, STANDARD_BUILD_TICKS } from '../src/constants';
+import { RACE_IDS, RACES, REFINERY_CREDITS_PER_TICK, RESEARCH, RESEARCH_TIERS, SHIP_TYPE_IDS, SHIPS, SPACEPORT_CREDITS_PER_TICK, SPY_TRAVEL_TICKS, STANDARD_BUILD_TICKS } from '../src/constants';
 import { getDefensePower, getFleetAttackPower } from '../src/combat';
 import { getSpyAttackPower, getSpyDefensePower } from '../src/espionage';
-import { getDurationOverview, getShipStatsBreakdown } from '../src/explain';
-import { getAnnexTicks, getFleetTravelTicks, getShipBuildTicks, getShipCost } from '../src/modifiers';
+import { getDurationOverview, getProductionBreakdown, getShipStatsBreakdown } from '../src/explain';
+import { getShipProduction } from '../src/specialShips';
+import { getAnnexTicks, getCreditsPerTick, getFleetTravelTicks, getResourceDeltaPerTick, getShipBuildTicks, getShipCost } from '../src/modifiers';
 import { makeEmpire } from './helpers';
 
 const researched = (race: (typeof RACE_IDS)[number]) => {
@@ -85,5 +86,42 @@ describe('Übersicht der Dauern (Phase 57)', () => {
     const e = makeEmpire('terran');
     const d = getDurationOverview(e);
     for (const tier of [1, 2, 3] as const) expect(d.research[tier]).toBe(RESEARCH_TIERS[tier].durationTicks);
+  });
+});
+
+describe('Aufschlüsselung der Produktion (0.90.0)', () => {
+  it('ergibt für jede Rasse dieselbe Änderung je Tick wie die Statusleiste', () => {
+    for (const race of RACE_IDS) {
+      const e = makeEmpire(race, { quadrants: 200 });
+      e.buildings = { ...e.buildings, spaceport: 12, titaniumMine: 9, refinery: 3 };
+      e.research = { ...e.research, economicDevelopment: 2, deepDrilling: 3, nexiumSynthesis: 1 };
+      e.resources = { credits: 100_000, titanium: 100_000, nexium: 0 };
+      const b = getProductionBreakdown(e);
+      const delta = getResourceDeltaPerTick(e);
+      for (const r of ['credits', 'titanium', 'nexium'] as const) {
+        expect(b[r].total).toBe(delta[r]);
+        // Produktion + Schiffe + Verbrauch der Raffinerien = Änderung
+        expect(b[r].produced + b[r].ships + b[r].refinery).toBe(b[r].total);
+      }
+      expect(b.credits.produced).toBe(getCreditsPerTick(e));
+      expect(b.credits.base).toBe(12 * SPACEPORT_CREDITS_PER_TICK);
+      expect(b.credits.race).toBe(RACES[race].modifiers.creditsProduction);
+      expect(b.titanium.research).toEqual({ id: 'deepDrilling', level: 3, bonus: RESEARCH.deepDrilling.effectPerLevel * 3 });
+      expect(b.credits.refinery).toBe(-3 * REFINERY_CREDITS_PER_TICK);
+      expect(b.nexium.count).toBe(3);
+    }
+  });
+
+  it('zeigt Förderschiffe getrennt und pausierte Raffinerien ohne Verbrauch', () => {
+    const e = makeEmpire('korund', { quadrants: 200 });
+    e.buildings = { ...e.buildings, titaniumMine: 5, refinery: 2 };
+    e.ships = { korundDeepDriller: 2 };
+    e.refineriesPaused = true;
+    const b = getProductionBreakdown(e);
+    expect(b.titanium.ships).toBe(getShipProduction(e).titanium);
+    expect(b.titanium.ships).toBeGreaterThan(0);
+    expect(b.titanium.refinery).toBe(0);
+    expect(b.nexium.produced).toBe(0);
+    expect(b.nexium.total).toBe(getShipProduction(e).nexium);
   });
 });

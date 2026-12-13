@@ -45,6 +45,7 @@ export const help = {
   summary: 'Kurz gesagt',
   facts: 'Wichtige Werte',
   details: 'Alle Details',
+  seeAlso: 'Siehe auch',
   topics: {
     basics: {
       title: 'Grundlagen',

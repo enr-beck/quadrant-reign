@@ -127,6 +127,14 @@ test('Rangliste: alle Imperien nach Punkten, eigenes hervorgehoben', async ({ pa
   expect(scores).toEqual([...scores].sort((a, b) => b - a));
   await expect(rows.first().locator('td').first()).toHaveText('1.');
 
+  // Eigene Punkte mit Aufteilung (0.90.0), fremde ohne
+  const ownRow = rows.filter({ has: page.locator('.tag', { hasText: 'Du' }) });
+  await ownRow.getByRole('button', { name: /^Deine Punkte: [\d.]+ – Aufteilung anzeigen$/ }).click();
+  const tip = page.getByRole('tooltip');
+  for (const part of ['Quadranten: ', 'Einrichtungen: ', 'Schiffe: ', 'Forschung: ']) await expect(tip).toContainText(part);
+  await expect(panel.getByRole('button', { name: /Aufteilung anzeigen/ })).toHaveCount(1);
+  await page.keyboard.press('Escape');
+
   // Rassen in ihrer Fraktionsfarbe: jede Rasse eine eigene Farbe
   const colors = new Map<string, string>();
   for (const race of await rows.locator('td[data-label="Rasse"] span').all()) {

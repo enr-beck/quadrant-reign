@@ -18,6 +18,7 @@ export const help: Messages['help'] = {
   summary: 'In short',
   facts: 'Key values',
   details: 'All details',
+  seeAlso: 'See also',
   topics: {
     basics: {
       title: 'Basics',
