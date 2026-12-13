@@ -14,6 +14,7 @@ export const newsEntries: NewsEntries = {
       changed('The combat calculator shows your and your opponent\'s quadrants for size protection.'),
       changed('On smartphones, language, theme and graphics on the start page and info pages are now in the menu, like in the game. This leaves more room at the top.'),
       changed('The help is clearer: topics are sorted into groups, and only one topic is shown at a time – with links to the previous and next one. For races you pick one race instead of seeing all ten in a row. The search still shows all matching topics.'),
+      changed('Every help topic now starts with “In short” and the key values; the full text can be expanded under “All details”. Controls and settings have a topic of their own.'),
     ],
   },
   '0.89.0': {

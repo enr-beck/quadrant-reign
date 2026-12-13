@@ -161,6 +161,8 @@ forEachWidth((width) => {
     await openTab(page, 'Hilfe', 'tap');
     await page.getByRole('navigation', { name: 'Themen' }).getByRole('link', { name: 'Formeln & Zeiten', exact: true }).tap();
     await expect(page.locator('#help-formulas')).toContainText('Deine Dauern jetzt');
+    await page.locator('#help-formulas .help-details > summary').tap();
+    await expect(page.locator('#help-formulas .help-details')).toHaveAttribute('open', '');
     await expectMobileLayout(page, width, 'Hilfe mit Formeln');
     await page.locator('#help-formulas').screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-66-formeln.png` });
   });

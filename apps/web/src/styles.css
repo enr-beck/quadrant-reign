@@ -402,6 +402,25 @@ button.info-button { min-width: 40px; min-height: 40px; padding: 0 0.3rem; verti
 .help-pager { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem 1rem; margin-top: 1rem; padding-top: 0.6rem; border-top: 1px solid var(--line); }
 .help-pager a { color: var(--accent); }
 .race-picker { flex-wrap: wrap; margin-top: 1rem; }
+/* Je Thema: Kurzfassung, wichtige Werte, Details zum Aufklappen */
+.help-summary { border-left: 3px solid var(--accent); background: var(--highlight-row); padding: 0.5rem 0.8rem; border-radius: 0 4px 4px 0; }
+.help-summary strong { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent-strong); }
+.help-topic .help-summary p { margin: 0.25rem 0 0; }
+.help-facts { margin-top: 0.9rem; }
+.help-facts h3 { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--dim); margin: 0 0 0.3rem; }
+.help-facts dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.25rem 1rem; margin: 0; }
+.help-facts dl > div { display: contents; }
+.help-facts dt { color: var(--dim); }
+.help-facts dd { margin: 0; font-weight: bold; }
+.help-details { margin-top: 0.9rem; border-top: 1px solid var(--line); padding-top: 0.5rem; }
+.help-details > summary { cursor: pointer; color: var(--accent); padding: 0.2rem 0; }
+@media (pointer: coarse) {
+  .help-details > summary { min-height: 40px; padding: 0.55rem 0; box-sizing: border-box; }
+}
+@media (max-width: 720px) {
+  .help-facts dl { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .help-facts dl > div { display: block; padding: 0.3rem 0; border-bottom: 1px solid var(--line); }
+}
 @media (min-width: 721px) and (min-height: 500px) {
   .help-nav { position: sticky; top: calc(var(--app-head-height, 0px) + var(--banner-height, 0px) + 0.5rem); max-height: calc(100vh - var(--app-head-height, 0px) - var(--banner-height, 0px) - 1rem); overflow-y: auto; }
 }

@@ -42,23 +42,53 @@ export const help = {
   topicNav: 'Vorheriges und nächstes Thema',
   raceSelect: 'Rasse wählen',
   openTopic: (title: string) => `Hilfe: ${title}`,
+  summary: 'Kurz gesagt',
+  facts: 'Wichtige Werte',
+  details: 'Alle Details',
   topics: {
     basics: {
       title: 'Grundlagen',
+      summary: (v: HelpValues) => [
+        'Das Spiel läuft in Ticks: In jedem Tick produzieren deine Einrichtungen Rohstoffe, und Bauaufträge, Forschungen und Flotten kommen einen Schritt voran.',
+        'Baue dein Imperium aus Quadranten, Einrichtungen, Schiffen und Forschung aus und steige in der Rangliste auf.',
+      ],
+      facts: (v: HelpValues): [string, string][] => [
+        ['Start-Quadranten', v.startQuadrants],
+        ['Start-Credits', v.startCredits],
+        ['Start-Titanium', v.startTitanium],
+        ['Anfängerschutz', `${v.newbieTicks} Ticks`],
+      ],
       body: (v: HelpValues) => [
         `Das Spiel läuft in Ticks. In jedem Tick produzieren deine Einrichtungen Credits und Titanium, und laufende Bauvorhaben, Forschungen und Flotten kommen einen Schritt voran.`,
         `Du startest mit ${v.startQuadrants} Quadranten, ${v.startCredits} Credits und ${v.startTitanium} Titanium. Ziel ist, dein Imperium auszubauen und in der Rangliste aufzusteigen.`,
         'Beim Start gestaltest du das Wappen deines Imperiums aus Form, Muster, Symbol und drei Farben – oder würfelst eins. Es steht in Rangliste, Galaxie, Berichten und Chat neben deinem Namen und gilt für die ganze Partie; ändern lässt es sich danach nicht, damit dich andere immer wiedererkennen.',
         'Im Einzelspiel löst du Ticks mit „Nächster Tick“ aus oder schaltest den Auto-Tick ein. Online laufen die Ticks auf dem Server.',
+      ],
+    },
+    interface: {
+      title: 'Bedienung & Einstellungen',
+      summary: () => [
+        'Jeder Reiter und jedes Hilfe-Thema hat eine eigene Adresse, die Zurück-Taste des Browsers funktioniert wie gewohnt.',
+        'Hinweise, Töne, Sprache, Farbschema und Grafiken stellst du im Menü unter „Einstellungen“ ein.',
+      ],
+      facts: (): [string, string][] => [],
+      body: () => [
         'Jeder Reiter hat eine eigene Adresse, z. B. #market für den Markt oder #help/combat für ein Hilfe-Thema. Auch einzelne Berichte (#reports/…) und Versionen der Neuigkeiten (#news/…) haben eine. Lesezeichen und Links führen direkt dorthin, die Zurück-Taste des Browsers wechselt zum vorigen Reiter.',
         'Kommst du nach einigen Ticks zurück, fasst „Während du weg warst“ über dem Reiter zusammen, was passiert ist: Angriffe, Spionage, fertige Aufträge, Platz und Punkte – mit Links zu den Berichten. Läuft das Spiel in einem Tab im Hintergrund, zeigt der Tab-Titel die Zahl neuer Angriffe und Spionagefälle, z. B. „(2) Quadrant Reign“.',
         'Bei wichtigen Ereignissen – Angriff, Kampfbericht, Spionage, Auftrag, Markt, Direktnachricht – erscheint unten ein kurzer Hinweis. Im Menü unter „Einstellungen“ legst du je Ereignis fest, ob Text und Ton kommen, und stellst die Lautstärke ein.',
         'Du kannst das Spiel als App installieren: im Browser-Menü über „App installieren“ bzw. auf dem iPhone über „Teilen → Zum Home-Bildschirm“. Einmal geladen, läuft das Einzelspiel dann auch ohne Internet; Online-Partien brauchen weiterhin eine Verbindung.',
         'Mit „Feedback“ oben in der Leiste schickst du Fehler, Ideen oder Balancing-Hinweise direkt an die Entwickler – auch aus dem Einzelspiel. Mitgeschickt werden nur Version, Spielmodus, Sprache, Tick, Rasse, Reiter und Bildschirmbreite; der Dialog zeigt sie vorher an.',
+        'Neben vielen Überschriften steht ein „?“: Es öffnet direkt das passende Thema dieser Hilfe. Die Suche oben findet Begriffe in allen Themen.',
+        'Im Menü wählst du außerdem Sprache und Farbschema und ob Zusatzgrafiken für Gebäude und Schiffe erscheinen; automatisch zeigt das Spiel sie nur auf großen Bildschirmen.',
       ],
     },
     races: {
       title: 'Rassen & ihre Schiffe',
+      summary: () => [
+        'Die Rasse wählst du beim Start, sie gilt für die ganze Partie. Jede Rasse hat feste Boni, eigene Kampf- und Spionageschiffe und ein Spezialschiff.',
+        'Unten wählst du eine Rasse aus und siehst ihre Boni und alle Schiffswerte.',
+      ],
+      facts: (): [string, string][] => [],
       body: () => [
         'Die Rasse wählst du beim Start, sie gilt für die ganze Partie. Jede Rasse hat feste Boni, vier eigene Kampfschiffe und ein oder zwei Spionageschiffe. Schiffe anderer Rassen kannst du nicht bauen.',
         'Angriff und Verteidigung einer Rasse stecken in den Werten ihrer Schiffe. Mit geringeren Kampfverlusten verlierst du in jedem Kampf weniger eigene Schiffe, mit mehr eroberten Quadranten gewinnst du bei einem erfolgreichen Angriff mehr Land. Höhere gegnerische Kampfverluste kosten deinen Gegner in jedem Kampf mehr Schiffe. Mit Recycling bekommst du nach jedem Kampf einen Anteil am Wert aller zerstörten Schiffe – eigener und fremder – als Credits, auch als Verteidiger.',
@@ -72,6 +102,15 @@ export const help = {
     },
     quadrants: {
       title: 'Quadranten',
+      summary: (v: HelpValues) => [
+        'Auf jedem Quadranten steht höchstens eine Einrichtung – für neue Einrichtungen brauchst du freie Quadranten.',
+        'Neue Quadranten annektierst du gegen Credits oder eroberst sie im Kampf. Jeder weitere wird etwas teurer.',
+      ],
+      facts: (v: HelpValues): [string, string][] => [
+        ['Preis des nächsten Quadranten', `${v.annexBase} Credits + ${v.annexPerQuadrant} je Quadrant`],
+        ['Dauer eines Kaufs', `${v.annexTicks} Ticks`],
+        ['Deine Dauer jetzt', v.myAnnex && `${v.myAnnex} Ticks`],
+      ],
       body: (v: HelpValues) => [
         'Auf jedem Quadranten steht höchstens eine Einrichtung. Freie Quadranten brauchst du für neue Einrichtungen.',
         `Neue Quadranten annektierst du gegen Credits. Der nächste kostet ${v.annexBase} Credits plus ${v.annexPerQuadrant} Credits je Quadrant, den du schon besitzt. Rassen und die Forschung Kolonialverwaltung senken die Kosten. Die Quadranten kommen nach ${v.annexTicks} Ticks an (Rassen verkürzen das wie bei Einrichtungen); die Forschung Siedlungslogistik verkürzt die Dauer um ${v.logisticsPerLevel} Tick je Stufe (bis auf ${v.minTicks} Tick). Mit der Forschung Pionierprogramm kommen außerdem kostenlos Quadranten dazu: je Stufe ${v.pioneerPerLevel} pro Tick, geteilt durch 1 + Quadranten / ${v.pioneerHalf} – bei ${v.pioneerHalf} Quadranten also nur noch halb so viele.`,
@@ -81,6 +120,23 @@ export const help = {
     },
     buildings: {
       title: 'Einrichtungen',
+      summary: (v: HelpValues) => [
+        'Jede Einrichtung belegt einen Quadranten. Weltraumhäfen und Titanium-Minen liefern Rohstoffe, die übrigen bringen Kapazität, Boni oder Schutz.',
+        'Bonus-Einrichtungen wirken nach ihrem Anteil an deinen Quadranten, bis zu einer Obergrenze.',
+      ],
+      facts: (v: HelpValues): [string, string][] => [
+        ['Weltraumhafen', `+${v.spaceportCredits} Credits je Tick`],
+        ['Titanium-Mine', `+${v.mineTitanium} Titanium je Tick`],
+        ['Dock', `+${v.dockCapacity} Schiffskapazität`],
+        ['Späher-Station', `bis +${v.scoutMax} Angriff und Verteidigung`],
+        ['Konstruktionshalle', `bis −${v.hallMax} Schiffskosten`],
+        ['Nanitenfabrik', `bis −${v.naniteMax} Kosten, bis −${v.naniteTicksMax} Ticks`],
+        ['Ressourcenbunker', `${v.bunkerCredits} Credits, ${v.bunkerTitanium} Titanium, ${v.bunkerNexium} Nexium geschützt`],
+        ['Untergrundhangar', `${v.hangarShips} Kampfschiffe weniger Verlust`],
+        ['Geheimdienstzentrale', `bis +${v.intelMax} Spionage`],
+        ['Bauzeit', `${v.buildTicks} Ticks`],
+        ['Deine Bauzeit jetzt', v.myBuild && `${v.myBuild} Ticks`],
+      ],
       body: (v: HelpValues) => [
         `Weltraumhafen: +${v.spaceportCredits} Credits pro Tick. Titanium-Mine: +${v.mineTitanium} Titanium pro Tick.`,
         `Dock: +${v.dockCapacity} Schiffskapazität. Ohne Docks hast du ${v.capacityPerQuadrant} Plätze je Quadrant. Die Forschung Orbitale Trägerdocks erhöht die gesamte Kapazität um ${v.carrierPerLevel} je Stufe.`,
@@ -96,6 +152,16 @@ export const help = {
     },
     nexium: {
       title: 'Nexium',
+      summary: (v: HelpValues) => [
+        'Nexium ist ein seltener Rohstoff: Raffinerien wandeln Titanium und Credits in Nexium um.',
+        'Du brauchst es für hohe Stufen der Forschungen auf Ebene 3 und für Spezialschiffe.',
+      ],
+      facts: (v: HelpValues): [string, string][] => [
+        ['Freigeschaltet durch', `Nexium-Synthese (ab Tiefenbohrer Stufe ${v.nexiumRequiresLevel})`],
+        ['Raffinerie', `${v.refineryCost} Credits`],
+        ['Umwandlung je Raffinerie und Tick', `${v.refineryTitanium} Titanium + ${v.refineryCredits} Credits → ${v.refineryNexium} Nexium`],
+        ['Startpreis am Markt', `${v.nexiumMarketBase} Credits`],
+      ],
       body: (v: HelpValues) => [
         `Nexium ist ein seltener Rohstoff, den keine Mine fördert. Die Forschung Nexium-Synthese (ab Tiefenbohrer Stufe ${v.nexiumRequiresLevel}) schaltet die Raffinerie frei; sie kostet ${v.refineryCost} Credits und belegt wie jede Einrichtung einen Quadranten.`,
         `Jede Raffinerie wandelt je Tick ${v.refineryTitanium} Titanium und ${v.refineryCredits} Credits in ${v.refineryNexium} Nexium um, nach der Produktion. Jede Stufe Nexium-Synthese bringt ${v.nexiumSynthesisPerLevel} mehr Ertrag, und die Rassen gewinnen unterschiedlich viel. Reichen Titanium oder Credits nicht, arbeiten die Raffinerien anteilig; in „Quadranten“ kannst du sie pausieren.`,
@@ -106,6 +172,16 @@ export const help = {
     },
     specialShips: {
       title: 'Spezialschiffe',
+      summary: (v: HelpValues) => [
+        'Jede Rasse hat ein Spezialschiff mit einer besonderen Fähigkeit, freigeschaltet durch die Forschung Sonderprojekte.',
+        'Wie viele du haben darfst, hängt von deinen Quadranten ab.',
+      ],
+      facts: (v: HelpValues): [string, string][] => [
+        ['Kosten', `${v.specialCredits} Credits, ${v.specialTitanium} Titanium, ${v.specialNexium} Nexium`],
+        ['Bauzeit', `${v.specialTicks} Ticks`],
+        ['Schiffskapazität', `${v.specialCapacity} Plätze`],
+        ['Erlaubte Anzahl', `1 je ${v.specialPerQuadrants} Quadranten, mindestens 1`],
+      ],
       body: (v: HelpValues) => [
         `Jede Rasse hat ein eigenes Spezialschiff mit einer besonderen Fähigkeit; welches, steht in der Werft und bei den Rassen.`,
         `Freigeschaltet wird es mit der Forschung Sonderprojekte (Ebene 3, ab Nexium-Synthese Stufe ${v.specialRequiresLevel}). Ein Spezialschiff kostet ${v.specialCredits} Credits, ${v.specialTitanium} Titanium und ${v.specialNexium} Nexium, braucht ${v.specialTicks} Ticks Bauzeit und belegt ${v.specialCapacity} Plätze Schiffskapazität.`,
@@ -115,6 +191,17 @@ export const help = {
     },
     ships: {
       title: 'Schiffe & Werft',
+      summary: (v: HelpValues) => [
+        'Kampfschiffe greifen an und verteidigen, Spionageschiffe spionieren und wehren Spione ab.',
+        'Jedes Schiff belegt einen Platz Schiffskapazität, auch im Bau und unterwegs.',
+      ],
+      facts: (v: HelpValues): [string, string][] => [
+        ['Kapazität ohne Docks', `${v.capacityPerQuadrant} je Quadrant`],
+        ['Dock', `+${v.dockCapacity} Plätze`],
+        ['Über der Kapazität', `${v.overCapacityDecay} des Überschusses verfallen je Tick`],
+        ['Erstattung beim Entlassen', `${v.dismissRefund} des Grundpreises`],
+        ['Deine Bauzeit jetzt', v.myShips && `${v.myShips} Ticks`],
+      ],
       body: (v: HelpValues) => [
         'Jede Rasse hat vier eigene Kampfschiffe und ein oder zwei Spionageschiffe. Kampfschiffe haben Angriff und Verteidigung, Spionageschiffe Spionageangriff und -verteidigung. Kampfschiffe ohne Angriff schützen nur deinen Heimatsektor.',
         'Alle Schiffe belegen Kapazität, auch solche im Bau und in Flotten. Mehr Kapazität bringen Quadranten, Docks und Erweiterte Planetenkapazität. Jedes Schiff belegt einen Platz, egal wie groß: Fülle anfangs günstig mit kleinen Schiffen auf und ersetze sie später durch große, wenn der Platz knapp wird.',
@@ -125,6 +212,17 @@ export const help = {
     },
     research: {
       title: 'Forschung',
+      summary: (v: HelpValues) => [
+        'Forschung verbessert dein Imperium dauerhaft. Der Baum hat drei Ebenen, und es läuft immer nur eine Forschung gleichzeitig.',
+        `Auf Ebene 3 hast du nur ${v.tier3Slots} Plätze – wähle gezielt.`,
+      ],
+      facts: (v: HelpValues): [string, string][] => [
+        ['Ebene 1', `${v.tier1Cost} Credits, ${v.tier1Ticks} Ticks je Stufe`],
+        ['Ebene 2', `${v.tier2Cost} Credits, ${v.tier2Ticks} Ticks je Stufe`],
+        ['Ebene 3', `${v.tier3Cost} Credits, ${v.tier3Ticks} Ticks je Stufe`],
+        ['Verteuerung je Stufe', `+${v.researchGrowth} der Grundkosten`],
+        ['Deine Dauer jetzt', v.myResearch1 && `${v.myResearch1} / ${v.myResearch2} / ${v.myResearch3} Ticks`],
+      ],
       body: (v: HelpValues) => [
         `Der Forschungsbaum hat drei Ebenen. Ebene 1 kostet ${v.tier1Cost} Credits und dauert ${v.tier1Ticks} Ticks je Stufe, Ebene 2 ${v.tier2Cost} Credits und ${v.tier2Ticks} Ticks, Ebene 3 ${v.tier3Cost} Credits und ${v.tier3Ticks} Ticks.`,
         `Jede erreichte Stufe verteuert nur die nächste Stufe derselben Forschung, um ${v.researchGrowth} der Grundkosten. Jede Forschung hat eine Höchststufe.`,
@@ -134,6 +232,13 @@ export const help = {
     },
     queues: {
       title: 'Warteschlangen',
+      summary: (v: HelpValues) => [
+        'Mit „Einreihen“ planst du Aufträge voraus. Bezahlt wird erst, wenn sie starten.',
+        'Die Einträge starten streng der Reihe nach, sobald Ressourcen und Platz reichen.',
+      ],
+      facts: (v: HelpValues): [string, string][] => [
+        ['Einträge je Warteschlange', v.queueMax],
+      ],
       body: (v: HelpValues) => [
         `Für Einrichtungen, Schiffe, Quadranten und Forschung gibt es je eine Warteschlange mit bis zu ${v.queueMax} Einträgen. „Einreihen“ stellt einen Auftrag ans Ende.`,
         'Am Ende jedes Ticks startet der erste Eintrag, sobald Ressourcen, freie Quadranten und Schiffskapazität reichen. Erst dann wird bezahlt; Kosten und Bauzeiten sind dieselben wie beim direkten Bauen. Reicht es für mehrere Einträge, starten sie im selben Tick nacheinander.',
@@ -143,6 +248,17 @@ export const help = {
     },
     espionage: {
       title: 'Spionage & Sabotage',
+      summary: (v: HelpValues) => [
+        'Spione klären Ziele auf, stehlen Rohstoffe oder sabotieren Kampfschiffe.',
+        'Der Erfolg hängt von deinem Spionageangriff gegen die Spionageabwehr des Ziels ab. Scheitert eine Mission, erfährt das Ziel, wer es war.',
+      ],
+      facts: (v: HelpValues): [string, string][] => [
+        ['Spionageaktionen je Tick', v.spyActions],
+        ['Flugzeit', `${v.spyTravel} Ticks je Richtung`],
+        ['Deine Flugzeit jetzt', v.mySpy && `${v.mySpy} Ticks`],
+        ['Erfolgschance', `${v.spyMin} bis ${v.spyMax}`],
+        ['Berichtsstufe (Angriff ÷ Abwehr)', `erweitert ab ${v.reconExtended}, vollständig ab ${v.reconFull}`],
+      ],
       body: (v: HelpValues) => [
         'Aufklärung zeigt Quadranten, Einrichtungen und Ressourcen des Ziels, bei genug Überlegenheit auch Schiffe und Forschung. Ressourcenraub stiehlt einen Teil der Credits und des Titaniums. Sabotage zerstört Kampfschiffe.',
         'Die Erfolgschance hängt von deinem Spionageangriff gegen die Spionageabwehr des Ziels ab. Raub und Sabotage sind schwerer als Aufklärung. Bei Misserfolg gehen mehr Spione verloren, und das Ziel erfährt, wer es war und wie viele Spione je Typ geschickt und getötet wurden. Erfolgreicher Raub und erfolgreiche Sabotage bleiben anonym, erfolgreiche Aufklärung unbemerkt – außer die Forschung Spurenanalyse des Ziels erkennt den Auftraggeber.',
@@ -154,6 +270,18 @@ export const help = {
     },
     combat: {
       title: 'Angriff & Kampf',
+      summary: (v: HelpValues) => [
+        'Deine Flotte fliegt zum Ziel und kämpft gegen seine Kampfschiffe daheim. Die höhere Kraft gewinnt.',
+        'Ein Sieg erobert Quadranten. Wie ein Angriff ausgeht, sagt vorher der Kampfrechner voraus.',
+      ],
+      facts: (v: HelpValues): [string, string][] => [
+        ['Flugzeit', `${v.travelTicks} Ticks je Richtung`],
+        ['Deine Flugzeit jetzt', v.myFleet && `${v.myFleet} Ticks`],
+        ['Eroberung', `${v.conquestRate} der Quadranten des Ziels`],
+        ['Höchstens', `${v.conquestCap} deiner Quadranten`],
+        ['Mindestgröße eines Imperiums', `${v.minQuadrants} Quadranten`],
+        ['Zufall', `±${v.combatVariance}`],
+      ],
       body: (v: HelpValues) => [
         `Eine Angriffsflotte fliegt ${v.travelTicks} Ticks zum Ziel und genauso lange zurück. Manche Rassen fliegen schneller, der Hyperraumantrieb verkürzt das zusätzlich.`,
         `Beim Eintreffen kämpft deine Flotte gegen die Kampfschiffe im Heimatsektor des Ziels. Quadranten selbst verteidigen nicht, nur die Forschung Planetare Bollwerke gibt +${v.bulwarkPerLevel} Verteidigung je Quadrant und Stufe. Beide Seiten schwanken leicht zufällig.`,
@@ -164,6 +292,18 @@ export const help = {
     },
     protection: {
       title: 'Schutzregeln',
+      summary: (v: HelpValues) => [
+        'Neue Imperien sind eine Weile geschützt, und angreifen kannst du nur Imperien in deinem Größenkorridor.',
+        'Wer zuletzt oft verloren hat oder viel kleiner ist als der Angreifer, verliert bei weiteren Angriffen weniger.',
+      ],
+      facts: (v: HelpValues): [string, string][] => [
+        ['Anfängerschutz', `${v.newbieTicks} Ticks`],
+        ['Größenkorridor', v.corridorMax ? `${v.corridorMin} bis ${v.corridorMax} deiner Quadranten` : `ab ${v.corridorMin} deiner Quadranten`],
+        ['Wartezeit je Ziel', `${v.cooldown} Ticks`],
+        ['Racherecht', `${v.revengeTicks} Ticks`],
+        ['Angriffs-Status Gelb / Rot', `${v.siegeYellow} / ${v.siegeRed} der Verluste`],
+        ['Gegen doppelt so großen Angreifer', `${v.sizeDouble} der Verluste`],
+      ],
       body: (v: HelpValues) => [
         `Anfängerschutz: Die ersten ${v.newbieTicks} Ticks kannst du weder angegriffen noch ausspioniert werden. Du selbst kannst in dieser Zeit auch niemanden angreifen. In der Galaxie kannst du den Schutz vorzeitig beenden; das lässt sich nicht rückgängig machen.`,
         v.corridorMax
@@ -177,6 +317,20 @@ export const help = {
     },
     formulas: {
       title: 'Formeln & Zeiten',
+      summary: (v: HelpValues) => [
+        'Hier stehen die genauen Formeln für Punkte, Kampf und Spionage.',
+        'Im Spiel siehst du außerdem, wie lange deine Aufträge gerade dauern.',
+      ],
+      facts: (v: HelpValues): [string, string][] => [
+        ['Einrichtung', v.myBuild && `${v.myBuild} Ticks`],
+        ['Quadrantenkauf', v.myAnnex && `${v.myAnnex} Ticks`],
+        ['Schiffe', v.myShips && `${v.myShips} Ticks`],
+        ['Forschung (Ebene 1 / 2 / 3)', v.myResearch1 && `${v.myResearch1} / ${v.myResearch2} / ${v.myResearch3} Ticks`],
+        ['Angriffsflotte', v.myFleet && `${v.myFleet} Ticks je Richtung`],
+        ['Spione', v.mySpy && `${v.mySpy} Ticks je Richtung`],
+        ['Punkte je Quadrant', v.scoreQuadrant],
+        ['Punkte je Einrichtung', v.scoreBuilding],
+      ],
       body: (v: HelpValues) => [
         ...(v.myBuild === '' ? [] : [`Deine Dauern jetzt (Rasse, Forschung und Gebäude eingerechnet): Einrichtung ${v.myBuild} Ticks, Quadrantenkauf ${v.myAnnex} Ticks, Schiffe ${v.myShips} Ticks, Forschung ${v.myResearch1} / ${v.myResearch2} / ${v.myResearch3} Ticks je Stufe (Ebene 1 / 2 / 3), Angriffsflotte ${v.myFleet} Ticks je Richtung, Spione ${v.mySpy} Ticks je Richtung. Ein Tick dauert online so lange, wie der Server es vorgibt; die Formulare zeigen die erwartete Uhrzeit.`]),
         `Punkte: Quadranten × ${v.scoreQuadrant} + Einrichtungen × ${v.scoreBuilding} + (Angriff + Verteidigung + Spionageangriff + Spionageabwehr aller Schiffe, auch unterwegs) × ${v.scoreShipPoint} + Grundkosten aller erforschten Stufen (ohne Rassenrabatt) / ${v.scoreResearch}. Danach richtet sich die Rangliste (Größenschutz und Angriffskorridor zählen Quadranten).`,
@@ -189,6 +343,14 @@ export const help = {
     },
     quests: {
       title: 'Aufträge & Tutorial',
+      summary: (v: HelpValues) => [
+        `Die ersten ${v.tutorialCount} Aufträge führen als Tutorial durch das Spiel, danach kommen weitere mit Belohnungen.`,
+        'Erfüllte Aufträge werden am Ende des Ticks automatisch belohnt.',
+      ],
+      facts: (v: HelpValues): [string, string][] => [
+        ['Aufträge insgesamt', v.missionCount],
+        ['Davon Tutorial', v.tutorialCount],
+      ],
       body: (v: HelpValues) => [
         `Die Kommandozentrale zeigt deine offenen Aufträge. Die ersten ${v.tutorialCount} der ${v.missionCount} Aufträge führen als Tutorial durch das Spiel, einer nach dem anderen.`,
         'Danach können mehrere Aufträge gleichzeitig offen sein. Jeder erscheint, sobald seine Voraussetzungen erfüllt sind – ein anderer erledigter Auftrag, manchmal auch eine Forschungsstufe. Einmal erschienen, bleibt er, bis du ihn erledigst.',
@@ -197,6 +359,17 @@ export const help = {
     },
     market: {
       title: 'Markt',
+      summary: (v: HelpValues) => [
+        'Am Markt handelst du Titanium und Nexium gegen Credits mit anderen Imperien – sofort zum besten Angebot oder mit einem eigenen Angebot.',
+        'Im Notfall kauft und verkauft auch das System, aber zu schlechteren Preisen.',
+      ],
+      facts: (v: HelpValues): [string, string][] => [
+        ['Gebühr beim Annehmen', v.marketFee],
+        ['Erlaubte Preise', `${v.marketBand} um den Durchschnittspreis`],
+        ['Offene Angebote', `höchstens ${v.marketMaxOrders}`],
+        ['Mindestmenge', `${v.marketMinOrder} Titanium bzw. ${v.nexiumMinOrder} Nexium`],
+        ['Laufzeit eines Angebots', `${v.marketLifetime} Ticks`],
+      ],
       body: (v: HelpValues) => [
         'Am Markt handeln die Imperien Titanium gegen Credits untereinander, auch die KI. Wer kaufen oder verkaufen will, stellt ein Angebot mit eigenem Preis ein oder nimmt ein wartendes Angebot an. Nexium hat einen eigenen Markt mit denselben Regeln; oben wählst du die Ware.',
         'Im Formular wählst du Kaufen oder Verkaufen, die Menge und deinen Höchst- bzw. Mindestpreis. Es wird sofort mit den günstigsten Verkäufern bzw. den meistbietenden Käufern gehandelt, immer zum Preis ihres Angebots. Was übrig bleibt, wird auf Wunsch zu deinem eigenen Angebot. „Übernehmen“ in der Angebotsliste füllt das Formular mit Preis und Menge einer Zeile.',
@@ -208,6 +381,14 @@ export const help = {
     },
     online: {
       title: 'Online-Partien & Späteinsteiger',
+      summary: (v: HelpValues) => [
+        'Online spielen alle in derselben Galaxie. Die Ticks laufen auf dem Server weiter, auch wenn du nicht verbunden bist.',
+        'Wer später einsteigt, bekommt als Ausgleich Quadranten, Kapital und einen längeren Anfängerschutz.',
+      ],
+      facts: (v: HelpValues): [string, string][] => [
+        ['Quadranten für Späteinsteiger', `bis ${v.lateShare} des Durchschnitts`],
+        ['Zusätzlicher Anfängerschutz', `${v.lateProtectionShare} der Spieldauer, höchstens ${v.lateMaxProtection} Ticks`],
+      ],
       body: (v: HelpValues) => [
         'Online spielen alle in derselben Galaxie. Ticks laufen auf dem Server weiter, auch wenn du nicht verbunden bist. Mit deinem gespeicherten Zugang kehrst du zu deinem Imperium zurück.',
         'Im Reiter „Chat“ schreibst du allen Spielern der Partie, in eigenen Räumen oder privat. Befehle beginnen mit „/“: /create und /join öffnen einen Raum (beitreten kann, wer den Namen kennt; der Reiter erscheint erst nach dem Beitritt), /msg schreibt eine Direktnachricht, /help zeigt alle Befehle. Ein Klick auf einen Namen bietet Direktnachricht, Blockieren und Melden. Blockierte Imperien siehst du nirgends mehr, und sie können dir nicht direkt schreiben. Meldungen gehen mit den letzten sichtbaren Nachrichten an die Spielleitung.',

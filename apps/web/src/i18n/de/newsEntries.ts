@@ -16,6 +16,7 @@ export const newsEntries = {
       changed('Der Kampfrechner zeigt beim Größenschutz deine und die gegnerischen Quadranten.'),
       changed('Auf dem Smartphone liegen Sprache, Theme und Grafiken auf der Startseite und den Infoseiten jetzt im Menü, wie im Spiel. So bleibt oben mehr Platz.'),
       changed('Die Hilfe ist übersichtlicher: Die Themen sind in Gruppen sortiert, und es wird immer nur ein Thema angezeigt – mit Links zum vorherigen und nächsten. Bei den Rassen wählst du eine Rasse aus, statt alle zehn untereinander zu sehen. Die Suche zeigt weiterhin alle passenden Themen.'),
+      changed('Jedes Hilfe-Thema beginnt jetzt mit „Kurz gesagt“ und den wichtigsten Werten; der ausführliche Text steht aufklappbar unter „Alle Details“. Bedienung und Einstellungen haben ein eigenes Thema.'),
     ],
   },
   '0.89.0': {

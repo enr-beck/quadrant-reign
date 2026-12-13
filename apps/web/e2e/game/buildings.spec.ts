@@ -307,6 +307,7 @@ test('Neue Einrichtungen: Wirkung in Quadranten, Hilfe und Kampfbericht mit Unte
 
   await openTab(page, 'Hilfe');
   await page.getByRole('navigation', { name: 'Themen' }).getByRole('link', { name: 'Einrichtungen', exact: true }).click();
+  await page.locator('.help-details > summary').click();
   await expect(page.getByText(/Ressourcenbunker: Je Bunker sind 5\.000 Credits und 1\.500 Titanium geschützt/)).toBeVisible();
 
   await openTab(page, 'Berichte');

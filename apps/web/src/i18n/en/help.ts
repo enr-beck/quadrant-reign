@@ -15,23 +15,53 @@ export const help: Messages['help'] = {
   topicNav: 'Previous and next topic',
   raceSelect: 'Choose race',
   openTopic: (title: string) => `Help: ${title}`,
+  summary: 'In short',
+  facts: 'Key values',
+  details: 'All details',
   topics: {
     basics: {
       title: 'Basics',
+      summary: (v: HelpValues) => [
+        'The game runs in ticks: every tick your facilities produce resources, and construction, research and fleets advance one step.',
+        'Grow your empire with quadrants, facilities, ships and research and climb the ranking.',
+      ],
+      facts: (v: HelpValues) => [
+        ['Starting quadrants', v.startQuadrants],
+        ['Starting credits', v.startCredits],
+        ['Starting titanium', v.startTitanium],
+        ['Newbie protection', `${v.newbieTicks} ticks`],
+      ],
       body: (v: HelpValues) => [
         'The game runs in ticks. Every tick your facilities produce credits and titanium, and construction, research and fleets advance one step.',
         `You start with ${v.startQuadrants} quadrants, ${v.startCredits} credits and ${v.startTitanium} titanium. The goal is to grow your empire and climb the ranking.`,
         'At the start you design your empire’s emblem from a shape, a pattern, a symbol and three colors – or roll a random one. It appears next to your name in the ranking, galaxy, reports and chat and stays the same for the whole game, so other players always recognize you.',
         'In a local game you trigger ticks with "Next tick" or turn on auto tick. Online, ticks run on the server.',
+      ],
+    },
+    interface: {
+      title: 'Controls & settings',
+      summary: () => [
+        'Every tab and every help topic has its own address, and the browser back button works as usual.',
+        'Notifications, sounds, language, theme and graphics are set in the menu under “Settings”.',
+      ],
+      facts: () => [],
+      body: () => [
         'Every tab has its own address, for example #market for the market or #help/combat for a help topic. Single reports (#reports/…) and news versions (#news/…) have one too. Bookmarks and links lead straight there, and the browser back button returns to the previous tab.',
         'When you come back after a few ticks, "While you were away" sums up above the tab what happened: attacks, espionage, finished orders, rank and points – with links to the reports. While the game runs in a background tab, the tab title shows the number of new attacks and spy incidents, for example "(2) Quadrant Reign".',
         'Important events – attack, battle report, espionage, mission, market, direct message – show a short notification at the bottom. In the menu under “Settings” you choose text and sound per event and set the volume.',
         'You can install the game as an app: via “Install app” in the browser menu, or on the iPhone via “Share → Add to Home Screen”. Once loaded, the single-player game then also runs without internet; online games still need a connection.',
         'With "Feedback" in the top bar you send bugs, ideas or balance notes straight to the developers – from single-player too. Only version, game mode, language, tick, race, tab and screen width are sent along; the dialog shows them first.',
+        'Many headings have a “?” next to them: it opens the matching topic of this help directly. The search at the top finds terms in all topics.',
+        'In the menu you also choose language and theme and whether extra graphics for buildings and ships appear; on automatic the game shows them only on large screens.',
       ],
     },
     races: {
       title: 'Races & their ships',
+      summary: () => [
+        'You choose your race at the start, and it stays for the whole game. Each race has fixed bonuses, its own combat and spy ships and a special ship.',
+        'Pick a race below to see its bonuses and all ship values.',
+      ],
+      facts: () => [],
       body: () => [
         'You choose your race at the start, and it stays for the whole game. Each race has fixed bonuses, four combat ships of its own and one or two spy ships. You cannot build the ships of other races.',
         'A race’s attack and defense are part of its ships’ values. Lower combat losses mean you lose fewer of your own ships in every battle; more conquered quadrants mean a successful attack wins more land. Higher enemy combat losses cost your opponent more ships in every battle. With recycling you receive a share of the value of all ships destroyed in a battle – yours and theirs – as credits, also as the defender.',
@@ -45,6 +75,15 @@ export const help: Messages['help'] = {
     },
     quadrants: {
       title: 'Quadrants',
+      summary: (v: HelpValues) => [
+        'Each quadrant holds at most one facility – new facilities need free quadrants.',
+        'You annex new quadrants for credits or conquer them in battle. Each one costs a bit more than the last.',
+      ],
+      facts: (v: HelpValues) => [
+        ['Price of the next quadrant', `${v.annexBase} credits + ${v.annexPerQuadrant} per quadrant`],
+        ['Duration of a purchase', `${v.annexTicks} ticks`],
+        ['Your duration now', v.myAnnex && `${v.myAnnex} ticks`],
+      ],
       body: (v: HelpValues) => [
         'Each quadrant holds at most one facility. You need free quadrants for new facilities.',
         `You annex new quadrants for credits. The next one costs ${v.annexBase} credits plus ${v.annexPerQuadrant} credits per quadrant you already own. Races and Colonial Administration lower the cost. The quadrants arrive after ${v.annexTicks} ticks (races shorten this as for facilities); the Settlement Logistics research cuts the time by ${v.logisticsPerLevel} tick per level (down to ${v.minTicks} tick). The Pioneer Program research also adds quadrants for free: ${v.pioneerPerLevel} per tick and level, divided by 1 + quadrants / ${v.pioneerHalf} – so only half as many at ${v.pioneerHalf} quadrants.`,
@@ -54,6 +93,23 @@ export const help: Messages['help'] = {
     },
     buildings: {
       title: 'Facilities',
+      summary: (v: HelpValues) => [
+        'Every facility takes up one quadrant. Spaceports and titanium mines produce resources; the others add capacity, bonuses or protection.',
+        'Bonus facilities work by their share of your quadrants, up to a cap.',
+      ],
+      facts: (v: HelpValues) => [
+        ['Spaceport', `+${v.spaceportCredits} credits per tick`],
+        ['Titanium mine', `+${v.mineTitanium} titanium per tick`],
+        ['Dock', `+${v.dockCapacity} ship capacity`],
+        ['Scout station', `up to +${v.scoutMax} attack and defense`],
+        ['Construction hall', `up to −${v.hallMax} ship cost`],
+        ['Nanite factory', `up to −${v.naniteMax} cost, up to −${v.naniteTicksMax} ticks`],
+        ['Resource bunker', `${v.bunkerCredits} credits, ${v.bunkerTitanium} titanium, ${v.bunkerNexium} nexium protected`],
+        ['Underground hangar', `${v.hangarShips} fewer combat ships lost`],
+        ['Intelligence center', `up to +${v.intelMax} espionage`],
+        ['Build time', `${v.buildTicks} ticks`],
+        ['Your build time now', v.myBuild && `${v.myBuild} ticks`],
+      ],
       body: (v: HelpValues) => [
         `Spaceport: +${v.spaceportCredits} credits per tick. Titanium mine: +${v.mineTitanium} titanium per tick.`,
         `Dock: +${v.dockCapacity} ship capacity. Without docks you have ${v.capacityPerQuadrant} slots per quadrant. The research Orbital Carrier Docks raises total capacity by ${v.carrierPerLevel} per level.`,
@@ -69,6 +125,16 @@ export const help: Messages['help'] = {
     },
     nexium: {
       title: 'Nexium',
+      summary: (v: HelpValues) => [
+        'Nexium is a rare resource: refineries turn titanium and credits into nexium.',
+        'You need it for high levels of tier 3 research and for special ships.',
+      ],
+      facts: (v: HelpValues) => [
+        ['Unlocked by', `Nexium synthesis (from deep drilling level ${v.nexiumRequiresLevel})`],
+        ['Refinery', `${v.refineryCost} credits`],
+        ['Conversion per refinery and tick', `${v.refineryTitanium} titanium + ${v.refineryCredits} credits → ${v.refineryNexium} nexium`],
+        ['Starting market price', `${v.nexiumMarketBase} credits`],
+      ],
       body: (v: HelpValues) => [
         `Nexium is a rare resource that no mine extracts. The research Nexium Synthesis (from Deep Drilling level ${v.nexiumRequiresLevel}) unlocks the refinery; it costs ${v.refineryCost} credits and, like every facility, occupies a quadrant.`,
         `Each refinery converts ${v.refineryTitanium} titanium and ${v.refineryCredits} credits into ${v.refineryNexium} Nexium per tick, after production. Each level of Nexium Synthesis adds ${v.nexiumSynthesisPerLevel} yield, and races gain different amounts. If titanium or credits run short, refineries work partially; you can pause them under "Quadrants".`,
@@ -79,6 +145,16 @@ export const help: Messages['help'] = {
     },
     specialShips: {
       title: 'Special ships',
+      summary: (v: HelpValues) => [
+        'Each race has a special ship with a unique ability, unlocked by the special projects research.',
+        'How many you may have depends on your quadrants.',
+      ],
+      facts: (v: HelpValues) => [
+        ['Cost', `${v.specialCredits} credits, ${v.specialTitanium} titanium, ${v.specialNexium} nexium`],
+        ['Build time', `${v.specialTicks} ticks`],
+        ['Ship capacity', `${v.specialCapacity} slots`],
+        ['Allowed number', `1 per ${v.specialPerQuadrants} quadrants, at least 1`],
+      ],
       body: (v: HelpValues) => [
         `Every race has its own special ship with a special ability; the shipyard and the race guide show which.`,
         `It is unlocked by the research Special Projects (tier 3, from Nexium Synthesis level ${v.specialRequiresLevel}). A special ship costs ${v.specialCredits} credits, ${v.specialTitanium} titanium and ${v.specialNexium} Nexium, takes ${v.specialTicks} ticks to build and uses ${v.specialCapacity} slots of ship capacity.`,
@@ -88,6 +164,17 @@ export const help: Messages['help'] = {
     },
     ships: {
       title: 'Ships & shipyard',
+      summary: (v: HelpValues) => [
+        'Combat ships attack and defend; spy ships spy and fend off spies.',
+        'Every ship takes one slot of ship capacity, also while being built and in fleets.',
+      ],
+      facts: (v: HelpValues) => [
+        ['Capacity without docks', `${v.capacityPerQuadrant} per quadrant`],
+        ['Dock', `+${v.dockCapacity} slots`],
+        ['Over capacity', `${v.overCapacityDecay} of the surplus decays per tick`],
+        ['Refund when dismissing', `${v.dismissRefund} of the base price`],
+        ['Your build time now', v.myShips && `${v.myShips} ticks`],
+      ],
       body: (v: HelpValues) => [
         'Each race has four combat ships and one or two spy ships of its own. Combat ships have attack and defense, spy ships have spy attack and spy defense. Combat ships without attack only protect your home sector.',
         'All ships use capacity, including those under construction and in fleets. Quadrants, docks and Extended Planetary Capacity add capacity. Every ship takes one slot, however big: fill up cheaply with small ships early on and replace them with big ones later, when space runs short.',
@@ -98,6 +185,17 @@ export const help: Messages['help'] = {
     },
     research: {
       title: 'Research',
+      summary: (v: HelpValues) => [
+        'Research improves your empire permanently. The tree has three tiers, and only one research runs at a time.',
+        `Tier 3 has only ${v.tier3Slots} slots – choose carefully.`,
+      ],
+      facts: (v: HelpValues) => [
+        ['Tier 1', `${v.tier1Cost} credits, ${v.tier1Ticks} ticks per level`],
+        ['Tier 2', `${v.tier2Cost} credits, ${v.tier2Ticks} ticks per level`],
+        ['Tier 3', `${v.tier3Cost} credits, ${v.tier3Ticks} ticks per level`],
+        ['Cost increase per level', `+${v.researchGrowth} of the base cost`],
+        ['Your duration now', v.myResearch1 && `${v.myResearch1} / ${v.myResearch2} / ${v.myResearch3} ticks`],
+      ],
       body: (v: HelpValues) => [
         `The research tree has three tiers. Tier 1 costs ${v.tier1Cost} credits and takes ${v.tier1Ticks} ticks per level, tier 2 ${v.tier2Cost} credits and ${v.tier2Ticks} ticks, tier 3 ${v.tier3Cost} credits and ${v.tier3Ticks} ticks.`,
         `Each level only makes the next level of the same research more expensive, by ${v.researchGrowth} of the base cost. Every research has a maximum level.`,
@@ -107,6 +205,13 @@ export const help: Messages['help'] = {
     },
     queues: {
       title: 'Queues',
+      summary: (v: HelpValues) => [
+        'With “Queue” you plan orders ahead. You only pay when they start.',
+        'Entries start strictly in order as soon as resources and space allow.',
+      ],
+      facts: (v: HelpValues) => [
+        ['Entries per queue', v.queueMax],
+      ],
       body: (v: HelpValues) => [
         `Facilities, ships, quadrants and research each have a queue with up to ${v.queueMax} entries. “Queue” adds an order at the end.`,
         'At the end of each tick, the first entry starts as soon as resources, free quadrants and ship capacity allow. Only then is it paid; costs and build times are the same as when building directly. If there is enough for several entries, they start one after another in the same tick.',
@@ -116,6 +221,17 @@ export const help: Messages['help'] = {
     },
     espionage: {
       title: 'Espionage & sabotage',
+      summary: (v: HelpValues) => [
+        'Spies scout targets, steal resources or sabotage combat ships.',
+        'Success depends on your espionage attack against the target’s espionage defense. If a mission fails, the target learns who sent it.',
+      ],
+      facts: (v: HelpValues) => [
+        ['Espionage actions per tick', v.spyActions],
+        ['Flight time', `${v.spyTravel} ticks each way`],
+        ['Your flight time now', v.mySpy && `${v.mySpy} ticks`],
+        ['Success chance', `${v.spyMin} to ${v.spyMax}`],
+        ['Report level (attack ÷ defense)', `extended from ${v.reconExtended}, full from ${v.reconFull}`],
+      ],
       body: (v: HelpValues) => [
         "Recon shows the target's quadrants, facilities and resources, and with enough superiority also its ships and research. Theft steals part of its credits and titanium. Sabotage destroys combat ships.",
         "The success chance depends on your spy attack against the target's spy defense. Theft and sabotage are harder than recon. On failure you lose more spies, and the target learns who it was and how many spies of each type were sent and killed. Successful theft and sabotage stay anonymous and successful recon goes unnoticed – unless the target's trace analysis research identifies the sender.",
@@ -127,6 +243,18 @@ export const help: Messages['help'] = {
     },
     combat: {
       title: 'Attack & combat',
+      summary: (v: HelpValues) => [
+        'Your fleet flies to the target and fights its combat ships at home. The stronger side wins.',
+        'A victory conquers quadrants. The combat calculator predicts the outcome beforehand.',
+      ],
+      facts: (v: HelpValues) => [
+        ['Flight time', `${v.travelTicks} ticks each way`],
+        ['Your flight time now', v.myFleet && `${v.myFleet} ticks`],
+        ['Conquest', `${v.conquestRate} of the target’s quadrants`],
+        ['At most', `${v.conquestCap} of your quadrants`],
+        ['Minimum empire size', `${v.minQuadrants} quadrants`],
+        ['Randomness', `±${v.combatVariance}`],
+      ],
       body: (v: HelpValues) => [
         `An attack fleet takes ${v.travelTicks} ticks to reach its target and as long to return. Some races fly faster, and hyperdrive shortens this further.`,
         `On arrival your fleet fights the combat ships in the target's home sector. Quadrants do not defend themselves; only the research Planetary Bulwarks adds +${v.bulwarkPerLevel} defense per quadrant and level. Both sides vary slightly at random.`,
@@ -137,6 +265,18 @@ export const help: Messages['help'] = {
     },
     protection: {
       title: 'Protection rules',
+      summary: (v: HelpValues) => [
+        'New empires are protected for a while, and you can only attack empires within your size corridor.',
+        'Empires that lost often recently or are much smaller than the attacker lose less in further attacks.',
+      ],
+      facts: (v: HelpValues) => [
+        ['Newbie protection', `${v.newbieTicks} ticks`],
+        ['Size corridor', v.corridorMax ? `${v.corridorMin} to ${v.corridorMax} of your quadrants` : `from ${v.corridorMin} of your quadrants`],
+        ['Cooldown per target', `${v.cooldown} ticks`],
+        ['Right of revenge', `${v.revengeTicks} ticks`],
+        ['Attack status yellow / red', `${v.siegeYellow} / ${v.siegeRed} of the losses`],
+        ['Against an attacker twice your size', `${v.sizeDouble} of the losses`],
+      ],
       body: (v: HelpValues) => [
         `Newbie protection: for the first ${v.newbieTicks} ticks nobody can attack or spy on you. You cannot attack anyone during that time either. You can end the protection early in the galaxy; this cannot be undone.`,
         v.corridorMax
@@ -150,6 +290,20 @@ export const help: Messages['help'] = {
     },
     formulas: {
       title: 'Formulas & durations',
+      summary: (v: HelpValues) => [
+        'The exact formulas for points, combat and espionage.',
+        'In a game you also see how long your orders currently take.',
+      ],
+      facts: (v: HelpValues) => [
+        ['Facility', v.myBuild && `${v.myBuild} ticks`],
+        ['Quadrant purchase', v.myAnnex && `${v.myAnnex} ticks`],
+        ['Ships', v.myShips && `${v.myShips} ticks`],
+        ['Research (tier 1 / 2 / 3)', v.myResearch1 && `${v.myResearch1} / ${v.myResearch2} / ${v.myResearch3} ticks`],
+        ['Attack fleet', v.myFleet && `${v.myFleet} ticks each way`],
+        ['Spies', v.mySpy && `${v.mySpy} ticks each way`],
+        ['Points per quadrant', v.scoreQuadrant],
+        ['Points per facility', v.scoreBuilding],
+      ],
       body: (v: HelpValues) => [
         ...(v.myBuild === '' ? [] : [`Your durations right now (race, research and buildings included): facility ${v.myBuild} ticks, quadrant purchase ${v.myAnnex} ticks, ships ${v.myShips} ticks, research ${v.myResearch1} / ${v.myResearch2} / ${v.myResearch3} ticks per level (tier 1 / 2 / 3), attack fleet ${v.myFleet} ticks each way, spies ${v.mySpy} ticks each way. Online, a tick lasts as long as the server sets; the forms show the expected time of day.`]),
         `Points: quadrants × ${v.scoreQuadrant} + facilities × ${v.scoreBuilding} + (attack + defense + spy attack + spy defense of all ships, including those under way) × ${v.scoreShipPoint} + base cost of all researched levels (without race discount) / ${v.scoreResearch}. The ranking is based on them (size protection and the attack corridor count quadrants).`,
@@ -162,6 +316,14 @@ export const help: Messages['help'] = {
     },
     quests: {
       title: 'Missions & tutorial',
+      summary: (v: HelpValues) => [
+        `The first ${v.tutorialCount} missions guide you through the game as a tutorial; more missions with rewards follow.`,
+        'Completed missions are rewarded automatically at the end of the tick.',
+      ],
+      facts: (v: HelpValues) => [
+        ['Missions in total', v.missionCount],
+        ['Of which tutorial', v.tutorialCount],
+      ],
       body: (v: HelpValues) => [
         `The command center shows your open missions. The first ${v.tutorialCount} of ${v.missionCount} missions guide you through the game as a tutorial, one after another.`,
         'After that, several missions can be open at once. Each appears as soon as its requirements are met – another completed mission, sometimes a research level. Once it has appeared, it stays until you complete it.',
@@ -170,6 +332,17 @@ export const help: Messages['help'] = {
     },
     market: {
       title: 'Market',
+      summary: (v: HelpValues) => [
+        'At the market you trade titanium and nexium for credits with other empires – instantly at the best offer or with an offer of your own.',
+        'In an emergency the system also buys and sells, but at worse prices.',
+      ],
+      facts: (v: HelpValues) => [
+        ['Fee for accepting', v.marketFee],
+        ['Allowed prices', `${v.marketBand} around the average price`],
+        ['Open offers', `at most ${v.marketMaxOrders}`],
+        ['Minimum amount', `${v.marketMinOrder} titanium or ${v.nexiumMinOrder} nexium`],
+        ['Offer lifetime', `${v.marketLifetime} ticks`],
+      ],
       body: (v: HelpValues) => [
         'At the market, empires trade titanium for credits with each other, including the AI. To buy or sell, you place an offer at your own price or accept a waiting offer. Nexium has its own market with the same rules; choose the good at the top.',
         'In the form you choose buy or sell, the amount and your maximum or minimum price. You trade at once with the cheapest sellers or the highest bidders, always at the price of their offer. Whatever is left can become your own offer. "Take" in the offer list fills the form with the price and amount of a row.',
@@ -181,6 +354,14 @@ export const help: Messages['help'] = {
     },
     online: {
       title: 'Online games & late joiners',
+      summary: (v: HelpValues) => [
+        'Online, everyone plays in the same galaxy. Ticks keep running on the server even while you are not connected.',
+        'Late joiners get quadrants, capital and longer newbie protection to catch up.',
+      ],
+      facts: (v: HelpValues) => [
+        ['Quadrants for late joiners', `up to ${v.lateShare} of the average`],
+        ['Extra newbie protection', `${v.lateProtectionShare} of the game time, at most ${v.lateMaxProtection} ticks`],
+      ],
       body: (v: HelpValues) => [
         'Online, everyone plays in the same galaxy. Ticks keep running on the server while you are disconnected. Your saved access brings you back to your empire.',
         'In the “Chat” tab you write to every player in the game, in your own rooms or privately. Commands start with “/”: /create and /join open a room (anyone who knows the name can join; its tab appears only after joining), /msg sends a direct message, /help lists all commands. Clicking a name offers direct message, block and report. You no longer see blocked empires anywhere, and they cannot message you directly. Reports go to the game masters with the latest visible messages.',

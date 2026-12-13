@@ -113,7 +113,7 @@ type GroupId = keyof Messages['help']['groups'];
 
 /** Themen in Gruppen (0.90.0): links als Inhaltsverzeichnis, rechts nur das gewählte Thema. */
 const TOPIC_GROUPS: readonly { id: GroupId; topics: readonly TopicId[] }[] = [
-  { id: 'start', topics: ['basics', 'races', 'quests'] },
+  { id: 'start', topics: ['basics', 'interface', 'races', 'quests'] },
   { id: 'build', topics: ['quadrants', 'buildings', 'research', 'queues', 'nexium'] },
   { id: 'military', topics: ['ships', 'specialShips', 'combat', 'espionage', 'protection'] },
   { id: 'more', topics: ['market', 'formulas', 'online'] },
@@ -357,6 +357,8 @@ export function Help({ game, sub }: { game?: GameApi; navigate: Navigate; sub?: 
   const { m, fmt } = i18n;
   const t = m.help;
   const [query, setQuery] = useState('');
+  // „Alle Details“ bleibt beim Themenwechsel offen bzw. zu; bei einer Suche immer offen
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const [race, setRace] = useState<RaceId | undefined>(game?.view.self.race);
   const q = query.trim().toLowerCase();
   const selected: TopicId = isTopic(sub) ? sub : 'basics';
@@ -369,11 +371,14 @@ export function Help({ game, sub }: { game?: GameApi; navigate: Navigate; sub?: 
   const topics = TOPIC_IDS.map((id) => ({
     id,
     title: t.topics[id].title,
+    summary: t.topics[id].summary(values),
+    // Leere Werte (eigene Dauern ohne Spielstand) entfallen
+    facts: t.topics[id].facts(values).filter(([, value]) => value !== ''),
     body: t.topics[id].body(values),
     // Rassen: auch Namen, Boni und Schiffe sind durchsuchbar
     extra: id === 'races' ? races.flatMap(raceTexts) : [],
   }));
-  const matches = q ? topics.filter((topic) => [topic.title, ...topic.body, ...topic.extra].some((s) => s.toLowerCase().includes(q))) : topics;
+  const matches = q ? topics.filter((topic) => [topic.title, ...topic.summary, ...topic.facts.flat(), ...topic.body, ...topic.extra].some((s) => s.toLowerCase().includes(q))) : topics;
   // Ohne Suche nur das gewählte Thema, mit Suche alle Treffer untereinander
   const visible = q ? matches : topics.filter((topic) => topic.id === selected);
   const at = TOPIC_IDS.indexOf(selected);
@@ -435,10 +440,38 @@ export function Help({ game, sub }: { game?: GameApi; navigate: Navigate; sub?: 
                 <header className="panel-head">
                   <h2>{highlight(topic.title, q)}</h2>
                 </header>
-                {topic.body.map((paragraph, i) => (
-                  <p key={i}>{highlight(paragraph, q)}</p>
-                ))}
+                <div className="help-summary" role="note" aria-label={t.summary}>
+                  <strong>{t.summary}</strong>
+                  {topic.summary.map((line, i) => (
+                    <p key={i}>{highlight(line, q)}</p>
+                  ))}
+                </div>
+                {topic.facts.length > 0 && (
+                  <section className="help-facts" aria-label={t.facts}>
+                    <h3>{t.facts}</h3>
+                    <dl>
+                      {topic.facts.map(([label, value]) => (
+                        <div key={label}>
+                          <dt>{highlight(label, q)}</dt>
+                          <dd>{highlight(value, q)}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </section>
+                )}
                 {topic.id === 'races' && <RaceGuide races={races} query={q} chosen={race} choose={setRace} label={t.raceSelect} />}
+                <details
+                  className="help-details"
+                  open={q !== '' || detailsOpen}
+                  onToggle={(ev) => {
+                    if (q === '') setDetailsOpen(ev.currentTarget.open);
+                  }}
+                >
+                  <summary>{t.details}</summary>
+                  {topic.body.map((paragraph, i) => (
+                    <p key={i}>{highlight(paragraph, q)}</p>
+                  ))}
+                </details>
                 {!q && (
                   <nav className="help-pager" aria-label={t.topicNav}>
                     {prev ? <a {...link(prev.id)}>{t.previous(prev.title)}</a> : <span />}

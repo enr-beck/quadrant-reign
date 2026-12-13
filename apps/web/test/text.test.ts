@@ -38,7 +38,8 @@ describe('Wörterbücher', () => {
     const deKeys = leaves(de).map(([k]) => k);
     const enKeys = leaves(en).map(([k]) => k);
     expect(enKeys).toEqual(deKeys);
-    for (const [key, value] of [...leaves(de), ...leaves(en)]) expect(value.trim(), key).not.toBe('');
+    // Ausnahme: Themen der Hilfe ohne Faktenkasten liefern eine leere Liste
+    for (const [key, value] of [...leaves(de), ...leaves(en)]) if (!/^help\.topics\.\w+\.facts$/.test(key)) expect(value.trim(), key).not.toBe('');
   });
 
   it('decken alle IDs aus dem Kern ab', () => {

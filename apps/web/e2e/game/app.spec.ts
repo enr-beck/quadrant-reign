@@ -147,20 +147,40 @@ test('Hilfe: Themen und Suche', async ({ page }) => {
   await expect(page.locator('#help-basics')).toBeVisible();
   await expect(contents.getByRole('link', { name: 'Grundlagen' })).toHaveAttribute('aria-current', 'page');
   // Weiter zum nächsten Thema
-  await page.getByRole('navigation', { name: 'Vorheriges und nächstes Thema' }).getByRole('link', { name: /Rassen/ }).click();
+  const pager = page.getByRole('navigation', { name: 'Vorheriges und nächstes Thema' });
+  await pager.getByRole('link', { name: /Bedienung/ }).click();
+  await expect(page).toHaveURL(/#help\/interface$/);
+  await pager.getByRole('link', { name: /Rassen/ }).click();
   await expect(page).toHaveURL(/#help\/races$/);
   await expect(topics).toHaveCount(1);
   await expect(page.locator('#help-races')).toBeVisible();
   await page.screenshot({ path: 'e2e-screenshots/08-hilfe-themen.png', fullPage: true });
-  // Zahlen kommen aus den Konstanten
+  // Je Thema: Kurzfassung, wichtige Werte (aus den Konstanten), Details eingeklappt
   await contents.getByRole('link', { name: 'Schutzregeln' }).click();
-  await expect(page.locator('#help-protection')).toContainText(`Die ersten ${NEWBIE_PROTECTION_TICKS} Ticks`);
+  const protection = page.locator('#help-protection');
   await expect(page.locator('#help-basics')).toHaveCount(0);
+  await expect(protection.getByRole('note', { name: 'Kurz gesagt' })).toBeVisible();
+  await expect(protection.getByRole('region', { name: 'Wichtige Werte' })).toContainText(`Anfängerschutz${NEWBIE_PROTECTION_TICKS} Ticks`);
+  const details = protection.locator('.help-details');
+  await expect(details.getByText(`Die ersten ${NEWBIE_PROTECTION_TICKS} Ticks`)).toBeHidden();
+  await details.locator('summary').click();
+  await expect(details.getByText(`Die ersten ${NEWBIE_PROTECTION_TICKS} Ticks`)).toBeVisible();
+  await page.screenshot({ path: 'e2e-screenshots/08-hilfe-kurz-werte.png', fullPage: true });
+  // Aufgeklappt bleibt beim Themenwechsel aufgeklappt
+  await contents.getByRole('link', { name: 'Angriff & Kampf' }).click();
+  await expect(page.locator('#help-combat .help-details')).toHaveAttribute('open', '');
+  await page.locator('#help-combat .help-details > summary').click();
+  await expect(page.locator('#help-combat .help-details')).not.toHaveAttribute('open', '');
+  // Bedienung ist ein eigenes Thema (0.90.0)
+  await contents.getByRole('link', { name: 'Bedienung & Einstellungen' }).click();
+  await expect(page.locator('#help-interface')).toContainText('Während du weg warst');
 
   const search = page.getByLabel('Hilfe durchsuchen');
   await search.fill('Sabotage');
   await expect(page.locator('main').getByRole('status')).toHaveText(/Thema\/Themen gefunden/);
   const found = await topics.count();
+  // Bei einer Suche sind die Details der Treffer offen
+  await expect(page.locator('#help-espionage .help-details')).toHaveAttribute('open', '');
   expect(found).toBeGreaterThan(1);
   expect(found).toBeLessThan(all);
   await expect(contents.getByRole('link')).toHaveCount(found);
@@ -185,7 +205,7 @@ test('Hilfe: Themen und Suche', async ({ page }) => {
   await contents.getByRole('link', { name: 'Rassen & ihre Schiffe' }).click();
   const picker = races.getByRole('group', { name: 'Rasse wählen' });
   const choices = picker.getByRole('button');
-  expect(await choices.count()).toBe(10);
+  await expect(choices).toHaveCount(10);
   await expect(picker.locator('[aria-pressed="true"]')).toHaveCount(1);
   await expect(races.locator('.race-special')).toHaveCount(1);
   const other = choices.nth(3);
