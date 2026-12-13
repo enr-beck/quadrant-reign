@@ -434,6 +434,8 @@ button.info-button { min-width: 40px; min-height: 40px; padding: 0 0.3rem; verti
 .help-faq > div + div { margin-top: 0.8rem; padding-top: 0.8rem; border-top: 1px solid var(--line); }
 .help-faq dt { font-weight: bold; }
 .help-faq dd { margin: 0.3rem 0 0; }
+.help-strategies dd p { margin: 0.3rem 0 0; }
+.help-counters { margin-bottom: 0.9rem; }
 .help-faq dd a, .help-steps a, .help-steps-next a { color: var(--accent); }
 .help-steps { list-style: none; margin: 0.9rem 0; padding: 0; }
 .help-steps li { display: flex; gap: 0.7rem; align-items: flex-start; }
@@ -630,6 +632,10 @@ table.hostile-log td { vertical-align: top; }
   table.data td:empty { display: none; }
   table.data td:first-child { color: var(--accent-strong); font-weight: 600; border-bottom: 1px solid var(--line); padding-bottom: 0.35rem; margin-bottom: 0.2rem; }
   table.data td.actions { text-align: right; padding-top: 0.4rem; }
+  /* Hilfe-Strategien: langer Fließtext linksbündig, Beschriftung darüber; Kartenkopf ohne Beschriftung */
+  table.data.help-counters td[data-label] { text-align: left; }
+  table.data.help-counters td[data-label]::before { float: none; display: block; margin-right: 0; }
+  table.data.help-counters td:first-child::before { display: none; }
   .art-cell { flex-direction: row; align-items: center; gap: 0.6rem; }
   .building-art, .ship-art, .research-art { width: 72px; height: 48px; }
   table.data td.actions > * { margin-top: 0.25rem; }

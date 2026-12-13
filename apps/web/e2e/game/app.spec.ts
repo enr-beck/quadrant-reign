@@ -214,6 +214,32 @@ test('Hilfe: Glossar alphabetisch, verlinkt und durchsuchbar (0.90.0)', async ({
   await expect(page.locator('#help-glossary mark').first()).toHaveText('Berichtsstufe');
 });
 
+test('Hilfe: Strategien mit passenden Rassen und Konter-Tabelle (0.90.1)', async ({ page }) => {
+  await startGame(page);
+  await openTab(page, 'Hilfe');
+  await page.getByRole('navigation', { name: 'Themen' }).getByRole('link', { name: 'Strategien' }).click();
+  await expect(page).toHaveURL(/#help\/strategies$/);
+  const topic = page.locator('#help-strategies');
+  const items = topic.locator('.help-strategies > div');
+  await expect(items).toHaveCount(7);
+  await expect(topic.locator('.help-strategies dd a')).toHaveCount(7);
+  await expect(items.filter({ hasText: 'Spionage & Raub' })).toContainText('Passt gut zu: Nyxari, Sylphen');
+  await expect(items.filter({ hasText: 'Handel' })).toContainText('Passt gut zu: jeder Rasse');
+  // Konter-Tabelle: eine Zeile je Strategie, beschriftet für die Kartenansicht
+  const rows = topic.locator('table.help-counters tbody tr');
+  await expect(rows).toHaveCount(7);
+  await expect(rows.first().locator('td').nth(1)).toHaveAttribute('data-label', 'Was dagegen hilft');
+  await page.screenshot({ path: 'e2e-screenshots/08-hilfe-strategien.png', fullPage: true });
+  await items.filter({ hasText: 'Früher Angriff' }).getByRole('link', { name: 'Mehr dazu: Angriff & Kampf' }).click();
+  await expect(page).toHaveURL(/#help\/combat$/);
+  // Rassen nennen ihre passenden Strategien; die Suche findet Strategietexte
+  await page.getByRole('navigation', { name: 'Themen' }).getByRole('link', { name: 'Rassen & ihre Schiffe', exact: true }).click();
+  await page.locator('#help-races').getByRole('group', { name: 'Rasse wählen' }).getByRole('button', { name: 'Nyxari' }).click();
+  await expect(page.locator('#help-races .race-strategies')).toHaveText('Passende Strategien: Spionage & Raub, Handel');
+  await page.getByLabel('Hilfe durchsuchen').fill('Masse statt Klasse');
+  await expect(page.locator('#help-strategies mark').first()).toHaveText('Masse statt Klasse');
+});
+
 test('Hilfe: Themen und Suche', async ({ page }) => {
   await startGame(page);
   await openTab(page, 'Hilfe');

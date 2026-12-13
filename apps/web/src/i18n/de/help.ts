@@ -150,6 +150,67 @@ export const help = {
     homeSector: { term: 'Heimatsektor', text: () => 'Wo deine Schiffe stehen, wenn sie nicht unterwegs sind. Nur Kampfschiffe im Heimatsektor verteidigen.' },
     score: { term: 'Punkte', text: () => 'Wert deines Imperiums aus Quadranten, Einrichtungen, Schiffen und Forschung. Danach richtet sich die Rangliste.' },
   },
+  /** Strategien (0.90.1): Spielstile mit Vorgehen, Schwachpunkt und Gegenmittel; passende Rassen und Thema je Strategie in STRATEGIES (Help.tsx) */
+  strategiesLabel: 'Spielstile',
+  strategyHow: 'So geht’s',
+  strategyWeakness: 'Schwachpunkt',
+  strategyRaces: 'Passt gut zu',
+  strategyAnyRace: 'jeder Rasse',
+  counterTitle: 'Was hilft gegen welche Strategie?',
+  counterStrategy: 'Strategie',
+  counterHelps: 'Was dagegen hilft',
+  raceStrategies: 'Passende Strategien',
+  strategyItems: {
+    economy: {
+      title: 'Wirtschaftsaufbau',
+      idea: () => 'Erst wachsen, später kämpfen: Du steckst fast alles in Einrichtungen, Quadranten und Forschung und baust nur so viele Schiffe, wie zur Abschreckung nötig sind.',
+      how: (v: HelpValues) => `Weltraumhäfen und Titanium-Minen bauen, früh Quadranten annektieren (sie kommen erst nach ${v.annexTicks} Ticks) und alle Warteschlangen gefüllt halten. Den Anfängerschutz (${v.newbieTicks} Ticks) voll ausnutzen und nicht vorzeitig beenden.`,
+      weakness: () => 'Mit großem Imperium und kleiner Flotte bist du ein lohnendes Ziel, sobald der Schutz endet – größere Imperien kann jeder angreifen.',
+      counter: (v: HelpValues) => `Früh angreifen, solange die Flotte klein ist; Raub trifft die vollen Lager. Wer selbst so spielt, schützt sich mit Ressourcenbunkern (je ${v.bunkerCredits} Credits und ${v.bunkerTitanium} Titanium) und Späher-Stationen.`,
+    },
+    rush: {
+      title: 'Früher Angriff',
+      idea: () => 'Land gewinnst du am schnellsten im Kampf: Du baust früh Docks und Kampfschiffe und greifst nach dem Anfängerschutz kleinere oder schlecht verteidigte Nachbarn an.',
+      how: (v: HelpValues) => `Ziele vorher aufklären und im Kampfrechner prüfen. Mehrere Ziele abwechselnd angreifen: Dasselbe Ziel ist nach einem Angriff ${v.cooldown} Ticks gesperrt, und wer kürzlich verloren hat, verliert danach nur noch ${v.siegeYellow} bzw. ${v.siegeRed} der üblichen Quadranten und Schiffe.`,
+      weakness: (v: HelpValues) => `Unterwegs fehlen deine Schiffe daheim in der Verteidigung, und jedes Opfer hat ${v.revengeTicks} Ticks lang ein Racherecht gegen dich. Gegen viel kleinere Ziele bremst der Größenschutz die Beute.`,
+      counter: () => 'Kampfschiffe daheim behalten, Untergrundhangars und Verteidigungsforschung; nach einem Angriff das Racherecht nutzen, solange die Flotte des Angreifers noch unterwegs ist.',
+    },
+    spy: {
+      title: 'Spionage & Raub',
+      idea: () => 'Statt mit Kampfflotten schwächst du Gegner mit Spionen: Raub füllt deine Lager, Sabotage zerstört ihre Kampfschiffe ohne offene Schlacht.',
+      how: (v: HelpValues) => `Viele Spionageschiffe und Forschung für Spionageangriff und mehr Spionageaktionen. Ziele erst aufklären: Lohnend sind volle Lager, denn die KI gibt ihre Vorräte schnell aus. Spione brauchen ${v.spyTravel} Ticks hin und genauso lange zurück.`,
+      weakness: () => 'Gescheiterte Missionen kosten Spione und verraten dich. Solange deine Spione unterwegs sind, fehlen sie in deiner eigenen Spionageabwehr, und gegen Angriffe helfen sie nicht.',
+      counter: () => 'Spionageschiffe daheim und Forschung für Spionageabwehr; Ressourcenbunker schützen einen Teil der Vorräte, und wer Rohstoffe gleich verbaut, bietet wenig Beute.',
+    },
+    mass: {
+      title: 'Masse statt Klasse',
+      idea: () => 'Viele billige Schiffe statt weniger teurer: Die schiere Zahl gleicht schwächere Einzelwerte aus.',
+      how: (v: HelpValues) => `Docks und Kapazitätsforschung für Platz, Konstruktionshallen für bis zu −${v.hallMax} Schiffskosten. Die Schiffskapazität ist die Grenze – plane sie vor jedem großen Bauauftrag ein.`,
+      weakness: (v: HelpValues) => `Verlierst du Docks oder Quadranten, liegt die Flotte über der Kapazität, und jeden Tick gehen ${v.overCapacityDecay} des Überschusses verloren. Gegen Rassen mit hohen gegnerischen Kampfverlusten ist Masse teuer.`,
+      counter: () => 'Quadranten erobern, damit die Kapazität sinkt und die Flotte darüber fällt; Rassen mit hohen gegnerischen Kampfverlusten.',
+    },
+    defense: {
+      title: 'Verteidigung',
+      idea: () => 'Du machst dein Imperium so teuer zum Angreifen, dass sich niemand traut, und wächst dabei ruhig weiter.',
+      how: (v: HelpValues) => `Kampfschiffe daheim lassen, Späher-Stationen (bis +${v.scoutMax} Angriff und Verteidigung), Untergrundhangars (je ${v.hangarShips} Kampfschiffe weniger Verlust) und Forschung für Verteidigung und Kampfverluste. Abgewehrte Angriffe kosten den Angreifer Schiffe.`,
+      weakness: () => 'Verteidigung allein erobert kein Land; wer nur abwartet, fällt in der Rangliste zurück, und Spionage geht an Kampfschiffen vorbei.',
+      counter: () => 'Raub und Sabotage statt offener Angriffe; oder schneller wachsen und den Verteidiger einfach hinter sich lassen.',
+    },
+    trade: {
+      title: 'Handel',
+      idea: () => 'Du spezialisierst dich auf einen Rohstoff und tauschst den Rest am Markt – so nutzt du jeden Quadranten für das, was er am besten kann.',
+      how: (v: HelpValues) => `Eigene Angebote statt sofortiger Käufe: Wer ein wartendes Angebot annimmt, zahlt ${v.marketFee} Gebühr, und die Preise dürfen nur ${v.marketBand} um den Durchschnitt schwanken. Den Systemhandel nur im Notfall, er tauscht zum schlechtesten erlaubten Preis. Später ist Nexium eine gute Handelsware.`,
+      weakness: () => 'Du bist auf andere angewiesen: Fehlen Käufer oder Verkäufer, bleibt dir nur der teure Systemhandel. Volle Lager locken Diebe.',
+      counter: () => 'Kaum direkt zu kontern; Raub trifft Händler mit vollen Lagern am härtesten.',
+    },
+    tech: {
+      title: 'Technologie',
+      idea: () => 'Forschung zahlt sich spät aus, dann aber stark: Du forschst früh und viel und setzt am Ende auf Nexium und das Spezialschiff deiner Rasse.',
+      how: (v: HelpValues) => `Ab Tiefenbohrer Stufe ${v.nexiumRequiresLevel} schaltet Nexium-Synthese Raffinerien frei (je ${v.refineryCost} Credits), Sonderprojekte dann das Spezialschiff. Jede Raffinerie belegt einen Quadranten – wäge sie gegen Häfen und Minen ab.`,
+      weakness: () => 'Lange Zeit wenig Flotte; Forschung ist teuer, und wer früh angegriffen wird, verliert Quadranten, bevor sich die Forschung lohnt.',
+      counter: () => 'Früh unter Druck setzen, bevor die Forschung wirkt; Raub nimmt die Rohstoffe für teure Forschungsstufen.',
+    },
+  },
   topics: {
     firstSteps: {
       title: 'Erste Schritte',
@@ -209,6 +270,25 @@ export const help = {
         'Als „geplant“ markierte Boni gibt es noch nicht im Spiel; sie kommen mit einer späteren Version.',
         'Boni in Ticks gelten fest: −5 Ticks Bauzeit Einrichtungen und Quadranten verkürzt jeden Bauauftrag und jeden Quadrantenkauf um 5 Ticks, die Bauzeit Schiffe jeden Schiffsauftrag, die Flugzeit jeden Hin- und Rückflug. Mindestens 1 Tick bleibt immer.',
         'Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn er abweicht (Kosten und Bauzeit). Forschung, Späher-Stationen und Konstruktionshallen kommen im Spiel noch hinzu. Bei Spionageschiffen stehen unter Angriff und Verteidigung ihr Spionageangriff und ihre Spionageabwehr. Auf Missionen gehen alle Spionageschiffe mit Spionageangriff, auch mehrere Typen zusammen; alle Spionageschiffe stärken deine Spionageabwehr.',
+      ],
+    },
+    strategies: {
+      title: 'Strategien',
+      summary: () => [
+        'Es gibt keinen einzig richtigen Weg: Hier findest du typische Spielstile mit Vorgehen, Schwachpunkt und passenden Rassen.',
+        'Die meisten erfolgreichen Imperien mischen sie – etwa erst Wirtschaftsaufbau, dann Angriff. Die Tabelle unten zeigt, was gegen welche Strategie hilft.',
+      ],
+      facts: (): [string, string][] => [],
+      body: (v: HelpValues) => [
+        `Verteidigung: Nur Kampfschiffe in deinem Heimatsektor verteidigen. Schicke deshalb nie die ganze Flotte los, wenn Angreifer in der Nähe sind. Ressourcenbunker und Untergrundhangars sichern einen Sockel ab, auch wenn ein Kampf verloren geht.`,
+        v.corridorMax
+          ? `Größenkorridor: Du kannst Imperien mit ${v.corridorMin} bis ${v.corridorMax} deiner Quadranten angreifen. Wer wächst, bekommt andere Nachbarn – Wachstum braucht eine Flotte, die mitwächst.`
+          : `Größenkorridor: Du kannst jedes Imperium mit mindestens ${v.corridorMin} deiner Quadranten angreifen, nach oben gibt es keine Grenze. Wer schnell wächst, wird also für mehr Imperien angreifbar – Wachstum braucht eine Flotte, die mitwächst.`,
+        `Racherecht: Nach einem Angriff darfst du den Angreifer ${v.revengeTicks} Ticks lang angreifen und ausspionieren, auch wenn er zu klein für deinen Korridor ist. Kläre ihn auf: Ist seine Flotte noch unterwegs, ist er daheim verwundbar.`,
+        `Vor jedem Angriff den Kampfrechner nutzen: Er zeigt Siegchance, Verluste und Größenschutz. Gegen ein viel kleineres oder kürzlich besiegtes Ziel erobert ein Sieg weniger Land.`,
+        `Kapazität im Blick behalten: Liegt deine Flotte über der Kapazität, gehen jeden Tick ${v.overCapacityDecay} des Überschusses verloren. Ausmustern daheim erstattet ${v.dismissRefund} des Grundpreises.`,
+        'Rohstoffe nicht horten: Volle Lager locken Diebe. Was du nicht bald brauchst, verbaust du besser oder verkaufst es am Markt.',
+        'Die Galaxie zeigt Quadranten und Angriffs-Status jedes Imperiums. Wie stark ein Ziel wirklich ist, verrät erst die Aufklärung – kläre vor einem Angriff immer auf.',
       ],
     },
     quadrants: {

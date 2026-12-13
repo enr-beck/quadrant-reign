@@ -121,6 +121,66 @@ export const help: Messages['help'] = {
     homeSector: { term: 'Home sector', text: () => 'Where your ships are when they are not on the way. Only combat ships in the home sector defend.' },
     score: { term: 'Score', text: () => 'Value of your empire from quadrants, facilities, ships and research. The ranking is based on it.' },
   },
+  strategiesLabel: 'Play styles',
+  strategyHow: 'How it works',
+  strategyWeakness: 'Weak spot',
+  strategyRaces: 'Suits',
+  strategyAnyRace: 'every race',
+  counterTitle: 'What works against which strategy?',
+  counterStrategy: 'Strategy',
+  counterHelps: 'What helps against it',
+  raceStrategies: 'Suitable strategies',
+  strategyItems: {
+    economy: {
+      title: 'Economic growth',
+      idea: () => 'Grow first, fight later: you put almost everything into facilities, quadrants and research and build only as many ships as it takes to deter attackers.',
+      how: (v: HelpValues) => `Build spaceports and titanium mines, annex quadrants early (they only arrive after ${v.annexTicks} ticks) and keep every queue filled. Use the full newbie protection (${v.newbieTicks} ticks) and do not end it early.`,
+      weakness: () => 'A large empire with a small fleet is a rewarding target once the protection ends – anyone can attack larger empires.',
+      counter: (v: HelpValues) => `Attack early while the fleet is small; theft hits the full stores. If you play this way yourself, protect yourself with resource bunkers (${v.bunkerCredits} credits and ${v.bunkerTitanium} titanium each) and scout stations.`,
+    },
+    rush: {
+      title: 'Early attack',
+      idea: () => 'Battle is the fastest way to win land: you build docks and combat ships early and attack smaller or poorly defended neighbours once the newbie protection ends.',
+      how: (v: HelpValues) => `Scout targets first and check them in the combat calculator. Alternate between several targets: the same target is locked for ${v.cooldown} ticks after an attack, and an empire that lost recently only loses ${v.siegeYellow} or ${v.siegeRed} of the usual quadrants and ships.`,
+      weakness: (v: HelpValues) => `Ships on the way are missing from your defense at home, and every victim has a right of revenge against you for ${v.revengeTicks} ticks. Against much smaller targets, size protection reduces the spoils.`,
+      counter: () => 'Keep combat ships at home, build underground hangars and research defense; after an attack, use the right of revenge while the attacker’s fleet is still on the way.',
+    },
+    spy: {
+      title: 'Espionage & theft',
+      idea: () => 'Instead of combat fleets, you weaken rivals with spies: theft fills your stores, sabotage destroys their combat ships without an open battle.',
+      how: (v: HelpValues) => `Many spy ships and research for espionage attack and more espionage actions. Scout targets first: full stores are worth it, because the AI spends its resources quickly. Spies need ${v.spyTravel} ticks to get there and as long to return.`,
+      weakness: () => 'Failed missions cost spies and give you away. While your spies are away they are missing from your own espionage defense, and they do not help against attacks.',
+      counter: () => 'Spy ships at home and research for espionage defense; resource bunkers protect part of your stock, and spending resources right away leaves little to steal.',
+    },
+    mass: {
+      title: 'Quantity over quality',
+      idea: () => 'Many cheap ships instead of a few expensive ones: sheer numbers make up for weaker individual values.',
+      how: (v: HelpValues) => `Docks and capacity research for room, construction halls for up to −${v.hallMax} ship cost. Ship capacity is the limit – plan it before every large build order.`,
+      weakness: (v: HelpValues) => `If you lose docks or quadrants, the fleet is over capacity and ${v.overCapacityDecay} of the excess is lost every tick. Against races with high enemy combat losses, numbers are expensive.`,
+      counter: () => 'Conquer quadrants so that capacity drops and the fleet falls over it; races with high enemy combat losses.',
+    },
+    defense: {
+      title: 'Defense',
+      idea: () => 'You make your empire so costly to attack that nobody dares, and keep growing calmly.',
+      how: (v: HelpValues) => `Keep combat ships at home, build scout stations (up to +${v.scoutMax} attack and defense), underground hangars (${v.hangarShips} fewer combat ships lost each) and research defense and combat losses. Repelled attacks cost the attacker ships.`,
+      weakness: () => 'Defense alone conquers no land; waiting falls behind in the ranking, and espionage bypasses combat ships.',
+      counter: () => 'Theft and sabotage instead of open attacks; or grow faster and simply leave the defender behind.',
+    },
+    trade: {
+      title: 'Trade',
+      idea: () => 'You specialise in one resource and trade the rest at the market – so every quadrant does what it does best.',
+      how: (v: HelpValues) => `Post your own offers instead of buying at once: whoever accepts a waiting offer pays a ${v.marketFee} fee, and prices may only move ${v.marketBand} around the average. Use the system trade only in emergencies, it trades at the worst allowed price. Later, Nexium is good trading stock.`,
+      weakness: () => 'You depend on others: without buyers or sellers only the expensive system trade is left. Full stores attract thieves.',
+      counter: () => 'Hard to counter directly; theft hits traders with full stores hardest.',
+    },
+    tech: {
+      title: 'Technology',
+      idea: () => 'Research pays off late, but then strongly: you research early and a lot and end up relying on Nexium and your race’s special ship.',
+      how: (v: HelpValues) => `From Deep Drilling level ${v.nexiumRequiresLevel}, Nexium Synthesis unlocks refineries (${v.refineryCost} credits each), then Special Projects the special ship. Every refinery occupies a quadrant – weigh it against spaceports and mines.`,
+      weakness: () => 'Little fleet for a long time; research is expensive, and if you are attacked early you lose quadrants before the research pays off.',
+      counter: () => 'Put pressure on early, before the research takes effect; theft takes the resources for expensive research levels.',
+    },
+  },
   topics: {
     firstSteps: {
       title: 'First steps',
@@ -180,6 +240,25 @@ export const help: Messages['help'] = {
         'Bonuses marked as “planned” are not in the game yet; they will come with a later version.',
         'Bonuses in ticks are fixed: −5 ticks build time of facilities and quadrants shortens every build order and every quadrant purchase by 5 ticks, ship build time every ship order, flight time every outbound and return flight. At least 1 tick always remains.',
         'The tables show the values with the race bonus, and the base value in brackets where it differs (cost and build time). Research, scout stations and construction halls add to them in the game. For spy ships, attack and defense are their espionage attack and espionage defense. Missions can use every spy ship with espionage attack, several types together; all spy ships add to your espionage defense.',
+      ],
+    },
+    strategies: {
+      title: 'Strategies',
+      summary: () => [
+        'There is no single right way: here you find typical play styles with how they work, their weak spot and the races that suit them.',
+        'Most successful empires mix them – for example economic growth first, then attack. The table below shows what works against which strategy.',
+      ],
+      facts: (): [string, string][] => [],
+      body: (v: HelpValues) => [
+        'Defense: only combat ships in your home sector defend. So never send out your whole fleet when attackers are near. Resource bunkers and underground hangars secure a base even if a battle is lost.',
+        v.corridorMax
+          ? `Size corridor: you can attack empires with ${v.corridorMin} to ${v.corridorMax} of your quadrants. As you grow, your neighbours change – growth needs a fleet that grows with it.`
+          : `Size corridor: you can attack every empire with at least ${v.corridorMin} of your quadrants; there is no upper limit. So the faster you grow, the more empires can attack you – growth needs a fleet that grows with it.`,
+        `Right of revenge: after an attack you may attack and spy on the attacker for ${v.revengeTicks} ticks, even if they are too small for your corridor. Scout them: if their fleet is still on the way, they are vulnerable at home.`,
+        'Use the combat calculator before every attack: it shows the chance of winning, the losses and size protection. Against a much smaller or recently defeated target, a win conquers less land.',
+        `Watch your capacity: if your fleet is over capacity, ${v.overCapacityDecay} of the excess is lost every tick. Dismissing ships at home refunds ${v.dismissRefund} of the base price.`,
+        'Do not hoard resources: full stores attract thieves. What you will not need soon is better built or sold at the market.',
+        'The galaxy shows the quadrants and attack status of every empire. Only reconnaissance reveals how strong a target really is – always scout before an attack.',
       ],
     },
     quadrants: {

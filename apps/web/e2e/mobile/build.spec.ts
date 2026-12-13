@@ -55,6 +55,14 @@ forEachWidth((width) => {
     await expectMobileLayout(page, width, 'Hilfe mit Rassenflotten');
     await races.getByTestId('race-fleet').first().scrollIntoViewIfNeeded();
     await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-90-hilfe-flotten.png` });
+
+    // Strategien: Karten und Konter-Tabelle passen auf den Bildschirm (0.90.1)
+    await page.getByRole('navigation', { name: 'Themen' }).getByRole('link', { name: 'Strategien', exact: true }).tap();
+    const strategies = page.locator('#help-strategies');
+    await expect(strategies.locator('table.help-counters tbody tr')).toHaveCount(7);
+    await expectMobileLayout(page, width, 'Hilfe mit Strategien');
+    await strategies.locator('table.help-counters').scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-90-hilfe-strategien.png` });
   });
 
   test('„In Arbeit“ nach Art gruppiert passt auf den Bildschirm (Feedback #25)', async ({ page }) => {

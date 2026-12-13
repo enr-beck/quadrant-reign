@@ -6,9 +6,10 @@ import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
   '0.90.1': {
-    title: 'Bilder für die Forschung',
+    title: 'Bilder für die Forschung und Strategie-Tipps',
     items: [
       added('Jede Forschung hat jetzt ein eigenes Bild, z. B. einen Bohrturm für den Tiefenbohrer, ein halb getarntes Schiff für die Tarnfelder oder einen Bauplan für die Sonderprojekte. In der Tabelle steht es neben dem Namen, im Baum bei der ausgewählten Forschung. Wie die Bilder für Gebäude und Schiffe lässt es sich unter Einstellungen → Darstellung an- oder ausschalten.'),
+      added('Hilfe: Das neue Thema „Strategien“ stellt sieben Spielstile vor – Wirtschaftsaufbau, früher Angriff, Spionage & Raub, Masse statt Klasse, Verteidigung, Handel und Technologie – jeweils mit Vorgehen, Schwachpunkt und passenden Rassen. Eine Tabelle zeigt, was gegen welche Strategie hilft, und bei jeder Rasse stehen ihre passenden Strategien.'),
       fixed('Forschung: Die Stufe („0 / 10“) bricht nicht mehr auf zwei Zeilen um.'),
     ],
   },

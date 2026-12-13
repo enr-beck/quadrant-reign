@@ -118,6 +118,8 @@ type FaqId = keyof Messages['help']['faqItems'];
 
 type GlossaryId = keyof Messages['help']['glossaryItems'];
 
+type StrategyId = keyof Messages['help']['strategyItems'];
+
 /** Erste Schritte (0.90.0): je Schritt das Thema mit allen Details (vollständig, sonst Typfehler); Reihenfolge aus FIRST_STEPS. */
 const FIRST_STEP_TOPICS: Readonly<Record<FirstStepId, TopicId>> = {
   empire: 'races',
@@ -152,6 +154,17 @@ const GLOSSARY_TOPICS: Readonly<Record<GlossaryId, TopicId>> = {
   score: 'formulas',
 };
 
+/** Strategien (0.90.1) in Anzeigereihenfolge: passende Rassen (Empfehlung nach ihren Boni, leer = jede Rasse) und Thema mit allen Details. */
+const STRATEGIES: Readonly<Record<StrategyId, { races: readonly RaceId[]; topic: TopicId }>> = {
+  economy: { races: ['terran', 'lumen', 'sylph'], topic: 'buildings' },
+  rush: { races: ['drakonid', 'chitari', 'pyrarch', 'umbrite'], topic: 'combat' },
+  spy: { races: ['nyxari', 'sylph'], topic: 'espionage' },
+  mass: { races: ['collective', 'terran'], topic: 'ships' },
+  defense: { races: ['korund', 'umbrite', 'terran'], topic: 'buildings' },
+  trade: { races: [], topic: 'market' },
+  tech: { races: ['lumen', 'korund'], topic: 'nexium' },
+};
+
 /** Häufige Fragen (0.90.0) in Anzeigereihenfolge, je Frage das Thema mit allen Details (vollständig, sonst Typfehler). */
 const FAQ_TOPICS: Readonly<Record<FaqId, TopicId>> = {
   attacked: 'interface',
@@ -169,7 +182,7 @@ const FAQ_TOPICS: Readonly<Record<FaqId, TopicId>> = {
 
 /** Themen in Gruppen (0.90.0): links als Inhaltsverzeichnis, rechts nur das gewählte Thema. */
 const TOPIC_GROUPS: readonly { id: GroupId; topics: readonly TopicId[] }[] = [
-  { id: 'start', topics: ['firstSteps', 'basics', 'interface', 'faq', 'glossary', 'races', 'quests'] },
+  { id: 'start', topics: ['firstSteps', 'basics', 'interface', 'faq', 'glossary', 'races', 'strategies', 'quests'] },
   { id: 'build', topics: ['quadrants', 'buildings', 'research', 'queues', 'nexium'] },
   { id: 'military', topics: ['ships', 'specialShips', 'combat', 'espionage', 'protection'] },
   { id: 'more', topics: ['market', 'formulas', 'online'] },
@@ -184,7 +197,8 @@ const RELATED: Record<TopicId, readonly TopicId[]> = {
   interface: ['basics', 'online'],
   faq: ['basics', 'combat', 'espionage'],
   glossary: ['basics', 'faq', 'protection'],
-  races: ['ships', 'specialShips'],
+  races: ['strategies', 'ships', 'specialShips'],
+  strategies: ['races', 'combat', 'protection'],
   quests: ['basics', 'queues'],
   quadrants: ['buildings', 'queues', 'combat'],
   buildings: ['quadrants', 'nexium', 'ships'],
@@ -344,13 +358,21 @@ function raceGuide(i18n: I18n) {
       bonuses: `${i18n.m.raceGuide.bonuses}: ${raceBonusLines(i18n, id).join(', ')}`,
       planned: plannedRaceBonuses(i18n, id).length > 0 ? `${i18n.m.raceGuide.planned}: ${plannedRaceBonuses(i18n, id).join(', ')}` : null,
       special: special ? i18n.m.raceGuide.specialShipLine(special.name, special.ability) : null,
+      strategies: `${i18n.m.help.raceStrategies}: ${raceStrategyNames(i18n, id).join(', ')}`,
       table: raceShipTable(i18n, id),
     };
   });
 }
 
+/** Strategien, zu denen die Rasse passt; „Handel“ (ohne feste Rassen) passt zu jeder. */
+function raceStrategyNames(i18n: I18n, race: RaceId): string[] {
+  return (Object.entries(STRATEGIES) as [StrategyId, (typeof STRATEGIES)[StrategyId]][])
+    .filter(([, s]) => s.races.length === 0 || s.races.includes(race))
+    .map(([id]) => i18n.m.help.strategyItems[id].title);
+}
+
 function raceTexts(race: RaceGuideEntry): string[] {
-  return [race.name, race.description, race.bonuses, race.planned ?? '', race.special ?? '', ...race.table.rows.flatMap((r) => r.cells)];
+  return [race.name, race.description, race.bonuses, race.planned ?? '', race.special ?? '', race.strategies, ...race.table.rows.flatMap((r) => r.cells)];
 }
 
 function RaceDetails({ race, query }: { race: RaceGuideEntry; query: string }) {
@@ -364,6 +386,7 @@ function RaceDetails({ race, query }: { race: RaceGuideEntry; query: string }) {
       <p>{highlight(race.bonuses, query)}</p>
       {race.planned && <p className="dim planned">{highlight(race.planned, query)}</p>}
       {race.special && <p className="race-special">{highlight(race.special, query)}</p>}
+      <p className="race-strategies">{highlight(race.strategies, query)}</p>
       <table className="data race-ships">
         <thead>
           <tr>
@@ -452,6 +475,11 @@ export function Help({ game, sub }: { game?: GameApi; navigate: Navigate; sub?: 
   // Mit Spielstand abgehakt (game-core), ohne Spiel nur die Liste
   const done = game ? getFirstSteps(game.view.self) : FIRST_STEPS.map((step) => ({ id: step.id, done: false }));
   const firstSteps = done.map(({ id, done }) => ({ id, done, topic: FIRST_STEP_TOPICS[id], title: t.firstStepItems[id].title, text: t.firstStepItems[id].text(values) }));
+  const strategies = (Object.entries(STRATEGIES) as [StrategyId, (typeof STRATEGIES)[StrategyId]][]).map(([id, { races: ids, topic }]) => {
+    const item = t.strategyItems[id];
+    const raceNames = ids.length > 0 ? ids.map((r) => m.races[r].name).join(', ') : t.strategyAnyRace;
+    return { id, topic, title: item.title, idea: item.idea(), how: item.how(values), weakness: item.weakness(values), counter: item.counter(values), races: `${t.strategyRaces}: ${raceNames}` };
+  });
   const glossary = (Object.entries(GLOSSARY_TOPICS) as [GlossaryId, TopicId][])
     .map(([id, topic]) => ({ id, topic, term: t.glossaryItems[id].term, text: t.glossaryItems[id].text(values) }))
     .sort((a, b) => a.term.localeCompare(b.term, lang));
@@ -461,6 +489,7 @@ export function Help({ game, sub }: { game?: GameApi; navigate: Navigate; sub?: 
     faq: faq.flatMap((f) => [f.question, f.answer]),
     firstSteps: firstSteps.flatMap((s) => [s.title, s.text]),
     glossary: glossary.flatMap((g) => [g.term, g.text]),
+    strategies: strategies.flatMap((s) => [s.title, s.idea, s.how, s.weakness, s.counter, s.races]),
   };
   const topics = TOPIC_IDS.map((id) => ({
     id,
@@ -613,6 +642,46 @@ export function Help({ game, sub }: { game?: GameApi; navigate: Navigate; sub?: 
                       </div>
                     ))}
                   </dl>
+                )}
+                {topic.id === 'strategies' && (
+                  <>
+                    <dl className="help-faq help-strategies" aria-label={t.strategiesLabel}>
+                      {strategies.map((s) => (
+                        <div key={s.id}>
+                          <dt>{highlight(s.title, q)}</dt>
+                          <dd>
+                            <p>{highlight(s.idea, q)}</p>
+                            <p>
+                              <strong>{t.strategyHow}:</strong> {highlight(s.how, q)}
+                            </p>
+                            <p>
+                              <strong>{t.strategyWeakness}:</strong> {highlight(s.weakness, q)}
+                            </p>
+                            <p className="dim">
+                              {highlight(s.races, q)} · <a {...link(s.topic)}>{t.faqMore(t.topics[s.topic].title)}</a>
+                            </p>
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                    <h3>{t.counterTitle}</h3>
+                    <table className="data help-counters">
+                      <thead>
+                        <tr>
+                          <th>{t.counterStrategy}</th>
+                          <th>{t.counterHelps}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {strategies.map((s) => (
+                          <tr key={s.id}>
+                            <td data-label={t.counterStrategy}>{highlight(s.title, q)}</td>
+                            <td data-label={t.counterHelps}>{highlight(s.counter, q)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </>
                 )}
                 {topic.id === 'races' && <RaceGuide races={races} query={q} chosen={race} choose={setRace} label={t.raceSelect} />}
                 {topic.body.length > 0 && (
