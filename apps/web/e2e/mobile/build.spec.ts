@@ -313,6 +313,7 @@ forEachWidth((width) => {
     await openTab(page, 'Forschung', 'tap');
     await page.getByRole('row', { name: /^Waffentechnologie/ }).getByRole('button', { name: 'Einreihen' }).tap();
     await expect(page.getByRole('list', { name: 'Warteschlange: Forschung' })).toContainText('wartet:');
+    await expect(page.getByRole('list', { name: 'Warteschlange: Forschung' })).toContainText('fertig frühestens in');
     await expectMobileLayout(page, width, 'Warteschlange Forschung');
     await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-37-warteschlange-forschung.png`, fullPage: true });
     // Leeren mit Rückfrage

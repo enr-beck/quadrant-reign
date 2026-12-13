@@ -58,6 +58,10 @@ export const queue = {
   waiting: (reason: string) => `wartet: ${reason}`,
   next: 'startet mit dem nächsten Tick',
   afterPrevious: 'startet nach dem Eintrag darüber',
+  /** Forschungs-Warteschlange (0.90.3): Dauer der Stufe und frühestes Ende */
+  duration: (n: N) => `Dauer ${n} Tick(s)`,
+  finishIn: (n: N) => `fertig frühestens in ${n} Tick(s)`,
+  finishAt: (time: string) => `frühestens gegen ${time}`,
   up: (what: string) => `${what} nach oben`,
   down: (what: string) => `${what} nach unten`,
   remove: (what: string) => `${what} entfernen`,

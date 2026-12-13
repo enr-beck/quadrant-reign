@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { getResearchQueueLevels, QUEUE_MAX_ENTRIES, queuedOrderAction, type QueueKind } from '@quadrant-reign/game-core';
+import { getResearchQueueLevels, getResearchQueueTimes, QUEUE_MAX_ENTRIES, queuedOrderAction, type QueueKind } from '@quadrant-reign/game-core';
+import { finishEstimate } from '../game/progress';
 import { queuedOrderText, reasonText } from '../game/text';
 import type { GameApi } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
@@ -14,11 +15,14 @@ import { ActionButton, ConfirmAction, Panel } from './ui';
  */
 export function QueuePanel({ game, kind, hideEmpty = false }: { game: GameApi; kind: QueueKind; hideEmpty?: boolean }) {
   const i18n = useI18n();
-  const { m, fmt } = i18n;
+  const { m, fmt, fmtTime } = i18n;
   const t = m.queue;
   const { playerId, self: e } = game.view;
   const entries = e.queues[kind];
   const levels = kind === 'research' ? getResearchQueueLevels(e) : [];
+  // Forschung (0.90.3): Dauer je Stufe und frühestes Ende, online auch als Uhrzeit
+  const times = kind === 'research' ? getResearchQueueTimes(e) : [];
+  const online = game.online;
   const title = t.titles[kind];
   const [confirming, setConfirming] = useState(false);
   if (hideEmpty && entries.length === 0) return null;
@@ -69,6 +73,7 @@ export function QueuePanel({ game, kind, hideEmpty = false }: { game: GameApi; k
                   ) : (
                     <span className="dim queue-status">{t.afterPrevious}</span>
                   )}
+                  {times[i] && queueTime(times[i])}
                 </span>
                 <span className="queue-buttons">
                   <ActionButton game={game} holdPosition={false} className="icon" label={t.up(label)} action={{ type: 'QUEUE_MOVE', empireId: playerId, entryId: entry.id, direction: 'up' }}>
@@ -89,4 +94,14 @@ export function QueuePanel({ game, kind, hideEmpty = false }: { game: GameApi; k
       {kind !== 'annex' && <p className="dim small">{t.note}</p>}
     </Panel>
   );
+
+  function queueTime(time: { duration: number; finishIn: number }) {
+    const eta = online ? finishEstimate(time.finishIn, online.nextTickAt, online.tickIntervalMs) : null;
+    return (
+      <span className="dim queue-time">
+        {t.duration(fmt(time.duration))} · {t.finishIn(fmt(time.finishIn))}
+        {eta !== null && <> · {t.finishAt(fmtTime(eta))}</>}
+      </span>
+    );
+  }
 }

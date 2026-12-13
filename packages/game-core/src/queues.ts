@@ -5,7 +5,7 @@
  */
 import { BUILDINGS, QUEUE_MAX_ENTRIES, RESEARCH, SHIPS } from './constants';
 import { fail, hasOwn, isPositiveInteger, OK, REASONS } from './reasons';
-import { hasFreeResearchSlot } from './research';
+import { getResearchDuration, hasFreeResearchSlot } from './research';
 import type {
   Empire,
   EmpireId,
@@ -87,6 +87,28 @@ export function getResearchQueueLevels(empire: Empire): number[] {
   return empire.queues.research.map((entry, i) =>
     entry.kind === 'research' ? getPlannedResearchLevels(empire, i)[entry.research] + 1 : 0,
   );
+}
+
+/** Zeiten eines Eintrags der Forschungs-Warteschlange (Anzeige der Dauer, 0.90.3). */
+export interface ResearchQueueTime {
+  /** Dauer der Stufe in Ticks */
+  duration: number;
+  /**
+   * Frühestes Ende in Ticks ab jetzt, wenn jeder Eintrag sofort nach dem vorigen startet. Ein Tick zählt zuerst die
+   * laufende Forschung weiter und startet danach den nächsten Eintrag: mit laufender Forschung beginnt der erste
+   * Eintrag nach deren Restzeit, sonst am Ende des nächsten Ticks. Wartet ein Eintrag auf Ressourcen, wird es später.
+   */
+  finishIn: number;
+}
+
+/** Dauer und frühestes Ende je Eintrag der Forschungs-Warteschlange (gleiche Reihenfolge). */
+export function getResearchQueueTimes(empire: Empire): ResearchQueueTime[] {
+  let elapsed = empire.activeResearch ? empire.activeResearch.ticksLeft : 1;
+  return empire.queues.research.map((entry) => {
+    const duration = entry.kind === 'research' ? getResearchDuration(empire, entry.research) : 0;
+    elapsed += duration;
+    return { duration, finishIn: elapsed };
+  });
 }
 
 /** Forschung nach den geplanten Stufen: Höchststufe und Voraussetzungen. */

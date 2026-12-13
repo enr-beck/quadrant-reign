@@ -178,6 +178,11 @@ test('Warteschlangen: einreihen, verschieben, entfernen, Start im nächsten Tick
   await expect(research.getByRole('listitem').first()).toContainText('Waffentechnologie, Stufe 1');
   await expect(research.getByRole('listitem').first()).toContainText('wartet: Nicht genug Credits');
   await expect(research.getByRole('listitem').last()).toContainText('Waffentechnologie, Stufe 2');
+  // Dauer und frühestes Ende je Eintrag (0.90.3); das Ende des zweiten folgt auf das des ersten
+  const times = research.locator('.queue-time');
+  await expect(times.first()).toHaveText(/^Dauer \d+ Tick\(s\) · fertig frühestens in \d+ Tick\(s\)$/);
+  const finish = async (i: number) => Number((await times.nth(i).textContent())!.match(/in (\d+) Tick/)![1]);
+  expect(await finish(1)).toBeGreaterThan(await finish(0));
   await page.screenshot({ path: 'e2e-screenshots/15-warteschlange-forschung.png', fullPage: true });
 });
 

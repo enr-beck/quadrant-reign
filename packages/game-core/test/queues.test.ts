@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { applyAction } from '../src/actions';
 import { BUILDINGS, QUEUE_MAX_ENTRIES, RACES, RESEARCH, STANDARD_BUILD_TICKS } from '../src/constants';
 import { getAnnexCost, getCreditsPerTick, getFreeQuadrants, getShipCapacity, getUsedCapacity } from '../src/modifiers';
-import { getResearchQueueLevels } from '../src/queues';
-import { getResearchCost } from '../src/research';
+import { getResearchQueueLevels, getResearchQueueTimes } from '../src/queues';
+import { getResearchCost, getResearchDuration } from '../src/research';
 import { updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
 import { REASONS } from '../src/reasons';
@@ -258,5 +258,50 @@ describe('Warteschlangen – Abarbeiten im Tick', () => {
     const a = run();
     expect(a).toEqual(run());
     expect(JSON.parse(JSON.stringify(a))).toEqual(a);
+  });
+});
+
+describe('Warteschlangen – Dauer der Forschung (0.90.3)', () => {
+  /** Tick, in dem jede Forschung fertig wurde (Ereignis RESEARCH_COMPLETED), in Reihenfolge */
+  function completionTicks(state: GameState, count: number): number[] {
+    const done: number[] = [];
+    let s = state;
+    for (let i = 0; i < 500 && done.length < count; i++) {
+      const before = s.nextEventId;
+      s = advanceTick(s);
+      const fresh = s.events.filter((e) => e.id >= before && e.empireId === P && e.type === 'RESEARCH_COMPLETED');
+      done.push(...fresh.map(() => s.tick - state.tick));
+    }
+    return done;
+  }
+
+  it('ohne laufende Forschung: erster Eintrag startet am Ende des nächsten Ticks, die Vorhersage trifft den echten Ablauf', () => {
+    let s = rich(newGame());
+    s = add(s, { kind: 'research', research: 'economicDevelopment' });
+    s = add(s, { kind: 'research', research: 'economicDevelopment' });
+    s = add(s, { kind: 'research', research: 'weaponTech' });
+    const times = getResearchQueueTimes(empire(s));
+    const d = getResearchDuration(empire(s), 'economicDevelopment');
+    expect(times.map((t) => t.duration)).toEqual([d, d, getResearchDuration(empire(s), 'weaponTech')]);
+    expect(times[0]!.finishIn).toBe(1 + d);
+    expect(completionTicks(s, 3)).toEqual(times.map((t) => t.finishIn));
+  });
+
+  it('mit laufender Forschung: Einträge beginnen nach deren Restzeit', () => {
+    let s = rich(newGame());
+    s = applyAction(s, { type: 'START_RESEARCH', empireId: P, research: 'economicDevelopment' });
+    s = advanceTick(s);
+    s = add(s, { kind: 'research', research: 'weaponTech' });
+    s = add(s, { kind: 'research', research: 'defenseBelt' });
+    const left = empire(s).activeResearch!.ticksLeft;
+    const times = getResearchQueueTimes(empire(s));
+    expect(times[0]!.finishIn).toBe(left + times[0]!.duration);
+    expect(times[1]!.finishIn).toBe(times[0]!.finishIn + times[1]!.duration);
+    // laufende Forschung zuerst, danach die beiden Einträge genau zur Vorhersage
+    expect(completionTicks(s, 3)).toEqual([left, ...times.map((t) => t.finishIn)]);
+  });
+
+  it('leere Warteschlange: keine Zeiten', () => {
+    expect(getResearchQueueTimes(empire(newGame()))).toEqual([]);
   });
 });

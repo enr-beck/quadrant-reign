@@ -5,6 +5,12 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.90.3': {
+    title: 'Dauer in der Forschungs-Warteschlange',
+    items: [
+      added('Die Forschungs-Warteschlange zeigt bei jedem Eintrag, wie lange die Forschung dauert und in wie vielen Ticks sie frühestens fertig ist – der Reihe nach gerechnet. Online siehst du zusätzlich die ungefähre Uhrzeit.'),
+    ],
+  },
   '0.90.2': {
     title: 'Bilder im Forschungsbaum',
     items: [

@@ -3,6 +3,12 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.90.3': {
+    title: 'Durations in the research queue',
+    items: [
+      added('The research queue now shows for every entry how long the research takes and in how many ticks it is done at the earliest – counted in queue order. Online you also see the approximate time of day.'),
+    ],
+  },
   '0.90.2': {
     title: 'Pictures in the research tree',
     items: [
