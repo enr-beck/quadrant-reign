@@ -12,6 +12,7 @@ export const newsEntries: NewsEntries = {
       changed('Size protection now counts quadrants instead of points, just like the choice of attack targets. A large fleet or a lot of research no longer lowers your own conquest: with 340 against 260 quadrants you now conquer 15 instead of 9 quadrants. Against an empire twice its size the defender still loses only a quarter.'),
       changed('The combat calculator shows your and your opponent\'s quadrants for size protection.'),
       changed('On smartphones, language, theme and graphics on the start page and info pages are now in the menu, like in the game. This leaves more room at the top.'),
+      changed('The help is clearer: topics are sorted into groups, and only one topic is shown at a time – with links to the previous and next one. For races you pick one race instead of seeing all ten in a row. The search still shows all matching topics.'),
     ],
   },
   '0.89.0': {

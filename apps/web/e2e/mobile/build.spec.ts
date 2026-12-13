@@ -35,8 +35,12 @@ forEachWidth((width) => {
 
     // Hilfe: Flotte je Rasse über der Schiffstabelle
     await openTab(page, 'Hilfe', 'tap');
+    await expectMobileLayout(page, width, 'Hilfe mit Themengruppen');
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-90-hilfe-themen.png` });
+    await page.getByRole('navigation', { name: 'Themen' }).getByRole('link', { name: 'Rassen & ihre Schiffe', exact: true }).tap();
     const races = page.locator('#help-races');
-    await expect(races.getByTestId('race-fleet')).toHaveCount(10);
+    await expect(races.getByRole('group', { name: 'Rasse wählen' }).getByRole('button')).toHaveCount(10);
+    await expect(races.getByTestId('race-fleet')).toHaveCount(1);
     await expectMobileLayout(page, width, 'Hilfe mit Rassenflotten');
     await races.getByTestId('race-fleet').first().scrollIntoViewIfNeeded();
     await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-90-hilfe-flotten.png` });
@@ -150,6 +154,7 @@ forEachWidth((width) => {
     await expectMobileLayout(page, width, 'Werft mit effektiven Werten');
     await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-65-schiffswerte.png`);
     await openTab(page, 'Hilfe', 'tap');
+    await page.getByRole('navigation', { name: 'Themen' }).getByRole('link', { name: 'Formeln & Zeiten', exact: true }).tap();
     await expect(page.locator('#help-formulas')).toContainText('Deine Dauern jetzt');
     await expectMobileLayout(page, width, 'Hilfe mit Formeln');
     await page.locator('#help-formulas').screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-66-formeln.png` });

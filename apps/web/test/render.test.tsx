@@ -310,18 +310,24 @@ describe('Ansichten rendern ohne Fehler', () => {
   it('Startbildschirm und Hilfe verlinken die Spielanleitung', () => {
     const start = renderToStaticMarkup(<NewGame onStart={() => {}} loadStatus="none" online={onlineProps()} />);
     expect(start).toContain('<a class="button" href="#gameplay">Spielanleitung</a>');
-    const help = renderToStaticMarkup(<Help game={api(midGame())} navigate={() => {}} />);
+    const session = midGame();
+    const help = renderToStaticMarkup(<Help game={api(session)} navigate={() => {}} sub="combat" />);
     expect(help).toContain('href="#gameplay">Spielanleitung mit Bildern</a>');
-    // Inhaltsverzeichnis mit eigener Adresse je Thema
-    expect(help).toContain('<a href="#help/combat">');
+    // Inhaltsverzeichnis mit eigener Adresse je Thema, nur das gewählte Thema (0.90.0)
+    expect(help).toContain('<a href="#help/basics">');
+    expect(help).toContain('<a href="#help/combat" aria-current="page">');
     expect(help).toContain('id="help-combat"');
-    // Rassen mit Boni und Schiffstabelle (Werte aus game-core)
-    expect(help).toContain('Rassen &amp; ihre Schiffe');
-    expect(help).toContain(`Boni: −30${NBSP}% Kampfverluste, +20${NBSP}% eroberte Quadranten, −10 Ticks Flugzeit`);
-    expect(help).toContain('<td class="num" data-label="Angriff">54</td>');
+    expect(help).not.toContain('id="help-basics"');
+    // Rassen mit Boni und Schiffstabelle (Werte aus game-core), zuerst die eigene Rasse
+    const races = renderToStaticMarkup(<Help game={api(session)} navigate={() => {}} sub="races" />);
+    expect(races).toContain('Rassen &amp; ihre Schiffe');
+    expect(races).toContain(`Boni: −30${NBSP}% Kampfverluste, +20${NBSP}% eroberte Quadranten, −10 Ticks Flugzeit`);
+    expect(races).toContain('<td class="num" data-label="Angriff">54</td>');
+    expect(races.match(/class="race-guide"/g)).toHaveLength(1);
     // Phase 89: keine geplanten Boni mehr
-    expect(help).not.toContain('class="dim planned"');
-    expect(help).toContain('<td class="num" data-label="Credits">850 (1.000)</td>');
+    expect(races).not.toContain('class="dim planned"');
+    const collective = { ...session, state: updateEmpire(session.state, session.playerId, (e) => ({ ...e, race: 'collective' as const })) };
+    expect(renderToStaticMarkup(<Help game={api(collective)} navigate={() => {}} sub="races" />)).toContain('<td class="num" data-label="Credits">850 (1.000)</td>');
   });
 
   it('Spielanleitung je Sprache, mit Rückweg ins Spiel oder zum Start', () => {

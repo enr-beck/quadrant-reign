@@ -9,6 +9,11 @@ export const help: Messages['help'] = {
   contents: 'Topics',
   noResults: (q: string) => `Nothing found for "${q}".`,
   results: (n: N) => `${n} topic(s) found`,
+  groups: { start: 'Getting started', build: 'Building up', military: 'Fleet & war', more: 'Trade & more' },
+  previous: (title: string) => `← ${title}`,
+  next: (title: string) => `${title} →`,
+  topicNav: 'Previous and next topic',
+  raceSelect: 'Choose race',
   topics: {
     basics: {
       title: 'Basics',

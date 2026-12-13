@@ -36,6 +36,11 @@ export const help = {
   contents: 'Themen',
   noResults: (q: string) => `Nichts gefunden für „${q}“.`,
   results: (n: N) => `${n} Thema/Themen gefunden`,
+  groups: { start: 'Einstieg', build: 'Aufbau', military: 'Flotte & Krieg', more: 'Handel & Mehr' },
+  previous: (title: string) => `← ${title}`,
+  next: (title: string) => `${title} →`,
+  topicNav: 'Vorheriges und nächstes Thema',
+  raceSelect: 'Rasse wählen',
   topics: {
     basics: {
       title: 'Grundlagen',

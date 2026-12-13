@@ -84,6 +84,7 @@ test('Werft erklärt effektive Schiffswerte, Hilfe zeigt Formeln und eigene Daue
   await expect(tip).toHaveCount(0);
 
   await openTab(page, 'Hilfe');
+  await page.getByRole('navigation', { name: 'Themen' }).getByRole('link', { name: 'Formeln & Zeiten', exact: true }).click();
   const formulas = page.locator('#help-formulas');
   await expect(formulas).toContainText('Formeln & Zeiten');
   await expect(formulas).toContainText(/Angriffsflotte \d+ Ticks je Richtung/);

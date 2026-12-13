@@ -115,6 +115,7 @@ test('Ohne Spiel: Hilfe und Neuigkeiten als eigene Seiten vom Startbildschirm', 
 
   await page.getByRole('link', { name: 'Hilfe', exact: true }).click();
   await expect(page.getByRole('navigation', { name: 'Themen' })).toBeVisible();
+  await page.getByRole('navigation', { name: 'Themen' }).getByRole('link', { name: 'Formeln & Zeiten', exact: true }).click();
   // Ohne Spielstand keine eigenen Dauern, die Formeln stehen trotzdem da
   await expect(page.locator('#help-formulas')).toContainText('Punkte: Quadranten');
   await expect(page.locator('#help-formulas')).not.toContainText('Deine Dauern jetzt');
@@ -134,6 +135,8 @@ test('Desktop: Statuszeile und Menü bleiben beim Scrollen oben, Sprungziele lie
   await freshStart(page);
   await startGame(page);
   await openTab(page, 'Hilfe');
+  // Viele Treffer, damit die Seite lang genug zum Scrollen ist
+  await page.getByLabel('Hilfe durchsuchen').fill('Tick');
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(500);
   const head = page.locator('.app-head');

@@ -94,6 +94,7 @@ import {
   WINNER_BASE_LOSS_RATE,
   getDurationOverview,
   type Empire,
+  type RaceId,
 } from '@quadrant-reign/game-core';
 import { Panel } from '../components/ui';
 import { plannedRaceBonuses, raceBonusLines, raceShipTable, raceSpecialShip } from '../game/text';
@@ -108,24 +109,21 @@ import { useIllustrations } from '../useSettings';
 
 type TopicId = keyof Messages['help']['topics'];
 
-const TOPIC_IDS: readonly TopicId[] = [
-  'basics',
-  'races',
-  'quadrants',
-  'buildings',
-  'nexium',
-  'ships',
-  'specialShips',
-  'research',
-  'queues',
-  'espionage',
-  'combat',
-  'protection',
-  'formulas',
-  'market',
-  'quests',
-  'online',
+type GroupId = keyof Messages['help']['groups'];
+
+/** Themen in Gruppen (0.90.0): links als Inhaltsverzeichnis, rechts nur das gewählte Thema. */
+const TOPIC_GROUPS: readonly { id: GroupId; topics: readonly TopicId[] }[] = [
+  { id: 'start', topics: ['basics', 'races', 'quests'] },
+  { id: 'build', topics: ['quadrants', 'buildings', 'research', 'queues', 'nexium'] },
+  { id: 'military', topics: ['ships', 'specialShips', 'combat', 'espionage', 'protection'] },
+  { id: 'more', topics: ['market', 'formulas', 'online'] },
 ];
+
+const TOPIC_IDS: readonly TopicId[] = TOPIC_GROUPS.flatMap((g) => g.topics);
+
+function isTopic(id: string | undefined): id is TopicId {
+  return TOPIC_IDS.includes(id as TopicId);
+}
 
 /** Alle Zahlen der Hilfe kommen aus den Konstanten – so bleibt sie beim Balancing aktuell. */
 /** Eigene Werte (`my…`) nur mit Spielstand; ohne Spiel (Hilfe als eigene Seite, 0.63.1) bleiben sie leer. */
@@ -332,13 +330,36 @@ function scrollToTopic(topic: string | undefined) {
   if (topic) document.getElementById(`help-${topic}`)?.scrollIntoView({ block: 'start' });
 }
 
+/** Rassen einzeln: Auswahl je Rasse, bei einer Suche alle passenden Rassen untereinander. */
+function RaceGuide({ races, query, chosen, choose, label }: { races: RaceGuideEntry[]; query: string; chosen: RaceId | undefined; choose: (id: RaceId) => void; label: string }) {
+  if (query) {
+    return races.filter((race) => raceTexts(race).some((s) => s.toLowerCase().includes(query))).map((race) => <RaceDetails key={race.id} race={race} query={query} />);
+  }
+  const race = races.find((r) => r.id === chosen) ?? races[0];
+  if (!race) return null;
+  return (
+    <>
+      <div className="filters race-picker" role="group" aria-label={label}>
+        {races.map((r) => (
+          <button key={r.id} type="button" className={r.id === race.id ? 'active' : undefined} aria-pressed={r.id === race.id} onClick={() => choose(r.id)}>
+            {r.name}
+          </button>
+        ))}
+      </div>
+      <RaceDetails race={race} query="" />
+    </>
+  );
+}
+
 /** Hilfe; ohne `game` (eigene Seite vor dem Spiel) entfallen die eigenen Werte. */
 export function Help({ game, sub }: { game?: GameApi; navigate: Navigate; sub?: string }) {
   const i18n = useI18n();
   const { m, fmt } = i18n;
   const t = m.help;
   const [query, setQuery] = useState('');
+  const [race, setRace] = useState<RaceId | undefined>(game?.view.self.race);
   const q = query.trim().toLowerCase();
+  const selected: TopicId = isTopic(sub) ? sub : 'basics';
   useEffect(() => {
     scrollToTopic(sub);
   }, [sub]);
@@ -352,7 +373,19 @@ export function Help({ game, sub }: { game?: GameApi; navigate: Navigate; sub?: 
     // Rassen: auch Namen, Boni und Schiffe sind durchsuchbar
     extra: id === 'races' ? races.flatMap(raceTexts) : [],
   }));
-  const visible = q ? topics.filter((topic) => [topic.title, ...topic.body, ...topic.extra].some((s) => s.toLowerCase().includes(q))) : topics;
+  const matches = q ? topics.filter((topic) => [topic.title, ...topic.body, ...topic.extra].some((s) => s.toLowerCase().includes(q))) : topics;
+  // Ohne Suche nur das gewählte Thema, mit Suche alle Treffer untereinander
+  const visible = q ? matches : topics.filter((topic) => topic.id === selected);
+  const at = TOPIC_IDS.indexOf(selected);
+  const prev = at > 0 ? topics[at - 1] : null;
+  const next = at < topics.length - 1 ? topics[at + 1] : null;
+  const link = (id: TopicId) => ({
+    href: routeHash('help', id),
+    // Gleiche Adresse löst keinen Wechsel aus: dann selbst hinspringen
+    onClick: () => {
+      if (location.hash === routeHash('help', id)) scrollToTopic(id);
+    },
+  });
 
   return (
     <div className="grid help">
@@ -372,38 +405,51 @@ export function Help({ game, sub }: { game?: GameApi; navigate: Navigate; sub?: 
             onChange={(ev) => setQuery(ev.target.value)}
           />
         </div>
-        {q && <p className="dim" role="status">{visible.length > 0 ? t.results(fmt(visible.length)) : t.noResults(query.trim())}</p>}
-        {visible.length > 0 && (
-          <nav aria-label={t.contents}>
-            <ul className="help-contents">
-              {visible.map((topic) => (
-                <li key={topic.id}>
-                  <a
-                    href={routeHash('help', topic.id)}
-                    onClick={() => {
-                      // Gleiche Adresse löst keinen Wechsel aus: dann selbst hinspringen
-                      if (location.hash === routeHash('help', topic.id)) scrollToTopic(topic.id);
-                    }}
-                  >
-                    {topic.title}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
+        {q && <p className="dim" role="status">{matches.length > 0 ? t.results(fmt(matches.length)) : t.noResults(query.trim())}</p>}
       </Panel>
-      {visible.map((topic) => (
-        <section key={topic.id} id={`help-${topic.id}`} className="panel help-topic">
-          <header className="panel-head">
-            <h2>{highlight(topic.title, q)}</h2>
-          </header>
-          {topic.body.map((paragraph, i) => (
-            <p key={i}>{highlight(paragraph, q)}</p>
-          ))}
-          {topic.id === 'races' && races.map((race) => <RaceDetails key={race.id} race={race} query={q} />)}
-        </section>
-      ))}
+      {visible.length > 0 && (
+        <div className="help-layout">
+          <nav aria-label={t.contents} className="panel help-nav">
+            {TOPIC_GROUPS.map((group) => {
+              const shown = group.topics.filter((id) => matches.some((topic) => topic.id === id));
+              if (shown.length === 0) return null;
+              return (
+                <section key={group.id} className="help-group" aria-labelledby={`help-group-${group.id}`}>
+                  <h3 id={`help-group-${group.id}`}>{t.groups[group.id]}</h3>
+                  <ul className="help-contents">
+                    {shown.map((id) => (
+                      <li key={id}>
+                        <a {...link(id)} aria-current={!q && id === selected ? 'page' : undefined}>
+                          {t.topics[id].title}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              );
+            })}
+          </nav>
+          <div className="help-topics">
+            {visible.map((topic) => (
+              <section key={topic.id} id={`help-${topic.id}`} className="panel help-topic">
+                <header className="panel-head">
+                  <h2>{highlight(topic.title, q)}</h2>
+                </header>
+                {topic.body.map((paragraph, i) => (
+                  <p key={i}>{highlight(paragraph, q)}</p>
+                ))}
+                {topic.id === 'races' && <RaceGuide races={races} query={q} chosen={race} choose={setRace} label={t.raceSelect} />}
+                {!q && (
+                  <nav className="help-pager" aria-label={t.topicNav}>
+                    {prev ? <a {...link(prev.id)}>{t.previous(prev.title)}</a> : <span />}
+                    {next && <a {...link(next.id)}>{t.next(next.title)}</a>}
+                  </nav>
+                )}
+              </section>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

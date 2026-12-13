@@ -195,6 +195,7 @@ test('Abgestufte Aufklärung: Basisbericht ohne Schiffe und Forschung, Geheimdie
   await openTab(page, 'Quadranten');
   await expect(page.getByRole('row', { name: /Geheimdienstzentrale/ })).toContainText(/Spionageangriff\/-abwehr: aktuell \+\d+\s?%/);
   await openTab(page, 'Hilfe');
+  await page.getByRole('navigation', { name: 'Themen' }).getByRole('link', { name: 'Einrichtungen', exact: true }).click();
   await expect(page.getByText(/Geheimdienstzentrale: \+2\s?% Spionageangriff und Spionageabwehr/)).toBeVisible();
 });
 

@@ -379,8 +379,27 @@ button.info-button { min-width: 40px; min-height: 40px; padding: 0 0.3rem; verti
 
 /* Hilfe */
 .help-search input { width: 100%; max-width: 32rem; }
-.help-contents { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; list-style: none; padding: 0; margin: 0.6rem 0 0; }
-.help-contents a { color: var(--accent); }
+/* Themen in Gruppen links, das gewählte Thema rechts (0.90.0) */
+.help-layout { display: grid; grid-template-columns: minmax(11rem, 14rem) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.help-topics { display: grid; gap: 1rem; min-width: 0; }
+.help-group + .help-group { margin-top: 0.8rem; }
+.help-group h3 { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--dim); margin: 0 0 0.3rem; }
+.help-contents { display: grid; gap: 0.15rem; list-style: none; padding: 0; margin: 0; }
+.help-contents a { color: var(--accent); display: block; padding: 0.15rem 0.4rem; border-radius: 3px; text-decoration: none; }
+.help-contents a:hover { text-decoration: underline; }
+.help-contents a[aria-current='page'] { color: var(--accent-strong); background: var(--highlight-row); font-weight: bold; }
+.help-pager { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem 1rem; margin-top: 1rem; padding-top: 0.6rem; border-top: 1px solid var(--line); }
+.help-pager a { color: var(--accent); }
+.race-picker { flex-wrap: wrap; margin-top: 1rem; }
+@media (min-width: 721px) and (min-height: 500px) {
+  .help-nav { position: sticky; top: calc(var(--app-head-height, 0px) + var(--banner-height, 0px) + 0.5rem); max-height: calc(100vh - var(--app-head-height, 0px) - var(--banner-height, 0px) - 1rem); overflow-y: auto; }
+}
+@media (max-width: 720px) {
+  .help-layout { grid-template-columns: minmax(0, 1fr); }
+  .help-contents { display: flex; flex-wrap: wrap; gap: 0.2rem 0.3rem; }
+  .help-contents a { padding: 0.45rem 0.5rem; }
+  .help-pager a { padding: 0.45rem 0; }
+}
 .help-topic p { margin: 0.4rem 0; line-height: 1.5; }
 .race-guide { margin-top: 1.2rem; padding-top: 0.8rem; border-top: 1px solid var(--line); }
 .race-guide h3 { font-size: 0.95rem; color: var(--accent-strong); }

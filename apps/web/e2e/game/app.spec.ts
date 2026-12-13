@@ -117,15 +117,32 @@ test('Hilfe: Themen und Suche', async ({ page }) => {
   await startGame(page);
   await openTab(page, 'Hilfe');
   const topics = page.locator('.help-topic');
-  const all = await topics.count();
+  const contents = page.getByRole('navigation', { name: 'Themen' });
+  // Themen in Gruppen, ohne Suche nur ein Thema (0.90.0)
+  await expect(contents.getByRole('heading')).toHaveText(['Einstieg', 'Aufbau', 'Flotte & Krieg', 'Handel & Mehr']);
+  const all = await contents.getByRole('link').count();
   expect(all).toBeGreaterThan(5);
+  await expect(topics).toHaveCount(1);
+  await expect(page.locator('#help-basics')).toBeVisible();
+  await expect(contents.getByRole('link', { name: 'Grundlagen' })).toHaveAttribute('aria-current', 'page');
+  // Weiter zum nächsten Thema
+  await page.getByRole('navigation', { name: 'Vorheriges und nächstes Thema' }).getByRole('link', { name: /Rassen/ }).click();
+  await expect(page).toHaveURL(/#help\/races$/);
+  await expect(topics).toHaveCount(1);
+  await expect(page.locator('#help-races')).toBeVisible();
+  await page.screenshot({ path: 'e2e-screenshots/08-hilfe-themen.png', fullPage: true });
   // Zahlen kommen aus den Konstanten
+  await contents.getByRole('link', { name: 'Schutzregeln' }).click();
   await expect(page.locator('#help-protection')).toContainText(`Die ersten ${NEWBIE_PROTECTION_TICKS} Ticks`);
+  await expect(page.locator('#help-basics')).toHaveCount(0);
 
   const search = page.getByLabel('Hilfe durchsuchen');
   await search.fill('Sabotage');
   await expect(page.locator('main').getByRole('status')).toHaveText(/Thema\/Themen gefunden/);
-  expect(await topics.count()).toBeLessThan(all);
+  const found = await topics.count();
+  expect(found).toBeGreaterThan(1);
+  expect(found).toBeLessThan(all);
+  await expect(contents.getByRole('link')).toHaveCount(found);
   await expect(page.locator('#help-espionage')).toBeVisible();
   await expect(page.locator('#help-espionage mark').first()).toHaveText('Sabotage');
   await page.screenshot({ path: 'e2e-screenshots/08-hilfe-suche.png', fullPage: true });
@@ -135,13 +152,26 @@ test('Hilfe: Themen und Suche', async ({ page }) => {
   const races = page.locator('#help-races');
   await expect(races).toBeVisible();
   await expect(races.getByRole('row', { name: /Klauenjäger/ })).toContainText('54');
-  await expect(races.getByTestId('race-fleet')).toHaveCount(10); // Flotte je Rasse (0.90.0)
+  // Bei einer Suche nur die passenden Rassen
+  await expect(races.locator('.race-guide')).toHaveCount(1);
+  await expect(races.getByTestId('race-fleet')).toHaveCount(1); // Flotte je Rasse (0.90.0)
   await expect(races.locator('mark').first()).toHaveText('Klauenjäger');
   // Phase 102: Spezialschiff jeder Rasse mit Fähigkeit, ebenfalls durchsuchbar
   await search.fill('Bergungsträger');
   await expect(races.locator('.race-special').filter({ hasText: 'Bergungsträger' })).toContainText('Nach einem gewonnenen Kampf');
+  // Ohne Suche: eine Rasse zur Zeit, zuerst die eigene, die anderen über die Auswahl
   await search.fill('');
-  await expect(races.locator('.race-special')).toHaveCount(10);
+  await contents.getByRole('link', { name: 'Rassen & ihre Schiffe' }).click();
+  const picker = races.getByRole('group', { name: 'Rasse wählen' });
+  const choices = picker.getByRole('button');
+  expect(await choices.count()).toBe(10);
+  await expect(picker.locator('[aria-pressed="true"]')).toHaveCount(1);
+  await expect(races.locator('.race-special')).toHaveCount(1);
+  const other = choices.nth(3);
+  const otherName = (await other.textContent())!;
+  await other.click();
+  await expect(other).toHaveAttribute('aria-pressed', 'true');
+  await expect(races.locator('.race-guide h3')).toHaveText(otherName);
   await races.screenshot({ path: 'e2e-screenshots/17-hilfe-rassen.png' });
 
   await search.fill('xyz-gibt-es-nicht');
