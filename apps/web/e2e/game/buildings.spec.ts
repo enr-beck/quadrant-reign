@@ -382,3 +382,23 @@ test('Zusatzgrafiken für Gebäude und Schiffe: automatisch an, in den Einstellu
   await expect(page.getByRole('row', { name: /Klauenjäger/ })).toBeVisible();
   await expect(shipArts).toHaveCount(0);
 });
+
+test('Annektieren: Tooltip am Preis schlüsselt den nächsten Quadranten und die Dauer auf (0.90.0)', async ({ page }) => {
+  await startGame(page);
+  await openTab(page, 'Quadranten');
+  const annexPanel = page.locator('.panel', { hasText: 'Quadranten annektieren' });
+  const tip = page.getByRole('tooltip');
+  const price = annexPanel.getByRole('button', { name: /^Preis [\d.]+ – Zusammensetzung anzeigen$/ });
+  await price.hover();
+  await expect(tip).toContainText(/Quadrant Nr\. [\d.]+: 1\.000 \+ 20 × [\d.]+ = [\d.]+ Credits/);
+  await expect(tip).toContainText(/Nächster Quadrant: [\d.]+ Credits/);
+  await expect(tip).toContainText(/Dauer: \d+ T/);
+  await expect(tip).not.toContainText('zusammen');
+  await page.mouse.move(0, 0);
+  await annexPanel.locator('input').first().fill('3');
+  await price.click();
+  await expect(tip).toContainText(/3 Quadranten zusammen: [\d.]+ Credits/);
+  await tip.screenshot({ path: 'e2e-screenshots/annex-tooltip.png' });
+  await page.keyboard.press('Escape');
+  await expect(tip).toHaveCount(0);
+});

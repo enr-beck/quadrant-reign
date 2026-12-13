@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { MIN_EMPIRE_QUADRANTS, RACE_IDS, RACES, SIEGE_LOSS_FACTOR, SIZE_PROTECTION_EXPONENT, REFINERY_CREDITS_PER_TICK, RESEARCH, RESEARCH_TIERS, SHIP_TYPE_IDS, SHIPS, SPACEPORT_CREDITS_PER_TICK, SPY_TRAVEL_TICKS, STANDARD_BUILD_TICKS } from '../src/constants';
+import { ANNEX_BASE_COST, ANNEX_COST_PER_QUADRANT, MIN_EMPIRE_QUADRANTS, RESEARCH_COST_GROWTH_PER_LEVEL, RESEARCH_IDS, RESEARCH_NEXIUM_FROM_LEVEL, RESEARCH_NEXIUM_TIER, RACE_IDS, RACES, SIEGE_LOSS_FACTOR, SIZE_PROTECTION_EXPONENT, REFINERY_CREDITS_PER_TICK, RESEARCH, RESEARCH_TIERS, SHIP_TYPE_IDS, SHIPS, SPACEPORT_CREDITS_PER_TICK, SPY_TRAVEL_TICKS, STANDARD_BUILD_TICKS } from '../src/constants';
 import { getConquestCount, getConquestRate, getDefensePower, getFleetAttackPower } from '../src/combat';
 import { getSpyAttackPower, getSpyDefensePower } from '../src/espionage';
-import { getConquestPreview, getDurationOverview, getProductionBreakdown, getShipStatsBreakdown } from '../src/explain';
+import { getAnnexBreakdown, getConquestPreview, getResearchCostBreakdown, getDurationOverview, getProductionBreakdown, getShipStatsBreakdown } from '../src/explain';
+import { getResearchCost, getResearchDuration, getResearchNexiumCost } from '../src/research';
 import { getSizeProtectionFactor } from '../src/protection';
 import { getShipProduction } from '../src/specialShips';
-import { getAnnexTicks, getCreditsPerTick, getFleetTravelTicks, getResourceDeltaPerTick, getShipBuildTicks, getShipCost } from '../src/modifiers';
+import { getAnnexCost, getAnnexTicks, getCreditsPerTick, getFleetTravelTicks, getResourceDeltaPerTick, getShipBuildTicks, getShipCost } from '../src/modifiers';
 import { makeEmpire } from './helpers';
 
 const researched = (race: (typeof RACE_IDS)[number]) => {
@@ -160,5 +161,66 @@ describe('Vorschau der Eroberung (0.90.0)', () => {
     const tiny = getConquestPreview(big, { quadrants: MIN_EMPIRE_QUADRANTS, siege: 'white' });
     expect(tiny.count).toBe(0);
     expect(tiny.limitedBy).toBe('minimum');
+  });
+});
+
+describe('Aufschlüsselung der Annexion (0.90.0)', () => {
+  it('stimmt für jede Rasse mit getAnnexCost und getAnnexTicks überein', () => {
+    for (const race of RACE_IDS) {
+      for (const levels of [{ colonialAdministration: 0, settlementLogistics: 0 }, { colonialAdministration: 4, settlementLogistics: 10 }]) {
+        const e = makeEmpire(race, { quadrants: 120 });
+        e.research = { ...e.research, ...levels };
+        e.annexQueue = [{ count: 5, ticksLeft: 3 }];
+        for (const count of [1, 7]) {
+          const b = getAnnexBreakdown(e, count);
+          expect(b.next).toBe(getAnnexCost(e, 1));
+          expect(b.total).toBe(getAnnexCost(e, count));
+          expect(b.ticks.value).toBe(getAnnexTicks(e));
+          // Die Teile ergeben den Preis des nächsten Quadranten
+          expect(Math.ceil(b.base * (1 + b.race) * (1 - b.research.discount) - 1e-9)).toBe(b.next);
+          expect(Math.max(b.ticks.min, b.ticks.base + b.ticks.race + b.ticks.research)).toBe(b.ticks.value);
+        }
+      }
+    }
+  });
+
+  it('zählt laufende Käufe mit und nennt Grundpreis und Aufschlag je Quadrant', () => {
+    const e = makeEmpire('terran', { quadrants: 50 });
+    e.annexQueue = [{ count: 3, ticksLeft: 2 }];
+    const b = getAnnexBreakdown(e, 1);
+    expect(b.quadrants).toBe(53);
+    expect(b.base).toBe(ANNEX_BASE_COST + ANNEX_COST_PER_QUADRANT * 53);
+    expect(b.research).toEqual({ level: 0, discount: 0 });
+  });
+});
+
+describe('Aufschlüsselung der Forschungskosten (0.90.0)', () => {
+  it('stimmt für jede Rasse und Forschung mit getResearchCost, getResearchNexiumCost und getResearchDuration überein', () => {
+    for (const race of RACE_IDS) {
+      for (const level of [0, RESEARCH_NEXIUM_FROM_LEVEL - 1, 8]) {
+        const e = makeEmpire(race);
+        e.research = Object.fromEntries(RESEARCH_IDS.map((id) => [id, level])) as typeof e.research;
+        for (const id of RESEARCH_IDS) {
+          const b = getResearchCostBreakdown(e, id);
+          expect(b.credits).toBe(getResearchCost(e, id));
+          expect(b.nexium?.value ?? 0).toBe(getResearchNexiumCost(e, id));
+          expect(b.duration.value).toBe(getResearchDuration(e, id));
+          expect(Math.ceil(b.tierCost * (1 + b.growth) * (1 + b.race) - 1e-9)).toBe(b.credits);
+          expect(b.tierCost).toBe(RESEARCH_TIERS[RESEARCH[id].tier].baseCost);
+        }
+      }
+    }
+  });
+
+  it('nennt Nexium nur für die Nexium-Ebene, ab der Schwellenstufe', () => {
+    const e = makeEmpire('terran');
+    const tier3 = RESEARCH_IDS.find((id) => RESEARCH[id].tier === RESEARCH_NEXIUM_TIER)!;
+    const tier1 = RESEARCH_IDS.find((id) => RESEARCH[id].tier === 1)!;
+    expect(getResearchCostBreakdown(e, tier1).nexium).toBeNull();
+    expect(getResearchCostBreakdown(e, tier3).nexium).toMatchObject({ fromLevel: RESEARCH_NEXIUM_FROM_LEVEL, value: 0 });
+    e.research = { ...e.research, [tier3]: RESEARCH_NEXIUM_FROM_LEVEL - 1 };
+    expect(getResearchCostBreakdown(e, tier3).nexium!.value).toBeGreaterThan(0);
+    e.research = { ...e.research, [tier3]: 3 };
+    expect(getResearchCostBreakdown(e, tier3).growth).toBeCloseTo(3 * RESEARCH_COST_GROWTH_PER_LEVEL, 9);
   });
 });

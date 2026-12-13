@@ -91,6 +91,15 @@ forEachWidth((width) => {
     await expect(page.getByRole('tooltip')).toContainText('Volle Wirkung ab');
     await expectMobileLayout(page, width, 'Quadranten mit Anteil-Tooltip');
     await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-40b-anteil-tooltip.png`);
+    // Preis der Annexion und Forschungskosten erklären sich per Antippen (0.90.0)
+    await page.getByRole('button', { name: /^Preis [\d.]+ – Zusammensetzung anzeigen$/ }).tap();
+    await expect(page.getByRole('tooltip')).toContainText('Nächster Quadrant:');
+    await expectMobileLayout(page, width, 'Quadranten mit Preis-Tooltip');
+    await openTab(page, 'Forschung', 'tap');
+    await page.getByRole('button', { name: /^Kosten .+ – Zusammensetzung anzeigen$/ }).first().tap();
+    await expect(page.getByRole('tooltip')).toContainText('Grundkosten Ebene');
+    await expectMobileLayout(page, width, 'Forschung mit Kosten-Tooltip');
+    await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-40c-forschung-tooltip.png`);
     await openTab(page, 'Berichte', 'tap');
     await page.getByRole('button', { name: 'Kampf', exact: true }).tap();
     await page.getByRole('button', { name: new RegExp(enemyName) }).first().tap();

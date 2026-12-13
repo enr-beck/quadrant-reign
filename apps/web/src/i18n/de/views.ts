@@ -132,6 +132,17 @@ export const quadrants = {
   annexArrival: 'Ankunft der Quadranten:',
   pioneers: (rate: N, next: N) => `Pioniere erschließen ${rate} Quadranten pro Tick – der nächste in etwa ${next} Tick(s).`,
   annexNote: (ticks: N) => `Jeder weitere Quadrant wird etwas teurer. Bezahlt wird sofort, die Quadranten kommen nach ${ticks} Ticks dazu. Laufende Käufe zählen beim Preis schon mit.`,
+  /** Tooltip am Preis (0.90.0): woraus sich der Preis des nächsten Quadranten zusammensetzt */
+  annexTip: {
+    label: (cost: N) => `Preis ${cost} – Zusammensetzung anzeigen`,
+    base: (nr: N, baseCost: N, perQuadrant: N, quadrants: N, base: N) => `Quadrant Nr. ${nr}: ${baseCost} + ${perQuadrant} × ${quadrants} = ${base} Credits`,
+    race: (v: N) => `Rasse ${v}`,
+    research: (name: string, level: N, v: N) => `${name} Stufe ${level}: ${v}`,
+    next: (v: N) => `Nächster Quadrant: ${v} Credits`,
+    total: (count: N, v: N, perQuadrant: N) => `${count} Quadranten zusammen: ${v} Credits (jeder weitere vor Rabatten ${perQuadrant} Credits teurer)`,
+    ticks: (base: N, value: N, parts: string) => (parts ? `Dauer: ${base} → ${value} (${parts})` : `Dauer: ${value}`),
+    min: (v: N) => `mindestens ${v}`,
+  },
 };
 
 export const shipyard = {
@@ -262,6 +273,17 @@ export const researchView = {
   requires: 'Voraussetzung',
   requirement: (research: string, level: N) => `${research} ${level}`,
   maxed: 'Höchststufe',
+  /** Tooltip an den Kosten (0.90.0): Kosten und Dauer der nächsten Stufe */
+  costTip: {
+    label: (research: string, cost: N) => `Kosten ${research}: ${cost} – Zusammensetzung anzeigen`,
+    base: (tier: N, cost: N) => `Grundkosten Ebene ${tier}: ${cost} Credits`,
+    growth: (level: N, v: N, perLevel: N) => `Stufe ${level} erreicht: ${v} (je Stufe ${perLevel} der Grundkosten)`,
+    race: (v: N) => `Rasse ${v}`,
+    credits: (level: N, v: N) => `Stufe ${level}: ${v} Credits`,
+    nexium: (v: N, from: N, perLevel: N) => `Dazu ${v} Nexium (ab Stufe ${from}, jede weitere Stufe ${perLevel} mehr, mit Rassenbonus)`,
+    nexiumLater: (from: N) => `Ab Stufe ${from} kostet jede Stufe zusätzlich Nexium.`,
+    duration: (base: N, value: N, parts: string) => (parts ? `Dauer: ${base} → ${value} (${parts})` : `Dauer: ${value}`),
+  },
   start: 'Erforschen',
   note: 'Jede Stufe verteuert nur die nächste Stufe derselben Forschung. Höhere Ebenen kosten mehr, dauern länger und brauchen Vorstufen. Es läuft immer nur eine Forschung gleichzeitig.',
   viewLabel: 'Ansicht',

@@ -130,7 +130,7 @@ export function Shipyard({ game }: { game: GameApi }) {
                 })}
                 <td data-label={t.costEach}>
                   <ValueTip label={t.breakdown.valueLabel(t.costEach, m.ships[id], explain.cost.value)} marked={explain.cost.marked} tip={<ExplanationTip line={explain.cost.line} />}>
-                    <Cost cost={getShipCost(e, id, 1)} available={e.resources} />
+                    <Cost cost={getShipCost(e, id, 1)} available={e.resources} textOnly />
                   </ValueTip>
                 </td>
                 <td className="num" data-label={t.buildTime}>

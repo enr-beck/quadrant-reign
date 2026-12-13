@@ -132,3 +132,19 @@ test('Sonderprojekte nennen das Spezialschiff der eigenen Rasse mit Fähigkeit (
   await expect(row).toContainText('Schaltet das Spezialschiff deiner Rasse frei, Leitstern: ');
   await expect(row).toContainText('Angriff und Verteidigung der Flotte');
 });
+
+test('Forschung: Tooltip an den Kosten nennt Grundkosten, Stufe, Nexium und Dauer (0.90.0)', async ({ page }) => {
+  await startGame(page);
+  await openTab(page, 'Forschung');
+  const tip = page.getByRole('tooltip');
+  await researchRow(page, 'Tiefenbohrer').getByRole('button', { name: /^Kosten Tiefenbohrer: [\d.]+ – Zusammensetzung anzeigen$/ }).hover();
+  await expect(tip).toContainText(/Grundkosten Ebene 1: [\d.]+ Credits/);
+  await expect(tip).toContainText(/Stufe 1: [\d.]+ Credits/);
+  await expect(tip).toContainText(/Dauer: \d+ T/);
+  await page.mouse.move(0, 0);
+  await expect(tip).toHaveCount(0);
+  const tier3 = page.locator('.panel', { has: page.locator('h2', { hasText: 'Ebene 3' }) });
+  await tier3.getByRole('button', { name: /– Zusammensetzung anzeigen$/ }).first().hover();
+  await expect(tip).toContainText('Ab Stufe 6 kostet jede Stufe zusätzlich Nexium.');
+  await tip.screenshot({ path: 'e2e-screenshots/research-cost-tooltip.png' });
+});

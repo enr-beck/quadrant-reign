@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {
   BUILDING_IDS,
-  getAnnexCost,
+  getAnnexBreakdown,
   getAnnexTicks,
   getBuildingCost,
   getBuildingTicks,
@@ -32,7 +32,7 @@ import { TickEta } from '../components/TickEta';
 import { IconText } from '../components/Icon';
 import { BuildingArt } from '../components/BuildingArt';
 import { BuildingShare } from '../components/BuildingShare';
-import { ActionButton, CountInput, Cost, Panel } from '../components/ui';
+import { ActionButton, CountInput, Cost, Panel, ValueTip } from '../components/ui';
 import type { GameApi } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
 import type { I18n } from '../i18n/i18n';
@@ -65,6 +65,41 @@ function effectText({ m, fmt, fmtSignedPct }: I18n, id: BuildingId, e: Empire): 
     case 'refinery':
       return t.refinery(fmt(REFINERY_TITANIUM_PER_TICK), fmt(REFINERY_CREDITS_PER_TICK), fmt(REFINERY_NEXIUM_PER_TICK));
   }
+}
+
+/** Preis der Annexion mit Tooltip (0.90.0): Grundpreis, Aufschlag je Quadrant, Rabatte und Dauer aus game-core. */
+function AnnexCost({ empire, count }: { empire: Empire; count: number }) {
+  const { m, fmt, fmtSignedPct } = useI18n();
+  const t = m.quadrants.annexTip;
+  const b = getAnnexBreakdown(empire, count);
+  const ticks = (v: number) => m.common.ticksShort(fmt(v));
+  const signedTicks = (v: number) => `${v > 0 ? '+' : '−'}${ticks(Math.abs(v))}`;
+  const bt = b.ticks;
+  const tickParts = [
+    bt.race !== 0 && t.race(signedTicks(bt.race)),
+    bt.research !== 0 && `${m.research.settlementLogistics.name} ${signedTicks(bt.research)}`,
+    bt.base + bt.race + bt.research < bt.min && t.min(ticks(bt.min)),
+  ].filter((x): x is string => typeof x === 'string');
+  const lines = [
+    t.base(fmt(b.quadrants + 1), fmt(b.baseCost), fmt(b.perQuadrant), fmt(b.quadrants), fmt(b.base)),
+    b.race !== 0 && t.race(fmtSignedPct(b.race)),
+    b.research.level > 0 && t.research(m.research.colonialAdministration.name, fmt(b.research.level), fmtSignedPct(-b.research.discount)),
+    t.next(fmt(b.next)),
+    b.count > 1 && t.total(fmt(b.count), fmt(b.total), fmt(b.perQuadrant)),
+    t.ticks(ticks(bt.base), ticks(bt.value), tickParts.join(', ')),
+  ].filter((x): x is string => typeof x === 'string');
+  const cost = { credits: b.total, titanium: 0, nexium: 0 };
+  return (
+    <ValueTip
+      label={t.label(fmt(b.total))}
+      marked={b.race !== 0 || b.research.level > 0 || tickParts.length > 0}
+      tip={lines.map((line) => (
+        <span key={line} className="line">{line}</span>
+      ))}
+    >
+      <Cost cost={cost} available={empire.resources} textOnly />
+    </ValueTip>
+  );
 }
 
 /** Raffinerien (Phase 89): Umwandlung des nächsten Ticks und Pausenschalter; erst sichtbar, wenn eine steht. */
@@ -137,7 +172,7 @@ export function Quadrants({ game }: { game: GameApi }) {
             onChange={setAnnexCount}
           />
           <span>
-            {t.cost} <Cost cost={{ credits: getAnnexCost(e, annexCount), titanium: 0, nexium: 0 }} available={e.resources} />
+            {t.cost} <AnnexCost empire={e} count={annexCount} />
           </span>
           <ActionButton game={game} showReason action={{ type: 'ANNEX_QUADRANTS', empireId: playerId, count: annexCount }}>
             {t.annex}

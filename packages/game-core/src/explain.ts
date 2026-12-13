@@ -2,15 +2,17 @@
  * Erklärte Werte (Phase 57): Woraus sich die effektiven Werte eines Schiffs und die Dauern eines Imperiums
  * zusammensetzen. Nur Ableitungen aus den Regelfunktionen – der Client zeigt sie an, rechnet aber nichts selbst.
  */
-import { CONQUEST_MAX_SHARE_OF_OWN, MIN_EMPIRE_QUADRANTS, MINE_TITANIUM_PER_TICK, MIN_SHIP_BUILD_TICKS, SIEGE_LOSS_FACTOR, RACES, REFINERY_NEXIUM_PER_TICK, RESEARCH, RESEARCH_TIERS, SHIP_TYPE_IDS, SHIPS, SPACEPORT_CREDITS_PER_TICK, SPY_TRAVEL_TICKS } from './constants';
+import { ANNEX_BASE_COST, ANNEX_COST_PER_QUADRANT, ANNEX_TICKS, CONQUEST_MAX_SHARE_OF_OWN, MIN_BUILD_TICKS, RESEARCH_COST_GROWTH_PER_LEVEL, RESEARCH_NEXIUM_FROM_LEVEL, RESEARCH_NEXIUM_PER_LEVEL, RESEARCH_NEXIUM_TIER, MIN_EMPIRE_QUADRANTS, MINE_TITANIUM_PER_TICK, MIN_SHIP_BUILD_TICKS, SIEGE_LOSS_FACTOR, RACES, REFINERY_NEXIUM_PER_TICK, RESEARCH, RESEARCH_TIERS, SHIP_TYPE_IDS, SHIPS, SPACEPORT_CREDITS_PER_TICK, SPY_TRAVEL_TICKS } from './constants';
 import { getAttackBonusParts, getConquestCount, getConquestRate, getDefenseBonusParts, type PowerBonusParts } from './combat';
 import { getSpyAttackBonusParts, getSpyDefenseBonusParts } from './espionage';
 import {
+  getAnnexCost,
   getAnnexTicks,
   getBuildingTicks,
   getConstructionHallDiscount,
   getCreditsPerTick,
   getFleetTravelTicks,
+  getPendingQuadrants,
   getResourceDeltaPerTick,
   getResourcesAfterProduction,
   getTitaniumPerTick,
@@ -19,7 +21,7 @@ import {
 } from './modifiers';
 import { floorSafe } from './math';
 import { getSizeProtectionFactor } from './protection';
-import { getResearchDuration } from './research';
+import { getResearchCost, getResearchDuration, getResearchNexiumCost } from './research';
 import { getShipProduction } from './specialShips';
 import type { Empire, ResearchId, ResearchTier, Resources, ShipTypeId, SiegeStatus } from './types';
 
@@ -253,5 +255,89 @@ export function getConquestPreview(
     available,
     count,
     limitedBy: count >= uncapped ? null : count === available ? 'minimum' : 'cap',
+  };
+}
+
+/** Preis und Dauer einer Annexion (0.90.0): woraus sich der Preis des nächsten Quadranten zusammensetzt. */
+export interface AnnexBreakdown {
+  /** Quadranten inklusive laufender Käufe; der nächste Quadrant baut darauf auf */
+  quadrants: number;
+  baseCost: number;
+  perQuadrant: number;
+  /** Grundpreis + je Quadrant × Quadranten, vor den Rabatten */
+  base: number;
+  /** Rassenmodifikator als Anteil (negativ = Rabatt) */
+  race: number;
+  /** Kolonialverwaltung: Stufe und Rabatt als positiver Anteil */
+  research: { level: number; discount: number };
+  /** Preis des nächsten Quadranten (wie getAnnexCost für einen) */
+  next: number;
+  /** Anzahl und Preis der gewählten Menge (wie getAnnexCost) */
+  count: number;
+  total: number;
+  /** Dauer: Grundwert, Rasse und Siedlungslogistik in Ticks, Untergrenze */
+  ticks: TicksBreakdown;
+}
+
+export function getAnnexBreakdown(empire: Empire, count: number): AnnexBreakdown {
+  const quadrants = empire.quadrants + getPendingQuadrants(empire);
+  return {
+    quadrants,
+    baseCost: ANNEX_BASE_COST,
+    perQuadrant: ANNEX_COST_PER_QUADRANT,
+    base: ANNEX_BASE_COST + ANNEX_COST_PER_QUADRANT * quadrants,
+    race: RACES[empire.race].modifiers.annexCost,
+    research: {
+      level: empire.research.colonialAdministration,
+      discount: RESEARCH.colonialAdministration.effectPerLevel * empire.research.colonialAdministration,
+    },
+    next: getAnnexCost(empire, 1),
+    count,
+    total: getAnnexCost(empire, count),
+    ticks: {
+      base: ANNEX_TICKS,
+      race: RACES[empire.race].modifiers.buildingTicks,
+      research: -RESEARCH.settlementLogistics.effectPerLevel * empire.research.settlementLogistics,
+      min: MIN_BUILD_TICKS,
+      value: getAnnexTicks(empire),
+    },
+  };
+}
+
+/** Kosten und Dauer der nächsten Stufe einer Forschung (0.90.0). */
+export interface ResearchCostBreakdown {
+  tier: ResearchTier;
+  /** Grundkosten der Ebene in Credits */
+  tierCost: number;
+  /** erreichte Stufe; die nächste Stufe ist level + 1 */
+  level: number;
+  /** Verteuerung als Anteil der Grundkosten (Stufe × Verteuerung je Stufe) */
+  growth: number;
+  growthPerLevel: number;
+  /** Rassenmodifikator der Forschungskosten (negativ = Rabatt) */
+  race: number;
+  credits: number;
+  /** Nexium (nur Ebene RESEARCH_NEXIUM_TIER, sonst null): ab welcher Stufe, je Stufe, Kosten der nächsten Stufe */
+  nexium: { fromLevel: number; perLevel: number; value: number } | null;
+  duration: { base: number; race: number; value: number };
+}
+
+export function getResearchCostBreakdown(empire: Empire, id: ResearchId): ResearchCostBreakdown {
+  const def = RESEARCH[id];
+  const level = empire.research[id];
+  const mods = RACES[empire.race].modifiers;
+  return {
+    tier: def.tier,
+    tierCost: RESEARCH_TIERS[def.tier].baseCost,
+    level,
+    growth: RESEARCH_COST_GROWTH_PER_LEVEL * level,
+    growthPerLevel: RESEARCH_COST_GROWTH_PER_LEVEL,
+    race: mods.researchCost,
+    credits: getResearchCost(empire, id),
+    nexium:
+      def.tier === RESEARCH_NEXIUM_TIER
+        ? { fromLevel: RESEARCH_NEXIUM_FROM_LEVEL, perLevel: RESEARCH_NEXIUM_PER_LEVEL, value: getResearchNexiumCost(empire, id) }
+        : null,
+    duration: { base: RESEARCH_TIERS[def.tier].durationTicks, race: mods.researchDuration, value: getResearchDuration(empire, id) },
   };
 }

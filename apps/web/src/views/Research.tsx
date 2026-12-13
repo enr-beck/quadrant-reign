@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   getMissingRequirements,
+  getResearchCostBreakdown,
   getResearchCost,
   getResearchNexiumCost,
   getResearchDuration,
@@ -10,13 +11,14 @@ import {
   isResearchMaxed,
   RESEARCH,
   RESEARCH_IDS,
+  type Empire,
   type RaceId,
   type ResearchId,
   type ResearchTier,
 } from '@quadrant-reign/game-core';
 import { InProgress } from '../components/InProgress';
 import { QueuePanel } from '../components/QueuePanel';
-import { ActionButton, ConfirmAction, Cost, Panel } from '../components/ui';
+import { ActionButton, ConfirmAction, Cost, Panel, ValueTip } from '../components/ui';
 import type { GameApi } from '../game/useGame';
 import { browserStorage } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
@@ -124,6 +126,34 @@ function AbandonConfirm({ game, id, onClose }: { game: GameApi; id: ResearchId; 
   );
 }
 
+/** Kosten der nächsten Stufe mit Tooltip (0.90.0): Grundkosten der Ebene, Verteuerung je Stufe, Rasse, Nexium und Dauer. */
+function ResearchCost({ empire, id }: { empire: Empire; id: ResearchId }) {
+  const { m, fmt, fmtPct, fmtSignedPct } = useI18n();
+  const t = m.researchView.costTip;
+  const b = getResearchCostBreakdown(empire, id);
+  const ticks = (v: number) => m.common.ticksShort(fmt(v));
+  const nx = b.nexium;
+  const lines = [
+    t.base(fmt(b.tier), fmt(b.tierCost)),
+    b.level > 0 && t.growth(fmt(b.level), fmtSignedPct(b.growth), fmtPct(b.growthPerLevel)),
+    b.race !== 0 && t.race(fmtSignedPct(b.race)),
+    t.credits(fmt(b.level + 1), fmt(b.credits)),
+    nx && (nx.value > 0 ? t.nexium(fmt(nx.value), fmt(nx.fromLevel), fmt(nx.perLevel)) : t.nexiumLater(fmt(nx.fromLevel))),
+    t.duration(ticks(b.duration.base), ticks(b.duration.value), b.duration.race !== 0 ? t.race(fmtSignedPct(b.duration.race)) : ''),
+  ].filter((x): x is string => typeof x === 'string');
+  return (
+    <ValueTip
+      label={t.label(m.research[id].name, fmt(b.credits))}
+      marked={b.race !== 0 || b.duration.race !== 0}
+      tip={lines.map((line) => (
+        <span key={line} className="line">{line}</span>
+      ))}
+    >
+      <Cost cost={{ credits: b.credits, titanium: 0, nexium: nx?.value ?? 0 }} available={empire.resources} textOnly />
+    </ValueTip>
+  );
+}
+
 function ResearchRow({ game, id }: { game: GameApi; id: ResearchId }) {
   const i18n = useI18n();
   const { m, fmt } = i18n;
@@ -144,7 +174,7 @@ function ResearchRow({ game, id }: { game: GameApi; id: ResearchId }) {
         {isResearchMaxed(e, id) ? (
           <span className="dim">{t.maxed}</span>
         ) : (
-          <Cost cost={{ credits: getResearchCost(e, id), titanium: 0, nexium: getResearchNexiumCost(e, id) }} available={e.resources} />
+          <ResearchCost empire={e} id={id} />
         )}
       </td>
       <td data-label={t.requires}>

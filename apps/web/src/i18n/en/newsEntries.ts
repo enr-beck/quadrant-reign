@@ -12,11 +12,13 @@ export const newsEntries: NewsEntries = {
       added('Many headings now have a small “?” next to them. It opens the matching help topic directly, e.g. “Ships & shipyard” in the shipyard or “Attack & combat” when attacking.'),
       added('Tap credits, titanium or nexium in the status bar: a popup shows where the change per tick comes from – buildings, race and research bonus, drilling ships and refineries. In the ranking your score shows how it is made up. Every help topic now also ends with “See also” links to related topics.'),
       added('The galaxy shows for each target about how many quadrants you would conquer if you win – also in the attack form. Tap it to see what lowers the number: attack status, size protection or the cap.'),
+      added('The annexing price and the cost of every research can be tapped too: you see the base price and the surcharge per quadrant or the increase per level, race and research discounts, from which level nexium is added and how long it takes.'),
       changed('Size protection now counts quadrants instead of points, just like the choice of attack targets. A large fleet or a lot of research no longer lowers your own conquest: with 340 against 260 quadrants you now conquer 15 instead of 9 quadrants. Against an empire twice its size the defender still loses only a quarter.'),
       changed('The combat calculator shows your and your opponent\'s quadrants for size protection.'),
       changed('On smartphones, language, theme and graphics on the start page and info pages are now in the menu, like in the game. This leaves more room at the top.'),
       changed('The help is clearer: topics are sorted into groups, and only one topic is shown at a time – with links to the previous and next one. For races you pick one race instead of seeing all ten in a row. The search still shows all matching topics.'),
       changed('Every help topic now starts with “In short” and the key values; the full text can be expanded under “All details”. Controls and settings have a topic of their own.'),
+      fixed('On iPhone a tapped value popup now closes as soon as you tap elsewhere. Before it stayed open, and the next tap stacked two of them.'),
     ],
   },
   '0.89.0': {

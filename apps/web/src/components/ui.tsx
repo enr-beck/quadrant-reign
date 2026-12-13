@@ -1,4 +1,5 @@
-import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
+import { createPortal } from 'react-dom';
 import { getMaxCount, type CountedAction, type PlayerAction, type Resources } from '@quadrant-reign/game-core';
 import type { GameApi } from '../game/useGame';
 import { reasonText } from '../game/text';
@@ -322,24 +323,24 @@ export function Num({ value }: { value: number }) {
   );
 }
 
-/** Kostenanzeige; nicht bezahlbare Teile werden hervorgehoben. */
-export function Cost({ cost, available }: { cost: Resources; available: Resources }) {
+/** Kostenanzeige; nicht bezahlbare Teile werden hervorgehoben. `textOnly`: Beträge als reiner Text (für den Inhalt eines ValueTip-Knopfs). */
+export function Cost({ cost, available, textOnly = false }: { cost: Resources; available: Resources; textOnly?: boolean }) {
   const { m } = useI18n();
   return (
     <span className="cost">
       <span className={cost.credits > available.credits ? 'short' : undefined}>
-        <Amount resource="credits" value={cost.credits} />
+        <Amount resource="credits" value={cost.credits} textOnly={textOnly} />
       </span>
       {cost.titanium > 0 && (
         <span className={cost.titanium > available.titanium ? 'short' : undefined}>
           {' '}
-          · <Amount resource="titanium" value={cost.titanium} />
+          · <Amount resource="titanium" value={cost.titanium} textOnly={textOnly} />
         </span>
       )}
       {cost.nexium > 0 && (
         <span className={cost.nexium > available.nexium ? 'short' : undefined}>
           {' '}
-          · <Amount resource="nexium" value={cost.nexium} />
+          · <Amount resource="nexium" value={cost.nexium} textOnly={textOnly} />
         </span>
       )}
     </span>
@@ -428,6 +429,17 @@ export function ValueTip({ label, marked, children, tip }: { label: string; mark
       setStyle({ visibility: 'hidden' });
     };
   }, [open]);
+  // Angeheftet: ein Tipp außerhalb schließt ihn. Safari fokussiert angetippte Knöpfe nicht, onBlur allein greift dort nie
+  useEffect(() => {
+    if (!pinned) return;
+    const close = (event: PointerEvent) => {
+      const target = event.target as Node | null;
+      if (target && (buttonRef.current?.contains(target) || popRef.current?.contains(target))) return;
+      setPinned(false);
+    };
+    document.addEventListener('pointerdown', close);
+    return () => document.removeEventListener('pointerdown', close);
+  }, [pinned]);
   return (
     <span className="value-tip">
       <button
@@ -451,11 +463,14 @@ export function ValueTip({ label, marked, children, tip }: { label: string; mark
       >
         {children}
       </button>
-      {open && (
-        <span id={id} ref={popRef} className="value-tip-pop" role="tooltip" style={style}>
-          {tip}
-        </span>
-      )}
+      {/* Am body, damit er nichts vom Wert erbt (z. B. die Transparenz gesperrter Tabellenzeilen) */}
+      {open &&
+        createPortal(
+          <span id={id} ref={popRef} className="value-tip-pop" role="tooltip" style={style}>
+            {tip}
+          </span>,
+          document.body,
+        )}
     </span>
   );
 }

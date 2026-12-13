@@ -14,11 +14,13 @@ export const newsEntries = {
       added('Neben vielen Überschriften steht jetzt ein kleines „?“. Es öffnet direkt das passende Thema der Hilfe, z. B. in der Werft „Schiffe & Werft“ oder beim Angriff „Angriff & Kampf“.'),
       added('Tippe in der Statusleiste auf Credits, Titanium oder Nexium: Ein Fenster zeigt, woher die Änderung je Tick kommt – Gebäude, Rassen- und Forschungsbonus, Förderschiffe und Raffinerien. In der Rangliste zeigen deine Punkte, wie sie sich zusammensetzen. Jedes Hilfe-Thema endet außerdem mit „Siehe auch“-Links zu verwandten Themen.'),
       added('Die Galaxie zeigt je Ziel, wie viele Quadranten du bei einem Sieg ungefähr eroberst – auch im Angriffsformular. Antippen schlüsselt auf, was die Zahl senkt: Angriffs-Status, Größenschutz oder die Obergrenze.'),
+      added('Auch der Preis beim Annektieren und die Kosten jeder Forschung lassen sich antippen: Du siehst Grundpreis und Aufschlag je Quadrant bzw. die Verteuerung je Stufe, Rassen- und Forschungsrabatte, ab welcher Stufe Nexium dazukommt und wie lange es dauert.'),
       changed('Der Größenschutz zählt jetzt Quadranten statt Punkte, wie schon die Auswahl der Angriffsziele. Eine große Flotte oder viel Forschung senkt also nicht mehr deine eigene Eroberung: Bei 340 gegen 260 Quadranten eroberst du 15 statt bisher 9 Quadranten. Gegen ein doppelt so großes Imperium verliert der Verteidiger weiterhin nur ein Viertel.'),
       changed('Der Kampfrechner zeigt beim Größenschutz deine und die gegnerischen Quadranten.'),
       changed('Auf dem Smartphone liegen Sprache, Theme und Grafiken auf der Startseite und den Infoseiten jetzt im Menü, wie im Spiel. So bleibt oben mehr Platz.'),
       changed('Die Hilfe ist übersichtlicher: Die Themen sind in Gruppen sortiert, und es wird immer nur ein Thema angezeigt – mit Links zum vorherigen und nächsten. Bei den Rassen wählst du eine Rasse aus, statt alle zehn untereinander zu sehen. Die Suche zeigt weiterhin alle passenden Themen.'),
       changed('Jedes Hilfe-Thema beginnt jetzt mit „Kurz gesagt“ und den wichtigsten Werten; der ausführliche Text steht aufklappbar unter „Alle Details“. Bedienung und Einstellungen haben ein eigenes Thema.'),
+      fixed('Auf dem iPhone schließt sich ein angetipptes Wert-Fenster jetzt, sobald du woanders hintippst. Bisher blieb es offen, und beim nächsten Antippen lagen zwei übereinander.'),
     ],
   },
   '0.89.0': {
