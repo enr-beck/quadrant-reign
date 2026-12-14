@@ -2,15 +2,14 @@
  * KI-Allianzen (Phase 127, Variante A): KI-Imperien gründen Allianzen nur mit anderen KI-Imperien, laden ähnlich große
  * ein, nehmen Einladungen an oder lehnen ab und verlassen Allianzen wieder (Zerfall). Alles läuft über dieselben
  * Aktionen wie bei Menschen (ALLIANCE_FOUND/INVITE/ACCEPT/DECLINE/LEAVE/KICK) und damit durch validateAction.
- * Balancing-Schutz: kleine Allianzen (AI_ALLIANCE_MAX_MEMBERS), höchstens ein Anteil der KI verbündet
+ * Balancing-Schutz: kleine Allianzen (aiAllianceMaxMembers: Regel-Einstellung, Vorgabe AI_ALLIANCE_MAX_MEMBERS), höchstens ein Anteil der KI verbündet
  * (AI_ALLIANCE_MAX_SHARE), die Spitzenreiter bleiben außen vor (AI_ALLIANCE_TOP_EXCLUDED).
  * Zufall nur über den Seeded-PRNG des States.
  */
 import { applyAction, validateAction } from './actions';
-import { findAllianceOf, getAlliances } from './alliances';
+import { aiAllianceMaxMembers, findAllianceOf, getAlliances } from './alliances';
 import {
   AI_ALLIANCE_LEAVE_CHANCE,
-  AI_ALLIANCE_MAX_MEMBERS,
   AI_ALLIANCE_MAX_SHARE,
   AI_ALLIANCE_MIN_TICK,
   AI_ALLIANCE_NAME_MAX_ATTEMPTS,
@@ -76,7 +75,7 @@ function hasShareLeft(view: DiplomacyView): boolean {
 function fitsAlliance(state: GameState, view: DiplomacyView, alliance: Alliance, id: EmpireId): boolean {
   if (view.top.has(id)) return false;
   if (!alliance.members.every((m) => state.empires[m]?.isAI)) return false;
-  if (alliance.members.length >= AI_ALLIANCE_MAX_MEMBERS) return false;
+  if (alliance.members.length >= aiAllianceMaxMembers(state)) return false;
   return aiSimilarSize(view.score.get(id) ?? 0, membersAverage(view, alliance));
 }
 
@@ -157,7 +156,7 @@ function maintainAlliance(state: GameState, view: DiplomacyView, id: EmpireId, a
   // Gründer entfernt ein Mitglied, das weit zurückgefallen ist (eines je Prüfung)
   const laggard = alliance.members.find((m) => m !== id && (view.score.get(m) ?? 0) * AI_ALLIANCE_SPLIT_RATIO < membersAverage(view, alliance, m));
   if (laggard !== undefined) return tryApply(s, { type: 'ALLIANCE_KICK', empireId: id, targetId: laggard });
-  if (alliance.members.length + alliance.invites.length >= AI_ALLIANCE_MAX_MEMBERS || !hasShareLeft(view)) return s;
+  if (alliance.members.length + alliance.invites.length >= aiAllianceMaxMembers(s) || !hasShareLeft(view)) return s;
   const candidate = bestCandidate(s, view, alliance);
   return candidate === null ? s : tryApply(s, { type: 'ALLIANCE_INVITE', empireId: id, targetId: candidate });
 }

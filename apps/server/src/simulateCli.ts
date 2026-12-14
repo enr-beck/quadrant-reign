@@ -21,6 +21,9 @@
  *   npm run simulate -- --alliances 1       zusätzlich KI-Allianzen (Phase 127, simulateAlliances.ts): jeder Seed zweimal,
  *                                           mit und ohne KI-Diplomatie; Allianzen, Punkte (KI verbündet/allein, Spieler)
  *                                           und Angriffe KI → Mensch bzw. KI → KI im Vergleich
+ *   npm run simulate -- --alliances 1 --ai-alliance-size 5
+ *                                           Höchstgröße der KI-Allianzen (GameState.rules.aiAllianceMaxMembers,
+ *                                           AI_ALLIANCE_MAX_MEMBERS_MIN–_MAX; Standard 0 = Vorgabe AI_ALLIANCE_MAX_MEMBERS)
  */
 import { availableParallelism } from 'node:os';
 import { pathToFileURL } from 'node:url';
@@ -55,6 +58,9 @@ import {
   RACE_IDS,
   RESEARCH_IDS,
   runAiTurns,
+  withRules,
+  AI_ALLIANCE_MAX_MEMBERS_MAX,
+  AI_ALLIANCE_MAX_MEMBERS_MIN,
   type Empire,
   type EmpireId,
   type GameState,
@@ -82,9 +88,11 @@ export interface SimulationOptions {
   special: number;
   /** KI-Allianzen mit/ohne Diplomatie vergleichen (Phase 127): 1 = an, 0 = aus */
   alliances: number;
+  /** Höchstgröße der KI-Allianzen (Phase 127, `--ai-alliance-size`): 0 = Vorgabe aus constants */
+  aiAllianceSize: number;
 }
 
-export const DEFAULT_SIMULATION: SimulationOptions = { ticks: 600, seeds: 5, ai: 20, players: 2, bucket: 100, theft: 0, diagnose: 0, jobs: 0, special: 0, alliances: 0 };
+export const DEFAULT_SIMULATION: SimulationOptions = { ticks: 600, seeds: 5, ai: 20, players: 2, bucket: 100, theft: 0, diagnose: 0, jobs: 0, special: 0, alliances: 0, aiAllianceSize: 0 };
 
 type Group = 'KI' | 'passiv' | 'aktiv';
 const GROUPS: readonly Group[] = ['KI', 'passiv', 'aktiv'];
@@ -162,6 +170,7 @@ function simulate(seed: number, options: SimulationOptions, diplomacy: boolean):
     }
   }
   let s = createInitialState({ seed, players: players.map(({ name, race, isAI }) => ({ name, race, isAI })) });
+  if (options.aiAllianceSize > 0) s = withRules(s, { aiAllianceMaxMembers: options.aiAllianceSize });
   const ids = Object.keys(s.empires).sort();
   const groupOf: Record<EmpireId, Group> = {};
   const raceOf: Record<EmpireId, string> = {};
@@ -429,17 +438,20 @@ export function formatSimulation(runs: readonly RunResult[], options: Simulation
   return out;
 }
 
-const USAGE = 'Aufruf: npm run simulate [-- --ticks N --seeds N --ai N --players N --bucket N --theft N --diagnose N --jobs N --special 1 --alliances 1]';
+const USAGE = 'Aufruf: npm run simulate [-- --ticks N --seeds N --ai N --players N --bucket N --theft N --diagnose N --jobs N --special 1 --alliances 1 --ai-alliance-size N]';
 
 export function parseSimulationArgs(args: readonly string[]): SimulationOptions | null {
   const options = { ...DEFAULT_SIMULATION };
   for (let i = 0; i < args.length; i += 2) {
-    const key = args[i]?.replace(/^--/, '') as keyof SimulationOptions | undefined;
+    // --ai-alliance-size → aiAllianceSize
+    const key = args[i]?.replace(/^--/, '').replace(/-([a-z])/g, (_, c: string) => c.toUpperCase()) as keyof SimulationOptions | undefined;
     const value = Number(args[i + 1]);
     if (!key || !(key in options) || !Number.isInteger(value) || value < 0) return null;
     options[key] = value;
   }
   if (options.ticks < 1 || options.seeds < 1 || options.bucket < 1 || options.ai + options.players < 1) return null;
+  const size = options.aiAllianceSize;
+  if (size !== 0 && (size < AI_ALLIANCE_MAX_MEMBERS_MIN || size > AI_ALLIANCE_MAX_MEMBERS_MAX)) return null;
   return options;
 }
 

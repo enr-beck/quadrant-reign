@@ -21,7 +21,7 @@ import {
   SIZE_PROTECTION_EXPONENT,
   SIZE_CORRIDOR_MIN,
 } from './constants';
-import { allianceIdsByMember, findAllianceOf, getAllianceExits, getAlliances, isFormerAllyProtected } from './alliances';
+import { aiAllianceMaxMembers, allianceIdsByMember, findAllianceOf, getAllianceExits, getAlliances, isFormerAllyProtected } from './alliances';
 import { fail, hasOwn, OK, REASONS } from './reasons';
 import { getMarketView } from './market';
 import { sumShips } from './ships';
@@ -174,6 +174,8 @@ export interface RuleContext {
   hasIncomingFleet?: (fromIds: readonly EmpireId[], targetId: EmpireId) => boolean;
   /** Phase 124: eigenes Ereignis nach ID (geteilte Berichte) */
   ownEvent?: (eventId: number) => GameEvent | undefined;
+  /** Phase 127: Höchstgröße einer KI-Allianz (nur auf dem vollen Stand) */
+  aiMaxMembers?: number;
 }
 
 export function contextFromState(state: GameState, actorId: EmpireId): RuleContext | undefined {
@@ -191,6 +193,7 @@ export function contextFromState(state: GameState, actorId: EmpireId): RuleConte
     hasIncomingFleet: (fromIds, targetId) =>
       fromIds.some((id) => hasOwn(state.empires, id) && state.empires[id]!.fleets.some((f) => f.phase === 'outbound' && f.targetId === targetId)),
     ownEvent: (eventId) => state.events.find((e) => e.id === eventId && e.empireId === actorId),
+    aiMaxMembers: aiAllianceMaxMembers(state),
   };
 }
 

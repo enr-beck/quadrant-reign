@@ -138,6 +138,8 @@ export const SERVER_SETTING_KEYS = [
   'seasonSampleTicks',
   /** Siegbedingung (Phase 125): Anteil an allen Punkten in Prozent, 0 = aus */
   'seasonVictoryShare',
+  /** Höchstgröße einer KI-Allianz (Phase 127); der Server schreibt sie nach GameState.rules */
+  'aiAllianceMaxMembers',
 ] as const;
 export type ServerSettingKey = (typeof SERVER_SETTING_KEYS)[number];
 

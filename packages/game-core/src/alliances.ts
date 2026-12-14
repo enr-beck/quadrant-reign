@@ -5,6 +5,9 @@
  * Offene Einladungen zählen zur Obergrenze ALLIANCE_MAX_MEMBERS.
  */
 import {
+  AI_ALLIANCE_MAX_MEMBERS,
+  AI_ALLIANCE_MAX_MEMBERS_MAX,
+  AI_ALLIANCE_MAX_MEMBERS_MIN,
   ALLIANCE_EXIT_PROTECTION_TICKS,
   ALLIANCE_MAX_MEMBERS,
   ALLIANCE_NAME_MAX_LENGTH,
@@ -24,6 +27,7 @@ import type {
   Empire,
   EmpireId,
   GameEvent,
+  GameRules,
   GameState,
   PlayerAction,
   PublicEmpire,
@@ -82,6 +86,24 @@ export function normalizeAllianceTag(raw: string): string | null {
 /** Allianzen aus Sicht eines Spielers: fremde Einladungen sieht nur die eigene Allianz, sonst nur die an ihn selbst. */
 export function alliancesForView(alliances: readonly Alliance[], playerId: EmpireId): Alliance[] {
   return alliances.map((a) => (a.members.includes(playerId) ? a : { ...a, invites: a.invites.filter((id) => id === playerId) }));
+}
+
+/**
+ * Höchstgröße einer KI-Allianz (Phase 127): Regel-Einstellung im Spielstand, sonst AI_ALLIANCE_MAX_MEMBERS; ein Wert
+ * außerhalb der Grenzen wird auf AI_ALLIANCE_MAX_MEMBERS_MIN–_MAX begrenzt.
+ */
+export function aiAllianceMaxMembers(state: Pick<GameState, 'rules'>): number {
+  const value = state.rules?.aiAllianceMaxMembers;
+  if (value === undefined || !Number.isInteger(value)) return AI_ALLIANCE_MAX_MEMBERS;
+  return Math.min(AI_ALLIANCE_MAX_MEMBERS_MAX, Math.max(AI_ALLIANCE_MAX_MEMBERS_MIN, value));
+}
+
+/**
+ * Setzt Regel-Einstellungen im Spielstand (neuer Stand, ohne Mutation). Wird ein Wert verkleinert, verlässt niemand
+ * eine bestehende Allianz; es gibt nur keine Einladungen und Beitritte über der neuen Grenze.
+ */
+export function withRules(state: GameState, rules: GameRules): GameState {
+  return { ...state, rules: { ...state.rules, ...rules } };
 }
 
 /** Laufende Sperren eines Spielstands (Phase 124; ältere Stände haben keine). */
@@ -180,6 +202,16 @@ export interface AllianceRuleContext {
   hasIncomingFleet?: (fromIds: readonly EmpireId[], targetId: EmpireId) => boolean;
   /** Phase 124: eigenes Ereignis nach ID (voller Stand wie Spielersicht) */
   ownEvent?: (eventId: number) => GameEvent | undefined;
+  /**
+   * Phase 127: Höchstgröße einer KI-Allianz (`aiAllianceMaxMembers(state)`); nur auf dem vollen Stand gesetzt,
+   * die Spielersicht braucht sie nicht (Menschen verbünden sich nicht mit der KI).
+   */
+  aiMaxMembers?: number;
+}
+
+/** Höchstgröße einer Allianz für diesen Handelnden: KI nach Regel-Einstellung, Menschen ALLIANCE_MAX_MEMBERS. */
+function maxMembersFor(ctx: AllianceRuleContext): number {
+  return ctx.actor.isAI ? (ctx.aiMaxMembers ?? AI_ALLIANCE_MAX_MEMBERS) : ALLIANCE_MAX_MEMBERS;
 }
 
 /** Gründer der eigenen Allianz? Gibt die Allianz zurück oder den Ablehnungsgrund. */
@@ -218,7 +250,7 @@ export function checkAllianceAction(ctx: AllianceRuleContext, action: AllianceAc
       if (target.isAI !== actor.isAI) return fail(REASONS.ALLIANCE_AI_EXCLUDED);
       if (target.allianceId !== undefined) return fail(REASONS.ALREADY_IN_ALLIANCE);
       if (alliance.invites.includes(action.targetId)) return fail(REASONS.ALREADY_INVITED);
-      if (alliance.members.length + alliance.invites.length >= ALLIANCE_MAX_MEMBERS) return fail(REASONS.ALLIANCE_FULL);
+      if (alliance.members.length + alliance.invites.length >= maxMembersFor(ctx)) return fail(REASONS.ALLIANCE_FULL);
       if (getRejoinTick(ctx.allianceExits, ctx.tick, action.targetId, alliance.id) !== null) return fail(REASONS.ALLIANCE_REJOIN_BLOCKED);
       return OK;
     }
@@ -241,7 +273,7 @@ export function checkAllianceAction(ctx: AllianceRuleContext, action: AllianceAc
       if (action.type === 'ALLIANCE_DECLINE') return OK;
       if (own) return fail(REASONS.ALREADY_IN_ALLIANCE);
       if (alliance.members.some((id) => (ctx.target(id)?.isAI ?? actor.isAI) !== actor.isAI)) return fail(REASONS.ALLIANCE_AI_EXCLUDED);
-      if (alliance.members.length >= ALLIANCE_MAX_MEMBERS) return fail(REASONS.ALLIANCE_FULL);
+      if (alliance.members.length >= maxMembersFor(ctx)) return fail(REASONS.ALLIANCE_FULL);
       if (getRejoinTick(ctx.allianceExits, ctx.tick, actor.id, alliance.id) !== null) return fail(REASONS.ALLIANCE_REJOIN_BLOCKED);
       // Kein Beitritt, solange ein Mitglied dieser Allianz eine Flotte auf dich zufliegen hat (Phase 124)
       if (ctx.hasIncomingFleet?.(alliance.members, actor.id)) return fail(REASONS.ALLIANCE_ATTACK_PENDING);

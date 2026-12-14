@@ -1,3 +1,5 @@
+import { ALLIANCE_MAX_MEMBERS } from './limits';
+
 // ---------------------------------------------------------------------------
 // KI (Phase 2)
 // ---------------------------------------------------------------------------
@@ -178,6 +180,12 @@ export const AI_DIPLOMACY_INTERVAL_TICKS = 12;
 export const AI_ALLIANCE_MIN_TICK = 48;
 /** Balancing-Schutz: höchstens so viele Mitglieder je KI-Allianz (Menschen: ALLIANCE_MAX_MEMBERS). */
 export const AI_ALLIANCE_MAX_MEMBERS = 3;
+/**
+ * Grenzen für die einstellbare Höchstgröße der KI-Allianzen (`GameState.rules.aiAllianceMaxMembers`, Servereinstellung
+ * `aiAllianceMaxMembers`): mindestens 2, höchstens so groß wie eine Allianz von Menschen (ALLIANCE_MAX_MEMBERS).
+ */
+export const AI_ALLIANCE_MAX_MEMBERS_MIN = 2;
+export const AI_ALLIANCE_MAX_MEMBERS_MAX = ALLIANCE_MAX_MEMBERS;
 /** Balancing-Schutz: höchstens dieser Anteil aller KI-Imperien ist verbündet oder eingeladen. */
 export const AI_ALLIANCE_MAX_SHARE = 0.5;
 /** Balancing-Schutz: die so vielen punktstärksten Imperien (Menschen mitgezählt) gründen keine KI-Allianz und treten keiner bei. */

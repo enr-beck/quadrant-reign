@@ -404,6 +404,10 @@ test('Admin: Server-Einstellungen ändern, im Verlauf sehen und auf den Standard
   const tick = page.locator('form[data-setting="tickSeconds"]');
   await expect(tick.getByLabel('Tickdauer (Sekunden)')).toHaveValue('10');
   await expect(tick).toContainText('Standard: 10');
+  // Phase 127: Höchstgröße der KI-Allianzen mit Beschriftung und Standard aus der Konstante
+  const aiAlliance = page.locator('form[data-setting="aiAllianceMaxMembers"]');
+  await expect(aiAlliance.getByLabel('Höchstgröße einer KI-Allianz (Mitglieder)')).toHaveValue('3');
+  await expect(aiAlliance).toContainText('Standard: 3');
 
   const rooms = page.locator('form[data-setting="chatRoomsPerPlayer"]');
   const input = rooms.getByLabel('Chaträume je Spieler');

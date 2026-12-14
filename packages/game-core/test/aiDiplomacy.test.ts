@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { applyAction } from '../src/actions';
 import { aiFreshIntel, runAiTurns } from '../src/ai';
 import { aiAllianceName, aiDiplomacy, aiSimilarSize } from '../src/aiDiplomacy';
-import { addSharedReport, findAllianceOf, getAlliances } from '../src/alliances';
+import { addSharedReport, aiAllianceMaxMembers, findAllianceOf, getAlliances, withRules } from '../src/alliances';
 import { getSpyShipType, resolveSpyMission } from '../src/espionage';
 import {
   AI_ALLIANCE_MAX_MEMBERS,
@@ -11,7 +11,10 @@ import {
   AI_ALLIANCE_SIZE_RATIO,
   AI_ALLIANCE_TOP_EXCLUDED,
   AI_DIPLOMACY_INTERVAL_TICKS,
+  AI_ALLIANCE_MAX_MEMBERS_MAX,
+  AI_ALLIANCE_MAX_MEMBERS_MIN,
   AI_PROFILES,
+  ALLIANCE_MAX_MEMBERS,
 } from '../src/constants';
 import { getEmpireScore } from '../src/protection';
 import { REASONS } from '../src/reasons';
@@ -159,5 +162,78 @@ describe('KI-Diplomatie', () => {
     const s = game();
     expect(getAlliances(runAiTurns(s, { diplomacy: false }))).toEqual([]);
     expect(runAiTurns(s)).toEqual(runAiTurns(s));
+  });
+});
+
+describe('einstellbare Höchstgröße der KI-Allianzen (GameState.rules.aiAllianceMaxMembers)', () => {
+  /** Viele Diplomatie-Runden; nur der erste freie Bot gründet, damit der KI-Anteil nicht vorher ausgeschöpft ist. */
+  function rounds(start: GameState, count = 16): GameState {
+    let s = start;
+    const founder = free(start)[0];
+    for (let round = 0; round < count; round++) {
+      for (const id of aiIds(s)) s = aiDiplomacy(s, id, id === founder ? profile : never);
+      s = { ...s, tick: s.tick + AI_DIPLOMACY_INTERVAL_TICKS };
+    }
+    return s;
+  }
+  const largest = (s: GameState) => Math.max(0, ...getAlliances(s).map((a) => a.members.length + a.invites.length));
+  const base = () => withLeaders(game(16), getSortedEmpireIds(game(16)).slice(0, AI_ALLIANCE_TOP_EXCLUDED));
+  /** KI-Imperien außerhalb der Spitzengruppe */
+  const free = (s: GameState) => aiIds(s).filter((id) => !getSortedEmpireIds(s).slice(0, AI_ALLIANCE_TOP_EXCLUDED).includes(id));
+
+  /** KI-Allianz mit `size` Mitgliedern direkt über Aktionen. */
+  function allianceOf(start: GameState, size: number): GameState {
+    const ids = free(start);
+    let s = applyAction(start, { type: 'ALLIANCE_FOUND', empireId: ids[0]!, name: 'Stellar Foedus', tag: 'STEF' });
+    for (const id of ids.slice(1, size)) {
+      s = applyAction(s, { type: 'ALLIANCE_INVITE', empireId: ids[0]!, targetId: id });
+      s = applyAction(s, { type: 'ALLIANCE_ACCEPT', empireId: id, allianceId: 1 });
+    }
+    return s;
+  }
+
+  it('ohne Feld gilt die Vorgabe AI_ALLIANCE_MAX_MEMBERS; Werte werden auf die Grenzen begrenzt', () => {
+    expect(aiAllianceMaxMembers({})).toBe(AI_ALLIANCE_MAX_MEMBERS);
+    expect(aiAllianceMaxMembers({ rules: {} })).toBe(AI_ALLIANCE_MAX_MEMBERS);
+    expect(aiAllianceMaxMembers({ rules: { aiAllianceMaxMembers: 5 } })).toBe(5);
+    expect(aiAllianceMaxMembers({ rules: { aiAllianceMaxMembers: 1 } })).toBe(AI_ALLIANCE_MAX_MEMBERS_MIN);
+    expect(aiAllianceMaxMembers({ rules: { aiAllianceMaxMembers: 99 } })).toBe(AI_ALLIANCE_MAX_MEMBERS_MAX);
+    expect(AI_ALLIANCE_MAX_MEMBERS_MAX).toBe(ALLIANCE_MAX_MEMBERS);
+    const s = rounds(base());
+    expect(largest(s)).toBe(AI_ALLIANCE_MAX_MEMBERS);
+  });
+
+  it('Größe 5 erlaubt mehr Mitglieder, in der KI-Diplomatie wie in checkAllianceAction', () => {
+    const five = withRules(deepFreeze(base()), { aiAllianceMaxMembers: 5 });
+    expect(largest(rounds(five))).toBeGreaterThan(AI_ALLIANCE_MAX_MEMBERS);
+    expect(largest(rounds(five))).toBeLessThanOrEqual(5);
+    // Regelprüfung: mit Vorgabe ist bei 3 Schluss, mit 5 nicht
+    const ids = free(base());
+    const three = allianceOf(base(), AI_ALLIANCE_MAX_MEMBERS);
+    const invite: PlayerAction = { type: 'ALLIANCE_INVITE', empireId: ids[0]!, targetId: ids[AI_ALLIANCE_MAX_MEMBERS]! };
+    expect(reasonOf(three, invite)).toBe(REASONS.ALLIANCE_FULL);
+    expect(reasonOf(withRules(three, { aiAllianceMaxMembers: 5 }), invite)).toBeUndefined();
+  });
+
+  it('Verkleinern entfernt niemanden, verhindert aber Einladungen und Beitritte über der neuen Grenze', () => {
+    const ids = free(base());
+    let s = withRules(base(), { aiAllianceMaxMembers: 5 });
+    s = allianceOf(s, 4);
+    s = applyAction(s, { type: 'ALLIANCE_INVITE', empireId: ids[0]!, targetId: ids[4]! });
+    s = withRules(s, { aiAllianceMaxMembers: 3 });
+    expect(findAllianceOf(getAlliances(s), ids[0]!)!.members).toHaveLength(4);
+    expect(reasonOf(s, { type: 'ALLIANCE_ACCEPT', empireId: ids[4]!, allianceId: 1 })).toBe(REASONS.ALLIANCE_FULL);
+    expect(reasonOf(s, { type: 'ALLIANCE_INVITE', empireId: ids[0]!, targetId: ids[5]! })).toBe(REASONS.ALLIANCE_FULL);
+    // Diplomatie-Schritt des Gründers: niemand wird wegen der Grenze entfernt, niemand eingeladen
+    const after = aiDiplomacy(s, ids[0]!, never);
+    expect(findAllianceOf(getAlliances(after), ids[0]!)!.members).toEqual(findAllianceOf(getAlliances(s), ids[0]!)!.members);
+    expect(findAllianceOf(getAlliances(after), ids[0]!)!.invites).toEqual([ids[4]]);
+  });
+
+  it('deterministisch und ohne Mutation', () => {
+    const five = deepFreeze(withRules(base(), { aiAllianceMaxMembers: 5 }));
+    expect(rounds(five)).toEqual(rounds(five));
+    expect(runAiTurns(five)).toEqual(runAiTurns(five));
+    expect(five.rules).toEqual({ aiAllianceMaxMembers: 5 });
   });
 });

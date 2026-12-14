@@ -164,6 +164,8 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
   const stallTicks = options.healthStallTicks ?? 3;
 
   room.setVictoryShare(settings.get('seasonVictoryShare'));
+  // Regel-Einstellungen gehören in den Spielstand (Phase 127): bei jedem Start übernehmen, gespeichert mit dem nächsten Tick
+  room.setAiAllianceMaxMembers(settings.get('aiAllianceMaxMembers'));
   const presetEnd = options.seasonEndAt ?? null;
   if (presetEnd !== null && room.season.endsAt === null && !room.ended && presetEnd > now()) {
     room.scheduleEnd(presetEnd);
@@ -315,6 +317,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     const seed = randomBytes(4).readUInt32LE(0);
     room.restart(seed, options.aiOpponents ?? 3, now());
     room.setVictoryShare(settings.get('seasonVictoryShare'));
+    room.setAiAllianceMaxMembers(settings.get('aiAllianceMaxMembers'));
     const perRace = settings.get('aiPerRace');
     if (perRace > 0) room.ensureAiPerRace(perRace);
     lastTickAt = now();
@@ -437,6 +440,9 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
       else if (key === 'seasonVictoryShare') {
         room.setVictoryShare(value);
         broadcastSeason();
+      }
+      else if (key === 'aiAllianceMaxMembers') {
+        if (room.setAiAllianceMaxMembers(value)) ctx.changed();
       }
       else if (key === 'aiPerRace' && value > 0 && !room.ended) {
         const added = room.ensureAiPerRace(value);

@@ -8,6 +8,9 @@ describe('Simulation der KI-Aggressivität', () => {
     expect(parseSimulationArgs(['--ticks', '50', '--ai', '4'])).toMatchObject({ ticks: 50, ai: 4 });
     expect(parseSimulationArgs(['--ticks', '0'])).toBeNull();
     expect(parseSimulationArgs(['--foo', '1'])).toBeNull();
+    expect(parseSimulationArgs(['--ai-alliance-size', '5'])).toMatchObject({ aiAllianceSize: 5 });
+    expect(parseSimulationArgs(['--ai-alliance-size', '1'])).toBeNull();
+    expect(parseSimulationArgs(['--ai-alliance-size', '6'])).toBeNull();
     expect(parseSimulationArgs(['--ticks', 'x'])).toBeNull();
   });
 

@@ -292,6 +292,7 @@ export const adminSettings: Messages['adminSettings'] = {
     backupKeep: 'Backups kept',
     seasonSampleTicks: 'Season archive data point every … ticks (0 = off)',
     seasonVictoryShare: 'Victory condition: share of all points in % (0 = off)',
+    aiAllianceMaxMembers: 'Maximum size of an AI alliance (members)',
   },
   hints: {
     tickSeconds:
@@ -300,6 +301,8 @@ export const adminSettings: Messages['adminSettings'] = {
     aiPerRace: 'Raising it adds missing AI empires at once; lowering it removes none.',
     backupKeep: 'Older backups are deleted with the next backup.',
     seasonVictoryShare: 'If an empire holds this share long enough without interruption (duration and earliest tick are game rules), the season ends with it as the winner. Every player sees the rule and the standing.',
+    aiAllianceMaxMembers:
+      'Applies at once to the running season and to every new one. Larger pacts make the AI stronger; human alliances stay at 5. Lowering it removes no one from a pact, it only stops new members joining.',
   },
   defaultValue: (value) => `Default: ${value}`,
   range: (min, max) => `allowed ${min}–${max}`,

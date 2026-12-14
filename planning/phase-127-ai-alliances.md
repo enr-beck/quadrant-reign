@@ -1,6 +1,6 @@
 # Phase 127: KI-Allianzen (Variante A: nur KI unter sich)
 
-> Übersicht: [plan.md](plan.md) · Stand: ✅ umgesetzt 2026-12-14 (Version 0.96.0) (Backlog „Allianzen ausbauen“ → „Allianzen der KI“, User 2026-12-13)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ umgesetzt 2026-12-14, überarbeitet 2026-12-14 (einstellbare Größe; Version 0.96.0) (Backlog „Allianzen ausbauen“ → „Allianzen der KI“, User 2026-12-13)
 
 ## Ausgangslage
 Seit Phase 91 können nur Menschen Allianzen bilden; `checkAllianceAction` lehnte die KI als Handelnde und als Eingeladene ab (`ALLIANCE_AI_EXCLUDED`). Schutz unter Verbündeten, Flottenumkehr und geteilte Aufklärung (Phase 124) funktionieren schon für jedes Imperium.
@@ -10,10 +10,15 @@ Seit Phase 91 können nur Menschen Allianzen bilden; `checkAllianceAction` lehnt
 - **KI-Schritt `aiDiplomacy`** (`aiDiplomacy.ts`, in `runAiTurn` vor allen anderen Schritten), alle `AI_DIPLOMACY_INTERVAL_TICKS` (12) Ticks ab Tick `AI_ALLIANCE_MIN_TICK` (48): Einladungen beantworten (erste passende annehmen, übrige ablehnen), im Bündnis Zerfall prüfen und als Gründer einladen, sonst mit `allianceWillingness` (Profilwert je Rasse) gründen und den passendsten Partner einladen.
 - **Partnerwahl:** freie KI ähnlicher Größe (Punkte, Faktor `AI_ALLIANCE_SIZE_RATIO` 1,5 zum Schnitt der Mitglieder), die ähnlichste zuerst.
 - **Zerfall:** Mitglied über `AI_ALLIANCE_SPLIT_RATIO` (2) × Schnitt der übrigen → tritt aus; unter Schnitt ÷ 2 → Gründer entfernt es; zufälliger Austritt mit `AI_ALLIANCE_LEAVE_CHANCE` (1 %) je Prüfung; wer in die Spitzengruppe aufsteigt, tritt aus.
-- **Balancing-Schutz:** `AI_ALLIANCE_MAX_MEMBERS` 3 (Menschen 5), höchstens `AI_ALLIANCE_MAX_SHARE` 50 % der KI verbündet oder eingeladen, die `AI_ALLIANCE_TOP_EXCLUDED` 3 punktstärksten Imperien (Menschen mitgezählt) gründen nicht und treten nicht bei.
+- **Balancing-Schutz:** `AI_ALLIANCE_MAX_MEMBERS` 3 (Menschen 5; seit der Überarbeitung einstellbar, siehe unten), höchstens `AI_ALLIANCE_MAX_SHARE` 50 % der KI verbündet oder eingeladen, die `AI_ALLIANCE_TOP_EXCLUDED` 3 punktstärksten Imperien (Menschen mitgezählt) gründen nicht und treten nicht bei.
 - **Geteilte Aufklärung:** `aiFreshIntel` nimmt den jüngsten Bericht der KI oder eines Verbündeten (wie Phase 124 für Menschen); damit nutzen Angriffsentscheidung, Schätzung der Verteidigung und Wahl der Aufklärungsziele die Berichte der Allianz.
 - **Namen:** aus `AI_ALLIANCE_NAME_PARTS` (Wortstamm + Endung + Bündniswort, Kunstwörter wie die KI-Imperiumsnamen aus Phase 76), Kürzel aus den Anfangsbuchstaben, über den Seeded-PRNG; belegt → mit Zählung.
 - **Client:** KI-Allianzen in der Allianz-Rangliste mit „KI“ gekennzeichnet; Text von `ALLIANCE_AI_EXCLUDED` angepasst. Server: keine Systemnachricht „Verbündeter angegriffen“ in Kanälen von KI-Allianzen (liest niemand).
+- **Überarbeitung (User, 2026-12-14): Höchstgröße einstellbar ohne Code-Änderung**, damit sie später z. B. auf 5 steigen kann:
+  - game-core: optionales Feld `GameState.rules?: { aiAllianceMaxMembers?: number }` (Typ `GameRules`); `aiAllianceMaxMembers(state)` liefert den Wert, ohne Feld `AI_ALLIANCE_MAX_MEMBERS` (3), begrenzt auf `AI_ALLIANCE_MAX_MEMBERS_MIN` (2) bis `AI_ALLIANCE_MAX_MEMBERS_MAX` (= `ALLIANCE_MAX_MEMBERS`, 5); gesetzt über `withRules(state, rules)` (ohne Mutation). Genutzt in `aiDiplomacy` (Einladen, Annehmen) und in `checkAllianceAction` für handelnde KI (`AllianceRuleContext.aiMaxMembers`, aus `contextFromState`); Menschen bleiben bei `ALLIANCE_MAX_MEMBERS`.
+  - Server: Einstellung `aiAllianceMaxMembers` (`SERVER_SETTING_KEYS`, `SETTING_RANGES` 2–5, Umgebungsvariable `AI_ALLIANCE_MAX_MEMBERS`, Standard die Konstante). `GameRoom.setAiAllianceMaxMembers` schreibt sie beim Start von `createServer`, bei einer neuen Season (`startNewSeason`, auch die automatische) und bei jeder Admin-Änderung (`settings.onChange` → `ctx.changed()`, also gespeichert) in den Spielstand; eine beendete Season bleibt unverändert.
+  - Web: Admin → Server zeigt die Einstellung über die vorhandene generische Liste; nur Beschriftung und Erklärung neu (DE/EN).
+  - Simulation: `--ai-alliance-size N` (Bindestrich-Optionen werden zu camelCase).
 - **Nicht** im Scope (Backlog): gemischte Allianzen (Variante B), gemeinsames Ziel und Vergeltung (Stufen 2/3), Rassen-Affinität bei der Partnerwahl.
 
 ## Entscheidungen
@@ -23,7 +28,10 @@ Seit Phase 91 können nur Menschen Allianzen bilden; `checkAllianceAction` lehnt
 - **Alle Bots prüfen im selben Tick** (Tick % 12): einfach und deterministisch; eine Einladung wird spätestens beim nächsten Diplomatie-Tick beantwortet (keine Verfallszeit nötig).
 - **Rassenprofile:** Grundwert 0,15; Terraner und Chitari 0,05 (live ohnehin stark, „Terraner-KI bleibt Ausreißer“), Nyxari, Kollektiv und Umbrite 0,3 (live schwach, Schutz und Aufklärung helfen ihnen).
 - **Zufälliger Austritt 1 % statt 3 %:** Mit 3 % gab es je Seed 21 Austritte bei 5 Gründungen (Bündnisse hielten im Schnitt nur ~400 Ticks); mit 1 % 8,8 Austritte, davon ein Teil aus Größenunterschied.
-- **Kein neues Feld im Spielstand:** Allianzen der KI sind normale `Alliance`-Einträge; Erkennung „KI-Allianz“ über die Mitglieder. Protokoll unverändert bis auf das neue Feld `ai` im Ranglisten-Eintrag (nur Client-Berechnung). Version: in die offene 0.96.0 eingearbeitet.
+- **Regel-Einstellung im Spielstand statt Server-Laufzeitwert** (Überarbeitung): Die KI läuft in game-core und muss den Wert deterministisch aus dem Stand lesen; so ist er im Spielstand nachvollziehbar und Simulationen/Tests setzen ihn ohne Server. Anders als `seasonVictoryShare` (nur im Room) gehört er deshalb in `GameState`. Nur optionales Feld → keine neue Spielstand-Version (wie `alliances`, `allianceExits`); keine neue Protokollversion (nur ein weiterer Schlüssel der Admin-Einstellungen); nicht in der Spielersicht (Menschen können KI ohnehin nicht einladen, die Prüfung im Client braucht ihn nicht).
+- **Verkleinern entfernt niemanden:** bestehende Mitglieder bleiben, es werden nur keine Einladungen über der neuen Grenze verschickt oder angenommen (offene Einladungen scheitern beim Annehmen mit `ALLIANCE_FULL`).
+- **Beim Start nicht sofort speichern:** Der Wert wird bei jedem Start erneut gesetzt und mit dem nächsten Tick gespeichert (ein Speichern beim Start hätte die Speicherzähler bestehender Servertests verschoben, ohne Nutzen).
+- **Kein neues Feld im Spielstand für Allianzen:** Allianzen der KI sind normale `Alliance`-Einträge; Erkennung „KI-Allianz“ über die Mitglieder. Protokoll unverändert bis auf das neue Feld `ai` im Ranglisten-Eintrag (nur Client-Berechnung). Version: in die offene 0.96.0 eingearbeitet.
 
 ## Messung (`npm run simulate -- --alliances 1`)
 Neue Option: jeder Seed zweimal, mit und ohne KI-Diplomatie (`runAiTurns(state, { diplomacy: false })`), Auswertung in `simulateAlliances.ts`. Durchschnitt je Seed.
@@ -34,7 +42,19 @@ Neue Option: jeder Seed zweimal, mit und ohne KI-Diplomatie (`runAiTurns(state, 
 | dasselbe, Austritt 1 % (übernommen) | 4,2 (Ø 2,4) | 10,0 von 20 | 53.960 / 55.485 | 41.804 / 66.115 | 74.551 / 73.682 | 5 / 4 | 1.226 / 910 |
 | 3 Seeds × 1000 Ticks, 50 KI, je 2 Spieler, Austritt 1 % | 9,7 (Ø 2,6) | 25,0 von 50 | 53.302 / 54.548 | 39.322 / 67.282 | 72.737 / 71.512 | 2 / 4 | 2.699 / 2.205 |
 
-Bewertung:
+**Überarbeitung: Größe 3 gegen 5** (`npm run simulate -- --ticks 1000 --seeds 5 --ai 20 --players 2 --alliances 1 [--ai-alliance-size 5]`, Stand 2026-12-14 nach den Überarbeitungen von 124–126; deshalb weicht die Zeile mit 3 leicht von der früheren Messung ab):
+
+| Größe | Allianzen am Ende | verbündete KI | gegründet / ausgetreten | Punkte KI gesamt (mit / ohne) | KI verbündet / allein | aktive Spieler (mit / ohne) | Angriffe KI → Mensch (mit / ohne) | Angriffe KI → KI (mit / ohne) |
+|---|---|---|---|---|---|---|---|---|
+| 3 (Vorgabe) | 4,2 (Ø 2,4 Mitgl.) | 10,0 von 20 | 5,2 / 9,8 | 55.340 / 55.485 | 42.600 / 68.079 | 73.017 / 73.682 | 7 / 4 | 1.140 / 910 |
+| 5 | 3,4 (Ø 2,8 Mitgl.) | 9,6 von 20 | 3,8 / 11,6 | 54.378 / 55.485 | 44.679 / 63.665 | 74.123 / 73.682 | 13 / 4 | 1.182 / 910 |
+
+Bewertung 3 gegen 5:
+- **Der 50-%-Anteil begrenzt, nicht die Größe:** Mit 5 entstehen weniger, etwas größere Bündnisse (Ø 2,8 statt 2,4 Mitglieder); verbündet sind gleich viele Bots (~10 von 20). Volle Fünfer-Bündnisse sind selten, weil Partner ähnlich groß sein müssen und der Zerfall (11,6 Austritte je Seed) sie wieder auflöst.
+- **KI insgesamt nicht stärker** (−2 % zu ohne Diplomatie, wie mit 3), Spieler unverändert (+0,6 % zu ohne, bester Rang gleich).
+- **Angriffe der KI auf Menschen** steigen von 7 auf 13 je Seed in 1000 Ticks (ohne Diplomatie 4) – absolut weiterhin selten, aber der deutlichste Effekt; bei einer Erhöhung live beobachten. Eine Erhöhung auf 5 ist damit vertretbar, bringt aber wenig zusätzliche Wirkung, solange `AI_ALLIANCE_MAX_SHARE` bei 50 % bleibt.
+
+Bewertung (erste Messung):
 - **Menschen werden nicht benachteiligt:** Punkte der aktiven Spieler gleich oder leicht höher (+1 bis +2 %), bester Rang unverändert, Angriffe der KI auf Menschen bleiben Einzelfälle (2–5 je Seed in 1000 Ticks).
 - **Die KI insgesamt wird nicht stärker** (−2 bis −3 % Punkte): Bündnisse schließen meist mittelgroße Bots; mit den geteilten Berichten greifen sie andere Bots häufiger an (+22 bis +35 % Angriffe KI → KI), was Verluste auf beiden Seiten bringt. Mehr Bewegung unter den Bots ist erwünscht (Ranglisten-Dynamik), der Schutz-Anteil von 50 % hält es begrenzt.
 - „KI verbündet“ < „KI allein“ ist vor allem Auswahl: Die Spitzenreiter und Ausreißer nach oben bleiben außen vor bzw. treten aus.
@@ -45,9 +65,14 @@ Bewertung:
 - [x] Server: Option `--alliances` in `simulateCli.ts`/`simulateAlliances.ts` mit Test; keine Systemnachricht in KI-Kanälen
 - [x] Web: Kennzeichnung „KI“ in der Allianz-Rangliste, Text `ALLIANCE_AI_EXCLUDED`; `render.test.tsx`
 - [x] Messung mit `simulate` (oben), CHANGELOG und Neuigkeiten 0.96.0
+- [x] Überarbeitung: `GameState.rules`, `aiAllianceMaxMembers`/`withRules`, Grenzen-Konstanten, Nutzung in `aiDiplomacy` und `checkAllianceAction`; Tests in `aiDiplomacy.test.ts` (Vorgabe, Größe 5, Verkleinern, Determinismus)
+- [x] Überarbeitung: Servereinstellung `aiAllianceMaxMembers` (config, Room, Start/neue Season/Admin-Änderung), Test in `admin.test.ts`; README
+- [x] Überarbeitung: Admin-Texte DE/EN, Prüfung im Browser-Test `admin.spec.ts` (keine neue Darstellung nötig)
+- [x] Überarbeitung: `--ai-alliance-size` in `simulateCli.ts` mit Test, Messung 3 gegen 5, CHANGELOG 0.96.0 (Neuigkeiten unverändert: für Spieler nicht sichtbar)
 
 ## Statuslog
 - 2026-12-14: umgesetzt. Typecheck grün, `npm test` 125 Dateien / 1613 Tests grün, Web-Build grün, Playwright `game/stats.spec.ts` (chromium) grün; Simulation siehe oben.
+- 2026-12-14: Überarbeitung „Höchstgröße einstellbar“ (GameState.rules, Servereinstellung aiAllianceMaxMembers, Admin-Texte, --ai-alliance-size, Messung 3 gegen 5). Typecheck grün, npm test 125 Dateien / 1641 Tests grün, Web-Build grün, Playwright admin.spec.ts „Server-Einstellungen“ (chromium) grün.
 
 ## Offene Punkte
 - Live beobachten: Anzahl und Lebensdauer der KI-Allianzen, ob Spieler die KI-Allianzen als Bedrohung wahrnehmen, Rassen-Auswertung mit/ohne Bündnis (`season -- races`).

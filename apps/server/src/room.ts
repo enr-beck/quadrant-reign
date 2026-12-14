@@ -30,6 +30,7 @@ import {
   runAiTurns,
   validateAction,
   validateAdminAction,
+  withRules,
   type AdminAction,
   type AdminLogEntry,
   type AdminView,
@@ -223,6 +224,16 @@ export class GameRoom {
   /** Hat sich die Serie beim letzten updateVictory geändert (neu, anderer Führender oder beendet)? */
   victoryChanged(): boolean {
     return this.previousStreak !== this.victoryStreak;
+  }
+
+  /**
+   * Höchstgröße der KI-Allianzen in den Spielstand schreiben (Phase 127, `GameState.rules`); bei beendeter Season
+   * bleibt der archivierte Stand unverändert. Gibt true zurück, wenn sich der Spielstand geändert hat.
+   */
+  setAiAllianceMaxMembers(value: number): boolean {
+    if (this.ended || this.gameState.rules?.aiAllianceMaxMembers === value) return false;
+    this.gameState = withRules(this.gameState, { aiAllianceMaxMembers: value });
+    return true;
   }
 
   /** Siegbedingung ein- oder ausschalten (Prozent, 0 = aus); beim Ausschalten endet eine laufende Serie. */

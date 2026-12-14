@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { appendEvents, dmChannel, PROTOCOL_VERSION } from '@quadrant-reign/game-core';
+import { AI_ALLIANCE_MAX_MEMBERS_MAX, aiAllianceMaxMembers, appendEvents, dmChannel, getPlayerView, PROTOCOL_VERSION } from '@quadrant-reign/game-core';
 import { HostilityStore } from '../../src/hostility';
 import { ServerSettings, settingDefaults } from '../../src/settings';
 import { DEFAULT_CONFIG } from '../../src/config';
@@ -302,6 +302,36 @@ describe('Server-Einstellungen im Admin-Bereich (Phase 100)', () => {
     admin.send({ type: 'ADMIN_SETTING_SET', requestId: 5, key: 'tickSeconds', value: null });
     expect((await back).tickIntervalMs).toBe(60_000);
     expect((await view).settings.history[0]).toMatchObject({ key: 'tickSeconds', before: 120, after: 60, reset: true });
+  });
+
+  it('Phase 127: Höchstgröße der KI-Allianzen steht beim Start im Spielstand und folgt jeder Admin-Änderung', async () => {
+    const settings = new ServerSettings({ ...settingDefaults(DEFAULT_CONFIG), aiAllianceMaxMembers: 4 });
+    await start(60_000, {}, { adminAccounts: ['Cap'], settings });
+    // beim Start übernommen
+    expect(room.state.rules).toEqual({ aiAllianceMaxMembers: 4 });
+    expect(aiAllianceMaxMembers(room.state)).toBe(4);
+    const admin = await connect();
+    await admin.join('Cap', 'collective');
+
+    let result = admin.next('ADMIN_RESULT');
+    admin.send({ type: 'ADMIN_SETTING_SET', requestId: 1, key: 'aiAllianceMaxMembers', value: AI_ALLIANCE_MAX_MEMBERS_MAX + 1 });
+    expect((await result).result).toEqual({ ok: false, reason: 'SETTING_OUT_OF_RANGE' });
+    expect(room.state.rules?.aiAllianceMaxMembers).toBe(4);
+
+    const savesBefore = saves;
+    result = admin.next('ADMIN_RESULT');
+    admin.send({ type: 'ADMIN_SETTING_SET', requestId: 2, key: 'aiAllianceMaxMembers', value: 5 });
+    expect((await result).result).toEqual({ ok: true });
+    expect(room.state.rules?.aiAllianceMaxMembers).toBe(5);
+    expect(saves).toBeGreaterThan(savesBefore);
+
+    // zurücksetzen: Standard aus der Konfiguration, wieder im Spielstand
+    result = admin.next('ADMIN_RESULT');
+    admin.send({ type: 'ADMIN_SETTING_SET', requestId: 3, key: 'aiAllianceMaxMembers', value: null });
+    expect((await result).result).toEqual({ ok: true });
+    expect(room.state.rules?.aiAllianceMaxMembers).toBe(4);
+    // die Spielersicht enthält die Regel-Einstellungen nicht
+    expect(getPlayerView(room.state, Object.keys(room.state.empires)[0]!)).not.toHaveProperty('rules');
   });
 });
 

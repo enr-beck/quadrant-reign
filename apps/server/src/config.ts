@@ -1,6 +1,12 @@
 /** Serverkonfiguration aus Umgebungsvariablen (mit Standardwerten). */
 import { dirname, join } from 'node:path';
-import { normalizeUsername, type ServerSettingKey } from '@quadrant-reign/game-core';
+import {
+  AI_ALLIANCE_MAX_MEMBERS,
+  AI_ALLIANCE_MAX_MEMBERS_MAX,
+  AI_ALLIANCE_MAX_MEMBERS_MIN,
+  normalizeUsername,
+  type ServerSettingKey,
+} from '@quadrant-reign/game-core';
 import { DEFAULT_SECURITY, type OriginPolicy, type SecurityOptions } from './security';
 
 export interface TlsFiles {
@@ -48,6 +54,8 @@ export interface ServerConfig {
   seasonSampleTicks: number;
   /** Siegbedingung (Phase 125): Anteil an allen Punkten in Prozent, 0 = aus */
   seasonVictoryShare: number;
+  /** Höchstgröße einer KI-Allianz (Phase 127), wird in den Spielstand geschrieben (GameState.rules) */
+  aiAllianceMaxMembers: number;
   /** Gültigkeit einer Sitzung in Tagen ab der letzten Nutzung */
   sessionDays: number;
   /** gespeicherte Einträge im Änderungsprotokoll der Spielleitung */
@@ -101,6 +109,7 @@ export const DEFAULT_CONFIG: ServerConfig = {
   seasonsFile: join('data', 'seasons.db'),
   seasonSampleTicks: 100,
   seasonVictoryShare: 0,
+  aiAllianceMaxMembers: AI_ALLIANCE_MAX_MEMBERS,
   sessionDays: 30,
   adminLogSize: 200,
   tls: null,
@@ -133,6 +142,7 @@ export const SETTING_RANGES: Record<ServerSettingKey, { env: string; min: number
   backupKeep: { env: 'BACKUP_KEEP', min: 1, max: 10_000 },
   seasonSampleTicks: { env: 'SEASON_SAMPLE_TICKS', min: 0, max: 100_000 },
   seasonVictoryShare: { env: 'SEASON_VICTORY_SHARE', min: 0, max: 100 },
+  aiAllianceMaxMembers: { env: 'AI_ALLIANCE_MAX_MEMBERS', min: AI_ALLIANCE_MAX_MEMBERS_MIN, max: AI_ALLIANCE_MAX_MEMBERS_MAX },
 };
 
 /** Ordner der Sicherungen: BACKUP_DIR oder `backups` neben dem Spielstand. */
@@ -241,6 +251,7 @@ export function readConfig(env: Record<string, string | undefined>): ServerConfi
     seasonsFile: env.SEASONS_FILE?.trim() || join(dirname(env.DATA_FILE?.trim() || DEFAULT_CONFIG.dataFile), 'seasons.db'),
     seasonSampleTicks: setting('seasonSampleTicks'),
     seasonVictoryShare: setting('seasonVictoryShare'),
+    aiAllianceMaxMembers: setting('aiAllianceMaxMembers'),
     sessionDays: intFrom(env.SESSION_DAYS, DEFAULT_CONFIG.sessionDays, 1, 3650, 'SESSION_DAYS'),
     adminLogSize: intFrom(env.ADMIN_LOG_SIZE, DEFAULT_CONFIG.adminLogSize, 0, 100_000, 'ADMIN_LOG_SIZE'),
     tls: tlsFrom(env),

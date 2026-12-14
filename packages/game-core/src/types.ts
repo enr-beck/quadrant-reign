@@ -690,6 +690,17 @@ export interface GameState {
   allianceExits?: AllianceExit[];
   /** Geteilte Aufklärung (Phase 124): je Allianz der neueste geteilte Bericht pro Ziel; fehlt = keine */
   allianceIntel?: SharedSpyReport[];
+  /**
+   * Regel-Einstellungen der Partie (Phase 127), vom Server aus seinen Einstellungen geschrieben; fehlt ein Wert,
+   * gilt die Vorgabe aus constants. Nicht Teil der Spielersicht.
+   */
+  rules?: GameRules;
+}
+
+/** Einstellbare Regeln einer Partie (alle optional; fehlt = Vorgabe aus constants). */
+export interface GameRules {
+  /** Höchstgröße einer KI-Allianz (fehlt = AI_ALLIANCE_MAX_MEMBERS; Bereich AI_ALLIANCE_MAX_MEMBERS_MIN–_MAX) */
+  aiAllianceMaxMembers?: number;
 }
 
 // ---------------------------------------------------------------------------
