@@ -30,8 +30,8 @@
 - **Version:** 0.98.0, die nächste Minor-Version nach dem Tag v0.97.1, weil der Server (`apps/server`) betroffen ist. Die Protokollversion und das Spielstandformat bleiben voraussichtlich gleich: `startedAt` ist schon ein optionales Feld des Server-Stands.
 
 ## Arbeitspakete
-- [ ] Server: `startedAt` bei jeder neuen Partie setzen, Ableitung für Altstände in `room.ts` (+ Tests in `apps/server/test/`)
-- [ ] Live: `startedAt` der laufenden Season korrigieren (Backup, Server stoppen, Skill `server-ops`)
+- [x] Server: `startedAt` bei jeder neuen Partie setzen. Ist schon so (`create`/`restart`, getestet in `room.test.ts`); die Ableitung für Altstände entfällt, siehe Statuslog.
+- [x] Live: `startedAt` der laufenden Season korrigieren (2026-12-14, siehe Statuslog)
 - [ ] Test, der die Textausgabe eines kleinen Laufs festhält (vor dem Umbau)
 - [ ] `summarizeSimulation` + Formatter auf die Zusammenfassung umstellen (inkl. Spezialschiffe und Allianzen)
 - [ ] `--save` (Pfad, Dateiname, `meta`, `wip/` bei uncommitteten Änderungen), `simulations/wip/` in `.gitignore`
@@ -44,6 +44,14 @@
 ## Statuslog
 - 2026-12-14: Phase angelegt. Das Balancing aus der Season-Analyse wurde auf Wunsch des Users herausgenommen und bleibt im Backlog.
 - 2026-12-14: Umsetzung des Simulationsarchivs festgelegt (siehe Entscheidungen): saubere Läufe werden eingecheckt, `simulations/wip/` bleibt lokal.
+- 2026-12-14: **Ursache des Startdatums gefunden (live, nur gelesen):**
+  - Season 2 wurde am 2026-12-11 um 19:37:38.567 UTC korrekt neu angelegt; das Journal meldet „Neue Partie angelegt (Seed 298132187, 50 KI-Imperien …)“.
+  - Damals lief eine Version vor Phase 88 (Season 1 wurde mit 0.72.0 archiviert), die `startedAt` noch nicht speicherte.
+  - Beim Laden am 2026-12-12 um 03:19:53.384 UTC (Tick 1190), vermutlich dem ersten Start mit 0.84.0, hat `GameRoom` den Start geschätzt: 03:19:53.384 − 1190 × 600 s = 2026-12-03 20:59:53.384. Das passt auf die Millisekunde. Die Rechnung nahm `TICK_SECONDS` = 600 aus der Umgebung, die Ticks liefen bis dahin aber deutlich schneller. Seitdem steht der Wert unverändert in allen Backups.
+  - **Der heutige Code ist korrekt:** `create` setzt jetzt (Tick 0), `restart` setzt `at`, `snapshot()` schreibt `startedAt` immer, und `room.test.ts` prüft das. Die Schätzung greift nur noch bei Spielständen vor 0.84.0, und auf dem Server gibt es keine mehr.
+  - Eine Ableitung aus dem Angriffsprotokoll ist deshalb unnötig. Es bleibt die einmalige Korrektur des Live-Werts auf 2026-12-11T19:37:38.567Z.
+- 2026-12-14 21:44 UTC: **Live korrigiert** (mit Freigabe des Users):
+  - Ablauf: Server gestoppt, Backup `2026-12-14T21-44-35Z-tick1820`. In `game.json` wurde nur `startedAt` ersetzt; die Datei wurde gegengeprüft (abgesehen von `startedAt` inhaltlich identisch), dann der Server gestartet.
+  - Ergebnis: `/health` meldet ok (0.97.0, Tick 1820). Nach dem Neustart steht in `game.json` `startedAt` 2026-12-11T19:37:38.567Z.
 
 ## Offene Punkte
-- Wie wurde Season 2 gestartet (Season-CLI vor Phase 125)? Das klärt, wo `startedAt` verloren ging.
