@@ -270,8 +270,12 @@ forEachWidth((width) => {
     await expect(page.locator('.overview-slot-controls').first()).toBeVisible();
     await expectMobileLayout(page, width, 'Kommandozentrale anordnen');
     await page.getByRole('button', { name: 'Flottenbewegungen nach oben' }).tap();
+    // Ausgeblendetes Panel (0.92.2): Platzhalter passt ebenfalls auf den Bildschirm
+    await page.getByRole('button', { name: 'Letzte Ereignisse anzeigen' }).tap();
+    await expectMobileLayout(page, width, 'Kommandozentrale mit ausgeblendetem Panel');
     await page.getByRole('button', { name: 'Fertig' }).tap();
     await expect(page.locator('.overview-slot').nth(2)).toHaveAttribute('data-panel', 'fleets');
+    await expect(page.locator('.overview-slot[data-panel="recent"]')).toHaveCount(0);
     await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-kommandozentrale-anordnen.png`);
   });
 

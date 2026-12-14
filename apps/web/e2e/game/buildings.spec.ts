@@ -418,6 +418,43 @@ test('Kommandozentrale anordnen: Reihenfolge und Spalten wählen, gemerkt, Stand
   expect(Math.abs((await slot('empire').boundingBox())!.width - quest.width)).toBeLessThan(2);
 });
 
+test('Kommandozentrale: Panels aus- und einblenden, gemerkt, Standard (0.92.2)', async ({ page }) => {
+  await startGame(page);
+  const slot = (id: string) => page.locator(`.overview-slot[data-panel="${id}"]`);
+  await page.getByRole('button', { name: 'Anordnen' }).click();
+  const show = page.getByRole('button', { name: 'Flottenbewegungen anzeigen' });
+  await expect(show).toHaveAttribute('aria-pressed', 'true');
+  await show.click();
+  await expect(show).toHaveAttribute('aria-pressed', 'false');
+  // Im Bearbeiten-Modus bleibt der Platz mit Hinweis stehen, damit es sich wieder einblenden lässt
+  await expect(slot('fleets')).toContainText('Ausgeblendet');
+  await expect(slot('fleets').getByRole('heading', { name: 'Flottenbewegungen' })).toHaveCount(0);
+  await page.screenshot({ path: 'e2e-screenshots/96c-kommandozentrale-ausblenden.png', fullPage: true });
+  await page.getByRole('button', { name: 'Fertig' }).click();
+  await expect(slot('fleets')).toHaveCount(0);
+  await expect(slot('recent')).toBeVisible();
+  // Nach dem Neuladen bleibt es ausgeblendet
+  await page.reload();
+  await expect(slot('recent')).toBeVisible();
+  await expect(slot('fleets')).toHaveCount(0);
+  // Wieder einblenden
+  await page.getByRole('button', { name: 'Anordnen' }).click();
+  await show.click();
+  await page.getByRole('button', { name: 'Fertig' }).click();
+  await expect(slot('fleets')).toBeVisible();
+  // Alles aus: Hinweis statt leerer Seite; „Standard“ blendet alles wieder ein
+  await page.getByRole('button', { name: 'Anordnen' }).click();
+  for (const name of ['Imperium', 'Aufträge', 'In Arbeit', 'Flottenbewegungen', 'Letzte Ereignisse', 'Verlauf']) await page.getByRole('button', { name: `${name} anzeigen` }).click();
+  await page.getByRole('button', { name: 'Fertig' }).click();
+  await expect(page.locator('.overview-slot')).toHaveCount(0);
+  await expect(page.getByText('Alle Panels sind ausgeblendet.')).toBeVisible();
+  await page.getByRole('button', { name: 'Anordnen' }).click();
+  await page.getByRole('button', { name: 'Standard' }).click();
+  await page.getByRole('button', { name: 'Fertig' }).click();
+  await expect(slot('empire')).toBeVisible();
+  await expect(slot('fleets')).toBeVisible();
+});
+
 test('Gebäude-Icons in Kommandozentrale und Quadranten (0.63.4)', async ({ page }) => {
   await startGame(page);
   const empire = page.locator('table.empire-kv');

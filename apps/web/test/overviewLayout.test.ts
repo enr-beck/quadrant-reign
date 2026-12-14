@@ -6,6 +6,7 @@ import {
   loadOverviewLayout,
   moveOverviewPanel,
   saveOverviewLayout,
+  setOverviewHidden,
   setOverviewSpan,
 } from '../src/game/overviewLayout';
 import type { StorageLike } from '../src/game/persistence';
@@ -54,5 +55,25 @@ describe('Anordnung der Kommandozentrale', () => {
     expect(layout.map((p) => p.id).sort()).toEqual([...OVERVIEW_PANELS].sort());
     storage.setItem(OVERVIEW_LAYOUT_KEY, '{kaputt');
     expect(loadOverviewLayout(storage)).toBeNull();
+  });
+
+  it('blendet Panels aus und ein, Platz und Breite bleiben (0.92.2)', () => {
+    let layout = setOverviewSpan(defaultOverviewLayout(false), 'fleets', 2);
+    expect(layout.some((p) => p.hidden)).toBe(false);
+    layout = setOverviewHidden(layout, 'fleets', true);
+    expect(layout[3]).toEqual({ id: 'fleets', span: 2, hidden: true });
+    // Breite ändern lässt das Panel ausgeblendet
+    expect(setOverviewSpan(layout, 'fleets', 1)[3]).toEqual({ id: 'fleets', span: 1, hidden: true });
+    layout = setOverviewHidden(layout, 'fleets', false);
+    expect(layout[3]).toEqual({ id: 'fleets', span: 2 });
+  });
+
+  it('merkt ausgeblendete Panels; alte Anordnungen ohne Flag bleiben sichtbar (0.92.2)', () => {
+    const storage = memoryStorage();
+    const layout = setOverviewHidden(setOverviewHidden(defaultOverviewLayout(false), 'history', true), 'quest', true);
+    saveOverviewLayout(storage, layout);
+    expect(loadOverviewLayout(storage)).toEqual(layout);
+    storage.setItem(OVERVIEW_LAYOUT_KEY, JSON.stringify([{ id: 'recent', span: 2 }, { id: 'queue', span: 1, hidden: 'ja' }]));
+    expect(loadOverviewLayout(storage)!.some((p) => p.hidden)).toBe(false);
   });
 });

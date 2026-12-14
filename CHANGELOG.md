@@ -4,6 +4,11 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.92.2] - 2026-12-14
+
+### Added
+- Command Center: panels can be hidden and shown again in Arrange mode. Each panel gets a “Show” toggle (`aria-pressed`) next to its order buttons; a hidden panel keeps its place and width and shows a placeholder while arranging, and disappears from the normal view. The layout entries in `overviewLayout.ts` carry an optional `hidden: true` flag (saved layouts without the flag stay visible, invalid values are ignored); `DEFAULT_HIDDEN` lets future optional panels start hidden, also in older saved layouts. “Default” resets visibility too. If every panel is hidden, a hint points to “Arrange”. Stored only in the browser (`localStorage`), client only.
+
 ## [0.92.1] - 2026-12-14
 
 ### Changed

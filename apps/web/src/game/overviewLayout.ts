@@ -1,6 +1,7 @@
 /**
  * Eigene Anordnung der Kommandozentrale (0.91.1): Reihenfolge der Panels und ihre Breite in Spalten,
  * im localStorage gemerkt (gilt über Partien hinweg). Ohne gespeicherte Anordnung gilt die Standardanordnung.
+ * Seit 0.92.2 lassen sich Panels ausblenden (`hidden`; fehlt das Flag, ist das Panel sichtbar).
  */
 import { useState } from 'react';
 import type { StorageLike } from './persistence';
@@ -15,14 +16,20 @@ export type OverviewPanelId = (typeof OVERVIEW_PANELS)[number];
 export const OVERVIEW_SPANS = [1, 2, 3] as const;
 export type OverviewSpan = (typeof OVERVIEW_SPANS)[number];
 
-export type OverviewLayout = readonly { id: OverviewPanelId; span: OverviewSpan }[];
+export type OverviewLayoutEntry = { id: OverviewPanelId; span: OverviewSpan; hidden?: true };
+export type OverviewLayout = readonly OverviewLayoutEntry[];
 
 const DEFAULT_SPANS: Record<OverviewPanelId, OverviewSpan> = { empire: 3, quest: 3, queue: 1, fleets: 1, recent: 1, history: 3 };
+
+/** Optionale Panels, die erst nach dem Einblenden erscheinen (künftige Panels, Backlog); auch in älteren gespeicherten Anordnungen. */
+const DEFAULT_HIDDEN: readonly OverviewPanelId[] = [];
+
+const defaultEntry = (id: OverviewPanelId): OverviewLayoutEntry => (DEFAULT_HIDDEN.includes(id) ? { id, span: DEFAULT_SPANS[id], hidden: true } : { id, span: DEFAULT_SPANS[id] });
 
 /** Standard: Imperium zuerst (User, 0.74.3); auf breiten Bildschirmen der Auftrag ganz oben (User, 0.90.4). */
 export function defaultOverviewLayout(wide: boolean): OverviewLayout {
   const order: readonly OverviewPanelId[] = wide ? ['quest', ...OVERVIEW_PANELS.filter((id) => id !== 'quest')] : OVERVIEW_PANELS;
-  return order.map((id) => ({ id, span: DEFAULT_SPANS[id] }));
+  return order.map(defaultEntry);
 }
 
 const isPanel = (v: unknown): v is OverviewPanelId => typeof v === 'string' && (OVERVIEW_PANELS as readonly string[]).includes(v);
@@ -34,13 +41,15 @@ export function loadOverviewLayout(storage: StorageLike | null): OverviewLayout 
     const raw = storage?.getItem(OVERVIEW_LAYOUT_KEY) ?? null;
     const parsed: unknown = raw === null ? null : JSON.parse(raw);
     if (!Array.isArray(parsed)) return null;
-    const result: { id: OverviewPanelId; span: OverviewSpan }[] = [];
+    const result: OverviewLayoutEntry[] = [];
     for (const entry of parsed as unknown[]) {
       if (typeof entry !== 'object' || entry === null) continue;
-      const { id, span } = entry as { id?: unknown; span?: unknown };
-      if (isPanel(id) && !result.some((r) => r.id === id)) result.push({ id, span: isSpan(span) ? span : DEFAULT_SPANS[id] });
+      const { id, span, hidden } = entry as { id?: unknown; span?: unknown; hidden?: unknown };
+      if (!isPanel(id) || result.some((r) => r.id === id)) continue;
+      const width = isSpan(span) ? span : DEFAULT_SPANS[id];
+      result.push(hidden === true ? { id, span: width, hidden: true } : { id, span: width });
     }
-    for (const id of OVERVIEW_PANELS) if (!result.some((r) => r.id === id)) result.push({ id, span: DEFAULT_SPANS[id] });
+    for (const id of OVERVIEW_PANELS) if (!result.some((r) => r.id === id)) result.push(defaultEntry(id));
     return result;
   } catch {
     return null;
@@ -67,7 +76,12 @@ export function moveOverviewPanel(layout: OverviewLayout, id: OverviewPanelId, d
 }
 
 export function setOverviewSpan(layout: OverviewLayout, id: OverviewPanelId, span: OverviewSpan): OverviewLayout {
-  return layout.map((p) => (p.id === id ? { id, span } : p));
+  return layout.map((p) => (p.id === id ? { ...p, span } : p));
+}
+
+/** Panel ein- oder ausblenden; Platz in der Reihenfolge und Breite bleiben erhalten. */
+export function setOverviewHidden(layout: OverviewLayout, id: OverviewPanelId, hidden: boolean): OverviewLayout {
+  return layout.map((p) => (p.id === id ? (hidden ? { id, span: p.span, hidden: true } : { id, span: p.span }) : p));
 }
 
 /** Gespeicherte Anordnung (null = Standard) mit Setter, der sofort speichert. */

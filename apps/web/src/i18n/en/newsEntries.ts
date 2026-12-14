@@ -3,6 +3,12 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.92.2': {
+    title: 'Hide Command Center panels',
+    items: [
+      added('Under “Arrange” you can hide any Command Center panel with “Show” and bring it back later. Your browser remembers the choice; “Default” shows all panels again.'),
+    ],
+  },
   '0.92.1': {
     title: 'Command Center adapts to column width',
     items: [

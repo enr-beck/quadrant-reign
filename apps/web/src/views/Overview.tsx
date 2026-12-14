@@ -30,6 +30,7 @@ import {
   defaultOverviewLayout,
   moveOverviewPanel,
   OVERVIEW_SPANS,
+  setOverviewHidden,
   setOverviewSpan,
   useOverviewLayout,
   type OverviewLayout,
@@ -326,21 +327,30 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
     history: e.history.length > 0,
   };
 
+  const layout = savedLayout ?? defaultOverviewLayout(false);
+
   return (
     <>
       <OverviewToolbar editing={editing} onEdit={startEditing} onDone={() => setEditing(false)} onReset={() => saveLayout(defaultOverviewLayout(window.matchMedia(WIDE_QUERY).matches))} />
       {/* Ohne eigene Anordnung: Imperium zuerst (User, 0.74.3), auf breiten Bildschirmen der Auftrag ganz oben (User, 0.90.4, per CSS-order) */}
       <div className={['grid two overview', savedLayout ? 'custom-layout' : undefined, editing ? 'editing' : undefined].filter(Boolean).join(' ')}>
-        {(savedLayout ?? defaultOverviewLayout(false)).map(({ id, span }, index, layout) => {
-          if (!visible[id] && !editing) return null;
+        {layout.map(({ id, span, hidden }, index) => {
+          if ((hidden || !visible[id]) && !editing) return null;
           return (
-            <div key={id} className={`overview-slot span-${span}`} data-panel={id}>
-              {editing && <SlotControls layout={layout} id={id} span={span} index={index} onChange={saveLayout} />}
-              {visible[id] ? panels[id] : <p className="dim overview-hidden">{t.layout.hidden}</p>}
+            <div key={id} className={['overview-slot', `span-${span}`, hidden ? 'user-hidden' : undefined].filter(Boolean).join(' ')} data-panel={id}>
+              {editing && <SlotControls layout={layout} id={id} span={span} hidden={hidden === true} index={index} onChange={saveLayout} />}
+              {hidden ? (
+                <p className="dim overview-hidden">{t.layout.userHidden}</p>
+              ) : visible[id] ? (
+                panels[id]
+              ) : (
+                <p className="dim overview-hidden">{t.layout.hidden}</p>
+              )}
             </div>
           );
         })}
       </div>
+      {!editing && layout.every((p) => p.hidden) && <p className="dim overview-hidden">{t.layout.allHidden}</p>}
     </>
   );
 }
@@ -371,8 +381,8 @@ function OverviewToolbar({ editing, onEdit, onDone, onReset }: { editing: boolea
   );
 }
 
-/** Steuerung eines Panels im Bearbeiten-Modus: Reihenfolge (▲/▼) und Breite in Spalten. */
-function SlotControls({ layout, id, span, index, onChange }: { layout: OverviewLayout; id: OverviewPanelId; span: number; index: number; onChange: (next: OverviewLayout) => void }) {
+/** Steuerung eines Panels im Bearbeiten-Modus: anzeigen, Breite in Spalten und Reihenfolge (▲/▼). */
+function SlotControls({ layout, id, span, hidden, index, onChange }: { layout: OverviewLayout; id: OverviewPanelId; span: number; hidden: boolean; index: number; onChange: (next: OverviewLayout) => void }) {
   const { m, fmt } = useI18n();
   const t = m.overview.layout;
   const name = t.panels[id];
@@ -388,6 +398,9 @@ function SlotControls({ layout, id, span, index, onChange }: { layout: OverviewL
         ))}
       </span>
       <span className="filters">
+        <button type="button" className={hidden ? undefined : 'active'} aria-pressed={!hidden} aria-label={t.show(name)} title={t.show(name)} onClick={() => onChange(setOverviewHidden(layout, id, !hidden))}>
+          {t.showShort}
+        </button>
         <button type="button" className="icon" aria-label={t.up(name)} title={t.up(name)} disabled={index === 0} onClick={() => onChange(moveOverviewPanel(layout, id, -1))}>
           ▲
         </button>

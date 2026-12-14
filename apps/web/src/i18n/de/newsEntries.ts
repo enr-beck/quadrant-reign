@@ -5,6 +5,12 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.92.2': {
+    title: 'Panels der Kommandozentrale ausblenden',
+    items: [
+      added('Unter „Anordnen“ kannst du jedes Panel der Kommandozentrale mit „Anzeigen“ aus- und wieder einblenden. Die Auswahl merkt sich dein Browser, „Standard“ zeigt wieder alle an.'),
+    ],
+  },
   '0.92.1': {
     title: 'Kommandozentrale passt sich der Spaltenbreite an',
     items: [
