@@ -3,6 +3,13 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.97.0': {
+    title: 'Spot incoming enemy fleets',
+    items: [
+      added('Full recon reports now also show the target\'s fleets underway: where they are heading, with which ships and when they arrive.'),
+      added('If you spot a fleet heading for you or a member of your alliance, the target sees an unmissable “Enemy fleet incoming!” warning with attacker, arrival and ships. If you are in an alliance, the warning also appears in the alliance chat, whether you spotted the fleet yourself or an ally did.'),
+    ],
+  },
   '0.96.0': {
     title: 'Stronger alliances, a shared queue and a victory condition',
     items: [

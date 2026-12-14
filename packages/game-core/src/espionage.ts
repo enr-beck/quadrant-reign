@@ -27,7 +27,7 @@ import {
   THEFT_NEXIUM_CAP_PER_SPY,
 } from './constants';
 import type { EventEntry } from './events';
-import { sharesReport } from './alliances';
+import { areAllied, findAllianceOf, getAlliances, sharesReport } from './alliances';
 import { ceilSafe, clamp, floorSafe, roundSafe } from './math';
 import { getExposedResources, getIntelligenceCenterBonus } from './modifiers';
 import { nextFloat } from './rng';
@@ -38,6 +38,7 @@ import type {
   Empire,
   EmpireId,
   GameState,
+  IntelFleet,
   RaceId,
   ReconLevel,
   Resources,
@@ -220,8 +221,22 @@ export function getSabotageDamage(target: Empire, spies: number): ShipCounts {
   return destroyed;
 }
 
-/** Inhalt eines Aufklärungsberichts der Stufe level. */
-export function getReconSnapshot(target: Empire, level: ReconLevel): SpyIntel {
+/**
+ * Phase 128: Flotten des Ziels für einen vollständigen Bericht, mit Ankunfts-Tick. `moved`: Die Flotten des Ziels
+ * sind in diesem Tick schon bewegt worden (`ticksLeft` zählt dann ab `tick`, sonst kommt der Schritt dieses Ticks noch).
+ */
+export function getReconFleets(target: Empire, tick: number, moved = true): IntelFleet[] {
+  return target.fleets.map((f) => ({
+    targetId: f.targetId,
+    ships: { ...f.ships },
+    phase: f.phase,
+    arrivalTick: tick + f.ticksLeft - (moved ? 0 : 1),
+    ...(f.mission ? { mission: f.mission } : {}),
+  }));
+}
+
+/** Inhalt eines Aufklärungsberichts der Stufe level (Flotten nur bei „vollständig“, Phase 128). */
+export function getReconSnapshot(target: Empire, level: ReconLevel, fleets: IntelFleet[] = []): SpyIntel {
   // Vorrat in Ressourcenbunkern sieht die Sonde nicht; Nexium erst ab Stufe „erweitert“ (Phase 89)
   const { nexium, ...basic } = getExposedResources(target);
   return {
@@ -229,7 +244,7 @@ export function getReconSnapshot(target: Empire, level: ReconLevel): SpyIntel {
     quadrants: target.quadrants,
     buildings: { ...target.buildings },
     ...(level !== 'basic' ? { ships: { ...target.ships } } : {}),
-    ...(level === 'full' ? { research: { ...target.research } } : {}),
+    ...(level === 'full' ? { research: { ...target.research }, fleets } : {}),
   };
 }
 
@@ -247,6 +262,8 @@ export function resolveSpyMission(
   sent: ShipCounts,
   /** Phase 124: Bericht mit der Allianz teilen (KI-Imperien in Allianzen teilen immer) */
   share = false,
+  /** Phase 128: Die Flotten des Ziels sind in diesem Tick schon bewegt worden (für den Ankunfts-Tick im Bericht) */
+  targetFleetsMoved = true,
 ): { state: GameState; survivors: ShipCounts; events: EventEntry[] } {
   const attacker = state.empires[attackerId];
   const target = state.empires[targetId];
@@ -276,7 +293,9 @@ export function resolveSpyMission(
   let stolen: Resources | undefined;
   let destroyed: ShipCounts | undefined;
   if (success) {
-    if (mission === 'recon') report.intel = getReconSnapshot(target, getReconLevel(attackPower, defensePower));
+    if (mission === 'recon') {
+      report.intel = getReconSnapshot(target, getReconLevel(attackPower, defensePower), getReconFleets(target, state.tick, targetFleetsMoved));
+    }
     if (mission === 'theft') {
       const bypass = getBunkerBypass(sent);
       report.stolen = stolen = getTheftAmount(attacker, target, spies, bypass);
@@ -332,6 +351,7 @@ export function resolveSpyMission(
   }
 
   const events: EventEntry[] = [
+    ...(intel?.fleets ? threatSpottedEvents(state, attackerId, targetId, targetFleetsMoved) : []),
     { empireId: attackerId, payload: { type: 'SPY_REPORT', report, ...(sharesReport(state, attackerId, share, report) ? { shared: true as const } : {}) } },
   ];
   // Erfolgreiche Aufklärung bleibt unbemerkt; Raub/Sabotage werden bemerkt (anonym, ohne Zahlen).
@@ -354,4 +374,49 @@ export function resolveSpyMission(
     });
   }
   return { state: next, survivors: subtractShips(sent, lost), events };
+}
+
+/**
+ * Phase 128: Hinweise auf entdeckte Flotten. Fliegt eine Flotte des ausspionierten Imperiums auf den Spion selbst oder
+ * auf einen seiner Verbündeten zu (Angriff oder Spione) und kommt sie erst nach diesem Tick an, bekommt das Ziel das
+ * Ereignis THREAT_SPOTTED; ist das Ziel in einer Allianz (auch der Spion selbst), mit Allianz-Angaben für die
+ * Systemnachricht im Allianz-Kanal. Jede Flotte wird je Ziel
+ * nur einmal gemeldet. Aufgerufen nur bei vollständiger Aufklärung (der Bericht zeigt die Flotten).
+ */
+export function threatSpottedEvents(
+  state: GameState,
+  spotterId: EmpireId,
+  attackerId: EmpireId,
+  moved = true,
+): EventEntry[] {
+  const source = state.empires[attackerId];
+  if (!source) return [];
+  const events: EventEntry[] = [];
+  for (const fleet of source.fleets) {
+    if (fleet.phase !== 'outbound') continue;
+    const arrivalTick = state.tick + fleet.ticksLeft - (moved ? 0 : 1);
+    if (arrivalTick <= state.tick) continue;
+    const victimId = fleet.targetId;
+    if (victimId !== spotterId && !areAllied(state, spotterId, victimId)) continue;
+    const known = state.events.some(
+      (e) => e.type === 'THREAT_SPOTTED' && e.empireId === victimId && e.attackerId === attackerId && e.fleetId === fleet.id,
+    );
+    if (known) continue;
+    const alliance = findAllianceOf(getAlliances(state), victimId);
+    events.push({
+      empireId: victimId,
+      payload: {
+        type: 'THREAT_SPOTTED',
+        attackerId,
+        targetId: victimId,
+        fleetId: fleet.id,
+        ships: { ...fleet.ships },
+        arrivalTick,
+        ...(fleet.mission ? { mission: fleet.mission } : {}),
+        spotterId,
+        ...(alliance ? { allianceId: alliance.id, tag: alliance.tag } : {}),
+      },
+    });
+  }
+  return events;
 }

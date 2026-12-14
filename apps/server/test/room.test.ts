@@ -13,6 +13,7 @@ import {
   NEWBIE_PROTECTION_TICKS,
   parseSystemNotice,
   STATE_VERSION,
+  type GameState,
   type RaceId,
 } from '@quadrant-reign/game-core';
 import { readConfig, DEFAULT_CONFIG } from '../src/config';
@@ -754,5 +755,42 @@ describe('GameRoom – Kampfmeldung im Allianz-Kanal (Phase 124)', () => {
     expect(r.act('empire-05', { ...attack, empireId: 'empire-05' })).toEqual({ ok: true });
     const messages = untilNotice(r, 1000);
     expect(messages.map((m) => parseSystemNotice(m.text)?.attackerId)).toEqual(['empire-03', 'empire-05']);
+  });
+
+  it.each([
+    ['einen Verbündeten', 'empire-02'],
+    ['den Entdecker selbst', 'empire-01'],
+  ])('Phase 128: Aufklärung entdeckt eine Flotte auf %s → eine Systemnachricht im Allianz-Kanal', (_label, victim) => {
+    // Gamma fliegt victim an; Alphas Spione kommen mit dem nächsten Tick bei Gamma an (Startwert erhöhen, bis die Aufklärung gelingt)
+    for (let seed = 1; seed < 100; seed++) {
+      const base = room();
+      const state = (base as unknown as { gameState: GameState }).gameState;
+      const fleets = (id: string, list: GameState['empires'][string]['fleets']) => ({ ...state.empires[id]!, fleets: list });
+      const next: GameState = {
+        ...state,
+        rng: seed,
+        empires: {
+          ...state.empires,
+          'empire-03': fleets('empire-03', [{ id: 50, targetId: victim, ships: { terranEscortFrigate: 5 }, phase: 'outbound', ticksLeft: 6 }]),
+          'empire-01': fleets('empire-01', [{ id: 51, targetId: 'empire-03', ships: { terranNightjar: 500 }, phase: 'outbound', ticksLeft: 1, mission: 'recon' }]),
+        },
+      };
+      const r = new GameRoom(next, [], options());
+      r.tick();
+      const messages = r.postAllyNotices(1000);
+      if (messages.length === 0) continue;
+      expect(messages).toHaveLength(1);
+      expect(messages[0]).toMatchObject({ channel: allianceChannel(1), empireId: CHAT_SYSTEM_EMPIRE });
+      expect(parseSystemNotice(messages[0]!.text)).toEqual({
+        kind: 'allyThreat',
+        targetId: victim,
+        attackerId: 'empire-03',
+        spotterId: 'empire-01',
+        arrivalTick: NEWBIE_PROTECTION_TICKS + 6,
+      });
+      expect(r.postAllyNotices(2000)).toEqual([]);
+      return;
+    }
+    throw new Error('keine erfolgreiche Aufklärung');
   });
 });

@@ -975,6 +975,20 @@ export interface SpyIntel {
   buildings: Record<BuildingId, number>;
   ships?: ShipCounts;
   research?: Record<ResearchId, number>;
+  /** Phase 128: Flotten unterwegs, nur in vollständigen Berichten (fehlt in älteren) */
+  fleets?: IntelFleet[];
+}
+
+/** Phase 128: eine Flotte des Ziels in einem vollständigen Aufklärungsbericht. */
+export interface IntelFleet {
+  /** Ziel der Flotte (auf dem Heimweg: woher sie kommt) */
+  targetId: EmpireId;
+  ships: ShipCounts;
+  phase: FleetPhase;
+  /** Tick der Ankunft beim Ziel (Hinflug) bzw. daheim (Heimweg) */
+  arrivalTick: number;
+  /** nur Spione */
+  mission?: SpyMission;
 }
 
 /** Stufe eines Aufklärungsberichts (Phase 63). */
@@ -1099,7 +1113,24 @@ export type GameEventPayload =
    * Kampf gegen einen Verbündeten (Phase 124): an die übrigen Mitglieder der Allianz des Ziels nach dem Kampf.
    * `attackerId` ist bei getarnten Angriffen (Phase 83) null, wie im Kampfbericht des Opfers.
    */
-  | { type: 'ALLY_COMBAT'; targetId: EmpireId; attackerId: EmpireId | null; attackerWon: boolean; allianceId: AllianceId; tag: string };
+  | { type: 'ALLY_COMBAT'; targetId: EmpireId; attackerId: EmpireId | null; attackerWon: boolean; allianceId: AllianceId; tag: string }
+  /**
+   * Phase 128: Eine vollständige Aufklärung von `spotterId` bei `attackerId` hat eine Flotte entdeckt, die auf
+   * `targetId` zufliegt (Angriff oder Spione). Geht an das Ziel; `allianceId`/`tag`, wenn das Ziel in einer Allianz ist
+   * (auch bei eigener Entdeckung; dann meldet der Server sie im Allianz-Kanal).
+   */
+  | {
+      type: 'THREAT_SPOTTED';
+      attackerId: EmpireId;
+      targetId: EmpireId;
+      fleetId: number;
+      ships: ShipCounts;
+      arrivalTick: number;
+      mission?: SpyMission;
+      spotterId: EmpireId;
+      allianceId?: AllianceId;
+      tag?: string;
+    };
 
 export type GameEvent = EventBase & GameEventPayload;
 export type SpyReportEvent = Extract<GameEvent, { type: 'SPY_REPORT' }>;

@@ -7,7 +7,7 @@
  *   alliance:<id>                Allianz-Kanal (Phase 91), sichtbar für die Mitglieder laut Spielstand
  */
 import { CHAT_REACTIONS } from './constants/limits';
-import type { AllianceId, EmpireId } from './types';
+import type { AllianceId, EmpireId, SpyMission } from './types';
 
 /** Kennung einer Reaktion aus dem festen Satz (Phase 118). */
 export type ChatReactionId = (typeof CHAT_REACTIONS)[number];
@@ -52,13 +52,24 @@ export const allianceChannel = (allianceId: AllianceId): string => `alliance:${a
 export const CHAT_SYSTEM_EMPIRE = '#system';
 
 /**
- * Hinweis einer Systemnachricht: Kampf gegen ein Allianzmitglied (nach dem Kampf). `attackerId` null bei getarnten
- * Angriffen (Phase 83).
+ * Hinweis einer Systemnachricht: Kampf gegen ein Allianzmitglied (nach dem Kampf; `attackerId` null bei getarnten
+ * Angriffen, Phase 83) oder eine per Aufklärung entdeckte Flotte auf dem Weg zu einem Mitglied (Phase 128;
+ * `mission` fehlt bei einem Angriff).
  */
-export type ChatSystemNotice = { kind: 'allyCombat'; targetId: EmpireId; attackerId: EmpireId | null; tick: number; attackerWon: boolean };
+export type ChatSystemNotice =
+  | { kind: 'allyCombat'; targetId: EmpireId; attackerId: EmpireId | null; tick: number; attackerWon: boolean }
+  | { kind: 'allyThreat'; targetId: EmpireId; attackerId: EmpireId; spotterId: EmpireId; arrivalTick: number; mission?: SpyMission };
 
-/** Aufbau: `allyCombat:<Ziel>:<Angreifer oder leer>:<Tick>:<1 = Angreifer gewann, sonst 0>` */
+const THREAT_MISSIONS: readonly string[] = ['recon', 'theft', 'sabotage'] satisfies readonly SpyMission[];
+
+/**
+ * Aufbau: `allyCombat:<Ziel>:<Angreifer oder leer>:<Tick>:<1 = Angreifer gewann, sonst 0>` bzw.
+ * `allyThreat:<Ziel>:<Angreifer>:<Entdecker>:<Ankunfts-Tick>:<Mission oder leer>`
+ */
 export function formatSystemNotice(notice: ChatSystemNotice): string {
+  if (notice.kind === 'allyThreat') {
+    return `allyThreat:${notice.targetId}:${notice.attackerId}:${notice.spotterId}:${notice.arrivalTick}:${notice.mission ?? ''}`;
+  }
   return `allyCombat:${notice.targetId}:${notice.attackerId ?? ''}:${notice.tick}:${notice.attackerWon ? 1 : 0}`;
 }
 
@@ -67,6 +78,18 @@ export function parseSystemNotice(text: string): ChatSystemNotice | null {
   const parts = text.split(':');
   if (parts.length === 5 && parts[0] === 'allyCombat' && parts[1] && /^\d+$/.test(parts[3]!) && (parts[4] === '0' || parts[4] === '1')) {
     return { kind: 'allyCombat', targetId: parts[1], attackerId: parts[2] || null, tick: Number(parts[3]), attackerWon: parts[4] === '1' };
+  }
+  if (parts.length === 6 && parts[0] === 'allyThreat' && parts[1] && parts[2] && parts[3] && /^\d+$/.test(parts[4]!)) {
+    const mission = parts[5]!;
+    if (mission !== '' && !THREAT_MISSIONS.includes(mission)) return null;
+    return {
+      kind: 'allyThreat',
+      targetId: parts[1],
+      attackerId: parts[2],
+      spotterId: parts[3],
+      arrivalTick: Number(parts[4]),
+      ...(mission ? { mission: mission as SpyMission } : {}),
+    };
   }
   return null;
 }

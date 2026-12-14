@@ -6,6 +6,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { getExpiringRevenge, type EmpireId, type PlayerView } from '@quadrant-reign/game-core';
 import type { StorageLike } from './persistence';
 import { awayGameKey } from './away';
+import { loadDismissedMarks, saveDismissedMarks } from './dismissedMarks';
 import { browserStorage, type GameApi } from './useGame';
 
 export const REVENGE_DISMISSED_KEY = 'quadrant-reign.revenge-dismissed';
@@ -19,36 +20,12 @@ export interface ExpiringRevenge {
 /** Ein Racherecht ist durch Ziel und Ablauf-Tick eindeutig; ein neues Racherecht gegen dasselbe Ziel erscheint wieder. */
 export const revengeMark = (r: { targetId: EmpireId; until: number }) => `${r.targetId}@${r.until}`;
 
-function loadAll(storage: StorageLike): Record<string, string[]> {
-  try {
-    const raw = storage.getItem(REVENGE_DISMISSED_KEY);
-    const parsed: unknown = raw === null ? null : JSON.parse(raw);
-    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return {};
-    const result: Record<string, string[]> = {};
-    for (const [key, value] of Object.entries(parsed as Record<string, unknown>)) {
-      if (Array.isArray(value) && value.every((v) => typeof v === 'string')) {
-        Object.defineProperty(result, key, { value, enumerable: true, writable: true, configurable: true });
-      }
-    }
-    return result;
-  } catch {
-    return {};
-  }
-}
-
 export function loadRevengeDismissed(storage: StorageLike, key: string): string[] {
-  const all = loadAll(storage);
-  return Object.prototype.hasOwnProperty.call(all, key) ? all[key]! : [];
+  return loadDismissedMarks(storage, REVENGE_DISMISSED_KEY, key);
 }
 
 export function saveRevengeDismissed(storage: StorageLike, key: string, marks: string[]): void {
-  const all = loadAll(storage);
-  Object.defineProperty(all, key, { value: marks, enumerable: true, writable: true, configurable: true });
-  try {
-    storage.setItem(REVENGE_DISMISSED_KEY, JSON.stringify(all));
-  } catch {
-    // Speicher voll oder gesperrt: der Hinweis erscheint dann nach dem Neuladen erneut
-  }
+  saveDismissedMarks(storage, REVENGE_DISMISSED_KEY, key, marks);
 }
 
 /** Bald ablaufende Racherechte gegen noch bekannte Imperien, ohne die ausgeblendeten. */

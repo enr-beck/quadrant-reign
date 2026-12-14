@@ -913,6 +913,21 @@ tr[data-empire]:focus { outline: none; }
 .hostile-notice.lost { border-color: var(--bad); }
 .hostile-notice.lost h2 { color: var(--bad); }
 .hostile-notice.repelled { border-color: var(--warn); }
+/* Entdeckte feindliche Flotte im Anflug (Phase 128): bewusst auffällig */
+.threat-notice { margin-bottom: 1rem; border: 2px solid var(--bad); border-left-width: 0.5rem; animation: threat-pulse 1.6s ease-in-out infinite; }
+.threat-notice h2 { color: var(--bad); font-size: 1.25rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.threat-icon { display: inline-block; animation: threat-blink 1s steps(2, start) infinite; }
+.threat-list { list-style: none; margin: 0.4rem 0; padding: 0; }
+.threat-list li { display: flex; flex-direction: column; gap: 0.15rem; padding: 0.45rem 0; border-bottom: 1px dashed var(--line); overflow-wrap: anywhere; }
+.threat-list li:last-child { border-bottom: none; }
+.threat-what { color: var(--bad); font-size: 1.05rem; }
+.threat-eta { font-weight: 600; }
+@keyframes threat-pulse { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 50% { box-shadow: 0 0 0.9rem 0.1rem var(--bad); } }
+@keyframes threat-blink { to { visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .threat-notice, .threat-icon { animation: none; } }
+/* Flotten im vollständigen Aufklärungsbericht (Phase 128) */
+.intel-fleets { list-style: none; margin: 0; padding: 0; }
+.intel-fleets li.bad strong { color: var(--bad); }
 /* Racherecht läuft bald ab (Phase 105) */
 .revenge-notice { margin-bottom: 1rem; border-color: var(--warn); }
 .revenge-notice h2 { color: var(--warn); }

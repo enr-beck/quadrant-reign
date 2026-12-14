@@ -1,4 +1,5 @@
 import {
+  areAllied,
   BUILDING_IDS,
   getForceRatio,
   getIntelLevel,
@@ -213,6 +214,31 @@ export function Details({ view, event, archived = false, game }: { view: PlayerV
                 <th>{t.research}</th>
                 {r.intel.research ? <td>{researchList(r.intel.research)}</td> : <td className="dim">{t.notRevealed}</td>}
               </tr>
+              {r.intel.fleets && (
+                <tr>
+                  <th>{t.fleetsRow}</th>
+                  <td data-testid="intel-fleets">
+                    {r.intel.fleets.length === 0 ? (
+                      t.noFleets
+                    ) : (
+                      <ul className="intel-fleets">
+                        {r.intel.fleets.map((f, i) => {
+                          const other = f.targetId === view.self.id ? t.fleetYou : empireName(view, f.targetId);
+                          const threat = f.phase === 'outbound' && (f.targetId === view.self.id || areAllied(view, view.self.id, f.targetId));
+                          return (
+                            <li key={i} className={threat ? 'bad' : undefined}>
+                              <strong>{f.mission ? t.fleetSpies(m.missions[f.mission]) : t.fleetAttack}</strong>{' '}
+                              {f.phase === 'outbound' ? t.fleetOutbound(other, fmt(f.arrivalTick)) : t.fleetReturning(other, fmt(f.arrivalTick))}
+                              {': '}
+                              {shipList(i18n, f.ships)}
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    )}
+                  </td>
+                </tr>
+              )}
             </>
           )}
         </tbody>

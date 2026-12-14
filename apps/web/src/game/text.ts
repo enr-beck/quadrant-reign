@@ -318,6 +318,13 @@ export function describeEvent(i18n: I18n, names: NameSource, event: GameEvent): 
         event.attackerId === null ? t.allyCombatCloaked : empireName(names, event.attackerId),
         event.attackerWon,
       );
+    case 'THREAT_SPOTTED':
+      return t.threatSpotted(
+        empireName(names, event.attackerId),
+        event.mission ? t.threatSpies(m.missions[event.mission]) : t.threatAttack,
+        fmt(event.arrivalTick),
+        event.spotterId === event.empireId ? null : empireName(names, event.spotterId),
+      );
   }
 }
 
@@ -404,6 +411,7 @@ export function eventTone(event: GameEvent): 'good' | 'bad' | 'neutral' {
     case 'SPY_INCIDENT':
       return event.success ? 'bad' : 'good';
     case 'SHIPS_DECAYED':
+    case 'THREAT_SPOTTED':
       return 'bad';
     default:
       return 'neutral';

@@ -5,6 +5,13 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.97.0': {
+    title: 'Feindliche Flotten im Anflug erkennen',
+    items: [
+      added('Vollständige Aufklärungsberichte zeigen jetzt auch die Flotten des Ziels, die gerade unterwegs sind: wohin, mit welchen Schiffen und wann sie ankommen.'),
+      added('Entdeckst du dabei eine Flotte, die auf dich oder ein Mitglied deiner Allianz zufliegt, erscheint beim Ziel ein unübersehbarer Hinweis „Feindliche Flotte im Anflug!“ mit Angreifer, Ankunft und Schiffen. Bist du in einer Allianz, steht die Warnung auch im Allianz-Chat, egal ob du die Flotte selbst entdeckt hast oder ein Verbündeter.'),
+    ],
+  },
   '0.96.0': {
     title: 'Stärkere Allianzen, gemeinsame Warteschlange und Siegbedingung',
     items: [

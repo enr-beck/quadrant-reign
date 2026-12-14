@@ -250,6 +250,30 @@ export function reconSession() {
 }
 
 /**
+ * Phase 128: Ein Gegner ohne Spionageabwehr hat eine Angriffsflotte zum Spieler geschickt (Ankunft in 20 Ticks); die
+ * Aufklärung des Spielers ist vollständig, zeigt die Flotte und löst den Hinweis „Feindliche Flotte im Anflug“ aus.
+ */
+export function threatSession() {
+  const s = createSession({ playerName: 'E2E-Imperium', race: 'terran', opponents: 3, seed: 7 });
+  const me = s.playerId;
+  const enemy = Object.keys(s.state.empires).find((id) => id !== me)!;
+  let state = { ...s.state, tick: NEWBIE_PROTECTION_TICKS };
+  state = updateEmpire(state, me, (e) => ({ ...e, ships: { terranNightjar: 50, terranLineCruiser: 30 } }));
+  const race = state.empires[enemy]!.race;
+  const combat = SHIP_TYPE_IDS.find((id) => SHIPS[id].race === race && SHIPS[id].kind === 'combat')!;
+  state = updateEmpire(state, enemy, (e) => ({
+    ...e,
+    ships: { [combat]: 4 },
+    fleets: [{ id: 900, targetId: me, ships: { [combat]: 8 }, phase: 'outbound' as const, ticksLeft: 20, travelTicks: 20 }],
+  }));
+  state = applyAction(state, { type: 'SPY', empireId: me, targetId: enemy, mission: 'recon', spies: { terranNightjar: 50 } });
+  for (let i = 0; i < SPY_TRAVEL_TICKS; i++) state = advanceTick(state);
+  const threat = state.events.find((e) => e.type === 'THREAT_SPOTTED' && e.empireId === me);
+  if (!threat || threat.type !== 'THREAT_SPOTTED') throw new Error('threatSession: Aufklärung ohne Hinweis');
+  return { session: { ...s, state }, enemyName: state.empires[enemy]!.name, arrivalTick: threat.arrivalTick };
+}
+
+/**
  * Wie reconSession, dazu 10 Ticks später eine zweite Aufklärung desselben Ziels mit 6 Quadranten und 1.500 Credits mehr
  * (Verlauf je Ziel, Phase 66). Bericht und Wissensstand werden direkt gesetzt, damit der Test nicht vom Würfel abhängt.
  */

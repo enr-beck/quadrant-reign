@@ -203,6 +203,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 | 125 | Seasons: Admin-Knopf „neue Season“, Siegbedingung, „Meine Seasons“ im Konto ✅ (umgesetzt 2026-12-14, Version 0.96.0) | [phase-125-season-rest.md](phase-125-season-rest.md) |
 | 126 | Gemeinsame Bau-Warteschlange: eine sortierbare Liste für alles, Schalter „streng / erstes machbares“ ✅ (umgesetzt 2026-12-14, Version 0.96.0) | [phase-126-shared-queue.md](phase-126-shared-queue.md) |
 | 127 | KI-Allianzen (Variante A: nur KI unter sich): Diplomatie-Schritt, Zerfall, Balancing-Schutz, geteilte Aufklärung, Messung mit `simulate --alliances` ✅ (umgesetzt 2026-12-14, Version 0.96.0) | [phase-127-ai-alliances.md](phase-127-ai-alliances.md) |
+| 128 | Flotten im vollständigen Aufklärungsbericht, auffälliger Hinweis „Feindliche Flotte im Anflug“ und Systemnachricht im Allianz-Kanal ✅ (umgesetzt 2026-12-14, Version 0.97.0) | [phase-128-recon-fleets-threat-warning.md](phase-128-recon-fleets-threat-warning.md) |
 
 Laufende bzw. neue Phasen: Zeile in dieser Tabelle ergänzen (Status in der Phasen-Datei pflegen).
 

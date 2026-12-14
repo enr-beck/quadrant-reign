@@ -27,6 +27,8 @@ export const chat: Messages['chat'] = {
   systemAllyCombat: (who: string, attacker: string, tick: string, won: boolean) =>
     `⚔ ${who} was attacked by ${attacker} in tick ${tick}: ${won ? 'attack succeeded' : 'attack repelled'}`,
   systemCloaked: 'a cloaked attacker',
+  systemAllyThreat: (who: string, attacker: string, spotter: string | null, tick: string, mission: string | null) =>
+    `⚠ ${attacker} is sending ${mission === null ? 'an attack fleet' : `spies (${mission})`} to ${who}, arrival in tick ${tick} (spotted ${spotter === null ? 'by the target itself' : `by ${spotter}`})`,
   messageLabel: 'Message',
   placeholderGeneral: 'Message to everyone … (/help for commands)',
   placeholderRoom: (name: string) => `Message to #${name} …`,

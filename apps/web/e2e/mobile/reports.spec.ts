@@ -1,5 +1,5 @@
 import { expect, test } from '../test';
-import { attackedSession, basicReconSession, cloakedAttackSession, loadSession, lostAttackSession, reconSession, repelledSpySession } from '../fixtures';
+import { attackedSession, basicReconSession, cloakedAttackSession, loadSession, lostAttackSession, reconSession, repelledSpySession, threatSession } from '../fixtures';
 import { openTab } from '../nav';
 import { screenshot, expectMobileLayout, forEachWidth } from './helpers';
 
@@ -107,6 +107,19 @@ forEachWidth((width) => {
     await expect(page.locator('.calc-ships-unknown')).toBeVisible();
     await expectMobileLayout(page, width, 'Kampfrechner mit unbekannten Werten');
     await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-105-kampfrechner-unbekannt.png`);
+  });
+
+  test('Hinweis „Flotte im Anflug“ und Flotten im Aufklärungsbericht passen auf den Bildschirm (Phase 128)', async ({ page }) => {
+    const { session, enemyName } = threatSession();
+    await loadSession(page, session);
+    await expect(page.getByTestId('threat-notice')).toBeVisible();
+    await expectMobileLayout(page, width, 'Hinweis Flotte im Anflug');
+    await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-128-flotte-im-anflug.png`);
+    await openTab(page, 'Berichte', 'tap');
+    await page.getByRole('button', { name: new RegExp(`Aufklärung bei ${enemyName}`) }).tap();
+    await expect(page.getByTestId('intel-fleets')).toBeVisible();
+    await expectMobileLayout(page, width, 'Aufklärungsbericht mit Flotten');
+    await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-128-bericht-flotten.png`);
   });
 
   test('Bericht über abgewehrte Spionage passt auf den Bildschirm', async ({ page }) => {

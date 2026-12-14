@@ -5,6 +5,7 @@ import { AwayPanel } from './components/AwayPanel';
 import { FeedbackButton } from './components/FeedbackDialog';
 import { HostileNotice } from './components/HostileNotice';
 import { RevengeNotice } from './components/RevengeNotice';
+import { ThreatNotice } from './components/ThreatNotice';
 import { SeasonEndNotice } from './components/SeasonEndNotice';
 import { NewSeasonNotice } from './components/NewSeasonNotice';
 import { SettingsMenu } from './components/SettingsMenu';
@@ -16,6 +17,7 @@ import { feedbackContext, sendFeedbackOnce, type FeedbackDraft } from './game/fe
 import { defaultServerUrl, serverSelectionEnabled } from './game/online';
 import { useHostileNotice } from './game/hostileNotice';
 import { useRevengeNotice } from './game/revengeNotice';
+import { useThreatNotice } from './game/threatNotice';
 import { useAway } from './game/useAway';
 import { browserStorage, useLocalGame, type GameApi } from './game/useGame';
 import { useOnlineGame } from './game/useOnlineGame';
@@ -140,6 +142,7 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
   const away = useAway(game);
   const hostile = useHostileNotice(game);
   const revenge = useRevengeNotice(game);
+  const threat = useThreatNotice(game);
   const { settings } = useSettingsContext();
   const illustrations = useIllustrations();
   const racePattern = illustrations && settings.racePattern;
@@ -471,6 +474,7 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
         </nav>
       </div>
       <main className="content">
+        {threat.threats.length > 0 && <ThreatNotice threats={threat.threats} view={game.view} navigate={navigate} onDismiss={threat.dismiss} />}
         {game.online && (
           <SeasonEndNotice
             season={game.online.season}

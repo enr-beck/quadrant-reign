@@ -395,6 +395,27 @@ export const events = {
   allyCombat: (tag: string, who: string, attacker: string, won: boolean) =>
     `[${tag}] ${who} wurde von ${attacker} angegriffen: ${won ? 'Angriff erfolgreich' : 'Angriff abgewehrt'}`,
   allyCombatCloaked: 'einem getarnten Angreifer',
+  /** Phase 128: per Aufklärung entdeckte Flotte auf dem Weg zu dir */
+  threatSpotted: (attacker: string, what: string, tick: string, spotter: string | null) =>
+    `⚠ ${attacker} ist mit ${what} auf dem Weg zu dir – Ankunft in Tick ${tick} (${spotter === null ? 'entdeckt durch deine Aufklärung' : `entdeckt von ${spotter}`})`,
+  threatAttack: 'einer Angriffsflotte',
+  threatSpies: (mission: string) => `Spionen (${mission})`,
+};
+
+/** Phase 128: auffälliger Hinweis auf eine entdeckte feindliche Flotte im Anflug */
+export const threatNotice = {
+  title: 'Feindliche Flotte im Anflug!',
+  titleMany: (n: N) => `${n} feindliche Flotten im Anflug!`,
+  attack: (attacker: string) => `${attacker} greift dich an`,
+  spies: (attacker: string, mission: string) => `${attacker} schickt Spione (${mission})`,
+  arrival: (tick: string, ticks: string) => `Ankunft in Tick ${tick} – noch ${ticks} Tick(s)`,
+  arrivalNext: (tick: string) => `Ankunft in Tick ${tick} – mit dem nächsten Tick!`,
+  fleet: 'Flotte',
+  spottedSelf: (tick: string) => `entdeckt durch deine Aufklärung in Tick ${tick}`,
+  spottedBy: (who: string, tick: string) => `entdeckt von deinem Verbündeten ${who} in Tick ${tick}`,
+  hint: 'Die Angaben stammen aus einem Spionagebericht; der Angreifer kann die Flotte noch zurückrufen. Jetzt Abwehr bauen (Flotten unterwegs verteidigen nicht) oder Vorräte ausgeben, damit wenig zu holen ist.',
+  toShipyard: 'Abwehr bauen',
+  dismiss: 'Ausblenden',
 };
 
 export const hostileNotice = {

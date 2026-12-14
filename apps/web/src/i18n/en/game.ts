@@ -384,6 +384,25 @@ export const events: Messages['events'] = {
   allyCombat: (tag: string, who: string, attacker: string, won: boolean) =>
     `[${tag}] ${who} was attacked by ${attacker}: ${won ? 'attack succeeded' : 'attack repelled'}`,
   allyCombatCloaked: 'a cloaked attacker',
+  threatSpotted: (attacker: string, what: string, tick: string, spotter: string | null) =>
+    `⚠ ${attacker} is heading for you with ${what} – arrival in tick ${tick} (${spotter === null ? 'spotted by your reconnaissance' : `spotted by ${spotter}`})`,
+  threatAttack: 'an attack fleet',
+  threatSpies: (mission: string) => `spies (${mission})`,
+};
+
+export const threatNotice: Messages['threatNotice'] = {
+  title: 'Enemy fleet incoming!',
+  titleMany: (n: N) => `${n} enemy fleets incoming!`,
+  attack: (attacker: string) => `${attacker} is attacking you`,
+  spies: (attacker: string, mission: string) => `${attacker} is sending spies (${mission})`,
+  arrival: (tick: string, ticks: string) => `Arrival in tick ${tick} – ${ticks} tick(s) left`,
+  arrivalNext: (tick: string) => `Arrival in tick ${tick} – with the next tick!`,
+  fleet: 'Fleet',
+  spottedSelf: (tick: string) => `spotted by your reconnaissance in tick ${tick}`,
+  spottedBy: (who: string, tick: string) => `spotted by your ally ${who} in tick ${tick}`,
+  hint: 'This comes from a spy report; the attacker can still recall the fleet. Build defenses now (fleets underway do not defend) or spend your stock so there is little to take.',
+  toShipyard: 'Build defenses',
+  dismiss: 'Hide',
 };
 
 export const hostileNotice: Messages['hostileNotice'] = {

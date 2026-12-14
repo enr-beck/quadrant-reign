@@ -1,5 +1,5 @@
 import { expect, test } from '../test';
-import { basicReconSession, intelHistorySession, loadSession, reconSession, repelledSpySession, spyPoolSession, tracedSpySession } from '../fixtures';
+import { basicReconSession, intelHistorySession, loadSession, reconSession, repelledSpySession, spyPoolSession, threatSession, tracedSpySession } from '../fixtures';
 import { openTab } from '../nav';
 import { ticks, researchRow } from './helpers';
 
@@ -226,4 +226,28 @@ test('Aufklärungsbericht teilen: Knopf nur mit Web Share API, geteilt wird der 
   expect(shared[0]!.title).toBe(`Aufklärung: ${enemyName}`);
   expect(shared[0]!.text).toMatch(/^\[QR-INTEL v1 /);
   await expect(page.getByRole('textbox', { name: 'Bericht als Text' })).toHaveCount(0);
+});
+
+test('Vollständige Aufklärung zeigt Flotten und warnt auffällig vor einer Flotte im Anflug (Phase 128)', async ({ page }) => {
+  const { session, enemyName, arrivalTick } = threatSession();
+  await loadSession(page, session);
+  const notice = page.getByTestId('threat-notice');
+  await expect(notice).toBeVisible();
+  await expect(notice.getByRole('heading', { name: /Feindliche Flotte im Anflug!/ })).toBeVisible();
+  await expect(notice).toContainText(`${enemyName} greift dich an`);
+  await expect(notice).toContainText(`Ankunft in Tick ${arrivalTick}`);
+  await expect(notice).toContainText('entdeckt durch deine Aufklärung');
+  await page.screenshot({ path: 'e2e-screenshots/128a-flotte-im-anflug.png', fullPage: true });
+  // Der Hinweis steht über jedem Reiter; im Bericht stehen die Flotten des Ziels
+  await openTab(page, 'Berichte');
+  await expect(notice).toBeVisible();
+  await page.getByRole('button', { name: new RegExp(`Aufklärung bei ${enemyName}`) }).click();
+  await expect(page.getByTestId('intel-fleets')).toContainText(`Angriff → dich, Ankunft in Tick ${arrivalTick}`);
+  await page.screenshot({ path: 'e2e-screenshots/128b-bericht-flotten.png', fullPage: true });
+  // Ausblenden bleibt auch nach dem Neuladen bestehen
+  await notice.getByRole('button', { name: 'Ausblenden' }).click();
+  await expect(notice).toBeHidden();
+  await page.reload();
+  await expect(page.locator('.view')).toBeVisible();
+  await expect(page.getByTestId('threat-notice')).toBeHidden();
 });

@@ -84,7 +84,8 @@ export function parseNotificationSettings(raw: unknown): NotificationSettings {
 
 /** Art eines Ereignisses für die Benachrichtigung; null = nie melden (z. B. eigene Aufträge, Flottenstart). */
 export function notifyKindOf(event: GameEvent): NotifyKind | null {
-  if (isIncomingHostile(event)) return 'attacked';
+  // Phase 128: entdeckte Flotte im Anflug meldet sich wie ein Angriff
+  if (isIncomingHostile(event) || event.type === 'THREAT_SPOTTED') return 'attacked';
   switch (event.type) {
     case 'COMBAT':
       return 'combat';
@@ -112,6 +113,7 @@ export function notifyToneOf(event: GameEvent): NotifyTone {
   if (event.type === 'SPY_INCIDENT') return event.success ? 'alert' : 'good';
   if (event.type === 'SPY_REPORT') return event.report.success ? 'good' : 'alert';
   if (event.type === 'MISSION_COMPLETED') return 'good';
+  if (event.type === 'THREAT_SPOTTED') return 'alert';
   return 'info';
 }
 

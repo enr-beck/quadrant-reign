@@ -27,6 +27,9 @@ export const chat = {
   systemAllyCombat: (who: string, attacker: string, tick: string, won: boolean) =>
     `⚔ ${who} wurde in Tick ${tick} von ${attacker} angegriffen: ${won ? 'Angriff erfolgreich' : 'Angriff abgewehrt'}`,
   systemCloaked: 'einem getarnten Angreifer',
+  /** Phase 128: per Aufklärung entdeckte Flotte auf dem Weg zu einem Mitglied */
+  systemAllyThreat: (who: string, attacker: string, spotter: string | null, tick: string, mission: string | null) =>
+    `⚠ ${attacker} schickt ${mission === null ? 'eine Angriffsflotte' : `Spione (${mission})`} zu ${who}, Ankunft in Tick ${tick} (entdeckt ${spotter === null ? 'vom Ziel selbst' : `von ${spotter}`})`,
   messageLabel: 'Nachricht',
   placeholderGeneral: 'Nachricht an alle … (/help für Befehle)',
   placeholderRoom: (name: string) => `Nachricht an #${name} …`,

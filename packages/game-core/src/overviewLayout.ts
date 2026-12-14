@@ -198,6 +198,7 @@ export function eventKind(event: GameEvent): RecentEventKind {
       return event.mission ? 'espionage' : 'combat';
     case 'COMBAT':
     case 'ALLY_COMBAT':
+    case 'THREAT_SPOTTED':
       return 'combat';
     case 'SPY_REPORT':
     case 'SPY_INCIDENT':

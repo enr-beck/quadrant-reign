@@ -191,7 +191,10 @@ function advanceFleets(state: GameState, ownerId: EmpireId, pending: EventEntry[
       const travelTicks = fleet.mission ? SPY_TRAVEL_TICKS : getFleetTravelTicks(state.empires[ownerId]!, fleet.ships);
       remaining.push({ ...fleet, phase: 'returning', ticksLeft: travelTicks });
     } else if (fleet.phase === 'outbound' && fleet.mission) {
-      const spy = resolveSpyMission(next, ownerId, fleet.targetId, fleet.mission, fleet.ships, fleet.share === true);
+      // Phase 128: Flotten des Ziels sind schon bewegt, wenn es vor dem Spion an der Reihe war
+      const order = getSortedEmpireIds(next);
+      const targetMoved = order.indexOf(fleet.targetId) < order.indexOf(ownerId);
+      const spy = resolveSpyMission(next, ownerId, fleet.targetId, fleet.mission, fleet.ships, fleet.share === true, targetMoved);
       next = spy.state;
       pending.push(...spy.events);
       if (countShips(spy.survivors) > 0) {

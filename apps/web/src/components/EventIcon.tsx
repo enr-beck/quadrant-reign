@@ -52,6 +52,7 @@ export function eventIcon(event: GameEvent): IconName {
     case 'ALLIANCE':
       return 'community';
     case 'ALLY_COMBAT':
+    case 'THREAT_SPOTTED':
       return 'attack';
   }
 }
