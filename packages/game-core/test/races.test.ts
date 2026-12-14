@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { getDefensePower, getFleetAttackPower } from '../src/combat';
 import { applyAction } from '../src/actions';
 import { getCommandBonus } from '../src/specialShips';
-import { BUILDINGS, FLEET_TRAVEL_TICKS, RACE_IDS, SHIPS, SHIP_TYPE_IDS, STANDARD_BUILD_TICKS } from '../src/constants';
+import { BUILDINGS, FLEET_TRAVEL_TICKS, RACE_IDS, RACES, SHIPS, SHIP_TYPE_IDS, STANDARD_BUILD_TICKS } from '../src/constants';
 import { getSpyAttackPower, getSpyDefensePower, getSpyShipType } from '../src/espionage';
 import {
   getAnnexTicks,
@@ -54,6 +54,14 @@ describe('Schiffe je Rasse', () => {
       expect(getDefensePower({ ...e, ships: { [id]: 1 } })).toBeCloseTo(stats.defense * command);
       expect(getSpyDefensePower({ ...e, ships: { [id]: 1 } })).toBeCloseTo(stats.spyDefense);
       if (def.kind === 'spy') expect(getSpyAttackPower(e, { [id]: 1 }, 'recon')).toBeCloseTo(stats.spyAttack);
+    }
+  });
+
+  it('keine Rassenmodifikatoren für Angriff, Verteidigung und Spionage (seit Phase 75 im Schiffswert)', () => {
+    for (const race of RACE_IDS) {
+      for (const key of ['attack', 'defense', 'spyAttack', 'spyDefense'] as const) {
+        expect(RACES[race].modifiers, `${race}.${key}`).not.toHaveProperty(key);
+      }
     }
   });
 });
