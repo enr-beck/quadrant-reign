@@ -37,7 +37,7 @@
 - [x] `--save` (Pfad, Dateiname, `meta`, `wip/` bei uncommitteten Änderungen), `simulations/wip/` in `.gitignore`
 - [x] `simulate:compare` und `simulate:reference` (Skripte in `apps/server/package.json` und im Hauptordner)
 - [x] Tests: Zusammenfassung eines Mini-Laufs, Dateiname/Parameter-Teil, `meta` mit vorgegebenen Git-Werten, `compare` mit Schwelle und Warnung (`apps/server/test/simulate.test.ts`, ggf. eigene Datei `simulateArchive.test.ts`)
-- [ ] Referenzlauf 0.97.1 archivieren (Laufzeit messen und hier notieren)
+- [x] Referenzlauf 0.97.1 archivieren (32 s, siehe Statuslog)
 - [x] Skill `balance-change`: Vorher-Lauf aus dem Archiv
 - [ ] Version 0.98.0, CHANGELOG, Neuigkeiten (`/release`)
 
@@ -59,5 +59,6 @@
   - `simulateArchive.ts`: `--save` und `--reference` (über `splitFlags`), `saveSimulation`, `readGit` (dirty = Änderungen unter `packages/game-core`/`apps/server`), `compare` mit `resolveRun` (Datei, `v<version>` = Referenzlauf, `latest`, `wip`) und `compareRuns` (`--min`, `--all`, Warnung bei anderen Parametern). Skripte `simulate:reference`/`simulate:compare` im Hauptordner und in `apps/server`; `simulations/wip/` in `.gitignore`.
   - Tests: `apps/server/test/simulateArchive.test.ts` (6 Tests). Typecheck grün, Unit-Tests 128 Dateien / 1669 Tests grün.
   - Abweichung vom Plan: Der „Text-Test vor dem Umbau“ ist kein dauerhafter Test, weil er bei jeder Balancing-Änderung brechen würde. Dauerhaft prüft der Test, dass `formatSummary` aus dem gespeicherten JSON denselben Text erzeugt.
+- 2026-12-14: **Referenzlauf 0.97.1** mit `npm run simulate:reference` auf `deb1e10` (game-core unverändert seit v0.97.1, also gleich 0.97.1): `simulations/v0.97.1/2026-12-14_deb1e10_t1500-s3-ai20-p2-special.json` (37 KB) + `.txt` (8 KB), Laufzeit 32 s.
 
 ## Offene Punkte

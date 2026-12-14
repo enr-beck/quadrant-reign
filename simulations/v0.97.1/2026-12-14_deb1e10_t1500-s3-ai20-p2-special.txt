@@ -1,0 +1,102 @@
+Simulation: 3 Seeds × 1500 Ticks, 20 KI, je 2 passive und aktive Spieler
+
+Aktionen je Art (Täter → Ziel), Summe über alle Seeds, Erfolgsquote in Klammern:
+  attack    → KI: 5776 (75 %)   → passiv: 14 (100 %)   → aktiv: 34 (91 %)
+  recon     → KI: 8669 (57 %)   → passiv: 6 (100 %)   → aktiv: 287 (70 %)
+  theft     → KI: 5124 (67 %)   → passiv: 9 (100 %)   → aktiv: 25 (80 %)
+  sabotage  → KI: 2086 (47 %)   → passiv: 0 (–)   → aktiv: 21 (71 %)
+
+Je Ziel-Imperium und 100 Ticks (Durchschnitt), erster Treffer (frühester Tick über alle Seeds):
+  KI      Angriffe  6.42  Spionage 17.64   erster Angriff Tick  108, erste Spionage Tick   98
+  passiv  Angriffe  0.16  Spionage  0.17   erster Angriff Tick  169, erste Spionage Tick  143
+  aktiv   Angriffe  0.38  Spionage  3.70   erster Angriff Tick  534, erste Spionage Tick  145
+
+Verlauf je 100 Ticks (Summe über alle Seeds): Angriffe / Spionage auf KI | passiv | aktiv
+  Tick     0–99       0 / 19    |    0 / 0     |    0 / 0    
+  Tick   100–199    356 / 1128  |    9 / 13    |    0 / 14   
+  Tick   200–299    323 / 1136  |    5 / 2     |    0 / 23   
+  Tick   300–399    301 / 1123  |    0 / 0     |    0 / 24   
+  Tick   400–499    337 / 1115  |    0 / 0     |    0 / 25   
+  Tick   500–599    408 / 1133  |    0 / 0     |    1 / 25   
+  Tick   600–699    422 / 1101  |    0 / 0     |    1 / 24   
+  Tick   700–799    429 / 1123  |    0 / 0     |    4 / 24   
+  Tick   800–899    472 / 1165  |    0 / 0     |    3 / 25   
+  Tick   900–999    484 / 1165  |    0 / 0     |    5 / 25   
+  Tick  1000–1099   440 / 1113  |    0 / 0     |    9 / 25   
+  Tick  1100–1199   448 / 1128  |    0 / 0     |    2 / 26   
+  Tick  1200–1299   480 / 1134  |    0 / 0     |    3 / 24   
+  Tick  1300–1399   427 / 1171  |    0 / 0     |    4 / 25   
+  Tick  1400–1499   444 / 1115  |    0 / 0     |    2 / 24   
+
+Kampfbilanz je KI-Rasse (Durchschnitt je Imperium): Angriffe (Siege), davon auf Spieler, erlitten (abgewehrt), Quadranten erobert / verloren
+  terran         89.2 ( 81 %)  Spieler       1   erlitten    36.3 ( 33 %)   Quadr.  2284.3 /  2065.3
+  drakonid        129 ( 77 %)  Spieler       0   erlitten     148 ( 31 %)   Quadr.    4954 /  3716.7
+  nyxari         47.7 ( 58 %)  Spieler     1.2   erlitten   223.7 ( 22 %)   Quadr.     996 /  5139.7
+  collective     95.7 ( 88 %)  Spieler     3.8   erlitten     0.8 ( 40 %)   Quadr.    4234 /   218.3
+  korund        122.3 ( 74 %)  Spieler       0   erlitten    37.5 ( 27 %)   Quadr.    2763 /  2017.5
+  lumen          59.5 ( 79 %)  Spieler     0.5   erlitten      35 ( 19 %)   Quadr.  1307.5 /  2458.8
+  sylph          93.2 ( 67 %)  Spieler       0   erlitten     108 ( 19 %)   Quadr.  2147.7 /  2678.3
+  chitari       148.2 ( 74 %)  Spieler     1.3   erlitten     137 ( 31 %)   Quadr.    5709 /  4156.3
+  pyrarch          94 ( 72 %)  Spieler     0.2   erlitten   151.5 ( 27 %)   Quadr.  2802.3 /  2712.3
+  umbrite          92 ( 72 %)  Spieler       0   erlitten    84.8 ( 18 %)   Quadr.  1990.7 /    3289
+
+Stand am Ende (Durchschnitt je Imperium):
+  KI      Quadranten  5563.9   Punkte   147073
+  passiv  Quadranten    47.2   Punkte      740
+  aktiv   Quadranten    6484   Punkte   152275
+
+Verfall über der Kapazität (Summe über alle Seeds): Ticks mit Verfall, verlorene Schiffe
+  KI          10 Ticks       702 Schiffe
+  passiv       0 Ticks         0 Schiffe
+  aktiv        0 Ticks         0 Schiffe
+
+Abriss und Schiffstausch (Summe über alle Seeds): abgerissene Minen/Raumhäfen, entlassene Schiffe
+  KI           14 Gebäude        22 Schiffe
+  passiv        0 Gebäude         0 Schiffe
+  aktiv         0 Gebäude         0 Schiffe
+
+Je KI-Rasse am Ende (Durchschnitt): Quadranten, Punkte, Credits/Tick, Titanium/Tick, Forschungsstufen
+               Quadr.   Punkte   Cr/T   Ti/T  Σ F.    eD  dD  wT  dB  sL  rS  mS  eC  dE  cF  dG  tA  rD  oR   h  pP  cA  pB  sT  cD  iD  nS  sP
+  terran       7378.2   208308 1032850  24405  57.7    10 5.3   6  10   2   2   0 8.3   0   0   0   0   0   0   0   0  10   0   0   0   0   3   1
+  drakonid     4801.7    96931 659000  18075    62    10  10  10  10   0  10   7   0   0   0   0   0   0   0   2   0   0   0   0   0   0   2   1
+  nyxari         3445    65434 497500  12000  52.2    10 3.2   2   2   2   0   0   0   0  10   9   0   0   0   0   0  10   0   0   0   0   3   1
+  collective  11337.8   486337 1656250  45800  62.2    10 9.8  10 3.3   2   2   0  10  10   0   0   0   0   0   0   0   2   0   0   0   0   2   1
+  korund       5063.5   113288 675050  18713  78.8    10  10  10  10   2  10  10  10   0   0   0   0   0   0   0   0 2.8   0   0   0   0   3   1
+  lumen          6544   127502 969950  27825  81.7    10  10  10  10   2  10   0  10   0   0 5.7   0   0   0   0   0  10   0   0   0   0   3   1
+  sylph        4186.7    80145 597550  17813  66.5    10  10  10  10   0  10   0 3.5   0  10   0   0   0   0   0   0   0   0   0   0   0   2   1
+  chitari        5572   142102 736150  20738  60.7    10  10  10  10   0   0   3  10   0   0   0   0   0   0 3.7   0   0   0   0   0   0   3   1
+  pyrarch      3929.2    85482 537850  15425  62.2    10  10  10  10   0  10 7.2   0   0   0   0   0   0   0   2   0   0   0   0   0   0   2   1
+  umbrite      3381.3    65201 445200  11318  55.5    10   3  10 6.5   0   2   0   0   0   0  10  10   0   0   0   0   0   0   0   0   0   3   1
+
+Je Rasse der aktiven Spieler am Ende (Durchschnitt): Quadranten, Punkte, Credits/Tick, Titanium/Tick, Forschungsstufen
+               Quadr.   Punkte   Cr/T   Ti/T  Σ F.    eD  dD  wT  dB  sL  rS  mS  eC  dE  cF  dG  tA  rD  oR   h  pP  cA  pB  sT  cD  iD  nS  sP
+  drakonid       5245   115877 733500  20325    62    10  10  10  10   0  10   7   0   0   0   0   0   0   0   2   0   0   0   0   0   0   2   1
+  nyxari         6775   128606 946500  21695  53.5    10 4.5   2   2   2   0   0   0   0  10   9   0   0   0   0   0  10   0   0   0   0   3   1
+  collective   7587.5   214019 1110000  26715    63    10   6  10   8   2   2   0  10  10   0   0   0   0   0   0   0   2   0   0   0   0   2   1
+  korund         4934   112525 657300  18225    78    10  10  10  10   2  10  10  10   0   0   0   0   0   0   0   0   2   0   0   0   0   3   1
+
+Spezialschiffe (3 Seeds, Sonderprojekte erzwungen; wirksam gegen neutral bei gleichen Kosten)
+              Q neutral Q wirksam    Diff P neutral P wirksam    Diff  Spez.   Angr. mit Sp. Ø Flotte  Ø Sp.
+  terran          7.333     7.378  +0,6 %   223.216   208.308  -6,7 %      4      90    65 %    3.796   23,1
+  drakonid        4.972     4.802  -3,4 %   104.459    96.931  -7,2 %     23     130    42 %      426   25,5
+  nyxari          3.395     3.445  +1,5 %    62.427    65.434  +4,8 %     29      48     0 %      308    0,0
+  collective     10.829    11.338  +4,7 %   433.434   486.337 +12,2 %     38      97    41 %    7.207   43,3
+  korund          4.107     5.064 +23,3 %    89.098   113.288 +27,1 %     97     124     0 %      397    0,0
+  lumen           6.465     6.544  +1,2 %   133.337   127.502  -4,4 %     28      60    69 %      933   26,9
+  sylph           4.059     4.187  +3,1 %    78.546    80.145  +2,0 %     36      94    61 %      362   24,1
+  chitari         5.770     5.572  -3,4 %   140.587   142.102  +1,1 %    104     150     0 %    1.114    0,0
+  pyrarch         4.256     3.929  -7,7 %    89.024    85.482  -4,0 %     21      95    44 %      428   19,8
+  umbrite         3.638     3.381  -7,1 %    71.461    65.201  -8,8 %     73      92     0 %      357    0,0
+  (Q = Quadranten, P = Punkte je KI am Ende; Spez. = Spezialschiffe zu Hause am Ende; Angr. = Angriffe je KI; Ø Sp. = Spezialschiffe je Angriff, wenn dabei)
+
+  Wirkung (wirksame Läufe):
+  terran      zurückgeholt 18,3 Schiffe je Sieg (62.467 Cr-Wert), 21,4 % der Verluste bei Siegen
+  drakonid    Beute in 34 % der Angriffe, Ø 276.182 Cr-Wert, 12.244.056 je KI
+  nyxari      Kurier bei 33 % der Diebstähle, Ø Beute dann 762.611 Cr-Wert
+  collective  assimiliert 11,7 Schiffe je Sieg (18,5 % der zerstörten Gegner), 991 je KI
+  korund      gefördert 7.987.110 Cr-Wert je KI
+  lumen       aktiv in 69 % der Angriffe, Ø Bonus 23,2 %
+  sylph       Ø Flugzeit 10,8 Ticks (neutral 15,0), Angriffe je KI 94 (neutral 91)
+  chitari     ausgebrütet 3.876 Schiffe je KI
+  pyrarch     niedergebrannt 7,3 Einrichtungen je Sieg, 495 je KI
+  umbrite     abgefangen 34,9 % der Spionage gegen Imperien mit Netzen zu Hause

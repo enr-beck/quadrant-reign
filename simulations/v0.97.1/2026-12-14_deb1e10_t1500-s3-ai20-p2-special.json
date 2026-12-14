@@ -1,0 +1,1401 @@
+{
+  "meta": {
+    "version": "0.97.1",
+    "describe": "v0.97.1-5-gdeb1e10",
+    "commit": "deb1e10",
+    "dirty": false,
+    "date": "2026-12-14T21:53:18.232Z",
+    "options": {
+      "ticks": 1500,
+      "seeds": 3,
+      "ai": 20,
+      "players": 2,
+      "bucket": 100,
+      "theft": 0,
+      "diagnose": 0,
+      "special": 1,
+      "alliances": 0,
+      "aiAllianceSize": 0,
+      "aiAllianceShare": -1
+    },
+    "seeds": [
+      1,
+      2,
+      3
+    ],
+    "runtimeMs": 30881,
+    "node": "v24.14.1"
+  },
+  "summary": {
+    "setup": {
+      "seeds": 3,
+      "ticks": 1500,
+      "ai": 20,
+      "players": 2,
+      "bucket": 100,
+      "theft": 0,
+      "diagnose": 0
+    },
+    "actions": {
+      "attack": {
+        "KI": {
+          "count": 5776,
+          "rate": 0.7484418282548476
+        },
+        "passiv": {
+          "count": 14,
+          "rate": 1
+        },
+        "aktiv": {
+          "count": 34,
+          "rate": 0.9117647058823529
+        }
+      },
+      "recon": {
+        "KI": {
+          "count": 8669,
+          "rate": 0.5731918329680471
+        },
+        "passiv": {
+          "count": 6,
+          "rate": 1
+        },
+        "aktiv": {
+          "count": 287,
+          "rate": 0.6968641114982579
+        }
+      },
+      "theft": {
+        "KI": {
+          "count": 5124,
+          "rate": 0.6740827478532396
+        },
+        "passiv": {
+          "count": 9,
+          "rate": 1
+        },
+        "aktiv": {
+          "count": 25,
+          "rate": 0.8
+        }
+      },
+      "sabotage": {
+        "KI": {
+          "count": 2086,
+          "rate": 0.4697986577181208
+        },
+        "passiv": {
+          "count": 0,
+          "rate": null
+        },
+        "aktiv": {
+          "count": 21,
+          "rate": 0.7142857142857143
+        }
+      }
+    },
+    "perTarget": {
+      "KI": {
+        "attacksPer100": 6.417777777777777,
+        "spyPer100": 17.64333333333333,
+        "firstAttack": 108,
+        "firstSpy": 98
+      },
+      "passiv": {
+        "attacksPer100": 0.15555555555555556,
+        "spyPer100": 0.16666666666666666,
+        "firstAttack": 169,
+        "firstSpy": 143
+      },
+      "aktiv": {
+        "attacksPer100": 0.3777777777777778,
+        "spyPer100": 3.7,
+        "firstAttack": 534,
+        "firstSpy": 145
+      }
+    },
+    "timeline": [
+      {
+        "from": 0,
+        "attacks": {
+          "KI": 0,
+          "passiv": 0,
+          "aktiv": 0
+        },
+        "spy": {
+          "KI": 19,
+          "passiv": 0,
+          "aktiv": 0
+        }
+      },
+      {
+        "from": 100,
+        "attacks": {
+          "KI": 356,
+          "passiv": 9,
+          "aktiv": 0
+        },
+        "spy": {
+          "KI": 1128,
+          "passiv": 13,
+          "aktiv": 14
+        }
+      },
+      {
+        "from": 200,
+        "attacks": {
+          "KI": 323,
+          "passiv": 5,
+          "aktiv": 0
+        },
+        "spy": {
+          "KI": 1136,
+          "passiv": 2,
+          "aktiv": 23
+        }
+      },
+      {
+        "from": 300,
+        "attacks": {
+          "KI": 301,
+          "passiv": 0,
+          "aktiv": 0
+        },
+        "spy": {
+          "KI": 1123,
+          "passiv": 0,
+          "aktiv": 24
+        }
+      },
+      {
+        "from": 400,
+        "attacks": {
+          "KI": 337,
+          "passiv": 0,
+          "aktiv": 0
+        },
+        "spy": {
+          "KI": 1115,
+          "passiv": 0,
+          "aktiv": 25
+        }
+      },
+      {
+        "from": 500,
+        "attacks": {
+          "KI": 408,
+          "passiv": 0,
+          "aktiv": 1
+        },
+        "spy": {
+          "KI": 1133,
+          "passiv": 0,
+          "aktiv": 25
+        }
+      },
+      {
+        "from": 600,
+        "attacks": {
+          "KI": 422,
+          "passiv": 0,
+          "aktiv": 1
+        },
+        "spy": {
+          "KI": 1101,
+          "passiv": 0,
+          "aktiv": 24
+        }
+      },
+      {
+        "from": 700,
+        "attacks": {
+          "KI": 429,
+          "passiv": 0,
+          "aktiv": 4
+        },
+        "spy": {
+          "KI": 1123,
+          "passiv": 0,
+          "aktiv": 24
+        }
+      },
+      {
+        "from": 800,
+        "attacks": {
+          "KI": 472,
+          "passiv": 0,
+          "aktiv": 3
+        },
+        "spy": {
+          "KI": 1165,
+          "passiv": 0,
+          "aktiv": 25
+        }
+      },
+      {
+        "from": 900,
+        "attacks": {
+          "KI": 484,
+          "passiv": 0,
+          "aktiv": 5
+        },
+        "spy": {
+          "KI": 1165,
+          "passiv": 0,
+          "aktiv": 25
+        }
+      },
+      {
+        "from": 1000,
+        "attacks": {
+          "KI": 440,
+          "passiv": 0,
+          "aktiv": 9
+        },
+        "spy": {
+          "KI": 1113,
+          "passiv": 0,
+          "aktiv": 25
+        }
+      },
+      {
+        "from": 1100,
+        "attacks": {
+          "KI": 448,
+          "passiv": 0,
+          "aktiv": 2
+        },
+        "spy": {
+          "KI": 1128,
+          "passiv": 0,
+          "aktiv": 26
+        }
+      },
+      {
+        "from": 1200,
+        "attacks": {
+          "KI": 480,
+          "passiv": 0,
+          "aktiv": 3
+        },
+        "spy": {
+          "KI": 1134,
+          "passiv": 0,
+          "aktiv": 24
+        }
+      },
+      {
+        "from": 1300,
+        "attacks": {
+          "KI": 427,
+          "passiv": 0,
+          "aktiv": 4
+        },
+        "spy": {
+          "KI": 1171,
+          "passiv": 0,
+          "aktiv": 25
+        }
+      },
+      {
+        "from": 1400,
+        "attacks": {
+          "KI": 444,
+          "passiv": 0,
+          "aktiv": 2
+        },
+        "spy": {
+          "KI": 1115,
+          "passiv": 0,
+          "aktiv": 24
+        }
+      }
+    ],
+    "combat": {
+      "terran": {
+        "attacks": 89.16666666666667,
+        "winRate": 0.8130841121495327,
+        "onPlayers": 1,
+        "suffered": 36.333333333333336,
+        "repelledRate": 0.3348623853211009,
+        "conquered": 2284.3333333333335,
+        "lost": 2065.3333333333335
+      },
+      "drakonid": {
+        "attacks": 129,
+        "winRate": 0.7700258397932817,
+        "onPlayers": 0,
+        "suffered": 148,
+        "repelledRate": 0.3130630630630631,
+        "conquered": 4954,
+        "lost": 3716.6666666666665
+      },
+      "nyxari": {
+        "attacks": 47.666666666666664,
+        "winRate": 0.5769230769230769,
+        "onPlayers": 1.1666666666666667,
+        "suffered": 223.66666666666666,
+        "repelledRate": 0.21609538002980627,
+        "conquered": 996,
+        "lost": 5139.666666666667
+      },
+      "collective": {
+        "attacks": 95.66666666666667,
+        "winRate": 0.8832752613240418,
+        "onPlayers": 3.8333333333333335,
+        "suffered": 0.8333333333333334,
+        "repelledRate": 0.4,
+        "conquered": 4234,
+        "lost": 218.33333333333334
+      },
+      "korund": {
+        "attacks": 122.33333333333333,
+        "winRate": 0.7425068119891008,
+        "onPlayers": 0,
+        "suffered": 37.5,
+        "repelledRate": 0.26666666666666666,
+        "conquered": 2763,
+        "lost": 2017.5
+      },
+      "lumen": {
+        "attacks": 59.5,
+        "winRate": 0.7927170868347339,
+        "onPlayers": 0.5,
+        "suffered": 35,
+        "repelledRate": 0.18571428571428572,
+        "conquered": 1307.5,
+        "lost": 2458.8333333333335
+      },
+      "sylph": {
+        "attacks": 93.16666666666667,
+        "winRate": 0.667262969588551,
+        "onPlayers": 0,
+        "suffered": 108,
+        "repelledRate": 0.1867283950617284,
+        "conquered": 2147.6666666666665,
+        "lost": 2678.3333333333335
+      },
+      "chitari": {
+        "attacks": 148.16666666666666,
+        "winRate": 0.7435320584926884,
+        "onPlayers": 1.3333333333333333,
+        "suffered": 137,
+        "repelledRate": 0.30900243309002434,
+        "conquered": 5709,
+        "lost": 4156.333333333333
+      },
+      "pyrarch": {
+        "attacks": 94,
+        "winRate": 0.7163120567375887,
+        "onPlayers": 0.16666666666666666,
+        "suffered": 151.5,
+        "repelledRate": 0.2706270627062706,
+        "conquered": 2802.3333333333335,
+        "lost": 2712.3333333333335
+      },
+      "umbrite": {
+        "attacks": 92,
+        "winRate": 0.7228260869565217,
+        "onPlayers": 0,
+        "suffered": 84.83333333333333,
+        "repelledRate": 0.17681728880157171,
+        "conquered": 1990.6666666666667,
+        "lost": 3289
+      }
+    },
+    "final": {
+      "KI": {
+        "quadrants": 5563.933333333333,
+        "score": 147072.6925
+      },
+      "passiv": {
+        "quadrants": 47.166666666666664,
+        "score": 740.0416666666666
+      },
+      "aktiv": {
+        "quadrants": 6484,
+        "score": 152274.9375
+      }
+    },
+    "decay": {
+      "KI": {
+        "events": 10,
+        "ships": 702
+      },
+      "passiv": {
+        "events": 0,
+        "ships": 0
+      },
+      "aktiv": {
+        "events": 0,
+        "ships": 0
+      }
+    },
+    "rebuild": {
+      "KI": {
+        "demolished": 14,
+        "dismissed": 22
+      },
+      "passiv": {
+        "demolished": 0,
+        "dismissed": 0
+      },
+      "aktiv": {
+        "demolished": 0,
+        "dismissed": 0
+      }
+    },
+    "races": {
+      "KI": {
+        "terran": {
+          "quadrants": 7378.166666666667,
+          "score": 208307.54166666666,
+          "creditsPerTick": 1032850,
+          "titaniumPerTick": 24405.166666666668,
+          "researchTotal": 57.666666666666664,
+          "research": {
+            "economicDevelopment": 10,
+            "deepDrilling": 5.333333333333333,
+            "weaponTech": 6,
+            "defenseBelt": 10,
+            "settlementLogistics": 2,
+            "reinforcedShields": 2,
+            "modularShipyards": 0,
+            "extendedCapacity": 8.333333333333334,
+            "dockExtension": 0,
+            "cloakingFields": 0,
+            "defenseGrid": 0,
+            "traceAnalysis": 0,
+            "rapidDeployment": 0,
+            "operationsReserve": 0,
+            "hyperdrive": 0,
+            "pioneerProgram": 0,
+            "colonialAdministration": 10,
+            "planetaryBulwarks": 0,
+            "salvageTeams": 0,
+            "carrierDocks": 0,
+            "invasionDoctrine": 0,
+            "nexiumSynthesis": 3,
+            "specialProjects": 1
+          }
+        },
+        "drakonid": {
+          "quadrants": 4801.666666666667,
+          "score": 96930.98333333334,
+          "creditsPerTick": 659000,
+          "titaniumPerTick": 18075,
+          "researchTotal": 62,
+          "research": {
+            "economicDevelopment": 10,
+            "deepDrilling": 10,
+            "weaponTech": 10,
+            "defenseBelt": 10,
+            "settlementLogistics": 0,
+            "reinforcedShields": 10,
+            "modularShipyards": 7,
+            "extendedCapacity": 0,
+            "dockExtension": 0,
+            "cloakingFields": 0,
+            "defenseGrid": 0,
+            "traceAnalysis": 0,
+            "rapidDeployment": 0,
+            "operationsReserve": 0,
+            "hyperdrive": 2,
+            "pioneerProgram": 0,
+            "colonialAdministration": 0,
+            "planetaryBulwarks": 0,
+            "salvageTeams": 0,
+            "carrierDocks": 0,
+            "invasionDoctrine": 0,
+            "nexiumSynthesis": 2,
+            "specialProjects": 1
+          }
+        },
+        "nyxari": {
+          "quadrants": 3445,
+          "score": 65433.75,
+          "creditsPerTick": 497500,
+          "titaniumPerTick": 12000.166666666666,
+          "researchTotal": 52.166666666666664,
+          "research": {
+            "economicDevelopment": 10,
+            "deepDrilling": 3.1666666666666665,
+            "weaponTech": 2,
+            "defenseBelt": 2,
+            "settlementLogistics": 2,
+            "reinforcedShields": 0,
+            "modularShipyards": 0,
+            "extendedCapacity": 0,
+            "dockExtension": 0,
+            "cloakingFields": 10,
+            "defenseGrid": 9,
+            "traceAnalysis": 0,
+            "rapidDeployment": 0,
+            "operationsReserve": 0,
+            "hyperdrive": 0,
+            "pioneerProgram": 0,
+            "colonialAdministration": 10,
+            "planetaryBulwarks": 0,
+            "salvageTeams": 0,
+            "carrierDocks": 0,
+            "invasionDoctrine": 0,
+            "nexiumSynthesis": 3,
+            "specialProjects": 1
+          }
+        },
+        "collective": {
+          "quadrants": 11337.833333333334,
+          "score": 486336.5416666667,
+          "creditsPerTick": 1656250,
+          "titaniumPerTick": 45800.333333333336,
+          "researchTotal": 62.166666666666664,
+          "research": {
+            "economicDevelopment": 10,
+            "deepDrilling": 9.833333333333334,
+            "weaponTech": 10,
+            "defenseBelt": 3.3333333333333335,
+            "settlementLogistics": 2,
+            "reinforcedShields": 2,
+            "modularShipyards": 0,
+            "extendedCapacity": 10,
+            "dockExtension": 10,
+            "cloakingFields": 0,
+            "defenseGrid": 0,
+            "traceAnalysis": 0,
+            "rapidDeployment": 0,
+            "operationsReserve": 0,
+            "hyperdrive": 0,
+            "pioneerProgram": 0,
+            "colonialAdministration": 2,
+            "planetaryBulwarks": 0,
+            "salvageTeams": 0,
+            "carrierDocks": 0,
+            "invasionDoctrine": 0,
+            "nexiumSynthesis": 2,
+            "specialProjects": 1
+          }
+        },
+        "korund": {
+          "quadrants": 5063.5,
+          "score": 113287.625,
+          "creditsPerTick": 675050,
+          "titaniumPerTick": 18712.5,
+          "researchTotal": 78.83333333333333,
+          "research": {
+            "economicDevelopment": 10,
+            "deepDrilling": 10,
+            "weaponTech": 10,
+            "defenseBelt": 10,
+            "settlementLogistics": 2,
+            "reinforcedShields": 10,
+            "modularShipyards": 10,
+            "extendedCapacity": 10,
+            "dockExtension": 0,
+            "cloakingFields": 0,
+            "defenseGrid": 0,
+            "traceAnalysis": 0,
+            "rapidDeployment": 0,
+            "operationsReserve": 0,
+            "hyperdrive": 0,
+            "pioneerProgram": 0,
+            "colonialAdministration": 2.8333333333333335,
+            "planetaryBulwarks": 0,
+            "salvageTeams": 0,
+            "carrierDocks": 0,
+            "invasionDoctrine": 0,
+            "nexiumSynthesis": 3,
+            "specialProjects": 1
+          }
+        },
+        "lumen": {
+          "quadrants": 6544,
+          "score": 127501.79166666667,
+          "creditsPerTick": 969950,
+          "titaniumPerTick": 27825,
+          "researchTotal": 81.66666666666667,
+          "research": {
+            "economicDevelopment": 10,
+            "deepDrilling": 10,
+            "weaponTech": 10,
+            "defenseBelt": 10,
+            "settlementLogistics": 2,
+            "reinforcedShields": 10,
+            "modularShipyards": 0,
+            "extendedCapacity": 10,
+            "dockExtension": 0,
+            "cloakingFields": 0,
+            "defenseGrid": 5.666666666666667,
+            "traceAnalysis": 0,
+            "rapidDeployment": 0,
+            "operationsReserve": 0,
+            "hyperdrive": 0,
+            "pioneerProgram": 0,
+            "colonialAdministration": 10,
+            "planetaryBulwarks": 0,
+            "salvageTeams": 0,
+            "carrierDocks": 0,
+            "invasionDoctrine": 0,
+            "nexiumSynthesis": 3,
+            "specialProjects": 1
+          }
+        },
+        "sylph": {
+          "quadrants": 4186.666666666667,
+          "score": 80144.83333333333,
+          "creditsPerTick": 597550,
+          "titaniumPerTick": 17812.5,
+          "researchTotal": 66.5,
+          "research": {
+            "economicDevelopment": 10,
+            "deepDrilling": 10,
+            "weaponTech": 10,
+            "defenseBelt": 10,
+            "settlementLogistics": 0,
+            "reinforcedShields": 10,
+            "modularShipyards": 0,
+            "extendedCapacity": 3.5,
+            "dockExtension": 0,
+            "cloakingFields": 10,
+            "defenseGrid": 0,
+            "traceAnalysis": 0,
+            "rapidDeployment": 0,
+            "operationsReserve": 0,
+            "hyperdrive": 0,
+            "pioneerProgram": 0,
+            "colonialAdministration": 0,
+            "planetaryBulwarks": 0,
+            "salvageTeams": 0,
+            "carrierDocks": 0,
+            "invasionDoctrine": 0,
+            "nexiumSynthesis": 2,
+            "specialProjects": 1
+          }
+        },
+        "chitari": {
+          "quadrants": 5572,
+          "score": 142101.75,
+          "creditsPerTick": 736150,
+          "titaniumPerTick": 20737.5,
+          "researchTotal": 60.666666666666664,
+          "research": {
+            "economicDevelopment": 10,
+            "deepDrilling": 10,
+            "weaponTech": 10,
+            "defenseBelt": 10,
+            "settlementLogistics": 0,
+            "reinforcedShields": 0,
+            "modularShipyards": 3,
+            "extendedCapacity": 10,
+            "dockExtension": 0,
+            "cloakingFields": 0,
+            "defenseGrid": 0,
+            "traceAnalysis": 0,
+            "rapidDeployment": 0,
+            "operationsReserve": 0,
+            "hyperdrive": 3.6666666666666665,
+            "pioneerProgram": 0,
+            "colonialAdministration": 0,
+            "planetaryBulwarks": 0,
+            "salvageTeams": 0,
+            "carrierDocks": 0,
+            "invasionDoctrine": 0,
+            "nexiumSynthesis": 3,
+            "specialProjects": 1
+          }
+        },
+        "pyrarch": {
+          "quadrants": 3929.1666666666665,
+          "score": 85481.56666666667,
+          "creditsPerTick": 537850,
+          "titaniumPerTick": 15425,
+          "researchTotal": 62.166666666666664,
+          "research": {
+            "economicDevelopment": 10,
+            "deepDrilling": 10,
+            "weaponTech": 10,
+            "defenseBelt": 10,
+            "settlementLogistics": 0,
+            "reinforcedShields": 10,
+            "modularShipyards": 7.166666666666667,
+            "extendedCapacity": 0,
+            "dockExtension": 0,
+            "cloakingFields": 0,
+            "defenseGrid": 0,
+            "traceAnalysis": 0,
+            "rapidDeployment": 0,
+            "operationsReserve": 0,
+            "hyperdrive": 2,
+            "pioneerProgram": 0,
+            "colonialAdministration": 0,
+            "planetaryBulwarks": 0,
+            "salvageTeams": 0,
+            "carrierDocks": 0,
+            "invasionDoctrine": 0,
+            "nexiumSynthesis": 2,
+            "specialProjects": 1
+          }
+        },
+        "umbrite": {
+          "quadrants": 3381.3333333333335,
+          "score": 65200.541666666664,
+          "creditsPerTick": 445200,
+          "titaniumPerTick": 11317.666666666666,
+          "researchTotal": 55.5,
+          "research": {
+            "economicDevelopment": 10,
+            "deepDrilling": 3,
+            "weaponTech": 10,
+            "defenseBelt": 6.5,
+            "settlementLogistics": 0,
+            "reinforcedShields": 2,
+            "modularShipyards": 0,
+            "extendedCapacity": 0,
+            "dockExtension": 0,
+            "cloakingFields": 0,
+            "defenseGrid": 10,
+            "traceAnalysis": 10,
+            "rapidDeployment": 0,
+            "operationsReserve": 0,
+            "hyperdrive": 0,
+            "pioneerProgram": 0,
+            "colonialAdministration": 0,
+            "planetaryBulwarks": 0,
+            "salvageTeams": 0,
+            "carrierDocks": 0,
+            "invasionDoctrine": 0,
+            "nexiumSynthesis": 3,
+            "specialProjects": 1
+          }
+        }
+      },
+      "aktiv": {
+        "drakonid": {
+          "quadrants": 5245,
+          "score": 115876.625,
+          "creditsPerTick": 733500,
+          "titaniumPerTick": 20325,
+          "researchTotal": 62,
+          "research": {
+            "economicDevelopment": 10,
+            "deepDrilling": 10,
+            "weaponTech": 10,
+            "defenseBelt": 10,
+            "settlementLogistics": 0,
+            "reinforcedShields": 10,
+            "modularShipyards": 7,
+            "extendedCapacity": 0,
+            "dockExtension": 0,
+            "cloakingFields": 0,
+            "defenseGrid": 0,
+            "traceAnalysis": 0,
+            "rapidDeployment": 0,
+            "operationsReserve": 0,
+            "hyperdrive": 2,
+            "pioneerProgram": 0,
+            "colonialAdministration": 0,
+            "planetaryBulwarks": 0,
+            "salvageTeams": 0,
+            "carrierDocks": 0,
+            "invasionDoctrine": 0,
+            "nexiumSynthesis": 2,
+            "specialProjects": 1
+          }
+        },
+        "nyxari": {
+          "quadrants": 6775,
+          "score": 128605.625,
+          "creditsPerTick": 946500,
+          "titaniumPerTick": 21695,
+          "researchTotal": 53.5,
+          "research": {
+            "economicDevelopment": 10,
+            "deepDrilling": 4.5,
+            "weaponTech": 2,
+            "defenseBelt": 2,
+            "settlementLogistics": 2,
+            "reinforcedShields": 0,
+            "modularShipyards": 0,
+            "extendedCapacity": 0,
+            "dockExtension": 0,
+            "cloakingFields": 10,
+            "defenseGrid": 9,
+            "traceAnalysis": 0,
+            "rapidDeployment": 0,
+            "operationsReserve": 0,
+            "hyperdrive": 0,
+            "pioneerProgram": 0,
+            "colonialAdministration": 10,
+            "planetaryBulwarks": 0,
+            "salvageTeams": 0,
+            "carrierDocks": 0,
+            "invasionDoctrine": 0,
+            "nexiumSynthesis": 3,
+            "specialProjects": 1
+          }
+        },
+        "collective": {
+          "quadrants": 7587.5,
+          "score": 214018.5,
+          "creditsPerTick": 1110000,
+          "titaniumPerTick": 26715,
+          "researchTotal": 63,
+          "research": {
+            "economicDevelopment": 10,
+            "deepDrilling": 6,
+            "weaponTech": 10,
+            "defenseBelt": 8,
+            "settlementLogistics": 2,
+            "reinforcedShields": 2,
+            "modularShipyards": 0,
+            "extendedCapacity": 10,
+            "dockExtension": 10,
+            "cloakingFields": 0,
+            "defenseGrid": 0,
+            "traceAnalysis": 0,
+            "rapidDeployment": 0,
+            "operationsReserve": 0,
+            "hyperdrive": 0,
+            "pioneerProgram": 0,
+            "colonialAdministration": 2,
+            "planetaryBulwarks": 0,
+            "salvageTeams": 0,
+            "carrierDocks": 0,
+            "invasionDoctrine": 0,
+            "nexiumSynthesis": 2,
+            "specialProjects": 1
+          }
+        },
+        "korund": {
+          "quadrants": 4934,
+          "score": 112524.75,
+          "creditsPerTick": 657300,
+          "titaniumPerTick": 18225,
+          "researchTotal": 78,
+          "research": {
+            "economicDevelopment": 10,
+            "deepDrilling": 10,
+            "weaponTech": 10,
+            "defenseBelt": 10,
+            "settlementLogistics": 2,
+            "reinforcedShields": 10,
+            "modularShipyards": 10,
+            "extendedCapacity": 10,
+            "dockExtension": 0,
+            "cloakingFields": 0,
+            "defenseGrid": 0,
+            "traceAnalysis": 0,
+            "rapidDeployment": 0,
+            "operationsReserve": 0,
+            "hyperdrive": 0,
+            "pioneerProgram": 0,
+            "colonialAdministration": 2,
+            "planetaryBulwarks": 0,
+            "salvageTeams": 0,
+            "carrierDocks": 0,
+            "invasionDoctrine": 0,
+            "nexiumSynthesis": 3,
+            "specialProjects": 1
+          }
+        }
+      }
+    },
+    "special": {
+      "seeds": 3,
+      "real": {
+        "terran": {
+          "drillV": 0,
+          "broodN": 0,
+          "attacks": 542,
+          "fleetShips": 2057293,
+          "travel": 10840,
+          "thefts": 317,
+          "battles": 535,
+          "lossesN": 91416,
+          "wins": 435,
+          "winLossesN": 37162,
+          "enemyLostOnWin": 2196,
+          "recoveredN": 7966,
+          "recoveredV": 27173109,
+          "assimN": 0,
+          "assimV": 0,
+          "burned": 0,
+          "attacksWithSpecial": 354,
+          "fleetSpecial": 8192,
+          "spyIncomingWithSpecial": 862,
+          "empires": 6,
+          "quadrants": 44269,
+          "score": 1249845.25,
+          "specialHome": 25
+        },
+        "drakonid": {
+          "drillV": 0,
+          "broodN": 0,
+          "attacks": 781,
+          "fleetShips": 333012,
+          "travel": 7020,
+          "battles": 774,
+          "lossesN": 13976,
+          "wins": 596,
+          "winLossesN": 4076,
+          "enemyLostOnWin": 653,
+          "recoveredN": 0,
+          "recoveredV": 0,
+          "assimN": 0,
+          "assimV": 0,
+          "burned": 0,
+          "thefts": 382,
+          "spyIncomingWithSpecial": 417,
+          "attacksWithSpecial": 331,
+          "fleetSpecial": 8457,
+          "plunderN": 266,
+          "plunderV": 73464335,
+          "empires": 6,
+          "quadrants": 28810,
+          "score": 581585.9,
+          "specialHome": 139
+        },
+        "nyxari": {
+          "drillV": 0,
+          "broodN": 0,
+          "attacks": 290,
+          "fleetShips": 89464,
+          "travel": 5800,
+          "thefts": 1291,
+          "battles": 286,
+          "lossesN": 20341,
+          "wins": 165,
+          "winLossesN": 3016,
+          "enemyLostOnWin": 99,
+          "recoveredN": 0,
+          "recoveredV": 0,
+          "assimN": 0,
+          "assimV": 0,
+          "burned": 0,
+          "theftsBypass": 431,
+          "stolenBypassV": 328685227,
+          "spyIncomingWithSpecial": 452,
+          "empires": 6,
+          "quadrants": 20670,
+          "score": 392602.5,
+          "specialHome": 172
+        },
+        "collective": {
+          "drillV": 0,
+          "broodN": 0,
+          "attacks": 583,
+          "fleetShips": 4201431,
+          "travel": 11660,
+          "battles": 574,
+          "lossesN": 111197,
+          "wins": 507,
+          "winLossesN": 58893,
+          "enemyLostOnWin": 32230,
+          "recoveredN": 0,
+          "recoveredV": 0,
+          "assimN": 5947,
+          "assimV": 6660640,
+          "burned": 0,
+          "thefts": 344,
+          "spyIncomingWithSpecial": 878,
+          "attacksWithSpecial": 239,
+          "fleetSpecial": 10345,
+          "empires": 6,
+          "quadrants": 68027,
+          "score": 2918019.25,
+          "specialHome": 227
+        },
+        "korund": {
+          "drillV": 47922660,
+          "broodN": 0,
+          "attacks": 745,
+          "fleetShips": 295424,
+          "travel": 14900,
+          "battles": 734,
+          "lossesN": 11007,
+          "wins": 545,
+          "winLossesN": 2939,
+          "enemyLostOnWin": 204,
+          "recoveredN": 0,
+          "recoveredV": 0,
+          "assimN": 0,
+          "assimV": 0,
+          "burned": 0,
+          "thefts": 400,
+          "spyIncomingWithSpecial": 1435,
+          "empires": 6,
+          "quadrants": 30381,
+          "score": 679725.75,
+          "specialHome": 579
+        },
+        "lumen": {
+          "drillV": 0,
+          "broodN": 0,
+          "attacks": 361,
+          "fleetShips": 336905,
+          "travel": 7220,
+          "thefts": 342,
+          "battles": 357,
+          "lossesN": 18290,
+          "wins": 283,
+          "winLossesN": 7039,
+          "enemyLostOnWin": 716,
+          "recoveredN": 0,
+          "recoveredV": 0,
+          "assimN": 0,
+          "assimV": 0,
+          "burned": 0,
+          "spyIncomingWithSpecial": 1335,
+          "attacksWithSpecial": 250,
+          "fleetSpecial": 6720,
+          "commandN": 247,
+          "commandSum": 57.21999999999999,
+          "empires": 6,
+          "quadrants": 39264,
+          "score": 765010.75,
+          "specialHome": 169
+        },
+        "sylph": {
+          "drillV": 0,
+          "broodN": 0,
+          "attacks": 563,
+          "fleetShips": 203597,
+          "travel": 6065,
+          "battles": 559,
+          "lossesN": 22577,
+          "wins": 373,
+          "winLossesN": 5203,
+          "enemyLostOnWin": 159,
+          "recoveredN": 0,
+          "recoveredV": 0,
+          "assimN": 0,
+          "assimV": 0,
+          "burned": 0,
+          "thefts": 612,
+          "spyIncomingWithSpecial": 776,
+          "attacksWithSpecial": 346,
+          "fleetSpecial": 8346,
+          "empires": 6,
+          "quadrants": 25120,
+          "score": 480869,
+          "specialHome": 216
+        },
+        "chitari": {
+          "drillV": 0,
+          "broodN": 23258,
+          "attacks": 900,
+          "fleetShips": 1002280,
+          "travel": 17447,
+          "battles": 889,
+          "lossesN": 28530,
+          "wins": 661,
+          "winLossesN": 8683,
+          "enemyLostOnWin": 407,
+          "recoveredN": 0,
+          "recoveredV": 0,
+          "assimN": 0,
+          "assimV": 0,
+          "burned": 0,
+          "thefts": 401,
+          "spyIncomingWithSpecial": 509,
+          "empires": 6,
+          "quadrants": 33432,
+          "score": 852610.5,
+          "specialHome": 626
+        },
+        "pyrarch": {
+          "drillV": 0,
+          "broodN": 0,
+          "attacks": 569,
+          "fleetShips": 243369,
+          "travel": 7950,
+          "battles": 564,
+          "lossesN": 17198,
+          "wins": 404,
+          "winLossesN": 4988,
+          "enemyLostOnWin": 1055,
+          "recoveredN": 0,
+          "recoveredV": 0,
+          "assimN": 0,
+          "assimV": 0,
+          "burned": 2968,
+          "thefts": 362,
+          "attacksWithSpecial": 251,
+          "fleetSpecial": 4966,
+          "spyIncomingWithSpecial": 412,
+          "empires": 6,
+          "quadrants": 23575,
+          "score": 512889.4,
+          "specialHome": 128
+        },
+        "umbrite": {
+          "drillV": 0,
+          "broodN": 0,
+          "attacks": 554,
+          "fleetShips": 198046,
+          "travel": 6648,
+          "battles": 552,
+          "lossesN": 20670,
+          "wins": 399,
+          "winLossesN": 1021,
+          "enemyLostOnWin": 189,
+          "recoveredN": 0,
+          "recoveredV": 0,
+          "assimN": 0,
+          "assimV": 0,
+          "burned": 0,
+          "thefts": 707,
+          "spyIncomingWithSpecial": 435,
+          "intercepted": 152,
+          "empires": 6,
+          "quadrants": 20288,
+          "score": 391203.25,
+          "specialHome": 436
+        }
+      },
+      "neutral": {
+        "terran": {
+          "drillV": 0,
+          "broodN": 0,
+          "attacks": 566,
+          "fleetShips": 2089876,
+          "travel": 11320,
+          "thefts": 365,
+          "battles": 560,
+          "lossesN": 56882,
+          "wins": 457,
+          "winLossesN": 29395,
+          "enemyLostOnWin": 5538,
+          "recoveredN": 0,
+          "recoveredV": 0,
+          "assimN": 0,
+          "assimV": 0,
+          "burned": 0,
+          "spyIncomingWithSpecial": 958,
+          "attacksWithSpecial": 346,
+          "fleetSpecial": 7826,
+          "empires": 6,
+          "quadrants": 43995,
+          "score": 1339297.5250000001,
+          "specialHome": 384
+        },
+        "drakonid": {
+          "drillV": 0,
+          "broodN": 0,
+          "attacks": 795,
+          "fleetShips": 383585,
+          "travel": 7161,
+          "battles": 789,
+          "lossesN": 11854,
+          "wins": 633,
+          "winLossesN": 4304,
+          "enemyLostOnWin": 727,
+          "recoveredN": 0,
+          "recoveredV": 0,
+          "assimN": 0,
+          "assimV": 0,
+          "burned": 0,
+          "thefts": 399,
+          "spyIncomingWithSpecial": 436,
+          "attacksWithSpecial": 340,
+          "fleetSpecial": 9473,
+          "empires": 6,
+          "quadrants": 29829,
+          "score": 626755.55,
+          "specialHome": 157
+        },
+        "nyxari": {
+          "drillV": 0,
+          "broodN": 0,
+          "attacks": 309,
+          "fleetShips": 88349,
+          "travel": 6180,
+          "thefts": 1256,
+          "battles": 307,
+          "lossesN": 17960,
+          "wins": 176,
+          "winLossesN": 3138,
+          "enemyLostOnWin": 108,
+          "recoveredN": 0,
+          "recoveredV": 0,
+          "assimN": 0,
+          "assimV": 0,
+          "burned": 0,
+          "spyIncomingWithSpecial": 448,
+          "empires": 6,
+          "quadrants": 20369,
+          "score": 374561.75,
+          "specialHome": 229
+        },
+        "collective": {
+          "drillV": 0,
+          "broodN": 0,
+          "attacks": 614,
+          "fleetShips": 4042559,
+          "travel": 12280,
+          "battles": 602,
+          "lossesN": 183224,
+          "wins": 525,
+          "winLossesN": 63593,
+          "enemyLostOnWin": 39497,
+          "recoveredN": 0,
+          "recoveredV": 0,
+          "assimN": 0,
+          "assimV": 0,
+          "burned": 0,
+          "thefts": 349,
+          "attacksWithSpecial": 274,
+          "fleetSpecial": 10143,
+          "spyIncomingWithSpecial": 885,
+          "empires": 6,
+          "quadrants": 64976,
+          "score": 2600601.25,
+          "specialHome": 200
+        },
+        "korund": {
+          "drillV": 0,
+          "broodN": 0,
+          "attacks": 708,
+          "fleetShips": 228724,
+          "travel": 14160,
+          "battles": 694,
+          "lossesN": 11703,
+          "wins": 470,
+          "winLossesN": 2511,
+          "enemyLostOnWin": 223,
+          "recoveredN": 0,
+          "recoveredV": 0,
+          "assimN": 0,
+          "assimV": 0,
+          "burned": 0,
+          "thefts": 364,
+          "spyIncomingWithSpecial": 1401,
+          "empires": 6,
+          "quadrants": 24641,
+          "score": 534586,
+          "specialHome": 484
+        },
+        "lumen": {
+          "drillV": 0,
+          "broodN": 0,
+          "attacks": 406,
+          "fleetShips": 605487,
+          "travel": 8120,
+          "thefts": 332,
+          "battles": 399,
+          "lossesN": 25467,
+          "wins": 334,
+          "winLossesN": 11910,
+          "enemyLostOnWin": 74,
+          "recoveredN": 0,
+          "recoveredV": 0,
+          "assimN": 0,
+          "assimV": 0,
+          "burned": 0,
+          "spyIncomingWithSpecial": 1154,
+          "attacksWithSpecial": 290,
+          "fleetSpecial": 7348,
+          "empires": 6,
+          "quadrants": 38788,
+          "score": 800023.25,
+          "specialHome": 15
+        },
+        "sylph": {
+          "drillV": 0,
+          "broodN": 0,
+          "attacks": 544,
+          "fleetShips": 150296,
+          "travel": 8160,
+          "battles": 536,
+          "lossesN": 18715,
+          "wins": 336,
+          "winLossesN": 3676,
+          "enemyLostOnWin": 321,
+          "recoveredN": 0,
+          "recoveredV": 0,
+          "assimN": 0,
+          "assimV": 0,
+          "burned": 0,
+          "thefts": 717,
+          "attacksWithSpecial": 332,
+          "fleetSpecial": 5340,
+          "spyIncomingWithSpecial": 653,
+          "empires": 6,
+          "quadrants": 24353,
+          "score": 471276.25,
+          "specialHome": 154
+        },
+        "chitari": {
+          "drillV": 0,
+          "broodN": 0,
+          "attacks": 858,
+          "fleetShips": 822122,
+          "travel": 16651,
+          "battles": 849,
+          "lossesN": 23869,
+          "wins": 635,
+          "winLossesN": 7364,
+          "enemyLostOnWin": 8269,
+          "recoveredN": 0,
+          "recoveredV": 0,
+          "assimN": 0,
+          "assimV": 0,
+          "burned": 0,
+          "thefts": 406,
+          "spyIncomingWithSpecial": 507,
+          "empires": 6,
+          "quadrants": 34619,
+          "score": 843524,
+          "specialHome": 622
+        },
+        "pyrarch": {
+          "drillV": 0,
+          "broodN": 0,
+          "attacks": 615,
+          "fleetShips": 312387,
+          "travel": 8559,
+          "battles": 612,
+          "lossesN": 19374,
+          "wins": 473,
+          "winLossesN": 6479,
+          "enemyLostOnWin": 281,
+          "recoveredN": 0,
+          "recoveredV": 0,
+          "assimN": 0,
+          "assimV": 0,
+          "burned": 0,
+          "thefts": 391,
+          "attacksWithSpecial": 297,
+          "fleetSpecial": 5815,
+          "spyIncomingWithSpecial": 348,
+          "empires": 6,
+          "quadrants": 25537,
+          "score": 534143.7,
+          "specialHome": 147
+        },
+        "umbrite": {
+          "drillV": 0,
+          "broodN": 0,
+          "attacks": 574,
+          "fleetShips": 230088,
+          "travel": 6888,
+          "battles": 568,
+          "lossesN": 18195,
+          "wins": 422,
+          "winLossesN": 965,
+          "enemyLostOnWin": 625,
+          "recoveredN": 0,
+          "recoveredV": 0,
+          "assimN": 0,
+          "assimV": 0,
+          "burned": 0,
+          "thefts": 726,
+          "spyIncomingWithSpecial": 409,
+          "empires": 6,
+          "quadrants": 21830,
+          "score": 428764.25,
+          "specialHome": 442
+        }
+      }
+    }
+  }
+}
