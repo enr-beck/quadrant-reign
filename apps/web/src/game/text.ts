@@ -3,6 +3,7 @@
  * Reine Darstellung – keine Spielregeln. Die einzelnen Texte liegen in i18n/de/ und i18n/en/ (zusammengesetzt in de.ts und en.ts).
  */
 import {
+  BUILDING_IDS,
   getRaceShipStats,
   getSpecialShipType,
   getRaceShipTypes,
@@ -10,6 +11,7 @@ import {
   RACES,
   SHIPS,
   SHIP_TYPE_IDS,
+  SIEGE_LOSS_FACTOR,
   type CombatReport,
   type GameEvent,
   type MissionGoal,
@@ -425,11 +427,45 @@ export function combatReportText(i18n: I18n, names: NameSource, event: Extract<G
     `T${event.tick} ${describeEvent(i18n, names, event)}`,
     line(t.attacker, r.attackerId === null ? t.cloakedAttacker : empireName(names, r.attackerId)),
     line(t.defender, empireName(names, r.defenderId)),
+    ...(r.cloaked ? [line(t.cloaked, event.role === 'attacker' ? t.cloakedOwn : t.cloakedEnemy)] : []),
     ...power,
     line(t.attackerLosses, attackerLossesText(i18n, r)),
+    ...(event.survivors
+      ? [line(t.fleetReturn, event.returnTick !== undefined ? t.fleetReturnValue(shipList(i18n, event.survivors), fmt(event.returnTick)) : t.fleetNoReturn)]
+      : []),
     line(t.defenderLosses, shipList(i18n, r.defenderLosses)),
     line(t.conquered, fmt(r.quadrantsConquered)),
+    ...combatExtraRows(i18n, r).map((row) => line(row.label, row.value)),
   ].join('\n');
+}
+
+/**
+ * Optionale Zeilen des Kampfberichts (Belagerung, Größe, Bergung, Beute, verbrannte Gebäude …) für Tabelle und
+ * kopierten Text gemeinsam, damit „Kopieren“ alles enthält, was der Bericht zeigt.
+ */
+export function combatExtraRows(i18n: I18n, r: CombatReport): { key: string; label: string; value: string }[] {
+  const { fmt, fmtPct } = i18n;
+  const t = i18n.m.reports;
+  const rows: { key: string; label: string; value: string }[] = [];
+  const add = (key: string, label: string, value: string) => rows.push({ key, label, value });
+  if (r.defenderSiege !== undefined) add('defenderSiege', t.defenderSiege, `${i18n.m.galaxy.siegeLevels[r.defenderSiege]} ${t.siegeValue(fmtPct(SIEGE_LOSS_FACTOR[r.defenderSiege]))}`);
+  if (r.defenderSizeFactor !== undefined) add('defenderSize', t.defenderSize, t.siegeValue(fmtPct(r.defenderSizeFactor)));
+  if (r.defenderSheltered !== undefined) add('defenderSheltered', t.defenderSheltered, t.shelteredValue(fmt(r.defenderSheltered)));
+  if (r.defenderSpyActionsDestroyed !== undefined) add('defenderSpyActionsDestroyed', t.defenderSpyActionsDestroyed, t.spyActionsValue(fmt(r.defenderSpyActionsDestroyed)));
+  if (r.attackerRecycled !== undefined) add('attackerRecycled', t.attackerRecycled, t.creditsValue(fmt(r.attackerRecycled)));
+  if (r.defenderRecycled !== undefined) add('defenderRecycled', t.defenderRecycled, t.creditsValue(fmt(r.defenderRecycled)));
+  if (r.attackerSalvaged !== undefined) add('attackerSalvaged', t.attackerSalvaged, t.titaniumValue(fmt(r.attackerSalvaged)));
+  if (r.defenderSalvaged !== undefined) add('defenderSalvaged', t.defenderSalvaged, t.titaniumValue(fmt(r.defenderSalvaged)));
+  if (r.attackerRecovered) add('attackerRecovered', t.attackerRecovered, shipList(i18n, r.attackerRecovered));
+  if (r.defenderRecovered) add('defenderRecovered', t.defenderRecovered, shipList(i18n, r.defenderRecovered));
+  if (r.attackerAssimilated) add('attackerAssimilated', t.attackerAssimilated, shipList(i18n, r.attackerAssimilated));
+  if (r.defenderAssimilated) add('defenderAssimilated', t.defenderAssimilated, shipList(i18n, r.defenderAssimilated));
+  if (r.plundered) add('plundered', t.plundered, t.resourcesValue(fmt(r.plundered.credits), fmt(r.plundered.titanium), r.plundered.nexium ? fmt(r.plundered.nexium) : undefined));
+  if (r.buildingsBurned) {
+    const burned = r.buildingsBurned;
+    add('buildingsBurned', t.buildingsBurned, BUILDING_IDS.filter((b) => (burned[b] ?? 0) > 0).map((b) => i18n.m.common.countOf(fmt(burned[b]!), i18n.m.buildings[b])).join(', '));
+  }
+  return rows;
 }
 
 /** Spezialschiff einer Rasse mit Name und Fähigkeit (Phase 102); null, wenn die Rasse keins hat. */

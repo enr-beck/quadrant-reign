@@ -13,7 +13,7 @@ import {
   type PowerBreakdown,
 } from '@quadrant-reign/game-core';
 import { estimateDefense, estimateSpyDefense, isLowerBound } from '../../game/intel';
-import { attackerLossesText, combatReportText, empireName, shipList, SHIP_KINDS } from '../../game/text';
+import { attackerLossesText, combatExtraRows, combatReportText, empireName, shipList, SHIP_KINDS } from '../../game/text';
 import { useI18n } from '../../i18n/I18nContext';
 import { Emblem } from '../../components/Emblem';
 import { ReconActions, ShareActions } from './ShareActions';
@@ -131,37 +131,21 @@ export function Details({ view, event, archived = false }: { view: PlayerView; e
           )}
           <tr><th>{t.defenderLosses}</th><td>{shipList(i18n, r.defenderLosses)}</td></tr>
           <tr><th>{t.conquered}</th><td>{fmt(r.quadrantsConquered)}</td></tr>
-          {r.defenderSiege !== undefined && (
-            <tr>
-              <th>{t.defenderSiege}</th>
+          {combatExtraRows(i18n, r).map((row) => (
+            <tr key={row.key}>
+              <th>{row.label}</th>
               <td>
-                <span className={`siege siege-${r.defenderSiege}`}>{m.galaxy.siegeLevels[r.defenderSiege]}</span>{' '}
-                {t.siegeValue(fmtPct(SIEGE_LOSS_FACTOR[r.defenderSiege]))}
+                {row.key === 'defenderSiege' && r.defenderSiege !== undefined ? (
+                  <>
+                    <span className={`siege siege-${r.defenderSiege}`}>{m.galaxy.siegeLevels[r.defenderSiege]}</span>{' '}
+                    {t.siegeValue(fmtPct(SIEGE_LOSS_FACTOR[r.defenderSiege]))}
+                  </>
+                ) : (
+                  row.value
+                )}
               </td>
             </tr>
-          )}
-          {r.defenderSizeFactor !== undefined && (
-            <tr>
-              <th>{t.defenderSize}</th>
-              <td>{t.siegeValue(fmtPct(r.defenderSizeFactor))}</td>
-            </tr>
-          )}
-          {r.defenderSheltered !== undefined && <tr><th>{t.defenderSheltered}</th><td>{t.shelteredValue(fmt(r.defenderSheltered))}</td></tr>}
-          {r.defenderSpyActionsDestroyed !== undefined && (
-            <tr><th>{t.defenderSpyActionsDestroyed}</th><td>{t.spyActionsValue(fmt(r.defenderSpyActionsDestroyed))}</td></tr>
-          )}
-          {r.attackerRecycled !== undefined && <tr><th>{t.attackerRecycled}</th><td>{t.creditsValue(fmt(r.attackerRecycled))}</td></tr>}
-          {r.defenderRecycled !== undefined && <tr><th>{t.defenderRecycled}</th><td>{t.creditsValue(fmt(r.defenderRecycled))}</td></tr>}
-          {r.attackerSalvaged !== undefined && <tr><th>{t.attackerSalvaged}</th><td>{t.titaniumValue(fmt(r.attackerSalvaged))}</td></tr>}
-          {r.defenderSalvaged !== undefined && <tr><th>{t.defenderSalvaged}</th><td>{t.titaniumValue(fmt(r.defenderSalvaged))}</td></tr>}
-          {r.attackerRecovered && <tr><th>{t.attackerRecovered}</th><td>{shipList(i18n, r.attackerRecovered)}</td></tr>}
-          {r.defenderRecovered && <tr><th>{t.defenderRecovered}</th><td>{shipList(i18n, r.defenderRecovered)}</td></tr>}
-          {r.attackerAssimilated && <tr><th>{t.attackerAssimilated}</th><td>{shipList(i18n, r.attackerAssimilated)}</td></tr>}
-          {r.defenderAssimilated && <tr><th>{t.defenderAssimilated}</th><td>{shipList(i18n, r.defenderAssimilated)}</td></tr>}
-          {r.plundered && <tr><th>{t.plundered}</th><td>{t.resourcesValue(fmt(r.plundered.credits), fmt(r.plundered.titanium), r.plundered.nexium ? fmt(r.plundered.nexium) : undefined)}</td></tr>}
-          {r.buildingsBurned && (
-            <tr><th>{t.buildingsBurned}</th><td>{BUILDING_IDS.filter((b) => (r.buildingsBurned![b] ?? 0) > 0).map((b) => m.common.countOf(fmt(r.buildingsBurned![b]!), m.buildings[b])).join(', ')}</td></tr>
-          )}
+          ))}
         </tbody>
       </table>
       {event.breakdown && <p className="dim small">{t.breakdownHint}</p>}

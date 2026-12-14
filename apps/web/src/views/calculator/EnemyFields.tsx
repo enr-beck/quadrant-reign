@@ -1,4 +1,4 @@
-import { getRaceShipStats, getRaceShipTypes, RACE_IDS, SHIPS, type CombatProfile, type CombatSimulation, type EmpireId, type PlayerView, type RaceId, type SiegeStatus } from '@quadrant-reign/game-core';
+import { getRaceShipStats, getRaceShipTypes, RACE_IDS, RESEARCH, SHIPS, type CombatProfile, type CombatSimulation, type EmpireId, type PlayerView, type RaceId, type SiegeStatus } from '@quadrant-reign/game-core';
 import { Icon } from '../../components/Icon';
 import { NumberInput } from '../../components/ui';
 import { useI18n } from '../../i18n/I18nContext';
@@ -109,7 +109,7 @@ export function EnemyFields({
         {DEFENDER_RESEARCH.map((id) => (
           <label key={id}>
             {t.level(m.research[id].name)}{' '}
-            <NumberInput label={t.level(m.research[id].name)} value={enemy.research[id]} onChange={(v) => setEnemy({ research: { ...enemy.research, [id]: v } })} />
+            <NumberInput label={t.level(m.research[id].name)} max={RESEARCH[id].maxLevel} value={enemy.research[id]} onChange={(v) => setEnemy({ research: { ...enemy.research, [id]: v } })} />
           </label>
         ))}
         {DEFENDER_BUILDINGS.map((id) => (

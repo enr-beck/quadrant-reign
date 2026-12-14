@@ -311,6 +311,37 @@ describe('zusammengesetzte Texte', () => {
     expect(lines.some((l) => l.startsWith('Combat power'))).toBe(false);
   });
 
+  it('Kampfbericht als Klartext enthält auch Rückflug, Bergung, Beute und verbrannte Gebäude (0.93.1)', () => {
+    const names = { empires: { 'empire-01': { name: 'Nova' }, 'empire-02': { name: 'Sol Concordia' } } };
+    const event: Extract<GameEvent, { type: 'COMBAT' }> = {
+      id: 1,
+      tick: 3,
+      empireId: 'empire-01',
+      type: 'COMBAT',
+      role: 'attacker',
+      survivors: { terranPatrolFighter: 5 },
+      returnTick: 9,
+      report: {
+        attackerId: 'empire-01',
+        defenderId: 'empire-02',
+        attackPower: 1200,
+        defensePower: 500,
+        attackerWon: true,
+        attackerLosses: {},
+        defenderLosses: {},
+        quadrantsConquered: 1,
+        attackerSalvaged: 300,
+        plundered: { credits: 100, titanium: 50, nexium: 0 },
+        buildingsBurned: { scoutStation: 2 },
+      },
+    };
+    const lines = combatReportText(DE, names, event).split('\n');
+    expect(lines).toContain(`${de.reports.fleetReturn}: ${de.reports.fleetReturnValue('5× ' + de.ships.terranPatrolFighter, '9')}`);
+    expect(lines).toContain(`${de.reports.attackerSalvaged}: ${de.reports.titaniumValue('300')}`);
+    expect(lines).toContain(`${de.reports.plundered}: ${de.reports.resourcesValue('100', '50', undefined)}`);
+    expect(lines).toContain(`${de.reports.buildingsBurned}: 2× ${de.buildings.scoutStation}`);
+  });
+
   it('nennt den Auftraggeber erfolgreicher Spionage, wenn die Spurenanalyse ihn erkannt hat (Phase 51)', () => {
     const names = { empires: { 'empire-02': { name: 'Sol Concordia' } } };
     const traced: GameEvent = { id: 3, tick: 4, empireId: 'empire-01', type: 'SPY_INCIDENT', mission: 'theft', success: true, attackerId: 'empire-02', traced: true };

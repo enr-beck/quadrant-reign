@@ -28,7 +28,7 @@ import { DefenseSummary, EnemyFields } from './calculator/EnemyFields';
 import { FleetPanel } from './calculator/FleetPanel';
 import { ResultPanel } from './calculator/ResultPanel';
 import { SourcePicker } from './calculator/SourcePicker';
-import { attackTypes, homeFleet, initialState, NOTHING_UNKNOWN, rememberState, type CalcState, type Message } from './calculator/state';
+import { attackTypes, clampResearch, homeFleet, initialState, NOTHING_UNKNOWN, rememberState, type CalcState, type Message } from './calculator/state';
 
 /** Eingaben, zwischen denen der Umschalter auf dem Smartphone wechselt (0.90.1); das Ergebnis bleibt immer sichtbar */
 const CALC_SECTIONS = ['enemy', 'fleet'] as const;
@@ -72,7 +72,7 @@ export function Calculator({ game, navigate, sub }: { game: GameApi; navigate: N
   const applySnapshot = (snapshot: IntelSnapshot, eventId: number | null, lines: string[]) => {
     const target = knownTarget(snapshot.targetId);
     const unknown = { ships: !snapshot.ships, research: !snapshot.research };
-    setState((s) => ({ ...s, enemy: intelToProfile(snapshot), enemyResources: snapshot.resources, siege: target?.siege ?? 'white', sourceEventId: eventId, targetId: target?.id ?? null, unknown }));
+    setState((s) => ({ ...s, enemy: clampResearch(intelToProfile(snapshot)), enemyResources: snapshot.resources, siege: target?.siege ?? 'white', sourceEventId: eventId, targetId: target?.id ?? null, unknown }));
     // Nicht aufgeklärte Schiffe oder Forschung (Phase 63) stehen auf 0 und gelten als unbekannt (Phase 105)
     setMessage({ tone: 'good', lines: snapshot.ships && snapshot.research ? lines : [...lines, t.loadedPartial] });
   };
@@ -128,7 +128,7 @@ export function Calculator({ game, navigate, sub }: { game: GameApi; navigate: N
       Object.keys(parsed.research).length > 0 ? t.pasteParts.research : null,
     ].filter((p): p is string => p !== null);
     const target = knownTarget(parsed.targetId);
-    setState((s) => ({ ...s, enemy: next, enemyResources: parsed.resources ?? null, siege: target?.siege ?? s.siege, sourceEventId: null, targetId: target?.id ?? null, unknown: parsed.unrevealed }));
+    setState((s) => ({ ...s, enemy: clampResearch(next), enemyResources: parsed.resources ?? null, siege: target?.siege ?? s.siege, sourceEventId: null, targetId: target?.id ?? null, unknown: parsed.unrevealed }));
     const unrevealed = parsed.unrevealed.ships || parsed.unrevealed.research;
     setMessage({ tone: 'warn', lines: [t.pasteText(parts.join(', ')), ...(parsed.raceConflict ? [t.raceConflict] : []), ...(unrevealed ? [t.loadedPartial] : [])] });
   };

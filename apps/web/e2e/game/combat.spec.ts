@@ -447,6 +447,15 @@ test('Kampfrechner: Gegner aus Bericht, Einfügen von Code und Text, Flotte beme
   await expect(page.getByRole('spinbutton', { name: 'Verteidigungsgürtel (Stufe)' })).toHaveValue('2');
   await expect(page.getByRole('spinbutton', { name: 'Quadranten' })).toHaveValue('77');
 
+  // Forschungsstufen über dem Maximum werden begrenzt, beim Einfügen und bei der Eingabe (0.93.1)
+  const belt = page.getByRole('spinbutton', { name: 'Verteidigungsgürtel (Stufe)' });
+  await page.getByPlaceholder(/Bericht oder markierten Berichtstext/).fill(`[QR-INTEL v1 race=${enemyRace} q=77 b=scoutStation:7 s=${combat}:40 r=defenseBelt:99]`);
+  await page.getByRole('button', { name: 'Übernehmen', exact: true }).click();
+  await expect(belt).toHaveValue('10');
+  await belt.fill('25');
+  await expect(belt).toHaveValue('10');
+  await expect(belt).toHaveAttribute('max', '10');
+
   // Unlesbares
   await page.getByPlaceholder(/Bericht oder markierten Berichtstext/).fill('nur Gerede');
   await page.getByRole('button', { name: 'Übernehmen', exact: true }).click();

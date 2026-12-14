@@ -2,6 +2,7 @@ import {
   emptyCombatProfile,
   getCalculatorShipTypes,
   RACE_IDS,
+  RESEARCH,
   type BuildingId,
   type CombatProfile,
   type EmpireId,
@@ -15,6 +16,13 @@ import {
 
 /** Kampfrelevante Forschung und Einrichtungen des Verteidigers (Auswahl der Eingabefelder). */
 export const DEFENDER_RESEARCH: readonly ResearchId[] = ['defenseBelt', 'reinforcedShields'];
+
+/** Forschungsstufen auf die Höchststufe aus game-core begrenzen (eingefügte Codes oder Texte können mehr enthalten). */
+export function clampResearch(profile: CombatProfile): CombatProfile {
+  const research = { ...profile.research };
+  for (const id of Object.keys(research) as ResearchId[]) research[id] = Math.min(RESEARCH[id].maxLevel, research[id]);
+  return { ...profile, research };
+}
 export const DEFENDER_BUILDINGS: readonly BuildingId[] = ['scoutStation', 'undergroundHangar'];
 export const SIEGE_LEVELS: readonly SiegeStatus[] = ['white', 'yellow', 'red'];
 
