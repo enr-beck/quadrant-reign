@@ -29,6 +29,59 @@ export const overview = {
       `${metric} von Tick ${from} bis ${to}: von ${first} auf ${last}, zwischen ${low} und ${high}`,
     rankValue: (rank: N) => `${rank}.`,
   },
+  /** Schutz & Bedrohung (Phase 120) */
+  threats: {
+    title: 'Schutz & Bedrohung',
+    protection: (n: N) => `Anfängerschutz: noch ${n} Tick(s).`,
+    noProtection: 'Kein Anfängerschutz mehr.',
+    corridor: (min: N, max: N) => `Ziele mit ${min} bis ${max} Quadranten.`,
+    corridorOpen: (min: N) => `Ziele ab ${min} Quadranten.`,
+    attackable: (n: N) => `Jetzt angreifbar: ${n} Imperium/Imperien.`,
+    attackers: (n: N) => `Dürften dich angreifen (ohne deinen Schutz): ${n}.`,
+    revenge: 'Racherecht',
+    hostile: 'Letzte feindliche Aktionen',
+    noHostile: 'Keine feindlichen Aktionen.',
+    open: 'Zur Galaxie',
+  },
+  /** Ressourcen-Prognose (Phase 120) */
+  forecast: {
+    title: 'Ressourcen-Prognose',
+    next: 'Nächste geplante Aufträge',
+    now: 'jetzt bezahlbar',
+    inTicks: (n: N) => `frühestens in ${n} Tick(s)`,
+    never: 'nicht absehbar',
+    noQueue: 'Keine geplanten Aufträge in den Warteschlangen.',
+    hint: 'Jeder Auftrag für sich gerechnet; zusammen teilen sie sich die Ressourcen.',
+  },
+  /** Ranglisten-Ausschnitt (Phase 120) */
+  rankingExcerpt: {
+    title: 'Rangliste',
+    caption: (total: N) => `Dein Platz und deine Nachbarn von ${total} Imperien`,
+    rank: 'Platz',
+    empire: 'Imperium',
+    points: 'Punkte',
+    you: 'du',
+    open: 'Zur Rangliste',
+  },
+  /** Notizen (Phase 120) */
+  notes: {
+    title: 'Notizen',
+    label: 'Notizen',
+    placeholder: 'Ziele, Pläne, Erinnerungen … (nur in diesem Browser gespeichert)',
+    count: (n: N, max: N) => `${n} / ${max} Zeichen`,
+  },
+  /** Leerlauf-Warnungen (Phase 120) */
+  idle: {
+    title: 'Leerlauf',
+    empty: 'Alles in Arbeit, nichts liegt brach.',
+    go: 'Hingehen',
+    goLabel: (warning: N) => `Hingehen: ${warning}`,
+    overCapacity: (n: N) => `${n} Schiffsplätze über der Kapazität: Überzählige Schiffe zerfallen nach und nach.`,
+    buildIdle: (n: N) => `Keine Einrichtung im Bau, ${n} Plätze frei.`,
+    noFreeSlots: 'Keine Einrichtung im Bau und alle Plätze belegt: Kaufe Quadranten.',
+    researchIdle: 'Keine Forschung läuft.',
+    shipyardIdle: (n: N) => `Werft untätig, ${n} Schiffsplätze frei.`,
+  },
   queue: 'In Arbeit',
   queueGroups: { quadrants: 'Quadranten', buildings: 'Einrichtungen', ships: 'Schiffe', research: 'Forschung' },
   researchItem: 'Forschung:',
@@ -65,7 +118,7 @@ export const overview = {
     allHidden: 'Alle Panels sind ausgeblendet. Über „Anordnen“ lassen sie sich wieder einblenden.',
     show: (panel: N) => `${panel} anzeigen`,
     showShort: 'Anzeigen',
-    panels: { empire: 'Imperium', quest: 'Aufträge', queue: 'In Arbeit', fleets: 'Flottenbewegungen', recent: 'Letzte Ereignisse', history: 'Verlauf' },
+    panels: { empire: 'Imperium', quest: 'Aufträge', idle: 'Leerlauf', queue: 'In Arbeit', fleets: 'Flottenbewegungen', recent: 'Letzte Ereignisse', history: 'Verlauf', threats: 'Schutz & Bedrohung', forecast: 'Ressourcen-Prognose', ranking: 'Rangliste', notes: 'Notizen' },
   },
 };
 

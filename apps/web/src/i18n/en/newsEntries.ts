@@ -3,6 +3,14 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.93.0': {
+    title: 'New Command Center panels',
+    items: [
+      added('Five new Command Center panels you can turn on under “Arrange” with “Show”: Idle lists what is lying idle (empty build queue, no research, idle shipyard, ships over capacity), each with a jump to the right view.'),
+      added('Protection & threats shows your newbie protection, siege status, size corridor, how many empires you can attack and how many could attack you, open rights of revenge and the latest hostile actions.'),
+      added('The resource forecast shows the change per tick and when the next planned order of each queue becomes affordable at the earliest; the ranking shows your place with your neighbours; the notes keep your plans, stored in your browser.'),
+    ],
+  },
   '0.92.2': {
     title: 'Hide Command Center panels',
     items: [

@@ -26,6 +26,7 @@ import { describeEvent, eventTone, hasReportDetails, missionTarget, shipList, SH
 import { useI18n } from '../i18n/I18nContext';
 import { routeHash } from '../route';
 import type { Navigate } from '../tabs';
+import { ForecastPanel, IdlePanel, NotesPanel, RankingPanel, ThreatsPanel } from './OverviewPanels';
 import {
   defaultOverviewLayout,
   moveOverviewPanel,
@@ -247,6 +248,7 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
       </Panel>
     ),
     quest: <QuestPanel empire={e} recent={recent} navigate={navigate} />,
+    idle: <IdlePanel empire={e} navigate={navigate} />,
     queue: (
       <Panel title={t.queue}>
         {/* Nach Art gruppiert (Feedback #25); leere Gruppen entfallen; in breiten Plätzen nebeneinander */}
@@ -317,14 +319,23 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
       </Panel>
     ),
     history: <HistoryPanel empire={e} tick={view.tick} />,
+    threats: <ThreatsPanel view={view} navigate={navigate} />,
+    forecast: <ForecastPanel empire={e} />,
+    ranking: <RankingPanel view={view} navigate={navigate} />,
+    notes: <NotesPanel />,
   };
   const visible: Record<OverviewPanelId, boolean> = {
     empire: true,
     quest: questPanelVisible(e, recent),
+    idle: true,
     queue: true,
     fleets: true,
     recent: true,
     history: e.history.length > 0,
+    threats: true,
+    forecast: true,
+    ranking: true,
+    notes: true,
   };
 
   const layout = savedLayout ?? defaultOverviewLayout(false);

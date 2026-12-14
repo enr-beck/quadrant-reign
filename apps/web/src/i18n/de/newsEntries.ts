@@ -5,6 +5,14 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.93.0': {
+    title: 'Neue Panels für die Kommandozentrale',
+    items: [
+      added('Fünf neue Panels für die Kommandozentrale, die du unter „Anordnen“ mit „Anzeigen“ einblendest: Leerlauf zeigt, was gerade brachliegt (leere Bauschleife, keine Forschung, untätige Werft, Schiffe über der Kapazität), jeweils mit Sprung in die passende Ansicht.'),
+      added('Schutz & Bedrohung zeigt deinen Anfängerschutz, deinen Angriffs-Status, den Größenkorridor, wie viele Imperien du angreifen kannst und wie viele dich, offene Racherechte und die letzten feindlichen Aktionen.'),
+      added('Die Ressourcen-Prognose zeigt die Änderung je Tick und wann der nächste geplante Auftrag jeder Warteschlange frühestens bezahlbar ist; die Rangliste zeigt deinen Platz mit deinen Nachbarn; in den Notizen hältst du Pläne fest, gespeichert in deinem Browser.'),
+    ],
+  },
   '0.92.2': {
     title: 'Panels der Kommandozentrale ausblenden',
     items: [

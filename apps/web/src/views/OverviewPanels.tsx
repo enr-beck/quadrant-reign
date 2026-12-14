@@ -1,0 +1,238 @@
+/**
+ * Optionale Panels der Kommandozentrale (Phase 120), anfangs ausgeblendet und unter „Anordnen“ einzublenden:
+ * Leerlauf, Schutz & Bedrohung, Ressourcen-Prognose, Ranglisten-Ausschnitt, Notizen.
+ * Die Auswertungen kommen aus game-core; hier nur Anzeige.
+ */
+import {
+  getIdleWarnings,
+  getQueueForecast,
+  getRankingExcerpt,
+  getThreatOverview,
+  type Empire,
+  type IdleWarning,
+  type PlayerView,
+  type QueuedOrder,
+  type Resources,
+} from '@quadrant-reign/game-core';
+import { Num, Panel } from '../components/ui';
+import { Emblem } from '../components/Emblem';
+import { EventIcon } from '../components/EventIcon';
+import { Amount, IconText } from '../components/Icon';
+import { SiegeBadge, siegeNameClass } from '../components/SiegeBadge';
+import { describeEvent, eventTone, hasReportDetails } from '../game/text';
+import { NOTES_MAX_LENGTH, useOverviewNotes } from '../game/overviewNotes';
+import { useI18n } from '../i18n/I18nContext';
+import type { I18n } from '../i18n/i18n';
+import { routeHash } from '../route';
+import type { Navigate, TabId } from '../tabs';
+
+/** Ansicht, in der sich eine Leerlauf-Warnung beheben lässt. */
+const IDLE_TAB: Record<IdleWarning['kind'], TabId> = {
+  overCapacity: 'shipyard',
+  buildIdle: 'quadrants',
+  noFreeSlots: 'quadrants',
+  researchIdle: 'research',
+  shipyardIdle: 'shipyard',
+};
+
+/** Leerlauf-Warnungen: was gerade brachliegt, je Zeile mit Sprung in die passende Ansicht. */
+export function IdlePanel({ empire, navigate }: { empire: Empire; navigate: Navigate }) {
+  const { m, fmt } = useI18n();
+  const t = m.overview.idle;
+  const text = (w: IdleWarning): string => {
+    switch (w.kind) {
+      case 'overCapacity':
+        return t.overCapacity(fmt(w.excess));
+      case 'buildIdle':
+        return t.buildIdle(fmt(w.freeSlots));
+      case 'noFreeSlots':
+        return t.noFreeSlots;
+      case 'researchIdle':
+        return t.researchIdle;
+      case 'shipyardIdle':
+        return t.shipyardIdle(fmt(w.freeCapacity));
+    }
+  };
+  const warnings = getIdleWarnings(empire);
+  return (
+    <Panel title={t.title} className="idle-panel">
+      <ul className="list idle-list">
+        {warnings.map((w) => (
+          <li key={w.kind} className={w.kind === 'overCapacity' ? 'bad' : undefined} data-warning={w.kind}>
+            <span>{text(w)}</span>
+            <button type="button" aria-label={t.goLabel(text(w))} onClick={() => navigate(IDLE_TAB[w.kind])}>
+              {t.go}
+            </button>
+          </li>
+        ))}
+        {warnings.length === 0 && <li className="dim">{t.empty}</li>}
+      </ul>
+    </Panel>
+  );
+}
+
+/** Schutz, Angriffs-Status, Größenkorridor, Racherechte und die letzten feindlichen Aktionen. */
+export function ThreatsPanel({ view, navigate }: { view: PlayerView; navigate: Navigate }) {
+  const i18n = useI18n();
+  const { m, fmt } = i18n;
+  const t = m.overview.threats;
+  const o = getThreatOverview(view);
+  const name = (id: string) => view.empires[id]?.name ?? id;
+  return (
+    <Panel title={t.title} className="threats-panel">
+      <ul className="list">
+        <li className={o.protectionTicksLeft > 0 ? 'good' : undefined}>{o.protectionTicksLeft > 0 ? t.protection(fmt(o.protectionTicksLeft)) : t.noProtection}</li>
+        <li>
+          <span className="dim">{m.galaxy.siege}:</span> <SiegeBadge status={o.siege} />
+        </li>
+        <li>{Number.isFinite(o.corridor.max) ? t.corridor(fmt(o.corridor.min), fmt(o.corridor.max)) : t.corridorOpen(fmt(o.corridor.min))}</li>
+        <li>{t.attackable(fmt(o.attackableTargets))}</li>
+        <li>{t.attackers(fmt(o.possibleAttackers))}</li>
+      </ul>
+      {o.revenge.length > 0 && (
+        <>
+          <h3 className="kv-group">{t.revenge}</h3>
+          <ul className="list" title={m.galaxy.revengeTitle}>
+            {o.revenge.map((r) => (
+              <li key={r.targetId}>
+                {name(r.targetId)} <span className="dim">{m.galaxy.revenge(fmt(r.ticksLeft))}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <h3 className="kv-group">{t.hostile}</h3>
+      <ul className="list events">
+        {o.recentHostile.map((ev) => (
+          <li key={ev.id} className={eventTone(ev)}>
+            <span className="tick">T{ev.tick}</span> <EventIcon event={ev} />{' '}
+            {hasReportDetails(ev) ? <a href={routeHash('reports', String(ev.id))}>{describeEvent(i18n, view, ev)}</a> : describeEvent(i18n, view, ev)}
+          </li>
+        ))}
+        {o.recentHostile.length === 0 && <li className="dim">{t.noHostile}</li>}
+      </ul>
+      <button type="button" onClick={() => navigate('galaxy')}>{t.open}</button>
+    </Panel>
+  );
+}
+
+function orderLabel({ m, fmt }: I18n, order: QueuedOrder): string {
+  switch (order.kind) {
+    case 'building':
+      return m.common.countOf(fmt(order.count), m.buildings[order.building]);
+    case 'ship':
+      return m.common.countOf(fmt(order.count), m.ships[order.shipType]);
+    case 'annex':
+      return m.queue.annexEntry(fmt(order.count));
+    case 'research':
+      return m.research[order.research].name;
+  }
+}
+
+const RESOURCES: readonly (keyof Resources)[] = ['credits', 'titanium', 'nexium'];
+
+/** Änderung je Tick und je Warteschlange, wann der nächste geplante Auftrag frühestens bezahlbar ist. */
+export function ForecastPanel({ empire }: { empire: Empire }) {
+  const i18n = useI18n();
+  const { m, fmt, fmtShort } = i18n;
+  const t = m.overview.forecast;
+  const { perTick, queues } = getQueueForecast(empire);
+  const showNexium = empire.resources.nexium > 0 || empire.buildings.refinery > 0 || perTick.nexium !== 0;
+  const shown = RESOURCES.filter((r) => r !== 'nexium' || showNexium);
+  const perTickText = (v: number) => (v < 0 ? m.common.perTickLoss : m.common.perTick)(fmtShort(Math.abs(v)));
+  return (
+    <Panel title={t.title} className="forecast-panel">
+      <table className="kv" aria-label={t.title}>
+        <tbody>
+          {shown.map((r) => (
+            <tr key={r}>
+              <th><IconText name={r}>{m.common[r]}</IconText></th>
+              <td><Num value={empire.resources[r]} /></td>
+              <td className={perTick[r] < 0 ? 'bad' : 'dim'}>{perTickText(perTick[r])}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <h3 className="kv-group">{t.next}</h3>
+      <ul className="list forecast-list">
+        {queues.map((q) => (
+          <li key={q.kind} data-queue={q.kind}>
+            <span className="dim">{m.overview.queueGroups[q.kind === 'building' ? 'buildings' : q.kind === 'ship' ? 'ships' : q.kind === 'annex' ? 'quadrants' : 'research']}:</span>{' '}
+            <strong>{orderLabel(i18n, q.order)}</strong>{' '}
+            <span className="forecast-cost">
+              {RESOURCES.filter((r) => q.cost[r] > 0).map((r) => (
+                <span key={r} className={q.missing[r] > 0 ? 'bad' : undefined}>
+                  <Amount resource={r} value={q.cost[r]} />{' '}
+                </span>
+              ))}
+            </span>
+            <span className={q.ticks === 0 ? 'good' : q.ticks === null ? 'bad' : 'dim'}>
+              {q.ticks === 0 ? t.now : q.ticks === null ? t.never : t.inTicks(fmt(q.ticks))}
+            </span>
+          </li>
+        ))}
+        {queues.length === 0 && <li className="dim">{t.noQueue}</li>}
+      </ul>
+      {queues.length > 1 && <p className="dim small">{t.hint}</p>}
+    </Panel>
+  );
+}
+
+/** Eigener Platz mit Nachbarn und Sprung zur Rangliste. */
+export function RankingPanel({ view, navigate }: { view: PlayerView; navigate: Navigate }) {
+  const { m, fmt } = useI18n();
+  const t = m.overview.rankingExcerpt;
+  const { entries, total } = getRankingExcerpt(view);
+  return (
+    <Panel title={t.title} className="ranking-panel">
+      {/* Kleine Tabelle ohne Kartenansicht: drei kurze Spalten passen auch auf schmale Bildschirme */}
+      <p className="dim small">{t.caption(fmt(total))}</p>
+      <table className="ranking-excerpt" aria-label={t.title}>
+        <thead>
+          <tr>
+            <th className="num">{t.rank}</th>
+            <th>{t.empire}</th>
+            <th className="num">{t.points}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {entries.map(({ rank, empire: e, points }) => {
+            const own = e.id === view.playerId;
+            return (
+              <tr key={e.id} className={own ? 'highlight' : undefined} aria-current={own ? 'true' : undefined}>
+                <td className="num rank">{fmt(rank)}.</td>
+                <td>
+                  <Emblem emblem={e.emblem} size={20} /> <span className={siegeNameClass(e.siege)}>{e.name}</span>
+                  {own && <span className="tag">{t.you}</span>}
+                </td>
+                <td className="num"><Num value={points} /></td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <button type="button" onClick={() => navigate('ranking')}>{t.open}</button>
+    </Panel>
+  );
+}
+
+/** Freitext, nur im Browser gespeichert. */
+export function NotesPanel() {
+  const { m, fmt } = useI18n();
+  const t = m.overview.notes;
+  const [notes, setNotes] = useOverviewNotes();
+  return (
+    <Panel title={t.title} className="notes-panel">
+      <textarea
+        className="overview-notes"
+        aria-label={t.label}
+        placeholder={t.placeholder}
+        maxLength={NOTES_MAX_LENGTH}
+        rows={6}
+        value={notes}
+        onChange={(e) => setNotes(e.target.value)}
+      />
+      <p className="dim small">{t.count(fmt(notes.length), fmt(NOTES_MAX_LENGTH))}</p>
+    </Panel>
+  );
+}

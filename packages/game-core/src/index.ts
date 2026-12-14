@@ -37,3 +37,5 @@ export * from './explain';
 export * from './intel';
 export * from './emblem';
 export * from './alliances';
+export * from './idle';
+export * from './overviewPanels';

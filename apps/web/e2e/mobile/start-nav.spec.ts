@@ -279,6 +279,18 @@ forEachWidth((width) => {
     await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-kommandozentrale-anordnen.png`);
   });
 
+  test('optionale Panels der Kommandozentrale passen auf den Bildschirm (Phase 120)', async ({ page }) => {
+    await startGame(page);
+    await page.getByRole('button', { name: 'Anordnen' }).tap();
+    for (const name of ['Leerlauf', 'Schutz & Bedrohung', 'Ressourcen-Prognose', 'Rangliste', 'Notizen']) await page.getByRole('button', { name: `${name} anzeigen` }).tap();
+    await page.getByRole('button', { name: 'Fertig' }).tap();
+    const idle = page.locator('.overview-slot[data-panel="idle"]');
+    await expect(idle.locator('li[data-warning]').first()).toBeVisible();
+    await expect(page.locator('.overview-slot[data-panel="notes"] textarea')).toBeVisible();
+    await expectMobileLayout(page, width, 'Kommandozentrale mit optionalen Panels');
+    await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-kommandozentrale-optional.png`);
+  });
+
   test('alle Ansichten passen auf den Bildschirm', async ({ page }) => {
     // Lang (jede Ansicht mit Layoutprüfung und Screenshot)
     test.slow();

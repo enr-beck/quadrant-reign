@@ -30,9 +30,9 @@ describe('Anordnung der Kommandozentrale', () => {
   it('verschiebt Panels und ändert die Breite', () => {
     let layout = defaultOverviewLayout(false);
     layout = moveOverviewPanel(layout, 'queue', -1);
-    expect(layout.map((p) => p.id).slice(0, 3)).toEqual(['empire', 'queue', 'quest']);
+    expect(layout.map((p) => p.id).slice(0, 4)).toEqual(['empire', 'quest', 'queue', 'idle']);
     expect(moveOverviewPanel(layout, 'empire', -1)).toBe(layout);
-    expect(moveOverviewPanel(layout, 'history', 1)).toBe(layout);
+    expect(moveOverviewPanel(layout, 'notes', 1)).toBe(layout);
     layout = setOverviewSpan(layout, 'fleets', 2);
     expect(layout.find((p) => p.id === 'fleets')?.span).toBe(2);
   });
@@ -59,13 +59,14 @@ describe('Anordnung der Kommandozentrale', () => {
 
   it('blendet Panels aus und ein, Platz und Breite bleiben (0.92.2)', () => {
     let layout = setOverviewSpan(defaultOverviewLayout(false), 'fleets', 2);
-    expect(layout.some((p) => p.hidden)).toBe(false);
+    const fleets = () => layout.find((p) => p.id === 'fleets');
+    expect(fleets()?.hidden).toBeUndefined();
     layout = setOverviewHidden(layout, 'fleets', true);
-    expect(layout[3]).toEqual({ id: 'fleets', span: 2, hidden: true });
+    expect(fleets()).toEqual({ id: 'fleets', span: 2, hidden: true });
     // Breite ändern lässt das Panel ausgeblendet
-    expect(setOverviewSpan(layout, 'fleets', 1)[3]).toEqual({ id: 'fleets', span: 1, hidden: true });
+    expect(setOverviewSpan(layout, 'fleets', 1).find((p) => p.id === 'fleets')).toEqual({ id: 'fleets', span: 1, hidden: true });
     layout = setOverviewHidden(layout, 'fleets', false);
-    expect(layout[3]).toEqual({ id: 'fleets', span: 2 });
+    expect(fleets()).toEqual({ id: 'fleets', span: 2 });
   });
 
   it('merkt ausgeblendete Panels; alte Anordnungen ohne Flag bleiben sichtbar (0.92.2)', () => {
@@ -73,7 +74,19 @@ describe('Anordnung der Kommandozentrale', () => {
     const layout = setOverviewHidden(setOverviewHidden(defaultOverviewLayout(false), 'history', true), 'quest', true);
     saveOverviewLayout(storage, layout);
     expect(loadOverviewLayout(storage)).toEqual(layout);
-    storage.setItem(OVERVIEW_LAYOUT_KEY, JSON.stringify([{ id: 'recent', span: 2 }, { id: 'queue', span: 1, hidden: 'ja' }]));
-    expect(loadOverviewLayout(storage)!.some((p) => p.hidden)).toBe(false);
+    storage.setItem(OVERVIEW_LAYOUT_KEY, JSON.stringify([{ id: 'recent', span: 2 }, { id: 'queue', span: 1, hidden: 'ja' }, { id: 'idle', span: 1 }]));
+    expect(loadOverviewLayout(storage)!.slice(0, 3).some((p) => p.hidden)).toBe(false);
+  });
+
+  it('optionale Panels (Phase 120) sind anfangs ausgeblendet, auch in älteren Anordnungen', () => {
+    const optional = ['idle', 'threats', 'forecast', 'ranking', 'notes'];
+    expect(defaultOverviewLayout(false).find((p) => p.id === 'idle')).toEqual({ id: 'idle', span: 1, hidden: true });
+    expect(defaultOverviewLayout(false).filter((p) => p.hidden).map((p) => p.id)).toEqual(optional);
+    expect(defaultOverviewLayout(true).filter((p) => p.hidden).map((p) => p.id).sort()).toEqual([...optional].sort());
+    const storage = memoryStorage();
+    storage.setItem(OVERVIEW_LAYOUT_KEY, JSON.stringify(['empire', 'quest', 'queue', 'fleets', 'recent', 'history'].map((id) => ({ id, span: 1 }))));
+    const layout = loadOverviewLayout(storage)!;
+    expect(layout.slice(6).every((p) => p.hidden && optional.includes(p.id))).toBe(true);
+    expect(layout.slice(6)).toHaveLength(optional.length);
   });
 });

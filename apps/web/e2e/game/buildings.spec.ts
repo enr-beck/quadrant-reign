@@ -371,7 +371,7 @@ test('Kommandozentrale anordnen: Reihenfolge und Spalten wählen, gemerkt, Stand
   await expect(slots.first()).toHaveAttribute('data-panel', 'quest');
   await expect(page.getByRole('button', { name: 'Aufträge nach oben' })).toBeDisabled();
   // Letzte Ereignisse ganz nach oben schieben und über alle drei Spalten ziehen
-  for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'Letzte Ereignisse nach oben' }).click();
+  for (let i = 0; i < 5; i++) await page.getByRole('button', { name: 'Letzte Ereignisse nach oben' }).click();
   await expect(slots.first()).toHaveAttribute('data-panel', 'recent');
   await slot('recent').getByRole('button', { name: '3 Spalte(n)' }).click();
   // Imperium nur auf zwei Spalten, Flotten daneben in der dritten
@@ -453,6 +453,51 @@ test('Kommandozentrale: Panels aus- und einblenden, gemerkt, Standard (0.92.2)',
   await page.getByRole('button', { name: 'Fertig' }).click();
   await expect(slot('empire')).toBeVisible();
   await expect(slot('fleets')).toBeVisible();
+});
+
+test('Kommandozentrale: Leerlauf-Panel einblenden, Warnungen führen in die Ansicht (Phase 120)', async ({ page }) => {
+  await startGame(page);
+  const idle = page.locator('.overview-slot[data-panel="idle"]');
+  // Optionales Panel: anfangs ausgeblendet
+  await expect(idle).toHaveCount(0);
+  await page.getByRole('button', { name: 'Anordnen' }).click();
+  await page.getByRole('button', { name: 'Leerlauf anzeigen' }).click();
+  await page.getByRole('button', { name: 'Fertig' }).click();
+  await expect(idle.getByRole('heading', { name: 'Leerlauf' })).toBeVisible();
+  // Neues Imperium: Bauschleife, Forschung und Werft liegen brach
+  await expect(idle.locator('li[data-warning]')).toHaveCount(3);
+  await expect(idle.locator('li[data-warning="buildIdle"]')).toContainText('Plätze frei');
+  await expect(idle.locator('li[data-warning="shipyardIdle"]')).toContainText('Werft untätig');
+  await page.screenshot({ path: 'e2e-screenshots/96d-kommandozentrale-leerlauf.png', fullPage: true });
+  await idle.getByRole('button', { name: 'Hingehen: Keine Forschung läuft.' }).click();
+  await expect(page).toHaveURL(/#research$/);
+  await page.goBack();
+  await idle.locator('li[data-warning="buildIdle"]').getByRole('button').click();
+  await expect(page).toHaveURL(/#quadrants$/);
+});
+
+test('Kommandozentrale: Schutz, Prognose, Rangliste und Notizen einblenden (Phase 120)', async ({ page }) => {
+  await startGame(page);
+  const slot = (id: string) => page.locator(`.overview-slot[data-panel="${id}"]`);
+  for (const id of ['threats', 'forecast', 'ranking', 'notes']) await expect(slot(id)).toHaveCount(0);
+  await page.getByRole('button', { name: 'Anordnen' }).click();
+  for (const name of ['Schutz & Bedrohung', 'Ressourcen-Prognose', 'Rangliste', 'Notizen']) await page.getByRole('button', { name: `${name} anzeigen` }).click();
+  await page.getByRole('button', { name: 'Fertig' }).click();
+  // Schutz & Bedrohung: zu Beginn läuft der Anfängerschutz, keine feindlichen Aktionen
+  await expect(slot('threats')).toContainText('Anfängerschutz: noch');
+  await expect(slot('threats')).toContainText('Keine feindlichen Aktionen.');
+  // Prognose: ohne geplante Aufträge nur die Rohstoffe
+  await expect(slot('forecast').getByRole('table', { name: 'Ressourcen-Prognose' }).getByRole('row')).toHaveCount(2);
+  await expect(slot('forecast')).toContainText('Keine geplanten Aufträge');
+  // Rangliste: eigene Zeile markiert
+  await expect(slot('ranking').locator('tr[aria-current="true"]')).toContainText('du');
+  // Notizen bleiben nach dem Neuladen
+  await slot('notes').getByRole('textbox', { name: 'Notizen' }).fill('Spione zuerst ausbauen');
+  await page.screenshot({ path: 'e2e-screenshots/96e-kommandozentrale-optionale-panels.png', fullPage: true });
+  await page.reload();
+  await expect(slot('notes').getByRole('textbox', { name: 'Notizen' })).toHaveValue('Spione zuerst ausbauen');
+  await slot('ranking').getByRole('button', { name: 'Zur Rangliste' }).click();
+  await expect(page).toHaveURL(/#ranking$/);
 });
 
 test('Gebäude-Icons in Kommandozentrale und Quadranten (0.63.4)', async ({ page }) => {

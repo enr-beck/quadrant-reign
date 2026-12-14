@@ -9,7 +9,7 @@ import { browserStorage } from './useGame';
 
 export const OVERVIEW_LAYOUT_KEY = 'quadrant-reign.overview-layout';
 
-export const OVERVIEW_PANELS = ['empire', 'quest', 'queue', 'fleets', 'recent', 'history'] as const;
+export const OVERVIEW_PANELS = ['empire', 'quest', 'idle', 'queue', 'fleets', 'recent', 'history', 'threats', 'forecast', 'ranking', 'notes'] as const;
 export type OverviewPanelId = (typeof OVERVIEW_PANELS)[number];
 
 /** Breite in Spalten des Desktop-Rasters; auf schmaleren Bildschirmen stehen breite Panels über die ganze Breite. */
@@ -19,10 +19,10 @@ export type OverviewSpan = (typeof OVERVIEW_SPANS)[number];
 export type OverviewLayoutEntry = { id: OverviewPanelId; span: OverviewSpan; hidden?: true };
 export type OverviewLayout = readonly OverviewLayoutEntry[];
 
-const DEFAULT_SPANS: Record<OverviewPanelId, OverviewSpan> = { empire: 3, quest: 3, queue: 1, fleets: 1, recent: 1, history: 3 };
+const DEFAULT_SPANS: Record<OverviewPanelId, OverviewSpan> = { empire: 3, quest: 3, idle: 1, queue: 1, fleets: 1, recent: 1, history: 3, threats: 1, forecast: 1, ranking: 1, notes: 1 };
 
-/** Optionale Panels, die erst nach dem Einblenden erscheinen (künftige Panels, Backlog); auch in älteren gespeicherten Anordnungen. */
-const DEFAULT_HIDDEN: readonly OverviewPanelId[] = [];
+/** Optionale Panels (Phase 120), die erst nach dem Einblenden erscheinen; auch in älteren gespeicherten Anordnungen. */
+const DEFAULT_HIDDEN: readonly OverviewPanelId[] = ['idle', 'threats', 'forecast', 'ranking', 'notes'];
 
 const defaultEntry = (id: OverviewPanelId): OverviewLayoutEntry => (DEFAULT_HIDDEN.includes(id) ? { id, span: DEFAULT_SPANS[id], hidden: true } : { id, span: DEFAULT_SPANS[id] });
 

@@ -37,3 +37,9 @@ export const MAX_EVENTS_PER_EMPIRE = 100;
 
 /** Toleranz beim Auf-/Abrunden von Kostenformeln (gleicht Gleitkomma-Fehler wie 1950.0000000000002 aus). */
 export const ROUNDING_EPSILON = 1e-9;
+
+/** Kommandozentrale (Phase 120): Nachbarn über und unter dem eigenen Platz im Ranglisten-Ausschnitt. */
+export const OVERVIEW_RANKING_NEIGHBOURS = 2;
+
+/** Kommandozentrale (Phase 120): letzte feindliche Aktionen im Panel „Schutz & Bedrohung“. */
+export const OVERVIEW_HOSTILE_EVENTS = 3;

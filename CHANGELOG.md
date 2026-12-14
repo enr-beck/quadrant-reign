@@ -4,6 +4,17 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.93.0] - 2026-12-14
+
+Phase 120: optional Command Center panels. All five start hidden (`DEFAULT_HIDDEN` in `overviewLayout.ts`, also appended hidden to older saved layouts) and are shown via “Arrange” → “Show”. Protocol and save format are unchanged; the analyses are pure functions in game-core.
+
+### Added
+- **Idle** panel (`idle`): `getIdleWarnings(empire)` (`game-core/src/idle.ts`) lists what lies idle, in a fixed order: ships over capacity (`overCapacity` with the excess, shown in red), no facility under construction or planned with free slots (`buildIdle`) or with all slots taken and no quadrant purchase running or planned (`noFreeSlots`), no research running or planned although one is available (`researchIdle`), no ships under construction or planned with free ship capacity (`shipyardIdle`). Each line has a “Go there” button to quadrants, shipyard or research.
+- **Protection & threats** panel (`threats`): `getThreatOverview(view)` returns the remaining newbie protection, own siege status, the quadrant corridor (open-ended when `SIZE_CORRIDOR_MAX` is infinite), the number of empires attackable now (`checkAttackRules`: protection, corridor, revenge, cooldown), the number of unprotected empires whose corridor contains the player, open revenge rights (shortest first) and the last `OVERVIEW_HOSTILE_EVENTS` (3) incoming hostile events with links to their reports. Incoming enemy fleets are not part of the player view and are not shown.
+- **Resource forecast** panel (`forecast`): `getQueueForecast(empire)` returns the change per tick and, for the first planned entry of each queue (quadrants, facilities, ships, research), its cost at start (research at the level after the running research, including nexium), the missing amounts and the earliest tick count until stock plus current production covers it (`0` = now, `null` = a missing resource does not grow). Each entry is calculated on its own.
+- **Ranking** panel (`ranking`): `getRankingExcerpt(view)` returns the own place with up to `OVERVIEW_RANKING_NEIGHBOURS` (2) neighbours on each side (more on the other side at the edges) and the total number of empires; plain three-column table that also fits narrow screens, with a link to the ranking.
+- **Notes** panel (`notes`): free text stored only in the browser (`localStorage` key `quadrant-reign.overview-notes`, at most 2,000 characters, empty notes remove the key), kept across matches like the panel layout.
+
 ## [0.92.2] - 2026-12-14
 
 ### Added
