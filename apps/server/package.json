@@ -18,10 +18,10 @@
   "dependencies": {
     "@quadrant-reign/game-core": "*",
     "tsx": "^4.23.15",
-    "ws": "^8.23.1"
+    "ws": "^8.23.2"
   },
   "devDependencies": {
-    "@types/node": "^24.19.4",
+    "@types/node": "^24.19.5",
     "@types/ws": "^8.18.2"
   }
 }
