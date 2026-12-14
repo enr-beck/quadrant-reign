@@ -27,6 +27,8 @@
  *   npm run simulate -- --alliances 1 --ai-alliance-share 30
  *                                           Höchstanteil verbündeter KI in Prozent (GameState.rules.aiAllianceMaxShare,
  *                                           0–100; ohne Angabe die Vorgabe AI_ALLIANCE_MAX_SHARE_PERCENT)
+ *   npm run simulate -- --detail 1          Verlauf Punkte & Vorräte (Phase 130, immer an) im Text zusätzlich je KI-Rasse
+ *                                           und für die Top 10 je Zeitabschnitt (sonst nur am Ende); das JSON enthält immer alles
  */
 import { availableParallelism } from 'node:os';
 import { pathToFileURL } from 'node:url';
@@ -51,7 +53,9 @@ import {
   countShips,
   createInitialState,
   getCreditsPerTick,
+  getEmpireScoreParts,
   getExposedResources,
+  getResourceDeltaPerTick,
   getBunkerProtection,
   getSpyShipType,
   getTheftAmount,
@@ -65,6 +69,8 @@ import {
   AI_ALLIANCE_MAX_SHARE_PERCENT_MAX,
   type Empire,
   type EmpireId,
+  type EmpireScoreParts,
+  type Resources,
   type GameState,
   type HostileAction,
 } from '@quadrant-reign/game-core';
@@ -95,9 +101,25 @@ export interface SimulationOptions {
   aiAllianceSize: number;
   /** Höchstanteil verbündeter KI in Prozent (`--ai-alliance-share`): -1 = Vorgabe aus constants (0 ist ein gültiger Wert) */
   aiAllianceShare: number;
+  /** Verlauf Punkte & Vorräte im Text auch je KI-Rasse und Top 10 je Zeitabschnitt (Phase 130); ändert nur den Text */
+  detail: number;
 }
 
-export const DEFAULT_SIMULATION: SimulationOptions = { ticks: 600, seeds: 5, ai: 20, players: 2, bucket: 100, theft: 0, diagnose: 0, jobs: 0, special: 0, alliances: 0, aiAllianceSize: 0, aiAllianceShare: -1 };
+export const DEFAULT_SIMULATION: SimulationOptions = {
+  ticks: 600,
+  seeds: 5,
+  ai: 20,
+  players: 2,
+  bucket: 100,
+  theft: 0,
+  diagnose: 0,
+  jobs: 0,
+  special: 0,
+  alliances: 0,
+  aiAllianceSize: 0,
+  aiAllianceShare: -1,
+  detail: 0,
+};
 
 export type Group = 'KI' | 'passiv' | 'aktiv';
 
@@ -123,6 +145,20 @@ export interface DiagnoseSamples {
   ratioReal: Record<string, number[]>;
 }
 
+/** Stand eines Imperiums am Ende eines Zeitabschnitts (Phase 130). */
+export interface EmpireSample {
+  score: EmpireScoreParts;
+  stock: Resources;
+  /** Änderung des Vorrats je Tick durch Produktion, Bohrschiffe und Raffinerien (ohne Aufträge, Handel, Kämpfe) */
+  income: Resources;
+}
+
+/** Momentaufnahme aller Imperien am Ende des Zeitabschnitts, der bei Tick `from` beginnt. */
+export interface ProgressSample {
+  from: number;
+  empires: Record<EmpireId, EmpireSample>;
+}
+
 export interface RunResult {
   diagnose: DiagnoseSamples;
   actions: HostileAction[];
@@ -138,6 +174,8 @@ export interface RunResult {
   special?: SpecialStats;
   /** KI-Allianzen (Phase 127), nur mit --alliances */
   alliances?: AllianceStats;
+  /** je Zeitabschnitt (--bucket) der Stand am Ende des Abschnitts (Phase 130) */
+  samples: ProgressSample[];
 }
 
 /**
@@ -212,6 +250,7 @@ function simulate(seed: number, options: SimulationOptions, diplomacy: boolean):
   };
   const theft: TheftSamples = { stock: { KI: [], passiv: [], aktiv: [] }, gain: { KI: [], passiv: [], aktiv: [] }, bunkered: { KI: [], passiv: [], aktiv: [] } };
   const diagnose: DiagnoseSamples = { defensePerQuadrant: {}, pairs: {}, withIntel: {}, ratioEstimated: {}, ratioReal: {} };
+  const samples: ProgressSample[] = [];
   for (let t = 0; t < options.ticks; t++) {
     if (options.diagnose > 0 && t > 0 && t % options.diagnose === 0) sampleDiagnose(s, ids, groupOf, diagnose);
     if (options.theft > 0 && t > 0 && t % options.theft === 0) sampleTheft(s, ids, groupOf, theft);
@@ -221,16 +260,28 @@ function simulate(seed: number, options: SimulationOptions, diplomacy: boolean):
     if (special) collectSpecialTick(special, s, isAi);
     s = advanceTick(s);
     collect();
+    // Ende eines Zeitabschnitts (oder des Laufs): Stand aller Imperien
+    if ((t + 1) % options.bucket === 0 || t + 1 === options.ticks) samples.push({ from: t - (t % options.bucket), empires: sampleEmpires(s, ids) });
   }
   if (special) collectSpecialFinal(special, s, isAi);
   const alliances = options.alliances > 0 ? { ...collectAllianceStats(s, groupOf, actions), ...allianceChanges } : undefined;
-  return { actions, theft, diagnose, groupOf, raceOf, final: s, decay, rebuild, ...(special ? { special } : {}), ...(alliances ? { alliances } : {}) };
+  return { actions, theft, diagnose, groupOf, raceOf, final: s, decay, rebuild, samples, ...(special ? { special } : {}), ...(alliances ? { alliances } : {}) };
 }
 
 /** Wert von Credits, Titanium und Nexium in Credits zum aktuellen Durchschnittspreis der Märkte. */
 const valueOf = (state: GameState, r: { credits: number; titanium: number; nexium?: number }) =>
   r.credits + r.titanium * state.markets.titanium.referencePrice + (r.nexium ?? 0) * state.markets.nexium.referencePrice;
 const incomeOf = (state: GameState, e: Empire) => Math.max(1, valueOf(state, { credits: getCreditsPerTick(e), titanium: getTitaniumPerTick(e) }));
+
+/** Punkte-Teile, Vorrat und Einkommen je Imperium (Phase 130). */
+function sampleEmpires(state: GameState, ids: readonly EmpireId[]): Record<EmpireId, EmpireSample> {
+  const out: Record<EmpireId, EmpireSample> = {};
+  for (const id of ids) {
+    const e = state.empires[id]!;
+    out[id] = { score: getEmpireScoreParts(e), stock: { ...e.resources }, income: getResourceDeltaPerTick(e) };
+  }
+  return out;
+}
 
 /** Eine Stichprobe der Raub-Auswertung: Vorrat jedes Ziels und Beute jedes KI-Diebs bei jedem Ziel. */
 function sampleTheft(state: GameState, ids: readonly EmpireId[], groupOf: Record<EmpireId, Group>, out: TheftSamples): void {
@@ -269,7 +320,7 @@ function sampleDiagnose(state: GameState, ids: readonly EmpireId[], groupOf: Rec
 }
 
 const USAGE =
-  'Aufruf: npm run simulate [-- --ticks N --seeds N --ai N --players N --bucket N --theft N --diagnose N --jobs N --special 1 --alliances 1 --ai-alliance-size N --ai-alliance-share N --save] | npm run simulate:reference';
+  'Aufruf: npm run simulate [-- --ticks N --seeds N --ai N --players N --bucket N --theft N --diagnose N --jobs N --special 1 --alliances 1 --ai-alliance-size N --ai-alliance-share N --detail 1 --save] | npm run simulate:reference';
 
 /** Schalter ohne Wert (Phase 129): --save speichert im Archiv, --reference rechnet den Referenzlauf und speichert ihn. */
 export function splitFlags(args: readonly string[]): { args: string[]; save: boolean } {

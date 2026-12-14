@@ -55,6 +55,8 @@ describe('Archiv der Simulationsläufe (Phase 129)', () => {
     expect(parameterPart(all, DEFAULT_SIMULATION)).toBe('t600-s5-ai20-p2-b50-theft40-diag100-special-alliances-asize4-ashare0');
     // --jobs ändert das Ergebnis nicht und steht nicht im Namen
     expect(parameterPart({ ...DEFAULT_SIMULATION, jobs: 4 }, DEFAULT_SIMULATION)).toBe('t600-s5-ai20-p2');
+    // --detail ändert nur den Text (Phase 130)
+    expect(parameterPart({ ...DEFAULT_SIMULATION, detail: 1 }, DEFAULT_SIMULATION)).toBe('t600-s5-ai20-p2');
     expect(archiveName(DEFAULT_SIMULATION, DEFAULT_SIMULATION, NOW, 'abc1234')).toBe('2026-12-14_abc1234_t600-s5-ai20-p2');
     expect(referenceParameterPart()).toBe('t1500-s3-ai20-p2-special');
   });
@@ -95,12 +97,13 @@ describe('Archiv der Simulationsläufe (Phase 129)', () => {
       commit: 'abc1234',
       dirty: false,
       date: NOW.toISOString(),
-      options: { ...DEFAULT_SIMULATION, ticks: 120, seeds: 1, ai: 3, players: 1, jobs: undefined },
+      options: { ...DEFAULT_SIMULATION, ticks: 120, seeds: 1, ai: 3, players: 1, jobs: undefined, detail: undefined },
       seeds: [1],
       runtimeMs: 1234,
       node: 'v24.0.0',
     });
     expect(archived.meta.options).not.toHaveProperty('jobs');
+    expect(archived.meta.options).not.toHaveProperty('detail');
     expect(archived.summary).toEqual(input.summary);
     expect(readFileSync(file.replace(/\.json$/, '.txt'), 'utf8')).toBe(`${input.lines.join('\n')}\n`);
 
@@ -133,6 +136,21 @@ describe('Archiv der Simulationsläufe (Phase 129)', () => {
     const other = compareRuns(a, { ...b, meta: { ...b.meta, options: { ...meta.options, ticks: 200 } } }, ['a', 'b'], { min: 5, all: false });
     expect(other.find((l) => l.includes('WARNUNG'))).toContain('ticks 120 → 200');
     expect(compareRuns(a, a, ['a', 'a'], { min: 5, all: false }).at(-1)).toBe('Keine Abweichung ab 5 %.');
+  });
+
+  it('fasst Werte, die nur ein Lauf hat, je Abschnitt zusammen (alte Archivläufe ohne progress, Phase 130)', () => {
+    const { input } = miniRun();
+    const meta = { version: '0.97.1', describe: 'v0.97.1', commit: 'a', dirty: false, date: NOW.toISOString(), options: { ...input.options }, seeds: [1], runtimeMs: 1000, node: 'v24' };
+    const { progress: _progress, ...old } = input.summary;
+    const before: ArchivedSimulation = { meta, summary: old };
+    const after: ArchivedSimulation = { meta, summary: input.summary };
+    expect(flattenSummary(input.summary).has('progress.100.groups.KI.score.ships')).toBe(true);
+    const lines = compareRuns(before, after, ['alt', 'neu'], { min: 5, all: false });
+    expect(lines.some((l) => l.startsWith('progress.'))).toBe(false);
+    expect(lines.find((l) => l.startsWith('progress (nur in b)'))).toMatch(/: \d+ Werte, im anderen Lauf nicht vorhanden/);
+    expect(lines.at(-1)).toMatch(/nicht vorhanden|Keine Abweichung/);
+    // mit --all einzeln, mit „–“ für den alten Lauf
+    expect(compareRuns(before, after, ['alt', 'neu'], { min: 5, all: true }).some((l) => /^progress\.100\.groups\.KI\.score\.ships +– /.test(l))).toBe(true);
   });
 
   it('findet Läufe per Datei, Versionsordner (Referenzlauf), latest und wip', () => {

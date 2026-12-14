@@ -14,11 +14,15 @@ import {
   type HostileKind,
 } from '@quadrant-reign/game-core';
 import { formatAllianceSummary, summarizeAlliances, type AllianceSummary } from './simulateAlliances';
-import type { Group, RunResult, SimulationOptions, TheftSamples } from './simulateCli';
+import type { EmpireSample, Group, RunResult, SimulationOptions, TheftSamples } from './simulateCli';
 import { formatSpecialMerged, mergeSpecial, type SpecialStats } from './simulateSpecial';
 
 const GROUPS: readonly Group[] = ['KI', 'passiv', 'aktiv'];
 const KINDS: readonly HostileKind[] = ['attack', 'recon', 'theft', 'sabotage'];
+const RESOURCES = ['credits', 'titanium', 'nexium'] as const;
+type ResourceKey = (typeof RESOURCES)[number];
+/** Ranglistenplätze je Seed für den Eintrag `top10` im Verlauf (Phase 130) */
+const TOP_RANKS = 10;
 
 /** Anzahl und Erfolgsquote (0–1, null ohne Fälle). */
 export interface Rate {
@@ -35,8 +39,35 @@ export interface RaceEconomy {
   research: Record<string, number>;
 }
 
+/** Median und 90. Perzentil (null ohne Werte). */
+export interface Spread {
+  median: number | null;
+  p90: number | null;
+}
+
+/** Punkte und Vorräte einer Menge von Imperien zu einem Zeitpunkt (Phase 130). */
+export interface ProgressStats {
+  /** Anzahl Imperien über alle Seeds */
+  empires: number;
+  /** Punkte je Teil und Summe, Durchschnitt je Imperium */
+  score: { quadrants: number; buildings: number; ships: number; research: number; total: number };
+  /** Vorrat absolut */
+  stock: Record<ResourceKey, Spread>;
+  /** Vorrat in Ticks Einkommen; nur Imperien mit positivem Einkommen dieses Rohstoffs */
+  stockTicks: Record<ResourceKey, Spread>;
+}
+
+/** Stand am Ende des Zeitabschnitts ab Tick `from`: je Gruppe, je KI-Rasse und Top 10 der Rangliste je Seed. */
+export interface ProgressEntry {
+  from: number;
+  groups: Partial<Record<Group, ProgressStats>>;
+  races: Record<string, ProgressStats>;
+  top10: ProgressStats;
+}
+
 export interface SimulationSummary {
-  setup: { seeds: number; ticks: number; ai: number; players: number; bucket: number; theft: number; diagnose: number };
+  /** detail ändert nur den Text (Phase 130) */
+  setup: { seeds: number; ticks: number; ai: number; players: number; bucket: number; theft: number; diagnose: number; detail?: number };
   /** Täter → Zielgruppe je Art, Summe über alle Seeds */
   actions: Record<string, Record<Group, Rate>>;
   /** je Ziel-Imperium und 100 Ticks; erster Treffer über alle Seeds (null = nie) */
@@ -66,6 +97,8 @@ export interface SimulationSummary {
   /** Summen der Spezialschiff-Auswertung je Rasse, wirksam und neutral */
   special?: { seeds: number; real: SpecialStats; neutral: SpecialStats };
   alliances?: { on: AllianceSummary; off: AllianceSummary };
+  /** Punkte aufgeschlüsselt und Vorräte je Zeitabschnitt (Phase 130; fehlt in Läufen vor 0.98.0) */
+  progress?: ProgressEntry[];
 }
 
 /** Perzentil (0–1) einer Liste, ohne sie zu verändern; null ohne Werte. */
@@ -73,6 +106,52 @@ function percentile(values: readonly number[], p: number): number | null {
   if (values.length === 0) return null;
   const sorted = [...values].sort((a, b) => a - b);
   return sorted[Math.min(sorted.length - 1, Math.floor(p * sorted.length))]!;
+}
+
+const spread = (values: readonly number[]): Spread => ({ median: percentile(values, 0.5), p90: percentile(values, 0.9) });
+const fromResources = <T>(f: (r: ResourceKey) => T) => Object.fromEntries(RESOURCES.map((r) => [r, f(r)])) as Record<ResourceKey, T>;
+
+/** Kennzahlen einer nicht leeren Menge von Imperien (Phase 130). */
+function progressStats(samples: readonly EmpireSample[]): ProgressStats {
+  const avg = (f: (x: EmpireSample) => number) => samples.reduce((sum, x) => sum + f(x), 0) / samples.length;
+  const parts = { quadrants: avg((x) => x.score.quadrants), buildings: avg((x) => x.score.buildings), ships: avg((x) => x.score.ships), research: avg((x) => x.score.research) };
+  return {
+    empires: samples.length,
+    score: { ...parts, total: parts.quadrants + parts.buildings + parts.ships + parts.research },
+    stock: fromResources((r) => spread(samples.map((x) => x.stock[r]))),
+    stockTicks: fromResources((r) => spread(samples.filter((x) => x.income[r] > 0).map((x) => x.stock[r] / x.income[r]))),
+  };
+}
+
+const totalScore = (x: EmpireSample) => x.score.quadrants + x.score.buildings + x.score.ships + x.score.research;
+
+/** Verlauf Punkte & Vorräte (Phase 130): je Zeitabschnitt über alle Seeds gepoolt. */
+function summarizeProgress(runs: readonly RunResult[]): ProgressEntry[] {
+  const entries: ProgressEntry[] = [];
+  const buckets = Math.min(...runs.map((r) => r.samples.length));
+  for (let i = 0; i < buckets; i++) {
+    const pick = (keep: (r: RunResult, id: EmpireId) => boolean) =>
+      runs.flatMap((r) => Object.entries(r.samples[i]!.empires).filter(([id]) => keep(r, id)).map(([, x]) => x));
+    const groups: ProgressEntry['groups'] = {};
+    for (const g of GROUPS) {
+      const list = pick((r, id) => r.groupOf[id] === g);
+      if (list.length > 0) groups[g] = progressStats(list);
+    }
+    const races: ProgressEntry['races'] = {};
+    for (const race of RACE_IDS) {
+      const list = pick((r, id) => r.groupOf[id] === 'KI' && r.raceOf[id] === race);
+      if (list.length > 0) races[race] = progressStats(list);
+    }
+    // je Seed die besten Plätze nach Punkten (bei Gleichstand nach ID wie die Rangliste)
+    const top = runs.flatMap((r) =>
+      Object.entries(r.samples[i]!.empires)
+        .sort(([ia, a], [ib, b]) => totalScore(b) - totalScore(a) || (ia < ib ? -1 : ia > ib ? 1 : 0))
+        .slice(0, TOP_RANKS)
+        .map(([, x]) => x),
+    );
+    entries.push({ from: runs[0]!.samples[i]!.from, groups, races, top10: progressStats(top) });
+  }
+  return entries;
 }
 
 const rate = (part: number, whole: number): number | null => (whole > 0 ? part / whole : null);
@@ -161,7 +240,7 @@ export function summarizeSimulation(
   };
 
   const summary: SimulationSummary = {
-    setup: { seeds, ticks: options.ticks, ai: options.ai, players: options.players, bucket: options.bucket, theft: options.theft, diagnose: options.diagnose },
+    setup: { seeds, ticks: options.ticks, ai: options.ai, players: options.players, bucket: options.bucket, theft: options.theft, diagnose: options.diagnose, detail: options.detail },
     actions,
     perTarget,
     timeline,
@@ -173,6 +252,7 @@ export function summarizeSimulation(
       dismissed: runs.reduce((sum, r) => sum + r.rebuild[g].dismissed, 0),
     })),
     races: { KI: raceEconomy('KI'), ...(options.players > 0 ? { aktiv: raceEconomy('aktiv') } : {}) },
+    progress: summarizeProgress(runs),
   };
 
   if (options.diagnose > 0) {
@@ -223,6 +303,7 @@ export function summarizeSimulation(
 const researchShort = (id: string) => id.replace(/^(.)[a-z]*/, '$1').replace(/([A-Z])[a-z]*/g, '$1').padStart(3);
 const pct = (r: number | null) => (r === null ? '–' : `${Math.round(r * 100)} %`);
 const num = (n: number | null, digits = 1) => (n ?? NaN).toFixed(digits).replace(/\.0+$/, '');
+const numOrDash = (n: number | null, digits = 1) => (n === null ? '–' : num(n, digits));
 
 /** Textausgabe der Auswertung. */
 export function formatSummary(s: SimulationSummary): string[] {
@@ -276,6 +357,9 @@ export function formatSummary(s: SimulationSummary): string[] {
     out.push(`  ${group.padEnd(7)} Quadranten ${num(s.final[group].quadrants).padStart(7)}   Punkte ${num(s.final[group].score, 0).padStart(8)}`);
   }
   out.push('');
+
+  // 5a. Verlauf Punkte & Vorräte (Phase 130)
+  if (s.progress && s.progress.length > 0) out.push(...formatProgress(s.progress, setup), '');
 
   // 5b. Verfall über der Kapazität (Phase 77)
   out.push('Verfall über der Kapazität (Summe über alle Seeds): Ticks mit Verfall, verlorene Schiffe');
@@ -337,5 +421,45 @@ export function formatSummary(s: SimulationSummary): string[] {
 
   if (s.special) out.push(...formatSpecialMerged(s.special.real, s.special.neutral, s.special.seeds));
   if (s.alliances) out.push('', ...formatAllianceSummary(s.alliances.on, s.alliances.off));
+  return out;
+}
+
+const SCORE_PARTS = [
+  ['quadrants', 'Q'],
+  ['buildings', 'E'],
+  ['ships', 'S'],
+  ['research', 'F'],
+] as const;
+const RESOURCE_SHORT: Record<ResourceKey, string> = { credits: 'Cr', titanium: 'Ti', nexium: 'Nx' };
+
+/** Eine Zeile: Punkte Ø mit Anteilen der Teile, Vorrat in Ticks Einkommen (Median / P90). */
+function progressRow(label: string, p: ProgressStats): string {
+  const share = (part: number) => (p.score.total > 0 ? `${Math.round((part / p.score.total) * 100)} %` : '–').padStart(5);
+  const parts = SCORE_PARTS.map(([key, short]) => `${short} ${share(p.score[key])}`).join(' ');
+  const stock = RESOURCES.map((r) => `${RESOURCE_SHORT[r]} ${numOrDash(p.stockTicks[r].median, 0).padStart(5)} / ${numOrDash(p.stockTicks[r].p90, 0).padEnd(5)}`).join('  ');
+  return `    ${label.padEnd(11)} ${num(p.score.total, 0).padStart(9)}  ${parts}   ${stock}`.trimEnd();
+}
+
+/** Textabschnitt „Verlauf Punkte & Vorräte“; Rassen und Top 10 je Abschnitt nur mit --detail, sonst am Ende. */
+function formatProgress(progress: readonly ProgressEntry[], setup: SimulationSummary['setup']): string[] {
+  const out: string[] = [];
+  const end = (from: number) => Math.min(from + setup.bucket, setup.ticks);
+  const extra = (e: ProgressEntry) => [...Object.entries(e.races).map(([race, p]) => progressRow(race, p)), progressRow(`Top ${TOP_RANKS}`, e.top10)];
+  out.push(`Verlauf Punkte & Vorräte (Stand nach jedem Abschnitt von ${setup.bucket} Ticks, über alle Seeds):`);
+  out.push('  Punkte Ø je Imperium mit Anteilen Q Quadranten, E Einrichtungen, S Schiffe, F Forschung;');
+  out.push(`  Vorrat in Ticks Einkommen, Median / 90. Perzentil (– ohne Einkommen); Top ${TOP_RANKS} = beste Plätze je Seed`);
+  for (const e of progress) {
+    out.push(`  nach Tick ${end(e.from)}`);
+    for (const g of GROUPS) {
+      const p = e.groups[g];
+      if (p) out.push(progressRow(g, p));
+    }
+    if (setup.detail) out.push(...extra(e));
+  }
+  if (!setup.detail) {
+    const last = progress.at(-1)!;
+    out.push(`  am Ende je KI-Rasse und Top ${TOP_RANKS} (je Abschnitt mit --detail 1)`);
+    out.push(...extra(last));
+  }
   return out;
 }

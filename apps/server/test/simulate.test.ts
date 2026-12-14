@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { AI_PROFILES, NEWBIE_PROTECTION_TICKS, RACE_IDS, SHIPS } from '@quadrant-reign/game-core';
+import { AI_PROFILES, getEmpireScore, NEWBIE_PROTECTION_TICKS, RACE_IDS, SHIPS } from '@quadrant-reign/game-core';
 import { DEFAULT_SIMULATION, parseSimulationArgs, runSimulateCommand, runSimulation, simulationJobs } from '../src/simulateCli';
+import { formatSummary, summarizeSimulation } from '../src/simulateReport';
 
 describe('Simulation der KI-Aggressivität', () => {
   it('liest die Optionen und lehnt Unsinn ab', () => {
@@ -118,4 +119,44 @@ describe('Simulation der KI-Aggressivität', () => {
     expect(out.join('\n')).toMatch(/KI-Allianzen \(Phase 127\)[\s\S]*Punkte KI gesamt +mit +[\d.]+ +ohne +[\d.]+/);
     expect(runSimulation(1, { ...options, alliances: 0 }).alliances).toBeUndefined();
   }, 60_000);
+
+  it('schlüsselt die Punkte auf und verfolgt die Vorräte je Zeitabschnitt (Phase 130)', () => {
+    const options = { ...DEFAULT_SIMULATION, ticks: 250, ai: 3, players: 1, bucket: 100 };
+    const run = runSimulation(1, options);
+    // Stand nach Tick 100, 200 und am Ende (250); je Imperium ein Eintrag
+    expect(run.samples.map((x) => x.from)).toEqual([0, 100, 200]);
+    const last = run.samples.at(-1)!;
+    for (const e of Object.values(run.final.empires)) {
+      const x = last.empires[e.id]!;
+      expect(x.score.quadrants + x.score.buildings + x.score.ships + x.score.research).toBeCloseTo(getEmpireScore(e));
+      expect(x.stock).toEqual(e.resources);
+    }
+    const summary = summarizeSimulation([run], options);
+    const progress = summary.progress!;
+    expect(progress.map((p) => p.from)).toEqual([0, 100, 200]);
+    const end = progress.at(-1)!;
+    expect(Object.keys(end.groups)).toEqual(['KI', 'passiv', 'aktiv']);
+    expect(end.groups.KI!.score.total).toBeCloseTo(summary.final.KI.score);
+    expect(Object.keys(end.races)).toEqual(RACE_IDS.slice(0, 3));
+    // 5 Imperien, also alle in den Top 10; Vorrat absolut und in Ticks Einkommen
+    expect(end.top10.empires).toBe(5);
+    expect(end.groups.passiv!.stock.credits.median).toBeGreaterThan(0);
+    expect(end.groups.passiv!.stockTicks.credits.median).toBeGreaterThan(0);
+
+    // Text: Gruppen je Abschnitt, Rassen und Top 10 nur am Ende; mit --detail je Abschnitt
+    const text = formatSummary(summary);
+    const start = text.findIndex((l) => l.startsWith('Verlauf Punkte & Vorräte'));
+    expect(start).toBeGreaterThan(0);
+    const section = text.slice(start, text.indexOf('', start));
+    expect(section.filter((l) => /^ {4}KI +\d+ +Q +\d+ %/.test(l))).toHaveLength(3);
+    expect(section.filter((l) => l.startsWith(`    ${RACE_IDS[0]} `))).toHaveLength(1);
+    const detailed = formatSummary(summarizeSimulation([run], { ...options, detail: 1 }));
+    expect(detailed.filter((l) => l.startsWith(`    ${RACE_IDS[0]} `))).toHaveLength(3);
+    expect(detailed.filter((l) => l.startsWith('    Top 10 '))).toHaveLength(3);
+    expect(parseSimulationArgs(['--detail', '1'])).toMatchObject({ detail: 1 });
+
+    // ohne Spieler nur die Gruppe KI
+    const aiOnly = { ...options, ticks: 20, players: 0 };
+    expect(Object.keys(summarizeSimulation([runSimulation(1, aiOnly)], aiOnly).progress![0]!.groups)).toEqual(['KI']);
+  });
 });

@@ -34,8 +34,8 @@ export interface SimulationMeta {
   commit: string;
   dirty: boolean;
   date: string;
-  /** Optionen ohne `jobs` (ändert das Ergebnis nicht) */
-  options: Omit<SimulationOptions, 'jobs'>;
+  /** Optionen ohne `jobs` und `detail` (ändern die Zahlen nicht) */
+  options: Omit<SimulationOptions, 'jobs' | 'detail'>;
   seeds: number[];
   runtimeMs: number;
   node: string;
@@ -102,7 +102,7 @@ export interface SaveDeps {
 
 /** Schreibt JSON und TXT; Läufe mit uncommitteten Änderungen nach simulations/wip/. Gibt den JSON-Pfad zurück. */
 export function saveSimulation(input: SaveInput, deps: SaveDeps): string {
-  const { jobs: _jobs, ...options } = input.options;
+  const { jobs: _jobs, detail: _detail, ...options } = input.options;
   const meta: SimulationMeta = {
     version: deps.version,
     describe: deps.git.describe,
@@ -204,9 +204,17 @@ export function compareRuns(a: ArchivedSimulation, b: ArchivedSimulation, names:
   const fb = flattenSummary(b.summary);
   const keys = [...new Set([...fa.keys(), ...fb.keys()])];
   const rows: string[][] = [];
+  // Werte nur in einem Lauf (z. B. neue Abschnitte gegenüber alten Archivläufen) ohne --all je Abschnitt zusammengefasst
+  const oneSided = new Map<string, { only: 'a' | 'b'; count: number }>();
   for (const key of keys) {
     const va = fa.get(key);
     const vb = fb.get(key);
+    if (!opts.all && (va === undefined) !== (vb === undefined)) {
+      const only = va === undefined ? 'b' : 'a';
+      const section = `${key.split('.')[0]!} (nur in ${only})`;
+      oneSided.set(section, { only, count: (oneSided.get(section)?.count ?? 0) + 1 });
+      continue;
+    }
     const delta = va !== undefined && vb !== undefined ? vb - va : undefined;
     const rel = delta !== undefined && va !== 0 ? (delta / Math.abs(va!)) * 100 : undefined;
     const show = opts.all || va === undefined || vb === undefined || (rel === undefined ? delta !== 0 : Math.abs(rel) >= opts.min);
@@ -215,8 +223,9 @@ export function compareRuns(a: ArchivedSimulation, b: ArchivedSimulation, names:
     rows.push([key, fmt(va), fmt(vb), delta === undefined ? '–' : `${delta >= 0 ? '+' : ''}${fmt(delta)}`, relText]);
   }
   out.push('');
+  const oneSidedLines = [...oneSided].map(([section, { count }]) => `${section}: ${count} Werte, im anderen Lauf nicht vorhanden (einzeln mit --all)`);
   if (rows.length === 0) {
-    out.push(opts.all ? 'Keine Werte.' : `Keine Abweichung ab ${opts.min} %.`);
+    out.push(...oneSidedLines, opts.all ? 'Keine Werte.' : `Keine Abweichung ab ${opts.min} %.`);
     return out;
   }
   const header = ['Wert', 'a', 'b', 'Δ', 'Δ %'];
@@ -224,6 +233,7 @@ export function compareRuns(a: ArchivedSimulation, b: ArchivedSimulation, names:
   const line = (r: readonly string[]) => r.map((c, i) => (i === 0 ? c.padEnd(widths[i]!) : c.padStart(widths[i]!))).join('  ');
   out.push(line(header));
   for (const r of rows) out.push(line(r));
+  if (oneSidedLines.length > 0) out.push('', ...oneSidedLines);
   out.push('', `${rows.length} von ${keys.length} Werten${opts.all ? '' : ` (Abweichung ab ${opts.min} %; alle mit --all)`}`);
   return out;
 }

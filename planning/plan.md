@@ -205,6 +205,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 | 127 | KI-Allianzen (Variante A: nur KI unter sich): Diplomatie-Schritt, Zerfall, Balancing-Schutz, geteilte Aufklärung, Messung mit `simulate --alliances` ✅ (umgesetzt 2026-12-14, Version 0.96.0) | [phase-127-ai-alliances.md](phase-127-ai-alliances.md) |
 | 128 | Flotten im vollständigen Aufklärungsbericht, auffälliger Hinweis „Feindliche Flotte im Anflug“ und Systemnachricht im Allianz-Kanal ✅ (umgesetzt 2026-12-14, Version 0.97.0) | [phase-128-recon-fleets-threat-warning.md](phase-128-recon-fleets-threat-warning.md) |
 | 129 | Startdatum der Season korrigieren, Archiv der Simulationsläufe (`simulate --save`, `simulate:compare`) 🚧 | [phase-129-season-start-sim-archive.md](phase-129-season-start-sim-archive.md) |
+| 130 | `simulate`: Punkte aufgeschlüsselt (Schiffe/Einrichtungen/Forschung/Quadranten) und Vorräte im Zeitverlauf, je Gruppe, KI-Rasse und Top 10 🚧 | [phase-130-sim-score-stock-progress.md](phase-130-sim-score-stock-progress.md) |
 
 Laufende bzw. neue Phasen: Zeile in dieser Tabelle ergänzen (Status in der Phasen-Datei pflegen).
 
