@@ -6,7 +6,7 @@ import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
   '0.97.1': {
-    title: 'Flotten im Anflug auch in „Schutz & Bedrohung“',
+    title: 'Allianz-Infos, Icons und mehr Überblick',
     items: [
       added('Das Panel „Schutz & Bedrohung“ in der Kommandozentrale zeigt entdeckte feindliche Flotten im Anflug mit Angreifer und Ankunft, bis sie ankommen, auch wenn du den Hinweis oben ausgeblendet hast.'),
       added('Die Warteschlangen für Einrichtungen, Schiffe und Quadranten zeigen wie die Forschung je Eintrag die Dauer und das früheste Ende.'),

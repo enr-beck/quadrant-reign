@@ -4,7 +4,7 @@ import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
   '0.97.1': {
-    title: 'Incoming fleets in “Protection & threats”',
+    title: 'Alliance info, icons and a better overview',
     items: [
       added('The “Protection & threats” panel in the command center lists spotted enemy fleets heading for you with attacker and arrival until they arrive, even if you hid the warning at the top.'),
       added('The facility, ship and quadrant queues now show each entry\'s duration and earliest completion, like the research queue.'),
