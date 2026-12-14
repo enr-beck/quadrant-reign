@@ -3,6 +3,12 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.97.1': {
+    title: 'Incoming fleets in “Protection & threats”',
+    items: [
+      added('The “Protection & threats” panel in the command center lists spotted enemy fleets heading for you with attacker and arrival until they arrive, even if you hid the warning at the top.'),
+    ],
+  },
   '0.97.0': {
     title: 'Spot incoming enemy fleets',
     items: [

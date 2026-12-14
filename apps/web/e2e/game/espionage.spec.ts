@@ -250,4 +250,12 @@ test('Vollständige Aufklärung zeigt Flotten und warnt auffällig vor einer Flo
   await page.reload();
   await expect(page.locator('.view')).toBeVisible();
   await expect(page.getByTestId('threat-notice')).toBeHidden();
+  // Im Panel „Schutz & Bedrohung“ bleibt die Flotte bis zur Ankunft sichtbar (Phase 128, 0.97.1)
+  await openTab(page, 'Kommandozentrale');
+  await page.getByRole('button', { name: 'Anordnen' }).click();
+  await page.getByRole('button', { name: 'Schutz & Bedrohung anzeigen' }).click();
+  await page.getByRole('button', { name: 'Fertig' }).click();
+  await expect(page.getByTestId('threats-incoming')).toContainText(`${enemyName} greift dich an`);
+  await expect(page.getByTestId('threats-incoming')).toContainText(`Ankunft in Tick ${arrivalTick}`);
+  await page.screenshot({ path: 'e2e-screenshots/128c-panel-bedrohung.png', fullPage: true });
 });

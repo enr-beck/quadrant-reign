@@ -5,6 +5,12 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.97.1': {
+    title: 'Flotten im Anflug auch in „Schutz & Bedrohung“',
+    items: [
+      added('Das Panel „Schutz & Bedrohung“ in der Kommandozentrale zeigt entdeckte feindliche Flotten im Anflug mit Angreifer und Ankunft, bis sie ankommen, auch wenn du den Hinweis oben ausgeblendet hast.'),
+    ],
+  },
   '0.97.0': {
     title: 'Feindliche Flotten im Anflug erkennen',
     items: [

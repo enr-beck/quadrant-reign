@@ -3,20 +3,18 @@
  * bevorsteht. Welche der Spieler ausgeblendet hat, steht je Partie im localStorage (Ereignis-IDs).
  */
 import { useCallback, useMemo, useState } from 'react';
-import type { GameEvent, PlayerView } from '@quadrant-reign/game-core';
+import { getIncomingThreats, type ThreatSpottedEvent, type PlayerView } from '@quadrant-reign/game-core';
 import { awayGameKey } from './away';
 import { loadDismissedMarks, saveDismissedMarks } from './dismissedMarks';
 import { browserStorage, type GameApi } from './useGame';
 
 export const THREAT_DISMISSED_KEY = 'quadrant-reign.threat-dismissed';
 
-export type ThreatEvent = Extract<GameEvent, { type: 'THREAT_SPOTTED' }>;
+export type ThreatEvent = ThreatSpottedEvent;
 
 /** Entdeckte Flotten, die noch nicht angekommen sind, ohne die ausgeblendeten; die nächste Ankunft zuerst. */
 export function activeThreats(view: PlayerView, dismissed: readonly string[]): ThreatEvent[] {
-  return view.events
-    .filter((e): e is ThreatEvent => e.type === 'THREAT_SPOTTED' && e.arrivalTick > view.tick && !dismissed.includes(String(e.id)))
-    .sort((a, b) => a.arrivalTick - b.arrivalTick || a.id - b.id);
+  return getIncomingThreats(view).filter((e) => !dismissed.includes(String(e.id)));
 }
 
 /** Laufende Warnungen der Partie und eine Funktion, die gezeigten auszublenden. */

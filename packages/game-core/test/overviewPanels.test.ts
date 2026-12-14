@@ -178,6 +178,18 @@ describe('Einstellungen der Panels (Phase 123)', () => {
     expect(isThreatened(getThreatOverview(view(['terran', 'drakonid', 'terran:ai'], { protectionOver: true })))).toBe(true);
   });
 
+  it('Bedrohung: entdeckte Flotten im Anflug, nächste Ankunft zuerst, angekommene nicht mehr (Phase 128)', () => {
+    const tick = 20;
+    const spotted = (id: number, arrivalTick: number) =>
+      ({ id, tick, empireId: ME, type: 'THREAT_SPOTTED', attackerId: 'empire-02', targetId: ME, fleetId: id, ships: {}, arrivalTick, spotterId: ME }) as GameEvent;
+    const base = getPlayerView(testGame({ players: ['terran', 'drakonid'], tick }), ME);
+    const v = deepFreeze({ ...base, events: [spotted(1, 30), spotted(2, 25), spotted(3, 20)] });
+    expect(getThreatOverview(v).incoming.map((e) => e.id)).toEqual([2, 1]);
+    // Anfängerschutz läuft, keine feindlichen Aktionen: gefährdet nur wegen der Flotten im Anflug
+    expect(isThreatened(getThreatOverview(v))).toBe(true);
+    expect(getThreatOverview({ ...v, tick: 30 }).incoming).toEqual([]);
+  });
+
   it('Prognose: Warteschlangen, ganze Schlange, nur Fehlendes', () => {
     const base = makeEmpire();
     const queue: Empire['queue'] = [

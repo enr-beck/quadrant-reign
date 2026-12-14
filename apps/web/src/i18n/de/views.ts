@@ -43,6 +43,7 @@ export const overview = {
     revenge: 'Racherecht',
     hostile: 'Letzte feindliche Aktionen',
     noHostile: 'Keine feindlichen Aktionen.',
+    incoming: 'Entdeckte Flotten im Anflug',
     open: 'Zur Galaxie',
   },
   /** Ressourcen-Prognose (Phase 120) */

@@ -41,6 +41,7 @@ export const overview: Messages['overview'] = {
     revenge: 'Right of revenge',
     hostile: 'Latest hostile actions',
     noHostile: 'No hostile actions.',
+    incoming: 'Spotted fleets incoming',
     open: 'Open galaxy',
   },
   forecast: {

@@ -208,6 +208,22 @@ export function ThreatsPanel({ view, options, navigate }: { view: PlayerView; op
   const show = (section: OverviewPanelOptions['threats']['sections'][number]) => options.sections.includes(section);
   return (
     <Panel title={t.title} className="threats-panel">
+      {o.incoming.length > 0 && (
+        <>
+          <h3 className="kv-group threat-incoming-title">⚠ {t.incoming}</h3>
+          <ul className="list threat-incoming" data-testid="threats-incoming">
+            {o.incoming.map((e) => {
+              const ticks = e.arrivalTick - view.tick;
+              return (
+                <li key={e.id} className="bad">
+                  <strong>{e.mission ? m.threatNotice.spies(name(e.attackerId), m.missions[e.mission]) : m.threatNotice.attack(name(e.attackerId))}</strong>{' '}
+                  <span className="dim">{ticks <= 1 ? m.threatNotice.arrivalNext(fmt(e.arrivalTick)) : m.threatNotice.arrival(fmt(e.arrivalTick), fmt(ticks))}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
       {show('status') && (
       <ul className="list">
         <li className={o.protectionTicksLeft > 0 ? 'good' : undefined}>{o.protectionTicksLeft > 0 ? t.protection(fmt(o.protectionTicksLeft)) : t.noProtection}</li>

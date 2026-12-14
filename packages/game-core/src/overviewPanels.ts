@@ -31,6 +31,17 @@ export interface ThreatOverview {
   revenge: { targetId: EmpireId; ticksLeft: number }[];
   /** Letzte Angriffe und bemerkte Spionage gegen mich, neueste zuerst */
   recentHostile: GameEvent[];
+  /** Phase 128: per Aufklärung entdeckte Flotten im Anflug, die nächste Ankunft zuerst (immer gezeigt) */
+  incoming: ThreatSpottedEvent[];
+}
+
+export type ThreatSpottedEvent = Extract<GameEvent, { type: 'THREAT_SPOTTED' }>;
+
+/** Phase 128: entdeckte feindliche Flotten, die noch nicht angekommen sind, die nächste Ankunft zuerst. */
+export function getIncomingThreats(view: Pick<PlayerView, 'events' | 'tick'>): ThreatSpottedEvent[] {
+  return view.events
+    .filter((e): e is ThreatSpottedEvent => e.type === 'THREAT_SPOTTED' && e.arrivalTick > view.tick)
+    .sort((a, b) => a.arrivalTick - b.arrivalTick || a.id - b.id);
 }
 
 /** Einstellungen (Phase 123): Anzahl der feindlichen Aktionen, bemerkte Spionage mitzählen. */
@@ -59,6 +70,7 @@ export function getThreatOverview(view: PlayerView, options: OverviewPanelOption
     possibleAttackers,
     revenge,
     recentHostile,
+    incoming: getIncomingThreats(view),
   };
 }
 
@@ -67,7 +79,7 @@ export function getThreatOverview(view: PlayerView, options: OverviewPanelOption
  * Imperien, die angreifen dürften.
  */
 export function isThreatened(overview: ThreatOverview): boolean {
-  return overview.recentHostile.length > 0 || (overview.protectionTicksLeft === 0 && overview.possibleAttackers > 0);
+  return overview.incoming.length > 0 || overview.recentHostile.length > 0 || (overview.protectionTicksLeft === 0 && overview.possibleAttackers > 0);
 }
 
 // ---------------------------------------------------------------------------

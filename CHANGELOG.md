@@ -4,6 +4,11 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.97.1] - 2026-12-14
+
+### Added
+- **Spotted fleets in the “Protection & threats” panel:** the command center panel lists spotted enemy fleets heading for you (`THREAT_SPOTTED` with arrival tick still ahead, next arrival first) with attacker, type and arrival, until they arrive. Unlike the warning banner it cannot be hidden, and it counts as danger for “Only show when threatened”. New `getIncomingThreats` and `ThreatOverview.incoming` in game-core; the warning banner uses the same function.
+
 ## [0.97.0] - 2026-12-14
 
 Phase 128: fleets in full recon reports and a prominent “Enemy fleet incoming” warning. Protocol version 51 → 52 (new event `THREAT_SPOTTED`, new optional field `SpyIntel.fleets`, new system notice `allyThreat`); save format stays version 26 (optional fields only).
