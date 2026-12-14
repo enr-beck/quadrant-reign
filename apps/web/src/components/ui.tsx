@@ -64,9 +64,8 @@ export function Panel({
         <h2>
           {collapseId || controlled ? (
             <button type="button" className="panel-toggle" aria-expanded={!collapsed} title={controlled ? chrome.toggleLabel : collapsed ? m.common.expand : m.common.collapse} onClick={toggle}>
-              <span className="panel-toggle-mark" aria-hidden="true">
-                {collapsed ? '▸' : '▾'}
-              </span>
+              {/* Pfeil per CSS (::before), damit der Text der Überschrift unverändert bleibt */}
+              <span className="panel-toggle-mark" aria-hidden="true" />
               {title}
             </button>
           ) : (
