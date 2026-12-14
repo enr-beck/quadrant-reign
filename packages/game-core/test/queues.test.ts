@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { applyAction } from '../src/actions';
 import { BUILDINGS, QUEUE_MAX_ENTRIES, RACES, RESEARCH, STANDARD_BUILD_TICKS } from '../src/constants';
 import { getAnnexCost, getCreditsPerTick, getFreeQuadrants, getShipCapacity, getUsedCapacity } from '../src/modifiers';
-import { getResearchQueueLevels, getResearchQueueTimes, moveInQueue, queueOf } from '../src/queues';
+import { getQueueTimes, getResearchQueueLevels, moveInQueue, queueOf } from '../src/queues';
 import { getResearchCost, getResearchDuration } from '../src/research';
 import { migrateState, updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
@@ -280,7 +280,7 @@ describe('Warteschlangen – Dauer der Forschung (0.90.3)', () => {
     s = add(s, { kind: 'research', research: 'economicDevelopment' });
     s = add(s, { kind: 'research', research: 'economicDevelopment' });
     s = add(s, { kind: 'research', research: 'weaponTech' });
-    const times = getResearchQueueTimes(empire(s));
+    const times = getQueueTimes(empire(s), 'research');
     const d = getResearchDuration(empire(s), 'economicDevelopment');
     expect(times.map((t) => t.duration)).toEqual([d, d, getResearchDuration(empire(s), 'weaponTech')]);
     expect(times[0]!.finishIn).toBe(1 + d);
@@ -294,7 +294,7 @@ describe('Warteschlangen – Dauer der Forschung (0.90.3)', () => {
     s = add(s, { kind: 'research', research: 'weaponTech' });
     s = add(s, { kind: 'research', research: 'defenseBelt' });
     const left = empire(s).activeResearch!.ticksLeft;
-    const times = getResearchQueueTimes(empire(s));
+    const times = getQueueTimes(empire(s), 'research');
     expect(times[0]!.finishIn).toBe(left + times[0]!.duration);
     expect(times[1]!.finishIn).toBe(times[0]!.finishIn + times[1]!.duration);
     // laufende Forschung zuerst, danach die beiden Einträge genau zur Vorhersage
@@ -302,7 +302,43 @@ describe('Warteschlangen – Dauer der Forschung (0.90.3)', () => {
   });
 
   it('leere Warteschlange: keine Zeiten', () => {
-    expect(getResearchQueueTimes(empire(newGame()))).toEqual([]);
+    expect(getQueueTimes(empire(newGame()), 'research')).toEqual([]);
+  });
+});
+
+describe('Warteschlangen – Dauer von Gebäuden, Schiffen und Quadranten (0.97.1)', () => {
+  /** Tick ab jetzt, in dem das erste Ereignis des Typs kam */
+  function firstTick(state: GameState, type: string, limit = 40): number | null {
+    let s = state;
+    for (let i = 1; i <= limit; i++) {
+      const before = s.nextEventId;
+      s = advanceTick(s);
+      if (s.events.some((e) => e.id >= before && e.empireId === P && e.type === type)) return i;
+    }
+    return null;
+  }
+
+  it('parallele Arten: frühestes Ende = nächster Tick + Dauer, trifft den echten Ablauf', () => {
+    let s = rich(newGame());
+    s = add(s, { kind: 'annex', count: 2 });
+    s = add(s, { kind: 'building', building: 'dock', count: 1 });
+    s = add(s, { kind: 'building', building: 'dock', count: 1 });
+    const annex = getQueueTimes(empire(s), 'annex');
+    const buildings = getQueueTimes(empire(s), 'building');
+    expect(annex).toEqual([{ duration: TERRAN_BUILD_TICKS, finishIn: 1 + TERRAN_BUILD_TICKS }]);
+    // parallel: beide Docks haben dasselbe früheste Ende, nicht kumuliert
+    expect(buildings.map((t) => t.finishIn)).toEqual([1 + buildings[0]!.duration, 1 + buildings[0]!.duration]);
+    expect(firstTick(s, 'QUADRANTS_ARRIVED')).toBe(annex[0]!.finishIn);
+    expect(firstTick(s, 'BUILDING_COMPLETED')).toBe(buildings[0]!.finishIn);
+  });
+
+  it('Schiffe: Dauer unabhängig von der Anzahl, Ende wie vorhergesagt', () => {
+    let s = rich(newGame());
+    s = withEmpire(s, (e) => ({ buildings: { ...e.buildings, dock: 50 }, quadrants: e.quadrants + 100 }));
+    s = add(s, { kind: 'ship', shipType: 'terranPatrolFighter', count: 5 });
+    const [time] = getQueueTimes(empire(s), 'ship');
+    expect(time!.finishIn).toBe(1 + time!.duration);
+    expect(firstTick(s, 'SHIPS_COMPLETED')).toBe(time!.finishIn);
   });
 });
 

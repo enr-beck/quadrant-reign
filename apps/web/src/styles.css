@@ -527,7 +527,7 @@ button.info-button { min-width: 40px; min-height: 40px; padding: 0 0.3rem; verti
 .news-value-before { color: var(--dim); text-decoration: line-through; }
 .news-value-arrow { color: var(--dim); }
 .news-value-after { font-weight: 600; }
-.tag.revenge { color: var(--warn); border-color: var(--warn); white-space: nowrap; }
+.tag.revenge, .tag.cooldown { color: var(--warn); border-color: var(--warn); white-space: nowrap; }
 /* Angriffs-Status (Phase 38): weiß neutral, gelb Warnfarbe, rot Gefahrfarbe */
 .siege { display: inline-block; font-size: 0.75rem; border: 1px solid var(--line); border-radius: 3px; padding: 0 0.35rem; white-space: nowrap; color: var(--dim); }
 .siege-yellow { color: var(--warn); border-color: var(--warn); }

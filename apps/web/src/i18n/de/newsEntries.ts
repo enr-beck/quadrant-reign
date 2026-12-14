@@ -9,6 +9,8 @@ export const newsEntries = {
     title: 'Flotten im Anflug auch in „Schutz & Bedrohung“',
     items: [
       added('Das Panel „Schutz & Bedrohung“ in der Kommandozentrale zeigt entdeckte feindliche Flotten im Anflug mit Angreifer und Ankunft, bis sie ankommen, auch wenn du den Hinweis oben ausgeblendet hast.'),
+      added('Die Warteschlangen für Einrichtungen, Schiffe und Quadranten zeigen wie die Forschung je Eintrag die Dauer und das früheste Ende.'),
+      changed('Galaxie: Wartezeit und Racherecht stehen jetzt als Etikett neben dem Namen; die Spalte „Status“ entfällt. Ziele ohne Etikett sind sofort angreifbar.'),
     ],
   },
   '0.97.0': {

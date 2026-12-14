@@ -148,11 +148,17 @@ test('Warteschlangen: einreihen, verschieben, entfernen, Start im nächsten Tick
   await expect(queue.getByRole('listitem').first()).toContainText('startet mit dem nächsten Tick');
   await expect(queue.getByRole('listitem').nth(1)).toContainText('startet mit dem nächsten Tick');
   await expect(stat(page, 'Credits')).toHaveText('50.000'); // bezahlt wird erst beim Start
+  // Dauer und frühestes Ende auch bei Einrichtungen (0.97.1); sie laufen parallel, das Ende ist nicht kumuliert
+  const buildTimes = queue.locator('.queue-time');
+  await expect(buildTimes).toHaveCount(2);
+  await expect(buildTimes.first()).toHaveText(/^Dauer \d+ Tick\(s\) · fertig frühestens in \d+ Tick\(s\)$/);
+  await expect(buildTimes.nth(1)).toHaveText((await buildTimes.first().textContent())!);
 
   // Quadranten einreihen: eigene Warteschlange
   await page.getByLabel('Anzahl Quadranten', { exact: true }).fill('3');
   await page.locator('.panel').filter({ hasText: 'Quadranten annektieren' }).getByRole('button', { name: 'Einreihen' }).click();
   await expect(page.getByRole('list', { name: 'Warteschlange: Quadranten' })).toContainText('3 Quadrant(en)');
+  await expect(page.getByRole('list', { name: 'Warteschlange: Quadranten' }).locator('.queue-time')).toHaveText(/^Dauer \d+ Tick\(s\)/);
   await page.screenshot({ path: 'e2e-screenshots/14-warteschlangen.png', fullPage: true });
 
   // Verschieben und Entfernen

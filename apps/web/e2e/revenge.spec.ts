@@ -20,8 +20,9 @@ test('Racherecht: Bericht, Markierung in der Galaxie, Gegenangriff verbraucht es
   const row = page.locator('table.targets').getByRole('row').filter({ hasText: enemyName });
   await expect(row).toBeVisible();
   await expect(row.locator('.tag.revenge')).toHaveText(`Racherecht · noch ${REVENGE_TICKS} T`);
-  // 0.80.2: nur Einschränkungen in der Status-Spalte, „angreifbar“ steht dort nicht mehr
-  await expect(row.locator('td[data-label="Status"]')).not.toContainText('angreifbar');
+  // 0.97.1: Einschränkungen als Etikett am Namen, keine Spalte „Status“ mehr
+  await expect(row.getByRole('cell').first().locator('.tag.revenge')).toBeVisible();
+  await expect(page.locator('table.targets').getByRole('columnheader', { name: 'Status' })).toHaveCount(0);
   await page.screenshot({ path: 'e2e-screenshots/14-racherecht.png', fullPage: true });
 
   // Gegenangriff verbraucht das Recht; danach landet der Angreifer bei den nicht erreichbaren Imperien

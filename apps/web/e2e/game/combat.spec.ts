@@ -41,10 +41,11 @@ test('Spionage, Angriff und Kampfbericht', async ({ page }) => {
 
   // Anfängerschutz abwarten: jetzt stehen Gegner unter den erreichbaren Zielen
   await ticks(page, NEWBIE_PROTECTION_TICKS);
-  // 0.80.2: angreifbare Ziele haben eine leere Status-Spalte
-  const target = targetsPanel.locator('tbody tr').filter({ has: page.locator('td[data-label="Status"]:empty') }).first();
+  // 0.97.1: angreifbare Ziele haben kein Etikett „Wartezeit“/„Racherecht“ am Namen, eine Spalte „Status“ gibt es nicht mehr
+  const target = targetsPanel.locator('tbody tr').filter({ hasNot: page.locator('.tag.cooldown, .tag.revenge') }).first();
   await expect(target).toBeVisible();
-  await expect(targetsPanel.getByText('Ohne Eintrag unter „Status“ ist ein Ziel sofort angreifbar', { exact: false })).toBeVisible();
+  await expect(targetsPanel.getByRole('columnheader', { name: 'Status' })).toHaveCount(0);
+  await expect(targetsPanel.getByText('Ziele ohne Etikett am Namen sind sofort angreifbar', { exact: false })).toBeVisible();
   await page.screenshot({ path: 'e2e-screenshots/13-galaxie-ziele.png', fullPage: true });
   const targetName = (await target.getByRole('cell').first().textContent())!.trim(); // Wappen-SVG davor (Phase 67)
 

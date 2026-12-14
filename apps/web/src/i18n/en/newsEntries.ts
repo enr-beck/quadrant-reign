@@ -7,6 +7,8 @@ export const newsEntries: NewsEntries = {
     title: 'Incoming fleets in “Protection & threats”',
     items: [
       added('The “Protection & threats” panel in the command center lists spotted enemy fleets heading for you with attacker and arrival until they arrive, even if you hid the warning at the top.'),
+      added('The facility, ship and quadrant queues now show each entry\'s duration and earliest completion, like the research queue.'),
+      changed('Galaxy: cooldown and right of revenge now appear as a label next to the name; the “Status” column is gone. Targets without a label can be attacked right away.'),
     ],
   },
   '0.97.0': {

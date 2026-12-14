@@ -6,6 +6,7 @@
  */
 import { BUILDINGS, QUEUE_MAX_ENTRIES, RESEARCH, SHIPS } from './constants';
 import { fail, hasOwn, isPositiveInteger, OK, REASONS } from './reasons';
+import { getAnnexTicks, getBuildingTicks, getShipBuildTicks } from './modifiers';
 import { getResearchDuration, hasFreeResearchSlot } from './research';
 import type {
   Empire,
@@ -156,23 +157,38 @@ export function getResearchQueueLevels(empire: Empire): number[] {
   );
 }
 
-/** Zeiten eines Eintrags der Forschungs-Warteschlange (Anzeige der Dauer, 0.90.3). */
-export interface ResearchQueueTime {
-  /** Dauer der Stufe in Ticks */
+/** Zeiten eines Eintrags einer Warteschlange (Anzeige der Dauer: Forschung 0.90.3, übrige Arten 0.97.1). */
+export interface QueueTime {
+  /** Dauer des Auftrags in Ticks (bei Gebäuden, Schiffen und Quadranten unabhängig von der Anzahl) */
   duration: number;
   /**
-   * Frühestes Ende in Ticks ab jetzt, wenn jeder Eintrag sofort nach dem vorigen startet. Ein Tick zählt zuerst die
-   * laufende Forschung weiter und startet danach den nächsten Eintrag: mit laufender Forschung beginnt der erste
-   * Eintrag nach deren Restzeit, sonst am Ende des nächsten Ticks. Wartet ein Eintrag auf Ressourcen, wird es später.
+   * Frühestes Ende in Ticks ab jetzt. Ein Tick zählt zuerst die laufenden Aufträge weiter und startet danach Einträge
+   * der Warteschlange, frühestens also am Ende des nächsten Ticks. Forschung läuft nacheinander: mit laufender Forschung
+   * beginnt der erste Eintrag nach deren Restzeit, jeder weitere nach dem vorigen. Gebäude, Schiffe und Quadranten
+   * laufen parallel, jeder Eintrag kann schon im nächsten Tick starten. Wartet ein Eintrag auf Ressourcen, wird es später.
    */
   finishIn: number;
 }
 
-/** Dauer und frühestes Ende je Eintrag der Forschungs-Warteschlange (gleiche Reihenfolge). */
-export function getResearchQueueTimes(empire: Empire): ResearchQueueTime[] {
+function queuedDuration(empire: Empire, entry: QueueEntry): number {
+  switch (entry.kind) {
+    case 'building':
+      return getBuildingTicks(empire, entry.building);
+    case 'ship':
+      return getShipBuildTicks(empire, entry.shipType);
+    case 'annex':
+      return getAnnexTicks(empire);
+    case 'research':
+      return getResearchDuration(empire, entry.research);
+  }
+}
+
+/** Dauer und frühestes Ende je Eintrag einer Art (gleiche Reihenfolge wie queueOf). */
+export function getQueueTimes(empire: Empire, kind: QueueKind): QueueTime[] {
   let elapsed = empire.activeResearch ? empire.activeResearch.ticksLeft : 1;
-  return queueOf(empire, 'research').map((entry) => {
-    const duration = entry.kind === 'research' ? getResearchDuration(empire, entry.research) : 0;
+  return queueOf(empire, kind).map((entry) => {
+    const duration = queuedDuration(empire, entry);
+    if (kind !== 'research') return { duration, finishIn: 1 + duration };
     elapsed += duration;
     return { duration, finishIn: elapsed };
   });

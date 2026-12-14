@@ -8,6 +8,10 @@ Larger changes and everything that affects the server (server code, protocol, sa
 
 ### Added
 - **Spotted fleets in the “Protection & threats” panel:** the command center panel lists spotted enemy fleets heading for you (`THREAT_SPOTTED` with arrival tick still ahead, next arrival first) with attacker, type and arrival, until they arrive. Unlike the warning banner it cannot be hidden, and it counts as danger for “Only show when threatened”. New `getIncomingThreats` and `ThreatOverview.incoming` in game-core; the warning banner uses the same function.
+- **Duration in the building, ship and quadrant queues:** like the research queue (0.90.3), every queued facility, ship and quadrant order shows its duration and earliest completion, online also as clock time. These orders run in parallel, so the earliest end is the next tick plus the duration (not cumulative). `getResearchQueueTimes` became `getQueueTimes(empire, kind)` in game-core.
+
+### Changed
+- **Galaxy: restrictions as labels instead of a “Status” column:** a cooldown (“Cooldown · n t left”) and a right of revenge now appear as labels next to the empire's name, like the attack status since 0.81.1; the “Status” column of the reachable targets is gone. Targets without a label can be attacked right away.
 
 ## [0.97.0] - 2026-12-14
 

@@ -1,7 +1,6 @@
 import { useContext, useEffect, useRef, useState, type RefObject } from 'react';
 import {
   isFormerAllyProtected,
-  checkCanAttackInView,
   checkCanSpyInView,
   checkQuadrantCorridor,
   COMBAT_RANDOM_VARIANCE,
@@ -124,8 +123,14 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
     return ownProtected ? t.afterOwnProtection : reasonText(i18n, checkCanSpyInView(view, id));
   };
 
-  const nameCell = (id: EmpireId) => {
+  /**
+   * Name mit Etiketten. Einschränkungen eines erreichbaren Ziels (Wartezeit, Racherecht) stehen seit 0.97.1 als Etikett
+   * am Namen statt in einer eigenen Spalte „Status“; ohne Etikett ist das Ziel sofort angreifbar.
+   */
+  const nameCell = (id: EmpireId, restrictions = false) => {
     const e = view.empires[id]!;
+    const cooldown = restrictions ? getAttackCooldownRemaining(view, me, id) : 0;
+    const revenge = restrictions ? getRevengeTicksLeft(view, me, id) : 0;
     return (
       <td>
         <Emblem emblem={e.emblem} size={24} /> <span className={siegeNameClass(e.siege)}>{e.name}</span>
@@ -134,6 +139,16 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
         <AdminTag game={game} empireId={id} />
         {/* Angriffs-Status seit 0.81.1 als Etikett am Namen, nur wenn eingeschränkt (gelb/rot) */}
         {e.siege !== 'white' && <> <SiegeBadge status={e.siege} labelled /></>}
+        {cooldown > 0 && (
+          <span className="tag cooldown" title={m.reasons.ATTACK_COOLDOWN}>
+            {t.cooldown(fmt(cooldown))}
+          </span>
+        )}
+        {revenge > 0 && (
+          <span className="tag revenge" title={t.revengeTitle}>
+            {t.revenge(fmt(revenge))}
+          </span>
+        )}
       </td>
     );
   };
@@ -174,33 +189,19 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
                 <QuadrantHeader />
                 <th className="num">{t.score}</th>
                 <th className="num">{t.conquest.column}</th>
-                <th>{t.status}</th>
                 <th />
               </tr>
             </thead>
             <tbody>
               {targets.map((id) => {
                 const e = view.empires[id]!;
-                const attack = checkCanAttackInView(view, id);
-                const cooldown = getAttackCooldownRemaining(view, me, id);
-                const revenge = getRevengeTicksLeft(view, me, id);
                 return (
                   <tr key={id} className={rowClass(id)} data-empire={id} tabIndex={focusTarget === id ? -1 : undefined}>
-                    {nameCell(id)}
+                    {nameCell(id, true)}
                     <td data-label={t.race}><RaceLabel race={e.race} /></td>
                     <QuadrantCell quadrants={e.quadrants} />
                     <td className="num" data-label={t.score}><Num value={e.score} /></td>
                     <td className="num" data-label={t.conquest.column}><ConquestTip attacker={me} target={e} /></td>
-                    {/* Seit 0.80.2 nur Einschränkungen; leer = sofort angreifbar (auf dem Smartphone ausgeblendet) */}
-                    <td className="dim" data-label={t.status}>
-                      {!attack.ok && reasonText(i18n, attack)}
-                      {cooldown > 0 && t.cooldown(fmt(cooldown))}
-                      {revenge > 0 && (
-                        <span className="tag revenge" title={t.revengeTitle}>
-                          {t.revenge(fmt(revenge))}
-                        </span>
-                      )}
-                    </td>
                     <td className="actions">
                       <button onClick={() => setSelected({ target: id, mode: 'spy' })}>{t.spy}</button>
                       <button onClick={() => setSelected({ target: id, mode: 'attack' })}>{t.attack}</button>

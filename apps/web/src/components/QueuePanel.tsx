@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import {
   getQueueMode,
+  getQueueTimes,
   getResearchQueueLevels,
-  getResearchQueueTimes,
   planQueue,
   QUEUE_MAX_ENTRIES,
   queuedOrderAction,
@@ -56,8 +56,8 @@ export function QueuePanel({ game, kind, hideEmpty = false }: { game: GameApi; k
   const entries = queueOf(e, kind);
   const plan = useQueuePlan(game);
   const levels = kind === 'research' ? getResearchQueueLevels(e) : [];
-  // Forschung (0.90.3): Dauer je Stufe und frühestes Ende, online auch als Uhrzeit
-  const times = kind === 'research' ? getResearchQueueTimes(e) : [];
+  // Dauer je Eintrag und frühestes Ende (Forschung 0.90.3, übrige Arten 0.97.1), online auch als Uhrzeit
+  const times = getQueueTimes(e, kind);
   const online = game.online;
   const title = t.titles[kind];
   const [confirming, setConfirming] = useState(false);
