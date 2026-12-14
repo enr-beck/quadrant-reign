@@ -341,7 +341,7 @@ test('Navigation: Gruppen mit Reitern, zuletzt offener Reiter je Gruppe, Menü r
   const groups = nav(page).locator('.tab-groups button');
   await expect(groups).toHaveText(['Imperium', 'Militär', 'Handel', 'Gemeinschaft', /^Info/]);
   await expect(group(page, 'Imperium')).toHaveAttribute('aria-pressed', 'true');
-  await expect(nav(page).locator('.tab-list button')).toHaveText(['Kommandozentrale', 'Quadranten', 'Werft & Flotte', 'Forschung']);
+  await expect(nav(page).locator('.tab-list button')).toHaveText(['Kommandozentrale', 'Quadranten', 'Werft & Flotte', 'Forschung', 'Warteschlange']);
 
   // Gruppe öffnet ihren ersten Reiter; die zweite Zeile zeigt deren Reiter
   await group(page, 'Militär').click();
