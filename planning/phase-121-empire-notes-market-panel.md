@@ -31,6 +31,7 @@ In 0.93.0 lagen die Notizen der Kommandozentrale nur im Browser (`localStorage`)
 - 2026-12-14: Phase angelegt und umgesetzt. Typecheck grün; Unit-Tests game-core (notes 4, overviewPanels 12) und web (Anordnung, Notizen) grün; Server-Test Notizen grün; Browser-Tests Kommandozentrale chromium 6/6, mobile + iphone grün. Markt-Beschriftungen nach Screenshot-Prüfung gekürzt (Tooltip erklärt „bestes fremdes Angebot“).
 
 - 2026-12-14: Version 0.94.0 (CHANGELOG, Neuigkeiten), Spielserver-Tests 261/261 grün, Unit-Tests 1551/1551 grün. Screenshots: `02-command-center` (de/en, mit Leerlauf-Panel) und `03-history-rank` (de/en, Ausschnitt verschoben) erneuert.
+- 2026-12-14: Veröffentlicht als v0.94.0 (Tag auf b362cf3; E2E vorher grün mit allen drei Projekten). Release, Pages und Deploy server ✅; /health: Version 0.94.0, Protokoll 48.
 
 ## Offene Punkte
 - Leerlauf erscheint bei Spielern mit einer Anordnung aus der Zeit vor Phase 120 am Ende der Liste (neue Panels werden angehängt), nicht nach den Aufträgen.
