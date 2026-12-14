@@ -39,6 +39,7 @@ Seit Phase 54 gibt es vier getrennte Warteschlangen (Quadranten, Einrichtungen, 
 ## Statuslog
 - 2026-12-14: umgesetzt. Typecheck grün, `npm test` 124 Dateien / 1602 Tests grün, Web-Build grün; Playwright `buildings` „Warteschlange“ (chromium, 3), `mobile/build` „Warteschlange“ und `mobile/start-nav` (mobile, iphone, 24) grün.
 - 2026-12-14: Drag & Drop nachgereicht (User). Typecheck grün; Playwright `buildings` „Warteschlange“ (chromium, 4) und `mobile/build` „Warteschlange“ (mobile, iphone, 12) grün; Screenshots (Einfügemarke Desktop/iPhone, Reiter nach dem Ziehen) geprüft. Voller Lauf siehe verify unten.
+- 2026-12-14: veröffentlicht als v0.96.0 (Commit 6c750cf; E2E 49362353819 vollständig grün mit chromium, mobile, iphone; Release, Pages und Deploy server grün; `/health` meldet 0.96.0, Protokoll 51).
 
 ## Offene Punkte
 - Live beobachten, ob Spieler den Modus „erstes machbares“ nutzen und ob die Vorschau „startet mit dem nächsten Tick“ bei mehreren Einträgen verwirrt (sie rechnet frühere Starts nicht ab); ggf. Ressourcen in der Vorschau fortschreiben.

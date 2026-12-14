@@ -42,6 +42,7 @@ Allianzen (Phase 91) schützen ihre Mitglieder voreinander, mehr nicht. Verbünd
 ## Statuslog
 - 2026-12-14: Phase angelegt und umgesetzt. Typecheck grün, Unit-Tests 123 Dateien / 1586 Tests grün (vor Server-Test), Web-Build grün, Playwright `trade-alliance` (chromium) und `mobile/online` „Allianz passt“ (mobile, iphone) grün.
 - 2026-12-14 (Überarbeitung nach Entscheidungen des Users): Vorwarnung durch Kampfmeldung ersetzt, Teilen gezielt mit eigenem Speicher, Quelle in IntelPanel und Angriffsplanung. Typecheck grün, Unit-Tests 125 Dateien / 1621 Tests grün, Web-Build grün; Playwright `online/trade-alliance.spec.ts` (chromium, 4 Tests) und `mobile/online.spec.ts` „Allianz passt“ (mobile, iphone) grün; Screenshots `46c`, `46d` und `mobile-*-35-allianz-spionage` geprüft.
+- 2026-12-14: veröffentlicht als v0.96.0 (Commit 6c750cf; E2E 49362353819 vollständig grün mit chromium, mobile, iphone; Release, Pages und Deploy server grün; `/health` meldet 0.96.0, Protokoll 51).
 
 ## Implementierungsnotizen
 - Der Browser-Test fürs Teilen läuft auf dem Admin-Testserver (Port 8789): Dort gibt der Admin-Editor Spione, und `/test/tick` löst die Ankunft sofort aus. Die Erfolgschance einer Spionage ist nach oben begrenzt und der Testserver würfelt mit festem Startwert; der Test wiederholt die zweite Aufklärung deshalb, bis ein erfolgreicher (teilbarer) Bericht da ist.

@@ -95,6 +95,7 @@ Bewertung (erste Messung):
 - 2026-12-14: umgesetzt. Typecheck grün, `npm test` 125 Dateien / 1613 Tests grün, Web-Build grün, Playwright `game/stats.spec.ts` (chromium) grün; Simulation siehe oben.
 - 2026-12-14: Überarbeitung „Höchstgröße einstellbar“ (GameState.rules, Servereinstellung aiAllianceMaxMembers, Admin-Texte, --ai-alliance-size, Messung 3 gegen 5). Typecheck grün, npm test 125 Dateien / 1641 Tests grün, Web-Build grün, Playwright admin.spec.ts „Server-Einstellungen“ (chromium) grün.
 - 2026-12-14: Zweite Überarbeitung „Höchstanteil einstellbar“. Typecheck grün, npm test 125 Dateien / 1644 Tests grün, Web-Build grün, Playwright admin.spec.ts „Server-Einstellungen“ (chromium) grün.
+- 2026-12-14: veröffentlicht als v0.96.0 (Commit 6c750cf; E2E 49362353819 vollständig grün mit chromium, mobile, iphone; Release, Pages und Deploy server grün; `/health` meldet 0.96.0, Protokoll 51).
 
 ## Offene Punkte
 - Live beobachten: Anzahl und Lebensdauer der KI-Allianzen, ob Spieler die KI-Allianzen als Bedrohung wahrnehmen, Rassen-Auswertung mit/ohne Bündnis (`season -- races`).

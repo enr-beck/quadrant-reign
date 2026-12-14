@@ -41,6 +41,7 @@ Seit Phase 90 endet eine Season zum angekündigten Termin, wird eingefroren und 
 - 2026-12-14: umgesetzt. Typecheck grün, `npm test` 124 Dateien / 1593 Tests grün, Web-Build grün; Playwright `accounts` (chromium), `mobile/admin` „Seasons passen“ und `mobile/online` „Konto passt auf“ (mobile, iphone) grün.
 
 - 2026-12-14: Überarbeitung (automatischer Start der nächsten Season, Pause, Hinweis „Neue Season gestartet“). Typecheck grün; Server-Tests `room` (48) und `server/seasons` (12) grün, `protocol.test.ts` grün, `seasonEnd`/`render` (76) grün; Web-Build grün; Playwright `online/season.spec.ts` (chromium, 5), `mobile/admin` „Seasons passen“, `mobile/online` „Neue Season gestartet“ und „Konto passt auf“ (mobile, iphone, 12) grün. verify: `npm test` 125 Dateien / 1632 Tests grün (`server/accounts` erwartet jetzt `AUTH_OK.seasonStartedAt`; neue Server-Tests warten per `expect.poll` statt fester Pausen, unter Last kam das Trennen später).
+- 2026-12-14: veröffentlicht als v0.96.0 (Commit 6c750cf; E2E 49362353819 vollständig grün mit chromium, mobile, iphone; Release, Pages und Deploy server grün; `/health` meldet 0.96.0, Protokoll 51).
 
 ## Offene Punkte
 - Live testen: Siegbedingung einschalten und den Hinweis beobachten; ob 48 Ticks Haltedauer passen, nach der ersten echten Season prüfen.
