@@ -17,6 +17,7 @@ export * from './combat';
 export * from './espionage';
 export * from './spyActions';
 export * from './ai';
+export * from './aiDiplomacy';
 export * from './view';
 export * from './protocol';
 export * from './chat';

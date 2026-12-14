@@ -289,7 +289,7 @@ export const reasons: Messages['reasons'] = {
   UNKNOWN_QUEUE_MODE: 'Unknown queue mode',
   // Alliances (phase 91)
   TARGET_ALLIED: 'Target is in your alliance',
-  ALLIANCE_AI_EXCLUDED: 'Alliances are only between players, not with the AI',
+  ALLIANCE_AI_EXCLUDED: 'Players only ally with players, AI empires only with each other',
   ALREADY_IN_ALLIANCE: 'Already in an alliance',
   NOT_IN_ALLIANCE: 'You are not in an alliance',
   NOT_ALLIANCE_FOUNDER: 'Only the alliance founder can do this',

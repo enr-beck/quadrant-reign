@@ -102,4 +102,15 @@ describe('Simulation der KI-Aggressivität', () => {
     runSimulateCommand(['--ticks', '120', '--seeds', '1', '--ai', '3', '--players', '0', '--diagnose', '40'], (l) => out.push(l), () => {});
     expect(out.join('\n')).toMatch(/Diagnose je KI-Rasse als Ziel[\s\S]*terran +\d/);
   });
+
+  it('vergleicht auf Wunsch mit und ohne KI-Allianzen (Phase 127)', () => {
+    const options = { ...DEFAULT_SIMULATION, ticks: 200, ai: 10, players: 1, alliances: 1 };
+    const without = runSimulation(1, options, 'real', false).alliances!;
+    expect(without.alliances).toBe(0);
+    expect(without.founded).toBe(0);
+    const out: string[] = [];
+    runSimulateCommand(['--ticks', '200', '--seeds', '1', '--ai', '10', '--players', '1', '--alliances', '1'], (l) => out.push(l), () => {});
+    expect(out.join('\n')).toMatch(/KI-Allianzen \(Phase 127\)[\s\S]*Punkte KI gesamt +mit +[\d.]+ +ohne +[\d.]+/);
+    expect(runSimulation(1, { ...options, alliances: 0 }).alliances).toBeUndefined();
+  }, 60_000);
 });

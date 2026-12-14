@@ -1,0 +1,140 @@
+import { describe, expect, it } from 'vitest';
+import { applyAction } from '../src/actions';
+import { aiFreshIntel, runAiTurns } from '../src/ai';
+import { aiAllianceName, aiDiplomacy, aiSimilarSize } from '../src/aiDiplomacy';
+import { findAllianceOf, getAlliances } from '../src/alliances';
+import {
+  AI_ALLIANCE_MAX_MEMBERS,
+  AI_ALLIANCE_MAX_SHARE,
+  AI_ALLIANCE_MIN_TICK,
+  AI_ALLIANCE_SIZE_RATIO,
+  AI_ALLIANCE_TOP_EXCLUDED,
+  AI_DIPLOMACY_INTERVAL_TICKS,
+  AI_PROFILES,
+} from '../src/constants';
+import { getEmpireScore } from '../src/protection';
+import { REASONS } from '../src/reasons';
+import { createRng } from '../src/rng';
+import { getSortedEmpireIds, updateEmpire } from '../src/state';
+import type { AiProfile, GameState, KnownIntel, PlayerAction } from '../src/types';
+import { deepFreeze, reasonOf, testGame } from './helpers';
+
+const H = 'empire-01';
+const profile: AiProfile = { ...AI_PROFILES.terran, allianceWillingness: 1 };
+const never: AiProfile = { ...AI_PROFILES.terran, allianceWillingness: 0 };
+
+/** Ein Mensch und `ai` KI-Imperien gleicher Rasse, alle gleich groß, Tick passend für die Diplomatie. */
+function game(ai = 9): GameState {
+  const s = testGame({ seed: 11, players: ['terran', ...Array.from({ length: ai }, () => 'terran:ai' as const)], protectionOver: true });
+  return { ...s, tick: AI_ALLIANCE_MIN_TICK };
+}
+const aiIds = (s: GameState) => getSortedEmpireIds(s).filter((id) => s.empires[id]!.isAI);
+
+/** Die ersten AI_ALLIANCE_TOP_EXCLUDED Imperien deutlich größer machen, damit klar ist, wer Spitzenreiter ist. */
+function withLeaders(s: GameState, leaders: readonly string[]): GameState {
+  return leaders.reduce((acc, id) => updateEmpire(acc, id, (e) => ({ ...e, quadrants: e.quadrants * 4 })), s);
+}
+
+describe('Regeln: nur KI unter sich (Phase 127, Variante A)', () => {
+  it('KI gründet und lädt KI ein; gemischte Einladungen bleiben ausgeschlossen', () => {
+    const s0 = game(3);
+    const [k1, k2] = aiIds(s0);
+    const found: PlayerAction = { type: 'ALLIANCE_FOUND', empireId: k1!, name: 'Stellar Foedus', tag: 'STEF' };
+    expect(reasonOf(s0, found)).toBeUndefined();
+    const s1 = applyAction(s0, found);
+    expect(reasonOf(s1, { type: 'ALLIANCE_INVITE', empireId: k1!, targetId: k2! })).toBeUndefined();
+    expect(reasonOf(s1, { type: 'ALLIANCE_INVITE', empireId: k1!, targetId: H })).toBe(REASONS.ALLIANCE_AI_EXCLUDED);
+    const s2 = applyAction(s0, { type: 'ALLIANCE_FOUND', empireId: H, name: 'Menschenbund', tag: 'MB' });
+    expect(reasonOf(s2, { type: 'ALLIANCE_INVITE', empireId: H, targetId: k2! })).toBe(REASONS.ALLIANCE_AI_EXCLUDED);
+  });
+});
+
+describe('KI-Diplomatie', () => {
+  it('nur zu den Diplomatie-Ticks und erst ab AI_ALLIANCE_MIN_TICK', () => {
+    const s = game();
+    const [k] = aiIds(s);
+    expect(aiDiplomacy({ ...s, tick: AI_ALLIANCE_MIN_TICK + 1 }, k!, profile)).toEqual({ ...s, tick: AI_ALLIANCE_MIN_TICK + 1 });
+    expect(aiDiplomacy({ ...s, tick: AI_DIPLOMACY_INTERVAL_TICKS }, k!, profile)).toEqual({ ...s, tick: AI_DIPLOMACY_INTERVAL_TICKS });
+  });
+
+  it('gründet mit passendem Partner und lädt ihn ein; der Partner nimmt im nächsten Schritt an', () => {
+    let s = deepFreeze(game());
+    const leaders = getSortedEmpireIds(s).slice(0, AI_ALLIANCE_TOP_EXCLUDED);
+    s = withLeaders(s, leaders);
+    const k = aiIds(s).find((id) => !leaders.includes(id))!;
+    s = aiDiplomacy(s, k, profile);
+    const alliance = findAllianceOf(getAlliances(s), k)!;
+    expect(alliance.founderId).toBe(k);
+    expect(alliance.invites).toHaveLength(1);
+    const invited = alliance.invites[0]!;
+    expect(s.empires[invited]!.isAI).toBe(true);
+    expect(leaders).not.toContain(invited);
+    s = aiDiplomacy(s, invited, profile);
+    expect(findAllianceOf(getAlliances(s), invited)?.id).toBe(alliance.id);
+  });
+
+  it('gründet nicht ohne Bereitschaft, nicht als Spitzenreiter, nicht ohne ähnlich großen Partner', () => {
+    const s = game();
+    const [k] = aiIds(s);
+    expect(getAlliances(aiDiplomacy(s, k!, never))).toEqual([]);
+    // k als einziger Riese: Spitzenreiter und ohne ähnlichen Partner
+    const big = updateEmpire(s, k!, (e) => ({ ...e, quadrants: e.quadrants * 10 }));
+    expect(getAlliances(aiDiplomacy(big, k!, profile))).toEqual([]);
+    expect(aiSimilarSize(100, 100 * AI_ALLIANCE_SIZE_RATIO)).toBe(true);
+    expect(aiSimilarSize(100, 100 * AI_ALLIANCE_SIZE_RATIO + 1)).toBe(false);
+  });
+
+  it('Balancing-Schutz: höchstens AI_ALLIANCE_MAX_MEMBERS je Allianz und AI_ALLIANCE_MAX_SHARE der KI verbündet', () => {
+    let s = game(12);
+    s = withLeaders(s, getSortedEmpireIds(s).slice(0, AI_ALLIANCE_TOP_EXCLUDED));
+    // Viele Diplomatie-Runden mit voller Bereitschaft
+    for (let round = 0; round < 12; round++) {
+      for (const id of aiIds(s)) s = aiDiplomacy(s, id, profile);
+      s = { ...s, tick: s.tick + AI_DIPLOMACY_INTERVAL_TICKS };
+    }
+    const alliances = getAlliances(s);
+    expect(alliances.length).toBeGreaterThan(0);
+    for (const a of alliances) expect(a.members.length + a.invites.length).toBeLessThanOrEqual(AI_ALLIANCE_MAX_MEMBERS);
+    const committed = aiIds(s).filter((id) => alliances.some((a) => a.members.includes(id) || a.invites.includes(id)));
+    expect(committed.length).toBeLessThanOrEqual(AI_ALLIANCE_MAX_SHARE * aiIds(s).length);
+  });
+
+  it('Zerfall: ein Mitglied, das weit über die anderen wächst, tritt aus', () => {
+    let s = game();
+    const [k1, k2] = aiIds(s);
+    s = applyAction(s, { type: 'ALLIANCE_FOUND', empireId: k1!, name: 'Stellar Foedus', tag: 'STEF' });
+    s = applyAction(s, { type: 'ALLIANCE_INVITE', empireId: k1!, targetId: k2! });
+    s = applyAction(s, { type: 'ALLIANCE_ACCEPT', empireId: k2!, allianceId: 1 });
+    s = updateEmpire(s, k2!, (e) => ({ ...e, quadrants: e.quadrants * 3 }));
+    expect(getEmpireScore(s.empires[k2!]!)).toBeGreaterThan(2 * getEmpireScore(s.empires[k1!]!));
+    s = aiDiplomacy(s, k2!, never);
+    expect(findAllianceOf(getAlliances(s), k2!)).toBeUndefined();
+  });
+
+  it('Namen: frei, Kürzel aus Wortstamm und Bündniswort, bei Belegung mit Zählung', () => {
+    const first = aiAllianceName(createRng(1), []);
+    expect(first.name).toMatch(/^[A-Z][a-z]+ [A-Z][a-z]+$/);
+    expect(first.tag).toMatch(/^[A-Z]{4}$/);
+    const taken = [{ id: 1, name: first.name, tag: first.tag, founderId: 'x', members: ['x'], invites: [], foundedTick: 0 }];
+    const again = aiAllianceName(createRng(1), taken);
+    expect(again.name.toLowerCase()).not.toBe(first.name.toLowerCase());
+  });
+
+  it('geteilte Aufklärung: die KI nutzt den jüngsten Bericht eines Verbündeten', () => {
+    let s = game(3);
+    const [k1, k2] = aiIds(s);
+    const report: KnownIntel = { tick: s.tick, intel: s.empires[H]!.knownIntel[k1!]?.intel ?? ({} as KnownIntel['intel']) };
+    s = updateEmpire(s, k2!, (e) => ({ ...e, knownIntel: { ...e.knownIntel, [H]: report } }));
+    expect(aiFreshIntel(s, s.empires[k1!]!, H)).toBeUndefined();
+    s = applyAction(s, { type: 'ALLIANCE_FOUND', empireId: k1!, name: 'Stellar Foedus', tag: 'STEF' });
+    s = applyAction(s, { type: 'ALLIANCE_INVITE', empireId: k1!, targetId: k2! });
+    s = applyAction(s, { type: 'ALLIANCE_ACCEPT', empireId: k2!, allianceId: 1 });
+    expect(aiFreshIntel(s, s.empires[k1!]!, H)).toBe(report);
+  });
+
+  it('runAiTurns lässt sich ohne Diplomatie ausführen (Vergleich in der Simulation) und bleibt deterministisch', () => {
+    const s = game();
+    expect(getAlliances(runAiTurns(s, { diplomacy: false }))).toEqual([]);
+    expect(runAiTurns(s)).toEqual(runAiTurns(s));
+  });
+});

@@ -246,6 +246,16 @@ describe('Ansichten rendern ohne Fehler', () => {
     expect(html).toMatch(/Dein Platz: \d+ von \d+/);
   });
 
+  it('Rangliste der Allianzen: KI-Allianz gekennzeichnet (Phase 127)', () => {
+    const s = createSession({ playerName: 'Rangler', race: 'terran', opponents: 3, seed: 4 });
+    const [k1, k2] = Object.values(s.state.empires).filter((e) => e.isAI).map((e) => e.id);
+    let state = applyAction(s.state, { type: 'ALLIANCE_FOUND', empireId: k1!, name: 'Stellar Foedus', tag: 'STEF' });
+    state = applyAction(state, { type: 'ALLIANCE_INVITE', empireId: k1!, targetId: k2! });
+    state = applyAction(state, { type: 'ALLIANCE_ACCEPT', empireId: k2!, allianceId: 1 });
+    const html = renderToStaticMarkup(<Ranking game={api({ ...s, state })} />);
+    expect(html).toMatch(/Stellar Foedus <span class="tag alliance-tag">\[STEF\]<\/span><span class="tag">KI<\/span>/);
+  });
+
   it('Galaxie: erreichbare Ziele mit Aktionen, gesperrte gesammelt mit Grund', () => {
     const html = renderToStaticMarkup(<Galaxy game={game} navigate={() => {}} />);
     expect(html).toContain('Erreichbare Ziele');

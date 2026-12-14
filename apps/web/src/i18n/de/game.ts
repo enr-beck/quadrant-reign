@@ -296,7 +296,7 @@ export const reasons = {
   UNKNOWN_QUEUE_MODE: 'Unbekannte Abarbeitung der Warteschlange',
   // Allianzen (Phase 91)
   TARGET_ALLIED: 'Ziel ist in deiner Allianz',
-  ALLIANCE_AI_EXCLUDED: 'Allianzen gibt es nur zwischen Spielern, nicht mit der KI',
+  ALLIANCE_AI_EXCLUDED: 'Spieler verbünden sich nur mit Spielern, KI-Imperien nur untereinander',
   ALREADY_IN_ALLIANCE: 'Bereits in einer Allianz',
   NOT_IN_ALLIANCE: 'Du bist in keiner Allianz',
   NOT_ALLIANCE_FOUNDER: 'Nur der Gründer der Allianz darf das',

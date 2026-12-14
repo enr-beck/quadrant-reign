@@ -67,6 +67,8 @@ import {
 } from './constants';
 import { getSpyShipType } from './espionage';
 import { getAiDefenseFloor } from './aiDefenseFloor';
+import { aiDiplomacy } from './aiDiplomacy';
+import { findAllianceOf, getAlliances } from './alliances';
 import { empireFromIntel, guessShipsFromScore } from './intel';
 import { ceilSafe, floorSafe } from './math';
 import { getMaxCount, type CountedAction } from './maxCount';
@@ -949,11 +951,17 @@ export function isSpiedRecentlyByAi(state: GameState, targetId: EmpireId, spying
 }
 
 /**
- * Eigener Bericht über ein Ziel, der jung genug für Entscheidungen ist (Phase 63: die KI kennt andere nur aus
- * Aufklärung, öffentlich ist nur die Punktzahl).
+ * Jüngster Bericht über ein Ziel, der jung genug für Entscheidungen ist (Phase 63: die KI kennt andere nur aus
+ * Aufklärung, öffentlich ist nur die Punktzahl). Seit Phase 127 zählen auch die Berichte der Verbündeten (geteilte
+ * Aufklärung wie für Menschen in Phase 124); bei gleichem Alter der eigene.
  */
 export function aiFreshIntel(state: GameState, empire: Empire, targetId: EmpireId): KnownIntel | undefined {
-  const known = empire.knownIntel[targetId];
+  let known = empire.knownIntel[targetId];
+  const alliance = findAllianceOf(getAlliances(state), empire.id);
+  for (const allyId of alliance?.members ?? []) {
+    const report = allyId === empire.id ? undefined : state.empires[allyId]?.knownIntel[targetId];
+    if (report && (!known || report.tick > known.tick)) known = report;
+  }
   return known && state.tick - known.tick <= AI_INTEL_MAX_AGE_TICKS ? known : undefined;
 }
 
@@ -1121,9 +1129,11 @@ export function aiAttack(state: GameState, id: EmpireId, profile: AiProfile): Ga
  * → Spionage → Angriff. Forschung kommt zuerst, weil sie nur durch ihre Dauer begrenzt ist (Phase 50); Expansion
  * kommt nach Flotte, damit sie nicht alles aufbraucht.
  */
-export function runAiTurn(state: GameState, id: EmpireId): GameState {
+export function runAiTurn(state: GameState, id: EmpireId, options: AiTurnOptions = {}): GameState {
   const profile = AI_PROFILES[empireOf(state, id).race];
   let s = state;
+  // Phase 127: Diplomatie zuerst, damit Spionage und Angriff schon die neuen Verbündeten schonen
+  if (options.diplomacy !== false) s = aiDiplomacy(s, id, profile);
   s = aiUpdateDemand(s, id, profile);
   s = aiResearch(s, id, profile);
   s = aiDemolish(s, id, profile);
@@ -1140,11 +1150,17 @@ export function runAiTurn(state: GameState, id: EmpireId): GameState {
   return s;
 }
 
+/** Schalter für einen KI-Zug; nur die Simulation schaltet etwas ab (Vergleich mit und ohne KI-Allianzen). */
+export interface AiTurnOptions {
+  /** KI-Allianzen (Phase 127); Standard an */
+  diplomacy?: boolean;
+}
+
 /** Lässt alle KI-Imperien (sortierte IDs) ziehen. Vor advanceTick aufzurufen. */
-export function runAiTurns(state: GameState): GameState {
+export function runAiTurns(state: GameState, options: AiTurnOptions = {}): GameState {
   let s = state;
   for (const id of getSortedEmpireIds(state)) {
-    if (s.empires[id]?.isAI) s = runAiTurn(s, id);
+    if (s.empires[id]?.isAI) s = runAiTurn(s, id, options);
   }
   return s;
 }

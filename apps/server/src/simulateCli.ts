@@ -18,6 +18,9 @@
  *                                           zweimal, mit wirksamen und mit wirkungslosen Fähigkeiten bei gleichen Kosten,
  *                                           Sonderprojekte für alle Rassen früh erzwungen; Quadranten je Rasse, Spezial-
  *                                           schiffe je Angriff und Wirkung je Fähigkeit (lohnt erst mit --ticks 1500)
+ *   npm run simulate -- --alliances 1       zusätzlich KI-Allianzen (Phase 127, simulateAlliances.ts): jeder Seed zweimal,
+ *                                           mit und ohne KI-Diplomatie; Allianzen, Punkte (KI verbündet/allein, Spieler)
+ *                                           und Angriffe KI → Mensch bzw. KI → KI im Vergleich
  */
 import { availableParallelism } from 'node:os';
 import { pathToFileURL } from 'node:url';
@@ -58,6 +61,7 @@ import {
   type HostileAction,
   type HostileKind,
 } from '@quadrant-reign/game-core';
+import { collectAllianceStats, formatAlliances, type AllianceStats } from './simulateAlliances';
 import { collectSpecialEvent, collectSpecialFinal, collectSpecialTick, formatSpecial, withSpecialSetup, type SpecialStats, type SpecialVariant } from './simulateSpecial';
 
 export interface SimulationOptions {
@@ -76,9 +80,11 @@ export interface SimulationOptions {
   jobs: number;
   /** Spezialschiff-Vergleich (Phase 115): 1 = an, 0 = aus */
   special: number;
+  /** KI-Allianzen mit/ohne Diplomatie vergleichen (Phase 127): 1 = an, 0 = aus */
+  alliances: number;
 }
 
-export const DEFAULT_SIMULATION: SimulationOptions = { ticks: 600, seeds: 5, ai: 20, players: 2, bucket: 100, theft: 0, diagnose: 0, jobs: 0, special: 0 };
+export const DEFAULT_SIMULATION: SimulationOptions = { ticks: 600, seeds: 5, ai: 20, players: 2, bucket: 100, theft: 0, diagnose: 0, jobs: 0, special: 0, alliances: 0 };
 
 type Group = 'KI' | 'passiv' | 'aktiv';
 const GROUPS: readonly Group[] = ['KI', 'passiv', 'aktiv'];
@@ -119,6 +125,8 @@ interface RunResult {
   rebuild: Record<Group, { demolished: number; dismissed: number }>;
   /** Spezialschiff-Vergleich (Phase 115): Summen je KI-Rasse, nur mit --special */
   special?: SpecialStats;
+  /** KI-Allianzen (Phase 127), nur mit --alliances */
+  alliances?: AllianceStats;
 }
 
 /**
@@ -141,11 +149,11 @@ function peacefulTurn(state: GameState, id: EmpireId): GameState {
  * Eine Partie. Mit --special läuft sie mit früh erzwungenen Sonderprojekten und, bei `variant` „neutral“, mit
  * wirkungslosen Fähigkeiten der Spezialschiffe (withSpecialSetup).
  */
-export function runSimulation(seed: number, options: SimulationOptions, variant: SpecialVariant = 'real'): RunResult {
-  return options.special > 0 ? withSpecialSetup(variant, () => simulate(seed, options)) : simulate(seed, options);
+export function runSimulation(seed: number, options: SimulationOptions, variant: SpecialVariant = 'real', diplomacy = true): RunResult {
+  return options.special > 0 ? withSpecialSetup(variant, () => simulate(seed, options, diplomacy)) : simulate(seed, options, diplomacy);
 }
 
-function simulate(seed: number, options: SimulationOptions): RunResult {
+function simulate(seed: number, options: SimulationOptions, diplomacy: boolean): RunResult {
   const players: { name: string; race: (typeof RACE_IDS)[number]; isAI: boolean; group: Group }[] = [];
   for (let i = 0; i < options.ai; i++) players.push({ name: `KI ${i + 1}`, race: RACE_IDS[i % RACE_IDS.length]!, isAI: true, group: 'KI' });
   for (const group of ['passiv', 'aktiv'] as const) {
@@ -172,6 +180,7 @@ function simulate(seed: number, options: SimulationOptions): RunResult {
   let lastEventId = 0;
   const special: SpecialStats | undefined = options.special > 0 ? {} : undefined;
   const isAi = (id: EmpireId) => groupOf[id] === 'KI';
+  const allianceChanges = { founded: 0, left: 0, kicked: 0 };
   const collect = () => {
     const fresh = getHostileActions(s, lastEventId);
     actions.push(...fresh);
@@ -180,6 +189,7 @@ function simulate(seed: number, options: SimulationOptions): RunResult {
       if (special && isAi(e.empireId)) collectSpecialEvent(special, s, e, raceOf[e.empireId]!);
       if (e.type === 'BUILDINGS_DEMOLISHED') rebuild[groupOf[e.empireId]!].demolished += e.count;
       if (e.type === 'SHIPS_DISMISSED') rebuild[groupOf[e.empireId]!].dismissed += e.count;
+      if (e.type === 'ALLIANCE' && e.subjectId === e.empireId && (e.change === 'founded' || e.change === 'left' || e.change === 'kicked')) allianceChanges[e.change]++;
       if (e.type !== 'SHIPS_DECAYED') continue;
       const d = decay[groupOf[e.empireId]!];
       d.events++;
@@ -192,7 +202,7 @@ function simulate(seed: number, options: SimulationOptions): RunResult {
   for (let t = 0; t < options.ticks; t++) {
     if (options.diagnose > 0 && t > 0 && t % options.diagnose === 0) sampleDiagnose(s, ids, groupOf, diagnose);
     if (options.theft > 0 && t > 0 && t % options.theft === 0) sampleTheft(s, ids, groupOf, theft);
-    s = runAiTurns(s);
+    s = runAiTurns(s, { diplomacy });
     for (const id of ids) if (groupOf[id] === 'aktiv') s = peacefulTurn(s, id);
     collect();
     if (special) collectSpecialTick(special, s, isAi);
@@ -200,7 +210,8 @@ function simulate(seed: number, options: SimulationOptions): RunResult {
     collect();
   }
   if (special) collectSpecialFinal(special, s, isAi);
-  return { actions, theft, diagnose, groupOf, raceOf, final: s, decay, rebuild, ...(special ? { special } : {}) };
+  const alliances = options.alliances > 0 ? { ...collectAllianceStats(s, groupOf, actions), ...allianceChanges } : undefined;
+  return { actions, theft, diagnose, groupOf, raceOf, final: s, decay, rebuild, ...(special ? { special } : {}), ...(alliances ? { alliances } : {}) };
 }
 
 /** Wert von Credits, Titanium und Nexium in Credits zum aktuellen Durchschnittspreis der Märkte. */
@@ -418,7 +429,7 @@ export function formatSimulation(runs: readonly RunResult[], options: Simulation
   return out;
 }
 
-const USAGE = 'Aufruf: npm run simulate [-- --ticks N --seeds N --ai N --players N --bucket N --theft N --diagnose N --jobs N --special 1]';
+const USAGE = 'Aufruf: npm run simulate [-- --ticks N --seeds N --ai N --players N --bucket N --theft N --diagnose N --jobs N --special 1 --alliances 1]';
 
 export function parseSimulationArgs(args: readonly string[]): SimulationOptions | null {
   const options = { ...DEFAULT_SIMULATION };
@@ -440,11 +451,13 @@ export function runSimulateCommand(args: readonly string[], out: (line: string) 
   }
   const runs: RunResult[] = [];
   const neutral: RunResult[] = [];
+  const peaceful: RunResult[] = [];
   for (let seed = 1; seed <= options.seeds; seed++) {
     runs.push(runSimulation(seed, options));
     if (options.special > 0) neutral.push(runSimulation(seed, options, 'neutral'));
+    if (options.alliances > 0) peaceful.push(runSimulation(seed, options, 'real', false));
   }
-  for (const line of formatAll(runs, neutral, options)) out(line);
+  for (const line of formatAll(runs, neutral, options, peaceful)) out(line);
   return 0;
 }
 
@@ -458,19 +471,22 @@ interface WorkerTask {
   simulateSeed: number;
   options: SimulationOptions;
   variant: SpecialVariant;
+  /** false: ohne KI-Diplomatie (Vergleich mit --alliances) */
+  diplomacy: boolean;
 }
 
-/** Normale Auswertung (wirksame Läufe), mit --special zusätzlich der Vergleich. */
-function formatAll(runs: readonly RunResult[], neutral: readonly RunResult[], options: SimulationOptions): string[] {
+/** Normale Auswertung (wirksame Läufe), mit --special bzw. --alliances zusätzlich der Vergleich. */
+function formatAll(runs: readonly RunResult[], neutral: readonly RunResult[], options: SimulationOptions, withoutDiplomacy: readonly RunResult[] = []): string[] {
   const lines = formatSimulation(runs, options);
-  if (options.special <= 0) return lines;
-  return [...lines, ...formatSpecial(runs.map((r) => r.special ?? {}), neutral.map((r) => r.special ?? {}))];
+  if (options.special > 0) lines.push(...formatSpecial(runs.map((r) => r.special ?? {}), neutral.map((r) => r.special ?? {})));
+  if (options.alliances > 0) lines.push('', ...formatAlliances(runs.map((r) => r.alliances!), withoutDiplomacy.map((r) => r.alliances!)));
+  return lines;
 }
 
 /** Rechnet einen Seed in einem Worker-Thread (dieselbe Datei, siehe unten). */
-function runSimulationInWorker(seed: number, options: SimulationOptions, variant: SpecialVariant = 'real'): Promise<RunResult> {
+function runSimulationInWorker(seed: number, options: SimulationOptions, variant: SpecialVariant = 'real', diplomacy = true): Promise<RunResult> {
   return new Promise((done, fail) => {
-    const task: WorkerTask = { simulateSeed: seed, options, variant };
+    const task: WorkerTask = { simulateSeed: seed, options, variant, diplomacy };
     const worker = new Worker(new URL(import.meta.url), { workerData: task });
     worker.once('message', (result: RunResult) => done(result));
     worker.once('error', fail);
@@ -495,28 +511,30 @@ export async function runSimulateCommandParallel(
   if (jobs <= 1) return runSimulateCommand(args, out, err);
   const runs: RunResult[] = new Array<RunResult>(options.seeds);
   const neutral: RunResult[] = new Array<RunResult>(options.special > 0 ? options.seeds : 0);
-  // je Seed eine Aufgabe, mit --special zusätzlich die neutrale Variante
-  const tasks: { seed: number; variant: SpecialVariant }[] = [];
+  const peaceful: RunResult[] = new Array<RunResult>(options.alliances > 0 ? options.seeds : 0);
+  // je Seed eine Aufgabe, mit --special zusätzlich die neutrale Variante, mit --alliances die ohne Diplomatie
+  const tasks: { seed: number; variant: SpecialVariant; diplomacy: boolean }[] = [];
   for (let seed = 1; seed <= options.seeds; seed++) {
-    tasks.push({ seed, variant: 'real' });
-    if (options.special > 0) tasks.push({ seed, variant: 'neutral' });
+    tasks.push({ seed, variant: 'real', diplomacy: true });
+    if (options.special > 0) tasks.push({ seed, variant: 'neutral', diplomacy: true });
+    if (options.alliances > 0) tasks.push({ seed, variant: 'real', diplomacy: false });
   }
   let next = 0;
   const lane = async () => {
     while (next < tasks.length) {
-      const { seed, variant } = tasks[next++]!;
-      const result = await runSimulationInWorker(seed, options, variant);
-      (variant === 'real' ? runs : neutral)[seed - 1] = result;
+      const { seed, variant, diplomacy } = tasks[next++]!;
+      const result = await runSimulationInWorker(seed, options, variant, diplomacy);
+      (!diplomacy ? peaceful : variant === 'real' ? runs : neutral)[seed - 1] = result;
     }
   };
   await Promise.all(Array.from({ length: simulationJobs({ ...options, seeds: tasks.length }) }, lane));
-  for (const line of formatAll(runs, neutral, options)) out(line);
+  for (const line of formatAll(runs, neutral, options, peaceful)) out(line);
   return 0;
 }
 
 const task = workerData as WorkerTask | undefined;
 if (!isMainThread && parentPort && task?.simulateSeed) {
-  parentPort.postMessage(runSimulation(task.simulateSeed, task.options, task.variant));
+  parentPort.postMessage(runSimulation(task.simulateSeed, task.options, task.variant, task.diplomacy));
 } else if (isMainThread && process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   runSimulateCommandParallel(process.argv.slice(2), (l) => console.log(l), (l) => console.error(l)).then(
     (code) => {

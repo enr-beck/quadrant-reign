@@ -60,11 +60,14 @@ const BASE_AI_PROFILE: AiProfile = {
   attackChancePerTick: 0.15,
   attackMargin: 1.3,
   marketMargin: 0.05,
+  // Phase 127: Grundwert; stärkere Rassen (Chitari, Terraner) seltener, schwache (Nyxari, Kollektiv, Umbrite) öfter
+  allianceWillingness: 0.15,
 };
 
 const AI_PROFILES_WITHOUT_SPECIAL: Readonly<Record<RaceId, AiProfile>> = {
   terran: {
     ...BASE_AI_PROFILE,
+    allianceWillingness: 0.05,
     researchPlan: researchPlan(
       [
         ['economicDevelopment', 3], ['defenseBelt', 2], ['deepDrilling', 2], ['colonialAdministration', 2],
@@ -104,6 +107,7 @@ const AI_PROFILES_WITHOUT_SPECIAL: Readonly<Record<RaceId, AiProfile>> = {
   },
   nyxari: {
     ...BASE_AI_PROFILE,
+    allianceWillingness: 0.3,
     researchPlan: researchPlan(
       [
         ['economicDevelopment', 2], ['weaponTech', 2], ['cloakingFields', 2], ['economicDevelopment', 3],
@@ -126,6 +130,7 @@ const AI_PROFILES_WITHOUT_SPECIAL: Readonly<Record<RaceId, AiProfile>> = {
   },
   collective: {
     ...BASE_AI_PROFILE,
+    allianceWillingness: 0.3,
     researchPlan: researchPlan(
       [
         ['economicDevelopment', 2], ['deepDrilling', 2], ['extendedCapacity', 2], ['weaponTech', 2],
@@ -222,6 +227,7 @@ const AI_PROFILES_WITHOUT_SPECIAL: Readonly<Record<RaceId, AiProfile>> = {
   // Kaum Verluste, viel Eroberung: greifen oft und schon mit knappem Vorteil an
   chitari: {
     ...BASE_AI_PROFILE,
+    allianceWillingness: 0.05,
     researchPlan: researchPlan(
       [
         ['weaponTech', 3], ['economicDevelopment', 2], ['defenseBelt', 2], ['weaponTech', 5],
@@ -265,6 +271,7 @@ const AI_PROFILES_WITHOUT_SPECIAL: Readonly<Record<RaceId, AiProfile>> = {
   // Starke Spionageabwehr, schnelle Flotten
   umbrite: {
     ...BASE_AI_PROFILE,
+    allianceWillingness: 0.3,
     researchPlan: researchPlan(
       [
         ['economicDevelopment', 2], ['defenseBelt', 2], ['defenseGrid', 2], ['weaponTech', 3],

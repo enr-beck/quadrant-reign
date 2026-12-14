@@ -1229,4 +1229,9 @@ export interface AiProfile {
   attackChancePerTick: number;
   /** Angriff nur, wenn eigene Angriffskraft ≥ Verteidigung × attackMargin */
   attackMargin: number;
+  /**
+   * Phase 127: Chance je Diplomatie-Prüfung (AI_DIPLOMACY_INTERVAL_TICKS), als KI ohne Allianz eine zu gründen.
+   * 0 = gründet nie (nimmt Einladungen trotzdem an).
+   */
+  allianceWillingness: number;
 }

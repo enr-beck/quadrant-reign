@@ -202,6 +202,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 | 124 | Allianzen ausbauen: Angriffswarnung, geteilte Aufklärung, Sperre nach Austritt, kein Beitritt bei laufendem Angriff ✅ (umgesetzt 2026-12-14, Version 0.96.0) | [phase-124-alliance-security.md](phase-124-alliance-security.md) |
 | 125 | Seasons: Admin-Knopf „neue Season“, Siegbedingung, „Meine Seasons“ im Konto ✅ (umgesetzt 2026-12-14, Version 0.96.0) | [phase-125-season-rest.md](phase-125-season-rest.md) |
 | 126 | Gemeinsame Bau-Warteschlange: eine sortierbare Liste für alles, Schalter „streng / erstes machbares“ ✅ (umgesetzt 2026-12-14, Version 0.96.0) | [phase-126-shared-queue.md](phase-126-shared-queue.md) |
+| 127 | KI-Allianzen (Variante A: nur KI unter sich): Diplomatie-Schritt, Zerfall, Balancing-Schutz, geteilte Aufklärung, Messung mit `simulate --alliances` ✅ (umgesetzt 2026-12-14, Version 0.96.0) | [phase-127-ai-alliances.md](phase-127-ai-alliances.md) |
 
 Laufende bzw. neue Phasen: Zeile in dieser Tabelle ergänzen (Status in der Phasen-Datei pflegen).
 

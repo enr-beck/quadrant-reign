@@ -110,7 +110,7 @@ function AllianceRanking({ game }: { game: GameApi }) {
               </tr>
             </thead>
             <tbody>
-              {ranking.map(({ rank, alliance, points, quadrants, members, behind }) => {
+              {ranking.map(({ rank, alliance, points, quadrants, members, behind, ai }) => {
                 const isOwn = alliance === own?.alliance;
                 const names = alliance.members.map((id) => view.empires[id]?.name).filter((n) => n !== undefined).join(', ');
                 return (
@@ -119,6 +119,7 @@ function AllianceRanking({ game }: { game: GameApi }) {
                     <td>
                       {alliance.name} <span className="tag alliance-tag">[{alliance.tag}]</span>
                       {isOwn && <span className="tag">{a.yours}</span>}
+                      {ai && <span className="tag">{t.ai}</span>}
                     </td>
                     <td className="num" data-label={a.members} title={names}>{fmt(members)}</td>
                     <QuadrantCell quadrants={quadrants} />

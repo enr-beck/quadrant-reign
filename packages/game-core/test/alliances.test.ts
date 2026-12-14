@@ -66,7 +66,8 @@ describe('Allianz gründen', () => {
     expect(reasonOf(s, found(B, 'STERNENBUND', 'XY'))).toBe(REASONS.ALLIANCE_NAME_TAKEN);
     expect(reasonOf(s, found(B, 'Anderer Bund', 'sb'))).toBe(REASONS.ALLIANCE_TAG_TAKEN);
     expect(reasonOf(s, found(A, 'Zweiter Bund', 'ZB'))).toBe(REASONS.ALREADY_IN_ALLIANCE);
-    expect(reasonOf(game(), found(AI))).toBe(REASONS.ALLIANCE_AI_EXCLUDED);
+    // Phase 127: Auch die KI darf gründen (Variante A, nur mit anderen KI-Imperien)
+    expect(reasonOf(game(), found(AI))).toBeUndefined();
   });
 
   it('bereinigt Steuerzeichen im Namen und lässt im Kürzel nur Buchstaben und Ziffern zu', () => {

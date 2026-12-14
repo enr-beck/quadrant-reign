@@ -512,6 +512,8 @@ export class GameRoom {
     const messages: ChatMessage[] = [];
     for (const event of this.gameState.events) {
       if (event.id < this.noticedEventId || event.type !== 'ALLY_ATTACKED' || event.empireId !== event.targetId) continue;
+      // KI-Allianzen (Phase 127) haben niemanden, der den Kanal liest
+      if (this.gameState.empires[event.targetId]?.isAI) continue;
       messages.push(this.chat.system(allianceChannel(event.allianceId), { kind: 'allyAttacked', targetId: event.targetId, arrivalTick: event.arrivalTick }, now));
     }
     this.noticedEventId = this.gameState.nextEventId;

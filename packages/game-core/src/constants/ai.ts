@@ -167,3 +167,38 @@ export const AI_GUESS_HOME_COMBAT_SHARE = 0.4;
 export const AI_DEFENSE_FLOOR_MAX_AGE_TICKS = AI_INTEL_MAX_AGE_TICKS;
 /** Wahrscheinlichkeitsgrenzen für die Missionswahl der KI: < recon → Aufklärung, < theft → Raub, sonst Sabotage. */
 export const AI_SPY_MISSION_THRESHOLDS = { recon: 0.4, theft: 0.8 } as const;
+
+// ---------------------------------------------------------------------------
+// KI-Allianzen (Phase 127, Variante A: nur KI-Imperien unter sich; Messwerte in planning/phase-127-ai-alliances.md)
+// ---------------------------------------------------------------------------
+
+/** Die KI prüft ihre Diplomatie nur alle so viele Ticks (alle Bots im selben Tick, deterministisch). */
+export const AI_DIPLOMACY_INTERVAL_TICKS = 12;
+/** Frühester Tick für KI-Allianzen: erst wenn sich Größen unterscheiden lassen. */
+export const AI_ALLIANCE_MIN_TICK = 48;
+/** Balancing-Schutz: höchstens so viele Mitglieder je KI-Allianz (Menschen: ALLIANCE_MAX_MEMBERS). */
+export const AI_ALLIANCE_MAX_MEMBERS = 3;
+/** Balancing-Schutz: höchstens dieser Anteil aller KI-Imperien ist verbündet oder eingeladen. */
+export const AI_ALLIANCE_MAX_SHARE = 0.5;
+/** Balancing-Schutz: die so vielen punktstärksten Imperien (Menschen mitgezählt) gründen keine KI-Allianz und treten keiner bei. */
+export const AI_ALLIANCE_TOP_EXCLUDED = 3;
+/** Partner nur bei ähnlicher Größe: größere ÷ kleinere Punktzahl höchstens so viel (wie ein enger Größenkorridor). */
+export const AI_ALLIANCE_SIZE_RATIO = 1.5;
+/**
+ * Zerfall: Hat ein Mitglied mehr als so viel mal den Schnitt der übrigen, tritt es aus; hat es weniger als den Schnitt
+ * geteilt durch diesen Wert, entfernt der Gründer es.
+ */
+export const AI_ALLIANCE_SPLIT_RATIO = 2;
+/** Zerfall: Chance je Diplomatie-Prüfung, dass ein Mitglied ohne Grund austritt. */
+export const AI_ALLIANCE_LEAVE_CHANCE = 0.01;
+/** Versuche für einen freien Namen bzw. ein freies Kürzel, danach mit Zählung. */
+export const AI_ALLIANCE_NAME_MAX_ATTEMPTS = 8;
+/**
+ * Namen der KI-Allianzen: Wortstamm + Endung + Bündniswort (Muster wie die KI-Imperiumsnamen, Phase 76; Kunstwörter,
+ * deshalb ohne Übersetzung). Das Kürzel sind die ersten drei Buchstaben des Worts und der erste des Bündnisworts.
+ */
+export const AI_ALLIANCE_NAME_PARTS = {
+  stems: ['Astr', 'Nebul', 'Stell', 'Orb', 'Lum', 'Vort', 'Cael', 'Sider', 'Ferr', 'Umbr', 'Ign', 'Cryst', 'Zephyr', 'Obsid', 'Quas', 'Helic'],
+  endings: ['ar', 'um', 'is', 'ex', 'ion', 'ora', 'ia', 'ax'],
+  pacts: ['Foedus', 'Concordia', 'Unio', 'Pactum', 'Societas', 'Liga', 'Tessera', 'Vinculum'],
+} as const;

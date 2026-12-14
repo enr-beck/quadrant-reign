@@ -56,6 +56,8 @@ export interface AllianceRankingEntry {
   points: number;
   /** Summe der Quadranten der Mitglieder */
   quadrants: number;
+  /** Phase 127: KI-Allianz (alle Mitglieder sind KI-Imperien) */
+  ai: boolean;
   /** Anzahl der Mitglieder (nur Imperien, die es noch gibt) */
   members: number;
   /** Punkte Rückstand auf die nächstbessere Allianz mit mehr Punkten; 0 für die Spitze */
@@ -78,6 +80,7 @@ export function getAllianceRanking(
         points: members.reduce((sum, e) => sum + getRankingPoints(e.score), 0),
         quadrants: members.reduce((sum, e) => sum + e.quadrants, 0),
         members: members.length,
+        ai: members.length > 0 && members.every((e) => e.isAI),
       };
     })
     .sort((a, b) => b.points - a.points || (a.alliance.id < b.alliance.id ? -1 : a.alliance.id > b.alliance.id ? 1 : 0));

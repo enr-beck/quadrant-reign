@@ -11,6 +11,7 @@ export const newsEntries = {
       added('Allianzen: Fliegt eine Angriffsflotte auf ein Mitglied zu, warnt das Spiel alle Mitglieder mit dem Ankunftstick, auch im Allianz-Chat. Spionageberichte deiner Verbündeten stehen automatisch unter „Allianz“ in den Berichten.'),
       added('Seasons: Im Konto siehst du unter „Meine Seasons“ deine beendeten Seasons mit Platz und Punkten. Die Spielleitung kann eine Siegbedingung einschalten: Wer lange genug einen großen Teil aller Punkte hält, gewinnt die Season vorzeitig. Der Season-Hinweis zeigt, wer gerade darauf zusteuert.'),
       added('Warteschlange: Alles, was du einreihst, steht jetzt in einer gemeinsamen Liste im neuen Reiter „Warteschlange“. Sortiere sie mit den Pfeilen (⤒ ganz nach oben) und wähle, ob streng der Reihe nach gebaut wird oder jeweils der erste machbare Eintrag startet.'),
+      added('KI-Imperien schließen sich jetzt untereinander zu kleinen Allianzen zusammen und teilen ihre Aufklärung. Mit Spielern verbünden sie sich nicht; in der Allianz-Rangliste sind KI-Allianzen gekennzeichnet.'),
       changed('Allianzen: Nach Austritt oder Rauswurf greift ihr euch 24 Ticks lang nicht an, und in dieselbe Allianz geht es erst nach 96 Ticks zurück. Fliegt eine Flotte einer Allianz auf dich zu, kannst du ihr erst danach beitreten.'),
     ],
   },

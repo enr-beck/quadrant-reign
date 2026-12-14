@@ -139,7 +139,6 @@ const sameText = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 
 export function checkAllianceAction(ctx: AllianceRuleContext, action: AllianceAction): ValidationResult {
   const { actor, alliances } = ctx;
-  if (actor.isAI) return fail(REASONS.ALLIANCE_AI_EXCLUDED);
   const own = findAllianceOf(alliances, actor.id);
   switch (action.type) {
     case 'ALLIANCE_FOUND': {
@@ -159,7 +158,8 @@ export function checkAllianceAction(ctx: AllianceRuleContext, action: AllianceAc
       if (action.targetId === actor.id) return fail(REASONS.SELF_TARGET);
       const target = ctx.target(action.targetId);
       if (!target) return fail(REASONS.UNKNOWN_TARGET);
-      if (target.isAI) return fail(REASONS.ALLIANCE_AI_EXCLUDED);
+      // Phase 127 (Variante A): KI-Imperien verbünden sich nur untereinander, Menschen nur mit Menschen
+      if (target.isAI !== actor.isAI) return fail(REASONS.ALLIANCE_AI_EXCLUDED);
       if (target.allianceId !== undefined) return fail(REASONS.ALREADY_IN_ALLIANCE);
       if (alliance.invites.includes(action.targetId)) return fail(REASONS.ALREADY_INVITED);
       if (alliance.members.length + alliance.invites.length >= ALLIANCE_MAX_MEMBERS) return fail(REASONS.ALLIANCE_FULL);
@@ -184,6 +184,7 @@ export function checkAllianceAction(ctx: AllianceRuleContext, action: AllianceAc
       if (!alliance.invites.includes(actor.id)) return fail(REASONS.NOT_INVITED);
       if (action.type === 'ALLIANCE_DECLINE') return OK;
       if (own) return fail(REASONS.ALREADY_IN_ALLIANCE);
+      if (alliance.members.some((id) => (ctx.target(id)?.isAI ?? actor.isAI) !== actor.isAI)) return fail(REASONS.ALLIANCE_AI_EXCLUDED);
       if (alliance.members.length >= ALLIANCE_MAX_MEMBERS) return fail(REASONS.ALLIANCE_FULL);
       if (getRejoinTick(ctx.allianceExits, ctx.tick, actor.id, alliance.id) !== null) return fail(REASONS.ALLIANCE_REJOIN_BLOCKED);
       // Kein Beitritt, solange ein Mitglied dieser Allianz eine Flotte auf dich zufliegen hat (Phase 124)
