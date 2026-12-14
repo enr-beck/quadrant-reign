@@ -30,12 +30,13 @@ Einstellungen (Zahnrad) für die übrigen acht Panels, alles als Schalter, Auswa
 - [x] Web: Panels lesen ihre Einstellungen, Texte de/en
 - [x] Browser-Test Desktop und Smartphone, Screenshots prüfen
 - [x] Version 0.95.0, CHANGELOG, Neuigkeiten, Anleitung-Screenshots
-- [ ] Commit, Push, CI/E2E grün, Tag v0.95.0 (User, 2026-12-14: „release es, wenn alle Tests grün sind“)
+- [x] Commit, Push, CI/E2E grün, Tag v0.95.0 (User, 2026-12-14: „release es, wenn alle Tests grün sind“)
 
 ## Statuslog
 - 2026-12-14: Phase angelegt; Umfang und Flotten-Filter mit dem User geklärt.
 - 2026-12-14: Umgesetzt. Typecheck ✅, Unit-Tests ✅ 1573 (neu: `overviewPanels.test.ts` „Einstellungen der Panels“ 7, `overviewLayout.test.ts` Größe aller Einstellungen 1), Build ✅. E2E lokal: chromium `e2e/game` + übrige Wurzel-Specs 139 ✅, `mobile/start-nav.spec.ts` mobile + iphone 78 ✅. Screenshots geprüft (Desktop alle Einstellungen, iPhone 375 px Imperium); Anleitungsbilder 02/03/12 neu (Zahnräder an allen Panels).
 
+- 2026-12-14: Veröffentlicht als v0.95.0 (Tag auf f40723f; CI und E2E vorher grün mit allen drei Projekten). Release, Pages und Deploy server ✅; /health: Version 0.95.0, Protokoll 48. Keine Schritte nach dem Deployment nötig.
 ## Implementierungsnotizen
 - Alle zwölf Panels sind jetzt einstellbar; `isConfigurablePanel` bleibt für künftige Panels ohne Einstellungen.
 - Auswertungen in game-core nehmen die Einstellungen als optionales zweites Argument (Standard = bisheriges Verhalten): `getThreatOverview`, `getQueueForecast`, `getRankingExcerpt`, `getMarketTicker`; neu `isThreatened`, `getAllianceRankingExcerpt`, `filterFleets`, `getHistoryWindow`, `getHistoryTrend`.
