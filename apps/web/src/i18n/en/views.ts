@@ -225,6 +225,7 @@ export const queue: Messages['queue'] = {
   finishIn: (n: N) => `done in ${n} tick(s) at the earliest`,
   finishAt: (time: string) => `around ${time} at the earliest`,
   up: (what: string) => `Move ${what} up`,
+  drag: (what: string) => `Move ${what}: drag or use the arrow keys`,
   down: (what: string) => `Move ${what} down`,
   remove: (what: string) => `Remove ${what}`,
   clear: 'Clear',
@@ -233,7 +234,7 @@ export const queue: Messages['queue'] = {
     `Remove ${single ? 'the entry' : `all ${n} entries`} from this queue? Nothing has been paid yet, so nothing is lost.`,
   clearFinal: 'Remove all',
   cancel: 'Cancel',
-  note: 'Entries start at the end of a tick as soon as resources and room allow; they are paid only when they start. Use ↑ and ↓ to change the order of this kind. All kinds together and the choice between strict order and “first possible” are in the “Queue” tab.',
+  note: 'Entries start at the end of a tick as soon as resources and room allow; they are paid only when they start. Drag the handle ⠿ or use ↑ and ↓ to change the order of this kind. All kinds together and the choice between strict order and “first possible” are in the “Queue” tab.',
 };
 
 export const inProgress: Messages['inProgress'] = {

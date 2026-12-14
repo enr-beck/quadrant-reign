@@ -1,13 +1,37 @@
 import { expect, test } from '../test';
 import { broodSession, fleetAndSpiesSession, fleetSession, hangarSession, loadSession, missionSession, overCapacitySession, marketSession, refinerySession, researchSlotsSession, researchTreeSession, siegeSession, specialShipSession } from '../fixtures';
 import { openMenu, openTab } from '../nav';
-import { startGame, screenshot, expectMobileLayout, forEachWidth } from './helpers';
+import type { Locator, Page } from '@playwright/test';
+import { startGame, screenshot, expectMobileLayout, forEachWidth, MIN_TAP_PX } from './helpers';
 
 // Smartphone: Bauen, Warteschlangen, Werft, Forschung, Aufträge und Markt
 
 // Die Tests sind unabhängig (eigene Seite, eigene Online-Namen): parallel auf alle Worker verteilen.
 // Sonst liefe die ganze Datei in einem Worker, und die Smartphone-Jobs in CI wären die langsamsten.
 test.describe.configure({ mode: 'parallel' });
+
+/**
+ * Zieht einen Eintrag per Finger am Griff vor einen anderen. Playwright kann in WebKit keine Touch-Gesten ausführen,
+ * deshalb Pointer-Ereignisse mit pointerType 'touch' (so meldet der Browser einen Finger), Schritt für Schritt wie beim Ziehen.
+ */
+async function touchDrag(page: Page, list: Locator, from: string, to: string, shot: string) {
+  const handle = list.getByRole('button', { name: `${from} verschieben: ziehen oder Pfeiltasten` });
+  await list.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  const h = (await handle.boundingBox())!;
+  const t = (await list.getByRole('listitem').filter({ hasText: to }).boundingBox())!;
+  const x = h.x + h.width / 2;
+  const touch = { pointerId: 7, pointerType: 'touch', isPrimary: true, button: 0, clientX: x };
+  await handle.dispatchEvent('pointerdown', { ...touch, clientY: h.y + h.height / 2 });
+  const steps = 6;
+  for (let i = 1; i <= steps; i++) {
+    const y = h.y + h.height / 2 + ((t.y + 4 - (h.y + h.height / 2)) * i) / steps;
+    await handle.dispatchEvent('pointermove', { ...touch, button: -1, clientY: y });
+  }
+  await expect(list.locator('.queue-drop-before')).toContainText(to);
+  await page.screenshot({ path: `e2e-screenshots/${shot}.png` });
+  await handle.dispatchEvent('pointerup', { ...touch, clientY: t.y + 4 });
+  await expect(list.locator('.queue-dragging, .queue-drop-before, .queue-drop-after')).toHaveCount(0);
+}
 
 forEachWidth((width) => {
   test('Zusatzgrafiken für Gebäude, Schiffe und Forschungen: automatisch aus, eingeschaltet passen sie auf den Bildschirm (0.90.0)', async ({ page }) => {
@@ -341,6 +365,41 @@ forEachWidth((width) => {
     await page.getByRole('button', { name: '1 Quadrant(en) ganz nach oben' }).tap();
     await expect(items.first()).toContainText('1 Quadrant(en)');
     await expectMobileLayout(page, width, 'Gemeinsame Warteschlange, erstes machbares');
+  });
+
+  test('Warteschlange per Touch am Griff ziehen (Phase 126)', async ({ page }) => {
+    await startGame(page);
+    await openTab(page, 'Quadranten', 'tap');
+    const groups = page.getByRole('group', { name: 'Gruppe', exact: true });
+    for (const [group, name] of [['Flotte', /^Dock/], ['Wirtschaft', /Weltraumhafen/], ['Wirtschaft', /Titanium-Mine/]] as const) {
+      await groups.getByRole('button', { name: group }).tap();
+      await page.getByRole('row', { name }).getByRole('button', { name: 'Einreihen' }).tap();
+    }
+    await page.locator('.panel').filter({ hasText: 'Quadranten annektieren' }).getByRole('button', { name: 'Einreihen' }).tap();
+    const buildings = page.getByRole('list', { name: 'Warteschlange: Einrichtungen' });
+    await expect(buildings.getByRole('listitem')).toHaveCount(3);
+    const handle = buildings.getByRole('button', { name: '1× Titanium-Mine verschieben: ziehen oder Pfeiltasten' });
+    const box = (await handle.boundingBox())!;
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(MIN_TAP_PX);
+    // Nur der Griff fängt Touch ab; die Zeile selbst lässt die Seite scrollen
+    await expect(handle).toHaveCSS('touch-action', 'none');
+    await expect(buildings.getByRole('listitem').first()).not.toHaveCSS('touch-action', 'none');
+
+    // Art-Panel: Mine per Finger vor das Dock (nur unter den Einrichtungen)
+    await touchDrag(page, buildings, '1× Titanium-Mine', '1× Dock', `mobile-${test.info().project.name}-${width}-36d-warteschlange-ziehen`);
+    await expect(buildings.getByRole('listitem').first()).toContainText('1× Titanium-Mine');
+    await expect(buildings.getByRole('listitem').nth(1)).toContainText('1× Dock');
+    await expectMobileLayout(page, width, 'Warteschlange gezogen');
+
+    // Reiter: ganze Liste, die Quadranten vor die Mine
+    await openTab(page, 'Warteschlange', 'tap');
+    const list = page.getByRole('list', { name: 'Gemeinsame Warteschlange' });
+    await expect(list.getByRole('listitem').first()).toContainText('1× Titanium-Mine');
+    await touchDrag(page, list, '1 Quadrant(en)', '1× Titanium-Mine', `mobile-${test.info().project.name}-${width}-36e-gemeinsame-warteschlange-ziehen`);
+    await expect(list.getByRole('listitem').first()).toContainText('1 Quadrant(en)');
+    await expect(list.getByRole('listitem').nth(1)).toContainText('1× Titanium-Mine');
+    await expect(list.getByRole('listitem').last()).toContainText('1× Weltraumhafen');
+    await expectMobileLayout(page, width, 'Gemeinsame Warteschlange gezogen');
   });
 
   test('Forschungsplätze und Aufgeben passen auf den Bildschirm', async ({ page }) => {

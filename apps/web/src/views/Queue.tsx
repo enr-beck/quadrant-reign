@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { getOverviewPanelOptions, getQueueMode, getResearchQueueLevels, QUEUE_MODES, type QueueEntry } from '@quadrant-reign/game-core';
 import { ORDER_ICONS } from '../components/EventIcon';
 import { Icon } from '../components/Icon';
+import { useQueueDrag } from '../components/QueueDrag';
 import { QueueStepStatus, useQueuePlan } from '../components/QueuePanel';
 import { ActionButton, ConfirmAction, Panel } from '../components/ui';
 import { queuedOrderText } from '../game/text';
@@ -12,7 +13,7 @@ import { QueueOverviewPanel } from './OverviewPanels';
 
 /**
  * Reiter „Warteschlange“ (Phase 126): laufende Aufträge und die gemeinsame Warteschlange aller Arten in Startreihenfolge,
- * mit Verschieben (↑ ↓, ganz nach oben), Entfernen, „Leeren“ und dem Schalter streng / erstes machbares.
+ * mit Verschieben (Ziehen am Griff, ↑ ↓, ganz nach oben), Entfernen, „Leeren“ und dem Schalter streng / erstes machbares.
  */
 export function QueueView({ game }: { game: GameApi; navigate: Navigate }) {
   return (
@@ -35,6 +36,7 @@ function SharedQueuePanel({ game }: { game: GameApi }) {
   const researchLevels = getResearchQueueLevels(e);
   const levelOf = (entry: QueueEntry) => (entry.kind === 'research' ? researchLevels[researchIds.indexOf(entry.id)] : undefined);
   const [confirming, setConfirming] = useState(false);
+  const drag = useQueueDrag(entries.length, (entryId, index) => game.dispatch({ type: 'QUEUE_MOVE', empireId: playerId, entryId, direction: 'to', index }));
   const clearAll = () => {
     for (const entry of entries) game.dispatch({ type: 'QUEUE_REMOVE', empireId: playerId, entryId: entry.id });
     setConfirming(false);
@@ -77,11 +79,12 @@ function SharedQueuePanel({ game }: { game: GameApi }) {
       {entries.length === 0 ? (
         <p className="dim">{t.sharedEmpty}</p>
       ) : (
-        <ol className="list queue shared-queue" aria-label={t.sharedTitle}>
+        <ol ref={drag.listRef} className="list queue shared-queue" aria-label={t.sharedTitle}>
           {entries.map((entry, i) => {
             const label = queuedOrderText(i18n, entry, levelOf(entry));
             return (
-              <li key={entry.id} className={i === 0 ? 'queue-head' : undefined}>
+              <li key={entry.id} className={[i === 0 ? 'queue-head' : '', drag.itemClass(i) ?? ''].filter(Boolean).join(' ') || undefined}>
+                <button {...drag.handleProps(entry.id, i, t.drag(label))}>⠿</button>
                 <span className="queue-name">
                   <span className="queue-kind">
                     <Icon name={ORDER_ICONS[entry.kind]} /> <span className="dim">{t.kinds[entry.kind]}</span>

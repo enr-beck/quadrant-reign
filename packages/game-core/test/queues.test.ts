@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { applyAction } from '../src/actions';
 import { BUILDINGS, QUEUE_MAX_ENTRIES, RACES, RESEARCH, STANDARD_BUILD_TICKS } from '../src/constants';
 import { getAnnexCost, getCreditsPerTick, getFreeQuadrants, getShipCapacity, getUsedCapacity } from '../src/modifiers';
-import { getResearchQueueLevels, getResearchQueueTimes, queueOf } from '../src/queues';
+import { getResearchQueueLevels, getResearchQueueTimes, moveInQueue, queueOf } from '../src/queues';
 import { getResearchCost, getResearchDuration } from '../src/research';
 import { migrateState, updateEmpire } from '../src/state';
 import { advanceTick } from '../src/tick';
@@ -331,6 +331,60 @@ describe('Gemeinsame Warteschlange (Phase 126)', () => {
     expect(empire(s).queue.map((e) => e.id)).toEqual([3, 1, 2]);
     expect(reasonOf(mixed(), { type: 'QUEUE_MOVE', empireId: P, entryId: 2, direction: 'down', sameKind: true })).toBe(REASONS.QUEUE_CANNOT_MOVE);
     expect(reasonOf(mixed(), { type: 'QUEUE_MOVE', empireId: P, entryId: 1, direction: 'top' })).toBe(REASONS.QUEUE_CANNOT_MOVE);
+  });
+
+  describe('Ziehen an eine Position (direction to)', () => {
+    const ids = (s: GameState) => empire(s).queue.map((e) => e.id);
+    const moveTo = (entryId: number, index: number, sameKind = false): PlayerAction => ({
+      type: 'QUEUE_MOVE', empireId: P, entryId, direction: 'to', index, ...(sameKind ? { sameKind: true } : {}),
+    });
+    /** building 1, annex 2, building 3, annex 4, building 5 */
+    function five(): GameState {
+      let s = mixed();
+      s = add(s, { kind: 'annex', count: 2 });
+      s = add(s, { kind: 'building', building: 'dock', count: 2 });
+      return s;
+    }
+
+    it('verschiebt in der ganzen Liste nach unten und nach oben in einem Zug', () => {
+      expect(ids(applyAction(five(), moveTo(1, 3)))).toEqual([2, 3, 4, 1, 5]);
+      expect(ids(applyAction(five(), moveTo(1, 4)))).toEqual([2, 3, 4, 5, 1]);
+      expect(ids(applyAction(five(), moveTo(5, 0)))).toEqual([5, 1, 2, 3, 4]);
+      expect(ids(applyAction(five(), moveTo(4, 1)))).toEqual([1, 4, 2, 3, 5]);
+    });
+
+    it('sameKind: Position unter derselben Art, andere Arten bleiben stehen', () => {
+      // Einrichtungen 1, 3, 5 an Position 0, 2, 4; Quadranten 2 und 4 bleiben an Position 1 und 3
+      const down = applyAction(five(), moveTo(1, 2, true));
+      expect(ids(down)).toEqual([2, 3, 4, 5, 1]);
+      expect(queueOf(empire(down), 'building').map((e) => e.id)).toEqual([3, 5, 1]);
+      const up = applyAction(five(), moveTo(5, 0, true));
+      expect(ids(up)).toEqual([5, 1, 2, 3, 4]);
+      const middle = applyAction(five(), moveTo(5, 1, true));
+      expect(ids(middle)).toEqual([1, 2, 5, 3, 4]);
+      expect(kinds(middle)).toEqual(['building', 'annex', 'building', 'building', 'annex']);
+      expect(ids(applyAction(five(), moveTo(2, 1, true)))).toEqual([1, 3, 4, 2, 5]);
+    });
+
+    it('prüft Grenzen und Ganzzahligkeit', () => {
+      expect(reasonOf(five(), moveTo(1, 5))).toBe(REASONS.INVALID_QUEUE_POSITION);
+      expect(reasonOf(five(), moveTo(1, -1))).toBe(REASONS.INVALID_QUEUE_POSITION);
+      expect(reasonOf(five(), moveTo(1, 1.5))).toBe(REASONS.INVALID_QUEUE_POSITION);
+      expect(reasonOf(five(), moveTo(1, 3, true))).toBe(REASONS.INVALID_QUEUE_POSITION);
+      expect(reasonOf(five(), moveTo(2, 2, true))).toBe(REASONS.INVALID_QUEUE_POSITION);
+      expect(reasonOf(five(), { type: 'QUEUE_MOVE', empireId: P, entryId: 1, direction: 'to' })).toBe(REASONS.INVALID_QUEUE_POSITION);
+      expect(reasonOf(five(), moveTo(99, 0))).toBe(REASONS.QUEUE_ENTRY_NOT_FOUND);
+      expect(reasonOf(five(), moveTo(1, 4))).toBeUndefined();
+      expect(reasonOf(five(), moveTo(1, 2, true))).toBeUndefined();
+    });
+
+    it('gleiche Position ändert nichts', () => {
+      const s = deepFreeze(five());
+      expect(reasonOf(s, moveTo(3, 2))).toBe(REASONS.QUEUE_CANNOT_MOVE);
+      expect(reasonOf(s, moveTo(3, 1, true))).toBe(REASONS.QUEUE_CANNOT_MOVE);
+      expect(moveInQueue(empire(s), 3, 'to', false, 2)).toBe(empire(s));
+      expect(moveInQueue(empire(s), 3, 'to', true, 1)).toBe(empire(s));
+    });
   });
 
   it('Höchstzahl gilt je Art', () => {

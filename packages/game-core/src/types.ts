@@ -358,8 +358,8 @@ export type QueuedOrder =
 
 export type QueueEntry = QueuedOrder & { id: number };
 
-/** Verschieben: eine Position nach oben/unten oder ganz nach vorn (Phase 126) */
-export type QueueDirection = 'up' | 'down' | 'top';
+/** Verschieben: eine Position nach oben/unten, ganz nach vorn oder an die Position `index` (Ziehen, Phase 126) */
+export type QueueDirection = 'up' | 'down' | 'top' | 'to';
 
 /**
  * Abarbeitung der gemeinsamen Warteschlange (Phase 126):
@@ -825,8 +825,11 @@ export type PlayerAction =
   | { type: 'QUEUE_REMOVE'; empireId: EmpireId; entryId: number }
   /** Phase 111: laufenden Auftrag abbrechen; index = Position in buildQueue/shipQueue/annexQueue (bei Forschung ohne Bedeutung) */
   | { type: 'CANCEL_RUNNING'; empireId: EmpireId; order: QueuedOrder; index: number }
-  /** Eintrag verschieben; sameKind: am nächsten Eintrag derselben Art vorbei (Ansicht je Art), sonst in der ganzen Liste */
-  | { type: 'QUEUE_MOVE'; empireId: EmpireId; entryId: number; direction: QueueDirection; sameKind?: boolean }
+  /**
+   * Eintrag verschieben; sameKind: am nächsten Eintrag derselben Art vorbei (Ansicht je Art), sonst in der ganzen Liste.
+   * direction 'to': an die Position index (0-basiert; mit sameKind unter den Einträgen derselben Art), ein Zug = eine Aktion.
+   */
+  | { type: 'QUEUE_MOVE'; empireId: EmpireId; entryId: number; direction: QueueDirection; index?: number; sameKind?: boolean }
   /** Abarbeitung der Warteschlange wählen (Phase 126) */
   | { type: 'SET_QUEUE_MODE'; empireId: EmpireId; mode: QueueMode }
   /** Eigenen Anfängerschutz sofort und endgültig beenden */

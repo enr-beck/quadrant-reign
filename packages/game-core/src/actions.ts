@@ -204,7 +204,7 @@ function validateInContext(ctx: RuleContext, action: PlayerAction): ValidationRe
     case 'CANCEL_RUNNING':
       return checkCancelRunning(empire, action.order, action.index);
     case 'QUEUE_MOVE':
-      return checkQueueMove(empire, action.entryId, action.direction, action.sameKind);
+      return checkQueueMove(empire, action.entryId, action.direction, action.sameKind, action.index);
     case 'SET_QUEUE_MODE':
       return checkQueueMode(action.mode);
     case 'END_PROTECTION':
@@ -423,7 +423,7 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
     case 'CANCEL_RUNNING':
       return applyCancelRunning(state, action.empireId, action.order, action.index);
     case 'QUEUE_MOVE':
-      return updateEmpire(state, action.empireId, (e) => moveInQueue(e, action.entryId, action.direction, action.sameKind === true));
+      return updateEmpire(state, action.empireId, (e) => moveInQueue(e, action.entryId, action.direction, action.sameKind === true, action.index));
     case 'SET_QUEUE_MODE':
       return updateEmpire(state, action.empireId, (e) => {
         const { queueMode: _old, ...rest } = e;

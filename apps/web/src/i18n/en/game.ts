@@ -286,6 +286,7 @@ export const reasons: Messages['reasons'] = {
   QUEUE_ENTRY_NOT_FOUND: 'This entry no longer exists',
   RUNNING_ORDER_NOT_FOUND: 'This order is no longer running',
   QUEUE_CANNOT_MOVE: 'Cannot move further',
+  INVALID_QUEUE_POSITION: 'Invalid position in the queue',
   UNKNOWN_QUEUE_MODE: 'Unknown queue mode',
   // Alliances (phase 91)
   TARGET_ALLIED: 'Target is in your alliance',

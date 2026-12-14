@@ -15,6 +15,7 @@ import { queuedOrderText, reasonText } from '../game/text';
 import type { GameApi } from '../game/useGame';
 import type { I18n } from '../i18n/i18n';
 import { useI18n } from '../i18n/I18nContext';
+import { useQueueDrag } from './QueueDrag';
 import { ActionButton, ConfirmAction, Panel } from './ui';
 
 /** Vorschau des nächsten Abarbeitens (Phase 126, planQueue) für die ganze Warteschlange; Prüfung wie beim direkten Auftrag. */
@@ -60,6 +61,10 @@ export function QueuePanel({ game, kind, hideEmpty = false }: { game: GameApi; k
   const online = game.online;
   const title = t.titles[kind];
   const [confirming, setConfirming] = useState(false);
+  // Ziehen nur unter den Einträgen dieser Art (sameKind), die übrigen Arten bleiben stehen
+  const drag = useQueueDrag(entries.length, (entryId, index) =>
+    game.dispatch({ type: 'QUEUE_MOVE', empireId: playerId, entryId, direction: 'to', index, sameKind: true }),
+  );
   if (hideEmpty && entries.length === 0) return null;
   const clearAll = () => {
     for (const entry of entries) game.dispatch({ type: 'QUEUE_REMOVE', empireId: playerId, entryId: entry.id });
@@ -95,11 +100,12 @@ export function QueuePanel({ game, kind, hideEmpty = false }: { game: GameApi; k
       {entries.length === 0 ? (
         <p className="dim">{t.empty}</p>
       ) : (
-        <ol className="list queue" aria-label={title}>
+        <ol ref={drag.listRef} className="list queue" aria-label={title}>
           {entries.map((entry, i) => {
             const label = queuedOrderText(i18n, entry, levels[i]);
             return (
-              <li key={entry.id} className={i === 0 ? 'queue-head' : undefined}>
+              <li key={entry.id} className={[i === 0 ? 'queue-head' : '', drag.itemClass(i) ?? ''].filter(Boolean).join(' ') || undefined}>
+                <button {...drag.handleProps(entry.id, i, t.drag(label))}>⠿</button>
                 <span className="queue-name">
                   {label}
                   <QueueStepStatus i18n={i18n} step={plan.get(entry.id)} />

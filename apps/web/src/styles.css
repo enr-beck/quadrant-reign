@@ -313,6 +313,14 @@ tr.locked > td:not(.actions) { opacity: 0.6; }
 /* Forschungs-Warteschlange (0.90.3): Dauer und frühestes Ende unter dem Status */
 .queue-time { display: block; font-size: 0.85rem; font-weight: normal; }
 .queue-buttons { display: inline-flex; gap: 0.3rem; }
+/* Ziehen (Phase 126): nur der Griff fängt Touch ab, die Seite scrollt sonst normal; Einfügemarke als Linie */
+.queue li { position: relative; }
+.queue button.queue-drag { min-width: 40px; min-height: 40px; font-size: 1.2rem; line-height: 1; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.queue-dragging { opacity: 0.45; }
+.queue-dragging button.queue-drag { cursor: grabbing; }
+.queue-drop-before::before, .queue-drop-after::after { content: ''; position: absolute; left: 0; right: 0; height: 3px; border-radius: 2px; background: var(--accent-strong); pointer-events: none; }
+.queue-drop-before::before { top: -2px; }
+.queue-drop-after::after { bottom: -2px; }
 button.icon { min-width: 2.2rem; padding-left: 0.4rem; padding-right: 0.4rem; }
 .queue-head .queue-name { font-weight: 600; }
 .queue-head .queue-status { font-weight: normal; }

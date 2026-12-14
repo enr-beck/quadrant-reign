@@ -45,6 +45,7 @@ describe('parseAction', () => {
     { type: 'QUEUE_ADD', empireId: A, order: { kind: 'research', research: 'weaponTech' } },
     { type: 'QUEUE_REMOVE', empireId: A, entryId: 3 },
     { type: 'QUEUE_MOVE', empireId: A, entryId: 3, direction: 'up' },
+    { type: 'QUEUE_MOVE', empireId: A, entryId: 3, direction: 'to', index: 2, sameKind: true },
     { type: 'SYSTEM_TRADE', empireId: A, good: 'titanium', side: 'sell', count: 500 },
   ];
 

@@ -239,6 +239,8 @@ export const queue = {
   finishIn: (n: N) => `fertig frühestens in ${n} Tick(s)`,
   finishAt: (time: string) => `frühestens gegen ${time}`,
   up: (what: string) => `${what} nach oben`,
+  /** Griff zum Ziehen (Drag & Drop): auch per Pfeiltasten bedienbar */
+  drag: (what: string) => `${what} verschieben: ziehen oder Pfeiltasten`,
   down: (what: string) => `${what} nach unten`,
   remove: (what: string) => `${what} entfernen`,
   clear: 'Leeren',
@@ -247,7 +249,7 @@ export const queue = {
     `${single ? 'Den Eintrag' : `Alle ${n} Einträge`} aus dieser Warteschlange entfernen? Bezahlt ist noch nichts, es geht also nichts verloren.`,
   clearFinal: 'Alle entfernen',
   cancel: 'Abbrechen',
-  note: 'Einträge starten am Ende eines Ticks, sobald Ressourcen und Platz reichen; bezahlt wird erst beim Start. Mit ↑ und ↓ änderst du die Reihenfolge dieser Art. Alle Arten zusammen und die Wahl zwischen strenger Reihenfolge und „erstes machbares“ findest du im Reiter „Warteschlange“.',
+  note: 'Einträge starten am Ende eines Ticks, sobald Ressourcen und Platz reichen; bezahlt wird erst beim Start. Die Reihenfolge dieser Art änderst du, indem du am Griff ⠿ ziehst, oder mit ↑ und ↓. Alle Arten zusammen und die Wahl zwischen strenger Reihenfolge und „erstes machbares“ findest du im Reiter „Warteschlange“.',
 };
 
 export const inProgress = {

@@ -1,4 +1,5 @@
 import { expect, test } from '../test';
+import type { Locator, Page } from '@playwright/test';
 import { hangarSession, loadSession, pioneerSession } from '../fixtures';
 import { nextTick, openMenu, openTab } from '../nav';
 import { startGame, stat, ticks, panel, researchRow, pickMax, expectNoMax } from './helpers';
@@ -222,6 +223,67 @@ test('Gemeinsame Warteschlange: alle Arten in einer Liste, ganz nach oben, Schal
   await expect(items.first()).toContainText('Waffentechnologie, Stufe 1');
   // „In Arbeit“ steht oben im selben Reiter
   await expect(page.getByRole('list', { name: 'Einrichtungen' })).toContainText('1× Weltraumhafen');
+});
+
+/** Zieht einen Eintrag mit der Maus am Griff vor bzw. hinter einen anderen; prüft unterwegs die Einfügemarke. */
+async function dragEntry(page: Page, list: Locator, from: string, to: string, where: 'before' | 'after', shot?: string) {
+  const handle = list.getByRole('button', { name: `${from} verschieben: ziehen oder Pfeiltasten` });
+  // Liste in die Mitte des Fensters: am Rand würde die Seite beim Ziehen mitscrollen
+  await list.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  const h = (await handle.boundingBox())!;
+  const t = (await list.getByRole('listitem').filter({ hasText: to }).boundingBox())!;
+  await page.mouse.move(h.x + h.width / 2, h.y + h.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(h.x + h.width / 2, where === 'before' ? t.y + 4 : t.y + t.height - 4, { steps: 8 });
+  await expect(list.locator(where === 'before' ? '.queue-drop-before' : '.queue-drop-after')).toContainText(to);
+  await expect(list.locator('.queue-dragging')).toContainText(from);
+  if (shot) await page.screenshot({ path: `e2e-screenshots/${shot}.png` });
+  await page.mouse.up();
+  await expect(list.locator('.queue-dragging, .queue-drop-before, .queue-drop-after')).toHaveCount(0);
+}
+
+/** Reihenfolge der Liste: Eintrag i enthält names[i] */
+async function expectOrder(list: Locator, names: string[]) {
+  await expect(list.getByRole('listitem')).toHaveCount(names.length);
+  for (const [i, name] of names.entries()) await expect(list.getByRole('listitem').nth(i)).toContainText(name);
+}
+
+test('Warteschlange per Drag & Drop sortieren: Art-Panel nur unter derselben Art, Reiter in der ganzen Liste (Phase 126)', async ({ page }) => {
+  await startGame(page);
+  await openTab(page, 'Quadranten');
+  await page.getByRole('row', { name: /^Dock/ }).getByRole('button', { name: 'Einreihen' }).click();
+  await page.locator('.panel').filter({ hasText: 'Quadranten annektieren' }).getByRole('button', { name: 'Einreihen' }).click();
+  await page.getByRole('row', { name: /Weltraumhafen/ }).getByRole('button', { name: 'Einreihen' }).click();
+  await page.getByRole('row', { name: /Titanium-Mine/ }).getByRole('button', { name: 'Einreihen' }).click();
+  const buildings = page.getByRole('list', { name: 'Warteschlange: Einrichtungen' });
+  await expect(buildings.getByRole('listitem')).toHaveCount(3);
+  // Griff: mindestens 40 px, Touch nur am Griff abgefangen
+  const handle = buildings.getByRole('button', { name: '1× Dock verschieben: ziehen oder Pfeiltasten' });
+  const box = (await handle.boundingBox())!;
+  expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(40);
+  await expect(handle).toHaveCSS('touch-action', 'none');
+
+  // Art-Panel: Mine vor das Dock ziehen; die Quadranten bleiben in der ganzen Liste hinter dem Dock
+  await dragEntry(page, buildings, '1× Titanium-Mine', '1× Dock', 'before', '14c-warteschlange-ziehen-marke');
+  await expect(buildings.getByRole('listitem').nth(0)).toContainText('1× Titanium-Mine');
+  await expect(buildings.getByRole('listitem').nth(1)).toContainText('1× Dock');
+  await expect(buildings.getByRole('listitem').nth(2)).toContainText('1× Weltraumhafen');
+  await page.screenshot({ path: 'e2e-screenshots/14c-warteschlange-gezogen.png', fullPage: true });
+
+  await openTab(page, 'Warteschlange');
+  const list = page.getByRole('list', { name: 'Gemeinsame Warteschlange' });
+  await expectOrder(list, ['1× Titanium-Mine', '1× Dock', '1 Quadrant(en)', '1× Weltraumhafen']);
+  // Reiter: ganze Liste, die Mine hinter den Hafen ans Ende, die Quadranten nach oben
+  await dragEntry(page, list, '1× Titanium-Mine', '1× Weltraumhafen', 'after');
+  await expectOrder(list, ['1× Dock', '1 Quadrant(en)', '1× Weltraumhafen', '1× Titanium-Mine']);
+  await dragEntry(page, list, '1 Quadrant(en)', '1× Dock', 'before');
+  await expectOrder(list, ['1 Quadrant(en)', '1× Dock', '1× Weltraumhafen', '1× Titanium-Mine']);
+  // Pfeiltasten am Griff verschieben um eine Stelle
+  await list.getByRole('button', { name: '1× Dock verschieben: ziehen oder Pfeiltasten' }).focus();
+  await page.keyboard.press('ArrowDown');
+  await expectOrder(list, ['1 Quadrant(en)', '1× Weltraumhafen', '1× Dock', '1× Titanium-Mine']);
+  await expect(list.getByRole('button', { name: '1× Dock verschieben: ziehen oder Pfeiltasten' })).toBeFocused();
+  await page.screenshot({ path: 'e2e-screenshots/14d-gemeinsame-warteschlange-gezogen.png', fullPage: true });
 });
 
 test('Warteschlangen leeren: Rückfrage, Abbrechen und alle Einträge auf einmal entfernen', async ({ page }) => {

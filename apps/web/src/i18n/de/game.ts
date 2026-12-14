@@ -293,6 +293,7 @@ export const reasons = {
   QUEUE_ENTRY_NOT_FOUND: 'Diesen Eintrag gibt es nicht mehr',
   RUNNING_ORDER_NOT_FOUND: 'Dieser Auftrag läuft nicht mehr',
   QUEUE_CANNOT_MOVE: 'Weiter geht es nicht',
+  INVALID_QUEUE_POSITION: 'Ungültige Position in der Warteschlange',
   UNKNOWN_QUEUE_MODE: 'Unbekannte Abarbeitung der Warteschlange',
   // Allianzen (Phase 91)
   TARGET_ALLIED: 'Ziel ist in deiner Allianz',

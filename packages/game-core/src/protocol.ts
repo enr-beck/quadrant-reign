@@ -842,7 +842,9 @@ export function parseAction(value: unknown): PlayerAction | null {
     }
     case 'QUEUE_MOVE':
       return isFiniteNumber(value.entryId) && isString(value.direction)
-        ? { type: 'QUEUE_MOVE', empireId, entryId: value.entryId, direction: value.direction as never, ...(value.sameKind === true ? { sameKind: true } : {}) }
+        ? { type: 'QUEUE_MOVE', empireId, entryId: value.entryId, direction: value.direction as never,
+            ...(isFiniteNumber(value.index) ? { index: value.index } : {}),
+            ...(value.sameKind === true ? { sameKind: true } : {}) }
         : null;
     case 'SET_QUEUE_MODE':
       return isString(value.mode) ? { type: 'SET_QUEUE_MODE', empireId, mode: value.mode as never } : null;

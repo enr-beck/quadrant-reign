@@ -22,6 +22,7 @@ import type {
 
 export const QUEUE_KINDS: readonly QueueKind[] = ['annex', 'building', 'ship', 'research'];
 export const QUEUE_MODES: readonly QueueMode[] = ['strict', 'firstPossible'];
+export const QUEUE_DIRECTIONS: readonly QueueDirection[] = ['up', 'down', 'top', 'to'];
 
 /**
  * Gründe, bei denen der erste Eintrag wartet statt verworfen zu werden: Sie können sich mit der Zeit ändern
@@ -216,9 +217,15 @@ function findEntry(empire: Empire, entryId: number): number {
 }
 
 /** Zielposition beim Verschieben oder null, wenn es nicht geht (schon ganz vorn/hinten, keiner derselben Art mehr). */
-function moveTarget(queue: readonly QueueEntry[], index: number, direction: QueueDirection, sameKind: boolean): number | null {
+function moveTarget(queue: readonly QueueEntry[], index: number, direction: QueueDirection, sameKind: boolean, position?: number): number | null {
   const kind = queue[index]!.kind;
   const matches = (i: number) => !sameKind || queue[i]!.kind === kind;
+  if (direction === 'to') {
+    // Position unter den passenden Einträgen → Position in der ganzen Liste; gleiche Stelle = kein Zug
+    const slots = queue.flatMap((e, i) => (matches(i) ? [i] : []));
+    const target = position === undefined ? undefined : slots[position];
+    return target === undefined || target === index ? null : target;
+  }
   if (direction === 'top') {
     for (let i = 0; i < index; i++) if (matches(i)) return i;
     return null;
@@ -232,11 +239,16 @@ export function checkQueueRemove(empire: Empire, entryId: number): ValidationRes
   return findEntry(empire, entryId) >= 0 ? OK : fail(REASONS.QUEUE_ENTRY_NOT_FOUND);
 }
 
-export function checkQueueMove(empire: Empire, entryId: number, direction: QueueDirection, sameKind = false): ValidationResult {
+export function checkQueueMove(empire: Empire, entryId: number, direction: QueueDirection, sameKind = false, position?: number): ValidationResult {
   const index = findEntry(empire, entryId);
   if (index < 0) return fail(REASONS.QUEUE_ENTRY_NOT_FOUND);
-  if (direction !== 'up' && direction !== 'down' && direction !== 'top') return fail(REASONS.QUEUE_CANNOT_MOVE);
-  return moveTarget(empire.queue, index, direction, sameKind === true) === null ? fail(REASONS.QUEUE_CANNOT_MOVE) : OK;
+  if (!QUEUE_DIRECTIONS.includes(direction)) return fail(REASONS.QUEUE_CANNOT_MOVE);
+  if (direction === 'to') {
+    const kind = empire.queue[index]!.kind;
+    const count = sameKind === true ? queueOf(empire, kind).length : empire.queue.length;
+    if (!Number.isInteger(position) || position! < 0 || position! >= count) return fail(REASONS.INVALID_QUEUE_POSITION);
+  }
+  return moveTarget(empire.queue, index, direction, sameKind === true, position) === null ? fail(REASONS.QUEUE_CANNOT_MOVE) : OK;
 }
 
 export function checkQueueMode(mode: QueueMode): ValidationResult {
@@ -253,15 +265,20 @@ export function removeFromQueue(empire: Empire, entryId: number): Empire {
   return { ...empire, queue: empire.queue.filter((e) => e.id !== entryId) };
 }
 
-/** up/down tauschen mit dem Nachbarn (bzw. dem nächsten derselben Art), top setzt den Eintrag davor. */
-export function moveInQueue(empire: Empire, entryId: number, direction: QueueDirection, sameKind = false): Empire {
+/**
+ * up/down tauschen mit dem Nachbarn (bzw. dem nächsten derselben Art), top setzt den Eintrag davor.
+ * to: der Eintrag landet vor (nach oben) bzw. hinter (nach unten) dem Eintrag, der an der Zielposition steht;
+ * Einträge anderer Arten bleiben bei sameKind, wo sie sind.
+ */
+export function moveInQueue(empire: Empire, entryId: number, direction: QueueDirection, sameKind = false, position?: number): Empire {
   const index = findEntry(empire, entryId);
   if (index < 0) return empire;
-  const target = moveTarget(empire.queue, index, direction, sameKind);
+  const target = moveTarget(empire.queue, index, direction, sameKind, position);
   if (target === null) return empire;
   const list = [...empire.queue];
-  if (direction === 'top') {
+  if (direction === 'top' || direction === 'to') {
     const [entry] = list.splice(index, 1);
+    // nach unten: hinter den Zieleintrag, der durch das Herausnehmen eine Stelle nach vorn gerückt ist
     list.splice(target, 0, entry!);
   } else {
     [list[index], list[target]] = [list[target]!, list[index]!];
