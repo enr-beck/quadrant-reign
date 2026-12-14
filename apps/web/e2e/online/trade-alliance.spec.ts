@@ -128,6 +128,12 @@ test('Online: Allianz gründen, einladen, beitreten, Allianz-Chat und Schutz (Ph
   await expect(alpha.locator('table.alliance-members tbody tr')).toHaveCount(2);
   await alpha.screenshot({ path: 'e2e-screenshots/46-online-allianz.png', fullPage: true });
 
+  // Geteilte Aufklärung (Phase 124): Filter „Allianz“ in den Berichten
+  await openTab(alpha, 'Berichte');
+  await alpha.getByRole('button', { name: 'Allianz' }).click();
+  await expect(alpha.getByText('Noch keine Spionageberichte deiner Verbündeten')).toBeVisible();
+  await alpha.screenshot({ path: 'e2e-screenshots/46b-online-allianz-berichte.png', fullPage: true });
+
   // Kürzel in der Rangliste, Verbündete sind in der Galaxie nicht erreichbar
   await openTab(alpha, 'Rangliste');
   await expect(alpha.getByRole('row', { name: new RegExp(`Gast ${tag}`) })).toContainText(`[${tag}]`);
@@ -152,4 +158,7 @@ test('Online: Allianz gründen, einladen, beitreten, Allianz-Chat und Schutz (Ph
   await expect(alpha.locator('table.alliance-members tbody tr')).toHaveCount(1);
   await openTab(beta, 'Chat');
   await expect(beta.getByRole('tab', { name: `[${tag}]` })).toHaveCount(0);
+  // Sperre nach Austritt (Phase 124): ehemalige Verbündete sind eine Zeit lang nicht angreifbar
+  await openTab(alpha, 'Galaxie');
+  await expect(alpha.getByRole('row', { name: new RegExp(`Gast ${tag}`) })).toContainText('Ehemaliger Verbündeter');
 });

@@ -308,6 +308,9 @@ export const reasons = {
   ALREADY_INVITED: 'Bereits eingeladen',
   NOT_INVITED: 'Keine Einladung vorhanden',
   NOT_ALLIANCE_MEMBER: 'Kein Mitglied deiner Allianz',
+  TARGET_FORMER_ALLY: 'Ehemaliger Verbündeter: Nach Austritt oder Rauswurf gilt noch eine Schutzfrist',
+  ALLIANCE_REJOIN_BLOCKED: 'Wiedereintritt in diese Allianz erst nach einer Wartezeit',
+  ALLIANCE_ATTACK_PENDING: 'Eine Flotte dieser Allianz fliegt gerade auf dich zu: Beitritt erst danach',
 } satisfies Record<Reason, string>;
 
 export const missions = {
@@ -383,6 +386,9 @@ export const events = {
     founderSelf: (alliance: string) => `Du führst jetzt die Allianz ${alliance}`,
     founder: (alliance: string, who: string) => `${who} führt jetzt die Allianz ${alliance}`,
   },
+  /** Angriffswarnung an die Allianz (Phase 124) */
+  allyAttacked: (tag: string, who: string, tick: string) => `[${tag}] ${who} wird angegriffen, Ankunft in Tick ${tick}`,
+  allyAttackedSelf: (tag: string, tick: string) => `[${tag}] Warnung: Eine Angriffsflotte fliegt auf dich zu, Ankunft in Tick ${tick}`,
 };
 
 export const hostileNotice = {

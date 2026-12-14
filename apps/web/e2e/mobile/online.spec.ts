@@ -77,6 +77,12 @@ forEachWidth((width) => {
     await expect(page.locator('table.alliance-members td[data-label="Rolle"]')).toHaveText('Gründer');
     await expectMobileLayout(page, width, 'Eigene Allianz');
     await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-35-allianz.png`, fullPage: true });
+    // Geteilte Aufklärung (Phase 124): Filter „Allianz“ in den Berichten passt mit auf den Bildschirm
+    await openTab(page, 'Berichte', 'tap');
+    await page.getByRole('button', { name: 'Allianz' }).tap();
+    await expect(page.getByText('Noch keine Spionageberichte deiner Verbündeten')).toBeVisible();
+    await expectMobileLayout(page, width, 'Berichte der Allianz');
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-35-allianz-berichte.png`, fullPage: true });
   });
 
   test('Konto passt auf den Bildschirm', async ({ page }) => {

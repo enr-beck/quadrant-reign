@@ -5,15 +5,18 @@
  * Offene Einladungen zählen zur Obergrenze ALLIANCE_MAX_MEMBERS.
  */
 import {
+  ALLIANCE_EXIT_PROTECTION_TICKS,
   ALLIANCE_MAX_MEMBERS,
   ALLIANCE_NAME_MAX_LENGTH,
   ALLIANCE_NAME_MIN_LENGTH,
+  ALLIANCE_REJOIN_COOLDOWN_TICKS,
+  ALLIANCE_SHARED_REPORTS_MAX,
   ALLIANCE_TAG_MAX_LENGTH,
   ALLIANCE_TAG_MIN_LENGTH,
 } from './constants';
 import { appendEvents, type EventEntry } from './events';
 import { fail, OK, REASONS } from './reasons';
-import type { Alliance, AllianceChange, AllianceId, Empire, EmpireId, GameState, PlayerAction, PublicEmpire, ValidationResult } from './types';
+import type { Alliance, AllianceChange, AllianceExit, AllianceId, Empire, EmpireId, GameEvent, GameState, PlayerAction, PublicEmpire, ValidationResult } from './types';
 
 export type AllianceAction = Extract<PlayerAction, { type: `ALLIANCE_${string}` }>;
 
@@ -66,11 +69,61 @@ export function alliancesForView(alliances: readonly Alliance[], playerId: Empir
   return alliances.map((a) => (a.members.includes(playerId) ? a : { ...a, invites: a.invites.filter((id) => id === playerId) }));
 }
 
+/** Laufende Sperren eines Spielstands (Phase 124; ältere Stände haben keine). */
+export function getAllianceExits(state: { allianceExits?: AllianceExit[] }): AllianceExit[] {
+  return state.allianceExits ?? [];
+}
+
+/** Sperren, an denen ein Spieler beteiligt ist und die zum Tick noch wirken – für die Spielersicht. */
+export function allianceExitsForView(exits: readonly AllianceExit[], playerId: EmpireId, tick: number): AllianceExit[] {
+  return exits.filter((x) => isExitActive(x, tick) && (x.empireId === playerId || x.formerAllies.includes(playerId)));
+}
+
+const isExitActive = (exit: AllianceExit, tick: number) => tick < exit.protectedUntil || tick < exit.rejoinFrom;
+
+/** Phase 124: Schützt eine Sperre nach Austritt bzw. Rauswurf die beiden Imperien gerade voreinander? */
+export function isFormerAllyProtected(exits: readonly AllianceExit[], tick: number, a: EmpireId, b: EmpireId): boolean {
+  return exits.some(
+    (x) => tick < x.protectedUntil && ((x.empireId === a && x.formerAllies.includes(b)) || (x.empireId === b && x.formerAllies.includes(a))),
+  );
+}
+
+/** Phase 124: Ab welchem Tick darf `empireId` wieder in `allianceId`? null = sofort. */
+export function getRejoinTick(exits: readonly AllianceExit[], tick: number, empireId: EmpireId, allianceId: AllianceId): number | null {
+  let until: number | null = null;
+  for (const x of exits) if (x.empireId === empireId && x.allianceId === allianceId && tick < x.rejoinFrom) until = Math.max(until ?? 0, x.rejoinFrom);
+  return until;
+}
+
+/**
+ * Phase 124: Spionageberichte der übrigen Mitglieder der eigenen Allianz (höchstens ALLIANCE_SHARED_REPORTS_MAX,
+ * die neuesten), älteste zuerst; nur Berichte seit Gründung der Allianz und nur von aktuellen Mitgliedern.
+ */
+export function getAllianceReports(state: GameState, playerId: EmpireId): GameEvent[] {
+  const own = findAllianceOf(getAlliances(state), playerId);
+  if (!own || own.members.length < 2) return [];
+  const others = new Set(own.members.filter((id) => id !== playerId));
+  const reports: GameEvent[] = [];
+  for (let i = state.events.length - 1; i >= 0 && reports.length < ALLIANCE_SHARED_REPORTS_MAX; i--) {
+    const e = state.events[i]!;
+    if (e.type === 'SPY_REPORT' && others.has(e.empireId) && e.tick >= own.foundedTick) reports.push(e);
+  }
+  return reports.reverse();
+}
+
 /** Was die Allianzregeln wissen müssen; aus vollem Stand wie aus der Spielersicht. */
 export interface AllianceRuleContext {
+  tick: number;
   actor: Empire;
   alliances: readonly Alliance[];
   target: (id: EmpireId) => PublicEmpire | undefined;
+  /** Phase 124: laufende Sperren nach Austritt (aus der Spielersicht nur die eigenen) */
+  allianceExits: readonly AllianceExit[];
+  /**
+   * Phase 124: Fliegt gerade eine Flotte eines der Imperien auf `targetId` zu? Nur auf dem vollen Stand bekannt;
+   * aus der Spielersicht fehlt die Prüfung (dort entscheidet der Server).
+   */
+  hasIncomingFleet?: (fromIds: readonly EmpireId[], targetId: EmpireId) => boolean;
 }
 
 /** Gründer der eigenen Allianz? Gibt die Allianz zurück oder den Ablehnungsgrund. */
@@ -110,6 +163,7 @@ export function checkAllianceAction(ctx: AllianceRuleContext, action: AllianceAc
       if (target.allianceId !== undefined) return fail(REASONS.ALREADY_IN_ALLIANCE);
       if (alliance.invites.includes(action.targetId)) return fail(REASONS.ALREADY_INVITED);
       if (alliance.members.length + alliance.invites.length >= ALLIANCE_MAX_MEMBERS) return fail(REASONS.ALLIANCE_FULL);
+      if (getRejoinTick(ctx.allianceExits, ctx.tick, action.targetId, alliance.id) !== null) return fail(REASONS.ALLIANCE_REJOIN_BLOCKED);
       return OK;
     }
     case 'ALLIANCE_CANCEL_INVITE': {
@@ -131,6 +185,9 @@ export function checkAllianceAction(ctx: AllianceRuleContext, action: AllianceAc
       if (action.type === 'ALLIANCE_DECLINE') return OK;
       if (own) return fail(REASONS.ALREADY_IN_ALLIANCE);
       if (alliance.members.length >= ALLIANCE_MAX_MEMBERS) return fail(REASONS.ALLIANCE_FULL);
+      if (getRejoinTick(ctx.allianceExits, ctx.tick, actor.id, alliance.id) !== null) return fail(REASONS.ALLIANCE_REJOIN_BLOCKED);
+      // Kein Beitritt, solange ein Mitglied dieser Allianz eine Flotte auf dich zufliegen hat (Phase 124)
+      if (ctx.hasIncomingFleet?.(alliance.members, actor.id)) return fail(REASONS.ALLIANCE_ATTACK_PENDING);
       return OK;
     }
     case 'ALLIANCE_LEAVE':
@@ -154,8 +211,24 @@ function withAlliances(state: GameState, alliances: Alliance[]): GameState {
   return { ...state, alliances };
 }
 
+/** Phase 124: Sperre nach Austritt bzw. Rauswurf anlegen; abgelaufene Sperren fallen dabei weg. */
+function withExit(state: GameState, alliance: Alliance, memberId: EmpireId): GameState {
+  const formerAllies = alliance.members.filter((id) => id !== memberId);
+  const kept = getAllianceExits(state).filter((x) => isExitActive(x, state.tick));
+  const exit: AllianceExit = {
+    empireId: memberId,
+    allianceId: alliance.id,
+    formerAllies,
+    tick: state.tick,
+    protectedUntil: state.tick + ALLIANCE_EXIT_PROTECTION_TICKS,
+    rejoinFrom: state.tick + ALLIANCE_REJOIN_COOLDOWN_TICKS,
+  };
+  return { ...state, allianceExits: [...kept, exit] };
+}
+
 /** Ein Mitglied verlässt die Allianz (gegangen oder entfernt); Gründerwechsel bzw. Auflösung inklusive. */
-function removeMember(state: GameState, alliance: Alliance, memberId: EmpireId, change: 'left' | 'kicked', byId?: EmpireId): GameState {
+function removeMember(stateBefore: GameState, alliance: Alliance, memberId: EmpireId, change: 'left' | 'kicked', byId?: EmpireId): GameState {
+  const state = withExit(stateBefore, alliance, memberId);
   const members = alliance.members.filter((id) => id !== memberId);
   const others = getAlliances(state).filter((a) => a.id !== alliance.id);
   if (members.length === 0) {
@@ -221,6 +294,19 @@ export function applyAllianceAction(state: GameState, action: AllianceAction): G
     case 'ALLIANCE_LEAVE':
       return removeMember(state, own!, actorId, 'left');
   }
+}
+
+/**
+ * Phase 124: Angriffswarnung an alle Mitglieder der Allianz des Ziels (auch an das Ziel), wenn eine Angriffsflotte
+ * startet. Ohne Allianz des Ziels keine Ereignisse.
+ */
+export function allyAttackWarnings(state: GameState, targetId: EmpireId, arrivalTick: number): EventEntry[] {
+  const alliance = findAllianceOf(getAlliances(state), targetId);
+  if (!alliance) return [];
+  return alliance.members.map((id) => ({
+    empireId: id,
+    payload: { type: 'ALLY_ATTACKED' as const, targetId, arrivalTick, allianceId: alliance.id, tag: alliance.tag },
+  }));
 }
 
 /** Ein Imperium scheidet aus (Konto gelöscht, die KI übernimmt): raus aus Einladungen und der eigenen Allianz. */

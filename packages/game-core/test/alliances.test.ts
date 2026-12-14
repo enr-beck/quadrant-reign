@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { applyAction, validateActionInView } from '../src/actions';
 import { areAllied, findAllianceOf, getAlliances, normalizeAllianceName, normalizeAllianceTag } from '../src/alliances';
-import { ALLIANCE_MAX_MEMBERS } from '../src/constants';
+import {
+  ALLIANCE_EXIT_PROTECTION_TICKS,
+  ALLIANCE_MAX_MEMBERS,
+  ALLIANCE_REJOIN_COOLDOWN_TICKS,
+  ALLIANCE_SHARED_REPORTS_MAX,
+} from '../src/constants';
 import { parseAction } from '../src/protocol';
 import { REASONS } from '../src/reasons';
 import { abandonEmpire, migrateState } from '../src/state';
@@ -176,7 +181,8 @@ describe('Schutzregel: Verbündete greifen sich nicht an', () => {
   });
 
   it('eine Flotte, die vor dem Bündnis gestartet ist, kehrt bei Ankunft ohne Kampf um', () => {
-    let s = act(game(), { type: 'LAUNCH_ATTACK', empireId: A, targetId: B, ships: { terranEscortFrigate: 10 } }, found(), invite(B), accept(B));
+    // Der Angreifer tritt der Allianz des Ziels bei (umgekehrt verbietet es seit Phase 124 ALLIANCE_ATTACK_PENDING)
+    let s = act(game(), { type: 'LAUNCH_ATTACK', empireId: A, targetId: B, ships: { terranEscortFrigate: 10 } }, found(B), invite(A, B), accept(A));
     const before = s.empires[B]!.ships;
     for (let i = 0; i < 60 && s.empires[A]!.fleets.length > 0; i++) s = advanceTick(s);
     expect(s.empires[A]!.fleets).toEqual([]);
@@ -213,5 +219,118 @@ describe('Spielersicht und Protokoll', () => {
     const migrated = migrateState(old)!;
     expect(getAlliances(migrated)).toEqual([]);
     expect(reasonOf(migrated, found())).toBeUndefined();
+  });
+});
+
+describe('Phase 124: Angriffswarnung an Verbündete', () => {
+  const attack = (targetId: string, empireId = C): PlayerAction => ({ type: 'LAUNCH_ATTACK', empireId, targetId, ships: { terranEscortFrigate: 5 } });
+
+  it('warnt alle Mitglieder der Allianz des Ziels mit Ankunftstick, ohne Absender', () => {
+    let s = allied();
+    s = { ...s, empires: { ...s.empires, [C]: { ...s.empires[C]!, ships: { terranEscortFrigate: 20 } } } };
+    s = act(s, attack(A));
+    const launched = s.events.find((e) => e.type === 'FLEET_LAUNCHED' && e.empireId === C)!;
+    const warnings = s.events.filter((e) => e.type === 'ALLY_ATTACKED');
+    expect(warnings.map((e) => e.empireId).sort()).toEqual([A, B]);
+    for (const w of warnings) {
+      expect(w).toMatchObject({ targetId: A, allianceId: 1, tag: 'SB', arrivalTick: (launched as { arrivalTick: number }).arrivalTick });
+      expect(JSON.stringify(w)).not.toContain(C);
+    }
+  });
+
+  it('ohne Allianz des Ziels keine Warnung', () => {
+    const s = act(game(), attack(C, A));
+    expect(s.events.some((e) => e.type === 'ALLY_ATTACKED')).toBe(false);
+  });
+});
+
+describe('Phase 124: geteilte Aufklärung', () => {
+  const recon = (empireId: string, targetId: string): PlayerAction => ({ type: 'SPY', empireId, targetId, mission: 'recon', spies: { terranNightjar: 1 } });
+  /** B spioniert C aus, bis der Bericht da ist. */
+  function withReport(state: GameState): GameState {
+    let s = act(state, recon(B, C));
+    for (let i = 0; i < 10 && !s.events.some((e) => e.type === 'SPY_REPORT' && e.empireId === B); i++) s = advanceTick(s);
+    return s;
+  }
+
+  it('liefert die Spionageberichte der übrigen Mitglieder in der Spielersicht mit', () => {
+    const s = withReport(allied());
+    const own = s.events.filter((e) => e.type === 'SPY_REPORT' && e.empireId === B);
+    expect(own.length).toBe(1);
+    expect(getPlayerView(s, A).allianceReports?.map((e) => e.id)).toEqual(own.map((e) => e.id));
+    // eigene Berichte nicht doppelt, Fremde ohne Allianz sehen nichts
+    expect(getPlayerView(s, B).allianceReports).toBeUndefined();
+    expect(getPlayerView(s, C).allianceReports).toBeUndefined();
+  });
+
+  it('nach dem Austritt sind die Berichte nicht mehr geteilt', () => {
+    const s = act(withReport(allied()), { type: 'ALLIANCE_LEAVE', empireId: B });
+    expect(getPlayerView(s, A).allianceReports).toBeUndefined();
+  });
+
+  it('höchstens ALLIANCE_SHARED_REPORTS_MAX Berichte, die neuesten', () => {
+    const s = withReport(allied());
+    const report = s.events.find((e) => e.type === 'SPY_REPORT' && e.empireId === B)!;
+    const many = Array.from({ length: ALLIANCE_SHARED_REPORTS_MAX + 5 }, (_, i) => ({ ...report, id: 1000 + i }));
+    const shared = getPlayerView({ ...s, events: [...s.events, ...many] }, A).allianceReports!;
+    expect(shared.length).toBe(ALLIANCE_SHARED_REPORTS_MAX);
+    expect(shared[shared.length - 1]!.id).toBe(1000 + ALLIANCE_SHARED_REPORTS_MAX + 4);
+  });
+});
+
+describe('Phase 124: Sperre nach Austritt und Rauswurf', () => {
+  const attackB = (empireId = A): PlayerAction => ({ type: 'LAUNCH_ATTACK', empireId, targetId: B, ships: { terranEscortFrigate: 1 } });
+  const ticks = (state: GameState, n: number): GameState => ({ ...state, tick: state.tick + n });
+
+  it('nach dem Austritt greifen sich ehemalige Verbündete eine Zeit lang nicht an, beide Richtungen', () => {
+    const s = act(allied(), { type: 'ALLIANCE_LEAVE', empireId: B });
+    expect(s.allianceExits).toMatchObject([{ empireId: B, allianceId: 1, formerAllies: [A] }]);
+    expect(reasonOf(s, attackB())).toBe(REASONS.TARGET_FORMER_ALLY);
+    expect(reasonOf(s, { type: 'LAUNCH_ATTACK', empireId: B, targetId: A, ships: { terranEscortFrigate: 1 } })).toBe(REASONS.TARGET_FORMER_ALLY);
+    expect(reasonOf(s, { type: 'SPY', empireId: B, targetId: A, mission: 'recon', spies: { terranNightjar: 1 } })).toBe(REASONS.TARGET_FORMER_ALLY);
+    expect(reasonOf(ticks(s, ALLIANCE_EXIT_PROTECTION_TICKS - 1), attackB())).toBe(REASONS.TARGET_FORMER_ALLY);
+    expect(reasonOf(ticks(s, ALLIANCE_EXIT_PROTECTION_TICKS), attackB())).toBeUndefined();
+  });
+
+  it('gilt auch nach dem Rauswurf und auch in der Spielersicht', () => {
+    const s = act(allied(), { type: 'ALLIANCE_KICK', empireId: A, targetId: B });
+    expect(validateActionInView(getPlayerView(s, A), attackB())).toEqual({ ok: false, reason: REASONS.TARGET_FORMER_ALLY });
+    expect(getPlayerView(s, B).allianceExits).toHaveLength(1);
+    expect(getPlayerView(s, C).allianceExits).toBeUndefined();
+  });
+
+  it('Wiedereintritt in dieselbe Allianz erst nach der Wartezeit, andere Allianzen sofort', () => {
+    const s = act(allied(), { type: 'ALLIANCE_LEAVE', empireId: B });
+    expect(reasonOf(s, invite(B))).toBe(REASONS.ALLIANCE_REJOIN_BLOCKED);
+    // Einladung vor dem Austritt? Annehmen ebenfalls gesperrt
+    const invitedLater = { ...s, alliances: getAlliances(s).map((a) => ({ ...a, invites: [B] })) };
+    expect(reasonOf(invitedLater, accept(B))).toBe(REASONS.ALLIANCE_REJOIN_BLOCKED);
+    expect(reasonOf(ticks(invitedLater, ALLIANCE_REJOIN_COOLDOWN_TICKS), accept(B))).toBeUndefined();
+    expect(reasonOf(ticks(s, ALLIANCE_REJOIN_COOLDOWN_TICKS), invite(B))).toBeUndefined();
+    const other = act(s, found(C, 'Dritter Bund', 'DB'), invite(B, C));
+    expect(reasonOf(other, accept(B, 2))).toBeUndefined();
+  });
+
+  it('abgelaufene Sperren fallen beim nächsten Austritt weg', () => {
+    let s = act(allied(), { type: 'ALLIANCE_LEAVE', empireId: B });
+    s = ticks(s, ALLIANCE_REJOIN_COOLDOWN_TICKS);
+    s = act(s, invite(C), accept(C), { type: 'ALLIANCE_LEAVE', empireId: C });
+    expect(s.allianceExits?.map((x) => x.empireId)).toEqual([C]);
+  });
+});
+
+describe('Phase 124: kein Beitritt bei laufendem Angriff', () => {
+  it('ALLIANCE_ACCEPT ist ungültig, solange eine Flotte eines Mitglieds auf den Annehmenden zufliegt', () => {
+    let s = act(game(), found(), invite(C), { type: 'LAUNCH_ATTACK', empireId: A, targetId: C, ships: { terranEscortFrigate: 5 } });
+    expect(reasonOf(s, accept(C))).toBe(REASONS.ALLIANCE_ATTACK_PENDING);
+    // Ablehnen bleibt möglich; nach Kampf und auf dem Rückflug wieder erlaubt
+    expect(reasonOf(s, { type: 'ALLIANCE_DECLINE', empireId: C, allianceId: 1 })).toBeUndefined();
+    for (let i = 0; i < 60 && s.empires[A]!.fleets.some((f) => f.phase === 'outbound'); i++) s = advanceTick(s);
+    expect(reasonOf(s, accept(C))).toBeUndefined();
+  });
+
+  it('gilt auch für Spionageflotten', () => {
+    const s = act(allied(), invite(C), { type: 'SPY', empireId: B, targetId: C, mission: 'recon', spies: { terranNightjar: 1 } });
+    expect(reasonOf(s, accept(C))).toBe(REASONS.ALLIANCE_ATTACK_PENDING);
   });
 });

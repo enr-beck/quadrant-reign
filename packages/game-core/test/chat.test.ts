@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { allianceChannel, CHAT_GENERAL, dmChannel, dmPartner, normalizeRoomName, parseChannel, roomChannel, ROOM_NAME_MAX_LENGTH } from '../src/chat';
+import { allianceChannel, CHAT_GENERAL, dmChannel, dmPartner, formatSystemNotice, normalizeRoomName, parseSystemNotice, parseChannel, roomChannel, ROOM_NAME_MAX_LENGTH } from '../src/chat';
 
 describe('Chat-Kanäle', () => {
   it('Raumnamen: ohne #, Schlüssel klein, nur Buchstaben, Ziffern, - und _', () => {
@@ -31,5 +31,14 @@ describe('Chat-Kanäle', () => {
     for (const bad of ['alliance:', 'alliance:0', 'alliance:03', 'alliance:1.5', 'alliance:x', '', 'room:', 'room:Handel', 'room:a', 'dm:empire-02:empire-01', 'dm:empire-01:empire-01', 'dm:a:b:c', 'dm::x', 'chat']) {
       expect(parseChannel(bad)).toBeNull();
     }
+  });
+});
+
+describe('Systemnachrichten (Phase 124)', () => {
+  it('Hinweis hin und zurück, unbekannter Text ergibt null', () => {
+    const notice = { kind: 'allyAttacked' as const, targetId: 'empire-07', arrivalTick: 123 };
+    expect(parseSystemNotice(formatSystemNotice(notice))).toEqual(notice);
+    expect(parseSystemNotice('Hallo')).toBeNull();
+    expect(parseSystemNotice('allyAttacked:empire-07:x')).toBeNull();
   });
 });

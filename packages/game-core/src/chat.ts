@@ -45,6 +45,28 @@ export const roomChannel = (key: string): string => `room:${key}`;
 /** Kanal einer Allianz (Phase 91). */
 export const allianceChannel = (allianceId: AllianceId): string => `alliance:${allianceId}`;
 
+/**
+ * Systemnachrichten im Chat (Phase 124): Absender `CHAT_SYSTEM_EMPIRE` (kann kein Imperium sein), der Text ist ein
+ * maschinenlesbarer Hinweis, den der Client übersetzt.
+ */
+export const CHAT_SYSTEM_EMPIRE = '#system';
+
+/** Hinweis einer Systemnachricht: Angriff auf ein Allianzmitglied mit Ankunftstick. */
+export type ChatSystemNotice = { kind: 'allyAttacked'; targetId: EmpireId; arrivalTick: number };
+
+export function formatSystemNotice(notice: ChatSystemNotice): string {
+  return `allyAttacked:${notice.targetId}:${notice.arrivalTick}`;
+}
+
+/** Hinweis aus dem Text einer Systemnachricht; null bei unbekanntem Aufbau. */
+export function parseSystemNotice(text: string): ChatSystemNotice | null {
+  const parts = text.split(':');
+  if (parts.length === 3 && parts[0] === 'allyAttacked' && parts[1] && /^\d+$/.test(parts[2]!)) {
+    return { kind: 'allyAttacked', targetId: parts[1], arrivalTick: Number(parts[2]) };
+  }
+  return null;
+}
+
 /** Kanal der Direktnachrichten zweier Imperien (unabhängig von der Reihenfolge). */
 export function dmChannel(a: EmpireId, b: EmpireId): string {
   const [first, second] = [a, b].sort();

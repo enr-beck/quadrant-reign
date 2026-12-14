@@ -6,11 +6,13 @@ import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
   '0.95.0': {
-    title: 'Alle Panels der Kommandozentrale einstellbar',
+    title: 'Alle Panels der Kommandozentrale einstellbar, stärkere Allianzen',
     items: [
+      added('Allianzen: Fliegt eine Angriffsflotte auf ein Mitglied zu, warnt das Spiel alle Mitglieder mit dem Ankunftstick, auch im Allianz-Chat. Spionageberichte deiner Verbündeten stehen automatisch unter „Allianz“ in den Berichten.'),
       added('Jedes Panel der Kommandozentrale hat jetzt ein Zahnrad mit Einstellungen. Imperium: Abschnitte, Produktion je Tick, Anteile und Wappen ein- oder ausblenden. Flottenbewegungen: nur Angriffe oder Spione, ohne Rückflüge oder Heimatflotte, nach Ankunft sortiert.'),
       added('Verlauf merkt sich deine Kennzahl und zeigt auf Wunsch einen kürzeren Zeitraum und den Trend je Tick. Schutz & Bedrohung lässt sich auf das Nötige kürzen und erscheint auf Wunsch nur bei Gefahr.'),
       added('Prognose: Warteschlangen und Rohstoffe wählen, ganze Warteschlange zusammenrechnen, nur Fehlendes zeigen. Rangliste: mehr Nachbarn, nach Quadranten, nur angreifbare Imperien oder die Allianz-Rangliste. Markt: Waren wählen, Ablauf deiner Angebote, Zeitraum der Kursänderung. Dazu Aufträge ohne Blättern und Belohnung sowie die Höhe der Notizen.'),
+      changed('Allianzen: Nach Austritt oder Rauswurf greift ihr euch 24 Ticks lang nicht an, und in dieselbe Allianz geht es erst nach 96 Ticks zurück. Fliegt eine Flotte einer Allianz auf dich zu, kannst du ihr erst danach beitreten.'),
     ],
   },
   '0.94.0': {

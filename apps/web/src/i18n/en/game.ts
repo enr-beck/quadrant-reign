@@ -301,6 +301,9 @@ export const reasons: Messages['reasons'] = {
   ALREADY_INVITED: 'Already invited',
   NOT_INVITED: 'No invitation',
   NOT_ALLIANCE_MEMBER: 'Not a member of your alliance',
+  TARGET_FORMER_ALLY: 'Former ally: a grace period still applies after leaving or being removed',
+  ALLIANCE_REJOIN_BLOCKED: 'You can only rejoin this alliance after a waiting period',
+  ALLIANCE_ATTACK_PENDING: 'A fleet of this alliance is on its way to you: you can join afterwards',
 };
 
 export const missions: Messages['missions'] = {
@@ -373,6 +376,8 @@ export const events: Messages['events'] = {
     founderSelf: (alliance: string) => `You now lead the alliance ${alliance}`,
     founder: (alliance: string, who: string) => `${who} now leads the alliance ${alliance}`,
   },
+  allyAttacked: (tag: string, who: string, tick: string) => `[${tag}] ${who} is under attack, arrival in tick ${tick}`,
+  allyAttackedSelf: (tag: string, tick: string) => `[${tag}] Warning: an attack fleet is heading for you, arrival in tick ${tick}`,
 };
 
 export const hostileNotice: Messages['hostileNotice'] = {

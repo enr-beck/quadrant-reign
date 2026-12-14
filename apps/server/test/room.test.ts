@@ -2,7 +2,19 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { AI_NAME_PARTS, getBuildingCost, initialMarket, isValidEmblem, NEWBIE_PROTECTION_TICKS, STATE_VERSION, type RaceId } from '@quadrant-reign/game-core';
+import {
+  AI_NAME_PARTS,
+  allianceChannel,
+  CHAT_SYSTEM_EMPIRE,
+  createInitialState,
+  getBuildingCost,
+  initialMarket,
+  isValidEmblem,
+  NEWBIE_PROTECTION_TICKS,
+  parseSystemNotice,
+  STATE_VERSION,
+  type RaceId,
+} from '@quadrant-reign/game-core';
 import { readConfig, DEFAULT_CONFIG } from '../src/config';
 import { aiPlayers, checkSnapshot, GameRoom, SNAPSHOT_FORMAT, type RoomOptions } from '../src/room';
 import { hashToken } from '../src/security';
@@ -659,5 +671,32 @@ describe('readConfig – Konten', () => {
     expect(c.security).toMatchObject({ loginAttemptsPerIpPerHour: 3, accountsPerIpPerHour: 2 });
     expect(() => readConfig({ ADMIN_ACCOUNTS: 'a b' })).toThrow(/ADMIN_ACCOUNTS/);
     expect(() => readConfig({ SESSION_DAYS: '0' })).toThrow(/SESSION_DAYS/);
+  });
+});
+
+describe('GameRoom – Angriffswarnung im Allianz-Kanal (Phase 124)', () => {
+  it('meldet einen Angriff auf ein Mitglied einmal als Systemnachricht in den Allianz-Kanal', () => {
+    let state = createInitialState({
+      seed: 3,
+      players: ['Alpha', 'Beta', 'Gamma'].map((name) => ({ name, race: 'terran' as RaceId, isAI: false })),
+    });
+    state = { ...state, tick: NEWBIE_PROTECTION_TICKS };
+    state = { ...state, empires: { ...state.empires, 'empire-03': { ...state.empires['empire-03']!, ships: { terranEscortFrigate: 20 } } } };
+    const r = new GameRoom(state, [], options());
+    for (const action of [
+      { type: 'ALLIANCE_FOUND', empireId: 'empire-01', name: 'Sternenbund', tag: 'SB' },
+      { type: 'ALLIANCE_INVITE', empireId: 'empire-01', targetId: 'empire-02' },
+      { type: 'ALLIANCE_ACCEPT', empireId: 'empire-02', allianceId: 1 },
+    ] as const) expect(r.act(action.empireId, action)).toEqual({ ok: true });
+    expect(r.postAllyNotices(1000)).toEqual([]);
+    expect(r.act('empire-03', { type: 'LAUNCH_ATTACK', empireId: 'empire-03', targetId: 'empire-01', ships: { terranEscortFrigate: 5 } })).toEqual({ ok: true });
+    const [notice, ...rest] = r.postAllyNotices(2000);
+    expect(rest).toEqual([]);
+    expect(notice).toMatchObject({ channel: allianceChannel(1), empireId: CHAT_SYSTEM_EMPIRE });
+    expect(parseSystemNotice(notice!.text)).toMatchObject({ kind: 'allyAttacked', targetId: 'empire-01' });
+    expect(r.chat.canSee('empire-02', notice!)).toBe(true);
+    expect(r.chat.canSee('empire-03', notice!)).toBe(false);
+    // nur einmal
+    expect(r.postAllyNotices(3000)).toEqual([]);
   });
 });

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import {
+  isFormerAllyProtected,
   checkCanAttackInView,
   checkCanSpyInView,
   checkQuadrantCorridor,
@@ -113,6 +114,8 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
     const e = view.empires[id]!;
     // Verbündete (Phase 91) zuerst: Das gilt unabhängig von Schutz und Korridor
     if (e.allianceId !== undefined && e.allianceId === view.empires[playerId]?.allianceId) return m.reasons.TARGET_ALLIED;
+    // Kurz nach Austritt oder Rauswurf (Phase 124)
+    if (isFormerAllyProtected(view.allianceExits ?? [], view.tick, playerId, id)) return m.reasons.TARGET_FORMER_ALLY;
     if (isNewbieProtected(view, e)) return t.protectedUntil(fmt(e.protectedUntilTick));
     const corridorCheck = checkQuadrantCorridor(ownQuadrants, e.quadrants);
     if (!corridorCheck.ok) return reasonText(i18n, corridorCheck);

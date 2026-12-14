@@ -5,6 +5,7 @@
 import {
   abandonEmpire,
   addEmpire,
+  allianceChannel,
   isValidEmblem,
   adminFieldChanges,
   applyAdminAction,
@@ -27,6 +28,7 @@ import {
   type AdminAction,
   type AdminLogEntry,
   type AdminView,
+  type ChatMessage,
   type EmpireId,
   type GameState,
   type PlayerAction,
@@ -131,6 +133,8 @@ export class GameRoom {
   private tickDurationChanged: boolean;
   /** Höchstzahl menschlicher Spieler; ändert sich mit den Admin-Einstellungen (Phase 100) */
   private maxPlayers: number;
+  /** Ab dieser Ereignis-ID sind Angriffswarnungen noch nicht in den Allianz-Kanal gemeldet (Phase 124) */
+  private noticedEventId: number;
 
   constructor(
     state: GameState,
@@ -148,6 +152,7 @@ export class GameRoom {
     this.endTime = season.endedAt ?? null;
     this.startedAt = startedAt ?? (options.now ?? Date.now)() - state.tick * (options.tickSeconds ?? 0) * 1000;
     this.gameState = state;
+    this.noticedEventId = state.nextEventId;
     this.players = [...players];
     this.chat = new ChatService(
       options.chat ?? ChatStore.open(':memory:'),
@@ -416,6 +421,20 @@ export class GameRoom {
 
   view(empireId: EmpireId): PlayerView {
     return getPlayerView(this.gameState, empireId);
+  }
+
+  /**
+   * Phase 124: Neue Angriffswarnungen (Ereignis ALLY_ATTACKED) als Systemnachricht in den Allianz-Kanal, eine je
+   * Angriff (aus dem Ereignis des Ziels). Gibt die neuen Nachrichten zurück; jede Warnung wird nur einmal gemeldet.
+   */
+  postAllyNotices(now: number): ChatMessage[] {
+    const messages: ChatMessage[] = [];
+    for (const event of this.gameState.events) {
+      if (event.id < this.noticedEventId || event.type !== 'ALLY_ATTACKED' || event.empireId !== event.targetId) continue;
+      messages.push(this.chat.system(allianceChannel(event.allianceId), { kind: 'allyAttacked', targetId: event.targetId, arrivalTick: event.arrivalTick }, now));
+    }
+    this.noticedEventId = this.gameState.nextEventId;
+    return messages;
   }
 }
 

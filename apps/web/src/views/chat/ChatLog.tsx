@@ -1,5 +1,5 @@
 import { Fragment, useState, type RefObject } from 'react';
-import type { ChatMessage, ChatReactionId, EmpireId } from '@quadrant-reign/game-core';
+import { CHAT_SYSTEM_EMPIRE, parseSystemNotice, type ChatMessage, type ChatReactionId, type EmpireId } from '@quadrant-reign/game-core';
 import { AdminTag } from '../../components/AdminTag';
 import { Emblem } from '../../components/Emblem';
 import type { ChatDayBreak } from '../../game/chat';
@@ -41,7 +41,7 @@ export function ChatLog({
   onBlock: (target: Target) => void;
   onReport: (target: Target) => void;
 }) {
-  const { m, fmtTime, fmtDateTime, fmtDate } = useI18n();
+  const { m, fmt, fmtTime, fmtDateTime, fmtDate } = useI18n();
   const t = m.chat;
   const self = game.view.playerId;
   // Reaktionen (Phase 118): offene Auswahl und per Langdruck gezeigte Reagierende, je eine Nachricht
@@ -57,6 +57,30 @@ export function ChatLog({
         const own = msg.empireId === self;
         const target = { id: msg.empireId, name: msg.name };
         const menuOpen = menu?.messageId === msg.id;
+        // Systemnachricht (Phase 124): übersetzter Hinweis statt Text, ohne Menü und Reaktionen
+        if (msg.empireId === CHAT_SYSTEM_EMPIRE) {
+          const notice = parseSystemNotice(msg.text);
+          return (
+            <Fragment key={msg.id}>
+              {dayBreak && (
+                <li className="chat-day" role="separator" aria-label={dayLabel(dayBreak)}>
+                  <span>{dayLabel(dayBreak)}</span>
+                </li>
+              )}
+              <li className="chat-msg chat-system" data-testid="chat-system">
+                <span className="chat-meta">
+                  <time className="dim" dateTime={new Date(msg.sentAt).toISOString()} title={fmtDateTime(new Date(msg.sentAt).toISOString())}>
+                    {fmtTime(msg.sentAt)}
+                  </time>{' '}
+                  <strong>{t.system}</strong>
+                </span>
+                <span className="chat-text">
+                  {notice ? t.systemAllyAttacked(game.view.empires[notice.targetId]?.name ?? notice.targetId, fmt(notice.arrivalTick)) : msg.text}
+                </span>
+              </li>
+            </Fragment>
+          );
+        }
         return (
           <Fragment key={msg.id}>
           {dayBreak && (

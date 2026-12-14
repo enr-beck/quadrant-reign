@@ -4,11 +4,13 @@ import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
   '0.95.0': {
-    title: 'Settings for every Command Center panel',
+    title: 'Settings for every Command Center panel, stronger alliances',
     items: [
+      added('Alliances: when an attack fleet heads for a member, every member is warned with the arrival tick, also in the alliance chat. Espionage reports of your allies appear automatically under “Alliance” in the reports.'),
       added('Every Command Center panel now has a gear with settings. Empire: show or hide sections, production per tick, shares and emblem. Fleet movements: only attacks or spies, without return flights or home fleet, sorted by arrival.'),
       added('History remembers your metric and can show a shorter period and the trend per tick. Protection & threats can be trimmed down and, if you like, only appears when you are under threat.'),
       added('Forecast: choose queues and resources, add up whole queues, show only what is missing. Ranking: more neighbours, by quadrants, only empires you may attack or the alliance ranking. Market: choose goods, expiry of your orders, period of the price change. Plus missions without paging and reward, and the height of your notes.'),
+      changed('Alliances: after leaving or being removed you cannot attack each other for 24 ticks, and you can only rejoin the same alliance after 96 ticks. While a fleet of an alliance is heading for you, you can only join it afterwards.'),
     ],
   },
   '0.94.0': {

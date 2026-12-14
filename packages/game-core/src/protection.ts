@@ -21,11 +21,11 @@ import {
   SIZE_PROTECTION_EXPONENT,
   SIZE_CORRIDOR_MIN,
 } from './constants';
-import { allianceIdsByMember, findAllianceOf, getAlliances } from './alliances';
+import { allianceIdsByMember, findAllianceOf, getAllianceExits, getAlliances, isFormerAllyProtected } from './alliances';
 import { fail, hasOwn, OK, REASONS } from './reasons';
 import { getMarketView } from './market';
 import { sumShips } from './ships';
-import type { Alliance, AllianceId, Empire, EmpireId, GameState, PlayerView, PublicEmpire, ResearchId, ShipCounts, SiegeStatus, ValidationResult, MarketView, TradeGood } from './types';
+import type { Alliance, AllianceExit, AllianceId, Empire, EmpireId, GameState, PlayerView, PublicEmpire, ResearchId, ShipCounts, SiegeStatus, ValidationResult, MarketView, TradeGood } from './types';
 
 function shipPoints(ships: ShipCounts): number {
   return sumShips(ships, (id) => SHIPS[id].attack + SHIPS[id].defense + SHIPS[id].spyAttack + SHIPS[id].spyDefense);
@@ -168,6 +168,10 @@ export interface RuleContext {
   target: (id: EmpireId) => PublicEmpire | undefined;
   /** Allianzen (Phase 91); aus der Spielersicht mit gefilterten Einladungen */
   alliances: readonly Alliance[];
+  /** Sperren nach Austritt (Phase 124); aus der Spielersicht nur die eigenen */
+  allianceExits: readonly AllianceExit[];
+  /** Phase 124: anfliegende Flotten (nur auf dem vollen Stand) */
+  hasIncomingFleet?: (fromIds: readonly EmpireId[], targetId: EmpireId) => boolean;
 }
 
 export function contextFromState(state: GameState, actorId: EmpireId): RuleContext | undefined {
@@ -181,6 +185,9 @@ export function contextFromState(state: GameState, actorId: EmpireId): RuleConte
     actor,
     target: (id) => (hasOwn(state.empires, id) ? toPublicEmpire(state.empires[id]!, state.tick, allianceIds.get(id)) : undefined),
     alliances,
+    allianceExits: getAllianceExits(state),
+    hasIncomingFleet: (fromIds, targetId) =>
+      fromIds.some((id) => hasOwn(state.empires, id) && state.empires[id]!.fleets.some((f) => f.phase === 'outbound' && f.targetId === targetId)),
   };
 }
 
@@ -191,6 +198,7 @@ export function contextFromView(view: PlayerView): RuleContext {
     actor: view.self,
     target: (id) => (hasOwn(view.empires, id) ? view.empires[id] : undefined),
     alliances: view.alliances ?? [],
+    allianceExits: view.allianceExits ?? [],
   };
 }
 
@@ -202,6 +210,8 @@ function checkTarget(ctx: RuleContext, targetId: EmpireId): ValidationResult {
   // Allianzmitglieder greifen sich nicht an und spionieren sich nicht aus (Phase 91)
   const own = findAllianceOf(ctx.alliances, ctx.actor.id);
   if (own?.members.includes(targetId)) return fail(REASONS.TARGET_ALLIED);
+  // Kurz nach Austritt oder Rauswurf auch nicht die ehemaligen Verbündeten (Phase 124)
+  if (isFormerAllyProtected(ctx.allianceExits, ctx.tick, ctx.actor.id, targetId)) return fail(REASONS.TARGET_FORMER_ALLY);
   if (isNewbieProtected(ctx, ctx.actor)) return fail(REASONS.ATTACKER_PROTECTED);
   if (isNewbieProtected(ctx, target)) return fail(REASONS.TARGET_PROTECTED);
   // Racherecht hebt nur den Korridor auf; Anfängerschutz und Cooldown gelten weiter.

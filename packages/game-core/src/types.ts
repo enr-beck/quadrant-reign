@@ -676,6 +676,8 @@ export interface GameState {
   alliances?: Alliance[];
   /** ID für die nächste Allianz (fehlt = 1) */
   nextAllianceId?: number;
+  /** Austritte und Rauswürfe mit laufender Sperre (Phase 124); fehlt = keine */
+  allianceExits?: AllianceExit[];
 }
 
 // ---------------------------------------------------------------------------
@@ -699,6 +701,19 @@ export interface Alliance {
   /** Eingeladene Imperien, die noch nicht angenommen haben */
   invites: EmpireId[];
   foundedTick: number;
+}
+
+/**
+ * Austritt oder Rauswurf (Phase 124): Bis `protectedUntil` (ausschließlich) greifen sich `empireId` und
+ * `formerAllies` nicht an; der Wiedereintritt in `allianceId` ist erst ab `rejoinFrom` möglich.
+ */
+export interface AllianceExit {
+  empireId: EmpireId;
+  allianceId: AllianceId;
+  formerAllies: EmpireId[];
+  tick: number;
+  protectedUntil: number;
+  rejoinFrom: number;
 }
 
 /** Was im Allianz-Ereignis passiert ist (Ereignis ALLIANCE). */
@@ -740,6 +755,10 @@ export interface PlayerView {
   markets: Record<TradeGood, MarketView>;
   /** Alle Allianzen (Phase 91); Einladungen nur bei der eigenen Allianz vollständig, sonst höchstens die an dich */
   alliances: Alliance[];
+  /** Phase 124: Spionageberichte (SPY_REPORT) der übrigen Mitglieder der eigenen Allianz, älteste zuerst; fehlt = keine */
+  allianceReports?: GameEvent[];
+  /** Phase 124: laufende Sperren nach Austritt oder Rauswurf, an denen der Spieler beteiligt ist; fehlt = keine */
+  allianceExits?: AllianceExit[];
 }
 
 // ---------------------------------------------------------------------------
@@ -1028,7 +1047,12 @@ export type GameEventPayload =
    * Allianz (Phase 91): `subjectId` ist das Imperium, um das es geht (eingeladen, beigetreten, gegangen, entfernt,
    * neuer Gründer); `byId` wer gehandelt hat. Name und Kürzel zum Zeitpunkt des Ereignisses.
    */
-  | { type: 'ALLIANCE'; change: AllianceChange; allianceId: AllianceId; name: string; tag: string; subjectId: EmpireId; byId?: EmpireId };
+  | { type: 'ALLIANCE'; change: AllianceChange; allianceId: AllianceId; name: string; tag: string; subjectId: EmpireId; byId?: EmpireId }
+  /**
+   * Angriffswarnung (Phase 124) an alle Mitglieder der Allianz des Ziels, auch an das Ziel selbst: Eine Angriffsflotte
+   * fliegt auf `targetId` zu und kommt in Tick `arrivalTick` an. Absender und Flottengröße bleiben unbekannt.
+   */
+  | { type: 'ALLY_ATTACKED'; targetId: EmpireId; arrivalTick: number; allianceId: AllianceId; tag: string };
 
 export type GameEvent = EventBase & GameEventPayload;
 

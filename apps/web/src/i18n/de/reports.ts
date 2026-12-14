@@ -17,7 +17,11 @@ export const reports = {
     spyOnYou: 'Spionage gegen dich (bemerkt)',
     note: 'Gezählt ab Version 0.56.0. Deine Angriffe und Missionen zählen beim Start, ihr Ergebnis bei der Ankunft – solange sie unterwegs sind, fehlen sie in den Ergebnisspalten. Spionage gegen dich zählt nur, wenn du sie bemerkst.',
   },
-  filters: { all: 'Alle', combat: 'Kampf', espionage: 'Spionage', economy: 'Wirtschaft' },
+  filters: { all: 'Alle', combat: 'Kampf', espionage: 'Spionage', economy: 'Wirtschaft', alliance: 'Allianz' },
+  /** Geteilte Aufklärung (Phase 124) */
+  allianceBy: (who: string) => `${who}:`,
+  allianceEmpty: 'Noch keine Spionageberichte deiner Verbündeten. Sie erscheinen hier automatisch.',
+  allianceHint: 'Spionageberichte der anderen Mitglieder deiner Allianz (die letzten 30).',
   missing: 'Dieser Bericht ist nicht mehr vorhanden. Es werden nur die letzten Ereignisse aufbewahrt.',
   attacker: 'Angreifer',
   cloakedAttacker: 'unbekannt (getarnt)',

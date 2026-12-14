@@ -18,6 +18,15 @@ export const ALLIANCE_NAME_MAX_LENGTH = 30;
 /** Länge des Allianz-Kürzels (nur Buchstaben und Ziffern) */
 export const ALLIANCE_TAG_MIN_LENGTH = 2;
 export const ALLIANCE_TAG_MAX_LENGTH = 5;
+/**
+ * Phase 124: Nach Austritt oder Rauswurf greifen sich das ehemalige Mitglied und die verbliebenen Mitglieder so viele
+ * Ticks lang nicht an und spionieren sich nicht aus (gegen „austreten, angreifen, wieder eintreten“).
+ */
+export const ALLIANCE_EXIT_PROTECTION_TICKS = 24;
+/** Phase 124: Wiedereintritt in dieselbe Allianz erst nach so vielen Ticks */
+export const ALLIANCE_REJOIN_COOLDOWN_TICKS = 96;
+/** Phase 124: So viele Spionageberichte der Verbündeten liefert die Spielersicht höchstens mit (neueste) */
+export const ALLIANCE_SHARED_REPORTS_MAX = 30;
 
 /**
  * Reaktionen im Chat (Phase 118): fester Satz in Anzeigereihenfolge (nur Kennungen, das Emoji kennt das Web) und

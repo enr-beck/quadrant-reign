@@ -45,6 +45,19 @@ export function createContext(options: ContextOptions): ServerContext {
     }
   }
 
+  /** Phase 124: Angriffswarnungen in die Allianz-Kanäle, an alle, die sie sehen dürfen. */
+  function postAllyNotices(): void {
+    try {
+      for (const message of room.postAllyNotices(now())) {
+        for (const [socket, conn] of clients) {
+          if (conn.empireId !== null && room.chat.canSee(conn.empireId, message)) send(socket, { type: 'CHAT_MESSAGE', message });
+        }
+      }
+    } catch (error) {
+      log(`Fehler bei den Angriffswarnungen: ${String(error)}`);
+    }
+  }
+
   function send(socket: WebSocket, message: ServerMessage): void {
     if (socket.readyState === socket.OPEN) socket.send(JSON.stringify(message));
   }
@@ -99,6 +112,7 @@ export function createContext(options: ContextOptions): ServerContext {
     adminEmpires,
     changed() {
       recordHostility();
+      postAllyNotices();
       options.onChange(room);
     },
     send,

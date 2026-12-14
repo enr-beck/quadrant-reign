@@ -12,14 +12,17 @@ import { eventOpponent, parseReportsWithSub, useReportArchive } from './reports/
 import { IntelPanel } from './reports/IntelPanel';
 import { StatisticsPanel } from './reports/StatisticsPanel';
 
-type Filter = 'all' | EventCategory;
+/** „alliance“ (Phase 124): Spionageberichte der Verbündeten */
+type Filter = 'all' | EventCategory | 'alliance';
 
 const FILTERS: Filter[] = ['all', 'combat', 'espionage', 'economy'];
 
 /** Icons der Filter (0.63.4); „Alle“ bleibt reiner Text. */
-const FILTER_ICONS: Record<EventCategory, IconName> = { combat: 'attack', espionage: 'spyAttack', economy: 'credits' };
+const FILTER_ICONS: Record<Exclude<Filter, 'all'>, IconName> = { combat: 'attack', espionage: 'spyAttack', economy: 'credits', alliance: 'community' };
 
-const matches = (event: GameEvent, filter: Filter) => filter === 'all' || eventCategory(event) === filter;
+/** Berichte der Verbündeten stehen nur unter „Allianz“, die eigenen nie. */
+const matches = (event: GameEvent, filter: Filter, self: EmpireId) =>
+  filter === 'alliance' ? event.empireId !== self : event.empireId === self && (filter === 'all' || eventCategory(event) === filter);
 
 /**
  * Berichte; `sub` ist die Ereignis-ID aus der Adresse (`#reports/<id>`): Der Bericht ist aufgeklappt und angesprungen.
@@ -43,14 +46,21 @@ export function Reports({ game, navigate, sub }: { game: GameApi; navigate: Navi
     return [...archive.events.filter((e) => !inView.has(e.id)), ...view.events].sort((a, b) => a.id - b.id);
   }, [view.events, archive.events]);
   const archivedIds = useMemo(() => new Set(archive.events.map((e) => e.id)), [archive.events]);
-  const target = sub !== undefined && /^\d+$/.test(sub) ? all.find((e) => e.id === Number(sub)) : undefined;
+  const self = view.playerId;
+  const allyReports = view.allianceReports ?? [];
+  const inAlliance = view.alliances.some((a) => a.members.includes(self));
+  const filters: Filter[] = inAlliance || allyReports.length > 0 ? [...FILTERS, 'alliance'] : FILTERS;
+  const target =
+    sub !== undefined && /^\d+$/.test(sub) ? (all.find((e) => e.id === Number(sub)) ?? allyReports.find((e) => e.id === Number(sub))) : undefined;
   const open = target && hasReportDetails(target) ? target.id : null;
-  const events = all.filter((e) => matches(e, filter) && (opponent === null || eventOpponent(e) === opponent)).reverse();
+  const events = (filter === 'alliance' ? allyReports : all)
+    .filter((e) => matches(e, filter, self) && (opponent === null || eventOpponent(e) === opponent))
+    .reverse();
 
   // Verlinkter Bericht passt nicht zum Filter: alle zeigen; dann hinspringen
   const targetId = target?.id;
   useEffect(() => {
-    if (target && !matches(target, filter)) setFilter('all');
+    if (target && !matches(target, filter, self)) setFilter(target.empireId === self ? 'all' : 'alliance');
     if (target && opponent !== null && eventOpponent(target) !== opponent) setOpponent(null);
     // Nur beim Wechsel des Ziels, nicht bei jeder Filteränderung
   }, [targetId]);
@@ -61,7 +71,7 @@ export function Reports({ game, navigate, sub }: { game: GameApi; navigate: Navi
   const chooseFilter = (f: Filter) => {
     setFilter(f);
     // Ein offener Bericht, der im neuen Filter fehlt, wird zugeklappt
-    if (target && !matches(target, f)) navigate('reports');
+    if (target && !matches(target, f, self)) navigate('reports');
   };
 
   return (
@@ -70,7 +80,7 @@ export function Reports({ game, navigate, sub }: { game: GameApi; navigate: Navi
         title={t.title}
         aside={
           <span className="filters">
-            {FILTERS.map((f) => (
+            {filters.map((f) => (
               <button key={f} className={f === filter ? 'active' : undefined} title={t.filters[f]} onClick={() => chooseFilter(f)}>
                 {f === 'all' ? t.filters[f] : <IconText name={FILTER_ICONS[f]} textClass="filter-label">{t.filters[f]}</IconText>}
               </button>
@@ -97,6 +107,7 @@ export function Reports({ game, navigate, sub }: { game: GameApi; navigate: Navi
             {t.missing}
           </p>
         )}
+        {filter === 'alliance' && <p className="dim small">{t.allianceHint}</p>}
         <ul className="list events">
           {events.map((ev) => (
             <li key={ev.id} id={`report-${ev.id}`} className={eventTone(ev)} aria-current={ev.id === targetId ? 'true' : undefined}>
@@ -106,7 +117,8 @@ export function Reports({ game, navigate, sub }: { game: GameApi; navigate: Navi
                   onClick={() => (open === ev.id ? navigate('reports') : navigate('reports', String(ev.id)))}
                   aria-expanded={open === ev.id}
                 >
-                  <span className="tick">T{ev.tick}</span> <EventIcon event={ev} /> {describeEvent(i18n, view, ev)} {open === ev.id ? '▾' : '▸'}
+                  <span className="tick">T{ev.tick}</span> <EventIcon event={ev} /> {ev.empireId !== self && <strong>{t.allianceBy(view.empires[ev.empireId]?.name ?? ev.empireId)} </strong>}
+                  {describeEvent(i18n, view, ev)} {open === ev.id ? '▾' : '▸'}
                 </button>
               ) : (
                 <>
@@ -116,9 +128,9 @@ export function Reports({ game, navigate, sub }: { game: GameApi; navigate: Navi
               {open === ev.id && <Details view={view} event={ev} archived={archivedIds.has(ev.id) && !view.events.some((e) => e.id === ev.id)} />}
             </li>
           ))}
-          {events.length === 0 && <li className="dim">{t.empty}</li>}
+          {events.length === 0 && <li className="dim">{filter === 'alliance' ? t.allianceEmpty : t.empty}</li>}
         </ul>
-        {archive.enabled && filter !== 'economy' && (
+        {archive.enabled && filter !== 'economy' && filter !== 'alliance' && (
           <div className="report-archive">
             {!archive.available ? (
               <p className="dim small">{t.archive.unavailable}</p>

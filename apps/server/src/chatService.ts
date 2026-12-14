@@ -11,7 +11,9 @@ import {
   CHAT_OLDER_PAGE_SIZE,
   CHAT_REACTIONS,
   CHAT_REACTIONS_PER_MESSAGE,
+  CHAT_SYSTEM_EMPIRE,
   dmChannel,
+  formatSystemNotice,
   normalizeChatText,
   normalizeReportReason,
   normalizeRoomName,
@@ -25,6 +27,7 @@ import {
   type ChatReport,
   type ChatRoomInfo,
   type ChatRoomOp,
+  type ChatSystemNotice,
   type EmpireId,
   type ProtocolErrorCode,
 } from '@quadrant-reign/game-core';
@@ -105,6 +108,11 @@ export class ChatService {
       if (this.store.isBlocked(this.matchId, partnerId, sender)) return { ok: false, code: 'DM_REFUSED' };
     }
     return { ok: true, message: this.store.add(this.matchId, channel, sender, self.name, clean, now) };
+  }
+
+  /** Systemnachricht (Phase 124) in einen Kanal; der Client übersetzt den Hinweis. */
+  system(channel: string, notice: ChatSystemNotice, now: number): ChatMessage {
+    return this.store.add(this.matchId, channel, CHAT_SYSTEM_EMPIRE, '', formatSystemNotice(notice), now);
   }
 
   /**

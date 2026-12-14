@@ -22,6 +22,9 @@ export const chat = {
   dmInfo: (name: string) => `Nur du und ${name} seht dieses Gespräch.`,
   leaveRoom: 'Raum verlassen',
   you: 'du',
+  /** Systemnachrichten (Phase 124) */
+  system: 'System',
+  systemAllyAttacked: (who: string, tick: string) => `⚠ ${who} wird angegriffen, Ankunft in Tick ${tick}`,
   messageLabel: 'Nachricht',
   placeholderGeneral: 'Nachricht an alle … (/help für Befehle)',
   placeholderRoom: (name: string) => `Nachricht an #${name} …`,

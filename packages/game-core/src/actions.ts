@@ -1,4 +1,4 @@
-import { applyAllianceAction, checkAllianceAction } from './alliances';
+import { allyAttackWarnings, applyAllianceAction, checkAllianceAction } from './alliances';
 import { getAvailableSpyActions, spendSpyAction } from './spyActions';
 import {
   BUILDINGS,
@@ -337,6 +337,8 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
             arrivalTick: state.tick + travelTicks,
           },
         },
+        // Angriffswarnung an die Allianz des Ziels (Phase 124)
+        ...allyAttackWarnings(next, action.targetId, state.tick + travelTicks),
       ]);
     }
     case 'RECALL_FLEET': {
