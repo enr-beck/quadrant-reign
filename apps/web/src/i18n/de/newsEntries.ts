@@ -5,11 +5,16 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.92.1': {
+    title: 'Kommandozentrale passt sich der Spaltenbreite an',
+    items: [
+      changed('Die Panels der Kommandozentrale passen ihren Inhalt an die gewählte Breite von 1, 2 oder 3 Spalten an: In breiteren Panels stehen z. B. Ressourcen und Einrichtungen, die Gruppen unter „In Arbeit“ oder Flotten und Heimatsektor nebeneinander, die letzten Ereignisse zweispaltig.'),
+    ],
+  },
   '0.92.0': {
     title: 'Flotten zurückrufen',
     items: [
       added('Flotten und Spione auf dem Hinflug kannst du bei den Flottenbewegungen zurückrufen. Sie kehren ohne Kampf um und brauchen für den Rückweg so lange, wie sie schon unterwegs waren. Racherecht und Angriffssperre auf das Ziel bleiben dabei verbraucht.'),
-      changed('Die Panels der Kommandozentrale passen ihren Inhalt an die gewählte Breite von 1, 2 oder 3 Spalten an: In breiteren Panels stehen z. B. Ressourcen und Einrichtungen, die Gruppen unter „In Arbeit“ oder Flotten und Heimatsektor nebeneinander, die letzten Ereignisse zweispaltig.'),
     ],
   },
   '0.91.6': {
