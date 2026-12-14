@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AI_PROFILES, getEmpireScore, NEWBIE_PROTECTION_TICKS, RACE_IDS, SHIPS } from '@quadrant-reign/game-core';
-import { DEFAULT_SIMULATION, parseSimulationArgs, runSimulateCommand, runSimulation, simulationJobs } from '../src/simulateCli';
+import { aiRaceList, DEFAULT_SIMULATION, parseSimulationArgs, playerRace, runSimulateCommand, runSimulation, simulationJobs } from '../src/simulateCli';
 import { formatSummary, summarizeSimulation } from '../src/simulateReport';
 
 describe('Simulation der KI-Aggressivität', () => {
@@ -158,5 +158,68 @@ describe('Simulation der KI-Aggressivität', () => {
     // ohne Spieler nur die Gruppe KI
     const aiOnly = { ...options, ticks: 20, players: 0 };
     expect(Object.keys(summarizeSimulation([runSimulation(1, aiOnly)], aiOnly).progress![0]!.groups)).toEqual(['KI']);
+  });
+
+  it('legt Rassen der KI und Spieler fest (Phase 131)', () => {
+    // mit Anzahl genau so viele, der Rest von --ai reihum; einheitliche Schreibweise
+    const mixed = parseSimulationArgs(['--ai', '5', '--ai-races', ' collective:2, nyxari,lumen'])!;
+    expect(mixed.aiRaces).toBe('collective:2,nyxari,lumen');
+    expect(aiRaceList(mixed)).toEqual(['collective', 'collective', 'nyxari', 'lumen', 'nyxari']);
+    // nur Anzahlen und kein --ai: deren Summe
+    const fixed = parseSimulationArgs(['--ai-races', 'collective:5,nyxari:5'])!;
+    expect(fixed.ai).toBe(10);
+    expect(aiRaceList(fixed).filter((r) => r === 'nyxari')).toHaveLength(5);
+    // nur Rassen: --ai reihum über diese
+    expect(aiRaceList(parseSimulationArgs(['--ai', '3', '--ai-races', 'korund,umbrite'])!)).toEqual(['korund', 'umbrite', 'korund']);
+    // ohne Angabe wie bisher reihum über alle Rassen
+    expect(aiRaceList(DEFAULT_SIMULATION)).toEqual(Array.from({ length: 20 }, (_, i) => RACE_IDS[i % RACE_IDS.length]));
+    // Fehler: unbekannte oder doppelte Rasse, Summe passt nicht zu --ai, Anzahl bei Spielern
+    expect(parseSimulationArgs(['--ai-races', 'elves:2'])).toBeNull();
+    expect(parseSimulationArgs(['--ai-races', 'korund,korund'])).toBeNull();
+    expect(parseSimulationArgs(['--ai', '4', '--ai-races', 'collective:5,nyxari'])).toBeNull();
+    expect(parseSimulationArgs(['--ai', '4', '--ai-races', 'collective:3'])).toBeNull();
+    expect(parseSimulationArgs(['--passive-races', 'terran:2'])).toBeNull();
+    const err: string[] = [];
+    expect(runSimulateCommand(['--ai-races', 'elves'], () => {}, (l) => err.push(l))).toBe(2);
+    expect(err[0]).toMatch(/Unbekannte Rasse „elves“, gültig: terran/);
+    // Spieler je Verhalten reihum aus ihrer Liste, sonst je Seed reihum
+    const players = parseSimulationArgs(['--passive-races', 'korund,lumen', '--active-races', 'sylph'])!;
+    expect([0, 1, 2].map((i) => playerRace(players, 'passiv', 7, i))).toEqual(['korund', 'lumen', 'korund']);
+    expect(playerRace(players, 'aktiv', 7, 1)).toBe('sylph');
+    expect(playerRace(DEFAULT_SIMULATION, 'aktiv', 2, 1)).toBe(RACE_IDS[3]);
+    const run = runSimulation(1, { ...players, ticks: 3, ai: 2, players: 2 });
+    expect(Object.values(run.final.empires).filter((e) => run.groupOf[e.id] === 'passiv').map((e) => e.race)).toEqual(['korund', 'lumen']);
+  });
+
+  it('lässt Späteinsteiger wie live beitreten und wertet sie ab dem Beitritt aus (Phase 131)', () => {
+    expect(parseSimulationArgs(['--ticks', '100', '--late', '100'])).toBeNull();
+    expect(parseSimulationArgs(['--late', '50', '--late-players', '0'])).toBeNull();
+    const options = parseSimulationArgs(['--ticks', '160', '--ai', '4', '--players', '1', '--late', '100', '--late-players', '2', '--passive-races', 'korund'])!;
+    const run = runSimulation(1, options);
+    const late = Object.values(run.final.empires).filter((e) => run.groupOf[e.id]?.startsWith('spät-'));
+    expect(late).toHaveLength(4);
+    expect(late.filter((e) => run.groupOf[e.id] === 'spät-passiv').every((e) => e.race === 'korund')).toBe(true);
+    // Beitritt bei Tick 100 mit Bonus-Quadranten und längerem Schutz (addEmpire)
+    expect(run.late!.tick).toBe(run.samples[0]!.from + 100);
+    for (const at of Object.values(run.late!.empires)) expect(at.protectedUntilTick).toBeGreaterThan(run.late!.tick + NEWBIE_PROTECTION_TICKS);
+    // erst ab Beitritt in den Momentaufnahmen
+    expect(Object.keys(run.samples[0]!.empires)).toHaveLength(4 + 2);
+    expect(Object.keys(run.samples[1]!.empires)).toHaveLength(4 + 2 + 4);
+
+    const summary = summarizeSimulation([run], options);
+    expect(Object.keys(summary.final)).toEqual(['KI', 'passiv', 'aktiv', 'spät-passiv', 'spät-aktiv']);
+    const l = summary.late!['spät-aktiv']!;
+    expect(l).toMatchObject({ joinTick: run.late!.tick, empires: 2, attackedRate: 0, firstAttackAfter: null, defensesLost: 0 });
+    expect(l.atEnd.score).toBeGreaterThan(l.atJoin.score);
+    // gleich behandelt: abwechselnder Beitritt, Bonus-Quadranten nahezu gleich
+    expect(Math.abs(summary.late!['spät-passiv']!.atJoin.quadrants - l.atJoin.quadrants)).toBeLessThanOrEqual(1);
+    const text = formatSummary(summary);
+    expect(text.find((l) => l.startsWith('  spät-aktiv  Beitritt Tick'))).toMatch(/Quadr\. [\d.]+ → [\d.]+/);
+    expect(text.find((l) => l.startsWith('Verlauf je'))).toContain('spät-passiv | spät-aktiv');
+    // ohne --late keine Späteinsteiger-Gruppen
+    const plain = { ...DEFAULT_SIMULATION, ticks: 10, ai: 2, players: 1 };
+    const s0 = summarizeSimulation([runSimulation(1, plain)], plain);
+    expect(Object.keys(s0.final)).toEqual(['KI', 'passiv', 'aktiv']);
+    expect(s0.late).toBeUndefined();
   });
 });

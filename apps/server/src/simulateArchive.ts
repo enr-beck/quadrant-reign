@@ -56,6 +56,12 @@ export function parameterPart(o: SimulationOptions, defaults: SimulationOptions)
   if (o.alliances > 0) parts.push('alliances');
   if (o.aiAllianceSize > 0) parts.push(`asize${o.aiAllianceSize}`);
   if (o.aiAllianceShare >= 0) parts.push(`ashare${o.aiAllianceShare}`);
+  // Zusammensetzung (Phase 131): „collective:5,nyxari“ → air-collective5-nyxari
+  const races = (text: string) => text.replaceAll(':', '').replaceAll(',', '-');
+  if (o.aiRaces) parts.push(`air-${races(o.aiRaces)}`);
+  if (o.passiveRaces) parts.push(`pas-${races(o.passiveRaces)}`);
+  if (o.activeRaces) parts.push(`act-${races(o.activeRaces)}`);
+  if (o.late > 0) parts.push(`late${o.late}x${o.latePlayers}`);
   return parts.join('-');
 }
 
@@ -193,12 +199,14 @@ export function compareRuns(a: ArchivedSimulation, b: ArchivedSimulation, names:
   const label = (m: SimulationMeta) => `${m.describe}${m.dirty ? ' (uncommittet)' : ''}, ${m.date.slice(0, 10)}, ${Math.round(m.runtimeMs / 1000)} s`;
   out.push(`a: ${names[0]}  [${label(a.meta)}]`);
   out.push(`b: ${names[1]}  [${label(b.meta)}]`);
-  const differing = Object.keys({ ...a.meta.options, ...b.meta.options }).filter(
-    (k) => a.meta.options[k as keyof SimulationMeta['options']] !== b.meta.options[k as keyof SimulationMeta['options']],
-  );
+  // Optionen, die ältere Läufe noch nicht kannten, gelten dort als Standardwert
+  type OptionKey = keyof SimulationMeta['options'];
+  const option = (m: SimulationMeta, k: OptionKey) => m.options[k] ?? DEFAULT_SIMULATION[k];
+  const differing = (Object.keys({ ...a.meta.options, ...b.meta.options }) as OptionKey[]).filter((k) => option(a.meta, k) !== option(b.meta, k));
   if (differing.length > 0) {
+    const show = (v: string | number) => (v === '' ? '–' : String(v));
     out.push('');
-    out.push(`!!! WARNUNG: unterschiedliche Parameter, Werte nur bedingt vergleichbar: ${differing.map((k) => `${k} ${a.meta.options[k as keyof SimulationMeta['options']]} → ${b.meta.options[k as keyof SimulationMeta['options']]}`).join(', ')}`);
+    out.push(`!!! WARNUNG: unterschiedliche Parameter, Werte nur bedingt vergleichbar: ${differing.map((k) => `${k} ${show(option(a.meta, k))} → ${show(option(b.meta, k))}`).join(', ')}`);
   }
   const fa = flattenSummary(a.summary);
   const fb = flattenSummary(b.summary);

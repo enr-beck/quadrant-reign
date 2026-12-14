@@ -14,10 +14,11 @@ import {
   type HostileKind,
 } from '@quadrant-reign/game-core';
 import { formatAllianceSummary, summarizeAlliances, type AllianceSummary } from './simulateAlliances';
-import type { EmpireSample, Group, RunResult, SimulationOptions, TheftSamples } from './simulateCli';
+import { ALL_GROUPS, LATE_GROUPS, simulationGroups, type BaseGroup, type EmpireSample, type Group, type LateGroup, type RunResult, type SimulationOptions, type TheftSamples } from './simulateCli';
 import { formatSpecialMerged, mergeSpecial, type SpecialStats } from './simulateSpecial';
 
-const GROUPS: readonly Group[] = ['KI', 'passiv', 'aktiv'];
+/** Werte je Gruppe; Späteinsteiger (Phase 131) nur in Läufen mit --late */
+export type GroupRecord<T> = Record<BaseGroup, T> & Partial<Record<LateGroup, T>>;
 const KINDS: readonly HostileKind[] = ['attack', 'recon', 'theft', 'sabotage'];
 const RESOURCES = ['credits', 'titanium', 'nexium'] as const;
 type ResourceKey = (typeof RESOURCES)[number];
@@ -65,20 +66,37 @@ export interface ProgressEntry {
   top10: ProgressStats;
 }
 
+/** Späteinsteiger einer Gruppe ab dem Beitritt (Phase 131), Durchschnitt je Imperium bzw. Median. */
+export interface LateSummary {
+  joinTick: number;
+  empires: number;
+  /** Anfängerschutz ab Beitritt in Ticks */
+  protectionTicks: number;
+  /** Anteil, der mindestens einmal angegriffen wurde */
+  attackedRate: number;
+  /** Ticks vom Beitritt bis zum ersten Angriff bzw. zur ersten Spionage (Median über die Getroffenen; null = nie) */
+  firstAttackAfter: number | null;
+  firstSpyAfter: number | null;
+  atJoin: { quadrants: number; score: number };
+  atEnd: { quadrants: number; score: number };
+  /** erfolgreiche Angriffe auf das Imperium */
+  defensesLost: number;
+}
+
 export interface SimulationSummary {
   /** detail ändert nur den Text (Phase 130) */
   setup: { seeds: number; ticks: number; ai: number; players: number; bucket: number; theft: number; diagnose: number; detail?: number };
   /** Täter → Zielgruppe je Art, Summe über alle Seeds */
-  actions: Record<string, Record<Group, Rate>>;
+  actions: Record<string, GroupRecord<Rate>>;
   /** je Ziel-Imperium und 100 Ticks; erster Treffer über alle Seeds (null = nie) */
-  perTarget: Record<Group, { attacksPer100: number; spyPer100: number; firstAttack: number | null; firstSpy: number | null }>;
-  timeline: { from: number; attacks: Record<Group, number>; spy: Record<Group, number> }[];
+  perTarget: GroupRecord<{ attacksPer100: number; spyPer100: number; firstAttack: number | null; firstSpy: number | null }>;
+  timeline: { from: number; attacks: GroupRecord<number>; spy: GroupRecord<number> }[];
   /** Kampfbilanz je KI-Rasse, Durchschnitt je Imperium */
   combat: Record<string, { attacks: number; winRate: number | null; onPlayers: number; suffered: number; repelledRate: number | null; conquered: number; lost: number }>;
   /** Stand am Ende, Durchschnitt je Imperium */
-  final: Record<Group, { quadrants: number; score: number }>;
-  decay: Record<Group, { events: number; ships: number }>;
-  rebuild: Record<Group, { demolished: number; dismissed: number }>;
+  final: GroupRecord<{ quadrants: number; score: number }>;
+  decay: GroupRecord<{ events: number; ships: number }>;
+  rebuild: GroupRecord<{ demolished: number; dismissed: number }>;
   /** Wirtschaft und Forschung je Rasse am Ende: KI und aktive Spieler */
   races: { KI: Record<string, RaceEconomy>; aktiv?: Record<string, RaceEconomy> };
   diagnose?: Record<
@@ -93,10 +111,12 @@ export interface SimulationSummary {
       reconSuccessRate: number | null;
     }
   >;
-  theft?: Record<Group, { stockMedian: number | null; stockP90: number | null; gainMedian: number | null; gainP90: number | null; bunkeredMedian: number | null }>;
+  theft?: GroupRecord<{ stockMedian: number | null; stockP90: number | null; gainMedian: number | null; gainP90: number | null; bunkeredMedian: number | null }>;
   /** Summen der Spezialschiff-Auswertung je Rasse, wirksam und neutral */
   special?: { seeds: number; real: SpecialStats; neutral: SpecialStats };
   alliances?: { on: AllianceSummary; off: AllianceSummary };
+  /** Späteinsteiger ab dem Beitritt (Phase 131), nur mit --late */
+  late?: Partial<Record<LateGroup, LateSummary>>;
   /** Punkte aufgeschlüsselt und Vorräte je Zeitabschnitt (Phase 130; fehlt in Läufen vor 0.98.0) */
   progress?: ProgressEntry[];
 }
@@ -133,7 +153,7 @@ function summarizeProgress(runs: readonly RunResult[]): ProgressEntry[] {
     const pick = (keep: (r: RunResult, id: EmpireId) => boolean) =>
       runs.flatMap((r) => Object.entries(r.samples[i]!.empires).filter(([id]) => keep(r, id)).map(([, x]) => x));
     const groups: ProgressEntry['groups'] = {};
-    for (const g of GROUPS) {
+    for (const g of ALL_GROUPS) {
       const list = pick((r, id) => r.groupOf[id] === g);
       if (list.length > 0) groups[g] = progressStats(list);
     }
@@ -155,7 +175,36 @@ function summarizeProgress(runs: readonly RunResult[]): ProgressEntry[] {
 }
 
 const rate = (part: number, whole: number): number | null => (whole > 0 ? part / whole : null);
-const fromRecord = <T>(f: (g: Group) => T) => Object.fromEntries(GROUPS.map((g) => [g, f(g)])) as Record<Group, T>;
+
+/** Späteinsteiger je Gruppe ab dem Beitritt (Phase 131). */
+function summarizeLate(runs: readonly RunResult[]): Partial<Record<LateGroup, LateSummary>> {
+  const out: Partial<Record<LateGroup, LateSummary>> = {};
+  for (const g of LATE_GROUPS) {
+    const joined = runs.flatMap((r) => (r.late ? Object.entries(r.late.empires).filter(([id]) => r.groupOf[id] === g).map(([id, at]) => ({ r, id, at, tick: r.late!.tick })) : []));
+    if (joined.length === 0) continue;
+    const avg = (f: (x: (typeof joined)[number]) => number) => joined.reduce((sum, x) => sum + f(x), 0) / joined.length;
+    const hits = (x: (typeof joined)[number], attack: boolean) => x.r.actions.filter((a) => a.targetId === x.id && (a.kind === 'attack') === attack);
+    const firstAfter = (attack: boolean) =>
+      joined.flatMap((x) => {
+        const ticks = hits(x, attack).map((a) => a.tick);
+        return ticks.length > 0 ? [Math.min(...ticks) - x.tick] : [];
+      });
+    const attacked = firstAfter(true);
+    const end = (x: (typeof joined)[number]) => x.r.final.empires[x.id]!;
+    out[g] = {
+      joinTick: joined[0]!.tick,
+      empires: joined.length,
+      protectionTicks: avg((x) => x.at.protectedUntilTick - x.tick),
+      attackedRate: attacked.length / joined.length,
+      firstAttackAfter: percentile(attacked, 0.5),
+      firstSpyAfter: percentile(firstAfter(false), 0.5),
+      atJoin: { quadrants: avg((x) => x.at.quadrants), score: avg((x) => x.at.score) },
+      atEnd: { quadrants: avg((x) => end(x).quadrants), score: avg((x) => getEmpireScore(end(x))) },
+      defensesLost: avg((x) => hits(x, true).filter((a) => a.success).length),
+    };
+  }
+  return out;
+}
 
 /** Zahlen der Auswertung aus den Läufen (wirksam, neutral bei --special, ohne Diplomatie bei --alliances). */
 export function summarizeSimulation(
@@ -165,9 +214,14 @@ export function summarizeSimulation(
   withoutDiplomacy: readonly RunResult[] = [],
 ): SimulationSummary {
   const seeds = runs.length;
-  const perGroup = { KI: options.ai, passiv: options.players, aktiv: options.players } as Record<Group, number>;
+  const groups = simulationGroups(options);
+  const fromRecord = <T>(f: (g: Group) => T) => Object.fromEntries(groups.map((g) => [g, f(g)])) as GroupRecord<T>;
+  const perGroup: Record<Group, number> = { KI: options.ai, passiv: options.players, aktiv: options.players, 'spät-passiv': options.latePlayers, 'spät-aktiv': options.latePlayers };
+  // Späteinsteiger sind erst ab dem Beitritt Ziel
+  const isLate = (g: Group) => (LATE_GROUPS as readonly Group[]).includes(g);
+  const activeTicks = (g: Group) => options.ticks - (isLate(g) ? options.late : 0);
 
-  const actions: Record<string, Record<Group, Rate>> = {};
+  const actions: Record<string, GroupRecord<Rate>> = {};
   for (const kind of KINDS) {
     actions[kind] = fromRecord((target) => {
       const list = runs.flatMap((r) => r.actions.filter((a) => a.kind === kind && r.groupOf[a.targetId] === target));
@@ -178,7 +232,7 @@ export function summarizeSimulation(
   const perTarget = fromRecord((group) => {
     const per100 = (spy: boolean) => {
       const n = runs.reduce((sum, r) => sum + r.actions.filter((a) => r.groupOf[a.targetId] === group && (spy ? a.kind !== 'attack' : a.kind === 'attack')).length, 0);
-      return n / (seeds * perGroup[group]) / (options.ticks / 100);
+      return n / Math.max(1, seeds * perGroup[group]) / (activeTicks(group) / 100);
     };
     const first = (attack: boolean) => {
       const ticks = runs.flatMap((r) => r.actions.filter((a) => r.groupOf[a.targetId] === group && (a.kind === 'attack') === attack).map((a) => a.tick));
@@ -191,7 +245,7 @@ export function summarizeSimulation(
   for (let from = 0; from < options.ticks; from += options.bucket) {
     const inBucket = (group: Group) => runs.flatMap((r) => r.actions.filter((a) => a.tick >= from && a.tick < from + options.bucket && r.groupOf[a.targetId] === group));
     const attacks = fromRecord((g) => inBucket(g).filter((a) => a.kind === 'attack').length);
-    timeline.push({ from, attacks, spy: fromRecord((g) => inBucket(g).length - attacks[g]) });
+    timeline.push({ from, attacks, spy: fromRecord((g) => inBucket(g).length - attacks[g]!) });
   }
 
   const aiCount = (race: string) => runs.reduce((n, r) => n + Object.keys(r.groupOf).filter((id) => r.groupOf[id] === 'KI' && r.raceOf[id] === race).length, 0);
@@ -290,6 +344,8 @@ export function summarizeSimulation(
     });
   }
 
+  if (options.late > 0) summary.late = summarizeLate(runs);
+
   if (options.special > 0) {
     summary.special = { seeds, real: mergeSpecial(runs.map((r) => r.special ?? {})), neutral: mergeSpecial(neutral.map((r) => r.special ?? {})) };
   }
@@ -309,13 +365,15 @@ const numOrDash = (n: number | null, digits = 1) => (n === null ? '–' : num(n,
 export function formatSummary(s: SimulationSummary): string[] {
   const out: string[] = [];
   const { setup } = s;
+  const GROUPS = ALL_GROUPS.filter((g) => g in s.final);
+  const w = Math.max(7, ...GROUPS.map((g) => g.length));
   out.push(`Simulation: ${setup.seeds} Seeds × ${setup.ticks} Ticks, ${setup.ai} KI, je ${setup.players} passive und aktive Spieler`);
   out.push('');
 
   // 1. Täter → Ziel je Art, mit Erfolgsquote
   out.push('Aktionen je Art (Täter → Ziel), Summe über alle Seeds, Erfolgsquote in Klammern:');
   for (const [kind, byGroup] of Object.entries(s.actions)) {
-    const cells = GROUPS.map((target) => `→ ${target}: ${byGroup[target].count} (${pct(byGroup[target].rate)})`);
+    const cells = GROUPS.map((target) => `→ ${target}: ${byGroup[target]!.count} (${pct(byGroup[target]!.rate)})`);
     out.push(`  ${kind.padEnd(9)} ${cells.join('   ')}`);
   }
   out.push('');
@@ -323,17 +381,17 @@ export function formatSummary(s: SimulationSummary): string[] {
   // 2. Je Ziel-Imperium: wie oft getroffen, je 100 Ticks
   out.push('Je Ziel-Imperium und 100 Ticks (Durchschnitt), erster Treffer (frühester Tick über alle Seeds):');
   for (const group of GROUPS) {
-    const t = s.perTarget[group];
+    const t = s.perTarget[group]!;
     const first = (tick: number | null) => (tick === null ? '–' : String(tick)).padStart(4);
     out.push(
-      `  ${group.padEnd(7)} Angriffe ${num(t.attacksPer100, 2).padStart(5)}  Spionage ${num(t.spyPer100, 2).padStart(5)}` +
+      `  ${group.padEnd(w)} Angriffe ${num(t.attacksPer100, 2).padStart(5)}  Spionage ${num(t.spyPer100, 2).padStart(5)}` +
         `   erster Angriff Tick ${first(t.firstAttack)}, erste Spionage Tick ${first(t.firstSpy)}`,
     );
   }
   out.push('');
 
   // 3. Verlauf: Angriffe und Spionage je Zeitabschnitt und Zielgruppe
-  out.push(`Verlauf je ${setup.bucket} Ticks (Summe über alle Seeds): Angriffe / Spionage auf KI | passiv | aktiv`);
+  out.push(`Verlauf je ${setup.bucket} Ticks (Summe über alle Seeds): Angriffe / Spionage auf ${GROUPS.join(' | ')}`);
   for (const b of s.timeline) {
     const cells = GROUPS.map((g) => `${String(b.attacks[g]).padStart(4)} / ${String(b.spy[g]).padEnd(5)}`);
     out.push(`  Tick ${String(b.from).padStart(5)}–${String(b.from + setup.bucket - 1).padEnd(5)} ${cells.join(' | ')}`);
@@ -354,22 +412,35 @@ export function formatSummary(s: SimulationSummary): string[] {
   // 5. Stand am Ende: Quadranten und Punkte je Gruppe
   out.push('Stand am Ende (Durchschnitt je Imperium):');
   for (const group of GROUPS) {
-    out.push(`  ${group.padEnd(7)} Quadranten ${num(s.final[group].quadrants).padStart(7)}   Punkte ${num(s.final[group].score, 0).padStart(8)}`);
+    out.push(`  ${group.padEnd(w)} Quadranten ${num(s.final[group]!.quadrants).padStart(7)}   Punkte ${num(s.final[group]!.score, 0).padStart(8)}`);
   }
   out.push('');
 
   // 5a. Verlauf Punkte & Vorräte (Phase 130)
   if (s.progress && s.progress.length > 0) out.push(...formatProgress(s.progress, setup), '');
 
+  // 5a2. Späteinsteiger ab dem Beitritt (Phase 131)
+  if (s.late) {
+    out.push('Späteinsteiger ab dem Beitritt (Durchschnitt je Imperium; erster Angriff/Spionage: Median der Getroffenen in Ticks nach Beitritt):');
+    for (const [group, l] of Object.entries(s.late)) {
+      out.push(
+        `  ${group.padEnd(w)} Beitritt Tick ${l.joinTick}, Schutz ${num(l.joinTick + l.protectionTicks, 0)} (+${num(l.protectionTicks, 0)})   ` +
+          `angegriffen ${pct(l.attackedRate)}, erster Angriff nach ${numOrDash(l.firstAttackAfter, 0)}, erste Spionage nach ${numOrDash(l.firstSpyAfter, 0)}   ` +
+          `Quadr. ${num(l.atJoin.quadrants)} → ${num(l.atEnd.quadrants)}   Punkte ${num(l.atJoin.score, 0)} → ${num(l.atEnd.score, 0)}   verlorene Verteidigungen ${num(l.defensesLost)}`,
+      );
+    }
+    out.push('');
+  }
+
   // 5b. Verfall über der Kapazität (Phase 77)
   out.push('Verfall über der Kapazität (Summe über alle Seeds): Ticks mit Verfall, verlorene Schiffe');
-  for (const group of GROUPS) out.push(`  ${group.padEnd(7)} ${String(s.decay[group].events).padStart(6)} Ticks   ${String(s.decay[group].ships).padStart(7)} Schiffe`);
+  for (const group of GROUPS) out.push(`  ${group.padEnd(w)} ${String(s.decay[group]!.events).padStart(6)} Ticks   ${String(s.decay[group]!.ships).padStart(7)} Schiffe`);
   out.push('');
 
   // 5c. Abriss und Schiffstausch (Phase 79)
   out.push('Abriss und Schiffstausch (Summe über alle Seeds): abgerissene Minen/Raumhäfen, entlassene Schiffe');
   for (const group of GROUPS) {
-    out.push(`  ${group.padEnd(7)} ${String(s.rebuild[group].demolished).padStart(7)} Gebäude   ${String(s.rebuild[group].dismissed).padStart(7)} Schiffe`);
+    out.push(`  ${group.padEnd(w)} ${String(s.rebuild[group]!.demolished).padStart(7)} Gebäude   ${String(s.rebuild[group]!.dismissed).padStart(7)} Schiffe`);
   }
   out.push('');
 
@@ -413,9 +484,9 @@ export function formatSummary(s: SimulationSummary): string[] {
     out.push(`Raub-Auswertung (Stichprobe alle ${setup.theft} Ticks): Median / 90. Perzentil`);
     out.push('  Vorrat = ungeschützter Vorrat in Ticks eigenen Einkommens; Beute = Raub eines KI-Diebs in Ticks seines Einkommens');
     for (const group of GROUPS) {
-      const t = s.theft[group];
+      const t = s.theft[group]!;
       const pair = (median: number | null, p90: number | null, digits: number) => `${num(median, digits).padStart(7)} / ${num(p90, digits).padEnd(7)}`;
-      out.push(`  ${group.padEnd(7)} Vorrat ${pair(t.stockMedian, t.stockP90, 1)}  Beute ${pair(t.gainMedian, t.gainP90, 2)}  im Bunker ${pct(t.bunkeredMedian)}`);
+      out.push(`  ${group.padEnd(w)} Vorrat ${pair(t.stockMedian, t.stockP90, 1)}  Beute ${pair(t.gainMedian, t.gainP90, 2)}  im Bunker ${pct(t.bunkeredMedian)}`);
     }
   }
 
@@ -450,7 +521,7 @@ function formatProgress(progress: readonly ProgressEntry[], setup: SimulationSum
   out.push(`  Vorrat in Ticks Einkommen, Median / 90. Perzentil (– ohne Einkommen); Top ${TOP_RANKS} = beste Plätze je Seed`);
   for (const e of progress) {
     out.push(`  nach Tick ${end(e.from)}`);
-    for (const g of GROUPS) {
+    for (const g of ALL_GROUPS) {
       const p = e.groups[g];
       if (p) out.push(progressRow(g, p));
     }

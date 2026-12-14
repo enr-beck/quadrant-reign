@@ -29,12 +29,22 @@
  *                                           0–100; ohne Angabe die Vorgabe AI_ALLIANCE_MAX_SHARE_PERCENT)
  *   npm run simulate -- --detail 1          Verlauf Punkte & Vorräte (Phase 130, immer an) im Text zusätzlich je KI-Rasse
  *                                           und für die Top 10 je Zeitabschnitt (sonst nur am Ende); das JSON enthält immer alles
+ *   npm run simulate -- --ai-races collective:5,nyxari,lumen
+ *                                           Rassen der KI (Phase 131): mit Anzahl genau so viele, die übrigen von --ai reihum
+ *                                           auf die Rassen ohne Anzahl; ohne --ai und nur mit Anzahlen gilt deren Summe
+ *   npm run simulate -- --passive-races terran,korund --active-races nyxari
+ *                                           Rassen der passiven bzw. aktiven Spieler reihum (Standard: je Seed reihum)
+ *   npm run simulate -- --late 1000 --late-players 2
+ *                                           Späteinsteiger (Phase 131): bei Tick 1000 treten je 2 Spieler beider Verhalten wie
+ *                                           live bei (addEmpire: Bonus-Quadranten, Startkapital, längerer Schutz), Gruppen
+ *                                           „spät-passiv“ und „spät-aktiv“ (Rassen aus --passive-races bzw. --active-races)
  */
 import { availableParallelism } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
 import { resolve } from 'node:path';
 import {
+  addEmpire,
   advanceTick,
   AI_PROFILES,
   aiAnnex,
@@ -53,6 +63,7 @@ import {
   countShips,
   createInitialState,
   getCreditsPerTick,
+  getEmpireScore,
   getEmpireScoreParts,
   getExposedResources,
   getResourceDeltaPerTick,
@@ -70,6 +81,7 @@ import {
   type Empire,
   type EmpireId,
   type EmpireScoreParts,
+  type RaceId,
   type Resources,
   type GameState,
   type HostileAction,
@@ -103,6 +115,15 @@ export interface SimulationOptions {
   aiAllianceShare: number;
   /** Verlauf Punkte & Vorräte im Text auch je KI-Rasse und Top 10 je Zeitabschnitt (Phase 130); ändert nur den Text */
   detail: number;
+  /** KI-Rassen (Phase 131), z. B. „collective:5,nyxari“; leer = reihum über alle Rassen */
+  aiRaces: string;
+  /** Rassen der passiven bzw. aktiven Spieler reihum (Phase 131); leer = je Seed reihum */
+  passiveRaces: string;
+  activeRaces: string;
+  /** Tick, zu dem Späteinsteiger beitreten (Phase 131); 0 = keine */
+  late: number;
+  /** Späteinsteiger je Verhalten */
+  latePlayers: number;
 }
 
 export const DEFAULT_SIMULATION: SimulationOptions = {
@@ -119,9 +140,75 @@ export const DEFAULT_SIMULATION: SimulationOptions = {
   aiAllianceSize: 0,
   aiAllianceShare: -1,
   detail: 0,
+  aiRaces: '',
+  passiveRaces: '',
+  activeRaces: '',
+  late: 0,
+  latePlayers: 1,
 };
 
-export type Group = 'KI' | 'passiv' | 'aktiv';
+/** Optionen mit Text als Wert (Phase 131); alle übrigen sind ganze Zahlen. */
+const TEXT_OPTIONS = ['aiRaces', 'passiveRaces', 'activeRaces'] as const;
+type TextOption = (typeof TEXT_OPTIONS)[number];
+const isTextOption = (key: string): key is TextOption => (TEXT_OPTIONS as readonly string[]).includes(key);
+
+/** Eintrag einer Rassenliste: Rasse und feste Anzahl (null = reihum). */
+interface RaceEntry {
+  race: RaceId;
+  count: number | null;
+}
+
+/** Liest „collective:5,nyxari“; Fehlertext bei unbekannter Rasse, doppelter Rasse oder falscher Anzahl. */
+export function parseRaceList(text: string, withCounts: boolean): RaceEntry[] | string {
+  const entries: RaceEntry[] = [];
+  for (const part of text.split(',').map((p) => p.trim())) {
+    const [name = '', countText] = part.split(':');
+    if (!(RACE_IDS as readonly string[]).includes(name)) return `Unbekannte Rasse „${name}“, gültig: ${RACE_IDS.join(', ')}`;
+    if (entries.some((e) => e.race === name)) return `Rasse „${name}“ doppelt`;
+    if (countText !== undefined && !withCounts) return `Anzahl nur bei --ai-races: „${part}“`;
+    const count = countText === undefined ? null : Number(countText);
+    if (count !== null && (!Number.isInteger(count) || count < 1)) return `Anzahl muss eine ganze Zahl ab 1 sein: „${part}“`;
+    entries.push({ race: name as RaceId, count });
+  }
+  return entries;
+}
+
+/** Rassen der KI-Imperien in Reihenfolge (Phase 131): feste Anzahlen zuerst, dann der Rest von --ai reihum. */
+export function aiRaceList(o: Pick<SimulationOptions, 'ai' | 'aiRaces'>): RaceId[] {
+  const entries = o.aiRaces ? (parseRaceList(o.aiRaces, true) as RaceEntry[]) : RACE_IDS.map((race) => ({ race, count: null }));
+  const list = entries.flatMap((e) => Array.from({ length: e.count ?? 0 }, () => e.race));
+  const rest = entries.filter((e) => e.count === null).map((e) => e.race);
+  for (let i = 0; list.length < o.ai && rest.length > 0; i++) list.push(rest[i % rest.length]!);
+  return list.slice(0, o.ai);
+}
+
+/** Rasse des i-ten Spielers eines Verhaltens: aus --passive-races/--active-races reihum, sonst je Seed reihum. */
+export function playerRace(o: Pick<SimulationOptions, 'passiveRaces' | 'activeRaces'>, behavior: 'passiv' | 'aktiv', seed: number, i: number): RaceId {
+  const text = behavior === 'passiv' ? o.passiveRaces : o.activeRaces;
+  const list = text ? (parseRaceList(text, false) as RaceEntry[]).map((e) => e.race) : null;
+  return list ? list[i % list.length]! : RACE_IDS[(seed + i) % RACE_IDS.length]!;
+}
+
+/** Gruppen der Imperien; Späteinsteiger (Phase 131) nur mit --late */
+export const BASE_GROUPS = ['KI', 'passiv', 'aktiv'] as const;
+export const LATE_GROUPS = ['spät-passiv', 'spät-aktiv'] as const;
+export const ALL_GROUPS = [...BASE_GROUPS, ...LATE_GROUPS] as const;
+export type BaseGroup = (typeof BASE_GROUPS)[number];
+export type LateGroup = (typeof LATE_GROUPS)[number];
+export type Group = BaseGroup | LateGroup;
+
+/** Gruppen eines Laufs: Späteinsteiger nur mit --late. */
+export function simulationGroups(o: Pick<SimulationOptions, 'late'>): Group[] {
+  return o.late > 0 ? [...ALL_GROUPS] : [...BASE_GROUPS];
+}
+
+const emptyByGroup = <T>(make: () => T) => Object.fromEntries(ALL_GROUPS.map((g) => [g, make()])) as Record<Group, T>;
+
+/** Stand der Späteinsteiger beim Beitritt (Phase 131). */
+export interface LateJoinSample {
+  tick: number;
+  empires: Record<EmpireId, { quadrants: number; score: number; protectedUntilTick: number }>;
+}
 
 /** Stichproben der Raub-Auswertung je Zielgruppe (alle in Ticks Einkommen). */
 export interface TheftSamples {
@@ -176,6 +263,8 @@ export interface RunResult {
   alliances?: AllianceStats;
   /** je Zeitabschnitt (--bucket) der Stand am Ende des Abschnitts (Phase 130) */
   samples: ProgressSample[];
+  /** Späteinsteiger beim Beitritt (Phase 131), nur mit --late */
+  late?: LateJoinSample;
 }
 
 /**
@@ -203,17 +292,15 @@ export function runSimulation(seed: number, options: SimulationOptions, variant:
 }
 
 function simulate(seed: number, options: SimulationOptions, diplomacy: boolean): RunResult {
-  const players: { name: string; race: (typeof RACE_IDS)[number]; isAI: boolean; group: Group }[] = [];
-  for (let i = 0; i < options.ai; i++) players.push({ name: `KI ${i + 1}`, race: RACE_IDS[i % RACE_IDS.length]!, isAI: true, group: 'KI' });
+  const players: { name: string; race: RaceId; isAI: boolean; group: Group }[] = [];
+  aiRaceList(options).forEach((race, i) => players.push({ name: `KI ${i + 1}`, race, isAI: true, group: 'KI' }));
   for (const group of ['passiv', 'aktiv'] as const) {
-    for (let i = 0; i < options.players; i++) {
-      players.push({ name: `${group} ${i + 1}`, race: RACE_IDS[(seed + i) % RACE_IDS.length]!, isAI: false, group });
-    }
+    for (let i = 0; i < options.players; i++) players.push({ name: `${group} ${i + 1}`, race: playerRace(options, group, seed, i), isAI: false, group });
   }
   let s = createInitialState({ seed, players: players.map(({ name, race, isAI }) => ({ name, race, isAI })) });
   if (options.aiAllianceSize > 0) s = withRules(s, { aiAllianceMaxMembers: options.aiAllianceSize });
   if (options.aiAllianceShare >= 0) s = withRules(s, { aiAllianceMaxShare: options.aiAllianceShare });
-  const ids = Object.keys(s.empires).sort();
+  let ids = Object.keys(s.empires).sort();
   const groupOf: Record<EmpireId, Group> = {};
   const raceOf: Record<EmpireId, string> = {};
   ids.forEach((id, i) => {
@@ -222,12 +309,8 @@ function simulate(seed: number, options: SimulationOptions, diplomacy: boolean):
   });
 
   const actions: HostileAction[] = [];
-  const decay: Record<Group, { events: number; ships: number }> = { KI: { events: 0, ships: 0 }, passiv: { events: 0, ships: 0 }, aktiv: { events: 0, ships: 0 } };
-  const rebuild: Record<Group, { demolished: number; dismissed: number }> = {
-    KI: { demolished: 0, dismissed: 0 },
-    passiv: { demolished: 0, dismissed: 0 },
-    aktiv: { demolished: 0, dismissed: 0 },
-  };
+  const decay = emptyByGroup(() => ({ events: 0, ships: 0 }));
+  const rebuild = emptyByGroup(() => ({ demolished: 0, dismissed: 0 }));
   let lastEventId = 0;
   const special: SpecialStats | undefined = options.special > 0 ? {} : undefined;
   const isAi = (id: EmpireId) => groupOf[id] === 'KI';
@@ -248,14 +331,32 @@ function simulate(seed: number, options: SimulationOptions, diplomacy: boolean):
     }
     lastEventId = s.events.reduce((max, e) => Math.max(max, e.id), lastEventId);
   };
-  const theft: TheftSamples = { stock: { KI: [], passiv: [], aktiv: [] }, gain: { KI: [], passiv: [], aktiv: [] }, bunkered: { KI: [], passiv: [], aktiv: [] } };
+  const theft: TheftSamples = { stock: emptyByGroup(() => []), gain: emptyByGroup(() => []), bunkered: emptyByGroup(() => []) };
   const diagnose: DiagnoseSamples = { defensePerQuadrant: {}, pairs: {}, withIntel: {}, ratioEstimated: {}, ratioReal: {} };
   const samples: ProgressSample[] = [];
+  let late: LateJoinSample | undefined;
   for (let t = 0; t < options.ticks; t++) {
+    if (options.late > 0 && t === options.late) {
+      // Späteinsteiger treten wie live per addEmpire bei (Phase 131); abwechselnd je Verhalten, weil jeder Beitritt den
+      // Durchschnitt und damit den Quadranten-Bonus der folgenden senkt
+      late = { tick: s.tick, empires: {} };
+      for (let i = 0; i < options.latePlayers; i++) {
+        for (const behavior of ['passiv', 'aktiv'] as const) {
+          const race = playerRace(options, behavior, seed, options.players + i);
+          const added = addEmpire(s, { name: `spät-${behavior} ${i + 1}`, race, isAI: false });
+          s = added.state;
+          groupOf[added.empireId] = `spät-${behavior}`;
+          raceOf[added.empireId] = race;
+          const e = s.empires[added.empireId]!;
+          late.empires[e.id] = { quadrants: e.quadrants, score: getEmpireScore(e), protectedUntilTick: e.protectedUntilTick };
+        }
+      }
+      ids = Object.keys(s.empires).sort();
+    }
     if (options.diagnose > 0 && t > 0 && t % options.diagnose === 0) sampleDiagnose(s, ids, groupOf, diagnose);
     if (options.theft > 0 && t > 0 && t % options.theft === 0) sampleTheft(s, ids, groupOf, theft);
     s = runAiTurns(s, { diplomacy });
-    for (const id of ids) if (groupOf[id] === 'aktiv') s = peacefulTurn(s, id);
+    for (const id of ids) if (groupOf[id] === 'aktiv' || groupOf[id] === 'spät-aktiv') s = peacefulTurn(s, id);
     collect();
     if (special) collectSpecialTick(special, s, isAi);
     s = advanceTick(s);
@@ -265,7 +366,7 @@ function simulate(seed: number, options: SimulationOptions, diplomacy: boolean):
   }
   if (special) collectSpecialFinal(special, s, isAi);
   const alliances = options.alliances > 0 ? { ...collectAllianceStats(s, groupOf, actions), ...allianceChanges } : undefined;
-  return { actions, theft, diagnose, groupOf, raceOf, final: s, decay, rebuild, samples, ...(special ? { special } : {}), ...(alliances ? { alliances } : {}) };
+  return { actions, theft, diagnose, groupOf, raceOf, final: s, decay, rebuild, samples, ...(late ? { late } : {}), ...(special ? { special } : {}), ...(alliances ? { alliances } : {}) };
 }
 
 /** Wert von Credits, Titanium und Nexium in Credits zum aktuellen Durchschnittspreis der Märkte. */
@@ -320,7 +421,7 @@ function sampleDiagnose(state: GameState, ids: readonly EmpireId[], groupOf: Rec
 }
 
 const USAGE =
-  'Aufruf: npm run simulate [-- --ticks N --seeds N --ai N --players N --bucket N --theft N --diagnose N --jobs N --special 1 --alliances 1 --ai-alliance-size N --ai-alliance-share N --detail 1 --save] | npm run simulate:reference';
+  'Aufruf: npm run simulate [-- --ticks N --seeds N --ai N --players N --bucket N --theft N --diagnose N --jobs N --special 1 --alliances 1 --ai-alliance-size N --ai-alliance-share N --detail 1 --ai-races R[:N],… --passive-races R,… --active-races R,… --late T --late-players N --save] | npm run simulate:reference';
 
 /** Schalter ohne Wert (Phase 129): --save speichert im Archiv, --reference rechnet den Referenzlauf und speichert ihn. */
 export function splitFlags(args: readonly string[]): { args: string[]; save: boolean } {
@@ -359,19 +460,45 @@ function finish(
 }
 
 export function parseSimulationArgs(args: readonly string[]): SimulationOptions | null {
+  const parsed = parseSimulationArgsDetailed(args);
+  return 'error' in parsed ? null : parsed.options;
+}
+
+/** Wie parseSimulationArgs, aber mit Fehlertext (z. B. unbekannte Rasse); null-Text = nur der Aufruf. */
+export function parseSimulationArgsDetailed(args: readonly string[]): { options: SimulationOptions } | { error: string | null } {
   const options = { ...DEFAULT_SIMULATION };
+  const given = new Set<string>();
   for (let i = 0; i < args.length; i += 2) {
     // --ai-alliance-size → aiAllianceSize
     const key = args[i]?.replace(/^--/, '').replace(/-([a-z])/g, (_, c: string) => c.toUpperCase()) as keyof SimulationOptions | undefined;
-    const value = Number(args[i + 1]);
-    if (!key || !(key in options) || !Number.isInteger(value) || value < 0) return null;
+    const raw = args[i + 1];
+    if (!key || !(key in options) || raw === undefined) return { error: null };
+    given.add(key);
+    if (isTextOption(key)) {
+      const entries = parseRaceList(raw, key === 'aiRaces');
+      if (typeof entries === 'string') return { error: `--${args[i]!.replace(/^--/, '')}: ${entries}` };
+      // einheitliche Schreibweise (Dateiname, meta.options, compare)
+      options[key] = entries.map((e) => (e.count === null ? e.race : `${e.race}:${e.count}`)).join(',');
+      continue;
+    }
+    const value = Number(raw);
+    if (!Number.isInteger(value) || value < 0) return { error: null };
     options[key] = value;
   }
-  if (options.ticks < 1 || options.seeds < 1 || options.bucket < 1 || options.ai + options.players < 1) return null;
+  if (options.aiRaces) {
+    const entries = parseRaceList(options.aiRaces, true) as RaceEntry[];
+    const fixed = entries.reduce((sum, e) => sum + (e.count ?? 0), 0);
+    const roundRobin = entries.some((e) => e.count === null);
+    if (!given.has('ai') && !roundRobin) options.ai = fixed;
+    if (fixed > options.ai) return { error: `--ai-races: ${fixed} KI mit fester Anzahl, aber --ai ${options.ai}` };
+    if (!roundRobin && fixed !== options.ai) return { error: `--ai-races: ${fixed} KI mit fester Anzahl, aber --ai ${options.ai} (Rest braucht Rassen ohne Anzahl)` };
+  }
+  if (options.ticks < 1 || options.seeds < 1 || options.bucket < 1 || options.ai + options.players < 1) return { error: null };
+  if (options.late > 0 && (options.late >= options.ticks || options.latePlayers < 1)) return { error: '--late muss vor dem Ende liegen (kleiner als --ticks), --late-players ab 1' };
   const size = options.aiAllianceSize;
-  if (size !== 0 && (size < AI_ALLIANCE_MAX_MEMBERS_MIN || size > AI_ALLIANCE_MAX_MEMBERS_MAX)) return null;
-  if (options.aiAllianceShare > AI_ALLIANCE_MAX_SHARE_PERCENT_MAX) return null;
-  return options;
+  if (size !== 0 && (size < AI_ALLIANCE_MAX_MEMBERS_MIN || size > AI_ALLIANCE_MAX_MEMBERS_MAX)) return { error: null };
+  if (options.aiAllianceShare > AI_ALLIANCE_MAX_SHARE_PERCENT_MAX) return { error: null };
+  return { options };
 }
 
 export function runSimulateCommand(
@@ -382,11 +509,13 @@ export function runSimulateCommand(
   startedAt: number = performance.now(),
 ): number {
   const flags = splitFlags(rawArgs);
-  const options = parseSimulationArgs(flags.args);
-  if (!options) {
+  const parsed = parseSimulationArgsDetailed(flags.args);
+  if ('error' in parsed) {
+    if (parsed.error) err(parsed.error);
     err(USAGE);
     return 2;
   }
+  const options = parsed.options;
   const runs: RunResult[] = [];
   const neutral: RunResult[] = [];
   const peaceful: RunResult[] = [];
@@ -433,11 +562,13 @@ export async function runSimulateCommandParallel(
 ): Promise<number> {
   const startedAt = performance.now();
   const flags = splitFlags(rawArgs);
-  const options = parseSimulationArgs(flags.args);
-  if (!options) {
+  const parsed = parseSimulationArgsDetailed(flags.args);
+  if ('error' in parsed) {
+    if (parsed.error) err(parsed.error);
     err(USAGE);
     return 2;
   }
+  const options = parsed.options;
   const jobs = simulationJobs(options);
   if (jobs <= 1) return runSimulateCommand(rawArgs, out, err, saveInRepo, startedAt);
   const runs: RunResult[] = new Array<RunResult>(options.seeds);

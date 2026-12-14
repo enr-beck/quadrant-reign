@@ -57,6 +57,9 @@ describe('Archiv der Simulationsläufe (Phase 129)', () => {
     expect(parameterPart({ ...DEFAULT_SIMULATION, jobs: 4 }, DEFAULT_SIMULATION)).toBe('t600-s5-ai20-p2');
     // --detail ändert nur den Text (Phase 130)
     expect(parameterPart({ ...DEFAULT_SIMULATION, detail: 1 }, DEFAULT_SIMULATION)).toBe('t600-s5-ai20-p2');
+    // Zusammensetzung und Späteinsteiger (Phase 131)
+    const composed = parseSimulationArgs(['--ai-races', 'collective:5,nyxari:5', '--passive-races', 'terran', '--active-races', 'korund,lumen', '--late', '400', '--late-players', '2'])!;
+    expect(parameterPart(composed, DEFAULT_SIMULATION)).toBe('t600-s5-ai10-p2-air-collective5-nyxari5-pas-terran-act-korund-lumen-late400x2');
     expect(archiveName(DEFAULT_SIMULATION, DEFAULT_SIMULATION, NOW, 'abc1234')).toBe('2026-12-14_abc1234_t600-s5-ai20-p2');
     expect(referenceParameterPart()).toBe('t1500-s3-ai20-p2-special');
   });
@@ -135,6 +138,13 @@ describe('Archiv der Simulationsläufe (Phase 129)', () => {
     expect(compareRuns(a, b, ['a', 'b'], { min: 5, all: true }).filter((l) => l.startsWith('final.'))).toHaveLength(6);
     const other = compareRuns(a, { ...b, meta: { ...b.meta, options: { ...meta.options, ticks: 200 } } }, ['a', 'b'], { min: 5, all: false });
     expect(other.find((l) => l.includes('WARNUNG'))).toContain('ticks 120 → 200');
+    // Optionen, die alte Läufe nicht kennen, zählen dort als Standard (Phase 131): keine Warnung …
+    const { aiRaces: _a, late: _l, latePlayers: _p, ...oldOptions } = meta.options;
+    const old = { ...a, meta: { ...meta, options: oldOptions as typeof meta.options } };
+    expect(compareRuns(old, b, ['a', 'b'], { min: 5, all: false }).some((l) => l.includes('WARNUNG'))).toBe(false);
+    // … außer sie weichen vom Standard ab
+    const withLate = { ...b, meta: { ...b.meta, options: { ...meta.options, late: 60, aiRaces: 'korund:3' } } };
+    expect(compareRuns(old, withLate, ['a', 'b'], { min: 5, all: false }).find((l) => l.includes('WARNUNG'))).toMatch(/aiRaces – → korund:3.*late 0 → 60/);
     expect(compareRuns(a, a, ['a', 'a'], { min: 5, all: false }).at(-1)).toBe('Keine Abweichung ab 5 %.');
   });
 

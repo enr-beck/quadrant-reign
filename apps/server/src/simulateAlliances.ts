@@ -4,7 +4,7 @@
  */
 import { getAlliances, getEmpireScore, type EmpireId, type GameState, type HostileAction } from '@quadrant-reign/game-core';
 
-type Group = 'KI' | 'passiv' | 'aktiv';
+import type { Group } from './simulateCli';
 
 /** Kennzahlen eines Laufs am Ende. */
 export interface AllianceStats {
