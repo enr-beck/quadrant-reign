@@ -78,15 +78,31 @@ describe('Anordnung der Kommandozentrale', () => {
     expect(loadOverviewLayout(storage)!.slice(0, 3).some((p) => p.hidden)).toBe(false);
   });
 
-  it('optionale Panels (Phase 120) sind anfangs ausgeblendet, auch in älteren Anordnungen', () => {
-    const optional = ['idle', 'threats', 'forecast', 'ranking', 'notes'];
-    expect(defaultOverviewLayout(false).find((p) => p.id === 'idle')).toEqual({ id: 'idle', span: 1, hidden: true });
+  it('optionale Panels sind anfangs ausgeblendet, auch in älteren Anordnungen; Leerlauf sichtbar (Phase 121)', () => {
+    const optional = ['threats', 'forecast', 'ranking', 'market', 'notes'];
+    expect(defaultOverviewLayout(false).find((p) => p.id === 'idle')).toEqual({ id: 'idle', span: 3 });
     expect(defaultOverviewLayout(false).filter((p) => p.hidden).map((p) => p.id)).toEqual(optional);
     expect(defaultOverviewLayout(true).filter((p) => p.hidden).map((p) => p.id).sort()).toEqual([...optional].sort());
     const storage = memoryStorage();
     storage.setItem(OVERVIEW_LAYOUT_KEY, JSON.stringify(['empire', 'quest', 'queue', 'fleets', 'recent', 'history'].map((id) => ({ id, span: 1 }))));
     const layout = loadOverviewLayout(storage)!;
-    expect(layout.slice(6).every((p) => p.hidden && optional.includes(p.id))).toBe(true);
-    expect(layout.slice(6)).toHaveLength(optional.length);
+    // fehlende Panels kommen ans Ende: Leerlauf sichtbar, die übrigen ausgeblendet
+    expect(layout.slice(6)).toEqual([{ id: 'idle', span: 3 }, ...optional.map((id) => ({ id, span: 1, hidden: true }))]);
+  });
+
+  it('speichert mit Version; ältere Listen zeigen Leerlauf einmalig wieder an (Phase 121)', () => {
+    const storage = memoryStorage();
+    const hiddenIdle = setOverviewHidden(defaultOverviewLayout(false), 'idle', true);
+    saveOverviewLayout(storage, hiddenIdle);
+    expect(JSON.parse(storage.data.get(OVERVIEW_LAYOUT_KEY)!)).toEqual({ version: 2, panels: hiddenIdle });
+    // Im neuen Format bleibt Leerlauf ausgeblendet, wenn der Spieler es so gewählt hat
+    expect(loadOverviewLayout(storage)!.find((p) => p.id === 'idle')?.hidden).toBe(true);
+    // Liste aus 0.93.0: Leerlauf war dort beim ersten „Anordnen“ ausgeblendet gespeichert, andere Flags bleiben
+    storage.setItem(OVERVIEW_LAYOUT_KEY, JSON.stringify([{ id: 'idle', span: 1, hidden: true }, { id: 'notes', span: 1, hidden: true }, { id: 'quest', span: 3, hidden: true }]));
+    const legacy = loadOverviewLayout(storage)!;
+    expect(legacy.slice(0, 3)).toEqual([{ id: 'idle', span: 1 }, { id: 'notes', span: 1, hidden: true }, { id: 'quest', span: 3, hidden: true }]);
+    // Unbekannte Version: wie ohne Anordnung
+    storage.setItem(OVERVIEW_LAYOUT_KEY, JSON.stringify({ version: 99, panels: [] }));
+    expect(loadOverviewLayout(storage)).toBeNull();
   });
 });

@@ -63,11 +63,27 @@ export const overview = {
     you: 'du',
     open: 'Zur Rangliste',
   },
-  /** Notizen (Phase 120) */
+  /** Markt-Ticker (Phase 121) */
+  marketTicker: {
+    title: 'Markt',
+    average: 'Kurs (Ø)',
+    trend: { up: 'steigend', down: 'fallend', flat: 'gleichbleibend' },
+    trendLabel: (trend: string, change: string) => `Kurs ${trend} (${change} im Verlauf)`,
+    bestBuy: 'Kaufgesuch',
+    bestSell: 'Angebot',
+    bestBuyTitle: 'Höchstes Kaufgesuch anderer Imperien',
+    bestSellTitle: 'Günstigstes Verkaufsangebot anderer Imperien',
+    none: 'keines',
+    own: 'Deine Angebote',
+    ownEntry: (side: string, amount: N, price: N) => `${side}: ${amount} zu ${price} Cr`,
+    noOwn: 'Keine eigenen Angebote.',
+    open: 'Zum Markt',
+  },
+  /** Notizen (Phase 120, seit Phase 121 am Imperium) */
   notes: {
     title: 'Notizen',
     label: 'Notizen',
-    placeholder: 'Ziele, Pläne, Erinnerungen … (nur in diesem Browser gespeichert)',
+    placeholder: 'Ziele, Pläne, Erinnerungen … (gespeichert an deinem Imperium, nur für dich sichtbar)',
     count: (n: N, max: N) => `${n} / ${max} Zeichen`,
   },
   /** Leerlauf-Warnungen (Phase 120) */
@@ -118,7 +134,7 @@ export const overview = {
     allHidden: 'Alle Panels sind ausgeblendet. Über „Anordnen“ lassen sie sich wieder einblenden.',
     show: (panel: N) => `${panel} anzeigen`,
     showShort: 'Anzeigen',
-    panels: { empire: 'Imperium', quest: 'Aufträge', idle: 'Leerlauf', queue: 'In Arbeit', fleets: 'Flottenbewegungen', recent: 'Letzte Ereignisse', history: 'Verlauf', threats: 'Schutz & Bedrohung', forecast: 'Ressourcen-Prognose', ranking: 'Rangliste', notes: 'Notizen' },
+    panels: { empire: 'Imperium', quest: 'Aufträge', idle: 'Leerlauf', queue: 'In Arbeit', fleets: 'Flottenbewegungen', recent: 'Letzte Ereignisse', history: 'Verlauf', threats: 'Schutz & Bedrohung', forecast: 'Ressourcen-Prognose', ranking: 'Rangliste', market: 'Markt', notes: 'Notizen' },
   },
 };
 

@@ -3,6 +3,16 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.94.0': {
+    title: 'Notes on your empire and market panel',
+    items: [
+      added('New Command Center panel “Market”: price with trend, the best offers of other empires and your open orders for titanium and nexium. Turn it on under “Arrange”.'),
+      changed('Your Command Center notes are now stored with your empire, so they are there on every device; only you can see them. Notes kept in the browser so far are moved over.'),
+      changed('The “Idle” panel is now visible from the start and shows its hints side by side across the full width.'),
+      fixed('“Copy” on a combat report now includes everything the report shows, including the return flight, salvage, loot and burned buildings.'),
+      fixed('The combat calculator no longer accepts enemy research levels above the maximum, not even from pasted reports.'),
+    ],
+  },
   '0.93.0': {
     title: 'New Command Center panels',
     items: [

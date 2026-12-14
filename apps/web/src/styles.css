@@ -218,13 +218,14 @@ table.kv.empire-kv td { white-space: nowrap; }
 .overview-hidden { margin: 0; padding: 0.9rem 1rem; border: 1px dashed var(--line); border-radius: 4px; }
 .idle-list li[data-warning] { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem 0.75rem; flex-wrap: wrap; }
 .idle-list li[data-warning] > span { flex: 1 1 12rem; }
+.idle-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); column-gap: 1.5rem; }
 .forecast-cost .amount { white-space: nowrap; }
 .ranking-excerpt { width: 100%; border-collapse: collapse; }
 .ranking-excerpt th { font-size: 0.75rem; font-weight: normal; text-align: left; color: var(--dim); padding: 0.2rem 0.4rem; }
 .ranking-excerpt td { padding: 0.35rem 0.4rem; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 .ranking-excerpt .num { text-align: right; white-space: nowrap; }
 .overview-notes { width: 100%; padding: 0.4rem 0.6rem; resize: vertical; }
-.threats-panel > button, .ranking-panel > button { margin-top: 0.6rem; }
+.threats-panel > button, .ranking-panel > button, .market-panel > button { margin-top: 0.6rem; }
 /* Kommandozentrale auf breiten Bildschirmen (0.90.4): Auftrag oben über die ganze Breite, Imperium dreispaltig
    (Ressourcen/Gebiet, Einrichtungen auf zwei Spalten), darunter Fortschritt, Flotten und Ereignisse nebeneinander.
    Die Einrichtungen bleiben eine Tabelle; tbody wird ein Raster, jede Zeile nutzt per subgrid dieselben Spalten. */

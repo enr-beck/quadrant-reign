@@ -250,6 +250,7 @@ export const reasons = {
   RESEARCH_NOT_FOR_RACE: 'Diese Forschung steht deiner Rasse nicht zur Verfügung',
   UNKNOWN_TRADE_GOOD: 'Unbekannte Ware',
   INVALID_FLAG: 'Ungültiger Schalter',
+  NOTES_TOO_LONG: 'Die Notizen sind zu lang',
   NO_FREE_QUADRANTS: 'Nicht genug freie Quadranten',
   NOT_ENOUGH_BUILDINGS: 'Nicht genug Einrichtungen vorhanden',
   INSUFFICIENT_CAPACITY: 'Schiffskapazität reicht nicht',

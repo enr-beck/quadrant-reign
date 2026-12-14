@@ -5,6 +5,16 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.94.0': {
+    title: 'Notizen am Imperium und Markt-Panel',
+    items: [
+      added('Neues Panel „Markt“ in der Kommandozentrale: Kurs mit Trend, beste Angebote anderer Imperien und deine offenen Angebote für Titanium und Nexium. Einblenden unter „Anordnen“.'),
+      changed('Deine Notizen in der Kommandozentrale werden jetzt an deinem Imperium gespeichert und sind damit auf jedem Gerät da; nur du siehst sie. Bisherige Notizen aus dem Browser werden übernommen.'),
+      changed('Das Panel „Leerlauf“ ist jetzt von Anfang an sichtbar und zeigt seine Hinweise nebeneinander über die ganze Breite.'),
+      fixed('„Kopieren“ beim Kampfbericht übernimmt jetzt alles, was der Bericht zeigt, auch Rückflug, Bergung, Beute und niedergebrannte Gebäude.'),
+      fixed('Im Kampfrechner lassen sich die Forschungsstufen des Gegners nicht mehr über die Höchststufe hinaus eintragen, auch nicht über eingefügte Berichte.'),
+    ],
+  },
   '0.93.0': {
     title: 'Neue Panels für die Kommandozentrale',
     items: [

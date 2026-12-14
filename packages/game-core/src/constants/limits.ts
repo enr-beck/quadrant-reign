@@ -124,3 +124,6 @@ export const EMBLEM_PATTERN_COUNT = 7;
 export const EMBLEM_SYMBOL_COUNT = 12;
 /** Anzahl der Farben der Wappen-Palette */
 export const EMBLEM_COLOR_COUNT = 12;
+
+/** Höchstlänge der eigenen Notizen in Zeichen (Phase 121) */
+export const EMPIRE_NOTES_MAX_LENGTH = 2000;

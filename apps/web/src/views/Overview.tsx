@@ -26,7 +26,7 @@ import { describeEvent, eventTone, hasReportDetails, missionTarget, shipList, SH
 import { useI18n } from '../i18n/I18nContext';
 import { routeHash } from '../route';
 import type { Navigate } from '../tabs';
-import { ForecastPanel, IdlePanel, NotesPanel, RankingPanel, ThreatsPanel } from './OverviewPanels';
+import { ForecastPanel, IdlePanel, MarketPanel, NotesPanel, RankingPanel, ThreatsPanel } from './OverviewPanels';
 import {
   defaultOverviewLayout,
   moveOverviewPanel,
@@ -322,7 +322,8 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
     threats: <ThreatsPanel view={view} navigate={navigate} />,
     forecast: <ForecastPanel empire={e} />,
     ranking: <RankingPanel view={view} navigate={navigate} />,
-    notes: <NotesPanel />,
+    market: <MarketPanel view={view} navigate={navigate} />,
+    notes: <NotesPanel game={game} />,
   };
   const visible: Record<OverviewPanelId, boolean> = {
     empire: true,
@@ -335,6 +336,7 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
     threats: true,
     forecast: true,
     ranking: true,
+    market: true,
     notes: true,
   };
 

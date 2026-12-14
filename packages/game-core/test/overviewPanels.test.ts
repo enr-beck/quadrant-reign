@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { NEWBIE_PROTECTION_TICKS, OVERVIEW_HOSTILE_EVENTS, OVERVIEW_RANKING_NEIGHBOURS, SHIP_TYPE_IDS, SIZE_CORRIDOR_MAX, SIZE_CORRIDOR_MIN } from '../src/constants';
+import { NEWBIE_PROTECTION_TICKS, OVERVIEW_HOSTILE_EVENTS, OVERVIEW_MARKET_FLAT_SHARE, OVERVIEW_RANKING_NEIGHBOURS, SHIP_TYPE_IDS, TRADE_GOODS, SIZE_CORRIDOR_MAX, SIZE_CORRIDOR_MIN } from '../src/constants';
 import { getBuildingCost, getResourceDeltaPerTick, getShipCost } from '../src/modifiers';
-import { getQueueForecast, getRankingExcerpt, getThreatOverview } from '../src/overviewPanels';
+import { getMarketTicker, getQueueForecast, getRankingExcerpt, getThreatOverview } from '../src/overviewPanels';
 import { getResearchCost } from '../src/research';
 import { getPlayerView } from '../src/view';
 import type { Empire, GameEvent, PlayerView } from '../src/types';
@@ -114,5 +114,50 @@ describe('Ranglisten-Ausschnitt (Phase 120)', () => {
   it('wenige Imperien: alle', () => {
     const v = view(['terran', 'drakonid']);
     expect(getRankingExcerpt(v).entries).toHaveLength(2);
+  });
+});
+
+describe('Markt-Ticker (Phase 121)', () => {
+  it('ohne Handel: gleichbleibend, keine Angebote', () => {
+    const v = view(['terran', 'drakonid']);
+    const ticker = getMarketTicker(v);
+    expect(ticker.map((t) => t.good)).toEqual([...TRADE_GOODS]);
+    for (const t of ticker) {
+      expect(t.trend).toBe('flat');
+      expect(t.bestBuyCents).toBeNull();
+      expect(t.bestSellCents).toBeNull();
+      expect(t.ownOrders).toEqual([]);
+    }
+  });
+
+  it('Trend über den Verlauf, beste fremde Angebote und eigene Angebote', () => {
+    const base = getPlayerView(testGame({ players: ['terran', 'drakonid'] }), ME);
+    const own = { id: 7, empireId: ME, side: 'sell' as const, priceCents: 600, remaining: 20, createdTick: 0 };
+    const v: PlayerView = deepFreeze({
+      ...base,
+      markets: {
+        ...base.markets,
+        titanium: {
+          ...base.markets.titanium,
+          history: { amount: [10, 0, 10], credits: [40, 0, 50] },
+          current: { amount: 0, credits: 0 },
+          offers: [
+            { side: 'buy', priceCents: 450, remaining: 5 },
+            { side: 'buy', priceCents: 400, remaining: 5 },
+            { side: 'sell', priceCents: 520, remaining: 3 },
+          ],
+          ownOrders: [own],
+        },
+      },
+    });
+    const titanium = getMarketTicker(v).find((t) => t.good === 'titanium')!;
+    expect(titanium.change).toBeCloseTo(0.25);
+    expect(titanium.trend).toBe('up');
+    expect(titanium.bestBuyCents).toBe(450);
+    expect(titanium.bestSellCents).toBe(520);
+    expect(titanium.ownOrders).toEqual([own]);
+    const falling = { ...v, markets: { ...v.markets, titanium: { ...v.markets.titanium, history: { amount: [10, 10], credits: [50, 40] } } } };
+    expect(getMarketTicker(falling).find((t) => t.good === 'titanium')!.trend).toBe('down');
+    expect(OVERVIEW_MARKET_FLAT_SHARE).toBeLessThan(0.2);
   });
 });

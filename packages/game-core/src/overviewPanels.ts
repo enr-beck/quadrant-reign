@@ -1,15 +1,16 @@
 /**
  * Auswertungen für optionale Panels der Kommandozentrale (Phase 120): Schutz & Bedrohung, Ressourcen-Prognose,
- * Ranglisten-Ausschnitt. Reine Auswertung der Spielersicht – keine Spielregel, ändert nichts. Texte liegen im Web.
+ * Ranglisten-Ausschnitt; Markt-Ticker seit Phase 121. Reine Auswertung der Spielersicht – keine Spielregel, ändert nichts. Texte liegen im Web.
  */
-import { OVERVIEW_HOSTILE_EVENTS, OVERVIEW_RANKING_NEIGHBOURS } from './constants';
+import { OVERVIEW_HOSTILE_EVENTS, OVERVIEW_MARKET_FLAT_SHARE, OVERVIEW_RANKING_NEIGHBOURS, TRADE_GOODS } from './constants';
+import { getBookLevels, getMarketPriceSeries } from './market';
 import { getAnnexCost, getBuildingCost, getResourceDeltaPerTick, getShipCost } from './modifiers';
 import { checkAttackRules, checkQuadrantCorridor, contextFromView, getQuadrantCorridor, getSiegeStatus, isNewbieProtected } from './protection';
 import { getRanking, type RankingEntry } from './ranking';
 import { getResearchCost, getResearchNexiumCost } from './research';
 import { getPlannedResearchLevels } from './queues';
 import { isIncomingHostile } from './summary';
-import type { EmpireId, Empire, GameEvent, PlayerView, QueueKind, QueuedOrder, Resources, SiegeStatus } from './types';
+import type { EmpireId, Empire, GameEvent, MarketOrder, PlayerView, QueueKind, QueuedOrder, Resources, SiegeStatus, TradeGood } from './types';
 
 // ---------------------------------------------------------------------------
 // Schutz & Bedrohung
@@ -135,4 +136,44 @@ export function getRankingExcerpt(view: PlayerView): { entries: RankingEntry[]; 
   const size = 2 * OVERVIEW_RANKING_NEIGHBOURS + 1;
   const start = Math.max(0, Math.min(own - OVERVIEW_RANKING_NEIGHBOURS, ranking.length - size));
   return { entries: ranking.slice(start, start + size), total: ranking.length };
+}
+
+// ---------------------------------------------------------------------------
+// Markt-Ticker (Phase 121)
+// ---------------------------------------------------------------------------
+
+export type MarketTrend = 'up' | 'down' | 'flat';
+
+export interface MarketTickerEntry {
+  good: TradeGood;
+  /** Durchschnittspreis in Credits je Einheit */
+  referencePrice: number;
+  /** Kursänderung vom ältesten Wert des Verlaufs bis jetzt (Anteil, z. B. 0.05 = +5 %) */
+  change: number;
+  trend: MarketTrend;
+  /** höchstes fremdes Kaufangebot bzw. niedrigstes fremdes Verkaufsangebot (Hundertstel Credits); null ohne Angebot */
+  bestBuyCents: number | null;
+  bestSellCents: number | null;
+  ownOrders: MarketOrder[];
+}
+
+/** Je Ware Durchschnittspreis, Trend über den Kursverlauf, beste fremde Angebote und die eigenen offenen Angebote. */
+export function getMarketTicker(view: PlayerView): MarketTickerEntry[] {
+  return TRADE_GOODS.map((good) => {
+    const market = view.markets[good];
+    const series = getMarketPriceSeries(market);
+    const first = series[0] ?? market.referencePrice;
+    const last = series[series.length - 1] ?? market.referencePrice;
+    const change = first > 0 ? (last - first) / first : 0;
+    const trend: MarketTrend = Math.abs(change) < OVERVIEW_MARKET_FLAT_SHARE ? 'flat' : change > 0 ? 'up' : 'down';
+    return {
+      good,
+      referencePrice: market.referencePrice,
+      change,
+      trend,
+      bestBuyCents: getBookLevels(market.offers, 'buy')[0]?.priceCents ?? null,
+      bestSellCents: getBookLevels(market.offers, 'sell')[0]?.priceCents ?? null,
+      ownOrders: market.ownOrders,
+    };
+  });
 }

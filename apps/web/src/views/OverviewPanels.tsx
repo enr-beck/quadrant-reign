@@ -4,23 +4,28 @@
  * Die Auswertungen kommen aus game-core; hier nur Anzeige.
  */
 import {
+  EMPIRE_NOTES_MAX_LENGTH,
   getIdleWarnings,
+  getMarketTicker,
   getQueueForecast,
   getRankingExcerpt,
   getThreatOverview,
   type Empire,
   type IdleWarning,
+  type MarketTrend,
   type PlayerView,
   type QueuedOrder,
   type Resources,
 } from '@quadrant-reign/game-core';
+import { useEffect, useRef, useState } from 'react';
 import { Num, Panel } from '../components/ui';
 import { Emblem } from '../components/Emblem';
 import { EventIcon } from '../components/EventIcon';
 import { Amount, IconText } from '../components/Icon';
 import { SiegeBadge, siegeNameClass } from '../components/SiegeBadge';
-import { describeEvent, eventTone, hasReportDetails } from '../game/text';
-import { NOTES_MAX_LENGTH, useOverviewNotes } from '../game/overviewNotes';
+import { describeEvent, eventTone, hasReportDetails, reasonText } from '../game/text';
+import { clearLegacyNotes, loadLegacyNotes, NOTES_SAVE_DELAY_MS } from '../game/overviewNotes';
+import { browserStorage, type GameApi } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
 import type { I18n } from '../i18n/i18n';
 import { routeHash } from '../route';
@@ -216,23 +221,121 @@ export function RankingPanel({ view, navigate }: { view: PlayerView; navigate: N
   );
 }
 
-/** Freitext, nur im Browser gespeichert. */
-export function NotesPanel() {
-  const { m, fmt } = useI18n();
+const TREND_ARROW: Record<MarketTrend, string> = { up: '▲', down: '▼', flat: '▶' };
+
+/** Markt-Ticker (Phase 121): je Ware Kurs mit Trend, beste fremde Angebote und eigene offene Angebote. */
+export function MarketPanel({ view, navigate }: { view: PlayerView; navigate: Navigate }) {
+  const { m, fmt, fmtPrice, fmtPct } = useI18n();
+  const t = m.overview.marketTicker;
+  const cents = (v: number | null) => (v === null ? t.none : `${fmtPrice(v / 100)} Cr`);
+  return (
+    <Panel title={t.title} className="market-panel">
+      {getMarketTicker(view).map((g) => {
+        const change = `${g.change > 0 ? '+' : ''}${fmtPct(g.change)}`;
+        return (
+          <section key={g.good} className="market-ticker" data-good={g.good}>
+            <h3 className="kv-group"><IconText name={g.good}>{m.common[g.good]}</IconText></h3>
+            <table className="kv" aria-label={m.common[g.good]}>
+              <tbody>
+                <tr>
+                  <th>{t.average}</th>
+                  <td>{fmtPrice(g.referencePrice)} Cr</td>
+                  <td className={g.trend === 'up' ? 'good' : g.trend === 'down' ? 'bad' : 'dim'} title={t.trendLabel(t.trend[g.trend], change)} aria-label={t.trendLabel(t.trend[g.trend], change)}>
+                    {TREND_ARROW[g.trend]} {change}
+                  </td>
+                </tr>
+                <tr><th title={t.bestBuyTitle}>{t.bestBuy}</th><td colSpan={2}>{cents(g.bestBuyCents)}</td></tr>
+                <tr><th title={t.bestSellTitle}>{t.bestSell}</th><td colSpan={2}>{cents(g.bestSellCents)}</td></tr>
+              </tbody>
+            </table>
+            {g.ownOrders.length > 0 && (
+              <ul className="list" aria-label={t.own}>
+                {g.ownOrders.map((o) => (
+                  <li key={o.id}>{t.ownEntry(m.market.ownSide[o.side], fmt(o.remaining), fmtPrice(o.priceCents / 100))}</li>
+                ))}
+              </ul>
+            )}
+          </section>
+        );
+      })}
+      {getMarketTicker(view).every((g) => g.ownOrders.length === 0) && <p className="dim">{t.noOwn}</p>}
+      <button type="button" onClick={() => navigate('market')}>{t.open}</button>
+    </Panel>
+  );
+}
+
+/**
+ * Notizen am Imperium (Phase 121, Aktion SET_NOTES): Entwurf im Feld, gespeichert nach einer kurzen Pause, beim
+ * Verlassen des Felds und beim Schließen des Panels. Notizen aus 0.93.0 im Browser werden einmalig übernommen.
+ */
+export function NotesPanel({ game }: { game: GameApi }) {
+  const i18n = useI18n();
+  const { m, fmt } = i18n;
   const t = m.overview.notes;
-  const [notes, setNotes] = useOverviewNotes();
+  const saved = game.view.self.notes ?? '';
+  const [draft, setDraft] = useState(saved);
+  const [error, setError] = useState<string | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const editing = useRef(false);
+  const pending = useRef<string | null>(null);
+  const gameRef = useRef(game);
+  gameRef.current = game;
+
+  const flush = () => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+    const text = pending.current;
+    pending.current = null;
+    if (text === null || text === (gameRef.current.view.self.notes ?? '')) return;
+    const result = gameRef.current.dispatch({ type: 'SET_NOTES', empireId: gameRef.current.view.playerId, text });
+    setError(result.ok ? null : reasonText(i18n, result));
+  };
+
+  // Gespeicherter Stand (z. B. aus einem anderen Tab oder Gerät) ersetzt den Entwurf, solange nicht getippt wird
+  useEffect(() => {
+    if (!editing.current && pending.current === null) setDraft(saved);
+  }, [saved]);
+
+  // Einmalig: Notizen aus dem Browser (0.93.0) ins Imperium übernehmen, solange es noch keine hat
+  useEffect(() => {
+    const legacy = loadLegacyNotes(browserStorage());
+    if (legacy === '') return;
+    if ((gameRef.current.view.self.notes ?? '') === '') {
+      const text = legacy.slice(0, EMPIRE_NOTES_MAX_LENGTH);
+      if (!gameRef.current.dispatch({ type: 'SET_NOTES', empireId: gameRef.current.view.playerId, text }).ok) return;
+      setDraft(text);
+    }
+    clearLegacyNotes(browserStorage());
+  }, []);
+
+  // Beim Schließen des Panels (Ansicht gewechselt, ausgeblendet) nichts verlieren
+  useEffect(() => flush, []);
+
+  const change = (text: string) => {
+    setDraft(text);
+    pending.current = text;
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(flush, NOTES_SAVE_DELAY_MS);
+  };
+
   return (
     <Panel title={t.title} className="notes-panel">
       <textarea
         className="overview-notes"
         aria-label={t.label}
         placeholder={t.placeholder}
-        maxLength={NOTES_MAX_LENGTH}
+        maxLength={EMPIRE_NOTES_MAX_LENGTH}
         rows={6}
-        value={notes}
-        onChange={(e) => setNotes(e.target.value)}
+        value={draft}
+        onFocus={() => (editing.current = true)}
+        onBlur={() => {
+          editing.current = false;
+          flush();
+        }}
+        onChange={(e) => change(e.target.value)}
       />
-      <p className="dim small">{t.count(fmt(notes.length), fmt(NOTES_MAX_LENGTH))}</p>
+      <p className="dim small">{t.count(fmt(draft.length), fmt(EMPIRE_NOTES_MAX_LENGTH))}</p>
+      {error && <p className="bad small" role="alert">{error}</p>}
     </Panel>
   );
 }

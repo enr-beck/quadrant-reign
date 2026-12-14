@@ -444,7 +444,7 @@ test('Kommandozentrale: Panels aus- und einblenden, gemerkt, Standard (0.92.2)',
   await expect(slot('fleets')).toBeVisible();
   // Alles aus: Hinweis statt leerer Seite; „Standard“ blendet alles wieder ein
   await page.getByRole('button', { name: 'Anordnen' }).click();
-  for (const name of ['Imperium', 'Aufträge', 'In Arbeit', 'Flottenbewegungen', 'Letzte Ereignisse', 'Verlauf']) await page.getByRole('button', { name: `${name} anzeigen` }).click();
+  for (const name of ['Imperium', 'Aufträge', 'Leerlauf', 'In Arbeit', 'Flottenbewegungen', 'Letzte Ereignisse', 'Verlauf']) await page.getByRole('button', { name: `${name} anzeigen` }).click();
   await page.getByRole('button', { name: 'Fertig' }).click();
   await expect(page.locator('.overview-slot')).toHaveCount(0);
   await expect(page.getByText('Alle Panels sind ausgeblendet.')).toBeVisible();
@@ -455,15 +455,13 @@ test('Kommandozentrale: Panels aus- und einblenden, gemerkt, Standard (0.92.2)',
   await expect(slot('fleets')).toBeVisible();
 });
 
-test('Kommandozentrale: Leerlauf-Panel einblenden, Warnungen führen in die Ansicht (Phase 120)', async ({ page }) => {
+test('Kommandozentrale: Leerlauf-Panel von Anfang an sichtbar, Warnungen führen in die Ansicht (Phase 120/121)', async ({ page }) => {
   await startGame(page);
   const idle = page.locator('.overview-slot[data-panel="idle"]');
-  // Optionales Panel: anfangs ausgeblendet
-  await expect(idle).toHaveCount(0);
-  await page.getByRole('button', { name: 'Anordnen' }).click();
-  await page.getByRole('button', { name: 'Leerlauf anzeigen' }).click();
-  await page.getByRole('button', { name: 'Fertig' }).click();
+  // Seit Phase 121 standardmäßig sichtbar, über die volle Breite
   await expect(idle.getByRole('heading', { name: 'Leerlauf' })).toBeVisible();
+  const empire = (await page.locator('.overview-slot[data-panel="empire"]').boundingBox())!;
+  expect(Math.abs((await idle.boundingBox())!.width - empire.width)).toBeLessThan(2);
   // Neues Imperium: Bauschleife, Forschung und Werft liegen brach
   await expect(idle.locator('li[data-warning]')).toHaveCount(3);
   await expect(idle.locator('li[data-warning="buildIdle"]')).toContainText('Plätze frei');
@@ -476,12 +474,12 @@ test('Kommandozentrale: Leerlauf-Panel einblenden, Warnungen führen in die Ansi
   await expect(page).toHaveURL(/#quadrants$/);
 });
 
-test('Kommandozentrale: Schutz, Prognose, Rangliste und Notizen einblenden (Phase 120)', async ({ page }) => {
+test('Kommandozentrale: Schutz, Prognose, Rangliste, Markt und Notizen einblenden (Phase 120/121)', async ({ page }) => {
   await startGame(page);
   const slot = (id: string) => page.locator(`.overview-slot[data-panel="${id}"]`);
-  for (const id of ['threats', 'forecast', 'ranking', 'notes']) await expect(slot(id)).toHaveCount(0);
+  for (const id of ['threats', 'forecast', 'ranking', 'market', 'notes']) await expect(slot(id)).toHaveCount(0);
   await page.getByRole('button', { name: 'Anordnen' }).click();
-  for (const name of ['Schutz & Bedrohung', 'Ressourcen-Prognose', 'Rangliste', 'Notizen']) await page.getByRole('button', { name: `${name} anzeigen` }).click();
+  for (const name of ['Schutz & Bedrohung', 'Ressourcen-Prognose', 'Rangliste', 'Markt', 'Notizen']) await page.getByRole('button', { name: `${name} anzeigen` }).click();
   await page.getByRole('button', { name: 'Fertig' }).click();
   // Schutz & Bedrohung: zu Beginn läuft der Anfängerschutz, keine feindlichen Aktionen
   await expect(slot('threats')).toContainText('Anfängerschutz: noch');
@@ -491,11 +489,29 @@ test('Kommandozentrale: Schutz, Prognose, Rangliste und Notizen einblenden (Phas
   await expect(slot('forecast')).toContainText('Keine geplanten Aufträge');
   // Rangliste: eigene Zeile markiert
   await expect(slot('ranking').locator('tr[aria-current="true"]')).toContainText('du');
-  // Notizen bleiben nach dem Neuladen
-  await slot('notes').getByRole('textbox', { name: 'Notizen' }).fill('Spione zuerst ausbauen');
+  // Markt: Kurs je Ware, ohne eigene Angebote, Sprung zum Markt
+  await expect(slot('market').locator('.market-ticker')).toHaveCount(2);
+  await expect(slot('market')).toContainText('Kurs (Ø)');
+  await expect(slot('market')).toContainText('Keine eigenen Angebote.');
+  // Notizen liegen am Imperium (Phase 121): gespeichert beim Verlassen des Felds, bleiben nach dem Neuladen
+  const notes = slot('notes').getByRole('textbox', { name: 'Notizen' });
+  await notes.fill('Spione zuerst ausbauen');
+  await notes.blur();
   await page.screenshot({ path: 'e2e-screenshots/96e-kommandozentrale-optionale-panels.png', fullPage: true });
   await page.reload();
-  await expect(slot('notes').getByRole('textbox', { name: 'Notizen' })).toHaveValue('Spione zuerst ausbauen');
+  await expect(notes).toHaveValue('Spione zuerst ausbauen');
+  // Leer gespeichert, dann übernimmt das Panel Notizen aus 0.93.0, die nur im Browser lagen, und entfernt den alten Eintrag
+  await notes.fill('');
+  await notes.blur();
+  await page.evaluate(() => localStorage.setItem('quadrant-reign.overview-notes', 'aus dem Browser'));
+  await page.reload();
+  await expect(notes).toHaveValue('aus dem Browser');
+  expect(await page.evaluate(() => localStorage.getItem('quadrant-reign.overview-notes'))).toBeNull();
+  await page.reload();
+  await expect(notes).toHaveValue('aus dem Browser');
+  await slot('market').getByRole('button', { name: 'Zum Markt' }).click();
+  await expect(page).toHaveURL(/#market$/);
+  await page.goBack();
   await slot('ranking').getByRole('button', { name: 'Zur Rangliste' }).click();
   await expect(page).toHaveURL(/#ranking$/);
 });

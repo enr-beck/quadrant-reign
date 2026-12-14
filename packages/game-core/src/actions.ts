@@ -2,6 +2,7 @@ import { applyAllianceAction, checkAllianceAction } from './alliances';
 import { getAvailableSpyActions, spendSpyAction } from './spyActions';
 import {
   BUILDINGS,
+  EMPIRE_NOTES_MAX_LENGTH,
   RESEARCH,
   SHIPS,
   SPY_MISSION_FACTORS,
@@ -188,6 +189,9 @@ function validateInContext(ctx: RuleContext, action: PlayerAction): ValidationRe
       return checkSystemTrade(empire, action.good, ctx.market(action.good), action.side, action.count);
     case 'SET_REFINERIES_PAUSED':
       return typeof action.paused === 'boolean' ? OK : fail(REASONS.INVALID_FLAG);
+    case 'SET_NOTES':
+      if (typeof action.text !== 'string') return fail(REASONS.INVALID_VALUE);
+      return action.text.length <= EMPIRE_NOTES_MAX_LENGTH ? OK : fail(REASONS.NOTES_TOO_LONG);
     case 'QUEUE_ADD':
       return checkQueueAdd(empire, action.order);
     case 'QUEUE_REMOVE':
@@ -394,6 +398,11 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
       return countTrade(applySystemTrade(state, action.empireId, action.good, action.side, action.count), action.empireId);
     case 'SET_REFINERIES_PAUSED':
       return updateEmpire(state, action.empireId, (e) => ({ ...e, refineriesPaused: action.paused }));
+    case 'SET_NOTES':
+      return updateEmpire(state, action.empireId, (e) => {
+        const { notes: _old, ...rest } = e;
+        return action.text === '' ? rest : { ...rest, notes: action.text };
+      });
     case 'QUEUE_ADD':
       return updateEmpire(state, action.empireId, (e) => ({ ...addToQueue(e, action.order), stats: { ...e.stats, queued: e.stats.queued + 1 } }));
     case 'QUEUE_REMOVE':

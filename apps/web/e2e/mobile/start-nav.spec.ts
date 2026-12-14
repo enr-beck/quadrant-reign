@@ -274,15 +274,17 @@ forEachWidth((width) => {
     await page.getByRole('button', { name: 'Letzte Ereignisse anzeigen' }).tap();
     await expectMobileLayout(page, width, 'Kommandozentrale mit ausgeblendetem Panel');
     await page.getByRole('button', { name: 'Fertig' }).tap();
-    await expect(page.locator('.overview-slot').nth(2)).toHaveAttribute('data-panel', 'fleets');
+    // Leerlauf steht seit Phase 121 sichtbar an dritter Stelle
+    await expect(page.locator('.overview-slot').nth(2)).toHaveAttribute('data-panel', 'idle');
+    await expect(page.locator('.overview-slot').nth(3)).toHaveAttribute('data-panel', 'fleets');
     await expect(page.locator('.overview-slot[data-panel="recent"]')).toHaveCount(0);
     await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-kommandozentrale-anordnen.png`);
   });
 
-  test('optionale Panels der Kommandozentrale passen auf den Bildschirm (Phase 120)', async ({ page }) => {
+  test('optionale Panels der Kommandozentrale passen auf den Bildschirm (Phase 120/121)', async ({ page }) => {
     await startGame(page);
     await page.getByRole('button', { name: 'Anordnen' }).tap();
-    for (const name of ['Leerlauf', 'Schutz & Bedrohung', 'Ressourcen-Prognose', 'Rangliste', 'Notizen']) await page.getByRole('button', { name: `${name} anzeigen` }).tap();
+    for (const name of ['Schutz & Bedrohung', 'Ressourcen-Prognose', 'Rangliste', 'Markt', 'Notizen']) await page.getByRole('button', { name: `${name} anzeigen` }).tap();
     await page.getByRole('button', { name: 'Fertig' }).tap();
     const idle = page.locator('.overview-slot[data-panel="idle"]');
     await expect(idle.locator('li[data-warning]').first()).toBeVisible();

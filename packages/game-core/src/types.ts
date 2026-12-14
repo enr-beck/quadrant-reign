@@ -435,6 +435,8 @@ export interface Empire {
   pioneerProgress: number;
   /** Raffinerien angehalten (Phase 89): keine Umwandlung, solange true */
   refineriesPaused: boolean;
+  /** Eigene Notizen (Phase 121): Freitext, nur in der eigenen Spielersicht; fehlt, solange leer */
+  notes?: string;
   /** Schiffsbrut (Phase 84): angesammelter Bruchteil je Schiffstyp (0 … < 1); fehlt bei Rassen ohne Bonus und alten Spielständen */
   broodProgress?: Partial<Record<ShipTypeId, number>>;
   /** Erledigte Aufträge (Phase 56) */
@@ -742,6 +744,8 @@ export type PlayerAction =
   | { type: 'SYSTEM_TRADE'; empireId: EmpireId; good: TradeGood; side: TradeSide; count: number }
   /** Alle Raffinerien anhalten bzw. wieder laufen lassen (Phase 89) */
   | { type: 'SET_REFINERIES_PAUSED'; empireId: EmpireId; paused: boolean }
+  /** Eigene Notizen ersetzen (Phase 121); leerer Text löscht sie */
+  | { type: 'SET_NOTES'; empireId: EmpireId; text: string }
   /** Auftrag ans Ende seiner Warteschlange stellen */
   | { type: 'QUEUE_ADD'; empireId: EmpireId; order: QueuedOrder }
   | { type: 'QUEUE_REMOVE'; empireId: EmpireId; entryId: number }

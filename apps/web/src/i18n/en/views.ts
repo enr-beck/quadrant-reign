@@ -60,10 +60,25 @@ export const overview: Messages['overview'] = {
     you: 'you',
     open: 'Open ranking',
   },
+  marketTicker: {
+    title: 'Market',
+    average: 'Price (avg)',
+    trend: { up: 'rising', down: 'falling', flat: 'steady' },
+    trendLabel: (trend: string, change: string) => `Price ${trend} (${change} over the history)`,
+    bestBuy: 'Best bid',
+    bestSell: 'Best ask',
+    bestBuyTitle: 'Highest buy order of other empires',
+    bestSellTitle: 'Cheapest sell offer of other empires',
+    none: 'none',
+    own: 'Your orders',
+    ownEntry: (side: string, amount: N, price: N) => `${side}: ${amount} at ${price} Cr`,
+    noOwn: 'No orders of your own.',
+    open: 'Open market',
+  },
   notes: {
     title: 'Notes',
     label: 'Notes',
-    placeholder: 'Goals, plans, reminders … (stored in this browser only)',
+    placeholder: 'Goals, plans, reminders … (stored with your empire, visible only to you)',
     count: (n: N, max: N) => `${n} / ${max} characters`,
   },
   idle: {
@@ -112,7 +127,7 @@ export const overview: Messages['overview'] = {
     allHidden: 'All panels are hidden. Use “Arrange” to show them again.',
     show: (panel: N) => `Show ${panel}`,
     showShort: 'Show',
-    panels: { empire: 'Empire', quest: 'Missions', idle: 'Idle', queue: 'In progress', fleets: 'Fleet movements', recent: 'Recent events', history: 'History', threats: 'Protection & threats', forecast: 'Resource forecast', ranking: 'Ranking', notes: 'Notes' },
+    panels: { empire: 'Empire', quest: 'Missions', idle: 'Idle', queue: 'In progress', fleets: 'Fleet movements', recent: 'Recent events', history: 'History', threats: 'Protection & threats', forecast: 'Resource forecast', ranking: 'Ranking', market: 'Market', notes: 'Notes' },
   },
 };
 

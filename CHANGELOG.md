@@ -4,6 +4,22 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.94.0] - 2026-12-14
+
+Phase 121: notes stored on the empire, idle panel visible by default, market panel. Protocol version 47 → 48; the save format stays at version 25 (new optional field).
+
+### Added
+- Action `SET_NOTES { empireId, text }`: replaces the empire's notes (new optional field `Empire.notes`, absent while empty; an empty text removes it). `validateAction` rejects non-strings with `INVALID_VALUE` and texts longer than `EMPIRE_NOTES_MAX_LENGTH` (2,000, `constants/limits.ts`) with `NOTES_TOO_LONG`; `parseAction` accepts it with a string `text`. Notes are part of the own player view only (other empires are public, the admin view picks fields).
+- Command Center **Market** panel (`market`, hidden by default): `getMarketTicker(view)` returns per trade good the average price, the change over the price history with a trend (`flat` below `OVERVIEW_MARKET_FLAT_SHARE`, 1 %), the best foreign buy order and sell offer and the own open orders; link to the market.
+
+### Changed
+- Command Center **Notes** panel saves via `SET_NOTES` instead of `localStorage`: after 1 s without typing, on blur and when the panel closes, so the server's message limits are not hit; a saved value from elsewhere replaces the draft only while not typing. Notes from 0.93.0 in the browser are moved to the empire once (if it has no notes yet) and the old key is removed.
+- **Idle** panel is visible by default, spanning the full width after the missions; its warnings sit side by side in a grid. The saved layout is now `{ version: 2, panels }`; lists from 0.93.0 show the idle panel again once, because 0.93.0 saved it as hidden on the first “Arrange”.
+
+### Fixed
+- **Copy combat report**: the copied text (`combatReportText`) now contains every row of the report table (cloaked attack, return flight, siege, size factor, sheltered ships, recycling, salvage, recovered and assimilated ships, loot, burned buildings). The optional rows come from one shared function `combatExtraRows`, used by both the table and the text.
+- **Combat calculator**: enemy research fields are capped at `RESEARCH[id].maxLevel`, for manual input as well as for pasted codes and report texts (`clampResearch`).
+
 ## [0.93.0] - 2026-12-14
 
 Phase 120: optional Command Center panels. All five start hidden (`DEFAULT_HIDDEN` in `overviewLayout.ts`, also appended hidden to older saved layouts) and are shown via “Arrange” → “Show”. Protocol and save format are unchanged; the analyses are pure functions in game-core.

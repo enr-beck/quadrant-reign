@@ -1,41 +1,28 @@
 /**
- * Notizen in der Kommandozentrale (Phase 120): Freitext, nur im Browser gespeichert (gilt über Partien hinweg,
- * wie die Anordnung der Panels). Keine Spielregel – die Länge begrenzt nur den Speicherplatz im Browser.
+ * Notizen der Kommandozentrale: seit Phase 121 am Imperium gespeichert (Aktion SET_NOTES). In 0.93.0 lagen sie nur
+ * im Browser; diese Datei liest den alten Eintrag einmalig aus, damit er ins Imperium übernommen werden kann.
  */
-import { useState } from 'react';
 import type { StorageLike } from './persistence';
-import { browserStorage } from './useGame';
 
+/** Schlüssel der Notizen aus 0.93.0 (nur noch zum Übernehmen) */
 export const OVERVIEW_NOTES_KEY = 'quadrant-reign.overview-notes';
 
-/** Höchstlänge der Notizen in Zeichen */
-export const NOTES_MAX_LENGTH = 2000;
+/** Pause nach der letzten Eingabe, bevor die Notizen gespeichert werden (schont die Nachrichtenlimits des Servers). */
+export const NOTES_SAVE_DELAY_MS = 1000;
 
-export function loadOverviewNotes(storage: StorageLike | null): string {
+/** Notizen aus 0.93.0 im Browser ('' ohne Eintrag oder bei gesperrtem Speicher). */
+export function loadLegacyNotes(storage: StorageLike | null): string {
   try {
-    return (storage?.getItem(OVERVIEW_NOTES_KEY) ?? '').slice(0, NOTES_MAX_LENGTH);
+    return storage?.getItem(OVERVIEW_NOTES_KEY) ?? '';
   } catch {
     return '';
   }
 }
 
-export function saveOverviewNotes(storage: StorageLike | null, text: string): void {
+export function clearLegacyNotes(storage: StorageLike | null): void {
   try {
-    const value = text.slice(0, NOTES_MAX_LENGTH);
-    if (value === '') storage?.removeItem(OVERVIEW_NOTES_KEY);
-    else storage?.setItem(OVERVIEW_NOTES_KEY, value);
+    storage?.removeItem(OVERVIEW_NOTES_KEY);
   } catch {
-    // Speicher gesperrt: die Notiz gilt dann nur bis zum Neuladen
+    // Speicher gesperrt: dann bleibt der alte Eintrag, er wird nur übernommen, solange das Imperium keine Notizen hat
   }
-}
-
-/** Notizen mit Setter, der sofort speichert. */
-export function useOverviewNotes(): [string, (next: string) => void] {
-  const [notes, setNotes] = useState(() => loadOverviewNotes(browserStorage()));
-  const update = (next: string) => {
-    const value = next.slice(0, NOTES_MAX_LENGTH);
-    saveOverviewNotes(browserStorage(), value);
-    setNotes(value);
-  };
-  return [notes, update];
 }

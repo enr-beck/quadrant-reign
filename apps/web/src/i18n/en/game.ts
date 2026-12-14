@@ -243,6 +243,7 @@ export const reasons: Messages['reasons'] = {
   RESEARCH_NOT_FOR_RACE: 'This research is not available to your race',
   UNKNOWN_TRADE_GOOD: 'Unknown good',
   INVALID_FLAG: 'Invalid switch',
+  NOTES_TOO_LONG: 'The notes are too long',
   NO_FREE_QUADRANTS: 'Not enough free quadrants',
   NOT_ENOUGH_BUILDINGS: 'Not enough facilities',
   INSUFFICIENT_CAPACITY: 'Not enough ship capacity',

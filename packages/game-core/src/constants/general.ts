@@ -43,3 +43,6 @@ export const OVERVIEW_RANKING_NEIGHBOURS = 2;
 
 /** Kommandozentrale (Phase 120): letzte feindliche Aktionen im Panel „Schutz & Bedrohung“. */
 export const OVERVIEW_HOSTILE_EVENTS = 3;
+
+/** Kommandozentrale (Phase 121): Kursänderung über den Verlauf, unter der der Markt-Ticker „gleichbleibend“ zeigt (Anteil). */
+export const OVERVIEW_MARKET_FLAT_SHARE = 0.01;
