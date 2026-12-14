@@ -42,6 +42,12 @@
  *                                           Was-wäre-wenn (Phase 132, simulateSet.ts): Werte der Balancing-Objekte nur für diesen
  *                                           Lauf ändern (mehrere per Komma oder mehrfach --set); --ab 1 rechnet dieselben Seeds
  *                                           zusätzlich ohne die Änderung und zeigt den Vergleich wie simulate:compare
+ *   npm run simulate -- --strategies 1      KI-Strategien (Phase 133): die KI-Imperien jeder Rasse spielen die Strategien
+ *                                           (AI_STRATEGY_IDS) reihum; Auswertung je Rasse × Strategie
+ *   npm run simulate -- --strategy collective:attack,nyxari:espionage
+ *                                           Strategie einzelner Rassen festlegen (Vorrang vor --strategies)
+ *   npm run simulate -- --active-strategy economy
+ *                                           Strategie der aktiven Spieler und Späteinsteiger „spät-aktiv“ (sonst Rassenprofil)
  */
 import { availableParallelism } from 'node:os';
 import { pathToFileURL } from 'node:url';
@@ -49,8 +55,11 @@ import { isMainThread, parentPort, Worker, workerData } from 'node:worker_thread
 import { resolve } from 'node:path';
 import {
   addEmpire,
+  AI_STRATEGY_IDS,
+  getAiProfile,
+  updateEmpire,
+  type AiStrategyId,
   advanceTick,
-  AI_PROFILES,
   aiAnnex,
   aiEstimatedDefense,
   aiFreshIntel,
@@ -133,6 +142,12 @@ export interface SimulationOptions {
   set: string;
   /** 1 = dieselben Seeds zusätzlich ohne --set rechnen und vergleichen */
   ab: number;
+  /** KI-Strategien reihum je Rasse (Phase 133): 1 = an */
+  strategies: number;
+  /** feste Strategie je Rasse, z. B. „collective:attack,nyxari:espionage“ */
+  strategy: string;
+  /** Strategie der aktiven Spieler (und spät-aktiv); leer = Rassenprofil */
+  activeStrategy: string;
 }
 
 export const DEFAULT_SIMULATION: SimulationOptions = {
@@ -156,10 +171,35 @@ export const DEFAULT_SIMULATION: SimulationOptions = {
   latePlayers: 1,
   set: '',
   ab: 0,
+  strategies: 0,
+  strategy: '',
+  activeStrategy: '',
 };
 
+const isStrategy = (text: string): text is AiStrategyId => (AI_STRATEGY_IDS as readonly string[]).includes(text);
+const unknownStrategy = (text: string) => `Unbekannte Strategie „${text}“, gültig: ${AI_STRATEGY_IDS.join(', ')}`;
+
+/** Liest „collective:attack,nyxari:espionage“ (Phase 133). */
+export function parseStrategyList(text: string): Partial<Record<RaceId, AiStrategyId>> | string {
+  const out: Partial<Record<RaceId, AiStrategyId>> = {};
+  for (const part of text.split(',').map((p) => p.trim())) {
+    const [race = '', strategy = ''] = part.split(':').map((p) => p.trim());
+    if (!(RACE_IDS as readonly string[]).includes(race)) return `Unbekannte Rasse „${race}“, gültig: ${RACE_IDS.join(', ')}`;
+    if (!isStrategy(strategy)) return unknownStrategy(strategy);
+    if (out[race as RaceId]) return `Rasse „${race}“ doppelt`;
+    out[race as RaceId] = strategy;
+  }
+  return out;
+}
+
+/** Strategie des k-ten KI-Imperiums einer Rasse: fest per --strategy, sonst reihum mit --strategies, sonst keine. */
+export function aiStrategyFor(o: Pick<SimulationOptions, 'strategies' | 'strategy'>, race: RaceId, k: number): AiStrategyId | undefined {
+  const fixed = o.strategy ? (parseStrategyList(o.strategy) as Partial<Record<RaceId, AiStrategyId>>)[race] : undefined;
+  return fixed ?? (o.strategies > 0 ? AI_STRATEGY_IDS[k % AI_STRATEGY_IDS.length] : undefined);
+}
+
 /** Optionen mit Text als Wert (Phase 131); alle übrigen sind ganze Zahlen. */
-const TEXT_OPTIONS = ['aiRaces', 'passiveRaces', 'activeRaces', 'set'] as const;
+const TEXT_OPTIONS = ['aiRaces', 'passiveRaces', 'activeRaces', 'set', 'strategy', 'activeStrategy'] as const;
 type TextOption = (typeof TEXT_OPTIONS)[number];
 const isTextOption = (key: string): key is TextOption => (TEXT_OPTIONS as readonly string[]).includes(key);
 
@@ -245,6 +285,8 @@ export interface DiagnoseSamples {
 
 /** Stand eines Imperiums am Ende eines Zeitabschnitts (Phase 130). */
 export interface EmpireSample {
+  /** Anzahl Quadranten (Phase 133, für den Verlauf je Strategie) */
+  quadrants: number;
   score: EmpireScoreParts;
   stock: Resources;
   /** Änderung des Vorrats je Tick durch Produktion, Bohrschiffe und Raffinerien (ohne Aufträge, Handel, Kämpfe) */
@@ -276,6 +318,8 @@ export interface RunResult {
   samples: ProgressSample[];
   /** Späteinsteiger beim Beitritt (Phase 131), nur mit --late */
   late?: LateJoinSample;
+  /** Strategie je KI-Imperium (Phase 133; ohne Strategie „standard“) */
+  strategyOf: Record<EmpireId, AiStrategyId>;
 }
 
 /**
@@ -284,7 +328,7 @@ export interface RunResult {
  * Angriff, Spionage und Handel.
  */
 function peacefulTurn(state: GameState, id: EmpireId): GameState {
-  const profile = AI_PROFILES[state.empires[id]!.race];
+  const profile = getAiProfile(state.empires[id]!);
   let s = aiUpdateDemand(state, id, profile);
   s = aiResearch(s, id, profile);
   s = aiDemolish(s, id, profile);
@@ -330,6 +374,23 @@ function simulate(seed: number, options: SimulationOptions, diplomacy: boolean):
     groupOf[id] = players[i]!.group;
     raceOf[id] = players[i]!.race;
   });
+  // Strategien (Phase 133): KI je Rasse reihum bzw. fest, aktive Spieler per --active-strategy
+  const strategyOf: Record<EmpireId, AiStrategyId> = {};
+  const perRace = new Map<string, number>();
+  const assign = (id: EmpireId, strategy: AiStrategyId | undefined) => {
+    // standard = Rassenprofil, dafür kein Feld
+    if (strategy && strategy !== 'standard') s = updateEmpire(s, id, (e) => ({ ...e, aiStrategy: strategy }));
+  };
+  const activeStrategy = options.activeStrategy ? (options.activeStrategy as AiStrategyId) : undefined;
+  for (const id of ids) {
+    if (groupOf[id] === 'KI') {
+      const k = perRace.get(raceOf[id]!) ?? 0;
+      perRace.set(raceOf[id]!, k + 1);
+      const strategy = aiStrategyFor(options, raceOf[id] as RaceId, k);
+      assign(id, strategy);
+      strategyOf[id] = strategy ?? 'standard';
+    } else if (groupOf[id] === 'aktiv') assign(id, activeStrategy);
+  }
 
   const actions: HostileAction[] = [];
   const decay = emptyByGroup(() => ({ events: 0, ships: 0 }));
@@ -368,6 +429,7 @@ function simulate(seed: number, options: SimulationOptions, diplomacy: boolean):
           const race = playerRace(options, behavior, seed, options.players + i);
           const added = addEmpire(s, { name: `spät-${behavior} ${i + 1}`, race, isAI: false });
           s = added.state;
+          if (behavior === 'aktiv') assign(added.empireId, activeStrategy);
           groupOf[added.empireId] = `spät-${behavior}`;
           raceOf[added.empireId] = race;
           const e = s.empires[added.empireId]!;
@@ -389,7 +451,7 @@ function simulate(seed: number, options: SimulationOptions, diplomacy: boolean):
   }
   if (special) collectSpecialFinal(special, s, isAi);
   const alliances = options.alliances > 0 ? { ...collectAllianceStats(s, groupOf, actions), ...allianceChanges } : undefined;
-  return { actions, theft, diagnose, groupOf, raceOf, final: s, decay, rebuild, samples, ...(late ? { late } : {}), ...(special ? { special } : {}), ...(alliances ? { alliances } : {}) };
+  return { actions, theft, diagnose, groupOf, raceOf, final: s, decay, rebuild, samples, strategyOf, ...(late ? { late } : {}), ...(special ? { special } : {}), ...(alliances ? { alliances } : {}) };
 }
 
 /** Wert von Credits, Titanium und Nexium in Credits zum aktuellen Durchschnittspreis der Märkte. */
@@ -402,7 +464,7 @@ function sampleEmpires(state: GameState, ids: readonly EmpireId[]): Record<Empir
   const out: Record<EmpireId, EmpireSample> = {};
   for (const id of ids) {
     const e = state.empires[id]!;
-    out[id] = { score: getEmpireScoreParts(e), stock: { ...e.resources }, income: getResourceDeltaPerTick(e) };
+    out[id] = { quadrants: e.quadrants, score: getEmpireScoreParts(e), stock: { ...e.resources }, income: getResourceDeltaPerTick(e) };
   }
   return out;
 }
@@ -444,7 +506,7 @@ function sampleDiagnose(state: GameState, ids: readonly EmpireId[], groupOf: Rec
 }
 
 const USAGE =
-  'Aufruf: npm run simulate [-- --ticks N --seeds N --ai N --players N --bucket N --theft N --diagnose N --jobs N --special 1 --alliances 1 --ai-alliance-size N --ai-alliance-share N --detail 1 --ai-races R[:N],… --passive-races R,… --active-races R,… --late T --late-players N --set pfad=wert,… --ab 1 --save] | npm run simulate:reference';
+  'Aufruf: npm run simulate [-- --ticks N --seeds N --ai N --players N --bucket N --theft N --diagnose N --jobs N --special 1 --alliances 1 --ai-alliance-size N --ai-alliance-share N --detail 1 --ai-races R[:N],… --passive-races R,… --active-races R,… --late T --late-players N --set pfad=wert,… --ab 1 --strategies 1 --strategy R:S,… --active-strategy S --save] | npm run simulate:reference';
 
 /** Schalter ohne Wert (Phase 129): --save speichert im Archiv, --reference rechnet den Referenzlauf und speichert ihn. */
 export function splitFlags(args: readonly string[]): { args: string[]; save: boolean } {
@@ -505,6 +567,17 @@ export function parseSimulationArgsDetailed(args: readonly string[]): { options:
     const raw = args[i + 1];
     if (!key || !(key in options) || raw === undefined) return { error: null };
     given.add(key);
+    if (key === 'strategy') {
+      const parsedStrategies = parseStrategyList(raw);
+      if (typeof parsedStrategies === 'string') return { error: `--strategy: ${parsedStrategies}` };
+      options.strategy = Object.entries(parsedStrategies).map(([race, st]) => `${race}:${st}`).join(',');
+      continue;
+    }
+    if (key === 'activeStrategy') {
+      if (!isStrategy(raw.trim())) return { error: `--active-strategy: ${unknownStrategy(raw.trim())}` };
+      options.activeStrategy = raw.trim();
+      continue;
+    }
     if (key === 'set') {
       // mehrfach --set erlaubt; einheitliche Schreibweise
       const entries = parseSetList(options.set ? `${options.set},${raw}` : raw);

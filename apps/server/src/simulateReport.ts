@@ -7,6 +7,7 @@ import {
   getCreditsPerTick,
   getEmpireScore,
   getTitaniumPerTick,
+  AI_STRATEGY_IDS,
   RACE_IDS,
   RESEARCH_IDS,
   type EmpireId,
@@ -66,6 +67,22 @@ export interface ProgressEntry {
   top10: ProgressStats;
 }
 
+/** Eine Strategie einer KI-Rasse (Phase 133): Durchschnitt je Imperium, Raten über alle Fälle. */
+export interface StrategyStats {
+  empires: number;
+  /** Ø Ranglistenplatz am Ende unter allen Imperien des Laufs (1 = Spitze) */
+  rank: number;
+  quadrants: number;
+  score: number;
+  combat: { attacks: number; winRate: number | null; suffered: number; repelledRate: number | null; conquered: number; lost: number };
+  /** Spionage als Täter: Missionen, Erfolgsquote, Beute (Credits-Wert zum Referenzpreis am Ende), verlorene Sonden */
+  spy: { missions: number; successRate: number | null; loot: number; spiesLost: number };
+  /** Punkte-Anteile und Vorräte am Ende */
+  end: ProgressStats;
+  /** Quadranten und Punkte am Ende jedes Abschnitts */
+  progress: { from: number; quadrants: number; score: number }[];
+}
+
 /** Späteinsteiger einer Gruppe ab dem Beitritt (Phase 131), Durchschnitt je Imperium bzw. Median. */
 export interface LateSummary {
   joinTick: number;
@@ -117,6 +134,8 @@ export interface SimulationSummary {
   alliances?: { on: AllianceSummary; off: AllianceSummary };
   /** Basislauf ohne --set auf denselben Seeds (Phase 132), nur mit --ab 1 */
   ab?: SimulationSummary;
+  /** KI-Strategien je Rasse (Phase 133), nur mit --strategies oder --strategy */
+  strategies?: Record<string, Partial<Record<string, StrategyStats>>>;
   /** Späteinsteiger ab dem Beitritt (Phase 131), nur mit --late */
   late?: Partial<Record<LateGroup, LateSummary>>;
   /** Punkte aufgeschlüsselt und Vorräte je Zeitabschnitt (Phase 130; fehlt in Läufen vor 0.98.0) */
@@ -177,6 +196,69 @@ function summarizeProgress(runs: readonly RunResult[]): ProgressEntry[] {
 }
 
 const rate = (part: number, whole: number): number | null => (whole > 0 ? part / whole : null);
+
+/** Je KI-Rasse und Strategie (Phase 133). */
+function summarizeStrategies(runs: readonly RunResult[]): NonNullable<SimulationSummary['strategies']> {
+  // Platz je Imperium am Ende jedes Laufs
+  const rankOf = runs.map((r) => {
+    const sorted = Object.values(r.final.empires)
+      .map((e) => ({ id: e.id, score: getEmpireScore(e) }))
+      .sort((a, b) => b.score - a.score || (a.id < b.id ? -1 : 1));
+    return new Map(sorted.map((x, i) => [x.id, i + 1]));
+  });
+  const out: NonNullable<SimulationSummary['strategies']> = {};
+  for (const race of RACE_IDS) {
+    for (const strategy of AI_STRATEGY_IDS) {
+      const members = runs.flatMap((r, ri) =>
+        Object.keys(r.strategyOf)
+          .filter((id) => r.raceOf[id] === race && r.strategyOf[id] === strategy)
+          .map((id) => ({ r, ri, id })),
+      );
+      if (members.length === 0) continue;
+      const n = members.length;
+      const avg = (f: (m: (typeof members)[number]) => number) => members.reduce((sum, m) => sum + f(m), 0) / n;
+      const acts = (actor: boolean, kind: (k: HostileKind) => boolean) =>
+        members.flatMap(({ r, id }) => r.actions.filter((a) => (actor ? a.actorId : a.targetId) === id && kind(a.kind)).map((a) => ({ a, r })));
+      const attacks = acts(true, (k) => k === 'attack').map(({ a }) => a);
+      const suffered = acts(false, (k) => k === 'attack').map(({ a }) => a);
+      const spies = acts(true, (k) => k !== 'attack');
+      const conquered = (list: readonly HostileAction[]) => list.reduce((sum, a) => sum + (a.kind === 'attack' ? a.quadrantsConquered : 0), 0);
+      const loot = spies.reduce((sum, { a, r }) => {
+        if (a.kind === 'attack' || !a.stolen) return sum;
+        return sum + a.stolen.credits + a.stolen.titanium * r.final.markets.titanium.referencePrice + a.stolen.nexium * r.final.markets.nexium.referencePrice;
+      }, 0);
+      const final = (m: (typeof members)[number]) => m.r.final.empires[m.id]!;
+      const lastSamples = members.map(({ r, id }) => r.samples.at(-1)!.empires[id]!);
+      const buckets = Math.min(...runs.map((r) => r.samples.length));
+      (out[race] ??= {})[strategy] = {
+        empires: n,
+        rank: avg((m) => rankOf[m.ri]!.get(m.id)!),
+        quadrants: avg((m) => final(m).quadrants),
+        score: avg((m) => getEmpireScore(final(m))),
+        combat: {
+          attacks: attacks.length / n,
+          winRate: rate(attacks.filter((a) => a.success).length, attacks.length),
+          suffered: suffered.length / n,
+          repelledRate: rate(suffered.filter((a) => !a.success).length, suffered.length),
+          conquered: conquered(attacks) / n,
+          lost: conquered(suffered) / n,
+        },
+        spy: {
+          missions: spies.length / n,
+          successRate: rate(spies.filter(({ a }) => a.success).length, spies.length),
+          loot: loot / n,
+          spiesLost: spies.reduce((sum, { a }) => sum + (a.kind === 'attack' ? 0 : a.spiesLost), 0) / n,
+        },
+        end: progressStats(lastSamples),
+        progress: Array.from({ length: buckets }, (_, i) => {
+          const at = members.map(({ r, id }) => r.samples[i]!.empires[id]!);
+          return { from: runs[0]!.samples[i]!.from, quadrants: at.reduce((sum, x) => sum + x.quadrants, 0) / n, score: at.reduce((sum, x) => sum + totalScore(x), 0) / n };
+        }),
+      };
+    }
+  }
+  return out;
+}
 
 /** Späteinsteiger je Gruppe ab dem Beitritt (Phase 131). */
 function summarizeLate(runs: readonly RunResult[]): Partial<Record<LateGroup, LateSummary>> {
@@ -347,6 +429,7 @@ export function summarizeSimulation(
   }
 
   if (options.late > 0) summary.late = summarizeLate(runs);
+  if (options.strategies > 0 || options.strategy) summary.strategies = summarizeStrategies(runs);
 
   if (options.special > 0) {
     summary.special = { seeds, real: mergeSpecial(runs.map((r) => r.special ?? {})), neutral: mergeSpecial(neutral.map((r) => r.special ?? {})) };
@@ -421,6 +504,9 @@ export function formatSummary(s: SimulationSummary): string[] {
 
   // 5a. Verlauf Punkte & Vorräte (Phase 130)
   if (s.progress && s.progress.length > 0) out.push(...formatProgress(s.progress, setup), '');
+
+  // 5a1. Strategien je KI-Rasse (Phase 133)
+  if (s.strategies) out.push(...formatStrategies(s.strategies, setup), '');
 
   // 5a2. Späteinsteiger ab dem Beitritt (Phase 131)
   if (s.late) {
@@ -534,6 +620,30 @@ function formatProgress(progress: readonly ProgressEntry[], setup: SimulationSum
     const last = progress.at(-1)!;
     out.push(`  am Ende je KI-Rasse und Top ${TOP_RANKS} (je Abschnitt mit --detail 1)`);
     out.push(...extra(last));
+  }
+  return out;
+}
+
+/** Tabelle je KI-Rasse × Strategie (Phase 133); Verlauf der Quadranten nur mit --detail 1. */
+function formatStrategies(strategies: NonNullable<SimulationSummary['strategies']>, setup: SimulationSummary['setup']): string[] {
+  const out: string[] = [];
+  out.push('Strategien je KI-Rasse (Durchschnitt je Imperium; Rang = Ø Platz am Ende unter allen Imperien):');
+  out.push(
+    `  ${''.padEnd(11)} ${'Strategie'.padEnd(10)} ${'n'.padStart(3)} ${'Rang'.padStart(5)} ${'Quadr.'.padStart(8)} ${'Punkte'.padStart(8)} ${'S-Ant.'.padStart(6)}  ` +
+      `${'Angriffe (Siege)'.padStart(16)} ${'erlitten (abgew.)'.padStart(17)} ${'erob./verl.'.padStart(13)}  ${'Spionage (Erf.)'.padStart(15)} ${'Beute'.padStart(9)} ${'Sonden−'.padStart(7)}`,
+  );
+  for (const [race, byStrategy] of Object.entries(strategies)) {
+    for (const [strategy, x] of Object.entries(byStrategy)) {
+      if (!x) continue;
+      const shipShare = x.end.score.total > 0 ? `${Math.round((x.end.score.ships / x.end.score.total) * 100)} %` : '–';
+      out.push(
+        `  ${race.padEnd(11)} ${strategy.padEnd(10)} ${String(x.empires).padStart(3)} ${num(x.rank).padStart(5)} ${num(x.quadrants, 0).padStart(8)} ${num(x.score, 0).padStart(8)} ${shipShare.padStart(6)}  ` +
+          `${`${num(x.combat.attacks)} (${pct(x.combat.winRate)})`.padStart(16)} ${`${num(x.combat.suffered)} (${pct(x.combat.repelledRate)})`.padStart(17)} ` +
+          `${`${num(x.combat.conquered, 0)}/${num(x.combat.lost, 0)}`.padStart(13)}  ${`${num(x.spy.missions)} (${pct(x.spy.successRate)})`.padStart(15)} ` +
+          `${num(x.spy.loot, 0).padStart(9)} ${num(x.spy.spiesLost).padStart(7)}`,
+      );
+      if (setup.detail) out.push(`    Quadranten nach Tick: ${x.progress.map((p) => `${Math.min(p.from + setup.bucket, setup.ticks)}: ${num(p.quadrants, 0)}`).join('  ')}`);
+    }
   }
   return out;
 }

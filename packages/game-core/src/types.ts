@@ -409,6 +409,8 @@ export interface Empire {
   name: string;
   race: RaceId;
   isAI: boolean;
+  /** KI-Strategie (Phase 133): Abweichung vom Rassenprofil; fehlt = Rassenprofil. Nur im eigenen State, nicht öffentlich */
+  aiStrategy?: AiStrategyId;
   /** Wappen, festgelegt beim Erstellen; im laufenden Match nicht änderbar (Phase 67) */
   emblem: Emblem;
   resources: Resources;
@@ -1265,6 +1267,22 @@ export interface HostileFilter {
 /** Verhaltensprofil eines KI-Imperiums (Werte in constants.ts). */
 /** Schritt eines KI-Forschungsplans: Forschung bis zu dieser Stufe. */
 export type ResearchStep = readonly [research: ResearchId, level: number];
+
+/** KI-Strategien (Phase 133); `standard` = Rassenprofil unverändert */
+export type AiStrategyId = 'standard' | 'economy' | 'defense' | 'attack' | 'espionage' | 'rush';
+
+/** Zahlenwerte eines KI-Profils (für Strategie-Faktoren) */
+export type AiProfileNumberKey = { [K in keyof AiProfile]: AiProfile[K] extends number ? K : never }[keyof AiProfile];
+
+/** Abweichung einer Strategie vom Rassenprofil (Phase 133). */
+export interface AiStrategyDef {
+  /** Faktoren auf Zahlenwerte des Profils */
+  factors: Partial<Record<AiProfileNumberKey, number>>;
+  /** Faktoren auf den Einrichtungsmix; danach auf die alte Summe normiert */
+  mix: Partial<Record<BuildingId, number>>;
+  /** Nexium-Synthese und Sonderprojekte nach so vielen Schritten des Forschungsplans (null = Plan unverändert) */
+  specialAfterSteps: number | null;
+}
 
 export interface AiProfile {
   /** Angestrebter Anteil je Gebäudetyp an allen Quadranten (Summe ≤ 1) */

@@ -10,6 +10,7 @@
 import {
   AI_PROFILES,
   AI_SPY_MISSION_THRESHOLDS,
+  AI_STRATEGIES,
   BUILDINGS,
   COMBAT_FORCE_TIERS,
   MARKET_START_PRICE,
@@ -27,6 +28,8 @@ import {
 export const SET_ROOTS: Readonly<Record<string, object>> = {
   ai: AI_PROFILES,
   aiSpy: AI_SPY_MISSION_THRESHOLDS,
+  // Phase 133: z. B. strategies.attack.factors.attackChancePerTick=1.5
+  strategies: AI_STRATEGIES,
   ships: SHIPS,
   buildings: BUILDINGS,
   startBuildings: STARTING_BUILDINGS,

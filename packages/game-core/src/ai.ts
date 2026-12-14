@@ -40,7 +40,6 @@ import {
   AI_TARGET_FACTOR_MAX,
   AI_TARGET_FACTOR_MIN,
   AI_TARGET_PRICE_ELASTICITY,
-  AI_PROFILES,
   AI_SPY_MISSION_THRESHOLDS,
   AI_GUESS_HOME_COMBAT_SHARE,
   AI_INTEL_MAX_AGE_TICKS,
@@ -68,6 +67,7 @@ import {
 import { getSpyShipType } from './espionage';
 import { getAiDefenseFloor } from './aiDefenseFloor';
 import { aiDiplomacy } from './aiDiplomacy';
+import { getAiProfile } from './aiStrategy';
 import { findAllianceOf, getAllianceIntel, getAlliances } from './alliances';
 import { empireFromIntel, guessShipsFromScore } from './intel';
 import { ceilSafe, floorSafe } from './math';
@@ -1132,7 +1132,8 @@ export function aiAttack(state: GameState, id: EmpireId, profile: AiProfile): Ga
  * kommt nach Flotte, damit sie nicht alles aufbraucht.
  */
 export function runAiTurn(state: GameState, id: EmpireId, options: AiTurnOptions = {}): GameState {
-  const profile = AI_PROFILES[empireOf(state, id).race];
+  // Phase 133: Rassenprofil, ggf. mit Strategie des Imperiums
+  const profile = getAiProfile(empireOf(state, id));
   let s = state;
   // Phase 127: Diplomatie zuerst, damit Spionage und Angriff schon die neuen Verbündeten schonen
   if (options.diplomacy !== false) s = aiDiplomacy(s, id, profile);

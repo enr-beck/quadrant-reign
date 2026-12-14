@@ -63,6 +63,9 @@ describe('Archiv der Simulationsläufe (Phase 129)', () => {
     // Was-wäre-wenn (Phase 132): letzter Pfadteil und Wert
     const whatIf = parseSimulationArgs(['--set', 'ai.collective.annexBudgetShare=0.5,aiSpy.theft=0.9', '--ab', '1'])!;
     expect(parameterPart(whatIf, DEFAULT_SIMULATION)).toBe('t600-s5-ai20-p2-set-annexBudgetShare0.5-theft0.9-ab');
+    // Strategien (Phase 133)
+    const strat = parseSimulationArgs(['--strategies', '1', '--strategy', 'collective:attack', '--active-strategy', 'economy'])!;
+    expect(parameterPart(strat, DEFAULT_SIMULATION)).toBe('t600-s5-ai20-p2-strat-st-collective-attack-as-economy');
     expect(archiveName(DEFAULT_SIMULATION, DEFAULT_SIMULATION, NOW, 'abc1234')).toBe('2026-12-14_abc1234_t600-s5-ai20-p2');
     expect(referenceParameterPart()).toBe('t1500-s3-ai20-p2-special');
   });

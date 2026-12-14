@@ -66,6 +66,10 @@ export function parameterPart(o: SimulationOptions, defaults: SimulationOptions)
   // Was-wäre-wenn (Phase 132): letzter Pfadteil und Wert, vollständig in meta.options.set
   if (o.set) parts.push(setNamePart(o.set));
   if (o.ab > 0) parts.push('ab');
+  // Strategien (Phase 133)
+  if (o.strategies > 0) parts.push('strat');
+  if (o.strategy) parts.push(`st-${o.strategy.replaceAll(':', '-').replaceAll(',', '-')}`);
+  if (o.activeStrategy) parts.push(`as-${o.activeStrategy}`);
   return parts.join('-');
 }
 

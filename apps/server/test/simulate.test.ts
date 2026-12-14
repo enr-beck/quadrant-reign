@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { AI_PROFILES, getEmpireScore, NEWBIE_PROTECTION_TICKS, RACE_IDS, SHIPS } from '@quadrant-reign/game-core';
-import { aiRaceList, DEFAULT_SIMULATION, parseSimulationArgs, playerRace, runSimulateCommand, runSimulation, simulationJobs } from '../src/simulateCli';
+import { AI_PROFILES, AI_STRATEGY_IDS, getEmpireScore, NEWBIE_PROTECTION_TICKS, RACE_IDS, SHIPS } from '@quadrant-reign/game-core';
+import { aiRaceList, aiStrategyFor, DEFAULT_SIMULATION, parseSimulationArgs, playerRace, runSimulateCommand, runSimulation, simulationJobs } from '../src/simulateCli';
 import { formatSummary, summarizeSimulation } from '../src/simulateReport';
 import { parseSetList, settablePaths, withSettings } from '../src/simulateSet';
 
@@ -277,5 +277,43 @@ describe('Simulation der KI-Aggressivität', () => {
     expect(saved!.summary.ab!.final).toEqual(plain.final);
     expect(saved!.summary.setup.set).toBe('ai.collective.attackChancePerTick=1');
     expect(AI_PROFILES).toEqual(profiles);
+  }, 60_000);
+
+  it('verteilt KI-Strategien je Rasse und wertet sie je Rasse × Strategie aus (Phase 133)', () => {
+    // fest je Rasse hat Vorrang, sonst reihum mit --strategies
+    const o = parseSimulationArgs(['--strategies', '1', '--strategy', 'nyxari:espionage'])!;
+    expect(aiStrategyFor(o, 'nyxari', 3)).toBe('espionage');
+    expect([0, 1, 6].map((k) => aiStrategyFor(o, 'terran', k))).toEqual([AI_STRATEGY_IDS[0], AI_STRATEGY_IDS[1], AI_STRATEGY_IDS[0]]);
+    expect(aiStrategyFor(DEFAULT_SIMULATION, 'terran', 1)).toBeUndefined();
+    expect(parseSimulationArgs(['--strategy', 'nyxari:wild'])).toBeNull();
+    expect(parseSimulationArgs(['--strategy', 'nyxari:attack,nyxari:rush'])).toBeNull();
+    expect(parseSimulationArgs(['--active-strategy', 'attack'])).toMatchObject({ activeStrategy: 'attack' });
+    expect(parseSimulationArgs(['--active-strategy', 'wild'])).toBeNull();
+    const err: string[] = [];
+    runSimulateCommand(['--strategy', 'terran:wild'], () => {}, (l) => err.push(l));
+    expect(err[0]).toMatch(/Unbekannte Strategie „wild“, gültig: standard, economy/);
+
+    const options = parseSimulationArgs(['--ticks', '120', '--ai', '12', '--players', '1', '--ai-races', 'collective,terran', '--strategies', '1', '--active-strategy', 'economy'])!;
+    const run = runSimulation(1, options);
+    const ai = Object.values(run.final.empires).filter((e) => run.groupOf[e.id] === 'KI');
+    // je Rasse jede Strategie einmal; standard ohne Feld
+    for (const race of ['collective', 'terran']) {
+      expect(ai.filter((e) => e.race === race).map((e) => run.strategyOf[e.id]).sort()).toEqual([...AI_STRATEGY_IDS].sort());
+    }
+    expect(ai.filter((e) => run.strategyOf[e.id] === 'standard').every((e) => e.aiStrategy === undefined)).toBe(true);
+    expect(Object.values(run.final.empires).find((e) => run.groupOf[e.id] === 'aktiv')!.aiStrategy).toBe('economy');
+    const summary = summarizeSimulation([run], options);
+    const st = summary.strategies!;
+    expect(Object.keys(st)).toEqual(['terran', 'collective']);
+    const x = st.collective!.economy!;
+    expect(x.empires).toBe(1);
+    expect(x.rank).toBeGreaterThanOrEqual(1);
+    expect(x.progress.map((p) => p.from)).toEqual([0, 100]);
+    expect(x.progress.at(-1)!.quadrants).toBe(x.quadrants);
+    const text = formatSummary(summary);
+    expect(text.filter((l) => /^ {2}(terran|collective) +(standard|economy|defense|attack|espionage|rush) +1 /.test(l))).toHaveLength(12);
+    // ohne Optionen keine Strategie-Auswertung
+    const plain = { ...DEFAULT_SIMULATION, ticks: 5, ai: 2, players: 0 };
+    expect(summarizeSimulation([runSimulation(1, plain)], plain).strategies).toBeUndefined();
   }, 60_000);
 });

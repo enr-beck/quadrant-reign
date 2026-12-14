@@ -1,4 +1,4 @@
-import type { AiProfile, RaceId, ResearchId, ResearchStep } from '../types';
+import type { AiProfile, AiProfileNumberKey, AiStrategyDef, AiStrategyId, RaceId, ResearchId, ResearchStep } from '../types';
 import { SHIPS } from './ships';
 import { RESEARCH, RESEARCH_NEXIUM_TIER, RESEARCH_NEXIUM_FROM_LEVEL } from './research';
 import { RESEARCH_IDS, SHIP_TYPE_IDS, RACE_IDS } from './ids';
@@ -28,7 +28,7 @@ function withNexiumSupply(steps: readonly ResearchStep[]): ResearchStep[] {
  * Stellt jedem Planschritt die Voraussetzungen voran, die weiter vorn noch fehlen (Phase 54). So bleibt der Plan
  * nicht an einem gesperrten Schritt hängen, wenn sich Voraussetzungen ändern.
  */
-function withPrerequisites(steps: readonly ResearchStep[]): ResearchStep[] {
+export function withPrerequisites(steps: readonly ResearchStep[]): ResearchStep[] {
   const planned = new Map<ResearchId, number>();
   const result: ResearchStep[] = [];
   const add = ([research, level]: ResearchStep): void => {
@@ -309,3 +309,45 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = Object.fromEntri
     return [race, { ...profile, researchPlan: withSpecialProjects(profile.researchPlan, race) }];
   }),
 ) as unknown as Record<RaceId, AiProfile>;
+
+// ---------------------------------------------------------------------------
+// KI-Strategien (Phase 133): Abweichungen vom Rassenprofil, Startwerte mit dem User abgestimmt (2026-12-14),
+// Messwerte in planning/phase-133-ai-strategies.md
+// ---------------------------------------------------------------------------
+
+export const AI_STRATEGY_IDS: readonly AiStrategyId[] = ['standard', 'economy', 'defense', 'attack', 'espionage', 'rush'];
+
+/** Diese Werte sind Anteile bzw. Wahrscheinlichkeiten und bleiben nach den Faktoren höchstens AI_STRATEGY_SHARE_MAX. */
+export const AI_STRATEGY_CAPPED_KEYS: readonly AiProfileNumberKey[] = ['shipBudgetShare', 'annexBudgetShare', 'spyChancePerTick', 'attackChancePerTick', 'allianceWillingness'];
+export const AI_STRATEGY_SHARE_MAX = 1;
+/** Nexium-Synthese-Stufe, die die Rush-Strategie vor den Sonderprojekten erforscht (deren Voraussetzung) */
+export const AI_RUSH_NEXIUM_SYNTHESIS_LEVEL = 2;
+
+export const AI_STRATEGIES: Readonly<Record<AiStrategyId, AiStrategyDef>> = {
+  standard: { factors: {}, mix: {}, specialAfterSteps: null },
+  economy: {
+    factors: { annexBudgetShare: 1.25, shipBudgetShare: 0.6, fleetPowerPerQuadrant: 0.6, researchPaybackTicks: 1.5, attackChancePerTick: 0.5, spyChancePerTick: 0.5 },
+    mix: { spaceport: 1.3, titaniumMine: 1.3, scoutStation: 0.5, undergroundHangar: 0.5 },
+    specialAfterSteps: null,
+  },
+  defense: {
+    factors: { attackChancePerTick: 0.5, attackMargin: 1.3, allianceWillingness: 2 },
+    mix: { scoutStation: 2, resourceBunker: 2, undergroundHangar: 2 },
+    specialAfterSteps: null,
+  },
+  attack: {
+    factors: { attackChancePerTick: 2, attackMargin: 0.85, fleetPowerPerQuadrant: 1.5, shipBudgetShare: 1.3, annexBudgetShare: 0.8 },
+    mix: { dock: 1.5, constructionHall: 1.5 },
+    specialAfterSteps: null,
+  },
+  espionage: {
+    factors: { spiesPerQuadrant: 2.5, spyChancePerTick: 2.5, attackChancePerTick: 0.7 },
+    mix: { intelligenceCenter: 3 },
+    specialAfterSteps: null,
+  },
+  rush: {
+    factors: { shipBudgetShare: 1.2 },
+    mix: { refinery: 2 },
+    specialAfterSteps: 4,
+  },
+};
