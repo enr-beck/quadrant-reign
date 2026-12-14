@@ -30,6 +30,7 @@ Ein vollständiger Aufklärungsbericht (Phase 63) zeigt Vorrat, Einrichtungen, S
 ## Statuslog
 - 2026-12-14: Phase angelegt und umgesetzt. Typecheck grün, Unit-Tests 126 Dateien / 1651 Tests grün, Web-Build grün; Playwright `espionage.spec.ts` „Phase 128“ (chromium) und `mobile/reports.spec.ts` „Phase 128“ (mobile 412/360, iphone 390/375) grün; Screenshots `128a`, `128b`, `mobile-mobile-360-128-flotte-im-anflug` geprüft.
 - 2026-12-14 (Nachtrag nach Wunsch des Users): auch selbst entdeckte Angriffe im Allianz-Kanal. Kern-Test `threatSpotted` 9/9, Servertest beide Fälle grün.
+- 2026-12-14: veröffentlicht als v0.97.0 (Commit 0f5bb0b; E2E 49378494018 vollständig grün mit chromium, mobile, iphone; Release, Pages und Deploy server grün; `/health` meldet 0.97.0, Protokoll 52).
 
 ## Offene Punkte
 - Systemnachricht im Browser-Test nicht abgedeckt (braucht erfolgreiche Aufklärung auf dem Testserver); Kern- und Servertest decken sie ab.
