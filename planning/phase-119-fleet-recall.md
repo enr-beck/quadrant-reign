@@ -36,6 +36,7 @@ Heute beim Start (`LAUNCH_ATTACK` in `actions.ts`): Racherecht wird verbraucht (
 ## Statuslog
 - 2026-12-14: Phase angelegt; Entscheidungen zu Spionage, Startfolgen und Begrenzung mit dem User geklärt.
 - 2026-12-14: Umgesetzt. `RECALL_FLEET` + `FLEET_RECALLED`, `Fleet.travelTicks` (optional, alte Flotten rechnen per `getRecallTicks` nach), Reasons `UNKNOWN_FLEET`/`FLEET_NOT_OUTBOUND`, Protokollversion 46 → 47. Web: Knopf „Zurückrufen“ mit Rückfrage in `FleetMovements` (Galaxie, Übersicht, Werft), Ereignistexte, Hilfe, `docs/gameplay*.md`. Typecheck grün, Unit-Tests 1522/1522 (neu: `fleetRecall.test.ts`, Protokoll-Fälle), Web-Build ok, E2E `game/combat.spec.ts` (Rückruf + Haupttest) chromium, `mobile/galaxy.spec.ts` Rückruf auf mobile und iphone grün; Screenshots geprüft, Dokumentations-Screenshots unverändert.
+- 2026-12-14: Veröffentlicht als v0.92.0 (Commit 507059b): CI und vollständiger E2E-Lauf (chromium, mobile, iphone) grün; Release, Pages und Deploy server grün; /health meldet Version 0.92.0, Protokoll 47, Tick 1583.
 
 ## Offene Punkte
 - Erledigt: Startreisezeit wird jetzt an der Flotte gespeichert (Fallback für alte Spielstände: Neuberechnung).
