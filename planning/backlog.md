@@ -131,6 +131,18 @@ Nur offene Ideen, grob nach Thema gruppiert. Erst bei Beginn bekommen sie eine P
   9. **Spionage-Notizblock:** zuletzt ausspionierte Ziele mit Alter des Berichts und geschätzter Stärke, Sprung zu Galaxie/Bericht.
   10. **Schnellaktionen:** frei wählbare Knöpfe (z. B. „Spion an letztes Ziel“, „Standardflotte bauen“, „Rechner öffnen“).
   11. **Notizen:** Freitext, nur im Browser (`localStorage`) gespeichert.
+  Weitere Vorschläge (2026-12-14; Favoriten aus der Sitzung: 12, 13, 14):
+  12. **Leerlauf-Warnungen (To-do-Liste):** was gerade brachliegt (Bauschleife leer, keine Forschung, Lager bald voll, Werft untätig, Spione ungenutzt daheim), jede Zeile mit Sprung zur passenden Ansicht.
+  13. **Zeitstrahl:** alle anstehenden Ereignisse chronologisch (Bau/Forschung fertig, Flotte zurück, feindliche Flotte trifft ein); könnte „In Arbeit“, „Flotten“ und Nr. 1 zusammenfassen.
+  14. **„Seit deinem letzten Besuch“:** Angriffe, Beute/Verluste, Fertiggestelltes, Rangänderung seit dem letzten Besuch (Zeitpunkt nur im Browser gespeichert).
+  15. **Nächste Freischaltungen:** welche Forschung/welches Gebäude als Nächstes ein Schiff oder Gebäude freischaltet und was noch fehlt.
+  16. **Streitmacht-Bilanz:** Angriff, Verteidigung, Spionage-Abwehr gesamt, getrennt nach daheim/unterwegs; dazu Sonderschiffe genutzt/erlaubt (Limits aus Phase 115).
+  17. **Offene Rechnungen:** wer mich angegriffen hat, Racherecht noch wie lange, Sprung zum Ziel in der Galaxie.
+  18. **Ziel-Merkliste:** in der Galaxie markierte Favoriten mit Status (angreifbar laut Größenkorridor/Wartezeit, Alter des letzten Spionageberichts); evtl. mit Nr. 9 zusammenlegen.
+  19. **Kampfbilanz:** Siege/Niederlagen, Beute und Verluste der letzten 24 h bzw. der Sitzung.
+  20. **Quadranten-Auslastung:** belegt/frei, Kapazität, Hinweis, wenn der nächste Ausbau nötig wird.
+  21. **Tick-Uhr** (nur online): Countdown bis zum nächsten Tick, Tickrate der Welt.
+  22. **Allianz-Rangliste kompakt** (nur online): Platz der eigenen Allianz ±2 (Daten aus Phase 117).
   Zu klären je Panel: reicht die Spielersicht (online z. B. Kurs-Verlauf, Punkte von gestern), sonst Server/Protokoll → Minor. Panels, die nur online Sinn ergeben, im Einzelspiel nicht anbieten.
 - [ ] **Galaxie: Inhalte der Spalte „Status“ als Label?** (User, 2026-12-12): Bestandsaufnahme, was alles in der Status-Spalte erscheinen kann (seit 0.80.2 nur Einschränkungen wie Wartezeit, Racherecht). Prüfen, ob sich das wie der Angriffs-Status (0.81.1) als Label neben dem Namen zeigen lässt und die Spalte dann entfallen kann.
 - [ ] **Forschungsbaum als Grafik** (offener Punkt aus Phase 8): Heute Tabellen je Ebene; als Grafik mit Linien zwischen Voraussetzungen.
