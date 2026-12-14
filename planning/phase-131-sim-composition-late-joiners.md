@@ -1,6 +1,6 @@
 # Phase 131: simulate – Zusammensetzung festlegen und Späteinsteiger
 
-> Übersicht: [plan.md](plan.md) · Stand: 🚧 in Arbeit (Erweiterung 3 von 5 für `npm run simulate`; Backlog C „Einstiegshilfe für Späteinsteiger“)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ umgesetzt 2026-12-14 (Version 0.98.0) (Erweiterung 3 von 5 für `npm run simulate`; Backlog C „Einstiegshilfe für Späteinsteiger“)
 
 ## Ausgangslage
 - Die KI-Rassen werden reihum verteilt (`--ai N`), die Rassen der Spieler je Seed reihum. Einen Lauf nur mit bestimmten Rassen (z. B. Kollektiv gegen Nyxari) gibt es nicht.
@@ -28,11 +28,12 @@
 - [x] `simulateArchive.ts`: Dateiname, `compare` mit Standardwerten für fehlende Optionen
 - [x] Tests in `simulate.test.ts` und `simulateArchive.test.ts`
 - [x] Gegenprobe: Lauf mit Referenzparametern unverändert; erster Späteinsteiger-Lauf, Befund im Backlog
-- [ ] CHANGELOG-Eintrag in 0.98.0 (mit Phase 129 und 130)
+- [x] CHANGELOG-Eintrag in 0.98.0 (mit Phase 129 und 130)
 
 ## Statuslog
 - 2026-12-14: Phase angelegt; Fragen zu Erweiterung 3 mit dem User geklärt.
 - 2026-12-14: Umgesetzt. Typecheck grün, Unit-Tests 1673/1673 (128 Dateien). Lauf mit Referenzparametern gegen den Lauf aus Phase 130 (`84d8459` gegen `3e4fb40`): alle 4629 Werte identisch (Δ 0). Späteinsteiger-Lauf `--ticks 1500 --seeds 3 --late 1000 --late-players 2`: Schutz +192 Ticks, erster Angriff im Median 223 (passiv) bzw. 242 (aktiv) Ticks nach dem Beitritt; spät-passiv alle angegriffen, 4,5 verlorene Verteidigungen, Quadranten 1161 → 1090, Credits ungenutzt (≈ 1900 Ticks Einkommen); spät-aktiv 1139 → 3216 Quadranten (aktive Spieler von Beginn an: 6575).
+- 2026-12-14: Release vorbereitet: Version 0.98.0 (Phasen 129–133), CHANGELOG und Neuigkeiten, Screenshots unverändert; news.test.ts grün.
 
 ## Offene Punkte
 - Erweiterung 4 (`--set`) klären; 5 (Strategien je Rasse) wird eine eigene Phase.

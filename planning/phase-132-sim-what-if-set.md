@@ -1,6 +1,6 @@
 # Phase 132: simulate – Was-wäre-wenn mit `--set` und A/B auf denselben Seeds
 
-> Übersicht: [plan.md](plan.md) · Stand: 🚧 in Arbeit (Erweiterung 4 von 5 für `npm run simulate`)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ umgesetzt 2026-12-14 (Version 0.98.0) (Erweiterung 4 von 5 für `npm run simulate`)
 
 ## Ausgangslage
 - Wer eine Balancing-Frage prüfen will („was, wenn das Kollektiv weniger annektiert?“), muss den Wert in `packages/game-core/src/constants/` ändern, simulieren und die Änderung wieder zurücknehmen.
@@ -26,11 +26,12 @@
 - [x] `simulateArchive.ts`: `compareSummaryLines` aus `compareRuns` herausgelöst; Dateiname
 - [x] `simulateReport.ts`: `summary.ab`, `setup.set`, Hinweis im Kopf der Ausgabe
 - [x] Tests in `simulate.test.ts` und `simulateArchive.test.ts`; Skill `balance-change` ergänzt
-- [ ] CHANGELOG-Eintrag in 0.98.0 (mit Phase 129–131)
+- [x] CHANGELOG-Eintrag in 0.98.0 (mit Phase 129–131)
 
 ## Statuslog
 - 2026-12-14: Phase angelegt; Fragen zu Erweiterung 4 mit dem User geklärt.
 - 2026-12-14: Umgesetzt. Typecheck grün, Unit-Tests 1676/1676 (128 Dateien). Lauf mit Referenzparametern gegen den Lauf aus Phase 130: alle Werte identisch. Probe `--ticks 300 --seeds 2 --ai 6 --set ai.collective.annexBudgetShare=0.9 --ab 1` gibt den Vergleich wie erwartet aus.
+- 2026-12-14: Release vorbereitet: Version 0.98.0 (Phasen 129–133), CHANGELOG und Neuigkeiten, Screenshots unverändert; news.test.ts grün.
 
 ## Offene Punkte
 - Erweiterung 5 (mehrere Strategien je Rasse) als eigene Phase planen.

@@ -5,6 +5,13 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.98.0': {
+    title: 'Richtiges Season-Datum, bessere Balancing-Werkzeuge',
+    items: [
+      changed('Hinter den Kulissen: Für das Balancing lässt sich das Spiel jetzt viel genauer simulieren, etwa wofür Punkte vergeben werden, wie sich Vorräte entwickeln, wie es Späteinsteigern ergeht und wie unterschiedliche Spielweisen der KI abschneiden. Am Spiel selbst ändert sich dadurch noch nichts.'),
+      fixed('Das Startdatum der laufenden Season stimmt wieder (es stand fälschlich auf dem 3. Dezember).'),
+    ],
+  },
   '0.97.1': {
     title: 'Allianz-Infos, Icons und mehr Überblick',
     items: [

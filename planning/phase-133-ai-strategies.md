@@ -1,6 +1,6 @@
 # Phase 133: Mehrere KI-Strategien je Rasse, per `simulate` vergleichbar
 
-> Übersicht: [plan.md](plan.md) · Stand: 🚧 in Arbeit (Erweiterung 5 von 5 für `npm run simulate`; Backlog B „Mehrere Strategien je Rasse, per `simulate` vergleichbar“)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ umgesetzt 2026-12-14 (Version 0.98.0) (Erweiterung 5 von 5 für `npm run simulate`; Backlog B „Mehrere Strategien je Rasse, per `simulate` vergleichbar“)
 
 ## Ausgangslage
 - Jede Rasse hat genau ein KI-Profil (`AI_PROFILES`); die KI wählt es an einer Stelle (`runAiTurn`: `AI_PROFILES[race]`), die aktiven Spieler in `simulate` übernehmen es ohne Angriffe.
@@ -33,7 +33,7 @@
 - [x] simulate: Optionen `--strategies`, `--strategy`, `--active-strategy`, Zuweisung (standard ohne Feld), `RunResult.strategyOf`, `summary.strategies`, Textabschnitt (Verlauf mit `--detail 1`), Archivname (`strat`, `st-…`, `as-…`); `--set`-Wurzel `strategies` (z. B. `strategies.attack.factors.attackChancePerTick=1.5`)
 - [x] Tests in `simulate.test.ts`/`simulateArchive.test.ts`
 - [x] Erster Lauf `--ticks 1500 --seeds 3 --ai 60 --strategies 1`, Befund (Statuslog, Backlog)
-- [ ] CHANGELOG-Eintrag in 0.98.0
+- [x] CHANGELOG-Eintrag in 0.98.0
 
 ## Statuslog
 - 2026-12-14: Phase angelegt; Fragen zu Erweiterung 5 mit dem User geklärt.
@@ -44,6 +44,7 @@
   - **Kollektiv dominiert mit jeder Strategie** (Rang 1–6; standard 1, rush 2,3); passt zum Live-Befund „Kollektiv ist der Ausreißer“.
   - **espionage**: sehr viel Beute (Nyxari 133 Mio. Credits-Wert je Imperium), aber nur bei Terranern (8) und Chitari (18,7) ein guter Rang; verliert viele Sonden.
   - attack: viele Eroberungen, aber ebenso viele Verluste; nur Chitari (19,3) vorn.
+- 2026-12-14: Release vorbereitet: Version 0.98.0 (Phasen 129–133), CHANGELOG und Neuigkeiten, Screenshots unverändert; news.test.ts grün.
 
 ## Offene Punkte
 - Live-KI: zufällige Strategie je Imperium (eigener Schritt, nach den ersten Messungen).

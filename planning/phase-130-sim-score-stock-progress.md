@@ -1,6 +1,6 @@
 # Phase 130: simulate – Punkte aufgeschlüsselt und Vorräte im Zeitverlauf
 
-> Übersicht: [plan.md](plan.md) · Stand: 🚧 in Arbeit (Erweiterungen 1+2 von 5 für `npm run simulate`; Backlog B „Schiffspunkte dominieren die Rangliste“ und „Credits spät in der Season ohne Verwendung“)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ umgesetzt 2026-12-14 (Version 0.98.0) (Erweiterungen 1+2 von 5 für `npm run simulate`; Backlog B „Schiffspunkte dominieren die Rangliste“ und „Credits spät in der Season ohne Verwendung“)
 
 ## Ausgangslage
 - `simulate` zeigt Punkte nur als Summe (je Gruppe und je KI-Rasse am Ende). Ob Schiffe die Rangliste dominieren und ab wann, lässt sich nicht messen.
@@ -33,12 +33,13 @@
 - [x] `simulateArchive.ts`: `detail` nicht in `meta.options`/Dateiname; `compare` fasst einseitige Werte je Abschnitt zusammen
 - [x] Tests in `simulate.test.ts` und `simulateArchive.test.ts`
 - [x] Lauf mit Referenzparametern und erste Auswertung für die beiden Backlog-Punkte (in `backlog.md` nachgetragen); Skill `balance-change` ergänzt
-- [ ] CHANGELOG-Eintrag in 0.98.0 (mit Phase 129)
+- [x] CHANGELOG-Eintrag in 0.98.0 (mit Phase 129)
 
 ## Statuslog
 - 2026-12-14: Phase angelegt; Fragen zu Erweiterung 1 und 2 mit dem User geklärt.
 - 2026-12-14: Umgesetzt. Typecheck grün, Unit-Tests 1671/1671 (128 Dateien). Lauf mit Referenzparametern (`--ticks 1500 --seeds 3 --special 1 --save`, 31 s, `simulations/wip/`) gegen v0.97.1 verglichen: außer „progress (nur in b): 3572 Werte“ keine Abweichung ab 5 %, die bisherigen Zahlen sind also unverändert. Befunde: Schiffsanteil der KI 20 % → 40 % ab Tick ≈ 900 (Top 10 48 %, Kollektiv 64 %); Credits werden nicht gehortet (Median 11–30 Ticks Einkommen), Nexium bei aktiven Spielern schon (Median 849 Ticks am Ende).
 - Implementierungsnotiz: Momentaufnahme nach `advanceTick` am Ende jedes Abschnitts und am Laufende; `from` wie bei `timeline`, damit `compare` die Einträge nach Starttick benennt. Einkommen = `getResourceDeltaPerTick` (netto nach Raffinerie; Titanium kann dadurch ≤ 0 sein und fließt dann nicht in „Ticks Einkommen“ ein).
+- 2026-12-14: Release vorbereitet: Version 0.98.0 (Phasen 129–133), CHANGELOG und Neuigkeiten, Screenshots unverändert; news.test.ts grün.
 
 ## Offene Punkte
 - Erweiterungen 3 (Zusammensetzung/Späteinsteiger) und 4 (`--set`) noch klären; 5 (Strategien je Rasse) wird eine eigene Phase.

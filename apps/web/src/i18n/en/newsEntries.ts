@@ -3,6 +3,13 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.98.0': {
+    title: 'Correct season date, better balancing tools',
+    items: [
+      changed('Behind the scenes: the game can now be simulated in much more detail for balancing, such as what points are awarded for, how stockpiles develop, how late joiners fare and how different AI play styles perform. Nothing changes in the game itself yet.'),
+      fixed('The start date of the current season is correct again (it wrongly showed December 3).'),
+    ],
+  },
   '0.97.1': {
     title: 'Alliance info, icons and a better overview',
     items: [

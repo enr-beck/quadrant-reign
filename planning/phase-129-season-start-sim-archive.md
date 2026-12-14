@@ -1,6 +1,6 @@
 # Phase 129: Startdatum der Season und Archiv der Simulationsläufe
 
-> Übersicht: [plan.md](plan.md) · Stand: 🚧 in Arbeit (Backlog D „Falsches Startdatum“, Backlog B „Archiv der Simulationsläufe“, Season-Analyse 2026-12-14)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ umgesetzt 2026-12-14 (Version 0.98.0) (Backlog D „Falsches Startdatum“, Backlog B „Archiv der Simulationsläufe“, Season-Analyse 2026-12-14)
 
 ## Ausgangslage
 - **Falsches Startdatum:** In `game.json` der laufenden Season (`7f35e551…`) steht `startedAt` 2026-12-03. Die Season begann aber am 2026-12-11 gegen 19:21 UTC, mit dem Ende von Season 1 und den ersten Einträgen im Angriffsprotokoll. Vermutete Ursache: `startedAt` fehlte, und der Konstruktor von `GameRoom` (`room.ts`) schätzt den Start als jetzt − Tick × Tickdauer. Bei wechselnden Tickzeiten (10 s bis 3600 s) liegt das weit daneben.
@@ -39,7 +39,7 @@
 - [x] Tests: Zusammenfassung eines Mini-Laufs, Dateiname/Parameter-Teil, `meta` mit vorgegebenen Git-Werten, `compare` mit Schwelle und Warnung (`apps/server/test/simulate.test.ts`, ggf. eigene Datei `simulateArchive.test.ts`)
 - [x] Referenzlauf 0.97.1 archivieren (32 s, siehe Statuslog)
 - [x] Skill `balance-change`: Vorher-Lauf aus dem Archiv
-- [ ] Version 0.98.0, CHANGELOG, Neuigkeiten (`/release`)
+- [x] Version 0.98.0, CHANGELOG, Neuigkeiten (`/release`)
 
 ## Statuslog
 - 2026-12-14: Phase angelegt. Das Balancing aus der Season-Analyse wurde auf Wunsch des Users herausgenommen und bleibt im Backlog.
@@ -60,5 +60,6 @@
   - Tests: `apps/server/test/simulateArchive.test.ts` (6 Tests). Typecheck grün, Unit-Tests 128 Dateien / 1669 Tests grün.
   - Abweichung vom Plan: Der „Text-Test vor dem Umbau“ ist kein dauerhafter Test, weil er bei jeder Balancing-Änderung brechen würde. Dauerhaft prüft der Test, dass `formatSummary` aus dem gespeicherten JSON denselben Text erzeugt.
 - 2026-12-14: **Referenzlauf 0.97.1** mit `npm run simulate:reference` auf `deb1e10` (game-core unverändert seit v0.97.1, also gleich 0.97.1): `simulations/v0.97.1/2026-12-14_deb1e10_t1500-s3-ai20-p2-special.json` (37 KB) + `.txt` (8 KB), Laufzeit 32 s.
+- 2026-12-14: Release vorbereitet: Version 0.98.0 (Phasen 129–133), CHANGELOG und Neuigkeiten, Screenshots unverändert; news.test.ts grün.
 
 ## Offene Punkte
