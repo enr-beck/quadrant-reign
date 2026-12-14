@@ -1,105 +1,117 @@
 /**
- * Eigene Anordnung der Kommandozentrale (0.91.1): Reihenfolge der Panels und ihre Breite in Spalten,
- * im localStorage gemerkt (gilt über Partien hinweg). Ohne gespeicherte Anordnung gilt die Standardanordnung.
- * Seit 0.92.2 lassen sich Panels ausblenden (`hidden`; fehlt das Flag, ist das Panel sichtbar).
- * Seit Phase 121 gespeichert als `{ version: 2, panels }`; ältere Anordnungen (nur die Liste) zeigen Leerlauf einmalig
- * wieder an, weil 0.93.0 es beim ersten „Anordnen“ als ausgeblendet gespeichert hat.
+ * Anordnung der Kommandozentrale im Browser. Seit Phase 122 liegen Anordnung und Einstellungen am Imperium
+ * (Aktion SET_OVERVIEW_LAYOUT, Format und Prüfung in game-core `overviewLayout.ts`). Bis Phase 121 lagen sie nur im
+ * localStorage (bis 0.93.0 nur die Liste, dann `{ version: 2, panels }`); diese Datei liest den alten Eintrag einmalig
+ * aus, damit er ins Imperium übernommen werden kann. Außerdem: verzögertes Speichern und der zuletzt gesehene Tick
+ * für die „Neu“-Markierung unter „Letzte Ereignisse“ (reiner UI-Zustand).
  */
-import { useState } from 'react';
+import { getOverviewLayout, normalizeOverviewLayout, type OverviewLayout } from '@quadrant-reign/game-core';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { StorageLike } from './persistence';
-import { browserStorage } from './useGame';
+import { browserStorage, type GameApi } from './useGame';
 
+/** Schlüssel der Anordnung bis Phase 121 (nur noch zum Übernehmen) */
 export const OVERVIEW_LAYOUT_KEY = 'quadrant-reign.overview-layout';
+/** Zuletzt gesehener Tick der Kommandozentrale je Imperium */
+export const OVERVIEW_SEEN_KEY = 'quadrant-reign.overview-seen';
 
-export const OVERVIEW_PANELS = ['empire', 'quest', 'idle', 'queue', 'fleets', 'recent', 'history', 'threats', 'forecast', 'ranking', 'market', 'notes'] as const;
-export type OverviewPanelId = (typeof OVERVIEW_PANELS)[number];
+/** Pause nach dem letzten Klick, bevor die Anordnung gespeichert wird (schont die Nachrichtenlimits des Servers). */
+export const OVERVIEW_LAYOUT_SAVE_DELAY_MS = 800;
 
-/** Breite in Spalten des Desktop-Rasters; auf schmaleren Bildschirmen stehen breite Panels über die ganze Breite. */
-export const OVERVIEW_SPANS = [1, 2, 3] as const;
-export type OverviewSpan = (typeof OVERVIEW_SPANS)[number];
-
-export type OverviewLayoutEntry = { id: OverviewPanelId; span: OverviewSpan; hidden?: true };
-export type OverviewLayout = readonly OverviewLayoutEntry[];
-
-const DEFAULT_SPANS: Record<OverviewPanelId, OverviewSpan> = { empire: 3, quest: 3, idle: 3, queue: 1, fleets: 1, recent: 1, history: 3, threats: 1, forecast: 1, ranking: 1, market: 1, notes: 1 };
-
-/** Optionale Panels (Phase 120/121), die erst nach dem Einblenden erscheinen; auch in älteren gespeicherten Anordnungen. Leerlauf ist seit Phase 121 sichtbar. */
-const DEFAULT_HIDDEN: readonly OverviewPanelId[] = ['threats', 'forecast', 'ranking', 'market', 'notes'];
-
-/** Version des gespeicherten Formats */
-const LAYOUT_VERSION = 2;
-
-const defaultEntry = (id: OverviewPanelId): OverviewLayoutEntry => (DEFAULT_HIDDEN.includes(id) ? { id, span: DEFAULT_SPANS[id], hidden: true } : { id, span: DEFAULT_SPANS[id] });
-
-/** Standard: Imperium zuerst (User, 0.74.3); auf breiten Bildschirmen der Auftrag ganz oben (User, 0.90.4). */
-export function defaultOverviewLayout(wide: boolean): OverviewLayout {
-  const order: readonly OverviewPanelId[] = wide ? ['quest', ...OVERVIEW_PANELS.filter((id) => id !== 'quest')] : OVERVIEW_PANELS;
-  return order.map(defaultEntry);
-}
-
-const isPanel = (v: unknown): v is OverviewPanelId => typeof v === 'string' && (OVERVIEW_PANELS as readonly string[]).includes(v);
-const isSpan = (v: unknown): v is OverviewSpan => typeof v === 'number' && (OVERVIEW_SPANS as readonly number[]).includes(v);
-
-/** Gespeicherte Anordnung; unbekannte oder doppelte Einträge fallen weg, fehlende (neue) Panels kommen ans Ende. */
-export function loadOverviewLayout(storage: StorageLike | null): OverviewLayout | null {
+/** Anordnung aus dem Browser (bis Phase 121), `null` ohne lesbaren Eintrag. */
+export function loadLegacyOverviewLayout(storage: StorageLike | null): OverviewLayout | null {
   try {
     const raw = storage?.getItem(OVERVIEW_LAYOUT_KEY) ?? null;
-    const parsed: unknown = raw === null ? null : JSON.parse(raw);
-    // Bis 0.93.0 nur die Liste, seit Phase 121 mit Version
-    const legacy = Array.isArray(parsed);
-    const panels: unknown =
-      legacy ? parsed : typeof parsed === 'object' && parsed !== null && (parsed as { version?: unknown }).version === LAYOUT_VERSION ? (parsed as { panels?: unknown }).panels : null;
-    if (!Array.isArray(panels)) return null;
-    const result: OverviewLayoutEntry[] = [];
-    for (const entry of panels as unknown[]) {
-      if (typeof entry !== 'object' || entry === null) continue;
-      const { id, span, hidden } = entry as { id?: unknown; span?: unknown; hidden?: unknown };
-      if (!isPanel(id) || result.some((r) => r.id === id)) continue;
-      const width = isSpan(span) ? span : DEFAULT_SPANS[id];
-      const keepHidden = hidden === true && !(legacy && id === 'idle');
-      result.push(keepHidden ? { id, span: width, hidden: true } : { id, span: width });
-    }
-    for (const id of OVERVIEW_PANELS) if (!result.some((r) => r.id === id)) result.push(defaultEntry(id));
-    return result;
+    return raw === null ? null : normalizeOverviewLayout(JSON.parse(raw));
   } catch {
     return null;
   }
 }
 
-export function saveOverviewLayout(storage: StorageLike | null, layout: OverviewLayout | null): void {
+export function clearLegacyOverviewLayout(storage: StorageLike | null): void {
   try {
-    if (layout) storage?.setItem(OVERVIEW_LAYOUT_KEY, JSON.stringify({ version: LAYOUT_VERSION, panels: layout }));
-    else storage?.removeItem(OVERVIEW_LAYOUT_KEY);
+    storage?.removeItem(OVERVIEW_LAYOUT_KEY);
   } catch {
-    // Speicher gesperrt: die Anordnung gilt dann nur bis zum Neuladen
+    // Speicher gesperrt: der alte Eintrag wird nur übernommen, solange das Imperium keine Anordnung hat
   }
 }
 
-/** Panel um eine Stelle nach vorn (-1) oder hinten (+1) verschieben; am Rand bleibt alles, wie es ist. */
-export function moveOverviewPanel(layout: OverviewLayout, id: OverviewPanelId, delta: -1 | 1): OverviewLayout {
-  const from = layout.findIndex((p) => p.id === id);
-  const to = from + delta;
-  if (from < 0 || to < 0 || to >= layout.length) return layout;
-  const next = [...layout];
-  [next[from], next[to]] = [next[to]!, next[from]!];
-  return next;
+function readSeen(storage: StorageLike | null): Record<string, number> {
+  try {
+    const parsed: unknown = JSON.parse(storage?.getItem(OVERVIEW_SEEN_KEY) ?? '{}');
+    return typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed) ? (parsed as Record<string, number>) : {};
+  } catch {
+    return {};
+  }
 }
 
-export function setOverviewSpan(layout: OverviewLayout, id: OverviewPanelId, span: OverviewSpan): OverviewLayout {
-  return layout.map((p) => (p.id === id ? { ...p, span } : p));
+/** Zuletzt gesehener Tick; `null` ohne Eintrag oder wenn er nach dem aktuellen Tick liegt (neue Partie). */
+export function loadSeenTick(storage: StorageLike | null, empireId: string, tick: number): number | null {
+  const seen = readSeen(storage)[empireId];
+  return typeof seen === 'number' && Number.isFinite(seen) && seen <= tick ? seen : null;
 }
 
-/** Panel ein- oder ausblenden; Platz in der Reihenfolge und Breite bleiben erhalten. */
-export function setOverviewHidden(layout: OverviewLayout, id: OverviewPanelId, hidden: boolean): OverviewLayout {
-  return layout.map((p) => (p.id === id ? (hidden ? { id, span: p.span, hidden: true } : { id, span: p.span }) : p));
+export function saveSeenTick(storage: StorageLike | null, empireId: string, tick: number): void {
+  try {
+    storage?.setItem(OVERVIEW_SEEN_KEY, JSON.stringify({ ...readSeen(storage), [empireId]: tick }));
+  } catch {
+    // Speicher gesperrt: dann gibt es keine „Neu“-Markierung
+  }
 }
 
-/** Gespeicherte Anordnung (null = Standard) mit Setter, der sofort speichert. */
-export function useOverviewLayout(): [OverviewLayout | null, (next: OverviewLayout | null) => void] {
-  const [layout, setLayout] = useState(() => loadOverviewLayout(browserStorage()));
-  const update = (next: OverviewLayout | null) => {
-    saveOverviewLayout(browserStorage(), next);
-    setLayout(next);
+/**
+ * Anordnung des eigenen Imperiums (`null` = Standard) mit Setter und `flush` (sofort speichern). Änderungen gelten
+ * sofort; im Einzelspiel wird gleich gespeichert, online nach einer kurzen Pause, mit `flush` und beim Verlassen der
+ * Ansicht oder Seite. Eine Anordnung aus dem Browser wird einmalig übernommen.
+ */
+export function useOverviewLayout(game: GameApi): [OverviewLayout | null, (next: OverviewLayout | null) => void, () => void] {
+  const storedRaw = game.view.self.overviewLayout;
+  const stored = useMemo(() => getOverviewLayout(game.view.self), [storedRaw]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [draft, setDraft] = useState<{ layout: OverviewLayout | null } | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pending = useRef<{ layout: OverviewLayout | null } | null>(null);
+  const gameRef = useRef(game);
+  gameRef.current = game;
+
+  const flush = () => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+    const next = pending.current;
+    pending.current = null;
+    if (!next) return;
+    const result = gameRef.current.dispatch({ type: 'SET_OVERVIEW_LAYOUT', empireId: gameRef.current.view.playerId, layout: next.layout });
+    if (!result.ok) setDraft(null);
   };
-  return [layout, update];
+
+  // Neuer gespeicherter Stand (eigene Antwort oder anderes Gerät) ersetzt den Entwurf, sobald nichts mehr aussteht
+  useEffect(() => {
+    if (pending.current === null) setDraft(null);
+  }, [storedRaw]);
+
+  // Einmalig: Anordnung aus dem Browser (bis Phase 121) ins Imperium übernehmen, solange es noch keine hat
+  useEffect(() => {
+    const legacy = loadLegacyOverviewLayout(browserStorage());
+    if (legacy && !gameRef.current.view.self.overviewLayout) {
+      if (!gameRef.current.dispatch({ type: 'SET_OVERVIEW_LAYOUT', empireId: gameRef.current.view.playerId, layout: legacy }).ok) return;
+      setDraft({ layout: legacy });
+    }
+    clearLegacyOverviewLayout(browserStorage());
+  }, []);
+
+  useEffect(() => {
+    window.addEventListener('pagehide', flush);
+    return () => {
+      window.removeEventListener('pagehide', flush);
+      flush();
+    };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const update = (layout: OverviewLayout | null) => {
+    setDraft({ layout });
+    pending.current = { layout };
+    if (timer.current) clearTimeout(timer.current);
+    if (gameRef.current.online) timer.current = setTimeout(flush, OVERVIEW_LAYOUT_SAVE_DELAY_MS);
+    else flush();
+  };
+  return [draft ? draft.layout : stored, update, flush];
 }

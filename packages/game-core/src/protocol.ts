@@ -777,6 +777,9 @@ export function parseAction(value: unknown): PlayerAction | null {
       return typeof value.paused === 'boolean' ? { type: 'SET_REFINERIES_PAUSED', empireId, paused: value.paused } : null;
     case 'SET_NOTES':
       return isString(value.text) ? { type: 'SET_NOTES', empireId, text: value.text } : null;
+    case 'SET_OVERVIEW_LAYOUT':
+      // Aufbau prüft validateAction streng (checkOverviewLayout)
+      return value.layout === null || Array.isArray(value.layout) ? { type: 'SET_OVERVIEW_LAYOUT', empireId, layout: value.layout as never } : null;
     case 'QUEUE_ADD': {
       const order = parseQueuedOrder(value.order);
       return order ? { type: 'QUEUE_ADD', empireId, order } : null;

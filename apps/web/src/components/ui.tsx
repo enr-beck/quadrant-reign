@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
+import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
 import { createPortal } from 'react-dom';
 import { getMaxCount, type CountedAction, type PlayerAction, type Resources } from '@quadrant-reign/game-core';
 import type { GameApi } from '../game/useGame';
@@ -11,6 +11,20 @@ import { routeHash } from '../route';
 
 /** Thema der Hilfe (`#help/<thema>`). */
 export type HelpTopicId = keyof Messages['help']['topics'];
+
+/**
+ * Kopf eines Panels von außen steuern (Kommandozentrale, Phase 122): eingeklappt gespeichert in der Anordnung,
+ * `tools` (z. B. das Zahnrad) im Kopf und `extra` (die Einstellungen) direkt darunter. Gilt nur für das Panel
+ * direkt darunter, nicht für verschachtelte.
+ */
+export interface PanelChromeValue {
+  collapsed: boolean;
+  onToggle: () => void;
+  toggleLabel: string;
+  tools?: ReactNode;
+  extra?: ReactNode;
+}
+export const PanelChrome = createContext<PanelChromeValue | null>(null);
 
 /**
  * Mit `collapseId` lässt sich das Panel über die Überschrift einklappen (Zustand je ID gespeichert); `aside` bleibt sichtbar.
@@ -38,15 +52,18 @@ export function Panel({
   className?: string;
 }) {
   const { m } = useI18n();
-  const [storedCollapsed, toggle] = useCollapsed(collapseId);
-  const collapsed = storedCollapsed && !forceOpen;
+  const chrome = useContext(PanelChrome);
+  const [storedCollapsed, storedToggle] = useCollapsed(collapseId);
+  const controlled = !collapseId && chrome !== null;
+  const collapsed = (controlled ? chrome.collapsed : storedCollapsed) && !forceOpen;
+  const toggle = controlled ? chrome.onToggle : storedToggle;
   const classes = ['panel', wide && 'wide', collapsed && 'collapsed', className].filter(Boolean).join(' ');
   return (
     <section className={classes}>
       <header className="panel-head">
         <h2>
-          {collapseId ? (
-            <button type="button" className="panel-toggle" aria-expanded={!collapsed} title={collapsed ? m.common.expand : m.common.collapse} onClick={toggle}>
+          {collapseId || controlled ? (
+            <button type="button" className="panel-toggle" aria-expanded={!collapsed} title={controlled ? chrome.toggleLabel : collapsed ? m.common.expand : m.common.collapse} onClick={toggle}>
               <span className="panel-toggle-mark" aria-hidden="true">
                 {collapsed ? '▸' : '▾'}
               </span>
@@ -62,8 +79,10 @@ export function Panel({
           </a>
         )}
         {aside}
+        {chrome?.tools}
       </header>
-      {!collapsed && children}
+      {chrome?.extra}
+      <PanelChrome.Provider value={null}>{!collapsed && children}</PanelChrome.Provider>
     </section>
   );
 }

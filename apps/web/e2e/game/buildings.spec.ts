@@ -516,6 +516,100 @@ test('Kommandozentrale: Schutz, Prognose, Rangliste, Markt und Notizen einblende
   await expect(page).toHaveURL(/#ranking$/);
 });
 
+test('Kommandozentrale: Einstellungen je Panel, Einklappen und Zurücksetzen, am Imperium gemerkt (Phase 122)', async ({ page }) => {
+  await startGame(page);
+  const slot = (id: string) => page.locator(`.overview-slot[data-panel="${id}"]`);
+  // Anordnung aus dem Browser (bis Phase 121) wird einmalig ins Imperium übernommen und der alte Eintrag entfernt
+  await page.evaluate(() => localStorage.setItem('quadrant-reign.overview-layout', JSON.stringify({ version: 2, panels: [{ id: 'recent', span: 1 }] })));
+  await page.reload();
+  await expect(page.locator('.overview-slot').first()).toHaveAttribute('data-panel', 'recent');
+  expect(await page.evaluate(() => localStorage.getItem('quadrant-reign.overview-layout'))).toBeNull();
+  await page.reload();
+  await expect(page.locator('.overview-slot').first()).toHaveAttribute('data-panel', 'recent');
+
+  // Zahnrad nur bei einstellbaren Panels
+  await expect(slot('empire').locator('.panel-settings-button')).toHaveCount(0);
+  const recent = slot('recent');
+  const gear = recent.getByRole('button', { name: 'Einstellungen: Letzte Ereignisse' });
+  await gear.click();
+  await expect(gear).toHaveAttribute('aria-expanded', 'true');
+  const settings = recent.locator('.panel-settings');
+  // Einzelspiel: keine Uhrzeit
+  await expect(settings.getByRole('button', { name: 'Uhrzeit', exact: true })).toHaveCount(0);
+  await expect(settings).toContainText('Uhrzeit nur online');
+  await expect(settings.getByRole('button', { name: 'Auf Standard zurücksetzen' })).toBeDisabled();
+  await settings.getByRole('button', { name: 'Neue seit dem letzten Besuch hervorheben' }).click();
+  await settings.getByRole('button', { name: 'vor X Ticks' }).click();
+  await expect(settings.getByRole('button', { name: 'vor X Ticks' })).toHaveAttribute('aria-pressed', 'true');
+  await page.screenshot({ path: 'e2e-screenshots/96f-kommandozentrale-einstellungen.png', fullPage: true });
+  await settings.getByRole('button', { name: 'Schließen' }).click();
+  await expect(settings).toHaveCount(0);
+
+  // Neues Ereignis nach dem Besuch: markiert, Zeit als „vor X T.“
+  await openTab(page, 'Quadranten');
+  const row = page.getByRole('row', { name: /Weltraumhafen/ });
+  await row.getByLabel('Anzahl Weltraumhafen', { exact: true }).fill('2');
+  await row.getByRole('button', { name: 'Bauen' }).click();
+  await openTab(page, 'Kommandozentrale');
+  // In Arbeit: Fortschrittsbalken und Filter nach Gruppe
+  const queue = slot('queue');
+  await queue.getByRole('button', { name: 'Einstellungen: In Arbeit' }).click();
+  await queue.getByRole('button', { name: 'Fortschrittsbalken' }).click();
+  await expect(queue.getByRole('meter', { name: /Fortschritt: 2× Weltraumhafen/ })).toBeVisible();
+  await queue.locator('.panel-settings').getByRole('button', { name: 'Einrichtungen' }).click();
+  await expect(queue).toContainText('Nichts in Arbeit');
+  await queue.locator('.panel-settings').getByRole('button', { name: 'Einrichtungen' }).click();
+  await queue.getByRole('button', { name: 'Schließen' }).click();
+  await openTab(page, 'Quadranten');
+  await ticks(page, 20);
+  await openTab(page, 'Kommandozentrale');
+  const done = recent.locator('li', { hasText: '2× Weltraumhafen fertiggestellt' });
+  await expect(done).toHaveClass(/event-new/);
+  await expect(done.locator('.new-mark')).toHaveText('neu');
+  await expect(done.locator('.tick')).toHaveText(/^vor \d+ T\.$/);
+  // Filter nach Art: ohne „Bau“ verschwindet die Meldung
+  await gear.click();
+  await settings.getByRole('button', { name: 'Bau', exact: true }).click();
+  await expect(done).toHaveCount(0);
+  await settings.getByRole('button', { name: 'Auf Standard zurücksetzen' }).click();
+  await expect(done).toBeVisible();
+  await expect(done.locator('.tick')).toHaveText(/^T\d+$/);
+  await settings.getByRole('button', { name: 'Schließen' }).click();
+
+  // Leerlauf: kompakt, einzelne Warnung aus, ohne Warnung ausgeblendet
+  const idle = slot('idle');
+  await idle.getByRole('button', { name: 'Einstellungen: Leerlauf' }).click();
+  const idleSettings = idle.locator('.panel-settings');
+  await idleSettings.getByRole('button', { name: 'Kompakte Darstellung' }).click();
+  await expect(idle.locator('.idle-chips li[data-warning="shipyardIdle"]')).toBeVisible();
+  await idleSettings.getByRole('button', { name: 'Werft ruht' }).click();
+  await expect(idle.locator('[data-warning="shipyardIdle"]')).toHaveCount(0);
+  await page.screenshot({ path: 'e2e-screenshots/96g-kommandozentrale-leerlauf-kompakt.png', fullPage: true });
+  for (const name of ['Überkapazität', 'Bau ruht', 'Keine freien Plätze', 'Forschung ruht']) await idleSettings.getByRole('button', { name, exact: true }).click();
+  await idleSettings.getByRole('button', { name: 'Ohne Warnung ausblenden' }).click();
+  await expect(idle).toHaveCount(0);
+
+  // Einklappen über den Kopf: nur der Kopf bleibt
+  const toggle = recent.getByRole('button', { name: 'Letzte Ereignisse', exact: true });
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(recent.locator('ul.events')).toHaveCount(0);
+
+  // Alles am Imperium gespeichert: nach dem Neuladen gleich
+  await page.reload();
+  await expect(recent.getByRole('button', { name: 'Letzte Ereignisse', exact: true })).toHaveAttribute('aria-expanded', 'false');
+  await expect(slot('idle')).toHaveCount(0);
+  const saved = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.includes('overview-layout')));
+  expect(saved).toEqual([]);
+
+  // „Standard“ setzt das ganze Layout samt Einstellungen zurück
+  await page.getByRole('button', { name: 'Anordnen' }).click();
+  await page.getByRole('button', { name: 'Standard' }).click();
+  await page.getByRole('button', { name: 'Fertig' }).click();
+  await expect(slot('idle').locator('li[data-warning]')).toHaveCount(3);
+  await expect(recent.locator('ul.events')).toBeVisible();
+});
+
 test('Gebäude-Icons in Kommandozentrale und Quadranten (0.63.4)', async ({ page }) => {
   await startGame(page);
   const empire = page.locator('table.empire-kv');

@@ -5,8 +5,14 @@
  */
 import {
   EMPIRE_NOTES_MAX_LENGTH,
-  getIdleWarnings,
+  getAnnexTicks,
+  getBuildingTicks,
   getMarketTicker,
+  getRecentEvents,
+  getResearchDuration,
+  getShipBuildTicks,
+  getVisibleIdleWarnings,
+  type OverviewPanelOptions,
   getQueueForecast,
   getRankingExcerpt,
   getThreatOverview,
@@ -18,13 +24,14 @@ import {
   type Resources,
 } from '@quadrant-reign/game-core';
 import { useEffect, useRef, useState } from 'react';
-import { Num, Panel } from '../components/ui';
+import { Meter, Num, Panel } from '../components/ui';
 import { Emblem } from '../components/Emblem';
 import { EventIcon } from '../components/EventIcon';
 import { Amount, IconText } from '../components/Icon';
 import { SiegeBadge, siegeNameClass } from '../components/SiegeBadge';
 import { describeEvent, eventTone, hasReportDetails, reasonText } from '../game/text';
 import { clearLegacyNotes, loadLegacyNotes, NOTES_SAVE_DELAY_MS } from '../game/overviewNotes';
+import { finishEstimate, tickTimeEstimate } from '../game/progress';
 import { browserStorage, type GameApi } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
 import type { I18n } from '../i18n/i18n';
@@ -40,10 +47,14 @@ const IDLE_TAB: Record<IdleWarning['kind'], TabId> = {
   shipyardIdle: 'shipyard',
 };
 
-/** Leerlauf-Warnungen: was gerade brachliegt, je Zeile mit Sprung in die passende Ansicht. */
-export function IdlePanel({ empire, navigate }: { empire: Empire; navigate: Navigate }) {
+/**
+ * Leerlauf-Warnungen: was gerade brachliegt, je Zeile mit Sprung in die passende Ansicht.
+ * Einstellungen (Phase 122): Warnungen einzeln abschaltbar, Werft erst ab freier Kapazität, kompakt als Zeile von Knöpfen.
+ */
+export function IdlePanel({ empire, options, navigate }: { empire: Empire; options: OverviewPanelOptions['idle']; navigate: Navigate }) {
   const { m, fmt } = useI18n();
   const t = m.overview.idle;
+  const short = m.overview.settings.values.warnings;
   const text = (w: IdleWarning): string => {
     switch (w.kind) {
       case 'overCapacity':
@@ -58,20 +69,129 @@ export function IdlePanel({ empire, navigate }: { empire: Empire; navigate: Navi
         return t.shipyardIdle(fmt(w.freeCapacity));
     }
   };
-  const warnings = getIdleWarnings(empire);
+  const count = (w: IdleWarning): number | null => (w.kind === 'overCapacity' ? w.excess : w.kind === 'buildIdle' ? w.freeSlots : w.kind === 'shipyardIdle' ? w.freeCapacity : null);
+  const warnings = getVisibleIdleWarnings(empire, options);
   return (
     <Panel title={t.title} className="idle-panel">
-      <ul className="list idle-list">
-        {warnings.map((w) => (
-          <li key={w.kind} className={w.kind === 'overCapacity' ? 'bad' : undefined} data-warning={w.kind}>
-            <span>{text(w)}</span>
-            <button type="button" aria-label={t.goLabel(text(w))} onClick={() => navigate(IDLE_TAB[w.kind])}>
-              {t.go}
-            </button>
-          </li>
-        ))}
-        {warnings.length === 0 && <li className="dim">{t.empty}</li>}
+      {options.compact && warnings.length > 0 ? (
+        <ul className="idle-chips" aria-label={t.title}>
+          {warnings.map((w) => {
+            const n = count(w);
+            return (
+              <li key={w.kind} data-warning={w.kind}>
+                <button type="button" className={w.kind === 'overCapacity' ? 'bad' : undefined} title={text(w)} aria-label={t.goLabel(text(w))} onClick={() => navigate(IDLE_TAB[w.kind])}>
+                  {short[w.kind]}
+                  {n !== null && <span className="dim"> {fmt(n)}</span>}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <ul className="list idle-list">
+          {warnings.map((w) => (
+            <li key={w.kind} className={w.kind === 'overCapacity' ? 'bad' : undefined} data-warning={w.kind}>
+              <span>{text(w)}</span>
+              <button type="button" aria-label={t.goLabel(text(w))} onClick={() => navigate(IDLE_TAB[w.kind])}>
+                {t.go}
+              </button>
+            </li>
+          ))}
+          {warnings.length === 0 && <li className="dim">{t.empty}</li>}
+        </ul>
+      )}
+    </Panel>
+  );
+}
+
+/**
+ * Letzte Ereignisse (Einstellungen seit Phase 122): Anzahl, Arten, Zeitangabe (Tick, „vor X Ticks“, online Uhrzeit)
+ * und die Markierung der Ereignisse seit dem letzten Besuch (`seenTick`).
+ */
+export function RecentPanel({ game, options, seenTick }: { game: GameApi; options: OverviewPanelOptions['recent']; seenTick: number | null }) {
+  const i18n = useI18n();
+  const { m, fmt, fmtTime } = i18n;
+  const t = m.overview;
+  const { view, online } = game;
+  const events = getRecentEvents(view.events, options);
+  const time = (tick: number) => {
+    const ago = Math.max(0, view.tick - tick);
+    const at = options.time === 'clock' && online ? tickTimeEstimate(tick, view.tick, online.nextTickAt, online.tickIntervalMs) : null;
+    if (at !== null) return <span className="tick" title={t.settings.agoTitle(fmt(ago), fmt(tick))}>{fmtTime(at)}</span>;
+    if (options.time === 'tick') return <span className="tick">T{tick}</span>;
+    return <span className="tick" title={t.settings.agoTitle(fmt(ago), fmt(tick))}>{t.settings.ago(fmt(ago))}</span>;
+  };
+  return (
+    <Panel title={t.recent}>
+      <ul className="list events">
+        {events.map((ev) => {
+          const fresh = options.highlightNew && seenTick !== null && ev.tick > seenTick;
+          return (
+            <li key={ev.id} className={[eventTone(ev), fresh ? 'event-new' : undefined].filter(Boolean).join(' ') || undefined}>
+              {time(ev.tick)} <EventIcon event={ev} />{' '}
+              {hasReportDetails(ev) ? <a href={routeHash('reports', String(ev.id))}>{describeEvent(i18n, view, ev)}</a> : describeEvent(i18n, view, ev)}
+              {fresh && <span className="new-mark">{t.settings.newMark}</span>}
+            </li>
+          );
+        })}
+        {events.length === 0 && <li className="dim">{options.kinds.length === 0 ? t.settings.noneSelected : t.noEvents}</li>}
       </ul>
+    </Panel>
+  );
+}
+
+interface QueueItem {
+  label: string;
+  ticksLeft: number;
+  totalTicks: number;
+}
+
+/**
+ * Laufende Aufträge nach Art gruppiert (Feedback #25); leere Gruppen entfallen; in breiten Plätzen nebeneinander.
+ * Einstellungen (Phase 122): Gruppen, kompakt (nur der erste Auftrag je Gruppe), Ende als Uhrzeit (online), Fortschrittsbalken.
+ */
+export function QueueOverviewPanel({ game, options }: { game: GameApi; options: OverviewPanelOptions['queue'] }) {
+  const { m, fmt, fmtTime } = useI18n();
+  const t = m.overview;
+  const e = game.view.self;
+  const online = game.online;
+  const all: readonly (readonly [OverviewPanelOptions['queue']['groups'][number], QueueItem[]])[] = [
+    ['quadrants', e.annexQueue.map((o) => ({ label: m.queue.annexEntry(fmt(o.count)), ticksLeft: o.ticksLeft, totalTicks: Math.max(getAnnexTicks(e), o.ticksLeft) }))],
+    ['buildings', e.buildQueue.map((o) => ({ label: m.common.countOf(fmt(o.count), m.buildings[o.building]), ticksLeft: o.ticksLeft, totalTicks: Math.max(getBuildingTicks(e, o.building), o.ticksLeft) }))],
+    ['ships', e.shipQueue.map((o) => ({ label: m.common.countOf(fmt(o.count), m.ships[o.shipType]), ticksLeft: o.ticksLeft, totalTicks: Math.max(getShipBuildTicks(e, o.shipType), o.ticksLeft) }))],
+    ['research', e.activeResearch ? [{ label: m.research[e.activeResearch.research].name, ticksLeft: e.activeResearch.ticksLeft, totalTicks: Math.max(getResearchDuration(e, e.activeResearch.research), e.activeResearch.ticksLeft) }] : []],
+  ];
+  const groups = all.filter(([group, items]) => options.groups.includes(group) && items.length > 0);
+  const time = (item: QueueItem) => {
+    const eta = options.endTime === 'clock' && online ? finishEstimate(item.ticksLeft, online.nextTickAt, online.tickIntervalMs) : null;
+    return eta !== null ? m.inProgress.finishAt(fmtTime(eta)) : m.common.ticksLeft(fmt(item.ticksLeft));
+  };
+  return (
+    <Panel title={t.queue}>
+      <div className="queue-groups">
+        {groups.map(([group, items]) => {
+          const shown = options.compact ? items.slice(0, 1) : items;
+          return (
+            <div className="queue-group" key={group}>
+              <h3 className="kv-group">{t.queueGroups[group]}</h3>
+              <ul className="list" aria-label={t.queueGroups[group]}>
+                {shown.map((item, i) => (
+                  <li key={i}>
+                    {item.label} <span className="dim">– {time(item)}</span>
+                    {options.progress && <Meter value={Math.max(0, item.totalTicks - item.ticksLeft)} max={item.totalTicks} label={m.inProgress.progress(item.label)} />}
+                  </li>
+                ))}
+                {shown.length < items.length && <li className="dim">{t.settings.more(fmt(items.length - shown.length))}</li>}
+              </ul>
+            </div>
+          );
+        })}
+      </div>
+      {groups.length === 0 && (
+        <ul className="list">
+          <li className="dim">{t.noQueue}</li>
+        </ul>
+      )}
     </Panel>
   );
 }

@@ -10,33 +10,37 @@ import {
   type Empire,
   type EmpireSample,
   type GameEvent,
+  defaultOverviewLayout,
+  getOverviewPanelOptions,
+  getRecentEvents,
+  getVisibleIdleWarnings,
+  isConfigurablePanel,
+  moveOverviewPanel,
+  OVERVIEW_SPANS,
+  setOverviewCollapsed,
+  setOverviewHidden,
+  setOverviewSpan,
+  type OverviewLayout,
+  type OverviewPanelId,
 } from '@quadrant-reign/game-core';
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { LineChart } from '../components/LineChart';
 import type { ScaleOptions } from '../components/chartScale';
-import { Meter, Num, Panel } from '../components/ui';
+import { Meter, Num, Panel, PanelChrome } from '../components/ui';
 import { BuildingShare } from '../components/BuildingShare';
 import { EventIcon } from '../components/EventIcon';
 import { Amount, IconText } from '../components/Icon';
 import { questTab } from '../game/quests';
-import type { GameApi } from '../game/useGame';
+import { browserStorage, type GameApi } from '../game/useGame';
 import { Emblem } from '../components/Emblem';
 import { FleetMovements } from '../components/FleetMovements';
-import { describeEvent, eventTone, hasReportDetails, missionTarget, shipList, SHIP_KINDS } from '../game/text';
+import { missionTarget, shipList, SHIP_KINDS } from '../game/text';
 import { useI18n } from '../i18n/I18nContext';
 import { routeHash } from '../route';
 import type { Navigate } from '../tabs';
-import { ForecastPanel, IdlePanel, MarketPanel, NotesPanel, RankingPanel, ThreatsPanel } from './OverviewPanels';
-import {
-  defaultOverviewLayout,
-  moveOverviewPanel,
-  OVERVIEW_SPANS,
-  setOverviewHidden,
-  setOverviewSpan,
-  useOverviewLayout,
-  type OverviewLayout,
-  type OverviewPanelId,
-} from '../game/overviewLayout';
+import { ForecastPanel, IdlePanel, MarketPanel, NotesPanel, QueueOverviewPanel, RankingPanel, RecentPanel, ThreatsPanel } from './OverviewPanels';
+import { PanelSettings, SettingsButton } from './OverviewSettings';
+import { loadSeenTick, saveSeenTick, useOverviewLayout } from '../game/overviewLayout';
 
 /**
  * Aktive Aufträge mit Fortschritt, Belohnung und Sprung in die passende Ansicht (Phase 56: mehrere gleichzeitig).
@@ -185,7 +189,6 @@ function HistoryPanel({ empire, tick }: { empire: Empire; tick: number }) {
   );
 }
 
-const RECENT_EVENTS = 10;
 /** Zeilen je Spalte, wenn die Einrichtungen auf breiten Bildschirmen zweispaltig stehen */
 const buildingRows = Math.ceil(BUILDING_IDS.length / 2);
 
@@ -195,17 +198,28 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
   const t = m.overview;
   const { view } = game;
   const e = view.self;
-  const recent = view.events.slice(-RECENT_EVENTS).reverse();
+  // Für den Auftrag zählen die letzten Ereignisse in der Standardeinstellung, unabhängig vom Filter des Panels
+  const recent = getRecentEvents(view.events, getOverviewPanelOptions(null, 'recent'));
   const delta = getResourceDeltaPerTick(e);
   const shipProduction = getShipProduction(e);
   const perTick = (v: number) => (v < 0 ? m.common.perTickLoss : m.common.perTick)(fmtShort(Math.abs(v)));
-  const [savedLayout, saveLayout] = useOverviewLayout();
+  const [savedLayout, saveLayout, flushLayout] = useOverviewLayout(game);
   const [editing, setEditing] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState<OverviewPanelId | null>(null);
+  /** Ohne eigene Anordnung gilt die Standardanordnung, die gerade zu sehen ist */
+  const currentLayout = () => savedLayout ?? defaultOverviewLayout(window.matchMedia(WIDE_QUERY).matches);
   const startEditing = () => {
-    // Ohne eigene Anordnung beginnt die Bearbeitung mit der Standardanordnung, die gerade zu sehen ist
-    if (!savedLayout) saveLayout(defaultOverviewLayout(window.matchMedia(WIDE_QUERY).matches));
+    if (!savedLayout) saveLayout(currentLayout());
     setEditing(true);
   };
+  const options = {
+    recent: getOverviewPanelOptions(savedLayout, 'recent'),
+    queue: getOverviewPanelOptions(savedLayout, 'queue'),
+    idle: getOverviewPanelOptions(savedLayout, 'idle'),
+  };
+  // „Neu“ unter „Letzte Ereignisse“: seit dem letzten Besuch der Kommandozentrale (UI-Zustand im Browser)
+  const [seenTick] = useState(() => loadSeenTick(browserStorage(), view.playerId, view.tick));
+  useEffect(() => saveSeenTick(browserStorage(), view.playerId, view.tick), [view.playerId, view.tick]);
 
   const panels: Record<OverviewPanelId, ReactNode> = {
     empire: (
@@ -248,40 +262,8 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
       </Panel>
     ),
     quest: <QuestPanel empire={e} recent={recent} navigate={navigate} />,
-    idle: <IdlePanel empire={e} navigate={navigate} />,
-    queue: (
-      <Panel title={t.queue}>
-        {/* Nach Art gruppiert (Feedback #25); leere Gruppen entfallen; in breiten Plätzen nebeneinander */}
-        <div className="queue-groups">
-        {(
-          [
-            ['quadrants', e.annexQueue.map((o) => ({ label: m.queue.annexEntry(fmt(o.count)), ticksLeft: o.ticksLeft }))],
-            ['buildings', e.buildQueue.map((o) => ({ label: m.common.countOf(fmt(o.count), m.buildings[o.building]), ticksLeft: o.ticksLeft }))],
-            ['ships', e.shipQueue.map((o) => ({ label: m.common.countOf(fmt(o.count), m.ships[o.shipType]), ticksLeft: o.ticksLeft }))],
-            ['research', e.activeResearch ? [{ label: m.research[e.activeResearch.research].name, ticksLeft: e.activeResearch.ticksLeft }] : []],
-          ] as const
-        )
-          .filter(([, items]) => items.length > 0)
-          .map(([group, items]) => (
-            <div className="queue-group" key={group}>
-              <h3 className="kv-group">{t.queueGroups[group]}</h3>
-              <ul className="list" aria-label={t.queueGroups[group]}>
-                {items.map((item, i) => (
-                  <li key={i}>
-                    {item.label} <span className="dim">– {m.common.ticksLeft(fmt(item.ticksLeft))}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-        {e.annexQueue.length === 0 && e.buildQueue.length === 0 && e.shipQueue.length === 0 && !e.activeResearch && (
-          <ul className="list">
-            <li className="dim">{t.noQueue}</li>
-          </ul>
-        )}
-      </Panel>
-    ),
+    idle: <IdlePanel empire={e} options={options.idle} navigate={navigate} />,
+    queue: <QueueOverviewPanel game={game} options={options.queue} />,
     fleets: (
       <Panel title={t.fleets}>
         <div className="fleets-cols">
@@ -301,23 +283,7 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
         </div>
       </Panel>
     ),
-    recent: (
-      <Panel title={t.recent}>
-        <ul className="list events">
-          {recent.map((ev) => (
-            <li key={ev.id} className={eventTone(ev)}>
-              <span className="tick">T{ev.tick}</span> <EventIcon event={ev} />{' '}
-              {hasReportDetails(ev) ? (
-                <a href={routeHash('reports', String(ev.id))}>{describeEvent(i18n, view, ev)}</a>
-              ) : (
-                describeEvent(i18n, view, ev)
-              )}
-            </li>
-          ))}
-          {recent.length === 0 && <li className="dim">{t.noEvents}</li>}
-        </ul>
-      </Panel>
-    ),
+    recent: <RecentPanel game={game} options={options.recent} seenTick={seenTick} />,
     history: <HistoryPanel empire={e} tick={view.tick} />,
     threats: <ThreatsPanel view={view} navigate={navigate} />,
     forecast: <ForecastPanel empire={e} />,
@@ -328,7 +294,7 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
   const visible: Record<OverviewPanelId, boolean> = {
     empire: true,
     quest: questPanelVisible(e, recent),
-    idle: true,
+    idle: !options.idle.hideWhenEmpty || getVisibleIdleWarnings(e, options.idle).length > 0,
     queue: true,
     fleets: true,
     recent: true,
@@ -344,18 +310,36 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
 
   return (
     <>
-      <OverviewToolbar editing={editing} onEdit={startEditing} onDone={() => setEditing(false)} onReset={() => saveLayout(defaultOverviewLayout(window.matchMedia(WIDE_QUERY).matches))} />
+      <OverviewToolbar editing={editing} onEdit={startEditing} onDone={() => {
+          flushLayout();
+          setEditing(false);
+        }} onReset={() => saveLayout(defaultOverviewLayout(window.matchMedia(WIDE_QUERY).matches))} />
       {/* Ohne eigene Anordnung: Imperium zuerst (User, 0.74.3), auf breiten Bildschirmen der Auftrag ganz oben (User, 0.90.4, per CSS-order) */}
       <div className={['grid two overview', savedLayout ? 'custom-layout' : undefined, editing ? 'editing' : undefined].filter(Boolean).join(' ')}>
-        {layout.map(({ id, span, hidden }, index) => {
+        {layout.map(({ id, span, hidden, collapsed }, index) => {
           if ((hidden || !visible[id]) && !editing) return null;
+          const name = t.layout.panels[id];
+          const open = settingsOpen === id;
+          const chrome = {
+            collapsed: collapsed === true,
+            onToggle: () => saveLayout(setOverviewCollapsed(currentLayout(), id, !collapsed)),
+            toggleLabel: collapsed ? t.settings.expand(name) : t.settings.collapse(name),
+            tools: isConfigurablePanel(id) ? <SettingsButton panel={name} open={open} onClick={() => setSettingsOpen(open ? null : id)} /> : undefined,
+            extra:
+              open && isConfigurablePanel(id) ? (
+                <PanelSettings id={id} layout={currentLayout()} online={game.online !== undefined && game.online !== null} onChange={saveLayout} onClose={() => {
+                    flushLayout();
+                    setSettingsOpen(null);
+                  }} />
+              ) : undefined,
+          };
           return (
             <div key={id} className={['overview-slot', `span-${span}`, hidden ? 'user-hidden' : undefined].filter(Boolean).join(' ')} data-panel={id}>
               {editing && <SlotControls layout={layout} id={id} span={span} hidden={hidden === true} index={index} onChange={saveLayout} />}
               {hidden ? (
                 <p className="dim overview-hidden">{t.layout.userHidden}</p>
               ) : visible[id] ? (
-                panels[id]
+                <PanelChrome.Provider value={chrome}>{panels[id]}</PanelChrome.Provider>
               ) : (
                 <p className="dim overview-hidden">{t.layout.hidden}</p>
               )}

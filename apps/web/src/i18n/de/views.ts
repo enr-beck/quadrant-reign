@@ -136,6 +136,35 @@ export const overview = {
     showShort: 'Anzeigen',
     panels: { empire: 'Imperium', quest: 'Aufträge', idle: 'Leerlauf', queue: 'In Arbeit', fleets: 'Flottenbewegungen', recent: 'Letzte Ereignisse', history: 'Verlauf', threats: 'Schutz & Bedrohung', forecast: 'Ressourcen-Prognose', ranking: 'Rangliste', market: 'Markt', notes: 'Notizen' },
   },
+  /** Einstellungen je Panel (Phase 122) */
+  settings: {
+    open: (panel: N) => `Einstellungen: ${panel}`,
+    title: 'Einstellungen',
+    collapse: (panel: N) => `${panel} einklappen`,
+    expand: (panel: N) => `${panel} aufklappen`,
+    resetPanel: 'Auf Standard zurücksetzen',
+    close: 'Schließen',
+    onlineOnly: 'Uhrzeit nur online',
+    options: {
+      recent: { count: 'Anzahl', kinds: 'Arten', highlightNew: 'Neue seit dem letzten Besuch hervorheben', time: 'Zeitangabe' },
+      queue: { groups: 'Gruppen', compact: 'Kompakt: nur den laufenden Auftrag je Gruppe', endTime: 'Ende', progress: 'Fortschrittsbalken' },
+      idle: { warnings: 'Warnungen', hideWhenEmpty: 'Ohne Warnung ausblenden', shipyardMin: 'Werft-Warnung ab freier Kapazität', compact: 'Kompakte Darstellung' },
+    },
+    values: {
+      kinds: { combat: 'Kampf', espionage: 'Spionage', construction: 'Bau', research: 'Forschung', market: 'Markt', missions: 'Aufträge', other: 'Sonstiges' },
+      time: { tick: 'Tick', ago: 'vor X Ticks', clock: 'Uhrzeit' },
+      endTime: { ticks: 'Restticks', clock: 'Uhrzeit' },
+      groups: { quadrants: 'Quadranten', buildings: 'Einrichtungen', ships: 'Schiffe', research: 'Forschung' },
+      warnings: { overCapacity: 'Überkapazität', buildIdle: 'Bau ruht', noFreeSlots: 'Keine freien Plätze', researchIdle: 'Forschung ruht', shipyardIdle: 'Werft ruht' },
+    },
+    /** Anzeige der Einstellungen in den Panels */
+    ago: (n: N) => `vor ${n} T.`,
+    agoTitle: (n: N, tick: N) => `vor ${n} Tick(s), Tick ${tick}`,
+    newMark: 'neu',
+    more: (n: N) => `+${n} weitere`,
+    noneSelected: 'Keine Art gewählt. Über das Zahnrad einstellen.',
+    idleHidden: 'Nichts liegt brach.',
+  },
 };
 
 export const queue = {

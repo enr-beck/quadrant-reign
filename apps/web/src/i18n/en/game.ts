@@ -244,6 +244,8 @@ export const reasons: Messages['reasons'] = {
   UNKNOWN_TRADE_GOOD: 'Unknown good',
   INVALID_FLAG: 'Invalid switch',
   NOTES_TOO_LONG: 'The notes are too long',
+  OVERVIEW_LAYOUT_INVALID: 'The Command Center layout is invalid',
+  OVERVIEW_LAYOUT_TOO_LONG: 'The Command Center layout is too large',
   NO_FREE_QUADRANTS: 'Not enough free quadrants',
   NOT_ENOUGH_BUILDINGS: 'Not enough facilities',
   INSUFFICIENT_CAPACITY: 'Not enough ship capacity',

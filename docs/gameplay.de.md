@@ -43,6 +43,8 @@ Die Kommandozentrale ist deine Startansicht:
 - **Letzte Ereignisse:** fertige Gebäude und Schiffe, Handel, Kämpfe, Spionage
 - **Verlauf:** ein Liniendiagramm deines Imperiums über bis zu 1.000 Ticks
 
+Mit *Anordnen* änderst du Reihenfolge und Breite der Panels und blendest weitere ein (Leerlauf, Schutz & Bedrohung, Prognose, Rangliste, Markt, Notizen). Über die Überschrift klappst du ein Panel ein. Beim Zahnrad stellst du einzelne Panels ein, zum Beispiel welche Ereignisse erscheinen. Anordnung und Einstellungen gehören zu deinem Imperium und sind auf jedem Gerät gleich.
+
 Der Verlauf wechselt zwischen Punkten, Platz, Quadranten, Credits und Titanium. Beim Platz steht Platz 1 oben:
 
 ![Verlauf des Platzes über 100 Ticks](screenshots/de/03-history-rank.webp)

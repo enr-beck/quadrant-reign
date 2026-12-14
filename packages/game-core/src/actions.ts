@@ -29,6 +29,7 @@ import { fail, hasOwn, isPositiveInteger, OK, REASONS } from './reasons';
 import { applyCancelOrder, applyPlaceOrder, applySystemTrade, checkCancelOrder, checkPlaceOrder, checkSystemTrade, isTradeGood } from './market';
 import { addToQueue, checkQueueAdd, checkQueueMove, checkQueueRemove, moveInQueue, removeFromQueue } from './queues';
 import { applyCancelRunning, checkCancelRunning } from './running';
+import { checkOverviewLayout, storeOverviewLayout } from './overviewLayout';
 import { checkCanAbandonResearch, checkCanResearch, getResearchCost, getResearchDuration, getResearchNexiumCost } from './research';
 import { normalizeShips, subtractShips } from './ships';
 import { countSpecialShips, getSpecialShipLimit, isSpecialShip } from './specialShips';
@@ -192,6 +193,10 @@ function validateInContext(ctx: RuleContext, action: PlayerAction): ValidationRe
     case 'SET_NOTES':
       if (typeof action.text !== 'string') return fail(REASONS.INVALID_VALUE);
       return action.text.length <= EMPIRE_NOTES_MAX_LENGTH ? OK : fail(REASONS.NOTES_TOO_LONG);
+    case 'SET_OVERVIEW_LAYOUT': {
+      const check = checkOverviewLayout(action.layout);
+      return check === 'ok' ? OK : fail(check === 'tooLong' ? REASONS.OVERVIEW_LAYOUT_TOO_LONG : REASONS.OVERVIEW_LAYOUT_INVALID);
+    }
     case 'QUEUE_ADD':
       return checkQueueAdd(empire, action.order);
     case 'QUEUE_REMOVE':
@@ -402,6 +407,11 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
       return updateEmpire(state, action.empireId, (e) => {
         const { notes: _old, ...rest } = e;
         return action.text === '' ? rest : { ...rest, notes: action.text };
+      });
+    case 'SET_OVERVIEW_LAYOUT':
+      return updateEmpire(state, action.empireId, (e) => {
+        const { overviewLayout: _old, ...rest } = e;
+        return action.layout === null ? rest : { ...rest, overviewLayout: storeOverviewLayout(action.layout) };
       });
     case 'QUEUE_ADD':
       return updateEmpire(state, action.empireId, (e) => ({ ...addToQueue(e, action.order), stats: { ...e.stats, queued: e.stats.queued + 1 } }));

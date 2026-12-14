@@ -251,6 +251,8 @@ export const reasons = {
   UNKNOWN_TRADE_GOOD: 'Unbekannte Ware',
   INVALID_FLAG: 'Ungültiger Schalter',
   NOTES_TOO_LONG: 'Die Notizen sind zu lang',
+  OVERVIEW_LAYOUT_INVALID: 'Die Anordnung der Kommandozentrale ist ungültig',
+  OVERVIEW_LAYOUT_TOO_LONG: 'Die Anordnung der Kommandozentrale ist zu groß',
   NO_FREE_QUADRANTS: 'Nicht genug freie Quadranten',
   NOT_ENOUGH_BUILDINGS: 'Nicht genug Einrichtungen vorhanden',
   INSUFFICIENT_CAPACITY: 'Schiffskapazität reicht nicht',

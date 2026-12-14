@@ -73,6 +73,27 @@ describe('Spielserver über WebSocket', () => {
     expect((await rejected).result).toEqual({ ok: false, reason: 'NOTES_TOO_LONG' });
   });
 
+  it('Anordnung der Kommandozentrale (Phase 122): am Imperium gespeichert, nur in der eigenen Sicht, ungültige abgelehnt', async () => {
+    await start();
+    const a = await connect();
+    const b = await connect();
+    const wa = await a.join('Alpha');
+    const joined = a.next('STATE_UPDATE');
+    await b.join('Beta');
+    await joined;
+    const result = a.next('ACTION_RESULT');
+    const updA = a.next('STATE_UPDATE');
+    const updB = b.next('STATE_UPDATE');
+    const layout = [{ id: 'recent', span: 2, collapsed: true, options: { count: 20 } }];
+    a.send({ type: 'ACTION', requestId: 1, action: { type: 'SET_OVERVIEW_LAYOUT', empireId: wa.playerId, layout } });
+    expect((await result).result).toEqual({ ok: true });
+    expect((await updA).view.self.overviewLayout).toEqual({ version: 3, panels: layout });
+    expect(JSON.stringify((await updB).view)).not.toContain('overviewLayout');
+    const rejected = a.next('ACTION_RESULT');
+    a.send({ type: 'ACTION', requestId: 2, action: { type: 'SET_OVERVIEW_LAYOUT', empireId: wa.playerId, layout: [{ id: 'recent', span: 9 }] } });
+    expect((await rejected).result).toEqual({ ok: false, reason: 'OVERVIEW_LAYOUT_INVALID' });
+  });
+
   it('Allianz (Phase 91): Beitritt liefert den Verlauf des Allianz-Kanals, Nachrichten nur an Mitglieder', async () => {
     await start();
     const a = await connect();

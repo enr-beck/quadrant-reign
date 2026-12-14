@@ -197,6 +197,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 | 119 | Flotten zurückrufen (Angriffe und Spione, Startfolgen bleiben; Feedback #28) ✅ (umgesetzt 2026-12-14, Version 0.92.0) | [phase-119-fleet-recall.md](phase-119-fleet-recall.md) |
 | 120 | Optionale Panels der Kommandozentrale (Leerlauf, Schutz & Bedrohung, Ressourcen-Prognose, Rangliste, Notizen) ✅ (umgesetzt 2026-12-14, Version 0.93.0) | [phase-120-overview-panels.md](phase-120-overview-panels.md) |
 | 121 | Notizen am Imperium, Leerlauf standardmäßig sichtbar, Markt-Panel ✅ (umgesetzt 2026-12-14, Version 0.94.0) | [phase-121-empire-notes-market-panel.md](phase-121-empire-notes-market-panel.md) |
+| 122 | Kommandozentrale: Einstellungen je Panel (am Imperium gespeichert, Zahnrad, Einklappen, Zurücksetzen) ✅ (umgesetzt 2026-12-14, Version 0.94.0) | [phase-122-overview-panel-settings.md](phase-122-overview-panel-settings.md) |
 
 Laufende bzw. neue Phasen: Zeile in dieser Tabelle ergänzen (Status in der Phasen-Datei pflegen).
 

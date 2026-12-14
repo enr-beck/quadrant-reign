@@ -4,9 +4,12 @@ import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
   '0.94.0': {
-    title: 'Notes on your empire and market panel',
+    title: 'Command Center your way, notes on your empire and market panel',
     items: [
+      added('Command Center panels now have settings: a gear in the header opens them. “Recent events”: number, kinds, highlight events since your last visit, and time as tick, “X ticks ago” or (online) clock time. “In progress”: choose groups, compact view, end as clock time and progress bars. “Idle”: turn off single warnings, hide when there is nothing, shipyard warning only from a free capacity, compact view.'),
+      added('Each panel can be collapsed via its title and reset to its defaults on its own.'),
       added('New Command Center panel “Market”: price with trend, the best offers of other empires and your open orders for titanium and nexium. Turn it on under “Arrange”.'),
+      changed('The Command Center layout and settings are stored with your empire and are the same on every device. Your current layout from the browser is moved over.'),
       changed('Your Command Center notes are now stored with your empire, so they are there on every device; only you can see them. Notes kept in the browser so far are moved over.'),
       changed('The “Idle” panel is now visible from the start and shows its hints side by side across the full width.'),
       fixed('“Copy” on a combat report now includes everything the report shows, including the return flight, salvage, loot and burned buildings.'),

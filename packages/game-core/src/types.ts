@@ -324,6 +324,31 @@ export type ShipCounts = Partial<Record<ShipTypeId, number>>;
 /** Die vier Warteschlangen eines Imperiums */
 export type QueueKind = 'building' | 'ship' | 'annex' | 'research';
 
+// ---------------------------------------------------------------------------
+// Kommandozentrale (Phase 122): Anordnung und Einstellungen je Panel
+// ---------------------------------------------------------------------------
+
+export type OverviewPanelId = 'empire' | 'quest' | 'idle' | 'queue' | 'fleets' | 'recent' | 'history' | 'threats' | 'forecast' | 'ranking' | 'market' | 'notes';
+/** Breite in Spalten des Desktop-Rasters */
+export type OverviewSpan = 1 | 2 | 3;
+/** Wert einer Panel-Einstellung: Schalter, Auswahl oder Menge (Liste ohne Doppelte) */
+export type OverviewOptionValue = boolean | number | string | readonly string[];
+export interface OverviewLayoutEntry {
+  id: OverviewPanelId;
+  span: OverviewSpan;
+  /** ausgeblendet (fehlt = sichtbar) */
+  hidden?: true;
+  /** eingeklappt, nur der Kopf ist sichtbar (fehlt = offen) */
+  collapsed?: true;
+  /** nur vom Standard abweichende Einstellungen (Standardwerte in `OVERVIEW_PANEL_OPTIONS`) */
+  options?: Readonly<Record<string, OverviewOptionValue>>;
+}
+export type OverviewLayout = readonly OverviewLayoutEntry[];
+export interface StoredOverviewLayout {
+  version: number;
+  panels: OverviewLayout;
+}
+
 /** Geplanter Auftrag: wird erst beim Start bezahlt (je Forschungseintrag eine Stufe). */
 export type QueuedOrder =
   | { kind: 'building'; building: BuildingId; count: number }
@@ -437,6 +462,8 @@ export interface Empire {
   refineriesPaused: boolean;
   /** Eigene Notizen (Phase 121): Freitext, nur in der eigenen Spielersicht; fehlt, solange leer */
   notes?: string;
+  /** Anordnung und Einstellungen der Kommandozentrale (Phase 122), nur in der eigenen Spielersicht; fehlt = Standard */
+  overviewLayout?: StoredOverviewLayout;
   /** Schiffsbrut (Phase 84): angesammelter Bruchteil je Schiffstyp (0 … < 1); fehlt bei Rassen ohne Bonus und alten Spielständen */
   broodProgress?: Partial<Record<ShipTypeId, number>>;
   /** Erledigte Aufträge (Phase 56) */
@@ -746,6 +773,7 @@ export type PlayerAction =
   | { type: 'SET_REFINERIES_PAUSED'; empireId: EmpireId; paused: boolean }
   /** Eigene Notizen ersetzen (Phase 121); leerer Text löscht sie */
   | { type: 'SET_NOTES'; empireId: EmpireId; text: string }
+  | { type: 'SET_OVERVIEW_LAYOUT'; empireId: EmpireId; layout: OverviewLayout | null }
   /** Auftrag ans Ende seiner Warteschlange stellen */
   | { type: 'QUEUE_ADD'; empireId: EmpireId; order: QueuedOrder }
   | { type: 'QUEUE_REMOVE'; empireId: EmpireId; entryId: number }

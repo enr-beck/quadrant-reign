@@ -43,6 +43,8 @@ The command center is your home screen:
 - **Recent events:** finished buildings and ships, trades, battles, espionage
 - **History:** a line chart of your empire over up to 1,000 ticks
 
+*Arrange* changes the order and width of the panels and turns on more of them (Idle, Protection & threats, Forecast, Ranking, Market, Notes). Click a panel title to collapse it. The gear opens settings for single panels, for example which events are shown. Layout and settings belong to your empire and are the same on every device.
+
 The history switches between points, rank, quadrants, credits and titanium. For the rank, rank 1 is at the top:
 
 ![History chart showing the rank over 100 ticks](screenshots/en/03-history-rank.webp)

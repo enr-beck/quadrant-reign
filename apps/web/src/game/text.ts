@@ -3,6 +3,7 @@
  * Reine Darstellung – keine Spielregeln. Die einzelnen Texte liegen in i18n/de/ und i18n/en/ (zusammengesetzt in de.ts und en.ts).
  */
 import {
+  eventKind,
   BUILDING_IDS,
   getRaceShipStats,
   getSpecialShipType,
@@ -191,19 +192,9 @@ export function hasReportDetails(event: GameEvent): boolean {
 export type EventCategory = 'economy' | 'combat' | 'espionage';
 
 export function eventCategory(event: GameEvent): EventCategory {
-  switch (event.type) {
-    case 'FLEET_LAUNCHED':
-    case 'FLEET_RECALLED':
-    case 'FLEET_RETURNED':
-      return event.mission ? 'espionage' : 'combat';
-    case 'COMBAT':
-      return 'combat';
-    case 'SPY_REPORT':
-    case 'SPY_INCIDENT':
-      return 'espionage';
-    default:
-      return 'economy';
-  }
+  // Einteilung aus game-core (Phase 122); die Berichte fassen alles außer Kampf und Spionage als Wirtschaft zusammen
+  const kind = eventKind(event);
+  return kind === 'combat' || kind === 'espionage' ? kind : 'economy';
 }
 
 /** Einzeilige Zusammenfassung eines Ereignisses aus Sicht des betroffenen Imperiums. */

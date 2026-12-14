@@ -129,6 +129,33 @@ export const overview: Messages['overview'] = {
     showShort: 'Show',
     panels: { empire: 'Empire', quest: 'Missions', idle: 'Idle', queue: 'In progress', fleets: 'Fleet movements', recent: 'Recent events', history: 'History', threats: 'Protection & threats', forecast: 'Resource forecast', ranking: 'Ranking', market: 'Market', notes: 'Notes' },
   },
+  settings: {
+    open: (panel: N) => `Settings: ${panel}`,
+    title: 'Settings',
+    collapse: (panel: N) => `Collapse ${panel}`,
+    expand: (panel: N) => `Expand ${panel}`,
+    resetPanel: 'Reset to default',
+    close: 'Close',
+    onlineOnly: 'Clock time online only',
+    options: {
+      recent: { count: 'Number', kinds: 'Kinds', highlightNew: 'Highlight new since last visit', time: 'Time' },
+      queue: { groups: 'Groups', compact: 'Compact: only the running order per group', endTime: 'End', progress: 'Progress bars' },
+      idle: { warnings: 'Warnings', hideWhenEmpty: 'Hide when there is no warning', shipyardMin: 'Shipyard warning from free capacity', compact: 'Compact display' },
+    },
+    values: {
+      kinds: { combat: 'Combat', espionage: 'Espionage', construction: 'Construction', research: 'Research', market: 'Market', missions: 'Missions', other: 'Other' },
+      time: { tick: 'Tick', ago: 'X ticks ago', clock: 'Clock time' },
+      endTime: { ticks: 'Ticks left', clock: 'Clock time' },
+      groups: { quadrants: 'Quadrants', buildings: 'Facilities', ships: 'Ships', research: 'Research' },
+      warnings: { overCapacity: 'Over capacity', buildIdle: 'Construction idle', noFreeSlots: 'No free slots', researchIdle: 'Research idle', shipyardIdle: 'Shipyard idle' },
+    },
+    ago: (n: N) => `${n} t. ago`,
+    agoTitle: (n: N, tick: N) => `${n} tick(s) ago, tick ${tick}`,
+    newMark: 'new',
+    more: (n: N) => `+${n} more`,
+    noneSelected: 'No kind selected. Use the gear to change this.',
+    idleHidden: 'Nothing is idle.',
+  },
 };
 
 export const queue: Messages['queue'] = {

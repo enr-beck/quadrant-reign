@@ -29,3 +29,12 @@ export function finishEstimate(ticksLeft: number, nextTickAt: number | null, tic
   if (nextTickAt === null || tickIntervalMs <= 0 || ticksLeft < 1) return null;
   return nextTickAt + (ticksLeft - 1) * tickIntervalMs;
 }
+
+/**
+ * Ungefährer Zeitpunkt (ms) eines vergangenen Ticks online (Phase 122, „Letzte Ereignisse“): der zuletzt
+ * verarbeitete Tick lag einen Tick-Abstand vor dem nächsten. Bei geänderter Tickdauer nur eine Schätzung.
+ */
+export function tickTimeEstimate(tick: number, currentTick: number, nextTickAt: number | null, tickIntervalMs: number): number | null {
+  if (nextTickAt === null || tickIntervalMs <= 0 || tick > currentTick) return null;
+  return nextTickAt - (currentTick - tick + 1) * tickIntervalMs;
+}

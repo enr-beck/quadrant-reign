@@ -6,9 +6,12 @@ import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
   '0.94.0': {
-    title: 'Notizen am Imperium und Markt-Panel',
+    title: 'Kommandozentrale nach Wunsch, Notizen am Imperium und Markt-Panel',
     items: [
+      added('Panels der Kommandozentrale lassen sich jetzt einstellen: Ein Zahnrad im Kopf öffnet die Einstellungen. „Letzte Ereignisse“: Anzahl, Arten, neue Ereignisse seit deinem letzten Besuch hervorheben und Zeit als Tick, „vor X Ticks“ oder online als Uhrzeit. „In Arbeit“: Gruppen auswählen, kompakt, Ende als Uhrzeit und Fortschrittsbalken. „Leerlauf“: einzelne Warnungen abschalten, ohne Warnung ausblenden, Werft-Warnung erst ab einer freien Kapazität, kompakte Darstellung.'),
+      added('Jedes Panel lässt sich über seine Überschrift einklappen und einzeln auf Standard zurücksetzen.'),
       added('Neues Panel „Markt“ in der Kommandozentrale: Kurs mit Trend, beste Angebote anderer Imperien und deine offenen Angebote für Titanium und Nexium. Einblenden unter „Anordnen“.'),
+      changed('Anordnung und Einstellungen der Kommandozentrale werden an deinem Imperium gespeichert und sind auf jedem Gerät gleich. Deine bisherige Anordnung aus dem Browser wird übernommen.'),
       changed('Deine Notizen in der Kommandozentrale werden jetzt an deinem Imperium gespeichert und sind damit auf jedem Gerät da; nur du siehst sie. Bisherige Notizen aus dem Browser werden übernommen.'),
       changed('Das Panel „Leerlauf“ ist jetzt von Anfang an sichtbar und zeigt seine Hinweise nebeneinander über die ganze Breite.'),
       fixed('„Kopieren“ beim Kampfbericht übernimmt jetzt alles, was der Bericht zeigt, auch Rückflug, Bergung, Beute und niedergebrannte Gebäude.'),

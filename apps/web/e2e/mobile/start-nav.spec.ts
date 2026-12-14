@@ -293,6 +293,24 @@ forEachWidth((width) => {
     await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-kommandozentrale-optional.png`);
   });
 
+  test('Einstellungen je Panel der Kommandozentrale passen auf den Bildschirm (Phase 122)', async ({ page }) => {
+    await startGame(page);
+    const recent = page.locator('.overview-slot[data-panel="recent"]');
+    await recent.getByRole('button', { name: 'Einstellungen: Letzte Ereignisse' }).tap();
+    await expect(recent.locator('.panel-settings')).toBeVisible();
+    const idle = page.locator('.overview-slot[data-panel="idle"]');
+    await idle.getByRole('button', { name: 'Einstellungen: Leerlauf' }).tap();
+    await idle.getByRole('button', { name: 'Kompakte Darstellung' }).tap();
+    await expect(idle.locator('.idle-chips li').first()).toBeVisible();
+    await expectMobileLayout(page, width, 'Kommandozentrale mit Einstellungen');
+    await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-kommandozentrale-einstellungen.png`);
+    // Einklappen: nur der Kopf bleibt
+    const toggle = recent.getByRole('button', { name: 'Letzte Ereignisse', exact: true });
+    await toggle.tap();
+    await expect(recent.locator('ul.events')).toHaveCount(0);
+    await expectMobileLayout(page, width, 'Kommandozentrale mit eingeklapptem Panel');
+  });
+
   test('alle Ansichten passen auf den Bildschirm', async ({ page }) => {
     // Lang (jede Ansicht mit Layoutprüfung und Screenshot)
     test.slow();
