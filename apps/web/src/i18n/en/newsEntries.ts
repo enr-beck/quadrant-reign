@@ -8,6 +8,8 @@ export const newsEntries: NewsEntries = {
     items: [
       added('The “Protection & threats” panel in the command center lists spotted enemy fleets heading for you with attacker and arrival until they arrive, even if you hid the warning at the top.'),
       added('The facility, ship and quadrant queues now show each entry\'s duration and earliest completion, like the research queue.'),
+      added('Notes: lines starting with “- [ ]” appear as a checklist you can tick off.'),
+      added('Alliance tags now follow names everywhere, including events, reports and chat; clicking a tag shows the alliance\'s founder, rank and members.'),
       changed('Galaxy: cooldown and right of revenge now appear as a label next to the name; the “Status” column is gone. Targets without a label can be attacked right away.'),
     ],
   },

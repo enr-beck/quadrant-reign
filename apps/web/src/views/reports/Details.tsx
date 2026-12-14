@@ -15,8 +15,9 @@ import {
 } from '@quadrant-reign/game-core';
 import type { GameApi } from '../../game/useGame';
 import { estimateDefense, estimateSpyDefense, isLowerBound } from '../../game/intel';
-import { attackerLossesText, combatExtraRows, combatReportText, empireName, shipList, SHIP_KINDS } from '../../game/text';
+import { attackerLossesText, combatExtraRows, combatReportText, empireName, plainEmpireName, shipList, SHIP_KINDS } from '../../game/text';
 import { useI18n } from '../../i18n/I18nContext';
+import { AllianceTag } from '../../components/AllianceTag';
 import { Emblem } from '../../components/Emblem';
 import { ReconActions, ShareActions } from './ShareActions';
 
@@ -84,17 +85,17 @@ function CombatBreakdownRows({ report, breakdown, role }: { report: CombatReport
   );
 }
 
-/** Name eines Imperiums mit Wappen (Phase 67); unbekannte IDs nur als Text */
+/** Name eines Imperiums mit Wappen (Phase 67) und Allianz-Kürzel als Knopf (0.97.1); unbekannte IDs nur als Text */
 function EmpireTag({ view, id }: { view: PlayerView; id: EmpireId }) {
   const empire = view.empires[id];
   return (
     <span className="empire-tag">
-      {empire && <Emblem emblem={empire.emblem} size={24} />} {empireName(view, id)}
+      {empire && <Emblem emblem={empire.emblem} size={24} />} {plainEmpireName(view, id)}
+      <AllianceTag view={view} empireId={id} />
     </span>
   );
 }
 
-/** `game` nur für Aktionen am Bericht (Phase 124: „Mit Allianz teilen“) */
 export function Details({ view, event, archived = false, game }: { view: PlayerView; event: GameEvent; archived?: boolean; game?: GameApi }) {
   const i18n = useI18n();
   const { m, fmt, fmtPct } = i18n;

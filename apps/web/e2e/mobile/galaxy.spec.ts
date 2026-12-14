@@ -59,6 +59,11 @@ forEachWidth((width) => {
     await panel.scrollIntoViewIfNeeded();
     await expectMobileLayout(page, width, 'Allianz-Rangliste');
     await panel.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-117-allianz-rangliste.png` });
+    // Allianz-Info am Kürzel (0.97.1): per Tippen, passt auf den Bildschirm
+    await page.getByRole('button', { name: 'Allianz-Info: Sternenbund [SB]' }).first().tap();
+    await expect(page.getByRole('tooltip')).toContainText('Mitglieder (2):');
+    await expectMobileLayout(page, width, 'Allianz-Info');
+    await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-allianz-info.png`);
   });
 
   test('Ranglisten-Karte: zweimal tippen öffnet das Imperium in der Galaxie', async ({ page }) => {

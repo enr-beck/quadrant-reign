@@ -28,11 +28,12 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { Meter, Num, Panel } from '../components/ui';
 import { Emblem } from '../components/Emblem';
+import { AllianceTag } from '../components/AllianceTag';
 import { EventIcon } from '../components/EventIcon';
 import { Amount, IconText } from '../components/Icon';
 import { SiegeBadge, siegeNameClass } from '../components/SiegeBadge';
 import { describeEvent, eventTone, hasReportDetails, reasonText } from '../game/text';
-import { clearLegacyNotes, loadLegacyNotes, NOTES_SAVE_DELAY_MS } from '../game/overviewNotes';
+import { clearLegacyNotes, loadLegacyNotes, NOTES_SAVE_DELAY_MS, parseNoteChecklist, toggleNoteChecklist } from '../game/overviewNotes';
 import { finishEstimate, tickTimeEstimate } from '../game/progress';
 import { browserStorage, type GameApi } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
@@ -397,6 +398,7 @@ export function RankingPanel({ view, options, navigate }: { view: PlayerView; op
                 <td className="num rank">{fmt(rank)}.</td>
                 <td>
                   <Emblem emblem={e.emblem} size={20} /> <span className={siegeNameClass(e.siege)}>{e.name}</span>
+                  <AllianceTag view={view} empireId={e.id} />
                   {own && <span className="tag">{t.you}</span>}
                 </td>
                 <td className="num"><Num value={byQuadrants ? e.quadrants : points} /></td>
@@ -513,6 +515,15 @@ export function NotesPanel({ game, options }: { game: GameApi; options: Overview
     timer.current = setTimeout(flush, NOTES_SAVE_DELAY_MS);
   };
 
+  // Checkliste (0.97.1): Zeilen „- [ ] …“ erscheinen unter dem Feld zum Abhaken; ein Haken ändert die Zeile und speichert sofort
+  const checklist = parseNoteChecklist(draft);
+  const toggle = (line: number) => {
+    const text = toggleNoteChecklist(draft, line);
+    setDraft(text);
+    pending.current = text;
+    flush();
+  };
+
   return (
     <Panel title={t.title} className="notes-panel">
       <textarea
@@ -529,7 +540,20 @@ export function NotesPanel({ game, options }: { game: GameApi; options: Overview
         }}
         onChange={(e) => change(e.target.value)}
       />
-      <p className="dim small">{t.count(fmt(draft.length), fmt(EMPIRE_NOTES_MAX_LENGTH))}</p>
+      {checklist.length > 0 && (
+        <ul className="notes-checklist" aria-label={t.checklist}>
+          {checklist.map((item) => (
+            <li key={item.line}>
+              {/* Knopf statt <input>: groß genug zum Antippen, im Stil des Themes (wie die Schalter in den Einstellungen) */}
+              <button type="button" role="checkbox" aria-checked={item.done} className={item.done ? 'toggle done' : 'toggle'} onClick={() => toggle(item.line)}>
+                <span aria-hidden="true">{item.done ? '☑' : '☐'}</span>
+                <span className="notes-check-text">{item.text}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="dim small">{t.count(fmt(draft.length), fmt(EMPIRE_NOTES_MAX_LENGTH))} · {t.checklistHint}</p>
       {error && <p className="bad small" role="alert">{error}</p>}
     </Panel>
   );

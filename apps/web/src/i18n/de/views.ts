@@ -99,6 +99,8 @@ export const overview = {
     label: 'Notizen',
     placeholder: 'Ziele, Pläne, Erinnerungen … (gespeichert an deinem Imperium, nur für dich sichtbar)',
     count: (n: N, max: N) => `${n} / ${max} Zeichen`,
+    checklist: 'Checkliste aus den Notizen',
+    checklistHint: 'Zeilen mit „- [ ]“ lassen sich abhaken',
   },
   /** Leerlauf-Warnungen (Phase 120) */
   idle: {
@@ -672,6 +674,12 @@ export const alliance = {
   tagHint: (min: N, max: N) => `${min} bis ${max} Buchstaben oder Ziffern`,
   found: 'Gründen',
   label: (name: string, tag: string) => `${name} [${tag}]`,
+  /** Allianz-Info am Kürzel (0.97.1) */
+  infoLabel: (name: string) => `Allianz-Info: ${name}`,
+  infoFounder: (name: string) => `Gründer: ${name}`,
+  infoRank: (rank: N, count: N, points: N) => `Platz ${rank} von ${count} in der Allianz-Rangliste · ${points} Punkte`,
+  infoMembers: (n: N) => `Mitglieder (${n}):`,
+  infoMember: (name: string, points: N) => `${name} · ${points} Punkte`,
   membersTitle: (n: N, max: N) => `Mitglieder (${n} von ${max})`,
   empire: 'Imperium',
   role: 'Rolle',

@@ -615,6 +615,17 @@ test('Kommandozentrale: Schutz, Prognose, Rangliste, Markt und Notizen einblende
   expect(await page.evaluate(() => localStorage.getItem('quadrant-reign.overview-notes'))).toBeNull();
   await page.reload();
   await expect(notes).toHaveValue('aus dem Browser');
+  // Checkliste (0.97.1): Zeilen „- [ ]“ erscheinen zum Abhaken; der Haken ändert den Text und ist sofort gespeichert
+  await notes.fill('Plan:\n- [ ] Docks bauen\n- [x] Spion an Gamma');
+  await notes.blur();
+  const checklist = slot('notes').getByRole('list', { name: 'Checkliste aus den Notizen' });
+  await expect(checklist.getByRole('checkbox')).toHaveCount(2);
+  await expect(checklist.getByRole('checkbox', { name: 'Spion an Gamma' })).toBeChecked();
+  await checklist.getByRole('checkbox', { name: 'Docks bauen' }).check();
+  await expect(notes).toHaveValue('Plan:\n- [x] Docks bauen\n- [x] Spion an Gamma');
+  await page.screenshot({ path: 'e2e-screenshots/96f-notizen-checkliste.png', fullPage: true });
+  await page.reload();
+  await expect(checklist.getByRole('checkbox', { name: 'Docks bauen' })).toBeChecked();
   await slot('market').getByRole('button', { name: 'Zum Markt' }).click();
   await expect(page).toHaveURL(/#market$/);
   await page.goBack();

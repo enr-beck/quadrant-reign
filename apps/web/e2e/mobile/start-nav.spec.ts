@@ -288,7 +288,13 @@ forEachWidth((width) => {
     await page.getByRole('button', { name: 'Fertig' }).tap();
     const idle = page.locator('.overview-slot[data-panel="idle"]');
     await expect(idle.locator('li[data-warning]').first()).toBeVisible();
-    await expect(page.locator('.overview-slot[data-panel="notes"] textarea')).toBeVisible();
+    const notes = page.locator('.overview-slot[data-panel="notes"] textarea');
+    await expect(notes).toBeVisible();
+    // Checkliste aus den Notizen (0.97.1): Haken per Tippen, ein langer Punkt bricht um
+    await notes.fill('- [ ] Docks bauen\n- [ ] Eine sehr lange Aufgabe, die auf schmalen Bildschirmen umbrechen muss');
+    await notes.blur();
+    await page.getByRole('checkbox', { name: 'Docks bauen' }).tap();
+    await expect(page.getByRole('checkbox', { name: 'Docks bauen' })).toBeChecked();
     await expectMobileLayout(page, width, 'Kommandozentrale mit optionalen Panels');
     await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-kommandozentrale-optional.png`);
   });

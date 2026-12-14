@@ -175,13 +175,23 @@ export function shipListByKind(i18n: I18n, ships: ShipCounts): string {
   return parts.length > 0 ? parts.join('; ') : i18n.m.common.none;
 }
 
-/** Alles mit Imperiumsnamen: Spielersicht oder voller Spielstand. */
+/** Alles mit Imperiumsnamen: Spielersicht oder voller Spielstand (mit Allianzen für das Kürzel). */
 export interface NameSource {
-  empires: Record<string, { name: string } | undefined>;
+  empires: Record<string, { name: string; allianceId?: number } | undefined>;
+  alliances?: readonly { id: number; tag: string }[];
 }
 
-export function empireName(names: NameSource, id: string): string {
+/** Nur der Name, ohne Allianz-Kürzel (dort, wo das Kürzel als eigener Knopf daneben steht). */
+export function plainEmpireName(names: NameSource, id: string): string {
   return hasOwn(names.empires, id) ? (names.empires[id]?.name ?? id) : id;
+}
+
+/** Name mit Allianz-Kürzel „Name [TAG]“ (seit 0.97.1 in Ereignissen, Berichten und Hinweisen), ohne Allianz nur der Name. */
+export function empireName(names: NameSource, id: string): string {
+  const name = plainEmpireName(names, id);
+  const allianceId = hasOwn(names.empires, id) ? names.empires[id]?.allianceId : undefined;
+  const alliance = allianceId === undefined ? undefined : names.alliances?.find((a) => a.id === allianceId);
+  return alliance ? `${name} [${alliance.tag}]` : name;
 }
 
 /** Ereignisse mit aufklappbarem Bericht (eigene Adresse #reports/<id>) */

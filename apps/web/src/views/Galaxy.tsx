@@ -59,7 +59,7 @@ import { routeHash } from '../route';
 import { clearAttackDraft, parseAttackSub, parseEmpireSub, parseSpySub, peekAttackDraft } from '../game/attackDraft';
 import type { Navigate } from '../tabs';
 import type { GameApi } from '../game/useGame';
-import { reasonText, shipList } from '../game/text';
+import { empireName, reasonText, shipList } from '../game/text';
 import { useI18n } from '../i18n/I18nContext';
 
 type Mode = 'spy' | 'attack';
@@ -135,7 +135,7 @@ export function Galaxy({ game, navigate, sub }: { game: GameApi; navigate: Navig
       <td>
         <Emblem emblem={e.emblem} size={24} /> <span className={siegeNameClass(e.siege)}>{e.name}</span>
         {game.online && !e.isAI && <span className="tag">{t.player}</span>}
-        <AllianceTag game={game} empireId={id} />
+        <AllianceTag view={game.view} empireId={id} />
         <AdminTag game={game} empireId={id} />
         {/* Angriffs-Status seit 0.81.1 als Etikett am Namen, nur wenn eingeschränkt (gelb/rot) */}
         {e.siege !== 'white' && <> <SiegeBadge status={e.siege} labelled /></>}
@@ -340,7 +340,7 @@ function SpyPanel({ game, targetId, onClose }: { game: GameApi; targetId: Empire
   const expectedLevel = spyDefense !== null && mission === 'recon' && count > 0 ? getReconLevel(power, spyDefense) : null;
 
   return (
-    <Panel help="espionage" title={t.spyTitle(target.name)} aside={<button onClick={onClose}>{m.common.close}</button>}>
+    <Panel help="espionage" title={t.spyTitle(empireName(game.view, targetId))} aside={<button onClick={onClose}>{m.common.close}</button>}>
       {!allowed.ok && <p className="reason">{reasonText(i18n, allowed)}</p>}
       <div className="inline">
         <label>
@@ -460,7 +460,7 @@ function AttackPanel({ game, targetId, onClose }: { game: GameApi; targetId: Emp
   const report = intel ? reconReports(view).find((r) => r.targetId === targetId) : undefined;
 
   return (
-    <Panel help="combat" title={t.attackTitle(target.name)} aside={<button onClick={onClose}>{m.common.close}</button>}>
+    <Panel help="combat" title={t.attackTitle(empireName(game.view, targetId))} aside={<button onClick={onClose}>{m.common.close}</button>}>
       <table className="data">
         <thead>
           <tr>

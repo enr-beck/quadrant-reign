@@ -1,6 +1,7 @@
 import { Fragment, useState, type RefObject } from 'react';
 import { CHAT_SYSTEM_EMPIRE, parseSystemNotice, type ChatMessage, type ChatReactionId, type EmpireId } from '@quadrant-reign/game-core';
 import { AdminTag } from '../../components/AdminTag';
+import { AllianceTag } from '../../components/AllianceTag';
 import { Emblem } from '../../components/Emblem';
 import type { ChatDayBreak } from '../../game/chat';
 import { replaceEmoticons } from '../../game/emoticons';
@@ -125,6 +126,7 @@ export function ChatLog({
                   {msg.name}
                 </button>
               )}
+              <AllianceTag view={game.view} empireId={msg.empireId} />
               <AdminTag game={game} empireId={msg.empireId} />
             </span>
             <span className="chat-text">{replaceEmoticons(msg.text)}</span>

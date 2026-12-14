@@ -219,3 +219,28 @@ test('Allianz-Rangliste: Allianzen nach Punkten mit Quadranten und Mitgliedern, 
   await expect(stern.locator('td[data-label="Mitglieder"]')).toHaveAttribute('title', new RegExp('E2E-Imperium'));
   await panel.screenshot({ path: 'e2e-screenshots/117-allianz-rangliste.png' });
 });
+
+test('Allianz-Info am Kürzel: Gründer, Platz und Mitglieder, auch in der Galaxie (0.97.1)', async ({ page }) => {
+  const { session, me, ally, others } = allianceSession();
+  const name = (id: string) => session.state.empires[id]!.name;
+  await loadSession(page, session);
+  await openTab(page, 'Rangliste');
+  const ownRow = page.locator('table.ranking:not(.alliance-ranking) tbody tr').filter({ hasText: name(me) });
+  await ownRow.getByRole('button', { name: 'Allianz-Info: Sternenbund [SB]' }).click();
+  const tip = page.getByRole('tooltip');
+  await expect(tip).toContainText('Sternenbund [SB]');
+  await expect(tip).toContainText(`Gründer: ${name(me)}`);
+  await expect(tip).toContainText('Platz 2 von 2 in der Allianz-Rangliste');
+  await expect(tip).toContainText('Mitglieder (2):');
+  await expect(tip.getByRole('listitem')).toHaveCount(2);
+  await expect(tip).toContainText(name(ally));
+  await page.screenshot({ path: 'e2e-screenshots/117b-allianz-info.png' });
+  await page.keyboard.press('Escape');
+
+  // Galaxie: das Kürzel steht auch bei nicht erreichbaren Imperien (eigener Anfängerschutz) und öffnet die Info
+  await openTab(page, 'Galaxie');
+  const enemyRow = page.locator('table.blocked tbody tr').filter({ hasText: name(others[0]!) });
+  await enemyRow.getByRole('button', { name: 'Allianz-Info: Nebelpakt [NP]' }).click();
+  await expect(page.getByRole('tooltip')).toContainText(`Gründer: ${name(others[0]!)}`);
+  await expect(page.getByRole('tooltip')).toContainText('Platz 1 von 2');
+});
