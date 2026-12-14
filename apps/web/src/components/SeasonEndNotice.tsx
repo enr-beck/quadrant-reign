@@ -18,7 +18,8 @@ export function remainingText(t: Messages['seasonEnd'], ms: number): string {
 
 /**
  * Hinweis über dem offenen Reiter (Phase 90): angekündigtes Ende der Season mit Restzeit bzw. nach dem Ende,
- * dass die Welt eingefroren ist. Nur im Onlinespiel, solange ein Ende angekündigt oder erreicht ist.
+ * dass die Welt eingefroren ist. Nur im Onlinespiel, solange ein Ende angekündigt oder erreicht ist. Seit Phase 125
+ * mit dem Start der nächsten Season (sofort oder zum Termin) und während der Pause mit der Restzeit bis dahin.
  */
 export function SeasonEndNotice({
   season,
@@ -35,7 +36,8 @@ export function SeasonEndNotice({
   const { m, fmt, fmtDateTime } = useI18n();
   const t = m.seasonEnd;
   const [now, setNow] = useState(() => Date.now());
-  const running = season.endedAt === null && season.endsAt !== null;
+  const paused = season.endedAt !== null && season.nextStartsAt !== undefined;
+  const running = (season.endedAt === null && season.endsAt !== null) || paused;
   useEffect(() => {
     if (!running) return;
     const handle = window.setInterval(() => setNow(Date.now()), 30_000);
@@ -45,13 +47,16 @@ export function SeasonEndNotice({
   const victory = season.endedAt === null && season.victoryShare !== undefined;
   if (season.endedAt === null && season.endsAt === null && !victory) return null;
   const date = (ms: number) => fmtDateTime(new Date(ms).toISOString());
+  const next = season.nextStartsAt;
   const text =
     season.endedAt !== null
-      ? season.winnerId !== undefined
-        ? t.wonBy(nameOf(season.winnerId), date(season.endedAt))
-        : t.ended(date(season.endedAt))
+      ? next !== undefined
+        ? `${t.paused(date(next), remainingText(t, next - now))}${season.winnerId !== undefined ? ` ${t.pausedWon(nameOf(season.winnerId))}` : ''}`
+        : season.winnerId !== undefined
+          ? t.wonBy(nameOf(season.winnerId), date(season.endedAt))
+          : t.ended(date(season.endedAt))
       : season.endsAt !== null
-        ? t.announced(date(season.endsAt), remainingText(t, season.endsAt - now))
+        ? `${t.announced(date(season.endsAt), remainingText(t, season.endsAt - now))} ${next !== undefined ? t.nextAt(date(next)) : t.nextNow}`
         : '';
   return (
     <p className={season.endedAt !== null ? 'season-end-notice ended' : 'season-end-notice'} role="status" data-testid="season-end-notice">

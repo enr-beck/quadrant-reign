@@ -254,6 +254,13 @@ export interface PublicSeason {
 export interface SeasonSchedule {
   endsAt: number | null;
   endedAt: number | null;
+  /**
+   * Phase 125: Start der nächsten Season (ms seit 1970); fehlt, wenn sie direkt beim Ende startet. Nach dem Ende bleibt
+   * die alte Galaxie bis dahin eingefroren (Pause).
+   */
+  nextStartsAt?: number;
+  /** Phase 125: Start dieser Season (ms seit 1970); der Client erkennt daran einen Season-Wechsel */
+  startedAt?: number;
   /** Phase 125: Siegbedingung in Prozent aller Punkte; fehlt, wenn sie aus ist */
   victoryShare?: number;
   /** Phase 125: laufende Serie des Führenden über der Schwelle; fehlt ohne */
@@ -511,8 +518,9 @@ export type ClientMessage =
   /**
    * Admin: Ende der laufenden Season festlegen (ms seit 1970) oder mit null aufheben (Phase 90). Zum Termin hält der
    * Server die Ticks an und archiviert die Season als beendet. Antwort ADMIN_RESULT; danach SEASON_UPDATE an alle.
+   * `nextStartsAt` (Phase 125): Start der nächsten Season nach dem Ende; fehlt oder null = sofort beim Ende.
    */
-  | { type: 'ADMIN_SEASON_SCHEDULE'; requestId: number; endsAt: number | null }
+  | { type: 'ADMIN_SEASON_SCHEDULE'; requestId: number; endsAt: number | null; nextStartsAt?: number | null }
   /**
    * Admin: neue Season starten (Phase 125). Eine laufende Season endet dabei sofort und wird archiviert; der Server
    * legt eine neue Partie an und trennt alle Verbindungen (die Clients verbinden sich neu). Antwort ADMIN_RESULT.
@@ -637,7 +645,15 @@ export type ServerMessage =
    * Anmeldung erfolgreich. `session` ist das Geheimnis für spätere Anmeldungen (ersetzt das Passwort);
    * `empireId` ist das Imperium des Kontos in dieser Partie oder null.
    */
-  | { type: 'AUTH_OK'; username: string; session: string; empireId: EmpireId | null; empireName: string | null }
+  | {
+      type: 'AUTH_OK';
+      username: string;
+      session: string;
+      empireId: EmpireId | null;
+      empireName: string | null;
+      /** Phase 125: Start der laufenden Season (Hinweis „Neue Season gestartet“ schon vor dem Beitritt) */
+      seasonStartedAt?: number;
+    }
   | { type: 'TICK_UPDATE'; view: PlayerView; msUntilNextTick: number; adminEmpires: EmpireId[] }
   /** an alle: das Ende der Season wurde angekündigt, geändert, aufgehoben oder ist erreicht (Phase 90) */
   | { type: 'SEASON_UPDATE'; season: SeasonSchedule }
@@ -1066,9 +1082,14 @@ export function parseClientMessage(value: unknown): ClientMessage | null {
     case 'ACCOUNT_SEASONS_QUERY':
       return isFiniteNumber(value.requestId) ? { type: 'ACCOUNT_SEASONS_QUERY', requestId: value.requestId } : null;
     case 'ADMIN_SEASON_SCHEDULE':
-      return isFiniteNumber(value.requestId) && (value.endsAt === null || isPositiveInt(value.endsAt))
-        ? { type: 'ADMIN_SEASON_SCHEDULE', requestId: value.requestId, endsAt: value.endsAt }
-        : null;
+      if (!isFiniteNumber(value.requestId) || !(value.endsAt === null || isPositiveInt(value.endsAt))) return null;
+      if (value.nextStartsAt !== undefined && value.nextStartsAt !== null && !isPositiveInt(value.nextStartsAt)) return null;
+      return {
+        type: 'ADMIN_SEASON_SCHEDULE',
+        requestId: value.requestId,
+        endsAt: value.endsAt,
+        ...(isPositiveInt(value.nextStartsAt) ? { nextStartsAt: value.nextStartsAt } : {}),
+      };
     case 'ADMIN_HOSTILE_QUERY': {
       const filter = parseHostileFilter(value.filter);
       if (!isFiniteNumber(value.requestId) || !filter) return null;

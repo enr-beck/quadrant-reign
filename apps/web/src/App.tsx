@@ -6,6 +6,7 @@ import { FeedbackButton } from './components/FeedbackDialog';
 import { HostileNotice } from './components/HostileNotice';
 import { RevengeNotice } from './components/RevengeNotice';
 import { SeasonEndNotice } from './components/SeasonEndNotice';
+import { NewSeasonNotice } from './components/NewSeasonNotice';
 import { SettingsMenu } from './components/SettingsMenu';
 import { HeaderMenu } from './components/HeaderMenu';
 import { StatusBar } from './components/StatusBar';
@@ -271,6 +272,8 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
           onCreateEmpire: online.createEmpire,
           onLinkEmpire: online.linkEmpire,
           account: online.account,
+          newSeason: online.newSeason,
+          onDismissNewSeason: online.dismissNewSeason,
         }}
       />
     );
@@ -476,6 +479,7 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
             nameOf={(id) => game.view.empires[id]?.name ?? id}
           />
         )}
+        {game.online && online.newSeason && <NewSeasonNotice navigate={navigate} account={game.online.account !== null} onDismiss={online.dismissNewSeason} />}
         {away.summary && (
           <AwayPanel
             summary={away.summary}

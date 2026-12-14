@@ -1,4 +1,4 @@
-import { expect, type Browser, type Page } from '@playwright/test';
+import { expect, type Browser, type Page, type WebSocketRoute } from '@playwright/test';
 
 export const E2E_PASSWORD = 'e2e-passwort';
 
@@ -91,4 +91,31 @@ export async function joinOnline(browser: Browser, name: string, race: string): 
   await expect(page.getByLabel('Server')).toHaveValue('ws://localhost:8788');
   await registerOnline(page, { empire: name, race });
   return page;
+}
+
+/**
+ * Season-Wechsel vortäuschen (Phase 125): Dieser Browser hat zuletzt eine ältere Season des Servers gesehen. Beim
+ * nächsten Anmelden erscheint dann der Hinweis „Neue Season gestartet“ – wie nach einem Wechsel ohne Verbindung.
+ */
+export async function rememberOlderSeason(page: Page, server = 'ws://localhost:8788'): Promise<void> {
+  await page.evaluate((url) => window.localStorage.setItem('quadrant-reign.seasonSeen', JSON.stringify({ [url]: 1 })), server);
+}
+
+/**
+ * Season-Termine vortäuschen (Phase 125): Der geteilte Testserver darf nicht enden. Diese Route ändert die Season in
+ * WELCOME (`patch`); `push` schickt dem Spiel danach eine SEASON_UPDATE (z. B. die Pause nach dem Ende).
+ */
+export async function routeSeason(page: Page, patch: Record<string, unknown>): Promise<{ push: (season: Record<string, unknown>) => void }> {
+  let game: WebSocketRoute | null = null;
+  await page.routeWebSocket(/:8788/, (ws) => {
+    const server = ws.connectToServer();
+    server.onMessage((data) => {
+      if (typeof data === 'string' && data.startsWith('{"type":"WELCOME"')) {
+        game = ws;
+        const msg = JSON.parse(data) as { season: Record<string, unknown> };
+        ws.send(JSON.stringify({ ...msg, season: { ...msg.season, ...patch } }));
+      } else ws.send(data);
+    });
+  });
+  return { push: (season) => game?.send(JSON.stringify({ type: 'SEASON_UPDATE', season })) };
 }

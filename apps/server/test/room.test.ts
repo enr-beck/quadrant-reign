@@ -241,7 +241,7 @@ describe('GameRoom – Season-Ende (Phase 90)', () => {
     const join = r.joinAccount(1, 'Sol', 'terran');
     expect(join.ok).toBe(true);
     const empireId = join.ok ? join.empireId : '';
-    expect(r.season).toEqual({ endsAt: null, endedAt: null });
+    expect(r.season).toMatchObject({ endsAt: null, endedAt: null });
     expect(r.endDue(Date.now())).toBe(false);
     expect(r.scheduleEnd(1000)).toEqual({ ok: true });
     expect(r.endDue(999)).toBe(false);
@@ -250,7 +250,7 @@ describe('GameRoom – Season-Ende (Phase 90)', () => {
     expect(r.ended).toBe(true);
     expect(r.endDue(2000)).toBe(false);
     r.end(3000);
-    expect(r.season).toEqual({ endsAt: 1000, endedAt: 1005 });
+    expect(r.season).toMatchObject({ endsAt: 1000, endedAt: 1005 });
 
     r.tick();
     expect(r.state.tick).toBe(0);
@@ -264,11 +264,37 @@ describe('GameRoom – Season-Ende (Phase 90)', () => {
     const checked = checkSnapshot(JSON.parse(JSON.stringify(r.snapshot())));
     expect(checked.ok && [checked.snapshot.endsAt, checked.snapshot.endedAt]).toEqual([1000, 1005]);
     const loaded = GameRoom.fromSnapshot(checked.ok ? checked.snapshot : r.snapshot(), options());
-    expect(loaded.season).toEqual({ endsAt: 1000, endedAt: 1005 });
+    expect(loaded.season).toMatchObject({ endsAt: 1000, endedAt: 1005 });
     // ohne Ende: keine Felder in der Datei; ungültige Werte werden ignoriert
     expect(room().snapshot()).not.toHaveProperty('endsAt');
     const bad = checkSnapshot({ ...JSON.parse(JSON.stringify(room().snapshot())), endsAt: 'morgen' });
     expect(bad.ok && 'endsAt' in bad.snapshot).toBe(false);
+  });
+
+  it('Phase 125: Start der nächsten Season nach dem Ende – Pause, Speichern und Laden, neue Season ohne Termin', () => {
+    const r = room();
+    expect(r.season.startedAt).toBe(r.startedAt);
+    expect(r.scheduleEnd(1000, 5000)).toEqual({ ok: true });
+    expect(r.season).toMatchObject({ endsAt: 1000, nextStartsAt: 5000 });
+    expect(r.restartDue(6000)).toBe(false); // noch nicht beendet
+    r.end(1000);
+    expect(r.nextStartsAt).toBe(5000);
+    expect(r.restartDue(4999)).toBe(false);
+    expect(r.restartDue(5000)).toBe(true);
+    const checked = checkSnapshot(JSON.parse(JSON.stringify(r.snapshot())));
+    expect(checked.ok && checked.snapshot.nextStartsAt).toBe(5000);
+    const loaded = GameRoom.fromSnapshot(checked.ok ? checked.snapshot : r.snapshot(), options());
+    expect(loaded.restartDue(5000)).toBe(true);
+    loaded.restart(7, 2, 9000);
+    expect(loaded.nextStartsAt).toBeNull();
+    expect(loaded.season).toEqual({ endsAt: null, endedAt: null, startedAt: 9000 });
+    expect(loaded.snapshot()).not.toHaveProperty('nextStartsAt');
+    // ohne geplanten Start (z. B. Season, die vor Phase 125 endete): keine Pause, kein automatischer Start
+    const old = room();
+    old.scheduleEnd(1000);
+    old.end(1000);
+    expect(old.nextStartsAt).toBeNull();
+    expect(old.restartDue(Number.MAX_SAFE_INTEGER)).toBe(false);
   });
 });
 

@@ -62,31 +62,46 @@ export function NewSeasonForm({ admin, season }: { admin: AdminApi; season: Seas
   );
 }
 
-/** Ende der Season ankündigen, verschieben oder aufheben (Phase 90). Prüfung und Grenzen macht der Server. */
+/**
+ * Ende der Season ankündigen, verschieben oder aufheben (Phase 90). Prüfung und Grenzen macht der Server. Seit Phase 125
+ * optional mit dem Start der nächsten Season (leer = sofort beim Ende); nach dem Ende zeigt es die Pause bis dahin.
+ */
 export function SeasonEndForm({ admin, season }: { admin: AdminApi; season: SeasonSchedule }) {
   const i18n = useI18n();
   const { m, fmtDateTime } = i18n;
   const t = m.adminSeasons;
   const [value, setValue] = useState(() => (season.endsAt !== null ? toLocalInput(season.endsAt) : ''));
+  const [nextValue, setNextValue] = useState(() => (season.nextStartsAt !== undefined ? toLocalInput(season.nextStartsAt) : ''));
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
   const request = useRequest(admin.seasons.scheduleEnd, admin.lastResult, (answer) =>
     setNotice(answer.result.ok ? { ok: true, text: t.endSaved } : { ok: false, text: t.endErrors[answer.result.reason] ?? codeText(i18n, answer.result.reason) }),
   );
   const date = (at: number) => fmtDateTime(new Date(at).toISOString());
   const inputId = useId();
+  const nextId = useId();
+  const nextHintId = useId();
 
-  if (season.endedAt !== null) return <p className="notice">{t.endReached(date(season.endedAt))}</p>;
+  if (season.endedAt !== null) {
+    return (
+      <p className="notice" data-testid="season-paused-admin">
+        {season.nextStartsAt !== undefined ? t.pausedUntil(date(season.endedAt), date(season.nextStartsAt)) : t.endReached(date(season.endedAt))}
+      </p>
+    );
+  }
   const parsed = value ? new Date(value).getTime() : Number.NaN;
-  const submit = (endsAt: number | null) => {
+  // leer = sofort beim Ende; ein unvollständiger Wert sperrt das Absenden
+  const parsedNext = nextValue ? new Date(nextValue).getTime() : null;
+  const nextValid = parsedNext === null || Number.isFinite(parsedNext);
+  const submit = (endsAt: number | null, nextStartsAt: number | null) => {
     setNotice(null);
-    request.run(endsAt);
+    request.run(endsAt, nextStartsAt);
   };
   return (
     <form
       className="season-end-form"
       onSubmit={(ev) => {
         ev.preventDefault();
-        if (Number.isFinite(parsed)) submit(parsed);
+        if (Number.isFinite(parsed) && nextValid) submit(parsed, parsedNext);
       }}
     >
       <p className="dim">{t.endIntro}</p>
@@ -94,12 +109,26 @@ export function SeasonEndForm({ admin, season }: { admin: AdminApi; season: Seas
         <label htmlFor={inputId}>{t.endLabel}</label>
         <input id={inputId} type="datetime-local" value={value} onChange={(ev) => setValue(ev.target.value)} />
       </div>
+      <div className="field">
+        <label htmlFor={nextId}>{t.nextLabel}</label>
+        <input id={nextId} type="datetime-local" value={nextValue} aria-describedby={nextHintId} onChange={(ev) => setNextValue(ev.target.value)} />
+        <small id={nextHintId} className="field-hint dim">
+          {t.nextHint}
+        </small>
+      </div>
       <div className="admin-actions">
-        <button className="primary" type="submit" disabled={request.pending || !Number.isFinite(parsed)}>
+        <button className="primary" type="submit" disabled={request.pending || !Number.isFinite(parsed) || !nextValid}>
           {season.endsAt === null ? t.endSet : t.endChange}
         </button>
         {season.endsAt !== null && (
-          <button type="button" disabled={request.pending} onClick={() => submit(null)}>
+          <button
+            type="button"
+            disabled={request.pending}
+            onClick={() => {
+              setNextValue('');
+              submit(null, null);
+            }}
+          >
             {t.endClear}
           </button>
         )}

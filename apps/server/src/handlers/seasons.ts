@@ -40,19 +40,27 @@ export const seasonHandlers: HandlerTable<
   /**
    * Ende der Season ankündigen, verschieben oder aufheben (Phase 90). Der Termin muss in der Zukunft liegen und höchstens
    * SEASON_END_MAX_DAYS entfernt sein; der Server plant danach den Zeitgeber neu und schickt allen SEASON_UPDATE.
+   * Phase 125: Ein Start der nächsten Season braucht ein Ende und muss danach liegen (ebenfalls höchstens
+   * SEASON_END_MAX_DAYS entfernt); ohne startet die nächste Season sofort beim Ende.
    */
   ADMIN_SEASON_SCHEDULE: {
     needs: 'admin',
     handle(ctx, socket, conn, msg) {
       const { room } = ctx;
       const now = ctx.now();
+      const next = msg.nextStartsAt ?? null;
+      const latest = now + SEASON_END_MAX_DAYS * DAY_MS;
       let result: ValidationResult;
       if (msg.endsAt !== null && msg.endsAt <= now) result = { ok: false, reason: 'SEASON_END_IN_PAST' };
-      else if (msg.endsAt !== null && msg.endsAt > now + SEASON_END_MAX_DAYS * DAY_MS) result = { ok: false, reason: 'SEASON_END_TOO_FAR' };
-      else result = room.scheduleEnd(msg.endsAt);
+      else if (msg.endsAt !== null && msg.endsAt > latest) result = { ok: false, reason: 'SEASON_END_TOO_FAR' };
+      else if (next !== null && msg.endsAt === null) result = { ok: false, reason: 'SEASON_NEXT_START_WITHOUT_END' };
+      else if (next !== null && msg.endsAt !== null && next <= msg.endsAt) result = { ok: false, reason: 'SEASON_NEXT_START_BEFORE_END' };
+      else if (next !== null && next > latest) result = { ok: false, reason: 'SEASON_END_TOO_FAR' };
+      else result = room.scheduleEnd(msg.endsAt, next);
       ctx.send(socket, { type: 'ADMIN_RESULT', requestId: msg.requestId, result });
       if (!result.ok) return;
-      ctx.log(`Season-Ende ${msg.endsAt === null ? 'aufgehoben' : `angekündigt für ${new Date(msg.endsAt).toISOString()}`} von ${conn.account?.username ?? conn.empireId}`);
+      const nextText = next === null ? '' : `, nächste Season ab ${new Date(next).toISOString()}`;
+      ctx.log(`Season-Ende ${msg.endsAt === null ? 'aufgehoben' : `angekündigt für ${new Date(msg.endsAt).toISOString()}${nextText}`} von ${conn.account?.username ?? conn.empireId}`);
       ctx.changed();
       ctx.seasonScheduleChanged();
     },

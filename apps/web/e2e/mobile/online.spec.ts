@@ -1,5 +1,5 @@
 import { expect, test } from '../test';
-import { E2E_PASSWORD, registerOnline } from '../online-helpers';
+import { E2E_PASSWORD, registerOnline, rememberOlderSeason } from '../online-helpers';
 import { openTab, resetStorage } from '../nav';
 import { expectMobileLayout, forEachWidth } from './helpers';
 
@@ -114,6 +114,25 @@ forEachWidth((width) => {
     await deleteForm.getByRole('button', { name: 'Endgültig löschen' }).tap();
     await expect(page.getByRole('alert')).toContainText('Das Konto wurde gelöscht.');
     await expectMobileLayout(page, width, 'Konto gelöscht');
+  });
+
+  test('Hinweis „Neue Season gestartet“ passt auf den Bildschirm (Phase 125)', async ({ page }) => {
+    await resetStorage(page);
+    await rememberOlderSeason(page);
+    await registerOnline(page, {
+      empire: `Neu ${width}`,
+      touch: true,
+      beforeFound: async (p) => {
+        await expect(p.getByTestId('new-season-notice')).toBeVisible();
+        await expectMobileLayout(p, width, 'Neue Season (Beitritt)');
+      },
+    });
+    const notice = page.getByTestId('new-season-notice');
+    await expect(notice.getByRole('button', { name: 'Meine Seasons' })).toBeVisible();
+    await expectMobileLayout(page, width, 'Neue Season');
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-125-neue-season.png`, fullPage: true });
+    await notice.getByRole('button', { name: 'Hinweis schließen' }).tap();
+    await expect(notice).toHaveCount(0);
   });
 
   test('Konto ohne Imperium löschen passt auf den Bildschirm (Phase 112)', async ({ page }) => {

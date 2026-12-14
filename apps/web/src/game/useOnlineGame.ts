@@ -33,6 +33,7 @@ import {
   type OnlineState,
 } from './online';
 import { EMPTY_CHAT_PREFS, keepOwnAlliance, loadChatPrefs, markChannelSeen, saveChatPrefs, totalUnread, unreadByChannel, type ChatPrefs } from './chat';
+import { noteSeason } from './seasonSeen';
 import { browserStorage, type AccountApi, type AdminApi, type ChatApi, type GameApi, type ReportsQuery } from './useGame';
 
 /** Ablehnungsgrund, wenn gerade keine Verbindung besteht (nur im Frontend). */
@@ -62,6 +63,12 @@ export interface OnlineController {
   forget: () => void;
   /** Feedback über die laufende Verbindung (mit Konto und Imperium); null ohne Partie oder Verbindung */
   sendFeedback: (draft: FeedbackDraft, context: FeedbackContext) => Promise<FeedbackOutcome> | null;
+  /**
+   * Phase 125: Seit dem letzten Besuch hat auf diesem Server eine neue Season begonnen (Hinweis „Neue Season
+   * gestartet“, einmalig bis zum Schließen); auch, wenn der Browser beim Wechsel nicht verbunden war.
+   */
+  newSeason: boolean;
+  dismissNewSeason: () => void;
 }
 
 /** @param fixedUrl fester Spielserver (ohne Serverwahl); gespeicherte Anmeldungen bei anderen Servern werden verworfen */
@@ -347,7 +354,7 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
     [sendRequest],
   );
   const scheduleSeasonEnd = useCallback(
-    (endsAt: number | null) => sendRequest((requestId) => ({ type: 'ADMIN_SEASON_SCHEDULE', requestId, endsAt })),
+    (endsAt: number | null, nextStartsAt: number | null) => sendRequest((requestId) => ({ type: 'ADMIN_SEASON_SCHEDULE', requestId, endsAt, nextStartsAt })),
     [sendRequest],
   );
   const startNewSeason = useCallback(() => sendRequest((requestId) => ({ type: 'ADMIN_SEASON_NEW', requestId })), [sendRequest]);
@@ -395,6 +402,16 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
 
   // Chat: Lesemarken je Server und Kanal, im localStorage dieses Browsers
   const serverUrl = state.request?.url ?? null;
+
+  // Phase 125: Season-Wechsel seit dem letzten Besuch erkennen (Start der Season je Server im localStorage)
+  const [newSeason, setNewSeason] = useState(false);
+  const seasonStartedAt = state.seasonStartedAt;
+  useEffect(() => {
+    const s = browserStorage();
+    if (!serverUrl || !s || seasonStartedAt === null) return;
+    if (noteSeason(s, serverUrl, seasonStartedAt)) setNewSeason(true);
+  }, [serverUrl, seasonStartedAt]);
+  const dismissNewSeason = useCallback(() => setNewSeason(false), []);
   const [chatPrefs, setChatPrefs] = useState<ChatPrefs>(EMPTY_CHAT_PREFS);
   useEffect(() => {
     const s = browserStorage();
@@ -563,5 +580,5 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
     [live, state, check, dispatch, dismissNotice, chat, admin, account, reports],
   );
 
-  return { game, state, savedRecord, account, join, resume, createEmpire, linkEmpire, leave, logout, forget, sendFeedback };
+  return { game, state, savedRecord, account, join, resume, createEmpire, linkEmpire, leave, logout, forget, sendFeedback, newSeason, dismissNewSeason };
 }

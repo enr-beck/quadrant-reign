@@ -454,6 +454,15 @@ describe('Admin: Seasons (Phase 70)', () => {
     expect(parseClientMessage({ type: 'ADMIN_SEASON_SCHEDULE', requestId: 4, endsAt: 1_800_000_000_000 })).toEqual({ type: 'ADMIN_SEASON_SCHEDULE', requestId: 4, endsAt: 1_800_000_000_000 });
     expect(parseClientMessage({ type: 'ADMIN_SEASON_SCHEDULE', requestId: 4, endsAt: null })).toEqual({ type: 'ADMIN_SEASON_SCHEDULE', requestId: 4, endsAt: null });
     for (const endsAt of [undefined, -5, 1.5, 'morgen']) expect(parseClientMessage({ type: 'ADMIN_SEASON_SCHEDULE', requestId: 4, endsAt })).toBeNull();
+    // Phase 125: Start der nächsten Season; null bzw. fehlend = sofort beim Ende
+    expect(parseClientMessage({ type: 'ADMIN_SEASON_SCHEDULE', requestId: 4, endsAt: 1_800_000_000_000, nextStartsAt: 1_800_000_100_000 })).toEqual({
+      type: 'ADMIN_SEASON_SCHEDULE',
+      requestId: 4,
+      endsAt: 1_800_000_000_000,
+      nextStartsAt: 1_800_000_100_000,
+    });
+    expect(parseClientMessage({ type: 'ADMIN_SEASON_SCHEDULE', requestId: 4, endsAt: 1_800_000_000_000, nextStartsAt: null })).toEqual({ type: 'ADMIN_SEASON_SCHEDULE', requestId: 4, endsAt: 1_800_000_000_000 });
+    for (const nextStartsAt of [-5, 1.5, 'später']) expect(parseClientMessage({ type: 'ADMIN_SEASON_SCHEDULE', requestId: 4, endsAt: null, nextStartsAt })).toBeNull();
     expect(parseServerMessage({ type: 'ADMIN_SEASONS', requestId: 1, available: true, current: {}, seasons: [] })).not.toBeNull();
     expect(parseServerMessage({ type: 'ADMIN_SEASON', requestId: 2 })).not.toBeNull();
     expect(parseServerMessage({ type: 'ADMIN_SEASON_ARCHIVED', requestId: 3, season: null })).not.toBeNull();

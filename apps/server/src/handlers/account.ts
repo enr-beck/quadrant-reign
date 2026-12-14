@@ -140,6 +140,7 @@ export const accountHandlers: HandlerTable<'AUTH' | 'LOGOUT' | 'CHANGE_PASSWORD'
         session: result.session,
         empireId,
         empireName: empireId === null ? null : (ctx.room.state.empires[empireId]?.name ?? null),
+        seasonStartedAt: ctx.room.startedAt,
       });
     },
   },

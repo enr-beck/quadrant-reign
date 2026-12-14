@@ -209,6 +209,8 @@ export interface OnlineState {
   adminPasswordReset: AdminPasswordReset | null;
   /** angekündigtes bzw. erreichtes Ende der Season (Phase 90) */
   season: SeasonSchedule;
+  /** Phase 125: Start der laufenden Season (aus AUTH_OK bzw. der Season); null, solange unbekannt */
+  seasonStartedAt: number | null;
   /** letzte Seiten aus dem eigenen Berichtsarchiv (Phase 66), älteste zuerst, höchstens REPORT_PAGES_KEPT */
   reportsPages: ReportsPage[];
 }
@@ -315,6 +317,7 @@ export const INITIAL_ONLINE_STATE: OnlineState = {
   adminSettings: null,
   adminPasswordReset: null,
   season: { endsAt: null, endedAt: null },
+  seasonStartedAt: null,
   reportsPages: [],
 };
 
@@ -376,6 +379,7 @@ export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineSta
             // Das Passwort wird nicht länger gebraucht
             request: { url, session: msg.session },
             error: null,
+            seasonStartedAt: msg.seasonStartedAt ?? state.seasonStartedAt,
           };
         }
         case 'WELCOME':
@@ -393,6 +397,7 @@ export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineSta
             admin: msg.admin,
             adminEmpires: msg.adminEmpires,
             season: msg.season,
+            seasonStartedAt: msg.season.startedAt ?? state.seasonStartedAt,
             adminView: msg.admin ? state.adminView : null,
             adminLog: msg.admin ? state.adminLog : [],
             adminFeedback: msg.admin ? state.adminFeedback : [],
@@ -408,7 +413,7 @@ export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineSta
             adminChatReportsOpen: msg.admin ? state.adminChatReportsOpen : 0,
           };
         case 'SEASON_UPDATE':
-          return { ...state, season: msg.season };
+          return { ...state, season: msg.season, seasonStartedAt: msg.season.startedAt ?? state.seasonStartedAt };
         case 'TICK_TIMING':
           return { ...state, tickIntervalMs: msg.tickIntervalMs, nextTickAt: event.receivedAt + msg.msUntilNextTick };
         case 'ADMIN_SETTINGS':

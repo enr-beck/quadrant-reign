@@ -142,7 +142,8 @@ export interface AdminApi {
     queryDetail: (matchId: string) => number | null;
     archive: () => number | null;
     /** Ende der Season festlegen bzw. mit null aufheben (Phase 90); Antwort in `lastResult` */
-    scheduleEnd: (endsAt: number | null) => number | null;
+    /** Phase 125: `nextStartsAt` = Start der nächsten Season nach dem Ende, null = sofort */
+    scheduleEnd: (endsAt: number | null, nextStartsAt: number | null) => number | null;
     /** Phase 125: neue Season starten; Antwort in `lastResult`, danach trennt der Server alle Verbindungen */
     startNew: () => number | null;
   };

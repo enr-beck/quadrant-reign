@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { PASSWORD_MAX_LENGTH, RACE_IDS, USERNAME_MAX_LENGTH, type Emblem, type RaceId } from '@quadrant-reign/game-core';
 import { EmblemEditor, randomEmblem } from '../components/EmblemEditor';
+import { NewSeasonNotice } from '../components/NewSeasonNotice';
 import { SeasonOverview } from '../components/SeasonOverview';
 import { StartHero } from '../components/StartHero';
 import type { OnlineError, OnlinePhase, OnlineRecord, JoinRequest } from '../game/online';
@@ -35,6 +36,9 @@ export interface OnlineJoinProps {
   onLinkEmpire: () => void;
   /** Konto (angemeldet ohne Imperium): löschen ohne Spiel (Phase 112) */
   account: AccountApi | null;
+  /** Phase 125: seit dem letzten Besuch hat eine neue Season begonnen (Hinweis bis zum Schließen) */
+  newSeason: boolean;
+  onDismissNewSeason: () => void;
 }
 
 /** Auswahl der Rasse mit Beschreibung, Boni und Spezialschiff. */
@@ -101,6 +105,7 @@ function OnlineStart({ online }: { online: OnlineJoinProps }) {
     return (
       <>
         {error}
+        {online.newSeason && <NewSeasonNotice account onDismiss={online.onDismissNewSeason} />}
         <div className="resume">
           <span>{t.loggedInAs(online.username ?? '')}</span>
           <button className="danger" onClick={online.onLogout}>

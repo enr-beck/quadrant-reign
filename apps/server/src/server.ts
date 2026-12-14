@@ -285,7 +285,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
 
   /**
    * Angekündigtes Ende erreicht (Phase 90): Season als beendet markieren, speichern, als beendet archivieren und allen
-   * Bescheid geben. Danach laufen keine Ticks mehr; der Betreiber startet die nächste Partie (`season end`, Neustart).
+   * Bescheid geben. Danach laufen keine Ticks mehr. Die nächste Season startet seasonOver bzw. der Zeitgeber.
    */
   function endSeason(winnerId?: EmpireId): void {
     const at = now();
@@ -325,8 +325,22 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     for (const socket of clients.keys()) socket.close(CLOSE_CODE_NEW_SEASON, 'new season');
   }
 
+  /**
+   * Season zu Ende (Termin oder Siegbedingung, Phase 125): beenden und archivieren, danach automatisch die nächste
+   * Season starten – sofort ohne geplanten Start, sonst nach der Pause (schedule). Gibt true zurück, wenn sie schon läuft.
+   */
+  function seasonOver(winnerId?: EmpireId): boolean {
+    endSeason(winnerId);
+    if (room.nextStartsAt !== null) return false;
+    startNewSeason('Season-Ende');
+    return true;
+  }
+
   function runTick(): void {
-    if (room.endDue(now())) return endSeason();
+    if (room.endDue(now())) {
+      seasonOver();
+      return;
+    }
     if (room.ended) return;
     let winner: EmpireId | null = null;
     try {
@@ -339,7 +353,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     }
     // Siegbedingung erfüllt (Phase 125): Season endet sofort mit Sieger
     if (winner !== null) {
-      endSeason(winner);
+      if (seasonOver(winner)) return;
       const admins = ctx.adminEmpires();
       ctx.broadcast((id) => ({ type: 'TICK_UPDATE', view: room.view(id), msUntilNextTick: 0, adminEmpires: admins }));
       return schedule();
@@ -352,11 +366,14 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     ctx.broadcastAdmin();
   }
 
-  /** Nächster Tick bzw. das angekündigte Ende, je nachdem, was früher kommt; nach dem Ende kein Zeitgeber mehr. */
+  /**
+   * Nächster Tick bzw. das angekündigte Ende, je nachdem, was früher kommt. Nach dem Ende nur noch der Start der
+   * nächsten Season (Pause, Phase 125); ohne geplanten Start kein Zeitgeber mehr.
+   */
   function schedule(): void {
     if (timer) clearTimeout(timer);
     timer = null;
-    if (room.ended) return;
+    if (room.ended) return scheduleRestart();
     const endsAt = room.season.endsAt;
     const endFirst = endsAt !== null && endsAt <= nextTickAt;
     const wait = Math.max(0, (endFirst ? endsAt : nextTickAt) - now());
@@ -368,9 +385,26 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
           // nur neu planen
         } else if (endFirst) {
           // setTimeout kann ~1 ms zu früh feuern: erst beenden, wenn das Ende wirklich erreicht ist, sonst neu planen
-          if (room.endDue(now())) endSeason();
+          if (room.endDue(now()) && seasonOver()) return;
         } else runTick();
         schedule();
+      },
+      capped ? MAX_TIMEOUT_MS : wait,
+    );
+  }
+
+  /** Pause nach dem Ende (Phase 125): zum geplanten Start die nächste Season anlegen; überlange Wartezeiten nur neu planen. */
+  function scheduleRestart(): void {
+    const startsAt = room.nextStartsAt;
+    if (startsAt === null) return;
+    const wait = Math.max(0, startsAt - now());
+    const capped = wait > MAX_TIMEOUT_MS;
+    timer = setTimeout(
+      () => {
+        timer = null;
+        // setTimeout kann ~1 ms zu früh feuern: dann nur neu planen
+        if (!capped && room.restartDue(now())) startNewSeason('Zeitplan');
+        else schedule();
       },
       capped ? MAX_TIMEOUT_MS : wait,
     );

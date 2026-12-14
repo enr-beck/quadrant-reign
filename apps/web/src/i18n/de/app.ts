@@ -327,6 +327,11 @@ export const status = {
 /** Hinweis auf das angekündigte bzw. erreichte Ende der Season (Phase 90). */
 export const seasonEnd = {
   announced: (at: N, remaining: N) => `Die Season endet am ${at} (${remaining}). Dann zählt der Stand der Rangliste.`,
+  /** Phase 125: was nach dem Ende kommt */
+  nextAt: (at: N) => `Die nächste Season startet am ${at}.`,
+  nextNow: 'Danach startet sofort die nächste Season.',
+  paused: (at: N, remaining: N) => `Season beendet – die nächste Season startet am ${at} (${remaining}). Bis dahin bleibt die Welt eingefroren.`,
+  pausedWon: (name: string) => `${name} hat die Siegbedingung erfüllt.`,
   ended: (at: N) => `Die Season ist am ${at} zu Ende gegangen. Die Welt ist eingefroren; Rangliste, Berichte und Chat bleiben bis zur nächsten Season sichtbar.`,
   rankingLink: 'Zur Rangliste',
   inDays: (n: number) => (n === 1 ? 'in 1 Tag' : `in ${n} Tagen`),
@@ -337,6 +342,16 @@ export const seasonEnd = {
   wonBy: (name: string, at: N) => `Die Season ist am ${at} zu Ende gegangen: ${name} hat die Siegbedingung erfüllt. Die Welt ist eingefroren; Rangliste, Berichte und Chat bleiben bis zur nächsten Season sichtbar.`,
   victoryRule: (share: N, ticks: N) => `Siegbedingung: Wer ${share} % aller Punkte ${ticks} Ticks lang hält, gewinnt die Season vorzeitig.`,
   victoryStreak: (name: string, ticks: N) => `${name} hält die Schwelle: Sieg in ${ticks} Ticks, wenn niemand aufholt.`,
+};
+
+/** Hinweis nach einem Season-Wechsel (Phase 125) */
+export const newSeason = {
+  title: 'Neue Season gestartet',
+  text: 'Die letzte Season ist beendet und archiviert, die Galaxie ist neu.',
+  join: 'Gründe ein neues Imperium, um mitzuspielen. Im Spiel findest du die Abschlussrangliste in der Hall of Fame (Rangliste) und deine Platzierung unter „Meine Seasons“ (Konto).',
+  hallOfFame: 'Abschlussrangliste (Hall of Fame)',
+  mySeasons: 'Meine Seasons',
+  dismiss: 'Hinweis schließen',
 };
 
 export const emblem = {

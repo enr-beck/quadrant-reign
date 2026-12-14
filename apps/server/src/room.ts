@@ -77,6 +77,8 @@ export interface RoomSnapshot {
   endsAt?: number;
   /** tatsächliches Ende der Season (Phase 90); fehlt, solange sie läuft */
   endedAt?: number;
+  /** Phase 125: Start der nächsten Season nach dem Ende; fehlt, wenn sie sofort beim Ende startet */
+  nextStartsAt?: number;
   /** Tickdauer wurde in dieser Season geändert (Phase 100); fehlt sonst */
   tickChanged?: true;
   /** Phase 125: laufende Serie der Siegbedingung; fehlt ohne */
@@ -140,6 +142,8 @@ export class GameRoom {
   startedAt: number;
   /** Phase 125: Siegbedingung in Prozent (Server-Einstellung, 0 = aus), laufende Serie und Sieger */
   private victoryShare = 0;
+  /** Phase 125: Start der nächsten Season nach dem Ende (ms seit 1970); null = sofort beim Ende */
+  private nextStart: number | null;
   private victoryStreak: VictoryStreak | null;
   private winnerId: EmpireId | null;
   /** Serie vor dem letzten updateVictory (für victoryChanged) */
@@ -159,8 +163,9 @@ export class GameRoom {
     adminLog: readonly AdminLogEntry[] = [],
     matchId: string = randomUUID(),
     startedAt?: number,
-    season: { endsAt?: number; endedAt?: number; tickChanged?: boolean; victoryStreak?: VictoryStreak; winnerId?: EmpireId } = {},
+    season: { endsAt?: number; endedAt?: number; nextStartsAt?: number; tickChanged?: boolean; victoryStreak?: VictoryStreak; winnerId?: EmpireId } = {},
   ) {
+    this.nextStart = season.nextStartsAt ?? null;
     this.victoryStreak = season.victoryStreak ?? null;
     this.winnerId = season.winnerId ?? null;
     this.matchId = matchId;
@@ -205,6 +210,7 @@ export class GameRoom {
     this.startedAt = at;
     this.plannedEnd = null;
     this.endTime = null;
+    this.nextStart = null;
     this.tickDurationChanged = false;
     this.victoryStreak = null;
     this.winnerId = null;
@@ -247,6 +253,7 @@ export class GameRoom {
     return new GameRoom(snapshot.state, snapshot.players, options, snapshot.adminLog ?? [], snapshot.matchId, snapshot.startedAt, {
       ...(snapshot.endsAt !== undefined ? { endsAt: snapshot.endsAt } : {}),
       ...(snapshot.endedAt !== undefined ? { endedAt: snapshot.endedAt } : {}),
+      ...(snapshot.nextStartsAt !== undefined ? { nextStartsAt: snapshot.nextStartsAt } : {}),
       ...(snapshot.tickChanged ? { tickChanged: true } : {}),
       ...(snapshot.victoryStreak ? { victoryStreak: snapshot.victoryStreak } : {}),
       ...(snapshot.winnerId !== undefined ? { winnerId: snapshot.winnerId } : {}),
@@ -267,6 +274,7 @@ export class GameRoom {
       startedAt: this.startedAt,
       ...(this.plannedEnd !== null ? { endsAt: this.plannedEnd } : {}),
       ...(this.endTime !== null ? { endedAt: this.endTime } : {}),
+      ...(this.nextStart !== null ? { nextStartsAt: this.nextStart } : {}),
       ...(this.tickDurationChanged ? { tickChanged: true as const } : {}),
       ...(this.victoryStreak ? { victoryStreak: this.victoryStreak } : {}),
       ...(this.winnerId !== null ? { winnerId: this.winnerId } : {}),
@@ -293,6 +301,8 @@ export class GameRoom {
     return {
       endsAt: this.plannedEnd,
       endedAt: this.endTime,
+      startedAt: this.startedAt,
+      ...(this.nextStart !== null ? { nextStartsAt: this.nextStart } : {}),
       ...(this.victoryShare > 0 && !this.ended ? { victoryShare: this.victoryShare } : {}),
       ...(this.victoryStreak && !this.ended ? { victoryStreak: this.victoryStreak } : {}),
       ...(this.winnerId !== null ? { winnerId: this.winnerId } : {}),
@@ -304,11 +314,28 @@ export class GameRoom {
     return this.endTime !== null;
   }
 
-  /** Ende ankündigen, verschieben oder (null) aufheben; nach dem Ende nicht mehr. Die Prüfung des Zeitpunkts macht der Server. */
-  scheduleEnd(endsAt: number | null): ValidationResult {
+  /**
+   * Ende ankündigen, verschieben oder (null) aufheben; nach dem Ende nicht mehr. Die Prüfung der Zeitpunkte macht der
+   * Server. `nextStartsAt` (Phase 125): Start der nächsten Season nach dem Ende, null = sofort beim Ende.
+   */
+  scheduleEnd(endsAt: number | null, nextStartsAt: number | null = null): ValidationResult {
     if (this.ended) return { ok: false, reason: SEASON_ENDED };
     this.plannedEnd = endsAt;
+    this.nextStart = nextStartsAt;
     return { ok: true };
+  }
+
+  /**
+   * Start der nächsten Season nach dem Ende (Phase 125); null = sofort beim Ende. Bei einer Season, die schon vor
+   * Phase 125 ohne Termin endete, ebenfalls null: sie bleibt eingefroren, bis der Admin eine neue startet.
+   */
+  get nextStartsAt(): number | null {
+    return this.nextStart;
+  }
+
+  /** Pause nach dem Ende vorbei (Phase 125): die Season ist beendet und der geplante Start erreicht. */
+  restartDue(now: number): boolean {
+    return this.ended && this.nextStart !== null && now >= this.nextStart;
   }
 
   /** Das angekündigte Ende ist erreicht (`now` ≥ `endsAt`), die Season aber noch nicht beendet. */
@@ -316,7 +343,7 @@ export class GameRoom {
     return !this.ended && this.plannedEnd !== null && now >= this.plannedEnd;
   }
 
-  /** Season beenden: die Welt bleibt eingefroren, bis der Betreiber eine neue Partie startet. */
+  /** Season beenden: die Welt bleibt eingefroren, bis die nächste Season startet (sofort, zum Termin oder per Admin-Knopf). */
   end(at: number, winnerId?: EmpireId): void {
     if (this.ended) return;
     this.endTime = at;
@@ -573,6 +600,7 @@ export function checkSnapshot(value: unknown): { ok: true; snapshot: RoomSnapsho
   const time = (raw: unknown) => (typeof raw === 'number' && Number.isFinite(raw) ? raw : undefined);
   const endsAt = time((value as { endsAt?: unknown }).endsAt);
   const endedAt = time((value as { endedAt?: unknown }).endedAt);
+  const nextStartsAt = time((value as { nextStartsAt?: unknown }).nextStartsAt);
   const tickChanged = (value as { tickChanged?: unknown }).tickChanged === true;
   // Phase 125: Serie der Siegbedingung und Sieger; Ungültiges fällt still weg
   const rawStreak = (value as { victoryStreak?: unknown }).victoryStreak as { empireId?: unknown; since?: unknown } | undefined;
@@ -591,6 +619,7 @@ export function checkSnapshot(value: unknown): { ok: true; snapshot: RoomSnapsho
       ...(startedAt !== undefined ? { startedAt } : {}),
       ...(endsAt !== undefined ? { endsAt } : {}),
       ...(endedAt !== undefined ? { endedAt } : {}),
+      ...(nextStartsAt !== undefined ? { nextStartsAt } : {}),
       ...(tickChanged ? { tickChanged: true as const } : {}),
       ...(victoryStreak ? { victoryStreak } : {}),
       ...(winnerId !== undefined ? { winnerId } : {}),

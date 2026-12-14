@@ -7,6 +7,7 @@ import { DEFAULT_CONFIG } from '../../src/config';
 import { ServerSettings, settingDefaults } from '../../src/settings';
 import { SEASON_SERIES_TOP } from '../../src/seasonAdmin';
 import { SeasonStore } from '../../src/seasons';
+import { checkSnapshot, GameRoom } from '../../src/room';
 import { server, room, start, connect, closeAll, stopServer } from './helpers';
 
 // Spielserver: Seasons im Admin-Bereich und Season-Ende
@@ -108,7 +109,7 @@ describe('Season-Ende (Phase 90)', () => {
     await start(60_000, {}, { adminAccounts: ['Cap'], seasons: { store, rawDir, sampleEvery: 100 } });
     const admin = await connect();
     const adminWelcome = await admin.join('Cap', 'collective');
-    expect(adminWelcome.season).toEqual({ endsAt: null, endedAt: null });
+    expect(adminWelcome.season).toMatchObject({ endsAt: null, endedAt: null });
     const player = await connect();
     await player.join('Test');
 
@@ -129,7 +130,7 @@ describe('Season-Ende (Phase 90)', () => {
     result = admin.next('ADMIN_RESULT');
     admin.send({ type: 'ADMIN_SEASON_SCHEDULE', requestId: 4, endsAt: far });
     expect((await result).result).toEqual({ ok: true });
-    expect((await update).season).toEqual({ endsAt: far, endedAt: null });
+    expect((await update).season).toMatchObject({ endsAt: far, endedAt: null });
     const guest = await connect();
     const info = guest.next('SEASONS_INFO');
     guest.send({ type: 'SEASONS_INFO_QUERY', requestId: 9 });
@@ -138,16 +139,18 @@ describe('Season-Ende (Phase 90)', () => {
     // aufheben
     update = player.next('SEASON_UPDATE');
     admin.send({ type: 'ADMIN_SEASON_SCHEDULE', requestId: 5, endsAt: null });
-    expect((await update).season).toEqual({ endsAt: null, endedAt: null });
+    expect((await update).season).toMatchObject({ endsAt: null, endedAt: null });
 
-    // kurz vor dem Ende: der Zeitgeber beendet die Season ohne weiteren Tick
+    // kurz vor dem Ende: der Zeitgeber beendet die Season ohne weiteren Tick (mit Pause bis zur nächsten Season, Phase 125)
     const soon = Date.now() + 150;
+    const nextStart = soon + 86_400_000;
     update = player.next('SEASON_UPDATE');
-    admin.send({ type: 'ADMIN_SEASON_SCHEDULE', requestId: 6, endsAt: soon });
+    admin.send({ type: 'ADMIN_SEASON_SCHEDULE', requestId: 6, endsAt: soon, nextStartsAt: nextStart });
     expect((await update).season.endedAt).toBeNull();
     const ended = await player.next('SEASON_UPDATE');
     expect(ended.season.endsAt).toBe(soon);
     expect(ended.season.endedAt).toBeGreaterThanOrEqual(soon);
+    expect(ended.season.nextStartsAt).toBe(nextStart);
     expect(room.ended).toBe(true);
     expect(store.get(room.matchId)?.endedAt).toBe(ended.season.endedAt);
     expect(existsSync(join(rawDir, `${room.matchId}.json`))).toBe(true);
@@ -182,10 +185,10 @@ describe('Season-Ende (Phase 90)', () => {
   it('übernimmt SEASON_END_AT nur als Vorgabe für ein künftiges Ende', async () => {
     const preset = Date.now() + 86_400_000;
     await start(60_000, {}, { seasonEndAt: preset });
-    expect(room.season).toEqual({ endsAt: preset, endedAt: null });
+    expect(room.season).toMatchObject({ endsAt: preset, endedAt: null });
     await stopServer();
     await start(60_000, {}, { seasonEndAt: Date.now() - 1000 });
-    expect(room.season).toEqual({ endsAt: null, endedAt: null });
+    expect(room.season).toMatchObject({ endsAt: null, endedAt: null });
   });
 });
 
@@ -244,11 +247,149 @@ describe('Neue Season und Siegbedingung (Phase 125)', () => {
     const player = await connect();
     const welcome = await player.join('Test');
     expect(welcome.season.victoryShare).toBe(1);
+    // mit Pause bis zur nächsten Season (sonst startet sie sofort, siehe unten)
+    const nextStart = Date.now() + 2 * 86_400_000;
+    room.scheduleEnd(Date.now() + 86_400_000, nextStart);
     // 1 % erreicht jeder Führende sofort; erst ab SEASON_VICTORY_MIN_TICK und nach der Haltedauer ist die Season gewonnen
     for (let i = 0; i < SEASON_VICTORY_MIN_TICK + 1 && !room.ended; i++) server!.tickNow();
     expect(room.ended).toBe(true);
     expect(room.state.tick).toBe(SEASON_VICTORY_MIN_TICK);
     expect(room.season.winnerId).toBeDefined();
     expect(room.snapshot().winnerId).toBe(room.season.winnerId);
+    expect(room.season.nextStartsAt).toBe(nextStart);
+  });
+
+  it('Siegbedingung ohne Pause: die nächste Season startet sofort, die alte ist mit Sieger archiviert', async () => {
+    const store = SeasonStore.open(':memory:');
+    const tmp = mkdtempSync(join(tmpdir(), 'qr-season-win-'));
+    const settings = new ServerSettings({ ...settingDefaults(DEFAULT_CONFIG), seasonVictoryShare: 1 });
+    await start(60_000, {}, { settings, seasons: { store, rawDir: join(tmp, 'seasons'), sampleEvery: 1000 } });
+    const player = await connect();
+    await player.join('Test');
+    const oldMatch = room.matchId;
+    for (let i = 0; i < SEASON_VICTORY_MIN_TICK + 1 && room.matchId === oldMatch; i++) server!.tickNow();
+    expect(room.matchId).not.toBe(oldMatch);
+    expect(room.ended).toBe(false);
+    expect(room.state.tick).toBe(0);
+    expect(store.get(oldMatch)?.endedAt).not.toBeNull();
+    await expect.poll(() => player.closeCode).toBe(CLOSE_CODE_NEW_SEASON);
+    store.close();
+    rmSync(tmp, { recursive: true, force: true });
+  });
+});
+
+describe('Automatischer Start der nächsten Season (Phase 125)', () => {
+  it('Ende ohne Startzeitpunkt: archivieren und sofort die nächste Season starten; neue Anmeldung meldet den neuen Start', async () => {
+    const store = SeasonStore.open(':memory:');
+    const tmp = mkdtempSync(join(tmpdir(), 'qr-season-auto-'));
+    await start(60_000, {}, { adminAccounts: ['Cap'], seasons: { store, rawDir: join(tmp, 'seasons'), sampleEvery: 100 } });
+    const admin = await connect();
+    const welcome = await admin.join('Cap', 'collective');
+    expect(welcome.season.startedAt).toBe(room.startedAt);
+    const oldMatch = room.matchId;
+    const oldStart = room.startedAt;
+    const result = admin.next('ADMIN_RESULT');
+    admin.send({ type: 'ADMIN_SEASON_SCHEDULE', requestId: 1, endsAt: Date.now() + 100 });
+    expect((await result).result).toEqual({ ok: true });
+    await expect.poll(() => admin.closeCode).toBe(CLOSE_CODE_NEW_SEASON);
+    expect(room.matchId).not.toBe(oldMatch);
+    expect(room.ended).toBe(false);
+    expect(room.season).toMatchObject({ endsAt: null, endedAt: null });
+    expect(store.get(oldMatch)?.endedAt).not.toBeNull();
+    // Konto meldet sich neu an: AUTH_OK nennt den Start der neuen Season (Hinweis im Client)
+    const again = await connect();
+    const auth = await again.resume(admin.session!);
+    expect(auth.empireId).toBeNull();
+    expect(auth.seasonStartedAt).toBe(room.startedAt);
+    expect(auth.seasonStartedAt).toBeGreaterThanOrEqual(oldStart);
+    store.close();
+    rmSync(tmp, { recursive: true, force: true });
+  });
+
+  it('Ende mit Startzeitpunkt: Pause mit eingefrorener Galaxie, zum Termin startet die nächste Season', async () => {
+    await start(60_000, {}, { adminAccounts: ['Cap'] });
+    const admin = await connect();
+    await admin.join('Cap', 'collective');
+    const oldMatch = room.matchId;
+    const endsAt = Date.now() + 100;
+    const nextStartsAt = endsAt + 400;
+    const update = admin.next('SEASON_UPDATE');
+    admin.send({ type: 'ADMIN_SEASON_SCHEDULE', requestId: 1, endsAt, nextStartsAt });
+    expect((await update).season).toMatchObject({ endsAt, nextStartsAt, endedAt: null });
+    const ended = await admin.next('SEASON_UPDATE');
+    expect(ended.season).toMatchObject({ endsAt, nextStartsAt });
+    expect(ended.season.endedAt).not.toBeNull();
+    // Pause: beendet, noch dieselbe Partie
+    expect(room.ended).toBe(true);
+    expect(room.matchId).toBe(oldMatch);
+    expect(admin.closeCode).toBeNull();
+    await expect.poll(() => admin.closeCode, { timeout: 3000 }).toBe(CLOSE_CODE_NEW_SEASON);
+    expect(room.matchId).not.toBe(oldMatch);
+    expect(room.ended).toBe(false);
+    expect(room.nextStartsAt).toBeNull();
+  });
+
+  it('Admin-Knopf startet die nächste Season auch während der Pause sofort', async () => {
+    await start(60_000, {}, { adminAccounts: ['Cap'] });
+    const admin = await connect();
+    await admin.join('Cap', 'collective');
+    room.scheduleEnd(Date.now() + 1000, Date.now() + 86_400_000);
+    room.end(Date.now());
+    const oldMatch = room.matchId;
+    const result = admin.next('ADMIN_RESULT');
+    admin.send({ type: 'ADMIN_SEASON_NEW', requestId: 1 });
+    expect((await result).result).toEqual({ ok: true });
+    expect(room.matchId).not.toBe(oldMatch);
+    expect(room.ended).toBe(false);
+    expect(room.nextStartsAt).toBeNull();
+  });
+
+  it('lehnt ungültige Startzeitpunkte ab: ohne Ende, nicht nach dem Ende, zu weit entfernt', async () => {
+    await start(60_000, {}, { adminAccounts: ['Cap'] });
+    const admin = await connect();
+    await admin.join('Cap', 'collective');
+    const endsAt = Date.now() + 86_400_000;
+    const cases: [number | null, number, string][] = [
+      [null, endsAt, 'SEASON_NEXT_START_WITHOUT_END'],
+      [endsAt, endsAt, 'SEASON_NEXT_START_BEFORE_END'],
+      [endsAt, endsAt - 1000, 'SEASON_NEXT_START_BEFORE_END'],
+      [endsAt, Date.now() + 400 * 86_400_000, 'SEASON_END_TOO_FAR'],
+    ];
+    let id = 0;
+    for (const [end, next, reason] of cases) {
+      const result = admin.next('ADMIN_RESULT');
+      admin.send({ type: 'ADMIN_SEASON_SCHEDULE', requestId: ++id, endsAt: end, nextStartsAt: next });
+      expect((await result).result).toEqual({ ok: false, reason });
+    }
+    expect(room.season).toMatchObject({ endsAt: null, endedAt: null });
+    expect(room.nextStartsAt).toBeNull();
+    // gültig: nach dem Ende; danach mit null wieder „sofort“
+    let result = admin.next('ADMIN_RESULT');
+    admin.send({ type: 'ADMIN_SEASON_SCHEDULE', requestId: ++id, endsAt, nextStartsAt: endsAt + 3_600_000 });
+    expect((await result).result).toEqual({ ok: true });
+    expect(room.nextStartsAt).toBe(endsAt + 3_600_000);
+    result = admin.next('ADMIN_RESULT');
+    admin.send({ type: 'ADMIN_SEASON_SCHEDULE', requestId: ++id, endsAt, nextStartsAt: null });
+    expect((await result).result).toEqual({ ok: true });
+    expect(room.nextStartsAt).toBeNull();
+  });
+
+  it('Pause übersteht einen Serverneustart: Termin im Raum-Snapshot, danach startet die nächste Season', async () => {
+    await start(60_000, {});
+    const endsAt = Date.now() + 50;
+    room.scheduleEnd(endsAt, endsAt + 300);
+    room.end(endsAt);
+    expect(room.ended).toBe(true);
+    const saved = checkSnapshot(JSON.parse(JSON.stringify(room.snapshot())));
+    expect(saved.ok && saved.snapshot.nextStartsAt).toBe(endsAt + 300);
+    await stopServer();
+    // Neustart mit dem gespeicherten Raum: noch Pause, dann die nächste Season
+    const loaded = GameRoom.fromSnapshot(saved.ok ? saved.snapshot : room.snapshot(), { maxPlayers: 4, createToken: () => 't' });
+    const oldMatch = loaded.matchId;
+    await start(60_000, {}, { room: loaded });
+    expect(loaded.ended).toBe(true);
+    expect(loaded.season.nextStartsAt).toBe(endsAt + 300);
+    await expect.poll(() => loaded.matchId, { timeout: 3000 }).not.toBe(oldMatch);
+    expect(loaded.ended).toBe(false);
   });
 });

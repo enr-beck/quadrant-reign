@@ -152,7 +152,9 @@ export const adminSeasons = {
   endedOn: (at: N) => `beendet am ${at}`,
   endTitle: 'Ende der Season',
   endIntro:
-    'Alle Spieler sehen das angekündigte Ende im Spiel und auf der Startseite. Zum Termin hält der Server die Ticks an, archiviert die Season als beendet und friert die Welt ein. Bis dahin lässt sich das Ende verschieben oder aufheben.',
+    'Alle Spieler sehen das angekündigte Ende im Spiel und auf der Startseite. Zum Termin hält der Server die Ticks an, archiviert die Season als beendet und startet danach automatisch die nächste Season. Bis dahin lässt sich das Ende verschieben oder aufheben.',
+  nextLabel: 'Start der nächsten Season (optional, deine Ortszeit)',
+  nextHint: 'Leer: Die nächste Season startet sofort beim Ende. Sonst bleibt die alte Galaxie bis dahin eingefroren sichtbar (z. B. für die Abschlussrangliste).',
   endLabel: 'Ende (deine Ortszeit)',
   endSet: 'Ende ankündigen',
   endChange: 'Ende verschieben',
@@ -160,9 +162,13 @@ export const adminSeasons = {
   endSaved: 'Gespeichert. Alle Spieler sehen den neuen Stand.',
   endErrors: {
     SEASON_END_IN_PAST: 'Das Ende muss in der Zukunft liegen.',
-    SEASON_END_TOO_FAR: 'Das Ende darf höchstens ein Jahr entfernt sein.',
+    SEASON_END_TOO_FAR: 'Ende und Start der nächsten Season dürfen höchstens ein Jahr entfernt sein.',
+    SEASON_NEXT_START_WITHOUT_END: 'Ein Start der nächsten Season braucht ein angekündigtes Ende.',
+    SEASON_NEXT_START_BEFORE_END: 'Die nächste Season muss nach dem Ende starten.',
   } as Record<string, string>,
   endReached: (at: N) => `Die Season ist am ${at} zu Ende gegangen. Die nächste Season startest du mit „Neue Season starten“.`,
+  /** Pause bis zur nächsten Season (Phase 125) */
+  pausedUntil: (at: N, next: N) => `Die Season ist am ${at} zu Ende gegangen. Die nächste Season startet automatisch am ${next}; mit „Neue Season starten“ sofort.`,
   /** Neue Season per Knopf (Phase 125) */
   newTitle: 'Neue Season',
   newIntro: 'Legt eine neue Partie an (nur KI-Imperien, alle Spieler treten neu bei). Konten, Chat-Archiv, Angriffsprotokoll und Season-Archiv bleiben.',

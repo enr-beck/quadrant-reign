@@ -10,7 +10,7 @@ describe('Konten', () => {
   it('Registrieren, Imperium gründen, auf zweitem Gerät anmelden', async () => {
     await start();
     const a = await connect();
-    expect(await a.auth('Cap')).toEqual({ type: 'AUTH_OK', username: 'Cap', session: 'session-1', empireId: null, empireName: null });
+    expect(await a.auth('Cap')).toEqual({ type: 'AUTH_OK', username: 'Cap', session: 'session-1', empireId: null, empireName: null, seasonStartedAt: expect.any(Number) });
     const w = await a.joinOnly('Imperium Cap', 'collective');
     expect(w).toMatchObject({ username: 'Cap', view: { self: { name: 'Imperium Cap', race: 'collective' } } });
 

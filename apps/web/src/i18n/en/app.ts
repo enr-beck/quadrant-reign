@@ -314,6 +314,10 @@ export const status: Messages['status'] = {
 
 export const seasonEnd: Messages['seasonEnd'] = {
   announced: (at: N, remaining: N) => `The season ends on ${at} (${remaining}). The ranking at that moment is final.`,
+  nextAt: (at: N) => `The next season starts on ${at}.`,
+  nextNow: 'The next season starts right after.',
+  paused: (at: N, remaining: N) => `Season ended – the next season starts on ${at} (${remaining}). Until then the world stays frozen.`,
+  pausedWon: (name: string) => `${name} met the victory condition.`,
   ended: (at: N) => `The season ended on ${at}. The world is frozen; ranking, reports and chat stay visible until the next season.`,
   rankingLink: 'Go to ranking',
   inDays: (n: number) => (n === 1 ? 'in 1 day' : `in ${n} days`),
@@ -323,6 +327,16 @@ export const seasonEnd: Messages['seasonEnd'] = {
   wonBy: (name: string, at: N) => `The season ended on ${at}: ${name} met the victory condition. The world is frozen; ranking, reports and chat stay visible until the next season.`,
   victoryRule: (share: N, ticks: N) => `Victory condition: whoever holds ${share} % of all points for ${ticks} ticks wins the season early.`,
   victoryStreak: (name: string, ticks: N) => `${name} holds the threshold: victory in ${ticks} ticks unless someone catches up.`,
+};
+
+/** Notice after a season change (Phase 125) */
+export const newSeason: Messages['newSeason'] = {
+  title: 'New season started',
+  text: 'The last season has ended and is archived; the galaxy is new.',
+  join: 'Found a new empire to take part. Once in the game you find the final ranking in the Hall of Fame (Ranking) and your placement under “My seasons” (Account).',
+  hallOfFame: 'Final ranking (Hall of Fame)',
+  mySeasons: 'My seasons',
+  dismiss: 'Close notice',
 };
 
 export const emblem: Messages['emblem'] = {

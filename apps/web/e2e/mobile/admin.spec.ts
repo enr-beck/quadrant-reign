@@ -65,8 +65,12 @@ forEachWidth((width) => {
     await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-38-admin-seasons.png`, fullPage: true });
     // Phase 90: Ende ankündigen; Hinweis und Formular passen, danach wieder aufheben
     await page.getByLabel('Ende (deine Ortszeit)').fill(`${new Date().getFullYear() + 1}-01-01T12:00`);
+    // Phase 125: Start der nächsten Season (Pause); das Feld hat Smartphone-Schriftgröße
+    const nextStart = page.getByLabel('Start der nächsten Season (optional, deine Ortszeit)');
+    await nextStart.fill(`${new Date().getFullYear() + 1}-01-02T12:00`);
+    expect(parseFloat(await nextStart.evaluate((el) => getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16);
     await page.getByRole('button', { name: 'Ende ankündigen' }).tap();
-    await expect(page.getByTestId('season-end-notice')).toBeVisible();
+    await expect(page.getByTestId('season-end-notice')).toContainText('Die nächste Season startet am');
     await expectMobileLayout(page, width, 'Admin-Season-Ende');
     await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-38b-season-end.png`, fullPage: true });
     await page.getByRole('button', { name: 'Ende aufheben' }).tap();

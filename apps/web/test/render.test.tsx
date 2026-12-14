@@ -29,6 +29,7 @@ import type { Session } from '../src/game/persistence';
 import { Galaxy } from '../src/views/Galaxy';
 import { Ranking } from '../src/views/Ranking';
 import { NewGame, type OnlineJoinProps } from '../src/views/NewGame';
+import { NewSeasonNotice } from '../src/components/NewSeasonNotice';
 import { Overview } from '../src/views/Overview';
 import { Quadrants } from '../src/views/Quadrants';
 import { Reports } from '../src/views/Reports';
@@ -147,6 +148,8 @@ const onlineProps = (overrides: Partial<OnlineJoinProps> = {}): OnlineJoinProps 
   onCreateEmpire: () => {},
   onLinkEmpire: () => {},
   account: null,
+  newSeason: false,
+  onDismissNewSeason: () => {},
   ...overrides,
 });
 
@@ -708,6 +711,13 @@ describe('Ansichten rendern ohne Fehler', () => {
     expect(html).toContain('href="#admin/seasons/aaaaaaaa-1111-2222-3333-444444444444"');
     expect(html).toContain('data-label="Stand"');
     expect(html).toContain('53, davon Menschen: 3');
+    // Phase 125: Startzeitpunkt der nächsten Season neben dem Ende
+    expect(html).toContain('Start der nächsten Season (optional, deine Ortszeit)');
+    expect(html).toContain('startet sofort beim Ende');
+    const pausedGame = { ...game, online: { ...game.online!, season: { endsAt: 1000, endedAt: 1000, nextStartsAt: Date.UTC(2027, 0, 2, 12) } } };
+    const paused = renderToStaticMarkup(<Admin game={pausedGame} navigate={() => {}} sub="seasons" />);
+    expect(paused).toContain('Die nächste Season startet automatisch am');
+    expect(paused).not.toContain('Start der nächsten Season (optional');
 
     const detail = renderToStaticMarkup(<Admin game={game} navigate={() => {}} sub={`seasons/${season.matchId}`} />);
     expect(detail).toContain('Season aaaaaaaa');
@@ -967,6 +977,25 @@ describe('Ansichten rendern ohne Fehler', () => {
     expect(authed).toContain('Liga');
     expect(authed).not.toContain('type="password"');
     expect(authed).not.toContain('undefined');
+    expect(authed).not.toContain('new-season-notice');
+
+    // Phase 125: nach einem Season-Wechsel einmalig der Hinweis, auf dem Beitrittsbildschirm ohne Verweise
+    const renewed = renderToStaticMarkup(
+      <NewGame onStart={() => {}} loadStatus="none" online={onlineProps({ phase: 'authenticated', username: 'Cap', newSeason: true })} />,
+    );
+    expect(renewed).toContain('Neue Season gestartet');
+    expect(renewed).toContain('Gründe ein neues Imperium');
+    expect(renewed).not.toContain('Abschlussrangliste (Hall of Fame)');
+  });
+
+  it('Hinweis „Neue Season gestartet“ im Spiel mit Verweisen (Phase 125)', () => {
+    const html = renderToStaticMarkup(<NewSeasonNotice navigate={() => {}} account onDismiss={() => {}} />);
+    expect(html).toContain('Neue Season gestartet');
+    expect(html).toContain('Abschlussrangliste (Hall of Fame)');
+    expect(html).toContain('Meine Seasons');
+    expect(html).not.toContain('Gründe ein neues Imperium');
+    // ohne Konto kein Verweis auf „Meine Seasons“
+    expect(renderToStaticMarkup(<NewSeasonNotice navigate={() => {}} account={false} onDismiss={() => {}} />)).not.toContain('Meine Seasons');
   });
 
   it.each([

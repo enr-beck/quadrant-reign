@@ -908,6 +908,9 @@ tr[data-empire]:focus { outline: none; }
 /* Racherecht läuft bald ab (Phase 105) */
 .revenge-notice { margin-bottom: 1rem; border-color: var(--warn); }
 .revenge-notice h2 { color: var(--warn); }
+.new-season-notice { margin-bottom: 1rem; border-color: var(--good); }
+.new-season-notice h2 { color: var(--good); }
+.new-season-notice p { text-align: left; }
 .revenge-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 0.8rem; }
 .away-sub { margin-top: 0.8rem; }
 .away-idle p { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.8rem; }
