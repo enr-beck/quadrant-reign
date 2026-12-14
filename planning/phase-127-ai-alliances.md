@@ -59,6 +59,20 @@ Bewertung 3 gegen 5:
 - **KI insgesamt nicht stärker** (−2 % zu ohne Diplomatie, wie mit 3), Spieler unverändert (+0,6 % zu ohne, bester Rang gleich).
 - **Angriffe der KI auf Menschen** steigen von 7 auf 13 je Seed in 1000 Ticks (ohne Diplomatie 4) – absolut weiterhin selten, aber der deutlichste Effekt; bei einer Erhöhung live beobachten. Eine Erhöhung auf 5 ist damit vertretbar, bringt aber wenig zusätzliche Wirkung, solange `AI_ALLIANCE_MAX_SHARE` bei 50 % bleibt.
 
+**Zweite Überarbeitung: Höchstanteil 30 / 50 / 70 %** (`npm run simulate -- --ticks 1000 --seeds 5 --ai 20 --players 2 --alliances 1 --ai-alliance-share N`, Größe 3; ohne Diplomatie in allen Läufen gleich: KI gesamt 55.485, aktive Spieler 73.682, Angriffe KI → Mensch 4, KI → KI 910, bester Rang 3):
+
+| Anteil | Allianzen am Ende | verbündete KI | gegründet / ausgetreten | Punkte KI gesamt | KI verbündet / allein | aktive Spieler | bester Rang aktiver Spieler | Angriffe KI → Mensch | Angriffe KI → KI |
+|---|---|---|---|---|---|---|---|---|---|
+| 30 % | 2,2 (Ø 2,5 Mitgl.) | 5,6 von 20 | 2,8 / 5,2 | 54.911 (−1,0 %) | 39.345 / 60.963 | 73.975 (+0,4 %) | 3 | 6 | 1.050 (+15 %) |
+| 50 % (Vorgabe) | 4,2 (Ø 2,4) | 10,0 von 20 | 5,2 / 9,8 | 55.340 (−0,3 %) | 42.600 / 68.079 | 73.017 (−0,9 %) | 3 | 7 | 1.140 (+25 %) |
+| 70 % | 5,4 (Ø 2,6) | 14,0 von 20 | 5,6 / 12,6 | 52.982 (−4,5 %) | 42.596 / 77.214 | 74.806 (+1,5 %) | 4 | 8 | 1.279 (+41 %) |
+
+Bewertung 30 / 50 / 70 %:
+- **Der Anteil wirkt wie erwartet als Obergrenze:** verbündet sind 5,6 / 10 / 14 von 20 Bots, die Grenze wird jeweils ausgeschöpft.
+- **Mehr Bündnisse machen die KI insgesamt nicht stärker, sondern schwächer** (−1 / −0,3 / −4,5 % Punkte): Verbündete Bots greifen mit geteilter Aufklärung vor allem andere Bots an (+15 / +25 / +41 % Angriffe KI → KI). Die wenigen freien Bots profitieren davon (KI allein 61k / 68k / 77k Punkte).
+- **Für Spieler kaum Unterschied:** Punkte −0,9 bis +1,5 %, Angriffe der KI auf Menschen 6 / 7 / 8 je Seed in 1000 Ticks (ohne Diplomatie 4). Bei 70 % rutscht der beste aktive Spieler im Schnitt von Rang 3 auf 4, weil die freien Bots stärker werden.
+- **Empfehlung: 50 % beibehalten.** 30 % ist eine ruhigere Variante mit wenigen Bündnissen; 70 % bringt mehr Bewegung unter den Bots, stärkt aber die Einzelgänger an der Spitze. Die Spannweite ist klein (5 Seeds), Unterschiede von 1–2 % sind Rauschen.
+
 Bewertung (erste Messung):
 - **Menschen werden nicht benachteiligt:** Punkte der aktiven Spieler gleich oder leicht höher (+1 bis +2 %), bester Rang unverändert, Angriffe der KI auf Menschen bleiben Einzelfälle (2–5 je Seed in 1000 Ticks).
 - **Die KI insgesamt wird nicht stärker** (−2 bis −3 % Punkte): Bündnisse schließen meist mittelgroße Bots; mit den geteilten Berichten greifen sie andere Bots häufiger an (+22 bis +35 % Angriffe KI → KI), was Verluste auf beiden Seiten bringt. Mehr Bewegung unter den Bots ist erwünscht (Ranglisten-Dynamik), der Schutz-Anteil von 50 % hält es begrenzt.
@@ -74,7 +88,7 @@ Bewertung (erste Messung):
 - [x] Überarbeitung: Servereinstellung `aiAllianceMaxMembers` (config, Room, Start/neue Season/Admin-Änderung), Test in `admin.test.ts`; README
 - [x] Überarbeitung: Admin-Texte DE/EN, Prüfung im Browser-Test `admin.spec.ts` (keine neue Darstellung nötig)
 - [x] Zweite Überarbeitung: Höchstanteil `aiAllianceMaxShare` in game-core (Tests: Vorgabe, 0/25/100 %, Verkleinern, Determinismus), Server (`setRules`, Test in `admin.test.ts`), Admin-Texte, `admin.spec.ts`, `--ai-alliance-share`, README, CHANGELOG 0.96.0
-- [ ] Optional: Messung verschiedener Anteile mit `--ai-alliance-share` (nicht beauftragt)
+- [x] Messung der Anteile 30 / 50 / 70 % mit `--ai-alliance-share` (User, 2026-12-14; oben)
 - [x] Überarbeitung: `--ai-alliance-size` in `simulateCli.ts` mit Test, Messung 3 gegen 5, CHANGELOG 0.96.0 (Neuigkeiten unverändert: für Spieler nicht sichtbar)
 
 ## Statuslog
