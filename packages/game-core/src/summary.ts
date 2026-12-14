@@ -82,8 +82,8 @@ export function summarizeSince(view: PlayerView, since: SeenMarker): AwaySummary
     points: null,
     revenge: [],
     idle: {
-      building: self.buildQueue.length === 0 && self.queues.building.length === 0,
-      research: self.activeResearch === null && self.queues.research.length === 0,
+      building: self.buildQueue.length === 0 && !self.queue.some((q) => q.kind === 'building'),
+      research: self.activeResearch === null && !self.queue.some((q) => q.kind === 'research'),
     },
     reports: [],
   };

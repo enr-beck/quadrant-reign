@@ -1,0 +1,36 @@
+# Phase 126: Gemeinsame Bau-Warteschlange
+
+> Übersicht: [plan.md](plan.md) · Stand: ✅ umgesetzt 2026-12-14 (Version 0.96.0) (Backlog „Gemeinsame Bau-Warteschlange“, live #1, #2, #3, doslow)
+
+## Ausgangslage
+Seit Phase 54 gibt es vier getrennte Warteschlangen (Quadranten, Einrichtungen, Schiffe, Forschung), je mit eigener strenger Reihenfolge; abgearbeitet in fester Reihenfolge der Arten. Spieler wollten eine Liste für alles, die sie selbst sortieren, und die Wahl, ob ein teurer Eintrag alles aufhält oder der erste machbare startet.
+
+## Ziel & Scope
+- **Eine Liste** `Empire.queue` statt `queues` je Art; Einreihen hängt hinten an, Höchstzahl bleibt `QUEUE_MAX_ENTRIES` (10) **je Art**.
+- **Sortieren:** `QUEUE_MOVE` mit `up`/`down`/`top` in der ganzen Liste; `sameKind: true` springt am nächsten Eintrag derselben Art vorbei (Panels in Quadranten, Werft, Forschung zeigen weiter nur ihre Art).
+- **Schalter** `SET_QUEUE_MODE`: `strict` (Standard) / `firstPossible`, gespeichert als `Empire.queueMode` (fehlt = strict).
+- **Neuer Reiter „Warteschlange“** (Gruppe Imperium): „In Arbeit“ (laufende Aufträge, gleiches Panel wie in der Kommandozentrale) und die gemeinsame Liste mit Art-Icon, Status je Eintrag, ⤒ ↑ ↓ ✕, „Leeren“ und Schalter.
+- **Nicht** im Scope: Ziehen per Drag & Drop (Pfeile reichen und sind auf dem Smartphone sicherer), Wiederholungsaufträge, KI nutzt keine Warteschlange (bleibt so).
+
+## Entscheidungen
+- **Strenge Reihenfolge, wie genau?** Wörtlich „alles wartet auf den ersten“ würde Bau und Forschung gegenseitig blockieren (eine eingereihte Forschung wartet fast immer auf die laufende). Deshalb: Wartet ein Eintrag auf **Credits oder Titanium**, startet nichts darunter (die Ressourcen bleiben für ihn reserviert, das ist der Sinn der Reihenfolge). Wartet er auf **Platz, Kapazität oder die laufende Forschung** (betrifft nur seine Art), warten nur spätere Einträge **derselben Art**. Das entspricht für jede Art dem bisherigen Verhalten und ergänzt die Priorität über Arten hinweg.
+- **Erstes machbares:** ein Durchgang von oben nach unten, jeder Eintrag wird gegen den Stand nach den schon gestarteten geprüft; die Reihenfolge entscheidet, wer bei knappen Ressourcen zuerst dran ist.
+- **Verwerfen nur, wenn nichts darüber wartet:** Ein ungültiger Eintrag (z. B. Schiff ohne nötige Einrichtung, Forschung auf Höchststufe) bleibt stehen, solange ein früherer Eintrag noch wartet, denn der kann ihn noch gültig machen. Gilt in beiden Modi. Vorher wurden ungültige Einträge sofort verworfen, wenn sie oben in ihrer Art standen.
+- **Eine Regel, zwei Nutzer:** `stepQueueEntry`/`planQueue` in `queues.ts` entscheidet Start/Warten/Verwerfen; der Tick ruft es mit dem jeweils neuen Stand auf, die Oberfläche zeigt mit `planQueue` eine Vorschau je Eintrag (ohne Verbrauch früherer Starts, daher „startet“ für mehrere bezahlbare Einträge möglich).
+- **Höchstzahl je Art** statt einer Gesamtzahl: keine Änderung der Grenzen für bestehende Spielstände und Server-Limits (Nachrichtenzahl beim Leeren bleibt ≤ 40).
+- **Spielstand 25 → 26:** Migration führt die Listen je Art zusammen (immer der kleinste nächste Kopf, damit eine umsortierte Reihenfolge je Art erhalten bleibt). Protokollversion 50 → 51.
+- **Version:** in die offene Version 0.96.0 eingearbeitet (noch kein Tag).
+
+## Arbeitspakete
+- [x] game-core: `Empire.queue`, `queueMode`, `QueueDirection` `top`, `SET_QUEUE_MODE`, `planQueue`/`stepQueueEntry`, Tick, Migration, Grund `UNKNOWN_QUEUE_MODE`
+- [x] Unit-Tests (`queues.test.ts`: Liste, Verschieben, Höchstzahl je Art, Schalter, strict über Arten, firstPossible, Verwerfen erst ohne wartende Einträge darüber, Migration; bestehende Tests angepasst)
+- [x] Web: Reiter „Warteschlange“ (`views/Queue.tsx`), Panels je Art mit Status aus `planQueue` und `sameKind`, Admin-Details, Hilfe, Texte DE/EN, `docs/gameplay*.md`
+- [x] Tests: `render.test.tsx`, Playwright `game/buildings.spec.ts` (chromium), `mobile/build.spec.ts` (mobile, iphone); Screenshots geprüft
+- [x] CHANGELOG und Neuigkeiten 0.96.0
+
+## Statuslog
+- 2026-12-14: umgesetzt. Typecheck grün, `npm test` 124 Dateien / 1602 Tests grün, Web-Build grün; Playwright `buildings` „Warteschlange“ (chromium, 3), `mobile/build` „Warteschlange“ und `mobile/start-nav` (mobile, iphone, 24) grün.
+
+## Offene Punkte
+- Live beobachten, ob Spieler den Modus „erstes machbares“ nutzen und ob die Vorschau „startet mit dem nächsten Tick“ bei mehreren Einträgen verwirrt (sie rechnet frühere Starts nicht ab); ggf. Ressourcen in der Vorschau fortschreiben.
+- Ziehen per Drag & Drop auf dem Desktop (Backlog, falls gewünscht).

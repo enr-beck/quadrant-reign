@@ -87,7 +87,7 @@ export const help = {
     },
     queues: {
       q: 'In welcher Reihenfolge starten eingereihte Aufträge?',
-      a: () => 'Streng der Reihe nach, sobald Ressourcen und Platz reichen; bezahlt wird erst beim Start. Quadranten kommen zuerst an die Reihe, damit neue Einrichtungen gleich Platz haben. Die Reihenfolge änderst du in der Warteschlange mit den Pfeilen.',
+      a: () => 'In der Reihenfolge der gemeinsamen Warteschlange (Reiter „Warteschlange“), sobald Ressourcen und Platz reichen; bezahlt wird erst beim Start. Dort wählst du auch, ob die Reihenfolge streng gilt oder jeweils der erste machbare Eintrag startet.',
     },
     lateJoin: {
       q: 'Warum hat ein neues Imperium so viele Quadranten und langen Schutz?',
@@ -426,16 +426,16 @@ export const help = {
       title: 'Warteschlangen',
       summary: (v: HelpValues) => [
         'Mit „Einreihen“ planst du Aufträge voraus. Bezahlt wird erst, wenn sie starten.',
-        'Die Einträge starten streng der Reihe nach, sobald Ressourcen und Platz reichen.',
+        'Alle Einträge stehen in einer gemeinsamen Liste; du wählst, ob sie streng der Reihe nach starten oder jeweils der erste machbare.',
       ],
       facts: (v: HelpValues): [string, string][] => [
-        ['Einträge je Warteschlange', v.queueMax],
+        ['Einträge je Art', v.queueMax],
       ],
       body: (v: HelpValues) => [
-        `Für Einrichtungen, Schiffe, Quadranten und Forschung gibt es je eine Warteschlange mit bis zu ${v.queueMax} Einträgen. „Einreihen“ stellt einen Auftrag ans Ende.`,
-        'Am Ende jedes Ticks startet der erste Eintrag, sobald Ressourcen, freie Quadranten und Schiffskapazität reichen. Erst dann wird bezahlt; Kosten und Bauzeiten sind dieselben wie beim direkten Bauen. Reicht es für mehrere Einträge, starten sie im selben Tick nacheinander.',
-        'Die Einträge starten strikt der Reihe nach: Wartet der erste, warten auch alle dahinter. Mit den Pfeilen änderst du die Reihenfolge, ✕ entfernt einen Eintrag.',
-        'Quadranten kommen zuerst an die Reihe, damit neue Einrichtungen gleich Platz haben. Eine Forschung startet, sobald die laufende fertig ist. Kann eine eingereihte Forschung nie mehr starten (Höchststufe erreicht oder Vorstufe fehlt), wird sie verworfen; das steht unter deinen Ereignissen.',
+        `Einrichtungen, Schiffe, Quadranten und Forschung stehen in einer gemeinsamen Warteschlange (Reiter „Warteschlange“), je Art mit bis zu ${v.queueMax} Einträgen. „Einreihen“ stellt einen Auftrag ans Ende; die Ansichten Quadranten, Werft und Forschung zeigen jeweils die Einträge ihrer Art.`,
+        'Am Ende jedes Ticks geht das Spiel die Liste von oben nach unten durch und startet jeden Eintrag, für den Ressourcen, freie Quadranten und Schiffskapazität reichen. Erst dann wird bezahlt; Kosten und Bauzeiten sind dieselben wie beim direkten Bauen. Reicht es für mehrere Einträge, starten sie im selben Tick nacheinander.',
+        '„Streng“ (Standard): Fehlen einem Eintrag Credits oder Titanium, startet nichts darunter, damit die Ressourcen für ihn bleiben. Wartet er nur auf Platz, Kapazität oder die laufende Forschung, warten nur die Einträge derselben Art darunter. „Erstes machbares“: Jeder Eintrag startet, sobald er machbar ist, auch vor früheren, die noch warten.',
+        'Mit den Pfeilen änderst du die Reihenfolge (⤒ setzt einen Eintrag ganz nach oben), ✕ entfernt einen Eintrag. Eine Forschung startet, sobald die laufende fertig ist. Kann ein Eintrag nie mehr starten (etwa Höchststufe erreicht), wird er verworfen, sobald kein Eintrag über ihm mehr wartet; das steht unter deinen Ereignissen.',
       ],
     },
     espionage: {

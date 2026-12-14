@@ -325,6 +325,24 @@ forEachWidth((width) => {
     await expect(page.getByText('Nichts eingereiht.')).toBeVisible();
   });
 
+  test('Gemeinsame Warteschlange passt auf den Bildschirm (Phase 126)', async ({ page }) => {
+    await startGame(page);
+    await openTab(page, 'Forschung', 'tap');
+    await page.getByRole('row', { name: /^Waffentechnologie/ }).getByRole('button', { name: 'Einreihen' }).tap();
+    await openTab(page, 'Quadranten', 'tap');
+    await page.locator('.panel').filter({ hasText: 'Quadranten annektieren' }).getByRole('button', { name: 'Einreihen' }).tap();
+    await openTab(page, 'Warteschlange', 'tap');
+    const items = page.getByRole('list', { name: 'Gemeinsame Warteschlange' }).getByRole('listitem');
+    await expect(items).toHaveCount(2);
+    await expectMobileLayout(page, width, 'Gemeinsame Warteschlange');
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-36c-gemeinsame-warteschlange.png`, fullPage: true });
+    await page.getByRole('group', { name: 'Reihenfolge' }).getByRole('button', { name: 'Erstes machbares' }).tap();
+    await expect(page.getByRole('group', { name: 'Reihenfolge' }).getByRole('button', { name: 'Erstes machbares' })).toHaveAttribute('aria-pressed', 'true');
+    await page.getByRole('button', { name: '1 Quadrant(en) ganz nach oben' }).tap();
+    await expect(items.first()).toContainText('1 Quadrant(en)');
+    await expectMobileLayout(page, width, 'Gemeinsame Warteschlange, erstes machbares');
+  });
+
   test('Forschungsplätze und Aufgeben passen auf den Bildschirm', async ({ page }) => {
     await loadSession(page, researchSlotsSession().session);
     await openTab(page, 'Forschung', 'tap');

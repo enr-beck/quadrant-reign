@@ -37,6 +37,7 @@ import { Help } from '../src/views/Help';
 import { Market } from '../src/views/Market';
 import { News, NEWS_PAGE_SIZE } from '../src/views/News';
 import { Research } from '../src/views/Research';
+import { QueueView } from '../src/views/Queue';
 import { Shipyard } from '../src/views/Shipyard';
 import { StatusBar } from '../src/components/StatusBar';
 import { AwayPanel } from '../src/components/AwayPanel';
@@ -434,10 +435,27 @@ describe('Ansichten rendern ohne Fehler', () => {
     expect(quadrants).toMatch(/<button class="icon" aria-label="2× Dock nach oben" disabled=""/);
     expect(quadrants).toContain('>Einreihen</button>');
 
-    expect(renderToStaticMarkup(<Shipyard game={game} />)).toMatch(/Warteschlange: Schiffe.*3× Flammenkreuzer.*wartet:/s);
-    // Forschung: Zielstufen nach laufender Forschung; wartet auf die laufende
+    // Streng (Standard): Das Dock wartet auf Credits, alles darunter wartet mit (Phase 126)
+    expect(renderToStaticMarkup(<Shipyard game={game} />)).toMatch(/Warteschlange: Schiffe.*3× Flammenkreuzer.*wartet auf einen Eintrag darüber/s);
+    // Forschung: Zielstufen nach laufender Forschung
     const research = renderToStaticMarkup(<Research game={game} />);
-    expect(research).toMatch(/Waffentechnologie, Stufe 2.*wartet: .*Tiefenbohrer, Stufe 1/s);
+    expect(research).toMatch(/Waffentechnologie, Stufe 2.*wartet auf einen Eintrag darüber.*Tiefenbohrer, Stufe 1/s);
+    // Je Art verschieben die Pfeile am nächsten Eintrag derselben Art vorbei
+    expect(quadrants).toMatch(/<button class="icon" aria-label="7 Quadrant\(en\) nach oben" disabled=""/);
+
+    // Reiter „Warteschlange“: alle Arten in einer Liste, Schalter, ganz nach oben
+    const shared = renderToStaticMarkup(<QueueView game={game} navigate={() => {}} />);
+    expect(shared).toMatch(/Gemeinsame Warteschlange.*2× Dock.*5× Weltraumhafen.*7 Quadrant\(en\).*3× Flammenkreuzer.*Waffentechnologie, Stufe 2.*Tiefenbohrer, Stufe 1/s);
+    expect(shared).toContain('6 Einträge');
+    expect(shared).toMatch(/aria-pressed="true"[^>]*>Streng</);
+    expect(shared).toContain('aria-label="7 Quadrant(en) ganz nach oben"');
+    expect(shared).toMatch(/<button class="icon" aria-label="2× Dock ganz nach oben" disabled=""/);
+    // Erstes machbares: jeder Eintrag zeigt, worauf er selbst wartet
+    const loose = api({ ...s, state: applyAction(state, { type: 'SET_QUEUE_MODE', empireId: P, mode: 'firstPossible' }) });
+    const looseView = renderToStaticMarkup(<QueueView game={loose} navigate={() => {}} />);
+    expect(looseView).toMatch(/aria-pressed="true"[^>]*>Erstes machbares</);
+    expect(looseView).toMatch(/3× Flammenkreuzer.*wartet: /s);
+    expect(looseView).not.toContain('wartet auf einen Eintrag darüber');
 
     // Ereignisse aus der Warteschlange
     const started = renderToStaticMarkup(

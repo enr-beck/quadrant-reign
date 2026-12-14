@@ -114,6 +114,7 @@ export const app = {
     quadrants: 'Quadranten',
     shipyard: 'Werft & Flotte',
     research: 'Forschung',
+    queue: 'Warteschlange',
     market: 'Markt',
     galaxy: 'Galaxie',
     calculator: 'Kampfrechner',

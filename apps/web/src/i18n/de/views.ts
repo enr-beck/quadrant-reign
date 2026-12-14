@@ -216,7 +216,24 @@ export const queue = {
   annexEntry: (n: N) => `${n} Quadrant(en)`,
   waiting: (reason: string) => `wartet: ${reason}`,
   next: 'startet mit dem nächsten Tick',
-  afterPrevious: 'startet nach dem Eintrag darüber',
+  /** Gemeinsame Warteschlange (Phase 126) */
+  blocked: 'wartet auf einen Eintrag darüber',
+  drop: (reason: string) => `wird verworfen: ${reason}`,
+  sharedTitle: 'Gemeinsame Warteschlange',
+  sharedEmpty: 'Nichts eingereiht. Aufträge reihst du unter Quadranten, Werft und Forschung mit „Einreihen“ ein.',
+  kinds: { annex: 'Quadranten', building: 'Einrichtung', ship: 'Schiffe', research: 'Forschung' },
+  modeLabel: 'Reihenfolge',
+  modes: { strict: 'Streng', firstPossible: 'Erstes machbares' },
+  modeHints: {
+    strict:
+      'Streng: Die Liste läuft von oben nach unten. Fehlen einem Eintrag Credits oder Titanium, startet nichts darunter, damit die Ressourcen für ihn bleiben. Wartet er nur auf Platz, Kapazität oder die laufende Forschung, warten nur die Einträge derselben Art darunter.',
+    firstPossible:
+      'Erstes machbares: Jeder Eintrag startet, sobald Ressourcen, Kapazität und freie Quadranten reichen, auch vor früheren, die noch warten. Die Reihenfolge bestimmt, wer bei knappen Ressourcen zuerst dran ist.',
+  },
+  top: (what: string) => `${what} ganz nach oben`,
+  sharedFill: (n: N) => `${n} Einträge`,
+  sharedClearConfirm: (n: N, single: boolean) =>
+    `${single ? 'Den Eintrag' : `Alle ${n} Einträge`} aus der gemeinsamen Warteschlange entfernen? Bezahlt ist noch nichts, es geht also nichts verloren.`,
   /** Forschungs-Warteschlange (0.90.3): Dauer der Stufe und frühestes Ende */
   duration: (n: N) => `Dauer ${n} Tick(s)`,
   finishIn: (n: N) => `fertig frühestens in ${n} Tick(s)`,
@@ -230,7 +247,7 @@ export const queue = {
     `${single ? 'Den Eintrag' : `Alle ${n} Einträge`} aus dieser Warteschlange entfernen? Bezahlt ist noch nichts, es geht also nichts verloren.`,
   clearFinal: 'Alle entfernen',
   cancel: 'Abbrechen',
-  note: 'Einträge starten streng der Reihe nach am Ende eines Ticks, sobald Ressourcen und Platz reichen. Wartet der oberste Eintrag, warten alle darunter mit; mit ↑ und ↓ änderst du die Reihenfolge. Bezahlt wird erst beim Start.',
+  note: 'Einträge starten am Ende eines Ticks, sobald Ressourcen und Platz reichen; bezahlt wird erst beim Start. Mit ↑ und ↓ änderst du die Reihenfolge dieser Art. Alle Arten zusammen und die Wahl zwischen strenger Reihenfolge und „erstes machbares“ findest du im Reiter „Warteschlange“.',
 };
 
 export const inProgress = {

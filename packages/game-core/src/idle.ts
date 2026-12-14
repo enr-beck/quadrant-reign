@@ -25,19 +25,19 @@ export function getIdleWarnings(empire: Empire): IdleWarning[] {
   const excess = getShipExcess(empire);
   if (excess > 0) warnings.push({ kind: 'overCapacity', excess });
 
-  const building = empire.buildQueue.length > 0 || empire.queues.building.length > 0;
+  const building = empire.buildQueue.length > 0 || empire.queue.some((q) => q.kind === 'building');
   // Laufende oder geplante Quadrantenkäufe schaffen bald neue Plätze
-  const annexing = empire.annexQueue.length > 0 || empire.queues.annex.length > 0;
+  const annexing = empire.annexQueue.length > 0 || empire.queue.some((q) => q.kind === 'annex');
   if (!building) {
     const freeSlots = getFreeQuadrants(empire);
     if (freeSlots > 0) warnings.push({ kind: 'buildIdle', freeSlots });
     else if (!annexing) warnings.push({ kind: 'noFreeSlots' });
   }
 
-  const researching = empire.activeResearch !== null || empire.queues.research.length > 0;
+  const researching = empire.activeResearch !== null || empire.queue.some((q) => q.kind === 'research');
   if (!researching && RESEARCH_IDS.some((id) => isResearchAvailable(empire, id))) warnings.push({ kind: 'researchIdle' });
 
-  const shipBuilding = empire.shipQueue.length > 0 || empire.queues.ship.length > 0;
+  const shipBuilding = empire.shipQueue.length > 0 || empire.queue.some((q) => q.kind === 'ship');
   const freeCapacity = getShipCapacity(empire) - getUsedCapacity(empire);
   if (!shipBuilding && freeCapacity > 0) warnings.push({ kind: 'shipyardIdle', freeCapacity });
 

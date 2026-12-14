@@ -6,7 +6,6 @@ import {
   getSiegeStatus,
   getTitaniumPerTick,
   MISSIONS,
-  QUEUE_KINDS,
   RESEARCH_IDS,
   type AdminView,
   type EmpireId,
@@ -97,7 +96,7 @@ export function AdminEmpireDetails({ admin, view, empireId, name, part }: { admi
   }
 
   if (part === 'build') {
-    const queued = QUEUE_KINDS.flatMap((kind) => e.queues[kind]);
+    const queued = e.queue;
     const working = e.annexQueue.length + e.buildQueue.length + e.shipQueue.length + (e.activeResearch ? 1 : 0);
     return (
       <>

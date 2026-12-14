@@ -20,7 +20,7 @@ import {
 } from './modifiers';
 import { floorSafe, tidyFraction } from './math';
 import { getNestBrood, isSpecialShip } from './specialShips';
-import { isQueueWaitingReason, orderOf, QUEUE_KINDS, queuedOrderAction } from './queues';
+import { getQueueMode, newQueueProgress, orderOf, queuedOrderAction, stepQueueEntry } from './queues';
 import { addShips, countShips } from './ships';
 import { getSortedEmpireIds, updateEmpire } from './state';
 import type { Empire, EmpireId, Fleet, GameEventPayload, GameState, ShipCounts, ShipTypeId } from './types';
@@ -252,28 +252,25 @@ function advanceFleets(state: GameState, ownerId: EmpireId, pending: EventEntry[
 }
 
 /**
- * Arbeitet die Warteschlangen eines Imperiums ab (Reihenfolge QUEUE_KINDS: Quadranten, Einrichtungen, Schiffe, Forschung).
- * Je Warteschlange startet der erste Eintrag, solange er startbar ist – so auch mehrere in einem Tick.
- * Fehlt nur etwas, das noch kommen kann (Ressourcen, Platz, Ende der laufenden Forschung), wartet er;
- * sonst wird er verworfen und der nächste ist an der Reihe.
+ * Arbeitet die gemeinsame Warteschlange eines Imperiums ab (Phase 126): ein Durchgang in Listenreihenfolge, jeder Eintrag
+ * wird gegen den Stand nach den vorher gestarteten geprüft (so auch mehrere in einem Tick). Was startet, wartet oder
+ * verworfen wird, entscheidet stepQueueEntry nach dem gewählten QueueMode.
  */
-function processQueues(state: GameState, empireId: EmpireId, pending: EventEntry[]): GameState {
+function processQueue(state: GameState, empireId: EmpireId, pending: EventEntry[]): GameState {
   let next = state;
-  for (const kind of QUEUE_KINDS) {
-    for (;;) {
-      const entry = next.empires[empireId]!.queues[kind][0];
-      if (!entry) break;
-      const action = queuedOrderAction(empireId, entry);
-      const result = validateAction(next, action);
-      if (!result.ok && isQueueWaitingReason(result.reason)) break;
-      next = updateEmpire(next, empireId, (e) => ({ ...e, queues: { ...e.queues, [kind]: e.queues[kind].slice(1) } }));
-      if (result.ok) {
-        next = applyAction(next, action);
-        // Quadranten melden sich selbst (QUADRANTS_ANNEXED mit Kosten)
-        if (kind !== 'annex') pending.push({ empireId, payload: { type: 'QUEUE_STARTED', order: orderOf(entry) } });
-      } else {
-        pending.push({ empireId, payload: { type: 'QUEUE_DROPPED', order: orderOf(entry), reason: result.reason } });
-      }
+  const mode = getQueueMode(state.empires[empireId]!);
+  const progress = newQueueProgress();
+  for (const entry of state.empires[empireId]!.queue) {
+    const action = queuedOrderAction(empireId, entry);
+    const step = stepQueueEntry(progress, entry, mode, () => validateAction(next, action));
+    if (step.step === 'waiting' || step.step === 'blocked') continue;
+    next = updateEmpire(next, empireId, (e) => ({ ...e, queue: e.queue.filter((q) => q.id !== entry.id) }));
+    if (step.step === 'start') {
+      next = applyAction(next, action);
+      // Quadranten melden sich selbst (QUADRANTS_ANNEXED mit Kosten)
+      if (entry.kind !== 'annex') pending.push({ empireId, payload: { type: 'QUEUE_STARTED', order: orderOf(entry) } });
+    } else {
+      pending.push({ empireId, payload: { type: 'QUEUE_DROPPED', order: orderOf(entry), reason: step.reason } });
     }
   }
   return next;
@@ -314,7 +311,7 @@ export function advanceTick(state: GameState): GameState {
   next = appendEvents(next, pending);
   const queueEvents: EventEntry[] = [];
   for (const id of ids) {
-    if (QUEUE_KINDS.some((kind) => next.empires[id]!.queues[kind].length > 0)) next = processQueues(next, id, queueEvents);
+    if (next.empires[id]!.queue.length > 0) next = processQueue(next, id, queueEvents);
   }
   next = appendEvents(next, queueEvents);
   return recordEmpireHistory(next);

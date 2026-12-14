@@ -39,12 +39,11 @@ describe('Leerlauf-Warnungen (Phase 120)', () => {
     const research = RESEARCH_IDS.find((id) => isResearchAvailable(base, id))!;
     const empire: Empire = {
       ...base,
-      queues: {
-        building: [{ id: 1, kind: 'building', building: 'spaceport', count: 1 }],
-        ship: [{ id: 2, kind: 'ship', shipType: ship, count: 1 }],
-        annex: [],
-        research: [{ id: 3, kind: 'research', research }],
-      },
+      queue: [
+        { id: 1, kind: 'building', building: 'spaceport', count: 1 },
+        { id: 2, kind: 'ship', shipType: ship, count: 1 },
+        { id: 3, kind: 'research', research },
+      ],
     };
     expect(kinds(empire)).toEqual([]);
   });
@@ -55,7 +54,7 @@ describe('Leerlauf-Warnungen (Phase 120)', () => {
     expect(getFreeQuadrants(full)).toBe(0);
     expect(kinds(full)).toEqual(['noFreeSlots']);
     expect(kinds({ ...full, annexQueue: [{ count: 1, ticksLeft: 2 }] })).toEqual([]);
-    expect(kinds({ ...full, queues: { ...full.queues, annex: [{ id: 9, kind: 'annex', count: 1 }] } })).toEqual([]);
+    expect(kinds({ ...full, queue: [{ id: 9, kind: 'annex', count: 1 }] })).toEqual([]);
   });
 
   it('über der Kapazität: Warnung steht zuerst, Werft gilt nicht als untätig', () => {

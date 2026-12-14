@@ -309,7 +309,7 @@ The research tree has three tiers. Higher tiers cost more, take longer and need 
 
 ## Queues
 
-Facilities, ships, quadrants and research each have a queue with up to 10 entries. *Queue* next to *Build*, *Annex* or *Start* adds an order at the end instead of starting it now. At the end of each tick the first entry starts as soon as resources, free quadrants and ship capacity allow; only then is it paid, at the usual cost and build time. Entries start strictly in order, and the arrows and ✕ reorder or remove them. A queued research starts as soon as the running one is done.
+Facilities, ships, quadrants and research share one queue (tab *Queue*), with up to 10 entries per kind. *Queue* next to *Build*, *Annex* or *Start* adds an order at the end instead of starting it now. At the end of each tick the game goes through the list from top to bottom and starts every entry for which resources, free quadrants and ship capacity allow; only then is it paid, at the usual cost and build time. In *strict* mode (default) an entry that lacks credits or titanium holds back everything below it, an entry waiting for room, capacity or the running research only holds back later entries of its kind. In *first possible* mode every entry starts as soon as it can. The arrows (⤒ to the top) and ✕ reorder or remove entries. A queued research starts as soon as the running one is done.
 
 ## Market
 

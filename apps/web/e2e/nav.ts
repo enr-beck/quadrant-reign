@@ -48,6 +48,7 @@ const GROUP_OF: Record<string, string> = {
   Quadranten: 'Imperium',
   'Werft & Flotte': 'Imperium',
   Forschung: 'Imperium',
+  Warteschlange: 'Imperium',
   Galaxie: 'Militär',
   Kampfrechner: 'Militär',
   Berichte: 'Militär',

@@ -6,7 +6,7 @@ Larger changes and everything that affects the server (server code, protocol, sa
 
 ## [0.96.0] - 2026-12-14
 
-Phase 124: alliance attack warnings, shared intelligence and abuse locks. Phase 125: new season button, victory condition and “My seasons”. Protocol version 48 → 50 (new event `ALLY_ATTACKED`, new player view fields `allianceReports` and `allianceExits`, new messages `ADMIN_SEASON_NEW`, `ACCOUNT_SEASONS_QUERY`/`ACCOUNT_SEASONS`, new `SeasonSchedule` fields); the save format stays at version 25 (new optional field `allianceExits`).
+Phase 124: alliance attack warnings, shared intelligence and abuse locks. Phase 125: new season button, victory condition and “My seasons”. Phase 126: shared build queue. Protocol version 48 → 51 (new event `ALLY_ATTACKED`, new player view fields `allianceReports` and `allianceExits`, new messages `ADMIN_SEASON_NEW`, `ACCOUNT_SEASONS_QUERY`/`ACCOUNT_SEASONS`, new `SeasonSchedule` fields, `Empire.queue`/`queueMode`, action `SET_QUEUE_MODE`); save format version 25 → 26 (`Empire.queues` per kind become one list `Empire.queue`, migrated by entry ID; new optional fields `allianceExits` and `queueMode`).
 
 ### Added
 - **Alliance attack warning (Phase 124):** when an attack fleet is launched at an alliance member, every member (including the target) gets an `ALLY_ATTACKED` event with target and arrival tick; attacker and fleet size stay hidden. The server also posts a system message to the alliance channel (sender `CHAT_SYSTEM_EMPIRE`, machine-readable notice translated by the client, `formatSystemNotice`/`parseSystemNotice`).
@@ -16,6 +16,10 @@ Phase 124: alliance attack warnings, shared intelligence and abuse locks. Phase 
 - **New season button (Phase 125):** Admin → Seasons has “Start new season” (with confirmation). It ends a running season (archived as on the scheduled date), restarts the room in-process with a fresh seed and the configured AI opponents (`GameRoom.restart`) and closes all connections with `CLOSE_CODE_NEW_SEASON` (4002) so clients reconnect and join again. Accounts, season archive and report archive stay.
 - **Victory condition (Phase 125):** if one empire holds at least `seasonVictoryShare` percent of all points for `SEASON_VICTORY_HOLD_TICKS` (48) ticks in a row, not before tick `SEASON_VICTORY_MIN_TICK` (480), the season ends with that winner. Server setting in the admin area, default from `SEASON_VICTORY_SHARE` (0 = off). Streak and winner are part of `SeasonSchedule` and the room snapshot; the season notice shows the running streak and the winner (`packages/game-core/src/victory.ts`).
 - **My seasons (Phase 125):** the account page lists finished seasons in which the account had an empire, with place, points, race and end date (`SeasonStore.accountSeasons`).
+- **Shared build queue (Phase 126):** quadrants, facilities, ships and research share one sortable list (`Empire.queue`, at most `QUEUE_MAX_ENTRIES` = 10 per kind). `QUEUE_MOVE` moves within the whole list, to the top (`direction: 'top'`) or past the next entry of the same kind (`sameKind`, used by the per-kind panels). New tab “Queue” with running orders, the shared list and the switch `SET_QUEUE_MODE`: *strict* (default; an entry waiting for credits or titanium holds back everything below, one waiting for room, capacity or the running research only later entries of its kind) or *first possible* (every entry starts as soon as it can). Rules in `stepQueueEntry`/`planQueue` (`queues.ts`), used by the tick and for the status preview of every entry.
+
+### Changed
+- **Queue (Phase 126):** an invalid queued entry is only dropped once no entry above it is still waiting (an earlier entry may still make it valid). The per-kind queue panels show the status of every entry instead of only the first.
 
 ## [0.95.0] - 2026-12-14
 

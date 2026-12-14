@@ -1,6 +1,6 @@
 import type { BuildingId } from '../types';
 
-export const STATE_VERSION = 25;
+export const STATE_VERSION = 26;
 
 /** Standard-Bauzeit in Ticks für jede Einrichtung, jedes Schiff und jeden Quadrantenkauf (Phase 31). */
 export const STANDARD_BUILD_TICKS = 20;

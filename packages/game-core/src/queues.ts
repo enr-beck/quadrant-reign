@@ -1,7 +1,8 @@
 /**
- * Warteschlangen: geplante Aufträge, die der Reihe nach starten, sobald Ressourcen und Platz reichen.
+ * Warteschlange: geplante Aufträge, die starten, sobald Ressourcen und Platz reichen.
  * Kosten, Bauzeiten und Voraussetzungen sind dieselben wie beim direkten Auftrag; bezahlt wird beim Start.
- * Hier stehen die Regeln zum Einreihen, Entfernen und Verschieben; das Abarbeiten steht in tick.ts.
+ * Seit Phase 126 eine gemeinsame Liste für alle Arten mit zwei Abarbeitungen (QueueMode, siehe types.ts).
+ * Hier stehen die Regeln zum Einreihen, Entfernen, Verschieben und zur Reihenfolge (planQueue); das Abarbeiten steht in tick.ts.
  */
 import { BUILDINGS, QUEUE_MAX_ENTRIES, RESEARCH, SHIPS } from './constants';
 import { fail, hasOwn, isPositiveInteger, OK, REASONS } from './reasons';
@@ -14,11 +15,13 @@ import type {
   QueuedOrder,
   QueueEntry,
   QueueKind,
+  QueueMode,
   ResearchId,
   ValidationResult,
 } from './types';
 
 export const QUEUE_KINDS: readonly QueueKind[] = ['annex', 'building', 'ship', 'research'];
+export const QUEUE_MODES: readonly QueueMode[] = ['strict', 'firstPossible'];
 
 /**
  * Gründe, bei denen der erste Eintrag wartet statt verworfen zu werden: Sie können sich mit der Zeit ändern
@@ -34,6 +37,69 @@ const WAITING_REASONS: ReadonlySet<string> = new Set([
 
 export function isQueueWaitingReason(reason: string): boolean {
   return WAITING_REASONS.has(reason);
+}
+
+/** Wartet ein Eintrag auf Credits oder Titanium, hält er in der strengen Reihenfolge alle späteren auf (Phase 126). */
+function isResourceWaitingReason(reason: string): boolean {
+  return reason === REASONS.INSUFFICIENT_CREDITS || reason === REASONS.INSUFFICIENT_TITANIUM;
+}
+
+export function getQueueMode(empire: Empire): QueueMode {
+  return empire.queueMode ?? 'strict';
+}
+
+/** Die Einträge einer Art in Startreihenfolge (Ansicht je Art). */
+export function queueOf(empire: Empire, kind: QueueKind): QueueEntry[] {
+  return empire.queue.filter((e) => e.kind === kind);
+}
+
+/**
+ * Was ein Eintrag beim nächsten Abarbeiten tut (Phase 126):
+ * - start: startet (sofern frühere, die ebenfalls starten, die Ressourcen nicht aufbrauchen)
+ * - waiting: wartet selbst (reason sagt worauf)
+ * - blocked: wartet auf einen früheren Eintrag (strenge Reihenfolge, oder ungültig, solange ein früherer noch wartet)
+ * - drop: wird verworfen (reason)
+ */
+export type QueueStep = { entry: QueueEntry; step: 'start' } | { entry: QueueEntry; step: 'waiting' | 'drop'; reason: string } | { entry: QueueEntry; step: 'blocked' };
+
+/**
+ * Plant einen Durchgang durch die Warteschlange. `check` prüft einen Eintrag gegen den aktuellen Stand; tick.ts ruft
+ * stattdessen `stepQueueEntry` je Eintrag mit dem jeweils neuen Stand auf, die Anzeige nimmt diese Vorschau.
+ * Regeln: siehe QueueMode. Ein ungültiger Eintrag wird nur verworfen, wenn kein früherer mehr wartet, denn ein früherer
+ * (z. B. eine Einrichtung oder Forschung als Voraussetzung) kann ihn noch gültig machen.
+ */
+export function planQueue(queue: readonly QueueEntry[], mode: QueueMode, check: (entry: QueueEntry) => ValidationResult): QueueStep[] {
+  const progress = newQueueProgress();
+  return queue.map((entry) => stepQueueEntry(progress, entry, mode, () => check(entry)));
+}
+
+/** Zustand eines Durchgangs: welche Arten warten, ob alles steht, ob schon ein Eintrag wartet. */
+export interface QueueProgress {
+  blockedKinds: Set<QueueKind>;
+  stopped: boolean;
+  anyKept: boolean;
+}
+
+export function newQueueProgress(): QueueProgress {
+  return { blockedKinds: new Set(), stopped: false, anyKept: false };
+}
+
+/** Ein Schritt von planQueue; prüft den Eintrag nur, wenn er nicht ohnehin hinter einem früheren wartet. */
+export function stepQueueEntry(progress: QueueProgress, entry: QueueEntry, mode: QueueMode, check: () => ValidationResult): QueueStep {
+  if (mode === 'strict' && (progress.stopped || progress.blockedKinds.has(entry.kind))) {
+    progress.anyKept = true;
+    return { entry, step: 'blocked' };
+  }
+  const result = check();
+  if (result.ok) return { entry, step: 'start' };
+  if (isQueueWaitingReason(result.reason)) {
+    progress.anyKept = true;
+    progress.blockedKinds.add(entry.kind);
+    if (isResourceWaitingReason(result.reason)) progress.stopped = true;
+    return { entry, step: 'waiting', reason: result.reason };
+  }
+  if (progress.anyKept) return { entry, step: 'blocked' };
+  return { entry, step: 'drop', reason: result.reason };
 }
 
 /** Die Aktion, die ein Eintrag beim Start ausführt. */
@@ -73,10 +139,10 @@ function isValidCount(count: number): boolean {
  * Forschungsstufen nach allem, was schon geplant ist: erreicht, plus laufende Forschung,
  * plus die ersten `upTo` Einträge der Forschungs-Warteschlange (Standard: alle).
  */
-export function getPlannedResearchLevels(empire: Empire, upTo = empire.queues.research.length): Record<ResearchId, number> {
+export function getPlannedResearchLevels(empire: Empire, upTo?: number): Record<ResearchId, number> {
   const levels = { ...empire.research };
   if (empire.activeResearch) levels[empire.activeResearch.research] += 1;
-  for (const entry of empire.queues.research.slice(0, upTo)) {
+  for (const entry of queueOf(empire, 'research').slice(0, upTo)) {
     if (entry.kind === 'research') levels[entry.research] += 1;
   }
   return levels;
@@ -84,7 +150,7 @@ export function getPlannedResearchLevels(empire: Empire, upTo = empire.queues.re
 
 /** Stufe, die jeder Eintrag der Forschungs-Warteschlange erreicht (gleiche Reihenfolge). */
 export function getResearchQueueLevels(empire: Empire): number[] {
-  return empire.queues.research.map((entry, i) =>
+  return queueOf(empire, 'research').map((entry, i) =>
     entry.kind === 'research' ? getPlannedResearchLevels(empire, i)[entry.research] + 1 : 0,
   );
 }
@@ -104,7 +170,7 @@ export interface ResearchQueueTime {
 /** Dauer und frühestes Ende je Eintrag der Forschungs-Warteschlange (gleiche Reihenfolge). */
 export function getResearchQueueTimes(empire: Empire): ResearchQueueTime[] {
   let elapsed = empire.activeResearch ? empire.activeResearch.ticksLeft : 1;
-  return empire.queues.research.map((entry) => {
+  return queueOf(empire, 'research').map((entry) => {
     const duration = entry.kind === 'research' ? getResearchDuration(empire, entry.research) : 0;
     elapsed += duration;
     return { duration, finishIn: elapsed };
@@ -141,54 +207,64 @@ export function checkQueueAdd(empire: Empire, order: QueuedOrder): ValidationRes
     default:
       return fail(REASONS.UNKNOWN_QUEUE_ORDER);
   }
-  if (empire.queues[order.kind].length >= QUEUE_MAX_ENTRIES) return fail(REASONS.QUEUE_FULL);
+  if (queueOf(empire, order.kind).length >= QUEUE_MAX_ENTRIES) return fail(REASONS.QUEUE_FULL);
   return order.kind === 'research' ? checkPlannedResearch(empire, order.research) : OK;
 }
 
-function findEntry(empire: Empire, entryId: number): { kind: QueueKind; index: number } | null {
-  for (const kind of QUEUE_KINDS) {
-    const index = empire.queues[kind].findIndex((e) => e.id === entryId);
-    if (index >= 0) return { kind, index };
+function findEntry(empire: Empire, entryId: number): number {
+  return empire.queue.findIndex((e) => e.id === entryId);
+}
+
+/** Zielposition beim Verschieben oder null, wenn es nicht geht (schon ganz vorn/hinten, keiner derselben Art mehr). */
+function moveTarget(queue: readonly QueueEntry[], index: number, direction: QueueDirection, sameKind: boolean): number | null {
+  const kind = queue[index]!.kind;
+  const matches = (i: number) => !sameKind || queue[i]!.kind === kind;
+  if (direction === 'top') {
+    for (let i = 0; i < index; i++) if (matches(i)) return i;
+    return null;
   }
+  const step = direction === 'up' ? -1 : 1;
+  for (let i = index + step; i >= 0 && i < queue.length; i += step) if (matches(i)) return i;
   return null;
 }
 
 export function checkQueueRemove(empire: Empire, entryId: number): ValidationResult {
-  return findEntry(empire, entryId) ? OK : fail(REASONS.QUEUE_ENTRY_NOT_FOUND);
+  return findEntry(empire, entryId) >= 0 ? OK : fail(REASONS.QUEUE_ENTRY_NOT_FOUND);
 }
 
-export function checkQueueMove(empire: Empire, entryId: number, direction: QueueDirection): ValidationResult {
-  const found = findEntry(empire, entryId);
-  if (!found) return fail(REASONS.QUEUE_ENTRY_NOT_FOUND);
-  if (direction !== 'up' && direction !== 'down') return fail(REASONS.QUEUE_CANNOT_MOVE);
-  const target = found.index + (direction === 'up' ? -1 : 1);
-  if (target < 0 || target >= empire.queues[found.kind].length) return fail(REASONS.QUEUE_CANNOT_MOVE);
-  return OK;
+export function checkQueueMove(empire: Empire, entryId: number, direction: QueueDirection, sameKind = false): ValidationResult {
+  const index = findEntry(empire, entryId);
+  if (index < 0) return fail(REASONS.QUEUE_ENTRY_NOT_FOUND);
+  if (direction !== 'up' && direction !== 'down' && direction !== 'top') return fail(REASONS.QUEUE_CANNOT_MOVE);
+  return moveTarget(empire.queue, index, direction, sameKind === true) === null ? fail(REASONS.QUEUE_CANNOT_MOVE) : OK;
 }
 
-/** Stellt einen (geprüften) Auftrag ans Ende seiner Warteschlange. */
+export function checkQueueMode(mode: QueueMode): ValidationResult {
+  return QUEUE_MODES.includes(mode) ? OK : fail(REASONS.UNKNOWN_QUEUE_MODE);
+}
+
+/** Stellt einen (geprüften) Auftrag ans Ende der Warteschlange. */
 export function addToQueue(empire: Empire, order: QueuedOrder): Empire {
   const entry = { ...order, id: empire.nextQueueEntryId } as QueueEntry;
-  return {
-    ...empire,
-    queues: { ...empire.queues, [order.kind]: [...empire.queues[order.kind], entry] },
-    nextQueueEntryId: empire.nextQueueEntryId + 1,
-  };
+  return { ...empire, queue: [...empire.queue, entry], nextQueueEntryId: empire.nextQueueEntryId + 1 };
 }
 
 export function removeFromQueue(empire: Empire, entryId: number): Empire {
-  const found = findEntry(empire, entryId);
-  if (!found) return empire;
-  return { ...empire, queues: { ...empire.queues, [found.kind]: empire.queues[found.kind].filter((e) => e.id !== entryId) } };
+  return { ...empire, queue: empire.queue.filter((e) => e.id !== entryId) };
 }
 
-export function moveInQueue(empire: Empire, entryId: number, direction: QueueDirection): Empire {
-  const found = findEntry(empire, entryId);
-  if (!found) return empire;
-  const target = found.index + (direction === 'up' ? -1 : 1);
-  const list = [...empire.queues[found.kind]];
-  if (target < 0 || target >= list.length) return empire;
-  [list[found.index], list[target]] = [list[target]!, list[found.index]!];
-  return { ...empire, queues: { ...empire.queues, [found.kind]: list } };
+/** up/down tauschen mit dem Nachbarn (bzw. dem nächsten derselben Art), top setzt den Eintrag davor. */
+export function moveInQueue(empire: Empire, entryId: number, direction: QueueDirection, sameKind = false): Empire {
+  const index = findEntry(empire, entryId);
+  if (index < 0) return empire;
+  const target = moveTarget(empire.queue, index, direction, sameKind);
+  if (target === null) return empire;
+  const list = [...empire.queue];
+  if (direction === 'top') {
+    const [entry] = list.splice(index, 1);
+    list.splice(target, 0, entry!);
+  } else {
+    [list[index], list[target]] = [list[target]!, list[index]!];
+  }
+  return { ...empire, queue: list };
 }
-

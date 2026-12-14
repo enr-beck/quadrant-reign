@@ -106,7 +106,7 @@ describe('Forschung aufgeben (Phase 59)', () => {
     const e = next.empires[A]!;
     expect(e.research.hyperdrive).toBe(0);
     expect(e.resources).toEqual(before.resources);
-    expect(e.queues.research.map((q) => (q.kind === 'research' ? q.research : null))).toEqual(['pioneerProgram']);
+    expect(e.queue.filter((q) => q.kind === 'research').map((q) => (q.kind === 'research' ? q.research : null))).toEqual(['pioneerProgram']);
     expect(next.events.at(-1)).toMatchObject({ empireId: A, type: 'RESEARCH_ABANDONED', research: 'hyperdrive', level: 3 });
     // unverändert: der alte Zustand
     expect(s.empires[A]!.research.hyperdrive).toBe(3);

@@ -145,7 +145,7 @@ test('Warteschlangen: einreihen, verschieben, entfernen, Start im nächsten Tick
   await expect(queue.getByRole('listitem')).toHaveCount(2);
   await expect(queue.getByRole('listitem').first()).toContainText('2× Dock');
   await expect(queue.getByRole('listitem').first()).toContainText('startet mit dem nächsten Tick');
-  await expect(queue.getByRole('listitem').nth(1)).toContainText('startet nach dem Eintrag darüber');
+  await expect(queue.getByRole('listitem').nth(1)).toContainText('startet mit dem nächsten Tick');
   await expect(stat(page, 'Credits')).toHaveText('50.000'); // bezahlt wird erst beim Start
 
   // Quadranten einreihen: eigene Warteschlange
@@ -184,6 +184,44 @@ test('Warteschlangen: einreihen, verschieben, entfernen, Start im nächsten Tick
   const finish = async (i: number) => Number((await times.nth(i).textContent())!.match(/in (\d+) Tick/)![1]);
   expect(await finish(1)).toBeGreaterThan(await finish(0));
   await page.screenshot({ path: 'e2e-screenshots/15-warteschlange-forschung.png', fullPage: true });
+});
+
+test('Gemeinsame Warteschlange: alle Arten in einer Liste, ganz nach oben, Schalter streng / erstes machbares (Phase 126)', async ({ page }) => {
+  await startGame(page);
+  await openTab(page, 'Forschung');
+  await page.getByRole('row', { name: /^Waffentechnologie/ }).getByRole('button', { name: 'Einreihen' }).click();
+  await openTab(page, 'Quadranten');
+  await page.getByRole('row', { name: /Weltraumhafen/ }).getByRole('button', { name: 'Einreihen' }).click();
+  await page.locator('.panel').filter({ hasText: 'Quadranten annektieren' }).getByRole('button', { name: 'Einreihen' }).click();
+
+  await openTab(page, 'Warteschlange');
+  const list = page.getByRole('list', { name: 'Gemeinsame Warteschlange' });
+  const items = list.getByRole('listitem');
+  await expect(items).toHaveCount(3);
+  await expect(items.first()).toContainText('Waffentechnologie, Stufe 1');
+  await expect(items.first()).toContainText('wartet: Nicht genug Credits');
+  // Streng: alles darunter wartet mit
+  await expect(items.nth(1)).toContainText('1× Weltraumhafen');
+  await expect(items.nth(1)).toContainText('wartet auf einen Eintrag darüber');
+  const strict = page.getByRole('group', { name: 'Reihenfolge' }).getByRole('button', { name: 'Streng' });
+  await expect(strict).toHaveAttribute('aria-pressed', 'true');
+  await page.screenshot({ path: 'e2e-screenshots/14b-gemeinsame-warteschlange.png', fullPage: true });
+
+  // Ganz nach oben
+  await expect(page.getByRole('button', { name: 'Waffentechnologie, Stufe 1 ganz nach oben' })).toBeDisabled();
+  await page.getByRole('button', { name: '1 Quadrant(en) ganz nach oben' }).click();
+  await expect(items.first()).toContainText('1 Quadrant(en)');
+  await page.getByRole('button', { name: 'Waffentechnologie, Stufe 1 ganz nach oben' }).click();
+
+  // Erstes machbares: Hafen und Quadranten starten trotz wartender Forschung
+  await page.getByRole('group', { name: 'Reihenfolge' }).getByRole('button', { name: 'Erstes machbares' }).click();
+  await expect(strict).toHaveAttribute('aria-pressed', 'false');
+  await expect(items.nth(1)).toContainText('startet mit dem nächsten Tick');
+  await nextTick(page);
+  await expect(items).toHaveCount(1);
+  await expect(items.first()).toContainText('Waffentechnologie, Stufe 1');
+  // „In Arbeit“ steht oben im selben Reiter
+  await expect(page.getByRole('list', { name: 'Einrichtungen' })).toContainText('1× Weltraumhafen');
 });
 
 test('Warteschlangen leeren: Rückfrage, Abbrechen und alle Einträge auf einmal entfernen', async ({ page }) => {

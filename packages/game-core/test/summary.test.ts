@@ -145,7 +145,7 @@ describe('summarizeSince', () => {
     expect(sum.revenge).toEqual([{ attackerId: E, until: s.tick + 10 }]);
     expect(hasAwayNews(sum)).toBe(false);
 
-    const busy = updateEmpire(s, P, (e) => ({ ...e, queues: { ...e.queues, research: [{ id: 1, kind: 'research', research: 'weaponTech' }] } }));
+    const busy = updateEmpire(s, P, (e) => ({ ...e, queue: [{ id: 1, kind: 'research', research: 'weaponTech' }] }));
     expect(summarizeSince(getPlayerView(busy, P), seenMarker(view)).idle).toEqual({ building: true, research: false });
   });
 

@@ -204,7 +204,23 @@ export const queue: Messages['queue'] = {
   annexEntry: (n: N) => `${n} quadrant(s)`,
   waiting: (reason: string) => `waiting: ${reason}`,
   next: 'starts with the next tick',
-  afterPrevious: 'starts after the entry above',
+  blocked: 'waits for an entry above',
+  drop: (reason: string) => `will be dropped: ${reason}`,
+  sharedTitle: 'Shared queue',
+  sharedEmpty: 'Nothing queued. Queue orders under Quadrants, Shipyard and Research with “Queue”.',
+  kinds: { annex: 'Quadrants', building: 'Facility', ship: 'Ships', research: 'Research' },
+  modeLabel: 'Order',
+  modes: { strict: 'Strict', firstPossible: 'First possible' },
+  modeHints: {
+    strict:
+      'Strict: the list runs from top to bottom. If an entry lacks credits or titanium, nothing below it starts, so the resources are kept for it. If it only waits for room, capacity or the running research, only entries of the same kind below it wait.',
+    firstPossible:
+      'First possible: every entry starts as soon as resources, capacity and free quadrants allow, even before earlier entries that still wait. The order decides who goes first when resources are short.',
+  },
+  top: (what: string) => `Move ${what} to the top`,
+  sharedFill: (n: N) => `${n} entries`,
+  sharedClearConfirm: (n: N, single: boolean) =>
+    `Remove ${single ? 'the entry' : `all ${n} entries`} from the shared queue? Nothing has been paid yet, so nothing is lost.`,
   duration: (n: N) => `takes ${n} tick(s)`,
   finishIn: (n: N) => `done in ${n} tick(s) at the earliest`,
   finishAt: (time: string) => `around ${time} at the earliest`,
@@ -217,7 +233,7 @@ export const queue: Messages['queue'] = {
     `Remove ${single ? 'the entry' : `all ${n} entries`} from this queue? Nothing has been paid yet, so nothing is lost.`,
   clearFinal: 'Remove all',
   cancel: 'Cancel',
-  note: 'Entries start strictly in order at the end of a tick, as soon as resources and room allow. While the top entry waits, all entries below it wait too; use ↑ and ↓ to change the order. They are paid only when they start.',
+  note: 'Entries start at the end of a tick as soon as resources and room allow; they are paid only when they start. Use ↑ and ↓ to change the order of this kind. All kinds together and the choice between strict order and “first possible” are in the “Queue” tab.',
 };
 
 export const inProgress: Messages['inProgress'] = {

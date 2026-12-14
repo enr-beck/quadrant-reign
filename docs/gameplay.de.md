@@ -309,7 +309,7 @@ Der Forschungsbaum hat drei Ebenen. Höhere Ebenen kosten mehr, dauern länger u
 
 ## Warteschlangen
 
-Für Einrichtungen, Schiffe, Quadranten und Forschung gibt es je eine Warteschlange mit bis zu 10 Einträgen. *Einreihen* neben *Bauen*, *Annektieren* oder *Starten* stellt einen Auftrag ans Ende, statt ihn sofort zu beginnen. Am Ende jedes Ticks startet der erste Eintrag, sobald Ressourcen, freie Quadranten und Schiffskapazität reichen; erst dann wird bezahlt, zu den üblichen Kosten und Bauzeiten. Die Einträge starten strikt der Reihe nach, mit den Pfeilen und ✕ änderst du die Reihenfolge oder entfernst sie. Eine eingereihte Forschung beginnt, sobald die laufende fertig ist.
+Einrichtungen, Schiffe, Quadranten und Forschung stehen in einer gemeinsamen Warteschlange (Reiter *Warteschlange*), je Art mit bis zu 10 Einträgen. *Einreihen* neben *Bauen*, *Annektieren* oder *Starten* stellt einen Auftrag ans Ende, statt ihn sofort zu beginnen. Am Ende jedes Ticks geht das Spiel die Liste von oben nach unten durch und startet jeden Eintrag, für den Ressourcen, freie Quadranten und Schiffskapazität reichen; erst dann wird bezahlt, zu den üblichen Kosten und Bauzeiten. *Streng* (Standard): Fehlen einem Eintrag Credits oder Titanium, wartet alles darunter; wartet er nur auf Platz, Kapazität oder die laufende Forschung, warten nur spätere Einträge seiner Art. *Erstes machbares*: Jeder Eintrag startet, sobald er machbar ist. Mit den Pfeilen (⤒ ganz nach oben) und ✕ änderst du die Reihenfolge oder entfernst Einträge. Eine eingereihte Forschung beginnt, sobald die laufende fertig ist.
 
 ## Markt
 

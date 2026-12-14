@@ -111,6 +111,7 @@ export const app: Messages['app'] = {
     quadrants: 'Quadrants',
     shipyard: 'Shipyard & Fleet',
     research: 'Research',
+    queue: 'Queue',
     market: 'Market',
     galaxy: 'Galaxy',
     calculator: 'Combat calculator',

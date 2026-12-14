@@ -55,6 +55,7 @@ function lazyView(load: () => Promise<ViewComponent>): ViewComponent {
 const Quadrants = lazyView(() => import('./views/Quadrants').then((m) => m.Quadrants));
 const Shipyard = lazyView(() => import('./views/Shipyard').then((m) => m.Shipyard));
 const Research = lazyView(() => import('./views/Research').then((m) => m.Research));
+const QueueView = lazyView(() => import('./views/Queue').then((m) => m.QueueView));
 const Market = lazyView(() => import('./views/Market').then((m) => m.Market));
 const Galaxy = lazyView(() => import('./views/Galaxy').then((m) => m.Galaxy));
 const Calculator = lazyView(() => import('./views/Calculator').then((m) => m.Calculator));
@@ -73,6 +74,7 @@ const VIEWS: Record<TabId, ViewComponent> = {
   quadrants: Quadrants,
   shipyard: Shipyard,
   research: Research,
+  queue: QueueView,
   market: Market,
   galaxy: Galaxy,
   calculator: Calculator,

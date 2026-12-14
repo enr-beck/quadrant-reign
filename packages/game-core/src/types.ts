@@ -321,7 +321,7 @@ export interface ResearchOrder {
 
 export type ShipCounts = Partial<Record<ShipTypeId, number>>;
 
-/** Die vier Warteschlangen eines Imperiums */
+/** Die vier Arten von Aufträgen in der Warteschlange */
 export type QueueKind = 'building' | 'ship' | 'annex' | 'research';
 
 // ---------------------------------------------------------------------------
@@ -358,10 +358,16 @@ export type QueuedOrder =
 
 export type QueueEntry = QueuedOrder & { id: number };
 
-/** Je Warteschlange die Einträge in Startreihenfolge; jede enthält nur Aufträge ihrer Art. */
-export type EmpireQueues = Record<QueueKind, QueueEntry[]>;
+/** Verschieben: eine Position nach oben/unten oder ganz nach vorn (Phase 126) */
+export type QueueDirection = 'up' | 'down' | 'top';
 
-export type QueueDirection = 'up' | 'down';
+/**
+ * Abarbeitung der gemeinsamen Warteschlange (Phase 126):
+ * - strict: in der Reihenfolge der Liste; wartet ein Eintrag auf Credits oder Titanium, startet danach nichts mehr,
+ *   wartet er auf etwas anderes (Platz, Kapazität, laufende Forschung), warten nur die späteren Einträge seiner Art.
+ * - firstPossible: jeder Eintrag startet, sobald er machbar ist, auch vor früheren, die noch warten.
+ */
+export type QueueMode = 'strict' | 'firstPossible';
 
 export type FleetPhase = 'outbound' | 'returning';
 
@@ -417,8 +423,10 @@ export interface Empire {
   /** Laufende Quadrantenkäufe (noch nicht in quadrants enthalten) */
   annexQueue: AnnexOrder[];
   activeResearch: ResearchOrder | null;
-  /** Geplante Aufträge, die der Reihe nach starten, sobald es geht */
-  queues: EmpireQueues;
+  /** Gemeinsame Warteschlange (Phase 126): geplante Aufträge aller Arten in Startreihenfolge */
+  queue: QueueEntry[];
+  /** Abarbeitung der Warteschlange (Phase 126); fehlt = strict */
+  queueMode?: QueueMode;
   /** ID für den nächsten Warteschlangen-Eintrag */
   nextQueueEntryId: number;
   /** Ausgesandte Angriffsflotten (Hin- und Rückflug) */
@@ -663,7 +671,7 @@ export interface MarketView {
 }
 
 export interface GameState {
-  version: 25;
+  version: 26;
   tick: number;
   rng: RngState;
   empires: Record<EmpireId, Empire>;
@@ -798,8 +806,10 @@ export type PlayerAction =
   | { type: 'QUEUE_REMOVE'; empireId: EmpireId; entryId: number }
   /** Phase 111: laufenden Auftrag abbrechen; index = Position in buildQueue/shipQueue/annexQueue (bei Forschung ohne Bedeutung) */
   | { type: 'CANCEL_RUNNING'; empireId: EmpireId; order: QueuedOrder; index: number }
-  /** Eintrag um eine Position verschieben */
-  | { type: 'QUEUE_MOVE'; empireId: EmpireId; entryId: number; direction: QueueDirection }
+  /** Eintrag verschieben; sameKind: am nächsten Eintrag derselben Art vorbei (Ansicht je Art), sonst in der ganzen Liste */
+  | { type: 'QUEUE_MOVE'; empireId: EmpireId; entryId: number; direction: QueueDirection; sameKind?: boolean }
+  /** Abarbeitung der Warteschlange wählen (Phase 126) */
+  | { type: 'SET_QUEUE_MODE'; empireId: EmpireId; mode: QueueMode }
   /** Eigenen Anfängerschutz sofort und endgültig beenden */
   | { type: 'END_PROTECTION'; empireId: EmpireId }
   /** Allianzen (Phase 91): gründen (Name und Kürzel werden bereinigt) */

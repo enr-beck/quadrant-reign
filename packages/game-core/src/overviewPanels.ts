@@ -9,7 +9,7 @@ import { getAnnexCost, getBuildingCost, getResourceDeltaPerTick, getShipCost } f
 import { checkAttackRules, checkQuadrantCorridor, contextFromView, getQuadrantCorridor, getSiegeStatus, isNewbieProtected } from './protection';
 import { getAllianceRanking, getRanking, type AllianceRankingEntry, type RankingEntry } from './ranking';
 import { getResearchCost, getResearchNexiumCost } from './research';
-import { getPlannedResearchLevels } from './queues';
+import { getPlannedResearchLevels, queueOf } from './queues';
 import { isIncomingHostile } from './summary';
 import type { EmpireId, Empire, Fleet, GameEvent, MarketOrder, PlayerView, QueueKind, QueuedOrder, Resources, SiegeStatus, TradeGood } from './types';
 
@@ -123,7 +123,7 @@ export function getQueueForecast(empire: Empire, options: OverviewPanelOptions['
   const queues: QueueForecastEntry[] = [];
   for (const kind of FORECAST_KINDS) {
     if (!options.queues.includes(kind)) continue;
-    const entries = empire.queues[kind];
+    const entries = queueOf(empire, kind);
     const entry = entries[0];
     if (!entry) continue;
     const { id: _id, ...order } = entry;

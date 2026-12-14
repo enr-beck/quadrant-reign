@@ -4,7 +4,7 @@ import { useI18n } from '../i18n/I18nContext';
 import { Icon, type IconName } from './Icon';
 
 /** Icon je Auftragsart einer Warteschlange */
-const ORDER_ICONS: Record<QueuedOrder['kind'], IconName> = { building: 'build', ship: 'ship', annex: 'quadrants', research: 'research' };
+export const ORDER_ICONS: Record<QueuedOrder['kind'], IconName> = { building: 'build', ship: 'ship', annex: 'quadrants', research: 'research' };
 
 /** Icon je Ereignisart (0.63.4); nur Darstellung, der Text daneben beschreibt das Ereignis. */
 export function eventIcon(event: GameEvent): IconName {

@@ -25,13 +25,13 @@ import type {
   Emblem,
   Empire,
   EmpireId,
-  EmpireQueues,
   EmpireStats,
   GameEvent,
   GameState,
   MarketPendingFill,
   MarketState,
   MissionId,
+  QueueEntry,
   RaceId,
   ResearchId,
   Resources,
@@ -74,7 +74,7 @@ export function createEmpire(id: EmpireId, setup: PlayerSetup): Empire {
     shipQueue: [],
     annexQueue: [],
     activeResearch: null,
-    queues: emptyQueues(),
+    queue: [],
     nextQueueEntryId: 1,
     fleets: [],
     protectedUntilTick: NEWBIE_PROTECTION_TICKS,
@@ -94,10 +94,6 @@ export function createEmpire(id: EmpireId, setup: PlayerSetup): Empire {
     // Der erste Messpunkt braucht den Platz unter allen Imperien; ihn setzen createInitialState und addEmpire.
     history: [],
   };
-}
-
-export function emptyQueues(): EmpireQueues {
-  return { building: [], ship: [], annex: [], research: [] };
 }
 
 export function createInitialState(setup: GameSetup): GameState {
@@ -240,6 +236,7 @@ export function migrateState(state: { version?: unknown; empires?: unknown }): G
   if (state.version === 22) return migrateState(migrateFrom22(state));
   if (state.version === 23) return migrateState(migrateFrom23(state));
   if (state.version === 24) return migrateState(migrateFrom24(state));
+  if (state.version === 25) return migrateState(migrateFrom25(state));
   return null;
 }
 
@@ -249,6 +246,29 @@ function migrateFrom24(state: object): object {
   const empires: Record<EmpireId, Empire> = {};
   for (const [id, e] of Object.entries(old.empires)) empires[id] = { ...e, research: { ...e.research, specialProjects: e.research.specialProjects ?? 0 } };
   return { ...old, version: 25, empires };
+}
+
+/**
+ * Spielstand 25 → 26 (Phase 126): die vier Warteschlangen je Art werden eine gemeinsame Liste. Reihenfolge nach Eintrags-ID,
+ * also in der Reihenfolge des Einreihens; innerhalb einer Art bleibt die (evtl. umsortierte) Reihenfolge erhalten.
+ */
+function migrateFrom25(state: object): object {
+  const old = state as { empires: Record<EmpireId, Empire & { queues?: Record<string, QueueEntry[]> }> };
+  const empires: Record<EmpireId, Empire> = {};
+  for (const [id, { queues, ...e }] of Object.entries(old.empires)) empires[id] = { ...e, queue: mergeOldQueues(queues ?? {}) };
+  return { ...old, version: 26, empires };
+}
+
+/** Führt die Listen je Art zusammen: immer den kleinsten nächsten Kopf zuerst, so bleibt die Reihenfolge je Art erhalten. */
+function mergeOldQueues(queues: Record<string, QueueEntry[]>): QueueEntry[] {
+  const lists = Object.values(queues).map((list) => [...list]);
+  const merged: QueueEntry[] = [];
+  for (;;) {
+    let best: QueueEntry[] | null = null;
+    for (const list of lists) if (list.length > 0 && (!best || list[0]!.id < best[0]!.id)) best = list;
+    if (!best) return merged;
+    merged.push(best.shift()!);
+  }
 }
 
 function migrateFrom11(state: object): object {

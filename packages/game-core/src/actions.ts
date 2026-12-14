@@ -27,7 +27,7 @@ import {
 import { checkAttackRules, checkSpyRules, contextFromState, contextFromView, consumeRevenge, isNewbieProtected, type RuleContext } from './protection';
 import { fail, hasOwn, isPositiveInteger, OK, REASONS } from './reasons';
 import { applyCancelOrder, applyPlaceOrder, applySystemTrade, checkCancelOrder, checkPlaceOrder, checkSystemTrade, isTradeGood } from './market';
-import { addToQueue, checkQueueAdd, checkQueueMove, checkQueueRemove, moveInQueue, removeFromQueue } from './queues';
+import { addToQueue, checkQueueAdd, checkQueueMode, checkQueueMove, checkQueueRemove, moveInQueue, removeFromQueue } from './queues';
 import { applyCancelRunning, checkCancelRunning } from './running';
 import { checkOverviewLayout, storeOverviewLayout } from './overviewLayout';
 import { checkCanAbandonResearch, checkCanResearch, getResearchCost, getResearchDuration, getResearchNexiumCost } from './research';
@@ -204,7 +204,9 @@ function validateInContext(ctx: RuleContext, action: PlayerAction): ValidationRe
     case 'CANCEL_RUNNING':
       return checkCancelRunning(empire, action.order, action.index);
     case 'QUEUE_MOVE':
-      return checkQueueMove(empire, action.entryId, action.direction);
+      return checkQueueMove(empire, action.entryId, action.direction, action.sameKind);
+    case 'SET_QUEUE_MODE':
+      return checkQueueMode(action.mode);
     case 'END_PROTECTION':
       return isNewbieProtected(ctx, empire) ? OK : fail(REASONS.NOT_PROTECTED);
     case 'ALLIANCE_FOUND':
@@ -299,7 +301,7 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
       const next = updateEmpire(state, action.empireId, (e) => ({
         ...e,
         research: { ...e.research, [action.research]: 0 },
-        queues: { ...e.queues, research: e.queues.research.filter((q) => !(q.kind === 'research' && q.research === action.research)) },
+        queue: e.queue.filter((q) => !(q.kind === 'research' && q.research === action.research)),
       }));
       return appendEvents(next, [{ empireId: action.empireId, payload: { type: 'RESEARCH_ABANDONED', research: action.research, level } }]);
     }
@@ -422,7 +424,12 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
     case 'CANCEL_RUNNING':
       return applyCancelRunning(state, action.empireId, action.order, action.index);
     case 'QUEUE_MOVE':
-      return updateEmpire(state, action.empireId, (e) => moveInQueue(e, action.entryId, action.direction));
+      return updateEmpire(state, action.empireId, (e) => moveInQueue(e, action.entryId, action.direction, action.sameKind === true));
+    case 'SET_QUEUE_MODE':
+      return updateEmpire(state, action.empireId, (e) => {
+        const { queueMode: _old, ...rest } = e;
+        return action.mode === 'strict' ? rest : { ...rest, queueMode: action.mode };
+      });
     case 'END_PROTECTION': {
       // Ab diesem Tick ungeschützt (isNewbieProtected: tick < protectedUntilTick).
       const next = updateEmpire(state, action.empireId, (e) => ({ ...e, protectedUntilTick: state.tick }));

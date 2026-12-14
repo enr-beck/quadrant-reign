@@ -60,7 +60,7 @@ export const help: Messages['help'] = {
     },
     queues: {
       q: 'In which order do queued orders start?',
-      a: () => 'Strictly in order, as soon as resources and space suffice; you pay only when they start. Quadrants come first so new facilities have space right away. You change the order in the queue with the arrows.',
+      a: () => 'In the order of the shared queue (“Queue” tab), as soon as resources and space suffice; you pay only when they start. There you also choose whether the order is strict or the first possible entry starts.',
     },
     lateJoin: {
       q: 'Why does a new empire have so many quadrants and long protection?',
@@ -396,16 +396,16 @@ export const help: Messages['help'] = {
       title: 'Queues',
       summary: (v: HelpValues) => [
         'With “Queue” you plan orders ahead. You only pay when they start.',
-        'Entries start strictly in order as soon as resources and space allow.',
+        'All entries share one list; you choose whether they start strictly in order or the first possible one starts.',
       ],
       facts: (v: HelpValues) => [
-        ['Entries per queue', v.queueMax],
+        ['Entries per kind', v.queueMax],
       ],
       body: (v: HelpValues) => [
-        `Facilities, ships, quadrants and research each have a queue with up to ${v.queueMax} entries. “Queue” adds an order at the end.`,
-        'At the end of each tick, the first entry starts as soon as resources, free quadrants and ship capacity allow. Only then is it paid; costs and build times are the same as when building directly. If there is enough for several entries, they start one after another in the same tick.',
-        'Entries start strictly in order: while the first one waits, all behind it wait too. The arrows change the order, ✕ removes an entry.',
-        'Quadrants come first, so new facilities have room right away. A research starts as soon as the running one is done. If a queued research can never start (maximum level reached or prerequisite missing), it is dropped; you see this in your events.',
+        `Facilities, ships, quadrants and research share one queue (“Queue” tab), with up to ${v.queueMax} entries per kind. “Queue” adds an order at the end; the Quadrants, Shipyard and Research views each show the entries of their kind.`,
+        'At the end of each tick the game goes through the list from top to bottom and starts every entry for which resources, free quadrants and ship capacity allow. Only then is it paid; costs and build times are the same as when building directly. If there is enough for several entries, they start one after another in the same tick.',
+        '“Strict” (default): if an entry lacks credits or titanium, nothing below it starts, so the resources are kept for it. If it only waits for room, capacity or the running research, only entries of the same kind below it wait. “First possible”: every entry starts as soon as it can, even before earlier entries that still wait.',
+        'The arrows change the order (⤒ moves an entry to the top), ✕ removes an entry. A research starts as soon as the running one is done. If an entry can never start (for example maximum level reached), it is dropped once no entry above it is waiting; you see this in your events.',
       ],
     },
     espionage: {

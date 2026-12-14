@@ -61,8 +61,7 @@ describe('Ressourcen-Prognose (Phase 120)', () => {
     const base = makeEmpire();
     const perTick = getResourceDeltaPerTick(base);
     const cost = getBuildingCost(base, 'spaceport', 10);
-    const queues = { ...base.queues, building: [{ id: 1, kind: 'building' as const, building: 'spaceport' as const, count: 10 }] };
-    const rich: Empire = { ...base, queues, resources: { ...base.resources, credits: cost.credits } };
+    const rich: Empire = { ...base, queue: [{ id: 1, kind: 'building', building: 'spaceport', count: 10 }], resources: { ...base.resources, credits: cost.credits } };
     expect(getQueueForecast(rich).queues).toEqual([{ kind: 'building', order: { kind: 'building', building: 'spaceport', count: 10 }, cost, missing: { credits: 0, titanium: 0, nexium: 0 }, ticks: 0 }]);
     const poor: Empire = { ...rich, resources: { ...rich.resources, credits: cost.credits - perTick.credits * 2 - 1 } };
     expect(getQueueForecast(poor).queues[0]!.ticks).toBe(3);
@@ -73,7 +72,7 @@ describe('Ressourcen-Prognose (Phase 120)', () => {
     const base = makeEmpire('terran', { buildings: { ...makeEmpire().buildings, titaniumMine: 0 } });
     expect(getResourceDeltaPerTick(base).titanium).toBeLessThanOrEqual(0);
     const ship = SHIP_TYPE_IDS.find((id) => getShipCost(base, id, 1).titanium > 0)!;
-    const empire: Empire = { ...base, resources: { ...base.resources, titanium: 0 }, queues: { ...base.queues, ship: [{ id: 1, kind: 'ship', shipType: ship, count: 1 }] } };
+    const empire: Empire = { ...base, resources: { ...base.resources, titanium: 0 }, queue: [{ id: 1, kind: 'ship', shipType: ship, count: 1 }] };
     const [entry] = getQueueForecast(empire).queues;
     expect(entry!.missing.titanium).toBe(getShipCost(base, ship, 1).titanium);
     expect(entry!.ticks).toBeNull();
@@ -85,7 +84,7 @@ describe('Ressourcen-Prognose (Phase 120)', () => {
     const empire: Empire = {
       ...base,
       activeResearch: { research, ticksLeft: 3 },
-      queues: { ...base.queues, research: [{ id: 1, kind: 'research', research }] },
+      queue: [{ id: 1, kind: 'research', research }],
     };
     const next = getResearchCost({ ...base, research: { ...base.research, [research]: base.research[research] + 1 } }, research);
     expect(getQueueForecast(empire).queues[0]!.cost.credits).toBe(next);
@@ -181,12 +180,12 @@ describe('Einstellungen der Panels (Phase 123)', () => {
 
   it('Prognose: Warteschlangen, ganze Schlange, nur Fehlendes', () => {
     const base = makeEmpire();
-    const queues = {
-      ...base.queues,
-      building: [{ id: 1, kind: 'building' as const, building: 'spaceport' as const, count: 1 }, { id: 2, kind: 'building' as const, building: 'spaceport' as const, count: 2 }],
-      annex: [{ id: 3, kind: 'annex' as const, count: 1 }],
-    };
-    const empire: Empire = { ...base, queues, resources: { ...base.resources, credits: 1_000_000 } };
+    const queue: Empire['queue'] = [
+      { id: 1, kind: 'building', building: 'spaceport', count: 1 },
+      { id: 2, kind: 'building', building: 'spaceport', count: 2 },
+      { id: 3, kind: 'annex', count: 1 },
+    ];
+    const empire: Empire = { ...base, queue, resources: { ...base.resources, credits: 1_000_000 } };
     expect(getQueueForecast(empire).queues.map((q) => q.kind)).toEqual(['annex', 'building']);
     expect(getQueueForecast(empire, { ...opts('forecast'), queues: ['building'] }).queues.map((q) => q.kind)).toEqual(['building']);
     const whole = getQueueForecast(empire, { ...opts('forecast'), wholeQueue: true }).queues.find((q) => q.kind === 'building')!;
