@@ -36,6 +36,7 @@ import {
   type AdminView,
   type ChatMessage,
   type EmpireId,
+  type GameRules,
   type GameState,
   type PlayerAction,
   type SeasonSchedule,
@@ -227,12 +228,14 @@ export class GameRoom {
   }
 
   /**
-   * Höchstgröße der KI-Allianzen in den Spielstand schreiben (Phase 127, `GameState.rules`); bei beendeter Season
-   * bleibt der archivierte Stand unverändert. Gibt true zurück, wenn sich der Spielstand geändert hat.
+   * Regel-Einstellungen in den Spielstand schreiben (Phase 127, `GameState.rules`); bei beendeter Season bleibt der
+   * archivierte Stand unverändert. Gibt true zurück, wenn sich der Spielstand geändert hat.
    */
-  setAiAllianceMaxMembers(value: number): boolean {
-    if (this.ended || this.gameState.rules?.aiAllianceMaxMembers === value) return false;
-    this.gameState = withRules(this.gameState, { aiAllianceMaxMembers: value });
+  setRules(rules: GameRules): boolean {
+    const current = this.gameState.rules ?? {};
+    const keys = Object.keys(rules) as (keyof GameRules)[];
+    if (this.ended || keys.every((key) => current[key] === rules[key])) return false;
+    this.gameState = withRules(this.gameState, rules);
     return true;
   }
 

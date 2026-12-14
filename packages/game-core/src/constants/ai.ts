@@ -186,8 +186,14 @@ export const AI_ALLIANCE_MAX_MEMBERS = 3;
  */
 export const AI_ALLIANCE_MAX_MEMBERS_MIN = 2;
 export const AI_ALLIANCE_MAX_MEMBERS_MAX = ALLIANCE_MAX_MEMBERS;
-/** Balancing-Schutz: höchstens dieser Anteil aller KI-Imperien ist verbündet oder eingeladen. */
-export const AI_ALLIANCE_MAX_SHARE = 0.5;
+/**
+ * Balancing-Schutz: höchstens dieser Anteil aller KI-Imperien (in Prozent) ist verbündet oder eingeladen. Einstellbar
+ * über `GameState.rules.aiAllianceMaxShare` (Servereinstellung `aiAllianceMaxShare`) zwischen den Grenzen unten;
+ * 0 = keine KI-Allianzen.
+ */
+export const AI_ALLIANCE_MAX_SHARE_PERCENT = 50;
+export const AI_ALLIANCE_MAX_SHARE_PERCENT_MIN = 0;
+export const AI_ALLIANCE_MAX_SHARE_PERCENT_MAX = 100;
 /** Balancing-Schutz: die so vielen punktstärksten Imperien (Menschen mitgezählt) gründen keine KI-Allianz und treten keiner bei. */
 export const AI_ALLIANCE_TOP_EXCLUDED = 3;
 /** Partner nur bei ähnlicher Größe: größere ÷ kleinere Punktzahl höchstens so viel (wie ein enger Größenkorridor). */

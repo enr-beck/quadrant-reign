@@ -24,6 +24,9 @@
  *   npm run simulate -- --alliances 1 --ai-alliance-size 5
  *                                           Höchstgröße der KI-Allianzen (GameState.rules.aiAllianceMaxMembers,
  *                                           AI_ALLIANCE_MAX_MEMBERS_MIN–_MAX; Standard 0 = Vorgabe AI_ALLIANCE_MAX_MEMBERS)
+ *   npm run simulate -- --alliances 1 --ai-alliance-share 30
+ *                                           Höchstanteil verbündeter KI in Prozent (GameState.rules.aiAllianceMaxShare,
+ *                                           0–100; ohne Angabe die Vorgabe AI_ALLIANCE_MAX_SHARE_PERCENT)
  */
 import { availableParallelism } from 'node:os';
 import { pathToFileURL } from 'node:url';
@@ -61,6 +64,7 @@ import {
   withRules,
   AI_ALLIANCE_MAX_MEMBERS_MAX,
   AI_ALLIANCE_MAX_MEMBERS_MIN,
+  AI_ALLIANCE_MAX_SHARE_PERCENT_MAX,
   type Empire,
   type EmpireId,
   type GameState,
@@ -90,9 +94,11 @@ export interface SimulationOptions {
   alliances: number;
   /** Höchstgröße der KI-Allianzen (Phase 127, `--ai-alliance-size`): 0 = Vorgabe aus constants */
   aiAllianceSize: number;
+  /** Höchstanteil verbündeter KI in Prozent (`--ai-alliance-share`): -1 = Vorgabe aus constants (0 ist ein gültiger Wert) */
+  aiAllianceShare: number;
 }
 
-export const DEFAULT_SIMULATION: SimulationOptions = { ticks: 600, seeds: 5, ai: 20, players: 2, bucket: 100, theft: 0, diagnose: 0, jobs: 0, special: 0, alliances: 0, aiAllianceSize: 0 };
+export const DEFAULT_SIMULATION: SimulationOptions = { ticks: 600, seeds: 5, ai: 20, players: 2, bucket: 100, theft: 0, diagnose: 0, jobs: 0, special: 0, alliances: 0, aiAllianceSize: 0, aiAllianceShare: -1 };
 
 type Group = 'KI' | 'passiv' | 'aktiv';
 const GROUPS: readonly Group[] = ['KI', 'passiv', 'aktiv'];
@@ -171,6 +177,7 @@ function simulate(seed: number, options: SimulationOptions, diplomacy: boolean):
   }
   let s = createInitialState({ seed, players: players.map(({ name, race, isAI }) => ({ name, race, isAI })) });
   if (options.aiAllianceSize > 0) s = withRules(s, { aiAllianceMaxMembers: options.aiAllianceSize });
+  if (options.aiAllianceShare >= 0) s = withRules(s, { aiAllianceMaxShare: options.aiAllianceShare });
   const ids = Object.keys(s.empires).sort();
   const groupOf: Record<EmpireId, Group> = {};
   const raceOf: Record<EmpireId, string> = {};
@@ -438,7 +445,7 @@ export function formatSimulation(runs: readonly RunResult[], options: Simulation
   return out;
 }
 
-const USAGE = 'Aufruf: npm run simulate [-- --ticks N --seeds N --ai N --players N --bucket N --theft N --diagnose N --jobs N --special 1 --alliances 1 --ai-alliance-size N]';
+const USAGE = 'Aufruf: npm run simulate [-- --ticks N --seeds N --ai N --players N --bucket N --theft N --diagnose N --jobs N --special 1 --alliances 1 --ai-alliance-size N --ai-alliance-share N]';
 
 export function parseSimulationArgs(args: readonly string[]): SimulationOptions | null {
   const options = { ...DEFAULT_SIMULATION };
@@ -452,6 +459,7 @@ export function parseSimulationArgs(args: readonly string[]): SimulationOptions 
   if (options.ticks < 1 || options.seeds < 1 || options.bucket < 1 || options.ai + options.players < 1) return null;
   const size = options.aiAllianceSize;
   if (size !== 0 && (size < AI_ALLIANCE_MAX_MEMBERS_MIN || size > AI_ALLIANCE_MAX_MEMBERS_MAX)) return null;
+  if (options.aiAllianceShare > AI_ALLIANCE_MAX_SHARE_PERCENT_MAX) return null;
   return options;
 }
 

@@ -10,7 +10,7 @@ Seit Phase 91 können nur Menschen Allianzen bilden; `checkAllianceAction` lehnt
 - **KI-Schritt `aiDiplomacy`** (`aiDiplomacy.ts`, in `runAiTurn` vor allen anderen Schritten), alle `AI_DIPLOMACY_INTERVAL_TICKS` (12) Ticks ab Tick `AI_ALLIANCE_MIN_TICK` (48): Einladungen beantworten (erste passende annehmen, übrige ablehnen), im Bündnis Zerfall prüfen und als Gründer einladen, sonst mit `allianceWillingness` (Profilwert je Rasse) gründen und den passendsten Partner einladen.
 - **Partnerwahl:** freie KI ähnlicher Größe (Punkte, Faktor `AI_ALLIANCE_SIZE_RATIO` 1,5 zum Schnitt der Mitglieder), die ähnlichste zuerst.
 - **Zerfall:** Mitglied über `AI_ALLIANCE_SPLIT_RATIO` (2) × Schnitt der übrigen → tritt aus; unter Schnitt ÷ 2 → Gründer entfernt es; zufälliger Austritt mit `AI_ALLIANCE_LEAVE_CHANCE` (1 %) je Prüfung; wer in die Spitzengruppe aufsteigt, tritt aus.
-- **Balancing-Schutz:** `AI_ALLIANCE_MAX_MEMBERS` 3 (Menschen 5; seit der Überarbeitung einstellbar, siehe unten), höchstens `AI_ALLIANCE_MAX_SHARE` 50 % der KI verbündet oder eingeladen, die `AI_ALLIANCE_TOP_EXCLUDED` 3 punktstärksten Imperien (Menschen mitgezählt) gründen nicht und treten nicht bei.
+- **Balancing-Schutz:** `AI_ALLIANCE_MAX_MEMBERS` 3 (Menschen 5; seit der Überarbeitung einstellbar, siehe unten), höchstens `AI_ALLIANCE_MAX_SHARE_PERCENT` 50 % der KI verbündet oder eingeladen (ebenfalls einstellbar, siehe unten), die `AI_ALLIANCE_TOP_EXCLUDED` 3 punktstärksten Imperien (Menschen mitgezählt) gründen nicht und treten nicht bei.
 - **Geteilte Aufklärung:** `aiFreshIntel` nimmt den jüngsten Bericht der KI oder eines Verbündeten (wie Phase 124 für Menschen); damit nutzen Angriffsentscheidung, Schätzung der Verteidigung und Wahl der Aufklärungsziele die Berichte der Allianz.
 - **Namen:** aus `AI_ALLIANCE_NAME_PARTS` (Wortstamm + Endung + Bündniswort, Kunstwörter wie die KI-Imperiumsnamen aus Phase 76), Kürzel aus den Anfangsbuchstaben, über den Seeded-PRNG; belegt → mit Zählung.
 - **Client:** KI-Allianzen in der Allianz-Rangliste mit „KI“ gekennzeichnet; Text von `ALLIANCE_AI_EXCLUDED` angepasst. Server: keine Systemnachricht „Verbündeter angegriffen“ in Kanälen von KI-Allianzen (liest niemand).
@@ -19,6 +19,11 @@ Seit Phase 91 können nur Menschen Allianzen bilden; `checkAllianceAction` lehnt
   - Server: Einstellung `aiAllianceMaxMembers` (`SERVER_SETTING_KEYS`, `SETTING_RANGES` 2–5, Umgebungsvariable `AI_ALLIANCE_MAX_MEMBERS`, Standard die Konstante). `GameRoom.setAiAllianceMaxMembers` schreibt sie beim Start von `createServer`, bei einer neuen Season (`startNewSeason`, auch die automatische) und bei jeder Admin-Änderung (`settings.onChange` → `ctx.changed()`, also gespeichert) in den Spielstand; eine beendete Season bleibt unverändert.
   - Web: Admin → Server zeigt die Einstellung über die vorhandene generische Liste; nur Beschriftung und Erklärung neu (DE/EN).
   - Simulation: `--ai-alliance-size N` (Bindestrich-Optionen werden zu camelCase).
+- **Zweite Überarbeitung (User, 2026-12-14): Höchstanteil verbündeter KI einstellbar** (bisher fest 50 %):
+  - game-core: `AI_ALLIANCE_MAX_SHARE` (0,5) wird `AI_ALLIANCE_MAX_SHARE_PERCENT` (50) mit Grenzen `_MIN` 0 und `_MAX` 100; `GameState.rules.aiAllianceMaxShare` in Prozent (ganze Zahl wie alle Admin-Einstellungen); `aiAllianceMaxShare(state)` liefert den Bruchteil, `DiplomacyView.maxShare` nutzt ihn für Gründen und Einladen. 0 % = keine neuen KI-Allianzen.
+  - Server: Einstellung `aiAllianceMaxShare` (Umgebungsvariable `AI_ALLIANCE_MAX_SHARE`, 0–100). `GameRoom.setAiAllianceMaxMembers` wird allgemein zu `GameRoom.setRules(rules)`; `rulesFromSettings()` in `server.ts` sammelt alle Regel-Einstellungen (Start, neue Season, Admin-Änderung). Weitere Regel-Einstellungen brauchen damit nur Schlüssel, Bereich, Feld in `GameRules` und einen Eintrag dort.
+  - Web: Beschriftung und Erklärung DE/EN; Hilfetext der Größe sagt jetzt „Allianzen von Spielern“ statt „von Menschen“ (EN „player alliances“), damit es nicht nach den Terranern klingt.
+  - Simulation: `--ai-alliance-share N` (0 ist gültig; ohne Angabe die Vorgabe).
 - **Nicht** im Scope (Backlog): gemischte Allianzen (Variante B), gemeinsames Ziel und Vergeltung (Stufen 2/3), Rassen-Affinität bei der Partnerwahl.
 
 ## Entscheidungen
@@ -68,11 +73,14 @@ Bewertung (erste Messung):
 - [x] Überarbeitung: `GameState.rules`, `aiAllianceMaxMembers`/`withRules`, Grenzen-Konstanten, Nutzung in `aiDiplomacy` und `checkAllianceAction`; Tests in `aiDiplomacy.test.ts` (Vorgabe, Größe 5, Verkleinern, Determinismus)
 - [x] Überarbeitung: Servereinstellung `aiAllianceMaxMembers` (config, Room, Start/neue Season/Admin-Änderung), Test in `admin.test.ts`; README
 - [x] Überarbeitung: Admin-Texte DE/EN, Prüfung im Browser-Test `admin.spec.ts` (keine neue Darstellung nötig)
+- [x] Zweite Überarbeitung: Höchstanteil `aiAllianceMaxShare` in game-core (Tests: Vorgabe, 0/25/100 %, Verkleinern, Determinismus), Server (`setRules`, Test in `admin.test.ts`), Admin-Texte, `admin.spec.ts`, `--ai-alliance-share`, README, CHANGELOG 0.96.0
+- [ ] Optional: Messung verschiedener Anteile mit `--ai-alliance-share` (nicht beauftragt)
 - [x] Überarbeitung: `--ai-alliance-size` in `simulateCli.ts` mit Test, Messung 3 gegen 5, CHANGELOG 0.96.0 (Neuigkeiten unverändert: für Spieler nicht sichtbar)
 
 ## Statuslog
 - 2026-12-14: umgesetzt. Typecheck grün, `npm test` 125 Dateien / 1613 Tests grün, Web-Build grün, Playwright `game/stats.spec.ts` (chromium) grün; Simulation siehe oben.
 - 2026-12-14: Überarbeitung „Höchstgröße einstellbar“ (GameState.rules, Servereinstellung aiAllianceMaxMembers, Admin-Texte, --ai-alliance-size, Messung 3 gegen 5). Typecheck grün, npm test 125 Dateien / 1641 Tests grün, Web-Build grün, Playwright admin.spec.ts „Server-Einstellungen“ (chromium) grün.
+- 2026-12-14: Zweite Überarbeitung „Höchstanteil einstellbar“. Typecheck grün, npm test 125 Dateien / 1644 Tests grün, Web-Build grün, Playwright admin.spec.ts „Server-Einstellungen“ (chromium) grün.
 
 ## Offene Punkte
 - Live beobachten: Anzahl und Lebensdauer der KI-Allianzen, ob Spieler die KI-Allianzen als Bedrohung wahrnehmen, Rassen-Auswertung mit/ohne Bündnis (`season -- races`).

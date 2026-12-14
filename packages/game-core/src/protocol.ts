@@ -140,6 +140,8 @@ export const SERVER_SETTING_KEYS = [
   'seasonVictoryShare',
   /** Höchstgröße einer KI-Allianz (Phase 127); der Server schreibt sie nach GameState.rules */
   'aiAllianceMaxMembers',
+  /** Höchstanteil verbündeter KI in Prozent (Phase 127); der Server schreibt ihn nach GameState.rules */
+  'aiAllianceMaxShare',
 ] as const;
 export type ServerSettingKey = (typeof SERVER_SETTING_KEYS)[number];
 

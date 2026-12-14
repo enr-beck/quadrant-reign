@@ -4,6 +4,9 @@ import {
   AI_ALLIANCE_MAX_MEMBERS,
   AI_ALLIANCE_MAX_MEMBERS_MAX,
   AI_ALLIANCE_MAX_MEMBERS_MIN,
+  AI_ALLIANCE_MAX_SHARE_PERCENT,
+  AI_ALLIANCE_MAX_SHARE_PERCENT_MAX,
+  AI_ALLIANCE_MAX_SHARE_PERCENT_MIN,
   normalizeUsername,
   type ServerSettingKey,
 } from '@quadrant-reign/game-core';
@@ -56,6 +59,8 @@ export interface ServerConfig {
   seasonVictoryShare: number;
   /** Höchstgröße einer KI-Allianz (Phase 127), wird in den Spielstand geschrieben (GameState.rules) */
   aiAllianceMaxMembers: number;
+  /** Höchstanteil verbündeter KI in Prozent (Phase 127), wird in den Spielstand geschrieben (GameState.rules) */
+  aiAllianceMaxShare: number;
   /** Gültigkeit einer Sitzung in Tagen ab der letzten Nutzung */
   sessionDays: number;
   /** gespeicherte Einträge im Änderungsprotokoll der Spielleitung */
@@ -110,6 +115,7 @@ export const DEFAULT_CONFIG: ServerConfig = {
   seasonSampleTicks: 100,
   seasonVictoryShare: 0,
   aiAllianceMaxMembers: AI_ALLIANCE_MAX_MEMBERS,
+  aiAllianceMaxShare: AI_ALLIANCE_MAX_SHARE_PERCENT,
   sessionDays: 30,
   adminLogSize: 200,
   tls: null,
@@ -143,6 +149,7 @@ export const SETTING_RANGES: Record<ServerSettingKey, { env: string; min: number
   seasonSampleTicks: { env: 'SEASON_SAMPLE_TICKS', min: 0, max: 100_000 },
   seasonVictoryShare: { env: 'SEASON_VICTORY_SHARE', min: 0, max: 100 },
   aiAllianceMaxMembers: { env: 'AI_ALLIANCE_MAX_MEMBERS', min: AI_ALLIANCE_MAX_MEMBERS_MIN, max: AI_ALLIANCE_MAX_MEMBERS_MAX },
+  aiAllianceMaxShare: { env: 'AI_ALLIANCE_MAX_SHARE', min: AI_ALLIANCE_MAX_SHARE_PERCENT_MIN, max: AI_ALLIANCE_MAX_SHARE_PERCENT_MAX },
 };
 
 /** Ordner der Sicherungen: BACKUP_DIR oder `backups` neben dem Spielstand. */
@@ -252,6 +259,7 @@ export function readConfig(env: Record<string, string | undefined>): ServerConfi
     seasonSampleTicks: setting('seasonSampleTicks'),
     seasonVictoryShare: setting('seasonVictoryShare'),
     aiAllianceMaxMembers: setting('aiAllianceMaxMembers'),
+    aiAllianceMaxShare: setting('aiAllianceMaxShare'),
     sessionDays: intFrom(env.SESSION_DAYS, DEFAULT_CONFIG.sessionDays, 1, 3650, 'SESSION_DAYS'),
     adminLogSize: intFrom(env.ADMIN_LOG_SIZE, DEFAULT_CONFIG.adminLogSize, 0, 100_000, 'ADMIN_LOG_SIZE'),
     tls: tlsFrom(env),

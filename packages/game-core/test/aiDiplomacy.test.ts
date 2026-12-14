@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { applyAction } from '../src/actions';
 import { aiFreshIntel, runAiTurns } from '../src/ai';
 import { aiAllianceName, aiDiplomacy, aiSimilarSize } from '../src/aiDiplomacy';
-import { addSharedReport, aiAllianceMaxMembers, findAllianceOf, getAlliances, withRules } from '../src/alliances';
+import { addSharedReport, aiAllianceMaxMembers, aiAllianceMaxShare, findAllianceOf, getAlliances, withRules } from '../src/alliances';
 import { getSpyShipType, resolveSpyMission } from '../src/espionage';
 import {
   AI_ALLIANCE_MAX_MEMBERS,
-  AI_ALLIANCE_MAX_SHARE,
+  AI_ALLIANCE_MAX_SHARE_PERCENT,
+  AI_ALLIANCE_MAX_SHARE_PERCENT_MAX,
   AI_ALLIANCE_MIN_TICK,
   AI_ALLIANCE_SIZE_RATIO,
   AI_ALLIANCE_TOP_EXCLUDED,
@@ -88,7 +89,7 @@ describe('KI-Diplomatie', () => {
     expect(aiSimilarSize(100, 100 * AI_ALLIANCE_SIZE_RATIO + 1)).toBe(false);
   });
 
-  it('Balancing-Schutz: höchstens AI_ALLIANCE_MAX_MEMBERS je Allianz und AI_ALLIANCE_MAX_SHARE der KI verbündet', () => {
+  it('Balancing-Schutz: höchstens AI_ALLIANCE_MAX_MEMBERS je Allianz und AI_ALLIANCE_MAX_SHARE_PERCENT der KI verbündet', () => {
     let s = game(12);
     s = withLeaders(s, getSortedEmpireIds(s).slice(0, AI_ALLIANCE_TOP_EXCLUDED));
     // Viele Diplomatie-Runden mit voller Bereitschaft
@@ -100,7 +101,7 @@ describe('KI-Diplomatie', () => {
     expect(alliances.length).toBeGreaterThan(0);
     for (const a of alliances) expect(a.members.length + a.invites.length).toBeLessThanOrEqual(AI_ALLIANCE_MAX_MEMBERS);
     const committed = aiIds(s).filter((id) => alliances.some((a) => a.members.includes(id) || a.invites.includes(id)));
-    expect(committed.length).toBeLessThanOrEqual(AI_ALLIANCE_MAX_SHARE * aiIds(s).length);
+    expect(committed.length).toBeLessThanOrEqual((AI_ALLIANCE_MAX_SHARE_PERCENT / 100) * aiIds(s).length);
   });
 
   it('Zerfall: ein Mitglied, das weit über die anderen wächst, tritt aus', () => {
@@ -235,5 +236,45 @@ describe('einstellbare Höchstgröße der KI-Allianzen (GameState.rules.aiAllian
     expect(rounds(five)).toEqual(rounds(five));
     expect(runAiTurns(five)).toEqual(runAiTurns(five));
     expect(five.rules).toEqual({ aiAllianceMaxMembers: 5 });
+  });
+});
+
+describe('einstellbarer Höchstanteil verbündeter KI (GameState.rules.aiAllianceMaxShare)', () => {
+  /** Alle Bots mit voller Bereitschaft, viele Diplomatie-Runden, Spitzenreiter ausgenommen. */
+  function rounds(start: GameState, count = 12): GameState {
+    let s = start;
+    for (let round = 0; round < count; round++) {
+      for (const id of aiIds(s)) s = aiDiplomacy(s, id, profile);
+      s = { ...s, tick: s.tick + AI_DIPLOMACY_INTERVAL_TICKS };
+    }
+    return s;
+  }
+  const base = () => withLeaders(game(12), getSortedEmpireIds(game(12)).slice(0, AI_ALLIANCE_TOP_EXCLUDED));
+  const committed = (s: GameState) => aiIds(s).filter((id) => getAlliances(s).some((a) => a.members.includes(id) || a.invites.includes(id))).length;
+
+  it('ohne Feld gilt die Vorgabe; Werte in Prozent, begrenzt auf die Grenzen', () => {
+    expect(aiAllianceMaxShare({})).toBe(AI_ALLIANCE_MAX_SHARE_PERCENT / 100);
+    expect(aiAllianceMaxShare({ rules: { aiAllianceMaxShare: 25 } })).toBe(0.25);
+    expect(aiAllianceMaxShare({ rules: { aiAllianceMaxShare: -5 } })).toBe(0);
+    expect(aiAllianceMaxShare({ rules: { aiAllianceMaxShare: 250 } })).toBe(AI_ALLIANCE_MAX_SHARE_PERCENT_MAX / 100);
+  });
+
+  it('0 % verhindert KI-Allianzen, 25 % begrenzt enger als die Vorgabe, 100 % erlaubt mehr', () => {
+    expect(getAlliances(rounds(withRules(base(), { aiAllianceMaxShare: 0 })))).toEqual([]);
+    const quarter = rounds(withRules(base(), { aiAllianceMaxShare: 25 }));
+    expect(committed(quarter)).toBeGreaterThan(0);
+    expect(committed(quarter)).toBeLessThanOrEqual(0.25 * aiIds(quarter).length);
+    const standard = committed(rounds(base()));
+    expect(committed(rounds(withRules(base(), { aiAllianceMaxShare: 100 })))).toBeGreaterThan(standard);
+  });
+
+  it('Verkleinern entfernt niemanden; deterministisch', () => {
+    const before = rounds(base());
+    const lowered = withRules(before, { aiAllianceMaxShare: 0 });
+    // ein Diplomatie-Schritt ohne Austrittsbereitschaft: Mitglieder bleiben, niemand gründet neu
+    const founder = getAlliances(lowered)[0]!.founderId;
+    const after = aiDiplomacy(lowered, founder, never);
+    expect(getAlliances(after).length).toBe(getAlliances(lowered).length);
+    expect(rounds(lowered, 2)).toEqual(rounds(lowered, 2));
   });
 });

@@ -299,6 +299,7 @@ export const adminSettings = {
     seasonSampleTicks: 'Messpunkt im Season-Archiv alle … Ticks (0 = aus)',
     seasonVictoryShare: 'Siegbedingung: Anteil an allen Punkten in % (0 = aus)',
     aiAllianceMaxMembers: 'Höchstgröße einer KI-Allianz (Mitglieder)',
+    aiAllianceMaxShare: 'Höchstanteil verbündeter KI in % (0 = keine KI-Allianzen)',
   } satisfies Record<ServerSettingKey, string>,
   hints: {
     tickSeconds:
@@ -308,7 +309,9 @@ export const adminSettings = {
     backupKeep: 'Ältere Sicherungen werden bei der nächsten Sicherung gelöscht.',
     seasonVictoryShare: 'Hält ein Imperium diesen Anteil lange genug ohne Unterbrechung (Dauer und frühester Tick stehen in den Spielregeln), endet die Season mit ihm als Sieger. Alle Spieler sehen die Regel und den Stand.',
     aiAllianceMaxMembers:
-      'Gilt sofort für die laufende Season und für jede neue. Größere Bündnisse machen die KI stärker; Allianzen von Menschen bleiben bei 5. Beim Verkleinern verlässt niemand sein Bündnis, es kommt nur niemand mehr dazu.',
+      'Gilt sofort für die laufende Season und für jede neue. Größere Bündnisse machen die KI stärker; Allianzen von Spielern bleiben bei 5. Beim Verkleinern verlässt niemand sein Bündnis, es kommt nur niemand mehr dazu.',
+    aiAllianceMaxShare:
+      'Anteil aller KI-Imperien, der höchstens in einer KI-Allianz ist oder eingeladen wurde. Gilt sofort für die laufende Season und für jede neue. Beim Verkleinern verlässt niemand sein Bündnis; es wird nur nicht mehr gegründet oder eingeladen, bis der Anteil darunter liegt.',
   } as Partial<Record<ServerSettingKey, string>>,
   defaultValue: (value: N) => `Standard: ${value}`,
   range: (min: N, max: N) => `erlaubt ${min}–${max}`,

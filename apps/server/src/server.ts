@@ -9,7 +9,7 @@ import { createServer as createHttpsServer } from 'node:https';
 import type { Duplex } from 'node:stream';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { randomBytes } from 'node:crypto';
-import { CLOSE_CODE_NEW_SEASON, parseClientMessage, PROTOCOL_VERSION, type EmpireId, type ServerMessage } from '@quadrant-reign/game-core';
+import { CLOSE_CODE_NEW_SEASON, parseClientMessage, PROTOCOL_VERSION, type EmpireId, type GameRules, type ServerMessage } from '@quadrant-reign/game-core';
 import type { AuthService } from './accounts';
 import type { BackupStatus } from './backup';
 import type { FeedbackStore } from './feedback';
@@ -164,8 +164,13 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
   const stallTicks = options.healthStallTicks ?? 3;
 
   room.setVictoryShare(settings.get('seasonVictoryShare'));
-  // Regel-Einstellungen gehören in den Spielstand (Phase 127): bei jedem Start übernehmen, gespeichert mit dem nächsten Tick
-  room.setAiAllianceMaxMembers(settings.get('aiAllianceMaxMembers'));
+  /** Servereinstellungen, die als Regel-Einstellung in den Spielstand gehören (Phase 127, GameState.rules) */
+  const rulesFromSettings = (): GameRules => ({
+    aiAllianceMaxMembers: settings.get('aiAllianceMaxMembers'),
+    aiAllianceMaxShare: settings.get('aiAllianceMaxShare'),
+  });
+  // bei jedem Start übernehmen, gespeichert mit dem nächsten Tick
+  room.setRules(rulesFromSettings());
   const presetEnd = options.seasonEndAt ?? null;
   if (presetEnd !== null && room.season.endsAt === null && !room.ended && presetEnd > now()) {
     room.scheduleEnd(presetEnd);
@@ -317,7 +322,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     const seed = randomBytes(4).readUInt32LE(0);
     room.restart(seed, options.aiOpponents ?? 3, now());
     room.setVictoryShare(settings.get('seasonVictoryShare'));
-    room.setAiAllianceMaxMembers(settings.get('aiAllianceMaxMembers'));
+    room.setRules(rulesFromSettings());
     const perRace = settings.get('aiPerRace');
     if (perRace > 0) room.ensureAiPerRace(perRace);
     lastTickAt = now();
@@ -441,8 +446,8 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
         room.setVictoryShare(value);
         broadcastSeason();
       }
-      else if (key === 'aiAllianceMaxMembers') {
-        if (room.setAiAllianceMaxMembers(value)) ctx.changed();
+      else if (key === 'aiAllianceMaxMembers' || key === 'aiAllianceMaxShare') {
+        if (room.setRules(rulesFromSettings())) ctx.changed();
       }
       else if (key === 'aiPerRace' && value > 0 && !room.ended) {
         const added = room.ensureAiPerRace(value);

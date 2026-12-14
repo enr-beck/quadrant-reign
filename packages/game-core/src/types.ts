@@ -701,6 +701,8 @@ export interface GameState {
 export interface GameRules {
   /** Höchstgröße einer KI-Allianz (fehlt = AI_ALLIANCE_MAX_MEMBERS; Bereich AI_ALLIANCE_MAX_MEMBERS_MIN–_MAX) */
   aiAllianceMaxMembers?: number;
+  /** Höchstanteil verbündeter KI in Prozent (fehlt = AI_ALLIANCE_MAX_SHARE_PERCENT; Bereich _MIN–_MAX, 0 = keine KI-Allianzen) */
+  aiAllianceMaxShare?: number;
 }
 
 // ---------------------------------------------------------------------------

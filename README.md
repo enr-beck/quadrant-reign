@@ -88,6 +88,7 @@ The server is configured through environment variables. The full list is in [`ap
 | `DATA_FILE` | `data/game.json` | save file |
 | `AI_OPPONENTS` / `MAX_PLAYERS` | `3` / `8` | AI opponents in a new game and limit of human players |
 | `AI_ALLIANCE_MAX_MEMBERS` | `3` | maximum size of an AI alliance (2–5); written into the game state, admins can change it in the admin area (lowering it removes no one) |
+| `AI_ALLIANCE_MAX_SHARE` | `50` | maximum share of all AI empires (in %) that are in an AI alliance or invited (0–100, `0` = no AI alliances); written into the game state, admins can change it in the admin area (lowering it removes no one) |
 | `AI_PER_RACE` | `0` (off) | at least this many AI empires per race; missing ones are added on start, also to a running game |
 | `SEED` | random | seed for a reproducible game |
 | `ALLOWED_ORIGINS` | localhost only | allowed origins of the web page |

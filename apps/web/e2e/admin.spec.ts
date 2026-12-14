@@ -408,6 +408,9 @@ test('Admin: Server-Einstellungen ändern, im Verlauf sehen und auf den Standard
   const aiAlliance = page.locator('form[data-setting="aiAllianceMaxMembers"]');
   await expect(aiAlliance.getByLabel('Höchstgröße einer KI-Allianz (Mitglieder)')).toHaveValue('3');
   await expect(aiAlliance).toContainText('Standard: 3');
+  const aiShare = page.locator('form[data-setting="aiAllianceMaxShare"]');
+  await expect(aiShare.getByLabel('Höchstanteil verbündeter KI in % (0 = keine KI-Allianzen)')).toHaveValue('50');
+  await expect(aiShare).toContainText('Standard: 50');
 
   const rooms = page.locator('form[data-setting="chatRoomsPerPlayer"]');
   const input = rooms.getByLabel('Chaträume je Spieler');

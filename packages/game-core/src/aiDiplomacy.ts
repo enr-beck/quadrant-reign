@@ -3,14 +3,13 @@
  * ein, nehmen Einladungen an oder lehnen ab und verlassen Allianzen wieder (Zerfall). Alles läuft über dieselben
  * Aktionen wie bei Menschen (ALLIANCE_FOUND/INVITE/ACCEPT/DECLINE/LEAVE/KICK) und damit durch validateAction.
  * Balancing-Schutz: kleine Allianzen (aiAllianceMaxMembers: Regel-Einstellung, Vorgabe AI_ALLIANCE_MAX_MEMBERS), höchstens ein Anteil der KI verbündet
- * (AI_ALLIANCE_MAX_SHARE), die Spitzenreiter bleiben außen vor (AI_ALLIANCE_TOP_EXCLUDED).
+ * (aiAllianceMaxShare, Vorgabe AI_ALLIANCE_MAX_SHARE_PERCENT), die Spitzenreiter bleiben außen vor (AI_ALLIANCE_TOP_EXCLUDED).
  * Zufall nur über den Seeded-PRNG des States.
  */
 import { applyAction, validateAction } from './actions';
-import { aiAllianceMaxMembers, findAllianceOf, getAlliances } from './alliances';
+import { aiAllianceMaxMembers, aiAllianceMaxShare, findAllianceOf, getAlliances } from './alliances';
 import {
   AI_ALLIANCE_LEAVE_CHANCE,
-  AI_ALLIANCE_MAX_SHARE,
   AI_ALLIANCE_MIN_TICK,
   AI_ALLIANCE_NAME_MAX_ATTEMPTS,
   AI_ALLIANCE_NAME_PARTS,
@@ -40,6 +39,8 @@ interface DiplomacyView {
   /** KI-Imperien in einer Allianz oder mit offener Einladung */
   committed: number;
   aiCount: number;
+  /** Höchstanteil verbündeter KI als Bruchteil (aiAllianceMaxShare) */
+  maxShare: number;
 }
 
 function diplomacyView(state: GameState): DiplomacyView {
@@ -49,7 +50,7 @@ function diplomacyView(state: GameState): DiplomacyView {
   const alliances = getAlliances(state);
   const ai = ids.filter((id) => state.empires[id]!.isAI);
   const committed = ai.filter((id) => alliances.some((a) => a.members.includes(id) || a.invites.includes(id))).length;
-  return { score, top: new Set(ranked.slice(0, AI_ALLIANCE_TOP_EXCLUDED)), committed, aiCount: ai.length };
+  return { score, top: new Set(ranked.slice(0, AI_ALLIANCE_TOP_EXCLUDED)), committed, aiCount: ai.length, maxShare: aiAllianceMaxShare(state) };
 }
 
 /** Ähnlich groß: größere ÷ kleinere Punktzahl höchstens AI_ALLIANCE_SIZE_RATIO. */
@@ -66,9 +67,9 @@ function membersAverage(view: DiplomacyView, alliance: Alliance, without?: Empir
   return average(alliance.members.filter((id) => id !== without).map((id) => view.score.get(id) ?? 0));
 }
 
-/** Ist noch Platz für eine weitere verbündete KI (AI_ALLIANCE_MAX_SHARE)? */
+/** Ist noch Platz für eine weitere verbündete KI (aiAllianceMaxShare)? */
 function hasShareLeft(view: DiplomacyView): boolean {
-  return view.committed + 1 <= AI_ALLIANCE_MAX_SHARE * view.aiCount;
+  return view.committed + 1 <= view.maxShare * view.aiCount;
 }
 
 /** Nur KI-Mitglieder, Platz frei, ähnliche Größe, kein Spitzenreiter: darf `id` dieser Allianz beitreten? */
@@ -163,7 +164,7 @@ function maintainAlliance(state: GameState, view: DiplomacyView, id: EmpireId, a
 
 /** Ohne Bündnis: mit allianceWillingness eine Allianz gründen, wenn es einen passenden Partner gibt, und ihn einladen. */
 function maybeFound(state: GameState, view: DiplomacyView, id: EmpireId, profile: AiProfile): GameState {
-  if (view.top.has(id) || !hasShareLeft(view) || view.committed + 2 > AI_ALLIANCE_MAX_SHARE * view.aiCount) return state;
+  if (view.top.has(id) || !hasShareLeft(view) || view.committed + 2 > view.maxShare * view.aiCount) return state;
   const alone: Alliance = { id: 0, name: '', tag: '', founderId: id, members: [id], invites: [], foundedTick: state.tick };
   if (bestCandidate(state, view, alone) === null) return state;
   let s = state;

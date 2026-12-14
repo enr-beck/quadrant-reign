@@ -8,6 +8,9 @@ import {
   AI_ALLIANCE_MAX_MEMBERS,
   AI_ALLIANCE_MAX_MEMBERS_MAX,
   AI_ALLIANCE_MAX_MEMBERS_MIN,
+  AI_ALLIANCE_MAX_SHARE_PERCENT,
+  AI_ALLIANCE_MAX_SHARE_PERCENT_MAX,
+  AI_ALLIANCE_MAX_SHARE_PERCENT_MIN,
   ALLIANCE_EXIT_PROTECTION_TICKS,
   ALLIANCE_MAX_MEMBERS,
   ALLIANCE_NAME_MAX_LENGTH,
@@ -99,8 +102,21 @@ export function aiAllianceMaxMembers(state: Pick<GameState, 'rules'>): number {
 }
 
 /**
+ * Höchstanteil verbündeter oder eingeladener KI-Imperien als Bruchteil (Phase 127): Regel-Einstellung in Prozent im
+ * Spielstand, sonst AI_ALLIANCE_MAX_SHARE_PERCENT; begrenzt auf AI_ALLIANCE_MAX_SHARE_PERCENT_MIN–_MAX.
+ */
+export function aiAllianceMaxShare(state: Pick<GameState, 'rules'>): number {
+  const value = state.rules?.aiAllianceMaxShare;
+  const percent =
+    value === undefined || !Number.isInteger(value)
+      ? AI_ALLIANCE_MAX_SHARE_PERCENT
+      : Math.min(AI_ALLIANCE_MAX_SHARE_PERCENT_MAX, Math.max(AI_ALLIANCE_MAX_SHARE_PERCENT_MIN, value));
+  return percent / 100;
+}
+
+/**
  * Setzt Regel-Einstellungen im Spielstand (neuer Stand, ohne Mutation). Wird ein Wert verkleinert, verlässt niemand
- * eine bestehende Allianz; es gibt nur keine Einladungen und Beitritte über der neuen Grenze.
+ * eine bestehende Allianz; es gibt nur keine Einladungen und Beitritte bzw. Gründungen über der neuen Grenze.
  */
 export function withRules(state: GameState, rules: GameRules): GameState {
   return { ...state, rules: { ...state.rules, ...rules } };
