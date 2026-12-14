@@ -40,6 +40,7 @@ export function Panel({
   forceOpen = false,
   help,
   className,
+  summary,
 }: {
   title: string;
   children: ReactNode;
@@ -50,6 +51,8 @@ export function Panel({
   help?: HelpTopicId;
   /** Zusätzliche Klasse am Panel, z. B. um es per CSS nur auf schmalen Bildschirmen auszublenden */
   className?: string;
+  /** Kurzfassung hinter dem Titel, nur im eingeklappten Zustand (0.97.1; auf schmalen Bildschirmen ausgeblendet) */
+  summary?: ReactNode;
 }) {
   const { m } = useI18n();
   const chrome = useContext(PanelChrome);
@@ -72,6 +75,7 @@ export function Panel({
             title
           )}
         </h2>
+        {collapsed && summary && <span className="panel-summary">{summary}</span>}
         {help && (
           <a className="help-link" href={routeHash('help', help)} aria-label={m.help.openTopic(m.help.topics[help].title)} title={m.help.openTopic(m.help.topics[help].title)}>
             ?
@@ -93,8 +97,15 @@ const RELEASE_EVENTS = ['wheel', 'touchmove', 'keydown', 'pointerdown'] as const
 
 /** Es hält immer nur der zuletzt geklickte Knopf (ein neuer Klick löst den vorigen Halt). */
 let activeHold: { el: HTMLElement; top: number; until: number } | null = null;
+/**
+ * Ziel des zuletzt gelösten Halts, wenn ihn nur ein Antippen (pointerdown) gelöst hat (0.97.1): Klickt man denselben Knopf
+ * gleich wieder, bleibt die ursprüngliche Lage das Ziel. Sonst summieren sich die Rundungsreste von scrollBy (ganze
+ * Pixel) bei Zeilen mit gebrochener Höhe über mehrere Klicks auf. Scrollen, Mausrad und Tastatur verwerfen es.
+ */
+let lastHold: { el: HTMLElement; top: number; until: number } | null = null;
 
-function releaseHold() {
+function releaseHold(event?: Event) {
+  lastHold = event?.type === 'pointerdown' ? activeHold : null;
   activeHold = null;
   for (const type of RELEASE_EVENTS) window.removeEventListener(type, releaseHold, true);
 }
@@ -119,9 +130,12 @@ function useHoldPosition() {
   });
   const start = () => {
     const el = ref.current;
+    // Erneuter Klick auf denselben Knopf während des Halts: die ursprüngliche Lage bleibt das Ziel (siehe lastHold)
+    const previous = activeHold ?? lastHold;
+    const keepTop = previous && previous.el === el && Date.now() <= previous.until ? previous.top : null;
     releaseHold();
     if (!el) return;
-    activeHold = { el, top: el.getBoundingClientRect().top, until: Date.now() + HOLD_POSITION_MS };
+    activeHold = { el, top: keepTop ?? el.getBoundingClientRect().top, until: Date.now() + HOLD_POSITION_MS };
     for (const type of RELEASE_EVENTS) window.addEventListener(type, releaseHold, { capture: true, passive: true });
   };
   return { ref, start };

@@ -16,7 +16,7 @@ import {
   type ResearchId,
   type ResearchTier,
 } from '@quadrant-reign/game-core';
-import { InProgress } from '../components/InProgress';
+import { InProgress, workSummary } from '../components/InProgress';
 import { QueuePanel } from '../components/QueuePanel';
 import { ActionButton, ConfirmAction, Cost, Panel, ValueTip } from '../components/ui';
 import type { GameApi } from '../game/useGame';
@@ -386,7 +386,8 @@ function ResearchTree({ game }: { game: GameApi }) {
 }
 
 export function Research({ game }: { game: GameApi }) {
-  const { m, fmt } = useI18n();
+  const i18n = useI18n();
+  const { m, fmt } = i18n;
   const t = m.researchView;
   const e = game.view.self;
   const active = e.activeResearch;
@@ -401,6 +402,7 @@ export function Research({ game }: { game: GameApi }) {
       <Panel
         title={m.app.tabs.research}
         collapseId="in-progress-research"
+        summary={workSummary(i18n, active ? [active] : [])}
         aside={
           <span className="filters" role="group" aria-label={t.viewLabel}>
             {VIEW_MODES.map((id) => (

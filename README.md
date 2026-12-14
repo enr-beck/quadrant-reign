@@ -20,28 +20,34 @@ The idea comes from classic browser games of the early 2000s. Names, texts and g
 
 ## Features
 
-- **Ten races**, each with its own bonuses and its own ships (four combat ships and one or two spy ships, 58 ships in total)
+- **Ten races**, each with its own bonuses and its own ships: 68 ships in total (four combat ships, one or two spy ships and one special ship per race, e.g. a jump corvette, an assimilator or a hoard raider)
 - **Economy:**
-  - annex quadrants and build five kinds of facilities
-  - produce credits and titanium, and trade them with other empires on a market of buy and sell offers
-- **Research tree:** three tiers with prerequisites and maximum levels
-- **Combat and espionage:** fleets travel out and back; recon, theft and sabotage with any mix of your spy ships; a combat calculator that predicts an attack from a recon report (also pasted from other players) or manual input
-- **Protection rules:** newbie protection (players can end it early), score corridor, cooldown between attacks, right of revenge
+  - annex quadrants and build ten kinds of facilities (spaceports, titanium mines, docks, refineries, resource bunkers, underground hangars and more)
+  - three resources: credits, titanium and Nexium (refined from credits and titanium, needed for top-tier research and special ships)
+  - a market of buy and sell offers between empires for titanium and Nexium
+  - one shared build queue for facilities, ships, quadrants and research, with duration and earliest completion per entry
+- **Research tree:** 23 technologies in three tiers, with prerequisites, maximum levels and limited research slots per tier
+- **Combat and espionage:** fleets travel out and back and can be recalled; recon reports in three levels (full recon also shows fleets underway), theft and sabotage with any mix of your spy ships; a combat calculator that predicts an attack from a recon report (also pasted from other players) or manual input; a prominent warning when a spotted enemy fleet is incoming
+- **Protection rules:** newbie protection (players can end it early), size corridor by quadrants, attack status after lost defenses, cooldown between attacks, right of revenge
+- **Alliances:** found, invite, leave; no attacks or espionage between allies, shared recon, alliance chat channel and an alliance ranking; AI empires form alliances of their own
 - **AI opponents** with a profile per race
-- **Online games** on your own server, with chat (hidden rooms, direct messages, blocking and reporting via slash commands) and an admin view for the game admin (including a log of all attacks and espionage and chat reports)
+- **Online games** on your own server:
+  - accounts, chat (rooms, direct messages, emoji reactions, blocking and reporting) and an admin view (including a log of all attacks and espionage and chat reports)
+  - seasons with an announced end, a final ranking, an archive, a hall of fame and an automatic start of the next season
+- **Command center:** panels you can arrange, resize, hide and configure (threats, resource forecast, ranking excerpt, market, notes with a checklist, idle warnings and more)
 - **Coming back:** a "While you were away" summary after a few ticks, and the number of new attacks in the browser tab title
 - **Operations:** automatic backups of the game and databases, restoring them with one command, and a `/health` status check for monitoring
 - **In-game feedback:** players send bugs and ideas from single-player or online; the admin view and `npm run feedback` list them
 - **Charts:** history of your own empire (points, rank, quadrants, resources), market price history and an empire treemap in the ranking
 - **Onboarding:**
   - mission chain with a tutorial
-  - help with search
+  - help with search, “First steps” and a glossary
   - catch-up bonus for late joiners
 - **Interface:**
   - notice with a reload link when a new version is published
-  - German and English, four colour themes
-  - desktop and smartphone layouts
-  - game saved in the browser
+  - German and English, ten colour themes, icons and illustrations for facilities and ships
+  - desktop and smartphone layouts, installable as an app (PWA)
+  - single-player game saved in the browser
 
 All changes per version are listed in [CHANGELOG.md](CHANGELOG.md). Players see the same versions in short form in the in-game “News” tab.
 
@@ -51,7 +57,7 @@ An npm workspaces monorepo in TypeScript (`strict`):
 
 | Package | Contents |
 |---|---|
-| [`packages/game-core`](packages/game-core) | Pure, deterministic game core:<br>• state, actions with validation, tick, combat, espionage, AI, market<br>• no DOM, Node or network dependencies<br>• randomness only through a seeded PRNG<br>• all balancing values in `src/constants.ts` |
+| [`packages/game-core`](packages/game-core) | Pure, deterministic game core:<br>• state, actions with validation, tick, combat, espionage, AI, market<br>• no DOM, Node or network dependencies<br>• randomness only through a seeded PRNG<br>• all balancing values in the topic files under `src/constants/` |
 | [`apps/web`](apps/web) | React interface (Vite). It uses the game core and contains no game rules itself. Texts live in `src/i18n/`, colours in `src/theme/`. |
 | [`apps/server`](apps/server) | Multiplayer server (Node.js, `ws`). It runs the same game core functions and sends each player only their own view. |
 

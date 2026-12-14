@@ -41,6 +41,24 @@ import { InfoPage } from './views/InfoPage';
 /** Icons der Menügruppen (0.63.3); auf dem Smartphone stehen nur die Icons, der Name bleibt zugänglich. */
 const GROUP_ICONS: Record<TabGroupId, IconName> = { empire: 'empire', military: 'military', trade: 'trade', community: 'community', info: 'info' };
 
+/** Icons der Reiter im Untermenü (0.97.1), neben dem Namen; Reiter im Menü rechts haben keins. */
+const TAB_ICONS: Partial<Record<TabId, IconName>> = {
+  overview: 'commandCenter',
+  quadrants: 'quadrants',
+  shipyard: 'ship',
+  research: 'research',
+  queue: 'queue',
+  galaxy: 'galaxy',
+  calculator: 'calculator',
+  reports: 'reports',
+  market: 'trade',
+  ranking: 'ranking',
+  alliance: 'alliance',
+  chat: 'chat',
+  help: 'info',
+  news: 'news',
+};
+
 // Eigener Chunk: Die Anleitung lädt erst, wenn sie jemand öffnet
 const Gameplay = lazy(() => import('./views/Gameplay'));
 
@@ -465,7 +483,7 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
                   title={id === 'chat' && chatUnread > 0 ? m.chat.unreadHint(fmt(chatUnread)) : undefined}
                   onClick={() => navigate(id)}
                 >
-                  {m.app.tabs[id]}
+                  {TAB_ICONS[id] ? <IconText name={TAB_ICONS[id]}>{m.app.tabs[id]}</IconText> : m.app.tabs[id]}
                   {tabBadges(id)}
                 </button>
               ))}

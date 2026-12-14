@@ -70,7 +70,7 @@ export interface OverviewPanelOptions {
   recent: { count: number; kinds: readonly RecentEventKind[]; highlightNew: boolean; time: 'tick' | 'ago' | 'clock' };
   queue: { groups: readonly OverviewQueueGroup[]; compact: boolean; endTime: 'ticks' | 'clock'; progress: boolean };
   idle: { warnings: readonly OverviewIdleWarning[]; hideWhenEmpty: boolean; shipyardMin: number; compact: boolean };
-  empire: { sections: readonly (typeof OVERVIEW_EMPIRE_SECTIONS)[number][]; production: boolean; shares: boolean; emblem: boolean };
+  empire: { sections: readonly (typeof OVERVIEW_EMPIRE_SECTIONS)[number][]; production: boolean; shares: boolean; emblem: boolean; inProgress: boolean };
   fleets: { missions: readonly (typeof OVERVIEW_FLEET_MISSIONS)[number][]; returning: boolean; home: boolean; sort: 'start' | 'arrival'; homeKinds: readonly ('combat' | 'spy')[] };
   history: { metric: (typeof OVERVIEW_HISTORY_METRICS)[number]; period: number | 'all'; trend: boolean };
   threats: { sections: readonly (typeof OVERVIEW_THREAT_SECTIONS)[number][]; spy: boolean; hostileCount: number; onlyWhenThreatened: boolean };
@@ -110,6 +110,8 @@ export const OVERVIEW_PANEL_OPTIONS: { readonly [P in ConfigurableOverviewPanel]
     production: { kind: 'bool', default: true },
     shares: { kind: 'bool', default: true },
     emblem: { kind: 'bool', default: true },
+    /** 0.97.1: Einrichtungen und Quadranten im Bau hinter der Anzahl („+ n im Bau“) */
+    inProgress: { kind: 'bool', default: true },
   },
   fleets: {
     missions: { kind: 'set', values: OVERVIEW_FLEET_MISSIONS, default: OVERVIEW_FLEET_MISSIONS },

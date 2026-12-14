@@ -10,6 +10,9 @@ export const newsEntries = {
     items: [
       added('Das Panel „Schutz & Bedrohung“ in der Kommandozentrale zeigt entdeckte feindliche Flotten im Anflug mit Angreifer und Ankunft, bis sie ankommen, auch wenn du den Hinweis oben ausgeblendet hast.'),
       added('Die Warteschlangen für Einrichtungen, Schiffe und Quadranten zeigen wie die Forschung je Eintrag die Dauer und das früheste Ende.'),
+      added('Kommandozentrale: Im Panel „Imperium“ steht hinter der Anzahl, wie viele Einrichtungen und Quadranten gerade im Bau sind (abschaltbar).'),
+      added('Die Reiter im Untermenü haben jetzt Icons.'),
+      added('Eingeklappte Panels „In Arbeit“ und Warteschlangen zeigen hinter dem Titel eine Kurzfassung (auf größeren Bildschirmen).'),
       added('Notizen: Zeilen mit „- [ ]“ erscheinen als Checkliste zum Abhaken.'),
       added('Allianz-Kürzel überall hinter dem Namen, auch in Ereignissen, Berichten und im Chat; ein Klick auf das Kürzel zeigt Gründer, Platz und Mitglieder der Allianz.'),
       changed('Galaxie: Wartezeit und Racherecht stehen jetzt als Etikett neben dem Namen; die Spalte „Status“ entfällt. Ziele ohne Etikett sind sofort angreifbar.'),

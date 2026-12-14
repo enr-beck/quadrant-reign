@@ -13,6 +13,7 @@ export const chart: Messages['chart'] = {
 
 export const overview: Messages['overview'] = {
   groups: { resources: 'Resources', territory: 'Territory', buildings: 'Facilities' },
+  inProgress: (n: N) => `+${n} in progress`,
   shipProduction: (ti: N, nx: N) => `of which Deep Drillers: +${ti} titanium and +${nx} Nexium per tick`,
       history: {
     title: 'History',
@@ -154,7 +155,7 @@ export const overview: Messages['overview'] = {
       recent: { count: 'Number', kinds: 'Kinds', highlightNew: 'Highlight new since last visit', time: 'Time' },
       queue: { groups: 'Groups', compact: 'Compact: only the running order per group', endTime: 'End', progress: 'Progress bars' },
       idle: { warnings: 'Warnings', hideWhenEmpty: 'Hide when there is no warning', shipyardMin: 'Shipyard warning from free capacity', compact: 'Compact display' },
-      empire: { sections: 'Sections', production: 'Show production per tick', shares: 'Show facility shares', emblem: 'Show emblem' },
+      empire: { sections: 'Sections', production: 'Show production per tick', shares: 'Show facility shares', emblem: 'Show emblem', inProgress: 'Show facilities and quadrants under construction' },
       fleets: { missions: 'Orders', returning: 'Show return flights', home: 'Show home fleet', sort: 'Sort by', homeKinds: 'Ships at home' },
       history: { metric: 'Metric', period: 'Period', trend: 'Show trend per tick' },
       threats: { sections: 'Sections', spy: 'Count detected espionage', hostileCount: 'Hostile actions', onlyWhenThreatened: 'Only show when under threat' },
@@ -195,6 +196,7 @@ export const overview: Messages['overview'] = {
 };
 
 export const queue: Messages['queue'] = {
+  summary: (n: N, first: string) => `${n} queued · first: ${first}`,
   titles: {
     building: 'Queue: facilities',
     ship: 'Queue: ships',
@@ -242,6 +244,8 @@ export const queue: Messages['queue'] = {
 
 export const inProgress: Messages['inProgress'] = {
   buildingsTitle: 'Under construction',
+  summary: (n: N, ticks: N) => `${n} in progress · next done in ${ticks} t`,
+  summaryNone: 'nothing in progress',
   noQuadrantWork: 'No facilities under construction and no quadrant purchases in progress.',
   shipsTitle: 'Ships under construction',
   noShips: 'No ships under construction.',

@@ -25,6 +25,22 @@ test('Gebäude bauen: Auftrag, Kosten, Fertigstellung', async ({ page }) => {
   await expect(stat(page, 'Titanium')).toHaveText('10.000');
   await expect(row.getByRole('cell').nth(3)).toHaveText('2'); // Im Bau
 
+  // 0.97.1: Panel „Imperium“ zeigt die laufenden Aufträge hinter der Anzahl, abschaltbar in den Einstellungen
+  await page.getByLabel('Anzahl Quadranten', { exact: true }).fill('3');
+  await page.locator('.panel', { hasText: 'Quadranten annektieren' }).getByRole('button', { name: 'Annektieren' }).click();
+  await openTab(page, 'Kommandozentrale');
+  const empire = page.locator('.overview-slot[data-panel="empire"]');
+  await expect(empire.getByRole('row', { name: /^Weltraumhafen/ })).toContainText('10 +2 im Bau');
+  await expect(empire.getByRole('row', { name: /^Quadranten/ })).toContainText('50 +3 im Bau');
+  await expect(empire.getByRole('row', { name: /^Dock/ })).not.toContainText('im Bau');
+  await empire.getByRole('button', { name: /^Einstellungen: / }).click();
+  await empire.getByRole('button', { name: 'Im Bau befindliche Einrichtungen und Quadranten anzeigen' }).click();
+  await expect(empire).not.toContainText('im Bau');
+  await empire.getByRole('button', { name: 'Im Bau befindliche Einrichtungen und Quadranten anzeigen' }).click();
+  await empire.getByRole('button', { name: 'Schließen' }).click();
+  await expect(empire.getByRole('row', { name: /^Weltraumhafen/ })).toContainText('+2 im Bau');
+  await openTab(page, 'Quadranten');
+
   await ticks(page, 20); // Bauzeit Weltraumhafen (STANDARD_BUILD_TICKS)
   await expect(row.getByRole('cell').nth(2)).toHaveText('12'); // Bestand
   await openTab(page, 'Kommandozentrale');
@@ -290,6 +306,29 @@ test('Warteschlange per Drag & Drop sortieren: Art-Panel nur unter derselben Art
   await expectOrder(list, ['1 Quadrant(en)', '1× Weltraumhafen', '1× Dock', '1× Titanium-Mine']);
   await expect(list.getByRole('button', { name: '1× Dock verschieben: ziehen oder Pfeiltasten' })).toBeFocused();
   await page.screenshot({ path: 'e2e-screenshots/14d-gemeinsame-warteschlange-gezogen.png', fullPage: true });
+});
+
+test('Eingeklappte Panels zeigen eine Kurzfassung hinter dem Titel (0.97.1)', async ({ page }) => {
+  await startGame(page);
+  await openTab(page, 'Quadranten');
+  const port = page.getByRole('row', { name: /Weltraumhafen/ });
+  await port.getByRole('button', { name: 'Bauen' }).click();
+  const dock = page.getByRole('row', { name: /^Dock/ });
+  await dock.getByLabel('Anzahl Dock', { exact: true }).fill('2');
+  await dock.getByRole('button', { name: 'Einreihen' }).click();
+  const work = page.locator('.panel').filter({ has: page.getByRole('button', { name: 'Im Bau', exact: true }) });
+  const queue = page.locator('.panel').filter({ has: page.getByRole('button', { name: 'Warteschlange: Einrichtungen', exact: true }) });
+  // Aufgeklappt keine Kurzfassung
+  await expect(work.locator('.panel-summary')).toHaveCount(0);
+  await work.getByRole('button', { name: 'Im Bau', exact: true }).click();
+  await expect(work.locator('.panel-summary')).toHaveText(/^1 in Arbeit · nächstes fertig in \d+ T$/);
+  await queue.getByRole('button', { name: 'Warteschlange: Einrichtungen', exact: true }).click();
+  await expect(queue.locator('.panel-summary')).toHaveText('1 eingereiht · zuerst: 2× Dock');
+  await page.screenshot({ path: 'e2e-screenshots/97-eingeklappt-kurzfassung.png', fullPage: true });
+  // Wieder aufklappen: Inhalt statt Kurzfassung
+  await work.getByRole('button', { name: 'Im Bau', exact: true }).click();
+  await expect(work.locator('.panel-summary')).toHaveCount(0);
+  await queue.getByRole('button', { name: 'Warteschlange: Einrichtungen', exact: true }).click();
 });
 
 test('Warteschlangen leeren: Rückfrage, Abbrechen und alle Einträge auf einmal entfernen', async ({ page }) => {

@@ -277,6 +277,13 @@ export function getPendingQuadrants(empire: Empire): number {
   return pending;
 }
 
+/** Einrichtungen einer Art, die gerade gebaut werden (laufende Aufträge, ohne Warteschlange; 0.97.1). */
+export function getBuildingsInProgress(empire: Pick<Empire, 'buildQueue'>, building: BuildingId): number {
+  let count = 0;
+  for (const order of empire.buildQueue) if (order.building === building) count += order.count;
+  return count;
+}
+
 /** Credits-Kosten, um `count` weitere Quadranten zu annektieren (laufende Käufe zählen schon mit). */
 export function getAnnexCost(empire: Empire, count: number): number {
   const q = empire.quadrants + getPendingQuadrants(empire);

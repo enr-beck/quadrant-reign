@@ -76,6 +76,7 @@ export function QueuePanel({ game, kind, hideEmpty = false }: { game: GameApi; k
       title={title}
       help="queues"
       collapseId={`queue-${kind}`}
+      summary={entries.length > 0 ? t.summary(fmt(entries.length), queuedOrderText(i18n, entries[0]!, levels[0])) : undefined}
       forceOpen={confirming}
       aside={
         <span className="queue-aside">

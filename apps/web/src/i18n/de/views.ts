@@ -13,6 +13,7 @@ export const chart = {
 export const overview = {
   groups: { resources: 'Ressourcen', territory: 'Gebiet', buildings: 'Einrichtungen' },
   /** Förderung der Tiefenbohrschiffe im Heimatsektor (Phase 92, 0.87.1) */
+  inProgress: (n: N) => `+${n} im Bau`,
   shipProduction: (ti: N, nx: N) => `davon Tiefenbohrschiffe: +${ti} Titanium und +${nx} Nexium je Tick`,
       history: {
     title: 'Verlauf',
@@ -165,7 +166,7 @@ export const overview = {
       recent: { count: 'Anzahl', kinds: 'Arten', highlightNew: 'Neue seit dem letzten Besuch hervorheben', time: 'Zeitangabe' },
       queue: { groups: 'Gruppen', compact: 'Kompakt: nur den laufenden Auftrag je Gruppe', endTime: 'Ende', progress: 'Fortschrittsbalken' },
       idle: { warnings: 'Warnungen', hideWhenEmpty: 'Ohne Warnung ausblenden', shipyardMin: 'Werft-Warnung ab freier Kapazität', compact: 'Kompakte Darstellung' },
-      empire: { sections: 'Abschnitte', production: 'Produktion je Tick anzeigen', shares: 'Anteile der Einrichtungen anzeigen', emblem: 'Wappen anzeigen' },
+      empire: { sections: 'Abschnitte', production: 'Produktion je Tick anzeigen', shares: 'Anteile der Einrichtungen anzeigen', emblem: 'Wappen anzeigen', inProgress: 'Im Bau befindliche Einrichtungen und Quadranten anzeigen' },
       fleets: { missions: 'Aufträge', returning: 'Rückflüge anzeigen', home: 'Heimatflotte anzeigen', sort: 'Sortierung', homeKinds: 'Schiffe daheim' },
       history: { metric: 'Kennzahl', period: 'Zeitraum', trend: 'Trend je Tick anzeigen' },
       threats: { sections: 'Abschnitte', spy: 'Bemerkte Spionage mitzählen', hostileCount: 'Feindliche Aktionen', onlyWhenThreatened: 'Nur bei Gefahr zeigen' },
@@ -207,6 +208,8 @@ export const overview = {
 };
 
 export const queue = {
+  /** Kurzfassung im eingeklappten Panel (0.97.1) */
+  summary: (n: N, first: string) => `${n} eingereiht · zuerst: ${first}`,
   titles: {
     building: 'Warteschlange: Einrichtungen',
     ship: 'Warteschlange: Schiffe',
@@ -257,6 +260,9 @@ export const queue = {
 
 export const inProgress = {
   buildingsTitle: 'Im Bau',
+  /** Kurzfassung im eingeklappten Panel (0.97.1) */
+  summary: (n: N, ticks: N) => `${n} in Arbeit · nächstes fertig in ${ticks} T`,
+  summaryNone: 'nichts in Arbeit',
   noQuadrantWork: 'Keine Einrichtungen im Bau und keine Quadrantenkäufe unterwegs.',
   shipsTitle: 'Schiffe im Bau',
   noShips: 'Keine Schiffe im Bau.',

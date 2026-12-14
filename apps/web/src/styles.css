@@ -180,6 +180,11 @@ th .icon-glyph { font-size: 1rem; vertical-align: middle; }
 .panel { border: 1px solid var(--line); border-radius: 4px; padding: 0.9rem 1rem; box-shadow: 0 0 0 1px var(--panel-ring), var(--float-shadow); overflow-x: auto; }
 .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 0.6rem; flex-wrap: wrap; }
 .panel.collapsed .panel-head { margin-bottom: 0; }
+/* Kurzfassung eingeklappter Panels (0.97.1): direkt hinter dem Titel, eine Zeile, auf schmalen Bildschirmen ausgeblendet */
+.panel-summary { flex: 1 1 0; min-width: 0; margin-left: -0.4rem; color: var(--dim); font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 720px) {
+  .panel-summary { display: none; }
+}
 /* „?“ neben der Überschrift springt zum passenden Hilfe-Thema; die Zusatzinfo (aside) bleibt rechts */
 .help-link { display: inline-flex; align-items: center; justify-content: center; width: 1.4rem; height: 1.4rem; margin: 0 auto 0 -0.5rem; border: 1px solid var(--line); border-radius: 50%; color: var(--dim); font-size: 0.8rem; font-weight: bold; text-decoration: none; flex: none; }
 .help-link:hover, .help-link:focus-visible { color: var(--accent); border-color: var(--accent); }
@@ -228,6 +233,7 @@ table.kv.empire-kv td { white-space: nowrap; }
 .ranking-excerpt .num { text-align: right; white-space: nowrap; }
 .overview-notes { width: 100%; padding: 0.4rem 0.6rem; resize: vertical; }
 .notes-checklist { list-style: none; margin: 0.5rem 0 0; padding: 0; }
+.under-construction { margin-left: 0.2rem; color: var(--accent); font-size: 0.85em; white-space: nowrap; }
 .notes-checklist li + li { margin-top: 0.25rem; }
 .notes-checklist button.toggle { width: 100%; min-height: 40px; }
 .notes-checklist .notes-check-text { overflow-wrap: anywhere; }

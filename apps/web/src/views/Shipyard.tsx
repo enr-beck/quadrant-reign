@@ -27,7 +27,7 @@ import {
   type ShipTypeId,
 } from '@quadrant-reign/game-core';
 import { FleetMovements } from '../components/FleetMovements';
-import { InProgress } from '../components/InProgress';
+import { InProgress, workSummary } from '../components/InProgress';
 import { QueuePanel } from '../components/QueuePanel';
 import { ActionButton, ConfirmAction, CountInput, Cost, InfoButton, Meter, Panel, ValueTip } from '../components/ui';
 import { Icon } from '../components/Icon';
@@ -210,7 +210,7 @@ export function Shipyard({ game }: { game: GameApi }) {
       <Panel title={m.overview.fleets}>
         <FleetMovements game={game} />
       </Panel>
-      <Panel title={m.inProgress.shipsTitle} collapseId="in-progress-ship">
+      <Panel title={m.inProgress.shipsTitle} collapseId="in-progress-ship" summary={workSummary(i18n, building)}>
         <InProgress game={game} items={building} empty={m.inProgress.noShips} />
       </Panel>
       <QueuePanel game={game} kind="ship" />

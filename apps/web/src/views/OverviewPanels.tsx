@@ -27,6 +27,7 @@ import {
 } from '@quadrant-reign/game-core';
 import { useEffect, useRef, useState } from 'react';
 import { Meter, Num, Panel } from '../components/ui';
+import { workSummary } from '../components/InProgress';
 import { Emblem } from '../components/Emblem';
 import { AllianceTag } from '../components/AllianceTag';
 import { EventIcon } from '../components/EventIcon';
@@ -154,7 +155,8 @@ interface QueueItem {
  * Einstellungen (Phase 122): Gruppen, kompakt (nur der erste Auftrag je Gruppe), Ende als Uhrzeit (online), Fortschrittsbalken.
  */
 export function QueueOverviewPanel({ game, options }: { game: GameApi; options: OverviewPanelOptions['queue'] }) {
-  const { m, fmt, fmtTime } = useI18n();
+  const i18n = useI18n();
+  const { m, fmt, fmtTime } = i18n;
   const t = m.overview;
   const e = game.view.self;
   const online = game.online;
@@ -170,7 +172,7 @@ export function QueueOverviewPanel({ game, options }: { game: GameApi; options: 
     return eta !== null ? m.inProgress.finishAt(fmtTime(eta)) : m.common.ticksLeft(fmt(item.ticksLeft));
   };
   return (
-    <Panel title={t.queue}>
+    <Panel title={t.queue} summary={workSummary(i18n, groups.flatMap(([, items]) => items))}>
       <div className="queue-groups">
         {groups.map(([group, items]) => {
           const shown = options.compact ? items.slice(0, 1) : items;

@@ -1,6 +1,8 @@
 import {
   BUILDING_IDS,
+  getBuildingsInProgress,
   getFreeQuadrants,
+  getPendingQuadrants,
   getActiveMissions,
   getMissionProgress,
   getResourceDeltaPerTick,
@@ -286,7 +288,7 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
         <h3 className="kv-group">{t.groups.territory}</h3>
         <table className="kv empire-kv" aria-label={t.groups.territory}>
           <tbody>
-            <tr><th><IconText name="quadrants">{m.status.quadrants}</IconText></th><td>{fmt(e.quadrants)}</td><td className="dim">{m.status.free(fmt(getFreeQuadrants(e)))}</td></tr>
+            <tr><th><IconText name="quadrants">{m.status.quadrants}</IconText></th><td>{fmt(e.quadrants)}<InProgress count={options.empire.inProgress ? getPendingQuadrants(e) : 0} /></td><td className="dim">{m.status.free(fmt(getFreeQuadrants(e)))}</td></tr>
           </tbody>
         </table>
         </>
@@ -299,7 +301,7 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
         <table className="kv empire-kv empire-buildings" aria-label={t.groups.buildings}>
           <tbody style={{ '--rows': buildingRows } as CSSProperties}>
             {BUILDING_IDS.map((b, i) => (
-              <tr key={b} className={i >= buildingRows ? 'second' : undefined}><th><IconText name={b}>{m.buildings[b]}</IconText></th><td>{fmt(e.buildings[b])}</td>{options.empire.shares && <td className="dim"><BuildingShare empire={e} building={b} /></td>}</tr>
+              <tr key={b} className={i >= buildingRows ? 'second' : undefined}><th><IconText name={b}>{m.buildings[b]}</IconText></th><td>{fmt(e.buildings[b])}<InProgress count={options.empire.inProgress ? getBuildingsInProgress(e, b) : 0} /></td>{options.empire.shares && <td className="dim"><BuildingShare empire={e} building={b} /></td>}</tr>
             ))}
           </tbody>
         </table>
@@ -457,4 +459,11 @@ function SlotControls({ layout, id, span, hidden, index, onChange }: { layout: O
       </span>
     </div>
   );
+}
+
+/** „+ n im Bau“ hinter einer Anzahl im Panel „Imperium“ (0.97.1); ohne laufende Aufträge nichts. */
+function InProgress({ count }: { count: number }) {
+  const { m, fmt } = useI18n();
+  if (count <= 0) return null;
+  return <> <span className="under-construction">{m.overview.inProgress(fmt(count))}</span></>;
 }

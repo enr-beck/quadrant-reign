@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   getAnnexCost,
   getBuildingEffectCap,
+  getBuildingsInProgress,
   getConstructionHallDiscount,
   getCreditsPerTick,
   getFreeQuadrants,
@@ -90,6 +91,19 @@ describe('Quadranten', () => {
       buildQueue: [{ building: 'dock', count: 3, ticksLeft: 1 }],
     });
     expect(getFreeQuadrants(e)).toBe(32);
+  });
+
+  it('Einrichtungen im Bau je Art: laufende Aufträge summiert (0.97.1)', () => {
+    const e = makeEmpire('terran', {
+      buildQueue: [
+        { building: 'dock', count: 3, ticksLeft: 4 },
+        { building: 'spaceport', count: 1, ticksLeft: 2 },
+        { building: 'dock', count: 2, ticksLeft: 1 },
+      ],
+    });
+    expect(getBuildingsInProgress(e, 'dock')).toBe(5);
+    expect(getBuildingsInProgress(e, 'spaceport')).toBe(1);
+    expect(getBuildingsInProgress(e, 'refinery')).toBe(0);
   });
 
   it('Annex-Kosten steigen mit der Quadrantenzahl', () => {

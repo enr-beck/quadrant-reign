@@ -26,7 +26,7 @@ import {
   type BuildingId,
   type Empire,
 } from '@quadrant-reign/game-core';
-import { InProgress } from '../components/InProgress';
+import { InProgress, workSummary } from '../components/InProgress';
 import { QueuePanel } from '../components/QueuePanel';
 import { TickEta } from '../components/TickEta';
 import { IconText } from '../components/Icon';
@@ -173,7 +173,7 @@ export function Quadrants({ game }: { game: GameApi }) {
 
   return (
     <div className="grid">
-      <Panel title={m.inProgress.buildingsTitle} collapseId="in-progress-building">
+      <Panel title={m.inProgress.buildingsTitle} collapseId="in-progress-building" summary={workSummary(i18n, inProgress)}>
         <InProgress game={game} items={inProgress} empty={m.inProgress.noQuadrantWork} />
       </Panel>
       {/* Warteschlangen direkt darunter, nur wenn etwas eingereiht ist */}

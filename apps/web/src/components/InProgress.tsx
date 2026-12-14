@@ -3,8 +3,15 @@ import { getCancelRunningRefund, type PlayerAction } from '@quadrant-reign/game-
 import { finishEstimate, sortWork, workDone, type WorkItem } from '../game/progress';
 import { reasonText } from '../game/text';
 import type { GameApi } from '../game/useGame';
+import type { I18n } from '../i18n/i18n';
 import { useI18n } from '../i18n/I18nContext';
 import { ConfirmAction, Meter } from './ui';
+
+/** Kurzfassung laufender Aufträge für ein eingeklapptes Panel (0.97.1): Anzahl und kürzeste Restdauer. */
+export function workSummary(i18n: I18n, items: readonly { ticksLeft: number }[]): string {
+  if (items.length === 0) return i18n.m.inProgress.summaryNone;
+  return i18n.m.inProgress.summary(i18n.fmt(items.length), i18n.fmt(Math.min(...items.map((item) => item.ticksLeft))));
+}
 
 /**
  * Liste laufender Aufträge mit Restdauer und Fortschritt.

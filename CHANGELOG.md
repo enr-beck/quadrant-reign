@@ -10,11 +10,20 @@ Larger changes and everything that affects the server (server code, protocol, sa
 - **Spotted fleets in the “Protection & threats” panel:** the command center panel lists spotted enemy fleets heading for you (`THREAT_SPOTTED` with arrival tick still ahead, next arrival first) with attacker, type and arrival, until they arrive. Unlike the warning banner it cannot be hidden, and it counts as danger for “Only show when threatened”. New `getIncomingThreats` and `ThreatOverview.incoming` in game-core; the warning banner uses the same function.
 - **Duration in the building, ship and quadrant queues:** like the research queue (0.90.3), every queued facility, ship and quadrant order shows its duration and earliest completion, online also as clock time. These orders run in parallel, so the earliest end is the next tick plus the duration (not cumulative). `getResearchQueueTimes` became `getQueueTimes(empire, kind)` in game-core.
 - **Checklist in the notes panel:** lines starting with `- [ ]` / `- [x]` appear below the notes as buttons to tick off; ticking rewrites the line and saves right away.
+- **Under construction in the “Empire” panel:** facilities and quadrants still being built appear as “+n in progress” behind the current count (new panel setting, on by default; `getBuildingsInProgress` in game-core).
+- **Summary of collapsed panels:** a collapsed “In progress”/“Under construction” or queue panel shows a one-line summary behind its title (e.g. “1 in progress · next done in 20 t”, “2 queued · first: 2× Dock”); new optional `summary` on `Panel`, hidden on narrow screens.
+- **Icons for the sub-menu:** every tab in the second navigation row has an icon next to its name (new icons for command center, queue, galaxy, calculator, reports, ranking, alliance, chat and news).
 - **Alliance info on the tag:** the alliance tag next to a name is a button that opens the alliance's name, founder, rank in the alliance ranking and members with points (from the player view, client only). Shown in galaxy, ranking, the ranking panel, report headers and chat.
 
 ### Changed
 - **Galaxy: restrictions as labels instead of a “Status” column:** a cooldown (“Cooldown · n t left”) and a right of revenge now appear as labels next to the empire's name, like the attack status since 0.81.1; the “Status” column of the reachable targets is gone. Targets without a label can be attacked right away.
 - **Alliance tag everywhere:** empire names in events, reports, fleet movements, notices, copied reports and the spy/attack panel titles carry the alliance tag (`Name [TAG]`, `empireName`; `plainEmpireName` without it).
+
+### Fixed
+- **Buttons kept in place drifted by a pixel:** clicking the same “Queue” button several times in a row now keeps its original position as the target, so the scroll correction no longer adds up rounding remainders of rows with fractional height (red E2E run of `4af7fa7`).
+
+### Docs
+- **README:** features updated to the current game (ten facilities, Nexium, 68 ships incl. special ships, 23 technologies, alliances, seasons, command center panels, ten themes, PWA; balancing in `src/constants/`).
 
 ## [0.97.0] - 2026-12-14
 
