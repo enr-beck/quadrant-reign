@@ -125,7 +125,7 @@ export function Reports({ game, navigate, sub }: { game: GameApi; navigate: Navi
                   <span className="tick">T{ev.tick}</span> <EventIcon event={ev} /> {describeEvent(i18n, view, ev)}
                 </>
               )}
-              {open === ev.id && <Details view={view} event={ev} archived={archivedIds.has(ev.id) && !view.events.some((e) => e.id === ev.id)} />}
+              {open === ev.id && <Details view={view} game={game} event={ev} archived={archivedIds.has(ev.id) && !view.events.some((e) => e.id === ev.id)} />}
             </li>
           ))}
           {events.length === 0 && <li className="dim">{filter === 'alliance' ? t.allianceEmpty : t.empty}</li>}

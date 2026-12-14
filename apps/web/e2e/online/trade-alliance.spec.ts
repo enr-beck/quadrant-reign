@@ -1,7 +1,8 @@
 import { expect, test } from '../test';
-import type { Page } from '@playwright/test';
+import type { Browser, Page } from '@playwright/test';
+import { SPY_TRAVEL_TICKS } from '@quadrant-reign/game-core';
 import { joinOnline, registerOnline } from '../online-helpers';
-import { openTab } from '../nav';
+import { empireTab, openTab } from '../nav';
 
 // Online-Spiel: Handel zwischen Spielern, eigenes Wappen beim Beitritt, Allianzen.
 // Jeder Test legt eigene Konten und Imperien an und läuft parallel (fullyParallel).
@@ -131,7 +132,7 @@ test('Online: Allianz gründen, einladen, beitreten, Allianz-Chat und Schutz (Ph
   // Geteilte Aufklärung (Phase 124): Filter „Allianz“ in den Berichten
   await openTab(alpha, 'Berichte');
   await alpha.getByRole('button', { name: 'Allianz' }).click();
-  await expect(alpha.getByText('Noch keine Spionageberichte deiner Verbündeten')).toBeVisible();
+  await expect(alpha.getByText('Deine Verbündeten haben noch keine Aufklärung geteilt.')).toBeVisible();
   await alpha.screenshot({ path: 'e2e-screenshots/46b-online-allianz-berichte.png', fullPage: true });
 
   // Kürzel in der Rangliste, Verbündete sind in der Galaxie nicht erreichbar
@@ -161,4 +162,139 @@ test('Online: Allianz gründen, einladen, beitreten, Allianz-Chat und Schutz (Ph
   // Sperre nach Austritt (Phase 124): ehemalige Verbündete sind eine Zeit lang nicht angreifbar
   await openTab(alpha, 'Galaxie');
   await expect(alpha.getByRole('row', { name: new RegExp(`Gast ${tag}`) })).toContainText('Ehemaliger Verbündeter');
+});
+
+/** Admin-Testserver (playwright.config.ts): Schiffe per Editor, Ticks sofort über /test/tick */
+const ADMIN_SERVER = 'ws://localhost:8789';
+
+async function tickNow(page: Page) {
+  const res = await page.request.post(`${ADMIN_SERVER.replace('ws://', 'http://')}/test/tick`);
+  expect(res.ok()).toBe(true);
+}
+
+/** Eigener Browser-Kontext auf dem Admin-Testserver (jedes Imperium ist dort Admin). */
+async function joinAdminServer(browser: Browser, name: string): Promise<Page> {
+  const page = await (await browser.newContext()).newPage();
+  await page.goto('/');
+  await registerOnline(page, { empire: name, server: ADMIN_SERVER });
+  return page;
+}
+
+async function endProtection(page: Page) {
+  await openTab(page, 'Galaxie');
+  const targets = page.locator('.panel', { hasText: 'Erreichbare Ziele' });
+  await targets.getByRole('button', { name: 'Schutz jetzt beenden' }).click();
+  await targets.getByRole('button', { name: 'Ja, Schutz endgültig beenden' }).click();
+  await expect(targets.getByRole('button', { name: 'Schutz jetzt beenden' })).toHaveCount(0);
+}
+
+/** Admin-Editor: Felder eines Imperiums setzen */
+async function editEmpire(page: Page, name: string, fields: Record<string, string>) {
+  await openTab(page, 'Admin');
+  await page.locator('table.admin-table').getByRole('link', { name }).click();
+  await empireTab(page, 'Bearbeiten').click();
+  for (const [label, value] of Object.entries(fields)) await page.getByLabel(label, { exact: true }).fill(value);
+  await page.getByRole('button', { name: 'Änderungen speichern' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Gespeichert.' })).toBeVisible();
+}
+
+/** Aufklärung mit 800 Spionen starten und Ticks auslösen, bis der Bericht da ist (Anzahl Berichte über das Ziel). */
+async function recon(page: Page, targetName: string, reports: number) {
+  await openTab(page, 'Galaxie');
+  await page.locator('table.targets').getByRole('row').filter({ hasText: targetName }).getByRole('button', { name: 'Spionage' }).click();
+  await page.getByLabel('Anzahl Nachtfalke', { exact: true }).fill('800');
+  await page.getByRole('button', { name: 'Mission starten' }).click();
+  for (let i = 0; i < SPY_TRAVEL_TICKS; i++) await tickNow(page);
+  await openTab(page, 'Berichte');
+  await page.getByRole('button', { name: 'Spionage' }).click();
+  await expect(reportButtons(page, targetName)).toHaveCount(reports);
+}
+
+/** Aufklappbare Spionageberichte über das Ziel, neueste zuerst */
+const reportButtons = (page: Page, targetName: string) => page.locator('ul.events li button.link').filter({ hasText: targetName });
+
+test('Online: Aufklärung gezielt mit der Allianz teilen, Quelle in Aufklärung und Kampfrechner (Phase 124)', async ({ browser }) => {
+  // Drei Spieler, mehrere Missionen und Ticks auf dem Admin-Testserver
+  test.setTimeout(120_000);
+  const tag = `S${Date.now().toString(36).slice(-4).toUpperCase()}`;
+  const targetName = `Ziel ${tag}`;
+  const scoutName = `Späher ${tag}`;
+  const partnerName = `Partner ${tag}`;
+  const target = await joinAdminServer(browser, targetName);
+  await endProtection(target);
+  const scout = await joinAdminServer(browser, scoutName);
+  await endProtection(scout);
+  const partner = await joinAdminServer(browser, partnerName);
+  // Viele Spione: Die Aufklärung soll sicher gelingen (gescheiterte Berichte lassen sich nicht teilen)
+  await editEmpire(scout, scoutName, { Nachtfalke: '2000' });
+  // Das Ziel vergrößern: KI-Angriffe könnten es sonst unter den Größenkorridor drücken
+  await editEmpire(scout, targetName, { Quadranten: '+500' });
+
+  // 1. Aufklärung ohne Allianz: kein Häkchen, der Bericht ist nicht geteilt
+  await openTab(scout, 'Galaxie');
+  await scout.locator('table.targets').getByRole('row').filter({ hasText: targetName }).getByRole('button', { name: 'Spionage' }).click();
+  await expect(scout.getByRole('button', { name: 'Mit Allianz teilen' })).toHaveCount(0);
+  await recon(scout, targetName, 1);
+
+  // Allianz: Späher gründet, Partner tritt bei
+  await openTab(scout, 'Allianz');
+  await scout.getByLabel('Name', { exact: true }).fill(`Aufklärer ${tag}`);
+  await scout.getByLabel('Kürzel').fill(tag);
+  await scout.getByRole('button', { name: 'Gründen' }).click();
+  await scout.getByLabel('Spieler').selectOption({ label: partnerName });
+  await scout.getByRole('button', { name: 'Einladen', exact: true }).click();
+  await openTab(partner, 'Allianz');
+  await partner.locator('.alliance-invitations li').filter({ hasText: `[${tag}]` }).getByRole('button', { name: 'Annehmen' }).click();
+  await expect(partner.locator('table.alliance-members tbody tr')).toHaveCount(2);
+
+  // Der Partner sieht noch nichts
+  await openTab(partner, 'Berichte');
+  await partner.getByRole('button', { name: 'Allianz' }).click();
+  await expect(partner.getByText('Deine Verbündeten haben noch keine Aufklärung geteilt.')).toBeVisible();
+
+  // 2. Nachträglich teilen: Knopf am eigenen Bericht
+  await openTab(scout, 'Berichte');
+  await scout.getByRole('button', { name: 'Spionage' }).click();
+  await reportButtons(scout, targetName).first().click();
+  await scout.getByRole('button', { name: 'Mit Allianz teilen' }).click();
+  await expect(scout.getByTestId('report-shared')).toHaveText('Mit deiner Allianz geteilt');
+  await expect(scout.getByRole('button', { name: 'Mit Allianz teilen' })).toHaveCount(0);
+
+  // Partner: Filter „Allianz“, Quelle in der Aufklärung, Kampfrechner mit Quelle
+  await expect(partner.locator('ul.events li')).toHaveCount(1);
+  await expect(partner.locator('ul.events li').first()).toContainText(`${scoutName}:`);
+  await partner.screenshot({ path: 'e2e-screenshots/46c-online-allianz-geteilt.png', fullPage: true });
+  const intelRow = partner.locator('table.intel-overview tbody tr').filter({ hasText: targetName });
+  await expect(intelRow.getByTestId('intel-source')).toContainText(`Quelle: Verbündeter ${scoutName}`);
+  await partner.locator('ul.events li button.link').first().click();
+  await partner.getByRole('link', { name: 'Im Kampfrechner öffnen' }).click();
+  await expect(partner.getByRole('status').filter({ hasText: `Quelle: Verbündeter ${scoutName}` })).toBeVisible();
+
+  // 3. Mit Häkchen (Vorgabe an): der neue Bericht ist sofort geteilt und ersetzt den älteren
+  await openTab(scout, 'Galaxie');
+  await scout.locator('table.targets').getByRole('row').filter({ hasText: targetName }).getByRole('button', { name: 'Spionage' }).click();
+  await expect(scout.getByRole('button', { name: 'Mit Allianz teilen' })).toHaveAttribute('aria-pressed', 'true');
+  await scout.screenshot({ path: 'e2e-screenshots/46d-online-spionage-teilen.png', fullPage: true });
+  // Die Erfolgschance ist nach oben begrenzt: bis zu einem erfolgreichen Bericht wiederholen (nur der ist teilbar)
+  let reports = 1;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    if (attempt > 0) {
+      await openTab(scout, 'Galaxie');
+      await scout.locator('table.targets').getByRole('row').filter({ hasText: targetName }).getByRole('button', { name: 'Spionage' }).click();
+    }
+    await recon(scout, targetName, ++reports);
+    if (!(await reportButtons(scout, targetName).first().textContent())!.includes('gescheitert')) break;
+  }
+  await reportButtons(scout, targetName).first().click();
+  await expect(scout.getByTestId('report-shared')).toHaveText('Mit deiner Allianz geteilt');
+  await openTab(partner, 'Berichte');
+  await partner.getByRole('button', { name: 'Allianz' }).click();
+  await expect(partner.locator('ul.events li')).toHaveCount(1);
+  const newestTick = (await reportButtons(scout, targetName).first().locator('.tick').textContent())!;
+  await expect(partner.locator('ul.events li .tick').first()).toHaveText(newestTick);
+
+  // Angriffsformular des Partners (aus seiner Aufklärungsübersicht) nennt die Quelle
+  await partner.locator('table.intel-overview tbody tr').filter({ hasText: targetName }).getByRole('link', { name: 'Angreifen' }).click();
+  await expect(partner.getByRole('heading', { name: `Angriff: ${targetName}` })).toBeVisible();
+  await expect(partner.getByTestId('intel-source')).toContainText(`Quelle: Verbündeter ${scoutName}`);
 });

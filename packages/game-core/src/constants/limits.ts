@@ -25,7 +25,10 @@ export const ALLIANCE_TAG_MAX_LENGTH = 5;
 export const ALLIANCE_EXIT_PROTECTION_TICKS = 24;
 /** Phase 124: Wiedereintritt in dieselbe Allianz erst nach so vielen Ticks */
 export const ALLIANCE_REJOIN_COOLDOWN_TICKS = 96;
-/** Phase 124: So viele Spionageberichte der Verbündeten liefert die Spielersicht höchstens mit (neueste) */
+/**
+ * Phase 124: So viele geteilte Aufklärungsberichte merkt sich eine Allianz höchstens (je Ziel nur der neueste, bei mehr
+ * Zielen fallen die ältesten weg). Ein Bericht ist etwa 0,5 KB groß; 30 je Allianz halten den Spielstand klein.
+ */
 export const ALLIANCE_SHARED_REPORTS_MAX = 30;
 
 /**

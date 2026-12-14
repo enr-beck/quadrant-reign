@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import { formatIntel, type GameEvent, type PlayerView } from '@quadrant-reign/game-core';
 import { stashReconReport } from '../../game/reportStash';
+import type { GameApi } from '../../game/useGame';
+import { ActionButton } from '../../components/ui';
 import { useI18n } from '../../i18n/I18nContext';
 import { routeHash } from '../../route';
 
@@ -59,11 +61,26 @@ export function ShareActions({ text, title, copiedNote, children }: { text: stri
   );
 }
 
-/** Aufklärungsbericht kopieren oder teilen (Austauschformat) und im Kampfrechner öffnen. */
-export function ReconActions({ view, event, archived }: { view: PlayerView; event: Extract<GameEvent, { type: 'SPY_REPORT' }>; archived: boolean }) {
+/**
+ * Aufklärungsbericht kopieren oder teilen (Austauschformat) und im Kampfrechner öffnen; eigene Berichte zusätzlich
+ * mit der Allianz teilen (Phase 124, nur Berichte im Spielstand, nicht aus dem Archiv).
+ */
+export function ReconActions({
+  view,
+  event,
+  archived,
+  game,
+}: {
+  view: PlayerView;
+  event: Extract<GameEvent, { type: 'SPY_REPORT' }>;
+  archived: boolean;
+  game?: GameApi;
+}) {
   const t = useI18n().m.reports;
   const target = view.empires[event.report.targetId];
   if (!target || !event.report.intel) return null;
+  const own = event.empireId === view.playerId;
+  const inAlliance = view.alliances.some((a) => a.members.includes(view.playerId));
   const code = formatIntel({ ...event.report.intel, race: target.race, tick: event.tick, targetId: target.id });
   return (
     <ShareActions text={code} title={t.shareTitle(target.name)} copiedNote={t.copied}>
@@ -75,6 +92,16 @@ export function ReconActions({ view, event, archived }: { view: PlayerView; even
       >
         {t.openCalculator}
       </a>
+      {own && !event.shared && inAlliance && !archived && game && (
+        <ActionButton game={game} action={{ type: 'ALLIANCE_SHARE_REPORT', empireId: view.playerId, eventId: event.id }}>
+          {t.shareWithAlliance}
+        </ActionButton>
+      )}
+      {own && event.shared && (
+        <span className="dim small report-shared" data-testid="report-shared">
+          {t.sharedWithAlliance}
+        </span>
+      )}
     </ShareActions>
   );
 }

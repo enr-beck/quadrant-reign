@@ -1,4 +1,4 @@
-import { allyAttackWarnings, applyAllianceAction, checkAllianceAction } from './alliances';
+import { applyAllianceAction, checkAllianceAction } from './alliances';
 import { getAvailableSpyActions, spendSpyAction } from './spyActions';
 import {
   BUILDINGS,
@@ -216,6 +216,7 @@ function validateInContext(ctx: RuleContext, action: PlayerAction): ValidationRe
     case 'ALLIANCE_ACCEPT':
     case 'ALLIANCE_DECLINE':
     case 'ALLIANCE_LEAVE':
+    case 'ALLIANCE_SHARE_REPORT':
       return checkAllianceAction(ctx, action);
     default: {
       const unknown: never = action;
@@ -339,8 +340,6 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
             arrivalTick: state.tick + travelTicks,
           },
         },
-        // Angriffswarnung an die Allianz des Ziels (Phase 124)
-        ...allyAttackWarnings(next, action.targetId, state.tick + travelTicks),
       ]);
     }
     case 'RECALL_FLEET': {
@@ -376,7 +375,7 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
         ships: subtractShips(e.ships, spies),
         fleets: [
           ...e.fleets,
-          { id: fleetId, targetId: action.targetId, ships: spies, phase: 'outbound', ticksLeft: SPY_TRAVEL_TICKS, travelTicks: SPY_TRAVEL_TICKS, mission: action.mission },
+          { id: fleetId, targetId: action.targetId, ships: spies, phase: 'outbound', ticksLeft: SPY_TRAVEL_TICKS, travelTicks: SPY_TRAVEL_TICKS, mission: action.mission, ...(action.share === true ? { share: true as const } : {}) },
         ],
         spyActions: spendSpyAction(e),
         stats: { ...e.stats, spyMissions: e.stats.spyMissions + 1 },
@@ -442,6 +441,7 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
     case 'ALLIANCE_ACCEPT':
     case 'ALLIANCE_DECLINE':
     case 'ALLIANCE_LEAVE':
+    case 'ALLIANCE_SHARE_REPORT':
       return applyAllianceAction(state, action);
   }
 }

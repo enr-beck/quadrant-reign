@@ -24,7 +24,9 @@ export const chat = {
   you: 'du',
   /** Systemnachrichten (Phase 124) */
   system: 'System',
-  systemAllyAttacked: (who: string, tick: string) => `⚠ ${who} wird angegriffen, Ankunft in Tick ${tick}`,
+  systemAllyCombat: (who: string, attacker: string, tick: string, won: boolean) =>
+    `⚔ ${who} wurde in Tick ${tick} von ${attacker} angegriffen: ${won ? 'Angriff erfolgreich' : 'Angriff abgewehrt'}`,
+  systemCloaked: 'einem getarnten Angreifer',
   messageLabel: 'Nachricht',
   placeholderGeneral: 'Nachricht an alle … (/help für Befehle)',
   placeholderRoom: (name: string) => `Nachricht an #${name} …`,

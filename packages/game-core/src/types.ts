@@ -385,6 +385,8 @@ export interface Fleet {
   travelTicks?: number;
   /** Nur bei Spionen: die Mission, die bei Ankunft ausgeführt wird */
   mission?: SpyMission;
+  /** Phase 124: Bericht bei Ankunft mit der Allianz teilen (nur Spione) */
+  share?: true;
 }
 
 /** Kampfrelevante Daten eines Imperiums (echter Kampf und Kampfrechner nutzen dieselben Formeln darauf). */
@@ -686,6 +688,8 @@ export interface GameState {
   nextAllianceId?: number;
   /** Austritte und Rauswürfe mit laufender Sperre (Phase 124); fehlt = keine */
   allianceExits?: AllianceExit[];
+  /** Geteilte Aufklärung (Phase 124): je Allianz der neueste geteilte Bericht pro Ziel; fehlt = keine */
+  allianceIntel?: SharedSpyReport[];
 }
 
 // ---------------------------------------------------------------------------
@@ -722,6 +726,18 @@ export interface AllianceExit {
   tick: number;
   protectedUntil: number;
   rejoinFrom: number;
+}
+
+/**
+ * Geteilter Aufklärungsbericht (Phase 124) im Speicher der Allianz: `tick` ist der Tick des Berichts, `eventId` die
+ * ID des Ereignisses beim Teilenden. Je Allianz und Ziel nur der neueste.
+ */
+export interface SharedSpyReport {
+  allianceId: AllianceId;
+  sharedBy: EmpireId;
+  eventId: number;
+  tick: number;
+  report: SpyReport;
 }
 
 /** Was im Allianz-Ereignis passiert ist (Ereignis ALLIANCE). */
@@ -763,8 +779,11 @@ export interface PlayerView {
   markets: Record<TradeGood, MarketView>;
   /** Alle Allianzen (Phase 91); Einladungen nur bei der eigenen Allianz vollständig, sonst höchstens die an dich */
   alliances: Alliance[];
-  /** Phase 124: Spionageberichte (SPY_REPORT) der übrigen Mitglieder der eigenen Allianz, älteste zuerst; fehlt = keine */
-  allianceReports?: GameEvent[];
+  /**
+   * Phase 124: von den übrigen Mitgliedern geteilte Aufklärung aus dem Speicher der eigenen Allianz, als SPY_REPORT
+   * (id = Ereignis-ID beim Teilenden, empireId = Teilender), älteste zuerst; fehlt = keine
+   */
+  allianceReports?: SpyReportEvent[];
   /** Phase 124: laufende Sperren nach Austritt oder Rauswurf, an denen der Spieler beteiligt ist; fehlt = keine */
   allianceExits?: AllianceExit[];
 }
@@ -786,7 +805,7 @@ export type PlayerAction =
   | { type: 'LAUNCH_ATTACK'; empireId: EmpireId; targetId: EmpireId; ships: ShipCounts }
   | { type: 'RECALL_FLEET'; empireId: EmpireId; fleetId: number }
   /** Spionagemission mit den gewählten Spionageschiffen je Typ (nur Typen mit Spionageangriff) */
-  | { type: 'SPY'; empireId: EmpireId; targetId: EmpireId; mission: SpyMission; spies: ShipCounts }
+  | { type: 'SPY'; empireId: EmpireId; targetId: EmpireId; mission: SpyMission; spies: ShipCounts; /** Phase 124: Bericht mit der Allianz teilen */ share?: boolean }
   /**
    * Kaufen/Verkaufen von count Einheiten der Ware good bis zur Preisgrenze priceCents (Hundertstel Credits je Einheit):
    * handelt sofort mit den besten fremden Angeboten; der Rest wird bei keepRest zum eigenen Angebot, sonst verworfen.
@@ -818,7 +837,9 @@ export type PlayerAction =
   | { type: 'ALLIANCE_INVITE' | 'ALLIANCE_CANCEL_INVITE' | 'ALLIANCE_KICK'; empireId: EmpireId; targetId: EmpireId }
   /** Eingeladener nimmt an bzw. lehnt ab */
   | { type: 'ALLIANCE_ACCEPT' | 'ALLIANCE_DECLINE'; empireId: EmpireId; allianceId: AllianceId }
-  | { type: 'ALLIANCE_LEAVE'; empireId: EmpireId };
+  | { type: 'ALLIANCE_LEAVE'; empireId: EmpireId }
+  /** Phase 124: eigenen Aufklärungsbericht (Ereignis-ID) nachträglich mit der Allianz teilen */
+  | { type: 'ALLIANCE_SHARE_REPORT'; empireId: EmpireId; eventId: number };
 
 export type SpyMission = 'recon' | 'theft' | 'sabotage';
 
@@ -1009,7 +1030,7 @@ export type GameEventPayload =
       returnTick?: number;
     }
   /** Bericht für den Spion */
-  | { type: 'SPY_REPORT'; report: SpyReport }
+  | { type: 'SPY_REPORT'; report: SpyReport; /** Phase 124: mit der Allianz geteilt */ shared?: true }
   /** Meldung für das Ziel: bemerkte Spionage (attackerId nur bei Misserfolg bekannt) */
   /**
    * Feindliche Spionage beim Opfer. Erfolgreich: anonym, nur Beute bzw. Zerstörtes. Abgewehrt: Absender sowie
@@ -1059,12 +1080,13 @@ export type GameEventPayload =
    */
   | { type: 'ALLIANCE'; change: AllianceChange; allianceId: AllianceId; name: string; tag: string; subjectId: EmpireId; byId?: EmpireId }
   /**
-   * Angriffswarnung (Phase 124) an alle Mitglieder der Allianz des Ziels, auch an das Ziel selbst: Eine Angriffsflotte
-   * fliegt auf `targetId` zu und kommt in Tick `arrivalTick` an. Absender und Flottengröße bleiben unbekannt.
+   * Kampf gegen einen Verbündeten (Phase 124): an die übrigen Mitglieder der Allianz des Ziels nach dem Kampf.
+   * `attackerId` ist bei getarnten Angriffen (Phase 83) null, wie im Kampfbericht des Opfers.
    */
-  | { type: 'ALLY_ATTACKED'; targetId: EmpireId; arrivalTick: number; allianceId: AllianceId; tag: string };
+  | { type: 'ALLY_COMBAT'; targetId: EmpireId; attackerId: EmpireId | null; attackerWon: boolean; allianceId: AllianceId; tag: string };
 
 export type GameEvent = EventBase & GameEventPayload;
+export type SpyReportEvent = Extract<GameEvent, { type: 'SPY_REPORT' }>;
 
 // ---------------------------------------------------------------------------
 // Admin (nur Online, Recht vergibt der Server)

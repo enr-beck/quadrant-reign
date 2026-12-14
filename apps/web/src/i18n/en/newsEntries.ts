@@ -6,7 +6,7 @@ export const newsEntries: NewsEntries = {
   '0.96.0': {
     title: 'Stronger alliances, a shared queue and a victory condition',
     items: [
-      added('Alliances: when an attack fleet heads for a member, every member is warned with the arrival tick, also in the alliance chat. Espionage reports of your allies appear automatically under “Alliance” in the reports.'),
+      added('Alliances: when a member is attacked, the others learn after the battle who attacked and how it ended, also in the alliance chat (cloaked attackers stay unknown). You share recon reports on purpose: with a checkbox when starting espionage (default in the settings) or later with “Share with alliance” on the report. Shared reports appear under “Alliance” in the reports and, with their source, in the intelligence overview, the attack form and the combat calculator.'),
       added('Seasons: your account page lists your finished seasons with place and points under “My seasons”. Game admins can switch on a victory condition: whoever holds a large share of all points long enough wins the season early. The season notice shows who is heading for it.'),
       added('Queue: everything you queue now shares one list in the new “Queue” tab. Sort it with the arrows (⤒ to the top) and choose whether it builds strictly in order or the first possible entry starts.'),
       added('AI empires now form small alliances among themselves and share their intelligence. They do not ally with players; AI alliances are marked in the alliance ranking.'),

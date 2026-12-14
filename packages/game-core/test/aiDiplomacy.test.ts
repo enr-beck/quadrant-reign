@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { applyAction } from '../src/actions';
 import { aiFreshIntel, runAiTurns } from '../src/ai';
 import { aiAllianceName, aiDiplomacy, aiSimilarSize } from '../src/aiDiplomacy';
-import { findAllianceOf, getAlliances } from '../src/alliances';
+import { addSharedReport, findAllianceOf, getAlliances } from '../src/alliances';
+import { getSpyShipType, resolveSpyMission } from '../src/espionage';
 import {
   AI_ALLIANCE_MAX_MEMBERS,
   AI_ALLIANCE_MAX_SHARE,
@@ -16,7 +17,7 @@ import { getEmpireScore } from '../src/protection';
 import { REASONS } from '../src/reasons';
 import { createRng } from '../src/rng';
 import { getSortedEmpireIds, updateEmpire } from '../src/state';
-import type { AiProfile, GameState, KnownIntel, PlayerAction } from '../src/types';
+import type { AiProfile, GameEvent, GameState, KnownIntel, PlayerAction } from '../src/types';
 import { deepFreeze, reasonOf, testGame } from './helpers';
 
 const H = 'empire-01';
@@ -120,16 +121,38 @@ describe('KI-Diplomatie', () => {
     expect(again.name.toLowerCase()).not.toBe(first.name.toLowerCase());
   });
 
-  it('geteilte Aufklärung: die KI nutzt den jüngsten Bericht eines Verbündeten', () => {
+  it('geteilte Aufklärung: die KI nutzt den jüngsten geteilten Bericht eines Verbündeten aus dem Speicher der Allianz', () => {
     let s = game(3);
     const [k1, k2] = aiIds(s);
-    const report: KnownIntel = { tick: s.tick, intel: s.empires[H]!.knownIntel[k1!]?.intel ?? ({} as KnownIntel['intel']) };
-    s = updateEmpire(s, k2!, (e) => ({ ...e, knownIntel: { ...e.knownIntel, [H]: report } }));
+    const intel = { quadrants: 7, resources: { credits: 1, titanium: 2 } } as KnownIntel['intel'];
+    const report = { attackerId: k2!, targetId: H, mission: 'recon' as const, success: true, spiesSent: 1, spiesLost: 0, intel };
+    // Ohne Allianz wird nichts geteilt; das eigene Wissen des anderen zählt nicht
+    s = updateEmpire(s, k2!, (e) => ({ ...e, knownIntel: { ...e.knownIntel, [H]: { tick: s.tick, intel } } }));
+    expect(addSharedReport(s, k2!, 1, s.tick, report)).toBe(s);
     expect(aiFreshIntel(s, s.empires[k1!]!, H)).toBeUndefined();
     s = applyAction(s, { type: 'ALLIANCE_FOUND', empireId: k1!, name: 'Stellar Foedus', tag: 'STEF' });
     s = applyAction(s, { type: 'ALLIANCE_INVITE', empireId: k1!, targetId: k2! });
     s = applyAction(s, { type: 'ALLIANCE_ACCEPT', empireId: k2!, allianceId: 1 });
-    expect(aiFreshIntel(s, s.empires[k1!]!, H)).toBe(report);
+    expect(aiFreshIntel(s, s.empires[k1!]!, H)).toBeUndefined();
+    s = addSharedReport(s, k2!, 1, s.tick, report);
+    expect(aiFreshIntel(s, s.empires[k1!]!, H)).toEqual({ tick: s.tick, intel });
+    // Nach dem Austritt sind die geteilten Einträge weg
+    s = applyAction(s, { type: 'ALLIANCE_LEAVE', empireId: k2! });
+    expect(aiFreshIntel(s, s.empires[k1!]!, H)).toBeUndefined();
+  });
+
+  it('KI-Imperien in Allianzen teilen erfolgreiche Aufklärung immer', () => {
+    let s = game(3);
+    const [k1, k2] = aiIds(s);
+    s = applyAction(s, { type: 'ALLIANCE_FOUND', empireId: k1!, name: 'Stellar Foedus', tag: 'STEF' });
+    s = applyAction(s, { type: 'ALLIANCE_INVITE', empireId: k1!, targetId: k2! });
+    s = applyAction(s, { type: 'ALLIANCE_ACCEPT', empireId: k2!, allianceId: 1 });
+    const spyType = getSpyShipType(s.empires[k1!]!.race);
+    s = updateEmpire(s, k1!, (e) => ({ ...e, ships: { ...e.ships, [spyType]: 500 } }));
+    const result = resolveSpyMission(s, k1!, H, 'recon', { [spyType]: 500 });
+    const payload = result.events[0]!.payload as Extract<GameEvent, { type: 'SPY_REPORT' }>;
+    expect(payload.shared).toBe(payload.report.intel ? true : undefined);
+    expect(payload.report.intel).toBeDefined();
   });
 
   it('runAiTurns lässt sich ohne Diplomatie ausführen (Vergleich in der Simulation) und bleibt deterministisch', () => {

@@ -75,7 +75,14 @@ export function ChatLog({
                   <strong>{t.system}</strong>
                 </span>
                 <span className="chat-text">
-                  {notice ? t.systemAllyAttacked(game.view.empires[notice.targetId]?.name ?? notice.targetId, fmt(notice.arrivalTick)) : msg.text}
+                  {notice
+                    ? t.systemAllyCombat(
+                        game.view.empires[notice.targetId]?.name ?? notice.targetId,
+                        notice.attackerId === null ? t.systemCloaked : (game.view.empires[notice.attackerId]?.name ?? notice.attackerId),
+                        fmt(notice.tick),
+                        notice.attackerWon,
+                      )
+                    : msg.text}
                 </span>
               </li>
             </Fragment>

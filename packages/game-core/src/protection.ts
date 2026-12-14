@@ -25,7 +25,7 @@ import { allianceIdsByMember, findAllianceOf, getAllianceExits, getAlliances, is
 import { fail, hasOwn, OK, REASONS } from './reasons';
 import { getMarketView } from './market';
 import { sumShips } from './ships';
-import type { Alliance, AllianceExit, AllianceId, Empire, EmpireId, GameState, PlayerView, PublicEmpire, ResearchId, ShipCounts, SiegeStatus, ValidationResult, MarketView, TradeGood } from './types';
+import type { Alliance, AllianceExit, AllianceId, Empire, EmpireId, GameEvent, GameState, PlayerView, PublicEmpire, ResearchId, ShipCounts, SiegeStatus, ValidationResult, MarketView, TradeGood } from './types';
 
 function shipPoints(ships: ShipCounts): number {
   return sumShips(ships, (id) => SHIPS[id].attack + SHIPS[id].defense + SHIPS[id].spyAttack + SHIPS[id].spyDefense);
@@ -172,6 +172,8 @@ export interface RuleContext {
   allianceExits: readonly AllianceExit[];
   /** Phase 124: anfliegende Flotten (nur auf dem vollen Stand) */
   hasIncomingFleet?: (fromIds: readonly EmpireId[], targetId: EmpireId) => boolean;
+  /** Phase 124: eigenes Ereignis nach ID (geteilte Berichte) */
+  ownEvent?: (eventId: number) => GameEvent | undefined;
 }
 
 export function contextFromState(state: GameState, actorId: EmpireId): RuleContext | undefined {
@@ -188,6 +190,7 @@ export function contextFromState(state: GameState, actorId: EmpireId): RuleConte
     allianceExits: getAllianceExits(state),
     hasIncomingFleet: (fromIds, targetId) =>
       fromIds.some((id) => hasOwn(state.empires, id) && state.empires[id]!.fleets.some((f) => f.phase === 'outbound' && f.targetId === targetId)),
+    ownEvent: (eventId) => state.events.find((e) => e.id === eventId && e.empireId === actorId),
   };
 }
 
@@ -199,6 +202,7 @@ export function contextFromView(view: PlayerView): RuleContext {
     target: (id) => (hasOwn(view.empires, id) ? view.empires[id] : undefined),
     alliances: view.alliances ?? [],
     allianceExits: view.allianceExits ?? [],
+    ownEvent: (eventId) => view.events.find((e) => e.id === eventId && e.empireId === view.playerId),
   };
 }
 

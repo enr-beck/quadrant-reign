@@ -51,18 +51,22 @@ export const allianceChannel = (allianceId: AllianceId): string => `alliance:${a
  */
 export const CHAT_SYSTEM_EMPIRE = '#system';
 
-/** Hinweis einer Systemnachricht: Angriff auf ein Allianzmitglied mit Ankunftstick. */
-export type ChatSystemNotice = { kind: 'allyAttacked'; targetId: EmpireId; arrivalTick: number };
+/**
+ * Hinweis einer Systemnachricht: Kampf gegen ein Allianzmitglied (nach dem Kampf). `attackerId` null bei getarnten
+ * Angriffen (Phase 83).
+ */
+export type ChatSystemNotice = { kind: 'allyCombat'; targetId: EmpireId; attackerId: EmpireId | null; tick: number; attackerWon: boolean };
 
+/** Aufbau: `allyCombat:<Ziel>:<Angreifer oder leer>:<Tick>:<1 = Angreifer gewann, sonst 0>` */
 export function formatSystemNotice(notice: ChatSystemNotice): string {
-  return `allyAttacked:${notice.targetId}:${notice.arrivalTick}`;
+  return `allyCombat:${notice.targetId}:${notice.attackerId ?? ''}:${notice.tick}:${notice.attackerWon ? 1 : 0}`;
 }
 
 /** Hinweis aus dem Text einer Systemnachricht; null bei unbekanntem Aufbau. */
 export function parseSystemNotice(text: string): ChatSystemNotice | null {
   const parts = text.split(':');
-  if (parts.length === 3 && parts[0] === 'allyAttacked' && parts[1] && /^\d+$/.test(parts[2]!)) {
-    return { kind: 'allyAttacked', targetId: parts[1], arrivalTick: Number(parts[2]) };
+  if (parts.length === 5 && parts[0] === 'allyCombat' && parts[1] && /^\d+$/.test(parts[3]!) && (parts[4] === '0' || parts[4] === '1')) {
+    return { kind: 'allyCombat', targetId: parts[1], attackerId: parts[2] || null, tick: Number(parts[3]), attackerWon: parts[4] === '1' };
   }
   return null;
 }

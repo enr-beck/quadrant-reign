@@ -305,6 +305,9 @@ export const reasons: Messages['reasons'] = {
   TARGET_FORMER_ALLY: 'Former ally: a grace period still applies after leaving or being removed',
   ALLIANCE_REJOIN_BLOCKED: 'You can only rejoin this alliance after a waiting period',
   ALLIANCE_ATTACK_PENDING: 'A fleet of this alliance is on its way to you: you can join afterwards',
+  REPORT_NOT_FOUND: 'This report no longer exists',
+  REPORT_NOT_SHAREABLE: 'Only successful recon reports can be shared',
+  REPORT_ALREADY_SHARED: 'This report is already shared',
 };
 
 export const missions: Messages['missions'] = {
@@ -377,8 +380,9 @@ export const events: Messages['events'] = {
     founderSelf: (alliance: string) => `You now lead the alliance ${alliance}`,
     founder: (alliance: string, who: string) => `${who} now leads the alliance ${alliance}`,
   },
-  allyAttacked: (tag: string, who: string, tick: string) => `[${tag}] ${who} is under attack, arrival in tick ${tick}`,
-  allyAttackedSelf: (tag: string, tick: string) => `[${tag}] Warning: an attack fleet is heading for you, arrival in tick ${tick}`,
+  allyCombat: (tag: string, who: string, attacker: string, won: boolean) =>
+    `[${tag}] ${who} was attacked by ${attacker}: ${won ? 'attack succeeded' : 'attack repelled'}`,
+  allyCombatCloaked: 'a cloaked attacker',
 };
 
 export const hostileNotice: Messages['hostileNotice'] = {

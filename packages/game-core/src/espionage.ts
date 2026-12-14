@@ -27,6 +27,7 @@ import {
   THEFT_NEXIUM_CAP_PER_SPY,
 } from './constants';
 import type { EventEntry } from './events';
+import { sharesReport } from './alliances';
 import { ceilSafe, clamp, floorSafe, roundSafe } from './math';
 import { getExposedResources, getIntelligenceCenterBonus } from './modifiers';
 import { nextFloat } from './rng';
@@ -244,6 +245,8 @@ export function resolveSpyMission(
   targetId: EmpireId,
   mission: SpyMission,
   sent: ShipCounts,
+  /** Phase 124: Bericht mit der Allianz teilen (KI-Imperien in Allianzen teilen immer) */
+  share = false,
 ): { state: GameState; survivors: ShipCounts; events: EventEntry[] } {
   const attacker = state.empires[attackerId];
   const target = state.empires[targetId];
@@ -329,7 +332,7 @@ export function resolveSpyMission(
   }
 
   const events: EventEntry[] = [
-    { empireId: attackerId, payload: { type: 'SPY_REPORT', report } },
+    { empireId: attackerId, payload: { type: 'SPY_REPORT', report, ...(sharesReport(state, attackerId, share, report) ? { shared: true as const } : {}) } },
   ];
   // Erfolgreiche Aufklärung bleibt unbemerkt; Raub/Sabotage werden bemerkt (anonym, ohne Zahlen).
   // Misserfolge enttarnen den Absender und zeigen dem Opfer geschickte und getötete Spione je Typ.

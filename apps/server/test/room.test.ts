@@ -674,29 +674,59 @@ describe('readConfig – Konten', () => {
   });
 });
 
-describe('GameRoom – Angriffswarnung im Allianz-Kanal (Phase 124)', () => {
-  it('meldet einen Angriff auf ein Mitglied einmal als Systemnachricht in den Allianz-Kanal', () => {
+describe('GameRoom – Kampfmeldung im Allianz-Kanal (Phase 124)', () => {
+  /** Alpha gründet, Beta und Delta treten bei; Gamma und Epsilon haben Kampfschiffe. */
+  function room(): GameRoom {
     let state = createInitialState({
       seed: 3,
-      players: ['Alpha', 'Beta', 'Gamma'].map((name) => ({ name, race: 'terran' as RaceId, isAI: false })),
+      players: ['Alpha', 'Beta', 'Gamma', 'Delta', 'Epsilon'].map((name) => ({ name, race: 'terran' as RaceId, isAI: false })),
     });
     state = { ...state, tick: NEWBIE_PROTECTION_TICKS };
-    state = { ...state, empires: { ...state.empires, 'empire-03': { ...state.empires['empire-03']!, ships: { terranEscortFrigate: 20 } } } };
+    for (const id of ['empire-03', 'empire-05']) {
+      state = { ...state, empires: { ...state.empires, [id]: { ...state.empires[id]!, ships: { terranEscortFrigate: 20 } } } };
+    }
     const r = new GameRoom(state, [], options());
     for (const action of [
       { type: 'ALLIANCE_FOUND', empireId: 'empire-01', name: 'Sternenbund', tag: 'SB' },
       { type: 'ALLIANCE_INVITE', empireId: 'empire-01', targetId: 'empire-02' },
       { type: 'ALLIANCE_ACCEPT', empireId: 'empire-02', allianceId: 1 },
+      { type: 'ALLIANCE_INVITE', empireId: 'empire-01', targetId: 'empire-04' },
+      { type: 'ALLIANCE_ACCEPT', empireId: 'empire-04', allianceId: 1 },
     ] as const) expect(r.act(action.empireId, action)).toEqual({ ok: true });
+    return r;
+  }
+  const attack = { type: 'LAUNCH_ATTACK', empireId: 'empire-03', targetId: 'empire-01', ships: { terranEscortFrigate: 5 } } as const;
+  /** Tickt, bis eine Kampfmeldung kommt; gibt die Nachrichten zurück. */
+  function untilNotice(r: GameRoom, now: number) {
+    for (let i = 0; i < 20; i++) {
+      r.tick();
+      const messages = r.postAllyNotices(now);
+      if (messages.length > 0) return messages;
+    }
+    return [];
+  }
+
+  it('keine Vorwarnung beim Start; nach dem Kampf eine Systemnachricht je Kampf mit Angreifer', () => {
+    const r = room();
     expect(r.postAllyNotices(1000)).toEqual([]);
-    expect(r.act('empire-03', { type: 'LAUNCH_ATTACK', empireId: 'empire-03', targetId: 'empire-01', ships: { terranEscortFrigate: 5 } })).toEqual({ ok: true });
-    const [notice, ...rest] = r.postAllyNotices(2000);
+    expect(r.act('empire-03', attack)).toEqual({ ok: true });
+    expect(r.postAllyNotices(2000)).toEqual([]);
+    const [notice, ...rest] = untilNotice(r, 3000);
+    // Beta und Delta bekommen je ein Ereignis, im Kanal steht der Kampf einmal
     expect(rest).toEqual([]);
     expect(notice).toMatchObject({ channel: allianceChannel(1), empireId: CHAT_SYSTEM_EMPIRE });
-    expect(parseSystemNotice(notice!.text)).toMatchObject({ kind: 'allyAttacked', targetId: 'empire-01' });
+    expect(parseSystemNotice(notice!.text)).toMatchObject({ kind: 'allyCombat', targetId: 'empire-01', attackerId: 'empire-03' });
     expect(r.chat.canSee('empire-02', notice!)).toBe(true);
     expect(r.chat.canSee('empire-03', notice!)).toBe(false);
     // nur einmal
-    expect(r.postAllyNotices(3000)).toEqual([]);
+    expect(r.postAllyNotices(4000)).toEqual([]);
+  });
+
+  it('zwei Kämpfe im selben Tick ergeben zwei Nachrichten', () => {
+    const r = room();
+    expect(r.act('empire-03', attack)).toEqual({ ok: true });
+    expect(r.act('empire-05', { ...attack, empireId: 'empire-05' })).toEqual({ ok: true });
+    const messages = untilNotice(r, 1000);
+    expect(messages.map((m) => parseSystemNotice(m.text)?.attackerId)).toEqual(['empire-03', 'empire-05']);
   });
 });

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useContext, useEffect, useRef, useState, type RefObject } from 'react';
 import {
   isFormerAllyProtected,
   checkCanAttackInView,
@@ -38,6 +38,7 @@ import {
   SPY_MISSION_FACTORS,
   type Empire,
   type EmpireId,
+  type PlayerView,
   type SiegeStatus,
   type ShipCounts,
   type ShipTypeId,
@@ -53,7 +54,8 @@ import { SiegeBadge, siegeNameClass } from '../components/SiegeBadge';
 import { TickEta } from '../components/TickEta';
 import { Icon } from '../components/Icon';
 import { ActionButton, ConfirmAction, InfoButton, Num, NumberInput, Panel, ValueTip } from '../components/ui';
-import { estimateDefense, estimateSpyDefense, isLowerBound, latestIntel, reconReports } from '../game/intel';
+import { estimateDefense, estimateSpyDefense, isLowerBound, latestIntel, reconReports, type SourcedIntel } from '../game/intel';
+import { SettingsContext } from '../useSettings';
 import { routeHash } from '../route';
 import { clearAttackDraft, parseAttackSub, parseEmpireSub, parseSpySub, peekAttackDraft } from '../game/attackDraft';
 import type { Navigate } from '../tabs';
@@ -308,6 +310,10 @@ function SpyPanel({ game, targetId, onClose }: { game: GameApi; targetId: Empire
   const target = view.empires[targetId]!;
   const agentTypes = getSpyAgentTypes(me.race);
   const [mission, setMission] = useState<SpyMission>('recon');
+  // Phase 124: Bericht mit der Allianz teilen; Vorgabe aus den Einstellungen
+  const settingsCtx = useContext(SettingsContext);
+  const [share, setShare] = useState(settingsCtx?.settings.shareSpyReports ?? true);
+  const inAlliance = view.alliances.some((a) => a.members.includes(playerId));
   // Vorbelegt: bis zu 10 Schiffe des stärksten Spionageschiffs
   const [selection, setSelection] = useState<Partial<Record<ShipTypeId, number>>>(() => {
     const best = getSpyShipType(me.race);
@@ -385,7 +391,20 @@ function SpyPanel({ game, targetId, onClose }: { game: GameApi; targetId: Empire
       <p>
         {t.spiesSelected(fmt(count))} · {t.spyPower} <strong>{fmt(power)}</strong>
       </p>
-      <ActionButton game={game} showReason action={{ type: 'SPY', empireId: playerId, targetId, mission, spies }}>
+      {inAlliance && mission === 'recon' && (
+        <p className="share-spy">
+          {/* Häkchen als Schalter (wie „Rest als Angebot“ am Markt): groß genug zum Antippen */}
+          <button type="button" className={share ? 'toggle active' : 'toggle'} aria-pressed={share} onClick={() => setShare(!share)}>
+            <span aria-hidden="true">{share ? '☑' : '☐'}</span> {t.shareSpy}
+          </button>{' '}
+          <InfoButton label={t.shareSpyInfo}>{t.shareSpyHint}</InfoButton>
+        </p>
+      )}
+      <ActionButton
+        game={game}
+        showReason
+        action={{ type: 'SPY', empireId: playerId, targetId, mission, spies, ...(inAlliance && mission === 'recon' && share ? { share: true } : {}) }}
+      >
         {t.startMission}
       </ActionButton>
       <p className="dim small">
@@ -402,6 +421,7 @@ function SpyPanel({ game, targetId, onClose }: { game: GameApi; targetId: Empire
       {intel && (
         <div className="intel">
           <h3>{t.reconReport(fmt(intel.tick))}</h3>
+          {intel.sharedBy !== undefined && <IntelSource view={view} intel={intel} />}
           <p>{t.reconSummary(fmt(intel.intel.quadrants), fmt(intel.intel.resources.credits), fmt(intel.intel.resources.titanium), intel.intel.resources.nexium === undefined ? undefined : fmt(intel.intel.resources.nexium))}</p>
           <p>
             {t.shipsLabel} {intel.intel.ships ? shipList(i18n, intel.intel.ships) : <span className="dim">{m.reports.notRevealed}</span>}
@@ -484,6 +504,12 @@ function AttackPanel({ game, targetId, onClose }: { game: GameApi; targetId: Emp
         ) : (
           <span className="dim">{t.defenseUnknown}</span>
         )}
+        {intel?.sharedBy !== undefined && (
+          <>
+            {' '}
+            <IntelSource view={view} intel={intel} />
+          </>
+        )}
       </p>
       <p>
         {t.conquest.formLabel} <ConquestTip attacker={me} target={target} />
@@ -508,6 +534,17 @@ function AttackPanel({ game, targetId, onClose }: { game: GameApi; targetId: Emp
         {t.launch}
       </ActionButton>
     </Panel>
+  );
+}
+
+/** Quelle geteilter Aufklärung (Phase 124): „Quelle: Verbündeter X, Tick N“ */
+function IntelSource({ view, intel }: { view: PlayerView; intel: SourcedIntel }) {
+  const { m, fmt } = useI18n();
+  const ally = intel.sharedBy !== undefined ? (view.empires[intel.sharedBy]?.name ?? intel.sharedBy) : '';
+  return (
+    <span className="dim small intel-source" data-testid="intel-source">
+      {m.reports.intel.source(ally, fmt(intel.tick))}
+    </span>
   );
 }
 

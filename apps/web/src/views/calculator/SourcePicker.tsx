@@ -37,7 +37,9 @@ export function SourcePicker({
           <option value="">{reports.length === 0 ? t.noReports : t.sourcePick}</option>
           {reports.map((r) => (
             <option key={r.eventId} value={r.eventId}>
-              {t.sourceOption(fmt(r.tick), view.empires[r.targetId]?.name ?? t.unknownEmpire)}
+              {r.sharedBy !== undefined
+                ? t.sourceOptionAlly(fmt(r.tick), view.empires[r.targetId]?.name ?? t.unknownEmpire, view.empires[r.sharedBy]?.name ?? r.sharedBy)
+                : t.sourceOption(fmt(r.tick), view.empires[r.targetId]?.name ?? t.unknownEmpire)}
             </option>
           ))}
         </select>

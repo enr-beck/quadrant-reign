@@ -80,9 +80,21 @@ forEachWidth((width) => {
     // Geteilte Aufklärung (Phase 124): Filter „Allianz“ in den Berichten passt mit auf den Bildschirm
     await openTab(page, 'Berichte', 'tap');
     await page.getByRole('button', { name: 'Allianz' }).tap();
-    await expect(page.getByText('Noch keine Spionageberichte deiner Verbündeten')).toBeVisible();
+    await expect(page.getByText('Deine Verbündeten haben noch keine Aufklärung geteilt.')).toBeVisible();
     await expectMobileLayout(page, width, 'Berichte der Allianz');
     await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-35-allianz-berichte.png`, fullPage: true });
+    // Spionageformular: Häkchen „Mit Allianz teilen“ (Vorgabe an) passt und lässt sich antippen
+    await openTab(page, 'Galaxie', 'tap');
+    // Unter Anfängerschutz gibt es keine erreichbaren Ziele: Formular über die Adresse öffnen
+    const empire = await page.locator('tr[data-empire]').first().getAttribute('data-empire');
+    await page.evaluate((id) => (window.location.hash = `#galaxy/spy-${id}`), empire);
+    const share = page.getByRole('button', { name: 'Mit Allianz teilen' });
+    await expect(share).toHaveAttribute('aria-pressed', 'true');
+    await share.tap();
+    await expect(share).toHaveAttribute('aria-pressed', 'false');
+    await expectMobileLayout(page, width, 'Spionage mit Teilen-Häkchen');
+    await share.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-35-allianz-spionage.png` });
   });
 
   test('Konto passt auf den Bildschirm', async ({ page }) => {

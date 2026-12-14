@@ -16,6 +16,8 @@ export interface Settings {
   illustrations: boolean | null;
   /** Muster der eigenen Rasse im Spielhintergrund (0.91.2): einzeln abschaltbar, wirkt nur mit Zusatzgrafiken. */
   racePattern: boolean;
+  /** Phase 124: Vorgabe für „Mit Allianz teilen“ beim Start einer Spionage */
+  shareSpyReports: boolean;
 }
 
 /** Gespeicherte Einstellungen; fehlende oder ungültige Werte → Browsersprache bzw. Standard-Theme. */
@@ -34,6 +36,7 @@ export function loadSettings(storage: StorageLike | null, preferredLanguages: re
     notifications: parseNotificationSettings(stored.notifications),
     illustrations: typeof stored.illustrations === 'boolean' ? stored.illustrations : null,
     racePattern: typeof stored.racePattern === 'boolean' ? stored.racePattern : true,
+    shareSpyReports: typeof stored.shareSpyReports === 'boolean' ? stored.shareSpyReports : true,
   };
 }
 

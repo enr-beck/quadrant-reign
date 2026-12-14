@@ -505,16 +505,26 @@ export class GameRoom {
   }
 
   /**
-   * Phase 124: Neue Angriffswarnungen (Ereignis ALLY_ATTACKED) als Systemnachricht in den Allianz-Kanal, eine je
-   * Angriff (aus dem Ereignis des Ziels). Gibt die neuen Nachrichten zurück; jede Warnung wird nur einmal gemeldet.
+   * Phase 124: Neue Kämpfe gegen Allianzmitglieder (Ereignis ALLY_COMBAT) als Systemnachricht in den Allianz-Kanal,
+   * eine je Kampf. Jeder Verbündete des Ziels bekommt ein eigenes Ereignis; ein Kampf endet, sobald ein Empfänger
+   * wieder vorkommt (zwei Kämpfe im selben Tick). Gibt die neuen Nachrichten zurück; jeder Kampf wird nur einmal gemeldet.
    */
   postAllyNotices(now: number): ChatMessage[] {
     const messages: ChatMessage[] = [];
+    const recipients = new Map<string, Set<EmpireId>>();
     for (const event of this.gameState.events) {
-      if (event.id < this.noticedEventId || event.type !== 'ALLY_ATTACKED' || event.empireId !== event.targetId) continue;
+      if (event.id < this.noticedEventId || event.type !== 'ALLY_COMBAT') continue;
       // KI-Allianzen (Phase 127) haben niemanden, der den Kanal liest
       if (this.gameState.empires[event.targetId]?.isAI) continue;
-      messages.push(this.chat.system(allianceChannel(event.allianceId), { kind: 'allyAttacked', targetId: event.targetId, arrivalTick: event.arrivalTick }, now));
+      const key = `${event.allianceId}:${event.targetId}:${event.attackerId ?? ''}:${event.tick}`;
+      const seen = recipients.get(key);
+      if (seen && !seen.has(event.empireId)) {
+        seen.add(event.empireId);
+        continue;
+      }
+      recipients.set(key, new Set([event.empireId]));
+      const notice = { kind: 'allyCombat' as const, targetId: event.targetId, attackerId: event.attackerId, tick: event.tick, attackerWon: event.attackerWon };
+      messages.push(this.chat.system(allianceChannel(event.allianceId), notice, now));
     }
     this.noticedEventId = this.gameState.nextEventId;
     return messages;

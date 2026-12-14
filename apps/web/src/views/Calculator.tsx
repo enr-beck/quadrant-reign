@@ -81,7 +81,10 @@ export function Calculator({ game, navigate, sub }: { game: GameApi; navigate: N
     // Ältere Berichte aus dem Archiv übergibt „Berichte“ (Phase 66)
     const report = reports.find((r) => r.eventId === eventId) ?? findStashedReport(eventId);
     if (!report) return;
-    applySnapshot(report.snapshot, eventId, [t.loaded(view.empires[report.targetId]?.name ?? t.unknownEmpire, fmt(report.tick))]);
+    const lines = [t.loaded(view.empires[report.targetId]?.name ?? t.unknownEmpire, fmt(report.tick))];
+    // Geteilte Aufklärung (Phase 124): Quelle nennen
+    if (report.sharedBy !== undefined) lines.push(m.reports.intel.source(view.empires[report.sharedBy]?.name ?? report.sharedBy, fmt(report.tick)));
+    applySnapshot(report.snapshot, eventId, lines);
   };
 
   // Aufruf über die Adresse (#calculator/<Bericht>): diesen Bericht übernehmen

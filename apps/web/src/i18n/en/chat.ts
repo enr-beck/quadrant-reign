@@ -24,7 +24,9 @@ export const chat: Messages['chat'] = {
   leaveRoom: 'Leave room',
   you: 'you',
   system: 'System',
-  systemAllyAttacked: (who: string, tick: string) => `⚠ ${who} is under attack, arrival in tick ${tick}`,
+  systemAllyCombat: (who: string, attacker: string, tick: string, won: boolean) =>
+    `⚔ ${who} was attacked by ${attacker} in tick ${tick}: ${won ? 'attack succeeded' : 'attack repelled'}`,
+  systemCloaked: 'a cloaked attacker',
   messageLabel: 'Message',
   placeholderGeneral: 'Message to everyone … (/help for commands)',
   placeholderRoom: (name: string) => `Message to #${name} …`,

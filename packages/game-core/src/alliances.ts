@@ -16,7 +16,22 @@ import {
 } from './constants';
 import { appendEvents, type EventEntry } from './events';
 import { fail, OK, REASONS } from './reasons';
-import type { Alliance, AllianceChange, AllianceExit, AllianceId, Empire, EmpireId, GameEvent, GameState, PlayerAction, PublicEmpire, ValidationResult } from './types';
+import type {
+  Alliance,
+  AllianceChange,
+  AllianceExit,
+  AllianceId,
+  Empire,
+  EmpireId,
+  GameEvent,
+  GameState,
+  PlayerAction,
+  PublicEmpire,
+  SharedSpyReport,
+  SpyReport,
+  SpyReportEvent,
+  ValidationResult,
+} from './types';
 
 export type AllianceAction = Extract<PlayerAction, { type: `ALLIANCE_${string}` }>;
 
@@ -95,20 +110,59 @@ export function getRejoinTick(exits: readonly AllianceExit[], tick: number, empi
   return until;
 }
 
+/** Speicher der geteilten Aufklärung (Phase 124; ältere Stände haben keinen). */
+export function getAllianceIntel(state: { allianceIntel?: SharedSpyReport[] }): SharedSpyReport[] {
+  return state.allianceIntel ?? [];
+}
+
+/** Phase 124: Nur erfolgreiche Aufklärung lässt sich teilen (Raub, Sabotage und Fehlschläge verraten nichts über das Ziel). */
+export function isShareableReport(report: SpyReport): boolean {
+  return report.intel !== undefined;
+}
+
 /**
- * Phase 124: Spionageberichte der übrigen Mitglieder der eigenen Allianz (höchstens ALLIANCE_SHARED_REPORTS_MAX,
- * die neuesten), älteste zuerst; nur Berichte seit Gründung der Allianz und nur von aktuellen Mitgliedern.
+ * Phase 124: geteilte Aufklärung der übrigen Mitglieder der eigenen Allianz als SPY_REPORT (id = Ereignis-ID beim
+ * Teilenden, empireId = Teilender), älteste zuerst. Ohne Allianz keine.
  */
-export function getAllianceReports(state: GameState, playerId: EmpireId): GameEvent[] {
+export function allianceReportsForView(state: GameState, playerId: EmpireId): SpyReportEvent[] {
   const own = findAllianceOf(getAlliances(state), playerId);
-  if (!own || own.members.length < 2) return [];
-  const others = new Set(own.members.filter((id) => id !== playerId));
-  const reports: GameEvent[] = [];
-  for (let i = state.events.length - 1; i >= 0 && reports.length < ALLIANCE_SHARED_REPORTS_MAX; i--) {
-    const e = state.events[i]!;
-    if (e.type === 'SPY_REPORT' && others.has(e.empireId) && e.tick >= own.foundedTick) reports.push(e);
+  if (!own) return [];
+  return getAllianceIntel(state)
+    .filter((x) => x.allianceId === own.id && x.sharedBy !== playerId && own.members.includes(x.sharedBy))
+    .sort((a, b) => a.tick - b.tick || a.eventId - b.eventId)
+    .map((x) => ({ id: x.eventId, tick: x.tick, empireId: x.sharedBy, type: 'SPY_REPORT', report: x.report, shared: true }));
+}
+
+/**
+ * Phase 124: Bericht in den Speicher der Allianz des Teilenden; je Ziel bleibt der neuere (ein älterer ändert nichts),
+ * höchstens ALLIANCE_SHARED_REPORTS_MAX je Allianz (die ältesten fallen weg). Ohne Allianz unverändert.
+ */
+export function addSharedReport(state: GameState, sharedBy: EmpireId, eventId: number, tick: number, report: SpyReport): GameState {
+  const alliance = findAllianceOf(getAlliances(state), sharedBy);
+  if (!alliance || !isShareableReport(report)) return state;
+  const all = getAllianceIntel(state);
+  const existing = all.find((x) => x.allianceId === alliance.id && x.report.targetId === report.targetId);
+  if (existing && existing.tick > tick) return state;
+  const entry: SharedSpyReport = { allianceId: alliance.id, sharedBy, eventId, tick, report };
+  const rest = all.filter((x) => x !== existing);
+  const own = [...rest.filter((x) => x.allianceId === alliance.id), entry].sort((a, b) => a.tick - b.tick || a.eventId - b.eventId);
+  const kept = own.slice(-ALLIANCE_SHARED_REPORTS_MAX);
+  return { ...state, allianceIntel: [...rest.filter((x) => x.allianceId !== alliance.id), ...kept] };
+}
+
+/** Phase 124: neue, zum Teilen markierte Berichte (Ereignis-ID ab `fromEventId`) in den Speicher der Allianz übernehmen. */
+export function storeSharedReports(state: GameState, fromEventId: number): GameState {
+  let next = state;
+  for (const e of state.events) {
+    if (e.id >= fromEventId && e.type === 'SPY_REPORT' && e.shared) next = addSharedReport(next, e.empireId, e.id, e.tick, e.report);
   }
-  return reports.reverse();
+  return next;
+}
+
+/** Phase 124: Wird gerade geteilt? KI-Imperien in Allianzen teilen immer (Phase 127), Menschen nur auf Wunsch. */
+export function sharesReport(state: GameState, empireId: EmpireId, wanted: boolean, report: SpyReport): boolean {
+  if (!isShareableReport(report) || !findAllianceOf(getAlliances(state), empireId)) return false;
+  return wanted || state.empires[empireId]?.isAI === true;
 }
 
 /** Was die Allianzregeln wissen müssen; aus vollem Stand wie aus der Spielersicht. */
@@ -124,6 +178,8 @@ export interface AllianceRuleContext {
    * aus der Spielersicht fehlt die Prüfung (dort entscheidet der Server).
    */
   hasIncomingFleet?: (fromIds: readonly EmpireId[], targetId: EmpireId) => boolean;
+  /** Phase 124: eigenes Ereignis nach ID (voller Stand wie Spielersicht) */
+  ownEvent?: (eventId: number) => GameEvent | undefined;
 }
 
 /** Gründer der eigenen Allianz? Gibt die Allianz zurück oder den Ablehnungsgrund. */
@@ -193,6 +249,13 @@ export function checkAllianceAction(ctx: AllianceRuleContext, action: AllianceAc
     }
     case 'ALLIANCE_LEAVE':
       return own ? OK : fail(REASONS.NOT_IN_ALLIANCE);
+    case 'ALLIANCE_SHARE_REPORT': {
+      if (!own) return fail(REASONS.NOT_IN_ALLIANCE);
+      const event = Number.isInteger(action.eventId) ? ctx.ownEvent?.(action.eventId) : undefined;
+      if (!event || event.type !== 'SPY_REPORT' || event.empireId !== actor.id) return fail(REASONS.REPORT_NOT_FOUND);
+      if (!isShareableReport(event.report)) return fail(REASONS.REPORT_NOT_SHAREABLE);
+      return event.shared ? fail(REASONS.REPORT_ALREADY_SHARED) : OK;
+    }
     default: {
       const unknown: never = action;
       void unknown;
@@ -227,10 +290,23 @@ function withExit(state: GameState, alliance: Alliance, memberId: EmpireId): Gam
   return { ...state, allianceExits: [...kept, exit] };
 }
 
+/**
+ * Phase 124: geteilte Berichte eines ausscheidenden Mitglieds entfernen; ohne `memberId` (Auflösung) den ganzen Speicher
+ * der Allianz. Leerer Speicher fällt aus dem Stand.
+ */
+function withoutSharedReports(state: GameState, allianceId: AllianceId, memberId?: EmpireId): GameState {
+  const all = getAllianceIntel(state);
+  const kept = all.filter((x) => x.allianceId !== allianceId || (memberId !== undefined && x.sharedBy !== memberId));
+  if (kept.length === all.length) return state;
+  if (kept.length > 0) return { ...state, allianceIntel: kept };
+  const { allianceIntel: _dropped, ...rest } = state;
+  return rest;
+}
+
 /** Ein Mitglied verlässt die Allianz (gegangen oder entfernt); Gründerwechsel bzw. Auflösung inklusive. */
 function removeMember(stateBefore: GameState, alliance: Alliance, memberId: EmpireId, change: 'left' | 'kicked', byId?: EmpireId): GameState {
-  const state = withExit(stateBefore, alliance, memberId);
   const members = alliance.members.filter((id) => id !== memberId);
+  const state = withoutSharedReports(withExit(stateBefore, alliance, memberId), alliance.id, members.length === 0 ? undefined : memberId);
   const others = getAlliances(state).filter((a) => a.id !== alliance.id);
   if (members.length === 0) {
     return appendEvents(withAlliances(state, others), [event(alliance, memberId, 'dissolved', memberId)]);
@@ -294,20 +370,27 @@ export function applyAllianceAction(state: GameState, action: AllianceAction): G
     }
     case 'ALLIANCE_LEAVE':
       return removeMember(state, own!, actorId, 'left');
+    case 'ALLIANCE_SHARE_REPORT': {
+      const event = state.events.find((e): e is SpyReportEvent => e.id === action.eventId && e.type === 'SPY_REPORT')!;
+      const marked = { ...state, events: state.events.map((e) => (e === event ? { ...event, shared: true as const } : e)) };
+      return addSharedReport(marked, actorId, event.id, event.tick, event.report);
+    }
   }
 }
 
 /**
- * Phase 124: Angriffswarnung an alle Mitglieder der Allianz des Ziels (auch an das Ziel), wenn eine Angriffsflotte
- * startet. Ohne Allianz des Ziels keine Ereignisse.
+ * Phase 124: Meldung nach einem Kampf gegen ein Allianzmitglied an die übrigen Mitglieder (das Ziel hat seinen
+ * Kampfbericht). `attackerId` wie im Bericht des Opfers: bei getarnten Angriffen null. Ohne Allianz keine Ereignisse.
  */
-export function allyAttackWarnings(state: GameState, targetId: EmpireId, arrivalTick: number): EventEntry[] {
+export function allyCombatEvents(state: GameState, targetId: EmpireId, attackerId: EmpireId | null, attackerWon: boolean): EventEntry[] {
   const alliance = findAllianceOf(getAlliances(state), targetId);
   if (!alliance) return [];
-  return alliance.members.map((id) => ({
-    empireId: id,
-    payload: { type: 'ALLY_ATTACKED' as const, targetId, arrivalTick, allianceId: alliance.id, tag: alliance.tag },
-  }));
+  return alliance.members
+    .filter((id) => id !== targetId)
+    .map((id) => ({
+      empireId: id,
+      payload: { type: 'ALLY_COMBAT' as const, targetId, attackerId, attackerWon, allianceId: alliance.id, tag: alliance.tag },
+    }));
 }
 
 /** Ein Imperium scheidet aus (Konto gelöscht, die KI übernimmt): raus aus Einladungen und der eigenen Allianz. */

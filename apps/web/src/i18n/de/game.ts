@@ -312,6 +312,9 @@ export const reasons = {
   TARGET_FORMER_ALLY: 'Ehemaliger Verbündeter: Nach Austritt oder Rauswurf gilt noch eine Schutzfrist',
   ALLIANCE_REJOIN_BLOCKED: 'Wiedereintritt in diese Allianz erst nach einer Wartezeit',
   ALLIANCE_ATTACK_PENDING: 'Eine Flotte dieser Allianz fliegt gerade auf dich zu: Beitritt erst danach',
+  REPORT_NOT_FOUND: 'Dieser Bericht ist nicht mehr vorhanden',
+  REPORT_NOT_SHAREABLE: 'Nur erfolgreiche Aufklärungsberichte lassen sich teilen',
+  REPORT_ALREADY_SHARED: 'Dieser Bericht ist schon geteilt',
 } satisfies Record<Reason, string>;
 
 export const missions = {
@@ -387,9 +390,10 @@ export const events = {
     founderSelf: (alliance: string) => `Du führst jetzt die Allianz ${alliance}`,
     founder: (alliance: string, who: string) => `${who} führt jetzt die Allianz ${alliance}`,
   },
-  /** Angriffswarnung an die Allianz (Phase 124) */
-  allyAttacked: (tag: string, who: string, tick: string) => `[${tag}] ${who} wird angegriffen, Ankunft in Tick ${tick}`,
-  allyAttackedSelf: (tag: string, tick: string) => `[${tag}] Warnung: Eine Angriffsflotte fliegt auf dich zu, Ankunft in Tick ${tick}`,
+  /** Phase 124: Kampf gegen einen Verbündeten (nach dem Kampf) */
+  allyCombat: (tag: string, who: string, attacker: string, won: boolean) =>
+    `[${tag}] ${who} wurde von ${attacker} angegriffen: ${won ? 'Angriff erfolgreich' : 'Angriff abgewehrt'}`,
+  allyCombatCloaked: 'einem getarnten Angreifer',
 };
 
 export const hostileNotice = {

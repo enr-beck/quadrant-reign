@@ -2,22 +2,26 @@ import { useEffect, useMemo, useState } from 'react';
 import type { EmpireId, GameEvent } from '@quadrant-reign/game-core';
 import { Panel } from '../../components/ui';
 import type { GameApi } from '../../game/useGame';
-import { estimateDefense, estimateSpyDefense, isLowerBound, type KnownIntel } from '../../game/intel';
+import { estimateDefense, estimateSpyDefense, intelTargets, isLowerBound, latestIntel, type KnownIntel, type SourcedIntel } from '../../game/intel';
 import { attackSub, spySub } from '../../game/attackDraft';
 import { useI18n } from '../../i18n/I18nContext';
 import { Emblem } from '../../components/Emblem';
 import { routeHash } from '../../route';
 import { reportsWithSub, useArchive } from './archive';
 
-/** Letzter Aufklärungsstand je Imperium (Phase 66), neueste Berichte zuerst; aus `knownIntel`, also auch im Einzelspiel. */
+/**
+ * Letzter Aufklärungsstand je Imperium (Phase 66), neueste Berichte zuerst; aus `knownIntel` (also auch im Einzelspiel)
+ * und der geteilten Aufklärung der Allianz (Phase 124, mit Quelle), je Ziel der neuere.
+ */
 export function IntelPanel({ game }: { game: GameApi }) {
   const { view } = game;
   const { m, fmt } = useI18n();
   const [historyFor, setHistoryFor] = useState<EmpireId | null>(null);
   const t = m.reports.intel;
   const age = m.quadrantIntel;
-  const rows = Object.entries(view.self.knownIntel ?? {})
-    .filter((entry): entry is [EmpireId, KnownIntel] => entry[1] !== undefined && view.empires[entry[0]] !== undefined && entry[0] !== view.playerId)
+  const rows = intelTargets(view)
+    .map((id): [EmpireId, SourcedIntel | null] => [id, latestIntel(view, id)])
+    .filter((entry): entry is [EmpireId, SourcedIntel] => entry[1] !== null)
     .sort((a, b) => b[1].tick - a[1].tick);
   const estimate = (value: number, known: KnownIntel) => (isLowerBound(known) ? t.atLeast(fmt(value)) : t.approx(fmt(value)));
   return (
@@ -50,6 +54,11 @@ export function IntelPanel({ game }: { game: GameApi }) {
                   </td>
                   <td data-label={t.report}>
                     {t.tick(fmt(known.tick))} <span className="dim small">{ticks === 0 ? age.current : age.age(fmt(ticks))}</span>
+                    {known.sharedBy !== undefined && (
+                      <span className="dim small intel-source" data-testid="intel-source">
+                        {t.source(view.empires[known.sharedBy]?.name ?? known.sharedBy, fmt(known.tick))}
+                      </span>
+                    )}
                   </td>
                   <td className="num" data-label={t.quadrants}>{fmt(known.intel.quadrants)}</td>
                   <td className="num" data-label={m.common.credits}>{fmt(known.intel.resources.credits)}</td>
@@ -112,9 +121,10 @@ function IntelHistory({ game, targetId }: { game: GameApi; targetId: EmpireId })
   }, [archive.key, archive.enabled]);
   const entries = useMemo(() => {
     const byId = new Map<number, IntelEntry>();
-    for (const entry of [...intelEntries(archive.events, targetId), ...intelEntries(view.events, targetId)]) byId.set(entry.eventId, entry);
-    return [...byId.values()].sort((a, b) => b.eventId - a.eventId);
-  }, [archive.events, view.events, targetId]);
+    const all = [...intelEntries(archive.events, targetId), ...intelEntries(view.events, targetId), ...intelEntries(view.allianceReports ?? [], targetId)];
+    for (const entry of all) byId.set(entry.eventId, entry);
+    return [...byId.values()].sort((a, b) => b.known.tick - a.known.tick || b.eventId - a.eventId);
+  }, [archive.events, view.events, view.allianceReports, targetId]);
   const oldestId = Math.min(...archive.events.map((e) => e.id));
   /** Wert mit Veränderung zum vorigen (älteren) Stand */
   const cell = (value: number, previous: number | undefined, prefix = '') => (

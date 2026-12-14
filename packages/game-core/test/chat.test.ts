@@ -36,9 +36,16 @@ describe('Chat-Kanäle', () => {
 
 describe('Systemnachrichten (Phase 124)', () => {
   it('Hinweis hin und zurück, unbekannter Text ergibt null', () => {
-    const notice = { kind: 'allyAttacked' as const, targetId: 'empire-07', arrivalTick: 123 };
+    const notice = { kind: 'allyCombat' as const, targetId: 'empire-07', attackerId: 'empire-03', tick: 123, attackerWon: true };
     expect(parseSystemNotice(formatSystemNotice(notice))).toEqual(notice);
+    // getarnt: ohne Angreifer
+    const cloaked = { ...notice, attackerId: null, attackerWon: false };
+    expect(formatSystemNotice(cloaked)).toBe('allyCombat:empire-07::123:0');
+    expect(parseSystemNotice(formatSystemNotice(cloaked))).toEqual(cloaked);
     expect(parseSystemNotice('Hallo')).toBeNull();
-    expect(parseSystemNotice('allyAttacked:empire-07:x')).toBeNull();
+    expect(parseSystemNotice('allyCombat:empire-07:empire-03:x:1')).toBeNull();
+    expect(parseSystemNotice('allyCombat:empire-07:empire-03:12:2')).toBeNull();
+    // Hinweise der früheren Vorwarnung kennt der Client nicht mehr
+    expect(parseSystemNotice('allyAttacked:empire-07:123')).toBeNull();
   });
 });

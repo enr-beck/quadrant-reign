@@ -786,7 +786,7 @@ export function parseAction(value: unknown): PlayerAction | null {
     case 'SPY': {
       const spies = parseShips(value.spies);
       return isString(value.targetId) && isString(value.mission) && spies
-        ? { type: 'SPY', empireId, targetId: value.targetId, mission: value.mission as never, spies }
+        ? { type: 'SPY', empireId, targetId: value.targetId, mission: value.mission as never, spies, ...(value.share === true ? { share: true } : {}) }
         : null;
     }
     case 'PLACE_ORDER':
@@ -842,6 +842,8 @@ export function parseAction(value: unknown): PlayerAction | null {
     case 'ALLIANCE_ACCEPT':
     case 'ALLIANCE_DECLINE':
       return isFiniteNumber(value.allianceId) ? { type: value.type, empireId, allianceId: value.allianceId } : null;
+    case 'ALLIANCE_SHARE_REPORT':
+      return isFiniteNumber(value.eventId) ? { type: 'ALLIANCE_SHARE_REPORT', empireId, eventId: value.eventId } : null;
     default:
       return null;
   }

@@ -9,7 +9,7 @@ import { closeMarketTick } from './market';
 import { grantRevenge } from './protection';
 import { completeMissions } from './missions';
 import { decayOverCapacity } from './overcapacity';
-import { areAllied } from './alliances';
+import { allyCombatEvents, areAllied, storeSharedReports } from './alliances';
 import { resolveSpyMission } from './espionage';
 import {
   getFleetTravelTicks,
@@ -191,7 +191,7 @@ function advanceFleets(state: GameState, ownerId: EmpireId, pending: EventEntry[
       const travelTicks = fleet.mission ? SPY_TRAVEL_TICKS : getFleetTravelTicks(state.empires[ownerId]!, fleet.ships);
       remaining.push({ ...fleet, phase: 'returning', ticksLeft: travelTicks });
     } else if (fleet.phase === 'outbound' && fleet.mission) {
-      const spy = resolveSpyMission(next, ownerId, fleet.targetId, fleet.mission, fleet.ships);
+      const spy = resolveSpyMission(next, ownerId, fleet.targetId, fleet.mission, fleet.ships, fleet.share === true);
       next = spy.state;
       pending.push(...spy.events);
       if (countShips(spy.survivors) > 0) {
@@ -209,6 +209,7 @@ function advanceFleets(state: GameState, ownerId: EmpireId, pending: EventEntry[
       const attackerReport = combatReportFor('attacker', battle.report);
       next = updateEmpire(next, ownerId, (e) => recordAiDefenseFloor(e, attackerReport, next.tick));
       const revengeUntil = cloaked ? undefined : next.empires[fleet.targetId]!.revengeUntilByTarget[ownerId];
+      const defenderReport = combatReportFor('defender', battle.report);
       // Rückkehr der Überlebenden im Bericht des Angreifers (Phase 61), gezählt wie beim Spionagebericht
       const travelTicks = getFleetTravelTicks(state.empires[ownerId]!, battle.survivors);
       const hasSurvivors = countShips(battle.survivors) > 0;
@@ -230,11 +231,13 @@ function advanceFleets(state: GameState, ownerId: EmpireId, pending: EventEntry[
             type: 'COMBAT',
             role: 'defender',
             // Getarnt: Der Verteidiger erfährt nicht, wer angegriffen hat
-            report: combatReportFor('defender', battle.report),
+            report: defenderReport,
             ...(revengeUntil === undefined ? {} : { revengeUntil }),
             breakdown: combatBreakdownFor('defender', battle.breakdown),
           },
         },
+        // Meldung an die Verbündeten des Ziels (Phase 124), Angreifer wie im Bericht des Opfers
+        ...allyCombatEvents(next, fleet.targetId, defenderReport.attackerId, battle.report.attackerWon),
       );
       if (hasSurvivors) {
         remaining.push({ ...fleet, ships: battle.survivors, phase: 'returning', ticksLeft: travelTicks });
@@ -308,7 +311,10 @@ export function advanceTick(state: GameState): GameState {
   for (const id of ids) next = completeMissions(next, id, pending);
   for (const id of ids) next = applyOverCapacityDecay(next, id, pending);
   // Ereignisse dieses Ticks zuerst, damit gestartete Aufträge danach stehen (applyAction hängt eigene an)
+  const firstEventId = next.nextEventId;
   next = appendEvents(next, pending);
+  // Zum Teilen markierte Aufklärung in den Speicher der Allianz (Phase 124; braucht die Ereignis-IDs)
+  next = storeSharedReports(next, firstEventId);
   const queueEvents: EventEntry[] = [];
   for (const id of ids) {
     if (next.empires[id]!.queue.length > 0) next = processQueue(next, id, queueEvents);

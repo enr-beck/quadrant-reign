@@ -11,11 +11,13 @@ import {
 
 export type { KnownIntel };
 
-/**
- * Letzter erfolgreicher Aufklärungsbericht des Spielers über ein Ziel (oder null): aus dem eigenen Wissensstand
- * (Phase 63), sonst – für Spielstände davor – aus den Ereignissen.
- */
-export function latestIntel(view: PlayerView, targetId: EmpireId): KnownIntel | null {
+/** Aufklärungsstand mit Quelle (Phase 124): `sharedBy` = Verbündeter, der ihn geteilt hat; fehlt beim eigenen. */
+export interface SourcedIntel extends KnownIntel {
+  sharedBy?: EmpireId;
+}
+
+/** Letzter eigener Aufklärungsstand: aus dem Wissensstand (Phase 63), sonst – für Spielstände davor – aus den Ereignissen. */
+function ownIntel(view: PlayerView, targetId: EmpireId): KnownIntel | null {
   const known = view.self.knownIntel?.[targetId];
   if (known) return known;
   const events = view.events;
@@ -26,6 +28,26 @@ export function latestIntel(view: PlayerView, targetId: EmpireId): KnownIntel | 
     }
   }
   return null;
+}
+
+/**
+ * Letzter erfolgreicher Aufklärungsbericht über ein Ziel (oder null): der neuere aus eigenem Stand und geteilter
+ * Aufklärung der Allianz (Phase 124); bei gleichem Tick der eigene.
+ */
+export function latestIntel(view: PlayerView, targetId: EmpireId): SourcedIntel | null {
+  let best: SourcedIntel | null = ownIntel(view, targetId);
+  for (const ev of view.allianceReports ?? []) {
+    if (ev.report.targetId !== targetId || !ev.report.intel) continue;
+    if (!best || ev.tick > best.tick) best = { tick: ev.tick, intel: ev.report.intel, sharedBy: ev.empireId };
+  }
+  return best;
+}
+
+/** Ziele mit Aufklärung (eigene oder geteilte), ohne das eigene Imperium und unbekannte. */
+export function intelTargets(view: PlayerView): EmpireId[] {
+  const ids = new Set<EmpireId>(Object.keys(view.self.knownIntel ?? {}));
+  for (const ev of view.allianceReports ?? []) if (ev.report.intel) ids.add(ev.report.targetId);
+  return [...ids].filter((id) => id !== view.playerId && view.empires[id] !== undefined);
 }
 
 /**
@@ -52,16 +74,17 @@ export interface ReconReport {
   tick: number;
   targetId: EmpireId;
   snapshot: IntelSnapshot;
+  /** Phase 124: von einem Verbündeten geteilt */
+  sharedBy?: EmpireId;
 }
 
 /**
- * Erfolgreiche Aufklärungsberichte des Spielers, neueste zuerst. Die Rasse kommt aus der Spielersicht;
- * Berichte über Imperien, die es nicht mehr gibt, fehlen.
+ * Erfolgreiche Aufklärungsberichte des Spielers und von Verbündeten geteilte (Phase 124), neueste zuerst. Die Rasse
+ * kommt aus der Spielersicht; Berichte über Imperien, die es nicht mehr gibt, fehlen.
  */
 export function reconReports(view: PlayerView): ReconReport[] {
   const result: ReconReport[] = [];
-  for (let i = view.events.length - 1; i >= 0; i--) {
-    const ev = view.events[i]!;
+  for (const ev of [...view.events, ...(view.allianceReports ?? [])]) {
     if (ev.type !== 'SPY_REPORT' || !ev.report.intel) continue;
     const target = view.empires[ev.report.targetId];
     if (!target) continue;
@@ -70,7 +93,8 @@ export function reconReports(view: PlayerView): ReconReport[] {
       tick: ev.tick,
       targetId: target.id,
       snapshot: { ...ev.report.intel, race: target.race, tick: ev.tick, targetId: target.id },
+      ...(ev.empireId !== view.playerId ? { sharedBy: ev.empireId } : {}),
     });
   }
-  return result;
+  return result.sort((a, b) => b.tick - a.tick || b.eventId - a.eventId);
 }

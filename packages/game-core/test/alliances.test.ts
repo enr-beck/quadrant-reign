@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { applyAction, validateActionInView } from '../src/actions';
-import { areAllied, findAllianceOf, getAlliances, normalizeAllianceName, normalizeAllianceTag } from '../src/alliances';
+import { addSharedReport, allyCombatEvents, areAllied, findAllianceOf, getAlliances, normalizeAllianceName, normalizeAllianceTag, sharesReport } from '../src/alliances';
 import {
   ALLIANCE_EXIT_PROTECTION_TICKS,
   ALLIANCE_MAX_MEMBERS,
@@ -11,7 +11,7 @@ import { parseAction } from '../src/protocol';
 import { REASONS } from '../src/reasons';
 import { abandonEmpire, migrateState } from '../src/state';
 import { advanceTick } from '../src/tick';
-import type { GameEvent, GameState, PlayerAction } from '../src/types';
+import type { GameEvent, GameState, PlayerAction, SpyIntel, SpyReportEvent } from '../src/types';
 import { getPlayerView } from '../src/view';
 import { deepFreeze, reasonOf, testGame } from './helpers';
 
@@ -223,59 +223,150 @@ describe('Spielersicht und Protokoll', () => {
   });
 });
 
-describe('Phase 124: Angriffswarnung an Verbündete', () => {
+describe('Phase 124: Meldung an Verbündete nach dem Kampf', () => {
   const attack = (targetId: string, empireId = C): PlayerAction => ({ type: 'LAUNCH_ATTACK', empireId, targetId, ships: { terranEscortFrigate: 5 } });
+  const allyCombat = (s: GameState) => s.events.filter((e): e is Extract<GameEvent, { type: 'ALLY_COMBAT' }> => e.type === 'ALLY_COMBAT');
+  /** Tickt, bis der Kampf gegen das Ziel stattgefunden hat. */
+  function untilCombat(state: GameState): GameState {
+    let s = state;
+    for (let i = 0; i < 20 && !s.events.some((e) => e.type === 'COMBAT'); i++) s = advanceTick(s);
+    return s;
+  }
 
-  it('warnt alle Mitglieder der Allianz des Ziels mit Ankunftstick, ohne Absender', () => {
+  it('keine Vorwarnung beim Start, nach dem Kampf eine Meldung an die übrigen Mitglieder mit Angreifer', () => {
     let s = allied();
     s = { ...s, empires: { ...s.empires, [C]: { ...s.empires[C]!, ships: { terranEscortFrigate: 20 } } } };
     s = act(s, attack(A));
-    const launched = s.events.find((e) => e.type === 'FLEET_LAUNCHED' && e.empireId === C)!;
-    const warnings = s.events.filter((e) => e.type === 'ALLY_ATTACKED');
-    expect(warnings.map((e) => e.empireId).sort()).toEqual([A, B]);
-    for (const w of warnings) {
-      expect(w).toMatchObject({ targetId: A, allianceId: 1, tag: 'SB', arrivalTick: (launched as { arrivalTick: number }).arrivalTick });
-      expect(JSON.stringify(w)).not.toContain(C);
-    }
+    expect(allyCombat(s)).toEqual([]);
+    s = untilCombat(s);
+    const defender = s.events.find((e): e is Extract<GameEvent, { type: 'COMBAT' }> => e.type === 'COMBAT' && e.role === 'defender')!;
+    const notices = allyCombat(s);
+    // Das Opfer hat seinen Kampfbericht, nur B bekommt die Meldung
+    expect(notices.map((e) => e.empireId)).toEqual([B]);
+    expect(notices[0]).toMatchObject({ targetId: A, attackerId: C, attackerWon: defender.report.attackerWon, allianceId: 1, tag: 'SB', tick: defender.tick });
   });
 
-  it('ohne Allianz des Ziels keine Warnung', () => {
-    const s = act(game(), attack(C, A));
-    expect(s.events.some((e) => e.type === 'ALLY_ATTACKED')).toBe(false);
+  it('getarnter Angriff: Angreifer bleibt anonym wie im Bericht des Opfers', () => {
+    expect(allyCombatEvents(allied(), A, null, true)).toEqual([
+      { empireId: B, payload: { type: 'ALLY_COMBAT', targetId: A, attackerId: null, attackerWon: true, allianceId: 1, tag: 'SB' } },
+    ]);
+  });
+
+  it('ohne Allianz des Ziels keine Meldung', () => {
+    const s = untilCombat(act(game(), attack(C, A)));
+    expect(s.events.some((e) => e.type === 'COMBAT')).toBe(true);
+    expect(allyCombat(s)).toEqual([]);
   });
 });
 
 describe('Phase 124: geteilte Aufklärung', () => {
-  const recon = (empireId: string, targetId: string): PlayerAction => ({ type: 'SPY', empireId, targetId, mission: 'recon', spies: { terranNightjar: 1 } });
+  const recon = (empireId: string, targetId: string, share?: boolean): PlayerAction => ({
+    type: 'SPY',
+    empireId,
+    targetId,
+    mission: 'recon',
+    spies: { terranNightjar: 5 },
+    ...(share === undefined ? {} : { share }),
+  });
+  const reportsOf = (s: GameState, empireId: string) => s.events.filter((e): e is SpyReportEvent => e.type === 'SPY_REPORT' && e.empireId === empireId);
   /** B spioniert C aus, bis der Bericht da ist. */
-  function withReport(state: GameState): GameState {
-    let s = act(state, recon(B, C));
-    for (let i = 0; i < 10 && !s.events.some((e) => e.type === 'SPY_REPORT' && e.empireId === B); i++) s = advanceTick(s);
+  function withReport(state: GameState, share?: boolean): GameState {
+    let s = act(state, recon(B, C, share));
+    for (let i = 0; i < 10 && reportsOf(s, B).length === 0; i++) s = advanceTick(s);
+    expect(reportsOf(s, B)[0]?.report.intel).toBeDefined();
     return s;
   }
+  const shareReport = (empireId: string, eventId: number): PlayerAction => ({ type: 'ALLIANCE_SHARE_REPORT', empireId, eventId });
 
-  it('liefert die Spionageberichte der übrigen Mitglieder in der Spielersicht mit', () => {
+  it('ohne Häkchen wird nichts geteilt', () => {
     const s = withReport(allied());
-    const own = s.events.filter((e) => e.type === 'SPY_REPORT' && e.empireId === B);
-    expect(own.length).toBe(1);
-    expect(getPlayerView(s, A).allianceReports?.map((e) => e.id)).toEqual(own.map((e) => e.id));
-    // eigene Berichte nicht doppelt, Fremde ohne Allianz sehen nichts
-    expect(getPlayerView(s, B).allianceReports).toBeUndefined();
-    expect(getPlayerView(s, C).allianceReports).toBeUndefined();
-  });
-
-  it('nach dem Austritt sind die Berichte nicht mehr geteilt', () => {
-    const s = act(withReport(allied()), { type: 'ALLIANCE_LEAVE', empireId: B });
+    expect(reportsOf(s, B)[0]!.shared).toBeUndefined();
+    expect(s.allianceIntel).toBeUndefined();
     expect(getPlayerView(s, A).allianceReports).toBeUndefined();
   });
 
-  it('höchstens ALLIANCE_SHARED_REPORTS_MAX Berichte, die neuesten', () => {
+  it('mit Häkchen landet der Bericht gekennzeichnet im Speicher und in der Sicht der Verbündeten', () => {
+    const s = withReport(allied(), true);
+    const report = reportsOf(s, B)[0]!;
+    expect(report.shared).toBe(true);
+    expect(s.allianceIntel).toEqual([{ allianceId: 1, sharedBy: B, eventId: report.id, tick: report.tick, report: report.report }]);
+    expect(getPlayerView(s, A).allianceReports).toEqual([{ id: report.id, tick: report.tick, empireId: B, type: 'SPY_REPORT', report: report.report, shared: true }]);
+    // eigene geteilte Berichte nicht doppelt, Fremde ohne Allianz sehen nichts
+    expect(getPlayerView(s, B).allianceReports).toBeUndefined();
+    expect(getPlayerView(s, C).allianceReports).toBeUndefined();
+    // Der Speicher hängt nicht an den Ereignissen (MAX_EVENTS_PER_EMPIRE)
+    expect(getPlayerView({ ...s, events: [] }, A).allianceReports?.length).toBe(1);
+  });
+
+  it('ohne Allianz wird trotz Häkchen nichts geteilt', () => {
+    const s = withReport(game(), true);
+    expect(reportsOf(s, B)[0]!.shared).toBeUndefined();
+    expect(s.allianceIntel).toBeUndefined();
+  });
+
+  it('nachträglich teilen: prüft eigenen Bericht, Allianz und Stand', () => {
+    const alone = withReport(game());
+    const id = reportsOf(alone, B)[0]!.id;
+    expect(reasonOf(alone, shareReport(B, id))).toBe(REASONS.NOT_IN_ALLIANCE);
     const s = withReport(allied());
-    const report = s.events.find((e) => e.type === 'SPY_REPORT' && e.empireId === B)!;
-    const many = Array.from({ length: ALLIANCE_SHARED_REPORTS_MAX + 5 }, (_, i) => ({ ...report, id: 1000 + i }));
-    const shared = getPlayerView({ ...s, events: [...s.events, ...many] }, A).allianceReports!;
-    expect(shared.length).toBe(ALLIANCE_SHARED_REPORTS_MAX);
-    expect(shared[shared.length - 1]!.id).toBe(1000 + ALLIANCE_SHARED_REPORTS_MAX + 4);
+    const own = reportsOf(s, B)[0]!;
+    expect(reasonOf(s, shareReport(B, 99999))).toBe(REASONS.REPORT_NOT_FOUND);
+    expect(reasonOf(s, shareReport(A, own.id))).toBe(REASONS.REPORT_NOT_FOUND);
+    const failed = { ...s, events: s.events.map((e) => (e.id === own.id ? { ...own, report: { ...own.report, success: false, intel: undefined } } : e)) };
+    expect(reasonOf(failed, shareReport(B, own.id))).toBe(REASONS.REPORT_NOT_SHAREABLE);
+    expect(reasonOf(s, shareReport(B, own.id))).toBeUndefined();
+    expect(validateActionInView(getPlayerView(s, B), shareReport(B, own.id))).toEqual({ ok: true });
+    const shared = act(deepFreeze(s), shareReport(B, own.id));
+    expect(reportsOf(shared, B)[0]!.shared).toBe(true);
+    expect(getPlayerView(shared, A).allianceReports?.map((e) => e.id)).toEqual([own.id]);
+    expect(reasonOf(shared, shareReport(B, own.id))).toBe(REASONS.REPORT_ALREADY_SHARED);
+    expect(parseAction({ type: 'ALLIANCE_SHARE_REPORT', empireId: B, eventId: own.id })).toEqual(shareReport(B, own.id));
+    expect(parseAction({ ...recon(B, C), share: true })).toMatchObject({ share: true });
+  });
+
+  it('je Ziel der neueste Bericht; ein älterer verdrängt ihn nicht', () => {
+    const s = withReport(allied(), true);
+    const report = reportsOf(s, B)[0]!;
+    const newer = addSharedReport(s, A, 5000, report.tick + 3, report.report);
+    expect(newer.allianceIntel?.map((x) => [x.sharedBy, x.eventId])).toEqual([[A, 5000]]);
+    const older = addSharedReport(newer, B, 6000, report.tick - 1, report.report);
+    expect(older).toBe(newer);
+  });
+
+  it('höchstens ALLIANCE_SHARED_REPORTS_MAX je Allianz, die ältesten fallen weg', () => {
+    const s = withReport(allied(), true);
+    const report = reportsOf(s, B)[0]!.report;
+    let next = s;
+    for (let i = 0; i < ALLIANCE_SHARED_REPORTS_MAX + 5; i++) next = addSharedReport(next, B, 1000 + i, 100 + i, { ...report, targetId: `ziel-${i}` });
+    const kept = next.allianceIntel!;
+    expect(kept.length).toBe(ALLIANCE_SHARED_REPORTS_MAX);
+    // Der Bericht über C (ältester Tick) und die ersten fünf fallen weg
+    expect(kept[0]!.eventId).toBe(1005);
+    expect(kept[kept.length - 1]!.eventId).toBe(1000 + ALLIANCE_SHARED_REPORTS_MAX + 4);
+  });
+
+  it('Austritt und Rauswurf entfernen die Einträge des Ausgetretenen, Auflösung den ganzen Speicher', () => {
+    let s = withReport(allied(), true);
+    const report = reportsOf(s, B)[0]!;
+    s = addSharedReport(s, A, 7000, report.tick, { ...report.report, targetId: AI });
+    expect(getPlayerView(s, B).allianceReports?.map((e) => e.id)).toEqual([7000]);
+    const kicked = act(s, { type: 'ALLIANCE_KICK', empireId: A, targetId: B });
+    expect(kicked.allianceIntel?.map((x) => x.sharedBy)).toEqual([A]);
+    expect(getPlayerView(kicked, B).allianceReports).toBeUndefined();
+    const left = act(s, { type: 'ALLIANCE_LEAVE', empireId: B });
+    expect(getPlayerView(left, A).allianceReports).toBeUndefined();
+    expect(getPlayerView(left, B).allianceReports).toBeUndefined();
+    const dissolved = act(left, { type: 'ALLIANCE_LEAVE', empireId: A });
+    expect(dissolved.allianceIntel).toBeUndefined();
+  });
+
+  it('KI-Imperien in Allianzen teilen immer, Menschen nur auf Wunsch', () => {
+    const s = act(allied(), found(AI, 'Maschinenbund', 'MB'));
+    const report = { attackerId: AI, targetId: C, mission: 'recon' as const, success: true, spiesSent: 1, spiesLost: 0, intel: { quadrants: 1, resources: { credits: 0, titanium: 0 } } as SpyIntel };
+    expect(sharesReport(s, AI, false, report)).toBe(true);
+    expect(sharesReport(s, B, false, { ...report, attackerId: B })).toBe(false);
+    expect(sharesReport(s, B, true, { ...report, attackerId: B })).toBe(true);
+    expect(sharesReport(s, C, true, { ...report, attackerId: C })).toBe(false);
   });
 });
 

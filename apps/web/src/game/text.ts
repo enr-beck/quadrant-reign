@@ -311,10 +311,13 @@ export function describeEvent(i18n: I18n, names: NameSource, event: GameEvent): 
       return t.protectionEnded;
     case 'ALLIANCE':
       return allianceEventText(i18n, names, event);
-    case 'ALLY_ATTACKED':
-      return event.targetId === event.empireId
-        ? t.allyAttackedSelf(event.tag, fmt(event.arrivalTick))
-        : t.allyAttacked(event.tag, empireName(names, event.targetId), fmt(event.arrivalTick));
+    case 'ALLY_COMBAT':
+      return t.allyCombat(
+        event.tag,
+        empireName(names, event.targetId),
+        event.attackerId === null ? t.allyCombatCloaked : empireName(names, event.attackerId),
+        event.attackerWon,
+      );
   }
 }
 
@@ -394,8 +397,8 @@ export function eventTone(event: GameEvent): 'good' | 'bad' | 'neutral' {
       return (event.role === 'attacker') === event.report.attackerWon ? 'good' : 'bad';
     case 'SPY_REPORT':
       return event.report.success ? 'good' : 'bad';
-    case 'ALLY_ATTACKED':
-      return 'bad';
+    case 'ALLY_COMBAT':
+      return event.attackerWon ? 'bad' : 'good';
     case 'MISSION_COMPLETED':
       return 'good';
     case 'SPY_INCIDENT':

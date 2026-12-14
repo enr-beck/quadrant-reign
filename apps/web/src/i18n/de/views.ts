@@ -606,6 +606,10 @@ export const galaxy = {
   spiesSelected: (n: N) => `${n} Spione ausgewählt`,
   spyPower: 'Spionageangriff:',
   startMission: 'Mission starten',
+  /** Phase 124: Aufklärungsbericht mit der Allianz teilen */
+  shareSpy: 'Mit Allianz teilen',
+  shareSpyInfo: 'Was wird geteilt?',
+  shareSpyHint: 'Teilt den Bericht einer erfolgreichen Aufklärung mit deinen Verbündeten: Sie sehen ihn unter Berichte › Allianz, in der Aufklärung und im Kampfrechner. Raub, Sabotage und Fehlschläge werden nicht geteilt. Die Vorgabe stellst du in den Einstellungen ein.',
   spyTravel: (ticks: N) => `Die Spione brauchen ${ticks} Ticks bis zum Ziel und ebenso lange zurück. Den Bericht bekommst du bei Ankunft.`,
   spyActionsPool: (available: N, capacity: N, rate: N) => `Spionageaktionen: ${available} von ${capacity} bereit, +${rate} je Tick`,
   chance: (pct: string, tick: N) => `geschätzte Erfolgschance der Mission ${pct} (laut Aufklärung von Tick ${tick}; keine Siegchance im Kampf)`,

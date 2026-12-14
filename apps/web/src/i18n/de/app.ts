@@ -213,6 +213,9 @@ export const settings = {
   /** Muster der eigenen Rasse im Spielhintergrund (0.91.2) */
   racePattern: 'Muster deiner Rasse im Hintergrund',
   racePatternHint: 'Legt im Spiel das Muster deiner Rasse dezent hinter die Panels. Nur zu sehen, wenn die Zusatzgrafiken an sind.',
+  /** Phase 124: Vorgabe für „Mit Allianz teilen“ beim Start einer Spionage */
+  shareSpy: 'Aufklärung mit der Allianz teilen',
+  shareSpyHint: 'Vorgabe für das Häkchen „Mit Allianz teilen“ beim Start einer Spionage. Geteilt werden nur erfolgreiche Aufklärungsberichte, und nur, wenn du in einer Allianz bist. Gilt für diesen Browser.',
   illustrationsHint: 'Zeigt in den Ansichten „Quadranten“ und „Werft“ zu jedem Gebäude und Schiff ein Bild. „Automatisch“ zeigt die Bilder auf großen Bildschirmen und blendet sie auf dem Smartphone aus. Gilt für diesen Browser.',
 };
 

@@ -3,7 +3,7 @@
  */
 import { combatBreakdownFor, combatReportFor, needsCombatReportFilter } from './combat';
 import { getEmpireEvents } from './events';
-import { allianceExitsForView, allianceIdsByMember, alliancesForView, getAllianceExits, getAllianceReports, getAlliances } from './alliances';
+import { allianceExitsForView, allianceIdsByMember, allianceReportsForView, alliancesForView, getAllianceExits, getAlliances } from './alliances';
 import { getMarketViews } from './market';
 import { toPublicEmpire } from './protection';
 import { getSortedEmpireIds } from './state';
@@ -31,7 +31,7 @@ export function getPlayerView(state: GameState, playerId: EmpireId): PlayerView 
   const allianceIds = allianceIdsByMember(alliances);
   const empires: Record<EmpireId, PublicEmpire> = {};
   for (const id of getSortedEmpireIds(state)) empires[id] = toPublicEmpire(state.empires[id]!, state.tick, allianceIds.get(id));
-  const allianceReports = getAllianceReports(state, playerId).map(toViewEvent);
+  const allianceReports = allianceReportsForView(state, playerId);
   const allianceExits = allianceExitsForView(getAllianceExits(state), playerId, state.tick);
   return {
     tick: state.tick,

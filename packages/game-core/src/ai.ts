@@ -68,7 +68,7 @@ import {
 import { getSpyShipType } from './espionage';
 import { getAiDefenseFloor } from './aiDefenseFloor';
 import { aiDiplomacy } from './aiDiplomacy';
-import { findAllianceOf, getAlliances } from './alliances';
+import { findAllianceOf, getAllianceIntel, getAlliances } from './alliances';
 import { empireFromIntel, guessShipsFromScore } from './intel';
 import { ceilSafe, floorSafe } from './math';
 import { getMaxCount, type CountedAction } from './maxCount';
@@ -952,15 +952,17 @@ export function isSpiedRecentlyByAi(state: GameState, targetId: EmpireId, spying
 
 /**
  * Jüngster Bericht über ein Ziel, der jung genug für Entscheidungen ist (Phase 63: die KI kennt andere nur aus
- * Aufklärung, öffentlich ist nur die Punktzahl). Seit Phase 127 zählen auch die Berichte der Verbündeten (geteilte
- * Aufklärung wie für Menschen in Phase 124); bei gleichem Alter der eigene.
+ * Aufklärung, öffentlich ist nur die Punktzahl). Seit Phase 127 zählt auch die geteilte Aufklärung der Allianz
+ * (Speicher aus Phase 124, KI-Imperien teilen immer); bei gleichem Alter der eigene.
  */
 export function aiFreshIntel(state: GameState, empire: Empire, targetId: EmpireId): KnownIntel | undefined {
   let known = empire.knownIntel[targetId];
   const alliance = findAllianceOf(getAlliances(state), empire.id);
-  for (const allyId of alliance?.members ?? []) {
-    const report = allyId === empire.id ? undefined : state.empires[allyId]?.knownIntel[targetId];
-    if (report && (!known || report.tick > known.tick)) known = report;
+  if (alliance) {
+    for (const shared of getAllianceIntel(state)) {
+      if (shared.allianceId !== alliance.id || shared.report.targetId !== targetId || shared.sharedBy === empire.id || !shared.report.intel) continue;
+      if (!known || shared.tick > known.tick) known = { tick: shared.tick, intel: shared.report.intel };
+    }
   }
   return known && state.tick - known.tick <= AI_INTEL_MAX_AGE_TICKS ? known : undefined;
 }

@@ -176,6 +176,21 @@ function DisplayPanel() {
         ))}
       </div>
       <p className="dim small">{t.racePatternHint}</p>
+      <div className="inline" role="group" aria-label={t.shareSpy} data-testid="share-spy-setting">
+        <span>{t.shareSpy}</span>
+        {[true, false].map((on) => (
+          <button
+            key={String(on)}
+            type="button"
+            className={settings.shareSpyReports === on ? 'toggle active' : 'toggle'}
+            aria-pressed={settings.shareSpyReports === on}
+            onClick={() => setSettings({ ...settings, shareSpyReports: on })}
+          >
+            {on ? t.illustrationsOn : t.illustrationsOff}
+          </button>
+        ))}
+      </div>
+      <p className="dim small">{t.shareSpyHint}</p>
     </Panel>
   );
 }

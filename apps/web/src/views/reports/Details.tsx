@@ -12,6 +12,7 @@ import {
   type PlayerView,
   type PowerBreakdown,
 } from '@quadrant-reign/game-core';
+import type { GameApi } from '../../game/useGame';
 import { estimateDefense, estimateSpyDefense, isLowerBound } from '../../game/intel';
 import { attackerLossesText, combatExtraRows, combatReportText, empireName, shipList, SHIP_KINDS } from '../../game/text';
 import { useI18n } from '../../i18n/I18nContext';
@@ -92,7 +93,8 @@ function EmpireTag({ view, id }: { view: PlayerView; id: EmpireId }) {
   );
 }
 
-export function Details({ view, event, archived = false }: { view: PlayerView; event: GameEvent; archived?: boolean }) {
+/** `game` nur für Aktionen am Bericht (Phase 124: „Mit Allianz teilen“) */
+export function Details({ view, event, archived = false, game }: { view: PlayerView; event: GameEvent; archived?: boolean; game?: GameApi }) {
   const i18n = useI18n();
   const { m, fmt, fmtPct } = i18n;
   const t = m.reports;
@@ -215,7 +217,7 @@ export function Details({ view, event, archived = false }: { view: PlayerView; e
           )}
         </tbody>
       </table>
-      {r.intel && <ReconActions view={view} event={event} archived={archived} />}
+      {r.intel && <ReconActions view={view} event={event} archived={archived} game={game} />}
       </>
     );
   }
