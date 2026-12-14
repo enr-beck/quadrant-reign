@@ -24,6 +24,9 @@ Phase 124: alliance attack warnings, shared intelligence and abuse locks. Phase 
 - **Alliances (Phase 127):** `ALLIANCE_AI_EXCLUDED` now only rejects mixed alliances (players with AI empires); AI empires may found and join alliances of AI empires.
 - **Queue (Phase 126):** an invalid queued entry is only dropped once no entry above it is still waiting (an earlier entry may still make it valid). The per-kind queue panels show the status of every entry instead of only the first.
 
+### Fixed
+- **News:** each entry showed two expand arrows; the toggle mark now comes only from CSS, like the other collapsible panels.
+
 ## [0.95.0] - 2026-12-14
 
 Phase 123: settings for the remaining Command Center panels. Protocol version stays 48 and the layout format stays version 3 (only new keys in `options`; older clients drop unknown keys when reading). The server must know the new options in `validateAction`, hence a minor version.

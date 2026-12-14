@@ -394,6 +394,8 @@ test('Neuigkeiten: Hinweis bis zum Öffnen, Versionen neueste zuerst', async ({ 
   // 0.90.1: nur die neueste Version ist aufgeklappt, ältere zeigen nur die Kopfzeile
   const toggles = entries.locator('h2 button');
   await expect(toggles.first()).toHaveAttribute('aria-expanded', 'true');
+  // Der Pfeil kommt nur aus CSS (::before), kein zweiter als Text
+  await expect(toggles.first().locator('.panel-toggle-mark')).toHaveText('');
   await expect(entries.nth(1).locator('.news-item')).toHaveCount(0);
   await toggles.nth(1).click();
   await expect(toggles.nth(1)).toHaveAttribute('aria-expanded', 'true');

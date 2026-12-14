@@ -139,9 +139,8 @@ export function News({ navigate, sub }: { game?: GameApi; navigate: Navigate; su
             <header className="panel-head">
               <h2 id={`news-${version}`}>
                 <button type="button" className="panel-toggle" aria-expanded={open} title={open ? m.common.collapse : m.common.expand} onClick={() => toggle(version)}>
-                  <span className="panel-toggle-mark" aria-hidden="true">
-                    {open ? '▾' : '▸'}
-                  </span>
+                  {/* Pfeil per CSS (::before) wie in Panel, kein zusätzliches Zeichen */}
+                  <span className="panel-toggle-mark" aria-hidden="true" />
                   {entry.title}
                 </button>
               </h2>
