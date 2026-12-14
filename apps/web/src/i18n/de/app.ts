@@ -147,6 +147,18 @@ export const app = {
 
 export const account = {
   title: 'Konto',
+  /** Meine Seasons (Phase 125) */
+  seasonsTitle: 'Meine Seasons',
+  seasonsIntro: 'Beendete Seasons, in denen du mit diesem Konto ein Imperium hattest.',
+  seasonsEmpty: 'Noch keine beendete Season mit diesem Konto.',
+  seasonsUnavailable: 'Das Season-Archiv ist gerade nicht erreichbar.',
+  seasonsLoading: 'Lädt …',
+  seasonsEnded: 'Ende',
+  seasonsEmpire: 'Imperium',
+  seasonsRace: 'Rasse',
+  seasonsRank: 'Platz',
+  seasonsPoints: 'Punkte',
+  rankOf: (rank: N, total: N) => `${rank} von ${total}`,
   signedInAs: (name: string) => `Angemeldet als ${name}.`,
   storedData:
     'Gespeichert werden nur Benutzername, Passwort-Hash, Anmeldungen (Sitzungen) und die Zuordnung zu deinem Imperium – keine E-Mail-Adresse und keine Kontaktdaten.',
@@ -317,6 +329,10 @@ export const seasonEnd = {
   inHours: (n: number) => (n === 1 ? 'in 1 Stunde' : `in ${n} Stunden`),
   inMinutes: (n: number) => (n === 1 ? 'in 1 Minute' : `in ${n} Minuten`),
   soon: 'in Kürze',
+  /** Siegbedingung (Phase 125) */
+  wonBy: (name: string, at: N) => `Die Season ist am ${at} zu Ende gegangen: ${name} hat die Siegbedingung erfüllt. Die Welt ist eingefroren; Rangliste, Berichte und Chat bleiben bis zur nächsten Season sichtbar.`,
+  victoryRule: (share: N, ticks: N) => `Siegbedingung: Wer ${share} % aller Punkte ${ticks} Ticks lang hält, gewinnt die Season vorzeitig.`,
+  victoryStreak: (name: string, ticks: N) => `${name} hält die Schwelle: Sieg in ${ticks} Ticks, wenn niemand aufholt.`,
 };
 
 export const emblem = {

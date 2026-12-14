@@ -7,6 +7,7 @@ import {
   CLOSE_CODE_REPLACED,
   PROTOCOL_VERSION,
   type AccountRequestKind,
+  type AccountSeason,
   type AdminLogEntry,
   type AdminView,
   type ChatBlockedEmpire,
@@ -187,6 +188,8 @@ export interface OnlineState {
   adminResult: { requestId: number; result: ValidationResult } | null;
   /** Ergebnis der letzten Kontoverwaltung (Passwort, Export, Löschen) */
   accountResult: AccountResult | null;
+  /** Phase 125: „Meine Seasons“ (Antwort auf ACCOUNT_SEASONS_QUERY) */
+  accountSeasons: { requestId: number; available: boolean; seasons: AccountSeason[] } | null;
   /** neuestes Feedback, neueste zuerst (nur für Admins) */
   adminFeedback: FeedbackEntry[];
   adminFeedbackUnread: number;
@@ -300,6 +303,7 @@ export const INITIAL_ONLINE_STATE: OnlineState = {
   adminLog: [],
   adminResult: null,
   accountResult: null,
+  accountSeasons: null,
   adminFeedback: [],
   adminFeedbackUnread: 0,
   feedbackResult: null,
@@ -457,6 +461,8 @@ export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineSta
           return { ...state, accountResult: { requestId: msg.requestId, request: msg.request, result: msg.result } };
         case 'FEEDBACK_RESULT':
           return { ...state, feedbackResult: { requestId: msg.requestId, result: msg.result } };
+        case 'ACCOUNT_SEASONS':
+          return { ...state, accountSeasons: { requestId: msg.requestId, available: msg.available, seasons: msg.seasons } };
         case 'SEASONS_INFO':
           // nur für die eigene kurze Verbindung der Startseite (seasonsInfo.ts), nicht für das laufende Spiel
           return state;

@@ -53,3 +53,11 @@ export const SCORE_PER_SHIP_POINT = 0.025;
  * Ebene 1 Stufe 1 = 24 Punkte, Ebene 1 komplett = 510, Ebene 3 komplett = 2550.
  */
 export const SCORE_RESEARCH_CREDITS_PER_POINT = 2_500;
+
+/**
+ * Siegbedingung einer Season (Phase 125): Hält ein Imperium mindestens den eingestellten Anteil an allen Punkten
+ * (Server-Einstellung `seasonVictoryShare` in Prozent, 0 = aus) SEASON_VICTORY_HOLD_TICKS Ticks lang ohne
+ * Unterbrechung, endet die Season mit ihm als Sieger – frühestens ab Tick SEASON_VICTORY_MIN_TICK.
+ */
+export const SEASON_VICTORY_HOLD_TICKS = 48;
+export const SEASON_VICTORY_MIN_TICK = 480;

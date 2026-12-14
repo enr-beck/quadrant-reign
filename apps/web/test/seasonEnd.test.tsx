@@ -19,13 +19,27 @@ describe('Season-Ende im Client (Phase 90)', () => {
     expect(remainingText(t, 0)).toBe('in Kürze');
   });
 
+  const extra = { tick: 600, nameOf: (id: string) => (id === 'empire-02' ? 'Sternenreich' : id) };
+
+  it('Siegbedingung (Phase 125): Regel, Stand der Serie und Sieger', () => {
+    const rule = renderToStaticMarkup(<SeasonEndNotice season={{ endsAt: null, endedAt: null, victoryShare: 40 }} rankingOpen={false} {...extra} />);
+    expect(rule).toContain('Siegbedingung: Wer 40 % aller Punkte 48 Ticks lang hält');
+    const streak = renderToStaticMarkup(
+      <SeasonEndNotice season={{ endsAt: null, endedAt: null, victoryShare: 40, victoryStreak: { empireId: 'empire-02', since: 590 } }} rankingOpen={false} {...extra} />,
+    );
+    expect(streak).toContain('Sternenreich hält die Schwelle: Sieg in 38 Ticks');
+    const won = renderToStaticMarkup(<SeasonEndNotice season={{ endsAt: null, endedAt: 2, winnerId: 'empire-02' }} rankingOpen {...extra} />);
+    expect(won).toContain('Sternenreich hat die Siegbedingung erfüllt');
+    expect(won).not.toContain('Siegbedingung: Wer');
+  });
+
   it('Hinweis nur mit angekündigtem oder erreichtem Ende', () => {
-    expect(renderToStaticMarkup(<SeasonEndNotice season={{ endsAt: null, endedAt: null }} rankingOpen={false} />)).toBe('');
-    const announced = renderToStaticMarkup(<SeasonEndNotice season={{ endsAt: Date.now() + 5 * 24 * HOUR - 60_000, endedAt: null }} rankingOpen={false} />);
+    expect(renderToStaticMarkup(<SeasonEndNotice season={{ endsAt: null, endedAt: null }} rankingOpen={false} {...extra} />)).toBe('');
+    const announced = renderToStaticMarkup(<SeasonEndNotice season={{ endsAt: Date.now() + 5 * 24 * HOUR - 60_000, endedAt: null }} rankingOpen={false} {...extra} />);
     expect(announced).toContain('Die Season endet am');
     expect(announced).toContain('in 4 Tagen');
     expect(announced).toContain('href="#ranking"');
-    const ended = renderToStaticMarkup(<SeasonEndNotice season={{ endsAt: 1, endedAt: 2 }} rankingOpen />);
+    const ended = renderToStaticMarkup(<SeasonEndNotice season={{ endsAt: 1, endedAt: 2 }} rankingOpen {...extra} />);
     expect(ended).toContain('zu Ende gegangen');
     expect(ended).toContain('season-end-notice ended');
     expect(ended).not.toContain('href="#ranking"');

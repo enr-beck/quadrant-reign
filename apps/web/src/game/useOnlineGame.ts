@@ -350,6 +350,7 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
     (endsAt: number | null) => sendRequest((requestId) => ({ type: 'ADMIN_SEASON_SCHEDULE', requestId, endsAt })),
     [sendRequest],
   );
+  const startNewSeason = useCallback(() => sendRequest((requestId) => ({ type: 'ADMIN_SEASON_NEW', requestId })), [sendRequest]);
 
   // Beim Laden der Seite automatisch fortsetzen, wenn die letzte Online-Partie aktiv war;
   // beim Abbau die Verbindung schließen. (StrictMode baut im Dev-Modus einmal ab und wieder auf –
@@ -431,7 +432,7 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
 
   const sendAdmin = useCallback((action: AdminAction) => sendRequest((requestId) => ({ type: 'ADMIN_ACTION', requestId, action })), [sendRequest]);
 
-  const { username, accountResult } = state;
+  const { username, accountResult, accountSeasons } = state;
   const account = useMemo<AccountApi | null>(
     () =>
       username && state.session
@@ -442,9 +443,11 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
               sendRequest((requestId) => ({ type: 'CHANGE_PASSWORD', requestId, currentPassword, newPassword }), 'session'),
             exportData: () => sendRequest((requestId) => ({ type: 'EXPORT_DATA', requestId }), 'session'),
             deleteAccount: (password) => sendRequest((requestId) => ({ type: 'DELETE_ACCOUNT', requestId, password }), 'session'),
+            seasons: accountSeasons ? { available: accountSeasons.available, seasons: accountSeasons.seasons } : null,
+            querySeasons: () => sendRequest((requestId) => ({ type: 'ACCOUNT_SEASONS_QUERY', requestId }), 'session'),
           }
         : null,
-    [username, state.session, accountResult, sendRequest],
+    [username, state.session, accountResult, accountSeasons, sendRequest],
   );
 
   const { admin: isAdmin, adminView, adminLog, adminResult, adminFeedback, adminFeedbackUnread, adminHostile, adminEmpire, adminChatReports, adminChatReportsOpen, adminSeasons, adminSeason, adminSeasonArchived, adminSettings, adminPasswordReset } = state;
@@ -467,6 +470,7 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
               queryDetail: querySeason,
               archive: archiveSeason,
               scheduleEnd: scheduleSeasonEnd,
+              startNew: startNewSeason,
             },
             chatReports: { entries: adminChatReports, open: adminChatReportsOpen, markDone: markChatReportDone },
             settings: { view: adminSettings, query: querySettings, set: setSetting },
@@ -496,6 +500,7 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
       querySeason,
       archiveSeason,
       scheduleSeasonEnd,
+      startNewSeason,
       adminSettings,
       querySettings,
       setSetting,

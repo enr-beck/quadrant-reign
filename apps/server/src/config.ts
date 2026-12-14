@@ -46,6 +46,8 @@ export interface ServerConfig {
   seasonsFile: string;
   /** alle so viele Ticks ein Messpunkt je Imperium im Season-Archiv; 0 = aus */
   seasonSampleTicks: number;
+  /** Siegbedingung (Phase 125): Anteil an allen Punkten in Prozent, 0 = aus */
+  seasonVictoryShare: number;
   /** Gültigkeit einer Sitzung in Tagen ab der letzten Nutzung */
   sessionDays: number;
   /** gespeicherte Einträge im Änderungsprotokoll der Spielleitung */
@@ -98,6 +100,7 @@ export const DEFAULT_CONFIG: ServerConfig = {
   hostilityKeepDays: 90,
   seasonsFile: join('data', 'seasons.db'),
   seasonSampleTicks: 100,
+  seasonVictoryShare: 0,
   sessionDays: 30,
   adminLogSize: 200,
   tls: null,
@@ -129,6 +132,7 @@ export const SETTING_RANGES: Record<ServerSettingKey, { env: string; min: number
   backupIntervalMinutes: { env: 'BACKUP_INTERVAL_MINUTES', min: 0, max: 10_080 },
   backupKeep: { env: 'BACKUP_KEEP', min: 1, max: 10_000 },
   seasonSampleTicks: { env: 'SEASON_SAMPLE_TICKS', min: 0, max: 100_000 },
+  seasonVictoryShare: { env: 'SEASON_VICTORY_SHARE', min: 0, max: 100 },
 };
 
 /** Ordner der Sicherungen: BACKUP_DIR oder `backups` neben dem Spielstand. */
@@ -236,6 +240,7 @@ export function readConfig(env: Record<string, string | undefined>): ServerConfi
     // ohne SEASONS_FILE neben dem Spielstand, damit das Archiv bei relativem Standard nicht im Release-Ordner landet
     seasonsFile: env.SEASONS_FILE?.trim() || join(dirname(env.DATA_FILE?.trim() || DEFAULT_CONFIG.dataFile), 'seasons.db'),
     seasonSampleTicks: setting('seasonSampleTicks'),
+    seasonVictoryShare: setting('seasonVictoryShare'),
     sessionDays: intFrom(env.SESSION_DAYS, DEFAULT_CONFIG.sessionDays, 1, 3650, 'SESSION_DAYS'),
     adminLogSize: intFrom(env.ADMIN_LOG_SIZE, DEFAULT_CONFIG.adminLogSize, 0, 100_000, 'ADMIN_LOG_SIZE'),
     tls: tlsFrom(env),

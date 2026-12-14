@@ -6,10 +6,11 @@ import { isChatReaction, MAX_REPORT_REASON_LENGTH, parseChannel, type ChatReacti
 import { MAX_EMPIRE_NAME_LENGTH } from './constants';
 import { parseEmblem } from './emblem';
 import { isArchivedReportType, isHostileKind, type ArchivedReportType } from './hostility';
+import type { VictoryStreak } from './victory';
 import type { AdminAction, AdminEmpireChanges, AdminLogEntry, AdminView, Emblem, Empire, EmpireId, GameEvent, HostileFilter, HostileLogEntry, PlayerAction, PlayerView, QueuedOrder, RaceId, ShipCounts, ValidationResult } from './types';
 
 /** Wird bei inkompatiblen Änderungen am Protokoll oder an der PlayerView erhöht. */
-export const PROTOCOL_VERSION = 49;
+export const PROTOCOL_VERSION = 50;
 
 /** Höchstens so viele Einträge liefert eine Abfrage des Protokolls der Angriffe und Spionage (auch der Standard). */
 export const HOSTILE_QUERY_MAX_LIMIT = 100;
@@ -135,6 +136,8 @@ export const SERVER_SETTING_KEYS = [
   'backupIntervalMinutes',
   'backupKeep',
   'seasonSampleTicks',
+  /** Siegbedingung (Phase 125): Anteil an allen Punkten in Prozent, 0 = aus */
+  'seasonVictoryShare',
 ] as const;
 export type ServerSettingKey = (typeof SERVER_SETTING_KEYS)[number];
 
@@ -251,6 +254,25 @@ export interface PublicSeason {
 export interface SeasonSchedule {
   endsAt: number | null;
   endedAt: number | null;
+  /** Phase 125: Siegbedingung in Prozent aller Punkte; fehlt, wenn sie aus ist */
+  victoryShare?: number;
+  /** Phase 125: laufende Serie des Führenden über der Schwelle; fehlt ohne */
+  victoryStreak?: VictoryStreak;
+  /** Phase 125: Sieger, wenn die Season durch die Siegbedingung geendet hat */
+  winnerId?: EmpireId;
+}
+
+/** Eine beendete Season aus Sicht eines Kontos (Phase 125, „meine Seasons“). */
+export interface AccountSeason {
+  /** Ende der Season (ms seit 1970) */
+  endedAt: number;
+  startedAt: number | null;
+  name: string;
+  race: string;
+  rank: number;
+  points: number;
+  /** Zahl aller Imperien der Season */
+  empires: number;
 }
 
 /** Platz eines Imperiums in der Rangliste einer Season. */
@@ -382,6 +404,9 @@ export const CLOSE_CODE_REPLACED = 4000;
 /** WebSocket-Close-Code: das Konto der Verbindung wurde gelöscht (auf einem anderen Gerät). */
 export const CLOSE_CODE_ACCOUNT_DELETED = 4001;
 
+/** WebSocket-Close-Code (Phase 125): Ein Admin hat eine neue Season gestartet; der Client verbindet sich neu. */
+export const CLOSE_CODE_NEW_SEASON = 4002;
+
 /** Kontoverwaltung eines angemeldeten Kontos (Antwort ACCOUNT_RESULT). */
 export type AccountRequestKind = 'changePassword' | 'exportData' | 'deleteAccount';
 
@@ -488,6 +513,13 @@ export type ClientMessage =
    * Server die Ticks an und archiviert die Season als beendet. Antwort ADMIN_RESULT; danach SEASON_UPDATE an alle.
    */
   | { type: 'ADMIN_SEASON_SCHEDULE'; requestId: number; endsAt: number | null }
+  /**
+   * Admin: neue Season starten (Phase 125). Eine laufende Season endet dabei sofort und wird archiviert; der Server
+   * legt eine neue Partie an und trennt alle Verbindungen (die Clients verbinden sich neu). Antwort ADMIN_RESULT.
+   */
+  | { type: 'ADMIN_SEASON_NEW'; requestId: number }
+  /** Angemeldet: beendete Seasons des eigenen Kontos (Phase 125). Antwort ACCOUNT_SEASONS. */
+  | { type: 'ACCOUNT_SEASONS_QUERY'; requestId: number }
   /** Admin: Server-Einstellungen abfragen (Phase 100). Antwort ADMIN_SETTINGS. */
   | { type: 'ADMIN_SETTINGS_QUERY' }
   /**
@@ -647,6 +679,8 @@ export type ServerMessage =
   | { type: 'FEEDBACK_RESULT'; requestId: number; result: { ok: true } | { ok: false; code: ProtocolErrorCode } }
   /** Antwort auf SEASONS_INFO_QUERY (Phase 88): laufende Season und beendete Seasons, neueste zuerst */
   | { type: 'SEASONS_INFO'; requestId: number; current: PublicSeason; past: PublicSeason[] }
+  /** Antwort auf ACCOUNT_SEASONS_QUERY (Phase 125): beendete Seasons des Kontos, neueste zuerst; `available` false ohne Archiv */
+  | { type: 'ACCOUNT_SEASONS'; requestId: number; available: boolean; seasons: AccountSeason[] }
   /** nur an Admins: das neueste Feedback (neueste zuerst) und die Zahl ungelesener Einträge (nach dem Beitritt und jeder Änderung) */
   | { type: 'ADMIN_FEEDBACK'; entries: FeedbackEntry[]; unread: number }
   /** nur an Admins: Antwort auf ADMIN_HOSTILE_QUERY, neueste zuerst; `hasMore`: es gibt ältere passende Einträge */
@@ -1023,6 +1057,10 @@ export function parseClientMessage(value: unknown): ClientMessage | null {
         : null;
     case 'ADMIN_SEASON_ARCHIVE':
       return isFiniteNumber(value.requestId) ? { type: 'ADMIN_SEASON_ARCHIVE', requestId: value.requestId } : null;
+    case 'ADMIN_SEASON_NEW':
+      return isFiniteNumber(value.requestId) ? { type: 'ADMIN_SEASON_NEW', requestId: value.requestId } : null;
+    case 'ACCOUNT_SEASONS_QUERY':
+      return isFiniteNumber(value.requestId) ? { type: 'ACCOUNT_SEASONS_QUERY', requestId: value.requestId } : null;
     case 'ADMIN_SEASON_SCHEDULE':
       return isFiniteNumber(value.requestId) && (value.endsAt === null || isPositiveInt(value.endsAt))
         ? { type: 'ADMIN_SEASON_SCHEDULE', requestId: value.requestId, endsAt: value.endsAt }
@@ -1078,6 +1116,7 @@ const SERVER_MESSAGE_TYPES: Record<ServerMessage['type'], true> = {
   AUTH_OK: true,
   WELCOME: true,
   TICK_UPDATE: true,
+  ACCOUNT_SEASONS: true,
   SEASON_UPDATE: true,
   TICK_TIMING: true,
   STATE_UPDATE: true,

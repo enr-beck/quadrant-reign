@@ -71,6 +71,12 @@ forEachWidth((width) => {
     await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-38b-season-end.png`, fullPage: true });
     await page.getByRole('button', { name: 'Ende aufheben' }).tap();
     await expect(page.getByTestId('season-end-notice')).toHaveCount(0);
+    // Phase 125: neue Season mit Rückfrage (hier nur abbrechen: der Testserver wird geteilt)
+    await page.getByRole('button', { name: 'Neue Season starten' }).tap();
+    await expect(page.getByRole('button', { name: 'Ja, neue Season starten' })).toBeVisible();
+    await expectMobileLayout(page, width, 'Admin-Neue-Season');
+    await page.getByRole('button', { name: 'Abbrechen' }).tap();
+    await expect(page.getByRole('button', { name: 'Ja, neue Season starten' })).toHaveCount(0);
     await page.getByRole('link', { name: 'Rangliste und Verlauf' }).tap();
     await expect(page.locator('table.season-standings')).toBeVisible();
     await expect(page.locator('.season-chart svg')).toBeVisible();

@@ -16,6 +16,11 @@ import {
   findAllianceOf,
   freeAiEmpireName,
   getAlliances,
+  getEmpireScore,
+  getVictoryLeader,
+  isSeasonWon,
+  nextVictoryStreak,
+  type VictoryStreak,
   getAdminView,
   getPlayerView,
   migrateState,
@@ -74,6 +79,10 @@ export interface RoomSnapshot {
   endedAt?: number;
   /** Tickdauer wurde in dieser Season geändert (Phase 100); fehlt sonst */
   tickChanged?: true;
+  /** Phase 125: laufende Serie der Siegbedingung; fehlt ohne */
+  victoryStreak?: VictoryStreak;
+  /** Phase 125: Sieger, wenn die Season durch die Siegbedingung endete */
+  winnerId?: EmpireId;
 }
 
 /** Reason bzw. Fehlercode, solange die Season beendet ist (Phase 90). */
@@ -120,14 +129,21 @@ export function aiPlayers(seed: number, count: number): PlayerSetup[] {
 
 export class GameRoom {
   private gameState: GameState;
-  private readonly players: PlayerRecord[];
-  /** Chat dieser Partie (Kanäle, Räume, Blockieren, Meldungen) */
-  readonly chat: ChatService;
-  private readonly adminLogBook: AdminLog;
-  /** Kennung der Partie; neu bei jeder neuen Partie, bleibt beim Laden erhalten */
-  readonly matchId: string;
+  private players: PlayerRecord[];
+  /** Chat dieser Partie (Kanäle, Räume, Blockieren, Meldungen); neu mit jeder Season (Phase 125) */
+  chat: ChatService;
+  private readonly chatStore: ChatStore;
+  private adminLogBook: AdminLog;
+  /** Kennung der Partie; neu bei jeder neuen Partie (auch per `restart`), bleibt beim Laden erhalten */
+  matchId: string;
   /** Start der Partie (ms seit 1970); bei alten Spielständen beim ersten Laden geschätzt (Phase 88) */
-  readonly startedAt: number;
+  startedAt: number;
+  /** Phase 125: Siegbedingung in Prozent (Server-Einstellung, 0 = aus), laufende Serie und Sieger */
+  private victoryShare = 0;
+  private victoryStreak: VictoryStreak | null;
+  private winnerId: EmpireId | null;
+  /** Serie vor dem letzten updateVictory (für victoryChanged) */
+  private previousStreak: VictoryStreak | null = null;
   private plannedEnd: number | null;
   private endTime: number | null;
   private tickDurationChanged: boolean;
@@ -143,8 +159,10 @@ export class GameRoom {
     adminLog: readonly AdminLogEntry[] = [],
     matchId: string = randomUUID(),
     startedAt?: number,
-    season: { endsAt?: number; endedAt?: number; tickChanged?: boolean } = {},
+    season: { endsAt?: number; endedAt?: number; tickChanged?: boolean; victoryStreak?: VictoryStreak; winnerId?: EmpireId } = {},
   ) {
+    this.victoryStreak = season.victoryStreak ?? null;
+    this.winnerId = season.winnerId ?? null;
     this.matchId = matchId;
     this.tickDurationChanged = season.tickChanged === true;
     this.maxPlayers = options.maxPlayers;
@@ -154,8 +172,14 @@ export class GameRoom {
     this.gameState = state;
     this.noticedEventId = state.nextEventId;
     this.players = [...players];
-    this.chat = new ChatService(
-      options.chat ?? ChatStore.open(':memory:'),
+    this.chatStore = options.chat ?? ChatStore.open(':memory:');
+    this.chat = this.createChat(matchId);
+    this.adminLogBook = new AdminLog(options.adminLogSize ?? DEFAULT_ADMIN_LOG_SIZE, adminLog);
+  }
+
+  private createChat(matchId: string): ChatService {
+    return new ChatService(
+      this.chatStore,
       matchId,
       (id) => {
         const empire = this.gameState.empires[id];
@@ -163,9 +187,54 @@ export class GameRoom {
         const allianceId = findAllianceOf(getAlliances(this.gameState), id)?.id;
         return { name: empire.name, isAI: empire.isAI, ...(allianceId !== undefined ? { allianceId } : {}) };
       },
-      options.chatLimits,
+      this.options.chatLimits,
     );
-    this.adminLogBook = new AdminLog(options.adminLogSize ?? DEFAULT_ADMIN_LOG_SIZE, adminLog);
+  }
+
+  /**
+   * Neue Season im laufenden Server (Phase 125, Admin-Knopf): neue Partie nur mit KI-Imperien, neue Kennung, ohne
+   * Spieler, Termin, Sieger und Änderungsprotokoll. Chat und Archiv der alten Partie bleiben in den Datenbanken.
+   * Grenzen des Chats bleiben wie zuletzt eingestellt.
+   */
+  restart(seed: number, aiOpponents: number, at: number): void {
+    if (aiOpponents < 1) throw new Error('GameRoom.restart: mindestens ein KI-Gegner erforderlich');
+    const limits = this.chat.currentLimits();
+    this.gameState = createInitialState({ seed, players: aiPlayers(seed, aiOpponents) });
+    this.players = [];
+    this.matchId = randomUUID();
+    this.startedAt = at;
+    this.plannedEnd = null;
+    this.endTime = null;
+    this.tickDurationChanged = false;
+    this.victoryStreak = null;
+    this.winnerId = null;
+    this.noticedEventId = this.gameState.nextEventId;
+    this.chat = this.createChat(this.matchId);
+    this.chat.setLimits(limits);
+    this.adminLogBook = new AdminLog(this.options.adminLogSize ?? DEFAULT_ADMIN_LOG_SIZE, []);
+  }
+
+  /** Hat sich die Serie beim letzten updateVictory geändert (neu, anderer Führender oder beendet)? */
+  victoryChanged(): boolean {
+    return this.previousStreak !== this.victoryStreak;
+  }
+
+  /** Siegbedingung ein- oder ausschalten (Prozent, 0 = aus); beim Ausschalten endet eine laufende Serie. */
+  setVictoryShare(percent: number): void {
+    this.victoryShare = percent;
+    if (percent === 0) this.victoryStreak = null;
+  }
+
+  /**
+   * Nach einem Tick (Phase 125): Serie des Führenden fortschreiben; gibt den Sieger zurück, sobald er die Schwelle
+   * lange genug gehalten hat (der Server beendet dann die Season), sonst null.
+   */
+  updateVictory(): EmpireId | null {
+    if (this.ended) return null;
+    this.previousStreak = this.victoryStreak;
+    const empires = Object.values(this.gameState.empires).map((e) => ({ id: e.id, score: getEmpireScore(e) }));
+    this.victoryStreak = nextVictoryStreak(this.victoryStreak, getVictoryLeader(empires), this.gameState.tick, this.victoryShare);
+    return isSeasonWon(this.victoryStreak, this.gameState.tick) ? this.victoryStreak.empireId : null;
   }
 
   /** Neue Partie nur mit KI-Imperien; Menschen treten später bei. */
@@ -179,6 +248,8 @@ export class GameRoom {
       ...(snapshot.endsAt !== undefined ? { endsAt: snapshot.endsAt } : {}),
       ...(snapshot.endedAt !== undefined ? { endedAt: snapshot.endedAt } : {}),
       ...(snapshot.tickChanged ? { tickChanged: true } : {}),
+      ...(snapshot.victoryStreak ? { victoryStreak: snapshot.victoryStreak } : {}),
+      ...(snapshot.winnerId !== undefined ? { winnerId: snapshot.winnerId } : {}),
     });
   }
 
@@ -197,6 +268,8 @@ export class GameRoom {
       ...(this.plannedEnd !== null ? { endsAt: this.plannedEnd } : {}),
       ...(this.endTime !== null ? { endedAt: this.endTime } : {}),
       ...(this.tickDurationChanged ? { tickChanged: true as const } : {}),
+      ...(this.victoryStreak ? { victoryStreak: this.victoryStreak } : {}),
+      ...(this.winnerId !== null ? { winnerId: this.winnerId } : {}),
     };
   }
 
@@ -217,7 +290,13 @@ export class GameRoom {
 
   /** Angekündigtes und tatsächliches Ende der Season (Phase 90). */
   get season(): SeasonSchedule {
-    return { endsAt: this.plannedEnd, endedAt: this.endTime };
+    return {
+      endsAt: this.plannedEnd,
+      endedAt: this.endTime,
+      ...(this.victoryShare > 0 && !this.ended ? { victoryShare: this.victoryShare } : {}),
+      ...(this.victoryStreak && !this.ended ? { victoryStreak: this.victoryStreak } : {}),
+      ...(this.winnerId !== null ? { winnerId: this.winnerId } : {}),
+    };
   }
 
   /** Season beendet: keine Ticks, keine Aktionen, keine neuen Imperien; Ansehen, Chat und Berichte gehen weiter. */
@@ -238,8 +317,10 @@ export class GameRoom {
   }
 
   /** Season beenden: die Welt bleibt eingefroren, bis der Betreiber eine neue Partie startet. */
-  end(at: number): void {
-    if (!this.ended) this.endTime = at;
+  end(at: number, winnerId?: EmpireId): void {
+    if (this.ended) return;
+    this.endTime = at;
+    if (winnerId !== undefined) this.winnerId = winnerId;
   }
 
   /** IDs aller menschlichen Imperien. */
@@ -481,6 +562,12 @@ export function checkSnapshot(value: unknown): { ok: true; snapshot: RoomSnapsho
   const endsAt = time((value as { endsAt?: unknown }).endsAt);
   const endedAt = time((value as { endedAt?: unknown }).endedAt);
   const tickChanged = (value as { tickChanged?: unknown }).tickChanged === true;
+  // Phase 125: Serie der Siegbedingung und Sieger; Ungültiges fällt still weg
+  const rawStreak = (value as { victoryStreak?: unknown }).victoryStreak as { empireId?: unknown; since?: unknown } | undefined;
+  const victoryStreak =
+    rawStreak && typeof rawStreak.empireId === 'string' && Number.isInteger(rawStreak.since) ? { empireId: rawStreak.empireId, since: rawStreak.since as number } : undefined;
+  const rawWinner = (value as { winnerId?: unknown }).winnerId;
+  const winnerId = typeof rawWinner === 'string' ? rawWinner : undefined;
   return {
     ok: true,
     snapshot: {
@@ -493,6 +580,8 @@ export function checkSnapshot(value: unknown): { ok: true; snapshot: RoomSnapsho
       ...(endsAt !== undefined ? { endsAt } : {}),
       ...(endedAt !== undefined ? { endedAt } : {}),
       ...(tickChanged ? { tickChanged: true as const } : {}),
+      ...(victoryStreak ? { victoryStreak } : {}),
+      ...(winnerId !== undefined ? { winnerId } : {}),
     },
   };
 }

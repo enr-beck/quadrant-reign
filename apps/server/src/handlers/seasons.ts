@@ -7,7 +7,36 @@ const DAY_MS = 86_400_000;
 /** Betriebsgrenze: so weit in der Zukunft darf ein angekündigtes Ende höchstens liegen (Tippfehler im Jahr abfangen). */
 export const SEASON_END_MAX_DAYS = 366;
 
-export const seasonHandlers: HandlerTable<'SEASONS_INFO_QUERY' | 'ADMIN_SEASONS_QUERY' | 'ADMIN_SEASON_QUERY' | 'ADMIN_SEASON_ARCHIVE' | 'ADMIN_SEASON_SCHEDULE'> = {
+export const seasonHandlers: HandlerTable<
+  'SEASONS_INFO_QUERY' | 'ADMIN_SEASONS_QUERY' | 'ADMIN_SEASON_QUERY' | 'ADMIN_SEASON_ARCHIVE' | 'ADMIN_SEASON_SCHEDULE' | 'ADMIN_SEASON_NEW' | 'ACCOUNT_SEASONS_QUERY'
+> = {
+  /**
+   * Neue Season starten (Phase 125): beendet eine laufende Season, archiviert sie und legt eine neue Partie an. Die
+   * Antwort kommt vor dem Trennen aller Verbindungen.
+   */
+  ADMIN_SEASON_NEW: {
+    needs: 'admin',
+    handle(ctx, socket, conn, msg) {
+      ctx.send(socket, { type: 'ADMIN_RESULT', requestId: msg.requestId, result: { ok: true } });
+      ctx.startNewSeason(conn.account?.username ?? conn.empireId);
+    },
+  },
+
+  /** „Meine Seasons“ (Phase 125): nur mit Konto; ohne Archiv oder bei einem Lesefehler `available: false`. */
+  ACCOUNT_SEASONS_QUERY: {
+    handle(ctx, socket, conn, msg) {
+      const store = ctx.seasons?.store ?? null;
+      if (!conn.account) return ctx.sendError(socket, 'NOT_AUTHENTICATED');
+      let seasons = null;
+      try {
+        seasons = store ? store.accountSeasons(conn.account.id) : null;
+      } catch (error) {
+        ctx.log(`Fehler beim Lesen des Season-Archivs: ${String(error)}`);
+      }
+      ctx.send(socket, { type: 'ACCOUNT_SEASONS', requestId: msg.requestId, available: seasons !== null, seasons: seasons ?? [] });
+    },
+  },
+
   /**
    * Ende der Season ankündigen, verschieben oder aufheben (Phase 90). Der Termin muss in der Zukunft liegen und höchstens
    * SEASON_END_MAX_DAYS entfernt sein; der Server plant danach den Zeitgeber neu und schickt allen SEASON_UPDATE.

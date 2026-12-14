@@ -143,6 +143,17 @@ export const app: Messages['app'] = {
 
 export const account: Messages['account'] = {
   title: 'Account',
+  seasonsTitle: 'My seasons',
+  seasonsIntro: 'Finished seasons in which you had an empire with this account.',
+  seasonsEmpty: 'No finished season with this account yet.',
+  seasonsUnavailable: 'The season archive is not available right now.',
+  seasonsLoading: 'Loading …',
+  seasonsEnded: 'Ended',
+  seasonsEmpire: 'Empire',
+  seasonsRace: 'Race',
+  seasonsRank: 'Rank',
+  seasonsPoints: 'Points',
+  rankOf: (rank: N, total: N) => `${rank} of ${total}`,
   signedInAs: (name: string) => `Signed in as ${name}.`,
   storedData: 'Only your username, a password hash, your sign-ins (sessions) and the link to your empire are stored – no email address and no contact details.',
   passwordTitle: 'Change password',
@@ -306,6 +317,9 @@ export const seasonEnd: Messages['seasonEnd'] = {
   inHours: (n: number) => (n === 1 ? 'in 1 hour' : `in ${n} hours`),
   inMinutes: (n: number) => (n === 1 ? 'in 1 minute' : `in ${n} minutes`),
   soon: 'shortly',
+  wonBy: (name: string, at: N) => `The season ended on ${at}: ${name} met the victory condition. The world is frozen; ranking, reports and chat stay visible until the next season.`,
+  victoryRule: (share: N, ticks: N) => `Victory condition: whoever holds ${share} % of all points for ${ticks} ticks wins the season early.`,
+  victoryStreak: (name: string, ticks: N) => `${name} holds the threshold: victory in ${ticks} ticks unless someone catches up.`,
 };
 
 export const emblem: Messages['emblem'] = {

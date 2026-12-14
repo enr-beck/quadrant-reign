@@ -2,7 +2,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { PROTOCOL_VERSION } from '@quadrant-reign/game-core';
+import { CLOSE_CODE_NEW_SEASON, PROTOCOL_VERSION, SEASON_VICTORY_MIN_TICK } from '@quadrant-reign/game-core';
+import { DEFAULT_CONFIG } from '../../src/config';
+import { ServerSettings, settingDefaults } from '../../src/settings';
 import { SEASON_SERIES_TOP } from '../../src/seasonAdmin';
 import { SeasonStore } from '../../src/seasons';
 import { server, room, start, connect, closeAll, stopServer } from './helpers';
@@ -184,5 +186,69 @@ describe('Season-Ende (Phase 90)', () => {
     await stopServer();
     await start(60_000, {}, { seasonEndAt: Date.now() - 1000 });
     expect(room.season).toEqual({ endsAt: null, endedAt: null });
+  });
+});
+
+describe('Neue Season und Siegbedingung (Phase 125)', () => {
+  it('Admin startet eine neue Season: alte wird archiviert, neue Partie, alle Verbindungen getrennt, „Meine Seasons“ zeigt die alte', async () => {
+    const store = SeasonStore.open(':memory:');
+    const tmp = mkdtempSync(join(tmpdir(), 'qr-season-new-'));
+    await start(60_000, {}, { adminAccounts: ['Cap'], seasons: { store, rawDir: join(tmp, 'seasons'), sampleEvery: 100 } });
+    const admin = await connect();
+    await admin.join('Cap', 'collective');
+    const player = await connect();
+    await player.join('Test');
+    const oldMatch = room.matchId;
+    server!.tickNow();
+
+    // nur Admins
+    const denied = player.next('ERROR');
+    player.send({ type: 'ADMIN_SEASON_NEW', requestId: 1 });
+    expect((await denied).code).toBe('NOT_ADMIN');
+    expect(room.matchId).toBe(oldMatch);
+
+    const result = admin.next('ADMIN_RESULT');
+    admin.send({ type: 'ADMIN_SEASON_NEW', requestId: 2 });
+    expect((await result).result).toEqual({ ok: true });
+    await new Promise((r) => setTimeout(r, 50));
+    expect(admin.closeCode).toBe(CLOSE_CODE_NEW_SEASON);
+    expect(player.closeCode).toBe(CLOSE_CODE_NEW_SEASON);
+    expect(room.matchId).not.toBe(oldMatch);
+    expect(room.ended).toBe(false);
+    expect(room.state.tick).toBe(0);
+    expect(room.playerIds()).toEqual([]);
+    expect(Object.values(room.state.empires).every((e) => e.isAI)).toBe(true);
+    expect(store.get(oldMatch)?.endedAt).not.toBeNull();
+
+    // mit Sitzung neu verbinden: kein Imperium mehr, „Meine Seasons“ zeigt die beendete
+    const again = await connect();
+    expect((await again.resume(admin.session!)).empireId).toBeNull();
+    const seasons = again.next('ACCOUNT_SEASONS');
+    again.send({ type: 'ACCOUNT_SEASONS_QUERY', requestId: 3 });
+    const mine = await seasons;
+    expect(mine.available).toBe(true);
+    expect(mine.seasons).toHaveLength(1);
+    expect(mine.seasons[0]).toMatchObject({ name: 'Cap', race: 'collective' });
+    // ohne Konto: Fehler
+    const guest = await connect();
+    const err = guest.next('ERROR');
+    guest.send({ type: 'ACCOUNT_SEASONS_QUERY', requestId: 4 });
+    expect((await err).code).toBe('NOT_AUTHENTICATED');
+    store.close();
+    rmSync(tmp, { recursive: true, force: true });
+  });
+
+  it('Siegbedingung: Wer den Anteil lange genug hält, beendet die Season als Sieger', async () => {
+    const settings = new ServerSettings({ ...settingDefaults(DEFAULT_CONFIG), seasonVictoryShare: 1 });
+    await start(60_000, {}, { settings });
+    const player = await connect();
+    const welcome = await player.join('Test');
+    expect(welcome.season.victoryShare).toBe(1);
+    // 1 % erreicht jeder Führende sofort; erst ab SEASON_VICTORY_MIN_TICK und nach der Haltedauer ist die Season gewonnen
+    for (let i = 0; i < SEASON_VICTORY_MIN_TICK + 1 && !room.ended; i++) server!.tickNow();
+    expect(room.ended).toBe(true);
+    expect(room.state.tick).toBe(SEASON_VICTORY_MIN_TICK);
+    expect(room.season.winnerId).toBeDefined();
+    expect(room.snapshot().winnerId).toBe(room.season.winnerId);
   });
 });

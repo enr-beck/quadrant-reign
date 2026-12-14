@@ -110,6 +110,7 @@ The server is configured through environment variables. The full list is in [`ap
 | `HOSTILITY_KEEP_DAYS` | `90` | days entries stay in the attack and espionage log; `0` keeps them forever |
 | `SEASONS_FILE` | `seasons.db` next to `DATA_FILE` | SQLite database with the season archive (final standings, progress samples) |
 | `SEASON_SAMPLE_TICKS` | `100` | every this many ticks, one progress sample per empire goes to the season archive; `0` turns it off |
+| `SEASON_VICTORY_SHARE` | `0` | victory condition: an empire holding at least this percentage of all points for 48 ticks in a row (not before tick 480) wins and ends the season; `0` turns it off, admins can change it in the admin area |
 | `BACKUP_DIR` | `backups` next to `DATA_FILE` | folder for backup sets |
 | `BACKUP_INTERVAL_MINUTES` | `60` | minutes between automatic backups; `0` turns them off (also the one on start) |
 | `BACKUP_KEEP` | `48` | newest backup sets to keep |

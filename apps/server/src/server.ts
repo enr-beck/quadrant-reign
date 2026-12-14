@@ -8,7 +8,8 @@ import { createServer as createHttpServer, type IncomingMessage, type Server as 
 import { createServer as createHttpsServer } from 'node:https';
 import type { Duplex } from 'node:stream';
 import { WebSocketServer, type WebSocket } from 'ws';
-import { parseClientMessage, PROTOCOL_VERSION, type ServerMessage } from '@quadrant-reign/game-core';
+import { randomBytes } from 'node:crypto';
+import { CLOSE_CODE_NEW_SEASON, parseClientMessage, PROTOCOL_VERSION, type EmpireId, type ServerMessage } from '@quadrant-reign/game-core';
 import type { AuthService } from './accounts';
 import type { BackupStatus } from './backup';
 import type { FeedbackStore } from './feedback';
@@ -86,6 +87,8 @@ export interface GameServerOptions {
   /** Tickdauer beim Start; danach gilt die Einstellung `tickSeconds` (Phase 100) */
   tickIntervalMs: number;
   room: GameRoom;
+  /** KI-Imperien zum Start einer neuen Season per Admin-Knopf (Phase 125, AI_OPPONENTS); Standard 3 */
+  aiOpponents?: number;
   /**
    * Einstellungen, die Admins zur Laufzeit ändern (Phase 100). Der Server wendet Tickdauer, Spielerzahl, KI je Rasse und
    * Chat-Grenzen selbst an; Aufbewahrung, Sicherungen und Messpunkte übernimmt main.ts. Ohne Angabe nur im Speicher.
@@ -160,6 +163,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
   let lastTickAt = startedAt;
   const stallTicks = options.healthStallTicks ?? 3;
 
+  room.setVictoryShare(settings.get('seasonVictoryShare'));
   const presetEnd = options.seasonEndAt ?? null;
   if (presetEnd !== null && room.season.endsAt === null && !room.ended && presetEnd > now()) {
     room.scheduleEnd(presetEnd);
@@ -190,6 +194,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
       schedule();
       broadcastSeason();
     },
+    startNewSeason: (by) => startNewSeason(by),
     adminAccounts: options.adminAccounts ?? [],
     allAdmins: options.allAdmins === true,
     onChange: options.onChange ?? (() => {}),
@@ -282,10 +287,10 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
    * Angekündigtes Ende erreicht (Phase 90): Season als beendet markieren, speichern, als beendet archivieren und allen
    * Bescheid geben. Danach laufen keine Ticks mehr; der Betreiber startet die nächste Partie (`season end`, Neustart).
    */
-  function endSeason(): void {
+  function endSeason(winnerId?: EmpireId): void {
     const at = now();
-    room.end(at);
-    log(`Season beendet: ${room.matchId} bei Tick ${room.state.tick}`);
+    room.end(at, winnerId);
+    log(`Season beendet: ${room.matchId} bei Tick ${room.state.tick}${winnerId !== undefined ? ` – Siegbedingung erfüllt von ${winnerId}` : ''}`);
     ctx.changed();
     if (options.seasons) {
       try {
@@ -299,16 +304,48 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     ctx.broadcastAdmin();
   }
 
+  /**
+   * Neue Season per Admin-Knopf (Phase 125): eine laufende Season zuerst beenden und archivieren, dann im laufenden
+   * Server eine neue Partie anlegen, KI je Rasse auffüllen, speichern und alle Verbindungen trennen. Die Clients
+   * verbinden sich neu und landen mit Konto bzw. Token wieder auf dem Beitrittsbildschirm.
+   */
+  function startNewSeason(by: string): void {
+    if (!room.ended) endSeason();
+    const old = room.matchId;
+    const seed = randomBytes(4).readUInt32LE(0);
+    room.restart(seed, options.aiOpponents ?? 3, now());
+    room.setVictoryShare(settings.get('seasonVictoryShare'));
+    const perRace = settings.get('aiPerRace');
+    if (perRace > 0) room.ensureAiPerRace(perRace);
+    lastTickAt = now();
+    nextTickAt = now() + tickIntervalMs;
+    log(`Neue Season gestartet von ${by}: ${room.matchId} (Seed ${seed}, ${room.aiEmpireCount()} KI-Imperien; vorher ${old})`);
+    ctx.changed();
+    schedule();
+    for (const socket of clients.keys()) socket.close(CLOSE_CODE_NEW_SEASON, 'new season');
+  }
+
   function runTick(): void {
     if (room.endDue(now())) return endSeason();
     if (room.ended) return;
+    let winner: EmpireId | null = null;
     try {
       room.tick();
       lastTickAt = now();
+      winner = room.updateVictory();
       ctx.changed();
     } catch (error) {
       log(`Fehler im Tick: ${String(error)}`);
     }
+    // Siegbedingung erfüllt (Phase 125): Season endet sofort mit Sieger
+    if (winner !== null) {
+      endSeason(winner);
+      const admins = ctx.adminEmpires();
+      ctx.broadcast((id) => ({ type: 'TICK_UPDATE', view: room.view(id), msUntilNextTick: 0, adminEmpires: admins }));
+      return schedule();
+    }
+    // Serie der Siegbedingung geändert: alle sehen den Stand in der Season-Anzeige
+    if (room.victoryChanged()) broadcastSeason();
     nextTickAt = now() + tickIntervalMs;
     const admins = ctx.adminEmpires();
     ctx.broadcast((id) => ({ type: 'TICK_UPDATE', view: room.view(id), msUntilNextTick: tickIntervalMs, adminEmpires: admins }));
@@ -363,6 +400,10 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
       else if (key === 'chatHistory') room.chat.setLimits({ history: value });
       else if (key === 'chatRoomsPerPlayer') room.chat.setLimits({ roomsPerPlayer: value });
       else if (key === 'chatReportsPerHour') room.chat.setLimits({ reportsPerHour: value });
+      else if (key === 'seasonVictoryShare') {
+        room.setVictoryShare(value);
+        broadcastSeason();
+      }
       else if (key === 'aiPerRace' && value > 0 && !room.ended) {
         const added = room.ensureAiPerRace(value);
         if (added.length > 0) {

@@ -6,13 +6,16 @@ Larger changes and everything that affects the server (server code, protocol, sa
 
 ## [0.96.0] - 2026-12-14
 
-Phase 124: alliance attack warnings, shared intelligence and abuse locks. Protocol version 48 → 49 (new event `ALLY_ATTACKED`, new player view fields `allianceReports` and `allianceExits`); the save format stays at version 25 (new optional field `allianceExits`).
+Phase 124: alliance attack warnings, shared intelligence and abuse locks. Phase 125: new season button, victory condition and “My seasons”. Protocol version 48 → 50 (new event `ALLY_ATTACKED`, new player view fields `allianceReports` and `allianceExits`, new messages `ADMIN_SEASON_NEW`, `ACCOUNT_SEASONS_QUERY`/`ACCOUNT_SEASONS`, new `SeasonSchedule` fields); the save format stays at version 25 (new optional field `allianceExits`).
 
 ### Added
 - **Alliance attack warning (Phase 124):** when an attack fleet is launched at an alliance member, every member (including the target) gets an `ALLY_ATTACKED` event with target and arrival tick; attacker and fleet size stay hidden. The server also posts a system message to the alliance channel (sender `CHAT_SYSTEM_EMPIRE`, machine-readable notice translated by the client, `formatSystemNotice`/`parseSystemNotice`).
 - **Shared intelligence (Phase 124):** the player view carries the espionage reports of the other alliance members (`allianceReports`, at most `ALLIANCE_SHARED_REPORTS_MAX` = 30, since the alliance was founded); new filter “Alliance” in the reports.
 - **Lock after leaving or being kicked (Phase 124):** former allies cannot attack or spy on each other for `ALLIANCE_EXIT_PROTECTION_TICKS` (24, `TARGET_FORMER_ALLY`); rejoining the same alliance only after `ALLIANCE_REJOIN_COOLDOWN_TICKS` (96, `ALLIANCE_REJOIN_BLOCKED`). Stored in `GameState.allianceExits`; the player view shows the player's own running locks (`allianceExits`), the galaxy shows the reason.
 - **No joining during an attack (Phase 124):** `ALLIANCE_ACCEPT` is invalid while a fleet (attack or spies) of a member of that alliance is heading for the accepting empire (`ALLIANCE_ATTACK_PENDING`).
+- **New season button (Phase 125):** Admin → Seasons has “Start new season” (with confirmation). It ends a running season (archived as on the scheduled date), restarts the room in-process with a fresh seed and the configured AI opponents (`GameRoom.restart`) and closes all connections with `CLOSE_CODE_NEW_SEASON` (4002) so clients reconnect and join again. Accounts, season archive and report archive stay.
+- **Victory condition (Phase 125):** if one empire holds at least `seasonVictoryShare` percent of all points for `SEASON_VICTORY_HOLD_TICKS` (48) ticks in a row, not before tick `SEASON_VICTORY_MIN_TICK` (480), the season ends with that winner. Server setting in the admin area, default from `SEASON_VICTORY_SHARE` (0 = off). Streak and winner are part of `SeasonSchedule` and the room snapshot; the season notice shows the running streak and the winner (`packages/game-core/src/victory.ts`).
+- **My seasons (Phase 125):** the account page lists finished seasons in which the account had an empire, with place, points, race and end date (`SeasonStore.accountSeasons`).
 
 ## [0.95.0] - 2026-12-14
 

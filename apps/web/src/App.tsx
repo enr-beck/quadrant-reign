@@ -466,7 +466,14 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
         </nav>
       </div>
       <main className="content">
-        {game.online && <SeasonEndNotice season={game.online.season} rankingOpen={current === 'ranking'} />}
+        {game.online && (
+          <SeasonEndNotice
+            season={game.online.season}
+            rankingOpen={current === 'ranking'}
+            tick={game.view.tick}
+            nameOf={(id) => game.view.empires[id]?.name ?? id}
+          />
+        )}
         {away.summary && (
           <AwayPanel
             summary={away.summary}

@@ -12,6 +12,56 @@ export function toLocalInput(ms: number): string {
   return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}T${two(d.getHours())}:${two(d.getMinutes())}`;
 }
 
+/**
+ * Neue Season starten (Phase 125) mit Rückfrage. Nach der Antwort trennt der Server alle Verbindungen; der Client
+ * verbindet sich neu und landet auf dem Beitrittsbildschirm.
+ */
+export function NewSeasonForm({ admin, season }: { admin: AdminApi; season: SeasonSchedule }) {
+  const i18n = useI18n();
+  const t = i18n.m.adminSeasons;
+  const [confirm, setConfirm] = useState(false);
+  const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
+  const request = useRequest(admin.seasons.startNew, admin.lastResult, (answer) =>
+    setNotice(answer.result.ok ? { ok: true, text: t.newStarted } : { ok: false, text: codeText(i18n, answer.result.reason) }),
+  );
+  return (
+    <section className="new-season" aria-label={t.newTitle}>
+      <h3>{t.newTitle}</h3>
+      <p className="dim">{t.newIntro}</p>
+      {season.endedAt === null && <p className="notice">{t.newRunning}</p>}
+      <div className="admin-actions">
+        {!confirm ? (
+          <button type="button" className="danger" onClick={() => setConfirm(true)}>
+            {t.newButton}
+          </button>
+        ) : (
+          <>
+            <button
+              type="button"
+              className="danger"
+              disabled={request.pending}
+              onClick={() => {
+                setNotice(null);
+                request.run();
+              }}
+            >
+              {t.newConfirm}
+            </button>
+            <button type="button" onClick={() => setConfirm(false)}>
+              {t.newCancel}
+            </button>
+          </>
+        )}
+      </div>
+      {notice && (
+        <p className={notice.ok ? 'good' : 'notice'} role="status">
+          {notice.text}
+        </p>
+      )}
+    </section>
+  );
+}
+
 /** Ende der Season ankündigen, verschieben oder aufheben (Phase 90). Prüfung und Grenzen macht der Server. */
 export function SeasonEndForm({ admin, season }: { admin: AdminApi; season: SeasonSchedule }) {
   const i18n = useI18n();

@@ -90,6 +90,7 @@ forEachWidth((width) => {
     await registerOnline(page, { empire: `Konto ${width}`, touch: true });
     await openTab(page, 'Konto', 'tap');
     await expect(page.getByRole('heading', { name: 'Passwort ändern' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Meine Seasons' })).toBeVisible();
     await expectMobileLayout(page, width, 'Konto');
     await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-36-konto.png`, fullPage: true });
     // Rückfrage beim Löschen; danach Startbildschirm (gibt den Platz auf dem Testserver wieder frei)

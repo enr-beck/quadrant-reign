@@ -12,6 +12,7 @@ import {
   isValidEmblem,
   parseEmblem,
   toPublicEmpire,
+  type AccountSeason,
   type Emblem,
   type EmpireId,
   type EmpireSample,
@@ -387,6 +388,26 @@ export class SeasonStore extends SqliteStore {
       researchLevels: Number(r.research_levels),
       research: parseNumbers(String(r.research)),
       stats: parseNumbers(String(r.stats)),
+    }));
+  }
+
+  /** Phase 125: beendete Seasons, in denen das Konto ein Imperium hatte, neueste zuerst („meine Seasons“). */
+  accountSeasons(accountId: number): AccountSeason[] {
+    const rows = this.db
+      .prepare(
+        `SELECT s.ended_at, s.started_at, s.empires, st.name, st.race, st.rank, st.points FROM standings st
+         JOIN seasons s ON s.match_id = st.match_id
+         WHERE st.account_id = ? AND s.ended_at IS NOT NULL ORDER BY s.ended_at DESC`,
+      )
+      .all(accountId) as Record<string, unknown>[];
+    return rows.map((r) => ({
+      endedAt: Number(r.ended_at),
+      startedAt: r.started_at === null ? null : Number(r.started_at),
+      empires: Number(r.empires),
+      name: String(r.name),
+      race: String(r.race),
+      rank: Number(r.rank),
+      points: Number(r.points),
     }));
   }
 

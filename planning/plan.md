@@ -200,6 +200,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 | 122 | Kommandozentrale: Einstellungen je Panel (am Imperium gespeichert, Zahnrad, Einklappen, Zurücksetzen) ✅ (umgesetzt 2026-12-14, Version 0.94.0) | [phase-122-overview-panel-settings.md](phase-122-overview-panel-settings.md) |
 | 123 | Kommandozentrale: Einstellungen der übrigen Panels (Imperium, Flotten, Verlauf, Bedrohung, Prognose, Rangliste, Markt, Aufträge, Notizen) ✅ (umgesetzt 2026-12-14, Version 0.95.0) | [phase-123-overview-more-panel-settings.md](phase-123-overview-more-panel-settings.md) |
 | 124 | Allianzen ausbauen: Angriffswarnung, geteilte Aufklärung, Sperre nach Austritt, kein Beitritt bei laufendem Angriff ✅ (umgesetzt 2026-12-14, Version 0.96.0) | [phase-124-alliance-security.md](phase-124-alliance-security.md) |
+| 125 | Seasons: Admin-Knopf „neue Season“, Siegbedingung, „Meine Seasons“ im Konto ✅ (umgesetzt 2026-12-14, Version 0.96.0) | [phase-125-season-rest.md](phase-125-season-rest.md) |
 
 Laufende bzw. neue Phasen: Zeile in dieser Tabelle ergänzen (Status in der Phasen-Datei pflegen).
 

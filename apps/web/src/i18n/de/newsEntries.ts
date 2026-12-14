@@ -6,9 +6,10 @@ import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
   '0.96.0': {
-    title: 'Stärkere Allianzen: Angriffswarnung und geteilte Aufklärung',
+    title: 'Stärkere Allianzen und Siegbedingung für Seasons',
     items: [
       added('Allianzen: Fliegt eine Angriffsflotte auf ein Mitglied zu, warnt das Spiel alle Mitglieder mit dem Ankunftstick, auch im Allianz-Chat. Spionageberichte deiner Verbündeten stehen automatisch unter „Allianz“ in den Berichten.'),
+      added('Seasons: Im Konto siehst du unter „Meine Seasons“ deine beendeten Seasons mit Platz und Punkten. Die Spielleitung kann eine Siegbedingung einschalten: Wer lange genug einen großen Teil aller Punkte hält, gewinnt die Season vorzeitig. Der Season-Hinweis zeigt, wer gerade darauf zusteuert.'),
       changed('Allianzen: Nach Austritt oder Rauswurf greift ihr euch 24 Ticks lang nicht an, und in dieselbe Allianz geht es erst nach 96 Ticks zurück. Fliegt eine Flotte einer Allianz auf dich zu, kannst du ihr erst danach beitreten.'),
     ],
   },

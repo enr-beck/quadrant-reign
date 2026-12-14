@@ -73,6 +73,8 @@ export interface ServerContext {
   isAdmin: (conn: Connection) => boolean;
   /** Imperien von Admin-Konten (Etikett „Admin“ für alle Spieler, Phase 86) */
   adminEmpires: () => EmpireId[];
+  /** Neue Season per Admin-Knopf (Phase 125); `by` für das Log */
+  startNewSeason: (by: string) => void;
   /** Ende der Season angekündigt oder aufgehoben: Zeitgeber neu planen und allen SEASON_UPDATE schicken (Phase 90). */
   seasonScheduleChanged: () => void;
   /** Nach jeder Änderung am Spielstand: protokollieren, dann speichern. */

@@ -70,7 +70,7 @@ function midGame(): Session {
 const NO_FEEDBACK: AdminApi['feedback'] = { entries: [], unread: 0, markRead: () => {} };
 const NO_HOSTILE: AdminApi['hostile'] = { last: null, query: () => 1 };
 const NO_EMPIRE_DETAIL: AdminApi['empireDetail'] = { last: null, query: () => 1 };
-const NO_SEASONS: AdminApi['seasons'] = { overview: null, detail: null, archived: null, queryOverview: () => 1, queryDetail: () => 1, archive: () => 1, scheduleEnd: () => 1 };
+const NO_SEASONS: AdminApi['seasons'] = { overview: null, detail: null, archived: null, queryOverview: () => 1, queryDetail: () => 1, archive: () => 1, scheduleEnd: () => 1, startNew: () => 1 };
 const NO_SETTINGS: AdminApi['settings'] = { view: null, query: () => {}, set: () => 1 };
 const NO_ACCOUNTS: AdminApi['accounts'] = { lastReset: null, resetPassword: () => 1 };
 
@@ -608,6 +608,8 @@ describe('Ansichten rendern ohne Fehler', () => {
       changePassword: () => 1,
       exportData: () => 2,
       deleteAccount: () => 3,
+      seasons: { available: true, seasons: [{ endedAt: Date.UTC(2026, 11, 1), startedAt: null, name: 'Altes Reich', race: 'terran', rank: 2, points: 1234, empires: 40 }] },
+      querySeasons: () => 4,
     };
     const online = api(s, 'online', chatApi(), null, account);
     const html = renderToStaticMarkup(<Account game={{ ...online, online: { ...online.online!, connected: true } }} navigate={() => {}} />);
@@ -618,6 +620,10 @@ describe('Ansichten rendern ohne Fehler', () => {
     expect(html).toContain('>Daten herunterladen</button>');
     expect(html).toContain('von der KI weitergespielt');
     expect(html).toContain('<button class="danger" type="submit" disabled="">Konto löschen …</button>');
+    // Meine Seasons (Phase 125)
+    expect(html).toContain('Meine Seasons');
+    expect(html).toContain('Altes Reich');
+    expect(html).toContain('data-label="Platz">2 von 40</td>');
     // ohne Verbindung ist auch der Export gesperrt
     expect(renderToStaticMarkup(<Account game={online} navigate={() => {}} />)).toContain('<button disabled="">Daten herunterladen</button>');
     // ohne Konto (Imperium ohne Konto) leer

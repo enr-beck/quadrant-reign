@@ -1,6 +1,7 @@
-import { useId, useState, type FormEvent } from 'react';
-import { PASSWORD_MAX_LENGTH, isValidPassword } from '@quadrant-reign/game-core';
+import { useEffect, useId, useState, type FormEvent } from 'react';
+import { PASSWORD_MAX_LENGTH, isValidPassword, type RaceId } from '@quadrant-reign/game-core';
 import { Panel } from '../components/ui';
+import { RaceLabel } from '../components/RaceEmblem';
 import type { AccountResult } from '../game/online';
 import type { AccountApi, GameApi } from '../game/useGame';
 import { useRequest } from '../game/useRequest';
@@ -40,6 +41,12 @@ export function Account({ game }: { game: GameApi; navigate: Navigate }) {
   const exportData = useRequest(account?.exportData ?? offline, lastResult);
   const hintId = useId();
   const mismatchId = useId();
+  // Meine Seasons (Phase 125): beim Öffnen und nach jedem Neuverbinden einmal abfragen
+  const querySeasons = account?.querySeasons;
+  useEffect(() => {
+    if (connected) querySeasons?.();
+    // nur beim Öffnen bzw. Verbinden, nicht bei jeder neuen Funktion
+  }, [connected]);
 
   if (!account) return <></>;
 
@@ -111,6 +118,8 @@ export function Account({ game }: { game: GameApi; navigate: Navigate }) {
         </form>
       </Panel>
 
+      <MySeasons account={account} />
+
       <Panel title={t.exportTitle}>
         <p className="dim small">{t.exportText}</p>
         <button disabled={!connected} onClick={() => exportData.run()}>
@@ -177,5 +186,54 @@ export function DeleteAccountForm({ account, connected, withEmpire = true }: { a
           </div>
           <ResultNote answer={remove.current} success="" />
         </form>
+  );
+}
+
+/** Beendete Seasons des Kontos mit Platz und Punkten (Phase 125). */
+function MySeasons({ account }: { account: AccountApi }) {
+  const { m, fmt, fmtDate } = useI18n();
+  const t = m.account;
+  const data = account.seasons;
+  return (
+    <Panel title={t.seasonsTitle}>
+      <p className="dim small">{t.seasonsIntro}</p>
+      {data === null ? (
+        <p className="dim">{t.seasonsLoading}</p>
+      ) : !data.available ? (
+        <p className="notice">{t.seasonsUnavailable}</p>
+      ) : data.seasons.length === 0 ? (
+        <p className="dim">{t.seasonsEmpty}</p>
+      ) : (
+        <table className="data my-seasons">
+          <thead>
+            <tr>
+              <th>{t.seasonsEnded}</th>
+              <th>{t.seasonsEmpire}</th>
+              <th>{t.seasonsRace}</th>
+              <th className="num">{t.seasonsRank}</th>
+              <th className="num">{t.seasonsPoints}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.seasons.map((s) => (
+              <tr key={s.endedAt}>
+                <td data-label={t.seasonsEnded}>{fmtDate(new Date(s.endedAt).toISOString().slice(0, 10))}</td>
+                <td data-label={t.seasonsEmpire}>{s.name}</td>
+                <td data-label={t.seasonsRace}>
+                  {/* Rassen-IDs im Archiv stammen aus dem Spielstand */}
+                  <RaceLabel race={s.race as RaceId} />
+                </td>
+                <td className="num" data-label={t.seasonsRank}>
+                  {t.rankOf(fmt(s.rank), fmt(s.empires))}
+                </td>
+                <td className="num" data-label={t.seasonsPoints}>
+                  {fmt(s.points)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </Panel>
   );
 }

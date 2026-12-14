@@ -80,6 +80,11 @@ export class ChatService {
     };
   }
 
+  /** Aktuelle Grenzen (Phase 125: übernimmt die neue Season). */
+  currentLimits(): ChatLimits {
+    return { ...this.limits };
+  }
+
   /** Grenzen zur Laufzeit ändern (Admin-Einstellungen, Phase 100); fehlende Werte bleiben. */
   setLimits(limits: Partial<ChatLimits>): void {
     this.limits = { ...this.limits, ...limits };

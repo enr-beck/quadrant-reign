@@ -5,6 +5,7 @@ import {
   getPlayerView,
   runAiTurns,
   validateAction,
+  type AccountSeason,
   type AdminAction,
   type AdminLogEntry,
   type AdminView,
@@ -92,6 +93,9 @@ export interface AccountApi {
   exportData: () => number | null;
   /** Bei Erfolg endet die Partie und der Startbildschirm erscheint. */
   deleteAccount: (password: string) => number | null;
+  /** Phase 125: beendete Seasons des Kontos (null, bis der Server geantwortet hat) */
+  seasons: { available: boolean; seasons: AccountSeason[] } | null;
+  querySeasons: () => number | null;
 }
 
 /** Admin-Zugang einer Online-Partie; Rechte prüft allein der Server. */
@@ -139,6 +143,8 @@ export interface AdminApi {
     archive: () => number | null;
     /** Ende der Season festlegen bzw. mit null aufheben (Phase 90); Antwort in `lastResult` */
     scheduleEnd: (endsAt: number | null) => number | null;
+    /** Phase 125: neue Season starten; Antwort in `lastResult`, danach trennt der Server alle Verbindungen */
+    startNew: () => number | null;
   };
   /** Server-Einstellungen (Phase 100): Abfrage, Ändern bzw. mit null Zurücksetzen; Antwort in `lastResult` */
   settings: {

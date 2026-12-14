@@ -244,6 +244,7 @@ async function main(): Promise<void> {
 
   const server = await startGameServer({
     port: config.port,
+    aiOpponents: config.aiOpponents,
     ...(config.host ? { host: config.host } : {}),
     ...(tls ? { tls } : {}),
     security,

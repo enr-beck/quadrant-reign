@@ -78,6 +78,9 @@ test('Konten: Passwort ändern, Daten herunterladen, Konto löschen', async ({ b
   await openTab(second, 'Konto');
   await expect(second).toHaveURL(/#account$/);
   await expect(second.getByText(`Angemeldet als ${username}.`)).toBeVisible();
+  // Meine Seasons (Phase 125): Antwort des Servers ist da (neues Konto: noch keine beendete Season)
+  await expect(second.getByRole('heading', { name: 'Meine Seasons' })).toBeVisible();
+  await expect(second.getByText(/Noch keine beendete Season mit diesem Konto|Das Season-Archiv ist gerade nicht erreichbar/)).toBeVisible();
   await second.screenshot({ path: 'e2e-screenshots/48-konto.png', fullPage: true });
 
   // Passwort ändern: erst falsch, dann richtig

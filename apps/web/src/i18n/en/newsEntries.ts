@@ -4,9 +4,10 @@ import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
   '0.96.0': {
-    title: 'Stronger alliances: attack warnings and shared intelligence',
+    title: 'Stronger alliances and a season victory condition',
     items: [
       added('Alliances: when an attack fleet heads for a member, every member is warned with the arrival tick, also in the alliance chat. Espionage reports of your allies appear automatically under “Alliance” in the reports.'),
+      added('Seasons: your account page lists your finished seasons with place and points under “My seasons”. Game admins can switch on a victory condition: whoever holds a large share of all points long enough wins the season early. The season notice shows who is heading for it.'),
       changed('Alliances: after leaving or being removed you cannot attack each other for 24 ticks, and you can only rejoin the same alliance after 96 ticks. While a fleet of an alliance is heading for you, you can only join it afterwards.'),
     ],
   },

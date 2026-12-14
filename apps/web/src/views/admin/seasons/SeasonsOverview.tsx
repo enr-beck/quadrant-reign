@@ -4,7 +4,7 @@ import { Panel } from '../../../components/ui';
 import type { AdminApi } from '../../../game/useGame';
 import { useRequest } from '../../../game/useRequest';
 import { useI18n } from '../../../i18n/I18nContext';
-import { SeasonEndForm } from './SeasonEndForm';
+import { NewSeasonForm, SeasonEndForm } from './SeasonEndForm';
 import { seasonHref, shortMatchId } from './shared';
 
 export function SeasonsOverview({ admin, season }: { admin: AdminApi; season: SeasonSchedule }) {
@@ -102,6 +102,7 @@ export function SeasonsOverview({ admin, season }: { admin: AdminApi; season: Se
       </Panel>
       <Panel title={t.endTitle} wide>
         <SeasonEndForm admin={admin} season={season} />
+        <NewSeasonForm admin={admin} season={season} />
       </Panel>
       {overview.available && (
         <Panel title={t.listTitle} wide>

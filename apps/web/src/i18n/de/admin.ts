@@ -162,7 +162,15 @@ export const adminSeasons = {
     SEASON_END_IN_PAST: 'Das Ende muss in der Zukunft liegen.',
     SEASON_END_TOO_FAR: 'Das Ende darf höchstens ein Jahr entfernt sein.',
   } as Record<string, string>,
-  endReached: (at: N) => `Die Season ist am ${at} zu Ende gegangen. Die nächste Season startet auf dem Server: npm run season -- end, dann Neustart.`,
+  endReached: (at: N) => `Die Season ist am ${at} zu Ende gegangen. Die nächste Season startest du mit „Neue Season starten“.`,
+  /** Neue Season per Knopf (Phase 125) */
+  newTitle: 'Neue Season',
+  newIntro: 'Legt eine neue Partie an (nur KI-Imperien, alle Spieler treten neu bei). Konten, Chat-Archiv, Angriffsprotokoll und Season-Archiv bleiben.',
+  newRunning: 'Die laufende Season endet dabei sofort und wird mit dem aktuellen Stand archiviert.',
+  newButton: 'Neue Season starten',
+  newConfirm: 'Ja, neue Season starten',
+  newCancel: 'Abbrechen',
+  newStarted: 'Neue Season gestartet. Alle Verbindungen werden neu aufgebaut.',
   showDetails: 'Rangliste und Verlauf',
   listTitle: 'Archiv',
   empty: 'Noch keine Season archiviert.',
@@ -283,6 +291,7 @@ export const adminSettings = {
     backupIntervalMinutes: 'Sicherung alle … Minuten (0 = aus)',
     backupKeep: 'Behaltene Sicherungen',
     seasonSampleTicks: 'Messpunkt im Season-Archiv alle … Ticks (0 = aus)',
+    seasonVictoryShare: 'Siegbedingung: Anteil an allen Punkten in % (0 = aus)',
   } satisfies Record<ServerSettingKey, string>,
   hints: {
     tickSeconds:
@@ -290,6 +299,7 @@ export const adminSettings = {
     maxPlayers: 'Gilt für neue Imperien; wer schon spielt, bleibt.',
     aiPerRace: 'Erhöhen ergänzt fehlende KI-Imperien sofort; Senken entfernt keine.',
     backupKeep: 'Ältere Sicherungen werden bei der nächsten Sicherung gelöscht.',
+    seasonVictoryShare: 'Hält ein Imperium diesen Anteil lange genug ohne Unterbrechung (Dauer und frühester Tick stehen in den Spielregeln), endet die Season mit ihm als Sieger. Alle Spieler sehen die Regel und den Stand.',
   } as Partial<Record<ServerSettingKey, string>>,
   defaultValue: (value: N) => `Standard: ${value}`,
   range: (min: N, max: N) => `erlaubt ${min}–${max}`,
