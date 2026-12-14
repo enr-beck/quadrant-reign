@@ -32,5 +32,7 @@ Fünf neue Panels, alle **standardmäßig ausgeblendet** (einblenden unter „An
 - 2026-12-14: Phase angelegt. Leerlauf-Panel umgesetzt (game-core `idle.ts` mit 6 Unit-Tests, Panel `idle`, Browser-Tests Desktop/Pixel/iPhone grün).
 - 2026-12-14: Schutz & Bedrohung, Ressourcen-Prognose, Rangliste und Notizen umgesetzt (`overviewPanels.ts` mit 10 Unit-Tests, Panels in `views/OverviewPanels.tsx`, Leerlauf dorthin verschoben; `overviewNotes.ts` mit 3 Unit-Tests). Ranglisten-Ausschnitt nach Screenshot-Prüfung als einfache Tabelle statt `table.data` (Kartenansicht zerlegte ihn auf dem Smartphone). Typecheck grün, Unit-Tests 1544/1544 grün, Web-Build grün, Browser-Tests Kommandozentrale chromium 6/6, mobile + iphone grün. Version 0.93.0, Screenshots aktuell (`08-galaxy` schwankt zwischen Läufen, siehe learnings.md).
 
+- 2026-12-14: Veröffentlicht: Commit 2b5689c, Tag v0.93.0 nach grünem E2E-Lauf (49188660190, alle drei Projekte). Release, Pages und Deploy server grün; `/health` meldet 0.93.0, Protokoll 47.
+
 ## Offene Punkte
 - Nach Rückmeldung entscheiden, ob einzelne Panels standardmäßig sichtbar sein sollen (z. B. Leerlauf für Einsteiger).
