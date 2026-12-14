@@ -177,7 +177,8 @@ export function collectSpecialFinal(stats: SpecialStats, state: GameState, isAi:
   }
 }
 
-function merge(all: readonly SpecialStats[]): SpecialStats {
+/** Summen aller Seeds je Rasse (für die Zusammenfassung, Phase 129). */
+export function mergeSpecial(all: readonly SpecialStats[]): SpecialStats {
   const out: SpecialStats = {};
   for (const stats of all) for (const [race, row] of Object.entries(stats)) for (const [k, v] of Object.entries(row)) add(out, race, k, v);
   return out;
@@ -216,11 +217,9 @@ function abilityLine(race: string, g: (k: string) => number, gn: (k: string) => 
   }
 }
 
-/** Ausgabe des Vergleichs (Summen je Seed aus beiden Varianten). */
-export function formatSpecial(real: readonly SpecialStats[], neutralRuns: readonly SpecialStats[]): string[] {
-  const r = merge(real);
-  const n = merge(neutralRuns);
-  const out = ['', `Spezialschiffe (${real.length} Seeds, Sonderprojekte erzwungen; wirksam gegen neutral bei gleichen Kosten)`];
+/** Ausgabe des Vergleichs aus den Summen beider Varianten (`mergeSpecial`). */
+export function formatSpecialMerged(r: SpecialStats, n: SpecialStats, seeds: number): string[] {
+  const out = ['', `Spezialschiffe (${seeds} Seeds, Sonderprojekte erzwungen; wirksam gegen neutral bei gleichen Kosten)`];
   out.push(`  ${''.padEnd(11)} ${'Q neutral'.padStart(9)} ${'Q wirksam'.padStart(9)} ${'Diff'.padStart(7)} ${'P neutral'.padStart(9)} ${'P wirksam'.padStart(9)} ${'Diff'.padStart(7)} ${'Spez.'.padStart(6)}   ${'Angr.'.padStart(5)} ${'mit Sp.'.padStart(7)} ${'Ø Flotte'.padStart(8)} ${'Ø Sp.'.padStart(6)}`);
   for (const race of RACE_IDS) {
     const gr = (k: string) => r[race]?.[k] ?? 0;

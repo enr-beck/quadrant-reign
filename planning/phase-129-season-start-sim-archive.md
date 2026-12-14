@@ -32,13 +32,13 @@
 ## Arbeitspakete
 - [x] Server: `startedAt` bei jeder neuen Partie setzen. Ist schon so (`create`/`restart`, getestet in `room.test.ts`); die Ableitung für Altstände entfällt, siehe Statuslog.
 - [x] Live: `startedAt` der laufenden Season korrigieren (2026-12-14, siehe Statuslog)
-- [ ] Test, der die Textausgabe eines kleinen Laufs festhält (vor dem Umbau)
-- [ ] `summarizeSimulation` + Formatter auf die Zusammenfassung umstellen (inkl. Spezialschiffe und Allianzen)
-- [ ] `--save` (Pfad, Dateiname, `meta`, `wip/` bei uncommitteten Änderungen), `simulations/wip/` in `.gitignore`
-- [ ] `simulate:compare` und `simulate:reference` (Skripte in `apps/server/package.json` und im Hauptordner)
-- [ ] Tests: Zusammenfassung eines Mini-Laufs, Dateiname/Parameter-Teil, `meta` mit vorgegebenen Git-Werten, `compare` mit Schwelle und Warnung (`apps/server/test/simulate.test.ts`, ggf. eigene Datei `simulateArchive.test.ts`)
+- [x] Textausgabe eines kleinen Laufs vor dem Umbau festgehalten. Nur als einmaliger Vergleich, nicht als dauerhafter Test, weil jede Balancing-Änderung ihn brechen würde (siehe Statuslog).
+- [x] `summarizeSimulation` + Formatter auf die Zusammenfassung umstellen (inkl. Spezialschiffe und Allianzen)
+- [x] `--save` (Pfad, Dateiname, `meta`, `wip/` bei uncommitteten Änderungen), `simulations/wip/` in `.gitignore`
+- [x] `simulate:compare` und `simulate:reference` (Skripte in `apps/server/package.json` und im Hauptordner)
+- [x] Tests: Zusammenfassung eines Mini-Laufs, Dateiname/Parameter-Teil, `meta` mit vorgegebenen Git-Werten, `compare` mit Schwelle und Warnung (`apps/server/test/simulate.test.ts`, ggf. eigene Datei `simulateArchive.test.ts`)
 - [ ] Referenzlauf 0.97.1 archivieren (Laufzeit messen und hier notieren)
-- [ ] Skill `balance-change`: Vorher-Lauf aus dem Archiv
+- [x] Skill `balance-change`: Vorher-Lauf aus dem Archiv
 - [ ] Version 0.98.0, CHANGELOG, Neuigkeiten (`/release`)
 
 ## Statuslog
@@ -53,5 +53,11 @@
 - 2026-12-14 21:44 UTC: **Live korrigiert** (mit Freigabe des Users):
   - Ablauf: Server gestoppt, Backup `2026-12-14T21-44-35Z-tick1820`. In `game.json` wurde nur `startedAt` ersetzt; die Datei wurde gegengeprüft (abgesehen von `startedAt` inhaltlich identisch), dann der Server gestartet.
   - Ergebnis: `/health` meldet ok (0.97.0, Tick 1820). Nach dem Neustart steht in `game.json` `startedAt` 2026-12-11T19:37:38.567Z.
+- 2026-12-14: **Simulationsarchiv umgesetzt.**
+  - `simulateReport.ts`: `summarizeSimulation` rechnet `SimulationSummary` (reine Zahlen, `null` statt NaN, JSON-verlustfrei), `formatSummary` erzeugt daraus den Text. Spezialschiffe nutzen `mergeSpecial`/`formatSpecialMerged`, Allianzen `summarizeAlliances`/`formatAllianceSummary`. Der alte Formatter in `simulateCli.ts` ist entfernt.
+  - Textausgabe vorher/nachher Zeichen für Zeichen gleich (`--ticks 200 --seeds 2 --ai 10 --players 1 --bucket 50 --theft 50 --diagnose 50 --special 1 --alliances 1`, `cmp` ohne Unterschied).
+  - `simulateArchive.ts`: `--save` und `--reference` (über `splitFlags`), `saveSimulation`, `readGit` (dirty = Änderungen unter `packages/game-core`/`apps/server`), `compare` mit `resolveRun` (Datei, `v<version>` = Referenzlauf, `latest`, `wip`) und `compareRuns` (`--min`, `--all`, Warnung bei anderen Parametern). Skripte `simulate:reference`/`simulate:compare` im Hauptordner und in `apps/server`; `simulations/wip/` in `.gitignore`.
+  - Tests: `apps/server/test/simulateArchive.test.ts` (6 Tests). Typecheck grün, Unit-Tests 128 Dateien / 1669 Tests grün.
+  - Abweichung vom Plan: Der „Text-Test vor dem Umbau“ ist kein dauerhafter Test, weil er bei jeder Balancing-Änderung brechen würde. Dauerhaft prüft der Test, dass `formatSummary` aus dem gespeicherten JSON denselben Text erzeugt.
 
 ## Offene Punkte

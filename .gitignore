@@ -12,3 +12,6 @@ apps/server/data/
 
 # Vorlage (alte Spieldokumentation), nicht veröffentlichen
 planning/reference/
+
+# Simulationsläufe mit uncommitteten Änderungen (Phase 129); saubere Läufe unter simulations/v*/ werden eingecheckt
+simulations/wip/

@@ -1,0 +1,341 @@
+/**
+ * Auswertung der Simulation (Phase 129): `summarizeSimulation` rechnet aus den Läufen eine reine Datenstruktur
+ * (`SimulationSummary`, als JSON speicherbar und vergleichbar), `formatSummary` macht daraus die Textausgabe.
+ * Text und Archiv kommen so aus denselben Zahlen.
+ */
+import {
+  getCreditsPerTick,
+  getEmpireScore,
+  getTitaniumPerTick,
+  RACE_IDS,
+  RESEARCH_IDS,
+  type EmpireId,
+  type HostileAction,
+  type HostileKind,
+} from '@quadrant-reign/game-core';
+import { formatAllianceSummary, summarizeAlliances, type AllianceSummary } from './simulateAlliances';
+import type { Group, RunResult, SimulationOptions, TheftSamples } from './simulateCli';
+import { formatSpecialMerged, mergeSpecial, type SpecialStats } from './simulateSpecial';
+
+const GROUPS: readonly Group[] = ['KI', 'passiv', 'aktiv'];
+const KINDS: readonly HostileKind[] = ['attack', 'recon', 'theft', 'sabotage'];
+
+/** Anzahl und Erfolgsquote (0–1, null ohne Fälle). */
+export interface Rate {
+  count: number;
+  rate: number | null;
+}
+
+export interface RaceEconomy {
+  quadrants: number;
+  score: number;
+  creditsPerTick: number;
+  titaniumPerTick: number;
+  researchTotal: number;
+  research: Record<string, number>;
+}
+
+export interface SimulationSummary {
+  setup: { seeds: number; ticks: number; ai: number; players: number; bucket: number; theft: number; diagnose: number };
+  /** Täter → Zielgruppe je Art, Summe über alle Seeds */
+  actions: Record<string, Record<Group, Rate>>;
+  /** je Ziel-Imperium und 100 Ticks; erster Treffer über alle Seeds (null = nie) */
+  perTarget: Record<Group, { attacksPer100: number; spyPer100: number; firstAttack: number | null; firstSpy: number | null }>;
+  timeline: { from: number; attacks: Record<Group, number>; spy: Record<Group, number> }[];
+  /** Kampfbilanz je KI-Rasse, Durchschnitt je Imperium */
+  combat: Record<string, { attacks: number; winRate: number | null; onPlayers: number; suffered: number; repelledRate: number | null; conquered: number; lost: number }>;
+  /** Stand am Ende, Durchschnitt je Imperium */
+  final: Record<Group, { quadrants: number; score: number }>;
+  decay: Record<Group, { events: number; ships: number }>;
+  rebuild: Record<Group, { demolished: number; dismissed: number }>;
+  /** Wirtschaft und Forschung je Rasse am Ende: KI und aktive Spieler */
+  races: { KI: Record<string, RaceEconomy>; aktiv?: Record<string, RaceEconomy> };
+  diagnose?: Record<
+    string,
+    {
+      defensePerQuadrant: number | null;
+      reportRate: number | null;
+      ratioEstimated: number | null;
+      ratioReal: number | null;
+      realAtLeast115Rate: number | null;
+      reconPerEmpire: number;
+      reconSuccessRate: number | null;
+    }
+  >;
+  theft?: Record<Group, { stockMedian: number | null; stockP90: number | null; gainMedian: number | null; gainP90: number | null; bunkeredMedian: number | null }>;
+  /** Summen der Spezialschiff-Auswertung je Rasse, wirksam und neutral */
+  special?: { seeds: number; real: SpecialStats; neutral: SpecialStats };
+  alliances?: { on: AllianceSummary; off: AllianceSummary };
+}
+
+/** Perzentil (0–1) einer Liste, ohne sie zu verändern; null ohne Werte. */
+function percentile(values: readonly number[], p: number): number | null {
+  if (values.length === 0) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted[Math.min(sorted.length - 1, Math.floor(p * sorted.length))]!;
+}
+
+const rate = (part: number, whole: number): number | null => (whole > 0 ? part / whole : null);
+const fromRecord = <T>(f: (g: Group) => T) => Object.fromEntries(GROUPS.map((g) => [g, f(g)])) as Record<Group, T>;
+
+/** Zahlen der Auswertung aus den Läufen (wirksam, neutral bei --special, ohne Diplomatie bei --alliances). */
+export function summarizeSimulation(
+  runs: readonly RunResult[],
+  options: SimulationOptions,
+  neutral: readonly RunResult[] = [],
+  withoutDiplomacy: readonly RunResult[] = [],
+): SimulationSummary {
+  const seeds = runs.length;
+  const perGroup = { KI: options.ai, passiv: options.players, aktiv: options.players } as Record<Group, number>;
+
+  const actions: Record<string, Record<Group, Rate>> = {};
+  for (const kind of KINDS) {
+    actions[kind] = fromRecord((target) => {
+      const list = runs.flatMap((r) => r.actions.filter((a) => a.kind === kind && r.groupOf[a.targetId] === target));
+      return { count: list.length, rate: rate(list.filter((a) => a.success).length, list.length) };
+    });
+  }
+
+  const perTarget = fromRecord((group) => {
+    const per100 = (spy: boolean) => {
+      const n = runs.reduce((sum, r) => sum + r.actions.filter((a) => r.groupOf[a.targetId] === group && (spy ? a.kind !== 'attack' : a.kind === 'attack')).length, 0);
+      return n / (seeds * perGroup[group]) / (options.ticks / 100);
+    };
+    const first = (attack: boolean) => {
+      const ticks = runs.flatMap((r) => r.actions.filter((a) => r.groupOf[a.targetId] === group && (a.kind === 'attack') === attack).map((a) => a.tick));
+      return ticks.length > 0 ? Math.min(...ticks) : null;
+    };
+    return { attacksPer100: per100(false), spyPer100: per100(true), firstAttack: first(true), firstSpy: first(false) };
+  });
+
+  const timeline: SimulationSummary['timeline'] = [];
+  for (let from = 0; from < options.ticks; from += options.bucket) {
+    const inBucket = (group: Group) => runs.flatMap((r) => r.actions.filter((a) => a.tick >= from && a.tick < from + options.bucket && r.groupOf[a.targetId] === group));
+    const attacks = fromRecord((g) => inBucket(g).filter((a) => a.kind === 'attack').length);
+    timeline.push({ from, attacks, spy: fromRecord((g) => inBucket(g).length - attacks[g]) });
+  }
+
+  const aiCount = (race: string) => runs.reduce((n, r) => n + Object.keys(r.groupOf).filter((id) => r.groupOf[id] === 'KI' && r.raceOf[id] === race).length, 0);
+
+  const combat: SimulationSummary['combat'] = {};
+  for (const race of RACE_IDS) {
+    const isRace = (r: RunResult, id: EmpireId) => r.groupOf[id] === 'KI' && r.raceOf[id] === race;
+    const count = aiCount(race);
+    if (count === 0) continue;
+    const attacks = runs.flatMap((r) => r.actions.filter((a) => a.kind === 'attack' && isRace(r, a.actorId)).map((a) => ({ a, r })));
+    const suffered = runs.flatMap((r) => r.actions.filter((a) => a.kind === 'attack' && isRace(r, a.targetId)));
+    const conquered = (list: readonly HostileAction[]) => list.reduce((sum, a) => sum + (a.kind === 'attack' ? a.quadrantsConquered : 0), 0);
+    combat[race] = {
+      attacks: attacks.length / count,
+      winRate: rate(attacks.filter(({ a }) => a.success).length, attacks.length),
+      onPlayers: attacks.filter(({ a, r }) => r.groupOf[a.targetId] !== 'KI').length / count,
+      suffered: suffered.length / count,
+      repelledRate: rate(suffered.filter((a) => !a.success).length, suffered.length),
+      conquered: conquered(attacks.map(({ a }) => a)) / count,
+      lost: conquered(suffered) / count,
+    };
+  }
+
+  const final = fromRecord((group) => {
+    const empires = runs.flatMap((r) => Object.values(r.final.empires).filter((e) => r.groupOf[e.id] === group));
+    const avg = (f: (e: (typeof empires)[number]) => number) => empires.reduce((sum, e) => sum + f(e), 0) / Math.max(1, empires.length);
+    return { quadrants: avg((e) => e.quadrants), score: avg(getEmpireScore) };
+  });
+
+  const raceEconomy = (group: Group) => {
+    const out: Record<string, RaceEconomy> = {};
+    for (const race of RACE_IDS) {
+      const empires = runs.flatMap((r) => Object.values(r.final.empires).filter((e) => r.groupOf[e.id] === group && e.race === race));
+      if (empires.length === 0) continue;
+      const avg = (f: (e: (typeof empires)[number]) => number) => empires.reduce((sum, e) => sum + f(e), 0) / empires.length;
+      out[race] = {
+        quadrants: avg((e) => e.quadrants),
+        score: avg(getEmpireScore),
+        creditsPerTick: avg(getCreditsPerTick),
+        titaniumPerTick: avg(getTitaniumPerTick),
+        researchTotal: avg((e) => RESEARCH_IDS.reduce((sum, r) => sum + e.research[r], 0)),
+        research: Object.fromEntries(RESEARCH_IDS.map((r) => [r, avg((e) => e.research[r])])),
+      };
+    }
+    return out;
+  };
+
+  const summary: SimulationSummary = {
+    setup: { seeds, ticks: options.ticks, ai: options.ai, players: options.players, bucket: options.bucket, theft: options.theft, diagnose: options.diagnose },
+    actions,
+    perTarget,
+    timeline,
+    combat,
+    final,
+    decay: fromRecord((g) => ({ events: runs.reduce((sum, r) => sum + r.decay[g].events, 0), ships: runs.reduce((sum, r) => sum + r.decay[g].ships, 0) })),
+    rebuild: fromRecord((g) => ({
+      demolished: runs.reduce((sum, r) => sum + r.rebuild[g].demolished, 0),
+      dismissed: runs.reduce((sum, r) => sum + r.rebuild[g].dismissed, 0),
+    })),
+    races: { KI: raceEconomy('KI'), ...(options.players > 0 ? { aktiv: raceEconomy('aktiv') } : {}) },
+  };
+
+  if (options.diagnose > 0) {
+    const diagnose: NonNullable<SimulationSummary['diagnose']> = {};
+    for (const race of RACE_IDS) {
+      const count = aiCount(race);
+      if (count === 0) continue;
+      const all = (key: 'defensePerQuadrant' | 'ratioEstimated' | 'ratioReal') => runs.flatMap((r) => r.diagnose[key][race] ?? []);
+      const sum = (key: 'pairs' | 'withIntel') => runs.reduce((n, r) => n + (r.diagnose[key][race] ?? 0), 0);
+      const real = all('ratioReal');
+      const recon = runs.flatMap((r) => r.actions.filter((a) => a.kind === 'recon' && r.groupOf[a.targetId] === 'KI' && r.raceOf[a.targetId] === race));
+      diagnose[race] = {
+        defensePerQuadrant: percentile(all('defensePerQuadrant'), 0.5),
+        reportRate: rate(sum('withIntel'), sum('pairs')),
+        ratioEstimated: percentile(all('ratioEstimated'), 0.5),
+        ratioReal: percentile(real, 0.5),
+        realAtLeast115Rate: rate(real.filter((v) => v >= 1.15).length, real.length),
+        reconPerEmpire: recon.length / count,
+        reconSuccessRate: rate(recon.filter((a) => a.success).length, recon.length),
+      };
+    }
+    summary.diagnose = diagnose;
+  }
+
+  if (options.theft > 0) {
+    summary.theft = fromRecord((group) => {
+      const all = (key: keyof TheftSamples) => runs.flatMap((r) => r.theft[key][group]);
+      return {
+        stockMedian: percentile(all('stock'), 0.5),
+        stockP90: percentile(all('stock'), 0.9),
+        gainMedian: percentile(all('gain'), 0.5),
+        gainP90: percentile(all('gain'), 0.9),
+        bunkeredMedian: percentile(all('bunkered'), 0.5),
+      };
+    });
+  }
+
+  if (options.special > 0) {
+    summary.special = { seeds, real: mergeSpecial(runs.map((r) => r.special ?? {})), neutral: mergeSpecial(neutral.map((r) => r.special ?? {})) };
+  }
+  if (options.alliances > 0) {
+    summary.alliances = { on: summarizeAlliances(runs.map((r) => r.alliances!)), off: summarizeAlliances(withoutDiplomacy.map((r) => r.alliances!)) };
+  }
+  return summary;
+}
+
+/** Kurzname einer Forschung für die Tabelle (Anfangsbuchstaben der Wörter, z. B. economicDevelopment → eD). */
+const researchShort = (id: string) => id.replace(/^(.)[a-z]*/, '$1').replace(/([A-Z])[a-z]*/g, '$1').padStart(3);
+const pct = (r: number | null) => (r === null ? '–' : `${Math.round(r * 100)} %`);
+const num = (n: number | null, digits = 1) => (n ?? NaN).toFixed(digits).replace(/\.0+$/, '');
+
+/** Textausgabe der Auswertung. */
+export function formatSummary(s: SimulationSummary): string[] {
+  const out: string[] = [];
+  const { setup } = s;
+  out.push(`Simulation: ${setup.seeds} Seeds × ${setup.ticks} Ticks, ${setup.ai} KI, je ${setup.players} passive und aktive Spieler`);
+  out.push('');
+
+  // 1. Täter → Ziel je Art, mit Erfolgsquote
+  out.push('Aktionen je Art (Täter → Ziel), Summe über alle Seeds, Erfolgsquote in Klammern:');
+  for (const [kind, byGroup] of Object.entries(s.actions)) {
+    const cells = GROUPS.map((target) => `→ ${target}: ${byGroup[target].count} (${pct(byGroup[target].rate)})`);
+    out.push(`  ${kind.padEnd(9)} ${cells.join('   ')}`);
+  }
+  out.push('');
+
+  // 2. Je Ziel-Imperium: wie oft getroffen, je 100 Ticks
+  out.push('Je Ziel-Imperium und 100 Ticks (Durchschnitt), erster Treffer (frühester Tick über alle Seeds):');
+  for (const group of GROUPS) {
+    const t = s.perTarget[group];
+    const first = (tick: number | null) => (tick === null ? '–' : String(tick)).padStart(4);
+    out.push(
+      `  ${group.padEnd(7)} Angriffe ${num(t.attacksPer100, 2).padStart(5)}  Spionage ${num(t.spyPer100, 2).padStart(5)}` +
+        `   erster Angriff Tick ${first(t.firstAttack)}, erste Spionage Tick ${first(t.firstSpy)}`,
+    );
+  }
+  out.push('');
+
+  // 3. Verlauf: Angriffe und Spionage je Zeitabschnitt und Zielgruppe
+  out.push(`Verlauf je ${setup.bucket} Ticks (Summe über alle Seeds): Angriffe / Spionage auf KI | passiv | aktiv`);
+  for (const b of s.timeline) {
+    const cells = GROUPS.map((g) => `${String(b.attacks[g]).padStart(4)} / ${String(b.spy[g]).padEnd(5)}`);
+    out.push(`  Tick ${String(b.from).padStart(5)}–${String(b.from + setup.bucket - 1).padEnd(5)} ${cells.join(' | ')}`);
+  }
+  out.push('');
+
+  // 4. Kampfbilanz je KI-Rasse (je Imperium)
+  out.push('Kampfbilanz je KI-Rasse (Durchschnitt je Imperium): Angriffe (Siege), davon auf Spieler, erlitten (abgewehrt), Quadranten erobert / verloren');
+  for (const [race, c] of Object.entries(s.combat)) {
+    const per = (n: number) => num(n).padStart(7);
+    out.push(
+      `  ${race.padEnd(11)} ${per(c.attacks)} (${pct(c.winRate).padStart(5)})  Spieler ${per(c.onPlayers)}   ` +
+        `erlitten ${per(c.suffered)} (${pct(c.repelledRate).padStart(5)})   Quadr. ${per(c.conquered)} / ${per(c.lost)}`,
+    );
+  }
+  out.push('');
+
+  // 5. Stand am Ende: Quadranten und Punkte je Gruppe
+  out.push('Stand am Ende (Durchschnitt je Imperium):');
+  for (const group of GROUPS) {
+    out.push(`  ${group.padEnd(7)} Quadranten ${num(s.final[group].quadrants).padStart(7)}   Punkte ${num(s.final[group].score, 0).padStart(8)}`);
+  }
+  out.push('');
+
+  // 5b. Verfall über der Kapazität (Phase 77)
+  out.push('Verfall über der Kapazität (Summe über alle Seeds): Ticks mit Verfall, verlorene Schiffe');
+  for (const group of GROUPS) out.push(`  ${group.padEnd(7)} ${String(s.decay[group].events).padStart(6)} Ticks   ${String(s.decay[group].ships).padStart(7)} Schiffe`);
+  out.push('');
+
+  // 5c. Abriss und Schiffstausch (Phase 79)
+  out.push('Abriss und Schiffstausch (Summe über alle Seeds): abgerissene Minen/Raumhäfen, entlassene Schiffe');
+  for (const group of GROUPS) {
+    out.push(`  ${group.padEnd(7)} ${String(s.rebuild[group].demolished).padStart(7)} Gebäude   ${String(s.rebuild[group].dismissed).padStart(7)} Schiffe`);
+  }
+  out.push('');
+
+  // 6. Wirtschaft und Forschung je Rasse am Ende: KI (Phase 50) und aktive Spieler
+  const raceTable = (rows: Record<string, RaceEconomy>, title: string) => {
+    out.push(`${title} am Ende (Durchschnitt): Quadranten, Punkte, Credits/Tick, Titanium/Tick, Forschungsstufen`);
+    out.push(`  ${''.padEnd(11)} ${'Quadr.'.padStart(7)} ${'Punkte'.padStart(8)} ${'Cr/T'.padStart(6)} ${'Ti/T'.padStart(6)} ${'Σ F.'.padStart(5)}   ${RESEARCH_IDS.map(researchShort).join(' ')}`);
+    for (const [race, e] of Object.entries(rows)) {
+      const levels = RESEARCH_IDS.map((r) => num(e.research[r] ?? 0).padStart(researchShort(r).length));
+      out.push(
+        `  ${race.padEnd(11)} ${num(e.quadrants).padStart(7)} ${num(e.score, 0).padStart(8)} ` +
+          `${num(e.creditsPerTick, 0).padStart(6)} ${num(e.titaniumPerTick, 0).padStart(6)} ${num(e.researchTotal).padStart(5)}   ${levels.join(' ')}`,
+      );
+    }
+  };
+  raceTable(s.races.KI, 'Je KI-Rasse');
+  if (s.races.aktiv) {
+    out.push('');
+    raceTable(s.races.aktiv, 'Je Rasse der aktiven Spieler');
+  }
+
+  // 7. Diagnose je KI-Rasse als Ziel (Phase 80)
+  if (s.diagnose) {
+    out.push('');
+    out.push(`Diagnose je KI-Rasse als Ziel (Stichprobe alle ${setup.diagnose} Ticks, Median über Stichproben und Seeds):`);
+    out.push('  V/Q = Verteidigung je Quadrant; Bericht = Anteil der KI-Angreifer (mit Flotte, Ziel erlaubt) mit brauchbarem Bericht;');
+    out.push('  A/V geschätzt bzw. echt = Angriffskraft der Angriffsflotte ÷ Verteidigung (Angriff ab attackMargin); Aufklärung = Missionen je Imperium (Erfolg)');
+    out.push(`  ${''.padEnd(11)} ${'V/Q'.padStart(7)} ${'Bericht'.padStart(8)} ${'A/V geschätzt'.padStart(14)} ${'A/V echt'.padStart(9)} ${'≥ 1,15 echt'.padStart(12)}   Aufklärung`);
+    for (const [race, d] of Object.entries(s.diagnose)) {
+      out.push(
+        `  ${race.padEnd(11)} ${num(d.defensePerQuadrant).padStart(7)} ${pct(d.reportRate).padStart(8)} ` +
+          `${num(d.ratioEstimated, 2).padStart(14)} ${num(d.ratioReal, 2).padStart(9)} ` +
+          `${pct(d.realAtLeast115Rate).padStart(12)}   ${num(d.reconPerEmpire).padStart(6)} (${pct(d.reconSuccessRate)})`,
+      );
+    }
+  }
+
+  // 8. Raub-Auswertung (Phase 68)
+  if (s.theft) {
+    out.push('');
+    out.push(`Raub-Auswertung (Stichprobe alle ${setup.theft} Ticks): Median / 90. Perzentil`);
+    out.push('  Vorrat = ungeschützter Vorrat in Ticks eigenen Einkommens; Beute = Raub eines KI-Diebs in Ticks seines Einkommens');
+    for (const group of GROUPS) {
+      const t = s.theft[group];
+      const pair = (median: number | null, p90: number | null, digits: number) => `${num(median, digits).padStart(7)} / ${num(p90, digits).padEnd(7)}`;
+      out.push(`  ${group.padEnd(7)} Vorrat ${pair(t.stockMedian, t.stockP90, 1)}  Beute ${pair(t.gainMedian, t.gainP90, 2)}  im Bunker ${pct(t.bunkeredMedian)}`);
+    }
+  }
+
+  if (s.special) out.push(...formatSpecialMerged(s.special.real, s.special.neutral, s.special.seeds));
+  if (s.alliances) out.push('', ...formatAllianceSummary(s.alliances.on, s.alliances.off));
+  return out;
+}

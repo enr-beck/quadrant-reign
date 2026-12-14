@@ -19,6 +19,8 @@
     "backup": "npm run backup -w apps/server --",
     "season": "npm run season -w apps/server --",
     "simulate": "npm run simulate -w apps/server --",
+    "simulate:reference": "npm run simulate:reference -w apps/server --",
+    "simulate:compare": "npm run simulate:compare -w apps/server --",
     "docs": "npm run docs -w apps/web"
   },
   "devDependencies": {

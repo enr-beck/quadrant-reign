@@ -64,24 +64,63 @@ const mean = (values: readonly number[]) => (values.length === 0 ? 0 : values.re
 const fmt = (n: number) => Math.round(n).toLocaleString('de-DE');
 const avgOf = (stats: readonly AllianceStats[], pick: (s: AllianceStats) => number) => mean(stats.map(pick));
 
-/** Vergleich mit / ohne KI-Allianzen; `on` und `off` je Seed in gleicher Reihenfolge. */
-export function formatAlliances(on: readonly AllianceStats[], off: readonly AllianceStats[]): string[] {
+/** Durchschnitt je Seed (Phase 129: Grundlage für Text und Archiv). */
+export interface AllianceSummary {
+  alliances: number;
+  members: number;
+  alliedAi: number;
+  aiCount: number;
+  founded: number;
+  left: number;
+  kicked: number;
+  scoreAllied: number;
+  scoreAlone: number;
+  scoreAi: number;
+  scoreActive: number;
+  scorePassive: number;
+  bestActiveRank: number;
+  attacksOnHumans: number;
+  attacksOnAi: number;
+}
+
+export function summarizeAlliances(stats: readonly AllianceStats[]): AllianceSummary {
+  const avg = (pick: (s: AllianceStats) => number) => avgOf(stats, pick);
+  return {
+    alliances: avg((s) => s.alliances),
+    members: mean(stats.flatMap((s) => s.sizes)),
+    alliedAi: avg((s) => s.alliedAi),
+    aiCount: avg((s) => s.aiCount),
+    founded: avg((s) => s.founded),
+    left: avg((s) => s.left),
+    kicked: avg((s) => s.kicked),
+    scoreAllied: avg((s) => mean(s.scoreAllied)),
+    scoreAlone: avg((s) => mean(s.scoreAlone)),
+    scoreAi: avg((s) => mean([...s.scoreAllied, ...s.scoreAlone])),
+    scoreActive: avg((s) => mean(s.scoreActive)),
+    scorePassive: avg((s) => mean(s.scorePassive)),
+    bestActiveRank: avg((s) => s.bestActiveRank ?? 0),
+    attacksOnHumans: avg((s) => s.attacksOnHumans),
+    attacksOnAi: avg((s) => s.attacksOnAi),
+  };
+}
+
+/** Vergleich mit / ohne KI-Allianzen aus den Durchschnitten je Seed. */
+export function formatAllianceSummary(on: AllianceSummary, off: AllianceSummary): string[] {
   const out: string[] = [];
   out.push('KI-Allianzen (Phase 127): mit Diplomatie vs. ohne (gleiche Seeds), Durchschnitt je Seed:');
   out.push(
-    `  Allianzen am Ende ${avgOf(on, (s) => s.alliances).toFixed(1)}, Mitglieder ${mean(on.flatMap((s) => s.sizes)).toFixed(1)}, ` +
-      `verbündete KI ${avgOf(on, (s) => s.alliedAi).toFixed(1)} von ${avgOf(on, (s) => s.aiCount).toFixed(0)}` +
-      ` (gegründet ${avgOf(on, (s) => s.founded).toFixed(1)}, ausgetreten ${avgOf(on, (s) => s.left).toFixed(1)}, entfernt ${avgOf(on, (s) => s.kicked).toFixed(1)})`,
+    `  Allianzen am Ende ${on.alliances.toFixed(1)}, Mitglieder ${on.members.toFixed(1)}, ` +
+      `verbündete KI ${on.alliedAi.toFixed(1)} von ${on.aiCount.toFixed(0)}` +
+      ` (gegründet ${on.founded.toFixed(1)}, ausgetreten ${on.left.toFixed(1)}, entfernt ${on.kicked.toFixed(1)})`,
   );
-  const row = (label: string, pick: (s: AllianceStats) => number) =>
-    `  ${label.padEnd(28)} mit ${fmt(avgOf(on, pick)).padStart(9)}   ohne ${fmt(avgOf(off, pick)).padStart(9)}`;
-  out.push(row('Punkte KI verbündet', (s) => mean(s.scoreAllied)));
-  out.push(row('Punkte KI allein', (s) => mean(s.scoreAlone)));
-  out.push(row('Punkte KI gesamt', (s) => mean([...s.scoreAllied, ...s.scoreAlone])));
-  out.push(row('Punkte aktive Spieler', (s) => mean(s.scoreActive)));
-  out.push(row('Punkte passive Spieler', (s) => mean(s.scorePassive)));
-  out.push(row('bester Rang aktiver Spieler', (s) => s.bestActiveRank ?? 0));
-  out.push(row('Angriffe KI → Mensch', (s) => s.attacksOnHumans));
-  out.push(row('Angriffe KI → KI', (s) => s.attacksOnAi));
+  const row = (label: string, key: keyof AllianceSummary) => `  ${label.padEnd(28)} mit ${fmt(on[key]).padStart(9)}   ohne ${fmt(off[key]).padStart(9)}`;
+  out.push(row('Punkte KI verbündet', 'scoreAllied'));
+  out.push(row('Punkte KI allein', 'scoreAlone'));
+  out.push(row('Punkte KI gesamt', 'scoreAi'));
+  out.push(row('Punkte aktive Spieler', 'scoreActive'));
+  out.push(row('Punkte passive Spieler', 'scorePassive'));
+  out.push(row('bester Rang aktiver Spieler', 'bestActiveRank'));
+  out.push(row('Angriffe KI → Mensch', 'attacksOnHumans'));
+  out.push(row('Angriffe KI → KI', 'attacksOnAi'));
   return out;
 }
