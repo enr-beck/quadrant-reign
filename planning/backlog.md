@@ -146,15 +146,10 @@ Nur offene Ideen, grob nach Thema gruppiert. Erst bei Beginn bekommen sie eine P
   21. **Tick-Uhr** (nur online): Countdown bis zum nächsten Tick, Tickrate der Welt.
   22. **Allianz-Rangliste kompakt** (nur online): Platz der eigenen Allianz ±2 (Daten aus Phase 117).
   Zu klären je Panel: reicht die Spielersicht (online z. B. Kurs-Verlauf, Punkte von gestern), sonst Server/Protokoll → Minor. Panels, die nur online Sinn ergeben, im Einzelspiel nicht anbieten.
-- [ ] **Kommandozentrale: Einstellungen der übrigen Panels, Vorlagen, Smartphone-Layout** (offener Punkt aus [Phase 122](phase-122-overview-panel-settings.md); User 2026-12-14 hat alle Vorschläge angehakt). Gemeinsames Format (`options` je Layout-Eintrag, Standardwerte in `OVERVIEW_PANEL_OPTIONS`, `constants/overview.ts`), Zahnrad, Einklappen und Zurücksetzen gibt es seit Phase 122; neue Einstellungen brauchen nur einen Eintrag dort, Texte und die Anzeige im Panel.
-  - **Imperium:** Abschnitte (Rohstoffe, Gebiet, Einrichtungen) ein/aus; Produktion je Tick neben dem Bestand; Anteile der Einrichtungen ausblenden; Kopf kompakt ohne Wappen.
-  - **Flotten:** eigene, feindliche oder alle Bewegungen; Heimatflotte ausblenden; nach Ankunft sortieren; Schiffsarten der Heimatflotte filtern.
-  - **Verlauf:** gewählte Kennzahl merken (heute nur Komponentenzustand); Zeitraum (letzte 50/200 Ticks, alles); zwei Kennzahlen gleichzeitig; Trend je Tick.
-  - **Schutz & Bedrohung:** Abschnitte ein/aus; bemerkte Spionage ein/aus; Anzahl der feindlichen Aktionen (heute `OVERVIEW_HOSTILE_EVENTS`); nur bei Gefahr zeigen.
-  - **Prognose:** Warteschlangen wählen; Rohstoffe wählen; ganze Schlange statt nur des nächsten Auftrags; nur Aufträge mit fehlenden Rohstoffen.
-  - **Rangliste:** ±2/±5 Nachbarn (heute `OVERVIEW_RANKING_NEIGHBOURS`); Punkte oder Quadranten; nur angreifbare Imperien; Allianz-Rangliste.
-  - **Markt:** Titanium, Nexium oder beide; eigene Aufträge mit Restlaufzeit; Preisänderung zum letzten Tick bzw. zur Vorwoche; Preis-Alarm bei selbst gesetzter Grenze.
-  - **Aufträge/Notizen:** nur den nächsten Auftrag; Belohnung ausblenden; Höhe des Notizfelds; Zeilen `- [ ]` als abhakbare Liste.
+- [ ] **Kommandozentrale: aufwendige Panel-Einstellungen, Vorlagen, Smartphone-Layout** (offene Punkte aus [Phase 123](phase-123-overview-more-panel-settings.md); User 2026-12-14: bewusst später). Alle Panels haben seit 0.95.0 Einstellungen im gemeinsamen Format (`OVERVIEW_PANEL_OPTIONS`).
+  - **Verlauf:** zwei Kennzahlen gleichzeitig (`LineChart` kann heute nur eine Linie).
+  - **Markt:** Preis-Alarm bei selbst gesetzter Grenze je Ware (braucht eine neue Art Einstellung mit Zahleneingabe, `OverviewOptionSpec` kennt nur Schalter, Auswahl und Menge).
+  - **Notizen:** Zeilen `- [ ]` als abhakbare Checkliste (Lese-/Bearbeiten-Modus im Notizfeld).
   - **Dazu:** Layout-Vorlagen („Wirtschaft“, „Angriff“, „Einsteiger“) setzen Panels und Einstellungen auf einmal; eigenes Layout fürs Smartphone.
 - [ ] **Galaxie: Inhalte der Spalte „Status“ als Label?** (User, 2026-12-12): Bestandsaufnahme, was alles in der Status-Spalte erscheinen kann (seit 0.80.2 nur Einschränkungen wie Wartezeit, Racherecht). Prüfen, ob sich das wie der Angriffs-Status (0.81.1) als Label neben dem Namen zeigen lässt und die Spalte dann entfallen kann.
 - [ ] **Forschungsbaum als Grafik** (offener Punkt aus Phase 8): Heute Tabellen je Ebene; als Grafik mit Linien zwischen Voraussetzungen.

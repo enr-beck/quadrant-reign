@@ -311,6 +311,16 @@ forEachWidth((width) => {
     await expectMobileLayout(page, width, 'Kommandozentrale mit eingeklapptem Panel');
   });
 
+  test('Einstellungen von Imperium und Rangliste passen auf den Bildschirm (Phase 123)', async ({ page }) => {
+    await startGame(page);
+    const empire = page.locator('.overview-slot[data-panel="empire"]');
+    await empire.getByRole('button', { name: 'Einstellungen: Imperium' }).tap();
+    await empire.locator('.panel-settings').getByRole('button', { name: 'Produktion je Tick anzeigen' }).tap();
+    await expect(empire.locator('.panel-settings')).toBeVisible();
+    await expectMobileLayout(page, width, 'Kommandozentrale mit Einstellungen des Imperiums');
+    await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-kommandozentrale-imperium-einstellungen.png`);
+  });
+
   test('alle Ansichten passen auf den Bildschirm', async ({ page }) => {
     // Lang (jede Ansicht mit Layoutprüfung und Screenshot)
     test.slow();

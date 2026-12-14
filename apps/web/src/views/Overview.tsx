@@ -6,12 +6,22 @@ import {
   getResourceDeltaPerTick,
   getShipProduction,
   MISSIONS,
+  OVERVIEW_HISTORY_METRICS,
   TUTORIAL_MISSION_COUNT,
   type Empire,
   type EmpireSample,
   type GameEvent,
   defaultOverviewLayout,
+  filterFleets,
+  getHistoryTrend,
+  getHistoryWindow,
   getOverviewPanelOptions,
+  getThreatOverview,
+  isThreatened,
+  setOverviewPanelOption,
+  type ConfigurableOverviewPanel,
+  type OverviewOptionValue,
+  type OverviewPanelOptions,
   getRecentEvents,
   getVisibleIdleWarnings,
   isConfigurablePanel,
@@ -52,7 +62,8 @@ function questPanelVisible(empire: Empire, recent: readonly GameEvent[]): boolea
   return empire.missionsDone.length < MISSIONS.length || recent.some((ev) => ev.type === 'MISSION_COMPLETED');
 }
 
-function QuestPanel({ empire, recent, navigate }: { empire: Empire; recent: readonly GameEvent[]; navigate: Navigate }) {
+/** Einstellungen (Phase 123): nur der nächste Auftrag (ohne Blättern), Belohnung anzeigen. */
+function QuestPanel({ empire, recent, options, navigate }: { empire: Empire; recent: readonly GameEvent[]; options: OverviewPanelOptions['quest']; navigate: Navigate }) {
   const i18n = useI18n();
   const { m, fmt } = i18n;
   const t = m.quests;
@@ -69,7 +80,7 @@ function QuestPanel({ empire, recent, navigate }: { empire: Empire; recent: read
   const tutorialIds = new Set(MISSIONS.slice(0, TUTORIAL_MISSION_COUNT).map((q) => q.id));
   const inTutorial = active.some((q) => tutorialIds.has(q.id));
   // Erledigte Aufträge fallen weg: die Auswahl bleibt in der Liste
-  const index = Math.min(selected, Math.max(0, active.length - 1));
+  const index = options.onlyNext ? 0 : Math.min(selected, Math.max(0, active.length - 1));
   const shown = active.slice(index, index + 1);
   return (
     <Panel help="quests"
@@ -78,7 +89,7 @@ function QuestPanel({ empire, recent, navigate }: { empire: Empire; recent: read
       aside={inTutorial ? <span className="tag">{t.tutorial}</span> : undefined}
     >
       {active.length === 0 && <p className="dim">{t.waiting}</p>}
-      {active.length > 1 && (
+      {active.length > 1 && !options.onlyNext && (
         <div className="quest-nav" role="group" aria-label={t.navLabel}>
           <button type="button" className="icon" aria-label={t.previous} title={t.previous} onClick={() => setSelected((index + active.length - 1) % active.length)}>
             ‹
@@ -107,6 +118,7 @@ function QuestPanel({ empire, recent, navigate }: { empire: Empire; recent: read
               {t.progress(fmt(progress.current), fmt(progress.target))}{' '}
               <Meter value={progress.current} max={progress.target} label={t.progressLabel} />
             </p>
+            {options.reward && (
             <p>
               {t.reward}{' '}
               <span className="good">
@@ -119,6 +131,7 @@ function QuestPanel({ empire, recent, navigate }: { empire: Empire; recent: read
                 )}
               </span>
             </p>
+            )}
             <button onClick={() => navigate(questTab(mission.goal))}>{t.open}</button>
             </div>
           </div>
@@ -129,7 +142,7 @@ function QuestPanel({ empire, recent, navigate }: { empire: Empire; recent: read
 }
 
 type Metric = keyof EmpireSample;
-const METRICS: readonly Metric[] = ['points', 'rank', 'quadrants', 'credits', 'titanium'];
+const METRICS: readonly Metric[] = OVERVIEW_HISTORY_METRICS;
 /**
  * Mengen nie unter 0, Plätze ab 1; alle Kennzahlen sind ganzzahlig.
  * Bei Mengen umfasst die Achse mindestens diesen Anteil des größten Werts, damit kleine Änderungen klein aussehen.
@@ -143,12 +156,17 @@ const SCALES: Record<Metric, ScaleOptions> = {
   titanium: { integer: true, floor: 0 },
 };
 
-/** Verlauf des eigenen Imperiums je Kennzahl; beim Platz steht Platz 1 oben. */
-function HistoryPanel({ empire, tick }: { empire: Empire; tick: number }) {
+/**
+ * Verlauf des eigenen Imperiums je Kennzahl; beim Platz steht Platz 1 oben. Einstellungen (Phase 123): die gewählte
+ * Kennzahl wird gemerkt, Zeitraum, Trend je Tick.
+ */
+function HistoryPanel({ empire, tick, options, onMetric }: { empire: Empire; tick: number; options: OverviewPanelOptions['history']; onMetric: (metric: Metric) => void }) {
   const { m, fmt, fmtShort } = useI18n();
   const t = m.overview.history;
-  const [metric, setMetric] = useState<Metric>('points');
-  const values = empire.history.map((s) => s[metric]);
+  const metric = options.metric;
+  const setMetric = onMetric;
+  const values = getHistoryWindow(empire.history, options.period).map((s) => s[metric]);
+  const trend = options.trend ? getHistoryTrend(values) : null;
   const n = values.length;
   if (n === 0) return null;
   const format = metric === 'rank' ? (v: number) => t.rankValue(fmt(v)) : fmtShort;
@@ -185,6 +203,11 @@ function HistoryPanel({ empire, tick }: { empire: Empire; tick: number }) {
         invert={metric === 'rank'}
         scale={metric === 'rank' ? SCALES.rank : { ...SCALES[metric], minSpan: Math.max(...values) * MIN_SPAN_SHARE }}
       />
+      {trend && (
+        <p className="dim small history-trend">
+          {t.trend(`${trend.perTick > 0 ? '+' : trend.perTick < 0 ? '−' : '±'}${fmtShort(Math.abs(Math.round(trend.perTick * 10) / 10))}`, fmt(trend.ticks))}
+        </p>
+      )}
     </Panel>
   );
 }
@@ -212,84 +235,111 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
     if (!savedLayout) saveLayout(currentLayout());
     setEditing(true);
   };
+  const opt = <P extends ConfigurableOverviewPanel>(id: P) => getOverviewPanelOptions(savedLayout, id);
   const options = {
-    recent: getOverviewPanelOptions(savedLayout, 'recent'),
-    queue: getOverviewPanelOptions(savedLayout, 'queue'),
-    idle: getOverviewPanelOptions(savedLayout, 'idle'),
+    recent: opt('recent'),
+    queue: opt('queue'),
+    idle: opt('idle'),
+    empire: opt('empire'),
+    fleets: opt('fleets'),
+    history: opt('history'),
+    threats: opt('threats'),
+    forecast: opt('forecast'),
+    ranking: opt('ranking'),
+    market: opt('market'),
+    quest: opt('quest'),
+    notes: opt('notes'),
   };
+  const setOption = (id: ConfigurableOverviewPanel, key: string, value: OverviewOptionValue) => saveLayout(setOverviewPanelOption(currentLayout(), id, key, value));
+  const sections = options.empire.sections;
   // „Neu“ unter „Letzte Ereignisse“: seit dem letzten Besuch der Kommandozentrale (UI-Zustand im Browser)
   const [seenTick] = useState(() => loadSeenTick(browserStorage(), view.playerId, view.tick));
   useEffect(() => saveSeenTick(browserStorage(), view.playerId, view.tick), [view.playerId, view.tick]);
 
   const panels: Record<OverviewPanelId, ReactNode> = {
     empire: (
-      <Panel className="empire-panel" title={`${e.name} · ${m.races[e.race].name}`} aside={<Emblem emblem={e.emblem} size={40} label={m.emblem.title} />}>
+      <Panel className="empire-panel" title={`${e.name} · ${m.races[e.race].name}`} aside={options.empire.emblem ? <Emblem emblem={e.emblem} size={40} label={m.emblem.title} /> : undefined}>
         {/* Drei Gruppen als eigene Tabellen: die breite „/ Tick“-Spalte der Ressourcen bestimmt nicht die Breite der Gebäudenamen.
             Auf breiten Bildschirmen (0.90.4) stehen Ressourcen und Gebiet in der ersten Spalte, die Einrichtungen auf zwei Spalten verteilt. */}
         <div className="empire-cols">
+        {(sections.includes('resources') || sections.includes('territory')) && (
         <div className="empire-col">
+        {sections.includes('resources') && (
+        <>
         <h3 className="kv-group">{t.groups.resources}</h3>
         <table className="kv empire-kv" aria-label={t.groups.resources}>
           <tbody>
-            <tr><th><IconText name="credits">{m.common.credits}</IconText></th><td><Num value={e.resources.credits} /></td><td className="dim">{perTick(delta.credits)}</td></tr>
-            <tr><th><IconText name="titanium">{m.common.titanium}</IconText></th><td><Num value={e.resources.titanium} /></td><td className="dim">{perTick(delta.titanium)}</td></tr>
+            <tr><th><IconText name="credits">{m.common.credits}</IconText></th><td><Num value={e.resources.credits} /></td>{options.empire.production && <td className="dim">{perTick(delta.credits)}</td>}</tr>
+            <tr><th><IconText name="titanium">{m.common.titanium}</IconText></th><td><Num value={e.resources.titanium} /></td>{options.empire.production && <td className="dim">{perTick(delta.titanium)}</td>}</tr>
             {(e.resources.nexium > 0 || e.buildings.refinery > 0 || shipProduction.nexium > 0) && (
-              <tr><th><IconText name="nexium">{m.common.nexium}</IconText></th><td><Num value={e.resources.nexium} /></td><td className="dim">{perTick(delta.nexium)}</td></tr>
+              <tr><th><IconText name="nexium">{m.common.nexium}</IconText></th><td><Num value={e.resources.nexium} /></td>{options.empire.production && <td className="dim">{perTick(delta.nexium)}</td>}</tr>
             )}
           </tbody>
         </table>
-        {(shipProduction.titanium > 0 || shipProduction.nexium > 0) && (
+        {options.empire.production && (shipProduction.titanium > 0 || shipProduction.nexium > 0) && (
           <p className="dim small" data-testid="ship-production">{t.shipProduction(fmt(shipProduction.titanium), fmt(shipProduction.nexium))}</p>
         )}
+        </>
+        )}
+        {sections.includes('territory') && (
+        <>
         <h3 className="kv-group">{t.groups.territory}</h3>
         <table className="kv empire-kv" aria-label={t.groups.territory}>
           <tbody>
             <tr><th><IconText name="quadrants">{m.status.quadrants}</IconText></th><td>{fmt(e.quadrants)}</td><td className="dim">{m.status.free(fmt(getFreeQuadrants(e)))}</td></tr>
           </tbody>
         </table>
+        </>
+        )}
         </div>
+        )}
+        {sections.includes('buildings') && (
         <div className="empire-col buildings">
         <h3 className="kv-group">{t.groups.buildings}</h3>
         <table className="kv empire-kv empire-buildings" aria-label={t.groups.buildings}>
           <tbody style={{ '--rows': buildingRows } as CSSProperties}>
             {BUILDING_IDS.map((b, i) => (
-              <tr key={b} className={i >= buildingRows ? 'second' : undefined}><th><IconText name={b}>{m.buildings[b]}</IconText></th><td>{fmt(e.buildings[b])}</td><td className="dim"><BuildingShare empire={e} building={b} /></td></tr>
+              <tr key={b} className={i >= buildingRows ? 'second' : undefined}><th><IconText name={b}>{m.buildings[b]}</IconText></th><td>{fmt(e.buildings[b])}</td>{options.empire.shares && <td className="dim"><BuildingShare empire={e} building={b} /></td>}</tr>
             ))}
           </tbody>
         </table>
         </div>
+        )}
         </div>
+        {sections.length === 0 && <p className="dim">{t.settings.noneSelected}</p>}
       </Panel>
     ),
-    quest: <QuestPanel empire={e} recent={recent} navigate={navigate} />,
+    quest: <QuestPanel empire={e} recent={recent} options={options.quest} navigate={navigate} />,
     idle: <IdlePanel empire={e} options={options.idle} navigate={navigate} />,
     queue: <QueueOverviewPanel game={game} options={options.queue} />,
     fleets: (
       <Panel title={t.fleets}>
         <div className="fleets-cols">
         <div className="fleets-moving">
-        <FleetMovements game={game} />
+        <FleetMovements game={game} fleets={filterFleets(e.fleets, options.fleets)} />
         </div>
+        {options.fleets.home && (
         <div className="fleets-home">
         <p className="dim">{t.home}</p>
         <ul className="list" data-testid="home-ships">
-          {SHIP_KINDS.map((kind) => (
+          {SHIP_KINDS.filter((kind) => options.fleets.homeKinds.includes(kind)).map((kind) => (
             <li key={kind}>
               <span className="dim">{m.common.shipKinds[kind]}:</span> {shipList(i18n, e.ships, kind)}
             </li>
           ))}
         </ul>
         </div>
+        )}
         </div>
       </Panel>
     ),
     recent: <RecentPanel game={game} options={options.recent} seenTick={seenTick} />,
-    history: <HistoryPanel empire={e} tick={view.tick} />,
-    threats: <ThreatsPanel view={view} navigate={navigate} />,
-    forecast: <ForecastPanel empire={e} />,
-    ranking: <RankingPanel view={view} navigate={navigate} />,
-    market: <MarketPanel view={view} navigate={navigate} />,
-    notes: <NotesPanel game={game} />,
+    history: <HistoryPanel empire={e} tick={view.tick} options={options.history} onMetric={(metric) => setOption('history', 'metric', metric)} />,
+    threats: <ThreatsPanel view={view} options={options.threats} navigate={navigate} />,
+    forecast: <ForecastPanel empire={e} options={options.forecast} />,
+    ranking: <RankingPanel view={view} options={options.ranking} navigate={navigate} />,
+    market: <MarketPanel view={view} options={options.market} navigate={navigate} />,
+    notes: <NotesPanel game={game} options={options.notes} />,
   };
   const visible: Record<OverviewPanelId, boolean> = {
     empire: true,
@@ -299,7 +349,7 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
     fleets: true,
     recent: true,
     history: e.history.length > 0,
-    threats: true,
+    threats: !options.threats.onlyWhenThreatened || isThreatened(getThreatOverview(view, options.threats)),
     forecast: true,
     ranking: true,
     market: true,

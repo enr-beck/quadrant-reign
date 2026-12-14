@@ -28,6 +28,8 @@ export const overview = {
     summary: (metric: N, from: N, to: N, first: N, last: N, low: N, high: N) =>
       `${metric} von Tick ${from} bis ${to}: von ${first} auf ${last}, zwischen ${low} und ${high}`,
     rankValue: (rank: N) => `${rank}.`,
+    /** Trend (Phase 123) */
+    trend: (value: N, ticks: N) => `Trend: ${value} je Tick (letzte ${ticks} Ticks)`,
   },
   /** Schutz & Bedrohung (Phase 120) */
   threats: {
@@ -52,6 +54,8 @@ export const overview = {
     never: 'nicht absehbar',
     noQueue: 'Keine geplanten Aufträge in den Warteschlangen.',
     hint: 'Jeder Auftrag für sich gerechnet; zusammen teilen sie sich die Ressourcen.',
+    /** ganze Warteschlange (Phase 123) */
+    wholeQueue: (n: N) => `und ${n} weitere`,
   },
   /** Ranglisten-Ausschnitt (Phase 120) */
   rankingExcerpt: {
@@ -62,6 +66,14 @@ export const overview = {
     points: 'Punkte',
     you: 'du',
     open: 'Zur Rangliste',
+    /** Einstellungen (Phase 123) */
+    quadrants: 'Quadranten',
+    alliance: 'Allianz',
+    members: (n: N) => `${n} Mitgl.`,
+    captionAlliances: (total: N) => `Deine Allianz und ihre Nachbarn von ${total} Allianzen`,
+    captionAttackable: (total: N) => `Imperien, die du jetzt angreifen darfst (Plätze von ${total})`,
+    noAlliances: 'Noch keine Allianzen.',
+    ownAlliance: 'deine',
   },
   /** Markt-Ticker (Phase 121) */
   marketTicker: {
@@ -76,6 +88,7 @@ export const overview = {
     none: 'keines',
     own: 'Deine Angebote',
     ownEntry: (side: string, amount: N, price: N) => `${side}: ${amount} zu ${price} Cr`,
+    expires: (tick: N) => `läuft ab Tick ${tick}`,
     noOwn: 'Keine eigenen Angebote.',
     open: 'Zum Markt',
   },
@@ -149,12 +162,35 @@ export const overview = {
       recent: { count: 'Anzahl', kinds: 'Arten', highlightNew: 'Neue seit dem letzten Besuch hervorheben', time: 'Zeitangabe' },
       queue: { groups: 'Gruppen', compact: 'Kompakt: nur den laufenden Auftrag je Gruppe', endTime: 'Ende', progress: 'Fortschrittsbalken' },
       idle: { warnings: 'Warnungen', hideWhenEmpty: 'Ohne Warnung ausblenden', shipyardMin: 'Werft-Warnung ab freier Kapazität', compact: 'Kompakte Darstellung' },
+      empire: { sections: 'Abschnitte', production: 'Produktion je Tick anzeigen', shares: 'Anteile der Einrichtungen anzeigen', emblem: 'Wappen anzeigen' },
+      fleets: { missions: 'Aufträge', returning: 'Rückflüge anzeigen', home: 'Heimatflotte anzeigen', sort: 'Sortierung', homeKinds: 'Schiffe daheim' },
+      history: { metric: 'Kennzahl', period: 'Zeitraum', trend: 'Trend je Tick anzeigen' },
+      threats: { sections: 'Abschnitte', spy: 'Bemerkte Spionage mitzählen', hostileCount: 'Feindliche Aktionen', onlyWhenThreatened: 'Nur bei Gefahr zeigen' },
+      forecast: { queues: 'Warteschlangen', resources: 'Rohstoffe', wholeQueue: 'Ganze Warteschlange zusammenrechnen', onlyMissing: 'Nur Aufträge mit fehlenden Rohstoffen' },
+      ranking: { neighbours: 'Nachbarn', by: 'Wertung', onlyAttackable: 'Nur Imperien, die ich angreifen darf', scope: 'Rangliste' },
+      market: { goods: 'Waren', ownOrders: 'Eigene Angebote mit Ablauf', changeTicks: 'Kursänderung über' },
+      quest: { onlyNext: 'Nur den nächsten Auftrag', reward: 'Belohnung anzeigen' },
+      notes: { height: 'Höhe' },
     },
     values: {
       kinds: { combat: 'Kampf', espionage: 'Spionage', construction: 'Bau', research: 'Forschung', market: 'Markt', missions: 'Aufträge', other: 'Sonstiges' },
       time: { tick: 'Tick', ago: 'vor X Ticks', clock: 'Uhrzeit' },
       endTime: { ticks: 'Restticks', clock: 'Uhrzeit' },
       groups: { quadrants: 'Quadranten', buildings: 'Einrichtungen', ships: 'Schiffe', research: 'Forschung' },
+      sections: { resources: 'Ressourcen', territory: 'Gebiet', buildings: 'Einrichtungen', status: 'Lage', revenge: 'Racherechte', hostile: 'Feindliche Aktionen' },
+      missions: { attack: 'Angriffe', spy: 'Spione' },
+      sort: { start: 'Start', arrival: 'Ankunft' },
+      homeKinds: { combat: 'Kampfschiffe', spy: 'Spionageschiffe' },
+      metric: { points: 'Punkte', rank: 'Platz', quadrants: 'Quadranten', credits: 'Credits', titanium: 'Titanium' },
+      period: { '50': '50 Ticks', '200': '200 Ticks', all: 'alles' },
+      queues: { annex: 'Quadranten', building: 'Einrichtungen', ship: 'Schiffe', research: 'Forschung' },
+      resources: { credits: 'Credits', titanium: 'Titanium', nexium: 'Nexium' },
+      neighbours: { '2': '±2', '5': '±5' },
+      by: { points: 'Punkte', quadrants: 'Quadranten' },
+      scope: { empires: 'Imperien', alliances: 'Allianzen' },
+      goods: { titanium: 'Titanium', nexium: 'Nexium' },
+      changeTicks: { '1': 'letzten Tick', '24': '24 Ticks', '168': '168 Ticks', all: 'ganzen Verlauf' },
+      height: { small: 'klein', medium: 'mittel', large: 'groß' },
       warnings: { overCapacity: 'Überkapazität', buildIdle: 'Bau ruht', noFreeSlots: 'Keine freien Plätze', researchIdle: 'Forschung ruht', shipyardIdle: 'Werft ruht' },
     },
     /** Anzeige der Einstellungen in den Panels */

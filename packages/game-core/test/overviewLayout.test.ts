@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { applyAction, validateAction } from '../src/actions';
-import { OVERVIEW_LAYOUT_MAX_LENGTH, OVERVIEW_LAYOUT_VERSION, OVERVIEW_PANELS, RECENT_EVENT_KINDS } from '../src/constants';
+import { OVERVIEW_LAYOUT_MAX_LENGTH, OVERVIEW_LAYOUT_VERSION, OVERVIEW_PANEL_OPTIONS, OVERVIEW_PANELS, RECENT_EVENT_KINDS, type OverviewOptionSpec } from '../src/constants';
 import {
   checkOverviewLayout,
   defaultOverviewLayout,
@@ -20,7 +20,7 @@ import {
 } from '../src/overviewLayout';
 import { parseAction } from '../src/protocol';
 import { REASONS } from '../src/reasons';
-import type { GameEvent, OverviewLayout } from '../src/types';
+import type { GameEvent, OverviewLayout, OverviewPanelId } from '../src/types';
 import { getPlayerView } from '../src/view';
 import { deepFreeze, reasonOf, testGame } from './helpers';
 
@@ -76,7 +76,7 @@ describe('Anordnung der Kommandozentrale: Format (Phase 122)', () => {
     expect(checkOverviewLayout([{ id: 'recent', span: 1, options: { count: 7 } }])).toBe('invalid');
     expect(checkOverviewLayout([{ id: 'recent', span: 1, options: { kinds: ['combat', 'combat'] } }])).toBe('invalid');
     expect(checkOverviewLayout(JSON.parse('[{"id":"recent","span":1,"options":{"__proto__":{"count":5}}}]'))).toBe('invalid');
-    expect(checkOverviewLayout([{ id: 'empire', span: 1, options: {} }])).toBe('invalid');
+    expect(checkOverviewLayout([{ id: 'empire', span: 1, options: { count: 5 } }])).toBe('invalid');
     expect(checkOverviewLayout([{ id: 'recent', span: 1, collapsed: true, options: { count: 20, kinds: ['combat', 'market'] } }])).toBe('ok');
   });
 });
@@ -183,5 +183,21 @@ describe('Aktion SET_OVERVIEW_LAYOUT', () => {
     expect(parseAction({ type: 'SET_OVERVIEW_LAYOUT', empireId: A, layout: [{ id: 'recent', span: 1 }] })).toEqual({ type: 'SET_OVERVIEW_LAYOUT', empireId: A, layout: [{ id: 'recent', span: 1 }] });
     expect(parseAction({ type: 'SET_OVERVIEW_LAYOUT', empireId: A, layout: 'x' })).toBeNull();
     expect(parseAction({ type: 'SET_OVERVIEW_LAYOUT', empireId: A })).toBeNull();
+  });
+});
+
+describe('Größe der Anordnung (Phase 123)', () => {
+  it('alle Einstellungen aller Panels abweichend, alle eingeklappt: passt unter die Höchstlänge', () => {
+    let layout: OverviewLayout = base;
+    for (const [id, specs] of Object.entries(OVERVIEW_PANEL_OPTIONS) as [OverviewPanelId, Record<string, OverviewOptionSpec>][]) {
+      for (const [key, spec] of Object.entries(specs)) {
+        const value = spec.kind === 'bool' ? !spec.default : spec.kind === 'choice' ? spec.values.find((v) => v !== spec.default)! : spec.values.slice(0, -1);
+        layout = setOverviewPanelOption(layout, id, key, value);
+      }
+      layout = setOverviewCollapsed(layout, id, true);
+    }
+    expect(layout.every((p) => p.options && Object.keys(p.options).length === Object.keys(OVERVIEW_PANEL_OPTIONS[p.id as keyof typeof OVERVIEW_PANEL_OPTIONS]).length)).toBe(true);
+    expect(checkOverviewLayout(layout)).toBe('ok');
+    expect(JSON.stringify(layout).length).toBeLessThan(OVERVIEW_LAYOUT_MAX_LENGTH * 0.75);
   });
 });

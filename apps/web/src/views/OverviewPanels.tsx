@@ -5,7 +5,9 @@
  */
 import {
   EMPIRE_NOTES_MAX_LENGTH,
+  getAllianceRankingExcerpt,
   getAnnexTicks,
+  getOrderExpiryTick,
   getBuildingTicks,
   getMarketTicker,
   getRecentEvents,
@@ -197,14 +199,16 @@ export function QueueOverviewPanel({ game, options }: { game: GameApi; options: 
 }
 
 /** Schutz, Angriffs-Status, Größenkorridor, Racherechte und die letzten feindlichen Aktionen. */
-export function ThreatsPanel({ view, navigate }: { view: PlayerView; navigate: Navigate }) {
+export function ThreatsPanel({ view, options, navigate }: { view: PlayerView; options: OverviewPanelOptions['threats']; navigate: Navigate }) {
   const i18n = useI18n();
   const { m, fmt } = i18n;
   const t = m.overview.threats;
-  const o = getThreatOverview(view);
+  const o = getThreatOverview(view, options);
   const name = (id: string) => view.empires[id]?.name ?? id;
+  const show = (section: OverviewPanelOptions['threats']['sections'][number]) => options.sections.includes(section);
   return (
     <Panel title={t.title} className="threats-panel">
+      {show('status') && (
       <ul className="list">
         <li className={o.protectionTicksLeft > 0 ? 'good' : undefined}>{o.protectionTicksLeft > 0 ? t.protection(fmt(o.protectionTicksLeft)) : t.noProtection}</li>
         <li>
@@ -214,7 +218,8 @@ export function ThreatsPanel({ view, navigate }: { view: PlayerView; navigate: N
         <li>{t.attackable(fmt(o.attackableTargets))}</li>
         <li>{t.attackers(fmt(o.possibleAttackers))}</li>
       </ul>
-      {o.revenge.length > 0 && (
+      )}
+      {show('revenge') && o.revenge.length > 0 && (
         <>
           <h3 className="kv-group">{t.revenge}</h3>
           <ul className="list" title={m.galaxy.revengeTitle}>
@@ -226,6 +231,8 @@ export function ThreatsPanel({ view, navigate }: { view: PlayerView; navigate: N
           </ul>
         </>
       )}
+      {show('hostile') && (
+      <>
       <h3 className="kv-group">{t.hostile}</h3>
       <ul className="list events">
         {o.recentHostile.map((ev) => (
@@ -236,6 +243,8 @@ export function ThreatsPanel({ view, navigate }: { view: PlayerView; navigate: N
         ))}
         {o.recentHostile.length === 0 && <li className="dim">{t.noHostile}</li>}
       </ul>
+      </>
+      )}
       <button type="button" onClick={() => navigate('galaxy')}>{t.open}</button>
     </Panel>
   );
@@ -257,13 +266,14 @@ function orderLabel({ m, fmt }: I18n, order: QueuedOrder): string {
 const RESOURCES: readonly (keyof Resources)[] = ['credits', 'titanium', 'nexium'];
 
 /** Änderung je Tick und je Warteschlange, wann der nächste geplante Auftrag frühestens bezahlbar ist. */
-export function ForecastPanel({ empire }: { empire: Empire }) {
+export function ForecastPanel({ empire, options }: { empire: Empire; options: OverviewPanelOptions['forecast'] }) {
   const i18n = useI18n();
   const { m, fmt, fmtShort } = i18n;
   const t = m.overview.forecast;
-  const { perTick, queues } = getQueueForecast(empire);
+  const { perTick, queues } = getQueueForecast(empire, options);
   const showNexium = empire.resources.nexium > 0 || empire.buildings.refinery > 0 || perTick.nexium !== 0;
-  const shown = RESOURCES.filter((r) => r !== 'nexium' || showNexium);
+  // Einstellungen (Phase 123): nur gewählte Rohstoffe in Tabelle und Kosten
+  const shown = RESOURCES.filter((r) => (r !== 'nexium' || showNexium) && options.resources.includes(r));
   const perTickText = (v: number) => (v < 0 ? m.common.perTickLoss : m.common.perTick)(fmtShort(Math.abs(v)));
   return (
     <Panel title={t.title} className="forecast-panel">
@@ -283,9 +293,10 @@ export function ForecastPanel({ empire }: { empire: Empire }) {
         {queues.map((q) => (
           <li key={q.kind} data-queue={q.kind}>
             <span className="dim">{m.overview.queueGroups[q.kind === 'building' ? 'buildings' : q.kind === 'ship' ? 'ships' : q.kind === 'annex' ? 'quadrants' : 'research']}:</span>{' '}
-            <strong>{orderLabel(i18n, q.order)}</strong>{' '}
+            <strong>{orderLabel(i18n, q.order)}</strong>
+            {q.entries !== undefined && q.entries > 1 && <span className="dim"> {t.wholeQueue(fmt(q.entries - 1))}</span>}{' '}
             <span className="forecast-cost">
-              {RESOURCES.filter((r) => q.cost[r] > 0).map((r) => (
+              {RESOURCES.filter((r) => q.cost[r] > 0 && options.resources.includes(r)).map((r) => (
                 <span key={r} className={q.missing[r] > 0 ? 'bad' : undefined}>
                   <Amount resource={r} value={q.cost[r]} />{' '}
                 </span>
@@ -303,21 +314,63 @@ export function ForecastPanel({ empire }: { empire: Empire }) {
   );
 }
 
-/** Eigener Platz mit Nachbarn und Sprung zur Rangliste. */
-export function RankingPanel({ view, navigate }: { view: PlayerView; navigate: Navigate }) {
+/**
+ * Eigener Platz mit Nachbarn und Sprung zur Rangliste. Einstellungen (Phase 123): Anzahl der Nachbarn, Wertung nach
+ * Punkten oder Quadranten, nur angreifbare Imperien, Imperien oder Allianzen.
+ */
+export function RankingPanel({ view, options, navigate }: { view: PlayerView; options: OverviewPanelOptions['ranking']; navigate: Navigate }) {
   const { m, fmt } = useI18n();
   const t = m.overview.rankingExcerpt;
-  const { entries, total } = getRankingExcerpt(view);
+  const byQuadrants = options.by === 'quadrants';
+  const valueHeader = byQuadrants ? t.quadrants : t.points;
+  if (options.scope === 'alliances') {
+    const { entries, total, ownId } = getAllianceRankingExcerpt(view, options);
+    return (
+      <Panel title={t.title} className="ranking-panel">
+        <p className="dim small">{t.captionAlliances(fmt(total))}</p>
+        {entries.length === 0 ? (
+          <p className="dim">{t.noAlliances}</p>
+        ) : (
+          <table className="ranking-excerpt" aria-label={t.title}>
+            <thead>
+              <tr>
+                <th className="num">{t.rank}</th>
+                <th>{t.alliance}</th>
+                <th className="num">{valueHeader}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {entries.map((a) => {
+                const own = a.alliance.id === ownId;
+                return (
+                  <tr key={a.alliance.id} className={own ? 'highlight' : undefined} aria-current={own ? 'true' : undefined}>
+                    <td className="num rank">{fmt(a.rank)}.</td>
+                    <td>
+                      [{a.alliance.tag}] {a.alliance.name} <span className="dim small">{t.members(fmt(a.members))}</span>
+                      {own && <span className="tag">{t.ownAlliance}</span>}
+                    </td>
+                    <td className="num"><Num value={byQuadrants ? a.quadrants : a.points} /></td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
+        <button type="button" onClick={() => navigate('ranking')}>{t.open}</button>
+      </Panel>
+    );
+  }
+  const { entries, total } = getRankingExcerpt(view, options);
   return (
     <Panel title={t.title} className="ranking-panel">
       {/* Kleine Tabelle ohne Kartenansicht: drei kurze Spalten passen auch auf schmale Bildschirme */}
-      <p className="dim small">{t.caption(fmt(total))}</p>
+      <p className="dim small">{options.onlyAttackable ? t.captionAttackable(fmt(total)) : t.caption(fmt(total))}</p>
       <table className="ranking-excerpt" aria-label={t.title}>
         <thead>
           <tr>
             <th className="num">{t.rank}</th>
             <th>{t.empire}</th>
-            <th className="num">{t.points}</th>
+            <th className="num">{valueHeader}</th>
           </tr>
         </thead>
         <tbody>
@@ -330,7 +383,7 @@ export function RankingPanel({ view, navigate }: { view: PlayerView; navigate: N
                   <Emblem emblem={e.emblem} size={20} /> <span className={siegeNameClass(e.siege)}>{e.name}</span>
                   {own && <span className="tag">{t.you}</span>}
                 </td>
-                <td className="num"><Num value={points} /></td>
+                <td className="num"><Num value={byQuadrants ? e.quadrants : points} /></td>
               </tr>
             );
           })}
@@ -344,13 +397,14 @@ export function RankingPanel({ view, navigate }: { view: PlayerView; navigate: N
 const TREND_ARROW: Record<MarketTrend, string> = { up: '▲', down: '▼', flat: '▶' };
 
 /** Markt-Ticker (Phase 121): je Ware Kurs mit Trend, beste fremde Angebote und eigene offene Angebote. */
-export function MarketPanel({ view, navigate }: { view: PlayerView; navigate: Navigate }) {
+export function MarketPanel({ view, options, navigate }: { view: PlayerView; options: OverviewPanelOptions['market']; navigate: Navigate }) {
   const { m, fmt, fmtPrice, fmtPct } = useI18n();
   const t = m.overview.marketTicker;
   const cents = (v: number | null) => (v === null ? t.none : `${fmtPrice(v / 100)} Cr`);
+  const ticker = getMarketTicker(view, options);
   return (
     <Panel title={t.title} className="market-panel">
-      {getMarketTicker(view).map((g) => {
+      {ticker.map((g) => {
         const change = `${g.change > 0 ? '+' : ''}${fmtPct(g.change)}`;
         return (
           <section key={g.good} className="market-ticker" data-good={g.good}>
@@ -368,17 +422,19 @@ export function MarketPanel({ view, navigate }: { view: PlayerView; navigate: Na
                 <tr><th title={t.bestSellTitle}>{t.bestSell}</th><td colSpan={2}>{cents(g.bestSellCents)}</td></tr>
               </tbody>
             </table>
-            {g.ownOrders.length > 0 && (
+            {options.ownOrders && g.ownOrders.length > 0 && (
               <ul className="list" aria-label={t.own}>
                 {g.ownOrders.map((o) => (
-                  <li key={o.id}>{t.ownEntry(m.market.ownSide[o.side], fmt(o.remaining), fmtPrice(o.priceCents / 100))}</li>
+                  <li key={o.id}>
+                    {t.ownEntry(m.market.ownSide[o.side], fmt(o.remaining), fmtPrice(o.priceCents / 100))} <span className="dim">· {t.expires(fmt(getOrderExpiryTick(o)))}</span>
+                  </li>
                 ))}
               </ul>
             )}
           </section>
         );
       })}
-      {getMarketTicker(view).every((g) => g.ownOrders.length === 0) && <p className="dim">{t.noOwn}</p>}
+      {options.ownOrders && ticker.every((g) => g.ownOrders.length === 0) && <p className="dim">{t.noOwn}</p>}
       <button type="button" onClick={() => navigate('market')}>{t.open}</button>
     </Panel>
   );
@@ -388,7 +444,10 @@ export function MarketPanel({ view, navigate }: { view: PlayerView; navigate: Na
  * Notizen am Imperium (Phase 121, Aktion SET_NOTES): Entwurf im Feld, gespeichert nach einer kurzen Pause, beim
  * Verlassen des Felds und beim Schließen des Panels. Notizen aus 0.93.0 im Browser werden einmalig übernommen.
  */
-export function NotesPanel({ game }: { game: GameApi }) {
+/** Zeilen des Notizfelds je Einstellung „Höhe“ (Phase 123) */
+const NOTES_ROWS: Record<OverviewPanelOptions['notes']['height'], number> = { small: 3, medium: 6, large: 12 };
+
+export function NotesPanel({ game, options }: { game: GameApi; options: OverviewPanelOptions['notes'] }) {
   const i18n = useI18n();
   const { m, fmt } = i18n;
   const t = m.overview.notes;
@@ -445,7 +504,7 @@ export function NotesPanel({ game }: { game: GameApi }) {
         aria-label={t.label}
         placeholder={t.placeholder}
         maxLength={EMPIRE_NOTES_MAX_LENGTH}
-        rows={6}
+        rows={NOTES_ROWS[options.height]}
         value={draft}
         onFocus={() => (editing.current = true)}
         onBlur={() => {

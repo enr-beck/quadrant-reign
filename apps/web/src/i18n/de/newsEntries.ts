@@ -5,6 +5,14 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.95.0': {
+    title: 'Alle Panels der Kommandozentrale einstellbar',
+    items: [
+      added('Jedes Panel der Kommandozentrale hat jetzt ein Zahnrad mit Einstellungen. Imperium: Abschnitte, Produktion je Tick, Anteile und Wappen ein- oder ausblenden. Flottenbewegungen: nur Angriffe oder Spione, ohne Rückflüge oder Heimatflotte, nach Ankunft sortiert.'),
+      added('Verlauf merkt sich deine Kennzahl und zeigt auf Wunsch einen kürzeren Zeitraum und den Trend je Tick. Schutz & Bedrohung lässt sich auf das Nötige kürzen und erscheint auf Wunsch nur bei Gefahr.'),
+      added('Prognose: Warteschlangen und Rohstoffe wählen, ganze Warteschlange zusammenrechnen, nur Fehlendes zeigen. Rangliste: mehr Nachbarn, nach Quadranten, nur angreifbare Imperien oder die Allianz-Rangliste. Markt: Waren wählen, Ablauf deiner Angebote, Zeitraum der Kursänderung. Dazu Aufträge ohne Blättern und Belohnung sowie die Höhe der Notizen.'),
+    ],
+  },
   '0.94.0': {
     title: 'Kommandozentrale nach Wunsch, Notizen am Imperium und Markt-Panel',
     items: [

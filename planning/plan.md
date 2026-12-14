@@ -198,6 +198,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 | 120 | Optionale Panels der Kommandozentrale (Leerlauf, Schutz & Bedrohung, Ressourcen-Prognose, Rangliste, Notizen) ✅ (umgesetzt 2026-12-14, Version 0.93.0) | [phase-120-overview-panels.md](phase-120-overview-panels.md) |
 | 121 | Notizen am Imperium, Leerlauf standardmäßig sichtbar, Markt-Panel ✅ (umgesetzt 2026-12-14, Version 0.94.0) | [phase-121-empire-notes-market-panel.md](phase-121-empire-notes-market-panel.md) |
 | 122 | Kommandozentrale: Einstellungen je Panel (am Imperium gespeichert, Zahnrad, Einklappen, Zurücksetzen) ✅ (umgesetzt 2026-12-14, Version 0.94.0) | [phase-122-overview-panel-settings.md](phase-122-overview-panel-settings.md) |
+| 123 | Kommandozentrale: Einstellungen der übrigen Panels (Imperium, Flotten, Verlauf, Bedrohung, Prognose, Rangliste, Markt, Aufträge, Notizen) ✅ (umgesetzt 2026-12-14, Version 0.95.0) | [phase-123-overview-more-panel-settings.md](phase-123-overview-more-panel-settings.md) |
 
 Laufende bzw. neue Phasen: Zeile in dieser Tabelle ergänzen (Status in der Phasen-Datei pflegen).
 

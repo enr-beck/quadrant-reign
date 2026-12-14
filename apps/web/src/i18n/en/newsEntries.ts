@@ -3,6 +3,14 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.95.0': {
+    title: 'Settings for every Command Center panel',
+    items: [
+      added('Every Command Center panel now has a gear with settings. Empire: show or hide sections, production per tick, shares and emblem. Fleet movements: only attacks or spies, without return flights or home fleet, sorted by arrival.'),
+      added('History remembers your metric and can show a shorter period and the trend per tick. Protection & threats can be trimmed down and, if you like, only appears when you are under threat.'),
+      added('Forecast: choose queues and resources, add up whole queues, show only what is missing. Ranking: more neighbours, by quadrants, only empires you may attack or the alliance ranking. Market: choose goods, expiry of your orders, period of the price change. Plus missions without paging and reward, and the height of your notes.'),
+    ],
+  },
   '0.94.0': {
     title: 'Command Center your way, notes on your empire and market panel',
     items: [

@@ -11,12 +11,13 @@ import { ConfirmAction } from './ui';
  * Online zusätzlich die voraussichtliche Uhrzeit von Ankunft bzw. Rückkehr.
  * Flotten auf dem Hinflug lassen sich nach Rückfrage zurückrufen (Phase 119).
  */
-export function FleetMovements({ game }: { game: GameApi }) {
+export function FleetMovements({ game, fleets: shown }: { game: GameApi; fleets?: readonly Fleet[] }) {
   const i18n = useI18n();
   const { m, fmt, fmtTime } = i18n;
   const t = m.overview;
   const { view } = game;
-  const fleets = view.self.fleets;
+  // Kommandozentrale (Phase 123): gefilterte und sortierte Liste nach den Einstellungen des Panels
+  const fleets = shown ?? view.self.fleets;
   const online = game.online;
   const [confirming, setConfirming] = useState<number | null>(null);
   return (

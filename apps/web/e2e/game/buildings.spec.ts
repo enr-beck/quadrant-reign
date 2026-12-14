@@ -527,8 +527,6 @@ test('Kommandozentrale: Einstellungen je Panel, Einklappen und Zurücksetzen, am
   await page.reload();
   await expect(page.locator('.overview-slot').first()).toHaveAttribute('data-panel', 'recent');
 
-  // Zahnrad nur bei einstellbaren Panels
-  await expect(slot('empire').locator('.panel-settings-button')).toHaveCount(0);
   const recent = slot('recent');
   const gear = recent.getByRole('button', { name: 'Einstellungen: Letzte Ereignisse' });
   await gear.click();
@@ -608,6 +606,97 @@ test('Kommandozentrale: Einstellungen je Panel, Einklappen und Zurücksetzen, am
   await page.getByRole('button', { name: 'Fertig' }).click();
   await expect(slot('idle').locator('li[data-warning]')).toHaveCount(3);
   await expect(recent.locator('ul.events')).toBeVisible();
+});
+
+test('Kommandozentrale: Einstellungen der übrigen Panels, am Imperium gemerkt (Phase 123)', async ({ page }) => {
+  await startGame(page);
+  const slot = (id: string) => page.locator(`.overview-slot[data-panel="${id}"]`);
+  const open = async (id: string, name: string) => {
+    await slot(id).getByRole('button', { name: `Einstellungen: ${name}` }).click();
+    return slot(id).locator('.panel-settings');
+  };
+  const close = (id: string) => slot(id).locator('.panel-settings').getByRole('button', { name: 'Schließen' }).click();
+  await page.getByRole('button', { name: 'Anordnen' }).click();
+  for (const name of ['Schutz & Bedrohung', 'Ressourcen-Prognose', 'Rangliste', 'Markt', 'Notizen']) await page.getByRole('button', { name: `${name} anzeigen` }).click();
+  await page.getByRole('button', { name: 'Fertig' }).click();
+  await nextTick(page);
+
+  // Imperium: Einrichtungen ausblenden, ohne Produktion je Tick und ohne Wappen
+  let settings = await open('empire', 'Imperium');
+  await expect(slot('empire')).toContainText('/ Tick');
+  await settings.getByRole('button', { name: 'Einrichtungen', exact: true }).click();
+  await settings.getByRole('button', { name: 'Produktion je Tick anzeigen' }).click();
+  await settings.getByRole('button', { name: 'Wappen anzeigen' }).click();
+  await expect(slot('empire').getByRole('table', { name: 'Einrichtungen' })).toHaveCount(0);
+  await expect(slot('empire').getByRole('table', { name: 'Ressourcen' })).not.toContainText('/ Tick');
+  await expect(slot('empire').locator('.panel-head svg, .panel-head img')).toHaveCount(0);
+  await page.screenshot({ path: 'e2e-screenshots/96h-kommandozentrale-imperium-einstellungen.png', fullPage: true });
+  await close('empire');
+
+  // Aufträge: ohne Belohnung
+  settings = await open('quest', 'Aufträge');
+  await settings.getByRole('button', { name: 'Belohnung anzeigen' }).click();
+  await expect(slot('quest')).not.toContainText('Belohnung:');
+  await close('quest');
+
+  // Flotten: ohne Heimatflotte
+  settings = await open('fleets', 'Flottenbewegungen');
+  await settings.getByRole('button', { name: 'Heimatflotte anzeigen' }).click();
+  await expect(slot('fleets').getByTestId('home-ships')).toHaveCount(0);
+  await close('fleets');
+
+  // Verlauf: Kennzahl wird gemerkt, Trend je Tick
+  await slot('history').getByRole('button', { name: 'Platz', exact: true }).click();
+  settings = await open('history', 'Verlauf');
+  await expect(settings.getByRole('button', { name: 'Platz', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await settings.getByRole('button', { name: 'Trend je Tick anzeigen' }).click();
+  await expect(slot('history').locator('.history-trend')).toContainText('je Tick');
+  await close('history');
+
+  // Schutz & Bedrohung: nur bei Gefahr – zu Beginn läuft der Anfängerschutz, also verschwindet das Panel
+  settings = await open('threats', 'Schutz & Bedrohung');
+  await settings.getByRole('button', { name: 'Racherechte' }).click();
+  await settings.getByRole('button', { name: 'Nur bei Gefahr zeigen' }).click();
+  await expect(slot('threats')).toHaveCount(0);
+
+  // Prognose: ohne Credits
+  settings = await open('forecast', 'Ressourcen-Prognose');
+  await settings.getByRole('button', { name: 'Credits', exact: true }).click();
+  await expect(slot('forecast').getByRole('table', { name: 'Ressourcen-Prognose' })).not.toContainText('Credits');
+  await close('forecast');
+
+  // Rangliste: nach Quadranten, dann Allianzen (noch keine)
+  settings = await open('ranking', 'Rangliste');
+  await settings.getByRole('button', { name: 'Quadranten', exact: true }).click();
+  await expect(slot('ranking').getByRole('columnheader', { name: 'Quadranten' })).toBeVisible();
+  await settings.getByRole('button', { name: '±5' }).click();
+  await settings.getByRole('button', { name: 'Allianzen', exact: true }).click();
+  await expect(slot('ranking')).toContainText('Noch keine Allianzen.');
+  await close('ranking');
+
+  // Markt: nur Nexium, ohne eigene Angebote
+  settings = await open('market', 'Markt');
+  await settings.getByRole('button', { name: 'Titanium', exact: true }).click();
+  await settings.getByRole('button', { name: 'Eigene Angebote mit Ablauf' }).click();
+  await expect(slot('market').locator('.market-ticker')).toHaveCount(1);
+  await expect(slot('market').locator('.market-ticker')).toHaveAttribute('data-good', 'nexium');
+  await expect(slot('market')).not.toContainText('Keine eigenen Angebote.');
+  await close('market');
+
+  // Notizen: groß
+  settings = await open('notes', 'Notizen');
+  await settings.getByRole('button', { name: 'groß' }).click();
+  await expect(slot('notes').getByRole('textbox', { name: 'Notizen' })).toHaveAttribute('rows', '12');
+  await close('notes');
+  await page.screenshot({ path: 'e2e-screenshots/96i-kommandozentrale-weitere-einstellungen.png', fullPage: true });
+
+  // Alles am Imperium gespeichert
+  await page.reload();
+  await expect(slot('empire').getByRole('table', { name: 'Einrichtungen' })).toHaveCount(0);
+  await expect(slot('history').getByRole('button', { name: 'Platz', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(slot('threats')).toHaveCount(0);
+  await expect(slot('ranking')).toContainText('Noch keine Allianzen.');
+  await expect(slot('notes').getByRole('textbox', { name: 'Notizen' })).toHaveAttribute('rows', '12');
 });
 
 test('Gebäude-Icons in Kommandozentrale und Quadranten (0.63.4)', async ({ page }) => {

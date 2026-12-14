@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { NEWBIE_PROTECTION_TICKS, OVERVIEW_HOSTILE_EVENTS, OVERVIEW_MARKET_FLAT_SHARE, OVERVIEW_RANKING_NEIGHBOURS, SHIP_TYPE_IDS, TRADE_GOODS, SIZE_CORRIDOR_MAX, SIZE_CORRIDOR_MIN } from '../src/constants';
+import { NEWBIE_PROTECTION_TICKS, OVERVIEW_HISTORY_TREND_TICKS, OVERVIEW_HOSTILE_EVENTS, OVERVIEW_MARKET_FLAT_SHARE, OVERVIEW_RANKING_NEIGHBOURS, SHIP_TYPE_IDS, TRADE_GOODS, SIZE_CORRIDOR_MAX, SIZE_CORRIDOR_MIN } from '../src/constants';
 import { getBuildingCost, getResourceDeltaPerTick, getShipCost } from '../src/modifiers';
-import { getMarketTicker, getQueueForecast, getRankingExcerpt, getThreatOverview } from '../src/overviewPanels';
+import { filterFleets, getAllianceRankingExcerpt, getHistoryTrend, getHistoryWindow, getMarketTicker, getQueueForecast, getRankingExcerpt, getThreatOverview, isThreatened } from '../src/overviewPanels';
+import { getOverviewPanelOptions } from '../src/overviewLayout';
 import { getResearchCost } from '../src/research';
 import { getPlayerView } from '../src/view';
-import type { Empire, GameEvent, PlayerView } from '../src/types';
+import type { Empire, Fleet, GameEvent, PlayerView } from '../src/types';
 import { deepFreeze, makeEmpire, testGame, type TestPlayer } from './helpers';
 
 const ME = 'empire-01';
@@ -159,5 +160,87 @@ describe('Markt-Ticker (Phase 121)', () => {
     const falling = { ...v, markets: { ...v.markets, titanium: { ...v.markets.titanium, history: { amount: [10, 10], credits: [50, 40] } } } };
     expect(getMarketTicker(falling).find((t) => t.good === 'titanium')!.trend).toBe('down');
     expect(OVERVIEW_MARKET_FLAT_SHARE).toBeLessThan(0.2);
+  });
+});
+
+describe('Einstellungen der Panels (Phase 123)', () => {
+  const opts = <P extends Parameters<typeof getOverviewPanelOptions>[1]>(id: P) => getOverviewPanelOptions(null, id);
+
+  it('Bedrohung: Anzahl, Spionage, Gefahr', () => {
+    const tick = NEWBIE_PROTECTION_TICKS + 10;
+    const ev = (id: number, type: string, extra: object = {}) => ({ id, tick, empireId: ME, type, ...extra }) as unknown as GameEvent;
+    const events = [ev(1, 'COMBAT', { role: 'defender' }), ev(2, 'SPY_INCIDENT'), ev(3, 'COMBAT', { role: 'defender' }), ev(4, 'SPY_INCIDENT')];
+    const v = deepFreeze({ ...getPlayerView(testGame({ players: ['terran', 'drakonid'], tick }), ME), events });
+    expect(getThreatOverview(v).recentHostile.map((e) => e.id)).toEqual([4, 3, 2]);
+    expect(getThreatOverview(v, { ...opts('threats'), spy: false }).recentHostile.map((e) => e.id)).toEqual([3, 1]);
+    expect(getThreatOverview(v, { ...opts('threats'), hostileCount: 10 }).recentHostile).toHaveLength(4);
+    expect(isThreatened(getThreatOverview(v))).toBe(true);
+    expect(isThreatened(getThreatOverview(view(['terran', 'drakonid', 'terran:ai'])))).toBe(false);
+    expect(isThreatened(getThreatOverview(view(['terran', 'drakonid', 'terran:ai'], { protectionOver: true })))).toBe(true);
+  });
+
+  it('Prognose: Warteschlangen, ganze Schlange, nur Fehlendes', () => {
+    const base = makeEmpire();
+    const queues = {
+      ...base.queues,
+      building: [{ id: 1, kind: 'building' as const, building: 'spaceport' as const, count: 1 }, { id: 2, kind: 'building' as const, building: 'spaceport' as const, count: 2 }],
+      annex: [{ id: 3, kind: 'annex' as const, count: 1 }],
+    };
+    const empire: Empire = { ...base, queues, resources: { ...base.resources, credits: 1_000_000 } };
+    expect(getQueueForecast(empire).queues.map((q) => q.kind)).toEqual(['annex', 'building']);
+    expect(getQueueForecast(empire, { ...opts('forecast'), queues: ['building'] }).queues.map((q) => q.kind)).toEqual(['building']);
+    const whole = getQueueForecast(empire, { ...opts('forecast'), wholeQueue: true }).queues.find((q) => q.kind === 'building')!;
+    expect(whole.cost.credits).toBe(getBuildingCost(base, 'spaceport', 1).credits + getBuildingCost(base, 'spaceport', 2).credits);
+    expect(whole.entries).toBe(2);
+    expect(getQueueForecast(empire, { ...opts('forecast'), onlyMissing: true }).queues).toEqual([]);
+  });
+
+  it('Rangliste: mehr Nachbarn, nach Quadranten, nur angreifbare', () => {
+    const players: TestPlayer[] = ['terran', 'drakonid', 'terran:ai', 'terran:ai', 'terran:ai', 'terran:ai', 'terran:ai', 'terran:ai', 'terran:ai', 'terran:ai', 'terran:ai', 'terran:ai'];
+    const v = view(players, { protectionOver: true, empires: Object.fromEntries(players.map((_, i) => [`empire-${String(i + 1).padStart(2, '0')}`, { quadrants: 20 + i * 5 }])) });
+    expect(getRankingExcerpt(v, { ...opts('ranking'), neighbours: 5 }).entries).toHaveLength(11);
+    const byQuadrants = getRankingExcerpt(v, { ...opts('ranking'), by: 'quadrants', neighbours: 5 }).entries;
+    expect(byQuadrants.map((e) => e.empire.quadrants)).toEqual([...byQuadrants.map((e) => e.empire.quadrants)].sort((a, b) => b - a));
+    expect(byQuadrants.at(-1)!.empire.id).toBe(ME);
+    const attackable = getRankingExcerpt(v, { ...opts('ranking'), onlyAttackable: true, neighbours: 5 }).entries;
+    expect(attackable.some((e) => e.empire.id === ME)).toBe(true);
+    expect(attackable.length).toBeLessThan(players.length);
+  });
+
+  it('Allianz-Rangliste: eigene Allianz, ohne Allianz die Spitze', () => {
+    const base = view(['terran', 'drakonid', 'terran:ai']);
+    expect(getAllianceRankingExcerpt(base)).toEqual({ entries: [], total: 0, ownId: null });
+    const alliance = { id: 4, name: 'Nord', tag: 'N', founderId: ME, members: [ME, 'empire-02'], invites: [] } as unknown as PlayerView['alliances'][number];
+    const v = deepFreeze({ ...base, alliances: [alliance] });
+    const excerpt = getAllianceRankingExcerpt(v);
+    expect(excerpt.ownId).toBe(4);
+    expect(excerpt.entries[0]!.members).toBe(2);
+  });
+
+  it('Markt: Waren und Zeitraum der Änderung', () => {
+    const v = view(['terran', 'drakonid']);
+    expect(getMarketTicker(v, { ...opts('market'), goods: ['nexium'] }).map((g) => g.good)).toEqual(['nexium']);
+    expect(getMarketTicker(v, { ...opts('market'), changeTicks: 1 })[0]!.change).toBe(0);
+  });
+
+  it('Flotten: Auftrag, Rückflug, Sortierung', () => {
+    const fleet = (id: number, ticksLeft: number, phase: 'outbound' | 'returning', mission?: 'intel') =>
+      ({ id, targetId: 'empire-02', ships: {}, phase, ticksLeft, ...(mission ? { mission } : {}) }) as unknown as Fleet;
+    const fleets = [fleet(1, 9, 'outbound'), fleet(2, 3, 'returning'), fleet(3, 5, 'outbound', 'intel')];
+    const all = opts('fleets');
+    expect(filterFleets(fleets, all).map((f) => f.id)).toEqual([1, 2, 3]);
+    expect(filterFleets(fleets, { ...all, sort: 'arrival' }).map((f) => f.id)).toEqual([2, 3, 1]);
+    expect(filterFleets(fleets, { ...all, missions: ['spy'] }).map((f) => f.id)).toEqual([3]);
+    expect(filterFleets(fleets, { ...all, returning: false }).map((f) => f.id)).toEqual([1, 3]);
+  });
+
+  it('Verlauf: Zeitraum und Trend je Tick', () => {
+    const values = Array.from({ length: 30 }, (_, i) => i * 2);
+    expect(getHistoryWindow(values, 'all')).toHaveLength(30);
+    expect(getHistoryWindow(values, 50)).toHaveLength(30);
+    expect(getHistoryWindow([1, 2, 3], 2)).toEqual([2, 3]);
+    expect(getHistoryTrend(values)).toEqual({ perTick: 2, ticks: OVERVIEW_HISTORY_TREND_TICKS });
+    expect(getHistoryTrend([5, 8])).toEqual({ perTick: 3, ticks: 1 });
+    expect(getHistoryTrend([5])).toBeNull();
   });
 });
