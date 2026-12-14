@@ -38,6 +38,10 @@
  *                                           Späteinsteiger (Phase 131): bei Tick 1000 treten je 2 Spieler beider Verhalten wie
  *                                           live bei (addEmpire: Bonus-Quadranten, Startkapital, längerer Schutz), Gruppen
  *                                           „spät-passiv“ und „spät-aktiv“ (Rassen aus --passive-races bzw. --active-races)
+ *   npm run simulate -- --set ai.collective.annexBudgetShare=0.5 --ab 1
+ *                                           Was-wäre-wenn (Phase 132, simulateSet.ts): Werte der Balancing-Objekte nur für diesen
+ *                                           Lauf ändern (mehrere per Komma oder mehrfach --set); --ab 1 rechnet dieselben Seeds
+ *                                           zusätzlich ohne die Änderung und zeigt den Vergleich wie simulate:compare
  */
 import { availableParallelism } from 'node:os';
 import { pathToFileURL } from 'node:url';
@@ -87,7 +91,8 @@ import {
   type HostileAction,
 } from '@quadrant-reign/game-core';
 import { collectAllianceStats, type AllianceStats } from './simulateAlliances';
-import { readGit, REFERENCE_ARGS, repoRoot, rootVersion, saveSimulation, type SaveInput } from './simulateArchive';
+import { compareSummaryLines, readGit, REFERENCE_ARGS, repoRoot, rootVersion, saveSimulation, type SaveInput } from './simulateArchive';
+import { formatSetList, parseSetList, withSettings, type SetEntry } from './simulateSet';
 import { formatSummary, summarizeSimulation } from './simulateReport';
 import { collectSpecialEvent, collectSpecialFinal, collectSpecialTick, withSpecialSetup, type SpecialStats, type SpecialVariant } from './simulateSpecial';
 
@@ -124,6 +129,10 @@ export interface SimulationOptions {
   late: number;
   /** Späteinsteiger je Verhalten */
   latePlayers: number;
+  /** Was-wäre-wenn (Phase 132): „pfad=wert,…“ in Balancing-Objekten, nur für diesen Lauf; leer = keine Änderung */
+  set: string;
+  /** 1 = dieselben Seeds zusätzlich ohne --set rechnen und vergleichen */
+  ab: number;
 }
 
 export const DEFAULT_SIMULATION: SimulationOptions = {
@@ -145,10 +154,12 @@ export const DEFAULT_SIMULATION: SimulationOptions = {
   activeRaces: '',
   late: 0,
   latePlayers: 1,
+  set: '',
+  ab: 0,
 };
 
 /** Optionen mit Text als Wert (Phase 131); alle übrigen sind ganze Zahlen. */
-const TEXT_OPTIONS = ['aiRaces', 'passiveRaces', 'activeRaces'] as const;
+const TEXT_OPTIONS = ['aiRaces', 'passiveRaces', 'activeRaces', 'set'] as const;
 type TextOption = (typeof TEXT_OPTIONS)[number];
 const isTextOption = (key: string): key is TextOption => (TEXT_OPTIONS as readonly string[]).includes(key);
 
@@ -288,7 +299,19 @@ function peacefulTurn(state: GameState, id: EmpireId): GameState {
  * wirkungslosen Fähigkeiten der Spezialschiffe (withSpecialSetup).
  */
 export function runSimulation(seed: number, options: SimulationOptions, variant: SpecialVariant = 'real', diplomacy = true): RunResult {
-  return options.special > 0 ? withSpecialSetup(variant, () => simulate(seed, options, diplomacy)) : simulate(seed, options, diplomacy);
+  const go = () => (options.special > 0 ? withSpecialSetup(variant, () => simulate(seed, options, diplomacy)) : simulate(seed, options, diplomacy));
+  // --set außen, damit withSpecialSetup die geänderten Profile sichert und wiederherstellt (Phase 132)
+  return options.set ? withSettings(parseSetList(options.set) as SetEntry[], go) : go();
+}
+
+/** Optionen des Basislaufs im A/B-Vergleich: gleich, nur ohne --set. */
+export const baseOptions = (o: SimulationOptions): SimulationOptions => ({ ...o, set: '', ab: 0 });
+
+/** Läufe aller Seeds einer Variante: wirksam, mit --special neutral, mit --alliances ohne Diplomatie. */
+interface RunBundle {
+  runs: RunResult[];
+  neutral: RunResult[];
+  peaceful: RunResult[];
 }
 
 function simulate(seed: number, options: SimulationOptions, diplomacy: boolean): RunResult {
@@ -421,7 +444,7 @@ function sampleDiagnose(state: GameState, ids: readonly EmpireId[], groupOf: Rec
 }
 
 const USAGE =
-  'Aufruf: npm run simulate [-- --ticks N --seeds N --ai N --players N --bucket N --theft N --diagnose N --jobs N --special 1 --alliances 1 --ai-alliance-size N --ai-alliance-share N --detail 1 --ai-races R[:N],… --passive-races R,… --active-races R,… --late T --late-players N --save] | npm run simulate:reference';
+  'Aufruf: npm run simulate [-- --ticks N --seeds N --ai N --players N --bucket N --theft N --diagnose N --jobs N --special 1 --alliances 1 --ai-alliance-size N --ai-alliance-share N --detail 1 --ai-races R[:N],… --passive-races R,… --active-races R,… --late T --late-players N --set pfad=wert,… --ab 1 --save] | npm run simulate:reference';
 
 /** Schalter ohne Wert (Phase 129): --save speichert im Archiv, --reference rechnet den Referenzlauf und speichert ihn. */
 export function splitFlags(args: readonly string[]): { args: string[]; save: boolean } {
@@ -440,16 +463,21 @@ const saveInRepo: SaveRun = (input) => {
 
 /** Ausgabe und auf Wunsch Speichern; gemeinsam für die Läufe nacheinander und parallel. */
 function finish(
-  runs: readonly RunResult[],
-  neutral: readonly RunResult[],
-  peaceful: readonly RunResult[],
+  main: RunBundle,
   options: SimulationOptions,
   run: { save: boolean; startedAt: number },
   out: (line: string) => void,
   save: SaveRun,
+  base?: RunBundle,
 ): number {
-  const summary = summarizeSimulation(runs, options, neutral, peaceful);
+  const summary = summarizeSimulation(main.runs, options, main.neutral, main.peaceful);
   const lines = formatSummary(summary);
+  if (base) {
+    // A/B (Phase 132): Basis ohne --set auf denselben Seeds, Vergleich wie simulate:compare
+    summary.ab = summarizeSimulation(base.runs, baseOptions(options), base.neutral, base.peaceful);
+    const { ab, ...changed } = summary;
+    lines.push('', `A/B auf denselben Seeds: a = ohne, b = mit --set ${options.set}`, ...compareSummaryLines(ab, changed, { min: AB_MIN_PERCENT, all: false }));
+  }
   for (const line of lines) out(line);
   if (run.save) {
     const file = save({ summary, lines, options, defaults: DEFAULT_SIMULATION, runtimeMs: performance.now() - run.startedAt });
@@ -458,6 +486,9 @@ function finish(
   }
   return 0;
 }
+
+/** Schwelle des A/B-Vergleichs in Prozent (wie simulate:compare ohne --min) */
+const AB_MIN_PERCENT = 5;
 
 export function parseSimulationArgs(args: readonly string[]): SimulationOptions | null {
   const parsed = parseSimulationArgsDetailed(args);
@@ -474,6 +505,13 @@ export function parseSimulationArgsDetailed(args: readonly string[]): { options:
     const raw = args[i + 1];
     if (!key || !(key in options) || raw === undefined) return { error: null };
     given.add(key);
+    if (key === 'set') {
+      // mehrfach --set erlaubt; einheitliche Schreibweise
+      const entries = parseSetList(options.set ? `${options.set},${raw}` : raw);
+      if (typeof entries === 'string') return { error: `--set: ${entries}` };
+      options.set = formatSetList(entries);
+      continue;
+    }
     if (isTextOption(key)) {
       const entries = parseRaceList(raw, key === 'aiRaces');
       if (typeof entries === 'string') return { error: `--${args[i]!.replace(/^--/, '')}: ${entries}` };
@@ -498,6 +536,7 @@ export function parseSimulationArgsDetailed(args: readonly string[]): { options:
   const size = options.aiAllianceSize;
   if (size !== 0 && (size < AI_ALLIANCE_MAX_MEMBERS_MIN || size > AI_ALLIANCE_MAX_MEMBERS_MAX)) return { error: null };
   if (options.aiAllianceShare > AI_ALLIANCE_MAX_SHARE_PERCENT_MAX) return { error: null };
+  if (options.ab > 0 && !options.set) return { error: '--ab 1 braucht mindestens ein --set' };
   return { options };
 }
 
@@ -516,15 +555,16 @@ export function runSimulateCommand(
     return 2;
   }
   const options = parsed.options;
-  const runs: RunResult[] = [];
-  const neutral: RunResult[] = [];
-  const peaceful: RunResult[] = [];
-  for (let seed = 1; seed <= options.seeds; seed++) {
-    runs.push(runSimulation(seed, options));
-    if (options.special > 0) neutral.push(runSimulation(seed, options, 'neutral'));
-    if (options.alliances > 0) peaceful.push(runSimulation(seed, options, 'real', false));
-  }
-  return finish(runs, neutral, peaceful, options, { save: flags.save, startedAt }, out, save);
+  const all = (o: SimulationOptions): RunBundle => {
+    const bundle: RunBundle = { runs: [], neutral: [], peaceful: [] };
+    for (let seed = 1; seed <= o.seeds; seed++) {
+      bundle.runs.push(runSimulation(seed, o));
+      if (o.special > 0) bundle.neutral.push(runSimulation(seed, o, 'neutral'));
+      if (o.alliances > 0) bundle.peaceful.push(runSimulation(seed, o, 'real', false));
+    }
+    return bundle;
+  };
+  return finish(all(options), options, { save: flags.save, startedAt }, out, save, options.ab > 0 ? all(baseOptions(options)) : undefined);
 }
 
 /** Anzahl Worker für die Seeds: --jobs oder automatisch (je Seed einer, höchstens Kerne − 1). */
@@ -571,26 +611,29 @@ export async function runSimulateCommandParallel(
   const options = parsed.options;
   const jobs = simulationJobs(options);
   if (jobs <= 1) return runSimulateCommand(rawArgs, out, err, saveInRepo, startedAt);
-  const runs: RunResult[] = new Array<RunResult>(options.seeds);
-  const neutral: RunResult[] = new Array<RunResult>(options.special > 0 ? options.seeds : 0);
-  const peaceful: RunResult[] = new Array<RunResult>(options.alliances > 0 ? options.seeds : 0);
-  // je Seed eine Aufgabe, mit --special zusätzlich die neutrale Variante, mit --alliances die ohne Diplomatie
-  const tasks: { seed: number; variant: SpecialVariant; diplomacy: boolean }[] = [];
-  for (let seed = 1; seed <= options.seeds; seed++) {
-    tasks.push({ seed, variant: 'real', diplomacy: true });
-    if (options.special > 0) tasks.push({ seed, variant: 'neutral', diplomacy: true });
-    if (options.alliances > 0) tasks.push({ seed, variant: 'real', diplomacy: false });
+  const bundle = (): RunBundle => ({ runs: new Array<RunResult>(options.seeds), neutral: [], peaceful: [] });
+  const main = bundle();
+  const base = options.ab > 0 ? bundle() : undefined;
+  // je Seed eine Aufgabe, mit --special zusätzlich die neutrale Variante, mit --alliances die ohne Diplomatie, mit --ab alles
+  // noch einmal ohne --set
+  const tasks: { seed: number; variant: SpecialVariant; diplomacy: boolean; target: RunBundle; options: SimulationOptions }[] = [];
+  for (const [target, o] of base ? ([[main, options], [base, baseOptions(options)]] as const) : ([[main, options]] as const)) {
+    for (let seed = 1; seed <= options.seeds; seed++) {
+      tasks.push({ seed, variant: 'real', diplomacy: true, target, options: o });
+      if (options.special > 0) tasks.push({ seed, variant: 'neutral', diplomacy: true, target, options: o });
+      if (options.alliances > 0) tasks.push({ seed, variant: 'real', diplomacy: false, target, options: o });
+    }
   }
   let next = 0;
   const lane = async () => {
     while (next < tasks.length) {
-      const { seed, variant, diplomacy } = tasks[next++]!;
-      const result = await runSimulationInWorker(seed, options, variant, diplomacy);
-      (!diplomacy ? peaceful : variant === 'real' ? runs : neutral)[seed - 1] = result;
+      const { seed, variant, diplomacy, target, options: o } = tasks[next++]!;
+      const result = await runSimulationInWorker(seed, o, variant, diplomacy);
+      (!diplomacy ? target.peaceful : variant === 'real' ? target.runs : target.neutral)[seed - 1] = result;
     }
   };
   await Promise.all(Array.from({ length: simulationJobs({ ...options, seeds: tasks.length }) }, lane));
-  return finish(runs, neutral, peaceful, options, { save: flags.save, startedAt }, out, saveInRepo);
+  return finish(main, options, { save: flags.save, startedAt }, out, saveInRepo, base);
 }
 
 const task = workerData as WorkerTask | undefined;

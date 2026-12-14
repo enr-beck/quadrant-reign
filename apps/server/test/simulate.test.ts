@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { AI_PROFILES, getEmpireScore, NEWBIE_PROTECTION_TICKS, RACE_IDS, SHIPS } from '@quadrant-reign/game-core';
 import { aiRaceList, DEFAULT_SIMULATION, parseSimulationArgs, playerRace, runSimulateCommand, runSimulation, simulationJobs } from '../src/simulateCli';
 import { formatSummary, summarizeSimulation } from '../src/simulateReport';
+import { parseSetList, settablePaths, withSettings } from '../src/simulateSet';
 
 describe('Simulation der KI-Aggressivität', () => {
   it('liest die Optionen und lehnt Unsinn ab', () => {
@@ -222,4 +223,59 @@ describe('Simulation der KI-Aggressivität', () => {
     expect(Object.keys(s0.final)).toEqual(['KI', 'passiv', 'aktiv']);
     expect(s0.late).toBeUndefined();
   });
+
+  it('prüft --set-Pfade und schlägt bei Tippfehlern gültige vor (Phase 132)', () => {
+    expect(parseSetList('ai.collective.annexBudgetShare=0.5, ships.terranPatrolFighter.attack=12')).toEqual([
+      { path: 'ai.collective.annexBudgetShare', value: 0.5 },
+      { path: 'ships.terranPatrolFighter.attack', value: 12 },
+    ]);
+    expect(parseSetList('ai.collective.annexBudgetShar=0.5')).toMatch(/gültig unter ai\.collective: .*meintest du: ai\.collective\.annexBudgetShare,/);
+    expect(parseSetList('foo.bar=1')).toMatch(/gültig als Wurzel: ai, /);
+    expect(parseSetList('ai.collective.annexBudgetShare=viel')).toMatch(/ist eine Zahl/);
+    expect(parseSetList('ai.collective=1')).toMatch(/kein einzelner Wert/);
+    expect(parseSetList('ai.collective.annexBudgetShare=1,ai.collective.annexBudgetShare=2')).toMatch(/doppelt/);
+    expect(parseSetList('ai.collective.annexBudgetShare')).toMatch(/pfad=wert/);
+    // Wahrheitswerte nur als true/false, sofern es solche Werte gibt
+    const flag = settablePaths().find((p) => typeof parseSetList(`${p}=true`) !== 'string' && typeof parseSetList(`${p}=1`) === 'string');
+    if (flag) expect(parseSetList(`${flag}=1`)).toMatch(/true\/false/);
+    // mehrfach --set, einheitliche Schreibweise; --ab nur mit --set
+    expect(parseSimulationArgs(['--set', 'ai.collective.annexBudgetShare=0.5', '--set', 'aiSpy.theft=0.9'])!.set).toBe('ai.collective.annexBudgetShare=0.5,aiSpy.theft=0.9');
+    expect(parseSimulationArgs(['--ab', '1'])).toBeNull();
+    const err: string[] = [];
+    expect(runSimulateCommand(['--set', 'ships.fighter=3'], () => {}, (l) => err.push(l))).toBe(2);
+    expect(err[0]).toMatch(/^--set: Unbekannter Pfad „ships\.fighter“; gültig unter ships: /);
+  });
+
+  it('setzt Werte nur für den Lauf, ohne geteilte Unterobjekte zu ändern, und stellt sie wieder her (Phase 132)', () => {
+    const profiles = structuredClone(AI_PROFILES);
+    const ships = structuredClone(SHIPS);
+    const first = AI_PROFILES.collective.researchPlan[0]!;
+    const entries = parseSetList(`ai.collective.researchPlan.0.1=${first[1] + 5},ships.terranPatrolFighter.attack=999`);
+    if (typeof entries === 'string') throw new Error(entries);
+    const seen = withSettings(entries, () => ({ level: AI_PROFILES.collective.researchPlan[0]![1], attack: SHIPS.terranPatrolFighter.attack, other: AI_PROFILES.nyxari.researchPlan }));
+    expect(seen.level).toBe(first[1] + 5);
+    expect(seen.attack).toBe(999);
+    expect(seen.other).toEqual(profiles.nyxari.researchPlan);
+    expect(AI_PROFILES).toEqual(profiles);
+    expect(SHIPS).toEqual(ships);
+    // auch nach einem Fehler im Lauf wiederhergestellt
+    expect(() => withSettings(entries, () => { throw new Error('x'); })).toThrow('x');
+    expect(SHIPS).toEqual(ships);
+  });
+
+  it('vergleicht mit --ab dieselben Seeds ohne und mit --set (Phase 132)', () => {
+    const profiles = structuredClone(AI_PROFILES);
+    const out: string[] = [];
+    let saved: import('../src/simulateArchive').SaveInput | undefined;
+    const args = ['--ticks', '150', '--seeds', '1', '--ai', '4', '--players', '1', '--set', 'ai.collective.attackChancePerTick=1', '--ab', '1', '--save'];
+    expect(runSimulateCommand(args, (l) => out.push(l), () => {}, (input) => ((saved = input), '/archiv/lauf.json'))).toBe(0);
+    expect(out[1]).toBe('Geändert nur für diesen Lauf (--set): ai.collective.attackChancePerTick=1');
+    const ab = out.findIndex((l) => l.startsWith('A/B auf denselben Seeds'));
+    expect(ab).toBeGreaterThan(0);
+    // Basis ist der gewöhnliche Lauf ohne --set
+    const plain = summarizeSimulation([runSimulation(1, { ...DEFAULT_SIMULATION, ticks: 150, seeds: 1, ai: 4, players: 1 })], { ...DEFAULT_SIMULATION, ticks: 150, seeds: 1, ai: 4, players: 1 });
+    expect(saved!.summary.ab!.final).toEqual(plain.final);
+    expect(saved!.summary.setup.set).toBe('ai.collective.attackChancePerTick=1');
+    expect(AI_PROFILES).toEqual(profiles);
+  }, 60_000);
 });

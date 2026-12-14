@@ -207,6 +207,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 | 129 | Startdatum der Season korrigieren, Archiv der Simulationsläufe (`simulate --save`, `simulate:compare`) 🚧 | [phase-129-season-start-sim-archive.md](phase-129-season-start-sim-archive.md) |
 | 130 | `simulate`: Punkte aufgeschlüsselt (Schiffe/Einrichtungen/Forschung/Quadranten) und Vorräte im Zeitverlauf, je Gruppe, KI-Rasse und Top 10 🚧 | [phase-130-sim-score-stock-progress.md](phase-130-sim-score-stock-progress.md) |
 | 131 | `simulate`: Zusammensetzung festlegen (`--ai-races`, `--passive-races`, `--active-races`) und Späteinsteiger (`--late`) mit Auswertung ab dem Beitritt 🚧 | [phase-131-sim-composition-late-joiners.md](phase-131-sim-composition-late-joiners.md) |
+| 132 | `simulate`: Was-wäre-wenn mit `--set pfad=wert` (Balancing-Objekte nur für einen Lauf, Pfadprüfung mit Vorschlägen) und `--ab 1` auf denselben Seeds 🚧 | [phase-132-sim-what-if-set.md](phase-132-sim-what-if-set.md) |
 
 Laufende bzw. neue Phasen: Zeile in dieser Tabelle ergänzen (Status in der Phasen-Datei pflegen).
 

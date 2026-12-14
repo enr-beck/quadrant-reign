@@ -60,6 +60,9 @@ describe('Archiv der Simulationsläufe (Phase 129)', () => {
     // Zusammensetzung und Späteinsteiger (Phase 131)
     const composed = parseSimulationArgs(['--ai-races', 'collective:5,nyxari:5', '--passive-races', 'terran', '--active-races', 'korund,lumen', '--late', '400', '--late-players', '2'])!;
     expect(parameterPart(composed, DEFAULT_SIMULATION)).toBe('t600-s5-ai10-p2-air-collective5-nyxari5-pas-terran-act-korund-lumen-late400x2');
+    // Was-wäre-wenn (Phase 132): letzter Pfadteil und Wert
+    const whatIf = parseSimulationArgs(['--set', 'ai.collective.annexBudgetShare=0.5,aiSpy.theft=0.9', '--ab', '1'])!;
+    expect(parameterPart(whatIf, DEFAULT_SIMULATION)).toBe('t600-s5-ai20-p2-set-annexBudgetShare0.5-theft0.9-ab');
     expect(archiveName(DEFAULT_SIMULATION, DEFAULT_SIMULATION, NOW, 'abc1234')).toBe('2026-12-14_abc1234_t600-s5-ai20-p2');
     expect(referenceParameterPart()).toBe('t1500-s3-ai20-p2-special');
   });

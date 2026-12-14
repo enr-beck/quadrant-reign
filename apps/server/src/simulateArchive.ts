@@ -14,6 +14,7 @@ import { isAbsolute, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { DEFAULT_SIMULATION, parseSimulationArgs, type SimulationOptions } from './simulateCli';
 import type { SimulationSummary } from './simulateReport';
+import { setNamePart } from './simulateSet';
 
 /** Feste Parameter des Referenzlaufs je Version. */
 export const REFERENCE_ARGS = ['--ticks', '1500', '--seeds', '3', '--special', '1'] as const;
@@ -62,6 +63,9 @@ export function parameterPart(o: SimulationOptions, defaults: SimulationOptions)
   if (o.passiveRaces) parts.push(`pas-${races(o.passiveRaces)}`);
   if (o.activeRaces) parts.push(`act-${races(o.activeRaces)}`);
   if (o.late > 0) parts.push(`late${o.late}x${o.latePlayers}`);
+  // Was-wäre-wenn (Phase 132): letzter Pfadteil und Wert, vollständig in meta.options.set
+  if (o.set) parts.push(setNamePart(o.set));
+  if (o.ab > 0) parts.push('ab');
   return parts.join('-');
 }
 
@@ -208,8 +212,15 @@ export function compareRuns(a: ArchivedSimulation, b: ArchivedSimulation, names:
     out.push('');
     out.push(`!!! WARNUNG: unterschiedliche Parameter, Werte nur bedingt vergleichbar: ${differing.map((k) => `${k} ${show(option(a.meta, k))} → ${show(option(b.meta, k))}`).join(', ')}`);
   }
-  const fa = flattenSummary(a.summary);
-  const fb = flattenSummary(b.summary);
+  out.push('', ...compareSummaryLines(a.summary, b.summary, opts));
+  return out;
+}
+
+/** Tabelle der Abweichungen zweier Zusammenfassungen (auch für den A/B-Vergleich von --set, Phase 132). */
+export function compareSummaryLines(sa: SimulationSummary, sb: SimulationSummary, opts: { min: number; all: boolean }): string[] {
+  const out: string[] = [];
+  const fa = flattenSummary(sa);
+  const fb = flattenSummary(sb);
   const keys = [...new Set([...fa.keys(), ...fb.keys()])];
   const rows: string[][] = [];
   // Werte nur in einem Lauf (z. B. neue Abschnitte gegenüber alten Archivläufen) ohne --all je Abschnitt zusammengefasst
@@ -230,7 +241,6 @@ export function compareRuns(a: ArchivedSimulation, b: ArchivedSimulation, names:
     const relText = rel !== undefined ? `${rel >= 0 ? '+' : ''}${rel.toFixed(1)} %` : delta !== undefined && delta !== 0 ? 'neu' : '–';
     rows.push([key, fmt(va), fmt(vb), delta === undefined ? '–' : `${delta >= 0 ? '+' : ''}${fmt(delta)}`, relText]);
   }
-  out.push('');
   const oneSidedLines = [...oneSided].map(([section, { count }]) => `${section}: ${count} Werte, im anderen Lauf nicht vorhanden (einzeln mit --all)`);
   if (rows.length === 0) {
     out.push(...oneSidedLines, opts.all ? 'Keine Werte.' : `Keine Abweichung ab ${opts.min} %.`);

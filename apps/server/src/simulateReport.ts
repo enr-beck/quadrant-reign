@@ -85,7 +85,7 @@ export interface LateSummary {
 
 export interface SimulationSummary {
   /** detail ändert nur den Text (Phase 130) */
-  setup: { seeds: number; ticks: number; ai: number; players: number; bucket: number; theft: number; diagnose: number; detail?: number };
+  setup: { seeds: number; ticks: number; ai: number; players: number; bucket: number; theft: number; diagnose: number; detail?: number; set?: string };
   /** Täter → Zielgruppe je Art, Summe über alle Seeds */
   actions: Record<string, GroupRecord<Rate>>;
   /** je Ziel-Imperium und 100 Ticks; erster Treffer über alle Seeds (null = nie) */
@@ -115,6 +115,8 @@ export interface SimulationSummary {
   /** Summen der Spezialschiff-Auswertung je Rasse, wirksam und neutral */
   special?: { seeds: number; real: SpecialStats; neutral: SpecialStats };
   alliances?: { on: AllianceSummary; off: AllianceSummary };
+  /** Basislauf ohne --set auf denselben Seeds (Phase 132), nur mit --ab 1 */
+  ab?: SimulationSummary;
   /** Späteinsteiger ab dem Beitritt (Phase 131), nur mit --late */
   late?: Partial<Record<LateGroup, LateSummary>>;
   /** Punkte aufgeschlüsselt und Vorräte je Zeitabschnitt (Phase 130; fehlt in Läufen vor 0.98.0) */
@@ -294,7 +296,7 @@ export function summarizeSimulation(
   };
 
   const summary: SimulationSummary = {
-    setup: { seeds, ticks: options.ticks, ai: options.ai, players: options.players, bucket: options.bucket, theft: options.theft, diagnose: options.diagnose, detail: options.detail },
+    setup: { seeds, ticks: options.ticks, ai: options.ai, players: options.players, bucket: options.bucket, theft: options.theft, diagnose: options.diagnose, detail: options.detail, ...(options.set ? { set: options.set } : {}) },
     actions,
     perTarget,
     timeline,
@@ -368,6 +370,7 @@ export function formatSummary(s: SimulationSummary): string[] {
   const GROUPS = ALL_GROUPS.filter((g) => g in s.final);
   const w = Math.max(7, ...GROUPS.map((g) => g.length));
   out.push(`Simulation: ${setup.seeds} Seeds × ${setup.ticks} Ticks, ${setup.ai} KI, je ${setup.players} passive und aktive Spieler`);
+  if (setup.set) out.push(`Geändert nur für diesen Lauf (--set): ${setup.set.replaceAll(',', ', ')}`);
   out.push('');
 
   // 1. Täter → Ziel je Art, mit Erfolgsquote
