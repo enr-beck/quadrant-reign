@@ -1,6 +1,6 @@
 # Phase 124: Allianzen ausbauen – Angriffswarnung, geteilte Aufklärung, Sperren
 
-> Übersicht: [plan.md](plan.md) · Stand: ✅ umgesetzt 2026-12-14 (Version 0.95.0) (Backlog „Allianzen ausbauen“, Ideen 1, 2, 4 und 5 vom 2026-12-13)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ umgesetzt 2026-12-14 (Version 0.96.0) (Backlog „Allianzen ausbauen“, Ideen 1, 2, 4 und 5 vom 2026-12-13)
 
 ## Ausgangslage
 Allianzen (Phase 91) schützen ihre Mitglieder voreinander, mehr nicht. Verbündete erfahren nichts von Angriffen aufeinander, Spionageberichte muss man von Hand teilen, und zwei Missbräuche sind möglich: austreten, angreifen, wieder eintreten; und ein Opfer, das sich von einem anderen Mitglied der Angreifer-Allianz einladen lässt, lässt die anfliegende Flotte umkehren.
@@ -19,7 +19,7 @@ Allianzen (Phase 91) schützen ihre Mitglieder voreinander, mehr nicht. Verbünd
 - **Wiedereintritt nur in dieselbe Allianz gesperrt:** Der Missbrauch ist „raus, angreifen, wieder rein“; ein Wechsel in eine andere Allianz bleibt sofort möglich (sonst träfe es Rausgeworfene unverschuldet). Gegen andere Allianzen schützt die Schutzfrist ohnehin nicht.
 - **Geteilte Berichte:** höchstens `ALLIANCE_SHARED_REPORTS_MAX` (30), die neuesten, nur von aktuellen Mitgliedern und seit Gründung der Allianz. Nach einem Austritt sind die Berichte nicht mehr sichtbar. Nur Berichte im Spielstand (`MAX_EVENTS_PER_EMPIRE`), nicht das Berichtsarchiv des Servers.
 - **„Kein Beitritt bei laufendem Angriff“** prüft nur der volle Stand (der Client kennt fremde Flotten nicht). Bekannte Nebenwirkung: Eine Ablehnung verrät, dass eine Flotte dieser Allianz unterwegs ist; vertretbar, weil die Allianz selbst einlädt.
-- **Version:** in die offene Version 0.95.0 eingearbeitet (noch kein Tag); Protokollversion 48 → 49 (neue Ereignisart, neue Felder der Spielersicht), Spielstand bleibt Version 25 (nur optionale Felder).
+- **Version:** in die offene Version 0.96.0 eingearbeitet (noch kein Tag); Protokollversion 48 → 49 (neue Ereignisart, neue Felder der Spielersicht), Spielstand bleibt Version 25 (nur optionale Felder).
 
 ## Arbeitspakete
 - [x] game-core: `ALLY_ATTACKED`, `allianceExits`, Prüfungen in `checkAllianceAction`/`checkTarget`, `getAllianceReports`, Werte in `constants/limits.ts`
@@ -27,7 +27,7 @@ Allianzen (Phase 91) schützen ihre Mitglieder voreinander, mehr nicht. Verbünd
 - [x] Server: Systemnachricht im Allianz-Kanal (`ChatService.system`, `GameRoom.postAllyNotices`)
 - [x] Web: Ereignistext und Icon, Filter „Allianz“ in den Berichten, Systemnachricht im Chat, Grund in der Galaxie, Texte DE/EN
 - [x] Browser-Tests: `online/trade-alliance.spec.ts` (Filter, Sperre in der Galaxie), `mobile/online.spec.ts` (Filter auf dem Smartphone); Screenshots geprüft
-- [x] CHANGELOG und Neuigkeiten in 0.95.0
+- [x] Version 0.96.0, CHANGELOG und Neuigkeiten
 
 ## Statuslog
 - 2026-12-14: Phase angelegt und umgesetzt. Typecheck grün, Unit-Tests 123 Dateien / 1586 Tests grün (vor Server-Test), Web-Build grün, Playwright `trade-alliance` (chromium) und `mobile/online` „Allianz passt“ (mobile, iphone) grün.

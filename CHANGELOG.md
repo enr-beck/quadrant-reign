@@ -4,15 +4,21 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
-## [0.95.0] - 2026-12-14
+## [0.96.0] - 2026-12-14
 
-Phase 123: settings for the remaining Command Center panels. Phase 124: alliance attack warnings, shared intelligence and abuse locks. Protocol version 48 → 49 (Phase 124: new event `ALLY_ATTACKED`, new player view fields); the save format stays at version 25 (new optional field `allianceExits`) and the layout format stays version 3.
+Phase 124: alliance attack warnings, shared intelligence and abuse locks. Protocol version 48 → 49 (new event `ALLY_ATTACKED`, new player view fields `allianceReports` and `allianceExits`); the save format stays at version 25 (new optional field `allianceExits`).
 
 ### Added
 - **Alliance attack warning (Phase 124):** when an attack fleet is launched at an alliance member, every member (including the target) gets an `ALLY_ATTACKED` event with target and arrival tick; attacker and fleet size stay hidden. The server also posts a system message to the alliance channel (sender `CHAT_SYSTEM_EMPIRE`, machine-readable notice translated by the client, `formatSystemNotice`/`parseSystemNotice`).
 - **Shared intelligence (Phase 124):** the player view carries the espionage reports of the other alliance members (`allianceReports`, at most `ALLIANCE_SHARED_REPORTS_MAX` = 30, since the alliance was founded); new filter “Alliance” in the reports.
 - **Lock after leaving or being kicked (Phase 124):** former allies cannot attack or spy on each other for `ALLIANCE_EXIT_PROTECTION_TICKS` (24, `TARGET_FORMER_ALLY`); rejoining the same alliance only after `ALLIANCE_REJOIN_COOLDOWN_TICKS` (96, `ALLIANCE_REJOIN_BLOCKED`). Stored in `GameState.allianceExits`; the player view shows the player's own running locks (`allianceExits`), the galaxy shows the reason.
 - **No joining during an attack (Phase 124):** `ALLIANCE_ACCEPT` is invalid while a fleet (attack or spies) of a member of that alliance is heading for the accepting empire (`ALLIANCE_ATTACK_PENDING`).
+
+## [0.95.0] - 2026-12-14
+
+Phase 123: settings for the remaining Command Center panels. Protocol version stays 48 and the layout format stays version 3 (only new keys in `options`; older clients drop unknown keys when reading). The server must know the new options in `validateAction`, hence a minor version.
+
+### Added
 - Settings (gear) for every Command Center panel, all declared in `OVERVIEW_PANEL_OPTIONS` (`constants/overview.ts`):
   - **Empire:** sections (resources, territory, facilities), production per tick, facility shares, emblem.
   - **Fleet movements:** filter by order (attacks, spies), return flights, home fleet, sort by launch or arrival (`filterFleets`), ship kinds at home. Enemy fleets stay outside the player view.
