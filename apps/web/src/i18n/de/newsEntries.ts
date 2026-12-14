@@ -9,6 +9,7 @@ export const newsEntries = {
     title: 'Flotten zurückrufen',
     items: [
       added('Flotten und Spione auf dem Hinflug kannst du bei den Flottenbewegungen zurückrufen. Sie kehren ohne Kampf um und brauchen für den Rückweg so lange, wie sie schon unterwegs waren. Racherecht und Angriffssperre auf das Ziel bleiben dabei verbraucht.'),
+      changed('Die Panels der Kommandozentrale passen ihren Inhalt an die gewählte Breite von 1, 2 oder 3 Spalten an: In breiteren Panels stehen z. B. Ressourcen und Einrichtungen, die Gruppen unter „In Arbeit“ oder Flotten und Heimatsektor nebeneinander, die letzten Ereignisse zweispaltig.'),
     ],
   },
   '0.91.6': {

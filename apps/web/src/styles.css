@@ -226,6 +226,29 @@ table.kv.empire-kv td { white-space: nowrap; }
 }
 /* Imperium dreispaltig, sobald sein Platz breit genug ist (0.91.1: nach Panelbreite statt Fensterbreite, wegen wählbarer Spalten) */
 .overview-slot { container: overview-slot / inline-size; }
+/* Panel-Inhalte nach Breite des Platzes (0.92.0): schmal (1 Spalte) gestapelt, mittel (2 Spalten) und breit (3 Spalten)
+   nebeneinander, damit breite Plätze nicht nur auseinandergezogene Tabellen zeigen. */
+.queue-group + .queue-group > .kv-group { margin-top: 0.9rem; }
+.fleets-home > p { margin-bottom: 0.3rem; }
+@container overview-slot (max-width: 559px) {
+  /* Kennzahlen des Verlaufs als eigener Block unter dem Titel: drei und zwei Knöpfe je Zeile, gleich breit */
+  .metric-switch { flex: 1 1 100%; }
+  .metric-switch > button { flex: 1 1 30%; }
+}
+@container overview-slot (min-width: 560px) {
+  .empire-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 2rem; align-items: start; }
+  .empire-col.buildings > .kv-group:first-of-type { margin-top: 0.2rem; }
+  .queue-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.6rem 2rem; align-items: start; }
+  .queue-group + .queue-group > .kv-group { margin-top: 0.2rem; }
+  .quest { display: grid; grid-template-columns: minmax(0, 3fr) minmax(15rem, 2fr); column-gap: 2rem; align-items: start; }
+  .quest-text > p:first-child, .quest-status > p:first-child { margin-top: 0; }
+}
+@container overview-slot (min-width: 700px) {
+  .fleets-cols { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); column-gap: 2rem; align-items: start; }
+  .fleets-home > p:first-child { margin-top: 0.3rem; }
+  .events { column-count: 2; column-gap: 2rem; }
+  .events li { break-inside: avoid; }
+}
 @container overview-slot (min-width: 900px) {
   .empire-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 2rem; align-items: start; }
   .empire-col.buildings { grid-column: span 2; }

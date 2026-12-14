@@ -11,7 +11,7 @@ import {
   type EmpireSample,
   type GameEvent,
 } from '@quadrant-reign/game-core';
-import { Fragment, useState, type CSSProperties, type ReactNode } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
 import { LineChart } from '../components/LineChart';
 import type { ScaleOptions } from '../components/chartScale';
 import { Meter, Num, Panel } from '../components/ui';
@@ -90,10 +90,13 @@ function QuestPanel({ empire, recent, navigate }: { empire: Empire; recent: read
         const text = t.items[mission.id];
         return (
           <div className="quest" key={mission.id} data-mission={mission.id}>
-            <p>
-              <strong>{text.title(fmt(missionTarget(mission.goal)))}</strong>
-            </p>
-            <p className="dim">{text.hint}</p>
+            <div className="quest-text">
+              <p>
+                <strong>{text.title(fmt(missionTarget(mission.goal)))}</strong>
+              </p>
+              <p className="dim">{text.hint}</p>
+            </div>
+            <div className="quest-status">
             <p>
               {t.progress(fmt(progress.current), fmt(progress.target))}{' '}
               <Meter value={progress.current} max={progress.target} label={t.progressLabel} />
@@ -111,6 +114,7 @@ function QuestPanel({ empire, recent, navigate }: { empire: Empire; recent: read
               </span>
             </p>
             <button onClick={() => navigate(questTab(mission.goal))}>{t.open}</button>
+            </div>
           </div>
         );
       })}
@@ -244,7 +248,8 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
     quest: <QuestPanel empire={e} recent={recent} navigate={navigate} />,
     queue: (
       <Panel title={t.queue}>
-        {/* Nach Art gruppiert (Feedback #25); leere Gruppen entfallen */}
+        {/* Nach Art gruppiert (Feedback #25); leere Gruppen entfallen; in breiten Plätzen nebeneinander */}
+        <div className="queue-groups">
         {(
           [
             ['quadrants', e.annexQueue.map((o) => ({ label: m.queue.annexEntry(fmt(o.count)), ticksLeft: o.ticksLeft }))],
@@ -255,7 +260,7 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
         )
           .filter(([, items]) => items.length > 0)
           .map(([group, items]) => (
-            <Fragment key={group}>
+            <div className="queue-group" key={group}>
               <h3 className="kv-group">{t.queueGroups[group]}</h3>
               <ul className="list" aria-label={t.queueGroups[group]}>
                 {items.map((item, i) => (
@@ -264,8 +269,9 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
                   </li>
                 ))}
               </ul>
-            </Fragment>
+            </div>
           ))}
+        </div>
         {e.annexQueue.length === 0 && e.buildQueue.length === 0 && e.shipQueue.length === 0 && !e.activeResearch && (
           <ul className="list">
             <li className="dim">{t.noQueue}</li>
@@ -275,7 +281,11 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
     ),
     fleets: (
       <Panel title={t.fleets}>
+        <div className="fleets-cols">
+        <div className="fleets-moving">
         <FleetMovements game={game} />
+        </div>
+        <div className="fleets-home">
         <p className="dim">{t.home}</p>
         <ul className="list" data-testid="home-ships">
           {SHIP_KINDS.map((kind) => (
@@ -284,6 +294,8 @@ export function Overview({ game, navigate }: { game: GameApi; navigate: Navigate
             </li>
           ))}
         </ul>
+        </div>
+        </div>
       </Panel>
     ),
     recent: (

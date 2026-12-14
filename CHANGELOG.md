@@ -16,6 +16,9 @@ Phase 119 (fleet recall, player feedback #28). Protocol version 46 → 47; save 
 - `Fleet.travelTicks`: outbound flight time stored at launch; fleets from older saves recompute it from the current state.
 - Fleet movements (galaxy, overview, shipyard): “Recall” button for outbound fleets with an inline confirmation showing the return time and that revenge right and cooldown stay used. Help (attack) and `docs/gameplay*.md` describe the recall.
 
+### Changed
+- Command Center: panel contents follow the width of their slot (container queries), so 1, 2 and 3 columns each get a fitting layout. From a medium slot width the empire shows resources/territory next to the facilities (3 columns stay for the widest slot), the mission puts progress, reward and button next to its text, and “In progress” lists its groups side by side; wider slots show home ships next to fleet movements and recent events in two columns. In a single column the history metric buttons sit in their own rows below the title.
+
 ## [0.91.6] - 2026-12-14
 
 Client only; protocol version and save format unchanged.

@@ -386,10 +386,24 @@ test('Kommandozentrale anordnen: Reihenfolge und Spalten wählen, gemerkt, Stand
   expect(Math.abs(recent.width - quest.width)).toBeLessThan(2);
   expect(empire.width).toBeLessThan(quest.width * 0.75);
   expect(empire.width).toBeGreaterThan(quest.width * 0.55);
-  // Im schmaleren Platz stehen die Einrichtungen unter den Ressourcen statt daneben (Container-Abfrage)
+  // Im Platz über zwei Spalten stehen die Einrichtungen neben den Ressourcen, aber einspaltig (Container-Abfrage, 0.92.0)
   const resources = (await page.getByRole('table', { name: 'Ressourcen' }).boundingBox())!;
-  const buildings = (await page.getByRole('table', { name: 'Einrichtungen' }).boundingBox())!;
-  expect(buildings.y).toBeGreaterThan(resources.y + resources.height);
+  const buildingsTable = page.getByRole('table', { name: 'Einrichtungen' });
+  const buildings = (await buildingsTable.boundingBox())!;
+  expect(buildings.x).toBeGreaterThan(resources.x + resources.width);
+  const buildingRows = buildingsTable.getByRole('row');
+  expect((await buildingRows.nth(5).boundingBox())!.y).toBeGreaterThan((await buildingRows.nth(0).boundingBox())!.y + 1);
+  // Ereignisse über drei Spalten zweispaltig; Flotten in einer Spalte gestapelt (Heimatsektor unter den Bewegungen)
+  await expect(slot('recent').locator('ul.events')).toHaveCSS('column-count', '2');
+  const moving = (await slot('fleets').locator('.fleets-moving').boundingBox())!;
+  const home = (await slot('fleets').locator('.fleets-home').boundingBox())!;
+  expect(home.y).toBeGreaterThanOrEqual(moving.y + moving.height - 1);
+  // Imperium auf einer Spalte: Ressourcen und Einrichtungen untereinander
+  await page.getByRole('button', { name: 'Anordnen' }).click();
+  await slot('empire').getByRole('button', { name: '1 Spalte(n)' }).click();
+  await page.getByRole('button', { name: 'Fertig' }).click();
+  const narrowResources = (await page.getByRole('table', { name: 'Ressourcen' }).boundingBox())!;
+  expect((await buildingsTable.boundingBox())!.y).toBeGreaterThan(narrowResources.y + narrowResources.height);
   // Nach dem Neuladen bleibt die Anordnung
   await page.reload();
   await expect(slots.first()).toHaveAttribute('data-panel', 'recent');

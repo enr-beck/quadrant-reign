@@ -7,6 +7,7 @@ export const newsEntries: NewsEntries = {
     title: 'Recall fleets',
     items: [
       added('You can recall fleets and spies on their way out under fleet movements. They turn back without a battle and take as long to return as they have already been flying. The revenge right and the attack cooldown on the target stay used.'),
+      changed('Command Center panels now adapt their content to the chosen width of 1, 2 or 3 columns: wider panels show, for example, resources next to facilities, the groups under “In progress” or fleets next to the home sector side by side, and recent events in two columns.'),
     ],
   },
   '0.91.6': {
