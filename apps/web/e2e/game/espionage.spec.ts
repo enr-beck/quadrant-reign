@@ -200,7 +200,7 @@ test('Abgestufte Aufklärung: Basisbericht ohne Schiffe und Forschung, Geheimdie
   await expect(page.getByText(/Geheimdienstzentrale: \+2\s?% Spionageangriff und Spionageabwehr/)).toBeVisible();
 });
 
-test('Aufklärungsbericht teilen: Knopf nur mit Web Share API, geteilt wird der Bericht als Text', async ({ page }) => {
+test('Aufklärungsbericht teilen: Knopf nur mit Web Share API, geteilt wird der Bericht als Text mit Code', async ({ page }) => {
   const { session, enemyName } = reconSession();
   // ohne Web Share API kein Knopf (Desktop-Chromium hat sie je nach Plattform)
   await page.addInitScript(() => Object.defineProperty(navigator, 'share', { configurable: true, value: undefined }));
@@ -224,7 +224,9 @@ test('Aufklärungsbericht teilen: Knopf nur mit Web Share API, geteilt wird der 
   const shared = await page.evaluate(() => (window as unknown as { __shared: ShareData[] }).__shared);
   expect(shared).toHaveLength(1);
   expect(shared[0]!.title).toBe(`Aufklärung: ${enemyName}`);
-  expect(shared[0]!.text).toMatch(/^\[QR-INTEL v1 /);
+  // lesbarer Bericht, als letzte Zeile der Code für den Kampfrechner (0.98.0)
+  expect(shared[0]!.text).toContain(`Ziel: ${enemyName}`);
+  expect(shared[0]!.text).toMatch(/\n\[QR-INTEL v1 [^\]]*\]$/);
   await expect(page.getByRole('textbox', { name: 'Bericht als Text' })).toHaveCount(0);
 });
 

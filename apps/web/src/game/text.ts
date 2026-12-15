@@ -3,19 +3,26 @@
  * Reine Darstellung – keine Spielregeln. Die einzelnen Texte liegen in i18n/de/ und i18n/en/ (zusammengesetzt in de.ts und en.ts).
  */
 import {
+  areAllied,
   eventKind,
   BUILDING_IDS,
+  formatIntel,
+  getForceRatio,
+  getIntelLevel,
   getRaceShipStats,
   getSpecialShipType,
   getRaceShipTypes,
   MISSIONS,
   RACES,
+  RESEARCH_IDS,
   SHIPS,
   SHIP_TYPE_IDS,
   SIEGE_LOSS_FACTOR,
   type CombatReport,
   type GameEvent,
   type MissionGoal,
+  type PlayerView,
+  type PowerBreakdown,
   type QueuedOrder,
   type Resources,
   type RaceId,
@@ -26,6 +33,7 @@ import {
   type ValidationResult,
 } from '@quadrant-reign/game-core';
 import type { I18n } from '../i18n/i18n';
+import { estimateDefense, estimateSpyDefense, isLowerBound } from './intel';
 
 function hasOwn(record: object, key: string): boolean {
   return Object.prototype.hasOwnProperty.call(record, key);
@@ -441,12 +449,21 @@ export function eventTone(event: GameEvent): 'good' | 'bad' | 'neutral' {
  * Enthält nur, was der Bericht des Spielers schon zeigt (der Angreifer sieht die gegnerische Verteidigung nur als Stufe).
  */
 export function combatReportText(i18n: I18n, names: NameSource, event: Extract<GameEvent, { type: 'COMBAT' }>): string {
-  const { fmt } = i18n;
+  const { fmt, fmtPct } = i18n;
   const t = i18n.m.reports;
   const r = event.report;
   const line = (label: string, value: string) => `${label}: ${value}`;
-  const power =
-    r.defensePower !== undefined
+  const b = event.breakdown;
+  // Mit Aufschlüsselung (Phase 49) dieselben Zeilen wie im Bericht: Zusammensetzung, Kräfteverhältnis, eigene Verlustquote
+  const own = b ? (event.role === 'attacker' ? b.attack : b.defense) : undefined;
+  const power = b
+    ? [
+        line(t.attackPower, `${fmt(r.attackPower)} = ${powerPartsText(i18n, b.attack)}`),
+        ...(r.defensePower !== undefined && b.defense ? [line(t.defensePower, `${fmt(r.defensePower)} = ${powerPartsText(i18n, b.defense)}`)] : []),
+        line(t.ratio, combatRatioText(i18n, r)),
+        ...(own?.lossRate !== undefined ? [line(t.ownLossRate, t.ownLossRateValue(fmtPct(own.lossRate)))] : []),
+      ]
+    : r.defensePower !== undefined
       ? [line(t.power, t.powerVs(fmt(r.attackPower), fmt(r.defensePower)))]
       : [line(t.attackPower, fmt(r.attackPower)), ...(r.forceTier ? [line(t.ratio, t.forceTier(t.forceTiers[r.forceTier]))] : [])];
   return [
@@ -463,6 +480,88 @@ export function combatReportText(i18n: I18n, names: NameSource, event: Extract<G
     line(t.conquered, fmt(r.quadrantsConquered)),
     ...combatExtraRows(i18n, r).map((row) => line(row.label, row.value)),
   ].join('\n');
+}
+
+/** Zusammensetzung einer Kampfkraft: Schiffe (+ Grundverteidigung) · Boni (einzeln nur für die eigene Seite) · Zufall. */
+export function powerPartsText({ m, fmt, fmtDecimal, fmtSignedPct }: I18n, power: PowerBreakdown): string {
+  const t = m.reports;
+  const parts = [t.powerShips(fmt(power.ships))];
+  if (power.base > 0) parts.push(t.powerBase(fmt(power.base)));
+  let bonus = t.powerBonus(fmtSignedPct(power.bonus));
+  if (power.parts) bonus += ` (${t.powerParts(fmtSignedPct(power.parts.research), fmtSignedPct(power.parts.scouts))}${power.parts.command ? t.powerCommand(fmtSignedPct(power.parts.command)) : ''})`;
+  parts.push(bonus, t.powerLuck(fmtDecimal(power.luck)));
+  return parts.join(' · ');
+}
+
+/** Kräfteverhältnis: genau für den Verteidiger, als grobe Stufe für den Angreifer (Phase 65). */
+export function combatRatioText({ m, fmtDecimal }: I18n, report: CombatReport): string {
+  const t = m.reports;
+  const defense = report.defensePower;
+  if (defense === undefined) return report.forceTier ? t.forceTier(t.forceTiers[report.forceTier]) : '–';
+  if (report.attackPower === defense) return t.ratioEqual;
+  const ratio = getForceRatio(report.attackPower, defense);
+  return t.ratioValue(Number.isFinite(ratio) ? fmtDecimal(ratio) : '∞', report.attackPower > defense);
+}
+
+/**
+ * Aufklärungsbericht als Klartext zum Kopieren oder Teilen: alle Zeilen des Berichts (auch Flotten unterwegs) und
+ * als letzte Zeile der Code für den Kampfrechner, der ihn aus dem Text heraus erkennt.
+ */
+export function spyReportText(i18n: I18n, view: PlayerView, event: Extract<GameEvent, { type: 'SPY_REPORT' }>): string {
+  const { m, fmt, fmtPct } = i18n;
+  const t = m.reports;
+  const r = event.report;
+  const lines = [`T${event.tick} ${describeEvent(i18n, view, event)}`];
+  const line = (label: string, value: string) => lines.push(`${label}: ${value}`);
+  line(t.target, empireName(view, r.targetId));
+  line(t.spies, t.spiesSentLost(fmt(r.spiesSent), fmt(r.spiesLost)));
+  if (r.intercepted) line(t.intercepted, t.interceptedValue);
+  if (r.sent) line(t.spiesSent, shipList(i18n, r.sent));
+  if (r.lost && r.spiesLost > 0) line(t.spiesLost, shipList(i18n, r.lost));
+  if (r.returnTick !== undefined) line(t.spiesReturn, t.spiesReturnValue(fmt(r.spiesSent - r.spiesLost), fmt(r.returnTick)));
+  if (r.sent && r.spiesLost === r.spiesSent) line(t.spiesReturn, t.spiesNoReturn);
+  if (r.stolen) line(t.loot, t.resourcesValue(fmt(r.stolen.credits), fmt(r.stolen.titanium), r.stolen.nexium ? fmt(r.stolen.nexium) : undefined));
+  if (r.bunkerBypass) line(t.bunkerBypassRow, t.bunkerBypass(fmtPct(r.bunkerBypass)));
+  if (r.destroyed) line(t.destroyed, shipList(i18n, r.destroyed));
+  const intel = r.intel;
+  const target = view.empires[r.targetId];
+  if (intel) {
+    const known = { tick: event.tick, intel };
+    const estimate = (n: number) => (isLowerBound(known) ? t.estimateAtLeast(fmt(n)) : t.estimateValue(fmt(n)));
+    line(t.reconLevel, t.reconLevels[getIntelLevel(intel)]);
+    line(t.resources, t.resourcesValue(fmt(intel.resources.credits), fmt(intel.resources.titanium), intel.resources.nexium === undefined ? undefined : fmt(intel.resources.nexium)));
+    line(t.quadrants, fmt(intel.quadrants));
+    if (target) {
+      line(t.estimatedDefense, estimate(estimateDefense(target, known)));
+      line(t.estimatedSpyDefense, estimate(estimateSpyDefense(target, known)));
+    }
+    line(t.buildings, BUILDING_IDS.map((b) => m.common.countOf(fmt(intel.buildings[b]), m.buildings[b])).join(', '));
+    if (intel.ships) for (const kind of SHIP_KINDS) line(m.common.shipKinds[kind], shipList(i18n, intel.ships, kind));
+    else line(t.shipsRow, t.notRevealed);
+    if (intel.research) {
+      const levels = intel.research;
+      const parts = RESEARCH_IDS.filter((id) => (levels[id] ?? 0) > 0).map((id) => t.researchValue(m.research[id].name, fmt(levels[id])));
+      line(t.research, parts.length > 0 ? parts.join(', ') : m.common.none);
+    } else line(t.research, t.notRevealed);
+    if (intel.fleets) {
+      if (intel.fleets.length === 0) line(t.fleetsRow, t.noFleets);
+      else {
+        lines.push(`${t.fleetsRow}:`);
+        for (const f of intel.fleets) {
+          const other = f.targetId === view.self.id ? t.fleetYou : empireName(view, f.targetId);
+          const where = f.phase === 'outbound' ? t.fleetOutbound(other, fmt(f.arrivalTick)) : t.fleetReturning(other, fmt(f.arrivalTick));
+          lines.push(`- ${f.mission ? t.fleetSpies(m.missions[f.mission]) : t.fleetAttack} ${where}: ${shipList(i18n, f.ships)}`);
+        }
+      }
+    }
+    if (target) lines.push(formatIntel({ ...intel, race: target.race, tick: event.tick, targetId: target.id }));
+  }
+  return lines.join('\n');
+}
+
+/** Ist eine Flotte aus einem Aufklärungsbericht auf dem Weg zu dir oder einem Verbündeten? */
+export function isFleetThreat(view: PlayerView, fleet: { phase: string; targetId: string }): boolean {
+  return fleet.phase === 'outbound' && (fleet.targetId === view.self.id || areAllied(view, view.self.id, fleet.targetId));
 }
 
 /**

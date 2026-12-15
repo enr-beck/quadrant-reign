@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   BUILDING_IDS,
+  createInitialState,
+  getPlayerView,
+  parseIntel,
   RACE_IDS,
   REASONS,
   RESEARCH_IDS,
@@ -9,7 +12,20 @@ import {
   type ProtocolErrorCode,
   MISSIONS,
 } from '@quadrant-reign/game-core';
-import { codeText, combatReportText, describeEvent, hasReportDetails, plannedRaceBonuses, raceBonuses, raceBonusLines, reasonText, shipList, shipListByKind } from '../src/game/text';
+import {
+  codeText,
+  combatReportText,
+  describeEvent,
+  hasReportDetails,
+  plannedRaceBonuses,
+  powerPartsText,
+  raceBonuses,
+  raceBonusLines,
+  reasonText,
+  shipList,
+  shipListByKind,
+  spyReportText,
+} from '../src/game/text';
 import { de } from '../src/i18n/de';
 import { en } from '../src/i18n/en';
 import { createI18n, detectLanguage, LANGUAGES } from '../src/i18n/i18n';
@@ -340,6 +356,89 @@ describe('zusammengesetzte Texte', () => {
     expect(lines).toContain(`${de.reports.attackerSalvaged}: ${de.reports.titaniumValue('300')}`);
     expect(lines).toContain(`${de.reports.plundered}: ${de.reports.resourcesValue('100', '50', undefined)}`);
     expect(lines).toContain(`${de.reports.buildingsBurned}: 2× ${de.buildings.scoutStation}`);
+  });
+
+  it('Kampfbericht als Klartext enthält die Aufschlüsselung der Kräfte und die eigene Verlustquote (0.98.0)', () => {
+    const names = { empires: { 'empire-01': { name: 'Nova' }, 'empire-02': { name: 'Sol Concordia' } } };
+    const event: Extract<GameEvent, { type: 'COMBAT' }> = {
+      id: 1,
+      tick: 3,
+      empireId: 'empire-02',
+      type: 'COMBAT',
+      role: 'defender',
+      breakdown: {
+        attack: { ships: 1000, base: 0, bonus: 0.2, luck: 1 },
+        defense: { ships: 400, base: 100, bonus: 0, luck: 1, parts: { research: 0, scouts: 0 }, lossRate: 0.5 },
+      },
+      report: { attackerId: 'empire-01', defenderId: 'empire-02', attackPower: 1200, defensePower: 500, attackerWon: true, attackerLosses: {}, defenderLosses: {}, quadrantsConquered: 4 },
+    };
+    const lines = combatReportText(DE, names, event).split('\n');
+    expect(lines).toContain(`${de.reports.attackPower}: 1.200 = ${powerPartsText(DE, event.breakdown!.attack)}`);
+    expect(lines).toContain(`${de.reports.defensePower}: 500 = ${powerPartsText(DE, event.breakdown!.defense!)}`);
+    expect(powerPartsText(DE, event.breakdown!.defense!)).toContain(de.reports.powerBase('100'));
+    expect(lines).toContain(`${de.reports.ratio}: ${de.reports.ratioValue('2,4', true)}`);
+    expect(lines).toContain(`${de.reports.ownLossRate}: ${de.reports.ownLossRateValue(`50${NBSP}%`)}`);
+    expect(lines.some((l) => l.startsWith(de.reports.power + ':'))).toBe(false);
+  });
+
+  it('Aufklärungsbericht als Klartext: alle Zeilen inklusive Flotten, Code für den Kampfrechner am Ende (0.98.0)', () => {
+    const base = createInitialState({
+      seed: 1,
+      players: [
+        { name: 'Ich', race: 'terran', isAI: false },
+        { name: 'Feind', race: 'terran', isAI: true },
+        { name: 'Dritter', race: 'terran', isAI: true },
+      ],
+    });
+    const view = getPlayerView(base, 'empire-01');
+    const event: Extract<GameEvent, { type: 'SPY_REPORT' }> = {
+      id: 7,
+      tick: 12,
+      empireId: 'empire-01',
+      type: 'SPY_REPORT',
+      report: {
+        attackerId: 'empire-01',
+        targetId: 'empire-02',
+        mission: 'recon',
+        success: true,
+        spiesSent: 10,
+        spiesLost: 2,
+        returnTick: 15,
+        intel: {
+          resources: { credits: 5000, titanium: 300, nexium: 10 },
+          quadrants: 40,
+          buildings: Object.fromEntries(BUILDING_IDS.map((b) => [b, 0])) as Record<(typeof BUILDING_IDS)[number], number>,
+          ships: { terranPatrolFighter: 7 },
+          research: Object.fromEntries(RESEARCH_IDS.map((r) => [r, 0])) as Record<(typeof RESEARCH_IDS)[number], number>,
+          fleets: [
+            { targetId: 'empire-01', ships: { terranEscortFrigate: 3 }, phase: 'outbound', arrivalTick: 14 },
+            { targetId: 'empire-03', ships: { terranPatrolFighter: 2 }, phase: 'returning', arrivalTick: 18 },
+          ],
+        },
+      },
+    };
+    const text = spyReportText(DE, view, event);
+    const lines = text.split('\n');
+    expect(lines[0]).toBe('T12 ' + describeEvent(DE, view, event));
+    expect(lines).toContain(`${de.reports.target}: Feind`);
+    expect(lines).toContain(`${de.reports.spies}: ${de.reports.spiesSentLost('10', '2')}`);
+    expect(lines).toContain(`${de.reports.quadrants}: 40`);
+    expect(lines).toContain(`${de.common.shipKinds.combat}: 7× ${de.ships.terranPatrolFighter}`);
+    expect(lines).toContain(`${de.reports.fleetsRow}:`);
+    expect(lines).toContain(`- ${de.reports.fleetAttack} ${de.reports.fleetOutbound(de.reports.fleetYou, '14')}: 3× ${de.ships.terranEscortFrigate}`);
+    expect(lines).toContain(`- ${de.reports.fleetAttack} ${de.reports.fleetReturning('Dritter', '18')}: 2× ${de.ships.terranPatrolFighter}`);
+    // letzte Zeile: Austauschformat, das der Kampfrechner auch mitten im Text erkennt
+    expect(lines.at(-1)).toMatch(/^\[QR-INTEL v1 .*\]$/);
+    const parsed = parseIntel(text);
+    expect(parsed.ok && parsed.intel.ships).toEqual({ terranPatrolFighter: 7 });
+    expect(parsed.ok && parsed.intel.targetId).toBe('empire-02');
+
+    // Basisbericht: Schiffe und Forschung als nicht aufgeklärt, ohne Flottenzeile
+    const { ships: _s, research: _r, fleets: _f, ...basic } = event.report.intel!;
+    const basicLines = spyReportText(EN, view, { ...event, report: { ...event.report, intel: basic } }).split('\n');
+    expect(basicLines).toContain(`${en.reports.shipsRow}: ${en.reports.notRevealed}`);
+    expect(basicLines).toContain(`${en.reports.research}: ${en.reports.notRevealed}`);
+    expect(basicLines.some((l) => l.startsWith(en.reports.fleetsRow))).toBe(false);
   });
 
   it('nennt den Auftraggeber erfolgreicher Spionage, wenn die Spurenanalyse ihn erkannt hat (Phase 51)', () => {

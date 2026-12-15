@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
-import { formatIntel, type GameEvent, type PlayerView } from '@quadrant-reign/game-core';
+import type { GameEvent, PlayerView } from '@quadrant-reign/game-core';
 import { stashReconReport } from '../../game/reportStash';
+import { spyReportText } from '../../game/text';
 import type { GameApi } from '../../game/useGame';
 import { ActionButton } from '../../components/ui';
 import { useI18n } from '../../i18n/I18nContext';
@@ -76,14 +77,14 @@ export function ReconActions({
   archived: boolean;
   game?: GameApi;
 }) {
-  const t = useI18n().m.reports;
+  const i18n = useI18n();
+  const t = i18n.m.reports;
   const target = view.empires[event.report.targetId];
   if (!target || !event.report.intel) return null;
   const own = event.empireId === view.playerId;
   const inAlliance = view.alliances.some((a) => a.members.includes(view.playerId));
-  const code = formatIntel({ ...event.report.intel, race: target.race, tick: event.tick, targetId: target.id });
   return (
-    <ShareActions text={code} title={t.shareTitle(target.name)} copiedNote={t.copied}>
+    <ShareActions text={spyReportText(i18n, view, event)} title={t.shareTitle(target.name)} copiedNote={t.copied}>
       <a
         className="button"
         href={routeHash('calculator', String(event.id))}

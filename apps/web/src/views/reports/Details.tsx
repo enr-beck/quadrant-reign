@@ -1,7 +1,5 @@
 import {
-  areAllied,
   BUILDING_IDS,
-  getForceRatio,
   getIntelLevel,
   getReportOpponent,
   RESEARCH_IDS,
@@ -15,7 +13,18 @@ import {
 } from '@quadrant-reign/game-core';
 import type { GameApi } from '../../game/useGame';
 import { estimateDefense, estimateSpyDefense, isLowerBound } from '../../game/intel';
-import { attackerLossesText, combatExtraRows, combatReportText, empireName, plainEmpireName, shipList, SHIP_KINDS } from '../../game/text';
+import {
+  attackerLossesText,
+  combatExtraRows,
+  combatRatioText,
+  combatReportText,
+  empireName,
+  isFleetThreat,
+  plainEmpireName,
+  powerPartsText,
+  shipList,
+  SHIP_KINDS,
+} from '../../game/text';
 import { useI18n } from '../../i18n/I18nContext';
 import { AllianceTag } from '../../components/AllianceTag';
 import { Emblem } from '../../components/Emblem';
@@ -23,32 +32,16 @@ import { ReconActions, ShareActions } from './ShareActions';
 
 /** Zusammensetzung einer Kampfkraft: Schiffe (+ Grundverteidigung) · Boni (einzeln nur für die eigene Seite) · Zufall. */
 function PowerParts({ power }: { power: PowerBreakdown }) {
-  const { m, fmt, fmtDecimal, fmtSignedPct } = useI18n();
-  const t = m.reports;
-  const parts = [t.powerShips(fmt(power.ships))];
-  if (power.base > 0) parts.push(t.powerBase(fmt(power.base)));
-  let bonus = t.powerBonus(fmtSignedPct(power.bonus));
-  if (power.parts) bonus += ` (${t.powerParts(fmtSignedPct(power.parts.research), fmtSignedPct(power.parts.scouts))}${power.parts.command ? t.powerCommand(fmtSignedPct(power.parts.command)) : ''})`;
-  parts.push(bonus, t.powerLuck(fmtDecimal(power.luck)));
-  return <span className="power-parts">{parts.join(' · ')}</span>;
+  return <span className="power-parts">{powerPartsText(useI18n(), power)}</span>;
 }
 
 /** Kräfteverhältnis: genau für den Verteidiger, als grobe Stufe für den Angreifer (Phase 65). */
 function RatioRow({ report }: { report: CombatReport }) {
-  const { m, fmtDecimal } = useI18n();
-  const t = m.reports;
-  const defense = report.defensePower;
-  let value: string;
-  if (defense === undefined) value = report.forceTier ? t.forceTier(t.forceTiers[report.forceTier]) : '–';
-  else if (report.attackPower === defense) value = t.ratioEqual;
-  else {
-    const ratio = getForceRatio(report.attackPower, defense);
-    value = t.ratioValue(Number.isFinite(ratio) ? fmtDecimal(ratio) : '∞', report.attackPower > defense);
-  }
+  const i18n = useI18n();
   return (
     <tr>
-      <th>{t.ratio}</th>
-      <td data-testid="combat-ratio">{value}</td>
+      <th>{i18n.m.reports.ratio}</th>
+      <td data-testid="combat-ratio">{combatRatioText(i18n, report)}</td>
     </tr>
   );
 }
@@ -225,7 +218,7 @@ export function Details({ view, event, archived = false, game }: { view: PlayerV
                       <ul className="intel-fleets">
                         {r.intel.fleets.map((f, i) => {
                           const other = f.targetId === view.self.id ? t.fleetYou : empireName(view, f.targetId);
-                          const threat = f.phase === 'outbound' && (f.targetId === view.self.id || areAllied(view, view.self.id, f.targetId));
+                          const threat = isFleetThreat(view, f);
                           return (
                             <li key={i} className={threat ? 'bad' : undefined}>
                               <strong>{f.mission ? t.fleetSpies(m.missions[f.mission]) : t.fleetAttack}</strong>{' '}

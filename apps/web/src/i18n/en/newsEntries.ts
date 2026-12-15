@@ -12,6 +12,7 @@ export const newsEntries: NewsEntries = {
       added('Your alliance\'s member list shows quadrants, when each member was last active and how long their newbie protection lasts. If the founder is inactive for 432 ticks, the longest-standing active member takes over.'),
       changed('Behind the scenes: the game can now be simulated in much more detail for balancing, such as what points are awarded for, how stockpiles develop, how late joiners fare and how different AI play styles perform. Nothing changes in the game itself yet.'),
       changed('Help and the gameplay guide are up to date again: a new help topic explains alliances, and the online games topic now also covers seasons and the Hall of Fame. The Command Center, the spy calculator, incoming fleets and chat reactions were added as well. The guide was also missing nexium, five facilities and the combat calculator, and it gave the wrong number of tutorial missions.'),
+      changed('Reports: “Copy report” and “Share” now give the whole recon report as readable text, including fleets underway, with the code for the combat calculator below it. Combat reports also include how the combat power is made up and your loss rate.'),
       fixed('The start date of the current season is correct again (it wrongly showed December 3).'),
       fixed('Online, quick clicks now reach the server one after another, each checked against the latest state. Anything that no longer works (such as a full queue) is reported in a notice at the bottom instead of a text at the top next to “online”.'),
     ],
