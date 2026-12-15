@@ -290,7 +290,7 @@ For games that run around the clock, use a small VPS instead (see the next secti
 
 ### Game server on a VPS (Hetzner)
 
-The game server runs on a Hetzner Cloud server (Ubuntu) at `wss://5-222-85-223.sslip.io`. Caddy in front of it gets a Let's Encrypt certificate and forwards WebSocket connections to the game server, which only listens on `127.0.0.1:8787`. [sslip.io](https://sslip.io) resolves the name to the IP without any DNS setup; with an own domain, only the Caddyfile, `ALLOWED_ORIGINS` and `VITE_GAME_SERVER_URL` change.
+The game server runs on a Hetzner Cloud server (Ubuntu) at `wss://5-222-85-223.sslip.io`; the web interface is served by the same server at `https://quadrant-reign.5-222-85-223.sslip.io` (`.github/workflows/deploy-web.yml` on every version tag; the bare address redirects browsers there). Caddy in front of it gets Let's Encrypt certificates, forwards WebSocket connections to the game server, which only listens on `127.0.0.1:8787`, and serves the built web files from `/var/www/quadrant-reign/current`. Other projects on the same server get their own subdomain, never a path below the game, because browsers separate storage by origin. [sslip.io](https://sslip.io) resolves the name to the IP without any DNS setup; with an own domain, only the Caddyfile, `ALLOWED_ORIGINS` and `VITE_GAME_SERVER_URL` change.
 
 **One-time setup** of a fresh Ubuntu server, as root (can run again):
 

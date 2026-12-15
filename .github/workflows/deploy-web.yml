@@ -1,11 +1,12 @@
 # Builds the web interface and publishes it on the Hetzner server (phase 138) when a version tag (v0.100.0, …) is pushed.
-# Caddy serves it next to the game server under the same address (deploy/setup-server.sh); the steps on the
+# Caddy serves it on its own subdomain next to the game server (deploy/setup-server.sh); the steps on the
 # server are in deploy/deploy-web.sh. GitHub Pages (pages.yml) only carries the page that moves players here.
 # Tags publish only after a full green E2E run for the tagged commit (e2e-gate.yml).
 # Manual run: gh workflow run deploy-web.yml (deploys the chosen branch).
 #
 # Repository settings (Settings → Secrets and variables → Actions), shared with deploy-server.yml:
-#   variable VITE_GAME_SERVER_URL  game server the web interface connects to, e.g. wss://5-222-85-223.sslip.io
+#   variable VITE_GAME_SERVER_URL  game server the web interface connects to: wss://5-222-85-223.sslip.io (the bare address,
+#                                  also stored with saved logins; the page itself is on quadrant-reign.<that address>)
 #   variable DEPLOY_HOST           server address, e.g. 5.222.85.223
 #   secret   DEPLOY_SSH_KEY        private key of the deploy user (ed25519)
 #   secret   DEPLOY_KNOWN_HOSTS    host key line(s) of the server (ssh-keyscan output, checked)
@@ -34,7 +35,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: web
-      url: https://5-222-85-223.sslip.io
+      url: https://quadrant-reign.5-222-85-223.sslip.io
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

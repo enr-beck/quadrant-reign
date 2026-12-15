@@ -7,7 +7,7 @@ argument-hint: "<status|logs|backup|restore|accounts|feedback|config> [...]"
 # Live-Server betreiben
 
 ## Verbindung
-- Server: Hetzner CPX02, `root@5.222.85.223`; öffentlich `https://5-222-85-223.sslip.io` (Caddy → `127.0.0.1:8787`).
+- Server: Hetzner CPX02, `root@5.222.85.223`; öffentlich `wss://5-222-85-223.sslip.io` (Caddy → `127.0.0.1:8787`, Browser werden weitergeleitet), Web-Client `https://quadrant-reign.5-222-85-223.sslip.io` aus `/var/www/quadrant-reign/current` (seit Phase 138; Caddyfile in `deploy/setup-server.sh`, Impressumsdaten `/etc/quadrant-reign/public/imprint.json`).
 - **SSH nur aus Git Bash mit dem Windows-Client** (ssh-agent hält den Schlüssel):
   `/c/Windows/System32/OpenSSH/ssh.exe root@5.222.85.223 '<befehl>'`
   Nicht aus PowerShell 5.1 (entfernt Anführungszeichen). Keine interaktiven/endlosen Befehle (`-f`, `less`, `nano`): immer mit Limit, z. B. `journalctl ... -n 100 --no-pager`.

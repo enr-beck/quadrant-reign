@@ -1,8 +1,12 @@
 #!/usr/bin/env bash
 # One-time setup of a fresh Ubuntu server for the Quadrant Reign game server. Safe to run again.
 #
-#   sudo bash setup-server.sh <site> <allowed-origin> <deploy-public-key-file>
+#   sudo bash setup-server.sh <site> <allowed-origin> <deploy-public-key-file> [<game-site>]
 #   sudo bash setup-server.sh 5-222-85-223.sslip.io https://enr-beck.github.io deploy_key.pub
+#
+# <site> carries the game server (WebSocket, /health) and sends browsers on to <game-site>, which serves the
+# web interface (default quadrant-reign.<site>). Other projects get their own subdomain, never a path below the game:
+# browsers separate storage by origin, not by path (phase 138).
 #
 # Installs Node.js, Caddy (TLS, WebSocket proxy and the web interface), a systemd service and two users:
 #   quadrant  runs the service and owns the data in /var/lib/quadrant-reign
@@ -15,6 +19,7 @@ set -euo pipefail
 SITE=${1:?usage: setup-server.sh <site> <allowed-origin> <deploy-public-key-file>}
 ORIGIN=${2:?missing allowed origin, e.g. https://user.github.io}
 DEPLOY_KEY_FILE=${3:?missing deploy public key file}
+GAME_SITE=${4:-quadrant-reign.$SITE}
 NODE_MAJOR=24
 SWAP_SIZE=1G
 
@@ -97,7 +102,7 @@ if [ ! -f "$CONF_DIR/env" ]; then
 HOST=127.0.0.1
 PORT=$PORT
 TRUST_PROXY=true
-ALLOWED_ORIGINS=$ORIGIN
+ALLOWED_ORIGINS=$ORIGIN,https://$GAME_SITE
 DATA_FILE=$DATA_DIR/game.json
 ACCOUNTS_FILE=$DATA_DIR/accounts.db
 CHAT_FILE=$DATA_DIR/chat.db
@@ -203,15 +208,16 @@ if ! apt-get install -y -q caddy; then
   apt-get update -q
   apt-get install -y -q caddy
 fi
-# One address for everything (phase 138): WebSocket upgrades and /health go to the game server, /imprint.json comes
-# from $PUBLIC_CONF_DIR (kept out of the repository), all other paths are the web interface in $WEB_DIR/current.
-# Security headers (phase 107) apply to all of it. The web interface keeps its Content-Security-Policy as a <meta> tag
+# Two addresses (phase 138). $GAME_SITE: the web interface from $WEB_DIR/current, WebSocket upgrades and /health to the
+# game server, /imprint.json from $PUBLIC_CONF_DIR (kept out of the repository). $SITE: the game server for clients that
+# still use the old address; browsers are sent on to $GAME_SITE.
+# Security headers (phase 107) apply to both. The web interface keeps its Content-Security-Policy as a <meta> tag
 # (apps/web/build/, also used by the E2E preview); the header only adds what a <meta> tag cannot do (frame-ancestors)
 # and must not loosen anything, since browsers enforce both policies. Hashed files in /assets/ never change;
 # everything else (index.html, sw.js, version.json, manifest) is revalidated so a new version shows up at once.
 # Removing a header (-Server) defers the block.
 cat > /etc/caddy/Caddyfile <<EOF
-$SITE {
+(security) {
 	header {
 		Strict-Transport-Security "max-age=31536000"
 		Content-Security-Policy "frame-ancestors 'none'; object-src 'none'"
@@ -222,6 +228,9 @@ $SITE {
 		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
 		-Server
 	}
+}
+
+(game_server) {
 	@gameServer {
 		header Connection *Upgrade*
 		header Upgrade websocket
@@ -232,6 +241,11 @@ $SITE {
 	handle /health {
 		reverse_proxy 127.0.0.1:$PORT
 	}
+}
+
+$GAME_SITE {
+	import security
+	import game_server
 	handle /imprint.json {
 		root * $PUBLIC_CONF_DIR
 		header Cache-Control "no-cache"
@@ -245,6 +259,14 @@ $SITE {
 		@other not path /assets/*
 		header @other Cache-Control "no-cache"
 		file_server
+	}
+}
+
+$SITE {
+	import security
+	import game_server
+	handle {
+		redir https://$GAME_SITE{uri} 302
 	}
 }
 EOF
@@ -264,4 +286,4 @@ systemctl reload ssh
 echo
 echo "Done. The service starts with the first deployment ($APP_DIR/current)."
 echo "Configuration: $CONF_DIR/env  ·  Log: journalctl -u $APP  ·  Backups: sudo -u $SERVICE_USER $APP-backup list"
-echo "Web interface: $WEB_DIR/current (deploy-web.yml)  ·  Imprint data: $PUBLIC_CONF_DIR/imprint.json (by hand)"
+echo "Web interface: https://$GAME_SITE from $WEB_DIR/current (deploy-web.yml)  ·  Imprint data: $PUBLIC_CONF_DIR/imprint.json (by hand)"

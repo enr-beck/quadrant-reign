@@ -47,7 +47,7 @@ Datenexport für Spieler gibt es (`exportAccount`, Imperium, Chat, Admin-Einträ
 - **Texte:** DE und EN über die Sprachdateien (neuer Bereich oder `help`).
 - **Persönliche Angaben (User, 2026-12-15):** Name, Anschrift und Kontakt stehen **nicht im öffentlichen Repo**. Sie liegen auf dem Server (z. B. `/etc/quadrant-reign/imprint.json`, vom Setup nie überschrieben) und kommen zur Laufzeit auf die Seite; im Repo nur Struktur und Texte.
 - **Frontend-Hosting (User, 2026-12-15):** Umzug von GitHub Pages zu Hetzner (Caddy liefert die gebauten Dateien aus). Kein Drittlandtransfer, Datenschutzerklärung nennt nur Hetzner. Folgen: neuer Origin (localStorage, Service Worker, installierte App), CSP als HTTP-Header statt `<meta>`, `ALLOWED_ORIGINS`, Deploy der Web-Dateien bei jedem Versions-Tag statt `pages.yml`.
-- **Adresse (User, 2026-12-15):** Umzug jetzt auf `https://5-222-85-223.sslip.io`, eigene Domain später (zweiter Adresswechsel in Kauf genommen).
+- **Adresse (User, 2026-12-15):** Umzug jetzt auf sslip.io, eigene Domain später (zweiter Adresswechsel in Kauf genommen). Die Seite liegt auf der Subdomain `https://quadrant-reign.5-222-85-223.sslip.io` (User: Subdomain statt Pfad, damit weitere Projekte eigene Origins bekommen; `localStorage` trennt nur nach Origin). Die bloße Adresse leitet Browser weiter und bleibt Spielserver-Adresse: `VITE_GAME_SERVER_URL` bleibt `wss://5-222-85-223.sslip.io`, weil gespeicherte Logins an die Server-URL gebunden sind (`recordForServer`).
 - **Alte Adresse (User, 2026-12-15):** GitHub Pages wird zur Umzugsseite, die Einzelspiel-Stand und Einstellungen an die neue Adresse überträgt.
 - **Ruhmeshalle (User, 2026-12-15):** Der Imperium-Name eines gelöschten Kontos bleibt in vergangenen Seasons stehen (öffentliches Spielergebnis); nur die Konto-ID wird entfernt (AP 2).
 - **Version:** nächste Minor-Version 0.100.0 (Server-Deployskript und Kontolöschung betroffen); Protokollversion bleibt voraussichtlich.
@@ -77,6 +77,7 @@ Datenexport für Spieler gibt es (`exportAccount`, Imperium, Chat, Admin-Einträ
 - 2026-12-15: AP 1 (Deployskript) und AP 2 umgesetzt. Typecheck ✓, Server-Tests 294/294 ✓, `bash -n setup-server.sh` ✓.
 - 2026-12-15: AP 2c Repo-Teil (Deploy-Skript, Workflow, Caddyfile). `bash -n` ✓, `caddy validate` ✓.
 - 2026-12-15: AP 2c live: Web-Client zusätzlich unter https://5-222-85-223.sslip.io (0.99.0 von `master`), GitHub Pages unverändert.
+- 2026-12-15: Subdomain: Caddyfile mit zwei Sites (Snippets `security`, `game_server`), bloße Adresse leitet mit 302 weiter; `ALLOWED_ORIGINS=https://enr-beck.github.io,https://quadrant-reign.5-222-85-223.sslip.io` (Sicherung `2026-12-15T21-29-39Z-tick1925`, Neustart). Geprüft: Zertifikat, Weiterleitung mit Query, `/health` und WebSocket 101 auf beiden Namen.
 
 ## Offene Punkte
 - Größe eines Einzelspiel-Stands prüfen (passt er gepackt in eine URL? Grenze ~2 MB in Chromium); zum Vergleich: der Online-Spielstand live ist ~7,6 MB JSON, ein Einzelspiel ist kleiner, kann aber über 1 MB liegen → evtl. Datei-Export statt URL
