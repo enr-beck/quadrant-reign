@@ -59,7 +59,7 @@ Datenexport für Spieler gibt es (`exportAccount`, Imperium, Chat, Admin-Einträ
 - [x] AP 2 Kontolöschung: `SeasonStore.anonymizeAccount` leert `standings.account_id`, `anonymizeArchivedAccount` (`seasonAdmin.ts`) entfernt den Spielereintrag aus den archivierten Spielständen (`raw_file` enthielt `players[].accountId`; ein Eintrag ohne Konto und Token wäre ungültig, das Imperium bleibt im Spielstand); aufgerufen in `DELETE_ACCOUNT`; Unit-Test in `seasons.test.ts`
 - [ ] AP 2c Frontend auf Hetzner (Plan):
   - [x] Repo-Teil 2026-12-15: `deploy/deploy-web.sh` (Release-Ordner, Prüfung von `index.html`/`sw.js`/`version.json` samt Version, Symlink, 3 behalten), `.github/workflows/deploy-web.yml` (Tags `v*.*.*`, E2E-Gate, Secrets/Variablen auf Repository-Ebene wie `deploy-server.yml`), `setup-server.sh` (Ordner `/var/www/quadrant-reign/releases` für `deploy`, `/etc/quadrant-reign/public/` für `imprint.json`, neues Caddyfile mit `@gameServer` für WebSocket-Upgrades, `/health`, `/imprint.json`, `file_server`; CSP-Header nur `frame-ancestors 'none'; object-src 'none'`, die Seite behält ihr `<meta>`). Caddyfile mit `caddy validate` auf dem Server geprüft (temporäre Datei, live unverändert)
-  - [ ] Live: Setup-Abschnitte (Ordner, Caddyfile) als root einspielen, `ALLOWED_ORIGINS` ergänzen, ersten Web-Deploy per `gh workflow run deploy-web.yml` testen
+  - [x] Live 2026-12-15: Ordner angelegt, Caddyfile ersetzt (alt: `/etc/caddy/Caddyfile.before-phase-138`), `ALLOWED_ORIGINS=https://enr-beck.github.io,https://5-222-85-223.sslip.io` (alt: `env.before-phase-138`, Sicherung vor dem Neustart `2026-12-15T21-20-42Z-tick1924`), Dienst neu gestartet; erster Web-Deploy per `workflow_dispatch` grün (Run 49650357716). Geprüft: `/` 200 mit Headern, `/assets/*` immutable + gzip, `sw.js` 200, `/imprint.json` 404 (noch keine Datei), WebSocket-Upgrade 101, Seite rendert im Browser ohne Fehler
   - [ ] Umzugsseite und Übernahme (Client), `pages.yml` umstellen
   - Caddy: WebSocket-Upgrades und `/health` an den Spielserver, `/imprint.json` aus `/etc/quadrant-reign/`, alles andere `file_server` aus `/var/www/quadrant-reign/current`; Sicherheits-Header für die Seite (CSP auch als Header, `frame-ancestors` wirkt nur dort), `index.html`/Service Worker ohne Cache, gehashte Dateien lange cachebar
   - `setup-server.sh`: Ordner `/var/www/quadrant-reign/releases` für den deploy-User, neue Caddy-Konfiguration; live einmalig anwenden
@@ -76,7 +76,8 @@ Datenexport für Spieler gibt es (`exportAccount`, Imperium, Chat, Admin-Einträ
 - 2026-12-15: Phase angelegt, Datenaufnahme aus dem Code (Tabellen, Fristen, Löschpfad, Deployskript).
 - 2026-12-15: AP 1 (Deployskript) und AP 2 umgesetzt. Typecheck ✓, Server-Tests 294/294 ✓, `bash -n setup-server.sh` ✓.
 - 2026-12-15: AP 2c Repo-Teil (Deploy-Skript, Workflow, Caddyfile). `bash -n` ✓, `caddy validate` ✓.
+- 2026-12-15: AP 2c live: Web-Client zusätzlich unter https://5-222-85-223.sslip.io (0.99.0 von `master`), GitHub Pages unverändert.
 
 ## Offene Punkte
-- Größe eines Einzelspiel-Stands prüfen (passt er gepackt in eine URL? Grenze ~2 MB in Chromium)
+- Größe eines Einzelspiel-Stands prüfen (passt er gepackt in eine URL? Grenze ~2 MB in Chromium); zum Vergleich: der Online-Spielstand live ist ~7,6 MB JSON, ein Einzelspiel ist kleiner, kann aber über 1 MB liegen → evtl. Datei-Export statt URL
 - Gelöschte Konten vor Phase 138 haben noch Konto-IDs in der Ruhmeshalle und im Archiv (live einmalig per `accounts`-Abgleich bereinigen? prüfen, ob es solche Konten gibt)
