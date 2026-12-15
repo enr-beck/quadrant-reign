@@ -527,3 +527,36 @@ test('Darstellungsgröße: Stufen 80–150 %, wirkt auf die ganze Oberfläche un
   await page.getByTestId('ui-scale-setting').getByRole('button', { name: /^100/ }).click();
   expect(await rootFont()).toBe(14);
 });
+
+test('Umzug (Phase 138): alte Adresse packt das Einzelspiel in den Link, die neue übernimmt es', async ({ page }) => {
+  await startGame(page);
+  await nextTick(page);
+  // Umzugsseite (im Dev-Server per ?movedTo=, im Build für GitHub Pages per VITE_MOVED_TO); Ziel hier dieselbe Adresse
+  const origin = new URL(page.url()).origin;
+  await page.goto(`/?movedTo=${encodeURIComponent(`${origin}/`)}`);
+  const move = page.getByTestId('move-page');
+  await expect(move.getByRole('heading', { name: 'Quadrant Reign ist umgezogen' })).toBeVisible();
+  await expect(move).toContainText('Dein Einzelspiel, deine Einstellungen und Lesemarken nimmst du mit');
+  // Echte Umzüge wechseln die Adresse: Die neue hat noch nichts gespeichert
+  await page.evaluate(() => localStorage.clear());
+  await move.getByRole('button', { name: 'Mit meinen Daten umziehen' }).click();
+  // Übernahme ohne Konflikt: lädt ohne Fragment neu, das Spiel läuft mit dem mitgebrachten Stand weiter
+  await expect(page.locator('.statusbar')).toBeVisible();
+  await expect(page).toHaveURL(`${origin}/`);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('quadrant-reign.save') ?? '{}').session?.state?.tick)).toBe(1);
+
+  // Zweiter Umzug, hier liegt schon ein Spiel: Der Spieler wählt
+  await page.goto(`/?movedTo=${encodeURIComponent(`${origin}/`)}`);
+  await page.getByRole('button', { name: 'Mit meinen Daten umziehen' }).click();
+  const importPage = page.getByTestId('move-import');
+  await expect(importPage).toContainText('Auf dieser Adresse gibt es schon ein Einzelspiel');
+  await importPage.getByRole('button', { name: 'Das mitgebrachte übernehmen' }).click();
+  await expect(page.locator('.statusbar')).toBeVisible();
+
+  // Kaputter Link: Hinweis statt Absturz
+  await page.goto('about:blank'); // der Link kommt von einer anderen Adresse: neues Laden, kein Sprung im Dokument
+  await page.goto('/#import=kaputt');
+  await expect(page.getByTestId('move-import').getByRole('alert')).toContainText('unvollständig oder beschädigt');
+  await page.getByRole('button', { name: 'Weiter zum Spiel' }).click();
+  await expect(page.locator('.statusbar')).toBeVisible();
+});

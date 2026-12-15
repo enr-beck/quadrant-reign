@@ -385,3 +385,27 @@ export const install: Messages['install'] = {
   storageRequest: 'Store persistently',
   storageDenied: 'The browser declined. Installing the app or playing often usually helps; then try again.',
 };
+
+export const move: Messages['move'] = {
+  title: 'Quadrant Reign has moved',
+  body: 'The game now runs at a new address, right next to the game server:',
+  carry: 'Your single-player game, settings and read markers come along. They travel packed inside the link and never reach a server.',
+  nothing: 'Nothing of the game is stored in this browser, so you can switch right away.',
+  login: 'Online play: sign in at the new address with your username and password. Your empire stays as it is.',
+  go: 'Move with my data',
+  goPlain: 'Go to the new address',
+  preparing: 'Packing your data …',
+  tooLarge: 'Your data is too large for the link. Open the new address without it; everything stays stored here.',
+  failed: 'Your browser cannot pack the data. Open the new address without it; everything stays stored here.',
+  bookmark: 'Tip: update your bookmarks and the installed app to the new address.',
+};
+
+export const moveImport: Messages['moveImport'] = {
+  title: 'Finish the move',
+  reading: 'Reading the data you brought along …',
+  conflict: 'There already is a single-player game at this address. Which one do you want to keep?',
+  keepHere: 'Keep the one here',
+  takeMoved: 'Use the one I brought',
+  invalid: 'The data you brought along is incomplete or damaged. Open the old address and try again.',
+  continue: 'Continue to the game',
+};

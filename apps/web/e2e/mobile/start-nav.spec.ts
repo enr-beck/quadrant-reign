@@ -11,6 +11,20 @@ import { TABS, startGame, screenshot, expectMobileLayout, forEachWidth } from '.
 test.describe.configure({ mode: 'parallel' });
 
 forEachWidth((width) => {
+  test('Umzugsseite und Übernahme passen auf den Bildschirm (Phase 138)', async ({ page }) => {
+    await startGame(page);
+    const origin = new URL(page.url()).origin;
+    await page.goto(`/?movedTo=${encodeURIComponent(`${origin}/`)}`);
+    await expect(page.getByTestId('move-page').getByRole('button', { name: 'Mit meinen Daten umziehen' })).toBeVisible();
+    await expectMobileLayout(page, width, 'Umzugsseite');
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-40-move.png` });
+    // Hier liegt schon ein Spiel: Auswahl zwischen beiden
+    await page.getByRole('button', { name: 'Mit meinen Daten umziehen' }).click();
+    await expect(page.getByTestId('move-import').getByRole('button', { name: 'Das hiesige behalten' })).toBeVisible();
+    await expectMobileLayout(page, width, 'Übernahme mit Auswahl');
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-41-move-import.png` });
+  });
+
   test('Update-Hinweis passt auf den Bildschirm, Start und Spiel', async ({ page }) => {
     await page.route('**/version.json*', (route) => route.fulfill({ json: { version: '9.9.9', build: 'e2e-new-build' } }));
     await startGame(page);

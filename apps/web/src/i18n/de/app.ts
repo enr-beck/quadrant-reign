@@ -402,3 +402,29 @@ export const install = {
   storageRequest: 'Dauerhaft speichern',
   storageDenied: 'Der Browser hat abgelehnt. Installieren oder häufiges Spielen hilft oft; danach erneut versuchen.',
 };
+
+/** Umzugsseite auf der alten Adresse (GitHub Pages, Phase 138) */
+export const move = {
+  title: 'Quadrant Reign ist umgezogen',
+  body: 'Das Spiel läuft jetzt auf einer neuen Adresse, direkt beim Spielserver:',
+  carry: 'Dein Einzelspiel, deine Einstellungen und Lesemarken nimmst du mit. Sie reisen gepackt im Link und gehen an keinen Server.',
+  nothing: 'In diesem Browser ist nichts vom Spiel gespeichert, du kannst direkt wechseln.',
+  login: 'Online-Spiel: Melde dich auf der neuen Adresse mit Benutzername und Passwort an. Dein Imperium bleibt, wie es ist.',
+  go: 'Mit meinen Daten umziehen',
+  goPlain: 'Zur neuen Adresse',
+  preparing: 'Daten werden gepackt …',
+  tooLarge: 'Die Daten sind zu groß für den Link. Öffne die neue Adresse ohne sie; hier bleibt alles gespeichert.',
+  failed: 'Dein Browser kann die Daten nicht packen. Öffne die neue Adresse ohne sie; hier bleibt alles gespeichert.',
+  bookmark: 'Tipp: Lesezeichen und installierte App auf die neue Adresse umstellen.',
+};
+
+/** Übernahme der mitgebrachten Daten auf der neuen Adresse (Phase 138) */
+export const moveImport = {
+  title: 'Umzug abschließen',
+  reading: 'Mitgebrachte Daten werden gelesen …',
+  conflict: 'Auf dieser Adresse gibt es schon ein Einzelspiel. Welches möchtest du behalten?',
+  keepHere: 'Das hiesige behalten',
+  takeMoved: 'Das mitgebrachte übernehmen',
+  invalid: 'Die mitgebrachten Daten sind unvollständig oder beschädigt. Öffne die alte Adresse und versuche es noch einmal.',
+  continue: 'Weiter zum Spiel',
+};

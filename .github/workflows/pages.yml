@@ -1,7 +1,10 @@
-# Builds the web interface and publishes it to GitHub Pages when a version tag (v0.13.0, …) is pushed.
+# Publishes the move page to GitHub Pages when a version tag (v0.13.0, …) is pushed (phase 138): the game itself lives on
+# the Hetzner server (deploy-web.yml). The build is the normal web interface with VITE_MOVED_TO, so the service worker of
+# players who still have the old address updates to it; the page carries their local data to the new address.
 # Ordinary pushes to master do not deploy. Manual run: gh workflow run pages.yml (deploys the chosen branch).
 # Tags publish only after a full green E2E run for the tagged commit (e2e-gate.yml).
-# Repository variable VITE_GAME_SERVER_URL (e.g. wss://game.example.com) is the game server the web interface always connects to.
+# Repository variables: WEB_URL (new address of the game, e.g. https://quadrant-reign.5-222-85-223.sslip.io) and
+# VITE_GAME_SERVER_URL (e.g. wss://game.example.com, only for the Content-Security-Policy of the build).
 name: Pages
 
 on:
@@ -46,6 +49,13 @@ jobs:
       - run: npm run build -w apps/web
         env:
           VITE_GAME_SERVER_URL: ${{ vars.VITE_GAME_SERVER_URL }}
+          VITE_MOVED_TO: ${{ vars.WEB_URL }}
+      - name: Move page needs the new address
+        run: |
+          if [ -z "${{ vars.WEB_URL }}" ]; then
+            echo "::error::Repository variable WEB_URL is not set – the build would be the full game instead of the move page"
+            exit 1
+          fi
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

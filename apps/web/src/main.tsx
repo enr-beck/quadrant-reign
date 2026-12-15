@@ -1,7 +1,11 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
-import { loadMessagesWithFallback } from './i18n/i18n';
+import { I18nContext } from './i18n/I18nContext';
+import { createI18n, loadMessagesWithFallback } from './i18n/i18n';
+import { ImportPage } from './move/ImportPage';
+import { MovePage } from './move/MovePage';
+import { importFromHash } from './move/transfer';
 import { listenForInstall, registerServiceWorker } from './pwa';
 import { applySettings, initialSettings } from './useSettings';
 import './styles.css';
@@ -28,12 +32,25 @@ window.addEventListener('vite:preloadError', (event) => {
   window.location.reload();
 });
 
+// Phase 138: Ein Build für die alte Adresse (VITE_MOVED_TO) zeigt nur die Umzugsseite; die neue Adresse übernimmt
+// mitgebrachte Daten (#import=…), bevor das Spiel den Speicher liest.
+// Im Dev-Server (Browser-Tests) zusätzlich per ?movedTo=…, weil er die Umgebung nur beim Start liest; im Build entfällt das.
+const movedTo =
+  import.meta.env.VITE_MOVED_TO?.trim() || (import.meta.env.DEV ? new URLSearchParams(window.location.search).get('movedTo') : null) || null;
+const imported = movedTo ? null : importFromHash(window.location.hash);
+
 // Nur die Texte der gewählten Sprache laden (eigenes Bündel); misslingt das, ersatzweise eine andere Sprache
 loadMessagesWithFallback(settings.language).then(
-  () =>
+  (language) =>
     createRoot(root).render(
       <StrictMode>
-        <App />
+        {movedTo || imported ? (
+          <I18nContext.Provider value={createI18n(language)}>
+            {movedTo ? <MovePage target={movedTo} /> : <ImportPage encoded={imported!} />}
+          </I18nContext.Provider>
+        ) : (
+          <App />
+        )}
       </StrictMode>,
     ),
   (error: unknown) => console.error('Sprachdateien konnten nicht geladen werden', error),

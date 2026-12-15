@@ -8,7 +8,7 @@
  * und hier sowie in en.ts eintragen.
  */
 import { common, races, buildings, ships, research, raceGuide, modifiers, reasons, missions, events, hostileNotice, revengeNotice, threatNotice } from './de/game.ts';
-import { online, away, feedback, app, account, settings, notify, status, seasonEnd, newSeason, emblem, update, install } from './de/app.ts';
+import { online, away, feedback, app, account, settings, notify, status, seasonEnd, newSeason, emblem, update, install, move, moveImport } from './de/app.ts';
 import { newGame, quests } from './de/start.ts';
 import { help, gameplay } from './de/help.ts';
 import { chart, overview, queue, inProgress, quadrants, shipyard, market, researchView, ranking, quadrantIntel, galaxy, alliance } from './de/views.ts';
@@ -70,6 +70,8 @@ export const de = {
   adminSettings,
   update,
   install,
+  move,
+  moveImport,
   news,
   reports,
   calculator,

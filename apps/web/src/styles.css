@@ -635,6 +635,13 @@ mark { background: var(--highlight-row); color: var(--accent-strong); border-rad
 /* Kurzerklärung auf dem Startbildschirm */
 .intro { max-width: 640px; margin: 1.5rem auto 0; padding: 0.9rem 1.1rem; text-align: left; background: var(--bg-panel); border: 1px solid var(--line); border-radius: 4px; }
 .intro h2 { margin: 0 0 0.5rem; font-size: 1.05rem; }
+/* Umzugsseite und Übernahme der Daten (Phase 138) */
+.move-page { margin-top: 3rem; }
+.move-page h1 { margin: 0 0 0.75rem; font-size: 1.4rem; }
+.move-target { font-size: 1.1rem; font-weight: 600; overflow-wrap: anywhere; }
+.move-problem { color: var(--bad); }
+.move-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 1rem 0; }
+.move-actions .big { margin-top: 0; }
 /* Öffentliche Season-Übersicht im Online-Bereich der Startseite (Phase 88) */
 .season-overview { max-width: 640px; margin: 1.5rem auto 0; padding: 0.9rem 1.1rem; text-align: left; background: var(--bg-panel); border: 1px solid var(--line); border-radius: 4px; }
 .season-overview h2 { margin: 0 0 0.5rem; font-size: 1.05rem; }
