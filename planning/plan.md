@@ -21,52 +21,9 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 
 ---
 
-## 3. Spielmechanik (MVP-Umfang)
+## 3. Spielmechanik
 
-### 3.1 Rassen (zum Start 4 asymmetrische Fraktionen)
-1. **Terraner (Ausgewogen / Wirtschaft):** +25 % Verteidigung, +20 % Credits-Produktion, −25 % Quadranten-Kosten, +10 % Schiffskapazität.
-2. **Drakoniden (Offensiv):** +40 % Angriff, +20 % Verteidigung, −30 % Kampfverluste, +20 % eroberte Quadranten.
-3. **Eloniden (Spionage):** +25 % Spionageangriff, +15 % Spionageabwehr, −50 % Spionageverluste, −20 % Spionageeinheiten-Kosten, +1 Spionageaktion/Tick.
-4. **Tech-Kollektiv / Imps (Masse & Bau):** −35 % Kampfschiff-Kosten, −40 % Spionageeinheiten-Kosten, −40 % Quadranten-Kosten.
-
-### 3.2 Ressourcen & Raumquadranten
-- Jeder Spieler startet mit einer festen Anzahl an **Raumquadranten** (z. B. 50), Start-Credits und Start-Titanium.
-- Pro Raumquadrant kann maximal **1 Einrichtung** gebaut werden.
-- **Grundkapazität:** 10 Schiffe/Spionageeinheiten pro Quadrant (erweiterbar durch Docks und Forschung).
-- **Expansion:** Neue Raumquadranten können gegen Credits annektiert oder durch erfolgreiche Angriffe erobert werden.
-
-### 3.3 Einrichtungen (5 Kerngebäude)
-1. **Weltraumhafen:** +200 Credits pro Tick.
-2. **Titanium-Mine:** +50 Titanium pro Tick.
-3. **Dock:** +20 zusätzliche Flotten-/Spionagekapazität.
-4. **Späher-Station:** +1 % Angriff & Verteidigung pro % der mit Späher-Stationen bebauten Quadranten (max. +40 %).
-5. **Konstruktionshalle:** −4 % Schiffsbaukosten pro % der mit Konstruktionshallen bebauten Quadranten (max. −60 % bei 15 %, Phase 64).
-
-### 3.4 Flotte & Spionage
-- **Kampfschiffe:** Rassenabhängige Einheiten (z. B. Jäger/Abfangjäger/Kreuzer/Schlachtschiff) mit getrennten Werten für **Angriff**, **Verteidigung**, **Credits-Kosten**, **Titanium-Kosten** und **Bauzeit in Ticks**.
-- **Spionageschiffe:** Einheiten mit **Spionageangriff** und **Spionageverteidigung** für:
-  - *Aufklärung* (Ressourcen, Gebäude, Flottenstärke einsehen),
-  - *Ressourcenraub* (Anteil an Credits/Titanium stehlen),
-  - *Sabotage* (gegnerische Schiffe beschädigen/zerstören).
-
-### 3.5 Forschung (Forschungsbaum, seit Phase 8)
-- Drei Ebenen mit eigenen Grundkosten und eigener Dauer je Stufe: Ebene 1 60.000 Credits / 16 Ticks, Ebene 2 150.000 / 24, Ebene 3 300.000 / 36.
-- Jede erreichte Stufe verteuert nur die nächste Stufe derselben Forschung (+25 % der Grundkosten). Jede Forschung hat eine Höchststufe.
-- **Ebene 1** (ohne Voraussetzung): Wirtschaftsentwicklung (+5 % Hafen-Einnahmen), Tiefenbohrer (+5 % Minen-Einnahmen), Waffentechnologie (+4 % Angriff), Verteidigungsgürtel (+4 % Verteidigung), je bis Stufe 10
-- **Ebene 2:**
-  - Verstärkte Schilde (−4 % Kampfverluste, braucht Verteidigungsgürtel 2)
-  - Modulare Werften (−1 Tick Schiffsbauzeit, bis Stufe 5, braucht Tiefenbohrer 2)
-  - Erweiterte Planetenkapazität (+1 Schiffskapazität pro Quadrant, braucht Tiefenbohrer 2)
-  - Tarnfelder (+5 % Spionageangriff, braucht Waffentechnologie 2)
-  - Abwehrnetz (+5 % Spionageabwehr, braucht Verteidigungsgürtel 2)
-- **Ebene 3:**
-  - Hyperraumantrieb (−1 Tick Flugzeit je Richtung, bis Stufe 2, braucht Modulare Werften 3)
-  - Kolonialverwaltung (−5 % Quadrantenkosten, bis Stufe 5, braucht Wirtschaftsentwicklung 3)
-- Werte pro Stufe; die genauen Zahlen stehen in `constants.ts`.
-
-### 3.6 Kampf-, Spionage- & Schutzregeln
-- **Angriff:** Flottenbewegung über mehrere Ticks (verkürzt durch Rassenboni). Sieg, wenn Gesamtrangriff > Gesamtverteidigung (inkl. Gebäude-, Rassen- und Forschungsboni). Bei Sieg werden ein Anteil der gegnerischen Raumquadranten erobert und Verluste auf beiden Seiten berechnet.
-- **Schutzregeln:** Anfängerschutz, Größen-/Punktekorridor (kein Angreifen deutlich kleinerer/größerer Imperien), optionaler Urlaubsmodus und Cooldown gegen Mehrfachangriffe. Späteinsteiger in laufenden Partien bekommen einen längeren Anfängerschutz (seit Phase 9).
+Aktuelle Regeln und Werte (Rassen, Ressourcen, Einrichtungen, Schiffe, Forschung, Kampf, Spionage, Schutzregeln) stehen in der Spielanleitung [docs/gameplay.de.md](../docs/gameplay.de.md) (englisch: [gameplay.md](../docs/gameplay.md)); die Tabellen dort erzeugt `npm run docs` aus den Konstanten in `packages/game-core/src/constants/`. Die Zahlen selbst gehören nur in diese Konstanten.
 
 ---
 
