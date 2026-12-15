@@ -9,6 +9,8 @@ A tick-based space strategy game for the browser. You grow an empire of space qu
 
 The idea comes from classic browser games of the early 2000s. Names, texts and graphics are original.
 
+**Play:** [quadrant-reign.5-222-85-223.sslip.io](https://quadrant-reign.5-222-85-223.sslip.io/) (single-player without an account, online with a username and password).
+
 ![Command center at tick 100: mission, empire overview, events and the history chart](docs/screenshots/en/02-command-center.webp)
 
 <p>
@@ -240,9 +242,11 @@ npm run build -w apps/web   # output in apps/web/dist
 
 ## Hosting
 
-### Web interface on GitHub Pages
+### Publishing the web interface
 
-The workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) publishes the web interface when a **version tag** is pushed. It runs typecheck and unit tests, builds and deploys to GitHub Pages. Ordinary pushes to `master` do not deploy. The build uses relative paths, so it works under any repository name. Players who have the game open get a notice with a reload link a few minutes after a deploy (the build writes `version.json`, which the client checks).
+A **version tag** publishes the web interface: [`.github/workflows/deploy-web.yml`](.github/workflows/deploy-web.yml) runs typecheck and unit tests, builds and copies the files to the game server (see “Game server on a VPS (Hetzner)” below). Ordinary pushes to `master` do not deploy. The build uses relative paths, so it works under any address. Players who have the game open get a notice with a reload link a few minutes after a deploy (the build writes `version.json`, which the client checks).
+
+GitHub Pages used to serve the game (until 0.99.0). Since 0.100.0 [`.github/workflows/pages.yml`](.github/workflows/pages.yml) builds only a **move page** there on every version tag: it points to the repository variable `WEB_URL` and carries the local data of the old address (saved game, settings) to the new one in the link fragment. The workflow fails if `WEB_URL` is empty. A fork that wants to serve the game from Pages instead removes `VITE_MOVED_TO` from the build.
 
 ```sh
 git tag v0.34.0              # must match the version in package.json, otherwise the workflow fails
@@ -254,7 +258,7 @@ gh workflow run pages.yml    # manual deploy of master without a tag
 2. Under *Settings → Environments → github-pages*, allow tags matching `v*` to deploy (by default only the default branch may).
 3. Set the repository variable `VITE_GAME_SERVER_URL` (*Settings → Secrets and variables → Actions → Variables*) to your server's `wss://` address. The web interface always connects there.
 
-Single-player works on Pages straight away. Online games need the game server running somewhere else (see below).
+Single-player works on any static host straight away. Online games need the game server running somewhere else (see below).
 
 ### Game server reachable from the internet
 
