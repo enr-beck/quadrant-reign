@@ -37,6 +37,7 @@ import { Account } from './views/Account';
 import { NewGame } from './views/NewGame';
 import { Overview } from './views/Overview';
 import { InfoPage } from './views/InfoPage';
+import { Legal, LegalLinks } from './views/Legal';
 
 /** Icons der Menügruppen (0.63.3); auf dem Smartphone stehen nur die Icons, der Name bleibt zugänglich. */
 const GROUP_ICONS: Record<TabGroupId, IconName> = { empire: 'empire', military: 'military', trade: 'trade', community: 'community', info: 'info' };
@@ -144,15 +145,16 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
   const tab: TabId = route.kind === 'tab' ? route.tab : 'overview';
   const sub = route.kind === 'tab' ? route.sub : undefined;
   const navigate = useCallback<Navigate>((next, nextSub) => go(routeHash(next, nextSub)), [go]);
-  // Rückweg aus der Anleitung: der zuletzt offene Reiter
+  // Rückweg aus der Anleitung und den rechtlichen Seiten: der zuletzt offene Reiter
   const [backHash, setBackHash] = useState('#');
   useEffect(() => {
-    if (route.kind !== 'gameplay') setBackHash(hash || '#');
+    if (route.kind !== 'gameplay' && route.kind !== 'legal') setBackHash(hash || '#');
   }, [route.kind, hash]);
   const [newsSeen, setNewsSeen] = useState(() => loadSeenVersion(browserStorage()));
   /** nach dem Abmelden mit dem Online-Reiter zum Startbildschirm */
   const [loggedOut, setLoggedOut] = useState(false);
   const showGameplay = route.kind === 'gameplay';
+  const legalPage = route.kind === 'legal' ? route.page : null;
   // Eine laufende Online-Partie hat Vorrang; der lokale Spielstand bleibt dabei erhalten.
   const game = online.game ?? (online.state.phase === 'connecting' ? null : local.game);
   // Ohne Spiel sind Hilfe und Neuigkeiten eigene Seiten (0.63.1); im Spiel bleiben sie Reiter
@@ -203,7 +205,7 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
   const tabListRef = useRef<HTMLDivElement>(null);
   // Statuszeile und Menü sind auf dem Desktop oben fixiert; ihre Höhe hält Sprungziele darunter sichtbar
   const headRef = useRef<HTMLDivElement>(null);
-  const inGame = game !== null && !showGameplay;
+  const inGame = game !== null && !showGameplay && legalPage === null;
   useHeightVar(headRef, '--app-head-height', inGame);
   useEffect(() => {
     const list = tabListRef.current;
@@ -244,6 +246,11 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
   useEffect(() => {
     if (accountDeleted) clear();
   }, [accountDeleted, clear]);
+
+  // Datenschutz und Impressum (Phase 138) ersetzen wie die Anleitung nur die Anzeige
+  if (legalPage) {
+    return <Legal page={legalPage} inGame={game !== null} backHref={backHash} settingsMenu={<HeaderMenu>{settingsMenu}</HeaderMenu>} />;
+  }
 
   // Die Anleitung ersetzt nur die Anzeige: Spielstand, Verbindung und Auto-Tick laufen in diesem Component weiter
   if (showGameplay) {
@@ -523,6 +530,7 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
             <View game={game} navigate={navigate} sub={current === tab ? sub : undefined} />
           </div>
         </Suspense>
+        <LegalLinks />
       </main>
       <Toasts
         toasts={notifications.toasts}

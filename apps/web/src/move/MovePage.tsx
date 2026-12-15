@@ -5,6 +5,7 @@
 import { useMemo, useState } from 'react';
 import { browserStorage } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
+import { LegalLinks } from '../views/Legal';
 import { collectTransfer, encodeTransfer, transferUrl, type TransferEntries } from './transfer';
 
 type Problem = 'tooLarge' | 'failed' | null;
@@ -62,6 +63,8 @@ export function MovePage({ target }: { target: string }) {
           )}
         </div>
         <p className="dim">{t.bookmark}</p>
+        {/* Datenschutz und Impressum liegen bei der neuen Adresse (dort gibt es imprint.json) */}
+        <LegalLinks base={`${target.replace(/\/+$/, '')}/`} />
       </main>
     </div>
   );

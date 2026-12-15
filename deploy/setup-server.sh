@@ -13,7 +13,9 @@
 #   deploy    SSH user for GitHub Actions, owns the releases in /opt/quadrant-reign and /var/www/quadrant-reign
 # The configuration lives in /etc/quadrant-reign/env (created once, never overwritten).
 # Imprint data (operator name, address, contact) is not in the repository: put it into
-# /etc/quadrant-reign/public/imprint.json by hand; Caddy serves it as /imprint.json (phase 138).
+# /etc/quadrant-reign/public/imprint.json by hand; Caddy serves it as /imprint.json (phase 138). Format:
+#   { "name": "First Last", "address": ["Street 1", "12345 Town", "Germany"], "email": "contact@example.org" }
+# Without it the imprint and privacy pages say that the operator details are missing.
 set -euo pipefail
 
 SITE=${1:?usage: setup-server.sh <site> <allowed-origin> <deploy-public-key-file>}

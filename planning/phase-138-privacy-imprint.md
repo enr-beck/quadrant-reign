@@ -69,7 +69,8 @@ Datenexport für Spieler gibt es (`exportAccount`, Imperium, Chat, Admin-Einträ
   - Umzugsseite (Build-Variante für Pages): liest die Schlüssel des Spiels aus localStorage, packt sie (gzip, base64url) in den URL-Fragmentteil und leitet weiter; die neue Seite übernimmt sie beim Start, wenn dort noch nichts liegt, und entfernt das Fragment. Der alte Service Worker muss die Umzugsseite laden (Update-Pfad prüfen). Browser-Tests für Übertragung und Konflikt
   - Doku: README, Hilfe-Links, CLAUDE.md-Abschnitt „Veröffentlichen“
 - [ ] AP 3 Fristen: unerledigte Chat-Meldungen begrenzen oder in der Erklärung begründen; Sicherungen „vor Wiederherstellung“ mit Altersgrenze oder Hinweis
-- [ ] AP 4 Web: Seiten „Datenschutz“ und „Impressum“ (Startbildschirm, Fußzeile, im Spiel), Texte DE/EN, Browser-Test Desktop und Smartphone, Screenshots prüfen
+- [x] AP 4 Web 2026-12-15: Routen `#privacy`/`#imprint` (`route.ts`, eigene Seite über dem Spiel wie `#gameplay`, Rückweg zum letzten Reiter), `views/Legal.tsx` mit `LegalLinks` (Startbildschirm unten, im Spiel unter jeder Ansicht, Umzugsseite verlinkt die neue Adresse). Texte im neuen Sprachbereich `i18n/de|en/legal.ts` (Fristen aus der Datenaufnahme). Betreiberangaben aus `./imprint.json` (`legal/imprint.ts`, Format im Kopf von `setup-server.sh`; fehlt sie, Hinweis statt leerer Zeilen); Service Worker cacht `imprint.json` nicht
+- [ ] AP 4b live: `/etc/quadrant-reign/public/imprint.json` anlegen (User liefert Name, Anschrift, E-Mail); Texte mit Generator abgleichen (User)
 - [ ] AP 5 Text mit Generator abgleichen (User), AV-Vertrag Hetzner (User), Anschrift bzw. c/o-Dienst (User)
 - [ ] Version 0.100.0, CHANGELOG, Neuigkeiten (`/release`)
 
@@ -78,8 +79,11 @@ Datenexport für Spieler gibt es (`exportAccount`, Imperium, Chat, Admin-Einträ
 - 2026-12-15: AP 1 (Deployskript) und AP 2 umgesetzt. Typecheck ✓, Server-Tests 294/294 ✓, `bash -n setup-server.sh` ✓.
 - 2026-12-15: AP 2c Repo-Teil (Deploy-Skript, Workflow, Caddyfile). `bash -n` ✓, `caddy validate` ✓.
 - 2026-12-15: AP 2c live: Web-Client zusätzlich unter https://5-222-85-223.sslip.io (0.99.0 von `master`), GitHub Pages unverändert.
+- 2026-12-15: AP 4: Typecheck ✓, Web-Unit-Tests 382/382 ✓ (neu `imprint.test.ts`, Route, PWA), Build ✓, `app.spec.ts` „Datenschutz und Impressum“ chromium ✓, `start-nav.spec.ts` mobile + iphone ✓, Screenshots geprüft.
 - 2026-12-15: Umzugsseite: Typecheck ✓, Web-Unit-Tests 379/379 ✓ (neu `transfer.test.ts`), Build ✓, Browser-Test `app.spec.ts` „Umzug“ chromium ✓, `start-nav.spec.ts` „Umzugsseite“ mobile + iphone ✓, Screenshots geprüft.
 - 2026-12-15: Subdomain: Caddyfile mit zwei Sites (Snippets `security`, `game_server`), bloße Adresse leitet mit 302 weiter; `ALLOWED_ORIGINS=https://enr-beck.github.io,https://quadrant-reign.5-222-85-223.sslip.io` (Sicherung `2026-12-15T21-29-39Z-tick1925`, Neustart). Geprüft: Zertifikat, Weiterleitung mit Query, `/health` und WebSocket 101 auf beiden Namen.
 
 ## Offene Punkte
+- Datenschutzerklärung sagt „Vertrag zur Auftragsverarbeitung ist abgeschlossen“: erst live gehen, wenn der User den AV-Vertrag bei Hetzner abgeschlossen hat
+- Fristen im Text (90 Tage Chat/Protokoll, 14 Tage Log, 2 Tage Sicherungen, 30 Tage Sitzung) hängen an Serverkonfiguration; bei Änderungen `i18n/*/legal.ts` nachziehen (Kandidat für `planning/docs-review.md`)
 - Gelöschte Konten vor Phase 138 haben noch Konto-IDs in der Ruhmeshalle und im Archiv (live einmalig per `accounts`-Abgleich bereinigen? prüfen, ob es solche Konten gibt)

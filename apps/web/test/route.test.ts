@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GAMEPLAY_HASH, parseRoute, routeHash } from '../src/route';
+import { GAMEPLAY_HASH, legalHash, parseRoute, routeHash } from '../src/route';
 import { TAB_IDS } from '../src/tabs';
 
 describe('Adressen der Ansichten', () => {
@@ -39,5 +39,13 @@ describe('Adressen der Ansichten', () => {
 
   it('auch ohne führendes #', () => {
     expect(parseRoute('market')).toEqual({ kind: 'tab', tab: 'market' });
+  });
+});
+
+describe('rechtliche Seiten (Phase 138)', () => {
+  it('#privacy und #imprint sind eigene Seiten, keine Reiter', () => {
+    expect(parseRoute(legalHash('privacy'))).toEqual({ kind: 'legal', page: 'privacy' });
+    expect(parseRoute('#imprint')).toEqual({ kind: 'legal', page: 'imprint' });
+    expect(parseRoute('#imprint/x')).toEqual({ kind: 'none' });
   });
 });

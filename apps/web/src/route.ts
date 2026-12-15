@@ -4,13 +4,19 @@ import { TAB_IDS, type TabId } from './tabs';
 /** Adresse der Spielanleitung: eigene Seite über dem Spiel, das im Hintergrund weiterläuft. */
 export const GAMEPLAY_HASH = '#gameplay';
 
+/** Rechtliche Seiten (Phase 138): wie die Anleitung eigene Seiten über dem Spiel, vom Start und aus dem Spiel erreichbar. */
+export const LEGAL_PAGES = ['privacy', 'imprint'] as const;
+export type LegalPageId = (typeof LEGAL_PAGES)[number];
+export const legalHash = (page: LegalPageId) => `#${page}`;
+
 /**
  * Was die Adresse zeigt:
  *  - `#gameplay` die Spielanleitung,
+ *  - `#privacy` / `#imprint` Datenschutzerklärung bzw. Impressum,
  *  - `#<reiter>` einen Reiter, optional mit Unterziel (`#help/combat`),
  *  - sonst nichts Bestimmtes (leerer oder unbekannter Hash → Kommandozentrale).
  */
-export type Route = { kind: 'gameplay' } | { kind: 'tab'; tab: TabId; sub?: string } | { kind: 'none' };
+export type Route = { kind: 'gameplay' } | { kind: 'legal'; page: LegalPageId } | { kind: 'tab'; tab: TabId; sub?: string } | { kind: 'none' };
 
 const isTab = (id: string): id is TabId => (TAB_IDS as readonly string[]).includes(id);
 
@@ -26,6 +32,7 @@ function decode(part: string): string | null {
 export function parseRoute(hash: string): Route {
   const raw = hash.startsWith('#') ? hash.slice(1) : hash;
   if (raw === GAMEPLAY_HASH.slice(1)) return { kind: 'gameplay' };
+  if ((LEGAL_PAGES as readonly string[]).includes(raw)) return { kind: 'legal', page: raw as LegalPageId };
   // Frühere Sprungmarken der Hilfe: #help-<thema>
   const legacy = /^help-(.+)$/.exec(raw);
   const [head = '', ...rest] = legacy ? ['help', legacy[1]!] : raw.split('/');
@@ -74,8 +81,9 @@ export function useRoute(): RouteApi {
   }, []);
 
   const route = parseRoute(hash);
-  // Wechsel zwischen Anleitung und Spiel: oben beginnen (nicht beim Laden, sonst ginge der Sprung zu #help/<thema> verloren)
-  const gameplay = route.kind === 'gameplay';
+  // Wechsel zwischen Anleitung bzw. rechtlicher Seite und Spiel: oben beginnen (nicht beim Laden, sonst ginge der Sprung zu
+  // #help/<thema> verloren)
+  const gameplay = route.kind === 'gameplay' || route.kind === 'legal';
   const shownGameplay = useRef(gameplay);
   useEffect(() => {
     if (shownGameplay.current === gameplay) return;

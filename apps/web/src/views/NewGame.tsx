@@ -1,3 +1,4 @@
+import { LegalLinks } from './Legal';
 import { useState, type ReactNode } from 'react';
 import { PASSWORD_MAX_LENGTH, RACE_IDS, USERNAME_MAX_LENGTH, type Emblem, type RaceId } from '@quadrant-reign/game-core';
 import { EmblemEditor, randomEmblem } from '../components/EmblemEditor';
@@ -397,6 +398,7 @@ export function NewGame({
           </button>
         </form>
       )}
+      <LegalLinks />
     </main>
   );
 }

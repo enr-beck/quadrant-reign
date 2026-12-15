@@ -667,6 +667,17 @@ mark { background: var(--highlight-row); color: var(--accent-strong); border-rad
 .gameplay-doc h2 { margin: 2rem 0 0.6rem; padding-top: 0.8rem; border-top: 1px solid var(--line); }
 .gameplay-doc p, .gameplay-doc ul { margin: 0.6rem 0; }
 .gameplay-doc ul { padding-left: 1.3rem; }
+/* Datenschutz und Impressum (Phase 138) */
+.legal-doc { max-width: 820px; margin: 0 auto; line-height: 1.6; overflow-wrap: break-word; }
+.legal-doc h1 { font-size: 1.5rem; color: var(--accent); margin: 0.2rem 0 0.8rem; }
+.legal-doc h2 { font-size: 1.1rem; margin: 1.6rem 0 0.5rem; padding-top: 0.7rem; border-top: 1px solid var(--line); }
+.legal-doc h1 + h2 { margin-top: 0.4rem; padding-top: 0; border-top: none; }
+.legal-doc p { margin: 0.6rem 0; }
+.legal-operator { font-style: normal; margin: 0.6rem 0; }
+.legal-missing { color: var(--warn); }
+.legal-links { margin: 2rem 0 0.5rem; text-align: center; font-size: 0.9rem; color: var(--dim); }
+.legal-links a { color: var(--dim); display: inline-block; padding: 0.6rem 0.4rem; }
+.legal-links a:hover { color: var(--accent-strong); }
 .gameplay-doc strong { color: var(--accent-strong); }
 .gameplay-doc a { color: var(--accent); }
 .gameplay-doc img { display: inline-block; max-width: 100%; height: auto; vertical-align: top; margin: 0.3rem 0.3rem 0.3rem 0; border: 1px solid var(--line); border-radius: 4px; box-shadow: 0 4px 16px var(--shadow); }

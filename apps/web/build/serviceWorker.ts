@@ -72,7 +72,8 @@ self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin || url.pathname.endsWith('/version.json')) return;
+  // version.json und imprint.json (Phase 138, liegt nur auf dem Server) immer frisch aus dem Netz
+  if (url.origin !== self.location.origin || url.pathname.endsWith('/version.json') || url.pathname.endsWith('/imprint.json')) return;
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request).catch(() => caches.match('./', { ignoreSearch: true, ignoreVary: true }).then((cached) => cached || Response.error())),

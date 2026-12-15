@@ -16,6 +16,7 @@ import { chat } from './de/chat.ts';
 import { adminChatReports, adminFeedback, adminDetail, admin, adminSeasons, adminHostility, adminSettings } from './de/admin.ts';
 import { reports, calculator } from './de/reports.ts';
 import { news } from './de/news.ts';
+import { legal } from './de/legal.ts';
 
 export type { HelpValues } from './de/help.ts';
 
@@ -72,6 +73,7 @@ export const de = {
   install,
   move,
   moveImport,
+  legal,
   news,
   reports,
   calculator,

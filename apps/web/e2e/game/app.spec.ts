@@ -560,3 +560,31 @@ test('Umzug (Phase 138): alte Adresse packt das Einzelspiel in den Link, die neu
   await page.getByRole('button', { name: 'Weiter zum Spiel' }).click();
   await expect(page.locator('.statusbar')).toBeVisible();
 });
+
+test('Datenschutz und Impressum (Phase 138): vom Start und aus dem Spiel, Angaben aus imprint.json', async ({ page }) => {
+  // Ohne imprint.json (Dev-Server): Hinweis statt leerer Angaben
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Datenschutz' }).click();
+  const privacy = page.getByTestId('legal-privacy');
+  await expect(privacy.getByRole('heading', { name: 'Datenschutzerklärung', level: 1 })).toBeVisible();
+  await expect(privacy.getByRole('heading', { name: 'Hosting und Verschlüsselung' })).toBeVisible();
+  await expect(privacy.getByRole('note')).toContainText('noch nicht hinterlegt');
+  await page.getByRole('link', { name: 'Zurück zum Start' }).first().click();
+  await expect(page.getByRole('heading', { name: 'QUADRANT REIGN' })).toBeVisible();
+
+  // Mit imprint.json (auf dem Server aus /etc/quadrant-reign/public/)
+  await page.route('**/imprint.json', (route) =>
+    route.fulfill({ json: { name: 'Erika Muster', address: ['Musterweg 1', '12345 Musterstadt'], email: 'kontakt@example.org' } }),
+  );
+  await startGame(page);
+  // Im Spiel: Links unter jeder Ansicht, Rückweg zum zuletzt offenen Reiter
+  await openTab(page, 'Markt');
+  await page.getByRole('link', { name: 'Impressum' }).click();
+  const imprint = page.getByTestId('legal-imprint');
+  await expect(imprint.getByRole('heading', { name: 'Angaben gemäß § 5 DDG' })).toBeVisible();
+  await expect(imprint.getByTestId('legal-operator')).toContainText('Erika Muster');
+  await expect(imprint.getByTestId('legal-operator')).toContainText('12345 Musterstadt');
+  await expect(imprint.getByRole('link', { name: 'kontakt@example.org' })).toHaveAttribute('href', 'mailto:kontakt@example.org');
+  await page.getByRole('link', { name: 'Zurück zum Spiel' }).first().click();
+  await expect(page).toHaveURL(/#market$/);
+});

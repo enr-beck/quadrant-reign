@@ -35,6 +35,8 @@ describe('PWA: Service Worker', () => {
     expect(src).toContain('const PRECACHE = ["./","./assets/a.js","./index.html"];');
     // version.json bleibt immer beim Server (Hinweis auf neue Versionen)
     expect(src).toContain("url.pathname.endsWith('/version.json')");
+    // imprint.json liegt nur auf dem Server und ändert sich ohne neue Version (Phase 138)
+    expect(src).toContain("url.pathname.endsWith('/imprint.json')");
     // Ergebnis ist gültiges JavaScript
     expect(() => new Function(src)).not.toThrow();
   });

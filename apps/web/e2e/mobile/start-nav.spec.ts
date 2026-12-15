@@ -11,6 +11,21 @@ import { TABS, startGame, screenshot, expectMobileLayout, forEachWidth } from '.
 test.describe.configure({ mode: 'parallel' });
 
 forEachWidth((width) => {
+  test('Datenschutz und Impressum passen auf den Bildschirm (Phase 138)', async ({ page }) => {
+    await page.route('**/imprint.json', (route) =>
+      route.fulfill({ json: { name: 'Erika Muster', address: ['Musterweg 1', '12345 Musterstadt'], email: 'kontakt@example.org' } }),
+    );
+    await startGame(page);
+    await page.getByRole('link', { name: 'Datenschutz' }).click();
+    await expect(page.getByTestId('legal-operator')).toContainText('Erika Muster');
+    await expectMobileLayout(page, width, 'Datenschutzerklärung');
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-42-privacy.png`, fullPage: true });
+    await page.goto('/#imprint');
+    await expect(page.getByTestId('legal-imprint').getByTestId('legal-operator')).toContainText('kontakt@example.org');
+    await expectMobileLayout(page, width, 'Impressum');
+    await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-43-imprint.png` });
+  });
+
   test('Umzugsseite und Übernahme passen auf den Bildschirm (Phase 138)', async ({ page }) => {
     await startGame(page);
     const origin = new URL(page.url()).origin;

@@ -12,6 +12,7 @@ import { chat } from './en/chat.ts';
 import { adminChatReports, adminFeedback, adminDetail, admin, adminSeasons, adminHostility, adminSettings } from './en/admin.ts';
 import { reports, calculator } from './en/reports.ts';
 import { news } from './en/news.ts';
+import { legal } from './en/legal.ts';
 
 export const en: Messages = {
   common,
@@ -66,6 +67,7 @@ export const en: Messages = {
   install,
   move,
   moveImport,
+  legal,
   news,
   reports,
   calculator,
