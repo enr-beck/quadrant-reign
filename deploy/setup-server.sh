@@ -168,6 +168,17 @@ EOF
 systemctl daemon-reload
 systemctl enable $APP.service
 
+step "Journal retention (phase 138: the service log holds IP addresses, the privacy policy promises 14 days)"
+# System-wide, so the SSH log with its IP addresses is covered too. MaxFileSec rotates daily,
+# otherwise MaxRetentionSec could only drop whole (possibly older) journal files.
+mkdir -p /etc/systemd/journald.conf.d
+cat > /etc/systemd/journald.conf.d/10-$APP-retention.conf <<'EOF'
+[Journal]
+MaxRetentionSec=14day
+MaxFileSec=1day
+EOF
+systemctl restart systemd-journald
+
 step "sudo rules for $DEPLOY_USER"
 SYSTEMCTL=$(command -v systemctl)
 cat > /etc/sudoers.d/$APP <<EOF

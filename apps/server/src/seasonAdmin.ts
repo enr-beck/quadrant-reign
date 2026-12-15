@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import type { CurrentSeason, PublicSeason, PublicStanding, SeasonSchedule, SeasonSeries, SeasonStanding, SeasonSummary } from '@quadrant-reign/game-core';
 import type { RoomSnapshot } from './room';
 import { standingsFrom, summarizeRaces, type SeasonInfo, type SeasonStore, type Standing } from './seasons';
-import { saveSnapshot } from './storage';
+import { loadSnapshot, saveSnapshot } from './storage';
 
 /** Verlauf nur für so viele Imperien von der Spitze der Rangliste (Betriebsgrenze der Antwortgröße). */
 export const SEASON_SERIES_TOP = 10;
@@ -183,4 +183,24 @@ export function archiveCurrent(
   saveSnapshot(rawFile, snapshot);
   options.store.archive({ snapshot, matchId, now, ended, tickSeconds, version, rawFile }, Math.max(1, options.sampleEvery));
   return toSeasonSummary(options.store.get(matchId)!);
+}
+
+/**
+ * Phase 138, Konto gelöscht: Ranglisten und archivierte Spielstände verlieren den Bezug zum Konto
+ * (im Spielstand fällt der Spielereintrag weg).
+ * Fehlende oder unlesbare Dateien werden übersprungen; gibt die Zahl der neu geschriebenen Spielstände zurück.
+ */
+export function anonymizeArchivedAccount(options: SeasonAdminOptions, accountId: number): number {
+  let rewritten = 0;
+  for (const file of options.store.anonymizeAccount(accountId)) {
+    const loaded = loadSnapshot(file);
+    if (loaded.status !== 'ok') continue;
+    const { snapshot } = loaded;
+    if (!snapshot.players.some((p) => p.accountId === accountId)) continue;
+    // Ohne Konto und Token wäre der Eintrag ungültig; das Imperium bleibt im Spielstand, nur die Zuordnung fällt weg
+    const players = snapshot.players.filter((p) => p.accountId !== accountId);
+    saveSnapshot(file, { ...snapshot, players });
+    rewritten++;
+  }
+  return rewritten;
 }

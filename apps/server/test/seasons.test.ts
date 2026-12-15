@@ -7,10 +7,10 @@ import { getEmpireScore, getRankingPoints, getResearchScore } from '@quadrant-re
 import { HostilityStore } from '../src/hostility';
 import { lockFileFor } from '../src/lock';
 import { GameRoom } from '../src/room';
-import { publicSeasons } from '../src/seasonAdmin';
+import { anonymizeArchivedAccount, publicSeasons } from '../src/seasonAdmin';
 import { rawDirFor, runSeasonCommand } from '../src/seasonCli';
 import { SeasonStore, samplesFromHistory, standingsFrom, summarizeRaces, thinSamples } from '../src/seasons';
-import { saveSnapshot } from '../src/storage';
+import { loadSnapshot, saveSnapshot } from '../src/storage';
 
 const T0 = Date.UTC(2026, 11, 11, 12, 0, 0);
 const dirs: string[] = [];
@@ -272,6 +272,36 @@ describe('SeasonStore', () => {
     expect(series.at(-1)).toEqual({ tick: 240, points: 24, rank: 1 });
     expect(series.map((p) => p.tick)).toEqual([...series.map((p) => p.tick)].sort((a, b) => a - b));
     expect(store.series(r.matchId, ['fehlt'], 10).get('fehlt')).toEqual([]);
+  });
+});
+
+describe('anonymizeArchivedAccount (Phase 138)', () => {
+  it('entfernt das gelöschte Konto aus Rangliste und archiviertem Spielstand, Name und Werte bleiben', () => {
+    const dir = tempDir();
+    const store = SeasonStore.open(':memory:');
+    const r = room(2);
+    const other = r.joinAccount(8, 'Andere', 'terran');
+    if (!other.ok) throw new Error('join');
+    const rawFile = join(dir, 'raw', `${r.matchId}.json`);
+    saveSnapshot(rawFile, r.snapshot());
+    store.archive({ snapshot: r.snapshot(), matchId: r.matchId, now: T0, ended: true, tickSeconds: 60, version: '0.100.0', rawFile }, 10);
+    const options = { store, rawDir: join(dir, 'raw'), sampleEvery: 10 };
+    expect(store.accountSeasons(7)).toHaveLength(1);
+
+    expect(anonymizeArchivedAccount(options, 7)).toBe(1);
+    expect(store.accountSeasons(7)).toEqual([]);
+    expect(store.accountSeasons(8)).toHaveLength(1);
+    const mensch = store.standings(r.matchId).find((s) => s.name === 'Mensch');
+    expect(mensch).toMatchObject({ accountId: null, isAI: false });
+    const loaded = loadSnapshot(rawFile);
+    if (loaded.status !== 'ok') throw new Error(`raw ${loaded.status}`);
+    expect(loaded.snapshot.players.map((p) => p.accountId).filter((id) => id !== undefined)).toEqual([8]);
+
+    // zweites Löschen findet nichts mehr; eine fehlende Datei stört nicht
+    expect(anonymizeArchivedAccount(options, 7)).toBe(0);
+    rmSync(rawFile);
+    expect(anonymizeArchivedAccount(options, 8)).toBe(0);
+    expect(store.accountSeasons(8)).toEqual([]);
   });
 });
 

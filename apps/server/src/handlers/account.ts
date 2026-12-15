@@ -3,6 +3,7 @@ import type { WebSocket } from 'ws';
 import { CLOSE_CODE_ACCOUNT_DELETED, PROTOCOL_VERSION, type AccountRequestKind, type EmpireId, type GameEvent } from '@quadrant-reign/game-core';
 import type { Account, AccountChangeResult, AuthResult } from '../accounts';
 import type { Connection, HandlerTable, ServerContext } from './context';
+import { anonymizeArchivedAccount } from '../seasonAdmin';
 
 function sendAccountResult(ctx: ServerContext, socket: WebSocket, requestId: number, request: AccountRequestKind, result: AccountChangeResult): void {
   ctx.send(socket, { type: 'ACCOUNT_RESULT', requestId, request, result });
@@ -179,6 +180,7 @@ export const accountHandlers: HandlerTable<'AUTH' | 'LOGOUT' | 'CHANGE_PASSWORD'
         ctx.auth.deleteAccount(account.id, msg.password, () => {
           released = room.releaseAccount(account.id);
           ctx.feedback?.anonymizeAccount(account.id);
+          if (ctx.seasons) anonymizeArchivedAccount(ctx.seasons, account.id);
         }),
       );
       if (!done) return;

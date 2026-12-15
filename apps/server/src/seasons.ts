@@ -391,6 +391,20 @@ export class SeasonStore extends SqliteStore {
     }));
   }
 
+  /**
+   * Phase 138, Konto gelöscht: Die Ranglisten verlieren den Bezug zum Konto (Name und Werte bleiben als Spielergebnis).
+   * Gibt die rohen Spielstände der betroffenen Seasons zurück; die bereinigt `anonymizeArchivedAccount`.
+   */
+  anonymizeAccount(accountId: number): string[] {
+    return this.transaction(() => {
+      const rows = this.db
+        .prepare('SELECT DISTINCT s.raw_file FROM standings st JOIN seasons s ON s.match_id = st.match_id WHERE st.account_id = ? AND s.raw_file IS NOT NULL')
+        .all(accountId) as { raw_file: string }[];
+      this.db.prepare('UPDATE standings SET account_id = NULL WHERE account_id = ?').run(accountId);
+      return rows.map((r) => r.raw_file);
+    });
+  }
+
   /** Phase 125: beendete Seasons, in denen das Konto ein Imperium hatte, neueste zuerst („meine Seasons“). */
   accountSeasons(accountId: number): AccountSeason[] {
     const rows = this.db
