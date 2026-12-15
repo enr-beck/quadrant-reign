@@ -84,11 +84,11 @@ Datenexport für Spieler gibt es (`exportAccount`, Imperium, Chat, Admin-Einträ
 - 2026-12-15: AP 4: Typecheck ✓, Web-Unit-Tests 382/382 ✓ (neu `imprint.test.ts`, Route, PWA), Build ✓, `app.spec.ts` „Datenschutz und Impressum“ chromium ✓, `start-nav.spec.ts` mobile + iphone ✓, Screenshots geprüft.
 - 2026-12-15: Umzugsseite: Typecheck ✓, Web-Unit-Tests 379/379 ✓ (neu `transfer.test.ts`), Build ✓, Browser-Test `app.spec.ts` „Umzug“ chromium ✓, `start-nav.spec.ts` „Umzugsseite“ mobile + iphone ✓, Screenshots geprüft.
 - 2026-12-15: Subdomain: Caddyfile mit zwei Sites (Snippets `security`, `game_server`), bloße Adresse leitet mit 302 weiter; `ALLOWED_ORIGINS=https://enr-beck.github.io,https://quadrant-reign.5-222-85-223.sslip.io` (Sicherung `2026-12-15T21-29-39Z-tick1925`, Neustart). Geprüft: Zertifikat, Weiterleitung mit Query, `/health` und WebSocket 101 auf beiden Namen.
+- 2026-12-15: Veröffentlicht als v0.100.0 (Commit 511c029): E2E alle drei Projekte ✓, CI ✓; Workflows Release, Pages, Deploy web, Deploy server ✓. `/health` 0.100.0 (Protokoll 53), Subdomain `version.json` 0.100.0, Pages (enr-beck.github.io/quadrant-reign) 0.100.0 als Umzugsseite mit Ziel Subdomain, bloße Adresse leitet mit 302 weiter.
 
 ## Offene Punkte
-- **Vor dem Tag v0.100.0:** E2E auf `master` voll grün
 - **Vor der Bekanntmachung** (Backlog F): AV-Vertrag bei Hetzner abschließen (User); Text mit Generator abgleichen (User)
-- **Nach dem Tag:** Pages zeigt die Umzugsseite (prüfen, auch mit installierter App), `deploy-web.yml` und `deploy-server.yml` grün, `/health` 0.100.0; `ALLOWED_ORIGINS` behält github.io, bis keine alten Clients mehr verbinden
+- Umzugsseite mit installierter App (PWA unter github.io) einmal von Hand prüfen (User); `ALLOWED_ORIGINS` behält github.io, bis keine alten Clients mehr verbinden
 - Datenschutzerklärung sagt „Vertrag zur Auftragsverarbeitung ist abgeschlossen“: bis der User ihn abschließt, stimmt das nicht; spätestens vor der Bekanntmachung nachholen
 - Fristen im Text (90 Tage Chat/Protokoll, 14 Tage Log, 2 Tage Sicherungen, 30 Tage Sitzung) hängen an Serverkonfiguration; bei Änderungen `i18n/*/legal.ts` nachziehen (Kandidat für `planning/docs-review.md`)
 - Gelöschte Konten vor Phase 138 haben noch Konto-IDs in der Ruhmeshalle und im Archiv (live einmalig per `accounts`-Abgleich bereinigen? prüfen, ob es solche Konten gibt)
