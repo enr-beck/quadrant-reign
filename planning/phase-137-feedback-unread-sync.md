@@ -22,6 +22,7 @@ Admins sehen im Admin-Bereich die Rückmeldungen der Spieler und die Zahl der un
 ## Statuslog
 - 2026-12-15: Phase angelegt (Feedback #33, Zustimmung des Users).
 - 2026-12-15: `syncAdminFeedback()` in `handlers/createContext.ts` (merkt sich die zuletzt verschickte Zahl), Aufruf am Ende von `runTick` in `server.ts`. Servertest ergänzt (ohne den Aufruf schlägt er fehl). Typecheck ✅, Unit-Tests 1720/1720 ✅, Web-Build ✅, `news.test.ts` ✅, Screenshots unverändert.
+- 2026-12-15: Veröffentlicht als `v0.99.0` (Commit f46d1de; zusammen mit Darstellungsgröße, CLI-Doku, Wappenfarben und kurzem Aufklärungs-Code). E2E vollständig grün (alle drei Projekte), Release, Pages und Deploy server grün; `/health` meldet 0.99.0, Protokoll 53, Tick 1920. Live-Test des offenen Punkts steht beim User.
 
 ## Offene Punkte
 - Nach dem Deployment live testen: Feedback per Kommandozeile als gelesen markieren, Abzeichen verschwindet spätestens nach dem nächsten Tick (User).
