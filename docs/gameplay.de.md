@@ -67,7 +67,7 @@ Dein Imperium besteht aus **Quadranten** (kurz Q). Auf jedem Quadranten steht h�
 | Nanitenfabrik | macht Einrichtungen günstiger und schneller |
 | Ressourcenbunker | schützt einen Teil der Vorräte vor Raub |
 | Untergrundhangar | rettet bei einer Verteidigung Kampfschiffe |
-| Geheimdienstzentrale | stärkt Spionageangriff und Spionageabwehr |
+| Geheimdienst&shy;zentrale | stärkt Spionageangriff und Spionageabwehr |
 | Raffinerie | wandelt Titanium und Credits in Nexium um (nach der Forschung Nexium-Synthese) |
 
 Jede Einrichtung braucht 20 Ticks Bauzeit. Sind alle Quadranten bebaut, annektierst du neue. Jeder weitere Quadrant kostet etwas mehr als der vorige. Du bezahlst sofort, die Quadranten kommen nach 20 Ticks dazu – plane also rechtzeitig. *Max* trägt die größte Menge ein, die du dir leisten kannst. Gesperrte Knöpfe nennen immer den Grund.
