@@ -212,6 +212,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 | 134 | Allianz-Bewerbungen (Profil mit Beschreibung und Aufnahme-Status, Beitreten, Bewerben) und Mitgliederübersicht mit Aktivität, Gründerübergabe bei Inaktivität ✅ (abgeschlossen 2026-12-15, Version 0.98.0) | [phase-134-alliance-applications.md](phase-134-alliance-applications.md) |
 | 135 | Spionagerechner (Erfolgschance, Berichtsstufe, Verluste, Beute, nötige Spione) und heimkehrende Flotten des Ziels im Kampfrechner ✅ (abgeschlossen 2026-12-15, Version 0.98.0) | [phase-135-spy-calculator-returning-fleets.md](phase-135-spy-calculator-returning-fleets.md) |
 | 136 | Rückruf macht die Folgen des Starts rückgängig (Angriffssperre, Racherecht, Statistik, Spionageaktion) ✅ (abgeschlossen 2026-12-15, Version 0.98.0) | [phase-136-recall-undoes-launch.md](phase-136-recall-undoes-launch.md) |
+| 137 | Zahl ungelesener Rückmeldungen nach Änderungen über die Kommandozeile aktualisieren ✅ (abgeschlossen 2026-12-15, Version 0.99.0) | [phase-137-feedback-unread-sync.md](phase-137-feedback-unread-sync.md) |
 
 Laufende bzw. neue Phasen: Zeile in dieser Tabelle ergänzen (Status in der Phasen-Datei pflegen).
 

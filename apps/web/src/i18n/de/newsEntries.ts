@@ -5,6 +5,12 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.99.0': {
+    title: 'Admin-Bereich: Zahl ungelesener Rückmeldungen',
+    items: [
+      fixed('Admins: Die Zahl ungelesener Rückmeldungen aktualisiert sich jetzt auch, wenn Rückmeldungen außerhalb des Spiels als gelesen markiert werden (spätestens beim nächsten Tick). Danke für den Hinweis!'),
+    ],
+  },
   '0.98.0': {
     title: 'Allianz-Bewerbungen, Spionagerechner und faire Rückrufe',
     items: [

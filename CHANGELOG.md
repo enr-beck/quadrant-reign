@@ -4,6 +4,11 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.99.0] - 2026-12-15
+
+### Fixed
+- **Unread feedback count for admins after marking read on the command line** (Phase 137, Feedback #33): `feedbackCli.ts read <ID>` runs as its own process and writes to `feedback.db` directly, so the running server kept sending the old count until an admin reconnected. The server context now remembers the unread count it last sent with `ADMIN_FEEDBACK`; after every tick `syncAdminFeedback()` compares it with `FeedbackStore.unreadCount()` and, if it differs, sends the current list to all connected admins. Protocol version unchanged.
+
 ## [0.98.0] - 2026-12-15
 
 ### Added

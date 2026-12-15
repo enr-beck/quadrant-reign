@@ -14,7 +14,7 @@ describe('Feedback', () => {
   it('Einzelspiel: ohne Anmeldung, gespeichert ohne Konto; der Admin sieht es und markiert es als gelesen', async () => {
     const store = FeedbackStore.open(':memory:');
     const logs: string[] = [];
-    await start(60_000, {}, { feedback: store, adminAccounts: ['Cap'], log: (m) => logs.push(m) });
+    const s = await start(60_000, {}, { feedback: store, adminAccounts: ['Cap'], log: (m) => logs.push(m) });
     const admin = await connect();
     const initial = admin.next('ADMIN_FEEDBACK');
     await admin.join('Cap', 'collective');
@@ -34,6 +34,21 @@ describe('Feedback', () => {
     admin.send({ type: 'ADMIN_FEEDBACK_READ', upToId: 1 });
     expect((await read).unread).toBe(0);
     expect(store.get(1)!.read).toBe(true);
+
+    // Phase 137: Die Kommandozeile schreibt direkt in die Datenbank; der nächste Tick gleicht die Zahl ab
+    const second = admin.next('ADMIN_FEEDBACK');
+    anon.send(feedbackMsg(6, 'Noch eine Idee'));
+    expect((await second).unread).toBe(1);
+    store.markRead(2, 0);
+    const synced = admin.next('ADMIN_FEEDBACK');
+    s.tickNow();
+    expect(await synced).toMatchObject({ unread: 0, entries: [{ id: 2, read: true }, { id: 1, read: true }] });
+    // Ohne Änderung schickt der Tick nichts
+    const before = admin.messages.filter((m) => m.type === 'ADMIN_FEEDBACK').length;
+    const adminState = admin.next('ADMIN_STATE');
+    s.tickNow();
+    await adminState;
+    expect(admin.messages.filter((m) => m.type === 'ADMIN_FEEDBACK')).toHaveLength(before);
 
     // Spieler ohne Admin-Recht dürfen nichts markieren
     const player = await connect();

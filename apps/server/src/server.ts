@@ -372,6 +372,7 @@ export function startGameServer(options: GameServerOptions): Promise<GameServer>
     const admins = ctx.adminEmpires();
     ctx.broadcast((id) => ({ type: 'TICK_UPDATE', view: room.view(id), msUntilNextTick: tickIntervalMs, adminEmpires: admins }));
     ctx.broadcastAdmin();
+    ctx.syncAdminFeedback();
   }
 
   /**

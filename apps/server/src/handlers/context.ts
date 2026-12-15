@@ -89,6 +89,8 @@ export interface ServerContext {
   broadcastAdmin: () => void;
   /** Schickt allen verbundenen Admins das neueste Feedback. */
   broadcastAdminFeedback: () => void;
+  /** Phase 137: wie broadcastAdminFeedback, aber nur, wenn sich die Zahl ungelesener Einträge seit dem letzten Senden geändert hat. */
+  syncAdminFeedback: () => void;
   /** Schickt allen verbundenen Admins die Server-Einstellungen (Phase 100). */
   broadcastAdminSettings: () => void;
   /** Schickt allen verbundenen Admins die Chat-Meldungen. */

@@ -83,8 +83,23 @@ export function createContext(options: ContextOptions): ServerContext {
     sendToAdmins(() => ({ type: 'ADMIN_STATE', admin: room.adminView(), log: room.adminLog() }));
   }
 
-  const adminFeedbackMessage = (): ServerMessage | null =>
-    feedback ? { type: 'ADMIN_FEEDBACK', entries: feedback.list(ADMIN_FEEDBACK_LIMIT), unread: feedback.unreadCount() } : null;
+  /** Zuletzt an Admins verschickte Zahl ungelesener Rückmeldungen (Phase 137, Abgleich beim Tick). */
+  let sentFeedbackUnread: number | null = null;
+  const adminFeedbackMessage = (): ServerMessage | null => {
+    if (!feedback) return null;
+    const unread = feedback.unreadCount();
+    sentFeedbackUnread = unread;
+    return { type: 'ADMIN_FEEDBACK', entries: feedback.list(ADMIN_FEEDBACK_LIMIT), unread };
+  };
+
+  /**
+   * Phase 137: Die Kommandozeile (feedbackCli) schreibt als eigener Prozess in die Datenbank. Weicht die Zahl
+   * ungelesener Einträge von der zuletzt verschickten ab, bekommen alle verbundenen Admins die aktuelle Liste.
+   */
+  function syncAdminFeedback(): void {
+    if (!feedback || feedback.unreadCount() === sentFeedbackUnread) return;
+    sendToAdmins(adminFeedbackMessage);
+  }
 
   const adminChatReportsMessage = (): ServerMessage => ({ type: 'ADMIN_CHAT_REPORTS', reports: room.chat.reports(), open: room.chat.openReports() });
 
@@ -126,6 +141,7 @@ export function createContext(options: ContextOptions): ServerContext {
     },
     broadcastAdmin,
     broadcastAdminFeedback: () => sendToAdmins(adminFeedbackMessage),
+    syncAdminFeedback,
     broadcastAdminChatReports: () => sendToAdmins(adminChatReportsMessage),
     broadcastAdminSettings: () => sendToAdmins(() => ({ type: 'ADMIN_SETTINGS', settings: options.settings.view() })),
     adminFeedbackMessage,

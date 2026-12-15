@@ -3,6 +3,12 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.99.0': {
+    title: 'Admin area: unread feedback count',
+    items: [
+      fixed('Admins: the unread feedback count now also updates when feedback is marked as read outside the game (at the latest with the next tick). Thanks for the report!'),
+    ],
+  },
   '0.98.0': {
     title: 'Alliance applications, spy calculator and fair recalls',
     items: [
