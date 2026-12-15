@@ -1,13 +1,22 @@
 import { useState } from 'react';
 import {
+  ALLIANCE_DESCRIPTION_MAX_LENGTH,
+  ALLIANCE_FOUNDER_INACTIVE_TICKS,
   ALLIANCE_MAX_MEMBERS,
   ALLIANCE_NAME_MAX_LENGTH,
   ALLIANCE_NAME_MIN_LENGTH,
   ALLIANCE_TAG_MAX_LENGTH,
   ALLIANCE_TAG_MIN_LENGTH,
+  ALLIANCE_RECRUITING,
   allianceChannel,
+  getAllianceRanking,
+  getApplications,
+  getRecruiting,
   getViewEmpireIds,
+  isInactiveMember,
+  isNewbieProtected,
   type Alliance as AllianceData,
+  type AllianceRecruiting,
   type EmpireId,
 } from '@quadrant-reign/game-core';
 import { Emblem } from '../components/Emblem';
@@ -19,6 +28,8 @@ import type { Navigate } from '../tabs';
 /**
  * Allianz (Phase 91, nur online): ohne Allianz Einladungen annehmen und eine Allianz gründen; als Mitglied die
  * Mitglieder, Einladen und Entfernen (Gründer), Verlassen und der Weg in den Allianz-Chat. Darunter alle Allianzen.
+ * Phase 134: Profil (Beschreibung, Aufnahme-Status) und Bewerbungen für den Gründer, Beitreten bzw. Bewerben in der
+ * Liste, Mitgliederübersicht mit Quadranten, letzter Aktivität und Anfängerschutz.
  * Die Regeln prüft game-core (validateActionInView über game.check), hier wird nur angezeigt.
  */
 export function Alliance({ game, navigate }: { game: GameApi; navigate: Navigate }) {
@@ -26,6 +37,8 @@ export function Alliance({ game, navigate }: { game: GameApi; navigate: Navigate
   const t = m.alliance;
   const { view } = game;
   const own = view.alliances.find((a) => a.members.includes(view.playerId));
+  // Nach Punkten absteigend wie die Allianz-Rangliste
+  const ranking = getAllianceRanking(view.alliances, view.empires);
   return (
     <div className="grid alliance">
       {own ? <OwnAlliance game={game} alliance={own} navigate={navigate} /> : <NoAlliance game={game} />}
@@ -40,17 +53,28 @@ export function Alliance({ game, navigate }: { game: GameApi; navigate: Navigate
                 <th>{t.name}</th>
                 <th className="num">{t.members}</th>
                 <th className="num">{t.score}</th>
+                <th>{t.recruiting}</th>
+                {!own && <th>{t.actions}</th>}
               </tr>
             </thead>
             <tbody>
-              {view.alliances.map((a) => (
+              {ranking.map(({ alliance: a, points }) => (
                 <tr key={a.id} className={a.id === own?.id ? 'highlight' : undefined}>
                   <td data-label={t.tag}>[{a.tag}]</td>
-                  <td data-label={t.name}>{a.name}</td>
+                  <td data-label={t.name}>
+                    {a.name}
+                    {a.description && <span className="dim small alliance-description">{a.description}</span>}
+                  </td>
                   <td className="num" data-label={t.members}>{fmt(a.members.length)}</td>
                   <td className="num" data-label={t.score}>
-                    <Num value={a.members.reduce((sum, id) => sum + (view.empires[id]?.score ?? 0), 0)} />
+                    <Num value={points} />
                   </td>
+                  <td data-label={t.recruiting}>{t.recruitingShort[getRecruiting(a)]}</td>
+                  {!own && (
+                    <td data-label={t.actions}>
+                      <EntryButton game={game} alliance={a} />
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
@@ -58,6 +82,29 @@ export function Alliance({ game, navigate }: { game: GameApi; navigate: Navigate
         )}
       </Panel>
     </div>
+  );
+}
+
+/** Phase 134: Beitreten (offen), Bewerben bzw. Bewerbung zurückziehen; nichts bei Einladung oder geschlossener Allianz. */
+function EntryButton({ game, alliance }: { game: GameApi; alliance: AllianceData }) {
+  const t = useI18n().m.alliance;
+  const { view } = game;
+  const recruiting = getRecruiting(alliance);
+  const empireId = view.playerId;
+  if (alliance.invites.includes(empireId)) return null;
+  if (getApplications(alliance).includes(empireId)) {
+    return (
+      <ActionButton game={game} action={{ type: 'ALLIANCE_WITHDRAW_APPLICATION', empireId, allianceId: alliance.id }}>
+        {t.withdrawApplication}
+      </ActionButton>
+    );
+  }
+  if (recruiting === 'closed') return null;
+  const type = recruiting === 'open' ? 'ALLIANCE_JOIN' : 'ALLIANCE_APPLY';
+  return (
+    <ActionButton game={game} action={{ type, empireId, allianceId: alliance.id }} className="primary" showReason>
+      {recruiting === 'open' ? t.join : t.apply}
+    </ActionButton>
   );
 }
 
@@ -134,10 +181,18 @@ function OwnAlliance({ game, alliance, navigate }: { game: GameApi; alliance: Al
   const [kicking, setKicking] = useState<EmpireId | null>(null);
   const [leaving, setLeaving] = useState(false);
   const nameOf = (id: EmpireId) => view.empires[id]?.name ?? id;
+  const activityText = (id: EmpireId) => {
+    const last = view.allianceActivity?.[id];
+    if (last === undefined) return '–';
+    const ago = t.activeAgo(fmt(view.tick - last), view.tick - last);
+    if (isInactiveMember({ lastActionTick: last }, view.tick)) return `${t.inactive} (${ago})`;
+    return last >= view.tick ? t.activeNow : ago;
+  };
   return (
     <>
       <Panel title={t.label(alliance.name, alliance.tag)}>
         <p className="dim">{t.intro(fmt(ALLIANCE_MAX_MEMBERS))}</p>
+        {alliance.description && <p className="alliance-description">{alliance.description}</p>}
         <h3>{t.membersTitle(fmt(alliance.members.length), fmt(ALLIANCE_MAX_MEMBERS))}</h3>
         <table className="data alliance-members">
           <thead>
@@ -145,6 +200,9 @@ function OwnAlliance({ game, alliance, navigate }: { game: GameApi; alliance: Al
               <th>{t.empire}</th>
               <th>{t.role}</th>
               <th className="num">{t.score}</th>
+              <th className="num">{t.quadrants}</th>
+              <th>{t.lastActive}</th>
+              <th>{t.protection}</th>
               {isFounder && <th>{t.actions}</th>}
             </tr>
           </thead>
@@ -162,6 +220,11 @@ function OwnAlliance({ game, alliance, navigate }: { game: GameApi; alliance: Al
                   <td className="num" data-label={t.score}>
                     <Num value={e?.score ?? 0} />
                   </td>
+                  <td className="num" data-label={t.quadrants}>
+                    <Num value={e?.quadrants ?? 0} />
+                  </td>
+                  <td data-label={t.lastActive}>{activityText(id)}</td>
+                  <td data-label={t.protection}>{e && isNewbieProtected(view, e) ? t.protectionLeft(fmt(e.protectedUntilTick - view.tick)) : '–'}</td>
                   {isFounder && (
                     <td data-label={t.actions}>
                       {!isSelf &&
@@ -187,6 +250,7 @@ function OwnAlliance({ game, alliance, navigate }: { game: GameApi; alliance: Al
             })}
           </tbody>
         </table>
+        <p className="dim small">{t.inactiveHint(fmt(ALLIANCE_FOUNDER_INACTIVE_TICKS))}</p>
         <div className="row alliance-actions">
           <button type="button" onClick={() => navigate('chat', allianceChannel(alliance.id))}>
             {t.toChat}
@@ -208,7 +272,15 @@ function OwnAlliance({ game, alliance, navigate }: { game: GameApi; alliance: Al
           />
         )}
       </Panel>
-      {isFounder ? <InvitePanel game={game} alliance={alliance} /> : <p className="dim small">{t.founderOnly}</p>}
+      {isFounder && getApplications(alliance).length > 0 && <ApplicationsPanel game={game} alliance={alliance} />}
+      {isFounder ? (
+        <>
+          <InvitePanel game={game} alliance={alliance} />
+          <ProfilePanel game={game} alliance={alliance} />
+        </>
+      ) : (
+        <p className="dim small">{t.founderOnly}</p>
+      )}
     </>
   );
 }
@@ -258,6 +330,83 @@ function InvitePanel({ game, alliance }: { game: GameApi; alliance: AllianceData
           </ul>
         </>
       )}
+    </Panel>
+  );
+}
+
+/** Phase 134: Bewerbungen annehmen oder ablehnen (nur Gründer). */
+function ApplicationsPanel({ game, alliance }: { game: GameApi; alliance: AllianceData }) {
+  const { m, fmt } = useI18n();
+  const t = m.alliance;
+  const { view } = game;
+  const applications = getApplications(alliance);
+  return (
+    <Panel title={t.applicationsTitle(fmt(applications.length))}>
+      <ul className="alliance-applications">
+        {applications.map((id) => {
+          const e = view.empires[id];
+          return (
+            <li key={id}>
+              <span>
+                {e && <Emblem emblem={e.emblem} size={24} />} <strong>{e?.name ?? id}</strong>{' '}
+                <span className="dim">
+                  · {t.score}: <Num value={e?.score ?? 0} /> · {t.quadrants}: <Num value={e?.quadrants ?? 0} />
+                </span>
+              </span>
+              <span className="row">
+                <ActionButton game={game} action={{ type: 'ALLIANCE_APPLICATION_ACCEPT', empireId: view.playerId, targetId: id }} className="primary" showReason>
+                  {t.acceptApplication}
+                </ActionButton>
+                <ActionButton game={game} action={{ type: 'ALLIANCE_APPLICATION_REJECT', empireId: view.playerId, targetId: id }}>
+                  {t.rejectApplication}
+                </ActionButton>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </Panel>
+  );
+}
+
+/** Phase 134: Beschreibung und Aufnahme-Status (nur Gründer). */
+function ProfilePanel({ game, alliance }: { game: GameApi; alliance: AllianceData }) {
+  const { m, fmt } = useI18n();
+  const t = m.alliance;
+  const { view } = game;
+  const [description, setDescription] = useState(alliance.description ?? '');
+  const [recruiting, setRecruiting] = useState<AllianceRecruiting>(getRecruiting(alliance));
+  return (
+    <Panel title={t.profileTitle}>
+      <form className="alliance-profile" onSubmit={(ev) => ev.preventDefault()}>
+        <label className="field">
+          <span>{t.description}</span>
+          <input
+            value={description}
+            maxLength={ALLIANCE_DESCRIPTION_MAX_LENGTH * 2}
+            placeholder={t.descriptionHint(fmt(ALLIANCE_DESCRIPTION_MAX_LENGTH))}
+            onChange={(ev) => setDescription(ev.target.value)}
+          />
+        </label>
+        <label className="field">
+          <span>{t.recruiting}</span>
+          <select value={recruiting} onChange={(ev) => setRecruiting(ev.target.value as AllianceRecruiting)}>
+            {ALLIANCE_RECRUITING.map((r) => (
+              <option key={r} value={r}>
+                {t.recruitingOption[r]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <ActionButton
+          game={game}
+          action={{ type: 'ALLIANCE_SET_PROFILE', empireId: view.playerId, description, recruiting }}
+          className="primary"
+          showReason
+        >
+          {t.saveProfile}
+        </ActionButton>
+      </form>
     </Panel>
   );
 }

@@ -309,6 +309,14 @@ export const reasons: Messages['reasons'] = {
   REPORT_NOT_FOUND: 'This report no longer exists',
   REPORT_NOT_SHAREABLE: 'Only successful recon reports can be shared',
   REPORT_ALREADY_SHARED: 'This report is already shared',
+  INVALID_ALLIANCE_DESCRIPTION: 'Description too long',
+  INVALID_ALLIANCE_RECRUITING: 'Unknown recruiting status',
+  ALLIANCE_NOT_OPEN: 'This alliance does not accept members directly',
+  ALLIANCE_NOT_ACCEPTING_APPLICATIONS: 'This alliance does not accept applications',
+  ALREADY_APPLIED: 'Already applied',
+  NOT_APPLIED: 'No application',
+  ALLIANCE_APPLICATIONS_FULL: 'This alliance already has too many open applications',
+  TOO_MANY_APPLICATIONS: 'You already have too many open applications',
 };
 
 export const missions: Messages['missions'] = {
@@ -380,6 +388,10 @@ export const events: Messages['events'] = {
     dissolved: (alliance: string) => `The alliance ${alliance} has been dissolved`,
     founderSelf: (alliance: string) => `You now lead the alliance ${alliance}`,
     founder: (alliance: string, who: string) => `${who} now leads the alliance ${alliance}`,
+    applied: (alliance: string, who: string) => `${who} applied to the alliance ${alliance}`,
+    applicationRejected: (alliance: string) => `Your application to the alliance ${alliance} was rejected`,
+    founderInactiveSelf: (alliance: string, old: string) => `${old} was inactive for a long time: you now lead the alliance ${alliance}`,
+    founderInactive: (alliance: string, who: string, old: string) => `${old} was inactive for a long time: ${who} now leads the alliance ${alliance}`,
   },
   allyCombat: (tag: string, who: string, attacker: string, won: boolean) =>
     `[${tag}] ${who} was attacked by ${attacker}: ${won ? 'attack succeeded' : 'attack repelled'}`,

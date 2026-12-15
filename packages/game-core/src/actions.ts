@@ -217,6 +217,12 @@ function validateInContext(ctx: RuleContext, action: PlayerAction): ValidationRe
     case 'ALLIANCE_DECLINE':
     case 'ALLIANCE_LEAVE':
     case 'ALLIANCE_SHARE_REPORT':
+    case 'ALLIANCE_SET_PROFILE':
+    case 'ALLIANCE_JOIN':
+    case 'ALLIANCE_APPLY':
+    case 'ALLIANCE_WITHDRAW_APPLICATION':
+    case 'ALLIANCE_APPLICATION_ACCEPT':
+    case 'ALLIANCE_APPLICATION_REJECT':
       return checkAllianceAction(ctx, action);
     default: {
       const unknown: never = action;
@@ -235,7 +241,17 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
   if (!result.ok) {
     throw new Error(`applyAction: ungültige Aktion ${action.type} (${result.reason})`);
   }
+  return markActive(applyValidAction(state, action), action.empireId);
+}
 
+/** Phase 134: letzte Aktion eines menschlichen Imperiums merken (Grundlage der Mitgliederübersicht und Gründerübergabe). */
+function markActive(state: GameState, empireId: EmpireId): GameState {
+  const empire = state.empires[empireId];
+  if (!empire || empire.isAI || empire.lastActionTick === state.tick) return state;
+  return { ...state, empires: { ...state.empires, [empireId]: { ...empire, lastActionTick: state.tick } } };
+}
+
+function applyValidAction(state: GameState, action: PlayerAction): GameState {
   switch (action.type) {
     case 'ANNEX_QUADRANTS': {
       const cost = getAnnexCost(state.empires[action.empireId]!, action.count);
@@ -442,6 +458,12 @@ export function applyAction(state: GameState, action: PlayerAction): GameState {
     case 'ALLIANCE_DECLINE':
     case 'ALLIANCE_LEAVE':
     case 'ALLIANCE_SHARE_REPORT':
+    case 'ALLIANCE_SET_PROFILE':
+    case 'ALLIANCE_JOIN':
+    case 'ALLIANCE_APPLY':
+    case 'ALLIANCE_WITHDRAW_APPLICATION':
+    case 'ALLIANCE_APPLICATION_ACCEPT':
+    case 'ALLIANCE_APPLICATION_REJECT':
       return applyAllianceAction(state, action);
   }
 }

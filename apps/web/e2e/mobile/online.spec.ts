@@ -76,6 +76,13 @@ forEachWidth((width) => {
     // Kartenansicht der Mitglieder ist beschriftet
     await expect(page.locator('table.alliance-members td[data-label="Rolle"]')).toHaveText('Gründer');
     await expectMobileLayout(page, width, 'Eigene Allianz');
+    // Phase 134: Profil der Allianz und erweiterte Mitgliedertabelle
+    await expect(page.locator('table.alliance-members td[data-label="Zuletzt aktiv"]')).toHaveText(/^(jetzt|vor \d+ Ticks?)$/);
+    await page.getByLabel('Beschreibung').fill('Wir spielen am Abend');
+    await page.getByLabel('Aufnahme').selectOption('apply');
+    await page.getByRole('button', { name: 'Profil speichern' }).tap();
+    await expect(page.locator('p.alliance-description')).toHaveText('Wir spielen am Abend');
+    await expectMobileLayout(page, width, 'Allianz-Profil');
     await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-35-allianz.png`, fullPage: true });
     // Geteilte Aufklärung (Phase 124): Filter „Allianz“ in den Berichten passt mit auf den Bildschirm
     await openTab(page, 'Berichte', 'tap');

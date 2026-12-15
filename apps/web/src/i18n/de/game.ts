@@ -316,6 +316,14 @@ export const reasons = {
   REPORT_NOT_FOUND: 'Dieser Bericht ist nicht mehr vorhanden',
   REPORT_NOT_SHAREABLE: 'Nur erfolgreiche Aufklärungsberichte lassen sich teilen',
   REPORT_ALREADY_SHARED: 'Dieser Bericht ist schon geteilt',
+  INVALID_ALLIANCE_DESCRIPTION: 'Beschreibung zu lang',
+  INVALID_ALLIANCE_RECRUITING: 'Unbekannter Aufnahme-Status',
+  ALLIANCE_NOT_OPEN: 'Diese Allianz nimmt niemanden direkt auf',
+  ALLIANCE_NOT_ACCEPTING_APPLICATIONS: 'Diese Allianz nimmt keine Bewerbungen an',
+  ALREADY_APPLIED: 'Bereits beworben',
+  NOT_APPLIED: 'Keine Bewerbung vorhanden',
+  ALLIANCE_APPLICATIONS_FULL: 'Diese Allianz hat schon zu viele offene Bewerbungen',
+  TOO_MANY_APPLICATIONS: 'Du hast schon zu viele offene Bewerbungen',
 } satisfies Record<Reason, string>;
 
 export const missions = {
@@ -390,6 +398,11 @@ export const events = {
     dissolved: (alliance: string) => `Die Allianz ${alliance} ist aufgelöst`,
     founderSelf: (alliance: string) => `Du führst jetzt die Allianz ${alliance}`,
     founder: (alliance: string, who: string) => `${who} führt jetzt die Allianz ${alliance}`,
+    /** Phase 134 */
+    applied: (alliance: string, who: string) => `${who} bewirbt sich bei der Allianz ${alliance}`,
+    applicationRejected: (alliance: string) => `Deine Bewerbung bei der Allianz ${alliance} wurde abgelehnt`,
+    founderInactiveSelf: (alliance: string, old: string) => `${old} war lange inaktiv: Du führst jetzt die Allianz ${alliance}`,
+    founderInactive: (alliance: string, who: string, old: string) => `${old} war lange inaktiv: ${who} führt jetzt die Allianz ${alliance}`,
   },
   /** Phase 124: Kampf gegen einen Verbündeten (nach dem Kampf) */
   allyCombat: (tag: string, who: string, attacker: string, won: boolean) =>

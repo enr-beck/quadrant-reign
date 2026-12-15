@@ -30,6 +30,16 @@ export const ALLIANCE_REJOIN_COOLDOWN_TICKS = 96;
  * Zielen fallen die ältesten weg). Ein Bericht ist etwa 0,5 KB groß; 30 je Allianz halten den Spielstand klein.
  */
 export const ALLIANCE_SHARED_REPORTS_MAX = 30;
+/** Phase 134: Länge der Allianzbeschreibung in Zeichen (eine Zeile, nach Bereinigung; leer = keine) */
+export const ALLIANCE_DESCRIPTION_MAX_LENGTH = 200;
+/** Phase 134: höchstens so viele offene Bewerbungen je Allianz bzw. je Spieler */
+export const ALLIANCE_APPLICATIONS_MAX = 10;
+export const ALLIANCE_APPLICATIONS_PER_EMPIRE_MAX = 3;
+/**
+ * Phase 134: Hat der Gründer so viele Ticks keine Aktion ausgeführt, geht die Führung an das am längsten dabei
+ * gebliebene aktive Mitglied (bei 10-Minuten-Ticks drei Tage).
+ */
+export const ALLIANCE_FOUNDER_INACTIVE_TICKS = 432;
 
 /**
  * Reaktionen im Chat (Phase 118): fester Satz in Anzeigereihenfolge (nur Kennungen, das Emoji kennt das Web) und

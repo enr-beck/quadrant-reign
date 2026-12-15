@@ -10,7 +10,7 @@ import type { VictoryStreak } from './victory';
 import type { AdminAction, AdminEmpireChanges, AdminLogEntry, AdminView, Emblem, Empire, EmpireId, GameEvent, HostileFilter, HostileLogEntry, PlayerAction, PlayerView, QueuedOrder, RaceId, ShipCounts, ValidationResult } from './types';
 
 /** Wird bei inkompatiblen Änderungen am Protokoll oder an der PlayerView erhöht. */
-export const PROTOCOL_VERSION = 52;
+export const PROTOCOL_VERSION = 53;
 
 /** Höchstens so viele Einträge liefert eine Abfrage des Protokolls der Angriffe und Spionage (auch der Standard). */
 export const HOSTILE_QUERY_MAX_LIMIT = 100;
@@ -864,6 +864,17 @@ export function parseAction(value: unknown): PlayerAction | null {
     case 'ALLIANCE_ACCEPT':
     case 'ALLIANCE_DECLINE':
       return isFiniteNumber(value.allianceId) ? { type: value.type, empireId, allianceId: value.allianceId } : null;
+    case 'ALLIANCE_SET_PROFILE':
+      return isString(value.description) && isString(value.recruiting)
+        ? { type: 'ALLIANCE_SET_PROFILE', empireId, description: value.description, recruiting: value.recruiting as never }
+        : null;
+    case 'ALLIANCE_JOIN':
+    case 'ALLIANCE_APPLY':
+    case 'ALLIANCE_WITHDRAW_APPLICATION':
+      return isFiniteNumber(value.allianceId) ? { type: value.type, empireId, allianceId: value.allianceId } : null;
+    case 'ALLIANCE_APPLICATION_ACCEPT':
+    case 'ALLIANCE_APPLICATION_REJECT':
+      return isString(value.targetId) ? { type: value.type, empireId, targetId: value.targetId } : null;
     case 'ALLIANCE_SHARE_REPORT':
       return isFiniteNumber(value.eventId) ? { type: 'ALLIANCE_SHARE_REPORT', empireId, eventId: value.eventId } : null;
     default:

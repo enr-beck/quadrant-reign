@@ -669,7 +669,7 @@ export const galaxy = {
 /** Allianz (Phase 91) */
 export const alliance = {
   intro: (max: N) =>
-    `Allianzen sind Bündnisse von bis zu ${max} Spielern. Mitglieder können sich nicht angreifen und nicht ausspionieren und haben einen eigenen Kanal im Chat. Die KI ist in keiner Allianz.`,
+    `Allianzen sind Bündnisse von bis zu ${max} Spielern. Mitglieder können sich nicht angreifen und nicht ausspionieren und haben einen eigenen Kanal im Chat. Die KI verbündet sich nur mit KI-Imperien.`,
   invitationsTitle: 'Einladungen an dich',
   accept: 'Annehmen',
   decline: 'Ablehnen',
@@ -713,4 +713,27 @@ export const alliance = {
   allTitle: 'Alle Allianzen',
   noAlliances: 'Noch gibt es keine Allianz.',
   members: 'Mitglieder',
+  /** Phase 134: Profil, Bewerbungen, Mitgliederübersicht */
+  profileTitle: 'Profil der Allianz',
+  description: 'Beschreibung',
+  descriptionHint: (max: N) => `bis zu ${max} Zeichen, für alle sichtbar`,
+  recruiting: 'Aufnahme',
+  recruitingOption: { open: 'Offen: jeder darf beitreten', apply: 'Auf Bewerbung', closed: 'Nur auf Einladung' },
+  recruitingShort: { open: 'offen', apply: 'Bewerbung', closed: 'Einladung' },
+  saveProfile: 'Profil speichern',
+  applicationsTitle: (n: N) => `Bewerbungen (${n})`,
+  acceptApplication: 'Aufnehmen',
+  rejectApplication: 'Ablehnen',
+  join: 'Beitreten',
+  apply: 'Bewerben',
+  withdrawApplication: 'Bewerbung zurückziehen',
+  quadrants: 'Quadranten',
+  lastActive: 'Zuletzt aktiv',
+  activeNow: 'jetzt',
+  activeAgo: (n: N, count: number) => (count === 1 ? `vor ${n} Tick` : `vor ${n} Ticks`),
+  inactive: 'inaktiv',
+  protection: 'Schutz',
+  protectionLeft: (n: N) => `noch ${n} Ticks`,
+  inactiveHint: (n: N) =>
+    `„Zuletzt aktiv“ zählt die Ticks seit der letzten Aktion. Ist der Gründer ${n} Ticks lang inaktiv, übernimmt das am längsten dabei gebliebene aktive Mitglied.`,
 };

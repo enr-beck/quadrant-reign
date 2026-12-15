@@ -9,7 +9,7 @@ import { closeMarketTick } from './market';
 import { grantRevenge } from './protection';
 import { completeMissions } from './missions';
 import { decayOverCapacity } from './overcapacity';
-import { allyCombatEvents, areAllied, storeSharedReports } from './alliances';
+import { allyCombatEvents, areAllied, handOverInactiveFounders, storeSharedReports } from './alliances';
 import { resolveSpyMission } from './espionage';
 import {
   getFleetTravelTicks,
@@ -318,6 +318,7 @@ export function advanceTick(state: GameState): GameState {
   next = appendEvents(next, pending);
   // Zum Teilen markierte Aufklärung in den Speicher der Allianz (Phase 124; braucht die Ereignis-IDs)
   next = storeSharedReports(next, firstEventId);
+  next = handOverInactiveFounders(next);
   const queueEvents: EventEntry[] = [];
   for (const id of ids) {
     if (next.empires[id]!.queue.length > 0) next = processQueue(next, id, queueEvents);

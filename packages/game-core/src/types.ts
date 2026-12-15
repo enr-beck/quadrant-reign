@@ -411,6 +411,8 @@ export interface Empire {
   isAI: boolean;
   /** KI-Strategie (Phase 133): Abweichung vom Rassenprofil; fehlt = Rassenprofil. Nur im eigenen State, nicht öffentlich */
   aiStrategy?: AiStrategyId;
+  /** Phase 134: Tick der letzten eigenen Aktion (nur Menschen); fehlt = unbekannt. Sehen nur Allianzmitglieder */
+  lastActionTick?: number;
   /** Wappen, festgelegt beim Erstellen; im laufenden Match nicht änderbar (Phase 67) */
   emblem: Emblem;
   resources: Resources;
@@ -728,7 +730,16 @@ export interface Alliance {
   /** Eingeladene Imperien, die noch nicht angenommen haben */
   invites: EmpireId[];
   foundedTick: number;
+  /** Phase 134: Beschreibung für die Allianzliste (eine Zeile); fehlt = keine */
+  description?: string;
+  /** Phase 134: Aufnahme-Status; fehlt = closed (nur Einladung) */
+  recruiting?: AllianceRecruiting;
+  /** Phase 134: Bewerber in Reihenfolge der Bewerbung; fehlt = keine */
+  applications?: EmpireId[];
 }
+
+/** Aufnahme in eine Allianz (Phase 134): direkt beitreten, bewerben oder nur auf Einladung. */
+export type AllianceRecruiting = 'open' | 'apply' | 'closed';
 
 /**
  * Austritt oder Rauswurf (Phase 124): Bis `protectedUntil` (ausschließlich) greifen sich `empireId` und
@@ -756,7 +767,20 @@ export interface SharedSpyReport {
 }
 
 /** Was im Allianz-Ereignis passiert ist (Ereignis ALLIANCE). */
-export type AllianceChange = 'founded' | 'invited' | 'joined' | 'declined' | 'left' | 'kicked' | 'dissolved' | 'founderChanged';
+export type AllianceChange =
+  | 'founded'
+  | 'invited'
+  | 'joined'
+  | 'declined'
+  | 'left'
+  | 'kicked'
+  | 'dissolved'
+  | 'founderChanged'
+  /** Phase 134: Bewerbung eingegangen (an den Gründer) bzw. abgelehnt (an den Bewerber) */
+  | 'applied'
+  | 'applicationRejected'
+  /** Phase 134: Führung wegen Inaktivität übergeben (subjectId = neuer Gründer, byId = bisheriger) */
+  | 'founderInactive';
 
 // ---------------------------------------------------------------------------
 // Spielersicht (was ein einzelner Spieler sehen darf)
@@ -801,6 +825,8 @@ export interface PlayerView {
   allianceReports?: SpyReportEvent[];
   /** Phase 124: laufende Sperren nach Austritt oder Rauswurf, an denen der Spieler beteiligt ist; fehlt = keine */
   allianceExits?: AllianceExit[];
+  /** Phase 134: Tick der letzten Aktion je Mitglied der eigenen Allianz (ohne bekannte Aktivität kein Eintrag); fehlt ohne Allianz */
+  allianceActivity?: Record<EmpireId, number>;
 }
 
 // ---------------------------------------------------------------------------
@@ -855,6 +881,12 @@ export type PlayerAction =
   | { type: 'ALLIANCE_INVITE' | 'ALLIANCE_CANCEL_INVITE' | 'ALLIANCE_KICK'; empireId: EmpireId; targetId: EmpireId }
   /** Eingeladener nimmt an bzw. lehnt ab */
   | { type: 'ALLIANCE_ACCEPT' | 'ALLIANCE_DECLINE'; empireId: EmpireId; allianceId: AllianceId }
+  /** Phase 134: Gründer setzt Beschreibung und Aufnahme-Status */
+  | { type: 'ALLIANCE_SET_PROFILE'; empireId: EmpireId; description: string; recruiting: AllianceRecruiting }
+  /** Phase 134: offener Allianz direkt beitreten, sich bewerben bzw. die Bewerbung zurückziehen */
+  | { type: 'ALLIANCE_JOIN' | 'ALLIANCE_APPLY' | 'ALLIANCE_WITHDRAW_APPLICATION'; empireId: EmpireId; allianceId: AllianceId }
+  /** Phase 134: Gründer nimmt eine Bewerbung an bzw. lehnt sie ab */
+  | { type: 'ALLIANCE_APPLICATION_ACCEPT' | 'ALLIANCE_APPLICATION_REJECT'; empireId: EmpireId; targetId: EmpireId }
   | { type: 'ALLIANCE_LEAVE'; empireId: EmpireId }
   /** Phase 124: eigenen Aufklärungsbericht (Ereignis-ID) nachträglich mit der Allianz teilen */
   | { type: 'ALLIANCE_SHARE_REPORT'; empireId: EmpireId; eventId: number };

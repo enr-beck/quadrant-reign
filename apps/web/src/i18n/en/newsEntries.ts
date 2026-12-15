@@ -4,8 +4,10 @@ import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
   '0.98.0': {
-    title: 'Correct season date, better balancing tools',
+    title: 'Alliance applications, member overview and correct season date',
     items: [
+      added('Alliances now have a profile with a description and recruiting: open (anyone can join directly), by application or invitation only. In the list of all alliances, now sorted by score, you join open alliances or apply; the founder admits or rejects applications.'),
+      added('Your alliance\'s member list shows quadrants, when each member was last active and how long their newbie protection lasts. If the founder is inactive for 432 ticks, the longest-standing active member takes over.'),
       changed('Behind the scenes: the game can now be simulated in much more detail for balancing, such as what points are awarded for, how stockpiles develop, how late joiners fare and how different AI play styles perform. Nothing changes in the game itself yet.'),
       fixed('The start date of the current season is correct again (it wrongly showed December 3).'),
     ],

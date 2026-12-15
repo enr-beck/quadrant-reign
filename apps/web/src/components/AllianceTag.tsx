@@ -22,6 +22,7 @@ export function AllianceTag({ view, empireId }: { view: PlayerView; empireId: Em
   const tip = (
     <>
       <strong className="line">{t.label(alliance.name, alliance.tag)}</strong>
+      {alliance.description && <span className="line alliance-description">{alliance.description}</span>}
       <span className="line">{t.infoFounder(nameOf(alliance.founderId))}</span>
       {entry && <span className="line">{t.infoRank(fmt(entry.rank), fmt(ranking.length), fmt(entry.points))}</span>}
       <span className="line">{t.infoMembers(fmt(members.length))}</span>

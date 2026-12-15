@@ -668,3 +668,4 @@ Grundlage: Manifest, Symbole, Service Worker und Einzelspiel offline (0.57.2), T
 - [x] **Kommandozentrale, Notizen als Checkliste** ✅ 0.97.1 (offener Punkt aus Phase 123): Zeilen `- [ ]`/`- [x]` erscheinen als abhakbare Knöpfe.
 - [x] **Falsches Startdatum der laufenden Season** → [Phase 129](phase-129-season-start-sim-archive.md) (Season-Analyse 2026-12-14, Bug).
 - [x] **Archiv der Simulationsläufe zum Vergleich über Versionen** → [Phase 129](phase-129-season-start-sim-archive.md) (User, 2026-12-13; `simulate --save`, `simulate:compare`, Ordner `simulations/`).
+- [x] **Allianzen: Mitgliederübersicht (Idee 3) und Bewerbungen (Idee 6)** → [Phase 134](phase-134-alliance-applications.md) (User, 2026-12-13; 0.98.0).

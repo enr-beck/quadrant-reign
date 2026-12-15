@@ -361,6 +361,14 @@ function allianceEventText(i18n: I18n, names: NameSource, event: Extract<GameEve
       return t.dissolved(label);
     case 'founderChanged':
       return self ? t.founderSelf(label) : t.founder(label, who);
+    case 'applied':
+      return t.applied(label, who);
+    case 'applicationRejected':
+      return t.applicationRejected(label);
+    case 'founderInactive': {
+      const old = event.byId ? empireName(names, event.byId) : '?';
+      return self ? t.founderInactiveSelf(label, old) : t.founderInactive(label, who, old);
+    }
   }
 }
 

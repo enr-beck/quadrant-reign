@@ -1033,10 +1033,14 @@ tr[data-empire]:focus { outline: none; }
 .notify-sound select { width: auto; max-width: 100%; }
 
 /* Allianz (Phase 91) */
-.alliance-invitations, .alliance-open-invites { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
-.alliance-invitations li, .alliance-open-invites li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
-.alliance-found, .alliance-invite { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-end; }
+.alliance-invitations, .alliance-open-invites, .alliance-applications { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.alliance-invitations li, .alliance-open-invites li, .alliance-applications li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.alliance-found, .alliance-invite, .alliance-profile { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-end; }
 .alliance-actions { margin-top: 12px; }
+.alliance-profile .field:first-child { flex: 1 1 18rem; }
+.alliance-profile .field:first-child input { width: 100%; }
+.alliance-description { overflow-wrap: anywhere; }
+.alliance-list .alliance-description { display: block; }
 /* Konto löschen auf dem Bildschirm „Imperium gründen“ (Phase 112) */
 .delete-account { margin-top: 1.5rem; }
 .delete-account > summary { cursor: pointer; padding: 0.6rem 0; }

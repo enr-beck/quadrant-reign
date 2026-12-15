@@ -646,7 +646,7 @@ export const galaxy: Messages['galaxy'] = {
 
 export const alliance: Messages['alliance'] = {
   intro: (max: N) =>
-    `Alliances are pacts of up to ${max} players. Members cannot attack or spy on each other and share their own chat channel. The AI is never in an alliance.`,
+    `Alliances are pacts of up to ${max} players. Members cannot attack or spy on each other and share their own chat channel. The AI only allies with AI empires.`,
   invitationsTitle: 'Invitations for you',
   accept: 'Accept',
   decline: 'Decline',
@@ -689,4 +689,26 @@ export const alliance: Messages['alliance'] = {
   allTitle: 'All alliances',
   noAlliances: 'There are no alliances yet.',
   members: 'Members',
+  profileTitle: 'Alliance profile',
+  description: 'Description',
+  descriptionHint: (max: N) => `up to ${max} characters, visible to everyone`,
+  recruiting: 'Recruiting',
+  recruitingOption: { open: 'Open: anyone can join', apply: 'By application', closed: 'Invitation only' },
+  recruitingShort: { open: 'open', apply: 'application', closed: 'invitation' },
+  saveProfile: 'Save profile',
+  applicationsTitle: (n: N) => `Applications (${n})`,
+  acceptApplication: 'Admit',
+  rejectApplication: 'Reject',
+  join: 'Join',
+  apply: 'Apply',
+  withdrawApplication: 'Withdraw application',
+  quadrants: 'Quadrants',
+  lastActive: 'Last active',
+  activeNow: 'now',
+  activeAgo: (n: N, count: number) => (count === 1 ? `${n} tick ago` : `${n} ticks ago`),
+  inactive: 'inactive',
+  protection: 'Protection',
+  protectionLeft: (n: N) => `${n} ticks left`,
+  inactiveHint: (n: N) =>
+    `“Last active” counts the ticks since the last action. If the founder is inactive for ${n} ticks, the longest-standing active member takes over.`,
 };

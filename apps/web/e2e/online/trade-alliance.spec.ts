@@ -164,6 +164,63 @@ test('Online: Allianz gründen, einladen, beitreten, Allianz-Chat und Schutz (Ph
   await expect(alpha.getByRole('row', { name: new RegExp(`Gast ${tag}`) })).toContainText('Ehemaliger Verbündeter');
 });
 
+test('Online: Allianz-Profil, Bewerbung, Aufnahme, offener Beitritt und Mitgliederübersicht (Phase 134)', async ({ browser }) => {
+  const tag = `P${Date.now().toString(36).slice(-4).toUpperCase()}`;
+  const allianceName = `Profil ${tag}`;
+  const alpha = await joinOnline(browser, `Leiter ${tag}`, 'Terraner');
+  const beta = await joinOnline(browser, `Bewerber ${tag}`, 'Drakoniden');
+  const gamma = await joinOnline(browser, `Spontan ${tag}`, 'Terraner');
+
+  await openTab(alpha, 'Allianz');
+  await alpha.getByLabel('Name', { exact: true }).fill(allianceName);
+  await alpha.getByLabel('Kürzel').fill(tag);
+  await alpha.getByRole('button', { name: 'Gründen' }).click();
+  await expect(alpha.getByRole('heading', { name: 'Profil der Allianz' })).toBeVisible();
+  // Mitgliederübersicht: Quadranten, Aktivität (Gründen ist eine Aktion) und Anfängerschutz
+  const own = alpha.locator('table.alliance-members tbody tr').first();
+  await expect(own.locator('td[data-label="Zuletzt aktiv"]')).toHaveText(/^(jetzt|vor \d+ Ticks?)$/);
+  await expect(own.locator('td[data-label="Schutz"]')).toContainText('noch');
+  await expect(own.locator('td[data-label="Quadranten"]')).not.toBeEmpty();
+
+  await alpha.getByLabel('Beschreibung').fill('Ruhige Händler suchen Verstärkung');
+  await alpha.getByLabel('Aufnahme').selectOption('apply');
+  await alpha.getByRole('button', { name: 'Profil speichern' }).click();
+  await expect(alpha.locator('p.alliance-description')).toHaveText('Ruhige Händler suchen Verstärkung');
+
+  // Beta bewirbt sich über die Liste aller Allianzen
+  await openTab(beta, 'Allianz');
+  const row = beta.locator('table.alliance-list tbody tr').filter({ hasText: `[${tag}]` });
+  await expect(row).toContainText('Ruhige Händler suchen Verstärkung');
+  await expect(row.locator('td[data-label="Aufnahme"]')).toHaveText('Bewerbung');
+  await row.getByRole('button', { name: 'Bewerben' }).click();
+  await expect(row.getByRole('button', { name: 'Bewerbung zurückziehen' })).toBeVisible();
+
+  // Alpha nimmt die Bewerbung an
+  const applications = alpha.locator('.panel', { hasText: 'Bewerbungen (1)' });
+  await expect(applications).toContainText(`Bewerber ${tag}`);
+  await alpha.screenshot({ path: 'e2e-screenshots/46c-online-allianz-bewerbung.png', fullPage: true });
+  await applications.getByRole('button', { name: 'Aufnehmen' }).click();
+  await expect(alpha.locator('table.alliance-members tbody tr')).toHaveCount(2);
+  await expect(beta.getByRole('heading', { name: `${allianceName} [${tag}]` })).toBeVisible();
+
+  // Offen: Gamma tritt direkt bei
+  await alpha.getByLabel('Aufnahme').selectOption('open');
+  await alpha.getByRole('button', { name: 'Profil speichern' }).click();
+  await openTab(gamma, 'Allianz');
+  const openRow = gamma.locator('table.alliance-list tbody tr').filter({ hasText: `[${tag}]` });
+  await expect(openRow.locator('td[data-label="Aufnahme"]')).toHaveText('offen');
+  await openRow.getByRole('button', { name: 'Beitreten' }).click();
+  await expect(gamma.getByRole('heading', { name: `${allianceName} [${tag}]` })).toBeVisible();
+  await expect(alpha.locator('table.alliance-members tbody tr')).toHaveCount(3);
+  await alpha.screenshot({ path: 'e2e-screenshots/46d-online-allianz-mitglieder.png', fullPage: true });
+  // Liste aller Allianzen nach Punkten absteigend
+  // Gekürzte Zahlen (Num) tragen die genaue Zahl im aria-label
+  const values = await alpha
+    .locator('table.alliance-list td[data-label="Punkte"]')
+    .evaluateAll((cells) => cells.map((c) => Number((c.querySelector('[aria-label]')?.getAttribute('aria-label') ?? c.textContent ?? '').replace(/\D/g, ''))));
+  expect(values).toEqual([...values].sort((x, y) => y - x));
+});
+
 /** Admin-Testserver (playwright.config.ts): Schiffe per Editor, Ticks sofort über /test/tick */
 const ADMIN_SERVER = 'ws://localhost:8789';
 

@@ -3,6 +3,8 @@
  * Rollen: Gründer (lädt ein, zieht Einladungen zurück, entfernt Mitglieder) und Mitglied (kann gehen).
  * Verlässt der Gründer die Allianz, übernimmt das am längsten dabei gebliebene Mitglied; geht das letzte, ist sie aufgelöst.
  * Offene Einladungen zählen zur Obergrenze ALLIANCE_MAX_MEMBERS.
+ * Phase 134: Profil (Beschreibung, Aufnahme-Status open/apply/closed), direkter Beitritt, Bewerbungen und die
+ * Übergabe der Führung, wenn der Gründer lange keine Aktion ausgeführt hat.
  */
 import {
   AI_ALLIANCE_MAX_MEMBERS,
@@ -11,7 +13,11 @@ import {
   AI_ALLIANCE_MAX_SHARE_PERCENT,
   AI_ALLIANCE_MAX_SHARE_PERCENT_MAX,
   AI_ALLIANCE_MAX_SHARE_PERCENT_MIN,
+  ALLIANCE_APPLICATIONS_MAX,
+  ALLIANCE_APPLICATIONS_PER_EMPIRE_MAX,
+  ALLIANCE_DESCRIPTION_MAX_LENGTH,
   ALLIANCE_EXIT_PROTECTION_TICKS,
+  ALLIANCE_FOUNDER_INACTIVE_TICKS,
   ALLIANCE_MAX_MEMBERS,
   ALLIANCE_NAME_MAX_LENGTH,
   ALLIANCE_NAME_MIN_LENGTH,
@@ -27,6 +33,7 @@ import type {
   AllianceChange,
   AllianceExit,
   AllianceId,
+  AllianceRecruiting,
   Empire,
   EmpireId,
   GameEvent,
@@ -86,9 +93,54 @@ export function normalizeAllianceTag(raw: string): string | null {
   return length >= ALLIANCE_TAG_MIN_LENGTH && length <= ALLIANCE_TAG_MAX_LENGTH && TAG_PATTERN.test(cleaned) ? cleaned : null;
 }
 
-/** Allianzen aus Sicht eines Spielers: fremde Einladungen sieht nur die eigene Allianz, sonst nur die an ihn selbst. */
+/** Beschreibung bereinigt (eine Zeile, ohne Steuerzeichen); leer erlaubt, null wenn zu lang. */
+export function normalizeAllianceDescription(raw: string): string | null {
+  const cleaned = raw.replace(UNSAFE_CHARS, ' ').replace(/\s+/g, ' ').trim();
+  return [...cleaned].length <= ALLIANCE_DESCRIPTION_MAX_LENGTH ? cleaned : null;
+}
+
+export const ALLIANCE_RECRUITING: readonly AllianceRecruiting[] = ['open', 'apply', 'closed'];
+
+const isRecruiting = (value: unknown): value is AllianceRecruiting => ALLIANCE_RECRUITING.includes(value as AllianceRecruiting);
+
+/** Aufnahme-Status einer Allianz (fehlt = closed). */
+export function getRecruiting(alliance: Alliance): AllianceRecruiting {
+  return alliance.recruiting ?? 'closed';
+}
+
+/** Offene Bewerbungen einer Allianz (fehlt = keine). */
+export function getApplications(alliance: Alliance): EmpireId[] {
+  return alliance.applications ?? [];
+}
+
+/** Neue Bewerberliste; leer fällt das Feld weg. */
+function withApplications(alliance: Alliance, applications: EmpireId[]): Alliance {
+  const { applications: _old, ...rest } = alliance;
+  return applications.length > 0 ? { ...rest, applications } : rest;
+}
+
+/**
+ * Allianzen aus Sicht eines Spielers: fremde Einladungen und Bewerbungen sieht nur die eigene Allianz, sonst nur die
+ * an bzw. von ihm selbst.
+ */
 export function alliancesForView(alliances: readonly Alliance[], playerId: EmpireId): Alliance[] {
-  return alliances.map((a) => (a.members.includes(playerId) ? a : { ...a, invites: a.invites.filter((id) => id === playerId) }));
+  return alliances.map((a) =>
+    a.members.includes(playerId)
+      ? a
+      : withApplications({ ...a, invites: a.invites.filter((id) => id === playerId) }, getApplications(a).filter((id) => id === playerId)),
+  );
+}
+
+/** Phase 134: Tick der letzten Aktion je Mitglied der eigenen Allianz (nur bekannte Werte). */
+export function allianceActivityForView(state: GameState, playerId: EmpireId): Record<EmpireId, number> | undefined {
+  const own = findAllianceOf(getAlliances(state), playerId);
+  if (!own) return undefined;
+  const activity: Record<EmpireId, number> = {};
+  for (const id of own.members) {
+    const tick = state.empires[id]?.lastActionTick;
+    if (tick !== undefined) activity[id] = tick;
+  }
+  return activity;
 }
 
 /**
@@ -239,6 +291,24 @@ function founderAlliance(ctx: AllianceRuleContext): Alliance | ValidationResult 
 }
 
 const isResult = (value: Alliance | ValidationResult): value is ValidationResult => 'ok' in value;
+
+/** Offene Plätze: Mitglieder und offene Einladungen zählen. */
+const isFull = (ctx: AllianceRuleContext, alliance: Alliance) => alliance.members.length + alliance.invites.length >= maxMembersFor(ctx);
+
+/** Mischt sich ein Mensch mit KI bzw. umgekehrt (Phase 127, Variante A)? */
+const mixesAi = (ctx: AllianceRuleContext, alliance: Alliance, isAI: boolean) => alliance.members.some((id) => (ctx.target(id)?.isAI ?? isAI) !== isAI);
+
+/**
+ * Phase 134: gemeinsame Regeln für den Eintritt von `joinerId` ohne Einladung (direkt oder per Bewerbung):
+ * Obergrenze, nur Menschen bzw. nur KI, Wiedereintrittssperre, keine Flotte der Allianz im Anflug.
+ */
+function checkEntry(ctx: AllianceRuleContext, alliance: Alliance, joinerId: EmpireId, joinerIsAI: boolean): ValidationResult {
+  if (mixesAi(ctx, alliance, joinerIsAI)) return fail(REASONS.ALLIANCE_AI_EXCLUDED);
+  if (isFull(ctx, alliance)) return fail(REASONS.ALLIANCE_FULL);
+  if (getRejoinTick(ctx.allianceExits, ctx.tick, joinerId, alliance.id) !== null) return fail(REASONS.ALLIANCE_REJOIN_BLOCKED);
+  if (ctx.hasIncomingFleet?.(alliance.members, joinerId)) return fail(REASONS.ALLIANCE_ATTACK_PENDING);
+  return OK;
+}
 const sameText = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 
 export function checkAllianceAction(ctx: AllianceRuleContext, action: AllianceAction): ValidationResult {
@@ -297,6 +367,47 @@ export function checkAllianceAction(ctx: AllianceRuleContext, action: AllianceAc
     }
     case 'ALLIANCE_LEAVE':
       return own ? OK : fail(REASONS.NOT_IN_ALLIANCE);
+    case 'ALLIANCE_SET_PROFILE': {
+      const alliance = founderAlliance(ctx);
+      if (isResult(alliance)) return alliance;
+      if (typeof action.description !== 'string' || normalizeAllianceDescription(action.description) === null) {
+        return fail(REASONS.INVALID_ALLIANCE_DESCRIPTION);
+      }
+      return isRecruiting(action.recruiting) ? OK : fail(REASONS.INVALID_ALLIANCE_RECRUITING);
+    }
+    case 'ALLIANCE_JOIN':
+    case 'ALLIANCE_APPLY': {
+      const alliance = alliances.find((a) => a.id === action.allianceId);
+      if (!alliance) return fail(REASONS.ALLIANCE_NOT_FOUND);
+      if (own) return fail(REASONS.ALREADY_IN_ALLIANCE);
+      if (action.type === 'ALLIANCE_JOIN' && getRecruiting(alliance) !== 'open') return fail(REASONS.ALLIANCE_NOT_OPEN);
+      if (action.type === 'ALLIANCE_APPLY') {
+        if (getRecruiting(alliance) !== 'apply') return fail(REASONS.ALLIANCE_NOT_ACCEPTING_APPLICATIONS);
+        if (alliance.invites.includes(actor.id)) return fail(REASONS.ALREADY_INVITED);
+        if (getApplications(alliance).includes(actor.id)) return fail(REASONS.ALREADY_APPLIED);
+      }
+      const entry = checkEntry(ctx, alliance, actor.id, actor.isAI);
+      if (!entry.ok || action.type === 'ALLIANCE_JOIN') return entry;
+      if (getApplications(alliance).length >= ALLIANCE_APPLICATIONS_MAX) return fail(REASONS.ALLIANCE_APPLICATIONS_FULL);
+      const mine = alliances.filter((a) => getApplications(a).includes(actor.id)).length;
+      return mine >= ALLIANCE_APPLICATIONS_PER_EMPIRE_MAX ? fail(REASONS.TOO_MANY_APPLICATIONS) : OK;
+    }
+    case 'ALLIANCE_WITHDRAW_APPLICATION': {
+      const alliance = alliances.find((a) => a.id === action.allianceId);
+      if (!alliance) return fail(REASONS.ALLIANCE_NOT_FOUND);
+      return getApplications(alliance).includes(actor.id) ? OK : fail(REASONS.NOT_APPLIED);
+    }
+    case 'ALLIANCE_APPLICATION_ACCEPT':
+    case 'ALLIANCE_APPLICATION_REJECT': {
+      const alliance = founderAlliance(ctx);
+      if (isResult(alliance)) return alliance;
+      if (!getApplications(alliance).includes(action.targetId)) return fail(REASONS.NOT_APPLIED);
+      if (action.type === 'ALLIANCE_APPLICATION_REJECT') return OK;
+      const target = ctx.target(action.targetId);
+      if (!target) return fail(REASONS.UNKNOWN_TARGET);
+      if (target.allianceId !== undefined) return fail(REASONS.ALREADY_IN_ALLIANCE);
+      return checkEntry(ctx, alliance, action.targetId, target.isAI);
+    }
     case 'ALLIANCE_SHARE_REPORT': {
       if (!own) return fail(REASONS.NOT_IN_ALLIANCE);
       const event = Number.isInteger(action.eventId) ? ctx.ownEvent?.(action.eventId) : undefined;
@@ -366,9 +477,23 @@ function removeMember(stateBefore: GameState, alliance: Alliance, memberId: Empi
   return appendEvents(withAlliances(state, [...others, updated].sort((a, b) => a.id - b.id)), events);
 }
 
-/** Entfernt ein Imperium aus allen Einladungen. */
+/** Entfernt ein Imperium aus allen Einladungen und (Phase 134) Bewerbungen. */
 function withoutInvites(alliances: readonly Alliance[], empireId: EmpireId): Alliance[] {
-  return alliances.map((a) => (a.invites.includes(empireId) ? { ...a, invites: a.invites.filter((id) => id !== empireId) } : a));
+  return alliances.map((a) => {
+    const invited = a.invites.includes(empireId);
+    const applied = getApplications(a).includes(empireId);
+    if (!invited && !applied) return a;
+    const updated = invited ? { ...a, invites: a.invites.filter((id) => id !== empireId) } : a;
+    return applied ? withApplications(updated, getApplications(a).filter((id) => id !== empireId)) : updated;
+  });
+}
+
+/** Phase 134: `joinerId` tritt bei (offene Allianz oder angenommene Bewerbung); Einladungen und Bewerbungen verfallen. */
+function addMember(state: GameState, allianceId: AllianceId, joinerId: EmpireId, byId?: EmpireId): GameState {
+  const rest = withoutInvites(getAlliances(state), joinerId);
+  const alliance = rest.find((a) => a.id === allianceId)!;
+  const updated = { ...alliance, members: [...alliance.members, joinerId] };
+  return appendEvents(withAlliances(state, replaceAlliance(rest, updated)), updated.members.map((id) => event(updated, id, 'joined', joinerId, byId)));
 }
 
 function replaceAlliance(alliances: readonly Alliance[], updated: Alliance): Alliance[] {
@@ -418,6 +543,33 @@ export function applyAllianceAction(state: GameState, action: AllianceAction): G
     }
     case 'ALLIANCE_LEAVE':
       return removeMember(state, own!, actorId, 'left');
+    case 'ALLIANCE_SET_PROFILE': {
+      const { description: _d, recruiting: _r, ...base } = own!;
+      const description = normalizeAllianceDescription(action.description)!;
+      const updated: Alliance = {
+        ...base,
+        ...(description !== '' ? { description } : {}),
+        ...(action.recruiting !== 'closed' ? { recruiting: action.recruiting } : {}),
+      };
+      return withAlliances(state, replaceAlliance(alliances, updated));
+    }
+    case 'ALLIANCE_JOIN':
+      return addMember(state, action.allianceId, actorId);
+    case 'ALLIANCE_APPLY': {
+      const alliance = alliances.find((a) => a.id === action.allianceId)!;
+      const updated = withApplications(alliance, [...getApplications(alliance), actorId]);
+      return appendEvents(withAlliances(state, replaceAlliance(alliances, updated)), [event(updated, updated.founderId, 'applied', actorId)]);
+    }
+    case 'ALLIANCE_WITHDRAW_APPLICATION': {
+      const alliance = alliances.find((a) => a.id === action.allianceId)!;
+      return withAlliances(state, replaceAlliance(alliances, withApplications(alliance, getApplications(alliance).filter((id) => id !== actorId))));
+    }
+    case 'ALLIANCE_APPLICATION_ACCEPT':
+      return addMember(state, own!.id, action.targetId, actorId);
+    case 'ALLIANCE_APPLICATION_REJECT': {
+      const updated = withApplications(own!, getApplications(own!).filter((id) => id !== action.targetId));
+      return appendEvents(withAlliances(state, replaceAlliance(alliances, updated)), [event(updated, action.targetId, 'applicationRejected', action.targetId, actorId)]);
+    }
     case 'ALLIANCE_SHARE_REPORT': {
       const event = state.events.find((e): e is SpyReportEvent => e.id === action.eventId && e.type === 'SPY_REPORT')!;
       const marked = { ...state, events: state.events.map((e) => (e === event ? { ...event, shared: true as const } : e)) };
@@ -448,4 +600,39 @@ export function removeFromAlliances(state: GameState, empireId: EmpireId): GameS
   const cleaned = withAlliances(state, withoutInvites(alliances, empireId));
   const own = findAllianceOf(getAlliances(cleaned), empireId);
   return own ? removeMember(cleaned, own, empireId, 'left') : cleaned;
+}
+
+/** Ist das Imperium nach seiner letzten Aktion zum Tick schon inaktiv (Phase 134)? Unbekannt = nicht inaktiv. */
+export function isInactiveMember(empire: Pick<Empire, 'lastActionTick'> | undefined, tick: number): boolean {
+  return empire?.lastActionTick !== undefined && tick - empire.lastActionTick >= ALLIANCE_FOUNDER_INACTIVE_TICKS;
+}
+
+/**
+ * Phase 134 (im Tick): Mitglieder menschlicher Allianzen ohne bekannte Aktivität (Stände vor 0.98.0) bekommen den
+ * aktuellen Tick, damit niemand gleich nach dem Update als inaktiv gilt. Ist der Gründer inaktiv, übernimmt das am
+ * längsten dabei gebliebene aktive Mitglied; gibt es keins, bleibt alles.
+ */
+export function handOverInactiveFounders(state: GameState): GameState {
+  const alliances = getAlliances(state);
+  if (alliances.length === 0) return state;
+  let next = state;
+  const events: EventEntry[] = [];
+  let changed = false;
+  const updatedAlliances = alliances.map((alliance) => {
+    if (next.empires[alliance.founderId]?.isAI !== false) return alliance;
+    for (const id of alliance.members) {
+      const e = next.empires[id];
+      if (e && !e.isAI && e.lastActionTick === undefined) {
+        next = { ...next, empires: { ...next.empires, [id]: { ...e, lastActionTick: next.tick } } };
+      }
+    }
+    if (!isInactiveMember(next.empires[alliance.founderId], next.tick)) return alliance;
+    const successor = alliance.members.find((id) => id !== alliance.founderId && next.empires[id] !== undefined && !isInactiveMember(next.empires[id], next.tick));
+    if (successor === undefined) return alliance;
+    changed = true;
+    const updated = { ...alliance, founderId: successor };
+    events.push(...updated.members.map((id) => event(updated, id, 'founderInactive', successor, alliance.founderId)));
+    return updated;
+  });
+  return changed ? appendEvents(withAlliances(next, updatedAlliances), events) : next;
 }

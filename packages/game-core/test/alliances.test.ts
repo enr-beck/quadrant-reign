@@ -1,8 +1,26 @@
 import { describe, expect, it } from 'vitest';
 import { applyAction, validateActionInView } from '../src/actions';
-import { addSharedReport, allyCombatEvents, areAllied, findAllianceOf, getAlliances, normalizeAllianceName, normalizeAllianceTag, sharesReport } from '../src/alliances';
 import {
+  addSharedReport,
+  allyCombatEvents,
+  areAllied,
+  findAllianceOf,
+  getAlliances,
+  getApplications,
+  getRecruiting,
+  handOverInactiveFounders,
+  isInactiveMember,
+  normalizeAllianceDescription,
+  normalizeAllianceName,
+  normalizeAllianceTag,
+  sharesReport,
+} from '../src/alliances';
+import {
+  ALLIANCE_APPLICATIONS_MAX,
+  ALLIANCE_APPLICATIONS_PER_EMPIRE_MAX,
+  ALLIANCE_DESCRIPTION_MAX_LENGTH,
   ALLIANCE_EXIT_PROTECTION_TICKS,
+  ALLIANCE_FOUNDER_INACTIVE_TICKS,
   ALLIANCE_MAX_MEMBERS,
   ALLIANCE_REJOIN_COOLDOWN_TICKS,
   ALLIANCE_SHARED_REPORTS_MAX,
@@ -424,5 +442,159 @@ describe('Phase 124: kein Beitritt bei laufendem Angriff', () => {
   it('gilt auch für Spionageflotten', () => {
     const s = act(allied(), invite(C), { type: 'SPY', empireId: B, targetId: C, mission: 'recon', spies: { terranNightjar: 1 } });
     expect(reasonOf(s, accept(C))).toBe(REASONS.ALLIANCE_ATTACK_PENDING);
+  });
+});
+
+describe('Phase 134: Profil, Beitreten und Bewerbungen', () => {
+  const profile = (recruiting: 'open' | 'apply' | 'closed', description = 'Wir suchen aktive Händler', empireId = A): PlayerAction => ({
+    type: 'ALLIANCE_SET_PROFILE',
+    empireId,
+    description,
+    recruiting,
+  });
+  const join = (empireId: string, allianceId = 1): PlayerAction => ({ type: 'ALLIANCE_JOIN', empireId, allianceId });
+  const apply = (empireId: string, allianceId = 1): PlayerAction => ({ type: 'ALLIANCE_APPLY', empireId, allianceId });
+  const acceptApp = (targetId: string, empireId = A): PlayerAction => ({ type: 'ALLIANCE_APPLICATION_ACCEPT', empireId, targetId });
+  const rejectApp = (targetId: string, empireId = A): PlayerAction => ({ type: 'ALLIANCE_APPLICATION_REJECT', empireId, targetId });
+
+  it('der Gründer setzt Beschreibung (bereinigt) und Status; Standard und leer fallen aus dem Stand', () => {
+    const s = act(allied(), profile('apply', '  Wir\n suchen   Händler '));
+    expect(getAlliances(s)[0]).toMatchObject({ description: 'Wir suchen Händler', recruiting: 'apply' });
+    const reset = act(s, profile('closed', ''));
+    expect(getAlliances(reset)[0]).not.toHaveProperty('description');
+    expect(getAlliances(reset)[0]).not.toHaveProperty('recruiting');
+    expect(getRecruiting(getAlliances(reset)[0]!)).toBe('closed');
+    expect(reasonOf(s, profile('open', 'x', B))).toBe(REASONS.NOT_ALLIANCE_FOUNDER);
+    expect(reasonOf(s, profile('open', 'x'.repeat(ALLIANCE_DESCRIPTION_MAX_LENGTH + 1)))).toBe(REASONS.INVALID_ALLIANCE_DESCRIPTION);
+    expect(reasonOf(s, profile('maybe' as never))).toBe(REASONS.INVALID_ALLIANCE_RECRUITING);
+    expect(normalizeAllianceDescription('a‮b')).toBe('a b');
+  });
+
+  it('offene Allianz: direkter Beitritt mit Meldung an alle; geschlossene und Bewerbungs-Allianzen nicht', () => {
+    const open = act(allied(), profile('open'));
+    const s = act(open, join(C));
+    expect(getAlliances(s)[0]!.members).toEqual([A, B, C]);
+    expect(allianceEvents(s, A).at(-1)).toMatchObject({ change: 'joined', subjectId: C });
+    expect(reasonOf(allied(), join(C))).toBe(REASONS.ALLIANCE_NOT_OPEN);
+    expect(reasonOf(act(allied(), profile('apply')), join(C))).toBe(REASONS.ALLIANCE_NOT_OPEN);
+    expect(reasonOf(open, join(C, 9))).toBe(REASONS.ALLIANCE_NOT_FOUND);
+    expect(reasonOf(s, join(B))).toBe(REASONS.ALREADY_IN_ALLIANCE);
+    expect(reasonOf(open, join(AI))).toBe(REASONS.ALLIANCE_AI_EXCLUDED);
+  });
+
+  it('Bewerbung: Gründer bekommt eine Meldung, nimmt an oder lehnt ab; Bewerber kann zurückziehen', () => {
+    const s = act(allied(), profile('apply'), apply(C));
+    expect(getApplications(getAlliances(s)[0]!)).toEqual([C]);
+    expect(allianceEvents(s, A).at(-1)).toMatchObject({ change: 'applied', subjectId: C });
+    expect(reasonOf(s, apply(C))).toBe(REASONS.ALREADY_APPLIED);
+    expect(reasonOf(s, acceptApp(C, B))).toBe(REASONS.NOT_ALLIANCE_FOUNDER);
+
+    const accepted = act(s, acceptApp(C));
+    expect(getAlliances(accepted)[0]!.members).toEqual([A, B, C]);
+    expect(getAlliances(accepted)[0]).not.toHaveProperty('applications');
+    expect(allianceEvents(accepted, C).at(-1)).toMatchObject({ change: 'joined', subjectId: C, byId: A });
+
+    const rejected = act(s, rejectApp(C));
+    expect(getApplications(getAlliances(rejected)[0]!)).toEqual([]);
+    expect(allianceEvents(rejected, C).at(-1)).toMatchObject({ change: 'applicationRejected', subjectId: C, byId: A });
+    expect(reasonOf(rejected, acceptApp(C))).toBe(REASONS.NOT_APPLIED);
+
+    const withdrawn = act(s, { type: 'ALLIANCE_WITHDRAW_APPLICATION', empireId: C, allianceId: 1 });
+    expect(getApplications(getAlliances(withdrawn)[0]!)).toEqual([]);
+    expect(reasonOf(withdrawn, { type: 'ALLIANCE_WITHDRAW_APPLICATION', empireId: C, allianceId: 1 })).toBe(REASONS.NOT_APPLIED);
+  });
+
+  it('Bewerben nur bei Status apply, nicht mit Einladung, nicht als Mitglied', () => {
+    expect(reasonOf(allied(), apply(C))).toBe(REASONS.ALLIANCE_NOT_ACCEPTING_APPLICATIONS);
+    expect(reasonOf(act(allied(), profile('open')), apply(C))).toBe(REASONS.ALLIANCE_NOT_ACCEPTING_APPLICATIONS);
+    const s = act(allied(), profile('apply'));
+    expect(reasonOf(act(s, invite(C)), apply(C))).toBe(REASONS.ALREADY_INVITED);
+    expect(reasonOf(s, apply(B))).toBe(REASONS.ALREADY_IN_ALLIANCE);
+  });
+
+  it('Grenzen: Obergrenze der Mitglieder, Bewerbungen je Spieler', () => {
+    const players = Array.from({ length: 8 }, () => 'terran' as const);
+    const names = ['Erster Bund', 'Zweiter Bund', 'Dritter Bund', 'Vierter Bund'];
+    let s = testGame({ players, protectionOver: true });
+    for (let i = 0; i < 4; i++) {
+      const founder = `empire-0${i + 1}`;
+      s = act(s, found(founder, names[i], `B${i}`), profile('apply', '', founder));
+    }
+    const applicant = 'empire-08';
+    for (let id = 1; id <= ALLIANCE_APPLICATIONS_PER_EMPIRE_MAX; id++) s = act(s, apply(applicant, id));
+    expect(reasonOf(s, apply(applicant, ALLIANCE_APPLICATIONS_PER_EMPIRE_MAX + 1))).toBe(REASONS.TOO_MANY_APPLICATIONS);
+    // Beitritt löscht alle eigenen Bewerbungen
+    s = act(s, acceptApp(applicant));
+    expect(getAlliances(s).flatMap((a) => getApplications(a))).toEqual([]);
+
+    // Volle Allianz: weder bewerben noch annehmen
+    let full = act(testGame({ players, protectionOver: true }), found(), profile('apply'), apply('empire-08'));
+    for (let i = 2; i <= ALLIANCE_MAX_MEMBERS; i++) full = act(full, invite(`empire-0${i}`));
+    expect(reasonOf(full, apply('empire-07'))).toBe(REASONS.ALLIANCE_FULL);
+    expect(reasonOf(full, acceptApp('empire-08'))).toBe(REASONS.ALLIANCE_FULL);
+  });
+
+  it('Bewerbungen pro Allianz sind begrenzt', () => {
+    const players = Array.from({ length: ALLIANCE_APPLICATIONS_MAX + 2 }, () => 'terran' as const);
+    let s = act(testGame({ players, protectionOver: true }), found(), profile('apply'));
+    const id = (n: number) => `empire-${String(n).padStart(2, '0')}`;
+    for (let n = 2; n <= ALLIANCE_APPLICATIONS_MAX + 1; n++) s = act(s, apply(id(n)));
+    expect(reasonOf(s, apply(id(ALLIANCE_APPLICATIONS_MAX + 2)))).toBe(REASONS.ALLIANCE_APPLICATIONS_FULL);
+  });
+
+  it('Sicht: fremde Bewerbungen sieht nur die eigene Allianz, der Bewerber nur seine', () => {
+    const s = act(allied(), profile('apply'), apply(C));
+    expect(getPlayerView(s, A).alliances[0]!.applications).toEqual([C]);
+    expect(getPlayerView(s, C).alliances[0]!.applications).toEqual([C]);
+    expect(getPlayerView(s, AI).alliances[0]).not.toHaveProperty('applications');
+    expect(validateActionInView(getPlayerView(s, A), acceptApp(C))).toEqual({ ok: true });
+    expect(validateActionInView(getPlayerView(s, C), { type: 'ALLIANCE_WITHDRAW_APPLICATION', empireId: C, allianceId: 1 })).toEqual({ ok: true });
+  });
+
+  it('Protokoll: die neuen Aktionen werden geparst', () => {
+    expect(parseAction({ type: 'ALLIANCE_SET_PROFILE', empireId: A, description: 'x', recruiting: 'open' })).toEqual(profile('open', 'x'));
+    expect(parseAction({ type: 'ALLIANCE_SET_PROFILE', empireId: A, description: 5, recruiting: 'open' })).toBeNull();
+    expect(parseAction({ type: 'ALLIANCE_APPLY', empireId: C, allianceId: 2 })).toEqual(apply(C, 2));
+    expect(parseAction({ type: 'ALLIANCE_JOIN', empireId: C, allianceId: 'x' })).toBeNull();
+    expect(parseAction({ type: 'ALLIANCE_APPLICATION_REJECT', empireId: A, targetId: C })).toEqual(rejectApp(C));
+  });
+});
+
+describe('Phase 134: Aktivität und Gründerübergabe', () => {
+  it('jede Aktion eines Menschen merkt den Tick, die KI nicht; Mitglieder sehen die Aktivität der Allianz', () => {
+    const s = allied();
+    expect(s.empires[A]!.lastActionTick).toBe(s.tick);
+    expect(act(game(), found(AI)).empires[AI]!.lastActionTick).toBeUndefined();
+    expect(getPlayerView(s, A).allianceActivity).toEqual({ [A]: s.tick, [B]: s.tick });
+    expect(getPlayerView(s, C).allianceActivity).toBeUndefined();
+  });
+
+  it('Stände ohne Aktivität bekommen im Tick den aktuellen Tick, statt als inaktiv zu gelten', () => {
+    const s = allied();
+    const { lastActionTick: _a, ...a } = s.empires[A]!;
+    const old = { ...s, tick: s.tick + ALLIANCE_FOUNDER_INACTIVE_TICKS * 2, empires: { ...s.empires, [A]: a } };
+    const next = handOverInactiveFounders(old);
+    expect(next.empires[A]!.lastActionTick).toBe(old.tick);
+    expect(getAlliances(next)[0]!.founderId).toBe(A);
+  });
+
+  it('ist der Gründer inaktiv, übernimmt das erste aktive Mitglied mit Meldung an alle', () => {
+    let s = act(allied(), invite(C), accept(C));
+    const later = s.tick + ALLIANCE_FOUNDER_INACTIVE_TICKS;
+    // B war zuletzt so lange weg wie der Gründer, C hat gerade gehandelt
+    s = { ...s, tick: later, empires: { ...s.empires, [C]: { ...s.empires[C]!, lastActionTick: later - 1 } } };
+    expect(isInactiveMember(s.empires[A], s.tick)).toBe(true);
+    const next = handOverInactiveFounders(s);
+    expect(getAlliances(next)[0]!.founderId).toBe(C);
+    expect(allianceEvents(next, B).at(-1)).toMatchObject({ change: 'founderInactive', subjectId: C, byId: A });
+    // Sind alle inaktiv, bleibt alles
+    const allIdle = { ...s, empires: { ...s.empires, [C]: { ...s.empires[C]!, lastActionTick: s.empires[A]!.lastActionTick } } };
+    expect(handOverInactiveFounders(allIdle)).toBe(allIdle);
+  });
+
+  it('advanceTick übergibt die Führung', () => {
+    let s = act(allied(), invite(C), accept(C));
+    s = { ...s, tick: s.tick + ALLIANCE_FOUNDER_INACTIVE_TICKS, empires: { ...s.empires, [B]: { ...s.empires[B]!, lastActionTick: s.tick + ALLIANCE_FOUNDER_INACTIVE_TICKS } } };
+    expect(getAlliances(advanceTick(s))[0]!.founderId).toBe(B);
   });
 });

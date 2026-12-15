@@ -6,8 +6,10 @@ import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
   '0.98.0': {
-    title: 'Richtiges Season-Datum, bessere Balancing-Werkzeuge',
+    title: 'Allianz-Bewerbungen, Mitgliederübersicht und richtiges Season-Datum',
     items: [
+      added('Allianzen haben jetzt ein Profil mit Beschreibung und Aufnahme: offen (jeder darf direkt beitreten), auf Bewerbung oder nur auf Einladung. In der Liste aller Allianzen, jetzt nach Punkten sortiert, trittst du offenen Allianzen bei oder bewirbst dich; der Gründer nimmt Bewerbungen an oder lehnt sie ab.'),
+      added('Die Mitgliederliste deiner Allianz zeigt Quadranten, wann jemand zuletzt aktiv war und wie lange der Anfängerschutz noch läuft. Ist der Gründer 432 Ticks lang inaktiv, übernimmt das am längsten dabei gebliebene aktive Mitglied.'),
       changed('Hinter den Kulissen: Für das Balancing lässt sich das Spiel jetzt viel genauer simulieren, etwa wofür Punkte vergeben werden, wie sich Vorräte entwickeln, wie es Späteinsteigern ergeht und wie unterschiedliche Spielweisen der KI abschneiden. Am Spiel selbst ändert sich dadurch noch nichts.'),
       fixed('Das Startdatum der laufenden Season stimmt wieder (es stand fälschlich auf dem 3. Dezember).'),
     ],
