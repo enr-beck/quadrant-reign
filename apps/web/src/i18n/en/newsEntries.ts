@@ -4,8 +4,10 @@ import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
   '0.98.0': {
-    title: 'Alliance applications, member overview and correct season date',
+    title: 'Alliance applications, spy calculator and correct season date',
     items: [
+      added('Spy calculator: switch the combat calculator to “Espionage” at the top. With the opponent from a report you see success chance, report level, losses and loot before sending spies, and how many spies a full report needs.'),
+      added('The combat calculator now counts enemy fleets that, according to a full report, return home before you arrive. It no longer shows too little defense when the fleet was away during your recon (can be switched off).'),
       added('Alliances now have a profile with a description and recruiting: open (anyone can join directly), by application or invitation only. In the list of all alliances, now sorted by score, you join open alliances or apply; the founder admits or rejects applications.'),
       added('Your alliance\'s member list shows quadrants, when each member was last active and how long their newbie protection lasts. If the founder is inactive for 432 ticks, the longest-standing active member takes over.'),
       changed('Behind the scenes: the game can now be simulated in much more detail for balancing, such as what points are awarded for, how stockpiles develop, how late joiners fare and how different AI play styles perform. Nothing changes in the game itself yet.'),

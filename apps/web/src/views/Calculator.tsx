@@ -1,14 +1,21 @@
 import { useEffect, useState } from 'react';
 import {
   emptyCombatProfile,
+  getAttackArrivalTick,
+  getDefensePower,
   getEmpireScore,
   getMinimumFleetForSureWin,
   getRaceShipTypes,
+  getReturningShips,
   getShipCapacity,
+  getSpyAgentTypes,
   getUsedCapacity,
   intelToProfile,
   parseIntel,
   simulateCombat,
+  simulateSpyMission,
+  sumShips,
+  withExtraShips,
   type CombatProfile,
   type EmpireId,
   type IntelSnapshot,
@@ -24,11 +31,12 @@ import { findStashedReport } from '../game/reportStash';
 import { useI18n } from '../i18n/I18nContext';
 import { LANGUAGES, loadMessages } from '../i18n/i18n';
 import type { Navigate } from '../tabs';
-import { DefenseSummary, EnemyFields } from './calculator/EnemyFields';
+import { DefenseSummary, EnemyFields, type ReturningInfo } from './calculator/EnemyFields';
 import { FleetPanel } from './calculator/FleetPanel';
 import { ResultPanel } from './calculator/ResultPanel';
 import { SourcePicker } from './calculator/SourcePicker';
-import { attackTypes, clampResearch, homeFleet, initialState, NOTHING_UNKNOWN, rememberState, type CalcState, type Message } from './calculator/state';
+import { SpiesPanel, SpyResultPanel } from './calculator/SpyPanels';
+import { attackTypes, CALC_MODES, clampResearch, homeFleet, homeSpies, initialState, NOTHING_UNKNOWN, rememberState, type CalcState, type Message } from './calculator/state';
 
 /** Eingaben, zwischen denen der Umschalter auf dem Smartphone wechselt (0.90.1); das Ergebnis bleibt immer sichtbar */
 const CALC_SECTIONS = ['enemy', 'fleet'] as const;
@@ -69,10 +77,12 @@ export function Calculator({ game, navigate, sub }: { game: GameApi; navigate: N
   /** Bekanntes fremdes Imperium (sonst undefined) */
   const knownTarget = (id: EmpireId | undefined) => (id !== undefined && id !== view.playerId ? view.empires[id] : undefined);
 
-  const applySnapshot = (snapshot: IntelSnapshot, eventId: number | null, lines: string[]) => {
+  const applySnapshot = (snapshot: IntelSnapshot, eventId: number | null, lines: string[], reportTick: number | null) => {
     const target = knownTarget(snapshot.targetId);
     const unknown = { ships: !snapshot.ships, research: !snapshot.research };
-    setState((s) => ({ ...s, enemy: clampResearch(intelToProfile(snapshot)), enemyResources: snapshot.resources, siege: target?.siege ?? 'white', sourceEventId: eventId, targetId: target?.id ?? null, unknown }));
+    // Flotten unterwegs kennt nur ein vollständiger Bericht (Phase 128); ältere Berichte haben sie nicht
+    const enemyFleets = snapshot.fleets ?? null;
+    setState((s) => ({ ...s, enemy: clampResearch(intelToProfile(snapshot)), enemyResources: snapshot.resources, siege: target?.siege ?? 'white', sourceEventId: eventId, targetId: target?.id ?? null, unknown, enemyFleets, reportTick: reportTick ?? snapshot.tick ?? null }));
     // Nicht aufgeklärte Schiffe oder Forschung (Phase 63) stehen auf 0 und gelten als unbekannt (Phase 105)
     setMessage({ tone: 'good', lines: snapshot.ships && snapshot.research ? lines : [...lines, t.loadedPartial] });
   };
@@ -84,7 +94,7 @@ export function Calculator({ game, navigate, sub }: { game: GameApi; navigate: N
     const lines = [t.loaded(view.empires[report.targetId]?.name ?? t.unknownEmpire, fmt(report.tick))];
     // Geteilte Aufklärung (Phase 124): Quelle nennen
     if (report.sharedBy !== undefined) lines.push(m.reports.intel.source(view.empires[report.sharedBy]?.name ?? report.sharedBy, fmt(report.tick)));
-    applySnapshot(report.snapshot, eventId, lines);
+    applySnapshot(report.snapshot, eventId, lines, report.tick);
   };
 
   // Aufruf über die Adresse (#calculator/<Bericht>): diesen Bericht übernehmen
@@ -99,7 +109,7 @@ export function Calculator({ game, navigate, sub }: { game: GameApi; navigate: N
       const name = code.intel.targetId !== undefined ? view.empires[code.intel.targetId]?.name : undefined;
       const lines = [name !== undefined && code.intel.tick !== undefined ? t.loaded(name, fmt(code.intel.tick)) : t.loadedCode];
       if (code.unknown.length > 0) lines.push(t.pasteUnknown(code.unknown.join(', ')));
-      applySnapshot(code.intel, null, lines);
+      applySnapshot(code.intel, null, lines, null);
       return;
     }
     if (code.reason !== 'NOT_FOUND') {
@@ -131,7 +141,7 @@ export function Calculator({ game, navigate, sub }: { game: GameApi; navigate: N
       Object.keys(parsed.research).length > 0 ? t.pasteParts.research : null,
     ].filter((p): p is string => p !== null);
     const target = knownTarget(parsed.targetId);
-    setState((s) => ({ ...s, enemy: clampResearch(next), enemyResources: parsed.resources ?? null, siege: target?.siege ?? s.siege, sourceEventId: null, targetId: target?.id ?? null, unknown: parsed.unrevealed }));
+    setState((s) => ({ ...s, enemy: clampResearch(next), enemyResources: parsed.resources ?? null, siege: target?.siege ?? s.siege, sourceEventId: null, targetId: target?.id ?? null, unknown: parsed.unrevealed, enemyFleets: null, reportTick: null }));
     const unrevealed = parsed.unrevealed.ships || parsed.unrevealed.research;
     setMessage({ tone: 'warn', lines: [t.pasteText(parts.join(', ')), ...(parsed.raceConflict ? [t.raceConflict] : []), ...(unrevealed ? [t.loadedPartial] : [])] });
   };
@@ -148,6 +158,8 @@ export function Calculator({ game, navigate, sub }: { game: GameApi; navigate: N
       ...s,
       enemy: { ...s.enemy, race, ships: shipsOfRace(race) },
       sourceEventId: null,
+      enemyFleets: null,
+      reportTick: null,
       // Ein Ziel anderer Rasse passt nicht mehr zur Eingabe
       targetId: target && target.race === race ? target.id : null,
     }));
@@ -158,7 +170,7 @@ export function Calculator({ game, navigate, sub }: { game: GameApi; navigate: N
       update({ targetId: null });
       return;
     }
-    setState((s) => ({ ...s, targetId: target.id, siege: target.siege, enemy: { ...s.enemy, race: target.race, ships: shipsOfRace(target.race) } }));
+    setState((s) => ({ ...s, targetId: target.id, siege: target.siege, enemy: { ...s.enemy, race: target.race, ships: shipsOfRace(target.race) }, enemyFleets: null, reportTick: null }));
   };
 
   const toAttack = () => {
@@ -179,7 +191,26 @@ export function Calculator({ game, navigate, sub }: { game: GameApi; navigate: N
   const enemyScore = targetEmpire?.score ?? getEmpireScore({ ...enemy, fleets: [] });
   const ownQuadrants = me.quadrants;
   const enemyQuadrants = targetEmpire?.quadrants ?? enemy.quadrants;
-  const sim = simulateCombat(me, enemy, fleetShips, {
+  // Heimkehrende Flotten des Gegners bis zur eigenen Ankunft (Phase 135)
+  const arrivalTick = getAttackArrivalTick(me, fleetShips, view.tick);
+  const returning = state.enemyFleets ? getReturningShips(enemy, state.enemyFleets, arrivalTick) : null;
+  const defender = returning && state.withReturning ? withExtraShips(enemy, returning.ships) : enemy;
+  const returningInfo: ReturningInfo =
+    state.enemyFleets && returning
+      ? {
+          known: true,
+          total: state.enemyFleets.length,
+          fleets: returning.fleets,
+          ships: sumShips(returning.ships, () => 1),
+          later: returning.later,
+          arrivalTick,
+          extraDefense: getDefensePower(withExtraShips(enemy, returning.ships)) - getDefensePower(enemy),
+          reportAge: state.reportTick !== null ? view.tick - state.reportTick : null,
+          on: state.withReturning,
+          onToggle: (on) => update({ withReturning: on }),
+        }
+      : { known: false };
+  const sim = simulateCombat(me, defender, fleetShips, {
     siege,
     attackerQuadrants: ownQuadrants,
     defenderQuadrants: enemyQuadrants,
@@ -190,13 +221,95 @@ export function Calculator({ game, navigate, sub }: { game: GameApi; navigate: N
     ...(state.enemyResources ? { defenderResources: state.enemyResources } : {}),
   });
   const chooseMinimum = () => {
-    const minimum = getMinimumFleetForSureWin(me, enemy, me.ships);
+    const minimum = getMinimumFleetForSureWin(me, defender, me.ships);
     update({ fleet: minimum.fleet });
     setMinimumShort(!minimum.sufficient);
   };
 
+  // Spionagerechner (Phase 135)
+  const agentTypes = getSpyAgentTypes(me.race);
+  const sentSpies: ShipCounts = {};
+  for (const id of agentTypes) if ((state.spies[id] ?? 0) > 0) sentSpies[id] = state.spies[id]!;
+  const spySim = simulateSpyMission(me, enemy, sentSpies, state.mission, state.enemyResources ?? undefined);
+  const spiesOverHome = agentTypes.some((id) => (state.spies[id] ?? 0) > (me.ships[id] ?? 0));
+  const spyMode = state.mode === 'spy';
+
+  const modeSwitch = (
+    <div className="filters calc-mode" role="group" aria-label={t.modeLabel}>
+      {CALC_MODES.map((mode) => (
+        <button key={mode} type="button" className={mode === state.mode ? 'active' : undefined} aria-pressed={mode === state.mode} onClick={() => update({ mode })}>
+          {t.modes[mode]}
+        </button>
+      ))}
+    </div>
+  );
+  const enemyInputs = (
+    <>
+      <SourcePicker
+        view={view}
+        reports={reports}
+        sourceEventId={state.sourceEventId}
+        onLoadReport={loadReport}
+        pasted={pasted}
+        setPasted={setPasted}
+        onApplyPaste={applyPaste}
+        message={message}
+      />
+      <EnemyFields
+        mode={state.mode}
+        view={view}
+        enemy={enemy}
+        siege={siege}
+        targetId={state.targetId}
+        onChooseTarget={chooseTarget}
+        onChangeRace={changeRace}
+        onSiege={(s) => update({ siege: s })}
+        setEnemy={setEnemy}
+        unknown={state.unknown}
+        onClear={() => setState((s) => ({ ...s, enemy: emptyCombatProfile(s.enemy.race), enemyResources: null, siege: 'white', sourceEventId: null, targetId: null, unknown: NOTHING_UNKNOWN, enemyFleets: null, reportTick: null }))}
+      />
+    </>
+  );
+
+  if (spyMode) {
+    return (
+      <div className="grid calculator">
+        {modeSwitch}
+        <div className="filters mobile-switch" role="group" aria-label={t.sectionLabel}>
+          {CALC_SECTIONS.map((s) => (
+            <button key={s} type="button" className={s === shownSection ? 'active' : undefined} aria-pressed={s === shownSection} onClick={() => setShownSection(s)}>
+              {s === 'enemy' ? t.enemyTitle : t.spiesTitle}
+            </button>
+          ))}
+        </div>
+        <Panel title={t.enemyTitle} wide className={shownSection === 'enemy' ? undefined : 'mobile-hidden'}>
+          {enemyInputs}
+        </Panel>
+        <SpiesPanel
+          me={me}
+          enemy={enemy}
+          agentTypes={agentTypes}
+          spies={state.spies}
+          mission={state.mission}
+          setSpies={(spies) => update({ spies })}
+          setMission={(mission) => update({ mission })}
+          onAllHome={() => update({ spies: homeSpies(view) })}
+          className={shownSection === 'fleet' ? undefined : 'mobile-hidden'}
+        />
+        <SpyResultPanel
+          sim={spySim}
+          mission={state.mission}
+          unknown={state.unknown.ships || state.unknown.research}
+          resourcesKnown={state.enemyResources !== null}
+          overHome={spiesOverHome}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="grid calculator">
+      {modeSwitch}
       <div className="filters mobile-switch" role="group" aria-label={t.sectionLabel}>
         {CALC_SECTIONS.map((s) => (
           <button key={s} type="button" className={s === shownSection ? 'active' : undefined} aria-pressed={s === shownSection} onClick={() => setShownSection(s)}>
@@ -205,29 +318,8 @@ export function Calculator({ game, navigate, sub }: { game: GameApi; navigate: N
         ))}
       </div>
       <Panel title={t.enemyTitle} wide className={shownSection === 'enemy' ? undefined : 'mobile-hidden'}>
-        <SourcePicker
-          view={view}
-          reports={reports}
-          sourceEventId={state.sourceEventId}
-          onLoadReport={loadReport}
-          pasted={pasted}
-          setPasted={setPasted}
-          onApplyPaste={applyPaste}
-          message={message}
-        />
-        <EnemyFields
-          view={view}
-          enemy={enemy}
-          siege={siege}
-          targetId={state.targetId}
-          onChooseTarget={chooseTarget}
-          onChangeRace={changeRace}
-          onSiege={(s) => update({ siege: s })}
-          setEnemy={setEnemy}
-          unknown={state.unknown}
-          onClear={() => setState((s) => ({ ...s, enemy: emptyCombatProfile(s.enemy.race), enemyResources: null, siege: 'white', sourceEventId: null, targetId: null, unknown: NOTHING_UNKNOWN }))}
-        />
-        <DefenseSummary sim={sim} unknown={state.unknown.ships || state.unknown.research} scoreFromGalaxy={targetEmpire !== undefined} enemyScore={enemyScore} ownQuadrants={ownQuadrants} enemyQuadrants={enemyQuadrants} />
+        {enemyInputs}
+        <DefenseSummary sim={sim} unknown={state.unknown.ships || state.unknown.research} scoreFromGalaxy={targetEmpire !== undefined} enemyScore={enemyScore} ownQuadrants={ownQuadrants} enemyQuadrants={enemyQuadrants} returning={returningInfo} />
       </Panel>
       <FleetPanel
         ownTypes={ownTypes}

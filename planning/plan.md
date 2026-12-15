@@ -210,6 +210,7 @@ Ziel ist eine strikte Trennung zwischen **reiner Spiellogik** und **Darstellung/
 | 132 | `simulate`: Was-wäre-wenn mit `--set pfad=wert` (Balancing-Objekte nur für einen Lauf, Pfadprüfung mit Vorschlägen) und `--ab 1` auf denselben Seeds ✅ (umgesetzt 2026-12-14, Version 0.98.0) | [phase-132-sim-what-if-set.md](phase-132-sim-what-if-set.md) |
 | 133 | Mehrere KI-Strategien je Rasse (standard, economy, defense, attack, espionage, rush) als Abweichung vom Rassenprofil, per `simulate --strategies 1` / `--strategy` vergleichbar ✅ (umgesetzt 2026-12-14, Version 0.98.0) | [phase-133-ai-strategies.md](phase-133-ai-strategies.md) |
 | 134 | Allianz-Bewerbungen (Profil mit Beschreibung und Aufnahme-Status, Beitreten, Bewerben) und Mitgliederübersicht mit Aktivität, Gründerübergabe bei Inaktivität ✅ (abgeschlossen 2026-12-15, Version 0.98.0) | [phase-134-alliance-applications.md](phase-134-alliance-applications.md) |
+| 135 | Spionagerechner (Erfolgschance, Berichtsstufe, Verluste, Beute, nötige Spione) und heimkehrende Flotten des Ziels im Kampfrechner ✅ (abgeschlossen 2026-12-15, Version 0.98.0) | [phase-135-spy-calculator-returning-fleets.md](phase-135-spy-calculator-returning-fleets.md) |
 
 Laufende bzw. neue Phasen: Zeile in dieser Tabelle ergänzen (Status in der Phasen-Datei pflegen).
 

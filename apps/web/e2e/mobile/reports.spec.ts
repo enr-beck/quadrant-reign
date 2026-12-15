@@ -75,6 +75,14 @@ forEachWidth((width) => {
     await expect(page.getByText('Sicherer Sieg')).toBeVisible();
     await expectMobileLayout(page, width, 'Kampfrechner mit Bericht');
     await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-42-kampfrechner.png`);
+    // Phase 135: Spionagerechner mit demselben Gegner
+    await page.getByRole('group', { name: 'Rechner' }).getByRole('button', { name: 'Spionage' }).tap();
+    await page.getByRole('group', { name: 'Eingabe' }).getByRole('button', { name: 'Eigene Spione' }).tap();
+    await expect(page.locator('table.calc-spies')).toBeVisible();
+    await page.getByLabel('Mission').selectOption('theft');
+    await expect(page.locator('table.calc-spy-values')).toContainText('Beute bei Erfolg');
+    await expectMobileLayout(page, width, 'Spionagerechner');
+    await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-42b-spionagerechner.png`);
   });
 
   test('Aufklärungsübersicht in Berichte passt auf den Bildschirm (Phase 66)', async ({ page }) => {

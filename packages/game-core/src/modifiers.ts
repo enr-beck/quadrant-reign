@@ -307,7 +307,7 @@ export function getTicksToNextPioneerQuadrant(empire: Pick<Empire, 'quadrants' |
 }
 
 /** Flugzeit einer Angriffsflotte je Richtung; Rasse und Hyperraumantrieb verkürzen sie. */
-export function getFleetTravelTicks(empire: Empire, ships: ShipCounts = {}): number {
+export function getFleetTravelTicks(empire: Pick<Empire, 'race' | 'research'>, ships: ShipCounts = {}): number {
   const reduction = RESEARCH.hyperdrive.effectPerLevel * empire.research.hyperdrive;
   const base = Math.max(MIN_FLEET_TRAVEL_TICKS, FLEET_TRAVEL_TICKS + RACES[empire.race].modifiers.travelTicks - reduction);
   // Sprungkorvetten (Phase 92) verkürzen die Flugzeit der Flotte, in der sie fliegen

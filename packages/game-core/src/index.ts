@@ -35,6 +35,7 @@ export * from './queues';
 export * from './running';
 export * from './summary';
 export * from './calculator';
+export * from './spyCalculator';
 export * from './explain';
 export * from './intel';
 export * from './emblem';

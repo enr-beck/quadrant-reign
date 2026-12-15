@@ -1,6 +1,6 @@
 import { expect, test } from '../test';
 import { NEWBIE_PROTECTION_TICKS } from '@quadrant-reign/game-core';
-import { basicReconSession, loadSession, lostAttackSession, outboundFleetSession, reconSession, revengeExpiringSession, siegeSession, plunderSession, raiderHomeSession } from '../fixtures';
+import { basicReconSession, loadSession, lostAttackSession, outboundFleetSession, reconSession, returningFleetSession, revengeExpiringSession, siegeSession, plunderSession, raiderHomeSession } from '../fixtures';
 import { nextTick, openTab } from '../nav';
 import { startGame, stat, expectFitsDigits, ticks, panel } from './helpers';
 
@@ -598,4 +598,46 @@ test('Flotte auf dem Hinflug zurückrufen: Rückfrage, Rückkehr ohne Kampf (Pha
   await expect(page.getByText(/Flotte #1 zurückgekehrt: 50× Geleitfregatte/)).toBeVisible();
   await page.getByRole('button', { name: 'Kampf', exact: true }).click();
   await expect(page.getByRole('button', { name: new RegExp(enemyName) })).toHaveCount(0);
+});
+
+test('Kampfrechner: heimkehrende Flotten aus dem vollständigen Bericht zählen bis zur Ankunft mit (Phase 135)', async ({ page }) => {
+  const { session } = returningFleetSession();
+  await loadSession(page, session);
+  await openTab(page, 'Berichte');
+  await page.getByRole('button', { name: 'Spionage' }).click();
+  await page.locator('ul.events li button.link').first().click();
+  await page.getByRole('link', { name: 'Im Kampfrechner öffnen' }).click();
+  const note = page.locator('.calc-returning');
+  await expect(note).toContainText(/kehren 1 Flotte\(n\) mit bis zu 40 Schiffen heim/);
+  const toggle = note.getByRole('button', { name: 'Heimkehrende Flotten einrechnen' });
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  const defense = page.locator('table.calc-defense').getByRole('row').first();
+  const withFleet = await defense.innerText();
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await expect(defense).not.toHaveText(withFleet);
+  await toggle.click();
+  await page.screenshot({ path: 'e2e-screenshots/60b-kampfrechner-heimkehr.png', fullPage: true });
+});
+
+test('Spionagerechner: Chance, Berichtsstufe und nötige Spione aus dem Bericht (Phase 135)', async ({ page }) => {
+  const { session, enemyName } = reconSession();
+  await loadSession(page, session);
+  await openTab(page, 'Kampfrechner');
+  await page.getByRole('group', { name: 'Rechner' }).getByRole('button', { name: 'Spionage' }).click();
+  await page.getByLabel('Aus eigenem Bericht übernehmen').selectOption({ index: 1 });
+  await expect(page.locator('main').getByRole('status').filter({ hasText: `Übernommen: Bericht über ${enemyName}` })).toBeVisible();
+  // Vorgabe: alle Spione daheim, Mission Aufklärung
+  const spies = page.locator('table.calc-spies');
+  await expect(spies.getByRole('spinbutton', { name: 'Anzahl Nachtfalke' })).not.toHaveValue('0');
+  await expect(page.locator('.calc-spy-result .calc-verdict')).toContainText(/Erfolgschance: \d+/);
+  await expect(page.locator('table.calc-spy-values')).toContainText('Berichtsstufe bei Erfolg');
+  // „Für vollständig“ übernimmt die nötige Zahl
+  await spies.getByRole('row').filter({ hasText: 'Nachtfalke' }).getByRole('button', { name: /^Nur \d+ Nachtfalke schicken$/ }).first().click();
+  await expect(page.locator('table.calc-spy-values')).toContainText('Vollständig');
+  // Diebstahl zeigt die Beute aus den Vorräten des Berichts
+  await page.getByLabel('Mission').selectOption('theft');
+  await expect(page.locator('table.calc-spy-values')).toContainText('Beute bei Erfolg');
+  await expect(page.locator('table.calc-spy-values')).toContainText('Cr');
+  await page.screenshot({ path: 'e2e-screenshots/60c-spionagerechner.png', fullPage: true });
 });

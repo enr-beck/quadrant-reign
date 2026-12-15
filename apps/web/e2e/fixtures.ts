@@ -274,6 +274,29 @@ export function threatSession() {
 }
 
 /**
+ * Phase 135: Ein Gegner ohne Spionageabwehr hat 40 starke Verteidiger auf dem Heimweg (in 5 Ticks daheim); die
+ * vollständige Aufklärung zeigt die Flotte, der Kampfrechner zählt sie bis zur eigenen Ankunft zur Verteidigung.
+ */
+export function returningFleetSession() {
+  const s = createSession({ playerName: 'E2E-Imperium', race: 'terran', opponents: 3, seed: 7 });
+  const me = s.playerId;
+  const [enemy, other] = Object.keys(s.state.empires).filter((id) => id !== me);
+  let state = { ...s.state, tick: NEWBIE_PROTECTION_TICKS };
+  state = updateEmpire(state, me, (e) => ({ ...e, ships: { terranNightjar: 50, terranLineCruiser: 30 } }));
+  const race = state.empires[enemy!]!.race;
+  const combat = SHIP_TYPE_IDS.find((id) => SHIPS[id].race === race && SHIPS[id].kind === 'combat')!;
+  const guard = SHIP_TYPE_IDS.filter((id) => SHIPS[id].race === race && SHIPS[id].kind === 'combat').sort((a, b) => SHIPS[b].defense - SHIPS[a].defense)[0]!;
+  state = updateEmpire(state, enemy!, (e) => ({
+    ...e,
+    ships: { [combat]: 4 },
+    fleets: [{ id: 901, targetId: other!, ships: { [guard]: 40 }, phase: 'returning' as const, ticksLeft: 5, travelTicks: 20 }],
+  }));
+  state = applyAction(state, { type: 'SPY', empireId: me, targetId: enemy!, mission: 'recon', spies: { terranNightjar: 50 } });
+  for (let i = 0; i < SPY_TRAVEL_TICKS; i++) state = advanceTick(state);
+  return { session: { ...s, state }, enemyName: state.empires[enemy!]!.name };
+}
+
+/**
  * Wie reconSession, dazu 10 Ticks später eine zweite Aufklärung desselben Ziels mit 6 Quadranten und 1.500 Credits mehr
  * (Verlauf je Ziel, Phase 66). Bericht und Wissensstand werden direkt gesetzt, damit der Test nicht vom Würfel abhängt.
  */

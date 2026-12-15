@@ -114,12 +114,12 @@ export function getSpyBonusFactor(parts: SpyBonusParts): number {
 }
 
 /** Spionageangriff einer Mission: Spionageangriff aller geschickten Schiffe mit Rassen-, Forschungs- und Missionsfaktor. */
-export function getSpyAttackPower(empire: Empire, spies: ShipCounts, mission: SpyMission): number {
+export function getSpyAttackPower(empire: SpyBonusSource, spies: ShipCounts, mission: SpyMission): number {
   const raw = sumShips(spies, (id) => SHIPS[id].spyAttack);
   return raw * getSpyBonusFactor(getSpyAttackBonusParts(empire)) * SPY_MISSION_FACTORS[mission];
 }
 
-export function getSpyDefensePower(empire: Empire): number {
+export function getSpyDefensePower(empire: SpyBonusSource & Pick<Empire, 'ships'>): number {
   const raw = sumShips(empire.ships, (id) => SHIPS[id].spyDefense, empire.quadrants * SPY_BASE_DEFENSE_PER_QUADRANT);
   return raw * getSpyBonusFactor(getSpyDefenseBonusParts(empire));
 }
@@ -149,7 +149,7 @@ export function getSpySuccessChance(attackPower: number, defensePower: number): 
 /**
  * Verlorene Spione einer Mission. Bei Misserfolg erhöht der Bonus des Ziels (enemySpyLosses) die Verluste.
  */
-export function getSpyLosses(empire: Empire, spies: number, success: boolean, target?: Empire): number {
+export function getSpyLosses(empire: Pick<Empire, 'race'>, spies: number, success: boolean, target?: Pick<Empire, 'race' | 'research'>): number {
   const base = success ? SPY_LOSS_RATE_ON_SUCCESS : SPY_LOSS_RATE_ON_FAILURE;
   // Ziel: Rassenbonus × Einsatzreserve (Phase 52)
   const targetFactor =
@@ -167,8 +167,12 @@ export function getSpyLosses(empire: Empire, spies: number, success: boolean, ta
  * Gestohlen wird nur aus dem Vorrat außerhalb der Ressourcenbunker.
  */
 export function getTheftAmount(thief: Empire, target: Empire, spies: number, bunkerBypass = 0): Resources {
+  return getTheftFromExposed(thief, getExposedResources(target, bunkerBypass), spies);
+}
+
+/** Beute aus dem ungeschützten Vorrat (wie ihn ein Aufklärungsbericht zeigt; für den Spionagerechner, Phase 135). */
+export function getTheftFromExposed(thief: Pick<Empire, 'race'>, exposed: Resources, spies: number): Resources {
   const factor = 1 + RACES[thief.race].modifiers.theftAmount;
-  const exposed = getExposedResources(target, bunkerBypass);
   return {
     credits: Math.min(floorSafe(exposed.credits * THEFT_RATE * factor), floorSafe(spies * THEFT_CREDITS_CAP_PER_SPY * factor), exposed.credits),
     titanium: Math.min(floorSafe(exposed.titanium * THEFT_RATE * factor), floorSafe(spies * THEFT_TITANIUM_CAP_PER_SPY * factor), exposed.titanium),
@@ -205,7 +209,7 @@ export function distributeSpyLosses(sent: ShipCounts, losses: number): ShipCount
 }
 
 /** Zerstörte Kampfschiffe je Typ, insgesamt gedeckelt durch die Zahl der Spione. */
-export function getSabotageDamage(target: Empire, spies: number): ShipCounts {
+export function getSabotageDamage(target: Pick<Empire, 'ships'>, spies: number): ShipCounts {
   let budget = floorSafe(spies * SABOTAGE_MAX_SHIPS_PER_SPY);
   const destroyed: ShipCounts = {};
   for (const id of SHIP_TYPE_IDS) {

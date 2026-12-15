@@ -2,7 +2,7 @@
  * Kampfrechner (Phase 42): Vorhersage eines Kampfs aus Profilen, ohne Spielstand und ohne Zufall.
  * Nutzt dieselben Formeln wie `resolveBattle` (combat.ts).
  */
-import { BUILDING_IDS, COMBAT_RANDOM_VARIANCE, RACE_IDS, RACES, RESEARCH_IDS, SHIP_TYPE_IDS, SHIPS, SIEGE_LOSS_FACTOR } from './constants';
+import { BUILDING_IDS, COMBAT_RANDOM_VARIANCE, RACE_IDS, RACES, RESEARCH_IDS, SHIP_TYPE_IDS, SHIPS, SIEGE_LOSS_FACTOR, SPY_TRAVEL_TICKS } from './constants';
 import {
   getAttackMultiplier,
   getBattleAftermath,
@@ -13,14 +13,16 @@ import {
   type BattleAftermath,
   type BattleSettlement,
 } from './combat';
-import { getScoutStationBonus, getShipCapacity } from './modifiers';
-import { sumShips } from './ships';
+import { getFleetTravelTicks, getScoutStationBonus, getShipCapacity } from './modifiers';
+import { addShips, sumShips } from './ships';
 import { getCapacityUse, burnBuildings } from './specialShips';
 import { getEmpireScore, getSizeProtectionFactor } from './protection';
 import type {
   BuildingId,
   CombatProfile,
+  Empire,
   EmpireId,
+  IntelFleet,
   IntelResources,
   RaceId,
   ResearchId,
@@ -276,6 +278,52 @@ export function getMinimumFleetForSureWin(
     return { fleet, sufficient: true };
   }
   return { fleet, sufficient: false };
+}
+
+// ---------------------------------------------------------------------------
+// Heimkehrende Flotten des Verteidigers (Phase 135)
+// ---------------------------------------------------------------------------
+
+/** Tick, zu dem ein jetzt gestarteter Angriff mit `fleet` ankommt. */
+export function getAttackArrivalTick(attacker: Pick<Empire, 'race' | 'research'>, fleet: ShipCounts, tick: number): number {
+  return tick + getFleetTravelTicks(attacker, fleet);
+}
+
+/** Wann eine Flotte des Ziels aus einem Bericht wieder daheim ist (Hinflug: Ankunft beim Ziel plus Rückflug). */
+export function getIntelFleetHomeTick(owner: Pick<Empire, 'race' | 'research'>, fleet: IntelFleet): number {
+  if (fleet.phase === 'returning') return fleet.arrivalTick;
+  return fleet.arrivalTick + (fleet.mission ? SPY_TRAVEL_TICKS : getFleetTravelTicks(owner, fleet.ships));
+}
+
+export interface ReturningShips {
+  /** Schiffe der Flotten, die bis zur Ankunft daheim sind (höchstens: Verluste unterwegs sind unbekannt) */
+  ships: ShipCounts;
+  /** Zahl dieser Flotten */
+  fleets: number;
+  /** Flotten, die erst nach der Ankunft heimkehren */
+  later: number;
+}
+
+/**
+ * Flotten des Verteidigers aus einem vollständigen Bericht, die bis `arrivalTick` (einschließlich: im selben Tick hängt
+ * es von der Reihenfolge ab, vorsichtig mitgezählt) wieder daheim sind und dann mitverteidigen.
+ */
+export function getReturningShips(owner: Pick<Empire, 'race' | 'research'>, fleets: readonly IntelFleet[], arrivalTick: number): ReturningShips {
+  let ships: ShipCounts = {};
+  let count = 0;
+  let later = 0;
+  for (const fleet of fleets) {
+    if (getIntelFleetHomeTick(owner, fleet) <= arrivalTick) {
+      ships = addShips(ships, fleet.ships);
+      count++;
+    } else later++;
+  }
+  return { ships, fleets: count, later };
+}
+
+/** Profil des Verteidigers mit zusätzlichen Schiffen daheim (z. B. heimkehrenden Flotten). */
+export function withExtraShips(profile: CombatProfile, extra: ShipCounts): CombatProfile {
+  return { ...profile, ships: addShips(profile.ships, extra) };
 }
 
 // ---------------------------------------------------------------------------
