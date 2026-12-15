@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { loadSettings, saveSettings, SETTINGS_KEY } from '../src/settings';
+import { loadSettings, saveSettings, SETTINGS_KEY, UI_SCALES } from '../src/settings';
 import { DEFAULT_NOTIFICATIONS } from '../src/game/notifications';
 
 const notifications = DEFAULT_NOTIFICATIONS;
@@ -18,23 +18,23 @@ function memoryStorage(): StorageLike {
 
 describe('Einstellungen', () => {
   it('ohne gespeicherte Werte: Browsersprache und Standard-Theme', () => {
-    expect(loadSettings(memoryStorage(), ['de-DE'])).toEqual({ language: 'de', theme: 'blue', notifications, illustrations: null, racePattern: true, shareSpyReports: true });
-    expect(loadSettings(null, ['es'])).toEqual({ language: 'en', theme: 'blue', notifications, illustrations: null, racePattern: true, shareSpyReports: true });
+    expect(loadSettings(memoryStorage(), ['de-DE'])).toEqual({ language: 'de', theme: 'blue', notifications, illustrations: null, racePattern: true, shareSpyReports: true, uiScale: 1 });
+    expect(loadSettings(null, ['es'])).toEqual({ language: 'en', theme: 'blue', notifications, illustrations: null, racePattern: true, shareSpyReports: true, uiScale: 1 });
   });
 
   it('gespeicherte Werte haben Vorrang vor der Browsersprache', () => {
     const storage = memoryStorage();
-    saveSettings(storage, { language: 'en', theme: 'terminal', notifications, illustrations: null, racePattern: true, shareSpyReports: true });
-    expect(loadSettings(storage, ['de'])).toEqual({ language: 'en', theme: 'terminal', notifications, illustrations: null, racePattern: true, shareSpyReports: true });
+    saveSettings(storage, { language: 'en', theme: 'terminal', notifications, illustrations: null, racePattern: true, shareSpyReports: true, uiScale: 1 });
+    expect(loadSettings(storage, ['de'])).toEqual({ language: 'en', theme: 'terminal', notifications, illustrations: null, racePattern: true, shareSpyReports: true, uiScale: 1 });
   });
 
   it('Zusatzgrafiken: fest an/aus wird gespeichert, sonst automatisch (null)', () => {
     const storage = memoryStorage();
-    saveSettings(storage, { language: 'de', theme: 'blue', notifications, illustrations: false, racePattern: true, shareSpyReports: true });
+    saveSettings(storage, { language: 'de', theme: 'blue', notifications, illustrations: false, racePattern: true, shareSpyReports: true, uiScale: 1 });
     expect(loadSettings(storage, ['de']).illustrations).toBe(false);
-    saveSettings(storage, { language: 'de', theme: 'blue', notifications, illustrations: true, racePattern: true, shareSpyReports: true });
+    saveSettings(storage, { language: 'de', theme: 'blue', notifications, illustrations: true, racePattern: true, shareSpyReports: true, uiScale: 1 });
     expect(loadSettings(storage, ['de']).illustrations).toBe(true);
-    saveSettings(storage, { language: 'de', theme: 'blue', notifications, illustrations: true, racePattern: false, shareSpyReports: true });
+    saveSettings(storage, { language: 'de', theme: 'blue', notifications, illustrations: true, racePattern: false, shareSpyReports: true, uiScale: 1 });
     expect(loadSettings(storage, ['de']).racePattern).toBe(false);
     storage.setItem(SETTINGS_KEY, JSON.stringify({ illustrations: 'ja' }));
     expect(loadSettings(storage, ['de']).illustrations).toBeNull();
@@ -43,9 +43,28 @@ describe('Einstellungen', () => {
   it('ungültige oder defekte Werte fallen auf Standardwerte zurück', () => {
     const storage = memoryStorage();
     storage.setItem(SETTINGS_KEY, JSON.stringify({ language: 'fr', theme: 'pink' }));
-    expect(loadSettings(storage, ['de'])).toEqual({ language: 'de', theme: 'blue', notifications, illustrations: null, racePattern: true, shareSpyReports: true });
+    expect(loadSettings(storage, ['de'])).toEqual({ language: 'de', theme: 'blue', notifications, illustrations: null, racePattern: true, shareSpyReports: true, uiScale: 1 });
     storage.setItem(SETTINGS_KEY, '{kaputt');
-    expect(loadSettings(storage, ['en'])).toEqual({ language: 'en', theme: 'blue', notifications, illustrations: null, racePattern: true, shareSpyReports: true });
+    expect(loadSettings(storage, ['en'])).toEqual({ language: 'en', theme: 'blue', notifications, illustrations: null, racePattern: true, shareSpyReports: true, uiScale: 1 });
+  });
+
+  it('Darstellungsgröße: nur die wählbaren Stufen, sonst 100 %', () => {
+    const storage = memoryStorage();
+    expect(UI_SCALES).toEqual([0.8, 0.9, 1, 1.1, 1.25, 1.5]);
+    for (const uiScale of UI_SCALES) {
+      saveSettings(storage, { ...loadSettings(storage, ['de']), uiScale });
+      expect(loadSettings(storage, ['de']).uiScale).toBe(uiScale);
+    }
+    for (const bad of [1.3, 0, '1', null]) {
+      storage.setItem(SETTINGS_KEY, JSON.stringify({ uiScale: bad }));
+      expect(loadSettings(storage, ['de']).uiScale).toBe(1);
+    }
+  });
+
+  it('styles.css rechnet die Grundschrift an :root mit --ui-scale', () => {
+    const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
+    const root = css.slice(css.indexOf(':root {'), css.indexOf('}', css.indexOf(':root {')));
+    expect(root).toContain('font-size: calc(14px * var(--ui-scale, 1))');
   });
 });
 

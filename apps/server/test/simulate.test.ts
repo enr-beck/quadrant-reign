@@ -1,8 +1,9 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { AI_PROFILES, AI_STRATEGY_IDS, getEmpireScore, NEWBIE_PROTECTION_TICKS, RACE_IDS, SHIPS } from '@quadrant-reign/game-core';
 import { aiRaceList, aiStrategyFor, DEFAULT_SIMULATION, parseSimulationArgs, playerRace, runSimulateCommand, runSimulation, simulationJobs } from '../src/simulateCli';
 import { formatSummary, summarizeSimulation } from '../src/simulateReport';
-import { parseSetList, settablePaths, withSettings } from '../src/simulateSet';
+import { parseSetList, SET_ROOTS, settablePaths, withSettings } from '../src/simulateSet';
 
 describe('Simulation der KI-Aggressivität', () => {
   it('liest die Optionen und lehnt Unsinn ab', () => {
@@ -316,4 +317,22 @@ describe('Simulation der KI-Aggressivität', () => {
     const plain = { ...DEFAULT_SIMULATION, ticks: 5, ai: 2, players: 0 };
     expect(summarizeSimulation([runSimulation(1, plain)], plain).strategies).toBeUndefined();
   }, 60_000);
+});
+
+describe('Doku der Kommandozeile (docs/cli.md, 0.99.0)', () => {
+  const doc = readFileSync(new URL('../../../docs/cli.md', import.meta.url), 'utf8');
+
+  it('beschreibt jede Option von simulate, alle Rassen, Strategien und --set-Wurzeln', () => {
+    const kebab = (key: string) => `--${key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`;
+    for (const key of Object.keys(DEFAULT_SIMULATION)) expect(doc, kebab(key)).toContain(`\`${kebab(key)}`);
+    expect(doc).toContain('`--save`');
+    for (const race of RACE_IDS) expect(doc, race).toContain(`\`${race}\``);
+    for (const strategy of AI_STRATEGY_IDS) expect(doc, strategy).toContain(`\`${strategy}\``);
+    for (const root of Object.keys(SET_ROOTS)) expect(doc, root).toContain(`| \`${root}\` |`);
+  });
+
+  it('nennt jedes npm-Skript im Wurzelverzeichnis', () => {
+    const pkg = JSON.parse(readFileSync(new URL('../../../package.json', import.meta.url), 'utf8')) as { scripts: Record<string, string> };
+    for (const name of Object.keys(pkg.scripts)) expect(doc, name).toMatch(new RegExp(`npm (run )?${name.replace(/[.:]/g, '\\$&')}\\b`));
+  });
 });

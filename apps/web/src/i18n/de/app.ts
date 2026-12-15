@@ -205,6 +205,10 @@ export const settings = {
     contrast: 'Hoher Kontrast',
   } satisfies Record<ThemeId, string>,
   displayTitle: 'Darstellung',
+  /** 0.99.0: Darstellungsgröße der ganzen Oberfläche */
+  uiScale: 'Darstellungsgröße',
+  uiScaleDefault: (pct: string) => `${pct} (Standard)`,
+  uiScaleHint: 'Macht Schrift, Abstände und Bedienelemente der ganzen Oberfläche kleiner oder größer. Auf dem Smartphone höchstens 125 %, damit nichts seitlich überläuft. Gilt für diesen Browser.',
   illustrations: 'Zusatzgrafiken für Gebäude und Schiffe',
   illustrationsAuto: 'Automatisch',
   illustrationsOn: 'An',

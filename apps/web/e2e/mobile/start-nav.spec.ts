@@ -342,6 +342,39 @@ forEachWidth((width) => {
       await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-${i + 1}-${name.replace(/\W+/g, '_')}.png`);
     }
   });
+
+  test('Darstellungsgröße: 150 % wird auf dem Smartphone zu 125 %, alle Ansichten passen; 80 % ebenso (0.99.0)', async ({ page }) => {
+    test.slow();
+    await loadSession(page, unprotectedSession());
+    await expect(page.getByRole('button', { name: /Nächster Tick/ })).toBeVisible();
+    const rootFont = () => page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+    await openMenu(page, 'tap');
+    await openTab(page, 'Einstellungen', 'tap');
+    const setting = page.getByTestId('ui-scale-setting');
+    await setting.getByRole('button', { name: /^150/ }).tap();
+    await expect(setting.getByRole('button', { name: /^150/ })).toHaveAttribute('aria-pressed', 'true');
+    // Obergrenze auf schmalen Bildschirmen: 14 px × 1,25
+    expect(await rootFont()).toBe(17.5);
+    await expectMobileLayout(page, width, 'Einstellungen bei 150 %');
+    await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-99-groesse-150-einstellungen.png`);
+    for (const name of TABS) {
+      await openTab(page, name, 'tap');
+      await expect(tab(page, name)).toHaveAttribute('aria-current', 'page');
+      if (name === 'Galaxie') await page.getByRole('button', { name: 'Angriff' }).first().tap();
+      await expectMobileLayout(page, width, `${name} bei 150 %`);
+    }
+    await openTab(page, 'Quadranten', 'tap');
+    await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-99-groesse-150-quadranten.png`);
+
+    await openMenu(page, 'tap');
+    await openTab(page, 'Einstellungen', 'tap');
+    await page.getByTestId('ui-scale-setting').getByRole('button', { name: /^80/ }).tap();
+    expect(await rootFont()).toBeCloseTo(11.2);
+    await expectMobileLayout(page, width, 'Einstellungen bei 80 %');
+    await openTab(page, 'Markt', 'tap');
+    await expectMobileLayout(page, width, 'Markt bei 80 %');
+    await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-99-groesse-80-markt.png`);
+  });
 });
 
 test('Spielablauf nur mit Tippen: bauen, Max, Rangliste', async ({ page }) => {

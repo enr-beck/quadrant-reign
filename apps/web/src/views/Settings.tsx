@@ -16,6 +16,7 @@ import type { GameApi } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
 import type { Navigate } from '../tabs';
 import { notificationPermission, requestNotificationPermission, type PermissionState } from '../systemNotify';
+import { DEFAULT_UI_SCALE, UI_SCALES } from '../settings';
 import { useSettingsContext } from '../useSettings';
 
 /** Einstellungen (0.57.1): Text- und Tonbenachrichtigungen je Ereignisart, Lautstärke und „alles stumm“; App installieren und Speicher (0.60.2). */
@@ -131,9 +132,9 @@ export function SettingsView(_props: { game: GameApi; navigate: Navigate; sub?: 
   );
 }
 
-/** Darstellung (0.90.0): Zusatzgrafiken für Gebäude automatisch, an oder aus; Rassenmuster im Hintergrund an/aus (0.91.2). */
+/** Darstellung (0.90.0): Darstellungsgröße (0.99.0); Zusatzgrafiken für Gebäude automatisch, an oder aus; Rassenmuster im Hintergrund an/aus (0.91.2). */
 function DisplayPanel() {
-  const { m } = useI18n();
+  const { m, fmtPct } = useI18n();
   const t = m.settings;
   const { settings, setSettings } = useSettingsContext();
   const choices: { value: boolean | null; label: string }[] = [
@@ -143,6 +144,24 @@ function DisplayPanel() {
   ];
   return (
     <Panel title={t.displayTitle}>
+      <div className="inline" role="group" aria-label={t.uiScale} data-testid="ui-scale-setting">
+        <span>{t.uiScale}</span>
+        {UI_SCALES.map((scale) => {
+          const active = settings.uiScale === scale;
+          return (
+            <button
+              key={scale}
+              type="button"
+              className={active ? 'toggle active' : 'toggle'}
+              aria-pressed={active}
+              onClick={() => setSettings({ ...settings, uiScale: scale })}
+            >
+              {scale === DEFAULT_UI_SCALE ? t.uiScaleDefault(fmtPct(scale)) : fmtPct(scale)}
+            </button>
+          );
+        })}
+      </div>
+      <p className="dim small">{t.uiScaleHint}</p>
       <div className="inline" role="group" aria-label={t.illustrations} data-testid="illustrations-setting">
         <span>{t.illustrations}</span>
         {choices.map((c) => {

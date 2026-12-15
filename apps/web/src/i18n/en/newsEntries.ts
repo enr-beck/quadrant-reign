@@ -4,8 +4,9 @@ import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
   '0.99.0': {
-    title: 'Admin area: unread feedback count',
+    title: 'Interface size and unread feedback count',
     items: [
+      added('Interface size: under Settings → Display you can make the whole interface smaller or larger (80 to 150 %, default 100 %). On phones it goes up to 125 % so nothing runs off the side.'),
       fixed('Admins: the unread feedback count now also updates when feedback is marked as read outside the game (at the latest with the next tick). Thanks for the report!'),
     ],
   },

@@ -75,7 +75,7 @@ npm install
 npm run dev          # web interface at http://localhost:5173
 ```
 
-Single-player runs entirely in the browser.
+Single-player runs entirely in the browser. All command line tools with their options: [docs/cli.md](docs/cli.md).
 
 ### Online server
 
@@ -167,6 +167,8 @@ To check how aggressive the AI is, a simulation runs a game offline with AI empi
 npm run simulate                                         # 5 seeds × 600 ticks, 20 AI, 2 passive and 2 active players
 npm run simulate -- --ticks 1000 --seeds 3 --ai 30 --players 4 --bucket 100
 ```
+
+Race and strategy selection, late joiners, what-if runs with `--set`, the archive of saved runs and `simulate:compare`: see [docs/cli.md → simulate](docs/cli.md#simulate).
 
 #### Seasons (ending a round)
 

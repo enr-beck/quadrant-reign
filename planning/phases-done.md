@@ -805,3 +805,5 @@ Grundlage: Manifest, Symbole, Service Worker und Einzelspiel offline (0.57.2), T
 - [x] **Archiv der Simulationsläufe zum Vergleich über Versionen** → [Phase 129](phase-129-season-start-sim-archive.md) (User, 2026-12-13; `simulate --save`, `simulate:compare`, Ordner `simulations/`).
 - [x] **Allianzen: Mitgliederübersicht (Idee 3) und Bewerbungen (Idee 6)** → [Phase 134](phase-134-alliance-applications.md) (User, 2026-12-13; 0.98.0).
 - [x] **Spionage-Rechner** (offener Punkt aus Phase 42) und **Kampfrechner: Flotten des Ziels aus dem Bericht** (User, 2026-12-15) → [Phase 135](phase-135-spy-calculator-returning-fleets.md) (0.98.0).
+- [x] **Darstellungsgröße einstellbar** (User, 2026-12-15) → 0.99.0: Stufen 80–150 %, auf dem Smartphone höchstens 125 % (`--ui-scale` an `:root`).
+- [x] **Eigene Doku der Kommandozeilen-Befehle** (User, 2026-12-15) → 0.99.0: [docs/cli.md](../docs/cli.md), Vollständigkeit per Unit-Test in `simulate.test.ts`.

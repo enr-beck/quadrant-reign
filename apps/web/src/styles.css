@@ -43,7 +43,8 @@
   --news-fixed: #ffc46b;
   color-scheme: dark;
   font-family: ui-monospace, 'Cascadia Mono', 'JetBrains Mono', Consolas, monospace;
-  font-size: 14px;
+  /* Darstellungsgröße aus den Einstellungen (0.99.0), gesetzt in applySettings */
+  font-size: calc(14px * var(--ui-scale, 1));
   line-height: 1.45;
   background: radial-gradient(ellipse at top, var(--bg-top) 0%, var(--bg) 60%) fixed;
   color: var(--text);
@@ -760,10 +761,13 @@ table.hostile-log td { vertical-align: top; }
 
 /* Schmale Bildschirme (Smartphones) */
 @media (max-width: 720px) {
+  /* Darstellungsgröße (0.99.0): auf Smartphones höchstens 125 %, größer laufen Tabellen und Knopfzeilen seitlich über */
+  :root { font-size: calc(14px * min(var(--ui-scale, 1), 1.25)); }
   .app { padding: 0 0.6rem 1.5rem; }
   .top { flex-direction: column; align-items: stretch; gap: 0.5rem; padding: 0.5rem 0; }
   .top .logo { text-align: center; }
-  .statusbar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem 0.75rem; }
+  /* drei Spalten bei 100 %; bei großer Darstellungsgröße (0.99.0) entsprechend weniger */
+  .statusbar { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 7rem), 1fr)); gap: 0.5rem 0.75rem; }
   .stat { min-width: 0; }
   .stat .value { font-size: 0.95rem; }
   .controls { grid-column: 1 / -1; margin-left: 0; flex-wrap: wrap; }
@@ -807,7 +811,7 @@ table.hostile-log td { vertical-align: top; }
   }
   table.data td:empty { display: none; }
   table.data td:first-child { color: var(--accent-strong); font-weight: 600; border-bottom: 1px solid var(--line); padding-bottom: 0.35rem; margin-bottom: 0.2rem; }
-  table.data td.actions { width: auto; text-align: right; padding-top: 0.4rem; }
+  table.data td.actions { width: auto; text-align: right; padding-top: 0.4rem; white-space: normal; }
   table.data td:has(> .count-input) { width: auto; }
   /* Hilfe-Strategien: langer Fließtext linksbündig, Beschriftung darüber; Kartenkopf ohne Beschriftung */
   table.data.help-counters td[data-label] { text-align: left; }
@@ -1027,9 +1031,9 @@ tr[data-empire]:focus { outline: none; }
 }
 .notify-settings td, .notify-settings th { vertical-align: middle; }
 .notify-settings .toggle { min-width: 5rem; }
-.notify-volume label.volume { display: inline-flex; flex-direction: row; align-items: center; gap: 0.5rem; margin: 0; }
+.notify-volume label.volume { display: inline-flex; flex-direction: row; align-items: center; gap: 0.5rem; margin: 0; max-width: 100%; }
 .notify-volume { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; margin-top: 0.8rem; }
-.notify-volume input[type='range'] { width: min(14rem, 60vw); min-height: 40px; }
+.notify-volume input[type='range'] { width: min(14rem, 60vw); min-width: 0; min-height: 40px; }
 .notify-volume .nowrap { white-space: nowrap; }
 .chat-day { display: flex; align-items: center; gap: 0.6rem; padding: 0.3rem 0.6rem; color: var(--dim); font-size: 0.85em; border-bottom: 1px solid var(--line); }
 .chat-day::before, .chat-day::after { content: ''; flex: 1; border-top: 1px solid var(--line); }

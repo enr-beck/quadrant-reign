@@ -6,6 +6,10 @@ Larger changes and everything that affects the server (server code, protocol, sa
 
 ## [0.99.0] - 2026-12-15
 
+### Added
+- **Interface size** (Settings → Display): 80, 90, 100 (default), 110, 125 or 150 %, stored per browser like theme and language (`uiScale` in `settings.ts`). `applySettings` sets `--ui-scale` on the root element; `styles.css` computes the base font size at `:root` as `14px × --ui-scale`, and almost all sizes are `rem`, so text, spacing and controls scale together. Touch inputs stay at 16 px. On screens up to 720 px the scale is capped at 125 %; the status bar there now fills as many columns as fit (three at 100 %, two at 125 %), and the action buttons in table cards wrap. Browser tests check every tab at the cap on all phone widths.
+- **Command line reference** [`docs/cli.md`](docs/cli.md): every npm command with its options, defaults and examples, above all `simulate` (races, strategies, late joiners, `--set` paths and their short names, `--ab`), the simulation archive and `simulate:compare`, plus accounts, feedback, backup, season and changelog. The README links to it. A unit test fails when an option of `simulate`, a race, a strategy, a `--set` root or a root npm script is missing from the reference.
+
 ### Fixed
 - **Unread feedback count for admins after marking read on the command line** (Phase 137, Feedback #33): `feedbackCli.ts read <ID>` runs as its own process and writes to `feedback.db` directly, so the running server kept sending the old count until an admin reconnected. The server context now remembers the unread count it last sent with `ADMIN_FEEDBACK`; after every tick `syncAdminFeedback()` compares it with `FeedbackStore.unreadCount()` and, if it differs, sends the current list to all connected admins. Protocol version unchanged.
 

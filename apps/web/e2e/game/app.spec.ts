@@ -498,3 +498,32 @@ test('Icons für Ereignisarten, Ausgang ✓/✗ und Berichtsfilter (0.63.4)', as
   await expect(page.getByRole('button', { name: 'Alle', exact: true }).locator('svg')).toHaveCount(0);
   await page.screenshot({ path: 'e2e-screenshots/63-icons-berichte.png' });
 });
+
+test('Darstellungsgröße: Stufen 80–150 %, wirkt auf die ganze Oberfläche und bleibt gespeichert (0.99.0)', async ({ page }) => {
+  await startGame(page);
+  const rootFont = () => page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+  expect(await rootFont()).toBe(14);
+  const tabHeight = async () => (await page.locator('.app-head').boundingBox())!.height;
+  const before = await tabHeight();
+
+  await openMenu(page);
+  await openTab(page, 'Einstellungen');
+  const setting = page.getByTestId('ui-scale-setting');
+  await expect(setting.getByRole('button')).toHaveText(['80 %', '90 %', '100 % (Standard)', '110 %', '125 %', '150 %']);
+  await expect(setting.getByRole('button', { name: /^100/ })).toHaveAttribute('aria-pressed', 'true');
+
+  await setting.getByRole('button', { name: /^125/ }).click();
+  await expect(setting.getByRole('button', { name: /^125/ })).toHaveAttribute('aria-pressed', 'true');
+  expect(await rootFont()).toBe(17.5);
+  expect(await tabHeight()).toBeGreaterThan(before);
+  await page.locator('.panel', { has: setting }).screenshot({ path: 'e2e-screenshots/99-darstellungsgroesse.png' });
+
+  // bleibt nach dem Neuladen gespeichert
+  await page.reload();
+  expect(await rootFont()).toBe(17.5);
+  await page.getByTestId('ui-scale-setting').getByRole('button', { name: /^80/ }).click();
+  expect(await rootFont()).toBeCloseTo(11.2);
+  await page.screenshot({ path: 'e2e-screenshots/99-darstellungsgroesse-80.png' });
+  await page.getByTestId('ui-scale-setting').getByRole('button', { name: /^100/ }).click();
+  expect(await rootFont()).toBe(14);
+});

@@ -18,6 +18,17 @@ export interface Settings {
   racePattern: boolean;
   /** Phase 124: Vorgabe für „Mit Allianz teilen“ beim Start einer Spionage */
   shareSpyReports: boolean;
+  /** 0.99.0: Darstellungsgröße der ganzen Oberfläche (Faktor auf die Grundschrift, eine der `UI_SCALES`) */
+  uiScale: UiScale;
+}
+
+/** Wählbare Darstellungsgrößen (0.99.0); 1 = 100 % ist der Standard. */
+export const UI_SCALES = [0.8, 0.9, 1, 1.1, 1.25, 1.5] as const;
+export type UiScale = (typeof UI_SCALES)[number];
+export const DEFAULT_UI_SCALE: UiScale = 1;
+
+export function isUiScale(value: unknown): value is UiScale {
+  return UI_SCALES.some((s) => s === value);
 }
 
 /** Gespeicherte Einstellungen; fehlende oder ungültige Werte → Browsersprache bzw. Standard-Theme. */
@@ -37,6 +48,7 @@ export function loadSettings(storage: StorageLike | null, preferredLanguages: re
     illustrations: typeof stored.illustrations === 'boolean' ? stored.illustrations : null,
     racePattern: typeof stored.racePattern === 'boolean' ? stored.racePattern : true,
     shareSpyReports: typeof stored.shareSpyReports === 'boolean' ? stored.shareSpyReports : true,
+    uiScale: isUiScale(stored.uiScale) ? stored.uiScale : DEFAULT_UI_SCALE,
   };
 }
 
