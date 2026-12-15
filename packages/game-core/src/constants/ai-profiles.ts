@@ -59,6 +59,10 @@ const BASE_AI_PROFILE: AiProfile = {
   spyChancePerTick: 0.15,
   attackChancePerTick: 0.15,
   attackMargin: 1.3,
+  // Phase 139: Flotten-Rücklage (vorher fest 80 % je Angriff, beliebig viele Flotten gleichzeitig)
+  attackFleetShare: 0.8,
+  maxAttackFleets: 1,
+  holdAttackOnThreat: 1,
   marketMargin: 0.05,
   // Phase 127: Grundwert; stärkere Rassen (Chitari, Terraner) seltener, schwache (Nyxari, Kollektiv, Umbrite) öfter
   allianceWillingness: 0.15,
@@ -318,7 +322,7 @@ export const AI_PROFILES: Readonly<Record<RaceId, AiProfile>> = Object.fromEntri
 export const AI_STRATEGY_IDS: readonly AiStrategyId[] = ['standard', 'economy', 'defense', 'attack', 'espionage', 'rush'];
 
 /** Diese Werte sind Anteile bzw. Wahrscheinlichkeiten und bleiben nach den Faktoren höchstens AI_STRATEGY_SHARE_MAX. */
-export const AI_STRATEGY_CAPPED_KEYS: readonly AiProfileNumberKey[] = ['shipBudgetShare', 'annexBudgetShare', 'spyChancePerTick', 'attackChancePerTick', 'allianceWillingness'];
+export const AI_STRATEGY_CAPPED_KEYS: readonly AiProfileNumberKey[] = ['shipBudgetShare', 'annexBudgetShare', 'spyChancePerTick', 'attackChancePerTick', 'allianceWillingness', 'attackFleetShare'];
 export const AI_STRATEGY_SHARE_MAX = 1;
 /** Nexium-Synthese-Stufe, die die Rush-Strategie vor den Sonderprojekten erforscht (deren Voraussetzung) */
 export const AI_RUSH_NEXIUM_SYNTHESIS_LEVEL = 2;
@@ -331,12 +335,12 @@ export const AI_STRATEGIES: Readonly<Record<AiStrategyId, AiStrategyDef>> = {
     specialAfterSteps: null,
   },
   defense: {
-    factors: { attackChancePerTick: 0.5, attackMargin: 1.3, allianceWillingness: 2 },
+    factors: { attackChancePerTick: 0.5, attackMargin: 1.3, allianceWillingness: 2, attackFleetShare: 0.75 },
     mix: { scoutStation: 2, resourceBunker: 2, undergroundHangar: 2 },
     specialAfterSteps: null,
   },
   attack: {
-    factors: { attackChancePerTick: 2, attackMargin: 0.85, fleetPowerPerQuadrant: 1.5, shipBudgetShare: 1.3, annexBudgetShare: 0.8 },
+    factors: { attackChancePerTick: 2, attackMargin: 0.85, fleetPowerPerQuadrant: 1.5, shipBudgetShare: 1.3, annexBudgetShare: 0.8, maxAttackFleets: 2 },
     mix: { dock: 1.5, constructionHall: 1.5 },
     specialAfterSteps: null,
   },

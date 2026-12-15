@@ -13,7 +13,6 @@ import {
   AI_RUSH_ANNEX_MAX_GROWTH_PER_TURN,
   AI_RUSH_ANNEX_MIN_FLEET_SHARE,
   AI_RUSH_MAX_RIVAL_SCORE_RATIO,
-  AI_ATTACK_FLEET_SHARE,
   AI_MARKET_BARGAIN_FACTOR,
   AI_MARKET_BUDGET_SHARE,
   AI_MARKET_MAX_BUY_FACTOR,
@@ -1068,8 +1067,8 @@ export function aiSpy(state: GameState, id: EmpireId, profile: AiProfile): GameS
 /** Fähigkeiten von Spezialschiffen, die in der Angriffsflotte wirken: solche Schiffe schickt die KI alle mit (Phase 92/93). */
 const FLEET_ABILITIES: ReadonlySet<string> = new Set(['fleetCommand', 'jumpDrive', 'salvage', 'plunder', 'assimilate', 'scorch']);
 
-/** Anteil der Heimat-Kampfschiffe, den die KI auf einen Angriff schickt. */
-export function chooseAttackFleet(empire: Empire): ShipCounts {
+/** Anteil der Heimat-Kampfschiffe, den die KI auf einen Angriff schickt (Phase 139: Anteil aus dem Profil). */
+export function chooseAttackFleet(empire: Empire, share: number = getAiProfile(empire).attackFleetShare): ShipCounts {
   const fleet: ShipCounts = {};
   for (const id of SHIP_TYPE_IDS) {
     const n = empire.ships[id] ?? 0;
@@ -1082,10 +1081,25 @@ export function chooseAttackFleet(empire: Empire): ShipCounts {
     }
     // Reine Verteidiger (Angriff 0) bleiben daheim
     if (SHIPS[id].attack === 0) continue;
-    const send = floorSafe(n * AI_ATTACK_FLEET_SHARE);
+    const send = floorSafe(n * share);
     if (send > 0) fleet[id] = send;
   }
   return fleet;
+}
+
+/** Phase 139: eigene Angriffsflotten unterwegs (Hin- und Rückflug), Spione zählen nicht. */
+export function aiAttackFleetsOut(empire: Empire): number {
+  return empire.fleets.filter((f) => !f.mission).length;
+}
+
+/**
+ * Phase 139: Hat das Imperium eine feindliche Angriffsflotte im Anflug auf sich bemerkt (THREAT_SPOTTED aus eigener oder
+ * Allianz-Aufklärung, Ankunft noch nicht erreicht)? Spionageflotten zählen nicht.
+ */
+export function aiThreatSpotted(state: GameState, id: EmpireId): boolean {
+  return state.events.some(
+    (e) => e.type === 'THREAT_SPOTTED' && e.empireId === id && e.targetId === id && !e.mission && e.arrivalTick > state.tick,
+  );
 }
 
 /**
@@ -1099,7 +1113,10 @@ export function aiAttack(state: GameState, id: EmpireId, profile: AiProfile): Ga
   if (r >= profile.attackChancePerTick) return s;
 
   const e = empireOf(s, id);
-  const fleet = chooseAttackFleet(e);
+  // Phase 139: Flotten-Rücklage – erst nach dem Würfeln geprüft, damit der Zufallsstrom der übrigen Züge gleich bleibt
+  if (aiAttackFleetsOut(e) >= profile.maxAttackFleets) return s;
+  if (profile.holdAttackOnThreat > 0 && aiThreatSpotted(s, id)) return s;
+  const fleet = chooseAttackFleet(e, profile.attackFleetShare);
   const power = getFleetAttackPower(e, fleet);
   if (power <= 0) return s;
 

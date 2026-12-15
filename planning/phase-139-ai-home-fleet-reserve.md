@@ -25,17 +25,25 @@ Live-Beleg (Season 2, Tick 1941, 0.100.0, Angriffsprotokoll `hostility`, siehe B
 - **Version:** nächste Minor-Version 0.101.0 (0.100.0 ist getaggt), weil sich das KI-Verhalten auf dem Server ändert; Spielstand und Protokoll bleiben unverändert (nur Profilwerte und KI-Logik), Protokollversion bleibt.
 
 ## Arbeitspakete
-- [ ] Messen vorher: Referenzlauf `npm run simulate -- --ticks 1940 --seeds 6 --diagnose 100` sichern (Siege gegen KI, Verteidigung je Quadrant je KI-Rasse, Rassen-Ranking)
-- [ ] game-core: `attackFleetShare` und `maxAttackFleets` in `AiProfile` (`types.ts`) und `constants/ai-profiles.ts` (Basis, Rassen falls nötig, Strategiefaktoren); `AI_ATTACK_FLEET_SHARE` entfällt
-- [ ] game-core: `chooseAttackFleet(empire, profile)` mit Profilanteil; `aiAttack` zählt eigene Angriffsflotten und prüft bemerkte Bedrohungen vor dem Würfeln bzw. vor der Zielwahl (Determinismus: PRNG-Verbrauch beachten)
-- [ ] Unit-Tests: Anteil je Strategie; kein Angriff bei Höchstzahl erreicht; Angriff wieder möglich nach Rückkehr; kein Angriff bei bemerkter Bedrohung, wieder möglich nach Ankunft; Spione zählen nicht als Angriffsflotte
-- [ ] Simulation: Startwerte per `--set … --ab 1` bzw. `simulate:compare` festlegen; Ziel: weniger Niederlagen der KI ohne Einbruch ihres Wachstums, Kollektiv nicht weiter verstärkt; Ergebnis im Statuslog
+- [x] Messen vorher: Referenzlauf `npm run simulate -- --ticks 1940 --seeds 6 --diagnose 100` sichern (Siege gegen KI, Verteidigung je Quadrant je KI-Rasse, Rassen-Ranking)
+- [x] game-core: `attackFleetShare`, `maxAttackFleets` und `holdAttackOnThreat` in `AiProfile` (`types.ts`) und `constants/ai-profiles.ts` (Basis, Rassen falls nötig, Strategiefaktoren); `AI_ATTACK_FLEET_SHARE` entfällt
+- [x] game-core: `chooseAttackFleet(empire, share)` mit Profilanteil; `aiAttack` zählt eigene Angriffsflotten und prüft bemerkte Bedrohungen vor dem Würfeln bzw. vor der Zielwahl (Determinismus: PRNG-Verbrauch beachten)
+- [x] Unit-Tests (`test/aiFleetReserve.test.ts`): Anteil je Strategie; kein Angriff bei Höchstzahl erreicht; Angriff wieder möglich nach Rückkehr; kein Angriff bei bemerkter Bedrohung, wieder möglich nach Ankunft; Spione zählen nicht als Angriffsflotte
+- [x] Simulation: Startwerte per `--set … --ab 1` bzw. `simulate:compare` festlegen; Ziel: weniger Niederlagen der KI ohne Einbruch ihres Wachstums, Kollektiv nicht weiter verstärkt; Ergebnis im Statuslog
 - [ ] Hilfe/Spielanleitung prüfen, ob das KI-Verhalten dort beschrieben ist (`docs/gameplay*.md`, `npm run docs` falls Tabellen betroffen)
 - [ ] Version 0.101.0, CHANGELOG, Neuigkeiten (`/release`)
 
 ## Statuslog
 - 2026-12-16: Phase angelegt (Backlog B, Live-Auswertung 2026-12-15; Entscheidungen des Users zu Sperre, Anteil und Bedrohung).
+- 2026-12-16: Referenzlauf vorher (Stand 7f8089a, `--ticks 1940 --seeds 6 --diagnose 100 --save`). Er liegt in `simulations/wip/2026-12-15_7f8089a_t1940-s6-ai20-p2-diag100.*`, weil beim Speichern schon Änderungen im Arbeitsverzeichnis lagen; gerechnet wurde der saubere Stand.
+- 2026-12-16: Umsetzung: Profilwerte `attackFleetShare` (0,8, Strategie `defense` × 0,75, gedeckelt über `AI_STRATEGY_CAPPED_KEYS`), `maxAttackFleets` (1, Strategie `attack` × 2) und `holdAttackOnThreat` (1). `AI_ATTACK_FLEET_SHARE` entfällt. `aiAttack` prüft nach dem Würfeln die eigenen Angriffsflotten unterwegs (Hin- und Rückflug, ohne Spione) und bemerkte Bedrohungen (`THREAT_SPOTTED` an sich selbst, ohne Spione, Ankunft offen). Typecheck sauber, game-core 70 Dateien / 1.076 Tests grün (7 neue).
+- 2026-12-16: **Messung vorher/nachher** (1.940 Ticks, 6 Seeds, `simulate:compare` gegen den Referenzlauf):
+  - KI-Angriffe −62 % (15.167 → 5.696), Siegquote der KI-Angriffe 76 % → 94 %; erlittene Angriffe je KI-Rasse −46 bis −82 %.
+  - Verteidigung je Quadrant (Diagnose) je KI-Rasse +20 % (Lumen) bis +148 % (Sylphen).
+  - Punkte je KI-Rasse: Kollektiv −25 % (923k → 689k, der Ausreißer schrumpft), Terraner −10 %; Sylphen +67 %, Drakoniden +35 %, Pyrarchen und Umbriten +32 %, Lumen +29 %, Nyxari +23 %, Korund +11 %. Alle KIs zusammen +3 % Punkte, +5 % Quadranten.
+  - Aktive Spieler −3 % Punkte; KI-Angriffe auf sie −25 % (63 → 47). Die Simulationsspieler greifen selten an und bilden die Live-Raubzüge nicht ab, die Wirkung gegen menschliche Angreifer zeigt erst die Live-Auswertung.
+  - **Variante 2 Flotten für alle** (`--set ai.<rasse>.maxAttackFleets=2 --ab 1`, gegen die neue Einstellung): KI-Angriffe +75 %, Verteidigung je Quadrant −15 bis −51 %, Kollektiv wieder +28 %, schwache Rassen −10 bis −30 %. Fast das alte Bild, also bleibt es bei **1 Flotte** (Strategie `attack` 2).
 
 ## Offene Punkte
-- Zählt eine zurückkehrende Flotte voll gegen die Höchstzahl, oder nur Flotten auf dem Hinflug? (Vorschlag: beide, die Schiffe fehlen daheim in beiden Fällen.)
+- Entschieden: Auch zurückkehrende Flotten zählen gegen die Höchstzahl, weil ihre Schiffe daheim genauso fehlen.
 - Nach dem Deployment live prüfen: Anteil der Siege gegen KIs mit bzw. ohne Flotte unterwegs (gleiche Auswertung wie am 2026-12-15).

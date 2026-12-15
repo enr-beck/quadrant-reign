@@ -1360,6 +1360,18 @@ export interface AiProfile {
   attackChancePerTick: number;
   /** Angriff nur, wenn eigene Angriffskraft ≥ Verteidigung × attackMargin */
   attackMargin: number;
+  /** Phase 139: Anteil je Angriffsschiffsart, den die KI auf einen Angriff schickt (vorher fest 80 %) */
+  attackFleetShare: number;
+  /**
+   * Phase 139: Höchstzahl eigener Angriffsflotten unterwegs (Hin- und Rückflug, ohne Spione); ist sie erreicht, startet
+   * die KI keinen weiteren Angriff. Strategiefaktoren können Bruchteile ergeben: verglichen wird Anzahl ≥ Wert.
+   */
+  maxAttackFleets: number;
+  /**
+   * Phase 139: 1 = kein Angriff, solange die KI eine feindliche Angriffsflotte im Anflug auf sich bemerkt hat
+   * (THREAT_SPOTTED, Ankunft noch offen); 0 = aus. Als Zahl, damit `simulate --set` sie umschalten kann.
+   */
+  holdAttackOnThreat: number;
   /**
    * Phase 127: Chance je Diplomatie-Prüfung (AI_DIPLOMACY_INTERVAL_TICKS), als KI ohne Allianz eine zu gründen.
    * 0 = gründet nie (nimmt Einladungen trotzdem an).

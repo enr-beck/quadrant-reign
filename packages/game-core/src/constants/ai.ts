@@ -45,8 +45,6 @@ export const AI_DOCK_FREE_CAPACITY_SHARE = 0.2;
  * weiteren. Gespart werden Schiffskosten: shipBudgetShare × (Credits + Titanium × Kurs) je Tick.
  */
 export const AI_HALL_WORTH_FACTOR = 1;
-/** Anteil der eigenen Kampfschiffe, die die KI auf einen Angriff schickt. */
-export const AI_ATTACK_FLEET_SHARE = 0.8;
 /** KI-Handel: angestrebter Titanium-Vorrat je Quadrant. Unter der Hälfte davon kauft sie Titanium. */
 export const AI_TITANIUM_TARGET_PER_QUADRANT = 100;
 /**
