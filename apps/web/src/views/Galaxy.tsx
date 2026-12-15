@@ -56,7 +56,7 @@ import { ActionButton, ConfirmAction, InfoButton, Num, NumberInput, Panel, Value
 import { estimateDefense, estimateSpyDefense, isLowerBound, latestIntel, reconReports, type SourcedIntel } from '../game/intel';
 import { SettingsContext } from '../useSettings';
 import { routeHash } from '../route';
-import { clearAttackDraft, parseAttackSub, parseEmpireSub, parseSpySub, peekAttackDraft } from '../game/attackDraft';
+import { clearAttackDraft, clearSpyDraft, parseAttackSub, parseEmpireSub, parseSpySub, peekAttackDraft, peekSpyDraft } from '../game/attackDraft';
 import type { Navigate } from '../tabs';
 import type { GameApi } from '../game/useGame';
 import { empireName, reasonText, shipList } from '../game/text';
@@ -310,16 +310,20 @@ function SpyPanel({ game, targetId, onClose }: { game: GameApi; targetId: Empire
   const { playerId, self: me } = view;
   const target = view.empires[targetId]!;
   const agentTypes = getSpyAgentTypes(me.race);
-  const [mission, setMission] = useState<SpyMission>('recon');
+  // Phase 135: Entwurf aus dem Spionagerechner (Spione und Mission), sonst Aufklärung mit bis zu 10 des stärksten Schiffs
+  const [mission, setMission] = useState<SpyMission>(() => peekSpyDraft(targetId)?.mission ?? 'recon');
   // Phase 124: Bericht mit der Allianz teilen; Vorgabe aus den Einstellungen
   const settingsCtx = useContext(SettingsContext);
   const [share, setShare] = useState(settingsCtx?.settings.shareSpyReports ?? true);
   const inAlliance = view.alliances.some((a) => a.members.includes(playerId));
   // Vorbelegt: bis zu 10 Schiffe des stärksten Spionageschiffs
   const [selection, setSelection] = useState<Partial<Record<ShipTypeId, number>>>(() => {
+    const draft = peekSpyDraft(targetId);
+    if (draft) return { ...draft.spies };
     const best = getSpyShipType(me.race);
     return { [best]: Math.min(me.ships[best] ?? 0, 10) };
   });
+  useEffect(clearSpyDraft, []);
   const intel = latestIntel(view, targetId);
   const allowed = checkCanSpyInView(view, targetId);
   // Sprungziel: das Feld des ersten Schiffstyps, von dem es Schiffe gibt (sonst das erste)

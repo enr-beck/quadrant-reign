@@ -27,7 +27,7 @@
 ## Statuslog
 - 2026-12-15: Phase angelegt.
 - 2026-12-15: Umgesetzt. game-core: `spyCalculator.ts` (`simulateSpyMission`, `getSpiesNeeded`; ohne Abwehr reicht 1 Spion, 0 nur für Schiffe ohne Spionageangriff), in `calculator.ts` `getAttackArrivalTick`, `getIntelFleetHomeTick`, `getReturningShips`, `withExtraShips`; Spionageformeln auf `Pick<…>` verallgemeinert, `getTheftFromExposed`. Web: Umschalter Kampf/Spionage, `EnemyFields` mit Variante `spy`, `SpyPanels.tsx`, Heimkehr-Block in `DefenseSummary`. Unit-Tests 7 neu (`spyCalculator.test.ts`); E2E `game/combat.spec.ts` (2 neu + bestehende Kampfrechner-Tests) chromium grün, `mobile/reports.spec.ts` „Kampfrechner passen“ mit Spionagemodus mobile + iphone grün; Screenshots 60b/60c und mobile 42b geprüft.
+- 2026-12-15: Nachtrag (Wunsch des Users): „Ins Spionageformular übernehmen“ im Spionagerechner (`setSpyDraft`/`peekSpyDraft` in `attackDraft.ts`, Spionageformular übernimmt Spione und Mission einmal; höchstens die Spione daheim). E2E „Spionagerechner“ um die Übergabe erweitert.
 
 ## Offene Punkte
-- Übernahme der Spione aus dem Spionagerechner ins Spionageformular (wie „Ins Angriffsformular übernehmen“).
 - Zurückgerufene Flotten des Ziels kehren früher heim, als der Bericht zeigt; nicht vorhersehbar.

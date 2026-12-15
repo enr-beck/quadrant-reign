@@ -286,6 +286,8 @@ export const calculator: Messages['calculator'] = {
   neededNote: 'The numbers on the right apply if you send only this type; click to use them.',
   allSpiesHome: 'All spies at home',
   clearSpies: 'Clear spies',
+  toSpy: 'Use in the spy form',
+  toSpyCapped: 'At most the spies at home are taken over.',
   noSpies: 'Choose spies to see the success chance.',
   spyChance: 'Success chance',
   spyDefenseUnknown: 'Lower bound of the defense: ships or research are unknown, the chance may be lower.',

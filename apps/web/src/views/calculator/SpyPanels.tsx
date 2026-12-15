@@ -95,7 +95,24 @@ export function SpiesPanel({
 }
 
 /** Phase 135: Ergebnis des Spionagerechners. */
-export function SpyResultPanel({ sim, mission, unknown, resourcesKnown, overHome }: { sim: SpySimulation; mission: SpyMission; unknown: boolean; resourcesKnown: boolean; overHome: boolean }) {
+export function SpyResultPanel({
+  sim,
+  mission,
+  unknown,
+  resourcesKnown,
+  overHome,
+  hasTarget,
+  onSpy,
+}: {
+  sim: SpySimulation;
+  mission: SpyMission;
+  unknown: boolean;
+  resourcesKnown: boolean;
+  overHome: boolean;
+  hasTarget: boolean;
+  /** Spione und Mission ins Spionageformular der Galaxie übernehmen */
+  onSpy: () => void;
+}) {
   const { m, fmt, fmtPct, fmtDecimal } = useI18n();
   const t = m.calculator;
   const destroyed = sim.sabotage ? Object.entries(sim.sabotage) as [ShipTypeId, number][] : [];
@@ -154,6 +171,13 @@ export function SpyResultPanel({ sim, mission, unknown, resourcesKnown, overHome
           </table>
         </>
       )}
+      <div className="inline calc-to-attack">
+        <button type="button" className="primary" onClick={onSpy} disabled={!hasTarget || sim.spies === 0}>
+          {t.toSpy}
+        </button>
+        {!hasTarget && <span className="dim small">{t.toAttackNoTarget}</span>}
+        {hasTarget && overHome && <span className="dim small">{t.toSpyCapped}</span>}
+      </div>
       <p className="dim small">{t.spyNote}</p>
     </Panel>
   );

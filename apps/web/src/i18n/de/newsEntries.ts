@@ -8,7 +8,7 @@ export const newsEntries = {
   '0.98.0': {
     title: 'Allianz-Bewerbungen, Spionagerechner und richtiges Season-Datum',
     items: [
-      added('Spionagerechner: Im Kampfrechner schaltest du oben auf „Spionage“ um. Mit dem Gegner aus einem Bericht siehst du Erfolgschance, Berichtsstufe, Verluste und die Beute, bevor du Spione schickst, und wie viele Spione für einen vollständigen Bericht nötig sind.'),
+      added('Spionagerechner: Im Kampfrechner schaltest du oben auf „Spionage“ um. Mit dem Gegner aus einem Bericht siehst du Erfolgschance, Berichtsstufe, Verluste und die Beute, bevor du Spione schickst, und wie viele Spione für einen vollständigen Bericht nötig sind. Mit einem Klick übernimmst du Spione und Mission ins Spionageformular.'),
       added('Der Kampfrechner rechnet Flotten des Gegners mit, die laut vollständigem Bericht bis zu deiner Ankunft heimkehren. So zeigt er nicht mehr zu wenig Abwehr, wenn die Flotte beim Ausspionieren gerade unterwegs war (abschaltbar).'),
       added('Allianzen haben jetzt ein Profil mit Beschreibung und Aufnahme: offen (jeder darf direkt beitreten), auf Bewerbung oder nur auf Einladung. In der Liste aller Allianzen, jetzt nach Punkten sortiert, trittst du offenen Allianzen bei oder bewirbst dich; der Gründer nimmt Bewerbungen an oder lehnt sie ab.'),
       added('Die Mitgliederliste deiner Allianz zeigt Quadranten, wann jemand zuletzt aktiv war und wie lange der Anfängerschutz noch läuft. Ist der Gründer 432 Ticks lang inaktiv, übernimmt das am längsten dabei gebliebene aktive Mitglied.'),

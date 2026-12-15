@@ -23,7 +23,7 @@ import {
   type ShipCounts,
 } from '@quadrant-reign/game-core';
 import { Panel } from '../components/ui';
-import { attackSub, setAttackDraft } from '../game/attackDraft';
+import { attackSub, setAttackDraft, setSpyDraft, spySub } from '../game/attackDraft';
 import { reconReports } from '../game/intel';
 import { parseReportText, type ParsedReportText } from '../game/reportText';
 import type { GameApi } from '../game/useGame';
@@ -233,6 +233,11 @@ export function Calculator({ game, navigate, sub }: { game: GameApi; navigate: N
   const spySim = simulateSpyMission(me, enemy, sentSpies, state.mission, state.enemyResources ?? undefined);
   const spiesOverHome = agentTypes.some((id) => (state.spies[id] ?? 0) > (me.ships[id] ?? 0));
   const spyMode = state.mode === 'spy';
+  const toSpy = () => {
+    if (state.targetId === null) return;
+    setSpyDraft(state.targetId, sentSpies, state.mission);
+    navigate('galaxy', spySub(state.targetId));
+  };
 
   const modeSwitch = (
     <div className="filters calc-mode" role="group" aria-label={t.modeLabel}>
@@ -302,6 +307,8 @@ export function Calculator({ game, navigate, sub }: { game: GameApi; navigate: N
           unknown={state.unknown.ships || state.unknown.research}
           resourcesKnown={state.enemyResources !== null}
           overHome={spiesOverHome}
+          hasTarget={state.targetId !== null}
+          onSpy={toSpy}
         />
       </div>
     );

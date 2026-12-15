@@ -294,6 +294,8 @@ export const calculator = {
   neededNote: 'Die Zahlen rechts gelten, wenn du nur diesen Typ schickst; ein Klick übernimmt sie.',
   allSpiesHome: 'Alle Spione daheim',
   clearSpies: 'Spione leeren',
+  toSpy: 'Ins Spionageformular übernehmen',
+  toSpyCapped: 'Übernommen werden höchstens die Spione, die daheim sind.',
   noSpies: 'Wähle Spione, um die Erfolgschance zu sehen.',
   spyChance: 'Erfolgschance',
   spyDefenseUnknown: 'Untergrenze der Abwehr: Schiffe oder Forschung sind unbekannt, die Chance kann niedriger sein.',

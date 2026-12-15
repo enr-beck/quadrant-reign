@@ -2,7 +2,7 @@
  * Übergabe einer Flotte vom Kampfrechner an das Angriffsformular der Galaxie (nur UI-Zustand im Speicher).
  * Der Rechner legt den Entwurf ab und öffnet `#galaxy/attack-<Ziel>`; das Formular übernimmt ihn einmal.
  */
-import type { EmpireId, ShipCounts } from '@quadrant-reign/game-core';
+import type { EmpireId, ShipCounts, SpyMission } from '@quadrant-reign/game-core';
 
 let draft: { targetId: EmpireId; ships: ShipCounts } | null = null;
 
@@ -18,6 +18,22 @@ export function peekAttackDraft(targetId: EmpireId): ShipCounts | null {
 /** Verwirft den Entwurf, sobald das Formular ihn übernommen hat. */
 export function clearAttackDraft(): void {
   draft = null;
+}
+
+/** Spione und Mission vom Spionagerechner an das Spionageformular (Phase 135, wie der Angriffsentwurf). */
+let spyDraft: { targetId: EmpireId; spies: ShipCounts; mission: SpyMission } | null = null;
+
+export function setSpyDraft(targetId: EmpireId, spies: ShipCounts, mission: SpyMission): void {
+  spyDraft = { targetId, spies: { ...spies }, mission };
+}
+
+/** Spionage-Entwurf für dieses Ziel (null, wenn keiner da ist); ohne Verwerfen wie peekAttackDraft. */
+export function peekSpyDraft(targetId: EmpireId): { spies: ShipCounts; mission: SpyMission } | null {
+  return spyDraft && spyDraft.targetId === targetId ? spyDraft : null;
+}
+
+export function clearSpyDraft(): void {
+  spyDraft = null;
 }
 
 /** Unterziel der Galaxie für ein geöffnetes Angriffsformular (ohne „/“, damit die Adresse lesbar bleibt). */

@@ -640,4 +640,12 @@ test('Spionagerechner: Chance, Berichtsstufe und nötige Spione aus dem Bericht 
   await expect(page.locator('table.calc-spy-values')).toContainText('Beute bei Erfolg');
   await expect(page.locator('table.calc-spy-values')).toContainText('Cr');
   await page.screenshot({ path: 'e2e-screenshots/60c-spionagerechner.png', fullPage: true });
+  // Spione und Mission ins Spionageformular übernehmen
+  await spies.getByRole('spinbutton', { name: 'Anzahl Nachtfalke' }).fill('7');
+  await spies.getByRole('spinbutton', { name: 'Anzahl Signalwacht' }).fill('0');
+  await page.getByRole('button', { name: 'Ins Spionageformular übernehmen' }).click();
+  await expect(page).toHaveURL(/#galaxy\/spy-/);
+  const form = page.locator('.panel', { hasText: `Spionage: ${enemyName}` }).first();
+  await expect(form.getByLabel('Mission')).toHaveValue('theft');
+  await expect(form.getByRole('spinbutton', { name: 'Anzahl Nachtfalke' })).toHaveValue('7');
 });
