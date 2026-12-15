@@ -44,8 +44,12 @@ Datenexport für Spieler gibt es (`exportAccount`, Imperium, Chat, Admin-Einträ
 - **sslip.io**: löst nur den Hostnamen in die IP auf (DNS-Anfrage des Browsers), sieht keine Spieldaten; entfällt mit eigener Domain.
 
 ## Entscheidungen
-- **Texte:** DE und EN über die Sprachdateien (neuer Bereich oder `help`), persönliche Angaben (Name, Anschrift, E-Mail) trägt der Betreiber ein, nicht im Repo als Platzhalter-Fakten erfinden. Offen, ob die Angaben über Serverkonfiguration oder Build-Variable kommen (dann stehen sie nicht im öffentlichen Repo).
-- **Frontend-Hosting:** offen, GitHub Pages behalten oder auf Hetzner/Caddy umziehen (ohne Drittlandtransfer, kürzerer Text, passt zur eigenen Domain). Vor AP 4 entscheiden.
+- **Texte:** DE und EN über die Sprachdateien (neuer Bereich oder `help`).
+- **Persönliche Angaben (User, 2026-12-15):** Name, Anschrift und Kontakt stehen **nicht im öffentlichen Repo**. Sie liegen auf dem Server (z. B. `/etc/quadrant-reign/imprint.json`, vom Setup nie überschrieben) und kommen zur Laufzeit auf die Seite; im Repo nur Struktur und Texte.
+- **Frontend-Hosting (User, 2026-12-15):** Umzug von GitHub Pages zu Hetzner (Caddy liefert die gebauten Dateien aus). Kein Drittlandtransfer, Datenschutzerklärung nennt nur Hetzner. Folgen: neuer Origin (localStorage, Service Worker, installierte App), CSP als HTTP-Header statt `<meta>`, `ALLOWED_ORIGINS`, Deploy der Web-Dateien bei jedem Versions-Tag statt `pages.yml`.
+- **Adresse (User, 2026-12-15):** Umzug jetzt auf `https://5-222-85-223.sslip.io`, eigene Domain später (zweiter Adresswechsel in Kauf genommen).
+- **Alte Adresse (User, 2026-12-15):** GitHub Pages wird zur Umzugsseite, die Einzelspiel-Stand und Einstellungen an die neue Adresse überträgt.
+- **Ruhmeshalle (User, 2026-12-15):** Der Imperium-Name eines gelöschten Kontos bleibt in vergangenen Seasons stehen (öffentliches Spielergebnis); nur die Konto-ID wird entfernt (AP 2).
 - **Version:** nächste Minor-Version 0.100.0 (Server-Deployskript und Kontolöschung betroffen); Protokollversion bleibt voraussichtlich.
 
 ## Arbeitspakete
@@ -53,7 +57,13 @@ Datenexport für Spieler gibt es (`exportAccount`, Imperium, Chat, Admin-Einträ
 - [x] AP 1 Server-Log: `deploy/setup-server.sh` schreibt `/etc/systemd/journald.conf.d/10-quadrant-reign-retention.conf` (`MaxRetentionSec=14day`, `MaxFileSec=1day`, systemweit, deckt auch das SSH-Log ab)
 - [x] AP 1b live angewendet 2026-12-15 (vorher keine Frist, ältester Eintrag 2026-12-07); `systemd-analyze cat-config` zeigt die Werte, Dienst läuft weiter
 - [x] AP 2 Kontolöschung: `SeasonStore.anonymizeAccount` leert `standings.account_id`, `anonymizeArchivedAccount` (`seasonAdmin.ts`) entfernt den Spielereintrag aus den archivierten Spielständen (`raw_file` enthielt `players[].accountId`; ein Eintrag ohne Konto und Token wäre ungültig, das Imperium bleibt im Spielstand); aufgerufen in `DELETE_ACCOUNT`; Unit-Test in `seasons.test.ts`
-- [ ] AP 2b Imperium-Name in vergangenen Seasons nach Kontolöschung: bleibt vorerst (öffentliches Spielergebnis), Entscheidung des Users offen
+- [ ] AP 2c Frontend auf Hetzner (Plan):
+  - Caddy: WebSocket-Upgrades und `/health` an den Spielserver, `/imprint.json` aus `/etc/quadrant-reign/`, alles andere `file_server` aus `/var/www/quadrant-reign/current`; Sicherheits-Header für die Seite (CSP auch als Header, `frame-ancestors` wirkt nur dort), `index.html`/Service Worker ohne Cache, gehashte Dateien lange cachebar
+  - `setup-server.sh`: Ordner `/var/www/quadrant-reign/releases` für den deploy-User, neue Caddy-Konfiguration; live einmalig anwenden
+  - Workflow `deploy-web.yml` bei jedem Versions-Tag (`v*.*.*`, hinter `e2e-gate.yml`): Web bauen, per SSH in ein neues Release-Verzeichnis kopieren, Symlink umstellen, die letzten 3 behalten; `pages.yml` baut nur noch die Umzugsseite
+  - `ALLOWED_ORIGINS` live um `https://5-222-85-223.sslip.io` ergänzen (GitHub-Origin bleibt für die Übergangszeit)
+  - Umzugsseite (Build-Variante für Pages): liest die Schlüssel des Spiels aus localStorage, packt sie (gzip, base64url) in den URL-Fragmentteil und leitet weiter; die neue Seite übernimmt sie beim Start, wenn dort noch nichts liegt, und entfernt das Fragment. Der alte Service Worker muss die Umzugsseite laden (Update-Pfad prüfen). Browser-Tests für Übertragung und Konflikt
+  - Doku: README, Hilfe-Links, CLAUDE.md-Abschnitt „Veröffentlichen“
 - [ ] AP 3 Fristen: unerledigte Chat-Meldungen begrenzen oder in der Erklärung begründen; Sicherungen „vor Wiederherstellung“ mit Altersgrenze oder Hinweis
 - [ ] AP 4 Web: Seiten „Datenschutz“ und „Impressum“ (Startbildschirm, Fußzeile, im Spiel), Texte DE/EN, Browser-Test Desktop und Smartphone, Screenshots prüfen
 - [ ] AP 5 Text mit Generator abgleichen (User), AV-Vertrag Hetzner (User), Anschrift bzw. c/o-Dienst (User)
@@ -64,7 +74,5 @@ Datenexport für Spieler gibt es (`exportAccount`, Imperium, Chat, Admin-Einträ
 - 2026-12-15: AP 1 (Deployskript) und AP 2 umgesetzt. Typecheck ✓, Server-Tests 294/294 ✓, `bash -n setup-server.sh` ✓.
 
 ## Offene Punkte
-- Frontend-Hosting (GitHub Pages oder Hetzner) entscheiden
-- Wie kommen Name/Anschrift auf die Seite, ohne sie ins öffentliche Repo zu schreiben (falls gewünscht)?
-- Ruhmeshalle: Imperium-Name nach Kontolöschung behalten oder ersetzen?
+- Größe eines Einzelspiel-Stands prüfen (passt er gepackt in eine URL? Grenze ~2 MB in Chromium)
 - Gelöschte Konten vor Phase 138 haben noch Konto-IDs in der Ruhmeshalle und im Archiv (live einmalig per `accounts`-Abgleich bereinigen? prüfen, ob es solche Konten gibt)
