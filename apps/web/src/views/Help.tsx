@@ -67,6 +67,10 @@ import {
   SPECIAL_SHIP_COST_TITANIUM,
   SPECIAL_SHIP_QUADRANTS_PER_SHIP,
   NEWBIE_PROTECTION_TICKS,
+  ALLIANCE_MAX_MEMBERS,
+  ALLIANCE_EXIT_PROTECTION_TICKS,
+  ALLIANCE_REJOIN_COOLDOWN_TICKS,
+  ALLIANCE_FOUNDER_INACTIVE_TICKS,
   RESEARCH_COST_GROWTH_PER_LEVEL,
   RESEARCH_TIER_SLOTS,
   RESEARCH_TIERS,
@@ -153,6 +157,8 @@ const GLOSSARY_TOPICS: Readonly<Record<GlossaryId, TopicId>> = {
   specialShip: 'specialShips',
   homeSector: 'combat',
   score: 'formulas',
+  alliance: 'alliances',
+  season: 'online',
 };
 
 /** Strategien (0.90.1) in Anzeigereihenfolge: passende Rassen (Empfehlung nach ihren Boni, leer = jede Rasse) und Thema mit allen Details. */
@@ -186,7 +192,7 @@ const TOPIC_GROUPS: readonly { id: GroupId; topics: readonly TopicId[] }[] = [
   { id: 'start', topics: ['firstSteps', 'basics', 'interface', 'faq', 'glossary', 'races', 'strategies', 'quests'] },
   { id: 'build', topics: ['quadrants', 'buildings', 'research', 'queues', 'nexium'] },
   { id: 'military', topics: ['ships', 'specialShips', 'combat', 'espionage', 'protection'] },
-  { id: 'more', topics: ['market', 'formulas', 'online'] },
+  { id: 'more', topics: ['market', 'online', 'alliances', 'formulas'] },
 ];
 
 const TOPIC_IDS: readonly TopicId[] = TOPIC_GROUPS.flatMap((g) => g.topics);
@@ -213,7 +219,8 @@ const RELATED: Record<TopicId, readonly TopicId[]> = {
   protection: ['combat', 'online'],
   market: ['nexium', 'quadrants'],
   formulas: ['combat', 'espionage', 'research'],
-  online: ['protection', 'interface'],
+  online: ['alliances', 'protection', 'interface'],
+  alliances: ['online', 'espionage', 'protection'],
 };
 
 function isTopic(id: string | undefined): id is TopicId {
@@ -317,6 +324,10 @@ function helpValues({ fmt, fmtDecimal, fmtPct, fmtPrice }: I18n, self: Empire | 
     tutorialCount: fmt(TUTORIAL_MISSION_COUNT),
     missionCount: fmt(MISSIONS.length),
     queueMax: fmt(QUEUE_MAX_ENTRIES),
+    allianceMax: fmt(ALLIANCE_MAX_MEMBERS),
+    allianceExitProtection: fmt(ALLIANCE_EXIT_PROTECTION_TICKS),
+    allianceRejoin: fmt(ALLIANCE_REJOIN_COOLDOWN_TICKS),
+    allianceFounderInactive: fmt(ALLIANCE_FOUNDER_INACTIVE_TICKS),
     marketBase: fmtPrice(MARKET_BASE_PRICE),
     marketFee: fmtPct(MARKET_FEE),
     marketBand: `±${fmtPct(MARKET_PRICE_BAND)}`,

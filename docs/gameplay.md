@@ -29,7 +29,7 @@ All bonuses and ships are listed further down, in the section “Races and their
 
 You also design your empire’s **emblem** from a shape, a pattern, a symbol and three colors, or roll a random one. It appears next to your name in the ranking, galaxy, reports and chat and stays the same for the whole game.
 
-In single-player you also choose the number of AI opponents and, if you like, a seed for a reproducible game. *Online* joins a shared game server instead. There you log in with an account (username and password, no e-mail address), so you can play your empire on any device; a *Chat* tab lets you write to every player in the game, in your own rooms (`/create`, `/join`) or by direct message (`/msg` or a click on a name); `/help` lists all commands. You no longer see messages from players you block, and they cannot message you directly; abuse can be reported to the game masters. In the *Account* tab you change your password, download everything the server stores about you, or delete your account. The AI then takes over your empire under an AI name, and your chat messages are removed.
+In single-player you also choose the number of AI opponents and, if you like, a seed for a reproducible game. *Online* joins a shared game server instead. There you log in with an account (username and password, no e-mail address), so you can play your empire on any device; a *Chat* tab lets you write to every player in the game, in your own rooms (`/create`, `/join`) or by direct message (`/msg` or a click on a name) and react to messages with emojis; `/help` lists all commands. You no longer see messages from players you block, and they cannot message you directly; abuse can be reported to the game masters. In the *Account* tab you change your password, download everything the server stores about you, or delete your account. The AI then takes over your empire under an AI name, and your chat messages are removed.
 
 ## Command center
 
@@ -37,8 +37,8 @@ In single-player you also choose the number of AI opponents and, if you like, a 
 
 The command center is your home screen:
 
-- **Status bar** (top): tick, credits and titanium with income per tick, quadrants, ship capacity and newbie protection
-- **Mission:** the current task of a 13-step mission chain. The first eight steps are the tutorial. Every mission pays a reward, and *Go there* opens the matching view.
+- **Status bar** (top): tick, credits, titanium and (once you have some) nexium with the change per tick, quadrants, ship capacity and newbie protection. Tap a resource to see where the change comes from.
+- **Missions:** the first missions guide you through the game one after another as a tutorial; after that several can be open at once. Every mission pays a reward, and *Go there* opens the matching view.
 - **Empire overview, orders in progress and fleet movements**
 - **Recent events:** finished buildings and ships, trades, battles, espionage
 - **History:** a line chart of your empire over up to 1,000 ticks
@@ -55,7 +55,7 @@ Point at or tap the chart for the value of a single tick. *Values as a table* li
 
 ![Quadrants view with facilities, costs and build orders](screenshots/en/04-quadrants.webp)
 
-Your empire consists of space **quadrants**. Each quadrant holds one facility:
+Your empire consists of **quadrants** (Q for short). Each quadrant holds at most one facility:
 
 | Facility | Effect |
 |---|---|
@@ -64,6 +64,11 @@ Your empire consists of space **quadrants**. Each quadrant holds one facility:
 | Dock | adds ship capacity |
 | Scout station | raises attack and defense |
 | Construction hall | makes ships cheaper |
+| Nanite factory | makes facilities cheaper and faster |
+| Resource bunker | protects part of your stock from theft |
+| Underground hangar | saves combat ships when defending |
+| Intelligence center | strengthens spy attack and spy defense |
+| Refinery | turns titanium and credits into nexium (after the Nexium Synthesis research) |
 
 Every facility takes 20 ticks to build. When all quadrants are built on, annex new ones. Every annexed quadrant costs a little more than the last. You pay right away and the quadrants arrive after 20 ticks, so plan ahead. *Max* fills in the largest amount you can afford. Disabled buttons always tell you why.
 
@@ -79,8 +84,8 @@ On top of that each race has a **special ship** with its own ability (see the ra
 
 Each race has fixed bonuses, four combat ships of its own and one or two spy ships. What the bonuses do:
 
-- **Attack** and **defense** apply to all combat ships and add to research and scout stations. Lower **combat losses** mean you lose fewer of your own ships in every battle; more **conquered quadrants** mean a successful attack wins more land. Higher **enemy combat losses** cost your opponent more ships in every battle. With **recycling** you receive a share of the value of all ships destroyed in a battle – yours and theirs – as credits, also as the defender.
-- **Espionage attack** strengthens your missions, **espionage defense** protects you from those of others. Lower **espionage losses** cost you fewer spies per mission, and an extra **espionage action** allows one more mission per tick. More **loot from theft** raises what a theft takes, and higher **losses of enemy spies** make failed missions against you more costly.
+- A race's **attack** and **defense** are already part of its ships' values; research and scout stations add to them. Lower **combat losses** mean you lose fewer of your own ships in every battle; more **conquered quadrants** mean a successful attack wins more land. Higher **enemy combat losses** cost your opponent more ships in every battle. With **recycling** you receive a share of the value of all ships destroyed in a battle – yours and theirs – as credits, also as the defender.
+- **Espionage attack** and **espionage defense** are likewise part of the spy ships' values. Lower **espionage losses** cost you fewer spies per mission, and an extra **espionage action** allows one more mission per tick. More **loot from theft** raises what a theft takes, and higher **losses of enemy spies** make failed missions against you more costly.
 - **Cost bonuses** lower the price of ships and new quadrants, on top of the construction hall discount. Lower **facility cost** applies to the price of every facility (facilities cost credits only).
 - More **titanium production** adds to the deep drilling bonus. Lower **research cost** and shorter **research time** apply to every level of every research.
 - Bonuses marked as **planned** are not in the game yet; they will come with a later version.
@@ -305,40 +310,48 @@ The tables show the values with the race bonus, and the base value in brackets w
 
 ![Research tree with three tiers](screenshots/en/06-research.webp)
 
-The research tree has three tiers. Higher tiers cost more, take longer and need earlier research as a prerequisite. Only one research runs at a time. Each level makes only the next level of the same research more expensive.
+The research tree has three tiers. Higher tiers cost more, take longer and need earlier research as a prerequisite. Only one research runs at a time. Each level makes only the next level of the same research more expensive. High levels of the third tier also cost **nexium**, a rare resource from refineries; the Special Projects research unlocks your race's special ship.
 
 ## Queues
 
-Facilities, ships, quadrants and research share one queue (tab *Queue*), with up to 10 entries per kind. *Queue* next to *Build*, *Annex* or *Start* adds an order at the end instead of starting it now. At the end of each tick the game goes through the list from top to bottom and starts every entry for which resources, free quadrants and ship capacity allow; only then is it paid, at the usual cost and build time. In *strict* mode (default) an entry that lacks credits or titanium holds back everything below it, an entry waiting for room, capacity or the running research only holds back later entries of its kind. In *first possible* mode every entry starts as soon as it can. The arrows (⤒ to the top) and ✕ reorder or remove entries. A queued research starts as soon as the running one is done.
+Facilities, ships, quadrants and research share one queue (tab *Queue*), with up to 10 entries per kind. *Queue* next to *Build*, *Annex* or *Start* adds an order at the end instead of starting it now. At the end of each tick the game goes through the list from top to bottom and starts every entry for which resources, free quadrants and ship capacity allow; only then is it paid, at the usual cost and build time. In *strict* mode (default) an entry that lacks credits or titanium holds back everything below it, an entry waiting for room, capacity or the running research only holds back later entries of its kind. In *first possible* mode every entry starts as soon as it can. Drag an entry by its handle ⠿ to a new place (with mouse or finger) or use the arrows (⤒ to the top) to reorder; ✕ removes an entry. A queued research starts as soon as the running one is done.
 
 ## Market
 
 ![Market with price chart, form and offer lists](screenshots/en/07-market.webp)
 
-At the market, empires trade titanium for credits with each other, including the AI. In the form you choose buy or sell, the amount and your maximum or minimum price. You trade at once with the cheapest sellers or the highest bidders, at the price of their offer; whatever is left can become your own offer. The lists group equal prices and show how many offers there are, without names; *Take* fills the form with a row. Whoever accepts a waiting offer pays a 2% fee. The goods of an offer are reserved right away and come back when you withdraw it or it expires. Prices are only allowed within ±50% of the average price of recent trades; the chart shows its history.
+At the market, empires trade titanium for credits with each other, including the AI. In the form you choose buy or sell, the amount and your maximum or minimum price. You trade at once with the cheapest sellers or the highest bidders, at the price of their offer; whatever is left can become your own offer. The lists group equal prices and show how many offers there are, without names; *Take* fills the form with a row. Whoever accepts a waiting offer pays a 2% fee. The goods of an offer are reserved right away and come back when you withdraw it or it expires. Prices are only allowed within ±50% of the average price of recent trades; the chart shows its history. **Nexium** has its own market with the same rules; pick the goods at the top.
 
-For emergencies, *Trade with the system right away* at the bottom of the page: the system buys titanium at any time at the lowest allowed price (−50%) and sells it at the highest (+50%), right away and without a fee. These trades do not count towards the average price.
+For emergencies, *Trade with the system right away* at the bottom of the page: the system buys titanium and nexium at any time at the lowest allowed price (−50%) and sells it at the highest (+50%), right away and without a fee. These trades do not count towards the average price.
 
 ## Galaxy: espionage and attacks
 
 ![Galaxy with reachable targets and an open attack form](screenshots/en/08-galaxy.webp)
 
-The galaxy lists the other empires. You may only spy on or attack empires inside your **size corridor**: they need at least half as many space quadrants as you, with no upper limit. Score, facilities and ships do not count for it; the galaxy and the ranking show the quadrant count of every empire. So you can always attack larger empires, and nobody can grow into safety. Newly started empires are protected for a while (you can end your own protection early in the galaxy, but not switch it back on), and after an attack the same target is on cooldown. If someone attacks you, you get a **right of revenge**: for a while you may attack and spy on the attacker even if they are too small for your corridor. The galaxy marks such targets, and your first counter-attack uses the right up.
+The galaxy lists the other empires. You may only spy on or attack empires inside your **size corridor**: they need at least half as many quadrants as you, with no upper limit. Score, facilities and ships do not count for it; the galaxy and the ranking show the quadrant count of every empire. So you can always attack larger empires, and nobody can grow into safety. Newly started empires are protected for a while (you can end your own protection early in the galaxy, but not switch it back on), and after an attack the same target is on cooldown. If someone attacks you, you get a **right of revenge**: for a while you may attack and spy on the attacker even if they are too small for your corridor. Cooldown and right of revenge are shown as a label next to the name, and your first counter-attack uses the right up. The **attack status** (shield next to the name) shows whether an empire recently lost defenses and therefore loses less in further attacks; the *If won* column estimates how many quadrants a victory brings.
 
-- **Espionage:** recon reveals a target's strength; theft and sabotage hurt it. Success depends on your spy attack against the target's spy defense; a failed mission costs spies and shows the target who sent them and how many spies were sent and killed. Missions use your spy ships with spy attack, several types together. Spies take two ticks to reach the target and as long to return; you get the report on arrival, and while they are away they do not count towards your espionage defense.
+- **Espionage:** recon reveals a target's strength; theft and sabotage hurt it. Success depends on your spy attack against the target's spy defense; a failed mission costs spies and shows the target who sent them and how many spies were sent and killed. Missions use your spy ships with spy attack, several types together. Spies take two ticks to reach the target and as long to return; you get the report on arrival, and while they are away they do not count towards your espionage defense. A full report also shows the target's fleets currently underway; if one is heading for you or your alliance, a warning appears.
 - **Attack:** choose ships and launch a fleet. It travels to the target, fights on arrival and the survivors return home. While outbound it can be recalled (spies too); the way back takes as long as the flight so far, and the revenge right and attack cooldown stay used. A won battle conquers quadrants, at most as many as you own yourself.
+
+Before an attack, the **combat calculator** helps: take the opponent from a recon report or enter them yourself. It shows the chance to win, the expected losses and how many ships are missing for a certain victory, counts in enemy fleets returning home and hands the fleet to the attack form. Switch to *Espionage* at the top to see success chance, report level, losses and loot of a mission.
 
 ## Ranking
 
 ![Ranking with the empire treemap and the table](screenshots/en/09-ranking.webp)
 
-The ranking orders all empires by score: quadrants, facilities, ships and research. The treemap above the table shows each empire as a tile; its area is the score and its colour the race. Your own empire is outlined.
+The ranking orders all empires by score: quadrants, facilities, ships and research. The treemap above the table shows each empire as a tile; its area is the score and its colour the race. Your own empire is outlined. The same tab has the **alliance ranking** and, online, the **Hall of Fame** with the winner and final standings of every finished season.
 
 ## Reports
 
 ![Reports filtered to combat, with an opened combat report](screenshots/en/10-reports.webp)
 
-Reports collect everything that happened to your empire. Filter by combat, espionage or economy, and open a combat or spy report for the details. A combat report breaks your own power down into ships, planetary bulwarks, bonuses and chance, and shows your loss rate. As the attacker you see the target’s defense only as a rough estimate (such as “slightly weaker”); exact values come from a recon report. As the defender you see the attack power and the exact balance of forces.
+Reports collect everything that happened to your empire. Filter by combat, espionage, economy or (online) alliance, and open a combat or spy report for the details. A combat report breaks your own power down into ships, planetary bulwarks, bonuses and chance, and shows your loss rate. As the attacker you see the target’s defense only as a rough estimate (such as “slightly weaker”); exact values come from a recon report. As the defender you see the attack power and the exact balance of forces.
+
+## Online: alliances and seasons
+
+In the *Alliance* tab you found an alliance with a name and tag for up to five players or join one: open alliances directly, others by application or invitation. Members do not attack or spy on each other, have their own chat channel, learn about attacks on members and share recon reports. The member list shows who was active last; a founder inactive for a long time is replaced. AI empires form alliances among themselves.
+
+An online game is a **season**. The game masters announce its end; then the ranking becomes the final standings, and a new season with a new galaxy begins. If a victory condition is switched on, the season ends early once an empire holds a large share of all points long enough. Your ranks are in the *Account* tab under *My seasons*.
 
 ## While you were away
 
@@ -354,7 +367,7 @@ While the game runs in a background tab, the tab title counts new attacks on you
 
 ![Help with topics and search](screenshots/en/11-help.webp)
 
-The *Help* tab explains every rule with the game's current numbers and has a full-text search. *News* lists what changed in each version. If a new version is published while the game is open, a notice at the top of the page offers a link to reload; your game is kept.
+The *Help* tab explains every rule with the game's current numbers and has a full-text search. The small “?” next to many headings opens the matching help topic directly. *News* lists what changed in each version. If a new version is published while the game is open, a notice at the top of the page offers a link to reload; your game is kept.
 
 ## On a smartphone
 

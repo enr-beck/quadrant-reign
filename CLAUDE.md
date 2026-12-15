@@ -2,7 +2,7 @@
 
 ## Projektübersicht
 **Quadrant Reign** – tick-basiertes Weltraum-Strategie-Browsergame in TypeScript (inspiriert von klassischen Browsergames der frühen 2000er wie *Star Attack*, jedoch mit eigenen Namen, Texten und Assets). Der Name des Vorbilds wird im Spiel, in Paketnamen und Texten nicht verwendet.
-Vision, Architektur, Spielmechaniken und den Phasen-Index findest du in `planning/plan.md`; Detailpläne und Stand der einzelnen Phasen in `planning/phase-<nr>-<kurzname>.md`. Ausgelagert (nur bei Bedarf lesen): Kurzfassungen abgeschlossener Phasen in `planning/phases-done.md`, Ideen-Backlog in `planning/backlog.md`, Premium-Plan in `planning/premium.md`.
+Vision, Architektur, Spielmechaniken und den Phasen-Index findest du in `planning/plan.md`; Detailpläne und Stand der einzelnen Phasen in `planning/phase-<nr>-<kurzname>.md`. Ausgelagert (nur bei Bedarf lesen): Kurzfassungen abgeschlossener Phasen in `planning/phases-done.md`, Ideen-Backlog in `planning/backlog.md`, Premium-Plan in `planning/premium.md`, regelmäßige Prüfung von Hilfe und Spielanleitung (Checkliste, fällige Version) in `planning/docs-review.md`.
 
 ## Architektur & Strikte Grenzen
 - **`packages/game-core` (Reine Simulation):**

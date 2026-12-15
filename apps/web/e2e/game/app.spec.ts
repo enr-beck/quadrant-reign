@@ -1,5 +1,5 @@
 import { expect, test } from '../test';
-import { NEWBIE_PROTECTION_TICKS } from '@quadrant-reign/game-core';
+import { ALLIANCE_MAX_MEMBERS, NEWBIE_PROTECTION_TICKS } from '@quadrant-reign/game-core';
 import { fleetArrivingSession, fleetSession, loadSession, lostAttackSession, reconSession, researchTreeSession } from '../fixtures';
 import { group, nav, nextTick, openMenu, openTab, tab } from '../nav';
 import { startGame, stat } from './helpers';
@@ -205,10 +205,10 @@ test('Hilfe: Glossar alphabetisch, verlinkt und durchsuchbar (0.90.0)', async ({
   await expect(page).toHaveURL(/#help\/glossary$/);
   const glossary = page.locator('#help-glossary');
   const terms = await glossary.locator('.help-glossary dt').allTextContents();
-  expect(terms.length).toBe(20);
+  expect(terms.length).toBe(22);
   expect(terms).toEqual([...terms].sort((a, b) => a.localeCompare(b, 'de')));
-  expect(terms[0]).toBe('Anfängerschutz');
-  await expect(glossary.locator('.help-glossary dd a')).toHaveCount(20);
+  expect(terms[0]).toBe('Allianz');
+  await expect(glossary.locator('.help-glossary dd a')).toHaveCount(22);
   await page.screenshot({ path: 'e2e-screenshots/08-hilfe-glossar.png', fullPage: true });
   await glossary.locator('.help-glossary > div').filter({ hasText: 'Racherecht' }).getByRole('link', { name: 'Mehr dazu: Schutzregeln' }).click();
   await expect(page).toHaveURL(/#help\/protection$/);
@@ -279,6 +279,10 @@ test('Hilfe: Themen und Suche', async ({ page }) => {
   await details.locator('summary').click();
   await expect(details.getByText(`Die ersten ${NEWBIE_PROTECTION_TICKS} Ticks`)).toBeVisible();
   await page.screenshot({ path: 'e2e-screenshots/08-hilfe-kurz-werte.png', fullPage: true });
+  // Thema Allianzen (erste Prüfung von Hilfe und Anleitung, 0.98.0): Werte aus den Konstanten
+  await contents.getByRole('link', { name: 'Allianzen' }).click();
+  await expect(page).toHaveURL(/#help\/alliances$/);
+  await expect(page.locator('#help-alliances').getByRole('region', { name: 'Wichtige Werte' })).toContainText(`Mitgliederhöchstens ${ALLIANCE_MAX_MEMBERS}`);
   // Aufgeklappt bleibt beim Themenwechsel aufgeklappt
   await contents.getByRole('link', { name: 'Angriff & Kampf' }).click();
   await expect(page.locator('#help-combat .help-details')).toHaveAttribute('open', '');

@@ -29,7 +29,7 @@ Alle Boni und Schiffe stehen weiter unten im Abschnitt „Rassen und ihre Schiff
 
 Außerdem gestaltest du das **Wappen** deines Imperiums aus Form, Muster, Symbol und drei Farben oder würfelst eins aus. Es steht in Rangliste, Galaxie, Berichten und Chat neben deinem Namen und gilt für die ganze Partie.
 
-Im Einzelspiel wählst du außerdem die Zahl der KI-Gegner und auf Wunsch einen Seed für eine wiederholbare Partie. *Online* tritt stattdessen einem gemeinsamen Spielserver bei. Dort meldest du dich mit einem Konto an (Benutzername und Passwort, keine E-Mail-Adresse) und spielst dein Imperium so auf jedem Gerät; im Reiter *Chat* schreibst du allen Spielern der Partie, in eigenen Räumen (`/create`, `/join`) oder per Direktnachricht (`/msg` oder Klick auf einen Namen); `/help` zeigt alle Befehle. Wen du blockierst, dessen Nachrichten siehst du nicht mehr, und er kann dir nicht direkt schreiben; Verstöße meldest du an die Spielleitung. Im Reiter *Konto* änderst du dein Passwort, lädst alle Daten herunter, die der Server zu dir speichert, oder löschst dein Konto. Dann übernimmt die KI dein Imperium unter einem KI-Namen, und deine Chatnachrichten werden entfernt.
+Im Einzelspiel wählst du außerdem die Zahl der KI-Gegner und auf Wunsch einen Seed für eine wiederholbare Partie. *Online* tritt stattdessen einem gemeinsamen Spielserver bei. Dort meldest du dich mit einem Konto an (Benutzername und Passwort, keine E-Mail-Adresse) und spielst dein Imperium so auf jedem Gerät; im Reiter *Chat* schreibst du allen Spielern der Partie, in eigenen Räumen (`/create`, `/join`) oder per Direktnachricht (`/msg` oder Klick auf einen Namen) und reagierst mit Emojis auf Nachrichten; `/help` zeigt alle Befehle. Wen du blockierst, dessen Nachrichten siehst du nicht mehr, und er kann dir nicht direkt schreiben; Verstöße meldest du an die Spielleitung. Im Reiter *Konto* änderst du dein Passwort, lädst alle Daten herunter, die der Server zu dir speichert, oder löschst dein Konto. Dann übernimmt die KI dein Imperium unter einem KI-Namen, und deine Chatnachrichten werden entfernt.
 
 ## Kommandozentrale
 
@@ -37,8 +37,8 @@ Im Einzelspiel wählst du außerdem die Zahl der KI-Gegner und auf Wunsch einen 
 
 Die Kommandozentrale ist deine Startansicht:
 
-- **Statusleiste** (oben): Tick, Credits und Titanium mit Einnahmen je Tick, Quadranten, Schiffskapazität und Anfängerschutz
-- **Auftrag:** die aktuelle Aufgabe einer Kette aus 13 Aufträgen. Die ersten acht sind das Tutorial. Jeder Auftrag bringt eine Belohnung, und *Hingehen* öffnet die passende Ansicht.
+- **Statusleiste** (oben): Tick, Credits, Titanium und (sobald du es hast) Nexium mit der Änderung je Tick, Quadranten, Schiffskapazität und Anfängerschutz. Tippe auf einen Rohstoff, um zu sehen, woher die Änderung kommt.
+- **Aufträge:** Die ersten Aufträge führen als Tutorial einer nach dem anderen durch das Spiel, danach können mehrere gleichzeitig offen sein. Jeder Auftrag bringt eine Belohnung, und *Hingehen* öffnet die passende Ansicht.
 - **Imperium, Aufträge in Arbeit und Flottenbewegungen**
 - **Letzte Ereignisse:** fertige Gebäude und Schiffe, Handel, Kämpfe, Spionage
 - **Verlauf:** ein Liniendiagramm deines Imperiums über bis zu 1.000 Ticks
@@ -55,7 +55,7 @@ Zeig oder tippe auf das Diagramm für den Wert eines einzelnen Ticks. *Werte als
 
 ![Quadranten mit Einrichtungen, Kosten und Bauaufträgen](screenshots/de/04-quadrants.webp)
 
-Dein Imperium besteht aus Raum**quadranten**. Auf jedem Quadranten steht eine Einrichtung:
+Dein Imperium besteht aus **Quadranten** (kurz Q). Auf jedem Quadranten steht höchstens eine Einrichtung:
 
 | Einrichtung | Wirkung |
 |---|---|
@@ -64,6 +64,11 @@ Dein Imperium besteht aus Raum**quadranten**. Auf jedem Quadranten steht eine Ei
 | Dock | erhöht die Schiffskapazität |
 | Späher-Station | stärkt Angriff und Verteidigung |
 | Konstruktionshalle | macht Schiffe günstiger |
+| Nanitenfabrik | macht Einrichtungen günstiger und schneller |
+| Ressourcenbunker | schützt einen Teil der Vorräte vor Raub |
+| Untergrundhangar | rettet bei einer Verteidigung Kampfschiffe |
+| Geheimdienstzentrale | stärkt Spionageangriff und Spionageabwehr |
+| Raffinerie | wandelt Titanium und Credits in Nexium um (nach der Forschung Nexium-Synthese) |
 
 Jede Einrichtung braucht 20 Ticks Bauzeit. Sind alle Quadranten bebaut, annektierst du neue. Jeder weitere Quadrant kostet etwas mehr als der vorige. Du bezahlst sofort, die Quadranten kommen nach 20 Ticks dazu – plane also rechtzeitig. *Max* trägt die größte Menge ein, die du dir leisten kannst. Gesperrte Knöpfe nennen immer den Grund.
 
@@ -79,8 +84,8 @@ Dazu kommt ein **Spezialschiff** je Rasse mit einer eigenen Fähigkeit (siehe di
 
 Jede Rasse hat feste Boni, vier eigene Kampfschiffe und ein oder zwei Spionageschiffe. Was die Boni bewirken:
 
-- **Angriff** und **Verteidigung** gelten für alle Kampfschiffe und kommen zu Forschung und Späher-Stationen hinzu. Mit geringeren **Kampfverlusten** verlierst du in jedem Kampf weniger eigene Schiffe, mit mehr **eroberten Quadranten** gewinnst du bei einem erfolgreichen Angriff mehr Land. Höhere **gegnerische Kampfverluste** kosten den Gegner in jedem Kampf mehr Schiffe. Mit **Recycling** bekommst du nach jedem Kampf einen Anteil am Wert aller zerstörten Schiffe – eigener und fremder – als Credits, auch als Verteidiger.
-- **Spionageangriff** stärkt deine Missionen, **Spionageabwehr** schützt dich vor fremden. Geringere **Spionageverluste** kosten dich weniger Spione je Mission, eine zusätzliche **Spionageaktion** erlaubt eine Mission mehr je Tick. Mehr **Beute beim Diebstahl** erhöht, was ein Raub erbeutet, und höhere **Verluste fremder Spione** machen gescheiterte Missionen gegen dich teurer.
+- **Angriff** und **Verteidigung** einer Rasse stecken bereits in den Werten ihrer Schiffe; Forschung und Späher-Stationen kommen hinzu. Mit geringeren **Kampfverlusten** verlierst du in jedem Kampf weniger eigene Schiffe, mit mehr **eroberten Quadranten** gewinnst du bei einem erfolgreichen Angriff mehr Land. Höhere **gegnerische Kampfverluste** kosten den Gegner in jedem Kampf mehr Schiffe. Mit **Recycling** bekommst du nach jedem Kampf einen Anteil am Wert aller zerstörten Schiffe – eigener und fremder – als Credits, auch als Verteidiger.
+- **Spionageangriff** und **Spionageabwehr** stecken ebenso in den Werten der Spionageschiffe. Geringere **Spionageverluste** kosten dich weniger Spione je Mission, eine zusätzliche **Spionageaktion** erlaubt eine Mission mehr je Tick. Mehr **Beute beim Diebstahl** erhöht, was ein Raub erbeutet, und höhere **Verluste fremder Spione** machen gescheiterte Missionen gegen dich teurer.
 - **Kostenboni** senken den Preis von Schiffen und neuen Quadranten, zusätzlich zum Rabatt der Konstruktionshallen. Günstigere **Einrichtungskosten** gelten für den Preis jeder Einrichtung (Einrichtungen kosten nur Credits).
 - Mehr **Titanium-Produktion** kommt zum Bonus der Tiefenbohrer hinzu. Geringere **Forschungskosten** und kürzere **Forschungsdauer** gelten für jede Stufe jeder Forschung.
 - Als **geplant** markierte Boni gibt es noch nicht im Spiel; sie kommen mit einer späteren Version.
@@ -305,40 +310,48 @@ Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn e
 
 ![Forschungsbaum mit drei Ebenen](screenshots/de/06-research.webp)
 
-Der Forschungsbaum hat drei Ebenen. Höhere Ebenen kosten mehr, dauern länger und setzen frühere Forschungen voraus. Es läuft immer nur eine Forschung. Jede Stufe verteuert nur die nächste Stufe derselben Forschung.
+Der Forschungsbaum hat drei Ebenen. Höhere Ebenen kosten mehr, dauern länger und setzen frühere Forschungen voraus. Es läuft immer nur eine Forschung. Jede Stufe verteuert nur die nächste Stufe derselben Forschung. Hohe Stufen der dritten Ebene kosten zusätzlich **Nexium**, einen seltenen Rohstoff aus Raffinerien; die Forschung Sonderprojekte schaltet das Spezialschiff deiner Rasse frei.
 
 ## Warteschlangen
 
-Einrichtungen, Schiffe, Quadranten und Forschung stehen in einer gemeinsamen Warteschlange (Reiter *Warteschlange*), je Art mit bis zu 10 Einträgen. *Einreihen* neben *Bauen*, *Annektieren* oder *Starten* stellt einen Auftrag ans Ende, statt ihn sofort zu beginnen. Am Ende jedes Ticks geht das Spiel die Liste von oben nach unten durch und startet jeden Eintrag, für den Ressourcen, freie Quadranten und Schiffskapazität reichen; erst dann wird bezahlt, zu den üblichen Kosten und Bauzeiten. *Streng* (Standard): Fehlen einem Eintrag Credits oder Titanium, wartet alles darunter; wartet er nur auf Platz, Kapazität oder die laufende Forschung, warten nur spätere Einträge seiner Art. *Erstes machbares*: Jeder Eintrag startet, sobald er machbar ist. Mit den Pfeilen (⤒ ganz nach oben) und ✕ änderst du die Reihenfolge oder entfernst Einträge. Eine eingereihte Forschung beginnt, sobald die laufende fertig ist.
+Einrichtungen, Schiffe, Quadranten und Forschung stehen in einer gemeinsamen Warteschlange (Reiter *Warteschlange*), je Art mit bis zu 10 Einträgen. *Einreihen* neben *Bauen*, *Annektieren* oder *Starten* stellt einen Auftrag ans Ende, statt ihn sofort zu beginnen. Am Ende jedes Ticks geht das Spiel die Liste von oben nach unten durch und startet jeden Eintrag, für den Ressourcen, freie Quadranten und Schiffskapazität reichen; erst dann wird bezahlt, zu den üblichen Kosten und Bauzeiten. *Streng* (Standard): Fehlen einem Eintrag Credits oder Titanium, wartet alles darunter; wartet er nur auf Platz, Kapazität oder die laufende Forschung, warten nur spätere Einträge seiner Art. *Erstes machbares*: Jeder Eintrag startet, sobald er machbar ist. Die Reihenfolge änderst du, indem du einen Eintrag am Griff ⠿ an eine neue Stelle ziehst (mit Maus oder Finger) oder mit den Pfeilen (⤒ ganz nach oben); ✕ entfernt einen Eintrag. Eine eingereihte Forschung beginnt, sobald die laufende fertig ist.
 
 ## Markt
 
 ![Markt mit Kursgraph, Formular und Angebotslisten](screenshots/de/07-market.webp)
 
-Auf dem Markt handeln die Imperien Titanium gegen Credits untereinander, auch die KI. Im Formular wählst du Kaufen oder Verkaufen, die Menge und deinen Höchst- bzw. Mindestpreis. Es wird sofort mit den günstigsten Verkäufern bzw. den meistbietenden Käufern gehandelt, zum Preis ihres Angebots; was übrig bleibt, wird auf Wunsch zu deinem eigenen Angebot. Die Listen fassen gleiche Preise zusammen und zeigen, wie viele Anbieter es gibt, ohne Namen; *Übernehmen* füllt das Formular mit einer Zeile. Wer ein wartendes Angebot annimmt, zahlt 2 % Gebühr. Die Ware eines Angebots wird sofort reserviert und kommt beim Zurückziehen oder Ablaufen zurück. Preise sind nur bis ±50 % um den Durchschnittspreis der letzten Handel erlaubt; das Diagramm zeigt seinen Verlauf.
+Auf dem Markt handeln die Imperien Titanium gegen Credits untereinander, auch die KI. Im Formular wählst du Kaufen oder Verkaufen, die Menge und deinen Höchst- bzw. Mindestpreis. Es wird sofort mit den günstigsten Verkäufern bzw. den meistbietenden Käufern gehandelt, zum Preis ihres Angebots; was übrig bleibt, wird auf Wunsch zu deinem eigenen Angebot. Die Listen fassen gleiche Preise zusammen und zeigen, wie viele Anbieter es gibt, ohne Namen; *Übernehmen* füllt das Formular mit einer Zeile. Wer ein wartendes Angebot annimmt, zahlt 2 % Gebühr. Die Ware eines Angebots wird sofort reserviert und kommt beim Zurückziehen oder Ablaufen zurück. Preise sind nur bis ±50 % um den Durchschnittspreis der letzten Handel erlaubt; das Diagramm zeigt seinen Verlauf. **Nexium** hat einen eigenen Markt mit denselben Regeln; oben wählst du die Ware.
 
-Für den Notfall gibt es unten auf der Seite *Sofort mit dem System handeln*: Das System kauft Titanium jederzeit zum niedrigsten erlaubten Preis (−50 %) und verkauft es zum höchsten (+50 %), sofort und ohne Gebühr. Diese Handel zählen nicht zum Durchschnittspreis.
+Für den Notfall gibt es unten auf der Seite *Sofort mit dem System handeln*: Das System kauft Titanium und Nexium jederzeit zum niedrigsten erlaubten Preis (−50 %) und verkauft es zum höchsten (+50 %), sofort und ohne Gebühr. Diese Handel zählen nicht zum Durchschnittspreis.
 
 ## Galaxie: Spionage und Angriffe
 
 ![Galaxie mit erreichbaren Zielen und geöffnetem Angriffsformular](screenshots/de/08-galaxy.webp)
 
-Die Galaxie listet die anderen Imperien. Ausspionieren oder angreifen darfst du nur Imperien in deinem **Größenkorridor**: Sie brauchen mindestens die Hälfte deiner Raumquadranten, nach oben gibt es keine Grenze. Punkte, Einrichtungen und Schiffe zählen dafür nicht; die Quadrantenzahl aller Imperien steht in Galaxie und Rangliste. Größere Imperien kannst du also immer angreifen, niemand wächst sich in Sicherheit. Neu gestartete Imperien stehen eine Zeit lang unter Schutz (den eigenen kannst du in der Galaxie vorzeitig beenden, aber nicht wieder einschalten), und nach einem Angriff gilt für dasselbe Ziel eine Wartezeit. Greift dich jemand an, bekommst du ein **Racherecht**: Eine Zeit lang darfst du den Angreifer auch dann angreifen und ausspionieren, wenn er für deinen Korridor zu klein ist. Die Galaxie markiert solche Ziele, und dein erster Gegenangriff verbraucht das Recht.
+Die Galaxie listet die anderen Imperien. Ausspionieren oder angreifen darfst du nur Imperien in deinem **Größenkorridor**: Sie brauchen mindestens die Hälfte deiner Quadranten, nach oben gibt es keine Grenze. Punkte, Einrichtungen und Schiffe zählen dafür nicht; die Quadrantenzahl aller Imperien steht in Galaxie und Rangliste. Größere Imperien kannst du also immer angreifen, niemand wächst sich in Sicherheit. Neu gestartete Imperien stehen eine Zeit lang unter Schutz (den eigenen kannst du in der Galaxie vorzeitig beenden, aber nicht wieder einschalten), und nach einem Angriff gilt für dasselbe Ziel eine Wartezeit. Greift dich jemand an, bekommst du ein **Racherecht**: Eine Zeit lang darfst du den Angreifer auch dann angreifen und ausspionieren, wenn er für deinen Korridor zu klein ist. Wartezeit und Racherecht stehen als Etikett neben dem Namen, und dein erster Gegenangriff verbraucht das Recht. Der **Angriffs-Status** (Schild neben dem Namen) zeigt, ob ein Imperium zuletzt Verteidigungen verloren hat und deshalb bei weiteren Angriffen weniger verliert; die Spalte *Bei Sieg* schätzt, wie viele Quadranten ein Sieg bringt.
 
-- **Spionage:** Aufklärung zeigt die Stärke eines Ziels, Diebstahl und Sabotage schaden ihm. Der Erfolg hängt von deinem Spionageangriff gegen die Spionageabwehr des Ziels ab; eine gescheiterte Mission kostet Spione und verrät dem Ziel den Absender sowie die geschickten und getöteten Spione. Auf Missionen gehen deine Spionageschiffe mit Spionageangriff, auch mehrere Typen zusammen. Spione brauchen zwei Ticks bis zum Ziel und ebenso lange zurück; den Bericht bekommst du bei Ankunft, und solange sie unterwegs sind, fehlen sie bei deiner Spionageabwehr.
+- **Spionage:** Aufklärung zeigt die Stärke eines Ziels, Diebstahl und Sabotage schaden ihm. Der Erfolg hängt von deinem Spionageangriff gegen die Spionageabwehr des Ziels ab; eine gescheiterte Mission kostet Spione und verrät dem Ziel den Absender sowie die geschickten und getöteten Spione. Auf Missionen gehen deine Spionageschiffe mit Spionageangriff, auch mehrere Typen zusammen. Spione brauchen zwei Ticks bis zum Ziel und ebenso lange zurück; den Bericht bekommst du bei Ankunft, und solange sie unterwegs sind, fehlen sie bei deiner Spionageabwehr. Ein vollständiger Bericht zeigt auch die Flotten des Ziels, die gerade unterwegs sind; fliegt eine davon auf dich oder deine Allianz zu, warnt ein Hinweis.
 - **Angriff:** Wähle Schiffe und entsende eine Flotte. Sie fliegt zum Ziel, kämpft bei der Ankunft, und die Überlebenden kehren heim. Auf dem Hinflug lässt sie sich zurückrufen (auch Spione); der Rückweg dauert so lange wie der bisherige Flug, Racherecht und Angriffssperre bleiben verbraucht. Ein gewonnener Kampf erobert Quadranten, höchstens so viele, wie du selbst hast.
+
+Vor einem Angriff hilft der **Kampfrechner**: Übernimm den Gegner aus einem Aufklärungsbericht oder gib ihn selbst ein. Er zeigt Siegchance, zu erwartende Verluste und wie viele Schiffe für einen sicheren Sieg fehlen, rechnet heimkehrende Flotten des Gegners mit und übernimmt die Flotte ins Angriffsformular. Oben schaltest du auf *Spionage* um: Dann zeigt er Erfolgschance, Berichtsstufe, Verluste und Beute einer Mission.
 
 ## Rangliste
 
 ![Rangliste mit Imperiums-Treemap und Tabelle](screenshots/de/09-ranking.webp)
 
-Die Rangliste ordnet alle Imperien nach Punkten aus Quadranten, Einrichtungen, Schiffen und Forschung. Die Treemap über der Tabelle zeigt jedes Imperium als Kachel: Ihre Fläche sind die Punkte, ihre Farbe die Rasse. Dein eigenes Imperium ist umrandet.
+Die Rangliste ordnet alle Imperien nach Punkten aus Quadranten, Einrichtungen, Schiffen und Forschung. Die Treemap über der Tabelle zeigt jedes Imperium als Kachel: Ihre Fläche sind die Punkte, ihre Farbe die Rasse. Dein eigenes Imperium ist umrandet. Im selben Reiter findest du die **Allianz-Rangliste** und online die **Hall of Fame** mit Sieger und Endrangliste jeder beendeten Season.
 
 ## Berichte
 
 ![Berichte, gefiltert auf Kämpfe, mit geöffnetem Kampfbericht](screenshots/de/10-reports.webp)
 
-Die Berichte sammeln alles, was deinem Imperium passiert ist. Filtere nach Kampf, Spionage oder Wirtschaft und öffne einen Kampf- oder Spionagebericht für die Einzelheiten. Ein Kampfbericht schlüsselt deine eigene Kraft in Schiffe, Planetare Bollwerke, Boni und Zufall auf und zeigt deine Verlustquote. Als Angreifer siehst du die Verteidigung des Ziels nur als grobe Einschätzung (etwa „knapp unterlegen“), genaue Werte liefert ein Aufklärungsbericht. Als Verteidiger siehst du die Angriffskraft und das genaue Kräfteverhältnis.
+Die Berichte sammeln alles, was deinem Imperium passiert ist. Filtere nach Kampf, Spionage, Wirtschaft oder (online) Allianz und öffne einen Kampf- oder Spionagebericht für die Einzelheiten. Ein Kampfbericht schlüsselt deine eigene Kraft in Schiffe, Planetare Bollwerke, Boni und Zufall auf und zeigt deine Verlustquote. Als Angreifer siehst du die Verteidigung des Ziels nur als grobe Einschätzung (etwa „knapp unterlegen“), genaue Werte liefert ein Aufklärungsbericht. Als Verteidiger siehst du die Angriffskraft und das genaue Kräfteverhältnis.
+
+## Online: Allianzen und Seasons
+
+Im Reiter *Allianz* gründest du mit Name und Kürzel eine Allianz für bis zu fünf Spieler oder trittst einer bei: offenen Allianzen direkt, sonst auf Bewerbung oder Einladung. Mitglieder greifen sich nicht an, spionieren sich nicht aus, haben einen eigenen Kanal im Chat, erfahren von Angriffen auf Mitglieder und teilen Aufklärungsberichte. Die Mitgliederliste zeigt, wer zuletzt aktiv war; ein lange inaktiver Gründer wird abgelöst. KI-Imperien bilden eigene Allianzen untereinander.
+
+Eine Online-Partie ist eine **Season**. Die Spielleitung kündigt ihr Ende an; danach zählt die Rangliste als Endstand, und eine neue Season mit neuer Galaxie beginnt. Ist eine Siegbedingung eingeschaltet, endet die Season vorzeitig, sobald ein Imperium lange genug einen großen Teil aller Punkte hält. Deine Plätze stehen im Reiter *Konto* unter *Meine Seasons*.
 
 ## Während du weg warst
 
@@ -354,7 +367,7 @@ Läuft das Spiel in einem Tab im Hintergrund, zählt der Tab-Titel neue Angriffe
 
 ![Hilfe mit Themen und Suche](screenshots/de/11-help.webp)
 
-Der Reiter *Hilfe* erklärt jede Regel mit den aktuellen Zahlen des Spiels und hat eine Volltextsuche. *Neuigkeiten* listet, was sich in jeder Version geändert hat. Erscheint eine neue Version, während das Spiel offen ist, bietet ein Hinweis oben auf der Seite einen Link zum Neuladen; dein Spielstand bleibt erhalten.
+Der Reiter *Hilfe* erklärt jede Regel mit den aktuellen Zahlen des Spiels und hat eine Volltextsuche. Das kleine „?“ neben vielen Überschriften öffnet direkt das passende Hilfe-Thema. *Neuigkeiten* listet, was sich in jeder Version geändert hat. Erscheint eine neue Version, während das Spiel offen ist, bietet ein Hinweis oben auf der Seite einen Link zum Neuladen; dein Spielstand bleibt erhalten.
 
 ## Auf dem Smartphone
 

@@ -21,6 +21,7 @@ export interface HelpValues {
   tutorialCount: N; missionCount: N;
   marketBase: N; marketFee: N; marketBand: N; marketMaxOrders: N; marketMinOrder: N; marketLifetime: N; marketReference: N;
   queueMax: N;
+  allianceMax: N; allianceExitProtection: N; allianceRejoin: N; allianceFounderInactive: N;
   refineryCost: N; refineryTitanium: N; refineryCredits: N; refineryNexium: N; nexiumRequiresLevel: N; nexiumSynthesisPerLevel: N;
   researchNexiumFrom: N; researchNexiumPerLevel: N; bunkerNexium: N; theftNexium: N; nexiumMarketBase: N; nexiumMinOrder: N;
   specialCredits: N; specialTitanium: N; specialNexium: N; specialTicks: N; specialCapacity: N; specialPerQuadrants: N; specialRequiresLevel: N;
@@ -51,7 +52,7 @@ export const help = {
   faqItems: {
     attacked: {
       q: 'Woran merke ich, dass ich angegriffen wurde?',
-      a: () => 'Bei einem Angriff oder einer Spionage erscheint unten ein Hinweis, auf Wunsch mit Ton. Kommst du nach einer Weile zurück, fasst „Während du weg warst“ alles zusammen, und im Hintergrund zählt der Tab-Titel neue Angriffe mit. Alle Kampf- und Spionageberichte stehen unter „Berichte“.',
+      a: () => 'Bei einem Angriff oder einer Spionage erscheint unten ein Hinweis, auf Wunsch mit Ton. Kommst du nach einer Weile zurück, fasst „Während du weg warst“ alles zusammen, und im Hintergrund zählt der Tab-Titel neue Angriffe mit. Alle Kampf- und Spionageberichte stehen unter „Berichte“. Flotten im Anflug siehst du schon vorher, wenn ein vollständiger Aufklärungsbericht sie entdeckt: Dann warnt ein Hinweis, und das Panel „Schutz & Bedrohung“ in der Kommandozentrale zeigt sie bis zur Ankunft.',
     },
     defend: {
       q: 'Wie verteidige ich mich?',
@@ -75,7 +76,7 @@ export const help = {
     },
     fleets: {
       q: 'Wo sehe ich, welche Flotten gerade unterwegs sind?',
-      a: () => 'Unter „Werft & Flotte“ stehen deine Angriffsflotten und Spionagemissionen mit Ziel und Ankunft, ebenso in der Galaxie bei den Flottenbewegungen.',
+      a: () => 'Bei den Flottenbewegungen: in der Kommandozentrale, unter „Werft & Flotte“ und in der Galaxie, jeweils mit Ziel, Ankunft und Rückflug. Dort rufst du Flotten und Spione auf dem Hinflug auch zurück.',
     },
     dismiss: {
       q: 'Kann ich Schiffe wieder loswerden?',
@@ -149,6 +150,8 @@ export const help = {
     specialShip: { term: 'Spezialschiff', text: () => 'Ein Schiff je Rasse mit einer besonderen Fähigkeit, freigeschaltet durch die Forschung Sonderprojekte.' },
     homeSector: { term: 'Heimatsektor', text: () => 'Wo deine Schiffe stehen, wenn sie nicht unterwegs sind. Nur Kampfschiffe im Heimatsektor verteidigen.' },
     score: { term: 'Punkte', text: () => 'Wert deines Imperiums aus Quadranten, Einrichtungen, Schiffen und Forschung. Danach richtet sich die Rangliste.' },
+    alliance: { term: 'Allianz', text: (v: HelpValues) => `Bündnis von bis zu ${v.allianceMax} Spielern einer Online-Partie. Mitglieder greifen sich nicht an, spionieren sich nicht aus und teilen einen Chat-Kanal.` },
+    season: { term: 'Season', text: () => 'Eine Online-Partie mit Anfang und Ende. Am Ende zählt die Rangliste als Endstand, danach beginnt eine neue Season mit neuer Galaxie.' },
   },
   /** Strategien (0.90.1): Spielstile mit Vorgehen, Schwachpunkt und Gegenmittel; passende Rassen und Thema je Strategie in STRATEGIES (Help.tsx) */
   strategiesLabel: 'Spielstile',
@@ -242,16 +245,18 @@ export const help = {
       summary: () => [
         'Jeder Reiter und jedes Hilfe-Thema hat eine eigene Adresse, die Zurück-Taste des Browsers funktioniert wie gewohnt.',
         'Hinweise, Töne, Sprache, Farbschema und Grafiken stellst du im Menü unter „Einstellungen“ ein.',
+        'Die Kommandozentrale ordnest du selbst an: Panels ein- und ausblenden, verschieben, verbreitern und einzeln einstellen.',
       ],
       facts: (): [string, string][] => [],
       body: () => [
         'Jeder Reiter hat eine eigene Adresse, z. B. #market für den Markt oder #help/combat für ein Hilfe-Thema. Auch einzelne Berichte (#reports/…) und Versionen der Neuigkeiten (#news/…) haben eine. Lesezeichen und Links führen direkt dorthin, die Zurück-Taste des Browsers wechselt zum vorigen Reiter.',
         'Kommst du nach einigen Ticks zurück, fasst „Während du weg warst“ über dem Reiter zusammen, was passiert ist: Angriffe, Spionage, fertige Aufträge, Platz und Punkte – mit Links zu den Berichten. Läuft das Spiel in einem Tab im Hintergrund, zeigt der Tab-Titel die Zahl neuer Angriffe und Spionagefälle, z. B. „(2) Quadrant Reign“.',
-        'Bei wichtigen Ereignissen – Angriff, Kampfbericht, Spionage, Auftrag, Markt, Direktnachricht – erscheint unten ein kurzer Hinweis. Im Menü unter „Einstellungen“ legst du je Ereignis fest, ob Text und Ton kommen, und stellst die Lautstärke ein.',
+        'Die Kommandozentrale ist deine Startansicht; ein Klick auf „QUADRANT REIGN“ oben links führt immer dorthin. Unter „Anordnen“ blendest du Panels ein oder aus (etwa Leerlauf, Schutz & Bedrohung, Prognose, Rangliste, Markt und Notizen), änderst ihre Reihenfolge und auf breiten Bildschirmen ihre Breite von 1 bis 3 Spalten. Das Zahnrad im Kopf eines Panels öffnet seine Einstellungen, ein Klick auf die Überschrift klappt es ein. Anordnung, Einstellungen und Notizen gehören zu deinem Imperium und sind auf jedem Gerät gleich; nur du siehst sie. In den Notizen werden Zeilen mit „- [ ]“ zu einer Checkliste zum Abhaken.',
+        'Bei wichtigen Ereignissen – Angriff, Kampfbericht, Spionage, Auftrag, Markt, Direktnachricht, Reaktion im Chat – erscheint unten ein kurzer Hinweis. Im Menü unter „Einstellungen“ legst du je Ereignis fest, ob Text, Ton oder eine Benachrichtigung des Systems kommt, und stellst die Lautstärke ein.',
         'Du kannst das Spiel als App installieren: im Browser-Menü über „App installieren“ bzw. auf dem iPhone über „Teilen → Zum Home-Bildschirm“. Einmal geladen, läuft das Einzelspiel dann auch ohne Internet; Online-Partien brauchen weiterhin eine Verbindung.',
         'Mit „Feedback“ oben in der Leiste schickst du Fehler, Ideen oder Balancing-Hinweise direkt an die Entwickler – auch aus dem Einzelspiel. Mitgeschickt werden nur Version, Spielmodus, Sprache, Tick, Rasse, Reiter und Bildschirmbreite; der Dialog zeigt sie vorher an.',
         'Neben vielen Überschriften steht ein „?“: Es öffnet direkt das passende Thema dieser Hilfe. Die Suche oben findet Begriffe in allen Themen.',
-        'Im Menü wählst du außerdem Sprache und Farbschema und ob Zusatzgrafiken für Gebäude und Schiffe erscheinen; automatisch zeigt das Spiel sie nur auf großen Bildschirmen.',
+        'Im Menü wählst du außerdem Sprache und Farbschema und ob Zusatzgrafiken für Gebäude und Schiffe erscheinen; automatisch zeigt das Spiel sie nur auf großen Bildschirmen. Das Muster deiner Rasse im Hintergrund schaltest du unter Einstellungen → Darstellung einzeln ab.',
       ],
     },
     races: {
@@ -455,9 +460,10 @@ export const help = {
         'Aufklärung zeigt Quadranten, Einrichtungen und Ressourcen des Ziels, bei genug Überlegenheit auch Schiffe und Forschung. Ressourcenraub stiehlt einen Teil der Credits und des Titaniums. Sabotage zerstört Kampfschiffe.',
         'Die Erfolgschance hängt von deinem Spionageangriff gegen die Spionageabwehr des Ziels ab. Raub und Sabotage sind schwerer als Aufklärung. Bei Misserfolg gehen mehr Spione verloren, und das Ziel erfährt, wer es war und wie viele Spione je Typ geschickt und getötet wurden. Erfolgreicher Raub und erfolgreiche Sabotage bleiben anonym, erfolgreiche Aufklärung unbemerkt – außer die Forschung Spurenanalyse des Ziels erkennt den Auftraggeber.',
         `Du bekommst ${v.spyActions} Spionageaktion(en) pro Tick, manche Rassen eine mehr; jede Mission verbraucht eine. Nicht genutzte Aktionen verfallen, außer die Forschung Einsatzreserve schafft Platz: je Stufe ${v.reserveActions} gespeicherte Aktionen, dazu verlieren fehlgeschlagene feindliche Spione je Stufe ${v.reserveLosses} mehr. Schnelle Einsatzplanung bringt je Stufe ${v.rapidActions} Aktionen pro Tick dazu; Bruchteile sammeln sich zu ganzen Aktionen. Für jede Mission wählst du, wie viele deiner Spionageschiffe mit Spionageangriff mitfliegen, auch mehrere Typen zusammen; ihr Spionageangriff zählt zusammen, Verluste treffen die Typen anteilig.`,
-        `Wie viel ein Aufklärungsbericht enthält, hängt vom Verhältnis deines Spionageangriffs zur Spionageabwehr des Ziels ab: unter ${v.reconExtended} nur Quadranten, Einrichtungen und Ressourcen (Basis), ab ${v.reconExtended} zusätzlich die Schiffe daheim (erweitert), ab ${v.reconFull} auch die Forschung (vollständig). Mehr Spione, Tarnfelder und Geheimdienstzentralen bringen also auch genauere Berichte.`,
+        `Wie viel ein Aufklärungsbericht enthält, hängt vom Verhältnis deines Spionageangriffs zur Spionageabwehr des Ziels ab: unter ${v.reconExtended} nur Quadranten, Einrichtungen und Ressourcen (Basis), ab ${v.reconExtended} zusätzlich die Schiffe daheim (erweitert), ab ${v.reconFull} auch die Forschung und die Flotten des Ziels, die gerade unterwegs sind, mit Ziel, Schiffen und Ankunft (vollständig). Fliegt eine davon auf dich oder ein Mitglied deiner Allianz zu, warnt ein Hinweis „Feindliche Flotte im Anflug!“. Mehr Spione, Tarnfelder und Geheimdienstzentralen bringen also auch genauere Berichte.`,
         'Auch die KI kennt dein Imperium nur aus ihren Aufklärungsberichten, ihren Kampfberichten und deiner öffentlichen Punktzahl. Eine starke Spionageabwehr schützt dich deshalb auch vor gezielten Angriffen: Wer dich nicht aufklären kann, muss deine Stärke schätzen. Scheitert ein Angriff der KI an dir, merkt sie sich eine Weile, dass du mindestens so stark warst.',
         `Spione brauchen ${v.spyTravel} Ticks bis zum Ziel. Erst bei Ankunft wird die Mission ausgeführt: Dann bekommst du den Bericht und bei einem Raub die Beute. Die Überlebenden fliegen ebenso lange zurück. Solange sie unterwegs sind, fehlen sie daheim bei der Spionageabwehr. Deine Missionen stehen bei den Flottenbewegungen; das Ziel bemerkt die Spione erst bei ihrer Ankunft.`,
+        'Vor einer Mission hilft der Spionagerechner: Im Kampfrechner schaltest du oben auf „Spionage“ um. Mit dem Gegner aus einem Bericht zeigt er Erfolgschance, Berichtsstufe, Verluste und Beute und wie viele Spione für einen vollständigen Bericht nötig sind; die gewählten Spione übernimmt er ins Spionageformular.',
       ],
     },
     combat: {
@@ -479,7 +485,7 @@ export const help = {
         'Solange eine Flotte noch auf dem Hinflug ist, kannst du sie bei den Flottenbewegungen zurückrufen. Sie kehrt dann ohne Kampf um und braucht für den Rückweg so lange, wie sie schon unterwegs war (mindestens 1 Tick). Das Racherecht und die Angriffssperre auf das Ziel bleiben dabei verbraucht; das Ziel bemerkt von dem Angriff nichts. Spione lassen sich genauso zurückrufen.',
         `Beim Eintreffen kämpft deine Flotte gegen die Kampfschiffe im Heimatsektor des Ziels. Quadranten selbst verteidigen nicht, nur die Forschung Planetare Bollwerke gibt +${v.bulwarkPerLevel} Verteidigung je Quadrant und Stufe. Beide Seiten schwanken leicht zufällig.`,
         'Der Kampfbericht schlüsselt deine eigene Kraft auf (Schiffe, Planetare Bollwerke, Boni einzeln und Zufall) und zeigt deine Verlustquote. Als Angreifer erfährst du die Verteidigung des Ziels nur als grobe Einschätzung, etwa „knapp unterlegen“ – genaue Werte liefert ein Aufklärungsbericht. Als Verteidiger siehst du die Angriffskraft mit Schiffen, Boni zusammengefasst und Zufall.',
-        'Der Kampfrechner (#calculator) sagt einen Angriff voraus: Übernimm den Gegner aus einem Aufklärungsbericht – aus der Liste, über „Bericht kopieren“ oder als markierten Berichtstext – oder gib Rasse, Quadranten, Schiffe, Forschung und Einrichtungen selbst ein. Er zeigt die Verteidigungskraft, deine Siegchance, die zu erwartenden Verluste und wie viele Schiffe für einen sicheren Sieg fehlen. „Mindestflotte“ plant nur so viele Schiffe von daheim ein, wie dafür nötig sind – die kleineren zuerst. Deine eigenen Boni rechnet er automatisch ein. Mit gewähltem Ziel übernimmt „Ins Angriffsformular übernehmen“ die Flotte in den Angriff.',
+        'Der Kampfrechner (#calculator) sagt einen Angriff voraus: Übernimm den Gegner aus einem Aufklärungsbericht – aus der Liste, über „Bericht kopieren“ oder als markierten Berichtstext – oder gib Rasse, Quadranten, Schiffe, Forschung und Einrichtungen selbst ein. Er zeigt die Verteidigungskraft, deine Siegchance, die zu erwartenden Verluste und wie viele Schiffe für einen sicheren Sieg fehlen. „Mindestflotte“ plant nur so viele Schiffe von daheim ein, wie dafür nötig sind – die kleineren zuerst. Deine eigenen Boni rechnet er automatisch ein. Zeigt ein vollständiger Bericht Flotten des Gegners, die bis zu deiner Ankunft heimkehren, rechnet er sie mit (abschaltbar). Mit gewähltem Ziel übernimmt „Ins Angriffsformular übernehmen“ die Flotte in den Angriff.',
         `Ein Sieg erobert ${v.conquestRate} der Quadranten des Ziels, höchstens aber ${v.conquestCap} deiner eigenen Quadranten. Kein Imperium fällt unter ${v.minQuadrants} Quadranten. Beide Seiten verlieren Schiffe, der Verlierer mehr. Rassen mit Recycling bekommen danach Credits aus den Trümmern. Die Forschung Invasionsdoktrin erhöht die Eroberung um ${v.invasionPerLevel} je Stufe, Bergungsteams holen je Stufe ${v.salvagePerLevel} des Titaniums eigener zerstörter Kampfschiffe zurück.`,
       ],
     },
@@ -504,6 +510,7 @@ export const help = {
           : `Größenkorridor: Du kannst Imperien mit mindestens ${v.corridorMin} deiner Quadranten angreifen oder ausspionieren. Nach oben gibt es keine Grenze. Punkte, Einrichtungen und Schiffe zählen dafür nicht; die Quadrantenzahl aller Imperien siehst du in Galaxie und Rangliste.`,
         `Dasselbe Ziel kannst du erst ${v.cooldown} Ticks nach deinem letzten Angriff wieder angreifen.`,
         `Racherecht: Wirst du angegriffen, darfst du den Angreifer ${v.revengeTicks} Ticks lang auch außerhalb des Größenkorridors (also auch, wenn er zu klein ist) angreifen und ausspionieren. Dein erster Gegenangriff verbraucht das Recht; Anfängerschutz und Wartezeit gelten weiter.`,
+        `Allianzen: Mitglieder derselben Allianz können sich weder angreifen noch ausspionieren, nach Austritt oder Rauswurf noch ${v.allianceExitProtection} Ticks lang. Wartezeit und Racherecht siehst du in der Galaxie als Etikett neben dem Namen; Ziele ohne Etikett sind sofort angreifbar.`,
         `Angriffs-Status: Zählt, wie oft ein Imperium in den letzten ${v.siegeWindow} Ticks eine Verteidigung verloren hat. Weiß: keinmal, volle Verluste. Gelb: einmal, bei einem weiteren verlorenen Kampf verliert es nur ${v.siegeYellow} der üblichen Quadranten und Schiffe. Rot: mehrmals, nur noch ${v.siegeRed}. Abgewehrte Angriffe zählen nicht. Die Galaxie zeigt den Status jedes Imperiums.`,
         `Größenschutz: Greift ein Imperium mit mehr Quadranten an, verliert der Verteidiger weniger Quadranten und Schiffe – umso weniger, je größer der Abstand ist. Gegen einen doppelt so großen Angreifer sind es nur ${v.sizeDouble} der üblichen Verluste. Der Größenschutz kommt zum Angriffs-Status hinzu; der Kampfbericht und der Kampfrechner zeigen ihn an.`,
       ],
@@ -585,9 +592,10 @@ export const help = {
       body: () => [],
     },
     online: {
-      title: 'Online-Partien & Späteinsteiger',
+      title: 'Online-Partien, Seasons & Späteinsteiger',
       summary: (v: HelpValues) => [
         'Online spielen alle in derselben Galaxie. Die Ticks laufen auf dem Server weiter, auch wenn du nicht verbunden bist.',
+        'Eine Online-Partie ist eine Season: Sie endet zu einem angekündigten Zeitpunkt, danach beginnt die nächste.',
         'Wer später einsteigt, bekommt als Ausgleich Quadranten, Kapital und einen längeren Anfängerschutz.',
       ],
       facts: (v: HelpValues): [string, string][] => [
@@ -596,8 +604,32 @@ export const help = {
       ],
       body: (v: HelpValues) => [
         'Online spielen alle in derselben Galaxie. Ticks laufen auf dem Server weiter, auch wenn du nicht verbunden bist. Mit deinem gespeicherten Zugang kehrst du zu deinem Imperium zurück.',
-        'Im Reiter „Chat“ schreibst du allen Spielern der Partie, in eigenen Räumen oder privat. Befehle beginnen mit „/“: /create und /join öffnen einen Raum (beitreten kann, wer den Namen kennt; der Reiter erscheint erst nach dem Beitritt), /msg schreibt eine Direktnachricht, /help zeigt alle Befehle. Ein Klick auf einen Namen bietet Direktnachricht, Blockieren und Melden. Blockierte Imperien siehst du nirgends mehr, und sie können dir nicht direkt schreiben. Meldungen gehen mit den letzten sichtbaren Nachrichten an die Spielleitung.',
+        'Im Reiter „Chat“ schreibst du allen Spielern der Partie, in eigenen Räumen oder privat. Befehle beginnen mit „/“: /create und /join öffnen einen Raum (beitreten kann, wer den Namen kennt; der Reiter erscheint erst nach dem Beitritt), /msg schreibt eine Direktnachricht, /help zeigt alle Befehle. Ein Klick auf einen Namen bietet Direktnachricht, Blockieren und Melden. Blockierte Imperien siehst du nirgends mehr, und sie können dir nicht direkt schreiben. Meldungen gehen mit den letzten sichtbaren Nachrichten an die Spielleitung. Auf Nachrichten reagierst du mit einem Emoji; reagiert jemand auf deine, bekommst du einen Hinweis. „Ältere Nachrichten laden“ holt frühere Nachrichten eines Gesprächs nach.',
+        'Seasons: Die Spielleitung kündigt das Ende einer Season an; über jedem Reiter steht dann, wann sie endet. Zu diesem Zeitpunkt gibt es keine Ticks mehr, und die Rangliste ist der Endstand. Ist eine Siegbedingung eingeschaltet, gewinnt die Season vorzeitig, wer lange genug einen großen Teil aller Punkte hält; der Season-Hinweis zeigt, wer darauf zusteuert. Danach startet die nächste Season mit neuer Galaxie, sofort oder nach einer Pause, in der die alte Galaxie eingefroren sichtbar bleibt.',
+        'Die Hall of Fame (Rangliste und Startseite) zeigt für jede beendete Season den Sieger und die Endrangliste. Deine eigenen Plätze und Punkte findest du im Reiter „Konto“ unter „Meine Seasons“.',
         `Wer einer laufenden Partie beitritt, bekommt einen Ausgleich: Quadranten bis zu ${v.lateShare} des Durchschnitts aller Imperien, Kapital zum Bebauen und einen längeren Anfängerschutz. Dazu kommen ${v.lateProtectionShare} der bisherigen Spieldauer, höchstens ${v.lateMaxProtection} Ticks.`,
+      ],
+    },
+    alliances: {
+      title: 'Allianzen',
+      summary: (v: HelpValues) => [
+        `Online schließt du dich mit anderen Spielern zu einer Allianz von bis zu ${v.allianceMax} Mitgliedern zusammen. Mitglieder greifen sich nicht an und spionieren sich nicht aus.`,
+        'Ihr habt einen eigenen Chat-Kanal, erfahrt von Angriffen auf Mitglieder und teilt Aufklärungsberichte.',
+      ],
+      facts: (v: HelpValues): [string, string][] => [
+        ['Mitglieder', `höchstens ${v.allianceMax}`],
+        ['Schutz nach Austritt oder Rauswurf', `${v.allianceExitProtection} Ticks`],
+        ['Wiedereintritt in dieselbe Allianz', `nach ${v.allianceRejoin} Ticks`],
+        ['Gründer inaktiv, Übergabe nach', `${v.allianceFounderInactive} Ticks`],
+      ],
+      body: (v: HelpValues) => [
+        `Im Reiter „Allianz“ gründest du mit Name und Kürzel eine Allianz für bis zu ${v.allianceMax} Spieler. Das Kürzel steht überall hinter dem Namen der Mitglieder; ein Klick darauf zeigt Gründer, Platz und Mitglieder der Allianz.`,
+        'Im Profil legt der Gründer eine kurze Beschreibung fest und wie neue Mitglieder dazukommen: offen (jeder darf direkt beitreten), auf Bewerbung oder nur auf Einladung. In der Liste aller Allianzen trittst du offenen Allianzen bei oder bewirbst dich; der Gründer nimmt Bewerbungen an oder lehnt sie ab. Einladen und Entfernen darf nur er.',
+        'Mitglieder können sich weder angreifen noch ausspionieren. Wird ein Mitglied angegriffen, erfahren die anderen nach dem Kampf, wer angegriffen hat und wie es ausging, auch im Allianz-Chat; getarnte Angreifer bleiben unbekannt.',
+        'Aufklärungsberichte teilst du gezielt: per Häkchen beim Start der Spionage (die Vorgabe stellst du in den Einstellungen ein) oder nachträglich mit „Mit Allianz teilen“ am Bericht. Geteilte Berichte stehen in den Berichten unter „Allianz“ und mit Quelle in der Aufklärung, im Angriffsformular und im Kampfrechner. Entdeckt ein Mitglied eine Flotte im Anflug auf einen von euch, steht die Warnung auch im Allianz-Chat.',
+        `Nach Austritt oder Rauswurf greift ihr euch ${v.allianceExitProtection} Ticks lang nicht an, und in dieselbe Allianz geht es erst nach ${v.allianceRejoin} Ticks zurück. Fliegt eine Flotte einer Allianz auf dich zu, kannst du ihr erst danach beitreten.`,
+        `Die Mitgliederliste zeigt Quadranten, wann jemand zuletzt aktiv war und wie lange sein Anfängerschutz noch läuft. Verlässt der Gründer die Allianz oder ist er ${v.allianceFounderInactive} Ticks lang inaktiv, übernimmt das am längsten dabei gebliebene aktive Mitglied. Verlässt das letzte Mitglied die Allianz, wird sie aufgelöst.`,
+        'Die Allianz-Rangliste unter „Rangliste“ ordnet alle Allianzen nach der Summe der Punkte ihrer Mitglieder. KI-Imperien bilden untereinander eigene kleine Allianzen und teilen ihre Aufklärung; mit Spielern verbünden sie sich nicht.',
       ],
     },
   },

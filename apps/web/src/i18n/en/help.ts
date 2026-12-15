@@ -24,7 +24,7 @@ export const help: Messages['help'] = {
   faqItems: {
     attacked: {
       q: 'How do I notice that I was attacked?',
-      a: () => 'An attack or spy mission shows a notice at the bottom, with a sound if you like. When you come back after a while, “While you were away” sums everything up, and in the background the tab title counts new attacks. All combat and spy reports are under “Reports”.',
+      a: () => 'An attack or spy mission shows a notice at the bottom, with a sound if you like. When you come back after a while, “While you were away” sums everything up, and in the background the tab title counts new attacks. All combat and spy reports are under “Reports”. You can see incoming fleets earlier if a full recon report spots them: a warning appears, and the “Protection & threats” panel in the Command Center shows them until they arrive.',
     },
     defend: {
       q: 'How do I defend myself?',
@@ -48,7 +48,7 @@ export const help: Messages['help'] = {
     },
     fleets: {
       q: 'Where do I see which fleets are on the way?',
-      a: () => 'Under “Shipyard & Fleet” you find your attack fleets and spy missions with target and arrival, and also in the galaxy under fleet movements.',
+      a: () => 'Under fleet movements: in the Command Center, under “Shipyard & Fleet” and in the galaxy, each with target, arrival and return flight. That is also where you recall fleets and spies on their outbound flight.',
     },
     dismiss: {
       q: 'Can I get rid of ships again?',
@@ -120,6 +120,8 @@ export const help: Messages['help'] = {
     specialShip: { term: 'Special ship', text: () => 'One ship per race with a special ability, unlocked by the research Special Projects.' },
     homeSector: { term: 'Home sector', text: () => 'Where your ships are when they are not on the way. Only combat ships in the home sector defend.' },
     score: { term: 'Score', text: () => 'Value of your empire from quadrants, facilities, ships and research. The ranking is based on it.' },
+    alliance: { term: 'Alliance', text: (v: HelpValues) => `A pact of up to ${v.allianceMax} players in an online game. Members do not attack or spy on each other and share a chat channel.` },
+    season: { term: 'Season', text: () => 'An online game with a start and an end. At the end the ranking becomes the final standings, then a new season begins with a new galaxy.' },
   },
   strategiesLabel: 'Play styles',
   strategyHow: 'How it works',
@@ -212,16 +214,18 @@ export const help: Messages['help'] = {
       summary: () => [
         'Every tab and every help topic has its own address, and the browser back button works as usual.',
         'Notifications, sounds, language, theme and graphics are set in the menu under “Settings”.',
+        'You arrange the Command Center yourself: show or hide panels, move them, widen them and set each one up.',
       ],
       facts: () => [],
       body: () => [
         'Every tab has its own address, for example #market for the market or #help/combat for a help topic. Single reports (#reports/…) and news versions (#news/…) have one too. Bookmarks and links lead straight there, and the browser back button returns to the previous tab.',
         'When you come back after a few ticks, "While you were away" sums up above the tab what happened: attacks, espionage, finished orders, rank and points – with links to the reports. While the game runs in a background tab, the tab title shows the number of new attacks and spy incidents, for example "(2) Quadrant Reign".',
-        'Important events – attack, battle report, espionage, mission, market, direct message – show a short notification at the bottom. In the menu under “Settings” you choose text and sound per event and set the volume.',
+        'The Command Center is your home view; clicking “QUADRANT REIGN” at the top left always takes you there. Under “Arrange” you show or hide panels (such as Idle, Protection & threats, Resource forecast, Ranking, Market and Notes), change their order and, on wide screens, their width from 1 to 3 columns. The gear in a panel header opens its settings, a click on the heading collapses it. Layout, settings and notes belong to your empire and are the same on every device; only you see them. In the notes, lines starting with “- [ ]” become a checklist you can tick off.',
+        'Important events – attack, battle report, espionage, mission, market, direct message, chat reaction – show a short notification at the bottom. In the menu under “Settings” you choose per event whether text, sound or a system notification appears, and set the volume.',
         'You can install the game as an app: via “Install app” in the browser menu, or on the iPhone via “Share → Add to Home Screen”. Once loaded, the single-player game then also runs without internet; online games still need a connection.',
         'With "Feedback" in the top bar you send bugs, ideas or balance notes straight to the developers – from single-player too. Only version, game mode, language, tick, race, tab and screen width are sent along; the dialog shows them first.',
         'Many headings have a “?” next to them: it opens the matching topic of this help directly. The search at the top finds terms in all topics.',
-        'In the menu you also choose language and theme and whether extra graphics for buildings and ships appear; on automatic the game shows them only on large screens.',
+        'In the menu you also choose language and theme and whether extra graphics for buildings and ships appear; on automatic the game shows them only on large screens. The pattern of your race in the background can be turned off on its own under Settings → Display.',
       ],
     },
     races: {
@@ -425,9 +429,10 @@ export const help: Messages['help'] = {
         "Recon shows the target's quadrants, facilities and resources, and with enough superiority also its ships and research. Theft steals part of its credits and titanium. Sabotage destroys combat ships.",
         "The success chance depends on your spy attack against the target's spy defense. Theft and sabotage are harder than recon. On failure you lose more spies, and the target learns who it was and how many spies of each type were sent and killed. Successful theft and sabotage stay anonymous and successful recon goes unnoticed – unless the target's trace analysis research identifies the sender.",
         `You get ${v.spyActions} spy action(s) per tick, some races one more; each mission uses one. Unused actions are lost unless the operations reserve research makes room: ${v.reserveActions} stored actions per level, and failed enemy spies lose ${v.reserveLosses} more per level. Rapid deployment adds ${v.rapidActions} actions per tick and level; fractions add up to whole actions. For each mission you choose how many of your spy ships with spy attack go along, several types together; their spy attack adds up and losses hit the types proportionally.`,
-        `How much a recon report contains depends on the ratio of your spy attack to the target's spy defense: below ${v.reconExtended} only quadrants, facilities and resources (basic), from ${v.reconExtended} also the ships at home (extended), from ${v.reconFull} the research as well (full). More spies, cloaking fields and intelligence centers therefore also give you more detailed reports.`,
+        `How much a recon report contains depends on the ratio of your spy attack to the target's spy defense: below ${v.reconExtended} only quadrants, facilities and resources (basic), from ${v.reconExtended} also the ships at home (extended), from ${v.reconFull} the research as well and the target's fleets currently underway, with destination, ships and arrival (full). If one of them is heading for you or a member of your alliance, an “Enemy fleet incoming!” warning appears. More spies, cloaking fields and intelligence centers therefore also give you more detailed reports.`,
         'The AI, too, only knows your empire from its recon reports, its combat reports and your public score. Strong spy defense therefore also protects you from targeted attacks: whoever cannot scout you has to guess your strength. If an AI attack on you fails, it remembers for a while that you were at least that strong.',
         `Spies take ${v.spyTravel} ticks to reach the target. The mission is carried out on arrival, and that is when you get the report and the loot of a theft. The survivors take as long to return. While they are away, they do not count towards your espionage defense. Your missions are listed under fleet movements; the target only notices the spies when they arrive.`,
+        'The spy calculator helps before a mission: in the combat calculator, switch to “Espionage” at the top. With the opponent from a report it shows success chance, report level, losses and loot, and how many spies a full report needs; it hands the chosen spies to the spy form.',
       ],
     },
     combat: {
@@ -449,7 +454,7 @@ export const help: Messages['help'] = {
         'While a fleet is still on its way out, you can recall it under fleet movements. It turns back without a battle and takes as long to return as it has already been flying (at least 1 tick). The revenge right and the attack cooldown on the target stay used; the target does not notice the attack. Spies can be recalled the same way.',
         `On arrival your fleet fights the combat ships in the target's home sector. Quadrants do not defend themselves; only the research Planetary Bulwarks adds +${v.bulwarkPerLevel} defense per quadrant and level. Both sides vary slightly at random.`,
         'The combat report breaks down your own power (ships, planetary bulwarks, each bonus and chance) and shows your loss rate. As the attacker you learn the target’s defense only as a rough estimate, such as “slightly weaker” – exact values come from a recon report. As the defender you see the attack power with ships, combined bonuses and chance.',
-        'The combat calculator (#calculator) predicts an attack: take the opponent from a recon report – from the list, via “Copy report” or as selected report text – or enter race, quadrants, ships, research and facilities yourself. It shows the defense power, your chance to win, the expected losses and how many ships are missing for a certain victory. “Minimum fleet” plans only as many ships from home as that needs, smaller ones first. Your own bonuses are included automatically. With a target chosen, “Use in attack form” takes the fleet into the attack.',
+        'The combat calculator (#calculator) predicts an attack: take the opponent from a recon report – from the list, via “Copy report” or as selected report text – or enter race, quadrants, ships, research and facilities yourself. It shows the defense power, your chance to win, the expected losses and how many ships are missing for a certain victory. “Minimum fleet” plans only as many ships from home as that needs, smaller ones first. Your own bonuses are included automatically. If a full report shows enemy fleets that return home before you arrive, it counts them in (can be turned off). With a target chosen, “Use in attack form” takes the fleet into the attack.',
         `A victory conquers ${v.conquestRate} of the target's quadrants, but at most ${v.conquestCap} of your own quadrants. No empire drops below ${v.minQuadrants} quadrants. Both sides lose ships, the loser more. Races with recycling then receive credits from the wreckage. The research Invasion Doctrine raises conquest by ${v.invasionPerLevel} per level; Salvage Teams recover ${v.salvagePerLevel} per level of the titanium of your destroyed combat ships.`,
       ],
     },
@@ -474,6 +479,7 @@ export const help: Messages['help'] = {
           : `Size corridor: you can attack or spy on empires with at least ${v.corridorMin} of your quadrants. There is no upper limit. Score, facilities and ships do not count for it; the galaxy and the ranking show the quadrant count of every empire.`,
         `You can attack the same target again only ${v.cooldown} ticks after your last attack on it.`,
         `Right of revenge: if you are attacked, you may attack and spy on the attacker for ${v.revengeTicks} ticks even outside the size corridor (that is, even if they are too small). Your first counter-attack uses up the right; newbie protection and the cooldown still apply.`,
+        `Alliances: members of the same alliance can neither attack nor spy on each other, and not for ${v.allianceExitProtection} ticks after leaving or being removed. The galaxy shows cooldown and right of revenge as a label next to the name; targets without a label can be attacked right away.`,
         `Siege status: counts how often an empire lost a defense in the last ${v.siegeWindow} ticks. White: never, full losses. Yellow: once, in a further lost battle it loses only ${v.siegeYellow} of the usual quadrants and ships. Red: more than once, only ${v.siegeRed}. Repelled attacks do not count. The galaxy shows the status of every empire.`,
         `Size protection: if an empire with more quadrants attacks, the defender loses fewer quadrants and ships – the fewer, the bigger the gap. Against an attacker twice its size it loses only ${v.sizeDouble} of the usual losses. Size protection comes on top of the siege status; the combat report and the combat calculator show it.`,
       ],
@@ -555,9 +561,10 @@ export const help: Messages['help'] = {
       body: () => [],
     },
     online: {
-      title: 'Online games & late joiners',
+      title: 'Online games, seasons & late joiners',
       summary: (v: HelpValues) => [
         'Online, everyone plays in the same galaxy. Ticks keep running on the server even while you are not connected.',
+        'An online game is a season: it ends at an announced time, and then the next one begins.',
         'Late joiners get quadrants, capital and longer newbie protection to catch up.',
       ],
       facts: (v: HelpValues) => [
@@ -566,8 +573,32 @@ export const help: Messages['help'] = {
       ],
       body: (v: HelpValues) => [
         'Online, everyone plays in the same galaxy. Ticks keep running on the server while you are disconnected. Your saved access brings you back to your empire.',
-        'In the “Chat” tab you write to every player in the game, in your own rooms or privately. Commands start with “/”: /create and /join open a room (anyone who knows the name can join; its tab appears only after joining), /msg sends a direct message, /help lists all commands. Clicking a name offers direct message, block and report. You no longer see blocked empires anywhere, and they cannot message you directly. Reports go to the game masters with the latest visible messages.',
+        'In the “Chat” tab you write to every player in the game, in your own rooms or privately. Commands start with “/”: /create and /join open a room (anyone who knows the name can join; its tab appears only after joining), /msg sends a direct message, /help lists all commands. Clicking a name offers direct message, block and report. You no longer see blocked empires anywhere, and they cannot message you directly. Reports go to the game masters with the latest visible messages. You can react to messages with an emoji; when someone reacts to yours, you get a notification. “Load older messages” brings back earlier messages of a conversation.',
+        'Seasons: the game masters announce the end of a season; every tab then shows when it ends. At that time ticks stop and the ranking becomes the final standings. If a victory condition is switched on, the season ends early when someone holds a large share of all points long enough; the season notice shows who is heading for it. Then the next season starts with a new galaxy, right away or after a break in which the old galaxy stays visible, frozen.',
+        'The Hall of Fame (ranking and start page) shows the winner and the final standings of every finished season. Your own ranks and points are in the “Account” tab under “My seasons”.',
         `Joining a running game gives you a head start: quadrants up to ${v.lateShare} of the average empire, capital to build on them, and longer newbie protection: ${v.lateProtectionShare} of the elapsed game time on top, at most ${v.lateMaxProtection} ticks.`,
+      ],
+    },
+    alliances: {
+      title: 'Alliances',
+      summary: (v: HelpValues) => [
+        `Online you team up with other players in an alliance of up to ${v.allianceMax} members. Members do not attack or spy on each other.`,
+        'You share a chat channel, learn about attacks on members and share recon reports.',
+      ],
+      facts: (v: HelpValues) => [
+        ['Members', `at most ${v.allianceMax}`],
+        ['Protection after leaving or removal', `${v.allianceExitProtection} ticks`],
+        ['Rejoining the same alliance', `after ${v.allianceRejoin} ticks`],
+        ['Founder inactive, handover after', `${v.allianceFounderInactive} ticks`],
+      ],
+      body: (v: HelpValues) => [
+        `In the “Alliance” tab you found an alliance with a name and tag for up to ${v.allianceMax} players. The tag appears after the members' names everywhere; clicking it shows the founder, rank and members of the alliance.`,
+        'In the profile the founder sets a short description and how new members join: open (anyone can join directly), by application or invitation only. In the list of all alliances you join open alliances or apply; the founder accepts or rejects applications. Only the founder can invite and remove members.',
+        'Members can neither attack nor spy on each other. When a member is attacked, the others learn after the battle who attacked and how it ended, also in the alliance chat; cloaked attackers stay unknown.',
+        'You share recon reports on purpose: with a checkbox when starting espionage (set the default in the settings) or afterwards with “Share with alliance” on the report. Shared reports are listed under “Alliance” in the reports and, with their source, in recon, the attack form and the combat calculator. If a member spots a fleet heading for one of you, the warning also appears in the alliance chat.',
+        `After leaving or being removed you do not attack each other for ${v.allianceExitProtection} ticks, and you can only rejoin the same alliance after ${v.allianceRejoin} ticks. While a fleet of an alliance is heading for you, you can only join it afterwards.`,
+        `The member list shows quadrants, when someone was last active and how long their newbie protection still lasts. If the founder leaves or is inactive for ${v.allianceFounderInactive} ticks, the active member who has been in the alliance longest takes over. When the last member leaves, the alliance is dissolved.`,
+        'The alliance ranking under “Ranking” orders all alliances by the sum of their members\' points. AI empires form small alliances among themselves and share their recon; they do not ally with players.',
       ],
     },
   },

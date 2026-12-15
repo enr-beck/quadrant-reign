@@ -195,7 +195,7 @@ forEachWidth((width) => {
     await expectMobileLayout(page, width, 'Hilfe: Erste Schritte');
     await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-631c-hilfe-erste-schritte.png`, fullPage: true });
     await page.getByRole('navigation', { name: 'Themen' }).getByRole('link', { name: 'Glossar' }).tap();
-    await expect(page.locator('#help-glossary .help-glossary > div')).toHaveCount(20);
+    await expect(page.locator('#help-glossary .help-glossary > div')).toHaveCount(22);
     await expectMobileLayout(page, width, 'Hilfe: Glossar');
     await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-${width}-631d-hilfe-glossar.png`, fullPage: true });
     await page.getByRole('link', { name: 'Zurück zum Start' }).first().tap();
