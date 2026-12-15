@@ -1,6 +1,6 @@
 # Phase 139: Flotten-Rücklage der KI
 
-> Übersicht: [plan.md](plan.md) · Stand: 🚧 in Arbeit (Backlog B „KI hält zu wenig Flotte zur Verteidigung zurück“, Live-Auswertung 2026-12-15)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ umgesetzt 2026-12-16 (Version 0.101.0; Backlog B „KI hält zu wenig Flotte zur Verteidigung zurück“, Live-Auswertung 2026-12-15)
 
 ## Ausgangslage
 `chooseAttackFleet` (`ai.ts`) schickt bei jedem Angriff fest `AI_ATTACK_FLEET_SHARE` = 80 % jeder Angriffsschiffsart los, gleich für alle Rassen und Strategien. Daheim bleiben nur reine Verteidiger (Angriff 0); Spezialschiffe mit Flottenwirkung fliegen alle mit. `aiAttack` prüft nicht, ob schon eine eigene Angriffsflotte unterwegs ist: Ein zweiter Angriff im Anflug- oder Rückflugfenster nimmt wieder 80 % vom Rest, daheim bleiben dann 20 %, 4 %, … Auch gemeldete feindliche Flotten im Anflug (`threatSpotted`, Phase 128) spielen keine Rolle.
@@ -30,8 +30,8 @@ Live-Beleg (Season 2, Tick 1941, 0.100.0, Angriffsprotokoll `hostility`, siehe B
 - [x] game-core: `chooseAttackFleet(empire, share)` mit Profilanteil; `aiAttack` zählt eigene Angriffsflotten und prüft bemerkte Bedrohungen vor dem Würfeln bzw. vor der Zielwahl (Determinismus: PRNG-Verbrauch beachten)
 - [x] Unit-Tests (`test/aiFleetReserve.test.ts`): Anteil je Strategie; kein Angriff bei Höchstzahl erreicht; Angriff wieder möglich nach Rückkehr; kein Angriff bei bemerkter Bedrohung, wieder möglich nach Ankunft; Spione zählen nicht als Angriffsflotte
 - [x] Simulation: Startwerte per `--set … --ab 1` bzw. `simulate:compare` festlegen; Ziel: weniger Niederlagen der KI ohne Einbruch ihres Wachstums, Kollektiv nicht weiter verstärkt; Ergebnis im Statuslog
-- [ ] Hilfe/Spielanleitung prüfen, ob das KI-Verhalten dort beschrieben ist (`docs/gameplay*.md`, `npm run docs` falls Tabellen betroffen)
-- [ ] Version 0.101.0, CHANGELOG, Neuigkeiten (`/release`)
+- [x] Hilfe/Spielanleitung prüfen, ob das KI-Verhalten dort beschrieben ist (`docs/gameplay*.md`, `npm run docs` falls Tabellen betroffen)
+- [x] Version 0.101.0, CHANGELOG, Neuigkeiten (`/release`)
 
 ## Statuslog
 - 2026-12-16: Phase angelegt (Backlog B, Live-Auswertung 2026-12-15; Entscheidungen des Users zu Sperre, Anteil und Bedrohung).
@@ -43,6 +43,8 @@ Live-Beleg (Season 2, Tick 1941, 0.100.0, Angriffsprotokoll `hostility`, siehe B
   - Punkte je KI-Rasse: Kollektiv −25 % (923k → 689k, der Ausreißer schrumpft), Terraner −10 %; Sylphen +67 %, Drakoniden +35 %, Pyrarchen und Umbriten +32 %, Lumen +29 %, Nyxari +23 %, Korund +11 %. Alle KIs zusammen +3 % Punkte, +5 % Quadranten.
   - Aktive Spieler −3 % Punkte; KI-Angriffe auf sie −25 % (63 → 47). Die Simulationsspieler greifen selten an und bilden die Live-Raubzüge nicht ab, die Wirkung gegen menschliche Angreifer zeigt erst die Live-Auswertung.
   - **Variante 2 Flotten für alle** (`--set ai.<rasse>.maxAttackFleets=2 --ab 1`, gegen die neue Einstellung): KI-Angriffe +75 %, Verteidigung je Quadrant −15 bis −51 %, Kollektiv wieder +28 %, schwache Rassen −10 bis −30 %. Fast das alte Bild, also bleibt es bei **1 Flotte** (Strategie `attack` 2).
+
+- 2026-12-16: Hilfe-Prüfung (fällig mit 0.101.0) abgearbeitet, siehe `planning/docs-review.md`; Flotten-Rücklage selbst braucht keinen Hilfetext. Version 0.101.0 mit CHANGELOG und Neuigkeiten vorbereitet, noch nicht getaggt.
 
 ## Offene Punkte
 - Entschieden: Auch zurückkehrende Flotten zählen gegen die Höchstzahl, weil ihre Schiffe daheim genauso fehlen.

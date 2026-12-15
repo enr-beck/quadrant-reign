@@ -5,6 +5,13 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.101.0': {
+    title: 'KI hält Flotte zur Verteidigung zurück',
+    items: [
+      changed('Die KI-Imperien schicken nur noch eine Angriffsflotte zur Zeit los und starten keinen neuen Angriff, solange sie eine feindliche Flotte im Anflug auf sich bemerkt haben. Daheim bleibt dadurch deutlich mehr Verteidigung: Eine KI, deren Flotte gerade unterwegs ist, ist keine leichte Beute mehr. Aggressive KIs dürfen zwei Flotten gleichzeitig schicken, verteidigungsbereite KIs schicken weniger Schiffe pro Angriff.'),
+      changed('Hilfe und Spielanleitung erklären jetzt auch die Darstellungsgröße und wo du Datenschutzerklärung und Impressum findest.'),
+    ],
+  },
   '0.100.0': {
     title: 'Neue Adresse, Datenschutz und Impressum',
     items: [

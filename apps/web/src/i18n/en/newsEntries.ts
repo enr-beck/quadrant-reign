@@ -3,6 +3,13 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.101.0': {
+    title: 'AI keeps a fleet at home for defence',
+    items: [
+      changed('AI empires now send only one attack fleet at a time and launch no new attack while they have spotted a hostile fleet heading for them. Much more defence stays at home: an AI whose fleet is away is no longer easy prey. Aggressive AIs may send two fleets at once, defensive AIs send fewer ships per attack.'),
+      changed('Help and the gameplay guide now also explain the interface size and where to find the privacy policy and the imprint.'),
+    ],
+  },
   '0.100.0': {
     title: 'New address, privacy policy and imprint',
     items: [

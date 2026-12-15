@@ -367,7 +367,7 @@ Läuft das Spiel in einem Tab im Hintergrund, zählt der Tab-Titel neue Angriffe
 
 ![Hilfe mit Themen und Suche](screenshots/de/11-help.webp)
 
-Der Reiter *Hilfe* erklärt jede Regel mit den aktuellen Zahlen des Spiels und hat eine Volltextsuche. Das kleine „?“ neben vielen Überschriften öffnet direkt das passende Hilfe-Thema. *Neuigkeiten* listet, was sich in jeder Version geändert hat. Erscheint eine neue Version, während das Spiel offen ist, bietet ein Hinweis oben auf der Seite einen Link zum Neuladen; dein Spielstand bleibt erhalten.
+Der Reiter *Hilfe* erklärt jede Regel mit den aktuellen Zahlen des Spiels und hat eine Volltextsuche. Das kleine „?“ neben vielen Überschriften öffnet direkt das passende Hilfe-Thema. *Neuigkeiten* listet, was sich in jeder Version geändert hat. Datenschutzerklärung und Impressum stehen unten auf dem Startbildschirm und unter jeder Ansicht. Erscheint eine neue Version, während das Spiel offen ist, bietet ein Hinweis oben auf der Seite einen Link zum Neuladen; dein Spielstand bleibt erhalten.
 
 ## Auf dem Smartphone
 
