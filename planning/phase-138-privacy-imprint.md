@@ -70,7 +70,8 @@ Datenexport für Spieler gibt es (`exportAccount`, Imperium, Chat, Admin-Einträ
   - Doku: README, Hilfe-Links, CLAUDE.md-Abschnitt „Veröffentlichen“
 - [ ] AP 3 Fristen: unerledigte Chat-Meldungen begrenzen oder in der Erklärung begründen; Sicherungen „vor Wiederherstellung“ mit Altersgrenze oder Hinweis
 - [x] AP 4 Web 2026-12-15: Routen `#privacy`/`#imprint` (`route.ts`, eigene Seite über dem Spiel wie `#gameplay`, Rückweg zum letzten Reiter), `views/Legal.tsx` mit `LegalLinks` (Startbildschirm unten, im Spiel unter jeder Ansicht, Umzugsseite verlinkt die neue Adresse). Texte im neuen Sprachbereich `i18n/de|en/legal.ts` (Fristen aus der Datenaufnahme). Betreiberangaben aus `./imprint.json` (`legal/imprint.ts`, Format im Kopf von `setup-server.sh`; fehlt sie, Hinweis statt leerer Zeilen); Service Worker cacht `imprint.json` nicht
-- [ ] AP 4b live: `/etc/quadrant-reign/public/imprint.json` anlegen (User liefert Name, Anschrift, E-Mail); Texte mit Generator abgleichen (User)
+- [x] AP 4b live 2026-12-15: `/etc/quadrant-reign/public/imprint.json` angelegt (Angaben vom User, nur auf dem Server), Impressum und Datenschutz zeigen sie
+- [ ] Texte mit Generator abgleichen (User), AV-Vertrag Hetzner (User)
 - [ ] AP 5 Text mit Generator abgleichen (User), AV-Vertrag Hetzner (User), Anschrift bzw. c/o-Dienst (User)
 - [ ] Version 0.100.0, CHANGELOG, Neuigkeiten (`/release`)
 
