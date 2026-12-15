@@ -29,6 +29,7 @@ Feedback #31: Ein Spieler empfindet die nach dem Rückruf weiterlaufende Sperre 
 ## Statuslog
 - 2026-12-15: Phase angelegt (Feedback #31, Zustimmung des Users).
 - 2026-12-15: Umgesetzt in `fleetLaunch.ts` (`describeLaunch` beim Start, `undoLaunch` beim Rückruf), `refundSpyAction` in `spyActions.ts`. 7 neue Fälle in `fleetRecall.test.ts`, zwei exakte Flottenvergleiche (`fleets`, `espionage`) um `launch` ergänzt. Typecheck ✅, Unit-Tests 1720/1720 ✅, Web-Build ✅, E2E `combat.spec.ts` „zurückrufen“ (chromium) ✅.
+- 2026-12-15: Veröffentlicht als `v0.98.0` (Commit 3ec0042, zusammen mit den Phasen 129–135). Vor dem Tag CI ✅ und vollständiger E2E-Lauf ✅ (chromium, mobile, iphone); Release, Pages und Deploy server ✅; `/health` meldet 0.98.0, Protokoll 53, Tick 1907.
 
 ## Offene Punkte
 - Nach dem Deployment dem Spieler aus Feedback #31 Bescheid geben (User).
