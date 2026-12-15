@@ -7,6 +7,7 @@ import { hasRevengeRight } from '../src/protection';
 import { REASONS } from '../src/reasons';
 import { updateEmpire } from '../src/state';
 import type { GameState, PlayerAction } from '../src/types';
+import { getSpyActionCapacity } from '../src/spyActions';
 import { reasonOf, runTicks, testGame } from './helpers';
 
 const A = 'empire-01';
@@ -66,16 +67,75 @@ describe('RECALL_FLEET – Ablauf', () => {
     expect(runTicks(s, 1).empires[A]!.ships.drakonidWyrmDreadnought).toBe(20);
   });
 
-  it('Racherecht, Angriffssperre und Statistik vom Start bleiben bestehen', () => {
+  it('Rückruf hebt Angriffssperre und Statistik des Starts auf (Phase 136)', () => {
+    const g = game();
+    let s = applyAction(updateEmpire(g, A, (e) => ({ ...e, ships: { ...e.ships, drakonidWyrmDreadnought: 25 } })), attack);
+    const second: PlayerAction = { ...attack, ships: { drakonidWyrmDreadnought: 5 } };
+    expect(reasonOf(s, second)).toBe(REASONS.ATTACK_COOLDOWN);
+    expect(s.empires[A]!.stats.attacks).toBe(1);
+    s = applyAction(runTicks(s, 1), recall());
+    expect(s.empires[A]!.lastAttackTickByTarget).not.toHaveProperty(B);
+    expect(s.empires[A]!.stats.attacks).toBe(0);
+    expect(validateAction(s, second)).toEqual({ ok: true });
+  });
+
+  it('frühere Angriffssperre kommt mit ihrem alten Wert zurück', () => {
     let s = game();
-    s = updateEmpire(s, A, (e) => ({ ...e, revengeUntilByTarget: { [B]: s.tick + 100 } }));
-    expect(hasRevengeRight(s, s.empires[A]!, B)).toBe(true);
+    s = updateEmpire(s, A, (e) => ({ ...e, lastAttackTickByTarget: { [B]: s.tick - 50 } }));
+    s = applyAction(applyAction(s, attack), recall());
+    expect(s.empires[A]!.lastAttackTickByTarget[B]).toBe(s.tick - 50);
+  });
+
+  it('verbrauchtes Racherecht kommt mit seinem ursprünglichen Ablauf zurück', () => {
+    let s = game();
+    const until = s.tick + 100;
+    s = updateEmpire(s, A, (e) => ({ ...e, revengeUntilByTarget: { [B]: until } }));
     s = applyAction(s, attack);
-    s = applyAction(s, recall());
     expect(hasRevengeRight(s, s.empires[A]!, B)).toBe(false);
+    s = applyAction(runTicks(s, 1), recall());
+    expect(s.empires[A]!.revengeUntilByTarget[B]).toBe(until);
+  });
+
+  it('inzwischen abgelaufenes Racherecht bleibt weg', () => {
+    let s = game();
+    const until = s.tick + 1;
+    s = updateEmpire(s, A, (e) => ({ ...e, revengeUntilByTarget: { [B]: until } }));
+    s = applyAction(runTicks(applyAction(s, attack), 2), recall());
+    expect(hasRevengeRight(s, s.empires[A]!, B)).toBe(false);
+  });
+
+  it('Sperre eines späteren Angriffs auf dasselbe Ziel bleibt bestehen', () => {
+    let s = applyAction(game(), attack);
+    // Sperre manuell auf einen späteren Start setzen, als wäre inzwischen ein zweiter Angriff gestartet worden.
+    s = updateEmpire(s, A, (e) => ({ ...e, lastAttackTickByTarget: { [B]: s.tick + 13 } }));
+    s = applyAction(s, recall());
+    expect(s.empires[A]!.lastAttackTickByTarget[B]).toBe(s.tick + 13);
+  });
+
+  it('Flotten älterer Spielstände ohne launch behalten die Folgen des Starts', () => {
+    let s = applyAction(game(), attack);
+    s = updateEmpire(s, A, (e) => ({ ...e, fleets: e.fleets.map(({ launch: _, ...f }) => f) }));
+    s = applyAction(s, recall());
     expect(s.empires[A]!.lastAttackTickByTarget[B]).toBe(s.tick);
     expect(s.empires[A]!.stats.attacks).toBe(1);
-    expect(reasonOf(s, attack)).toBe(REASONS.ATTACK_COOLDOWN);
+  });
+
+  it('Spione: Spionageaktion und Statistik kommen zurück, höchstens bis zur Obergrenze', () => {
+    const spy: PlayerAction = { type: 'SPY', empireId: A, targetId: B, mission: 'recon', spies: { drakonidMistStalker: 4 } };
+    const s0 = game();
+    const before = s0.empires[A]!.spyActions;
+    let s = applyAction(s0, spy);
+    expect(s.empires[A]!.spyActions).toBe(before - 1);
+    expect(s.empires[A]!.lastSpyTickByTarget[B]).toBe(s.tick);
+    s = applyAction(s, recall());
+    expect(s.empires[A]!.spyActions).toBe(before);
+    expect(s.empires[A]!.stats.spyMissions).toBe(0);
+    expect(s.empires[A]!.lastSpyTickByTarget).not.toHaveProperty(B);
+
+    s = applyAction(s0, spy);
+    s = updateEmpire(s, A, (e) => ({ ...e, spyActions: getSpyActionCapacity(e) }));
+    s = applyAction(s, recall());
+    expect(s.empires[A]!.spyActions).toBe(getSpyActionCapacity(s.empires[A]!));
   });
 
   it('Spione kehren ohne Mission und Bericht zurück', () => {

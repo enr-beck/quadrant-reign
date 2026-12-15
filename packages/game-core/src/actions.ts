@@ -9,6 +9,7 @@ import {
   SPY_TRAVEL_TICKS,
 } from './constants';
 import { appendEvents } from './events';
+import { describeLaunch, undoLaunch } from './fleetLaunch';
 import {
   getAnnexCost,
   getAnnexTicks,
@@ -339,7 +340,7 @@ function applyValidAction(state: GameState, action: PlayerAction): GameState {
           ships: subtractShips(e.ships, ships),
           fleets: [
             ...e.fleets,
-            { id: fleetId, targetId: action.targetId, ships, phase: 'outbound', ticksLeft: travelTicks, travelTicks },
+            { id: fleetId, targetId: action.targetId, ships, phase: 'outbound', ticksLeft: travelTicks, travelTicks, launch: describeLaunch(e, action.targetId, state.tick, 'attack') },
           ],
           lastAttackTickByTarget: { ...e.lastAttackTickByTarget, [action.targetId]: state.tick },
           stats: { ...e.stats, attacks: e.stats.attacks + 1 },
@@ -360,12 +361,12 @@ function applyValidAction(state: GameState, action: PlayerAction): GameState {
     }
     case 'RECALL_FLEET': {
       // Phase 119: Die Flotte kehrt um; der Rückflug dauert so lange wie der bisherige Hinflug.
-      // Racherecht, Angriffssperre und Statistik vom Start bleiben bewusst bestehen.
+      // Phase 136: Der Rückruf nimmt zurück, was der Start ausgelöst hat (Sperre, Racherecht, Statistik, Spionageaktion).
       const empire = state.empires[action.empireId]!;
       const fleet = empire.fleets.find((f) => f.id === action.fleetId)!;
       const returnTicks = getRecallTicks(empire, fleet);
       const next = updateEmpire(state, action.empireId, (e) => ({
-        ...e,
+        ...undoLaunch(e, fleet, state.tick),
         fleets: e.fleets.map((f) => (f.id === fleet.id ? { ...f, phase: 'returning' as const, ticksLeft: returnTicks } : f)),
       }));
       return appendEvents(next, [
@@ -391,7 +392,7 @@ function applyValidAction(state: GameState, action: PlayerAction): GameState {
         ships: subtractShips(e.ships, spies),
         fleets: [
           ...e.fleets,
-          { id: fleetId, targetId: action.targetId, ships: spies, phase: 'outbound', ticksLeft: SPY_TRAVEL_TICKS, travelTicks: SPY_TRAVEL_TICKS, mission: action.mission, ...(action.share === true ? { share: true as const } : {}) },
+          { id: fleetId, targetId: action.targetId, ships: spies, phase: 'outbound', ticksLeft: SPY_TRAVEL_TICKS, travelTicks: SPY_TRAVEL_TICKS, mission: action.mission, ...(action.share === true ? { share: true as const } : {}), launch: describeLaunch(e, action.targetId, state.tick, 'spy') },
         ],
         spyActions: spendSpyAction(e),
         stats: { ...e.stats, spyMissions: e.stats.spyMissions + 1 },

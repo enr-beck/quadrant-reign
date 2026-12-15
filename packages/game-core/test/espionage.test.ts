@@ -291,7 +291,7 @@ describe('SPY – Flugzeit (Phase 49)', () => {
     expect(a.spyActions).toBe(s.empires[A]!.spyActions - 1);
     expect(a.stats.spyMissions).toBe(1);
     expect(a.fleets).toEqual([
-      { id: s.nextFleetId, targetId: B, ships: { nyxariWhisperScout: 30 }, phase: 'outbound', ticksLeft: SPY_TRAVEL_TICKS, travelTicks: SPY_TRAVEL_TICKS, mission: 'recon' },
+      { id: s.nextFleetId, targetId: B, ships: { nyxariWhisperScout: 30 }, phase: 'outbound', ticksLeft: SPY_TRAVEL_TICKS, travelTicks: SPY_TRAVEL_TICKS, mission: 'recon', launch: { tick: s.tick } },
     ]);
     expect(next.events.find((e) => e.type === 'FLEET_LAUNCHED')).toMatchObject({
       empireId: A,

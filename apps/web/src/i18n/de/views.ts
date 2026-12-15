@@ -126,7 +126,7 @@ export const overview = {
   recall: 'Zurückrufen',
   recallLabel: (id: N) => `Flotte #${id} zurückrufen`,
   recallConfirm: (id: N, ticks: N) =>
-    `Flotte #${id} zurückrufen? Rückkehr in ${ticks} Tick(s). Racherecht und Angriffssperre auf das Ziel bleiben verbraucht.`,
+    `Flotte #${id} zurückrufen? Rückkehr in ${ticks} Tick(s). Angriffssperre und Racherecht gelten wieder wie vor dem Start.`,
   recallFinal: 'Ja, zurückrufen',
   recallCancel: 'Weiterfliegen',
   spyMission: (mission: string) => `Spione (${mission})`,

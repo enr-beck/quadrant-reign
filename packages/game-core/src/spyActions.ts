@@ -37,6 +37,11 @@ export function spendSpyAction(empire: Pick<Empire, 'spyActions'>): number {
   return tidy(empire.spyActions - 1);
 }
 
+/** Vorrat nach einem Rückruf (Phase 136): die Aktion kommt zurück, höchstens bis zur Obergrenze. */
+export function refundSpyAction(empire: SpyActionEmpire & Pick<Empire, 'spyActions'>): number {
+  return Math.min(getSpyActionCapacity(empire), tidy(empire.spyActions + 1));
+}
+
 /**
  * Vernichtet einen Anteil der angesparten ganzen Spionageaktionen (Phase 83, Rassenbonus enemySpyActionsDestroyed),
  * kaufmännisch gerundet; ein angesparter Bruchteil bleibt erhalten.

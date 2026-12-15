@@ -387,6 +387,18 @@ export interface Fleet {
   mission?: SpyMission;
   /** Phase 124: Bericht bei Ankunft mit der Allianz teilen (nur Spione) */
   share?: true;
+  /** Phase 136: was der Start ausgelöst hat, damit ein Rückruf es zurücknehmen kann; fehlt bei älteren Spielständen */
+  launch?: FleetLaunch;
+}
+
+/**
+ * Folgen eines Flottenstarts (Phase 136). tick = Start-Tick (Wert in lastAttackTickByTarget bzw. lastSpyTickByTarget),
+ * previousTick = Wert davor, revengeUntil = Ablauf des dabei verbrauchten Racherechts (nur Angriffe).
+ */
+export interface FleetLaunch {
+  tick: number;
+  previousTick?: number;
+  revengeUntil?: number;
 }
 
 /** Kampfrelevante Daten eines Imperiums (echter Kampf und Kampfrechner nutzen dieselben Formeln darauf). */

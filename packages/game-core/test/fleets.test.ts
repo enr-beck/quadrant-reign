@@ -53,7 +53,7 @@ describe('LAUNCH_ATTACK – Ablauf', () => {
     const e = s.empires[A]!;
     expect(e.ships.drakonidWyrmDreadnought).toBeUndefined();
     expect(e.fleets).toEqual([
-      { id: 1, targetId: B, ships: { drakonidWyrmDreadnought: 20 }, phase: 'outbound', ticksLeft: TRAVEL, travelTicks: TRAVEL },
+      { id: 1, targetId: B, ships: { drakonidWyrmDreadnought: 20 }, phase: 'outbound', ticksLeft: TRAVEL, travelTicks: TRAVEL, launch: { tick: before.tick } },
     ]);
     expect(getUsedCapacity(e)).toBe(getUsedCapacity(before.empires[A]!));
     expect(e.lastAttackTickByTarget[B]).toBe(before.tick);

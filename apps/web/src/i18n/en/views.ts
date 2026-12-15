@@ -117,7 +117,7 @@ export const overview: Messages['overview'] = {
   recall: 'Recall',
   recallLabel: (id: N) => `Recall fleet #${id}`,
   recallConfirm: (id: N, ticks: N) =>
-    `Recall fleet #${id}? It returns in ${ticks} tick(s). Revenge right and attack cooldown on the target stay used.`,
+    `Recall fleet #${id}? It returns in ${ticks} tick(s). Attack cooldown and revenge right are restored to how they were before the launch.`,
   recallFinal: 'Yes, recall',
   recallCancel: 'Keep flying',
   spyMission: (mission: string) => `Spies (${mission})`,
