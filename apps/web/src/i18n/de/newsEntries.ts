@@ -14,6 +14,7 @@ export const newsEntries = {
       added('Die Mitgliederliste deiner Allianz zeigt Quadranten, wann jemand zuletzt aktiv war und wie lange der Anfängerschutz noch läuft. Ist der Gründer 432 Ticks lang inaktiv, übernimmt das am längsten dabei gebliebene aktive Mitglied.'),
       changed('Hinter den Kulissen: Für das Balancing lässt sich das Spiel jetzt viel genauer simulieren, etwa wofür Punkte vergeben werden, wie sich Vorräte entwickeln, wie es Späteinsteigern ergeht und wie unterschiedliche Spielweisen der KI abschneiden. Am Spiel selbst ändert sich dadurch noch nichts.'),
       fixed('Das Startdatum der laufenden Season stimmt wieder (es stand fälschlich auf dem 3. Dezember).'),
+      fixed('Online gehen schnelle Klicks jetzt nacheinander an den Server, jeder geprüft gegen den neuesten Stand. Was nicht mehr geht (etwa eine volle Warteschlange), meldet ein Hinweis unten statt eines Textes oben neben „online“.'),
     ],
   },
   '0.97.1': {

@@ -524,7 +524,13 @@ function Game({ settingsMenu }: { settingsMenu: React.ReactNode }) {
           </div>
         </Suspense>
       </main>
-      <Toasts toasts={notifications.toasts} view={game.view} navigate={navigate} onDismiss={notifications.dismiss} />
+      <Toasts
+        toasts={notifications.toasts}
+        view={game.view}
+        navigate={navigate}
+        onDismiss={notifications.dismiss}
+        notice={game.online?.notice ? { code: game.online.notice, seq: game.online.noticeSeq, onDismiss: game.online.dismissNotice } : null}
+      />
     </div>
   );
 }

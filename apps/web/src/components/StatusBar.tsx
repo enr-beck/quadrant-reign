@@ -12,7 +12,6 @@ import {
 } from '@quadrant-reign/game-core';
 import { AUTO_TICK_OPTIONS, type AutoTickSeconds } from '../game/persistence';
 import type { GameApi, LocalControls, OnlineInfo } from '../game/useGame';
-import { codeText } from '../game/text';
 import { useI18n } from '../i18n/I18nContext';
 import { Icon, type IconName } from './Icon';
 import { ValueTip } from './ui';
@@ -186,14 +185,6 @@ function OnlineTickInfo({ online }: { online: OnlineInfo }) {
       <span className={online.connected ? 'connection good' : 'connection bad'} title={online.serverUrl}>
         {online.connected ? t.online : t.reconnecting}
       </span>
-      {online.notice && (
-        <span className="notice-inline" role="alert">
-          {codeText(i18n, online.notice)}{' '}
-          <button className="link" onClick={online.dismissNotice} aria-label={t.dismiss}>
-            ✕
-          </button>
-        </span>
-      )}
     </div>
   );
 }

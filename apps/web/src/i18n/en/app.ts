@@ -4,6 +4,7 @@ import type { Messages } from '../de.ts';
 type N = string;
 
 export const online: Messages['online'] = {
+  ACTIONS_PENDING: 'Too many actions at once – please wait a moment',
   NOT_CONNECTED: 'Not connected to the server',
   CONNECTION_FAILED: 'Server unreachable',
   REPLACED: 'Your empire was opened in another window',
@@ -210,6 +211,7 @@ export const settings: Messages['settings'] = {
 };
 
 export const notify: Messages['notify'] = {
+  rejected: 'Not carried out:',
   regionLabel: 'Notifications',
   kinds: {
     attacked: 'Attack on you',

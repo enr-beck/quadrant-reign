@@ -149,6 +149,8 @@ export interface OnlineState {
   error: OnlineError | null;
   /** Code eines Hinweises (abgelehnte Aktion, Protokollfehler im Spiel) */
   notice: string | null;
+  /** zählt jeden neuen Hinweis, damit auch ein gleicher Code wieder erscheint */
+  noticeSeq: number;
   /** Fehlgeschlagene Wiederverbindungsversuche in Folge */
   retries: number;
   /** Chat der Partie (alle sichtbaren Kanäle), älteste zuerst */
@@ -288,6 +290,7 @@ export const INITIAL_ONLINE_STATE: OnlineState = {
   nextTickAt: null,
   error: null,
   notice: null,
+  noticeSeq: 0,
   retries: 0,
   chat: [],
   chatHistorySeq: 0,
@@ -327,7 +330,9 @@ export type OnlineEvent =
   | { type: 'socketClosed'; code: number }
   /** Verbindung beenden; `error` erklärt auf dem Startbildschirm, warum (z. B. Konto gelöscht) */
   | { type: 'leave'; error?: OnlineError }
-  | { type: 'dismissNotice' };
+  | { type: 'dismissNotice' }
+  /** Hinweis aus dem Client, z. B. eine wartende Aktion, die nach dem neuen Stand nicht mehr geht */
+  | { type: 'notice'; code: string };
 
 /** Kopie mit gesetztem Schlüssel; Kanalnamen kommen vom Server, daher als gewöhnliche Eigenschaft. */
 function withKey<T>(record: Record<string, T>, key: string, value: T): Record<string, T> {
@@ -343,6 +348,10 @@ function withoutKey<T>(record: Record<string, T>, key: string): Record<string, T
   return copy;
 }
 
+function withNotice(state: OnlineState, code: string): OnlineState {
+  return { ...state, notice: code, noticeSeq: state.noticeSeq + 1 };
+}
+
 export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineState {
   switch (event.type) {
     case 'connect':
@@ -353,6 +362,9 @@ export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineSta
 
     case 'dismissNotice':
       return { ...state, notice: null };
+
+    case 'notice':
+      return withNotice(state, event.code);
 
     case 'socketClosed': {
       if (state.phase === 'idle' || state.phase === 'failed') return state;
@@ -423,12 +435,12 @@ export function onlineReducer(state: OnlineState, event: OnlineEvent): OnlineSta
         case 'STATE_UPDATE':
           return { ...state, view: msg.view, adminEmpires: msg.adminEmpires };
         case 'ACTION_RESULT':
-          return msg.result.ok ? state : { ...state, notice: msg.result.reason };
+          return msg.result.ok ? state : withNotice(state, msg.result.reason);
         case 'ERROR':
           // Im laufenden Spiel nur ein Hinweis; angemeldet ohne Imperium bleibt die Verbindung (z. B. ungültiger Name)
           if (state.phase === 'joined') {
             if (CHAT_SEND_ERRORS.has(msg.code)) return { ...state, chatSendError: { code: msg.code, seq: (state.chatSendError?.seq ?? 0) + 1 } };
-            return { ...state, notice: msg.code };
+            return withNotice(state, msg.code);
           }
           if (state.phase === 'authenticated') return { ...state, error: msg.code };
           // abgelaufene Sitzung: nicht erneut damit versuchen

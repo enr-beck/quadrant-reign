@@ -15,6 +15,7 @@ import {
   type ValidationResult,
   type Emblem,
 } from '@quadrant-reign/game-core';
+import { ActionPipeline, NOT_CONNECTED } from './actionPipeline';
 import { downloadJson } from './download';
 import { FEEDBACK_TIMEOUT_MS, feedbackMessage, type FeedbackDraft, type FeedbackOutcome } from './feedback';
 import {
@@ -37,7 +38,13 @@ import { noteSeason } from './seasonSeen';
 import { browserStorage, type AccountApi, type AdminApi, type ChatApi, type GameApi, type ReportsQuery } from './useGame';
 
 /** Ablehnungsgrund, wenn gerade keine Verbindung besteht (nur im Frontend). */
-export const NOT_CONNECTED = 'NOT_CONNECTED';
+export { NOT_CONNECTED };
+
+/** Prüft eine Aktion gegen die zuletzt empfangene Spielersicht. */
+function checkInState(current: OnlineState, action: PlayerAction): ValidationResult {
+  if (current.phase !== 'joined' || !current.view) return { ok: false, reason: NOT_CONNECTED };
+  return validateActionInView(current.view, action);
+}
 
 export interface OnlineController {
   /** gesetzt, sobald eine Spielersicht vorliegt und die Partie läuft */
@@ -129,6 +136,20 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
     return requestId;
   }, []);
 
+  /** Spieleraktionen gehen nacheinander an den Server, jede gegen den Stand nach der vorigen geprüft */
+  const [pipeline] = useState(
+    () =>
+      new ActionPipeline({
+        check: (action) => checkInState(stateRef.current, action),
+        send: (action) => sendRequest((requestId) => ({ type: 'ACTION', requestId, action })),
+        reject: (reason) => {
+          dispatchEvent({ type: 'notice', code: reason });
+          stateRef.current = onlineReducer(stateRef.current, { type: 'notice', code: reason });
+        },
+        now: () => Date.now(),
+      }),
+  );
+
   /** Konto gelöscht (hier oder auf einem anderen Gerät): Zugang vergessen, zurück zum Startbildschirm. */
   const accountGone = useCallback(() => {
     const record = savedRef.current;
@@ -210,15 +231,19 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
         }
         dispatchEvent({ type: 'message', message, receivedAt: Date.now() });
         stateRef.current = onlineReducer(stateRef.current, { type: 'message', message, receivedAt: Date.now() });
+        // Erst nach dem neuen Stand: wartende Aktionen werden gegen ihn geprüft
+        if (message.type === 'ACTION_RESULT') pipeline.onResult(message.requestId, message.result.ok);
+        if (message.type === 'STATE_UPDATE' || message.type === 'TICK_UPDATE') pipeline.onState();
       };
       socket.onclose = (ev) => {
         if (socketRef.current !== socket) return;
         socketRef.current = null;
+        pipeline.reset();
         if (ev.code === CLOSE_CODE_ACCOUNT_DELETED) return accountGone();
         dispatchEvent({ type: 'socketClosed', code: ev.code });
       };
     },
-    [storeRecord, accountGone],
+    [storeRecord, accountGone, pipeline],
   );
 
   const join = useCallback(
@@ -252,6 +277,7 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
     socket?.close();
     const record = savedRef.current;
     if (record) storeRecord({ ...record, active: false });
+    pipeline.reset();
     dispatchEvent({ type: 'leave' });
     stateRef.current = INITIAL_ONLINE_STATE;
   }, [storeRecord]);
@@ -382,21 +408,9 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
     return () => window.clearTimeout(handle);
   }, [state.phase, state.retries, state.request, openSocket]);
 
-  const check = useCallback((action: PlayerAction): ValidationResult => {
-    const current = stateRef.current;
-    if (current.phase !== 'joined' || !current.view) return { ok: false, reason: NOT_CONNECTED };
-    return validateActionInView(current.view, action);
-  }, []);
+  const check = useCallback((action: PlayerAction): ValidationResult => checkInState(stateRef.current, action), []);
 
-  const dispatch = useCallback(
-    (action: PlayerAction): ValidationResult => {
-      const result = check(action);
-      if (!result.ok) return result;
-      if (sendRequest((requestId) => ({ type: 'ACTION', requestId, action })) === null) return { ok: false, reason: NOT_CONNECTED };
-      return result;
-    },
-    [check, sendRequest],
-  );
+  const dispatch = useCallback((action: PlayerAction): ValidationResult => pipeline.submit(action), [pipeline]);
 
   const dismissNotice = useCallback(() => dispatchEvent({ type: 'dismissNotice' }), []);
 
@@ -567,6 +581,7 @@ export function useOnlineGame(fixedUrl: string | null): OnlineController {
               nextTickAt: state.nextTickAt,
               tickIntervalMs: state.tickIntervalMs,
               notice: state.notice,
+              noticeSeq: state.noticeSeq,
               dismissNotice,
               chat,
               admin,

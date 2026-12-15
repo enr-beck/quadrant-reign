@@ -12,6 +12,7 @@ export const newsEntries: NewsEntries = {
       added('Your alliance\'s member list shows quadrants, when each member was last active and how long their newbie protection lasts. If the founder is inactive for 432 ticks, the longest-standing active member takes over.'),
       changed('Behind the scenes: the game can now be simulated in much more detail for balancing, such as what points are awarded for, how stockpiles develop, how late joiners fare and how different AI play styles perform. Nothing changes in the game itself yet.'),
       fixed('The start date of the current season is correct again (it wrongly showed December 3).'),
+      fixed('Online, quick clicks now reach the server one after another, each checked against the latest state. Anything that no longer works (such as a full queue) is reported in a notice at the bottom instead of a text at the top next to “online”.'),
     ],
   },
   '0.97.1': {

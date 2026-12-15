@@ -7,6 +7,7 @@ import type { ThemeId } from '../../theme/themes';
 type N = string;
 
 export const online = {
+  ACTIONS_PENDING: 'Zu viele Aktionen auf einmal – bitte kurz warten',
   NOT_CONNECTED: 'Keine Verbindung zum Server',
   CONNECTION_FAILED: 'Server nicht erreichbar',
   REPLACED: 'Dein Imperium wurde in einem anderen Fenster geöffnet',
@@ -49,7 +50,7 @@ export const online = {
   REACTION_LIMIT: 'Mehr verschiedene Reaktionen auf diese Nachricht gehen nicht – nimm erst eine zurück',
   ACCOUNT_DELETED: 'Das Konto wurde gelöscht. Hatte es ein Imperium, spielt es jetzt die KI weiter.',
   SEASON_ENDED: 'Diese Season ist beendet. Bis zur nächsten Season ist die Welt eingefroren.',
-} satisfies Record<OnlineError | 'NOT_CONNECTED', string>;
+} satisfies Record<OnlineError | 'NOT_CONNECTED' | 'ACTIONS_PENDING', string>;
 
 export const away = {
   title: 'Während du weg warst',
@@ -220,6 +221,8 @@ export const settings = {
 };
 
 export const notify = {
+  /** Kopf eines Hinweises auf eine vom Server abgelehnte Aktion */
+  rejected: 'Nicht ausgeführt:',
   regionLabel: 'Hinweise',
   kinds: {
     attacked: 'Angriff auf dich',

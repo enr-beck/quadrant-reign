@@ -53,6 +53,8 @@ export interface OnlineInfo {
   tickIntervalMs: number;
   /** Hinweis, z. B. vom Server abgelehnte Aktion */
   notice: string | null;
+  /** zählt jeden neuen Hinweis (für das Ausblenden nach einer Weile) */
+  noticeSeq: number;
   dismissNotice: () => void;
   chat: ChatApi;
   /** nur gesetzt, wenn der Server diese Verbindung als Admin führt */

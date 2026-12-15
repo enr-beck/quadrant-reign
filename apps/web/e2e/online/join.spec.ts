@@ -108,3 +108,25 @@ test('Online: auf Englisch spielen', async ({ browser }) => {
   await expect(page.getByRole('row').filter({ hasText: 'Terrans' }).first()).toBeVisible();
   await page.screenshot({ path: 'e2e-screenshots/43-online-englisch.png', fullPage: true });
 });
+
+test('Online: schnelle Klicks gehen nacheinander an den Server, Ablehnung als Hinweis unten (Feedback #30)', async ({ browser }) => {
+  const page = await joinOnline(browser, 'Klicker', 'Terraner');
+  await openTab(page, 'Forschung');
+  const buttons = [/^Waffentechnologie/, /^Verteidigungsgürtel/].map((name) => page.getByRole('row', { name }).getByRole('button', { name: 'Einreihen' }));
+  // 14 Klicks, bevor der erste neue Stand ankommt (die Warteschlange fasst 10 Einträge)
+  await page.evaluate(
+    (handles) => {
+      for (let i = 0; i < 14; i++) (handles[i % 2] as HTMLButtonElement).click();
+    },
+    await Promise.all(buttons.map((b) => b.elementHandle())),
+  );
+  const queue = page.getByRole('list', { name: 'Warteschlange: Forschung' });
+  // Ein Tick dazwischen kann eine Forschung starten, mehr nicht
+  await expect.poll(() => queue.getByRole('listitem').count()).toBeGreaterThanOrEqual(9);
+  expect(await queue.getByRole('listitem').count()).toBeLessThanOrEqual(10);
+  const toast = page.getByTestId('rejected-toast');
+  await expect(toast).toHaveText(/Nicht ausgeführt: Die Warteschlange ist voll/);
+  await expect(page.locator('.statusbar')).not.toContainText('Warteschlange ist voll');
+  await toast.getByRole('button', { name: 'Hinweis schließen' }).click();
+  await expect(toast).toHaveCount(0);
+});

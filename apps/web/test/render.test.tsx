@@ -40,6 +40,7 @@ import { News, NEWS_PAGE_SIZE } from '../src/views/News';
 import { Research } from '../src/views/Research';
 import { QueueView } from '../src/views/Queue';
 import { Shipyard } from '../src/views/Shipyard';
+import { Toasts } from '../src/components/Toasts';
 import { StatusBar } from '../src/components/StatusBar';
 import { AwayPanel } from '../src/components/AwayPanel';
 import { FeedbackButton } from '../src/components/FeedbackDialog';
@@ -122,6 +123,7 @@ function api(
             nextTickAt: Date.now() + 12_000,
             tickIntervalMs: 30_000,
             notice: 'INSUFFICIENT_CREDITS',
+            noticeSeq: 1,
             dismissNotice: () => {},
             chat,
             admin,
@@ -1008,9 +1010,20 @@ describe('Ansichten rendern ohne Fehler', () => {
     expect(html).not.toContain('NaN');
     if (View === StatusBar) {
       expect(html).toContain('Verbindung wird wiederhergestellt');
-      expect(html).toContain('Nicht genug Credits');
+      // Abgelehnte Aktionen stehen seit 0.98.0 als Hinweis unten statt in der Statusleiste (Feedback #30)
+      expect(html).not.toContain('Nicht genug Credits');
       expect(html).not.toContain('Nächster Tick ▸');
     }
+  });
+
+  it('zeigt eine online abgelehnte Aktion als Hinweis', () => {
+    const view = getPlayerView(session.state, session.playerId);
+    const notice = { code: 'QUEUE_FULL', seq: 1, onDismiss: () => {} };
+    const html = renderToStaticMarkup(<Toasts toasts={[]} view={view} navigate={() => {}} onDismiss={() => {}} notice={notice} />);
+    expect(html).toContain('Nicht ausgeführt:');
+    expect(html).toContain('Die Warteschlange ist voll');
+    expect(html).toContain('role="alert"');
+    expect(renderToStaticMarkup(<Toasts toasts={[]} view={view} navigate={() => {}} onDismiss={() => {}} notice={null} />)).not.toContain('role="alert"');
   });
 });
 
