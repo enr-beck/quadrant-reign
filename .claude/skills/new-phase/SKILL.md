@@ -56,10 +56,11 @@ Bevor du die Datei schreibst, kläre mit dem User Ziel, Scope und offene Entsche
 In `planning/plan.md` (Abschnitt 4) eine Zeile am Ende der Phasen-Tabelle ergänzen (`plan.md` ist klein, nur diesen Abschnitt lesen):
 
 ```markdown
-| NN | <Titel> 🚧 | [phase-NNN-<kurzname>.md](phase-NNN-<kurzname>.md) |
+| NN | <Kurztitel, höchstens ~60 Zeichen> 🚧 | [phase-NNN-<kurzname>.md](phase-NNN-<kurzname>.md) |
 ```
+Details gehören in die Phasen-Datei, nicht in die Tabelle. Hat die Tabelle danach mehr als etwa 15 Phasenzeilen, die ältesten abgeschlossenen Zeilen in den „Phasenindex“ oben in `planning/phases-done.md` verschieben und die Sammelzeile `| 1–NN |` in `plan.md` samt Überschrift/Anker dort anpassen.
 Wird ein Backlog-Punkt damit umgesetzt, ihn aus `planning/backlog.md` entfernen und mit „→ Phase NN“ unter „Erledigte und verworfene Backlog-Einträge“ in `planning/phases-done.md` anhängen (Stelle per `grep -n` finden, nicht die ganze Datei lesen). Das Backlog enthält nur offene Punkte.
 
 ## Während und nach der Umsetzung
 - Arbeitspakete abhaken, Statuslog mit Datum und Typecheck-/Testergebnis ergänzen (siehe `/verify`).
-- Bei Abschluss: Stand auf `✅ umgesetzt <Datum> (Version 0.NN.0)`, in der Tabelle in `plan.md` `🚧` durch `✅ (abgeschlossen <Datum>, Version 0.NN.0)` ersetzen (bei offener Version deren Nummer statt 0.NN.0).
+- Bei Abschluss: Stand auf `✅ umgesetzt <Datum> (Version 0.NN.0)`, in der Tabelle in `plan.md` `🚧` durch `✅ (0.NN.0)` ersetzen (Datum steht in der Phasen-Datei) (bei offener Version deren Nummer statt 0.NN.0).
