@@ -27,7 +27,7 @@ Das Spiel verarbeitet personenbezogene Daten (Konten, IP-Adressen, Chat, Feedbac
 | Season-Archiv | `seasons.db` / `seasons.raw_file` + Datei | Spielstand der beendeten Season inkl. `players[].accountId` | unbegrenzt | Spielereintrag entfernt (AP 2) |
 | Admin-Protokoll | im Spielstand | letzte 200 Eingriffe der Spielleitung mit Imperium-IDs/-Namen | rollierend (`ADMIN_LOG_SIZE`) | Name wird auf den KI-Namen umgeschrieben |
 | Sicherungen | `backups/` | alle obigen Dateien (gzip) | stündlich, 48 Sätze = 2 Tage; dazu bis zu 5 Sätze „vor Wiederherstellung“ ohne Altersgrenze | gelöschte Konten bleiben bis zur Rotation in den Sicherungen |
-| Dienst-Log | journald (`journalctl -u …`) | **IP-Adressen** bei Registrierung, Passwortänderung, Kontolöschung, abgelehnten Anmeldungen/Limits, Admin-Ablehnungen; Benutzernamen | 14 Tage (AP 1, live noch anwenden) | bleibt bis Fristablauf |
+| Dienst-Log | journald (`journalctl -u …`) | **IP-Adressen** bei Registrierung, Passwortänderung, Kontolöschung, abgelehnten Anmeldungen/Limits, Admin-Ablehnungen; Benutzernamen | 14 Tage (AP 1, live seit 2026-12-15) | bleibt bis Fristablauf |
 | IP im Speicher | `security.ts`, Limiter | IP je Verbindung für Verbindungs-, Anmelde-, Feedback- und Beitrittslimits | nur im Arbeitsspeicher, gleitende Fenster | – |
 | Caddy | `/etc/caddy/Caddyfile` | TLS-Terminierung und WebSocket-Proxy; **keine Zugriffslogs** (keine `log`-Direktive), die Backlog-Annahme war falsch | – | – |
 
@@ -51,7 +51,7 @@ Datenexport für Spieler gibt es (`exportAccount`, Imperium, Chat, Admin-Einträ
 ## Arbeitspakete
 - [x] Datenaufnahme (oben)
 - [x] AP 1 Server-Log: `deploy/setup-server.sh` schreibt `/etc/systemd/journald.conf.d/10-quadrant-reign-retention.conf` (`MaxRetentionSec=14day`, `MaxFileSec=1day`, systemweit, deckt auch das SSH-Log ab)
-- [ ] AP 1b live anwenden (Datei anlegen, `systemctl restart systemd-journald`; Stand live 2026-12-15: keine Frist, 45,6 MB, ältester Eintrag 2026-12-07)
+- [x] AP 1b live angewendet 2026-12-15 (vorher keine Frist, ältester Eintrag 2026-12-07); `systemd-analyze cat-config` zeigt die Werte, Dienst läuft weiter
 - [x] AP 2 Kontolöschung: `SeasonStore.anonymizeAccount` leert `standings.account_id`, `anonymizeArchivedAccount` (`seasonAdmin.ts`) entfernt den Spielereintrag aus den archivierten Spielständen (`raw_file` enthielt `players[].accountId`; ein Eintrag ohne Konto und Token wäre ungültig, das Imperium bleibt im Spielstand); aufgerufen in `DELETE_ACCOUNT`; Unit-Test in `seasons.test.ts`
 - [ ] AP 2b Imperium-Name in vergangenen Seasons nach Kontolöschung: bleibt vorerst (öffentliches Spielergebnis), Entscheidung des Users offen
 - [ ] AP 3 Fristen: unerledigte Chat-Meldungen begrenzen oder in der Erklärung begründen; Sicherungen „vor Wiederherstellung“ mit Altersgrenze oder Hinweis
