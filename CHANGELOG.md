@@ -4,7 +4,7 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
-## [0.98.0] - 2026-12-14
+## [0.98.0] - 2026-12-15
 
 ### Added
 - **Simulation archive** (Phase 129): `npm run simulate -- --save` writes the run as JSON (`meta` with version, commit, dirty flag, date, all options, seeds, runtime, Node version, plus the `summary`) and the text output to `simulations/v<version>/<date>_<commit>_<parameters>` (runs with uncommitted changes to game-core/server go to the git-ignored `simulations/wip/`). `npm run simulate:reference` runs and saves the fixed reference run (`--ticks 1500 --seeds 3 --special 1`); the 0.97.1 reference run is checked in. `npm run simulate:compare -- <a> <b> [--min 5 | --all]` compares two runs (file, `v<version>` = its reference run, `latest` or `wip`) value by value with Δ and Δ %, warns when parameters differ and treats options unknown to older runs as their defaults. The evaluation is now a pure data structure (`summarizeSimulation` → `SimulationSummary`) from which `formatSummary` builds the text.

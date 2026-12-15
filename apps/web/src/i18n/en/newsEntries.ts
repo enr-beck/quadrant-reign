@@ -4,7 +4,7 @@ import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
   '0.98.0': {
-    title: 'Alliance applications, spy calculator and correct season date',
+    title: 'Alliance applications, spy calculator and fair recalls',
     items: [
       added('Spy calculator: switch the combat calculator to “Espionage” at the top. With the opponent from a report you see success chance, report level, losses and loot before sending spies, and how many spies a full report needs. One click takes spies and mission over into the spy form.'),
       added('The combat calculator now counts enemy fleets that, according to a full report, return home before you arrive. It no longer shows too little defense when the fleet was away during your recon (can be switched off).'),

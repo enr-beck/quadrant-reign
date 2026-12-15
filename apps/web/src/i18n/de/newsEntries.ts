@@ -6,7 +6,7 @@ import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
   '0.98.0': {
-    title: 'Allianz-Bewerbungen, Spionagerechner und richtiges Season-Datum',
+    title: 'Allianz-Bewerbungen, Spionagerechner und faire Rückrufe',
     items: [
       added('Spionagerechner: Im Kampfrechner schaltest du oben auf „Spionage“ um. Mit dem Gegner aus einem Bericht siehst du Erfolgschance, Berichtsstufe, Verluste und die Beute, bevor du Spione schickst, und wie viele Spione für einen vollständigen Bericht nötig sind. Mit einem Klick übernimmst du Spione und Mission ins Spionageformular.'),
       added('Der Kampfrechner rechnet Flotten des Gegners mit, die laut vollständigem Bericht bis zu deiner Ankunft heimkehren. So zeigt er nicht mehr zu wenig Abwehr, wenn die Flotte beim Ausspionieren gerade unterwegs war (abschaltbar).'),
