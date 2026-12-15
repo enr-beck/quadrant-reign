@@ -46,6 +46,7 @@ Aktuelle Regeln und Werte (Rassen, Ressourcen, Einrichtungen, Schiffe, Forschung
 | 135 | Spionagerechner, heimkehrende Flotten im Kampfrechner ✅ (0.98.0) | [phase-135-spy-calculator-returning-fleets.md](phase-135-spy-calculator-returning-fleets.md) |
 | 136 | Rückruf macht die Folgen des Starts rückgängig ✅ (0.98.0) | [phase-136-recall-undoes-launch.md](phase-136-recall-undoes-launch.md) |
 | 137 | Ungelesene Rückmeldungen nach CLI-Änderungen aktualisieren ✅ (0.99.0) | [phase-137-feedback-unread-sync.md](phase-137-feedback-unread-sync.md) |
+| 138 | Datenschutzerklärung und Impressum 🚧 | [phase-138-privacy-imprint.md](phase-138-privacy-imprint.md) |
 
 Neue Phasen: Zeile mit kurzer Beschreibung (≤ ~60 Zeichen, Status, Version) ergänzen, Details in der Phasen-Datei. Ist die Tabelle länger als etwa 15 Zeilen, die ältesten Zeilen nach [phases-done.md](phases-done.md#phasenindex-1125) verschieben (Überschrift dort mitziehen).
 
