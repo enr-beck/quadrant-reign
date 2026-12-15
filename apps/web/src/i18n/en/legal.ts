@@ -48,8 +48,8 @@ export const legal: Messages['legal'] = {
       {
         title: 'Chat, reports and battle reports',
         paragraphs: [
-          'Chat messages are visible to the recipients in the respective channel. They are deleted after 90 days. If you report a message, the game staff see the report with its context; handled reports are deleted after 90 days.',
-          'Battle and espionage reports, as well as a log of these events for the game staff, are deleted after 90 days while the season is running.',
+          'Chat messages are visible to the recipients in the respective channel. They are deleted after 90 days, also after a season has ended. If you report a message, the game staff see the report with its context; reports are deleted 90 days after they were made.',
+          'Battle and espionage reports, as well as a log of these events for the game staff, are deleted after 90 days while the season is running. When a season ends, the reports are deleted; the log is kept with the empire names as part of the season archive (Art. 6(1)(f) GDPR).',
         ],
       },
       {
@@ -62,7 +62,7 @@ export const legal: Messages['legal'] = {
         title: 'Security and server log',
         paragraphs: [
           'To protect against abuse (too many connections, sign-in attempts or messages), the server briefly processes your IP address in memory. On registration, password change, account deletion and rejected sign-ins it writes your IP address and username to its log. The log is deleted after 14 days. The legal basis is Art. 6(1)(f) GDPR (security of the game).',
-          'The server backs up the game data every hour. Backups are deleted after two days; until then they may still contain data that has already been deleted.',
+          'The server backs up the game data every hour. Backups are deleted after two days; until then they may still contain data that has already been deleted. Before a backup is restored, which is rare, the current state is backed up as well and deleted after 14 days at most.',
         ],
       },
       {

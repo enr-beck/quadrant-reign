@@ -1,6 +1,6 @@
 /**
  * Season-Archiv in SQLite (SEASONS_FILE, Phase 69): Abschlussrangliste je Partie, Verlauf je Imperium und
- * archivierte Partien, deren Chat und Protokoll nicht mehr nach Ablauf der Frist gelöscht werden.
+ * archivierte Partien, deren Protokoll der Angriffe nicht mehr nach Ablauf der Frist gelöscht wird (der Chat seit Phase 138 schon).
  * Der volle Spielstand liegt nur als rohe JSON-Datei neben der Datenbank (siehe seasonCli.ts).
  */
 import { dirname, join, resolve } from 'node:path';

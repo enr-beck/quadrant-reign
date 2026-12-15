@@ -175,13 +175,12 @@ async function main(): Promise<void> {
       log(`FEHLER beim Aufräumen des Protokolls der Angriffe: ${String(error)}`);
     }
   };
+  // Chat und Meldungen auch beendeter Seasons (Phase 138): feste Frist laut Datenschutzerklärung
   const pruneChat = () => {
     const keepDays = settings.get('chatKeepDays');
     if (keepDays === 0) return;
-    const keep = keptMatchIds();
-    if (keep === null) return;
     try {
-      const removed = chat.prune(Date.now() - keepDays * DAY_MS, keep);
+      const removed = chat.prune(Date.now() - keepDays * DAY_MS);
       if (removed > 0) log(`Chat: ${removed} Nachrichten älter als ${keepDays} Tage gelöscht`);
     } catch (error) {
       log(`FEHLER beim Aufräumen des Chats: ${String(error)}`);

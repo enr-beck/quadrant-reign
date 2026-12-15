@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import {
+  BEFORE_RESTORE_MAX_AGE_MS,
   BackupService,
   backupName,
   createBackup,
@@ -483,6 +484,10 @@ describe('Wiederherstellen', () => {
     expect(pruneBackups(backups, 0, T0 + 2 * DAY)).not.toContain(before.name);
     const listed = run(['list'], config).out;
     expect(listed.find((l) => l.startsWith(before.name))).toMatch(/\[vor Wiederherstellung, eigene Rotation\]$/);
+    // Phase 138: nach BEFORE_RESTORE_MAX_AGE_MS fällt auch die Vorher-Sicherung weg (Datenschutz)
+    expect(pruneBackups(backups, 10, before.at + BEFORE_RESTORE_MAX_AGE_MS)).not.toContain(before.name);
+    expect(pruneBackups(backups, 10, before.at + BEFORE_RESTORE_MAX_AGE_MS + 1)).toEqual([before.name]);
+    expect(listBackups(backups).some((b) => b.beforeRestore)).toBe(false);
   });
 
   it('Phase 113: nach jedem Wiederherstellen bleiben die neuesten BACKUP_KEEP_BEFORE_RESTORE Vorher-Sicherungen', () => {

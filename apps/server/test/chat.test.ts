@@ -149,28 +149,28 @@ describe('Chat-Datenbank', () => {
     expect(store.reports('m1', 10)[1]!.handledAt).toBe(50);
   });
 
-  it('räumt alte Nachrichten und alte erledigte Meldungen auf', () => {
+  it('räumt alte Nachrichten und alte Meldungen auf, auch unerledigte (Phase 138)', () => {
     const store = ChatStore.open(':memory:');
     store.add('m1', CHAT_GENERAL, A, 'A', 'alt', 100);
     store.add('m1', CHAT_GENERAL, A, 'A', 'neu', 200);
     const done = store.addReport('m1', { at: 100, reporterId: A, reporterName: 'A', reportedId: B, reportedName: 'B', reason: 'x', context: [] });
     store.addReport('m1', { at: 100, reporterId: A, reporterName: 'A', reportedId: B, reportedName: 'B', reason: 'offen', context: [] });
     store.markHandled('m1', done, 120);
+    store.addReport('m1', { at: 160, reporterId: A, reporterName: 'A', reportedId: B, reportedName: 'B', reason: 'frisch', context: [] });
     expect(store.prune(150)).toBe(1);
     expect(texts(store.recent('m1', CHAT_GENERAL, 10))).toEqual(['neu']);
-    expect(store.reports('m1', 10).map((r) => r.reason)).toEqual(['offen']);
+    expect(store.reports('m1', 10).map((r) => r.reason)).toEqual(['frisch']);
   });
 
-  it('lässt abgeschlossene Seasons beim Aufräumen aus', () => {
+  it('Phase 138: auch abgeschlossene Seasons verlieren ihren Chat nach der Frist', () => {
     const store = ChatStore.open(':memory:');
     store.add('alt', CHAT_GENERAL, A, 'A', 'archiviert', 100);
     store.add('m1', CHAT_GENERAL, A, 'A', 'abgelaufen', 100);
-    const report = store.addReport('alt', { at: 100, reporterId: A, reporterName: 'A', reportedId: B, reportedName: 'B', reason: 'x', context: [] });
-    store.markHandled('alt', report, 110);
-    expect(store.prune(150, ['alt'])).toBe(1);
-    expect(texts(store.recent('alt', CHAT_GENERAL, 10))).toEqual(['archiviert']);
+    store.addReport('alt', { at: 100, reporterId: A, reporterName: 'A', reportedId: B, reportedName: 'B', reason: 'x', context: [] });
+    expect(store.prune(150)).toBe(2);
+    expect(texts(store.recent('alt', CHAT_GENERAL, 10))).toEqual([]);
     expect(texts(store.recent('m1', CHAT_GENERAL, 10))).toEqual([]);
-    expect(store.reports('alt', 10)).toHaveLength(1);
+    expect(store.reports('alt', 10)).toEqual([]);
   });
 
   it('bleibt in der Datei über einen Neustart erhalten', () => {

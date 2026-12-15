@@ -57,8 +57,8 @@ export const legal = {
       {
         title: 'Chat, Meldungen und Berichte',
         paragraphs: [
-          'Chatnachrichten sehen die Empfänger im jeweiligen Kanal. Sie werden nach 90 Tagen gelöscht. Meldest du eine Nachricht, sieht die Spielleitung die Meldung mit dem Zusammenhang; bearbeitete Meldungen werden nach 90 Tagen gelöscht.',
-          'Kampf- und Spionageberichte sowie ein Protokoll dieser Ereignisse für die Spielleitung werden nach 90 Tagen gelöscht, solange die Season läuft.',
+          'Chatnachrichten sehen die Empfänger im jeweiligen Kanal. Sie werden nach 90 Tagen gelöscht, auch nach dem Ende einer Season. Meldest du eine Nachricht, sieht die Spielleitung die Meldung mit dem Zusammenhang; Meldungen werden 90 Tage nach Eingang gelöscht.',
+          'Kampf- und Spionageberichte sowie ein Protokoll dieser Ereignisse für die Spielleitung werden nach 90 Tagen gelöscht, solange die Season läuft. Am Ende einer Season werden die Berichte gelöscht; das Protokoll bleibt mit den Imperiumsnamen als Teil des Season-Archivs erhalten (Art. 6 Abs. 1 lit. f DSGVO).',
         ],
       },
       {
@@ -71,7 +71,7 @@ export const legal = {
         title: 'Sicherheit und Server-Protokoll',
         paragraphs: [
           'Zum Schutz vor Missbrauch (zu viele Verbindungen, Anmeldeversuche oder Nachrichten) verarbeitet der Server deine IP-Adresse kurzzeitig im Arbeitsspeicher. Bei Registrierung, Passwortänderung, Kontolöschung und abgelehnten Anmeldungen schreibt er IP-Adresse und Benutzernamen in sein Protokoll. Das Protokoll wird nach 14 Tagen gelöscht. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (Sicherheit des Spiels).',
-          'Der Server sichert die Spieldaten stündlich. Die Sicherungen werden nach zwei Tagen gelöscht; bis dahin können sie bereits gelöschte Daten noch enthalten.',
+          'Der Server sichert die Spieldaten stündlich. Die Sicherungen werden nach zwei Tagen gelöscht; bis dahin können sie bereits gelöschte Daten noch enthalten. Vor dem seltenen Zurückspielen einer Sicherung wird der aktuelle Stand zusätzlich gesichert und nach höchstens 14 Tagen gelöscht.',
         ],
       },
       {

@@ -30,12 +30,15 @@ import { loadSnapshot } from './storage';
 /**
  * `2026-12-06T04-30-00Z-tick1234`, bei Namensgleichheit mit `-2`, `-3` …
  * Sicherungen vor dem Wiederherstellen heißen `…-tick1234-before-restore`; sie zählen nicht zur normalen Rotation,
- * von ihnen bleiben nach jedem Wiederherstellen die neuesten `keepBeforeRestore` (Phase 113).
+ * von ihnen bleiben nach jedem Wiederherstellen die neuesten `keepBeforeRestore` (Phase 113) und höchstens
+ * `BEFORE_RESTORE_MAX_AGE_MS` lang (Phase 138, Datenschutz: gelöschte Konten sollen nicht beliebig lange in Sicherungen stecken).
  */
 const BACKUP_NAME = /^(\d{4})-(\d{2})-(\d{2})T(\d{2})-(\d{2})-(\d{2})Z-tick(\d+)(-before-restore)?(?:-\d+)?$/;
 const BEFORE_RESTORE = '-before-restore';
 /** Liegengebliebene `.tmp`-Ordner erst nach dieser Zeit entfernen (ein anderer Prozess könnte gerade sichern) */
 export const STALE_TMP_MS = 60 * 60 * 1000;
+/** Sicherungen vor einem Wiederherstellen höchstens so lange behalten (Phase 138; die Datenschutzerklärung nennt 14 Tage) */
+export const BEFORE_RESTORE_MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000;
 
 /** Endung gepackter Dateien im Set. */
 export const GZIP_SUFFIX = '.gz';
@@ -221,11 +224,13 @@ export function listBackups(dir: string): BackupInfo[] {
 
 /**
  * Behält die neuesten `keep` Sets; entfernt ältere und alte `.tmp`-Ordner. Gibt die gelöschten Namen zurück.
- * Sicherungen vor einem Wiederherstellen zählen nicht mit und bleiben, bis man sie von Hand löscht.
+ * Sicherungen vor einem Wiederherstellen zählen nicht mit; sie fallen erst nach `beforeRestoreMaxAgeMs` weg.
  */
-export function pruneBackups(dir: string, keep: number, now: number): string[] {
+export function pruneBackups(dir: string, keep: number, now: number, beforeRestoreMaxAgeMs = BEFORE_RESTORE_MAX_AGE_MS): string[] {
   const removed: string[] = [];
-  for (const info of listBackups(dir).filter((b) => !b.beforeRestore).slice(keep)) {
+  const sets = listBackups(dir);
+  const expired = sets.filter((b) => b.beforeRestore && now - b.at > beforeRestoreMaxAgeMs);
+  for (const info of [...sets.filter((b) => !b.beforeRestore).slice(keep), ...expired]) {
     rmSync(join(dir, info.name), { recursive: true, force: true });
     removed.push(info.name);
   }

@@ -396,14 +396,14 @@ export class ChatStore extends SqliteStore {
   }
 
   /**
-   * Löscht Nachrichten (samt ihren Reaktionen) und erledigte Meldungen, die älter als `before` sind; gibt die Zahl der Nachrichten zurück.
-   * Partien in `keepMatchIds` (abgeschlossene Seasons, Phase 69) bleiben vollständig erhalten.
+   * Löscht Nachrichten (samt ihren Reaktionen) und Meldungen, die älter als `before` sind, in allen Partien; gibt die Zahl
+   * der Nachrichten zurück. Seit Phase 138 auch in abgeschlossenen Seasons und auch unerledigte Meldungen: Die
+   * Datenschutzerklärung verspricht eine feste Frist (CHAT_KEEP_DAYS).
    */
-  prune(before: number, keepMatchIds: readonly string[] = []): number {
-    const keep = JSON.stringify(keepMatchIds);
-    const removed = Number(this.db.prepare('DELETE FROM chat WHERE sent_at < ? AND match_id NOT IN (SELECT value FROM json_each(?))').run(before, keep).changes);
+  prune(before: number): number {
+    const removed = Number(this.db.prepare('DELETE FROM chat WHERE sent_at < ?').run(before).changes);
     if (removed > 0) this.dropOrphanReactions();
-    this.db.prepare('DELETE FROM chat_reports WHERE handled_at IS NOT NULL AND created_at < ? AND match_id NOT IN (SELECT value FROM json_each(?))').run(before, keep);
+    this.db.prepare('DELETE FROM chat_reports WHERE created_at < ?').run(before);
     return removed;
   }
 }
