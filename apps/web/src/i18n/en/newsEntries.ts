@@ -3,6 +3,14 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.100.0': {
+    title: 'New address, privacy policy and imprint',
+    items: [
+      added('Privacy policy and imprint: at the bottom of the start screen and below every view in the game you can now read which data the game stores, what for and for how long.'),
+      changed('New address: the game now runs at quadrant-reign.5-222-85-223.sslip.io, right next to the game server. The old address takes your single-player game, settings and read markers along at the press of a button. Online you sign in there once more; your empire stays as it is. Best update your bookmarks and the installed app right away.'),
+      changed('Chat messages and reports are deleted after 90 days, now also after a season has ended.'),
+    ],
+  },
   '0.99.0': {
     title: 'Interface size, new emblem colours and short recon code',
     items: [

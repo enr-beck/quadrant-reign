@@ -1,6 +1,6 @@
 # Phase 138: Datenschutzerklärung und Impressum
 
-> Übersicht: [plan.md](plan.md) · Stand: 🚧 in Arbeit (Backlog D, User 2026-12-13; Voraussetzung für Bekanntmachung auf Reddit, Backlog F)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ umgesetzt 2026-12-15 (Version 0.100.0; AV-Vertrag und Generator-Abgleich vor der Bekanntmachung, Backlog F) (Backlog D, User 2026-12-13; Voraussetzung für Bekanntmachung auf Reddit, Backlog F)
 
 ## Ausgangslage
 Das Spiel verarbeitet personenbezogene Daten (Konten, IP-Adressen, Chat, Feedback), hat aber weder Datenschutzerklärung (Art. 13 DSGVO) noch Impressum (§ 5 DDG). Bevor öffentlich um Tester geworben wird (r/PBBG, r/playmygame), müssen beide da sein. Die Recherche des Users (Checkliste einer KI, 2026-12-15) deckt die Pflichtbausteine ab: Verantwortlicher, Betroffenenrechte, Beschwerderecht, TLS, Hosting (GitHub Pages, Hetzner), Konten, lokale Speicherung (§ 25 Abs. 2 TDDDG). Keine Rechtsberatung, der Text wird mit einem Generator (eRecht24, Dr. Schwenke) abgeglichen.
@@ -50,7 +50,7 @@ Datenexport für Spieler gibt es (`exportAccount`, Imperium, Chat, Admin-Einträ
 - **Adresse (User, 2026-12-15):** Umzug jetzt auf sslip.io, eigene Domain später (zweiter Adresswechsel in Kauf genommen). Die Seite liegt auf der Subdomain `https://quadrant-reign.5-222-85-223.sslip.io` (User: Subdomain statt Pfad, damit weitere Projekte eigene Origins bekommen; `localStorage` trennt nur nach Origin). Die bloße Adresse leitet Browser weiter und bleibt Spielserver-Adresse: `VITE_GAME_SERVER_URL` bleibt `wss://5-222-85-223.sslip.io`, weil gespeicherte Logins an die Server-URL gebunden sind (`recordForServer`).
 - **Alte Adresse (User, 2026-12-15):** GitHub Pages wird zur Umzugsseite, die Einzelspiel-Stand und Einstellungen an die neue Adresse überträgt.
 - **Ruhmeshalle (User, 2026-12-15):** Der Imperium-Name eines gelöschten Kontos bleibt in vergangenen Seasons stehen (öffentliches Spielergebnis); nur die Konto-ID wird entfernt (AP 2).
-- **Version:** nächste Minor-Version 0.100.0 (Server-Deployskript und Kontolöschung betroffen); Protokollversion bleibt voraussichtlich.
+- **Version:** 0.100.0 (Minor: Server, Deploy, Kontolöschung); Protokollversion bleibt 53.
 
 ## Arbeitspakete
 - [x] Datenaufnahme (oben)
@@ -71,21 +71,24 @@ Datenexport für Spieler gibt es (`exportAccount`, Imperium, Chat, Admin-Einträ
 - [x] AP 3 Fristen 2026-12-15 (Entscheidungen des Users): Chat beendeter Seasons wird wie laufender nach `CHAT_KEEP_DAYS` gelöscht (bisher dauerhaft archiviert, Phase 69; live 143 Nachrichten der ersten Season ab 2026-12-07); alle Chat-Meldungen 90 Tage nach Eingang, auch unerledigte (`ChatStore.prune(before)` ohne Ausnahmen); Sicherungen vor einer Wiederherstellung nach höchstens 14 Tagen (`BEFORE_RESTORE_MAX_AGE_MS` in `backup.ts`, greift bei jeder stündlichen Sicherung). Kampfprotokoll beendeter Seasons bleibt archiviert (nur Imperiumsnamen), steht so in der Datenschutzerklärung. README und Texte angepasst
 - [x] AP 4 Web 2026-12-15: Routen `#privacy`/`#imprint` (`route.ts`, eigene Seite über dem Spiel wie `#gameplay`, Rückweg zum letzten Reiter), `views/Legal.tsx` mit `LegalLinks` (Startbildschirm unten, im Spiel unter jeder Ansicht, Umzugsseite verlinkt die neue Adresse). Texte im neuen Sprachbereich `i18n/de|en/legal.ts` (Fristen aus der Datenaufnahme). Betreiberangaben aus `./imprint.json` (`legal/imprint.ts`, Format im Kopf von `setup-server.sh`; fehlt sie, Hinweis statt leerer Zeilen); Service Worker cacht `imprint.json` nicht
 - [x] AP 4b live 2026-12-15: `/etc/quadrant-reign/public/imprint.json` angelegt (Angaben vom User, nur auf dem Server), Impressum und Datenschutz zeigen sie
-- [ ] Texte mit Generator abgleichen (User), AV-Vertrag Hetzner (User)
-- [ ] AP 5 Text mit Generator abgleichen (User), AV-Vertrag Hetzner (User), Anschrift bzw. c/o-Dienst (User)
-- [ ] Version 0.100.0, CHANGELOG, Neuigkeiten (`/release`)
+- [x] AP 5 Anschrift (User, auf dem Server); Generator-Abgleich und AV-Vertrag Hetzner ins Backlog F verschoben (User, 2026-12-15): Voraussetzung für die Bekanntmachung, nicht für den Tag
+- [x] Version 0.100.0, CHANGELOG, Neuigkeiten (`/release`), Screenshots erneuert (18 Bilder: Links Datenschutz/Impressum unter jeder Ansicht)
 
 ## Statuslog
 - 2026-12-15: Phase angelegt, Datenaufnahme aus dem Code (Tabellen, Fristen, Löschpfad, Deployskript).
 - 2026-12-15: AP 1 (Deployskript) und AP 2 umgesetzt. Typecheck ✓, Server-Tests 294/294 ✓, `bash -n setup-server.sh` ✓.
 - 2026-12-15: AP 2c Repo-Teil (Deploy-Skript, Workflow, Caddyfile). `bash -n` ✓, `caddy validate` ✓.
 - 2026-12-15: AP 2c live: Web-Client zusätzlich unter https://5-222-85-223.sslip.io (0.99.0 von `master`), GitHub Pages unverändert.
+- 2026-12-15: Release 0.100.0 vorbereitet (noch kein Tag): `news.test.ts` ✓, Typecheck ✓. AV-Vertrag und Generator-Abgleich ins Backlog F (vor der Bekanntmachung).
 - 2026-12-15: AP 3: Typecheck ✓, Server-Tests 294/294 ✓ (Chat-Prune und Altersgrenze der Vorher-Sicherungen), Web-Tests 382/382 ✓, Build ✓. Live erst mit dem Deploy von 0.100.0; `imprint.json` um „Deutschland“ ergänzt.
 - 2026-12-15: AP 4: Typecheck ✓, Web-Unit-Tests 382/382 ✓ (neu `imprint.test.ts`, Route, PWA), Build ✓, `app.spec.ts` „Datenschutz und Impressum“ chromium ✓, `start-nav.spec.ts` mobile + iphone ✓, Screenshots geprüft.
 - 2026-12-15: Umzugsseite: Typecheck ✓, Web-Unit-Tests 379/379 ✓ (neu `transfer.test.ts`), Build ✓, Browser-Test `app.spec.ts` „Umzug“ chromium ✓, `start-nav.spec.ts` „Umzugsseite“ mobile + iphone ✓, Screenshots geprüft.
 - 2026-12-15: Subdomain: Caddyfile mit zwei Sites (Snippets `security`, `game_server`), bloße Adresse leitet mit 302 weiter; `ALLOWED_ORIGINS=https://enr-beck.github.io,https://quadrant-reign.5-222-85-223.sslip.io` (Sicherung `2026-12-15T21-29-39Z-tick1925`, Neustart). Geprüft: Zertifikat, Weiterleitung mit Query, `/health` und WebSocket 101 auf beiden Namen.
 
 ## Offene Punkte
-- Datenschutzerklärung sagt „Vertrag zur Auftragsverarbeitung ist abgeschlossen“: erst live gehen, wenn der User den AV-Vertrag bei Hetzner abgeschlossen hat
+- **Vor dem Tag v0.100.0:** E2E auf `master` voll grün
+- **Vor der Bekanntmachung** (Backlog F): AV-Vertrag bei Hetzner abschließen (User); Text mit Generator abgleichen (User)
+- **Nach dem Tag:** Pages zeigt die Umzugsseite (prüfen, auch mit installierter App), `deploy-web.yml` und `deploy-server.yml` grün, `/health` 0.100.0; `ALLOWED_ORIGINS` behält github.io, bis keine alten Clients mehr verbinden
+- Datenschutzerklärung sagt „Vertrag zur Auftragsverarbeitung ist abgeschlossen“: bis der User ihn abschließt, stimmt das nicht; spätestens vor der Bekanntmachung nachholen
 - Fristen im Text (90 Tage Chat/Protokoll, 14 Tage Log, 2 Tage Sicherungen, 30 Tage Sitzung) hängen an Serverkonfiguration; bei Änderungen `i18n/*/legal.ts` nachziehen (Kandidat für `planning/docs-review.md`)
 - Gelöschte Konten vor Phase 138 haben noch Konto-IDs in der Ruhmeshalle und im Archiv (live einmalig per `accounts`-Abgleich bereinigen? prüfen, ob es solche Konten gibt)

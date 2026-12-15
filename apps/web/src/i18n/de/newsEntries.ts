@@ -5,6 +5,14 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.100.0': {
+    title: 'Neue Adresse, Datenschutz und Impressum',
+    items: [
+      added('Datenschutzerklärung und Impressum: Unten auf dem Startbildschirm und unter jeder Ansicht im Spiel steht jetzt, welche Daten das Spiel speichert, wofür und wie lange.'),
+      changed('Neue Adresse: Das Spiel läuft jetzt unter quadrant-reign.5-222-85-223.sslip.io, direkt beim Spielserver. Die alte Adresse nimmt dein Einzelspiel, deine Einstellungen und Lesemarken per Knopfdruck mit. Online meldest du dich dort einmal neu an; dein Imperium bleibt, wie es ist. Stell Lesezeichen und installierte App am besten gleich um.'),
+      changed('Chatnachrichten und Meldungen werden nach 90 Tagen gelöscht, jetzt auch nach dem Ende einer Season.'),
+    ],
+  },
   '0.99.0': {
     title: 'Darstellungsgröße, neue Wappenfarben und kurzer Aufklärungs-Code',
     items: [
