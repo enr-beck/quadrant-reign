@@ -428,7 +428,8 @@ describe('zusammengesetzte Texte', () => {
     expect(lines).toContain(`- ${de.reports.fleetAttack} ${de.reports.fleetOutbound(de.reports.fleetYou, '14')}: 3× ${de.ships.terranEscortFrigate}`);
     expect(lines).toContain(`- ${de.reports.fleetAttack} ${de.reports.fleetReturning('Dritter', '18')}: 2× ${de.ships.terranPatrolFighter}`);
     // letzte Zeile: Austauschformat, das der Kampfrechner auch mitten im Text erkennt
-    expect(lines.at(-1)).toMatch(/^\[QR-INTEL v1 .*\]$/);
+    // 0.99.0: kurzer Code, nur Wortzeichen
+    expect(lines.at(-1)).toMatch(/^QRINTEL2_[A-Za-z0-9_]+$/);
     const parsed = parseIntel(text);
     expect(parsed.ok && parsed.intel.ships).toEqual({ terranPatrolFighter: 7 });
     expect(parsed.ok && parsed.intel.targetId).toBe('empire-02');

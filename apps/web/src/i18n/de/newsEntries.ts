@@ -6,9 +6,12 @@ import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
   '0.99.0': {
-    title: 'Darstellungsgröße und Zahl ungelesener Rückmeldungen',
+    title: 'Darstellungsgröße, neue Wappenfarben und kurzer Aufklärungs-Code',
     items: [
       added('Darstellungsgröße: Unter Einstellungen → Darstellung machst du die ganze Oberfläche kleiner oder größer (80 bis 150 %, Standard 100 %). Auf dem Smartphone wirkt sie bis 125 %, damit nichts seitlich überläuft.'),
+      added('Vier neue Wappenfarben: Rosa, Bordeaux, Braun und Lavendel. Im Wappen-Editor liegen ähnliche Farbtöne jetzt nebeneinander.'),
+      changed('Wappen: Farben, die sich kaum vom Feld abheben (z. B. Magenta auf Rot oder Gold auf Weiß), sind für Muster und Symbol gesperrt, auch beim Würfeln. Vorhandene Wappen bleiben, wie sie sind.'),
+      changed('Aufklärungs-Code: Berichte enden jetzt mit einem viel kürzeren Code. Ein Doppelklick markiert ihn ganz, das erleichtert das Kopieren aus dem Chat. Der Kampfrechner liest auch die alte lange Form weiter.'),
       fixed('Admins: Die Zahl ungelesener Rückmeldungen aktualisiert sich jetzt auch, wenn Rückmeldungen außerhalb des Spiels als gelesen markiert werden (spätestens beim nächsten Tick). Danke für den Hinweis!'),
     ],
   },

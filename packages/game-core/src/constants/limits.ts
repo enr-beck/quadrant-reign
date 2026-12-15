@@ -144,8 +144,47 @@ export const EMBLEM_SHAPE_COUNT = 5;
 export const EMBLEM_PATTERN_COUNT = 7;
 /** Anzahl der Symbole */
 export const EMBLEM_SYMBOL_COUNT = 12;
-/** Anzahl der Farben der Wappen-Palette */
-export const EMBLEM_COLOR_COUNT = 12;
+/** Anzahl der Farben der Wappen-Palette (0.99.0: 16, die neuen hinten angehängt) */
+export const EMBLEM_COLOR_COUNT = 16;
+/**
+ * Farbpaare der Wappen-Palette mit zu wenig Kontrast (0.99.0): Muster bzw. Symbol in der einen Farbe wären auf einem
+ * Feld der anderen bei 32 px kaum zu sehen. Gilt nur für neu gewählte oder gewürfelte Wappen, gespeicherte bleiben gültig.
+ * Abgeleitet aus der Palette im Web (ähnlicher Farbton und ähnliche Helligkeit); ein Unit-Test im Web prüft den Abgleich.
+ * Indizes: 0 Rot, 1 Orange, 2 Gold, 3 Hellgrün, 4 Dunkelgrün, 5 Türkis, 6 Himmelblau, 7 Marineblau, 8 Violett, 9 Magenta, 10 Weiß, 11 Schwarz,
+ * 12 Rosa, 13 Bordeaux, 14 Braun, 15 Lavendel.
+ */
+export const EMBLEM_LOW_CONTRAST_PAIRS: readonly (readonly [number, number])[] = [
+  [0, 1], // Rot / Orange
+  [0, 9], // Rot / Magenta
+  [1, 2], // Orange / Gold
+  [1, 3], // Orange / Hellgrün
+  [1, 9], // Orange / Magenta
+  [2, 3], // Gold / Hellgrün
+  [2, 10], // Gold / Weiß
+  [3, 5], // Hellgrün / Türkis
+  [3, 6], // Hellgrün / Himmelblau
+  [4, 5], // Dunkelgrün / Türkis
+  [5, 6], // Türkis / Himmelblau
+  [6, 10], // Himmelblau / Weiß
+  [7, 8], // Marineblau / Violett
+  [7, 11], // Marineblau / Schwarz
+  [8, 9], // Violett / Magenta
+  [0, 13], // Rot / Bordeaux
+  [0, 14], // Rot / Braun
+  [1, 12], // Orange / Rosa
+  [4, 14], // Dunkelgrün / Braun
+  [5, 15], // Türkis / Lavendel
+  [6, 12], // Himmelblau / Rosa
+  [6, 15], // Himmelblau / Lavendel
+  [7, 13], // Marineblau / Bordeaux
+  [7, 14], // Marineblau / Braun
+  [8, 13], // Violett / Bordeaux
+  [8, 14], // Violett / Braun
+  [9, 14], // Magenta / Braun
+  [11, 13], // Schwarz / Bordeaux
+  [12, 15], // Rosa / Lavendel
+  [13, 14], // Bordeaux / Braun
+];
 
 /** Höchstlänge der eigenen Notizen in Zeichen (Phase 121) */
 export const EMPIRE_NOTES_MAX_LENGTH = 2000;

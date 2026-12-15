@@ -601,6 +601,8 @@ describe('GameRoom – Konten', () => {
     const emblem = { shape: 2, pattern: 1, symbol: 5, colors: [0, 3, 6] as [number, number, number] };
     expect(r.joinAccount(9, 'Wappen', 'terran', undefined, { ...emblem, colors: [0, 3, 0] })).toEqual({ ok: false, code: 'INVALID_EMBLEM' });
     expect(r.joinAccount(9, 'Wappen', 'terran', undefined, { ...emblem, symbol: 99 })).toEqual({ ok: false, code: 'INVALID_EMBLEM' });
+    // 0.99.0: Symbol in kontrastarmer Farbe (Magenta auf Rot) ist für neue Wappen nicht wählbar
+    expect(r.joinAccount(9, 'Wappen', 'terran', undefined, { ...emblem, colors: [0, 3, 9] })).toEqual({ ok: false, code: 'INVALID_EMBLEM' });
     expect(r.accountEmpire(9)).toBeNull();
     const joined = r.joinAccount(9, 'Wappen', 'terran', undefined, emblem);
     if (!joined.ok) throw new Error('join');

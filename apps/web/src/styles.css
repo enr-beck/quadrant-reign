@@ -869,7 +869,8 @@ table.hostile-log td { vertical-align: top; }
 /* Umschalter nur auf dem Smartphone (0.90.1): Ebenen der Forschung, Schiffsarten der Werft, Gruppen der Einrichtungen, Eingaben des Kampfrechners, Spalten der Benachrichtigungen; dort steht je ein Panel, eine Gruppe bzw. eine Spalte statt aller */
 .mobile-switch { display: none; }
 @media (max-width: 720px) {
-  .mobile-switch { display: flex; }
+  /* umbrechen statt überlaufen, z. B. bei großer Darstellungsgröße oder breiterer Schrift (0.99.0) */
+  .mobile-switch { display: flex; flex-wrap: wrap; }
   .mobile-switch button { flex: 1 1 0; min-height: 44px; }
   .panel .mobile-switch { margin-bottom: 0.6rem; }
   .panel.mobile-hidden, table.data tr.mobile-hidden, table.data td.mobile-hidden { display: none; }

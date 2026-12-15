@@ -8,7 +8,7 @@ import {
   SINGLE_PLAYER_MIN_OPPONENTS,
   type PlayerSetup,
   type RaceId,
-  isValidEmblem,
+  isSelectableEmblem,
   type Emblem,
 } from '@quadrant-reign/game-core';
 import type { Session } from './persistence';
@@ -71,7 +71,7 @@ export function opponentRaces(options: NewGameOptions): RaceId[] {
  */
 export function buildPlayers(options: NewGameOptions): PlayerSetup[] {
   const players: PlayerSetup[] = [
-    { name: options.playerName.trim(), race: options.race, isAI: false, ...(options.emblem && isValidEmblem(options.emblem) ? { emblem: options.emblem } : {}) },
+    { name: options.playerName.trim(), race: options.race, isAI: false, ...(options.emblem && isSelectableEmblem(options.emblem) ? { emblem: options.emblem } : {}) },
   ];
   const races = opponentRaces(options);
   const names = aiEmpireNames(options.seed, races, [players[0]!.name]);

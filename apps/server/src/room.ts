@@ -6,7 +6,7 @@ import {
   abandonEmpire,
   addEmpire,
   allianceChannel,
-  isValidEmblem,
+  isSelectableEmblem,
   adminFieldChanges,
   applyAdminAction,
   advanceTick,
@@ -407,7 +407,8 @@ export class GameRoom {
     if (this.ended) return { ok: false, code: SEASON_ENDED };
     const cleanName = normalizeEmpireName(name);
     if (!cleanName || !Object.prototype.hasOwnProperty.call(RACES, race)) return { ok: false, code: 'INVALID_NAME' };
-    if (emblem !== undefined && !isValidEmblem(emblem)) return { ok: false, code: 'INVALID_EMBLEM' };
+    // 0.99.0: neu gewählte Wappen brauchen genug Kontrast (gespeicherte bleiben gültig)
+    if (emblem !== undefined && !isSelectableEmblem(emblem)) return { ok: false, code: 'INVALID_EMBLEM' };
     if (this.players.length >= this.maxPlayers) return { ok: false, code: 'GAME_FULL' };
     const { state, empireId } = addEmpire(this.gameState, { name: cleanName, race: race as RaceId, isAI: false, ...(emblem !== undefined ? { emblem } : {}) });
     this.gameState = state;

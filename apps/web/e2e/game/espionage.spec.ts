@@ -226,7 +226,7 @@ test('Aufklärungsbericht teilen: Knopf nur mit Web Share API, geteilt wird der 
   expect(shared[0]!.title).toBe(`Aufklärung: ${enemyName}`);
   // lesbarer Bericht, als letzte Zeile der Code für den Kampfrechner (0.98.0)
   expect(shared[0]!.text).toContain(`Ziel: ${enemyName}`);
-  expect(shared[0]!.text).toMatch(/\n\[QR-INTEL v1 [^\]]*\]$/);
+  expect(shared[0]!.text).toMatch(/\nQRINTEL2_[A-Za-z0-9_]+$/);
   await expect(page.getByRole('textbox', { name: 'Bericht als Text' })).toHaveCount(0);
 });
 

@@ -19,7 +19,18 @@ export const EMBLEM_PALETTE: readonly string[] = [
   '#d81b60', // Magenta
   '#f2f2f2', // Weiß
   '#1a1a1a', // Schwarz
+  // 0.99.0: vier weitere Farben, hinten angehängt (gespeicherte Wappen verweisen auf die Indizes)
+  '#f48fb1', // Rosa
+  '#7b1e3a', // Bordeaux
+  '#6d4c2f', // Braun
+  '#b39ddb', // Lavendel
 ];
+
+/**
+ * Reihenfolge der Farbfelder im Editor (0.99.0): als Farbkreis, ähnliche Töne nebeneinander, Weiß und Schwarz am Ende.
+ * Nur Darstellung; die Indizes der Palette bleiben unverändert.
+ */
+export const EMBLEM_SWATCH_ORDER: readonly number[] = [12, 9, 13, 0, 1, 14, 2, 3, 4, 5, 6, 7, 8, 15, 10, 11];
 
 /** Umrisse der Grundformen (auch Ausschnitt für Muster). */
 export const EMBLEM_SHAPES: readonly string[] = [

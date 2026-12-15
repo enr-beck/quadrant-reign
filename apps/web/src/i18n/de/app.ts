@@ -374,7 +374,7 @@ export const emblem = {
   shapes: ['Schild', 'Kreis', 'Sechseck', 'Raute', 'Banner'],
   patterns: ['Einfarbig', 'Waagerecht geteilt', 'Senkrecht geteilt', 'Schräg geteilt', 'Kreuz', 'Sparren', 'Ring'],
   symbols: ['Planet', 'Stern', 'Komet', 'Ringplanet', 'Flügel', 'Krone', 'Auge', 'Klaue', 'Zahnrad', 'Blitz', 'Mond', 'Asteroid'],
-  colors: ['Rot', 'Orange', 'Gold', 'Hellgrün', 'Dunkelgrün', 'Türkis', 'Himmelblau', 'Marineblau', 'Violett', 'Magenta', 'Weiß', 'Schwarz'],
+  colors: ['Rot', 'Orange', 'Gold', 'Hellgrün', 'Dunkelgrün', 'Türkis', 'Himmelblau', 'Marineblau', 'Violett', 'Magenta', 'Weiß', 'Schwarz', 'Rosa', 'Bordeaux', 'Braun', 'Lavendel'],
 };
 
 export const update = {

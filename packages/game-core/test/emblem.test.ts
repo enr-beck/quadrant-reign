@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   EMBLEM_COLOR_COUNT,
+  EMBLEM_LOW_CONTRAST_PAIRS,
   EMBLEM_PATTERN_COUNT,
   EMBLEM_SHAPE_COUNT,
   EMBLEM_SYMBOL_COUNT,
   STATE_VERSION,
 } from '../src/constants';
-import { emblemFromKey, isValidEmblem, parseEmblem, rollEmblem } from '../src/emblem';
+import { emblemColorsClash, emblemFromKey, isSelectableEmblem, isValidEmblem, parseEmblem, rollEmblem } from '../src/emblem';
 import { parseAction } from '../src/protocol';
 import { addEmpire, createInitialState, migrateState } from '../src/state';
 import type { Emblem, Empire } from '../src/types';
@@ -44,12 +45,48 @@ describe('isValidEmblem', () => {
   });
 });
 
+describe('Kontrast der Wappenfarben (0.99.0)', () => {
+  it('kontrastarme Paare gelten in beide Richtungen, gleiche Farben immer', () => {
+    expect(emblemColorsClash(0, 9)).toBe(true);
+    expect(emblemColorsClash(9, 0)).toBe(true);
+    expect(emblemColorsClash(4, 4)).toBe(true);
+    expect(emblemColorsClash(0, 4)).toBe(false);
+  });
+
+  it('die Paare sind gültige, verschiedene Indizes ohne Doppelte, und jede Farbe behält genug Partner', () => {
+    const keys = EMBLEM_LOW_CONTRAST_PAIRS.map(([a, b]) => `${Math.min(a, b)}-${Math.max(a, b)}`);
+    expect(new Set(keys).size).toBe(keys.length);
+    for (const [a, b] of EMBLEM_LOW_CONTRAST_PAIRS) {
+      expect(a).not.toBe(b);
+      for (const c of [a, b]) expect(c >= 0 && c < EMBLEM_COLOR_COUNT).toBe(true);
+    }
+    for (let field = 0; field < EMBLEM_COLOR_COUNT; field++) {
+      const partners = Array.from({ length: EMBLEM_COLOR_COUNT }, (_, c) => c).filter((c) => !emblemColorsClash(field, c));
+      expect(partners.length, `Farbe ${field}`).toBeGreaterThanOrEqual(6);
+    }
+  });
+
+  it('wählbar: Symbol und Muster heben sich ab; einfarbig zählt die Musterfarbe nicht; gespeicherte bleiben gültig', () => {
+    const base: Emblem = { shape: 0, pattern: 1, symbol: 0, colors: [0, 4, 10] };
+    expect(isSelectableEmblem(base)).toBe(true);
+    const lowSymbol: Emblem = { ...base, colors: [0, 4, 9] }; // Magenta auf Rot
+    expect(isSelectableEmblem(lowSymbol)).toBe(false);
+    expect(isValidEmblem(lowSymbol)).toBe(true);
+    const lowPattern: Emblem = { ...base, colors: [10, 2, 11] }; // Gold auf Weiß
+    expect(isSelectableEmblem(lowPattern)).toBe(false);
+    expect(isSelectableEmblem({ ...lowPattern, pattern: 0 })).toBe(true);
+    expect(isSelectableEmblem({ ...base, symbol: 99 })).toBe(false);
+  });
+});
+
 describe('Zufallswappen', () => {
   it('rollEmblem liefert immer gültige Wappen', () => {
     let rng = 12345;
     for (let i = 0; i < 500; i++) {
       const [emblem, next] = rollEmblem(rng);
       expect(isValidEmblem(emblem)).toBe(true);
+      // 0.99.0: nie ein kontrastarmes Paar mit dem Feld
+      expect(isSelectableEmblem(emblem), JSON.stringify(emblem)).toBe(true);
       rng = next;
     }
   });

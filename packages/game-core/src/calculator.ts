@@ -2,7 +2,7 @@
  * Kampfrechner (Phase 42): Vorhersage eines Kampfs aus Profilen, ohne Spielstand und ohne Zufall.
  * Nutzt dieselben Formeln wie `resolveBattle` (combat.ts).
  */
-import { BUILDING_IDS, COMBAT_RANDOM_VARIANCE, RACE_IDS, RACES, RESEARCH_IDS, SHIP_TYPE_IDS, SHIPS, SIEGE_LOSS_FACTOR, SPY_TRAVEL_TICKS } from './constants';
+import { BUILDING_IDS, COMBAT_RANDOM_VARIANCE, INTEL_CODE_ORDER, RACE_IDS, RACES, RESEARCH_IDS, SHIP_TYPE_IDS, SHIPS, SIEGE_LOSS_FACTOR, SPY_TRAVEL_TICKS } from './constants';
 import {
   getAttackMultiplier,
   getBattleAftermath,
@@ -370,6 +370,124 @@ export function formatIntel(intel: IntelSnapshot): string {
   return `[${INTEL_CODE_TAG} ${fields.join(' ')}]`;
 }
 
+// ---------------------------------------------------------------------------
+// Kurzer Aufklärungs-Code, Version 2 (0.99.0)
+// ---------------------------------------------------------------------------
+
+/**
+ * Vorsilbe des kurzen Codes. Der ganze Code besteht nur aus Buchstaben, Ziffern und `_`: Die zählen in allen Browsern
+ * zum Wort, ein Doppelklick markiert also den ganzen Code (bei v1 nur ein Stück zwischen Leerzeichen und Satzzeichen).
+ *
+ * Aufbau: `QRINTEL2_<rasse>_<tick>_<ziel>_<quadranten>_<credits>_<titanium>_<nexium>_<gebäude>_<schiffe>_<forschung>`
+ * - Zahlen zur Basis 36 (Ziffern und Kleinbuchstaben); fehlende Angaben (Tick, Ziel, Nexium) bleiben leer.
+ * - Ziel: Nummer des Imperiums (`empire-07` → `7`), andere IDs entfallen.
+ * - Listen: je Eintrag ungleich 0 die Position in INTEL_CODE_ORDER als Großbuchstaben (A = 0, Z = 25, BA = 26, …),
+ *   direkt gefolgt von der Anzahl zur Basis 36, z. B. `A5Dc` = Position 0 → 5, Position 3 → 12.
+ *   Leer = keine; `x` = nicht aufgeklärt (nur Schiffe und Forschung, Phase 63).
+ */
+export const INTEL_CODE_V2_PREFIX = 'QRINTEL2';
+/** Vorsilbe ohne Version: erkennt auch Codes künftiger Versionen (dann UNSUPPORTED_VERSION) */
+const INTEL_CODE_WORD = /(?<![A-Za-z0-9_])QRINTEL(\d+)_[A-Za-z0-9_]*/;
+/** Felder nach der Vorsilbe */
+const V2_FIELDS = 10;
+/** Kennzeichen „nicht aufgeklärt“ für Schiffe und Forschung */
+const V2_UNSCOUTED = 'x';
+const V2_ALPHABET_SIZE = 26;
+const V2_BASE = 36;
+const FIRST_UPPER = 'A'.charCodeAt(0);
+
+function v2Position(index: number): string {
+  let rest = index;
+  let out = '';
+  do {
+    out = String.fromCharCode(FIRST_UPPER + (rest % V2_ALPHABET_SIZE)) + out;
+    rest = Math.floor(rest / V2_ALPHABET_SIZE);
+  } while (rest > 0);
+  return out;
+}
+
+function v2List(order: readonly string[], values: Partial<Record<string, number>>): string {
+  return order
+    .map((id, i) => ((values[id] ?? 0) > 0 ? `${v2Position(i)}${(values[id] ?? 0).toString(V2_BASE)}` : ''))
+    .join('');
+}
+
+const EMPIRE_NUMBER = /^empire-(\d+)$/;
+
+/** Kurzer Aufklärungs-Code (Version 2): ein einziges „Wort“, per Doppelklick ganz markierbar. */
+export function formatIntelCode(intel: IntelSnapshot): string {
+  const target = intel.targetId === undefined ? null : EMPIRE_NUMBER.exec(intel.targetId);
+  const n = (value: number) => value.toString(V2_BASE);
+  return [
+    INTEL_CODE_V2_PREFIX,
+    intel.race,
+    intel.tick !== undefined ? n(intel.tick) : '',
+    target ? n(Number(target[1])) : '',
+    n(intel.quadrants),
+    n(intel.resources.credits),
+    n(intel.resources.titanium),
+    intel.resources.nexium !== undefined ? n(intel.resources.nexium) : '',
+    v2List(INTEL_CODE_ORDER.buildings, intel.buildings),
+    intel.ships ? v2List(INTEL_CODE_ORDER.ships, intel.ships) : V2_UNSCOUTED,
+    intel.research ? v2List(INTEL_CODE_ORDER.research, intel.research) : V2_UNSCOUTED,
+  ].join('_');
+}
+
+function parseBase36(text: string): number | null {
+  if (!/^[0-9a-z]{1,8}$/.test(text)) return null;
+  const value = Number.parseInt(text, V2_BASE);
+  return value <= MAX_COUNT ? value : null;
+}
+
+/** Liest eine Liste `A5Dc…` gegen die feste Reihenfolge; Positionen jenseits der Liste (neuere Version) landen in `unknown`. */
+function parseV2List(text: string, order: readonly string[], kind: string, unknown: string[]): Record<string, number> | null {
+  const result: Record<string, number> = {};
+  if (!/^([A-Z]+[0-9a-z]+)*$/.test(text)) return null;
+  for (const [, pos, value] of text.matchAll(/([A-Z]+)([0-9a-z]+)/g)) {
+    let index = 0;
+    for (const ch of pos!) index = index * V2_ALPHABET_SIZE + (ch.charCodeAt(0) - FIRST_UPPER);
+    const count = parseBase36(value!);
+    if (count === null) return null;
+    const id = order[index];
+    if (id === undefined) unknown.push(`${kind}#${index}`);
+    else result[id] = count;
+  }
+  return result;
+}
+
+function parseIntelCode(code: string): ParseIntelResult {
+  const [, ...fields] = code.split('_');
+  if (fields.length < V2_FIELDS) return { ok: false, reason: 'INVALID' };
+  const [race, tick, target, q, cr, ti, nx, b, s, r] = fields as [string, string, string, string, string, string, string, string, string, string];
+  if (!(RACE_IDS as readonly string[]).includes(race)) return { ok: false, reason: 'INVALID' };
+  const quadrants = parseBase36(q);
+  const credits = parseBase36(cr);
+  const titanium = parseBase36(ti);
+  const nexium = nx === '' ? undefined : parseBase36(nx);
+  const tickValue = tick === '' ? undefined : parseBase36(tick);
+  const targetNumber = target === '' ? undefined : parseBase36(target);
+  if (quadrants === null || credits === null || titanium === null || nexium === null || tickValue === null || targetNumber === null) {
+    return { ok: false, reason: 'INVALID' };
+  }
+  const unknown: string[] = [];
+  const buildingCounts = parseV2List(b, INTEL_CODE_ORDER.buildings, 'b', unknown);
+  const shipCounts = s === V2_UNSCOUTED ? undefined : parseV2List(s, INTEL_CODE_ORDER.ships, 's', unknown);
+  const researchCounts = r === V2_UNSCOUTED ? undefined : parseV2List(r, INTEL_CODE_ORDER.research, 'r', unknown);
+  if (!buildingCounts || shipCounts === null || researchCounts === null) return { ok: false, reason: 'INVALID' };
+
+  const buildings = Object.fromEntries(BUILDING_IDS.map((id) => [id, buildingCounts[id] ?? 0])) as Record<BuildingId, number>;
+  const intel: IntelSnapshot = { race: race as RaceId, quadrants, resources: { credits, titanium, ...(nexium !== undefined ? { nexium } : {}) }, buildings };
+  if (shipCounts) {
+    const ships: ShipCounts = {};
+    for (const id of SHIP_TYPE_IDS) if ((shipCounts[id] ?? 0) > 0) ships[id] = shipCounts[id]!;
+    intel.ships = ships;
+  }
+  if (researchCounts) intel.research = Object.fromEntries(RESEARCH_IDS.map((id) => [id, researchCounts[id] ?? 0])) as Record<ResearchId, number>;
+  if (tickValue !== undefined) intel.tick = tickValue;
+  if (targetNumber !== undefined && targetNumber > 0) intel.targetId = `empire-${String(targetNumber).padStart(2, '0')}`;
+  return { ok: true, intel, unknown };
+}
+
 export type ParseIntelResult =
   | { ok: true; intel: IntelSnapshot; /** unbekannte IDs (z. B. aus einer neueren Version), ignoriert */ unknown: string[] }
   | { ok: false; reason: 'NOT_FOUND' | 'UNSUPPORTED_VERSION' | 'INVALID' };
@@ -402,6 +520,9 @@ function parsePairs<K extends string>(text: string, ids: readonly K[], unknown: 
  * waren sie nicht aufgeklärt (Phase 63), ein leeres Feld heißt dagegen „keine“.
  */
 export function parseIntel(text: string): ParseIntelResult {
+  // 0.99.0: kurzer Code (Version 2) zuerst; die lange Form v1 bleibt lesbar
+  const short = INTEL_CODE_WORD.exec(text);
+  if (short) return `QRINTEL${short[1]}` === INTEL_CODE_V2_PREFIX ? parseIntelCode(short[0]) : { ok: false, reason: 'UNSUPPORTED_VERSION' };
   const match = new RegExp(`\\[\\s*${INTEL_CODE_TAG}\\s+([^\\]]*)\\]`).exec(text);
   if (!match) return { ok: false, reason: 'NOT_FOUND' };
   const fields = new Map<string, string>();

@@ -357,7 +357,7 @@ export const emblem: Messages['emblem'] = {
   shapes: ['Shield', 'Circle', 'Hexagon', 'Diamond', 'Banner'],
   patterns: ['Plain', 'Split horizontally', 'Split vertically', 'Split diagonally', 'Cross', 'Chevron', 'Ring'],
   symbols: ['Planet', 'Star', 'Comet', 'Ringed planet', 'Wings', 'Crown', 'Eye', 'Claw', 'Gear', 'Lightning', 'Moon', 'Asteroid'],
-  colors: ['Red', 'Orange', 'Gold', 'Light green', 'Dark green', 'Turquoise', 'Sky blue', 'Navy', 'Violet', 'Magenta', 'White', 'Black'],
+  colors: ['Red', 'Orange', 'Gold', 'Light green', 'Dark green', 'Turquoise', 'Sky blue', 'Navy', 'Violet', 'Magenta', 'White', 'Black', 'Pink', 'Burgundy', 'Brown', 'Lavender'],
 };
 
 export const update: Messages['update'] = {

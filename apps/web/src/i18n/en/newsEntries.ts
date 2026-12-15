@@ -4,9 +4,12 @@ import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
   '0.99.0': {
-    title: 'Interface size and unread feedback count',
+    title: 'Interface size, new emblem colours and short recon code',
     items: [
       added('Interface size: under Settings → Display you can make the whole interface smaller or larger (80 to 150 %, default 100 %). On phones it goes up to 125 % so nothing runs off the side.'),
+      added('Four new emblem colours: pink, burgundy, brown and lavender. Similar hues now sit next to each other in the emblem editor.'),
+      changed('Emblems: colours that barely stand out from the field (e.g. magenta on red or gold on white) can no longer be used for pattern and symbol, also when rolling. Existing emblems stay as they are.'),
+      changed('Recon code: reports now end with a much shorter code. A double click selects all of it, which makes copying from the chat easier. The calculator still reads the old long form.'),
       fixed('Admins: the unread feedback count now also updates when feedback is marked as read outside the game (at the latest with the next tick). Thanks for the report!'),
     ],
   },

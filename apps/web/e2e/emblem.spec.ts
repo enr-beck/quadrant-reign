@@ -24,6 +24,12 @@ test('Wappen gestalten, würfeln und in der Rangliste sehen', async ({ page }, i
   await editor.getByRole('button', { name: 'Feldfarbe: Rot' }).click();
   await expect(editor.getByRole('button', { name: 'Symbolfarbe: Rot' })).toBeDisabled();
   await expect(editor.getByRole('button', { name: 'Musterfarbe: Rot' })).toBeDisabled();
+  // 0.99.0: auch kontrastarme Farben (Magenta, Orange auf Rot) sind gesperrt, deutlich andere wie Dunkelgrün nicht
+  for (const slot of ['Symbolfarbe', 'Musterfarbe']) {
+    await expect(editor.getByRole('button', { name: `${slot}: Magenta` })).toBeDisabled();
+    await expect(editor.getByRole('button', { name: `${slot}: Orange` })).toBeDisabled();
+    await expect(editor.getByRole('button', { name: `${slot}: Dunkelgrün` })).toBeEnabled();
+  }
   await editor.getByRole('button', { name: 'Symbolfarbe: Gold' }).click();
   await page.screenshot({ path: `e2e-screenshots/emblem-editor-${info.project.name}.png`, fullPage: true });
 

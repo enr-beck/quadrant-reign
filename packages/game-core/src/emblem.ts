@@ -2,7 +2,7 @@
  * Imperiums-Wappen (Phase 67): Prüfung und deterministische Zufallswappen.
  * Das Wappen besteht nur aus Indizes; wie sie aussehen, entscheidet das Web.
  */
-import { EMBLEM_COLOR_COUNT, EMBLEM_PATTERN_COUNT, EMBLEM_SHAPE_COUNT, EMBLEM_SYMBOL_COUNT } from './constants';
+import { EMBLEM_COLOR_COUNT, EMBLEM_LOW_CONTRAST_PAIRS, EMBLEM_PATTERN_COUNT, EMBLEM_SHAPE_COUNT, EMBLEM_SYMBOL_COUNT } from './constants';
 import { createRng, nextInt, type RngState } from './rng';
 import type { Emblem } from './types';
 
@@ -26,6 +26,22 @@ export function isValidEmblem(value: unknown): value is Emblem {
   return e.pattern === 0 || pattern !== field;
 }
 
+/** Zwei Wappenfarben sind nicht unterscheidbar: gleich oder ein kontrastarmes Paar (0.99.0). */
+export function emblemColorsClash(a: number, b: number): boolean {
+  return a === b || EMBLEM_LOW_CONTRAST_PAIRS.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+}
+
+/**
+ * Wählbares Wappen (0.99.0): gültig und Symbol bzw. Muster heben sich deutlich vom Feld ab. Gilt für neu gewählte und
+ * gewürfelte Wappen (Start, Beitritt); gespeicherte Wappen prüft weiter isValidEmblem, damit sie erhalten bleiben.
+ */
+export function isSelectableEmblem(value: unknown): value is Emblem {
+  if (!isValidEmblem(value)) return false;
+  const [field, pattern, symbol] = value.colors;
+  if (emblemColorsClash(field, symbol)) return false;
+  return value.pattern === 0 || !emblemColorsClash(field, pattern);
+}
+
 /** Strukturprüfung für das Protokoll: baut ein sauberes Objekt (Bereiche prüft isValidEmblem). */
 export function parseEmblem(value: unknown): Emblem | null {
   if (typeof value !== 'object' || value === null) return null;
@@ -37,7 +53,7 @@ export function parseEmblem(value: unknown): Emblem | null {
   return { shape: e.shape, pattern: e.pattern, symbol: e.symbol, colors: [a!, b!, c!] };
 }
 
-/** Würfelt ein gültiges Wappen aus dem übergebenen PRNG-Zustand. */
+/** Würfelt ein wählbares Wappen (isSelectableEmblem) aus dem übergebenen PRNG-Zustand. */
 export function rollEmblem(rng: RngState): [Emblem, RngState] {
   let r = rng;
   const draw = (count: number): number => {
@@ -49,8 +65,9 @@ export function rollEmblem(rng: RngState): [Emblem, RngState] {
   const pattern = draw(EMBLEM_PATTERN_COUNT);
   const symbol = draw(EMBLEM_SYMBOL_COUNT);
   const field = draw(EMBLEM_COLOR_COUNT);
-  // Muster- und Symbolfarbe nie gleich der Feldfarbe: aus den übrigen Farben ziehen.
-  const other = (): number => (field + 1 + draw(EMBLEM_COLOR_COUNT - 1)) % EMBLEM_COLOR_COUNT;
+  // Muster- und Symbolfarbe nur aus den Farben, die sich deutlich vom Feld abheben (0.99.0)
+  const contrasting = Array.from({ length: EMBLEM_COLOR_COUNT }, (_, c) => c).filter((c) => !emblemColorsClash(field, c));
+  const other = (): number => contrasting[draw(contrasting.length)]!;
   const patternColor = other();
   const symbolColor = other();
   return [{ shape, pattern, symbol, colors: [field, patternColor, symbolColor] }, r];

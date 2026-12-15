@@ -1,5 +1,5 @@
 import { expect, test } from '../test';
-import { NEWBIE_PROTECTION_TICKS } from '@quadrant-reign/game-core';
+import { BUILDING_IDS, formatIntelCode, NEWBIE_PROTECTION_TICKS, RESEARCH_IDS, SHIP_TYPE_IDS } from '@quadrant-reign/game-core';
 import { basicReconSession, loadSession, lostAttackSession, outboundFleetSession, reconSession, returningFleetSession, revengeExpiringSession, siegeSession, plunderSession, raiderHomeSession } from '../fixtures';
 import { nextTick, openTab } from '../nav';
 import { startGame, stat, expectFitsDigits, ticks, panel } from './helpers';
@@ -648,4 +648,39 @@ test('Spionagerechner: Chance, Berichtsstufe und nötige Spione aus dem Bericht 
   const form = page.locator('.panel', { hasText: `Spionage: ${enemyName}` }).first();
   await expect(form.getByLabel('Mission')).toHaveValue('theft');
   await expect(form.getByRole('spinbutton', { name: 'Anzahl Nachtfalke' })).toHaveValue('7');
+});
+
+test('Kurzer Aufklärungs-Code: Doppelklick markiert den ganzen Code, der Kampfrechner liest ihn (0.99.0)', async ({ page }) => {
+  await startGame(page);
+  const zeros = <K extends string>(ids: readonly K[]) => Object.fromEntries(ids.map((id) => [id, 0])) as Record<K, number>;
+  const ship = SHIP_TYPE_IDS.find((id) => id.startsWith('terran'))!;
+  const code = formatIntelCode({
+    race: 'terran',
+    tick: 1234,
+    quadrants: 66,
+    resources: { credits: 4_500_000, titanium: 120_000 },
+    buildings: { ...zeros(BUILDING_IDS), scoutStation: 9 },
+    ships: { [ship]: 33 },
+    research: { ...zeros(RESEARCH_IDS), defenseBelt: 4 },
+  });
+  expect(code).toMatch(/^QRINTEL2_[A-Za-z0-9_]+$/);
+
+  // Doppelklick mitten in den Code (wie im Chat: Text davor und danach, Satzzeichen direkt dahinter)
+  await page.evaluate((c) => {
+    const p = document.createElement('p');
+    p.id = 'intel-probe';
+    p.append('[12:00] Cap: schau mal ', Object.assign(document.createElement('span'), { textContent: c }), ', danke!');
+    document.querySelector('main')!.prepend(p);
+  }, code);
+  await page.locator('#intel-probe span').dblclick();
+  expect(await page.evaluate(() => window.getSelection()?.toString().trim())).toBe(code);
+  await page.evaluate(() => document.getElementById('intel-probe')!.remove());
+
+  await openTab(page, 'Kampfrechner');
+  await page.getByPlaceholder(/Bericht oder markierten Berichtstext/).fill(`[12:00] Cap: schau mal ${code}, danke!`);
+  await page.getByRole('button', { name: 'Übernehmen', exact: true }).click();
+  await expect(page.locator('main').getByRole('status')).toContainText('Übernommen: kopierter Bericht.');
+  await expect(page.getByRole('spinbutton', { name: 'Quadranten' })).toHaveValue('66');
+  await expect(page.getByRole('spinbutton', { name: 'Verteidigungsgürtel (Stufe)' })).toHaveValue('4');
+  await expect(page.locator('table.calc-enemy-ships').getByRole('spinbutton').first()).toHaveValue('33');
 });

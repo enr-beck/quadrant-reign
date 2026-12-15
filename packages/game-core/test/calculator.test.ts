@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   emptyCombatProfile,
   formatIntel,
+  formatIntelCode,
   getCalculatorShipTypes,
   getMinimumFleetForSureWin,
   getWinChance,
@@ -18,6 +19,8 @@ import {
   EMBER_BOMBER_MAX_PER_BATTLE,
   HOARD_RAIDER_CARGO_PER_SHIP,
   HOARD_RAIDER_SHARE,
+  INTEL_CODE_ORDER,
+  SHIP_TYPE_IDS,
   QUADRANT_BASE_DEFENSE,
   RESEARCH,
   RESEARCH_IDS,
@@ -231,6 +234,76 @@ describe('formatIntel / parseIntel', () => {
     ]) {
       expect(parseIntel(bad)).toEqual({ ok: false, reason: 'INVALID' });
     }
+  });
+
+  describe('kurzer Code, Version 2 (0.99.0)', () => {
+    it('Rundlauf, nur Wortzeichen (Doppelklick markiert alles) und deutlich kürzer als v1', () => {
+      const code = formatIntelCode(intel);
+      expect(code).toMatch(/^QRINTEL2_nyxari_[A-Za-z0-9_]+$/);
+      expect(code.length).toBeLessThan(formatIntel(intel).length / 2);
+      expect(parseIntel(code)).toEqual({ ok: true, intel, unknown: [] });
+      // im Chat mit Text drumherum
+      expect(parseIntel(`[12:01] Cap: hier ${code}, viel Spaß`)).toEqual({ ok: true, intel, unknown: [] });
+    });
+
+    it('vollständiger großer Bericht bleibt kurz (v1 ≈ 840 Zeichen)', () => {
+      const big: IntelSnapshot = {
+        ...intel,
+        tick: 12_345,
+        resources: { credits: 987_654_321, titanium: 45_678_901, nexium: 3_456_789 },
+        buildings: Object.fromEntries(BUILDING_IDS.map((id, i) => [id, 100 + i * 37])) as Record<BuildingId, number>,
+        ships: Object.fromEntries(SHIP_TYPE_IDS.filter((id) => id.startsWith('nyxari')).map((id, i) => [id, 5_000 + i * 999])),
+        research: Object.fromEntries(RESEARCH_IDS.map((id, i) => [id, 1 + (i % 10)])) as Record<ResearchId, number>,
+      };
+      const code = formatIntelCode(big);
+      expect(code.length).toBeLessThan(200);
+      expect(parseIntel(code)).toEqual({ ok: true, intel: big, unknown: [] });
+    });
+
+    it('nicht aufgeklärt (x), leer (keine), ohne Tick, Ziel und Nexium', () => {
+      const partial: IntelSnapshot = { race: 'terran', quadrants: 50, resources: { credits: 0, titanium: 7 }, buildings: zeros<BuildingId>(BUILDING_IDS), ships: {} };
+      const code = formatIntelCode(partial);
+      expect(code).toBe('QRINTEL2_terran___1e_0_7____x');
+      expect(parseIntel(code)).toEqual({ ok: true, intel: partial, unknown: [] });
+    });
+
+    it('jede aktuelle ID hat eine feste Position (INTEL_CODE_ORDER nur hinten erweitern)', () => {
+      for (const [list, ids] of [
+        [INTEL_CODE_ORDER.buildings, BUILDING_IDS],
+        [INTEL_CODE_ORDER.ships, SHIP_TYPE_IDS],
+        [INTEL_CODE_ORDER.research, RESEARCH_IDS],
+      ] as const) {
+        for (const id of ids) expect(list, id).toContain(id);
+        expect(new Set(list).size).toBe(list.length);
+      }
+      // Positionen der ersten Einträge sind eingefroren: alte Codes dürfen sich nicht verschieben
+      expect(INTEL_CODE_ORDER.buildings.slice(0, 3)).toEqual(['spaceport', 'titaniumMine', 'dock']);
+      expect(INTEL_CODE_ORDER.ships[0]).toBe('terranPatrolFighter');
+      expect(INTEL_CODE_ORDER.research[0]).toBe('economicDevelopment');
+    });
+
+    it('Positionen über 25 mit zwei Buchstaben; unbekannte Positionen werden gemeldet', () => {
+      const late = INTEL_CODE_ORDER.ships[30]!;
+      const code = formatIntelCode({ ...intel, ships: { [late]: 4 } });
+      expect(code).toContain('_BE4_');
+      expect(parseIntel(code)).toMatchObject({ ok: true, intel: { ships: { [late]: 4 } } });
+      expect(parseIntel('QRINTEL2_terran___1e_0_0__ZZ3__')).toMatchObject({ ok: true, unknown: ['b#675'] });
+    });
+
+    it('lehnt fehlerhafte Codes ab, erkennt künftige Versionen', () => {
+      expect(parseIntel('QRINTEL3_terran_irgendwas')).toEqual({ ok: false, reason: 'UNSUPPORTED_VERSION' });
+      expect(parseIntel('xQRINTEL2_terran___1e_0_0___')).toEqual({ ok: false, reason: 'NOT_FOUND' });
+      for (const bad of [
+        'QRINTEL2_elves___1e_0_0___',
+        'QRINTEL2_terran___1e_0_0__',
+        'QRINTEL2_terran______0_0___',
+        'QRINTEL2_terran___1e_0_0__A__',
+        'QRINTEL2_terran___1e_0_0__a1__',
+        'QRINTEL2_terran___zzzzzzzzz_0_0___',
+      ]) {
+        expect(parseIntel(bad), bad).toEqual({ ok: false, reason: 'INVALID' });
+      }
+    });
   });
 
   it('intelToProfile und emptyCombatProfile liefern vollständige Profile', () => {

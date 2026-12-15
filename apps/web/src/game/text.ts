@@ -6,7 +6,7 @@ import {
   areAllied,
   eventKind,
   BUILDING_IDS,
-  formatIntel,
+  formatIntelCode,
   getForceRatio,
   getIntelLevel,
   getRaceShipStats,
@@ -554,7 +554,8 @@ export function spyReportText(i18n: I18n, view: PlayerView, event: Extract<GameE
         }
       }
     }
-    if (target) lines.push(formatIntel({ ...intel, race: target.race, tick: event.tick, targetId: target.id }));
+    // 0.99.0: kurzer Code (ein Wort, per Doppelklick ganz markierbar); die lange Form v1 liest der Rechner weiter
+    if (target) lines.push(formatIntelCode({ ...intel, race: target.race, tick: event.tick, targetId: target.id }));
   }
   return lines.join('\n');
 }

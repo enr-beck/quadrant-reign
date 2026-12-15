@@ -3,22 +3,27 @@ import {
   EMBLEM_PATTERN_COUNT,
   EMBLEM_SHAPE_COUNT,
   EMBLEM_SYMBOL_COUNT,
-  isValidEmblem,
+  emblemColorsClash,
+  isSelectableEmblem,
   rollEmblem,
   type Emblem as EmblemData,
 } from '@quadrant-reign/game-core';
 import { useI18n } from '../i18n/I18nContext';
-import { Emblem, EMBLEM_PALETTE } from './Emblem';
+import { Emblem, EMBLEM_PALETTE, EMBLEM_SWATCH_ORDER } from './Emblem';
 
 /** Zufallswappen zum Würfeln im Startbildschirm (Zufall im Web ist erlaubt; gültig über rollEmblem aus dem Kern). */
 export function randomEmblem(): EmblemData {
   return rollEmblem(Math.floor(Math.random() * 2 ** 32))[0];
 }
 
-/** Muster- und Symbolfarbe weiterschieben, bis sie sich von der Feldfarbe unterscheiden (nach einem Farbwechsel). */
+/** Muster- und Symbolfarbe weiterschieben, bis sie sich deutlich von der Feldfarbe abheben (nach einem Farbwechsel; 0.99.0 auch kontrastarme Paare). */
 function withDistinctColors(emblem: EmblemData): EmblemData {
   const [field, pattern, symbol] = emblem.colors;
-  const shift = (c: number) => (c === field ? (c + 1) % EMBLEM_COLOR_COUNT : c);
+  const shift = (c: number) => {
+    let next = c;
+    for (let i = 0; i < EMBLEM_COLOR_COUNT && emblemColorsClash(field, next); i++) next = (next + 1) % EMBLEM_COLOR_COUNT;
+    return next;
+  };
   return { ...emblem, colors: [field, shift(pattern), shift(symbol)] };
 }
 
@@ -57,11 +62,12 @@ export function EmblemEditor({ value, onChange }: { value: EmblemData; onChange:
     <div className="emblem-row">
       <span className="dim">{label}</span>
       <div className="emblem-swatches">
-        {range(EMBLEM_COLOR_COUNT).map((c) => {
+        {EMBLEM_SWATCH_ORDER.map((c) => {
           const colors: [number, number, number] = [...value.colors];
           colors[slot] = c;
-          // Muster/Symbol in Feldfarbe wären unsichtbar: nicht wählbar (die Feldfarbe selbst schiebt die anderen weiter).
-          const allowed = slot === 0 || isValidEmblem({ ...value, colors });
+          // Muster/Symbol in Feldfarbe oder einer kontrastarmen Farbe wären kaum zu sehen: nicht wählbar
+          // (die Feldfarbe selbst schiebt die anderen weiter).
+          const allowed = slot === 0 || isSelectableEmblem({ ...value, colors });
           return (
             <button
               key={c}

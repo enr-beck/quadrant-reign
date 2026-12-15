@@ -807,3 +807,6 @@ Grundlage: Manifest, Symbole, Service Worker und Einzelspiel offline (0.57.2), T
 - [x] **Spionage-Rechner** (offener Punkt aus Phase 42) und **Kampfrechner: Flotten des Ziels aus dem Bericht** (User, 2026-12-15) → [Phase 135](phase-135-spy-calculator-returning-fleets.md) (0.98.0).
 - [x] **Darstellungsgröße einstellbar** (User, 2026-12-15) → 0.99.0: Stufen 80–150 %, auf dem Smartphone höchstens 125 % (`--ui-scale` an `:root`).
 - [x] **Eigene Doku der Kommandozeilen-Befehle** (User, 2026-12-15) → 0.99.0: [docs/cli.md](../docs/cli.md), Vollständigkeit per Unit-Test in `simulate.test.ts`.
+- [x] **Mehrere Strategien je Rasse, per `simulate` vergleichbar** (User, 2026-12-13) → [Phase 133](phase-133-ai-strategies.md) (0.98.0); Rest „zufällige Strategie der Live-KI“ bleibt im Backlog.
+- [x] **Wappenfarben mit zu wenig Kontrast** (User, 2026-12-13) → 0.99.0: `EMBLEM_LOW_CONTRAST_PAIRS` (30 Paare, OKLab < 0,23 und Kontrast < 2), `isSelectableEmblem` für neue Wappen, gespeicherte bleiben gültig; dazu vier neue Farben und Farbkreis-Reihenfolge im Editor.
+- [x] **Kurzform des Aufklärungs-Codes** (User, 2026-12-15) → 0.99.0: `QRINTEL2_…` nur aus Wortzeichen (Doppelklick markiert alles), Positionen aus `INTEL_CODE_ORDER`, < 200 statt ≈ 840 Zeichen; v1 bleibt lesbar.
