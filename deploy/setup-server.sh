@@ -4,10 +4,12 @@
 #   sudo bash setup-server.sh <site> <allowed-origin> <deploy-public-key-file>
 #   sudo bash setup-server.sh 5-222-85-223.sslip.io https://enr-beck.github.io deploy_key.pub
 #
-# Installs Node.js, Caddy (TLS + WebSocket proxy), a systemd service and two users:
+# Installs Node.js, Caddy (TLS, WebSocket proxy and the web interface), a systemd service and two users:
 #   quadrant  runs the service and owns the data in /var/lib/quadrant-reign
-#   deploy    SSH user for GitHub Actions, owns the releases in /opt/quadrant-reign
+#   deploy    SSH user for GitHub Actions, owns the releases in /opt/quadrant-reign and /var/www/quadrant-reign
 # The configuration lives in /etc/quadrant-reign/env (created once, never overwritten).
+# Imprint data (operator name, address, contact) is not in the repository: put it into
+# /etc/quadrant-reign/public/imprint.json by hand; Caddy serves it as /imprint.json (phase 138).
 set -euo pipefail
 
 SITE=${1:?usage: setup-server.sh <site> <allowed-origin> <deploy-public-key-file>}
@@ -20,6 +22,8 @@ APP=quadrant-reign
 APP_DIR=/opt/$APP
 DATA_DIR=/var/lib/$APP
 CONF_DIR=/etc/$APP
+PUBLIC_CONF_DIR=$CONF_DIR/public
+WEB_DIR=/var/www/$APP
 SERVICE_USER=quadrant
 DEPLOY_USER=deploy
 PORT=8787
@@ -75,7 +79,10 @@ id "$DEPLOY_USER" >/dev/null 2>&1 || useradd --create-home --shell /bin/bash "$D
 usermod -aG systemd-journal "$DEPLOY_USER" # read the service log during deployments
 install -d -o "$DEPLOY_USER" -g "$DEPLOY_USER" -m 755 "$APP_DIR" "$APP_DIR/releases"
 install -d -o "$SERVICE_USER" -g "$SERVICE_USER" -m 750 "$DATA_DIR"
-install -d -o root -g root -m 755 "$CONF_DIR"
+install -d -o root -g root -m 755 "$CONF_DIR" "$PUBLIC_CONF_DIR"
+# Web interface (phase 138): deploy-web.sh unpacks each version into releases/ and points current at it
+install -d -o root -g root -m 755 /var/www
+install -d -o "$DEPLOY_USER" -g "$DEPLOY_USER" -m 755 "$WEB_DIR" "$WEB_DIR/releases"
 DEPLOY_HOME=$(getent passwd "$DEPLOY_USER" | cut -d: -f6)
 install -d -o "$DEPLOY_USER" -g "$DEPLOY_USER" -m 700 "$DEPLOY_HOME/.ssh" "$DEPLOY_HOME/incoming"
 # restrict: no port forwarding, agent or X11 forwarding, no terminal – commands and scp only
@@ -188,7 +195,7 @@ EOF
 chmod 440 /etc/sudoers.d/$APP
 visudo -cf /etc/sudoers.d/$APP
 
-step "Caddy for $SITE (TLS and WebSocket proxy)"
+step "Caddy for $SITE (TLS, WebSocket proxy, web interface)"
 if ! apt-get install -y -q caddy; then
   apt-get install -y -q debian-keyring debian-archive-keyring apt-transport-https gnupg
   curl -fsSL https://dl.cloudsmith.io/public/caddy/stable/gpg.key | gpg --dearmor --yes -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
@@ -196,14 +203,18 @@ if ! apt-get install -y -q caddy; then
   apt-get update -q
   apt-get install -y -q caddy
 fi
-# Security headers (phase 107). Caddy serves only the WebSocket and /health; the web client comes from GitHub Pages,
-# which cannot set headers, so its Content-Security-Policy is a <meta> tag in index.html (apps/web/build/).
-# Here nothing may be embedded, run or loaded: the server delivers no page. Removing a header (-Server) defers the block.
+# One address for everything (phase 138): WebSocket upgrades and /health go to the game server, /imprint.json comes
+# from $PUBLIC_CONF_DIR (kept out of the repository), all other paths are the web interface in $WEB_DIR/current.
+# Security headers (phase 107) apply to all of it. The web interface keeps its Content-Security-Policy as a <meta> tag
+# (apps/web/build/, also used by the E2E preview); the header only adds what a <meta> tag cannot do (frame-ancestors)
+# and must not loosen anything, since browsers enforce both policies. Hashed files in /assets/ never change;
+# everything else (index.html, sw.js, version.json, manifest) is revalidated so a new version shows up at once.
+# Removing a header (-Server) defers the block.
 cat > /etc/caddy/Caddyfile <<EOF
 $SITE {
 	header {
 		Strict-Transport-Security "max-age=31536000"
-		Content-Security-Policy "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+		Content-Security-Policy "frame-ancestors 'none'; object-src 'none'"
 		X-Content-Type-Options "nosniff"
 		X-Frame-Options "DENY"
 		Referrer-Policy "no-referrer"
@@ -211,7 +222,30 @@ $SITE {
 		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
 		-Server
 	}
-	reverse_proxy 127.0.0.1:$PORT
+	@gameServer {
+		header Connection *Upgrade*
+		header Upgrade websocket
+	}
+	handle @gameServer {
+		reverse_proxy 127.0.0.1:$PORT
+	}
+	handle /health {
+		reverse_proxy 127.0.0.1:$PORT
+	}
+	handle /imprint.json {
+		root * $PUBLIC_CONF_DIR
+		header Cache-Control "no-cache"
+		file_server
+	}
+	handle {
+		root * $WEB_DIR/current
+		encode zstd gzip
+		@hashed path /assets/*
+		header @hashed Cache-Control "public, max-age=31536000, immutable"
+		@other not path /assets/*
+		header @other Cache-Control "no-cache"
+		file_server
+	}
 }
 EOF
 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
@@ -230,3 +264,4 @@ systemctl reload ssh
 echo
 echo "Done. The service starts with the first deployment ($APP_DIR/current)."
 echo "Configuration: $CONF_DIR/env  ·  Log: journalctl -u $APP  ·  Backups: sudo -u $SERVICE_USER $APP-backup list"
+echo "Web interface: $WEB_DIR/current (deploy-web.yml)  ·  Imprint data: $PUBLIC_CONF_DIR/imprint.json (by hand)"

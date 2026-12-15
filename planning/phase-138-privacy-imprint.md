@@ -58,6 +58,9 @@ Datenexport für Spieler gibt es (`exportAccount`, Imperium, Chat, Admin-Einträ
 - [x] AP 1b live angewendet 2026-12-15 (vorher keine Frist, ältester Eintrag 2026-12-07); `systemd-analyze cat-config` zeigt die Werte, Dienst läuft weiter
 - [x] AP 2 Kontolöschung: `SeasonStore.anonymizeAccount` leert `standings.account_id`, `anonymizeArchivedAccount` (`seasonAdmin.ts`) entfernt den Spielereintrag aus den archivierten Spielständen (`raw_file` enthielt `players[].accountId`; ein Eintrag ohne Konto und Token wäre ungültig, das Imperium bleibt im Spielstand); aufgerufen in `DELETE_ACCOUNT`; Unit-Test in `seasons.test.ts`
 - [ ] AP 2c Frontend auf Hetzner (Plan):
+  - [x] Repo-Teil 2026-12-15: `deploy/deploy-web.sh` (Release-Ordner, Prüfung von `index.html`/`sw.js`/`version.json` samt Version, Symlink, 3 behalten), `.github/workflows/deploy-web.yml` (Tags `v*.*.*`, E2E-Gate, Secrets/Variablen auf Repository-Ebene wie `deploy-server.yml`), `setup-server.sh` (Ordner `/var/www/quadrant-reign/releases` für `deploy`, `/etc/quadrant-reign/public/` für `imprint.json`, neues Caddyfile mit `@gameServer` für WebSocket-Upgrades, `/health`, `/imprint.json`, `file_server`; CSP-Header nur `frame-ancestors 'none'; object-src 'none'`, die Seite behält ihr `<meta>`). Caddyfile mit `caddy validate` auf dem Server geprüft (temporäre Datei, live unverändert)
+  - [ ] Live: Setup-Abschnitte (Ordner, Caddyfile) als root einspielen, `ALLOWED_ORIGINS` ergänzen, ersten Web-Deploy per `gh workflow run deploy-web.yml` testen
+  - [ ] Umzugsseite und Übernahme (Client), `pages.yml` umstellen
   - Caddy: WebSocket-Upgrades und `/health` an den Spielserver, `/imprint.json` aus `/etc/quadrant-reign/`, alles andere `file_server` aus `/var/www/quadrant-reign/current`; Sicherheits-Header für die Seite (CSP auch als Header, `frame-ancestors` wirkt nur dort), `index.html`/Service Worker ohne Cache, gehashte Dateien lange cachebar
   - `setup-server.sh`: Ordner `/var/www/quadrant-reign/releases` für den deploy-User, neue Caddy-Konfiguration; live einmalig anwenden
   - Workflow `deploy-web.yml` bei jedem Versions-Tag (`v*.*.*`, hinter `e2e-gate.yml`): Web bauen, per SSH in ein neues Release-Verzeichnis kopieren, Symlink umstellen, die letzten 3 behalten; `pages.yml` baut nur noch die Umzugsseite
@@ -72,6 +75,7 @@ Datenexport für Spieler gibt es (`exportAccount`, Imperium, Chat, Admin-Einträ
 ## Statuslog
 - 2026-12-15: Phase angelegt, Datenaufnahme aus dem Code (Tabellen, Fristen, Löschpfad, Deployskript).
 - 2026-12-15: AP 1 (Deployskript) und AP 2 umgesetzt. Typecheck ✓, Server-Tests 294/294 ✓, `bash -n setup-server.sh` ✓.
+- 2026-12-15: AP 2c Repo-Teil (Deploy-Skript, Workflow, Caddyfile). `bash -n` ✓, `caddy validate` ✓.
 
 ## Offene Punkte
 - Größe eines Einzelspiel-Stands prüfen (passt er gepackt in eine URL? Grenze ~2 MB in Chromium)

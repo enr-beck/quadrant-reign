@@ -1,4 +1,4 @@
-# Reusable release gate, called by pages.yml and deploy-server.yml before they publish a version tag.
+# Reusable release gate, called by pages.yml, deploy-server.yml and deploy-web.yml before they publish a version tag.
 # Passes only if an E2E run (e2e.yml) for exactly the tagged commit succeeded and covered all three
 # Playwright projects (chromium, mobile, iphone). A partial run ("[e2e: …]" marker) does not count.
 # If such a run is still in progress it waits for it (up to 30 minutes).

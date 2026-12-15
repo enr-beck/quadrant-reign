@@ -1,0 +1,77 @@
+# Builds the web interface and publishes it on the Hetzner server (phase 138) when a version tag (v0.100.0, …) is pushed.
+# Caddy serves it next to the game server under the same address (deploy/setup-server.sh); the steps on the
+# server are in deploy/deploy-web.sh. GitHub Pages (pages.yml) only carries the page that moves players here.
+# Tags publish only after a full green E2E run for the tagged commit (e2e-gate.yml).
+# Manual run: gh workflow run deploy-web.yml (deploys the chosen branch).
+#
+# Repository settings (Settings → Secrets and variables → Actions), shared with deploy-server.yml:
+#   variable VITE_GAME_SERVER_URL  game server the web interface connects to, e.g. wss://5-222-85-223.sslip.io
+#   variable DEPLOY_HOST           server address, e.g. 5.222.85.223
+#   secret   DEPLOY_SSH_KEY        private key of the deploy user (ed25519)
+#   secret   DEPLOY_KNOWN_HOSTS    host key line(s) of the server (ssh-keyscan output, checked)
+name: Deploy web
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-web
+  cancel-in-progress: false
+
+jobs:
+  e2e-gate:
+    uses: ./.github/workflows/e2e-gate.yml
+    permissions:
+      actions: read
+
+  deploy:
+    needs: e2e-gate
+    runs-on: ubuntu-latest
+    environment:
+      name: web
+      url: https://5-222-85-223.sslip.io
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Tag matches package version
+        if: github.ref_type == 'tag'
+        run: |
+          expected="v$(node -p "require('./package.json').version")"
+          if [ "$GITHUB_REF_NAME" != "$expected" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $expected"
+            exit 1
+          fi
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build -w apps/web
+        env:
+          VITE_GAME_SERVER_URL: ${{ vars.VITE_GAME_SERVER_URL }}
+      - name: Package web interface
+        run: |
+          echo "VERSION=$(node -p "require('./package.json').version")" >> "$GITHUB_ENV"
+          tar -czf web.tgz -C apps/web/dist .
+      - name: SSH key and host key
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+      - name: Upload and publish
+        env:
+          HOST: deploy@${{ vars.DEPLOY_HOST }}
+        run: |
+          archive="incoming/web-$VERSION-${GITHUB_SHA::8}.tgz"
+          scp -q -o StrictHostKeyChecking=yes web.tgz "$HOST:$archive"
+          ssh -o StrictHostKeyChecking=yes "$HOST" bash -s -- "$VERSION" "$archive" < deploy/deploy-web.sh
