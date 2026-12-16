@@ -40,7 +40,8 @@ describe('Simulation der KI-Aggressivität', () => {
     expect(a.actions.every((x) => x.tick >= NEWBIE_PROTECTION_TICKS)).toBe(true);
     // aktive Spieler greifen nie an und spionieren nicht
     expect(a.actions.some((x) => a.groupOf[x.actorId] !== 'KI')).toBe(false);
-  });
+    // zwei volle Läufe: auf langsamen CI-Runnern über 5 s (Pages-Build v0.106.0)
+  }, 20_000);
 
   it('gibt eine Auswertung aus bzw. den Aufruf bei falschen Optionen', () => {
     const out: string[] = [];
