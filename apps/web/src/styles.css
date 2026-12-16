@@ -682,6 +682,7 @@ mark { background: var(--highlight-row); color: var(--accent-strong); border-rad
 .legal-links { margin: 2rem 0 0.5rem; text-align: center; font-size: 0.9rem; color: var(--dim); }
 .legal-links a { color: var(--dim); display: inline-block; padding: 0.6rem 0.4rem; }
 .legal-links a:hover { color: var(--accent-strong); }
+.legal-links .legal-version { white-space: nowrap; }
 .gameplay-doc strong { color: var(--accent-strong); }
 .gameplay-doc a { color: var(--accent); }
 .gameplay-doc img { display: inline-block; max-width: 100%; height: auto; vertical-align: top; margin: 0.3rem 0.3rem 0.3rem 0; border: 1px solid var(--line); border-radius: 4px; box-shadow: 0 4px 16px var(--shadow); }

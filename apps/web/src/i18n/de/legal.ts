@@ -13,6 +13,7 @@ export interface LegalSection {
 export const legal = {
   privacyLink: 'Datenschutz',
   imprintLink: 'Impressum',
+  versionLabel: (version: string) => `Version ${version}`,
   updated: 'Stand: 15. Dezember 2026',
   backToStart: 'Zurück zum Start',
   backToGame: 'Zurück zum Spiel',

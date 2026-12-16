@@ -39,10 +39,11 @@
 - [ ] Spielstand: altes Spiel ohne Feld lädt; Spielersicht enthält das Feld nicht
 - [ ] `simulate`: Kennzahl „Wiederholungsangriffe auf dasselbe Ziel“ ergänzen, falls nicht vorhanden; Vorher/Nachher dokumentieren
 - [ ] Hilfe/Spielanleitung prüfen (Abschnitt zur KI, falls das Verhalten dort beschrieben ist)
-- [ ] Version 0.104.0, CHANGELOG, Neuigkeiten (`/release`)
+- [ ] Version 0.104.0, CHANGELOG, Neuigkeiten (`/release`); dort auch die Version im Footer (siehe Statuslog) aufführen
 
 ## Statuslog
 - 2026-12-16: Phase angelegt.
+- 2026-12-16: Nebenbei (User): Version des Builds im Footer neben Datenschutz und Impressum (`LegalLinks` in `views/Legal.tsx`, Text `legal.versionLabel` in allen 8 Sprachen, kein Umbruch innerhalb der Version). Kommt mit in 0.104.0. Typecheck grün, Web-Unit-Tests 457/457, Build ok, E2E „Datenschutz und Impressum“ chromium/mobile/iphone grün, Screenshot 360 px geprüft.
 
 ## Offene Punkte
 - Sicherheitsfaktor und Deckel: reicht der Deckel, damit eine kleine KI nach einem Angriff eines Spitzenspielers nicht verarmt? Alternativ den Plan verwerfen, wenn die Kosten über N Ticks Einkommen liegen.

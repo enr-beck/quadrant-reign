@@ -4,6 +4,7 @@ import type { Messages } from '../de.ts';
 export const legal: Messages['legal'] = {
   privacyLink: 'Конфиденциальность',
   imprintLink: 'Выходные данные',
+  versionLabel: (version: string) => `Версия ${version}`,
   updated: 'По состоянию на 15 декабря 2026 г.',
   backToStart: 'Назад к началу',
   backToGame: 'Назад в игру',

@@ -572,6 +572,8 @@ test('Umzug (Phase 138): alte Adresse packt das Einzelspiel in den Link, die neu
 test('Datenschutz und Impressum (Phase 138): vom Start und aus dem Spiel, Angaben aus imprint.json', async ({ page }) => {
   // Ohne imprint.json (Dev-Server): Hinweis statt leerer Angaben
   await page.goto('/');
+  // Version des Builds neben den Links (0.104.0)
+  await expect(page.locator('.legal-links .legal-version')).toHaveText(/^Version \d+\.\d+\.\d+/);
   await page.getByRole('link', { name: 'Datenschutz' }).click();
   const privacy = page.getByTestId('legal-privacy');
   await expect(privacy.getByRole('heading', { name: 'Datenschutzerklärung', level: 1 })).toBeVisible();

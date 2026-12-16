@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useI18n } from '../i18n/I18nContext';
 import { useImprint, type ImprintState } from '../legal/imprint';
 import type { LegalPageId } from '../route';
+import { CURRENT_BUILD } from '../update';
 
 /** Name, Anschrift und E-Mail des Betreibers aus `imprint.json`; fehlt die Datei, ein Hinweis statt leerer Zeilen. */
 function Operator({ state }: { state: ImprintState }) {
@@ -88,7 +89,10 @@ export function Legal({ page, inGame, backHref = '#', settingsMenu }: { page: Le
   );
 }
 
-/** Links zu Datenschutz und Impressum (Startbildschirm, Spiel, Umzugsseite). `base`: Adresse der Seiten, sonst diese Seite. */
+/**
+ * Links zu Datenschutz und Impressum (Startbildschirm, Spiel, Umzugsseite) und die Version dieses Builds.
+ * `base`: Adresse der Seiten, sonst diese Seite.
+ */
 export function LegalLinks({ base = '' }: { base?: string }) {
   const { m } = useI18n();
   return (
@@ -96,6 +100,8 @@ export function LegalLinks({ base = '' }: { base?: string }) {
       <a href={`${base}#privacy`}>{m.legal.privacyLink}</a>
       <span aria-hidden="true"> · </span>
       <a href={`${base}#imprint`}>{m.legal.imprintLink}</a>
+      <span aria-hidden="true"> · </span>
+      <span className="legal-version">{m.legal.versionLabel(CURRENT_BUILD.version)}</span>
     </nav>
   );
 }
