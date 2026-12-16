@@ -102,6 +102,7 @@ import {
 import { collectAllianceStats, type AllianceStats } from './simulateAlliances';
 import { compareSummaryLines, readGit, REFERENCE_ARGS, repoRoot, rootVersion, saveSimulation, type SaveInput } from './simulateArchive';
 import { formatSetList, parseSetList, withSettings, type SetEntry } from './simulateSet';
+import { collectMarketEvent, collectMarketFinal, emptyMarketStats, type MarketStats } from './simulateMarket';
 import { formatSummary, summarizeSimulation } from './simulateReport';
 import { collectSpecialEvent, collectSpecialFinal, collectSpecialTick, withSpecialSetup, type SpecialStats, type SpecialVariant } from './simulateSpecial';
 
@@ -320,6 +321,8 @@ export interface RunResult {
   late?: LateJoinSample;
   /** Strategie je KI-Imperium (Phase 133; ohne Strategie „standard“) */
   strategyOf: Record<EmpireId, AiStrategyId>;
+  /** Markt (Phase 142): gehandelte Menge, Ausführung der KI-Angebote, Preis am Ende */
+  market: MarketStats;
 }
 
 /**
@@ -399,11 +402,13 @@ function simulate(seed: number, options: SimulationOptions, diplomacy: boolean):
   const special: SpecialStats | undefined = options.special > 0 ? {} : undefined;
   const isAi = (id: EmpireId) => groupOf[id] === 'KI';
   const allianceChanges = { founded: 0, left: 0, kicked: 0 };
+  const market = emptyMarketStats();
   const collect = () => {
     const fresh = getHostileActions(s, lastEventId);
     actions.push(...fresh);
     for (const e of s.events) {
       if (e.id <= lastEventId) continue;
+      collectMarketEvent(market, e, isAi);
       if (special && isAi(e.empireId)) collectSpecialEvent(special, s, e, raceOf[e.empireId]!);
       if (e.type === 'BUILDINGS_DEMOLISHED') rebuild[groupOf[e.empireId]!].demolished += e.count;
       if (e.type === 'SHIPS_DISMISSED') rebuild[groupOf[e.empireId]!].dismissed += e.count;
@@ -450,8 +455,9 @@ function simulate(seed: number, options: SimulationOptions, diplomacy: boolean):
     if ((t + 1) % options.bucket === 0 || t + 1 === options.ticks) samples.push({ from: t - (t % options.bucket), empires: sampleEmpires(s, ids) });
   }
   if (special) collectSpecialFinal(special, s, isAi);
+  collectMarketFinal(market, s);
   const alliances = options.alliances > 0 ? { ...collectAllianceStats(s, groupOf, actions), ...allianceChanges } : undefined;
-  return { actions, theft, diagnose, groupOf, raceOf, final: s, decay, rebuild, samples, strategyOf, ...(late ? { late } : {}), ...(special ? { special } : {}), ...(alliances ? { alliances } : {}) };
+  return { actions, theft, diagnose, groupOf, raceOf, final: s, decay, rebuild, samples, strategyOf, market, ...(late ? { late } : {}), ...(special ? { special } : {}), ...(alliances ? { alliances } : {}) };
 }
 
 /** Wert von Credits, Titanium und Nexium in Credits zum aktuellen Durchschnittspreis der Märkte. */

@@ -81,6 +81,23 @@ describe('Simulation der KI-Aggressivität', () => {
     expect(runSimulation(1, { ...DEFAULT_SIMULATION, ticks: 5, ai: 2, players: 0 }).special).toBeUndefined();
   }, 60_000); // zwei Varianten mit je 10 KI über 300 Ticks, auf CI-Runnern deutlich über 5 s
 
+  it('zählt Markthandel und Ausführung der KI-Angebote je Ware (Phase 142)', () => {
+    const options = { ...DEFAULT_SIMULATION, ticks: 300, seeds: 1, ai: 6, players: 0 };
+    const run = runSimulation(1, options);
+    const ti = run.market.titanium;
+    expect(ti.traded).toBeGreaterThan(0);
+    expect(ti.aiImmediate).toBeLessThanOrEqual(ti.traded);
+    for (const side of ['buy', 'sell'] as const) {
+      expect(ti.ai[side].filled).toBeLessThanOrEqual(ti.ai[side].placed);
+      expect(ti.ai[side].cancelled + ti.ai[side].expired).toBeLessThanOrEqual(ti.ai[side].orders);
+    }
+    expect(ti.ai.buy.orders + ti.ai.sell.orders).toBeGreaterThan(0);
+    expect(ti.endPrice).toBe(run.final.markets.titanium.referencePrice);
+    const summary = summarizeSimulation([run], options);
+    expect(summary.market?.titanium.traded).toBe(ti.traded);
+    expect(formatSummary(summary).join('\n')).toContain('Markt (Durchschnitt je Seed)');
+  });
+
   it('wertet auf Wunsch Vorrat und Raubbeute je Zielgruppe aus (Phase 68)', () => {
     const options = { ...DEFAULT_SIMULATION, ticks: 120, ai: 3, players: 1, theft: 40 };
     const run = runSimulation(1, options);

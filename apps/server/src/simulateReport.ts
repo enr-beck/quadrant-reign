@@ -13,9 +13,11 @@ import {
   type EmpireId,
   type HostileAction,
   type HostileKind,
+  type TradeGood,
 } from '@quadrant-reign/game-core';
 import { formatAllianceSummary, summarizeAlliances, type AllianceSummary } from './simulateAlliances';
 import { ALL_GROUPS, LATE_GROUPS, simulationGroups, type BaseGroup, type EmpireSample, type Group, type LateGroup, type RunResult, type SimulationOptions, type TheftSamples } from './simulateCli';
+import { formatMarketSummary, summarizeMarket, type MarketSummary } from './simulateMarket';
 import { formatSpecialMerged, mergeSpecial, type SpecialStats } from './simulateSpecial';
 
 /** Werte je Gruppe; Späteinsteiger (Phase 131) nur in Läufen mit --late */
@@ -114,6 +116,8 @@ export interface SimulationSummary {
   final: GroupRecord<{ quadrants: number; score: number }>;
   decay: GroupRecord<{ events: number; ships: number }>;
   rebuild: GroupRecord<{ demolished: number; dismissed: number }>;
+  /** Markt (Phase 142), Durchschnitt je Seed; fehlt in älteren Archiven */
+  market?: Record<TradeGood, MarketSummary>;
   /** Wirtschaft und Forschung je Rasse am Ende: KI und aktive Spieler */
   races: { KI: Record<string, RaceEconomy>; aktiv?: Record<string, RaceEconomy> };
   diagnose?: Record<
@@ -391,6 +395,7 @@ export function summarizeSimulation(
     })),
     races: { KI: raceEconomy('KI'), ...(options.players > 0 ? { aktiv: raceEconomy('aktiv') } : {}) },
     progress: summarizeProgress(runs),
+    market: summarizeMarket(runs.map((r) => r.market)),
   };
 
   if (options.diagnose > 0) {
@@ -532,6 +537,9 @@ export function formatSummary(s: SimulationSummary): string[] {
     out.push(`  ${group.padEnd(w)} ${String(s.rebuild[group]!.demolished).padStart(7)} Gebäude   ${String(s.rebuild[group]!.dismissed).padStart(7)} Schiffe`);
   }
   out.push('');
+
+  // 5d. Markt (Phase 142)
+  if (s.market) out.push(...formatMarketSummary(s.market), '');
 
   // 6. Wirtschaft und Forschung je Rasse am Ende: KI (Phase 50) und aktive Spieler
   const raceTable = (rows: Record<string, RaceEconomy>, title: string) => {
