@@ -159,6 +159,9 @@ describe('Simulation der KI-Aggressivität', () => {
     expect(Object.keys(end.races)).toEqual(RACE_IDS.slice(0, 3));
     // 5 Imperien, also alle in den Top 10; Vorrat absolut und in Ticks Einkommen
     expect(end.top10.empires).toBe(5);
+    // Phase 143: Quadranten Ø je Gruppe
+    const ki = Object.entries(run.groupOf).filter(([, g]) => g === 'KI').map(([id]) => run.final.empires[id]!.quadrants);
+    expect(end.groups.KI!.quadrants).toBeCloseTo(ki.reduce((a, b) => a + b, 0) / ki.length);
     expect(end.groups.passiv!.stock.credits.median).toBeGreaterThan(0);
     expect(end.groups.passiv!.stockTicks.credits.median).toBeGreaterThan(0);
 

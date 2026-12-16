@@ -9,6 +9,12 @@ import {
   AI_ANNEX_FREE_SHARE,
   AI_ANNEX_MAX_GROWTH_PER_TURN,
   AI_ANNEX_MIN_FLEET_SHARE,
+  AI_BUILDUP_ANNEX_BUDGET_SHARE,
+  AI_BUILDUP_ANNEX_FREE_SHARE,
+  AI_BUILDUP_ANNEX_MAX_GROWTH_PER_TURN,
+  AI_BUILDUP_ARMAMENT_SHIP_BUDGET_SHARE,
+  AI_BUILDUP_ARMAMENT_EXTRA_TICKS,
+  AI_BUILDUP_MAX_MINE_SHARE,
   AI_RUSH_ANNEX_FREE_SHARE,
   AI_RUSH_ANNEX_MAX_GROWTH_PER_TURN,
   AI_RUSH_ANNEX_MIN_FLEET_SHARE,
@@ -62,7 +68,9 @@ import {
   RESEARCH,
   SHIP_TYPE_IDS,
   SHIPS,
+  ANNEX_TICKS,
   SPACEPORT_CREDITS_PER_TICK,
+  STANDARD_BUILD_TICKS,
 } from './constants';
 import { getSpyShipType } from './espionage';
 import { getAiDefenseFloor } from './aiDefenseFloor';
@@ -75,6 +83,8 @@ import { getMaxCount, type CountedAction } from './maxCount';
 import {
   getAnnexCost,
   getBuildingCost,
+  getBuildingTicks,
+  getShipBuildTicks,
   getBuildingEffectCap,
   getCreditsPerTick,
   getFreeQuadrants,
@@ -145,6 +155,58 @@ export function aiReserve(empire: Empire, profile: AiProfile): Resources {
     nexium: 0,
   };
 }
+
+/** Stufe der KI im Anfängerschutz (Phase 143, siehe AI_BUILDUP_ARMAMENT_EXTRA_TICKS); 'normal' ohne Schutz. */
+export type AiProtectionStage = 'buildup' | 'prepare' | 'armament' | 'normal';
+
+/**
+ * Schutz-Ticks, ab denen die KI aufrüstet (Phase 143): längste Bauzeit ihres stärksten Angriffs- und
+ * Verteidigungsschiffs (Rasse und Forschung eingerechnet, ohne Spezialschiffe) + AI_BUILDUP_ARMAMENT_EXTRA_TICKS.
+ */
+export function aiArmamentTicks(empire: Empire): number {
+  const types = [combatShipsByStrength(empire, 'attack')[0], combatShipsByStrength(empire, 'defense')[0]].filter((t) => t !== undefined);
+  const ship = types.length > 0 ? Math.max(...types.map((t) => getShipBuildTicks(empire, t))) : STANDARD_BUILD_TICKS;
+  return ship + AI_BUILDUP_ARMAMENT_EXTRA_TICKS;
+}
+
+/** Schutz-Ticks, ab denen die KI Gebäude für die Flotte baut: Aufrüsten + Bauzeit einer Konstruktionshalle (Phase 143). */
+export function aiPrepareTicks(empire: Empire): number {
+  return aiArmamentTicks(empire) + getBuildingTicks(empire, 'constructionHall');
+}
+
+/**
+ * Stufe nach den verbleibenden Schutz-Ticks: Aufbau, Vorbereitung (Gebäude für die Flotte), Aufrüsten, normal. Wer den
+ * Schutz vorzeitig aufgibt (protectedUntilTick = Tick), spielt normal.
+ */
+export function aiProtectionStage(state: { tick: number }, empire: Empire): AiProtectionStage {
+  const left = empire.protectedUntilTick - state.tick;
+  if (left <= 0) return 'normal';
+  if (left > aiPrepareTicks(empire)) return 'buildup';
+  return left > aiArmamentTicks(empire) ? 'prepare' : 'armament';
+}
+
+/** Aufbau oder Vorbereitung (Phase 143): noch keine Schiffe. */
+export function aiInBuildup(state: { tick: number }, empire: Empire): boolean {
+  const stage = aiProtectionStage(state, empire);
+  return stage === 'buildup' || stage === 'prepare';
+}
+
+/**
+ * Annexion wie im Aufbau (ohne Flottenbedingung, AI_BUILDUP_ANNEX_*-Werte), solange neue Quadranten (ANNEX_TICKS) noch vor
+ * dem Aufrüsten ankommen (Phase 143); spätere Käufe nähmen den Schiffen die Credits.
+ */
+export function aiBuildupAnnex(state: { tick: number }, empire: Empire): boolean {
+  return empire.protectedUntilTick - state.tick > aiArmamentTicks(empire) + ANNEX_TICKS;
+}
+
+/** Reihenfolge der Gebäude in der Vorbereitung (Phase 143): erst was die Flotte braucht, Raumhäfen zuletzt. */
+const AI_PREPARE_BUILD_ORDER: readonly BuildingId[] = [
+  'dock',
+  'constructionHall',
+  'titaniumMine',
+  ...BUILDING_IDS.filter((b) => b !== 'dock' && b !== 'constructionHall' && b !== 'titaniumMine' && b !== 'spaceport'),
+  'spaceport',
+];
 
 function spendable(empire: Empire, profile: AiProfile): number {
   return Math.max(0, empire.resources.credits - aiReserve(empire, profile).credits);
@@ -398,7 +460,7 @@ export function aiUpdateDemand(state: GameState, id: EmpireId, profile: AiProfil
 export function aiDemolish(state: GameState, id: EmpireId, profile: AiProfile): GameState {
   const e = empireOf(state, id);
   if (!e.aiDemand) return state;
-  const targets = aiBuildingTargets(e, profile, state.markets.titanium.referencePrice);
+  const targets = aiBuildingTargets(e, profile, state.markets.titanium.referencePrice, aiProtectionStage(state, e), e.protectedUntilTick - state.tick);
   const mines = e.buildings.titaniumMine + queuedBuildings(e, 'titaniumMine');
   const pair = mines + e.buildings.spaceport + queuedBuildings(e, 'spaceport');
   const targetPair = targets.titaniumMine + targets.spaceport;
@@ -468,8 +530,12 @@ export function aiBuildingTargets(
   empire: Empire,
   profile: AiProfile,
   referencePrice: number = getTitaniumBreakEvenPrice(empire),
+  stage: AiProtectionStage = 'normal',
+  protectionTicksLeft: number = 0,
 ): Record<BuildingId, number> {
   const mix = aiPriceAdjustedMix(empire, profile, referencePrice);
+  if (stage === 'buildup') return aiBuildupTargets(empire, mix);
+  if (stage === 'prepare') return aiPrepareTargets(empire, profile, referencePrice, protectionTicksLeft);
   const docksHave = empire.buildings.dock + queuedBuildings(empire, 'dock');
   const dockTarget = Math.min(mix.dock * empire.quadrants, docksHave + aiDocksNeeded(empire));
   const targets = { dock: dockTarget } as Record<BuildingId, number>;
@@ -513,6 +579,68 @@ export function aiBuildingTargets(
 }
 
 /**
+ * Ziele in der Aufbauphase (Phase 143): Andere Einrichtungen bleiben bei dem, was steht oder im Bau ist; alle übrigen
+ * Quadranten gehen an Raumhäfen und Minen, Minen nach dem Anteil aus aiPriceAdjustedMix, höchstens
+ * AI_BUILDUP_MAX_MINE_SHARE.
+ */
+function aiBuildupTargets(empire: Empire, mix: Record<BuildingId, number>): Record<BuildingId, number> {
+  const targets = {} as Record<BuildingId, number>;
+  let others = 0;
+  for (const b of BUILDING_IDS) {
+    if (b === 'spaceport' || b === 'titaniumMine') continue;
+    targets[b] = empire.buildings[b] + queuedBuildings(empire, b);
+    others += targets[b];
+  }
+  const pairMix = mix.spaceport + mix.titaniumMine;
+  const mineShare = pairMix > 0 ? Math.min(AI_BUILDUP_MAX_MINE_SHARE, mix.titaniumMine / pairMix) : 0;
+  const pair = Math.max(0, empire.quadrants - others);
+  targets.titaniumMine = pair * mineShare;
+  targets.spaceport = pair - targets.titaniumMine;
+  return targets;
+}
+
+/**
+ * Minen, die bis Schutzende zusätzlich nötig sind, damit das Titanium für die Flotte reicht (Phase 143). Bedarf: Titanium
+ * der Schiffe bis zum Flottenziel (aiShipDemand), aber nur für den Teil der Flotte, den die Credits bis Schutzende
+ * bezahlen (verfügbare Credits + Einnahmen bis Schutzende ÷ Credit-Bedarf, höchstens 1). Fehlbetrag = Bedarf − Vorrat über
+ * der Rücklage − Förderung bis Schutzende, geteilt durch die Förderung einer neuen Mine ab ihrer Fertigstellung
+ * (getBuildingTicks).
+ */
+export function aiPrepareExtraMines(empire: Empire, profile: AiProfile, protectionTicksLeft: number): number {
+  const demand = aiShipDemand(empire, profile, empire.quadrants);
+  const credits = spendable(empire, profile) + getCreditsPerTick(empire) * protectionTicksLeft;
+  const affordable = demand.credits > 0 ? Math.min(1, credits / demand.credits) : 1;
+  const need = demand.titanium * affordable;
+  const perTick = getTitaniumPerTick(empire);
+  const have = Math.max(0, empire.resources.titanium - aiReserve(empire, profile).titanium) + perTick * protectionTicksLeft;
+  const shortfall = need - have;
+  if (shortfall <= 0) return 0;
+  const mines = empire.buildings.titaniumMine;
+  const perMine = mines > 0 && perTick > 0 ? perTick / mines : MINE_TITANIUM_PER_TICK;
+  const ticks = Math.max(1, protectionTicksLeft - getBuildingTicks(empire, 'titaniumMine'));
+  return ceilSafe(shortfall / (perMine * ticks));
+}
+
+/**
+ * Ziele in der Vorbereitung (Phase 143): Was steht oder im Bau ist, bleibt; dazu Docks nach Bedarf (aiDocksNeeded),
+ * Konstruktionshallen bis zur Wirkungsgrenze, wenn sie sich lohnen (aiHallsWorthIt), und fehlende Minen
+ * (aiPrepareExtraMines, höchstens AI_MINE_SHARE_MAX der Minen und Raumhäfen); alle übrigen Quadranten Raumhäfen.
+ */
+function aiPrepareTargets(empire: Empire, profile: AiProfile, referencePrice: number, protectionTicksLeft: number): Record<BuildingId, number> {
+  const targets = {} as Record<BuildingId, number>;
+  for (const b of BUILDING_IDS) targets[b] = empire.buildings[b] + queuedBuildings(empire, b);
+  targets.dock += aiDocksNeeded(empire);
+  const hallCap = getBuildingEffectCap(empire, 'constructionHall') ?? 0;
+  if (aiHallsWorthIt(empire, profile, referencePrice)) targets.constructionHall = Math.max(hallCap, targets.constructionHall);
+  const others = BUILDING_IDS.reduce((sum, b) => (b === 'spaceport' || b === 'titaniumMine' ? sum : sum + targets[b]), 0);
+  const pair = Math.max(0, empire.quadrants - others);
+  targets.titaniumMine = Math.min(pair * AI_MINE_SHARE_MAX, targets.titaniumMine + aiPrepareExtraMines(empire, profile, protectionTicksLeft));
+  targets.titaniumMine = Math.max(targets.titaniumMine, empire.buildings.titaniumMine + queuedBuildings(empire, 'titaniumMine'));
+  targets.spaceport = Math.max(0, pair - targets.titaniumMine);
+  return targets;
+}
+
+/**
  * Baut Gebäude nach dem Ziel-Mix des Profils (aiBuildingTargets): je Auftrag den Typ mit dem größten
  * Defizit, so viele wie Defizit, freie Quadranten und Budget erlauben. Fehlende Docks kommen zuerst,
  * weil ohne sie der Schiffsbau an der Kapazität hängt.
@@ -523,10 +651,14 @@ export function aiBuild(state: GameState, id: EmpireId, profile: AiProfile): Gam
     const e = empireOf(s, id);
     if (getFreeQuadrants(e) <= 0) break;
 
-    const targets = aiBuildingTargets(e, profile, s.markets.titanium.referencePrice);
+    const stage = aiProtectionStage(s, e);
+    const targets = aiBuildingTargets(e, profile, s.markets.titanium.referencePrice, stage, e.protectedUntilTick - s.tick);
     let best: BuildingId | null = null;
     let bestDeficit = 0;
-    for (const b of BUILDING_IDS) {
+    // Vorbereitung (Phase 143): feste Reihenfolge (AI_PREPARE_BUILD_ORDER), der erste Typ mit Defizit
+    const prepare = stage === 'prepare';
+    for (const b of prepare ? AI_PREPARE_BUILD_ORDER : BUILDING_IDS) {
+      if (prepare && best) break;
       const deficit = targets[b] - e.buildings[b] - queuedBuildings(e, b);
       if (b === 'dock' && deficit > 0) {
         best = b;
@@ -574,18 +706,21 @@ export function aiExpansionRush(state: GameState, id: EmpireId): boolean {
  * Ausgegeben wird höchstens annexBudgetShare der verfügbaren Credits, und pro Zug wächst das
  * Imperium um höchstens AI_ANNEX_MAX_GROWTH_PER_TURN. Spart die KI gerade auf eine Forschung,
  * bleiben deren Kosten unangetastet (spendableAfterResearch). Im Expansionsschub (aiExpansionRush) gelten die
- * großzügigeren AI_RUSH_ANNEX_*-Werte.
+ * großzügigeren AI_RUSH_ANNEX_*-Werte. Im Aufbau und Anfang der Vorbereitung (aiBuildupAnnex, Phase 143) entfällt die Flottenbedingung und es gelten
+ * die AI_BUILDUP_ANNEX_*-Werte.
  */
 export function aiAnnex(state: GameState, id: EmpireId, profile: AiProfile, rush: boolean = aiExpansionRush(state, id)): GameState {
   const e = empireOf(state, id);
+  const buildup = aiBuildupAnnex(state, e);
   const pending = getPendingQuadrants(e);
-  const freeShare = rush ? AI_RUSH_ANNEX_FREE_SHARE : AI_ANNEX_FREE_SHARE;
+  const freeShare = buildup ? AI_BUILDUP_ANNEX_FREE_SHARE : rush ? AI_RUSH_ANNEX_FREE_SHARE : AI_ANNEX_FREE_SHARE;
   if (getFreeQuadrants(e) + pending >= (e.quadrants + pending) * freeShare) return state;
-  if (!aiFleetReadyForAnnex(e, profile, rush ? AI_RUSH_ANNEX_MIN_FLEET_SHARE : AI_ANNEX_MIN_FLEET_SHARE)) return state;
+  if (!buildup && !aiFleetReadyForAnnex(e, profile, rush ? AI_RUSH_ANNEX_MIN_FLEET_SHARE : AI_ANNEX_MIN_FLEET_SHARE)) return state;
   const action = { type: 'ANNEX_QUADRANTS', empireId: id, count: 1 } as const;
-  const growth = rush ? AI_RUSH_ANNEX_MAX_GROWTH_PER_TURN : AI_ANNEX_MAX_GROWTH_PER_TURN;
+  const growth = buildup ? AI_BUILDUP_ANNEX_MAX_GROWTH_PER_TURN : rush ? AI_RUSH_ANNEX_MAX_GROWTH_PER_TURN : AI_ANNEX_MAX_GROWTH_PER_TURN;
   const limit = Math.max(1, floorSafe(e.quadrants * growth));
-  const budget = { credits: spendableAfterResearch(state, e, profile) * profile.annexBudgetShare, titanium: 0, nexium: 0 };
+  const share = buildup ? AI_BUILDUP_ANNEX_BUDGET_SHARE : profile.annexBudgetShare;
+  const budget = { credits: spendableAfterResearch(state, e, profile) * share, titanium: 0, nexium: 0 };
   const count = affordableCount(state, action, limit, budget, (n) => ({ credits: getAnnexCost(e, n), titanium: 0, nexium: 0 }));
   return count > 0 ? applyAction(state, { ...action, count }) : state;
 }
@@ -934,17 +1069,21 @@ function buyShips(state: GameState, id: EmpireId, profile: AiProfile, shipType: 
 /**
  * Rüstet auf, solange Spionageschiffe, Angriffskraft oder Verteidigungskraft der Schiffe unter dem Profilziel liegen.
  * Zuerst Angriff (stärkstes bezahlbares Angriffsschiff), dann Abwehr (stärkstes bezahlbares Verteidigungsschiff).
+ * Im Aufbau und in der Vorbereitung (Phase 143) keine Schiffe, beim Aufrüsten mit AI_BUILDUP_ARMAMENT_SHIP_BUDGET_SHARE.
  */
 export function aiBuildShips(state: GameState, id: EmpireId, profile: AiProfile): GameState {
   let s = state;
   let e = empireOf(s, id);
+  const stage = aiProtectionStage(s, e);
+  if (stage === 'buildup' || stage === 'prepare') return s;
+  const shipShare = stage === 'armament' ? AI_BUILDUP_ARMAMENT_SHIP_BUDGET_SHARE : profile.shipBudgetShare;
 
   const spyType = getSpyShipType(e.race);
   const spiesQueued = e.shipQueue.filter((o) => o.shipType === spyType).reduce((sum, o) => sum + o.count, 0);
   const spyTarget = floorSafe(e.quadrants * profile.spiesPerQuadrant);
   const spyDeficit = spyTarget - (e.ships[spyType] ?? 0) - spiesQueued;
   if (spyDeficit > 0) {
-    s = buyShips(s, id, profile, spyType, spendableAfterResearch(s, e, profile) * profile.shipBudgetShare, spyDeficit);
+    s = buyShips(s, id, profile, spyType, spendableAfterResearch(s, e, profile) * shipShare, spyDeficit);
     e = empireOf(s, id);
   }
 
@@ -954,7 +1093,7 @@ export function aiBuildShips(state: GameState, id: EmpireId, profile: AiProfile)
   else if (shipDefensePower(e) < targetPower) stat = 'defense';
   else return s;
 
-  const budget = spendableAfterResearch(s, e, profile) * profile.shipBudgetShare;
+  const budget = spendableAfterResearch(s, e, profile) * shipShare;
   for (const shipType of combatShipsByStrength(e, stat)) {
     const unit = getShipCost(e, shipType, 1);
     if (unit.credits <= budget && unit.titanium <= spendableTitanium(e, profile)) {

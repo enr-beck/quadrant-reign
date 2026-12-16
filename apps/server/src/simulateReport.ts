@@ -53,6 +53,8 @@ export interface Spread {
 export interface ProgressStats {
   /** Anzahl Imperien über alle Seeds */
   empires: number;
+  /** Quadranten, Durchschnitt je Imperium (Phase 143; fehlt in älteren gespeicherten Läufen) */
+  quadrants?: number;
   /** Punkte je Teil und Summe, Durchschnitt je Imperium */
   score: { quadrants: number; buildings: number; ships: number; research: number; total: number };
   /** Vorrat absolut */
@@ -162,6 +164,7 @@ function progressStats(samples: readonly EmpireSample[]): ProgressStats {
   const parts = { quadrants: avg((x) => x.score.quadrants), buildings: avg((x) => x.score.buildings), ships: avg((x) => x.score.ships), research: avg((x) => x.score.research) };
   return {
     empires: samples.length,
+    quadrants: avg((x) => x.quadrants),
     score: { ...parts, total: parts.quadrants + parts.buildings + parts.ships + parts.research },
     stock: fromResources((r) => spread(samples.map((x) => x.stock[r]))),
     stockTicks: fromResources((r) => spread(samples.filter((x) => x.income[r] > 0).map((x) => x.stock[r] / x.income[r]))),
@@ -605,7 +608,8 @@ function progressRow(label: string, p: ProgressStats): string {
   const share = (part: number) => (p.score.total > 0 ? `${Math.round((part / p.score.total) * 100)} %` : '–').padStart(5);
   const parts = SCORE_PARTS.map(([key, short]) => `${short} ${share(p.score[key])}`).join(' ');
   const stock = RESOURCES.map((r) => `${RESOURCE_SHORT[r]} ${numOrDash(p.stockTicks[r].median, 0).padStart(5)} / ${numOrDash(p.stockTicks[r].p90, 0).padEnd(5)}`).join('  ');
-  return `    ${label.padEnd(11)} ${num(p.score.total, 0).padStart(9)}  ${parts}   ${stock}`.trimEnd();
+  const quadrants = p.quadrants === undefined ? '–' : num(p.quadrants, 0);
+  return `    ${label.padEnd(11)} ${num(p.score.total, 0).padStart(9)}  ${parts}   ${stock}   Qu. ${quadrants.padStart(6)}`.trimEnd();
 }
 
 /** Textabschnitt „Verlauf Punkte & Vorräte“; Rassen und Top 10 je Abschnitt nur mit --detail, sonst am Ende. */
@@ -614,7 +618,7 @@ function formatProgress(progress: readonly ProgressEntry[], setup: SimulationSum
   const end = (from: number) => Math.min(from + setup.bucket, setup.ticks);
   const extra = (e: ProgressEntry) => [...Object.entries(e.races).map(([race, p]) => progressRow(race, p)), progressRow(`Top ${TOP_RANKS}`, e.top10)];
   out.push(`Verlauf Punkte & Vorräte (Stand nach jedem Abschnitt von ${setup.bucket} Ticks, über alle Seeds):`);
-  out.push('  Punkte Ø je Imperium mit Anteilen Q Quadranten, E Einrichtungen, S Schiffe, F Forschung;');
+  out.push('  Punkte Ø je Imperium mit Anteilen Q Quadranten, E Einrichtungen, S Schiffe, F Forschung; Qu. = Quadranten Ø;');
   out.push(`  Vorrat in Ticks Einkommen, Median / 90. Perzentil (– ohne Einkommen); Top ${TOP_RANKS} = beste Plätze je Seed`);
   for (const e of progress) {
     out.push(`  nach Tick ${end(e.from)}`);

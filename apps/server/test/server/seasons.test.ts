@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { CLOSE_CODE_NEW_SEASON, PROTOCOL_VERSION, SEASON_VICTORY_MIN_TICK } from '@quadrant-reign/game-core';
+import { CLOSE_CODE_NEW_SEASON, PROTOCOL_VERSION, SEASON_VICTORY_HOLD_TICKS, SEASON_VICTORY_MIN_TICK } from '@quadrant-reign/game-core';
 import { DEFAULT_CONFIG } from '../../src/config';
 import { ServerSettings, settingDefaults } from '../../src/settings';
 import { SEASON_SERIES_TOP } from '../../src/seasonAdmin';
@@ -241,6 +241,9 @@ describe('Neue Season und Siegbedingung (Phase 125)', () => {
     rmSync(tmp, { recursive: true, force: true });
   });
 
+  /** Obergrenze der Ticks bis zum Sieg in den Tests (Führungswechsel verschieben ihn um höchstens einige Haltedauern). */
+  const MAX_VICTORY_TICKS = SEASON_VICTORY_MIN_TICK + 10 * SEASON_VICTORY_HOLD_TICKS;
+
   it('Siegbedingung: Wer den Anteil lange genug hält, beendet die Season als Sieger', async () => {
     const settings = new ServerSettings({ ...settingDefaults(DEFAULT_CONFIG), seasonVictoryShare: 1 });
     await start(60_000, {}, { settings });
@@ -251,9 +254,10 @@ describe('Neue Season und Siegbedingung (Phase 125)', () => {
     const nextStart = Date.now() + 2 * 86_400_000;
     room.scheduleEnd(Date.now() + 86_400_000, nextStart);
     // 1 % erreicht jeder Führende sofort; erst ab SEASON_VICTORY_MIN_TICK und nach der Haltedauer ist die Season gewonnen
-    for (let i = 0; i < SEASON_VICTORY_MIN_TICK + 1 && !room.ended; i++) server!.tickNow();
+    // (wechselt die Führung kurz davor, später; Tick-genaue Regeln prüft victory.test.ts in game-core)
+    for (let i = 0; i < MAX_VICTORY_TICKS && !room.ended; i++) server!.tickNow();
     expect(room.ended).toBe(true);
-    expect(room.state.tick).toBe(SEASON_VICTORY_MIN_TICK);
+    expect(room.state.tick).toBeGreaterThanOrEqual(SEASON_VICTORY_MIN_TICK);
     expect(room.season.winnerId).toBeDefined();
     expect(room.snapshot().winnerId).toBe(room.season.winnerId);
     expect(room.season.nextStartsAt).toBe(nextStart);
@@ -267,7 +271,7 @@ describe('Neue Season und Siegbedingung (Phase 125)', () => {
     const player = await connect();
     await player.join('Test');
     const oldMatch = room.matchId;
-    for (let i = 0; i < SEASON_VICTORY_MIN_TICK + 1 && room.matchId === oldMatch; i++) server!.tickNow();
+    for (let i = 0; i < MAX_VICTORY_TICKS && room.matchId === oldMatch; i++) server!.tickNow();
     expect(room.matchId).not.toBe(oldMatch);
     expect(room.ended).toBe(false);
     expect(room.state.tick).toBe(0);

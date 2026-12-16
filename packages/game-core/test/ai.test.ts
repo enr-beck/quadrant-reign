@@ -87,7 +87,7 @@ describe('KI-Einzelentscheidungen', () => {
   const profile = AI_PROFILES.terran;
 
   it('aiBuild baut zuerst den Gebäudetyp mit dem größten Defizit', () => {
-    const s = testGame({ players: ['terran:ai'] });
+    const s = testGame({ players: ['terran:ai'], protectionOver: true });
     const next = aiBuild(s, P, profile);
     const queue = next.empires[P]!.buildQueue;
     expect(queue.length).toBeGreaterThan(0);
@@ -97,7 +97,7 @@ describe('KI-Einzelentscheidungen', () => {
   });
 
   it('aiBuild füllt das Defizit in einem Auftrag statt Stück für Stück', () => {
-    const s = testGame({ players: ['terran:ai'] });
+    const s = testGame({ players: ['terran:ai'], protectionOver: true });
     const queue = aiBuild(s, P, profile).empires[P]!.buildQueue;
     // ein Auftrag über das ganze Defizit des ersten Typs
     expect(queue[0]).toMatchObject(startDeficits(s)[0]!);
@@ -114,7 +114,7 @@ describe('KI-Einzelentscheidungen', () => {
 
   /** Imperium mit `ships` Klauenjägern daheim (drakonid, damit die Schiffe zur Rasse passen). */
   function withShips(count: number): GameState {
-    const s = testGame({ players: ['drakonid:ai'] });
+    const s = testGame({ players: ['drakonid:ai'], protectionOver: true });
     return updateEmpire(s, P, (e) => ({
       ...e,
       ships: { drakonidClawFighter: count },
@@ -220,7 +220,7 @@ describe('KI-Einzelentscheidungen', () => {
    * die Vorgabe deckt das Flottenziel für die Annexion), ohne laufende Forschung.
    */
   function withFree(free: number, credits = 10_000_000, battlecruisers = 1_000): GameState {
-    const s = testGame({ players: ['terran:ai'] });
+    const s = testGame({ players: ['terran:ai'], protectionOver: true });
     return updateEmpire(s, P, (e) => ({
       ...e,
       resources: { ...e.resources, credits },
@@ -544,7 +544,7 @@ describe('KI-Einzelentscheidungen', () => {
 
   /** Ein KI-Imperium der Rasse mit viel Geld und Titanium und den angegebenen Schiffen. */
   function shipGame(race: 'drakonid' | 'korund', ships: GameState['empires'][string]['ships']): GameState {
-    const s = testGame({ players: [`${race}:ai`] });
+    const s = testGame({ players: [`${race}:ai`], protectionOver: true });
     return updateEmpire(s, P, (e) => ({ ...e, ships, resources: { credits: 1_000_000, titanium: 1_000_000, nexium: 0 } }));
   }
 

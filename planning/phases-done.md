@@ -3,7 +3,7 @@
 > Übersicht: [plan.md](plan.md). Aus `plan.md` ausgelagert (2026-12-09), damit plan.md klein bleibt. Nur bei Bedarf gezielt lesen (grep nach `### Phase <nr>`).
 
 
-## Phasenindex 1–127
+## Phasenindex 1–128
 
 > Aus der Phasentabelle in `plan.md` ausgelagert (2026-12-15). Kurzfassungen der Phasen 1–60 folgen darunter, ab Phase 61 steht der Stand nur in der jeweiligen Phasen-Datei.
 
@@ -136,6 +136,7 @@
 | 125 | Seasons: Admin-Knopf „neue Season“, Siegbedingung, „Meine Seasons“ im Konto ✅ (umgesetzt 2026-12-14, Version 0.96.0) | [phase-125-season-rest.md](phase-125-season-rest.md) |
 | 126 | Gemeinsame Bau-Warteschlange ✅ (0.96.0) | [phase-126-shared-queue.md](phase-126-shared-queue.md) |
 | 127 | KI-Allianzen (nur KI unter sich) ✅ (0.96.0) | [phase-127-ai-alliances.md](phase-127-ai-alliances.md) |
+| 128 | Flotten im Aufklärungsbericht, Warnung „Flotte im Anflug“ ✅ (0.97.0) | [phase-128-recon-fleets-threat-warning.md](phase-128-recon-fleets-threat-warning.md) |
 
 ## Kurzfassungen
 

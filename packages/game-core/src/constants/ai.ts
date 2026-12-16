@@ -30,6 +30,30 @@ export const AI_RUSH_ANNEX_FREE_SHARE = 0.4;
 export const AI_RUSH_ANNEX_MAX_GROWTH_PER_TURN = 0.2;
 /** Im Expansionsschub: nötiger Anteil des Flottenziels (statt AI_ANNEX_MIN_FLEET_SHARE). */
 export const AI_RUSH_ANNEX_MIN_FLEET_SHARE = 0.25;
+/**
+ * KI im Anfängerschutz (Phase 143), nach verbleibenden Schutz-Ticks (Zeitpunkte aus den Bauzeiten des Imperiums, siehe
+ * aiArmamentTicks und aiPrepareTicks in ai.ts):
+ * - Aufbau: nur Raumhäfen und Minen (Minen höchstens AI_BUILDUP_MAX_MINE_SHARE), keine Schiffe, Annexion ohne
+ *   Flottenbedingung mit den AI_BUILDUP_ANNEX_*-Werten.
+ * - Vorbereitung (ab Aufrüsten + Bauzeit einer Konstruktionshalle): Gebäude für die Flotte vor den Raumhäfen – Docks nach
+ *   Bedarf, Konstruktionshallen, wenn sie sich lohnen, und so viele Minen, wie Titanium für die Flotte bis Schutzende
+ *   fehlt; noch keine Schiffe. Annexion wie im Aufbau, solange neue Quadranten (ANNEX_TICKS) vor dem Aufrüsten ankommen.
+ * - Aufrüsten (ab Bauzeit der eigenen besten Kampfschiffe + AI_BUILDUP_ARMAMENT_EXTRA_TICKS): Schiffe mit
+ *   AI_BUILDUP_ARMAMENT_SHIP_BUDGET_SHARE statt shipBudgetShare; Annexion nach den normalen Regeln (mit Flottenbedingung).
+ *   Spezialschiffe zählen nicht, sie setzen eine Forschung voraus, die im Schutz noch nicht erreichbar ist.
+ */
+/** Aufrüsten: so viele Ticks Einnahmen mehr als die Schiffsbauzeit fließen noch in Schiffe, die bis Schutzende fertig sind. */
+export const AI_BUILDUP_ARMAMENT_EXTRA_TICKS = 0;
+/** Aufrüsten: Anteil der verfügbaren Credits für Schiffe (statt shipBudgetShare des Profils). */
+export const AI_BUILDUP_ARMAMENT_SHIP_BUDGET_SHARE = 1;
+/** Aufbauphase: höchster Anteil der Minen an Minen + Raumhäfen (sonst nach Bedarf und Preis wie aiPriceAdjustedMix). */
+export const AI_BUILDUP_MAX_MINE_SHARE = 0.2;
+/** Aufbauphase: annektieren, sobald weniger als dieser Anteil der Quadranten frei ist (laufende Käufe zählen als frei). */
+export const AI_BUILDUP_ANNEX_FREE_SHARE = 0.4;
+/** Aufbauphase: Wachstumsdeckel pro Zug, als Anteil der eigenen Quadranten. */
+export const AI_BUILDUP_ANNEX_MAX_GROWTH_PER_TURN = 0.2;
+/** Aufbauphase: Anteil der verfügbaren Credits für Annexionen (statt annexBudgetShare des Profils). */
+export const AI_BUILDUP_ANNEX_BUDGET_SHARE = 1;
 /** Höchstens so viele Bauaufträge (je einer pro Gebäudetyp) pro Zug. */
 export const AI_MAX_BUILD_ORDERS_PER_TURN = 5;
 /**

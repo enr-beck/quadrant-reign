@@ -37,6 +37,7 @@ function fullBuildings(titaniumMine: number, spaceport: number): Record<Building
 function economyGame(patch: Partial<Empire>): GameState {
   return testGame({
     players: ['terran:ai'],
+    protectionOver: true,
     empires: { [P]: { quadrants: 100, buildings: fullBuildings(40, 10), resources: RICH, buildQueue: [], ...patch } },
   });
 }

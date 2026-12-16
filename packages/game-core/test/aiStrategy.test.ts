@@ -84,7 +84,7 @@ describe('KI-Strategien (Phase 133)', () => {
 
   it('die KI spielt ihre Strategie; andere sehen sie nicht', () => {
     const play = (withStrategy: boolean) => {
-      let s: GameState = testGame({ players: ['collective:ai', 'terran:ai', 'terran'] });
+      let s: GameState = testGame({ players: ['collective:ai', 'terran:ai', 'terran'], protectionOver: true });
       const [ai] = getSortedEmpireIds(s);
       if (withStrategy) s = updateEmpire(s, ai!, (e) => ({ ...e, aiStrategy: 'economy' }));
       for (let t = 0; t < 60; t++) s = advanceTick(runAiTurns(s));
