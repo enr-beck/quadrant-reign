@@ -113,7 +113,7 @@ export function SpyResultPanel({
   /** Spione und Mission ins Spionageformular der Galaxie übernehmen */
   onSpy: () => void;
 }) {
-  const { m, fmt, fmtPct, fmtDecimal } = useI18n();
+  const { m, fmt, fmtPct, fmtSignedPct, fmtDecimal } = useI18n();
   const t = m.calculator;
   const destroyed = sim.sabotage ? Object.entries(sim.sabotage) as [ShipTypeId, number][] : [];
   return (
@@ -147,7 +147,7 @@ export function SpyResultPanel({
                     {sim.theft ? (
                       <>
                         <Num value={sim.theft.credits} /> {m.common.creditsShort} · <Num value={sim.theft.titanium} /> {m.common.titaniumShort} · <Num value={sim.theft.nexium} /> {m.common.nexiumShort}
-                        {sim.theftFromBunker && <> {t.spyTheftBunker}</>}
+                        {sim.theftBonus > 0 && <> {t.spyTheftBonus(fmtSignedPct(sim.theftBonus))}</>}
                       </>
                     ) : (
                       <span className="dim">{resourcesKnown ? '–' : t.plunderUnknown}</span>

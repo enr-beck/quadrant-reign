@@ -106,14 +106,28 @@ export function getNestBrood(empire: Pick<Empire, 'ships'>, tick: number, free: 
   return bred;
 }
 
-/** Schattenkurier: Anteil der Ressourcenbunker, den ein Diebstahl mit diesen Schiffen umgeht (0 ohne Kurier). */
-export function getBunkerBypass(sent: ShipCounts): number {
-  let share = 0;
+/** Schattenkurier (Phase 140): Zuschlag auf die Beute eines Diebstahls mit diesen Schiffen, je Kurier mit Obergrenze (0 ohne Kurier). */
+export function getTheftBonus(sent: ShipCounts): number {
+  let bonus = 0;
   for (const id of SHIP_TYPE_IDS) {
-    const ability = abilityOf(id, 'bunkerBypass');
-    if (ability && (sent[id] ?? 0) > 0) share = Math.max(share, ability.share);
+    const ability = abilityOf(id, 'theftBoost');
+    const count = sent[id] ?? 0;
+    if (ability && count > 0) bonus = Math.max(bonus, Math.min(ability.maxBonus, count * ability.bonusPerShip));
   }
-  return share;
+  return bonus;
+}
+
+/** Phase 140: Kuriere, die für den vollen Zuschlag nötig sind (0 bei Schiffen ohne diese Fähigkeit). */
+export function getTheftBonusShipsNeeded(id: ShipTypeId): number {
+  const ability = abilityOf(id, 'theftBoost');
+  return ability && ability.bonusPerShip > 0 ? ceilSafe(ability.maxBonus / ability.bonusPerShip) : 0;
+}
+
+/** Phase 140: Schiffe, die einer erfolgreichen Spionagemission keine Verluste tragen (Schattenkurier). */
+export function withoutShadowShips(sent: ShipCounts): ShipCounts {
+  const rest: ShipCounts = {};
+  for (const id of SHIP_TYPE_IDS) if ((sent[id] ?? 0) > 0 && !abilityOf(id, 'theftBoost')) rest[id] = sent[id];
+  return rest;
 }
 
 // ---------------------------------------------------------------------------

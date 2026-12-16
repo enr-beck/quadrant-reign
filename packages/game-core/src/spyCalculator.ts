@@ -14,7 +14,7 @@ import {
   getTheftFromExposed,
 } from './espionage';
 import { ceilSafe } from './math';
-import { getBunkerBypass, getInterceptChance } from './specialShips';
+import { getInterceptChance, getTheftBonus, withoutShadowShips } from './specialShips';
 import type { CombatProfile, Empire, IntelResources, ReconLevel, Resources, ShipCounts, ShipTypeId, SpyMission } from './types';
 
 export interface SpySimulation {
@@ -35,8 +35,8 @@ export interface SpySimulation {
   expectedLosses: number;
   /** Beute bei Erfolg (Diebstahl, wenn die Vorräte bekannt sind); null sonst */
   theft: Resources | null;
-  /** Schattenkurier dabei: Beute aus dem Bunker kommt hinzu, die der Bericht nicht zeigt (Phase 92) */
-  theftFromBunker: boolean;
+  /** Phase 140: Zuschlag der Schattenkuriere auf die Beute (in `theft` schon enthalten); 0 ohne Kurier */
+  theftBonus: number;
   /** Zerstörte Kampfschiffe bei Erfolg (Sabotage; nur bei bekannten Schiffen sinnvoll); null sonst */
   sabotage: ShipCounts | null;
 }
@@ -60,7 +60,8 @@ export function simulateSpyMission(
   const rawChance = spies > 0 ? getSpySuccessChance(attackPower, defensePower) : 0;
   const interceptChance = getInterceptChance(target);
   const successChance = rawChance * (1 - interceptChance);
-  const lossesOnSuccess = getSpyLosses(attacker, spies, true, target);
+  // Phase 140: Schattenkuriere entkommen bei Erfolg
+  const lossesOnSuccess = Math.min(getSpyLosses(attacker, spies, true, target), countSpies(withoutShadowShips(sent)));
   const lossesOnFailure = getSpyLosses(attacker, spies, false, target);
   const exposed = targetResources ? { credits: targetResources.credits, titanium: targetResources.titanium, nexium: targetResources.nexium ?? 0 } : null;
   return {
@@ -74,8 +75,8 @@ export function simulateSpyMission(
     lossesOnSuccess,
     lossesOnFailure,
     expectedLosses: successChance * lossesOnSuccess + (1 - successChance) * lossesOnFailure,
-    theft: mission === 'theft' && exposed && spies > 0 ? getTheftFromExposed(attacker, exposed, spies) : null,
-    theftFromBunker: mission === 'theft' && getBunkerBypass(sent) > 0,
+    theft: mission === 'theft' && exposed && spies > 0 ? getTheftFromExposed(attacker, exposed, spies, getTheftBonus(sent)) : null,
+    theftBonus: mission === 'theft' ? getTheftBonus(sent) : 0,
     sabotage: mission === 'sabotage' && spies > 0 ? getSabotageDamage(target, spies) : null,
   };
 }

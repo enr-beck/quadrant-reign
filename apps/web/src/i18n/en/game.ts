@@ -186,7 +186,7 @@ export const raceGuide: Messages['raceGuide'] = {
   unlocksSpecialShip: (ship: string, ability: string) => `Unlocks the special ship of your race, ${ship}: ${ability}`,
   nexium: 'Nexium',
   abilities: {
-    bunkerBypass: (pct: string) => `Theft with it gets past ${pct} of the resource bunkers (all resources)`,
+    theftBoost: (pct: string, max: string) => `Theft loots ${pct} more per courier flying along, at most ${max} more; couriers are not lost on successful missions`,
     homeProduction: (ti: string, nx: string) => `Produces ${ti} titanium and ${nx} Nexium per tick at home`,
     fleetCommand: (pct: string, per: string) => `${pct} attack and defense of the fleet it flies in (at home for the defense); at most 1 Guiding Star counts per started ${per} ships`,
     jumpDrive: (pct: string, per: string) => `Fleet flight time ${pct} if at least 1 corvette per started ${per} ships flies along`,

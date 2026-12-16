@@ -42,6 +42,7 @@ export const reports = {
   powerParts: (research: string, scouts: string) => `Forschung ${research}, Späher-Stationen ${scouts}`,
   powerCommand: (pct: string) => `, Leitsterne ${pct}`,
   bunkerBypass: (pct: string) => `Schattenkuriere umgingen ${pct} der Ressourcenbunker`,
+  theftBonus: (pct: string) => `Schattenkuriere: Beute ${pct}`,
   bunkerBypassRow: 'Schattenkurier',
   // Phase 93: Spezialschiffe im Kampf- und Spionagebericht
   attackerRecovered: 'Bergungsträger Angreifer',
@@ -308,7 +309,7 @@ export const calculator = {
   spyLossesFailure: 'Verluste bei Misserfolg',
   spyLossesExpected: 'Erwartete Verluste',
   spyTheft: 'Beute bei Erfolg',
-  spyTheftBunker: '(plus ein Teil aus dem Bunker, den der Bericht nicht zeigt)',
+  spyTheftBonus: (pct: string) => `(mit Schattenkurieren ${pct})`,
   spySabotage: 'Zerstört bei Erfolg',
   spySabotageNone: 'nichts (keine Kampfschiffe bekannt)',
   spyNote:

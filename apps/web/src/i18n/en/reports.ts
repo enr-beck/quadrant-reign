@@ -41,6 +41,7 @@ export const reports: Messages['reports'] = {
   powerParts: (research: string, scouts: string) => `research ${research}, scout stations ${scouts}`,
   powerCommand: (pct: string) => `, Guiding Stars ${pct}`,
   bunkerBypass: (pct: string) => `Shadow Couriers got past ${pct} of the resource bunkers`,
+  theftBonus: (pct: string) => `Shadow Couriers: loot ${pct}`,
   bunkerBypassRow: 'Shadow Courier',
   attackerRecovered: 'Salvage Carrier attacker',
   defenderRecovered: 'Salvage Carrier defender',
@@ -300,7 +301,7 @@ export const calculator: Messages['calculator'] = {
   spyLossesFailure: 'Losses on failure',
   spyLossesExpected: 'Expected losses',
   spyTheft: 'Loot on success',
-  spyTheftBunker: '(plus part of the bunker the report does not show)',
+  spyTheftBonus: (pct: string) => `(with Shadow Couriers ${pct})`,
   spySabotage: 'Destroyed on success',
   spySabotageNone: 'nothing (no known combat ships)',
   spyNote:

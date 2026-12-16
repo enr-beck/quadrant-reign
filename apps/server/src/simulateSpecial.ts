@@ -44,8 +44,9 @@ function neutral(a: ShipAbility): ShipAbility {
     case 'salvage':
       return { ...a, shipsPerCarrier: 0 };
     case 'plunder':
-    case 'bunkerBypass':
       return { ...a, share: 0 };
+    case 'theftBoost':
+      return { ...a, bonusPerShip: 0 };
     case 'assimilate':
       return { ...a, sharePerShip: 0 };
     case 'homeProduction':
@@ -141,8 +142,9 @@ export function collectSpecialEvent(stats: SpecialStats, state: GameState, e: Ga
   } else if (e.type === 'SPY_REPORT') {
     if (e.report.mission === 'theft') {
       add(stats, race, 'thefts', 1);
-      if (e.report.bunkerBypass) {
+      if (e.report.theftBonus) {
         add(stats, race, 'theftsBypass', 1);
+        add(stats, race, 'bypassShare', e.report.theftBonus);
         add(stats, race, 'stolenBypassV', resourceValue(e.report.stolen));
       }
     }
@@ -196,8 +198,8 @@ function abilityLine(race: string, g: (k: string) => number, gn: (k: string) => 
       return `zurückgeholt ${num(g('recoveredN') / Math.max(1, g('wins')), 1)} Schiffe je Sieg (${num(g('recoveredV') / Math.max(1, g('wins')))} Cr-Wert), ${pct(g('recoveredN'), g('winLossesN'), 1)} der Verluste bei Siegen`;
     case 'plunder':
       return `Beute in ${pct(g('plunderN'), g('battles'))} der Angriffe, Ø ${num(g('plunderV') / Math.max(1, g('plunderN')))} Cr-Wert, ${num(perEmpire('plunderV'))} je KI`;
-    case 'bunkerBypass':
-      return `Kurier bei ${pct(g('theftsBypass'), g('thefts'))} der Diebstähle, Ø Beute dann ${num(g('stolenBypassV') / Math.max(1, g('theftsBypass')))} Cr-Wert`;
+    case 'theftBoost':
+      return `Kurier bei ${pct(g('theftsBypass'), g('thefts'))} der Diebstähle, Ø Beutezuschlag +${pct(g('bypassShare'), g('theftsBypass'))}, Ø Beute dann ${num(g('stolenBypassV') / Math.max(1, g('theftsBypass')))} Cr-Wert`;
     case 'assimilate':
       return `assimiliert ${num(g('assimN') / Math.max(1, g('wins')), 1)} Schiffe je Sieg (${pct(g('assimN'), g('enemyLostOnWin'), 1)} der zerstörten Gegner), ${num(perEmpire('assimN'))} je KI`;
     case 'homeProduction':

@@ -91,7 +91,7 @@ import { REASONS } from './reasons';
 import { getResearchCost, getResearchDuration, getResearchNexiumCost, isResearchAvailable } from './research';
 import { nextFloat } from './rng';
 import { sumShips } from './ships';
-import { countSpecialShips, getSpecialShipLimit, getSpecialShipType, isSpecialShip } from './specialShips';
+import { countSpecialShips, getTheftBonusShipsNeeded, getSpecialShipLimit, getSpecialShipType, isSpecialShip } from './specialShips';
 import { getSortedEmpireIds, updateEmpire } from './state';
 import type {
   AiProfile,
@@ -1050,9 +1050,6 @@ export function aiSpy(state: GameState, id: EmpireId, profile: AiProfile): GameS
   [r, s] = roll(s);
   const mission: SpyMission =
     r < AI_SPY_MISSION_THRESHOLDS.recon ? 'recon' : r < AI_SPY_MISSION_THRESHOLDS.theft ? 'theft' : 'sabotage';
-  // Schattenkuriere (Phase 92) fliegen bei jedem Raub mit
-  const courier = getSpecialShipType(e.race);
-  if (courier && SHIPS[courier].ability?.kind === 'bunkerBypass' && (e.ships[courier] ?? 0) > 0) spies[courier] = e.ships[courier];
   // Ohne passendes Ziel für Raub oder Sabotage sammelt die KI Berichte (Phase 63)
   let targetId = chooseSpyTarget(s, id, profile, mission);
   let sentMission = mission;
@@ -1061,6 +1058,12 @@ export function aiSpy(state: GameState, id: EmpireId, profile: AiProfile): GameS
     sentMission = 'recon';
   }
   if (!targetId) return s;
+  // Schattenkuriere (Phase 92) fliegen nur bei Raub mit, seit Phase 140 nur so viele, wie für den vollen Beutezuschlag nötig
+  const courier = getSpecialShipType(e.race);
+  if (sentMission === 'theft' && courier) {
+    const couriers = Math.min(e.ships[courier] ?? 0, getTheftBonusShipsNeeded(courier));
+    if (couriers > 0) spies[courier] = couriers;
+  }
   return tryApply(s, { type: 'SPY', empireId: id, targetId, mission: sentMission, spies });
 }
 

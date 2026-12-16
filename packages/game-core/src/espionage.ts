@@ -32,7 +32,7 @@ import { ceilSafe, clamp, floorSafe, roundSafe } from './math';
 import { getExposedResources, getIntelligenceCenterBonus } from './modifiers';
 import { nextFloat } from './rng';
 import { countShips, subtractShips, sumShips } from './ships';
-import { getBunkerBypass, getInterceptChance, isSpecialShip } from './specialShips';
+import { getInterceptChance, getTheftBonus, isSpecialShip, withoutShadowShips } from './specialShips';
 import { updateEmpire } from './state';
 import type {
   Empire,
@@ -166,13 +166,14 @@ export function getSpyLosses(empire: Pick<Empire, 'race'>, spies: number, succes
  * Beute eines erfolgreichen Diebstahls; der Rassenbonus des Diebs (theftAmount) erhöht Anteil und Obergrenzen.
  * Gestohlen wird nur aus dem Vorrat außerhalb der Ressourcenbunker.
  */
-export function getTheftAmount(thief: Empire, target: Empire, spies: number, bunkerBypass = 0): Resources {
-  return getTheftFromExposed(thief, getExposedResources(target, bunkerBypass), spies);
+export function getTheftAmount(thief: Empire, target: Empire, spies: number, theftBonus = 0): Resources {
+  return getTheftFromExposed(thief, getExposedResources(target), spies, theftBonus);
 }
 
 /** Beute aus dem ungeschützten Vorrat (wie ihn ein Aufklärungsbericht zeigt; für den Spionagerechner, Phase 135). */
-export function getTheftFromExposed(thief: Pick<Empire, 'race'>, exposed: Resources, spies: number): Resources {
-  const factor = 1 + RACES[thief.race].modifiers.theftAmount;
+export function getTheftFromExposed(thief: Pick<Empire, 'race'>, exposed: Resources, spies: number, theftBonus = 0): Resources {
+  // Phase 140: Schattenkuriere vervielfachen Anteil und Obergrenzen wie der Rassenbonus
+  const factor = (1 + RACES[thief.race].modifiers.theftAmount) * (1 + theftBonus);
   return {
     credits: Math.min(floorSafe(exposed.credits * THEFT_RATE * factor), floorSafe(spies * THEFT_CREDITS_CAP_PER_SPY * factor), exposed.credits),
     titanium: Math.min(floorSafe(exposed.titanium * THEFT_RATE * factor), floorSafe(spies * THEFT_TITANIUM_CAP_PER_SPY * factor), exposed.titanium),
@@ -289,8 +290,10 @@ export function resolveSpyMission(
     intercepted = interceptRoll < interceptChance;
   }
   const success = !intercepted && roll < chance;
-  const spiesLost = getSpyLosses(attacker, spies, success, target);
-  const lost = distributeSpyLosses(sent, spiesLost);
+  // Phase 140: Schattenkuriere entkommen bei Erfolg; die Verluste tragen dann nur die übrigen Spione der Mission
+  const exposedToLosses = success ? withoutShadowShips(sent) : sent;
+  const spiesLost = Math.min(getSpyLosses(attacker, spies, success, target), countSpies(exposedToLosses));
+  const lost = distributeSpyLosses(exposedToLosses, spiesLost);
 
   const report: SpyReport = { attackerId, targetId, mission, success, spiesSent: spies, spiesLost, sent: { ...sent }, lost, ...(intercepted ? { intercepted: true } : {}) };
   if (spiesLost < spies) report.returnTick = state.tick + SPY_TRAVEL_TICKS;
@@ -301,9 +304,9 @@ export function resolveSpyMission(
       report.intel = getReconSnapshot(target, getReconLevel(attackPower, defensePower), getReconFleets(target, state.tick, targetFleetsMoved));
     }
     if (mission === 'theft') {
-      const bypass = getBunkerBypass(sent);
-      report.stolen = stolen = getTheftAmount(attacker, target, spies, bypass);
-      if (bypass > 0) report.bunkerBypass = bypass;
+      const bonus = getTheftBonus(sent);
+      report.stolen = stolen = getTheftAmount(attacker, target, spies, bonus);
+      if (bonus > 0) report.theftBonus = bonus;
     }
     if (mission === 'sabotage') report.destroyed = destroyed = getSabotageDamage(target, spies);
   }

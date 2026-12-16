@@ -144,7 +144,7 @@ Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn e
 
 **Boni:** −20 % Quadranten-Kosten, −50 % Spionageverluste, +1 Spionageaktion/Tick, +50 % Beute beim Diebstahl
 
-**Spezialschiff:** Schattenkurier: Diebstahl mit ihm umgeht 50 % der Ressourcenbunker (alle Rohstoffe)
+**Spezialschiff:** Schattenkurier: Ein Diebstahl erbeutet je mitfliegendem Kurier 20 % mehr, höchstens 200 % mehr; bei erfolgreichen Missionen gehen Kuriere nicht verloren
 
 <table class="data race-ships">
 <thead><tr><th>Schiff</th><th>Art</th><th class="num">Angriff</th><th class="num">Verteidigung</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Nexium</th><th class="num">Bauzeit</th></tr></thead>

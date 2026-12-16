@@ -220,14 +220,12 @@ export function getBunkerProtection(empire: Empire): Resources {
 }
 
 /** Vorrat außerhalb der Ressourcenbunker – nur dieser ist für Sonden sichtbar und kann gestohlen werden. */
-export function getExposedResources(empire: Empire, bunkerBypass = 0): Resources {
+export function getExposedResources(empire: Empire): Resources {
   const protectedRes = getBunkerProtection(empire);
-  // Schattenkurier (Phase 92): ein Teil des Bunkers zählt beim Diebstahl nicht
-  const kept = 1 - bunkerBypass;
   return {
-    credits: Math.max(0, empire.resources.credits - floorSafe(protectedRes.credits * kept)),
-    titanium: Math.max(0, empire.resources.titanium - floorSafe(protectedRes.titanium * kept)),
-    nexium: Math.max(0, empire.resources.nexium - floorSafe(protectedRes.nexium * kept)),
+    credits: Math.max(0, empire.resources.credits - protectedRes.credits),
+    titanium: Math.max(0, empire.resources.titanium - protectedRes.titanium),
+    nexium: Math.max(0, empire.resources.nexium - protectedRes.nexium),
   };
 }
 

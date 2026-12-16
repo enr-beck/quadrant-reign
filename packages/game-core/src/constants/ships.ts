@@ -28,8 +28,12 @@ export const SPECIAL_SHIP_CAPACITY = 5;
 export const SPECIAL_SHIP_QUADRANTS_PER_SHIP = 50;
 /** … aber mindestens so viele, auch bei kleinen Imperien. */
 export const SPECIAL_SHIP_MIN_LIMIT = 1;
-/** Schattenkurier: Anteil der Ressourcenbunker, den ein Diebstahl mit ihm umgeht. */
-export const SHADOW_COURIER_BUNKER_BYPASS = 0.5;
+/**
+ * Schattenkurier (Phase 140): Zuschlag auf die Beute eines Diebstahls je mitfliegendem Kurier, höchstens MAX (vorher umging
+ * schon ein Kurier 50 % der Ressourcenbunker – ein schwacher Hebel). Bei erfolgreichen Missionen gehen Kuriere nicht verloren.
+ */
+export const SHADOW_COURIER_THEFT_BONUS_PER_SHIP = 0.2;
+export const SHADOW_COURIER_THEFT_BONUS_MAX = 2;
 /** Tiefenbohrschiff: Förderung je Schiff im Heimatsektor und Tick (ohne Boni). */
 export const DEEP_DRILLER_TITANIUM_PER_TICK = 20;
 export const DEEP_DRILLER_NEXIUM_PER_TICK = 1;
@@ -108,7 +112,7 @@ export const SHIPS: Readonly<Record<ShipTypeId, ShipDef>> = {
   nyxariStarArk: combat('nyxariStarArk', 'nyxari', { attack: 70, defense: 70, ...NO_SPY, costCredits: 3_360, costTitanium: 1_320 }),
   nyxariWhisperScout: spy('nyxariWhisperScout', 'nyxari', { ...NO_COMBAT, spyAttack: 40, spyDefense: 0, costCredits: 400, costTitanium: 200 }),
   nyxariVeilKeeper: spy('nyxariVeilKeeper', 'nyxari', { ...NO_COMBAT, spyAttack: 20, spyDefense: 20, costCredits: 1_000, costTitanium: 0 }),
-  nyxariShadowCourier: special('nyxariShadowCourier', 'nyxari', 'spy', { ...NO_COMBAT, spyAttack: 20, spyDefense: 0 }, { kind: 'bunkerBypass', share: SHADOW_COURIER_BUNKER_BYPASS }),
+  nyxariShadowCourier: special('nyxariShadowCourier', 'nyxari', 'spy', { ...NO_COMBAT, spyAttack: 20, spyDefense: 0 }, { kind: 'theftBoost', bonusPerShip: SHADOW_COURIER_THEFT_BONUS_PER_SHIP, maxBonus: SHADOW_COURIER_THEFT_BONUS_MAX }),
 
   // Tech-Kollektiv
   collectiveBlastDrone: combat('collectiveBlastDrone', 'collective', { attack: 30, defense: 0, ...NO_SPY, costCredits: 1_000, costTitanium: 30 }),

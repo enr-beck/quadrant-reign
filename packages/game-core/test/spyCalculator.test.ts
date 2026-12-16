@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getAttackArrivalTick, getIntelFleetHomeTick, getReturningShips, withExtraShips } from '../src/calculator';
-import { RECON_FULL_RATIO, SPY_MAX_SUCCESS_CHANCE, SPY_MIN_SUCCESS_CHANCE, SPY_TRAVEL_TICKS } from '../src/constants';
+import { RECON_FULL_RATIO, SHADOW_COURIER_THEFT_BONUS_MAX, SHADOW_COURIER_THEFT_BONUS_PER_SHIP, SPY_MAX_SUCCESS_CHANCE, SPY_MIN_SUCCESS_CHANCE, SPY_TRAVEL_TICKS } from '../src/constants';
 import { getReconLevel, getSabotageDamage, getSpyAttackPower, getSpyDefensePower, getSpyLosses, getSpySuccessChance, getTheftAmount } from '../src/espionage';
 import { getFleetTravelTicks, getExposedResources } from '../src/modifiers';
 import { getInterceptChance } from '../src/specialShips';
@@ -45,8 +45,8 @@ describe('Phase 135: Spionagerechner', () => {
     const exposed = getExposedResources(target);
     const theft = simulateSpyMission(attacker, target, { nyxariWhisperScout: 100 }, 'theft', exposed);
     expect(theft.theft).toEqual(getTheftAmount(attacker, target, 100));
-    expect(theft.theftFromBunker).toBe(false);
-    expect(simulateSpyMission(attacker, target, { nyxariShadowCourier: 1, nyxariWhisperScout: 5 }, 'theft', exposed).theftFromBunker).toBe(true);
+    expect(theft.theftBonus).toBe(0);
+    expect(simulateSpyMission(attacker, target, { nyxariShadowCourier: 4, nyxariWhisperScout: 5 }, 'theft', exposed).theftBonus).toBeCloseTo(Math.min(SHADOW_COURIER_THEFT_BONUS_MAX, 4 * SHADOW_COURIER_THEFT_BONUS_PER_SHIP));
     expect(simulateSpyMission(attacker, target, { nyxariWhisperScout: 100 }, 'theft').theft).toBeNull();
     expect(simulateSpyMission(attacker, target, { nyxariWhisperScout: 100 }, 'sabotage').sabotage).toEqual(getSabotageDamage(target, 100));
   });

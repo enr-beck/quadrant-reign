@@ -181,6 +181,7 @@ export function Details({ view, event, archived = false, game }: { view: PlayerV
           {r.sent && r.spiesLost === r.spiesSent && <tr><th>{t.spiesReturn}</th><td>{t.spiesNoReturn}</td></tr>}
           {r.stolen && <tr><th>{t.loot}</th><td>{t.resourcesValue(fmt(r.stolen.credits), fmt(r.stolen.titanium), r.stolen.nexium ? fmt(r.stolen.nexium) : undefined)}</td></tr>}
           {r.bunkerBypass ? <tr><th>{t.bunkerBypassRow}</th><td>{t.bunkerBypass(i18n.fmtPct(r.bunkerBypass))}</td></tr> : null}
+          {r.theftBonus ? <tr><th>{t.bunkerBypassRow}</th><td>{t.theftBonus(i18n.fmtSignedPct(r.theftBonus))}</td></tr> : null}
           {r.destroyed && <tr><th>{t.destroyed}</th><td>{shipList(i18n, r.destroyed)}</td></tr>}
           {r.intel && (
             <>

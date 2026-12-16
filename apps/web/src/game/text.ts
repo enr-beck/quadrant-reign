@@ -508,7 +508,7 @@ export function combatRatioText({ m, fmtDecimal }: I18n, report: CombatReport): 
  * als letzte Zeile der Code für den Kampfrechner, der ihn aus dem Text heraus erkennt.
  */
 export function spyReportText(i18n: I18n, view: PlayerView, event: Extract<GameEvent, { type: 'SPY_REPORT' }>): string {
-  const { m, fmt, fmtPct } = i18n;
+  const { m, fmt, fmtPct, fmtSignedPct } = i18n;
   const t = m.reports;
   const r = event.report;
   const lines = [`T${event.tick} ${describeEvent(i18n, view, event)}`];
@@ -522,6 +522,7 @@ export function spyReportText(i18n: I18n, view: PlayerView, event: Extract<GameE
   if (r.sent && r.spiesLost === r.spiesSent) line(t.spiesReturn, t.spiesNoReturn);
   if (r.stolen) line(t.loot, t.resourcesValue(fmt(r.stolen.credits), fmt(r.stolen.titanium), r.stolen.nexium ? fmt(r.stolen.nexium) : undefined));
   if (r.bunkerBypass) line(t.bunkerBypassRow, t.bunkerBypass(fmtPct(r.bunkerBypass)));
+  if (r.theftBonus) line(t.bunkerBypassRow, t.theftBonus(fmtSignedPct(r.theftBonus)));
   if (r.destroyed) line(t.destroyed, shipList(i18n, r.destroyed));
   const intel = r.intel;
   const target = view.empires[r.targetId];
@@ -607,8 +608,8 @@ export function abilityText(i18n: I18n, id: ShipTypeId): string {
   const { fmt, fmtPct, fmtSignedPct } = i18n;
   const t = i18n.m.raceGuide.abilities;
   switch (a.kind) {
-    case 'bunkerBypass':
-      return t.bunkerBypass(fmtPct(a.share));
+    case 'theftBoost':
+      return t.theftBoost(fmtPct(a.bonusPerShip), fmtPct(a.maxBonus));
     case 'homeProduction':
       return t.homeProduction(fmt(a.titanium), fmt(a.nexium));
     case 'fleetCommand':

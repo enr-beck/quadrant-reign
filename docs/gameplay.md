@@ -144,7 +144,7 @@ The tables show the values with the race bonus, and the base value in brackets w
 
 **Bonuses:** −20% quadrant cost, −50% spy losses, +1 spy action/tick, +50% loot from theft
 
-**Special ship:** Shadow Courier: Theft with it gets past 50% of the resource bunkers (all resources)
+**Special ship:** Shadow Courier: Theft loots 20% more per courier flying along, at most 200% more; couriers are not lost on successful missions
 
 <table class="data race-ships">
 <thead><tr><th>Ship</th><th>Type</th><th class="num">Attack</th><th class="num">Defense</th><th class="num">Credits</th><th class="num">Titanium</th><th class="num">Nexium</th><th class="num">Build time</th></tr></thead>

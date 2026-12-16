@@ -147,14 +147,15 @@ export type ShipKind = 'combat' | 'spy';
 
 /**
  * Fähigkeit eines Spezialschiffs (Phase 92). Die Werte stehen in constants.ts; jede Art hat ihre eigene Regel:
- * - bunkerBypass: Diebstahl mit mindestens einem solchen Schiff umgeht den Anteil `share` der Ressourcenbunker
+ * - theftBoost: Beute eines Diebstahls × (1 + `bonusPerShip` je mitfliegendem Schiff, höchstens `maxBonus`); bei erfolgreichen
+ *   Missionen gehen solche Schiffe nicht verloren (Phase 140, ersetzt bunkerBypass)
  * - homeProduction: jedes Schiff im Heimatsektor fördert je Tick `titanium` und `nexium` (ohne Boni)
  * - fleetCommand: je Schiff +`bonus` auf Angriff und Verteidigung seiner Schiffsgruppe; höchstens 1 je `perShips` Schiffe zählt
  * - jumpDrive: Flugzeit × `travelFactor`, wenn mindestens 1 solches Schiff je `perShips` Schiffe mitfliegt
  * - nest: alle `intervalTicks` Ticks je Schiff im Heimatsektor `count` Schiffe vom Typ `ship` (bis zur freien Kapazität)
  */
 export type ShipAbility =
-  | { kind: 'bunkerBypass'; share: number }
+  | { kind: 'theftBoost'; bonusPerShip: number; maxBonus: number }
   | { kind: 'homeProduction'; titanium: number; nexium: number }
   | { kind: 'fleetCommand'; bonus: number; perShips: number }
   | { kind: 'jumpDrive'; travelFactor: number; perShips: number }
@@ -1061,8 +1062,10 @@ export interface SpyReport {
   intel?: SpyIntel;
   /** nur bei erfolgreichem Raub */
   stolen?: Resources;
-  /** Phase 92: Anteil der Bunker, den Schattenkuriere beim Diebstahl umgangen haben */
+  /** Phase 92: Anteil der Bunker, den Schattenkuriere beim Diebstahl umgangen haben (nur noch in Berichten vor Phase 140) */
   bunkerBypass?: number;
+  /** Phase 140: Zuschlag auf die Beute durch Schattenkuriere (0,5 = +50 %) */
+  theftBonus?: number;
   /** Phase 93: vom Abfangnetz des Ziels vor der Ausführung abgefangen (zählt als gescheitert) */
   intercepted?: boolean;
   /** nur bei erfolgreicher Sabotage */

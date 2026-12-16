@@ -255,7 +255,7 @@ const ABILITY_MARKS: Record<AbilityKind, { back?: ReactNode; front?: ReactNode }
     ),
   },
   // Schattenkurier: halb durchsichtig (siehe Klasse ba-ghost), Bewegungsschlieren
-  bunkerBypass: {
+  theftBoost: {
     back: <path className="ba-signal ba-dashed" d="M-44-14H-70M-48 0H-80M-44 14H-70" />,
   },
   // Assimilator: Ranken greifen nach einer Drohne vor dem Bug
@@ -340,7 +340,7 @@ function Ship({ ship, x, y, scale }: { ship: ShipTypeId; x: number; y: number; s
   const def = SHIPS[ship];
   const look = ROLE[ship];
   const marks = look === 'special' && def.ability ? ABILITY_MARKS[def.ability.kind] : {};
-  const ghost = def.ability?.kind === 'bunkerBypass';
+  const ghost = def.ability?.kind === 'theftBoost';
   return (
     <g transform={`translate(${x} ${y}) scale(${scale})`}>
       {marks.back}

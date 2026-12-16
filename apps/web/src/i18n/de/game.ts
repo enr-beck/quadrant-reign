@@ -193,7 +193,7 @@ export const raceGuide = {
   unlocksSpecialShip: (ship: string, ability: string) => `Schaltet das Spezialschiff deiner Rasse frei, ${ship}: ${ability}`,
   nexium: 'Nexium',
   abilities: {
-    bunkerBypass: (pct: string) => `Diebstahl mit ihm umgeht ${pct} der Ressourcenbunker (alle Rohstoffe)`,
+    theftBoost: (pct: string, max: string) => `Ein Diebstahl erbeutet je mitfliegendem Kurier ${pct} mehr, höchstens ${max} mehr; bei erfolgreichen Missionen gehen Kuriere nicht verloren`,
     homeProduction: (ti: N, nx: N) => `Fördert im Heimatsektor je Tick ${ti} Titanium und ${nx} Nexium`,
     fleetCommand: (pct: string, per: N) => `${pct} Angriff und Verteidigung der Flotte, in der er fliegt (daheim für die Verteidigung); je angefangene ${per} Schiffe wirkt höchstens 1 Leitstern`,
     jumpDrive: (pct: string, per: N) => `Flugzeit der Flotte ${pct}, wenn mindestens 1 Korvette je angefangene ${per} Schiffe mitfliegt`,

@@ -9,6 +9,8 @@ import {
   GUIDING_STAR_BONUS,
   RACE_IDS,
   RESEARCH,
+  SHADOW_COURIER_THEFT_BONUS_MAX,
+  SHADOW_COURIER_THEFT_BONUS_PER_SHIP,
   SHIPS,
   SPECIAL_SHIP_CAPACITY,
   SPECIAL_SHIP_COST_NEXIUM,
@@ -20,7 +22,7 @@ import { REASONS } from '../src/reasons';
 import { checkCanResearch } from '../src/research';
 import {
   countSpecialShips,
-  getBunkerBypass,
+  getTheftBonus,
   getCommandBonus,
   getJumpTravelFactor,
   getNestBrood,
@@ -110,19 +112,22 @@ describe('Bau von Spezialschiffen', () => {
 });
 
 describe('Fähigkeiten', () => {
-  it('Schattenkurier: Diebstahl mit ihm umgeht die Hälfte der Bunker', () => {
+  it('Schattenkurier: Beute je Kurier höher, mit Obergrenze (Phase 140)', () => {
+    const per = SHADOW_COURIER_THEFT_BONUS_PER_SHIP;
+    const max = SHADOW_COURIER_THEFT_BONUS_MAX;
     const thief = makeEmpire('nyxari');
-    const target = makeEmpire('terran', {
-      resources: { credits: 100_000, titanium: 20_000, nexium: 500 },
-      buildings: { ...makeEmpire('terran').buildings, resourceBunker: 10 },
-    });
-    expect(getBunkerBypass({ nyxariWhisperScout: 10 })).toBe(0);
-    expect(getBunkerBypass({ nyxariWhisperScout: 10, nyxariShadowCourier: 1 })).toBe(0.5);
+    const target = makeEmpire('terran', { resources: { credits: 10_000_000, titanium: 2_000_000, nexium: 50_000 } });
+    expect(getTheftBonus({ nyxariWhisperScout: 10 })).toBe(0);
+    expect(getTheftBonus({ nyxariWhisperScout: 10, nyxariShadowCourier: 1 })).toBeCloseTo(per);
+    expect(getTheftBonus({ nyxariWhisperScout: 10, nyxariShadowCourier: 4 })).toBeCloseTo(Math.min(max, 4 * per));
+    expect(getTheftBonus({ nyxariShadowCourier: Math.ceil(max / per) })).toBeCloseTo(max);
+    expect(getTheftBonus({ nyxariShadowCourier: 3 * Math.ceil(max / per) })).toBeCloseTo(max);
+    // Anteil und Obergrenzen je Spion wachsen gleich: doppelter Zuschlag = doppelte Beute (bis aufs Abrunden)
     const plain = getTheftAmount(thief, target, 1_000, 0);
-    const bypass = getTheftAmount(thief, target, 1_000, 0.5);
-    expect(bypass.credits).toBeGreaterThan(plain.credits);
-    expect(bypass.titanium).toBeGreaterThan(plain.titanium);
-    expect(bypass.nexium).toBeGreaterThan(plain.nexium);
+    const doubled = getTheftAmount(thief, target, 1_000, 1);
+    expect(doubled.credits).toBeGreaterThanOrEqual(2 * plain.credits - 1);
+    expect(doubled.titanium).toBeGreaterThanOrEqual(2 * plain.titanium - 1);
+    expect(doubled.nexium).toBeGreaterThanOrEqual(2 * plain.nexium - 1);
   });
 
   it('Schattenkurier: darf bei einer Raubmission mitfliegen', () => {
