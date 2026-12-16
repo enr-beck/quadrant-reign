@@ -22,6 +22,9 @@ import {
   AI_MARKET_MIN_SELL_FACTOR,
   AI_MARKET_ORDER_MAX_AGE_TICKS,
   AI_MARKET_REQUOTE,
+  AI_REBUILD,
+  AI_RECON,
+  SPY_TRAVEL_TICKS,
   AI_DOCK_FREE_CAPACITY_SHARE,
   AI_HALL_WORTH_FACTOR,
   CONSTRUCTION_HALL_DISCOUNT_PER_PERCENT,
@@ -69,6 +72,7 @@ import {
 } from './constants';
 import { getSpyShipType } from './espionage';
 import { getAiDefenseFloor } from './aiDefenseFloor';
+import { getAiRebuild } from './aiRebuild';
 import { aiDiplomacy } from './aiDiplomacy';
 import { getAiProfile } from './aiStrategy';
 import { findAllianceOf, getAllianceIntel, getAlliances } from './alliances';
@@ -82,6 +86,7 @@ import {
   getBuildingTicks,
   getBuildingEffectCap,
   getCreditsPerTick,
+  getFleetTravelTicks,
   getFreeQuadrants,
   getTitaniumPerTick,
   getPendingQuadrants,
@@ -97,7 +102,7 @@ import { getPriceBand, getSystemTradeQuote, planOrder, sortOrders } from './mark
 import { REASONS } from './reasons';
 import { getResearchCost, getResearchDuration, getResearchNexiumCost, isResearchAvailable } from './research';
 import { nextFloat } from './rng';
-import { sumShips } from './ships';
+import { addShips, sumShips } from './ships';
 import { countSpecialShips, getTheftBonusShipsNeeded, getSpecialShipLimit, getSpecialShipType, isSpecialShip } from './specialShips';
 import { getSortedEmpireIds, updateEmpire } from './state';
 import type {
@@ -536,6 +541,7 @@ export function aiBuildingTargets(
 export function aiBuild(state: GameState, id: EmpireId, profile: AiProfile): GameState {
   const toOrder = aiTicksToOrderNow(state, id, profile);
   if (toOrder !== null && toOrder > 0) return aiProtectionBuild(state, id, profile, toOrder);
+  if (aiRebuilding(state, id, profile)) return aiRebuildBuild(state, id, profile);
   let s = state;
   for (let i = 0; i < AI_MAX_BUILD_ORDERS_PER_TURN; i++) {
     const e = empireOf(s, id);
@@ -597,6 +603,7 @@ export function aiExpansionRush(state: GameState, id: EmpireId): boolean {
 export function aiAnnex(state: GameState, id: EmpireId, profile: AiProfile, rush: boolean = aiExpansionRush(state, id)): GameState {
   const toOrder = aiTicksToOrderNow(state, id, profile);
   if (toOrder !== null && toOrder > 0) return aiProtectionAnnex(state, id, profile, toOrder);
+  if (aiRebuilding(state, id, profile)) return aiRebuildAnnex(state, id, profile);
   const e = empireOf(state, id);
   const pending = getPendingQuadrants(e);
   const freeShare = rush ? AI_RUSH_ANNEX_FREE_SHARE : AI_ANNEX_FREE_SHARE;
@@ -728,9 +735,12 @@ export function aiTrade(state: GameState, id: EmpireId, profile: AiProfile): Gam
   const ref = state.markets.titanium.referencePrice;
   // Phase 143: im Anfängerschutz mindestens das Titanium der geplanten Flotte halten
   const e0 = empireOf(state, id);
+  const rebuild = aiRebuildPlan(state, e0, profile);
   const target = isNewbieProtected(state, e0)
     ? Math.max(aiTitaniumTarget(e0, ref), aiProtectionPlan(e0, profile, ref).cost.titanium)
-    : aiTitaniumTarget(e0, ref);
+    : rebuild
+      ? Math.max(aiTitaniumTarget(e0, ref), getShipCost(e0, rebuild.shipType, rebuild.count).titanium)
+      : aiTitaniumTarget(e0, ref);
   const s = aiRequoteTitanium(aiCancelOrders(state, id, target), id, profile, target);
   const e = empireOf(s, id);
   const titanium = e.resources.titanium;
@@ -952,6 +962,8 @@ export function aiResearch(state: GameState, id: EmpireId, profile: AiProfile): 
   const e = empireOf(state, id);
   // Phase 143: im Anfängerschutz keine Forschung starten
   if (e.activeResearch || isNewbieProtected(state, e)) return state;
+  // Phase 144: während des Wiederaufbaus keine neue Forschung
+  if (aiRebuilding(state, id, profile)) return state;
   const research = chooseResearch(e, profile, state.markets.titanium.referencePrice);
   if (!research || spendable(e, profile) < getResearchCost(e, research)) return state;
   if (e.resources.nexium < getResearchNexiumCost(e, research)) return state;
@@ -978,6 +990,9 @@ export function aiBuildShips(state: GameState, id: EmpireId, profile: AiProfile)
   // Phase 143: im Anfängerschutz erst zum Bestellzeitpunkt, dann die geplante Flotte
   const toOrder = aiTicksToOrderNow(state, id, profile);
   if (toOrder !== null) return toOrder > 0 ? state : aiProtectionShips(state, id, profile);
+  // Phase 144: nach einem Angriff zuerst die fehlende Abwehr
+  const rebuild = aiRebuildPlan(state, empireOf(state, id), profile);
+  if (rebuild) return aiRebuildShips(state, id, profile, rebuild);
   let s = state;
   let e = empireOf(s, id);
 
@@ -1096,7 +1111,10 @@ export function aiFreshIntel(state: GameState, empire: Empire, targetId: EmpireI
       if (!known || shared.tick > known.tick) known = { tick: shared.tick, intel: shared.report.intel };
     }
   }
-  return known && state.tick - known.tick <= AI_INTEL_MAX_AGE_TICKS ? known : undefined;
+  if (!known || state.tick - known.tick > AI_INTEL_MAX_AGE_TICKS) return undefined;
+  // Phase 144: Hat das Ziel seitdem eine Verteidigung verloren (Angriffs-Status ist öffentlich), kann es aufgerüstet haben
+  if (AI_RECON.enabled && state.empires[targetId]?.lostDefenseTicks.some((t) => t >= known.tick)) return undefined;
+  return known;
 }
 
 /**
@@ -1117,7 +1135,16 @@ function aiSeenTarget(state: GameState, empire: Empire, targetId: EmpireId): Emp
   const known = aiFreshIntel(state, empire, targetId);
   if (!known) return null;
   const target = empireOf(state, targetId);
-  const intel = known.intel.ships ? known.intel : { ...known.intel, ships: guessShipsFromScore(target.race, getEmpireScore(target), known.intel, AI_GUESS_HOME_COMBAT_SHARE) };
+  // Phase 144: Wer kürzlich eine Verteidigung verloren hat (öffentlicher Angriffs-Status), hält im Wiederaufbau seine Flotte daheim
+  const rebuilding = AI_REBUILD.enabled && target.lostDefenseTicks.some((t) => state.tick - t <= AI_REBUILD.memoryTicks);
+  const homeShare = rebuilding ? 1 : AI_GUESS_HOME_COMBAT_SHARE;
+  let intel = known.intel.ships ? known.intel : { ...known.intel, ships: guessShipsFromScore(target.race, getEmpireScore(target), known.intel, homeShare) };
+  // … und ihre Angriffsflotten aus dem Bericht kommen heim und bleiben dort
+  if (rebuilding && intel.ships && intel.fleets) {
+    let ships = intel.ships;
+    for (const fleet of intel.fleets) if (!fleet.mission) ships = addShips(ships, fleet.ships);
+    intel = { ...intel, ships };
+  }
   return empireFromIntel(target, { ...known, intel }, empire.research);
 }
 
@@ -1166,19 +1193,74 @@ export function chooseSpyTarget(state: GameState, id: EmpireId, profile: AiProfi
 }
 
 /**
+ * Ticks, bis die KI wieder eine Angriffsflotte starten darf (Phase 144): 0, solange weniger als maxAttackFleets eigene
+ * Angriffsflotten unterwegs sind, sonst bis die erste zurück ist (Rückflug bzw. Restflug plus Rückflug).
+ */
+export function aiAttackReadyIn(empire: Empire, profile: AiProfile): number {
+  const out = empire.fleets.filter((f) => !f.mission);
+  if (out.length < profile.maxAttackFleets) return 0;
+  return Math.min(...out.map((f) => (f.phase === 'returning' ? f.ticksLeft : f.ticksLeft + getFleetTravelTicks(empire, f.ships))));
+}
+
+/**
+ * Ziel einer geplanten Aufklärung (Phase 144): Ist die Angriffsflotte in höchstens AI_RECON.leadTicks bereit und hätte
+ * dann kein Ziel einen Bericht, der noch jung genug ist und attackMargin erreicht, klärt die KI ein Ziel auf, das sie
+ * angreifen darf und für das der Bericht dann fehlt oder zu alt wäre: Ziele mit Racherecht zuerst, sonst das am längsten
+ * nicht aufgeklärte (nie aufgeklärte vor allen). null, wenn nichts zu planen ist; nicht während des Wiederaufbaus.
+ */
+export function aiPlannedReconTarget(state: GameState, id: EmpireId, profile: AiProfile): EmpireId | null {
+  if (!AI_RECON.enabled) return null;
+  const e = empireOf(state, id);
+  const readyIn = aiAttackReadyIn(e, profile);
+  if (readyIn > AI_RECON.leadTicks || aiRebuilding(state, id, profile)) return null;
+  const power = getFleetAttackPower(e, chooseAttackFleet(e, profile.attackFleetShare));
+  if (power <= 0) return null;
+  const readyTick = state.tick + Math.max(readyIn, SPY_TRAVEL_TICKS);
+  const freshAtReady = (t: EmpireId) => {
+    const known = aiFreshIntel(state, e, t);
+    return known !== undefined && readyTick - known.tick <= AI_INTEL_MAX_AGE_TICKS;
+  };
+  const targets = validTargets(state, id, checkCanAttack);
+  for (const t of targets) {
+    if (!freshAtReady(t)) continue;
+    const defense = aiEstimatedDefense(state, e, t);
+    if (defense !== null && (defense <= 0 || power / defense >= profile.attackMargin)) return null;
+  }
+  let best: EmpireId | null = null;
+  let bestScore = -1;
+  for (const t of targets) {
+    if (freshAtReady(t) || isSpiedRecentlyByAi(state, t, id) || !checkCanSpy(state, id, t).ok) continue;
+    const last = e.knownIntel[t];
+    const age = last ? state.tick - last.tick : Number.MAX_SAFE_INTEGER / 2;
+    // Racherecht vor allem anderen, danach das älteste bzw. fehlende Wissen
+    const score = (hasRevengeRight(state, e, t) ? Number.MAX_SAFE_INTEGER / 2 : 0) + age;
+    if (score > bestScore) {
+      best = t;
+      bestScore = score;
+    }
+  }
+  return best;
+}
+
+/**
  * Startet mit Wahrscheinlichkeit spyChancePerTick eine Spionagemission. Die Mission wird gewürfelt, das Ziel
  * nach ihrem Zweck gewählt (chooseSpyTarget); ohne passendes Ziel unterbleibt sie.
  */
 export function aiSpy(state: GameState, id: EmpireId, profile: AiProfile): GameState {
-  let [r, s] = roll(state);
+  // Die KI schickt nur ihr stärkstes Spionageschiff (das sie auch baut)
+  const spyType = getSpyShipType(empireOf(state, id).race);
+  const spiesFor = (e: Empire): ShipCounts => ({ [spyType]: Math.max(1, floorSafe((e.ships[spyType] ?? 0) * AI_SPY_SHARE_PER_MISSION)) });
+  // Phase 144: geplante Aufklärung vor dem Angriff, ohne Würfel; danach würfelt die KI wie bisher
+  const planned = (empireOf(state, id).ships[spyType] ?? 0) > 0 ? aiPlannedReconTarget(state, id, profile) : null;
+  const afterPlan = planned ? tryApply(state, { type: 'SPY', empireId: id, targetId: planned, mission: 'recon', spies: spiesFor(empireOf(state, id)) }) : state;
+
+  let [r, s] = roll(afterPlan);
   if (r >= profile.spyChancePerTick) return s;
 
   const e = empireOf(s, id);
-  // Die KI schickt nur ihr stärkstes Spionageschiff (das sie auch baut)
-  const spyType = getSpyShipType(e.race);
   const available = e.ships[spyType] ?? 0;
   if (available === 0) return s;
-  const spies: ShipCounts = { [spyType]: Math.max(1, floorSafe(available * AI_SPY_SHARE_PER_MISSION)) };
+  const spies = spiesFor(e);
 
   [r, s] = roll(s);
   const mission: SpyMission =
@@ -1252,6 +1334,8 @@ export function aiAttack(state: GameState, id: EmpireId, profile: AiProfile): Ga
   // Phase 139: Flotten-Rücklage – erst nach dem Würfeln geprüft, damit der Zufallsstrom der übrigen Züge gleich bleibt
   if (aiAttackFleetsOut(e) >= profile.maxAttackFleets) return s;
   if (profile.holdAttackOnThreat > 0 && aiThreatSpotted(s, id)) return s;
+  // Phase 144: während des Wiederaufbaus bleibt die Flotte daheim
+  if (aiRebuilding(s, id, profile)) return s;
   const fleet = chooseAttackFleet(e, profile.attackFleetShare);
   const power = getFleetAttackPower(e, fleet);
   if (power <= 0) return s;
@@ -1351,14 +1435,22 @@ export function aiProtectionPlan(empire: Empire, profile: AiProfile, price: numb
   const hallsCost = hallCap > hallsHave ? getBuildingCost(empire, 'constructionHall', hallCap - hallsHave).credits : 0;
   const halls = hallCap > hallsHave && saving >= hallsCost * AI_PROTECTION_HALL_MIN_GAIN ? hallCap : hallsHave;
 
-  const docksHave = empire.buildings.dock + queuedBuildings(empire, 'dock');
-  const capacityWith = (docks: number) => getShipCapacity({ ...atSize, buildings: { ...empire.buildings, dock: docks } });
-  const needed = getUsedCapacity(empire) + types.reduce((sum, t) => sum + ships[t]! * SHIPS[t].capacity, 0);
-  const perDock = capacityWith(docksHave + 1) - capacityWith(docksHave);
-  const docks = docksHave + (perDock > 0 ? Math.max(0, ceilSafe((needed - capacityWith(docksHave)) / perDock)) : 0);
+  const docks = aiDocksFor(atSize, ships);
 
   const orderTicks = types.length > 0 ? Math.max(...types.map((t) => getShipBuildTicks(empire, t))) : 0;
   return { ships, cost: costWith(halls), costNow: costWith(empire.buildings.constructionHall), halls, docks, orderTicks };
+}
+
+/**
+ * Docks (vorhandene, laufende und fehlende), damit die Kapazität für die Schiffe zusätzlich zu den belegten reicht
+ * (Phase 143, seit Phase 144 auch für den Wiederaufbau-Plan).
+ */
+function aiDocksFor(empire: Empire, ships: ShipCounts): number {
+  const docksHave = empire.buildings.dock + queuedBuildings(empire, 'dock');
+  const capacityWith = (docks: number) => getShipCapacity({ ...empire, buildings: { ...empire.buildings, dock: docks } });
+  const needed = getUsedCapacity(empire) + SHIP_TYPE_IDS.reduce((sum, t) => sum + (ships[t] ?? 0) * SHIPS[t].capacity, 0);
+  const perDock = capacityWith(docksHave + 1) - capacityWith(docksHave);
+  return docksHave + (perDock > 0 ? Math.max(0, ceilSafe((needed - capacityWith(docksHave)) / perDock)) : 0);
 }
 
 /** Ticks bis zum Bestellen der Schutzflotte (≤ 0: bestellen); null ohne Anfängerschutz (Phase 143). */
@@ -1491,13 +1583,21 @@ function aiProtectionAnnex(state: GameState, id: EmpireId, profile: AiProfile, t
 
 /**
  * Kauft beim Bestellen fehlendes Titanium für die Schutzflotte (Phase 143) mit den Credits, die die Flotte selbst nicht
- * braucht: erst aus dem Orderbuch bis zum oberen Rand des Preisbands, den Rest beim System-Händler.
+ * braucht (aiBuyTitaniumNow).
  */
 function aiProtectionBuyTitanium(state: GameState, id: EmpireId, profile: AiProfile, plan: AiProtectionPlan): GameState {
+  const e = empireOf(state, id);
+  return aiBuyTitaniumNow(state, id, aiProtectionTitaniumShortfall(e, profile, plan, 0), spendable(e, profile) - plan.costNow.credits);
+}
+
+/**
+ * Kauft sofort bis zu `amount` Titanium für höchstens `credits` (Phase 143, verallgemeinert in Phase 144): erst aus dem
+ * Orderbuch bis zum oberen Rand des Preisbands, den Rest beim System-Händler.
+ */
+function aiBuyTitaniumNow(state: GameState, id: EmpireId, amount: number, credits: number): GameState {
   let s = state;
-  const e = empireOf(s, id);
-  let missing = floorSafe(aiProtectionTitaniumShortfall(e, profile, plan, 0));
-  let budget = spendable(e, profile) - plan.costNow.credits;
+  let missing = floorSafe(amount);
+  let budget = credits;
   if (missing < MARKET_MIN_ORDER.titanium || budget <= 0) return s;
   const ref = s.markets.titanium.referencePrice;
   const band = getPriceBand(ref);
@@ -1526,6 +1626,135 @@ function aiProtectionShips(state: GameState, id: EmpireId, profile: AiProfile): 
     s = buyShips(s, id, profile, t, spendable(empireOf(s, id), profile), plan.ships[t]!);
   }
   return s;
+}
+
+// ---------------------------------------------------------------------------
+// Wiederaufbau nach einem Angriff (Phase 144)
+// ---------------------------------------------------------------------------
+
+/** Was der KI nach einem Angriff daheim an Abwehr fehlt und womit sie es deckt (aiRebuildPlan). */
+export interface AiRebuildPlan {
+  /** günstigstes Verteidigungsschiff (Kraft je Kosten, Titanium zum Kurs) */
+  shipType: ShipTypeId;
+  /** so viele Schiffe davon fehlen */
+  count: number;
+  /** fehlende Verteidigungskraft */
+  missingDefense: number;
+}
+
+/**
+ * Verteidigung, die beim nächsten Angriff daheim stehen kann (Phase 144): Heimat samt Grundverteidigung der Quadranten,
+ * Schiffe im Bau und Flotten auf dem Rückweg (sie sind spätestens nach einer Flugzeit zurück, etwa so lange wie ein Bau).
+ */
+export function aiRebuildDefense(empire: Empire): number {
+  let extra = 0;
+  for (const order of empire.shipQueue) extra += order.count * SHIPS[order.shipType].defense;
+  for (const fleet of empire.fleets) {
+    if (fleet.phase === 'returning' && !fleet.mission) extra += sumShips(fleet.ships, (t) => SHIPS[t].defense);
+  }
+  return getDefensePower(empire) + extra * getDefenseMultiplier(empire);
+}
+
+/**
+ * Wiederaufbau-Plan (Phase 144): Hat sich die KI einen Angriff gemerkt (getAiRebuild), soll daheim
+ * AI_REBUILD.margin × seine Kraft stehen, höchstens Grundverteidigung + AI_REBUILD.maxTargetFactor × Flottenziel.
+ * null, wenn nichts fehlt, nichts gemerkt ist oder der Plan abgeschaltet ist.
+ */
+export function aiRebuildPlan(state: GameState, empire: Empire, profile: AiProfile): AiRebuildPlan | null {
+  if (!AI_REBUILD.enabled) return null;
+  const memory = getAiRebuild(empire, state.tick);
+  if (!memory) return null;
+  const base = getDefensePower({ ...empire, ships: {} });
+  const target = Math.min(memory.attackPower * AI_REBUILD.margin, base + AI_REBUILD.maxTargetFactor * fleetTargetPower(empire, profile));
+  const missingDefense = target - aiRebuildDefense(empire);
+  if (missingDefense <= 0) return null;
+  const shipType = aiRebuildShip(empire, state.markets.titanium.referencePrice);
+  if (!shipType) return null;
+  const power = shipPower(empire, shipType, 'defense');
+  if (power <= 0) return null;
+  return { shipType, count: ceilSafe(missingDefense / power), missingDefense };
+}
+
+/**
+ * Schiff für den Wiederaufbau (Phase 144): größte Verteidigung je Kosten, Titanium zum Kurs und der belegte Platz zum
+ * Preis eines Docks je Platz – sonst füllen billige schwache Schiffe die Kapazität, und die KI entlässt sie später wieder
+ * (aiSwapShips) oder verliert sie durch Verfall.
+ */
+function aiRebuildShip(empire: Empire, price: number): ShipTypeId | undefined {
+  const docks = empire.buildings.dock;
+  const capacityWith = (n: number) => getShipCapacity({ ...empire, buildings: { ...empire.buildings, dock: n } });
+  const perDock = capacityWith(docks + 1) - capacityWith(docks);
+  const slotCost = perDock > 0 ? getBuildingCost(empire, 'dock', 1).credits / perDock : 0;
+  let best: ShipTypeId | undefined;
+  let bestRatio = 0;
+  for (const t of combatShipsByStrength(empire, 'defense')) {
+    const ratio = shipPower(empire, t, 'defense') / Math.max(1, costValue(getShipCost(empire, t, 1), price) + SHIPS[t].capacity * slotCost);
+    if (ratio > bestRatio) {
+      best = t;
+      bestRatio = ratio;
+    }
+  }
+  return best;
+}
+
+/** Läuft ein Wiederaufbau-Plan (aiRebuildPlan)? Dann keine Annexion, keine neue Forschung, kein eigener Angriff. */
+function aiRebuilding(state: GameState, id: EmpireId, profile: AiProfile): boolean {
+  return aiRebuildPlan(state, empireOf(state, id), profile) !== null;
+}
+
+/** Docks, die für die Schiffe des Wiederaufbau-Plans noch fehlen (0 ohne Plan). */
+function aiRebuildDocksMissing(state: GameState, empire: Empire, profile: AiProfile): number {
+  const plan = aiRebuildPlan(state, empire, profile);
+  if (!plan) return 0;
+  return Math.max(0, aiDocksFor(empire, { [plan.shipType]: plan.count }) - empire.buildings.dock - queuedBuildings(empire, 'dock'));
+}
+
+/**
+ * Bauen während des Wiederaufbaus (Phase 144): nur fehlende Docks für die geplanten Schiffe, mit allen verfügbaren
+ * Credits; ohne freien Quadranten kauft die KI Platz dafür (aiAnnex).
+ */
+function aiRebuildBuild(state: GameState, id: EmpireId, profile: AiProfile): GameState {
+  const e = empireOf(state, id);
+  const docks = Math.min(aiRebuildDocksMissing(state, e, profile), getFreeQuadrants(e));
+  if (docks <= 0) return state;
+  const action = { type: 'BUILD', empireId: id, building: 'dock', count: 1 } as const;
+  const budget = { credits: spendable(e, profile), titanium: spendableTitanium(e, profile), nexium: 0 };
+  const count = affordableCount(state, action, docks, budget, (n) => getBuildingCost(e, 'dock', n));
+  return count > 0 ? applyAction(state, { ...action, count }) : state;
+}
+
+/** Quadranten während des Wiederaufbaus (Phase 144): nur Platz für fehlende Docks, die keinen freien Quadranten haben. */
+function aiRebuildAnnex(state: GameState, id: EmpireId, profile: AiProfile): GameState {
+  const e = empireOf(state, id);
+  const land = aiRebuildDocksMissing(state, e, profile) - getFreeQuadrants(e) - getPendingQuadrants(e);
+  if (land <= 0) return state;
+  const action = { type: 'ANNEX_QUADRANTS', empireId: id, count: 1 } as const;
+  const count = affordableCount(state, action, land, { credits: spendable(e, profile), titanium: 0, nexium: 0 }, (n) => ({
+    credits: getAnnexCost(e, n),
+    titanium: 0,
+    nexium: 0,
+  }));
+  return count > 0 ? applyAction(state, { ...action, count }) : state;
+}
+
+/**
+ * Bestellt die Schiffe des Wiederaufbau-Plans (Phase 144) mit allen verfügbaren Credits (auch denen, die sonst für die
+ * nächste Forschung gespart würden). Fehlt Titanium, kauft die KI so viel zu, wie es die Credits neben den Schiffen erlauben.
+ */
+function aiRebuildShips(state: GameState, id: EmpireId, profile: AiProfile, plan: AiRebuildPlan): GameState {
+  const e = empireOf(state, id);
+  const unit = getShipCost(e, plan.shipType, 1);
+  const credits = spendable(e, profile);
+  const titanium = spendableTitanium(e, profile);
+  const perUnit = getSystemTradeQuote(state.markets.titanium.referencePrice, 'buy', 1).credits;
+  // Schiffe, die mit Credits und zugekauftem Titanium (zum Preis des System-Händlers) bezahlbar sind
+  const byTitanium = unit.titanium > 0 ? floorSafe(titanium / unit.titanium) : plan.count;
+  const byCredits = unit.credits > 0 ? floorSafe(credits / unit.credits) : plan.count;
+  const withPurchase = floorSafe((credits + titanium * perUnit) / Math.max(1, unit.credits + unit.titanium * perUnit));
+  const count = Math.min(plan.count, byTitanium >= byCredits ? byCredits : Math.max(byTitanium, withPurchase));
+  const missing = count * unit.titanium - titanium;
+  const s = missing > 0 ? aiBuyTitaniumNow(state, id, missing, credits - count * unit.credits) : state;
+  return buyShips(s, id, profile, plan.shipType, spendable(empireOf(s, id), profile), plan.count);
 }
 
 // ---------------------------------------------------------------------------

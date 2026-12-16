@@ -184,6 +184,28 @@ export const AI_GUESS_HOME_COMBAT_SHARE = 0.4;
  * Stufengrenze ÷ größtmögliches Glück des Verteidigers) und nimmt sie bis AI_INTEL_MAX_AGE_TICKS als Untergrenze.
  */
 export const AI_DEFENSE_FLOOR_MAX_AGE_TICKS = AI_INTEL_MAX_AGE_TICKS;
+/**
+ * Wiederaufbau-Plan nach einem Angriff (Phase 144): Die KI merkt sich den stärksten Angriff auf sich (Bericht des
+ * Verteidigers, mit Glück) für memoryTicks und rüstet daheim auf margin × diese Angriffskraft auf – mit dem günstigsten
+ * Verteidigungsschiff, allen verfügbaren Credits und zugekauftem Titanium; solange etwas fehlt, keine Annexion, keine
+ * neue Forschung und kein eigener Angriff. Die zusätzliche Schiffsverteidigung ist auf maxTargetFactor × das normale
+ * Flottenziel (fleetPowerPerQuadrant × Quadranten) gedeckelt, damit eine kleine KI nach einem übermächtigen Angriff nicht
+ * ihre ganze Wirtschaft in Abwehr steckt. Rückwärts geplant wird nicht: Ein zweiter Angriff kann frühestens
+ * ATTACK_COOLDOWN_TICKS (12) nach dem Kampf ankommen, Schiffe brauchen STANDARD_BUILD_TICKS (20) – die KI bestellt sofort.
+ * onRepelled: auch abgewehrte Angriffe merken (sonst nur verlorene Verteidigungen, die über den öffentlichen Angriffs-Status
+ * auch für andere sichtbar sind; gemessen: abgewehrte mitzunehmen senkt Wiederholungssiege kaum, kostet aber Verfall).
+ * Andere KIs rechnen damit (aiSeenTarget): Bei einem Ziel mit verlorener Verteidigung in den letzten memoryTicks zählen
+ * die Angriffsflotten aus dem Bericht daheim, und ohne Schiffe im Bericht schätzen sie die ganze Flotte daheim.
+ * Als Objekt, damit `simulate --set aiRebuild.<feld>=…` sie ändern kann (enabled=false für den Vergleich ohne Plan).
+ */
+export const AI_REBUILD = { enabled: true, margin: 1.2, memoryTicks: 60, maxTargetFactor: 2, onRepelled: false };
+/**
+ * Aufklärung passend zum Angriff (Phase 144): Ist die eigene Angriffsflotte in höchstens leadTicks bereit (eine Flotte
+ * frei unter maxAttackFleets) und hat kein Ziel dann noch einen frischen Bericht (AI_INTEL_MAX_AGE_TICKS), schickt die
+ * KI ohne Würfel eine Aufklärung los – Ziele mit Racherecht zuerst. Der Würfel spyChancePerTick bleibt für alle übrigen
+ * Missionen. Als Objekt für `simulate --set aiRecon.<feld>=…`.
+ */
+export const AI_RECON = { enabled: true, leadTicks: 4 };
 /** Wahrscheinlichkeitsgrenzen für die Missionswahl der KI: < recon → Aufklärung, < theft → Raub, sonst Sabotage. */
 export const AI_SPY_MISSION_THRESHOLDS = { recon: 0.4, theft: 0.8 } as const;
 

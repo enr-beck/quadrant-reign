@@ -27,6 +27,8 @@ const RESOURCES = ['credits', 'titanium', 'nexium'] as const;
 type ResourceKey = (typeof RESOURCES)[number];
 /** Ranglistenplätze je Seed für den Eintrag `top10` im Verlauf (Phase 130) */
 const TOP_RANKS = 10;
+/** Phase 144: Fenster für „Wiederholungssieg“ (gleicher Angreifer, gleiches KI-Ziel) in der Auswertung. */
+const REPEAT_WINDOW_TICKS = 100;
 
 /** Anzahl und Erfolgsquote (0–1, null ohne Fälle). */
 export interface Rate {
@@ -114,6 +116,12 @@ export interface SimulationSummary {
   timeline: { from: number; attacks: GroupRecord<number>; spy: GroupRecord<number> }[];
   /** Kampfbilanz je KI-Rasse, Durchschnitt je Imperium */
   combat: Record<string, { attacks: number; winRate: number | null; onPlayers: number; suffered: number; repelledRate: number | null; conquered: number; lost: number }>;
+  /**
+   * Phase 144: Siege über KIs (Summe über alle Seeds), davon Wiederholungen (derselbe Angreifer hat dasselbe Ziel in den
+   * REPEAT_WINDOW_TICKS davor schon besiegt), und die meisten Siege eines Angreifers über dasselbe Ziel in einem Seed.
+   * Fehlt in älteren Archiven.
+   */
+  repeat?: { wins: number; repeatWins: number; repeatRate: number | null; maxPerPair: number };
   /** Stand am Ende, Durchschnitt je Imperium */
   final: GroupRecord<{ quadrants: number; score: number }>;
   decay: GroupRecord<{ events: number; ships: number }>;
@@ -360,6 +368,23 @@ export function summarizeSimulation(
     };
   }
 
+  const repeat = { wins: 0, repeatWins: 0, repeatRate: null as number | null, maxPerPair: 0 };
+  for (const r of runs) {
+    const lastWin = new Map<string, number>();
+    const perPair = new Map<string, number>();
+    const wins = r.actions.filter((a) => a.kind === 'attack' && a.success && r.groupOf[a.targetId] === 'KI').sort((x, y) => x.tick - y.tick);
+    for (const a of wins) {
+      const pair = `${a.actorId}>${a.targetId}`;
+      const last = lastWin.get(pair);
+      if (last !== undefined && a.tick - last <= REPEAT_WINDOW_TICKS) repeat.repeatWins++;
+      lastWin.set(pair, a.tick);
+      perPair.set(pair, (perPair.get(pair) ?? 0) + 1);
+    }
+    repeat.wins += wins.length;
+    repeat.maxPerPair = Math.max(repeat.maxPerPair, ...perPair.values(), 0);
+  }
+  repeat.repeatRate = rate(repeat.repeatWins, repeat.wins);
+
   const final = fromRecord((group) => {
     const empires = runs.flatMap((r) => Object.values(r.final.empires).filter((e) => r.groupOf[e.id] === group));
     const avg = (f: (e: (typeof empires)[number]) => number) => empires.reduce((sum, e) => sum + f(e), 0) / Math.max(1, empires.length);
@@ -390,6 +415,7 @@ export function summarizeSimulation(
     perTarget,
     timeline,
     combat,
+    repeat,
     final,
     decay: fromRecord((g) => ({ events: runs.reduce((sum, r) => sum + r.decay[g].events, 0), ships: runs.reduce((sum, r) => sum + r.decay[g].ships, 0) })),
     rebuild: fromRecord((g) => ({
@@ -499,6 +525,12 @@ export function formatSummary(s: SimulationSummary): string[] {
     out.push(
       `  ${race.padEnd(11)} ${per(c.attacks)} (${pct(c.winRate).padStart(5)})  Spieler ${per(c.onPlayers)}   ` +
         `erlitten ${per(c.suffered)} (${pct(c.repelledRate).padStart(5)})   Quadr. ${per(c.conquered)} / ${per(c.lost)}`,
+    );
+  }
+  if (s.repeat) {
+    out.push(
+      `  Siege über KIs ${s.repeat.wins}, davon Wiederholung (gleicher Angreifer, gleiches Ziel, ≤ ${REPEAT_WINDOW_TICKS} Ticks) ` +
+        `${s.repeat.repeatWins} (${pct(s.repeat.repeatRate)}), meiste Siege eines Angreifers über ein Ziel ${s.repeat.maxPerPair}`,
     );
   }
   out.push('');

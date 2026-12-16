@@ -470,6 +470,8 @@ export interface Empire {
    * älteren Spielständen und bei Spielern.
    */
   aiDefenseFloors?: Partial<Record<EmpireId, AiDefenseFloor>>;
+  /** Nur KI (Phase 144): stärkster Angriff der letzten Zeit (recordAiRebuild); fehlt bei Spielern und älteren Spielständen. */
+  aiRebuild?: AiRebuild;
   /**
    * Nur KI (Phase 79): geglätteter geplanter Bedarf je Ressource (aiUpdateDemand); bestimmt den Minenanteil. Fehlt bei
    * Spielern und älteren Spielständen – dann gilt der feste Mix des Profils.
@@ -929,6 +931,15 @@ export type SiegeStatus = 'white' | 'yellow' | 'red';
 export interface AiDefenseFloor {
   tick: number;
   defense: number;
+}
+
+/**
+ * Nur KI (Phase 144): stärkster Angriff auf das Imperium innerhalb von AI_REBUILD.memoryTicks (aus dem Bericht des
+ * Verteidigers, mit Glück). Grundlage des Wiederaufbau-Plans (aiRebuildPlan).
+ */
+export interface AiRebuild {
+  tick: number;
+  attackPower: number;
 }
 
 /** Grobe Einschätzung des Kräfteverhältnisses Angriff ÷ Verteidigung im Bericht des Angreifers (Phase 65). */

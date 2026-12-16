@@ -1,6 +1,7 @@
 import { refillSpyActions } from './spyActions';
 import { applyAction, validateAction } from './actions';
 import { recordAiDefenseFloor } from './aiDefenseFloor';
+import { recordAiRebuild } from './aiRebuild';
 import { combatBreakdownFor, combatReportFor, resolveBattle } from './combat';
 import { RACES, SHIP_BROOD_FALLBACK_SHIP, SHIPS, SPY_TRAVEL_TICKS } from './constants';
 import { appendEvents, type EventEntry } from './events';
@@ -211,6 +212,8 @@ function advanceFleets(state: GameState, ownerId: EmpireId, pending: EventEntry[
       // KI merkt sich aus ihrem Bericht (nur Stufe) die Mindestverteidigung des Ziels (Phase 65)
       const attackerReport = combatReportFor('attacker', battle.report);
       next = updateEmpire(next, ownerId, (e) => recordAiDefenseFloor(e, attackerReport, next.tick));
+      // KI-Verteidiger merkt sich die Angriffskraft für ihren Wiederaufbau-Plan (Phase 144), auch bei Tarnung
+      next = updateEmpire(next, fleet.targetId, (d) => recordAiRebuild(d, battle.report.attackPower, next.tick, battle.report.attackerWon));
       const revengeUntil = cloaked ? undefined : next.empires[fleet.targetId]!.revengeUntilByTarget[ownerId];
       const defenderReport = combatReportFor('defender', battle.report);
       // Rückkehr der Überlebenden im Bericht des Angreifers (Phase 61), gezählt wie beim Spionagebericht

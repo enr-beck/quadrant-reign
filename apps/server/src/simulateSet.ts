@@ -10,6 +10,8 @@
 import {
   AI_MARKET_REQUOTE,
   AI_PROFILES,
+  AI_REBUILD,
+  AI_RECON,
   AI_SPY_MISSION_THRESHOLDS,
   AI_STRATEGIES,
   BUILDINGS,
@@ -44,6 +46,9 @@ export const SET_ROOTS: Readonly<Record<string, object>> = {
   marketStart: MARKET_START_PRICE,
   // Phase 142: z. B. aiRequote.minAgeTicks=40
   aiRequote: AI_MARKET_REQUOTE,
+  // Phase 144: z. B. aiRebuild.enabled=false, aiRecon.leadTicks=8
+  aiRebuild: AI_REBUILD,
+  aiRecon: AI_RECON,
 };
 
 /** Höchstzahl Vorschläge bei unbekanntem Pfad */
