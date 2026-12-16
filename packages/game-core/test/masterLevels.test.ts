@@ -113,7 +113,7 @@ describe('Meisterstufen (Phase 145)', () => {
     expect(getQuadrantBaseDefense(withResearch({ planetaryBulwarks: 12 }))).toBeCloseTo(QUADRANT_BASE_DEFENSE + 10 + 0.7);
     const spy = withResearch({ rapidDeployment: 10, operationsReserve: 12 });
     expect(getSpyActionsPerTick({ ...spy, research: { ...spy.research, rapidDeployment: 11 } }) - getSpyActionsPerTick(spy)).toBeCloseTo(0.03);
-    expect(getSpyActionCapacity(spy) - getSpyActionCapacity(withResearch({ rapidDeployment: 10, operationsReserve: 10 }))).toBe(4);
+    expect(getSpyActionCapacity(spy) - getSpyActionCapacity(withResearch({ rapidDeployment: 10, operationsReserve: 10 }))).toBe(2);
   });
 
   it('halten die Deckel von Bergungstrupps, Invasionsdoktrin und Kolonialverwaltung ein', () => {

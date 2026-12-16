@@ -24,7 +24,7 @@ Nexium wird nur für Ebene-3-Forschung ab Stufe 6 und für Spezialschiffe gebrau
   | Invasionsdoktrin | +0,5 pp Eroberung | +0,15 pp | gesamt +3 pp über Stufe 10 |
   | Pionierprogramm | +0,1 | +0,03 | – |
   | Schnelleinsatz | +0,1 Spionage/Tick | +0,03 | – |
-  | Einsatzreserve | +5 Aktionen | +2 | – |
+  | Einsatzreserve | +5 Aktionen | +1 | – |
   | Kolonialverwaltung | −2,5 % Annexion | −0,75 % | gesamt −35 % |
 
 - **Ohne Meisterstufen:** Spurenanalyse (auf Stufe 10 schon 100 % Erkennung) und Hyperraumantrieb (User, 2026-12-16: nicht alle Rassen sollen so schnell angreifen können; kürzere Flugzeiten verkleinern das Reaktionsfenster des Ziels, Phase 51 hat die Wirkung bewusst gebremst). Sonderprojekte (Höchststufe 1) ebenfalls nicht.
@@ -46,6 +46,7 @@ Nexium wird nur für Ebene-3-Forschung ab Stufe 6 und für Spezialschiffe gebrau
 ## Statuslog
 - 2026-12-16: Umgesetzt. Kern: `RESEARCH_MASTER` (Wirkung je Meisterstufe, Deckel) und `RESEARCH_MASTER_NEXIUM_BASE/GROWTH/DURATION_TICKS` in `constants/research.ts`; Helfer in `research.ts` (`getResearchEffect` u. a.), alle Wirkungsformeln lesen darüber. Punkte: Meisterstufe zählt wie die letzte normale Stufe. KI: `chooseMasterResearch` nach erfülltem Plan, nur mit Nexium über `aiNexiumTarget` + Kosten. Web: Stufe „10 / 10 + M2“, Meisterwirkung, Kosten-Tooltip, Hinweis in Ebene 3, „Meisterstufe n“ bei laufender/eingereihter Forschung, Rechner erlaubt Stufen über 10; `Cost` lässt „0 Cr“ weg. Auf Wunsch des Users dazu: Wirkung als Tooltip am Baumknoten, fehlende Voraussetzungen der gewählten Forschung samt Linien hervorgehoben (rekursiv). Typecheck grün, Unit-Tests 1.885 grün (neu `test/masterLevels.test.ts`), E2E `game/research.spec.ts` chromium 7/7, `mobile/build.spec.ts` Forschung mobile+iphone 20/20. Die Baum-Tests waren seit `bddedc8` (neue Voraussetzung Wirtschaftsentwicklung 2) rot (25 statt 24 Linien) – mitkorrigiert.
 - 2026-12-16: Messung `simulate --ticks 1940 --seeds 3 --ai 20 --players 4`: Nexium-Vorrat am Ende aktiv Median 758 / P90 1.514 Ticks Einkommen (Referenz Phase 130: Median 849), KI 126 / 205. Wenig Wirkung in der Simulation, weil KI und simulierte Spieler ihren Ebene-3-Plan selten bis Stufe 10 bringen und die KI Raffinerien bei Erreichen des Ziels pausiert. Die Senke zielt auf echte Spieler mit großem Vorrat (live 1,9 Mio.).
+- 2026-12-16: Meisterstufe der Einsatzreserve +2 → +1 (User; vergrößert sonst nur den Spionage-Stoß, siehe Backlog „Spionage-Salven auf ein Ziel begrenzen“).
 - Protokollversion bleibt 53: PlayerView und Aktionen unverändert, nur Regeln.
 - 2026-12-16: Phase angelegt; Kosten/Wirkung als Vorschlag, Hyperraumantrieb und Spurenanalyse ohne Meisterstufen (User).
 

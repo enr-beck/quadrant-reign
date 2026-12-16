@@ -102,7 +102,7 @@ export const RESEARCH_MASTER: Readonly<Partial<Record<ResearchId, { effect: numb
   invasionDoctrine: { effect: 0.0015, maxTotal: 0.03 },
   pioneerProgram: { effect: 0.03 },
   rapidDeployment: { effect: 0.03 },
-  operationsReserve: { effect: 2 },
+  operationsReserve: { effect: 1 },
   // gesamt höchstens −35 % (Stufe 10: −25 %)
   colonialAdministration: { effect: 0.0075, maxTotal: 0.1 },
 };
