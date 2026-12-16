@@ -29,8 +29,8 @@ Code-Befunde:
 - **Version:** in die offene Version 0.103.0 eingearbeitet (Tag `v0.103.0` existiert noch nicht); Protokollversion und Spielstand bleiben unverändert.
 
 ## Arbeitspakete
-- [ ] `simulate`: Marktkennzahlen (Menge, Ausführungsanteil der KI-Angebote, Neueinstellungen, Endpreis) in Bericht und Archiv; Vergleich in `simulate:compare`
-- [ ] Referenzlauf auf unverändertem KI-Code speichern (`npm run simulate -- --ticks 1940 --seeds 6 --save`, Einstellungen wie Phase 139/140)
+- [x] `simulate`: Marktkennzahlen (Menge, Ausführungsanteil der KI-Angebote, Neueinstellungen, Endpreis) in Bericht und Archiv; Vergleich in `simulate:compare`
+- [x] Referenzlauf auf unverändertem KI-Code gespeichert: `npm run simulate -- --ticks 1940 --seeds 6 --diagnose 100 --save` → `simulations/v0.103.0/2026-12-16_ed441dd_t1940-s6-ai20-p2-diag100.*`
 - [ ] game-core: gemeinsame Funktion für „überboten?“ und „Preis knapp vor das beste“ (`ai.ts`), genutzt in `aiCancelOrders`/`aiTrade` (Titanium) und `aiTradeNexium`; Konstanten in `constants/ai.ts`
 - [ ] Unit-Tests: überboten mit viel Menge davor → neu knapp vor dem besten; wenig Menge davor → bleibt; jünger als Mindestalter → bleibt; Grenze verhindert Unterbieten (Verkauf unter Mindestpreis, Kauf über Höchstpreis); Kauf- und Verkaufsseite; Nexium-Verkauf; Höchstalter greift weiter
 - [ ] Simulation: Vergleich mit Referenzlauf, Schwellen per `--set`/`--ab` variieren, Werte festlegen, Ergebnis hier eintragen
@@ -38,7 +38,10 @@ Code-Befunde:
 
 ## Statuslog
 - 2026-12-16: Phase angelegt, Entscheidungen mit dem User abgestimmt.
+- 2026-12-16: `simulate` zählt den Markt je Ware (`simulateMarket.ts`, Abschnitt „Markt“ im Bericht, `market` in der Zusammenfassung, damit auch in `simulate:compare`); Test in `simulate.test.ts`. Typecheck ok, `simulate.test.ts` 18/18 grün (Commit ed441dd). Referenzlauf (Ø je Seed): Titanium 47,0 Mio. gehandelt, Preis am Ende 2,64; KI-Kaufgesuche 461 (97,2 Mio. eingestellt, 47 % angenommen, 234 zurückgezogen), KI-Verkaufsangebote 26 (3,2 Mio., 45 % angenommen, 22 zurückgezogen); Nexium: 6 KI-Verkaufsangebote, nichts angenommen, kein Handel. In der Simulation handeln nur KIs (aktive Spieler handeln nicht), das Buch besteht also nur aus KI-Angeboten.
 
 ## Offene Punkte
+- Kaufseite ist der Hauptfall (461 von 487 Titanium-Angeboten): Überbieten unter KIs treibt dort den Preis nach **oben** (Grenze `AI_MARKET_MAX_BUY_FACTOR`). Im Vergleich Endpreis und Wirtschaft der KIs (Credits/Tick, Punkte) beobachten.
+- Nexium-Verkäufe finden in der Simulation keine Käufer (KI kauft Nexium nur bei Bedarf, oft beim System-Händler); Wirkung dort voraussichtlich gering.
 - Startwerte der Schwellen (Faktor 2, Mindestalter 20 Ticks) per Simulation bestätigen.
 - Prüfen, ob die KI den Preis dauerhaft nach unten zieht (Endpreis im Vergleich zum Referenzlauf); falls ja, Mindestalter erhöhen oder Schritt begrenzen.

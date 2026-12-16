@@ -1,0 +1,203 @@
+Simulation: 6 Seeds × 1940 Ticks, 20 KI, je 2 passive und aktive Spieler
+
+Aktionen je Art (Täter → Ziel), Summe über alle Seeds, Erfolgsquote in Klammern:
+  attack    → KI: 5683 (93 %)   → passiv: 6 (100 %)   → aktiv: 30 (93 %)
+  recon     → KI: 22933 (58 %)   → passiv: 13 (100 %)   → aktiv: 774 (57 %)
+  theft     → KI: 13765 (65 %)   → passiv: 10 (90 %)   → aktiv: 62 (63 %)
+  sabotage  → KI: 5177 (49 %)   → passiv: 1 (100 %)   → aktiv: 32 (66 %)
+
+Je Ziel-Imperium und 100 Ticks (Durchschnitt), erster Treffer (frühester Tick über alle Seeds):
+  KI      Angriffe  2.44  Spionage 17.99   erster Angriff Tick  108, erste Spionage Tick   98
+  passiv  Angriffe  0.03  Spionage  0.10   erster Angriff Tick  166, erste Spionage Tick  146
+  aktiv   Angriffe  0.13  Spionage  3.73   erster Angriff Tick  452, erste Spionage Tick  149
+
+Verlauf je 100 Ticks (Summe über alle Seeds): Angriffe / Spionage auf KI | passiv | aktiv
+  Tick     0–99       0 / 41    |    0 / 0     |    0 / 0    
+  Tick   100–199    287 / 2290  |    2 / 17    |    0 / 15   
+  Tick   200–299    306 / 2269  |    4 / 7     |    0 / 46   
+  Tick   300–399    307 / 2250  |    0 / 0     |    0 / 49   
+  Tick   400–499    283 / 2268  |    0 / 0     |    2 / 48   
+  Tick   500–599    284 / 2257  |    0 / 0     |    1 / 49   
+  Tick   600–699    291 / 2226  |    0 / 0     |    0 / 48   
+  Tick   700–799    299 / 2258  |    0 / 0     |    2 / 49   
+  Tick   800–899    309 / 2307  |    0 / 0     |    2 / 48   
+  Tick   900–999    300 / 2282  |    0 / 0     |    2 / 50   
+  Tick  1000–1099   301 / 2228  |    0 / 0     |    4 / 50   
+  Tick  1100–1199   298 / 2302  |    0 / 0     |    3 / 52   
+  Tick  1200–1299   313 / 2284  |    0 / 0     |    0 / 49   
+  Tick  1300–1399   315 / 2236  |    0 / 0     |    0 / 49   
+  Tick  1400–1499   300 / 2299  |    0 / 0     |    3 / 48   
+  Tick  1500–1599   317 / 2334  |    0 / 0     |    0 / 48   
+  Tick  1600–1699   334 / 2286  |    0 / 0     |    2 / 50   
+  Tick  1700–1799   328 / 2323  |    0 / 0     |    2 / 50   
+  Tick  1800–1899   363 / 2256  |    0 / 0     |    1 / 51   
+  Tick  1900–1999   148 / 879   |    0 / 0     |    6 / 19   
+
+Kampfbilanz je KI-Rasse (Durchschnitt je Imperium): Angriffe (Siege), davon auf Spieler, erlitten (abgewehrt), Quadranten erobert / verloren
+  terran           39 ( 96 %)  Spieler     0.3   erlitten    13.1 ( 14 %)   Quadr.  2426.3 /  2622.3
+  drakonid       74.4 ( 94 %)  Spieler     0.6   erlitten    86.6 (  8 %)   Quadr.  9874.3 /  7148.8
+  nyxari         31.4 ( 68 %)  Spieler     0.1   erlitten   155.3 (  2 %)   Quadr.  2235.8 / 10283.6
+  collective     39.8 ( 99 %)  Spieler     0.8   erlitten     0.3 (  0 %)   Quadr.  3588.8 /   186.3
+  korund         43.3 ( 97 %)  Spieler     0.3   erlitten    12.1 (  8 %)   Quadr.  4159.9 /  2974.5
+  lumen            36 ( 96 %)  Spieler     0.2   erlitten    16.3 ( 11 %)   Quadr.  2213.9 /  1706.4
+  sylph          56.3 ( 96 %)  Spieler     0.1   erlitten    28.5 ( 11 %)   Quadr.  4901.8 /  5103.6
+  chitari        48.8 ( 98 %)  Spieler     0.2   erlitten    32.3 ( 13 %)   Quadr.  7989.3 /  4744.7
+  pyrarch        49.7 ( 93 %)  Spieler     0.3   erlitten      68 (  9 %)   Quadr.  4733.7 /    4749
+  umbrite          58 ( 91 %)  Spieler     0.3   erlitten    61.3 (  4 %)   Quadr.  5345.1 /  6941.1
+
+Stand am Ende (Durchschnitt je Imperium):
+  KI      Quadranten  9420.7   Punkte   273743
+  passiv  Quadranten    49.4   Punkte      673
+  aktiv   Quadranten  9801.5   Punkte   223039
+
+Verlauf Punkte & Vorräte (Stand nach jedem Abschnitt von 100 Ticks, über alle Seeds):
+  Punkte Ø je Imperium mit Anteilen Q Quadranten, E Einrichtungen, S Schiffe, F Forschung;
+  Vorrat in Ticks Einkommen, Median / 90. Perzentil (– ohne Einkommen); Top 10 = beste Plätze je Seed
+  nach Tick 100
+    KI               1192  Q  54 % E  22 % S  23 % F   0 %   Cr    12 / 18     Ti    16 / 57     Nx     – / –
+    passiv            594  Q  84 % E  13 % S   3 % F   0 %   Cr   125 / 125    Ti   140 / 140    Nx     – / –
+    aktiv            1252  Q  55 % E  22 % S  23 % F   1 %   Cr    12 / 23     Ti    12 / 32     Nx     – / –
+  nach Tick 200
+    KI               2271  Q  48 % E  21 % S  29 % F   1 %   Cr    12 / 18     Ti    20 / 48     Nx     – / –
+    passiv            605  Q  82 % E  12 % S   5 % F   0 %   Cr   225 / 225    Ti   240 / 240    Nx     – / –
+    aktiv            2543  Q  49 % E  22 % S  27 % F   2 %   Cr    15 / 21     Ti    45 / 80     Nx     – / –
+  nach Tick 300
+    KI               4094  Q  49 % E  22 % S  26 % F   4 %   Cr    11 / 17     Ti    12 / 42     Nx     – / –
+    passiv            619  Q  80 % E  12 % S   8 % F   0 %   Cr   323 / 325    Ti   336 / 340    Nx     – / –
+    aktiv            5012  Q  50 % E  22 % S  24 % F   4 %   Cr    11 / 14     Ti    47 / 83     Nx     – / –
+  nach Tick 400
+    KI               6882  Q  49 % E  22 % S  23 % F   6 %   Cr    11 / 23     Ti    11 / 15     Nx     2 / 30
+    passiv            638  Q  77 % E  12 % S  11 % F   0 %   Cr   423 / 425    Ti   436 / 440    Nx     – / –
+    aktiv            9110  Q  51 % E  23 % S  21 % F   5 %   Cr    11 / 16     Ti    13 / 32     Nx    12 / 12
+  nach Tick 500
+    KI              11154  Q  51 % E  23 % S  20 % F   6 %   Cr    12 / 24     Ti    11 / 12     Nx     5 / 5
+    passiv            656  Q  75 % E  11 % S  13 % F   0 %   Cr   523 / 525    Ti   536 / 540    Nx     – / –
+    aktiv           15274  Q  51 % E  23 % S  21 % F   5 %   Cr    11 / 12     Ti    11 / 25     Nx   110 / 110
+  nach Tick 600
+    KI              17296  Q  51 % E  24 % S  19 % F   6 %   Cr    16 / 32     Ti    11 / 12     Nx    12 / 17
+    passiv            673  Q  73 % E  11 % S  15 % F   0 %   Cr   623 / 625    Ti   636 / 640    Nx     – / –
+    aktiv           23596  Q  52 % E  24 % S  19 % F   5 %   Cr    11 / 13     Ti    13 / 19     Nx   209 / 210
+  nach Tick 700
+    KI              25245  Q  51 % E  24 % S  20 % F   5 %   Cr    17 / 54     Ti    11 / 15     Nx     7 / 29
+    passiv            673  Q  73 % E  11 % S  15 % F   0 %   Cr   723 / 725    Ti   736 / 740    Nx     – / –
+    aktiv           33293  Q  51 % E  24 % S  20 % F   5 %   Cr    11 / 25     Ti    14 / 62     Nx   309 / 310
+  nach Tick 800
+    KI              35352  Q  49 % E  23 % S  22 % F   5 %   Cr    21 / 76     Ti    11 / 15     Nx     7 / 13
+    passiv            673  Q  73 % E  11 % S  15 % F   0 %   Cr   823 / 825    Ti   836 / 840    Nx     – / –
+    aktiv           45491  Q  50 % E  24 % S  22 % F   4 %   Cr    11 / 16     Ti    16 / 124    Nx   199 / 395
+  nach Tick 900
+    KI              47334  Q  47 % E  22 % S  25 % F   5 %   Cr    20 / 72     Ti    11 / 14     Nx     9 / 18
+    passiv            673  Q  73 % E  11 % S  15 % F   0 %   Cr   923 / 925    Ti   936 / 940    Nx     – / –
+    aktiv           57746  Q  49 % E  24 % S  23 % F   4 %   Cr    12 / 12     Ti    15 / 303    Nx   289 / 487
+  nach Tick 1000
+    KI              60810  Q  46 % E  22 % S  28 % F   5 %   Cr    18 / 65     Ti    11 / 18     Nx    14 / 19
+    passiv            673  Q  73 % E  11 % S  15 % F   0 %   Cr  1023 / 1025   Ti  1036 / 1040   Nx     – / –
+    aktiv           72291  Q  48 % E  23 % S  24 % F   4 %   Cr    11 / 12     Ti    15 / 249    Nx   389 / 587
+  nach Tick 1100
+    KI              76568  Q  44 % E  21 % S  30 % F   4 %   Cr    17 / 54     Ti    11 / 25     Nx    13 / 25
+    passiv            673  Q  73 % E  11 % S  15 % F   0 %   Cr  1123 / 1125   Ti  1136 / 1140   Nx     – / –
+    aktiv           85894  Q  48 % E  23 % S  25 % F   4 %   Cr    11 / 12     Ti    32 / 278    Nx   467 / 687
+  nach Tick 1200
+    KI              93678  Q  43 % E  21 % S  32 % F   4 %   Cr    13 / 34     Ti    11 / 34     Nx    18 / 39
+    passiv            673  Q  73 % E  11 % S  15 % F   0 %   Cr  1223 / 1225   Ti  1236 / 1240   Nx     – / –
+    aktiv           99909  Q  47 % E  23 % S  25 % F   4 %   Cr    11 / 12     Ti    99 / 299    Nx   422 / 787
+  nach Tick 1300
+    KI             112644  Q  42 % E  20 % S  34 % F   4 %   Cr    15 / 37     Ti    11 / 30     Nx    14 / 30
+    passiv            673  Q  73 % E  11 % S  15 % F   0 %   Cr  1323 / 1325   Ti  1336 / 1340   Nx     – / –
+    aktiv          116380  Q  47 % E  23 % S  26 % F   4 %   Cr    11 / 12     Ti   151 / 331    Nx   517 / 887
+  nach Tick 1400
+    KI             133203  Q  41 % E  20 % S  36 % F   4 %   Cr    12 / 31     Ti    11 / 65     Nx    23 / 634
+    passiv            673  Q  73 % E  11 % S  15 % F   0 %   Cr  1423 / 1425   Ti  1436 / 1440   Nx     – / –
+    aktiv          138559  Q  45 % E  22 % S  29 % F   4 %   Cr    11 / 12     Ti   179 / 352    Nx   584 / 987
+  nach Tick 1500
+    KI             155272  Q  39 % E  19 % S  38 % F   4 %   Cr    11 / 28     Ti    11 / 63     Nx    46 / 92
+    passiv            673  Q  73 % E  11 % S  15 % F   0 %   Cr  1523 / 1525   Ti  1536 / 1540   Nx     – / –
+    aktiv          152785  Q  45 % E  22 % S  29 % F   4 %   Cr    11 / 12     Ti   185 / 327    Nx   666 / 1087
+  nach Tick 1600
+    KI             179503  Q  38 % E  19 % S  40 % F   3 %   Cr    11 / 25     Ti    11 / 67     Nx    31 / 117
+    passiv            673  Q  73 % E  11 % S  15 % F   0 %   Cr  1623 / 1625   Ti  1636 / 1640   Nx     – / –
+    aktiv          171101  Q  45 % E  22 % S  29 % F   4 %   Cr    11 / 12     Ti   253 / 327    Nx   765 / 1187
+  nach Tick 1700
+    KI             204842  Q  37 % E  18 % S  42 % F   3 %   Cr    11 / 22     Ti    13 / 66     Nx   123 / 144
+    passiv            673  Q  73 % E  11 % S  15 % F   0 %   Cr  1723 / 1725   Ti  1736 / 1740   Nx     – / –
+    aktiv          187251  Q  44 % E  22 % S  30 % F   4 %   Cr    11 / 12     Ti   322 / 421    Nx   764 / 1286
+  nach Tick 1800
+    KI             232395  Q  36 % E  18 % S  43 % F   3 %   Cr    11 / 21     Ti    13 / 68     Nx   145 / 188
+    passiv            673  Q  73 % E  11 % S  15 % F   0 %   Cr  1823 / 1825   Ti  1836 / 1840   Nx     – / –
+    aktiv          201469  Q  45 % E  22 % S  29 % F   4 %   Cr    11 / 12     Ti   371 / 477    Nx   817 / 1386
+  nach Tick 1900
+    KI             261066  Q  35 % E  17 % S  45 % F   3 %   Cr    11 / 18     Ti    13 / 66     Nx    66 / 163
+    passiv            673  Q  73 % E  11 % S  15 % F   0 %   Cr  1923 / 1925   Ti  1936 / 1940   Nx     – / –
+    aktiv          219788  Q  45 % E  22 % S  29 % F   4 %   Cr    11 / 12     Ti   419 / 534    Nx   799 / 1486
+  nach Tick 1940
+    KI             273743  Q  34 % E  17 % S  46 % F   3 %   Cr    11 / 17     Ti    17 / 69     Nx   124 / 191
+    passiv            673  Q  73 % E  11 % S  15 % F   0 %   Cr  1963 / 1965   Ti  1976 / 1980   Nx     – / –
+    aktiv          223039  Q  44 % E  22 % S  30 % F   4 %   Cr    11 / 12     Ti   435 / 552    Nx   839 / 1526
+  am Ende je KI-Rasse und Top 10 (je Abschnitt mit --detail 1)
+    terran         310291  Q  35 % E  17 % S  45 % F   3 %   Cr    11 / 11     Ti    66 / 74     Nx     – / –
+    drakonid       253801  Q  35 % E  17 % S  45 % F   3 %   Cr    11 / 16     Ti    12 / 31     Nx    73 / 73
+    nyxari         161314  Q  45 % E  22 % S  29 % F   5 %   Cr    11 / 14     Ti    60 / 76     Nx     – / –
+    collective     678919  Q  21 % E  10 % S  67 % F   1 %   Cr    11 / 11     Ti    60 / 72     Nx    15 / 15
+    korund         227136  Q  40 % E  19 % S  36 % F   5 %   Cr    21 / 30     Ti    10 / 10     Nx   171 / 195
+    lumen          277346  Q  43 % E  21 % S  32 % F   4 %   Cr    11 / 11     Ti    26 / 39     Nx     – / –
+    sylph          229316  Q  40 % E  20 % S  37 % F   3 %   Cr    11 / 12     Ti    12 / 17     Nx     9 / 9
+    chitari        280492  Q  34 % E  16 % S  47 % F   3 %   Cr    11 / 12     Ti    11 / 22     Nx    24 / 24
+    pyrarch        166896  Q  40 % E  20 % S  36 % F   4 %   Cr    11 / 12     Ti    19 / 35     Nx    29 / 30
+    umbrite        151920  Q  42 % E  20 % S  33 % F   5 %   Cr    11 / 12     Ti    11 / 23     Nx     – / –
+    Top 10         368199  Q  31 % E  15 % S  51 % F   2 %   Cr    11 / 12     Ti    32 / 74     Nx   175 / 1527
+
+Verfall über der Kapazität (Summe über alle Seeds): Ticks mit Verfall, verlorene Schiffe
+  KI           0 Ticks         0 Schiffe
+  passiv       0 Ticks         0 Schiffe
+  aktiv        0 Ticks         0 Schiffe
+
+Abriss und Schiffstausch (Summe über alle Seeds): abgerissene Minen/Raumhäfen, entlassene Schiffe
+  KI           19 Gebäude         0 Schiffe
+  passiv        0 Gebäude         0 Schiffe
+  aktiv         2 Gebäude         0 Schiffe
+
+Markt (Durchschnitt je Seed): gehandelte Menge, davon sofort durch KI; KI-Angebote im Buch je Seite: Anzahl, Menge, angenommen, zurückgezogen, abgelaufen
+  titanium  gehandelt 47.007.482   sofort KI 47.007.482   Preis am Ende 2.64
+    Kauf        461 Angebote 97.228.365 eingestellt 45.565.166 angenommen (47 %)     234 zurückgezogen    0 abgelaufen
+    Verkauf      26 Angebote  3.199.092 eingestellt  1.442.317 angenommen (45 %)      22 zurückgezogen    0 abgelaufen
+  nexium    gehandelt          0   sofort KI          0   Preis am Ende 100.00
+    Kauf          0 Angebote          0 eingestellt          0 angenommen (–)       0 zurückgezogen    0 abgelaufen
+    Verkauf       6 Angebote    217.305 eingestellt          0 angenommen (0 %)       5 zurückgezogen    0 abgelaufen
+
+Je KI-Rasse am Ende (Durchschnitt): Quadranten, Punkte, Credits/Tick, Titanium/Tick, Forschungsstufen
+               Quadr.   Punkte   Cr/T   Ti/T  Σ F.    eD  dD  wT  dB  sL  rS  mS  eC  dE  cF  dG  tA  rD  oR   h  pP  cA  pB  sT  cD  iD  nS  sP
+  terran        10946   310291 1431025  44638  78.5    10  10  10  10   2  10   0  10   0   0 2.5   0   0   0   0   0  10   0   0   0   0   3   1
+  drakonid       8902   253801 1207675  35513  75.8    10  10  10  10   2  10  10   0   0   0   0   0   0   0   2   0 7.8   0   0   0   0   3   1
+  nyxari       7213.9   161314 968100  28269  74.9    10  10   2  10   2   0   0 6.9   0  10  10   0   0   0   0   0  10   0   0   0   0   3   1
+  collective  14582.5   678919 2147200  59644    81    10  10  10  10   2  10   0  10  10   0   0   0   0   0   0   0   5   0   0   0   0   3   1
+  korund       9013.5   227136 1145700  33556  96.7    10  10  10  10   2  10  10  10   0   0 0.7   0   0   0  10   0  10   0   0   0   0   3   1
+  lumen       11799.8   277346 1839375  52031   106    10  10  10  10   2  10  10  10   0  10  10   0   0   0   0   0  10   0   0   0   0   3   1
+  sylph        9179.4   229316 1309350  36788  81.6    10  10  10  10   2  10   0  10   0  10   0   0   0   0   0   0 5.6   0   0   0   0   3   1
+  chitari      9509.3   280492 1268950  36631  75.7    10  10  10  10 1.7   0  10  10   0   0   0   0   0   0  10   0   0   0   0   0   0   3   1
+  pyrarch      6728.1   166896 893025  27031  79.7    10  10  10  10   2  10  10  10   0   0   0   0   0   0   2   0 1.7   0   0   0   0   3   1
+  umbrite      6332.4   151920 863425  24794  77.3    10  10  10  10   0  10   0 3.3   0   0  10  10   0   0   0   0   0   0   0   0   0   3   1
+
+Je Rasse der aktiven Spieler am Ende (Durchschnitt): Quadranten, Punkte, Credits/Tick, Titanium/Tick, Forschungsstufen
+               Quadr.   Punkte   Cr/T   Ti/T  Σ F.    eD  dD  wT  dB  sL  rS  mS  eC  dE  cF  dG  tA  rD  oR   h  pP  cA  pB  sT  cD  iD  nS  sP
+  drakonid       7843   173551 1080300  30000    76    10  10  10  10   2  10  10   0   0   0   0   0   0   0   2   0   8   0   0   0   0   3   1
+  nyxari       9543.5   180520 1202700  39900    76    10  10   2  10   2   0   0   8   0  10  10   0   0   0   0   0  10   0   0   0   0   3   1
+  collective    10657   335613 1575900  43763    81    10  10  10  10   2  10   0  10  10   0   0   0   0   0   0   0   5   0   0   0   0   3   1
+  korund         8494   212370 1080750  32363    95    10  10  10  10   2  10  10  10   0   0   0   0   0   0   9   0  10   0   0   0   0   3   1
+  lumen         13059   244787 2079450  57750   106    10  10  10  10   2  10  10  10   0  10  10   0   0   0   0   0  10   0   0   0   0   3   1
+  sylph          9455   196808 1229400  41400    81    10  10  10  10   2  10   0  10   0  10   0   0   0   0   0   0   5   0   0   0   0   3   1
+  chitari        7358   162722 1021200  28350    76    10  10  10  10   2   0  10  10   0   0   0   0   0   0  10   0   0   0   0   0   0   3   1
+
+Diagnose je KI-Rasse als Ziel (Stichprobe alle 100 Ticks, Median über Stichproben und Seeds):
+  V/Q = Verteidigung je Quadrant; Bericht = Anteil der KI-Angreifer (mit Flotte, Ziel erlaubt) mit brauchbarem Bericht;
+  A/V geschätzt bzw. echt = Angriffskraft der Angriffsflotte ÷ Verteidigung (Angriff ab attackMargin); Aufklärung = Missionen je Imperium (Erfolg)
+                  V/Q  Bericht  A/V geschätzt  A/V echt  ≥ 1,15 echt   Aufklärung
+  terran         70.6     32 %           0.31      0.43         21 %    215.8 (55 %)
+  drakonid       41.9     34 %           0.98      1.19         51 %    129.5 (95 %)
+  nyxari         23.9     27 %           1.79      1.79         69 %    121.9 (94 %)
+  collective    169.5     31 %           0.12      0.13          1 %      249 (45 %)
+  korund         39.2     29 %           0.39      0.86         37 %    286.3 (36 %)
+  lumen          30.1     28 %           0.24      1.03         45 %    272.4 (38 %)
+  sylph          37.4     30 %           0.50      0.98         42 %    244.1 (42 %)
+  chitari        65.4     35 %           0.60      0.63         25 %    125.5 (95 %)
+  pyrarch        52.9     33 %           0.88      0.97         43 %    120.6 (94 %)
+  umbrite        44.3     29 %           0.95         1         45 %      146 (72 %)
