@@ -42,7 +42,8 @@ Die KI verschärft das: `aiSpy` (`ai.ts`) schickt bei **jeder** Spionagemission 
 - 2026-12-16: Umbau auf Beute je Kurier (`theftBoost`). Messung mit +10 %/höchstens +100 %: Kurier wirksam gegen neutral +3 % Quadranten / +5 % Punkte, Ø Zuschlag +99 %, Beute je Raub mit Kurier 1,03 → 1,78 Mio. Cr-Wert, 124 Kuriere je Nyxari-KI, Nyxari 145k (weiter schwächste Rasse). A/B +20 %/höchstens +200 %: Nyxari +13 % Punkte (161k, unter Pyrarchen 167k und Sylphen 197k), Umbriten −5 %. Gewählt: +20 %/+200 %.
 - 2026-12-16: `npm run docs` (Rassentabellen), Typecheck sauber, alle 137 Dateien / 1.757 Unit-Tests grün, Web-Build ok, Browser-Tests Spionagerechner/Werft/Sonderprojekte (chromium) grün.
 - 2026-12-16: Version 0.102.0 mit CHANGELOG und Neuigkeiten vorbereitet, noch nicht getaggt.
+- 2026-12-16: Veröffentlicht als v0.102.0 (E2E 49690283755 voll mit chromium/mobile/iphone grün). Deploy server, Deploy web, Pages und Release grün; `/health` meldet 0.102.0, Tick 1968, Spielstand ohne Fehler geladen.
 
 ## Offene Punkte
 - Entschieden: Kuriere zählen weiter als Spione für Missionserfolg und Beutegrenze (Spionageangriff 20), wie bisher.
-- Nach dem Deployment live prüfen: Zahl der Kuriere je Nyxari-KI und Nyxari-Wachstum.
+- Nach dem Deployment live prüfen (ab 2026-12-17, zusammen mit Phase 139): Zahl der Kuriere je Nyxari-KI (vorher 1–3 bei vier von fünf) und Nyxari-Wachstum.
