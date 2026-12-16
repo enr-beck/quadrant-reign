@@ -46,6 +46,7 @@
 - 2026-12-17: Messung `simulate --ticks 1940 --seeds 3 --ai 20 --players 4 --set aiUpgrade.enabled=false --ab 1` (a = mit Ausbau, b = ohne; b entspricht dem Referenzlauf vor der Phase): Nexium-Vorrat am Ende aktiv Median 758 → 341, P90 1.514 → 469 Ticks Einkommen; KI 126 → 96 bzw. 205 → 183. Ø Stufe am Ende: KI 2,4–2,7 (Docks 1,3), aktiv 2,75–2,9 (Docks 1,5). Anteil Späher-Stationen 12 % → 8 %, Konstruktionshallen 12 % → 9 %, Nanitenfabriken 9 % → 6 %. Quadranten +7 %, Punkte KI +8,6 %, aktiv +5,9 % (frei gewordene Quadranten werden Raumhäfen/Minen). Werte (100/200, 30/60, 24 Ticks) bleiben wie vorgeschlagen.
 - 2026-12-16: Phase angelegt (Entscheidungen des Users zu Modell, Stufen, Freischaltung und Dauer).
 - 2026-12-17: Nachtrag (User-Frage): Spionageberichte zeigen Meisterstufen als „Stufe 10 + M2“ (`researchValueText` in `game/text.ts`, neuer Text `reports.researchValueMaster` in allen 8 Sprachen), Parser `reportText.ts` liest beide Formen. Web-Typecheck 0 Fehler, Web-Vitest 457/457 grün.
+- 2026-12-17: Veröffentlicht als v0.106.0 (Tag auf 14b6c79; E2E 49932781746 voll grün, vorher Hilfe-Link-Test in app.spec.ts an den zweiten Link „Hilfe: Einrichtungen“ angepasst). Release, Deploy web und Deploy server grün; Pages nach Timeout in simulate.test.ts (langsamer Runner) per Rerun grün, Timeout des Tests auf 20 s erhöht (03791d6). /health: version 0.106.0, protocol 54.
 
 ## Offene Punkte
 - Live beobachten: Bauen Spieler aus, sinkt der Nexium-Vorrat der Spitze (1,9 Mio.)? Danach Stufenkosten justieren (`--set upgradeNexium.…`).
