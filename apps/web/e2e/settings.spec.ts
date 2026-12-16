@@ -19,13 +19,13 @@ test.describe('Browsersprache beim ersten Start', () => {
 
 test('Sprache umschalten: Texte und Zahlenformat wechseln sofort und bleiben nach Reload', async ({ page }) => {
   await resetStorage(page);
-  await expect(page.getByLabel('Sprache')).toHaveValue('de');
+  await expect(page.getByLabel('Sprache', { exact: true })).toHaveValue('de');
   await startLocalGame(page, { reset: false });
   await expect(stat(page, 'Credits')).toHaveText('50.000');
   await expect(page.getByRole('button', { name: 'Kommandozentrale' })).toBeVisible();
 
   await openMenu(page);
-  await page.getByLabel('Sprache').selectOption('en');
+  await page.getByLabel('Sprache', { exact: true }).selectOption('en');
   await expect(page.getByRole('button', { name: 'Command Center' })).toBeVisible();
   await expect(stat(page, 'Credits')).toHaveText('50,000');
   await expect(page.getByRole('button', { name: /Next tick/ })).toBeVisible();
@@ -65,7 +65,7 @@ test('Nur die gewählte Sprache wird geladen, die Neuigkeiten erst mit ihrem Rei
 
   // Sprachwechsel lädt Englisch nach, auch die englischen Neuigkeiten
   await openMenu(page);
-  await page.getByLabel('Sprache').selectOption('en');
+  await page.getByLabel('Sprache', { exact: true }).selectOption('en');
   await expect(page.locator('.news-entry').first()).toContainText('current');
   expect(requested.filter(english).length).toBeGreaterThan(0);
 });
@@ -157,7 +157,7 @@ test('Manifest folgt der Sprache, mit Shortcuts in die Reiter', async ({ page, r
     expect.objectContaining({ name: 'Galaxie', url: './#galaxy' }),
     expect.objectContaining({ name: 'Berichte', url: './#reports' }),
   ]);
-  await page.getByLabel('Sprache').selectOption('en');
+  await page.getByLabel('Sprache', { exact: true }).selectOption('en');
   await expect(link).toHaveAttribute('href', './manifest.en.webmanifest');
   expect((await shortcuts()).map((s) => s.name)).toEqual(['Command Center', 'Shipyard & Fleet', 'Galaxy', 'Reports']);
 });
