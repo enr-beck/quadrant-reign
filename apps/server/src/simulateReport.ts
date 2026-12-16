@@ -18,6 +18,7 @@ import {
 import { formatAllianceSummary, summarizeAlliances, type AllianceSummary } from './simulateAlliances';
 import { ALL_GROUPS, LATE_GROUPS, simulationGroups, type BaseGroup, type EmpireSample, type Group, type LateGroup, type RunResult, type SimulationOptions, type TheftSamples } from './simulateCli';
 import { formatMarketSummary, summarizeMarket, type MarketSummary } from './simulateMarket';
+import { formatCounterSummary, summarizeCounter, type CounterSummary } from './simulateCounter';
 import { formatSpecialMerged, mergeSpecial, type SpecialStats } from './simulateSpecial';
 
 /** Werte je Gruppe; Späteinsteiger (Phase 131) nur in Läufen mit --late */
@@ -128,6 +129,8 @@ export interface SimulationSummary {
   rebuild: GroupRecord<{ demolished: number; dismissed: number }>;
   /** Markt (Phase 142), Durchschnitt je Seed; fehlt in älteren Archiven */
   market?: Record<TradeGood, MarketSummary>;
+  /** Gegenschlag im Angriffsfenster (Backlog B, nur mit --counter): je Fall a/b/c, Gruppe des Angreifers, Rasse des Opfers */
+  counter?: CounterSummary;
   /** Wirtschaft und Forschung je Rasse am Ende: KI und aktive Spieler */
   races: { KI: Record<string, RaceEconomy>; aktiv?: Record<string, RaceEconomy> };
   diagnose?: Record<
@@ -425,6 +428,7 @@ export function summarizeSimulation(
     races: { KI: raceEconomy('KI'), ...(options.players > 0 ? { aktiv: raceEconomy('aktiv') } : {}) },
     progress: summarizeProgress(runs),
     market: summarizeMarket(runs.map((r) => r.market)),
+    ...(options.counter > 0 ? { counter: summarizeCounter(runs) } : {}),
   };
 
   if (options.diagnose > 0) {
@@ -575,6 +579,9 @@ export function formatSummary(s: SimulationSummary): string[] {
 
   // 5d. Markt (Phase 142)
   if (s.market) out.push(...formatMarketSummary(s.market), '');
+
+  // 5e. Gegenschlag im Angriffsfenster (Backlog B)
+  if (s.counter) out.push(...formatCounterSummary(s.counter), '');
 
   // 6. Wirtschaft und Forschung je Rasse am Ende: KI (Phase 50) und aktive Spieler
   const raceTable = (rows: Record<string, RaceEconomy>, title: string) => {

@@ -46,6 +46,9 @@
  *                                           (AI_STRATEGY_IDS) reihum; Auswertung je Rasse × Strategie
  *   npm run simulate -- --strategy collective:attack,nyxari:espionage
  *                                           Strategie einzelner Rassen festlegen (Vorrang vor --strategies)
+ *   npm run simulate -- --counter 1         zusätzlich Gegenschlag im Angriffsfenster (Backlog B, simulateCounter.ts): je Angriff
+ *                                           auf eine KI hypothetische Gegenschläge mit reinen Angriffsschiffen, Fenster und
+ *                                           Gewinnchance gegen die echte Verteidigung des Angreifers (Obergrenze, ändert nichts)
  *   npm run simulate -- --active-strategy economy
  *                                           Strategie der aktiven Spieler und Späteinsteiger „spät-aktiv“ (sonst Rassenprofil)
  */
@@ -103,6 +106,7 @@ import { collectAllianceStats, type AllianceStats } from './simulateAlliances';
 import { compareSummaryLines, readGit, REFERENCE_ARGS, repoRoot, rootVersion, saveSimulation, type SaveInput } from './simulateArchive';
 import { formatSetList, parseSetList, withSettings, type SetEntry } from './simulateSet';
 import { collectMarketEvent, collectMarketFinal, emptyMarketStats, type MarketStats } from './simulateMarket';
+import { CounterTracker, type CounterRecord } from './simulateCounter';
 import { formatSummary, summarizeSimulation } from './simulateReport';
 import { collectSpecialEvent, collectSpecialFinal, collectSpecialTick, withSpecialSetup, type SpecialStats, type SpecialVariant } from './simulateSpecial';
 
@@ -149,6 +153,8 @@ export interface SimulationOptions {
   strategy: string;
   /** Strategie der aktiven Spieler (und spät-aktiv); leer = Rassenprofil */
   activeStrategy: string;
+  /** Gegenschlag im Angriffsfenster messen (Backlog B): 1 = an */
+  counter: number;
 }
 
 export const DEFAULT_SIMULATION: SimulationOptions = {
@@ -175,6 +181,7 @@ export const DEFAULT_SIMULATION: SimulationOptions = {
   strategies: 0,
   strategy: '',
   activeStrategy: '',
+  counter: 0,
 };
 
 const isStrategy = (text: string): text is AiStrategyId => (AI_STRATEGY_IDS as readonly string[]).includes(text);
@@ -323,6 +330,8 @@ export interface RunResult {
   strategyOf: Record<EmpireId, AiStrategyId>;
   /** Markt (Phase 142): gehandelte Menge, Ausführung der KI-Angebote, Preis am Ende */
   market: MarketStats;
+  /** Gegenschlag im Angriffsfenster, nur mit --counter */
+  counter?: CounterRecord[];
 }
 
 /**
@@ -424,6 +433,7 @@ function simulate(seed: number, options: SimulationOptions, diplomacy: boolean):
   const diagnose: DiagnoseSamples = { defensePerQuadrant: {}, pairs: {}, withIntel: {}, ratioEstimated: {}, ratioReal: {} };
   const samples: ProgressSample[] = [];
   let late: LateJoinSample | undefined;
+  const counter = options.counter > 0 ? new CounterTracker((id) => groupOf[id] === 'KI') : undefined;
   for (let t = 0; t < options.ticks; t++) {
     if (options.late > 0 && t === options.late) {
       // Späteinsteiger treten wie live per addEmpire bei (Phase 131); abwechselnd je Verhalten, weil jeder Beitritt den
@@ -449,15 +459,17 @@ function simulate(seed: number, options: SimulationOptions, diplomacy: boolean):
     for (const id of ids) if (groupOf[id] === 'aktiv' || groupOf[id] === 'spät-aktiv') s = peacefulTurn(s, id);
     collect();
     if (special) collectSpecialTick(special, s, isAi);
+    counter?.beforeTick(s);
     s = advanceTick(s);
     collect();
+    counter?.afterTick(s);
     // Ende eines Zeitabschnitts (oder des Laufs): Stand aller Imperien
     if ((t + 1) % options.bucket === 0 || t + 1 === options.ticks) samples.push({ from: t - (t % options.bucket), empires: sampleEmpires(s, ids) });
   }
   if (special) collectSpecialFinal(special, s, isAi);
   collectMarketFinal(market, s);
   const alliances = options.alliances > 0 ? { ...collectAllianceStats(s, groupOf, actions), ...allianceChanges } : undefined;
-  return { actions, theft, diagnose, groupOf, raceOf, final: s, decay, rebuild, samples, strategyOf, market, ...(late ? { late } : {}), ...(special ? { special } : {}), ...(alliances ? { alliances } : {}) };
+  return { actions, theft, diagnose, groupOf, raceOf, final: s, decay, rebuild, samples, strategyOf, market, ...(late ? { late } : {}), ...(counter ? { counter: counter.finish() } : {}), ...(special ? { special } : {}), ...(alliances ? { alliances } : {}) };
 }
 
 /** Wert von Credits, Titanium und Nexium in Credits zum aktuellen Durchschnittspreis der Märkte. */
@@ -512,7 +524,7 @@ function sampleDiagnose(state: GameState, ids: readonly EmpireId[], groupOf: Rec
 }
 
 const USAGE =
-  'Aufruf: npm run simulate [-- --ticks N --seeds N --ai N --players N --bucket N --theft N --diagnose N --jobs N --special 1 --alliances 1 --ai-alliance-size N --ai-alliance-share N --detail 1 --ai-races R[:N],… --passive-races R,… --active-races R,… --late T --late-players N --set pfad=wert,… --ab 1 --strategies 1 --strategy R:S,… --active-strategy S --save] | npm run simulate:reference';
+  'Aufruf: npm run simulate [-- --ticks N --seeds N --ai N --players N --bucket N --theft N --diagnose N --jobs N --special 1 --alliances 1 --ai-alliance-size N --ai-alliance-share N --detail 1 --ai-races R[:N],… --passive-races R,… --active-races R,… --late T --late-players N --set pfad=wert,… --ab 1 --strategies 1 --strategy R:S,… --active-strategy S --counter 1 --save] | npm run simulate:reference';
 
 /** Schalter ohne Wert (Phase 129): --save speichert im Archiv, --reference rechnet den Referenzlauf und speichert ihn. */
 export function splitFlags(args: readonly string[]): { args: string[]; save: boolean } {

@@ -79,6 +79,7 @@ Numbers are whole numbers ≥ 0; switches take `1` (on) or `0` (off).
 | `--strategies 1` | off | the AI empires of each race play all strategies in turn; report per race × strategy |
 | `--strategy R:S,…` | – | fixed strategy per race (takes precedence over `--strategies`) |
 | `--active-strategy S` | race profile | strategy of the active players and late active players |
+| `--counter 1` | off | counter-strike window: for every attack on an AI, hypothetical counter-strikes of the victim with pure attack ships (launched at the battle (a), after `THREAT_SPOTTED` (b); case (c) = another attacker fleet away), window before the attacker's fleet returns and chance against its real home defence; an upper bound, changes nothing |
 | `--save` | – | save the result in the [archive](#simulation-archive) |
 
 **Races** (`R`): `terran`, `drakonid`, `nyxari`, `collective`, `korund`, `lumen`, `sylph`, `chitari`, `pyrarch`, `umbrite`.
