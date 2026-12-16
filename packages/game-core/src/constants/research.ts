@@ -46,9 +46,10 @@ export const RESEARCH: Readonly<Record<ResearchId, ResearchDef>> = {
   traceAnalysis: { id: 'traceAnalysis', tier: 3, effectPerLevel: 0.1, maxLevel: 10, requires: [req('defenseGrid', 2)] },
   // Phase 52, nach der Vorlage: +0,1 Spionageaktionen je Tick und Stufe
   rapidDeployment: { id: 'rapidDeployment', tier: 3, effectPerLevel: 0.1, maxLevel: 10, requires: [req('cloakingFields', 2)] },
-  // Phase 52, nach der Vorlage: +5 Aktionen Obergrenze des Vorrats je Stufe (dazu OPERATIONS_RESERVE_ENEMY_SPY_LOSSES)
+  // Phase 52: Aktionen Obergrenze des Vorrats je Stufe (dazu OPERATIONS_RESERVE_ENEMY_SPY_LOSSES); bis 0.104 +5, seit 0.105.0 +3
+  // (User 2026-12-16: 50 angesparte Aktionen erlaubten Salven, siehe Backlog „Spionage-Salven auf ein Ziel begrenzen“)
   operationsReserve: {
-    id: 'operationsReserve', tier: 3, effectPerLevel: 5, maxLevel: 10, requires: [req('cloakingFields', 3), req('defenseGrid', 2)],
+    id: 'operationsReserve', tier: 3, effectPerLevel: 3, maxLevel: 10, requires: [req('cloakingFields', 3), req('defenseGrid', 2)],
   },
   hyperdrive: { id: 'hyperdrive', tier: 3, effectPerLevel: 1, maxLevel: 10, requires: [req('modularShipyards', 3)] },
   // Phase 53, nach der Vorlage: Pioniere erschließen Quadranten je Tick (siehe PIONEER_HALF_EFFECT_QUADRANTS)

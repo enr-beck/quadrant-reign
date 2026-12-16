@@ -9,6 +9,7 @@ export const newsEntries: NewsEntries = {
       added('Master levels: once a tier-3 research is at level 10, you can keep raising it with nexium (M1, M2 …), with no upper limit. Each master level has about a third of the effect of a normal level and costs 1.4 times the previous one (M1: 10,000 nexium). Trace Analysis, Hyperdrive and Special Projects are excluded.'),
       added('In the research tree, each research shows its effect when you hover over it. If you select a locked research, its missing requirements and their lines are highlighted, across several steps.'),
       changed('The AI researches master levels once its research plan is complete and it has nexium to spare.'),
+      changed('Operations Reserve now stores 3 instead of 5 spy actions per level (level 10: 30 instead of 50). With many saved-up actions, a single tick of thefts or sabotage could almost empty a target. Actions above the new limit are lost at the next tick.'),
       changed('Nexium Synthesis now also requires Economic Development 2.'),
     ],
   },

@@ -13,6 +13,7 @@ Larger changes and everything that affects the server (server code, protocol, sa
 - **Research tree**: the tooltip of each node shows its effect (and master effect) before its state; selecting a locked research highlights its missing requirements and their edges, recursively (`research-node.missing`, `research-edge.missing`).
 
 ### Changed
+- **Operations Reserve** gives +3 stored spy actions per level instead of +5 (`RESEARCH.operationsReserve.effectPerLevel`; level 10: +30 instead of +50). Saved-up reserves allowed salvos of many theft/sabotage missions on one target in a single tick, whose 5 % shares add up. Stored actions above the new cap are cut at the next refill. The extra enemy spy losses per level (`OPERATIONS_RESERVE_ENEMY_SPY_LOSSES`) stay unchanged.
 - **Nexium Synthesis** also requires Economic Development 2.
 - `Cost` omits “0 credits” when something else costs.
 

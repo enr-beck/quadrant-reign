@@ -73,19 +73,19 @@ test('Spionage-Aktionspool: gespeicherte Aktionen, mehrere Missionen im selben T
   await openTab(page, 'Galaxie');
   await page.locator('table.targets').getByRole('row').filter({ hasText: enemyName }).getByRole('button', { name: 'Spionage' }).click();
   const spyForm = page.locator('.panel', { hasText: 'Mission starten' });
-  // Rate 1 + 2 × 0,1, Obergrenze 2 + 5
-  await expect(spyForm).toContainText('Spionageaktionen: 3 von 7 bereit, +1,2 je Tick');
+  // Rate 1 + 2 × 0,1, Obergrenze 2 + 3 (Einsatzreserve seit 0.105.0 +3 je Stufe)
+  await expect(spyForm).toContainText('Spionageaktionen: 3 von 5 bereit, +1,2 je Tick');
   await page.screenshot({ path: 'e2e-screenshots/59-spionage-aktionspool.png', fullPage: true });
   for (const left of [2, 1, 0]) {
     await spyForm.getByLabel('Anzahl Nachtfalke', { exact: true }).fill('1');
     await spyForm.getByRole('button', { name: 'Mission starten' }).click();
-    await expect(spyForm).toContainText(`Spionageaktionen: ${left} von 7 bereit`);
+    await expect(spyForm).toContainText(`Spionageaktionen: ${left} von 5 bereit`);
   }
   await expect(spyForm.getByRole('button', { name: 'Mission starten' })).toBeDisabled();
 
   await openTab(page, 'Forschung');
   await expect(researchRow(page, 'Schnelle Einsatzplanung')).toContainText('+0,1 Spionageaktionen pro Tick und Stufe');
-  await expect(researchRow(page, 'Einsatzreserve')).toContainText('+5 gespeicherte Spionageaktionen pro Stufe');
+  await expect(researchRow(page, 'Einsatzreserve')).toContainText('+3 gespeicherte Spionageaktionen pro Stufe');
 });
 
 test('Spionagebericht: Kampf- und Spionageschiffe des Ziels getrennt', async ({ page }) => {

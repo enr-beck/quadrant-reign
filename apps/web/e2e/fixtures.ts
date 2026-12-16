@@ -450,7 +450,7 @@ export function tracedSpySession() {
   return { session: { ...s, state }, enemyName: state.empires[enemy]!.name };
 }
 
-/** Spionage-Aktionspool (Phase 52): wie reconSession, dazu Schnelle Einsatzplanung 2, Einsatzreserve 1 und 3,4 Aktionen im Vorrat. */
+/** Spionage-Aktionspool (Phase 52): wie reconSession, dazu Schnelle Einsatzplanung 2, Einsatzreserve 1 (+3) und 3,4 Aktionen im Vorrat. */
 export function spyPoolSession() {
   const recon = reconSession();
   const { session } = recon;

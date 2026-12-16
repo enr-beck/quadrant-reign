@@ -11,6 +11,7 @@ export const newsEntries = {
       added('Meisterstufen: Steht eine Forschung der Ebene 3 auf Stufe 10, kannst du sie gegen Nexium weiter ausbauen (M1, M2 …), ohne Obergrenze. Jede Meisterstufe wirkt etwa ein Drittel einer normalen Stufe und kostet das 1,4-Fache der vorigen (M1: 10.000 Nexium). Ausgenommen sind Spurenanalyse, Hyperraumantrieb und Sonderprojekte.'),
       added('Im Forschungsbaum zeigt jede Forschung ihre Wirkung, wenn du mit der Maus darüberfährst. Wählst du eine gesperrte Forschung, sind die fehlenden Voraussetzungen und ihre Linien hervorgehoben, auch über mehrere Stufen.'),
       changed('Die KI erforscht Meisterstufen, sobald ihr Forschungsplan erfüllt ist und sie Nexium übrig hat.'),
+      changed('Einsatzreserve speichert je Stufe nur noch 3 statt 5 Spionageaktionen (Stufe 10: 30 statt 50). Wer viele Aktionen angespart hatte, konnte ein Ziel in einem einzigen Tick mit Diebstählen oder Sabotage fast leer räumen. Aktionen über der neuen Grenze verfallen beim nächsten Tick.'),
       changed('Nexium-Synthese setzt jetzt zusätzlich Wirtschaftsentwicklung 2 voraus.'),
     ],
   },

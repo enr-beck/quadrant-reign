@@ -58,7 +58,7 @@ describe('Spionage-Aktionspool (Phase 52)', () => {
     expect(getSpyActionCapacity(e)).toBe(1 + RESEARCH.operationsReserve.effectPerLevel);
     let pool = 0;
     for (let tick = 0; tick < 20; tick++) pool = refillSpyActions({ ...e, spyActions: pool });
-    expect(pool).toBe(6);
+    expect(pool).toBe(1 + RESEARCH.operationsReserve.effectPerLevel);
   });
 
   it('Einsatzreserve erhöht die Verluste fehlgeschlagener feindlicher Spione', () => {
