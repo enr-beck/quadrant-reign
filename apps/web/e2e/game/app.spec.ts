@@ -1,4 +1,5 @@
 import { expect, test } from '../test';
+import type { Page } from '@playwright/test';
 import { ALLIANCE_MAX_MEMBERS, NEWBIE_PROTECTION_TICKS } from '@quadrant-reign/game-core';
 import { fleetArrivingSession, fleetSession, loadSession, lostAttackSession, reconSession, researchTreeSession } from '../fixtures';
 import { group, nav, nextTick, openMenu, openTab, tab } from '../nav';
@@ -594,6 +595,28 @@ test('Datenschutz und Impressum (Phase 138): vom Start und aus dem Spiel, Angabe
   await expect(imprint.getByRole('link', { name: 'kontakt@example.org' })).toHaveAttribute('href', 'mailto:kontakt@example.org');
   await page.getByRole('link', { name: 'Zurück zum Spiel' }).first().click();
   await expect(page).toHaveURL(/#market$/);
+});
+
+test('Installierte App: kein Browser-Kontextmenü, außer in Eingabefeldern und auf markiertem Text (0.103.0)', async ({ page, context }) => {
+  // Öffnet ein Rechtsklick hier das Browser-Menü? (dispatchEvent liefert false, wenn die Seite es unterdrückt)
+  const menuAllowed = (target: Page, selector: string) =>
+    target.locator(selector).first().evaluate((el) => el.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })));
+
+  // Im Browsertab bleibt alles wie gewohnt
+  const tabPage = await context.newPage();
+  await startGame(tabPage);
+  expect(await menuAllowed(tabPage, '.statusbar')).toBe(true);
+  await tabPage.close();
+
+  // Als App geöffnet (iOS-Kennzeichen, wirkt auch in Chromium)
+  await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'standalone', { get: () => true }));
+  await startGame(page);
+  expect(await menuAllowed(page, '.statusbar')).toBe(false);
+  await page.evaluate(() => document.body.append(Object.assign(document.createElement('textarea'), { id: 'e2e-field' })));
+  expect(await menuAllowed(page, '#e2e-field')).toBe(true);
+  // Markierter Text: Kopieren bleibt möglich
+  await page.locator('.statusbar').first().evaluate((el) => window.getSelection()?.selectAllChildren(el));
+  expect(await menuAllowed(page, '.statusbar')).toBe(true);
 });
 
 test('Weitere Sprachen (Phase 141): Wechsel im Menü, Texte, Zahlenformat und Anleitung auf Englisch', async ({ page }) => {

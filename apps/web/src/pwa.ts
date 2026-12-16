@@ -204,6 +204,23 @@ export function listenForInstall(): void {
   if (isStandalone()) void requestPersistentStorage();
 }
 
+/** Felder, in denen das Kontextmenü des Browsers auch in der App bleibt (Kopieren, Einfügen, Rechtschreibung). */
+const NATIVE_CONTEXT_MENU_SELECTOR = 'input, textarea, select, [contenteditable]:not([contenteditable="false"])';
+
+/** Ob ein Rechtsklick das Menü des Browsers öffnen darf: in Eingabefeldern und auf markiertem Text ja, sonst nein. */
+export function allowsNativeContextMenu(target: EventTarget | null, selectedText: string): boolean {
+  if (selectedText.trim() !== '') return true;
+  return target instanceof Element && target.closest(NATIVE_CONTEXT_MENU_SELECTOR) !== null;
+}
+
+/** Früh beim Start (main.tsx): Als installierte App das Browser-Kontextmenü abschalten, damit sie sich wie eine App anfühlt. */
+export function suppressContextMenuInApp(): void {
+  if (!isStandalone()) return;
+  document.addEventListener('contextmenu', (event) => {
+    if (!allowsNativeContextMenu(event.target, window.getSelection()?.toString() ?? '')) event.preventDefault();
+  });
+}
+
 export function installEnvironment(): InstallEnvironment {
   const nav = typeof navigator === 'undefined' ? null : navigator;
   return {

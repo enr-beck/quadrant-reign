@@ -14,6 +14,7 @@ Larger changes and everything that affects the server (server code, protocol, sa
 ### Changed
 - News entries, the gameplay guide (`docs/gameplay*.md`) and its screenshots stay German and English only: `contentLanguage(lang)` maps every other language to English (`NEWS_ENTRIES` loaders, `Gameplay.tsx` with `lang="en"` on the article). The screenshot scripts stay limited to German and English.
 - New Playwright tests: switching through all new languages in the menu (`e2e/game/app.spec.ts`) and every single-player tab in each new language on phone widths without horizontal scrolling or overlapping content (`e2e/mobile/start-nav.spec.ts`). Client only; save format and protocol unchanged.
+- **Installed app: no browser context menu**: when the game runs as an installed app (`display-mode: standalone` or iOS `navigator.standalone`), `suppressContextMenuInApp()` in `pwa.ts` (called early in `main.tsx`) cancels the browser's context menu on right click / long press, so the app feels less like a web page. `allowsNativeContextMenu(target, selectedText)` keeps it in input fields (`input`, `textarea`, `select`, `contenteditable`) and on selected text, so copy, paste and spell checking still work. In a normal browser tab nothing changes. The developer tools are deliberately not blocked: that cannot be enforced in a browser, and the server already validates every action and only sends the filtered player view.
 
 ## [0.102.0] - 2026-12-16
 

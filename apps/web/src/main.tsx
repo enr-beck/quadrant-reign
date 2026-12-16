@@ -6,7 +6,7 @@ import { createI18n, loadMessagesWithFallback } from './i18n/i18n';
 import { ImportPage } from './move/ImportPage';
 import { MovePage } from './move/MovePage';
 import { importFromHash } from './move/transfer';
-import { listenForInstall, registerServiceWorker } from './pwa';
+import { listenForInstall, registerServiceWorker, suppressContextMenuInApp } from './pwa';
 import { applySettings, initialSettings } from './useSettings';
 import './styles.css';
 
@@ -18,6 +18,7 @@ const settings = initialSettings();
 applySettings(settings);
 registerServiceWorker();
 listenForInstall();
+suppressContextMenuInApp();
 
 // Ansichten laden als eigene Chunks nach (0.90.0). Wurde inzwischen eine neue Version veröffentlicht, gibt es die
 // Dateien der alten nicht mehr: dann neu laden statt einer leeren Ansicht. Höchstens einmal pro Minute, damit ein
