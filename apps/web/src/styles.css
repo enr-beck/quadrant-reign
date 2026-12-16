@@ -52,6 +52,8 @@
 
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100vh; }
+/* Installierte App (0.102.1): kein Nachziehen zum Neuladen und kein Gummiband am Seitenrand */
+html.installed-app, html.installed-app body { overscroll-behavior-y: none; }
 h1, h2, h3 { font-weight: 600; letter-spacing: 0.04em; margin: 0; }
 h2 { font-size: 0.95rem; text-transform: uppercase; color: var(--accent); }
 h3 { font-size: 0.9rem; color: var(--accent-strong); margin: 0.75rem 0 0.25rem; }
@@ -73,6 +75,8 @@ button, select, input, textarea {
   padding: 0.25rem 0.6rem;
 }
 button { cursor: pointer; }
+/* Bedienelemente (0.102.1): langes Drücken markiert keinen Text und öffnet unter iOS kein Vorschau-Menü */
+button, a.button, .tabs { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 /* Schieber: ohne den Rahmen und Innenabstand der Eingabefelder, sonst endet die Spur nicht am Anschlag */
 input[type='range'] { padding: 0; border: 0; background: transparent; accent-color: var(--accent); }
 /* Links, die wie Knöpfe aussehen (z. B. „Jetzt neu laden“) */

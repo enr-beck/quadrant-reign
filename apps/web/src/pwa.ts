@@ -204,6 +204,9 @@ export function listenForInstall(): void {
   if (isStandalone()) void requestPersistentStorage();
 }
 
+/** Klasse am `html`-Element, solange das Spiel als installierte App läuft. */
+export const INSTALLED_APP_CLASS = 'installed-app';
+
 /** Felder, in denen das Kontextmenü des Browsers auch in der App bleibt (Kopieren, Einfügen, Rechtschreibung). */
 const NATIVE_CONTEXT_MENU_SELECTOR = 'input, textarea, select, [contenteditable]:not([contenteditable="false"])';
 
@@ -213,9 +216,13 @@ export function allowsNativeContextMenu(target: EventTarget | null, selectedText
   return target instanceof Element && target.closest(NATIVE_CONTEXT_MENU_SELECTOR) !== null;
 }
 
-/** Früh beim Start (main.tsx): Als installierte App das Browser-Kontextmenü abschalten, damit sie sich wie eine App anfühlt. */
-export function suppressContextMenuInApp(): void {
+/**
+ * Früh beim Start (main.tsx): Als installierte App fühlt sich das Spiel wie eine App an. Kein Browser-Kontextmenü, und die
+ * Klasse `installed-app` am `html`-Element schaltet in `styles.css` das Nachziehen zum Neuladen ab.
+ */
+export function setupInstalledApp(): void {
   if (!isStandalone()) return;
+  document.documentElement.classList.add(INSTALLED_APP_CLASS);
   document.addEventListener('contextmenu', (event) => {
     if (!allowsNativeContextMenu(event.target, window.getSelection()?.toString() ?? '')) event.preventDefault();
   });

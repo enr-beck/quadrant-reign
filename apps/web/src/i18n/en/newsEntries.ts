@@ -4,9 +4,11 @@ import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
   '0.102.1': {
-    title: 'App without browser context menu',
+    title: 'The app feels more like an app',
     items: [
       changed('In the installed app, a right click or long press no longer opens the browser menu. In input fields and on selected text it stays, so you can still copy and paste.'),
+      changed('In the installed app, pulling down at the top of the page no longer reloads the game.'),
+      changed('A long press on buttons and tabs no longer selects their text. Tables, reports and chat can still be selected and copied.'),
     ],
   },
   '0.102.0': {
