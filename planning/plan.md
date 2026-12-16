@@ -33,9 +33,7 @@ Aktuelle Regeln und Werte (Rassen, Ressourcen, Einrichtungen, Schiffe, Forschung
 
 | Nr | Phase | Detailplan |
 |---|---|---|
-| 1–125 | abgeschlossen bzw. verworfen, Index mit Links in [phases-done.md](phases-done.md#phasenindex-1125) | |
-| 126 | Gemeinsame Bau-Warteschlange ✅ (0.96.0) | [phase-126-shared-queue.md](phase-126-shared-queue.md) |
-| 127 | KI-Allianzen (nur KI unter sich) ✅ (0.96.0) | [phase-127-ai-alliances.md](phase-127-ai-alliances.md) |
+| 1–127 | abgeschlossen bzw. verworfen, Index mit Links in [phases-done.md](phases-done.md#phasenindex-1127) | |
 | 128 | Flotten im Aufklärungsbericht, Warnung „Flotte im Anflug“ ✅ (0.97.0) | [phase-128-recon-fleets-threat-warning.md](phase-128-recon-fleets-threat-warning.md) |
 | 129 | Season-Startdatum, Archiv der Simulationsläufe ✅ (0.98.0) | [phase-129-season-start-sim-archive.md](phase-129-season-start-sim-archive.md) |
 | 130 | `simulate`: Punkte und Vorräte im Zeitverlauf ✅ (0.98.0) | [phase-130-sim-score-stock-progress.md](phase-130-sim-score-stock-progress.md) |
@@ -50,8 +48,9 @@ Aktuelle Regeln und Werte (Rassen, Ressourcen, Einrichtungen, Schiffe, Forschung
 | 139 | Flotten-Rücklage der KI ✅ (0.101.0) | [phase-139-ai-home-fleet-reserve.md](phase-139-ai-home-fleet-reserve.md) |
 | 140 | Schattenkurier: Beute je Kurier und KI-Einsatz ✅ (0.102.0) | [phase-140-shadow-courier.md](phase-140-shadow-courier.md) |
 | 141 | Sechs weitere Sprachen (fr, es, pl, pt, tr, ru) ✅ (0.103.0) | [phase-141-more-languages.md](phase-141-more-languages.md) |
+| 142 | KI stellt überbotene Marktangebote neu ein 🚧 | [phase-142-ai-market-requote.md](phase-142-ai-market-requote.md) |
 
-Neue Phasen: Zeile mit kurzer Beschreibung (≤ ~60 Zeichen, Status, Version) ergänzen, Details in der Phasen-Datei. Ist die Tabelle länger als etwa 15 Zeilen, die ältesten Zeilen nach [phases-done.md](phases-done.md#phasenindex-1125) verschieben (Überschrift dort mitziehen).
+Neue Phasen: Zeile mit kurzer Beschreibung (≤ ~60 Zeichen, Status, Version) ergänzen, Details in der Phasen-Datei. Ist die Tabelle länger als etwa 15 Zeilen, die ältesten Zeilen nach [phases-done.md](phases-done.md#phasenindex-1127) verschieben (Überschrift dort mitziehen).
 
 ### Aktuelles Ziel: neue Season (Reset der Live-Runde)
 

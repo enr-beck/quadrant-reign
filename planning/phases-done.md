@@ -3,7 +3,7 @@
 > Übersicht: [plan.md](plan.md). Aus `plan.md` ausgelagert (2026-12-09), damit plan.md klein bleibt. Nur bei Bedarf gezielt lesen (grep nach `### Phase <nr>`).
 
 
-## Phasenindex 1–125
+## Phasenindex 1–127
 
 > Aus der Phasentabelle in `plan.md` ausgelagert (2026-12-15). Kurzfassungen der Phasen 1–60 folgen darunter, ab Phase 61 steht der Stand nur in der jeweiligen Phasen-Datei.
 
@@ -134,6 +134,8 @@
 | 123 | Kommandozentrale: Einstellungen der übrigen Panels (Imperium, Flotten, Verlauf, Bedrohung, Prognose, Rangliste, Markt, Aufträge, Notizen) ✅ (umgesetzt 2026-12-14, Version 0.95.0) | [phase-123-overview-more-panel-settings.md](phase-123-overview-more-panel-settings.md) |
 | 124 | Allianzen ausbauen: Kampfmeldung an Verbündete, gezielt geteilte Aufklärung mit eigenem Speicher, Sperre nach Austritt, kein Beitritt bei laufendem Angriff ✅ (umgesetzt 2026-12-14, überarbeitet 2026-12-14, Version 0.96.0) | [phase-124-alliance-security.md](phase-124-alliance-security.md) |
 | 125 | Seasons: Admin-Knopf „neue Season“, Siegbedingung, „Meine Seasons“ im Konto ✅ (umgesetzt 2026-12-14, Version 0.96.0) | [phase-125-season-rest.md](phase-125-season-rest.md) |
+| 126 | Gemeinsame Bau-Warteschlange ✅ (0.96.0) | [phase-126-shared-queue.md](phase-126-shared-queue.md) |
+| 127 | KI-Allianzen (nur KI unter sich) ✅ (0.96.0) | [phase-127-ai-alliances.md](phase-127-ai-alliances.md) |
 
 ## Kurzfassungen
 
@@ -812,3 +814,4 @@ Grundlage: Manifest, Symbole, Service Worker und Einzelspiel offline (0.57.2), T
 - [x] **Kurzform des Aufklärungs-Codes** (User, 2026-12-15) → 0.99.0: `QRINTEL2_…` nur aus Wortzeichen (Doppelklick markiert alles), Positionen aus `INTEL_CODE_ORDER`, < 200 statt ≈ 840 Zeichen; v1 bleibt lesbar.
 - [x] **Datenschutzerklärung und Impressum** (User, 2026-12-13) → [Phase 138](phase-138-privacy-imprint.md)
 - [x] **KI hält zu wenig Flotte zur Verteidigung zurück** (User, 2026-12-15; Live-Beleg 2026-12-15) → [Phase 139](phase-139-ai-home-fleet-reserve.md)
+- [x] **KI: Marktangebote bei Überbietung neu einstellen** (User, 2026-12-14) → [Phase 142](phase-142-ai-market-requote.md)
