@@ -4,6 +4,11 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.102.1] - 2026-12-16
+
+### Changed
+- **Installed app: no browser context menu**: when the game runs as an installed app (`display-mode: standalone` or iOS `navigator.standalone`), `suppressContextMenuInApp()` in `pwa.ts` (called early in `main.tsx`) cancels the browser's context menu on right click / long press, so the app feels less like a web page. `allowsNativeContextMenu(target, selectedText)` keeps it in input fields (`input`, `textarea`, `select`, `contenteditable`) and on selected text, so copy, paste and spell checking still work. In a normal browser tab nothing changes. The developer tools are deliberately not blocked: that cannot be enforced in a browser, and the server already validates every action and only sends the filtered player view.
+
 ## [0.102.0] - 2026-12-16
 
 ### Changed

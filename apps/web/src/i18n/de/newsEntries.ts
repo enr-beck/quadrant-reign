@@ -5,6 +5,12 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.102.1': {
+    title: 'App ohne Browser-Kontextmenü',
+    items: [
+      changed('In der installierten App öffnet ein Rechtsklick bzw. langes Antippen nicht mehr das Menü des Browsers. In Eingabefeldern und auf markiertem Text bleibt es, damit du weiter kopieren und einfügen kannst.'),
+    ],
+  },
   '0.102.0': {
     title: 'Schattenkurier: mehr Beute je Kurier',
     items: [
