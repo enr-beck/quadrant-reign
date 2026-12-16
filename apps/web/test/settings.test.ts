@@ -19,7 +19,7 @@ function memoryStorage(): StorageLike {
 describe('Einstellungen', () => {
   it('ohne gespeicherte Werte: Browsersprache und Standard-Theme', () => {
     expect(loadSettings(memoryStorage(), ['de-DE'])).toEqual({ language: 'de', theme: 'blue', notifications, illustrations: null, racePattern: true, shareSpyReports: true, uiScale: 1 });
-    expect(loadSettings(null, ['es'])).toEqual({ language: 'en', theme: 'blue', notifications, illustrations: null, racePattern: true, shareSpyReports: true, uiScale: 1 });
+    expect(loadSettings(null, ['it'])).toEqual({ language: 'en', theme: 'blue', notifications, illustrations: null, racePattern: true, shareSpyReports: true, uiScale: 1 });
   });
 
   it('gespeicherte Werte haben Vorrang vor der Browsersprache', () => {
@@ -42,7 +42,7 @@ describe('Einstellungen', () => {
 
   it('ungültige oder defekte Werte fallen auf Standardwerte zurück', () => {
     const storage = memoryStorage();
-    storage.setItem(SETTINGS_KEY, JSON.stringify({ language: 'fr', theme: 'pink' }));
+    storage.setItem(SETTINGS_KEY, JSON.stringify({ language: 'it', theme: 'pink' }));
     expect(loadSettings(storage, ['de'])).toEqual({ language: 'de', theme: 'blue', notifications, illustrations: null, racePattern: true, shareSpyReports: true, uiScale: 1 });
     storage.setItem(SETTINGS_KEY, '{kaputt');
     expect(loadSettings(storage, ['en'])).toEqual({ language: 'en', theme: 'blue', notifications, illustrations: null, racePattern: true, shareSpyReports: true, uiScale: 1 });

@@ -193,7 +193,9 @@ describe('PWA: Update aktivieren (Client)', () => {
 describe('PWA: Manifest je Sprache und Shortcuts', () => {
   it('eine Datei je Sprache, Standard-Manifest auf Deutsch wie index.html', () => {
     const files = manifestFiles();
-    expect(Object.keys(files).sort()).toEqual(['manifest.de.webmanifest', 'manifest.en.webmanifest', 'manifest.webmanifest']);
+    expect(Object.keys(files).sort()).toEqual(
+      ['de', 'en', 'es', 'fr', 'pl', 'pt', 'ru', 'tr'].map((lang) => `manifest.${lang}.webmanifest`).concat('manifest.webmanifest'),
+    );
     expect(files['manifest.webmanifest']).toBe(files['manifest.de.webmanifest']);
     const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
     expect(html).toContain('<html lang="de">');

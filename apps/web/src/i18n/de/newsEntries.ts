@@ -5,6 +5,13 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.103.0': {
+    title: 'Sechs neue Sprachen',
+    items: [
+      added('Quadrant Reign gibt es jetzt auch auf Französisch, Spanisch, Polnisch, Portugiesisch (Brasilien), Türkisch und Russisch. Du wählst die Sprache im Menü; beim ersten Start nimmt das Spiel die Sprache deines Browsers, wenn es sie kennt.'),
+      changed('Spielanleitung und Neuigkeiten gibt es weiterhin auf Deutsch und Englisch; in den neuen Sprachen erscheinen sie auf Englisch.'),
+    ],
+  },
   '0.102.1': {
     title: 'App fühlt sich mehr nach App an',
     items: [

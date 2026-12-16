@@ -4,6 +4,13 @@ import { ALLIANCE_MAX_MEMBERS, NEWBIE_PROTECTION_TICKS } from '@quadrant-reign/g
 import { fleetArrivingSession, fleetSession, loadSession, lostAttackSession, reconSession, researchTreeSession } from '../fixtures';
 import { group, nav, nextTick, openMenu, openTab, tab } from '../nav';
 import { startGame, stat } from './helpers';
+import { de } from '../../src/i18n/de';
+import { es } from '../../src/i18n/es';
+import { fr } from '../../src/i18n/fr';
+import { pl } from '../../src/i18n/pl';
+import { pt } from '../../src/i18n/pt';
+import { ru } from '../../src/i18n/ru';
+import { tr } from '../../src/i18n/tr';
 
 // Einzelspiel: Navigation, Hilfe, Neuigkeiten, Benachrichtigungen, Zahlen und Icons
 // Rein lokale Tests (eigene Seite, eigener localStorage, kein Server): parallel auf alle Worker verteilen.
@@ -616,4 +623,24 @@ test('Installierte App: kein Browser-Kontextmenü (außer in Eingabefeldern und 
   // Markierter Text: Kopieren bleibt möglich
   await page.locator('.statusbar').first().evaluate((el) => window.getSelection()?.selectAllChildren(el));
   expect(await menuAllowed(page, '.statusbar')).toBe(true);
+});
+
+test('Weitere Sprachen (Phase 141): Wechsel im Menü, Texte, Zahlenformat und Anleitung auf Englisch', async ({ page }) => {
+  await startGame(page);
+  const expected = { fr: fr.app.tabs.overview, es: es.app.tabs.overview, pl: pl.app.tabs.overview, pt: pt.app.tabs.overview, tr: tr.app.tabs.overview, ru: ru.app.tabs.overview };
+  let current = de;
+  // Die Navigation heißt in jeder Sprache anders
+  const views = (m: typeof de) => page.getByRole('navigation', { name: m.app.tabsLabel, exact: true });
+  for (const [lang, overview] of Object.entries(expected)) {
+    await views(current).getByRole('button', { name: current.app.menu, exact: true }).click();
+    await page.getByLabel(current.settings.language).selectOption(lang);
+    await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    current = { fr, es, pl, pt, tr, ru }[lang as 'fr']!;
+    await expect(views(current).getByRole('button', { name: overview, exact: true })).toBeVisible();
+    await page.keyboard.press('Escape');
+  }
+  await page.screenshot({ path: 'e2e-screenshots/141-russisch.png' });
+  // Die Spielanleitung gibt es nur auf Deutsch und Englisch: hier die englische
+  await page.goto('/#gameplay');
+  await expect(page.locator('article.gameplay-doc')).toHaveAttribute('lang', 'en');
 });

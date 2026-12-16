@@ -2,6 +2,7 @@ import { expect, test } from '../test';
 import { attackedSession, fleetArrivingSession, loadSession, UNSEEN_HOSTILE_MARKER, REWOUND_SEEN_MARKER, unprotectedSession } from '../fixtures';
 import { group, nextTick, openMenu, openTab, resetStorage, tab } from '../nav';
 import { routeHallOfFame } from '../online-helpers';
+import { SETTINGS_KEY } from '../../src/settings';
 import { TABS, startGame, screenshot, expectMobileLayout, forEachWidth } from './helpers';
 
 // Smartphone: Start, Navigation, Menü, Hinweise, Hilfe, Spielanleitung, Rückkehr und Spielablauf nur mit Tippen
@@ -451,4 +452,29 @@ test('Spielablauf nur mit Tippen: bauen, Max, Rangliste', async ({ page }) => {
   await openTab(page, 'Rangliste', 'tap');
   await expect(page.locator('tbody tr[aria-current="true"]')).toContainText('Du');
   await page.screenshot({ path: `e2e-screenshots/mobile-${test.info().project.name}-20-rangliste.png`, fullPage: true });
+});
+
+// Phase 141: die neuen Sprachen sind oft länger als Deutsch und Englisch; alle Einzelspiel-Reiter müssen trotzdem passen
+const NEW_LANGUAGES = ['fr', 'es', 'pl', 'pt', 'tr', 'ru'] as const;
+const LOCAL_TABS = ['overview', 'quadrants', 'shipyard', 'research', 'queue', 'market', 'galaxy', 'calculator', 'ranking', 'reports', 'help', 'news', 'settings'] as const;
+
+forEachWidth((width) => {
+  for (const lang of NEW_LANGUAGES) {
+    test(`Sprache ${lang}: alle Reiter passen auf den Bildschirm (Phase 141)`, async ({ page }) => {
+      await startGame(page);
+      await page.evaluate(([key, language]) => {
+        const settings = JSON.parse(localStorage.getItem(key!) ?? '{}') as Record<string, unknown>;
+        localStorage.setItem(key!, JSON.stringify({ ...settings, language }));
+      }, [SETTINGS_KEY, lang]);
+      await page.reload();
+      await expect(page.locator('html')).toHaveAttribute('lang', lang);
+      for (const id of LOCAL_TABS) {
+        await page.goto(`/#${id}`);
+        await expect(page.locator('main')).toBeVisible();
+        await expectMobileLayout(page, width, `${lang} #${id}`);
+      }
+      await page.goto('/#overview');
+      await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-141-${lang}.png`);
+    });
+  }
 });

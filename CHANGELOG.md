@@ -4,6 +4,17 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.103.0] - 2026-12-16
+
+### Added
+- **Six new languages** (Phase 141): French (`fr`), Spanish (`es`), Polish (`pl`), Brazilian Portuguese (`pt`, locale `pt-BR`), Turkish (`tr`) and Russian (`ru`). `LANGUAGES` in `apps/web/src/i18n/i18n.ts` now lists eight languages and derives the `Language` type; each new language is its own lazily loaded bundle (`i18n/<lang>.ts` plus area files in `i18n/<lang>/`, typed against `Messages`). The language menu, browser language detection (`detectLanguage`), the per-language web app manifests and the report text parser (`game/reportText.ts`, now matching names in all eight languages) pick them up automatically.
+- **Plural helper** `pluralizer(locale)` in `i18n/plural.ts` on top of `Intl.PluralRules`, for languages with more than two plural forms (Polish, Russian).
+- **Percent sign per language** (`PCT_STYLE`): `25 %` with a non-breaking space (de, fr, es, ru), `25%` (en, pl, pt) or `%25` (tr); number and date formats follow the locale of each language.
+
+### Changed
+- News entries, the gameplay guide (`docs/gameplay*.md`) and its screenshots stay German and English only: `contentLanguage(lang)` maps every other language to English (`NEWS_ENTRIES` loaders, `Gameplay.tsx` with `lang="en"` on the article). The screenshot scripts stay limited to German and English.
+- New Playwright tests: switching through all new languages in the menu (`e2e/game/app.spec.ts`) and every single-player tab in each new language on phone widths without horizontal scrolling or overlapping content (`e2e/mobile/start-nav.spec.ts`). Client only; save format and protocol unchanged.
+
 ## [0.102.1] - 2026-12-16
 
 ### Changed

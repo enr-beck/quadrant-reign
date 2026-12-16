@@ -7,11 +7,18 @@
 import type { Plugin } from 'vite';
 import { de } from '../src/i18n/de.ts';
 import { en } from '../src/i18n/en.ts';
+import { es } from '../src/i18n/es.ts';
+import { fr } from '../src/i18n/fr.ts';
+import { pl } from '../src/i18n/pl.ts';
+import { pt } from '../src/i18n/pt.ts';
+import { ru } from '../src/i18n/ru.ts';
+import { tr } from '../src/i18n/tr.ts';
 import type { Messages } from '../src/i18n/de.ts';
+import type { Language } from '../src/i18n/i18n.ts';
 import type { TabId } from '../src/tabs.ts';
 import { THEMES } from '../src/theme/themes.ts';
 
-const MESSAGES = { de, en } satisfies Record<string, Messages>;
+const MESSAGES = { de, en, fr, es, pl, pt, tr, ru } satisfies Record<Language, Messages>;
 export type ManifestLanguage = keyof typeof MESSAGES;
 export const MANIFEST_LANGUAGES = Object.keys(MESSAGES) as ManifestLanguage[];
 /** Sprache von `manifest.webmanifest` (wie `<html lang>` in index.html) */

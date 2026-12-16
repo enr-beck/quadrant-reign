@@ -3,6 +3,13 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.103.0': {
+    title: 'Six new languages',
+    items: [
+      added('Quadrant Reign is now also available in French, Spanish, Polish, Portuguese (Brazil), Turkish and Russian. Pick the language in the menu; on the first start the game uses your browser language if it knows it.'),
+      changed('The gameplay guide and the news stay in German and English; in the new languages they appear in English.'),
+    ],
+  },
   '0.102.1': {
     title: 'The app feels more like an app',
     items: [
