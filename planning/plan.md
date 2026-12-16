@@ -33,9 +33,7 @@ Aktuelle Regeln und Werte (Rassen, Ressourcen, Einrichtungen, Schiffe, Forschung
 
 | Nr | Phase | Detailplan |
 |---|---|---|
-| 1–128 | abgeschlossen bzw. verworfen, Index mit Links in [phases-done.md](phases-done.md#phasenindex-1128) | |
-| 129 | Season-Startdatum, Archiv der Simulationsläufe ✅ (0.98.0) | [phase-129-season-start-sim-archive.md](phase-129-season-start-sim-archive.md) |
-| 130 | `simulate`: Punkte und Vorräte im Zeitverlauf ✅ (0.98.0) | [phase-130-sim-score-stock-progress.md](phase-130-sim-score-stock-progress.md) |
+| 1–130 | abgeschlossen bzw. verworfen, Index mit Links in [phases-done.md](phases-done.md#phasenindex-1130) | |
 | 131 | `simulate`: Zusammensetzung und Späteinsteiger ✅ (0.98.0) | [phase-131-sim-composition-late-joiners.md](phase-131-sim-composition-late-joiners.md) |
 | 132 | `simulate`: Was-wäre-wenn mit `--set`, `--ab` ✅ (0.98.0) | [phase-132-sim-what-if-set.md](phase-132-sim-what-if-set.md) |
 | 133 | Mehrere KI-Strategien je Rasse ✅ (0.98.0) | [phase-133-ai-strategies.md](phase-133-ai-strategies.md) |
@@ -50,8 +48,9 @@ Aktuelle Regeln und Werte (Rassen, Ressourcen, Einrichtungen, Schiffe, Forschung
 | 142 | KI stellt überbotene Marktangebote neu ein ✅ (0.103.0) | [phase-142-ai-market-requote.md](phase-142-ai-market-requote.md) |
 | 143 | KI-Aufbauphase im Anfängerschutz ✅ (0.103.0) | [phase-143-ai-buildup.md](phase-143-ai-buildup.md) |
 | 144 | KI-Wiederaufbau-Plan und Aufklärung zum Angriff ✅ (0.104.0) | [phase-144-ai-rebuild-plan.md](phase-144-ai-rebuild-plan.md) |
+| 145 | Meisterstufen für Ebene-3-Forschung (Nexium-Senke) 🚧 | [phase-145-master-levels.md](phase-145-master-levels.md) |
 
-Neue Phasen: Zeile mit kurzer Beschreibung (≤ ~60 Zeichen, Status, Version) ergänzen, Details in der Phasen-Datei. Ist die Tabelle länger als etwa 15 Zeilen, die ältesten Zeilen nach [phases-done.md](phases-done.md#phasenindex-1128) verschieben (Überschrift dort mitziehen).
+Neue Phasen: Zeile mit kurzer Beschreibung (≤ ~60 Zeichen, Status, Version) ergänzen, Details in der Phasen-Datei. Ist die Tabelle länger als etwa 15 Zeilen, die ältesten Zeilen nach [phases-done.md](phases-done.md#phasenindex-1130) verschieben (Überschrift dort mitziehen).
 
 ### Aktuelles Ziel: neue Season (Reset der Live-Runde)
 
