@@ -177,6 +177,7 @@ Nur offene Ideen, grob nach Thema gruppiert. Erst bei Beginn bekommen sie eine P
   - **Konto:** heutige Kontodaten; Umbenennen evtl. als Premium (siehe [premium.md](premium.md)).
   - **Privatsphäre:** Spionage teilen; später Ranglisten anonym.
   Bezug zu **Achievements** (A): dort Auswahl, welches Abzeichen neben dem Namen im Chat erscheint (inkl. „zufällig“).
+- [ ] **Punkte-Aufschlüsselung je Schiffstyp und Einrichtung** (live #34, 2026-12-16): Spieler wünscht eine Übersicht, wie sich die eigenen Punkte zusammensetzen, z. B. je Schiffstyp „Anzahl × Punkte je Schiff = Summe“, ebenso für Einrichtungen und Forschung. Bisher zeigt nur der Tooltip an den eigenen Punkten in der Rangliste die vier Summen (Quadranten, Einrichtungen, Schiffe, Forschung, seit 0.90.0); den hat der Spieler offenbar nicht gefunden bzw. er reicht ihm nicht. Umsetzung: aufklappbarer Abschnitt unter der eigenen Zeile der Rangliste (oder Panel), Daten aus einer detaillierten Variante von `getEmpireScoreParts` (`protection.ts`) inkl. Flotten unterwegs; keine neuen Balancing-Werte. Kleiner Client-Patch.
 
 **D. Server & Daten**
 - **Beobachten: häufige Tickwechsel** (Season-Analyse 2026-12-14): Allein am 2026-12-14 sechs Änderungen (60 → 20 → 10 → 600 → 3600 → 600 → 120 s); Auswertungen je Tag sind dadurch kaum vergleichbar, Kennzahlen deshalb je Tick rechnen. `TICK_SECONDS` im env (600) weicht von der wirksamen Einstellung in `settings.json` ab.
