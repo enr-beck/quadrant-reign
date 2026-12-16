@@ -3,6 +3,13 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.102.0': {
+    title: 'Shadow Courier: more loot per courier',
+    items: [
+      changed('The Nyxari Shadow Courier now works per courier: each courier flying along on a theft raises the loot by 20 %, so with 10 couriers up to three times as much. In return it no longer gets past the resource bunkers. Couriers are no longer lost on successful missions. Spy reports and the spy calculator show the bonus.'),
+      changed('Nyxari AIs now send their Shadow Couriers only on thefts and so finally build up enough of them.'),
+    ],
+  },
   '0.101.0': {
     title: 'AI keeps a fleet at home for defence',
     items: [

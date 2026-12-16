@@ -48,7 +48,7 @@ Aktuelle Regeln und Werte (Rassen, Ressourcen, Einrichtungen, Schiffe, Forschung
 | 137 | Ungelesene Rückmeldungen nach CLI-Änderungen aktualisieren ✅ (0.99.0) | [phase-137-feedback-unread-sync.md](phase-137-feedback-unread-sync.md) |
 | 138 | Datenschutz, Impressum, Web-Client auf Hetzner ✅ (0.100.0) | [phase-138-privacy-imprint.md](phase-138-privacy-imprint.md) |
 | 139 | Flotten-Rücklage der KI ✅ (0.101.0) | [phase-139-ai-home-fleet-reserve.md](phase-139-ai-home-fleet-reserve.md) |
-| 140 | Schattenkurier: Beute je Kurier und KI-Einsatz 🚧 | [phase-140-shadow-courier.md](phase-140-shadow-courier.md) |
+| 140 | Schattenkurier: Beute je Kurier und KI-Einsatz ✅ (0.102.0) | [phase-140-shadow-courier.md](phase-140-shadow-courier.md) |
 
 Neue Phasen: Zeile mit kurzer Beschreibung (≤ ~60 Zeichen, Status, Version) ergänzen, Details in der Phasen-Datei. Ist die Tabelle länger als etwa 15 Zeilen, die ältesten Zeilen nach [phases-done.md](phases-done.md#phasenindex-1125) verschieben (Überschrift dort mitziehen).
 

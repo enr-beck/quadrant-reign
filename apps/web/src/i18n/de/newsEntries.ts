@@ -5,6 +5,13 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.102.0': {
+    title: 'Schattenkurier: mehr Beute je Kurier',
+    items: [
+      changed('Der Schattenkurier der Nyxari wirkt jetzt je Kurier: Jeder Kurier, der bei einem Diebstahl mitfliegt, erhöht die Beute um 20 %, mit 10 Kurieren also bis aufs Dreifache. Die Umgehung der Ressourcenbunker entfällt dafür. Bei erfolgreichen Missionen gehen Kuriere nicht mehr verloren. Spionagebericht und Spionagerechner zeigen den Zuschlag.'),
+      changed('Nyxari-KIs schicken ihre Schattenkuriere nur noch beim Diebstahl mit und bauen dadurch endlich genug davon auf.'),
+    ],
+  },
   '0.101.0': {
     title: 'KI hält Flotte zur Verteidigung zurück',
     items: [

@@ -4,6 +4,13 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.102.0] - 2026-12-16
+
+### Changed
+- **Shadow Courier: loot bonus per courier** (Phase 140): until now a single courier on a theft got past `SHADOW_COURIER_BUNKER_BYPASS` (50 %) of the target's resource bunkers; further couriers added nothing and only shared the spy losses, and the AI sent all its couriers on every spy mission (recon and sabotage included), so live four of five Nyxari AIs kept only 1–3 couriers. The simulation showed the bunker bypass to be a weak lever (even 100 % bypass ≈ +6 % points for the Nyxari, doubled loot +22 %). The ability `bunkerBypass` is replaced by `theftBoost` (`bonusPerShip` `SHADOW_COURIER_THEFT_BONUS_PER_SHIP` = 0.2, `maxBonus` `SHADOW_COURIER_THEFT_BONUS_MAX` = 2 in `constants/ships.ts`): `getTheftBonus(sent)` adds 20 % per courier up to +200 %, and `getTheftFromExposed(thief, exposed, spies, theftBonus)` multiplies both the theft rate and the per-spy caps by `(1 + theftBonus)` on top of the race bonus. `getExposedResources` loses its bypass parameter. New field `SpyReport.theftBonus`; reports from before keep `bunkerBypass` and still show it.
+- **Couriers take no losses on successful missions**: `resolveSpyMission` distributes the losses of a successful mission only over the other spies (`withoutShadowShips`, capped at their number); failed missions still distribute them over all ships including couriers. The spy calculator (`simulateSpyMission`) uses the same rule and returns `theftBonus` instead of `theftFromBunker`; the calculator view shows the bonus next to the expected loot.
+- **AI sends couriers only on thefts** (`aiSpy`): after the target is chosen, and only for missions that stay thefts, with as many couriers as the full bonus needs (`getTheftBonusShipsNeeded`, 10). Simulation (1940 ticks, 6 seeds, against 0.101.0): couriers per Nyxari AI at the end 24 → ≈ 120, Nyxari AI 143k → 161k points (still below Pyrarch and Sylph), Umbrite −5 %. Save format and protocol unchanged.
+
 ## [0.101.0] - 2026-12-16
 
 ### Changed

@@ -1,6 +1,6 @@
 # Phase 140: Schattenkurier – Beute je Kurier und KI-Einsatz
 
-> Übersicht: [plan.md](plan.md) · Stand: 🚧 in Arbeit (Backlog B „Schwache KI-Rassen“ und „Beobachten: Nexium und Spezialschiffe“, Live-Auswertung 2026-12-15)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ umgesetzt 2026-12-16 (Version 0.102.0; Backlog B „Schwache KI-Rassen“ und „Beobachten: Nexium und Spezialschiffe“, Live-Auswertung 2026-12-15)
 
 ## Ausgangslage
 Der Schattenkurier (`nyxariShadowCourier`, Spezialschiff der Nyxari, Phase 92) ist ein Spionageschiff mit Spionageangriff 20 und Spionageabwehr 0, zu den Kosten aller Spezialschiffe (2.000 Cr, 500 Ti, 300 Nexium, 40 Ticks, Kapazität 5, 1 je 50 Quadranten). Fliegt beim Diebstahl **mindestens ein** Kurier mit, umgeht der Raub `SHADOW_COURIER_BUNKER_BYPASS` = 50 % der Ressourcenbunker des Ziels (`getBunkerBypass`, `specialShips.ts`). Jeder weitere Kurier bringt nichts und teilt nur anteilig die Spionageverluste (`distributeSpyLosses`: Misserfolg 30 %, Erfolg 5 % der Mission).
@@ -32,7 +32,7 @@ Die KI verschärft das: `aiSpy` (`ai.ts`) schickt bei **jeder** Spionagemission 
 - [x] Simulation: Startwerte festlegen (Ziel: Nyxari-Kurier in der Größenordnung der übrigen Spezialschiffe, Nyxari nicht über den Rassenschnitt)
 - [x] Web: Fähigkeitstext und ggf. Berichtsanzeige in `i18n/de|en`; Hilfe und `docs/gameplay*.md` (`npm run docs`)
 - [x] Browser-Test, falls sich eine Ansicht ändert (Spionagebericht, Werft): bestehende Tests zu Spionagerechner, Werft und Sonderprojekten grün; die neue Zeile im Bericht bzw. Rechner erscheint nur bei Kurieren, eigener Browser-Test entfällt
-- [ ] Version 0.102.0, CHANGELOG, Neuigkeiten (`/release`)
+- [x] Version 0.102.0, CHANGELOG, Neuigkeiten (`/release`)
 
 ## Statuslog
 - 2026-12-16: Phase angelegt (Ursache des Schwunds gefunden: `aiSpy` schickt alle Kuriere bei jeder Mission, Wirkung hängt nicht an der Zahl; Entscheidungen des Users: A + C, verlustfrei nur bei Erfolg, nur Schattenkurier).
@@ -41,6 +41,7 @@ Die KI verschärft das: `aiSpy` (`ai.ts`) schickt bei **jeder** Spionagemission 
 - 2026-12-16: Messung nachher: 114 Kuriere je Nyxari-KI (vorher 24), Kurier bei 51 % der Diebstähle, Ø Umgehung 49 %, Beute je Raub unverändert ≈ 1,02 Mio., wirksam gegen neutral −2 % / −1 %: weiter **kein messbarer Nutzen**. Gegenproben (`--ab 1`): 100 % Umgehung → Nyxari +6 % Punkte (im Rauschen); doppelte Beute (`races.nyxari.modifiers.theftAmount=2`, Faktor 1,5 → 3) → Nyxari +22 % Punkte, +18 % Quadranten. Grund: Ein Raub nimmt 5 % des ungeschützten Vorrats, die Bunker schützen nur einen kleinen Teil (große KIs ≈ 1,5 von 14 Mio. Cr); die Umgehung ist deshalb ein schwacher Hebel, der Beuteanteil ein starker.
 - 2026-12-16: Umbau auf Beute je Kurier (`theftBoost`). Messung mit +10 %/höchstens +100 %: Kurier wirksam gegen neutral +3 % Quadranten / +5 % Punkte, Ø Zuschlag +99 %, Beute je Raub mit Kurier 1,03 → 1,78 Mio. Cr-Wert, 124 Kuriere je Nyxari-KI, Nyxari 145k (weiter schwächste Rasse). A/B +20 %/höchstens +200 %: Nyxari +13 % Punkte (161k, unter Pyrarchen 167k und Sylphen 197k), Umbriten −5 %. Gewählt: +20 %/+200 %.
 - 2026-12-16: `npm run docs` (Rassentabellen), Typecheck sauber, alle 137 Dateien / 1.757 Unit-Tests grün, Web-Build ok, Browser-Tests Spionagerechner/Werft/Sonderprojekte (chromium) grün.
+- 2026-12-16: Version 0.102.0 mit CHANGELOG und Neuigkeiten vorbereitet, noch nicht getaggt.
 
 ## Offene Punkte
 - Entschieden: Kuriere zählen weiter als Spione für Missionserfolg und Beutegrenze (Spionageangriff 20), wie bisher.
