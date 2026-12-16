@@ -7,11 +7,29 @@
 import type { Messages } from './de';
 import type { NewsEntries } from './de/newsEntries';
 
-export type Language = 'de' | 'en';
-export const LANGUAGES: readonly Language[] = ['de', 'en'];
+export const LANGUAGES = ['de', 'en', 'fr', 'es', 'pl', 'pt', 'tr', 'ru'] as const;
+export type Language = (typeof LANGUAGES)[number];
 
 /** Sprachnamen immer in der jeweiligen Sprache selbst */
-export const LANGUAGE_NAMES: Record<Language, string> = { de: 'Deutsch', en: 'English' };
+export const LANGUAGE_NAMES: Record<Language, string> = {
+  de: 'Deutsch',
+  en: 'English',
+  fr: 'Français',
+  es: 'Español',
+  pl: 'Polski',
+  pt: 'Português (Brasil)',
+  tr: 'Türkçe',
+  ru: 'Русский',
+};
+
+/**
+ * Sprache der Inhalte, die es nur auf Deutsch und Englisch gibt (Spielanleitung samt Screenshots,
+ * Einträge der Neuigkeiten): Deutsch für Deutsch, sonst Englisch.
+ */
+export type ContentLanguage = 'de' | 'en';
+export function contentLanguage(lang: Language): ContentLanguage {
+  return lang === 'de' ? 'de' : 'en';
+}
 
 /** Je Sprache einmal nachgeladener Inhalt (eigenes Bündel) mit Zwischenspeicher. */
 interface LazyByLanguage<T> {
@@ -57,12 +75,29 @@ function lazyByLanguage<T>(loaders: Record<Language, () => Promise<T>>): LazyByL
 const MESSAGES = lazyByLanguage<Messages>({
   de: () => import('./de').then((mod) => mod.de),
   en: () => import('./en').then((mod) => mod.en),
+  fr: () => import('./fr').then((mod) => mod.fr),
+  es: () => import('./es').then((mod) => mod.es),
+  pl: () => import('./pl').then((mod) => mod.pl),
+  pt: () => import('./pt').then((mod) => mod.pt),
+  tr: () => import('./tr').then((mod) => mod.tr),
+  ru: () => import('./ru').then((mod) => mod.ru),
 });
 
-/** Einträge des Reiters „Neuigkeiten“: der größte Teil der Texte, daher erst beim Öffnen des Reiters geladen. */
+/**
+ * Einträge des Reiters „Neuigkeiten“: der größte Teil der Texte, daher erst beim Öffnen des Reiters geladen.
+ * Es gibt sie nur auf Deutsch und Englisch (`contentLanguage`); die übrigen Sprachen zeigen die englischen.
+ */
+const loadNewsDe = () => import('./de/newsEntries').then((mod) => mod.newsEntries);
+const loadNewsEn = () => import('./en/newsEntries').then((mod) => mod.newsEntries);
 const NEWS_ENTRIES = lazyByLanguage<NewsEntries>({
-  de: () => import('./de/newsEntries').then((mod) => mod.newsEntries),
-  en: () => import('./en/newsEntries').then((mod) => mod.newsEntries),
+  de: loadNewsDe,
+  en: loadNewsEn,
+  fr: loadNewsEn,
+  es: loadNewsEn,
+  pl: loadNewsEn,
+  pt: loadNewsEn,
+  tr: loadNewsEn,
+  ru: loadNewsEn,
 });
 
 /** Texte einer Sprache, falls schon geladen. */
@@ -92,7 +127,34 @@ export async function loadMessagesWithFallback(lang: Language): Promise<Language
   }
   throw firstError;
 }
-const LOCALES: Record<Language, string> = { de: 'de-DE', en: 'en-US' };
+const LOCALES: Record<Language, string> = {
+  de: 'de-DE',
+  en: 'en-US',
+  fr: 'fr-FR',
+  es: 'es-ES',
+  pl: 'pl-PL',
+  pt: 'pt-BR',
+  tr: 'tr-TR',
+  ru: 'ru-RU',
+};
+
+/** Locale einer Sprache für `Intl` (z. B. Pluralregeln in den Sprachdateien) */
+export function localeOf(lang: Language): string {
+  return LOCALES[lang];
+}
+
+/** Stellung des Prozentzeichens je Sprache: "25 %" (geschütztes Leerzeichen), "25%" oder "%25" (Türkisch) */
+type PctStyle = 'spaced' | 'tight' | 'prefix';
+const PCT_STYLE: Record<Language, PctStyle> = {
+  de: 'spaced',
+  en: 'tight',
+  fr: 'spaced',
+  es: 'spaced',
+  pl: 'tight',
+  pt: 'tight',
+  tr: 'prefix',
+  ru: 'spaced',
+};
 
 export interface I18n {
   lang: Language;
@@ -126,7 +188,7 @@ export interface I18n {
 }
 
 export function isLanguage(value: unknown): value is Language {
-  return value === 'de' || value === 'en';
+  return (LANGUAGES as readonly unknown[]).includes(value);
 }
 
 /** Ab diesem Betrag werden Zahlen in Anzeigen abgekürzt (Darstellung, kein Balancing) */
@@ -149,8 +211,9 @@ export function createI18n(lang: Language): I18n {
   const priceFormat = new Intl.NumberFormat(LOCALES[lang], { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const pctFormat = new Intl.NumberFormat(LOCALES[lang], { maximumFractionDigits: 1 });
   const pctExactFormat = new Intl.NumberFormat(LOCALES[lang], { maximumFractionDigits: 2 });
-  const pctSuffix = lang === 'de' ? `${NBSP}%` : '%';
-  const fmtPct = (share: number) => `${pctFormat.format(share * 100)}${pctSuffix}`;
+  const withPct = (number: string) =>
+    PCT_STYLE[lang] === 'prefix' ? `%${number}` : PCT_STYLE[lang] === 'spaced' ? `${number}${NBSP}%` : `${number}%`;
+  const fmtPct = (share: number) => withPct(pctFormat.format(share * 100));
   const shortFormat = new Intl.NumberFormat(LOCALES[lang], { maximumFractionDigits: 1 });
   const suffixes = messages.common.numberSuffixes;
   const fmtShort = (value: number) => {
@@ -177,7 +240,7 @@ export function createI18n(lang: Language): I18n {
     fmtDecimal: (value) => decimalFormat.format(value),
     fmtPrice: (value) => priceFormat.format(value),
     fmtPct,
-    fmtPctExact: (share) => `${pctExactFormat.format(share * 100)}${pctSuffix}`,
+    fmtPctExact: (share) => withPct(pctExactFormat.format(share * 100)),
     fmtSignedPct: (share) => `${share > 0 ? '+' : share < 0 ? '−' : '±'}${fmtPct(Math.abs(share))}`,
   };
   cache.set(lang, i18n);

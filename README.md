@@ -47,7 +47,7 @@ The idea comes from classic browser games of the early 2000s. Names, texts and g
   - catch-up bonus for late joiners
 - **Interface:**
   - notice with a reload link when a new version is published
-  - German and English, ten colour themes, icons and illustrations for facilities and ships
+  - eight languages (German, English, French, Spanish, Polish, Portuguese, Turkish, Russian), ten colour themes, icons and illustrations for facilities and ships
   - desktop and smartphone layouts, installable as an app (PWA)
   - single-player game saved in the browser
 

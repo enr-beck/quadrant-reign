@@ -3,7 +3,7 @@ import { expect, test as base, type Locator, type Page } from '@playwright/test'
 import { SAVE_KEY } from '../src/game/persistence';
 import { de } from '../src/i18n/de';
 import { en } from '../src/i18n/en';
-import type { Language } from '../src/i18n/i18n';
+import type { ContentLanguage as Language } from '../src/i18n/i18n';
 import { LATEST_VERSION, NEWS_SEEN_KEY } from '../src/news';
 import { SETTINGS_KEY } from '../src/settings';
 import { tabGroupOf, type TabId } from '../src/tabs';

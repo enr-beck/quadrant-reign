@@ -28,7 +28,8 @@ import {
 } from '../src/game/text';
 import { de } from '../src/i18n/de';
 import { en } from '../src/i18n/en';
-import { createI18n, detectLanguage, LANGUAGES } from '../src/i18n/i18n';
+import { contentLanguage, createI18n, detectLanguage, LANGUAGES } from '../src/i18n/i18n';
+import { pluralizer } from '../src/i18n/plural';
 
 /** fmtPct trennt Zahl und „%“ mit einem geschützten Leerzeichen */
 const NBSP = String.fromCharCode(160);
@@ -111,13 +112,35 @@ describe('detectLanguage', () => {
   it('nimmt die erste unterstützte Browsersprache, sonst Englisch', () => {
     expect(detectLanguage(['de-AT', 'en'])).toBe('de');
     expect(detectLanguage(['en-GB', 'de'])).toBe('en');
-    expect(detectLanguage(['fr-FR', 'de-DE'])).toBe('de');
-    expect(detectLanguage(['fr-FR'])).toBe('en');
+    expect(detectLanguage(['it-IT', 'de-DE'])).toBe('de');
+    expect(detectLanguage(['fr-FR', 'de-DE'])).toBe('fr');
+    expect(detectLanguage(['pt-PT'])).toBe('pt');
+    expect(detectLanguage(['ru'])).toBe('ru');
+    expect(detectLanguage(['it-IT'])).toBe('en');
     expect(detectLanguage([])).toBe('en');
   });
 
-  it('kennt genau Deutsch und Englisch', () => {
-    expect(LANGUAGES).toEqual(['de', 'en']);
+  it('kennt Deutsch, Englisch und sechs weitere Sprachen (Phase 141)', () => {
+    expect(LANGUAGES).toEqual(['de', 'en', 'fr', 'es', 'pl', 'pt', 'tr', 'ru']);
+  });
+
+  it('Prozentzeichen je Sprache', () => {
+    expect(createI18n('fr').fmtPct(0.25)).toBe(`25${NBSP}%`);
+    expect(createI18n('pl').fmtPct(0.25)).toBe('25%');
+    expect(createI18n('tr').fmtPct(0.25)).toBe('%25');
+    expect(createI18n('tr').fmtSignedPct(-0.25)).toBe('−%25');
+    expect(createI18n('ru').fmtPctExact(0.1234)).toBe(`12,34${NBSP}%`);
+  });
+
+  it('Inhalte nur auf Deutsch und Englisch: übrige Sprachen zeigen Englisch', () => {
+    expect(LANGUAGES.map(contentLanguage)).toEqual(['de', 'en', 'en', 'en', 'en', 'en', 'en', 'en']);
+  });
+
+  it('Pluralformen mit mehr als zwei Formen', () => {
+    const plural = pluralizer('pl');
+    const forms = { one: 'statek', few: 'statki', many: 'statków', other: 'statku' };
+    expect([1, 2, 5, 22, 25].map((n) => plural(n, forms))).toEqual(['statek', 'statki', 'statków', 'statki', 'statków']);
+    expect(pluralizer('en')(3, { one: 'ship', other: 'ships' })).toBe('ships');
   });
 });
 
