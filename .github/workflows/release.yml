@@ -21,6 +21,7 @@ jobs:
     uses: ./.github/workflows/e2e-gate.yml
     permissions:
       actions: read
+      contents: read
 
   release:
     needs: e2e-gate
