@@ -106,6 +106,14 @@ export function parseReportText(text: string, view?: PlayerView): ParsedReportTe
   }
   for (const id of RESEARCH_IDS) {
     for (const m of langs) {
+      // Meisterstufen (Phase 146): „Name (Stufe 10 + M2)“ = Stufe 12
+      const masterPattern = escape(m.reports.researchValueMaster(m.research[id].name, MARK_A, MARK_B)).replace(MARK_A, '(\\d+)').replace(MARK_B, '(\\d+)');
+      const master = new RegExp(masterPattern, 'u').exec(text);
+      if (master) {
+        found = true;
+        result.research[id] = toInt(master[1]!) + toInt(master[2]!);
+        break;
+      }
       const pattern = escape(m.reports.researchValue(m.research[id].name, MARK_A)).replace(MARK_A, '(\\d+)');
       const match = new RegExp(pattern, 'u').exec(text);
       if (match) {

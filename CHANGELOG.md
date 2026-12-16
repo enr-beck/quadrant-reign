@@ -20,6 +20,7 @@ Larger changes and everything that affects the server (server code, protocol, sa
 ### Changed
 - Queue entries waiting for nexium (`INSUFFICIENT_NEXIUM`) now wait like those lacking credits or titanium (and block later entries in strict order) instead of being dropped.
 - Protocol version 53 → 54.
+- Spy reports show research master levels as `level 10 + M2` instead of the raw level 12 (`researchValueText`, new text `reports.researchValueMaster` in all eight languages); the report-text parser (`parseReportText`) reads both forms.
 
 ## [0.105.0] - 2026-12-16
 

@@ -13,6 +13,7 @@ export const newsEntries = {
       added('Aufklärungsberichte zeigen die Ausbaustufen des Ziels, und der Kampfrechner rechnet damit.'),
       changed('Die KI baut ebenfalls aus und ersetzt dann überzählige Bonus-Einrichtungen nach und nach durch Weltraumhäfen und Minen.'),
       changed('Ein Eintrag in der Warteschlange, dem Nexium fehlt, wartet jetzt darauf, statt verworfen zu werden.'),
+      changed('Spionageberichte zeigen Meisterstufen der Forschung wie die Forschungsansicht als „Stufe 10 + M2“ statt „Stufe 12“.'),
     ],
   },
   '0.105.0': {

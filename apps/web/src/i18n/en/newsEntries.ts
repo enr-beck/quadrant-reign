@@ -11,6 +11,7 @@ export const newsEntries: NewsEntries = {
       added('Recon reports show the target’s upgrade levels, and the battle calculator takes them into account.'),
       changed('The AI upgrades too and then gradually replaces surplus bonus facilities with spaceports and mines.'),
       changed('A queue entry that lacks nexium now waits for it instead of being dropped.'),
+      changed('Spy reports show research master levels like the research view, as “level 10 + M2” instead of “level 12”.'),
     ],
   },
   '0.105.0': {

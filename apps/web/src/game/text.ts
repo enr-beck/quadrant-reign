@@ -395,6 +395,14 @@ export function buildingLevelList({ m, fmt }: I18n, levels: Partial<Record<Upgra
     .join(', ');
 }
 
+/** Forschung im Aufklärungsbericht: „Name (Stufe 7)“, über der Höchststufe „Name (Stufe 10 + M2)“ (Meisterstufen). */
+export function researchValueText({ m, fmt }: I18n, id: ResearchId, level: number): string {
+  const max = RESEARCH[id].maxLevel;
+  return hasMasterLevels(id) && level > max
+    ? m.reports.researchValueMaster(m.research[id].name, fmt(max), fmt(level - max))
+    : m.reports.researchValue(m.research[id].name, fmt(level));
+}
+
 /** Kurzbezeichnung eines Warteschlangen-Auftrags; bei Forschung mit Zielstufe, wenn bekannt. */
 export function queuedOrderText(i18n: I18n, order: QueuedOrder, researchLevel?: number): string {
   const { m, fmt } = i18n;
@@ -568,7 +576,7 @@ export function spyReportText(i18n: I18n, view: PlayerView, event: Extract<GameE
     else line(t.shipsRow, t.notRevealed);
     if (intel.research) {
       const levels = intel.research;
-      const parts = RESEARCH_IDS.filter((id) => (levels[id] ?? 0) > 0).map((id) => t.researchValue(m.research[id].name, fmt(levels[id])));
+      const parts = RESEARCH_IDS.filter((id) => (levels[id] ?? 0) > 0).map((id) => researchValueText(i18n, id, levels[id]!));
       line(t.research, parts.length > 0 ? parts.join(', ') : m.common.none);
     } else line(t.research, t.notRevealed);
     if (intel.fleets) {

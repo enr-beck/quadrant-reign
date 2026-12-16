@@ -17,6 +17,7 @@ import { estimateDefense, estimateSpyDefense, isLowerBound } from '../../game/in
 import {
   attackerLossesText,
   buildingLevelList,
+  researchValueText,
   combatExtraRows,
   combatRatioText,
   combatReportText,
@@ -165,7 +166,7 @@ export function Details({ view, event, archived = false, game }: { view: PlayerV
     // Fehlen Schiffe oder Forschung (Berichtsstufe, Phase 63), ist die Schätzung nur eine Untergrenze
     const estimate = (n: number) => (known && isLowerBound(known) ? t.estimateAtLeast(fmt(n)) : t.estimateValue(fmt(n)));
     const researchList = (levels: Record<string, number>) => {
-      const parts = RESEARCH_IDS.filter((id) => (levels[id] ?? 0) > 0).map((id) => t.researchValue(m.research[id].name, fmt(levels[id]!)));
+      const parts = RESEARCH_IDS.filter((id) => (levels[id] ?? 0) > 0).map((id) => researchValueText(i18n, id, levels[id]!));
       return parts.length > 0 ? parts.join(', ') : m.common.none;
     };
     return (

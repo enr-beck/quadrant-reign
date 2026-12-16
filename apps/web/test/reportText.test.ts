@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { BUILDING_IDS, createInitialState, getPlayerView, RACE_IDS, RESEARCH_IDS, SHIP_TYPE_IDS, SHIPS, type SpyIntel } from '@quadrant-reign/game-core';
 import { parseReportText } from '../src/game/reportText';
-import { shipList, SHIP_KINDS } from '../src/game/text';
+import { researchValueText, shipList, SHIP_KINDS } from '../src/game/text';
 import { createI18n, LANGUAGES, type I18n } from '../src/i18n/i18n';
 
 /** Text eines Aufklärungsberichts, wie ihn ein Browser beim Kopieren der Tabelle in Reports.tsx liefert. */
 function reportText(i18n: I18n, intel: Required<SpyIntel>, title: string): string {
   const { m, fmt } = i18n;
   const t = m.reports;
-  const research = RESEARCH_IDS.filter((id) => intel.research[id] > 0).map((id) => t.researchValue(m.research[id].name, fmt(intel.research[id])));
+  const research = RESEARCH_IDS.filter((id) => intel.research[id] > 0).map((id) => researchValueText(i18n, id, intel.research[id]));
   return [
     title,
     `${t.spies}\t${t.spiesSentLost(fmt(12), fmt(1))}`,
@@ -34,7 +34,8 @@ describe('parseReportText', () => {
           quadrants: 2_345,
           buildings: { ...zeros(BUILDING_IDS), spaceport: 1_200, scoutStation: 300, undergroundHangar: 7 },
           ships,
-          research: { ...zeros(RESEARCH_IDS), defenseBelt: 4, reinforcedShields: 10, weaponTech: 1 },
+          // carrierDocks 12 = Stufe 10 + Meisterstufe 2 (Phase 146: Anzeige „10 + M2“)
+          research: { ...zeros(RESEARCH_IDS), defenseBelt: 4, reinforcedShields: 10, weaponTech: 1, carrierDocks: 12 },
           fleets: [],
           // Phase 146: die Zeile mit den Ausbaustufen darf das Einlesen nicht stören
           buildingLevels: { scoutStation: 3, dock: 2 },
@@ -47,7 +48,8 @@ describe('parseReportText', () => {
         expect(parsed!.resources).toEqual(intel.resources);
         expect(parsed!.ships).toEqual(ships);
         expect(parsed!.buildings).toEqual(intel.buildings);
-        expect(parsed!.research).toEqual({ defenseBelt: 4, reinforcedShields: 10, weaponTech: 1 });
+        expect(parsed!.research).toEqual({ defenseBelt: 4, reinforcedShields: 10, weaponTech: 1, carrierDocks: 12 });
+        expect(reportText(createI18n(lang), intel, 'T42')).toContain(createI18n(lang).m.reports.researchValueMaster(createI18n(lang).m.research.carrierDocks.name, '10', '2'));
       });
     }
   }

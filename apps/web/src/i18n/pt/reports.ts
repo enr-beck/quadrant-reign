@@ -128,6 +128,8 @@ export const reports: Messages['reports'] = {
   buildingLevels: 'Níveis de melhoria',
   research: 'Pesquisa',
   researchValue: (name: string, level: N) => `${name} (nível ${level})`,
+  /** Meisterstufen im Bericht (Phase 146): Stufe 10 + M2 */
+  researchValueMaster: (name: string, level: N, master: N) => `${name} (nível ${level} + M${master})`,
   copy: 'Copiar relatório',
   share: 'Compartilhar',
   shareTitle: (target: string) => `Reconhecimento: ${target}`,
