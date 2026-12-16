@@ -32,7 +32,6 @@ jobs:
       - uses: actions/checkout@v7
         if: github.ref_type == 'tag' || inputs.sha != ''
         with:
-          ref: ${{ inputs.sha || github.sha }}
           fetch-depth: 0
       - name: Wait for a full, green E2E run
         if: github.ref_type == 'tag' || inputs.sha != ''
@@ -43,7 +42,7 @@ jobs:
         run: |
           SHA=$(git rev-parse "$SHA^{commit}")
           # E2E-relevant paths = push paths of e2e.yml, as git glob pathspecs.
-          mapfile -t paths < <(yq '.on.push.paths[]' .github/workflows/e2e.yml | sed 's/^/:(glob)/')
+          mapfile -t paths < <(git show "$SHA:.github/workflows/e2e.yml" | yq '.on.push.paths[]' | sed 's/^/:(glob)/')
           if [ "${#paths[@]}" = 0 ]; then echo "::error::No push paths found in e2e.yml"; exit 1; fi
 
           # Candidates: the commit itself and earlier first-parent commits with identical relevant files.
