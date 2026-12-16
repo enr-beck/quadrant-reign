@@ -10,7 +10,14 @@ export const newsEntries = {
     items: [
       added('Quadrant Reign gibt es jetzt auch auf Französisch, Spanisch, Polnisch, Portugiesisch (Brasilien), Türkisch und Russisch. Du wählst die Sprache im Menü; beim ersten Start nimmt das Spiel die Sprache deines Browsers, wenn es sie kennt.'),
       changed('Spielanleitung und Neuigkeiten gibt es weiterhin auf Deutsch und Englisch; in den neuen Sprachen erscheinen sie auf Englisch.'),
+    ],
+  },
+  '0.102.1': {
+    title: 'App fühlt sich mehr nach App an',
+    items: [
       changed('In der installierten App öffnet ein Rechtsklick bzw. langes Antippen nicht mehr das Menü des Browsers. In Eingabefeldern und auf markiertem Text bleibt es, damit du weiter kopieren und einfügen kannst.'),
+      changed('In der installierten App lädt das Herunterziehen am Seitenanfang das Spiel nicht mehr neu.'),
+      changed('Langes Drücken auf Knöpfe und Reiter markiert keinen Text mehr. Tabellen, Berichte und Chat kannst du weiter markieren und kopieren.'),
     ],
   },
   '0.102.0': {

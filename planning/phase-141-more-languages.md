@@ -22,7 +22,7 @@ Bisher gab es Deutsch und Englisch. Seit Phase 99 ist jede Sprache ein eigenes, 
 - **Impressum/Datenschutz** übersetzt, deutsche Gesetzesangaben (DDG, TDDDG, DSGVO-Artikel) bleiben als Verweis stehen.
 - **Pluralformen:** echte Pluralformen nur, wo eine Zahl übergeben wird; wo nur eine formatierte Zahl ankommt, Formulierungen ohne Kongruenz („Schiffe: 5“).
 - **Künftige Texte in allen acht Sprachen** (CLAUDE.md und Skill `add-ui-text` angepasst).
-- **Version:** Minor 0.103.0 (0.102.0 ist getaggt; größere Änderung, reiner Client). Die ungetaggte 0.102.1 (App ohne Browser-Kontextmenü, direkt auf master) ist beim Merge in 0.103.0 aufgegangen (Regel: neue Version nur nach Tag).
+- **Version:** Minor 0.103.0 (0.102.0 ist getaggt; größere Änderung, reiner Client). Die parallel auf master entstandene 0.102.1 (installierte App) bleibt eine eigene Version darunter, weil Enrico sie gerade selbst weiterführt.
 
 ## Arbeitspakete
 - [x] `i18n.ts`: `LANGUAGES`, `LANGUAGE_NAMES`, `LOCALES`, `PCT_STYLE`, `contentLanguage`, Lader je Sprache

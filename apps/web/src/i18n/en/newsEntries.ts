@@ -8,7 +8,14 @@ export const newsEntries: NewsEntries = {
     items: [
       added('Quadrant Reign is now also available in French, Spanish, Polish, Portuguese (Brazil), Turkish and Russian. Pick the language in the menu; on the first start the game uses your browser language if it knows it.'),
       changed('The gameplay guide and the news stay in German and English; in the new languages they appear in English.'),
+    ],
+  },
+  '0.102.1': {
+    title: 'The app feels more like an app',
+    items: [
       changed('In the installed app, a right click or long press no longer opens the browser menu. In input fields and on selected text it stays, so you can still copy and paste.'),
+      changed('In the installed app, pulling down at the top of the page no longer reloads the game.'),
+      changed('A long press on buttons and tabs no longer selects their text. Tables, reports and chat can still be selected and copied.'),
     ],
   },
   '0.102.0': {

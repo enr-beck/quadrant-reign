@@ -597,7 +597,7 @@ test('Datenschutz und Impressum (Phase 138): vom Start und aus dem Spiel, Angabe
   await expect(page).toHaveURL(/#market$/);
 });
 
-test('Installierte App: kein Browser-Kontextmenü, außer in Eingabefeldern und auf markiertem Text (0.103.0)', async ({ page, context }) => {
+test('Installierte App: kein Browser-Kontextmenü (außer in Eingabefeldern und auf markiertem Text), kein Nachziehen zum Neuladen (0.102.1)', async ({ page, context }) => {
   // Öffnet ein Rechtsklick hier das Browser-Menü? (dispatchEvent liefert false, wenn die Seite es unterdrückt)
   const menuAllowed = (target: Page, selector: string) =>
     target.locator(selector).first().evaluate((el) => el.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })));
@@ -606,12 +606,18 @@ test('Installierte App: kein Browser-Kontextmenü, außer in Eingabefeldern und 
   const tabPage = await context.newPage();
   await startGame(tabPage);
   expect(await menuAllowed(tabPage, '.statusbar')).toBe(true);
+  await expect(tabPage.locator('body')).toHaveCSS('overscroll-behavior-y', 'auto');
+  // Knöpfe und Reiter markieren beim langen Drücken keinen Text, Tabellen schon
+  await expect(tabPage.locator('nav.tabs button').first()).toHaveCSS('user-select', 'none');
+  await expect(tabPage.locator('.statusbar').first()).not.toHaveCSS('user-select', 'none');
   await tabPage.close();
 
   // Als App geöffnet (iOS-Kennzeichen, wirkt auch in Chromium)
   await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'standalone', { get: () => true }));
   await startGame(page);
   expect(await menuAllowed(page, '.statusbar')).toBe(false);
+  await expect(page.locator('html')).toHaveClass(/installed-app/);
+  await expect(page.locator('body')).toHaveCSS('overscroll-behavior-y', 'none');
   await page.evaluate(() => document.body.append(Object.assign(document.createElement('textarea'), { id: 'e2e-field' })));
   expect(await menuAllowed(page, '#e2e-field')).toBe(true);
   // Markierter Text: Kopieren bleibt möglich
