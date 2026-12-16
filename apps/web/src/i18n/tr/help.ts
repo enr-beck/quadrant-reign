@@ -395,6 +395,7 @@ export const help: Messages['help'] = {
         `Her seviye yalnızca aynı araştırmanın sonraki seviyesini taban maliyetin ${v.researchGrowth} kadarı pahalılaştırır. Her araştırmanın bir maksimum seviyesi vardır.`,
         '2. kademeden itibaren araştırmalar ön koşul ister. Aynı anda yalnızca bir araştırma sürer.',
         `3. kademenin ${v.tier3Slots} yuvası vardır: bir araştırma seviye 1’den itibaren veya sürerken bir yuva kaplar. Başlatılan araştırma her zaman yükseltilebilir. "Bırak" bir yuva açar – seviyeleri kaybolur ve hiçbir şey iade edilmez.`,
+        `Ustalık seviyeleri: 3. kademedeki bir araştırma seviye 10'a ulaşınca onu ustalık seviyesi (U1, U2 …) olarak sürdürebilirsin – yalnızca neksiyumla, üst sınır olmadan. U1 ${v.masterNexium} neksiyum tutar, sonraki her biri bir öncekinin ${v.masterGrowth} katı, ve ${v.masterTicks} tick sürer. Her ustalık seviyesi normal bir seviyenin yaklaşık üçte biri etki verir; Kurtarma Ekipleri, İstila Doktrini ve Koloni Yönetimi için toplam bir sınır vardır. İz Analizi, Hiper Sürücü ve Özel Projelerin ustalık seviyesi yoktur.`,
       ],
     },
     queues: {

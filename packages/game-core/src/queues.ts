@@ -7,7 +7,7 @@
 import { BUILDINGS, QUEUE_MAX_ENTRIES, RESEARCH, SHIPS } from './constants';
 import { fail, hasOwn, isPositiveInteger, OK, REASONS } from './reasons';
 import { getAnnexTicks, getBuildingTicks, getShipBuildTicks } from './modifiers';
-import { getResearchDuration, hasFreeResearchSlot } from './research';
+import { getResearchDuration, hasFreeResearchSlot, isResearchLevelMaxed } from './research';
 import type {
   Empire,
   EmpireId,
@@ -197,7 +197,7 @@ export function getQueueTimes(empire: Empire, kind: QueueKind): QueueTime[] {
 /** Forschung nach den geplanten Stufen: Höchststufe und Voraussetzungen. */
 function checkPlannedResearch(empire: Empire, id: ResearchId): ValidationResult {
   const planned = getPlannedResearchLevels(empire);
-  if (planned[id] >= RESEARCH[id].maxLevel) return fail(REASONS.RESEARCH_MAX_LEVEL);
+  if (isResearchLevelMaxed(id, planned[id])) return fail(REASONS.RESEARCH_MAX_LEVEL);
   if (RESEARCH[id].requires.some((r) => planned[r.research] < r.level)) return fail(REASONS.RESEARCH_LOCKED);
   if (!hasFreeResearchSlot(empire, id, planned)) return fail(REASONS.RESEARCH_SLOTS_FULL);
   return OK;

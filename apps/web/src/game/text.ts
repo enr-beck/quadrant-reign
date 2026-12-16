@@ -11,9 +11,11 @@ import {
   getIntelLevel,
   getRaceShipStats,
   getSpecialShipType,
+  hasMasterLevels,
   getRaceShipTypes,
   MISSIONS,
   RACES,
+  RESEARCH,
   RESEARCH_IDS,
   SHIPS,
   SHIP_TYPE_IDS,
@@ -27,6 +29,7 @@ import {
   type Resources,
   type RaceId,
   type RaceModifiers,
+  type ResearchId,
   type ShipCounts,
   type ShipKind,
   type ShipTypeId,
@@ -393,8 +396,17 @@ export function queuedOrderText(i18n: I18n, order: QueuedOrder, researchLevel?: 
     case 'research':
       return researchLevel === undefined
         ? m.research[order.research].name
-        : m.inProgress.researchLevel(m.research[order.research].name, fmt(researchLevel));
+        : researchLevelText(i18n, order.research, researchLevel);
   }
+}
+
+/** „Name, Stufe n“, über der Höchststufe „Name, Meisterstufe m“ (Phase 145). */
+export function researchLevelText(i18n: I18n, id: ResearchId, level: number): string {
+  const { m, fmt } = i18n;
+  const max = RESEARCH[id].maxLevel;
+  return hasMasterLevels(id) && level > max
+    ? m.inProgress.researchMaster(m.research[id].name, fmt(level - max))
+    : m.inProgress.researchLevel(m.research[id].name, fmt(level));
 }
 
 /** Zielwert eines Auftrags (für den Titel, z. B. „Baue 5 weitere Weltraumhäfen“). */

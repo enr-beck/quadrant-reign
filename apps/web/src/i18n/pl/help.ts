@@ -395,6 +395,7 @@ export const help: Messages['help'] = {
         `Każdy poziom podraża tylko kolejny poziom tego samego badania, o ${v.researchGrowth} kosztu bazowego. Każde badanie ma maksymalny poziom.`,
         'Od etapu 2 badania mają wymagania. Naraz trwa tylko jedno badanie.',
         `Etap 3 ma miejsca (${v.tier3Slots}): badanie zajmuje miejsce od poziomu 1 lub gdy jest w toku. Rozpoczęte badania zawsze można dalej rozwijać. „Porzuć” zwalnia miejsce – jego poziomy przepadają i nic nie jest zwracane.`,
+        `Poziomy mistrzowskie: gdy badanie z etapu 3 osiągnie poziom 10, możesz rozwijać je dalej jako poziom mistrzowski (M1, M2 …) – tylko za neksium, bez limitu. M1 kosztuje ${v.masterNexium} neksium, każdy kolejny ${v.masterGrowth} razy więcej niż poprzedni, i trwa ${v.masterTicks} ticków. Każdy poziom mistrzowski daje około jednej trzeciej efektu zwykłego poziomu; Ekipy odzysku, Doktryna inwazji i Administracja kolonialna mają łączny limit. Analiza śladów, Hipernapęd i Projekty specjalne nie mają poziomów mistrzowskich.`,
       ],
     },
     queues: {

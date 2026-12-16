@@ -395,6 +395,7 @@ export const help: Messages['help'] = {
         `Each level only makes the next level of the same research more expensive, by ${v.researchGrowth} of the base cost. Every research has a maximum level.`,
         'From tier 2 on, research needs prerequisites. Only one research runs at a time.',
         `Tier 3 has ${v.tier3Slots} slots: a research takes a slot from level 1 on or while it is in progress. Started research can always be raised further. "Abandon" frees a slot – its levels are lost and nothing is refunded.`,
+        `Master levels: once a tier-3 research is at level 10, you can continue it as a master level (M1, M2 …) – nexium only, with no upper limit. M1 costs ${v.masterNexium} nexium, each further one ${v.masterGrowth} times the previous, and takes ${v.masterTicks} ticks. Each master level has about a third of the effect of a normal level; Salvage Teams, Invasion Doctrine and Colonial Administration have an overall cap. Trace Analysis, Hyperdrive and Special Projects have no master levels.`,
       ],
     },
     queues: {

@@ -2,7 +2,7 @@
  * Erklärte Werte (Phase 57): Woraus sich die effektiven Werte eines Schiffs und die Dauern eines Imperiums
  * zusammensetzen. Nur Ableitungen aus den Regelfunktionen – der Client zeigt sie an, rechnet aber nichts selbst.
  */
-import { ANNEX_BASE_COST, ANNEX_COST_PER_QUADRANT, ANNEX_TICKS, CONQUEST_MAX_SHARE_OF_OWN, MIN_BUILD_TICKS, RESEARCH_COST_GROWTH_PER_LEVEL, RESEARCH_NEXIUM_FROM_LEVEL, RESEARCH_NEXIUM_PER_LEVEL, RESEARCH_NEXIUM_TIER, MIN_EMPIRE_QUADRANTS, MINE_TITANIUM_PER_TICK, MIN_SHIP_BUILD_TICKS, SIEGE_LOSS_FACTOR, RACES, REFINERY_NEXIUM_PER_TICK, RESEARCH, RESEARCH_TIERS, SHIP_TYPE_IDS, SHIPS, SPACEPORT_CREDITS_PER_TICK, SPY_TRAVEL_TICKS } from './constants';
+import { ANNEX_BASE_COST, ANNEX_COST_PER_QUADRANT, ANNEX_TICKS, CONQUEST_MAX_SHARE_OF_OWN, MIN_BUILD_TICKS, RESEARCH_COST_GROWTH_PER_LEVEL, RESEARCH_NEXIUM_FROM_LEVEL, RESEARCH_NEXIUM_PER_LEVEL, RESEARCH_NEXIUM_TIER, RESEARCH_MASTER_DURATION_TICKS, RESEARCH_MASTER_NEXIUM_BASE, RESEARCH_MASTER_NEXIUM_GROWTH, MIN_EMPIRE_QUADRANTS, MINE_TITANIUM_PER_TICK, MIN_SHIP_BUILD_TICKS, SIEGE_LOSS_FACTOR, RACES, REFINERY_NEXIUM_PER_TICK, RESEARCH, RESEARCH_TIERS, SHIP_TYPE_IDS, SHIPS, SPACEPORT_CREDITS_PER_TICK, SPY_TRAVEL_TICKS } from './constants';
 import { getAttackBonusParts, getConquestCount, getConquestRate, getDefenseBonusParts, type PowerBonusParts } from './combat';
 import { getSpyAttackBonusParts, getSpyDefenseBonusParts } from './espionage';
 import {
@@ -21,7 +21,7 @@ import {
 } from './modifiers';
 import { floorSafe } from './math';
 import { getSizeProtectionFactor } from './protection';
-import { getResearchCost, getResearchDuration, getResearchNexiumCost } from './research';
+import { getMasterLevel, getResearchCost, getResearchDuration, getResearchEffect, getResearchNexiumCost, isMasterStep } from './research';
 import { getShipProduction } from './specialShips';
 import type { Empire, ResearchId, ResearchTier, Resources, ShipTypeId, SiegeStatus } from './types';
 
@@ -289,7 +289,7 @@ export function getAnnexBreakdown(empire: Empire, count: number): AnnexBreakdown
     race: RACES[empire.race].modifiers.annexCost,
     research: {
       level: empire.research.colonialAdministration,
-      discount: RESEARCH.colonialAdministration.effectPerLevel * empire.research.colonialAdministration,
+      discount: getResearchEffect(empire, 'colonialAdministration'),
     },
     next: getAnnexCost(empire, 1),
     count,
@@ -319,6 +319,8 @@ export interface ResearchCostBreakdown {
   credits: number;
   /** Nexium (nur Ebene RESEARCH_NEXIUM_TIER, sonst null): ab welcher Stufe, je Stufe, Kosten der nächsten Stufe */
   nexium: { fromLevel: number; perLevel: number; value: number } | null;
+  /** Meisterstufe (Phase 145, sonst null): Nummer der nächsten Meisterstufe, Grundkosten und Faktor je Stufe */
+  master: { level: number; base: number; growth: number } | null;
   duration: { base: number; race: number; value: number };
 }
 
@@ -338,6 +340,9 @@ export function getResearchCostBreakdown(empire: Empire, id: ResearchId): Resear
       def.tier === RESEARCH_NEXIUM_TIER
         ? { fromLevel: RESEARCH_NEXIUM_FROM_LEVEL, perLevel: RESEARCH_NEXIUM_PER_LEVEL, value: getResearchNexiumCost(empire, id) }
         : null,
-    duration: { base: RESEARCH_TIERS[def.tier].durationTicks, race: mods.researchDuration, value: getResearchDuration(empire, id) },
+    master: isMasterStep(empire, id)
+      ? { level: getMasterLevel(empire, id) + 1, base: RESEARCH_MASTER_NEXIUM_BASE, growth: RESEARCH_MASTER_NEXIUM_GROWTH }
+      : null,
+    duration: { base: isMasterStep(empire, id) ? RESEARCH_MASTER_DURATION_TICKS : RESEARCH_TIERS[def.tier].durationTicks, race: mods.researchDuration, value: getResearchDuration(empire, id) },
   };
 }

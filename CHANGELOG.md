@@ -4,6 +4,18 @@ All notable changes to Quadrant Reign. The format follows [Keep a Changelog](htt
 
 Larger changes and everything that affects the server (server code, protocol, save format) are a phase from [planning/plan.md](planning/plan.md) and get the next minor version `0.<n+1>.0`. Small client-only changes and small bug fixes get the next patch version `0.<n>.<m+1>`. Up to 0.71.1 the minor number was the phase number; since 0.72.0 versions are numbered without gaps, independent of the phase number. Players see the same versions in short form, in German and English, in the in-game “News” tab.
 
+## [0.105.0] - 2026-12-16
+
+### Added
+- **Master levels for tier-3 research** (Phase 145): research listed in `RESEARCH_MASTER` (`packages/game-core/src/constants/research.ts`) can be researched beyond `maxLevel` (10), with no upper limit; the level simply keeps counting (11, 12, …), no save-format change or migration. Master level m costs `RESEARCH_MASTER_NEXIUM_BASE` (10,000) × `RESEARCH_MASTER_NEXIUM_GROWTH` (1.4)^(m−1) nexium × the race research-cost factor and no credits, and takes `RESEARCH_MASTER_DURATION_TICKS` (24) × the race duration factor. Effect per master level (in effect units): Carrier Docks +1 % capacity, Planetary Bulwarks +0.35 defense per quadrant, Salvage Teams +0.5 % (total cap 30 %), Invasion Doctrine +0.15 pp (cap +3 pp over level 10), Pioneer Program +0.03, Rapid Deployment +0.03, Operations Reserve +2, Colonial Administration −0.75 % (total cap −35 %). Trace Analysis, Hyperdrive and Special Projects have none. New helpers in `research.ts`: `hasMasterLevels`, `getMasterLevel`, `isMasterStep`, `isResearchLevelMaxed`, `getResearchLevelLimit`, `getMasterEffect`, `getResearchEffect`, `getEffectiveResearchLevel`; all effect formulas (combat, modifiers, spy actions, spy losses, annex breakdown) read the effect through `getResearchEffect`. `START_RESEARCH` and `QUEUE_ADD` accept master steps (`RESEARCH_MAX_LEVEL` only without master levels). Score: each master level counts like the last normal level (`getResearchScore`). `getResearchCostBreakdown` gets `master`.
+- **AI master levels**: `chooseMasterResearch` picks, once `chooseResearch` has nothing left, the research of the profile's plan with the fewest master levels (ties by plan order); `aiResearch` starts it only with nexium above `aiNexiumTarget` plus its cost.
+- **Research view**: level shown as `10 / 10 + M2`, the master effect below the normal effect, nexium-only cost tooltip, note on master levels in tier 3, running/queued master levels named “master level n” (`researchLevelText`). The battle calculator allows levels above 10 for research with master levels. Texts in all eight languages; help topic and gameplay guide updated.
+- **Research tree**: the tooltip of each node shows its effect (and master effect) before its state; selecting a locked research highlights its missing requirements and their edges, recursively (`research-node.missing`, `research-edge.missing`).
+
+### Changed
+- **Nexium Synthesis** also requires Economic Development 2.
+- `Cost` omits “0 credits” when something else costs.
+
 ## [0.104.0] - 2026-12-16
 
 ### Added

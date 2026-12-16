@@ -310,7 +310,7 @@ Die Tabellen zeigen die Werte mit Rassenbonus, in Klammern den Grundwert, wenn e
 
 ![Forschungsbaum mit drei Ebenen](screenshots/de/06-research.webp)
 
-Der Forschungsbaum hat drei Ebenen. Höhere Ebenen kosten mehr, dauern länger und setzen frühere Forschungen voraus. Es läuft immer nur eine Forschung. Jede Stufe verteuert nur die nächste Stufe derselben Forschung. Hohe Stufen der dritten Ebene kosten zusätzlich **Nexium**, einen seltenen Rohstoff aus Raffinerien; die Forschung Sonderprojekte schaltet das Spezialschiff deiner Rasse frei.
+Der Forschungsbaum hat drei Ebenen. Höhere Ebenen kosten mehr, dauern länger und setzen frühere Forschungen voraus. Es läuft immer nur eine Forschung. Jede Stufe verteuert nur die nächste Stufe derselben Forschung. Hohe Stufen der dritten Ebene kosten zusätzlich **Nexium**, einen seltenen Rohstoff aus Raffinerien; die Forschung Sonderprojekte schaltet das Spezialschiff deiner Rasse frei. Steht eine Forschung der Ebene 3 auf Stufe 10, kannst du sie mit **Meisterstufen** (M1, M2 …) weiter ausbauen: nur gegen Nexium, ohne Obergrenze, je Stufe etwa ein Drittel der Wirkung einer normalen Stufe, und jede Meisterstufe kostet das 1,4-Fache der vorigen (M1: 10.000 Nexium). Spurenanalyse, Hyperraumantrieb und Sonderprojekte haben keine Meisterstufen. In der Baumansicht zeigt der Tooltip jeder Forschung ihre Wirkung; ist die gewählte Forschung gesperrt, sind ihre fehlenden Voraussetzungen und deren Linien hervorgehoben.
 
 ## Warteschlangen
 

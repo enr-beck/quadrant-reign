@@ -361,23 +361,16 @@ export function Num({ value }: { value: number }) {
 /** Kostenanzeige; nicht bezahlbare Teile werden hervorgehoben. `textOnly`: Beträge als reiner Text (für den Inhalt eines ValueTip-Knopfs). */
 export function Cost({ cost, available, textOnly = false }: { cost: Resources; available: Resources; textOnly?: boolean }) {
   const { m } = useI18n();
+  // 0 Credits nur zeigen, wenn sonst nichts kostet (Meisterstufen kosten nur Nexium, Phase 145)
+  const parts = (['credits', 'titanium', 'nexium'] as const).filter((r) => cost[r] > 0 || (r === 'credits' && cost.titanium <= 0 && cost.nexium <= 0));
   return (
     <span className="cost">
-      <span className={cost.credits > available.credits ? 'short' : undefined}>
-        <Amount resource="credits" value={cost.credits} textOnly={textOnly} />
-      </span>
-      {cost.titanium > 0 && (
-        <span className={cost.titanium > available.titanium ? 'short' : undefined}>
-          {' '}
-          · <Amount resource="titanium" value={cost.titanium} textOnly={textOnly} />
+      {parts.map((r, i) => (
+        <span key={r} className={cost[r] > available[r] ? 'short' : undefined}>
+          {i > 0 && ' · '}
+          <Amount resource={r} value={cost[r]} textOnly={textOnly} />
         </span>
-      )}
-      {cost.nexium > 0 && (
-        <span className={cost.nexium > available.nexium ? 'short' : undefined}>
-          {' '}
-          · <Amount resource="nexium" value={cost.nexium} textOnly={textOnly} />
-        </span>
-      )}
+      ))}
     </span>
   );
 }

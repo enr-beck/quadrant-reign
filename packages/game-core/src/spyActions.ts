@@ -4,6 +4,7 @@
  */
 import { BASE_SPY_ACTIONS_PER_TICK, RACES, RESEARCH } from './constants';
 import { ceilSafe, floorSafe, roundSafe, tidyFraction as tidy } from './math';
+import { getResearchEffect } from './research';
 import type { Empire } from './types';
 
 type SpyActionEmpire = Pick<Empire, 'race' | 'research'>;
@@ -13,13 +14,13 @@ export function getSpyActionsPerTick(empire: SpyActionEmpire): number {
   return tidy(
     BASE_SPY_ACTIONS_PER_TICK +
       RACES[empire.race].modifiers.extraSpyActionsPerTick +
-      RESEARCH.rapidDeployment.effectPerLevel * empire.research.rapidDeployment,
+      getResearchEffect(empire, 'rapidDeployment'),
   );
 }
 
 /** Obergrenze des Vorrats: Rate aufgerundet (damit sich Bruchteile sammeln) + Einsatzreserve. */
 export function getSpyActionCapacity(empire: SpyActionEmpire): number {
-  return ceilSafe(getSpyActionsPerTick(empire)) + RESEARCH.operationsReserve.effectPerLevel * empire.research.operationsReserve;
+  return ceilSafe(getSpyActionsPerTick(empire)) + getResearchEffect(empire, 'operationsReserve');
 }
 
 /** Ganze Aktionen, die jetzt für Missionen bereitstehen. */

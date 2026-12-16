@@ -3,6 +3,15 @@ import type { NewsEntries } from '../de/newsEntries.ts';
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries: NewsEntries = {
+  '0.105.0': {
+    title: 'Master levels for research',
+    items: [
+      added('Master levels: once a tier-3 research is at level 10, you can keep raising it with nexium (M1, M2 …), with no upper limit. Each master level has about a third of the effect of a normal level and costs 1.4 times the previous one (M1: 10,000 nexium). Trace Analysis, Hyperdrive and Special Projects are excluded.'),
+      added('In the research tree, each research shows its effect when you hover over it. If you select a locked research, its missing requirements and their lines are highlighted, across several steps.'),
+      changed('The AI researches master levels once its research plan is complete and it has nexium to spare.'),
+      changed('Nexium Synthesis now also requires Economic Development 2.'),
+    ],
+  },
   '0.104.0': {
     title: 'AI rebuilds after defeats',
     items: [

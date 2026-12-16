@@ -395,6 +395,7 @@ export const help: Messages['help'] = {
         `Cada nivel solo encarece el siguiente nivel de la misma investigación, en un ${v.researchGrowth} del coste base. Cada investigación tiene un nivel máximo.`,
         'A partir del rango 2, las investigaciones requieren otras previas. Solo hay una investigación en curso a la vez.',
         `El rango 3 tiene ${v.tier3Slots} plazas: una investigación ocupa una plaza desde el nivel 1 o mientras está en curso. Una investigación iniciada siempre se puede seguir subiendo. "Abandonar" libera una plaza: se pierden sus niveles y no se reembolsa nada.`,
+        `Niveles maestros: cuando una investigación del rango 3 llega al nivel 10, puedes continuarla como nivel maestro (M1, M2 …), solo con nexio y sin límite. M1 cuesta ${v.masterNexium} de nexio, cada uno más ${v.masterGrowth} veces el anterior, y dura ${v.masterTicks} ticks. Cada nivel maestro tiene aproximadamente un tercio del efecto de un nivel normal; Equipos de salvamento, Doctrina de invasión y Administración colonial tienen un tope total. Análisis de rastros, Hiperpropulsión y Proyectos especiales no tienen niveles maestros.`,
       ],
     },
     queues: {

@@ -1,6 +1,6 @@
 # Phase 145: Meisterstufen für Ebene-3-Forschung
 
-> Übersicht: [plan.md](plan.md) · Stand: 🚧 in Arbeit (Backlog „Nexium-Senken für das späte Spiel“, Variante 2)
+> Übersicht: [plan.md](plan.md) · Stand: ✅ umgesetzt, Version 0.105.0 (noch nicht getaggt) (Backlog „Nexium-Senken für das späte Spiel“, Variante 2)
 
 ## Ausgangslage
 Nexium wird nur für Ebene-3-Forschung ab Stufe 6 und für Spezialschiffe gebraucht, beides gedeckelt. Eine Ebene-3-Forschung kostet von Stufe 6 bis 10 zusammen 7.500 Nexium (`RESEARCH_NEXIUM_PER_LEVEL` = 500 × (Stufe − 5)), alle vier Plätze (`RESEARCH_TIER_SLOTS`) zusammen 30.000. Live hortet ein Korund-Spieler 1,9 Mio. Nexium bei rund 4.000 Nexium je Tick; in der Simulation halten aktive Spieler am Ende im Median 849 Ticks Einkommen, KIs 6.000–34.000. Spät im Spiel fehlt eine Verwendung, die mit der Reichsgröße wächst und sich wiederholt lohnt.
@@ -33,20 +33,25 @@ Nexium wird nur für Ebene-3-Forschung ab Stufe 6 und für Spezialschiffe gebrau
 - **Version:** 0.105.0 (v0.104.0 ist veröffentlicht; Regeländerung in `game-core` betrifft den Server). Enthält auch die schon committete Voraussetzung Wirtschaftsentwicklung 2 für Nexium-Synthese (`bddedc8`). Protokollversion: prüfen, ob sie steigen muss.
 
 ## Arbeitspakete
-- [ ] game-core: Meisterstufen in `checkCanResearch`/`validateAction`, Kosten (`getResearchCost` 0 Credits, `getResearchNexiumCost` exponentiell), Dauer, Wirkung je Forschung in `modifiers.ts` inkl. Deckel; Werte in `constants/research.ts`
-- [ ] KI: Meisterstufe nur, wenn Nexium über `aiNexiumTarget` + Kosten liegt; Auswahl nach Profil (Angriff: Trägerdocks/Invasion, Verteidigung: Bollwerke)
-- [ ] Unit-Tests: Freischaltung nur auf Stufe 10 und mit belegtem Platz, Kosten M1/M2, keine Meisterstufe für Spurenanalyse/Hyperraumantrieb/Sonderprojekte, Wirkung und Deckel, KI-Regel
-- [ ] Server/Protokoll: Spielstand-Kompatibilität, Spielersicht prüfen
-- [ ] Web: Forschungsansicht zeigt Meisterstufe (M1, M2 …), Nexium-Kosten, Wirkung; Texte in allen 8 Sprachen (`/add-ui-text`)
-- [ ] Hilfe und `docs/gameplay*.md`
-- [ ] Browser-Test Desktop und Smartphone (`e2e/game/research.spec.ts`, `e2e/mobile/build.spec.ts`), Screenshots prüfen
-- [ ] Messung per `simulate`: Nexium-Bestand am Ende vorher/nachher, Abstände an der Spitze
-- [ ] Version 0.105.0, CHANGELOG, Neuigkeiten (`/release`)
+- [x] game-core: Meisterstufen in `checkCanResearch`/`validateAction`, Kosten (`getResearchCost` 0 Credits, `getResearchNexiumCost` exponentiell), Dauer, Wirkung je Forschung in `modifiers.ts` inkl. Deckel; Werte in `constants/research.ts`
+- [x] KI: Meisterstufe nur, wenn Nexium über `aiNexiumTarget` + Kosten liegt; Auswahl nach Profil (Angriff: Trägerdocks/Invasion, Verteidigung: Bollwerke)
+- [x] Unit-Tests: Freischaltung nur auf Stufe 10 und mit belegtem Platz, Kosten M1/M2, keine Meisterstufe für Spurenanalyse/Hyperraumantrieb/Sonderprojekte, Wirkung und Deckel, KI-Regel
+- [x] Server/Protokoll: Spielstand-Kompatibilität, Spielersicht prüfen
+- [x] Web: Forschungsansicht zeigt Meisterstufe (M1, M2 …), Nexium-Kosten, Wirkung; Texte in allen 8 Sprachen (`/add-ui-text`)
+- [x] Hilfe und `docs/gameplay*.md`
+- [x] Browser-Test Desktop und Smartphone (`e2e/game/research.spec.ts`, `e2e/mobile/build.spec.ts`), Screenshots prüfen
+- [x] Messung per `simulate`: Nexium-Bestand am Ende vorher/nachher, Abstände an der Spitze
+- [x] Version 0.105.0, CHANGELOG, Neuigkeiten (`/release`)
 
 ## Statuslog
+- 2026-12-16: Umgesetzt. Kern: `RESEARCH_MASTER` (Wirkung je Meisterstufe, Deckel) und `RESEARCH_MASTER_NEXIUM_BASE/GROWTH/DURATION_TICKS` in `constants/research.ts`; Helfer in `research.ts` (`getResearchEffect` u. a.), alle Wirkungsformeln lesen darüber. Punkte: Meisterstufe zählt wie die letzte normale Stufe. KI: `chooseMasterResearch` nach erfülltem Plan, nur mit Nexium über `aiNexiumTarget` + Kosten. Web: Stufe „10 / 10 + M2“, Meisterwirkung, Kosten-Tooltip, Hinweis in Ebene 3, „Meisterstufe n“ bei laufender/eingereihter Forschung, Rechner erlaubt Stufen über 10; `Cost` lässt „0 Cr“ weg. Auf Wunsch des Users dazu: Wirkung als Tooltip am Baumknoten, fehlende Voraussetzungen der gewählten Forschung samt Linien hervorgehoben (rekursiv). Typecheck grün, Unit-Tests 1.885 grün (neu `test/masterLevels.test.ts`), E2E `game/research.spec.ts` chromium 7/7, `mobile/build.spec.ts` Forschung mobile+iphone 20/20. Die Baum-Tests waren seit `bddedc8` (neue Voraussetzung Wirtschaftsentwicklung 2) rot (25 statt 24 Linien) – mitkorrigiert.
+- 2026-12-16: Messung `simulate --ticks 1940 --seeds 3 --ai 20 --players 4`: Nexium-Vorrat am Ende aktiv Median 758 / P90 1.514 Ticks Einkommen (Referenz Phase 130: Median 849), KI 126 / 205. Wenig Wirkung in der Simulation, weil KI und simulierte Spieler ihren Ebene-3-Plan selten bis Stufe 10 bringen und die KI Raffinerien bei Erreichen des Ziels pausiert. Die Senke zielt auf echte Spieler mit großem Vorrat (live 1,9 Mio.).
+- Protokollversion bleibt 53: PlayerView und Aktionen unverändert, nur Regeln.
 - 2026-12-16: Phase angelegt; Kosten/Wirkung als Vorschlag, Hyperraumantrieb und Spurenanalyse ohne Meisterstufen (User).
 
 ## Offene Punkte
+- Live beobachten: Nutzen Spieler Meisterstufen, sinkt der Nexium-Vorrat der Spitze? Danach Grundkosten/Faktor justieren.
+- Simulation zählt Meisterstufen nicht eigens; bei Bedarf Kennzahl „Meisterstufen je Imperium“ in `simulate` ergänzen.
 - Zahlen (Grundkosten 10.000, Faktor 1,4, ⅓-Wirkung, Deckel) nach der Messung festlegen.
 - Zählen Meisterstufen für die Punkte?
 - Danach Backlog-Variante 1 (Überladung beim Angriff) erneut prüfen, falls weiter Nexium liegen bleibt.

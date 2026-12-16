@@ -310,7 +310,7 @@ The tables show the values with the race bonus, and the base value in brackets w
 
 ![Research tree with three tiers](screenshots/en/06-research.webp)
 
-The research tree has three tiers. Higher tiers cost more, take longer and need earlier research as a prerequisite. Only one research runs at a time. Each level makes only the next level of the same research more expensive. High levels of the third tier also cost **nexium**, a rare resource from refineries; the Special Projects research unlocks your race's special ship.
+The research tree has three tiers. Higher tiers cost more, take longer and need earlier research as a prerequisite. Only one research runs at a time. Each level makes only the next level of the same research more expensive. High levels of the third tier also cost **nexium**, a rare resource from refineries; the Special Projects research unlocks your race's special ship. Once a tier-3 research is at level 10, you can continue it with **master levels** (M1, M2 …): nexium only, no upper limit, about a third of the effect of a normal level each, and every master level costs 1.4 times the previous one (M1: 10,000 nexium). Trace Analysis, Hyperdrive and Special Projects have no master levels. In the tree view, the tooltip of each research shows its effect; if the selected research is locked, its missing requirements and their lines are highlighted.
 
 ## Queues
 

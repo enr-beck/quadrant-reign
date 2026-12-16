@@ -395,6 +395,7 @@ export const help: Messages['help'] = {
         `Chaque niveau ne renchérit que le niveau suivant de la même recherche, de ${v.researchGrowth} du coût de base. Chaque recherche a un niveau maximal.`,
         'À partir du palier 2, les recherches exigent des prérequis. Une seule recherche tourne à la fois.',
         `Le palier 3 a ${v.tier3Slots} emplacements : une recherche occupe un emplacement dès le niveau 1 ou tant qu’elle est en cours. Une recherche lancée peut toujours être améliorée. « Abandonner » libère un emplacement – ses niveaux sont perdus et rien n’est remboursé.`,
+        `Niveaux de maître : quand une recherche du palier 3 atteint le niveau 10, vous pouvez la poursuivre en niveau de maître (M1, M2 …) – uniquement contre du nexium, sans limite. M1 coûte ${v.masterNexium} nexium, chaque suivant ${v.masterGrowth} fois le précédent, et dure ${v.masterTicks} ticks. Chaque niveau de maître a environ un tiers de l’effet d’un niveau normal ; les Équipes de récupération, la Doctrine d’invasion et l’Administration coloniale ont un plafond global. Analyse de traces, Hyperpropulsion et Projets spéciaux n’ont pas de niveaux de maître.`,
       ],
     },
     queues: {

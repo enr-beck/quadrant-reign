@@ -38,9 +38,14 @@ function shipPoints(ships: ShipCounts): number {
 export function getResearchScore(research: Partial<Record<ResearchId, number>>): number {
   let credits = 0;
   for (const id of RESEARCH_IDS) {
-    const level = research[id] ?? 0;
-    if (level <= 0) continue;
-    credits += RESEARCH_TIERS[RESEARCH[id].tier].baseCost * (level + (RESEARCH_COST_GROWTH_PER_LEVEL * level * (level - 1)) / 2);
+    const raw = research[id] ?? 0;
+    if (raw <= 0) continue;
+    // Meisterstufen (Phase 145) zählen je Stufe wie die letzte normale Stufe (Kosten von maxLevel − 1 auf maxLevel)
+    const max = RESEARCH[id].maxLevel;
+    const level = Math.min(raw, max);
+    const base = RESEARCH_TIERS[RESEARCH[id].tier].baseCost;
+    credits += base * (level + (RESEARCH_COST_GROWTH_PER_LEVEL * level * (level - 1)) / 2);
+    credits += (raw - level) * base * (1 + RESEARCH_COST_GROWTH_PER_LEVEL * (max - 1));
   }
   return credits / SCORE_RESEARCH_CREDITS_PER_POINT;
 }

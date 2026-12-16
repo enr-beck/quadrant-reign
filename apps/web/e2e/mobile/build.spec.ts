@@ -1,5 +1,5 @@
 import { expect, test } from '../test';
-import { broodSession, fleetAndSpiesSession, fleetSession, hangarSession, loadSession, missionSession, overCapacitySession, marketSession, refinerySession, researchSlotsSession, researchTreeSession, siegeSession, specialShipSession } from '../fixtures';
+import { broodSession, fleetAndSpiesSession, fleetSession, hangarSession, loadSession, masterLevelSession, missionSession, overCapacitySession, marketSession, refinerySession, researchSlotsSession, researchTreeSession, siegeSession, specialShipSession } from '../fixtures';
 import { openMenu, openTab } from '../nav';
 import type { Locator, Page } from '@playwright/test';
 import { startGame, screenshot, expectMobileLayout, forEachWidth, MIN_TAP_PX } from './helpers';
@@ -415,6 +415,18 @@ forEachWidth((width) => {
     await expect(page.locator('.research-slots').first()).toHaveText('Plätze: 3 / 4');
   });
 
+  test('Meisterstufen passen auf den Bildschirm (Phase 145)', async ({ page }) => {
+    await loadSession(page, masterLevelSession().session);
+    await openTab(page, 'Forschung', 'tap');
+    await expect(page.getByRole('group', { name: 'Ebene', exact: true }).getByRole('button', { name: 'Ebene 3' })).toHaveAttribute('aria-pressed', 'true');
+    const row = page.getByRole('row').filter({ has: page.getByRole('cell', { name: 'Planetare Bollwerke', exact: true }) });
+    await expect(row.locator('.research-level')).toHaveText('10 / 10 + M1');
+    await expect(row.locator('.research-master-effect')).toBeVisible();
+    await row.scrollIntoViewIfNeeded();
+    await expectMobileLayout(page, width, 'Meisterstufen');
+    await screenshot(page, `e2e-screenshots/mobile-${test.info().project.name}-${width}-145-meisterstufen.png`);
+  });
+
   test('Forschung: Umschalter zeigt je eine Ebene (0.90.1)', async ({ page }) => {
     await startGame(page);
     await openTab(page, 'Forschung', 'tap');
@@ -441,9 +453,12 @@ forEachWidth((width) => {
     await openTab(page, 'Forschung', 'tap');
     await page.getByRole('group', { name: 'Ansicht' }).getByRole('button', { name: 'Baum' }).tap();
     const tree = page.getByRole('group', { name: 'Forschungsbaum' });
-    await expect(tree.locator('path.research-edge.met')).toHaveCount(4);
+    await expect(tree.locator('path.research-edge.met')).toHaveCount(5);
     await tree.getByRole('button', { name: /^Kolonialverwaltung/ }).tap();
     await expect(page.locator('table.research-selected td').first()).toHaveText('Kolonialverwaltung');
+    // 0.105.0: fehlende Voraussetzung hervorgehoben
+    await expect(tree.locator('path[data-edge="settlementLogistics>colonialAdministration"]')).toHaveClass(/missing/);
+    await expect(tree.getByRole('button', { name: /^Siedlungslogistik/ })).toHaveClass(/missing/);
     await expectMobileLayout(page, width, 'Forschungsbaum');
     // Knoten derselben Spalte überlappen sich nicht
     const boxes = await tree.locator('.research-node').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON() as DOMRect));

@@ -34,6 +34,7 @@ import { nextFloat } from './rng';
 import { countShips, subtractShips, sumShips } from './ships';
 import { getInterceptChance, getTheftBonus, isSpecialShip, withoutShadowShips } from './specialShips';
 import { updateEmpire } from './state';
+import { getEffectiveResearchLevel } from './research';
 import type {
   Empire,
   EmpireId,
@@ -155,7 +156,7 @@ export function getSpyLosses(empire: Pick<Empire, 'race'>, spies: number, succes
   const targetFactor =
     !success && target
       ? (1 + RACES[target.race].modifiers.enemySpyLosses) *
-        (1 + OPERATIONS_RESERVE_ENEMY_SPY_LOSSES * target.research.operationsReserve)
+        (1 + OPERATIONS_RESERVE_ENEMY_SPY_LOSSES * getEffectiveResearchLevel(target, 'operationsReserve'))
       : 1;
   const rate = clamp(base * (1 + RACES[empire.race].modifiers.spyLosses) * targetFactor, 0, 1);
   // Misserfolg rundet auf: auch kleine gescheiterte Missionen kosten mindestens einen Spion.

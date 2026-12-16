@@ -5,6 +5,15 @@
 import { added, changed, fixed, value } from '../newsItems.ts';
 
 export const newsEntries = {
+  '0.105.0': {
+    title: 'Meisterstufen für die Forschung',
+    items: [
+      added('Meisterstufen: Steht eine Forschung der Ebene 3 auf Stufe 10, kannst du sie gegen Nexium weiter ausbauen (M1, M2 …), ohne Obergrenze. Jede Meisterstufe wirkt etwa ein Drittel einer normalen Stufe und kostet das 1,4-Fache der vorigen (M1: 10.000 Nexium). Ausgenommen sind Spurenanalyse, Hyperraumantrieb und Sonderprojekte.'),
+      added('Im Forschungsbaum zeigt jede Forschung ihre Wirkung, wenn du mit der Maus darüberfährst. Wählst du eine gesperrte Forschung, sind die fehlenden Voraussetzungen und ihre Linien hervorgehoben, auch über mehrere Stufen.'),
+      changed('Die KI erforscht Meisterstufen, sobald ihr Forschungsplan erfüllt ist und sie Nexium übrig hat.'),
+      changed('Nexium-Synthese setzt jetzt zusätzlich Wirtschaftsentwicklung 2 voraus.'),
+    ],
+  },
   '0.104.0': {
     title: 'KI rüstet nach Niederlagen gezielt auf',
     items: [

@@ -28,6 +28,7 @@ import { addShips, countShips, sumShips } from './ships';
 import { burnBuildings, getAssimilatedShips, getCapacityUse, getCommandBonus, getPlunder, getRecoveredShips, getScorchCount } from './specialShips';
 import { destroySpyActions } from './spyActions';
 import { updateEmpire } from './state';
+import { getResearchEffect } from './research';
 import type { BuildingId, CombatBreakdown, CombatForceTier, FullCombatBreakdown, CombatProfile, CombatReport, Empire, EmpireId, GameState, PowerBreakdown, Resources, ShipCounts, ShipTypeId } from './types';
 
 // ---------------------------------------------------------------------------
@@ -89,7 +90,7 @@ export function getFleetAttackPower(empire: CombatProfile, ships: ShipCounts): n
 
 /** Grundverteidigung je Quadrant: Grundwert + Planetare Bollwerke (Phase 58). */
 export function getQuadrantBaseDefense(empire: Pick<CombatProfile, 'research'>): number {
-  return QUADRANT_BASE_DEFENSE + RESEARCH.planetaryBulwarks.effectPerLevel * empire.research.planetaryBulwarks;
+  return QUADRANT_BASE_DEFENSE + getResearchEffect(empire, 'planetaryBulwarks');
 }
 
 /** Verteidigungskraft des Heimatsektors (Heimatschiffe + Grundverteidigung, ohne Zufall). */
@@ -191,7 +192,7 @@ export function getShipsValue(ships: ShipCounts): number {
 
 /** Anteil am Titanium eigener zerstörter Kampfschiffe, den Bergungsteams zurückholen (Phase 58). */
 export function getSalvageRate(empire: Pick<CombatProfile, 'research'>): number {
-  return clamp(RESEARCH.salvageTeams.effectPerLevel * empire.research.salvageTeams, 0, 1);
+  return clamp(getResearchEffect(empire, 'salvageTeams'), 0, 1);
 }
 
 /** Titanium aus der Bergung: Anteil an den Titanium-Grundkosten der eigenen zerstörten Schiffe (abgerundet). */
@@ -279,7 +280,7 @@ export function shelterLosses(
 
 /** Anteil der Quadranten des Verteidigers, den ein Sieg erobert (vor Rasse, Angriffs-Status und Größenschutz). */
 export function getConquestRate(attacker: Pick<CombatProfile, 'research'>): number {
-  return CONQUEST_RATE + RESEARCH.invasionDoctrine.effectPerLevel * attacker.research.invasionDoctrine;
+  return CONQUEST_RATE + getResearchEffect(attacker, 'invasionDoctrine');
 }
 
 /**

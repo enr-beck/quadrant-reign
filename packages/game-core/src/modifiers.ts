@@ -35,6 +35,7 @@ import {
 } from './constants';
 import { ceilSafe, floorSafe, tidyFraction } from './math';
 import { getCapacityUse, getJumpTravelFactor, getShipProduction } from './specialShips';
+import { getResearchEffect } from './research';
 import type { BuildingId, Empire, Fleet, PercentBuildingId, Resources, ShipCounts, ShipTypeId } from './types';
 
 /** Anteil eines Gebäudetyps an allen Quadranten in Prozent (0–100). */
@@ -287,15 +288,15 @@ export function getAnnexCost(empire: Empire, count: number): number {
   const q = empire.quadrants + getPendingQuadrants(empire);
   // Σ_{i=0}^{count-1} (BASE + PER × (q + i))
   const base = count * ANNEX_BASE_COST + ANNEX_COST_PER_QUADRANT * (count * q + (count * (count - 1)) / 2);
-  const research = 1 - RESEARCH.colonialAdministration.effectPerLevel * empire.research.colonialAdministration;
+  const research = 1 - getResearchEffect(empire, 'colonialAdministration');
   return ceilSafe(base * (1 + RACES[empire.race].modifiers.annexCost) * research);
 }
 
 /** Quadranten, die Pioniere je Tick erschließen (Phase 53, Bruchteile möglich). */
 export function getPioneerQuadrantsPerTick(empire: Pick<Empire, 'quadrants' | 'research'>): number {
-  const level = empire.research.pioneerProgram;
-  if (level <= 0) return 0;
-  return tidyFraction((level * RESEARCH.pioneerProgram.effectPerLevel) / (1 + empire.quadrants / PIONEER_HALF_EFFECT_QUADRANTS));
+  const effect = getResearchEffect(empire, 'pioneerProgram');
+  if (effect <= 0) return 0;
+  return tidyFraction(effect / (1 + empire.quadrants / PIONEER_HALF_EFFECT_QUADRANTS));
 }
 
 /** Ticks bis zum nächsten Pionier-Quadranten bei der aktuellen Rate (null ohne Pionierprogramm). */
@@ -362,7 +363,7 @@ export function getDockShipCapacity(empire: Pick<Empire, 'research'>): number {
 
 /** Bonus der Orbitalen Trägerdocks auf die gesamte Schiffskapazität als Anteil (Phase 58). */
 export function getCarrierDocksBonus(empire: Pick<Empire, 'research'>): number {
-  return tidyFraction(RESEARCH.carrierDocks.effectPerLevel * empire.research.carrierDocks);
+  return tidyFraction(getResearchEffect(empire, 'carrierDocks'));
 }
 
 /** Schiffskapazität: (Quadranten × Plätze je Quadrant + Docks × Plätze je Dock) × (1 + Rasse) × (1 + Trägerdocks). */

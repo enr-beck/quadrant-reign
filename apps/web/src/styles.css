@@ -401,6 +401,7 @@ button.info-button { min-width: 40px; min-height: 40px; padding: 0 0.3rem; verti
 /* Zusatzgrafiken für Gebäude, Schiffe und Forschungen (BuildingArt.tsx, ShipArt.tsx, ResearchArt.tsx), abschaltbar in den Einstellungen */
 .art-cell { display: flex; flex-direction: column; align-items: flex-start; gap: 0.3rem; }
 .research-level { white-space: nowrap; }
+.research-master-effect { display: block; margin-top: 2px; }
 .building-art, .ship-art, .research-art {
   display: block; width: 96px; height: 64px; flex: none;
   background: var(--bg); border: 1px solid var(--line); border-radius: 4px;
@@ -870,6 +871,7 @@ table.hostile-log td { vertical-align: top; }
 .research-tree-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .research-edge { fill: none; stroke: var(--control-border); stroke-width: 1.5; stroke-dasharray: 4 4; }
 .research-edge.met { stroke: var(--accent); stroke-width: 2; stroke-dasharray: none; }
+.research-edge.missing { stroke: var(--warn); stroke-width: 2.5; }
 .research-tree-col { position: relative; z-index: 1; display: flex; flex-direction: column; min-width: 0; }
 .research-tree-col h3 { margin: 0 0 0.15rem; text-align: center; }
 .research-tree-slots { margin: 0 0 0.5rem; min-height: 1.3em; text-align: center; }
@@ -886,6 +888,7 @@ table.hostile-log td { vertical-align: top; }
 .research-node-cost { font-size: 0.8rem; }
 .research-node.locked { color: var(--dim); border-style: dashed; }
 .research-node.maxed { border-color: var(--good); }
+.research-node.missing { color: var(--text); border-color: var(--warn); box-shadow: 0 0 0 1px var(--warn); }
 .research-node.running { border-color: var(--accent); background: var(--highlight-row); }
 .research-node[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--accent), 0 0 10px var(--glow-soft); }
 .research-selected { margin-top: 0.4rem; }

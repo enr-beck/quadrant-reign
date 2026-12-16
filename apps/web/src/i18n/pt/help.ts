@@ -395,6 +395,7 @@ export const help: Messages['help'] = {
         `Cada nível só encarece o nível seguinte da mesma pesquisa, em ${v.researchGrowth} do custo base. Toda pesquisa tem um nível máximo.`,
         'A partir do estágio 2, as pesquisas exigem pré-requisitos. Só uma pesquisa roda por vez.',
         `O estágio 3 tem ${v.tier3Slots} vagas: uma pesquisa ocupa uma vaga a partir do nível 1 ou enquanto está em andamento. Pesquisas iniciadas sempre podem subir mais. "Abandonar" libera uma vaga – seus níveis se perdem e nada é reembolsado.`,
+        `Níveis mestre: quando uma pesquisa do estágio 3 chega ao nível 10, você pode continuá-la como nível mestre (M1, M2 …) – só com nexium, sem limite. M1 custa ${v.masterNexium} nexium, cada um a mais ${v.masterGrowth} vezes o anterior, e leva ${v.masterTicks} ticks. Cada nível mestre tem cerca de um terço do efeito de um nível normal; Equipes de Salvamento, Doutrina de Invasão e Administração Colonial têm um teto total. Análise de Rastros, Hiperpropulsor e Projetos Especiais não têm níveis mestre.`,
       ],
     },
     queues: {

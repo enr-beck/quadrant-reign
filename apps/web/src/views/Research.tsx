@@ -6,11 +6,14 @@ import {
   getResearchNexiumCost,
   getResearchDuration,
   getResearchSlots,
+  getMasterLevel,
   getUsedResearchSlots,
   hasFreeResearchSlot,
+  hasMasterLevels,
   isResearchMaxed,
   RESEARCH,
   RESEARCH_IDS,
+  RESEARCH_MASTER,
   type Empire,
   type RaceId,
   type ResearchId,
@@ -23,7 +26,7 @@ import type { GameApi } from '../game/useGame';
 import { browserStorage } from '../game/useGame';
 import { useI18n } from '../i18n/I18nContext';
 import type { I18n } from '../i18n/i18n';
-import { raceSpecialShip } from '../game/text';
+import { raceSpecialShip, researchLevelText } from '../game/text';
 import { ResearchArt } from '../components/ResearchArt';
 import { useIllustrations } from '../useSettings';
 import { edgePath, TREE_TIERS, treeColumns, treeEdges } from './researchTree';
@@ -77,8 +80,27 @@ function effectText(i18n: I18n, id: ResearchId, race: RaceId): string {
   // Sonderprojekte nennen das Spezialschiff der eigenen Rasse mit seiner Fähigkeit (Phase 102)
   const special = id === 'specialProjects' ? raceSpecialShip(i18n, race) : null;
   if (special) return m.raceGuide.unlocksSpecialShip(special.name, special.ability);
-  const v = RESEARCH[id].effectPerLevel;
-  return m.research[id].effect(ABSOLUTE_EFFECT.has(id) ? fmtDecimal(v) : fmtPct(v));
+  return m.research[id].effect(effectValue(i18n, id, RESEARCH[id].effectPerLevel));
+}
+
+function effectValue({ fmtDecimal, fmtPct, fmtPctExact }: I18n, id: ResearchId, v: number, exact = false): string {
+  return ABSOLUTE_EFFECT.has(id) ? fmtDecimal(v) : exact ? fmtPctExact(v) : fmtPct(v);
+}
+
+/** Wirkung je Meisterstufe (Phase 145), sobald die Forschung auf Höchststufe steht; sonst null. */
+function masterEffectText(i18n: I18n, id: ResearchId, e: Empire): string | null {
+  const master = RESEARCH_MASTER[id];
+  if (!master || e.research[id] < RESEARCH[id].maxLevel) return null;
+  const t = i18n.m.researchView;
+  const effect = i18n.m.research[id].effect(effectValue(i18n, id, master.effect, true));
+  return master.maxTotal === undefined ? t.masterEffect(effect) : t.masterEffectCapped(effect, effectValue(i18n, id, master.maxTotal));
+}
+
+/** Stufe „7 / 10“, mit Meisterstufen „10 / 10 + M2“. */
+function levelText({ m, fmt }: I18n, e: Empire, id: ResearchId): string {
+  const max = RESEARCH[id].maxLevel;
+  const master = getMasterLevel(e, id);
+  return master > 0 ? m.researchView.levelMaster(fmt(max), fmt(max), fmt(master)) : m.researchView.levelOf(fmt(e.research[id]), fmt(max));
 }
 
 function ResearchTableHead() {
@@ -130,19 +152,26 @@ function AbandonConfirm({ game, id, onClose }: { game: GameApi; id: ResearchId; 
 
 /** Kosten der nächsten Stufe mit Tooltip (0.90.0): Grundkosten der Ebene, Verteuerung je Stufe, Rasse, Nexium und Dauer. */
 function ResearchCost({ empire, id }: { empire: Empire; id: ResearchId }) {
-  const { m, fmt, fmtPct, fmtSignedPct } = useI18n();
+  const { m, fmt, fmtDecimal, fmtPct, fmtSignedPct } = useI18n();
   const t = m.researchView.costTip;
   const b = getResearchCostBreakdown(empire, id);
   const ticks = (v: number) => m.common.ticksShort(fmt(v));
   const nx = b.nexium;
-  const lines = [
+  const durationLine = t.duration(ticks(b.duration.base), ticks(b.duration.value), b.duration.race !== 0 ? t.race(fmtSignedPct(b.duration.race)) : '');
+  // Meisterstufe (Phase 145): nur Nexium
+  const masterLines = b.master && [
+    t.master(fmt(b.master.level), fmt(nx?.value ?? 0), fmt(b.master.base), fmtDecimal(b.master.growth)),
+    b.race !== 0 && t.race(fmtSignedPct(b.race)),
+    durationLine,
+  ];
+  const lines = (masterLines || [
     t.base(fmt(b.tier), fmt(b.tierCost)),
     b.level > 0 && t.growth(fmt(b.level), fmtSignedPct(b.growth), fmtPct(b.growthPerLevel)),
     b.race !== 0 && t.race(fmtSignedPct(b.race)),
     t.credits(fmt(b.level + 1), fmt(b.credits)),
     nx && (nx.value > 0 ? t.nexium(fmt(nx.value), fmt(nx.fromLevel), fmt(nx.perLevel)) : t.nexiumLater(fmt(nx.fromLevel))),
-    t.duration(ticks(b.duration.base), ticks(b.duration.value), b.duration.race !== 0 ? t.race(fmtSignedPct(b.duration.race)) : ''),
-  ].filter((x): x is string => typeof x === 'string');
+    durationLine,
+  ]).filter((x): x is string => typeof x === 'string');
   return (
     <ValueTip
       label={t.label(m.research[id].name, fmt(b.credits))}
@@ -180,8 +209,11 @@ function ResearchRow({ game, id }: { game: GameApi; id: ResearchId }) {
           m.research[id].name
         )}
       </td>
-      <td className="dim" data-label={t.effect}>{effectText(i18n, id, e.race)}</td>
-      <td className="num research-level" data-label={t.level}>{t.levelOf(fmt(e.research[id]), fmt(def.maxLevel))}</td>
+      <td className="dim" data-label={t.effect}>
+        {effectText(i18n, id, e.race)}
+        {masterEffectText(i18n, id, e) && <span className="research-master-effect">{masterEffectText(i18n, id, e)}</span>}
+      </td>
+      <td className="num research-level" data-label={t.level}>{levelText(i18n, e, id)}</td>
       <td data-label={t.cost}>
         {isResearchMaxed(e, id) ? (
           <span className="dim">{t.maxed}</span>
@@ -264,6 +296,7 @@ function ResearchTables({ game }: { game: GameApi }) {
           }
         >
           {getResearchSlots(tier) !== null && <p className="dim small">{t.slotsNote(fmt(getResearchSlots(tier)!))}</p>}
+          {tier === MASTER_TIER && <p className="dim small research-master-note">{t.masterNote(masterExcluded(m))}</p>}
           <table className="data">
             <ResearchTableHead />
             <tbody>
@@ -278,11 +311,39 @@ function ResearchTables({ game }: { game: GameApi }) {
   );
 }
 
+/** Ebene mit Meisterstufen (Phase 145) und die Forschungen dort ohne Meisterstufen */
+const MASTER_TIER = RESEARCH[RESEARCH_IDS.find((id) => hasMasterLevels(id))!].tier;
+function masterExcluded(m: I18n['m']): string {
+  return RESEARCH_IDS.filter((id) => RESEARCH[id].tier === MASTER_TIER && !hasMasterLevels(id))
+    .map((id) => m.research[id].name)
+    .join(', ');
+}
+
 type NodeState = 'running' | 'maxed' | 'locked' | 'full' | 'open';
+
+/**
+ * Fehlende Voraussetzungen der gewählten Forschung samt denen ihrer Vorstufen (0.105.0): Knoten und Linien (from>to),
+ * die im Baum hervorgehoben werden.
+ */
+function blockingRequirements(id: ResearchId, missing: ReadonlyMap<ResearchId, readonly { research: ResearchId }[]>) {
+  const nodes = new Set<ResearchId>();
+  const edges = new Set<string>();
+  const visit = (to: ResearchId) => {
+    for (const r of missing.get(to) ?? []) {
+      edges.add(`${r.research}>${to}`);
+      if (nodes.has(r.research)) continue;
+      nodes.add(r.research);
+      visit(r.research);
+    }
+  };
+  visit(id);
+  return { nodes, edges };
+}
 
 /** Baumansicht: Spalten je Ebene, Linien von der Voraussetzung zur Forschung; gestrichelt, solange sie nicht erfüllt ist. */
 function ResearchTree({ game }: { game: GameApi }) {
-  const { m, fmt } = useI18n();
+  const i18n = useI18n();
+  const { m, fmt } = i18n;
   const t = m.researchView;
   const e = game.view.self;
   const [selected, setSelected] = useState<ResearchId>(() => e.activeResearch?.research ?? COLUMNS[0]![0]!);
@@ -314,6 +375,7 @@ function ResearchTree({ game }: { game: GameApi }) {
 
   const illustrations = useIllustrations();
   const missing = new Map(RESEARCH_IDS.map((id) => [id, getMissingRequirements(e, id)]));
+  const blocking = blockingRequirements(selected, missing);
   const stateOf = (id: ResearchId): NodeState =>
     e.activeResearch?.research === id
       ? 'running'
@@ -333,7 +395,8 @@ function ResearchTree({ game }: { game: GameApi }) {
             const d = paths[edge.key];
             if (!d) return null;
             const met = !missing.get(edge.to)!.some((r) => r.research === edge.from);
-            return <path key={edge.key} d={d} data-edge={edge.key} className={met ? 'research-edge met' : 'research-edge'} />;
+            const cls = met ? 'research-edge met' : blocking.edges.has(`${edge.from}>${edge.to}`) ? 'research-edge missing' : 'research-edge';
+            return <path key={edge.key} d={d} data-edge={edge.key} className={cls} />;
           })}
         </svg>
         {COLUMNS.map((ids, i) => (
@@ -353,16 +416,16 @@ function ResearchTree({ game }: { game: GameApi }) {
                       if (el) nodes.current.set(id, el);
                       else nodes.current.delete(id);
                     }}
-                    className={`research-node ${state === 'full' ? 'locked full' : state}${illustrations ? ' with-art' : ''}`}
+                    className={`research-node ${state === 'full' ? 'locked full' : state}${blocking.nodes.has(id) ? ' missing' : ''}${illustrations ? ' with-art' : ''}`}
                     data-research={id}
                     aria-pressed={selected === id}
-                    title={t.state[state]}
+                    title={[effectText(i18n, id, e.race), masterEffectText(i18n, id, e), t.state[state]].filter(Boolean).join('\n')}
                     onClick={() => setSelected(id)}
                   >
                     {illustrations && <ResearchArt research={id} />}
                     <span className="research-node-name">{m.research[id].name}</span>
                     <span className="research-node-meta">
-                      <span className="research-node-level">{t.levelOf(fmt(e.research[id]), fmt(RESEARCH[id].maxLevel))}</span>
+                      <span className="research-node-level">{levelText(i18n, e, id)}</span>
                       <span className="research-node-cost">
                         {state === 'maxed' ? t.maxed : <Cost cost={{ credits: getResearchCost(e, id), titanium: 0, nexium: getResearchNexiumCost(e, id) }} available={e.resources} />}
                       </span>
@@ -374,7 +437,9 @@ function ResearchTree({ game }: { game: GameApi }) {
           </div>
         ))}
       </div>
-      <p className="dim small">{t.treeHint}</p>
+      <p className="dim small">
+        {t.treeHint} {t.treeMissingHint}
+      </p>
       <table className="data research-selected">
         <ResearchTableHead />
         <tbody>
@@ -420,7 +485,7 @@ export function Research({ game }: { game: GameApi }) {
               ? [
                   {
                     key: active.research,
-                    label: m.inProgress.researchLevel(m.research[active.research].name, fmt(e.research[active.research] + 1)),
+                    label: researchLevelText(i18n, active.research, e.research[active.research] + 1),
                     ticksLeft: active.ticksLeft,
                     totalTicks: getResearchDuration(e, active.research),
                     cancel: { order: { kind: 'research' as const, research: active.research }, index: 0 },

@@ -86,5 +86,31 @@ export const RESEARCH_NEXIUM_TIER: ResearchTier = 3;
 export const RESEARCH_NEXIUM_FROM_LEVEL = 6;
 export const RESEARCH_NEXIUM_PER_LEVEL = 500;
 
+/**
+ * Meisterstufen (Phase 145): Diese Forschungen der Ebene 3 lassen sich auf Höchststufe weiter erforschen, nur gegen Nexium
+ * und nach oben offen (die Stufe zählt über maxLevel hinaus weiter). `effect` ist die Wirkung je Meisterstufe in den
+ * Einheiten von effectPerLevel (etwa ⅓ einer normalen Stufe), `maxTotal` deckelt die Summe aller Meisterstufen.
+ * Ohne Meisterstufen: Spurenanalyse (Stufe 10 = 100 % Erkennung), Hyperraumantrieb (Flugzeiten bewusst gebremst, Phase 51,
+ * User 2026-12-16) und Sonderprojekte.
+ */
+export const RESEARCH_MASTER: Readonly<Partial<Record<ResearchId, { effect: number; maxTotal?: number }>>> = {
+  carrierDocks: { effect: 0.01 },
+  planetaryBulwarks: { effect: 0.35 },
+  // gesamt höchstens 30 % (Stufe 10: 15 %)
+  salvageTeams: { effect: 0.005, maxTotal: 0.15 },
+  // gesamt höchstens +3 Prozentpunkte über Stufe 10
+  invasionDoctrine: { effect: 0.0015, maxTotal: 0.03 },
+  pioneerProgram: { effect: 0.03 },
+  rapidDeployment: { effect: 0.03 },
+  operationsReserve: { effect: 2 },
+  // gesamt höchstens −35 % (Stufe 10: −25 %)
+  colonialAdministration: { effect: 0.0075, maxTotal: 0.1 },
+};
+/** Nexium-Kosten der Meisterstufe m: RESEARCH_MASTER_NEXIUM_BASE × RESEARCH_MASTER_NEXIUM_GROWTH^(m−1) × Rassenfaktor. */
+export const RESEARCH_MASTER_NEXIUM_BASE = 10_000;
+export const RESEARCH_MASTER_NEXIUM_GROWTH = 1.4;
+/** Dauer einer Meisterstufe in Ticks (vor dem Rassenfaktor). */
+export const RESEARCH_MASTER_DURATION_TICKS = 24;
+
 /** Minimale Schiffsbauzeit, auch mit Modularen Werften. */
 export const MIN_SHIP_BUILD_TICKS = 1;

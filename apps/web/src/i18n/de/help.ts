@@ -13,7 +13,7 @@ export interface HelpValues {
   nanitePerPercent: N; naniteMax: N; nanitePercentPerTick: N; naniteTicksMax: N;
   bunkerCredits: N; bunkerTitanium: N; hangarShips: N; intelPerPercent: N; intelMax: N; reconExtended: N; reconFull: N;
   annexBase: N; annexPerQuadrant: N; annexTicks: N; logisticsPerLevel: N; minTicks: N; pioneerPerLevel: N; pioneerHalf: N; buildTicks: N;
-  tier3Slots: N; tier1Cost: N; tier1Ticks: N; tier2Cost: N; tier2Ticks: N; tier3Cost: N; tier3Ticks: N; researchGrowth: N;
+  tier3Slots: N; masterNexium: N; masterGrowth: N; masterTicks: N; tier1Cost: N; tier1Ticks: N; tier2Cost: N; tier2Ticks: N; tier3Cost: N; tier3Ticks: N; researchGrowth: N;
   travelTicks: N; conquestRate: N; conquestCap: N; minQuadrants: N; dismissRefund: N; overCapacityDecay: N;
   bulwarkPerLevel: N; salvagePerLevel: N; carrierPerLevel: N; invasionPerLevel: N;
   spyActions: N; rapidActions: N; reserveActions: N; reserveLosses: N; newbieTicks: N; corridorMin: N; /** leer = nach oben offen */ corridorMax: N; cooldown: N; revengeTicks: N; siegeWindow: N; siegeYellow: N; siegeRed: N; sizeDouble: N; spyTravel: N;
@@ -426,6 +426,7 @@ export const help = {
         `Jede erreichte Stufe verteuert nur die nächste Stufe derselben Forschung, um ${v.researchGrowth} der Grundkosten. Jede Forschung hat eine Höchststufe.`,
         'Ab Ebene 2 brauchen Forschungen Vorstufen. Es läuft immer nur eine Forschung gleichzeitig.',
         `Auf Ebene 3 hast du ${v.tier3Slots} Plätze: Eine Forschung belegt ab Stufe 1 oder solange sie läuft einen Platz. Begonnene Forschungen kannst du immer weiter ausbauen. Mit „Aufgeben“ machst du einen Platz frei – die Stufen sind dann weg, nichts wird erstattet.`,
+        `Meisterstufen: Steht eine Forschung der Ebene 3 auf Stufe 10, kannst du sie als Meisterstufe (M1, M2 …) weiter erforschen – nur gegen Nexium, ohne Obergrenze. M1 kostet ${v.masterNexium} Nexium, jede weitere das ${v.masterGrowth}-Fache der vorigen, und dauert ${v.masterTicks} Ticks. Jede Meisterstufe wirkt etwa ein Drittel einer normalen Stufe; Bergungsteams, Invasionsdoktrin und Kolonialverwaltung haben einen Gesamtdeckel. Spurenanalyse, Hyperraumantrieb und Sonderprojekte haben keine Meisterstufen.`,
       ],
     },
     queues: {

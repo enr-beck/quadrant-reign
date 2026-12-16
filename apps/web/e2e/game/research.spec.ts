@@ -1,5 +1,5 @@
 import { expect, test } from '../test';
-import { loadSession, researchSlotsSession, researchTreeSession, specialShipSession } from '../fixtures';
+import { loadSession, masterLevelSession, researchSlotsSession, researchTreeSession, specialShipSession } from '../fixtures';
 import { openTab } from '../nav';
 import { startGame, ticks, researchRow } from './helpers';
 
@@ -70,7 +70,7 @@ test('Forschungsplätze: volle Ebene 3 sperrt neue Forschungen, Aufgeben mit Rü
   const tree = page.getByRole('group', { name: 'Forschungsbaum' });
   await expect(tree.locator('.research-slots[data-tier="3"]')).toHaveText('Plätze: 4 / 4');
   await expect(tree.getByRole('button', { name: /^Hyperraumantrieb/ })).toHaveClass(/full/);
-  await expect(tree.getByRole('button', { name: /^Hyperraumantrieb/ })).toHaveAttribute('title', 'Alle Plätze der Ebene belegt');
+  await expect(tree.getByRole('button', { name: /^Hyperraumantrieb/ })).toHaveAttribute('title', /\nAlle Plätze der Ebene belegt$/);
   await page.screenshot({ path: 'e2e-screenshots/63-forschungsbaum-plaetze.png', fullPage: true });
 });
 
@@ -83,10 +83,11 @@ test('Forschung als Baum: Linien zeigen erfüllte und offene Voraussetzungen, Au
 
   const tree = page.getByRole('group', { name: 'Forschungsbaum' });
   for (const tier of ['Ebene 1', 'Ebene 2', 'Ebene 3']) await expect(tree.getByRole('heading', { name: tier })).toBeVisible();
-  // 24 Voraussetzungen (Phase 89: Tiefenbohrer 3 → Nexium-Synthese, Phase 92: Nexium-Synthese 2 → Sonderprojekte): erfüllt sind Tiefenbohrer 2 (dreimal) und Wirtschaftsentwicklung 2 (Siedlungslogistik)
-  await expect(tree.locator('path.research-edge')).toHaveCount(24);
-  await expect(tree.locator('path.research-edge.met')).toHaveCount(4);
-  for (const edge of ['deepDrilling>modularShipyards', 'deepDrilling>extendedCapacity', 'deepDrilling>dockExtension', 'economicDevelopment>settlementLogistics']) {
+  // 25 Voraussetzungen (Phase 89: Tiefenbohrer 3 → Nexium-Synthese, Phase 92: Nexium-Synthese 2 → Sonderprojekte, 0.105.0: Wirtschaftsentwicklung 2 → Nexium-Synthese):
+  // erfüllt sind Tiefenbohrer 2 (dreimal) und Wirtschaftsentwicklung 2 (Siedlungslogistik, Nexium-Synthese)
+  await expect(tree.locator('path.research-edge')).toHaveCount(25);
+  await expect(tree.locator('path.research-edge.met')).toHaveCount(5);
+  for (const edge of ['deepDrilling>modularShipyards', 'deepDrilling>extendedCapacity', 'deepDrilling>dockExtension', 'economicDevelopment>settlementLogistics', 'economicDevelopment>nexiumSynthesis']) {
     await expect(tree.locator(`path[data-edge="${edge}"]`)).toHaveClass(/met/);
   }
   await expect(tree.locator('path[data-edge="modularShipyards>hyperdrive"]')).not.toHaveClass(/met/);
@@ -116,7 +117,19 @@ test('Forschung als Baum: Linien zeigen erfüllte und offene Voraussetzungen, Au
   await expect(selected.locator('td').first()).toHaveText('Hyperraumantrieb');
   await expect(selected.locator('td[data-label="Voraussetzung"]')).toHaveText('Modulare Werften 3');
   await expect(selected.getByRole('button', { name: 'Erforschen' })).toBeDisabled();
+  // 0.105.0: fehlende Voraussetzung und ihre Linie sind hervorgehoben
+  await expect(tree.locator('path[data-edge="modularShipyards>hyperdrive"]')).toHaveClass(/missing/);
+  await expect(node('Modulare Werften')).toHaveClass(/missing/);
+  await expect(tree.locator('.research-node.missing')).toHaveCount(1);
+  // auch über mehrere Stufen: Sonderprojekte ← Nexium-Synthese ← Tiefenbohrer
+  await node('Sonderprojekte').click();
+  for (const edge of ['nexiumSynthesis>specialProjects', 'deepDrilling>nexiumSynthesis']) await expect(tree.locator(`path[data-edge="${edge}"]`)).toHaveClass(/missing/);
+  await expect(tree.locator('path[data-edge="economicDevelopment>nexiumSynthesis"]')).not.toHaveClass(/missing/);
+  for (const name of ['Nexium-Synthese', 'Tiefenbohrer']) await expect(node(name)).toHaveClass(/missing/);
+  await expect(node('Modulare Werften')).not.toHaveClass(/missing/);
+  await page.screenshot({ path: 'e2e-screenshots/105-forschungsbaum-fehlend.png', fullPage: true });
   await node('Modulare Werften').click();
+  await expect(tree.locator('.research-node.missing')).toHaveCount(0);
   await selected.getByRole('button', { name: 'Erforschen' }).click();
   await expect(node('Modulare Werften')).toHaveClass(/running/);
   await page.screenshot({ path: 'e2e-screenshots/61-forschungsbaum.png', fullPage: true });
@@ -183,4 +196,34 @@ test('Zusatzgrafiken für Forschungen: in der Tabelle je Forschung, im Baum je K
   await expect(page.locator('table.research-selected').getByTestId('research-art')).toHaveCount(1);
   await page.locator('table.research-selected').screenshot({ path: 'e2e-screenshots/90-forschung-baum-grafik.png' });
   await tree.screenshot({ path: 'e2e-screenshots/90-forschung-baum-vorschaubilder.png' });
+});
+
+test('Meisterstufen: Stufe, Wirkung und Nexium-Kosten über Stufe 10, Start und Tooltip im Baum (Phase 145)', async ({ page }) => {
+  await loadSession(page, masterLevelSession().session);
+  await openTab(page, 'Forschung');
+  const tier3 = page.locator('.panel', { has: page.locator('h2', { hasText: 'Ebene 3' }) });
+  await expect(tier3.locator('.research-master-note')).toContainText('Ausgenommen: Spurenanalyse, Hyperraumantrieb, Sonderprojekte');
+  const bulwarks = researchRow(page, 'Planetare Bollwerke');
+  await expect(bulwarks.locator('.research-level')).toHaveText('10 / 10 + M1');
+  await expect(bulwarks.locator('.research-master-effect')).toHaveText('Meisterstufe: +0,35 Verteidigung je Quadrant und Stufe');
+  await expect(researchRow(page, 'Invasionsdoktrin').locator('.research-master-effect')).toContainText(/^Meisterstufe: \+0,15\s% der Quadranten des Ziels bei Eroberung pro Stufe, zusammen höchstens 3\s%$/);
+  // nur Nexium, keine „0 Cr“
+  await expect(bulwarks.locator('.cost')).toContainText('14.000');
+  await expect(bulwarks.locator('.cost')).not.toContainText(/^0/);
+  const tip = page.getByRole('tooltip');
+  await bulwarks.getByRole('button', { name: /– Zusammensetzung anzeigen$/ }).hover();
+  await expect(tip).toContainText('Meisterstufe 2: 14.000 Nexium, keine Credits');
+  await expect(tip).toContainText('Dauer: 24 T');
+  await tip.screenshot({ path: 'e2e-screenshots/145-meisterstufe-kosten.png' });
+  await page.mouse.move(0, 0);
+  await bulwarks.getByRole('button', { name: 'Erforschen' }).click();
+  await expect(bulwarks).toHaveClass(/highlight/);
+  await expect(page.getByText('Planetare Bollwerke, Meisterstufe 2')).toBeVisible();
+  await page.screenshot({ path: 'e2e-screenshots/145-meisterstufen.png', fullPage: true });
+
+  await page.getByRole('group', { name: 'Ansicht' }).getByRole('button', { name: 'Baum' }).click();
+  const node = page.locator('.research-node[data-research="planetaryBulwarks"]');
+  await expect(node.locator('.research-node-level')).toHaveText('10 / 10 + M1');
+  await expect(node).toHaveAttribute('title', /^\+1 Verteidigung je Quadrant und Stufe\nMeisterstufe: \+0,35 Verteidigung je Quadrant und Stufe\nLäuft gerade$/);
+  await expect(page.locator('.research-node[data-research="deepDrilling"]')).toHaveAttribute('title', /^\+5\s% Minen-Einnahmen/);
 });

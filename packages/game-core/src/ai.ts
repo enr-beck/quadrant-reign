@@ -100,7 +100,7 @@ import {
 import { checkCanAttack, checkCanSpy, getEmpireScore, hasRevengeRight, isNewbieProtected } from './protection';
 import { getPriceBand, getSystemTradeQuote, planOrder, sortOrders } from './market';
 import { REASONS } from './reasons';
-import { getResearchCost, getResearchDuration, getResearchNexiumCost, isResearchAvailable } from './research';
+import { getMasterLevel, getResearchCost, getResearchDuration, getResearchNexiumCost, isMasterStep, isResearchAvailable } from './research';
 import { nextFloat } from './rng';
 import { addShips, sumShips } from './ships';
 import { countSpecialShips, getTheftBonusShipsNeeded, getSpecialShipLimit, getSpecialShipType, isSpecialShip } from './specialShips';
@@ -958,15 +958,31 @@ export function chooseResearch(
   return null;
 }
 
+/**
+ * Meisterstufe (Phase 145), wenn der Forschungsplan erfüllt ist: unter den Forschungen des Plans mit Meisterstufen die mit
+ * den wenigsten Meisterstufen (bei Gleichstand die frühere im Plan, also nach Profil). null, wenn keine in Frage kommt.
+ */
+export function chooseMasterResearch(empire: Empire, profile: AiProfile): ResearchId | null {
+  let best: ResearchId | null = null;
+  for (const [r] of profile.researchPlan) {
+    if (!isMasterStep(empire, r) || !isResearchAvailable(empire, r)) continue;
+    if (best === null || getMasterLevel(empire, r) < getMasterLevel(empire, best)) best = r;
+  }
+  return best;
+}
+
 export function aiResearch(state: GameState, id: EmpireId, profile: AiProfile): GameState {
   const e = empireOf(state, id);
   // Phase 143: im Anfängerschutz keine Forschung starten
   if (e.activeResearch || isNewbieProtected(state, e)) return state;
   // Phase 144: während des Wiederaufbaus keine neue Forschung
   if (aiRebuilding(state, id, profile)) return state;
-  const research = chooseResearch(e, profile, state.markets.titanium.referencePrice);
+  const price = state.markets.titanium.referencePrice;
+  const research = chooseResearch(e, profile, price) ?? chooseMasterResearch(e, profile);
   if (!research || spendable(e, profile) < getResearchCost(e, research)) return state;
-  if (e.resources.nexium < getResearchNexiumCost(e, research)) return state;
+  // Meisterstufen nur aus dem Überschuss über dem Nexium-Ziel (Rücklage für Spezialschiffe bleibt)
+  const reserve = isMasterStep(e, research) ? aiNexiumTarget(e, profile, price) : 0;
+  if (e.resources.nexium < reserve + getResearchNexiumCost(e, research)) return state;
   return tryApply(state, { type: 'START_RESEARCH', empireId: id, research });
 }
 

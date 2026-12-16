@@ -8,19 +8,79 @@ import {
   RESEARCH,
   RESEARCH_COST_GROWTH_PER_LEVEL,
   RESEARCH_IDS,
+  RESEARCH_MASTER,
+  RESEARCH_MASTER_DURATION_TICKS,
+  RESEARCH_MASTER_NEXIUM_BASE,
+  RESEARCH_MASTER_NEXIUM_GROWTH,
   RESEARCH_NEXIUM_FROM_LEVEL,
   RESEARCH_NEXIUM_PER_LEVEL,
   RESEARCH_NEXIUM_TIER,
   RESEARCH_TIER_SLOTS,
   RESEARCH_TIERS,
 } from './constants';
-import { ceilSafe } from './math';
+import { ceilSafe, tidyFraction } from './math';
 import { getSpecialShipType } from './specialShips';
 import { fail, OK, REASONS } from './reasons';
 import type { Empire, ResearchId, ResearchRequirement, ResearchTier, ValidationResult } from './types';
 
-/** Credits-Kosten der nächsten Stufe dieser Forschung. */
+// ---------------------------------------------------------------------------
+// Meisterstufen (Phase 145)
+// ---------------------------------------------------------------------------
+
+/** Hat diese Forschung Meisterstufen (RESEARCH_MASTER)? */
+export function hasMasterLevels(id: ResearchId): boolean {
+  return RESEARCH_MASTER[id] !== undefined;
+}
+
+/** Erreichte Meisterstufen (Stufen über maxLevel). */
+export function getMasterLevel(empire: Pick<Empire, 'research'>, id: ResearchId): number {
+  return Math.max(0, empire.research[id] - RESEARCH[id].maxLevel);
+}
+
+/** Ist die nächste Stufe eine Meisterstufe? */
+export function isMasterStep(empire: Pick<Empire, 'research'>, id: ResearchId): boolean {
+  return hasMasterLevels(id) && empire.research[id] >= RESEARCH[id].maxLevel;
+}
+
+/** Höchste mögliche Stufe: maxLevel, mit Meisterstufen unbegrenzt. */
+export function getResearchLevelLimit(id: ResearchId): number {
+  return hasMasterLevels(id) ? Number.POSITIVE_INFINITY : RESEARCH[id].maxLevel;
+}
+
+/** Ist mit dieser Stufe nichts mehr zu erforschen (Höchststufe ohne Meisterstufen)? */
+export function isResearchLevelMaxed(id: ResearchId, level: number): boolean {
+  return level >= RESEARCH[id].maxLevel && !hasMasterLevels(id);
+}
+
+/** Wirkung der Meisterstufen allein (gedeckelt mit maxTotal); 0 ohne Meisterstufen. */
+export function getMasterEffect(empire: Pick<Empire, 'research'>, id: ResearchId): number {
+  const master = RESEARCH_MASTER[id];
+  const levels = getMasterLevel(empire, id);
+  if (!master || levels <= 0) return 0;
+  const total = tidyFraction(master.effect * levels);
+  return master.maxTotal === undefined ? total : Math.min(total, master.maxTotal);
+}
+
+/**
+ * Wirkung einer Forschung in den Einheiten von effectPerLevel: Stufen bis maxLevel × effectPerLevel plus Meisterstufen
+ * (Phase 145). Alle Formeln lesen die Wirkung hierüber statt über die rohe Stufe.
+ */
+export function getResearchEffect(empire: Pick<Empire, 'research'>, id: ResearchId): number {
+  const def = RESEARCH[id];
+  const base = def.effectPerLevel * Math.min(empire.research[id], def.maxLevel);
+  const master = getMasterEffect(empire, id);
+  return master > 0 ? tidyFraction(base + master) : base;
+}
+
+/** Wirkung umgerechnet in normale Stufen (für Formeln, die mit der Stufe rechnen; z. B. 10 + Meisterwirkung/Stufenwirkung). */
+export function getEffectiveResearchLevel(empire: Pick<Empire, 'research'>, id: ResearchId): number {
+  const def = RESEARCH[id];
+  return def.effectPerLevel > 0 ? tidyFraction(getResearchEffect(empire, id) / def.effectPerLevel) : Math.min(empire.research[id], def.maxLevel);
+}
+
+/** Credits-Kosten der nächsten Stufe dieser Forschung (Meisterstufen: keine Credits). */
 export function getResearchCost(empire: Empire, id: ResearchId): number {
+  if (isMasterStep(empire, id)) return 0;
   const def = RESEARCH[id];
   const raceFactor = 1 + RACES[empire.race].modifiers.researchCost;
   return ceilSafe(RESEARCH_TIERS[def.tier].baseCost * (1 + RESEARCH_COST_GROWTH_PER_LEVEL * empire.research[id]) * raceFactor);
@@ -31,6 +91,11 @@ export function getResearchCost(empire: Empire, id: ResearchId): number {
  * mit dem Rassenfaktor der Forschungskosten (aufgerundet); sonst 0.
  */
 export function getResearchNexiumCost(empire: Empire, id: ResearchId): number {
+  if (isMasterStep(empire, id)) {
+    const m = getMasterLevel(empire, id) + 1;
+    const masterFactor = 1 + RACES[empire.race].modifiers.researchCost;
+    return ceilSafe(RESEARCH_MASTER_NEXIUM_BASE * RESEARCH_MASTER_NEXIUM_GROWTH ** (m - 1) * masterFactor);
+  }
   const target = empire.research[id] + 1;
   if (RESEARCH[id].tier !== RESEARCH_NEXIUM_TIER || target < RESEARCH_NEXIUM_FROM_LEVEL) return 0;
   const raceFactor = 1 + RACES[empire.race].modifiers.researchCost;
@@ -40,7 +105,8 @@ export function getResearchNexiumCost(empire: Empire, id: ResearchId): number {
 /** Dauer einer Stufe dieser Forschung in Ticks (mit Rassenmodifikator aufgerundet, mindestens 1). */
 export function getResearchDuration(empire: Empire, id: ResearchId): number {
   const raceFactor = 1 + RACES[empire.race].modifiers.researchDuration;
-  return Math.max(1, ceilSafe(RESEARCH_TIERS[RESEARCH[id].tier].durationTicks * raceFactor));
+  const base = isMasterStep(empire, id) ? RESEARCH_MASTER_DURATION_TICKS : RESEARCH_TIERS[RESEARCH[id].tier].durationTicks;
+  return Math.max(1, ceilSafe(base * raceFactor));
 }
 
 /** Voraussetzungen, die das Imperium noch nicht erfüllt (leer = freigeschaltet). */
@@ -49,7 +115,7 @@ export function getMissingRequirements(empire: Empire, id: ResearchId): Research
 }
 
 export function isResearchMaxed(empire: Empire, id: ResearchId): boolean {
-  return empire.research[id] >= RESEARCH[id].maxLevel;
+  return isResearchLevelMaxed(id, empire.research[id]);
 }
 
 // ---------------------------------------------------------------------------
