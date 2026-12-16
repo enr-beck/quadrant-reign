@@ -45,7 +45,8 @@ Live-Beleg (Season 2, Tick 1941, 0.100.0, Angriffsprotokoll `hostility`, siehe B
   - **Variante 2 Flotten für alle** (`--set ai.<rasse>.maxAttackFleets=2 --ab 1`, gegen die neue Einstellung): KI-Angriffe +75 %, Verteidigung je Quadrant −15 bis −51 %, Kollektiv wieder +28 %, schwache Rassen −10 bis −30 %. Fast das alte Bild, also bleibt es bei **1 Flotte** (Strategie `attack` 2).
 
 - 2026-12-16: Hilfe-Prüfung (fällig mit 0.101.0) abgearbeitet, siehe `planning/docs-review.md`; Flotten-Rücklage selbst braucht keinen Hilfetext. Version 0.101.0 mit CHANGELOG und Neuigkeiten vorbereitet, noch nicht getaggt.
+- 2026-12-16: Veröffentlicht als v0.101.0 (Commit d070f4e; E2E 49675208547 voll mit chromium/mobile/iphone grün). Deploy server, Deploy web, Pages und Release grün; `/health` meldet 0.101.0, Tick 1955, Spielstand ohne Fehler geladen.
 
 ## Offene Punkte
 - Entschieden: Auch zurückkehrende Flotten zählen gegen die Höchstzahl, weil ihre Schiffe daheim genauso fehlen.
-- Nach dem Deployment live prüfen: Anteil der Siege gegen KIs mit bzw. ohne Flotte unterwegs (gleiche Auswertung wie am 2026-12-15).
+- Nach dem Deployment live prüfen (fällig ab 2026-12-17, nach etwa 100–200 Ticks): Anteil der Siege gegen KIs mit bzw. ohne Flotte unterwegs (gleiche Auswertung wie am 2026-12-15).
