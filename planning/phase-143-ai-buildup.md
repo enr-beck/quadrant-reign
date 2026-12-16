@@ -41,6 +41,7 @@ Ablauf nach Vorgabe des Users (2026-12-16):
 - 2026-12-16: Phase angelegt. Simulation vorher (6 Seeds, 300 Ticks, Abschnitte 25): KI-Quadranten 50/50/58/65 bei Tick 25–100, 175 bei Tick 300; 600 Ticks (4 Seeds): 741.
 - 2026-12-16: Vorstufe mit festen Stufen umgesetzt und committet (2513ec9), danach nach Vorgabe des Users auf den Plan-Ablauf umgebaut.
 - 2026-12-16: Plan-Ablauf mit Titanium-Zukauf. Simulation (6 Seeds, 300 Ticks): 50/57/104/122 bei Tick 25–100, 397 bei Tick 300; Schiffe bei Tick 100 17 % der Punkte; 600 Ticks: 1116 Quadranten (aktive Simulationsspieler nutzen dieselbe KI: 1004 → 1548). Angriffe auf die KI 2,05 je 100 Ticks (unverändert), kein Verfall. Titanium gehandelt 0,18 → 2,36 Mio. je Seed, Preis am Ende 2,93 → 3,57. Typecheck grün, Unit-Tests 1851/1851.
+- 2026-12-16: Veröffentlicht als v0.103.0 (Tag auf b53d73c, Screenshots erneuert; E2E 49881867061 voll grün). Release, Pages, Deploy web und Deploy server grün, /health meldet 0.103.0 (Protokoll 53). Die laufende Season steht bei Tick 140, ihre KIs sind schon aus dem Schutz: Der neue Ablauf greift erst bei neuen KIs bzw. der nächsten Season.
 
 ## Offene Punkte
 - Live beobachten: Abstand der KI zu Spitzenspielern bei Schutzende und danach; werden KIs direkt nach Schutzende häufiger erobert?
